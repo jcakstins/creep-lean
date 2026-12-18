@@ -1,0 +1,19 @@
+name = "CreepLean"
+version = "0.1.0"
+keywords = ["math"]
+defaultTargets = ["CreepLean"]
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+weak.linter.style.header = false # personal project: no Mathlib copyright header
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.38.0-rc1"
+
+[[lean_lib]]
+name = "CreepLean"
