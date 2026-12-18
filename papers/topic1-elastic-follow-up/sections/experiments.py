@@ -268,8 +268,8 @@ def _conclusions_tested(paper: Context) -> list:
             f"({n.name('master-curve')}). Not tested. The replot above places",
             f"{replot['tests']} creep-fatigue tests on its axes and shows that their",
             "recorded relaxation is close to logarithmic in time, unlike Norton creep with",
-            "the cast's exponent, but their damage is calculated, and the damage inferred from failure",
-            "scatters too widely to test a curve.",
+            "the cast's exponent, but their damage is calculated, and the damage inferred",
+            "from failure scatters too widely to test a curve.",
         ),
         text(
             "**The most damaging creep rate, and the bound**",
