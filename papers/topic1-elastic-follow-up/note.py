@@ -99,8 +99,10 @@ def _body(loaded: sources.Sources) -> list:
         ),
         text(
             "That is where I would value your view. I have been away from the field for",
-            "eight years and cannot yet say whether these results are already known or how",
-            "much they matter in practice. This is only a note: I have a full manuscript",
+            "eight years, and the work was done without access to R5 and R6 themselves or",
+            "to most of the journal literature: it rests on openly available sources and a",
+            "few papers I had to hand. So I cannot yet say whether these results are already",
+            "known or how much they matter in practice. This is only a note: I have a full manuscript",
             "with all the proofs and evidence, which I would gladly share if you are",
             "interested.",
         ),
