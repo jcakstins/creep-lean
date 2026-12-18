@@ -1,0 +1,11 @@
+# Lean build output and the downloaded Mathlib library
+lean/.lake/
+
+# Python
+__pycache__/
+.venv/
+.ruff_cache/
+.pytest_cache/
+
+# Page images rendered while checking a paper's layout (the PDF itself is committed)
+papers/*/pages/

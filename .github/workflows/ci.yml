@@ -1,0 +1,49 @@
+# Checks every push: Lean rechecks the proofs, and the Python side is linted, tested and
+# rerun against the stored results. Actions are pinned by commit, with the release in a comment.
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  proofs:
+    name: Lean proofs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # installs the Lean version in lean/lean-toolchain, downloads the Mathlib library, runs `lake build`
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          lake-package-directory: lean
+      - name: Statement status (every numbered statement must be proved, with standard axioms only)
+        run: python3 lean/scripts/status.py --expect-open ""
+
+  numerics:
+    name: Numerics
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: numerics
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.32"
+      # the default groups only: the paper group builds tabard from source, which CI does not need
+      - run: uv sync --locked
+      - run: uv run ruff check . ../papers ../lean/scripts
+      - run: uv run ruff format --check . ../papers ../lean/scripts
+      - run: uv run pytest
+      - name: Numerical checks of every statement
+        run: uv run python checks/topic1_statements.py
+      - name: Study results match the stored results.json
+        run: uv run python ../papers/topic1-elastic-follow-up/study.py --check
