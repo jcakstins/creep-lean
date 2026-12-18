@@ -527,7 +527,7 @@ check("G5", "counterexample (saturating creep, rate-dependent ductility): LOWER 
       d1 == Fraction(2, 5) and d2 == Fraction(3, 10), f"Z=1: {d1}, Z=2: {d2}")
 
 # ============================================================================= x* table for the review guide
-print("\n--- Table: worst-case relaxation ratio x* = sigma_h/sigma0 (statement F5, not proved)")
+print("\n--- Table: worst-case relaxation ratio x* = sigma_h/sigma0 (statement F5)")
 print("   n    n1 \\ m1:   0.0     0.5     1.0")
 for n in [5, 8, 10]:
     for n1 in [0.2, 0.4, 0.6]:

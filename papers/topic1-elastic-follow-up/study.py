@@ -1,5 +1,5 @@
 """The numerical experiments of the Topic 1 paper: how large are the proved effects for a
-realistic material, and do the statements that are not proved hold there?
+realistic material, and do the conclusions hold in the cases that no theorem covers?
 
 Every number in the paper's tables and figures comes from `results.json`, which this script
 writes. `paper.py` only typesets it.

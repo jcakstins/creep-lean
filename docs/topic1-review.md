@@ -37,7 +37,7 @@ Sections 1 and 2 are the review as written. Sections 3 to 7 were brought up to d
 - four docstrings that claimed slightly more than their statements were corrected, and three conventions were written down (step changes in Z(t), zero ductility, shelves given in the wrong order);
 - two statements were added to close gaps it pointed out (A6, D2b);
 - the numerical checker was made stricter;
-- two hypotheses that are slightly stronger than necessary were left as they are (in D3 and E5, and in the open statements F4 and F5).
+- two hypotheses that are slightly stronger than necessary were left as they are (in D3 and E5, and in F4 and F5, which were open at the time).
 
 **Numerics.** `scripts/check_topic1.py` now runs 116 checks (56 before). `scripts/realistic_study.py` is new and puts published 316H numbers through the model (Section 4). (Both have since moved: see "Since the review".)
 
