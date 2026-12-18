@@ -290,3 +290,68 @@ def damage_against_creep_rate(results: dict):
     ax.set_xlabel("Creep rate ÷ mean creep rate")
     ax.set_ylabel("Damage ÷ damage with the mean creep law")
     return fig
+
+
+def creep_fatigue_replot(results: dict):
+    """Published creep-fatigue tests as dwell damage over reference damage against relaxation
+    ratio, with the master curve for the cast's creep exponent and for the median exponent
+    that the recorded relaxation implies."""
+    study = results["creep_fatigue_replot"]
+    curve, rows = study["curve"], study["rows"]
+    fig, ax = _figure(0.55)
+    ax.axhline(study["peak"], **REFERENCE)
+    ax.annotate(
+        f"bound κ = {study['peak']:.2f}",
+        xy=(0.602, study["peak"]),
+        xytext=(0, 4),
+        textcoords="offset points",
+        color=MUTED,
+    )
+    ax.plot(curve["relaxation_ratio"], curve["paper_exponent"], color=ACCENT, linewidth=2.0)
+    ax.plot(
+        curve["relaxation_ratio"], curve["median_implied_exponent"], color=CONTEXT, linewidth=1.4
+    )
+    ax.annotate(
+        f"Φ(x), n = {study['creep_exponent']:g}",
+        xy=(0.66, curve["paper_exponent"][60]),
+        xytext=(-4, 5),
+        textcoords="offset points",
+        ha="right",
+        color=INK,
+    )
+    ax.annotate(
+        f"Φ(x), n = {study['median_implied_exponent']:.0f}",
+        xy=(0.74, curve["median_implied_exponent"][140]),
+        xytext=(5, -9),
+        textcoords="offset points",
+        color=INK,
+    )
+    ratios = [row["relaxation_ratio"] for row in rows]
+    ax.plot(
+        ratios,
+        [row["at_failure_over_reference"] for row in rows],
+        linestyle="none",
+        marker="o",
+        markersize=4.6,
+        markerfacecolor="white",
+        markeredgecolor=MUTED,
+        markeredgewidth=0.9,
+        label="implied by cycles to failure",
+    )
+    ax.plot(
+        ratios,
+        [row["recorded_over_reference"] for row in rows],
+        linestyle="none",
+        marker="o",
+        markersize=4.6,
+        markerfacecolor=ACCENT,
+        markeredgecolor="white",
+        markeredgewidth=0.6,
+        label="calculated from the recorded relaxation",
+    )
+    ax.set_xlim(0.6, 1.0)
+    ax.set_ylim(0.0, 1.05)
+    ax.set_xlabel("Relaxation ratio x = stress at the end of the dwell ÷ stress at the start")
+    ax.set_ylabel("Dwell damage ÷ reference damage")
+    ax.legend(loc="upper left", frameon=False)
+    return fig

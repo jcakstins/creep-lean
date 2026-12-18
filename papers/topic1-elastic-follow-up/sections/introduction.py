@@ -100,8 +100,9 @@ def section(paper: Context) -> list:
             f"every conclusion for {variants} variations of the ductility constants, among",
             "them the published fits for one cast. @sec:experiments compares the relaxation",
             f"model with {plain_tests + follow_up_tests} published relaxation tests,",
-            f"{count(follow_up_tests)} of them with measured elastic follow-up, and says which",
-            "claims no experiment has yet tested. @sec:assessment lists what an assessor could",
+            f"{count(follow_up_tests)} of them with measured elastic follow-up, replots",
+            "published creep-fatigue tests on the master curve, and says which claims no",
+            "experiment has yet tested. @sec:assessment lists what an assessor could",
             "do differently, and @sec:conclusions the conclusions.",
         ),
         text(

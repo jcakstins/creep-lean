@@ -1,16 +1,20 @@
 """Section 7: what published experiments say about the model and about each conclusion.
 
-No experiment was done for this paper. The comparisons with relaxation tests are computed by
-study.py and fit nothing; the other evidence is quoted from the sources cited.
+No experiment was done for this paper. The comparisons with relaxation tests and the replot of
+published creep-fatigue tests are computed by study.py and fit nothing; the other evidence is
+quoted from the sources cited.
 """
 
 from __future__ import annotations
 
 import math
 
+import tabard as tb
+
+import figures
 import tables
 from context import Context
-from wording import count, hours, text
+from wording import count, hours, sig, text
 
 
 def section(paper: Context) -> list:
@@ -25,6 +29,7 @@ def section(paper: Context) -> list:
         ),
         *_fixed_strain(paper),
         *_with_follow_up(paper),
+        *_replot(paper),
         *_conclusions_tested(paper),
     ]
 
@@ -134,11 +139,79 @@ def _with_follow_up(paper: Context) -> list:
     ]
 
 
+def _replot(paper: Context) -> list:
+    n, results = paper.numbered, paper.results
+    study = results["creep_fatigue_replot"]
+    replot = tables.replot_summary(results)
+    assert replot["recorded_above_bound"] == 0, "the text says every point is below the bound"
+    return [
+        "### Published creep-fatigue tests on the master curve",
+        text(
+            f"{n.name('master-curve')} can be compared with tests without a new experiment.",
+            f"Table 1 of [@spindler2006] lists, for {replot['tests']} creep-fatigue tests on",
+            "Type 316H cast BQ at 570 °C, the stress at the start of the dwell, the dwell",
+            "length, the follow-up factor, a fit to the relaxation recorded in one cycle, and",
+            "the fatigue and creep damage at failure by the stress-modified method. The paper",
+            f"does not state its Young's modulus. With {study['modulus'] / 1e3:.0f} GPa its",
+            "totals are recomputed here to within",
+            f"{sig(100 * replot['recompute_gap'], 1)} %, which confirms that the table was read",
+            "correctly. Each test then gives two dwell damages: the one calculated from its",
+            "recorded relaxation, and the one a dwell must have done if the test failed at a",
+            "total damage of one. @fig:replot shows both, divided by the reference damage of",
+            "the test, against the relaxation ratio.",
+        ),
+        tb.figure(
+            figures.creep_fatigue_replot(results),
+            caption=(
+                f"The {replot['tests']} creep-fatigue tests of [@spindler2006] on cast BQ at "
+                "570 °C. Filled: dwell damage calculated from each test's recorded relaxation "
+                "with the published stress-modified ductility. Open: dwell damage implied by "
+                "the cycles to failure, for failure at a total damage of one. Curves: the "
+                f"master curve for the cast's creep exponent of {study['creep_exponent']:g} and "
+                "for the median exponent that the recorded relaxation implies."
+            ),
+            label="fig:replot",
+        ),
+        text(
+            "**The calculated damage collapses.** The tests cover start stresses of",
+            f"{replot['stresses'][0]:.0f} to {replot['stresses'][1]:.0f} MPa and dwells of a",
+            "quarter of an hour to 48 h, and their calculated damage per dwell spans a factor",
+            f"of {sig(replot['spread_per_dwell'], 2)}. Divided by the reference damage it spans",
+            f"a factor of {sig(replot['spread_recorded'], 2)}, in one band that rises with the",
+            "relaxation ratio, and every point is below the bound $kappa$ of",
+            f"{n.name('worst-case')}. The points lie at {sig(replot['over_paper'][0], 2)} to",
+            f"{sig(replot['over_paper'][1], 2)} of the curve for the cast's creep exponent,",
+            "because the recorded relaxation is close to logarithmic in time and not that of",
+            "Norton creep with that exponent: the records come from cycles near mid-life,",
+            "after cyclic hardening. Norton creep with a large exponent $n$ relaxes as",
+            "$x approx 1 - ln(1 + c t) \\/ (n - 1)$, so a record with the fitted constant",
+            "$B'$ has the shape of Norton creep with $n = 1 + 1\\/B'$. These implied exponents",
+            f"run from {replot['implied'][0]:.0f} to {replot['implied'][1]:.0f}, and with them",
+            f"the master curve is within {sig(100 * replot['implied_gap'], 2)} % of every",
+            "point. So the scaling by the reference damage holds for recorded relaxation, and",
+            "the master curve with a creep exponent from creep tests over-estimates the",
+            "damage of these dwells.",
+        ),
+        text(
+            "**What this does not test.** The filled points are calculated damage. They test",
+            "the scaling and the relaxation shape, not the damage law. The damage that a",
+            "dwell did can only be inferred from the cycles to failure, and on that measure",
+            "the same tests span a factor of",
+            f"{sig(replot['spread_at_failure'], 2)}, with {replot['failure_above_bound']} of",
+            f"{replot['tests']} above $kappa$. That is the scatter of endurance about a mean",
+            "ductility, and it is too wide to confirm or refute a single curve. The",
+            "ductility constants were also fitted to these same tests, so the comparison is",
+            "not independent.",
+        ),
+    ]
+
+
 def _conclusions_tested(paper: Context) -> list:
     n, results = paper.numbered, paper.results
     tests = results["relaxation_tests"]["rows"] + results["follow_up_tests"]["rows"]
     ratios = [row["measured_end_stress"] / row["start_stress"] for row in tests]
     base = results["master_curve"]["worst_relaxation_ratio"]
+    replot = tables.replot_summary(results)
     (cast_bq,) = (
         row
         for row in results["ductility_ranges"]["variants"]
@@ -182,23 +255,39 @@ def _conclusions_tested(paper: Context) -> list:
             "way.",
         ),
         text(
+            "**The master curve**",
+            f"({n.name('master-curve')}). The scaling is supported for calculated damage:",
+            f"over the {replot['tests']} creep-fatigue tests replotted above it reduces a",
+            f"spread of {sig(replot['spread_per_dwell'], 2)} to",
+            f"{sig(replot['spread_recorded'], 2)}. It is not tested against damage inferred",
+            "from failure, where the scatter is too wide.",
+        ),
+        text(
             "**The most damaging creep rate, and the bound**",
             f"({n.name('worst-case')}, {n.name('shelves')}). Not tested. No experiment was",
             "found that varies the creep rate alone and measures the damage of a dwell. The",
-            f"measured relaxation ratios of the {len(tests)} tests above lie between",
-            f"{min(ratios):.2f} and {max(ratios):.2f}. That range straddles the worst-case",
-            f"ratio of the base data ({base:.2f}) and lies below that of the published",
-            f"stress-modified exponents ({cast_bq['worst_relaxation_ratio']:.2f}), so dwells of",
-            "this kind are where the answer matters. A test would hold specimens from casts",
-            "of different creep strength at the same start stress and follow-up factor and",
-            "compare their damage, by cavity counts or by cycles to failure.",
+            f"measured relaxation ratios of the {len(tests)} relaxation tests above lie",
+            f"between {min(ratios):.2f} and {max(ratios):.2f}, and those of the",
+            f"{replot['tests']} creep-fatigue tests between {replot['ratios'][0]:.2f} and",
+            f"{replot['ratios'][1]:.2f}. The first range straddles the worst-case ratio of the",
+            f"base data ({base:.2f}). All but {count(replot['above_worst'])} of the tests lie",
+            "below that of the published stress-modified exponents",
+            f"({cast_bq['worst_relaxation_ratio']:.2f}), which is the side on which slower",
+            "creep gives more damage, so dwells of this kind are where the answer matters. A",
+            "test would vary the dwell length or the follow-up factor at one strain range, so",
+            "that the relaxation ratio changes and the fatigue damage does not, or would hold",
+            "specimens from casts of different creep strength at the same start stress and",
+            "follow-up factor, and compare their damage by cavity counts or by cycles to",
+            "failure.",
         ),
         text(
             "In short, the relaxation equation with follow-up is supported by",
             f"{len(tests)} tests to about {_largest_miss(results, exclude_worst=True):.0f} MPa,",
-            "except at low stress, and the direction of every follow-up result is supported.",
-            "The size of the damage effect, the worst-case creep rate and the bound are",
-            "predictions of the model that have not been tested.",
+            "except at low stress, the direction of every follow-up result is supported, and",
+            "the scaling of the master curve holds for the damage calculated from",
+            f"{replot['tests']} recorded relaxations. The size of the damage effect, the",
+            "worst-case creep rate and the bound are predictions of the model that have not",
+            "been tested against measured damage.",
         ),
     ]
 

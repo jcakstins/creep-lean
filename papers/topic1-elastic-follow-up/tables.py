@@ -494,3 +494,38 @@ def versions(sources: Sources):
         label="tbl:versions",
         markdown=True,
     )
+
+
+def replot_summary(results: dict) -> dict:
+    """The numbers the text quotes about the replotted creep-fatigue tests."""
+    study = results["creep_fatigue_replot"]
+    rows = study["rows"]
+
+    def spread(key: str) -> float:
+        return max(row[key] for row in rows) / min(row[key] for row in rows)
+
+    over_paper = [row["recorded_over_reference"] / row["curve_at_paper_exponent"] for row in rows]
+    over_implied = [
+        row["recorded_over_reference"] / row["curve_at_implied_exponent"] for row in rows
+    ]
+    return {
+        "tests": len(rows),
+        "stresses": (min(r["start_stress"] for r in rows), max(r["start_stress"] for r in rows)),
+        "ratios": (
+            min(r["relaxation_ratio"] for r in rows),
+            max(r["relaxation_ratio"] for r in rows),
+        ),
+        "implied": (
+            min(r["implied_exponent"] for r in rows),
+            max(r["implied_exponent"] for r in rows),
+        ),
+        "recompute_gap": max(abs(row["recomputed_over_published"] - 1) for row in rows),
+        "spread_per_dwell": spread("damage_per_dwell"),
+        "spread_recorded": spread("recorded_over_reference"),
+        "spread_at_failure": spread("at_failure_over_reference"),
+        "over_paper": (min(over_paper), max(over_paper)),
+        "implied_gap": max(abs(ratio - 1) for ratio in over_implied),
+        "recorded_above_bound": sum(r["recorded_over_reference"] > study["peak"] for r in rows),
+        "failure_above_bound": sum(r["at_failure_over_reference"] > study["peak"] for r in rows),
+        "above_worst": sum(r["relaxation_ratio"] > study["worst_relaxation_ratio"] for r in rows),
+    }

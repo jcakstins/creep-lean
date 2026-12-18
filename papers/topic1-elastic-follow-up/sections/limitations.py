@@ -47,7 +47,9 @@ def section(paper: Context) -> list:
             f"test from {low_stress['start_stress']:g} MPa its stress drop was",
             f"{tables.stress_drop_ratio(low_stress):.1f} times the measured one. No experiment",
             "tests the size of the damage effect of follow-up, the worst-case creep rate or",
-            "the bound (@sec:experiments).",
+            "the bound against measured damage; the replot of published creep-fatigue tests",
+            "supports the scaling of the master curve for calculated damage only",
+            "(@sec:experiments).",
         ),
         text(
             "**What only access to R5 can settle.** Three points could not be checked from",

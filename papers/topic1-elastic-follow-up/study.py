@@ -19,7 +19,9 @@ import sys
 from dataclasses import replace
 from itertools import pairwise, product
 from pathlib import Path
+from statistics import median
 
+from scipy.integrate import quad
 from scipy.optimize import brentq, minimize_scalar
 
 from creep_numerics import (
@@ -723,6 +725,125 @@ def follow_up_tests() -> dict:
     }
 
 
+# Creep-fatigue tests on Type 316H cast BQ at 570 °C, from Spindler 2006, Table 1:
+# (test, dwell in hours, stress at the start of the dwell in MPa, cycles to failure N25%,
+# follow-up factor, B' and b/Z in 1/s of the fit to the recorded relaxation, fatigue damage at
+# failure, fatigue plus creep damage at failure by the stress-modified method). The fit is
+#   stress drop = start stress * B' * ln((b/Z) * t + 1),  t in seconds,
+# to one recorded cycle of each test, usually near mid-life.
+CREEP_FATIGUE_TESTS = (
+    ("H76", 3.0, 436.0, 43, 1.33, 0.0312, 0.1568, 0.134, 0.711),
+    ("H77", 10.0, 433.0, 42, 1.33, 0.0307, 1.0000, 0.131, 1.026),
+    ("H79", 0.25, 456.0, 139, 1.33, 0.0189, 7.0990, 0.397, 0.740),
+    ("H81", 0.25, 452.0, 136, 1.33, 0.0257, 0.5147, 0.316, 0.679),
+    ("H97", 3.0, 405.0, 74, 1.33, 0.0320, 0.1099, 0.126, 0.868),
+    ("H85", 1.5, 325.0, 194, 1.33, 0.0215, 1.2107, 0.139, 0.566),
+    ("H82", 1.0, 342.0, 219, 1.33, 0.0203, 0.6228, 0.134, 0.638),
+    ("T3/70", 2.0, 337.0, 121, 1.0, 0.0140, 0.3688, 0.056, 0.555),
+    ("T3/72", 10.0, 312.0, 76, 1.0, 0.0222, 0.0856, 0.036, 0.733),
+    ("H95", 1.5, 378.0, 200, 1.33, 0.0271, 0.1078, 0.085, 1.094),
+    ("H96", 2.0, 389.0, 336, 1.33, 0.0167, 0.2711, 0.143, 2.832),
+    ("H78", 0.5, 329.0, 710, 1.33, 0.0109, 2.3280, 0.146, 1.037),
+    ("R1/9", 24.0, 239.0, 185, 1.10, 0.0210, 0.3347, 0.028, 0.903),
+    ("S4/7", 47.5, 230.0, 241, 1.0, 0.0263, 0.4867, 0.027, 1.169),
+    ("H167", 5.0, 297.0, 687, 1.0, 0.0214, 0.5884, 0.077, 2.597),
+    ("S4/6", 23.33, 249.0, 195, 1.0, 0.0301, 5.03e-3, 0.021, 1.445),
+    ("S1/6", 15.0, 207.0, 356, 1.0, 0.0467, 0.0208, 0.039, 0.474),
+    ("S4/8", 0.5, 288.0, 580, 1.0, 0.0125, 2.4611, 0.060, 0.434),
+    ("T2/45", 1.0, 278.0, 725, 1.0, 0.0103, 1.4877, 0.075, 0.810),
+    ("T2/36", 1.0, 321.0, 306, 1.0, 0.0145, 0.4319, 0.032, 0.616),
+    ("H154", 2.0, 266.0, 566, 1.0, 0.0209, 0.0483, 0.059, 0.907),
+    ("S1/2", 10.0, 240.0, 439, 1.0, 0.0186, 0.0945, 0.046, 1.394),
+    ("H178", 1.0, 297.0, 916, 1.0, 0.0262, 0.0325, 0.088, 1.403),
+    ("H159", 2.0, 248.0, 752, 1.0, 0.0330, 0.0266, 0.072, 0.801),
+    ("T2/60", 0.5, 183.0, 12700, 1.0, 5.40e-3, 1.0537, 0.045, 1.221),
+    ("S2/3", 1.0, 202.0, 5400, 1.0, 6.69e-3, 1.6151, 0.019, 1.370),
+)
+CAST_BQ_CREEP_EXPONENT = 6.1  # the Norton exponent that Spindler 2006 gives for the cast
+
+
+def creep_fatigue_replot() -> dict:
+    """Do published creep-fatigue tests fall on the master curve?
+
+    Each test gives two dwell damages. `recorded` is the paper's own stress-modified damage
+    per dwell, calculated from the test's recorded relaxation. `at_failure` is the damage a
+    dwell must have done if the test failed at a total damage of one. Both are divided by the
+    reference damage, which needs only the start stress, the dwell length and the follow-up
+    factor. The paper does not state its Young's modulus; with the value used here its
+    totals are recomputed (`recomputed_over_published`) to within one per cent.
+
+    The recorded relaxation is logarithmic in time. Norton creep with exponent n relaxes as
+    x^(1-n) = 1 + c t, which for large n is x = 1 - ln(1 + c t) / (n - 1), so a record with
+    constant B' has the shape of Norton creep with n = 1 + 1/B': the `implied_exponent`.
+    """
+    modulus = type_316h.YOUNGS_MODULUS
+    ductility = type_316h.cast_bq_stress_modified_ductility(570)  # rate per hour, stress in MPa
+    rows = []
+    for (
+        test,
+        hours,
+        start_stress,
+        cycles,
+        follow_up,
+        b,
+        rate,
+        fatigue,
+        total,
+    ) in CREEP_FATIGUE_TESTS:
+        per_hour = rate * 3600.0
+        extent = math.log(per_hour * hours + 1.0)
+        strain = follow_up * start_stress / modulus
+
+        def damage_per_u(u: float, b=b, per_hour=per_hour, strain=strain, s0=start_stress):
+            # In u = ln(rate * t + 1) the recorded stress falls in a straight line.
+            creep_rate = strain * b * per_hour * math.exp(-u)
+            return (
+                creep_rate / ductility.at(creep_rate, s0 * (1.0 - b * u)) * math.exp(u) / per_hour
+            )
+
+        reference = reference_damage(
+            modulus, ductility, start_stress=start_stress, hours=hours, follow_up=follow_up
+        )
+        ratio, implied = 1.0 - b * extent, 1.0 + 1.0 / b
+        recorded = (total - fatigue) / cycles
+        rows.append(
+            {
+                "test": test,
+                "start_stress": start_stress,
+                "hours": hours,
+                "follow_up": follow_up,
+                "relaxation_ratio": ratio,
+                "implied_exponent": implied,
+                "damage_per_dwell": recorded,
+                "recomputed_over_published": (
+                    fatigue + cycles * quad(damage_per_u, 0.0, extent, limit=200)[0]
+                )
+                / total,
+                "recorded_over_reference": recorded / reference,
+                "at_failure_over_reference": (1.0 - fatigue) / cycles / reference,
+                "curve_at_paper_exponent": master_curve(ratio, CAST_BQ_CREEP_EXPONENT, ductility),
+                "curve_at_implied_exponent": master_curve(ratio, implied, ductility),
+            }
+        )
+    typical = median(row["implied_exponent"] for row in rows)
+    worst = worst_relaxation_ratio(CAST_BQ_CREEP_EXPONENT, ductility)
+    ratios = [0.6 + 0.001 * step for step in range(400)]
+    return {
+        "temperature": 570,
+        "modulus": modulus,
+        "creep_exponent": CAST_BQ_CREEP_EXPONENT,
+        "worst_relaxation_ratio": worst,
+        "peak": master_curve(worst, CAST_BQ_CREEP_EXPONENT, ductility),
+        "median_implied_exponent": typical,
+        "curve": {
+            "relaxation_ratio": ratios,
+            "paper_exponent": [master_curve(x, CAST_BQ_CREEP_EXPONENT, ductility) for x in ratios],
+            "median_implied_exponent": [master_curve(x, typical, ductility) for x in ratios],
+        },
+        "rows": rows,
+    }
+
+
 def stepped_bar() -> list[dict]:
     """Where does a follow-up factor come from, and when is one number enough?
 
@@ -833,6 +954,7 @@ def run() -> dict:
             "ductility_ranges": ductility_ranges(),
             "relaxation_tests": relaxation_tests(),
             "follow_up_tests": follow_up_tests(),
+            "creep_fatigue_replot": creep_fatigue_replot(),
             "stepped_bar": stepped_bar(),
             "curves": curves(),
         }
