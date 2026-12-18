@@ -23,9 +23,9 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 KIT = HERE.parent / "kit"  # the look of the papers: fonts, colours, page layouts
 
-# The address of the repository. None until it exists; the paper then says that the
-# repository is private while the draft is under review.
-REPOSITORY_URL: str | None = None
+# The address of the repository. If it is None, the paper says that the repository is
+# private while the draft is under review.
+REPOSITORY_URL: str | None = "https://github.com/jcakstins/creep-lean"
 
 # Paths that a build writes. The commit the paper names is the last one that changed
 # anything else, so a paper built from a clean checkout names the sources it was built from

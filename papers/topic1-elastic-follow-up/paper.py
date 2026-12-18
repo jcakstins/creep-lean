@@ -56,7 +56,7 @@ def build() -> tb.Report:
     report = tb.Report(
         front.TITLE,
         subtitle=front.SUBTITLE,
-        date=f"Private draft, {front.DATE}",
+        date=f"Draft, {front.DATE}",
         brand=sources.KIT,
         layout="paper",
         bibliography=sources.HERE / "refs.bib",
