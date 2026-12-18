@@ -316,17 +316,17 @@ def _body(loaded: sources.Sources) -> list:
             """**Which input is bounding.** With two materials there are more inputs, and a
             proof can map where each is not bounding, as in claim 2.""",
         ),
-        "## Questions",
-        steps(
-            "Are the master curve and its single maximum already known, in R5 or elsewhere?",
-            "Which creep rate do assessments take as bounding for a relaxation dwell, and why?",
-            "Is the stress-modified case, with its worst rate near the slowest, of practical"
-            " interest?",
-            "Is a carburised wall, with crack growth, a sensible next problem for this approach?",
+        "## The full work",
+        text(
+            f"Lean proofs and code: {url}." if url else "Lean proofs and code on request.",
         ),
         text(
-            "Full paper, Lean sources and code:",
-            f"{url}." if url else "available on request.",
+            f"Full manuscript: {url}/blob/main/papers/topic1-elastic-follow-up/paper.pdf."
+            if url
+            else "Full manuscript on request.",
+            "Be warned that it is long, and most likely should be split into two papers:",
+            "one on the master curve, the worst creep rate and the bound, and one on the",
+            "existing relaxation rules as machine-checked theorems.",
         ),
     ]
 
