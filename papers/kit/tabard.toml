@@ -1,0 +1,127 @@
+# The look of the papers in this repository, as a tabard kit: a journal's page, not a report's.
+#
+# One serif face for text and headings (STIX Two Text, the companion of STIX Two Math, which
+# tabard sets the equations in), black ink on white paper, hairline rules and no filled boxes.
+# The first page (layouts/paper.toml) centres the title, the authors and a status line over
+# the text; later pages (layouts/paper-next.toml) carry a running head. Whatever is left out
+# here comes from tabard's built-in theme (the code font and the maths font among them).
+#
+# Fonts: STIX Two Text, SIL Open Font License 1.1 (fonts/OFL-STIXTwo.txt, fonts/NOTICE).
+name = "Creep papers"
+
+[colors.light]
+background = "#FFFFFF"
+surface = "#FFFFFF"
+sunken = "#F1F2F4"
+border = "#C5C9D0"         # the lines between a table's rows
+border-strong = "#5E6672"  # rules: under the running head, round the abstract, beside a theorem
+text = "#111111"
+text-muted = "#3F4650"     # captions and the running head: a shade off the text, still dark
+primary = "#111111"
+on-primary = "#FFFFFF"
+secondary = "#1F5FB8"
+info = "#44505F"           # a note's outline: slate, not a signal colour
+info-soft = "#F4F5F7"
+
+[fonts]
+heading = [
+    "fonts/STIXTwoText-Regular.otf",
+    "fonts/STIXTwoText-Italic.otf",
+    "fonts/STIXTwoText-Bold.otf",
+    "fonts/STIXTwoText-BoldItalic.otf",
+]
+body = [
+    "fonts/STIXTwoText-Regular.otf",
+    "fonts/STIXTwoText-Italic.otf",
+    "fonts/STIXTwoText-Bold.otf",
+    "fonts/STIXTwoText-BoldItalic.otf",
+]
+
+[type]
+ratio = 1.18
+
+[type.steps]
+display = 5
+title = 3        # the paper's title
+heading = 1      # a section's heading; a subsection's is the body size, bold
+body = 0
+caption = -1
+label = -1
+table = -1
+
+[type.page]
+base = 10.8
+minimum = 7
+
+[space.page]
+margin = 30      # the text is 150 mm wide on A4: about 85 characters a line
+gap = 3          # between paragraphs and blocks
+section = 7      # above a heading
+pad = 4          # a theorem's indent from its rule; inside a note
+cell = 1.5
+radius = 0
+rule = 0.2
+
+[page]
+paper = "a4"
+title = "plain"
+running = "full"
+
+[text]
+link = "text"
+muted = "text-muted"
+rule = "border-strong"
+heading-weight = 700
+strong-weight = 700
+line-spacing = 0.62
+heading-line-spacing = 0.4
+
+[quote]          # a theorem, lemma, proposition or definition: upright text beside a hairline
+color = "text"
+size = "body"
+font = "body"
+weight = 400
+style = "normal"
+rule = "border-strong"
+
+[code]
+color = "text"
+background = "sunken"
+size = "caption"
+
+[table]          # no fills: a bold header row over hairlines
+header = "background"
+header-text = "text"
+header-weight = 700
+text = "text"
+stripes = false
+border = "border"
+size = "table"
+
+[note]
+info = "info"
+text = "text"
+size = "caption"
+title-size = "caption"
+title-weight = 700
+
+[running]
+text = "text-muted"
+size = "label"
+
+[chart]          # axes with tick marks and no grid, as a journal's line drawings
+text = "text"
+label = "text"
+axis = "border-strong"
+grid = "border"
+gridlines = false
+ticks = true
+size = "label"
+title-size = "label"
+title-weight = 700
+aspect = 0.5
+line = 0.17
+rule = 0.07
+
+[layout]
+paths = ["layouts"]

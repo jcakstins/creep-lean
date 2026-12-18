@@ -1,0 +1,12 @@
+STIX Two Text, version 2.12 b168 (Regular, Italic, Bold, Bold Italic)
+Copyright 2001-2021 The STIX Fonts Project Authors (https://github.com/stipub/stixfonts)
+Licensed under the SIL Open Font License, Version 1.1: see OFL-STIXTwo.txt in this folder.
+
+The four files are unmodified copies from the CTAN package stix2-otf
+(https://ctan.org/pkg/stix2-otf). They are the text companion of STIX Two Math, the font
+tabard sets equations in. SHA-256 of each file:
+
+3465fca932b801fec1b241cc9561ac082d22d86e400b68fd2395636316781133  STIXTwoText-Bold.otf
+ec2fc287b9c48b39bdad8ecd707a0270201911f90ee48ae287ab307a5601ca09  STIXTwoText-BoldItalic.otf
+0f124a2036164b5901e596a7e58caa3811f759251415fcaa23acb76edd63636a  STIXTwoText-Italic.otf
+df7466d8cd44a4e376d14f28af7aff5e25d77f475aa2164988360db07db96966  STIXTwoText-Regular.otf
