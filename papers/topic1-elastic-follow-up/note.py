@@ -78,10 +78,14 @@ def _body(loaded: sources.Sources) -> list:
             "stops holding.",
         ),
         text(
-            "This note is a first attempt, on one relaxation dwell with elastic follow-up:",
-            "formal proofs for what follows from the model, numerical solutions for the size",
-            "of the effects and for what the proofs do not reach, and a comparison with",
-            "published tests to show where experiments support it and where they are missing.",
+            "This note is a “quick” sense check of that approach on a deliberately simple",
+            "problem, one relaxation dwell with elastic follow-up: formal proofs for what",
+            "follows from the model, numerical solutions for the size of the effects and",
+            "for what the proofs do not reach, and a comparison with published tests to",
+            "show where experiments support it and where they are missing. Where I want to",
+            "take the method is the more nuanced problem my PhD left open: non-homogeneous",
+            "material, above all the carburised layer on Type 316H, including crack growth",
+            "through it.",
         ),
         text(
             "The work was produced with Claude, an AI model made by Anthropic, under my",
@@ -325,17 +329,21 @@ def _body(loaded: sources.Sources) -> list:
             ductility constants used in assessments are not public. The model is one point
             in one dwell; cycle-to-cycle behaviour is not covered.""",
         ),
-        "## Where this could go (not checked against the literature)",
+        "## Where this is meant to go (not checked against the literature)",
+        text(
+            "If the approach passes this sense check, the target is non-homogeneous",
+            "material: a carburised or clad wall, whose layers differ in creep rate, strength",
+            "and ductility.",
+        ),
         bullets(
+            """**Cyclic loading of a two-layer wall:** closed-form shakedown and ratchet
+            boundaries, and the damage per cycle in each layer in the steady cyclic state.""",
+            """**Crack growth through the layer.** A reference stress relaxing under secondary
+            load obeys the same kind of equation as the dwell here, so a master curve and a
+            worst creep rate are plausible for a crack in or below a carburised layer.""",
             """**Which input is bounding.** A fast creep law or a low ductility is bounding
-            only where the result is monotonic in it. A proof can map where it is not, as in
-            claim 2.""",
-            """**Creep crack growth.** A reference stress relaxing under secondary load obeys
-            the same kind of equation, so a master curve and a worst creep rate are
-            plausible.""",
-            """**Cyclic loading of a two-layer wall** (carburised or clad): closed-form
-            shakedown and ratchet boundaries, and the damage per cycle in the steady cyclic
-            state.""",
+            only where the result is monotonic in it. With two materials there are more such
+            inputs, and a proof can map where each is not bounding, as in claim 2.""",
         ),
         "## Questions",
         steps(
@@ -343,6 +351,7 @@ def _body(loaded: sources.Sources) -> list:
             "Which creep rate do assessments take as bounding for a relaxation dwell, and why?",
             "Is the stress-modified case, with its worst rate near the slowest, of practical"
             " interest?",
+            "Is a carburised wall, with crack growth, a sensible next problem for this approach?",
         ),
         text(
             "Full paper, Lean sources and code:",
