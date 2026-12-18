@@ -96,8 +96,9 @@ def material(results: dict):
         (
             "Creep-rate factor",
             f"{factors[0]:g} to {factors[-1]:g}",
-            "Two standard deviations either side of the mean for a scatter of 0.3805 in "
-            "$log_10$ of the creep strain rate [@zentuti2020; @chavoshi2021]",
+            "Two standard deviations either side of the mean, with the scatter of 0.3805 in "
+            "$log_10$ of the creep strain rate [@zentuti2020; @chavoshi2021] read as a "
+            "standard deviation",
         ),
     ]
     return tb.table(

@@ -357,7 +357,7 @@ Read (key passages, equations and figures):
 Search report only at the time of the review (not re-opened by me then):
 
 - Ainsworth and Kim (2020) on Zs.
-- Zentuti and others on probabilistic R5 assessment, including the creep-rate scatter of 0.38 in log₁₀.
+- Zentuti and others on probabilistic R5 assessment, including the creep-rate scatter of 0.38 in log₁₀ (checked since: see below).
 - Published SMDE fits for other alloys and temperatures.
 
-Read after the review: the five papers the author supplied (Ainsworth 2006; Ainsworth and Kim 2020; Spindler 2004; Spindler 2007; Wang and others 2016), Spindler's 2006 Liège conference paper with the cast BQ fits, the open preprint of Wang and others 2018 on relaxation with elastic follow-up, and the Oak Ridge report ORNL/TM-2019/1224. The paper's reference list (`papers/topic1-elastic-follow-up/refs.bib`) is the checked list of what is cited and from which copy it was read.
+Read after the review: the five papers the author supplied (Ainsworth 2006; Ainsworth and Kim 2020; Spindler 2004; Spindler 2007; Wang and others 2016), Spindler's 2006 Liège conference paper with the cast BQ fits, the open preprint of Wang and others 2018 on relaxation with elastic follow-up, and the Oak Ridge report ORNL/TM-2019/1224. The creep-rate scatter of 0.3805 was checked in the accepted manuscripts of both papers that the paper cites for it: Table 1 of Zentuti and others (2020), a scanned document read by character recognition and by eye, which lists it for the log₁₀ of the creep strain rate, and the input table of Zare Chavoshi, Bradford and Booker (2021), which calls it the scatter in log₁₀ of the creep strain rate; the rest of those two papers was not read. The paper's reference list (`papers/topic1-elastic-follow-up/refs.bib`) is the checked list of what is cited and from which copy it was read.
