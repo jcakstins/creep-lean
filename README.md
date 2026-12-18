@@ -98,6 +98,9 @@ docker build -t creep-lean .
 docker run --rm creep-lean
 ```
 
+The image is about 23 GB, most of it the prebuilt Mathlib library. When last tested, on a
+four-core machine, the build took about 14 minutes and the run about 6 minutes.
+
 Versions are pinned in three places, each the single source for its part: `mise.toml` (uv and
 Rust), `lean/lean-toolchain` with `lean/lake-manifest.json` (Lean and Mathlib), and
 `numerics/uv.lock` (Python and every Python package, including the tabard commit).
