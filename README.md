@@ -23,8 +23,9 @@ published tests. Each part has a long paper and a short note that says what was 
 | Note on Part I | [The most damaging creep rate in a relaxation dwell](https://github.com/jcakstins/creep-lean/blob/main/papers/topic1-elastic-follow-up/part-1-note.pdf) | 5 | The short version of Part I. |
 | Part II | [Stress redistribution in two-material creep](https://github.com/jcakstins/two-material-creep/blob/main/papers/two-bar-redistribution/part-2-two-material-creep.pdf) | 19 | Before the steady state, the creep strain of each bar stays within a fixed distance of the steady-state line. A uniform layer with the mean creep strength gives the creep rate of a graded layer exactly, but not the stress within it. |
 | Note on Part II | [How strong in creep is a carburised layer?](https://github.com/jcakstins/two-material-creep/blob/main/papers/two-bar-redistribution/part-2-note.pdf) | 2 | Published tests need a carburised layer about twice as strong in creep as the bulk, and one thin-layer test falls outside the model. |
-| Part III (planned) | Cyclic loading with plasticity in two bars | | |
-| Part IV (planned) | Thin- and thick-walled cylinders | | |
+| Part III | [Creep damage through a carburised layer](https://github.com/jcakstins/two-material-creep/blob/main/papers/layer-damage/part-3-layer-damage.pdf) | 10 | A creep test records the creep strain of every slice of the layer, so the damage at the surface is set by the ductility there. In published sectioned tests the depth of cracking follows the creep strain and hardly the creep rate. |
+| Part IV (planned) | Damage in carburised cylinders under pressure: multiaxial stress and triaxiality | | |
+| Part V (planned) | Cyclic loading with plasticity in two bars | | |
 
 Part I is in [creep-lean](https://github.com/jcakstins/creep-lean); Parts II onwards are in
 [two-material-creep](https://github.com/jcakstins/two-material-creep), which imports the Lean
