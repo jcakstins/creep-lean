@@ -17,7 +17,7 @@ DATE = "19 December 2026"
 # The second name is a proposal. The person named has not seen the draft, so nothing in the
 # paper speaks for a second author: the responsibility statement is the first author's alone.
 AUTHORS = (
-    "**Dr Janis Cakstins** and **Robert Ainsworth**\\*  \n"
+    "**Janis Cakstins** and **Robert Ainsworth**\\*  \n"
     "\\* Proposed co-author: invited, has not yet seen or agreed to this draft."
 )
 STATUS = (
