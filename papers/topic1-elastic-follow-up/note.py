@@ -20,7 +20,7 @@ from wording import bullets, sig, steps, text
 
 TITLE = "The most damaging creep rate in a relaxation dwell"
 SUBTITLE = "A short note on elastic follow-up and ductility exhaustion"
-DATE = "18 December 2026"
+DATE = "19 December 2026"
 AUTHORS = "**Janis Cakstins**"
 STATUS = (
     "Merry Christmas, Robert! I hope you and your family are well. I produced this “short” "
@@ -65,6 +65,13 @@ def _body(loaded: sources.Sources) -> list:
     replot = tables.replot_summary(results)
     cast = results["creep_fatigue_replot"]
     assert replot["recorded_above_bound"] == 0, "the note says every point is below the bound"
+    held_rate, held_modified = results["constraint"]["cases"]
+    held = [
+        case["held_mean_stress"]["spindler_rate_dependent"]["critical"]
+        for case in (held_rate, held_modified)
+    ]
+    constraint = [loaded.statements[name] for name in ("H1", "H2", "H3", "H4")]
+    assert all(statement.proved for statement in constraint), "the note says these are proved"
 
     return [
         "## Why this note",
@@ -299,6 +306,17 @@ def _body(loaded: sources.Sources) -> list:
             creep restarted at each dwell it failed in"""
             f" {growth['above_proportional']} of {growth['cases']} computed cases, by up to"
             f" {100 * (growth['largest_growth_over_proportional'] - 1):.0f} %.",
+            """Claims 2 and 3 need the stress components to relax in proportion, as at a
+            free surface. If a mean stress $sigma_h$ is held in place while the equivalent
+            stress relaxes, and the multiaxial ductility falls as
+            $exp(-lambda sigma_h \\/ sigma)$ [@spindler2004], the damage is unbounded in $A$,
+            and from $lambda sigma_h \\/ sigma_0 >= 1 + m_1 - n_1$ the fastest creep is always
+            the worst case"""
+            f" ({len(constraint)} more Lean statements). Numerically the turning point of"
+            f" claim 2 is gone from a held mean stress of {100 * held[0]:.0f} % of the start"
+            " stress for the public curve, but only from"
+            f" {100 * held[1]:.0f} % for the stress-modified exponents ($lambda = 3.94$)."
+            " How much mean stress a component holds is a structural question.",
             """The model is one point in one dwell, not cycle-to-cycle behaviour, and
             assessment ductility constants are not public.""",
         ),
