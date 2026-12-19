@@ -14,6 +14,8 @@ dependencies = [
 dev = [
     "pytest>=9.0",
     "ruff>=0.14",
+    # the computer-algebra system behind the derivations in symbolic/
+    "sympy>=1.14",
 ]
 # What draws the figures and typesets the papers. tabard is not on PyPI: it is built from
 # source at a pinned commit, which needs a Rust toolchain (mise installs one).

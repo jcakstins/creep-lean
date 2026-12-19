@@ -43,6 +43,8 @@ jobs:
       - run: uv run ruff check . ../papers ../lean/scripts
       - run: uv run ruff format --check . ../papers ../lean/scripts
       - run: uv run pytest
+      - name: Computer-algebra derivations
+        run: uv run python symbolic/constrained_dwell.py
       - name: Numerical checks of every statement
         run: uv run python checks/topic1_statements.py
       - name: Study results match the stored results.json

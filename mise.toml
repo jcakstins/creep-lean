@@ -69,6 +69,11 @@ description = "Try to break every numbered statement numerically (independent of
 dir = "numerics"
 run = "uv run python checks/topic1_statements.py"
 
+[tasks.symbolic]
+description = "Redo the computer-algebra derivations exactly (SymPy)"
+dir = "numerics"
+run = "uv run python symbolic/constrained_dwell.py"
+
 # ---------------------------------------------------------------------------------------- paper
 
 [tasks.study]
@@ -89,10 +94,11 @@ run = "uv run --group paper python ../papers/topic1-elastic-follow-up/paper.py"
 # ------------------------------------------------------------------------------------ all of it
 
 [tasks.reproduce]
-description = "Proofs, statement list, numerical checks, tests, study comparison and paper"
+description = "Proofs, statement list, symbolic and numerical checks, tests, study comparison and paper"
 run = [
   { task = "proofs" },
   { task = "status" },
+  { task = "symbolic" },
   { task = "checks" },
   { task = "lint" },
   { task = "test" },
