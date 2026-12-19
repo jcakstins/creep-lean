@@ -14,9 +14,11 @@ assessments.
 | `src/creep_numerics/type_316h.py` | Published values for Type 316H steel, each with its source: the creep law, the ductility curve read from a published plot, and the published ductility fits for one cast. |
 | `src/creep_numerics/dwell.py` | One dwell at one point, with the structure reduced to a follow-up factor and a primary stress. This is the model the Lean theorems are about. |
 | `src/creep_numerics/master_curve.py` | The closed forms for Norton creep: the master curve of dwell damage, its worst-case relaxation ratio and the damage bound that needs no creep coefficient. |
+| `src/creep_numerics/constraint.py` | The same closed forms when part of the mean stress is held in place while the equivalent stress relaxes, and the level of constraint from which the fastest creep is the worst case. |
 | `src/creep_numerics/structures.py` | Geometry: a bar of segments in series, where the follow-up comes out of the dimensions. |
 | `src/creep_numerics/_integrate.py` | The one place that chooses the solver and its tolerances. |
 | `tests/` | Unit tests: the solver against closed forms, the creep law against its creep curve, the bar against the dwell model, the published fits against hand calculations. |
+| `symbolic/constrained_dwell.py` | Computer algebra (SymPy): each manipulation behind the constrained-dwell results, checked exactly for symbolic exponents. |
 | `checks/topic1_statements.py` | Evaluates every numbered Lean statement at sample parameters. It uses the standard library only and shares no code with the package, so it is an independent check. |
 
 Materials, geometry and time integration are kept apart on purpose. A structure knows its

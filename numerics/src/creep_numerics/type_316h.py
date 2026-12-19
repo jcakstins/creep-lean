@@ -104,6 +104,20 @@ def cast_bq_stress_modified_ductility(temperature: float = 550) -> Ductility:
     return Ductility(coefficient, rate_exponent, stress_exponent)
 
 
+# Multiaxial creep ductility of austenitic stainless steels: M. W. Spindler, "The multiaxial
+# creep ductility of austenitic stainless steels", Fatigue & Fracture of Engineering Materials
+# & Structures 27 (2004) 273-281, Eq. (14):
+#     ductility = uniaxial ductility * exp(p * (1 - max principal stress / equivalent stress)
+#                                          + q * (1/2 - 3 * mean stress / (2 * equivalent stress)))
+# The paper recommends p = 2.38, q = 1.04 where the uniaxial ductility depends on strain rate
+# and p = 0.15, q = 1.25 where it does not. Both were fitted to biaxial tests with the ratio
+# of the principal stresses between -1.15 and 1, so a mean stress above two thirds of the
+# equivalent stress is an extrapolation. Rice and Tracey's void-growth factor is p = 0, q = 1.
+MULTIAXIAL_DUCTILITY_RATE_DEPENDENT = (2.38, 1.04)
+MULTIAXIAL_DUCTILITY_RATE_INDEPENDENT = (0.15, 1.25)
+MULTIAXIAL_DUCTILITY_RICE_TRACEY = (0.0, 1.0)
+
+
 def creep_law(temperature: int = 550) -> CreepLaw:
     """The mean RCC-MR creep law at `temperature` (°C; one of 475, 500, 525, 550, 575), with
     strain hardening. Primary creep gives way to secondary creep where the two rates are
