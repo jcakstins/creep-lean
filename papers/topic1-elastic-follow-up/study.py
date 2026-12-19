@@ -25,15 +25,22 @@ from scipy.integrate import quad
 from scipy.optimize import brentq, minimize_scalar
 
 from creep_numerics import (
+    ConstrainedDuctility,
     CreepLaw,
     Ductility,
     Material,
     Segment,
     SeriesBar,
+    constrained_master_curve,
+    constrained_reference_damage,
+    critical_constraint,
     damage_bound,
     master_curve,
+    monotone_constraint,
     reference_damage,
     simulate_dwell,
+    triaxiality_sensitivity,
+    turning_points,
     type_316h,
     worst_relaxation_ratio,
 )
@@ -844,6 +851,200 @@ def creep_fatigue_replot() -> dict:
     }
 
 
+def constraint_study() -> dict:
+    """Statements H1 to H4 in numbers: the dwell when part of the mean stress is held in
+    place while the equivalent stress relaxes, and the multiaxial ductility falls with the
+    ratio of the two.
+
+    The mean stress enters through one number, the constraint ratio: the sensitivity of the
+    multiaxial ductility times the held mean stress over the start stress. For two sets of
+    ductility exponents this records the constrained master curve, the constraint ratio from
+    which a faster creep law always adds damage (the proved sufficient value and the
+    numerical critical value), and a check of both against the dwell solver, which knows
+    nothing of the closed forms.
+    """
+    sensitivities = {
+        "spindler_rate_dependent": triaxiality_sensitivity(
+            *type_316h.MULTIAXIAL_DUCTILITY_RATE_DEPENDENT
+        ),
+        "spindler_rate_independent": triaxiality_sensitivity(
+            *type_316h.MULTIAXIAL_DUCTILITY_RATE_INDEPENDENT
+        ),
+        "rice_tracey": triaxiality_sensitivity(*type_316h.MULTIAXIAL_DUCTILITY_RICE_TRACEY),
+    }
+    sensitivity = sensitivities["spindler_rate_dependent"]
+    # Constraint ratios to tabulate. The last two hold the whole mean stress of a uniaxial
+    # stress (one third of the equivalent stress) and of an equal biaxial stress (two thirds).
+    levels = (0.0, 0.1, 0.2, 0.5, 1.0, sensitivity / 3.0, 2.0 * sensitivity / 3.0)
+    conditions = dict(start_stress=300.0, hours=1500.0, follow_up=3.0)
+    modulus = MATERIAL.modulus
+    ratios = [k / 200 for k in range(40, 200)]
+
+    def coefficient_for(ratio: float, exponent: float) -> float:
+        """The Norton coefficient that relaxes the stress to `ratio` of its start value."""
+        strain = conditions["follow_up"] * conditions["start_stress"] / modulus
+        return (
+            strain
+            * conditions["start_stress"] ** -exponent
+            * (ratio ** (1.0 - exponent) - 1.0)
+            / ((exponent - 1.0) * conditions["hours"])
+        )
+
+    def solver(ratio: float, exponent: float, ductility: Ductility, constraint: float) -> float:
+        """Damage of the dwell that relaxes to `ratio`, over its reference damage, from the
+        dwell solver."""
+        held = ConstrainedDuctility(ductility, constraint * conditions["start_stress"])
+        material = Material(
+            modulus, CreepLaw.norton(coefficient_for(ratio, exponent), exponent), held
+        )
+        reference = constrained_reference_damage(
+            modulus, ductility, constraint=constraint, **conditions
+        )
+        return simulate_dwell(material, **conditions).total_damage / reference
+
+    def rises_throughout(exponent: float, ductility: Ductility, constraint: float) -> bool:
+        """Whether, in the solver, every faster creep law gives more damage, for creep
+        coefficients that relax the stress to between 97 % and 10 % of its start value."""
+        damages = [
+            solver(ratio, exponent, ductility, constraint)
+            for ratio in (k / 100 for k in range(97, 9, -3))
+        ]
+        return all(slow < fast for slow, fast in pairwise(damages))
+
+    def case(name: str, exponent: float, ductility: Ductility) -> dict:
+        ductility = ductility.without_shelves()
+        proved = monotone_constraint(ductility)
+        critical = critical_constraint(exponent, ductility)
+        worst = worst_relaxation_ratio(exponent, ductility)
+        rows = []
+        for constraint in levels:
+            turns = turning_points(exponent, ductility, constraint, smallest_ratio=1e-3)
+            row = {
+                "constraint": constraint,
+                "held_mean_stress_over_start_stress": constraint / sensitivity,
+                "turning_points": turns,
+                "curve": {
+                    str(x): constrained_master_curve(x, exponent, ductility, constraint)
+                    for x in (0.8, 0.6, 0.4, 0.2)
+                },
+            }
+            if len(turns) == 2:
+                # Below its local minimum the curve climbs back above its local maximum.
+                # This is the relaxation ratio at which it does.
+                maximum = constrained_master_curve(turns[0], exponent, ductility, constraint)
+                row["local_maximum"] = maximum
+                row["passes_local_maximum_below"] = brentq(
+                    lambda x, a=constraint, top=maximum: (
+                        constrained_master_curve(x, exponent, ductility, a) - top
+                    ),
+                    max(1e-3, constraint / 500.0),
+                    turns[1],
+                )
+            rows.append(row)
+        gaps = [
+            abs(
+                solver(x, exponent, ductility, constraint)
+                / constrained_master_curve(x, exponent, ductility, constraint)
+                - 1.0
+            )
+            for constraint in levels
+            for x in (0.9, 0.7, 0.5)
+        ]
+        return {
+            "name": name,
+            "creep_exponent": exponent,
+            "rate_exponent": ductility.rate_exponent,
+            "stress_exponent": ductility.stress_exponent,
+            "worst_relaxation_ratio": worst,
+            "peak": master_curve(worst, exponent, ductility),
+            "proved_constraint": proved,
+            "critical_constraint": critical,
+            # the same two thresholds as a held mean stress over the start stress
+            "held_mean_stress": {
+                key: {"proved": proved / value, "critical": critical / value}
+                for key, value in sensitivities.items()
+            },
+            "rows": rows,
+            "largest_solver_gap": max(gaps),
+            "solver_points": len(gaps),
+            "solver_rises_throughout": {
+                "unconstrained": rises_throughout(exponent, ductility, 0.0),
+                "below_critical": rises_throughout(exponent, ductility, 0.9 * critical),
+                "above_critical": rises_throughout(exponent, ductility, 1.1 * critical),
+                "proved": rises_throughout(exponent, ductility, proved),
+            },
+            "curves": [
+                {
+                    "constraint": constraint,
+                    "relaxation_ratio": ratios,
+                    "value": [
+                        constrained_master_curve(x, exponent, ductility, constraint) for x in ratios
+                    ],
+                }
+                for constraint in levels
+            ],
+        }
+
+    def principal_stress_variant(exponent: float, ductility: Ductility) -> list[dict]:
+        """A sensitivity that no theorem covers. The closed forms take the stress dependence
+        of the ductility at the equivalent stress; public notes say that R5 takes it at the
+        maximum principal stress, which a held mean stress keeps from relaxing. For a
+        uniaxial stress with the mean stress `held` (as a fraction of the start stress) held
+        in place, the maximum principal stress is (1 - held) * equivalent stress + held *
+        start stress. This records where the damage curve turns under each convention."""
+        n, n1, m1 = exponent, ductility.rate_exponent, ductility.stress_exponent
+
+        def curve(x: float, held: float, at_principal: bool) -> float:
+            """Dwell damage over reference damage, divided by exp(a * (1/x - 1)) so that it
+            stays finite; the factor is restored in the comparison of neighbours below."""
+            a = sensitivity * held
+            integral, _ = quad(
+                lambda s: (
+                    s ** (-n * n1)
+                    * ((1.0 - held) * s + held if at_principal else s) ** m1
+                    * math.exp(a * (1.0 / s - 1.0 / x))
+                ),
+                x,
+                1.0,
+                limit=200,
+            )
+            return ((x ** (1.0 - n) - 1.0) / (n - 1.0)) ** -n1 * integral
+
+        def turns(held: float, at_principal: bool) -> list[float]:
+            a = sensitivity * held
+            grid = [k / 500 for k in range(499, 14, -1)]
+            logs = [math.log(curve(x, held, at_principal)) + a / x for x in grid]
+            steps = [after - before for before, after in pairwise(logs)]
+            return [
+                grid[k + 1]
+                for k, (first, second) in enumerate(pairwise(steps))
+                if first * second < 0.0
+            ]
+
+        return [
+            {
+                "held_mean_stress_over_start_stress": held,
+                "constraint": sensitivity * held,
+                "turning_points_equivalent_stress": turns(held, False),
+                "turning_points_principal_stress": turns(held, True),
+            }
+            for held in (0.0, 0.1, 0.2, 1.0 / 3.0)
+        ]
+
+    stress_modified = type_316h.cast_bq_stress_modified_ductility(550)
+    return {
+        "conditions": conditions,
+        "sensitivities": sensitivities,
+        "principal_stress_variant": principal_stress_variant(
+            CAST_BQ_CREEP_EXPONENT, stress_modified
+        ),
+        "cases": [
+            case("rate", type_316h.secondary_creep_exponent(550), MATERIAL.ductility),
+            case("stress_modified", CAST_BQ_CREEP_EXPONENT, stress_modified),
+        ],
+    }
+
+
 def stepped_bar() -> list[dict]:
     """Where does a follow-up factor come from, and when is one number enough?
 
@@ -955,6 +1156,7 @@ def run() -> dict:
             "relaxation_tests": relaxation_tests(),
             "follow_up_tests": follow_up_tests(),
             "creep_fatigue_replot": creep_fatigue_replot(),
+            "constraint": constraint_study(),
             "stepped_bar": stepped_bar(),
             "curves": curves(),
         }
