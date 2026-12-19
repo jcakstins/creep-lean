@@ -23,6 +23,7 @@ def section(paper: Context) -> list:
     with_follow_up = results["follow_up_tests"]["rows"]
     tests = results["relaxation_tests"]["rows"] + with_follow_up
     misses = sorted(abs(row["model_end_stress"] - row["measured_end_stress"]) for row in tests)
+    held_rate, held_modified = results["constraint"]["cases"]
     return [
         "## Conclusions {#sec:conclusions}",
         text(
@@ -64,6 +65,19 @@ def section(paper: Context) -> list:
             300 MPa with the base curve, and under
             {hours(float(sig(rate_only["longest_useful_dwell"], 2)))} h with the published
             fit against strain rate.""",
+            f"""Conclusions 4 and 5 need the stress components to relax in proportion. If a
+            mean stress is held in place while the equivalent stress relaxes, and the
+            multiaxial ductility falls exponentially with the ratio of the two, the damage is
+            unbounded in the creep coefficient, and from a constraint ratio
+            $a = lambda sigma_h \\/ sigma_0$ of $1 + m_1 - n_1$ the fastest creep law is
+            always the worst case ({n.name("constraint")}). Numerically, and with
+            Spindler's rate-dependent multiaxial constants, that happens from
+            $a = {sig(held_rate["critical_constraint"], 2)}$ for the base curve, a held mean
+            stress of about
+            {100 * held_rate["held_mean_stress"]["spindler_rate_dependent"]["critical"]:.0f} %
+            of the start stress, and from $a = {sig(held_modified["critical_constraint"], 2)}$
+            for the published stress-modified exponents, which is more than a uniaxial or an
+            equal-biaxial stress holds.""",
             f"""With nothing fitted, the relaxation equation with follow-up reproduces
             {len(misses) - 1} of {len(misses)} published relaxation tests on Type 316H within
             {math.ceil(misses[-2]):.0f} MPa, {count(len(with_follow_up))} of them with
@@ -79,7 +93,7 @@ def section(paper: Context) -> list:
         ),
         text(
             "The first two conclusions confirm existing practice and give its exact",
-            "conditions. The next three were not found in the literature reviewed. None of",
+            "conditions. The next four were not found in the literature reviewed. None of",
             "them changes R5, and none has been reviewed by someone with access to it. The",
             "case that could change guidance, a carburised surface layer acting as elastic",
             "follow-up for the metal beneath it, is the subject of the planned second part.",

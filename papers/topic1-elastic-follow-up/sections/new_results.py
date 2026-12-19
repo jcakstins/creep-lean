@@ -2,7 +2,8 @@
 
 A proportional bound in the follow-up factor, the conversion between the two definitions of
 the factor, the effect of scatter in creep rate, the master curve of dwell damage, its single
-maximum, and the bound on dwell damage that needs no creep coefficient.
+maximum, the bound on dwell damage that needs no creep coefficient, and where the last two
+stop: a mean stress that does not relax.
 """
 
 from __future__ import annotations
@@ -25,7 +26,8 @@ def section(paper: Context) -> list:
             f"{n.name('proportional')} and {n.name('conversion')} are short consequences of",
             f"@sec:rules. {n.name('master-curve')} and {n.name('worst-case')} are the main new",
             "results: a closed form for the damage of a dwell, its single maximum over all",
-            "creep rates, and the bound that follows.",
+            f"creep rates, and the bound that follows. {n.name('constraint')} marks where",
+            "they stop: with a mean stress that does not relax, both are lost.",
         ),
         "### How fast damage can grow with the follow-up factor",
         n.statement(
@@ -262,5 +264,105 @@ def section(paper: Context) -> list:
             f"strains. The bound is proved for Norton creep. {n.name('worst-case')} does not",
             "cover primary creep, strain hardening or a primary load; @sec:numerics tests",
             "those cases numerically.",
+        ),
+        *_constraint(paper),
+    ]
+
+
+def _constraint(paper: Context) -> list:
+    n = paper.numbered
+    return [
+        "### A mean stress that does not relax {#sec:constraint}",
+        text(
+            "So far the multiaxial ductility factor was a constant, which it is when every",
+            "component of the stress relaxes in proportion (@sec:model). Creep changes shape",
+            "and not volume, so it relaxes the equivalent stress and can leave a mean stress",
+            "that the surrounding material holds in place. Let the stress at the point be a",
+            "deviator of fixed direction, whose equivalent stress $sigma$ relaxes as before,",
+            "plus a mean stress with one part proportional to $sigma$ and one part",
+            "$sigma_h >= 0$ that is held. Multiaxial ductility models of the exponential kind",
+            "multiply the uniaxial ductility by",
+            "$exp[alpha (1 - sigma_1 \\/ sigma) + beta (1\\/2 - 3 sigma_m \\/ (2 sigma))]$,",
+            "with $sigma_1$ the maximum principal stress and $sigma_m$ the mean stress",
+            "[@spindler2004]. Along such a dwell $sigma_1 \\/ sigma$ and $sigma_m \\/ sigma$ are",
+            "each a constant plus $sigma_h \\/ sigma$, so the factor is a constant times",
+            "$exp(-lambda sigma_h \\/ sigma)$ with $lambda = alpha + 3 beta \\/ 2$. With the",
+            "uniaxial ductility @eq:smde evaluated at the equivalent stress and strain rate,",
+            "and the constant taken into $C$, the ductility of the dwell is",
+        ),
+        tb.equation(
+            "epsilon_f = C dot(epsilon)_c^(n_1) sigma^(-m_1) exp(-a sigma_0 / sigma), quad "
+            "a = (lambda sigma_h)/sigma_0",
+            label="eq:held",
+        ),
+        tb.equation(
+            'd_c = d_"ref" Phi_a (x), quad '
+            "Phi_a (x) = ((x^(1-n) - 1)/(n - 1))^(-n_1) "
+            "integral_x^1 s^(q-1) e^(a (1\\/s - 1)) dif s",
+            label="eq:heldcurve",
+        ),
+        n.statement(
+            "constraint",
+            """Let $f(sigma) = A sigma^n$ with $A > 0$ and $n > 1$, let $E$, $Z$, $sigma_0$,
+            $T$ and $C$ be positive with $Z$ constant, and let the ductility be @eq:held
+            with $a >= 0$.""",
+            """(i) The damage of the dwell is @eq:clock with the integrand multiplied by
+            $exp(a sigma_0 \\/ S(u))$. It is also @eq:heldcurve, where $d_"ref"$ is
+            @eq:ref evaluated with the ductility @eq:held. For $a = 0$ this is
+            @eq:master.""",
+            """(ii) If $n_1 < 1$ and $a >= 1 + m_1 - n_1$, the damage of the dwell is strictly
+            increasing in the creep coefficient $A$ on $(0, oo)$.""",
+            """(iii) If $n_1 <= 1$ and $a > 0$, the damage of the dwell is unbounded in $A$:
+            for every number $M$ some creep coefficient gives a damage above $M$. In
+            particular no bound of the form @eq:kappa holds.""",
+        ),
+        proof(
+            f"(i) is the proof of {n.name('master-curve')} with the factor $e^(a\\/s)$ under",
+            "the integral. (ii) In terms of the relaxation ratio, the derivative of the damage",
+            "with respect to $A$ has the sign of",
+            "$g(x) = x^q e^(a\\/x) (1 - x^(n-1)) -",
+            "n_1 (n - 1) integral_x^1 s^(q-1) e^(a\\/s) dif s$.",
+            "Now $g(1) = 0$ and $g'(x) = x^(q-2) e^(a\\/x) h(x)$ with",
+            "$h(x) = (1 - x^(n-1)) [(1 + m_1 - n_1) x - a] - (n - 1)(1 - n_1) x^n$. Under the",
+            "condition, the bracket is not positive on $(0, 1)$ and the last term is",
+            "negative, so $g$ falls to $g(1) = 0$ and is positive before it. (iii) As $A$",
+            "grows the stress at the end of the dwell falls towards zero, where",
+            "$exp(a sigma_0 \\/ sigma)$ outgrows every power of $sigma$.",
+            f"Full proof: {n.proof('constraint')}.",
+            head="Core of the proof.",
+        ),
+        text(
+            "A held mean stress changes which of the two effects in @eq:sens wins. As the",
+            "equivalent stress relaxes, the ratio of mean to equivalent stress rises and the",
+            "ductility falls, so the strain added at the end of the dwell, which is what a",
+            "faster creep law adds, is the most damaging strain of the dwell. With enough",
+            "constraint the fastest creep law of a scatter band is therefore the worst case",
+            f"after all, and the turning point of {n.name('worst-case')} is gone. With any",
+            "constraint the bound @eq:kappa is lost, because the damage of a dwell that",
+            "relaxes the stress far enough exceeds any multiple of the reference damage.",
+            "Between $a = 0$ and the value of part (ii) the picture is numerical",
+            "(@sec:held): the curve $Phi_a$ keeps a local maximum, has a local minimum below",
+            "it, and then rises without limit as $x$ falls; from a critical value of $a$,",
+            "which is below $1 + m_1 - n_1$, it has no turning point.",
+        ),
+        text(
+            "Three cautions belong with this result. First, $sigma_h$ is an input. At a free",
+            "surface, in a uniaxial or equal-biaxial stress that relaxes as a whole, and",
+            "wherever the stress components relax in proportion, $sigma_h = 0$ and the",
+            "earlier results stand unchanged. How much mean stress a component holds in",
+            "place during a dwell, for example in the interior of a thick weld under residual",
+            "stress, is a question for a structural analysis, which this model does not",
+            "replace. Second, the exponential factor was fitted to biaxial tests in which the",
+            "mean stress is at most two thirds of the equivalent stress [@spindler2004].",
+            "Part (iii) uses it at far larger ratios, so it says that the bound cannot be",
+            "relied on, and it does not predict unlimited damage: where a lower shelf applies",
+            "to the multiaxial ductility itself, the first term of @eq:bound still holds.",
+            "Third, the ingredients are not new. Spindler notes that triaxial stress states",
+            "arise below the surface at stress concentrations and close to welds, and plots",
+            "the plant experience of reheat cracking in Type 316 weldments at high ratios of",
+            "mean to equivalent stress [@spindler2004]. What was not found in the literature",
+            "reviewed is the statement for one dwell: the curve @eq:heldcurve and the",
+            "condition of part (ii). The reheat-cracking literature was not searched in any",
+            "depth.",
         ),
     ]

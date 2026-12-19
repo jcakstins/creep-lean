@@ -355,3 +355,52 @@ def creep_fatigue_replot(results: dict):
     ax.set_ylabel("Dwell damage ÷ reference damage")
     ax.legend(loc="upper left", frameon=False)
     return fig
+
+
+def constrained_curves(results: dict):
+    """The master curve with a held mean stress, for rising constraint ratios, for the two
+    sets of ductility exponents. The curves leave the top of the frame where they pass the
+    scale of the unconstrained curve. Their ends run together, so each panel has a legend."""
+    cases = results["constraint"]["cases"]
+    shown = {"rate": (0.0, 0.2, 0.5, 1.3), "stress_modified": (0.0, 0.5, 1.3, 2.6)}
+    titles = {
+        "rate": "Ductility against strain rate only",
+        "stress_modified": "Stress-modified ductility, cast BQ",
+    }
+    # Where the dashed line is named: the end at which no curve runs close to it.
+    peak_named_at = {"rate": (0.99, "right"), "stress_modified": (0.21, "left")}
+    fig, axes = _figure(0.5, 1, 2)
+    for ax, case in zip(axes, cases, strict=True):
+        name = case["name"]
+        at, side = peak_named_at[name]
+        ax.axhline(case["peak"], **REFERENCE)
+        ax.annotate(
+            f"κ = {case['peak']:.2f}",
+            xy=(at, case["peak"]),
+            xytext=(0, 3),
+            textcoords="offset points",
+            ha=side,
+            color=MUTED,
+        )
+        curves = [
+            min(case["curves"], key=lambda c, a=a: abs(c["constraint"] - a)) for a in shown[name]
+        ]
+        for colour, curve in zip(RAMP, curves, strict=True):
+            ax.plot(
+                curve["relaxation_ratio"],
+                curve["value"],
+                color=colour,
+                linewidth=LINE,
+                label=f"a = {curve['constraint']:.2g}",
+            )
+        ax.set_xlim(0.2, 1.0)
+        ax.set_ylim(0.0, 1.5)
+        ax.set_title(
+            f"{titles[name]}\nn = {case['creep_exponent']:g}, n₁ = {case['rate_exponent']:.2f}, "
+            f"m₁ = {case['stress_exponent']:.2g}",
+            loc="left",
+        )
+        ax.set_xlabel("Relaxation ratio x")
+        ax.legend(loc="upper right", frameon=False, handlelength=1.6)
+    axes[0].set_ylabel("Dwell damage ÷ reference damage")
+    return fig

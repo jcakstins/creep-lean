@@ -93,6 +93,12 @@ def section(paper: Context) -> list:
             that relaxes the stress to $x^*$ of its start value, which in general is not the
             fastest; and the maximum bounds the damage of the dwell whatever the creep
             coefficient ({n.name("shelves")}).""",
+            f"""Those two results need the stress components to relax in proportion. If a
+            mean stress is held in place while the equivalent stress relaxes, and the
+            multiaxial ductility falls exponentially with the ratio of the two, the damage is
+            unbounded in the creep coefficient, and from a constraint ratio of
+            $1 + m_1 - n_1$ it rises with the creep coefficient throughout
+            ({n.name("constraint")}).""",
         ),
         text(
             "A numerical study with public data for Type 316H steel (@sec:numerics) puts sizes",

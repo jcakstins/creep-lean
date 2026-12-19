@@ -105,6 +105,13 @@ DECLARED = (
         "Part (iii) combines parts (i) and (ii) with {worst_case} by hand, and part (iv) "
         "compares its two terms.",
     ),
+    Result(
+        "constraint",
+        "Theorem",
+        "A mean stress that does not relax",
+        ("H1", "H4", "H2", "H3"),
+        "The derivation of the ductility of the dwell from a multiaxial ductility factor.",
+    ),
 )
 
 

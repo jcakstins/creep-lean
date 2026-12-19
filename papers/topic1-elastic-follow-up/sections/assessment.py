@@ -26,6 +26,11 @@ def section(paper: Context) -> list:
 
 def _points(paper: Context) -> list:
     n, results = paper.numbered, paper.results
+    held_rate, held_modified = results["constraint"]["cases"]
+    held_stress = [
+        case["held_mean_stress"]["spindler_rate_dependent"]["critical"]
+        for case in (held_rate, held_modified)
+    ]
     follow_ups = [number(z) for z in results["follow_up_benefit"]["follow_ups"]]
     three, five = follow_ups.index(3.0), follow_ups.index(5.0)
     step = [
@@ -141,6 +146,24 @@ def _points(paper: Context) -> list:
             f"gauge is {100 * min(drop):.0f} to {100 * max(drop):.0f} % lower than the dwell",
             "model with the elastic factor gives. This is where an inelastic analysis buys",
             f"margin. For creep without hardening it follows from {n.name('follow-up')}(ii).",
+        ),
+        text(
+            "**7. Where points 4 and 5 stop.** Both assume that the multiaxial ductility",
+            "factor is constant through the dwell, which holds where the stress components",
+            "relax in proportion, as at a free surface. Where a mean stress is held in place",
+            "while the equivalent stress relaxes, the ductility falls through the dwell and",
+            f"the picture changes ({n.name('constraint')}). The bound of point 5 no longer",
+            "holds. The test of point 4 depends on the constraint ratio",
+            "$a = lambda sigma_h \\/ sigma_0$: from",
+            f"$a = {sig(held_rate['critical_constraint'], 2)}$ with the base curve and",
+            f"$a = {sig(held_modified['critical_constraint'], 2)}$ with the published",
+            "stress-modified exponents, the fastest creep law is the bounding one whatever",
+            "the dwell (@tbl:constraint). With Spindler's rate-dependent multiaxial constants",
+            "those are held mean stresses of",
+            f"{100 * held_stress[0]:.0f} % and {100 * held_stress[1]:.0f} %",
+            "of the start stress. Below the surface, at a stress concentration or close to a",
+            "weld, points 4 and 5 therefore need the history of the mean stress from the",
+            "structural analysis before they are used.",
         ),
     ]
 

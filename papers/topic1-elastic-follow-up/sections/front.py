@@ -12,7 +12,7 @@ SUBTITLE = (
     "Machine-checked proofs of the assessment rules, a damage bound that needs no creep "
     "coefficient, and a numerical study for Type 316H steel"
 )
-DATE = "18 December 2026"
+DATE = "19 December 2026"
 
 # The second name is a proposal. The person named has not seen the draft, so nothing in the
 # paper speaks for a second author: the responsibility statement is the first author's alone.
@@ -57,7 +57,10 @@ def section(paper: Context) -> list:
             "maximum at a ratio $x^*$ fixed by the exponents. This identifies the creep rate",
             "that gives the most damage when creep rates scatter, which in general is not the",
             "fastest, and gives an upper bound on dwell damage that needs no creep",
-            "coefficient and is below the lower-shelf estimate for short dwells. A numerical",
+            "coefficient and is below the lower-shelf estimate for short dwells. Both need the",
+            "stress components to relax in proportion: with a mean stress that is held in",
+            "place and a multiaxial ductility that falls with it, the bound is lost and, from",
+            "a stated level of constraint, the fastest creep is the worst case again. A numerical",
             "study with public Type 316H data at 550 °C puts sizes on the effects and repeats",
             f"them for {len(variants) - 1} variations of the ductility constants. With the",
             "published stress-modified exponents of one cast,",

@@ -33,6 +33,7 @@ def section(paper: Context) -> list:
         _master_curve,
         _worst_case,
         _shelves,
+        _constraint,
     )
     assert len(parts) == len(list(n)), "one proof for each numbered result"
     blocks = [
@@ -599,5 +600,72 @@ def _shelves(n: Numbered) -> list:
             "exactly when $kappa \\/ rho + epsilon_L \\/ epsilon_U < 1$, which is @eq:useful.",
             "The same division shows that the bound is the lower-shelf estimate times",
             "$min(1, kappa \\/ rho + epsilon_L \\/ epsilon_U)$.",
+        ),
+    ]
+
+
+def _constraint(n: Numbered) -> list:
+    return [
+        _heading(n, "constraint"),
+        proof(
+            "(i) Along the dwell the stress is @eq:norton whatever the ductility, and",
+            "$1 \\/ epsilon_f = s^(q-1) e^(a sigma_0 \\/ s) \\/ (C A^(n_1))$ at the stress $s$.",
+            "Substituting $u = A t$ in the damage integral as in the proof of",
+            f"{n.name('clock')}(iii) gives @eq:clock with the integrand multiplied by",
+            "$exp(a sigma_0 \\/ S(u))$. The integrand of @eq:e1 is continuous and positive on",
+            "$[sigma_T, sigma_0]$, so @eq:e1 holds, and with $s = sigma_0 r$",
+            end=False,
+        ),
+        tb.equation(
+            "d_c = (Z sigma_0^q)/(E C A^(n_1)) J(x), quad "
+            "J(x) = integral_x^1 r^(q-1) e^(a\\/r) dif r"
+        ),
+        text(
+            f"From here the proof of {n.name('master-curve')} applies word for word, with",
+            "$e^(a\\/r) = e^a e^(a (1\\/r - 1))$: the factor $e^a$ joins the reference damage,",
+            "because the ductility @eq:held at the reference rate and the start stress is",
+            '$C dot(epsilon)_"ref"^(n_1) sigma_0^(-m_1) e^(-a)$. This is @eq:heldcurve.',
+            "$square$",
+        ),
+        text(
+            "(ii) Let $K = Z sigma_0^q \\/ (E C) > 0$, so that $d_c = K A^(-n_1) J(x)$, where",
+            "$x = (1 + (n - 1)(E\\/Z) sigma_0^(n-1) A T)^(-1\\/(n-1))$ decreases from 1 towards 0",
+            "as $A$ runs over $(0, oo)$. Differentiating,",
+            "$partial x \\/ partial A = -x (1 - x^(n-1)) \\/ ((n - 1) A)$, and",
+            "$J'(x) = -x^(q-1) e^(a\\/x)$, so",
+        ),
+        tb.equation(
+            "(partial d_c)/(partial A) = (K A^(-n_1 - 1))/(n - 1) g(x), quad "
+            "g(x) = x^q e^(a\\/x) (1 - x^(n-1)) - n_1 (n - 1) J(x)"
+        ),
+        text(
+            "Now $g(1) = 0$. Differentiating $g$ and collecting terms, with",
+            "$q = 1 + m_1 - n n_1$,",
+        ),
+        tb.equation(
+            "g'(x) = x^(q-2) e^(a\\/x) h(x), quad "
+            "h(x) = (1 - x^(n-1)) [(1 + m_1 - n_1) x - a] - (n - 1)(1 - n_1) x^n"
+        ),
+        closing(
+            "Let $0 < x < 1$. Then $1 - x^(n-1) > 0$. The bracket is not positive: if",
+            "$1 + m_1 - n_1 > 0$ it is below $(1 + m_1 - n_1) - a <= 0$, and otherwise both of",
+            "its terms are at most zero, because $a >= 0$. The last term of $h$ is negative,",
+            "because $n > 1$ and $n_1 < 1$. So $h < 0$ and $g' < 0$ on $(0, 1)$, and since",
+            "$g(1) = 0$, $g > 0$ on $(0, 1)$. The derivative of the damage with respect to $A$",
+            "is therefore positive for every $A > 0$. For $a = 0$ the same $h$ gives",
+            f"{n.name('worst-case')}: $h(x) \\/ x$ then falls from $1 + m_1 - n_1 > 0$ to a",
+            "negative value, so $g'$ changes sign once, which is where that proof starts in",
+            "the variable $y = x^(1-n)$. The Lean proof of (ii) takes a route",
+            "without derivatives: it writes the damage as an integral over a fixed interval",
+            "of an integrand that is strictly increasing in $A$.",
+        ),
+        closing(
+            "(iii) By (i), $d_c = (C A^(n_1))^(-1) integral_0^(A T) G(u) dif u$ with",
+            "$G(u) = S(u)^p exp(a sigma_0 \\/ S(u)) > 0$. As $u -> oo$, $S(u)$ decreases to",
+            "zero, and $r^p e^(a sigma_0 \\/ r) -> oo$ as $r$ decreases to zero because",
+            "$a sigma_0 > 0$; so $G(u) -> oo$. Given $M$, let $M' = |M| + 1$, choose $U_0$ with",
+            "$G(u) >= 2 C M' \\/ T$ for $u >= U_0$, and let $A >= max(1, 2 U_0 \\/ T)$. Then",
+            "$integral_0^(A T) G >= integral_(A T \\/ 2)^(A T) G >= A C M'$, so",
+            "$d_c >= A^(1 - n_1) M' >= M' > M$, because $A >= 1$ and $n_1 <= 1$.",
         ),
     ]

@@ -377,6 +377,47 @@ def stepped_bar(results: dict):
     )
 
 
+def constraint_thresholds(results: dict):
+    """The constraint ratio from which the fastest creep law is the worst case, and the held
+    mean stress it corresponds to for three multiaxial ductility factors."""
+    study = results["constraint"]
+    names = {
+        "rate": "Against strain rate only",
+        "stress_modified": "Stress-modified, cast BQ",
+    }
+    factors = (
+        ("spindler_rate_dependent", "Spindler, rate-dependent"),
+        ("spindler_rate_independent", "Spindler, rate-independent"),
+        ("rice_tracey", "Rice and Tracey"),
+    )
+    return tb.table(
+        [
+            {
+                "Ductility": names[case["name"]],
+                "n": f"{case['creep_exponent']:g}",
+                "n₁": f"{case['rate_exponent']:.2f}",
+                "m₁": f"{case['stress_exponent']:.2g}",
+                "a, numerical": f"{case['critical_constraint']:.2f}",
+                "a, proved": f"{case['proved_constraint']:.2f}",
+            }
+            | {
+                f"{label} (λ = {study['sensitivities'][key]:.4g})": (
+                    f"{case['held_mean_stress'][key]['critical']:.2f}"
+                )
+                for key, label in factors
+            }
+            for case in study["cases"]
+        ],
+        caption=(
+            "The constraint ratio a from which a faster creep law always gives more damage: "
+            "the critical value found numerically and the sufficient value of the theorem, "
+            "1 + m₁ − n₁. The last three columns give the critical value as a held mean "
+            "stress divided by the start stress, for three multiaxial ductility factors."
+        ),
+        label="tbl:constraint",
+    )
+
+
 # -------------------------------------------------------------------------------- experiments
 
 

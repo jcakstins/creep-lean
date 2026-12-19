@@ -27,6 +27,7 @@ def section(paper: Context) -> list:
         *_master_curve(paper),
         *_creep_rate(paper),
         *_ductility_constants(paper),
+        *_held_mean_stress(paper),
         *_stepped_bar(paper),
     ]
 
@@ -397,6 +398,120 @@ def _ductility_constants(paper: Context) -> list:
             "the bounding one, and how much that matters depends on the lower shelf.",
         ),
         tables.published_fits(results),
+    ]
+
+
+def _held_mean_stress(paper: Context) -> list:
+    results, n = paper.results, paper.numbered
+    study = results["constraint"]
+    rate, modified = study["cases"]
+    assert (rate["name"], modified["name"]) == ("rate", "stress_modified")
+    factor = study["sensitivities"]
+    gap = max(case["largest_solver_gap"] for case in study["cases"])
+    assert gap < 1e-8, "the text says the solver agrees with the closed form"
+    whole = study["principal_stress_variant"][-1]  # a uniaxial stress, all its mean stress held
+    at_equivalent = whole["turning_points_equivalent_stress"]
+    at_principal = whole["turning_points_principal_stress"]
+    assert len(at_equivalent) == len(at_principal) == 2, "the text names a maximum and a minimum"
+    points = sum(case["solver_points"] for case in study["cases"])
+    for case in study["cases"]:
+        rises = case["solver_rises_throughout"]
+        assert rises["above_critical"] and rises["proved"], "the text says so"
+        assert not rises["unconstrained"] and not rises["below_critical"], "the text says so"
+
+    def row(case: dict, constraint: float) -> dict:
+        return min(case["rows"], key=lambda r: abs(r["constraint"] - constraint))
+
+    third = factor["spindler_rate_dependent"] / 3  # the mean stress of a uniaxial stress, held
+    rate_third, modified_third = row(rate, third), row(modified, third)
+    modified_two_thirds = row(modified, 2 * third)
+    return [
+        "### A held mean stress {#sec:held}",
+        text(
+            f"{n.name('constraint')} needs one more number, the constraint ratio",
+            "$a = lambda sigma_h \\/ sigma_0$. The sensitivity $lambda$ of the multiaxial",
+            "ductility factor is",
+            f"{factor['spindler_rate_dependent']:.4g} with the constants that Spindler",
+            "recommends where the ductility depends on strain rate,",
+            f"{factor['spindler_rate_independent']:.4g} with those for a ductility that does",
+            f"not, and {factor['rice_tracey']:.3g} for the void-growth factor of Rice and",
+            "Tracey [@spindler2004]. For scale, the mean stress of a uniaxial stress is one",
+            "third of its equivalent stress, and that of an equal-biaxial stress two thirds.",
+            "@fig:held shows the curve $Phi_a$ of @eq:heldcurve for the two sets of ductility",
+            "exponents used in this paper. The dwell solver, which integrates @eq:held in",
+            f"time and knows nothing of the closed form, agrees with it in all {points}",
+            "dwells tried.",
+        ),
+        tb.figure(
+            figures.constrained_curves(results),
+            caption=(
+                "Dwell damage over reference damage with a held mean stress, for rising "
+                "constraint ratios a (λ times the held mean stress over the start stress). "
+                "Left: the base ductility curve, which depends "
+                "on strain rate only. Right: the published stress-modified exponents of "
+                "cast BQ. Dashed: the peak κ of the curve without constraint, which bounds "
+                "it. The reference damage contains the ductility as lowered at the start "
+                "of the dwell."
+            ),
+            label="fig:held",
+        ),
+        text(
+            "The two ductility forms respond very differently (@tbl:constraint). For the",
+            "base curve the turning point is gone from",
+            f"$a = {sig(rate['critical_constraint'], 2)}$, which with Spindler's",
+            "rate-dependent constants is a held mean stress of",
+            f"{100 * rate['held_mean_stress']['spindler_rate_dependent']['critical']:.0f} %",
+            "of the start stress; the theorem guarantees it from",
+            f"$a = {sig(rate['proved_constraint'], 2)}$. So for a ductility that depends on",
+            "strain rate only, a small held mean stress is enough to make the fastest creep",
+            "law the worst case again. If a mean stress of one third of the start stress is",
+            f"held ($a = {sig(third, 3)}$), the damage is",
+            f'{sig(rate_third["curve"]["0.6"] / rate["peak"], 2)} times $kappa d_"ref"$ when',
+            "the stress relaxes to 0.6 of its start value and",
+            f"{sig(rate_third['curve']['0.4'] / rate['peak'], 2)} times when it relaxes to",
+            "0.4, so the bound @eq:kappa fails at ordinary relaxation ratios.",
+        ),
+        text(
+            "The stress-modified exponents are far less sensitive, because that ductility",
+            "rises steeply as the stress falls, which works against the falling multiaxial",
+            "factor. The turning point survives up to",
+            f"$a = {sig(modified['critical_constraint'], 2)}$, a held mean stress of",
+            f"{sig(modified['held_mean_stress']['spindler_rate_dependent']['critical'], 2)}",
+            "of the start stress, which is more than a uniaxial or an equal-biaxial stress",
+            "has. With one third held, the curve still peaks near",
+            f"$x = {sig(modified_third['turning_points'][0], 2)}$, at",
+            f"{sig(modified_third['local_maximum'], 2)} against",
+            f"$kappa = {sig(modified['peak'], 2)}$ without constraint, and passes that peak",
+            "again only when the stress has relaxed below",
+            f"{sig(modified_third['passes_local_maximum_below'], 2)} of its start value;",
+            "with two thirds held, below",
+            f"{sig(modified_two_thirds['passes_local_maximum_below'], 2)}. For these",
+            f"exponents the worst case of {n.name('worst-case')} is therefore robust to a",
+            "held mean stress of ordinary size, and the bound holds with a slightly larger",
+            "constant provided the stress does not relax that far.",
+        ),
+        text(
+            "One assumption matters for this second case. The theorem takes the stress",
+            "dependence of the ductility at the equivalent stress. Public notes say that R5",
+            "takes it at the maximum principal stress (@sec:model), which a held mean stress",
+            "keeps from relaxing, so the ductility rises less as the dwell goes on. In a",
+            "numerical trial with that convention, for a uniaxial stress whose whole mean",
+            "stress is held, the turning point remained, at",
+            f"$x = {sig(at_principal[0], 2)}$ against {sig(at_equivalent[0], 2)}, but the",
+            "local minimum, below which the damage climbs again, moved from",
+            f"$x = {sig(at_equivalent[1], 2)}$ up to {sig(at_principal[1], 2)}. No theorem",
+            "covers that convention.",
+        ),
+        tables.constraint_thresholds(results),
+        text(
+            "The critical values are numerical. As a check that does not use the closed",
+            "form, the dwell solver was run for creep coefficients that relax the stress to",
+            "between 97 % and 10 % of its start value: for both sets of exponents every",
+            "faster creep law gave more damage at 1.1 times the critical value and at the",
+            "proved value, and not at 0.9 times the critical value or without constraint.",
+            "These numbers are for Norton creep without shelves. Primary creep, a primary",
+            "load and a mean stress that relaxes in part were not studied.",
+        ),
     ]
 
 

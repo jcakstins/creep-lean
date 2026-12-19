@@ -108,6 +108,7 @@ def section(paper: Context) -> list:
             "no upper shelf. R5 evaluates the ductility at the maximum principal stress and",
             "multiplies it by a multiaxial factor [@spindler2004]. Both are constant multiples",
             "when the stress state relaxes proportionally, and are then part of the constants.",
+            "@sec:constraint takes up the case in which a mean stress does not relax.",
         ),
         "### What the results assume",
         text(
