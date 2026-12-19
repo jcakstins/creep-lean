@@ -1,26 +1,30 @@
-"""Section 8: what an assessor could do differently, each point resting on a theorem, and
-what the results do not change."""
+"""Section 6: what an assessor could do differently, the limits of the work and the
+conclusions, in one place so that nothing is said three times."""
 
 from __future__ import annotations
+
+import math
 
 import tables
 from context import Context
 from sources import number
-from wording import hours, percent_less, percent_more, sig, text
+from wording import count, hours, percent_less, percent_more, sig, steps, text
 
 
 def section(paper: Context) -> list:
     return [
-        "## What an assessor could do differently {#sec:assessment}",
+        "## Use in assessment, limits and conclusions {#sec:assessment}",
         text(
-            "Most of this paper proves that rules already in use are safe, and says exactly",
-            "when. On its own that changes no number in an assessment. The six points below",
-            "are what could be done differently. Each rests on a theorem, and each states the",
-            "condition under which it holds. None is a proposal to change R5, which the",
-            "authors of this draft have not consulted.",
+            "The new results say which creep law is the bounding one for a dwell, and give",
+            "a bound that needs none. The points below are what an assessor could do",
+            "differently. Each rests on a theorem, and each states the condition under which",
+            "it holds. None is a proposal to change R5, which the authors of this draft have",
+            "not consulted.",
         ),
         *_points(paper),
         *_unchanged(paper),
+        *_limits(paper),
+        *_conclusions(paper),
     ]
 
 
@@ -60,43 +64,9 @@ def _points(paper: Context) -> list:
         for row in results["stepped_bar"]
     ]
     return [
+        "### What an assessor could do differently",
         text(
-            "**1. Bounds when the follow-up factor is uncertain or varies in time.** When the",
-            "damage rate does not fall with stress, the damage of a dwell whose factor varies",
-            "lies between those of the dwells with its smallest and its largest value",
-            f"({n.name('follow-up')}(ii)). For a constant factor the damage also grows at most",
-            f"in proportion to $Z$ ({n.name('proportional')}). So an over-estimate of $Z$ by a",
-            "factor $r$ over-estimates the damage by a factor between 1 and $r$, and a damage",
-            "computed at one value can be scaled to bound the damage at a larger one. With the",
-            "public data, going from $Z = 3$ to $Z = 5$ raises the damage per dwell by",
-            f"{percent_more(min(step))} to {percent_more(max(step))} %, against the 67 % of",
-            f"proportional growth. {n.name('proportional')} is proved for creep without",
-            "hardening and without a primary load; with primary creep restarted, proportional",
-            f"growth was exceeded in {growth['above_proportional']} of {growth['cases']} cases,",
-            f"by at most {percent_more(growth['largest_growth_over_proportional'])} %.",
-        ),
-        text(
-            "**2. A closed form for the damage of a dwell.** For a constant follow-up factor,",
-            "no primary load, a creep law without hardening and a ductility that depends on",
-            "strain rate and stress, the damage is an integral over stress",
-            f"({n.name('stress-integral')}). For Norton creep it is the reference damage times",
-            f"the master curve, @eq:master ({n.name('master-curve')}). This generalises the",
-            "lower-shelf estimate $Z Delta sigma \\/ (overline(E) epsilon_L)$ and gives a",
-            "hand check on the post-processing of a finite-element analysis: once the start",
-            "stress, the dwell length and the follow-up factor are given, the stress at the",
-            "end of the dwell fixes the damage.",
-        ),
-        text(
-            "**3. Primary load.** The creep strain of a dwell splits exactly into forward",
-            "creep at the primary stress plus $Z_s (sigma_0 - sigma) \\/ overline(E)$",
-            f"({n.name('primary')}(iii)), which converts between the two definitions of the",
-            f"follow-up factor, @eq:conv ({n.name('conversion')}). For the same numerical",
-            "value of the factor, letting the stress relax towards zero and clipping it at",
-            "the primary stress under-estimates the damage whenever the damage rate does not",
-            f"fall with stress ({n.name('primary')}(vi)).",
-        ),
-        text(
-            "**4. Which creep law is bounding.** The fastest creep law of the scatter band is",
+            "**1. Which creep law is bounding.** The fastest creep law of the scatter band is",
             "the worst case when the ductility is constant, or depends on stress only and",
             f"does not rise with it ({n.name('clock')}(ii)). When the ductility rises with",
             "strain rate it need not be. For Norton creep and a ductility between its shelves",
@@ -124,7 +94,7 @@ def _points(paper: Context) -> list:
             "calculation.",
         ),
         text(
-            "**5. A damage bound that needs no creep law.** For Norton creep the damage of a",
+            "**2. A damage bound that needs no creep law.** For Norton creep the damage of a",
             f"dwell is at most @eq:bound whatever the creep coefficient ({n.name('shelves')}).",
             "Its inputs are the follow-up factor, the start stress, the dwell length, the",
             "modulus and the ductility curve. It can screen a dwell before any creep data are",
@@ -141,19 +111,12 @@ def _points(paper: Context) -> list:
             "observation and not a theorem.",
         ),
         text(
-            "**6. A follow-up factor from elastic compliances is an upper bound when the rest",
-            "of the structure creeps too.** In the stepped bar of @sec:bar the damage in the",
-            f"gauge is {100 * min(drop):.0f} to {100 * max(drop):.0f} % lower than the dwell",
-            "model with the elastic factor gives. This is where an inelastic analysis buys",
-            f"margin. For creep without hardening it follows from {n.name('follow-up')}(ii).",
-        ),
-        text(
-            "**7. Where points 4 and 5 stop.** Both assume that the multiaxial ductility",
+            "**3. Where points 1 and 2 stop.** Both assume that the multiaxial ductility",
             "factor is constant through the dwell, which holds where the stress components",
             "relax in proportion, as at a free surface. Where a mean stress is held in place",
             "while the equivalent stress relaxes, the ductility falls through the dwell and",
-            f"the picture changes ({n.name('constraint')}). The bound of point 5 no longer",
-            "holds. The test of point 4 depends on the constraint ratio",
+            f"the picture changes ({n.name('constraint')}). The bound of point 2 no longer",
+            "holds. The test of point 1 depends on the constraint ratio",
             "$a = lambda sigma_h \\/ sigma_0$: from",
             f"$a = {sig(held_rate['critical_constraint'], 2)}$ with the base curve and",
             f"$a = {sig(held_modified['critical_constraint'], 2)}$ with the published",
@@ -162,8 +125,53 @@ def _points(paper: Context) -> list:
             "those are held mean stresses of",
             f"{100 * held_stress[0]:.0f} % and {100 * held_stress[1]:.0f} %",
             "of the start stress. Below the surface, at a stress concentration or close to a",
-            "weld, points 4 and 5 therefore need the history of the mean stress from the",
+            "weld, points 1 and 2 therefore need the history of the mean stress from the",
             "structural analysis before they are used.",
+        ),
+        text(
+            "**4. A closed form for the damage of a dwell.** For a constant follow-up factor,",
+            "no primary load, a creep law without hardening and a ductility that depends on",
+            "strain rate and stress, the damage is an integral over stress",
+            f"({n.name('stress-integral')}). For Norton creep it is the reference damage times",
+            f"the master curve, @eq:master ({n.name('master-curve')}). This generalises the",
+            "lower-shelf estimate $Z Delta sigma \\/ (overline(E) epsilon_L)$ and gives a",
+            "hand check on the post-processing of a finite-element analysis: once the start",
+            "stress, the dwell length and the follow-up factor are given, the stress at the",
+            "end of the dwell fixes the damage.",
+        ),
+        "Three further points come from the supporting results of @sec:rules.",
+        text(
+            "**5. Bounds when the follow-up factor is uncertain or varies in time.** When the",
+            "damage rate does not fall with stress, the damage of a dwell whose factor varies",
+            "lies between those of the dwells with its smallest and its largest value",
+            f"({n.name('follow-up')}(ii)). For a constant factor the damage also grows at most",
+            f"in proportion to $Z$ ({n.name('proportional')}). So an over-estimate of $Z$ by a",
+            "factor $r$ over-estimates the damage by a factor between 1 and $r$, and a damage",
+            "computed at one value can be scaled to bound the damage at a larger one. With the",
+            "public data, going from $Z = 3$ to $Z = 5$ raises the damage per dwell by",
+            f"{percent_more(min(step))} to {percent_more(max(step))} %, against the 67 % of",
+            f"proportional growth. {n.name('proportional')} is proved for creep without",
+            "hardening and without a primary load; with primary creep restarted, proportional",
+            f"growth was exceeded in {growth['above_proportional']} of {growth['cases']} cases,",
+            f"by at most {percent_more(growth['largest_growth_over_proportional'])} %",
+            f"({n.study('study-follow-up')}).",
+        ),
+        text(
+            "**6. Primary load.** The creep strain of a dwell splits exactly into forward",
+            "creep at the primary stress plus $Z_s (sigma_0 - sigma) \\/ overline(E)$",
+            f"({n.name('primary')}(iii)), which converts between the two definitions of the",
+            f"follow-up factor, @eq:conv ({n.name('conversion')}). For the same numerical",
+            "value of the factor, letting the stress relax towards zero and clipping it at",
+            "the primary stress under-estimates the damage whenever the damage rate does not",
+            f"fall with stress ({n.name('primary')}(vi)).",
+        ),
+        text(
+            "**7. A follow-up factor from elastic compliances is an upper bound when the rest",
+            "of the structure creeps too.** In the stepped bar of",
+            f"{n.study('study-stepped-bar')} the damage in the",
+            f"gauge is {100 * min(drop):.0f} to {100 * max(drop):.0f} % lower than the dwell",
+            "model with the elastic factor gives. This is where an inelastic analysis buys",
+            f"margin. For creep without hardening it follows from {n.name('follow-up')}(ii).",
         ),
     ]
 
@@ -171,26 +179,184 @@ def _points(paper: Context) -> list:
 def _unchanged(paper: Context) -> list:
     n = paper.numbered
     return [
-        "### What the results do not change",
         text(
+            "**What the results do not change.**",
             "The value $Z = 3$ is a statement about structures, not about the dwell equation,",
             "and nothing here proves or disproves it. The results add the price of the choice",
-            "(point 1). Neglecting relaxation is conservative whenever the damage rate does",
+            "(point 5). Neglecting relaxation is conservative whenever the damage rate does",
             f"not fall with stress ({n.name('follow-up')}(iii), {n.name('direction')}), which",
             "for Norton creep holds with every ductility curve considered here. It is not true",
             "“in any situation” as a mathematical statement, because it fails when",
             "$n_1 > 1 + m_1 \\/ n$ and for the hardening law of the counterexample",
             f"({n.name('hardening')}). Neither exception resembles the public data for Type",
             "316H. The point is that the rule depends on properties of the material laws, and",
-            "those properties are now explicit.",
-        ),
-        text(
-            "Which ductility constants matter can be said exactly. The direction of the",
-            "follow-up effect depends on the exponents alone, through",
-            "$n_1 <= 1 + m_1 \\/ n$. The worst-case ratio $x^*$ and the peak $kappa$ depend on",
-            "$n$, $n_1$ and $m_1$ alone. The level of the curve and its shelves set the size",
-            "of the damage, how far the fastest creep law can mislead and where the bound of",
-            "point 5 is useful. An assessor with the R66 constants can evaluate @eq:root and",
+            "those properties are now explicit. Which ductility constants matter is set out",
+            "in @sec:ductility; an assessor with the R66 constants can evaluate @eq:root and",
             "@eq:useful directly.",
         ),
     ]
+
+
+def _limits(paper: Context) -> list:
+    n = paper.numbered
+    low_stress = max(paper.results["relaxation_tests"]["rows"], key=_miss)
+    scan = paper.results["follow_up_scan"]
+    return [
+        "### Limits and further work {#sec:limits}",
+        text(
+            "**The model.** It is a single point with a scalar stress, in a tensile dwell at",
+            "one temperature. The stress at the start of the dwell is an input. Solutions of",
+            "the dwell equations are assumed to exist, except for Norton creep. The multiaxial",
+            "ductility factor is constant only when the stress state relaxes proportionally.",
+            "@sec:constraint treats the opposite limit, a mean stress that is held, with an",
+            "exponential factor used beyond the stress states of the tests it was fitted to;",
+            "a mean stress that relaxes in part, which is what a structure would give, is",
+            "not modelled. There the stress dependence of the ductility is taken at the",
+            "equivalent stress and not, as in R5, at the maximum principal stress (@sec:held).",
+            "Compressive dwells, a change of temperature within a dwell and a start stress",
+            "below the primary stress are not modelled.",
+        ),
+        text(
+            "**What is not proved.** No theorem covers a primary load together with strain",
+            f"hardening, which is the combination that practice uses; the {scan['cases']}-case",
+            f"scan of {n.study('study-follow-up')} supports it. No theorem covers the",
+            "two-branch creep law together with a",
+            "rate-dependent ductility. The master curve, the worst-case ratio and the bound",
+            f"({n.name('master-curve')} to {n.name('shelves')}) are proved for Norton creep",
+            "with a constant follow-up factor and no primary load; for the full creep law",
+            "they are numerical observations, and the relaxation tests of @sec:experiments",
+            "show that primary creep carries most of the measured relaxation. The critical",
+            "constraint ratio of @sec:held is numerical; only the sufficient value",
+            f"$1 + m_1 - n_1$ is proved ({n.name('constraint')}). The bounding",
+            f"cycle ({n.name('bounding-cycle')}) and the results for a factor that varies in",
+            "time are proved without a primary load.",
+        ),
+        text(
+            "**Data.** The material data are public mean values. The base ductility curve was",
+            "read by eye from a published plot. The published fits belong to one cast, and",
+            "the stress-modified fit is used here at 550 °C, below the 570 to 700 °C of the",
+            "tests it was fitted to; that changes its level and not its exponents. A later",
+            "paper on the method [@spindlerpayten2011] was not available to this work. The",
+            "creep law is stated to be valid up to 1 % strain. The elastic constants and the",
+            "stresses are assumed round numbers. The numbers in @sec:numerics show the size of",
+            "effects in the model and should not be read as an assessment.",
+        ),
+        text(
+            "**Experiments.** The relaxation model is not validated at low stress: in the one",
+            f"test from {low_stress['start_stress']:g} MPa its stress drop was",
+            f"{tables.stress_drop_ratio(low_stress):.1f} times the measured one. What no",
+            "experiment tests is in conclusion 4 below and in @sec:experiments.",
+        ),
+        text(
+            "**What only access to R5 can settle.** Three points could not be checked from",
+            "public sources: whether the current revision defines $Z_s$ through @eq:floor,",
+            'and which stress it uses for $sigma_"ss"$; the ductility constants that',
+            "assessments use for Type 316H; and whether R5 prescribes mean or bounding creep",
+            "data for the relaxation calculation.",
+        ),
+        text(
+            "**Novelty.** The results of @sec:new, and the two short consequences among the",
+            f"supporting results ({n.name('proportional')}, {n.name('conversion')}), are",
+            "called new only in the sense that they",
+            "were not found in the literature reviewed. The search was made by an AI model",
+            "over openly accessible sources and the papers that the first author supplied. R5",
+            "itself, its supporting reports and conference proceedings behind a paywall were",
+            "not searched, and results of this kind may exist there.",
+        ),
+        text(
+            "**Review.** The modelling choices were checked against the published sources by",
+            "the AI model that produced this draft, and the Lean definitions were audited in a",
+            "second, independent run of the model. Neither is a substitute for review by an",
+            "engineer who uses the procedure. The proposed second author has not yet seen the",
+            "draft.",
+        ),
+        text(
+            "**Further work.** Parts II to IV of this series concern carburisation",
+            "(https://github.com/jcakstins/two-material-creep). A carburised surface layer",
+            "has a different creep strength and ductility from the metal beneath it",
+            "[@cakstins2020], so each layer acts as elastic follow-up for the other, and the",
+            "ordering and bounding results of this paper are the lemmas that those parts use.",
+            "Two extensions of this part remain: a theorem for a primary load with strain",
+            "hardening, and the evolution of the start-of-dwell stress from cycle to cycle.",
+        ),
+    ]
+
+
+def _conclusions(paper: Context) -> list:
+    n, results = paper.numbered, paper.results
+    statements = len(paper.sources.statements)
+    scan = results["follow_up_scan"]
+    variants = {row["constant"]: row for row in results["ductility_ranges"]["variants"]}
+    base, cast_bq = variants["published curve"], variants["cast BQ, stress-modified"]
+    with_follow_up = results["follow_up_tests"]["rows"]
+    tests = results["relaxation_tests"]["rows"] + with_follow_up
+    misses = sorted(abs(row["model_end_stress"] - row["measured_end_stress"]) for row in tests)
+    return [
+        "### Conclusions {#sec:conclusions}",
+        text(
+            "For one dwell at one material point, with the stress relaxing under elastic",
+            "follow-up as in R5 and creep damage counted by ductility exhaustion:",
+        ),
+        steps(
+            f"""For Norton creep the damage of a dwell is a reference damage, which contains
+            no creep law, times one curve of the relaxation ratio ({n.name("master-curve")}).
+            The creep rate that gives the most damage is the one that relaxes the stress to
+            $x^*$ of its start value ({n.name("worst-case")}): $x^*$ is
+            {sig(base["worst_relaxation_ratio"], 2)} for the base curve and
+            {sig(cast_bq["worst_relaxation_ratio"], 2)} for the published stress-modified
+            exponents of one cast. The fastest creep law of a scatter band is therefore the
+            bounding one only for dwells that relax the stress little. With the published
+            stress-modified fit and the full creep law, the most damaging creep rate of the
+            band gave up to {sig(cast_bq["largest_worst_over_fastest"], 2)} times the damage
+            of the fastest.""",
+            f"""The peak of that curve bounds the damage of a dwell without any creep
+            coefficient ({n.name("shelves")}). The bound is not tight, and it improves on the
+            lower-shelf estimate only for short dwells; point 2 above gives the sizes.""",
+            f"""Conclusions 1 and 2 need the stress components to relax in proportion. If a
+            mean stress is held in place while the equivalent stress relaxes, and the
+            multiaxial ductility falls exponentially with the ratio of the two, the damage is
+            unbounded in the creep coefficient, and from a constraint ratio
+            $a = lambda sigma_h \\/ sigma_0$ of $1 + m_1 - n_1$ the fastest creep law is
+            always the worst case ({n.name("constraint")}). Numerically that happens
+            earlier, from the values of point 3: for the base curve at a small held mean
+            stress, and for the published stress-modified exponents only at more than a
+            uniaxial or an equal-biaxial stress holds.""",
+            f"""With nothing fitted, the relaxation equation with follow-up reproduces
+            {len(misses) - 1} of {len(misses)} published relaxation tests on Type 316H within
+            {math.ceil(misses[-2]):.0f} MPa, {count(len(with_follow_up))} of them with
+            measured follow-up factors up to
+            {max(row["follow_up"] for row in with_follow_up):g}. It overstates the effect of
+            follow-up on the remaining stress by {tables.follow_up_effect_excess(results)}
+            and is not validated at low stress. Published tests
+            support the direction of every follow-up result. The size of the damage effect,
+            the master curve, the worst-case creep rate and the bound are predictions of the
+            model that no published test was found to measure.""",
+            f"""These results rest on rules that assessments already rely on, which hold under
+            exact conditions (@sec:rules). A larger follow-up factor is the conservative
+            choice for every creep law that is non-decreasing in stress, provided the damage
+            rate does not fall with stress; for Norton creep with stress-modified ductility
+            the condition is $n_1 <= 1 + m_1 \\/ n$, which all the public ductility data for
+            Type 316H used here satisfy, and neglecting relaxation is then a bound. The rule
+            carries over to a primary load, to a follow-up factor that varies in time, to
+            dwells of different lengths and to separable strain hardening. It is not a
+            theorem for a general hardening law with a rate-dependent ductility: there is a
+            counterexample. With the public creep law for Type 316H, {scan["cases"]} cases
+            showed no exception. Without hardening and without a primary load, the damage of
+            a dwell grows at most in proportion to the follow-up factor
+            ({n.name("proportional")}), which bounds the price of a conservative choice of
+            $Z$.""",
+            f"""All {statements} statements are machine-checked in Lean 4, and each numbered
+            result is also proved in ordinary mathematics in this paper. Proofs, code, data
+            and text are regenerated from one repository.""",
+        ),
+        text(
+            "The first three conclusions, and the proportional bound of the fifth, were not",
+            "found in the literature reviewed. The rest of the fifth confirms existing",
+            "practice and gives its exact conditions. None of them changes R5, and none has",
+            "been reviewed by someone with access to it.",
+        ),
+    ]
+
+
+def _miss(row: dict) -> float:
+    return abs(row["model_end_stress"] - row["measured_end_stress"])

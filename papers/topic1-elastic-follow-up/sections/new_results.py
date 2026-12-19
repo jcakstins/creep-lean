@@ -1,9 +1,10 @@
-"""Section 5: results that go beyond the existing rules.
+"""Section 3: the new results, each stated with all its hypotheses and proved in ordinary
+mathematics.
 
-A proportional bound in the follow-up factor, the conversion between the two definitions of
-the factor, the effect of scatter in creep rate, the master curve of dwell damage, its single
-maximum, the bound on dwell damage that needs no creep coefficient, and where the last two
-stop: a mean stress that does not relax.
+The effect of scatter in creep rate, the master curve of dwell damage, its single maximum,
+the bound on dwell damage that needs no creep coefficient, and where the last two stop: a
+mean stress that does not relax. The results they rest on are stated in brief in
+sections/setting.py and in full in Appendix A.
 """
 
 from __future__ import annotations
@@ -11,7 +12,7 @@ from __future__ import annotations
 import tabard as tb
 
 from context import Context
-from wording import proof, sig, text
+from wording import closing, proof, sig, text
 
 
 def section(paper: Context) -> list:
@@ -20,74 +21,22 @@ def section(paper: Context) -> list:
     worst, peak = curve["worst_relaxation_ratio"], curve["peak"]
     low, high = curve["plateau"]
     return [
-        "## Results beyond the existing rules {#sec:new}",
+        "## New results: the damage of a dwell when creep rates scatter {#sec:new}",
         text(
-            "The results of this section were not found in the literature reviewed.",
-            f"{n.name('proportional')} and {n.name('conversion')} are short consequences of",
-            f"@sec:rules. {n.name('master-curve')} and {n.name('worst-case')} are the main new",
-            "results: a closed form for the damage of a dwell, its single maximum over all",
-            f"creep rates, and the bound that follows. {n.name('constraint')} marks where",
-            "they stop: with a mean stress that does not relax, both are lost.",
-        ),
-        "### How fast damage can grow with the follow-up factor",
-        n.statement(
-            "proportional",
-            """Let $E > 0$, let $f$ be continuous and non-decreasing with $f(0) = 0$, let
-            $sigma_0 >= 0$, and let $sigma_1$ and $sigma_2$ be the dwells of length $T$ from
-            $sigma_0$ with constant follow-up factors $0 < Z_1 <= Z_2$. Suppose that
-            $s |-> 1 \\/ epsilon_f (f(s), s)$ is continuous and non-negative on
-            $[sigma_1 (T), sigma_0]$. Then the damages of the two dwells satisfy
-            $d_c (Z_2) \\/ Z_2 <= d_c (Z_1) \\/ Z_1$.""",
-        ),
-        proof(
-            "By @eq:e1 the damage divided by $Z$ is $1\\/E$ times the integral of",
-            "$1 \\/ epsilon_f$ from the end-of-dwell stress to $sigma_0$. The integrand is",
-            "non-negative and the end-of-dwell stress rises with $Z$",
-            f"({n.name('follow-up')}(i)). Full proof: {n.proof('proportional')}.",
-            head="Core of the proof.",
-        ),
-        text(
-            f"With {n.name('follow-up')}, the damage therefore satisfies",
-            "$d_c (Z_1) <= d_c (Z_2) <= (Z_2 \\/ Z_1) d_c (Z_1)$ whenever the damage rate does",
-            "not fall with stress. A follow-up factor that is too large by a factor $r$",
-            "over-estimates the damage of a dwell by a factor of at most $r$, whatever the",
-            "ductility law. The result needs a constant factor, no primary load and no",
-            "hardening; @sec:fz shows by how much it can fail when primary creep restarts.",
-        ),
-        "### The two definitions of the follow-up factor",
-        tb.equation(
-            'Z_"tot" (t) = Z_s + (E f(sigma_"ss") t)/(sigma_0 - sigma(t)) >= '
-            'Z_s + (E f(sigma_"ss") t)/(sigma_0 - sigma_"ss")',
-            label="eq:conv",
-        ),
-        n.statement(
-            "conversion",
-            """Let $sigma$ be a dwell with a primary load, with $f$ continuous and
-            non-decreasing, $f(sigma_"ss") >= 0$ and $sigma_"ss" < sigma_0$. For
-            $t in (0, T]$ with $sigma(t) < sigma_0$ let
-            $Z_"tot" (t) = E epsilon_c (t) \\/ (sigma_0 - sigma(t))$, the follow-up factor
-            defined on the whole creep strain. Then @eq:conv holds.""",
-        ),
-        proof(
-            f"Divide {n.name('primary')}(iii) by $(sigma_0 - sigma(t)) \\/ E$; the inequality",
-            f'is $sigma(t) >= sigma_"ss"$. Full proof: {n.proof("conversion")}.',
-            head="Core of the proof.",
-        ),
-        text(
-            "R5 has both definitions: the factor on the accumulated creep strain, and the",
-            "factor after the steady-state creep strain has been subtracted",
-            "[@ainsworthkim2020]. For the model @eq:floor, @eq:conv converts one into the",
-            "other. The factor on the whole creep strain is never below $Z_s$ and grows at",
-            "least linearly with the length of the dwell, so a value of it belongs to one",
-            "dwell length. Using such a value where $Z_s$ is meant over-estimates the damage",
-            f"({n.name('primary')}(iv)); the opposite mistake under-estimates it.",
+            "The results of this section were not found in the literature reviewed. Each is",
+            "stated with every hypothesis and proved in ordinary mathematics, so that it can",
+            "be checked without Lean; the statement block names the Lean statements that it",
+            "rests on, and Appendix B lists them. The proofs use the supporting results of",
+            "@sec:rules. The mark $square$ ends a proof.",
+            f"{n.name('master-curve')} and {n.name('worst-case')} are the main results: a",
+            "closed form for the damage of a dwell, its single maximum over all creep rates,",
+            f"and the bound that follows. {n.name('constraint')} marks where they stop: with",
+            "a mean stress that does not relax, both are lost.",
         ),
         "### Scatter in creep rate",
         text(
-            "Creep rates scatter by an order of magnitude between casts. Let the creep law be",
-            "$k f(sigma)$, with a factor $k$ that stands for the position in the scatter band.",
-            "A larger $k$ relaxes the stress sooner and also puts more creep strain into the",
-            "dwell, so which end of the band gives more damage is not obvious.",
+            "Let the creep law be $k f(sigma)$, with a factor $k$ that stands for the",
+            "position in the scatter band of creep rates.",
         ),
         tb.equation(
             "d_c = 1/(C A^(n_1)) integral_0^(A T) S(u)^p dif u, quad "
@@ -117,13 +66,49 @@ def section(paper: Context) -> list:
             "(iv) If $n_1 <= 0$ in (iii), the damage is non-decreasing in $A$.",
         ),
         proof(
-            "(i) The function $t |-> sigma_2 (k_1 t \\/ k_2)$ is a dwell for the law",
-            f"$k_1 phi$, so it is $sigma_1$ by uniqueness ({n.name('basics')}(i)): a faster",
-            "creep law runs through the same stress history sooner. Changing the variable of",
-            "integration gives the inequality. (ii) takes $g = f \\/ e$ for the ductility",
-            "$e(sigma)$. (iii) substitutes $u = A t$ in the damage integral and differentiates.",
-            f"(iv) Both terms of @eq:sens are then non-negative. Full proof: {n.proof('clock')}.",
-            head="Core of the proof.",
+            "(i) Let $lambda = k_1 \\/ k_2$, so that $0 < lambda <= 1$, and",
+            "$v(t) = sigma_2 (lambda t)$ on $[0, T]$. Then $v$ is continuous,",
+            "$v(0) = sigma_0$, and",
+            "$D^+ v(t) = lambda D^+ sigma_2 (lambda t) = -(E\\/Z) k_1 phi(v(t))$ on $[0, T)$.",
+            f"So $v$ is a dwell for the law $k_1 phi$, and $v = sigma_1$ by {n.name('basics')}(i).",
+            "Substituting $u = lambda t$,",
+            end=False,
+        ),
+        tb.equation(
+            "k_1 integral_0^T g(sigma_1 (t)) dif t "
+            "= k_2 integral_0^(lambda T) g(sigma_2 (u)) dif u "
+            "<= k_2 integral_0^T g(sigma_2 (u)) dif u"
+        ),
+        closing(
+            "because $g(sigma_2) >= 0$: the stress stays in",
+            f'$[sigma_"eq", sigma_0]$ by {n.name("basics")}(ii).',
+        ),
+        text(
+            "(ii) With the ductility $e(sigma)$ the damage for the law $k f$ is",
+            "$k integral_0^T g(sigma) dif t$ with $g = f\\/e$. Without a primary load take",
+            '$phi = f$ and $sigma_"eq" = 0$: on $[0, sigma_0]$ both $f$ and $1\\/e$ are',
+            "non-negative and non-decreasing, and so is $g$. With a primary load the stress",
+            'is a dwell for the law $k phi$ with $phi = f - f(sigma_"ss")$ and',
+            '$sigma_"eq" = sigma_"ss"$, while the damage uses the full rate $k f$. On',
+            '$[sigma_"ss", sigma_0]$, $f >= f(sigma_"ss") >= 0$, so $g$ is again',
+            "non-negative and non-decreasing. Apply (i). $square$",
+        ),
+        text(
+            "(iii) @eq:norton depends on $A$ and $t$ only through the product $A t$, so",
+            f"$sigma(t) = S(A t)$. By {n.name('direction')}(i) the damage rate is",
+            "$(A^(1-n_1) \\/ C) sigma^p$, and the substitution $u = A t$ gives",
+            "$d_c = (A^(1-n_1) \\/ C) integral_0^T S(A t)^p dif t =",
+            "(A^(-n_1) \\/ C) integral_0^(A T) S(u)^p dif u$, which is @eq:clock. $S^p$ is",
+            "continuous, so the product rule gives",
+        ),
+        tb.equation(
+            "(partial d_c)/(partial A) = -n_1/A d_c + (A^(-n_1))/C T S(A T)^p = "
+            "(T D(sigma_T) - n_1 d_c)/A"
+        ),
+        text(
+            "since $(A^(-n_1) \\/ C) S(A T)^p = D(sigma_T) \\/ A$. (iv) If $n_1 <= 0$ both",
+            "terms of the numerator are non-negative, so the derivative is non-negative for",
+            "every $A > 0$. $square$",
         ),
         text(
             "@eq:sens has one term for each effect. A faster creep law reaches further along",
@@ -155,12 +140,24 @@ def section(paper: Context) -> list:
             @eq:ref, the damage of the dwell is @eq:master, where $q = 1 + m_1 - n n_1$.""",
         ),
         proof(
-            "In @eq:closed, write the stress as $sigma_0$ times a ratio, and use @eq:norton",
-            "at $t = T$ to express the creep coefficient through the relaxation ratio:",
-            '$A = dot(epsilon)_"ref" sigma_0^(-n) (x^(1-n) - 1) \\/ (n - 1)$. The powers of',
-            "$sigma_0$ collect into the ductility at the reference rate because",
-            f"$q + n n_1 = 1 + m_1$. Full proof: {n.proof('master-curve')}.",
-            head="Core of the proof.",
+            "Substituting $s = sigma_0 r$ in @eq:e1 with",
+            "$1 \\/ epsilon_f = s^(q-1) \\/ (C A^(n_1))$ gives",
+            "$d_c = Z sigma_0^q \\/ (E C A^(n_1)) integral_x^1 r^(q-1) dif r$. By @eq:norton",
+            "at $t = T$, $x^(1-n) = 1 + (n - 1)(E A\\/Z) sigma_0^(n-1) T$. With",
+            "$X = (x^(1-n) - 1) \\/ (n - 1)$ this is",
+            '$A = X Z \\/ (E T sigma_0^(n-1)) = X dot(epsilon)_"ref" sigma_0^(-n)$, so',
+            '$A^(n_1) = X^(n_1) dot(epsilon)_"ref"^(n_1) sigma_0^(-n n_1)$. Since',
+            "$q + n n_1 = 1 + m_1$,",
+            end=False,
+        ),
+        tb.equation(
+            'd_c = (Z sigma_0)/E (sigma_0^(m_1))/(C dot(epsilon)_"ref"^(n_1)) X^(-n_1) '
+            'integral_x^1 r^(q-1) dif r = d_"ref" Phi(x)'
+        ),
+        closing(
+            'because $epsilon_f (dot(epsilon)_"ref", sigma_0) =',
+            'C dot(epsilon)_"ref"^(n_1) sigma_0^(-m_1)$. For $n_1 = m_1 = 0$, $q = 1$ and',
+            "$Phi(x) = 1 - x$.",
         ),
         text(
             "The reference damage is the strain that the follow-up can supply,",
@@ -194,16 +191,52 @@ def section(paper: Context) -> list:
             negative for every $T >= T_0$.""",
         ),
         proof(
-            "Write $y = x^(1-n) = 1 + (n - 1)(E\\/Z) sigma_0^(n-1) A T$, which grows from 1",
-            "as $A$ grows. By @eq:clock the damage is a positive constant times",
-            "$A^(-n_1) J(y)$ with $J(y) = integral_1^y s^(-b) dif s$ and $b = p \\/ (n - 1)$,",
-            "and its derivative with respect to $A$ has the sign of",
-            "$g(y) = (y - 1) y^(-b) - n_1 J(y)$. Now $g(1) = 0$, and",
-            "$g'(y) = y^(-b-1) [(1 - n_1) - c (y - 1)]$ with",
-            "$c = (1 + m_1 - n_1) \\/ (n - 1) > 0$, so $g$ rises and then falls for good. It",
-            "ends negative, so it has exactly one zero $y^*$. In terms of $x$ the equation",
-            f"$g(y) = 0$ is @eq:root. Full proof: {n.proof('worst-case')}.",
-            head="Core of the proof.",
+            "Let $k = (n - 1)(E\\/Z) sigma_0^(n-1)$, so that",
+            "$S(u) = sigma_0 (1 + k u)^(-1\\/(n-1))$",
+            "in @eq:clock, and let $b = p \\/ (n - 1)$, $y = 1 + k A T$ and",
+            "$J(y) = integral_1^y s^(-b) dif s$. By @eq:norton, $x = y^(-1\\/(n-1))$: as $A$",
+            "runs over $(0, oo)$, $y$ increases over $(1, oo)$ and $x$ decreases over",
+            "$(0, 1)$. Substituting $s = 1 + k u$ in @eq:clock,",
+            "$d_c = K A^(-n_1) J(y)$ with $K = sigma_0^p \\/ (k C) > 0$, and since",
+            "$partial y \\/ partial A = k T$,",
+            end=False,
+        ),
+        tb.equation(
+            "(partial d_c)/(partial A) = K A^(-n_1 - 1) g(y), quad g(y) = (y - 1) y^(-b) - n_1 J(y)"
+        ),
+        text(
+            "Differentiating, $g'(y) = y^(-b-1) [(1 - n_1) y - b (y - 1)] =",
+            "y^(-b-1) [(1 - n_1) - c (y - 1)]$ with $c = b - 1 + n_1 =",
+            "(1 + m_1 - n_1) \\/ (n - 1)$. Since $(1 - b) J(y) = y^(1-b) - 1$, also",
+            "$g(y) = 1 - y^(-b) - c J(y)$.",
+        ),
+        text(
+            "(i) to (iii). Here $0 < n_1 < 1$ and $m_1 >= 0$, so $c > 0$ and $b > 0$. Then",
+            "$g(1) = 0$, and $g$ is strictly increasing on $[1, y_m]$ and strictly decreasing",
+            "on $[y_m, oo)$, where $y_m = 1 + (1 - n_1) \\/ c$. In particular $g > 0$ on",
+            "$(1, y_m]$. As $y -> oo$: if $b <= 1$ then $J(y) >= ln y -> oo$ and",
+            "$g(y) -> -oo$; if $b > 1$ then $J(y) -> 1 \\/ (b - 1)$ and",
+            "$g(y) -> 1 - c \\/ (b - 1) = -n_1 \\/ (b - 1) < 0$. So $g$ has exactly one zero",
+            "$y^*$ in $(1, oo)$, with $g > 0$ before it and $g < 0$ after it. The damage is",
+            "therefore strictly increasing in $A$ up to the value $A^*$ at which",
+            "$1 + k A^* T = y^*$ and strictly decreasing beyond, and $A$ gives the most damage",
+            "exactly when $y = y^*$, that is when $x = x^*$ with $x^* = (y^*)^(-1\\/(n-1))$.",
+            "The function $g$ involves only $b$, $c$ and $n_1$, so $y^*$ and $x^*$ depend",
+            f"only on the exponents. By {n.name('master-curve')} the damage is",
+            '$d_"ref" Phi(x)$, and $d_"ref"$ does not involve $A$; so',
+            '$d_c <= d_"ref" Phi(x^*)$ with equality exactly when $x = x^*$. To write',
+            "$g(y) = 0$ in terms of $x$, substitute $s = r^(1-n)$ in $J$:",
+            "$J(y) = (n - 1) integral_x^1 r^(p-n) dif r = (n - 1) integral_x^1 r^(q-1) dif r$,",
+            "and $(y - 1) y^(-b) = (x^(1-n) - 1) x^p = x^q (1 - x^(n-1))$, because",
+            "$p - n = q - 1$. So $g(y) = 0$ is @eq:root, and its solution in $(0, 1)$ is",
+            "unique because $y^*$ is. $square$",
+        ),
+        text(
+            "(iv) Here $0 < n_1 < 1 + m_1$, so $c > 0$, while $b$ may have either sign. The",
+            "derivative has the sign of $g(y)$ with $y = 1 + k A T$, which grows without",
+            "bound with $T$. If $b > 1$ or $0 < b <= 1$, the limits above show that $g(y)$ is",
+            "negative for all large $y$. If $b <= 0$ then $y^(-b) >= 1$, so",
+            "$g(y) = 1 - y^(-b) - c J(y) < 0$ for every $y > 1$. $square$",
         ),
         text(
             "The creep rate that gives the most damage is therefore not the fastest one in",
@@ -243,13 +276,23 @@ def section(paper: Context) -> list:
             shelves.""",
         ),
         proof(
-            "A larger ductility gives a smaller damage rate along the same stress history,",
-            "and the stress history does not depend on the ductility. The R5 form and the",
-            "shelved form are both at least the unshelved form wherever they differ from a",
-            "shelf, and $1 \\/ max(epsilon_L, min(epsilon_U, P)) <= 1\\/P + 1 \\/ epsilon_U$",
-            "for the unshelved ductility $P$. (iii) adds @eq:kappa and",
-            f"$sigma_T >= 0$. Full proof: {n.proof('shelves')}.",
-            head="Core of the proof.",
+            "The stress history is @eq:norton whatever the ductility. Write $P$ for the",
+            "ductility @eq:smde along it, which is positive. (i) The R5 form is",
+            "$max(P, min(epsilon_L, C_2 sigma^(-m_2))) >= P$, so its damage rate is at most",
+            "$f\\/P$ at every instant; integrate.",
+            "(ii) The shelved form is $max(epsilon_L, min(epsilon_U, P))$. It is at least",
+            "$epsilon_L$, so the damage is at most the creep strain of the dwell over",
+            "$epsilon_L$, and the creep strain is $Z (sigma_0 - sigma_T) \\/ E$ by",
+            f"{n.name('basics')}(iii). It is also at least $min(epsilon_U, P)$, so its",
+            "reciprocal is at most $max(1 \\/ epsilon_U, 1\\/P) <= 1 \\/ epsilon_U + 1\\/P$,",
+            "and the damage is at most $d_c$ plus the creep strain over $epsilon_U$.",
+            '(iii) In (ii), $sigma_T >= 0$ and $d_c <= kappa d_"ref"$ by',
+            f"{n.name('worst-case')}(iii).",
+            '(iv) By @eq:ref, $d_"ref" = Z sigma_0 \\/ (E rho epsilon_L)$. Dividing both',
+            "terms of @eq:bound by $Z sigma_0 \\/ (E epsilon_L)$, the second is the smaller",
+            "exactly when $kappa \\/ rho + epsilon_L \\/ epsilon_U < 1$, which is @eq:useful.",
+            "The same division shows that the bound is the lower-shelf estimate times",
+            "$min(1, kappa \\/ rho + epsilon_L \\/ epsilon_U)$.",
         ),
         text(
             "@eq:bound is the working form. Its first term is the lower-shelf estimate of R5",
@@ -317,19 +360,65 @@ def _constraint(paper: Context) -> list:
             particular no bound of the form @eq:kappa holds.""",
         ),
         proof(
-            f"(i) is the proof of {n.name('master-curve')} with the factor $e^(a\\/s)$ under",
-            "the integral. (ii) In terms of the relaxation ratio, the derivative of the damage",
-            "with respect to $A$ has the sign of",
-            "$g(x) = x^q e^(a\\/x) (1 - x^(n-1)) -",
-            "n_1 (n - 1) integral_x^1 s^(q-1) e^(a\\/s) dif s$.",
-            "Now $g(1) = 0$ and $g'(x) = x^(q-2) e^(a\\/x) h(x)$ with",
-            "$h(x) = (1 - x^(n-1)) [(1 + m_1 - n_1) x - a] - (n - 1)(1 - n_1) x^n$. Under the",
-            "condition, the bracket is not positive on $(0, 1)$ and the last term is",
-            "negative, so $g$ falls to $g(1) = 0$ and is positive before it. (iii) As $A$",
-            "grows the stress at the end of the dwell falls towards zero, where",
-            "$exp(a sigma_0 \\/ sigma)$ outgrows every power of $sigma$.",
-            f"Full proof: {n.proof('constraint')}.",
-            head="Core of the proof.",
+            "(i) Along the dwell the stress is @eq:norton whatever the ductility, and",
+            "$1 \\/ epsilon_f = s^(q-1) e^(a sigma_0 \\/ s) \\/ (C A^(n_1))$ at the stress $s$.",
+            "Substituting $u = A t$ in the damage integral as in the proof of",
+            f"{n.name('clock')}(iii) gives @eq:clock with the integrand multiplied by",
+            "$exp(a sigma_0 \\/ S(u))$. The integrand of @eq:e1 is continuous and positive on",
+            "$[sigma_T, sigma_0]$, so @eq:e1 holds, and with $s = sigma_0 r$",
+            end=False,
+        ),
+        tb.equation(
+            "d_c = (Z sigma_0^q)/(E C A^(n_1)) J(x), quad "
+            "J(x) = integral_x^1 r^(q-1) e^(a\\/r) dif r"
+        ),
+        text(
+            f"From here the proof of {n.name('master-curve')} applies word for word, with",
+            "$e^(a\\/r) = e^a e^(a (1\\/r - 1))$: the factor $e^a$ joins the reference damage,",
+            "because the ductility @eq:held at the reference rate and the start stress is",
+            '$C dot(epsilon)_"ref"^(n_1) sigma_0^(-m_1) e^(-a)$. This is @eq:heldcurve.',
+            "$square$",
+        ),
+        text(
+            "(ii) Let $K = Z sigma_0^q \\/ (E C) > 0$, so that $d_c = K A^(-n_1) J(x)$, where",
+            "$x = (1 + (n - 1)(E\\/Z) sigma_0^(n-1) A T)^(-1\\/(n-1))$ decreases from 1 towards 0",
+            "as $A$ runs over $(0, oo)$. Differentiating,",
+            "$partial x \\/ partial A = -x (1 - x^(n-1)) \\/ ((n - 1) A)$, and",
+            "$J'(x) = -x^(q-1) e^(a\\/x)$, so",
+        ),
+        tb.equation(
+            "(partial d_c)/(partial A) = (K A^(-n_1 - 1))/(n - 1) g(x), quad "
+            "g(x) = x^q e^(a\\/x) (1 - x^(n-1)) - n_1 (n - 1) J(x)"
+        ),
+        text(
+            "Now $g(1) = 0$. Differentiating $g$ and collecting terms, with",
+            "$q = 1 + m_1 - n n_1$,",
+        ),
+        tb.equation(
+            "g'(x) = x^(q-2) e^(a\\/x) h(x), quad "
+            "h(x) = (1 - x^(n-1)) [(1 + m_1 - n_1) x - a] - (n - 1)(1 - n_1) x^n"
+        ),
+        closing(
+            "Let $0 < x < 1$. Then $1 - x^(n-1) > 0$. The bracket is not positive: if",
+            "$1 + m_1 - n_1 > 0$ it is below $(1 + m_1 - n_1) - a <= 0$, and otherwise both of",
+            "its terms are at most zero, because $a >= 0$. The last term of $h$ is negative,",
+            "because $n > 1$ and $n_1 < 1$. So $h < 0$ and $g' < 0$ on $(0, 1)$, and since",
+            "$g(1) = 0$, $g > 0$ on $(0, 1)$. The derivative of the damage with respect to $A$",
+            "is therefore positive for every $A > 0$. For $a = 0$ the same $h$ gives",
+            f"{n.name('worst-case')}: $h(x) \\/ x$ then falls from $1 + m_1 - n_1 > 0$ to a",
+            "negative value, so $g'$ changes sign once, which is where that proof starts in",
+            "the variable $y = x^(1-n)$. The Lean proof of (ii) takes a route",
+            "without derivatives: it writes the damage as an integral over a fixed interval",
+            "of an integrand that is strictly increasing in $A$.",
+        ),
+        closing(
+            "(iii) By (i), $d_c = (C A^(n_1))^(-1) integral_0^(A T) G(u) dif u$ with",
+            "$G(u) = S(u)^p exp(a sigma_0 \\/ S(u)) > 0$. As $u -> oo$, $S(u)$ decreases to",
+            "zero, and $r^p e^(a sigma_0 \\/ r) -> oo$ as $r$ decreases to zero because",
+            "$a sigma_0 > 0$; so $G(u) -> oo$. Given $M$, let $M' = |M| + 1$, choose $U_0$ with",
+            "$G(u) >= 2 C M' \\/ T$ for $u >= U_0$, and let $A >= max(1, 2 U_0 \\/ T)$. Then",
+            "$integral_0^(A T) G >= integral_(A T \\/ 2)^(A T) G >= A C M'$, so",
+            "$d_c >= A^(1 - n_1) M' >= M' > M$, because $A >= 1$ and $n_1 <= 1$.",
         ),
         text(
             "A held mean stress changes which of the two effects in @eq:sens wins. As the",

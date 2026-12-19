@@ -3,9 +3,10 @@
     python paper.py    # writes part-1-elastic-follow-up.pdf and pages/paper-NN.png here
 
 Nothing is computed here, and no number is typed into the text. sources.py says where every
-fact comes from; numbered.py holds the list of theorems and ties each to its Lean statements;
-sections/ holds the text, one module per section; figures.py and tables.py draw from the
-stored results. To change a number, change its source and rebuild.
+fact comes from; numbered.py holds the list of theorems, says which set the scene and which
+are new, and ties each to its Lean statements; sections/ holds the text, one module per
+section; figures.py and tables.py draw from the stored results. To change a number, change
+its source and rebuild.
 """
 
 from __future__ import annotations
@@ -19,32 +20,28 @@ from sections import (
     appendix_lean,
     appendix_proofs,
     assessment,
-    background,
-    conclusions,
-    existing_rules,
     experiments,
     front,
     introduction,
-    limitations,
-    model,
     new_results,
     numerical_study,
+    setting,
     statement,
 )
 
-# In reading order. The statement on AI use closes the body, just before the references.
+# In reading order: the setting (what is known, the model, the supporting results in brief),
+# then the new results with their proofs, their numerical study and the published tests, then
+# what follows for an assessment. The statement on AI use closes the body, just before the
+# references. Appendix A holds the supporting results in full with their proofs and the
+# numerical study of them; Appendix B ties every result to its Lean statements.
 BODY = (
     front,
     introduction,
-    background,
-    model,
-    existing_rules,
+    setting,
     new_results,
     numerical_study,
     experiments,
     assessment,
-    limitations,
-    conclusions,
     statement,
 )
 APPENDICES = (appendix_proofs, appendix_lean)

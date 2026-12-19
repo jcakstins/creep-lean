@@ -1,4 +1,4 @@
-"""Section 7: what published experiments say about the model and about each conclusion.
+"""Section 5: what published experiments say about the model and about each conclusion.
 
 No experiment was done for this paper. The comparisons with relaxation tests and the replot of
 published creep-fatigue tests are computed by study.py and fit nothing; the other evidence is
@@ -229,41 +229,6 @@ def _conclusions_tested(paper: Context) -> list:
     return [
         "### What the tests say about the conclusions",
         text(
-            f"**The stress stays higher with more follow-up** ({n.name('follow-up')}(i),",
-            f"{n.name('hardening')}(ii)). Supported, by the tests above and by creep-fatigue",
-            "tests on Type 316H at 815 °C: in holds of 600 s the stress relaxed by 73.6 %,",
-            "56.6 % and 41.9 % of its start value for follow-up factors of 1, 6 and 12",
-            "[@wangornl2019].",
-        ),
-        text(
-            "**The creep strain of a dwell is $Z$ times the stress drop over the modulus**",
-            f"({n.name('basics')}(iii)). For a specimen in series with an elastic spring this",
-            "is kinematics. The tests support the premise that $Z$ stays constant through the",
-            "dwell: the measured paths of stress against strain “are approximately linear”",
-            "[@wang2018].",
-        ),
-        text(
-            f"**More follow-up gives more creep damage per dwell** ({n.name('direction')}).",
-            "The direction is supported, and the size is not tested. At 815 °C the specimen",
-            "with a factor of 12 failed after 180 cycles and those with 1 and 6 after 200,",
-            "one test each [@wangornl2019]. Among 26 creep-fatigue tests on Type 316H at",
-            "570 °C, those under diametral strain control with large strain ranges had an",
-            "estimated factor of 1.33 [@spindler2006]. The tests on two other austenitic",
-            "steels behind the stress-modified method include dwells controlled to factors",
-            "of about 2 and 3.8 [@spindler2007]. No test was found that measures damage per",
-            "dwell against $Z$ with everything else fixed.",
-        ),
-        text(
-            "**The damage law.** Ductility exhaustion with a ductility that depends on strain",
-            "rate and stress is the damage law with the best published agreement with",
-            "creep-fatigue endurance for this steel. Over those 26 tests it predicted a total",
-            "damage at failure with a geometric mean of 0.93 and a standard deviation of 0.20",
-            "in the logarithm to base 10, against 1.15 and 0.31 for a ductility that depends",
-            "on strain rate alone and 4.9 and 1.45 for the time-fraction rule [@spindler2006].",
-            "The agreement is still a band: two standard deviations are a factor of 2.5 either",
-            "way.",
-        ),
-        text(
             "**The master curve**",
             f"({n.name('master-curve')}). Not tested. The replot above places",
             f"{replot['tests']} creep-fatigue tests on its axes and shows that their",
@@ -290,17 +255,34 @@ def _conclusions_tested(paper: Context) -> list:
             "failure.",
         ),
         text(
-            "In short, the relaxation equation with follow-up is supported by",
-            f"{len(tests)} tests to about {_largest_miss(results, exclude_worst=True):.0f} MPa,",
-            "except at low stress, and the direction of every follow-up result is supported.",
-            "The size of the damage effect, the master curve, the worst-case creep rate and",
-            "the bound are predictions of the model that have not been tested against",
-            "measured damage.",
+            "**The supporting rules.** Published tests support the direction of each. The",
+            f"stress stays higher with more follow-up ({n.name('follow-up')}(i),",
+            f"{n.name('hardening')}(ii)): in the tests above, and in creep-fatigue",
+            "tests on Type 316H at 815 °C, where in holds of 600 s the stress relaxed by",
+            "73.6 %, 56.6 % and 41.9 % of its start value for follow-up factors of 1, 6 and",
+            "12 [@wangornl2019]. The creep strain of a dwell is $Z$ times the stress drop",
+            f"over the modulus ({n.name('basics')}(iii)): for a specimen in series with an",
+            "elastic spring this is kinematics, and the tests support the premise that $Z$ stays",
+            "constant through the dwell, because the measured paths of stress against strain",
+            "“are approximately linear” [@wang2018]. More follow-up gives more creep damage",
+            f"per dwell ({n.name('direction')}): the direction is supported, and the size is",
+            "not tested. At 815 °C the specimen",
+            "with a factor of 12 failed after 180 cycles and those with 1 and 6 after 200,",
+            "one test each [@wangornl2019]. Among 26 creep-fatigue tests on Type 316H at",
+            "570 °C, those under diametral strain control with large strain ranges had an",
+            "estimated factor of 1.33 [@spindler2006]. The tests on two other austenitic",
+            "steels behind the stress-modified method include dwells controlled to factors",
+            "of about 2 and 3.8 [@spindler2007]. No test was found that measures damage per",
+            "dwell against $Z$ with everything else fixed.",
+        ),
+        text(
+            "**The damage law.** Ductility exhaustion with a ductility that depends on strain",
+            "rate and stress is the damage law with the best published agreement with",
+            "creep-fatigue endurance for this steel. Over those 26 tests it predicted a total",
+            "damage at failure with a geometric mean of 0.93 and a standard deviation of 0.20",
+            "in the logarithm to base 10, against 1.15 and 0.31 for a ductility that depends",
+            "on strain rate alone and 4.9 and 1.45 for the time-fraction rule [@spindler2006].",
+            "The agreement is still a band: two standard deviations are a factor of 2.5 either",
+            "way.",
         ),
     ]
-
-
-def _largest_miss(results: dict, *, exclude_worst: bool) -> float:
-    tests = results["relaxation_tests"]["rows"] + results["follow_up_tests"]["rows"]
-    misses = sorted(abs(row["model_end_stress"] - row["measured_end_stress"]) for row in tests)
-    return math.ceil(misses[-2] if exclude_worst else misses[-1])

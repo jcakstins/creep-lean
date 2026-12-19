@@ -250,7 +250,7 @@ The creep rate is F(σ, ε): rising with stress, falling with accumulated creep 
 
 ## 4. What the numbers say
 
-The study (now `papers/topic1-elastic-follow-up/study.py`, with its stored results in `results.json` beside it) runs one dwell with the RCC-MR law for 550 °C (strain hardening, primary then secondary), the relaxation equation with primary load, and the published 316H ductility curve. It is an illustration with public numbers. It is not an assessment. The tables below are the ones of the review; the paper's Section 6 has the current and fuller set, including the parametric study over the ductility constants and the published fits for one cast.
+The study (now `papers/topic1-elastic-follow-up/study.py`, with its stored results in `results.json` beside it) runs one dwell with the RCC-MR law for 550 °C (strain hardening, primary then secondary), the relaxation equation with primary load, and the published 316H ductility curve. It is an illustration with public numbers. It is not an assessment. The tables below are the ones of the review; the paper's Section 4 and Appendix A have the current and fuller set, including the parametric study over the ductility constants and the published fits for one cast.
 
 ### Follow-up factor
 

@@ -1,8 +1,11 @@
-"""Appendix A: the proofs in full, in ordinary mathematics.
+"""Appendix A: the supporting results in full, with their proofs in ordinary mathematics.
 
-One subsection for each numbered result, in the order of the text. They are written to be
-checked by a reader who does not open Lean: each uses only the results before it, and says
-so where the Lean proof takes a different route or needs less.
+One subsection for each result that sets the scene, under the number it has in the text:
+its statement with every hypothesis, its proof and a remark on what it means for practice.
+The proofs are written to be checked by a reader who does not open Lean: each uses only the
+results before it, and says so where the Lean proof takes a different route or needs less.
+The numerical study of these rules closes the appendix (sections/supporting_study.py). The
+new results are stated and proved in the body (sections/new_results.py).
 """
 
 from __future__ import annotations
@@ -11,6 +14,7 @@ import tabard as tb
 
 from context import Context
 from numbered import Numbered
+from sections import supporting_study
 from wording import closing, proof, text
 
 
@@ -29,18 +33,18 @@ def section(paper: Context) -> list:
         _hardening,
         _proportional,
         _conversion,
-        _clock,
-        _master_curve,
-        _worst_case,
-        _shelves,
-        _constraint,
     )
-    assert len(parts) == len(list(n)), "one proof for each numbered result"
+    assert len(parts) == len(n.setting()), "one subsection for each supporting result"
     blocks = [
-        "## Appendix A. Proofs in full {#app:proofs}",
+        "## Appendix A. Supporting results and their proofs {#app:proofs}",
         text(
-            "The proofs below are complete and use only the results that come before them.",
-            "Appendix B gives, for each, the Lean statements that were machine-checked.",
+            "The twelve results of @sec:rules are given here in full, each",
+            "under the number it has in the text: the statement with every hypothesis, the",
+            "proof, and a remark. The proofs are complete and use only the results that come",
+            "before them. Appendix B gives, for each, the Lean statements that were",
+            f"machine-checked. {n.study('study-follow-up')} and",
+            f"{n.study('study-stepped-bar')} are the part of the numerical study that concerns",
+            "these rules. The mark $square$ ends a proof.",
             "Conventions: functions are real-valued; $D^+ g(t)$ is the limit of",
             "$(g(t + h) - g(t)) \\/ h$ as $h$ decreases to zero; non-decreasing and",
             "non-increasing are meant in the weak sense. Two standard facts are used without",
@@ -52,16 +56,18 @@ def section(paper: Context) -> list:
     ]
     for part in parts:
         blocks += part(n)
-    return blocks
-
-
-def _heading(n: Numbered, key: str) -> str:
-    return f"### A.{n.number(key)} Proof of {n.name(key)} {{#{n.anchor(key)}}}"
+    return blocks + supporting_study.blocks(paper)
 
 
 def _comparison(n: Numbered) -> list:
     return [
-        _heading(n, "comparison"),
+        n.heading("comparison"),
+        n.statement(
+            "comparison",
+            """Let $u$ and $v$ be continuous on $[a, b]$ and have right derivatives at every
+            $t in (a, b)$. If $u(a) <= v(a)$, and $D^+ u(t) <= D^+ v(t)$ at every
+            $t in (a, b)$ at which $u(t) > v(t)$, then $u <= v$ on $[a, b]$.""",
+        ),
         proof(
             "Fix $epsilon > 0$ and put $w(t) = v(t) + epsilon (1 + t - a)$. Then $w$ is",
             "continuous on $[a, b]$, $u(a) <= v(a) < w(a)$, and",
@@ -78,12 +84,30 @@ def _comparison(n: Numbered) -> list:
             "$u <= v$. The derivatives were used at the one point $c in (a, b)$, where",
             "$u > v$.",
         ),
+        text(
+            "*Remark.*",
+            "No Lipschitz condition on the right-hand side of a differential equation is",
+            "needed, and the derivative condition is used only where $u$ is above $v$.",
+        ),
     ]
 
 
 def _calculus(n: Numbered) -> list:
     return [
-        _heading(n, "calculus"),
+        n.heading("calculus"),
+        n.statement(
+            "calculus",
+            """Let $g$ be continuous on $[a, b]$ with a right derivative at every
+            $t in (a, b)$.""",
+            "(i) If $D^+ g <= 0$ on $(a, b)$, then $g$ is non-increasing on $[a, b]$.",
+            """(ii) If $D^+ g = h$ on $(a, b)$ for a function $h$ that is continuous on
+            $[a, b]$, then $g(b) - g(a) = integral_a^b h(t) dif t$.""",
+            """(iii) Let $sigma$ be continuous and non-increasing on $[0, T]$ with
+            $D^+ sigma(t) = -k f(sigma(t))$ on $[0, T)$, where $k > 0$ and $f$ is continuous,
+            and let $G$ be continuous on $[sigma(T), sigma(0)]$. Then
+            $integral_0^T G(sigma(t)) f(sigma(t)) dif t
+            = 1/k integral_(sigma(T))^(sigma(0)) G(s) dif s$.""",
+        ),
         proof(
             f"(i) Let $a <= s < t <= b$ and apply {n.name('comparison')} on $[s, t]$ to $g$",
             "and the constant $g(s)$. They agree at $s$, and $D^+ g <= 0$, the right",
@@ -114,7 +138,19 @@ def _calculus(n: Numbered) -> list:
 
 def _basics(n: Numbered) -> list:
     return [
-        _heading(n, "basics"),
+        n.heading("basics"),
+        n.statement(
+            "basics",
+            "Let $E > 0$, let $Z$ be positive on $[0, T)$ and let $f$ be non-decreasing.",
+            "(i) *Uniqueness.* Two dwells from the same start stress coincide on $[0, T]$.",
+            """(ii) *Bounds.* If $f(sigma_"eq") = 0$ and $sigma_"eq" <= sigma_0$, a dwell
+            satisfies $sigma_"eq" <= sigma(t) <= sigma_0$ and is non-increasing. For an
+            ordinary creep law $sigma_"eq" = 0$.""",
+            """(iii) *Creep strain.* If $Z$ is constant and $f$ is continuous (it need not be
+            monotone), then $epsilon_c (t) = (Z\\/E) (sigma_0 - sigma(t))$ on $[0, T]$.""",
+            """(iv) *Norton creep.* For $f(sigma) = A sigma^n$ with $A > 0$ and $n > 1$,
+            constant $Z$ and $sigma_0 > 0$, the dwell is @eq:norton.""",
+        ),
         proof(
             f"(i) Let $sigma_1$ and $sigma_2$ be two dwells. In {n.name('comparison')} take",
             "$u = sigma_1$ and $v = sigma_2$; they agree at $t = 0$. At an instant when",
@@ -148,12 +184,29 @@ def _basics(n: Numbered) -> list:
             "zero at zero and non-decreasing for $A >= 0$ and $n > 0$, and strictly increasing",
             "for $A > 0$. $square$",
         ),
+        text(
+            "*Remark.*",
+            "Part (iii) is the relation that R5 uses to obtain the creep strain of a dwell",
+            "from its stress drop [@ainsworth2006], here with its exact conditions: a constant",
+            "follow-up factor and a continuous creep law. Norton's law, continued to negative",
+            "stress as an odd function, is non-decreasing, continuous and zero at zero stress",
+            "(statements A5 and A6), so it satisfies the hypotheses of every result below.",
+        ),
     ]
 
 
 def _ordering(n: Numbered) -> list:
     return [
-        _heading(n, "ordering"),
+        n.heading("ordering"),
+        n.statement(
+            "ordering",
+            """Let $E > 0$, and for $i = 1, 2$ let $sigma_i$ be a dwell of length $T$ from
+            $sigma_(0 i)$ with follow-up factor $Z_i$ and creep law $f_i$. Suppose that
+            $0 < Z_1 (t) <= Z_2 (t)$ on $[0, T)$; that $f_1$ is non-decreasing and
+            $f_1 (sigma_"eq") = 0$ for some $sigma_"eq" <= sigma_(0 1)$; that
+            $sigma_(0 1) <= sigma_(0 2)$; and that $f_2 (sigma_2 (t)) <= f_1 (sigma_2 (t))$
+            on $[0, T)$. Then $sigma_1 (t) <= sigma_2 (t)$ for every $t in [0, T]$.""",
+        ),
         proof(
             f"In {n.name('comparison')} take $u = sigma_1$ and $v = sigma_2$ on $[0, T]$.",
             "Then $u(0) = sigma_(0 1) <= sigma_(0 2) = v(0)$. Let $t in (0, T)$ be an instant",
@@ -175,12 +228,32 @@ def _ordering(n: Numbered) -> list:
             "$sigma_1 <= sigma_2$ on $[0, T]$. Nothing was asked of $f_2$ except the",
             "inequality along $sigma_2$.",
         ),
+        text(
+            "*Remark.*",
+            "Nothing is asked of the second creep law except that it is no faster than the",
+            "first along the second history.",
+        ),
     ]
 
 
 def _follow_up(n: Numbered) -> list:
     return [
-        _heading(n, "follow-up"),
+        n.heading("follow-up"),
+        n.statement(
+            "follow-up",
+            "Let $E > 0$, let $f$ be non-decreasing with $f(0) = 0$, and let $sigma_0 >= 0$.",
+            """(i) Let $sigma_1$ and $sigma_2$ be the dwells from $sigma_0$ with constant
+            follow-up factors $0 < Z_1 <= Z_2$. Then $sigma_1 <= sigma_2$ on $[0, T]$, and
+            $integral_0^T h(sigma_1) dif t <= integral_0^T h(sigma_2) dif t$ for every $h$
+            that is non-decreasing on $[0, sigma_0]$. With $h = f$ this is the creep strain of
+            the dwell. With $h = D$ it is the creep damage, provided the damage rate $D$ is
+            non-decreasing on $[0, sigma_0]$.""",
+            """(ii) If the follow-up factor varies during the dwell but
+            $0 < Z_"lo" <= Z(t) <= Z_"hi"$, then the stress, and every such integral, lies
+            between those of the dwells with the constant factors $Z_"lo"$ and $Z_"hi"$.""",
+            """(iii) Every such integral is at most $T h(sigma_0)$, its value when the stress
+            does not relax at all.""",
+        ),
         proof(
             f'(i) {n.name("ordering")} with $f_1 = f_2 = f$ and $sigma_"eq" = 0$ gives',
             f"$sigma_1 <= sigma_2$. By {n.name('basics')}(ii) both stresses are non-increasing",
@@ -193,12 +266,42 @@ def _follow_up(n: Numbered) -> list:
             "$0 <= sigma(t) <= sigma_0$, so $h(sigma(t)) <= h(sigma_0)$; integrate over",
             "$[0, T]$.",
         ),
+        text(
+            "*Remark.*",
+            "This is the published guidance in exact form.",
+            f"{n.name('direction')} below says when the proviso on the damage rate holds.",
+        ),
     ]
 
 
 def _primary(n: Numbered) -> list:
     return [
-        _heading(n, "primary"),
+        n.heading("primary"),
+        n.statement(
+            "primary",
+            """Let $E > 0$ and $Z_s > 0$, let $f$ be non-decreasing, and let $sigma$ be a dwell
+            with a primary load, @eq:floor, with $sigma_"ss" <= sigma_0$.""",
+            """(i) $sigma_"ss" <= sigma(t) <= sigma_0$, and $sigma$ is non-increasing.""",
+            """(ii) If $f$ is strictly increasing and the dwell continues for all time, then
+            $sigma(t) -> sigma_"ss"$ as $t -> oo$.""",
+            """(iii) If $f$ is continuous, then
+            $epsilon_c (t) = f(sigma_"ss") t + (Z_s\\/E) (sigma_0 - sigma(t))$ on $[0, T]$:
+            forward creep at the primary stress plus the strain of relaxation.""",
+            """(iv) For two such dwells with $Z_1 <= Z_2$: $sigma_1 <= sigma_2$ on $[0, T]$,
+            and $integral_0^T h(sigma_1) dif t <= integral_0^T h(sigma_2) dif t$ for every $h$
+            that is non-decreasing on $[sigma_"ss", sigma_0]$, so creep strain and (if $D$ is
+            non-decreasing there) creep damage are non-decreasing in $Z_s$.""",
+            """(v) For two such dwells with the same $Z_s$, primary stresses
+            $sigma_("ss" 1) <= sigma_("ss" 2)$ and start stresses
+            $sigma_("ss" 1) <= sigma_(0 1) <= sigma_(0 2)$: $sigma_1 <= sigma_2$ on $[0, T]$.
+            A higher primary stress or a higher start stress gives a stress history that is
+            at least as high at every instant.""",
+            """(vi) Suppose also $f(0) = 0$ and $sigma_"ss" >= 0$, and let $sigma_"old"$ be
+            the dwell without primary load for the same $Z_s$, $f$ and $sigma_0$. Then
+            $max(sigma_"old" (t), sigma_"ss") <= sigma(t)$ on $[0, T]$, and
+            $integral_0^T h(max(sigma_"old", sigma_"ss")) dif t <= integral_0^T h(sigma) dif t$
+            for every $h$ that is non-decreasing on $[sigma_"ss", sigma_0]$.""",
+        ),
         proof(
             'Let $phi = f - f(sigma_"ss")$. It is non-decreasing and vanishes at',
             '$sigma_"ss"$, and a dwell with a primary load is a dwell for the creep law',
@@ -241,12 +344,30 @@ def _primary(n: Numbered) -> list:
             'non-increasing with values in $[sigma_"ss", sigma_0]$, so the integrals follow',
             f"as in {n.name('follow-up')}(i). $square$",
         ),
+        text(
+            "*Remark.*",
+            "Part (iii) is the separation of forward creep from the creep strain of relaxation",
+            "that the R5 and R6 newsletter describes [@r5r6news56]. Part (vi) concerns the",
+            "older treatment, in which the stress is relaxed as if there were no primary load",
+            "and then held at the primary stress: for the same factor it under-estimates the",
+            "stress, the creep strain and the damage.",
+        ),
     ]
 
 
 def _stress_integral(n: Numbered) -> list:
     return [
-        _heading(n, "stress-integral"),
+        n.heading("stress-integral"),
+        n.statement(
+            "stress-integral",
+            """(i) Let $E > 0$, let $Z > 0$ be constant, let $f$ be continuous and
+            non-decreasing with $f(0) = 0$, let $sigma_0 >= 0$, and suppose that
+            $s |-> 1 \\/ epsilon_f (f(s), s)$ is continuous on $[sigma_T, sigma_0]$. Then the
+            damage of the dwell is @eq:e1.""",
+            """(ii) For Norton creep with $n > 1$, $sigma_0 > 0$ and the ductility @eq:smde
+            without shelves ($C > 0$), the damage is @eq:closed, with
+            $q = 1 + m_1 - n n_1$ and $sigma_T$ from @eq:norton.""",
+        ),
         proof(
             f"(i) By {n.name('basics')}(ii) the stress is non-increasing with values in",
             "$[sigma_T, sigma_0]$. The damage is",
@@ -259,12 +380,35 @@ def _stress_integral(n: Numbered) -> list:
             "because $sigma_T > 0$ by @eq:norton. Integrating $s^(q-1)$ from $sigma_T$ to",
             "$sigma_0$ gives @eq:closed.",
         ),
+        text(
+            "*Remark.*",
+            "The dwell time enters @eq:e1 only through the stress at the end of the dwell.",
+            "@eq:closed extends the lower-shelf estimate of R5 [@ainsworth2006, Eq. 39] to a",
+            "ductility that depends on strain rate and stress, and gives a hand check on the",
+            "post-processing of a finite-element result.",
+        ),
     ]
 
 
 def _direction(n: Numbered) -> list:
     return [
-        _heading(n, "direction"),
+        n.heading("direction"),
+        n.statement(
+            "direction",
+            """Let $f(sigma) = A sigma^n$ with $A > 0$ and $n > 0$, let the ductility between
+            its shelves be @eq:smde with $C > 0$, and let $p = n(1 - n_1) + m_1$.""",
+            """(i) The damage rate is $D(sigma) = (A^(1 - n_1) \\/ C) sigma^p$ for
+            $sigma > 0$. It is non-decreasing in stress if and only if $p >= 0$.""",
+            """(ii) If $p >= 0$, the damage rate is also non-decreasing on $[0, oo)$ for the
+            ductility with constant shelves ($epsilon_L > 0$) and for the R5 form
+            ($epsilon_L > 0$, $C_2 > 0$, $m_2 >= 0$).""",
+            """(iii) Hence, if $p >= 0$, the creep damage of a dwell is non-decreasing in the
+            follow-up factor for both bounded forms, with a primary load
+            $0 <= sigma_"ss" <= sigma_0$ or without one.""",
+            """(iv) The condition is sharp. For $n > 1$, $T > 0$, $sigma_0 > 0$ and the
+            ductility without shelves, the damage of a dwell is non-decreasing in $Z$ on
+            $(0, oo)$ if and only if $p >= 0$.""",
+        ),
         proof(
             "(i) For $sigma > 0$,",
             "$D(sigma) = A sigma^n \\/ (C (A sigma^n)^(n_1) sigma^(-m_1)) =",
@@ -297,12 +441,29 @@ def _direction(n: Numbered) -> list:
             "both are continuous, and the damage of the first dwell is strictly larger. The",
             "damage is then strictly decreasing in $Z$. $square$",
         ),
+        text(
+            "*Remark.*",
+            "The guidance therefore holds exactly when $n_1 <= 1 + m_1 \\/ n$. A ductility",
+            "that rises less than in proportion to the strain rate ($n_1 <= 1$) always",
+            "satisfies it, whatever its other constants and its shelves.",
+        ),
     ]
 
 
 def _bounding_cycle(n: Numbered) -> list:
     return [
-        _heading(n, "bounding-cycle"),
+        n.heading("bounding-cycle"),
+        n.statement(
+            "bounding-cycle",
+            """Let $E > 0$, let $f$ be non-decreasing with $f(0) = 0$, and let $h$ be
+            non-decreasing and non-negative on $[0, overline(sigma)]$. Consider $N$ dwells
+            with constant follow-up factors $0 < Z_i <= overline(Z)$, start stresses
+            $0 <= sigma_(0 i) <= overline(sigma)$ and lengths $0 <= T_i <= overline(T)$, and
+            let $sigma_"env"$ be the dwell of length $overline(T)$ from $overline(sigma)$
+            with the factor $overline(Z)$. Then
+            $sum_(i=1)^N integral_0^(T_i) h(sigma_i) dif t
+            <= N integral_0^(overline(T)) h(sigma_"env") dif t$.""",
+        ),
         proof(
             'The restriction of $sigma_"env"$ to $[0, T_i]$ is a dwell of length $T_i$.',
             f'{n.name("ordering")} with $f_1 = f_2 = f$ and $sigma_"eq" = 0$ gives',
@@ -318,12 +479,62 @@ def _bounding_cycle(n: Numbered) -> list:
             "where the second inequality holds because $h >= 0$. Summing over the $N$",
             "dwells gives the claim.",
         ),
+        text(
+            "*Remark.*",
+            "With $h$ the damage rate this is the bounding cycle used for operation that is",
+            "not steady: dwells of different lengths between outages, at one temperature, are",
+            "bounded by the dwell with the largest start stress, follow-up factor and length.",
+        ),
     ]
 
 
 def _hardening(n: Numbered) -> list:
     return [
-        _heading(n, "hardening"),
+        n.heading("hardening"),
+        n.statement(
+            "hardening",
+            """Let $E > 0$, $0 < Z_1 <= Z_2$ and $sigma_0 >= 0$. Suppose that for every strain
+            $e > epsilon_0$ the rate $F(s, e)$ is non-decreasing in the stress $s$ with
+            $F(0, e) = 0$, and that for every stress $s >= 0$ it is non-increasing in $e$ on
+            $(epsilon_0, oo)$. Let $epsilon_1$ and $epsilon_2$ be dwells with strain hardening
+            for $Z_1$ and $Z_2$, and $sigma_i = sigma_0 - (E\\/Z_i) epsilon_i$.""",
+            "(i) $sigma_i (t) >= 0$ on $[0, T]$.",
+            "(ii) $epsilon_1 <= epsilon_2$ and $sigma_1 <= sigma_2$ on $[0, T]$.",
+            """(iii) *Ductility independent of rate.* If $g = 1 \\/ epsilon_f$ is a
+            continuous, non-negative, non-decreasing function of stress on $[0, sigma_0]$,
+            the damage of the dwell is
+            $integral_0^(epsilon_i (T)) g(sigma_0 - (E\\/Z_i) x) dif x$ and is non-decreasing
+            in $Z$.""",
+            """(iv) *Separable hardening.* Let $F(s, e) = a(s) \\/ c(e)$ with $sigma_0 > 0$,
+            where $a$ is differentiable and non-decreasing, $a(0) = 0$, $a > 0$ and
+            $a' \\/ a$ is non-increasing on $(0, oo)$; and $c$ is continuous and
+            non-decreasing on $[epsilon_0, oo)$, positive and differentiable with
+            $c' \\/ c$ non-increasing on $(epsilon_0, oo)$. If $sigma_1 > 0$ on $[0, T]$, then
+            the creep rate of the first dwell is at most that of the second at every
+            $t in (0, T]$. So is any damage rate that is non-decreasing in both the creep rate
+            and the stress, and so is its integral over the dwell when both integrals
+            exist.""",
+        ),
+        text(
+            "*Remark.*",
+            "Power laws $a = A sigma^n$ and $c = e^m$ satisfy (iv), and $c(epsilon_0) = 0$ is",
+            "allowed, so primary creep restarted at the start of the dwell is covered. The",
+            "SMDE damage rate is non-decreasing in creep rate and stress when $n_1 <= 1$ and",
+            "$m_1 >= 0$, with or without shelves.",
+        ),
+        text(
+            "**A counterexample without separability.** The conclusion of (iv) fails for a",
+            "general hardening law, even one that satisfies the hypotheses of (i) and (ii).",
+            "Take $E = sigma_0 = T = 1$ and $epsilon_0 = 0$. Let the creep rate be 1 for",
+            "$sigma > 0.8$ and $1\\/2$ for $0 < sigma <= 0.8$, and let creep stop once the",
+            "creep strain reaches $1\\/2$. Let the ductility be $max(1, 2 dot(epsilon))$, so",
+            "that the damage rate is $1\\/2$ whenever the material creeps. With $Z = 1$ the",
+            "material creeps for a time 0.8 and the damage is 0.4. With $Z = 2$ it creeps for",
+            "0.6 and the damage is 0.3. With no relaxation it creeps for 0.5 and the damage",
+            "is 0.25. More follow-up gives less damage, because the dwell with the higher",
+            "stress uses up its creep capacity sooner. The statement checker reproduces the",
+            "first two values in exact arithmetic.",
+        ),
         proof(
             "Write $e_i = epsilon_0 + epsilon_i$ and",
             "$r_i (t) = F(sigma_i (t), e_i (t))$ for the creep rate. For $t in (0, T]$,",
@@ -416,7 +627,16 @@ def _hardening(n: Numbered) -> list:
 
 def _proportional(n: Numbered) -> list:
     return [
-        _heading(n, "proportional"),
+        n.heading("proportional"),
+        n.statement(
+            "proportional",
+            """Let $E > 0$, let $f$ be continuous and non-decreasing with $f(0) = 0$, let
+            $sigma_0 >= 0$, and let $sigma_1$ and $sigma_2$ be the dwells of length $T$ from
+            $sigma_0$ with constant follow-up factors $0 < Z_1 <= Z_2$. Suppose that
+            $s |-> 1 \\/ epsilon_f (f(s), s)$ is continuous and non-negative on
+            $[sigma_1 (T), sigma_0]$. Then the damages of the two dwells satisfy
+            $d_c (Z_2) \\/ Z_2 <= d_c (Z_1) \\/ Z_1$.""",
+        ),
         proof(
             f"By {n.name('follow-up')}(i), $sigma_1 (T) <= sigma_2 (T)$, so",
             "$G = 1 \\/ epsilon_f$ is continuous and non-negative on",
@@ -429,12 +649,28 @@ def _proportional(n: Numbered) -> list:
             "1/E integral_(sigma_1 (T))^(sigma_0) G(s) dif s = (d_c (Z_1))/Z_1"
         ),
         closing("because $G >= 0$ and the second range of integration contains the first."),
+        text(
+            "*Remark.*",
+            "The bound holds whatever the ductility law, as long as its reciprocal is",
+            "continuous and non-negative. The result needs a constant factor, no primary load",
+            "and no",
+            f"hardening; {n.study('study-follow-up')} shows by how much it can fail when",
+            "primary creep restarts.",
+        ),
     ]
 
 
 def _conversion(n: Numbered) -> list:
     return [
-        _heading(n, "conversion"),
+        n.heading("conversion"),
+        n.statement(
+            "conversion",
+            """Let $sigma$ be a dwell with a primary load, with $f$ continuous and
+            non-decreasing, $f(sigma_"ss") >= 0$ and $sigma_"ss" < sigma_0$. For
+            $t in (0, T]$ with $sigma(t) < sigma_0$ let
+            $Z_"tot" (t) = E epsilon_c (t) \\/ (sigma_0 - sigma(t))$, the follow-up factor
+            defined on the whole creep strain. Then @eq:conv holds.""",
+        ),
         proof(
             f"By {n.name('primary')}(iii),",
             '$epsilon_c (t) = f(sigma_"ss") t + (Z_s\\/E)(sigma_0 - sigma(t))$. Multiplying',
@@ -445,227 +681,12 @@ def _conversion(n: Numbered) -> list:
             "$D^+ sigma(0) < 0$, and since $sigma$ is non-increasing, $sigma(t) < sigma_0$",
             "for every $t > 0$.",
         ),
-    ]
-
-
-def _clock(n: Numbered) -> list:
-    return [
-        _heading(n, "clock"),
-        proof(
-            "(i) Let $lambda = k_1 \\/ k_2$, so that $0 < lambda <= 1$, and",
-            "$v(t) = sigma_2 (lambda t)$ on $[0, T]$. Then $v$ is continuous,",
-            "$v(0) = sigma_0$, and",
-            "$D^+ v(t) = lambda D^+ sigma_2 (lambda t) = -(E\\/Z) k_1 phi(v(t))$ on $[0, T)$.",
-            f"So $v$ is a dwell for the law $k_1 phi$, and $v = sigma_1$ by {n.name('basics')}(i).",
-            "Substituting $u = lambda t$,",
-            end=False,
-        ),
-        tb.equation(
-            "k_1 integral_0^T g(sigma_1 (t)) dif t "
-            "= k_2 integral_0^(lambda T) g(sigma_2 (u)) dif u "
-            "<= k_2 integral_0^T g(sigma_2 (u)) dif u"
-        ),
-        closing(
-            "because $g(sigma_2) >= 0$: the stress stays in",
-            f'$[sigma_"eq", sigma_0]$ by {n.name("basics")}(ii).',
-        ),
         text(
-            "(ii) With the ductility $e(sigma)$ the damage for the law $k f$ is",
-            "$k integral_0^T g(sigma) dif t$ with $g = f\\/e$. Without a primary load take",
-            '$phi = f$ and $sigma_"eq" = 0$: on $[0, sigma_0]$ both $f$ and $1\\/e$ are',
-            "non-negative and non-decreasing, and so is $g$. With a primary load the stress",
-            'is a dwell for the law $k phi$ with $phi = f - f(sigma_"ss")$ and',
-            '$sigma_"eq" = sigma_"ss"$, while the damage uses the full rate $k f$. On',
-            '$[sigma_"ss", sigma_0]$, $f >= f(sigma_"ss") >= 0$, so $g$ is again',
-            "non-negative and non-decreasing. Apply (i). $square$",
-        ),
-        text(
-            "(iii) @eq:norton depends on $A$ and $t$ only through the product $A t$, so",
-            f"$sigma(t) = S(A t)$. By {n.name('direction')}(i) the damage rate is",
-            "$(A^(1-n_1) \\/ C) sigma^p$, and the substitution $u = A t$ gives",
-            "$d_c = (A^(1-n_1) \\/ C) integral_0^T S(A t)^p dif t =",
-            "(A^(-n_1) \\/ C) integral_0^(A T) S(u)^p dif u$, which is @eq:clock. $S^p$ is",
-            "continuous, so the product rule gives",
-        ),
-        tb.equation(
-            "(partial d_c)/(partial A) = -n_1/A d_c + (A^(-n_1))/C T S(A T)^p = "
-            "(T D(sigma_T) - n_1 d_c)/A"
-        ),
-        text(
-            "since $(A^(-n_1) \\/ C) S(A T)^p = D(sigma_T) \\/ A$. (iv) If $n_1 <= 0$ both",
-            "terms of the numerator are non-negative, so the derivative is non-negative for",
-            "every $A > 0$. $square$",
-        ),
-    ]
-
-
-def _master_curve(n: Numbered) -> list:
-    return [
-        _heading(n, "master-curve"),
-        proof(
-            "Substituting $s = sigma_0 r$ in @eq:e1 with",
-            "$1 \\/ epsilon_f = s^(q-1) \\/ (C A^(n_1))$ gives",
-            "$d_c = Z sigma_0^q \\/ (E C A^(n_1)) integral_x^1 r^(q-1) dif r$. By @eq:norton",
-            "at $t = T$, $x^(1-n) = 1 + (n - 1)(E A\\/Z) sigma_0^(n-1) T$. With",
-            "$X = (x^(1-n) - 1) \\/ (n - 1)$ this is",
-            '$A = X Z \\/ (E T sigma_0^(n-1)) = X dot(epsilon)_"ref" sigma_0^(-n)$, so',
-            '$A^(n_1) = X^(n_1) dot(epsilon)_"ref"^(n_1) sigma_0^(-n n_1)$. Since',
-            "$q + n n_1 = 1 + m_1$,",
-            end=False,
-        ),
-        tb.equation(
-            'd_c = (Z sigma_0)/E (sigma_0^(m_1))/(C dot(epsilon)_"ref"^(n_1)) X^(-n_1) '
-            'integral_x^1 r^(q-1) dif r = d_"ref" Phi(x)'
-        ),
-        closing(
-            'because $epsilon_f (dot(epsilon)_"ref", sigma_0) =',
-            'C dot(epsilon)_"ref"^(n_1) sigma_0^(-m_1)$. For $n_1 = m_1 = 0$, $q = 1$ and',
-            "$Phi(x) = 1 - x$.",
-        ),
-    ]
-
-
-def _worst_case(n: Numbered) -> list:
-    return [
-        _heading(n, "worst-case"),
-        proof(
-            "Let $k = (n - 1)(E\\/Z) sigma_0^(n-1)$, so that",
-            "$S(u) = sigma_0 (1 + k u)^(-1\\/(n-1))$",
-            "in @eq:clock, and let $b = p \\/ (n - 1)$, $y = 1 + k A T$ and",
-            "$J(y) = integral_1^y s^(-b) dif s$. By @eq:norton, $x = y^(-1\\/(n-1))$: as $A$",
-            "runs over $(0, oo)$, $y$ increases over $(1, oo)$ and $x$ decreases over",
-            "$(0, 1)$. Substituting $s = 1 + k u$ in @eq:clock,",
-            "$d_c = K A^(-n_1) J(y)$ with $K = sigma_0^p \\/ (k C) > 0$, and since",
-            "$partial y \\/ partial A = k T$,",
-            end=False,
-        ),
-        tb.equation(
-            "(partial d_c)/(partial A) = K A^(-n_1 - 1) g(y), quad g(y) = (y - 1) y^(-b) - n_1 J(y)"
-        ),
-        text(
-            "Differentiating, $g'(y) = y^(-b-1) [(1 - n_1) y - b (y - 1)] =",
-            "y^(-b-1) [(1 - n_1) - c (y - 1)]$ with $c = b - 1 + n_1 =",
-            "(1 + m_1 - n_1) \\/ (n - 1)$. Since $(1 - b) J(y) = y^(1-b) - 1$, also",
-            "$g(y) = 1 - y^(-b) - c J(y)$.",
-        ),
-        text(
-            "(i) to (iii). Here $0 < n_1 < 1$ and $m_1 >= 0$, so $c > 0$ and $b > 0$. Then",
-            "$g(1) = 0$, and $g$ is strictly increasing on $[1, y_m]$ and strictly decreasing",
-            "on $[y_m, oo)$, where $y_m = 1 + (1 - n_1) \\/ c$. In particular $g > 0$ on",
-            "$(1, y_m]$. As $y -> oo$: if $b <= 1$ then $J(y) >= ln y -> oo$ and",
-            "$g(y) -> -oo$; if $b > 1$ then $J(y) -> 1 \\/ (b - 1)$ and",
-            "$g(y) -> 1 - c \\/ (b - 1) = -n_1 \\/ (b - 1) < 0$. So $g$ has exactly one zero",
-            "$y^*$ in $(1, oo)$, with $g > 0$ before it and $g < 0$ after it. The damage is",
-            "therefore strictly increasing in $A$ up to the value $A^*$ at which",
-            "$1 + k A^* T = y^*$ and strictly decreasing beyond, and $A$ gives the most damage",
-            "exactly when $y = y^*$, that is when $x = x^*$ with $x^* = (y^*)^(-1\\/(n-1))$.",
-            "The function $g$ involves only $b$, $c$ and $n_1$, so $y^*$ and $x^*$ depend",
-            f"only on the exponents. By {n.name('master-curve')} the damage is",
-            '$d_"ref" Phi(x)$, and $d_"ref"$ does not involve $A$; so',
-            '$d_c <= d_"ref" Phi(x^*)$ with equality exactly when $x = x^*$. To write',
-            "$g(y) = 0$ in terms of $x$, substitute $s = r^(1-n)$ in $J$:",
-            "$J(y) = (n - 1) integral_x^1 r^(p-n) dif r = (n - 1) integral_x^1 r^(q-1) dif r$,",
-            "and $(y - 1) y^(-b) = (x^(1-n) - 1) x^p = x^q (1 - x^(n-1))$, because",
-            "$p - n = q - 1$. So $g(y) = 0$ is @eq:root, and its solution in $(0, 1)$ is",
-            "unique because $y^*$ is. $square$",
-        ),
-        text(
-            "(iv) Here $0 < n_1 < 1 + m_1$, so $c > 0$, while $b$ may have either sign. The",
-            "derivative has the sign of $g(y)$ with $y = 1 + k A T$, which grows without",
-            "bound with $T$. If $b > 1$ or $0 < b <= 1$, the limits above show that $g(y)$ is",
-            "negative for all large $y$. If $b <= 0$ then $y^(-b) >= 1$, so",
-            "$g(y) = 1 - y^(-b) - c J(y) < 0$ for every $y > 1$. $square$",
-        ),
-    ]
-
-
-def _shelves(n: Numbered) -> list:
-    return [
-        _heading(n, "shelves"),
-        proof(
-            "The stress history is @eq:norton whatever the ductility. Write $P$ for the",
-            "ductility @eq:smde along it, which is positive. (i) The R5 form is",
-            "$max(P, min(epsilon_L, C_2 sigma^(-m_2))) >= P$, so its damage rate is at most",
-            "$f\\/P$ at every instant; integrate.",
-            "(ii) The shelved form is $max(epsilon_L, min(epsilon_U, P))$. It is at least",
-            "$epsilon_L$, so the damage is at most the creep strain of the dwell over",
-            "$epsilon_L$, and the creep strain is $Z (sigma_0 - sigma_T) \\/ E$ by",
-            f"{n.name('basics')}(iii). It is also at least $min(epsilon_U, P)$, so its",
-            "reciprocal is at most $max(1 \\/ epsilon_U, 1\\/P) <= 1 \\/ epsilon_U + 1\\/P$,",
-            "and the damage is at most $d_c$ plus the creep strain over $epsilon_U$.",
-            '(iii) In (ii), $sigma_T >= 0$ and $d_c <= kappa d_"ref"$ by',
-            f"{n.name('worst-case')}(iii).",
-            '(iv) By @eq:ref, $d_"ref" = Z sigma_0 \\/ (E rho epsilon_L)$. Dividing both',
-            "terms of @eq:bound by $Z sigma_0 \\/ (E epsilon_L)$, the second is the smaller",
-            "exactly when $kappa \\/ rho + epsilon_L \\/ epsilon_U < 1$, which is @eq:useful.",
-            "The same division shows that the bound is the lower-shelf estimate times",
-            "$min(1, kappa \\/ rho + epsilon_L \\/ epsilon_U)$.",
-        ),
-    ]
-
-
-def _constraint(n: Numbered) -> list:
-    return [
-        _heading(n, "constraint"),
-        proof(
-            "(i) Along the dwell the stress is @eq:norton whatever the ductility, and",
-            "$1 \\/ epsilon_f = s^(q-1) e^(a sigma_0 \\/ s) \\/ (C A^(n_1))$ at the stress $s$.",
-            "Substituting $u = A t$ in the damage integral as in the proof of",
-            f"{n.name('clock')}(iii) gives @eq:clock with the integrand multiplied by",
-            "$exp(a sigma_0 \\/ S(u))$. The integrand of @eq:e1 is continuous and positive on",
-            "$[sigma_T, sigma_0]$, so @eq:e1 holds, and with $s = sigma_0 r$",
-            end=False,
-        ),
-        tb.equation(
-            "d_c = (Z sigma_0^q)/(E C A^(n_1)) J(x), quad "
-            "J(x) = integral_x^1 r^(q-1) e^(a\\/r) dif r"
-        ),
-        text(
-            f"From here the proof of {n.name('master-curve')} applies word for word, with",
-            "$e^(a\\/r) = e^a e^(a (1\\/r - 1))$: the factor $e^a$ joins the reference damage,",
-            "because the ductility @eq:held at the reference rate and the start stress is",
-            '$C dot(epsilon)_"ref"^(n_1) sigma_0^(-m_1) e^(-a)$. This is @eq:heldcurve.',
-            "$square$",
-        ),
-        text(
-            "(ii) Let $K = Z sigma_0^q \\/ (E C) > 0$, so that $d_c = K A^(-n_1) J(x)$, where",
-            "$x = (1 + (n - 1)(E\\/Z) sigma_0^(n-1) A T)^(-1\\/(n-1))$ decreases from 1 towards 0",
-            "as $A$ runs over $(0, oo)$. Differentiating,",
-            "$partial x \\/ partial A = -x (1 - x^(n-1)) \\/ ((n - 1) A)$, and",
-            "$J'(x) = -x^(q-1) e^(a\\/x)$, so",
-        ),
-        tb.equation(
-            "(partial d_c)/(partial A) = (K A^(-n_1 - 1))/(n - 1) g(x), quad "
-            "g(x) = x^q e^(a\\/x) (1 - x^(n-1)) - n_1 (n - 1) J(x)"
-        ),
-        text(
-            "Now $g(1) = 0$. Differentiating $g$ and collecting terms, with",
-            "$q = 1 + m_1 - n n_1$,",
-        ),
-        tb.equation(
-            "g'(x) = x^(q-2) e^(a\\/x) h(x), quad "
-            "h(x) = (1 - x^(n-1)) [(1 + m_1 - n_1) x - a] - (n - 1)(1 - n_1) x^n"
-        ),
-        closing(
-            "Let $0 < x < 1$. Then $1 - x^(n-1) > 0$. The bracket is not positive: if",
-            "$1 + m_1 - n_1 > 0$ it is below $(1 + m_1 - n_1) - a <= 0$, and otherwise both of",
-            "its terms are at most zero, because $a >= 0$. The last term of $h$ is negative,",
-            "because $n > 1$ and $n_1 < 1$. So $h < 0$ and $g' < 0$ on $(0, 1)$, and since",
-            "$g(1) = 0$, $g > 0$ on $(0, 1)$. The derivative of the damage with respect to $A$",
-            "is therefore positive for every $A > 0$. For $a = 0$ the same $h$ gives",
-            f"{n.name('worst-case')}: $h(x) \\/ x$ then falls from $1 + m_1 - n_1 > 0$ to a",
-            "negative value, so $g'$ changes sign once, which is where that proof starts in",
-            "the variable $y = x^(1-n)$. The Lean proof of (ii) takes a route",
-            "without derivatives: it writes the damage as an integral over a fixed interval",
-            "of an integrand that is strictly increasing in $A$.",
-        ),
-        closing(
-            "(iii) By (i), $d_c = (C A^(n_1))^(-1) integral_0^(A T) G(u) dif u$ with",
-            "$G(u) = S(u)^p exp(a sigma_0 \\/ S(u)) > 0$. As $u -> oo$, $S(u)$ decreases to",
-            "zero, and $r^p e^(a sigma_0 \\/ r) -> oo$ as $r$ decreases to zero because",
-            "$a sigma_0 > 0$; so $G(u) -> oo$. Given $M$, let $M' = |M| + 1$, choose $U_0$ with",
-            "$G(u) >= 2 C M' \\/ T$ for $u >= U_0$, and let $A >= max(1, 2 U_0 \\/ T)$. Then",
-            "$integral_0^(A T) G >= integral_(A T \\/ 2)^(A T) G >= A C M'$, so",
-            "$d_c >= A^(1 - n_1) M' >= M' > M$, because $A >= 1$ and $n_1 <= 1$.",
+            "*Remark.*",
+            "R5 has both definitions: the factor on the accumulated creep strain, and the",
+            "factor after the steady-state creep strain has been subtracted",
+            "[@ainsworthkim2020]. For the model @eq:floor, @eq:conv converts one into the",
+            "other. Using a value of the first where $Z_s$ is meant over-estimates the damage",
+            f"({n.name('primary')}(iv)); the opposite mistake under-estimates it.",
         ),
     ]
