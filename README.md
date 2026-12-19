@@ -17,7 +17,7 @@ The paper is [`papers/topic1-elastic-follow-up/paper.pdf`](papers/topic1-elastic
 It studies one dwell at one material point: the stress relaxes at a rate set by the elastic
 follow-up factor Z, and creep damage accumulates by ductility exhaustion, as in R5 Volume 2/3.
 
-- **62 numbered statements, all proved in Lean 4.** Each depends only on Lean's three standard
+- **66 numbered statements, all proved in Lean 4.** Each depends only on Lean's three standard
   axioms. The paper also proves every result in ordinary mathematics (its Appendix A), so it
   can be checked without Lean.
 - **Proofs of rules that assessments already rely on.** A larger follow-up factor never gives
@@ -29,6 +29,9 @@ follow-up factor Z, and creep damage accumulates by ductility exhaustion, as in 
   a dwell is a reference damage times one curve of the relaxation ratio. The curve has one
   peak, which identifies the creep rate that gives the most damage (in general not the
   fastest) and gives an upper bound on dwell damage that needs no creep coefficient.
+- **Where those results stop.** If part of the mean stress is held in place while the
+  equivalent stress relaxes, and the ductility falls with the ratio of the two, the bound is
+  lost and, from a stated level of constraint, the fastest creep is the worst case again.
 - **A numerical study** with public data for Type 316H steel at 550 °C, repeated for 21
   variations of the ductility constants, and **a comparison with 18 published relaxation
   tests**.
@@ -41,13 +44,14 @@ Every statement about them comes from the published sources that the paper cites
 | Path | What it is |
 |---|---|
 | `lean/CreepLean/Topic1/Defs.lean` | The model as Lean definitions: relaxation, primary load, strain hardening, ductility, damage. This is the file to audit. |
-| `lean/CreepLean/Topic1/*.lean` | The numbered statements and their proofs, by part: `Relaxation` (A to C), `PrimaryLoad` (D), `Damage` (E), `CreepScatter` (F), `StrainHardening` (G). |
+| `lean/CreepLean/Topic1/*.lean` | The numbered statements and their proofs, by part: `Relaxation` (A to C), `PrimaryLoad` (D), `Damage` (E), `CreepScatter` (F), `StrainHardening` (G), `Constraint` (H). |
 | `lean/CreepLean/ODE/Comparison.lean` | The comparison principle for scalar differential equations that most proofs rest on. |
 | `lean/scripts/status.py` | Asks Lean which axioms each theorem depends on, and writes `docs/topic1-statements.md`. |
 | `docs/topic1-statements.md` | Every numbered statement with its exact Lean text and status. Generated; do not edit. |
 | `docs/topic1-review.md` | The record of how each modelling choice was checked against public descriptions of R5. |
 | `numerics/` | A small Python package, `creep_numerics`: materials, the dwell model, the closed forms, and a stepped bar in which the follow-up comes out of the geometry. See its README. |
-| `numerics/checks/topic1_statements.py` | 142 numerical checks, one or more for each Lean statement. It shares no code with the package. |
+| `numerics/symbolic/` | Computer algebra (SymPy): the manipulations behind the newer results, redone exactly. |
+| `numerics/checks/topic1_statements.py` | 167 numerical checks, one or more for each Lean statement. It shares no code with the package. |
 | `papers/topic1-elastic-follow-up/study.py` | The numerical study. It writes `results.json`, the only source of the numbers in the paper. |
 | `papers/topic1-elastic-follow-up/paper.py` | Typesets the paper from `results.json`, the Lean statement list and `refs.bib`. The text is in `sections/`, one module per section. |
 | `papers/kit/` | The look of the papers: page layouts and the STIX Two fonts. |
@@ -80,7 +84,8 @@ provides and takes several minutes.
 |---|---|
 | `proofs` | `lake build`: Lean checks every proof. |
 | `status` | Lists the statements, rewrites `docs/topic1-statements.md`, and fails unless every numbered statement is proved with standard axioms only. |
-| `checks` | The 142 numerical checks of the statements. |
+| `symbolic` | Redoes the computer-algebra derivations exactly. |
+| `checks` | The 167 numerical checks of the statements. |
 | `lint` | Lint and format check of all Python. |
 | `test` | The unit tests of the package. |
 | `study:check` | Reruns the numerical study (about 4 minutes) and compares it with the stored `results.json` to one part in a million. |

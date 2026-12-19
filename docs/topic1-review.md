@@ -2,7 +2,7 @@
 
 Topic 1 is elastic follow-up and creep damage per dwell. This file is the record of the modelling review that came before the paper. It was written by Claude, the AI model that produced this work, for the author, who asked for the modelling choices to be reviewed ("you" below is the author, "I" is the AI model). Each of nine modelling questions was checked against public sources, the definitions and statements were audited independently, and the project was revised. The file records what was decided, on what evidence, and what is left.
 
-**Status now (18 December 2026):** all 62 numbered statements are machine-checked by Lean, and all 142 numerical checks pass.
+**Status now (19 December 2026):** all 66 numbered statements are machine-checked by Lean, and all 167 numerical checks pass.
 
 **Status when the review was written:** 54 of 57 statements proved (10 of 28 before the review), with F3, F4 and F5 open.
 
@@ -24,7 +24,8 @@ Sections 1 and 2 are the review as written. Sections 3 to 7 were brought up to d
 - **F3, F4 and F5 are proved**, and five statements were added and proved: E11 (damage grows at most in proportion to Z), F9 (the master curve of dwell damage), F10 (the damage at the worst-case creep rate bounds the damage at every creep rate) and F11, F12 (the same bound with shelves). The first attempt at E11 was false as stated and was corrected before it was proved; the paper's Theorem 11 is the corrected form.
 - **Published ductility constants for one cast were found and read**: the fits for Type 316H cast BQ in Spindler's 2006 Liège conference paper, one against strain rate alone (n₁ = 0.33, shelves of 6.0 % and 50 %) and one stress-modified (n₁ = 0.84, m₁ = 4.3, no shelves). The constants that assessments use (R66) are still not public. With the stress-modified exponents the worst-case relaxation ratio of F5 is 0.94, and in the runs with the full creep law the most damaging creep rate of the scatter band gave up to 5.6 times the damage of the fastest (1.5 times when that fit is given shelves).
 - **A parametric study over the ductility constants** (22 variants) and **a comparison with 18 published relaxation tests** were added to the numerical study. With nothing fitted, 17 of the 18 are reproduced within 16 MPa; one low-stress test is missed by 22 MPa.
-- **The numerical code moved** into a Python package (`numerics/`), the statement checker is `numerics/checks/topic1_statements.py` (142 checks), and the study behind the paper's numbers is `papers/topic1-elastic-follow-up/study.py`. The file names in Sections 1 and 2 are the ones of the time.
+- **Part H was added and proved** (H1 to H4, 19 December 2026): the dwell when part of the mean stress is held in place while the equivalent stress relaxes and the multiaxial ductility falls exponentially with the ratio of the two. The master curve gains one parameter, the constraint ratio; from a constraint ratio of 1 + m₁ − n₁ the damage rises with the creep coefficient throughout, and with any constraint it is unbounded in the creep coefficient. So the single worst creep rate of F4 and F5 and the bound of F10 need the stress components to relax in proportion. The manipulations were first done exactly in a computer-algebra system (`numerics/symbolic/constrained_dwell.py`). The level of constraint from which the turning point is gone was found numerically and is below the proved value.
+- **The numerical code moved** into a Python package (`numerics/`), the statement checker is `numerics/checks/topic1_statements.py` (167 checks), and the study behind the paper's numbers is `papers/topic1-elastic-follow-up/study.py`. The file names in Sections 1 and 2 are the ones of the time.
 
 ## 1. How the review was done
 
