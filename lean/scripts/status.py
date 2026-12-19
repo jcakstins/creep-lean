@@ -35,6 +35,7 @@ FILES = [
     "CreepLean/Topic1/PrimaryLoad.lean",
     "CreepLean/Topic1/Damage.lean",
     "CreepLean/Topic1/CreepScatter.lean",
+    "CreepLean/Topic1/Constraint.lean",
     "CreepLean/Topic1/StrainHardening.lean",
 ]
 # An optional docstring, then `theorem name`, then the signature up to the first ` :=`

@@ -5,7 +5,7 @@ Lean files and regenerate. Each entry is the statement's description and its exa
 Lean signature. Proofs are in the Lean files under `lean/`. Definitions are in
 `lean/CreepLean/Topic1/Defs.lean`.
 
-62 of 62 numbered statements are machine-checked.
+66 of 66 numbered statements are machine-checked.
 
 ## `lean/CreepLean/ODE/Comparison.lean`
 
@@ -795,6 +795,66 @@ theorem floor_dwellDamage_mono_creepRate_of_stressOnly {E Z σss σ₀ T k₁ k�
     (h₂ : IsFloorDwell E Z (fun s => k₂ * f s) σss σ₀ T σ₂) :
     dwellDamage (fun _ s => e s) (fun s => k₁ * f s) σ₁ T
       ≤ dwellDamage (fun _ s => e s) (fun s => k₂ * f s) σ₂ T
+```
+
+## `lean/CreepLean/Topic1/Constraint.lean`
+
+### H1: `nortonConstrainedDamage_clock` (proved)
+
+**H1 (clock form of the damage under constraint).**
+`d_c = (1/(C·A^n₁)) · ∫₀^{A·T} S(u)^p · exp(c/S(u)) du`, with `S = relaxClock` and
+`p = n(1−n₁) + m₁`. For `c = 0` this is `F0`.
+
+```lean
+theorem nortonConstrainedDamage_clock {E A n Z σ₀ T C n₁ m₁ c : ℝ}
+    (hE : 0 < E) (hA : 0 < A) (hn : 1 < n) (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hT : 0 ≤ T)
+    (hC : 0 < C) :
+    nortonConstrainedDamage E A n Z σ₀ T C n₁ m₁ c =
+      1 / (C * A ^ n₁) *
+        ∫ u in (0 : ℝ)..(A * T), clockDamageRate E n Z σ₀ (n * (1 - n₁) + m₁) c u
+```
+
+### H2: `nortonConstrainedDamage_strictMono_A` (proved)
+
+**H2 (under enough constraint the fastest creep law is the worst case).** If the
+constrained part of the mean stress is large enough that `c/σ₀ ≥ 1 + m₁ − n₁`, the damage per
+dwell rises strictly with the creep coefficient `A`, for every `A > 0`. Compare `F4`: without
+constraint (`c = 0`) the damage has a single maximum in `A` and falls beyond it.
+
+```lean
+theorem nortonConstrainedDamage_strictMono_A {E n Z σ₀ T C n₁ m₁ c : ℝ}
+    (hE : 0 < E) (hn : 1 < n) (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hT : 0 < T) (hC : 0 < C)
+    (hn₁ : n₁ < 1) (hc : 0 ≤ c) (hcb : (1 + m₁ - n₁) * σ₀ ≤ c) :
+    StrictMonoOn (fun A => nortonConstrainedDamage E A n Z σ₀ T C n₁ m₁ c) (Ioi 0)
+```
+
+### H3: `nortonConstrainedDamage_unbounded` (proved)
+
+**H3 (no bound without a creep coefficient under constraint).** For any constraint
+`c > 0` and any number `M`, some creep coefficient gives a damage per dwell above `M`.
+Compare `F10`: without constraint the damage never exceeds `κ` times the reference damage.
+
+```lean
+theorem nortonConstrainedDamage_unbounded {E n Z σ₀ T C n₁ m₁ c : ℝ}
+    (hE : 0 < E) (hn : 1 < n) (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hT : 0 < T) (hC : 0 < C)
+    (hn₁ : n₁ ≤ 1) (hc : 0 < c) (M : ℝ) :
+    ∃ A, 0 < A ∧ M < nortonConstrainedDamage E A n Z σ₀ T C n₁ m₁ c
+```
+
+### H4: `nortonConstrainedDamage_eq_masterCurve` (proved)
+
+**H4 (master curve under constraint).** With a mean stress that does not relax, the damage
+of a dwell is still a reference damage, which contains no creep law, times a function of the
+relaxation ratio `σ(T)/σ₀`. That function now also depends on the constraint `a = c/σ₀`.
+For `c = 0` this is `F9`.
+
+```lean
+theorem nortonConstrainedDamage_eq_masterCurve {E A n Z σ₀ T C n₁ m₁ c : ℝ}
+    (hE : 0 < E) (hA : 0 < A) (hn : 1 < n) (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hT : 0 < T)
+    (hC : 0 < C) :
+    nortonConstrainedDamage E A n Z σ₀ T C n₁ m₁ c =
+      dwellRefDamageConstrained E Z σ₀ T C n₁ m₁ c *
+        masterCurveConstrained n n₁ m₁ (c / σ₀) (nortonRelax E A n Z σ₀ T / σ₀)
 ```
 
 ## `lean/CreepLean/Topic1/StrainHardening.lean`
