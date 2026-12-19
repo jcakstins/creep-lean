@@ -19,12 +19,12 @@ published tests. Each part has a long paper and a short note that says what was 
 
 | | Title | Pages | What it finds |
 |---|---|---|---|
-| Part I | [Elastic follow-up and creep damage in a dwell](https://github.com/jcakstins/creep-lean/blob/main/papers/topic1-elastic-follow-up/part-1-elastic-follow-up.pdf) | 41 | Under stated conditions, a larger follow-up factor never gives less creep damage. For Norton creep the damage of a dwell follows one curve with a single peak. |
+| Part I | [Elastic follow-up and creep damage in a dwell](https://github.com/jcakstins/creep-lean/blob/main/papers/topic1-elastic-follow-up/part-1-elastic-follow-up.pdf) | 40 | Under stated conditions, a larger follow-up factor never gives less creep damage. For Norton creep the damage of a dwell follows one curve with a single peak. |
 | Note on Part I | [The most damaging creep rate in a relaxation dwell](https://github.com/jcakstins/creep-lean/blob/main/papers/topic1-elastic-follow-up/part-1-note.pdf) | 5 | The short version of Part I. |
 | Part II | [Stress redistribution in two-material creep](https://github.com/jcakstins/two-material-creep/blob/main/papers/two-bar-redistribution/part-2-two-material-creep.pdf) | 19 | Before the steady state, the creep strain of each bar stays within a fixed distance of the steady-state line. A uniform layer with the mean creep strength gives the creep rate of a graded layer exactly, but not the stress within it. |
 | Note on Part II | [How strong in creep is a carburised layer?](https://github.com/jcakstins/two-material-creep/blob/main/papers/two-bar-redistribution/part-2-note.pdf) | 2 | Published tests need a carburised layer about twice as strong in creep as the bulk, and one thin-layer test falls outside the model. |
-| Part III | [Creep damage through a carburised layer](https://github.com/jcakstins/two-material-creep/blob/main/papers/layer-damage/part-3-layer-damage.pdf) | 10 | A creep test records the creep strain of every slice of the layer, so the damage at the surface is set by the ductility there. In published sectioned tests the depth of cracking follows the creep strain and hardly the creep rate. |
-| Part IV | [Creep damage in a carburised cylinder](https://github.com/jcakstins/two-material-creep/blob/main/papers/cylinder-damage/part-4-cylinder-damage.pdf) | 11 | In the steady state a pressurised wall is bars in parallel in a reduced stress. At a surface with no pressure on it the triaxiality and Spindler's ductility factor are the same with or without a layer. |
+| Part III | [Creep damage through a carburised layer](https://github.com/jcakstins/two-material-creep/blob/main/papers/layer-damage/part-3-layer-damage.pdf) | 12 | In published sectioned tests the depth of cracking follows the creep strain and hardly the creep rate, which gives an effective ductility that rises from near zero at the surface. A uniform layer with the mean strength understates the damage rate at the surface. The radial and hoop stresses a layer sets up in a round test bar change the damage there by a few per cent. |
+| Part IV | [Creep damage in a carburised cylinder](https://github.com/jcakstins/two-material-creep/blob/main/papers/cylinder-damage/part-4-cylinder-damage.pdf) | 12 | At a surface with no pressure on it the triaxiality and Spindler's ductility factor are the same with or without a layer, and a layer that hardens towards the surface does not raise the triaxiality within itself. If that factor holds in the layer, cracking would reach the carburised depth in a tube at about half the creep strain of the uniaxial tests: a prediction, untested. |
 | Part V (planned) | Cyclic loading with plasticity in two bars | | |
 
 Part I is in [creep-lean](https://github.com/jcakstins/creep-lean); Parts II onwards are in
@@ -38,24 +38,30 @@ and its five-page note is [`part-1-note.pdf`](papers/topic1-elastic-follow-up/pa
 It studies one dwell at one material point: the stress relaxes at a rate set by the elastic
 follow-up factor Z, and creep damage accumulates by ductility exhaustion, as in R5 Volume 2/3.
 
-- **66 numbered statements, all proved in Lean 4.** Each depends only on Lean's three standard
-  axioms. The paper also proves every result in ordinary mathematics (its Appendix A), so it
-  can be checked without Lean.
-- **Proofs of rules that assessments already rely on.** A larger follow-up factor never gives
-  less creep strain or creep damage, for any creep law that is non-decreasing in stress,
-  provided the damage rate does not fall with stress. The same holds with a primary load, a
-  follow-up factor that varies in time, a bounding cycle and separable strain hardening. A
-  counterexample shows that it fails for a general hardening law.
-- **Results that were not found in the literature reviewed.** For Norton creep the damage of
-  a dwell is a reference damage times one curve of the relaxation ratio. The curve has one
-  peak, which identifies the creep rate that gives the most damage (in general not the
-  fastest) and gives an upper bound on dwell damage that needs no creep coefficient.
-- **Where those results stop.** If part of the mean stress is held in place while the
+The paper puts what is new first. Rules that assessments already rely on are stated as the
+setting, with their proofs in an appendix.
+
+- **New: the most damaging creep rate.** For Norton creep the damage of a dwell is a
+  reference damage times one curve of the relaxation ratio. The curve has one peak, which
+  identifies the creep rate that gives the most damage (in general not the fastest) and
+  gives an upper bound on dwell damage that needs no creep coefficient. New means not found
+  in the literature reviewed.
+- **New: where those results stop.** If part of the mean stress is held in place while the
   equivalent stress relaxes, and the ductility falls with the ratio of the two, the bound is
   lost and, from a stated level of constraint, the fastest creep is the worst case again.
 - **A numerical study** with public data for Type 316H steel at 550 °C, repeated for 21
   variations of the ductility constants, and **a comparison with 18 published relaxation
-  tests**.
+  tests**. No published test was found that measures the most damaging creep rate or the
+  bound.
+- **The setting: rules that assessments already rely on, with exact conditions.** A larger
+  follow-up factor never gives less creep strain or creep damage, for any creep law that is
+  non-decreasing in stress, provided the damage rate does not fall with stress. The same
+  holds with a primary load, a follow-up factor that varies in time, a bounding cycle and
+  separable strain hardening. A counterexample shows that it fails for a general hardening
+  law.
+- **66 numbered statements, all proved in Lean 4.** Each depends only on Lean's three standard
+  axioms. The paper also proves every result in ordinary mathematics (the new results in its
+  Section 3, the supporting ones in Appendix A), so it can be checked without Lean.
 
 R5, the RCC-MR code and the R66 materials handbook are not public and were not consulted.
 Every statement about them comes from the published sources that the paper cites.
@@ -140,7 +146,7 @@ statement counts as proved only when Lean reports that it depends on nothing but
 Lean cannot tell whether those definitions describe R5. The definitions were checked against
 public descriptions of the procedure, and `docs/topic1-review.md` records that check and what
 only someone with access to R5 can confirm. The proofs in ordinary mathematics in the paper's
-Appendix A are an account for the reader and were not themselves machine-checked. Results for
+Section 3 and Appendix A are an account for the reader and were not themselves machine-checked. Results for
 the full creep law with primary creep, where the paper says so, are numerical observations
 and not theorems.
 
