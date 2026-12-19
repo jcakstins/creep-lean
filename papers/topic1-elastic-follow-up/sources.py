@@ -27,10 +27,17 @@ KIT = HERE.parent / "kit"  # the look of the papers: fonts, colours, page layout
 # private while the draft is under review.
 REPOSITORY_URL: str | None = "https://github.com/jcakstins/creep-lean"
 
+# The series these papers belong to, and the names of the two documents built here. The file
+# names say which part they are, so that a downloaded copy identifies itself.
+SERIES = "Machine-checked creep mechanics"
+PART = "Part I"
+PAPER_PDF = "part-1-elastic-follow-up.pdf"
+NOTE_PDF = "part-1-note.pdf"
+
 # Paths that a build writes. The commit the paper names is the last one that changed
 # anything else, so a paper built from a clean checkout names the sources it was built from
 # even after its own PDF is committed on top.
-_BUILT = ("papers/*/paper.pdf", "papers/*/pages")
+_BUILT = ("papers/*/*.pdf", "papers/*/pages")
 
 
 @dataclass(frozen=True)

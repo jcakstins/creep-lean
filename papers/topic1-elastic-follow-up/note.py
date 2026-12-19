@@ -1,7 +1,7 @@
 """Typeset the short note: the results of the Topic 1 paper that were not found in the
 literature, with the evidence for each, in a few pages.
 
-    python note.py    # writes note.pdf, and pages/note-NN.png to look at, next to this file
+    python note.py    # writes part-1-note.pdf, and pages/note-NN.png to look at, next to this file
 
 Like the paper, the note types in no number: each comes from results.json or from the
 Lean statement list, through sources.py.
@@ -339,7 +339,7 @@ def _body(loaded: sources.Sources) -> list:
             f"Lean proofs and code: {url}." if url else "Lean proofs and code on request.",
         ),
         text(
-            f"Full manuscript: {url}/blob/main/papers/topic1-elastic-follow-up/paper.pdf."
+            f"Full manuscript: {url}/blob/main/papers/topic1-elastic-follow-up/{sources.PAPER_PDF}."
             if url
             else "Full manuscript on request.",
             "Be warned that it is long, and most likely should be split into two papers:",
@@ -405,7 +405,7 @@ if __name__ == "__main__":
     pages = sources.HERE / "pages"
     for stale in pages.glob("note-*.png"):
         stale.unlink()
-    problems = build().save(sources.HERE / "note.pdf", pages / "note.png")
+    problems = build().save(sources.HERE / sources.NOTE_PDF, pages / "note.png")
     if problems:
         raise SystemExit("the layout has problems:\n" + "\n".join(str(p) for p in problems))
-    print(f"wrote {sources.HERE / 'note.pdf'} and page images in {pages}")
+    print(f"wrote {sources.HERE / sources.NOTE_PDF} and page images in {pages}")

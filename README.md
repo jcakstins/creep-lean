@@ -11,9 +11,29 @@ what, and how each part can be checked without trusting the AI model.
 
 **Status.** A draft. Not peer reviewed and not submitted anywhere.
 
-## Paper 1: elastic follow-up and creep damage in a dwell
+## Papers in this series
 
-The paper is [`papers/topic1-elastic-follow-up/paper.pdf`](papers/topic1-elastic-follow-up/paper.pdf).
+*Machine-checked creep mechanics.* Each part states a model in Lean, proves its results,
+derives the closed forms by computer algebra, and sets them against numerical studies and
+published tests. Each part has a long paper and a short note that says what was found.
+
+| | Title | Pages | What it finds |
+|---|---|---|---|
+| Part I | [Elastic follow-up and creep damage in a dwell](https://github.com/jcakstins/creep-lean/blob/main/papers/topic1-elastic-follow-up/part-1-elastic-follow-up.pdf) | 41 | Under stated conditions, a larger follow-up factor never gives less creep damage. For Norton creep the damage of a dwell follows one curve with a single peak. |
+| Note on Part I | [The most damaging creep rate in a relaxation dwell](https://github.com/jcakstins/creep-lean/blob/main/papers/topic1-elastic-follow-up/part-1-note.pdf) | 5 | The short version of Part I. |
+| Part II | [Stress redistribution in two-material creep](https://github.com/jcakstins/two-material-creep/blob/main/papers/two-bar-redistribution/part-2-two-material-creep.pdf) | 17 | Before the steady state, the creep strain of each bar stays within a fixed distance of the steady-state line. |
+| Note on Part II | [How strong in creep is a carburised layer?](https://github.com/jcakstins/two-material-creep/blob/main/papers/two-bar-redistribution/part-2-note.pdf) | 2 | Published tests need a carburised layer about twice as strong in creep as the bulk, and one thin-layer test is not explained by load sharing. |
+| Part III (planned) | Cyclic loading with plasticity in two bars | | |
+| Part IV (planned) | Thin- and thick-walled cylinders | | |
+
+Part I is in [creep-lean](https://github.com/jcakstins/creep-lean); Parts II onwards are in
+[two-material-creep](https://github.com/jcakstins/two-material-creep), which imports the Lean
+development of Part I at a pinned commit.
+
+## Part I: elastic follow-up and creep damage in a dwell
+
+The paper is [`papers/topic1-elastic-follow-up/part-1-elastic-follow-up.pdf`](papers/topic1-elastic-follow-up/part-1-elastic-follow-up.pdf),
+and its five-page note is [`part-1-note.pdf`](papers/topic1-elastic-follow-up/part-1-note.pdf).
 It studies one dwell at one material point: the stress relaxes at a rate set by the elastic
 follow-up factor Z, and creep damage accumulates by ductility exhaustion, as in R5 Volume 2/3.
 

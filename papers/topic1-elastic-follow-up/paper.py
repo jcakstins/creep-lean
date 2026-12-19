@@ -1,6 +1,6 @@
 """Typeset the Topic 1 paper.
 
-    python paper.py    # writes paper.pdf, and pages/paper-NN.png to look at, next to this file
+    python paper.py    # writes part-1-elastic-follow-up.pdf and pages/paper-NN.png here
 
 Nothing is computed here, and no number is typed into the text. sources.py says where every
 fact comes from; numbered.py holds the list of theorems and ties each to its Lean statements;
@@ -76,7 +76,7 @@ if __name__ == "__main__":
     pages = sources.HERE / "pages"
     for stale in pages.glob("paper-*.png"):  # a shorter paper must not keep old last pages
         stale.unlink()
-    problems = build().save(sources.HERE / "paper.pdf", pages / "paper.png")
+    problems = build().save(sources.HERE / sources.PAPER_PDF, pages / "paper.png")
     if problems:
         raise SystemExit("the layout has problems:\n" + "\n".join(str(p) for p in problems))
-    print(f"wrote {sources.HERE / 'paper.pdf'} and page images in {pages}")
+    print(f"wrote {sources.HERE / sources.PAPER_PDF} and page images in {pages}")
