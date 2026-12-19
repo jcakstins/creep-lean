@@ -1,6 +1,6 @@
 """Numerical sanity checks for the Topic 1 Lean statements (lean/CreepLean/Topic1/*.lean).
 
-Each check is labelled with the ID of the Lean statement it tests (A4, B0, ..., G5b).
+Each check is labelled with the ID of the Lean statement it tests (A4, B0, ..., H4).
 A check can only find a counterexample; it cannot prove anything. Statements that Lean has
 proved need no numerical support. They are checked anyway: a failure would mean the Lean
 definitions do not say what this script (and the reader) think they say.
@@ -525,6 +525,68 @@ check("G2", "counterexample law: stress still monotone in Z", all(1 - pl_eval(h1
 check("G4", "counterexample law, stress-only ductility: damage still monotone in Z", so1 <= so2, f"{so1} <= {so2}")
 check("G5", "counterexample (saturating creep, rate-dependent ductility): LOWER Z gives MORE damage",
       d1 == Fraction(2, 5) and d2 == Fraction(3, 10), f"Z=1: {d1}, Z=2: {d2}")
+
+# ============================================================================= Part H
+print("--- Part H: a mean stress that does not relax (constraint)")
+
+
+def smde_constrained(C, n1, m1, c):
+    """Lean: smdeConstrained. c is the multiaxial sensitivity times the held mean stress."""
+    return lambda rate, s: C * rate**n1 * s**(-m1) * math.exp(-c / s)
+
+
+def simpson(f, lo, hi, N=20000):
+    h = (hi - lo) / N
+    return h / 3 * (f(lo) + f(hi) + 4 * sum(f(lo + (2 * i + 1) * h) for i in range(N // 2))
+                    + 2 * sum(f(lo + 2 * i * h) for i in range(1, N // 2)))
+
+
+def master_curve_constrained(x, n, n1, m1, a):
+    """Lean: masterCurveConstrained."""
+    q = 1 + m1 - n * n1
+    return ((x**(1 - n) - 1) / (n - 1)) ** (-n1) * simpson(lambda s: s**(q - 1) * math.exp(a * (1 / s - 1)), x, 1)
+
+
+def reference_damage_constrained(E_, Z, s0_, T, C, n1, m1, c):
+    """Lean: dwellRefDamageConstrained."""
+    return (Z * s0_ / E_) / smde_constrained(C, n1, m1, c)(Z * s0_ / (E_ * T), s0_)
+
+
+for (n, n1, m1, E_, A, Z, s0_, T, C, c) in [(8, 0.3, 0.5, 1, 1.0, 2, 1, 3.0, 0.1, 0.4), (5, 0.4, 1.0, 1, 2.0, 1, 1, 0.05, 0.1, 1.5),
+                                            (5, 0.5, 0.0, 3, 0.02, 5, 2, 7.0, 1.0, 0.6), (8.2, 0.28, 0.0, 1, 0.5, 3, 1, 10.0, 0.1, 0.0),
+                                            (6.1, 0.8366, 4.334, 1, 0.3, 1, 1, 2.0, 0.1, 2.6)]:
+    by_time = damage_quad(E_, A, n, Z, s0_, T, smde_constrained(C, n1, m1, c))
+    p = n * (1 - n1) + m1
+    U, N = A * T, 40000
+    us = [U * (i / N) ** 3 for i in range(N + 1)]
+    S = [(s0_**(1 - n) + (n - 1) * (E_ / Z) * u) ** (1 / (1 - n)) for u in us]
+    vs = [sv**p * math.exp(c / sv) for sv in S]
+    clock = sum((us[i + 1] - us[i]) * (vs[i + 1] + vs[i]) / 2 for i in range(N)) / (C * A**n1)
+    check("H1", f"clock form of the damage with a held mean stress (n={n}, c/s0={c / s0_:g})",
+          abs(clock - by_time) < 1e-6 * by_time, f"{clock:.6g} vs {by_time:.6g}")
+    x = norton_relax(E_, A, n, Z, s0_, T) / s0_
+    by_curve = reference_damage_constrained(E_, Z, s0_, T, C, n1, m1, c) * master_curve_constrained(x, n, n1, m1, c / s0_)
+    check("H4", f"damage = reference x constrained master curve at x = {x:.3f} (n={n}, n1={n1}, m1={m1}, a={c / s0_:g})",
+          abs(by_time - by_curve) < 2e-6 * by_curve, f"{by_time:.6g} vs {by_curve:.6g}")
+for (n, n1, m1, Z, T, C) in [(8, 0.3, 0.5, 2, 3.0, 0.1), (5, 0.5, 0.0, 1, 2.0, 0.1), (8.2, 0.28, 0.0, 3, 1.0, 0.1), (6.1, 0.8366, 4.334, 1, 1.0, 0.1)]:
+    As = [10 ** (k / 4) for k in range(-12, 13)]
+    threshold = 1 + m1 - n1
+    for c in (threshold * s0, 1.5 * threshold * s0):
+        dm = [damage_quad(E, A, n, Z, s0, T, smde_constrained(C, n1, m1, c)) for A in As]
+        check("H2", f"c/s0 = {c / s0:.3f} >= 1 + m1 - n1: damage rises with A over six decades (n={n}, n1={n1}, m1={m1})",
+              all(lo < hi for lo, hi in zip(dm, dm[1:])), f"{dm[0]:.3g} ... {dm[-1]:.3g}")
+    free = [damage_quad(E, A, n, Z, s0, T, smde_constrained(C, n1, m1, 0.0)) for A in As]
+    check("H2", f"and the condition is not idle: without constraint the damage turns (n={n}, n1={n1}, m1={m1})",
+          not all(lo < hi for lo, hi in zip(free, free[1:])))
+for (n, n1, m1, Z, T, C, c) in [(8.2, 0.28, 0.0, 3, 1.0, 0.1, 0.3), (5, 0.5, 0.0, 1, 2.0, 0.1, 0.1), (6.1, 0.8366, 4.334, 1, 1.0, 0.1, 1.0)]:
+    reference = reference_damage_constrained(E, Z, s0, T, C, n1, m1, c)
+    found, A = [], 1.0
+    for M in (10.0, 1e3, 1e5):
+        while damage_quad(E, A, n, Z, s0, T, smde_constrained(C, n1, m1, c)) <= M * reference and A < 1e60:
+            A *= 10.0
+        found.append(A)
+    check("H3", f"c/s0 = {c} > 0: some A gives more than 10, 1e3 and 1e5 times the reference damage (n={n}, n1={n1}, m1={m1})",
+          all(A < 1e60 for A in found), "A = " + ", ".join(f"{A:.0e}" for A in found))
 
 # ============================================================================= x* table for the review guide
 print("\n--- Table: worst-case relaxation ratio x* = sigma_h/sigma0 (statement F5)")
