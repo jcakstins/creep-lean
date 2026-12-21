@@ -6,7 +6,8 @@ steps as a figure, and how far each kind of step can be trusted.
     BODY = (front, opening, introduction, ...)
 
 It has no heading, so the numbering of a paper's sections does not change. It cites
-`demoura2021`, `mathlib2020` and `hubert2025`, which each paper's refs.bib must hold.
+`demoura2021`, `mathlib2020`, `hubert2025` and `wikiopenai2026`, which each paper's refs.bib
+must hold.
 """
 
 from __future__ import annotations
@@ -36,9 +37,16 @@ LEAN = (
 TOOL = (
     "**Why it suits this question.** Here an AI model writes the Lean proofs. Lean rejects "
     "whatever does not follow, and only a proof it accepts counts, so the model need not be "
-    "trusted. The same pairing has solved International Mathematical Olympiad problems "
-    "[@hubert2025]. The mathematics of creep assessment is far simpler. What is hard here is "
-    "stating the assumptions exactly, which is what the method forces."
+    "trusted [@hubert2025]. AI laboratories now work this way on open problems that "
+    "mathematicians had not solved. In October 2026 OpenAI released 722 manuscripts claiming "
+    "solutions to long-standing problems, among them partial results on three Millennium "
+    "Prize problems (the Riemann hypothesis, the Birch and Swinnerton-Dyer conjecture and the "
+    "Hodge conjecture), a month after claiming a solution of a form of a fourth, the "
+    "Navier-Stokes problem; about half came with proofs checked by Lean [@wikiopenai2026]. "
+    "Mathematicians are still assessing them, and OpenAI vouches only for the results that "
+    "Lean checked. Even there, people must confirm that each formal statement says what its "
+    "paper claims; some say less. The mathematics of creep assessment is far simpler. What is "
+    "hard here is the same: stating the assumptions exactly, which is what the method forces."
 )
 CAPTION = (
     "The procedure of the series. Dashed lines are returns. A no at step 12 sends the work "
