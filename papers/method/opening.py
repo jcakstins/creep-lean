@@ -68,8 +68,8 @@ def notice(what: str = "paper") -> tb.Note:
     return tb.note(
         f"**Produced with AI.** Claude, an AI model made by Anthropic, wrote the proofs, the "
         f"code and the text of this {what} under the author's guidance, and the author has "
-        "reviewed them. Lean checks the proofs, not the assumptions (see Limits), which need "
-        "a specialist's review.",
+        "reviewed them. The proofs are checked by computer. The assumptions are not (see "
+        "Limits) and need a specialist's review.",
         kind="warning",
     )
 
