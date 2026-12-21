@@ -27,11 +27,11 @@ def section(paper: Context) -> list:
         "## AI Usage & Computational Verification Statement {#sec:ai}",
         text(
             "**Use of AI.** The prose and the structure of this manuscript were drafted by an",
-            f"AI model, {model} under the direction of the first",
+            f"AI model, {model} under the direction of the",
             "author. The use of AI went further than drafting and further than code",
             "boilerplate. The same AI model wrote the Lean definitions, statements and proofs,",
             "wrote the proofs in ordinary mathematics in Appendix A, wrote the Python",
-            "code, ran the numerical study, and searched and read the literature. The first author",
+            "code, ran the numerical study, and searched and read the literature. The author",
             "chose the subject and the method (formal proof first, numerical evaluation",
             "second, comparison with experiment third), supplied papers that are not openly",
             "available, set the scope and the constraints, and directed the work. No AI system",
@@ -75,9 +75,8 @@ def section(paper: Context) -> list:
         ),
         tables.versions(sources),
         text(
-            "**Responsibility.** The first author takes full responsibility for the",
-            "scientific validity of this work and for the accuracy of its citations. The",
-            "proposed second author has not yet reviewed this draft, and nothing in it should",
-            "be attributed to a second author before that review.",
+            "**Responsibility.** The author has reviewed this draft and takes full",
+            "responsibility for the scientific validity of this work and for the accuracy of",
+            "its citations.",
         ),
     ]

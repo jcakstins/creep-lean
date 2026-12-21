@@ -161,10 +161,10 @@ def _limits(paper: Context) -> list:
             papers [@hales1983; @ainsworth1977b; @frederick1966] and a later paper on the
             stress-modified method [@spindlerpayten2011]; conference proceedings behind a
             paywall. The search was made by an AI model over openly accessible sources and
-            the papers that the first author supplied. Which creep data R5 prescribes for
+            the papers that the author supplied. Which creep data R5 prescribes for
             the relaxation calculation, and the ductility constants that assessments use,
             could not be checked.""",
-            """**Review.** The draft has not been reviewed by an engineer who uses the
-            procedure, and the proposed second author has not yet seen it.""",
+            """**Review.** The author has reviewed the draft. No engineer who uses the
+            procedure has.""",
         ),
     ]

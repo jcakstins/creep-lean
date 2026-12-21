@@ -84,7 +84,7 @@ def section(paper: Context) -> list:
         text(
             f"All {statements} statements about the model are machine-checked in Lean 4",
             "[@demoura2021; @mathlib2020]. The proofs, the code and the text were generated",
-            "by Claude, an AI model made by Anthropic, under the first author's direction;",
+            "by Claude, an AI model made by Anthropic, under the author's direction;",
             f"@sec:ai says how each part can be verified. {repository}",
         ),
     ]
