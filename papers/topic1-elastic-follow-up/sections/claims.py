@@ -303,7 +303,7 @@ def _conservative_law(paper: Context) -> list:
             "(iii): the slowest law is the worst. As a ductility against strain rate it is",
             "$n_1 = (n - 1) \\/ n$, $m_1 = 0$, case (i), with",
             f"$x^* = {sig(worst_at(0.88), 2)}$ for $n = 8.2$. Both have $q = 2 - n$, so no",
-            "test at one creep coefficient separates them.",
+            "test at one creep coefficient separates them (A.9 gives the steps).",
         ),
         text(
             "The cases differ only when the creep rate changes at a given stress: between",
@@ -376,7 +376,8 @@ def _constraint(paper: Context) -> list:
             "$exp[alpha (1 - sigma_1 \\/ sigma) + beta (1\\/2 - 3 sigma_m \\/ (2 sigma))]$",
             "with $sigma_1$ the maximum principal and $sigma_m$ the mean stress",
             "[@spindler2004], is then a constant times $exp(-lambda sigma_h \\/ sigma)$ with",
-            "$lambda = alpha + 3 beta \\/ 2$, and the ductility of the dwell is",
+            "$lambda = alpha + 3 beta \\/ 2$ (derived in A.9), and the ductility of the",
+            "dwell is",
         ),
         tb.equation(
             "epsilon_f = C dot(epsilon)_c^(n_1) sigma^(-m_1) exp(-a sigma_0 / sigma), quad "

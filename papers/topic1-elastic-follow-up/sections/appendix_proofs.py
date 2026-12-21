@@ -46,7 +46,7 @@ def section(paper: Context) -> list:
     ]
     for part in proofs:
         blocks += part(n)
-    return blocks
+    return blocks + _derivations(n)
 
 
 def _heading(n: Numbered, number: int, *keys: str) -> str:
@@ -62,7 +62,7 @@ def _setting(n: Numbered) -> list:
             "These are known, or follow in a few lines from what is known. They are listed",
             "because the proofs below use them and because each is a Lean statement with",
             "exact hypotheses. Their proofs in ordinary mathematics are comparison arguments",
-            "and changes of variable, and are not repeated here.",
+            "and changes of variable; A.9 gives them.",
         ),
         n.brief(
             "comparison",
@@ -367,8 +367,10 @@ def _constraint(n: Numbered) -> list:
         text(
             "(ii) Let $K = Z sigma_0^q \\/ (E C) > 0$, so that $d_c = K A^(-n_1) J(x)$, where",
             "$x = (1 + (n - 1)(E\\/Z) sigma_0^(n-1) A T)^(-1\\/(n-1))$ decreases from 1 towards 0",
-            "as $A$ runs over $(0, oo)$. Differentiating,",
-            "$partial x \\/ partial A = -x (1 - x^(n-1)) \\/ ((n - 1) A)$, and",
+            "as $A$ runs over $(0, oo)$. Write $x^(1-n) = 1 + c A$ with",
+            "$c = (n - 1)(E\\/Z) sigma_0^(n-1) T$. Differentiating,",
+            "$(1 - n) x^(-n) partial x \\/ partial A = c = (x^(1-n) - 1) \\/ A$, so",
+            "$partial x \\/ partial A = -x (1 - x^(n-1)) \\/ ((n - 1) A)$. Also",
             "$J'(x) = -x^(q-1) e^(a\\/x)$, so",
         ),
         tb.equation(
@@ -376,8 +378,11 @@ def _constraint(n: Numbered) -> list:
             "g(x) = x^q e^(a\\/x) (1 - x^(n-1)) - n_1 (n - 1) J(x)"
         ),
         text(
-            "Now $g(1) = 0$. Differentiating $g$ and collecting terms, with",
-            "$q = 1 + m_1 - n n_1$,",
+            "Now $g(1) = 0$. The derivative of $x^q e^(a\\/x) (1 - x^(n-1))$ is",
+            "$x^(q-2) e^(a\\/x) [(q x - a)(1 - x^(n-1)) - (n - 1) x^n]$, and",
+            "$-n_1 (n - 1) J'(x) = x^(q-2) e^(a\\/x) n_1 (n - 1) x$. In the sum, write",
+            "$n_1 (n - 1) x = n_1 (n - 1) x (1 - x^(n-1)) + n_1 (n - 1) x^n$ and use",
+            "$q + n_1 (n - 1) = 1 + m_1 - n_1$:",
         ),
         tb.equation(
             "g'(x) = x^(q-2) e^(a\\/x) h(x), quad "
@@ -434,4 +439,167 @@ def _follow_up(n: Numbered) -> list:
             "1/E integral_(sigma_1 (T))^(sigma_0) G(s) dif s = (d_c (Z_1))/Z_1"
         ),
         closing("because $G >= 0$ and the second range of integration contains the first."),
+    ]
+
+
+def _derivations(n: Numbered) -> list:
+    """A.9: the short proofs of the setting results, and the steps behind formulas that the
+    text states in a line."""
+    return [
+        "### A.9 Derivations of the setting results and of formulas in the text {#app:derivations}",
+        text(
+            "The setting results of A.1 and a few formulas of the main text are stated",
+            "without their steps. The steps are below. The setting results are also Lean",
+            "statements (Appendix C); the formulas of the main text are derived by hand.",
+        ),
+        text(
+            f"*{n.name('basics')}.* (i) Let $sigma_1$ and $sigma_2$ be two dwells from one",
+            "start. Where $sigma_1 > sigma_2$, $f(sigma_1) >= f(sigma_2)$, so",
+            f"$D^+ sigma_1 <= D^+ sigma_2$, and {n.name('comparison')} gives",
+            "$sigma_1 <= sigma_2$. By symmetry they are equal. (ii) Where",
+            '$sigma < sigma_"eq"$, $f(sigma) <= 0$ and $D^+ sigma >= 0$, so comparison with',
+            'the constant $sigma_"eq"$ gives $sigma >= sigma_"eq"$. Then $f(sigma) >= 0$ and',
+            "$D^+ sigma <= 0$ at every instant, so the stress is non-increasing and stays at",
+            "or below $sigma_0$. (iii) Integrate @eq:relax:",
+            "$sigma_0 - sigma(t) = (E\\/Z) integral_0^t f(sigma) dif s = (E\\/Z) epsilon_c (t)$.",
+            "(iv) For Norton creep @eq:relax separates:",
+            "$sigma^(-n) dif sigma = -(E A\\/Z) dif t$ integrates to",
+            "$sigma^(1-n) - sigma_0^(1-n) = (n - 1)(E A\\/Z) t$, which is @eq:norton, and by",
+            "(i) it is the only dwell.",
+        ),
+        text(
+            f"*{n.name('ordering')}.* Where $sigma_1 > sigma_2$: $f_1 (sigma_1) >= 0$ by",
+            f"{n.name('basics')} (ii), $f_2 (sigma_2) <= f_1 (sigma_2) <= f_1 (sigma_1)$,",
+            "and $E\\/Z_2 <= E\\/Z_1$. So",
+            "$D^+ sigma_1 = -(E\\/Z_1) f_1 (sigma_1) <= -(E\\/Z_2) f_1 (sigma_1) <=",
+            f"-(E\\/Z_2) f_2 (sigma_2) = D^+ sigma_2$, and {n.name('comparison')} applies.",
+        ),
+        text(
+            f"*{n.name('follow-up')}.* {n.name('ordering')} with one creep law gives",
+            "$sigma_1 <= sigma_2$. Both stresses lie in $[0, sigma_0]$ by",
+            f"{n.name('basics')} (ii), where $h$ is non-decreasing, so",
+            "$h(sigma_1) <= h(sigma_2)$ at every instant; integrate. A factor that varies",
+            f"between two values is compared with each of them by {n.name('ordering')}.",
+            "Finally $sigma <= sigma_0$ gives $h(sigma) <= h(sigma_0)$.",
+        ),
+        text(
+            f'*{n.name("primary")}.* The function $g = f - f(sigma_"ss")$ is non-decreasing',
+            'and zero at $sigma_"ss"$, and @eq:floor is @eq:relax for $g$. The bounds are',
+            f'{n.name("basics")} (ii) with $sigma_"eq" = sigma_"ss"$. The stress decreases to',
+            'a limit $L >= sigma_"ss"$. If $L > sigma_"ss"$ and $f$ is strictly increasing,',
+            "$D^+ sigma <= -(E\\/Z_s) g(L) < 0$ for all time and the stress would fall",
+            'without bound, so $L = sigma_"ss"$. The creep strain is',
+            '$f(sigma_"ss") t + integral_0^t g(sigma) dif s$, and the integral is',
+            f"$(Z_s\\/E)(sigma_0 - sigma(t))$ by {n.name('basics')} (iii) for $g$.",
+            f"Monotonicity in $Z_s$ and in the start stress is {n.name('ordering')} for $g$;",
+            'in the primary stress it is the same with $f - f(sigma_"ss")$ for the two',
+            'values of $sigma_"ss"$. For the last part, $f(sigma_"ss") >= 0$ gives $g <= f$,',
+            f"so by {n.name('ordering')} the stress relaxed by $f$ alone is at most the",
+            'true stress. The true stress is also at least $sigma_"ss"$. So the stress of',
+            "the older treatment is at most the true stress at every instant, and a",
+            "non-decreasing integrand keeps the order.",
+        ),
+        text(
+            f"*{n.name('stress-integral')} and @eq:closed.* By @eq:relax,",
+            "$dif t = -Z dif sigma \\/ (E f(sigma))$, which turns",
+            "$integral_0^T f(sigma) \\/ epsilon_f dif t$ into @eq:e1. For Norton creep with",
+            "@eq:smde, $epsilon_f (A s^n, s) = C A^(n_1) s^(n n_1 - m_1)$, so the integrand of",
+            "@eq:e1 is $s^(q-1) \\/ (C A^(n_1))$, and",
+            "$integral_(sigma_T)^(sigma_0) s^(q-1) dif s = (sigma_0^q - sigma_T^q) \\/ q$, or",
+            "$ln(sigma_0 \\/ sigma_T)$ for $q = 0$. The damage rate is",
+            "$A s^n \\/ epsilon_f = (A^(1 - n_1) \\/ C) s^p$.",
+        ),
+        text(
+            f"*{n.name('bounding-cycle')}.* By {n.name('ordering')} the stress of dwell $i$",
+            "is at most that of the bounding dwell at every instant of its length $T_i$.",
+            "The damage rate $h$ is non-decreasing and non-negative, so",
+            "$integral_0^(T_i) h(sigma_i) dif t <= integral_0^(T_i) h(overline(sigma)(t)) dif t",
+            "<= integral_0^(overline(T)) h(overline(sigma)(t)) dif t$. Sum over the $N$",
+            "dwells.",
+        ),
+        text(
+            f"*{n.name('hardening')}.* Let $Z_1 <= Z_2$, with strains $epsilon_i$ and",
+            "stresses $sigma_i = sigma_0 - (E\\/Z_i) epsilon_i$. The stress stays",
+            "non-negative: where it would be negative the creep rate is at most",
+            "$F(0, e) = 0$. *Strains.* Where $epsilon_1 > epsilon_2$,",
+            "$sigma_1 < sigma_0 - (E\\/Z_1) epsilon_2 <= sigma_2$, so",
+            "$F(sigma_1, e_1) <= F(sigma_2, e_1) <= F(sigma_2, e_2)$ and",
+            f"{n.name('comparison')} gives $epsilon_1 <= epsilon_2$. *Stresses.* Where",
+            "$sigma_1 > sigma_2$, $F(sigma_1, e_1) >= F(sigma_2, e_1) >= F(sigma_2, e_2)$,",
+            "because $e_1 <= e_2$, and $E\\/Z_1 >= E\\/Z_2$, so",
+            "$D^+ sigma_1 <= D^+ sigma_2$ and $sigma_1 <= sigma_2$. *A ductility that",
+            "depends on stress only.* With $G = 1 \\/ epsilon_f$, which does not fall with",
+            "stress, the damage is",
+            "$integral_0^(epsilon(T)) G(sigma_0 - (E\\/Z) x) dif x$. A larger $Z$ raises the",
+            "integrand at each $x$ and raises the upper limit. *A separable law.* Put",
+            "$w = c(e) \\/ a(sigma)$, the reciprocal of the creep rate. With",
+            "$dot(e) = a\\/c$ and $dot(sigma) = -(E\\/Z) a\\/c$,",
+            "$D^+ w = c'\\/c + (E\\/Z) a'\\/a$. The second dwell has the larger strain, the",
+            "larger stress and the smaller $E\\/Z$, and $c'\\/c$ and $a'\\/a$ are",
+            "non-increasing with $a'\\/a >= 0$, so $D^+ w_2 <= D^+ w_1$. The two start",
+            f"equal, so {n.name('comparison')} gives $w_2 <= w_1$: the second dwell has the",
+            "higher creep rate as well as the higher stress, and a damage rate that is",
+            "non-decreasing in both keeps the order. For power laws",
+            "$a'\\/a = n\\/sigma$ and $c'\\/c = m\\/e$, both non-increasing.",
+        ),
+        text(
+            "*The counterexample of A.1.* With $Z = 1$ the stress is $1 - epsilon$: the",
+            "rate is 1 until $epsilon = 0.2$ (time 0.2), then $1\\/2$ until",
+            "$epsilon = 0.5$ (a further 0.6). With $Z = 2$ the stress is",
+            "$1 - epsilon\\/2$: the rate is 1 until $epsilon = 0.4$ (time 0.4), then $1\\/2$",
+            "until $epsilon = 0.5$ (a further 0.2). Without relaxation the rate is 1 until",
+            "$epsilon = 0.5$ (time 0.5). The damage is half the creep time in each case.",
+        ),
+        text(
+            "*The ductility @eq:held.* Write the stress as $sigma hat(s) + sigma_m I$, where",
+            "$hat(s)$ is a fixed deviatoric direction of unit equivalent stress with largest",
+            "principal value $k$ ($2\\/3$ in uniaxial tension), and",
+            "$sigma_m = c sigma + sigma_h$. Then $sigma_1 \\/ sigma = k + c + sigma_h \\/ sigma$",
+            "and $sigma_m \\/ sigma = c + sigma_h \\/ sigma$. The exponent of the factor is",
+            "$alpha (1 - k - c) + beta (1\\/2 - 3 c\\/2) -",
+            "(alpha + 3 beta\\/2) sigma_h \\/ sigma$.",
+            "The first two terms are constants and join $C$. The last is",
+            "$-lambda sigma_h \\/ sigma = -a sigma_0 \\/ sigma$. The derivation assumes that",
+            "the deviatoric stress keeps its direction as it relaxes.",
+        ),
+        text(
+            "*Hales' regime as a pair $(n_1, m_1)$ (@sec:law).* A rupture time",
+            "$t_r = B \\/ sigma$ is a damage rate $1 \\/ t_r = sigma \\/ B$. Compared with",
+            "$D = (A^(1 - n_1) \\/ C) sigma^p$ this is $n_1 = 1$ and $p = m_1 = 1$. As a",
+            "ductility the same regime is $epsilon_f = dot(epsilon) t_r$ with",
+            "$sigma = (dot(epsilon)\\/A)^(1\\/n)$, so",
+            "$epsilon_f = B A^(1\\/n) dot(epsilon)^((n-1)\\/n)$: $n_1 = (n - 1)\\/n$ and",
+            "$m_1 = 0$. Both give $q = 1 + m_1 - n n_1 = 2 - n$.",
+        ),
+        text(
+            "*@eq:sens with shelves and with the full creep model (Appendix B).* Multiplying",
+            "a creep law by a factor $k$ only rescales time, also with hardening and a",
+            "primary load: the history at factor $k$ and time $t$ is the history at factor",
+            "1 and time $k t$. With $u = k t$ and $r(u)$ the creep rate at factor 1,",
+            "$d_c = integral_0^(k T) r(u) \\/ epsilon_f (k r(u), sigma(u)) dif u$.",
+            "Differentiating with respect to $k$, the upper limit gives $T D(sigma_T)$, and",
+            "the integrand gives minus the integral of the damage rate times",
+            "$partial ln epsilon_f \\/ partial ln dot(epsilon)$. That derivative is $n_1$",
+            "between the shelves and zero on a shelf, which gives $n_1$ times the damage",
+            "accumulated between the shelves.",
+        ),
+        text(
+            "*The creep-fatigue records (@sec:tests).* The source fits each relaxation",
+            "record by $sigma_0 - sigma(t) = sigma_0 B' ln(1 + beta t)$",
+            "[@spindler2006, Table 1]. Put $u = ln(1 + beta t)$. Then",
+            "$sigma = sigma_0 (1 - B' u)$, the creep rate is",
+            "$-(Z\\/E) dot(sigma) = (Z sigma_0\\/E) B' beta e^(-u)$, and",
+            "$dif t = e^u dif u \\/ beta$. With @eq:smde,",
+            "$d_c = (Z sigma_0\\/E)^(1 - n_1) sigma_0^(m_1) B'^(1 - n_1) beta^(-n_1) \\/ C",
+            "integral_0^U e^(n_1 u) (1 - B' u)^(m_1) dif u$ with",
+            "$U = ln(1 + beta T) = (1 - x) \\/ B'$. By @eq:ref,",
+            '$d_"ref" = (Z sigma_0\\/E)^(1 - n_1) T^(n_1) sigma_0^(m_1) \\/ C$. Since',
+            "$beta T = e^U - 1$, the ratio is",
+            "$B'^(1 - n_1) (e^U - 1)^(-n_1) integral_0^U e^(n_1 u) (1 - B' u)^(m_1) dif u$,",
+            "a function of $B'$ and $x$ only: the start stress, the follow-up factor, the",
+            "modulus and $C$ have cancelled. For the implied exponent, @eq:norton gives",
+            "$x = (1 + c t)^(-1\\/(n-1)) = exp[-ln(1 + c t) \\/ (n - 1)]$, which is",
+            "$1 - ln(1 + c t) \\/ (n - 1)$ to first order. Matching it to the fitted form",
+            "gives $B' = 1 \\/ (n - 1)$, that is $n = 1 + 1\\/B'$.",
+        ),
     ]

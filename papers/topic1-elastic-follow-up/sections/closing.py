@@ -55,7 +55,7 @@ def _tests(paper: Context) -> list:
             570 °C [@spindler2006, Table 1], the dwell damage calculated from each recorded
             relaxation, over the reference damage, lies below $kappa$ in every test. This
             is weak support. The division cancels the start stress, the follow-up factor
-            and the modulus exactly, so the collapse of the points is not evidence for
+            and the modulus exactly (A.9), so the collapse of the points is not evidence for
             {n.name("master-curve")}. The records are close to logarithmic in time: read
             as Norton relaxation they imply exponents of {replot["implied"][0]:.0f} to
             {replot["implied"][1]:.0f}, against {cast["creep_exponent"]:g} from creep tests
