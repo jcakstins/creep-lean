@@ -12,8 +12,6 @@ must hold.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
-
 import tabard as tb
 from figure import method
 
@@ -65,18 +63,14 @@ TRUST = (
 )
 
 
-def notice(assumptions: Sequence[str], what: str = "paper") -> tb.Note:
-    """The notice, in red under the title block, that the document was produced with AI, with
-    the assumptions that most need a specialist's review."""
-    listed = "\n".join(f"- {assumption}" for assumption in assumptions)
+def notice(what: str = "paper") -> tb.Note:
+    """The notice, in red under the title block, that the document was produced with AI."""
     return tb.note(
-        f"Claude, an AI model made by Anthropic, wrote the proofs, the code, the numerical "
-        f"study and the text of this {what}, under the author's careful guidance. The author "
-        "has reviewed it. Lean checks that each theorem follows from its assumptions. It "
-        "cannot check the assumptions themselves, and these need careful review by "
-        f"someone who knows the subject:\n\n{listed}",
+        f"**Produced with AI.** Claude, an AI model made by Anthropic, wrote the proofs, the "
+        f"code and the text of this {what} under the author's guidance, and the author has "
+        "reviewed them. Lean checks the proofs, not the assumptions (see Limits), which need "
+        "a specialist's review.",
         kind="warning",
-        title="Produced with AI under the author's guidance, and reviewed by the author",
     )
 
 
