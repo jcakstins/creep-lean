@@ -1,0 +1,60 @@
+"""The opening on method that every paper of the series carries between its abstract and its
+introduction: why assessment simplifications are tested this way, what Lean is, the twelve
+steps as a figure, and how far each kind of step can be trusted.
+
+    import opening
+    BODY = (front, opening, introduction, ...)
+
+It has no heading, so the numbering of a paper's sections does not change. It cites
+`demoura2021`, `mathlib2020` and `hubert2025`, which each paper's refs.bib must hold.
+"""
+
+from __future__ import annotations
+
+import tabard as tb
+from figure import method
+
+WHY = (
+    "**The method of this series.** Assessment procedures such as R5 and R6 work because "
+    "they simplify: a structure's response becomes a reference stress, the constraint on a "
+    "relaxing region one elastic follow-up factor, a hardened surface layer a uniform "
+    "material or a lower ductility. Each simplification rests on argument, experience and "
+    "test. This series asks of one simplification at a time: under exactly which conditions "
+    "is it true, and what happens outside them? Its examples so far come from R5 as "
+    "publicly described."
+)
+LEAN = (
+    "**What Lean is.** Lean is a proof assistant [@demoura2021]: free, open-source software, "
+    "first released by Microsoft Research in 2013, in which a mathematical statement and its "
+    "proof are typed in a precise formal language. A small, fixed program then checks every "
+    "step of the proof against the rules of logic, and if one step does not follow, the "
+    "proof is rejected. Mathematicians use it to check proofs too long to referee by hand, "
+    "and its shared library, Mathlib [@mathlib2020], holds the standard results of analysis "
+    "and algebra, already checked, for new proofs to build on. A theorem that Lean accepts "
+    "does not rest on the care of whoever wrote the proof."
+)
+TOOL = (
+    "**Why it suits this question.** Here an AI model writes the Lean proofs. Lean rejects "
+    "whatever does not follow, and only a proof it accepts counts, so the model need not be "
+    "trusted. The same pairing has solved International Mathematical Olympiad problems "
+    "[@hubert2025]. The mathematics of creep assessment is far simpler. What is hard here is "
+    "stating the assumptions exactly, which is what the method forces."
+)
+CAPTION = (
+    "The procedure of the series. Dashed lines are returns. A no at step 12 sends the work "
+    "back to step 2."
+)
+TRUST = (
+    "**How far to trust each step.** A theorem (steps 7 and 8) holds for the model exactly "
+    "as stated, and each statement can be read in the repository in its Lean text. Computer "
+    "algebra, solvers and test data (3, 4, 6, 9, 10) can each be wrong: what rests on them is "
+    "labelled computed or observed, never proved. Judgement (1, 2, 5, 12) stays with the "
+    "engineer. Lean proves the model, not the material: whether a creep law fits the steel, "
+    "whether the formal statement means what an engineer would take it to mean, and whether "
+    "a result is new are not things it can settle."
+)
+
+
+def section(paper=None) -> list:
+    """The opening, as blocks to add to a report."""
+    return [WHY, LEAN, TOOL, tb.figure(method(), caption=CAPTION), TRUST]

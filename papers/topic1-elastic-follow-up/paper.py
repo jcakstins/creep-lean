@@ -11,11 +11,18 @@ its source and rebuild.
 
 from __future__ import annotations
 
+import sys
+
 import tabard as tb
 
 import sources
 from context import Context
 from numbered import Numbered
+
+# The opening on method is the same in every paper of the series.
+sys.path.insert(0, str(sources.HERE.parent / "method"))
+import opening
+
 from sections import (
     appendix_lean,
     appendix_proofs,
@@ -36,6 +43,7 @@ from sections import (
 # numerical study of them; Appendix B ties every result to its Lean statements.
 BODY = (
     front,
+    opening,
     introduction,
     setting,
     new_results,
