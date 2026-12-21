@@ -22,7 +22,7 @@ WHY = (
     "material or a lower ductility. Each simplification rests on argument, experience and "
     "test. This series asks of one simplification at a time: under exactly which conditions "
     "is it true, and what happens outside them? Its examples so far come from R5 as "
-    "publicly described."
+    "described in the sources cited."
 )
 LEAN = (
     "**What Lean is.** Lean is a proof assistant [@demoura2021]: free, open-source software, "
