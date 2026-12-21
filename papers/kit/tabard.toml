@@ -22,6 +22,8 @@ on-primary = "#FFFFFF"
 secondary = "#1F5FB8"
 info = "#44505F"           # a note's outline: slate, not a signal colour
 info-soft = "#F4F5F7"
+negative = "#B91C1C"       # the notice that a paper was produced with AI: red rule and red text
+negative-soft = "#FFFFFF"
 
 [fonts]
 heading = [
@@ -98,9 +100,10 @@ stripes = false
 border = "border"
 size = "table"
 
-[note]
+[note]          # the one note of a paper is its notice on AI, drawn as a warning in red
 info = "info"
-text = "text"
+warning = "negative"
+text = "negative"
 size = "caption"
 title-size = "caption"
 title-weight = 700
