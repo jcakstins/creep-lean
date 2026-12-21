@@ -223,7 +223,9 @@ def _conservative_law(paper: Context) -> list:
             "Creep rates scatter from cast to cast. Let the scatter move the creep",
             "coefficient $A$ and leave the ductility constants where they are. Which end of",
             "the band gives the most damage then depends on what the ductility is a",
-            "function of.",
+            "function of. The supposition is a simplification: material properties do not",
+            "scatter independently, and casts with high creep strains tend to have high",
+            "ductility [@webster1994, Section 8.1.7].",
         ),
         tb.equation(
             "d_c = 1/(C A^(n_1)) integral_0^(A T) S(u)^p dif u, quad "
