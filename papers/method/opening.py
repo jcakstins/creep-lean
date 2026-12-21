@@ -1,20 +1,40 @@
-"""The opening on method that every paper of the series carries between its abstract and its
-introduction: why assessment simplifications are tested this way, what Lean is, the twelve
-steps as a figure, and how far each kind of step can be trusted.
+"""The method of the series, in two lengths.
+
+Every paper carries one paragraph between its abstract and its introduction: what Lean is, what
+"proved" and "computed" mean, and where the full account is.
 
     import opening
     BODY = (front, opening, introduction, ...)
 
 It has no heading, so the numbering of a paper's sections does not change. It cites
-`demoura2021`, `mathlib2020`, `hubert2025` and `wikiopenai2026`, which each paper's refs.bib
-must hold.
+`demoura2021` and `mathlib2020`, which each paper's refs.bib must hold.
+
+The research note carries the full account, built from `TOOL`, `method()`, `CAPTION` and `TRUST`
+(with `WHY` and `LEAN` to hand); it also cites `hubert2025` and `wikiopenai2026`.
 """
 
 from __future__ import annotations
 
 import tabard as tb
-from figure import method
+from figure import method  # noqa: F401  (the research note takes it from here)
 
+NOTE_URL = (
+    "https://github.com/jcakstins/two-material-creep/blob/main/papers/"
+    "two-bar-redistribution/research-note.pdf"
+)
+SHORT = (
+    "**The method of this series.** Each paper of the series takes one simplifying assumption "
+    "of creep assessment and asks under which conditions it holds. The theorems are proved in "
+    "Lean, a proof assistant [@demoura2021; @mathlib2020]. A statement and its proof are "
+    "written in a formal language, and a small, fixed program checks every step. An AI model "
+    "wrote the proofs, and only a proof that Lean accepts is counted. A result called "
+    "*proved* is therefore true for the model exactly as it is stated. A result called "
+    "*computed* or *observed* rests on computer algebra, a numerical solver or test data, "
+    "each of which can be wrong. Lean proves statements about the model and not about the "
+    "material: whether the model fits the steel, and whether a result is new, stay matters "
+    f"of judgement. The [research note of the series]({NOTE_URL}) describes the method in "
+    "full, with a diagram of its steps."
+)
 WHY = (
     "**The method of this series.** Assessment procedures such as R5 and R6 rely on "
     "simplifying assumptions. A structure's response is represented by a reference stress. "
@@ -79,5 +99,5 @@ def notice(what: str = "paper") -> tb.Note:
 
 
 def section(paper=None) -> list:
-    """The opening, as blocks to add to a report."""
-    return [WHY, LEAN, TOOL, tb.figure(method(), caption=CAPTION), TRUST]
+    """The opening of a paper, as blocks to add to a report."""
+    return [SHORT]
