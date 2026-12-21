@@ -3,8 +3,10 @@ part carries the published source it is taken from."""
 
 from __future__ import annotations
 
+import models
 import tabard as tb
 
+import sources
 from context import Context
 from wording import text
 
@@ -23,6 +25,7 @@ def section(paper: Context) -> list:
             "[@ainsworth2006, Eq. 16]",
         ),
         tb.equation("D^+ sigma(t) = -E/Z f(sigma(t)), quad sigma(0) = sigma_0", label="eq:relax"),
+        tb.figure(models.follow_up(sources.KIT), caption=models.FOLLOW_UP, label="fig:model"),
         text(
             "$Z = 1$ is relaxation at fixed strain, and a very large $Z$ holds the stress.",
             "$D^+$ is the right derivative, which admits creep laws with kinks. A *dwell* of",

@@ -112,7 +112,7 @@ def damage_against_follow_up(results: dict):
     ax.set_xticks(ticks, [str(tick) for tick in ticks])
     ax.set_xticks([], minor=True)
     _decades(ax.yaxis, 1e-2, 1)
-    ax.set_xlabel("Elastic follow-up factor Z")
+    ax.set_xlabel(r"Elastic follow-up factor, $Z$")
     ax.set_ylabel("Creep damage per dwell")
     return fig
 
@@ -185,8 +185,8 @@ def master_curve(results: dict):
     )
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
-    ax.set_xlabel("Relaxation ratio x = stress at the end of the dwell ÷ stress at the start")
-    ax.set_ylabel("Dwell damage ÷ reference damage")
+    ax.set_xlabel(r"Relaxation ratio, $x = \sigma_T / \sigma_0$")
+    ax.set_ylabel(r"Dwell damage over reference damage, $d_c / d_{\mathrm{ref}}$")
     handles, labels = ax.get_legend_handles_labels()
     order = [1, 2, 0]
     fig.legend(
@@ -221,8 +221,8 @@ def exponent_map(results: dict):
     for ax in (ratio_ax, peak_ax):
         ax.set_xlim(0, 1)
         ax.set_ylim(0, 1)
-        ax.set_xlabel("Rate exponent of the ductility, n₁")
-    ratio_ax.set_ylabel("Worst-case relaxation ratio x*")
+        ax.set_xlabel(r"Rate exponent of the ductility, $n_1$")
+    ratio_ax.set_ylabel(r"Worst-case relaxation ratio, $x^*$")
     peak_ax.set_ylabel("Peak of the master curve κ")
     fig.legend(
         handles=handles,
@@ -351,8 +351,8 @@ def creep_fatigue_replot(results: dict):
     )
     ax.set_xlim(0.6, 1.0)
     ax.set_ylim(0.0, 1.05)
-    ax.set_xlabel("Relaxation ratio x = stress at the end of the dwell ÷ stress at the start")
-    ax.set_ylabel("Dwell damage ÷ reference damage")
+    ax.set_xlabel(r"Relaxation ratio, $x = \sigma_T / \sigma_0$")
+    ax.set_ylabel(r"Dwell damage over reference damage, $d_c / d_{\mathrm{ref}}$")
     ax.legend(loc="upper left", frameon=False)
     return fig
 
@@ -400,7 +400,7 @@ def constrained_curves(results: dict):
             f"m₁ = {case['stress_exponent']:.2g}",
             loc="left",
         )
-        ax.set_xlabel("Relaxation ratio x")
+        ax.set_xlabel(r"Relaxation ratio, $x$")
         ax.legend(loc="upper right", frameon=False, handlelength=1.6)
-    axes[0].set_ylabel("Dwell damage ÷ reference damage")
+    axes[0].set_ylabel(r"Dwell damage over reference damage, $d_c / d_{\mathrm{ref}}$")
     return fig
