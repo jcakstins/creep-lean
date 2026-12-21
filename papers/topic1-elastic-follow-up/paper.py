@@ -26,33 +26,30 @@ import opening
 from sections import (
     appendix_lean,
     appendix_proofs,
-    assessment,
-    experiments,
+    appendix_study,
+    claims,
+    closing,
     front,
     introduction,
-    new_results,
-    numerical_study,
-    setting,
+    model,
     statement,
 )
 
-# In reading order: the setting (what is known, the model, the supporting results in brief),
-# then the new results with their proofs, their numerical study and the published tests, then
-# what follows for an assessment. The statement on AI use closes the body, just before the
-# references. Appendix A holds the supporting results in full with their proofs and the
-# numerical study of them; Appendix B ties every result to its Lean statements.
+# In reading order: what is claimed and what is known, the model, the claims with their
+# sizes, what published tests say, what the claims would change in an assessment, and the
+# limits. The statement on AI use closes the body, just before the references. Appendix A
+# holds the known results in brief and the proofs of the claims; Appendix B the numerical
+# study and the published tests; Appendix C ties every result to its Lean statements.
 BODY = (
     front,
     opening,
     introduction,
-    setting,
-    new_results,
-    numerical_study,
-    experiments,
-    assessment,
+    model,
+    claims,
+    closing,
     statement,
 )
-APPENDICES = (appendix_proofs, appendix_lean)
+APPENDICES = (appendix_proofs, appendix_study, appendix_lean)
 
 
 def build() -> tb.Report:

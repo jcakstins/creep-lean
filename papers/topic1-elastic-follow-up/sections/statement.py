@@ -22,6 +22,7 @@ def section(paper: Context) -> list:
         if MODEL_VERSION
         else ("Claude, made by Anthropic,")
     )
+    by_hand = paper.numbered.name("conservative-law")
     return [
         "## AI Usage & Computational Verification Statement {#sec:ai}",
         text(
@@ -29,7 +30,7 @@ def section(paper: Context) -> list:
             f"AI model, {model} under the direction of the first",
             "author. The use of AI went further than drafting and further than code",
             "boilerplate. The same AI model wrote the Lean definitions, statements and proofs,",
-            "wrote the proofs in ordinary mathematics in @sec:new and Appendix A, wrote the Python",
+            "wrote the proofs in ordinary mathematics in Appendix A, wrote the Python",
             "code, ran the numerical study, and searched and read the literature. The first author",
             "chose the subject and the method (formal proof first, numerical evaluation",
             "second, comparison with experiment third), supplied papers that are not openly",
@@ -37,25 +38,28 @@ def section(paper: Context) -> list:
             "is an author of this paper.",
         ),
         text(
-            "**Verification of the mathematics.** Every numbered statement is written in Lean",
-            f"4 and checked by the Lean kernel. All {len(statements)} compile without `sorry`",
-            "and depend only on the three standard axioms `propext`, `Classical.choice` and",
+            f"**Verification of the mathematics.** Every numbered result except {by_hand} is",
+            "stated in Lean 4 and checked by the Lean kernel; that one is derived from the",
+            f"others by hand (Appendix A). All {len(statements)} Lean statements compile",
+            "without `sorry` and depend only on the three standard axioms `propext`,",
+            "`Classical.choice` and",
             "`Quot.sound`, as reported by Lean's `#print axioms` command. The check is",
             "deterministic, does not involve the AI model, and can be repeated by anyone with",
             "the commands below. It establishes that each Lean statement follows from the Lean",
             "definitions. Three things it does not establish. Whether the definitions describe",
-            "the assessment procedure is a modelling judgement. The proofs in @sec:new and",
-            "Appendix A are an account for the reader, written to be checked by hand, and were not",
-            "themselves machine-checked. And a few steps are derived by hand from proved",
-            "statements; Appendix B lists every one.",
+            "the assessment procedure is a modelling judgement. The proofs in Appendix A are an",
+            "account for the reader, written to be checked by hand, and were not themselves",
+            "machine-checked. And a few steps are derived by hand from proved statements;",
+            "Appendix C lists every one.",
         ),
         text(
             "**Numerical results.** No finite-element analysis is used in this paper. Every",
             "numerical result is the solution of ordinary differential equations, and all of",
             "them are regenerated from the code by one command. The stored results are",
-            "compared with a fresh run to one part in a million. No number in the text, the",
-            "tables or the figures is typed by hand: the script that typesets the paper reads",
-            f"each from the stored results. On every build it also runs {sources.checks}",
+            "compared with a fresh run to one part in a million. No computed number in the",
+            "text, the tables or the figures is typed by hand: the script that typesets the",
+            "paper reads each from the stored results, and values quoted from the literature",
+            f"carry their citation. On every build it also runs {sources.checks}",
             f"numerical checks that try to break the numbered statements and {sources.tests}",
             "unit tests of the numerical package.",
         ),

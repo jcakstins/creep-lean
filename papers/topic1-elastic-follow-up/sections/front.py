@@ -2,18 +2,16 @@
 
 from __future__ import annotations
 
-import math
-
 import sources
 from context import Context
-from wording import count, sig, text
+from wording import text
 
 TITLE = "Elastic follow-up and creep damage in a dwell"
 SUBTITLE = (
-    "The most damaging creep rate and a damage bound that needs no creep coefficient, with "
-    "machine-checked proofs and a numerical study for Type 316H steel"
+    "A master curve for the damage of a relaxation dwell, and why the conservative creep "
+    "law depends on the ductility model"
 )
-DATE = "19 December 2026"
+DATE = "21 December 2026"
 
 # The second name is a proposal. The person named has not seen the draft, so nothing in the
 # paper speaks for a second author: the responsibility statement is the first author's alone.
@@ -30,54 +28,24 @@ STATUS = (
 
 
 def section(paper: Context) -> list:
-    results = paper.results
     statements = paper.sources.statements
     proved = sum(statement.proved for statement in statements.values())
     assert proved == len(statements), "the abstract says that every statement is proved"
-    variants = results["ductility_ranges"]["variants"]
-    (cast_bq,) = (row for row in variants if row["constant"] == "cast BQ, stress-modified")
-    with_follow_up = results["follow_up_tests"]["rows"]
-    tests = results["relaxation_tests"]["rows"] + with_follow_up
-    misses = sorted(abs(row["model_end_stress"] - row["measured_end_stress"]) for row in tests)
     return [
         "---",
         text(
-            "**Abstract.** In the R5 high-temperature assessment procedure, the creep damage",
-            "of a dwell is found by integrating ductility exhaustion along a stress that",
-            "relaxes at a rate set by the elastic follow-up factor $Z$. Creep rates scatter",
-            "from cast to cast, and which creep rate gives the most damage in a dwell is not",
-            "obvious. This paper answers that for Norton creep. The damage of a dwell",
-            "is a reference damage, which contains no creep law, times a single curve of the",
-            "relaxation ratio, with one maximum at a ratio $x^*$ fixed by the exponents. This",
-            "identifies the creep rate that gives the most damage, which in general is not",
-            "the fastest, and gives an upper bound on dwell damage that needs no creep",
-            "coefficient and is below the lower-shelf estimate for short dwells. Both need the",
-            "stress components to relax in proportion: with a mean stress that is held in",
-            "place and a multiaxial ductility that falls with it, the bound is lost and, from",
-            "a stated level of constraint, the fastest creep is the worst case again. These",
-            "results were not found in the literature reviewed. A numerical",
-            "study with public Type 316H data at 550 °C puts sizes on the effects and repeats",
-            f"them for {len(variants) - 1} variations of the ductility constants. With the",
-            "published stress-modified exponents of one cast,",
-            f"$x^* = {sig(cast_bq['worst_relaxation_ratio'], 2)}$ and the most damaging creep",
-            "rate in the scatter band gives up to",
-            f"{sig(cast_bq['largest_worst_over_fastest'], 2)} times the damage of the fastest.",
-            "With nothing fitted, the relaxation model reproduces",
-            f"{len(misses) - 1} of {len(misses)} published relaxation tests within",
-            f"{math.ceil(misses[-2]):.0f} MPa, {count(len(with_follow_up))} of them with",
-            "measured follow-up factors up to",
-            f"{max(row['follow_up'] for row in with_follow_up):g}, and misses one low-stress",
-            f"test by {misses[-1]:.0f} MPa; no published experiment was found that tests the",
-            "most damaging creep rate or the bound. The results rest on rules that assessments",
-            "already rely on, which are given here with exact conditions: creep damage per",
-            "dwell is non-decreasing in $Z$ for any creep law that is non-decreasing in",
-            "stress, provided the damage rate does not fall with stress (for Norton creep",
-            "with stress-modified ductility, exactly $n_1 <= 1 + m_1 \\/ n$); the rule extends",
-            "to a primary load, a bounding cycle and separable strain hardening, and a",
-            "counterexample shows that it fails for a general hardening law. The model is",
-            f"stated in the Lean 4 proof assistant and all {len(statements)} statements about",
-            "it are machine-checked, with proofs in ordinary mathematics alongside. Proofs,",
-            "code and results can be regenerated from one repository.",
+            "**Abstract.** In a dwell the stress at a point relaxes at a rate set by the",
+            "elastic follow-up factor, and creep damage accumulates by ductility exhaustion.",
+            "For Norton creep and a power-law ductility, two results are proved in the Lean 4",
+            "proof assistant. The damage of a dwell is a reference damage times one curve of",
+            "the relaxation ratio. The curve has one maximum, which bounds the damage",
+            "whatever the creep rate. A third follows partly by hand: which creep law of a",
+            "scatter band is conservative depends on the ductility model. It is the fastest",
+            "if the ductility depends on stress only, the slowest if the damage rate depends",
+            "on stress only, and neither if the ductility is assigned to strain rate. Tests",
+            "on one cast cannot tell these apart. Sizes rest on a lower-shelf ductility that",
+            "is not measured at 550 °C. New means not found in the sources read, which",
+            "exclude R5 and R6; any of this may already be known.",
         ),
         text(
             "**Keywords:** creep damage; elastic follow-up; stress relaxation; ductility",

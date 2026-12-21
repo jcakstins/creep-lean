@@ -20,7 +20,7 @@ from wording import bullets, sig, steps, text
 
 TITLE = "The most damaging creep rate in a relaxation dwell"
 SUBTITLE = "A short note on elastic follow-up and ductility exhaustion"
-DATE = "19 December 2026"
+DATE = "21 December 2026"
 AUTHORS = "**Janis Cakstins**"
 STATUS = (
     "Merry Christmas, Robert! I hope you and your family are well. I produced this “short” "
@@ -122,20 +122,20 @@ def _body(loaded: sources.Sources) -> list:
             """**One curve.** The damage of the dwell is a reference damage times a single
             function of the relaxation ratio $x = sigma_T \\/ sigma_0$. The reference damage
             needs no creep coefficient.""",
-            """**The worst creep rate is not the fastest.** As the creep coefficient varies,
-            the damage has exactly one maximum. It is reached when the stress relaxes to a
-            fixed fraction $x^*$ of its start value, and $x^*$ depends only on the exponents.
-            Faster creep than that gives less damage.""",
+            """**The worst creep rate need not be the fastest.** As the creep coefficient
+            varies, the damage has exactly one maximum. It is reached when the stress relaxes
+            to a fixed fraction $x^*$ of its start value, and $x^*$ depends only on the
+            exponents. Faster creep than that gives less damage. This depends on the
+            ductility being a function of strain rate (see the condition below).""",
             """**A bound without a creep coefficient.** The peak of the curve bounds the
             damage of the dwell for every creep rate.""",
             """**Proportional growth.** The damage of a dwell grows at most in proportion to
             $Z$, for any creep law and any ductility law.""",
         ),
         text(
-            "**Whether this is new.** None of the four was found in the public literature",
-            "searched. The search could not cover R5, the R66 handbook, internal reports, or",
-            "one paper that is a likely place for such a result [@spindlerpayten2011], so",
-            "they may be known.",
+            "**Whether this is new.** None of the four was found in the sources read. The",
+            "search could not cover R5, the R66 handbook, or one paper that is a likely",
+            "place for such a result [@spindlerpayten2011], so they may be known.",
         ),
         "## The setting",
         text(
@@ -191,6 +191,16 @@ def _body(loaded: sources.Sources) -> list:
             "once the stress has relaxed far enough the second effect wins.",
         ),
         text(
+            "**The condition on claims 2 and 3.** Which creep law is conservative depends on",
+            "the ductility model. If the ductility depends on stress only, the fastest law is",
+            "always the worst. If the damage rate depends on stress only, as in a",
+            "time-fraction rule, the slowest is. Claim 2 lies between, for a ductility",
+            "assigned to strain rate with the same constants for fast and slow casts. Under",
+            "Norton creep the strain rate is a function of the stress, so tests on one cast",
+            "cannot tell these models apart. Claim 2 is therefore a property of the",
+            "rate-assigned model, not a finding about the steel.",
+        ),
+        text(
             "**Claim 4.** For any creep and ductility law, with constant $Z$ and no primary",
             "load, $d_c (Z_2) <= (Z_2 \\/ Z_1) d_c (Z_1)$ for $Z_1 <= Z_2$: a follow-up factor",
             "too large by a factor $r$ over-estimates the damage by at most $r$.",
@@ -226,21 +236,23 @@ def _body(loaded: sources.Sources) -> list:
             "because much of the damage accumulates on the lower shelf. With the published",
             "stress-modified exponents of one cast [@spindler2006] the worst case sits at",
             f"$x^* = {sig(modified['worst_relaxation_ratio'], 2)}$, that is after very little",
-            "relaxation, and the fastest creep law under-estimates the damage by a factor of",
-            f"up to {sig(modified['largest_worst_over_fastest'], 2)} without shelves and",
-            f"{sig(shelved['largest_worst_over_fastest'], 2)} with them.",
+            "relaxation, and with the shelves of that cast's other fit the fastest creep law",
+            "under-estimates the damage by a factor of up to",
+            f"{sig(shelved['largest_worst_over_fastest'], 2)}. The stress-modified fit as",
+            "published has no shelves, and no size is quoted for it.",
         ),
         tb.table(
             [
                 _row("Public 316H curve, rate only, with shelves", published),
                 _row("Cast BQ, rate only, with shelves", rate_only),
-                _row("Cast BQ, stress-modified, no shelves", modified),
+                _row("Cast BQ, stress-modified, no shelves", modified, size=False),
                 _row("Cast BQ, stress-modified, with shelves", shelved),
             ],
             caption=(
                 "Worst-case relaxation ratio, peak of the master curve, and largest damage "
                 "in the creep-rate band over the damage with the fastest creep (n = 8.2; "
-                "full creep law with primary creep for the last column)."
+                "full creep law with primary creep for the last column). The cell left "
+                "empty belongs to the fit as published, which has no shelves."
             ),
             label="tbl:size",
         ),
@@ -342,9 +354,8 @@ def _body(loaded: sources.Sources) -> list:
             f"Full manuscript: {url}/blob/main/papers/topic1-elastic-follow-up/{sources.PAPER_PDF}."
             if url
             else "Full manuscript on request.",
-            "Be warned that it is long, and most likely should be split into two papers:",
-            "one on the master curve, the worst creep rate and the bound, and one on the",
-            "existing relaxation rules as machine-checked theorems.",
+            "It is Part I of a series; its appendices hold the proofs, the numerical study",
+            "and the comparison with published tests.",
         ),
     ]
 
@@ -372,14 +383,16 @@ def _shorter(fig, height: float = 0.42):
     return fig
 
 
-def _row(name: str, variant: dict) -> dict:
+def _row(name: str, variant: dict, size: bool = True) -> dict:
+    """One row of the size table. `size` is false for the fit without shelves, whose ratio
+    is not limited by a lower shelf and is not quoted as a size."""
     return {
         "Exponents": name,
         "n₁": sig(variant["rate_exponent"], 2),
         "m₁": sig(variant["stress_exponent"], 2),
         "x*": sig(variant["worst_relaxation_ratio"], 2),
         "κ": sig(variant["peak"], 2),
-        "Worst ÷ fastest": sig(variant["largest_worst_over_fastest"], 3),
+        "Worst ÷ fastest": sig(variant["largest_worst_over_fastest"], 3) if size else "",
     }
 
 
