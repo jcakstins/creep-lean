@@ -21,10 +21,8 @@ appendices. *New* means not found in the sources read; any of it may already be 
 
 | | Title | Pages | What it claims |
 |---|---|---|---|
-| Research note | [Machine-checked creep mechanics](https://github.com/jcakstins/two-material-creep/blob/main/papers/two-bar-redistribution/part-2-note.pdf) | 2 | The findings of all four parts, with the kind of evidence behind each and what turned out to be known. Start here. |
-| The method | [Finding where an assessment simplification holds](https://github.com/jcakstins/two-material-creep/blob/main/papers/method/method.pdf) | 2 | The procedure of the series, what Lean is, and how far each step can be trusted. |
+| Research note | [Machine-checked creep mechanics](https://github.com/jcakstins/two-material-creep/blob/main/papers/two-bar-redistribution/research-note.pdf) | 4 | The findings of all four parts, with the kind of evidence behind each, what turned out to be known, and the method: what Lean is, the procedure, and how far each step can be trusted. Start here. |
 | Part I | [Elastic follow-up and creep damage in a dwell](https://github.com/jcakstins/creep-lean/blob/main/papers/topic1-elastic-follow-up/part-1-elastic-follow-up.pdf) | 24 | For Norton creep the damage of a dwell follows one curve with a single peak, which bounds the damage whatever the creep rate. Which creep law of a scatter band is conservative depends on the ductility model. |
-| Note on Part I | [The most damaging creep rate in a relaxation dwell](https://github.com/jcakstins/creep-lean/blob/main/papers/topic1-elastic-follow-up/part-1-note.pdf) | 5 | The short version of Part I. |
 | Part II | [Stress redistribution in two-material creep](https://github.com/jcakstins/two-material-creep/blob/main/papers/two-bar-redistribution/part-2-two-material-creep.pdf) | 15 | During redistribution the creep strain of every bar stays within one elastic follow-up strain of the steady-state line, at every instant, for any creep law that does not decrease with stress and any start. |
 | Part III | [Creep damage through a carburised layer](https://github.com/jcakstins/two-material-creep/blob/main/papers/layer-damage/part-3-layer-damage.pdf) | 11 | A layer that hardens under load lags the section in creep strain, by at most an elastic strain. If creep strength follows hardness, a uniform layer understates the damage rate at the surface. |
 | Part IV | [Creep damage in a carburised cylinder](https://github.com/jcakstins/two-material-creep/blob/main/papers/cylinder-damage/part-4-cylinder-damage.pdf) | 10 | A short note. At a free surface the stress ratios are fixed whatever the grading of the wall. A prediction, untested, of the hoop strain at which a carburised tube cracks through its layer. |
@@ -36,8 +34,7 @@ development of Part I at a pinned commit.
 
 ## Part I: elastic follow-up and creep damage in a dwell
 
-The paper is [`papers/topic1-elastic-follow-up/part-1-elastic-follow-up.pdf`](papers/topic1-elastic-follow-up/part-1-elastic-follow-up.pdf),
-and its five-page note is [`part-1-note.pdf`](papers/topic1-elastic-follow-up/part-1-note.pdf).
+The paper is [`papers/topic1-elastic-follow-up/part-1-elastic-follow-up.pdf`](papers/topic1-elastic-follow-up/part-1-elastic-follow-up.pdf).
 The model is one dwell at one material point: the stress relaxes at a rate set by the elastic
 follow-up factor Z, and creep damage accumulates by ductility exhaustion.
 
