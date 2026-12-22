@@ -90,23 +90,35 @@ def fitted_exponent(depth: Array, data: Tests) -> dict[str, float]:
     }
 
 
-def power_of_load(depth: Array, data: Tests) -> dict[str, float]:
-    """The power of the growth load that the depth follows, for thick and for thin layers."""
-    x = np.log(loads(data))
-    columns = np.column_stack([np.eye(4)[data.condition], x * data.thick, x * ~data.thick])
-    _, beta, error = _residual(columns, np.log(depth))
-    return {"thick": beta[4], "thick_error": error[4], "thin": beta[5], "thin_error": error[5]}
+def straight_line(depth: Array, load: Array) -> dict[str, float]:
+    """The straight line of depth against growth load, with the standard errors. Its start is
+    the depth at no growth load."""
+    misfit, beta, error = _residual(np.column_stack([np.ones_like(load), load]), depth)
+    curved = np.column_stack([np.ones_like(load), load, load**2])
+    _, beta2, error2 = _residual(curved, depth)
+    return {
+        "start": float(beta[0]),
+        "start_error": float(error[0]),
+        "slope": float(beta[1]),
+        "slope_error": float(error[1]),
+        "curvature_over_error": float(beta2[2] / error2[2]),
+        "misfit": float(np.sqrt(misfit / (len(depth) - 2))),
+    }
 
 
 def predict(
-    data: Tests, spacing: float, layer: float = LAYER_DUCTILITY, bulk: float = BULK_DUCTILITY
+    data: Tests,
+    spacing: float,
+    layer: float = LAYER_DUCTILITY,
+    bulk: float = BULK_DUCTILITY,
+    start: float = FIRST_DEPTH,
 ) -> Array:
     """Depth of the cracks in each test from the growth law alone, in mm. Nothing is fitted."""
     return np.array(
         [
             depth_after(
                 load,
-                FIRST_DEPTH,
+                start,
                 [Zone(edge, layer, STRESS_RATIO), Zone(math.inf, bulk)],
                 CREEP_EXPONENT,
                 spacing,

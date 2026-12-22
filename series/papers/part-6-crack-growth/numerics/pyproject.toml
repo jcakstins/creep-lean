@@ -1,7 +1,7 @@
 [project]
 name = "part6"
 version = "0.1.0"
-description = "Numerical models of Part VI: Creep crack growth under changing load and through graded material"
+description = "Numerical models of Part VI: Creep crack growth under varying load"
 authors = [{ name = "Janis Cakstins" }]
 requires-python = ">=3.13"
 dependencies = [

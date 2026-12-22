@@ -14,7 +14,7 @@ D, eps, s = sp.symbols("D epsilon_f s", positive=True)
 def check(name: str, difference: sp.Expr) -> None:
     if sp.simplify(difference) != 0:
         raise AssertionError(f"{name}: {sp.simplify(difference)}")
-    print(f"derived  {name}")
+    print(f"ok  {name}")
 
 
 # W2: creep work of a relaxation dwell. The creep strain is (Z/E) times the stress drop.
@@ -37,7 +37,7 @@ scaled = norton.subs(B, coefficient) / ((Z * s0**2 / E) ** q * T ** (1 - q)) / c
 values = {n: 9.82, q: 0.85, x: 0.6, s0: 250, E: 1.6e5, Z: 2, T: 1000}
 if abs(float(scaled.subs(values)) - 1) > 1e-9:
     raise AssertionError(f"W7 master curve: {float(scaled.subs(values))}")
-print("derived  W7 master curve (checked at one set of numbers)")
+print("ok  W7 master curve (checked at one set of numbers)")
 
 # Primary creep, strain ~ t^m: the growth load is T^(mq + 1 - q) times this, and the bound of W1 is
 # T^(mq + 1 - q), so this is their ratio
@@ -59,3 +59,5 @@ check("crowded driving length", rate_of_energy * s / (stress * r) - n / (n + 1) 
 R, b = sp.symbols("R b", positive=True)
 hours = (b - a0) * eps / (D * R**q * (sigma * r) ** q)
 check("L5 ductility drops out", sp.diff(r * hours / eps, eps))
+
+print("all steps hold")

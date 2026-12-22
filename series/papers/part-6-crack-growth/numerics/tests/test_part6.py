@@ -111,3 +111,13 @@ def test_published_tests_are_all_read() -> None:
     data = comparison.tests()
     assert len(data.strain) == 23
     assert (data.deepest > data.layer).sum() == 18
+
+
+def test_thick_layer_cracks_lie_on_a_straight_line_that_starts_deep():
+    data = comparison.tests()
+    exact = comparison.straight_line(0.1 + 0.02 * comparison.loads(data), comparison.loads(data))
+    assert exact["start"] == pytest.approx(0.1) and exact["slope"] == pytest.approx(0.02)
+    line = comparison.straight_line(data.deepest[data.thick], comparison.loads(data)[data.thick])
+    assert line["start"] > comparison.FIRST_DEPTH + 5 * line["start_error"]
+    assert abs(line["curvature_over_error"]) < 1
+    assert data.stress.max() <= 260  # no cracks in the layer from loading alone

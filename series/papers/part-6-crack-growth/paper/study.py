@@ -20,6 +20,7 @@ import numpy as np
 
 from part1 import type_316h
 from part1.dwell import simulate_dwell
+from part2 import precarburised_tests
 from part6 import comparison, dwell
 from part6.comparison import (
     BULK_DUCTILITY,
@@ -33,7 +34,9 @@ from part6.crack_fe import Crack, Solution, solve
 from part6.growth import (
     EDGE_CRACK,
     GrowthLaw,
+    Zone,
     crowded_length,
+    depth_after,
     driving_length,
     growth_load,
     shallow_factor,
@@ -138,8 +141,50 @@ def one_dwell() -> dict:
             "depth": depth,
             "any_law_mm": step * dwell.any_law(1, Q),
             "norton_mm": step * dwell.norton_worst(exponent, 1, Q)[1],
-            "transient_mm": step * dwell.transient(exponent, Q),
+            # The transient is set by the elastic field, so it takes the elastic driving length
+            "transient_mm": step
+            * dwell.transient(exponent, Q)
+            * (EDGE_CRACK / shallow_factor(exponent)) ** Q,
         },
+    }
+
+
+def spread(values: np.ndarray) -> float:
+    """The scatter factor of positive numbers: the exponential of their logarithms' deviation."""
+    return float(np.exp(np.log(values).std()))
+
+
+def prediction_curves() -> dict:
+    """Depth against growth load for two of the layers, for the figure."""
+    load = np.concatenate([[1e-4, 1e-3, 1e-2], np.linspace(0.05, 14.0, 60)])
+    curves = []
+    for layer in (0.073, 0.144):
+        zones = [Zone(layer, LAYER_DUCTILITY, STRESS_RATIO), Zone(math.inf, BULK_DUCTILITY)]
+        for name, spacing in (("single", math.inf), ("crowded", SPACINGS[0])):
+            depth = [depth_after(x, FIRST_DEPTH, zones, N, spacing) for x in load]
+            curves.append({"layer": layer, "spacing": name, "depth": depth})
+    return {"load": load.tolist(), "rows": curves}
+
+
+def sensitivity(data: comparison.Tests) -> dict:
+    """How the comparison with the deepest cracks changes with each assumed number."""
+
+    def rows(name: str, values: tuple[float, ...]) -> list[dict]:
+        return [
+            {
+                "value": value,
+                "against": [
+                    comparison.against(comparison.predict(data, s, **{name: value}), data.deepest)
+                    for s in SPACINGS
+                ],
+            }
+            for value in values
+        ]
+
+    return {
+        "bulk": rows("bulk", (0.05, 0.1, 0.15, 0.21, 0.3, 0.4)),
+        "layer": rows("layer", (0.003, 0.005, 0.01, 0.02, 0.05)),
+        "start": rows("start", (0.002, 0.005, 0.01, 0.02, 0.04)),
     }
 
 
@@ -160,15 +205,17 @@ def interrupted_tests() -> dict:
             "deepest": comparison.fitted_exponent(data.deepest, data),
             "mean": comparison.fitted_exponent(data.mean, data),
         },
-        "power": {
-            "deepest": comparison.power_of_load(data.deepest, data),
-            "mean": comparison.power_of_load(data.mean, data),
-            "crowded": [comparison.power_of_load(p, data) for p in crowded],
-            "uniform_single": comparison.power_of_load(
-                comparison.predict(data, math.inf, LAYER_DUCTILITY, LAYER_DUCTILITY), data
-            ),
+        "line": {
+            name: comparison.straight_line(data.deepest[chosen], comparison.loads(data)[chosen])
+            for name, chosen in (("thick", data.thick), ("thin", ~data.thick))
         },
+        "predicted_line": [
+            comparison.straight_line(p[data.thick], comparison.loads(data)[data.thick])
+            for p in crowded
+        ],
+        "sensitivity": sensitivity(data),
         "spacings": list(SPACINGS),
+        "curves": prediction_curves(),
         "prediction": {"single": single.tolist(), "crowded": [p.tolist() for p in crowded]},
         "against_deepest": {
             "single": comparison.against(single, data.deepest),
@@ -191,6 +238,28 @@ def interrupted_tests() -> dict:
         },
         "against_mean": [comparison.against(p, data.mean) for p in crowded],
         "low_ductility": lower_shelf,
+        # What a rule without fracture mechanics would leave unexplained
+        "baseline_scatter": {
+            "one_depth": spread(data.deepest),
+            "layer_depth": spread(data.deepest / data.layer),
+            "root_of_load": spread(data.deepest / np.sqrt(comparison.loads(data))),
+        },
+    }
+
+
+def load_ratio() -> dict:
+    """Error of a load ratio that takes the bulk yield stress for the whole wall."""
+    strength, layer = (
+        precarburised_tests.PROOF_STRESS_LAYER / precarburised_tests.PROOF_STRESS_AS_RECEIVED,
+        0.2,
+    )
+    return {
+        "strength_ratio": strength,
+        "layer_mm": layer,
+        "walls": [
+            {"wall_mm": wall, "excess": (strength - 1) * layer / wall}
+            for wall in (2.0, 5.0, 10.0, 25.0)
+        ],
     }
 
 
@@ -251,6 +320,7 @@ def study() -> dict:
         "dwell": one_dwell(),
         "layer": layer_rules(),
         "tests": interrupted_tests(),
+        "fracture": load_ratio(),
     }
 
 
