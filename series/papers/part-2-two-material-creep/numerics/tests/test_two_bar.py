@@ -215,3 +215,34 @@ def test_plastic_loading_overstresses_the_layer() -> None:
     strain_layer = plastic[1] / steel.LAYER_MODULUS + steel.LAYER_TENSILE.plastic_strain(plastic[1])
     assert strain_bulk == pytest.approx(strain_layer, rel=1e-9)
     assert math.isfinite(mismatch)
+
+
+@pytest.mark.parametrize("mismatch", [-6e-4, -2e-4])
+def test_the_allowance_bounds_the_time_to_a_creep_strain(mismatch: float) -> None:
+    """Statements S2a and S2b, for a layer that starts above its steady-state stress."""
+    shares, load = (0.9, 0.1), 220.0
+    structure = carburised(0.1)
+    steady = norton_steady_stresses(load, shares, coefficients(), N)
+    rate = steel.BULK_CREEP_COEFFICIENT * steady[0] ** N
+    start = structure.stresses(load, (0.0, 0.0), mismatch)[1]
+    follow_up = 1 + 0.1 * steel.LAYER_MODULUS / (0.9 * steel.BULK_MODULUS)
+    allowance = follow_up * (start - steady[1]) / steel.LAYER_MODULUS
+    assert allowance > 0
+    history = structure.simulate(load, 1e4, mismatch)
+    line = rate * history.hours
+    assert np.all(np.abs(history.creep_strain - line) <= allowance * (1 + 1e-6))
+    late = history.creep_strain[1] > allowance
+    strain = history.creep_strain[1][late]
+    ratio = history.hours[late] / (strain / rate)
+    assert np.all(ratio >= 1 - allowance / strain - 1e-6)
+
+
+def test_a_layer_lowers_the_rate_by_the_mean_strength() -> None:
+    """Statements N6 and L1."""
+    shares, load = (0.8, 0.2), 150.0
+    a_1, a_2 = coefficients()
+    steady = norton_steady_stresses(load, shares, (a_1, a_2), N)
+    ratio = (a_1 / a_2) ** (1 / N)
+    assert steady[1] == pytest.approx(ratio * steady[0])
+    reduction = (shares[0] + shares[1] * ratio) ** N
+    assert a_1 * load**N / (a_1 * steady[0] ** N) == pytest.approx(reduction)

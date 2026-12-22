@@ -1,5 +1,5 @@
 """Computer algebra for two bars of different materials that share one strain
-(statements R1 to N5 in `lean/Part2/TwoBar.lean`).
+(statements R, S, N and L in `lean/Part2/TwoBar.lean` and `Approach.lean`).
 
 The division of labour in this project: a computer-algebra system (SymPy) carries out the
 manipulations exactly, Lean checks the theorems that are built on them, and floating-point
@@ -118,20 +118,12 @@ step(
     is_zero(sp.expand_log(sp.log(own / single) - (1 - n1) * sp.log(A2 / Ae), force=True)),
 )
 
-# 7. A partner that creeps faster always lowers the damage of bar 2 under displacement
-#    control. With x the relaxation ratio and q = 1 + m1 - n n1, the damage is proportional
-#    to (1/A_eff) * integral of s^(q-1) from x to 1, and x^(1-n) - 1 is proportional to A_eff.
-#    The derivative with respect to A_eff has the sign of
-#        G(x) = x^q (1 - x^(n-1)) - (n - 1) * integral of s^(q-1) from x to 1,
-#    which is zero at x = 1 and has G'(x) = (n (1 - n1) + m1) x^(q-1) (1 - x^(n-1)) > 0,
-#    so G < 0 for x < 1. (The single-point paper's turning point is the same expression with
-#    the factor n1 in front of the integral; here that factor is 1 and there is no turning point.)
-x = sp.symbols("x", positive=True)
-q = 1 + m1 - n * n1
-G_slope = sp.diff(x**q * (1 - x ** (n - 1)), x) + (n - 1) * x ** (q - 1)
+# 7. A partner that creeps faster lowers the damage of bar 2 under displacement control (N9).
+#    The damage rate of bar 2 is a constant without A_1 times s^(n (1 - n1) + m1), and its
+#    stress falls at every instant when A_1 rises.
 step(
-    "G'(x) = (n (1 - n1) + m1) x^(q-1) (1 - x^(n-1))",
-    is_zero(G_slope - (n * (1 - n1) + m1) * x ** (q - 1) * (1 - x ** (n - 1))),
+    "s d/ds log(damage rate of bar 2) = n (1 - n1) + m1",
+    is_zero(sp.expand_log(sp.log(own), force=True).diff(s) * s - (n * (1 - n1) + m1)),
 )
 
 # 8. A thin layer on a thick substrate (phi2 -> 0). The substrate creeps at the steady rate
@@ -158,6 +150,25 @@ allowance = (1 + phi2 * E2 / ((1 - phi2) * E1)) * (start_2 - steady_2) / E2
 step(
     "thin layer: allowance -> P (tau - rho) / E2",
     is_zero(sp.limit(allowance, phi2, 0) - P * (tau - rho) / E2),
+)
+
+step(
+    "allowance = Z P phi1 (tau - rho) / (E2 (phi1 + phi2 tau) (phi1 + phi2 rho))",
+    is_zero(
+        allowance
+        - (1 + phi2 * E2 / ((1 - phi2) * E1))
+        * P
+        * (1 - phi2)
+        * (tau - rho)
+        / (E2 * (1 - phi2 + phi2 * tau) * (1 - phi2 + phi2 * rho))
+    ),
+)
+
+# 10. The layer lowers the creep rate of the bulk alone, A1 P^n, by (phi1 + phi2 rho)^n with
+#     rho = (A1/A2)^(1/n) = 1/r (L1).
+step(
+    "bulk alone / steady rate = (phi1 + phi2 rho)^n",
+    same(A1 * P**n / steady_rate, (phi1 + phi2 / r) ** n),
 )
 
 print("\nall symbolic steps hold")

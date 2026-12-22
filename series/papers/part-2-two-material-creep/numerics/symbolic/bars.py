@@ -1,5 +1,5 @@
-"""Computer algebra for any number of bars that share one strain (statements M1 to M4 in
-`lean/Part2/Bars.lean`), carried out for three bars with symbolic parameters.
+"""Computer algebra for any number of bars that share one strain (statements M and U in
+`lean/Part2/Bars.lean` and `Energy.lean`), carried out for three bars with symbolic parameters.
 
 Model. Bar i has Young's modulus E_i, a share phi_i of the cross-section, stress s_i, creep
 strain c_i and a mismatch strain m_i. All bars have the total strain e and together carry the
@@ -95,6 +95,60 @@ alone = A[BARS - 1] * P**n
 step(
     "reduction of the steady rate = (area mean of creep strength / bulk strength)^n",
     is_zero(alone / (P / weighted) ** n / (weighted / kappa[BARS - 1]) ** n - 1),
+)
+
+# 5. The energy of the difference (U1). With the total strain rate fixed by the load, its
+#    derivative is -sum_i phi_i (s_i - s_i*) (f_i(s_i) - r), a sum of terms that are not
+#    positive for creep laws that do not decrease with stress. The last steady-state stress and
+#    the last stress follow from the load.
+rate = sp.symbols(f"f_1:{BARS + 1}", real=True)
+free = sp.symbols(f"x_1:{BARS}", real=True)
+stress = (*free, (P - sum(phi[i] * free[i] for i in range(BARS - 1))) / phi[-1])
+state = (*star[:-1], (P - sum(phi[i] * star[i] for i in range(BARS - 1))) / phi[-1])
+strain_rate = sum(phi[i] * E[i] * rate[i] for i in range(BARS)) / sum(
+    phi[i] * E[i] for i in range(BARS)
+)
+energy_rate = sum(
+    phi[i] * (stress[i] - state[i]) / E[i] * E[i] * (strain_rate - rate[i]) for i in range(BARS)
+)
+step(
+    "energy rate = -sum phi_i (s_i - s_i*) (f_i - r)",
+    is_zero(
+        energy_rate + sum(phi[i] * (stress[i] - state[i]) * (rate[i] - r) for i in range(BARS))
+    ),
+)
+
+# 6. After elastic loading to the strain e the energy of the steady state exceeds that of the
+#    start by sum_i phi_i E_i q_i^2 / 2 (U3). The load fixes the last steady-state stress.
+elastic = sp.symbols("e_0", positive=True)
+begin = [E[i] * elastic for i in range(BARS)]
+load = sum(phi[i] * begin[i] for i in range(BARS))
+end = (*star[:-1], (load - sum(phi[i] * star[i] for i in range(BARS - 1))) / phi[-1])
+step(
+    "elastic start: U(s*) - U(s(0)) = sum phi_i E_i q_i^2 / 2",
+    is_zero(
+        sum(phi[i] * (end[i] ** 2 - begin[i] ** 2) / (2 * E[i]) for i in range(BARS))
+        - sum(phi[i] * (begin[i] - end[i]) ** 2 / (2 * E[i]) for i in range(BARS))
+    ),
+)
+
+# 7. Two bars after elastic loading (U4, U5): q_1 from phi_1 E_1 q_1 + phi_2 E_2 q_2 = 0, and
+#    S = phi_2 E_2 Z q_2^2 / (2 P).
+q2 = sp.symbols("q_2", real=True)
+q1 = -phi[1] * E[1] / (phi[0] * E[0]) * q2
+extra = (phi[0] * E[0] * q1**2 + phi[1] * E[1] * q2**2) / (2 * P)
+step(
+    "two bars: S = phi_2 E_2 Z q_2^2 / (2 P)",
+    is_zero(extra - phi[1] * E[1] * follow_up * q2**2 / (2 * P)),
+)
+total = phi[0] * E[0] + phi[1] * E[1]
+step(
+    "two bars: (n + 2) S + q_1 has the sign of q_2 ((n + 2) (phi_1 E_1 + phi_2 E_2) q_2 - 2 P)",
+    is_zero(
+        (n + 2) * extra
+        + q1
+        - phi[1] * E[1] * q2 / (2 * P * phi[0] * E[0]) * ((n + 2) * total * q2 - 2 * P)
+    ),
 )
 
 print("all steps hold")

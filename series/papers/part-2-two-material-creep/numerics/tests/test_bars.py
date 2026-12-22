@@ -209,3 +209,17 @@ def test_a_uniform_layer_is_its_own_equivalent() -> None:
     assert layer.from_mean_coefficient == pytest.approx(1.8)
     assert layer.from_mean_reduction == pytest.approx(1.8)
     assert layer.peak_over_mean == pytest.approx(1.0)
+
+
+def test_the_energy_of_the_difference_never_rises() -> None:
+    """Statements U1 and U2: the energy falls, and it bounds the stress of each bar."""
+    structure, load = four_bars(), 200.0
+    steady = norton_steady(load, SHARES, coefficients(), N)
+    shares, moduli = np.array(SHARES), np.array(MODULI)
+    history = structure.simulate(load, 2e4, (0.0, 2e-4, -3e-4, 5e-4))
+    gap = history.stress - steady[:, None]
+    energy = (shares[:, None] * gap**2 / (2 * moduli[:, None])).sum(axis=0)
+    assert np.all(np.diff(energy) <= 1e-9 * energy[0])
+    assert energy[-1] < 0.5 * energy[0]
+    bound = np.sqrt(2 * moduli * energy[0] / shares)
+    assert np.all(np.abs(gap).max(axis=1) <= bound)
