@@ -1,0 +1,19 @@
+[project]
+name = "paperkit"
+version = "1.0.0"
+description = "What the papers of the series have in common: sources, numbering, wording, look."
+authors = [{ name = "Janis Cakstins" }]
+requires-python = ">=3.13"
+dependencies = [
+    "matplotlib>=3.10.9",
+    "tabard[matplotlib]",
+]
+
+# tabard is not on PyPI: it is built from source at a pinned commit, which needs a Rust toolchain
+# (mise installs one).
+[tool.uv.sources]
+tabard = { git = "https://github.com/jcakstins/tabard", rev = "3c413b461ddcb6a35ef72402e3b05d2c079ef380" }
+
+[build-system]
+requires = ["uv_build>=0.11.32,<0.12.0"]
+build-backend = "uv_build"

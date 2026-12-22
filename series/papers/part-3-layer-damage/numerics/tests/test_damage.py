@@ -1,0 +1,116 @@
+"""Creep damage in each bar against the proved statements of Part D, and a layer that hardens
+under load against the solver for fixed properties."""
+
+import numpy as np
+import pytest
+
+from part1 import CreepLaw, Ductility, Material
+from part2 import (
+    Bar,
+    Bars,
+    norton_steady,
+    over_strains,
+)
+from part2 import carburised_316h as steel
+from part3 import (
+    creep_strain_from_measured,
+    harden_under_load,
+    smde_ductility,
+    smde_steady_damage_rates,
+    strain_damage,
+)
+
+N = steel.CREEP_EXPONENT
+SHARES = np.array([0.6, 0.2, 0.15, 0.05])
+MODULI = np.array([157e3, 170e3, 190e3, 205e3])
+SLOWER = np.array([1.0, 3.0, 40.0, 500.0])
+COEFFICIENTS = steel.BULK_CREEP_COEFFICIENT / SLOWER
+MISMATCH = (0.0, 2e-4, 5e-4, 1.2e-3)
+STRESS, HOURS = 220.0, 3e5
+
+
+def bars() -> Bars:
+    ductility = Ductility.constant(0.05)
+    return Bars(
+        tuple(
+            Bar(Material(modulus, CreepLaw.norton(coefficient, N), ductility), share)
+            for share, modulus, coefficient in zip(SHARES, MODULI, COEFFICIENTS, strict=True)
+        )
+    )
+
+
+def test_the_specimen_strain_gives_the_creep_strain_of_every_bar() -> None:
+    """Statement D1."""
+    history = bars().simulate(STRESS, HOURS, MISMATCH)
+    from_measured = creep_strain_from_measured(history, MODULI)
+    assert from_measured == pytest.approx(history.creep_strain, rel=1e-7, abs=1e-12)
+
+
+def test_the_specimen_strain_is_within_the_allowance_of_every_bar() -> None:
+    """Statement D2."""
+    history = bars().simulate(STRESS, HOURS, MISMATCH)
+    steady = norton_steady(STRESS, SHARES, COEFFICIENTS, N)
+    start = over_strains(history.stress[:, 0], steady, MODULI)
+    allowance = start.max() - start.min()
+    gained = history.total_strain - history.total_strain[0]
+    apart = np.abs(history.creep_strain - gained[None, :] - start[:, None])
+    assert apart.max() <= allowance * (1.0 + 1e-9)
+    assert apart.max() > 0.5 * allowance  # the bound is not idle
+
+
+def test_bars_reach_unit_damage_in_the_order_of_their_ductilities() -> None:
+    """Statement D3: ductilities further apart than twice the allowance fix the order."""
+    history = bars().simulate(STRESS, HOURS, MISMATCH)
+    steady = norton_steady(STRESS, SHARES, COEFFICIENTS, N)
+    start = over_strains(history.stress[:, 0], steady, MODULI)
+    step = 2.0 * (start.max() - start.min())
+    ductilities = step * np.array([4.0, 2.0, 3.0, 1.0])  # the strongest bar is the least ductile
+    damage = strain_damage(history, ductilities)
+    assert damage[:, -1].min() > 1.0
+    first = [int(np.argmax(row >= 1.0)) for row in damage]
+    assert [int(i) for i in np.argsort(first, kind="stable")] == [3, 1, 2, 0]
+
+
+def test_steady_damage_rates_with_the_stress_modified_ductility() -> None:
+    """Statement D4, against the definition of the damage rate."""
+    n1, m1 = 0.8366, 4.334
+    constants = np.array([3.0e9, 2.0e9, 4.0e9, 1.0e9])
+    strengths = COEFFICIENTS ** (-1.0 / N)
+    reference = STRESS / (SHARES @ strengths)
+    rates = smde_steady_damage_rates(reference, strengths, constants, N, n1, m1)
+    stress = norton_steady(STRESS, SHARES, COEFFICIENTS, N)
+    creep_rate = COEFFICIENTS * stress**N
+    direct = [
+        rate / smde_ductility(c, n1, m1, rate, s)
+        for c, rate, s in zip(constants, creep_rate, stress, strict=True)
+    ]
+    assert rates == pytest.approx(direct, rel=1e-10)
+    ratio = rates / rates[0]
+    assert ratio == pytest.approx((strengths / strengths[0]) ** m1 * constants[0] / constants)
+
+
+def test_properties_that_do_not_change_give_the_fixed_solver() -> None:
+    history = bars().simulate(STRESS, HOURS)
+    hardened = harden_under_load(STRESS, SHARES, MODULI, N, lambda _: COEFFICIENTS, HOURS)
+    assert hardened.stress == pytest.approx(history.stress, rel=1e-6)
+    assert hardened.creep_strain == pytest.approx(history.creep_strain, rel=1e-5, abs=1e-12)
+
+
+def test_a_layer_that_hardens_under_load_creeps_less_than_the_specimen() -> None:
+    """Loaded while alike, then the layer hardens: it gains stress, so by D1 its creep strain
+    is below the specimen's, by no more than its steady stress above the start stress, over
+    its modulus."""
+    shares, moduli = np.array([0.92, 0.08]), np.array([150e3, 150e3])
+    final = steel.BULK_CREEP_COEFFICIENT * np.array([1.0, 2.0**-N])
+
+    def coefficients(hours: float) -> np.ndarray:
+        strength = 1.0 + min(hours / 2e4, 1.0)  # the layer's strength ratio rises from 1 to 2
+        return steel.BULK_CREEP_COEFFICIENT * np.array([1.0, strength**-N])
+
+    history = harden_under_load(STRESS, shares, moduli, N, coefficients, 4e5)
+    gained = history.total_strain - history.total_strain[0]
+    lag = gained - history.creep_strain[1]
+    steady = norton_steady(STRESS, shares, final, N)
+    assert lag.min() >= -1e-12
+    assert lag.max() <= (steady[1] - STRESS) / moduli[1] * (1.0 + 1e-6)
+    assert lag[-1] == pytest.approx((steady[1] - STRESS) / moduli[1], rel=1e-3)

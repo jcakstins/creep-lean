@@ -1,0 +1,74 @@
+# Checks every push. Lean rechecks the proofs of the whole series; each paper's derivations,
+# tests and numerical study run on their own; and the rules that keep the papers independent are
+# enforced. Actions are pinned by commit, with the release in a comment.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: series-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: series
+
+jobs:
+  rules:
+    name: Rules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # a frozen paper is compared with the commit it was frozen at
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.32"
+      - run: python3 tools/papers.py check
+      - run: uvx ruff@0.17.8 check .
+      - run: uvx ruff@0.17.8 format --check .
+
+  proofs:
+    name: Lean proofs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # installs the Lean version in lean-toolchain, downloads the Mathlib library, runs `lake build`
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          lake-package-directory: series
+      - name: Every numbered statement is proved, with Lean's standard axioms only
+        run: python3 tools/statements.py --all-proved
+
+  list:
+    name: List the papers
+    runs-on: ubuntu-latest
+    outputs:
+      numbers: ${{ steps.papers.outputs.numbers }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: papers
+        run: echo "numbers=[$(ls -d papers/part-*/ | sed -E 's#papers/part-([0-9]+)-.*#\1#' | paste -sd,)]" >> "$GITHUB_OUTPUT"
+
+  paper:
+    name: Part ${{ matrix.part }}
+    needs: list
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.list.outputs.numbers) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.32"
+      # the paper group, which builds tabard from source, is not needed here
+      - name: Computer algebra, tests, numerical checks, and the study against its stored results
+        run: python3 tools/papers.py verify ${{ matrix.part }}

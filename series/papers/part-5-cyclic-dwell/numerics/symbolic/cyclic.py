@@ -1,0 +1,88 @@
+"""Computer algebra for a layered section in a dwell with follow-up and for the relaxation of
+one slice (statements F and H in `lean/Part5/CyclicDwell.lean`, and the crossover
+time of Part V, which is not in Lean).
+
+Model. Slices i with area fraction phi_i, modulus E_i, stress s_i and creep strain c_i share
+the strain eps. The section's strain grows as its mean stress S = sum phi_i s_i falls:
+eps(t) - eps(0) = (Z - 1) (S0 - S) / Ebar, with Ebar = sum phi_i E_i. Two slices are enough
+to check the algebra. A slice in a strain-controlled dwell relaxes by Norton's law.
+
+Each step ends in an assertion that an expression simplifies to zero; nothing is evaluated in
+floating point.
+
+Run from numerics/:   uv run python symbolic/cyclic.py
+"""
+
+import sympy as sp
+
+E1, E2, p1, p2, Z, n, k, A, E, h = sp.symbols("E_1 E_2 phi_1 phi_2 Z n k A E h", positive=True)
+t, s0, sL, sB = sp.symbols("t sigma_0 sigma_L sigma_B", positive=True)
+a1, a2, b1, b2, c1, c2, eps0, eps = sp.symbols("a_1 a_2 b_1 b_2 c_1 c_2 eps_0 eps", real=True)
+
+
+def is_zero(expression: sp.Expr) -> bool:
+    return sp.simplify(sp.powsimp(sp.expand(sp.powdenest(expression, force=True)))) == 0
+
+
+def step(title: str, holds: bool) -> None:
+    print(f"{'ok  ' if holds else 'FAIL'}  {title}")
+    if not holds:
+        raise SystemExit(1)
+
+
+# 1. F1 and F2. a_i are the stresses at the start of the dwell, b_i at a later time. Solve
+#    compatibility (twice) and the follow-up relation for the creep strains.
+Ebar = p1 * E1 + p2 * E2
+S0, S = p1 * a1 + p2 * a2, p1 * b1 + p2 * b2
+m1, m2 = eps0 - a1 / E1, eps0 - a2 / E2  # what each slice carries besides elastic strain
+solution = sp.solve(
+    [
+        b1 / E1 + c1 + m1 - eps,
+        b2 / E2 + c2 + m2 - eps,
+        eps - eps0 - (Z - 1) * (S0 - S) / Ebar,
+    ],
+    [c1, c2, eps],
+    dict=True,
+)[0]
+follow = (Z - 1) * (S0 - S) / Ebar
+step(
+    "F1: c_1 = (Z - 1)(S0 - S)/Ebar + (a_1 - b_1)/E_1",
+    is_zero(solution[c1] - follow - (a1 - b1) / E1),
+)
+mean = (p1 * E1 * solution[c1] + p2 * E2 * solution[c2]) / Ebar
+step("F2: the mean creep strain is Z (S0 - S)/Ebar", is_zero(mean - Z * (S0 - S) / Ebar))
+step(
+    "F3: c_1 less the mean is (a_1 - b_1)/E_1 - (S0 - S)/Ebar, with no Z",
+    is_zero(solution[c1] - mean - (a1 - b1) / E1 + (S0 - S) / Ebar),
+)
+
+# 2. Norton relaxation under strain control, and its scaling (H3).
+relaxed = (s0 ** (1 - n) + (n - 1) * E * A * t) ** (1 / (1 - n))
+step("the closed form relaxes at -E A s^n", is_zero(sp.diff(relaxed, t) + E * A * relaxed**n))
+scaled = h * relaxed.subs(t, t / h)
+step(
+    "H3: h s(t/h) relaxes by the law A (s/h)^n from h s0",
+    is_zero(sp.diff(scaled, t) + E * A * (scaled / h) ** n) and is_zero(scaled.subs(t, 0) - h * s0),
+)
+
+# 3. H1a. A slice that creeps k times more slowly matches the bulk's creep rate when its
+#    stress is k^(1/n) times the bulk's.
+q = k ** (1 / n)
+step("H1a: (A/k)(q s)^n = A s^n for q = k^(1/n)", is_zero((A / k) * (q * sB) ** n - A * sB**n))
+
+# 4. The crossover of creep rates. By step 2 the slice's stress to the power 1 - n is linear
+#    in time, and so is the bulk's. Write u for k^(1/n), so that k = u^n. The rates are equal
+#    when the slice's stress is u times the bulk's.
+u = sp.symbols("u", positive=True)
+layer_power = sL ** (1 - n) + (n - 1) * E * (A / u**n) * t
+bulk_power = sB ** (1 - n) + (n - 1) * E * A * t
+crossover = (u ** (n - 1) * sL ** (1 - n) - sB ** (1 - n)) / ((n - 1) * E * A * (1 - 1 / u))
+difference = (layer_power - u ** (1 - n) * bulk_power).subs(t, crossover)
+step("crossover time: the slice's stress is k^(1/n) times the bulk's", is_zero(difference))
+values = {n: 9, u: sp.Rational(7, 5), sL: sp.Rational(13, 10), sB: 1, E: 1, A: 1}
+step(
+    "the crossover time is positive when the slice starts below k^(1/n) times the bulk",
+    crossover.subs(values) > 0 and crossover.subs({**values, sL: 2}) < 0,
+)
+
+print("all steps hold")

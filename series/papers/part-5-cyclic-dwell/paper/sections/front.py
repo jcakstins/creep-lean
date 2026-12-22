@@ -1,0 +1,65 @@
+"""The title block and the abstract."""
+
+from __future__ import annotations
+
+from paperkit import (
+    SERIES,
+    Context,
+    opening,
+    sig,
+    text,
+)
+
+from facts import facts
+
+TITLE = "A carburised layer under cyclic loading with dwells"
+SUBTITLE = (
+    "A short note: how elastic follow-up acts on a layered section, when the layer creeps "
+    "more than the bulk in a dwell, and why a hard layer starts its dwells lower from cycle "
+    "to cycle"
+)
+DATE = "21 December 2026"
+
+AUTHORS = "**Janis Cakstins**"
+STATUS = (
+    f"Part V of the series *{SERIES}*. Draft of {DATE}. Not peer reviewed "
+    "and not submitted anywhere."
+)
+
+
+def section(paper: Context) -> list:
+    statements = paper.sources.statements
+    assert all(statement.proved for statement in statements.values())
+    f = facts(paper)
+    return [
+        opening.notice(),
+        "---",
+        text(
+            "**Abstract.** A section with a carburised layer is treated as slices that share",
+            "one strain. Each slice has its own yield stress and creep law. The section is",
+            "cycled with a tensile dwell, with and without elastic follow-up. Three results",
+            "were not found in the sources read, and all are proved in Lean. First, in a",
+            "dwell the follow-up factor multiplies the mean stress of the section and not the",
+            "higher stress of the layer, so the layer can exceed the mean creep strain by at",
+            "most its own elastic strain. Second, in a strain-controlled dwell a layer that",
+            "creeps $k$ times more slowly has more creep strain than the bulk for every",
+            "dwell length if it starts at least $k^(1 \\/ n)$ times higher, where $n$ is the",
+            "creep exponent, and less if it starts no higher. Third, a slice whose yield",
+            "stress is more than half the",
+            "elastic stress range does not return to its yield stress each cycle. Creep moves",
+            "its cycle down until its dwells start at the range less its yield stress. The",
+            "hardest slices therefore start their dwells lowest, and the slice with the most",
+            "creep strain per cycle can lie below the surface. For the proof stresses of one",
+            "published cast the surface of the layer has less creep strain per cycle than the",
+            f"bulk up to a strain range of {f.percent('surface_no_higher_than_bulk')} %, after",
+            f"a first dwell in which it has {sig(f.transient(3.0)['first_creep_over_bulk'], 2)}",
+            "times as much. The model is elastic and perfectly plastic, and no cyclic test",
+            "was available to compare with. R5 was not available, so any of this may already",
+            "be known.",
+        ),
+        text(
+            "**Keywords:** creep-fatigue; stress relaxation; elastic follow-up; shakedown;",
+            "carburisation; Type 316H; formal proof; Lean 4.",
+        ),
+        "---",
+    ]

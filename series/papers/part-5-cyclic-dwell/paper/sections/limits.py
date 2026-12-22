@@ -1,0 +1,45 @@
+"""Section 6: the limits of the model and of the evidence."""
+
+from __future__ import annotations
+
+from paperkit import (
+    Context,
+    bullets,
+)
+
+
+def section(paper: Context) -> list:
+    n = paper.numbered
+    return [
+        "## Limits {#sec:limits}",
+        bullets(
+            "**Untested.** No data from cyclic tests with dwells on carburised specimens "
+            "were available. An internal report records that such tests exist "
+            "[@chevalier2018]. Every number here is a prediction of the model.",
+            "**Perfect plasticity and one yield stress.** The cycle results take each slice "
+            "as elastic and perfectly plastic, with the proof stress measured on first "
+            "loading. The bulk hardens under cycling, which raises its yield stress in the "
+            "steady cycle and moves the strain ranges of Section 5 upwards. The one check "
+            "with a hardening law kept the pattern and changed the values.",
+            "**Creep strain, not damage.** The comparisons are of creep strain per cycle. "
+            "The ductility advised for the layer is the lower-bound ductility of the bulk "
+            "divided by 3.5 [@chevalier2018], so a slice that is behind in creep strain by "
+            "less than that "
+            "factor is still ahead in damage. The comparison of strains is the test of an "
+            "approach that takes the creep strain of the homogeneous section with the "
+            "ductility of the layer.",
+            "**Strain control for the cycle.** "
+            f"Propositions {n.number('steady')} and {n.number('steady-cycle')} and "
+            f"{n.name('regions')} are for "
+            "$Z = 1$. With follow-up the slices are coupled, and the cycle was only "
+            "computed. Load-controlled dwells are not treated.",
+            "**Secondary creep, one exponent.** Creep is Norton's law with one exponent for "
+            "layer and bulk. Primary creep would speed the first relaxation.",
+            "**Uniaxial, tensile dwell.** The slices carry one stress component, the strain "
+            "is cycled between fixed limits, and the dwell is at the top. Bending, a "
+            "multiaxial stress state, a dwell in compression, thermal stress, the residual "
+            "stress that carburisation leaves, the oxide and cracks are left out.",
+            "**The grading.** The creep strength of a slice is assumed to rise in proportion "
+            "to its yield stress. The proved results do not use this. The two figures do.",
+        ),
+    ]

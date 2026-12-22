@@ -1,0 +1,100 @@
+"""Computer algebra for any number of bars that share one strain (statements M1 to M4 in
+`lean/Part2/Bars.lean`), carried out for three bars with symbolic parameters.
+
+Model. Bar i has Young's modulus E_i, a share phi_i of the cross-section, stress s_i, creep
+strain c_i and a mismatch strain m_i. All bars have the total strain e and together carry the
+mean stress P:
+
+    s_i / E_i + c_i + m_i = e,        sum_i phi_i s_i = P.
+
+Each step ends in an assertion that an expression simplifies to zero; nothing is evaluated in
+floating point.
+
+Run from numerics/:   uv run python symbolic/bars.py
+"""
+
+import sympy as sp
+
+BARS = 3
+E = sp.symbols(f"E_1:{BARS + 1}", positive=True)
+phi = sp.symbols(f"phi_1:{BARS + 1}", positive=True)
+A = sp.symbols(f"A_1:{BARS + 1}", positive=True)
+P, r, t = sp.symbols("P r t", positive=True)
+m = sp.symbols(f"m_1:{BARS + 1}", real=True)
+c = sp.symbols(f"c_1:{BARS + 1}", real=True)  # creep strains at time t; zero at time 0
+star = sp.symbols(f"s_1:{BARS + 1}", real=True)  # steady-state stresses
+k = sp.symbols("k", positive=True)
+n = 1 + k  # the creep exponent is above 1
+
+
+def is_zero(expression: sp.Expr) -> bool:
+    return sp.simplify(sp.powsimp(sp.expand(sp.powdenest(expression, force=True)))) == 0
+
+
+def step(title: str, holds: bool) -> None:
+    print(f"{'ok  ' if holds else 'FAIL'}  {title}")
+    if not holds:
+        raise SystemExit(1)
+
+
+def solve(creep: tuple) -> tuple[sp.Expr, list[sp.Expr]]:
+    """Total strain and stresses for given creep strains, from the two model equations."""
+    strain = sp.symbols("e", real=True)
+    stresses = [E[i] * (strain - creep[i] - m[i]) for i in range(BARS)]
+    (value,) = sp.solve(sum(phi[i] * stresses[i] for i in range(BARS)) - P, strain)
+    return value, [s.subs(strain, value) for s in stresses]
+
+
+strain_0, stress_0 = solve((0,) * BARS)
+strain_t, stress_t = solve(c)
+over = [(stress_0[i] - star[i]) / E[i] for i in range(BARS)]  # elastic over-strains at the start
+
+# 1. The identity behind M1 to M3: a bar's over-strain now is its over-strain at the start,
+#    less its creep strain beyond the steady-state line, plus the total strain beyond it.
+step(
+    "over-strain now = over-strain at start - (c_i - r t) + (e(t) - e(0) - r t)",
+    all(
+        is_zero(
+            (stress_t[i] - star[i]) / E[i]
+            - (over[i] - (c[i] - r * t) + (strain_t - strain_0 - r * t))
+        )
+        for i in range(BARS)
+    ),
+)
+
+# 2. Two bars: the spread of the over-strains is the redistribution allowance of S2,
+#    Z (s_2(0) - s_2*) / E_2 with Z = 1 + phi_2 E_2 / (phi_1 E_1), when both sets of stresses
+#    carry the same load.
+start_2, steady_2 = sp.symbols("sigma_2 s_2", real=True)
+start_1 = (P - phi[1] * start_2) / phi[0]
+steady_1 = (P - phi[1] * steady_2) / phi[0]
+spread = (start_2 - steady_2) / E[1] - (start_1 - steady_1) / E[0]
+follow_up = 1 + phi[1] * E[1] / (phi[0] * E[0])
+step(
+    "two bars: spread of the over-strains = Z (s_2(0) - s_2*) / E_2",
+    is_zero(spread - follow_up * (start_2 - steady_2) / E[1]),
+)
+
+# 3. Norton creep with one exponent (M4): the stresses P kappa_i / sum_j phi_j kappa_j with
+#    kappa_i = A_i^(-1/n) carry the load, and every bar creeps at (P / sum_j phi_j kappa_j)^n.
+kappa = [A[i] ** (-1 / n) for i in range(BARS)]
+weighted = sum(phi[i] * kappa[i] for i in range(BARS))
+steady = [P * kappa[i] / weighted for i in range(BARS)]
+step(
+    "Norton steady state carries the load",
+    is_zero(sum(phi[i] * steady[i] for i in range(BARS)) - P),
+)
+step(
+    "Norton steady state: every bar creeps at (P / sum phi kappa)^n",
+    all(is_zero(A[i] * steady[i] ** n / (P / weighted) ** n - 1) for i in range(BARS)),
+)
+
+# 4. Against the section in the material of bar 3 alone (shares adding to one), the steady
+#    creep rate is lower by (sum_j phi_j kappa_j / kappa_3)^n.
+alone = A[BARS - 1] * P**n
+step(
+    "reduction of the steady rate = (area mean of creep strength / bulk strength)^n",
+    is_zero(alone / (P / weighted) ** n / (weighted / kappa[BARS - 1]) ** n - 1),
+)
+
+print("all steps hold")

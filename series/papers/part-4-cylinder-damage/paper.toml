@@ -1,0 +1,13 @@
+number = 4
+title = "Creep damage in a carburised cylinder"
+question = "What changes when the layer is on a pressurised tube, where the stress is multiaxial?"
+status = "active"
+version = "1.0"
+commit = ""
+
+# Version 1.0 was typeset in an earlier layout of the files. Its text names this repository and
+# commit, and the file locations there.
+[first_version]
+repository = "https://github.com/jcakstins/two-material-creep"
+commit = "a33aa821f71186bf02480fd525bed8bc7cf8c7c8"
+part_one = "a9220a6fca74c9501480e67d61b50a4f88145327"

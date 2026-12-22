@@ -1,0 +1,50 @@
+"""The title block and the abstract."""
+
+from __future__ import annotations
+
+from paperkit import (
+    SERIES,
+    Context,
+    opening,
+    text,
+)
+
+TITLE = "Stress redistribution in two-material creep"
+SUBTITLE = "Machine-checked bounds on the transient, for two and many bars in parallel"
+DATE = "21 December 2026"
+
+AUTHORS = "**Janis Cakstins**"
+STATUS = (
+    f"Part II of the series *{SERIES}*. Draft of {DATE}. Not peer reviewed "
+    "and not submitted anywhere."
+)
+
+
+def section(paper: Context) -> list:
+    statements = paper.sources.statements
+    proved = sum(statement.proved for statement in statements.values())
+    assert proved == len(statements), "the abstract says that every statement is proved"
+    return [
+        opening.notice(),
+        "---",
+        text(
+            "**Abstract.** Bars in parallel that share a load and one strain, each with its",
+            "own modulus and creep law, are the simplest model of a carburised layer on its",
+            "substrate, or of a graded layer cut into slices. This paper bounds the transient",
+            "before their steady state under a constant load. At every instant the creep",
+            "strain of each bar is within one elastic follow-up strain of the steady-state",
+            "line: the spread of the elastic over-strains at the start. This holds for any",
+            "creep law that does not decrease with stress, any starting stress and any number",
+            "of bars. For the bar that sheds load, the single-point relaxation equation with",
+            "primary load bounds stress and damage from above. Both results are proved in",
+            "Lean, by ordering the stresses bar by bar and not by the classical energy",
+            "theorems, whose bounds are compared here and are the tighter ones in some cases.",
+            "Neither was found in the sources read; R5, R6 and several classical papers were",
+            "not read, so both may already be known.",
+        ),
+        text(
+            "**Keywords:** creep; stress redistribution; elastic follow-up; two-bar model;",
+            "carburisation; formal proof; Lean 4.",
+        ),
+        "---",
+    ]

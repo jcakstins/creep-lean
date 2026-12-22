@@ -1,0 +1,68 @@
+# One file to rerun everything, from this folder:
+#
+#   mise install          # the tools pinned below
+#   mise run setup        # Lean, the prebuilt Mathlib library, the Python packages (once)
+#   mise run reproduce    # proofs, rules, and for each paper its checks and its PDF
+#
+# Versions are pinned in three places, each the single source for its part:
+#   this file                      uv and Rust
+#   lean-toolchain                 Lean (elan reads it), with lake-manifest.json for Mathlib
+#   papers/*/numerics/uv.lock      Python itself (.python-version) and every Python package
+
+[tools]
+uv = "0.11.32"
+# Rust only builds tabard, the library that typesets the papers. Its repository asks for this version.
+rust = "1.99.1"
+
+[env]
+# elan installs `lean` and `lake` here
+_.path = ["{{env.HOME}}/.elan/bin"]
+
+[tasks."setup:lean"]
+description = "Install Lean through elan and download the prebuilt Mathlib library"
+run = [
+  "command -v elan >/dev/null || curl --proto '=https' --tlsv1.2 -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none",
+  "lake exe cache get",
+]
+
+[tasks."setup:python"]
+description = "Install Python and the locked packages of every paper, including tabard"
+run = 'for paper in papers/*/numerics; do (cd "$paper" && uv sync --locked --all-groups) || exit 1; done'
+
+[tasks.setup]
+description = "Everything that has to be installed once"
+depends = ["setup:lean", "setup:python"]
+
+[tasks.proofs]
+description = "Have Lean check every proof"
+run = "lake build"
+
+[tasks.statements]
+description = "List which statements are proved; fail unless every one is"
+run = "uv run --no-project python tools/statements.py --all-proved"
+
+[tasks.rules]
+description = "The rules that keep the papers independent, and the lint and format check"
+run = [
+  "uv run --no-project python tools/papers.py check",
+  "uvx ruff@0.17.8 check .",
+  "uvx ruff@0.17.8 format --check .",
+]
+
+[tasks.verify]
+description = "For each paper: computer algebra, unit tests, numerical checks and the stored results"
+run = "uv run --no-project python tools/papers.py verify"
+
+[tasks.papers]
+description = "Typeset every paper into build/, leaving the published PDFs as they are"
+run = "uv run --no-project python tools/papers.py typeset --all"
+
+[tasks.reproduce]
+description = "All of it, in order"
+run = [
+  { task = "proofs" },
+  { task = "statements" },
+  { task = "rules" },
+  { task = "verify" },
+  { task = "papers" },
+]

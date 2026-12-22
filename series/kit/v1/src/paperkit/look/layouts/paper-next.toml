@@ -1,0 +1,31 @@
+# paper-next.toml: a paper's later pages. A running head (the title at the left, the date line
+# at the right) over a hairline, the text, the page number centred at the foot.
+format = 1
+medium = "page"
+description = "A paper's later pages: a running head over a hairline, the text, the page number at the foot."
+
+[[art]]                      # the hairline under the running head
+shape = "rect"
+color = "border-strong"
+box = [30, 19.5, -30, 0.2]
+
+[areas.head]
+takes = "report"
+show = ["title"]
+edge = "top"
+
+[areas.date]
+takes = "report"
+show = ["date"]
+edge = "top"
+align = "right"
+
+[areas.page]
+takes = "report"
+show = ["page"]
+edge = "bottom"
+align = "center"
+
+[areas.body]
+takes = "flow"
+box = [30, 25, -30, -27]

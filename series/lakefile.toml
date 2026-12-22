@@ -1,0 +1,38 @@
+# One Lean project for the whole series, so that every paper is checked with one version of
+# Lean and Mathlib. Each paper is a library of its own, with its files in its own folder.
+name = "Series"
+version = "0.1.0"
+keywords = ["math"]
+defaultTargets = ["Part1", "Part2", "Part3", "Part4", "Part5"]
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+weak.linter.style.header = false # personal project: no Mathlib copyright header
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.38.0-rc1"
+
+[[lean_lib]]
+name = "Part1"
+srcDir = "papers/part-1-elastic-follow-up/lean"
+
+[[lean_lib]]
+name = "Part2"
+srcDir = "papers/part-2-two-material-creep/lean"
+
+[[lean_lib]]
+name = "Part3"
+srcDir = "papers/part-3-layer-damage/lean"
+
+[[lean_lib]]
+name = "Part4"
+srcDir = "papers/part-4-cylinder-damage/lean"
+
+[[lean_lib]]
+name = "Part5"
+srcDir = "papers/part-5-cyclic-dwell/lean"

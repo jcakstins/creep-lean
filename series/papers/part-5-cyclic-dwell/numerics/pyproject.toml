@@ -1,0 +1,34 @@
+[project]
+name = "part5"
+version = "0.1.0"
+description = "Numerical models of Part V: A carburised layer under cyclic loading with dwells"
+authors = [{ name = "Janis Cakstins" }]
+requires-python = ">=3.13"
+dependencies = [
+    "part1",
+    "part2",
+    "numpy>=2.3",
+    "scipy>=1.16",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0",
+    # the computer-algebra system behind the derivations in symbolic/
+    "sympy>=1.14",
+]
+# what draws the figures and typesets the paper
+paper = ["paperkit"]
+
+[tool.uv.sources]
+part1 = { path = "../../part-1-elastic-follow-up/numerics", editable = true }
+part2 = { path = "../../part-2-two-material-creep/numerics", editable = true }
+paperkit = { path = "../../../kit/v1", editable = true }
+
+[build-system]
+requires = ["uv_build>=0.11.32,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers -q"
