@@ -1,9 +1,9 @@
 number = 2
 title = "Stress redistribution in two-material creep"
 question = "How far does redistribution take the creep strain of each material from its steady state?"
-status = "active"
+status = "frozen"
 version = "1.0"
-commit = ""
+commit = "dcbc4eae71a9bc2287244dadcdacd7aa0946391d"
 
 # Version 1.0 was typeset in an earlier layout of the files. Its text names this repository and
 # commit, and the file locations there.

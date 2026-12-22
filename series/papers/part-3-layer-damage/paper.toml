@@ -1,9 +1,9 @@
 number = 3
 title = "Creep damage through a carburised layer"
 question = "What does a graded or gradually hardening layer do to creep damage in a test bar?"
-status = "active"
+status = "frozen"
 version = "1.0"
-commit = ""
+commit = "dcbc4eae71a9bc2287244dadcdacd7aa0946391d"
 
 # Version 1.0 was typeset in an earlier layout of the files. Its text names this repository and
 # commit, and the file locations there.
