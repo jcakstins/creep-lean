@@ -1,0 +1,89 @@
+"""Section 3: what holds for any load history and any material."""
+
+from __future__ import annotations
+
+import tabard as tb
+from paperkit import Context, proof, text
+
+
+def section(paper: Context) -> list:
+    n = paper.numbered
+    return [
+        "## Results for any history and any material {#sec:general}",
+        text(
+            "Put @eq:cstar into @eq:law. The rate is a function of depth times a function of time:"
+        ),
+        tb.equation(
+            "dot(a) = g(a) p(t)^q, quad g(a) = D R(a)^q / (epsilon_f (a))", label="eq:growth"
+        ),
+        text(
+            "The *growth function* $g$ holds the geometry and the material. The history enters",
+            "through one number, called the *growth load* here:",
+        ),
+        tb.equation("Lambda (t) = integral_0^t p(tau)^q dif tau", label="eq:load"),
+        tb.equation("integral_(a_0)^(a(t)) (dif x) / g(x) = Lambda (t)", label="eq:balance"),
+        n.statement(
+            "separation",
+            """For any history of creep power and any positive, continuous growth function, the
+            depth satisfies @eq:balance at every instant. Of two cracks that start equal in the
+            same material, one is no deeper than the other exactly when its growth load is no
+            larger.""",
+        ),
+        proof(
+            "Divide @eq:growth by $g(a)$ and integrate over time. On the left change the variable",
+            "from time to depth. The left side of @eq:balance rises with $a$, so depths are in the",
+            "order of the growth loads.",
+        ),
+        text(
+            "**Use.** Growth loads add. The growth over a service life with many kinds of dwell",
+            "needs one sum, and the depth is read from the material side once. The order of the",
+            "dwells does not matter, as long as the crack does not change them.",
+        ),
+        n.statement(
+            "materials",
+            """If $g_1 (x) <= g_2 (x)$ at every depth and the first crack has no more growth load,
+            the first crack is not the deeper one.""",
+        ),
+        proof(
+            "At equal depth the first material has the larger left side in @eq:balance, so it",
+            "needs more growth load to reach that depth.",
+        ),
+        text(
+            "A graded material is therefore bracketed by two uniform ones, and any upper estimate",
+            "of $R$ gives an upper estimate of the depth. @sec:driving uses this.",
+        ),
+        n.statement(
+            "shape",
+            """Take the depth as a function of the growth load. If $g$ does not fall with depth,
+            the curve is convex: equal steps of growth load give steps of growth that do not get
+            smaller. If $g$ does not rise with depth, the curve is concave.""",
+        ),
+        proof(
+            "The slope of the curve is $dif a \\/ dif Lambda = g(a)$, and $a$ does not fall as",
+            "$Lambda$ rises. So the slope rises or falls along the curve as $g$ does with depth.",
+        ),
+        text(
+            "**Use.** The mathematics is elementary, but it is a test that needs no constant of",
+            "the growth law. A single crack in uniform material has a driving length that rises",
+            "with depth, so its curve must be convex. It then lies below the straight line from",
+            "its start to any later point. Measured depths well above that line exclude it.",
+        ),
+        n.statement(
+            "arrest",
+            """Let $b > a_0$. If $g >= m > 0$ from $a_0$ to $b$, the crack is past $b$ once
+            $Lambda > (b - a_0) \\/ m$. If instead $g(x) <= beta (b - x)$ up to $b$, the crack never
+            reaches $b$, for any growth load, and @eq:arrest holds.""",
+        ),
+        tb.equation("a <= b - (b - a_0) e^(-beta Lambda)", label="eq:arrest"),
+        proof(
+            "In the first case the left side of @eq:balance up to $b$ is at most",
+            "$(b - a_0) \\/ m$. In the second the distance left, $u = b - a$, satisfies",
+            "$dot(u) >= -beta u p^q$, so $u >= (b - a_0) e^(-beta Lambda)$.",
+        ),
+        text(
+            "**Use.** More ductile material below a layer divides the growth rate by a finite",
+            "number. The crack is slower and still goes on. A claim of arrest needs a reason",
+            "for the growth rate to reach zero, such as a stress that falls to zero at depth or a",
+            "threshold in the growth law. A step in ductility is not such a reason.",
+        ),
+    ]

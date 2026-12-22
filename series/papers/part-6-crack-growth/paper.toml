@@ -1,5 +1,5 @@
 number = 6
-title = "Creep crack growth under changing load and through graded material"
+title = "Creep crack growth under varying load"
 question = "How deep does a creep crack grow when load, material and neighbouring cracks vary?"
 status = "active"    # "frozen" once finished: then set the version and the commit as well
 version = "0"

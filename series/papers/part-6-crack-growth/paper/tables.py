@@ -1,0 +1,150 @@
+"""The paper's tables. Nothing is computed here beyond rounding."""
+
+from __future__ import annotations
+
+import tabard as tb
+from paperkit import Sources, hours, sig
+
+from facts import Facts
+
+
+def _table(rows: list[dict], caption: str, label: str):
+    return tb.table(rows, caption=caption, label=label, markdown=True)
+
+
+def symbols():
+    rows = [
+        ("$a$, $a_0$", "depth of the crack, and its depth at the start"),
+        ("$sigma$, $dot(epsilon)$", "stress and creep rate at the place of the crack, without it"),
+        ("$p = sigma dot(epsilon)$", "creep power per unit volume"),
+        ("$R(a)$", "driving length: $C^* = p R$"),
+        ("$D$, $q$", "constants of the growth law, @eq:law"),
+        ("$epsilon_f (a)$", "creep ductility at the depth $a$"),
+        ("$g(a)$", "growth function: the geometry and the material, @eq:growth"),
+        ("$Lambda$", "growth load: the history, @eq:load"),
+        ("$n$, $E$, $Z$", "creep exponent, elastic modulus, elastic follow-up factor"),
+        ("$sigma_0$, $T$", "stress at the start of a dwell, and its length"),
+        ("$s$, $t_L$", "spacing of equal cracks, depth of the layer"),
+        ("$k$, $M$", "how much slower the layer creeps; its stress over the bulk's"),
+    ]
+    return _table(
+        [{"Symbol": symbol, "Meaning": meaning} for symbol, meaning in rows],
+        "Symbols.",
+        "tbl:symbols",
+    )
+
+
+def dwells(f: Facts):
+    rows = []
+    for index, row in enumerate(r for r in f.dwell["rows"] if r["follow_up"] == 1.0):
+        other = [r for r in f.dwell["rows"] if r["follow_up"] == 3.0][index]
+        rows.append(
+            {
+                "Dwell (h)": hours(row["hours"]),
+                "Z = 1: stress falls to": sig(row["full_relaxed_to"], 2),
+                "Z = 1: growth load over bound": sig(f.dwell_over_bound(1.0, "full")[index], 2),
+                "Z = 3: stress falls to": sig(other["full_relaxed_to"], 2),
+                "Z = 3: growth load over bound": sig(f.dwell_over_bound(3.0, "full")[index], 2),
+            }
+        )
+    return _table(
+        rows,
+        f"Dwells from {f.dwell['start_stress']:.0f} MPa computed with the published creep law "
+        "of Type 316H at 550 °C, primary and secondary, that Part I uses. Stresses are "
+        "over the start stress. The bound is @eq:anylaw.",
+        "tbl:dwells",
+    )
+
+
+def explanations(f: Facts):
+    against = f.tests["against_deepest"]
+    cases = (
+        ("One crack; the layer's ductility throughout", [against["single_uniform_layer"]]),
+        ("One crack; layer and bulk ductility", [against["single"]]),
+        ("Neighbours; the bulk's ductility throughout", against["crowded_uniform_bulk"]),
+        ("**Neighbours; layer and bulk ductility**", against["crowded"]),
+        ("The same with the lower bulk ductility of Part I", against["crowded_low_ductility"]),
+    )
+
+    def mean(value: float) -> str:
+        return f"{value:.1e}" if value > 1e4 else sig(value, 2)
+
+    rows = [
+        {
+            "What is included": name,
+            "Predicted over measured, mean": ", ".join(
+                "over 100 000" if c["mean"] > 1e5 else mean(c["mean"]) for c in found
+            ),
+            "Scatter factor": ", ".join(sig(c["scatter"], 3) for c in found),
+        }
+        for name, found in cases
+    ]
+    base = f.tests["baseline_scatter"]
+    for name, key in (
+        ("*No model:* one depth for all tests", "one_depth"),
+        ("*No model:* a multiple of the layer depth", "layer_depth"),
+    ):
+        rows.append(
+            {
+                "What is included": name,
+                "Predicted over measured, mean": "fitted",
+                "Scatter factor": sig(base[key], 3),
+            }
+        )
+    first, second = f.tests["spacings"]
+    low = 100 * f.tests["low_ductility"]
+    return _table(
+        rows,
+        "Competing explanations against the deepest cracks of the 23 tests. Two values are for "
+        f"crack spacings of {sig(first, 2)} and {sig(second, 2)} mm. The scatter factor is the "
+        "exponential of the standard deviation of the logarithm of predicted over measured "
+        f"depth. The lower bulk ductility is {sig(low, 2)} %.",
+        "tbl:explanations",
+    )
+
+
+def walls(f: Facts):
+    rows = [
+        {
+            "Wall": f"{w['wall_mm']:.0f} mm",
+            "Most by which the load ratio is too high": f"{100 * w['excess']:.1f} %",
+        }
+        for w in f.results["fracture"]["walls"]
+    ]
+    return _table(
+        rows,
+        f"A layer {f.results['fracture']['layer_mm']} mm deep on one surface, with "
+        f"{sig(f.results['fracture']['strength_ratio'], 2)} times the yield stress of the bulk.",
+        "tbl:walls",
+    )
+
+
+def versions(sources: Sources):
+    repository = sources.repository
+    if repository.commit is None:
+        commit = "Not recorded: this copy was built outside a git checkout"
+    else:
+        commit = f"`{repository.commit}`" + (
+            " plus uncommitted changes" if repository.modified else ""
+        )
+    v = sources.versions
+    rows = [
+        ("Proof assistant", f"Lean 4, version {v['lean']}"),
+        ("Mathematical library", f"Mathlib, commit `{v['mathlib']}`"),
+        ("Computer algebra", f"SymPy {v['sympy']}"),
+        (
+            "Numerical work",
+            f"SciPy {v['scipy']} and NumPy {v['numpy']} with Python {v['python']}",
+        ),
+        (
+            "Finite element solver",
+            "`part6.crack_fe` of this paper: plane strain, eight-node elements, power-law creep",
+        ),
+        ("Repository", repository.url or "Not yet published"),
+        ("Commit of the sources", commit),
+    ]
+    return _table(
+        [{"Item": item, "Version or location": value} for item, value in rows],
+        "Software versions and the location of the sources.",
+        "tbl:versions",
+    )
