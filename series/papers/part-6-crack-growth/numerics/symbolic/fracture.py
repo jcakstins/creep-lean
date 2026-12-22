@@ -65,4 +65,35 @@ check(
     - 27 * f1**2 * E * J / (4 * sp.pi * (1 - nu**2) * (Y * sigma) ** 2),
 )
 
+# F10: with a factor that depends on the depth over the wall, m is the greatest Y(x)(1 - x)sqrt(x)
+m = sp.symbols("m", positive=True)
+general = sp.solve(sp.Eq(m * sigma * sp.sqrt(sp.pi * wall), f1 * Km), wall)[0]
+check("F10 limit wall", general - (f1 * Km / (m * sigma)) ** 2 / sp.pi)
+check("F10 constant factor", general.subs(m, 2 * Y / (3 * sp.sqrt(3))) - limit)
+
+# F11: where the tabulated factor of a tube, a straight line from 0.2 to 0.5 of the wall, is worst
+z = sp.symbols("z", positive=True)
+factor = sp.Rational(1062, 1000) + sp.Rational(297, 300) * (z - sp.Rational(1, 5))
+worst = [v for v in sp.solve(sp.diff(factor * (1 - z) * sp.sqrt(z), z), z) if v.is_positive]
+value = float((factor * (1 - z) * sp.sqrt(z)).subs(z, worst[0]))
+if len(worst) != 1 or not 0.4832 < value < 0.4834 or abs(float(worst[0]) - 0.4577) > 1e-4:
+    raise AssertionError(f"F11 greatest value: {worst}, {value}")
+print("ok  F11 greatest value for a tube")
+
+# F13: a tube with a crack round it, as a beam on an elastic foundation loaded by a moment
+beta, xi = sp.symbols("beta xi", positive=True)
+C1, C2 = sp.symbols("C_1 C_2", real=True)
+dies = sp.exp(-beta * xi) * (C1 * sp.cos(beta * xi) + C2 * sp.sin(beta * xi))
+check("F13 beam equation", sp.diff(dies, xi, 4) + 4 * beta**4 * dies)
+no_shear = dies.subs(C2, sp.solve(sp.diff(dies, xi, 3).subs(xi, 0), C2)[0])
+turn, bend = (sp.diff(no_shear, xi, k).subs(xi, 0) for k in (1, 2))
+check("F13 length 1/beta", -turn / bend - 1 / beta)
+
+# F14: a tube with a crack along it, as a ring with a moment and a hoop force at the crack
+theta, moment, hoop = sp.symbols("theta M N", real=True)
+along = moment + hoop * (1 - sp.cos(theta))
+free = sp.solve(sp.integrate(sp.expand(along * (1 - sp.cos(theta))), (theta, 0, sp.pi)), hoop)[0]
+half_ring = sp.integrate(along.subs(hoop, free), (theta, 0, sp.pi))
+check("F14 length pi R/3", half_ring - sp.pi / 3 * moment)
+
 print("all steps hold")

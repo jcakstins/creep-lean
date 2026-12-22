@@ -6,7 +6,7 @@ from itertools import pairwise
 
 import numpy as np
 import pytest
-from scipy.integrate import solve_ivp
+from scipy.integrate import quad, solve_ivp
 
 from part1 import type_316h
 from part1.dwell import simulate_dwell
@@ -101,6 +101,36 @@ def test_dwell_bound_holds_for_any_creep_law(creep: str, follow_up: float, hours
         assert exact <= dwell.norton_worst(type_316h.secondary_creep_exponent(), follow_up, Q)[1]
 
 
+@pytest.mark.parametrize("elastic", [0.2, 1.0])
+def test_transient_bound_holds_with_two_driving_lengths(elastic: float) -> None:
+    """Statement W5 in units of stress²/modulus and of the dwell: Norton creep with a steady
+    driving length of 1 and an elastic one of `elastic`."""
+    for relaxation in (0.3, 0.7, 0.95):
+        rate = (relaxation ** (1 - N) - 1) / (N - 1)
+
+        def total(root: float, rate: float = rate) -> float:
+            t = root ** (1 / (1 - Q))  # takes the steep start out of the integral
+            stress = (1 + (N - 1) * rate * t) ** (-1 / (N - 1))
+            steady = rate * stress ** (N + 1)
+            return (steady * t + elastic / (N + 1)) ** Q / (1 - Q)
+
+        load = quad(total, 0, 1)[0]
+        assert load <= dwell.any_law(1, Q) + elastic**Q * dwell.transient(N, Q)
+
+
+@pytest.mark.parametrize("factor", [1.01, 1.26])
+def test_error_in_the_driving_length_changes_the_growth_load_by_its_power(factor: float) -> None:
+    """Statement G8 with an error that varies with depth between the two limits."""
+    law, x = GrowthLaw(), np.linspace(0.1, 2, 4001)
+    length = np.array([driving_length(float(a), N, 0.6) for a in x])
+    wrong = length * factor ** np.sin(9 * x)
+    load, estimate = (
+        float(np.trapezoid([1 / law.per_load(float(r), 0.1) for r in lengths], x))
+        for lengths in (length, wrong)
+    )
+    assert factor**-Q <= estimate / load <= factor**Q
+
+
 def test_worst_relaxation_ratio_is_the_peak() -> None:
     ratio, peak = dwell.norton_worst(N, 1, Q)
     curve = dwell.norton(np.linspace(0.05, 0.99, 2000), N, 1, Q)
@@ -135,6 +165,18 @@ def test_stress_of_the_layer_counts_for_less_than_its_share_of_the_depth() -> No
     for depth in fracture.TUBE:
         limit = 1.0 if depth <= 0.5 else 1.02
         assert max(fracture.falling_stress(depth)) < limit
+
+
+def test_weight_of_an_edge_crack_passes_its_mean_once() -> None:
+    """The hypothesis of statements F1 and F12. The weight is flat to a fifth of the depth and then
+    rises. The fit of the handbook of Tada, Paris and Irwin has the same shape."""
+    x, weight = fracture.edge_weight()
+    assert np.count_nonzero(np.diff(weight > 1)) == 1
+    assert np.interp(1.0, weight[x > 0.5], x[x > 0.5]) == pytest.approx(0.79, abs=0.01)
+    inside = (x > 0.05) & (x < 0.95)
+    assert np.all(np.diff(weight[inside]) > -1e-3)
+    fit = 2 * (1.3 - 0.3 * x**1.25) / (math.pi * 1.1215 * np.sqrt(1 - x**2))
+    assert weight[inside] == pytest.approx(fit[inside], rel=0.02)
 
 
 @pytest.mark.parametrize("depth", [1.05, 1.5, 4.0])
@@ -186,6 +228,50 @@ def test_wall_for_collapse_is_exact() -> None:
         wall = fracture.wall_for_collapse(k, modulus, proof)
         assert fracture.toughness_for_collapse(wall, modulus, proof) == pytest.approx(k, rel=1e-6)
         assert wall / j == pytest.approx(1.884, rel=1e-3)
+
+
+@pytest.mark.parametrize("held", [fracture.held_round(10.5), fracture.held_along(10.5)])
+@pytest.mark.parametrize("depth", [0.2, 0.55, 0.7, 0.8])
+def test_long_crack_agrees_with_a_line_spring(held: float, depth: float) -> None:
+    """The crack turns the wall, and the strip up to `held` turns it back. The factors for tension
+    and bending of an edge-cracked strip are those of the handbook of Tada, Paris and Irwin."""
+
+    def tension(x: float) -> float:
+        a = math.pi * x / 2
+        return tail(x) * (0.752 + 2.02 * x + 0.37 * (1 - math.sin(a)) ** 3)
+
+    def bending(x: float) -> float:
+        a = math.pi * x / 2
+        return tail(x) * (0.923 + 0.199 * (1 - math.sin(a)) ** 4)
+
+    def tail(x: float) -> float:
+        a = math.pi * x / 2
+        return math.sqrt(math.tan(a) / a) / math.cos(a)
+
+    turn = quad(lambda x: 6 * math.pi * x * tension(x) * bending(x), 0, depth)[0]
+    give = quad(lambda x: 36 * math.pi * x * bending(x) ** 2, 0, depth)[0]
+    estimate = tension(depth) - 6 * turn / (give + 12 * held) * bending(depth)
+    assert fracture.long_crack(depth, held) == pytest.approx(estimate, rel=0.015)
+
+
+def test_longer_cracks_need_a_thinner_wall() -> None:
+    """Statement F10: the limit wall is (f(1)·K/(m·proof stress))²/π for each factor, and m rises
+    with the length of the crack and with the radius of the tube."""
+    modulus, proof = 144e3, 189.0
+    k = fracture.toughness_from_j(15.0, modulus)
+    curve = fracture.assessment_curve(1.0, modulus, proof)
+    peaks = []
+    for held in (fracture.held_round(10.5), fracture.held_along(10.5)):
+        factor = fracture.long_factor(held)
+        peaks.append(fracture.greatest(factor)[0])
+        wall = fracture.wall_for_collapse(k, modulus, proof, factor=factor)
+        assert wall == pytest.approx(
+            (curve * k / (peaks[-1] * proof)) ** 2 / math.pi * 1e3, rel=1e-4
+        )
+    assert fracture.greatest(fracture.tube_factor)[0] < peaks[0] < peaks[1]
+    for held in (fracture.held_round, fracture.held_along):
+        thick, thin = (fracture.greatest(fracture.long_factor(held(r)))[0] for r in (4.5, 10.5))
+        assert thick < thin
 
 
 def test_fracture_never_comes_first_in_a_thinner_wall() -> None:

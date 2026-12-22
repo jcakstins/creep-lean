@@ -1,4 +1,4 @@
-"""Growth load of one relaxation dwell: exact, and bounded without a creep law (W2 to W7).
+"""Growth load of one relaxation dwell: exact, and bounded without a creep law (W2 to W8).
 
 Every growth load here is divided by `(start stress² / modulus)^q · hours^(1−q)`.
 """
@@ -20,7 +20,7 @@ def transient(n: float, q: float) -> float:
 
 
 def norton(relaxation: np.ndarray, n: float, follow_up: float, q: float) -> np.ndarray:
-    """The exact value for Norton creep that relaxes to `relaxation` times the start stress."""
+    """The exact value for Norton creep that relaxes to `relaxation` times the start stress (W8)."""
     m = q + 1 - n * (1 - q)
     drop = (relaxation ** (1 - n) - 1) / (n - 1)
     return follow_up**q * drop ** (q - 1) * (1 - relaxation**m) / m

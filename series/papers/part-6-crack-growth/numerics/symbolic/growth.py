@@ -26,18 +26,18 @@ k = sp.symbols("k", positive=True)
 transient = sp.integrate((c / t) ** (1 - 1 / k), (t, 0, T), conds="none")
 check("W4 transient", transient - c ** (1 - 1 / k) * T ** (1 / k) * k)
 
-# W7: Norton creep. With stress as the variable, dt = -(Z/E) dσ/(Bσⁿ).
-norton = sp.integrate(
-    (sigma ** (n + 1) * B) ** q * Z / (E * B * sigma**n), (sigma, x * s0, s0), conds="none"
-)
+# W8: Norton creep. With stress as the variable, dt = -(Z/E) dσ/(Bσⁿ). `loss` is the last factor of
+# the dwell time, (x^(1-n) - 1)/(n - 1).
+loss = sp.symbols("G", positive=True)
 power = q + 1 - n * (1 - q)
-coefficient = Z / (E * T) * (x ** (1 - n) - 1) * s0 ** (1 - n) / (n - 1)  # B, from the dwell time
-curve = ((x ** (1 - n) - 1) / (n - 1)) ** (q - 1) * (1 - x**power) / power
-scaled = norton.subs(B, coefficient) / ((Z * s0**2 / E) ** q * T ** (1 - q)) / curve
-values = {n: 9.82, q: 0.85, x: 0.6, s0: 250, E: 1.6e5, Z: 2, T: 1000}
-if abs(float(scaled.subs(values)) - 1) > 1e-9:
-    raise AssertionError(f"W7 master curve: {float(scaled.subs(values))}")
-print("ok  W7 master curve (checked at one set of numbers)")
+norton = B ** (q - 1) * Z / E * s0**power * (1 - x**power) / power
+piece = ((sigma ** (n + 1) * B) ** q * Z / (E * B * sigma**n)).subs(sigma, x * s0) * s0
+slope = sp.powsimp(sp.expand_power_base(sp.diff(norton, x) / piece, force=True), force=True)
+check("W8 growth load over the stress", slope + 1)
+coefficient = Z / (E * T) * loss * s0 ** (1 - n)  # B, from the dwell time
+curve = loss ** (q - 1) * (1 - x**power) / power
+ratio = norton.subs(B, coefficient) / ((Z * s0**2 / E) ** q * T ** (1 - q) * curve)
+check("W8 master curve", sp.expand_log(sp.log(ratio), force=True))
 
 # W7: the curve has one maximum. With u = x^(1-n) - 1 and r = q(n+1)/(n-1) the last factor of the
 # curve is an integral over v from 0 to u, up to n - 1. The slope is zero where h(u) = 1 - q, and
@@ -57,6 +57,21 @@ check(
 )
 check("W7 r above q", (r7 - q).subs(n, 1 + gap) - 2 * q / gap)
 
+# W5: the transient with a driving length R0 of its own, and the follow-up term with R
+R, R0 = sp.symbols("R R_0", positive=True)
+second = R0**q * (s0**2 / ((n + 1) * E)) ** q * T ** (1 - q) / (1 - q)
+first = R**q * (Z * s0**2 / (2 * E)) ** q * T ** (1 - q)
+scale = (s0**2 / E) ** q * T ** (1 - q)
+for name, part, bracket in (
+    ("W5 follow-up term", first, (R * Z / 2) ** q),
+    ("W5 transient term", second, R0**q / ((1 - q) * (n + 1) ** q)),
+):
+    check(name, sp.expand_log(sp.log(part / (scale * bracket)), force=True))
+
+# G8: an error by the factor c in the driving length changes the growth rate by c^q
+error = (D * (c * R) ** q / eps) / (D * R**q / eps)
+check("G8 error in the driving length", sp.expand_power_base(error, force=True) - c**q)
+
 # Primary creep, strain ~ t^m: the growth load is T^(mq + 1 - q) times this, and the bound of W1 is
 # T^(mq + 1 - q), so this is their ratio
 primary = m**q / (m * q + 1 - q)
@@ -68,13 +83,13 @@ u = sp.symbols("u", positive=True)
 grown = (a0**u + u * c * load) ** (1 / u)
 check("L1 rate", sp.powdenest(sp.diff(grown, load) / (c * grown ** (1 - u)), force=True) - 1)
 
-# Driving length of deep equal cracks: the crack releases the energy of the strip between them
+# L6: driving length of deep equal cracks: the crack releases the energy of the strip between them
 rate_of_energy = sp.integrate((r / B) ** (1 / n), (r, 0, r))
 stress = (r / B) ** (1 / n)
-check("crowded driving length", rate_of_energy * s / (stress * r) - n / (n + 1) * s)
+check("L6 crowded driving length", rate_of_energy * s / (stress * r) - n / (n + 1) * s)
 
 # L5: creep strain over ductility when the crack reaches depth b, constant driving length R
-R, b = sp.symbols("R b", positive=True)
+b = sp.symbols("b", positive=True)
 hours = (b - a0) * eps / (D * R**q * (sigma * r) ** q)
 check("L5 ductility drops out", sp.diff(r * hours / eps, eps))
 

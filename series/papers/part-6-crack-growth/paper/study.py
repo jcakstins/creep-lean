@@ -67,6 +67,7 @@ MODULUS, LAYER_MM = 144e3, 0.2
 STRESSES = (1 / 3, 1 / 2, 2 / 3)  # over the proof stress
 WALLS = np.geomspace(0.5, 20, 60)  # over the greatest wall for collapse
 WALL_EXAMPLES = (2.0, 4.0)
+TUBE_RADIUS = 10.5  # mean radius over the wall, for an inner radius of ten walls
 HARDENED = 1.5  # proof stress of a bulk that has hardened in service, over the new steel
 START = 0.01  # depth of the crack at the start over the wall, for the life lost by fracture
 SHARE_DEPTHS = (1.0, 1.02, 1.05, 1.1, 1.2, 1.35, 1.5, 1.75, 2.0, 2.5, 3.0, 4.0)
@@ -277,15 +278,28 @@ def fracture_results(solved: dict[Crack, Solution]) -> dict:
     strength = hard / bulk
     extra = fracture.extra_depth(strength, LAYER_MM)
     alone = solved[SINGLE[N]].driving_force
+    held = {
+        "round": fracture.held_round(TUBE_RADIUS),
+        "along": fracture.held_along(TUBE_RADIUS),
+    }
+    factors = {"wall": fracture.tube_factor} | {
+        f"wall_{name}": fracture.long_factor(length) for name, length in held.items()
+    }
 
     def limits(j: float) -> dict[str, float]:
         k = fracture.toughness_from_j(j, MODULUS)
         return {
             "j": j,
             "toughness": k,
-            "wall": fracture.wall_for_collapse(k, MODULUS, bulk),
             "wall_with_layer": fracture.wall_for_collapse(k, MODULUS, bulk, extra),
+        } | {
+            name: fracture.wall_for_collapse(k, MODULUS, bulk, factor=factor)
+            for name, factor in factors.items()
         }
+
+    def worst(name: str) -> dict[str, float]:
+        value, depth = fracture.greatest(factors[name])
+        return {"value": float(value), "depth": float(depth)}
 
     def critical(wall: float, stress: float) -> float:
         """The critical depth over the wall, for a wall given over the greatest for collapse."""
@@ -312,10 +326,18 @@ def fracture_results(solved: dict[Crack, Solution]) -> dict:
         "cautious": limits(toughness.CAUTIOUS),
         "hardened": {
             "factor": HARDENED,
-            "wall": fracture.wall_for_collapse(
-                fracture.toughness_from_j(toughness.CAUTIOUS, MODULUS), MODULUS, HARDENED * bulk
-            ),
+            **{
+                name: fracture.wall_for_collapse(
+                    fracture.toughness_from_j(toughness.CAUTIOUS, MODULUS),
+                    MODULUS,
+                    HARDENED * bulk,
+                    factor=factor,
+                )
+                for name, factor in factors.items()
+            },
         },
+        "worst": {name: worst(name) for name in factors},
+        "held": held,
         "critical": {
             "walls": WALLS.tolist(),
             "stresses": list(STRESSES),

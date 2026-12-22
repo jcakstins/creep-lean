@@ -6,11 +6,18 @@ lengths in mm and stress intensity factors in MPa·√m.
 """
 
 import math
+from collections.abc import Callable
 from functools import cache
 
 import numpy as np
 from numpy.typing import NDArray
+from scipy.interpolate import CubicSpline
 from scipy.optimize import brentq
+
+from part6.crack_fe import Crack, solve
+
+Array = NDArray[np.float64]
+Factor = Callable[[float], float]  # K over stress·√(π·depth), against the depth over the wall
 
 DYNAMIC_FACTOR = 1.5  # for a crack that runs through a brittle zone, workbook Section 6.9.3
 
@@ -36,6 +43,38 @@ def tube_factor(depth_over_wall: float) -> float:
     return float(np.interp(depth_over_wall, list(TUBE), [row[0] for row in TUBE.values()]))
 
 
+def held_round(radius: float, poisson: float = 0.3) -> float:
+    """A crack round a tube turns the wall as in a strip held straight at this distance (statement
+    F13). The mean radius and the distance are in units of the wall."""
+    return math.sqrt(radius) / (3 * (1 - poisson**2)) ** 0.25
+
+
+def held_along(radius: float) -> float:
+    """The same for a crack along the whole tube (statement F14)."""
+    return math.pi * radius / 3
+
+
+def long_crack(depth_over_wall: float, held: float) -> float:
+    """K over stress·√(π·depth) of an edge crack in a strip that is held straight at the distance
+    `held`, by finite elements for a linear material."""
+    found = solve(Crack(1.0, held / depth_over_wall, 1 / depth_over_wall, free_back=True))
+    return math.sqrt(found.driving_force / math.pi) / found.mean_stress
+
+
+@cache
+def long_factor(held: float) -> Factor:
+    """The factor of a long crack, as a smooth curve through computed depths up to 0.8."""
+    depths = np.linspace(0.05, 0.8, 16)
+    curve = CubicSpline(depths, [long_crack(float(x), held) for x in depths])
+    return lambda depth_over_wall: float(curve(depth_over_wall))
+
+
+def greatest(factor: Factor) -> tuple[float, float]:
+    """The greatest value of Y(x)·(1 - x)·√x up to 0.8 of the wall, and its depth (F10)."""
+    depths = np.linspace(0.05, 0.8, 3001)
+    return max((factor(float(x)) * (1 - x) * math.sqrt(x), float(x)) for x in depths)
+
+
 def falling_stress(depth_over_wall: float) -> list[float]:
     """K of the extra stresses 1 - u, (1 - u)² and (1 - u)³ over K of their means. Statement F1
     says that none is above 1 if the weight of the stress rises from the mouth to the tip."""
@@ -47,19 +86,38 @@ def falling_stress(depth_over_wall: float) -> list[float]:
     ]
 
 
-def _edge_crack(loaded: float, nodes: int) -> float:
-    """K over stress·√(π·depth) of an edge crack in a half-plane, with the stress on the part of
-    its depth nearest the surface only. The singular integral equation for the opening of the crack
-    is solved by Gauss-Chebyshev quadrature."""
+def _edge_equations(nodes: int) -> tuple[Array, Array, Array]:
+    """The singular integral equation for the opening of an edge crack in a half-plane, by
+    Gauss-Chebyshev quadrature: the matrix, the depths of the load and the angles of the nodes."""
     angle = (2 * np.arange(1, nodes + 1) - 1) * np.pi / (4 * nodes)
     t, x = np.meshgrid(np.cos(angle), np.cos(np.arange(1, nodes + 1) * np.pi / (2 * nodes)))
     image = -1 / (t + x) + 6 * x / (t + x) ** 2 - 4 * x**2 / (t + x) ** 3
     matrix = np.pi / (2 * nodes) * (1 / (t - x) + image)
-    stress: NDArray[np.float64] = np.where(x[:, 0] < loaded, np.pi, 0.0)
-    matrix[-1], stress[-1] = 0.0, 0.0
+    matrix[-1] = 0.0
     matrix[-1, -1] = 1.0  # no singularity at the mouth
+    return matrix, x[:, 0], angle
+
+
+def _edge_crack(loaded: float, nodes: int) -> float:
+    """K over stress·√(π·depth) of an edge crack in a half-plane, with the stress on the part of
+    its depth nearest the surface only."""
+    matrix, depth, angle = _edge_equations(nodes)
+    stress = np.where(depth < loaded, np.pi, 0.0)
+    stress[-1] = 0.0
     opening = np.linalg.solve(matrix, stress)
     return float(np.polyfit(angle[:6] ** 2, opening[:6], 2)[-1])
+
+
+def edge_weight(nodes: int = 300) -> tuple[Array, Array]:
+    """The weight of the stress in K of an edge crack over its mean, against depth over the depth
+    of the crack: what each point of the load gives, from the transposed equations."""
+    matrix, depth, angle = _edge_equations(nodes)
+    tip = np.zeros(nodes)
+    tip[:6] = np.linalg.pinv(np.vander(angle[:6] ** 2, 3))[-1]  # K from the opening near the tip
+    parts = np.linalg.solve(matrix.T, tip)[:-1]
+    width = np.pi / (2 * nodes) * np.sin(np.arange(1, nodes) * np.pi / (2 * nodes))
+    x, weight = depth[-2::-1], (parts / width / parts.sum())[::-1]
+    return x[x < 0.99], weight[x < 0.99]  # nearer the tip the fit for K shows in the weight
 
 
 @cache
@@ -76,23 +134,33 @@ def extra_depth(strength: float, layer: float) -> float:
 
 
 def toughness_needed(
-    depth: float, wall: float, stress: float, modulus: float, proof: float, extra: float = 0.0
+    depth: float,
+    wall: float,
+    stress: float,
+    modulus: float,
+    proof: float,
+    extra: float = 0.0,
+    factor: Factor = tube_factor,
 ) -> float:
     """The toughness for which the point of a crack in a tube lies on the assessment curve. The
     limit load is that of the ligament. `extra` is the extra depth of a strong layer."""
     ratio = stress / (proof * (1 - depth / wall))
     root = math.sqrt(math.pi * depth * 1e-3)
-    intensity = tube_factor(depth / wall) * stress * root * (1 + extra / depth)
+    intensity = factor(depth / wall) * stress * root * (1 + extra / depth)
     return intensity / assessment_curve(ratio, modulus, proof)
 
 
-def toughness_for_collapse(wall: float, modulus: float, proof: float, extra: float = 0.0) -> float:
+def toughness_for_collapse(
+    wall: float, modulus: float, proof: float, extra: float = 0.0, factor: Factor = tube_factor
+) -> float:
     """The toughness above which the ligament collapses first, whatever the stress. The worst
     stress for a given depth is the one at which the ligament yields. Depths run from the larger of
     the extra depth and a tenth of the wall to 0.8 of the wall, the end of the table."""
     depths = np.linspace(max(extra, 0.1 * wall), 0.8 * wall, 701)
     return max(
-        toughness_needed(float(a), wall, proof * (1 - float(a) / wall), modulus, proof, extra)
+        toughness_needed(
+            float(a), wall, proof * (1 - float(a) / wall), modulus, proof, extra, factor
+        )
         for a in depths
     )
 
@@ -102,13 +170,15 @@ def toughness_from_j(j: float, modulus: float, poisson: float = 0.3) -> float:
     return math.sqrt(modulus * j * 1e-3 / (1 - poisson**2))
 
 
-def wall_for_collapse(toughness: float, modulus: float, proof: float, extra: float = 0.0) -> float:
+def wall_for_collapse(
+    toughness: float, modulus: float, proof: float, extra: float = 0.0, factor: Factor = tube_factor
+) -> float:
     """The greatest wall in which the ligament collapses before fracture, whatever the stress."""
 
     def excess(wall: float) -> float:
-        return toughness_for_collapse(wall, modulus, proof, extra) - toughness
+        return toughness_for_collapse(wall, modulus, proof, extra, factor) - toughness
 
-    guess = 10 * (toughness / toughness_for_collapse(10.0, modulus, proof)) ** 2
+    guess = 10 * (toughness / toughness_for_collapse(10.0, modulus, proof, 0.0, factor)) ** 2
     return guess if extra == 0 else float(brentq(excess, 2 * extra, guess, xtol=1e-6))
 
 

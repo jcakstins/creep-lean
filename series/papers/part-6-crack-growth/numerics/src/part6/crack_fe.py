@@ -6,8 +6,9 @@ incompressible. The crack runs from the free surface `x = 0` to `x = depth` on t
 `y = 0`. That plane and `y = height` are planes of mirror symmetry, so the model is one cell of
 a row of equal parallel cracks spaced `2·height` apart; a large height gives a single crack.
 With a `neighbour` on `y = height`, cracks of two depths alternate, spaced `height` apart.
-The plane `x = width` is a third plane of symmetry. The section is stretched in `y` at the unit
-strain rate.
+The plane `x = width` is a third plane of symmetry. With `free_back` it is instead the free back
+face of a wall, which the plane `y = height` keeps from rotating. The section is stretched in `y`
+at the unit strain rate.
 
 Everything is normalised: the depth is 1, and the bulk material has the stress 1 at an
 equivalent strain rate of 1. A layer `0 < x < layer` creeps by the same power law and is
@@ -42,6 +43,7 @@ class Crack(NamedTuple):
     layer: float = 0.0
     strength: float = 1.0
     neighbour: float = 0.0  # depth of a second crack, on the plane y = height
+    free_back: bool = False  # the plane x = width is a free surface
 
 
 class Solution(NamedTuple):
@@ -146,7 +148,7 @@ def _solve(crack: Crack, mesh: _Mesh) -> Array:
     fixed[1::2] = ((mesh.py == crack.height) & (mesh.px >= crack.neighbour)) | (
         (mesh.py == 0) & (mesh.px >= 1.0)
     )
-    fixed[0::2] = mesh.px == crack.width
+    fixed[0::2] = (mesh.px == crack.width) & ((not crack.free_back) | (mesh.py == crack.height))
     free = np.flatnonzero(~fixed)
     rows = np.repeat(mesh.dofs, 16, axis=1).ravel()
     cols = np.tile(mesh.dofs, (1, 16)).ravel()

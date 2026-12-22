@@ -1554,8 +1554,10 @@
         "j": 549,
         "source": "huang1995",
         "toughness": 294.74518702554803,
+        "wall_with_layer": 1033.014876380306,
         "wall": 1034.5270430723094,
-        "wall_with_layer": 1033.014876380306
+        "wall_round": 559.8152039700675,
+        "wall_along": 204.1171028822804
       },
       {
         "material": "Type 316 pipe",
@@ -1564,8 +1566,10 @@
         "j": 395,
         "source": "huang1995",
         "toughness": 250.0109887694829,
+        "wall_with_layer": 742.8186886567272,
         "wall": 744.3318433762515,
-        "wall_with_layer": 742.8186886567272
+        "wall_round": 402.78143090742554,
+        "wall_along": 146.8602106347919
       },
       {
         "material": "16-8-2 weld",
@@ -1574,8 +1578,10 @@
         "j": 114,
         "source": "huang1995",
         "toughness": 134.31143078517346,
+        "wall_with_layer": 213.30331150800762,
         "wall": 214.819823151627,
-        "wall_with_layer": 213.30331150800762
+        "wall_round": 116.24578005935824,
+        "wall_along": 42.384972183205775
       },
       {
         "material": "Type 308 weld",
@@ -1584,8 +1590,10 @@
         "j": 103,
         "source": "huang1995",
         "toughness": 127.66714964665381,
+        "wall_with_layer": 192.57441884279066,
         "wall": 194.0915946019086,
-        "wall_with_layer": 192.57441884279066
+        "wall_round": 105.02908198345526,
+        "wall_along": 38.29519416552802
       },
       {
         "material": "Type 316H header",
@@ -1594,8 +1602,10 @@
         "j": 250,
         "source": "mehmanparast2018",
         "toughness": 198.89806323953877,
+        "wall_with_layer": 469.5817728953185,
         "wall": 471.0961034026909,
-        "wall_with_layer": 469.5817728953185
+        "wall_round": 254.9249562705225,
+        "wall_along": 92.94950040176704
       },
       {
         "material": "Type 316H header",
@@ -1604,8 +1614,10 @@
         "j": 160,
         "source": "mehmanparast2018",
         "toughness": 159.118450591631,
+        "wall_with_layer": 299.9860345126204,
         "wall": 301.5015061777221,
-        "wall_with_layer": 299.9860345126204
+        "wall_round": 163.15197201313435,
+        "wall_along": 59.487680257130876
       },
       {
         "material": "Type 316H header",
@@ -1614,19 +1626,43 @@
         "j": 30,
         "source": "mehmanparast2018",
         "toughness": 68.90031021158575,
+        "wall_with_layer": 55.001121614034375,
         "wall": 56.5315324083229,
-        "wall_with_layer": 55.001121614034375
+        "wall_round": 30.5909947524627,
+        "wall_along": 11.153940048212046
       }
     ],
     "cautious": {
       "j": 15.0,
       "toughness": 48.71987657646901,
+      "wall_with_layer": 26.71555822271741,
       "wall": 28.26576620416145,
-      "wall_with_layer": 26.71555822271741
+      "wall_round": 15.295497376231353,
+      "wall_along": 5.576970024106023
     },
     "hardened": {
       "factor": 1.5,
-      "wall": 13.959898707294256
+      "wall": 13.959898707294256,
+      "wall_round": 7.554141377509821,
+      "wall_along": 2.7543543687372014
+    },
+    "worst": {
+      "wall": {
+        "value": 0.48323278577587564,
+        "depth": 0.45775
+      },
+      "wall_round": {
+        "value": 0.6569084777480982,
+        "depth": 0.55625
+      },
+      "wall_along": {
+        "value": 1.0878979476674517,
+        "depth": 0.7195
+      }
+    },
+    "held": {
+      "round": 2.5208905357080513,
+      "along": 10.995574287564276
     },
     "critical": {
       "walls": [
