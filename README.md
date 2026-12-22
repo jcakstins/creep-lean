@@ -16,9 +16,6 @@ found in the sources read, and may already be known.
 
 ## The papers
 
-The latest note is the place to start: it gives the results in a few pages, with the evidence
-behind each and a link to each paper.
-
 <!-- index: written by tools/papers.py -->
 | | Title | Question | Builds on | Status |
 |---|---|---|---|---|
@@ -28,14 +25,11 @@ behind each and a link to each paper.
 | [Part IV](series/papers/part-4-cylinder-damage) | [Creep damage in a carburised cylinder](series/papers/part-4-cylinder-damage/part-4-cylinder-damage.pdf) | What changes when the layer is on a pressurised tube, where the stress is multiaxial? | I, II, III | Finished |
 | [Part V](series/papers/part-5-cyclic-dwell) | [A carburised layer under cyclic loading with dwells](series/papers/part-5-cyclic-dwell/part-5-cyclic-dwell.pdf) | How do the layer and the bulk share creep strain when the load is cycled with dwells? | I, II | Finished |
 | [Part VI](series/papers/part-6-crack-growth) | [Creep crack growth under varying load](series/papers/part-6-crack-growth/part-6-crack-growth.pdf) | How deep does a creep crack grow when load, material and neighbouring cracks vary? | I, II, III | In progress |
-
-| Note | Date |
-|---|---|
-| [Parts 1 to 5](series/notes/2026-12-21-parts-1-to-5/research-note.pdf) | 2026-12-21 |
 <!-- end of index -->
 
-Each paper is a folder with its proofs, its numerical study and its text.
+Each paper is a folder with its proofs, its numerical study and its text. The README in the
+folder gives the key results: the main equations, what supports them and their limits.
 [`series/`](series/README.md) says how they are organised and how to rerun everything.
 
-`papers/topic1-elastic-follow-up/` holds the PDF of Part I at the address that the note of
-December 2026 links to. It is the same file as the one in `series/`.
+`papers/topic1-elastic-follow-up/` holds the PDF of Part I at its earlier address, so that old
+links still open. It is the same file as the one in `series/`.

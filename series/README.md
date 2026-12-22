@@ -5,13 +5,12 @@ Every paper is a project of its own in `papers/`, and all of them have the same 
 ```
 papers/part-N-name/
     part-N-name.pdf      the paper
-    README.md            what it claims, and what is where
+    README.md            the key results with their equations and limits, and what is where
     paper.toml           title, question, status
     lean/                definitions, theorems and proofs: the Lean library PartN
     numerics/            the Python package partN, its tests, and the computer algebra
     paper/               the text, the numerical study and its results
     statements.md        every numbered statement as Lean has it (generated)
-notes/DATE-name/         research notes, each a snapshot of its date
 kit/vN/                  what the papers have in common: numbering, wording, page layout
 template/                what a new paper starts from
 tools/                   papers.py and statements.py, the commands below

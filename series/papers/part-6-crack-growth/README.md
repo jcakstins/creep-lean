@@ -1,34 +1,125 @@
 # Part VI: Creep crack growth under varying load
 
-One crack grows at a rate set by `C*` and by the creep ductility at its depth. The load may
-change with time, the material with depth, and neighbouring cracks may shield it.
+**Question.** How deep does a creep crack grow when load, material and neighbouring cracks vary?
 
-- **The load history and the depth separate** (proved in Lean). The depth follows one number, the
-  growth load, whatever the history, the ductility profile and the crack geometry.
-- **A bound for a relaxation dwell without a creep law** (proved in Lean).
-  It needs the start stress, the modulus, the follow-up factor and the dwell time.
-- **When a crack slows and when it stops** (proved in Lean). A more ductile material at depth slows a
-  crack. Only a growth rate that falls to zero stops it.
-- **Close neighbours take over from depth** (computed by finite elements). Cracks closer than about
-  eight depths have a `C*` set by their spacing.
-- **Carburised Type 316H** (compared with 23 published tests). In the thicker layers the deepest
-  cracks lie on a straight line against growth load that starts at 0.10 mm. A brittle layer and
-  close neighbours together explain it, and neither does alone. The predicted depths are 0.9 to
-  3.8 times the measured ones. No constant was fitted, but the bulk ductility was chosen between
-  two published values after both had been tried.
-- **The end of growth** (proved in Lean, with the methods of the SINTAP/FITNET procedure). The
-  critical depth matters less to the life than the start of growth. In a wall thinner than a limit
-  that is in proportion to the toughness, the ligament collapses before the crack fractures. With
-  half of the lowest toughness found for crept Type 316H the limit is 28 mm for a crack ten times as
-  long as deep and 5.6 mm for a crack along the whole tube. If the steel has hardened by half, the
-  two are 14 and 2.8 mm. No measured toughness of Type 316H at 550 °C was found.
-- **Fracture with a stronger layer** (proved in Lean, compared with finite elements). Once a crack
-  has crossed the layer, the layer acts on `K` like a small extra depth and adds nothing to the
-  limit load. An assessment with bulk properties and this depth is safe, and the toughness of the
-  layer is not needed.
-- **38 numbered statements, all proved in Lean 4** (G0 to G8, W1 to W8, L1 to L6, F1 to F14).
+**Model.** A crack of depth $a$ grows at a rate set by $C^\ast$ and by the creep ductility $\varepsilon_f$ at
+its tip. $C^\ast$ is the creep power $p = \sigma\dot\varepsilon$ at the place of the crack times a driving
+length $R$, which holds the geometry:
+
+```math
+C^* = p(t)\,R(a), \qquad \dot a = \frac{D\,(C^*)^q}{\varepsilon_f(a)}
+```
+
+Fracture is judged with the SINTAP/FITNET procedure.
+
+## Key results
+
+### 1. The load history enters the depth through one number
+
+Put $g(a) = D R(a)^q/\varepsilon_f(a)$ for the geometry and the material, and call $\Lambda$ the growth
+load. Then
+
+```math
+\Lambda(t) = \int_0^t p^q\,d\tau, \qquad \int_{a_0}^{a(t)} \frac{dx}{g(x)} = \Lambda(t)
+```
+
+This holds for any history and any profile of ductility through the depth.
+
+**Evidence.** Proved in Lean.
+
+### 2. A bound for a relaxation dwell that needs no creep law
+
+A dwell of length $T$ starts at the stress $\sigma_0$ and relaxes with the follow-up factor $Z$. Then
+
+```math
+\Lambda \le \left(\frac{Z\sigma_0^2}{2E}\right)^{q} T^{\,1-q}
+```
+
+For a published creep law of Type 316H the bound is two to three times too high. The transient at the
+crack tip after an elastic start adds a term of like size, which also has a bound. For Norton creep the
+growth is greatest at one relaxation ratio, so the fastest-creeping cast is not always the worst.
+
+**Evidence.** Proved in Lean. The comparison with the published creep law is computed.
+
+### 3. More ductile material at depth slows a crack and does not stop it
+
+Only a growth rate that falls to zero stops a crack. A step in ductility at the edge of a layer does not.
+
+**Evidence.** Proved in Lean. In 18 of 23 published tests the deepest crack had passed the layer.
+
+### 4. Close neighbours take over from depth
+
+For equal cracks at the spacing $s$, with the creep exponent $n$,
+
+```math
+R \approx \min\left(3.95\,n^{0.46}\,a,\ \ \frac{n}{n+1}\,s\right)
+```
+
+Cracks closer than about eight depths have a $C^\ast$ set by their spacing. Growth measured on a test piece
+with many cracks can therefore understate the growth of one crack in a component. At the spacings of the
+tests, a crack 0.2 mm deep and alone would grow 2.5 to 4.6 times faster.
+
+**Evidence.** Computed with finite elements. The limit for close cracks follows from an energy
+argument.
+
+### 5. Carburised Type 316H, against 23 published tests
+
+In the 0.14 mm layers the depth of the deepest cracks rises in a straight line with the growth load, from
+0.10 mm. A brittle layer and close neighbours together explain this, and neither does alone. The
+predicted depths are 0.9 to 3.8 times the measured ones.
+
+**Evidence.** Compared with tests. No constant was fitted, but the bulk ductility was chosen from two
+published values after both had been tried. The mean crack is not predicted.
+
+### 6. The end of growth matters less than its start
+
+If the growth function $g$ does not fall with depth, the share of the life beyond a given depth is at
+most its share of the length. In a wall no thicker than
+
+```math
+T^* = \frac1\pi\left(\frac{f(1)\,K_\mathrm{mat}}{m\,\sigma_y}\right)^{2}
+```
+
+the ligament collapses before the crack fractures, and the toughness has no part in the life. Here
+$f(1)$ is the assessment curve at collapse, $\sigma_y$ the proof stress and $m$ a number set by the
+geometry. With half of the lowest toughness found for crept Type 316H:
+
+| Crack | Limit $T^\ast$ | If the steel has hardened by half |
+|---|---|---|
+| Ten times as long as deep | 28 mm | 14 mm |
+| Along the whole tube | 5.6 mm | 2.8 mm |
+
+**Evidence.** Proved in Lean. The thicknesses are computed. The toughness was measured at room
+temperature. How far it falls up to 550 °C was not found.
+
+### 7. Fracture with a stronger layer can be assessed with bulk properties
+
+Let a layer of depth $t_L$ carry $M$ times the stress of the bulk. Once a crack has crossed it, the layer
+acts on the stress intensity factor like a small extra depth:
+
+```math
+K \le Y\sigma\sqrt{\pi a_e}, \qquad a_e = \frac{(a+\delta)^2}{a}, \qquad \delta = V\,(M-1)\,t_L
+```
+
+Here $Y$ is the geometry factor and $V$ the factor for plasticity. The layer no longer adds to the limit
+load. An assessment with bulk properties and the depth $a_e$ is then safe. A crack inside the layer is
+taken to be as deep as the layer, so the toughness of the layer is not needed.
+
+**Evidence.** Proved in Lean, and compared with finite elements.
+
+## Limits
+
+- The growth constants are for a wide range of metals in plane stress. The finite elements are for plane
+  strain.
+- The cracks are a few grains deep at most, which is small for $C^\ast$.
+- Every crack is given a depth of 0.02 mm at time zero. The time to form it is not modelled.
+- Fatigue growth is left out. The tests were in air and not in carbon dioxide.
+- R5, R6 and RCC-MR were not available. Some of these results may already be known there.
 
 ## In this folder
+
+This part has **38 numbered statements, all proved in Lean 4** (G0 to G8, W1 to W8, L1 to L6, F1 to F14). Each depends only on Lean's three
+standard axioms.
 
 | Path | What it is |
 |---|---|

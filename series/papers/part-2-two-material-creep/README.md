@@ -1,25 +1,71 @@
 # Part II: Stress redistribution in two-material creep
 
-The model is bars in parallel that share a load and one
-strain, each with its own modulus and creep law, in the time before their steady state.
+**Question.** How far does redistribution take the creep strain of each material from its steady
+state?
 
-- **Claimed** (proved in Lean; not found in the sources read). At every instant the creep
-  strain of each bar, the total strain and every stress stay within the spread of the elastic
-  over-strains at the start, for any creep law that does not decrease with stress, any start
-  and any number of bars. For the bar that sheds load, the single-point relaxation equation
-  with primary load is an upper bound on stress and damage.
-- **Compared.** The classical energy theorems bound the deflection of a whole body and are
-  tighter in some cases; the paper says where. The bounds here are for each bar, in the
-  maximum norm, by a comparison argument.
-- **Known, cited and not re-derived.** The steady state, the reduction of two bars to one
-  relaxation equation, the relaxation equation with primary load, and that a uniform layer
-  is a simplification.
-- **In appendices.** The published creep tests on pre-carburised Type 316H read through the
-  model, with the caveats on that reading.
-- **41 numbered statements, all proved in Lean 4**, each depending only on Lean's three
-  standard axioms.
+**Model.** Bars in parallel share a constant load $P$ and one total strain $\varepsilon$. Bar $i$ has
+its own modulus $E_i$, area fraction $\varphi_i$, stress $\sigma_i$, creep strain $c_i$, creep law
+$f_i$ and fixed mismatch strain $m_i$. A carburised layer on its substrate is two such bars. A graded
+layer is many.
+
+```math
+\frac{\sigma_i}{E_i} + c_i + m_i = \varepsilon, \qquad
+\sum_i \varphi_i \sigma_i = P, \qquad \dot c_i = f_i(\sigma_i)
+```
+
+## Key results
+
+### 1. The creep strain of each bar stays within a fixed distance of its steady-state line
+
+In the steady state the stresses are $\sigma_i^\ast$ and the common creep rate is $\dot\varepsilon^\ast$. Let
+$q_i = (\sigma_i(0) - \sigma_i^\ast)/E_i$ be the elastic over-strain of bar $i$ at the start, with
+$q_\mathrm{max}$ and $q_\mathrm{min}$ the largest and smallest of them. Then at every time $t$
+
+```math
+q_i - q_\mathrm{max} \;\le\; c_i(t) - \dot\varepsilon^* t \;\le\; q_i - q_\mathrm{min}, \qquad
+\left|\sigma_i(t) - \sigma_i^*\right| \le E_i\,(q_\mathrm{max} - q_\mathrm{min})
+```
+
+This holds for any creep law that does not decrease with stress, any starting stresses and any number
+of bars, if a steady state exists. For the published tests on carburised Type 316H, with layer
+properties inferred from those tests, the creep strain of the layer stays within −0.05 to +0.2 %
+strain of its steady-state line.
+
+It is a standard estimate that redistribution adds about an elastic strain. This is an exact bound of
+that kind for each bar. The classical energy theorems bound the deflection of the whole body and are
+tighter in some cases. For two bars the result adds little.
+
+**Evidence.** Proved in Lean, and so is the comparison with the energy bounds. The numbers for the
+tests are computed.
+
+### 2. The single-point relaxation equation is an upper bound for the bar that sheds load
+
+Let bar 2 start above its steady-state stress $\sigma_2^\ast$. Solve the relaxation equation of one point
+with the follow-up factor $Z = 1 + \varphi_2 E_2/(\varphi_1 E_1)$ and the primary stress $\sigma_2^\ast$:
+
+```math
+\dot\sigma_R = -\frac{E_2}{Z}\left[f_2(\sigma_R) - f_2(\sigma_2^*)\right], \qquad
+\sigma_R(0) = \sigma_2(0)
+```
+
+Then $\sigma_2(t) \le \sigma_R(t)$ throughout, whatever the creep law of bar 1. The creep strain and
+the damage of bar 2 are bounded in the same way.
+
+**Evidence.** Proved in Lean.
+
+## Limits
+
+- Constant load only. The concern with carburisation in assessment is cyclic loading, which
+  [Part V](../part-5-cyclic-dwell) treats.
+- Uniaxial bars, creep laws that depend on stress alone, and no cracks.
+- The layers of the tests were carburised in the laboratory before loading. Most conditions were
+  tested once.
+- R5, R6 and several classical papers on bounds were not available. Both results may already be known.
 
 ## In this folder
+
+This part has **41 numbered statements, all proved in Lean 4**. Each depends only on Lean's three
+standard axioms.
 
 | Path | What it is |
 |---|---|
