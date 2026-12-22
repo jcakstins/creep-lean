@@ -5,7 +5,188 @@ and regenerate. Each entry is the statement's description and its exact Lean
 signature. Definitions that are not in this paper's `lean/` folder come from the
 earlier parts.
 
-22 of 22 numbered statements are machine-checked.
+41 of 41 numbered statements are machine-checked.
+
+## `lean/Part2/Approach.lean`
+
+### R0: `comparison_principle` (proved)
+
+**R0 (comparison principle).** Statement `O1` of Part 1. Let `u` and `v` be continuous on
+`[a, b]` with right derivatives on `[a, b)`. If `u(a) ≤ v(a)`, and `u' ≤ v'` at every instant at
+which `u > v`, then `u ≤ v` on `[a, b]`.
+
+```lean
+theorem comparison_principle {u v u' v' : ℝ → ℝ} {a b : ℝ}
+    (hu : ContinuousOn u (Icc a b)) (hu' : ∀ t ∈ Ico a b, HasDerivWithinAt u (u' t) (Ici t) t)
+    (hv : ContinuousOn v (Icc a b)) (hv' : ∀ t ∈ Ico a b, HasDerivWithinAt v (v' t) (Ici t) t)
+    (h0 : u a ≤ v a) (hcross : ∀ t ∈ Ico a b, v t < u t → u' t ≤ v' t) :
+    ∀ t ∈ Icc a b, u t ≤ v t
+```
+
+### S2a: `twoBar_allowance` (proved)
+
+**S2a (one allowance for both bars).** Under the conditions of `S2` neither creep strain is
+further from the steady-state line than `a* = Z·(σ₂(0) − s*)/E₂`, at any instant.
+
+```lean
+theorem twoBar_allowance (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂)
+    (hf₁ : Monotone f₁) (hf₂ : Monotone f₂)
+    (hss : redistLaw φ₁ φ₂ f₁ f₂ P sstar = 0) (hstart : sstar ≤ startStress E₁ E₂ φ₁ φ₂ P m)
+    (h : IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂) :
+    ∀ t ∈ Icc 0 T,
+      |c₁ t - f₂ sstar * t| ≤
+          followUp E₁ E₂ φ₁ φ₂ / E₂ * (startStress E₁ E₂ φ₁ φ₂ P m - sstar) ∧
+        |c₂ t - f₂ sstar * t| ≤
+          followUp E₁ E₂ φ₁ φ₂ / E₂ * (startStress E₁ E₂ φ₁ φ₂ P m - sstar)
+```
+
+### S2b: `twoBar_time_to_strain` (proved)
+
+**S2b (what the allowance does to a time).** Under the conditions of `S2` let the bar that
+sheds stress reach the creep strain `e > 0` at the instant `t`. The steady-state calculation gives
+the time `e/ε̇*`. The true time is at least `1 − a*/e` of it.
+
+```lean
+theorem twoBar_time_to_strain (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂)
+    (hf₁ : Monotone f₁) (hf₂ : Monotone f₂)
+    (hss : redistLaw φ₁ φ₂ f₁ f₂ P sstar = 0) (hstart : sstar ≤ startStress E₁ E₂ φ₁ φ₂ P m)
+    (h : IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂)
+    {t e : ℝ} (ht : t ∈ Icc 0 T) (he : 0 < e) (hreach : c₂ t = e) :
+    1 - followUp E₁ E₂ φ₁ φ₂ / E₂ * (startStress E₁ E₂ φ₁ φ₂ P m - sstar) / e ≤
+      t / (e / f₂ sstar)
+```
+
+### N6: `nortonSteady_strength` (proved)
+
+**N6 (steady state in creep strengths).** With the creep strengths `κᵢ = Aᵢ^(−1/n)` and their
+ratio `ρ = κ₂/κ₁`, the steady state of `N1` is `s₁ = P/(φ₁ + φ₂·ρ)` and `s₂ = ρ·s₁`.
+
+```lean
+theorem nortonSteady_strength {φ₁ φ₂ A₁ A₂ n P : ℝ} (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂)
+    (hA₁ : 0 < A₁) (hA₂ : 0 < A₂) :
+    partnerStress φ₁ φ₂ P (nortonSteady φ₁ φ₂ A₁ A₂ n P) =
+        P / (φ₁ + φ₂ * (A₂ ^ (-(1 / n)) / A₁ ^ (-(1 / n)))) ∧
+      nortonSteady φ₁ φ₂ A₁ A₂ n P = A₂ ^ (-(1 / n)) / A₁ ^ (-(1 / n)) *
+        partnerStress φ₁ φ₂ P (nortonSteady φ₁ φ₂ A₁ A₂ n P)
+```
+
+### N7: `redistLaw_norton_slope` (proved)
+
+**N7 (slope of the redistribution law).** At the steady state `s₁`, `s₂` of Norton creep with
+a common exponent, where both bars creep at the rate `r`, the redistribution law has the slope
+`n·r·P/(φ₁·s₁·s₂)`.
+
+```lean
+theorem redistLaw_norton_slope {φ₁ φ₂ A₁ A₂ n P s₁ s₂ r : ℝ} (hφ₁ : 0 < φ₁) (hs₁ : 0 < s₁)
+    (hs₂ : 0 < s₂) (hpart : partnerStress φ₁ φ₂ P s₂ = s₁) (hr₁ : norton A₁ n s₁ = r)
+    (hr₂ : norton A₂ n s₂ = r) :
+    HasDerivAt (redistLaw φ₁ φ₂ (norton A₁ n) (norton A₂ n) P) (n * r * P / (φ₁ * s₁ * s₂))
+      s₂
+```
+
+### N8: `twoBar_norton_timeConstant` (proved)
+
+**N8 (time constant).** Let both bars creep by Norton's law with one exponent under a tensile
+load, for all time, and let bar 2 start above its steady-state stress `s₂`. Then
+`−ln(σ₂(t) − s₂)/t → 1/τ`, that is, the stress approaches the steady state as `e^(−t/τ)`, with
+
+    ε̇*·τ = (φ₁/E₂ + φ₂/E₁)·s₁·s₂/(n·P).
+
+`N8a` is the same for a start on either side.
+
+```lean
+theorem twoBar_norton_timeConstant {E₁ E₂ φ₁ φ₂ A₁ A₂ n P m : ℝ} {σ₁ σ₂ c₁ c₂ : ℝ → ℝ}
+    (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hA₁ : 0 < A₁) (hA₂ : 0 < A₂)
+    (hn : 0 < n) (hP : 0 < P)
+    (hstart : nortonSteady φ₁ φ₂ A₁ A₂ n P < startStress E₁ E₂ φ₁ φ₂ P m)
+    (h : ∀ T, IsTwoBar E₁ E₂ φ₁ φ₂ (norton A₁ n) (norton A₂ n) P m T σ₁ σ₂ c₁ c₂) :
+    Tendsto (fun t => -Real.log (σ₂ t - nortonSteady φ₁ φ₂ A₁ A₂ n P) / t) atTop
+      (𝓝 (1 / timeConstant E₁ E₂ φ₁ φ₂ n P
+        (partnerStress φ₁ φ₂ P (nortonSteady φ₁ φ₂ A₁ A₂ n P)) (nortonSteady φ₁ φ₂ A₁ A₂ n P)
+        (norton A₂ n (nortonSteady φ₁ φ₂ A₁ A₂ n P))))
+```
+
+### N8a: `twoBar_norton_timeConstant_abs` (proved)
+
+**N8a (time constant, a start on either side).** As `N8`, for any start that is not the steady
+state: `−ln|σ₂(t) − s₂|/t → 1/τ`. When bar 2 starts below, bar 1 starts above its own steady
+state, and `τ` is symmetric in the two bars.
+
+```lean
+theorem twoBar_norton_timeConstant_abs {E₁ E₂ φ₁ φ₂ A₁ A₂ n P m : ℝ} {σ₁ σ₂ c₁ c₂ : ℝ → ℝ}
+    (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hA₁ : 0 < A₁) (hA₂ : 0 < A₂)
+    (hn : 0 < n) (hP : 0 < P)
+    (hstart : nortonSteady φ₁ φ₂ A₁ A₂ n P ≠ startStress E₁ E₂ φ₁ φ₂ P m)
+    (h : ∀ T, IsTwoBar E₁ E₂ φ₁ φ₂ (norton A₁ n) (norton A₂ n) P m T σ₁ σ₂ c₁ c₂) :
+    Tendsto (fun t => -Real.log |σ₂ t - nortonSteady φ₁ φ₂ A₁ A₂ n P| / t) atTop
+      (𝓝 (1 / timeConstant E₁ E₂ φ₁ φ₂ n P
+        (partnerStress φ₁ φ₂ P (nortonSteady φ₁ φ₂ A₁ A₂ n P)) (nortonSteady φ₁ φ₂ A₁ A₂ n P)
+        (norton A₂ n (nortonSteady φ₁ φ₂ A₁ A₂ n P))))
+```
+
+### N9: `twoBar_zero_load_damage_strictAnti` (proved)
+
+**N9 (no load: the damage of bar 2 falls as the partner creeps faster).** Under the
+conditions of `N5` let the exponents satisfy `n·(1 − n₁) + m₁ > 0`, so that the damage rate rises
+with stress. Of two structures that differ only in the creep coefficient of bar 1, the one with
+the larger coefficient has the smaller damage in bar 2: its stress in bar 2 is the lower one at
+every instant after the start.
+
+```lean
+theorem twoBar_zero_load_damage_strictAnti {E₁ E₂ φ₁ φ₂ A₁ B₁ A₂ n m T C n₁ m₁ : ℝ}
+    {σ₁ σ₂ c₁ c₂ τ₁ τ₂ d₁ d₂ : ℝ → ℝ}
+    (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hA₁ : 0 ≤ A₁) (hAB : A₁ < B₁)
+    (hA₂ : 0 < A₂) (hn : 1 < n) (hC : 0 < C) (hp : 0 < n * (1 - n₁) + m₁) (hT : 0 < T)
+    (hstart : 0 < startStress E₁ E₂ φ₁ φ₂ 0 m)
+    (h : IsTwoBar E₁ E₂ φ₁ φ₂ (norton A₁ n) (norton A₂ n) 0 m T σ₁ σ₂ c₁ c₂)
+    (h' : IsTwoBar E₁ E₂ φ₁ φ₂ (norton B₁ n) (norton A₂ n) 0 m T τ₁ τ₂ d₁ d₂) :
+    dwellDamage (smde C n₁ m₁) (norton A₂ n) τ₂ T <
+      dwellDamage (smde C n₁ m₁) (norton A₂ n) σ₂ T
+```
+
+### L1: `layer_rate_reduction` (proved)
+
+**L1 (reduction of the creep rate by a layer).** In the steady state of `N1` the two bars
+creep more slowly than bar 1 alone under the same mean stress `P`, by the factor
+`(φ₁ + φ₂·ρ)ⁿ` with `ρ = κ₂/κ₁`.
+
+```lean
+theorem layer_rate_reduction {φ₁ φ₂ A₁ A₂ n P : ℝ} (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hA₁ : 0 < A₁)
+    (hA₂ : 0 < A₂) (hn : 0 < n) (hP : 0 ≤ P) :
+    norton A₁ n P = (φ₁ + φ₂ * (A₂ ^ (-(1 / n)) / A₁ ^ (-(1 / n)))) ^ n *
+      norton A₂ n (nortonSteady φ₁ φ₂ A₁ A₂ n P)
+```
+
+### L2: `layer_allowance` (proved)
+
+**L2 (allowance of a layer).** Let the layer (bar 2) carry `τ` times the stress of the bulk at
+the start of the dwell and `ρ` times that stress in the steady state. By equilibrium its stresses
+are `τ·P/(φ₁ + φ₂·τ)` and `ρ·P/(φ₁ + φ₂·ρ)`, and the allowance of `S2a` is
+
+    a* = Z·P·φ₁·(τ − ρ)/(E₂·(φ₁ + φ₂·τ)·(φ₁ + φ₂·ρ)),
+
+which has the sign of `τ − ρ`.
+
+```lean
+theorem layer_allowance {E₁ E₂ φ₁ φ₂ P τ ρ b₀ b l₀ l : ℝ} (hE₂ : 0 < E₂)
+    (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hτ : 0 < τ) (hρ : 0 < ρ)
+    (h₀ : φ₁ * b₀ + φ₂ * l₀ = P) (hl₀ : l₀ = τ * b₀)
+    (hs : φ₁ * b + φ₂ * l = P) (hl : l = ρ * b) :
+    b₀ = P / (φ₁ + φ₂ * τ) ∧ b = P / (φ₁ + φ₂ * ρ) ∧
+      followUp E₁ E₂ φ₁ φ₂ / E₂ * (l₀ - l) = followUp E₁ E₂ φ₁ φ₂ * P * φ₁ * (τ - ρ) /
+        (E₂ * (φ₁ + φ₂ * τ) * (φ₁ + φ₂ * ρ))
+```
+
+### L3: `thin_layer_allowance` (proved)
+
+**L3 (allowance of a thin layer).** As the share `x` of the layer tends to zero, with the
+share `1 − x` for the bulk, the allowance of `L2` tends to `P·(τ − ρ)/E₂`.
+
+```lean
+theorem thin_layer_allowance {E₁ E₂ P τ ρ : ℝ} (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) :
+    Tendsto (fun x => followUp E₁ E₂ (1 - x) x * P * (1 - x) * (τ - ρ) /
+      (E₂ * (1 - x + x * τ) * (1 - x + x * ρ))) (𝓝 0) (𝓝 (P * (τ - ρ) / E₂))
+```
 
 ## `lean/Part2/Bars.lean`
 
@@ -80,6 +261,120 @@ theorem nortonBars_steady {ι : Type*} [Fintype ι] [Nonempty ι] {φ A : ι →
     (∑ i, φ i * (P * A i ^ (-(1 / n)) / ∑ j, φ j * A j ^ (-(1 / n))) = P) ∧
       ∀ i, norton (A i) n (P * A i ^ (-(1 / n)) / ∑ j, φ j * A j ^ (-(1 / n))) =
         (P / ∑ j, φ j * A j ^ (-(1 / n))) ^ n
+```
+
+## `lean/Part2/Energy.lean`
+
+### M5: `IsTwoBar.isBars` (proved)
+
+**M5 (two bars are a case of many).** A two-bar structure is a structure of many bars with two
+members, whose mismatch strains are `0` and `m`.
+
+```lean
+theorem IsTwoBar.isBars (h : IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂) :
+    IsBars ![E₁, E₂] ![φ₁, φ₂] ![f₁, f₂] P ![0, m] T (fun t => σ₁ t / E₁ + c₁ t) ![σ₁, σ₂]
+      ![c₁, c₂] where
+  equil t ht
+```
+
+### M6: `twoBar_spread_eq_allowance` (proved)
+
+**M6 (for two bars the spread is the allowance).** Let bar 2 start at `s₀` and have the
+steady-state stress `s ≤ s₀`, with the partner's stresses from equilibrium. Then the start
+over-strains of the two bars have opposite signs, `q₁ ≤ 0 ≤ q₂`, and
+`q₂ − q₁ = Z·(s₀ − s)/E₂`, the allowance of `S2a`.
+
+```lean
+theorem twoBar_spread_eq_allowance {s₀ s : ℝ} (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁)
+    (hφ₂ : 0 < φ₂) (hs : s ≤ s₀) :
+    (partnerStress φ₁ φ₂ P s₀ - partnerStress φ₁ φ₂ P s) / E₁ ≤ 0 ∧ 0 ≤ (s₀ - s) / E₂ ∧
+      (s₀ - s) / E₂ - (partnerStress φ₁ φ₂ P s₀ - partnerStress φ₁ φ₂ P s) / E₁ =
+        followUp E₁ E₂ φ₁ φ₂ / E₂ * (s₀ - s)
+```
+
+### U1: `bars_energy_antitone` (proved)
+
+**U1 (the energy of the difference never rises).** For bars in parallel under a fixed load,
+with creep laws that are non-decreasing in stress and a steady state `s`, the elastic energy of
+the difference between the stresses and the steady state is non-increasing in time. This is
+Result 1 of Boyle and Spence for this structure.
+
+```lean
+theorem bars_energy_antitone [Nonempty ι] (hE : ∀ i, 0 < E i) (hφ : ∀ i, 0 < φ i)
+    (hf : ∀ i, Monotone (f i)) (hs : ∑ i, φ i * s i = P) (hr : ∀ i, f i (s i) = r)
+    (h : IsBars E φ f P m T ε σ c) :
+    AntitoneOn (fun t => differenceEnergy E φ s fun i => σ i t) (Icc 0 T)
+```
+
+### U2: `bars_stress_le_energy` (proved)
+
+**U2 (what the energy says about one bar).** Under the conditions of `U1` the stress of bar
+`i` stays within `√(2·Eᵢ·U₀/φᵢ)` of its steady-state stress, with the start energy
+`U₀ = Σ φⱼ·Eⱼ·qⱼ²/2`. This bound grows without limit as the share of the bar tends to zero.
+
+```lean
+theorem bars_stress_le_energy [Nonempty ι] (hE : ∀ i, 0 < E i) (hφ : ∀ i, 0 < φ i)
+    (hf : ∀ i, Monotone (f i)) (hs : ∑ i, φ i * s i = P) (hr : ∀ i, f i (s i) = r)
+    (h : IsBars E φ f P m T ε σ c) :
+    ∀ i, ∀ t ∈ Icc 0 T, |σ i t - s i| ≤
+      √(2 * E i * (∑ j, φ j * E j * overStrain E s σ j ^ 2 / 2) / φ i)
+```
+
+### U3: `elastic_energy_difference` (proved)
+
+**U3 (energy difference after elastic loading).** Let all bars start at one elastic strain
+`e`, and let the start and the steady state carry the same load. Then the elastic energy of the
+steady state exceeds that of the start by `Σ φᵢ·Eᵢ·qᵢ²/2`.
+
+```lean
+theorem elastic_energy_difference {e : ℝ} (hE : ∀ i, 0 < E i) (h0 : ∀ i, σ i 0 = E i * e)
+    (hload : ∑ i, φ i * σ i 0 = ∑ i, φ i * s i) :
+    (∑ i, φ i * s i ^ 2 / (2 * E i)) - ∑ i, φ i * σ i 0 ^ 2 / (2 * E i) =
+      ∑ i, φ i * E i * overStrain E s σ i ^ 2 / 2
+```
+
+### U4: `spread_lt_energy_iff` (proved)
+
+**U4 (which bound is tighter: the layer sheds).** Two bars after elastic loading: start
+stress of the layer `s₀ = E₂·P/(φ₁E₁ + φ₂E₂)`, steady-state stress `s < s₀`, over-strains `q₂ > 0`
+and `q₁` with `φ₁E₁q₁ + φ₂E₂q₂ = 0`, and `S = (φ₁E₁q₁² + φ₂E₂q₂²)/(2P)`. Then the bound `−q₁` of
+Part M is below the energy bound `(n + 2)·S` exactly when the layer sheds more than `2/(n + 2)` of
+its start stress.
+
+```lean
+theorem spread_lt_energy_iff {E₁ E₂ φ₁ φ₂ P n q₁ q₂ s₀ s : ℝ} (hE₁ : 0 < E₁) (hE₂ : 0 < E₂)
+    (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hP : 0 < P) (hn : 0 < n)
+    (hs₀ : s₀ = E₂ * P / (φ₁ * E₁ + φ₂ * E₂)) (hs : s < s₀) (hq₂ : q₂ = (s₀ - s) / E₂)
+    (hq : φ₁ * E₁ * q₁ + φ₂ * E₂ * q₂ = 0) :
+    -q₁ < (n + 2) * ((φ₁ * E₁ * q₁ ^ 2 + φ₂ * E₂ * q₂ ^ 2) / (2 * P)) ↔
+      2 / (n + 2) * s₀ < s₀ - s
+```
+
+### U5: `energy_over_spread` (proved)
+
+**U5 (which bound is tighter: the layer gains).** As `U4`, with the layer below its
+steady-state stress, `q₂ < 0`. The energy bound `(n + 2)·S` is
+`(n + 2)·φ₂·Z·(s − s₀)/(2P)` times the bound `−q₂` of Part M. For given stresses the factor tends
+to zero with the share `φ₂` of the layer, and the energy bound is then the tighter one.
+
+```lean
+theorem energy_over_spread {E₁ E₂ φ₁ φ₂ P n q₁ q₂ s₀ s : ℝ} (hE₁ : 0 < E₁) (hE₂ : 0 < E₂)
+    (hφ₁ : 0 < φ₁) (hP : 0 < P) (hq₂ : q₂ = (s₀ - s) / E₂)
+    (hq : φ₁ * E₁ * q₁ + φ₂ * E₂ * q₂ = 0) :
+    (n + 2) * ((φ₁ * E₁ * q₁ ^ 2 + φ₂ * E₂ * q₂ ^ 2) / (2 * P)) =
+      (n + 2) * φ₂ * followUp E₁ E₂ φ₁ φ₂ * (s - s₀) / (2 * P) * -q₂
+```
+
+### U5a: `energy_over_spread_thin` (proved)
+
+**U5a (the factor of `U5` for a thin layer).** With the shares `1 − x` and `x`, the start
+after elastic loading and the steady state of strength ratio `ρ`, the factor of `U5` tends to
+zero as `x` does.
+
+```lean
+theorem energy_over_spread_thin {E₁ E₂ P n ρ : ℝ} (hE₁ : 0 < E₁) :
+    Tendsto (fun x => (n + 2) * x * followUp E₁ E₂ (1 - x) x *
+      (ρ * P / (1 - x + x * ρ) - E₂ * P / ((1 - x) * E₁ + x * E₂)) / (2 * P)) (𝓝 0) (𝓝 0)
 ```
 
 ## `lean/Part2/Graded.lean`
