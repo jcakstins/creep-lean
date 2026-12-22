@@ -185,4 +185,20 @@ theorem floor_stress_mono_primary {E Zs σss₁ σss₂ σ₀₁ σ₀₂ T : �
     (fun _ _ => hZs) (fun _ _ => le_rfl) (excess_monotone hf σss₁) (sub_self _) hσ₁ hσ₀
     (fun _ _ => sub_le_sub_left (hf hss) _) h₁ h₂
 
+/-- **D4a (two definitions of the follow-up factor).** Defined on the whole creep strain, the
+follow-up factor of a dwell with primary load is `E·ε_c/(σ₀ − σ)`. It exceeds `Zs`, which is
+defined after subtracting the creep strain at the primary-load stress, by
+`E·f(σss)·t/(σ₀ − σ)`. -/
+theorem follow_up_factor_convert {E Zs σss σ₀ T : ℝ} {f σ : ℝ → ℝ}
+    (hE : 0 < E) (hZs : 0 < Zs) (hf : Continuous f) (h : IsFloorDwell E Zs f σss σ₀ T σ) :
+    ∀ t ∈ Icc 0 T, σ t < σ₀ →
+      E * creepStrain f σ t / (σ₀ - σ t) = Zs + E * (f σss * t) / (σ₀ - σ t) := by
+  intro t ht hlt
+  have hne : σ₀ - σ t ≠ 0 := by
+    intro h0
+    linarith
+  rw [floor_creepStrain_eq hE hZs hf h t ht]
+  field_simp
+  ring
+
 end Part1

@@ -5,7 +5,7 @@ and regenerate. Each entry is the statement's description and its exact Lean
 signature. Definitions that are not in this paper's `lean/` folder come from the
 earlier parts.
 
-66 of 66 numbered statements are machine-checked.
+98 of 98 numbered statements are machine-checked.
 
 ## `lean/Part1/Comparison.lean`
 
@@ -96,6 +96,55 @@ theorem nortonConstrainedDamage_eq_masterCurve {E A n Z σ₀ T C n₁ m₁ c : 
     nortonConstrainedDamage E A n Z σ₀ T C n₁ m₁ c =
       dwellRefDamageConstrained E Z σ₀ T C n₁ m₁ c *
         masterCurveConstrained n n₁ m₁ (c / σ₀) (nortonRelax E A n Z σ₀ T / σ₀)
+```
+
+### H4a: `masterCurveConstrained_zero` (proved)
+
+**H4a (no constraint).** Without a held mean stress the master curve of `H4` is that of
+`F9`.
+
+```lean
+theorem masterCurveConstrained_zero (n n₁ m₁ x : ℝ) :
+    masterCurveConstrained n n₁ m₁ 0 x = masterCurve n n₁ m₁ x
+```
+
+### H5: `smde_mul_multiaxialFactor` (proved)
+
+**H5 (the ductility of a dwell with a held mean stress).** Let the deviatoric stress keep its
+direction as it relaxes: the principal stresses are `σ·dᵢ + σ_m`, where `d` is deviatoric and
+has unit equivalent stress. Let the mean stress be `σ_m = g·σ + σ_h`, with `σ_h` held. Then `σ`
+is the equivalent stress, and the ductility `C·ε̇^n₁·σ^(−m₁)` times the multiaxial factor is
+`smdeConstrained` with `c = (α + 3β/2)·σ_h`: everything else in the factor is a constant and
+joins `C`.
+
+```lean
+theorem smde_mul_multiaxialFactor {C n₁ m₁ α β g σh σ rate d₁ d₂ d₃ : ℝ} (hσ : 0 < σ)
+    (hdev : d₁ + d₂ + d₃ = 0) (hunit : vonMises d₁ d₂ d₃ = 1) :
+    vonMises (σ * d₁ + (g * σ + σh)) (σ * d₂ + (g * σ + σh)) (σ * d₃ + (g * σ + σh)) = σ ∧
+      smde C n₁ m₁ rate σ *
+          multiaxialFactor α β (σ * d₁ + (g * σ + σh)) (σ * d₂ + (g * σ + σh))
+            (σ * d₃ + (g * σ + σh))
+        = smdeConstrained
+            (C * Real.exp (α * (1 - max d₁ (max d₂ d₃) - g) + β * (1 / 2 - 3 * g / 2)))
+            n₁ m₁ ((α + 3 * β / 2) * σh) rate σ
+```
+
+## `lean/Part1/ConstraintThreshold.lean`
+
+### H6: `critical_constraint` (proved)
+
+**H6 (the critical constraint).** For `0 < n₁ < 1` and `m₁ ≥ 0` there is a critical
+constraint `a_c`, with `0 < a_c ≤ 1 + m₁ − n₁`, that depends on the exponents alone. The damage
+per dwell never falls as the creep coefficient grows exactly when the constraint `a = c/σ₀` is at
+least `a_c`. Below it, some faster creep law gives less damage than a slower one.
+
+```lean
+theorem critical_constraint {n n₁ m₁ : ℝ} (hn : 1 < n) (hn₁ : 0 < n₁) (hn₁1 : n₁ < 1)
+    (hm₁ : 0 ≤ m₁) :
+    ∃ ac ∈ Ioc (0 : ℝ) (1 + m₁ - n₁), ∀ E Z σ₀ T C a : ℝ,
+      0 < E → 0 < Z → 0 < σ₀ → 0 < T → 0 < C → 0 ≤ a →
+        (MonotoneOn (fun A => nortonConstrainedDamage E A n Z σ₀ T C n₁ m₁ (a * σ₀)) (Ioi 0) ↔
+          ac ≤ a)
 ```
 
 ## `lean/Part1/CreepScatter.lean`
@@ -554,6 +603,256 @@ theorem dwellDamage_div_Z_antitone {E Z₁ Z₂ σ₀ T : ℝ} {f σ₁ σ₂ : 
     dwellDamage εf f σ₂ T / Z₂ ≤ dwellDamage εf f σ₁ T / Z₁
 ```
 
+## `lean/Part1/HardeningLimits.lean`
+
+### G0a: `sh_stress_pos` (proved)
+
+**G0a (the stress stays positive).** Take a hardening law `a(σ)/c(e)` with `a(0) = 0`, `a`
+non-decreasing and at most `L·σ` for stresses up to `σ₀`, and `c` non-decreasing. A dwell that
+starts at a positive stress keeps a positive stress.
+
+```lean
+theorem sh_stress_pos {E Z σ₀ ε₀ T L : ℝ} {a c ε : ℝ → ℝ}
+    (hE : 0 < E) (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (ha : Monotone a) (ha0 : a 0 = 0)
+    (haL : ∀ s ∈ Icc 0 σ₀, a s ≤ L * s)
+    (hc : MonotoneOn c (Ici ε₀)) (hcpos : ∀ e, ε₀ < e → 0 < c e)
+    (h : IsSHDwell E Z (fun s e => a s / c e) σ₀ ε₀ T ε) :
+    ∀ t ∈ Icc 0 T, 0 < σ₀ - E / Z * ε t
+```
+
+### G6: `sh_damage_mono_Z_of_growth` (proved)
+
+**G6 (separable hardening, no assumption on the dwells).** As `G5b`, with the two
+assumptions on the dwells replaced by assumptions on the laws. If `a(σ) ≤ L·σ` up to the start
+stress, the stress stays positive (`G0a`). If the damage rate `D` is continuous and at most
+`K·(1 + ε̇)`, the damage of each dwell is finite, because its creep strain is.
+
+```lean
+theorem sh_damage_mono_Z_of_growth {E Z₁ Z₂ σ₀ ε₀ T L K : ℝ} {a a' c c' : ℝ → ℝ} {ε₁ ε₂ : ℝ → ℝ}
+    {D : ℝ → ℝ → ℝ}
+    (hE : 0 < E) (hZ₁ : 0 < Z₁) (hZ : Z₁ ≤ Z₂) (hσ₀ : 0 < σ₀) (hT : 0 ≤ T)
+    (ha : Monotone a) (ha0 : a 0 = 0) (hapos : ∀ s, 0 < s → 0 < a s)
+    (hda : ∀ s, HasDerivAt a (a' s) s)
+    (halc : ∀ x y, 0 < x → x ≤ y → a' y * a x ≤ a' x * a y)
+    (haL : ∀ s ∈ Icc 0 σ₀, a s ≤ L * s)
+    (hc : MonotoneOn c (Ici ε₀)) (hcpos : ∀ e, ε₀ < e → 0 < c e)
+    (hcc : ContinuousOn c (Ici ε₀)) (hdc : ∀ e, ε₀ < e → HasDerivAt c (c' e) e)
+    (hclc : ∀ x y, ε₀ < x → x ≤ y → c' y * c x ≤ c' x * c y)
+    (hD : ∀ r r' s s', 0 < r → r ≤ r' → 0 < s → s ≤ s' → D r s ≤ D r' s')
+    (hDc : ContinuousOn (fun q : ℝ × ℝ => D q.1 q.2) (Ioi 0 ×ˢ Ioi 0))
+    (hDK : ∀ r s, 0 < r → 0 < s → s ≤ σ₀ → |D r s| ≤ K * (1 + r))
+    (h₁ : IsSHDwell E Z₁ (fun s e => a s / c e) σ₀ ε₀ T ε₁)
+    (h₂ : IsSHDwell E Z₂ (fun s e => a s / c e) σ₀ ε₀ T ε₂) :
+    ∫ t in (0 : ℝ)..T, D (a (σ₀ - E / Z₁ * ε₁ t) / c (ε₀ + ε₁ t)) (σ₀ - E / Z₁ * ε₁ t)
+      ≤ ∫ t in (0 : ℝ)..T, D (a (σ₀ - E / Z₂ * ε₂ t) / c (ε₀ + ε₂ t)) (σ₀ - E / Z₂ * ε₂ t)
+```
+
+### G6a: `sh_powerLaw_damage_mono_Z` (proved)
+
+**G6a (power laws and the ductility with shelves).** For a creep rate `A·σⁿ/e^m` with
+`n > 1` and `m ≥ 0`, and the ductility `C·ε̇^n₁·σ^(−m₁)` with `n₁ ≤ 1` and `m₁ ≥ 0`, clamped to
+`[εL, εU]`, the damage per dwell is non-decreasing in the follow-up factor. Primary creep
+restarted at the start of the dwell (`ε₀ = 0`) is included. No assumption is made on the
+dwells.
+
+```lean
+theorem sh_powerLaw_damage_mono_Z {E Z₁ Z₂ σ₀ ε₀ T A n m C n₁ m₁ εL εU : ℝ} {ε₁ ε₂ : ℝ → ℝ}
+    (hE : 0 < E) (hZ₁ : 0 < Z₁) (hZ : Z₁ ≤ Z₂) (hσ₀ : 0 < σ₀) (hε₀ : 0 ≤ ε₀) (hT : 0 ≤ T)
+    (hA : 0 < A) (hn : 1 < n) (hm : 0 ≤ m) (hC : 0 < C) (hn₁ : n₁ ≤ 1)
+    (hm₁ : 0 ≤ m₁) (hεL : 0 < εL) (hεU : 0 < εU)
+    (h₁ : IsSHDwell E Z₁ (fun s e => norton A n s / e ^ m) σ₀ ε₀ T ε₁)
+    (h₂ : IsSHDwell E Z₂ (fun s e => norton A n s / e ^ m) σ₀ ε₀ T ε₂) :
+    ∫ t in (0 : ℝ)..T,
+        norton A n (σ₀ - E / Z₁ * ε₁ t) / (ε₀ + ε₁ t) ^ m /
+          smdeShelved C n₁ m₁ εL εU (norton A n (σ₀ - E / Z₁ * ε₁ t) / (ε₀ + ε₁ t) ^ m)
+            (σ₀ - E / Z₁ * ε₁ t)
+      ≤ ∫ t in (0 : ℝ)..T,
+        norton A n (σ₀ - E / Z₂ * ε₂ t) / (ε₀ + ε₂ t) ^ m /
+          smdeShelved C n₁ m₁ εL εU (norton A n (σ₀ - E / Z₂ * ε₂ t) / (ε₀ + ε₂ t) ^ m)
+            (σ₀ - E / Z₂ * ε₂ t)
+```
+
+### G7: `sh_damage_not_mono_Z` (proved)
+
+**G7 (a hardening law for which more follow-up gives less damage).** `steppedRate` does not
+fall with stress, is zero at zero stress and does not rise with creep strain. The ductility
+`max(1, 2·ε̇)` rises with the creep rate. With `E = σ₀ = T = 1` the damage of the dwell is
+`2/5` for `Z = 1`, `3/10` for `Z = 2` and `1/4` without relaxation (`E/Z = 0`). So `G5` does not
+extend to every hardening law.
+
+```lean
+theorem sh_damage_not_mono_Z :
+    (∀ e, Monotone fun s => steppedRate s e) ∧ (∀ e, steppedRate 0 e = 0) ∧
+      (∀ s, Antitone (steppedRate s)) ∧
+      (∃ ε, IsSHDwell 1 1 steppedRate 1 0 1 ε ∧
+        ∫ t in (0 : ℝ)..1, steppedRate (1 - 1 / 1 * ε t) (0 + ε t)
+          / max 1 (2 * steppedRate (1 - 1 / 1 * ε t) (0 + ε t)) = 2 / 5) ∧
+      (∃ ε, IsSHDwell 1 2 steppedRate 1 0 1 ε ∧
+        ∫ t in (0 : ℝ)..1, steppedRate (1 - 1 / 2 * ε t) (0 + ε t)
+          / max 1 (2 * steppedRate (1 - 1 / 2 * ε t) (0 + ε t)) = 3 / 10) ∧
+      ∃ ε, IsSHDwell 0 1 steppedRate 1 0 1 ε ∧
+        ∫ t in (0 : ℝ)..1, steppedRate (1 - 0 / 1 * ε t) (0 + ε t)
+          / max 1 (2 * steppedRate (1 - 0 / 1 * ε t) (0 + ε t)) = 1 / 4
+```
+
+## `lean/Part1/HardeningPrimaryLoad.lean`
+
+### F6c: `shFloor_scaled_law_history` (proved)
+
+**F6c (the same stress history on a faster clock, with primary load and hardening).** If
+`σ, ε` is a dwell of length `k·T` with primary load for the hardening law `F`, then `σ(k·t)`,
+`ε(k·t)` is one of length `T` for the law `k·F`.
+
+```lean
+theorem shFloor_scaled_law_history {E Z σss σ₀ ε₀ T k : ℝ} {F : ℝ → ℝ → ℝ} {σ ε : ℝ → ℝ}
+    (hk : 0 < k) (h : IsSHFloorDwell E Z F σss σ₀ ε₀ (k * T) σ ε) :
+    IsSHFloorDwell E Z (fun s e => k * F s e) σss σ₀ ε₀ T (fun t => σ (k * t))
+      (fun t => ε (k * t))
+```
+
+### G8: `shFloor_mono_Z` (proved)
+
+**G8 (primary load and strain hardening: stress and creep strain).** For a separable creep
+law `a(σ)/c(e)`, with `a` continuous, non-decreasing and above `a(σss) ≥ 0` at every stress above
+that of the primary load, and `c` positive and non-decreasing, the creep strain and the stress
+are at every instant non-decreasing in `Z`.
+
+```lean
+theorem shFloor_mono_Z (hE : 0 < E) (hZ₁ : 0 < Z₁) (hZ : Z₁ ≤ Z₂) (hss : σss ≤ σ₀)
+    (ha : Monotone a) (hac : Continuous a) (hastrict : ∀ s, σss < s → a σss < a s)
+    (ha0 : 0 ≤ a σss) (hc : ∀ e, ε₀ < e → 0 < c e) (hcm : MonotoneOn c (Ioi ε₀))
+    (h₁ : IsSHFloorDwell E Z₁ (fun s e => a s / c e) σss σ₀ ε₀ T σ₁ ε₁)
+    (h₂ : IsSHFloorDwell E Z₂ (fun s e => a s / c e) σss σ₀ ε₀ T σ₂ ε₂) :
+    (∀ t ∈ Icc 0 T, ε₁ t ≤ ε₂ t) ∧ ∀ t ∈ Icc 0 T, σ₁ t ≤ σ₂ t
+```
+
+### G9: `shFloor_damage_mono_Z_of_rate_independent` (proved)
+
+**G9 (primary load and strain hardening: ductility a function of stress only).** For the
+creep laws of `G8` and a damage per unit creep strain `g = 1/ε_f` that is continuous,
+non-negative and non-decreasing in stress between the stress of the primary load and the start
+stress, the damage per dwell is non-decreasing in `Z`.
+
+```lean
+theorem shFloor_damage_mono_Z_of_rate_independent (hE : 0 < E) (hZ₁ : 0 < Z₁) (hZ : Z₁ ≤ Z₂)
+    (hss : σss ≤ σ₀) (hT : 0 ≤ T)
+    (ha : Monotone a) (hac : Continuous a) (hastrict : ∀ s, σss < s → a σss < a s)
+    (ha0 : 0 ≤ a σss) (hc : ∀ e, ε₀ < e → 0 < c e) (hcm : MonotoneOn c (Ioi ε₀))
+    {g : ℝ → ℝ} (hg : MonotoneOn g (Icc σss σ₀)) (hgc : ContinuousOn g (Icc σss σ₀))
+    (hg0 : 0 ≤ g σss)
+    (h₁ : IsSHFloorDwell E Z₁ (fun s e => a s / c e) σss σ₀ ε₀ T σ₁ ε₁)
+    (h₂ : IsSHFloorDwell E Z₂ (fun s e => a s / c e) σss σ₀ ε₀ T σ₂ ε₂) :
+    ∫ t in (0 : ℝ)..T, g (σ₁ t) * (a (σ₁ t) / c (ε₀ + ε₁ t))
+      ≤ ∫ t in (0 : ℝ)..T, g (σ₂ t) * (a (σ₂ t) / c (ε₀ + ε₂ t))
+```
+
+## `lean/Part1/HardeningPrimaryLoadGeneral.lean`
+
+### G12: `shFloor_general_mono_Z` (proved)
+
+**G12 (primary load and strain hardening, a law that need not be separable).** Let the creep
+rate `F(σ, e)` be non-decreasing in stress and positive from the stress of the primary load on,
+and let the rate and its excess over the rate at that stress be non-increasing in creep strain.
+The creep strain and the stress are then at every instant non-decreasing in `Z`.
+
+```lean
+theorem shFloor_general_mono_Z (hE : 0 < E) (hZ₁ : 0 < Z₁) (hZ : Z₁ ≤ Z₂) (hss : σss ≤ σ₀)
+    (hF : FloorLaw F σss ε₀) (h₁ : IsSHFloorDwell E Z₁ F σss σ₀ ε₀ T σ₁ ε₁)
+    (h₂ : IsSHFloorDwell E Z₂ F σss σ₀ ε₀ T σ₂ ε₂) :
+    (∀ t ∈ Icc 0 T, ε₁ t ≤ ε₂ t) ∧ ∀ t ∈ Icc 0 T, σ₁ t ≤ σ₂ t
+```
+
+### G12a: `shFloor_general_damage_mono_Z` (proved)
+
+**G12a (the same: ductility a function of stress only).** For the creep laws of `G12`, also
+continuous, and a damage per unit creep strain `g = 1/ε_f` that is continuous, non-negative and
+non-decreasing in stress between the stress of the primary load and the start stress, the damage
+per dwell is non-decreasing in `Z`.
+
+```lean
+theorem shFloor_general_damage_mono_Z (hE : 0 < E) (hZ₁ : 0 < Z₁) (hZ : Z₁ ≤ Z₂) (hss : σss ≤ σ₀)
+    (hT : 0 ≤ T) (hF : FloorLaw F σss ε₀)
+    (hFc : ContinuousOn (fun q : ℝ × ℝ => F q.1 q.2) (Ici σss ×ˢ Ioi ε₀)) {g : ℝ → ℝ}
+    (hg : MonotoneOn g (Icc σss σ₀)) (hgc : ContinuousOn g (Icc σss σ₀)) (hg0 : 0 ≤ g σss)
+    (h₁ : IsSHFloorDwell E Z₁ F σss σ₀ ε₀ T σ₁ ε₁)
+    (h₂ : IsSHFloorDwell E Z₂ F σss σ₀ ε₀ T σ₂ ε₂) :
+    ∫ t in (0 : ℝ)..T, g (σ₁ t) * F (σ₁ t) (ε₀ + ε₁ t)
+      ≤ ∫ t in (0 : ℝ)..T, g (σ₂ t) * F (σ₂ t) (ε₀ + ε₂ t)
+```
+
+### G12b: `twoStageRate_floorLaw` (proved)
+
+**G12b (primary and secondary creep in one law).** The larger of a primary rate `A·σⁿ/e^m`
+and a secondary rate `B·σ^k`, with `0 < k ≤ n` and `m ≥ 0`, has the properties that `G12` asks
+for, and is continuous as `G12a` asks, for every stress `σss > 0` of the primary load.
+
+```lean
+theorem twoStageRate_floorLaw {A n m B k : ℝ} (hA : 0 < A) (hB : 0 < B) (hk : 0 < k) (hkn : k ≤ n)
+    (hm : 0 ≤ m) (hσss : 0 < σss) (hε₀ : 0 ≤ ε₀) :
+    FloorLaw (twoStageRate A n m B k) σss ε₀ ∧
+      ContinuousOn (fun q : ℝ × ℝ => twoStageRate A n m B k q.1 q.2) (Ici σss ×ˢ Ioi ε₀)
+```
+
+## `lean/Part1/HardeningPrimaryLoadLimit.lean`
+
+### G10: `shFloor_damage_not_mono_Z` (proved)
+
+**G10 (primary load and strain hardening: more follow-up can give less damage).** Creep rate
+`σ²/e` with primary creep restarted, modulus 100, start stress 201, stress of the primary load 1,
+dwell length 240, and a ductility equal to the creep rate between the shelves 1 and 100. With
+`Z = 1` the damage is at least 19. With `Z = 10` it is less than 15. Without the primary load
+`G6a` excludes this.
+
+```lean
+theorem shFloor_damage_not_mono_Z :
+    ∃ σ₁ ε₁ σ₂ ε₂ : ℝ → ℝ,
+      IsSHFloorDwell 100 1 (fun s e => norton 1 2 s / e ^ (1 : ℝ)) 1 201 0 240 σ₁ ε₁ ∧
+      IsSHFloorDwell 100 10 (fun s e => norton 1 2 s / e ^ (1 : ℝ)) 1 201 0 240 σ₂ ε₂ ∧
+      ∫ t in (0 : ℝ)..240, norton 1 2 (σ₂ t) / (0 + ε₂ t) ^ (1 : ℝ) /
+          smdeShelved 1 1 0 1 100 (norton 1 2 (σ₂ t) / (0 + ε₂ t) ^ (1 : ℝ)) (σ₂ t) < 15 ∧
+      19 ≤ ∫ t in (0 : ℝ)..240, norton 1 2 (σ₁ t) / (0 + ε₁ t) ^ (1 : ℝ) /
+          smdeShelved 1 1 0 1 100 (norton 1 2 (σ₁ t) / (0 + ε₁ t) ^ (1 : ℝ)) (σ₁ t)
+```
+
+## `lean/Part1/HardeningTwoStage.lean`
+
+### G11: `sh_twoStage_rate_mono_Z` (proved)
+
+**G11 (primary and secondary creep: the creep rate).** Let the creep rate be the larger of
+`A·σⁿ/e^m` and `B·σ^k` with `1 ≤ k ≤ n` and `m ≥ 0`. Without primary load the creep rate at every
+instant after the start is non-decreasing in `Z`.
+
+```lean
+theorem sh_twoStage_rate_mono_Z (hE : 0 < E) (hZ₁ : 0 < Z₁) (hZ : Z₁ ≤ Z₂) (hσ₀ : 0 < σ₀)
+    (hε₀ : 0 ≤ ε₀) (hA : 0 < A) (hB : 0 < B) (hk : 1 ≤ k) (hkn : k ≤ n) (hm : 0 ≤ m)
+    (h₁ : IsSHDwell E Z₁ (twoStageRate A n m B k) σ₀ ε₀ T ε₁)
+    (h₂ : IsSHDwell E Z₂ (twoStageRate A n m B k) σ₀ ε₀ T ε₂) :
+    ∀ t ∈ Ioc 0 T, twoStageRate A n m B k (σ₀ - E / Z₁ * ε₁ t) (ε₀ + ε₁ t)
+      ≤ twoStageRate A n m B k (σ₀ - E / Z₂ * ε₂ t) (ε₀ + ε₂ t)
+```
+
+### G11a: `sh_twoStage_damage_mono_Z` (proved)
+
+**G11a (primary and secondary creep: damage with shelves).** For the creep law of `G11` and
+the ductility `C·ε̇^n₁·σ^(−m₁)` with `n₁ ≤ 1` and `m₁ ≥ 0`, clamped to `[εL, εU]`, the damage per
+dwell without primary load is non-decreasing in `Z`. Primary creep restarted at the start of the
+dwell is included.
+
+```lean
+theorem sh_twoStage_damage_mono_Z {C n₁ m₁ εL εU : ℝ} (hE : 0 < E) (hZ₁ : 0 < Z₁) (hZ : Z₁ ≤ Z₂)
+    (hσ₀ : 0 < σ₀) (hε₀ : 0 ≤ ε₀) (hT : 0 ≤ T) (hA : 0 < A) (hB : 0 < B) (hk : 1 ≤ k)
+    (hkn : k ≤ n) (hm : 0 ≤ m) (hC : 0 < C) (hn₁ : n₁ ≤ 1) (hm₁ : 0 ≤ m₁) (hεL : 0 < εL)
+    (hεU : 0 < εU)
+    (h₁ : IsSHDwell E Z₁ (twoStageRate A n m B k) σ₀ ε₀ T ε₁)
+    (h₂ : IsSHDwell E Z₂ (twoStageRate A n m B k) σ₀ ε₀ T ε₂) :
+    ∫ t in (0 : ℝ)..T, twoStageRate A n m B k (σ₀ - E / Z₁ * ε₁ t) (ε₀ + ε₁ t) /
+        smdeShelved C n₁ m₁ εL εU (twoStageRate A n m B k (σ₀ - E / Z₁ * ε₁ t) (ε₀ + ε₁ t))
+          (σ₀ - E / Z₁ * ε₁ t)
+      ≤ ∫ t in (0 : ℝ)..T, twoStageRate A n m B k (σ₀ - E / Z₂ * ε₂ t) (ε₀ + ε₂ t) /
+        smdeShelved C n₁ m₁ εL εU (twoStageRate A n m B k (σ₀ - E / Z₂ * ε₂ t) (ε₀ + ε₂ t))
+          (σ₀ - E / Z₂ * ε₂ t)
+```
+
 ## `lean/Part1/PrimaryLoad.lean`
 
 ### D1: `floor_bounds` (proved)
@@ -673,6 +972,67 @@ theorem floor_stress_mono_primary {E Zs σss₁ σss₂ σ₀₁ σ₀₂ T : �
     (hσ₁ : σss₁ ≤ σ₀₁) (hσ₀ : σ₀₁ ≤ σ₀₂)
     (h₁ : IsFloorDwell E Zs f σss₁ σ₀₁ T σ₁) (h₂ : IsFloorDwell E Zs f σss₂ σ₀₂ T σ₂) :
     ∀ t ∈ Icc 0 T, σ₁ t ≤ σ₂ t
+```
+
+### D4a: `follow_up_factor_convert` (proved)
+
+**D4a (two definitions of the follow-up factor).** Defined on the whole creep strain, the
+follow-up factor of a dwell with primary load is `E·ε_c/(σ₀ − σ)`. It exceeds `Zs`, which is
+defined after subtracting the creep strain at the primary-load stress, by
+`E·f(σss)·t/(σ₀ − σ)`.
+
+```lean
+theorem follow_up_factor_convert {E Zs σss σ₀ T : ℝ} {f σ : ℝ → ℝ}
+    (hE : 0 < E) (hZs : 0 < Zs) (hf : Continuous f) (h : IsFloorDwell E Zs f σss σ₀ T σ) :
+    ∀ t ∈ Icc 0 T, σ t < σ₀ →
+      E * creepStrain f σ t / (σ₀ - σ t) = Zs + E * (f σss * t) / (σ₀ - σ t)
+```
+
+## `lean/Part1/Records.lean`
+
+### R1: `record_damage_eq` (proved)
+
+**R1 (the damage of a logarithmic relaxation record).** Let the stress of a dwell be
+`σ₀·(1 − B·ln(1 + β·t))`, positive to the end, so that its creep rate is
+`(Z·σ₀/E)·B·β/(1 + β·t)`. For the ductility `C·ε̇^n₁·σ^(−m₁)` the damage of the dwell is the
+reference damage times a function of `B` and of the relaxation ratio `x = σ(T)/σ₀` alone.
+
+```lean
+theorem record_damage_eq {E Z B β σ₀ T C n₁ m₁ : ℝ} (hE : 0 < E) (hZ : 0 < Z) (hB : 0 < B)
+    (hβ : 0 < β) (hσ₀ : 0 < σ₀) (hT : 0 < T) (hC : 0 < C) (hpos : 0 < recordStress B β σ₀ T) :
+    (∀ t, 0 ≤ t → HasDerivAt (recordStress B β σ₀) (-(E / Z) * recordRate E Z B β σ₀ t) t) ∧
+      ∫ t in (0 : ℝ)..T, recordRate E Z B β σ₀ t /
+          smde C n₁ m₁ (recordRate E Z B β σ₀ t) (recordStress B β σ₀ t)
+        = dwellRefDamage E Z σ₀ T C n₁ m₁ * recordCurve n₁ m₁ B (recordStress B β σ₀ T / σ₀)
+```
+
+### R2: `norton_relaxation_logarithmic` (proved)
+
+**R2 (Norton relaxation is logarithmic to first order).** With
+`y = ln(1 + (n − 1)·(E·A/Z)·σ₀^(n−1)·t)/(n − 1)` the relaxation ratio of a Norton dwell is
+`exp(−y)`, which lies between `1 − y` and `1 − y + y²/2`. A record fitted by
+`1 − B·ln(1 + β·t)` therefore has the shape of Norton relaxation with `B = 1/(n − 1)`, that is
+`n = 1 + 1/B`, to first order in the relaxed fraction.
+
+```lean
+theorem norton_relaxation_logarithmic {E A n Z σ₀ t : ℝ} (hE : 0 < E) (hA : 0 < A) (hn : 1 < n)
+    (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (ht : 0 ≤ t) :
+    let y
+```
+
+### R3: `inverse_stress_rupture_exponents` (proved)
+
+**R3 (a rupture time inversely proportional to the stress, as a pair of exponents).** A
+rupture time `R/σ` is the damage rate `σ/R`. For a Norton creep law it is reproduced by the
+ductility with `n₁ = 1`, `m₁ = 1`, `C = R` and by the one with `n₁ = (n − 1)/n`, `m₁ = 0`,
+`C = R·A^(1/n)`. Both pairs give `q = 1 + m₁ − n·n₁ = 2 − n`.
+
+```lean
+theorem inverse_stress_rupture_exponents {A n R s : ℝ} (hA : 0 < A) (hn : 1 < n) (hR : 0 < R)
+    (hs : 0 < s) :
+    damageRate (smde R 1 1) (norton A n) s = s / R ∧
+      damageRate (smde (R * A ^ (1 / n)) ((n - 1) / n) 0) (norton A n) s = s / R ∧
+      1 + 1 - n * 1 = 2 - n ∧ 1 + 0 - n * ((n - 1) / n) = 2 - n
 ```
 
 ## `lean/Part1/Relaxation.lean`
@@ -855,6 +1215,217 @@ theorem integral_sandwich {E Zlo Zhi σ₀ T : ℝ} {Z f h σ σlo σhi : ℝ �
     (hhi : IsDwell E (fun _ => Zhi) f σ₀ T σhi) :
     (∫ t in (0 : ℝ)..T, h (σlo t)) ≤ (∫ t in (0 : ℝ)..T, h (σ t)) ∧
       (∫ t in (0 : ℝ)..T, h (σ t)) ≤ (∫ t in (0 : ℝ)..T, h (σhi t))
+```
+
+### B5: `integral_le_no_relaxation` (proved)
+
+**B5 (neglecting relaxation is an upper bound).** Whatever the follow-up factor does during
+the dwell, the integral of a stress-monotone rate `h` is at most `T·h(σ₀)`, its value for a
+stress that does not relax.
+
+```lean
+theorem integral_le_no_relaxation {E σ₀ T : ℝ} {Z f h σ : ℝ → ℝ}
+    (hE : 0 < E) (hZ : ∀ t ∈ Ico 0 T, 0 < Z t) (hf : Monotone f) (hf0 : f 0 = 0)
+    (hσ₀ : 0 ≤ σ₀) (hT : 0 ≤ T) (hh : MonotoneOn h (Icc 0 σ₀)) (h' : IsDwell E Z f σ₀ T σ) :
+    ∫ t in (0 : ℝ)..T, h (σ t) ≤ T * h σ₀
+```
+
+## `lean/Part1/ScatterBand.lean`
+
+### F13: `nortonSmdeShelvedDamage_le_bound` (proved)
+
+**F13 (a bound for constant shelves that needs no creep coefficient).** Let `x*` be the
+root in `(0, 1)` of the equation of `F10`, and `κ` the value of the master curve there. With
+the ductility clamped to `[εL, εU]`, the damage per dwell is at most
+
+    min( Z·σ₀/(E·εL),  κ·d_ref + Z·σ₀/(E·εU) )
+
+for every creep coefficient `A`.
+
+```lean
+theorem nortonSmdeShelvedDamage_le_bound {n n₁ m₁ xstar : ℝ}
+    (hn : 1 < n) (hn₁ : 0 < n₁) (hn₁1 : n₁ < 1) (hm₁ : 0 ≤ m₁) (hx : xstar ∈ Ioo (0 : ℝ) 1)
+    (hroot : xstar ^ (1 + m₁ - n * n₁) * (1 - xstar ^ (n - 1))
+      = n₁ * (n - 1) * ∫ s in xstar..1, s ^ (m₁ - n * n₁))
+    {E Z σ₀ T C A εL εU : ℝ}
+    (hE : 0 < E) (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hT : 0 < T) (hC : 0 < C) (hA : 0 < A)
+    (hεL : 0 < εL) (hεU : 0 < εU) :
+    dwellDamage (smdeShelved C n₁ m₁ εL εU) (norton A n) (nortonRelax E A n Z σ₀) T
+      ≤ min (Z * σ₀ / (E * εL))
+          (masterCurve n n₁ m₁ xstar * dwellRefDamage E Z σ₀ T C n₁ m₁ + Z * σ₀ / (E * εU))
+```
+
+### F14: `bound_lt_lower_shelf_iff` (proved)
+
+**F14 (when the bound improves on the lower-shelf estimate).** Let `0 < εL < εU`. The
+second term of the bound of `F13` is below the first exactly when the ductility at the
+reference strain rate and the start stress exceeds the lower shelf by more than the factor
+`κ/(1 − εL/εU)`.
+
+```lean
+theorem bound_lt_lower_shelf_iff {E Z σ₀ T C n₁ m₁ εL εU κ : ℝ}
+    (hE : 0 < E) (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hT : 0 < T) (hC : 0 < C)
+    (hεL : 0 < εL) (hεLU : εL < εU) :
+    κ * dwellRefDamage E Z σ₀ T C n₁ m₁ + Z * σ₀ / (E * εU) < Z * σ₀ / (E * εL) ↔
+      κ / (1 - εL / εU) < smde C n₁ m₁ (Z * σ₀ / (E * T)) σ₀ / εL
+```
+
+### F15: `band_worst_iff` (proved)
+
+**F15 (which end of a band of creep laws is the worst).** Let `0 < n₁ < 1` and `m₁ ≥ 0`,
+and let `x*` be the root of the equation of `F10`. Over the creep coefficients of a band
+`[A₁, A₂]`, the fastest law gives the most damage exactly when it leaves a stress of at least
+`x*·σ₀`, and the slowest law gives the most damage exactly when it takes the stress to
+`x*·σ₀` or below.
+
+```lean
+theorem band_worst_iff {n n₁ m₁ xstar : ℝ}
+    (hn : 1 < n) (hn₁ : 0 < n₁) (hn₁1 : n₁ < 1) (hm₁ : 0 ≤ m₁) (hx : xstar ∈ Ioo (0 : ℝ) 1)
+    (hroot : xstar ^ (1 + m₁ - n * n₁) * (1 - xstar ^ (n - 1))
+      = n₁ * (n - 1) * ∫ s in xstar..1, s ^ (m₁ - n * n₁))
+    {E Z σ₀ T C A₁ A₂ : ℝ}
+    (hE : 0 < E) (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hT : 0 < T) (hC : 0 < C)
+    (hA₁ : 0 < A₁) (hA : A₁ < A₂) :
+    (IsMaxOn (fun A => nortonSmdeDamage E A n Z σ₀ T C n₁ m₁) (Icc A₁ A₂) A₂ ↔
+        xstar * σ₀ ≤ nortonRelax E A₂ n Z σ₀ T) ∧
+      (IsMaxOn (fun A => nortonSmdeDamage E A n Z σ₀ T C n₁ m₁) (Icc A₁ A₂) A₁ ↔
+        nortonRelax E A₁ n Z σ₀ T ≤ xstar * σ₀)
+```
+
+### F16: `nortonSmdeDamage_anti_A` (proved)
+
+**F16 (`n₁ ≥ 1`: the slowest law is the worst).** If the ductility rises with the strain
+rate at least in proportion to it (`n₁ ≥ 1`) and the damage rate does not fall with stress
+(`n(1−n₁) + m₁ ≥ 0`), the damage per dwell is non-increasing in the creep coefficient. The case
+`n₁ = 1`, `m₁ ≥ 0` is the time-fraction rule with rupture time `C·σ^(−m₁)`.
+
+```lean
+theorem nortonSmdeDamage_anti_A {E n Z σ₀ T C n₁ m₁ : ℝ}
+    (hE : 0 < E) (hn : 1 < n) (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hT : 0 ≤ T) (hC : 0 < C)
+    (hn₁ : 1 ≤ n₁) (hp : 0 ≤ n * (1 - n₁) + m₁) :
+    AntitoneOn (fun A => nortonSmdeDamage E A n Z σ₀ T C n₁ m₁) (Ioi 0)
+```
+
+### F16a: `integral_mono_of_slower_law` (proved)
+
+**F16a (a damage rate that depends on stress only, for any two creep laws).** Take two
+creep laws that do not fall with stress and are zero at zero stress. If law 2 is the slower one
+along its own stress history, dwell 2 has the higher stress at every instant and gives at least
+as much of the integral of any stress-monotone `h`: the slower creep law is the conservative
+one.
+
+```lean
+theorem integral_mono_of_slower_law {E Z σ₀ T : ℝ} {f₁ f₂ h σ₁ σ₂ : ℝ → ℝ}
+    (hE : 0 < E) (hZ : 0 < Z) (hf₁ : Monotone f₁) (hf₁0 : f₁ 0 = 0) (hf₂ : Monotone f₂)
+    (hf₂0 : f₂ 0 = 0) (hσ₀ : 0 ≤ σ₀) (hT : 0 ≤ T)
+    (hle : ∀ t ∈ Ico 0 T, f₂ (σ₂ t) ≤ f₁ (σ₂ t)) (hh : MonotoneOn h (Icc 0 σ₀))
+    (h₁ : IsDwell E (fun _ => Z) f₁ σ₀ T σ₁) (h₂ : IsDwell E (fun _ => Z) f₂ σ₀ T σ₂) :
+    (∀ t ∈ Icc 0 T, σ₁ t ≤ σ₂ t) ∧
+      ∫ t in (0 : ℝ)..T, h (σ₁ t) ≤ ∫ t in (0 : ℝ)..T, h (σ₂ t)
+```
+
+### F17: `nortonSmdeDamage_eq_of_same_exponent` (proved)
+
+**F17 (what the damage of a dwell depends on, for one creep coefficient).** Two sets of
+ductility constants with the same `q = 1 + m₁ − n·n₁` and the same `C·A^n₁` give the same damage
+in every dwell of the material: for every follow-up factor, start stress and dwell length.
+
+```lean
+theorem nortonSmdeDamage_eq_of_same_exponent {E A n Z σ₀ T C C' n₁ n₁' m₁ m₁' : ℝ}
+    (hE : 0 < E) (hA : 0 < A) (hn : 1 < n) (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hT : 0 ≤ T)
+    (hC : 0 < C) (hC' : 0 < C') (hq : 1 + m₁ - n * n₁ = 1 + m₁' - n * n₁')
+    (hCA : C * A ^ n₁ = C' * A ^ n₁') :
+    nortonSmdeDamage E A n Z σ₀ T C n₁ m₁ = nortonSmdeDamage E A n Z σ₀ T C' n₁' m₁'
+```
+
+### F9a: `masterCurve_constant_ductility` (proved)
+
+**F9a (a constant ductility).** For a ductility that depends on neither strain rate nor
+stress the master curve is `1 − x`, the lower-shelf estimate.
+
+```lean
+theorem masterCurve_constant_ductility (n x : ℝ) : masterCurve n 0 0 x = 1 - x
+```
+
+## `lean/Part1/ScatterShelves.lean`
+
+### F6a: `scaled_law_history` (proved)
+
+**F6a (the same stress history on a faster clock).** Let `φ` be monotone. The dwell for the
+creep law `k₁·φ` is the dwell for `k₂·φ`, `k₁ ≤ k₂`, read at the time `k₁·t/k₂`. `φ = f` is a
+dwell without primary load and `φ = f − f(σss)` one with it.
+
+```lean
+theorem scaled_law_history {E Z σ₀ T k₁ k₂ : ℝ} {φ σ₁ σ₂ : ℝ → ℝ}
+    (hE : 0 < E) (hZ : 0 < Z) (hφ : Monotone φ) (hk₁ : 0 < k₁) (hk : k₁ ≤ k₂)
+    (h₁ : IsDwell E (fun _ => Z) (fun s => k₁ * φ s) σ₀ T σ₁)
+    (h₂ : IsDwell E (fun _ => Z) (fun s => k₂ * φ s) σ₀ T σ₂) :
+    ∀ t ∈ Icc 0 T, σ₁ t = σ₂ (k₁ * t / k₂)
+```
+
+### F6b: `sh_scaled_law_history` (proved)
+
+**F6b (the same with strain hardening).** If `ε` is the creep strain of a strain-hardening
+dwell of length `k·T` for the law `F`, then `ε(k·t)` is that of a dwell of length `T` for the
+law `k·F`.
+
+```lean
+theorem sh_scaled_law_history {E Z σ₀ ε₀ T k : ℝ} {F : ℝ → ℝ → ℝ} {ε : ℝ → ℝ} (hk : 0 < k)
+    (h : IsSHDwell E Z F σ₀ ε₀ (k * T) ε) :
+    IsSHDwell E Z (fun s e => k * F s e) σ₀ ε₀ T (fun t => ε (k * t))
+```
+
+### F18: `shelved_damage_hasDerivAt_rate` (proved)
+
+**F18 (sensitivity to the creep rate with constant shelves).** Let `r(u)` and `S(u)` be the
+creep rate and the stress of any dwell on the creep clock `u`, positive and continuous after the
+start, with a finite creep strain. For a creep law multiplied by `k` the dwell is `S(k·t)` with
+the creep rate `k·r(k·t)` (`F6a`, `F6b`). Its damage `d(k)` satisfies
+
+    k · dd/dk = T·(damage rate at the end) − n₁·(damage accumulated between the shelves),
+
+provided the ductility sits exactly at the edge of a shelf only for a set of instants of measure
+zero. The creep rate may be infinite at the start, as when primary creep is restarted.
+
+```lean
+theorem shelved_damage_hasDerivAt_rate {C n₁ m₁ εL εU T U k : ℝ} {r S : ℝ → ℝ}
+    (hC : 0 < C) (hεL : 0 < εL) (hLU : εL < εU) (hT : 0 < T) (hk : 0 < k) (hU : k * T < U)
+    (hr : ContinuousOn r (Ioc 0 U)) (hr0 : ∀ u ∈ Ioc 0 U, 0 < r u)
+    (hS : ContinuousOn S (Ioc 0 U)) (hS0 : ∀ u ∈ Ioc 0 U, 0 < S u)
+    (hint : IntervalIntegrable r volume 0 U)
+    (hedge : volume {u ∈ Ioc 0 U | smde C n₁ m₁ (k * r u) (S u) = εL ∨
+      smde C n₁ m₁ (k * r u) (S u) = εU} = 0) :
+    HasDerivAt
+      (fun k => ∫ t in (0 : ℝ)..T,
+        k * r (k * t) / smdeShelved C n₁ m₁ εL εU (k * r (k * t)) (S (k * t)))
+      ((T * (k * r (k * T) / smdeShelved C n₁ m₁ εL εU (k * r (k * T)) (S (k * T)))
+        - n₁ * ∫ t in (0 : ℝ)..T,
+          if εL < smde C n₁ m₁ (k * r (k * t)) (S (k * t)) ∧
+              smde C n₁ m₁ (k * r (k * t)) (S (k * t)) < εU
+          then k * r (k * t) / smdeShelved C n₁ m₁ εL εU (k * r (k * t)) (S (k * t))
+          else 0) / k) k
+```
+
+### F18a: `nortonSmdeShelvedDamage_hasDerivAt_A` (proved)
+
+**F18a (Norton creep).** For Norton creep and constant shelves the derivative of the damage
+per dwell with respect to the creep coefficient is that of `F1`, with the damage accumulated
+between the shelves in place of the damage: on a shelf a faster creep rate does not raise the
+ductility. `n·n₁ ≠ m₁` says that the ductility changes as the stress relaxes.
+
+```lean
+theorem nortonSmdeShelvedDamage_hasDerivAt_A {E A n Z σ₀ T C n₁ m₁ εL εU : ℝ}
+    (hE : 0 < E) (hA : 0 < A) (hn : 1 < n) (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hT : 0 < T)
+    (hC : 0 < C) (hεL : 0 < εL) (hLU : εL < εU) (hne : n * n₁ ≠ m₁) :
+    HasDerivAt
+      (fun A' => dwellDamage (smdeShelved C n₁ m₁ εL εU) (norton A' n)
+        (nortonRelax E A' n Z σ₀) T)
+      ((T * damageRate (smdeShelved C n₁ m₁ εL εU) (norton A n) (nortonRelax E A n Z σ₀ T)
+        - n₁ * ∫ t in (0 : ℝ)..T,
+          if εL < smde C n₁ m₁ (norton A n (nortonRelax E A n Z σ₀ t)) (nortonRelax E A n Z σ₀ t) ∧
+              smde C n₁ m₁ (norton A n (nortonRelax E A n Z σ₀ t)) (nortonRelax E A n Z σ₀ t) < εU
+          then damageRate (smdeShelved C n₁ m₁ εL εU) (norton A n) (nortonRelax E A n Z σ₀ t)
+          else 0) / A) A
 ```
 
 ## `lean/Part1/StrainHardening.lean`

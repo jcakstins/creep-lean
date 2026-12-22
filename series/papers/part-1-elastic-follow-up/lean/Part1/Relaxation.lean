@@ -350,4 +350,18 @@ theorem integral_sandwich {E Zlo Zhi σ₀ T : ℝ} {Z f h σ σlo σhi : ℝ �
   exact ⟨integral_comp_mono hT hh halo ha hblo hb (fun t ht => (hs t ht).1),
     integral_comp_mono hT hh ha hahi hb hbhi (fun t ht => (hs t ht).2)⟩
 
+/-- **B5 (neglecting relaxation is an upper bound).** Whatever the follow-up factor does during
+the dwell, the integral of a stress-monotone rate `h` is at most `T·h(σ₀)`, its value for a
+stress that does not relax. -/
+theorem integral_le_no_relaxation {E σ₀ T : ℝ} {Z f h σ : ℝ → ℝ}
+    (hE : 0 < E) (hZ : ∀ t ∈ Ico 0 T, 0 < Z t) (hf : Monotone f) (hf0 : f 0 = 0)
+    (hσ₀ : 0 ≤ σ₀) (hT : 0 ≤ T) (hh : MonotoneOn h (Icc 0 σ₀)) (h' : IsDwell E Z f σ₀ T σ) :
+    ∫ t in (0 : ℝ)..T, h (σ t) ≤ T * h σ₀ := by
+  obtain ⟨hb, ha⟩ := dwell_bounds hE hZ hf hf0 hσ₀ h'
+  have := intervalIntegral.integral_mono_on hT
+    (intervalIntegrable_comp_of_antitoneOn hh ha hb le_rfl hT le_rfl)
+    (intervalIntegrable_const (c := h σ₀))
+    (fun t ht => hh (hb t ht) ⟨hσ₀, le_rfl⟩ (hb t ht).2)
+  simpa using this
+
 end Part1

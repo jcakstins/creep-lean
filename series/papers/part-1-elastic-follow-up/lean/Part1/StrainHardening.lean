@@ -28,19 +28,16 @@ Write the stress dependence so that it is monotone on the whole real line, for e
 
 `G5` cannot be extended to every hardening law. If creep stops at a finite strain (saturating
 primary creep) and ductility rises with strain rate, a *lower* follow-up factor can give
-*more* damage. Example, with `E = σ₀ = 1`, `ε₀ = 0`, `T = 1`: the creep rate is `1` for
-stress above `0.8`, `1/2` for stress in `(0, 0.8]`, and `0` once the creep strain reaches
-`1/2`; the ductility is `max(1, 2ε̇)`. With `Z = 1` the damage is `0.2/2 + 0.3/1 = 0.4`; with
-`Z = 2` it is `0.4/2 + 0.1/1 = 0.3`. Both dwells use up the same strain, but the low-`Z`
-dwell spends more of it at the low rate, where the ductility is lower. This example is
-checked in exact arithmetic by `numerics/checks/statements.py`; it is not formalised.
+*more* damage. Both dwells use up the same strain, but the low-`Z` dwell spends more of it at
+the low rate, where the ductility is lower. `HardeningLimits.lean` proves an example (`G7`), and
+proves that power laws exclude it (`G6a`).
 
-## Open
+With a primary load *and* strain hardening, stress and creep strain still rise with `Z` for
+separable laws, but the damage can fall even for power laws: `HardeningPrimaryLoad.lean`
+(`G8`, `G9`) and `HardeningPrimaryLoadLimit.lean` (`G10`).
 
-* Relaxation with primary load *and* strain hardening (both rates evaluated at the same
-  accumulated strain). Monotonicity in `Z` is not proved.
-* The composite law "larger of primary and secondary rate" with rate-dependent ductility.
-  No violation was found numerically.
+The law of practice, the larger of a primary and a secondary rate, is not separable. It is in
+`HardeningTwoStage.lean` (`G11`, `G11a`) and `HardeningPrimaryLoadGeneral.lean` (`G12` to `G12b`).
 -/
 
 @[expose] public section

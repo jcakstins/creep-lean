@@ -26,6 +26,9 @@ Proved here, for Norton creep and constant follow-up:
 * `H3` for any `c > 0` the damage per dwell has no bound that holds for every creep
   coefficient. The bound of `F10` does not survive constraint.
 
+`ConstraintThreshold.lean` adds `H6`: between no constraint and that of `H2` there is one critical
+constraint, from which the damage rises with every increase of the creep coefficient.
+
 `H2` needs no derivative. On the clock, `d_c = (T/C)·∫₀¹ A^(1−n₁)·G(A·T·v) dv`, with `G` the
 damage rate per unit of clock. The integrand rises with `A` at every `v` because
 `w^(1−n₁)·G(w)` is a constant times `(k·w/(1+k·w))^(1−n₁)`, which rises, times
@@ -555,5 +558,65 @@ theorem nortonConstrainedDamage_eq_masterCurve {E A n Z σ₀ T C n₁ m₁ c : 
     _ = _ := by
       rw [hpre]
       ring
+
+/-- **H4a (no constraint).** Without a held mean stress the master curve of `H4` is that of
+`F9`. -/
+theorem masterCurveConstrained_zero (n n₁ m₁ x : ℝ) :
+    masterCurveConstrained n n₁ m₁ 0 x = masterCurve n n₁ m₁ x := by
+  simp [masterCurveConstrained, masterCurve]
+
+/-! ### Where the ductility under constraint comes from -/
+
+/-- The von Mises equivalent stress of three principal stresses. -/
+noncomputable def vonMises (s₁ s₂ s₃ : ℝ) : ℝ :=
+  Real.sqrt (((s₁ - s₂) ^ 2 + (s₂ - s₃) ^ 2 + (s₃ - s₁) ^ 2) / 2)
+
+/-- A multiaxial ductility factor of exponential form, of the three principal stresses:
+`exp[α·(1 − σ₁/σ) + β·(1/2 − 3·σ_m/(2σ))]` with `σ₁` the largest principal stress, `σ_m` the
+mean stress and `σ` the equivalent stress. It is 1 in uniaxial tension. `α = 0` gives the form
+of Rice and Tracey. -/
+noncomputable def multiaxialFactor (α β s₁ s₂ s₃ : ℝ) : ℝ :=
+  Real.exp (α * (1 - max s₁ (max s₂ s₃) / vonMises s₁ s₂ s₃)
+    + β * (1 / 2 - 3 * ((s₁ + s₂ + s₃) / 3) / (2 * vonMises s₁ s₂ s₃)))
+
+/-- **H5 (the ductility of a dwell with a held mean stress).** Let the deviatoric stress keep its
+direction as it relaxes: the principal stresses are `σ·dᵢ + σ_m`, where `d` is deviatoric and
+has unit equivalent stress. Let the mean stress be `σ_m = g·σ + σ_h`, with `σ_h` held. Then `σ`
+is the equivalent stress, and the ductility `C·ε̇^n₁·σ^(−m₁)` times the multiaxial factor is
+`smdeConstrained` with `c = (α + 3β/2)·σ_h`: everything else in the factor is a constant and
+joins `C`. -/
+theorem smde_mul_multiaxialFactor {C n₁ m₁ α β g σh σ rate d₁ d₂ d₃ : ℝ} (hσ : 0 < σ)
+    (hdev : d₁ + d₂ + d₃ = 0) (hunit : vonMises d₁ d₂ d₃ = 1) :
+    vonMises (σ * d₁ + (g * σ + σh)) (σ * d₂ + (g * σ + σh)) (σ * d₃ + (g * σ + σh)) = σ ∧
+      smde C n₁ m₁ rate σ *
+          multiaxialFactor α β (σ * d₁ + (g * σ + σh)) (σ * d₂ + (g * σ + σh))
+            (σ * d₃ + (g * σ + σh))
+        = smdeConstrained
+            (C * Real.exp (α * (1 - max d₁ (max d₂ d₃) - g) + β * (1 / 2 - 3 * g / 2)))
+            n₁ m₁ ((α + 3 * β / 2) * σh) rate σ := by
+  have hvm : vonMises (σ * d₁ + (g * σ + σh)) (σ * d₂ + (g * σ + σh)) (σ * d₃ + (g * σ + σh))
+      = σ := by
+    have h1 : ((σ * d₁ + (g * σ + σh) - (σ * d₂ + (g * σ + σh))) ^ 2
+          + (σ * d₂ + (g * σ + σh) - (σ * d₃ + (g * σ + σh))) ^ 2
+          + (σ * d₃ + (g * σ + σh) - (σ * d₁ + (g * σ + σh))) ^ 2) / 2
+        = σ ^ 2 * (((d₁ - d₂) ^ 2 + (d₂ - d₃) ^ 2 + (d₃ - d₁) ^ 2) / 2) := by ring
+    unfold vonMises at hunit ⊢
+    rw [h1, Real.sqrt_mul (sq_nonneg σ), hunit, Real.sqrt_sq hσ.le, mul_one]
+  refine ⟨hvm, ?_⟩
+  have hmax : max (σ * d₁ + (g * σ + σh)) (max (σ * d₂ + (g * σ + σh)) (σ * d₃ + (g * σ + σh)))
+      = σ * max d₁ (max d₂ d₃) + (g * σ + σh) := by
+    rw [max_add_add_right, max_add_add_right, mul_max_of_nonneg _ _ hσ.le,
+      mul_max_of_nonneg _ _ hσ.le]
+  unfold multiaxialFactor smdeConstrained
+  rw [hvm, hmax, show smde (C * Real.exp (α * (1 - max d₁ (max d₂ d₃) - g)
+      + β * (1 / 2 - 3 * g / 2))) n₁ m₁ rate σ = smde C n₁ m₁ rate σ
+        * Real.exp (α * (1 - max d₁ (max d₂ d₃) - g) + β * (1 / 2 - 3 * g / 2)) by
+      unfold smde
+      ring, mul_assoc, ← Real.exp_add]
+  congr 2
+  rw [show (σ * d₁ + (g * σ + σh) + (σ * d₂ + (g * σ + σh)) + (σ * d₃ + (g * σ + σh))) / 3
+    = σ * (d₁ + d₂ + d₃) / 3 + (g * σ + σh) by ring, hdev]
+  field_simp
+  ring
 
 end Part1
