@@ -16,8 +16,6 @@ DECLARED: tuple[Result, ...] = (
         "Proposition",
         "Resistance equals growth load",
         ("G0", "G1", "G2"),
-        "Lean assumes a continuous growth function. Where the ductility jumps, as at the edge "
-        "of a layer, the result is applied to each side in turn.",
     ),
     Result("materials", "Proposition", "Comparison of materials", ("G3",)),
     Result(
@@ -40,37 +38,47 @@ DECLARED: tuple[Result, ...] = (
         "Proposition",
         "The transient at the crack tip adds a fixed amount",
         ("W4", "W5", "W6"),
-        "Lean proves the bound for one driving length in both terms. The elastic length in the "
-        "second term, used in the example, follows from W4, which holds for any size of the "
-        "transient.",
         standing="new",
     ),
     Result(
         "worst",
         "Proposition",
         "The worst relaxation for Norton creep",
-        ("W7",),
-        "Lean states the greatest value and when it is reached. That the growth load is "
-        "@eq:master at every other relaxation ratio is derived in the text and checked by "
-        "computer algebra.",
+        ("W7", "W8"),
+        "Lean leaves out the one exponent for which $mu = 0$ in @eq:master.",
         standing="new",
     ),
+    Result("error", "Proposition", "An error in the driving length", ("G8",)),
     Result(
         "closed",
         "Proposition",
         "Depth in the two limits",
-        ("L1", "L2"),
-        "The two driving lengths are not in Lean.",
+        ("L1", "L2", "L6"),
+        "The factor of a single shallow crack is a fit to finite elements and not in Lean.",
     ),
-    Result("share", "Proposition", "The share of life beyond a depth", ("F7",), standing="new"),
+    Result(
+        "share",
+        "Proposition",
+        "The share of life beyond a depth",
+        ("F7", "F7a"),
+        standing="new",
+    ),
     Result(
         "wall",
         "Proposition",
         "The wall for which toughness does not matter",
-        ("F8", "F9"),
-        "Lean proves it for a constant geometry factor. The values of @tbl:toughness use the "
-        "factor of the depth and are computed.",
+        ("F8", "F9", "F10", "F11"),
+        "F9 is the case of a constant geometry factor. F11 gives the limit in mm for the tabulated "
+        "crack, with straight lines between the values of the table.",
         standing="new",
+    ),
+    Result(
+        "held",
+        "Proposition",
+        "How a tube holds its wall at a long crack",
+        ("F13", "F14"),
+        "Lean starts from the equation of the thin tube and from the moments in the ring. The "
+        "stress intensity factors of the strip are computed.",
     ),
     Result(
         "powers",
@@ -90,9 +98,9 @@ DECLARED: tuple[Result, ...] = (
         "extra",
         "Proposition",
         "The layer as extra depth",
-        ("F1", "F2"),
-        "The condition on the weight is a hypothesis in Lean. It was checked for the cases named "
-        "in the text.",
+        ("F1", "F2", "F12"),
+        "By F12 every weight that does not fall from the mouth to the tip meets the condition. "
+        "For real cracks the condition was checked in the cases named in the text.",
         standing="new",
     ),
     Result(

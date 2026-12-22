@@ -49,8 +49,9 @@ def section(paper: Context) -> list:
         text("The results suggest nine points for an assessment of creep crack growth."),
         steps(
             "*Screen a dwell without a creep law.* @eq:total needs the start stress, the modulus, "
-            "the follow-up factor, the dwell length and the creep exponent. For a given "
-            "start stress and growth law, a crack that is acceptable with it is acceptable for "
+            "the follow-up factor, the dwell length, the creep exponent and the two driving "
+            "lengths. For a given start stress and growth law, a crack that is acceptable with "
+            "it is acceptable for "
             "every creep law and hardening rule.",
             "*Do not take the fastest-creeping cast as the worst case.* The worst cast for growth "
             f"in a dwell is the one that relaxes the stress to one ratio ({n.name('worst')}).",
@@ -66,8 +67,8 @@ def section(paper: Context) -> list:
             f"({n.name('arrest')}).",
             "*Treat the start of the crack as the end of the layer's life.* Once there is a crack, "
             f"the ductility left in the layer gives little more life ({n.name('used')}).",
-            "*Compare the wall with $T^*$ first.* In a thinner wall only collapse has to be "
-            "assessed, "
+            "*Compare the wall with $T^*$ first,* for the longest crack that may be there. In a "
+            "thinner wall only collapse has to be assessed, "
             f"and the toughness is not needed ({n.name('wall')}).",
             "*Assess fracture with bulk properties.* Take the crack at least as deep as the layer, "
             "and in $K$ use the depth $a_e$ of @eq:extra. The toughness of the layer is not needed "
@@ -105,7 +106,8 @@ def section(paper: Context) -> list:
             "specimen in relaxation.",
             "**Fracture.** The toughness values are for other casts, and for crept steel they "
             "are from room temperature. The one for creep damage at the tip rests on two tests. "
-            "All are for the start of tearing, so stable tearing is not counted. The effect of "
+            "All are for the start of tearing, so stable tearing is not counted. The factors for "
+            "long cracks are for a thin tube of even thickness with one crack. The effect of "
             "plasticity on the extra stress of the layer enters only through $V$. The modulus "
             "of the layer may be about 30 % higher than that of the bulk [@chevalier2018]. This "
             "raises its stress in the same way as strength does and can be put into $M$. A wall "

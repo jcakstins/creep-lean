@@ -31,8 +31,7 @@ def section(paper: Context) -> list:
             "establishes that each Lean statement follows from the Lean definitions. It does not",
             "establish that the model of @sec:model describes a crack in steel. The proofs printed",
             "in the text are accounts for the reader. Appendix A names what is not in Lean. The",
-            f"computer algebra has {sources.steps} steps, and all hold. One of them,",
-            "@eq:master, is checked at one set of numbers and not in symbols.",
+            f"computer algebra has {sources.steps} steps, and all hold.",
         ),
         text(
             "**Numerical results and data.** No number in the text, tables or figures is typed",

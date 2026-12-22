@@ -24,8 +24,9 @@ def section(paper: Context) -> list:
             "its papers by title. The exact Lean text of every statement is in `statements.md`,",
             "generated from the Lean sources with Lean's own report of the axioms each theorem",
             "depends on. The hypotheses in the Lean files are the authoritative ones. The equal",
-            "areas of @fig:model are @eq:balance. The driving lengths of @sec:driving are not",
-            "in Lean.",
+            "areas of @fig:model are @eq:balance. Four things are not in Lean: the finite",
+            "element results with the fit in @eq:limits, the limit walls for long cracks and",
+            "with a layer, the critical depths of @fig:ending, and the comparison with tests.",
         ),
         bullets(*(_entry(n, result.key) for result in n)),
     ]

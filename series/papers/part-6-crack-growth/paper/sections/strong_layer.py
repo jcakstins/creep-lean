@@ -55,7 +55,9 @@ def section(paper: Context) -> list:
         ),
         text(
             "**What it says.** Only the extra force in the layer matters, and not how it is",
-            "spread. Its effect outlasts the layer and fades as $t_L \\/ a$ (@fig:strong). In an",
+            "spread. Its effect outlasts the layer and fades as $t_L \\/ a$ (@fig:strong). Every",
+            "weight that does not fall from the mouth to the tip meets the condition. The weight",
+            "of an elastic edge crack is flat to a fifth of the depth and then rises. In an",
             "elastic edge crack at least 5 % deeper than the layer, the exact effect is",
             f"{sig(min(shares), 2)} to {sig(max(shares), 2)} of the bound on it. The",
             "tabulated solutions for tubes [@zerbst2007, Table 5.1] meet the condition on the",
@@ -125,8 +127,8 @@ def section(paper: Context) -> list:
         text(
             "No arrest toughness was found for this steel. The value above is",
             f"{sig(100 * end['arrest'] / lowest['toughness'], 2)} % of the lowest toughness of",
-            "@tbl:toughness. With the layer, the limit $T^*$ is",
-            f"{sig(thinner, 2)} mm less than without it, whatever the toughness. The layer",
+            "@tbl:toughness. For the tabulated crack the limit $T^*$ is",
+            f"{sig(thinner, 2)} mm less with the layer, whatever the toughness. The layer",
             "therefore shortens the life by cracking early and hardly changes how the wall",
             "fails in the end.",
         ),

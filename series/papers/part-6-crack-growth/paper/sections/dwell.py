@@ -60,12 +60,17 @@ def section(paper: Context) -> list:
             "added, which is never less than the interpolation:",
         ),
         tb.equation(
-            "C(t) = R [p(t) + (sigma_0^2) / ((n + 1) E t)]",
+            "C(t) = R p(t) + R_0 (sigma_0^2) / ((n + 1) E t)",
             label="eq:transient",
         ),
+        text(
+            "Here $R_0 = (K \\/ sigma)^2$ is the elastic driving length. The elastic energy",
+            "release rate is taken as $R_0 sigma_0^2 \\/ E$, without the plane strain factor",
+            "$1 - nu^2$, which makes the term slightly high.",
+        ),
         tb.equation(
-            "integral_0^T (C(t) / R)^q dif t <= (sigma_0^2 / E)^q T^(1 - q) "
-            "[(Z / 2)^q + 1 / ((1 - q) (n + 1)^q)]",
+            "integral_0^T C(t)^q dif t <= (sigma_0^2 / E)^q T^(1 - q) "
+            "[((R Z) / 2)^q + R_0^q / ((1 - q) (n + 1)^q)]",
             label="eq:total",
         ),
         n.statement(
@@ -80,13 +85,11 @@ def section(paper: Context) -> list:
             "although the integral of $1 \\/ t$ is not.",
         ),
         text(
-            "**What it says.** The two terms are of like size. For",
-            f"$Z = 1$ and $n = {f.dwell['exponent']:g}$ they are {sig(bound, 2)} and",
-            f"{sig(f.dwell['transient'], 2)}. The transient cannot be dropped for a dwell that",
-            "starts from an elastic state. The second term may use the elastic driving length,",
-            "which is smaller than $R$ for a shallow crack (@sec:driving).",
-            "The elastic energy release rate is taken as $R sigma_0^2 \\/ E$, without the",
-            "plane strain factor $1 - nu^2$, which makes the term slightly high.",
+            "**What it says.** The two terms are of like size. For $Z = 1$ and",
+            f"$n = {f.dwell['exponent']:g}$ they are {sig(bound, 2)} $R^q$ and",
+            f"{sig(f.dwell['transient'], 2)} $R_0^q$. For a shallow crack $R_0$ is smaller than",
+            "$R$ (@sec:driving). The transient cannot be dropped for a dwell that starts from an",
+            "elastic state.",
         ),
         tb.equation(
             "Lambda / ((Z sigma_0^2 \\/ E)^q T^(1 - q)) = "

@@ -43,8 +43,10 @@ def section(paper: Context) -> list:
             "In a wall thinner than a limit that is in proportion to the toughness, the ligament "
             "collapses before the crack fractures, whatever the stress. With half of the lowest "
             "toughness found for crept Type 316H the limit is "
-            f"{sig(cautious['wall'], 2)} mm, and {sig(hardened['wall'], 2)} mm if the steel has "
-            "hardened by half.",
+            f"{sig(cautious['wall'], 2)} mm for a crack ten times as long as deep and "
+            f"{sig(cautious['wall_along'], 2)} mm for a crack along the whole tube. If the steel "
+            f"has hardened by half, the two are {sig(hardened['wall'], 2)} and "
+            f"{sig(hardened['wall_along'], 2)} mm.",
             "A strong layer that has been crossed acts on $K$ like a small extra depth, about "
             "$(M - 1) t_L$, and no longer adds to the limit load. A fracture assessment with bulk "
             "properties and this depth is safe, and the toughness of the layer is not needed.",

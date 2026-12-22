@@ -17,7 +17,7 @@ def symbols():
         ("$a$, $a_0$", "depth of the crack, and its depth at the start"),
         ("$sigma$, $dot(epsilon)$", "stress and creep rate at the place of the crack, without it"),
         ("$p = sigma dot(epsilon)$", "creep power per unit volume"),
-        ("$R(a)$", "driving length: $C^* = p R$"),
+        ("$R(a)$, $R_0$", "driving length: $C^* = p R$, and its elastic value"),
         ("$D$, $q$", "constants of the growth law, @eq:law"),
         ("$epsilon_f (a)$", "creep ductility at the depth $a$"),
         ("$g(a)$", "growth function: the geometry and the material, @eq:growth"),
@@ -29,6 +29,8 @@ def symbols():
         ("$K$, $K_(m a t)$, $Y$", "stress intensity factor, toughness, geometry factor"),
         ("$K_r$, $L_r$, $f$", "the two ratios of the failure assessment, and its curve"),
         ("$T_w$, $T^*$", "thickness of the wall, its limit for collapse before fracture"),
+        ("$m$", "greatest value of $Y (x) (1 - x) sqrt(x)$ for $x = a \\/ T_w$, @eq:wall"),
+        ("$r$, $ell$", "mean radius of a tube, length over which it holds its wall, @eq:held"),
         ("$sigma_y$, $J$", "proof stress of the bulk, toughness as an energy"),
         ("$delta$, $V$", "extra depth for the layer, factor on $K$ of its extra stress"),
     ]
@@ -159,21 +161,23 @@ def toughness(f: Facts):
     end = f.results["fracture"]
 
     def row(steel: str, state: str, tested: str, limits: dict) -> dict:
-        wall = limits["wall"]
+        walls = (limits["wall"], limits["wall_along"])
+        short, long = (sig(wall, 2) if wall < 100 else "over 100" for wall in walls)
         return {
             "Steel": steel,
             "State": state,
-            "Test": tested,
+            "Test, °C": tested,
             "J, kJ/m²": f"{limits['j']:.0f}",
             "K, MPa√m": f"{limits['toughness']:.0f}",
-            "T*, mm": f"{wall:.0f}" if wall < 100 else "over 100",
+            "T*, mm": short,
+            "T* long, mm": long,
         }
 
     rows = [
         row(
             f"{r['material']} [@{r['source']}]",
             r["state"],
-            "room" if r["test_temperature"] == 20 else f"{r['test_temperature']} °C",
+            "room" if r["test_temperature"] == 20 else f"{r['test_temperature']}",
             r,
         )
         for r in end["measured"]
@@ -182,7 +186,8 @@ def toughness(f: Facts):
     return _table(
         rows,
         "Toughness at the start of tearing, as J and as K, and the limit T* of @eq:wall for a tube "
-        "of Type 316H at 550 °C with that toughness. Aged steel was tested at the temperature at "
+        "of Type 316H at 550 °C with that toughness: for the tabulated crack, and long for a crack "
+        "along the whole tube. Aged steel was tested at the temperature at "
         "which it was aged. The crept steel had first been compressed by 8 %.",
         "tbl:toughness",
     )

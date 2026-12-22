@@ -56,6 +56,19 @@ def section(paper: Context) -> list:
             ),
             label="fig:driving",
         ),
+        n.statement(
+            "error",
+            """If an estimate of the driving length is within the factor $c$ of the true one at
+            every depth, the growth load to reach a given depth is within the factor $c^q$.""",
+        ),
+        proof("By @eq:growth $1 \\/ g$ is in proportion to $R^(-q)$. Use this in @eq:balance."),
+        text(
+            "**What it says.** This limits what the errors of the finite elements and of",
+            "@eq:limits can do. An error of 1 % in $R$ changes the life by about",
+            f"{sig(1.01**f.q * 100 - 100, 1)} % at a steady load. Between its two limits",
+            "@eq:limits gives a life that is too short by a factor of at most",
+            f"{sig(f.largest_miss() ** f.q, 3)}.",
+        ),
         tb.equation(
             "a^(1 - q) = a_0^(1 - q) + (1 - q) c Lambda quad (R prop a), quad quad "
             'a = a_0 + c Lambda quad (R " constant")',
@@ -65,9 +78,14 @@ def section(paper: Context) -> list:
             "closed",
             """In uniform material with $q < 1$ the depth is the first form of @eq:depths while
             $R$ is in proportion to $a$, where $g = c a^q$, and the second form while $R$ is
-            constant, where $g = c$.""",
+            constant, where $g = c$. The energy of the strip between deep equal cracks makes the
+            second case, with $R = n s \\/ (n + 1)$.""",
         ),
-        proof("Do the integral on the left of @eq:balance."),
+        proof(
+            "Do the integral on the left of @eq:balance. For the strip,",
+            "$integral_0^dot(epsilon) sigma (r) dif r = n \\/ (n + 1) sigma dot(epsilon)$ when",
+            "the stress goes as the rate to the power $1 \\/ n$.",
+        ),
         text(
             f"**What it says.** The two limits behave differently. With $q = {f.q:g}$ the depth",
             f"of a single crack rises in the end as the power {sig(1 / (1 - f.q), 2)} of the",

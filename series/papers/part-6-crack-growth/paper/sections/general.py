@@ -25,15 +25,16 @@ def section(paper: Context) -> list:
         tb.equation("integral_(a_0)^(a(t)) (dif x) / g(x) = Lambda (t)", label="eq:balance"),
         n.statement(
             "separation",
-            """For any history of creep power and any positive, continuous growth function, the
-            depth satisfies @eq:balance at every instant. Of two cracks that start equal in the
-            same material, one is no deeper than the other exactly when its growth load is no
-            larger.""",
+            """Let the growth function be positive and continuous but for steps, as at the edge of
+            a layer. At a step it has the value of the material ahead. Then for any history of
+            creep power the depth satisfies @eq:balance at every instant. Of two cracks that start
+            equal in the same material, one is no deeper than the other exactly when its growth
+            load is no larger.""",
         ),
         proof(
             "Divide @eq:growth by $g(a)$ and integrate over time. On the left change the variable",
-            "from time to depth. The left side of @eq:balance rises with $a$, so depths are in the",
-            "order of the growth loads.",
+            "from time to depth, on each side of a step in turn. The left side of @eq:balance",
+            "rises with $a$, so depths are in the order of the growth loads.",
         ),
         text(
             "**Use.** Growth loads add. The growth over a service life with many kinds of dwell",
