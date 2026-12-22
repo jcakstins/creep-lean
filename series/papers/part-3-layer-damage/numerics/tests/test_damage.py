@@ -114,3 +114,57 @@ def test_a_layer_that_hardens_under_load_creeps_less_than_the_specimen() -> None
     assert lag.min() >= -1e-12
     assert lag.max() <= (steady[1] - STRESS) / moduli[1] * (1.0 + 1e-6)
     assert lag[-1] == pytest.approx((steady[1] - STRESS) / moduli[1], rel=1e-3)
+
+
+def test_a_layer_that_hardens_and_softens_again_stays_within_the_bounds() -> None:
+    """Statements S1 and S2 hold for any course of the hardening, not only a steady rise."""
+    shares, moduli, ratio = np.array([0.8, 0.2]), np.array([150e3, 150e3]), 2.5
+
+    def coefficients(hours: float) -> np.ndarray:
+        strength = 1.0 + (ratio - 1.0) * np.sin(hours / 3e3) ** 2
+        return steel.BULK_CREEP_COEFFICIENT * np.array([1.0, strength**-N])
+
+    history = harden_under_load(STRESS, shares, moduli, N, coefficients, 3e4)
+    final = ratio * STRESS / (1.0 + shares[1] * (ratio - 1.0))
+    layer = history.stress[1]
+    assert np.any(np.diff(layer) < -1.0)  # the stress does turn back
+    assert layer.min() >= STRESS * (1.0 - 1e-6) and layer.max() <= final * (1.0 + 1e-6)
+    lag = history.total_strain - history.total_strain[0] - history.creep_strain[1]
+    assert lag.min() >= -1e-9
+    assert lag.max() <= (final - STRESS) / moduli[1] * (1.0 + 1e-6)
+
+
+def test_a_layer_hard_before_loading_leads_the_specimen() -> None:
+    """Statement S3: the excess rises to the start over-strain of the layer."""
+    shares, moduli = np.array([0.9, 0.1]), np.array([150e3, 150e3])
+    coefficients = steel.BULK_CREEP_COEFFICIENT * np.array([1.0, 1.75**-N])
+    ductility = Ductility.constant(0.05)
+    section = Bars(
+        tuple(
+            Bar(Material(modulus, CreepLaw.norton(coefficient, N), ductility), share)
+            for share, modulus, coefficient in zip(shares, moduli, coefficients, strict=True)
+        )
+    )
+    history = section.simulate(STRESS, 3e5, (0.0, -2e-3))
+    steady = norton_steady(STRESS, shares, coefficients, N)
+    over_strain = (history.stress[1, 0] - steady[1]) / moduli[1]
+    assert over_strain > 0.0
+    excess = history.creep_strain[1] - (history.total_strain - history.total_strain[0])
+    assert np.all(np.diff(excess) >= -1e-9)
+    assert excess.max() <= over_strain * (1.0 + 1e-6)
+    assert excess[-1] == pytest.approx(over_strain, rel=1e-2)
+
+
+def test_the_uniform_layer_in_a_section_misstates_only_the_layer() -> None:
+    """Statement D6: bulk and creep rate unchanged, damage rate off by the strength ratio."""
+    n1, m1, constant = 0.8366, 4.334, 3.0e9
+    strengths = COEFFICIENTS ** (-1.0 / N)
+    layer = SHARES[1:].sum()
+    mean = SHARES[1:] @ strengths[1:] / layer
+    graded = norton_steady(STRESS, SHARES, COEFFICIENTS, N)
+    uniform = norton_steady(STRESS, [SHARES[0], layer], [COEFFICIENTS[0], mean**-N], N)
+    assert uniform[0] == pytest.approx(graded[0])
+    assert graded[1:] / uniform[1] == pytest.approx(strengths[1:] / mean)
+    rate = COEFFICIENTS[0] * graded[0] ** N
+    damage = [rate / smde_ductility(constant, n1, m1, rate, s) for s in (*graded[1:], uniform[1])]
+    assert np.array(damage[:-1]) / damage[-1] == pytest.approx((strengths[1:] / mean) ** m1)

@@ -1,4 +1,4 @@
-"""Computer algebra for a round test bar with a graded layer (statements T1 to T4 in
+"""Computer algebra for a round test bar with a graded layer (statements T1 to T6 in
 `lean/Part3/RoundBar.lean`).
 
 Model. A solid round bar of radius b in tension. Radial, hoop and axial stresses s_r, s_t,

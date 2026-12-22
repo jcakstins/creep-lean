@@ -1,5 +1,6 @@
-"""Computer algebra for creep damage in each bar (statements D1, D4 and D5 in
-`lean/Part3/Damage.lean`) and for a layer that hardens under load.
+"""Computer algebra for creep damage in each bar (statements D1 and D4 to D6 in
+`lean/Part3/Damage.lean`) and for a layer that hardens under load (S1 to S3 in
+`lean/Part3/Service.lean`).
 
 Model. Bars in parallel share the total strain eps. Bar i has modulus E_i, stress sigma_i,
 creep strain c_i and a fixed mismatch strain m_i: sigma_i / E_i + c_i + m_i = eps. With Norton
@@ -73,6 +74,40 @@ steady = rho * P / (1 + phi * (rho - 1))
 step(
     "lag = P (rho - 1) (1 - phi) / (E (1 + phi (rho - 1)))",
     is_zero((steady - P) / E - P * (rho - 1) * (1 - phi) / (E * (1 + phi * (rho - 1)))),
+)
+
+# 5. S1: the stress of the layer from the two creep strains, for any creep laws. Its rate is
+#    -(1 - phi) E times the difference of the creep rates.
+sL, sB, cL, cB, modulus = sp.symbols("sigma_L sigma_B c_L c_B E_0", real=True)
+held = sp.solve(
+    [
+        sp.Eq((1 - phi) * sB + phi * sL, P),
+        sp.Eq(sB / modulus + cB, sL / modulus + cL),
+    ],
+    [sL, sB],
+    dict=True,
+)[0]
+step(
+    "sigma_L = P - (1 - phi) E (c_L - c_B)",
+    is_zero(held[sL] - (P - (1 - phi) * modulus * (cL - cB))),
+)
+step(
+    "the finished layer creeps at the rate of the bulk at rho P / (1 + phi (rho - 1))",
+    is_zero(steady * rho**-1 - (P - phi * steady) / (1 - phi)),
+)
+
+# 6. D6: a bulk of share phi_B carries a layer of two slices. With R = P over the summed
+#    strength, the slices and the uniform layer of mean strength carry the same load.
+phi_b, phi_1, phi_2, k_b = sp.symbols("phi_B phi_1 phi_2 k_B", positive=True)
+mean = (phi_1 * k1 + phi_2 * k2) / (phi_1 + phi_2)
+reference = P / (phi_b * k_b + phi_1 * k1 + phi_2 * k2)
+step(
+    "bulk and slices carry P",
+    is_zero(reference * (phi_b * k_b + phi_1 * k1 + phi_2 * k2) - P),
+)
+step(
+    "bulk and uniform layer carry P at the same reference stress",
+    is_zero(reference * (phi_b * k_b + (phi_1 + phi_2) * mean) - P),
 )
 
 print("all steps hold")
