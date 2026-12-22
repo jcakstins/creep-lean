@@ -45,8 +45,9 @@ def section(paper: Context) -> list:
             "The other published forms used here are functions of the triaxiality",
             "$sigma_m \\/ overline(sigma)$ alone (Appendix A). Four results follow. All are",
             "known, at least for a wall of one or two materials, and none is claimed. Lean",
-            "checks them here in the form given, as the base of what follows. Appendix C",
-            "gives the steps for a wall of any grading.",
+            "proves them here from the equations above, as the base of what follows, for a",
+            "creep strength that may also jump at the interfaces of rings. Appendix C gives",
+            "the steps.",
         ),
         n.line(
             "closed-ends",

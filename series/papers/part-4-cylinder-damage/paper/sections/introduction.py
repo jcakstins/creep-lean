@@ -41,8 +41,8 @@ def section(paper: Context) -> list:
             "This is about the factor. That the layer has the multiaxial ductility the "
             "factor gives is an assumption.",
             "*A layer changes the damage rate of its own surface only through the creep rate "
-            f"of the wall and its uniaxial ductility* ({n.name('surface-damage')}, by "
-            "computer algebra).",
+            f"of the wall and its uniaxial ductility* ({n.name('surface-damage')}, proved in "
+            "Lean).",
             "*A prediction that a test could refute.* If a published factor holds in the "
             "layer, a carburised tube under internal pressure reaches a creep damage of one "
             "through its layer at a "
@@ -50,7 +50,7 @@ def section(paper: Context) -> list:
             f"{count(len(f.factors))} published factors (inferred from uniaxial tests; no "
             "tube test was found).",
         ),
-        text("**What is already known.** The mechanics of the wall, which is not derived here."),
+        text("**What is already known.** The mechanics of the wall, which is not claimed here."),
         bullets(
             "Steady creep of a pressurised cylinder, its creep rate as $1 \\/ r^2$, its axial "
             "force, and a wall whose creep coefficient varies with radius through a "

@@ -48,10 +48,6 @@ def versions(sources: Sources):
     rows = [
         ("Proof assistant", f"Lean 4, version {v['lean']}"),
         ("Mathematical library", f"Mathlib, commit `{v['mathlib']}`"),
-        (
-            "Earlier development",
-            f"CreepLean, github.com/jcakstins/creep-lean, commit `{v['creep_lean']}`",
-        ),
         ("Computer algebra", f"SymPy {v['sympy']}"),
         (
             "Differential equation solver",

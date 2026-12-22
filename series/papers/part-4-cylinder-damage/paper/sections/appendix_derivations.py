@@ -15,8 +15,8 @@ def section(paper: Context) -> list:
         text(
             "The results of @sec:model are known for a wall of one or two materials. The",
             "steps for a wall of any grading are below, with the two steps of",
-            "@sec:results that the text leaves out. Appendix B lists which parts Lean",
-            "proves.",
+            "@sec:results that the text leaves out. All of it is also proved in Lean",
+            "(Appendix B).",
         ),
         text(
             f"*{n.name('closed-ends')}.* With no axial creep the axial deviatoric stress is",
@@ -47,7 +47,9 @@ def section(paper: Context) -> list:
             "$c = sqrt(3) P \\/ (2 W)$. That is @eq:steady, and the creep rate is",
             "$c^n \\/ r^2$. For a ring of uniform strength,",
             "$integral_(a_j)^(b_j) s^(-1 - 2 \\/ n) dif s =",
-            "n (a_j^(-2 \\/ n) - b_j^(-2 \\/ n)) \\/ 2 = w_j$.",
+            "n (a_j^(-2 \\/ n) - b_j^(-2 \\/ n)) \\/ 2 = w_j$. Conversely, the stresses of",
+            "@eq:steady meet every equation of @sec:model and the two pressures, so a steady",
+            "state exists for any such wall.",
         ),
         text(
             f"*{n.name('uniform')}.* The layer enters @eq:steady only through its part of",
