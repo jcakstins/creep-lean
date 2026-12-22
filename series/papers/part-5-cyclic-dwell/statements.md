@@ -5,7 +5,7 @@ and regenerate. Each entry is the statement's description and its exact Lean
 signature. Definitions that are not in this paper's `lean/` folder come from the
 earlier parts.
 
-21 of 21 numbered statements are machine-checked.
+36 of 36 numbered statements are machine-checked.
 
 ## `lean/Part5/CyclicDwell.lean`
 
@@ -310,13 +310,15 @@ theorem startStress_tendsto {σy R : ℝ} {ρ : ℝ → ℝ} {s : ℕ → ℝ}
 **K4 (a slice that never yields in compression pays its creep strain once).** If each
 dwell starts where the last one ended, `s (k+1) = s k − ρ k`, and the stress stays tensile,
 the stress drops of any number of dwells add up to at most the first start-of-dwell stress.
-The creep strains are the drops divided by the modulus. For a single material this is the
+Under strain control the creep strains are the drops divided by the modulus (`F1` with
+`Zs = 1`), so they add up to at most the first elastic strain. For a single material this is the
 known behaviour of a cycle that stays elastic: the stress relaxes from dwell to dwell as if
 the cycles between them were not there.
 
 ```lean
-theorem total_drop_le {s ρ : ℕ → ℝ} (hstep : ∀ k, s (k + 1) = s k - ρ k) (hnn : ∀ k, 0 ≤ s k)
-    (N : ℕ) : ∑ k ∈ Finset.range N, ρ k ≤ s 0
+theorem total_drop_le {E : ℝ} {s ρ : ℕ → ℝ} (hE : 0 < E)
+    (hstep : ∀ k, s (k + 1) = s k - ρ k) (hnn : ∀ k, 0 ≤ s k) (N : ℕ) :
+    ∑ k ∈ Finset.range N, ρ k ≤ s 0 ∧ ∑ k ∈ Finset.range N, ρ k / E ≤ s 0 / E
 ```
 
 ### K5: `steadyCycle` (proved)
@@ -333,4 +335,240 @@ theorem steadyCycle {σy R ρ : ℝ} (hR : R ≤ 2 * σy) (hR' : σy ≤ R) (hρ
     (hρle : ρ ≤ R - σy) :
     clampY σy (R - σy - ρ - R) = -σy ∧ R - σy - ρ - R = -σy - ρ ∧
       nextStart σy R (R - σy) ρ = R - σy
+```
+
+## `lean/Part5/OneDwell.lean`
+
+### F0: `followUp_of_series` (proved)
+
+**F0 (elastic follow-up from a structure in series).** A section of length `L`, cross-section
+`a` and mean modulus `Ē` is in series with an elastic structure of compliance `C` (extension per
+unit force), and the ends of the two together are held. The force is `a·S(t)` with `S` the mean
+stress, so the total extension `L·ε + C·a·S` does not change. Then
+
+    ε(t) − ε(0) = (Z − 1)·(S(0) − S(t))/Ē   with   Z = 1 + C·a·Ē/L.
+
+`Z ≥ 1`, and `Z = 1`, a strain-controlled dwell, exactly when the structure is rigid.
+
+```lean
+theorem followUp_of_series {L a Ebar C T : ℝ} {ε S : ℝ → ℝ} (hL : 0 < L) (ha : 0 < a)
+    (hE : 0 < Ebar) (hC : 0 ≤ C)
+    (hheld : ∀ t ∈ Icc 0 T, L * ε t + C * (a * S t) = L * ε 0 + C * (a * S 0)) :
+    (∀ t ∈ Icc 0 T, ε t - ε 0 = (1 + C * a * Ebar / L - 1) * (S 0 - S t) / Ebar) ∧
+      1 ≤ 1 + C * a * Ebar / L ∧ (1 + C * a * Ebar / L = 1 ↔ C = 0)
+```
+
+### F0a: `homogeneous_isFollowUpBars` (proved)
+
+**F0a (a homogeneous section).** Let `σ` be a dwell of the single-point model of Part I with
+the constant follow-up factor `Zs`, the modulus `E` and the creep law `f`. Then slices that all
+have this modulus, this law and this stress, with the creep strain `Zs·(σ₀ − σ)/E`, are a dwell in
+the sense of `IsFollowUpBars` with the same `Zs`, whatever their areas.
+
+```lean
+theorem homogeneous_isFollowUpBars {ι : Type*} [Fintype ι] [Nonempty ι] {E Zs σ₀ T : ℝ}
+    {φ : ι → ℝ} {f σ : ℝ → ℝ} (hE : 0 < E) (hφ : ∀ i, 0 < φ i) (hZ : 0 < Zs)
+    (hd : IsDwell E (fun _ => Zs) f σ₀ T σ) :
+    IsFollowUpBars (fun _ : ι => E) φ (fun _ => f) Zs (fun _ => 0) T
+      (fun t => σ t / E + Zs * (σ₀ - σ t) / E) (fun _ => σ) (fun _ t => Zs * (σ₀ - σ t) / E)
+```
+
+### F6a: `sliceFactor_spec` (proved)
+
+**F6a (the follow-up factor of a slice).** Let the slice creep at the rate `r > 0` and the
+section at the mean rate `a`. Unless the stress of the slice stands still, the rate of `F6` is
+`−Eᵢ·r/Zᵢ` with `Zᵢ = r/(r − (1 − 1/Zs)·a)`. If `r ≥ a`, then `1 ≤ Zᵢ ≤ Zs`. If `r ≤ a` and the
+stress falls, then `Zᵢ ≥ Zs`. With `Zs = 1`, `Zᵢ = 1`.
+
+```lean
+theorem sliceFactor_spec {Ei Zs a r : ℝ} (hZ : 1 ≤ Zs) (ha : 0 ≤ a) (hr : 0 < r) :
+    (r ≠ (1 - 1 / Zs) * a → Ei * ((1 - 1 / Zs) * a - r) = -(Ei * r / sliceFactor Zs a r)) ∧
+      (a ≤ r → 1 ≤ sliceFactor Zs a r ∧ sliceFactor Zs a r ≤ Zs) ∧
+      (r ≤ a → (1 - 1 / Zs) * a < r → Zs ≤ sliceFactor Zs a r) ∧
+      sliceFactor 1 a r = 1
+```
+
+### H1b: `criterion_iff` (proved)
+
+**H1b (the criterion as a ratio of start stresses).** For positive start stresses the condition
+`k^(1/n)·σ0B ≤ σ0L` of `H1a` is `(σ0L/σ0B)ⁿ ≥ k`.
+
+```lean
+theorem criterion_iff {n k σ0L σ0B : ℝ} (hn : 0 < n) (hk : 0 < k) (hσB : 0 < σ0B)
+    (hσL : 0 < σ0L) : k ≤ (σ0L / σ0B) ^ n ↔ k ^ (1 / n) * σ0B ≤ σ0L
+```
+
+### H4b: `nortonSlice_strain_behind` (proved)
+
+**H4b (the slice is still behind at the crossover time).** Under the conditions of `H4`, at
+every time `t > 0` up to `t_r` the creep strain of the slice is below that of the bulk. When the
+creep rates cross, the creep strains have not: the slice overtakes later or not within the dwell.
+
+```lean
+theorem nortonSlice_strain_behind {E A n k σ0L σ0B t : ℝ} (hE : 0 < E) (hA : 0 < A) (hn : 1 < n)
+    (hk : 1 < k) (hσB : 0 < σ0B) (hσL : 0 < σ0L) (ht : 0 < t)
+    (htr : t ≤ (k ^ ((n - 1) / n) * σ0L ^ (1 - n) - σ0B ^ (1 - n)) /
+      ((n - 1) * E * A * (1 - k ^ (-1 / n)))) :
+    (σ0L - nortonRelax E (A / k) n 1 σ0L t) / E < (σ0B - nortonRelax E A n 1 σ0B t) / E
+```
+
+### H4c: `nortonSlice_eventually_ahead` (proved)
+
+**H4c (a slice that starts higher gets ahead in a long dwell).** Under the conditions of `H4`,
+if the slice starts its dwell above the bulk, its creep strain exceeds that of the bulk in every
+dwell that is long enough. With `H4b`: for a start between one and `k^(1/n)` times the bulk's,
+which of the two has more creep strain depends on the length of the dwell.
+
+```lean
+theorem nortonSlice_eventually_ahead {E A n k σ0L σ0B : ℝ} (hE : 0 < E) (hA : 0 < A) (hn : 1 < n)
+    (hk : 0 < k) (hstart : σ0B < σ0L) :
+    ∀ᶠ t in atTop, (σ0B - nortonRelax E A n 1 σ0B t) / E <
+      (σ0L - nortonRelax E (A / k) n 1 σ0L t) / E
+```
+
+## `lean/Part5/PlasticCycle.lean`
+
+### K0: `IsPlasticStep.stress_eq` (proved)
+
+**K0 (the stress of a perfectly plastic slice after a strain step).** Let the strain rise or
+fall without turning back. Then the stress at the end is the elastic trial stress
+`σ(0) + E·Δe` held within the yield stress, and the plastic strain has changed by the excess of
+the trial stress over it, divided by the modulus.
+
+```lean
+theorem IsPlasticStep.stress_eq {E σy : ℝ} {e σ p : ℝ → ℝ} (hE : 0 < E)
+    (h : IsPlasticStep E σy e σ p) (he : AntitoneOn e (Icc 0 1) ∨ MonotoneOn e (Icc 0 1)) :
+    σ 1 = clampY σy (σ 0 + E * (e 1 - e 0)) ∧
+      p 1 - p 0 = (σ 0 + E * (e 1 - e 0) - clampY σy (σ 0 + E * (e 1 - e 0))) / E
+```
+
+### K0a: `exists_isPlasticStep` (proved)
+
+**K0a (such a path exists).** For every continuous strain that falls without turning back and
+every start within yield, the trial stress held within the yield stress, with the plastic strain
+that it implies, obeys the laws of `IsPlasticStep`. A rising strain is the mirror image
+(`IsPlasticStep.neg`).
+
+```lean
+theorem exists_isPlasticStep {E σy s : ℝ} {e : ℝ → ℝ} (hE : 0 < E) (hs : |s| ≤ σy)
+    (hc : ContinuousOn e (Icc 0 1)) (he : AntitoneOn e (Icc 0 1)) :
+    ∃ σ p : ℝ → ℝ, σ 0 = s ∧ IsPlasticStep E σy e σ p
+```
+
+### K0b: `nextStart_of_plasticSteps` (proved)
+
+**K0b (unloading and reloading).** A dwell that starts at `s` takes off the stress `ρ`. The
+strain then falls by `Δε` and rises by `Δε` again. For a slice that obeys the laws of perfect
+plasticity in both steps the next dwell starts at `nextStart σy (E·Δε) s ρ`.
+
+```lean
+theorem nextStart_of_plasticSteps {E σy Δε s ρ : ℝ} {e₁ σ₁ p₁ e₂ σ₂ p₂ : ℝ → ℝ} (hE : 0 < E)
+    (h₁ : IsPlasticStep E σy e₁ σ₁ p₁) (h₂ : IsPlasticStep E σy e₂ σ₂ p₂)
+    (hdown : AntitoneOn e₁ (Icc 0 1)) (hup : MonotoneOn e₂ (Icc 0 1))
+    (hΔ₁ : e₁ 1 - e₁ 0 = -Δε) (hΔ₂ : e₂ 1 - e₂ 0 = Δε) (hstart : σ₁ 0 = s - ρ)
+    (hturn : σ₂ 0 = σ₁ 1) : σ₂ 1 = nextStart σy (E * Δε) s ρ
+```
+
+### K3a: `dwellDrop_spec` (proved)
+
+**K3a (what a dwell of fixed length takes off).** Let the creep law `f` be non-decreasing, zero
+at zero stress and positive in tension, and let `S x` be the strain-controlled dwell of length
+`T > 0` that starts at `x ≥ 0`. The drop `ρ(x) = x − S x T` is not negative, does not exceed `x`,
+and is at least one fixed positive amount for all starts above any given positive level. These
+are the hypotheses of `K3`.
+
+```lean
+theorem dwellDrop_spec {E T : ℝ} {f : ℝ → ℝ} {S : ℝ → ℝ → ℝ} (hE : 0 < E) (hT : 0 < T)
+    (hf : Monotone f) (hf0 : f 0 = 0) (hfpos : ∀ s, 0 < s → 0 < f s)
+    (hS : ∀ x, 0 ≤ x → IsDwell E (fun _ => 1) f x T (S x)) :
+    (∀ x, 0 ≤ x → 0 ≤ x - S x T) ∧ (∀ x, 0 ≤ x → x - S x T ≤ x) ∧
+      ∀ ℓ, 0 < ℓ → ∃ δ, 0 < δ ∧ ∀ x, ℓ ≤ x → δ ≤ x - S x T
+```
+
+### K3b: `startStress_tendsto_steady` (proved)
+
+**K3b (the steady start-of-dwell stress of every slice).** A slice of yield stress `σy > 0` is
+cycled through the elastic stress range `R ≥ 0` with dwells of one length under strain control.
+Its creep law and the family of dwells are those of `K3a`, and the start of each dwell follows
+from the one before by `nextStart`. From any first start in `[0, σy]` the start-of-dwell stress
+tends to
+
+    max(0, min(σy, R − σy)),
+
+and if `R ≤ 2σy` it does not rise from the second dwell on.
+
+```lean
+theorem startStress_tendsto_steady {E T σy R : ℝ} {f : ℝ → ℝ} {S : ℝ → ℝ → ℝ} {s : ℕ → ℝ}
+    (hE : 0 < E) (hT : 0 < T) (hf : Monotone f) (hf0 : f 0 = 0) (hfpos : ∀ x, 0 < x → 0 < f x)
+    (hS : ∀ x, 0 ≤ x → IsDwell E (fun _ => 1) f x T (S x)) (hσy : 0 < σy) (hR : 0 ≤ R)
+    (h0 : 0 ≤ s 0) (h0' : s 0 ≤ σy)
+    (hstep : ∀ k, s (k + 1) = nextStart σy R (s k) (s k - S (s k) T)) :
+    Tendsto s atTop (𝓝 (max 0 (min σy (R - σy)))) ∧
+      (R ≤ 2 * σy → Antitone fun k => s (k + 1))
+```
+
+### K3c: `nortonStart_tendsto_steady` (proved)
+
+**K3c (the same for Norton creep).** With Norton's law, `n > 1`, and dwells of any fixed length
+`T > 0` in the closed form of relaxation, the start-of-dwell stress of every slice tends to
+`max(0, min(σy, R − σy))`, and if `R ≤ 2σy` it does not rise from the second dwell on. Nothing
+about the dwell is assumed.
+
+```lean
+theorem nortonStart_tendsto_steady {E A n T σy R : ℝ} {s : ℕ → ℝ} (hE : 0 < E) (hA : 0 < A)
+    (hn : 1 < n) (hT : 0 < T) (hσy : 0 < σy) (hR : 0 ≤ R) (h0 : 0 ≤ s 0) (h0' : s 0 ≤ σy)
+    (hstep : ∀ k, s (k + 1) = nextStart σy R (s k) (s k - nortonFrom E A n (s k) T)) :
+    Tendsto s atTop (𝓝 (max 0 (min σy (R - σy)))) ∧
+      (R ≤ 2 * σy → Antitone fun k => s (k + 1))
+```
+
+### K3d: `steadyStart_le_half` (proved)
+
+**K3d (half the range is the highest steady start).** For `R > 0` the steady start-of-dwell
+stress is at most `R/2`, and it is `R/2` only for the slice with `σy = R/2`.
+
+```lean
+theorem steadyStart_le_half {σy R : ℝ} (hR : 0 < R) :
+    max 0 (min σy (R - σy)) ≤ R / 2 ∧ (max 0 (min σy (R - σy)) = R / 2 ↔ σy = R / 2)
+```
+
+### K5a: `steadyCycle_plastic` (proved)
+
+**K5a (creep strain is undone in compression).** A slice with `σy ≤ R = E·Δε ≤ 2σy` is in its
+steady cycle: it starts the dwell at `R − σy`, loses the stress `ρ ≥ 0` in it, and the strain
+then falls and rises by `Δε` under the laws of perfect plasticity. On unloading the plastic
+strain falls by `ρ/E`, the creep strain of the dwell, and the stress ends at `−σy`. On reloading
+it does not change, and the stress returns to `R − σy`. The mean of the highest and the lowest
+stress is `−(σy − R/2)`: compressive for `σy > R/2`.
+
+```lean
+theorem steadyCycle_plastic {E σy Δε ρ : ℝ} {e₁ σ₁ p₁ e₂ σ₂ p₂ : ℝ → ℝ} (hE : 0 < E)
+    (hR : E * Δε ≤ 2 * σy) (hR' : σy ≤ E * Δε) (hρ : 0 ≤ ρ)
+    (h₁ : IsPlasticStep E σy e₁ σ₁ p₁) (h₂ : IsPlasticStep E σy e₂ σ₂ p₂)
+    (hdown : AntitoneOn e₁ (Icc 0 1)) (hup : MonotoneOn e₂ (Icc 0 1))
+    (hΔ₁ : e₁ 1 - e₁ 0 = -Δε) (hΔ₂ : e₂ 1 - e₂ 0 = Δε) (hstart : σ₁ 0 = E * Δε - σy - ρ)
+    (hturn : σ₂ 0 = σ₁ 1) :
+    σ₁ 1 = -σy ∧ p₁ 1 - p₁ 0 = -(ρ / E) ∧ σ₂ 1 = E * Δε - σy ∧ p₂ 1 - p₂ 0 = 0 ∧
+      ((E * Δε - σy) + -σy) / 2 = -(σy - E * Δε / 2)
+```
+
+### K6: `steadyCycle_regions` (proved)
+
+**K6 (where a slice of the layer is ahead of the bulk and where it is behind).** The bulk has
+the yield stress `σB > 0` and creeps as `A·σⁿ`. A slice has the yield stress `σy ≥ σB`, the same
+modulus, and creeps `k ≥ 1` times more slowly. Both are in their steady cycles under strain
+control, so that by `K3b` they start their dwells, of any length `T`, at `max(0, min(·, R − ·))`.
+
+* If `R ≤ 2σB`, the slice has at most the creep strain of the bulk per cycle.
+* If `R ≥ 2σB` and `σy ≥ R − σB`, it has at most that of the bulk.
+* If `R ≥ 2σB` and `k^(1/n)·σB ≤ σy ≤ R − k^(1/n)·σB`, it has at least that of the bulk.
+
+```lean
+theorem steadyCycle_regions {E A n k σB σy R T : ℝ} {sB sL : ℝ → ℝ} (hE : 0 < E) (hA : 0 < A)
+    (hn : 0 < n) (hk : 1 ≤ k) (hσB : 0 < σB) (hσy : σB ≤ σy) (hT : 0 ≤ T)
+    (hB : IsDwell E (fun _ => 1) (norton A n) (max 0 (min σB (R - σB))) T sB)
+    (hL : IsDwell E (fun _ => 1) (norton (A / k) n) (max 0 (min σy (R - σy))) T sL) :
+    (R ≤ 2 * σB ∨ R - σB ≤ σy → (sL 0 - sL T) / E ≤ (sB 0 - sB T) / E) ∧
+      (2 * σB ≤ R → k ^ (1 / n) * σB ≤ σy → σy ≤ R - k ^ (1 / n) * σB →
+        (sB 0 - sB T) / E ≤ (sL 0 - sL T) / E)
 ```

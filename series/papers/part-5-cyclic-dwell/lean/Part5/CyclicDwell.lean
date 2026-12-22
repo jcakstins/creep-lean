@@ -713,17 +713,23 @@ theorem startStress_tendsto {σy R : ℝ} {ρ : ℝ → ℝ} {s : ℕ → ℝ}
 /-- **K4 (a slice that never yields in compression pays its creep strain once).** If each
 dwell starts where the last one ended, `s (k+1) = s k − ρ k`, and the stress stays tensile,
 the stress drops of any number of dwells add up to at most the first start-of-dwell stress.
-The creep strains are the drops divided by the modulus. For a single material this is the
+Under strain control the creep strains are the drops divided by the modulus (`F1` with
+`Zs = 1`), so they add up to at most the first elastic strain. For a single material this is the
 known behaviour of a cycle that stays elastic: the stress relaxes from dwell to dwell as if
 the cycles between them were not there. -/
-theorem total_drop_le {s ρ : ℕ → ℝ} (hstep : ∀ k, s (k + 1) = s k - ρ k) (hnn : ∀ k, 0 ≤ s k)
-    (N : ℕ) : ∑ k ∈ Finset.range N, ρ k ≤ s 0 := by
+theorem total_drop_le {E : ℝ} {s ρ : ℕ → ℝ} (hE : 0 < E)
+    (hstep : ∀ k, s (k + 1) = s k - ρ k) (hnn : ∀ k, 0 ≤ s k) (N : ℕ) :
+    ∑ k ∈ Finset.range N, ρ k ≤ s 0 ∧ ∑ k ∈ Finset.range N, ρ k / E ≤ s 0 / E := by
   have h1 : ∑ k ∈ Finset.range N, ρ k = s 0 - s N := by
     induction N with
     | zero => simp
     | succ N ih => rw [Finset.sum_range_succ, ih, hstep N]; ring
-  rw [h1]
-  linarith [hnn N]
+  have h2 : ∑ k ∈ Finset.range N, ρ k ≤ s 0 := by
+    rw [h1]
+    linarith [hnn N]
+  refine ⟨h2, ?_⟩
+  rw [← Finset.sum_div]
+  exact div_le_div_of_nonneg_right h2 hE.le
 
 /-- **K5 (the steady cycle of a harder slice: creep strain is undone in compression).** At
 its steady start-of-dwell stress `R − σy`, a slice with `σy ≤ R ≤ 2σy` whose dwell takes off
