@@ -27,6 +27,8 @@ tools/                   papers.py and statements.py, the commands below
 3. A version of the kit does not change once a frozen paper uses it. A new look or a new
    helper goes into the next version.
 4. All papers are checked with the same version of Lean and Mathlib.
+5. A paper reads on its own. It cites earlier papers in its list of references, like any other
+   source, and explains what it takes from them. Its findings are not in its introduction.
 
 `python3 tools/papers.py check` enforces the first two on every push.
 
