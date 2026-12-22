@@ -14,7 +14,8 @@ one more number, the constraint ratio
     constraint = sensitivity * held mean stress / start stress.
 
 With no held mean stress the constraint ratio is zero and everything here reduces to
-`master_curve`. These are statements H1 to H4 of `lean/Part1/Constraint.lean`.
+`master_curve`. These are statements H1 to H6 of `lean/Part1/Constraint.lean` and
+`ConstraintThreshold.lean`.
 Whether a component holds a mean stress in place is a question for a structural analysis;
 this module only says what follows if it does.
 """
@@ -136,8 +137,8 @@ def turning_points(
 
 def critical_constraint(creep_exponent: float, ductility: Ductility) -> float:
     """The smallest constraint ratio from which `constrained_master_curve` has no turning
-    point, so that a faster creep law always gives more damage. Found numerically; it is
-    never above `monotone_constraint`, which is the proved sufficient value."""
+    point, so that a faster creep law always gives more damage. That there is one, never above
+    `monotone_constraint`, is statement H6; its value is found numerically."""
     n, n1 = creep_exponent, ductility.rate_exponent
     proved = monotone_constraint(ductility)
     if not (n > 1.0 and 0.0 < n1 < 1.0 and ductility.stress_exponent >= 0.0):

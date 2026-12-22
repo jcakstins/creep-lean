@@ -1,12 +1,12 @@
 """Numerical sanity checks for the Lean statements of Part I (lean/Part1/*.lean).
 
-Each check is labelled with the ID of the Lean statement it tests (A4, B0, ..., H4).
+Each check is labelled with the ID of the Lean statement it tests (A4, B0, ..., R3).
 A check can only find a counterexample; it cannot prove anything. Statements that Lean has
 proved need no numerical support. They are checked anyway: a failure would mean the Lean
 definitions do not say what this script (and the reader) think they say.
 
-Every numbered statement is proved in Lean. The one result that is not formalised, the
-counterexample for a general strain-hardening law, is checked here in exact arithmetic.
+Every numbered statement is proved in Lean. The counterexample for a general strain-hardening
+law (G7) is evaluated here in exact arithmetic.
 
 This file is deliberately self-contained: it uses only the Python standard library and its own
 integrators, and does not import the `part1` package. A mistake in the package can
@@ -462,6 +462,7 @@ for name, par in laws:
         (n, m), A, eps0 = par, 1.0, 0.0
         tr = [sh_restart(Z, A, n, m, 5.0) for Z in Zs]
     check("G0", f"stress stays non-negative ({name})", all(s0 - E * e / Z >= -1e-12 for Z, trj in zip(Zs, tr) for _, e in trj))
+    check("G0a", f"and positive ({name})", all(s0 - E * e / Z > 0 for Z, trj in zip(Zs, tr) for _, e in trj))
     check("G1", f"creep strain monotone in Z ({name})", all(below(a, b, 1e-10) for a, b in zip(tr, tr[1:])))
     sig = [[(t, s0 - E * e / Z) for t, e in trj] for Z, trj in zip(Zs, tr)]
     check("G2", f"stress monotone in Z ({name})", all(below(a, b, 1e-10) for a, b in zip(sig, sig[1:])))
@@ -482,6 +483,8 @@ for name, par in laws:
             tot += (eT / N) / ef_sh(A * s**n * (eps0 + e)**(-m), s)
         dm.append(tot)
     check("G5b", f"shelved-SMDE damage per dwell monotone in Z ({name})", nondecreasing(dm), ", ".join(f"{x:.4g}" for x in dm))
+    check("G6a" if eps0 == 0 else "G6", f"and finite: at most the creep strain over the lower shelf ({name})",
+          all(d <= trj[-1][1] / 0.02 for d, trj in zip(dm, tr)))
     # G4: stress-only ductility (lower branch e_low), any hardening law
     dm = []
     for Z, trj in zip(Zs, tr):
@@ -523,8 +526,79 @@ times = sorted({t for t, _ in h1 + h2} | {Fraction(1)})
 check("G1", "counterexample law: creep strain still monotone in Z", all(pl_eval(h1, t) <= pl_eval(h2, t) for t in times))
 check("G2", "counterexample law: stress still monotone in Z", all(1 - pl_eval(h1, t) <= 1 - pl_eval(h2, t) / 2 for t in times))
 check("G4", "counterexample law, stress-only ductility: damage still monotone in Z", so1 <= so2, f"{so1} <= {so2}")
-check("G5", "counterexample (saturating creep, rate-dependent ductility): LOWER Z gives MORE damage",
+check("G7", "counterexample (saturating creep, rate-dependent ductility): LOWER Z gives MORE damage",
       d1 == Fraction(2, 5) and d2 == Fraction(3, 10), f"Z=1: {d1}, Z=2: {d2}")
+_, d3, _ = step_law_dwell(Fraction(10**9))
+check("G7", "and without relaxation the damage is 1/4", d3 == Fraction(1, 4), f"{d3}")
+
+
+def system(F, Z, ss, T, E_, s0_, steps, eps0=0.0, power=3):
+    """Stress and creep strain of a dwell with primary load and strain hardening (Lean:
+    IsSHFloorDwell), by RK4 in w with t = T w^power, which resolves a fast start. The start is
+    the first-order solution at a very small creep strain when primary creep is restarted."""
+    def rhs(w, s, e):
+        dt = power * T * w ** (power - 1)
+        r = F(s, eps0 + e)
+        return -(E_ / Z) * (r - F(ss, eps0 + e)) * dt, r * dt
+    e = 1e-7 * s0_ / E_ if eps0 == 0 else 0.0
+    w = (e / F(s0_, e) / T) ** (1 / power) if eps0 == 0 else 0.0
+    s, h = s0_, (1.0 - w) / steps
+    out = [(T * w**power, s, e)]
+    for _ in range(steps):
+        a1, b1 = rhs(w, s, e)
+        a2, b2 = rhs(w + h / 2, s + h / 2 * a1, e + h / 2 * b1)
+        a3, b3 = rhs(w + h / 2, s + h / 2 * a2, e + h / 2 * b2)
+        a4, b4 = rhs(w + h, s + h * a3, e + h * b3)
+        s, e, w = s + h / 6 * (a1 + 2 * a2 + 2 * a3 + a4), e + h / 6 * (b1 + 2 * b2 + 2 * b3 + b4), w + h
+        out.append((T * w**power, s, e))
+    return out
+
+
+def damage_over_strain(hist, F, ef, eps0=0.0):
+    """Damage as the sum of (strain step) / (ductility at the middle of the step)."""
+    total = 0.0
+    for (_, sa, ea), (_, sb, eb) in zip(hist, hist[1:]):
+        sm, em = (sa + sb) / 2, eps0 + (ea + eb) / 2
+        total += (eb - ea) / ef(F(sm, em), sm)
+    return total
+
+
+separable = lambda s, e: max(s, 0.0) ** 6 / e**0.8
+for ss, eps0 in [(0.5, 0.0), (0.7, 1e-2)]:
+    hist = [system(separable, Z, ss, 5.0, E, s0, 6000, eps0) for Z in (1, 2, 4, 8)]
+    check("G8", f"primary load {ss} and hardening: creep strain and stress monotone in Z (carried-in strain {eps0:g})",
+          all(x[1] <= y[1] + 1e-6 and x[2] <= y[2] + 1e-6 for a, b in zip(hist, hist[1:]) for x, y in zip(a, b)))
+    dm = [damage_over_strain(h, separable, lambda r, s: e_low(s), eps0) for h in hist]
+    check("G9", f"and with a stress-only ductility the damage is monotone in Z (primary load {ss})", nondecreasing(dm), ", ".join(f"{x:.4g}" for x in dm))
+mixed = lambda s, e: max(max(s, 0.0) ** 9.9 / e**1.37, 40.0 * max(s, 0.0) ** 8.2)
+for ss, eps0 in [(0.4, 0.0), (0.7, 0.0), (0.7, 1e-2)]:
+    hist = [system(mixed, Z, ss, 5.0, E, s0, 8000, eps0) for Z in (1, 2, 4, 8)]
+    check("G12", f"larger of a primary and a secondary rate, primary load {ss}: creep strain and stress monotone in Z (carried-in {eps0:g})",
+          all(x[1] <= y[1] + 1e-6 and x[2] <= y[2] + 1e-6 for a, b in zip(hist, hist[1:]) for x, y in zip(a, b)))
+    dm = [damage_over_strain(h, mixed, lambda r, s: e_low(s), eps0) for h in hist]
+    check("G12a", f"and with a stress-only ductility the damage is monotone in Z (primary load {ss}, carried-in {eps0:g})", nondecreasing(dm), ", ".join(f"{x:.4g}" for x in dm))
+    grid = [10 ** (-6 + 5 * i / 400) for i in range(401)]
+    check("G12b", f"that law: rate and excess over the rate at {ss} do not rise with creep strain (six stresses)",
+          all(g(a) >= g(b) - 1e-9 * abs(g(a)) for s in (ss, 1.1 * ss, 1.3 * ss, 2 * ss, 3 * ss, 5 * ss)
+              for g in (lambda e: mixed(s, e), lambda e: mixed(s, e) - mixed(ss, e)) for a, b in zip(grid, grid[1:])))
+slow = system(separable, 2, 0.5, 6.0, E, s0, 6000)
+fast = system(lambda s, e: 3 * separable(s, e), 2, 0.5, 2.0, E, s0, 6000)
+check("F6c", "the law x3 with primary load and hardening: stress and strain at t are those of the first law at 3t",
+      all(abs(3 * x[0] - y[0]) < 1e-9 and abs(x[1] - y[1]) < 1e-9 and abs(x[2] - y[2]) < 1e-9 for x, y in zip(fast, slow)))
+square = lambda s, e: s * s / e
+clamp = lambda r, s: max(1.0, min(100.0, r))
+d1, d10 = (damage_over_strain(system(square, Z, 1.0, 240.0, 100.0, 201.0, 40000, power=5), square, clamp) for Z in (1, 10))
+check("G10", "rate s^2/e, primary load, ductility = rate clamped to [1, 100]: Z = 1 gives at least 19 and Z = 10 less than 15",
+      d1 >= 19 and d10 < 15, f"Z=1: {d1:.3f}, Z=10: {d10:.3f}")
+two_stage = lambda s, e: max(max(s, 0.0) ** 9.9 / e**1.37, 40.0 * max(s, 0.0) ** 8.2)
+for T, eps0 in [(0.02, 0.0), (5.0, 0.0), (5.0, 1e-2)]:
+    hist = [system(two_stage, Z, 0.0, T, E, s0, 8000, eps0) for Z in (1, 2, 4, 8)]
+    # compared from 1/1000 of the dwell on, where the first-order start no longer matters
+    rates = [[two_stage(s, eps0 + e) for t, s, e in h if t > 1e-3 * T] for h in hist]
+    check("G11", f"larger of a primary and a secondary rate, no primary load: creep rate monotone in Z (T={T}, carried-in {eps0:g})",
+          all(x <= y * (1 + 1e-6) for a, b in zip(rates, rates[1:]) for x, y in zip(a[-5000:], b[-5000:])))
+    dm = [damage_over_strain(h, two_stage, ef_sh, eps0) for h in hist]
+    check("G11a", f"and the damage with a shelved ductility is monotone in Z (T={T}, carried-in {eps0:g})", nondecreasing(dm), ", ".join(f"{x:.4g}" for x in dm))
 
 # ============================================================================= Part H
 print("--- Part H: a mean stress that does not relax (constraint)")
@@ -587,6 +661,155 @@ for (n, n1, m1, Z, T, C, c) in [(8.2, 0.28, 0.0, 3, 1.0, 0.1, 0.3), (5, 0.5, 0.0
         found.append(A)
     check("H3", f"c/s0 = {c} > 0: some A gives more than 10, 1e3 and 1e5 times the reference damage (n={n}, n1={n1}, m1={m1})",
           all(A < 1e60 for A in found), "A = " + ", ".join(f"{A:.0e}" for A in found))
+
+
+
+def slope_sign(x, n, n1, m1, a):
+    """Sign of the derivative of the damage with respect to A at relaxation ratio x."""
+    q = 1 + m1 - n * n1
+    return x**q * math.exp(a / x - a) * (1 - x ** (n - 1)) - n1 * (n - 1) * simpson(lambda s: s ** (q - 1) * math.exp(a / s - a), x, 1, 400)
+
+
+for (n, n1, m1) in [(8.2, 0.28, 0.0), (5, 0.5, 0.0), (6.1, 0.8366, 4.334)]:
+    grid = [0.05 + 0.945 * k / 300 for k in range(301)]
+    lo, hi = 0.0, 1 + m1 - n1
+    for _ in range(25):
+        mid = (lo + hi) / 2
+        lo, hi = (lo, mid) if min(slope_sign(x, n, n1, m1, mid) for x in grid) >= 0 else (mid, hi)
+    said = []
+    for E_, Z, s0_, T, C in [(1, 1, 1, 1.0, 0.1), (3, 5, 2, 0.4, 2.0)]:
+        A_at = lambda x: Z * s0_ ** (1 - n) * (x ** (1 - n) - 1) / ((n - 1) * E_ * T)
+        for a in (0.9 * hi, 1.1 * hi):
+            dm = [reference_damage_constrained(E_, Z, s0_, T, C, n1, m1, a * s0_)
+                  * master_curve_constrained(norton_relax(E_, A_at(x), n, Z, s0_, T) / s0_, n, n1, m1, a) for x in reversed(grid[::3])]
+            said.append(nondecreasing(dm, 1e-10))
+    check("H6", f"one critical constraint {hi:.3f}, at most 1 + m1 - n1 = {1 + m1 - n1:.3f}: the damage turns below it and rises above it (n={n})",
+          0 < hi <= 1 + m1 - n1 and said == [False, True] * 2)
+
+# ============================================================================= bands, shelves, records
+print("--- Bands of creep laws, shelves, published records")
+for (n, n1, m1) in [(8, 0.3, 0.5), (5, 0.5, 0.0), (6, 0.1, 0.5)]:
+    xr = xstar(n, n1, m1)
+    kappa = master_curve(xr, n, n1, m1)
+    check("F9a", f"constant ductility: the master curve is 1 - x (n={n})",
+          all(abs(master_curve(x, n, 0.0, 0.0) - (1 - x)) < 1e-12 for x in (0.1, 0.4, 0.9)))
+    check("H4a", f"no held mean stress: the constrained master curve is the free one (n={n})",
+          all(abs(master_curve_constrained(x, n, n1, m1, 0.0) / master_curve(x, n, n1, m1) - 1) < 1e-8 for x in (0.3, 0.7)))
+    for (Z, T, C, eL, eU) in [(2, 3.0, 0.1, 0.03, 0.08), (3, 0.01, 2.0, 0.05, 10.0)]:
+        ref = reference_damage(E, Z, s0, T, C, n1, m1)
+        lower, second = Z * s0 / (E * eL), kappa * ref + Z * s0 / (E * eU)
+        dm = [damage_quad(E, 10.0**k, n, Z, s0, T, smde_shelved(C, n1, m1, eL, eU), 4000) for k in range(-4, 7)]
+        check("F13", f"constant shelves: no creep coefficient gives more than the bound (n={n}, T={T})",
+              max(dm) <= min(lower, second) * (1 + 1e-6), f"{max(dm):.4g} <= min({lower:.4g}, {second:.4g})")
+        useful = smde(C, n1, m1)(Z * s0 / (E * T), s0) / eL > kappa / (1 - eL / eU)
+        check("F14", f"the second term is the smaller one exactly when the ductility condition holds (n={n}, T={T})",
+              (second < lower) == useful, f"{second < lower}")
+    # F15: which end of a band is the worst
+    Z, T, C = 2, 3.0, 0.1
+    Astar = Z * s0**(1 - n) * (xr**(1 - n) - 1) / ((n - 1) * E * T)
+    d = lambda A: damage_closed(E, A, n, Z, s0, T, C, n1, m1)
+    for lo, hi in [(0.1, 0.9), (0.5, 3.0), (1.2, 9.0)]:
+        band = [Astar * lo * (hi / lo) ** (k / 200) for k in range(201)]
+        top = max(d(A) for A in band)
+        ends = (d(band[-1]) >= top * (1 - 1e-12), d(band[0]) >= top * (1 - 1e-12))
+        said = (norton_relax(E, band[-1], n, Z, s0, T) >= xr * s0, norton_relax(E, band[0], n, Z, s0, T) <= xr * s0)
+        check("F15", f"band {lo} to {hi} times A*: the end that is worst is the one the ratio x* names (n={n})", ends == said, f"{ends}")
+for (n, n1, m1) in [(8, 1.0, 0.0), (8, 1.0, 2.0), (5, 1.1, 0.8)]:
+    dm = [damage_closed(E, 10 ** (k / 4), n, 2, s0, 1.0, 0.1, n1, m1) for k in range(-12, 13)]
+    check("F16", f"n1 >= 1 and n(1-n1)+m1 >= 0: damage does not rise with A (n={n}, n1={n1}, m1={m1})", nondecreasing(dm[::-1]))
+fast, slow = (lambda s: math.sinh(4 * max(s, 0.0))), (lambda s: 2.0 * max(s, 0.0) ** 3)     # sinh(4s) >= 2 s^3 on [0, 1]
+t1, t2 = dwell(E, lambda t: 2.0, fast, s0, 3.0), dwell(E, lambda t: 2.0, slow, s0, 3.0)
+check("F16a", "two different laws: the slower one keeps the higher stress and the larger integral of a rising function",
+      below(t1, t2) and integrate(t1, lambda s: s**2.5) <= integrate(t2, lambda s: s**2.5))
+for (n, n1, m1, A, C) in [(8, 0.3, 0.5, 0.7, 0.1), (5, 0.5, 0.0, 3.0, 0.2)]:
+    n1b = n1 + 0.2
+    m1b, Cb = m1 + 0.2 * n, C * A**n1 / A**n1b      # same q, same C A^n1
+    pairs = [(damage_def(E, A, n, Z, s, T, C, n1, m1, 4000), damage_def(E, A, n, Z, s, T, Cb, n1b, m1b, 4000))
+             for (Z, s, T) in [(1, 1.0, 1.0), (4, 0.6, 20.0)]]
+    check("F17", f"two sets of ductility constants with one q and one C A^n1 give one damage (n={n})",
+          all(abs(a / b - 1) < 1e-10 for a, b in pairs))
+trk = floor_dwell(E, 2.0, norton(2.0, 8), 0.5, s0, 3.0, 30000)
+tr1 = floor_dwell(E, 2.0, norton(1.0, 8), 0.5, s0, 6.0, 30000)      # step k is time k/5000 at factor 1, k/10000 at factor 2
+check("F6a", "law x2 with primary load: the stress at t is the stress of the first law at 2t",
+      max(abs(a[1] - b[1]) for a, b in zip(trk, tr1)) < 1e-8)
+A2, A1 = sh_restart(2, 2.0, 6.0, 0.8, 1.0), sh_restart(2, 1.0, 6.0, 0.8, 2.0)
+check("F6b", "the same with strain hardening, primary creep restarted", max(abs(a[1] - b[1]) for a, b in zip(A2, A1)) < 1e-8)
+
+
+def shelved_sensitivity(history, factor, T, C, n1, m1, eL, eU, N=20000):
+    """k dd/dk by a central difference, and T D(end) - n1 (damage between the shelves). `history(u)`
+    gives the creep rate and stress on the clock at factor one."""
+    ef = smde_shelved(C, n1, m1, eL, eU)
+
+    def damage(k, between=False):
+        total = 0.0
+        for i in range(N):
+            a, b = T * (i / N) ** 3, T * ((i + 1) / N) ** 3
+            r, s = history(k * (a + b) / 2)
+            if not between or eL < smde(C, n1, m1)(k * r, s) < eU:
+                total += (b - a) * k * r / ef(k * r, s)
+        return total
+    h = 1e-3
+    r, s = history(factor * T)
+    return ((damage(factor * (1 + h)) - damage(factor * (1 - h))) / (2 * h),
+            T * factor * r / ef(factor * r, s) - n1 * damage(factor, True))
+
+
+def norton_history(A, n, Z):
+    return lambda u: (lambda s: (A * s**n, s))(norton_relax(E, A, n, Z, s0, u))
+
+
+for (n, n1, m1, A, Z, T, C, eL, eU) in [(8, 0.3, 0.5, 1.0, 2, 3.0, 0.1, 0.045, 0.09), (5, 0.5, 0.0, 30.0, 1, 2.0, 0.1, 0.05, 0.3)]:
+    slope, stated = shelved_sensitivity(norton_history(A, n, Z), 1.0, T, C, n1, m1, eL, eU)
+    check("F18a", f"Norton creep with shelves: A dd/dA = T D(end) - n1 (damage between the shelves) (n={n})",
+          abs(slope - stated) < 2e-3 * abs(stated), f"{slope:.5g} vs {stated:.5g}")
+# F18 for a creep rate that is infinite at the start: e = 0.1 u^0.4 on the clock, stress falling with it
+primary = lambda u: (0.04 * u ** (-0.6), s0 - E / 2 * 0.1 * u**0.4)
+slope, stated = shelved_sensitivity(primary, 1.3, 2.0, 0.1, 0.3, 0.5, 0.03, 0.06, 60000)
+check("F18", "primary creep, infinite rate at the start: the same derivative", abs(slope - stated) < 5e-3 * abs(stated), f"{slope:.5g} vs {stated:.5g}")
+
+rough = lambda t: 1.0 + (t > 0.7) * 2.0
+for h in (lambda s: s**8, lambda s: math.exp(3 * s)):
+    check("B5", "a rising function integrated over the dwell is at most its value without relaxation",
+          integrate(dwell(E, rough, norton(1.0, 8), s0, 2.0), h) <= 2.0 * h(s0))
+tr = floor_dwell(E, 2.0, norton(1.0, 8), 0.6, s0, 3.0, 30000)
+total = E * integrate(tr, norton(1.0, 8)) / (s0 - tr[-1][1])
+check("D4a", "follow-up factor on the whole creep strain = Zs + E f(ss) t / (stress drop)",
+      abs(total - (2.0 + E * 0.6**8 * 3.0 / (s0 - tr[-1][1]))) < 1e-5, f"{total:.6g}")
+
+for (d1_, d2_, d3_) in [(2 / 3, -1 / 3, -1 / 3), (1 / math.sqrt(3), 0.0, -1 / math.sqrt(3))]:
+    alpha, beta, g, sh, C, n1, m1 = 2.38, 1.04, 0.4, 0.3, 0.1, 0.3, 0.5
+    mises = lambda a, b, c: math.sqrt(((a - b) ** 2 + (b - c) ** 2 + (c - a) ** 2) / 2)
+    lam, top, gap = alpha + 1.5 * beta, max(d1_, d2_, d3_), 0.0
+    for s in (1.0, 0.7, 0.3):
+        p = [s * d + g * s + sh for d in (d1_, d2_, d3_)]
+        factor = math.exp(alpha * (1 - max(p) / mises(*p)) + beta * (0.5 - 3 * (sum(p) / 3) / (2 * mises(*p))))
+        const = math.exp(alpha * (1 - top - g) + beta * (0.5 - 1.5 * g))
+        gap = max(gap, abs(smde(C, n1, m1)(1e-3, s) * factor / smde_constrained(C * const, n1, m1, lam * sh)(1e-3, s) - 1), abs(mises(*p) - s))
+    check("H5", "multiaxial factor of the stress state = constant x exp(-(alpha + 3 beta/2) sigma_h / sigma)", gap < 1e-12, f"{gap:.1e}")
+
+for (B, bt, Z, T, C, n1, m1) in [(0.05, 30.0, 1, 24.0, 0.1, 0.3, 0.5), (0.08, 5.0, 3, 100.0, 2.0, 0.84, 4.3)]:
+    st = lambda t: s0 * (1 - B * math.log(1 + bt * t))
+    rt = lambda t: Z * s0 / E * B * bt / (1 + bt * t)
+    N = 40000
+    ts = [T * (i / N) ** 4 for i in range(N + 1)]
+    vs = [rt(t) / smde(C, n1, m1)(rt(t), st(t)) for t in ts]
+    by_time = sum((b - a) * (u + v) / 2 for a, b, u, v in zip(ts, ts[1:], vs, vs[1:]))
+    U = (1 - st(T) / s0) / B
+    curve = B ** (1 - n1) * (math.exp(U) - 1) ** (-n1) * simpson(lambda u: math.exp(n1 * u) * (1 - B * u) ** m1, 0, U)
+    stated = reference_damage(E, Z, s0, T, C, n1, m1) * curve
+    check("R1", f"damage of a logarithmic record = reference damage x function of B' and x (B'={B})",
+          abs(by_time / stated - 1) < 1e-5, f"{by_time:.6g} vs {stated:.6g}")
+for (n, T) in [(8, 1.0), (20, 50.0)]:
+    y = math.log(1 + (n - 1) * E * 0.3 / 2 * s0 ** (n - 1) * T) / (n - 1)
+    x = norton_relax(E, 0.3, n, 2, s0, T) / s0
+    check("R2", f"Norton relaxation is exp(-y), between 1 - y and 1 - y + y^2/2 (n={n})",
+          abs(x - math.exp(-y)) < 1e-12 and 1 - y <= x <= 1 - y + y * y / 2, f"y = {y:.3f}")
+for (n, A, R) in [(8, 0.3, 0.2), (5, 2.0, 7.0)]:
+    pairs = [(R, 1.0, 1.0), (R * A ** (1 / n), (n - 1) / n, 0.0)]
+    check("R3", f"rupture time R/stress from two pairs of exponents, both with q = 2 - n (n={n})",
+          all(abs(damage_rate(smde(C, n1, m1), norton(A, n))(s) - s / R) < 1e-12 and abs(1 + m1 - n * n1 - (2 - n)) < 1e-12
+              for C, n1, m1 in pairs for s in (0.3, 1.7)))
 
 # ============================================================================= x* table for the review guide
 print("\n--- Table: worst-case relaxation ratio x* = sigma_h/sigma0 (statement F5)")

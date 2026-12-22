@@ -126,9 +126,13 @@ def creep_law(temperature: int = 550) -> CreepLaw:
         raise ValueError(
             f"no creep law at {temperature} °C; choose from {sorted(_RCC_MR_COEFFICIENTS)}"
         )
+    return CreepLaw.fastest_of(primary_creep_law(temperature), secondary_creep_law(temperature))
+
+
+def primary_creep_law(temperature: int = 550) -> CreepLaw:
+    """The primary branch of the RCC-MR law on its own, with strain hardening."""
     c1, c2, n1, _, _ = _RCC_MR_COEFFICIENTS[temperature]
-    primary = CreepLaw.from_creep_curve(c1 / 100.0, n1, c2)  # per cent to fraction
-    return CreepLaw.fastest_of(primary, secondary_creep_law(temperature))
+    return CreepLaw.from_creep_curve(c1 / 100.0, n1, c2)  # per cent to fraction
 
 
 def secondary_creep_law(temperature: int = 550) -> CreepLaw:

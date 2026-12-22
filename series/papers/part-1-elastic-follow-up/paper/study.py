@@ -16,8 +16,9 @@ from __future__ import annotations
 import json
 import math
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
-from itertools import pairwise, product
+from itertools import combinations, pairwise, product
 from pathlib import Path
 from statistics import median
 
@@ -72,8 +73,8 @@ def follow_up_scan() -> dict:
     """Does a larger follow-up factor always give at least as much damage per dwell?
 
     Lean proves it without strain hardening, and with strain hardening when there is no
-    primary load. The combination scanned here (primary load, strain hardening, a creep law
-    with two branches and a rate-dependent ductility) is covered by no theorem.
+    primary load (statement G11a, which covers this creep law and these ductilities). With
+    both it is false in general (G10), and `follow_up_long_dwells` looks for the exceptions.
     """
     rows = []
     for stress_exponent, start_stress, hours, primary_stress, prior_strain, factor in product(
@@ -129,6 +130,72 @@ def follow_up_scan() -> dict:
             "creep_strain_carried_in": _exceedance(carried),
         },
         "rows": rows,
+    }
+
+
+def follow_up_long_dwells() -> dict:
+    """How much can the damage fall as the follow-up factor rises, with a primary load and
+    strain hardening together? Dwells of three to thirty years, with the public creep law and
+    the ductility with shelves, and with the primary branch of that law on its own and the
+    ductility without shelves."""
+    primary_only = replace(
+        MATERIAL,
+        creep=type_316h.primary_creep_law(550),
+        ductility=MATERIAL.ductility.without_shelves(),
+    )
+    public = [
+        replace(MATERIAL, ductility=type_316h.ductility(stress_exponent=m1)).with_creep_scaled(k)
+        for m1 in (0.0, 1.0, 2.0)
+        for k in (CREEP_RATE_FACTORS[0], 1.0, CREEP_RATE_FACTORS[-1])
+    ]
+    return {
+        "follow_ups": FOLLOW_UPS,
+        "public_law": _falls(public),
+        "primary_branch": _falls([primary_only]),
+    }
+
+
+def _falls(materials: list[Material]) -> dict:
+    """The cases in which the damage falls between two follow-up factors, and the largest
+    fall as a ratio of the later damage to the earlier."""
+    rows = []
+    for material, start_stress, hours, primary_stress in product(
+        materials,
+        (150.0, 200.0, 300.0, 400.0),
+        (30000.0, 100000.0, 300000.0),
+        (PRIMARY_STRESS, 100.0, 150.0),
+    ):
+        damages = [
+            damage(
+                material,
+                start_stress=start_stress,
+                hours=hours,
+                follow_up=follow_up,
+                primary_stress=primary_stress,
+            )
+            for follow_up in FOLLOW_UPS
+        ]
+        rows.append(
+            {
+                "ductility_stress_exponent": material.ductility.stress_exponent,
+                "start_stress": start_stress,
+                "hours": hours,
+                "primary_stress": primary_stress,
+                "damage": damages,
+                "lowest_over_earlier": min(
+                    later / earlier for earlier, later in combinations(damages, 2)
+                ),
+                "no_relaxation_over_largest": damages[-1] / max(damages[:-1]),
+            }
+        )
+    worst = min(rows, key=lambda row: row["lowest_over_earlier"])
+    return {
+        "cases": len(rows),
+        "falling": sum(row["lowest_over_earlier"] < 1 - 1e-6 for row in rows),
+        "worst": worst,
+        "smallest_no_relaxation_over_largest": min(
+            row["no_relaxation_over_largest"] for row in rows
+        ),
     }
 
 
@@ -1143,24 +1210,28 @@ def curves() -> dict:
     }
 
 
+EXPERIMENTS = {
+    "follow_up_scan": follow_up_scan,
+    "follow_up_long_dwells": follow_up_long_dwells,
+    "follow_up_benefit": follow_up_benefit,
+    "creep_scatter": creep_scatter,
+    "sensitivity_identity": sensitivity_identity,
+    "master_curve": master_curve_study,
+    "ductility_ranges": ductility_ranges,
+    "relaxation_tests": relaxation_tests,
+    "follow_up_tests": follow_up_tests,
+    "creep_fatigue_replot": creep_fatigue_replot,
+    "constraint": constraint_study,
+    "stepped_bar": stepped_bar,
+    "curves": curves,
+}
+
+
 def run() -> dict:
-    """Run every experiment."""
-    return _plain(
-        {
-            "follow_up_scan": follow_up_scan(),
-            "follow_up_benefit": follow_up_benefit(),
-            "creep_scatter": creep_scatter(),
-            "sensitivity_identity": sensitivity_identity(),
-            "master_curve": master_curve_study(),
-            "ductility_ranges": ductility_ranges(),
-            "relaxation_tests": relaxation_tests(),
-            "follow_up_tests": follow_up_tests(),
-            "creep_fatigue_replot": creep_fatigue_replot(),
-            "constraint": constraint_study(),
-            "stepped_bar": stepped_bar(),
-            "curves": curves(),
-        }
-    )
+    """Run every experiment, each in its own process."""
+    with ProcessPoolExecutor() as pool:
+        running = {name: pool.submit(experiment) for name, experiment in EXPERIMENTS.items()}
+        return _plain({name: future.result() for name, future in running.items()})
 
 
 def _plain(value: object) -> object:
