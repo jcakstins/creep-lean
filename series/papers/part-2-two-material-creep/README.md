@@ -16,7 +16,7 @@ strain, each with its own modulus and creep law, in the time before their steady
   is a simplification.
 - **In appendices.** The published creep tests on pre-carburised Type 316H read through the
   model, with the caveats on that reading.
-- **22 numbered statements, all proved in Lean 4**, each depending only on Lean's three
+- **41 numbered statements, all proved in Lean 4**, each depending only on Lean's three
   standard axioms.
 
 ## In this folder
@@ -24,13 +24,10 @@ strain, each with its own modulus and creep law, in the time before their steady
 | Path | What it is |
 |---|---|
 | [`part-2-two-material-creep.pdf`](part-2-two-material-creep.pdf) | The paper |
-| `lean/` | Definitions, theorems and proofs: the Lean library `Part2`. `TwoBar` (statements R1 to N5), `Bars` for any number of bars (M1 to M4), `Graded` for a graded layer against a uniform one (G1 to G4) |
+| `lean/` | Definitions, theorems and proofs: the Lean library `Part2`. `TwoBar` and `Approach` for two bars (R, S, N, L), `Bars` and `Energy` for any number of bars (M, U), `Graded` for a graded layer against a uniform one (G) |
 | `numerics/` | The Python package `part2` in `src/`, its unit tests in `tests/`, and the computer algebra in `symbolic/` |
 | `paper/` | The text in `sections/`, the numerical study `study.py` with its `results.json`, and `paper.py`, which typesets the paper |
 | `statements.md` | Every numbered statement as Lean has it (generated) |
 | `paper.toml` | Title, question and status |
 
 Commands are in the [README of the series](../../README.md).
-
-The paper was typeset before these files were moved here. Its text names the repository, the
-commit and the file locations of that time, which `paper.toml` records.

@@ -159,7 +159,7 @@ def prior(n: Numbered):
         (
             "Norm",
             "Energy, a weighted mean square over the body. For one slice of share $phi_i$ "
-            "it gives a stress bound that grows as $phi_i^(-1\\/2)$ (derived in Appendix A)",
+            f"it gives a stress bound that grows as $phi_i^(-1\\/2)$ ({n.name('energy')})",
             "Maximum over the bars; the constant does not depend on the shares",
         ),
         (
@@ -193,10 +193,6 @@ def versions(sources: Sources):
     rows = [
         ("Proof assistant", f"Lean 4, version {v['lean']}"),
         ("Mathematical library", f"Mathlib, commit `{v['mathlib']}`"),
-        (
-            "Earlier development",
-            f"CreepLean, github.com/jcakstins/creep-lean, commit `{v['creep_lean']}`",
-        ),
         ("Computer algebra", f"SymPy {v['sympy']}"),
         (
             "Differential equation solver",

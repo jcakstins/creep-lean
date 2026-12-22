@@ -11,7 +11,7 @@ from paperkit import (
 
 TITLE = "Stress redistribution in two-material creep"
 SUBTITLE = "Machine-checked bounds on the transient, for two and many bars in parallel"
-DATE = "21 December 2026"
+DATE = "22 December 2026"
 
 AUTHORS = "**Janis Cakstins**"
 STATUS = (

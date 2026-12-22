@@ -81,7 +81,7 @@ def section(paper: Context) -> list:
             label="eq:thin",
         ),
         text(
-            "with the layer at $tau$ and $rho$ times these (Appendix A gives the steps). The",
+            f"with the layer at $tau$ and $rho$ times these ({n.name('layer')}, Appendix A). The",
             "last expression is the",
             f"allowance of {n.name('strain-bound')} for a thin layer, with its sign: *the",
             "layer sheds stress if it is stronger in tension than in creep, relative to the",

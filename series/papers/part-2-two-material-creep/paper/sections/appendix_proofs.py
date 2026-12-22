@@ -1,6 +1,6 @@
 """Appendix A: the four other statements of the model, which are known or immediate; the
 proof by comparison that the stresses of two bars move one way; and the derivations of the
-two parts that are not in Lean."""
+printed proofs."""
 
 from __future__ import annotations
 
@@ -14,10 +14,10 @@ from paperkit import (
 def section(paper: Context) -> list:
     n = paper.numbered
     return [
-        "## Appendix A. Other statements of the model, and what is not in Lean {#app:proofs}",
+        "## Appendix A. Other statements of the model, and proofs {#app:proofs}",
         text(
-            "Four more statements of the model are proved in Lean. Each is in the literature",
-            "or follows from it in a few lines; they are stated here because @sec:tests uses",
+            "Six more statements of the model are proved in Lean. Each is in the literature",
+            "or follows from it in a few lines; they are stated here because the text uses",
             "them and so that every Lean statement of the development is accounted for",
             "(Appendix B). The end of this appendix gives the derivation of every formula",
             "that the paper states without its steps.",
@@ -39,12 +39,12 @@ def section(paper: Context) -> list:
             (ii) After elastic loading of two bars, bar 2 starts at or above its
             steady-state stress if and only if $rho <= E_2 \\/ E_1$; with equality nothing
             redistributes.
-            (iii) Close to the steady state the stresses of two bars approach it as
-            $e^(-t\\/tau)$ with $dot(epsilon)^* tau = (phi_1 \\/ E_2 + phi_2 \\/ E_1) thin
-            sigma_1^* sigma_2^* \\/ (n P)$: for a thin layer the redistribution takes about
-            the time in which steady creep accumulates $1\\/n$ of the layer's elastic
-            strain. Part (iii) was not found in the sources read; it is derived
-            below.""",
+            (iii) The stresses of two bars approach the steady state as $e^(-t\\/tau)$, in the
+            sense that $-ln abs(sigma_2 (t) - sigma_2^*) \\/ t -> 1\\/tau$, with
+            $dot(epsilon)^* tau = (phi_1 \\/ E_2 + phi_2 \\/ E_1) thin sigma_1^* sigma_2^* \\/
+            (n P)$. For a thin layer the redistribution takes about the time in which steady
+            creep accumulates $1\\/n$ of the layer's elastic strain. Part (iii) was not found
+            in the sources read.""",
         ),
         n.line(
             "displacement",
@@ -69,6 +69,29 @@ def section(paper: Context) -> list:
             either side: $(overline(A))^(-1\\/n) <= overline(kappa) <=
             (overline(1\\/A))^(1\\/n)$, the second for $n >= 1$.""",
         ),
+        n.line(
+            "layer",
+            f"""(i) Under the conditions of {n.name("norton")} two bars creep more slowly than
+            the material of bar 1 alone under the same mean stress, by the factor
+            $R = (phi_1 + phi_2 rho)^n$. (ii) Let the stress of bar 2 be $tau$ times that of
+            bar 1 at the start and $rho$ times in the steady state. The stresses are those
+            of @eq:thin, and $a^* = Z P phi_1 (tau - rho) \\/ (E_2 (phi_1 + phi_2 tau)(phi_1
+            + phi_2 rho))$, which has the sign of $tau - rho$ and tends to
+            $P (tau - rho) \\/ E_2$ as the share of bar 2 tends to zero.""",
+        ),
+        n.line(
+            "energy",
+            """(i) For the bars of @eq:bars the elastic energy of the difference,
+            $sum_i phi_i (sigma_i - sigma_i^*)^2 \\/ (2 E_i)$, never rises. This is Result 1
+            of [@boylespence1983] for this structure. (ii) Hence $abs(sigma_i (t) -
+            sigma_i^*) <= sqrt(2 E_i U_0 \\/ phi_i)$ with $U_0 = sum_j phi_j E_j q_j^2 \\/ 2$.
+            (iii) After elastic loading $U(sigma^*) - U(sigma(0)) = U_0 = P S$. (iv) Let
+            two bars start after elastic loading and let bar 2, the layer, shed stress. Then
+            $-q_"min" < (n + 2) S$ if and only if it sheds more than $2 \\/ (n + 2)$ of its
+            start stress. (v) If the layer gains stress, $(n + 2) S$ is
+            $(n + 2) phi_2 Z (sigma_2^* - sigma_2 (0)) \\/ (2 P)$ times $-q_"min"$. This
+            factor tends to zero with the share $phi_2$ of the layer.""",
+        ),
         text(
             f"{n.name('uniform-equivalent')} is immediate from the steady state, which the",
             "layer enters only through $sum_i phi_i kappa_i$. The author's thesis writes the",
@@ -84,8 +107,7 @@ def section(paper: Context) -> list:
             f"**The proof of {n.name('one-way')} by comparison.** The result is known, but",
             "the theorems of @sec:results rest on it, and the route here is not the energy",
             "argument: the stress is compared with a constant, which is also how the Lean",
-            "proof runs. Like the two derivations after it, which are the parts of the paper",
-            "that are not in Lean, this account was not itself machine-checked.",
+            "proof runs.",
         ),
         proof(
             "The function $h$ of @eq:reduction is non-decreasing, because raising the stress",
@@ -101,28 +123,34 @@ def section(paper: Context) -> list:
             head=f"Proof of {n.name('one-way')}.",
         ),
         proof(
-            "Linearise $h$ at $sigma_2^*$. For Norton creep",
-            "$h'(sigma_2^*) = n dot(epsilon)^* P \\/ (phi_1 sigma_1^* sigma_2^*)$, and",
-            "@eq:reduction gives $tau = Z \\/ (E_2 h'(sigma_2^*))$. The computer-algebra",
-            "system confirms the expression, and the solver's histories approach the steady",
-            "state at this rate.",
+            "By @eq:reduction and $h(sigma_2^*) = 0$, $u = sigma_2 - sigma_2^*$ obeys",
+            "$dot(u) = -(E_2 \\/ Z) h(sigma_2^* + u)$, and $h(sigma_2^* + u) \\/ u ->",
+            "h'(sigma_2^*)$ as $u -> 0$. Let bar 2 start above its steady state. By",
+            f"{n.name('one-way')} $u$ falls to zero. So for every $eta > 0$ there is an",
+            "instant from which on $(h' - eta) u <= h <= (h' + eta) u$, and",
+            f"{n.name('comparison')} puts $u$ between two exponentials with the rates",
+            "$(E_2 \\/ Z)(h' plus.minus eta)$. The same comparison from the start gives",
+            "$u > 0$ at every instant. Hence $-ln(u) \\/ t -> (E_2 \\/ Z) h'(sigma_2^*) =",
+            "1 \\/ tau$. The expression for $tau$ is derived below. If bar 2 starts below its",
+            "steady state, bar 1 starts above its own, the two differences are proportional,",
+            "and $tau$ is symmetric in the bars.",
             head=f"The time constant of {n.name('norton')}.",
         ),
         proof(
             "With $P = 0$, $sigma_1 = -(phi_2 \\/ phi_1) sigma_2$, and the odd extension of",
             'Norton\'s law gives $h(s) = A_"eff" s^n$; the damage rate of bar 2 is that of a',
             'point with coefficient $A_"eff"$ times $(A_2 \\/ A_"eff")^(1 - n_1)$ at every',
-            "stress. These two parts are in Lean. For the last part, let $x$ be the fraction",
-            "of its start value to which the stress has relaxed. The derivative of the",
-            'damage with respect to $A_"eff"$ has the sign of a function $G(x)$ with',
-            "$G(1) = 0$ and $G'(x) = (n(1 - n_1) + m_1) x^(m_1 - n n_1) (1 - x^(n-1)) > 0$, so",
-            "$G < 0$ for $x < 1$.",
+            "stress. For the last part, the damage rate of bar 2 is",
+            "$(A_2 sigma_2^n)^(1 - n_1) sigma_2^(m_1) \\/ C$, which is proportional to",
+            "$sigma_2^(n (1 - n_1) + m_1)$ with a factor that does not contain $A_1$. If",
+            '$A_1$ rises, $A_"eff"$ rises and $sigma_2$ is lower at every instant after the',
+            "start, so the damage is lower.",
             head=f"The damage of {n.name('displacement')} falls as the partner creeps faster.",
         ),
         text(
             "**Derivations.** The formulas below are stated in the text without their",
-            "steps. Each is derived here by hand. Appendix B lists which of the numbered",
-            "results Lean also proves.",
+            "steps. Each is part of a numbered result, and so also a Lean statement",
+            "(Appendix B).",
         ),
         text(
             f"*@eq:reduction ({n.name('reduction')}).* Equilibrium in @eq:model",
@@ -159,28 +187,10 @@ def section(paper: Context) -> list:
             "$tau = Z \\/ (E_2 h')$ with $Z phi_1 \\/ E_2 = phi_1 \\/ E_2 + phi_2 \\/ E_1$.",
         ),
         text(
-            "*The factor $R$ of @sec:tests.* By part (i) the steady rate of two bars is",
-            "$(P \\/ (phi_1 kappa_1 + phi_2 kappa_2))^n$, and that of the bulk alone is",
-            "$(P \\/ kappa_1)^n$. Their ratio is $(phi_1 + phi_2 rho)^(-n)$, so the layer lowers",
-            "the rate by $R = (phi_1 + phi_2 rho)^n$.",
-        ),
-        text(
-            f"*{n.name('displacement')}: the function $G$.* The ductility is the",
-            "stress-modified form of Spindler [@spindler2006], and the closed form is that",
-            "of Part I [@cakstins2026, Eq. 3]. Write $sigma_0$ for the start stress of bar 2",
-            "and $x = sigma_2 (T) \\/ sigma_0$. The closed form gives",
-            '$x^(1-n) - 1 = B A_"eff"$ with $B = (n - 1)(E_2 \\/ Z) sigma_0^(n-1) T$.',
-            "The damage is $d = integral_0^T (A_2 sigma^n)^(1 - n_1) sigma^(m_1) \\/ C dif t$.",
-            'Changing the variable by $dif t = -Z dif sigma \\/ (E_2 A_"eff" sigma^n)$ gives',
-            '$d = K I(x) \\/ A_"eff"$, where $q = 1 + m_1 - n n_1$,',
-            "$I(x) = integral_x^1 s^(q-1) dif s$ and",
-            "$K = A_2^(1 - n_1) Z sigma_0^q \\/ (C E_2)$ does not depend on $A_1$.",
-            "Differentiating the first relation,",
-            '$dif x \\/ dif A_"eff" = -x (1 - x^(n-1)) \\/ ((n - 1) A_"eff")$. Hence',
-            '$dif d \\/ dif A_"eff" = K G(x) \\/ ((n - 1) A_"eff"^2)$ with',
-            "$G(x) = x^q (1 - x^(n-1)) - (n - 1) I(x)$. Then $G(1) = 0$ and",
-            "$G'(x) = (q + n - 1) x^(q-1) (1 - x^(n-1))$, where $q + n - 1 = n(1 - n_1) + m_1$",
-            'and $q - 1 = m_1 - n n_1$. $A_"eff"$ rises with $A_1$, so the damage falls.',
+            f"*{n.name('layer')}, the factor $R$.* By {n.name('norton')} (i) the steady rate",
+            "of two bars is $(P \\/ (phi_1 kappa_1 + phi_2 kappa_2))^n$, and that of the bulk",
+            "alone is $(P \\/ kappa_1)^n$. Their ratio is $(phi_1 + phi_2 rho)^(-n)$, so the",
+            "layer lowers the rate by $R = (phi_1 + phi_2 rho)^n$.",
         ),
         text(
             f"*{n.name('uniform-equivalent')}: the two inequalities.* Take means over the",
@@ -199,7 +209,17 @@ def section(paper: Context) -> list:
             'steady-state stress, $q_2 = q_"max" >= 0 >= q_1 = q_"min"$.',
         ),
         text(
-            "*The energy difference $P S$ (@sec:results).* The elastic energy is",
+            f"*{n.name('energy')}, part (i).* The load fixes the total strain,",
+            "$epsilon = (P + sum_i phi_i E_i (c_i + m_i)) \\/ sum_i phi_i E_i$, so it has a",
+            "right derivative, and $D^+ sigma_i = E_i (D^+ epsilon - f_i (sigma_i))$. The",
+            "derivative of the energy of the difference is",
+            "$sum_i phi_i (sigma_i - sigma_i^*)(D^+ epsilon - f_i (sigma_i))$. Both sets of",
+            "stresses carry $P$, so $sum_i phi_i (sigma_i - sigma_i^*) = 0$, and",
+            "$D^+ epsilon$ may be replaced by $dot(epsilon)^* = f_i (sigma_i^*)$. Every term is",
+            "then $-phi_i (sigma_i - sigma_i^*)(f_i (sigma_i) - f_i (sigma_i^*)) <= 0$.",
+        ),
+        text(
+            f"*{n.name('energy')}, part (iii).* The elastic energy is",
             "$U(sigma) = sum_i phi_i sigma_i^2 \\/ (2 E_i)$. After elastic loading to the",
             "strain $epsilon_0$, $sigma_i (0) = E_i epsilon_0$ and",
             "$sigma_i^* = sigma_i (0) - E_i q_i$. So",
@@ -209,16 +229,15 @@ def section(paper: Context) -> list:
             "$sum_i phi_i E_i q_i^2 \\/ 2 = P S$.",
         ),
         text(
-            "*The energy bound on one slice (@tbl:prior).* Result 1 of",
-            "[@boylespence1983] gives",
+            f"*{n.name('energy')}, part (ii) (@tbl:prior).* Part (i) gives",
             "$sum_j phi_j (sigma_j (t) - sigma_j^*)^2 \\/ (2 E_j) <= U_0$ with",
             "$U_0 = sum_j phi_j E_j q_j^2 \\/ 2$. Keeping the one term of slice $i$ gives",
             "$|sigma_i (t) - sigma_i^*| <= sqrt(2 E_i U_0 \\/ phi_i)$, which grows as",
             "$phi_i^(-1\\/2)$.",
         ),
         text(
-            '*Which of $(n + 2) S$ and $-q_"min"$ is the smaller (@sec:results).* For two bars',
-            "after elastic loading, $sum_i phi_i E_i q_i = 0$ gives",
+            f"*{n.name('energy')}, parts (iv) and (v).* For two bars after elastic loading,",
+            "$sum_i phi_i E_i q_i = 0$ gives",
             "$q_1 = -(phi_2 E_2 \\/ (phi_1 E_1)) q_2$ and $S = phi_2 E_2 Z q_2^2 \\/ (2 P)$.",
             'If the layer sheds stress, $q_2 > 0$ and $-q_"min" = phi_2 E_2 q_2 \\/ (phi_1 E_1)$.',
             'Then $-q_"min" < (n + 2) S$ when $q_2 > 2 P \\/ ((n + 2)(phi_1 E_1 + phi_2 E_2))$,',
@@ -228,7 +247,7 @@ def section(paper: Context) -> list:
             "tends to zero with the share $phi_2$ of the layer.",
         ),
         text(
-            "*The allowance of @eq:thin.* With the tensile ratio $tau$,",
+            f"*{n.name('layer')}, the allowance of @eq:thin.* With the tensile ratio $tau$,",
             "$sigma_2 (0) = tau P \\/ (phi_1 + phi_2 tau)$, and",
             "$sigma_2^* = rho P \\/ (phi_1 + phi_2 rho)$. So",
             "$a^* = Z P phi_1 (tau - rho) \\/ (E_2 (phi_1 + phi_2 tau)(phi_1 + phi_2 rho))$.",

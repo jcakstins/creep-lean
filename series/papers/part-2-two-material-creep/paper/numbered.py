@@ -1,7 +1,7 @@
 """The paper's numbered results: a lemma, propositions and theorems.
 
 They are declared once, in the order they appear. Three known results carry the proofs
-(Section 2); the three theorems are the paper's claims (Section 3); four more statements of the
+(Section 2); the three theorems are the paper's claims (Section 3); the other statements of the
 same model are known or immediate (Appendix A). From that one list come the numbers
 ("Theorem 4"), the statement blocks, and the list in Appendix B that ties each result to the
 Lean statements behind it. The build stops if a Lean statement is cited that does not exist
@@ -19,8 +19,7 @@ DECLARED = (
         "comparison",
         "Lemma",
         "Comparison principle",
-        (),
-        "Machine-checked in the earlier project (its statement O1) and used from there.",
+        ("R0",),
     ),
     Result("reduction", "Proposition", "One relaxation equation", ("R1", "R2")),
     Result("one-way", "Proposition", "The stresses move one way", ("S1", "S6", "S7")),
@@ -28,14 +27,14 @@ DECLARED = (
         "strain-bound",
         "Theorem",
         "Two bars: creep strain within one follow-up strain of the steady-state line",
-        ("S2",),
+        ("S2", "S2a", "S2b"),
         standing="new",
     ),
     Result(
         "many-bars",
         "Theorem",
         "Many bars: everything within the spread of the start",
-        ("M1", "M2", "M3"),
+        ("M1", "M2", "M3", "M5", "M6"),
         standing="new",
     ),
     Result(
@@ -50,18 +49,13 @@ DECLARED = (
         "norton",
         "Proposition",
         "Norton creep: steady state, matching condition, time constant",
-        ("N1", "N2", "N3", "M4"),
-        "Part (iii), the time constant, is derived with the computer-algebra system and "
-        "checked against the solver. It is not in Lean.",
+        ("N1", "N2", "N6", "M4", "N3", "N7", "N8", "N8a"),
     ),
     Result(
         "displacement",
         "Proposition",
         "No load",
-        ("N4", "N5"),
-        "That the damage of bar 2 falls as the partner creeps faster is derived by hand "
-        "(Appendix A), with the derivative identity checked by the computer-algebra system "
-        "and the conclusion checked against the solver. It is not in Lean.",
+        ("N4", "N5", "N9"),
     ),
     Result(
         "uniform-equivalent",
@@ -69,12 +63,18 @@ DECLARED = (
         "A uniform layer in place of a graded one",
         ("G1", "G2", "G3", "G4"),
     ),
+    Result("layer", "Proposition", "A layer on a bulk", ("L1", "L2", "L3")),
+    Result(
+        "energy",
+        "Proposition",
+        "The energy theorems, for bars in parallel",
+        ("U1", "U2", "U3", "U4", "U5", "U5a"),
+    ),
 )
 
 
 class Numbered(paperkit.Numbered):
     declared = DECLARED
-    by_hand_mark = "*[See Appendix B]*"
 
     def line(self, key: str, sentence: str) -> str:
         """A result that is known or immediate, in running text."""

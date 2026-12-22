@@ -161,7 +161,7 @@ def section(paper: Context) -> list:
             "@eq:bars, $Q dot Delta q$ is $P$ times the extra total strain",
             "$Delta epsilon(t) = epsilon(t) - epsilon(0) - dot(epsilon)^* t$, and after elastic",
             "loading $U(sigma^*) - U(sigma(0)) = P S$ with",
-            "$S = sum_i phi_i E_i q_i^2 \\/ (2 P)$ (derived in Appendix A, not in Lean).",
+            f"$S = sum_i phi_i E_i q_i^2 \\/ (2 P)$ ({n.name('energy')} in Appendix A).",
             "@tbl:prior sets the two sets of bounds side by side.",
         ),
         tables.prior(n),
@@ -172,8 +172,7 @@ def section(paper: Context) -> list:
             'and the bound $-q_"min"$ here are not ordered. For a thin layer on a bulk,',
             "$(n + 2) S$ is the smaller when the layer gains stress, and",
             '$-q_"min"$ is the smaller when the layer must shed more than',
-            "$2 \\/ (n + 2)$ of its start stress (derived in Appendix A for two bars, not in",
-            "Lean).",
+            f"$2 \\/ (n + 2)$ of its start stress ({n.name('energy')}, for two bars).",
             "Their theorems hold for any body, and the bounds here only for bars in parallel.",
         ),
         text(

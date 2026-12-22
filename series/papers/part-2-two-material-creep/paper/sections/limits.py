@@ -36,9 +36,9 @@ def section(paper: Context) -> list:
             "hardness only under an assumption. Every test is from one published paper, most "
             "conditions were tested once, and the tensile curve and the modulus of the layer "
             "are not published and are varied as ratios.",
-            f"*What is not machine-checked.* The time constant of {n.name('norton')} and one "
-            f"part of {n.name('displacement')} (Appendix A), the comparison of @sec:prior, the "
-            f"printed proofs, and every number of @sec:tests, which is computed.",
+            "*What is not machine-checked.* Result 2 of Boyle and Spence, which is quoted from "
+            "their book, the printed proofs, and every number of @sec:tests, which is computed. "
+            "That a solution of the model exists is assumed.",
             "*Sources not read.* R5 and R6 were not read; what is said of assessment "
             "practice comes from [@hughes2019] and from the public newsletter "
             "[@r5r6news56], which reports analytical modelling of creep-fatigue tests on "

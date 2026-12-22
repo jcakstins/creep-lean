@@ -49,8 +49,8 @@ def section(paper: Context) -> list:
             f"*Two bars read as elastic follow-up.* Either bar relaxes with the follow-up "
             f"factor $Z = 1 + phi_2 E_2 \\/ (phi_1 E_1)$ of a bar beside an elastic partner, "
             f"although the partner creeps, and for Norton creep the time constant of the "
-            f"redistribution has a closed form ({n.name('reduction')}, proved in Lean; "
-            f"{n.name('norton')} in Appendix A, computer algebra). Both are simple.",
+            f"redistribution has a closed form ({n.name('reduction')} and "
+            f"{n.name('norton')}; proved in Lean). Both are simple.",
         ),
         text("**What is already known.**"),
         bullets(

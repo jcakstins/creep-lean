@@ -28,7 +28,7 @@ from sections import (
 # In reading order: the model and the three known results that carry the proofs, the three
 # theorems with their comparison against the classical energy theorems, the published
 # specimens, and the limits. The statement on AI use closes the body, just before the
-# references. Appendix A holds the other statements of the model and what is not in Lean,
+# references. Appendix A holds the other statements of the model and the printed proofs,
 # Appendix B lists the Lean statements, and Appendix C the published values and the cases.
 BODY = (
     front,

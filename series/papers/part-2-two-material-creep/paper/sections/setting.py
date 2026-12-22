@@ -102,6 +102,6 @@ def section(paper: Context) -> list:
             "family, so an",
             "energy of the difference that never rises is a stress difference that never",
             "rises. Appendix A gives the proof by comparison, which is the route of the Lean",
-            "proof.",
+            "proof, and proves their Result 1 for bars in parallel.",
         ),
     ]
