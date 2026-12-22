@@ -27,6 +27,7 @@ behind each and a link to each paper.
 | [Part III](series/papers/part-3-layer-damage) | [Creep damage through a carburised layer](series/papers/part-3-layer-damage/part-3-layer-damage.pdf) | What does a graded or gradually hardening layer do to creep damage in a test bar? | I, II | Frozen, version 1.0 |
 | [Part IV](series/papers/part-4-cylinder-damage) | [Creep damage in a carburised cylinder](series/papers/part-4-cylinder-damage/part-4-cylinder-damage.pdf) | What changes when the layer is on a pressurised tube, where the stress is multiaxial? | I, II, III | Frozen, version 1.0 |
 | [Part V](series/papers/part-5-cyclic-dwell) | [A carburised layer under cyclic loading with dwells](series/papers/part-5-cyclic-dwell/part-5-cyclic-dwell.pdf) | How do the layer and the bulk share creep strain when the load is cycled with dwells? | I, II | Frozen, version 1.0 |
+| [Part VI](series/papers/part-6-crack-growth) | [Creep crack growth under changing load and through graded material](series/papers/part-6-crack-growth) | How deep does a creep crack grow when load, material and neighbouring cracks vary? | I, II, III | In progress |
 
 | Note | Date |
 |---|---|
