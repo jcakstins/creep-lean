@@ -9,5 +9,4 @@ __pycache__/
 
 # Page images rendered while checking a paper's layout (the PDF itself is committed)
 papers/*/paper/pages/
-notes/*/pages/
 build/

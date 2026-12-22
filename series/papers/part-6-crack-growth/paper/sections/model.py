@@ -62,7 +62,7 @@ def section(paper: Context) -> list:
             "proof assistant. A statement and its proof are written in a formal language, and a",
             "small, fixed program checks every step. This guards against errors of algebra and",
             "against conditions left unsaid. It does not show that the model fits the steel, which",
-            "is a matter for tests. The method is described in [@cakstinsnote].",
+            "is a matter for tests.",
         ),
         text(
             "**Finite elements.** The driving length was computed with a program written for this",

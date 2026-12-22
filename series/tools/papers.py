@@ -26,7 +26,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PAPERS = ROOT / "papers"
-NOTES = ROOT / "notes"
 TEMPLATE = ROOT / "template"
 REPOSITORY = ROOT.parent
 README = REPOSITORY / "README.md"  # the page a visitor sees first
@@ -86,11 +85,6 @@ def _index() -> str:
             f"| [Part {ROMAN[paper.number]}]({folder}) | [{paper.title}]({target}) "
             f"| {paper.question} | {earlier or 'None'} | {paper.status.capitalize()} |"
         )
-    lines += ["", "| Note | Date |", "|---|---|"]
-    for note in sorted(NOTES.glob("*/*.pdf"), reverse=True):
-        day, _, name = note.parent.name[:10], note.parent.name[10], note.parent.name[11:]
-        title = name.replace("-", " ").capitalize()
-        lines.append(f"| [{title}]({note.relative_to(REPOSITORY)}) | {day} |")
     return "\n".join(lines)
 
 
