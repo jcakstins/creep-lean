@@ -8,6 +8,7 @@ from matplotlib.ticker import FixedLocator, NullLocator, ScalarFormatter
 from facts import Facts
 from look import (
     ACCENT,
+    ACCENT_LIGHT,
     BAND,
     CONTEXT,
     LAYER_SHADE,
@@ -151,6 +152,96 @@ def layer(f: Facts, height: float = 0.5):
     ax.set_ylim(0.85, 1.75)
     ax.set_xlabel("Depth of the crack over the layer, $a/t_L$")
     ax.set_ylabel(r"$C^* / (p \, R)$")
+    return fig
+
+
+def ending(f: Facts, height: float = 0.64):
+    """Left: the critical depth against the thickness of the wall. Right: the life lost."""
+    fig, (left, right) = figure(height, 2)
+    end = f.results["fracture"]
+    critical, lost = end["critical"], end["lost"]["walls"]
+    colours = (CONTEXT, MUTED, ACCENT)
+    names = ("1/3", "1/2", "2/3")
+    for stress, depths, colour in zip(
+        critical["stresses"], critical["depths"], colours, strict=True
+    ):
+        left.plot(critical["walls"], depths, color=colour, linewidth=2.0)
+        left.axhline(1 - stress, color=colour, linewidth=1.2, linestyle="--", zorder=1)
+    left.set_ylim(0, 0.8)
+    left.set_ylabel("Critical depth, $a/T_w$")
+    left.set_title("(a) Critical depth", loc="left")
+    key(
+        left,
+        *(
+            line(f"solid: $\\sigma/\\sigma_y$ = {name}", colour)
+            for name, colour in zip(names, colours, strict=True)
+        ),
+        line("dashed: the ligament yields", MUTED, "--", 1.2),
+        area("shaded: collapse comes first", LAYER_SHADE),
+    )
+    walls = [row["wall"] for row in lost]
+    low, single, high = (
+        [100 * row[name] for row in lost] for name in ("logarithms", "single", "lengths")
+    )
+    right.fill_between(walls, low, high, color=ACCENT_LIGHT, linewidth=0)
+    right.plot(walls, high, color=ACCENT, linewidth=2.0)
+    right.plot(walls, single, color=MUTED, linewidth=1.6, linestyle="--")
+    right.set_ylim(0, 80)
+    right.set_ylabel("Life lost by fracture (%)")
+    right.set_title("(b) Life lost, $\\sigma/\\sigma_y$ = 1/2", loc="left")
+    key(
+        right,
+        line("solid: upper limit", ACCENT),
+        area("blue band: lower to upper limit", ACCENT_LIGHT),
+        line("dashed: one shallow crack", MUTED, "--", 1.6),
+        area("shaded: collapse comes first", LAYER_SHADE),
+    )
+    for ax in (left, right):
+        ax.axvspan(0.5, 1, color=LAYER_SHADE, linewidth=0, zorder=0)
+        ax.set_xscale("log")
+        ax.set_xlim(0.5, 20)
+        _ticks(ax.xaxis, (0.5, 1, 2, 5, 10, 20))
+        ax.set_xlabel("Wall over the limit, $T_w/T^*$")
+    return fig
+
+
+def strong(f: Facts, height: float = 0.56):
+    """K with a strong layer over K without."""
+    fig, ax = figure(height)
+    end = f.results["fracture"]
+    strength = end["strength_ratio"]
+    x = np.linspace(1, 4.05, 200)
+    creep = f.layer["stress_ratio"]
+    beyond = [r for r in f.cracks["layered"] if r["depth_over_layer"] > 1]
+    for m, colour, points in (
+        (strength, ACCENT, [(r["depth_over_layer"], r["over_bulk"]) for r in end["strong_layer"]]),
+        (creep, CONTEXT, [(r["depth_over_layer"], r["over_uniform"]) for r in beyond]),
+    ):
+        ax.plot(x, 1 + (m - 1) / x, color=colour, linewidth=2.0)
+        share = [(r["depth_over_layer"], 1 + (m - 1) * r["share"]) for r in end["layer_share"]]
+        ax.plot(*zip(*share, strict=True), color=colour, linewidth=1.4, linestyle=":")
+        ax.plot(
+            [a for a, _ in points],
+            [ratio**0.5 for _, ratio in points],
+            "o",
+            color=colour,
+            markersize=6,
+            **DOT,
+        )
+    ax.set_xlim(1, 4.1)
+    ax.set_ylim(0.95, 2.85)
+    ax.set_xlabel("Depth of the crack over the layer, $a/t_L$")
+    ax.set_ylabel(r"$K / (Y \sigma \sqrt{\pi a})$")
+    key(
+        ax,
+        area(f"blue: $M = {strength:.1f}$, as at yield", ACCENT),
+        area(f"grey: $M = {creep:.2f}$, as in creep", CONTEXT),
+        line("solid: bound, $1 + \\delta/a$", MUTED),
+        line("dotted: exact, elastic edge crack", MUTED, ":", 1.4),
+        mark("filled circle: finite elements", MUTED),
+        ncols=2,
+        columnspacing=1.5,
+    )
     return fig
 
 

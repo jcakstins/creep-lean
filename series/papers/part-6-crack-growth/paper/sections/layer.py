@@ -50,15 +50,6 @@ def section(paper: Context) -> list:
             "used without the stress of the layer.",
         ),
         "### Through the layer and into the bulk {#sec:through}",
-        tb.figure(
-            figures.layer(f),
-            caption=(
-                "C* of a single crack that grows through a stronger layer, over the value from the "
-                "creep power at the depth of its tip, for "
-                f"n = {f.results['exponent']:g} and M = {sig(layer['stress_ratio'], 3)}."
-            ),
-            label="fig:layer",
-        ),
         text(
             "The rule *use the creep power at the depth of the tip* is exact for a crack much",
             "shallower than the layer. It becomes low as the tip nears the edge, because the",
@@ -76,6 +67,15 @@ def section(paper: Context) -> list:
             "ductility of the bulk value divided by 3.5, the reduction advised in",
             "[@chevalier2018] for the lower-bound ductility, it is",
             f"{sig(layer['slowing_advised'], 2)}. By {n.name('arrest')} neither is an arrest.",
+        ),
+        tb.figure(
+            figures.layer(f),
+            caption=(
+                "C* of a single crack that grows through a stronger layer, over the value from the "
+                "creep power at the depth of its tip, for "
+                f"n = {f.results['exponent']:g} and M = {sig(layer['stress_ratio'], 3)}."
+            ),
+            label="fig:layer",
         ),
         "### Does the crack or the used-up ductility come first? {#sec:first}",
         tb.equation(

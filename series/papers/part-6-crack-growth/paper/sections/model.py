@@ -73,6 +73,8 @@ def section(paper: Context) -> list:
             f"program gives {sig(f.single(1.0), 3)} $a$ for a shallow edge crack, against the",
             f"exact {sig(f.cracks['reference_factor'], 3)} $a$. The integral changes by less than",
             f"{100 * f.cracks['largest_domain_spread']:.1f} % between domains in every case.",
+            "The stress intensity factor of an elastic edge crack under an uneven stress was found",
+            "from the singular integral equation of the crack.",
         ),
         "### Tests and material data {#sec:data}",
         text(

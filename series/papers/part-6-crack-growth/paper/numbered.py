@@ -62,6 +62,16 @@ DECLARED: tuple[Result, ...] = (
         ("L1", "L2"),
         "The two driving lengths are not in Lean.",
     ),
+    Result("share", "Proposition", "The share of life beyond a depth", ("F7",), standing="new"),
+    Result(
+        "wall",
+        "Proposition",
+        "The wall for which toughness does not matter",
+        ("F8", "F9"),
+        "Lean proves it for a constant geometry factor. The values of @tbl:toughness use the "
+        "factor of the depth and are computed.",
+        standing="new",
+    ),
     Result(
         "powers",
         "Proposition",
@@ -74,6 +84,30 @@ DECLARED: tuple[Result, ...] = (
         "Proposition",
         "Creep strain used up when the crack arrives",
         ("L5",),
+        standing="new",
+    ),
+    Result(
+        "extra",
+        "Proposition",
+        "The layer as extra depth",
+        ("F1", "F2"),
+        "The condition on the weight is a hypothesis in Lean. It was checked for the cases named "
+        "in the text.",
+        standing="new",
+    ),
+    Result(
+        "bulk",
+        "Theorem",
+        "An assessment with bulk properties is safe",
+        ("F3", "F4"),
+        "That the ligament yields under its own proof stress is assumed.",
+        standing="new",
+    ),
+    Result(
+        "run",
+        "Proposition",
+        "A crack that runs through the layer",
+        ("F5", "F6"),
         standing="new",
     ),
 )

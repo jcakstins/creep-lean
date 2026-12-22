@@ -26,6 +26,11 @@ def symbols():
         ("$sigma_0$, $T$", "stress at the start of a dwell, and its length"),
         ("$s$, $t_L$", "spacing of equal cracks, depth of the layer"),
         ("$k$, $M$", "how much slower the layer creeps; its stress over the bulk's"),
+        ("$K$, $K_(m a t)$, $Y$", "stress intensity factor, toughness, geometry factor"),
+        ("$K_r$, $L_r$, $f$", "the two ratios of the failure assessment, and its curve"),
+        ("$T_w$, $T^*$", "thickness of the wall, its limit for collapse before fracture"),
+        ("$sigma_y$, $J$", "proof stress of the bulk, toughness as an energy"),
+        ("$delta$, $V$", "extra depth for the layer, factor on $K$ of its extra stress"),
     ]
     return _table(
         [{"Symbol": symbol, "Meaning": meaning} for symbol, meaning in rows],
@@ -53,6 +58,12 @@ def inputs(f: Facts):
             "Ductility of the bulk",
             f"{100 * ductility['bulk']:.0f} %",
             "As-received Type 316H at 550 °C [@zhou2020]",
+        ),
+        (
+            "Proof stress at 550 °C, fracture only",
+            f"bulk {f.results['fracture']['proof_bulk']:.0f} MPa, "
+            f"layer {f.results['fracture']['proof_layer']:.0f} MPa",
+            "[@eatonmckay2022]",
         ),
         ("Depth of the crack at the start", f"{f.results['first_depth']:g} mm", "Assumed"),
         (
@@ -144,19 +155,36 @@ def explanations(f: Facts):
     )
 
 
-def walls(f: Facts):
-    rows = [
-        {
-            "Wall": f"{w['wall_mm']:.0f} mm",
-            "Most by which the load ratio is too high": f"{100 * w['excess']:.1f} %",
+def toughness(f: Facts):
+    end = f.results["fracture"]
+
+    def row(steel: str, state: str, tested: str, limits: dict) -> dict:
+        wall = limits["wall"]
+        return {
+            "Steel": steel,
+            "State": state,
+            "Test": tested,
+            "J, kJ/m²": f"{limits['j']:.0f}",
+            "K, MPa√m": f"{limits['toughness']:.0f}",
+            "T*, mm": f"{wall:.0f}" if wall < 100 else "over 100",
         }
-        for w in f.results["fracture"]["walls"]
+
+    rows = [
+        row(
+            f"{r['material']} [@{r['source']}]",
+            r["state"],
+            "room" if r["test_temperature"] == 20 else f"{r['test_temperature']} °C",
+            r,
+        )
+        for r in end["measured"]
     ]
+    rows.append(row("*Half of the lowest value*", "*estimate*", "", end["cautious"]))
     return _table(
         rows,
-        f"A layer {f.results['fracture']['layer_mm']} mm deep on one surface, with "
-        f"{sig(f.results['fracture']['strength_ratio'], 2)} times the yield stress of the bulk.",
-        "tbl:walls",
+        "Toughness at the start of tearing, as J and as K, and the limit T* of @eq:wall for a tube "
+        "of Type 316H at 550 °C with that toughness. Aged steel was tested at the temperature at "
+        "which it was aged. The crept steel had first been compressed by 8 %.",
+        "tbl:toughness",
     )
 
 

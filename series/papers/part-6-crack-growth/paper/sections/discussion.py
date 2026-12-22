@@ -2,10 +2,8 @@
 
 from __future__ import annotations
 
-import tabard as tb
 from paperkit import Context, bullets, sig, steps, text
 
-import tables
 from facts import facts
 
 
@@ -15,7 +13,6 @@ def section(paper: Context) -> list:
     t = f.tests
     low, high = t["against_deepest"]["crowded"]
     average = t["against_mean"]
-    strength = f.results["fracture"]["strength_ratio"]
     return [
         "## Discussion {#sec:discussion}",
         "### How far the tests support the model {#sec:support}",
@@ -49,7 +46,7 @@ def section(paper: Context) -> list:
             "start late or fall behind, and the model has neither.",
         ),
         "### Meaning for assessment {#sec:assessment}",
-        text("The results suggest seven points for an assessment of creep crack growth."),
+        text("The results suggest nine points for an assessment of creep crack growth."),
         steps(
             "*Screen a dwell without a creep law.* @eq:total needs the start stress, the modulus, "
             "the follow-up factor, the dwell length and the creep exponent. For a given "
@@ -69,25 +66,13 @@ def section(paper: Context) -> list:
             f"({n.name('arrest')}).",
             "*Treat the start of the crack as the end of the layer's life.* Once there is a crack, "
             f"the ductility left in the layer gives little more life ({n.name('used')}).",
+            "*Compare the wall with $T^*$ first.* In a thinner wall only collapse has to be "
+            "assessed, "
+            f"and the toughness is not needed ({n.name('wall')}).",
+            "*Assess fracture with bulk properties.* Take the crack at least as deep as the layer, "
+            "and in $K$ use the depth $a_e$ of @eq:extra. The toughness of the layer is not needed "
+            f"({n.name('bulk')} and {n.name('run')}).",
         ),
-        "### Fracture {#sec:fracture}",
-        text(
-            "A cracked component can also fail by fracture. A fracture assessment weighs $K$",
-            "against toughness and the load against the limit load of the cracked section, the",
-            "load ratio $L_r$. A hard layer raises the limit load. Take the wall as a strip of",
-            "thickness $T_w$ with a layer of $M_y$ times the bulk yield stress. The limit load is",
-            "then at most $1 + (M_y - 1) t_L \\/ T_w$ times that of bulk material, so bulk values",
-            "give a load ratio that is too high, on the safe side, by at most",
-        ),
-        tb.equation('(L_r^"bulk") / L_r - 1 <= (M_y - 1) t_L / T_w', label="eq:lr"),
-        text(
-            "With the published proof stresses of layer and bulk [@eatonmckay2022],",
-            f"$M_y = {sig(strength, 2)}$, the error is large only for thin walls (@tbl:walls).",
-            "This is a hand estimate and is not in Lean. The toughness of the carburised layer,",
-            "and the effect of the change in yield stress on the crack tip, are open. The",
-            "second matters most for a crack whose tip is near the edge of the layer.",
-        ),
-        tables.walls(f),
         "### Limits {#sec:limits}",
         bullets(
             "**Growth constants.** They are for a wide range of metals and for plane stress. "
@@ -105,8 +90,8 @@ def section(paper: Context) -> list:
             "**Neighbours and layer together.** Both were computed, but not in one model. The "
             f"rise of $C^*$ near the edge of the layer, up to {sig(f.layered(0.95), 2)} times, is "
             "not in the predictions for the tests.",
-            "**A sharp layer.** Carburisation is graded. The model has one step in strength and "
-            "ductility.",
+            "**A sharp layer.** Carburisation is graded. The model of growth has one step in "
+            f"strength and ductility. Only {n.name('extra')} covers a graded layer.",
             "**The start of the cracks.** Every crack is given a depth of "
             f"{f.results['first_depth']:g} mm at time zero. The time to form it is left out, and "
             "with it the reason why most cracks stay small.",
@@ -118,10 +103,19 @@ def section(paper: Context) -> list:
             "the crack itself adds follow-up, and plasticity shortens the transient. None of these "
             "is included. The bound was checked against a solver and not against a cracked "
             "specimen in relaxation.",
+            "**Fracture.** The toughness values are for other casts, and for crept steel they "
+            "are from room temperature. The one for creep damage at the tip rests on two tests. "
+            "All are for the start of tearing, so stable tearing is not counted. The effect of "
+            "plasticity on the extra stress of the layer enters only through $V$. The modulus "
+            "of the layer may be about 30 % higher than that of the bulk [@chevalier2018]. This "
+            "raises its stress in the same way as strength does and can be put into $M$. A wall "
+            "that is free to rotate, or a "
+            f"very deep crack, can break the condition of {n.name('extra')}.",
             "**Literature.** The texts of R5, R6 and RCC-MR were not available, so some of these "
             "results may already be known there. The literature on interacting cracks was not "
             "reviewed in full. [@nikbin1986], [@he1981], [@riedel1980], [@kapadia2015], "
-            "[@katinic2014], [@biglari2015] and [@zimina2025] are cited from their abstracts and "
+            "[@katinic2014], [@biglari2015], [@zimina2025] and [@mills1986] are cited from "
+            "their abstracts and "
             "from later papers.",
         ),
     ]

@@ -71,6 +71,19 @@ def section(paper: Context) -> list:
             "exponent.",
         ),
         text(
+            "**Fracture.** A growing crack ends in fracture or collapse. The European procedure",
+            "SINTAP/FITNET [@zerbst2007] and R6 judge both with one diagram, from the stress",
+            "intensity factor, the toughness, the load and the limit load. Where two materials",
+            "differ in strength, the procedure corrects the limit load. It is also safe to use the",
+            "weaker material throughout [@zerbst2007, Section 6.11]. A crack that leaves a",
+            "hardened surface layer is named as a case in which a running crack can stop",
+            "[@zerbst2007, Section 6.9]. How the stress of such a layer enters the stress",
+            "intensity factor is not treated there.",
+            "New Type 316 steel is tough. Long ageing lowers its toughness, and that of weld metal",
+            "more [@huang1995]. In Type 316H creep damage ahead of a crack lowers it most",
+            "[@mehmanparast2018].",
+        ),
+        text(
             "**Carburised Type 316H.** In hot carbon dioxide the steel oxidises, and carbon enters",
             "beneath the oxide and forms carbides at the grain boundaries. The carburised layer is",
             "a fraction of a millimetre deep in the tests used here. It is harder than the bulk",
@@ -89,21 +102,23 @@ def section(paper: Context) -> list:
         text(
             "Growth in these conditions can be calculated case by case, from a creep law, a load",
             "history and a crack geometry. A single calculation does not show what holds in",
-            "general. Three questions are asked here.",
+            "general. Four questions are asked here.",
         ),
         steps(
             "How far can a crack grow in a relaxation dwell when the creep law is uncertain?",
             "Does a crack that reaches more ductile material stop, or does it only slow down?",
             "How do a brittle layer and neighbouring cracks together set the depth that is "
             "measured in a test?",
+            "Once a crack has come through a hard layer, does the layer still affect how the wall "
+            "fails?",
         ),
         text(
-            "The aim is to answer them with one general model of crack growth, and then to apply",
-            "the model to carburised Type 316H. The author's earlier work treats creep damage in",
-            "such a layer before it cracks [@cakstins2026c]. The present paper starts from a",
-            "crack. @sec:methods defines the model and the methods. @sec:results derives the",
-            "general results, @sec:layer applies them to a carburised layer, and @sec:tests",
-            "compares them with published tests. @sec:discussion discusses their use and their",
-            "limits.",
+            "The aim is to answer them with one general model of growth up to fracture, and",
+            "then to apply the model to carburised Type 316H. The author's earlier work treats",
+            "creep damage in such a layer before it cracks [@cakstins2026c]. The present paper",
+            "starts from a crack. @sec:methods defines the model and the methods. @sec:results",
+            "derives the general results, @sec:layer applies them to a carburised layer, and",
+            "@sec:tests compares them with published tests. @sec:discussion discusses their use",
+            "and their limits.",
         ),
     ]

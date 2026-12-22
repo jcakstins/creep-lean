@@ -12,9 +12,13 @@ def section(paper: Context) -> list:
     t = f.tests
     crowded = t["against_deepest"]["crowded"]
     used = f.layer["used_ductility_at_edge"]
+    cautious, hardened = (f.results["fracture"][k] for k in ("cautious", "hardened"))
     return [
         "## Conclusions {#sec:conclusions}",
-        text("A general model of creep crack growth was derived and applied to carburised steel."),
+        text(
+            "A general model of creep crack growth up to fracture was derived and applied to",
+            "carburised steel.",
+        ),
         steps(
             "The depth of the crack depends on the load history through one number, the growth "
             "load. This holds for any history and any profile of ductility.",
@@ -31,6 +35,19 @@ def section(paper: Context) -> list:
             "Equal cracks closer than about eight times their depth have a $C^*$ set by their "
             "spacing. At the spacings of the tests a crack 0.2 mm deep and alone would grow "
             f"{span(f.isolated(0.2))} times faster than one in the row.",
+            "The end of growth matters less than its start. The share of the life beyond a given "
+            "depth is at most its share of the length. For a crack that is shallow against the "
+            "wall it is also at least its share of the logarithm. Both hold for any growth "
+            "constants and "
+            "spacing.",
+            "In a wall thinner than a limit that is in proportion to the toughness, the ligament "
+            "collapses before the crack fractures, whatever the stress. With half of the lowest "
+            "toughness found for crept Type 316H the limit is "
+            f"{sig(cautious['wall'], 2)} mm, and {sig(hardened['wall'], 2)} mm if the steel has "
+            "hardened by half.",
+            "A strong layer that has been crossed acts on $K$ like a small extra depth, about "
+            "$(M - 1) t_L$, and no longer adds to the limit load. A fracture assessment with bulk "
+            "properties and this depth is safe, and the toughness of the layer is not needed.",
             f"In {t['count']} published tests on carburised Type 316H, the deepest cracks of the "
             f"0.14 mm layers rise in a straight line with the growth load, from "
             f"{sig(t['line']['thick']['start'], 2)} mm. A brittle layer and close neighbours "
@@ -39,6 +56,7 @@ def section(paper: Context) -> list:
         ),
         text(
             "Three kinds of test would help most: crack growth in carburised steel, the time to",
-            "form the first crack, and growth of a crack in a specimen that relaxes.",
+            "form the first crack, and growth of a crack in a specimen that relaxes. For thick",
+            "sections a toughness of crept steel at 550 °C is needed as well.",
         ),
     ]

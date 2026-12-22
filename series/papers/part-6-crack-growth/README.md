@@ -16,7 +16,16 @@ change with time, the material with depth, and neighbouring cracks may shield it
   close neighbours together explain it, and neither does alone. The predicted depths are 0.9 to
   3.8 times the measured ones. No constant was fitted, but the bulk ductility was chosen between
   two published values after both had been tried.
-- **20 numbered statements, all proved in Lean 4** (G0 to G7, W1 to W7, L1 to L5).
+- **The end of growth** (proved in Lean, with the methods of the SINTAP/FITNET procedure). The
+  critical depth matters less to the life than the start of growth. In a wall thinner than a limit
+  that is in proportion to the toughness, the ligament collapses before the crack fractures. With
+  half of the lowest toughness found for crept Type 316H the limit is 28 mm, and 14 mm if the
+  steel has hardened by half. No measured toughness of Type 316H at 550 °C was found.
+- **Fracture with a stronger layer** (proved in Lean, compared with finite elements). Once a crack
+  has crossed the layer, the layer acts on `K` like a small extra depth and adds nothing to the
+  limit load. An assessment with bulk properties and this depth is safe, and the toughness of the
+  layer is not needed.
+- **29 numbered statements, all proved in Lean 4** (G0 to G7, W1 to W7, L1 to L5, F1 to F9).
 
 ## In this folder
 
