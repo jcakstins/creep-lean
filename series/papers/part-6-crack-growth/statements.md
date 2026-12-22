@@ -5,7 +5,7 @@ and regenerate. Each entry is the statement's description and its exact Lean
 signature. Definitions that are not in this paper's `lean/` folder come from the
 earlier parts.
 
-20 of 20 numbered statements are machine-checked.
+29 of 29 numbered statements are machine-checked.
 
 ## `lean/Part6/Dwell.lean`
 
@@ -131,6 +131,148 @@ theorem norton_growthLoad_le_worst {n q : ℝ} (hn : 1 < n) (hq0 : 0 < q) (hq1 :
           * Part1.norton A n (Part1.nortonRelax E A n Z σ₀ t)) q T
         = (Z * σ₀ ^ 2 / E) ^ q * T ^ (1 - q) * Part1.masterCurve n (1 - q) q xstar ↔
         Part1.nortonRelax E A n Z σ₀ T = xstar * σ₀)
+```
+
+## `lean/Part6/Fracture.lean`
+
+### F1: `extra_stress_le` (proved)
+
+**F1 (extra stress near the surface).** The stress intensity factor of a crack `0 < x < a`
+is the integral of the stress against a weight function `w`. Let the weight lie below its mean
+near the mouth and above it near the tip. Then an extra stress `s` that does not rise with depth
+gives no more than its mean over the crack would give.
+
+```lean
+theorem extra_stress_le (ha : 0 < a) (hc : c ∈ Icc 0 a) (hw : IntervalIntegrable w volume 0 a)
+    (hs : AntitoneOn s (Icc 0 a)) (hws : IntervalIntegrable (fun x => w x * s x) volume 0 a)
+    (hlow : ∀ x ∈ Ioo 0 c, w x ≤ (∫ y in 0..a, w y) / a)
+    (hhigh : ∀ x ∈ Ioo c a, (∫ y in 0..a, w y) / a ≤ w x) :
+    ∫ x in 0..a, w x * s x ≤ (∫ x in 0..a, w x) * ((∫ x in 0..a, s x) / a)
+```
+
+### F2: `layer_as_extra_depth` (proved)
+
+**F2 (the layer as extra depth).** Let the stress on the crack be the bulk stress `σ` plus an
+extra stress `s` near the surface that does not rise with depth, and let `V ≥ 0` be the factor
+on the intensity of the extra stress. With `δ = V·∫ s / σ`, the stress intensity factor is at
+most `1 + δ/a` times that of the bulk stress alone. For a crack with `K = Y·σ·√(π·a)` this is the
+stress intensity factor of the bulk stress at the depth `(a + δ)²/a`.
+
+```lean
+theorem layer_as_extra_depth {σ V Y δ : ℝ} (ha : 0 < a) (hc : c ∈ Icc 0 a) (hσ : 0 < σ)
+    (hV : 0 ≤ V) (hw : IntervalIntegrable w volume 0 a) (hs : AntitoneOn s (Icc 0 a))
+    (hs0 : ∀ x ∈ Icc 0 a, 0 ≤ s x) (hws : IntervalIntegrable (fun x => w x * s x) volume 0 a)
+    (hlow : ∀ x ∈ Ioo 0 c, w x ≤ (∫ y in 0..a, w y) / a)
+    (hhigh : ∀ x ∈ Ioo c a, (∫ y in 0..a, w y) / a ≤ w x)
+    (hK : (∫ x in 0..a, w x) * σ = Y * σ * √(Real.pi * a))
+    (hδ : δ = V * (∫ x in 0..a, s x) / σ) :
+    (∫ x in 0..a, w x) * σ + V * (∫ x in 0..a, w x * s x)
+      ≤ Y * σ * √(Real.pi * ((a + δ) ^ 2 / a))
+```
+
+### F3: `limit_load_ratio` (proved)
+
+**F3 (limit load once the layer is crossed).** The cracked section of a wall of thickness `T`
+yields under the sum of the yield stress over the ligament `a < x < T`. The layer `x < t` has
+`M` times the bulk yield stress `σ`. The limit load over that of bulk material is
+`1 + (M − 1)·max(t − a, 0)/(T − a)`. It is 1 as soon as the crack has crossed the layer.
+
+```lean
+theorem limit_load_ratio {M σ a t T : ℝ} (hσ : 0 < σ) (haT : a < T) (htT : t ≤ T) :
+    (∫ x in a..T, if x < t then M * σ else σ) / (σ * (T - a))
+      = 1 + (M - 1) * max (t - a) 0 / (T - a)
+```
+
+### F4: `bulk_assessment_safe` (proved)
+
+**F4 (an assessment with bulk properties is safe).** Take the crack, the weight function and
+the extra stress of `F2`, a yield stress that is nowhere below its bulk value `σy` on the
+ligament, and any failure assessment curve `f` that does not rise. If the point found with the
+bulk stress at the depth `(a + δ)²/a` and with the bulk limit load lies under the curve, so does
+the point found with the layer.
+
+```lean
+theorem bulk_assessment_safe {w s Sy f : ℝ → ℝ} {a c T σ σy V Y δ P Kmat : ℝ} (ha : 0 < a)
+    (haT : a < T) (hc : c ∈ Icc 0 a) (hσ : 0 < σ) (hσy : 0 < σy) (hV : 0 ≤ V)
+    (hP : 0 ≤ P) (hKmat : 0 < Kmat) (hw : IntervalIntegrable w volume 0 a)
+    (hs : AntitoneOn s (Icc 0 a)) (hs0 : ∀ x ∈ Icc 0 a, 0 ≤ s x)
+    (hws : IntervalIntegrable (fun x => w x * s x) volume 0 a)
+    (hlow : ∀ x ∈ Ioo 0 c, w x ≤ (∫ y in 0..a, w y) / a)
+    (hhigh : ∀ x ∈ Ioo c a, (∫ y in 0..a, w y) / a ≤ w x)
+    (hK : (∫ x in 0..a, w x) * σ = Y * σ * √(Real.pi * a))
+    (hδ : δ = V * (∫ x in 0..a, s x) / σ) (hSy : IntervalIntegrable Sy volume a T)
+    (hSyb : ∀ x ∈ Icc a T, σy ≤ Sy x) (hf : AntitoneOn f (Ici 0))
+    (h : Y * σ * √(Real.pi * ((a + δ) ^ 2 / a)) / Kmat ≤ f (P / (σy * (T - a)))) :
+    ((∫ x in 0..a, w x) * σ + V * (∫ x in 0..a, w x * s x)) / Kmat
+      ≤ f (P / ∫ x in a..T, Sy x)
+```
+
+### F5: `run_stops_by_edge` (proved)
+
+**F5 (a crack that runs through the layer).** A crack of depth `b` inside a layer of depth `t`
+starts to run and stops at the first depth where its stress intensity factor, times the dynamic
+factor `fs`, is below the arrest toughness `Ka`. If that holds at the edge of the layer, the crack
+stops there or before, whatever the toughness of the layer.
+
+```lean
+theorem run_stops_by_edge {K Ka : ℝ → ℝ} {b t fs : ℝ} (hb : b ≤ t) (h : fs * K t < Ka t) :
+    sInf {x | b ≤ x ∧ fs * K x < Ka x} ≤ t
+```
+
+### F6: `intensity_after_edge` (proved)
+
+**F6 (after the edge of the layer).** At the edge of a layer of depth `t` the whole crack is
+under the stress `M·σ` of the layer. Beyond the edge, the bound of `F2` with `δ = (M − 1)·t` stays
+at or below the stress intensity factor at the edge until the depth is `(M − 1)²·t`.
+
+```lean
+theorem intensity_after_edge {M Y σ a t : ℝ} (hY : 0 ≤ Y) (hσ : 0 ≤ σ) (ht : 0 < t) (hta : t ≤ a)
+    (hM : 1 ≤ M) (ha : a ≤ (M - 1) ^ 2 * t) :
+    Y * σ * √(Real.pi * a) * (1 + (M - 1) * t / a) ≤ Y * (M * σ) * √(Real.pi * t)
+```
+
+### F7: `share_of_life` (proved)
+
+**F7 (the share of life beyond a depth).** Let the growth function not fall with depth, and
+let it rise no faster than in proportion to depth. This covers a single crack, a crack in a row,
+and all between them, for every growth exponent up to 1. Of the growth load that takes the crack
+from `a₀` to `a₂`, the share spent beyond `a₁` lies between the ratio of the logarithms and the
+ratio of the lengths.
+
+```lean
+theorem share_of_life {g : ℝ → ℝ} {a₀ a₁ a₂ : ℝ} (h0 : 0 < a₀) (h01 : a₀ < a₁) (h12 : a₁ < a₂)
+    (hg : ContinuousOn g (Icc a₀ a₂)) (hpos : ∀ x ∈ Icc a₀ a₂, 0 < g x)
+    (hmono : MonotoneOn g (Icc a₀ a₂)) (hanti : AntitoneOn (fun x => g x / x) (Icc a₀ a₂)) :
+    Real.log (a₂ / a₁) / Real.log (a₂ / a₀) ≤ resistance g a₁ a₂ / resistance g a₀ a₂ ∧
+      resistance g a₁ a₂ / resistance g a₀ a₂ ≤ (a₂ - a₁) / (a₂ - a₀)
+```
+
+### F8: `intensity_below_collapse` (proved)
+
+**F8 (the toughness that a wall needs).** A crack of depth `a` in a wall of thickness `T`,
+under a stress `σ` that the ligament can still carry, has a stress intensity factor of at most
+`2/(3·√3) = 0.385` times `Y·σy·√(π·T)`. A tougher wall fails by collapse, whatever the stress.
+
+```lean
+theorem intensity_below_collapse {Y σ σy a T : ℝ} (hY : 0 ≤ Y) (hσy : 0 ≤ σy) (ha : 0 ≤ a)
+    (hT : 0 < T) (haT : a ≤ T) (h : σ ≤ σy * (1 - a / T)) :
+    Y * σ * √(Real.pi * a) ≤ 2 / (3 * √3) * (Y * σy * √(Real.pi * T))
+```
+
+### F9: `collapse_first_iff` (proved)
+
+**F9 (the wall for which toughness does not matter).** The wall has the thickness `T`, the
+proof stress `σy` and the toughness `Kmat`, and `f` is an assessment curve that is lowest at the
+load ratio 1. If `T` is at most `27/(4π)·(f(1)·Kmat/(Y·σy))²`, the point of every crack lies on or below the
+curve until the ligament yields, whatever the depth and the stress. The limit is exact: in a thicker
+wall a crack through a third of the wall fractures no later than the ligament yields.
+
+```lean
+theorem collapse_first_iff {Y σy Kmat T : ℝ} {f : ℝ → ℝ} (hY : 0 < Y) (hσy : 0 < σy)
+    (hK : 0 < Kmat) (hT : 0 < T) (hf1 : 0 < f 1) (hf : ∀ x ≤ 1, f 1 ≤ f x) :
+    (∀ a σ, 0 ≤ a → a < T → σ ≤ σy * (1 - a / T) →
+      Y * σ * √(Real.pi * a) / Kmat ≤ f (σ / (σy * (1 - a / T)))) ↔
+      T ≤ 27 / (4 * Real.pi) * (f 1 * Kmat / (Y * σy)) ^ 2
 ```
 
 ## `lean/Part6/Growth.lean`
