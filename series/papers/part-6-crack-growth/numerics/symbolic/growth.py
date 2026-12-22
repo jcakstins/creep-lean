@@ -39,6 +39,24 @@ if abs(float(scaled.subs(values)) - 1) > 1e-9:
     raise AssertionError(f"W7 master curve: {float(scaled.subs(values))}")
 print("ok  W7 master curve (checked at one set of numbers)")
 
+# W7: the curve has one maximum. With u = x^(1-n) - 1 and r = q(n+1)/(n-1) the last factor of the
+# curve is an integral over v from 0 to u, up to n - 1. The slope is zero where h(u) = 1 - q, and
+# 1/h(u) is the integral over y from 0 to 1 of ((1+u)/(1+uy))^r. It rises with u, and h falls below
+# 1 - q because r > q.
+uu, v, y, gap = sp.symbols("u v y delta", positive=True)
+r7 = q * (n + 1) / (n - 1)
+over_v = ((1 + uu) ** (1 - r7) - 1) / (1 - r7)
+check("W7 integral over v", sp.diff(over_v, uu) - (1 + uu) ** (-r7))
+last = (1 - ((1 + uu) ** (-1 / (n - 1))) ** power) / power
+check(
+    "W7 last factor as that integral", sp.powsimp(sp.powdenest((n - 1) * last - over_v, force=True))
+)
+check(
+    "W7 the fraction rises with u",
+    sp.diff((1 + uu) / (1 + uu * y), uu) - (1 - y) / (1 + uu * y) ** 2,
+)
+check("W7 r above q", (r7 - q).subs(n, 1 + gap) - 2 * q / gap)
+
 # Primary creep, strain ~ t^m: the growth load is T^(mq + 1 - q) times this, and the bound of W1 is
 # T^(mq + 1 - q), so this is their ratio
 primary = m**q / (m * q + 1 - q)
