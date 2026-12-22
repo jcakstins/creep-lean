@@ -18,9 +18,7 @@ DECLARED = (
         "return-map",
         "Proposition",
         "The next start-of-dwell stress",
-        ("K1", "K2"),
-        "Lean proves the two cases for the stress of a perfectly plastic slice, written as "
-        "the elastic trial stress held within the yield stress.",
+        ("K0", "K0a", "K0b", "K1", "K2"),
         standing="setting",
     ),
     Result(
@@ -34,10 +32,7 @@ DECLARED = (
         "identity",
         "Proposition",
         "The creep strain of a slice in a dwell with follow-up",
-        ("F1", "F2"),
-        "Lean takes @eq:follow and the shared strain as the definition of the dwell and "
-        "does not derive @eq:follow from a structure in series. Both identities are also "
-        "checked by computer algebra.",
+        ("F0", "F0a", "F1", "F2"),
         standing="new",
     ),
     Result(
@@ -51,19 +46,14 @@ DECLARED = (
         "slice-rate",
         "Proposition",
         "Each slice has a follow-up factor of its own",
-        ("F6", "F7", "F8", "F9"),
-        "Lean proves @eq:rate as a right derivative, and the bounds on it as inequalities "
-        "between rates. The factor $Z_i$ is the paper's name for their ratio.",
+        ("F6", "F6a", "F7", "F8", "F9"),
         standing="new",
     ),
     Result(
         "more",
         "Proposition",
         "When a hard slice has more creep strain than the bulk",
-        ("H1", "H1a"),
-        "Lean proves the general comparison H1 for two creep laws and a factor $q$, and the "
-        "Norton case H1a with the hypothesis written as $k^(1 \\/ n) sigma_(0 B) <= "
-        "sigma_(0 L)$.",
+        ("H1", "H1a", "H1b"),
         standing="new",
     ),
     Result(
@@ -77,10 +67,7 @@ DECLARED = (
         "crossover",
         "Proposition",
         "When the creep rate of the slice overtakes the bulk's",
-        ("H4", "H4a"),
-        "Lean proves both for the closed form of Norton relaxation, which statement A4 of "
-        "Part I proves to be the solution. That the creep strain is still behind at $t_r$ "
-        "follows by integrating the two rates and is not in Lean.",
+        ("H4", "H4a", "H4b", "H4c"),
         standing="new",
     ),
     Result(
@@ -94,28 +81,21 @@ DECLARED = (
         "steady",
         "Proposition",
         "The start-of-dwell stress of a hard slice falls from cycle to cycle",
-        ("K3",),
-        "Lean proves the limit for any sequence that obeys the recurrence of {return_map}, "
-        "with the stress drop of a dwell as a function of its start stress. That Norton "
-        "relaxation of a fixed length gives such a function follows by hand from its "
-        "closed form, which is checked by computer algebra.",
+        ("K3", "K3a", "K3b", "K3c", "K3d"),
         standing="new",
     ),
     Result(
         "steady-cycle",
         "Proposition",
         "The steady cycle of a hard slice",
-        ("K5",),
+        ("K5", "K5a"),
         standing="new",
     ),
     Result(
         "regions",
         "Corollary",
         "Where the layer is ahead of the bulk and where it is behind",
-        (),
-        "It combines Propositions {steady_n}, {more_n} and {less_n} by hand. Lean proves each "
-        "of the three; "
-        "the combination is not in Lean.",
+        ("K6",),
         standing="new",
     ),
 )

@@ -2,10 +2,3 @@ number = 5
 title = "A carburised layer under cyclic loading with dwells"
 question = "How do the layer and the bulk share creep strain when the load is cycled with dwells?"
 status = "finished"
-
-# The PDF was typeset in an earlier layout of the files. Its text names this repository and
-# commit, and the file locations there.
-[first_version]
-repository = "https://github.com/jcakstins/two-material-creep"
-commit = "022497f0ab61ff41954f6ace69465eb4cdbb4574"
-part_one = "a9220a6fca74c9501480e67d61b50a4f88145327"

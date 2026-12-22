@@ -77,14 +77,16 @@ def section(paper: Context) -> list:
             """The stress of slice $i$ obeys @eq:rate, where $overline(f)$ is the mean creep
             rate of the section. Write the rate as $-E_i f_i \\/ Z_i$. A slice that creeps
             at least as fast as the mean has $1 <= Z_i <= Z$. A slice that creeps more slowly
-            has $Z_i >= Z$, and its stress rises when
+            has $Z_i >= Z$ while its stress falls, and its stress rises when
             $f_i < (1 - 1 \\/ Z) overline(f)$. With $Z = 1$ every slice relaxes on its own,
             with $Z_i = 1$.""",
         ),
         proof(
             "Differentiate the shared strain and @eq:follow, and use the mean of",
-            f"{n.name('identity')} to remove the strain rate. The bounds are comparisons of",
-            "$f_i$ with $overline(f)$ in @eq:rate.",
+            f"{n.name('identity')} to remove the strain rate. By @eq:rate",
+            "$Z_i = f_i \\/ (f_i - (1 - 1 \\/ Z) overline(f))$. The denominator is between",
+            "$f_i \\/ Z$ and $f_i$ when $f_i >= overline(f)$, and at most $f_i \\/ Z$ when",
+            "$f_i <= overline(f)$.",
         ),
         text(
             "A single follow-up factor therefore does not describe a layered section. The",

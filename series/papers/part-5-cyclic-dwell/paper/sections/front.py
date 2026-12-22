@@ -18,7 +18,7 @@ SUBTITLE = (
     "more than the bulk in a dwell, and why a hard layer starts its dwells lower from cycle "
     "to cycle"
 )
-DATE = "21 December 2026"
+DATE = "22 December 2026"
 
 AUTHORS = "**Janis Cakstins**"
 STATUS = (

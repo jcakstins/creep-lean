@@ -71,7 +71,10 @@ def section(paper: Context) -> list:
             more slowly at the same stress. Let both start a strain-controlled dwell at
             positive stresses. Then the creep rate of the slice is at least that of the
             bulk exactly from the time $t_r$ of @eq:crossover onwards. The time $t_r$ is
-            positive exactly when $sigma_(0 L) < k^(1 \\/ n) sigma_(0 B)$.""",
+            positive exactly when $sigma_(0 L) < k^(1 \\/ n) sigma_(0 B)$. Up to $t_r$ the
+            creep strain of the slice is below the bulk's. If
+            $sigma_(0 L) > sigma_(0 B)$, it is above the bulk's in every dwell that is long
+            enough.""",
         ),
         proof(
             "At fixed strain, Norton relaxation has the closed form",
@@ -99,13 +102,16 @@ def section(paper: Context) -> list:
             "positive when",
             "$k^((n - 1) \\/ n) sigma_(0 L)^(1 - n) > sigma_(0 B)^(1 - n)$. Taking the",
             "power $1 \\/ (1 - n)$ of both sides, which again reverses the order, gives",
-            "$sigma_(0 L) < k^(1 \\/ n) sigma_(0 B)$.",
+            "$sigma_(0 L) < k^(1 \\/ n) sigma_(0 B)$. Until $t_r$ the slice has the lower creep",
+            "rate, so at $t_r$ its creep strain, the integral of that rate, is still below",
+            "the bulk's. In a long dwell both stresses relax towards zero. The creep strains",
+            "tend to $sigma_(0 L) \\/ E$ and $sigma_(0 B) \\/ E$, and the slice that started",
+            "higher is ahead.",
         ),
         text(
-            "Until $t_r$ the slice has the lower creep rate, so at $t_r$ its creep strain,",
-            "the integral of that rate, is still below the bulk's. Its creep strain",
-            "overtakes later, or not within the dwell. This is the crossover that the",
-            "numerical study of [@chevalier2018] reports.",
+            "For a start between one and $k^(1 \\/ n)$ times the bulk's, which of the two has",
+            "more creep strain therefore depends on the length of the dwell. This is the",
+            "crossover that the numerical study of [@chevalier2018] reports.",
         ),
         n.statement(
             "scaled",
