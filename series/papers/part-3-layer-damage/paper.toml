@@ -2,10 +2,3 @@ number = 3
 title = "Creep damage through a carburised layer"
 question = "What does a graded or gradually hardening layer do to creep damage in a test bar?"
 status = "finished"
-
-# The PDF was typeset in an earlier layout of the files. Its text names this repository and
-# commit, and the file locations there.
-[first_version]
-repository = "https://github.com/jcakstins/two-material-creep"
-commit = "a33aa821f71186bf02480fd525bed8bc7cf8c7c8"
-part_one = "a9220a6fca74c9501480e67d61b50a4f88145327"

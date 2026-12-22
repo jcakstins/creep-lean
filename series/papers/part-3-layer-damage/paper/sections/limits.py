@@ -34,9 +34,9 @@ def section(paper: Context) -> list:
             "the layer takes, and the author regards the mechanism as mattering more than "
             "the depth.",
             "**Conditions of the two claims,** stated with them: creep strength "
-            "proportional to hardness and an assumed profile shape (@sec:uniform); a "
-            f"theorem for {n.name('service')} only when the layer hardens at once "
-            "(@sec:service).",
+            "proportional to hardness and an assumed profile shape (@sec:uniform); for "
+            f"{n.name('service')} a layer whose strength is the same through its depth at "
+            "each instant, and Norton creep with one exponent (@sec:service).",
             "**No cracks in the model.** A cracked slice still carries its load, and the "
             "stress ahead of a crack is not raised. The model is uniaxial; pressurised "
             "cylinders are the subject of Part IV.",

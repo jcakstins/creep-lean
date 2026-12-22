@@ -29,9 +29,7 @@ DECLARED = (
         "bar-steady",
         "Proposition",
         "The steady state of a round bar is uniaxial",
-        ("T1", "T2", "T3"),
-        "Lean takes the equal radial and hoop creep rates of T1 as a hypothesis of T2. That "
-        "the uniaxial state does creep with those rates is checked by computer algebra.",
+        ("T1", "T2", "T5", "T6", "T3"),
     ),
     Result(
         "thin-layer",
@@ -41,26 +39,17 @@ DECLARED = (
     ),
     Result(
         "service",
-        "Corollary",
+        "Proposition",
         "A layer that hardens under load",
-        (),
-        "The identity is that of {slice_strain}, whose proof uses only the shared strain and so "
-        "holds when the creep laws change with time; Lean states it for fixed laws. That the "
-        "stress of the layer stays between its start value and its final steady-state value "
-        "is proved in Part II for a uniform layer hardened at once (two bars, with the bulk "
-        "as the bar that starts above its steady-state stress) and is observed in the solver "
-        "for a layer that hardens gradually.",
-        "new",
+        ("S1", "S2", "S3"),
+        standing="new",
     ),
     Result(
         "stress-modified",
         "Proposition",
         "Stress and damage rate in a graded layer against a uniform one",
-        ("D4", "D5"),
-        "Lean states the damage rates. The steady-state stresses and the uniform layer with "
-        "the same creep rate are those of Part II. The sizes for the published layers are "
-        "computed, not proved.",
-        "new",
+        ("D4", "D5", "D6"),
+        standing="new",
     ),
 )
 assert all(result.standing in ("setting", "new") for result in DECLARED)
@@ -68,7 +57,6 @@ assert all(result.standing in ("setting", "new") for result in DECLARED)
 
 class Numbered(paperkit.Numbered):
     declared = DECLARED
-    by_hand_mark = "*[See Appendix B]*"
 
     def line(self, key: str, *lines: str) -> str:
         """A statement of the setting in running text: number, title, the statement in a line

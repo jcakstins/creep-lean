@@ -34,7 +34,9 @@ def section(paper: Context) -> list:
             "rule equal creep rates mean equal deviatoric stresses, so",
             "$sigma_r = sigma_theta$. Equilibrium,",
             "$dif sigma_r \\/ dif r = (sigma_theta - sigma_r) \\/ r = 0$, makes $sigma_r$",
-            "uniform, and it is zero at the free surface.",
+            "uniform, and it is zero at the free surface. Conversely, uniaxial tension creeps",
+            "sideways at half its axial rate by the flow rule, so it has these rates, and it",
+            "meets equilibrium and the free surface: it is the steady state.",
         ),
         text(
             f"*{n.name('thin-layer')}.* Layer and core have the same modulus $E$ and",

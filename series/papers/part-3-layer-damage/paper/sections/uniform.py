@@ -60,8 +60,8 @@ def section(paper: Context) -> list:
         tables.uniform(results),
         text(
             "**Evidence and conditions.** The ratios of @eq:smde are proved in Lean, for the",
-            "steady state. The sizes are computed, and they stand on three things that are",
-            "not established.",
+            "steady state of a bulk that carries the layer. The sizes are computed, and they",
+            "stand on three things that are not established.",
         ),
         steps(
             "*Creep strength proportional to hardness.* This has no direct support. "

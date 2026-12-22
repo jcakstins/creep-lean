@@ -50,27 +50,36 @@ def section(paper: Context) -> list:
         ),
         n.statement(
             "service",
-            """Let all slices have one modulus $E$ and be loaded while alike, so that each
-            starts at the mean stress $P$. Let a layer of share $phi$ then harden under the
-            held load, to a creep strength $rho$ times that of the bulk. While the stress
-            $sigma_L$ of the layer stays between $P$ and its final steady-state value, its
-            creep strain $c_L$ is below the creep strain of the specimen by the amount in
-            @eq:lag, which is not negative and is at most the right side of @eq:lag.""",
+            """Let a bulk and a layer of share $phi$ have one modulus $E$ and be loaded
+            while alike, so that each starts at the mean stress $P$. The bulk creeps by
+            Norton's law. Let the layer then harden under the held load, on any course, to a
+            creep strength $rho >= 1$ times that of the bulk: at every instant its strength
+            lies between that of the bulk and its final value. Then the stress $sigma_L$ of
+            the layer stays between $P$ and its final steady-state value, and its creep
+            strain $c_L$ is below the creep strain of the specimen by the amount in @eq:lag,
+            which is not negative and is at most the right side of @eq:lag.""",
         ),
         proof(
             f"The equality is {n.name('slice-strain')} with $sigma_L (0) = P$. Its proof uses",
             "only the shared strain, so it holds while the creep law changes. The final",
-            "steady-state stress of the layer is $rho P \\/ (1 + phi (rho - 1))$, the known",
-            "solution for two Norton bars [@hyde1996].",
+            "steady-state stress of the layer is $sigma_L^* = rho P \\/ (1 + phi (rho - 1))$,",
+            "the known solution for two Norton bars [@hyde1996]. By @eq:model",
+            "$D^+ sigma_L = -(1 - phi) E (D^+ c_L - D^+ c_B)$, with $c_B$ the creep strain of",
+            "the bulk. If $sigma_L < P$, the layer carries less than the bulk and creeps no",
+            "faster than bulk material would at its stress, so $D^+ sigma_L >= 0$. If",
+            "$sigma_L > sigma_L^*$, the layer creeps at least as fast as the finished layer",
+            "does at $sigma_L^*$. That is the final steady rate, and the bulk, which carries",
+            "less than in the final steady state, creeps no faster than that. So",
+            "$D^+ sigma_L <= 0$. A stress that cannot fall below $P$ or rise above",
+            "$sigma_L^*$ stays between them (the comparison lemma of Part I",
+            "[@cakstins2026]).",
         ),
         text(
-            "**Evidence.** The algebra is the three lines above. The condition on the stress",
-            "is a theorem only for a uniform layer hardened at once: that is two bars with",
-            "the bulk above its steady-state stress, for which Part II proves in Lean that",
-            "the stresses move one way. For a layer hardened in proportion to time, while",
-            "the specimen crept by 0.1 % and by 1 %, it is observed in the solver: the",
-            "creep strain of the layer never exceeded that of the specimen, and the lag",
-            "ended at the bound to the figures shown (@tbl:service).",
+            "**Evidence.** The proposition is proved in Lean for a layer whose strength is",
+            "the same through its depth. The solver agrees with it for a layer hardened at",
+            "once and for layers hardened in proportion to time while the specimen crept by",
+            "0.1 % and by 1 %: the creep strain of the layer never exceeded that of the",
+            "specimen, and the lag ended at the bound to the figures shown (@tbl:service).",
         ),
         tables.service(results),
         tb.figure(
@@ -91,7 +100,8 @@ def section(paper: Context) -> list:
             f"{span(f.lag_at_low_stress)} % at 100 MPa. For a specimen carburised before",
             "loading the same identity gives the other sign where the layer starts above",
             "its steady-state stress: the layer sheds stress, and its creep strain exceeds",
-            "that of the specimen by an amount that rises to its start over-strain $q_L$.",
+            "that of the specimen by an amount that rises to its start over-strain $q_L$",
+            "(also proved in Lean, for two bars).",
             "Part II found $q_L$ between",
             f"{signed(min(f.precarburised), 1)} and +{sig(max(f.precarburised), 1)} % strain",
             "from the published tensile data. So at one creep strain of the section, the",

@@ -42,9 +42,8 @@ def section(paper: Context) -> list:
             f"({n.name('service')}, @sec:service). At "
             "one creep strain of the section, the layer of a specimen carburised before "
             f"loading can therefore carry up to about {sig(f.specimen_over_plant, 1)} % "
-            "more creep strain than a layer formed under the same load. *Evidence:* a few "
-            "lines of algebra by hand; the condition on the stress is proved in Lean for a "
-            "layer hardened at once and observed in a solver for gradual hardening.",
+            "more creep strain than a layer formed under the same load. *Evidence:* proved "
+            "in Lean for a uniform layer that hardens on any course.",
             "*A uniform layer with the mean creep strength* gives the right steady creep "
             "rate but understates the stress at the surface by a factor of "
             f"{span(f.surface_stress_factors)} and, for a published ductility that falls "

@@ -1,5 +1,4 @@
-"""Appendix B: which Lean statements stand behind each numbered result, and what the paper
-derives without Lean."""
+"""Appendix B: which Lean statements stand behind each numbered result."""
 
 from __future__ import annotations
 
@@ -13,11 +12,9 @@ from numbered import Numbered
 
 
 def _entry(n: Numbered, key: str) -> str:
-    """One numbered result: its Lean theorems and what is not in Lean."""
+    """One numbered result and its Lean theorems."""
     theorems = ", ".join(f"{sid} `{name}`" for sid, name in n.theorem_names(key))
-    lean = f"{theorems}." if theorems else "No Lean statement of its own."
-    by_hand = n.by_hand(key)
-    return f"**{n.name(key)}.** {lean}" + (f" *Note:* {by_hand}" if by_hand else "")
+    return f"**{n.name(key)}.** {theorems}."
 
 
 def section(paper: Context) -> list:
@@ -25,12 +22,13 @@ def section(paper: Context) -> list:
     return [
         "## Appendix B. The Lean statements behind each result {#app:lean}",
         text(
-            "The theorems of this part are in `Damage.lean` and `RoundBar.lean` of",
-            "`lean/TwoMaterialCreep/` in the repository, on top of the Lean developments of",
-            "Part II [@cakstins2026b] and Part I [@cakstins2026]. The exact Lean text of",
-            "every statement, with its hypotheses and the axioms it depends on, is in",
-            "`docs/statements.md`, generated from the Lean sources, and its hypotheses are",
-            f"the authoritative ones. {n.name('service')} and",
+            "The files are in the `lean` folder of this paper in the repository, which lists",
+            "its papers by title: `Damage.lean` for the slices, `Service.lean` for a layer",
+            "that hardens under load and `RoundBar.lean` for the round bar. They build on the",
+            "Lean developments of Part II [@cakstins2026b] and Part I [@cakstins2026]. The",
+            "exact Lean text of every statement, with its hypotheses and the axioms it",
+            "depends on, is in `statements.md`, generated from the Lean sources, and its",
+            f"hypotheses are the authoritative ones. {n.name('service')} and",
             f"{n.name('stress-modified')} carry the two claims; the others are statements",
             "of the setting.",
         ),

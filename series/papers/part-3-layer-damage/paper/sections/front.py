@@ -17,7 +17,7 @@ SUBTITLE = (
     "A layer that forms under load, and what a uniform layer misstates at the surface, in a "
     "model of a layered test bar"
 )
-DATE = "21 December 2026"
+DATE = "22 December 2026"
 
 AUTHORS = "**Janis Cakstins**"
 STATUS = (
@@ -40,10 +40,10 @@ def section(paper: Context) -> list:
             "the section in creep strain, never leads it, by at",
             "most the elastic strain of the stress it gains; at equal section strain a",
             "specimen carburised before loading can so carry up to about",
-            f"{sig(f.specimen_over_plant, 1)}\u00a0% more creep strain in its layer (algebra of",
-            "a few lines; its condition proved in Lean for a layer hardened at once,",
-            "observed in a solver otherwise). (2) If creep strength follows hardness, an",
-            "assumption without direct support, a uniform layer understates the surface",
+            f"{sig(f.specimen_over_plant, 1)}\u00a0% more creep strain in its layer (proved in",
+            "Lean for a uniform layer that hardens on any course). (2) If creep strength",
+            "follows hardness, an assumption without direct support, a uniform layer",
+            "understates the surface",
             f"stress by a factor of {span(f.surface_stress_factors)} and, for a published",
             "ductility that falls with stress, the surface damage rate by",
             f"{span(f.surface_factors)} (computed). A ductility profile read earlier from",
