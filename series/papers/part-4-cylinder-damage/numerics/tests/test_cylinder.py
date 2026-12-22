@@ -134,3 +134,37 @@ def test_the_solver_starts_at_lame_and_ends_in_the_steady_state() -> None:
     moved = history.displacement[-1]
     surface_rate = (moved[-1] - moved[-2]) / (history.hours[-1] - history.hours[-2]) / OUTER
     assert surface_rate == pytest.approx(steady.outer_hoop_rate(), rel=1e-3)
+
+
+def test_the_steady_state_meets_the_full_equations() -> None:
+    """Statements C5a, C5b and C2a: equilibrium and the flow rule, checked by differences."""
+    edges, ratios, _ = outer_layer_rings(INNER, OUTER, PROFILE, 40, 10)
+    steady = steady_cylinder(edges, ratios, N, PRESSURE)
+    radius = 0.5 * (edges[:-1] + edges[1:])
+    step = 1e-4 * np.diff(edges).min()
+    slope = (steady.radial(radius + step) - steady.radial(radius - step)) / (2.0 * step)
+    radial, hoop, axial = steady.radial(radius), steady.hoop(radius), steady.axial(radius)
+    assert radius * slope == pytest.approx(hoop - radial, rel=1e-5)
+    mises = np.sqrt(((radial - hoop) ** 2 + (hoop - axial) ** 2 + (axial - radial) ** 2) / 2.0)
+    assert mises == pytest.approx(steady.equivalent(radius))
+    mean = (radial + hoop + axial) / 3.0
+    factor = 1.5 * (mises / ratios) ** N / mises
+    assert factor * (axial - mean) == pytest.approx(0.0, abs=1e-9 * float(factor.max()))
+    hoop_rate = factor * (hoop - mean)
+    assert hoop_rate == pytest.approx((OUTER / radius) ** 2 * steady.outer_hoop_rate())
+    assert factor * (radial - mean) == pytest.approx(-hoop_rate)
+
+
+def test_the_time_to_surface_damage_with_and_without_a_layer() -> None:
+    """Statement C8, from the damage rates themselves."""
+    edges, ratios, _ = outer_layer_rings(INNER, OUTER, PROFILE, 40, 10)
+    ductility, times = 0.02, []
+    for strengths, uniaxial in ((ratios, ductility), (np.ones_like(ratios), 25.0 * ductility)):
+        steady = steady_cylinder(edges, strengths, N, PRESSURE)
+        factor = spindler_factor(
+            steady.principal_ratio(OUTER), steady.triaxiality(OUTER), 2.38, 1.04
+        )
+        times.append(uniaxial * factor / steady.equivalent_rate(OUTER))
+    shares = ring_weights(edges, N)
+    expected = (float(shares @ ratios) / shares.sum()) ** N / 25.0
+    assert times[0] / times[1] == pytest.approx(expected)

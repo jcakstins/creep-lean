@@ -1,5 +1,5 @@
 """Computer algebra for a pressurised cylinder whose creep strength varies through the wall
-(statements C1 to C7 in `lean/Part4/Cylinder.lean`).
+(statements C1 to C8 in `lean/Part4/`).
 
 Model. A long cylinder with closed ends, inner radius a and outer radius b, under internal
 and external pressure. Radial, hoop and axial stresses s_r, s_t, s_z. Equilibrium:
@@ -125,6 +125,31 @@ surface_rate_plain = (root3 / 2 * dp / W0) ** n / b**2
 step(
     "time ratio at the surface = (W / W_0)^n / f",
     is_zero((1 / (f * surface_rate)) / (1 / surface_rate_plain) - (W / W0) ** n / f),
+)
+
+# 11. C5a: the flow rule at one point. With no axial creep s_z = (s_r + s_t)/2, and the hoop rate
+#     (3/2) (s_e/k)^n (s_t - s_m)/s_e is sqrt(3)/2 times the equivalent rate (s_e/k)^n.
+deviator = hoop - (sr + hoop + (sr + hoop) / 2) / 3
+norton_rate = sp.symbols("R", positive=True)
+step(
+    "hoop rate = (sqrt(3)/2) (s_e/k)^n",
+    is_zero(sp.Rational(3, 2) * norton_rate * deviator / se - root3 / 2 * norton_rate),
+)
+step(
+    "sqrt(2/3 (e_r^2 + e_t^2)) with e_r = -e_t is 2 e_t / sqrt(3)",
+    is_zero(sp.Rational(2, 3) * (2 * x**2) - (2 * x / root3) ** 2),
+)
+
+# 12. C5b: the stresses of the steady state meet equilibrium and both pressures. I(r) is the
+#     integral of k s^(-1-2/n) from a to r, so I(a) = 0 and I(b) = W.
+partial = sp.Function("I")(r)
+radial = -dp + dp / W * partial
+von_mises = root3 / 2 * dp * strength * r ** (-2 / n) / W
+slope = sp.diff(radial, r).subs(sp.diff(partial, r), strength * r ** (-1 - 2 / n))
+step("r s_r' = 2 s_e / sqrt(3)", is_zero(r * slope - 2 * von_mises / root3))
+step(
+    "s_r(a) = -P and s_r(b) = 0",
+    is_zero(radial.subs(partial, 0) + dp) and is_zero(radial.subs(partial, W)),
 )
 
 print("all steps hold")
