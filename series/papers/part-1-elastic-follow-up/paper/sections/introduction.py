@@ -40,8 +40,7 @@ def section(paper: Context) -> list:
             coefficient, times one curve of the relaxation ratio ({n.name("master-curve")}).
             The curve has one maximum, and its peak bounds the damage of the dwell whatever
             the creep coefficient ({n.name("worst-case")}, {n.name("shelves")}).
-            *Evidence:* proved in Lean; the bound with shelves combines two Lean
-            statements by hand. *Conditions:* one Norton exponent over the whole
+            *Evidence:* proved in Lean. *Conditions:* one Norton exponent over the whole
             relaxation, and a ductility assigned to strain rate in the transition region.""",
             f"""**The conservative creep law depends on the ductility model**
             ({n.name("conservative-law")}). If the ductility is a function of strain rate
@@ -49,14 +48,15 @@ def section(paper: Context) -> list:
             worst. If it is a function of stress only, the fastest is. If the damage rate is
             a function of stress only, as in a time-fraction rule, the slowest is. Tests on
             one cast cannot tell these apart, so the first case is a property of the
-            rate-assigned model and not a finding about the steel. *Evidence:* the first two
-            cases proved in Lean, the third and the remark on tests derived by hand from
-            Lean statements.""",
-            f"""**Two smaller statements.** With a mean stress that does not relax, the bound
+            rate-assigned model and not a finding about the steel. *Evidence:* proved in
+            Lean.""",
+            f"""**Three smaller statements.** With a mean stress that does not relax, the bound
             is lost and from a stated constraint the fastest law is the worst
             ({n.name("constraint")}). A larger follow-up factor is the conservative choice
             exactly when $n_1 <= 1 + m_1 \\/ n$, and the damage then grows at most in
-            proportion to $Z$ ({n.name("direction")}, {n.name("proportional")}).
+            proportion to $Z$ ({n.name("direction")}, {n.name("proportional")}). That rule
+            extends to primary and secondary creep with strain hardening when there is no
+            primary load, and not when there is one ({n.name("primary-hardening")}).
             *Evidence:* proved in Lean.""",
         ),
         "### What is already known",

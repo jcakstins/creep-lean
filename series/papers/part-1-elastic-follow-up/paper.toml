@@ -2,9 +2,3 @@ number = 1
 title = "Elastic follow-up and creep damage in a dwell"
 question = "How much creep damage does one dwell do when a region relaxes with elastic follow-up?"
 status = "finished"
-
-# The PDF was typeset in an earlier layout of the files. Its text names this repository and
-# commit, and the file locations there.
-[first_version]
-repository = "https://github.com/jcakstins/creep-lean"
-commit = "bd0d1674f3c62420b4aec24671f9ff154537f627"

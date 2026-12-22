@@ -18,7 +18,9 @@ from paperkit import Result
 # In order of appearance: the results the paper leads with, in the order of the body, then
 # the setting results in the order of Appendix A.
 DECLARED = (
-    Result("master-curve", "Theorem", "Master curve of dwell damage", ("F9",), standing="new"),
+    Result(
+        "master-curve", "Theorem", "Master curve of dwell damage", ("F9", "F9a"), standing="new"
+    ),
     Result(
         "worst-case",
         "Theorem",
@@ -30,35 +32,29 @@ DECLARED = (
         "shelves",
         "Corollary",
         "Shelves and the working bound",
-        ("F11", "F12"),
-        "Part (iii) combines parts (i) and (ii) with {worst_case} by hand, and part (iv) "
-        "compares its two terms.",
+        ("F11", "F12", "F13", "F14"),
         standing="new",
     ),
     Result(
         "clock",
         "Proposition",
         "Sensitivity of dwell damage to the creep rate",
-        ("F0", "F0a", "F1", "F2", "F6", "F7", "F8"),
+        ("F0", "F0a", "F1", "F2", "F6", "F6a", "F6b", "F6c", "F7", "F8", "F18", "F18a"),
         standing="new",
     ),
     Result(
         "conservative-law",
         "Corollary",
         "The conservative creep law depends on the ductility model",
-        (),
-        "Part (i) is {worst_case}(ii) and part (ii) is {clock}(ii) and (iv), both in Lean. "
-        "Part (iii) is derived by hand, from {clock}(iii) for Norton creep and from "
-        "{ordering} for a general creep law. Part (iv) is read off the closed form of "
-        "{stress_integral} (Lean E2). The proof is in Appendix A.",
+        ("F15", "F16", "F16a", "F17"),
+        "Part (ii) is {clock}(ii) and (iv).",
         standing="new",
     ),
     Result(
         "constraint",
         "Theorem",
         "A mean stress that does not relax",
-        ("H1", "H4", "H2", "H3"),
-        "The derivation of the ductility of the dwell from a multiaxial ductility factor.",
+        ("H1", "H4", "H4a", "H5", "H2", "H3", "H6"),
         standing="new",
     ),
     Result(
@@ -75,6 +71,13 @@ DECLARED = (
         ("E11",),
         standing="new",
     ),
+    Result(
+        "primary-hardening",
+        "Proposition",
+        "Strain hardening and the follow-up factor",
+        ("G11", "G11a", "G12", "G12a", "G12b", "G8", "G9", "G10"),
+        standing="new",
+    ),
     Result("comparison", "Lemma", "Comparison principle", ("O1", "O2")),
     Result(
         "basics",
@@ -87,14 +90,13 @@ DECLARED = (
         "follow-up",
         "Corollary",
         "A larger follow-up factor",
-        ("B1", "B2", "B3", "B4", "C1", "C2"),
-        "The bound by the dwell without relaxation follows from {basics} by hand.",
+        ("B1", "B2", "B3", "B4", "B5", "C1", "C2"),
     ),
     Result(
         "primary",
         "Proposition",
         "Primary load",
-        ("D1", "D2", "D2b", "D3", "D4", "D5", "D6", "D7", "D8"),
+        ("D1", "D2", "D2b", "D3", "D4", "D4a", "D5", "D6", "D7", "D8"),
     ),
     Result(
         "stress-integral", "Proposition", "Damage as an integral over stress", ("E1", "E2", "E3")
@@ -103,17 +105,20 @@ DECLARED = (
     Result(
         "hardening",
         "Proposition",
-        "Strain hardening",
-        ("G0", "G1", "G2", "G3", "G4", "G4a", "G5", "G5b"),
-        "The counterexample that follows it is checked in exact arithmetic by the statement "
-        "checker, not in Lean.",
+        "Strain hardening without a primary load",
+        ("G0", "G0a", "G1", "G2", "G3", "G4", "G4a", "G5", "G5b", "G6", "G6a", "G7"),
+    ),
+    Result(
+        "records",
+        "Proposition",
+        "Relaxation records and rupture times",
+        ("R1", "R2", "R3"),
     ),
 )
 
 
 class Numbered(paperkit.Numbered):
     declared = DECLARED
-    by_hand_mark = "*[By hand from the results named; proof in Appendix A]*"
 
     def anchor(self, key: str) -> str:
         """The id of the heading in Appendix A under which a new result is proved."""
@@ -125,9 +130,8 @@ class Numbered(paperkit.Numbered):
         """A setting result as Appendix A gives it: its number and title, what it says, the
         citation or the idea of its proof, and its Lean statements."""
         _, result = self._results[key]
-        lean = f"Lean: {self.lean(key)}" if result.lean else "By hand"
         said = " ".join(" ".join(line.split()) for line in lines)
-        return f"**{self.name(key)} ({result.title}).** {said} *[{lean}]*"
+        return f"**{self.name(key)} ({result.title}).** {said} *[Lean: {self.lean(key)}]*"
 
     def files(self, key: str) -> list[str]:
         """The Lean files that hold a result's statements, in the order of first use."""

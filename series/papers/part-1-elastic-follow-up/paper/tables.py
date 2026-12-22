@@ -529,8 +529,9 @@ def versions(sources: Sources):
             f"LSODA through `solve_ivp` of SciPy {sources.versions['scipy']}, with NumPy "
             f"{sources.versions['numpy']} and Python {sources.versions['python']}",
         ),
+        ("Computer algebra", f"SymPy {sources.versions['sympy']}"),
         ("Finite-element solver", "None. No finite-element analysis is used in this paper"),
-        ("Repository", repository.url or "Private while this draft is under review"),
+        ("Repository", repository.url or "Not yet published"),
         ("Commit of the sources", commit),
     ]
     return tb.table(

@@ -70,7 +70,7 @@ def _data(paper: Context) -> list:
             f"({paper.sources.checks} checks); a failure there would mean that the Lean",
             "definitions do not say what this text says. For the full model the derivative",
             "@eq:sens, with the damage accumulated between the shelves in place of $d_c$",
-            "(derived in A.9),",
+            "(derived in A.10),",
             f"agrees with finite differences to {identity * 1e6:.0f} parts in a million.",
         ),
     ]
@@ -262,7 +262,7 @@ def _tests(paper: Context) -> list:
             "quarter of an hour to 48 h and relaxation ratios of",
             f"{replot['ratios'][0]:.2f} to {replot['ratios'][1]:.2f}. A record with the",
             "fitted logarithmic constant $B'$ has the shape of Norton relaxation with",
-            "$n = 1 + 1\\/B'$ (A.9), which is where the implied exponents of @sec:tests come",
+            "$n = 1 + 1\\/B'$ (A.10), which is where the implied exponents of @sec:tests come",
             "from.",
             "With the cast's own creep exponent and the same end-of-dwell stress, the master",
             f"curve gives {sig(1 / replot['over_paper'][1], 2)} to",

@@ -14,7 +14,7 @@ SUBTITLE = (
     "A master curve for the damage of a relaxation dwell, and why the conservative creep "
     "law depends on the ductility model"
 )
-DATE = "21 December 2026"
+DATE = "22 December 2026"
 
 AUTHORS = "**Janis Cakstins**"
 STATUS = (
@@ -33,11 +33,11 @@ def section(paper: Context) -> list:
         text(
             "**Abstract.** In a dwell the stress at a point relaxes at a rate set by the",
             "elastic follow-up factor, and creep damage accumulates by ductility exhaustion.",
-            "For Norton creep and a power-law ductility, two results are proved in the Lean 4",
-            "proof assistant. The damage of a dwell is a reference damage times one curve of",
-            "the relaxation ratio. The curve has one maximum, which bounds the damage",
-            "whatever the creep rate. A third follows partly by hand: which creep law of a",
-            "scatter band is conservative depends on the ductility model. It is the fastest",
+            "For Norton creep and a power-law ductility, three results are proved in the Lean",
+            "4 proof assistant. The damage of a dwell is a reference damage times one curve",
+            "of the relaxation ratio. The curve has one maximum, which bounds the damage",
+            "whatever the creep rate. And which creep law of a scatter band is conservative",
+            "depends on the ductility model. It is the fastest",
             "if the ductility depends on stress only, the slowest if the damage rate depends",
             "on stress only, and neither if the ductility is assigned to strain rate. Tests",
             "on one cast cannot tell these apart. Sizes rest on a lower-shelf ductility that",

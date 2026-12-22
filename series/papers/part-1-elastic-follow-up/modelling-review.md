@@ -4,7 +4,7 @@
 
 Topic 1 is elastic follow-up and creep damage per dwell. This file is the record of the modelling review that came before the paper. It was written by Claude, the AI model that produced this work, for the author, who asked for the modelling choices to be reviewed ("you" below is the author, "I" is the AI model). Each of nine modelling questions was checked against public sources, the definitions and statements were audited independently, and the project was revised. The file records what was decided, on what evidence, and what is left.
 
-**Status now (19 December 2026):** all 66 numbered statements are machine-checked by Lean, and all 167 numerical checks pass.
+**Status now (22 December 2026):** all 98 numbered statements are machine-checked by Lean, and all 247 numerical checks pass.
 
 **Status when the review was written:** 54 of 57 statements proved (10 of 28 before the review), with F3, F4 and F5 open.
 
@@ -27,6 +27,7 @@ Sections 1 and 2 are the review as written. Sections 3 to 7 were brought up to d
 - **Published ductility constants for one cast were found and read**: the fits for Type 316H cast BQ in Spindler's 2006 Liège conference paper, one against strain rate alone (n₁ = 0.33, shelves of 6.0 % and 50 %) and one stress-modified (n₁ = 0.84, m₁ = 4.3, no shelves). The constants that assessments use (R66) are still not public. With the stress-modified exponents the worst-case relaxation ratio of F5 is 0.94, and in the runs with the full creep law the most damaging creep rate of the scatter band gave up to 5.6 times the damage of the fastest (1.5 times when that fit is given shelves).
 - **A parametric study over the ductility constants** (22 variants) and **a comparison with 18 published relaxation tests** were added to the numerical study. With nothing fitted, 17 of the 18 are reproduced within 16 MPa; one low-stress test is missed by 22 MPa.
 - **Part H was added and proved** (H1 to H4, 19 December 2026): the dwell when part of the mean stress is held in place while the equivalent stress relaxes and the multiaxial ductility falls exponentially with the ratio of the two. The master curve gains one parameter, the constraint ratio; from a constraint ratio of 1 + m₁ − n₁ the damage rises with the creep coefficient throughout, and with any constraint it is unbounded in the creep coefficient. So the single worst creep rate of F4 and F5 and the bound of F10 need the stress components to relax in proportion. The manipulations were first done exactly in a computer-algebra system (`numerics/symbolic/constrained_dwell.py`). The level of constraint from which the turning point is gone was found numerically and is below the proved value.
+- **The steps that were derived by hand are now in Lean** (22 December 2026). That covers the bound for constant shelves, the worst end of a band of creep laws, the multiaxial factor, the logarithmic records and the counterexample of Part G. Two results are new. There is one critical constraint, between no constraint and the value of H2, from which the damage rises with every increase of the creep coefficient (H6). And the combination of Section 5, a primary load with strain hardening, is settled: stress and creep strain still rise with Z, for separable laws (G8) and for the public law with primary and secondary creep (G12), but the damage need not when the ductility depends on strain rate (G10). With the public creep law the largest fall found is below 1 %.
 - **The numerical code moved** into a Python package (`numerics/`), the statement checker is `numerics/checks/topic1_statements.py` (167 checks), and the study behind the paper's numbers is `papers/topic1-elastic-follow-up/study.py`. The file names in Sections 1 and 2 are the ones of the time.
 
 ## 1. How the review was done
@@ -268,7 +269,7 @@ Damage per dwell relative to Z = 3. Dwell of 1500 h, primary creep restarted, pr
 
 So Z is a first-order input. In this table, going from Z = 3 to Z = 5 raises damage per dwell by 21 to 57 %.
 
-**The cases no theorem covers yet.** No single theorem covers primary load together with strain hardening, the two-branch creep law and rate-dependent ductility. I scanned 432 combinations of start stress, dwell length, primary stress, carried-in strain, creep-rate factor and stress exponent of the ductility, each at seven values of Z from 1 to no relaxation. Damage was non-decreasing in Z in all 432. That is evidence, not proof.
+**The cases no theorem covers yet.** No single theorem covers primary load together with strain hardening, the two-branch creep law and rate-dependent ductility. I scanned 432 combinations of start stress, dwell length, primary stress, carried-in strain, creep-rate factor and stress exponent of the ductility, each at seven values of Z from 1 to no relaxation. Damage was non-decreasing in Z in all 432. That is evidence, not proof. (Later, dwells of 30,000 h and more showed small exceptions, and G10 proves that there can be some.)
 
 ### Creep-rate scatter
 
@@ -295,11 +296,11 @@ The earlier version of this guide quoted ratios of 1.25 and 1.73. Those came fro
 **Proofs.**
 
 - **F3, F4, F5.** Proved since the review. Nothing numbered is open.
-- **Primary load with strain hardening.** This is the combination that practice uses, so it is the most useful gap to close. I have a proof route but have not attempted it in Lean:
+- **Primary load with strain hardening.** Settled since the review (G8 to G12, see "Since the review"). The proof route recorded at the time was:
   - Plot stress against creep strain. Along a dwell, dσ/dε = −(Ē/Z)·(1 − F(σ_ss, ε)/F(σ, ε)). That is a single equation of the kind O1 handles, so at equal creep strain a lower Z gives a lower stress.
   - Creep strain against time then follows by a second use of O1. So does damage for a stress-only ductility.
   - Stress against time needs one more condition: the excess rate F(σ, ε) − F(σ_ss, ε) must fall as strain accumulates. The RCC-MR law satisfies it at every tabulated temperature: written in strain-hardening form, its primary creep has a higher stress exponent (9.5 to 11.1) than its secondary creep (8.2 to 10.0).
-- **Two-branch creep law with rate-dependent ductility** (G3 and G5 for RCC-MR primary-then-secondary). I have no proof idea yet. The 432-case scan supports it.
+- **Two-branch creep law with rate-dependent ductility** (G3 and G5 for RCC-MR primary-then-secondary). Proved since the review for a dwell without primary load (G11, G11a). With one, the counterexample G10 applies.
 
 **Outside the model.**
 

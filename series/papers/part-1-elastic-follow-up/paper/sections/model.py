@@ -95,7 +95,7 @@ def section(paper: Context) -> list:
         text(
             "with a logarithm in place of the quotient when $q = 0$. The relaxation ratio is",
             "$x = sigma_T \\/ sigma_0$. Appendix A lists these setting results with their",
-            "Lean statements and gives their derivations (A.9). The theorems assume that a",
+            "Lean statements and gives their derivations (A.10). The theorems assume that a",
             "dwell exists, except for Norton",
             "creep, where @eq:norton is proved to be one; uniqueness is proved.",
         ),

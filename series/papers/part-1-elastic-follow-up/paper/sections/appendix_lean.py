@@ -1,5 +1,4 @@
-"""Appendix C: which Lean statements stand behind each numbered result, and what the paper
-derives by hand."""
+"""Appendix C: which Lean statements stand behind each numbered result."""
 
 from __future__ import annotations
 
@@ -13,12 +12,11 @@ from numbered import Numbered
 
 
 def _entry(n: Numbered, key: str) -> str:
-    """One numbered result: its Lean file, its Lean theorems and what is not in Lean."""
+    """One numbered result: its Lean files, its Lean theorems and a note if it has one."""
     theorems = ", ".join(f"{sid} `{name}`" for sid, name in n.theorem_names(key))
     files = ", ".join(f"`{file.rsplit('/', 1)[-1]}`" for file in n.files(key))
-    lean = f"{files}: {theorems}." if theorems else "No Lean statement."
-    by_hand = n.by_hand(key)
-    return f"**{n.name(key)}.** {lean}" + (f" *Not in Lean:* {by_hand}" if by_hand else "")
+    note = n.by_hand(key)
+    return f"**{n.name(key)}.** {files}: {theorems}." + (f" *Note:* {note}" if note else "")
 
 
 def section(paper: Context) -> list:
@@ -27,10 +25,9 @@ def section(paper: Context) -> list:
         "## Appendix C. The Lean statements behind each result {#app:lean}",
         text(
             "The list ties each numbered result to the Lean theorems that were",
-            "machine-checked, with the file that holds them and, where there is one, the",
-            "step that is not in Lean. The files are in the directories `lean/CreepLean/ODE`",
-            "and `lean/CreepLean/Topic1` of the repository. The exact Lean text of every",
-            "statement is in `docs/topic1-statements.md`, which is generated from the Lean",
+            "machine-checked and the files that hold them. The files are in the `lean` folder",
+            "of this paper in the repository, which lists its papers by title. The exact Lean",
+            "text of every statement is in `statements.md`, which is generated from the Lean",
             "sources together with Lean's own report of the axioms each theorem depends on.",
             "The script that typesets this paper stops if a statement cited here is missing",
             "from that file, is not proved, or is cited by no result. The Lean statements",

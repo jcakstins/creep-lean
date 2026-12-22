@@ -30,11 +30,13 @@ def section(paper: Context) -> list:
         _conservative_law,
         _constraint,
         _follow_up,
+        _primary_hardening,
     )
     proved = {"master-curve", "clock", "worst-case", "shelves", "conservative-law"} | {
         "constraint",
         "direction",
         "proportional",
+        "primary-hardening",
     }
     assert proved == {result.key for result in n.standing("new")}, "one proof for each lead result"
     blocks = [
@@ -59,14 +61,14 @@ def _heading(n: Numbered, number: int, *keys: str) -> str:
 
 
 def _setting(n: Numbered) -> list:
-    assert len(n.standing("setting")) == 8, "the list below has eight setting results"
+    assert len(n.standing("setting")) == 9, "the list below has nine setting results"
     return [
         "### A.1 Setting results {#app:setting}",
         text(
             "These are known, or follow in a few lines from what is known. They are listed",
             "because the proofs below use them and because each is a Lean statement with",
             "exact hypotheses. Their proofs in ordinary mathematics are comparison arguments",
-            "and changes of variable; A.9 gives them.",
+            "and changes of variable; A.10 gives them.",
         ),
         n.brief(
             "comparison",
@@ -148,13 +150,27 @@ def _setting(n: Numbered) -> list:
             ductility that depends on strain rate it is non-decreasing in $Z$ for a
             separable law $F = a(sigma) \\/ c(e)$ with $a' \\/ a$ and $c' \\/ c$
             non-increasing, which power laws satisfy, primary creep restarted included, and
-            a damage rate that is non-decreasing in creep rate and in stress. The proofs
-            are {n.name("comparison")} applied to the strains and, for the separable law,
-            to the reciprocals of the creep rates, which stay finite at the start.""",
+            a damage rate that is non-decreasing in creep rate and in stress. The damage is
+            finite if the damage rate is at most in proportion to the creep rate, as with a
+            lower shelf. The proofs are {n.name("comparison")} applied to the strains and,
+            for the separable law, to the reciprocals of the creep rates, which stay finite
+            at the start. The rule fails for some hardening laws that are not separable.""",
+        ),
+        n.brief(
+            "records",
+            """(i) Let the stress of a dwell be $sigma_0 (1 - B' ln(1 + beta t))$, positive to
+            the end. With the ductility @eq:smde the damage is the reference damage times a
+            function of $B'$ and $x$ only. (ii) The relaxation ratio of a Norton dwell is
+            $e^(-y)$ with $y = ln(1 + (n - 1)(E A\\/Z) sigma_0^(n-1) t) \\/ (n - 1)$, and
+            lies between $1 - y$ and $1 - y + y^2\\/2$. (iii) For Norton creep, a rupture
+            time $R \\/ sigma$ is given both by $n_1 = 1$, $m_1 = 1$, $C = R$ and by
+            $n_1 = (n - 1)\\/n$, $m_1 = 0$, $C = R A^(1\\/n)$, and both have
+            $q = 2 - n$.""",
         ),
         text(
-            "*A counterexample without separability.* Take $E = sigma_0 = T = 1$ and",
-            "$epsilon_0 = 0$. Let the creep rate be 1 for $sigma > 0.8$ and $1\\/2$ for",
+            f"*A counterexample to {n.name('hardening')} without separability.* Take",
+            "$E = sigma_0 = T = 1$ and $epsilon_0 = 0$. Let the creep rate be 1 for",
+            "$sigma > 0.8$ and $1\\/2$ for",
             "$0 < sigma <= 0.8$, let creep stop once the creep strain reaches $1\\/2$, and",
             "let the ductility be $max(1, 2 dot(epsilon))$, so that the damage rate is",
             "$1\\/2$ whenever the material creeps. With $Z = 1$ it creeps for a time 0.8 and",
@@ -412,6 +428,22 @@ def _constraint(n: Numbered) -> list:
             "$integral_0^(A T) G >= integral_(A T \\/ 2)^(A T) G >= A C M'$, so",
             "$d_c >= A^(1 - n_1) M' >= M' > M$, because $A >= 1$ and $n_1 <= 1$.",
         ),
+        text(
+            "(iv) By the proof of (ii) the damage is non-decreasing in $A$ exactly when",
+            "$g >= 0$ on $(0, 1)$. Divided by $e^(a\\/x)$ this condition is",
+        ),
+        tb.equation(
+            "x^q (1 - x^(n-1)) - n_1 (n - 1) integral_x^1 r^(q-1) e^(-a (1\\/x - 1\\/r)) dif r >= 0"
+        ),
+        closing(
+            "for every $x$. At each $x$ the left-hand side is continuous and non-decreasing in",
+            "$a$, because $1\\/x >= 1\\/r$. So the values $a >= 0$ that satisfy the condition for",
+            "all $x$ form a closed set, which contains with each value every larger one. It",
+            "contains $1 + m_1 - n_1$ by (ii). It does not contain 0, because without a held",
+            f"mean stress the damage has a strict maximum ({n.name('worst-case')}). It is",
+            "therefore $[a_c, oo)$ with $0 < a_c <= 1 + m_1 - n_1$. The condition involves only",
+            "$n$, $n_1$, $m_1$ and $a$, so $a_c$ depends on the exponents only.",
+        ),
     ]
 
 
@@ -446,15 +478,105 @@ def _follow_up(n: Numbered) -> list:
     ]
 
 
+def _primary_hardening(n: Numbered) -> list:
+    return [
+        _heading(n, 9, "primary-hardening"),
+        proof(
+            "(i) Let $p = e^m sigma^(-n) \\/ A$ and $p' = sigma^(-k) \\/ B$ be the reciprocals of",
+            "the two rates, so that the creep rate is $r = 1 \\/ min(p, p')$. Along a dwell",
+            "$dot(e) = r$ and $dot(sigma) = -(E\\/Z) r$, so",
+            end=False,
+        ),
+        tb.equation(
+            "D^+ p = r p (m/e + E/Z n/sigma), quad D^+ p' = r p' E/Z k/sigma",
+        ),
+        closing(
+            "Mark the dwell with the smaller factor by 1 and the other by 2. By",
+            f"{n.name('hardening')}, which applies because $F$ is non-decreasing in stress and",
+            "non-increasing in creep strain, $e_1 <= e_2$ and $sigma_1 <= sigma_2$. Let",
+            "$ell_i = m\\/e_i + (E\\/Z_i) n\\/sigma_i$; then $ell_2 <= ell_1$. Since",
+            "$r_1 p_1 >= 1$, $D^+ p_1 >= ell_1$. Let $w = min(p_2, p'_2) = 1\\/r_2$. Where",
+            "$w = p_2$, $r_2 p_2 = 1$ and $p_2$ grows at the rate $ell_2 <= ell_1$. Where",
+            "$w = p'_2$, it grows at $(E\\/Z_2) k\\/sigma_2 <= ell_2 <= ell_1$, because",
+            "$k <= n$. So $D^+ w <= D^+ p_1$ at every instant, and $w <= p_1$ at the start,",
+            f"where both dwells have the same stress and strain. {n.name('comparison')} gives",
+            "$w <= p_1$: $r_2$ is at least the primary rate of dwell 1. It is also at least",
+            "$B sigma_2^k >= B sigma_1^k$, the secondary rate of dwell 1. Hence",
+            "$r_2 >= r_1$. For $n_1 <= 1$ and $m_1 >= 0$ the damage rate",
+            "$min(r\\/epsilon_L, max(r\\/epsilon_U, r^(1-n_1) sigma^(m_1)\\/C))$ is",
+            "non-decreasing in $r$ and in $sigma$; integrate.",
+        ),
+        text(
+            '(ii) By @eq:hardfloor, $dif sigma \\/ dif e = -(E\\/Z) (1 - F(sigma_"ss", e) \\/',
+            "F(sigma, e))$. *At equal creep strain.* Where $sigma_1 > sigma_2$ at the same $e$,",
+            "$F(sigma_1, e) >= F(sigma_2, e)$ and $E\\/Z_1 >= E\\/Z_2$, so the stress of dwell 1",
+            f"falls at least as fast. {n.name('comparison')}, with $e$ in place of time, gives",
+            "$sigma_1 <= sigma_2$ at equal creep strain.",
+        ),
+        text(
+            "*Strains.* Let $e_1 > e_2$ at some instant. Dwell 2 reaches the strain $e_1$",
+            "later, and its stress does not rise until then. So $sigma_1 <= sigma_2$ at this",
+            "instant, and $F(sigma_1, e_1) <= F(sigma_2, e_1) <= F(sigma_2, e_2)$: the creep",
+            f"rate of dwell 1 is not the higher one. {n.name('comparison')} gives $e_1 <= e_2$.",
+            "This holds up to the instant at which dwell 1 reaches the final strain of dwell 2.",
+            "Dwell 2 is then at its final strain too, so that instant is the end of the dwell.",
+        ),
+        text(
+            '*Stresses.* Let $sigma_1 > sigma_2$ at some instant and write $F_"ss" (e)$ for',
+            '$F(sigma_"ss", e)$. Then $F(sigma_1, e_1) - F_"ss" (e_1) >= F(sigma_2, e_1) -',
+            'F_"ss" (e_1) >= F(sigma_2, e_2) - F_"ss" (e_2)$, because $e_1 <= e_2$. With',
+            "$E\\/Z_1 >= E\\/Z_2$, $D^+ sigma_1 <= D^+ sigma_2$, and $sigma_1 <= sigma_2$.",
+            "*Damage.* Let $G(sigma)$ be the reciprocal of the ductility. The damage is the",
+            "integral of $G(sigma)$ over the creep strain of the dwell. At equal creep strain",
+            "the dwell with the larger $Z$ has the higher stress and the larger $G$. It also",
+            "reaches the larger creep strain.",
+        ),
+        closing(
+            '*The law of part (i).* Only $F(sigma, e) - F_"ss" (e)$ needs a proof. The ratio of',
+            "the primary to the secondary rate, $A sigma^(n-k) \\/ (B e^m)$, rises with stress.",
+            'So if primary creep is the faster one at $sigma_"ss"$, it is at $sigma$. As $e$',
+            "increases, the difference is therefore first",
+            '$A (sigma^n - sigma_"ss"^n) \\/ e^m$, then $A sigma^n \\/ e^m - B sigma_"ss"^k$, then',
+            '$B (sigma^k - sigma_"ss"^k)$. Each is non-increasing in $e$, and the difference is',
+            "continuous.",
+        ),
+        text(
+            '(iii) Take $E = 100$, $sigma_0 = 201$, $sigma_"ss" = 1$, $epsilon_0 = 0$,',
+            "$T = 240$, the creep rate $sigma^2 \\/ e$ and a ductility equal to the creep rate",
+            "held between 1 and 100. Put $kappa = E\\/Z$ and let the clock $tau$ run at the rate",
+            "$dif tau = dif t \\/ e$. Then $dif sigma \\/ dif tau = -kappa (sigma^2 - 1)$ and",
+            "$dif e \\/ dif tau = sigma^2$, so $e = tau + (sigma_0 - sigma) \\/ kappa$, and",
+            "$t = integral_0^tau e dif tau$. The damage rate is at least the smaller of the creep",
+            "rate and 1, and at most the smaller of the creep rate and 1 plus a hundredth of it.",
+        ),
+        text(
+            "*$Z = 1$, $kappa = 100$.* Here $e <= tau + 2$, so $t <= tau^2\\/2 + 2 tau$, which is",
+            "240 at $tau = 20$: the dwell ends at $tau >= 20$. From $tau = 1$ on, $e >= 1$ and",
+            "$sigma >= 1$, so the damage rate is at least $1\\/e = dif tau \\/ dif t$. The damage",
+            "is at least $20 - 1 = 19$.",
+        ),
+        closing(
+            "*$Z = 10$, $kappa = 10$.* Here $e = tau + 20 - (sigma - 1)\\/10$. Since",
+            "$sigma - 1 <= (sigma^2 - 1)\\/2$, the integral of $sigma - 1$ over $tau$ is at most",
+            "$(sigma_0 - 1)\\/(2 kappa) = 10$. So $t >= tau^2\\/2 + 20 tau - 1$, which is 243 at",
+            "$tau = 9.8$: the dwell ends at $tau <= 9.8$ with $e <= 29.8$. At $tau = 0.2$ the",
+            "stress is within $2\\/15$ of 1, so $e >= 20$, and $t <= 0.02 + 4$. Up to that instant",
+            "the damage is at most $4.02 + 0.01 e$, and after it at most the rest of the creep",
+            "strain. In total it is at most $4.02 + 29.8 - 0.99 times 20 < 15$. Integrated",
+            "numerically, the two values are 20.0 and 10.5.",
+        ),
+    ]
+
+
 def _derivations(n: Numbered) -> list:
-    """A.9: the short proofs of the setting results, and the steps behind formulas that the
+    """A.10: the short proofs of the setting results, and the steps behind formulas that the
     text states in a line."""
     return [
-        "### A.9 Derivations of the setting results and of formulas in the text {#app:derivations}",
+        "### A.10 Derivations of the setting results and of formulas {#app:derivations}",
         text(
             "The setting results of A.1 and a few formulas of the main text are stated",
-            "without their steps. The steps are below. The setting results are also Lean",
-            "statements (Appendix C); the formulas of the main text are derived by hand.",
+            "without their steps. The steps are below. All are also Lean statements",
+            "(Appendix C).",
         ),
         text(
             f"*{n.name('basics')}.* (i) Let $sigma_1$ and $sigma_2$ be two dwells from one",
@@ -585,7 +707,9 @@ def _derivations(n: Numbered) -> list:
             "the integrand gives minus the integral of the damage rate times",
             "$partial ln epsilon_f \\/ partial ln dot(epsilon)$. That derivative is $n_1$",
             "between the shelves and zero on a shelf, which gives $n_1$ times the damage",
-            "accumulated between the shelves.",
+            "accumulated between the shelves. The integral may be differentiated under the",
+            "integral sign because the ductility is bounded below by $epsilon_L$ and is at a",
+            "corner of the curve only for a set of instants of measure zero.",
         ),
         text(
             "*The creep-fatigue records (@sec:tests).* The source fits each relaxation",

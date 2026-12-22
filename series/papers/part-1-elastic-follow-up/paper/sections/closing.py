@@ -62,7 +62,7 @@ def _tests(paper: Context) -> list:
             570 °C [@spindler2006, Table 1], the dwell damage calculated from each recorded
             relaxation, over the reference damage, lies below $kappa$ in every test. This
             is weak support. The division cancels the start stress, the follow-up factor
-            and the modulus exactly (A.9), so the collapse of the points is not evidence for
+            and the modulus exactly (A.10), so the collapse of the points is not evidence for
             {n.name("master-curve")}. The records are close to logarithmic in time: read
             as Norton relaxation they imply exponents of {replot["implied"][0]:.0f} to
             {replot["implied"][1]:.0f}, against {cast["creep_exponent"]:g} from creep tests
@@ -109,7 +109,6 @@ def _limits(paper: Context) -> list:
     n, results = paper.numbered, paper.results
     variants = {row["constant"]: row for row in results["ductility_ranges"]["variants"]}
     base, modified = variants["published curve"], variants["cast BQ, stress-modified"]
-    scan = results["follow_up_scan"]
     replot = tables.replot_summary(results)
     low_stress = max(
         results["relaxation_tests"]["rows"],
@@ -156,10 +155,11 @@ def _limits(paper: Context) -> list:
             that is held, with the stress dependence of the ductility taken at the
             equivalent stress and not, as public notes say R5 does, at the maximum
             principal stress [@bradford31].""",
-            f"""**Not proved.** No theorem covers a primary load together with strain
-            hardening, which is what practice uses; {scan["cases"]} computed cases showed
-            no exception to the follow-up rule (@sec:z). The critical constraint ratios of
-            @sec:constraint are computed.""",
+            f"""**A primary load together with strain hardening,** which is what practice
+            uses. {n.name("primary-hardening")} shows that the follow-up rule can then fail.
+            That the effect is below 1 % with the public creep law is computed, not proved
+            (@sec:z), as are the values of the critical constraint in @sec:constraint. That
+            a dwell exists is assumed, except for Norton creep.""",
             """**An inconsistency within this series.** Part III finds the cracking of a
             carburised layer insensitive to strain rate. If so, the ductility of the layer
             is not a function of strain rate, case (ii) applies there, and the fastest

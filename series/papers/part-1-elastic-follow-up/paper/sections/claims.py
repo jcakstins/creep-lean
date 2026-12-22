@@ -258,6 +258,10 @@ def _conservative_law(paper: Context) -> list:
             the creep coefficient is @eq:sens, where $D(sigma_T)$ is the damage rate at the
             end of the dwell.""",
             "(iv) If $n_1 <= 0$ in (iii), the damage is non-decreasing in $A$.",
+            """(v) With constant shelves, @eq:sens holds with the damage accumulated between
+            the shelves in place of $d_c$ in its last term. It also holds for a factor $k$
+            on a creep law with strain hardening, with or without a primary load, in place
+            of $A$.""",
         ),
         text(
             "@eq:sens has one term for each effect of a faster creep law. It reaches",
@@ -309,7 +313,7 @@ def _conservative_law(paper: Context) -> list:
             "(iii): the slowest law is the worst. As a ductility against strain rate it is",
             "$n_1 = (n - 1) \\/ n$, $m_1 = 0$, case (i), with",
             f"$x^* = {sig(worst_at(0.88), 2)}$ for $n = 8.2$. Both have $q = 2 - n$, so no",
-            "test at one creep coefficient separates them (A.9 gives the steps).",
+            "test at one creep coefficient separates them (A.10 gives the steps).",
         ),
         text(
             "The cases differ only when the creep rate changes at a given stress: between",
@@ -382,7 +386,7 @@ def _constraint(paper: Context) -> list:
             "$exp[alpha (1 - sigma_1 \\/ sigma) + beta (1\\/2 - 3 sigma_m \\/ (2 sigma))]$",
             "with $sigma_1$ the maximum principal and $sigma_m$ the mean stress",
             "[@spindler2004], is then a constant times $exp(-lambda sigma_h \\/ sigma)$ with",
-            "$lambda = alpha + 3 beta \\/ 2$ (derived in A.9), and the ductility of the",
+            "$lambda = alpha + 3 beta \\/ 2$ (derived in A.10), and the ductility of the",
             "dwell is",
         ),
         tb.equation(
@@ -406,16 +410,19 @@ def _constraint(paper: Context) -> list:
             increasing in the creep coefficient $A$ on $(0, oo)$.""",
             """(iii) If $n_1 <= 1$ and $a > 0$, the damage of the dwell is unbounded in $A$.
             In particular no bound of the form @eq:kappa holds.""",
+            """(iv) If $0 < n_1 < 1$ and $m_1 >= 0$, there is one critical value $a_c$, with
+            $0 < a_c <= 1 + m_1 - n_1$, that depends on the exponents only. The damage of the
+            dwell is non-decreasing in $A$ on $(0, oo)$ exactly when $a >= a_c$.""",
         ),
         text(
             "As the equivalent stress relaxes, the ratio of mean to equivalent stress rises",
             "and the ductility falls, so the strain that a faster law adds at the end of",
             "the dwell is the most damaging strain of the dwell. With enough constraint the",
             "fastest law is the worst whatever the ductility model, and with any constraint",
-            "the bound @eq:kappa is lost. Between $a = 0$ and the value of part (ii) the",
-            "picture is computed, not proved: the turning point goes at",
-            f"$a = {sig(rate['critical_constraint'], 2)}$ for the base exponents and at",
-            f"$a = {sig(modified['critical_constraint'], 2)}$ for the stress-modified ones.",
+            "the bound @eq:kappa is lost. Computed from @eq:heldcurve, the critical value of",
+            f"part (iv) is $a_c = {sig(rate['critical_constraint'], 2)}$ for the base",
+            f"exponents and {sig(modified['critical_constraint'], 2)} for the stress-modified",
+            "ones.",
             "With Spindler's constants for a rate-dependent ductility",
             f"($lambda = {study['sensitivities']['spindler_rate_dependent']:g}$) those are",
             f"held mean stresses of {100 * held[0]:.0f} % and {100 * held[1]:.0f} % of the",
@@ -442,7 +449,11 @@ def _follow_up(paper: Context) -> list:
     n = paper.numbered
     scan = paper.results["follow_up_scan"]
     restarted = scan["proportional_growth"]["primary_creep_restarted"]
+    long = paper.results["follow_up_long_dwells"]
+    public, primary = long["public_law"], long["primary_branch"]
     assert scan["non_decreasing"] == scan["cases"], "the text says there was no exception"
+    assert public["smallest_no_relaxation_over_largest"] >= 1, "the text says so"
+    assert primary["smallest_no_relaxation_over_largest"] >= 1, "the text says so"
     return [
         "### The follow-up factor {#sec:z}",
         text(
@@ -481,9 +492,49 @@ def _follow_up(paper: Context) -> list:
             "load: with the public creep law and primary creep restarted at each dwell, the",
             f"damage grew faster than $Z$ in {restarted['above_proportional']} of",
             f"{restarted['cases']} computed cases, by up to",
-            f"{percent_more(restarted['largest_growth_over_proportional'])} %. In the same",
-            f"{scan['cases']} cases, which combine a primary load, strain hardening and a",
-            "rate-dependent ductility and which no theorem covers, the damage never fell as",
-            "$Z$ rose. For a general hardening law that rule can fail (Appendix A).",
+            f"{percent_more(restarted['largest_growth_over_proportional'])} %.",
+        ),
+        text(
+            "**Strain hardening.** Let the creep rate $F(sigma, e)$ also depend on the creep",
+            "strain $e$, which starts the dwell at $epsilon_0 >= 0$. With a primary load the",
+            "dwell is",
+        ),
+        tb.equation(
+            'D^+ sigma = -E/Z (F(sigma, e) - F(sigma_"ss", e)), quad D^+ e = F(sigma, e)',
+            label="eq:hardfloor",
+        ),
+        n.statement(
+            "primary-hardening",
+            """(i) *No primary load.* Let the creep rate be the larger of a primary rate
+            $A sigma^n \\/ e^m$ and a secondary rate $B sigma^k$, with $1 <= k <= n$ and
+            $m >= 0$. The creep rate at every instant after the start is non-decreasing in
+            $Z$. So is the damage of the dwell for the ductility @eq:smde with constant
+            shelves, $n_1 <= 1$ and $m_1 >= 0$.""",
+            """(ii) *With a primary load.* Let the creep rate $F(sigma, e)$ be continuous,
+            positive and non-decreasing in stress from $sigma_"ss"$ on. Let $F(sigma, e)$ and
+            $F(sigma, e) - F(sigma_"ss", e)$ be non-increasing in creep strain. The creep
+            strain and the stress are at every instant non-decreasing in $Z$. So is the
+            damage, if the ductility depends on stress only and does not rise with it. The
+            law of part (i) has these properties for $sigma_"ss" > 0$. So has a rate
+            $a(sigma) \\/ c(e)$ with $a$ and $c$ positive and non-decreasing.""",
+            """(iii) With a primary load and a ductility that depends on strain rate, the
+            damage can fall as $Z$ rises. It does so for the creep rate $sigma^2 \\/ e$ and a
+            ductility equal to the creep rate between two constant shelves.""",
+        ),
+        text(
+            "Parts (i) and (ii) cover the public creep law, whose stress exponents satisfy",
+            "$k <= n$ at every temperature of its table. The reason for part (iii) is that a",
+            "dwell that stays at a high stress uses up its primary creep fast, at a high",
+            "ductility. A dwell with a small $Z$ relaxes at once to the primary stress and then",
+            "takes almost the same creep strain slowly, at a low ductility. Secondary creep and",
+            "the shelves of the ductility both work against this. In dwells of 30,000 to",
+            "300,000 h with the public creep law over the band of creep rates, primary",
+            "stresses of 60 to 150 MPa and $m_1$ from 0 to 2, the",
+            f"damage fell in {public['falling']} of {public['cases']} cases, by at most",
+            f"{100 * (1 - public['worst']['lowest_over_earlier']):.1f} %. With the primary",
+            "branch of that law on its own and a ductility without shelves it fell by up to",
+            f"{100 * (1 - primary['worst']['lowest_over_earlier']):.0f} %. In the",
+            f"{scan['cases']} cases with dwells of up to 10,000 h it never fell. Neglecting",
+            "relaxation gave the most damage in every case.",
         ),
     ]
