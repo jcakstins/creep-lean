@@ -39,8 +39,8 @@ strength of the wall, and $W_0$ be the same without the layer. The time to a giv
 
 ### 3. A prediction that a test could refute
 
-A carburised tube under internal pressure reaches a creep damage of one through its layer at a hoop
-creep strain of about **0.54 to 1.0 %**. The hoop creep strain at the outer surface, of radius $b$, fixes
+A carburised tube under internal pressure is predicted to reach a creep damage of one through its layer
+at a hoop creep strain of about **0.54 to 1.0 %**. The hoop creep strain at the outer surface, of radius $b$, fixes
 the equivalent creep strain at every depth $x$, whatever the wall is made of. Let $d(x)$ be the strain at
 which the damage at that depth reaches one in a uniaxial test, and $F$ the multiaxial ductility factor.
 Then
