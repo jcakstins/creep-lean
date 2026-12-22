@@ -5,7 +5,7 @@ and regenerate. Each entry is the statement's description and its exact Lean
 signature. Definitions that are not in this paper's `lean/` folder come from the
 earlier parts.
 
-29 of 29 numbered statements are machine-checked.
+38 of 38 numbered statements are machine-checked.
 
 ## `lean/Part6/Dwell.lean`
 
@@ -79,22 +79,24 @@ theorem growthLoad_add_transient_le {p : ℝ → ℝ} {q T c : ℝ} (hq0 : 0 < q
 ### W5: `dwell_growthLoad_with_transient_le` (proved)
 
 **W5 (growth load of a dwell with the transient, for any creep law).** Take the transient
-of an elastic start, `C(t) = R·(σ·ε̇ + σ₀²/((n+1)·E·t))`, where `R·σ₀²/E` is the elastic energy
-release rate at the start of the dwell. Then
+of an elastic start, `C(t) = R·σ·ε̇ + R₀·σ₀²/((n+1)·E·t)`. Here `R` is the driving length in steady
+creep and `R₀` the elastic one, so that `R₀·σ₀²/E` is the elastic energy release rate at the start
+of the dwell. Then
 
-    ∫₀ᵀ (C(t)/R)^q dt ≤ (σ₀²/E)^q · T^(1−q) · [(Z/2)^q + 1/((1−q)·(n+1)^q)].
+    ∫₀ᵀ C(t)^q dt ≤ (σ₀²/E)^q · T^(1−q) · [(R·Z/2)^q + R₀^q/((1−q)·(n+1)^q)].
 
 The creep law enters only through its stress exponent `n`, in the second term.
 
 ```lean
-theorem dwell_growthLoad_with_transient_le {σ r : ℝ → ℝ} {E Z T q n : ℝ} (hE : 0 < E)
-    (hZ : 0 < Z) (hT : 0 < T) (hq0 : 0 < q) (hq1 : q < 1) (hn : 0 < n + 1)
-    (hσ : ContinuousOn σ (Icc 0 T)) (hr : IntervalIntegrable r volume 0 T)
+theorem dwell_growthLoad_with_transient_le {σ r : ℝ → ℝ} {E Z T q n R R₀ : ℝ} (hE : 0 < E)
+    (hZ : 0 < Z) (hT : 0 < T) (hq0 : 0 < q) (hq1 : q < 1) (hn : 0 < n + 1) (hR : 0 ≤ R)
+    (hR₀ : 0 ≤ R₀) (hσ : ContinuousOn σ (Icc 0 T)) (hr : IntervalIntegrable r volume 0 T)
     (hσ0 : ∀ t ∈ Icc 0 T, 0 ≤ σ t) (hr0 : ∀ t ∈ Icc 0 T, 0 ≤ r t)
     (hpq : IntervalIntegrable (fun t => (σ t * r t) ^ q) volume 0 T)
     (hd : ∀ t ∈ Ioo 0 T, HasDerivWithinAt σ (-(E / Z) * r t) (Ici t) t) :
-    growthLoad (fun t => σ t * r t + σ 0 ^ 2 / ((n + 1) * E) / t) q T
-      ≤ (σ 0 ^ 2 / E) ^ q * T ^ (1 - q) * ((Z / 2) ^ q + 1 / ((1 - q) * (n + 1) ^ q))
+    ∫ t in (0 : ℝ)..T, (R * (σ t * r t) + R₀ * σ 0 ^ 2 / ((n + 1) * E) / t) ^ q
+      ≤ (σ 0 ^ 2 / E) ^ q * T ^ (1 - q)
+        * ((R * Z / 2) ^ q + R₀ ^ q / ((1 - q) * (n + 1) ^ q))
 ```
 
 ### W6: `interpolation_le_sum` (proved)
@@ -131,6 +133,26 @@ theorem norton_growthLoad_le_worst {n q : ℝ} (hn : 1 < n) (hq0 : 0 < q) (hq1 :
           * Part1.norton A n (Part1.nortonRelax E A n Z σ₀ t)) q T
         = (Z * σ₀ ^ 2 / E) ^ q * T ^ (1 - q) * Part1.masterCurve n (1 - q) q xstar ↔
         Part1.nortonRelax E A n Z σ₀ T = xstar * σ₀)
+```
+
+### W8: `norton_growthLoad_eq` (proved)
+
+**W8 (Norton creep: the growth load at every relaxation).** Let the stress relax from `σ₀` to
+`x·σ₀` in the dwell, by Norton creep with exponent `n > 1`. With `μ = (n + 1)·q − n + 1 ≠ 0`,
+
+    ∫₀ᵀ (σ·ε̇)^q dt = (Z·σ₀²/E)^q · T^(1−q) · ((n − 1)/(x^(1−n) − 1))^(1−q) · (1 − x^μ)/μ.
+
+The creep coefficient enters only through `x`.
+
+```lean
+theorem norton_growthLoad_eq {E A n Z σ₀ T q : ℝ} (hE : 0 < E) (hA : 0 < A) (hn : 1 < n)
+    (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hT : 0 < T) (hμ : (n + 1) * q - n + 1 ≠ 0) :
+    growthLoad (fun t => Part1.nortonRelax E A n Z σ₀ t
+        * Part1.norton A n (Part1.nortonRelax E A n Z σ₀ t)) q T
+      = (Z * σ₀ ^ 2 / E) ^ q * T ^ (1 - q)
+        * (((n - 1) / ((Part1.nortonRelax E A n Z σ₀ T / σ₀) ^ (1 - n) - 1)) ^ (1 - q)
+          * ((1 - (Part1.nortonRelax E A n Z σ₀ T / σ₀) ^ ((n + 1) * q - n + 1))
+            / ((n + 1) * q - n + 1)))
 ```
 
 ## `lean/Part6/Fracture.lean`
@@ -241,10 +263,26 @@ ratio of the lengths.
 
 ```lean
 theorem share_of_life {g : ℝ → ℝ} {a₀ a₁ a₂ : ℝ} (h0 : 0 < a₀) (h01 : a₀ < a₁) (h12 : a₁ < a₂)
-    (hg : ContinuousOn g (Icc a₀ a₂)) (hpos : ∀ x ∈ Icc a₀ a₂, 0 < g x)
-    (hmono : MonotoneOn g (Icc a₀ a₂)) (hanti : AntitoneOn (fun x => g x / x) (Icc a₀ a₂)) :
+    (hg : IsGrowthProfile g a₀ a₂) (hmono : MonotoneOn g (Icc a₀ a₂))
+    (hanti : AntitoneOn (fun x => g x / x) (Icc a₀ a₂)) :
     Real.log (a₂ / a₁) / Real.log (a₂ / a₀) ≤ resistance g a₁ a₂ / resistance g a₀ a₂ ∧
       resistance g a₁ a₂ / resistance g a₀ a₂ ≤ (a₂ - a₁) / (a₂ - a₀)
+```
+
+### F7a: `driving_length_meets_conditions` (proved)
+
+**F7a (which cracks meet the conditions of `F7`).** The driving length of a single shallow crack
+is `κ·x`. That of a crack in a row is limited by a length `L` that the spacing sets. With the
+smaller of the two and a growth exponent from 0 to 1, the growth function meets every condition of
+`F7`.
+
+```lean
+theorem driving_length_meets_conditions {κ L D q ε l u : ℝ} (hκ : 0 < κ) (hL : 0 < L) (hD : 0 < D)
+    (hε : 0 < ε) (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (hl : 0 < l) (hlu : l ≤ u) :
+    IsGrowthProfile (growthFunction D q (fun x => min (κ * x) L) fun _ => ε) l u ∧
+      MonotoneOn (growthFunction D q (fun x => min (κ * x) L) fun _ => ε) (Icc l u) ∧
+      AntitoneOn (fun x => growthFunction D q (fun x => min (κ * x) L) (fun _ => ε) x / x)
+        (Icc l u)
 ```
 
 ### F8: `intensity_below_collapse` (proved)
@@ -263,16 +301,99 @@ theorem intensity_below_collapse {Y σ σy a T : ℝ} (hY : 0 ≤ Y) (hσy : 0 �
 
 **F9 (the wall for which toughness does not matter).** The wall has the thickness `T`, the
 proof stress `σy` and the toughness `Kmat`, and `f` is an assessment curve that is lowest at the
-load ratio 1. If `T` is at most `27/(4π)·(f(1)·Kmat/(Y·σy))²`, the point of every crack lies on or below the
-curve until the ligament yields, whatever the depth and the stress. The limit is exact: in a thicker
-wall a crack through a third of the wall fractures no later than the ligament yields.
+load ratio 1. If `T` is at most `27/(4π)·(f(1)·Kmat/(Y·σy))²`, the point of every crack lies on or
+below the curve until the ligament yields, whatever the depth and the stress. The limit is exact: in
+a thicker wall a crack through a third of the wall lies above the curve when its ligament yields.
 
 ```lean
 theorem collapse_first_iff {Y σy Kmat T : ℝ} {f : ℝ → ℝ} (hY : 0 < Y) (hσy : 0 < σy)
-    (hK : 0 < Kmat) (hT : 0 < T) (hf1 : 0 < f 1) (hf : ∀ x ≤ 1, f 1 ≤ f x) :
-    (∀ a σ, 0 ≤ a → a < T → σ ≤ σy * (1 - a / T) →
+    (hK : 0 < Kmat) (hT : 0 < T) (hf1 : 0 < f 1) (hf : ∀ x ∈ Icc 0 1, f 1 ≤ f x) :
+    (∀ a σ, 0 ≤ a → a < T → 0 ≤ σ → σ ≤ σy * (1 - a / T) →
       Y * σ * √(Real.pi * a) / Kmat ≤ f (σ / (σy * (1 - a / T)))) ↔
       T ≤ 27 / (4 * Real.pi) * (f 1 * Kmat / (Y * σy)) ^ 2
+```
+
+### F10: `collapse_first_iff_factor` (proved)
+
+**F10 (the same with a geometry factor that varies with depth).** The factor `Y(x)` depends on
+the depth over the wall `x`, which lies in a range `S`. Let `m` be the greatest value of
+`Y(x)·(1 − x)·√x` in that range. The ligament yields before the crack fractures, for every depth in
+the range and every stress, exactly when
+
+    T ≤ (f(1)·Kmat/(m·σy))²/π.
+
+For a constant factor `m = 2·Y/(3·√3)`, at a third of the wall, which gives `F9`.
+
+```lean
+theorem collapse_first_iff_factor {Y f : ℝ → ℝ} {S : Set ℝ} {m σy Kmat T : ℝ}
+    (hS : ∀ x ∈ S, 0 ≤ x ∧ x < 1) (hm0 : 0 < m)
+    (hm : IsGreatest ((fun x => Y x * ((1 - x) * √x)) '' S) m) (hY : ∀ x ∈ S, 0 ≤ Y x)
+    (hσy : 0 < σy) (hK : 0 < Kmat) (hT : 0 < T) (hf1 : 0 < f 1) (hf : ∀ x ∈ Icc 0 1, f 1 ≤ f x) :
+    (∀ x ∈ S, ∀ σ, 0 ≤ σ → σ ≤ σy * (1 - x) →
+      Y x * σ * √(Real.pi * (x * T)) / Kmat ≤ f (σ / (σy * (1 - x)))) ↔
+      T ≤ (f 1 * Kmat / (m * σy)) ^ 2 / Real.pi
+```
+
+### F11: `tube_wall_limit` (proved)
+
+**F11 (the limit for tubes of Type 316H, as a number).** Take a surface crack in a tube with the
+geometry factor of `tubeFactor`, up to 0.8 of the wall, and the curve `optionCurve`. For Type 316H
+at 550 °C the modulus is 144 GPa, Poisson's ratio 0.3, the proof stress 189 MPa and so the
+constant of the curve 0.6. Then there is one number `k` between 1.88 and 1.89 with this property: in
+a wall of `T` mm of a steel with toughness `J` in kJ/m², the ligament yields before the crack
+fractures, for every depth and every stress, exactly when `T ≤ k·J`.
+
+```lean
+theorem tube_wall_limit : ∃ k : ℝ, 1.88 < k ∧ k < 1.89 ∧ ∀ J T : ℝ, 0 < J → 0 < T →
+    ((∀ x ∈ Icc (0 : ℝ) 0.8, ∀ σ, 0 ≤ σ → σ ≤ 189 * (1 - x) →
+      tubeFactor x * σ * √(Real.pi * (x * (T / 1000))) / √(144000 * (J / 1000) / (1 - 0.3 ^ 2))
+        ≤ optionCurve 0.6 (σ / (189 * (1 - x)))) ↔ T ≤ k * J)
+```
+
+### F12: `rising_weight_crosses_mean` (proved)
+
+**F12 (weights that rise towards the tip).** `F1` asks for a weight that lies below its mean
+near the mouth of the crack and above it near the tip. Every weight that does not fall from the
+mouth to the tip meets this, whatever the mean is.
+
+```lean
+theorem rising_weight_crosses_mean {w : ℝ → ℝ} {a : ℝ} (m : ℝ) (ha : 0 < a)
+    (hw : MonotoneOn w (Ioo 0 a)) :
+    ∃ c ∈ Icc 0 a, (∀ x ∈ Ioo 0 c, w x ≤ m) ∧ ∀ x ∈ Ioo c a, m ≤ w x
+```
+
+### F13: `ring_crack_length` (proved)
+
+**F13 (a crack round a tube).** A thin tube under a load that is the same all round deflects
+like a beam on an elastic foundation: the fourth derivative of the deflection `w` is `−4·β⁴·w`,
+with `β⁴ = 3·(1 − ν²)/(R·T)²`. A crack round the tube loads the wall beside it with a moment and
+no shear. The solution that dies away from the crack is `w = c·e^(−β·x)·(cos β·x − sin β·x)`. The
+wall turns at the crack by its curvature there times `1/β`, as a strip of the length `1/β` does
+that is held straight at its far end.
+
+```lean
+theorem ring_crack_length {β : ℝ} (c : ℝ) (hβ : 0 < β) :
+    ∃ w₁ w₂ w₃ : ℝ → ℝ,
+      (∀ x, HasDerivAt
+        (fun x => c * (Real.exp (-(β * x)) * (Real.cos (β * x) - Real.sin (β * x)))) (w₁ x) x) ∧
+      (∀ x, HasDerivAt w₁ (w₂ x) x) ∧ (∀ x, HasDerivAt w₂ (w₃ x) x) ∧
+      (∀ x, HasDerivAt w₃
+        (-(4 * β ^ 4) * (c * (Real.exp (-(β * x)) * (Real.cos (β * x) - Real.sin (β * x))))) x) ∧
+      w₃ 0 = 0 ∧ -w₁ 0 = w₂ 0 * (1 / β)
+```
+
+### F14: `length_crack_ring` (proved)
+
+**F14 (a crack along a tube).** A crack along the whole tube loads the cross-section, a ring of
+radius `R`, with a moment `M` at the crack and with a hoop force. At the angle `θ` from the crack
+the moment is `M + N·(1 − cos θ)`. The force does no work when the crack only turns the wall, which
+fixes `N`. Half of the ring then turns by `π·R/3` times the curvature at the crack, as a strip of
+the length `π·R/3` does that is held straight at its far end.
+
+```lean
+theorem length_crack_ring {M N : ℝ}
+    (h : ∫ θ in (0 : ℝ)..Real.pi, (M + N * (1 - Real.cos θ)) * (1 - Real.cos θ) = 0) :
+    ∫ θ in (0 : ℝ)..Real.pi, (M + N * (1 - Real.cos θ)) = Real.pi / 3 * M
 ```
 
 ## `lean/Part6/Growth.lean`
@@ -295,10 +416,10 @@ between the starting depth and the present depth equals the growth load so far:
     ∫_{a₀}^{a(t)} da/g(a) = ∫₀ᵗ p^q ds.
 
 The left side has the crack and the material, the right side the history of the load. Exact, for
-any history of creep power.
+any history of creep power and any number of steps in the material.
 
 ```lean
-theorem resistance_eq_growthLoad (hg : ContinuousOn g (Icc l u)) (hpos : ∀ x ∈ Icc l u, 0 < g x)
+theorem resistance_eq_growthLoad (hg : IsGrowthProfile g l u) (hp0 : ∀ t ∈ Icc 0 T, 0 ≤ p t)
     (hp : IntervalIntegrable (fun s => p s ^ q) volume 0 T) (h : IsGrowth g p q a₀ T a)
     (hmem : ∀ t ∈ Icc 0 T, a t ∈ Icc l u) {t : ℝ} (ht : t ∈ Icc 0 T) :
     resistance g a₀ (a t) = growthLoad p q t
@@ -311,8 +432,8 @@ same starting depth in the same material, under any two histories: the first is 
 the second exactly when its growth load is no larger. Equal growth loads give equal depths.
 
 ```lean
-theorem depth_le_iff_growthLoad_le (hg : ContinuousOn g (Icc l u))
-    (hpos : ∀ x ∈ Icc l u, 0 < g x)
+theorem depth_le_iff_growthLoad_le (hg : IsGrowthProfile g l u)
+    (hp₁0 : ∀ t ∈ Icc 0 T₁, 0 ≤ p₁ t) (hp₂0 : ∀ t ∈ Icc 0 T₂, 0 ≤ p₂ t)
     (hp₁ : IntervalIntegrable (fun s => p₁ s ^ q) volume 0 T₁)
     (hp₂ : IntervalIntegrable (fun s => p₂ s ^ q) volume 0 T₂)
     (h₁ : IsGrowth g p₁ q a₀ T₁ a₁) (h₂ : IsGrowth g p₂ q a₀ T₂ a₂)
@@ -328,15 +449,33 @@ that of another, a crack in the first, under no more growth load, is never the d
 graded material is therefore bracketed by two uniform ones.
 
 ```lean
-theorem depth_mono_material (hg₁ : ContinuousOn g₁ (Icc l u)) (hg₂ : ContinuousOn g₂ (Icc l u))
-    (hpos₁ : ∀ x ∈ Icc l u, 0 < g₁ x) (hle : ∀ x ∈ Icc l u, g₁ x ≤ g₂ x)
+theorem depth_mono_material (hg₁ : IsGrowthProfile g₁ l u) (hg₂ : IsGrowthProfile g₂ l u)
+    (hle : ∀ x ∈ Icc l u, g₁ x ≤ g₂ x)
     (hp₁ : IntervalIntegrable (fun s => p₁ s ^ q) volume 0 T₁)
     (hp₂ : IntervalIntegrable (fun s => p₂ s ^ q) volume 0 T₂)
-    (hp0 : ∀ t ∈ Icc 0 T₂, 0 ≤ p₂ t)
+    (hp₁0 : ∀ t ∈ Icc 0 T₁, 0 ≤ p₁ t) (hp₂0 : ∀ t ∈ Icc 0 T₂, 0 ≤ p₂ t)
     (h₁ : IsGrowth g₁ p₁ q a₀ T₁ a₁) (h₂ : IsGrowth g₂ p₂ q a₀ T₂ a₂)
     (hm₁ : ∀ t ∈ Icc 0 T₁, a₁ t ∈ Icc l u) (hm₂ : ∀ t ∈ Icc 0 T₂, a₂ t ∈ Icc l u)
     {t₁ t₂ : ℝ} (ht₁ : t₁ ∈ Icc 0 T₁) (ht₂ : t₂ ∈ Icc 0 T₂)
     (hload : growthLoad p₁ q t₁ ≤ growthLoad p₂ q t₂) : a₁ t₁ ≤ a₂ t₂
+```
+
+### G8: `resistance_within` (proved)
+
+**G8 (an error in the driving length).** Let the driving lengths `R` and `R'` differ by no more
+than the factor `c` at any depth: `R'/c ≤ R ≤ c·R'`. Then the growth loads that take a crack from
+`x` to `y` differ by no more than the factor `c^q`. The same holds for an error in `C*`, which is in
+proportion to the driving length.
+
+```lean
+theorem resistance_within {R R' εf : ℝ → ℝ} {D c x y : ℝ} (hxy : x ≤ y) (hD : 0 < D) (hq : 0 ≤ q)
+    (hc : 0 < c) (hg : IsGrowthProfile (growthFunction D q R εf) x y)
+    (hg' : IsGrowthProfile (growthFunction D q R' εf) x y) (hε : ∀ s ∈ Icc x y, 0 < εf s)
+    (hR : ∀ s ∈ Icc x y, 0 < R s) (hR' : ∀ s ∈ Icc x y, 0 < R' s)
+    (hle : ∀ s ∈ Icc x y, R s ≤ c * R' s) (hge : ∀ s ∈ Icc x y, R' s ≤ c * R s) :
+    resistance (growthFunction D q R' εf) x y / c ^ q ≤ resistance (growthFunction D q R εf) x y ∧
+      resistance (growthFunction D q R εf) x y
+        ≤ c ^ q * resistance (growthFunction D q R' εf) x y
 ```
 
 ### G4: `depth_convexOn_growthLoad` (proved)
@@ -372,7 +511,7 @@ load exceeds `(b − a₀)/m`. A higher ductility at depth slows the crack by a 
 stop it.
 
 ```lean
-theorem depth_passes (hg : ContinuousOn g (Icc l u)) (hpos : ∀ x ∈ Icc l u, 0 < g x)
+theorem depth_passes (hg : IsGrowthProfile g l u)
     (hp : IntervalIntegrable (fun s => p s ^ q) volume 0 T) (hp0 : ∀ t ∈ Icc 0 T, 0 ≤ p t)
     (h : IsGrowth g p q a₀ T a) (hmem : ∀ t ∈ Icc 0 T, a t ∈ Icc l u) {b m : ℝ} (hm : 0 < m)
     (hgm : ∀ x ∈ Icc a₀ b, m ≤ g x) {t : ℝ} (ht : t ∈ Icc 0 T)
@@ -407,7 +546,7 @@ The crack accelerates: with `q = 0.85` the depth far from the start rises as `Λ
 the seventh power.
 
 ```lean
-theorem shallow_depth (hq1 : q < 1) (hc : 0 < c) (ha₀ : 0 < a₀)
+theorem shallow_depth (hq1 : q < 1) (hc : 0 < c) (ha₀ : 0 < a₀) (hp0 : ∀ t ∈ Icc 0 T, 0 ≤ p t)
     (hp : IntervalIntegrable (fun s => p s ^ q) volume 0 T)
     (h : IsGrowth (fun x => c * x ^ q) p q a₀ T a) (hmem : ∀ t ∈ Icc 0 T, a t ∈ Icc a₀ u) {t : ℝ}
     (ht : t ∈ Icc 0 T) :
@@ -420,7 +559,8 @@ theorem shallow_depth (hq1 : q < 1) (hc : 0 < c) (ha₀ : 0 < a₀)
 depth, the depth rises in a straight line with the growth load: `a(t) = a₀ + c·Λ(t)`.
 
 ```lean
-theorem crowded_depth (hc : 0 < c) (hp : IntervalIntegrable (fun s => p s ^ q) volume 0 T)
+theorem crowded_depth (hc : 0 < c) (hp0 : ∀ t ∈ Icc 0 T, 0 ≤ p t)
+    (hp : IntervalIntegrable (fun s => p s ^ q) volume 0 T)
     (h : IsGrowth (fun _ => c) p q a₀ T a) (hmem : ∀ t ∈ Icc 0 T, a t ∈ Icc a₀ u) {t : ℝ}
     (ht : t ∈ Icc 0 T) : a t = a₀ + c * growthLoad p q t
 ```
@@ -470,4 +610,16 @@ theorem used_ductility_at_depth {R a : ℝ → ℝ} {D q σ r εf a₀ b l u T t
     (h : IsGrowth (growthFunction D q R fun _ => εf) (fun _ => σ * r) q a₀ T a)
     (hmem : ∀ t ∈ Icc 0 T, a t ∈ Icc l u) (ht : t ∈ Icc 0 T) (hb : a t = b) :
     r * t / εf = r ^ (1 - q) / (D * σ ^ q) * ∫ x in a₀..b, (R x ^ q)⁻¹
+```
+
+### L6: `strip_energy` (proved)
+
+**L6 (the energy of a strip between deep cracks).** In power-law creep the energy rate per unit
+volume, `∫ σ dε̇` up to the creep rate `r`, is `n/(n+1)` of the creep power `σ·r`. When every crack
+of a row at spacing `s` grows by `da`, a strip `s·da` loses it. This gives the driving length
+`n/(n+1)·s`, which does not depend on the depth.
+
+```lean
+theorem strip_energy {B n r : ℝ} (hB : 0 < B) (hn : 0 < n) (hr : 0 ≤ r) :
+    ∫ x in (0 : ℝ)..r, nortonStress B n x = n / (n + 1) * (nortonStress B n r * r)
 ```

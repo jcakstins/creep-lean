@@ -14,8 +14,8 @@ quantities that do not.
   `Z·(σ₀² − σ(T)²)/(2E)` whatever the creep law. So the growth in one dwell has a bound that needs
   only the start stress, the modulus, the follow-up factor and the dwell time.
 * `W4` to `W6` add the transient at the start of the dwell, before the crack-tip field is steady.
-* `W7` is the closer bound for Norton creep. It is Part I's bound on dwell damage, read again
-  with other exponents.
+* `W7`, `W8` give the growth load for Norton creep and its greatest value. They are Part I's
+  results on dwell damage, read again with other exponents.
 
 Status: every statement here is **proved** (no `sorry`).
 -/
@@ -151,31 +151,50 @@ theorem growthLoad_add_transient_le {p : ℝ → ℝ} {q T c : ℝ} (hq0 : 0 < q
   exact setIntegral_mono_on hint hsi measurableSet_Ioc hpt
 
 /-- **W5 (growth load of a dwell with the transient, for any creep law).** Take the transient
-of an elastic start, `C(t) = R·(σ·ε̇ + σ₀²/((n+1)·E·t))`, where `R·σ₀²/E` is the elastic energy
-release rate at the start of the dwell. Then
+of an elastic start, `C(t) = R·σ·ε̇ + R₀·σ₀²/((n+1)·E·t)`. Here `R` is the driving length in steady
+creep and `R₀` the elastic one, so that `R₀·σ₀²/E` is the elastic energy release rate at the start
+of the dwell. Then
 
-    ∫₀ᵀ (C(t)/R)^q dt ≤ (σ₀²/E)^q · T^(1−q) · [(Z/2)^q + 1/((1−q)·(n+1)^q)].
+    ∫₀ᵀ C(t)^q dt ≤ (σ₀²/E)^q · T^(1−q) · [(R·Z/2)^q + R₀^q/((1−q)·(n+1)^q)].
 
 The creep law enters only through its stress exponent `n`, in the second term. -/
-theorem dwell_growthLoad_with_transient_le {σ r : ℝ → ℝ} {E Z T q n : ℝ} (hE : 0 < E)
-    (hZ : 0 < Z) (hT : 0 < T) (hq0 : 0 < q) (hq1 : q < 1) (hn : 0 < n + 1)
-    (hσ : ContinuousOn σ (Icc 0 T)) (hr : IntervalIntegrable r volume 0 T)
+theorem dwell_growthLoad_with_transient_le {σ r : ℝ → ℝ} {E Z T q n R R₀ : ℝ} (hE : 0 < E)
+    (hZ : 0 < Z) (hT : 0 < T) (hq0 : 0 < q) (hq1 : q < 1) (hn : 0 < n + 1) (hR : 0 ≤ R)
+    (hR₀ : 0 ≤ R₀) (hσ : ContinuousOn σ (Icc 0 T)) (hr : IntervalIntegrable r volume 0 T)
     (hσ0 : ∀ t ∈ Icc 0 T, 0 ≤ σ t) (hr0 : ∀ t ∈ Icc 0 T, 0 ≤ r t)
     (hpq : IntervalIntegrable (fun t => (σ t * r t) ^ q) volume 0 T)
     (hd : ∀ t ∈ Ioo 0 T, HasDerivWithinAt σ (-(E / Z) * r t) (Ici t) t) :
-    growthLoad (fun t => σ t * r t + σ 0 ^ 2 / ((n + 1) * E) / t) q T
-      ≤ (σ 0 ^ 2 / E) ^ q * T ^ (1 - q) * ((Z / 2) ^ q + 1 / ((1 - q) * (n + 1) ^ q)) := by
+    ∫ t in (0 : ℝ)..T, (R * (σ t * r t) + R₀ * σ 0 ^ 2 / ((n + 1) * E) / t) ^ q
+      ≤ (σ 0 ^ 2 / E) ^ q * T ^ (1 - q)
+        * ((R * Z / 2) ^ q + R₀ ^ q / ((1 - q) * (n + 1) ^ q)) := by
   have hint : IntervalIntegrable (fun t => σ t * r t) volume 0 T :=
     hr.continuousOn_mul (by rwa [uIcc_of_le hT.le])
   have hp0 : ∀ t ∈ Icc 0 T, 0 ≤ σ t * r t := fun t ht => mul_nonneg (hσ0 t ht) (hr0 t ht)
   have hG : 0 ≤ σ 0 ^ 2 / E := by positivity
+  have hpow : ∀ t ∈ Icc 0 T, (R * (σ t * r t)) ^ q = R ^ q * (σ t * r t) ^ q := fun t ht =>
+    Real.mul_rpow hR (hp0 t ht)
+  have hRpq : IntervalIntegrable (fun t => (R * (σ t * r t)) ^ q) volume 0 T :=
+    (hpq.const_mul (R ^ q)).congr fun t ht => by
+      rw [uIoc_of_le hT.le] at ht
+      exact (hpow t (Ioc_subset_Icc_self ht)).symm
   have h1 := growthLoad_add_transient_le hq0 hq1 hT
-    (c := σ 0 ^ 2 / ((n + 1) * E)) (by positivity) hp0 hint hpq
+    (c := R₀ * σ 0 ^ 2 / ((n + 1) * E)) (by positivity)
+    (fun t ht => mul_nonneg hR (hp0 t ht)) (hint.const_mul R) hRpq
   have h2 := dwell_growthLoad_le hE hZ hT hq0 hq1.le hσ hr hσ0 hr0 hd
-  refine (h1.trans (add_le_add_left h2 _)).trans_eq ?_
+  have h3 : growthLoad (fun t => R * (σ t * r t)) q T
+      = R ^ q * growthLoad (fun t => σ t * r t) q T := by
+    unfold growthLoad
+    rw [← intervalIntegral.integral_const_mul]
+    refine integral_congr fun t ht => ?_
+    rw [uIcc_of_le hT.le] at ht
+    exact hpow t ht
+  rw [h3] at h1
+  refine (h1.trans (add_le_add_left (mul_le_mul_of_nonneg_left h2 (Real.rpow_nonneg hR q))
+    _)).trans_eq ?_
   rw [show Z * σ 0 ^ 2 / (2 * E) = σ 0 ^ 2 / E * (Z / 2) by ring,
-    show σ 0 ^ 2 / ((n + 1) * E) = σ 0 ^ 2 / E / (n + 1) by field_simp,
-    Real.mul_rpow hG (by positivity), Real.div_rpow hG hn.le]
+    show R₀ * σ 0 ^ 2 / ((n + 1) * E) = σ 0 ^ 2 / E * R₀ / (n + 1) by field_simp,
+    show R * Z / 2 = R * (Z / 2) by ring, Real.mul_rpow hG (by positivity),
+    Real.mul_rpow hR (by positivity), Real.div_rpow (by positivity) hn.le, Real.mul_rpow hG hR₀]
   have : (1 - q) ≠ 0 := by linarith
   have := (Real.rpow_pos_of_pos hn q).ne'
   field_simp
@@ -196,6 +215,42 @@ theorem interpolation_le_sum {x n : ℝ} (hx : 1 < x) (hn : 0 ≤ n) :
   rw [h2]
   gcongr
   linarith
+
+/-- The growth load of a Norton dwell is Part I's damage of the dwell with the exponents `1 − q`
+and `q` and a ductility constant of one. -/
+theorem norton_growthLoad_eq_damage {E A n Z σ₀ T q : ℝ} (hE : 0 < E) (hA : 0 < A) (hn : 1 < n)
+    (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hT : 0 < T) :
+    growthLoad (fun t => Part1.nortonRelax E A n Z σ₀ t
+        * Part1.norton A n (Part1.nortonRelax E A n Z σ₀ t)) q T
+      = Part1.nortonSmdeDamage E A n Z σ₀ T 1 (1 - q) q := by
+  have hrate : ∀ s f : ℝ, 0 < s → 0 < f → (s * f) ^ q = f / (1 * f ^ (1 - q) * s ^ (-q)) := by
+    intro s f hs hf
+    rw [Real.mul_rpow hs.le hf.le, Real.rpow_neg hs.le, Real.rpow_sub hf, Real.rpow_one]
+    have h1 := (Real.rpow_pos_of_pos hs q).ne'
+    have h2 := (Real.rpow_pos_of_pos hf q).ne'
+    field_simp
+  unfold Part1.nortonSmdeDamage Part1.dwellDamage growthLoad
+  apply integral_congr
+  intro t ht
+  rw [uIcc_of_le hT.le] at ht
+  have hs := Part1.nortonRelax_pos hE hA hn hZ hσ₀ ht.1
+  have hf : 0 < Part1.norton A n (Part1.nortonRelax E A n Z σ₀ t) := by
+    rw [Part1.norton_of_nonneg hs.le]; exact mul_pos hA (Real.rpow_pos_of_pos hs n)
+  exact hrate _ _ hs hf
+
+/-- Part I's reference damage with these exponents is the scale of the growth load. -/
+theorem dwellRefDamage_eq_scale {E Z σ₀ T q : ℝ} (hE : 0 < E) (hZ : 0 < Z) (hσ₀ : 0 < σ₀)
+    (hT : 0 < T) :
+    Part1.dwellRefDamage E Z σ₀ T 1 (1 - q) q = (Z * σ₀ ^ 2 / E) ^ q * T ^ (1 - q) := by
+  unfold Part1.dwellRefDamage Part1.smde
+  have hy : 0 < Z * σ₀ / E := by positivity
+  rw [show Z * σ₀ / (E * T) = Z * σ₀ / E / T by field_simp,
+    show Z * σ₀ ^ 2 / E = Z * σ₀ / E * σ₀ by ring, Real.div_rpow hy.le hT.le,
+    Real.mul_rpow hy.le hσ₀.le, Real.rpow_neg hσ₀.le, Real.rpow_sub hy, Real.rpow_one]
+  have h1 := (Real.rpow_pos_of_pos hσ₀ q).ne'
+  have h2 := (Real.rpow_pos_of_pos hy q).ne'
+  have h3 := (Real.rpow_pos_of_pos hT (1 - q)).ne'
+  field_simp
 
 /-- **W7 (Norton creep: the worst relaxation).** For Norton creep with exponent `n > 1` and
 `0 < q < 1` there is one relaxation ratio `x* ∈ (0, 1)`, set by `n` and `q` alone, with
@@ -218,33 +273,41 @@ theorem norton_growthLoad_le_worst {n q : ℝ} (hn : 1 < n) (hq0 : 0 < q) (hq1 :
     hn (by linarith) (by linarith) hq0.le
   refine ⟨x, hx, fun E Z σ₀ T A hE hZ hσ₀ hT hA => ?_⟩
   have h := hworst E Z σ₀ T 1 A hE hZ hσ₀ hT one_pos hA
-  have hrate : ∀ s f : ℝ, 0 < s → 0 < f → f / (1 * f ^ (1 - q) * s ^ (-q)) = (s * f) ^ q := by
-    intro s f hs hf
-    rw [Real.mul_rpow hs.le hf.le, Real.rpow_neg hs.le, Real.rpow_sub hf, Real.rpow_one]
-    have h1 := (Real.rpow_pos_of_pos hs q).ne'
-    have h2 := (Real.rpow_pos_of_pos hf q).ne'
-    field_simp
-  have hdmg : Part1.nortonSmdeDamage E A n Z σ₀ T 1 (1 - q) q
-      = growthLoad (fun t => Part1.nortonRelax E A n Z σ₀ t
-          * Part1.norton A n (Part1.nortonRelax E A n Z σ₀ t)) q T := by
-    unfold Part1.nortonSmdeDamage Part1.dwellDamage growthLoad
-    apply integral_congr
-    intro t ht
-    rw [uIcc_of_le hT.le] at ht
-    have hs := Part1.nortonRelax_pos hE hA hn hZ hσ₀ ht.1
-    have hf : 0 < Part1.norton A n (Part1.nortonRelax E A n Z σ₀ t) := by
-      rw [Part1.norton_of_nonneg hs.le]; exact mul_pos hA (Real.rpow_pos_of_pos hs n)
-    exact hrate _ _ hs hf
-  have href : Part1.dwellRefDamage E Z σ₀ T 1 (1 - q) q = (Z * σ₀ ^ 2 / E) ^ q * T ^ (1 - q) := by
-    unfold Part1.dwellRefDamage Part1.smde
-    have hy : 0 < Z * σ₀ / E := by positivity
-    rw [show Z * σ₀ / (E * T) = Z * σ₀ / E / T by field_simp,
-      show Z * σ₀ ^ 2 / E = Z * σ₀ / E * σ₀ by ring, Real.div_rpow hy.le hT.le,
-      Real.mul_rpow hy.le hσ₀.le, Real.rpow_neg hσ₀.le, Real.rpow_sub hy, Real.rpow_one]
-    have h1 := (Real.rpow_pos_of_pos hσ₀ q).ne'
-    have h2 := (Real.rpow_pos_of_pos hy q).ne'
-    have h3 := (Real.rpow_pos_of_pos hT (1 - q)).ne'
-    field_simp
-  rwa [hdmg, href] at h
+  rwa [← norton_growthLoad_eq_damage hE hA hn hZ hσ₀ hT,
+    dwellRefDamage_eq_scale hE hZ hσ₀ hT] at h
+
+/-- **W8 (Norton creep: the growth load at every relaxation).** Let the stress relax from `σ₀` to
+`x·σ₀` in the dwell, by Norton creep with exponent `n > 1`. With `μ = (n + 1)·q − n + 1 ≠ 0`,
+
+    ∫₀ᵀ (σ·ε̇)^q dt = (Z·σ₀²/E)^q · T^(1−q) · ((n − 1)/(x^(1−n) − 1))^(1−q) · (1 − x^μ)/μ.
+
+The creep coefficient enters only through `x`. -/
+theorem norton_growthLoad_eq {E A n Z σ₀ T q : ℝ} (hE : 0 < E) (hA : 0 < A) (hn : 1 < n)
+    (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hT : 0 < T) (hμ : (n + 1) * q - n + 1 ≠ 0) :
+    growthLoad (fun t => Part1.nortonRelax E A n Z σ₀ t
+        * Part1.norton A n (Part1.nortonRelax E A n Z σ₀ t)) q T
+      = (Z * σ₀ ^ 2 / E) ^ q * T ^ (1 - q)
+        * (((n - 1) / ((Part1.nortonRelax E A n Z σ₀ T / σ₀) ^ (1 - n) - 1)) ^ (1 - q)
+          * ((1 - (Part1.nortonRelax E A n Z σ₀ T / σ₀) ^ ((n + 1) * q - n + 1))
+            / ((n + 1) * q - n + 1))) := by
+  have hsT := Part1.nortonRelax_pos hE hA hn hZ hσ₀ hT.le
+  have hle := Part1.nortonRelax_le_start hE hA hn hZ hσ₀ hT.le
+  set x := Part1.nortonRelax E A n Z σ₀ T / σ₀ with hx
+  have hx0 : 0 < x := div_pos hsT hσ₀
+  have hx1 : x ≤ 1 := (div_le_one hσ₀).2 hle
+  rw [norton_growthLoad_eq_damage hE hA hn hZ hσ₀ hT,
+    Part1.nortonSmdeDamage_eq_masterCurve hE hA hn hZ hσ₀ hT one_pos,
+    dwellRefDamage_eq_scale hE hZ hσ₀ hT, ← hx]
+  congr 1
+  unfold Part1.masterCurve
+  have h0 : (0 : ℝ) ∉ uIcc x 1 := by
+    rw [uIcc_of_le hx1]
+    exact fun h => absurd h.1 (not_le.2 hx0)
+  have hpow : 0 ≤ (x ^ (1 - n) - 1) / (n - 1) :=
+    div_nonneg (sub_nonneg.2 (Real.one_le_rpow_of_pos_of_le_one_of_nonpos hx0 hx1 (by linarith)))
+      (by linarith)
+  rw [integral_rpow (Or.inr ⟨fun h => hμ (by linarith), h0⟩), Real.one_rpow,
+    show q - n * (1 - q) + 1 = (n + 1) * q - n + 1 by ring, Real.rpow_neg hpow,
+    ← Real.inv_rpow hpow, inv_div]
 
 end Part6

@@ -11,6 +11,7 @@ public import Part6.Growth
   that shares the creep strain rate of the section.
 * `L5`: whether a crack reaches a depth before creep strain alone uses up the ductility there does
   not depend on the ductility.
+* `L6`: the energy that a strip between two deep cracks gives up.
 
 Status: every statement here is **proved** (no `sorry`).
 -/
@@ -31,7 +32,7 @@ function is `c·a^q`, and for `q < 1`
 
 The crack accelerates: with `q = 0.85` the depth far from the start rises as `Λ^(1/(1−q))`, about
 the seventh power. -/
-theorem shallow_depth (hq1 : q < 1) (hc : 0 < c) (ha₀ : 0 < a₀)
+theorem shallow_depth (hq1 : q < 1) (hc : 0 < c) (ha₀ : 0 < a₀) (hp0 : ∀ t ∈ Icc 0 T, 0 ≤ p t)
     (hp : IntervalIntegrable (fun s => p s ^ q) volume 0 T)
     (h : IsGrowth (fun x => c * x ^ q) p q a₀ T a) (hmem : ∀ t ∈ Icc 0 T, a t ∈ Icc a₀ u) {t : ℝ}
     (ht : t ∈ Icc 0 T) :
@@ -41,7 +42,8 @@ theorem shallow_depth (hq1 : q < 1) (hc : 0 < c) (ha₀ : 0 < a₀)
   have hg : ContinuousOn (fun x => c * x ^ q) (Icc a₀ u) := by
     refine continuousOn_const.mul (continuousOn_id.rpow_const fun x hx => Or.inl ?_)
     exact (ha₀.trans_le hx.1).ne'
-  have h1 := resistance_eq_growthLoad hg hpos hp h hmem ht
+  have h0 := hmem 0 ⟨le_rfl, ht.1.trans ht.2⟩
+  have h1 := resistance_eq_growthLoad (.of_continuousOn (h0.1.trans h0.2) hg hpos) hp0 hp h hmem ht
   have h2 : resistance (fun x => c * x ^ q) a₀ (a t)
       = c⁻¹ * ((a t ^ (1 - q) - a₀ ^ (1 - q)) / (1 - q)) := by
     unfold resistance
@@ -60,10 +62,13 @@ theorem shallow_depth (hq1 : q < 1) (hc : 0 < c) (ha₀ : 0 < a₀)
 
 /-- **L2 (a crack among close neighbours).** With a driving length that does not depend on the
 depth, the depth rises in a straight line with the growth load: `a(t) = a₀ + c·Λ(t)`. -/
-theorem crowded_depth (hc : 0 < c) (hp : IntervalIntegrable (fun s => p s ^ q) volume 0 T)
+theorem crowded_depth (hc : 0 < c) (hp0 : ∀ t ∈ Icc 0 T, 0 ≤ p t)
+    (hp : IntervalIntegrable (fun s => p s ^ q) volume 0 T)
     (h : IsGrowth (fun _ => c) p q a₀ T a) (hmem : ∀ t ∈ Icc 0 T, a t ∈ Icc a₀ u) {t : ℝ}
     (ht : t ∈ Icc 0 T) : a t = a₀ + c * growthLoad p q t := by
-  have h1 := resistance_eq_growthLoad continuousOn_const (fun _ _ => hc) hp h hmem ht
+  have h0 := hmem 0 ⟨le_rfl, ht.1.trans ht.2⟩
+  have h1 := resistance_eq_growthLoad
+    (.of_continuousOn (h0.1.trans h0.2) continuousOn_const fun _ _ => hc) hp0 hp h hmem ht
   unfold resistance at h1
   rw [intervalIntegral.integral_const, smul_eq_mul] at h1
   rw [← h1]
@@ -122,7 +127,9 @@ theorem used_ductility_at_depth {R a : ℝ → ℝ} {D q σ r εf a₀ b l u T t
     div_pos (mul_pos hD (Real.rpow_pos_of_pos (hR0 x hx) q)) hε
   have hg : ContinuousOn (growthFunction D q R fun _ => εf) (Icc l u) :=
     (continuousOn_const.mul (hR.rpow_const fun x hx => Or.inl (hR0 x hx).ne')).div_const _
-  have h1 := resistance_eq_growthLoad hg hpos intervalIntegrable_const h hmem ht
+  have h0 := hmem 0 ⟨le_rfl, ht.1.trans ht.2⟩
+  have h1 := resistance_eq_growthLoad (.of_continuousOn (h0.1.trans h0.2) hg hpos)
+    (fun _ _ => (mul_pos hσ hr).le) intervalIntegrable_const h hmem ht
   rw [hb] at h1
   have h2 : resistance (growthFunction D q R fun _ => εf) a₀ b
       = εf / D * ∫ x in a₀..b, (R x ^ q)⁻¹ := by
@@ -144,5 +151,24 @@ theorem used_ductility_at_depth {R a : ℝ → ℝ} {D q σ r εf a₀ b l u T t
     linarith
   rw [h4]
   field_simp
+
+/-- **L6 (the energy of a strip between deep cracks).** In power-law creep the energy rate per unit
+volume, `∫ σ dε̇` up to the creep rate `r`, is `n/(n+1)` of the creep power `σ·r`. When every crack
+of a row at spacing `s` grows by `da`, a strip `s·da` loses it. This gives the driving length
+`n/(n+1)·s`, which does not depend on the depth. -/
+theorem strip_energy {B n r : ℝ} (hB : 0 < B) (hn : 0 < n) (hr : 0 ≤ r) :
+    ∫ x in (0 : ℝ)..r, nortonStress B n x = n / (n + 1) * (nortonStress B n r * r) := by
+  have h1n : 0 < 1 / n := by positivity
+  have h1 : ∀ x ∈ uIcc 0 r, nortonStress B n x = (B ^ (1 / n))⁻¹ * x ^ (1 / n) := by
+    intro x hx
+    rw [uIcc_of_le hr] at hx
+    unfold nortonStress
+    rw [Real.div_rpow hx.1 hB.le]
+    ring
+  rw [integral_congr h1, intervalIntegral.integral_const_mul,
+    integral_rpow (Or.inl (by linarith)), h1 r right_mem_uIcc, Real.zero_rpow (by positivity),
+    sub_zero, Real.rpow_add_one' hr (by positivity)]
+  field_simp
+  ring
 
 end Part6
