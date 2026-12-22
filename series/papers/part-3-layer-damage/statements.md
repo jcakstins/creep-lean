@@ -5,7 +5,7 @@ and regenerate. Each entry is the statement's description and its exact Lean
 signature. Definitions that are not in this paper's `lean/` folder come from the
 earlier parts.
 
-9 of 9 numbered statements are machine-checked.
+15 of 15 numbered statements are machine-checked.
 
 ## `lean/Part3/Damage.lean`
 
@@ -97,6 +97,39 @@ theorem uniform_layer_damage_understates {ι : Type*} [Fintype ι] [Nonempty ι]
       ∃ i, 1 ≤ (A i ^ (-(1 / n)) / meanStrength φ A n) ^ m₁
 ```
 
+### D6: `graded_section_against_uniform` (proved)
+
+**D6 (a graded layer and the uniform layer that replaces it, in one section).** A bulk of share
+`φB` and creep strength `κB = AB^(−1/n)` carries a layer cut into slices, and the section creeps
+steadily under the mean stress `P`. With `κᵢ` the strengths of the slices and `κ̄` their area
+mean:
+
+* with the slices, the bulk at `R·κB` and slice `i` at `R·κᵢ` carry `P` and creep at one rate `Rⁿ`,
+  where `R = P/(φB·κB + Σ φᵢ·κᵢ)`;
+* with the uniform layer of strength `κ̄` and the same share, the bulk at the same `R·κB` and the
+  layer at `R·κ̄` carry `P` and creep at the same rate;
+* the stress of slice `i` is `κᵢ/κ̄` times that of the uniform layer, and with one
+  stress-modified ductility in the layer its damage rate is `(κᵢ/κ̄)^m₁` times that of the
+  uniform layer.
+
+```lean
+theorem graded_section_against_uniform {ι : Type*} [Fintype ι] [Nonempty ι] {φ A : ι → ℝ}
+    {φB AB C n n₁ m₁ P R : ℝ} (hφ : ∀ i, 0 < φ i) (hA : ∀ i, 0 < A i) (hφB : 0 < φB)
+    (hAB : 0 < AB) (hC : 0 < C) (hn : 0 < n) (hP : 0 < P) (hm₁ : 0 ≤ m₁)
+    (hR : R = P / (φB * AB ^ (-(1 / n)) + ∑ i, φ i * A i ^ (-(1 / n)))) :
+    (φB * (R * AB ^ (-(1 / n))) + ∑ i, φ i * (R * A i ^ (-(1 / n))) = P ∧
+        norton AB n (R * AB ^ (-(1 / n))) = R ^ n ∧
+        ∀ i, norton (A i) n (R * A i ^ (-(1 / n))) = R ^ n) ∧
+      (φB * (R * AB ^ (-(1 / n))) + (∑ i, φ i) * (R * meanStrength φ A n) = P ∧
+        norton (equivalentCoefficient φ A n) n (R * meanStrength φ A n) = R ^ n) ∧
+      ∀ i, R * A i ^ (-(1 / n)) / (R * meanStrength φ A n) =
+          A i ^ (-(1 / n)) / meanStrength φ A n ∧
+        damageRate (smde C n₁ m₁) (norton (A i) n) (R * A i ^ (-(1 / n))) =
+          (A i ^ (-(1 / n)) / meanStrength φ A n) ^ m₁ *
+            damageRate (smde C n₁ m₁) (norton (equivalentCoefficient φ A n) n)
+              (R * meanStrength φ A n)
+```
+
 ## `lean/Part3/RoundBar.lean`
 
 ### T1: `bar_sideways_contraction` (proved)
@@ -179,4 +212,97 @@ theorem thin_layer_hoop {E ν σz σt σB eL eB : ℝ} (hE : 0 < E) (hν : -1 < 
     (hhoop : (σt - ν * σz) / E - eL / 2 = -ν * σB / E - eB / 2) :
     σt = -(1 - 2 * ν) / (2 - ν) * (σz - σB) ∧
       σz - σB = (1 - ν / 2) / (1 - ν ^ 2) * (E * (eB - eL))
+```
+
+### T5: `bar_steady_uniaxial_full` (proved)
+
+**T5 (the steady state of a round bar is uniaxial, from the full equations).** A solid bar of
+radius `b` creeps steadily at the axial rate `e`. At the radius `r` the creep rates follow the
+Levy-Mises rule with the factor `lam r > 0`, that is `lam·(σ − σm)` for each principal stress
+with the mean stress `σm = (σr + σt + σz)/3`. The radial and hoop rates come from the radial
+velocity `u`, as `u'` and `u/r`, and the axial rate is `e` at every radius. With equilibrium and
+an unloaded surface the radial and hoop stresses are zero at every radius. The equality of the
+radial and hoop rates that `T2` assumes is a consequence.
+
+```lean
+theorem bar_steady_uniaxial_full {b e : ℝ} {σr σt σz dσr lam u : ℝ → ℝ}
+    (hσ : ∀ r ∈ Ioc 0 b, HasDerivAt σr (dσr r) r)
+    (heq : ∀ r ∈ Ioc 0 b, r * dσr r = σt r - σr r) (hfree : σr b = 0)
+    (hlam : ∀ r ∈ Ioc 0 b, 0 < lam r) (hu : ContinuousOn u (Icc 0 b))
+    (hradial : ∀ r ∈ Ioc 0 b,
+      HasDerivAt u (lam r * (σr r - (σr r + σt r + σz r) / 3)) r)
+    (hhoop : ∀ r ∈ Ioc 0 b, u r / r = lam r * (σt r - (σr r + σt r + σz r) / 3))
+    (haxial : ∀ r ∈ Ioc 0 b, e = lam r * (σz r - (σr r + σt r + σz r) / 3)) :
+    ∀ r ∈ Ioc 0 b, σr r = 0 ∧ σt r = 0
+```
+
+### T6: `uniaxial_is_steady` (proved)
+
+**T6 (the uniaxial state is a steady state).** Conversely, at the radius `r` let `s > 0` be the
+uniaxial stress at which the material there creeps at the rate `e`. The state `σr = σt = 0`,
+`σz = s` obeys equilibrium. Its von Mises stress is `s`, and with the Levy-Mises factor
+`3·e/(2·s)` its radial, hoop and axial creep rates are `−e/2`, `−e/2` and `e`: those of the
+velocity `u = −e·r/2`.
+
+```lean
+theorem uniaxial_is_steady {e r s : ℝ} (hr : 0 < r) (hs : 0 < s) :
+    vonMises 0 0 s = s ∧
+      3 * e / (2 * s) * (0 - (0 + 0 + s) / 3) = -e / 2 ∧ (-e * r / 2) / r = -e / 2 ∧
+      HasDerivAt (fun x : ℝ => -e * x / 2) (-e / 2) r ∧
+      3 * e / (2 * s) * (s - (0 + 0 + s) / 3) = e
+```
+
+## `lean/Part3/Service.lean`
+
+### S1: `hardening_layer_stress` (proved)
+
+**S1 (the stress of a layer that hardens under load).** Let the bulk creep by `fB` and the
+finished layer by `fEnd`, both non-decreasing in stress, and let `s ≥ P` be the steady-state
+stress of the finished layer: there the bulk, at `(P − φ·s)/(1 − φ)`, creeps at the same rate.
+Let the creep rate of the layer at every stress and every instant lie between that of the
+finished layer and that of the bulk. Then the stress of the layer stays between `P` and `s`,
+whatever the course of the hardening.
+
+```lean
+theorem hardening_layer_stress (hE : 0 < E) (hφ : 0 < φ) (hφ' : φ < 1) (hfB : Monotone fB)
+    (hfEnd : Monotone fEnd) (hs : fEnd s = fB ((P - φ * s) / (1 - φ))) (hPs : P ≤ s)
+    (hlaw : ∀ t ∈ Ico 0 T, ∀ x, fEnd x ≤ fL t x ∧ fL t x ≤ fB x)
+    (h : IsHardeningLayer E φ fB fL P T ε σB σL cB cL) :
+    ∀ t ∈ Icc 0 T, P ≤ σL t ∧ σL t ≤ s
+```
+
+### S2: `hardening_layer_lag` (proved)
+
+**S2 (the lag of a layer that hardens under load).** Let the bulk creep by Norton's law with
+exponent `n` and let the layer harden, on any course, to `ρ ≥ 1` times its creep strength: at
+every stress its creep rate stays between `ρ^(−n)` and one times that of the bulk. Then the creep
+strain of the layer is below the strain gained by the specimen, by the elastic strain of the
+stress that the layer gains, and
+
+    0 ≤ ε(t) − ε(0) − c_L(t) = (σ_L(t) − P)/E ≤ P·(ρ − 1)·(1 − φ)/(E·(1 + φ·(ρ − 1))).
+
+```lean
+theorem hardening_layer_lag {A n ρ : ℝ} (hE : 0 < E) (hφ : 0 < φ) (hφ' : φ < 1) (hA : 0 < A)
+    (hn : 0 < n) (hρ : 1 ≤ ρ) (hP : 0 ≤ P)
+    (hlaw : ∀ t ∈ Ico 0 T, ∀ x, norton (A * ρ ^ (-n)) n x ≤ fL t x ∧ fL t x ≤ norton A n x)
+    (h : IsHardeningLayer E φ (norton A n) fL P T ε σB σL cB cL) :
+    ∀ t ∈ Icc 0 T, 0 ≤ ε t - ε 0 - cL t ∧ ε t - ε 0 - cL t = (σL t - P) / E ∧
+      ε t - ε 0 - cL t ≤ P * (ρ - 1) * (1 - φ) / (E * (1 + φ * (ρ - 1)))
+```
+
+### S3: `precarburised_layer_excess` (proved)
+
+**S3 (a layer that is hard before loading).** Two bars, bar 2 the layer, which starts at or
+above its steady-state stress `s`. Then its creep strain exceeds the strain gained by the
+specimen, `ε(t) − ε(0)` with `ε = σ₁/E₁ + c₁`, by the elastic strain of the stress it has shed.
+This excess never falls, is at most the start over-strain `(σ₂(0) − s)/E₂`, and tends to it if
+the dwell never ends and the law of the layer is strictly increasing.
+
+```lean
+theorem precarburised_layer_excess {E₁ E₂ φ₁ φ₂ m : ℝ} {f₁ f₂ σ₁ σ₂ c₁ c₂ : ℝ → ℝ}
+    (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hf₁ : Monotone f₁)
+    (hf₂ : Monotone f₂) (hss : redistLaw φ₁ φ₂ f₁ f₂ P s = 0)
+    (hstart : s ≤ startStress E₁ E₂ φ₁ φ₂ P m)
+    (h : ∀ T, IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂) :
+    let excess
 ```

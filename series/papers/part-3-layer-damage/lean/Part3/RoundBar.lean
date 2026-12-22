@@ -16,7 +16,8 @@ radial stress `σr` and hoop stress `σt`; equilibrium is `r·σr' = σt − σr
 * The flow rule then gives `σr = σt`, equilibrium makes both constant, and a free surface makes
   both zero: when the strain rates are creep rates alone, as in the steady state, every slice
   is in uniaxial tension, whatever the grading (`T2`). Its triaxiality is one third and
-  Spindler's ductility factor is one (`T3`).
+  Spindler's ductility factor is one (`T3`). `T5` puts `T1` and `T2` together for the full
+  equations, and `T6` checks that the uniaxial state solves them.
 * Before the steady state the slices differ in inelastic strain, which contracts sideways by
   half, while elastic strain contracts by Poisson's ratio `ν`. For a thin layer that still
   flows axially on a core in uniaxial tension, the hoop stress of the layer is
@@ -208,5 +209,59 @@ theorem thin_layer_hoop {E ν σz σt σB eL eB : ℝ} (hE : 0 < E) (hν : -1 < 
       linear_combination h1 + ν * h2
     rw [div_mul_eq_mul_div, eq_div_iff h1ν]
     exact h3
+
+/-- **T5 (the steady state of a round bar is uniaxial, from the full equations).** A solid bar of
+radius `b` creeps steadily at the axial rate `e`. At the radius `r` the creep rates follow the
+Levy-Mises rule with the factor `lam r > 0`, that is `lam·(σ − σm)` for each principal stress
+with the mean stress `σm = (σr + σt + σz)/3`. The radial and hoop rates come from the radial
+velocity `u`, as `u'` and `u/r`, and the axial rate is `e` at every radius. With equilibrium and
+an unloaded surface the radial and hoop stresses are zero at every radius. The equality of the
+radial and hoop rates that `T2` assumes is a consequence. -/
+theorem bar_steady_uniaxial_full {b e : ℝ} {σr σt σz dσr lam u : ℝ → ℝ}
+    (hσ : ∀ r ∈ Ioc 0 b, HasDerivAt σr (dσr r) r)
+    (heq : ∀ r ∈ Ioc 0 b, r * dσr r = σt r - σr r) (hfree : σr b = 0)
+    (hlam : ∀ r ∈ Ioc 0 b, 0 < lam r) (hu : ContinuousOn u (Icc 0 b))
+    (hradial : ∀ r ∈ Ioc 0 b,
+      HasDerivAt u (lam r * (σr r - (σr r + σt r + σz r) / 3)) r)
+    (hhoop : ∀ r ∈ Ioc 0 b, u r / r = lam r * (σt r - (σr r + σt r + σz r) / 3))
+    (haxial : ∀ r ∈ Ioc 0 b, e = lam r * (σz r - (σr r + σt r + σz r) / 3)) :
+    ∀ r ∈ Ioc 0 b, σr r = 0 ∧ σt r = 0 := by
+  have hvol : ∀ r ∈ Ioc 0 b,
+      lam r * (σr r - (σr r + σt r + σz r) / 3) + u r / r + e = 0 := by
+    intro r hr
+    rw [hhoop r hr, haxial r hr]
+    ring
+  have hT1 := (bar_sideways_contraction hu
+    (fun r hr => hradial r (Ioo_subset_Ioc_self hr))
+    fun r hr => hvol r (Ioo_subset_Ioc_self hr)).1
+  refine bar_steady_uniaxial hσ heq hlam
+    (er := fun r => lam r * (σr r - (σr r + σt r + σz r) / 3))
+    (et := fun r => lam r * (σt r - (σr r + σt r + σz r) / 3)) (fun r _ => by ring)
+    (fun r hr => ?_) hfree
+  have h1 := hvol r hr
+  have h2 : u r / r = -e / 2 := by
+    rw [hT1 r hr]
+    have := hr.1.ne'
+    field_simp
+  rw [← hhoop r hr]
+  linarith
+
+/-- **T6 (the uniaxial state is a steady state).** Conversely, at the radius `r` let `s > 0` be the
+uniaxial stress at which the material there creeps at the rate `e`. The state `σr = σt = 0`,
+`σz = s` obeys equilibrium. Its von Mises stress is `s`, and with the Levy-Mises factor
+`3·e/(2·s)` its radial, hoop and axial creep rates are `−e/2`, `−e/2` and `e`: those of the
+velocity `u = −e·r/2`. -/
+theorem uniaxial_is_steady {e r s : ℝ} (hr : 0 < r) (hs : 0 < s) :
+    vonMises 0 0 s = s ∧
+      3 * e / (2 * s) * (0 - (0 + 0 + s) / 3) = -e / 2 ∧ (-e * r / 2) / r = -e / 2 ∧
+      HasDerivAt (fun x : ℝ => -e * x / 2) (-e / 2) r ∧
+      3 * e / (2 * s) * (s - (0 + 0 + s) / 3) = e := by
+  refine ⟨(uniaxial_state (p := 0) (q := 0) hs).1, ?_, ?_, ?_, ?_⟩
+  · field_simp
+    ring
+  · field_simp
+  · simpa using ((hasDerivAt_id r).const_mul (-e)).div_const 2
+  · field_simp
+    ring
 
 end Part3

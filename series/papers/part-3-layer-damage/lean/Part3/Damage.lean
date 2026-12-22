@@ -25,7 +25,7 @@ with a hardened surface layer), before any ductility data are chosen.
 
 | Part | Content |
 |---|---|
-| D | creep damage in each bar |
+| D | creep damage in each bar, and a graded layer against a uniform one (`D5`, `D6`) |
 
 Status: every statement here is **proved** (no `sorry`).
 -/
@@ -169,5 +169,55 @@ theorem uniform_layer_damage_understates {ι : Type*} [Fintype ι] [Nonempty ι]
     field_simp
   · obtain ⟨i, hi⟩ := (slice_stress_over_uniform hφ hA hn).2
     exact ⟨i, Real.one_le_rpow ((one_le_div hm).2 hi) hm₁⟩
+
+/-- **D6 (a graded layer and the uniform layer that replaces it, in one section).** A bulk of share
+`φB` and creep strength `κB = AB^(−1/n)` carries a layer cut into slices, and the section creeps
+steadily under the mean stress `P`. With `κᵢ` the strengths of the slices and `κ̄` their area
+mean:
+
+* with the slices, the bulk at `R·κB` and slice `i` at `R·κᵢ` carry `P` and creep at one rate `Rⁿ`,
+  where `R = P/(φB·κB + Σ φᵢ·κᵢ)`;
+* with the uniform layer of strength `κ̄` and the same share, the bulk at the same `R·κB` and the
+  layer at `R·κ̄` carry `P` and creep at the same rate;
+* the stress of slice `i` is `κᵢ/κ̄` times that of the uniform layer, and with one
+  stress-modified ductility in the layer its damage rate is `(κᵢ/κ̄)^m₁` times that of the
+  uniform layer. -/
+theorem graded_section_against_uniform {ι : Type*} [Fintype ι] [Nonempty ι] {φ A : ι → ℝ}
+    {φB AB C n n₁ m₁ P R : ℝ} (hφ : ∀ i, 0 < φ i) (hA : ∀ i, 0 < A i) (hφB : 0 < φB)
+    (hAB : 0 < AB) (hC : 0 < C) (hn : 0 < n) (hP : 0 < P) (hm₁ : 0 ≤ m₁)
+    (hR : R = P / (φB * AB ^ (-(1 / n)) + ∑ i, φ i * A i ^ (-(1 / n)))) :
+    (φB * (R * AB ^ (-(1 / n))) + ∑ i, φ i * (R * A i ^ (-(1 / n))) = P ∧
+        norton AB n (R * AB ^ (-(1 / n))) = R ^ n ∧
+        ∀ i, norton (A i) n (R * A i ^ (-(1 / n))) = R ^ n) ∧
+      (φB * (R * AB ^ (-(1 / n))) + (∑ i, φ i) * (R * meanStrength φ A n) = P ∧
+        norton (equivalentCoefficient φ A n) n (R * meanStrength φ A n) = R ^ n) ∧
+      ∀ i, R * A i ^ (-(1 / n)) / (R * meanStrength φ A n) =
+          A i ^ (-(1 / n)) / meanStrength φ A n ∧
+        damageRate (smde C n₁ m₁) (norton (A i) n) (R * A i ^ (-(1 / n))) =
+          (A i ^ (-(1 / n)) / meanStrength φ A n) ^ m₁ *
+            damageRate (smde C n₁ m₁) (norton (equivalentCoefficient φ A n) n)
+              (R * meanStrength φ A n) := by
+  have hκB : 0 < AB ^ (-(1 / n)) := Real.rpow_pos_of_pos hAB _
+  have hsum : 0 < ∑ i, φ i * A i ^ (-(1 / n)) := Finset.sum_pos
+    (fun i _ => mul_pos (hφ i) (Real.rpow_pos_of_pos (hA i) _)) Finset.univ_nonempty
+  have hRpos : 0 < R := hR ▸ div_pos hP (add_pos (mul_pos hφB hκB) hsum)
+  have hm := meanStrength_pos (n := n) hφ hA
+  have hstr := equivalentCoefficient_strength hφ hA hn
+  obtain ⟨g1, g2, g3⟩ := uniform_layer_equivalent hφ hA hn
+  have hload : φB * (R * AB ^ (-(1 / n))) + ∑ i, φ i * (R * A i ^ (-(1 / n))) = P := by
+    have : ∑ i, φ i * (R * A i ^ (-(1 / n))) = R * ∑ i, φ i * A i ^ (-(1 / n)) := by
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun i _ => by ring
+    rw [this, hR]
+    field_simp
+  refine ⟨⟨hload, norton_at_strength hAB hn hRpos.le,
+    fun i => norton_at_strength (hA i) hn hRpos.le⟩, ⟨?_, ?_⟩, fun i => ⟨?_, ?_⟩⟩
+  · rw [← hstr, ← g2 R]
+    exact hload
+  · have := g3 R hRpos.le
+    rwa [hstr] at this
+  · exact mul_div_mul_left _ _ hRpos.ne'
+  · have := (uniform_layer_damage_understates (n₁ := n₁) hφ hA hC hn hRpos hm₁).1 i
+    rwa [hstr] at this
 
 end Part3

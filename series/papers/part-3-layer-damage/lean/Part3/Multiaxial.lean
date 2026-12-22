@@ -3,19 +3,16 @@ module
 public import Part2
 
 /-!
-# Multiaxial stress and ductility
+# Multiaxial ductility
 
-The von Mises stress of three principal stresses, and Spindler's factor from uniaxial to
-multiaxial ductility. The round bar (`RoundBar.lean`) and the cylinder of Part IV use them.
+Spindler's factor from uniaxial to multiaxial ductility. The von Mises stress of three principal
+stresses is that of Part I (`Part1.vonMises`). The round bar (`RoundBar.lean`) and the cylinder of
+Part IV use both.
 -/
 
 @[expose] public section
 
 namespace Part3
-
-/-- The von Mises stress of three principal stresses. -/
-noncomputable def vonMises (σ₁ σ₂ σ₃ : ℝ) : ℝ :=
-  Real.sqrt (((σ₁ - σ₂) ^ 2 + (σ₂ - σ₃) ^ 2 + (σ₃ - σ₁) ^ 2) / 2)
 
 /-- Spindler's multiaxial creep ductility over the uniaxial ductility, for largest principal
 stress `σ₁`, mean stress `σm` and von Mises stress `σe`. It is one in uniaxial tension. -/
