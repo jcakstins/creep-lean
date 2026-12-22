@@ -34,6 +34,46 @@ def symbols():
     )
 
 
+def inputs(f: Facts):
+    ductility = f.results["ductility"]
+    rows = [
+        ("Growth law", "$D = 3$, $q = 0.85$ (mm/h, MJ/m²h)", "Plane stress [@webster1994]"),
+        (
+            "Creep exponent",
+            f"$n = {f.results['exponent']:g}$",
+            "One cast of the tests [@eatonmckay2022]",
+        ),
+        (
+            "How much slower the layer creeps",
+            "$k = 22$",
+            "One hollow test piece [@chevalier2018]",
+        ),
+        ("Ductility of the layer", f"{100 * ductility['layer']:.0f} %", "[@cakstins2020]"),
+        (
+            "Ductility of the bulk",
+            f"{100 * ductility['bulk']:.0f} %",
+            "As-received Type 316H at 550 °C [@zhou2020]",
+        ),
+        ("Depth of the crack at the start", f"{f.results['first_depth']:g} mm", "Assumed"),
+        (
+            "Creep law, dwells only",
+            "primary strain $2.96 times 10^(-14) t^0.421 sigma^4.18$, secondary rate "
+            "$5.28 times 10^(-26) sigma^8.2$ (MPa, h)",
+            "RCC-MR at 550 °C, as tabulated in [@coules2020]; strain hardening",
+        ),
+        (
+            "Modulus, dwells only",
+            f"$E = {f.dwell['modulus'] / 1000:.0f}$ GPa",
+            "$3 E_0 \\/ (2 (1 + nu))$ with $E_0 = 160$ GPa, $nu = 0.3$, round values",
+        ),
+    ]
+    return _table(
+        [{"Quantity": name, "Value": value, "Source": source} for name, value, source in rows],
+        "Inputs.",
+        "tbl:inputs",
+    )
+
+
 def dwells(f: Facts):
     rows = []
     for index, row in enumerate(r for r in f.dwell["rows"] if r["follow_up"] == 1.0):
@@ -49,9 +89,8 @@ def dwells(f: Facts):
         )
     return _table(
         rows,
-        f"Dwells from {f.dwell['start_stress']:.0f} MPa computed with the published creep law "
-        "of Type 316H at 550 °C, primary and secondary, that Part I uses. Stresses are "
-        "over the start stress. The bound is @eq:anylaw.",
+        f"Dwells from {f.dwell['start_stress']:.0f} MPa computed with the creep law of "
+        "@tbl:inputs. Stresses are over the start stress. The bound is @eq:anylaw.",
         "tbl:dwells",
     )
 
@@ -63,7 +102,10 @@ def explanations(f: Facts):
         ("One crack; layer and bulk ductility", [against["single"]]),
         ("Neighbours; the bulk's ductility throughout", against["crowded_uniform_bulk"]),
         ("**Neighbours; layer and bulk ductility**", against["crowded"]),
-        ("The same with the lower bulk ductility of Part I", against["crowded_low_ductility"]),
+        (
+            f"The same with a bulk ductility of {sig(100 * f.tests['low_ductility'], 2)} %",
+            against["crowded_low_ductility"],
+        ),
     )
 
     def mean(value: float) -> str:
@@ -92,13 +134,12 @@ def explanations(f: Facts):
             }
         )
     first, second = f.tests["spacings"]
-    low = 100 * f.tests["low_ductility"]
     return _table(
         rows,
         "Competing explanations against the deepest cracks of the 23 tests. Two values are for "
         f"crack spacings of {sig(first, 2)} and {sig(second, 2)} mm. The scatter factor is the "
         "exponential of the standard deviation of the logarithm of predicted over measured "
-        f"depth. The lower bulk ductility is {sig(low, 2)} %.",
+        "depth.",
         "tbl:explanations",
     )
 
@@ -138,7 +179,7 @@ def versions(sources: Sources):
         ),
         (
             "Finite element solver",
-            "`part6.crack_fe` of this paper: plane strain, eight-node elements, power-law creep",
+            "Written for this paper: plane strain, eight-node elements, power-law creep",
         ),
         ("Repository", repository.url or "Not yet published"),
         ("Commit of the sources", commit),

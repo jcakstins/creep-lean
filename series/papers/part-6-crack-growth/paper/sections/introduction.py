@@ -1,69 +1,109 @@
-"""Section 1: the question, what is claimed and what is already known."""
+"""Section 1: the problem, the literature it rests on, and the aim."""
 
 from __future__ import annotations
 
 from paperkit import Context, bullets, steps, text
 
-from facts import facts, span
-
 
 def section(paper: Context) -> list:
-    n = paper.numbered
-    f = facts(paper)
-    slow = f.isolated(0.2)
     return [
         "## Introduction {#sec:introduction}",
+        "### The problem {#sec:problem}",
         text(
-            "Parts I to V of this series stop when damage reaches one. A component does not stop",
-            "there. It goes on with a crack, and the assessment then asks how deep the crack will",
-            "be. This part asks that question of a general model first. The stress may relax, the",
-            "ductility may change with depth, and other cracks may be near. The results are then",
-            "applied to a carburised layer on Type 316H, where all three can happen at once, and",
-            "compared with tests.",
+            "High-temperature plant is assessed for creep damage first. When the damage reaches",
+            "its limit, a crack is taken to have started. Many components still have useful life",
+            "at that point. The assessment then asks how fast the crack grows and how deep it will",
+            "be at the end of service [@hughes2019]. The laws of creep crack growth come mostly",
+            "from laboratory specimens with one crack, one material and a steady load. Components",
+            "differ from these in three ways.",
         ),
-        text("**What is claimed.** None of these was found stated in the sources read."),
-        steps(
-            "*A bound on growth in a dwell without a creep law.* The growth load of a dwell is at "
-            "most $(Z sigma_0^2 \\/ 2 E)^q T^(1 - q)$, whatever the creep law "
-            f"({n.name('any-law')}). The transient at the crack tip adds a fixed amount "
-            f"({n.name('transient')}). For Norton creep the growth has a greatest value over all "
-            f"creep coefficients ({n.name('worst')}).",
-            "*Slowing is not arrest.* A crack stops only if its growth rate falls to zero with "
-            f"depth. A higher ductility below a layer slows it by a factor ({n.name('arrest')}). "
-            "The shape of a measured growth curve shows whether the growth rate rises or falls "
-            f"with depth ({n.name('shape')}).",
-            "*The ductility of a layer does not decide how much of it is used up when the crack "
-            f"has crossed* ({n.name('used')}).",
-            "*Close neighbours take over from depth.* Equal cracks closer than about eight times "
-            "their depth have a $C^*$ set by their spacing (@sec:driving, computed). At the "
-            "crack spacing of the tests a crack 0.2 mm deep and alone would grow "
-            f"{span(slow)} times faster than one in the row.",
-            "*The tests.* For layers of 0.14 mm the depth of the deepest crack rises in a straight "
-            "line with the growth load. A brittle layer and close neighbours together explain "
-            "this, "
-            "and neither does alone (@sec:tests, observed).",
-        ),
-        text("**What is already known.**"),
         bullets(
-            "*The growth law.* Creep crack growth is correlated with a power of $C^*$, and the "
-            "rate is taken as inversely proportional to creep ductility [@nikbin1986; "
-            "@zhou2020]. $C^*$ is estimated from a reference stress and its creep rate, and for "
-            "relaxing loads from $C(t)$ [@hughes2019].",
-            "*The transient.* After an elastic start the crack-tip field is stronger than the "
-            "steady one and decays in inverse proportion to time [@riedel1980].",
-            "*Separation.* Integrating a growth law by separating depth from load is standard "
-            f"practice. {n.name('separation')} states it for any history and any profile of "
-            "material.",
-            "*The carburised layer.* An internal report of 2014 expects creep crack growth to "
-            "rise as ductility falls, notes that the relation may not hold for a carburised grain "
-            "boundary, and expects the layer to matter for the stress only while the crack is "
-            "inside it [@chevalier2014, Section 8.2]. An internal report of 2018 records that "
-            "cracks had been assumed to stop near the carburised depth, and that newer tests "
-            "challenge this [@chevalier2018].",
+            "*The stress changes.* A stress that is set by strain, such as a thermal stress, "
+            "relaxes during each dwell at temperature.",
+            "*The material changes with depth.* The surface of Type 316H steel in hot carbon "
+            "dioxide takes up carbon and becomes hard and brittle.",
+            "*Cracks have neighbours.* A brittle surface can crack in many places at once.",
         ),
         text(
-            "New here means not found in the sources that could be read for this work. R5 and R6",
-            "themselves were not available. Interaction between two or a few cracks in creep is a",
-            "studied subject and was not reviewed in full.",
+            "All three can occur together in the boilers of the UK's advanced gas-cooled reactors,",
+            "where many components are made from Type 316H and exposed to carbon dioxide on the",
+            "outside [@eatonmckay2022].",
+        ),
+        "### Background {#sec:background}",
+        text(
+            "**Creep crack growth.** In material that creeps by a power law, the steady fields of",
+            "stress and strain rate at a crack tip have the same shape for every geometry. One",
+            "parameter sets their strength. This is $C^*$, the counterpart in creep of the $J$",
+            "integral [@rice1968; @webster1994]. Growth rates measured on specimens of different",
+            "shapes fall together when plotted against $C^*$, and follow a power of it slightly",
+            "below one [@webster1994]. Nikbin, Smith and Webster [@nikbin1986] explained this with",
+            "a small zone ahead of the tip that fails when its creep ductility is used up. The",
+            "growth rate is then inversely proportional to the ductility. With constants fixed for",
+            "a wide range of metals, this gives one approximate law for plane stress and one for",
+            "plane strain, 50 times faster [@webster1994]. Zhou et al. [@zhou2020] used the same",
+            "family of models for ex-service Type 316H at 550 °C.",
+        ),
+        text(
+            "**Estimates of $C^*$.** For components $C^*$ is commonly estimated from the reference",
+            "stress, the creep rate at that stress and the elastic stress intensity factor",
+            "[@hughes2019]. For a crack in a large body of power-law material, He and Hutchinson",
+            "[@he1981] gave accurate solutions that depend on the creep exponent.",
+        ),
+        text(
+            "**Stress that relaxes.** Just after loading, the field at the tip is elastic. It",
+            "relaxes towards the steady field, and its strength $C(t)$ at first falls in inverse",
+            "proportion to time [@riedel1980]. Simple interpolations join the early and the steady",
+            "value [@webster1994; @hughes2019]. When strain and not load is held, the load relaxes",
+            "too. The rest of the structure is elastic and goes on straining the creeping region",
+            "as it does so. This is elastic follow-up. It is measured by a factor $Z$, the creep",
+            "strain gained over the elastic strain lost [@hughes2019]. In tests with dwells at a",
+            "fixed displacement, load and growth rate fall together, and the growth rate at a",
+            "given $C^*$ is that of tests under constant load [@webster1994, Section 6.6]. In",
+            "Type 316H at 550 °C, cracks have been grown by several millimetres in specimens",
+            "loaded by wedges or by the residual stress of a weld [@kapadia2015]. To calculate",
+            "such growth, the creep rate must be known throughout the dwell. It depends on",
+            "primary creep, on hardening from earlier dwells and on the cast of steel.",
+        ),
+        text(
+            "**Neighbouring cracks.** Cracks side by side shield each other. Katinić et al.",
+            "[@katinic2014] computed $C^*$ for two equal, parallel edge cracks in a plate. The",
+            "interaction was stronger in creep than in elastic material and grew with the creep",
+            "exponent.",
+        ),
+        text(
+            "**Carburised Type 316H.** In hot carbon dioxide the steel oxidises, and carbon enters",
+            "beneath the oxide and forms carbides at the grain boundaries. The carburised layer is",
+            "a fraction of a millimetre deep in the tests used here. It is harder than the bulk",
+            "and at moderate stress it slows the creep of the test piece [@eatonmckay2022]. It",
+            "is also brittle. In steel carburised before the test, cracks were seen along grain",
+            "boundaries of the layer at 0.5 % creep strain, and at 1 % their average depth was",
+            "close to that of the layer [@eatonmckay2022]. Biglari and Nikbin [@biglari2015]",
+            "combined the diffusion of carbon with a damage model to predict multiple cracking.",
+            "In pressurised gas, carbon also enters at the tip of a crack [@zimina2025]. For",
+            "assessment, a report of 2014 expects cracks to grow faster where the ductility is",
+            "lower, and the higher stress of the layer to matter only while the tip is inside it",
+            "[@chevalier2014, Section 8.2]. Cracks have also been assumed to stop near the",
+            "depth of the layer, which later tests put in doubt [@chevalier2018].",
+        ),
+        "### Aim {#sec:aim}",
+        text(
+            "Growth in these conditions can be calculated case by case, from a creep law, a load",
+            "history and a crack geometry. A single calculation does not show what holds in",
+            "general. Three questions are asked here.",
+        ),
+        steps(
+            "How far can a crack grow in a relaxation dwell when the creep law is uncertain?",
+            "Does a crack that reaches more ductile material stop, or does it only slow down?",
+            "How do a brittle layer and neighbouring cracks together set the depth that is "
+            "measured in a test?",
+        ),
+        text(
+            "The aim is to answer them with one general model of crack growth, and then to apply",
+            "the model to carburised Type 316H. The author's earlier work treats creep damage in",
+            "such a layer before it cracks [@cakstins2026c]. The present paper starts from a",
+            "crack. @sec:methods defines the model and the methods. @sec:results derives the",
+            "general results, @sec:layer applies them to a carburised layer, and @sec:tests",
+            "compares them with published tests. @sec:discussion discusses their use and their",
+            "limits.",
         ),
     ]

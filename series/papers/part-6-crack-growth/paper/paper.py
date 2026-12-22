@@ -9,19 +9,19 @@ results.json, which study.py writes. To change a number, change its source and r
 
 from pathlib import Path
 
-from paperkit import opening, typeset
+from paperkit import typeset
 
 from numbered import Numbered
 from sections import (
     appendix_lean,
-    assessment,
+    conclusions,
+    discussion,
     driving,
     dwell,
     front,
     general,
     introduction,
     layer,
-    limits,
     model,
     statement,
     tests,
@@ -30,15 +30,14 @@ from sections import (
 BODY = (
     front,
     introduction,
-    opening,
     model,
     general,
     dwell,
     driving,
     layer,
     tests,
-    assessment,
-    limits,
+    discussion,
+    conclusions,
     statement,
 )
 APPENDICES = (appendix_lean,)

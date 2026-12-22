@@ -1,4 +1,4 @@
-"""Section 7: the published interrupted tests against the growth law."""
+"""Section 5: the published interrupted tests against the growth law."""
 
 from __future__ import annotations
 
@@ -18,7 +18,6 @@ def section(paper: Context) -> list:
     thick, thin = t["line"]["thick"], t["line"]["thin"]
     low, high = t["against_deepest"]["crowded"]
     near, far = f.within(2.0)
-    average = t["against_mean"]
     predicted = t["predicted_line"]
 
     def ratio(spacing: int) -> list[float]:
@@ -29,14 +28,11 @@ def section(paper: Context) -> list:
     return [
         "## Comparison with tests {#sec:tests}",
         text(
-            f"Eaton-McKay et al. [@eatonmckay2022] report {t['count']} interrupted creep tests at",
-            "550 °C on Type 316H carburised beforehand, with the depth of the deepest crack and",
-            "the mean depth in each. The layers are about 0.03, 0.07 and 0.14 mm deep. The",
-            "growth load of a test is taken as $(sigma epsilon^c)^q t^(1 - q)$, from the",
+            "The growth load of a test is taken as $(sigma epsilon^c)^q t^(1 - q)$, from the",
             "measured creep strain and time. This assumes steady creep and is an upper value",
             f"for any other creep curve, by step 2 of the proof of {n.name('any-law')}.",
         ),
-        "### What the tests say without a model of the crack {#sec:free}",
+        "### What the depths show without a model of the crack {#sec:free}",
         text(
             "**The exponent.** The power $q$ for which depth best follows the growth load, with a",
             f"level of its own for each of the four conditions, is {sig(deep['q'], 2)} for the",
@@ -61,22 +57,12 @@ def section(paper: Context) -> list:
         ),
         text(
             f"**Arrest.** {t['past_layer']} of the {t['count']} deepest cracks are deeper than the",
-            "layer. No levelling off at its edge is seen. This agrees with the doubt about arrest",
-            "in [@chevalier2018].",
+            "layer. No levelling off at its edge is seen.",
         ),
         "### What the growth law predicts {#sec:predicts}",
-        tb.figure(
-            figures.tests(f),
-            caption=(
-                "The deepest cracks of the tests. (a) Predicted against measured depth. (b) Depth "
-                "against growth load, with the predictions for a layer of 0.14 mm and "
-                "neighbours at 0.42 mm. The predictions are not fitted."
-            ),
-            label="fig:tests",
-        ),
         text(
-            "The depth is found from @eq:balance and @eq:limits, with the constants of @sec:model",
-            f"and @sec:layer and a starting crack of {f.results['first_depth']:g} mm. With both",
+            "The depth is found from @eq:balance and @eq:limits, with the inputs of @tbl:inputs.",
+            "With both",
             "neighbours and two ductilities the predictions are on average",
             f"{sig(low['mean'], 3)} and {sig(high['mean'], 3)} times the deepest crack for the two",
             f"spacings, and {near} and {far} of the {t['count']} are within a factor of two",
@@ -86,6 +72,15 @@ def section(paper: Context) -> list:
             f"{sig(t['baseline_scatter']['layer_depth'], 3)} (@tbl:explanations).",
         ),
         tables.explanations(f),
+        tb.figure(
+            figures.tests(f),
+            caption=(
+                "The deepest cracks of the tests. (a) Predicted against measured depth. (b) Depth "
+                "against growth load, with the predictions for a layer of 0.14 mm and "
+                "neighbours at 0.42 mm. The predictions are not fitted."
+            ),
+            label="fig:tests",
+        ),
         text(
             "**Neither cause is enough alone.** One crack alone is predicted far too deep, and",
             "more so at high growth loads. Neighbours with one ductility give the right size",
@@ -108,25 +103,5 @@ def section(paper: Context) -> list:
             "about either. The bulk ductility and the spacing matter. For a bulk ductility of",
             f"10 to 40 % the mean ratio is {span(f.sensitivity('bulk', 'mean', 0.1, 0.4))} and",
             f"the scatter factor {span(f.sensitivity('bulk', 'scatter', 0.1, 0.4), 3)}.",
-        ),
-        text("**Where it fails.** Three things count against the comparison."),
-        text(
-            "*The bulk ductility was not chosen blind.* It was first taken as",
-            f"{sig(100 * t['low_ductility'], 2)} %, the value of Part I for low creep rates.",
-            "That gave depths many times too large and a scatter no better than with no model",
-            "(@tbl:explanations). The larger value is a measured ductility for the same steel and",
-            "temperature, but it was adopted after this was seen. The agreement in size and",
-            "scatter holds only if the bulk is about that ductile. The straight line is a fact",
-            "of the tests and does not depend on it.",
-        ),
-        text(
-            "*Thin layers are predicted worse than thick ones.* Their shallowest cracks are",
-            f"over-predicted by up to {sig(low['most'], 2)} and {sig(high['most'], 2)} times for",
-            "the two spacings.",
-        ),
-        text(
-            "*The mean crack is not predicted.* The mean depths are over-predicted by",
-            f"{sig(average[0]['mean'], 2)} to {sig(average[1]['mean'], 2)} times. Most cracks",
-            "start late or fall behind, and the model has neither.",
         ),
     ]

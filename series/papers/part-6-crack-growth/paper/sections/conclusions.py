@@ -1,0 +1,44 @@
+"""Section 7: the conclusions."""
+
+from __future__ import annotations
+
+from paperkit import Context, sig, steps, text
+
+from facts import facts, span
+
+
+def section(paper: Context) -> list:
+    f = facts(paper)
+    t = f.tests
+    crowded = t["against_deepest"]["crowded"]
+    used = f.layer["used_ductility_at_edge"]
+    return [
+        "## Conclusions {#sec:conclusions}",
+        text("A general model of creep crack growth was derived and applied to carburised steel."),
+        steps(
+            "The depth of the crack depends on the load history through one number, the growth "
+            "load. This holds for any history and any profile of ductility.",
+            "The growth load of a relaxation dwell has an upper bound that needs no creep law. For "
+            "a published creep law of Type 316H it is two to three times too high. The transient "
+            "at the crack tip adds a term of like size.",
+            "For Norton creep the growth in a dwell is greatest at one relaxation ratio. Creep "
+            "that is faster than this gives less growth.",
+            "More ductile material at depth slows a crack and does not stop it.",
+            "The share of a layer's ductility that is used up when a crack has crossed the layer "
+            "does not depend on that ductility. For the conditions of the tests it is "
+            f"{sig(100 * min(u['least'] for u in used), 1)} to "
+            f"{sig(100 * max(u['most'] for u in used), 1)} %.",
+            "Equal cracks closer than about eight times their depth have a $C^*$ set by their "
+            "spacing. At the spacings of the tests a crack 0.2 mm deep and alone would grow "
+            f"{span(f.isolated(0.2))} times faster than one in the row.",
+            f"In {t['count']} published tests on carburised Type 316H, the deepest cracks of the "
+            f"0.14 mm layers rise in a straight line with the growth load, from "
+            f"{sig(t['line']['thick']['start'], 2)} mm. A brittle layer and close neighbours "
+            "together explain this, and neither does alone. The predicted depths are "
+            f"{span([crowded[0]['least'], crowded[1]['most']])} times the measured ones.",
+        ),
+        text(
+            "Three kinds of test would help most: crack growth in carburised steel, the time to",
+            "form the first crack, and growth of a crack in a specimen that relaxes.",
+        ),
+    ]

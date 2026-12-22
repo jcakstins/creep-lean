@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from paperkit import SERIES, Context, opening, sig, text
+from paperkit import Context, opening, text
 
 from facts import facts, span
 
@@ -13,43 +13,38 @@ SUBTITLE = (
 )
 DATE = "22 December 2026"
 AUTHORS = "**Janis Cakstins**"
-STATUS = (
-    f"Part VI of the series *{SERIES}*. Draft of {DATE}. Not peer reviewed and not "
-    "submitted anywhere."
-)
+STATUS = f"Draft of {DATE}. Not peer reviewed and not submitted anywhere."
 
 
 def section(paper: Context) -> list:
     assert all(statement.proved for statement in paper.sources.statements.values())
     f = facts(paper)
     crowded = f.tests["against_deepest"]["crowded"]
-    line, base = f.tests["line"]["thick"], f.tests["baseline_scatter"]
     return [
         opening.notice(),
         "---",
         text(
-            "**Abstract.** A creep crack is taken to grow at the rate $D (C^*)^q \\/ epsilon_f$.",
-            "The load may change with time, the material with depth, and other cracks may be",
-            "near. The load history and the depth then separate: the depth depends on the",
-            "history only through one number, called the growth load here. Three results that",
-            "follow, all proved in Lean, were not found in the sources read. First, the growth",
-            "load of a relaxation dwell has a bound that needs no creep law, only the start",
-            "stress, the elastic modulus, the follow-up factor and the dwell length. Second, a",
-            "more ductile material at depth slows a crack and does not stop it. Third, the creep",
-            "strain at which a crack has crossed a layer, as a fraction of the layer's",
-            "ductility, does not depend on that ductility. Finite elements give $C^*$ where no",
-            "closed form is at hand. For equal cracks closer than about eight times their depth",
-            "it is set by the spacing and not by the depth. The law is compared with the deepest",
-            f"cracks of {f.tests['count']} published interrupted tests on carburised Type 316H.",
-            "For the thicker layers these depths rise in a straight line with the growth load,",
-            f"from {sig(line['start'], 2)} mm. A single crack in uniform material that starts",
-            "shallow cannot do that. A brittle layer and close neighbours together can. The",
-            f"predicted depths are then {span([crowded[0]['least'], crowded[1]['most']])} times",
-            f"the measured ones, with a scatter factor of {sig(crowded[0]['scatter'], 2)} to",
-            f"{sig(crowded[1]['scatter'], 2)}, against {sig(base['layer_depth'], 2)} for a fixed",
-            "multiple of the layer depth. No constant was fitted, but the ductility of the bulk",
-            "was chosen between two published values after both had been tried. R5 and R6 were not",
-            "available, so any of this may already be known.",
+            "**Abstract.** Creep cracks in service can grow under stresses that relax, through",
+            "material whose ductility changes with depth, and beside other cracks. This",
+            "paper derives a general model of such growth and applies it to a carburised layer",
+            "on Type 316H steel. The growth rate is taken as $D (C^*)^q \\/ epsilon_f$. The",
+            "load history and the depth then separate, and the history enters through one",
+            "number, called the growth load. The general results are proved in Lean, a proof",
+            "assistant, and $C^*$ is computed with finite elements. In a relaxation dwell the",
+            "growth load has an upper bound that needs no creep law, only the start stress, the",
+            "modulus, the elastic follow-up factor and the dwell length. A more ductile",
+            "material at depth slows a crack and does not stop it. The share of a layer's",
+            "ductility that is used up when a crack has crossed the layer does not depend on",
+            "that ductility. Equal cracks closer than about eight times their depth have a",
+            "$C^*$ that is set by their spacing and not by their depth. The model is compared",
+            f"with {f.tests['count']} published interrupted tests. In the thicker layers the",
+            "deepest cracks rise in a straight line with the growth load. A single crack in",
+            "uniform material cannot do this. A brittle layer and close neighbours together",
+            "explain it. The predicted depths are",
+            f"{span([crowded[0]['least'], crowded[1]['most']])} times the measured ones, with a",
+            "bulk ductility that was chosen from two published values after both had been",
+            "tried. Because close cracks shield each other, growth measured on test pieces with",
+            "many cracks can understate the growth of a single crack in a component.",
         ),
         text(
             "**Keywords:** creep crack growth; $C^*$; stress relaxation; elastic follow-up;",

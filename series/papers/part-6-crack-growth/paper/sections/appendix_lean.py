@@ -20,11 +20,11 @@ def section(paper: Context) -> list:
     return [
         "## Appendix A. The Lean statements behind each result {#app:lean}",
         text(
-            "The theorems of this part are in `lean/Part6` of the paper's folder in the",
-            "repository. The exact Lean text of every statement is in `statements.md`, generated",
-            "from the Lean sources with Lean's own report of the axioms each theorem depends on.",
-            "The hypotheses in the Lean files are the authoritative ones. The equal areas of",
-            "@fig:model are @eq:balance. The estimate @eq:lr and the driving lengths of",
+            "The theorems are in the `lean` folder of this paper in the repository, which lists",
+            "its papers by title. The exact Lean text of every statement is in `statements.md`,",
+            "generated from the Lean sources with Lean's own report of the axioms each theorem",
+            "depends on. The hypotheses in the Lean files are the authoritative ones. The equal",
+            "areas of @fig:model are @eq:balance. The estimate @eq:lr and the driving lengths of",
             "@sec:driving are not in Lean.",
         ),
         bullets(*(_entry(n, result.key) for result in n)),

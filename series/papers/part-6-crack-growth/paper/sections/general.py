@@ -1,4 +1,4 @@
-"""Section 3: what holds for any load history and any material."""
+"""Section 3, first part: what holds for any load history and any material."""
 
 from __future__ import annotations
 
@@ -9,7 +9,8 @@ from paperkit import Context, proof, text
 def section(paper: Context) -> list:
     n = paper.numbered
     return [
-        "## Results for any history and any material {#sec:general}",
+        "## General results {#sec:results}",
+        "### Any load history and any material {#sec:general}",
         text(
             "Put @eq:cstar into @eq:law. The rate is a function of depth times a function of time:"
         ),
@@ -63,10 +64,10 @@ def section(paper: Context) -> list:
             "$Lambda$ rises. So the slope rises or falls along the curve as $g$ does with depth.",
         ),
         text(
-            "**Use.** The mathematics is elementary, but it is a test that needs no constant of",
-            "the growth law. A single crack in uniform material has a driving length that rises",
-            "with depth, so its curve must be convex. It then lies below the straight line from",
-            "its start to any later point. Measured depths well above that line exclude it.",
+            "**Use.** This gives a test that needs no constant of the growth law. A single crack",
+            "in uniform material has a driving length that rises with depth, so its curve must be",
+            "convex. It then lies below the straight line from its start to any later point.",
+            "Measured depths well above that line exclude it.",
         ),
         n.statement(
             "arrest",
@@ -82,8 +83,8 @@ def section(paper: Context) -> list:
         ),
         text(
             "**Use.** More ductile material below a layer divides the growth rate by a finite",
-            "number. The crack is slower and still goes on. A claim of arrest needs a reason",
-            "for the growth rate to reach zero, such as a stress that falls to zero at depth or a",
-            "threshold in the growth law. A step in ductility is not such a reason.",
+            "number. The crack is slower and still goes on. It stops only if the growth rate falls",
+            "to zero, for instance because the stress does so at depth or because the growth",
+            "law has a threshold. A step in ductility does neither.",
         ),
     ]

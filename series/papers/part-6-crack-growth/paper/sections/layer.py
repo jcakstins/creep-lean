@@ -1,4 +1,4 @@
-"""Section 6: the general results applied to a carburised layer."""
+"""Section 4: the general results applied to a carburised layer."""
 
 from __future__ import annotations
 
@@ -12,19 +12,17 @@ from facts import facts, span
 def section(paper: Context) -> list:
     n = paper.numbered
     f = facts(paper)
-    layer, ductility = f.layer, f.results["ductility"]
+    layer = f.layer
     used = layer["used_ductility_at_edge"]
     first, second = f.tests["spacings"]
     return [
         "## Application to a carburised layer {#sec:layer}",
         text(
             "A layer of depth $t_L$ has the ductility $epsilon_(f L)$ and creeps $k$ times more",
-            "slowly than the bulk at the same stress, with the same exponent $n$. Before the crack",
-            "comes, layer and bulk share one creep rate, as in Part II [@cakstins2026b]. The",
-            f"numbers are those of Part II, $k = 22$, and a layer ductility of "
-            f"{100 * ductility['layer']:.0f} % [@cakstins2020]. For the bulk the measured "
-            f"{100 * ductility['bulk']:.0f} % of as-received Type 316H at 550 °C is used "
-            "[@zhou2020].",
+            "slowly than the bulk at the same stress, with the same exponent $n$. It is bonded to",
+            "the bulk. Before the crack comes, the two therefore share one creep rate, and in",
+            "steady creep the stronger layer carries the higher stress [@cakstins2026b]. The",
+            "numbers are those of @tbl:inputs.",
         ),
         "### Which stress and which creep rate {#sec:which}",
         tb.equation(
@@ -108,10 +106,9 @@ def section(paper: Context) -> list:
         ),
         "### Cracks in a row and a crack alone {#sec:row}",
         text(
-            "Carburised test pieces form many cracks. The published tests averaged 48 for a test",
-            "piece [@eatonmckay2022], which is a spacing of",
-            f"{sig(first, 2)} to {sig(second, 2)} mm, depending on how they were counted. At these",
-            f"spacings @eq:limits gives a single crack {sig(0.2, 1)} mm deep a growth rate",
+            "Carburised test pieces form many cracks. At the spacings of the tests,",
+            f"{sig(first, 2)} and {sig(second, 2)} mm,",
+            f"@eq:limits gives a single crack {sig(0.2, 1)} mm deep a growth rate",
             f"{span(f.isolated(0.2))} times that of a crack in the row, and at 0.4 mm",
             f"{span(f.isolated(0.4))} times. Growth measured on test pieces with many cracks can",
             "therefore understate the growth of one crack in a component.",

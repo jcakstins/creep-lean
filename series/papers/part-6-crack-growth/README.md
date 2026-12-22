@@ -5,8 +5,8 @@ change with time, the material with depth, and neighbouring cracks may shield it
 
 - **The load history and the depth separate** (proved in Lean). The depth follows one number, the
   growth load, whatever the history, the ductility profile and the crack geometry.
-- **A bound for a relaxation dwell without a creep law** (proved in Lean; not found in the
-  sources read). It needs the start stress, the modulus, the follow-up factor and the dwell time.
+- **A bound for a relaxation dwell without a creep law** (proved in Lean).
+  It needs the start stress, the modulus, the follow-up factor and the dwell time.
 - **When a crack slows and when it stops** (proved in Lean). A more ductile material at depth slows a
   crack. Only a growth rate that falls to zero stops it.
 - **Close neighbours take over from depth** (computed by finite elements). Cracks closer than about

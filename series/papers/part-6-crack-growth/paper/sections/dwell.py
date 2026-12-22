@@ -1,4 +1,4 @@
-"""Section 4: the growth load of a relaxation dwell."""
+"""Section 3, second part: the growth load of a relaxation dwell."""
 
 from __future__ import annotations
 
@@ -19,13 +19,16 @@ def section(paper: Context) -> list:
     strain, follow = f.dwell_over_bound(1.0, "full"), f.dwell_over_bound(3.0, "full")
     total = example["any_law_mm"] + example["transient_mm"]
     return [
-        "## Growth in a relaxation dwell {#sec:dwell}",
+        "### A relaxation dwell {#sec:dwell}",
         text(
-            "A dwell of length $T$ starts at the stress $sigma_0$. The stress relaxes with elastic",
-            "follow-up factor $Z$, as in Part I [@cakstins2026]:",
+            "A dwell of length $T$ starts at the stress $sigma_0$. Creep strain replaces elastic",
+            "strain, and the stress falls at the rate",
         ),
         tb.equation("dot(sigma) = -E / Z dot(epsilon) (t)", label="eq:relax"),
         text(
+            "where $E$ is the elastic modulus and $Z$ the elastic follow-up factor [@hughes2019].",
+            "For $Z = 1$ the total strain is fixed. For $Z = 3$ the same fall in stress comes with",
+            "three times the creep strain, because the structure around the region springs back.",
             "The creep rate $dot(epsilon) (t) >= 0$ is left open. It may be Norton creep, primary",
             "creep with any hardening rule, or a measured curve.",
         ),
@@ -49,16 +52,6 @@ def section(paper: Context) -> list:
             "dwell can spend on growth. The creep law decides only how much of it is spent. The",
             "bound rises as $T^(1 - q)$, which for $q = 0.85$ is a factor of",
             f"{sig(10 ** (1 - f.q), 2)} for a dwell ten times longer.",
-        ),
-        tb.figure(
-            figures.dwell(f),
-            caption=(
-                "Growth load of one dwell with Z = 1 and q = 0.85, against how far the stress has "
-                f"relaxed. Norton creep is @eq:master, and its greatest values are those of "
-                f"{n.name('worst')}. The dotted bound needs the stress at the end of the dwell. "
-                "The dashed one is @eq:anylaw and does not."
-            ),
-            label="fig:dwell",
         ),
         text(
             "**The transient.** After an elastic start the field at the crack tip is stronger than",
@@ -112,9 +105,13 @@ def section(paper: Context) -> list:
             "$Lambda = (Z \\/ E) A^(q - 1) integral sigma^(mu - 1) dif sigma$ from",
             "$sigma (T)$ to $sigma_0$. The dwell time",
             "gives $A = Z (x^(1 - n) - 1) sigma_0^(1 - n) \\/ ((n - 1) E T)$. Together they give",
-            "@eq:master. It is the master curve of Part I with the two damage exponents replaced",
-            "by $1 - q$ and $q$, and Part I proves that this curve has one maximum",
-            "[@cakstins2026].",
+            "@eq:master.",
+            "*One maximum.* Let $u = x^(1 - n) - 1$, which is in proportion to $A$ for a given",
+            "dwell. Then @eq:master is in proportion to $u^(q - 1) integral_0^u (1 + v)^(-r)",
+            "dif v$ with $r = q (n + 1) \\/ (n - 1)$. Its slope is zero where $h (u) = 1 - q$,",
+            "with $1 \\/ h (u) = integral_0^1 [(1 + u) \\/ (1 + u y)]^r dif y$. The fraction",
+            "rises with $u$, so $h$ falls. It starts at 1 and tends to $max(0, 1 - r)$, which",
+            "is below $1 - q$ because $r > q$. So there is one maximum.",
         ),
         text(
             f"**What it says.** For $n = {top:g}$ the worst case is relaxation to",
@@ -123,9 +120,23 @@ def section(paper: Context) -> list:
             "creep than this gives less growth, because the stress is gone early. A cast that",
             "creeps faster is therefore not always the worse one for crack growth in a dwell.",
         ),
+        tb.figure(
+            figures.dwell(f),
+            caption=(
+                "Growth load of one dwell with Z = 1 and q = 0.85, against how far the stress has "
+                f"relaxed. Norton creep is @eq:master, and its greatest values are those of "
+                f"{n.name('worst')}. The dotted bound needs the stress at the end of the dwell. "
+                "The dashed one is @eq:anylaw and does not."
+            ),
+            label="fig:dwell",
+        ),
         text(
-            "**How close the bound is.** @tbl:dwells gives dwells computed with a published creep",
-            "law that has primary creep. The growth load is",
+            "The curve of @fig:dwell also gives the creep damage of a dwell, with other exponents",
+            "[@cakstins2026].",
+        ),
+        text(
+            "**How close the bound is.** @tbl:dwells gives dwells computed with the creep law of",
+            "@tbl:inputs, which has primary and secondary creep. The growth load is",
             f"{span(strain)} of the bound under strain control and {span(follow)} with $Z = 3$. In",
             "these cases the bound is high by a factor of two to three.",
         ),
