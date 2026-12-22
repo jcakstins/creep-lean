@@ -54,8 +54,8 @@ def steady_creep(yield_stress, creep_factor, stress_range, dwell, exponent):
 def rate_crossover_time(start_layer, start_bulk, creep_factor, exponent):
     """The time in a strain-controlled dwell at which a slice that creeps `creep_factor`
     times more slowly than the bulk, and starts below `creep_factor^(1/n)` times the bulk's
-    stress, overtakes the bulk in creep rate. Infinite if it starts no higher than the bulk
-    would need; zero or negative means it is ahead from the start."""
+    stress, overtakes the bulk in creep rate. Zero or negative means it is ahead from the
+    start."""
     n, k = exponent, creep_factor
     top = k ** ((n - 1) / n) * start_layer ** (1 - n) - start_bulk ** (1 - n)
     return top / ((n - 1) * (1 - k ** (-1 / n)))
