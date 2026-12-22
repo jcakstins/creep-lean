@@ -4,17 +4,12 @@
     python3 tools/papers.py index                  # rewrite the tables in the main README
     python3 tools/papers.py check                  # the rules below, and the tables
     python3 tools/papers.py verify [NUMBER ...]    # derivations, tests, checks, study results
-    python3 tools/papers.py typeset [NUMBER ...]   # write the PDF of each active paper
+    python3 tools/papers.py typeset NUMBER ...     # write the PDF of each paper named
     python3 tools/papers.py typeset --all          # every paper, into build/
 
-`check` enforces the rules that keep the papers independent:
-
-1. A paper may build on earlier papers, never on later ones.
-2. A frozen paper does not change. Its paper.toml names the commit it was frozen at, and its
-   folder must be the same as at that commit.
-
-A frozen paper that is named is typeset into build/, so that its own PDF stays as it is. Lean
-is separate: `lake build`, then tools/statements.py.
+`check` enforces the rule that keeps the papers independent: a paper may build on earlier
+papers, never on later ones. There are no version numbers. A paper is corrected in place, and
+git keeps what it said before. Lean is separate: `lake build`, then tools/statements.py.
 
 Standard library only, so it runs with any Python from 3.11.
 """
@@ -38,7 +33,7 @@ README = REPOSITORY / "README.md"  # the page a visitor sees first
 BUILD = ROOT / "build"
 LAKEFILE = ROOT / "lakefile.toml"
 BEGIN, END = "<!-- index: written by tools/papers.py -->", "<!-- end of index -->"
-STATUSES = ("active", "frozen")
+STATUSES = ("in progress", "finished")
 ROMAN = ("", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII")
 
 
@@ -49,8 +44,6 @@ class Paper:
     title: str
     question: str
     status: str
-    version: str
-    commit: str  # where a frozen paper was frozen; empty while it is active
 
     @property
     def pdf(self) -> Path:
@@ -75,8 +68,6 @@ def papers() -> list[Paper]:
                 entry["title"],
                 entry["question"],
                 entry["status"],
-                entry["version"],
-                entry.get("commit", ""),
             )
         )
     return sorted(found, key=lambda paper: paper.number)
@@ -91,10 +82,9 @@ def _index() -> str:
         folder = paper.folder.relative_to(REPOSITORY)
         target = paper.pdf.relative_to(REPOSITORY) if paper.pdf.exists() else folder
         earlier = ", ".join(ROMAN[number] for number in sorted(_built_on(paper) - {paper.number}))
-        status = f"Frozen, version {paper.version}" if paper.status == "frozen" else "In progress"
         lines.append(
             f"| [Part {ROMAN[paper.number]}]({folder}) | [{paper.title}]({target}) "
-            f"| {paper.question} | {earlier or 'None'} | {status} |"
+            f"| {paper.question} | {earlier or 'None'} | {paper.status.capitalize()} |"
         )
     lines += ["", "| Note | Date |", "|---|---|"]
     for note in sorted(NOTES.glob("*/*.pdf"), reverse=True):
@@ -160,10 +150,6 @@ def new(number: int, slug: str, title: str, builds_on: list[int]) -> None:
 # ---------------------------------------------------------------------------------------- check
 
 
-def _git(*arguments: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", *arguments], cwd=ROOT, capture_output=True, text=True)
-
-
 def _built_on(paper: Paper) -> set[int]:
     """The parts that a paper's Lean files import and its Python project depends on."""
     used = set()
@@ -183,21 +169,11 @@ def check() -> None:
         later = sorted(number for number in _built_on(paper) if number > paper.number)
         if later:
             problems.append(f"{name} builds on a later paper: {later}")
-        if paper.status != "frozen":
-            continue
-        # paper.toml is left out: it records the commit, so it is written after it.
-        own = [str(name), f":(exclude){name}/paper.toml"]
-        if _git("cat-file", "-e", f"{paper.commit or 'missing'}^{{commit}}").returncode:
-            problems.append(f"{name} is frozen, but its commit is not in this checkout")
-        elif changed := _git("diff", "--name-only", paper.commit, "--", *own).stdout.split():
-            problems.append(f"{name} is frozen, but these files changed: {', '.join(changed)}")
-        elif added := _git("status", "--porcelain", "--", *own).stdout.strip():
-            problems.append(f"{name} is frozen, but has uncommitted files:\n{added}")
     if README.read_text(encoding="utf-8") != _readme():
         problems.append("the index in README.md is out of date: run tools/papers.py index")
     if problems:
         sys.exit("\n".join(problems))
-    print(f"{len(papers())} papers follow the rules")
+    print(f"{len(papers())} papers follow the rule")
 
 
 # ----------------------------------------------------------------------------- verify, typeset
@@ -227,12 +203,11 @@ def verify(numbers: list[int]) -> None:
 
 
 def typeset(numbers: list[int], everything: bool) -> None:
+    if bool(numbers) == everything:
+        sys.exit("name the papers to typeset, or give --all")
     for paper in _chosen(numbers):
-        frozen = paper.status == "frozen"
-        if frozen and not (numbers or everything):
-            continue
         command = ["--group", "paper", "python", "../paper/paper.py"]
-        if frozen or everything:
+        if everything:
             BUILD.mkdir(exist_ok=True)
             command.append(str(BUILD / paper.pdf.name))
         _uv(paper, *command)

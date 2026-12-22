@@ -140,8 +140,7 @@ def main():
     for paper in papers():
         if options.numbers and paper.number not in options.numbers:
             continue
-        # a frozen paper's list was written when it was frozen
-        still_open[paper.folder.name] = report(paper, options.write and paper.status == "active")
+        still_open[paper.folder.name] = report(paper, options.write)
     if options.all_proved and any(still_open.values()):
         sys.exit(f"not proved: {still_open}")
 

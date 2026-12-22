@@ -1,6 +1,4 @@
 number = __N__
 title = "__TITLE__"
 question = ""        # one sentence, for the index in the main README
-status = "active"    # "frozen" once finished: then set the version and the commit as well
-version = "0"
-commit = ""          # the commit this folder was frozen at
+status = "in progress"  # or "finished"

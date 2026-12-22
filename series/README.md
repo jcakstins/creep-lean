@@ -21,16 +21,15 @@ tools/                   papers.py and statements.py, the commands below
 
 1. A paper may build on earlier papers, never on later ones. It imports their Lean library and
    their Python package.
-2. A finished paper is frozen: `paper.toml` records its version and the commit it was frozen
-   at, and nothing in its folder changes after that. A paper is reopened only to correct an
-   error, and then gets a new version number.
-3. A version of the kit does not change once a frozen paper uses it. A new look or a new
-   helper goes into the next version.
+2. Papers have no version numbers. A paper is corrected or completed in place, and git keeps
+   what it said before.
+3. A kit does not change once a finished paper uses it. A new look or a new helper goes into
+   the next kit.
 4. All papers are checked with the same version of Lean and Mathlib.
 5. A paper reads on its own. It cites earlier papers in its list of references, like any other
    source, and explains what it takes from them. Its findings are not in its introduction.
 
-`python3 tools/papers.py check` enforces the first two on every push.
+`python3 tools/papers.py check` enforces the first on every push.
 
 ## Start a paper
 
@@ -65,7 +64,7 @@ source, which takes several minutes. `reproduce` stops at the first failure:
 |---|---|
 | `proofs` | `lake build`: Lean checks every proof |
 | `statements` | Lists the statements and fails unless Lean reports every one as proved with its three standard axioms only |
-| `rules` | The rules above, and the lint and format check of all Python |
+| `rules` | The first rule above, and the lint and format check of all Python |
 | `verify` | For each paper: the computer algebra, the unit tests, the numerical checks, and the numerical study against its stored `results.json` |
 | `papers` | Typesets every paper into `build/`. The build stops if a statement the paper cites is missing or unproved, or if a check or a test fails |
 

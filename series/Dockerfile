@@ -38,7 +38,7 @@ RUN mise trust --yes && mise install
 COPY series/lean-toolchain series/lakefile.toml series/lake-manifest.json ./
 RUN mise run setup:lean
 
-# The history is needed to compare each frozen paper with the commit it was frozen at.
+# The history is needed because each paper names the last commit of its own sources.
 COPY . /work
 RUN mise run setup:python
 

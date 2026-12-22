@@ -22,11 +22,11 @@ behind each and a link to each paper.
 <!-- index: written by tools/papers.py -->
 | | Title | Question | Builds on | Status |
 |---|---|---|---|---|
-| [Part I](series/papers/part-1-elastic-follow-up) | [Elastic follow-up and creep damage in a dwell](series/papers/part-1-elastic-follow-up/part-1-elastic-follow-up.pdf) | How much creep damage does one dwell do when a region relaxes with elastic follow-up? | None | Frozen, version 1.0 |
-| [Part II](series/papers/part-2-two-material-creep) | [Stress redistribution in two-material creep](series/papers/part-2-two-material-creep/part-2-two-material-creep.pdf) | How far does redistribution take the creep strain of each material from its steady state? | I | Frozen, version 1.0 |
-| [Part III](series/papers/part-3-layer-damage) | [Creep damage through a carburised layer](series/papers/part-3-layer-damage/part-3-layer-damage.pdf) | What does a graded or gradually hardening layer do to creep damage in a test bar? | I, II | Frozen, version 1.0 |
-| [Part IV](series/papers/part-4-cylinder-damage) | [Creep damage in a carburised cylinder](series/papers/part-4-cylinder-damage/part-4-cylinder-damage.pdf) | What changes when the layer is on a pressurised tube, where the stress is multiaxial? | I, II, III | Frozen, version 1.0 |
-| [Part V](series/papers/part-5-cyclic-dwell) | [A carburised layer under cyclic loading with dwells](series/papers/part-5-cyclic-dwell/part-5-cyclic-dwell.pdf) | How do the layer and the bulk share creep strain when the load is cycled with dwells? | I, II | Frozen, version 1.0 |
+| [Part I](series/papers/part-1-elastic-follow-up) | [Elastic follow-up and creep damage in a dwell](series/papers/part-1-elastic-follow-up/part-1-elastic-follow-up.pdf) | How much creep damage does one dwell do when a region relaxes with elastic follow-up? | None | Finished |
+| [Part II](series/papers/part-2-two-material-creep) | [Stress redistribution in two-material creep](series/papers/part-2-two-material-creep/part-2-two-material-creep.pdf) | How far does redistribution take the creep strain of each material from its steady state? | I | Finished |
+| [Part III](series/papers/part-3-layer-damage) | [Creep damage through a carburised layer](series/papers/part-3-layer-damage/part-3-layer-damage.pdf) | What does a graded or gradually hardening layer do to creep damage in a test bar? | I, II | Finished |
+| [Part IV](series/papers/part-4-cylinder-damage) | [Creep damage in a carburised cylinder](series/papers/part-4-cylinder-damage/part-4-cylinder-damage.pdf) | What changes when the layer is on a pressurised tube, where the stress is multiaxial? | I, II, III | Finished |
+| [Part V](series/papers/part-5-cyclic-dwell) | [A carburised layer under cyclic loading with dwells](series/papers/part-5-cyclic-dwell/part-5-cyclic-dwell.pdf) | How do the layer and the bulk share creep strain when the load is cycled with dwells? | I, II | Finished |
 | [Part VI](series/papers/part-6-crack-growth) | [Creep crack growth under varying load](series/papers/part-6-crack-growth/part-6-crack-growth.pdf) | How deep does a creep crack grow when load, material and neighbouring cracks vary? | I, II, III | In progress |
 
 | Note | Date |

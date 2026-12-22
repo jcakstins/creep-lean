@@ -1,6 +1,4 @@
 number = 6
 title = "Creep crack growth under varying load"
 question = "How deep does a creep crack grow when load, material and neighbouring cracks vary?"
-status = "active"    # "frozen" once finished: then set the version and the commit as well
-version = "0"
-commit = ""          # the commit this folder was frozen at
+status = "in progress"  # or "finished"
