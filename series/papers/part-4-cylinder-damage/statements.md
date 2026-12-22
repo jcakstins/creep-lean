@@ -5,7 +5,7 @@ and regenerate. Each entry is the statement's description and its exact Lean
 signature. Definitions that are not in this paper's `lean/` folder come from the
 earlier parts.
 
-7 of 7 numbered statements are machine-checked.
+16 of 16 numbered statements are machine-checked.
 
 ## `lean/Part4/Cylinder.lean`
 
@@ -156,4 +156,179 @@ theorem graded_layer_radial_le {a b n c r : ℝ} {κ σr σe : ℝ → ℝ} (ha 
     (hderiv : ∀ r ∈ Icc a b, HasDerivAt σr (2 / Real.sqrt 3 * σe r / r) r)
     (hr : r ∈ Icc a b) (hfree : σr b = 0) (hup : ∀ s ∈ Icc r b, κ r ≤ κ s) :
     σr r ≤ -(n / Real.sqrt 3) * (c * κ r) * (r ^ (-(2 / n)) - b ^ (-(2 / n)))
+```
+
+## `lean/Part4/Rings.lean`
+
+### C6a: `wallStrength_rings` (proved)
+
+**C6a (the wall as a sum over rings).** Let the edges `x 0 < x 1 < … < x N` cut the wall into
+rings, with the strength `k j` between `x j` and `x (j+1)`; at an edge the strength may have any
+value. Then `W` exists and is `Σ wⱼ·kⱼ` with the shares `wⱼ = (n/2)(xⱼ^(−2/n) − xⱼ₊₁^(−2/n))`.
+
+```lean
+theorem wallStrength_rings {n : ℝ} {x k : ℕ → ℝ} {N : ℕ} {κ : ℝ → ℝ} (hn : 0 < n)
+    (h0 : 0 < x 0) (hx : ∀ j < N, x j < x (j + 1))
+    (hκ : ∀ j < N, ∀ r ∈ Ioo (x j) (x (j + 1)), κ r = k j) :
+    IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) volume (x 0) (x N) ∧
+      wallStrength (x 0) (x N) n κ = ∑ j ∈ Finset.range N, ringShare n (x j) (x (j + 1)) * k j
+```
+
+### C6b: `uniform_layer_in_tube` (proved)
+
+**C6b (one uniform layer in place of a layer of rings).** Two tubes have the same edges and
+carry the same pressure. The first has the ring strengths `k`; the second keeps the rings below
+`m` and gives the rings from `m` on, the layer, the one strength `κ̄ = Σ wⱼkⱼ/Σ wⱼ`. Then the two
+have the same `W`, the same equivalent creep rate at every radius and the same von Mises stress
+in every ring below the layer. In ring `j` of the layer the first carries `kⱼ/κ̄` times the
+stress of the second.
+
+```lean
+theorem uniform_layer_in_tube {x k : ℕ → ℝ} {N m : ℕ} {κ' σr' σt' σz' v' : ℝ → ℝ} {kbar : ℝ}
+    (hn : 0 < n) (hP : 0 < P) (h0 : 0 < x 0) (hx : ∀ j < N, x j < x (j + 1)) (hm : m < N)
+    (hk : ∀ j < N, 0 < k j)
+    (hbar : kbar = (∑ j ∈ Finset.Ico m N, ringShare n (x j) (x (j + 1)) * k j) /
+      ∑ j ∈ Finset.Ico m N, ringShare n (x j) (x (j + 1)))
+    (hpos : ∀ r ∈ Icc (x 0) (x N), 0 < κ r) (hpos' : ∀ r ∈ Icc (x 0) (x N), 0 < κ' r)
+    (hκ : ∀ j < N, ∀ r ∈ Ioo (x j) (x (j + 1)), κ r = k j)
+    (hκ' : ∀ j < N, ∀ r ∈ Ioo (x j) (x (j + 1)), κ' r = if j < m then k j else kbar)
+    (hD : D.Countable) (h : IsSteadyTube (x 0) (x N) n P κ D σr σt σz v)
+    (h' : IsSteadyTube (x 0) (x N) n P κ' D σr' σt' σz' v') :
+    wallStrength (x 0) (x N) n κ = wallStrength (x 0) (x N) n κ' ∧
+      (∀ r ∈ Icc (x 0) (x N), (vonMises (σr r) (σt r) (σz r) / κ r) ^ n =
+        (vonMises (σr' r) (σt' r) (σz' r) / κ' r) ^ n) ∧
+      (∀ j < m, ∀ r ∈ Ioo (x j) (x (j + 1)),
+        vonMises (σr r) (σt r) (σz r) = vonMises (σr' r) (σt' r) (σz' r)) ∧
+      ∀ j < N, m ≤ j → ∀ r ∈ Ioo (x j) (x (j + 1)),
+        vonMises (σr r) (σt r) (σz r) =
+          k j / kbar * vonMises (σr' r) (σt' r) (σz' r)
+```
+
+### C4a: `IsSteadyTube.free_surface` (proved)
+
+**C4a (every factor of the stress ratios at the free surface).** At the outer surface of the
+steady tube the hoop stress is the largest principal stress, and any function `G` of the
+triaxiality and of the largest principal stress over the von Mises stress has the value
+`G(1/√3, 2/√3)`: nothing about the wall enters.
+
+```lean
+theorem IsSteadyTube.free_surface (ha : 0 < a) (hab : a < b) (hn : 0 < n) (hP : 0 < P)
+    (hκ : ∀ r ∈ Icc a b, 0 < κ r) (hD : D.Countable)
+    (hint : IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) volume a b)
+    (h : IsSteadyTube a b n P κ D σr σt σz v) :
+    σr b ≤ σt b ∧ σz b ≤ σt b ∧ ∀ G : ℝ → ℝ → ℝ,
+      G ((σr b + σt b + σz b) / 3 / vonMises (σr b) (σt b) (σz b))
+        (σt b / vonMises (σr b) (σt b) (σz b)) = G (1 / √3) (2 / √3)
+```
+
+### C7a: `IsSteadyTube.layer_ratio_le` (proved)
+
+**C7a (the stress ratio within a layer).** In the steady state let the strength not fall from
+the radius `r` to the surface. Then
+
+    σr(r)/σe(r) ≤ −(n/√3)·(1 − (r/b)^(2/n)),
+
+with equality if the strength is uniform from `r` to the surface.
+
+```lean
+theorem IsSteadyTube.layer_ratio_le (ha : 0 < a) (hab : a < b) (hn : 0 < n) (hP : 0 < P)
+    (hκ : ∀ r ∈ Icc a b, 0 < κ r) (hD : D.Countable)
+    (hint : IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) volume a b)
+    (h : IsSteadyTube a b n P κ D σr σt σz v) {r : ℝ} (hr : r ∈ Icc a b) :
+    ((∀ s ∈ Icc r b, κ r ≤ κ s) →
+        σr r / vonMises (σr r) (σt r) (σz r) ≤ -(n / √3) * (1 - (r / b) ^ (2 / n))) ∧
+      ((∀ s ∈ Icc r b, κ s = κ r) →
+        σr r / vonMises (σr r) (σt r) (σz r) = -(n / √3) * (1 - (r / b) ^ (2 / n)))
+```
+
+### C8: `surface_damage_time_ratio` (proved)
+
+**C8 (damage at the surface, with and without a layer).** Two tubes have the same radii and
+the same pressure. The first has the creep strength `κ` and the surface ductility `d`; the
+second, without a layer, has `κ₀` and the ductility `f·d`. With any multiaxial factor `G` that is
+positive at the free surface, the times to reach the damage `ω` at the surface in the steady
+state are in the ratio `(1/f)·(W/W₀)ⁿ`.
+
+```lean
+theorem surface_damage_time_ratio {κ₀ σr₀ σt₀ σz₀ v₀ : ℝ → ℝ} {d f ω : ℝ} {G : ℝ → ℝ → ℝ}
+    (ha : 0 < a) (hab : a < b) (hn : 0 < n) (hP : 0 < P) (hd : 0 < d) (hf : 0 < f) (hω : 0 < ω)
+    (hG : 0 < G (1 / √3) (2 / √3)) (hκ : ∀ r ∈ Icc a b, 0 < κ r)
+    (hκ₀ : ∀ r ∈ Icc a b, 0 < κ₀ r) (hD : D.Countable)
+    (hint : IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) volume a b)
+    (hint₀ : IntervalIntegrable (fun s => κ₀ s * s ^ (-(2 / n) - 1)) volume a b)
+    (h : IsSteadyTube a b n P κ D σr σt σz v)
+    (h₀ : IsSteadyTube a b n P κ₀ D σr₀ σt₀ σz₀ v₀) :
+    ω / surfaceDamageRate b n d G κ σr σt σz /
+        (ω / surfaceDamageRate b n (f * d) G κ₀ σr₀ σt₀ σz₀) =
+      1 / f * (wallStrength a b n κ / wallStrength a b n κ₀) ^ n
+```
+
+## `lean/Part4/Tube.lean`
+
+### C5a: `IsSteadyTube.solution` (proved)
+
+**C5a (the steady state of a graded wall from the full equations).** Every steady state of the
+tube has `σz = (σr + σt)/2`, `σt > σr`, the von Mises stress
+
+    σe(r) = (√3/2)·P·κ(r)·r^(−2/n)/W,    W = ∫ₐᵇ κ(s)·s^(−1−2/n) ds,
+
+the equivalent creep rate `(σe/κ)ⁿ = [√3·P/(2W)]ⁿ/r²`, and at every radius the radial stress
+`σr(r) = −P + (P/W)·∫ₐʳ κ(s)·s^(−1−2/n) ds`.
+
+```lean
+theorem IsSteadyTube.solution (ha : 0 < a) (hab : a < b) (hn : 0 < n) (hP : 0 < P)
+    (hκ : ∀ r ∈ Icc a b, 0 < κ r) (hD : D.Countable)
+    (hint : IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) volume a b)
+    (h : IsSteadyTube a b n P κ D σr σt σz v) :
+    ∀ r ∈ Icc a b, σz r = (σr r + σt r) / 2 ∧ σr r < σt r ∧
+      vonMises (σr r) (σt r) (σz r) =
+        √3 / 2 * P * (κ r * r ^ (-(2 / n))) / wallStrength a b n κ ∧
+      (vonMises (σr r) (σt r) (σz r) / κ r) ^ n =
+        (√3 * P / (2 * wallStrength a b n κ)) ^ n / r ^ 2 ∧
+      σr r = -P + P / wallStrength a b n κ * ∫ s in a..r, κ s * s ^ (-(2 / n) - 1)
+```
+
+### C2a: `IsSteadyTube.rate_from_surface` (proved)
+
+**C2a (the creep rate at every depth from the surface).** In the steady state the hoop creep
+rate at radius `r` is `(b/r)²` times that of the outer surface, the radial rate is its negative,
+and the equivalent creep rate `√(2/3·Σ ε̇ᵢ²)` is `2/√3` times it. It equals Norton's law at the
+von Mises stress.
+
+```lean
+theorem IsSteadyTube.rate_from_surface (ha : 0 < a) (hab : a < b) (hn : 0 < n) (hP : 0 < P)
+    (hκ : ∀ r ∈ Icc a b, 0 < κ r) (hD : D.Countable)
+    (hint : IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) volume a b)
+    (h : IsSteadyTube a b n P κ D σr σt σz v) :
+    ∀ r ∈ Icc a b, v r / r = (b / r) ^ 2 * (v b / b) ∧
+      flowRate (κ r) n (σr r) (σt r) (σz r) (σr r) = -(v r / r) ∧
+      √(2 / 3 * (flowRate (κ r) n (σr r) (σt r) (σz r) (σr r) ^ 2 + (v r / r) ^ 2 + 0 ^ 2)) =
+        2 / √3 * (b / r) ^ 2 * (v b / b) ∧
+      (vonMises (σr r) (σt r) (σz r) / κ r) ^ n = 2 / √3 * (b / r) ^ 2 * (v b / b)
+```
+
+### C1a: `IsSteadyTube.axial_force` (proved)
+
+**C1a (closed ends, for any wall).** In the steady state of `IsSteadyTube` the axial force over
+`π`, `∫ 2·r·σz dr`, is `a²·P`: that of the pressure on the end caps.
+
+```lean
+theorem IsSteadyTube.axial_force (ha : 0 < a) (hab : a < b) (hn : 0 < n) (hP : 0 < P)
+    (hκ : ∀ r ∈ Icc a b, 0 < κ r) (hD : D.Countable)
+    (hint : IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) volume a b)
+    (h : IsSteadyTube a b n P κ D σr σt σz v) : ∫ r in a..b, 2 * r * σz r = a ^ 2 * P
+```
+
+### C5b: `exists_isSteadyTube` (proved)
+
+**C5b (the steady state exists).** For every positive creep strength that is continuous outside
+a countable set of interfaces, and for which `W` exists, the stresses of `C5a` satisfy all the
+equations of `IsSteadyTube`, with the velocity `v = (√3/2)·[√3·P/(2W)]ⁿ/r`.
+
+```lean
+theorem exists_isSteadyTube (ha : 0 < a) (hab : a < b) (hn : 0 < n) (hP : 0 < P)
+    (hκ : ∀ r ∈ Icc a b, 0 < κ r) (hcont : ∀ r ∈ Ioo a b \ D, ContinuousAt κ r)
+    (hmeas : StronglyMeasurable κ)
+    (hint : IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) volume a b) :
+    ∃ σr σt σz v : ℝ → ℝ, IsSteadyTube a b n P κ D σr σt σz v
 ```
