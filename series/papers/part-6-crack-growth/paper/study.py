@@ -21,7 +21,7 @@ import numpy as np
 from part1 import type_316h
 from part1.dwell import simulate_dwell
 from part2 import precarburised_tests
-from part6 import comparison, dwell
+from part6 import comparison, dwell, fracture, toughness
 from part6.comparison import (
     BULK_DUCTILITY,
     CREEP_EXPONENT,
@@ -58,6 +58,18 @@ WIDER = Crack(N, 80, 80)
 SPACED = {(n, h): Crack(n, h, max(8.0, min(40.0, 8 * h))) for n in (1.0, N) for h in HALF_SPACINGS}
 LAYERED = {x: Crack(N, 40, 40, 1 / x, STRESS_RATIO) for x in LAYER_DEPTHS + BULK_DEPTHS}
 UNEQUAL = {(h, b): Crack(N, h, 30, neighbour=b) for h in (2.0, 4.0) for b in NEIGHBOURS}
+
+# A layer as strong as measured at 550 °C, and the modulus of the same steel
+YIELD_RATIO = precarburised_tests.PROOF_STRESS_LAYER / precarburised_tests.PROOF_STRESS_AS_RECEIVED
+STRONG_DEPTHS = (1.05, 1.25, 1.5, 2.5, 4.0)
+STRONG = {x: Crack(N, 40, 40, 1 / x, YIELD_RATIO) for x in STRONG_DEPTHS}
+MODULUS, LAYER_MM = 144e3, 0.2
+STRESSES = (1 / 3, 1 / 2, 2 / 3)  # over the proof stress
+WALLS = np.geomspace(0.5, 20, 60)  # over the greatest wall for collapse
+WALL_EXAMPLES = (2.0, 4.0)
+HARDENED = 1.5  # proof stress of a bulk that has hardened in service, over the new steel
+START = 0.01  # depth of the crack at the start over the wall, for the life lost by fracture
+SHARE_DEPTHS = (1.0, 1.02, 1.05, 1.1, 1.2, 1.35, 1.5, 1.75, 2.0, 2.5, 3.0, 4.0)
 
 
 def cracks(solved: dict[Crack, Solution]) -> dict:
@@ -247,19 +259,87 @@ def interrupted_tests() -> dict:
     }
 
 
-def load_ratio() -> dict:
-    """Error of a load ratio that takes the bulk yield stress for the whole wall."""
-    strength, layer = (
-        precarburised_tests.PROOF_STRESS_LAYER / precarburised_tests.PROOF_STRESS_AS_RECEIVED,
-        0.2,
-    )
+def lost_life(critical: float, collapse: float, start: float) -> dict[str, float]:
+    """The share of the growth load up to collapse that is lost by fracture at the critical depth:
+    the two limits of statement F7, and the value for a single shallow crack."""
+    first, middle, last = (a ** (1 - Q) for a in (start, critical, collapse))
     return {
+        "logarithms": math.log(collapse / critical) / math.log(collapse / start),
+        "single": (last - middle) / (last - first),
+        "lengths": (collapse - critical) / (collapse - start),
+    }
+
+
+def fracture_results(solved: dict[Crack, Solution]) -> dict:
+    """The layer's part in K, and when fracture comes before the collapse of the ligament."""
+    bulk = precarburised_tests.PROOF_STRESS_AS_RECEIVED
+    hard = precarburised_tests.PROOF_STRESS_LAYER
+    strength = hard / bulk
+    extra = fracture.extra_depth(strength, LAYER_MM)
+    alone = solved[SINGLE[N]].driving_force
+
+    def limits(j: float) -> dict[str, float]:
+        k = fracture.toughness_from_j(j, MODULUS)
+        return {
+            "j": j,
+            "toughness": k,
+            "wall": fracture.wall_for_collapse(k, MODULUS, bulk),
+            "wall_with_layer": fracture.wall_for_collapse(k, MODULUS, bulk, extra),
+        }
+
+    def critical(wall: float, stress: float) -> float:
+        """The critical depth over the wall, for a wall given over the greatest for collapse."""
+        k = fracture.toughness_for_collapse(1.0, MODULUS, bulk)
+        return fracture.critical_depth(wall, stress * bulk, k, MODULUS, bulk) / wall
+
+    return {
+        "proof_bulk": bulk,
+        "proof_layer": hard,
         "strength_ratio": strength,
-        "layer_mm": layer,
-        "walls": [
-            {"wall_mm": wall, "excess": (strength - 1) * layer / wall}
-            for wall in (2.0, 5.0, 10.0, 25.0)
+        "modulus": MODULUS,
+        "layer_mm": LAYER_MM,
+        "extra_mm": extra,
+        "curve_at_yield": fracture.assessment_curve(1.0, MODULUS, bulk),
+        "layer_share": [
+            {"depth_over_layer": x, "share": fracture.layer_share(1 / x)} for x in SHARE_DEPTHS
         ],
+        "strong_layer": [
+            {"depth_over_layer": x, "over_bulk": solved[c].driving_force / alone}
+            for x, c in STRONG.items()
+        ],
+        "falling_stress": {str(k): fracture.falling_stress(k) for k in fracture.TUBE},
+        "measured": [row._asdict() | limits(row.j) for row in toughness.MEASURED],
+        "cautious": limits(toughness.CAUTIOUS),
+        "hardened": {
+            "factor": HARDENED,
+            "wall": fracture.wall_for_collapse(
+                fracture.toughness_from_j(toughness.CAUTIOUS, MODULUS), MODULUS, HARDENED * bulk
+            ),
+        },
+        "critical": {
+            "walls": WALLS.tolist(),
+            "stresses": list(STRESSES),
+            "depths": [[critical(float(w), s) for w in WALLS] for s in STRESSES],
+        },
+        "lost": {
+            "start": START,
+            "stress": STRESSES[1],
+            "walls": [
+                {"wall": float(w)}
+                | lost_life(critical(float(w), STRESSES[1]), 1 - STRESSES[1], START)
+                for w in WALLS
+            ],
+            "examples": [
+                {
+                    "wall": w,
+                    "depths": [critical(w, s) for s in STRESSES],
+                    **lost_life(critical(w, STRESSES[1]), 1 - STRESSES[1], START),
+                }
+                for w in WALL_EXAMPLES
+            ],
+        },
+        "arrest": fracture.toughness_for_arrest(LAYER_MM, hard),
+        "life": {"start": LAYER_MM, "critical": 5.0} | lost_life(2.5, 5.0, LAYER_MM),
     }
 
 
@@ -306,7 +386,14 @@ def study() -> dict:
     os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")  # one thread for each worker process
     problems = list(
         dict.fromkeys(
-            [*SINGLE.values(), WIDER, *SPACED.values(), *LAYERED.values(), *UNEQUAL.values()]
+            [
+                *STRONG.values(),
+                *SINGLE.values(),
+                WIDER,
+                *SPACED.values(),
+                *LAYERED.values(),
+                *UNEQUAL.values(),
+            ]
         )
     )
     with ProcessPoolExecutor(min(4, os.cpu_count() or 1)) as pool:
@@ -320,7 +407,7 @@ def study() -> dict:
         "dwell": one_dwell(),
         "layer": layer_rules(),
         "tests": interrupted_tests(),
-        "fracture": load_ratio(),
+        "fracture": fracture_results(solved),
     }
 
 

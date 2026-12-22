@@ -26,6 +26,7 @@ from scipy.sparse.linalg import splu
 Array = NDArray[np.float64]
 
 BULK_MODULUS = 1e4  # penalty on the change of volume, against a flow stress of 1
+LADDER = (1.0, 1.5, 2.0, 3.0, 4.0, 5.5, 7.5, 10.0, 14.0)  # exponents on the way to the last one
 FLOOR = 1e-7  # strain rate added in quadrature, so that the tangent stays finite
 # ε_e² = ε·SHAPE·ε for the plane strain components (xx, yy, engineering xy)
 SHAPE = np.array([[4, -2, 0], [-2, 4, 0], [0, 0, 3]]) / 9
@@ -165,8 +166,10 @@ def _solve(crack: Crack, mesh: _Mesh) -> Array:
         total = np.bincount(mesh.dofs.ravel(), force.ravel(), minlength=size)
         return energy, total, stiffness
 
-    ladder = [m for m in (1.0, 1.5, 2.0, 3.0, 4.0, 5.5, 7.5, 10.0, 14.0) if m < crack.exponent]
-    for n in [*ladder, crack.exponent]:
+    # The exponent rises in steps, each solution being the start of the next. A much stronger layer
+    # needs smaller steps.
+    steps = [1.2**i for i in range(16)] if crack.strength > 1.5 else LADDER
+    for n in [*(m for m in steps if m < crack.exponent), crack.exponent]:
         for _ in range(60):
             energy, force, stiffness = assemble(u, n, tangent=True)
             matrix = sparse.csc_matrix((stiffness.ravel(), (rows, cols)), shape=(size, size))
@@ -187,7 +190,8 @@ def _solve(crack: Crack, mesh: _Mesh) -> Array:
             if -slope < (1e-11 if n == crack.exponent else 1e-5) * energy:
                 break
         else:
-            raise RuntimeError(f"no convergence for {crack} at exponent {n}")
+            if n == crack.exponent:
+                raise RuntimeError(f"no convergence for {crack}")
     return u
 
 

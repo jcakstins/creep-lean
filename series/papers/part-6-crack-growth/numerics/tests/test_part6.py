@@ -2,6 +2,7 @@
 
 import math
 from dataclasses import replace
+from itertools import pairwise
 
 import numpy as np
 import pytest
@@ -9,7 +10,7 @@ from scipy.integrate import solve_ivp
 
 from part1 import type_316h
 from part1.dwell import simulate_dwell
-from part6 import comparison, dwell
+from part6 import comparison, dwell, fracture
 from part6.crack_fe import Crack, solve
 from part6.growth import (
     EDGE_CRACK,
@@ -121,3 +122,88 @@ def test_thick_layer_cracks_lie_on_a_straight_line_that_starts_deep():
     assert line["start"] > comparison.FIRST_DEPTH + 5 * line["start_error"]
     assert abs(line["curvature_over_error"]) < 1
     assert data.stress.max() <= 260  # no cracks in the layer from loading alone
+
+
+def test_edge_crack_under_uniform_stress() -> None:
+    assert fracture._edge_crack(2.0, 600) == pytest.approx(1.1215, rel=2e-3)
+
+
+def test_stress_of_the_layer_counts_for_less_than_its_share_of_the_depth() -> None:
+    """Statement F1 for an edge crack, and for the surface cracks in tubes of the workbook."""
+    for share in np.linspace(0.05, 0.98, 25):
+        assert fracture.layer_share(float(share)) < share
+    for depth in fracture.TUBE:
+        limit = 1.0 if depth <= 0.5 else 1.02
+        assert max(fracture.falling_stress(depth)) < limit
+
+
+@pytest.mark.parametrize("depth", [1.05, 1.5, 4.0])
+def test_extra_depth_bounds_the_flow_of_a_strong_layer(depth: float) -> None:
+    """Statement F2 is elastic. The same expression bounds J when both materials flow."""
+    strength = 2.7
+    layered = solve(Crack(N, layer=1 / depth, strength=strength)).driving_force
+    alone = solve(Crack(N)).driving_force
+    extra = fracture.extra_depth(strength, 1 / depth)
+    assert 1.0 < layered / alone < (1 + extra) ** 2
+
+
+@pytest.mark.parametrize("spacing", [math.inf, 0.42, 3.0])
+def test_share_of_life_lies_between_the_two_ratios(spacing: float) -> None:
+    """Statement F7, with the growth load of each step of depth integrated numerically."""
+    start, middle, end = 0.1, 0.6, 2.0
+
+    def load(low: float, high: float) -> float:
+        x = np.linspace(low, high, 20001)
+        y = np.array([driving_length(float(a), N, spacing) ** -Q for a in x])
+        return float(np.trapezoid(y, x))
+
+    share = load(middle, end) / load(start, end)
+    assert math.log(end / middle) / math.log(end / start) - 1e-6 < share
+    assert share < (end - middle) / (end - start) + 1e-6
+
+
+@pytest.mark.parametrize("wall", [2.0, 10.0, 40.0])
+def test_toughness_for_collapse_is_below_the_closed_bound(wall: float) -> None:
+    """Statement F8, with the largest factor of the table."""
+    modulus, proof = 144e3, 189.0
+    needed = fracture.toughness_for_collapse(wall, modulus, proof)
+    bound = 2 / (3 * math.sqrt(3)) * 1.783 * proof * math.sqrt(math.pi * wall * 1e-3)
+    assert needed < bound / fracture.assessment_curve(1.0, modulus, proof)
+
+
+def test_assessment_curve_starts_at_one_and_falls() -> None:
+    values = [fracture.assessment_curve(x, 144e3, 189.0) for x in np.linspace(0, 1, 50)]
+    assert values[0] == 1.0
+    assert all(b < a for a, b in pairwise(values))
+
+
+def test_wall_for_collapse_is_exact() -> None:
+    """Statement F9 with the factors of the table: at the limit wall the worst crack lies on the
+    curve, and the wall is in proportion to J."""
+    modulus, proof = 144e3, 189.0
+    for j in (15.0, 30.0, 395.0):
+        k = fracture.toughness_from_j(j, modulus)
+        wall = fracture.wall_for_collapse(k, modulus, proof)
+        assert fracture.toughness_for_collapse(wall, modulus, proof) == pytest.approx(k, rel=1e-6)
+        assert wall / j == pytest.approx(1.884, rel=1e-3)
+
+
+def test_fracture_never_comes_first_in_a_thinner_wall() -> None:
+    modulus, proof, wall = 144e3, 189.0, 30.0
+    k = fracture.toughness_for_collapse(wall, modulus, proof)
+    for ratio in np.linspace(0.2, 0.9, 15):
+        stress = float(ratio) * proof
+        collapse = 1 - float(ratio)
+        thin = fracture.critical_depth(0.98 * wall, stress, k, modulus, proof) / (0.98 * wall)
+        thick = fracture.critical_depth(3 * wall, stress, k, modulus, proof) / (3 * wall)
+        assert thin == pytest.approx(collapse)
+        assert thick < collapse
+
+
+def test_layer_lowers_the_limit_wall_by_a_few_extra_depths() -> None:
+    modulus, proof, extra = 144e3, 189.0, fracture.extra_depth(2.73, 0.2)
+    for j in (15.0, 30.0, 395.0):
+        k = fracture.toughness_from_j(j, modulus)
+        bare = fracture.wall_for_collapse(k, modulus, proof)
+        layered = fracture.wall_for_collapse(k, modulus, proof, extra)
+        assert 2 * extra < bare - layered < 6 * extra
