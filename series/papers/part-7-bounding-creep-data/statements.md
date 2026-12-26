@@ -5,7 +5,7 @@ and regenerate. Each entry is the statement's description and its exact Lean
 signature. Definitions that are not in this paper's `lean/` folder come from the
 earlier parts.
 
-29 of 29 numbered statements are machine-checked.
+34 of 34 numbered statements are machine-checked.
 
 ## `lean/Part7/Comparison.lean`
 
@@ -304,11 +304,11 @@ theorem oneParameter_stress_mem {wLo wHi : ℝ → ℝ} {σLo σHi cLo cHi : ι 
 
 **J1 (one run bounds every material).** Take any structure, any load history `Q` and any band
 `M`, the pairs of stress and creep rate that the material may show at each point and instant. Run
-**one** trial history of any material under the load `Q + k • P`, and bound at each point and instant
-the gap `Φ` between its stress, its creep rate and the band. Then for every history of every material
-in the band, with a creep law or without one, the displacement `P` at the end is at most that of the
-trial, less the elastic part `k * P uP` of the extra load, plus the total gap over `k`. With `-P` the
-same run type gives the lower bound.
+**one** trial history of any material under the load `Q + k • P`, and bound at each point and
+instant the gap `Φ` between its stress, its creep rate and the band. Then for every history of
+every material in the band, with a creep law or without one, the displacement `P` at the end is at
+most that of the trial, less the elastic part `k * P uP` of the extra load, plus the total gap over
+`k`. A run with `-P` gives the lower bound.
 
 ```lean
 theorem oneRun_bounds {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ → V} {T k : ℝ} {u u' : ℝ → U}
@@ -403,6 +403,85 @@ theorem splits_of_nonneg (h : IsRedistribution W R) {s : ι → ℝ} (hs : ∀ i
     (hsR : ∀ i j, i ≠ j → 0 ≤ s i * s j * R i j) :
     ∃ (g : ι → Set ι) (b : ι → ℝ), (∀ i, 0 ≤ s i * b i) ∧
       ∀ i j, (g i = g j → R i j = b i * (W j * b j)) ∧ (g i ≠ g j → R i j = 0)
+```
+
+## `lean/Part7/Tensor.lean`
+
+### K1: `Tensor.hooke_symm_coercive` (proved)
+
+**K1 (Hooke's law fits).** The isotropic compliance is symmetric, and it is positive when `E >
+0`, `ν > -1` and `(d - 1) ν < 1`: any `ν > -1` in a bar, `ν < 1` in plane stress and `ν < 1/2` in a
+solid. These are the known limits on Poisson's ratio.
+
+```lean
+theorem Tensor.hooke_symm_coercive {E ν : ℝ} (hE : 0 < E) (hν : -1 < ν) (hd : (d - 1 : ℝ) * ν < 1) :
+    (∀ a b : Tensor d, ⟪hooke E ν a, b⟫_ℝ = ⟪a, hooke E ν b⟫_ℝ) ∧
+      0 < min (1 + ν) (1 - (d - 1) * ν) / E ∧
+      ∀ a : Tensor d, min (1 + ν) (1 - (d - 1) * ν) / E * ‖a‖ ^ 2 ≤ ⟪hooke E ν a, a⟫_ℝ
+```
+
+### K3: `Tensor.gapLE_mises` (proved)
+
+**K3 (the gap of von Mises creep needs two numbers).** For a trial with the stress `σ` and a
+creep rate `r` without change of volume, the gap over all tensors is found by trying only the size
+`p` of a deviator and the size `y` of a creep rate.
+
+```lean
+theorem Tensor.gapLE_mises {lo hi : ℝ → ℝ} {σ r : Tensor 3} (hr : trace r = 0) {Φ : ℝ}
+    (h : ∀ p, 0 ≤ p → ∀ y, 0 ≤ y → y ∈ Icc (lo p) (hi p) →
+      ‖y • dev σ + p • r‖ - p * y - ⟪σ, r⟫_ℝ ≤ Φ) :
+    GapLE (misesBand lo hi) σ r Φ
+```
+
+### K4: `gapLE_reduced` (proved)
+
+**K4 (bars, beams, shells and plane stress).** Where an element sets some stress components to
+zero, let `J` put its stress into the full tensor. Its creep rates are the full ones seen through
+the adjoint of `J`, and a gap found in three dimensions holds for it unchanged.
+
+```lean
+theorem gapLE_reduced {W V : Type*} [NormedAddCommGroup W] [InnerProductSpace ℝ W]
+    [NormedAddCommGroup V] [InnerProductSpace ℝ V] {M : Set (V × V)} (J : W →ₗ[ℝ] V)
+    (J' : V →ₗ[ℝ] W) (hJ : ∀ w v, ⟪J w, v⟫_ℝ = ⟪w, J' v⟫_ℝ) {σ : W} {r : V} {Φ : ℝ}
+    (h : GapLE M (J σ) r Φ) :
+    GapLE {p : W × W | ∃ q, (J p.1, q) ∈ M ∧ p.2 = J' q} σ (J' r) Φ
+```
+
+### K2: `Solid.exists_answer` (proved)
+
+**K2 (a supported mesh answers any load).** If no displacement but zero leaves every
+integration point unstrained, then every load has displacements and stresses that balance it. So the
+elastic answer that `J1` asks for exists, in any mesh of any elements.
+
+```lean
+theorem Solid.exists_answer {ι U V : Type*} [Fintype ι] [AddCommGroup U] [Module ℝ U]
+    [FiniteDimensional ℝ U] [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+    (B : Solid ι U V) (hB : ∀ u, (∀ i, B.Y i u = 0) → u = 0) (Q : U →ₗ[ℝ] ℝ) :
+    ∃ (σ : ι → V) (u : U), B.Balances σ Q ∧ ∀ i, B.S i (σ i) = B.Y i u
+```
+
+### K5: `mesh_oneRun_bounds` (proved)
+
+**K5 (one run bounds every material in any finite element model).** Take a mesh of any elements
+in one, two or three dimensions, with Hooke's law, supports that hold it, any load history and any
+band. The displacement `P` has one stiffness number `f ≥ 0`, its elastic value under its own load,
+such that for every trial run with the extra load `k • P` and every material in the band, the
+displacement at the end is at most that of the trial, less `k * f`, plus the total gap over `k`.
+
+```lean
+theorem mesh_oneRun_bounds {ι U : Type*} [Fintype ι] [AddCommGroup U] [Module ℝ U]
+    [FiniteDimensional ℝ U] {d : ℕ} {φ E ν : ι → ℝ} {Y : ι → U →ₗ[ℝ] Tensor d}
+    (hφ : ∀ i, 0 < φ i) (hE : ∀ i, 0 < E i) (hν : ∀ i, -1 < ν i)
+    (hd : ∀ i, (d - 1 : ℝ) * ν i < 1) (hY : ∀ u, (∀ i, Y i u = 0) → u = 0) (P : U →ₗ[ℝ] ℝ) :
+    ∃ f ≥ 0, ∀ {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ → Tensor d} {T k : ℝ} {u u' : ℝ → U}
+      {σ c r σ' c' r' : ι → ℝ → Tensor d} {M : ι → ℝ → Set (Tensor d × Tensor d)}
+      {Φ : ι → ℝ → ℝ}, 0 ≤ T → 0 < k →
+      (mesh φ E ν Y hφ hE hν hd).IsHistory Q m T u σ c r →
+      (∀ i, ∀ t ∈ Ioo 0 T, (σ i t, r i t) ∈ M i t) →
+      (mesh φ E ν Y hφ hE hν hd).IsHistory (fun t => Q t + k • P) m T u' σ' c' r' →
+      (∀ i, ∀ t ∈ Ioo 0 T, GapLE (M i t) (σ' i t) (r' i t) (Φ i t)) →
+      IntegrableOn (fun t => ∑ i, φ i * Φ i t) (Icc 0 T) →
+      P (u T) ≤ P (u' T) - k * f + (∫ t in 0..T, ∑ i, φ i * Φ i t) / k
 ```
 
 ## `lean/Part7/Tube.lean`

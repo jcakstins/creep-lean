@@ -14,7 +14,9 @@ from pathlib import Path
 import numpy as np
 
 from part7.materials import Band
+from part7.one_run import OneRun
 from part7.runs import history, worst_material
+from part7.solid import DEVIATOR, plate_with_hole
 from part7.structure import Structure, bars, fixed_axis_beam, section, tube
 from part7.tube_tests import (
     HAYNES_HEAT_1,
@@ -35,6 +37,7 @@ STRUCTURES = {
 }
 DEPTH = np.linspace(-1, 1, 6)
 SHARE = np.full(6, 1 / 6)
+HOOP = (0.0025, 0.005, 0.01, 0.02, 0.04)  # extra loads on the strain at the hole
 
 
 def nominal(structure: Structure) -> np.ndarray:
@@ -139,6 +142,79 @@ def worst() -> list[dict]:
     return rows
 
 
+def one_run_on_a_section() -> list[dict]:
+    """The bound from one trial run, after a search for the trial, against all 64 mixtures."""
+    structure, rows, ends = section(DEPTH, SHARE), [], np.array([0.0, 1.0])
+    load = np.array([1.0, 0]) + (structure.modes.T * structure.weight) @ (0.2 * DEPTH)
+    times = np.linspace(0, 1, 41)
+    for factor, (face, where) in itertools.product(
+        (1.1, 1.5, 2.0), ((-1, "strain of the least stressed face"), (1, "most stressed face"))
+    ):
+        band, direction = Band(5, factor), np.array([1.0, face])
+        one = OneRun(structure, np.tile(load, (len(times), 1)), direction, band, times)
+
+        def answer(rate, one=one) -> float:
+            return one.displacement(history(structure, lambda _t: load, rate, ends)[-1])
+
+        mixtures = itertools.product((factor, 1 / factor), repeat=len(DEPTH))
+        rows.append(
+            {
+                "factor": factor,
+                "displacement": where,
+                "middle run": answer(band.scaled(np.ones(6))),
+                "fast run": answer(band.fast),
+                "worst of all 64 mixtures": max(answer(band.scaled(np.array(m))) for m in mixtures),
+                "bound": min(one.best(share * np.log(factor)) for share in (0.1, 0.4)),
+            }
+        )
+    return rows
+
+
+def one_run_on_a_solid() -> list[dict]:
+    """The same for a plate with a hole in three dimensions, with trials that follow the middle of
+    the band. The worst material is the worst of the fast and slow runs and of two mixtures: fast
+    where the extra load raises the stress, without creep and with it."""
+    solid, unit = plate_with_hole(8, 5)
+    cells, load, rows = len(solid.cells), 0.6 * unit, []
+    even, ends, times = np.ones(cells), np.array([0.0, 1.0]), np.linspace(0, 1, 31) ** 1.5
+    rest = np.zeros((cells, 6))
+    hoop = solid.strain[np.argmax(solid.stress(load, rest)[:, 1]), 1]
+    places = (("load point", unit, (0.02, 0.05, 0.1)), ("hoop strain at the hole", hoop, HOOP))
+    for factor, (where, direction, extras) in itertools.product((1.2, 2.0), places):
+        band = Band(5, factor)
+
+        def answer(multiplier: np.ndarray, band=band, direction=direction) -> float:
+            end = solid.history(load, band, multiplier, ends, 250)[-1]
+            return float(direction @ solid.displacements(load, end))
+
+        middle = solid.history(load, band, even, times, 8)[-1]
+        nudged = solid.history(load + 0.01 * direction, band, even, times, 8)[-1]
+        stress = solid.stress(load, middle)
+        effects = (
+            solid.stress(direction, rest),
+            solid.stress(load + 0.01 * direction, nudged) - stress,
+        )
+        worse = [np.sum((effect @ DEVIATOR) * stress, axis=1) > 0 for effect in effects]
+        mixtures = [np.where(up, factor, 1 / factor) for up in worse]
+        fast = answer(factor * even)
+        trials = {k: solid.history(load + k * direction, band, even, times, 8) for k in extras}
+        rows.append(
+            {
+                "factor": factor,
+                "displacement": where,
+                "cells": cells,
+                "middle run": float(direction @ solid.displacements(load, middle)),
+                "fast run": fast,
+                "worst found": max(fast, answer(even / factor), *map(answer, mixtures)),
+                "bound": min(
+                    solid.bound(load, direction, band, times, k, trial)
+                    for k, trial in trials.items()
+                ),
+            }
+        )
+    return rows
+
+
 def band_as_dict(band: CreepBand) -> dict:
     return {"exponent": band.exponent, "times the fit": [band.low, band.high]}
 
@@ -234,6 +310,8 @@ def study() -> dict:
         "sections": sections(),
         "three fibres": three_fibres(),
         "worst material": worst(),
+        "one run on a section": one_run_on_a_section(),
+        "one run on a solid": one_run_on_a_solid(),
         "published tests": published_tests(),
     }
 

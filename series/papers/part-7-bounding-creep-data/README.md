@@ -1,7 +1,8 @@
 # Part VII: When is bounding creep data safe?
 
 **Question.** Creep data scatter. A common way to allow for it is to run the structure with the slowest and
-the fastest data. When do those two runs bound every material in between, and when do they not?
+the fastest data. When do those two runs bound every material in between, and when do they not? Where they do
+not, what does?
 
 **Model.** A structure is reduced to points $i$, each with one stress $\sigma_i$ and one creep strain $c_i$.
 The stresses follow from the load and from the creep strains through the elastic stiffness:
@@ -32,6 +33,8 @@ can be read and rerun, and computed. Where published tests exist, it is compared
 | Nothing else is bounded by two runs | C, D | none, a matrix argument | 300 random structures | |
 | A section that stretches and bends; three fibres | E | `section.py` | creep exponents 1, 5 and 10 | none yet |
 | Any finite element model has a redistribution matrix | I | `one_displacement.py` | a solid of six tetrahedra | |
+| One run bounds every material, in any structure | J | `one_run.py` | a section and a plate with a hole in three dimensions | none yet |
+| The same for any finite element model: Hooke's law, any mesh, von Mises creep | K | `one_run.py`, Hooke's law only | the plate, 240 tetrahedra | none yet |
 | Life, competing mechanisms and rejection by a test | F | none, no equation | | tubes of two alloys |
 
 ## Key results
@@ -138,13 +141,64 @@ What this shows, and what it does not:
 the tests is H1, H4 and H6 in Lean; it reproduces the strains and stresses that the reports give. The comparison is
 computed in `paper/study.py`.
 
+### 6. One run bounds every material, in any structure
+
+Two runs fail for most structures. One run of another kind does not. Choose a displacement $P(u)$, for example
+that of a loaded point. Run the model once, with any material, under its load plus a small extra load $k$ on that
+displacement. At each integration point and instant measure the **gap** between that run and the band:
+
+```math
+\Phi = \max_{(x,\,y)\ \text{in the band}} (\hat\sigma - x) : (y - \hat r)
+```
+
+where $\hat\sigma$ and $\hat r$ are the stress and the creep rate of the run, and $x$ and $y$ a stress and a creep rate
+that the band allows together. Then for **every** material in the band, with a creep law or without one, under
+loads that may vary and reverse,
+
+```math
+P(u) \le P(\hat u) - k f + \frac{1}{k} \int_0^T\!\int_V \Phi \,dV\,dt
+```
+
+with $f$ the elastic value of $P$ under its own unit load. The same with $-P$ gives a lower bound.
+
+- **Any element.** It holds for any mesh in one, two or three dimensions, with Hooke's law and its own material at
+  each integration point (K1, K2, K5). The element enters only through its strain-displacement matrix.
+- **Von Mises creep.** The gap over all tensors needs a search over two numbers only (K3). Bars, beams, shells and
+  plane stress, which set some stresses to zero, take over the gap of three dimensions (K4).
+- **Time steps cost no rigour.** With a constant rate over each step, the gap at its ends is enough (J3).
+- **It cannot be improved in general.** For one bar in linear creep the bound is exact, for a whole band
+  (`one_run.py`, steps 7 and 8).
+- **Any trial gives a bound**, so a search for the best trial may stop at any time and is still safe.
+
+How close it is, for exponent 5 and data within a factor of 2 either way. The worst material found is a material
+that exists, so the truth lies between the last two columns:
+
+| Structure | Displacement | Fast run | Worst material found | Bound |
+|---|---|---|---|---|
+| section of six fibres | strain, most stressed face | 5.50 | 5.67 | 5.71 |
+| the same | strain, least stressed face | 1.23 | 1.80 | 1.92 |
+| plate with a hole, 240 tetrahedra | loaded edge | 5.43 | 5.43 | 5.59 |
+| the same | hoop strain at the hole | 5.87 | 6.50 | 9.30 |
+
+The trial was searched for in the section only. In the plate it follows the middle of the band.
+
+**Evidence.** Proved in Lean (J1 to J3, K1 to K5). In the tests no material passed its bound: mixtures of fast and slow and
+materials without a law, under steady and reversing load, and mixtures in a solid.
+
 ## Limits
+
+- **The bound of result 6 is for the finite element model**, not for the body that the mesh stands for: the error of
+  the mesh comes on top. It needs small strains, linear elasticity, integration weights that are positive, and
+  loads that do not follow the displacements. Contact, buckling and large strains are outside. So is hourglass
+  stiffness that is added to an element.
+- **It bounds displacements, and strains that the displacements give**, not the stress or the damage at a point.
+- **The gap is a maximum found by a search**, accurate to rounding but not itself checked in Lean.
 
 - **Stress is not bounded usefully.** The two runs also bound the stress (B3), but far too widely: in the beam under
   steady load they allow -17 to 19 where the materials computed gave 0.98 to 1.18. Damage that depends on
   stress, such as a time fraction or the growth of cavities, needs another theorem.
-- **One stress at each point.** I1 gives the equations of a solid in three dimensions, but the bounds and the test
-  of result 2 are proved only where the creep at a point depends on one stress. The incompressible tube is
+- **One stress at each point, for two runs.** The bounds of result 1 and the test of result 2 are proved only where
+  the creep at a point depends on one stress. Result 6 has no such limit. The incompressible tube is
   covered, because its strains have one shape.
 - **The tube tests are a coarse check.** Only the strain at failure was measured, so rates are averages over the
   whole life, for the sheet as well. The theorem needs the band at every instant. Strains reach 8 % at the outside,
@@ -154,7 +208,7 @@ computed in `paper/study.py`.
   with creep data for the same material.
 - Small strains and linear elasticity. The band must hold at the current stress, with curves that do not
   decrease with stress.
-- The search for the worst material finds a material that exists. It is not an upper bound.
+- The search for the worst material finds a material that exists. It is not an upper bound. Result 6 is.
 - **Whether the results are new is not settled.** Known before, and to be cited:
   - the comparison of cooperative systems is classical (Kamke, Müller);
   - Edelstein and Reichel (1980), *International Journal of Solids and Structures* 16, 107–118, give one equation for
@@ -162,21 +216,27 @@ computed in `paper/study.py`.
   - Lone et al. (2026), [arXiv:2610.07151](https://arxiv.org/abs/2610.07151), put a set of material laws in place of one
     and bound the energy of a load step, without creep and without bounds on the strains.
 
+  For result 6 the two ideas behind it are known, each for one known law:
+  - a small extra load that brings out one displacement: the creep bounds of Martin, Leckie and Ponter (1960s and
+    1970s), still to be read in full;
+  - an error measured by how far a run misses the law: Ladevèze (2006), *Comptes Rendus Mécanique* 334, 399–407,
+    bounds the numerical error of finite elements for one known law of (visco)plasticity.
+
+  A set of laws in place of one is what result 6 adds. No source read does that for creep.
+
   A review by [Boyle (2013)](https://strathprints.strath.ac.uk/47995/1/Boyle_JT_Pure_The_role_of_uncertainty_in_creep_mechanics_Jul_2013.pdf)
   found three serious attempts to follow creep scatter through a structure, all by probability. No source read
   says when two runs bound every material. Likely sources not read: Reichel and Edelstein (1980), the same journal, 16,
   41–59, on damage; Edelstein (1991), in *Creep in Structures*; Elishakoff, Elisseeff and Glegg (1994), *AIAA Journal*
   32, 843–849, on the worst case over material scatter.
 
-## Open: three dimensions and more tests
+## Open
 
 Nothing in this section is proved.
 
-- **The worst material by an adjoint run.** Result 2 rules out "fast everywhere" for most structures. The
-  replacement is fast at some points and slow at others, and an adjoint run, one linear run backwards in time,
-  says which. For the section of six fibres this found a material at least as bad as the worst of all 64 mixtures
-  of fast and slow, to within 0.1 %. The method does not use that the stress is one number, so it can be tried in
-  three dimensions. A proved upper bound to go with it is missing.
+- **A closer bound at a notch.** A search for the trial, as in the section, should bring down the bound at the hole.
+- **How close the bound can get.** For a narrow band it stayed about 12 % of the effect of the scatter above the
+  worst material, in one strain of the section. Whether that is the search or the bound itself is not known.
 - **More tests.** NASA's reports on tubes of Inconel 702 and René 41 have sheet data too, and both say that sheet does
   not predict the tubes. They can be split into creep rate and failure strain in the same way.
 

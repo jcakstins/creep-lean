@@ -10,6 +10,7 @@ public import Part7.Continuum
 public import Part7.Tube
 public import Part7.FiniteElement
 public import Part7.OneRun
+public import Part7.Tensor
 
 /-!
 # Part VII: When is bounding creep data safe?
@@ -29,4 +30,5 @@ with Part II, `family_le_of_max_nonincreasing`, is copied.
 | `Tube` | a thick tube under pressure, from its equations (H) |
 | `FiniteElement` | the redistribution matrix of any finite element model (I) |
 | `OneRun` | one run bounds every material, in any structure (J) |
+| `Tensor` | stress tensors, Hooke's law and von Mises creep in any finite element model (K) |
 -/

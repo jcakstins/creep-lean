@@ -9,18 +9,17 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # One run bounds every material
 
 Two runs bound every material only in structures with one displacement (`D4`). Here one run bounds
-a displacement of **any** structure, for every material in a band. The stress at a point is a vector
-in an inner product space, so solids in three dimensions are included. The run carries a small extra
-load on the displacement in question, and its material is free: it need not lie in the band and need
-not follow a creep law. How far its stress and creep rate are from the band is measured at each point
-by a gap, the Fitzpatrick function of the band less the power `⟪σ, r⟫`.
+a displacement of **any** structure, for every material in a band. The stress at a point is a
+vector in an inner product space, so solids in three dimensions are included. The run carries a
+small extra load on the displacement in question, and its material is free: it need not lie in the
+band and need not follow a creep law. How far its stress and creep rate are from the band is
+measured at each point by a gap, the Fitzpatrick function of the band less the power `⟪σ, r⟫`.
 
 | Part | Content |
 |---|---|
 | J | one run and its gap bound a displacement of any structure for every material in the band |
 
-Status: every statement here is **proved** (no `sorry`).
--/
+Status: every statement here is **proved** (no `sorry`). -/
 
 @[expose] public section
 
@@ -34,17 +33,17 @@ variable {ι U V : Type*} [Fintype ι] [AddCommGroup U] [Module ℝ U] [NormedAd
 
 /-- **An elastic structure of points.** Point `i` has the share `φ i` of the volume, the elastic
 compliance `S i` and the strain `Y i u` under the displacements `u`. The compliance is symmetric and
-no smaller than `s > 0`. -/
+no smaller than `s i > 0`. -/
 structure Solid (ι U V : Type*) [AddCommGroup U] [Module ℝ U] [NormedAddCommGroup V]
     [InnerProductSpace ℝ V] where
   φ : ι → ℝ
   S : ι → V →ₗ[ℝ] V
   Y : ι → U →ₗ[ℝ] V
-  s : ℝ
+  s : ι → ℝ
   φ_pos : ∀ i, 0 < φ i
-  s_pos : 0 < s
+  s_pos : ∀ i, 0 < s i
   symm : ∀ i x y, ⟪S i x, y⟫_ℝ = ⟪x, S i y⟫_ℝ
-  coercive : ∀ i x, s * ‖x‖ ^ 2 ≤ ⟪S i x, x⟫_ℝ
+  coercive : ∀ i x, s i * ‖x‖ ^ 2 ≤ ⟪S i x, x⟫_ℝ
 
 /-- The stresses `σ` balance the load `Q`: the principle of virtual work. -/
 def Solid.Balances (B : Solid ι U V) (σ : ι → V) (Q : U →ₗ[ℝ] ℝ) : Prop :=
@@ -105,7 +104,7 @@ theorem Solid.energy_sub {x x' e e' : ι → V} {v v' : U} {k : ℝ} (hx : B.Bal
 /-- The energy is never negative. -/
 theorem Solid.energy_nonneg (B : Solid ι U V) (x : ι → V) : 0 ≤ B.energy x := by
   refine div_nonneg (Finset.sum_nonneg fun i _ => mul_nonneg (B.φ_pos i).le ?_) (by norm_num)
-  exact (mul_nonneg B.s_pos.le (sq_nonneg _)).trans (B.coercive i _)
+  exact (mul_nonneg (B.s_pos i).le (sq_nonneg _)).trans (B.coercive i _)
 
 /-- Stresses that balance `k` times the load `P` store at least the energy of the elastic stresses
 under that load. -/
@@ -138,35 +137,47 @@ theorem Solid.energy_ge {x σP : ι → V} {uP : U} {k : ℝ} (hx : B.Balances x
 theorem Solid.stress_sub_le {x x' e e' : ι → V} {v v' : U} {k : ℝ} (hx : B.Balances x (k • P))
     (hx' : B.Balances x' (k • P)) (hv : ∀ i, B.S i (x i) + e i = B.Y i v)
     (hv' : ∀ i, B.S i (x' i) + e' i = B.Y i v') (i : ι) :
-    B.φ i * (B.s * ‖x' i - x i‖) ^ 2 ≤ ∑ j, B.φ j * ‖e' j - e j‖ ^ 2 := by
+    B.φ i * B.s i * ‖x' i - x i‖ ^ 2 ≤ ∑ j, B.φ j / B.s j * ‖e' j - e j‖ ^ 2 := by
   have h1 : ∑ j, B.φ j * ⟪x' j - x j, B.S j (x' j - x j) + (e' j - e j)⟫_ℝ = 0 := by
     have h2 : ∀ j, B.S j (x' j - x j) + (e' j - e j) = B.Y j (v' - v) := fun j => by
       rw [map_sub, map_sub, ← hv, ← hv']
       abel
     simp only [h2, inner_sub_left, mul_sub, Finset.sum_sub_distrib]
     rw [hx' (v' - v), hx (v' - v), sub_self]
-  have h3 : ∀ j, B.φ j * (B.s * ‖x' j - x j‖) ^ 2 ≤ B.φ j * ‖e' j - e j‖ ^ 2 +
-      2 * B.s * (B.φ j * ⟪x' j - x j, B.S j (x' j - x j) + (e' j - e j)⟫_ℝ) := by
+  have h3 : ∀ j, B.φ j * B.s j * ‖x' j - x j‖ ^ 2 ≤ B.φ j / B.s j * ‖e' j - e j‖ ^ 2 +
+      2 * (B.φ j * ⟪x' j - x j, B.S j (x' j - x j) + (e' j - e j)⟫_ℝ) := by
     intro j
     have h4 := B.coercive j (x' j - x j)
     have h5 := abs_le.1 (abs_real_inner_le_norm (x' j - x j) (e' j - e j))
     have h6 : ⟪x' j - x j, B.S j (x' j - x j)⟫_ℝ = ⟪B.S j (x' j - x j), x' j - x j⟫_ℝ :=
       real_inner_comm _ _
-    rw [inner_add_right, h6]
-    have h7 := B.s_pos
-    have h8 : (B.s * ‖x' j - x j‖) ^ 2 ≤ ‖e' j - e j‖ ^ 2 +
-        2 * B.s * (⟪B.S j (x' j - x j), x' j - x j⟫_ℝ + ⟪x' j - x j, e' j - e j⟫_ℝ) := by
-      nlinarith [sq_nonneg (B.s * ‖x' j - x j‖ - ‖e' j - e j‖), mul_le_mul_of_nonneg_left h4 h7.le,
-        mul_le_mul_of_nonneg_left h5.1 h7.le]
-    nlinarith [mul_le_mul_of_nonneg_left h8 (B.φ_pos j).le]
-  calc B.φ i * (B.s * ‖x' i - x i‖) ^ 2
-      ≤ ∑ j, B.φ j * (B.s * ‖x' j - x j‖) ^ 2 :=
-        Finset.single_le_sum (f := fun j => B.φ j * (B.s * ‖x' j - x j‖) ^ 2)
-          (fun j _ => mul_nonneg (B.φ_pos j).le (sq_nonneg _)) (Finset.mem_univ i)
-    _ ≤ ∑ j, (B.φ j * ‖e' j - e j‖ ^ 2 +
-          2 * B.s * (B.φ j * ⟪x' j - x j, B.S j (x' j - x j) + (e' j - e j)⟫_ℝ)) :=
+    have h7 := B.s_pos j
+    have h8 : 2 * (‖x' j - x j‖ * ‖e' j - e j‖) ≤
+        B.s j * ‖x' j - x j‖ ^ 2 + ‖e' j - e j‖ ^ 2 / B.s j := by
+      have h9 : B.s j * ‖x' j - x j‖ ^ 2 + ‖e' j - e j‖ ^ 2 / B.s j -
+          2 * (‖x' j - x j‖ * ‖e' j - e j‖) =
+            (B.s j * ‖x' j - x j‖ - ‖e' j - e j‖) ^ 2 / B.s j := by
+        field_simp
+        ring
+      linarith [div_nonneg (sq_nonneg (B.s j * ‖x' j - x j‖ - ‖e' j - e j‖)) h7.le]
+    have h10 : B.s j * ‖x' j - x j‖ ^ 2 ≤ ‖e' j - e j‖ ^ 2 / B.s j +
+        2 * ⟪x' j - x j, B.S j (x' j - x j) + (e' j - e j)⟫_ℝ := by
+      rw [inner_add_right, h6]
+      linarith [h5.1]
+    calc _ = B.φ j * (B.s j * ‖x' j - x j‖ ^ 2) := by ring
+      _ ≤ B.φ j * (‖e' j - e j‖ ^ 2 / B.s j +
+          2 * ⟪x' j - x j, B.S j (x' j - x j) + (e' j - e j)⟫_ℝ) :=
+        mul_le_mul_of_nonneg_left h10 (B.φ_pos j).le
+      _ = _ := by ring
+  calc B.φ i * B.s i * ‖x' i - x i‖ ^ 2
+      ≤ ∑ j, B.φ j * B.s j * ‖x' j - x j‖ ^ 2 :=
+        Finset.single_le_sum (f := fun j => B.φ j * B.s j * ‖x' j - x j‖ ^ 2)
+          (fun j _ => mul_nonneg (mul_pos (B.φ_pos j) (B.s_pos j)).le (sq_nonneg _))
+          (Finset.mem_univ i)
+    _ ≤ ∑ j, (B.φ j / B.s j * ‖e' j - e j‖ ^ 2 +
+          2 * (B.φ j * ⟪x' j - x j, B.S j (x' j - x j) + (e' j - e j)⟫_ℝ)) :=
         Finset.sum_le_sum fun j _ => h3 j
-    _ = ∑ j, B.φ j * ‖e' j - e j‖ ^ 2 := by
+    _ = ∑ j, B.φ j / B.s j * ‖e' j - e j‖ ^ 2 := by
         rw [Finset.sum_add_distrib, ← Finset.mul_sum, h1, mul_zero, add_zero]
 
 /-- Stresses that balance a fixed load move continuously when the creep strains do. -/
@@ -175,22 +186,20 @@ theorem Solid.continuousOn_stress {x e : ι → ℝ → V} {v : ℝ → U} {k : 
     (hv : ∀ i, ∀ t ∈ I, B.S i (x i t) + e i t = B.Y i (v t))
     (he : ∀ i, ContinuousOn (e i) I) (i : ι) : ContinuousOn (x i) I := by
   intro t ht
-  have h1 : Tendsto (fun z => ∑ j, B.φ j * ‖e j z - e j t‖ ^ 2) (𝓝[I] t) (𝓝 0) := by
-    have h2 : Tendsto (fun z => ∑ j, B.φ j * ‖e j z - e j t‖ ^ 2) (𝓝[I] t)
-        (𝓝 (∑ j, B.φ j * ‖e j t - e j t‖ ^ 2)) :=
+  have h1 : Tendsto (fun z => ∑ j, B.φ j / B.s j * ‖e j z - e j t‖ ^ 2) (𝓝[I] t) (𝓝 0) := by
+    have h2 : Tendsto (fun z => ∑ j, B.φ j / B.s j * ‖e j z - e j t‖ ^ 2) (𝓝[I] t)
+        (𝓝 (∑ j, B.φ j / B.s j * ‖e j t - e j t‖ ^ 2)) :=
       tendsto_finsetSum _ fun j _ => (((he j t ht).sub_const (e j t)).norm.pow 2).const_mul _
     simpa using h2
   have h3 : Tendsto (fun z => ‖x i z - x i t‖ ^ 2) (𝓝[I] t) (𝓝 0) := by
-    have h4 : 0 < B.φ i * B.s ^ 2 := mul_pos (B.φ_pos i) (pow_pos B.s_pos 2)
-    have h5 := h1.div_const (B.φ i * B.s ^ 2)
+    have h4 : 0 < B.φ i * B.s i := mul_pos (B.φ_pos i) (B.s_pos i)
+    have h5 := h1.div_const (B.φ i * B.s i)
     rw [zero_div] at h5
     refine squeeze_zero' (Eventually.of_forall fun _ => sq_nonneg _) ?_ h5
     filter_upwards [self_mem_nhdsWithin] with z hz
     rw [le_div_iff₀ h4]
     have h6 := B.stress_sub_le (hx t ht) (hx z hz) (fun j => hv j t ht) (fun j => hv j z hz) i
-    calc ‖x i z - x i t‖ ^ 2 * (B.φ i * B.s ^ 2)
-        = B.φ i * (B.s * ‖x i z - x i t‖) ^ 2 := by ring
-      _ ≤ _ := h6
+    rwa [mul_comm]
   refine tendsto_iff_norm_sub_tendsto_zero.2 ?_
   have h7 := h3.sqrt
   simpa [Real.sqrt_sq (norm_nonneg _)] using h7
@@ -206,11 +215,11 @@ theorem hasDerivWithinAt_inner_of_eq_zero {a b : ℝ → V} {b' : V} {t : ℝ}
 
 /-- **J1 (one run bounds every material).** Take any structure, any load history `Q` and any band
 `M`, the pairs of stress and creep rate that the material may show at each point and instant. Run
-**one** trial history of any material under the load `Q + k • P`, and bound at each point and instant
-the gap `Φ` between its stress, its creep rate and the band. Then for every history of every material
-in the band, with a creep law or without one, the displacement `P` at the end is at most that of the
-trial, less the elastic part `k * P uP` of the extra load, plus the total gap over `k`. With `-P` the
-same run type gives the lower bound. -/
+**one** trial history of any material under the load `Q + k • P`, and bound at each point and
+instant the gap `Φ` between its stress, its creep rate and the band. Then for every history of
+every material in the band, with a creep law or without one, the displacement `P` at the end is at
+most that of the trial, less the elastic part `k * P uP` of the extra load, plus the total gap over
+`k`. A run with `-P` gives the lower bound. -/
 theorem oneRun_bounds {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ → V} {T k : ℝ} {u u' : ℝ → U}
     {σ c r σ' c' r' : ι → ℝ → V} {M : ι → ℝ → Set (V × V)} {Φ : ι → ℝ → ℝ} {σP : ι → V} {uP : U}
     (hT : 0 ≤ T) (hk : 0 < k) (hP : B.Balances σP P) (hPc : ∀ i, B.S i (σP i) = B.Y i uP)

@@ -1,0 +1,243 @@
+module
+
+public import Part7.OneRun
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+
+/-!
+# Stress tensors, Hooke's law and von Mises creep in any finite element
+
+`J1` asks of a structure only what it needs: strains that are linear in the displacements, a
+compliance and positive weights. Here a real finite element model is shown to meet that. The stress
+is a tensor with `d × d` components, `d = 1, 2, 3`, whose product is the power `∑ σ_ij ε_ij`.
+
+| Part | Content |
+|---|---|
+| K | Hooke's law, the answer of a supported mesh to a load, and the gap of von Mises creep |
+
+Status: every statement here is **proved** (no `sorry`). -/
+
+@[expose] public section
+
+open Set Module
+open scoped InnerProductSpace
+
+namespace Part7
+
+variable {d : ℕ}
+
+/-- A second-order tensor in `d` dimensions. Its inner product is the double contraction
+`∑ i j, a (i, j) * b (i, j)`, the power of a stress on a strain rate. -/
+abbrev Tensor (d : ℕ) := EuclideanSpace ℝ (Fin d × Fin d)
+
+/-- The unit tensor. -/
+noncomputable def Tensor.one : Tensor d := WithLp.toLp 2 fun p => if p.1 = p.2 then 1 else 0
+
+/-- The trace: three times the mean stress in three dimensions. -/
+noncomputable def Tensor.trace : Tensor d →ₗ[ℝ] ℝ where
+  toFun a := ∑ i, a (i, i)
+  map_add' a b := by simp [Finset.sum_add_distrib]
+  map_smul' k a := by simp [Finset.mul_sum]
+
+theorem Tensor.inner_eq (a b : Tensor d) : ⟪a, b⟫_ℝ = ∑ i, ∑ j, a (i, j) * b (i, j) := by
+  rw [PiLp.inner_apply, Fintype.sum_prod_type]
+  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by simp [mul_comm]
+
+theorem Tensor.inner_one (a : Tensor d) : ⟪a, one⟫_ℝ = trace a := by
+  simp [inner_eq, one, trace]
+
+/-- The mean stress is limited by the size of the stress. -/
+theorem Tensor.sq_trace_le (a : Tensor d) : trace a ^ 2 ≤ d * ‖a‖ ^ 2 := by
+  have h1 : ‖(one : Tensor d)‖ ^ 2 = d := by
+    rw [← real_inner_self_eq_norm_sq, inner_one]
+    simp [one, trace]
+  have h2 := abs_real_inner_le_norm a one
+  rw [inner_one] at h2
+  calc trace a ^ 2 = |trace a| ^ 2 := (sq_abs _).symm
+    _ ≤ (‖a‖ * ‖(one : Tensor d)‖) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) h2 2
+    _ = d * ‖a‖ ^ 2 := by rw [mul_pow, h1, mul_comm]
+
+/-- **Hooke's law** for an isotropic material with the modulus `E` and Poisson's ratio `ν`: the
+elastic strain `((1 + ν) σ - ν tr(σ) 1) / E`. With `d = 1` it is a bar, with `d = 2` plane stress
+and with `d = 3` a solid. Plane strain and axial symmetry are solids whose meshes have fewer
+displacements. -/
+noncomputable def Tensor.hooke (E ν : ℝ) : Tensor d →ₗ[ℝ] Tensor d :=
+  ((1 + ν) / E) • LinearMap.id - (ν / E) • trace.smulRight one
+
+theorem Tensor.hooke_apply (E ν : ℝ) (a : Tensor d) :
+    hooke E ν a = ((1 + ν) / E) • a - (ν / E) • trace a • one := by
+  simp [hooke]
+
+/-- **K1 (Hooke's law fits).** The isotropic compliance is symmetric, and it is positive when `E >
+0`, `ν > -1` and `(d - 1) ν < 1`: any `ν > -1` in a bar, `ν < 1` in plane stress and `ν < 1/2` in a
+solid. These are the known limits on Poisson's ratio. -/
+theorem Tensor.hooke_symm_coercive {E ν : ℝ} (hE : 0 < E) (hν : -1 < ν) (hd : (d - 1 : ℝ) * ν < 1) :
+    (∀ a b : Tensor d, ⟪hooke E ν a, b⟫_ℝ = ⟪a, hooke E ν b⟫_ℝ) ∧
+      0 < min (1 + ν) (1 - (d - 1) * ν) / E ∧
+      ∀ a : Tensor d, min (1 + ν) (1 - (d - 1) * ν) / E * ‖a‖ ^ 2 ≤ ⟪hooke E ν a, a⟫_ℝ := by
+  refine ⟨fun a b => ?_, div_pos (lt_min (by linarith) (by linarith)) hE, fun a => ?_⟩
+  · have h1 : ⟪one, b⟫_ℝ = trace b := by rw [real_inner_comm, inner_one]
+    simp only [hooke_apply, inner_sub_left, inner_sub_right, real_inner_smul_left,
+      real_inner_smul_right, inner_one, h1]
+    ring
+  · have h1 : ⟪one, a⟫_ℝ = trace a := by rw [real_inner_comm, inner_one]
+    simp only [hooke_apply, inner_sub_left, real_inner_smul_left, h1, real_inner_self_eq_norm_sq]
+    have h2 := sq_trace_le a
+    have h3 : min (1 + ν) (1 - (d - 1) * ν) * ‖a‖ ^ 2 ≤ (1 + ν) * ‖a‖ ^ 2 - ν * trace a ^ 2 := by
+      rcases le_total 0 ν with h | h
+      · nlinarith [mul_le_mul_of_nonneg_right (min_le_right (1 + ν) (1 - (d - 1) * ν))
+          (sq_nonneg ‖a‖), mul_le_mul_of_nonneg_left h2 h]
+      · nlinarith [mul_le_mul_of_nonneg_right (min_le_left (1 + ν) (1 - (d - 1) * ν))
+          (sq_nonneg ‖a‖), mul_nonneg (neg_nonneg.2 h) (sq_nonneg (trace a))]
+    calc _ = min (1 + ν) (1 - (d - 1) * ν) * ‖a‖ ^ 2 / E := by ring
+      _ ≤ ((1 + ν) * ‖a‖ ^ 2 - ν * trace a ^ 2) / E := div_le_div_of_nonneg_right h3 hE.le
+      _ = _ := by ring
+
+/-- The deviator of a stress in three dimensions: the part that makes metals creep. -/
+noncomputable def Tensor.dev (a : Tensor 3) : Tensor 3 := a - (trace a / 3) • one
+
+/-- A rate without change of volume does no work on the mean stress. -/
+theorem Tensor.inner_dev {a r : Tensor 3} (hr : trace r = 0) : ⟪dev a, r⟫_ℝ = ⟪a, r⟫_ℝ := by
+  have h1 : ⟪one, r⟫_ℝ = 0 := by rw [real_inner_comm, inner_one, hr]
+  rw [dev, inner_sub_left, real_inner_smul_left, h1, mul_zero, sub_zero]
+
+/-- **A band of von Mises materials.** The creep rate `q` changes no volume, has the direction of
+the deviator of the stress `x`, and has a size that the material may choose between `lo` and `hi`
+of the size of the deviator. `‖dev x‖` is `√(2/3)` times the von Mises stress, and `‖q‖` is
+`√(3/2)` times the equivalent creep rate. -/
+def Tensor.misesBand (lo hi : ℝ → ℝ) : Set (Tensor 3 × Tensor 3) :=
+  {p | trace p.2 = 0 ∧ ‖p.2‖ ∈ Icc (lo ‖dev p.1‖) (hi ‖dev p.1‖) ∧
+    ‖p.2‖ • dev p.1 = ‖dev p.1‖ • p.2}
+
+/-- **K3 (the gap of von Mises creep needs two numbers).** For a trial with the stress `σ` and a
+creep rate `r` without change of volume, the gap over all tensors is found by trying only the size
+`p` of a deviator and the size `y` of a creep rate. -/
+theorem Tensor.gapLE_mises {lo hi : ℝ → ℝ} {σ r : Tensor 3} (hr : trace r = 0) {Φ : ℝ}
+    (h : ∀ p, 0 ≤ p → ∀ y, 0 ≤ y → y ∈ Icc (lo p) (hi p) →
+      ‖y • dev σ + p • r‖ - p * y - ⟪σ, r⟫_ℝ ≤ Φ) :
+    GapLE (misesBand lo hi) σ r Φ := by
+  rintro ⟨x, q⟩ ⟨hq, hy, hdir⟩
+  simp only at hq hy hdir ⊢
+  have h1 := h _ (norm_nonneg (dev x)) _ (norm_nonneg q) hy
+  have h2 : ⟪dev x, q⟫_ℝ = ‖dev x‖ * ‖q‖ := inner_eq_norm_mul_iff_real.2 hdir
+  have h3 : ⟪σ - x, q - r⟫_ℝ = ⟪dev σ, q⟫_ℝ + ⟪dev x, r⟫_ℝ - ⟪dev x, q⟫_ℝ - ⟪σ, r⟫_ℝ := by
+    rw [inner_dev hq, inner_dev hr, inner_dev hq]
+    simp only [inner_sub_left, inner_sub_right]
+    ring
+  have h4 : ⟪dev σ, q⟫_ℝ + ⟪dev x, r⟫_ℝ ≤ ‖‖q‖ • dev σ + ‖dev x‖ • r‖ := by
+    rcases (norm_nonneg (dev x)).eq_or_lt with h0 | hpos
+    · have h5 : dev x = 0 := norm_eq_zero.1 h0.symm
+      rw [h5, inner_zero_left, norm_zero, zero_smul, add_zero, add_zero, norm_smul, norm_norm,
+        mul_comm]
+      exact real_inner_le_norm _ _
+    · have h5 := real_inner_le_norm (‖q‖ • dev σ + ‖dev x‖ • r) (dev x)
+      have h6 : ‖q‖ * ⟪dev σ, dev x⟫_ℝ = ‖dev x‖ * ⟪dev σ, q⟫_ℝ := by
+        rw [← real_inner_smul_right, ← real_inner_smul_right, hdir]
+      rw [inner_add_left, real_inner_smul_left, real_inner_smul_left, h6,
+        real_inner_comm (dev x) r, ← mul_add, mul_comm] at h5
+      exact le_of_mul_le_mul_right h5 hpos
+  rw [h3, h2]
+  linarith
+
+/-- **K4 (bars, beams, shells and plane stress).** Where an element sets some stress components to
+zero, let `J` put its stress into the full tensor. Its creep rates are the full ones seen through
+the adjoint of `J`, and a gap found in three dimensions holds for it unchanged. -/
+theorem gapLE_reduced {W V : Type*} [NormedAddCommGroup W] [InnerProductSpace ℝ W]
+    [NormedAddCommGroup V] [InnerProductSpace ℝ V] {M : Set (V × V)} (J : W →ₗ[ℝ] V)
+    (J' : V →ₗ[ℝ] W) (hJ : ∀ w v, ⟪J w, v⟫_ℝ = ⟪w, J' v⟫_ℝ) {σ : W} {r : V} {Φ : ℝ}
+    (h : GapLE M (J σ) r Φ) :
+    GapLE {p : W × W | ∃ q, (J p.1, q) ∈ M ∧ p.2 = J' q} σ (J' r) Φ := by
+  rintro ⟨x, _⟩ ⟨q, hq, rfl⟩
+  simp only at hq ⊢
+  rw [← map_sub, ← hJ, map_sub]
+  exact h _ hq
+
+/-- **K2 (a supported mesh answers any load).** If no displacement but zero leaves every
+integration point unstrained, then every load has displacements and stresses that balance it. So the
+elastic answer that `J1` asks for exists, in any mesh of any elements. -/
+theorem Solid.exists_answer {ι U V : Type*} [Fintype ι] [AddCommGroup U] [Module ℝ U]
+    [FiniteDimensional ℝ U] [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+    (B : Solid ι U V) (hB : ∀ u, (∀ i, B.Y i u = 0) → u = 0) (Q : U →ₗ[ℝ] ℝ) :
+    ∃ (σ : ι → V) (u : U), B.Balances σ Q ∧ ∀ i, B.S i (σ i) = B.Y i u := by
+  -- the compliance can be inverted at every point
+  have hinj : ∀ i, Function.Injective (B.S i) := fun i => by
+    refine (injective_iff_map_eq_zero (B.S i)).2 fun a ha => ?_
+    have h1 := B.coercive i a
+    rw [ha, inner_zero_left] at h1
+    have h2 : ‖a‖ ^ 2 ≤ 0 := by
+      by_contra h3
+      exact absurd h1 (not_le.2 (mul_pos (B.s_pos i) (not_le.1 h3)))
+    exact norm_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm h2 (sq_nonneg _)))
+  let C : ι → V ≃ₗ[ℝ] V := fun i => LinearEquiv.ofInjectiveEndo (B.S i) (hinj i)
+  have hC : ∀ i x, B.S i ((C i).symm x) = x := fun i x => (C i).apply_symm_apply x
+  -- the stiffness, as a map from displacements to loads
+  let K : U →ₗ[ℝ] Dual ℝ U :=
+    ∑ i, B.φ i • ((innerₛₗ ℝ).compl₁₂ ((C i).symm.toLinearMap ∘ₗ B.Y i) (B.Y i))
+  have hK : ∀ u v, K u v = ∑ i, B.φ i * ⟪(C i).symm (B.Y i u), B.Y i v⟫_ℝ := fun u v => by
+    simp [K, LinearMap.sum_apply]
+    rfl
+  have hKinj : Function.Injective K := by
+    refine (injective_iff_map_eq_zero K).2 fun u hu => hB u fun i => ?_
+    have h1 : ∑ i, B.φ i * ⟪(C i).symm (B.Y i u), B.Y i u⟫_ℝ = 0 := by rw [← hK, hu]; rfl
+    have h2 : ∀ i, B.s i * ‖(C i).symm (B.Y i u)‖ ^ 2 ≤ ⟪(C i).symm (B.Y i u), B.Y i u⟫_ℝ :=
+      fun i => by
+        have h3 := B.coercive i ((C i).symm (B.Y i u))
+        rwa [hC, real_inner_comm] at h3
+    have h4 := (Finset.sum_eq_zero_iff_of_nonneg fun i _ => mul_nonneg (B.φ_pos i).le
+      ((mul_nonneg (B.s_pos i).le (sq_nonneg _)).trans (h2 i))).1 h1 i (Finset.mem_univ i)
+    have h5 := (mul_eq_zero.1 h4).resolve_left (B.φ_pos i).ne'
+    have h6 : ‖(C i).symm (B.Y i u)‖ ^ 2 = 0 := by
+      have h7 := h2 i
+      rw [h5] at h7
+      exact le_antisymm (nonpos_of_mul_nonpos_right h7 (B.s_pos i)) (sq_nonneg _)
+    have h8 : (C i).symm (B.Y i u) = 0 := norm_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 h6)
+    exact (LinearEquiv.map_eq_zero_iff _).1 h8
+  have hKsurj : Function.Surjective K :=
+    (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
+      (Subspace.dual_finrank_eq (K := ℝ) (V := U)).symm).1 hKinj
+  obtain ⟨u, hu⟩ := hKsurj Q
+  exact ⟨fun i => (C i).symm (B.Y i u), u, fun v => by rw [← hK, hu], fun i => hC i _⟩
+
+/-- **A finite element model.** Integration point `i` has the weight `φ i` (times the volume of its
+element), the modulus `E i`, Poisson's ratio `ν i` and the strain-displacement matrix `Y i`. The
+shape functions, the number of nodes and the kind of element only enter through `Y i`. -/
+noncomputable def mesh {ι U : Type*} [AddCommGroup U] [Module ℝ U] {d : ℕ} (φ E ν : ι → ℝ)
+    (Y : ι → U →ₗ[ℝ] Tensor d) (hφ : ∀ i, 0 < φ i) (hE : ∀ i, 0 < E i) (hν : ∀ i, -1 < ν i)
+    (hd : ∀ i, (d - 1 : ℝ) * ν i < 1) : Solid ι U (Tensor d) where
+  φ := φ
+  S i := Tensor.hooke (E i) (ν i)
+  Y := Y
+  s i := min (1 + ν i) (1 - (d - 1) * ν i) / E i
+  φ_pos := hφ
+  s_pos i := (Tensor.hooke_symm_coercive (hE i) (hν i) (hd i)).2.1
+  symm i := (Tensor.hooke_symm_coercive (hE i) (hν i) (hd i)).1
+  coercive i := (Tensor.hooke_symm_coercive (hE i) (hν i) (hd i)).2.2
+
+open MeasureTheory in
+/-- **K5 (one run bounds every material in any finite element model).** Take a mesh of any elements
+in one, two or three dimensions, with Hooke's law, supports that hold it, any load history and any
+band. The displacement `P` has one stiffness number `f ≥ 0`, its elastic value under its own load,
+such that for every trial run with the extra load `k • P` and every material in the band, the
+displacement at the end is at most that of the trial, less `k * f`, plus the total gap over `k`. -/
+theorem mesh_oneRun_bounds {ι U : Type*} [Fintype ι] [AddCommGroup U] [Module ℝ U]
+    [FiniteDimensional ℝ U] {d : ℕ} {φ E ν : ι → ℝ} {Y : ι → U →ₗ[ℝ] Tensor d}
+    (hφ : ∀ i, 0 < φ i) (hE : ∀ i, 0 < E i) (hν : ∀ i, -1 < ν i)
+    (hd : ∀ i, (d - 1 : ℝ) * ν i < 1) (hY : ∀ u, (∀ i, Y i u = 0) → u = 0) (P : U →ₗ[ℝ] ℝ) :
+    ∃ f ≥ 0, ∀ {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ → Tensor d} {T k : ℝ} {u u' : ℝ → U}
+      {σ c r σ' c' r' : ι → ℝ → Tensor d} {M : ι → ℝ → Set (Tensor d × Tensor d)}
+      {Φ : ι → ℝ → ℝ}, 0 ≤ T → 0 < k →
+      (mesh φ E ν Y hφ hE hν hd).IsHistory Q m T u σ c r →
+      (∀ i, ∀ t ∈ Ioo 0 T, (σ i t, r i t) ∈ M i t) →
+      (mesh φ E ν Y hφ hE hν hd).IsHistory (fun t => Q t + k • P) m T u' σ' c' r' →
+      (∀ i, ∀ t ∈ Ioo 0 T, GapLE (M i t) (σ' i t) (r' i t) (Φ i t)) →
+      IntegrableOn (fun t => ∑ i, φ i * Φ i t) (Icc 0 T) →
+      P (u T) ≤ P (u' T) - k * f + (∫ t in 0..T, ∑ i, φ i * Φ i t) / k := by
+  obtain ⟨σP, uP, hP, hPc⟩ := (mesh φ E ν Y hφ hE hν hd).exists_answer hY P
+  refine ⟨P uP, ?_, fun hT hk h hM h' hΦ hint => oneRun_bounds hT hk hP hPc h hM h' hΦ hint⟩
+  have h1 := (mesh φ E ν Y hφ hE hν hd).energy_nonneg σP
+  have h2 := hP uP
+  simp only [Solid.energy, hPc] at h1
+  simp only [real_inner_comm] at h1 h2
+  linarith
+
+end Part7

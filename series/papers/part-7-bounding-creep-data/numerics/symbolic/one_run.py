@@ -1,0 +1,105 @@
+"""Computer algebra for the bound from one run (statements J and K in `lean/Part7/OneRun.lean` and
+`lean/Part7/Tensor.lean`).
+
+Model. Fibre i has the share W_i, the modulus 1 and the depth y_i. The section stays plane, so its
+strain is a + kappa y_i. A load is an axial force and a moment. The true history carries the load Q
+and the trial Q + k P. A prime marks the trial.
+
+Each step ends in an assertion that an expression simplifies to zero; nothing is evaluated in
+floating point.
+
+Run from numerics/:   uv run python symbolic/one_run.py
+"""
+
+import sympy as sp
+
+t = sp.symbols("t", nonnegative=True)
+k = sp.symbols("k", positive=True)
+
+
+def is_zero(expression: sp.Expr) -> bool:
+    return sp.simplify(sp.expand(expression)) == 0
+
+
+def step(title: str, holds: bool) -> None:
+    print(f"{'ok  ' if holds else 'FAIL'}  {title}")
+    if not holds:
+        raise SystemExit(1)
+
+
+# 1. The difference x = sigma' - sigma of the two stresses, e = c' - c of the creep strains and
+#    v = u' - u of the displacements satisfy x_i + e_i = v_1 + v_2 y_i and carry the load k P alone.
+#    Solve these for x and v in three fibres with creep strains that are any functions of time.
+W = sp.symbols("W_1:4", positive=True)
+y = sp.symbols("y_1:4", real=True)
+P = sp.symbols("P_1 P_2", real=True)
+e = [sp.Function(f"e_{i}")(t) for i in range(1, 4)]
+v_1, v_2 = sp.symbols("v_1 v_2", real=True)
+stress = [v_1 + v_2 * y[i] - e[i] for i in range(3)]
+balance = [
+    sum(W[i] * stress[i] for i in range(3)) - k * P[0],
+    sum(W[i] * y[i] * stress[i] for i in range(3)) - k * P[1],
+]
+answer = sp.solve(balance, [v_1, v_2], dict=True)[0]
+v = [sp.together(answer[v_1]), sp.together(answer[v_2])]
+x = [v[0] + v[1] * y[i] - e[i] for i in range(3)]
+work = P[0] * v[0] + P[1] * v[1]
+
+# 2. The energy of the difference, less the work of the extra load, changes at the rate
+#    -sum W_i x_i e_i' and nothing else.
+psi = sum(W[i] * x[i] ** 2 for i in range(3)) / 2 - k * work
+rate = -sum(W[i] * x[i] * sp.diff(e[i], t) for i in range(3))
+step("d/dt (energy - k P v) = - sum W x de/dt", is_zero(sp.together(sp.diff(psi, t) - rate)))
+
+# 3. Without creep it is -k^2 f / 2, where f is the displacement P under its own unit load.
+no_creep = dict.fromkeys(e, 0)
+f = sp.together(work.subs(no_creep) / k)
+step("it starts from - k^2 f / 2", is_zero(sp.together(psi.subs(no_creep) + k**2 * f / 2)))
+
+# 4. The energy is never below k^2 f / 2: the rest is the energy of x less its elastic part.
+elastic = [x[i].subs(no_creep) for i in range(3)]
+left = sum(W[i] * x[i] ** 2 for i in range(3)) / 2 - k**2 * f / 2
+square = sum(W[i] * (x[i] - elastic[i]) ** 2 for i in range(3)) / 2
+step("energy - k^2 f / 2 is a sum of squares", is_zero(sp.together(left - square)))
+
+# 5. So with G the total gap, k^2 f / 2 - k P v <= psi(T) <= G - k^2 f / 2. Solved for the true
+#    displacement P u = P u' - P v this is the bound of J1.
+G, trial, change, own = sp.symbols("G U_trial Pv f", real=True)
+slack = (G - k**2 * own / 2) - (k**2 * own / 2 - k * change)
+bound = trial - k * own + G / k
+step("P u <= P u' - k f + G / k", is_zero(slack / k - (bound - (trial - change))))
+
+# 6. The gap of linear creep, y = a x: the most of (s - x)(a x - r) over x is (a s - r)^2 / (4 a),
+#    which is zero only when the trial follows the law, r = a s (J2).
+s, r, trial_x = sp.symbols("s r x", real=True)
+a = sp.symbols("a", positive=True)
+product = (s - trial_x) * (a * trial_x - r)
+step(
+    "the gap of linear creep is (a s - r)^2 / (4 a)",
+    is_zero((a * s - r) ** 2 / (4 * a) - product - a * (trial_x - (a * s + r) / (2 * a)) ** 2),
+)
+
+# 7. One bar under the load q in linear creep of rate a stretches to q + a q T. For a trial with
+#    the extra load k and the rate r, the bound is above that by T (a (q - k) - r)^2 / (4 a k).
+#    It is exact for r = a (q - k): the bound cannot be improved in general.
+q, T = sp.symbols("q T", positive=True)
+one_bar = q + k + r * T - k + T * (a * (q + k) - r) ** 2 / (4 * a) / k
+excess = T * (a * (q - k) - r) ** 2 / (4 * a * k)
+step("one bar: bound - truth is a square", is_zero(one_bar - (q + a * q * T) - excess))
+
+# 8. For the band from a / F to a F and that trial at the fast edge, r = a F (q - k), the gap of the
+#    fast edge is the larger one from k = q (F - 1) / (F + 1): there the two gaps are equal.
+F = sp.symbols("F", positive=True)
+edge = q * (F - 1) / (F + 1)
+speed = a * F * (q - k)
+gap_fast = (a * F * (q + k) - speed) ** 2 / (4 * a * F)
+gap_slow = (a / F * (q + k) - speed) ** 2 / (4 * a / F)
+equal = is_zero(sp.factor((gap_fast - gap_slow).subs(k, edge)))
+step("one bar: the band is bounded exactly", equal)
+
+# 9. Hooke's law (K1). With m the trace and D^2 the size of the deviator, |sigma|^2 = D^2 + m^2 / d,
+#    and the energy (1 + nu) |sigma|^2 - nu m^2 is (1 + nu) D^2 + (1 - (d - 1) nu) m^2 / d.
+nu, m, size, d = sp.symbols("nu m D d", real=True)
+energy = (1 + nu) * (size**2 + m**2 / d) - nu * m**2
+split = (1 + nu) * size**2 + (1 - (d - 1) * nu) * m**2 / d
+step("Hooke's law is positive for -1 < nu < 1 / (d - 1)", is_zero(energy - split))
