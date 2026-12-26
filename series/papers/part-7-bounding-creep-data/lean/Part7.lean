@@ -9,6 +9,7 @@ public import Part7.Life
 public import Part7.Continuum
 public import Part7.Tube
 public import Part7.FiniteElement
+public import Part7.OneRun
 
 /-!
 # Part VII: When is bounding creep data safe?
@@ -27,4 +28,5 @@ with Part II, `family_le_of_max_nonincreasing`, is copied.
 | `Continuum` | two runs for a continuous body, without a mesh (G) |
 | `Tube` | a thick tube under pressure, from its equations (H) |
 | `FiniteElement` | the redistribution matrix of any finite element model (I) |
+| `OneRun` | one run bounds every material, in any structure (J) |
 -/

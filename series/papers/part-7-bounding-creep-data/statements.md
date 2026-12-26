@@ -5,7 +5,7 @@ and regenerate. Each entry is the statement's description and its exact Lean
 signature. Definitions that are not in this paper's `lean/` folder come from the
 earlier parts.
 
-26 of 26 numbered statements are machine-checked.
+29 of 29 numbered statements are machine-checked.
 
 ## `lean/Part7/Comparison.lean`
 
@@ -296,6 +296,54 @@ theorem oneParameter_stress_mem {wLo wHi : ℝ → ℝ} {σLo σHi cLo cHi : ι 
     (ht : t ∈ Icc 0 T) (hc : ∀ i, c i t ∈ Icc (cLo i t) (cHi i t)) (hw : w t ∈ Icc (wLo t) (wHi t))
     (i : ι) : σ i t ∈ Icc (σLo i t - E i * (cHi i t - cLo i t))
       (σHi i t + E i * (cHi i t - cLo i t))
+```
+
+## `lean/Part7/OneRun.lean`
+
+### J1: `oneRun_bounds` (proved)
+
+**J1 (one run bounds every material).** Take any structure, any load history `Q` and any band
+`M`, the pairs of stress and creep rate that the material may show at each point and instant. Run
+**one** trial history of any material under the load `Q + k • P`, and bound at each point and instant
+the gap `Φ` between its stress, its creep rate and the band. Then for every history of every material
+in the band, with a creep law or without one, the displacement `P` at the end is at most that of the
+trial, less the elastic part `k * P uP` of the extra load, plus the total gap over `k`. With `-P` the
+same run type gives the lower bound.
+
+```lean
+theorem oneRun_bounds {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ → V} {T k : ℝ} {u u' : ℝ → U}
+    {σ c r σ' c' r' : ι → ℝ → V} {M : ι → ℝ → Set (V × V)} {Φ : ι → ℝ → ℝ} {σP : ι → V} {uP : U}
+    (hT : 0 ≤ T) (hk : 0 < k) (hP : B.Balances σP P) (hPc : ∀ i, B.S i (σP i) = B.Y i uP)
+    (h : B.IsHistory Q m T u σ c r) (hM : ∀ i, ∀ t ∈ Ioo 0 T, (σ i t, r i t) ∈ M i t)
+    (h' : B.IsHistory (fun t => Q t + k • P) m T u' σ' c' r')
+    (hΦ : ∀ i, ∀ t ∈ Ioo 0 T, GapLE (M i t) (σ' i t) (r' i t) (Φ i t))
+    (hint : IntegrableOn (fun t => ∑ i, B.φ i * Φ i t) (Icc 0 T)) :
+    P (u T) ≤ P (u' T) - k * P uP + (∫ t in 0..T, ∑ i, B.φ i * Φ i t) / k
+```
+
+### J2: `gapLE_zero_of_monotone` (proved)
+
+**J2 (no gap on the law itself).** If the band is a single law that never creeps against an
+increase of stress, a trial that follows the law has no gap. The bound of `J1` then tends to the
+exact displacement as the extra load shrinks: only the width of the band costs anything.
+
+```lean
+theorem gapLE_zero_of_monotone {M : Set (V × V)}
+    (hM : ∀ p ∈ M, ∀ q ∈ M, 0 ≤ ⟪p.1 - q.1, p.2 - q.2⟫_ℝ) {σ r : V} (h : (σ, r) ∈ M) :
+    GapLE M σ r 0
+```
+
+### J3: `GapLE.convex` (proved)
+
+**J3 (a time step costs nothing in rigour).** While a step of the trial keeps its creep rate and
+the load moves on a straight line, so does its stress, and the gap is at most the straight line
+between the gaps at the two ends of the step. The integral in `J1` is then at most the trapezoidal
+sum over the steps.
+
+```lean
+theorem GapLE.convex {M : Set (V × V)} {σ₀ σ₁ r : V} {Φ₀ Φ₁ a : ℝ} (h₀ : GapLE M σ₀ r Φ₀)
+    (h₁ : GapLE M σ₁ r Φ₁) (ha : a ∈ Icc (0 : ℝ) 1) :
+    GapLE M ((1 - a) • σ₀ + a • σ₁) r ((1 - a) * Φ₀ + a * Φ₁)
 ```
 
 ## `lean/Part7/Section.lean`
