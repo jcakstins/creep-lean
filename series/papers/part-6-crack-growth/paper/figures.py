@@ -245,6 +245,42 @@ def strong(f: Facts, height: float = 0.56):
     return fig
 
 
+def implied(f: Facts, height: float = 0.56):
+    """The bulk ductility that each crack past the layer implies, against the creep rate."""
+    fig, ax = figure(height)
+    rate = np.array(f.tests["implied"]["rate"])
+    near, far = (f.implied(spacing) for spacing in (0, 1))
+    for row, face in ((far, "white"), (near, ACCENT)):
+        ax.plot(
+            rate,
+            100 * np.array(row["values"]),
+            "o",
+            markersize=6.5,
+            markerfacecolor=face,
+            markeredgecolor=ACCENT,
+            markeredgewidth=1.1,
+        )
+    ax.axhline(100 * f.results["ductility"]["bulk"], color=MUTED, linewidth=1.2, zorder=1)
+    ax.axhline(100 * f.tests["low_ductility"], color=MUTED, linewidth=1.2, linestyle="--")
+    key(
+        ax,
+        mark("filled circle: neighbours at 0.42 mm", ACCENT),
+        mark("empty circle: neighbours at 0.83 mm", ACCENT, empty=True),
+        line("solid: 21 %, measured", MUTED, width=1.2),
+        line("dashed: 2.3 %, for low creep rates", MUTED, "--", 1.2),
+        ncols=2,
+        columnspacing=1.5,
+    )
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    ax.set_xlim(3e-7, 2e-4)
+    ax.set_ylim(1.5, 200)
+    _ticks(ax.yaxis, (2, 5, 10, 20, 50, 100))
+    ax.set_xlabel(r"Mean creep rate of the test, $\varepsilon^c/t$ (1/h)")
+    ax.set_ylabel(r"Implied bulk ductility, $\varepsilon_f$ (%)")
+    return fig
+
+
 def tests(f: Facts, height: float = 0.74):
     """Left: predicted against measured depth. Right: depth against growth load."""
     fig, (left, right) = figure(height, 2)

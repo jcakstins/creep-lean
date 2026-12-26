@@ -70,6 +70,20 @@ class Facts:
             for case in row["against"]
         ]
 
+    def implied(self, spacing: int) -> dict:
+        """The bulk ductility implied by the tests at one of the two spacings, with the layer
+        ductility of the inputs."""
+        rows = [
+            r
+            for r in self.tests["implied"]["rows"]
+            if r["layer"] == self.results["ductility"]["layer"]
+        ]
+        return rows[spacing]
+
+    def least_implied(self) -> float:
+        """The lowest implied value over all cracks, spacings and layer ductilities."""
+        return min(r["least"] for r in self.tests["implied"]["rows"])
+
     def worst(self, n: float) -> dict:
         return next(r for r in self.dwell["worst"] if r["n"] == n)
 

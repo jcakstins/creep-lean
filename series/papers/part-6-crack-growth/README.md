@@ -27,7 +27,25 @@ This holds for any history and any profile of ductility through the depth.
 
 **Evidence.** Proved in Lean.
 
-### 2. A bound for a relaxation dwell that needs no creep law
+### 2. The ductility is a variable
+
+The growth load that takes a crack from $a_0$ to $b$ is a weighted sum of the ductility over the depths
+it passes:
+
+```math
+\Lambda(a_0 \to b) = \frac1D\int_{a_0}^{b} \frac{\varepsilon_f(x)}{R(x)^q}\,dx
+```
+
+- The life is in proportion to the ductility. Half the ductility everywhere is half the life.
+- One mean value stands for any profile.
+- A lower bound on the ductility gives an upper bound on the depth, whatever the ductility depends on:
+  depth, stress, creep rate or time.
+
+So the theory holds for any ductility, and an assumed value is safe if it is a lower bound.
+
+**Evidence.** Proved in Lean.
+
+### 3. A bound for a relaxation dwell that needs no creep law
 
 A dwell of length $T$ starts at the stress $\sigma_0$ and relaxes with the follow-up factor $Z$. Then
 
@@ -41,13 +59,13 @@ growth is greatest at one relaxation ratio, so the fastest-creeping cast is not 
 
 **Evidence.** Proved in Lean. The comparison with the published creep law is computed.
 
-### 3. More ductile material at depth slows a crack and does not stop it
+### 4. More ductile material at depth slows a crack and does not stop it
 
 Only a growth rate that falls to zero stops a crack. A step in ductility at the edge of a layer does not.
 
 **Evidence.** Proved in Lean. In 18 of 23 published tests the deepest crack had passed the layer.
 
-### 4. Close neighbours take over from depth
+### 5. Close neighbours take over from depth
 
 For equal cracks at the spacing $s$, with the creep exponent $n$,
 
@@ -62,16 +80,20 @@ tests, a crack 0.2 mm deep and alone would grow 2.5 to 4.6 times faster.
 **Evidence.** Computed with finite elements. The limit for close cracks follows from an energy
 argument.
 
-### 5. Carburised Type 316H, against 23 published tests
+### 6. Carburised Type 316H, against 23 published tests
 
 In the 0.14 mm layers the depth of the deepest cracks rises in a straight line with the growth load, from
-0.10 mm. A brittle layer and close neighbours together explain this, and neither does alone. The
-predicted depths are 0.9 to 3.8 times the measured ones.
+0.10 mm. A brittle layer and close neighbours together explain this, and neither does alone.
 
-**Evidence.** Compared with tests. No constant was fitted, but the bulk ductility was chosen from two
-published values after both had been tried. The mean crack is not predicted.
+With the ductility left as the unknown, each crack past the layer implies a value for the bulk. The
+median is 30 or 54 %, for the two spacings that the published crack count allows. No crack gives less
+than 17 %, and there is no trend with creep rate. With a measured value of 21 % the predicted depths are
+0.9 to 3.8 times the measured ones.
 
-### 6. The end of growth matters less than its start
+**Evidence.** Compared with tests. The implied values rest on the growth coefficient $D$ of the
+literature and on cracks that start with the test. The mean crack is not predicted.
+
+### 7. The end of growth matters less than its start
 
 If the growth function $g$ does not fall with depth, the share of the life beyond a given depth is at
 most its share of the length. In a wall no thicker than
@@ -92,7 +114,7 @@ geometry. With half of the lowest toughness found for crept Type 316H:
 **Evidence.** Proved in Lean. The thicknesses are computed. The toughness was measured at room
 temperature. How far it falls up to 550 °C was not found.
 
-### 7. Fracture with a stronger layer can be assessed with bulk properties
+### 8. Fracture with a stronger layer can be assessed with bulk properties
 
 Let a layer of depth $t_L$ carry $M$ times the stress of the bulk. Once a crack has crossed it, the layer
 acts on the stress intensity factor like a small extra depth:
@@ -118,8 +140,8 @@ taken to be as deep as the layer, so the toughness of the layer is not needed.
 
 ## In this folder
 
-This part has **38 numbered statements, all proved in Lean 4** (G0 to G8, W1 to W8, L1 to L6, F1 to F14). Each depends only on Lean's three
-standard axioms.
+This part has **41 numbered statements, all proved in Lean 4** (G0 to G10, W1 to W8, L1 to L6,
+F1 to F14). Each depends only on Lean's three standard axioms.
 
 | Path | What it is |
 |---|---|

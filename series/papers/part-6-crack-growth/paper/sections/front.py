@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from paperkit import Context, opening, text
+from paperkit import Context, opening, sig, text
 
 from facts import facts, span
 
@@ -10,7 +10,7 @@ TITLE = "Creep crack growth under varying load"
 SUBTITLE = (
     "A general law for growth up to fracture, and its use for a carburised layer of Type 316H steel"
 )
-DATE = "22 December 2026"
+DATE = "26 December 2026"
 AUTHORS = "**Janis Cakstins**"
 STATUS = f"Draft of {DATE}. Not peer reviewed and not submitted anywhere."
 
@@ -29,7 +29,9 @@ def section(paper: Context) -> list:
             "layer on Type 316H steel. The growth rate is taken as $D (C^*)^q \\/ epsilon_f$, and",
             "fracture is judged with the SINTAP/FITNET procedure. The general results are proved",
             "in Lean, a proof assistant, and $C^*$ is computed with finite elements. The load",
-            "history enters the depth through one number, the growth load. In a relaxation",
+            "history enters the depth through one number, the growth load. The ductility is a",
+            "variable: a lower bound on it gives an upper bound on the depth, whatever it depends",
+            "on. In a relaxation",
             "dwell it has an upper bound that needs no creep law. More ductile material at",
             "depth slows a crack and does not stop it. Equal cracks closer than about eight",
             "times their depth have a $C^*$ that is set by their spacing. Once a crack has",
@@ -41,10 +43,13 @@ def section(paper: Context) -> list:
             f"is compared with {f.tests['count']} published interrupted tests. In the thicker",
             "layers the deepest cracks rise in a straight line with the growth load. A single",
             "crack in uniform material cannot do this, but a brittle layer and close neighbours",
-            "together explain it. The predicted depths are",
-            f"{span([crowded[0]['least'], crowded[1]['most']])} times the measured ones, with a",
-            "bulk ductility that was chosen from two published values after both had been",
-            "tried. Because close cracks shield each other, growth measured on test pieces with",
+            "together explain it. With the growth constants of the literature, and cracks that",
+            "start with the test, the depths imply a bulk ductility of at least",
+            f"{sig(100 * f.least_implied(), 2)} %.",
+            "With a measured value of",
+            f"{100 * f.results['ductility']['bulk']:.0f} % the predicted depths are",
+            f"{span([crowded[0]['least'], crowded[1]['most']])} times the measured ones.",
+            "Because close cracks shield each other, growth measured on test pieces with",
             "many cracks can understate the growth of a single crack in a component.",
         ),
         text(

@@ -55,6 +55,34 @@ def section(paper: Context) -> list:
             "of $R$ gives an upper estimate of the depth. @sec:driving uses this.",
         ),
         n.statement(
+            "ductility",
+            """Let the driving length and the ductility be positive. (i) The growth load that takes
+            a crack from $a_0$ to $b$ is @eq:ductility. It is that of uniform material with the
+            mean ductility $overline(epsilon)_f$, which lies between the least and the greatest
+            ductility on the way. (ii) Let the ductility at the tip vary with depth, stress, creep
+            rate and time in any way, and never be below a profile $e(a)$. Then the crack is at no
+            time deeper than a crack in material of the ductility $e(a)$.""",
+        ),
+        tb.equation(
+            "Lambda(a_0 -> b) = 1 / D integral_(a_0)^b (epsilon_f (x)) / R(x)^q dif x "
+            "= overline(epsilon)_f / D integral_(a_0)^b (dif x) / R(x)^q",
+            label="eq:ductility",
+        ),
+        proof(
+            "(i) By @eq:growth $1 \\/ g = epsilon_f \\/ (D R^q)$, so the first form is",
+            "@eq:balance. The mean takes $epsilon_f$ with the weight $1 \\/ R^q$. (ii) The crack",
+            "passes the resistance of the profile $e$ at the rate $p^q e(a) \\/ epsilon_f$, which",
+            "is at most $p^q$. So the resistance passed is at most the growth load. The crack in",
+            "the profile has passed all of it.",
+        ),
+        text(
+            "**Use.** The theory does not need a value for the ductility. The life is in",
+            "proportion to it: half the ductility everywhere means half the growth load to every",
+            "depth. An assumed value is safe if it is a lower bound, whatever the ductility",
+            "depends on. Read backwards, @eq:ductility turns a crack of known depth and growth",
+            "load into a measurement of $overline(epsilon)_f \\/ D$. @sec:implied does this.",
+        ),
+        n.statement(
             "shape",
             """Take the depth as a function of the growth load. If $g$ does not fall with depth,
             the curve is convex: equal steps of growth load give steps of growth that do not get

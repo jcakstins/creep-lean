@@ -19,6 +19,12 @@ DECLARED: tuple[Result, ...] = (
     ),
     Result("materials", "Proposition", "Comparison of materials", ("G3",)),
     Result(
+        "ductility",
+        "Proposition",
+        "The ductility as a variable",
+        ("G9", "G9a", "G10"),
+    ),
+    Result(
         "shape",
         "Proposition",
         "What the shape of the growth curve shows",

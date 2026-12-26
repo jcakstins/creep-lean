@@ -28,12 +28,11 @@ def section(paper: Context) -> list:
         ),
         text("Three points count against the comparison."),
         text(
-            "*The bulk ductility was chosen after the first comparison.* It was first taken as",
-            f"{sig(100 * t['low_ductility'], 2)} %, read from a published curve for low creep",
-            "rates [@bradford23]. The predicted depths were then many times too large, with a",
-            "scatter no better than with no model (@tbl:explanations). The larger value is a",
-            "measured ductility for the same steel and temperature. The agreement in size and",
-            "scatter holds only if the bulk is about that ductile.",
+            "*The ductility and the growth coefficient cannot be told apart.* The tests give only",
+            "their ratio (@sec:implied). The size of the predicted depths therefore rests on $D$,",
+            "which is a value for many metals. The prediction uses the measured ductility. That",
+            f"choice was made after the lower value of {sig(100 * t['low_ductility'], 2)} % had",
+            "been tried and gave depths many times too large (@tbl:explanations).",
         ),
         text(
             "*Thin layers are predicted worse than thick ones.* Their shallowest cracks are",
@@ -46,7 +45,7 @@ def section(paper: Context) -> list:
             "start late or fall behind, and the model has neither.",
         ),
         "### Meaning for assessment {#sec:assessment}",
-        text("The results suggest nine points for an assessment of creep crack growth."),
+        text("The results suggest ten points for an assessment of creep crack growth."),
         steps(
             "*Screen a dwell without a creep law.* @eq:total needs the start stress, the modulus, "
             "the follow-up factor, the dwell length, the creep exponent and the two driving "
@@ -55,6 +54,9 @@ def section(paper: Context) -> list:
             "every creep law and hardening rule.",
             "*Do not take the fastest-creeping cast as the worst case.* The worst cast for growth "
             f"in a dwell is the one that relaxes the stress to one ratio ({n.name('worst')}).",
+            "*Use a lower bound for the ductility.* The depth is then an upper bound, whatever the "
+            f"ductility depends on ({n.name('ductility')}). The life is in proportion to the value "
+            "that is assumed.",
             "*Check the driving length of a shallow crack.* The elastic $K$ with the remote stress "
             "gave a $C^*$ too low by a factor of "
             f"{sig(f.single(f.results['exponent']) / f.cracks['reference_factor'], 2)} "

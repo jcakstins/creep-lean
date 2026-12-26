@@ -22,6 +22,9 @@ def section(paper: Context) -> list:
         steps(
             "The depth of the crack depends on the load history through one number, the growth "
             "load. This holds for any history and any profile of ductility.",
+            "The ductility is a variable of the model. The life is in proportion to it, and one "
+            "mean value stands for any profile. A lower bound on it is safe, whatever the "
+            "ductility depends on.",
             "The growth load of a relaxation dwell has an upper bound that needs no creep law. For "
             "a published creep law of Type 316H it is two to three times too high. The transient "
             "at the crack tip adds a term of like size.",
@@ -53,7 +56,11 @@ def section(paper: Context) -> list:
             f"In {t['count']} published tests on carburised Type 316H, the deepest cracks of the "
             f"0.14 mm layers rise in a straight line with the growth load, from "
             f"{sig(t['line']['thick']['start'], 2)} mm. A brittle layer and close neighbours "
-            "together explain this, and neither does alone. The predicted depths are "
+            "together explain this, and neither does alone. With the growth constants of the "
+            "literature, and cracks that start with the test, the depths imply a bulk ductility of "
+            "at least "
+            f"{sig(100 * f.least_implied(), 2)} %, with no trend with creep rate. With a measured "
+            f"value of {100 * f.results['ductility']['bulk']:.0f} % the predicted depths are "
             f"{span([crowded[0]['least'], crowded[1]['most']])} times the measured ones.",
         ),
         text(
