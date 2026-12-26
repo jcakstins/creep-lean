@@ -5,7 +5,7 @@ and regenerate. Each entry is the statement's description and its exact Lean
 signature. Definitions that are not in this paper's `lean/` folder come from the
 earlier parts.
 
-34 of 34 numbered statements are machine-checked.
+37 of 37 numbered statements are machine-checked.
 
 ## `lean/Part7/Comparison.lean`
 
@@ -200,6 +200,72 @@ theorem finiteElement_twoRunsBound_iff [DecidableEq ι] [DecidableEq κ] {s : ι
     (hs : ∀ i, s i = 1 ∨ s i = -1) :
     TwoRunsBound (couplingOf E (redistribution E φ Y)) s ↔
       ∀ i j, i ≠ j → 0 ≤ s i * s j * redistribution E φ Y i j
+```
+
+## `lean/Part7/HeldBar.lean`
+
+### L1: `heldBar_stress_ge` (proved)
+
+**L1 (the least stress of a held bar).** A bar is held at a fixed length from the stress `s`.
+Since then it has the creep strain `c` and the delayed strain `x`, so its stress is
+`s - E * (c + x)`. Let the creep rate be at most `hi` of the stress and the creep strain, where `hi`
+does not decrease with stress and does not increase with creep strain. Let `X` and its rate bound
+the delayed strain and its rate. Then the stress is never below that of the fast run, which creeps
+at the rate `hi` and has the delayed strain `X`.
+
+```lean
+theorem heldBar_stress_ge (hE : 0 < E) (hσ : ∀ e, Monotone fun σ => hi σ e)
+    (he : ∀ σ, Antitone (hi σ))
+    (hcc : ContinuousOn c (Icc 0 T)) (hc : ∀ t ∈ Ico 0 T, HasDerivWithinAt c (r t) (Ici t) t)
+    (hxc : ContinuousOn x (Icc 0 T)) (hx : ∀ t ∈ Ico 0 T, HasDerivWithinAt x (x' t) (Ici t) t)
+    (hXc : ContinuousOn X (Icc 0 T)) (hX : ∀ t ∈ Ico 0 T, HasDerivWithinAt X (X' t) (Ici t) t)
+    (hCc : ContinuousOn C (Icc 0 T)) (hC : ∀ t ∈ Ico 0 T, HasDerivWithinAt C (R t) (Ici t) t)
+    (hr : ∀ t ∈ Ico 0 T, r t ≤ hi (s - E * (c t + x t)) (c t))
+    (hR : ∀ t ∈ Ico 0 T, R t = hi (s - E * (C t + X t)) (C t))
+    (hle : ∀ t ∈ Ico 0 T, x t ≤ X t) (hle' : ∀ t ∈ Ico 0 T, x' t ≤ X' t)
+    (h0 : c 0 + x 0 ≤ C 0 + X 0) :
+    ∀ t ∈ Icc 0 T, s - E * (C t + X t) ≤ s - E * (c t + x t)
+```
+
+### L2: `heldBar_stress_le` (proved)
+
+**L2 (the greatest stress of a held bar).** In the bar of `L1` let the creep rate be at least
+`lo`, which does not decrease with stress and does not increase with creep strain, and let the
+delayed strain lie between 0 and `X`. The slow run creeps at the rate `lo` under the stress that is
+left when the whole of `X` has been taken off. Then the stress is never above `s - E * C`, where `C`
+is the creep strain of the slow run.
+
+```lean
+theorem heldBar_stress_le (hE : 0 < E) (hσ : ∀ e, Monotone fun σ => lo σ e)
+    (he : ∀ σ, Antitone (lo σ))
+    (hcc : ContinuousOn c (Icc 0 T)) (hc : ∀ t ∈ Ico 0 T, HasDerivWithinAt c (r t) (Ici t) t)
+    (hCc : ContinuousOn C (Icc 0 T)) (hC : ∀ t ∈ Ico 0 T, HasDerivWithinAt C (R t) (Ici t) t)
+    (hr : ∀ t ∈ Ico 0 T, lo (s - E * (c t + x t)) (c t) ≤ r t)
+    (hR : ∀ t ∈ Ico 0 T, R t = lo (s - E * (C t + X t)) (C t))
+    (hx0 : ∀ t ∈ Icc 0 T, 0 ≤ x t) (hle : ∀ t ∈ Ico 0 T, x t ≤ X t) (h0 : C 0 ≤ c 0) :
+    ∀ t ∈ Icc 0 T, s - E * (c t + x t) ≤ s - E * C t
+```
+
+### L3: `delayedStrain_le` (proved)
+
+**L3 (the most that a delayed elastic strain can add).** The delayed strain is a sum of parts,
+each of which goes to `J k` times the stress with the time constant `τ k`. The bar rested at the
+stress `s₀`, where part `k` still had `q k ≥ 0` to lose, and is loaded to `s`. From then on the
+stress `σ` does not rise. Then the delayed strain since the reload, and its rate, are at most those
+under a stress that stays at `s`: `a t * (s - s₀)` and `a' t * (s - s₀)`, where `a t` is the delayed
+strain for each unit of stress in a creep test.
+
+```lean
+theorem delayedStrain_le {κ : Type*} [Fintype κ] {J τ q : κ → ℝ} {y : κ → ℝ → ℝ} {σ : ℝ → ℝ}
+    {s₀ : ℝ} (hJ : ∀ k, 0 ≤ J k) (hτ : ∀ k, 0 < τ k) (hq : ∀ k, 0 ≤ q k)
+    (hσ : AntitoneOn σ (Icc 0 T)) (hσs : ∀ t ∈ Icc 0 T, σ t ≤ s) (hy0 : ∀ k, y k 0 = 0)
+    (hyc : ∀ k, ContinuousOn (y k) (Icc 0 T))
+    (hy : ∀ k, ∀ t ∈ Ico 0 T,
+      HasDerivWithinAt (y k) ((J k * (σ t - s₀) - q k - y k t) / τ k) (Ici t) t) :
+    ∀ t ∈ Ico 0 T,
+      ∑ k, y k t ≤ (∑ k, J k * (1 - Real.exp (-t / τ k))) * (s - s₀) ∧
+      ∑ k, (J k * (σ t - s₀) - q k - y k t) / τ k ≤
+        (∑ k, J k / τ k * Real.exp (-t / τ k)) * (s - s₀)
 ```
 
 ## `lean/Part7/Life.lean`

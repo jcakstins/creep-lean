@@ -9,10 +9,12 @@ from __future__ import annotations
 import argparse
 import itertools
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
 
+from part7.held_bar import Relaxation, limits, relaxations, steel_band, steel_delayed
 from part7.materials import Band
 from part7.one_run import OneRun, on_section
 from part7.runs import history, worst_material
@@ -181,6 +183,59 @@ def one_run() -> dict:
     }
 
 
+def relaxation_tests() -> dict:
+    """The measured stress of two bars of steel, held at a fixed length 15 times, against the limits
+    that creep tests of other bars give (L1 to L3)."""
+    band, rows = steel_band(), []
+    runs = relaxations(270) + relaxations(300)
+    delayed = {
+        "no delayed strain": None,
+        "mean delayed strain": steel_delayed(np.nanmean),
+        "largest delayed strain": steel_delayed(np.nanmax),
+    }
+
+    def outside(run: Relaxation, low: np.ndarray, high: np.ndarray) -> np.ndarray:
+        return np.maximum(np.maximum(low - run.stress, run.stress - high), 0)[1:]
+
+    for run in runs:
+        row = {
+            "run": run.name,
+            "creep strain before, %": run.crept,
+            "first stress": run.stress[0],
+            "last stress": run.stress[-1],
+            "hours": run.time[-1],
+            "readings": len(run.time) - 1,
+        }
+        for name, strain in delayed.items():
+            low, middle, high = limits(run, band, strain)
+            away = outside(run, low, high)
+            row[name] = {
+                "readings inside": int((away < 0.01).sum()),
+                "largest miss": away.max(),
+                "last limits": [low[-1], high[-1]],
+                "mean error of the middle": np.abs(middle - run.stress)[1:].mean(),
+            }
+        rows.append(row)
+    # would the comparison notice a wrong band?
+    reloaded = [run for run in runs if run.reload]
+    strain, checks = delayed["largest delayed strain"], {}
+    for name, other, past in (
+        ("band of the creep tests", band, True),
+        ("the same with the factor 2", replace(band, factor=2.0), True),
+        ("creep before the run left out", band, False),
+    ):
+        misses = []
+        for run in reloaded:
+            low, _, high = limits(run if past else run._replace(crept=0.0), other, strain)
+            misses.append(outside(run, low, high))
+        checks[name] = {
+            "readings inside": int(sum((m < 0.01).sum() for m in misses)),
+            "readings": int(sum(len(m) for m in misses)),
+            "largest miss": max(m.max() for m in misses),
+        }
+    return {"factor of the band": band.factor, "runs": rows, "reloaded runs": checks}
+
+
 def band_as_dict(band: CreepBand) -> dict:
     return {"exponent": band.exponent, "times the fit": [band.low, band.high]}
 
@@ -277,6 +332,7 @@ def study() -> dict:
         "three fibres": three_fibres(),
         "worst material": worst(),
         "one run": one_run(),
+        "relaxation tests": relaxation_tests(),
         "published tests": published_tests(),
     }
 

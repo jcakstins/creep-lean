@@ -384,6 +384,553 @@
       }
     ]
   },
+  "relaxation tests": {
+    "factor of the band": 3.8928156557015337,
+    "runs": [
+      {
+        "run": "relaxation 270 R1",
+        "creep strain before, %": 0.0,
+        "first stress": 269.533,
+        "last stress": 196.846,
+        "hours": 0.445528,
+        "readings": 46,
+        "no delayed strain": {
+          "readings inside": 39,
+          "largest miss": 3.776809382468798,
+          "last limits": [
+            185.87217893969807,
+            218.67178603239137
+          ],
+          "mean error of the middle": 4.20102944016129
+        },
+        "mean delayed strain": {
+          "readings inside": 39,
+          "largest miss": 3.776809382468798,
+          "last limits": [
+            185.87217893969807,
+            218.67178603239137
+          ],
+          "mean error of the middle": 4.20102944016129
+        },
+        "largest delayed strain": {
+          "readings inside": 39,
+          "largest miss": 3.776809382468798,
+          "last limits": [
+            185.87217893969807,
+            218.67178603239137
+          ],
+          "mean error of the middle": 4.20102944016129
+        }
+      },
+      {
+        "run": "relaxation 270 R2",
+        "creep strain before, %": 0.13878817213114755,
+        "first stress": 270.159,
+        "last stress": 191.638,
+        "hours": 11.9702,
+        "readings": 60,
+        "no delayed strain": {
+          "readings inside": 58,
+          "largest miss": 0.4792159711713566,
+          "last limits": [
+            187.61065555188492,
+            227.81973321020118
+          ],
+          "mean error of the middle": 7.478755869627637
+        },
+        "mean delayed strain": {
+          "readings inside": 58,
+          "largest miss": 0.47306782804480463,
+          "last limits": [
+            183.14427579423622,
+            233.98380356635954
+          ],
+          "mean error of the middle": 5.078075124757182
+        },
+        "largest delayed strain": {
+          "readings inside": 58,
+          "largest miss": 0.4727800279729877,
+          "last limits": [
+            182.66882548779455,
+            234.20988886800342
+          ],
+          "mean error of the middle": 4.967209345738621
+        }
+      },
+      {
+        "run": "relaxation 270 R3",
+        "creep strain before, %": 0.2799092224043716,
+        "first stress": 269.919,
+        "last stress": 212.664,
+        "hours": 11.8791,
+        "readings": 47,
+        "no delayed strain": {
+          "readings inside": 47,
+          "largest miss": 0.0,
+          "last limits": [
+            202.71314384505035,
+            242.98365622965176
+          ],
+          "mean error of the middle": 4.67182111347032
+        },
+        "mean delayed strain": {
+          "readings inside": 47,
+          "largest miss": 0.0,
+          "last limits": [
+            199.93388556969649,
+            245.6591841066437
+          ],
+          "mean error of the middle": 3.2908252425245976
+        },
+        "largest delayed strain": {
+          "readings inside": 47,
+          "largest miss": 0.0,
+          "last limits": [
+            199.4873795599145,
+            245.93842686271398
+          ],
+          "mean error of the middle": 3.127414940864585
+        }
+      },
+      {
+        "run": "relaxation 270 R4",
+        "creep strain before, %": 0.4106792076502732,
+        "first stress": 270.123,
+        "last stress": 201.872,
+        "hours": 44.1474,
+        "readings": 52,
+        "no delayed strain": {
+          "readings inside": 52,
+          "largest miss": 0.0,
+          "last limits": [
+            174.6946628031224,
+            231.15030029708907
+          ],
+          "mean error of the middle": 1.7603315212799997
+        },
+        "mean delayed strain": {
+          "readings inside": 52,
+          "largest miss": 0.0,
+          "last limits": [
+            173.28910394081709,
+            234.24697907368636
+          ],
+          "mean error of the middle": 0.7398551616563689
+        },
+        "largest delayed strain": {
+          "readings inside": 52,
+          "largest miss": 0.0,
+          "last limits": [
+            173.27638659917065,
+            234.5374399914772
+          ],
+          "mean error of the middle": 0.651952276561916
+        }
+      },
+      {
+        "run": "relaxation 270 R5",
+        "creep strain before, %": 0.5480088360655737,
+        "first stress": 269.911,
+        "last stress": 207.162,
+        "hours": 55.8333,
+        "readings": 60,
+        "no delayed strain": {
+          "readings inside": 60,
+          "largest miss": 0.0,
+          "last limits": [
+            161.69310549035652,
+            231.8282829432717
+          ],
+          "mean error of the middle": 3.2755678284872576
+        },
+        "mean delayed strain": {
+          "readings inside": 60,
+          "largest miss": 0.0,
+          "last limits": [
+            160.98618248538594,
+            234.1383508994341
+          ],
+          "mean error of the middle": 4.077280358908545
+        },
+        "largest delayed strain": {
+          "readings inside": 60,
+          "largest miss": 0.0,
+          "last limits": [
+            161.00420474317656,
+            234.1679177567653
+          ],
+          "mean error of the middle": 4.070593618097656
+        }
+      },
+      {
+        "run": "relaxation 270 R6",
+        "creep strain before, %": 0.6818899071038251,
+        "first stress": 269.9,
+        "last stress": 212.267,
+        "hours": 49.6667,
+        "readings": 40,
+        "no delayed strain": {
+          "readings inside": 40,
+          "largest miss": 0.0,
+          "last limits": [
+            159.02146440376737,
+            237.08778945068212
+          ],
+          "mean error of the middle": 3.9038607281194393
+        },
+        "mean delayed strain": {
+          "readings inside": 40,
+          "largest miss": 0.0,
+          "last limits": [
+            158.5179336274659,
+            238.44690074503967
+          ],
+          "mean error of the middle": 4.350626206371546
+        },
+        "largest delayed strain": {
+          "readings inside": 40,
+          "largest miss": 0.0,
+          "last limits": [
+            158.53691843634732,
+            238.43433429340408
+          ],
+          "mean error of the middle": 4.323035263953827
+        }
+      },
+      {
+        "run": "relaxation 270 R7",
+        "creep strain before, %": 0.814778349726776,
+        "first stress": 270.424,
+        "last stress": 215.347,
+        "hours": 41.4777,
+        "readings": 35,
+        "no delayed strain": {
+          "readings inside": 35,
+          "largest miss": 0.0,
+          "last limits": [
+            162.12440577265676,
+            242.23917005221688
+          ],
+          "mean error of the middle": 3.1361239467657755
+        },
+        "mean delayed strain": {
+          "readings inside": 35,
+          "largest miss": 0.0,
+          "last limits": [
+            161.6309065034807,
+            243.14875695570723
+          ],
+          "mean error of the middle": 3.477538366394377
+        },
+        "largest delayed strain": {
+          "readings inside": 35,
+          "largest miss": 0.0,
+          "last limits": [
+            161.6516480089179,
+            243.1315529159388
+          ],
+          "mean error of the middle": 3.4531226963632116
+        }
+      },
+      {
+        "run": "relaxation 300 R1",
+        "creep strain before, %": 0.0,
+        "first stress": 299.131,
+        "last stress": 182.547,
+        "hours": 1.91694,
+        "readings": 46,
+        "no delayed strain": {
+          "readings inside": 42,
+          "largest miss": 2.3605161457979875,
+          "last limits": [
+            174.86936134362446,
+            213.84757483491325
+          ],
+          "mean error of the middle": 5.354278436766839
+        },
+        "mean delayed strain": {
+          "readings inside": 42,
+          "largest miss": 2.3605161457979875,
+          "last limits": [
+            174.86936134362446,
+            213.84757483491325
+          ],
+          "mean error of the middle": 5.354278436766839
+        },
+        "largest delayed strain": {
+          "readings inside": 42,
+          "largest miss": 2.3605161457979875,
+          "last limits": [
+            174.86936134362446,
+            213.84757483491325
+          ],
+          "mean error of the middle": 5.354278436766839
+        }
+      },
+      {
+        "run": "relaxation 300 R2",
+        "creep strain before, %": 0.0637071038251366,
+        "first stress": 299.166,
+        "last stress": 171.963,
+        "hours": 15.2502,
+        "readings": 33,
+        "no delayed strain": {
+          "readings inside": 28,
+          "largest miss": 3.1522632837765627,
+          "last limits": [
+            171.29154164031172,
+            210.96920080076697
+          ],
+          "mean error of the middle": 9.503210295894846
+        },
+        "mean delayed strain": {
+          "readings inside": 33,
+          "largest miss": 0.0,
+          "last limits": [
+            153.76458624342993,
+            248.24928012027812
+          ],
+          "mean error of the middle": 3.2822083597191307
+        },
+        "largest delayed strain": {
+          "readings inside": 33,
+          "largest miss": 0.0,
+          "last limits": [
+            150.35178684342264,
+            256.8768762217819
+          ],
+          "mean error of the middle": 7.086610228976552
+        }
+      },
+      {
+        "run": "relaxation 300 R3",
+        "creep strain before, %": 0.13321693989071037,
+        "first stress": 299.154,
+        "last stress": 203.839,
+        "hours": 8.08361,
+        "readings": 41,
+        "no delayed strain": {
+          "readings inside": 26,
+          "largest miss": 3.886623554596838,
+          "last limits": [
+            194.92826116695932,
+            237.70214849658598
+          ],
+          "mean error of the middle": 8.499679876144812
+        },
+        "mean delayed strain": {
+          "readings inside": 41,
+          "largest miss": 0.0,
+          "last limits": [
+            179.4396280002312,
+            273.4539043032207
+          ],
+          "mean error of the middle": 4.151962001820746
+        },
+        "largest delayed strain": {
+          "readings inside": 41,
+          "largest miss": 0.0,
+          "last limits": [
+            177.02247006796796,
+            281.0308574707267
+          ],
+          "mean error of the middle": 9.344512355554329
+        }
+      },
+      {
+        "run": "relaxation 300 R4",
+        "creep strain before, %": 0.18530163934426228,
+        "first stress": 299.424,
+        "last stress": 190.927,
+        "hours": 20.5836,
+        "readings": 43,
+        "no delayed strain": {
+          "readings inside": 38,
+          "largest miss": 5.294746993019544,
+          "last limits": [
+            189.77905225939432,
+            229.42028469393756
+          ],
+          "mean error of the middle": 8.930603213432176
+        },
+        "mean delayed strain": {
+          "readings inside": 42,
+          "largest miss": 0.4222159702771364,
+          "last limits": [
+            179.06108710896655,
+            264.4357622562018
+          ],
+          "mean error of the middle": 3.77856551707953
+        },
+        "largest delayed strain": {
+          "readings inside": 43,
+          "largest miss": 0.0,
+          "last limits": [
+            177.2616012931599,
+            271.89918151307216
+          ],
+          "mean error of the middle": 5.856449561947371
+        }
+      },
+      {
+        "run": "relaxation 300 R5",
+        "creep strain before, %": 0.24458961748633878,
+        "first stress": 299.4,
+        "last stress": 178.222,
+        "hours": 66.5836,
+        "readings": 56,
+        "no delayed strain": {
+          "readings inside": 46,
+          "largest miss": 7.234851576332062,
+          "last limits": [
+            175.30035141469955,
+            217.04044828685323
+          ],
+          "mean error of the middle": 9.305844678551038
+        },
+        "mean delayed strain": {
+          "readings inside": 51,
+          "largest miss": 1.4540826661523738,
+          "last limits": [
+            168.2596080887174,
+            265.66420202580383
+          ],
+          "mean error of the middle": 5.108054316921139
+        },
+        "largest delayed strain": {
+          "readings inside": 56,
+          "largest miss": 0.0,
+          "last limits": [
+            167.37453167023452,
+            274.8286310352966
+          ],
+          "mean error of the middle": 8.129636036072897
+        }
+      },
+      {
+        "run": "relaxation 300 R6",
+        "creep strain before, %": 0.3108071038251366,
+        "first stress": 299.29,
+        "last stress": 206.146,
+        "hours": 32.9167,
+        "readings": 40,
+        "no delayed strain": {
+          "readings inside": 28,
+          "largest miss": 7.715569381053342,
+          "last limits": [
+            184.41822079583326,
+            233.25061574307284
+          ],
+          "mean error of the middle": 8.566049131778954
+        },
+        "mean delayed strain": {
+          "readings inside": 40,
+          "largest miss": 0.0,
+          "last limits": [
+            172.7670627808364,
+            279.02951445058
+          ],
+          "mean error of the middle": 6.132510346742943
+        },
+        "largest delayed strain": {
+          "readings inside": 40,
+          "largest miss": 0.0,
+          "last limits": [
+            171.12719677269428,
+            286.5218171809927
+          ],
+          "mean error of the middle": 11.52909251951878
+        }
+      },
+      {
+        "run": "relaxation 300 R7",
+        "creep strain before, %": 0.3617054644808743,
+        "first stress": 299.46,
+        "last stress": 207.99,
+        "hours": 40.0836,
+        "readings": 26,
+        "no delayed strain": {
+          "readings inside": 21,
+          "largest miss": 5.692546158957839,
+          "last limits": [
+            178.5422309001814,
+            233.52642813168234
+          ],
+          "mean error of the middle": 4.4771796004701505
+        },
+        "mean delayed strain": {
+          "readings inside": 25,
+          "largest miss": 0.1582215487911185,
+          "last limits": [
+            170.5447193322615,
+            270.9705347691304
+          ],
+          "mean error of the middle": 6.863379504207556
+        },
+        "largest delayed strain": {
+          "readings inside": 26,
+          "largest miss": 0.0,
+          "last limits": [
+            169.76415675917545,
+            277.9469060143975
+          ],
+          "mean error of the middle": 10.222774759886525
+        }
+      },
+      {
+        "run": "relaxation 300 R8",
+        "creep strain before, %": 0.41168907103825136,
+        "first stress": 295.8,
+        "last stress": 192.688,
+        "hours": 132.749,
+        "readings": 53,
+        "no delayed strain": {
+          "readings inside": 46,
+          "largest miss": 4.089491421184107,
+          "last limits": [
+            150.74236922215354,
+            212.20924292486728
+          ],
+          "mean error of the middle": 5.961469125332527
+        },
+        "mean delayed strain": {
+          "readings inside": 53,
+          "largest miss": 0.0,
+          "last limits": [
+            148.49006496734268,
+            254.69239065726538
+          ],
+          "mean error of the middle": 9.137908118556927
+        },
+        "largest delayed strain": {
+          "readings inside": 53,
+          "largest miss": 0.0,
+          "last limits": [
+            148.23019485003226,
+            262.6565123328371
+          ],
+          "mean error of the middle": 12.01758595058142
+        }
+      }
+    ],
+    "reloaded runs": {
+      "band of the creep tests": {
+        "readings inside": 584,
+        "readings": 586,
+        "largest miss": 0.4727800279729877
+      },
+      "the same with the factor 2": {
+        "readings inside": 577,
+        "readings": 586,
+        "largest miss": 0.6723996718855005
+      },
+      "creep before the run left out": {
+        "readings inside": 82,
+        "readings": 586,
+        "largest miss": 62.13202127680469
+      }
+    }
+  },
   "published tests": {
     "Haynes 25, band from sheet": {
       "exponent": 6.264520978528012,

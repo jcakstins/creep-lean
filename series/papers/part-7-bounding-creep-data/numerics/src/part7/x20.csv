@@ -1,0 +1,1548 @@
+test,quantity,time_h,value
+creep 210,creep strain %,0,0
+creep 210,creep strain %,0.014721,0.00738739
+creep 210,creep strain %,0.099992,0.0190991
+creep 210,creep strain %,0.299976,0.029009
+creep 210,creep strain %,0.60023,0.0374775
+creep 210,creep strain %,0.900206,0.0416216
+creep 210,creep strain %,1.50016,0.0499099
+creep 210,creep strain %,1.90013,0.0538739
+creep 210,creep strain %,2.30037,0.0581982
+creep 210,creep strain %,2.70034,0.0618018
+creep 210,creep strain %,3.10031,0.0646847
+creep 210,creep strain %,3.90052,0.0691892
+creep 210,creep strain %,5.90064,0.0785586
+creep 210,creep strain %,8.4,0.0873874
+creep 210,creep strain %,11.9,0.0971171
+creep 210,creep strain %,14.9,0.105586
+creep 210,creep strain %,20.9,0.118739
+creep 210,creep strain %,26.9,0.128649
+creep 210,creep strain %,37.9,0.141261
+creep 210,creep strain %,42.9,0.147387
+creep 210,creep strain %,55.9,0.16
+creep 210,creep strain %,69.9,0.17009
+creep 210,creep strain %,75.9,0.174234
+creep 210,creep strain %,87.9,0.182342
+creep 210,creep strain %,101.9,0.191532
+creep 210,creep strain %,127.9,0.207568
+creep 210,creep strain %,147.9,0.217117
+creep 210,creep strain %,168.9,0.224685
+creep 210,creep strain %,207.9,0.24036
+creep 210,creep strain %,252.9,0.257297
+creep 210,creep strain %,285.9,0.266126
+creep 210,creep strain %,303.9,0.271351
+creep 210,creep strain %,330.9,0.279459
+creep 210,creep strain %,357.9,0.286126
+creep 210,creep strain %,381.9,0.292973
+creep 210,creep strain %,402.9,0.297838
+creep 210,creep strain %,426.9,0.303423
+creep 210,creep strain %,459.9,0.311892
+creep 210,creep strain %,495.9,0.321441
+creep 210,creep strain %,522.9,0.328108
+creep 210,creep strain %,552.9,0.337117
+creep 210,creep strain %,582.9,0.346126
+creep 210,creep strain %,612.9,0.354234
+creep 210,creep strain %,639.9,0.36036
+creep 210,creep strain %,666.9,0.368468
+creep 210,creep strain %,687.9,0.375495
+creep 210,creep strain %,711.9,0.383063
+creep 210,creep strain %,738.9,0.393333
+creep 210,creep strain %,765.9,0.403063
+creep 210,creep strain %,795.9,0.412432
+creep 210,creep strain %,831.9,0.423423
+creep 210,creep strain %,858.9,0.431532
+creep 210,creep strain %,885.9,0.441261
+creep 210,creep strain %,915.9,0.451892
+creep 210,creep strain %,951.9,0.463784
+creep 210,creep strain %,978.9,0.473694
+creep 210,creep strain %,1008.9,0.485045
+creep 210,creep strain %,1032.9,0.492072
+creep 210,creep strain %,1059.9,0.503063
+creep 210,creep strain %,1086.9,0.513514
+creep 210,creep strain %,1119.9,0.523063
+creep 210,creep strain %,1149.9,0.534955
+creep 210,creep strain %,1169,0.544685
+creep 210,creep strain %,1190.5,0.554477
+creep 210,creep strain %,1214.5,0.563847
+creep 210,creep strain %,1241.5,0.575378
+creep 210,creep strain %,1274.5,0.588712
+creep 210,creep strain %,1307.5,0.603126
+creep 210,creep strain %,1337.5,0.613577
+creep 210,creep strain %,1367.5,0.626189
+creep 210,creep strain %,1403.5,0.640964
+creep 210,creep strain %,1436.5,0.656099
+creep 210,creep strain %,1478.5,0.673937
+creep 210,creep strain %,1514.5,0.689252
+creep 210,creep strain %,1550.5,0.706009
+creep 210,creep strain %,1583.5,0.721685
+creep 210,creep strain %,1619.5,0.737541
+creep 210,creep strain %,1670.5,0.763486
+creep 210,creep strain %,1712.5,0.783486
+creep 210,creep strain %,1748.5,0.800423
+creep 210,creep strain %,1787.5,0.819523
+creep 210,creep strain %,1817.5,0.832676
+creep 210,creep strain %,1847.5,0.84655
+creep 210,creep strain %,1877.5,0.862045
+creep 210,creep strain %,1904.5,0.874297
+creep 210,creep strain %,1937.5,0.891955
+creep 210,creep strain %,1972.2,0.909613
+creep 210,creep strain %,2011.2,0.928532
+creep 210,creep strain %,2047.2,0.94655
+creep 210,creep strain %,2083.2,0.964027
+creep 210,creep strain %,2113.2,0.980964
+creep 210,creep strain %,2140.2,0.993937
+creep 210,creep strain %,2164.2,1.00763
+creep 210,creep strain %,2182.2,1.017
+creep 210,creep strain %,2185.2,1.01718
+creep 210,contraction %,0,0
+creep 210,contraction %,0.000277778,0.00739
+creep 210,contraction %,0.00277778,0.01045
+creep 210,contraction %,0.00444444,0.01171
+creep 210,contraction %,0.00527778,0.01225
+creep 210,contraction %,0.00861111,0.01405
+creep 210,contraction %,0.0127778,0.01532
+creep 210,contraction %,0.0177778,0.0164
+creep 210,contraction %,0.0269444,0.01838
+creep 210,contraction %,0.0311111,0.01928
+creep 210,contraction %,0.0352778,0.02
+creep 210,contraction %,0.0436111,0.02108
+creep 210,contraction %,0.0552778,0.02216
+creep 210,contraction %,0.0661111,0.02324
+creep 210,contraction %,0.0744444,0.02396
+creep 210,contraction %,0.0827778,0.0245
+creep 210,contraction %,0.282778,0.03297
+creep 210,contraction %,0.316111,0.03351
+creep 210,contraction %,0.482778,0.0373
+creep 210,contraction %,0.683056,0.04018
+creep 210,contraction %,0.883056,0.04252
+creep 210,contraction %,1.08306,0.04432
+creep 210,contraction %,1.68306,0.04775
+creep 210,contraction %,2.68333,0.05171
+creep 210,contraction %,4.48361,0.05622
+creep 210,contraction %,5.68389,0.05856
+creep 210,contraction %,6.28389,0.05946
+creep 210,contraction %,7.68417,0.0609
+creep 210,contraction %,8.68417,0.06216
+creep 210,contraction %,10.6847,0.06342
+creep 210,contraction %,12.0847,0.06468
+creep 210,contraction %,13.685,0.06631
+creep 210,contraction %,15.4856,0.06721
+creep 210,contraction %,16.8856,0.06793
+creep 210,contraction %,19.0861,0.06865
+creep 210,contraction %,21.4864,0.06973
+creep 210,contraction %,27.8875,0.07225
+creep 210,contraction %,32.8883,0.07351
+creep 210,contraction %,38.2894,0.07441
+creep 210,contraction %,40.4897,0.07477
+creep 210,contraction %,42.89,0.07514
+creep 210,contraction %,44.6903,0.07568
+creep 210,contraction %,50.0914,0.07622
+creep 210,contraction %,56.4925,0.07712
+creep 210,contraction %,59.6931,0.07784
+creep 210,contraction %,63.6936,0.07856
+creep 210,contraction %,65.8942,0.07892
+creep 210,contraction %,69.0947,0.07946
+creep 210,contraction %,75.4958,0.08018
+creep 210,contraction %,83.4972,0.08036
+creep 210,contraction %,90.8983,0.08108
+creep 230,creep strain %,0,0
+creep 230,creep strain %,0.0833267,0.0177738
+creep 230,creep strain %,0.24998,0.029623
+creep 230,creep strain %,0.416633,0.0362657
+creep 230,creep strain %,0.583564,0.0416517
+creep 230,creep strain %,0.750218,0.0459605
+creep 230,creep strain %,0.916871,0.0508079
+creep 230,creep strain %,1.25018,0.056553
+creep 230,creep strain %,1.58376,0.062298
+creep 230,creep strain %,1.91707,0.067684
+creep 230,creep strain %,2.41703,0.0745063
+creep 230,creep strain %,3.08364,0.0815081
+creep 230,creep strain %,3.91719,0.0894075
+creep 230,creep strain %,4.5838,0.0949731
+creep 230,creep strain %,5.41734,0.101257
+creep 230,creep strain %,6.41726,0.108079
+creep 230,creep strain %,7.41746,0.113824
+creep 230,creep strain %,9.4,0.124237
+creep 230,creep strain %,10.9,0.13088
+creep 230,creep strain %,12.4,0.137343
+creep 230,creep strain %,13.9,0.143268
+creep 230,creep strain %,15.9,0.150628
+creep 230,creep strain %,17.9,0.157989
+creep 230,creep strain %,19.9,0.164991
+creep 230,creep strain %,22.9,0.175045
+creep 230,creep strain %,24.9,0.18079
+creep 230,creep strain %,26.9,0.186894
+creep 230,creep strain %,29.9,0.192819
+creep 230,creep strain %,33.9,0.201257
+creep 230,creep strain %,37.9,0.208079
+creep 230,creep strain %,40.9,0.214542
+creep 230,creep strain %,43.9,0.220108
+creep 230,creep strain %,47.9,0.228546
+creep 230,creep strain %,55.9,0.240754
+creep 230,creep strain %,63.9,0.251167
+creep 230,creep strain %,67.9,0.256553
+creep 230,creep strain %,85.9,0.277738
+creep 230,creep strain %,91.9,0.284022
+creep 230,creep strain %,105.9,0.298923
+creep 230,creep strain %,113.9,0.305745
+creep 230,creep strain %,133.9,0.322621
+creep 230,creep strain %,141.9,0.329264
+creep 230,creep strain %,163.9,0.347397
+creep 230,creep strain %,186.9,0.363555
+creep 230,creep strain %,207.9,0.37702
+creep 230,creep strain %,213.9,0.382406
+creep 230,creep strain %,231.9,0.392101
+creep 230,creep strain %,258.9,0.409695
+creep 230,creep strain %,288.9,0.421724
+creep 230,creep strain %,336.9,0.443447
+creep 230,creep strain %,354.9,0.459246
+creep 230,creep strain %,378.9,0.475045
+creep 230,creep strain %,402.9,0.489228
+creep 230,creep strain %,423.9,0.503232
+creep 230,creep strain %,447.9,0.515081
+creep 230,creep strain %,474.9,0.5307
+creep 230,creep strain %,495.9,0.542908
+creep 230,creep strain %,522.9,0.556014
+creep 230,creep strain %,546.9,0.568582
+creep 230,creep strain %,561.9,0.582047
+creep 230,creep strain %,573.9,0.589946
+creep 230,creep strain %,594.9,0.604668
+creep 230,creep strain %,618.9,0.618492
+creep 230,creep strain %,642.9,0.631418
+creep 230,creep strain %,667,0.64632
+creep 230,creep strain %,694,0.662478
+creep 230,creep strain %,715,0.67307
+creep 230,creep strain %,739,0.688151
+creep 230,creep strain %,766,0.705027
+creep 230,creep strain %,788.1,0.718671
+creep 230,creep strain %,809.1,0.729982
+creep 230,creep strain %,836.1,0.751346
+creep 230,creep strain %,860.1,0.764452
+creep 230,creep strain %,884.1,0.780251
+creep 230,creep strain %,905.1,0.795691
+creep 230,creep strain %,932.1,0.821185
+creep 230,creep strain %,956.1,0.840036
+creep 230,creep strain %,980.1,0.857989
+creep 230,creep strain %,1004.1,0.875583
+creep 230,creep strain %,1028.1,0.894973
+creep 230,creep strain %,1055.1,0.912567
+creep 230,creep strain %,1085.1,0.930162
+creep 230,creep strain %,1103.1,0.942549
+creep 230,creep strain %,1127.1,0.95781
+creep 230,creep strain %,1151.1,0.971993
+creep 230,creep strain %,1178.3,0.99228
+creep 230,contraction %,0,0
+creep 230,contraction %,0.00666667,0.002693
+creep 230,contraction %,0.0166667,0.00466786
+creep 230,contraction %,0.0216667,0.005386
+creep 230,contraction %,0.0333333,0.00610413
+creep 230,contraction %,0.231667,0.0177738
+creep 230,contraction %,0.737222,0.0314183
+creep 230,contraction %,1.40389,0.0385996
+creep 230,contraction %,2.07056,0.0418312
+creep 230,contraction %,3.07056,0.0466786
+creep 230,contraction %,3.73722,0.0486535
+creep 230,contraction %,5.40389,0.0533214
+creep 230,contraction %,6.73722,0.0551167
+creep 230,contraction %,9.40389,0.0572711
+creep 230,contraction %,12.7372,0.0594255
+creep 230,contraction %,16.0706,0.0614004
+creep 230,contraction %,19.4039,0.0631957
+creep 230,contraction %,22.0706,0.0642729
+creep 230,contraction %,24.7372,0.0653501
+creep 230,contraction %,26.4039,0.0658887
+creep 230,contraction %,34.0706,0.0689408
+creep 230,contraction %,39.4039,0.0701975
+creep 230,contraction %,43.0706,0.0709156
+creep 230,contraction %,51.0706,0.0714542
+creep 230,contraction %,53.7372,0.0719928
+creep 230,contraction %,71.4039,0.0736086
+creep 250,creep strain %,0,0
+creep 250,creep strain %,0.011388,0.0262528
+creep 250,creep strain %,0.0172208,0.0294674
+creep 250,creep strain %,0.0338862,0.0346466
+creep 250,creep strain %,0.0674946,0.0430403
+creep 250,creep strain %,0.117491,0.0501839
+creep 250,creep strain %,0.150821,0.0533986
+creep 250,creep strain %,0.184152,0.0567918
+creep 250,creep strain %,0.234426,0.0608994
+creep 250,creep strain %,0.401079,0.071079
+creep 250,creep strain %,0.567732,0.0791156
+creep 250,creep strain %,0.734386,0.0862592
+creep 250,creep strain %,0.901039,0.0909026
+creep 250,creep strain %,1.06769,0.0966175
+creep 250,creep strain %,1.23435,0.101439
+creep 250,creep strain %,1.401,0.10644
+creep 250,creep strain %,1.56765,0.109833
+creep 250,creep strain %,1.73458,0.113584
+creep 250,creep strain %,1.90124,0.117155
+creep 250,creep strain %,2.06789,0.120191
+creep 250,creep strain %,2.4012,0.126799
+creep 250,creep strain %,2.7345,0.132514
+creep 250,creep strain %,3.23474,0.140908
+creep 250,creep strain %,4.23466,0.155017
+creep 250,creep strain %,5.56817,0.170911
+creep 250,creep strain %,6.56809,0.182162
+creep 250,creep strain %,7.2347,0.188949
+creep 250,creep strain %,8.2,0.197878
+creep 250,creep strain %,8.9,0.203772
+creep 250,creep strain %,9.6,0.209487
+creep 250,creep strain %,10.6,0.217166
+creep 250,creep strain %,11.2,0.221988
+creep 250,creep strain %,12.6,0.231453
+creep 250,creep strain %,14.9,0.248241
+creep 250,creep strain %,16.6,0.257885
+creep 250,creep strain %,17.6,0.263242
+creep 250,creep strain %,18.9,0.270922
+creep 250,creep strain %,20.2,0.27878
+creep 250,creep strain %,21.9,0.288067
+creep 250,creep strain %,23.9,0.297889
+creep 250,creep strain %,26.9,0.309676
+creep 250,creep strain %,29.2,0.320391
+creep 250,creep strain %,30.6,0.325213
+creep 250,creep strain %,32.2,0.331643
+creep 250,creep strain %,34.2,0.338608
+creep 250,creep strain %,35.6,0.34343
+creep 250,creep strain %,36.9,0.347894
+creep 250,creep strain %,38.2,0.352002
+creep 250,creep strain %,40.2,0.359146
+creep 250,creep strain %,41.6,0.362896
+creep 250,creep strain %,44.2,0.372004
+creep 250,creep strain %,46.2,0.378433
+creep 250,creep strain %,47.6,0.382184
+creep 250,creep strain %,49.6,0.387899
+creep 250,creep strain %,50.6,0.389863
+creep 250,creep strain %,52.2,0.393792
+creep 250,creep strain %,54.6,0.400043
+creep 250,creep strain %,57.2,0.405579
+creep 250,creep strain %,58.9,0.409865
+creep 250,creep strain %,60.9,0.415402
+creep 250,creep strain %,62.2,0.418438
+creep 250,creep strain %,64.6,0.42451
+creep 250,creep strain %,67.6,0.430225
+creep 250,creep strain %,69.6,0.435047
+creep 250,creep strain %,71.2,0.438618
+creep 250,creep strain %,72.9,0.441654
+creep 250,creep strain %,74.6,0.445226
+creep 250,creep strain %,76.2,0.449691
+creep 250,creep strain %,78.2,0.453263
+creep 250,creep strain %,80.2,0.456656
+creep 250,creep strain %,84.9,0.464693
+creep 250,creep strain %,86.9,0.468264
+creep 250,creep strain %,88.9,0.471658
+creep 250,creep strain %,90.6,0.474694
+creep 250,creep strain %,92.2,0.478087
+creep 250,creep strain %,94.9,0.483266
+creep 250,creep strain %,98.2,0.488981
+creep 250,creep strain %,100.6,0.492196
+creep 250,creep strain %,104.2,0.496839
+creep 250,creep strain %,105.6,0.499518
+creep 250,creep strain %,109.9,0.505768
+creep 250,creep strain %,112.6,0.510055
+creep 250,creep strain %,114.9,0.513448
+creep 250,creep strain %,117.2,0.51827
+creep 250,creep strain %,120.6,0.52327
+creep 250,creep strain %,124.6,0.528271
+creep 250,creep strain %,127.6,0.532736
+creep 250,creep strain %,130.6,0.536307
+creep 250,creep strain %,134.2,0.541129
+creep 250,creep strain %,137.9,0.546487
+creep 250,creep strain %,141.6,0.551845
+creep 250,creep strain %,145.6,0.556488
+creep 250,creep strain %,151.2,0.564168
+creep 250,creep strain %,155.6,0.568811
+creep 250,creep strain %,159.6,0.574526
+creep 250,creep strain %,162.9,0.578276
+creep 250,creep strain %,168.2,0.584706
+creep 250,creep strain %,172.9,0.59042
+creep 250,creep strain %,177.6,0.5956
+creep 250,creep strain %,181.2,0.6006
+creep 250,creep strain %,184.6,0.604529
+creep 250,creep strain %,189.2,0.610244
+creep 250,creep strain %,192.6,0.613994
+creep 250,creep strain %,196.6,0.618816
+creep 250,creep strain %,200.2,0.62346
+creep 250,creep strain %,203.6,0.627031
+creep 250,creep strain %,206.6,0.630068
+creep 250,creep strain %,210.6,0.634175
+creep 250,creep strain %,216.6,0.641676
+creep 250,creep strain %,221.6,0.647034
+creep 250,creep strain %,224.6,0.650248
+creep 250,creep strain %,229.6,0.655427
+creep 250,creep strain %,234.6,0.660964
+creep 250,creep strain %,240.6,0.668464
+creep 250,creep strain %,246.6,0.674001
+creep 250,creep strain %,251.6,0.679359
+creep 250,creep strain %,257.6,0.685966
+creep 250,creep strain %,262.6,0.692217
+creep 250,creep strain %,270.6,0.701147
+creep 250,creep strain %,276.6,0.706683
+creep 250,creep strain %,281.6,0.713112
+creep 250,creep strain %,286.6,0.718291
+creep 250,creep strain %,291.6,0.724185
+creep 250,creep strain %,296.6,0.729721
+creep 250,creep strain %,302.6,0.736329
+creep 250,creep strain %,307.6,0.741508
+creep 250,creep strain %,312.6,0.747402
+creep 250,creep strain %,316.6,0.751866
+creep 250,creep strain %,321.6,0.758296
+creep 250,creep strain %,326.6,0.764189
+creep 250,creep strain %,332.6,0.770618
+creep 250,creep strain %,339.6,0.779012
+creep 250,creep strain %,345.6,0.785084
+creep 250,creep strain %,352.6,0.793656
+creep 250,creep strain %,357.6,0.799907
+creep 250,creep strain %,362.6,0.805622
+creep 250,creep strain %,369.6,0.813659
+creep 250,creep strain %,374.6,0.819731
+creep 250,creep strain %,379.6,0.825624
+creep 250,creep strain %,385.6,0.831518
+creep 250,creep strain %,392.6,0.839376
+creep 250,creep strain %,402.6,0.851163
+creep 250,creep strain %,407.6,0.857413
+creep 250,creep strain %,412.6,0.863664
+creep 250,creep strain %,417.6,0.869557
+creep 250,creep strain %,422.6,0.87563
+creep 250,creep strain %,428.6,0.883309
+creep 250,creep strain %,434.6,0.891346
+creep 250,creep strain %,439.6,0.897418
+creep 250,creep strain %,445.6,0.905097
+creep 250,creep strain %,450.6,0.911883
+creep 250,creep strain %,457.6,0.92117
+creep 250,creep strain %,463.6,0.929207
+creep 250,creep strain %,469.6,0.937422
+creep 250,creep strain %,475.6,0.945994
+creep 250,creep strain %,481.6,0.954031
+creep 250,creep strain %,487.6,0.962067
+creep 250,creep strain %,493.6,0.970283
+creep 250,creep strain %,498.6,0.977069
+creep 250,creep strain %,502.9,0.985998
+creep 250,creep strain %,508.9,0.993678
+creep 250,creep strain %,514.9,1.00207
+creep 250,creep strain %,520.9,1.00993
+creep 250,creep strain %,526.9,1.01939
+creep 250,creep strain %,532.9,1.02779
+creep 250,creep strain %,538.9,1.03672
+creep 250,creep strain %,544.9,1.04654
+creep 250,contraction %,0,0
+creep 250,contraction %,0.0025,0.00178591
+creep 250,contraction %,0.00416667,0.0037504
+creep 250,contraction %,0.00916667,0.00607208
+creep 250,contraction %,0.0108333,0.00660785
+creep 250,contraction %,0.0141667,0.00767939
+creep 250,contraction %,0.0158333,0.00821517
+creep 250,contraction %,0.0191667,0.00892953
+creep 250,contraction %,0.0225,0.00964389
+creep 250,contraction %,0.0325,0.0114298
+creep 250,contraction %,0.0708333,0.0162517
+creep 250,contraction %,0.104167,0.0183948
+creep 250,contraction %,0.170833,0.0216095
+creep 250,contraction %,0.304167,0.0255385
+creep 250,contraction %,0.404167,0.0278601
+creep 250,contraction %,0.504167,0.029646
+creep 250,contraction %,0.704444,0.0323249
+creep 250,contraction %,0.871111,0.0337536
+creep 250,contraction %,1.03778,0.0355395
+creep 250,contraction %,1.27111,0.0371468
+creep 250,contraction %,1.53778,0.0387542
+creep 250,contraction %,1.77111,0.0400043
+creep 250,contraction %,1.97111,0.0410758
+creep 250,contraction %,2.33806,0.0426831
+creep 250,contraction %,2.63806,0.0435761
+creep 250,contraction %,2.97139,0.0442905
+creep 250,contraction %,3.27139,0.0451834
+creep 250,contraction %,3.60472,0.0460764
+creep 250,contraction %,3.97167,0.0469693
+creep 250,contraction %,4.37167,0.0478623
+creep 250,contraction %,4.77167,0.0487552
+creep 250,contraction %,5.33861,0.0494696
+creep 250,contraction %,6.22194,0.0508983
+creep 250,contraction %,7.97222,0.05322
+creep 250,contraction %,9.97222,0.0546487
+creep 250,contraction %,11.9725,0.0566132
+creep 250,contraction %,13.2225,0.0576848
+creep 250,contraction %,15.4728,0.0591135
+creep 250,contraction %,18.4728,0.0605422
+creep 250,contraction %,20.4731,0.0619709
+creep 250,contraction %,21.2231,0.0625067
+creep 250,contraction %,23.4733,0.0642926
+creep 250,contraction %,24.7233,0.0651856
+creep 250,contraction %,25.7233,0.0657213
+creep 250,contraction %,27.4733,0.0666143
+creep 250,contraction %,28.2236,0.0669715
+creep 250,contraction %,29.7236,0.0675072
+creep 250,contraction %,30.4736,0.0678644
+creep 250,contraction %,31.4736,0.068043
+creep 250,contraction %,32.7239,0.0682216
+creep 250,contraction %,34.9739,0.0687574
+creep 250,contraction %,36.2242,0.068936
+creep 250,contraction %,37.4742,0.0692931
+creep 250,contraction %,39.2242,0.0694717
+creep 250,contraction %,40.4744,0.0696503
+creep 250,contraction %,42.2244,0.0700075
+creep 250,contraction %,42.9744,0.0701861
+creep 250,contraction %,43.9747,0.0703647
+creep 250,contraction %,44.9747,0.0705433
+creep 250,contraction %,46.2247,0.0707219
+creep 250,contraction %,47.725,0.0709005
+creep 250,contraction %,48.9753,0.071079
+creep 270,creep strain %,0,0
+creep 270,creep strain %,0.00333307,0.00574506
+creep 270,creep strain %,0.0366637,0.0224417
+creep 270,creep strain %,0.0536068,0.0274686
+creep 270,creep strain %,0.0869375,0.0341113
+creep 270,creep strain %,0.136933,0.0421903
+creep 270,creep strain %,0.186929,0.0477558
+creep 270,creep strain %,0.270534,0.0551167
+creep 270,creep strain %,0.437187,0.0662478
+creep 270,creep strain %,0.603841,0.0763016
+creep 270,creep strain %,0.854098,0.0879713
+creep 270,creep strain %,1.27073,0.10377
+creep 270,creep strain %,1.77069,0.120108
+creep 270,creep strain %,2.104,0.130341
+creep 270,creep strain %,2.60424,0.141113
+creep 270,creep strain %,3.1042,0.152244
+creep 270,creep strain %,3.60443,0.162478
+creep 270,creep strain %,3.93774,0.169479
+creep 270,creep strain %,4.4377,0.177738
+creep 270,creep strain %,4.77101,0.183842
+creep 270,creep strain %,5.4379,0.194434
+creep 270,creep strain %,6.43782,0.208977
+creep 270,creep strain %,7.4,0.223519
+creep 270,creep strain %,8.4,0.237522
+creep 270,creep strain %,9.4,0.25009
+creep 270,creep strain %,10.9,0.265889
+creep 270,creep strain %,11.9,0.275763
+creep 270,creep strain %,12.9,0.285278
+creep 270,creep strain %,13.9,0.294973
+creep 270,creep strain %,14.9,0.304309
+creep 270,creep strain %,16.9,0.320826
+creep 270,creep strain %,18.9,0.336804
+creep 270,creep strain %,20.9,0.352065
+creep 270,creep strain %,22.9,0.366068
+creep 270,creep strain %,24.9,0.380072
+creep 270,creep strain %,26.9,0.391921
+creep 270,creep strain %,28.9,0.40377
+creep 270,creep strain %,30.9,0.415799
+creep 270,creep strain %,32.9,0.426391
+creep 270,creep strain %,34.9,0.436625
+creep 270,creep strain %,36.9,0.44632
+creep 270,creep strain %,38.9,0.455835
+creep 270,creep strain %,40.9,0.465171
+creep 270,creep strain %,42.9,0.474865
+creep 270,creep strain %,44.9,0.483124
+creep 270,creep strain %,46.9,0.492101
+creep 270,creep strain %,48.9,0.500359
+creep 270,creep strain %,50.9,0.507899
+creep 270,creep strain %,52.9,0.51526
+creep 270,creep strain %,54.9,0.524057
+creep 270,creep strain %,57.9,0.535009
+creep 270,creep strain %,59.9,0.541652
+creep 270,creep strain %,61.9,0.548654
+creep 270,creep strain %,63.9,0.556553
+creep 270,creep strain %,65.9,0.562657
+creep 270,creep strain %,67.9,0.5693
+creep 270,creep strain %,69.9,0.575763
+creep 270,creep strain %,71.9,0.582047
+creep 270,creep strain %,73.9,0.588689
+creep 270,creep strain %,75.9,0.594614
+creep 270,creep strain %,77.9,0.600898
+creep 270,creep strain %,80.9,0.609695
+creep 270,creep strain %,82.9,0.615799
+creep 270,creep strain %,85.9,0.623878
+creep 270,creep strain %,87.9,0.630341
+creep 270,creep strain %,89.9,0.635368
+creep 270,creep strain %,91.9,0.640754
+creep 270,creep strain %,93.9,0.645781
+creep 270,creep strain %,95.9,0.651346
+creep 270,creep strain %,97.9,0.656553
+creep 270,creep strain %,99.9,0.662837
+creep 270,creep strain %,101.9,0.667145
+creep 270,creep strain %,103.9,0.672711
+creep 270,creep strain %,105.9,0.678097
+creep 270,creep strain %,108.9,0.685458
+creep 270,creep strain %,111.9,0.69228
+creep 270,creep strain %,113.9,0.697666
+creep 270,creep strain %,115.9,0.702513
+creep 270,creep strain %,117.9,0.707181
+creep 270,creep strain %,120.9,0.71526
+creep 270,creep strain %,123.9,0.722621
+creep 270,creep strain %,126.9,0.728905
+creep 270,creep strain %,130.9,0.737882
+creep 270,creep strain %,138.9,0.756014
+creep 270,creep strain %,142.9,0.766427
+creep 270,creep strain %,146.9,0.775404
+creep 270,creep strain %,150.9,0.783483
+creep 270,creep strain %,153.9,0.790305
+creep 270,creep strain %,156.9,0.797127
+creep 270,creep strain %,159.9,0.80377
+creep 270,creep strain %,162.9,0.810054
+creep 270,creep strain %,165.9,0.816517
+creep 270,creep strain %,167.9,0.821364
+creep 270,creep strain %,169.9,0.826212
+creep 270,creep strain %,172.9,0.831777
+creep 270,creep strain %,175.9,0.838061
+creep 270,creep strain %,178.9,0.843986
+creep 270,creep strain %,182.9,0.853142
+creep 270,creep strain %,185.9,0.859785
+creep 270,creep strain %,187.9,0.864093
+creep 270,creep strain %,190.9,0.870736
+creep 270,creep strain %,194.9,0.879533
+creep 270,creep strain %,198.9,0.887433
+creep 270,creep strain %,202.9,0.895512
+creep 270,creep strain %,205.9,0.902513
+creep 270,creep strain %,209.9,0.910772
+creep 270,creep strain %,218.9,0.9307
+creep 270,creep strain %,222.9,0.937702
+creep 270,creep strain %,226.9,0.94632
+creep 270,creep strain %,229.9,0.952783
+creep 270,creep strain %,235.9,0.966068
+creep 270,creep strain %,239.9,0.975404
+creep 270,creep strain %,247.9,0.991562
+creep 270,creep strain %,253.9,1.00431
+creep 270,creep strain %,259.9,1.01849
+creep 270,creep strain %,264.027,1.0289
+creep 270,contraction %,0,0
+creep 270,contraction %,0.000833333,0.002693
+creep 270,contraction %,0.005,0.0048474
+creep 270,contraction %,0.00783333,0.00628366
+creep 270,contraction %,0.0126667,0.008079
+creep 270,contraction %,0.0193333,0.00969479
+creep 270,contraction %,0.031,0.0114901
+creep 270,contraction %,0.0476667,0.0131059
+creep 270,contraction %,0.0643333,0.0149013
+creep 270,contraction %,0.086,0.0163375
+creep 270,contraction %,0.114333,0.0183124
+creep 270,contraction %,0.147667,0.0201077
+creep 270,contraction %,0.214333,0.0220826
+creep 270,contraction %,0.281,0.0238779
+creep 270,contraction %,0.381,0.0256733
+creep 270,contraction %,0.681278,0.029623
+creep 270,contraction %,0.814611,0.0315978
+creep 270,contraction %,1.04794,0.0339318
+creep 270,contraction %,1.78156,0.0378815
+creep 270,contraction %,2.61517,0.0427289
+creep 270,contraction %,3.61517,0.0459605
+creep 270,contraction %,4.61517,0.0482944
+creep 270,contraction %,5.9485,0.0509874
+creep 270,contraction %,7.61544,0.0533214
+creep 270,contraction %,8.61544,0.0543986
+creep 270,contraction %,9.94878,0.0561939
+creep 270,contraction %,11.6154,0.0570916
+creep 270,contraction %,12.9491,0.0579892
+creep 270,contraction %,15.2824,0.0599641
+creep 270,contraction %,15.9491,0.0601436
+creep 270,contraction %,18.2824,0.0606822
+creep 270,contraction %,21.9493,0.0614004
+creep 270,contraction %,26.6163,0.062298
+creep 270,contraction %,28.6166,0.0631957
+creep 270,contraction %,32.2832,0.0648115
+creep 270,contraction %,35.2832,0.0651706
+creep 270,contraction %,37.2835,0.0657092
+creep 270,contraction %,39.9502,0.0660682
+creep 270,contraction %,43.6171,0.0660682
+creep 270,contraction %,49.9507,0.0664273
+creep 270,contraction %,53.6174,0.0664273
+relaxation 270 R2,hold strain %,0,0
+relaxation 270 R2,hold strain %,0.01975,0.00597011
+relaxation 270 R2,hold strain %,0.0530833,0.0113705
+relaxation 270 R2,hold strain %,0.0864167,0.016428
+relaxation 270 R2,hold strain %,0.11975,0.0205605
+relaxation 270 R2,hold strain %,0.153083,0.02417
+relaxation 270 R2,hold strain %,0.186417,0.027419
+relaxation 270 R2,hold strain %,0.21975,0.0305487
+relaxation 270 R2,hold strain %,0.253083,0.0334936
+relaxation 270 R2,hold strain %,0.286417,0.0361763
+relaxation 270 R2,hold strain %,0.336417,0.0400115
+relaxation 270 R2,hold strain %,0.386417,0.0439726
+relaxation 270 R2,hold strain %,0.41975,0.0462021
+relaxation 270 R2,hold strain %,0.453083,0.048314
+relaxation 270 R2,hold strain %,0.486417,0.0502944
+relaxation 270 R2,hold strain %,0.51975,0.052723
+relaxation 270 R2,hold strain %,0.553083,0.0547449
+relaxation 270 R2,hold strain %,0.586417,0.0568158
+relaxation 270 R2,hold strain %,0.636417,0.0596994
+relaxation 270 R2,hold strain %,0.686417,0.0623137
+relaxation 270 R2,hold strain %,0.736417,0.0646705
+relaxation 270 R2,hold strain %,0.786417,0.0671119
+relaxation 270 R2,hold strain %,0.836417,0.0697664
+relaxation 270 R2,hold strain %,0.886417,0.0724159
+relaxation 270 R2,hold strain %,0.936417,0.0745879
+relaxation 270 R2,hold strain %,0.986417,0.0769023
+relaxation 270 R2,hold strain %,1.03642,0.0790862
+relaxation 270 R2,hold strain %,1.08642,0.0813028
+relaxation 270 R2,hold strain %,1.13642,0.0838332
+relaxation 270 R2,hold strain %,1.18642,0.0860248
+relaxation 270 R2,hold strain %,1.23642,0.0880466
+relaxation 270 R2,hold strain %,1.28642,0.0900421
+relaxation 270 R2,hold strain %,1.35308,0.0929032
+relaxation 270 R2,hold strain %,1.41975,0.0954905
+relaxation 270 R2,hold strain %,1.46975,0.097227
+relaxation 270 R2,hold strain %,1.51975,0.0990685
+relaxation 270 R3,hold strain %,0,0
+relaxation 270 R3,hold strain %,0.00252778,0.00165873
+relaxation 270 R3,hold strain %,0.01975,0.00410227
+relaxation 270 R3,hold strain %,0.0364167,0.00525793
+relaxation 270 R3,hold strain %,0.0530833,0.00618867
+relaxation 270 R3,hold strain %,0.06975,0.0069505
+relaxation 270 R3,hold strain %,0.103083,0.0083261
+relaxation 270 R3,hold strain %,0.16975,0.0108973
+relaxation 270 R3,hold strain %,0.21975,0.0123553
+relaxation 270 R3,hold strain %,0.26975,0.0139793
+relaxation 270 R3,hold strain %,0.336417,0.0156028
+relaxation 270 R3,hold strain %,0.36975,0.0165593
+relaxation 270 R3,hold strain %,0.436417,0.0181754
+relaxation 270 R3,hold strain %,0.553083,0.0205425
+relaxation 270 R3,hold strain %,0.736417,0.0247284
+relaxation 270 R3,hold strain %,0.96975,0.0294018
+relaxation 270 R3,hold strain %,1.16975,0.0332701
+relaxation 270 R3,hold strain %,1.28642,0.0351932
+relaxation 270 R3,hold strain %,1.41975,0.0377016
+relaxation 270 R3,hold strain %,1.53642,0.0398323
+relaxation 270 R3,hold strain %,1.73642,0.0433171
+relaxation 270 R3,hold strain %,1.91975,0.0467978
+relaxation 270 R3,hold strain %,2.16975,0.0515894
+relaxation 270 R3,hold strain %,2.33642,0.0546937
+relaxation 270 R3,hold strain %,2.50308,0.05732
+relaxation 270 R3,hold strain %,2.66975,0.0601048
+relaxation 270 R3,hold strain %,2.83642,0.062826
+relaxation 270 R3,hold strain %,3.00308,0.0656705
+relaxation 270 R3,hold strain %,3.16975,0.068415
+relaxation 270 R3,hold strain %,3.33642,0.0711315
+relaxation 270 R3,hold strain %,3.50308,0.0738076
+relaxation 270 R3,hold strain %,3.66975,0.0763973
+relaxation 270 R3,hold strain %,3.83642,0.0784045
+relaxation 270 R3,hold strain %,4.00308,0.0815581
+relaxation 270 R3,hold strain %,4.16975,0.0837131
+relaxation 270 R3,hold strain %,4.33642,0.0863217
+relaxation 270 R3,hold strain %,4.50308,0.0889206
+relaxation 270 R3,hold strain %,4.66975,0.0909997
+relaxation 270 R3,hold strain %,4.83642,0.0926234
+relaxation 270 R3,hold strain %,5.00308,0.0939579
+relaxation 270 R3,hold strain %,5.16975,0.0960236
+relaxation 270 R3,hold strain %,5.33642,0.0982134
+relaxation 270 R4,hold strain %,0,0
+relaxation 270 R4,hold strain %,0.000305556,0.000513116
+relaxation 270 R4,hold strain %,0.00308333,0.00127774
+relaxation 270 R4,hold strain %,0.01975,0.00312328
+relaxation 270 R4,hold strain %,0.0530833,0.00441461
+relaxation 270 R4,hold strain %,0.103083,0.00585749
+relaxation 270 R4,hold strain %,0.186417,0.00768441
+relaxation 270 R4,hold strain %,0.253083,0.00858316
+relaxation 270 R4,hold strain %,0.353083,0.00988308
+relaxation 270 R4,hold strain %,0.453083,0.0111825
+relaxation 270 R4,hold strain %,0.51975,0.0120925
+relaxation 270 R4,hold strain %,0.61975,0.0132626
+relaxation 270 R4,hold strain %,0.71975,0.0143992
+relaxation 270 R4,hold strain %,0.836417,0.0155678
+relaxation 270 R4,hold strain %,1.00308,0.0174784
+relaxation 270 R4,hold strain %,1.16975,0.0193012
+relaxation 270 R4,hold strain %,1.31975,0.0205924
+relaxation 270 R4,hold strain %,1.48642,0.0222158
+relaxation 270 R4,hold strain %,1.61975,0.0236703
+relaxation 270 R4,hold strain %,1.73642,0.0248592
+relaxation 270 R4,hold strain %,1.90308,0.0265633
+relaxation 270 R4,hold strain %,2.00308,0.0275339
+relaxation 270 R4,hold strain %,2.16975,0.0290356
+relaxation 270 R4,hold strain %,2.33642,0.030516
+relaxation 270 R4,hold strain %,2.50308,0.0321335
+relaxation 270 R4,hold strain %,2.66975,0.0337906
+relaxation 270 R4,hold strain %,2.83642,0.035309
+relaxation 270 R4,hold strain %,3.16975,0.0378983
+relaxation 270 R4,hold strain %,3.50308,0.0409428
+relaxation 270 R4,hold strain %,3.83642,0.043923
+relaxation 270 R4,hold strain %,4.16975,0.0465125
+relaxation 270 R4,hold strain %,4.50308,0.0492353
+relaxation 270 R4,hold strain %,4.83642,0.0523256
+relaxation 270 R4,hold strain %,5.16975,0.0549682
+relaxation 270 R4,hold strain %,5.50308,0.0577131
+relaxation 270 R4,hold strain %,5.83642,0.0602767
+relaxation 270 R4,hold strain %,6.16975,0.0628506
+relaxation 270 R4,hold strain %,6.50308,0.0657787
+relaxation 270 R4,hold strain %,6.83642,0.0681901
+relaxation 270 R4,hold strain %,7.16975,0.0710713
+relaxation 270 R4,hold strain %,7.50308,0.0739826
+relaxation 270 R4,hold strain %,7.83642,0.0767762
+relaxation 270 R4,hold strain %,8.16975,0.078963
+relaxation 270 R4,hold strain %,8.50308,0.081772
+relaxation 270 R4,hold strain %,8.83642,0.0850433
+relaxation 270 R4,hold strain %,9.16975,0.0877172
+relaxation 270 R4,hold strain %,9.66975,0.091279
+relaxation 270 R4,hold strain %,10.1698,0.0952447
+relaxation 270 R4,hold strain %,10.6698,0.0994831
+relaxation 270 R5,hold strain %,0,0
+relaxation 270 R5,hold strain %,0.00305556,0.00108572
+relaxation 270 R5,hold strain %,0.0197222,0.0026321
+relaxation 270 R5,hold strain %,0.0697222,0.00442991
+relaxation 270 R5,hold strain %,0.236389,0.00777534
+relaxation 270 R5,hold strain %,0.336389,0.0094449
+relaxation 270 R5,hold strain %,0.453056,0.0109578
+relaxation 270 R5,hold strain %,0.603056,0.0125027
+relaxation 270 R5,hold strain %,0.853056,0.0146712
+relaxation 270 R5,hold strain %,1.05306,0.016367
+relaxation 270 R5,hold strain %,1.31972,0.0183072
+relaxation 270 R5,hold strain %,1.58639,0.0201329
+relaxation 270 R5,hold strain %,1.90306,0.0224949
+relaxation 270 R5,hold strain %,2.16972,0.0240349
+relaxation 270 R5,hold strain %,2.83639,0.0280702
+relaxation 270 R5,hold strain %,3.66972,0.0328668
+relaxation 270 R5,hold strain %,4.33639,0.0364694
+relaxation 270 R5,hold strain %,5.00306,0.0398641
+relaxation 270 R5,hold strain %,5.50306,0.0428735
+relaxation 270 R5,hold strain %,6.16972,0.0461034
+relaxation 270 R5,hold strain %,6.83639,0.0496806
+relaxation 270 R5,hold strain %,7.50306,0.0527281
+relaxation 270 R5,hold strain %,8.33639,0.057171
+relaxation 270 R5,hold strain %,9.00306,0.060719
+relaxation 270 R5,hold strain %,10.0031,0.0657532
+relaxation 270 R5,hold strain %,11.0031,0.0706556
+relaxation 270 R5,hold strain %,11.6697,0.0739818
+relaxation 270 R5,hold strain %,12.3364,0.0773551
+relaxation 270 R5,hold strain %,13.0031,0.0807425
+relaxation 270 R5,hold strain %,13.6697,0.0836258
+relaxation 270 R5,hold strain %,14.3364,0.0870963
+relaxation 270 R5,hold strain %,15.0031,0.0900936
+relaxation 270 R5,hold strain %,15.6697,0.0932502
+relaxation 270 R5,hold strain %,16.3364,0.0964192
+relaxation 270 R5,hold strain %,17.1697,0.100034
+relaxation 270 R6,hold strain %,0,0
+relaxation 270 R6,hold strain %,0.00280556,0.00117928
+relaxation 270 R6,hold strain %,0.01975,0.00268784
+relaxation 270 R6,hold strain %,0.0530833,0.00389114
+relaxation 270 R6,hold strain %,0.11975,0.0051931
+relaxation 270 R6,hold strain %,0.21975,0.00684703
+relaxation 270 R6,hold strain %,0.303083,0.00796107
+relaxation 270 R6,hold strain %,0.503083,0.00986636
+relaxation 270 R6,hold strain %,0.81975,0.0123573
+relaxation 270 R6,hold strain %,1.26975,0.0153228
+relaxation 270 R6,hold strain %,1.80308,0.0182085
+relaxation 270 R6,hold strain %,2.83642,0.0236399
+relaxation 270 R6,hold strain %,3.83642,0.0283932
+relaxation 270 R6,hold strain %,4.83642,0.0329557
+relaxation 270 R6,hold strain %,5.66975,0.036646
+relaxation 270 R6,hold strain %,6.33642,0.0395913
+relaxation 270 R6,hold strain %,7.83642,0.045579
+relaxation 270 R6,hold strain %,9.00308,0.0503705
+relaxation 270 R6,hold strain %,9.66975,0.0534763
+relaxation 270 R6,hold strain %,10.6698,0.057576
+relaxation 270 R6,hold strain %,11.8364,0.0624204
+relaxation 270 R6,hold strain %,12.8364,0.0666271
+relaxation 270 R6,hold strain %,13.6698,0.0704208
+relaxation 270 R6,hold strain %,14.6698,0.0744004
+relaxation 270 R6,hold strain %,15.6698,0.0785501
+relaxation 270 R6,hold strain %,16.5031,0.0818033
+relaxation 270 R6,hold strain %,17.6698,0.0866364
+relaxation 270 R6,hold strain %,18.6698,0.0907152
+relaxation 270 R6,hold strain %,19.5031,0.094188
+relaxation 270 R6,hold strain %,20.3364,0.0977774
+relaxation 270 R6,hold strain %,20.8364,0.099592
+relaxation 270 R7,hold strain %,0,0
+relaxation 270 R7,hold strain %,0.06975,0.00286106
+relaxation 270 R7,hold strain %,0.286417,0.00606907
+relaxation 270 R7,hold strain %,0.61975,0.00893875
+relaxation 270 R7,hold strain %,1.43642,0.0139406
+relaxation 270 R7,hold strain %,2.33642,0.0187106
+relaxation 270 R7,hold strain %,3.00308,0.0221304
+relaxation 270 R7,hold strain %,4.50308,0.0283016
+relaxation 270 R7,hold strain %,5.83642,0.0339005
+relaxation 270 R7,hold strain %,8.16975,0.0434889
+relaxation 270 R7,hold strain %,9.66975,0.0497373
+relaxation 270 R7,hold strain %,11.3364,0.0565045
+relaxation 270 R7,hold strain %,13.6698,0.0660615
+relaxation 270 R7,hold strain %,15.6698,0.0742068
+relaxation 270 R7,hold strain %,17.6698,0.0825667
+relaxation 270 R7,hold strain %,19.8364,0.0918088
+relaxation 270 R7,hold strain %,22.1698,0.101395
+relaxation 270 R1,stress MPa,0,269.533
+relaxation 270 R1,stress MPa,0.000277778,267.807
+relaxation 270 R1,stress MPa,0.000833333,265.04
+relaxation 270 R1,stress MPa,0.00111111,263.735
+relaxation 270 R1,stress MPa,0.00166667,261.71
+relaxation 270 R1,stress MPa,0.00305556,258.415
+relaxation 270 R1,stress MPa,0.00361111,257.301
+relaxation 270 R1,stress MPa,0.00416667,256.112
+relaxation 270 R1,stress MPa,0.00583333,253.505
+relaxation 270 R1,stress MPa,0.00833333,250.159
+relaxation 270 R1,stress MPa,0.0111111,247.316
+relaxation 270 R1,stress MPa,0.0144444,245.017
+relaxation 270 R1,stress MPa,0.0163889,243.658
+relaxation 270 R1,stress MPa,0.0191667,242.022
+relaxation 270 R1,stress MPa,0.0219444,240.716
+relaxation 270 R1,stress MPa,0.0241667,239.458
+relaxation 270 R1,stress MPa,0.0283333,237.304
+relaxation 270 R1,stress MPa,0.0325,235.938
+relaxation 270 R1,stress MPa,0.035,234.848
+relaxation 270 R1,stress MPa,0.0372222,234.354
+relaxation 270 R1,stress MPa,0.0405556,233.402
+relaxation 270 R1,stress MPa,0.0433333,232.546
+relaxation 270 R1,stress MPa,0.0469444,231.331
+relaxation 270 R1,stress MPa,0.05,230.563
+relaxation 270 R1,stress MPa,0.0538889,229.731
+relaxation 270 R1,stress MPa,0.0569444,228.929
+relaxation 270 R1,stress MPa,0.0591667,228.405
+relaxation 270 R1,stress MPa,0.0616667,227.795
+relaxation 270 R1,stress MPa,0.0641667,227.155
+relaxation 270 R1,stress MPa,0.0644444,227.075
+relaxation 270 R1,stress MPa,0.0663889,226.598
+relaxation 270 R1,stress MPa,0.0688889,226.041
+relaxation 270 R1,stress MPa,0.0722222,225.392
+relaxation 270 R1,stress MPa,0.0788889,224.235
+relaxation 270 R1,stress MPa,0.0830556,223.617
+relaxation 270 R1,stress MPa,0.100278,220.692
+relaxation 270 R1,stress MPa,0.133611,216.891
+relaxation 270 R1,stress MPa,0.166944,213.472
+relaxation 270 R1,stress MPa,0.216944,208.539
+relaxation 270 R1,stress MPa,0.250278,206.178
+relaxation 270 R1,stress MPa,0.283611,204.559
+relaxation 270 R1,stress MPa,0.333611,202.935
+relaxation 270 R1,stress MPa,0.383611,200.875
+relaxation 270 R1,stress MPa,0.400278,199
+relaxation 270 R1,stress MPa,0.416944,197.33
+relaxation 270 R1,stress MPa,0.433611,197.141
+relaxation 270 R1,stress MPa,0.445528,196.846
+relaxation 270 R2,stress MPa,0,270.159
+relaxation 270 R2,stress MPa,0.000555556,269.664
+relaxation 270 R2,stress MPa,0.00194444,269.267
+relaxation 270 R2,stress MPa,0.0199806,267.889
+relaxation 270 R2,stress MPa,0.0380361,267.229
+relaxation 270 R2,stress MPa,0.0634278,266.054
+relaxation 270 R2,stress MPa,0.0928278,264.577
+relaxation 270 R2,stress MPa,0.103642,263.967
+relaxation 270 R2,stress MPa,0.113714,263.586
+relaxation 270 R2,stress MPa,0.129075,262.976
+relaxation 270 R2,stress MPa,0.140675,262.402
+relaxation 270 R2,stress MPa,0.164675,261.43
+relaxation 270 R2,stress MPa,0.198908,260.233
+relaxation 270 R2,stress MPa,0.247358,258.704
+relaxation 270 R2,stress MPa,0.299525,256.818
+relaxation 270 R2,stress MPa,0.387181,254.426
+relaxation 270 R2,stress MPa,0.451347,252.093
+relaxation 270 R2,stress MPa,0.523508,250.517
+relaxation 270 R2,stress MPa,0.573017,249.1
+relaxation 270 R2,stress MPa,0.647911,247.048
+relaxation 270 R2,stress MPa,0.697064,245.358
+relaxation 270 R2,stress MPa,0.743528,244.55
+relaxation 270 R2,stress MPa,0.857556,242.94
+relaxation 270 R2,stress MPa,0.994528,240.172
+relaxation 270 R2,stress MPa,1.07477,238.587
+relaxation 270 R2,stress MPa,1.17057,236.927
+relaxation 270 R2,stress MPa,1.28114,235.217
+relaxation 270 R2,stress MPa,1.39186,233.788
+relaxation 270 R2,stress MPa,1.5445,232.491
+relaxation 270 R2,stress MPa,1.72332,230.324
+relaxation 270 R2,stress MPa,1.913,227.82
+relaxation 270 R2,stress MPa,2.1429,224.739
+relaxation 270 R2,stress MPa,2.29613,223.733
+relaxation 270 R2,stress MPa,2.47924,222.703
+relaxation 270 R2,stress MPa,2.65676,221.301
+relaxation 270 R2,stress MPa,2.88148,219.39
+relaxation 270 R2,stress MPa,3.12617,217.841
+relaxation 270 R2,stress MPa,3.37581,216.482
+relaxation 270 R2,stress MPa,3.59154,215.029
+relaxation 270 R2,stress MPa,3.8006,213.839
+relaxation 270 R2,stress MPa,4.00352,212.474
+relaxation 270 R2,stress MPa,4.23634,211.351
+relaxation 270 R2,stress MPa,4.46331,210.477
+relaxation 270 R2,stress MPa,4.78198,208.965
+relaxation 270 R2,stress MPa,5.10701,208.111
+relaxation 270 R2,stress MPa,5.45093,206.748
+relaxation 270 R2,stress MPa,5.77088,205.486
+relaxation 270 R2,stress MPa,6.25116,203.902
+relaxation 270 R2,stress MPa,6.58089,202.998
+relaxation 270 R2,stress MPa,6.94166,202.261
+relaxation 270 R2,stress MPa,7.44162,200.837
+relaxation 270 R2,stress MPa,7.85785,199.537
+relaxation 270 R2,stress MPa,8.20884,198.924
+relaxation 270 R2,stress MPa,8.78981,197.616
+relaxation 270 R2,stress MPa,9.20185,196.884
+relaxation 270 R2,stress MPa,9.67639,195.727
+relaxation 270 R2,stress MPa,10.1715,194.839
+relaxation 270 R2,stress MPa,10.6709,193.74
+relaxation 270 R2,stress MPa,11.0367,192.798
+relaxation 270 R2,stress MPa,11.5262,192.129
+relaxation 270 R2,stress MPa,11.9702,191.638
+relaxation 270 R3,stress MPa,0,269.919
+relaxation 270 R3,stress MPa,0.0160028,269.127
+relaxation 270 R3,stress MPa,0.0337056,268.628
+relaxation 270 R3,stress MPa,0.0596833,268.018
+relaxation 270 R3,stress MPa,0.0790778,267.633
+relaxation 270 R3,stress MPa,0.129728,266.788
+relaxation 270 R3,stress MPa,0.197494,265.652
+relaxation 270 R3,stress MPa,0.272075,264.602
+relaxation 270 R3,stress MPa,0.381186,262.821
+relaxation 270 R3,stress MPa,0.482794,261.377
+relaxation 270 R3,stress MPa,0.599536,259.98
+relaxation 270 R3,stress MPa,0.77525,257.705
+relaxation 270 R3,stress MPa,0.863611,256.59
+relaxation 270 R3,stress MPa,1.01413,254.978
+relaxation 270 R3,stress MPa,1.20717,253.002
+relaxation 270 R3,stress MPa,1.36674,251.325
+relaxation 270 R3,stress MPa,1.47064,250.253
+relaxation 270 R3,stress MPa,1.5821,249.158
+relaxation 270 R3,stress MPa,1.68309,248.19
+relaxation 270 R3,stress MPa,1.83088,247.025
+relaxation 270 R3,stress MPa,1.95031,246.022
+relaxation 270 R3,stress MPa,2.05179,245.223
+relaxation 270 R3,stress MPa,2.13561,244.482
+relaxation 270 R3,stress MPa,2.29529,243.469
+relaxation 270 R3,stress MPa,2.54207,241.917
+relaxation 270 R3,stress MPa,2.84162,240.275
+relaxation 270 R3,stress MPa,2.97398,239.646
+relaxation 270 R3,stress MPa,3.5624,236.575
+relaxation 270 R3,stress MPa,3.84786,234.941
+relaxation 270 R3,stress MPa,4.16094,233.232
+relaxation 270 R3,stress MPa,4.52285,230.952
+relaxation 270 R3,stress MPa,4.97232,228.945
+relaxation 270 R3,stress MPa,5.3564,226.764
+relaxation 270 R3,stress MPa,5.85158,225.137
+relaxation 270 R3,stress MPa,6.36697,223.682
+relaxation 270 R3,stress MPa,6.81574,222.863
+relaxation 270 R3,stress MPa,7.30323,221.965
+relaxation 270 R3,stress MPa,7.65698,221.09
+relaxation 270 R3,stress MPa,7.98935,220.235
+relaxation 270 R3,stress MPa,8.26149,219.574
+relaxation 270 R3,stress MPa,8.6588,218.942
+relaxation 270 R3,stress MPa,9.17322,217.725
+relaxation 270 R3,stress MPa,9.57021,217.085
+relaxation 270 R3,stress MPa,9.95003,216.085
+relaxation 270 R3,stress MPa,10.5082,215.086
+relaxation 270 R3,stress MPa,10.9606,214.332
+relaxation 270 R3,stress MPa,11.4413,213.473
+relaxation 270 R3,stress MPa,11.8791,212.664
+relaxation 270 R4,stress MPa,0,270.123
+relaxation 270 R4,stress MPa,0.0541139,269.547
+relaxation 270 R4,stress MPa,0.151025,268.686
+relaxation 270 R4,stress MPa,0.238797,267.91
+relaxation 270 R4,stress MPa,0.313772,267.243
+relaxation 270 R4,stress MPa,0.455969,265.995
+relaxation 270 R4,stress MPa,0.629603,264.848
+relaxation 270 R4,stress MPa,0.760994,263.81
+relaxation 270 R4,stress MPa,0.978711,262.378
+relaxation 270 R4,stress MPa,1.11941,261.274
+relaxation 270 R4,stress MPa,1.47439,258.36
+relaxation 270 R4,stress MPa,1.62413,257.642
+relaxation 270 R4,stress MPa,1.8201,256.342
+relaxation 270 R4,stress MPa,1.98065,254.958
+relaxation 270 R4,stress MPa,2.24873,253.5
+relaxation 270 R4,stress MPa,2.51281,252.119
+relaxation 270 R4,stress MPa,2.69092,251.371
+relaxation 270 R4,stress MPa,2.90351,250.438
+relaxation 270 R4,stress MPa,3.26212,249.029
+relaxation 270 R4,stress MPa,3.55903,247.761
+relaxation 270 R4,stress MPa,3.93448,246.516
+relaxation 270 R4,stress MPa,4.31332,245.33
+relaxation 270 R4,stress MPa,4.59662,244.524
+relaxation 270 R4,stress MPa,4.92484,243.189
+relaxation 270 R4,stress MPa,5.25474,242.132
+relaxation 270 R4,stress MPa,5.56893,241.377
+relaxation 270 R4,stress MPa,5.88568,240.583
+relaxation 270 R4,stress MPa,6.13722,239.965
+relaxation 270 R4,stress MPa,6.36919,239.39
+relaxation 270 R4,stress MPa,6.79276,238.345
+relaxation 270 R4,stress MPa,7.14236,237.452
+relaxation 270 R4,stress MPa,7.69515,236.252
+relaxation 270 R4,stress MPa,8.0677,235.538
+relaxation 270 R4,stress MPa,8.49929,234.491
+relaxation 270 R4,stress MPa,8.96404,233.549
+relaxation 270 R4,stress MPa,9.72955,232.128
+relaxation 270 R4,stress MPa,11.0139,230.727
+relaxation 270 R4,stress MPa,12.837,227.469
+relaxation 270 R4,stress MPa,15.0531,223.84
+relaxation 270 R4,stress MPa,16.5974,222.013
+relaxation 270 R4,stress MPa,17.6759,220.598
+relaxation 270 R4,stress MPa,18.9005,219.39
+relaxation 270 R4,stress MPa,19.9779,218.049
+relaxation 270 R4,stress MPa,21.372,216.162
+relaxation 270 R4,stress MPa,25.0058,211.996
+relaxation 270 R4,stress MPa,27.0249,210.346
+relaxation 270 R4,stress MPa,28.5697,209.41
+relaxation 270 R4,stress MPa,30.6087,208.542
+relaxation 270 R4,stress MPa,33.5847,207.247
+relaxation 270 R4,stress MPa,35.316,206.401
+relaxation 270 R4,stress MPa,37.8361,205.657
+relaxation 270 R4,stress MPa,42.0155,203.554
+relaxation 270 R4,stress MPa,44.1474,201.872
+relaxation 270 R5,stress MPa,0,269.911
+relaxation 270 R5,stress MPa,0.1,269.113
+relaxation 270 R5,stress MPa,0.166667,268.676
+relaxation 270 R5,stress MPa,0.233333,268.19
+relaxation 270 R5,stress MPa,0.316667,267.645
+relaxation 270 R5,stress MPa,0.4,267.118
+relaxation 270 R5,stress MPa,0.516667,266.56
+relaxation 270 R5,stress MPa,0.766667,265.132
+relaxation 270 R5,stress MPa,0.95,264.281
+relaxation 270 R5,stress MPa,1.11667,263.539
+relaxation 270 R5,stress MPa,1.3,262.686
+relaxation 270 R5,stress MPa,1.53333,261.663
+relaxation 270 R5,stress MPa,1.86667,260.508
+relaxation 270 R5,stress MPa,2.83333,255.262
+relaxation 270 R5,stress MPa,3.16667,253.867
+relaxation 270 R5,stress MPa,3.83333,252.127
+relaxation 270 R5,stress MPa,4.33333,250.271
+relaxation 270 R5,stress MPa,5.16667,248.723
+relaxation 270 R5,stress MPa,5.5,247.937
+relaxation 270 R5,stress MPa,6.33333,245.889
+relaxation 270 R5,stress MPa,6.83333,245.043
+relaxation 270 R5,stress MPa,7.16667,244.128
+relaxation 270 R5,stress MPa,7.83333,242.782
+relaxation 270 R5,stress MPa,8.16667,242.217
+relaxation 270 R5,stress MPa,8.83333,240.927
+relaxation 270 R5,stress MPa,9.5,239.919
+relaxation 270 R5,stress MPa,10.3333,239.15
+relaxation 270 R5,stress MPa,11.3333,237.733
+relaxation 270 R5,stress MPa,12.1667,236.672
+relaxation 270 R5,stress MPa,13.1667,235.59
+relaxation 270 R5,stress MPa,14.3333,234.483
+relaxation 270 R5,stress MPa,15.3333,233.089
+relaxation 270 R5,stress MPa,16.3333,231.84
+relaxation 270 R5,stress MPa,17.3333,230.848
+relaxation 270 R5,stress MPa,18.5,229.631
+relaxation 270 R5,stress MPa,19.6667,228.493
+relaxation 270 R5,stress MPa,20.8333,227.612
+relaxation 270 R5,stress MPa,21.6667,227.128
+relaxation 270 R5,stress MPa,22.6667,226.331
+relaxation 270 R5,stress MPa,23.5,225.682
+relaxation 270 R5,stress MPa,24.5,224.893
+relaxation 270 R5,stress MPa,25.6667,223.888
+relaxation 270 R5,stress MPa,27.1667,222.354
+relaxation 270 R5,stress MPa,28.3333,221.765
+relaxation 270 R5,stress MPa,29.6667,220.931
+relaxation 270 R5,stress MPa,31.5,220.098
+relaxation 270 R5,stress MPa,32.6667,219.437
+relaxation 270 R5,stress MPa,33.5,218.737
+relaxation 270 R5,stress MPa,34.8333,218.238
+relaxation 270 R5,stress MPa,36.3333,217.555
+relaxation 270 R5,stress MPa,37.8333,216.787
+relaxation 270 R5,stress MPa,39.5,215.737
+relaxation 270 R5,stress MPa,40.8333,215.199
+relaxation 270 R5,stress MPa,42.1667,214.431
+relaxation 270 R5,stress MPa,44.1667,213.717
+relaxation 270 R5,stress MPa,46.6667,212.492
+relaxation 270 R5,stress MPa,49.5,211.067
+relaxation 270 R5,stress MPa,51.1667,210.399
+relaxation 270 R5,stress MPa,53,209.342
+relaxation 270 R5,stress MPa,54.3333,208.456
+relaxation 270 R5,stress MPa,55.8333,207.162
+relaxation 270 R6,stress MPa,0,269.9
+relaxation 270 R6,stress MPa,0.133333,269.256
+relaxation 270 R6,stress MPa,0.316667,268.06
+relaxation 270 R6,stress MPa,0.5,266.729
+relaxation 270 R6,stress MPa,0.683333,265.383
+relaxation 270 R6,stress MPa,0.966667,264.102
+relaxation 270 R6,stress MPa,1.21667,263.053
+relaxation 270 R6,stress MPa,1.51667,261.622
+relaxation 270 R6,stress MPa,1.78333,260.417
+relaxation 270 R6,stress MPa,1.93333,259.832
+relaxation 270 R6,stress MPa,2.16667,258.853
+relaxation 270 R6,stress MPa,2.83333,256.587
+relaxation 270 R6,stress MPa,3.5,254.289
+relaxation 270 R6,stress MPa,4.5,251.726
+relaxation 270 R6,stress MPa,5.16667,250.276
+relaxation 270 R6,stress MPa,5.83333,248.798
+relaxation 270 R6,stress MPa,6.16667,248.036
+relaxation 270 R6,stress MPa,6.66667,247.158
+relaxation 270 R6,stress MPa,7.16667,245.935
+relaxation 270 R6,stress MPa,10.6667,240.557
+relaxation 270 R6,stress MPa,12.1667,238.239
+relaxation 270 R6,stress MPa,13.3333,236.838
+relaxation 270 R6,stress MPa,14.8333,234.87
+relaxation 270 R6,stress MPa,16.5,233.32
+relaxation 270 R6,stress MPa,17.8333,231.937
+relaxation 270 R6,stress MPa,19.5,230.387
+relaxation 270 R6,stress MPa,22,228.161
+relaxation 270 R6,stress MPa,23.8333,226.89
+relaxation 270 R6,stress MPa,26,225.099
+relaxation 270 R6,stress MPa,27.6667,223.719
+relaxation 270 R6,stress MPa,30,222.144
+relaxation 270 R6,stress MPa,31.8333,220.759
+relaxation 270 R6,stress MPa,33.3333,218.989
+relaxation 270 R6,stress MPa,35.1667,218.327
+relaxation 270 R6,stress MPa,37.3333,217.31
+relaxation 270 R6,stress MPa,40,216.254
+relaxation 270 R6,stress MPa,42.3333,215.259
+relaxation 270 R6,stress MPa,44.8333,214.605
+relaxation 270 R6,stress MPa,46.8333,214.081
+relaxation 270 R6,stress MPa,49,213.107
+relaxation 270 R6,stress MPa,49.6667,212.267
+relaxation 270 R7,stress MPa,0,270.424
+relaxation 270 R7,stress MPa,0.266667,268.254
+relaxation 270 R7,stress MPa,0.683333,266.242
+relaxation 270 R7,stress MPa,0.966667,265.138
+relaxation 270 R7,stress MPa,1.2,263.97
+relaxation 270 R7,stress MPa,1.43333,262.801
+relaxation 270 R7,stress MPa,1.7,261.791
+relaxation 270 R7,stress MPa,1.98333,260.509
+relaxation 270 R7,stress MPa,2.5,258.943
+relaxation 270 R7,stress MPa,3.66667,255.181
+relaxation 270 R7,stress MPa,4.16667,254.103
+relaxation 270 R7,stress MPa,5.16667,251.997
+relaxation 270 R7,stress MPa,6.16667,249.879
+relaxation 270 R7,stress MPa,7,248.007
+relaxation 270 R7,stress MPa,8.5,245.18
+relaxation 270 R7,stress MPa,8.83333,244.572
+relaxation 270 R7,stress MPa,9.33333,243.763
+relaxation 270 R7,stress MPa,10.1667,242.316
+relaxation 270 R7,stress MPa,11.8333,239.962
+relaxation 270 R7,stress MPa,13.1667,237.987
+relaxation 270 R7,stress MPa,14.3333,236.595
+relaxation 270 R7,stress MPa,16,234.747
+relaxation 270 R7,stress MPa,17.5,232.935
+relaxation 270 R7,stress MPa,19.6667,230.481
+relaxation 270 R7,stress MPa,20.8333,229.066
+relaxation 270 R7,stress MPa,22.5,227.199
+relaxation 270 R7,stress MPa,24.1667,225.775
+relaxation 270 R7,stress MPa,25.8333,224.497
+relaxation 270 R7,stress MPa,27.3333,223.509
+relaxation 270 R7,stress MPa,28.3333,222.809
+relaxation 270 R7,stress MPa,31,220.827
+relaxation 270 R7,stress MPa,33.6667,219.215
+relaxation 270 R7,stress MPa,36,218.111
+relaxation 270 R7,stress MPa,37.8333,217.248
+relaxation 270 R7,stress MPa,39.1667,216.668
+relaxation 270 R7,stress MPa,41.4777,215.347
+relaxation 300 R1,stress MPa,0,299.131
+relaxation 300 R1,stress MPa,0.000555556,291.685
+relaxation 300 R1,stress MPa,0.000833333,289.569
+relaxation 300 R1,stress MPa,0.00111111,288.157
+relaxation 300 R1,stress MPa,0.00138889,286.636
+relaxation 300 R1,stress MPa,0.00333333,281.014
+relaxation 300 R1,stress MPa,0.00388889,278.981
+relaxation 300 R1,stress MPa,0.00472222,277.162
+relaxation 300 R1,stress MPa,0.00666667,274.119
+relaxation 300 R1,stress MPa,0.00777778,272.087
+relaxation 300 R1,stress MPa,0.00861111,270.861
+relaxation 300 R1,stress MPa,0.0102778,269.088
+relaxation 300 R1,stress MPa,0.0111111,267.839
+relaxation 300 R1,stress MPa,0.0116667,267.198
+relaxation 300 R1,stress MPa,0.0144444,265.251
+relaxation 300 R1,stress MPa,0.0166667,263.233
+relaxation 300 R1,stress MPa,0.0175,262.274
+relaxation 300 R1,stress MPa,0.0205556,260.605
+relaxation 300 R1,stress MPa,0.0227778,259.084
+relaxation 300 R1,stress MPa,0.0269444,257.188
+relaxation 300 R1,stress MPa,0.0322222,255.399
+relaxation 300 R1,stress MPa,0.0347222,253.948
+relaxation 300 R1,stress MPa,0.0361111,253.294
+relaxation 300 R1,stress MPa,0.0402778,251.899
+relaxation 300 R1,stress MPa,0.0483333,249.789
+relaxation 300 R1,stress MPa,0.055,248.349
+relaxation 300 R1,stress MPa,0.0613889,246.476
+relaxation 300 R1,stress MPa,0.0677778,244.515
+relaxation 300 R1,stress MPa,0.0741667,242.63
+relaxation 300 R1,stress MPa,0.0816667,240.601
+relaxation 300 R1,stress MPa,0.100278,237.2
+relaxation 300 R1,stress MPa,0.116944,234.902
+relaxation 300 R1,stress MPa,0.150278,231.496
+relaxation 300 R1,stress MPa,0.166944,227.792
+relaxation 300 R1,stress MPa,0.200278,224.157
+relaxation 300 R1,stress MPa,0.266944,219.668
+relaxation 300 R1,stress MPa,0.300278,217.858
+relaxation 300 R1,stress MPa,0.366944,214.84
+relaxation 300 R1,stress MPa,0.483611,210.327
+relaxation 300 R1,stress MPa,0.550278,207.966
+relaxation 300 R1,stress MPa,0.733611,203.4
+relaxation 300 R1,stress MPa,0.816944,201.642
+relaxation 300 R1,stress MPa,0.900278,199.331
+relaxation 300 R1,stress MPa,1.08361,196.06
+relaxation 300 R1,stress MPa,1.25028,192.054
+relaxation 300 R1,stress MPa,1.75028,186.219
+relaxation 300 R1,stress MPa,1.91694,182.547
+relaxation 300 R2,stress MPa,0,299.166
+relaxation 300 R2,stress MPa,0.00163889,294.549
+relaxation 300 R2,stress MPa,0.00358333,290.451
+relaxation 300 R2,stress MPa,0.00608333,288.789
+relaxation 300 R2,stress MPa,0.00830556,287.02
+relaxation 300 R2,stress MPa,0.00969444,285.887
+relaxation 300 R2,stress MPa,0.0116389,284.798
+relaxation 300 R2,stress MPa,0.0146944,283.871
+relaxation 300 R2,stress MPa,0.0216389,281.273
+relaxation 300 R2,stress MPa,0.03525,277.177
+relaxation 300 R2,stress MPa,0.0538611,272.838
+relaxation 300 R2,stress MPa,0.0605278,271.392
+relaxation 300 R2,stress MPa,0.0710833,269.939
+relaxation 300 R2,stress MPa,0.0766389,269.224
+relaxation 300 R2,stress MPa,0.0833056,268.086
+relaxation 300 R2,stress MPa,0.10025,266.044
+relaxation 300 R2,stress MPa,0.166917,260.299
+relaxation 300 R2,stress MPa,0.20025,255.952
+relaxation 300 R2,stress MPa,0.30025,249.984
+relaxation 300 R2,stress MPa,0.433583,246.961
+relaxation 300 R2,stress MPa,0.516917,244.215
+relaxation 300 R2,stress MPa,0.733583,236.15
+relaxation 300 R2,stress MPa,0.916917,230.431
+relaxation 300 R2,stress MPa,1.05025,227.49
+relaxation 300 R2,stress MPa,1.41692,221.355
+relaxation 300 R2,stress MPa,1.91692,213.556
+relaxation 300 R2,stress MPa,3.41692,201.282
+relaxation 300 R2,stress MPa,4.75025,194.948
+relaxation 300 R2,stress MPa,7.58358,187.473
+relaxation 300 R2,stress MPa,9.75025,179.745
+relaxation 300 R2,stress MPa,10.9169,178.109
+relaxation 300 R2,stress MPa,12.5836,173.929
+relaxation 300 R2,stress MPa,14.5836,172.704
+relaxation 300 R2,stress MPa,15.2502,171.963
+relaxation 300 R3,stress MPa,0,299.154
+relaxation 300 R3,stress MPa,0.000833333,297.656
+relaxation 300 R3,stress MPa,0.00111111,297.1
+relaxation 300 R3,stress MPa,0.00138889,296.606
+relaxation 300 R3,stress MPa,0.00277778,294.328
+relaxation 300 R3,stress MPa,0.00361111,293.293
+relaxation 300 R3,stress MPa,0.00444444,292.464
+relaxation 300 R3,stress MPa,0.00555556,291.286
+relaxation 300 R3,stress MPa,0.00916667,289.142
+relaxation 300 R3,stress MPa,0.0108333,288.091
+relaxation 300 R3,stress MPa,0.0127778,287.282
+relaxation 300 R3,stress MPa,0.0158333,285.944
+relaxation 300 R3,stress MPa,0.0202778,284.851
+relaxation 300 R3,stress MPa,0.0233333,283.92
+relaxation 300 R3,stress MPa,0.0283333,282.647
+relaxation 300 R3,stress MPa,0.0316667,281.59
+relaxation 300 R3,stress MPa,0.0402778,279.944
+relaxation 300 R3,stress MPa,0.0438889,279.414
+relaxation 300 R3,stress MPa,0.0494444,278.859
+relaxation 300 R3,stress MPa,0.0580556,278.006
+relaxation 300 R3,stress MPa,0.0658333,277.06
+relaxation 300 R3,stress MPa,0.100278,273.522
+relaxation 300 R3,stress MPa,0.166944,268.231
+relaxation 300 R3,stress MPa,0.250278,264.366
+relaxation 300 R3,stress MPa,0.283611,262.723
+relaxation 300 R3,stress MPa,0.366944,259.749
+relaxation 300 R3,stress MPa,0.450278,256.657
+relaxation 300 R3,stress MPa,0.566944,253.165
+relaxation 300 R3,stress MPa,0.733611,248.831
+relaxation 300 R3,stress MPa,0.950278,245.381
+relaxation 300 R3,stress MPa,1.06694,243.069
+relaxation 300 R3,stress MPa,1.25028,240.152
+relaxation 300 R3,stress MPa,1.75028,234.606
+relaxation 300 R3,stress MPa,2.08361,231.214
+relaxation 300 R3,stress MPa,2.58361,227.544
+relaxation 300 R3,stress MPa,3.25028,220.221
+relaxation 300 R3,stress MPa,3.75028,218.234
+relaxation 300 R3,stress MPa,4.41694,215.335
+relaxation 300 R3,stress MPa,5.25028,212.115
+relaxation 300 R3,stress MPa,5.75028,209.596
+relaxation 300 R3,stress MPa,6.25028,206.907
+relaxation 300 R3,stress MPa,8.08361,203.839
+relaxation 300 R4,stress MPa,0,299.424
+relaxation 300 R4,stress MPa,0.000833333,295.575
+relaxation 300 R4,stress MPa,0.00138889,294.264
+relaxation 300 R4,stress MPa,0.00305556,292.373
+relaxation 300 R4,stress MPa,0.00666667,290.804
+relaxation 300 R4,stress MPa,0.0152778,288.114
+relaxation 300 R4,stress MPa,0.0347222,285.458
+relaxation 300 R4,stress MPa,0.0491667,283.513
+relaxation 300 R4,stress MPa,0.0708333,281.494
+relaxation 300 R4,stress MPa,0.100278,279.025
+relaxation 300 R4,stress MPa,0.150278,276.022
+relaxation 300 R4,stress MPa,0.216944,272.887
+relaxation 300 R4,stress MPa,0.250278,271.323
+relaxation 300 R4,stress MPa,0.283611,270.149
+relaxation 300 R4,stress MPa,0.350278,267.106
+relaxation 300 R4,stress MPa,0.383611,265.867
+relaxation 300 R4,stress MPa,0.433611,264.681
+relaxation 300 R4,stress MPa,0.500278,261.984
+relaxation 300 R4,stress MPa,0.566944,260.412
+relaxation 300 R4,stress MPa,0.650278,258.571
+relaxation 300 R4,stress MPa,0.816944,255.808
+relaxation 300 R4,stress MPa,0.950278,253.501
+relaxation 300 R4,stress MPa,1.08361,250.87
+relaxation 300 R4,stress MPa,1.58361,245.207
+relaxation 300 R4,stress MPa,2.25028,238.313
+relaxation 300 R4,stress MPa,2.58361,235.254
+relaxation 300 R4,stress MPa,2.91694,232.458
+relaxation 300 R4,stress MPa,3.58361,229.693
+relaxation 300 R4,stress MPa,4.58361,225.044
+relaxation 300 R4,stress MPa,6.08361,218.981
+relaxation 300 R4,stress MPa,6.91694,215.812
+relaxation 300 R4,stress MPa,7.75028,213.199
+relaxation 300 R4,stress MPa,9.08361,210.399
+relaxation 300 R4,stress MPa,9.91694,208.123
+relaxation 300 R4,stress MPa,10.4169,206.448
+relaxation 300 R4,stress MPa,11.9169,203.584
+relaxation 300 R4,stress MPa,13.9169,199.683
+relaxation 300 R4,stress MPa,14.7503,198.068
+relaxation 300 R4,stress MPa,16.2503,196.238
+relaxation 300 R4,stress MPa,17.7503,194.696
+relaxation 300 R4,stress MPa,18.5836,193.336
+relaxation 300 R4,stress MPa,19.2503,192.253
+relaxation 300 R4,stress MPa,20.2503,191.134
+relaxation 300 R4,stress MPa,20.5836,190.927
+relaxation 300 R5,stress MPa,0,299.4
+relaxation 300 R5,stress MPa,0.000555556,295.472
+relaxation 300 R5,stress MPa,0.00166667,292.165
+relaxation 300 R5,stress MPa,0.00305556,290.991
+relaxation 300 R5,stress MPa,0.00472222,290.121
+relaxation 300 R5,stress MPa,0.00666667,289.295
+relaxation 300 R5,stress MPa,0.0194444,286.15
+relaxation 300 R5,stress MPa,0.0288889,285.164
+relaxation 300 R5,stress MPa,0.0397222,283.983
+relaxation 300 R5,stress MPa,0.0480556,283.334
+relaxation 300 R5,stress MPa,0.0538889,282.554
+relaxation 300 R5,stress MPa,0.0627778,281.677
+relaxation 300 R5,stress MPa,0.0708333,281.237
+relaxation 300 R5,stress MPa,0.0769444,280.61
+relaxation 300 R5,stress MPa,0.0836111,279.874
+relaxation 300 R5,stress MPa,0.116944,278.805
+relaxation 300 R5,stress MPa,0.150278,276.772
+relaxation 300 R5,stress MPa,0.266944,272.982
+relaxation 300 R5,stress MPa,0.316944,270.928
+relaxation 300 R5,stress MPa,0.333611,269.949
+relaxation 300 R5,stress MPa,0.383611,268.98
+relaxation 300 R5,stress MPa,0.400278,268.301
+relaxation 300 R5,stress MPa,0.500278,266.348
+relaxation 300 R5,stress MPa,0.566944,264.304
+relaxation 300 R5,stress MPa,0.666944,262.575
+relaxation 300 R5,stress MPa,0.716944,261.189
+relaxation 300 R5,stress MPa,0.816944,259.541
+relaxation 300 R5,stress MPa,0.950278,257.879
+relaxation 300 R5,stress MPa,1.06694,256.671
+relaxation 300 R5,stress MPa,1.41694,252.475
+relaxation 300 R5,stress MPa,1.58361,250.733
+relaxation 300 R5,stress MPa,1.91694,248.536
+relaxation 300 R5,stress MPa,2.08361,247.048
+relaxation 300 R5,stress MPa,2.25028,245.599
+relaxation 300 R5,stress MPa,2.58361,243.563
+relaxation 300 R5,stress MPa,3.08361,240.806
+relaxation 300 R5,stress MPa,3.41694,237.942
+relaxation 300 R5,stress MPa,4.25028,234.118
+relaxation 300 R5,stress MPa,4.75028,231.388
+relaxation 300 R5,stress MPa,5.75028,227.401
+relaxation 300 R5,stress MPa,7.75028,222.135
+relaxation 300 R5,stress MPa,10.9169,215.718
+relaxation 300 R5,stress MPa,12.7503,212.777
+relaxation 300 R5,stress MPa,14.7503,210.095
+relaxation 300 R5,stress MPa,16.9169,207.268
+relaxation 300 R5,stress MPa,19.5836,204.39
+relaxation 300 R5,stress MPa,22.0836,201.399
+relaxation 300 R5,stress MPa,24.4169,198.585
+relaxation 300 R5,stress MPa,25.5836,197.054
+relaxation 300 R5,stress MPa,28.7503,193.588
+relaxation 300 R5,stress MPa,29.9169,192.116
+relaxation 300 R5,stress MPa,32.2503,190.084
+relaxation 300 R5,stress MPa,37.4169,186.99
+relaxation 300 R5,stress MPa,44.0836,183.525
+relaxation 300 R5,stress MPa,48.5836,182.076
+relaxation 300 R5,stress MPa,54.7503,180.118
+relaxation 300 R5,stress MPa,66.5836,178.222
+relaxation 300 R6,stress MPa,0,299.29
+relaxation 300 R6,stress MPa,0.00138889,295.484
+relaxation 300 R6,stress MPa,0.00527778,291.804
+relaxation 300 R6,stress MPa,0.01,289.649
+relaxation 300 R6,stress MPa,0.015,288.226
+relaxation 300 R6,stress MPa,0.02,286.352
+relaxation 300 R6,stress MPa,0.0238889,285.579
+relaxation 300 R6,stress MPa,0.0341667,284.554
+relaxation 300 R6,stress MPa,0.0661111,282.235
+relaxation 300 R6,stress MPa,0.0788889,280.968
+relaxation 300 R6,stress MPa,0.0833333,279.922
+relaxation 300 R6,stress MPa,0.1,278.867
+relaxation 300 R6,stress MPa,0.116667,276.807
+relaxation 300 R6,stress MPa,0.183333,273.996
+relaxation 300 R6,stress MPa,0.216667,272.392
+relaxation 300 R6,stress MPa,0.3,270.299
+relaxation 300 R6,stress MPa,0.45,267.084
+relaxation 300 R6,stress MPa,0.65,263.597
+relaxation 300 R6,stress MPa,0.8,261.755
+relaxation 300 R6,stress MPa,1.06667,258.638
+relaxation 300 R6,stress MPa,1.25,255.5
+relaxation 300 R6,stress MPa,1.41667,253.068
+relaxation 300 R6,stress MPa,1.75,250.622
+relaxation 300 R6,stress MPa,2.25,246.71
+relaxation 300 R6,stress MPa,2.91667,244.077
+relaxation 300 R6,stress MPa,3.75,240.792
+relaxation 300 R6,stress MPa,4.91667,236.382
+relaxation 300 R6,stress MPa,6.41667,231.663
+relaxation 300 R6,stress MPa,7.91667,229.081
+relaxation 300 R6,stress MPa,8.91667,227.103
+relaxation 300 R6,stress MPa,9.91667,225.351
+relaxation 300 R6,stress MPa,11.0833,223.87
+relaxation 300 R6,stress MPa,12.25,221.996
+relaxation 300 R6,stress MPa,14.4167,219.178
+relaxation 300 R6,stress MPa,15.9167,217.812
+relaxation 300 R6,stress MPa,17.5833,215.764
+relaxation 300 R6,stress MPa,22.4167,212.859
+relaxation 300 R6,stress MPa,25.25,211.298
+relaxation 300 R6,stress MPa,29.4167,208.131
+relaxation 300 R6,stress MPa,31.0833,207.291
+relaxation 300 R6,stress MPa,32.9167,206.146
+relaxation 300 R7,stress MPa,0,299.46
+relaxation 300 R7,stress MPa,0.000555556,297.014
+relaxation 300 R7,stress MPa,0.00444444,293.661
+relaxation 300 R7,stress MPa,0.0102778,291.869
+relaxation 300 R7,stress MPa,0.0261111,289.634
+relaxation 300 R7,stress MPa,0.100278,284.695
+relaxation 300 R7,stress MPa,0.166944,280.583
+relaxation 300 R7,stress MPa,0.333611,274.782
+relaxation 300 R7,stress MPa,0.716944,268.1
+relaxation 300 R7,stress MPa,1.25028,262.47
+relaxation 300 R7,stress MPa,2.08361,256.805
+relaxation 300 R7,stress MPa,2.91694,252.406
+relaxation 300 R7,stress MPa,4.25028,246.49
+relaxation 300 R7,stress MPa,4.91694,243.369
+relaxation 300 R7,stress MPa,5.75028,241.018
+relaxation 300 R7,stress MPa,6.58361,238.597
+relaxation 300 R7,stress MPa,7.75028,236.106
+relaxation 300 R7,stress MPa,9.58361,232.687
+relaxation 300 R7,stress MPa,10.4169,231.358
+relaxation 300 R7,stress MPa,12.0836,230.297
+relaxation 300 R7,stress MPa,19.7503,224.285
+relaxation 300 R7,stress MPa,22.9169,219.191
+relaxation 300 R7,stress MPa,25.7503,216.069
+relaxation 300 R7,stress MPa,28.4169,213.03
+relaxation 300 R7,stress MPa,32.5836,210.27
+relaxation 300 R7,stress MPa,37.9169,208.5
+relaxation 300 R7,stress MPa,40.0836,207.99
+relaxation 300 R8,stress MPa,0,295.8
+relaxation 300 R8,stress MPa,0.000277778,295.155
+relaxation 300 R8,stress MPa,0.00444444,292.553
+relaxation 300 R8,stress MPa,0.0191667,289.658
+relaxation 300 R8,stress MPa,0.0402778,287.682
+relaxation 300 R8,stress MPa,0.0794444,285.77
+relaxation 300 R8,stress MPa,0.116111,283.604
+relaxation 300 R8,stress MPa,0.149444,282.251
+relaxation 300 R8,stress MPa,0.249444,279.84
+relaxation 300 R8,stress MPa,0.466111,275.558
+relaxation 300 R8,stress MPa,0.666111,271.255
+relaxation 300 R8,stress MPa,0.766111,269.529
+relaxation 300 R8,stress MPa,0.932778,267.062
+relaxation 300 R8,stress MPa,0.982778,265.962
+relaxation 300 R8,stress MPa,1.24944,262.126
+relaxation 300 R8,stress MPa,1.58278,259.436
+relaxation 300 R8,stress MPa,2.91611,253.56
+relaxation 300 R8,stress MPa,3.91611,249.294
+relaxation 300 R8,stress MPa,4.24944,248.182
+relaxation 300 R8,stress MPa,5.08278,245.836
+relaxation 300 R8,stress MPa,6.08278,243.474
+relaxation 300 R8,stress MPa,7.08278,241.711
+relaxation 300 R8,stress MPa,8.24944,239.589
+relaxation 300 R8,stress MPa,9.91611,235.96
+relaxation 300 R8,stress MPa,11.9161,233.655
+relaxation 300 R8,stress MPa,13.2494,231.698
+relaxation 300 R8,stress MPa,15.2494,229.717
+relaxation 300 R8,stress MPa,17.5828,227.759
+relaxation 300 R8,stress MPa,20.9161,225.121
+relaxation 300 R8,stress MPa,23.9161,222.717
+relaxation 300 R8,stress MPa,28.2494,219.002
+relaxation 300 R8,stress MPa,30.7494,217.412
+relaxation 300 R8,stress MPa,33.7494,216.125
+relaxation 300 R8,stress MPa,36.9161,214.38
+relaxation 300 R8,stress MPa,40.0828,213.091
+relaxation 300 R8,stress MPa,42.4161,212.341
+relaxation 300 R8,stress MPa,45.0828,211.388
+relaxation 300 R8,stress MPa,48.0828,210.184
+relaxation 300 R8,stress MPa,50.9161,209.157
+relaxation 300 R8,stress MPa,54.9161,207.528
+relaxation 300 R8,stress MPa,58.9161,206.491
+relaxation 300 R8,stress MPa,63.2494,205.4
+relaxation 300 R8,stress MPa,69.7494,203.595
+relaxation 300 R8,stress MPa,75.7494,202.464
+relaxation 300 R8,stress MPa,80.5828,201.764
+relaxation 300 R8,stress MPa,84.5828,201.005
+relaxation 300 R8,stress MPa,89.0828,199.934
+relaxation 300 R8,stress MPa,94.2494,198.725
+relaxation 300 R8,stress MPa,100.083,197.458
+relaxation 300 R8,stress MPa,109.416,195.877
+relaxation 300 R8,stress MPa,115.416,194.991
+relaxation 300 R8,stress MPa,123.249,194.054
+relaxation 300 R8,stress MPa,125.083,193.837
+relaxation 300 R8,stress MPa,132.749,192.688

@@ -35,6 +35,7 @@ can be read and rerun, and computed. Where published tests exist, it is compared
 | Any finite element model has a redistribution matrix | I | `one_displacement.py` | a solid of six tetrahedra | |
 | One run bounds every material, in any structure | J | `one_run.py` | a section and a plate with a hole in three dimensions | none yet |
 | The same for any finite element model: Hooke's law, any mesh, von Mises creep | K | `one_run.py`, Hooke's law only | the plate, 240 tetrahedra | none yet |
+| The stress of a bar held at a fixed length, with delayed elastic strain | L | `held_bar.py` | made-up materials, and the known solution for Norton creep | 15 relaxation runs of a steel |
 | Life, competing mechanisms and rejection by a test | F | none, no equation | | tubes of two alloys |
 
 ## Key results
@@ -201,6 +202,55 @@ the last two columns:
 slow that also change with time, and materials without a law, under steady and reversing load, in a section and in
 a solid.
 
+### 7. Against relaxation tests of a steel
+
+A bar is stretched, then held at a fixed length, and its stress falls as it creeps. Can creep tests under constant
+load say how far? The laboratory that made these tests calls the link between the two very difficult. Its data are
+for one steel, X20Cr13 at 500 °C: four creep tests at 210 to 270 MPa, and two more bars that were loaded to 270 or
+300 MPa and held, again and again, 15 runs in all.
+
+**The limits.** The band comes from the four creep tests alone: at each creep strain a power law in the stress, and
+one factor, 3.9, that takes in every test at every strain. Two things had to be added to the earlier results, both
+proved:
+
+- The band may depend on the creep strain, because this steel creeps ever more slowly at first. Its edges are the
+  most and the least that the band allows at a later or an earlier strain, because after 0.4 % the creep speeds up
+  again (L1, L2).
+- After a reload the metal goes on stretching elastically for hours. This **delayed elastic strain** was measured
+  too, as the contraction of the creep bars after unloading. It adds at most what it adds in a creep test, if the
+  stress does not rise (L3). In no run did it rise.
+
+From each relaxation run only the first stress is used, and what the bar went through before it.
+
+| Runs | Readings | Inside, creep alone | Inside, with delayed strain | Largest miss | Stress lost |
+|---|---|---|---|---|---|
+| 6 from 270 MPa, after 1.5 to 22 h at that stress | 294 | 292 | 292 | 0.5 MPa | 55 to 79 MPa |
+| 7 from 300 MPa, held at once after the reload | 292 | 233 | 292 | none | 91 to 127 MPa |
+| 2 first loadings | 92 | 81 | 81 | 3.8 MPa | 73 and 117 MPa |
+
+What this shows, and what it does not:
+
+- **Creep tests did bound relaxation, once delayed strain was counted.** Without it the bars that were held at once
+  lost stress faster than any material in the band, by up to 7.7 MPa, in the first 9 minutes. No number was
+  fitted to the relaxation runs.
+- **The order in which this was found matters.** The band was fixed before the comparison. The delayed strain and the
+  edges over earlier and later strains were added after the first comparison had failed for the bars held at once.
+- **The first loadings leave the limits only below 0.01 % creep strain**, in the first 15 seconds. The creep tests
+  were read from 0.02 % on, so the band is extrapolated there.
+- **The comparison can fail.** If the creep before each run is left out, 82 of the 586 readings of the 13 reloaded
+  runs are inside, and the largest miss is 62 MPa.
+- **The limits are wide**, 46 to 115 MPa apart at the end of a run. One creep test at small strain sets the factor
+  3.9. With a factor of 2, chosen after the fact, 577 of the 586 readings are inside and none misses by more than
+  0.7 MPa. The middle of the band, with the mean delayed strain, is 0.7 to 9.1 MPa from the readings on average.
+- **It is no test of result 6.** A held bar has one displacement, so two runs bound it. It tests what results 1 and
+  6 both start from: that a band from creep tests holds under another kind of loading.
+
+**Evidence.** Proved in Lean (L1 to L3). Data: D. Ripamonti,
+[Zenodo 14051050](https://zenodo.org/records/14051050), CC BY 4.0, in `numerics/src/part7/x20.csv`. Five of the runs from
+300 MPa end, in those files, with rows copied from the runs from 270 MPa; the copied rows are left out. The modulus,
+183 GPa, is from [the paper of the same laboratory](https://www.aimnet.it/la_metallurgia_italiana/2023/ottobre/4_Ripamonti.pdf).
+The comparison is computed in `paper/study.py`.
+
 ## Limits
 
 - **The bound of result 6 is for the finite element model**, not for the body that the mesh stands for: the error of
@@ -220,6 +270,9 @@ a solid.
   whole life, for the sheet as well. The theorem needs the band at every instant. Strains reach 8 % at the outside,
   and the equations are for small strain. Different heats of an alloy are compared. The modulus is assumed, and
   does not matter.
+- **The relaxation tests are two bars of one steel at one temperature.** Four creep bars show little of how much one
+  bar differs from the next. The delayed strain is taken as constant 40 hours after the reload. L3 takes it as
+  linear in the stress; per MPa the four bars differ by a factor of 1.4 after 16 hours and by 3.8 after a minute.
 - **No test yet of a structure that two runs do not bound.** Result 3 needs tests of beams that stretch and bend,
   with creep data for the same material.
 - Small strains and linear elasticity. The band must hold at the current stress, with curves that do not
