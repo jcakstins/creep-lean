@@ -304,21 +304,24 @@ theorem oneParameter_stress_mem {wLo wHi : ℝ → ℝ} {σLo σHi cLo cHi : ι 
 
 **J1 (one run bounds every material).** Take any structure, any load history `Q` and any band
 `M`, the pairs of stress and creep rate that the material may show at each point and instant. Run
-**one** trial history of any material under the load `Q + k • P`, and bound at each point and
-instant the gap `Φ` between its stress, its creep rate and the band. Then for every history of
-every material in the band, with a creep law or without one, the displacement `P` at the end is at
-most that of the trial, less the elastic part `k * P uP` of the extra load, plus the total gap over
-`k`. A run with `-P` gives the lower bound.
+**one** trial of any material under the load `Q + k • P`, from any creep strain `c' 0`, and bound
+at each point and instant the gap `Φ` between its stress, its creep rate and the band. Then for
+every history of every material in the band, with a creep law or without one, the displacement `P`
+at the end is at most that of the trial, less the elastic part `k * P uP` of the extra load, plus
+the total gap over `k`, plus what the start of the trial costs: the energy of its residual stress
+over `k`, less the work of the stress `σP` on `c' 0`. A run with `-P` gives the lower bound.
 
 ```lean
 theorem oneRun_bounds {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ → V} {T k : ℝ} {u u' : ℝ → U}
-    {σ c r σ' c' r' : ι → ℝ → V} {M : ι → ℝ → Set (V × V)} {Φ : ι → ℝ → ℝ} {σP : ι → V} {uP : U}
+    {σ c r σ' c' r' : ι → ℝ → V} {M : ι → ℝ → Set (V × V)} {Φ : ι → ℝ → ℝ} {σP ρ : ι → V} {uP : U}
     (hT : 0 ≤ T) (hk : 0 < k) (hP : B.Balances σP P) (hPc : ∀ i, B.S i (σP i) = B.Y i uP)
     (h : B.IsHistory Q m T u σ c r) (hM : ∀ i, ∀ t ∈ Ioo 0 T, (σ i t, r i t) ∈ M i t)
-    (h' : B.IsHistory (fun t => Q t + k • P) m T u' σ' c' r')
+    (h' : B.IsRun (fun t => Q t + k • P) m T u' σ' c' r')
+    (hρ : B.IsResidual ρ fun i => c' i 0)
     (hΦ : ∀ i, ∀ t ∈ Ioo 0 T, GapLE (M i t) (σ' i t) (r' i t) (Φ i t))
     (hint : IntegrableOn (fun t => ∑ i, B.φ i * Φ i t) (Icc 0 T)) :
-    P (u T) ≤ P (u' T) - k * P uP + (∫ t in 0..T, ∑ i, B.φ i * Φ i t) / k
+    P (u T) ≤ P (u' T) - k * P uP + (∫ t in 0..T, ∑ i, B.φ i * Φ i t) / k +
+      (B.energy ρ / k - ∑ i, B.φ i * ⟪σP i, c' i 0⟫_ℝ)
 ```
 
 ### J2: `gapLE_zero_of_monotone` (proved)
@@ -447,41 +450,45 @@ theorem gapLE_reduced {W V : Type*} [NormedAddCommGroup W] [InnerProductSpace �
     GapLE {p : W × W | ∃ q, (J p.1, q) ∈ M ∧ p.2 = J' q} σ (J' r) Φ
 ```
 
-### K2: `Solid.exists_answer` (proved)
+### K2: `Solid.exists_state` (proved)
 
-**K2 (a supported mesh answers any load).** If no displacement but zero leaves every
-integration point unstrained, then every load has displacements and stresses that balance it. So the
-elastic answer that `J1` asks for exists, in any mesh of any elements.
+**K2 (a supported mesh answers any load and any creep strain).** If no displacement but zero
+leaves every integration point unstrained, then every load has displacements and stresses that
+balance it, whatever strain `e` the points have on their own. So everything that `J1` asks for
+exists, in any mesh of any elements.
 
 ```lean
-theorem Solid.exists_answer {ι U V : Type*} [Fintype ι] [AddCommGroup U] [Module ℝ U]
+theorem Solid.exists_state {ι U V : Type*} [Fintype ι] [AddCommGroup U] [Module ℝ U]
     [FiniteDimensional ℝ U] [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
-    (B : Solid ι U V) (hB : ∀ u, (∀ i, B.Y i u = 0) → u = 0) (Q : U →ₗ[ℝ] ℝ) :
-    ∃ (σ : ι → V) (u : U), B.Balances σ Q ∧ ∀ i, B.S i (σ i) = B.Y i u
+    (B : Solid ι U V) (hB : ∀ u, (∀ i, B.Y i u = 0) → u = 0) (Q : U →ₗ[ℝ] ℝ) (e : ι → V) :
+    ∃ (σ : ι → V) (u : U), B.Balances σ Q ∧ ∀ i, B.S i (σ i) + e i = B.Y i u
 ```
 
 ### K5: `mesh_oneRun_bounds` (proved)
 
 **K5 (one run bounds every material in any finite element model).** Take a mesh of any elements
 in one, two or three dimensions, with Hooke's law, supports that hold it, any load history and any
-band. The displacement `P` has one stiffness number `f ≥ 0`, its elastic value under its own load,
-such that for every trial run with the extra load `k • P` and every material in the band, the
-displacement at the end is at most that of the trial, less `k * f`, plus the total gap over `k`.
+band. The displacement `P` has an elastic stress `σP` under its own unit load and a value `f ≥ 0`
+there, and every creep strain leaves a residual stress. For every trial run with the extra load `k
+• P`, from any creep strain, and every material in the band, the displacement at the end is at most
+the bound of `J1`.
 
 ```lean
 theorem mesh_oneRun_bounds {ι U : Type*} [Fintype ι] [AddCommGroup U] [Module ℝ U]
     [FiniteDimensional ℝ U] {d : ℕ} {φ E ν : ι → ℝ} {Y : ι → U →ₗ[ℝ] Tensor d}
     (hφ : ∀ i, 0 < φ i) (hE : ∀ i, 0 < E i) (hν : ∀ i, -1 < ν i)
     (hd : ∀ i, (d - 1 : ℝ) * ν i < 1) (hY : ∀ u, (∀ i, Y i u = 0) → u = 0) (P : U →ₗ[ℝ] ℝ) :
-    ∃ f ≥ 0, ∀ {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ → Tensor d} {T k : ℝ} {u u' : ℝ → U}
-      {σ c r σ' c' r' : ι → ℝ → Tensor d} {M : ι → ℝ → Set (Tensor d × Tensor d)}
-      {Φ : ι → ℝ → ℝ}, 0 ≤ T → 0 < k →
+    ∃ f ≥ 0, ∃ σP : ι → Tensor d, ∀ {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ → Tensor d} {T k : ℝ}
+      {u u' : ℝ → U} {σ c r σ' c' r' : ι → ℝ → Tensor d}
+      {M : ι → ℝ → Set (Tensor d × Tensor d)} {Φ : ι → ℝ → ℝ}, 0 ≤ T → 0 < k →
       (mesh φ E ν Y hφ hE hν hd).IsHistory Q m T u σ c r →
       (∀ i, ∀ t ∈ Ioo 0 T, (σ i t, r i t) ∈ M i t) →
-      (mesh φ E ν Y hφ hE hν hd).IsHistory (fun t => Q t + k • P) m T u' σ' c' r' →
+      (mesh φ E ν Y hφ hE hν hd).IsRun (fun t => Q t + k • P) m T u' σ' c' r' →
       (∀ i, ∀ t ∈ Ioo 0 T, GapLE (M i t) (σ' i t) (r' i t) (Φ i t)) →
       IntegrableOn (fun t => ∑ i, φ i * Φ i t) (Icc 0 T) →
-      P (u T) ≤ P (u' T) - k * f + (∫ t in 0..T, ∑ i, φ i * Φ i t) / k
+      ∃ ρ, (mesh φ E ν Y hφ hE hν hd).IsResidual ρ (fun i => c' i 0) ∧
+        P (u T) ≤ P (u' T) - k * f + (∫ t in 0..T, ∑ i, φ i * Φ i t) / k +
+          ((mesh φ E ν Y hφ hE hν hd).energy ρ / k - ∑ i, φ i * ⟪σP i, c' i 0⟫_ℝ)
 ```
 
 ## `lean/Part7/Tube.lean`

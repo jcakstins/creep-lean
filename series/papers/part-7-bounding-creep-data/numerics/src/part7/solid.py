@@ -1,5 +1,4 @@
-"""Solids in three dimensions, meshed with tetrahedra, in von Mises creep, and the one-run bound for
-them (`lean/Part7/Tensor.lean`). The modulus is 1.
+"""Solids in three dimensions, meshed with tetrahedra (`lean/Part7/Tensor.lean`). The modulus is 1.
 
 Tensors are lists of six numbers whose plain product is the power: the three normal components, then
 the three shears times the square root of 2."""
@@ -12,6 +11,7 @@ from functools import cached_property
 import numpy as np
 
 from .materials import Band
+from .one_run import Flow, OneRun
 
 UNIT = np.array([1.0, 1, 1, 0, 0, 0])
 DEVIATOR = np.eye(6) - np.outer(UNIT, UNIT) / 3
@@ -64,78 +64,33 @@ class Solid:
         load = np.einsum("e,eki,kl->iel", self.volume, self.strain, self.hooke)
         return np.tensordot(self.flexibility, load, 1)
 
-    def displacements(self, load: np.ndarray, creep: np.ndarray) -> np.ndarray:
-        return self.flexibility @ load + np.tensordot(self.taken_up, creep, 2)
+    def stress(self, load: np.ndarray) -> np.ndarray:
+        """The elastic stress in each cell."""
+        return (self.strain @ (self.flexibility @ load)) @ self.hooke
 
-    def stress(self, load: np.ndarray, creep: np.ndarray) -> np.ndarray:
-        return (self.strain @ self.displacements(load, creep) - creep) @ self.hooke
+    @cached_property
+    def couple(self) -> np.ndarray:
+        """The matrix that takes creep strains to the stresses that they leave."""
+        taken_up = np.tensordot(self.strain, self.taken_up, 1)
+        size = 6 * len(self.cells)
+        strain = taken_up.reshape(size, size) - np.eye(size)
+        return np.einsum("ki,ekj->eij", self.hooke, strain.reshape(-1, 6, size)).reshape(size, size)
 
-    def history(
-        self, load: np.ndarray, band: Band, multiplier: np.ndarray, times: np.ndarray, parts: int
-    ) -> np.ndarray:
-        """The creep strain at each time of the material whose rate in each cell is a multiple of
-        the middle of the band, by Runge-Kutta steps, `parts` of them between two times."""
-
-        def rate(creep: np.ndarray) -> np.ndarray:
-            deviator = self.stress(load, creep) @ DEVIATOR
-            mises = np.sqrt(1.5) * np.linalg.norm(deviator, axis=1)
-            return (1.5 * multiplier * mises ** (band.exponent - 1))[:, None] * deviator
-
-        creep = [np.zeros((len(self.cells), 6))]
-        with np.errstate(over="raise", invalid="raise"):  # steps too long for the stress
-            for step in np.diff(times) / parts:
-                now = creep[-1]
-                for _ in range(parts):
-                    first = rate(now)
-                    second = rate(now + step / 2 * first)
-                    third = rate(now + step / 2 * second)
-                    fourth = rate(now + step * third)
-                    now = now + step / 6 * (first + 2 * second + 2 * third + fourth)
-                creep.append(now)
-        return np.array(creep)
-
-    def bound(
-        self,
-        load: np.ndarray,
-        direction: np.ndarray,
-        band: Band,
-        times: np.ndarray,
-        extra: float,
-        creep: np.ndarray,
-    ) -> float:
-        """The bound of K5 on `direction @ u` at the last time, from the trial with this `creep`
-        strain under the steady `load` plus `extra` times the direction."""
-        steps = np.diff(times)
-        rate = np.diff(creep, axis=0) / steps[:, None, None]
-        stress = np.array([self.stress(load + extra * direction, now) for now in creep])
-        gaps = (mises_gap(band, stress[:-1], rate) + mises_gap(band, stress[1:], rate)) / 2
-        return float(
-            direction @ self.displacements(load, creep[-1]) + steps @ gaps @ self.volume / extra
+    def one_run(
+        self, load: np.ndarray, direction: np.ndarray, band: Band, times: np.ndarray, parts: int
+    ) -> OneRun:
+        """How far `direction @ u` can go under a steady load, for any von Mises material in the
+        band."""
+        return OneRun(
+            flow=Flow(band, DEVIATOR, np.sqrt(1.5)),
+            weight=self.volume,
+            couple=self.couple,
+            unit=self.stress(direction),
+            elastic=np.broadcast_to(self.stress(load), (len(times), len(self.cells), 6)),
+            elastic_displacement=float(direction @ self.flexibility @ load),
+            times=times,
+            parts=parts,
         )
-
-
-def mises_gap(band: Band, stress: np.ndarray, rate: np.ndarray) -> np.ndarray:
-    """The gap of K3: the most that `|y dev(stress) + p rate| - p y` can be less the power, for the
-    size `p` of a deviator and the size `y` of its creep rate in the band. That is convex in `y`, so
-    only the edges of the band matter. The search over `p` narrows three times."""
-    deviator = stress @ DEVIATOR
-    own, cross = np.sum(deviator**2, -1), np.sum(deviator * rate, -1)
-    other, n = np.sum(rate**2, -1), band.exponent
-    best = np.full(own.shape, -np.inf)
-    for factor in (band.factor, 1 / band.factor):
-        a = factor * 1.5 ** ((n + 1) / 2)
-        reach = 2 * np.maximum(np.sqrt(own), (np.sqrt(other) / a) ** (1 / n))
-        low, high = np.zeros_like(reach), reach
-        for _ in range(3):
-            p = low[..., None] + (high - low)[..., None] * np.linspace(0, 1, 33)
-            y = a * p**n
-            size = y**2 * own[..., None] + p**2 * other[..., None] + 2 * y * p * cross[..., None]
-            value = np.sqrt(np.maximum(size, 0)) - p * y
-            found = np.argmax(value, axis=-1)[..., None]
-            best = np.maximum(best, np.take_along_axis(value, found, -1)[..., 0] - cross)
-            centre, width = np.take_along_axis(p, found, -1)[..., 0], (high - low) / 32
-            low, high = np.maximum(centre - width, 0), centre + width
-    return best
 
 
 def plate_with_hole(around: int, across: int) -> tuple[Solid, np.ndarray]:

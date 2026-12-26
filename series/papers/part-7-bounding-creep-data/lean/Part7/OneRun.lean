@@ -49,16 +49,24 @@ structure Solid (ι U V : Type*) [AddCommGroup U] [Module ℝ U] [NormedAddCommG
 def Solid.Balances (B : Solid ι U V) (σ : ι → V) (Q : U →ₗ[ℝ] ℝ) : Prop :=
   ∀ v, ∑ i, B.φ i * ⟪σ i, B.Y i v⟫_ℝ = Q v
 
-/-- **A creep history** of the structure under the load `Q` and the mismatch strain `m`, from no
-creep at time 0. The creep strain `c` is continuous and has the rate `r` from the right, so the rate
-may jump. Nothing is said about where the rate comes from. -/
-structure Solid.IsHistory (B : Solid ι U V) (Q : ℝ → U →ₗ[ℝ] ℝ) (m : ι → ℝ → V) (T : ℝ)
+/-- **A run** of the structure under the load `Q` and the mismatch strain `m`. The creep strain `c`
+is continuous and has the rate `r` from the right, so the rate may jump. Nothing is said about
+where the rate comes from, nor about the creep strain at time 0. -/
+structure Solid.IsRun (B : Solid ι U V) (Q : ℝ → U →ₗ[ℝ] ℝ) (m : ι → ℝ → V) (T : ℝ)
     (u : ℝ → U) (σ c r : ι → ℝ → V) : Prop where
   equil : ∀ t ∈ Icc 0 T, B.Balances (fun i => σ i t) (Q t)
   compat : ∀ i, ∀ t ∈ Icc 0 T, B.S i (σ i t) + c i t + m i t = B.Y i (u t)
-  start : ∀ i, c i 0 = 0
   cont : ∀ i, ContinuousOn (c i) (Icc 0 T)
   rate : ∀ i, ∀ t ∈ Ioo 0 T, HasDerivWithinAt (c i) (r i t) (Ioi t) t
+
+/-- **A creep history**: a run from no creep strain at time 0. -/
+structure Solid.IsHistory (B : Solid ι U V) (Q : ℝ → U →ₗ[ℝ] ℝ) (m : ι → ℝ → V) (T : ℝ)
+    (u : ℝ → U) (σ c r : ι → ℝ → V) : Prop extends B.IsRun Q m T u σ c r where
+  start : ∀ i, c i 0 = 0
+
+/-- `ρ` is the residual stress that the creep strain `e` leaves in the structure without load. -/
+def Solid.IsResidual (B : Solid ι U V) (ρ e : ι → V) : Prop :=
+  B.Balances ρ 0 ∧ ∃ w, ∀ i, B.S i (ρ i) + e i = B.Y i w
 
 /-- `Φ` bounds the gap between the band `M` and the stress `σ` with the creep rate `r`: the most
 that `⟪σ - x, y - r⟫` can be for a stress `x` and a rate `y` that the band allows together. -/
@@ -131,6 +139,63 @@ theorem Solid.energy_ge {x σP : ι → V} {uP : U} {k : ℝ} (hx : B.Balances x
     exact Finset.sum_congr rfl fun i _ => by ring
   rw [h7, h1, h2] at h0
   simp only [LinearMap.smul_apply, smul_eq_mul] at h0
+  linarith
+
+/-- The energy of the difference at the start, less the work of the extra load, for a trial that
+starts with the creep strain `e` and its residual stress `ρ`. -/
+theorem Solid.energy_start {x e ρ σP : ι → V} {v uP : U} {k : ℝ} (hx : B.Balances x (k • P))
+    (hv : ∀ i, B.S i (x i) + e i = B.Y i v) (hρ : B.IsResidual ρ e)
+    (hP : B.Balances σP P) (hPc : ∀ i, B.S i (σP i) = B.Y i uP) :
+    B.energy x - k * P v ≤
+      B.energy ρ - k * (∑ i, B.φ i * ⟪σP i, e i⟫_ℝ) - k ^ 2 * P uP / 2 := by
+  obtain ⟨hρ0, w, hw⟩ := hρ
+  -- without the residual stress the start is elastic
+  have hz : B.Balances (fun i => x i - ρ i) (k • P) := fun a => by
+    have h1 := hx a
+    have h2 := hρ0 a
+    simp only [inner_sub_left, mul_sub, Finset.sum_sub_distrib, h1, h2]
+    simp
+  have hzc : ∀ i, B.S i (x i - ρ i) = B.Y i (v - w) := fun i => by
+    rw [map_sub, map_sub, ← hv i, ← hw i]
+    abel
+  have h1 : 2 * B.energy (fun i => x i - ρ i) = k * P (v - w) := by
+    have h2 := hz (v - w)
+    have h3 : ∀ i, ⟪B.S i (x i - ρ i), x i - ρ i⟫_ℝ = ⟪x i - ρ i, B.Y i (v - w)⟫_ℝ := fun i => by
+      rw [← hzc i, real_inner_comm]
+    simp only [Solid.energy, h3, h2, LinearMap.smul_apply, smul_eq_mul]
+    ring
+  -- the two parts share no energy
+  have h2 : B.energy x = B.energy (fun i => x i - ρ i) + B.energy ρ := by
+    have h3 := hρ0 (v - w)
+    have h4 : ∀ i, ⟪B.S i (x i), x i⟫_ℝ = ⟪B.S i (x i - ρ i), x i - ρ i⟫_ℝ +
+        ⟪B.S i (ρ i), ρ i⟫_ℝ + 2 * ⟪ρ i, B.Y i (v - w)⟫_ℝ := fun i => by
+      rw [← hzc i]
+      have h5 := B.symm i (x i) (ρ i)
+      have h6 : ⟪B.S i (x i), ρ i⟫_ℝ = ⟪ρ i, B.S i (x i)⟫_ℝ := real_inner_comm _ _
+      have h7 : ⟪B.S i (ρ i), ρ i⟫_ℝ = ⟪ρ i, B.S i (ρ i)⟫_ℝ := real_inner_comm _ _
+      have h8 : ⟪B.S i (ρ i), x i⟫_ℝ = ⟪x i, B.S i (ρ i)⟫_ℝ := real_inner_comm _ _
+      simp only [map_sub, inner_sub_left, inner_sub_right]
+      linarith
+    simp only [Solid.energy, h4, mul_add, Finset.sum_add_distrib]
+    have h9 : ∑ i, B.φ i * (2 * ⟪ρ i, B.Y i (v - w)⟫_ℝ) = 0 := by
+      have h10 : ∑ i, B.φ i * (2 * ⟪ρ i, B.Y i (v - w)⟫_ℝ) =
+          2 * ∑ i, B.φ i * ⟪ρ i, B.Y i (v - w)⟫_ℝ := by
+        rw [Finset.mul_sum]
+        exact Finset.sum_congr rfl fun i _ => by ring
+      rw [h10, h3]
+      simp
+    rw [h9]
+    ring
+  have h3 : P w = ∑ i, B.φ i * ⟪σP i, e i⟫_ℝ := by
+    rw [← hP w]
+    have h4 := hρ0 uP
+    have h5 : ∀ i, ⟪σP i, B.Y i w⟫_ℝ = ⟪ρ i, B.Y i uP⟫_ℝ + ⟪σP i, e i⟫_ℝ := fun i => by
+      rw [← hw i, inner_add_right, ← hPc i, ← B.symm i, real_inner_comm]
+    simp only [h5, mul_add, Finset.sum_add_distrib, h4]
+    simp
+  have h4 := B.energy_ge hz hP hPc
+  rw [map_sub] at h1
+  rw [h2, ← h3]
   linarith
 
 /-- Stresses that balance a fixed load move no more than the creep strains do. -/
@@ -215,19 +280,22 @@ theorem hasDerivWithinAt_inner_of_eq_zero {a b : ℝ → V} {b' : V} {t : ℝ}
 
 /-- **J1 (one run bounds every material).** Take any structure, any load history `Q` and any band
 `M`, the pairs of stress and creep rate that the material may show at each point and instant. Run
-**one** trial history of any material under the load `Q + k • P`, and bound at each point and
-instant the gap `Φ` between its stress, its creep rate and the band. Then for every history of
-every material in the band, with a creep law or without one, the displacement `P` at the end is at
-most that of the trial, less the elastic part `k * P uP` of the extra load, plus the total gap over
-`k`. A run with `-P` gives the lower bound. -/
+**one** trial of any material under the load `Q + k • P`, from any creep strain `c' 0`, and bound
+at each point and instant the gap `Φ` between its stress, its creep rate and the band. Then for
+every history of every material in the band, with a creep law or without one, the displacement `P`
+at the end is at most that of the trial, less the elastic part `k * P uP` of the extra load, plus
+the total gap over `k`, plus what the start of the trial costs: the energy of its residual stress
+over `k`, less the work of the stress `σP` on `c' 0`. A run with `-P` gives the lower bound. -/
 theorem oneRun_bounds {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ → V} {T k : ℝ} {u u' : ℝ → U}
-    {σ c r σ' c' r' : ι → ℝ → V} {M : ι → ℝ → Set (V × V)} {Φ : ι → ℝ → ℝ} {σP : ι → V} {uP : U}
+    {σ c r σ' c' r' : ι → ℝ → V} {M : ι → ℝ → Set (V × V)} {Φ : ι → ℝ → ℝ} {σP ρ : ι → V} {uP : U}
     (hT : 0 ≤ T) (hk : 0 < k) (hP : B.Balances σP P) (hPc : ∀ i, B.S i (σP i) = B.Y i uP)
     (h : B.IsHistory Q m T u σ c r) (hM : ∀ i, ∀ t ∈ Ioo 0 T, (σ i t, r i t) ∈ M i t)
-    (h' : B.IsHistory (fun t => Q t + k • P) m T u' σ' c' r')
+    (h' : B.IsRun (fun t => Q t + k • P) m T u' σ' c' r')
+    (hρ : B.IsResidual ρ fun i => c' i 0)
     (hΦ : ∀ i, ∀ t ∈ Ioo 0 T, GapLE (M i t) (σ' i t) (r' i t) (Φ i t))
     (hint : IntegrableOn (fun t => ∑ i, B.φ i * Φ i t) (Icc 0 T)) :
-    P (u T) ≤ P (u' T) - k * P uP + (∫ t in 0..T, ∑ i, B.φ i * Φ i t) / k := by
+    P (u T) ≤ P (u' T) - k * P uP + (∫ t in 0..T, ∑ i, B.φ i * Φ i t) / k +
+      (B.energy ρ / k - ∑ i, B.φ i * ⟪σP i, c' i 0⟫_ℝ) := by
   -- the difference of the two histories balances the extra load alone
   set x : ι → ℝ → V := fun i t => σ' i t - σ i t with hxdef
   set e : ι → ℝ → V := fun i t => c' i t - c i t with hedef
@@ -295,31 +363,35 @@ theorem oneRun_bounds {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ → V} {T 
     refine intervalIntegral.sub_le_integral_of_hasDeriv_right_of_le hT hΨc hΨd hint fun t ht => ?_
     refine Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left ?_ (B.φ_pos i).le
     exact hΦ i t ht (σ i t, r i t) (hM i t ht)
-  -- the start is the elastic answer to the extra load, and the end stores at least as much
+  -- the end stores at least the elastic energy of the extra load
+  have hend := B.energy_ge (hx T ⟨hT, le_rfl⟩) hP hPc
   have h0I : (0 : ℝ) ∈ Icc 0 T := ⟨le_rfl, hT⟩
-  have hTI : T ∈ Icc 0 T := ⟨hT, le_rfl⟩
-  have hend := B.energy_ge (hx T hTI) hP hPc
-  have hstart : Ψ 0 ≤ -(k ^ 2 * P uP / 2) := by
-    have h1 : 2 * B.energy (fun i => x i 0) = k * P (v 0) := by
-      have h2 := hx 0 h0I (v 0)
-      have h3 : ∀ i, B.S i (x i 0) = B.Y i (v 0) := fun i => by
-        rw [← hv i 0 h0I]
-        simp [hedef, h.start, h'.start]
-      have h4 : ∀ i, ⟪B.S i (x i 0), x i 0⟫_ℝ = ⟪x i 0, B.Y i (v 0)⟫_ℝ := fun i => by
-        rw [← h3 i, real_inner_comm]
-      simp only [Solid.energy, h4, h2, LinearMap.smul_apply, smul_eq_mul]
-      ring
-    have h5 := B.energy_ge (hx 0 h0I) hP hPc
-    simp only [hΨ]
+  have hstart := B.energy_start (e := fun i => c' i 0) (hx 0 h0I)
+    (fun i => by simpa [hedef, h.start] using hv i 0 h0I) hρ hP hPc
+  set G := ∫ t in 0..T, ∑ i, B.φ i * Φ i t
+  set W := ∑ i, B.φ i * ⟪σP i, c' i 0⟫_ℝ
+  have h6 : k * (P (u T) - P (u' T)) + k ^ 2 * P uP ≤ G + B.energy ρ - k * W := by
+    simp only [hΨ, hvdef, map_sub] at hle hstart hend ⊢
     linarith
-  have h6 : k * (P (u T) - P (u' T)) + k ^ 2 * P uP ≤ ∫ t in 0..T, ∑ i, B.φ i * Φ i t := by
-    simp only [hΨ, hvdef, map_sub] at hle hstart ⊢
-    linarith
-  have h7 : P (u T) - P (u' T) + k * P uP ≤
-      (∫ t in 0..T, ∑ i, B.φ i * Φ i t) / k := by
+  have h7 : P (u T) - P (u' T) + k * P uP + W ≤ (G + B.energy ρ) / k := by
     rw [le_div_iff₀ hk]
     linarith
+  rw [add_div] at h7
   linarith
+
+/-- A trial from no creep strain: the start costs nothing. -/
+theorem oneRun_bounds_of_start {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ → V} {T k : ℝ} {u u' : ℝ → U}
+    {σ c r σ' c' r' : ι → ℝ → V} {M : ι → ℝ → Set (V × V)} {Φ : ι → ℝ → ℝ} {σP : ι → V} {uP : U}
+    (hT : 0 ≤ T) (hk : 0 < k) (hP : B.Balances σP P) (hPc : ∀ i, B.S i (σP i) = B.Y i uP)
+    (h : B.IsHistory Q m T u σ c r) (hM : ∀ i, ∀ t ∈ Ioo 0 T, (σ i t, r i t) ∈ M i t)
+    (h' : B.IsHistory (fun t => Q t + k • P) m T u' σ' c' r')
+    (hΦ : ∀ i, ∀ t ∈ Ioo 0 T, GapLE (M i t) (σ' i t) (r' i t) (Φ i t))
+    (hint : IntegrableOn (fun t => ∑ i, B.φ i * Φ i t) (Icc 0 T)) :
+    P (u T) ≤ P (u' T) - k * P uP + (∫ t in 0..T, ∑ i, B.φ i * Φ i t) / k := by
+  have hρ : B.IsResidual (fun _ => 0) fun i => c' i 0 :=
+    ⟨fun v => by simp, 0, fun i => by simp [h'.start]⟩
+  have h1 := oneRun_bounds hT hk hP hPc h hM h'.toIsRun hρ hΦ hint
+  simpa [Solid.energy, h'.start] using h1
 
 /-- **J2 (no gap on the law itself).** If the band is a single law that never creeps against an
 increase of stress, a trial that follows the law has no gap. The bound of `J1` then tends to the

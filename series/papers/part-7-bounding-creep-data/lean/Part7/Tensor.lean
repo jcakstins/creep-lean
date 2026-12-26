@@ -152,13 +152,14 @@ theorem gapLE_reduced {W V : Type*} [NormedAddCommGroup W] [InnerProductSpace �
   rw [← map_sub, ← hJ, map_sub]
   exact h _ hq
 
-/-- **K2 (a supported mesh answers any load).** If no displacement but zero leaves every
-integration point unstrained, then every load has displacements and stresses that balance it. So the
-elastic answer that `J1` asks for exists, in any mesh of any elements. -/
-theorem Solid.exists_answer {ι U V : Type*} [Fintype ι] [AddCommGroup U] [Module ℝ U]
+/-- **K2 (a supported mesh answers any load and any creep strain).** If no displacement but zero
+leaves every integration point unstrained, then every load has displacements and stresses that
+balance it, whatever strain `e` the points have on their own. So everything that `J1` asks for
+exists, in any mesh of any elements. -/
+theorem Solid.exists_state {ι U V : Type*} [Fintype ι] [AddCommGroup U] [Module ℝ U]
     [FiniteDimensional ℝ U] [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
-    (B : Solid ι U V) (hB : ∀ u, (∀ i, B.Y i u = 0) → u = 0) (Q : U →ₗ[ℝ] ℝ) :
-    ∃ (σ : ι → V) (u : U), B.Balances σ Q ∧ ∀ i, B.S i (σ i) = B.Y i u := by
+    (B : Solid ι U V) (hB : ∀ u, (∀ i, B.Y i u = 0) → u = 0) (Q : U →ₗ[ℝ] ℝ) (e : ι → V) :
+    ∃ (σ : ι → V) (u : U), B.Balances σ Q ∧ ∀ i, B.S i (σ i) + e i = B.Y i u := by
   -- the compliance can be inverted at every point
   have hinj : ∀ i, Function.Injective (B.S i) := fun i => by
     refine (injective_iff_map_eq_zero (B.S i)).2 fun a ha => ?_
@@ -195,8 +196,31 @@ theorem Solid.exists_answer {ι U V : Type*} [Fintype ι] [AddCommGroup U] [Modu
   have hKsurj : Function.Surjective K :=
     (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
       (Subspace.dual_finrank_eq (K := ℝ) (V := U)).symm).1 hKinj
-  obtain ⟨u, hu⟩ := hKsurj Q
-  exact ⟨fun i => (C i).symm (B.Y i u), u, fun v => by rw [← hK, hu], fun i => hC i _⟩
+  -- the load that would hold the creep strain back is carried by the displacements
+  obtain ⟨u, hu⟩ := hKsurj
+    (Q + ∑ i, B.φ i • (innerₛₗ ℝ ((C i).symm (e i))).comp (B.Y i))
+  refine ⟨fun i => (C i).symm (B.Y i u - e i), u, fun v => ?_, fun i => by rw [hC]; abel⟩
+  have h1 := hK u v
+  rw [hu] at h1
+  simp only [LinearMap.add_apply, LinearMap.sum_apply, LinearMap.smul_apply, LinearMap.comp_apply,
+    innerₛₗ_apply_apply, smul_eq_mul] at h1
+  simp only [map_sub, inner_sub_left, mul_sub, Finset.sum_sub_distrib]
+  linarith
+
+/-- The elastic answer of a supported mesh to a load. -/
+theorem Solid.exists_answer {ι U V : Type*} [Fintype ι] [AddCommGroup U] [Module ℝ U]
+    [FiniteDimensional ℝ U] [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+    (B : Solid ι U V) (hB : ∀ u, (∀ i, B.Y i u = 0) → u = 0) (Q : U →ₗ[ℝ] ℝ) :
+    ∃ (σ : ι → V) (u : U), B.Balances σ Q ∧ ∀ i, B.S i (σ i) = B.Y i u := by
+  simpa using B.exists_state hB Q fun _ => 0
+
+/-- Every creep strain leaves a residual stress in a supported mesh. -/
+theorem Solid.exists_residual {ι U V : Type*} [Fintype ι] [AddCommGroup U] [Module ℝ U]
+    [FiniteDimensional ℝ U] [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+    (B : Solid ι U V) (hB : ∀ u, (∀ i, B.Y i u = 0) → u = 0) (e : ι → V) :
+    ∃ ρ, B.IsResidual ρ e := by
+  obtain ⟨ρ, w, hρ, hw⟩ := B.exists_state hB 0 e
+  exact ⟨ρ, hρ, w, hw⟩
 
 /-- **A finite element model.** Integration point `i` has the weight `φ i` (times the volume of its
 element), the modulus `E i`, Poisson's ratio `ν i` and the strain-displacement matrix `Y i`. The
@@ -216,28 +240,33 @@ noncomputable def mesh {ι U : Type*} [AddCommGroup U] [Module ℝ U] {d : ℕ} 
 open MeasureTheory in
 /-- **K5 (one run bounds every material in any finite element model).** Take a mesh of any elements
 in one, two or three dimensions, with Hooke's law, supports that hold it, any load history and any
-band. The displacement `P` has one stiffness number `f ≥ 0`, its elastic value under its own load,
-such that for every trial run with the extra load `k • P` and every material in the band, the
-displacement at the end is at most that of the trial, less `k * f`, plus the total gap over `k`. -/
+band. The displacement `P` has an elastic stress `σP` under its own unit load and a value `f ≥ 0`
+there, and every creep strain leaves a residual stress. For every trial run with the extra load `k
+• P`, from any creep strain, and every material in the band, the displacement at the end is at most
+the bound of `J1`. -/
 theorem mesh_oneRun_bounds {ι U : Type*} [Fintype ι] [AddCommGroup U] [Module ℝ U]
     [FiniteDimensional ℝ U] {d : ℕ} {φ E ν : ι → ℝ} {Y : ι → U →ₗ[ℝ] Tensor d}
     (hφ : ∀ i, 0 < φ i) (hE : ∀ i, 0 < E i) (hν : ∀ i, -1 < ν i)
     (hd : ∀ i, (d - 1 : ℝ) * ν i < 1) (hY : ∀ u, (∀ i, Y i u = 0) → u = 0) (P : U →ₗ[ℝ] ℝ) :
-    ∃ f ≥ 0, ∀ {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ → Tensor d} {T k : ℝ} {u u' : ℝ → U}
-      {σ c r σ' c' r' : ι → ℝ → Tensor d} {M : ι → ℝ → Set (Tensor d × Tensor d)}
-      {Φ : ι → ℝ → ℝ}, 0 ≤ T → 0 < k →
+    ∃ f ≥ 0, ∃ σP : ι → Tensor d, ∀ {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ → Tensor d} {T k : ℝ}
+      {u u' : ℝ → U} {σ c r σ' c' r' : ι → ℝ → Tensor d}
+      {M : ι → ℝ → Set (Tensor d × Tensor d)} {Φ : ι → ℝ → ℝ}, 0 ≤ T → 0 < k →
       (mesh φ E ν Y hφ hE hν hd).IsHistory Q m T u σ c r →
       (∀ i, ∀ t ∈ Ioo 0 T, (σ i t, r i t) ∈ M i t) →
-      (mesh φ E ν Y hφ hE hν hd).IsHistory (fun t => Q t + k • P) m T u' σ' c' r' →
+      (mesh φ E ν Y hφ hE hν hd).IsRun (fun t => Q t + k • P) m T u' σ' c' r' →
       (∀ i, ∀ t ∈ Ioo 0 T, GapLE (M i t) (σ' i t) (r' i t) (Φ i t)) →
       IntegrableOn (fun t => ∑ i, φ i * Φ i t) (Icc 0 T) →
-      P (u T) ≤ P (u' T) - k * f + (∫ t in 0..T, ∑ i, φ i * Φ i t) / k := by
+      ∃ ρ, (mesh φ E ν Y hφ hE hν hd).IsResidual ρ (fun i => c' i 0) ∧
+        P (u T) ≤ P (u' T) - k * f + (∫ t in 0..T, ∑ i, φ i * Φ i t) / k +
+          ((mesh φ E ν Y hφ hE hν hd).energy ρ / k - ∑ i, φ i * ⟪σP i, c' i 0⟫_ℝ) := by
   obtain ⟨σP, uP, hP, hPc⟩ := (mesh φ E ν Y hφ hE hν hd).exists_answer hY P
-  refine ⟨P uP, ?_, fun hT hk h hM h' hΦ hint => oneRun_bounds hT hk hP hPc h hM h' hΦ hint⟩
-  have h1 := (mesh φ E ν Y hφ hE hν hd).energy_nonneg σP
-  have h2 := hP uP
-  simp only [Solid.energy, hPc] at h1
-  simp only [real_inner_comm] at h1 h2
-  linarith
+  refine ⟨P uP, ?_, σP, fun hT hk h hM h' hΦ hint => ?_⟩
+  · have h1 := (mesh φ E ν Y hφ hE hν hd).energy_nonneg σP
+    have h2 := hP uP
+    simp only [Solid.energy, hPc] at h1
+    simp only [real_inner_comm] at h1 h2
+    linarith
+  · obtain ⟨ρ, hρ⟩ := (mesh φ E ν Y hφ hE hν hd).exists_residual hY _
+    exact ⟨ρ, hρ, oneRun_bounds hT hk hP hPc h hM h' hρ hΦ hint⟩
 
 end Part7

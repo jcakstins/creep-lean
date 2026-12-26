@@ -103,3 +103,23 @@ nu, m, size, d = sp.symbols("nu m D d", real=True)
 energy = (1 + nu) * (size**2 + m**2 / d) - nu * m**2
 split = (1 + nu) * size**2 + (1 - (d - 1) * nu) * m**2 / d
 step("Hooke's law is positive for -1 < nu < 1 / (d - 1)", is_zero(energy - split))
+
+# 10. A trial may start with creep strains e. Then the start of step 3 becomes
+#     energy(rho) - k sum W sigma_P e - k^2 f / 2, where rho is the stress that e leaves without
+#     load and sigma_P the stress under the load P alone.
+left_by_creep = [part.subs(k, 0) for part in x]
+sigma_p = [sp.together(part / k) for part in elastic]
+energy_left = sum(W[i] * left_by_creep[i] ** 2 for i in range(3)) / 2
+on_start = sum(W[i] * sigma_p[i] * e[i] for i in range(3))
+start = energy_left - k * on_start - k**2 * f / 2
+step("a start with creep adds energy - k sum W s_P e", is_zero(sp.together(psi - start)))
+
+# 11. For one linear creep law of rates J_i the best trial is the truth plus k times the backward
+#     run de/dt = -J a, e(T) = 0, where a is its stress under the load P. Its bound is exact. The
+#     gap is k^2 sum W J a^2, by step 6. Step 2 integrates that to k^2 times the change of
+#     energy(a) - P v, which is -f / 2 at the end and g at the start.
+g = sp.symbols("g", real=True)
+gap_total = k**2 * (-own / 2 - g)
+truth = sp.symbols("truth", real=True)
+recipe = (truth + k * own) - k * own / 2 + (gap_total + k**2 * g) / k
+step("one linear law: the bound is exact in any structure", is_zero(recipe - truth))

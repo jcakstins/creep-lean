@@ -14,9 +14,9 @@ from pathlib import Path
 import numpy as np
 
 from part7.materials import Band
-from part7.one_run import OneRun
+from part7.one_run import OneRun, on_section
 from part7.runs import history, worst_material
-from part7.solid import DEVIATOR, plate_with_hole
+from part7.solid import plate_with_hole
 from part7.structure import Structure, bars, fixed_axis_beam, section, tube
 from part7.tube_tests import (
     HAYNES_HEAT_1,
@@ -37,7 +37,6 @@ STRUCTURES = {
 }
 DEPTH = np.linspace(-1, 1, 6)
 SHARE = np.full(6, 1 / 6)
-HOOP = (0.0025, 0.005, 0.01, 0.02, 0.04)  # extra loads on the strain at the hole
 
 
 def nominal(structure: Structure) -> np.ndarray:
@@ -142,77 +141,44 @@ def worst() -> list[dict]:
     return rows
 
 
-def one_run_on_a_section() -> list[dict]:
-    """The bound from one trial run, after a search for the trial, against all 64 mixtures."""
-    structure, rows, ends = section(DEPTH, SHARE), [], np.array([0.0, 1.0])
+def one_run_row(one: OneRun, factor: float, where: str, evaluations: int) -> dict:
+    """The bound from one trial run against the middle and the fast run and the worst material that
+    forward and backward runs find."""
+    even = np.ones((len(one.times) - 1, len(one.weight)))
+    bad = one.worst()
+    recipe = one.recipe(bad)
+    return {
+        "factor": factor,
+        "displacement": where,
+        "middle run": one.displacement(one.forward(even)[-1]),
+        "fast run": one.displacement(one.forward(factor * even)[-1]),
+        "worst material found": bad.displacement,
+        "bound without a search": recipe.bound,
+        "bound": one.search(bad, recipe, evaluations).bound,
+    }
+
+
+def one_run() -> dict:
+    structure, times = section(DEPTH, SHARE), np.linspace(0, 1, 101)
     load = np.array([1.0, 0]) + (structure.modes.T * structure.weight) @ (0.2 * DEPTH)
-    times = np.linspace(0, 1, 41)
+    loads, on_faces = np.tile(load, (len(times), 1)), []
     for factor, (face, where) in itertools.product(
-        (1.1, 1.5, 2.0), ((-1, "strain of the least stressed face"), (1, "most stressed face"))
+        (1.02, 1.1, 1.5, 2.0), ((1, "most stressed face"), (-1, "least stressed face"))
     ):
-        band, direction = Band(5, factor), np.array([1.0, face])
-        one = OneRun(structure, np.tile(load, (len(times), 1)), direction, band, times)
-
-        def answer(rate, one=one) -> float:
-            return one.displacement(history(structure, lambda _t: load, rate, ends)[-1])
-
-        mixtures = itertools.product((factor, 1 / factor), repeat=len(DEPTH))
-        rows.append(
-            {
-                "factor": factor,
-                "displacement": where,
-                "middle run": answer(band.scaled(np.ones(6))),
-                "fast run": answer(band.fast),
-                "worst of all 64 mixtures": max(answer(band.scaled(np.array(m))) for m in mixtures),
-                "bound": min(one.best(share * np.log(factor)) for share in (0.1, 0.4)),
-            }
-        )
-    return rows
-
-
-def one_run_on_a_solid() -> list[dict]:
-    """The same for a plate with a hole in three dimensions, with trials that follow the middle of
-    the band. The worst material is the worst of the fast and slow runs and of two mixtures: fast
-    where the extra load raises the stress, without creep and with it."""
+        one = on_section(structure, loads, np.array([1.0, face]), Band(5, factor), times)
+        on_faces.append(one_run_row(one, factor, where, 300))
     solid, unit = plate_with_hole(8, 5)
-    cells, load, rows = len(solid.cells), 0.6 * unit, []
-    even, ends, times = np.ones(cells), np.array([0.0, 1.0]), np.linspace(0, 1, 31) ** 1.5
-    rest = np.zeros((cells, 6))
-    hoop = solid.strain[np.argmax(solid.stress(load, rest)[:, 1]), 1]
-    places = (("load point", unit, (0.02, 0.05, 0.1)), ("hoop strain at the hole", hoop, HOOP))
-    for factor, (where, direction, extras) in itertools.product((1.2, 2.0), places):
-        band = Band(5, factor)
-
-        def answer(multiplier: np.ndarray, band=band, direction=direction) -> float:
-            end = solid.history(load, band, multiplier, ends, 250)[-1]
-            return float(direction @ solid.displacements(load, end))
-
-        middle = solid.history(load, band, even, times, 8)[-1]
-        nudged = solid.history(load + 0.01 * direction, band, even, times, 8)[-1]
-        stress = solid.stress(load, middle)
-        effects = (
-            solid.stress(direction, rest),
-            solid.stress(load + 0.01 * direction, nudged) - stress,
-        )
-        worse = [np.sum((effect @ DEVIATOR) * stress, axis=1) > 0 for effect in effects]
-        mixtures = [np.where(up, factor, 1 / factor) for up in worse]
-        fast = answer(factor * even)
-        trials = {k: solid.history(load + k * direction, band, even, times, 8) for k in extras}
-        rows.append(
-            {
-                "factor": factor,
-                "displacement": where,
-                "cells": cells,
-                "middle run": float(direction @ solid.displacements(load, middle)),
-                "fast run": fast,
-                "worst found": max(fast, answer(even / factor), *map(answer, mixtures)),
-                "bound": min(
-                    solid.bound(load, direction, band, times, k, trial)
-                    for k, trial in trials.items()
-                ),
-            }
-        )
-    return rows
+    load, times, in_plate = 0.6 * unit, np.linspace(0, 1, 31) ** 1.5, []
+    hoop = solid.strain[np.argmax(solid.stress(load)[:, 1]), 1]
+    for factor, (where, direction) in itertools.product(
+        (1.2, 2.0), (("loaded edge", unit), ("hoop strain at the hole", hoop))
+    ):
+        one = solid.one_run(load, direction, Band(5, factor), times, 16)
+        in_plate.append(one_run_row(one, factor, where, 60))
+    return {
+        "section of six fibres": on_faces,
+        "plate with a hole, 240 tetrahedra": in_plate,
+    }
 
 
 def band_as_dict(band: CreepBand) -> dict:
@@ -310,19 +276,22 @@ def study() -> dict:
         "sections": sections(),
         "three fibres": three_fibres(),
         "worst material": worst(),
-        "one run on a section": one_run_on_a_section(),
-        "one run on a solid": one_run_on_a_solid(),
+        "one run": one_run(),
         "published tests": published_tests(),
     }
 
 
-def same(stored: object, fresh: object) -> bool:
+def same(stored: object, fresh: object, tolerance: float = 1e-5) -> bool:
+    """Whether two results agree. A searched bound depends on where the search stops, so on the
+    machine: it may differ by 1 %, as every value of it is a bound."""
     if isinstance(stored, dict) and isinstance(fresh, dict):
-        return stored.keys() == fresh.keys() and all(same(stored[k], fresh[k]) for k in stored)
+        return stored.keys() == fresh.keys() and all(
+            same(stored[k], fresh[k], 1e-2 if k == "bound" else tolerance) for k in stored
+        )
     if isinstance(stored, list) and isinstance(fresh, list):
         return len(stored) == len(fresh) and all(map(same, stored, fresh))
     if isinstance(stored, float) and isinstance(fresh, float):
-        return bool(np.isclose(stored, fresh, rtol=1e-5, atol=1e-7))
+        return bool(np.isclose(stored, fresh, rtol=tolerance, atol=1e-7))
     return stored == fresh
 
 

@@ -270,94 +270,120 @@
       "worst found by the adjoint": 4.664088407971774
     }
   ],
-  "one run on a section": [
-    {
-      "factor": 1.1,
-      "displacement": "strain of the least stressed face",
-      "middle run": 1.004564776027791,
-      "fast run": 1.0272985554411633,
-      "worst of all 64 mixtures": 1.083651407192585,
-      "bound": 1.0913862665255087
-    },
-    {
-      "factor": 1.1,
-      "displacement": "most stressed face",
-      "middle run": 3.3644615518458725,
-      "fast run": 3.5786150703165447,
-      "worst of all 64 mixtures": 3.595851543659952,
-      "bound": 3.6020219535627227
-    },
-    {
-      "factor": 1.5,
-      "displacement": "strain of the least stressed face",
-      "middle run": 1.004564776027791,
-      "fast run": 1.1187763282330943,
-      "worst of all 64 mixtures": 1.4024814465102478,
-      "bound": 1.445622485789588
-    },
-    {
-      "factor": 1.5,
-      "displacement": "most stressed face",
-      "middle run": 3.3644615518458725,
-      "fast run": 4.434735667824767,
-      "worst of all 64 mixtures": 4.518064972993989,
-      "bound": 4.54552394043597
-    },
-    {
-      "factor": 2.0,
-      "displacement": "strain of the least stressed face",
-      "middle run": 1.004564776027791,
-      "fast run": 1.2336328021487533,
-      "worst of all 64 mixtures": 1.802987711178249,
-      "bound": 1.9204946086940349
-    },
-    {
-      "factor": 2.0,
-      "displacement": "most stressed face",
-      "middle run": 3.3644615518458725,
-      "fast run": 5.5044264545791695,
-      "worst of all 64 mixtures": 5.6655482073336865,
-      "bound": 5.714708053377233
-    }
-  ],
-  "one run on a solid": [
-    {
-      "factor": 1.2,
-      "displacement": "load point",
-      "cells": 240,
-      "middle run": 4.275193483272474,
-      "fast run": 4.513096808113155,
-      "worst found": 4.513096808113155,
-      "bound": 4.5921537810095385
-    },
-    {
-      "factor": 1.2,
-      "displacement": "hoop strain at the hole",
-      "cells": 240,
-      "middle run": 4.535922928759566,
-      "fast run": 4.825319088447173,
-      "worst found": 4.964798040350214,
-      "bound": 5.684164621590316
-    },
-    {
-      "factor": 2.0,
-      "displacement": "load point",
-      "cells": 240,
-      "middle run": 4.275193483272474,
-      "fast run": 5.429107560962806,
-      "worst found": 5.429107560962806,
-      "bound": 5.589878301092467
-    },
-    {
-      "factor": 2.0,
-      "displacement": "hoop strain at the hole",
-      "cells": 240,
-      "middle run": 4.535922928759566,
-      "fast run": 5.870276786392374,
-      "worst found": 6.498860069732612,
-      "bound": 9.297679676255934
-    }
-  ],
+  "one run": {
+    "section of six fibres": [
+      {
+        "factor": 1.02,
+        "displacement": "most stressed face",
+        "middle run": 3.364461551869392,
+        "fast run": 3.407298347354692,
+        "worst material found": 3.4109104863908577,
+        "bound without a search": 3.4109165391174505,
+        "bound": 3.4109151312412322
+      },
+      {
+        "factor": 1.02,
+        "displacement": "least stressed face",
+        "middle run": 1.0045647760543885,
+        "fast run": 1.009104866775567,
+        "worst material found": 1.0203664672320705,
+        "bound without a search": 1.0203699092615781,
+        "bound": 1.0203699092615781
+      },
+      {
+        "factor": 1.1,
+        "displacement": "most stressed face",
+        "middle run": 3.364461551869392,
+        "fast run": 3.578615070345074,
+        "worst material found": 3.596438806679781,
+        "bound without a search": 3.5966092142350816,
+        "bound": 3.596473251985397
+      },
+      {
+        "factor": 1.1,
+        "displacement": "least stressed face",
+        "middle run": 1.0045647760543885,
+        "fast run": 1.0272985554605059,
+        "worst material found": 1.0836514071785146,
+        "bound without a search": 1.0896937578535804,
+        "bound": 1.0840113052987566
+      },
+      {
+        "factor": 1.5,
+        "displacement": "most stressed face",
+        "middle run": 3.364461551869392,
+        "fast run": 4.4347356679148655,
+        "worst material found": 4.519660910817014,
+        "bound without a search": 4.526726147325272,
+        "bound": 4.520671563781896
+      },
+      {
+        "factor": 1.5,
+        "displacement": "least stressed face",
+        "middle run": 1.0045647760543885,
+        "fast run": 1.1187763281042735,
+        "worst material found": 1.4024814464886717,
+        "bound without a search": 1.6875860216056053,
+        "bound": 1.4343726968798787
+      },
+      {
+        "factor": 2.0,
+        "displacement": "most stressed face",
+        "middle run": 3.364461551869392,
+        "fast run": 5.504426454672859,
+        "worst material found": 5.667493832382848,
+        "bound without a search": 5.689494921022785,
+        "bound": 5.670428966704116
+      },
+      {
+        "factor": 2.0,
+        "displacement": "least stressed face",
+        "middle run": 1.0045647760543885,
+        "fast run": 1.2336328021512202,
+        "worst material found": 1.8029877111348835,
+        "bound without a search": 2.8299617699686803,
+        "bound": 1.9091754220204342
+      }
+    ],
+    "plate with a hole, 240 tetrahedra": [
+      {
+        "factor": 1.2,
+        "displacement": "loaded edge",
+        "middle run": 4.275193483105537,
+        "fast run": 4.513096779733411,
+        "worst material found": 4.513096779733411,
+        "bound without a search": 4.514219572303662,
+        "bound": 4.513723048272853
+      },
+      {
+        "factor": 1.2,
+        "displacement": "hoop strain at the hole",
+        "middle run": 4.535922927690052,
+        "fast run": 4.825318850936843,
+        "worst material found": 4.973061215079516,
+        "bound without a search": 5.396085329872212,
+        "bound": 5.036725128294691
+      },
+      {
+        "factor": 2.0,
+        "displacement": "loaded edge",
+        "middle run": 4.275193483105537,
+        "fast run": 5.429107328166155,
+        "worst material found": 5.429107328166155,
+        "bound without a search": 5.457023985562639,
+        "bound": 5.432620439457593
+      },
+      {
+        "factor": 2.0,
+        "displacement": "hoop strain at the hole",
+        "middle run": 4.535922927690052,
+        "fast run": 5.870274911434319,
+        "worst material found": 6.53620765765729,
+        "bound without a search": 9.82443794669907,
+        "bound": 7.090317541017125
+      }
+    ]
+  },
   "published tests": {
     "Haynes 25, band from sheet": {
       "exponent": 6.264520978528012,
