@@ -173,21 +173,28 @@ def all_bounds(pool: Executor) -> dict:
     }
 
 
+def faces(cells: np.ndarray) -> np.ndarray:
+    """The faces of these elements: three corners, anticlockwise from outside, then the nodes
+    between them."""
+    sides = ((0, 2, 1, 6, 5, 4), (0, 1, 3, 4, 8, 7), (1, 2, 3, 5, 9, 8), (2, 0, 3, 6, 7, 9))
+    return np.concatenate([cells[:, side] for side in sides])
+
+
+def on_faces(corners: np.ndarray, shares: np.ndarray) -> np.ndarray:
+    """Points on curved faces, given by the places of the six nodes of each. A row of `shares` says
+    how much of a point belongs to each corner."""
+    p, q, r = shares.T
+    values = [p * (2 * p - 1), q * (2 * q - 1), r * (2 * r - 1), 4 * p * q, 4 * q * r, 4 * r * p]
+    return np.einsum("ng,fnj->fgj", values, corners)
+
+
 def distance_from_the_bore(model: Model) -> float:
     """How far the curved faces of the elements lie from the true bore of the pipe, at most."""
-    shape = np.array([[a / 6, b / 6, 1 - a / 6 - b / 6] for a in range(7) for b in range(7 - a)])
-    p, q, r = shape.T
-    values = np.stack(
-        [p * (2 * p - 1), q * (2 * q - 1), r * (2 * r - 1), 4 * p * q, 4 * q * r, 4 * r * p], axis=1
-    )
-    worst = 0.0
-    for face in ((0, 1, 2, 4, 5, 6), (0, 3, 1, 7, 8, 4), (1, 3, 2, 8, 9, 5), (2, 3, 0, 9, 7, 6)):
-        corners = model.solid.nodes[model.solid.cells[:, face]]
-        on = np.all(np.abs(np.hypot(*corners[:, :3, :2].T).T - INSIDE) < 1e-3, axis=1)
-        places = np.einsum("gn,fnj->fgj", values, corners[on])
-        away = np.abs(np.hypot(places[..., 0], places[..., 1]) - INSIDE)
-        worst = max(worst, float(away.max(initial=0)))
-    return worst
+    shares = np.array([[a / 6, b / 6, 1 - a / 6 - b / 6] for a in range(7) for b in range(7 - a)])
+    corners = model.solid.nodes[faces(model.solid.cells)]
+    on = np.all(np.abs(np.hypot(*corners[:, :3, :2].T).T - INSIDE) < 1e-3, axis=1)
+    places = on_faces(corners[on], shares)
+    return float(np.abs(np.hypot(places[..., 0], places[..., 1]) - INSIDE).max())
 
 
 def lame() -> float:

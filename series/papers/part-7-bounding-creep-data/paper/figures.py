@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 from matplotlib.collections import PolyCollection
-from matplotlib.colors import to_rgb
+from matplotlib.colors import to_rgba
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
 from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
@@ -14,6 +14,8 @@ import drawing
 from drawing import AMBER, BLUE, CUT, GREY, INK, SMALL, THIN, figure, write
 from facts import AT_CORNER, CREPT, QUANTITIES, Facts, facts
 from part7.calculix import Model
+from pipe import CORNER, faces, on_faces
+from schematic import LAYER
 
 RING = {"markeredgecolor": "white", "markeredgewidth": 0.7}
 
@@ -37,50 +39,71 @@ def _plain_ticks(axis, places: tuple[float, ...]) -> None:
     axis.set_major_formatter(FuncFormatter(lambda value, _at: f"{value:g}"))
 
 
-def _surface(model: Model) -> tuple[np.ndarray, np.ndarray]:
-    """The outer faces of the mesh as triangles of points, and their normals."""
-    cells, nodes = model.solid.cells[:, :4], model.solid.nodes
-    faces = np.concatenate([cells[:, f] for f in ((0, 2, 1), (0, 1, 3), (1, 2, 3), (2, 0, 3))])
+def _curved_faces(ax, model: Model, eye: np.ndarray, near: np.ndarray, reach: float) -> np.ndarray:
+    """The outer faces of the elements within `reach` of a point as `eye` sees them, with their true
+    curved shape. Returns what turns a place into one on the paper."""
+    up = np.array([1.0, 0, 0]) - eye[0] * eye
+    paper = np.stack([np.cross(up, eye), up], axis=1) / np.linalg.norm(up)
+    sides = faces(model.solid.cells)
     _, first, number = np.unique(
-        np.sort(faces, axis=1), axis=0, return_index=True, return_counts=True
+        np.sort(sides[:, :3], axis=1), axis=0, return_index=True, return_counts=True
     )
-    corners = nodes[faces[first[number == 1]]]
-    normal = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
-    return corners, normal / np.linalg.norm(normal, axis=1, keepdims=True)
+    corners = model.solid.nodes[sides[first[number == 1]]]
+    corners = corners[np.linalg.norm(corners - near, axis=-1).min(axis=1) < reach]
+    # each face is drawn as nine flat pieces
+    small = [[(i, j), (i + 1, j), (i, j + 1)] for i in range(3) for j in range(3 - i)]
+    small += [[(i + 1, j), (i + 1, j + 1), (i, j + 1)] for i in range(2) for j in range(2 - i)]
+    two = np.reshape(small, (-1, 2)) / 3
+    shares = np.column_stack([two, 1 - two.sum(axis=1)])
+    pieces = on_faces(corners, shares).reshape(len(corners), -1, 3, 3)
+    normal = np.cross(pieces[:, :, 1] - pieces[:, :, 0], pieces[:, :, 2] - pieces[:, :, 0])
+    normal /= np.linalg.norm(normal, axis=-1, keepdims=True)
+    way = np.linspace(0, 1, 7)[:-1]
+    around = np.stack([1 - way, way, 0 * way], axis=1)
+    outline = on_faces(corners, np.concatenate([np.roll(around, k, axis=1) for k in range(3)]))
+    light = np.array([-0.35, -0.5, -0.8]) / np.linalg.norm([0.35, 0.5, 0.8])
+    # the two cuts, y = 0 and z = 0, lie in front of everything else
+    cut = np.any(np.all(np.abs(corners[..., 1:]) < 1e-6, axis=1), axis=1)
+    polygons, fills, lines = [], [], []
+    for face in np.lexsort(((corners @ eye).mean(axis=1), cut)):
+        if np.max(normal[face] @ eye) <= 0:
+            continue
+        for piece, bright in zip(pieces[face], normal[face] @ light, strict=True):
+            shade = to_rgba(LAYER if cut[face] else str(0.70 + 0.28 * max(0, bright)))
+            polygons.append(piece @ paper)
+            fills.append(shade)
+            lines.append(shade)
+        polygons.append(outline[face] @ paper)
+        fills.append((0, 0, 0, 0))
+        lines.append(to_rgba(INK))
+    ax.add_collection(PolyCollection(polygons, facecolors=fills, edgecolors=lines, linewidths=0.2))
+    return paper
 
 
 def mesh(paper: Context) -> Figure:
     """The mesh of the pipe with a branch, and how its answers settle as the elements shrink."""
     model = Model.read(paper.sources.folder / "numerics/src/part7/branch.inp")
-    fig, (picture, graph) = figure(0.50, (1.35, 1.0))
-    corners, normal = _surface(model)
-    cut = np.any(np.all(np.abs(corners[..., 1:]) < 1e-6, axis=1), axis=1)  # y = 0 or z = 0
-    eye = np.array([0.30, -0.80, 0.52])
-    eye /= np.linalg.norm(eye)
-    up = np.array([1.0, 0, 0]) - eye[0] * eye
-    up /= np.linalg.norm(up)
-    right = np.cross(up, eye)
-    order = np.argsort((corners @ eye).mean(axis=1))
-    flat = np.stack([corners @ right, corners @ up], axis=-1)[order]
-    light = 0.62 + 0.38 * np.abs(normal @ eye)
-    color = np.where(cut[:, None], np.array(to_rgb("#BFD4F2")), np.outer(light, np.ones(3)))
-    drawing.blank(picture, *_limits(flat), "(a) Mesh of the study")
-    picture.add_collection(
-        PolyCollection(flat, facecolors=color[order], edgecolors=INK, linewidths=0.18)
-    )
-    for words, at, place in (
-        ("corner", (80.0, 0, 32), (-0.42, 0.62)),
-        ("branch", (160.0, 0, 38), (-0.42, 0.90)),
-        ("pipe", (-90.0, 0, 200), (-0.42, 0.12)),
+    fig, (whole, close, graph) = figure(0.44, (1.05, 0.92, 1.0))
+    eye = np.array([-0.25, -0.65, -0.70]) / np.linalg.norm([0.25, 0.65, 0.70])
+    view = _curved_faces(whole, model, eye, CORNER, 1000.0)
+    drawing.blank(whole, *_limits(model.solid.nodes @ view), "(a) Mesh of the study")
+    middle, half = np.array([84.0, 12, 20]) @ view, 36.0
+    _curved_faces(close, model, eye, CORNER, 100.0)
+    box = [(at - half, at + half) for at in middle]
+    drawing.blank(close, *box, "(b) Where the bores meet")
+    for ax, words, at, place in (
+        (whole, "corner", CORNER, (0.02, 0.86)),
+        (close, "corner", CORNER, (0.17, 0.16)),
     ):
-        point = (float(np.dot(at, right)), float(np.dot(at, up)))
-        picture.annotate(
+        ax.plot(*(at @ view), "o", color=AMBER, markersize=4, **RING)
+        ax.annotate(
             words,
-            point,
+            at @ view,
             place,
             textcoords="axes fraction",
             fontsize=SMALL,
-            arrowprops={"arrowstyle": "-", "linewidth": THIN, "color": GREY, "shrinkB": 0},
+            bbox={"facecolor": "white", "edgecolor": "none", "pad": 1.2},
+            arrowprops={"arrowstyle": "-", "linewidth": THIN, "color": INK, "shrinkB": 2},
         )
 
     f = facts(paper)
@@ -103,7 +126,7 @@ def mesh(paper: Context) -> Figure:
     )
     _axes(
         graph,
-        "(b) Strain at the corner",
+        "(c) Strain at the corner",
         "size $h$ of the elements, study = 1",
         "difference from the limit, %",
     )
@@ -114,7 +137,7 @@ def mesh(paper: Context) -> Figure:
 
 
 def _limits(points: np.ndarray) -> tuple[tuple[float, float], tuple[float, float]]:
-    low, high = points.min(axis=(0, 1)), points.max(axis=(0, 1))
+    low, high = points.min(axis=0), points.max(axis=0)
     edge = 0.02 * (high - low)
     return tuple(zip(low - edge, high + edge, strict=True))
 

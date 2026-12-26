@@ -71,11 +71,13 @@ def section(paper: Context) -> list:
         tb.figure(
             figures.mesh(paper),
             caption=(
-                "The mesh. (a) The quarter that is modelled, with the faces of the cuts in blue. "
-                "The elements are small where the bores meet and at the rounded corner outside, "
-                "with edges of about 4 mm, and grow to 28 mm away from them. (b) The change of "
-                "the strains at the corner of @fig:branch with the size $h$ of the elements, over "
-                "their size in the study, and the value for $h -> 0$ by Richardson's "
+                "The mesh. (a) The quarter that is modelled, seen from inside, with the two cuts "
+                "in blue. The part goes on beyond them by symmetry. The elements have curved "
+                "faces. Their edges are about 4 mm long where the bores meet and at the rounded "
+                "corner outside, and up to 28 mm away from them. (b) The same mesh at the corner "
+                "of @fig:branch. The edge where the bores meet is sharp, by choice of the shape. "
+                "(c) The change of the strains at the corner with the size $h$ of the elements, "
+                "over their size in the study, and the value for $h -> 0$ by Richardson's "
                 "extrapolation."
             ),
             label="fig:mesh",

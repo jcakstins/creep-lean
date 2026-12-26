@@ -362,11 +362,15 @@ def branch(shape: dict) -> Figure:
     dimension(side, (long, 0), (long, top), f"{top:.0f}", offset=-56, side=1, gap=1)
 
     blank(end, (-150, 130), (-152, 262), "(b) Section across")
-    start, stop = np.arcsin(b_outer / outer), np.arcsin(b_inner / inner)
-    outline = [ring(outer, np.pi / 2 + start, 5 * np.pi / 2 - start)]
+    # the rounded corner touches the branch at the height of its centre and the pipe on the line
+    # from the axis to its centre
+    start, stop = np.arcsin((b_outer + fillet) / (outer + fillet)), np.arcsin(b_inner / inner)
+    centre = (outer + fillet) * np.array([np.sin(start), np.cos(start)])
+    right = ring(fillet, 3 * np.pi / 2 - start, np.pi) + centre
+    outline = [ring(outer, np.pi / 2 + start, 5 * np.pi / 2 - start), right]
     outline += [[(b_outer, top), (b_inner, top)]]
     outline += [ring(inner, 5 * np.pi / 2 - stop, np.pi / 2 + stop)]
-    outline += [[(-b_inner, top), (-b_outer, top)]]
+    outline += [[(-b_inner, top), (-b_outer, top)], right[::-1] * [-1, 1]]
     area(end, np.vstack(outline), hatch="////")
     spokes(end, inner, 27, np.radians([-160, -110, -70, -20, 15, 45, 135, 160]))
     for y in (120, 155):
