@@ -16,6 +16,15 @@ import numpy as np
 from part7.materials import Band
 from part7.runs import history, worst_material
 from part7.structure import Structure, bars, fixed_axis_beam, section, tube
+from part7.tube_tests import (
+    HAYNES_HEAT_1,
+    HAYNES_HEAT_2,
+    HAYNES_SHEET,
+    N155_THICK,
+    N155_THIN,
+    Tubes,
+)
+from part7.tubes import CreepBand, among, bore_strain, bore_stress, fit_band, fit_band_to_tubes
 
 TARGET = Path(__file__).resolve().parent / "results.json"
 RADIUS = np.linspace(1.05, 1.95, 10)
@@ -130,12 +139,102 @@ def worst() -> list[dict]:
     return rows
 
 
+def band_as_dict(band: CreepBand) -> dict:
+    return {"exponent": band.exponent, "times the fit": [band.low, band.high]}
+
+
+def against_tests(
+    name: str, tubes: Tubes, band: CreepBand, temperature: np.ndarray, stress: np.ndarray
+) -> dict:
+    """The bore strain that each tube had at failure against its slow run and its fast run. `among`
+    are the tubes whose temperature and bore stress lie among the tests that gave the band."""
+    at_bore = bore_stress(tubes, band.exponent)
+    count = range(len(tubes.life))
+    slow = np.array([bore_strain(tubes, i, band, band.low) for i in count])
+    fast = np.array([bore_strain(tubes, i, band, band.high) for i in count])
+    measured = tubes.bore_strain
+    inside = (measured >= slow) & (measured <= fast)
+    covered = among(tubes, at_bore, temperature, stress)
+    return {
+        "tubes": name,
+        "number": len(measured),
+        "inside the two runs": int(inside.sum()),
+        "among the tests": int(covered.sum()),
+        "among and inside": int((covered & inside).sum()),
+        "below the slow run": int((measured < slow).sum()),
+        "above the fast run": int((measured > fast).sum()),
+        "greatest measured over fast run, among": (measured / fast)[covered].max(initial=0),
+        "greatest measured over fast run": (measured / fast).max(),
+    }
+
+
+def matched_heats() -> list[dict]:
+    """The two heats of Haynes 25 at the same temperature and pressure. Life is failure strain over
+    creep rate, so the ratio of the lives is the product of the other two ratios."""
+    rows = []
+    conditions = [
+        set(zip(h.temperature, h.pressure, strict=True)) for h in (HAYNES_HEAT_1, HAYNES_HEAT_2)
+    ]
+    for temperature, pressure in sorted(conditions[0] & conditions[1]):
+        life, rate, strain = [], [], []
+        for heat in (HAYNES_HEAT_1, HAYNES_HEAT_2):
+            same_test = (heat.temperature == temperature) & (heat.pressure == pressure)
+            life.append(np.log(heat.life[same_test]).mean())
+            strain.append(np.log(heat.bore_strain[same_test]).mean())
+            rate.append(strain[-1] - life[-1])
+        rows.append(
+            {
+                "temperature K": temperature,
+                "pressure MPa": pressure,
+                "life, heat 1 over heat 2": np.exp(life[0] - life[1]),
+                "creep rate, heat 2 over heat 1": np.exp(rate[1] - rate[0]),
+                "failure strain, heat 1 over heat 2": np.exp(strain[0] - strain[1]),
+            }
+        )
+    return rows
+
+
+def published_tests() -> dict:
+    """Two alloys: the band from one set of tests, the two runs, and the tubes of another set."""
+    sheet = HAYNES_SHEET
+    haynes = fit_band(sheet.temperature, sheet.stress, sheet.rate)
+    thin = fit_band_to_tubes(N155_THIN)
+    least = sheet.strain.min()
+    return {
+        "Haynes 25, band from sheet": band_as_dict(haynes),
+        "N-155, band from thin tubes": band_as_dict(thin),
+        "strain at failure": [
+            against_tests(name, heat, haynes, sheet.temperature, sheet.stress)
+            for name, heat in (
+                ("Haynes 25, heat 1", HAYNES_HEAT_1),
+                ("Haynes 25, heat 2", HAYNES_HEAT_2),
+            )
+        ]
+        + [
+            against_tests(
+                "N-155, thick tubes",
+                N155_THICK,
+                thin,
+                N155_THIN.temperature,
+                bore_stress(N155_THIN, thin.exponent),
+            )
+        ],
+        "least failure strain of sheet": least,
+        "tubes that failed below it": {
+            "heat 1": int((HAYNES_HEAT_1.bore_strain < least).sum()),
+            "heat 2": int((HAYNES_HEAT_2.bore_strain < least).sum()),
+        },
+        "two heats of Haynes 25, same test": matched_heats(),
+    }
+
+
 def study() -> dict:
     return {
         "two runs": two_runs(),
         "sections": sections(),
         "three fibres": three_fibres(),
         "worst material": worst(),
+        "published tests": published_tests(),
     }
 
 

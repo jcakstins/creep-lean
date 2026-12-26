@@ -10,7 +10,7 @@ and the curvature. It is the simplest structure that two runs do not bound.
 
 | Part | Content |
 |---|---|
-| E | two runs never bound a section with three or more depths; an example by hand |
+| E | two runs never bound a section with three or more depths; three fibres by hand |
 
 Status: every statement here is **proved** (no `sorry`).
 -/
@@ -211,5 +211,42 @@ theorem three_fibres {k : ℝ} (hk : 0 ≤ k) (hk1 : k < 1) (T : ℝ) :
       ring
     rw [e]
     exact h2.congr fun t => (hst t).1.symm
+
+/-- The extra stress of the outer fibres in the steady state of `E3`, as a share of the applied
+stress, for the creep exponent `n`. -/
+noncomputable def steadyExtra (k n : ℝ) : ℝ :=
+  ((2 / (1 + k)) ^ (1 / n) - 1) / (1 + 2 * (2 / (1 + k)) ^ (1 / n))
+
+/-- **E3 (three equal fibres, any power law).** The fibres of `E2` with the creep rates `σ ^ n`,
+`σ ^ n` and `k * σ ^ n`. Take the stresses `1 + x`, `1 - 2 x`, `1 + x` with `x = steadyExtra k n`.
+They balance the unit tension without a moment, and the three creep rates lie on a line, so the
+section stays plane and the stresses do not change. In this steady state the first fibre creeps
+`(1 + x) ^ n > 1` times as fast as when all three creep at the rate `σ ^ n`. -/
+theorem three_fibres_steady {k n : ℝ} (hk : 0 ≤ k) (hk1 : k < 1) (hn : 0 < n) :
+    let x := steadyExtra k n
+    (0 < x ∧ x < 1 / 2) ∧ (1 + x) + (1 - 2 * x) + (1 + x) = 3 ∧
+      -1 * (1 + x) + 0 * (1 - 2 * x) + 1 * (1 + x) = 0 ∧
+      (1 + x) ^ n + k * (1 + x) ^ n = 2 * (1 - 2 * x) ^ n ∧ 1 < (1 + x) ^ n := by
+  intro x
+  set q := (2 / (1 + k)) ^ (1 / n) with hq
+  have h1k : 0 < 1 + k := by linarith
+  have hq1 : 1 < q := Real.one_lt_rpow (by rw [lt_div_iff₀ h1k]; linarith) (by positivity)
+  have hx : x = (q - 1) / (1 + 2 * q) := rfl
+  have hd : 0 < 1 + 2 * q := by linarith
+  have h0 : 0 < x := by
+    rw [hx]
+    exact div_pos (by linarith) hd
+  have hhalf : x < 1 / 2 := by
+    rw [hx, div_lt_div_iff₀ hd (by norm_num)]
+    linarith
+  have hqn : q ^ n = 2 / (1 + k) := by
+    rw [hq, ← Real.rpow_mul (by positivity), one_div_mul_cancel hn.ne', Real.rpow_one]
+  have e : 1 + x = q * (1 - 2 * x) := by
+    rw [hx]
+    field_simp
+    ring
+  refine ⟨⟨h0, hhalf⟩, by ring, by ring, ?_, Real.one_lt_rpow (by linarith) hn⟩
+  rw [e, Real.mul_rpow (by linarith) (by linarith), hqn]
+  field_simp
 
 end Part7

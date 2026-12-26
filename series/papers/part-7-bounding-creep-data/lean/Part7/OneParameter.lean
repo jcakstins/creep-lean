@@ -12,7 +12,7 @@ the others, so two runs bound every material.
 
 | Part | Content |
 |---|---|
-| B | the creep strain at every point and the displacement lie between the slow and the fast run |
+| B | creep strain and displacement lie between the slow and the fast run; what follows for stress |
 
 Status: every statement here is **proved** (no `sorry`).
 -/
@@ -175,6 +175,30 @@ theorem oneParameter_displacement_le {w' : ℝ → ℝ} {σ' c' : ι → ℝ →
     have := hb i
     positivity
   · exact hc i
+
+/-- **B3 (what the two runs say about stress).** Where the creep strain and the displacement of a
+history lie between those of two others, as `B1` and `B2` give, its stress lies between the stresses
+of those two, widened by the elastic stress of the gap between their creep strains. The gap grows
+with time, so this bound becomes loose. -/
+theorem oneParameter_stress_mem {wLo wHi : ℝ → ℝ} {σLo σHi cLo cHi : ι → ℝ → ℝ} {t : ℝ}
+    (hE : ∀ i, 0 < E i) (hb : ∀ i, 0 ≤ b i) (s : IsOneParameter E φ b Q m T w σ c)
+    (sL : IsOneParameter E φ b Q m T wLo σLo cLo) (sH : IsOneParameter E φ b Q m T wHi σHi cHi)
+    (ht : t ∈ Icc 0 T) (hc : ∀ i, c i t ∈ Icc (cLo i t) (cHi i t)) (hw : w t ∈ Icc (wLo t) (wHi t))
+    (i : ι) : σ i t ∈ Icc (σLo i t - E i * (cHi i t - cLo i t))
+      (σHi i t + E i * (cHi i t - cLo i t)) := by
+  have hE' := (hE i).ne'
+  have e := s.compat i t ht
+  have eL := sL.compat i t ht
+  have eH := sH.compat i t ht
+  have h1 := mul_le_mul_of_nonneg_left hw.1 (hb i)
+  have h2 := mul_le_mul_of_nonneg_left hw.2 (hb i)
+  constructor
+  · have h3 : σLo i t / E i - (cHi i t - cLo i t) ≤ σ i t / E i := by linarith [(hc i).2]
+    have h4 := mul_le_mul_of_nonneg_left h3 (hE i).le
+    rwa [mul_sub, mul_div_cancel₀ _ hE', mul_div_cancel₀ _ hE'] at h4
+  · have h3 : σ i t / E i ≤ σHi i t / E i + (cHi i t - cLo i t) := by linarith [(hc i).1]
+    have h4 := mul_le_mul_of_nonneg_left h3 (hE i).le
+    rwa [mul_add, mul_div_cancel₀ _ hE', mul_div_cancel₀ _ hE'] at h4
 
 end
 

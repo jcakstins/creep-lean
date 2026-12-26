@@ -80,6 +80,10 @@ def test_two_runs_bound_materials_without_a_law_under_a_reversing_load(name: str
         creep = history(structure, load, band.hidden(len(structure.weight), rng), times)
         assert np.all(creep >= slow - 1e-7)
         assert np.all(creep <= fast + 1e-7)
+        # B3: the stresses of the two runs, widened by the gap in creep strain, hold the stress
+        stress, stress_slow, stress_fast = (c @ structure.coupling.T for c in (creep, slow, fast))
+        assert np.all(stress >= stress_slow - (fast - slow) - 1e-7)
+        assert np.all(stress <= stress_fast + (fast - slow) + 1e-7)
 
 
 @pytest.mark.parametrize("k", [0.0, 0.25, 0.5])

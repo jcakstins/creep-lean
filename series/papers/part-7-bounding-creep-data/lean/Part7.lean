@@ -6,6 +6,9 @@ public import Part7.Splitting
 public import Part7.Failure
 public import Part7.Section
 public import Part7.Life
+public import Part7.Continuum
+public import Part7.Tube
+public import Part7.FiniteElement
 
 /-!
 # Part VII: When is bounding creep data safe?
@@ -21,4 +24,7 @@ with Part II, `family_le_of_max_nonincreasing`, is copied.
 | `Failure` | the exact condition for two runs to bound every material (D) |
 | `Section` | a section that can stretch and bend; three fibres by hand (E) |
 | `Life` | life, competing mechanisms and tests (F) |
+| `Continuum` | two runs for a continuous body, without a mesh (G) |
+| `Tube` | a thick tube under pressure, from its equations (H) |
+| `FiniteElement` | the redistribution matrix of any finite element model (I) |
 -/

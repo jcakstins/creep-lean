@@ -5,7 +5,7 @@ and regenerate. Each entry is the statement's description and its exact Lean
 signature. Definitions that are not in this paper's `lean/` folder come from the
 earlier parts.
 
-14 of 14 numbered statements are machine-checked.
+26 of 26 numbered statements are machine-checked.
 
 ## `lean/Part7/Comparison.lean`
 
@@ -47,6 +47,61 @@ theorem creepStrain_mem_two_runs {cLo cHi rLo rHi : ι → ℝ → ℝ} (hv : �
     (hrH : ∀ i, ∀ t ∈ Ico 0 T, rHi i t = hi i t (stress G a cHi i t))
     (h0L : ∀ i, cLo i 0 = c i 0) (h0H : ∀ i, cHi i 0 = c i 0) :
     ∀ i, ∀ t ∈ Icc 0 T, c i t ∈ Icc (cLo i t) (cHi i t)
+```
+
+## `lean/Part7/Continuum.lean`
+
+### G1: `body_creepStrain_le` (proved)
+
+**G1 (two histories of a continuous body, compared).** Let `f` be creep laws that do not
+decrease with stress. If the first history creeps no faster than `f` allows at its own stress, and
+the second no slower, under the same load and mismatch strain, then at every point and instant the
+first has no more creep strain, and no more displacement. `M` bounds the difference of the two
+creep rates at each point and has a finite weighted integral. No mesh is involved.
+
+```lean
+theorem body_creepStrain_le {f : X → ℝ → ℝ → ℝ}
+    (hE : ∀ x, 0 < E x) (hφ : ∀ x, 0 ≤ φ x) (hb : ∀ x, 0 ≤ b x)
+    (hK : Integrable (fun x => φ x * b x ^ 2 * E x) μ)
+    (hKpos : 0 < ∫ x, φ x * b x ^ 2 * E x ∂μ)
+    (hf : ∀ x, ∀ t ∈ Ico 0 T, Monotone (f x t))
+    (s : IsOneParameterBody μ E φ b Q m T w σ c) (s' : IsOneParameterBody μ E φ b Q m T w' σ' c')
+    (h : IsHistory T c r) (h' : IsHistory T c' r')
+    (hr : ∀ x, ∀ t ∈ Ico 0 T, r x t ≤ f x t (σ x t))
+    (hr' : ∀ x, ∀ t ∈ Ico 0 T, f x t (σ' x t) ≤ r' x t)
+    (hM : ∀ x, ∀ t ∈ Ico 0 T, |r x t - r' x t| ≤ M x)
+    (hMi : Integrable (fun x => φ x * b x * E x * M x) μ) (h0 : ∀ x, c x 0 ≤ c' x 0) :
+    (∀ x, ∀ t ∈ Icc 0 T, c x t ≤ c' x t) ∧ ∀ t ∈ Icc 0 T, w t ≤ w' t
+```
+
+### G2: `body_mem_two_runs` (proved)
+
+**G2 (two runs bound every material in a continuous body).** In a continuous body with one
+displacement, let the creep rate at each point lie between a slow curve `lo` and a fast curve `hi`,
+neither of which decreases with stress. The load and the mismatch strains may vary with time. Then
+the creep strain at every point, and the displacement, lie between those of the slow run and the
+fast run at every instant.
+
+```lean
+theorem body_mem_two_runs {lo hi : X → ℝ → ℝ → ℝ} {wLo wHi : ℝ → ℝ}
+    {σLo σHi cLo cHi rLo rHi : X → ℝ → ℝ}
+    (hE : ∀ x, 0 < E x) (hφ : ∀ x, 0 ≤ φ x) (hb : ∀ x, 0 ≤ b x)
+    (hK : Integrable (fun x => φ x * b x ^ 2 * E x) μ)
+    (hKpos : 0 < ∫ x, φ x * b x ^ 2 * E x ∂μ)
+    (hlo : ∀ x, ∀ t ∈ Ico 0 T, Monotone (lo x t)) (hhi : ∀ x, ∀ t ∈ Ico 0 T, Monotone (hi x t))
+    (s : IsOneParameterBody μ E φ b Q m T w σ c)
+    (sL : IsOneParameterBody μ E φ b Q m T wLo σLo cLo)
+    (sH : IsOneParameterBody μ E φ b Q m T wHi σHi cHi)
+    (h : IsHistory T c r) (hL : IsHistory T cLo rLo) (hH : IsHistory T cHi rHi)
+    (hband : ∀ x, ∀ t ∈ Ico 0 T, r x t ∈ Icc (lo x t (σ x t)) (hi x t (σ x t)))
+    (hrL : ∀ x, ∀ t ∈ Ico 0 T, rLo x t = lo x t (σLo x t))
+    (hrH : ∀ x, ∀ t ∈ Ico 0 T, rHi x t = hi x t (σHi x t))
+    (hML : ∀ x, ∀ t ∈ Ico 0 T, |rLo x t - r x t| ≤ M x)
+    (hMH : ∀ x, ∀ t ∈ Ico 0 T, |r x t - rHi x t| ≤ M x)
+    (hMi : Integrable (fun x => φ x * b x * E x * M x) μ)
+    (h0L : ∀ x, cLo x 0 = c x 0) (h0H : ∀ x, cHi x 0 = c x 0) :
+    (∀ x, ∀ t ∈ Icc 0 T, c x t ∈ Icc (cLo x t) (cHi x t)) ∧
+      ∀ t ∈ Icc 0 T, w t ∈ Icc (wLo t) (wHi t)
 ```
 
 ## `lean/Part7/Failure.lean`
@@ -112,6 +167,39 @@ theorem exists_twoRunsBound_iff_splits (hE : ∀ i, 0 < E i) (hR : IsRedistribut
     (∃ s : ι → ℝ, (∀ i, s i = 1 ∨ s i = -1) ∧ TwoRunsBound (couplingOf E R) s) ↔
       ∃ (g : ι → Set ι) (b : ι → ℝ),
         ∀ i j, (g i = g j → R i j = b i * (W j * b j)) ∧ (g i ≠ g j → R i j = 0)
+```
+
+## `lean/Part7/FiniteElement.lean`
+
+### I1: `finiteElement_redistribution` (proved)
+
+**I1 (a finite element model has a redistribution matrix).** If the supports hold the model, so
+that its stiffness matrix can be inverted, `redistribution` is a projection that is symmetric in
+the elastic energy, and at every instant the stresses are the elastic ones plus what the creep
+strains add through it.
+
+```lean
+theorem finiteElement_redistribution [DecidableEq ι] [DecidableEq κ] (hE : ∀ i, 0 < E i)
+    (hφ : ∀ i, 0 < φ i) (hK : IsUnit (stiffnessMatrix E φ Y).det)
+    (h : IsFiniteElement E φ Y Q m T u σ c) :
+    IsRedistribution (fun i => E i * φ i) (redistribution E φ Y) ∧
+      ∀ i, ∀ t ∈ Icc 0 T, σ i t =
+        stress (couplingOf E (redistribution E φ Y)) (modelElasticStress E φ Y Q m) c i t
+```
+
+### I2: `finiteElement_twoRunsBound_iff` (proved)
+
+**I2 (the test on a finite element model).** For a model whose every entry is a point with one
+stress, and a choice `s` of positive directions, two runs bound every material exactly when no two
+entries of the redistribution matrix disagree with those directions. The test needs one elastic
+stiffness matrix and no creep run.
+
+```lean
+theorem finiteElement_twoRunsBound_iff [DecidableEq ι] [DecidableEq κ] {s : ι → ℝ}
+    (hE : ∀ i, 0 < E i) (hφ : ∀ i, 0 < φ i) (hK : IsUnit (stiffnessMatrix E φ Y).det)
+    (hs : ∀ i, s i = 1 ∨ s i = -1) :
+    TwoRunsBound (couplingOf E (redistribution E φ Y)) s ↔
+      ∀ i j, i ≠ j → 0 ≤ s i * s j * redistribution E φ Y i j
 ```
 
 ## `lean/Part7/Life.lean`
@@ -194,6 +282,22 @@ theorem oneParameter_displacement_le {w' : ℝ → ℝ} {σ' c' : ι → ℝ →
     (ht : t ∈ Icc 0 T) (hc : ∀ i, c i t ≤ c' i t) : w t ≤ w' t
 ```
 
+### B3: `oneParameter_stress_mem` (proved)
+
+**B3 (what the two runs say about stress).** Where the creep strain and the displacement of a
+history lie between those of two others, as `B1` and `B2` give, its stress lies between the stresses
+of those two, widened by the elastic stress of the gap between their creep strains. The gap grows
+with time, so this bound becomes loose.
+
+```lean
+theorem oneParameter_stress_mem {wLo wHi : ℝ → ℝ} {σLo σHi cLo cHi : ι → ℝ → ℝ} {t : ℝ}
+    (hE : ∀ i, 0 < E i) (hb : ∀ i, 0 ≤ b i) (s : IsOneParameter E φ b Q m T w σ c)
+    (sL : IsOneParameter E φ b Q m T wLo σLo cLo) (sH : IsOneParameter E φ b Q m T wHi σHi cHi)
+    (ht : t ∈ Icc 0 T) (hc : ∀ i, c i t ∈ Icc (cLo i t) (cHi i t)) (hw : w t ∈ Icc (wLo t) (wHi t))
+    (i : ι) : σ i t ∈ Icc (σLo i t - E i * (cHi i t - cLo i t))
+      (σHi i t + E i * (cHi i t - cLo i t))
+```
+
 ## `lean/Part7/Section.lean`
 
 ### E1: `section_not_twoRunsBound` (proved)
@@ -222,6 +326,19 @@ theorem three_fibres {k : ℝ} (hk : 0 ≤ k) (hk1 : k < 1) (T : ℝ) :
     let G
 ```
 
+### E3: `three_fibres_steady` (proved)
+
+**E3 (three equal fibres, any power law).** The fibres of `E2` with the creep rates `σ ^ n`,
+`σ ^ n` and `k * σ ^ n`. Take the stresses `1 + x`, `1 - 2 x`, `1 + x` with `x = steadyExtra k n`.
+They balance the unit tension without a moment, and the three creep rates lie on a line, so the
+section stays plane and the stresses do not change. In this steady state the first fibre creeps
+`(1 + x) ^ n > 1` times as fast as when all three creep at the rate `σ ^ n`.
+
+```lean
+theorem three_fibres_steady {k n : ℝ} (hk : 0 ≤ k) (hk1 : k < 1) (hn : 0 < n) :
+    let x
+```
+
 ## `lean/Part7/Splitting.lean`
 
 ### C1: `splits_of_nonneg` (proved)
@@ -238,4 +355,102 @@ theorem splits_of_nonneg (h : IsRedistribution W R) {s : ι → ℝ} (hs : ∀ i
     (hsR : ∀ i j, i ≠ j → 0 ≤ s i * s j * R i j) :
     ∃ (g : ι → Set ι) (b : ι → ℝ), (∀ i, 0 ≤ s i * b i) ∧
       ∀ i j, (g i = g j → R i j = b i * (W j * b j)) ∧ (g i ≠ g j → R i j = 0)
+```
+
+## `lean/Part7/Tube.lean`
+
+### H1: `IsTube.hoopStrain_eq` (proved)
+
+**H1 (the strain of a tube has one shape).** The hoop strain falls with the square of the
+radius: at radius `r` it is `(a / r) ^ 2` times that at the bore. So the bore strain follows from
+the outside diameter that a test measures.
+
+```lean
+theorem IsTube.hoopStrain_eq (ha : 0 < a) (h : IsTube a b E p T u σr σθ c) {t : ℝ}
+    (ht : t ∈ Icc 0 T) {r : ℝ} (hr : r ∈ Icc a b) :
+    u r t / r = u a t / a * (a / r) ^ 2
+```
+
+### H2: `IsTube.pressure_eq` (proved)
+
+**H2 (the load of a tube).** Equilibrium of a tube is one equation: the pressure is the
+integral of the hoop stress less the radial stress, over the radius.
+
+```lean
+theorem IsTube.pressure_eq (hab : a ≤ b) (h : IsTube a b E p T u σr σθ c) {t : ℝ}
+    (ht : t ∈ Icc 0 T) : ∫ r in a..b, (σθ r t - σr r t) / r = p t
+```
+
+### H3: `axial_creep_zero` (proved)
+
+**H3 (no axial creep).** Let `d` be the axial stress less the mean of the other two. In plane
+strain at Poisson's ratio 1/2 the axial strain `d / E + cz` is zero, and an isotropic flow rule
+gives the axial creep rate `g * d` with `g` not negative. Then the axial creep strain stays zero
+and the axial stress stays halfway between the other two.
+
+```lean
+theorem axial_creep_zero {E T : ℝ} {g d cz : ℝ → ℝ} (hE : 0 < E) (hg : ∀ t ∈ Ico 0 T, 0 ≤ g t)
+    (hstrain : ∀ t ∈ Icc 0 T, d t / E + cz t = 0) (hc : ContinuousOn cz (Icc 0 T))
+    (hrate : ∀ t ∈ Ico 0 T, HasDerivWithinAt cz (g t * d t) (Ici t) t) (h0 : cz 0 = 0) :
+    ∀ t ∈ Icc 0 T, cz t = 0 ∧ d t = 0
+```
+
+### H4: `tube_flow` (proved)
+
+**H4 (a uniaxial creep curve gives a curve for the tube).** With the axial stress halfway
+between the radial and the hoop stress, the equivalent stress is `√3 / 2` times their difference,
+and the hoop creep rate depends on that difference only. If the uniaxial creep rate is zero at zero
+stress and does not decrease with stress, neither does the hoop creep rate.
+
+```lean
+theorem tube_flow {f : ℝ → ℝ} (h0 : f 0 = 0) (hf : MonotoneOn f (Ici 0)) :
+    (∀ σr σθ, vonMises σr σθ ((σr + σθ) / 2) = √3 / 2 * |σθ - σr|) ∧
+      (∀ σr σθ, hoopFlow f σr σθ ((σr + σθ) / 2) = tubeCurve f (σθ - σr)) ∧
+      Monotone (tubeCurve f)
+```
+
+### H5: `tube_mem_two_runs` (proved)
+
+**H5 (two runs bound every material in a tube).** Let the hoop creep rate at each radius lie
+between a slow curve `lo` and a fast curve `hi` of the hoop stress less the radial stress, neither
+of which decreases. The pressure may vary with time, and creep rates are bounded by `M`. Then the
+hoop creep strain and the total hoop strain at every radius lie between those of the slow run and
+the fast run at every instant.
+
+```lean
+theorem tube_mem_two_runs {lo hi : ℝ → ℝ → ℝ → ℝ} {M : ℝ}
+    {r rLo rHi uLo uHi σrLo σrHi σθLo σθHi cLo cHi : ℝ → ℝ → ℝ}
+    (ha : 0 < a) (hab : a < b) (hE : 0 < E)
+    (hlo : ∀ x ∈ Icc a b, ∀ t ∈ Ico 0 T, Monotone (lo x t))
+    (hhi : ∀ x ∈ Icc a b, ∀ t ∈ Ico 0 T, Monotone (hi x t))
+    (s : IsTube a b E p T u σr σθ c) (sL : IsTube a b E p T uLo σrLo σθLo cLo)
+    (sH : IsTube a b E p T uHi σrHi σθHi cHi)
+    (h : IsHistory T (fun x : Icc a b => c x) (fun x => r x))
+    (hL : IsHistory T (fun x : Icc a b => cLo x) (fun x => rLo x))
+    (hH : IsHistory T (fun x : Icc a b => cHi x) (fun x => rHi x))
+    (hband : ∀ x ∈ Icc a b, ∀ t ∈ Ico 0 T,
+      r x t ∈ Icc (lo x t (σθ x t - σr x t)) (hi x t (σθ x t - σr x t)))
+    (hrL : ∀ x ∈ Icc a b, ∀ t ∈ Ico 0 T, rLo x t = lo x t (σθLo x t - σrLo x t))
+    (hrH : ∀ x ∈ Icc a b, ∀ t ∈ Ico 0 T, rHi x t = hi x t (σθHi x t - σrHi x t))
+    (hM : ∀ x ∈ Icc a b, ∀ t ∈ Ico 0 T, |r x t| ≤ M ∧ |rLo x t| ≤ M ∧ |rHi x t| ≤ M)
+    (h0L : ∀ x ∈ Icc a b, cLo x 0 = c x 0) (h0H : ∀ x ∈ Icc a b, cHi x 0 = c x 0) :
+    ∀ x ∈ Icc a b, ∀ t ∈ Icc 0 T,
+      c x t ∈ Icc (cLo x t) (cHi x t) ∧ u x t / x ∈ Icc (uLo x t / x) (uHi x t / x)
+```
+
+### H6: `steady_tube` (proved)
+
+**H6 (the steady tube for a power law).** Let the uniaxial creep rate be `A * σ ^ n`. The stress
+`steadyTube` balances the pressure, and its hoop creep rate falls with the square of the radius, as
+`H1` requires, so it does not change with time. The equivalent stress at the bore is
+`√3 / n * p * β ^ (2 / n) / (β ^ (2 / n) - 1)` with `β = b / a`: the formula with which creep tests
+of tubes are reduced.
+
+```lean
+theorem steady_tube {a b p n A : ℝ} (ha : 0 < a) (hab : a < b) (hp : 0 < p) (hn : 0 < n) :
+    (∫ r in a..b, steadyTube a b p n r / r = p) ∧
+      (∀ r ∈ Icc a b, √3 / 2 * (A * (√3 / 2 * steadyTube a b p n r) ^ n) =
+        √3 / 2 * (A * (√3 / 2 * steadyTube a b p n a) ^ n) * (a / r) ^ 2) ∧
+      √3 / 2 * steadyTube a b p n a =
+        √3 / n * p * (b / a) ^ (2 / n) / ((b / a) ^ (2 / n) - 1)
 ```

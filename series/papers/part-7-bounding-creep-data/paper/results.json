@@ -269,5 +269,98 @@
       "worst of all 64 mixtures": 4.662578646412937,
       "worst found by the adjoint": 4.664088407971774
     }
-  ]
+  ],
+  "published tests": {
+    "Haynes 25, band from sheet": {
+      "exponent": 6.264520978528012,
+      "times the fit": [
+        0.20796397861761415,
+        4.263047904618156
+      ]
+    },
+    "N-155, band from thin tubes": {
+      "exponent": 3.6168895019988017,
+      "times the fit": [
+        0.6357082713413801,
+        1.4664318301608876
+      ]
+    },
+    "strain at failure": [
+      {
+        "tubes": "Haynes 25, heat 1",
+        "number": 13,
+        "inside the two runs": 11,
+        "among the tests": 8,
+        "among and inside": 8,
+        "below the slow run": 0,
+        "above the fast run": 2,
+        "greatest measured over fast run, among": 0.46244123222258565,
+        "greatest measured over fast run": 1.5721142806987891
+      },
+      {
+        "tubes": "Haynes 25, heat 2",
+        "number": 53,
+        "inside the two runs": 40,
+        "among the tests": 30,
+        "among and inside": 29,
+        "below the slow run": 0,
+        "above the fast run": 13,
+        "greatest measured over fast run, among": 1.0304738209488722,
+        "greatest measured over fast run": 2.1681101501264024
+      },
+      {
+        "tubes": "N-155, thick tubes",
+        "number": 11,
+        "inside the two runs": 9,
+        "among the tests": 0,
+        "among and inside": 0,
+        "below the slow run": 0,
+        "above the fast run": 2,
+        "greatest measured over fast run, among": 0.0,
+        "greatest measured over fast run": 1.0983310323748576
+      }
+    ],
+    "least failure strain of sheet": 0.035,
+    "tubes that failed below it": {
+      "heat 1": 0,
+      "heat 2": 26
+    },
+    "two heats of Haynes 25, same test": [
+      {
+        "temperature K": 1144.3,
+        "pressure MPa": 9.6526598,
+        "life, heat 1 over heat 2": 4.553676812409804,
+        "creep rate, heat 2 over heat 1": 2.5719412787589806,
+        "failure strain, heat 1 over heat 2": 1.77052129845167
+      },
+      {
+        "temperature K": 1172.0,
+        "pressure MPa": 6.2052813,
+        "life, heat 1 over heat 2": 3.4404301082524884,
+        "creep rate, heat 2 over heat 1": 2.0614661488863537,
+        "failure strain, heat 1 over heat 2": 1.6689238919159943
+      },
+      {
+        "temperature K": 1199.8,
+        "pressure MPa": 6.2052813,
+        "life, heat 1 over heat 2": 3.2770685586361856,
+        "creep rate, heat 2 over heat 1": 2.1210784213132543,
+        "failure strain, heat 1 over heat 2": 1.5450011304189353
+      },
+      {
+        "temperature K": 1199.8,
+        "pressure MPa": 6.894757,
+        "life, heat 1 over heat 2": 4.030176113825368,
+        "creep rate, heat 2 over heat 1": 2.217584520495634,
+        "failure strain, heat 1 over heat 2": 1.8173720444822643
+      },
+      {
+        "temperature K": 1199.8,
+        "pressure MPa": 8.2737084,
+        "life, heat 1 over heat 2": 2.800032845152702,
+        "creep rate, heat 2 over heat 1": 1.2324589859757105,
+        "failure strain, heat 1 over heat 2": 2.2719075255360135
+      }
+    ]
+  }
 }
