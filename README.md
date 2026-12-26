@@ -25,6 +25,7 @@ found in the sources read, and may already be known.
 | [Part IV](series/papers/part-4-cylinder-damage) | [Creep damage in a carburised cylinder](series/papers/part-4-cylinder-damage/part-4-cylinder-damage.pdf) | What changes when the layer is on a pressurised tube, where the stress is multiaxial? | I, II, III | Finished |
 | [Part V](series/papers/part-5-cyclic-dwell) | [A carburised layer under cyclic loading with dwells](series/papers/part-5-cyclic-dwell/part-5-cyclic-dwell.pdf) | How do the layer and the bulk share creep strain when the load is cycled with dwells? | I, II | Finished |
 | [Part VI](series/papers/part-6-crack-growth) | [Creep crack growth under varying load](series/papers/part-6-crack-growth/part-6-crack-growth.pdf) | How deep does a creep crack grow when load, material and neighbouring cracks vary? | I, II, III | In progress |
+| [Part VII](series/papers/part-7-bounding-creep-data) | [When is bounding creep data safe?](series/papers/part-7-bounding-creep-data) | When do a run with slow creep data and a run with fast creep data bound every material in the scatter between them? | None | In progress |
 <!-- end of index -->
 
 Each paper is a folder with its proofs, its numerical study and its text. The README in the

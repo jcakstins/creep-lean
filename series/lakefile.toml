@@ -3,7 +3,7 @@
 name = "Series"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["Part1", "Part2", "Part3", "Part4", "Part5", "Part6"]
+defaultTargets = ["Part1", "Part2", "Part3", "Part4", "Part5", "Part6", "Part7"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -40,3 +40,7 @@ srcDir = "papers/part-5-cyclic-dwell/lean"
 [[lean_lib]]
 name = "Part6"
 srcDir = "papers/part-6-crack-growth/lean"
+
+[[lean_lib]]
+name = "Part7"
+srcDir = "papers/part-7-bounding-creep-data/lean"

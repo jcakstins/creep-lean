@@ -1,0 +1,273 @@
+{
+  "two runs": [
+    {
+      "structure": "bars",
+      "load": "steady",
+      "materials": 20,
+      "inside": 20,
+      "strain slow, last point": 4.0,
+      "strain fast, last point": 16.000000000000014,
+      "strain found, last point": [
+        6.381741641707051,
+        9.467225670766783
+      ],
+      "stress guaranteed, last point": [
+        -11.000000000000014,
+        13.000000000000014
+      ],
+      "stress found, last point": [
+        0.9445613488275084,
+        1.0887344311504097
+      ]
+    },
+    {
+      "structure": "bars",
+      "load": "reversing",
+      "materials": 20,
+      "inside": 20,
+      "strain slow, last point": -2.2723897231255337,
+      "strain fast, last point": 1.9319026058084003,
+      "strain found, last point": [
+        -1.1274441773624855,
+        0.5539567911748245
+      ],
+      "stress guaranteed, last point": [
+        -5.161951809257319,
+        3.24663284861055
+      ],
+      "stress found, last point": [
+        -1.0338671173221092,
+        -0.866718026948931
+      ]
+    },
+    {
+      "structure": "fixed-axis beam",
+      "load": "steady",
+      "materials": 20,
+      "inside": 20,
+      "strain slow, last point": 6.781716673593921,
+      "strain fast, last point": 24.895854648149147,
+      "strain found, last point": [
+        12.316471744716418,
+        14.949158209624661
+      ],
+      "stress guaranteed, last point": [
+        -17.027894053837482,
+        19.199954704848373
+      ],
+      "stress found, last point": [
+        0.983361725196523,
+        1.1825982665139219
+      ]
+    },
+    {
+      "structure": "fixed-axis beam",
+      "load": "reversing",
+      "materials": 20,
+      "inside": 20,
+      "strain slow, last point": -3.85056359892873,
+      "strain fast, last point": 2.4805521544661686,
+      "strain found, last point": [
+        -1.0335294081708535,
+        -0.2868273022949953
+      ],
+      "stress guaranteed, last point": [
+        -7.3767583690903855,
+        5.1285619547409915
+      ],
+      "stress found, last point": [
+        -1.2657338865912728,
+        -0.9746996416923384
+      ]
+    },
+    {
+      "structure": "tube",
+      "load": "steady",
+      "materials": 20,
+      "inside": 20,
+      "strain slow, last point": 1.7843024514553787,
+      "strain fast, last point": 8.005957015167667,
+      "strain found, last point": [
+        3.9857514795329196,
+        5.007171276874685
+      ],
+      "stress guaranteed, last point": [
+        -5.344767776241888,
+        7.098544264817967
+      ],
+      "stress found, last point": [
+        0.7700292864376292,
+        0.9487543193630918
+      ]
+    },
+    {
+      "structure": "tube",
+      "load": "reversing",
+      "materials": 20,
+      "inside": 20,
+      "strain slow, last point": -0.8723906285084284,
+      "strain fast, last point": 0.8271766089108374,
+      "strain found, last point": [
+        -0.10671550671067939,
+        0.1104303000123935
+      ],
+      "stress guaranteed, last point": [
+        -2.5195643284945337,
+        1.270438514831998
+      ],
+      "stress found, last point": [
+        -0.7408929512610462,
+        -0.5703762295509778
+      ]
+    }
+  ],
+  "sections": {
+    "sections with three or more depths": 2000,
+    "that two runs bound": 0
+  },
+  "three fibres": [
+    {
+      "exponent": 1,
+      "k": 0.5,
+      "creep rate over that of the fast run": 1.0909090909090908
+    },
+    {
+      "exponent": 1,
+      "k": 0.25,
+      "creep rate over that of the fast run": 1.1428571428571428
+    },
+    {
+      "exponent": 1,
+      "k": 0.0,
+      "creep rate over that of the fast run": 1.2
+    },
+    {
+      "exponent": 5,
+      "k": 0.5,
+      "creep rate over that of the fast run": 1.0986331483052987
+    },
+    {
+      "exponent": 5,
+      "k": 0.25,
+      "creep rate over that of the fast run": 1.1639406387983982
+    },
+    {
+      "exponent": 5,
+      "k": 0.0,
+      "creep rate over that of the fast run": 1.2467525577379412
+    },
+    {
+      "exponent": 10,
+      "k": 0.5,
+      "creep rate over that of the fast run": 1.0996340229814257
+    },
+    {
+      "exponent": 10,
+      "k": 0.25,
+      "creep rate over that of the fast run": 1.1667549638468355
+    },
+    {
+      "exponent": 10,
+      "k": 0.0,
+      "creep rate over that of the fast run": 1.2532654479913756
+    }
+  ],
+  "worst material": [
+    {
+      "factor": 1.2,
+      "time": 0.3,
+      "point": "least stressed fibre",
+      "fast run": 0.09085540862105146,
+      "worst of all 64 mixtures": 0.10334784937425097,
+      "worst found by the adjoint": 0.10334784937738788
+    },
+    {
+      "factor": 1.2,
+      "time": 0.3,
+      "point": "most stressed fibre",
+      "fast run": 0.8607512328286965,
+      "worst of all 64 mixtures": 0.8673579941538393,
+      "worst found by the adjoint": 0.867362587105253
+    },
+    {
+      "factor": 1.2,
+      "time": 1.0,
+      "point": "least stressed fibre",
+      "fast run": 0.2644873200880856,
+      "worst of all 64 mixtures": 0.33151898989238754,
+      "worst found by the adjoint": 0.3315189898655581
+    },
+    {
+      "factor": 1.2,
+      "time": 1.0,
+      "point": "most stressed fibre",
+      "fast run": 2.7450473968196962,
+      "worst of all 64 mixtures": 2.7729947631344847,
+      "worst found by the adjoint": 2.7737436738650683
+    },
+    {
+      "factor": 1.5,
+      "time": 0.3,
+      "point": "least stressed fibre",
+      "fast run": 0.11074971196849082,
+      "worst of all 64 mixtures": 0.14652279512687597,
+      "worst found by the adjoint": 0.14652279512542404
+    },
+    {
+      "factor": 1.5,
+      "time": 0.3,
+      "point": "most stressed fibre",
+      "fast run": 1.0652036368496194,
+      "worst of all 64 mixtures": 1.0806212189130149,
+      "worst found by the adjoint": 1.0813590499788293
+    },
+    {
+      "factor": 1.5,
+      "time": 1.0,
+      "point": "least stressed fibre",
+      "fast run": 0.32386371697085853,
+      "worst of all 64 mixtures": 0.5150679959275477,
+      "worst found by the adjoint": 0.5150679959403895
+    },
+    {
+      "factor": 1.5,
+      "time": 1.0,
+      "point": "most stressed fibre",
+      "fast run": 3.413782232764419,
+      "worst of all 64 mixtures": 3.482815318944841,
+      "worst found by the adjoint": 3.484041413597727
+    },
+    {
+      "factor": 2.0,
+      "time": 0.3,
+      "point": "least stressed fibre",
+      "fast run": 0.14278804838475687,
+      "worst of all 64 mixtures": 0.22676566979523113,
+      "worst found by the adjoint": 0.22676566978994267
+    },
+    {
+      "factor": 2.0,
+      "time": 0.3,
+      "point": "most stressed fibre",
+      "fast run": 1.403421377733461,
+      "worst of all 64 mixtures": 1.4341988328134068,
+      "worst found by the adjoint": 1.4356949834066706
+    },
+    {
+      "factor": 2.0,
+      "time": 1.0,
+      "point": "least stressed fibre",
+      "fast run": 0.4222454211343197,
+      "worst of all 64 mixtures": 0.8551141542966679,
+      "worst found by the adjoint": 0.8551141543898074
+    },
+    {
+      "factor": 2.0,
+      "time": 1.0,
+      "point": "most stressed fibre",
+      "fast run": 4.527623846198344,
+      "worst of all 64 mixtures": 4.662578646412937,
+      "worst found by the adjoint": 4.664088407971774
+    }
+  ]
+}

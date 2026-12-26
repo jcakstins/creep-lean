@@ -1,0 +1,30 @@
+[project]
+name = "part7"
+version = "0.1.0"
+description = "Numerical models of Part VII: When is bounding creep data safe?"
+authors = [{ name = "Janis Cakstins" }]
+requires-python = ">=3.13"
+dependencies = [
+    "numpy>=2.3",
+    "scipy>=1.16",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0",
+    # the computer-algebra system behind the derivations in symbolic/
+    "sympy>=1.14",
+]
+# what draws the figures and typesets the paper
+paper = ["paperkit"]
+
+[tool.uv.sources]
+paperkit = { path = "../../../kit/v1", editable = true }
+
+[build-system]
+requires = ["uv_build>=0.11.32,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers -q"
