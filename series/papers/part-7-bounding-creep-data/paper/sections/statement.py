@@ -43,8 +43,8 @@ def section(paper: Context) -> list:
             "**How to repeat the verification.** Check out the repository of @tbl:versions and",
             "follow the README of the folder `series`. Its commands rebuild the Lean proofs,",
             "confirm that no statement is left unproved, redo the computer algebra, run the tests,",
-            "and rerun the study and compare it with the stored results. The runs of the pipe take",
-            "two to three hours and are started separately.",
+            "and rerun the study and compare it with the stored results. The runs of the pipe and",
+            "of the boiler tube take several hours and are started separately.",
         ),
         tables.versions(sources),
         text(

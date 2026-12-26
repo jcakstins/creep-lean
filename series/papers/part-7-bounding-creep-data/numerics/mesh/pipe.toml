@@ -1,0 +1,27 @@
+# The steam pipe with a branch, in mm, MPa: the radii of its outer and inner surfaces.
+fillet = 8.0  # radius of the rounded corner outside
+pressure = 30.0
+
+[pipe]
+outside = 100.0
+inside = 80.0
+half_length = 220.0
+
+[branch]
+outside = 45.0
+inside = 32.0
+end = 190.0  # its cut end, from the axis of the pipe
+
+[metal]
+modulus = 183000.0
+poisson = 0.3
+
+[layer]
+depth = 0.0
+
+[elements]  # their edges
+fine = 4.0
+coarse = 28.0
+fine_inside = 14.0  # how far around the edge of the bores they are fine
+fine_outside = 3.0  # the same around the rounded corner outside
+reach = 140.0  # where the coarse ones start

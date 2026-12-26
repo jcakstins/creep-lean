@@ -4,6 +4,8 @@ public import Part7.Comparison
 public import Part7.OneParameter
 public import Part7.Splitting
 public import Part7.Damage
+public import Part7.WeakForm
+public import Part7.Layer
 public import Part7.Failure
 public import Part7.Section
 public import Part7.Life
@@ -34,5 +36,7 @@ with Part II, `family_le_of_max_nonincreasing`, is copied.
 | `OneRun` | one run bounds every material, in any structure (J) |
 | `Tensor` | stress tensors, Hooke's law and von Mises creep in any finite element model (K) |
 | `HeldBar` | a relaxation test: a bar held at a fixed length, with delayed elastic strain (L) |
-| `Damage` | one run bounds the creep damage by ductility exhaustion (M) |
+| `Damage` | one run bounds the creep damage by ductility exhaustion, also when the metal yields (M) |
+| `WeakForm` | from equilibrium to the weak form, and the bounds of J and M without a mesh (N) |
+| `Layer` | what a layer does to the creep of a wall, by its share of the area (O) |
 -/

@@ -388,35 +388,35 @@
         "middle run": 4.275193965822839,
         "fast run": 4.513097288796168,
         "worst material found": 4.513097288796168,
-        "bound without a search": 4.519755572260767,
-        "bound": 4.513692864635427
+        "bound without a search": 4.519755572260766,
+        "bound": 4.513692864635269
       },
       {
         "factor": 1.2,
         "quantity": "hoop strain at the hole",
-        "middle run": 2.506988809837017,
-        "fast run": 2.665034792116395,
+        "middle run": 2.5069888098370168,
+        "fast run": 2.665034792116394,
         "worst material found": 2.6867863619755425,
-        "bound without a search": 2.723501725933973,
-        "bound": 2.695397400858579
+        "bound without a search": 2.723501725933972,
+        "bound": 2.6953974008585773
       },
       {
         "factor": 2.0,
         "quantity": "stretch of the loaded edge",
         "middle run": 4.275193965822839,
-        "fast run": 5.429107966109245,
-        "worst material found": 5.429107966109245,
-        "bound without a search": 5.502416478579569,
-        "bound": 5.4326618328517045
+        "fast run": 5.429107966109246,
+        "worst material found": 5.429107966109246,
+        "bound without a search": 5.50241647857957,
+        "bound": 5.432661832851704
       },
       {
         "factor": 2.0,
         "quantity": "hoop strain at the hole",
-        "middle run": 2.506988809837017,
-        "fast run": 3.242638735697641,
+        "middle run": 2.5069888098370168,
+        "fast run": 3.24263873569764,
         "worst material found": 3.3284013913999333,
-        "bound without a search": 3.7117515510775383,
-        "bound": 3.445006482849575
+        "bound without a search": 3.711751551077537,
+        "bound": 3.445006482849574
       }
     ]
   },
@@ -924,6 +924,1606 @@
           1.0
         ]
       }
+    },
+    "by area share": {
+      "rows": [
+        {
+          "share": 0.0025,
+          "wall": "stays straight",
+          "hours": 1000.0,
+          "layer": "all",
+          "metal": 0.9919599249835138,
+          "in the layer": 0.7463945659876104
+        },
+        {
+          "share": 0.005,
+          "wall": "stays straight",
+          "hours": 1000.0,
+          "layer": "all",
+          "metal": 0.9839943171081438,
+          "in the layer": 0.7399863874625762
+        },
+        {
+          "share": 0.01,
+          "wall": "stays straight",
+          "hours": 1000.0,
+          "layer": "all",
+          "metal": 0.9682832893486731,
+          "in the layer": 0.7273636788128728
+        },
+        {
+          "share": 0.02,
+          "wall": "stays straight",
+          "hours": 1000.0,
+          "layer": "all",
+          "metal": 0.9377200545997637,
+          "in the layer": 0.7028715897732444
+        },
+        {
+          "share": 0.035,
+          "wall": "stays straight",
+          "hours": 1000.0,
+          "layer": "all",
+          "metal": 0.8939320284029069,
+          "in the layer": 0.6679296165487202
+        },
+        {
+          "share": 0.05,
+          "wall": "stays straight",
+          "hours": 1000.0,
+          "layer": "all",
+          "metal": 0.8524757303053287,
+          "in the layer": 0.6350118945020069
+        },
+        {
+          "share": 0.08333333333333333,
+          "wall": "stays straight",
+          "hours": 1000.0,
+          "layer": "all",
+          "metal": 0.76799198790975,
+          "in the layer": 0.5684352112015573
+        },
+        {
+          "share": 0.12,
+          "wall": "stays straight",
+          "hours": 1000.0,
+          "layer": "all",
+          "metal": 0.6858942980210183,
+          "in the layer": 0.5044122795056277
+        },
+        {
+          "share": 0.16666666666666666,
+          "wall": "stays straight",
+          "hours": 1000.0,
+          "layer": "all",
+          "metal": 0.5954386732180735,
+          "in the layer": 0.43467382349702477
+        },
+        {
+          "share": 0.25,
+          "wall": "stays straight",
+          "hours": 1000.0,
+          "layer": "all",
+          "metal": 0.4654471268793341,
+          "in the layer": 0.3360062253100106
+        },
+        {
+          "share": 0.4,
+          "wall": "stays straight",
+          "hours": 1000.0,
+          "layer": "all",
+          "metal": 0.3040529711330475,
+          "in the layer": 0.21623345077320283
+        },
+        {
+          "share": 0.0025,
+          "wall": "stays straight",
+          "hours": 1000.0,
+          "layer": "modulus only",
+          "metal": 0.9968228091921771,
+          "in the layer": 3.8671023766290955
+        },
+        {
+          "share": 0.005,
+          "wall": "stays straight",
+          "hours": 1000.0,
+          "layer": "modulus only",
+          "metal": 0.9936438129823435,
+          "in the layer": 3.8610648514497616
+        },
+        {
+          "share": 0.01,
+          "wall": "stays straight",
+          "hours": 1000.0,
+          "layer": "modulus only",
+          "metal": 0.9872805752422401,
+          "in the layer": 3.848945619638538
+        },
+        {
+          "share": 0.02,
+          "wall": "stays straight",
+          "hours": 1000.0,
+          "layer": "modulus only",
+          "metal": 0.9745343320380425,
+          "in the layer": 3.8245303087418483
+        },
+        {
+          "share": 0.035,
+          "wall": "stays straight",
+          "hours": 1000.0,
+          "layer": "modulus only",
+          "metal": 0.955370869643364,
+          "in the layer": 3.7874648713411063
+        },
+        {
+          "share": 0.05,
+          "wall": "stays straight",
+          "hours": 1000.0,
+          "layer": "modulus only",
+          "metal": 0.9361632715763242,
+          "in the layer": 3.7498682948483144
+        },
+        {
+          "share": 0.08333333333333333,
+          "wall": "stays straight",
+          "hours": 1000.0,
+          "layer": "modulus only",
+          "metal": 0.8933739218208231,
+          "in the layer": 3.6644216668701226
+        },
+        {
+          "share": 0.12,
+          "wall": "stays straight",
+          "hours": 1000.0,
+          "layer": "modulus only",
+          "metal": 0.8462556682137797,
+          "in the layer": 3.5674245614942683
+        },
+        {
+          "share": 0.16666666666666666,
+          "wall": "stays straight",
+          "hours": 1000.0,
+          "layer": "modulus only",
+          "metal": 0.7864757679533632,
+          "in the layer": 3.439498738678411
+        },
+        {
+          "share": 0.25,
+          "wall": "stays straight",
+          "hours": 1000.0,
+          "layer": "modulus only",
+          "metal": 0.6813967254020254,
+          "in the layer": 3.1991965579851733
+        },
+        {
+          "share": 0.4,
+          "wall": "stays straight",
+          "hours": 1000.0,
+          "layer": "modulus only",
+          "metal": 0.5042816853966762,
+          "in the layer": 2.7346832759915523
+        },
+        {
+          "share": 0.0025,
+          "wall": "stays straight",
+          "hours": 1000.0,
+          "layer": "creep rate only",
+          "metal": 0.9992006709765404,
+          "in the layer": 0.06311892409040452
+        },
+        {
+          "share": 0.005,
+          "wall": "stays straight",
+          "hours": 1000.0,
+          "layer": "creep rate only",
+          "metal": 0.9984029473493944,
+          "in the layer": 0.06305407305409948
+        },
+        {
+          "share": 0.01,
+          "wall": "stays straight",
+          "hours": 1000.0,
+          "layer": "creep rate only",
+          "metal": 0.996812295053413,
+          "in the layer": 0.06292483327910402
+        },
+        {
+          "share": 0.02,
+          "wall": "stays straight",
+          "hours": 1000.0,
+          "layer": "creep rate only",
+          "metal": 0.9936500230538562,
+          "in the layer": 0.06266818682637303
+        },
+        {
+          "share": 0.035,
+          "wall": "stays straight",
+          "hours": 1000.0,
+          "layer": "creep rate only",
+          "metal": 0.9889535749116273,
+          "in the layer": 0.06228773205358632
+        },
+        {
+          "share": 0.05,
+          "wall": "stays straight",
+          "hours": 1000.0,
+          "layer": "creep rate only",
+          "metal": 0.9843125043765415,
+          "in the layer": 0.06191258908088801
+        },
+        {
+          "share": 0.08333333333333333,
+          "wall": "stays straight",
+          "hours": 1000.0,
+          "layer": "creep rate only",
+          "metal": 0.9741919386289778,
+          "in the layer": 0.061097375963765084
+        },
+        {
+          "share": 0.12,
+          "wall": "stays straight",
+          "hours": 1000.0,
+          "layer": "creep rate only",
+          "metal": 0.9633557471783339,
+          "in the layer": 0.06022883578094339
+        },
+        {
+          "share": 0.16666666666666666,
+          "wall": "stays straight",
+          "hours": 1000.0,
+          "layer": "creep rate only",
+          "metal": 0.9499919503603004,
+          "in the layer": 0.05916383983061424
+        },
+        {
+          "share": 0.25,
+          "wall": "stays straight",
+          "hours": 1000.0,
+          "layer": "creep rate only",
+          "metal": 0.9272413570704675,
+          "in the layer": 0.05736633648575741
+        },
+        {
+          "share": 0.4,
+          "wall": "stays straight",
+          "hours": 1000.0,
+          "layer": "creep rate only",
+          "metal": 0.8895150603533262,
+          "in the layer": 0.0544286310424224
+        },
+        {
+          "share": 0.0025,
+          "wall": "stays straight",
+          "hours": 30000.0,
+          "layer": "all",
+          "metal": 0.9910844675739912,
+          "in the layer": 0.9723182071074867
+        },
+        {
+          "share": 0.005,
+          "wall": "stays straight",
+          "hours": 30000.0,
+          "layer": "all",
+          "metal": 0.982257224707956,
+          "in the layer": 0.9635075794950165
+        },
+        {
+          "share": 0.01,
+          "wall": "stays straight",
+          "hours": 30000.0,
+          "layer": "all",
+          "metal": 0.9648638220897843,
+          "in the layer": 0.946147319281833
+        },
+        {
+          "share": 0.02,
+          "wall": "stays straight",
+          "hours": 30000.0,
+          "layer": "all",
+          "metal": 0.9310954597949633,
+          "in the layer": 0.9124448915706829
+        },
+        {
+          "share": 0.035,
+          "wall": "stays straight",
+          "hours": 30000.0,
+          "layer": "all",
+          "metal": 0.8828821674929863,
+          "in the layer": 0.8643296348514332
+        },
+        {
+          "share": 0.05,
+          "wall": "stays straight",
+          "hours": 30000.0,
+          "layer": "all",
+          "metal": 0.837433668567896,
+          "in the layer": 0.8189781466264422
+        },
+        {
+          "share": 0.08333333333333333,
+          "wall": "stays straight",
+          "hours": 30000.0,
+          "layer": "all",
+          "metal": 0.7454896465231965,
+          "in the layer": 0.7272461169218978
+        },
+        {
+          "share": 0.12,
+          "wall": "stays straight",
+          "hours": 30000.0,
+          "layer": "all",
+          "metal": 0.6571581547524975,
+          "in the layer": 0.6391422808023559
+        },
+        {
+          "share": 0.16666666666666666,
+          "wall": "stays straight",
+          "hours": 30000.0,
+          "layer": "all",
+          "metal": 0.5612433675317885,
+          "in the layer": 0.5435092606987663
+        },
+        {
+          "share": 0.25,
+          "wall": "stays straight",
+          "hours": 30000.0,
+          "layer": "all",
+          "metal": 0.4266949836387855,
+          "in the layer": 0.4094443767997411
+        },
+        {
+          "share": 0.4,
+          "wall": "stays straight",
+          "hours": 30000.0,
+          "layer": "all",
+          "metal": 0.2671320240483764,
+          "in the layer": 0.2507285534235534
+        },
+        {
+          "share": 0.0025,
+          "wall": "stays straight",
+          "hours": 30000.0,
+          "layer": "modulus only",
+          "metal": 0.9998469681911483,
+          "in the layer": 1.1169292869036704
+        },
+        {
+          "share": 0.005,
+          "wall": "stays straight",
+          "hours": 30000.0,
+          "layer": "modulus only",
+          "metal": 0.9996934723336816,
+          "in the layer": 1.1167757910461993
+        },
+        {
+          "share": 0.01,
+          "wall": "stays straight",
+          "hours": 30000.0,
+          "layer": "modulus only",
+          "metal": 0.9993850833961947,
+          "in the layer": 1.1164674021087067
+        },
+        {
+          "share": 0.02,
+          "wall": "stays straight",
+          "hours": 30000.0,
+          "layer": "modulus only",
+          "metal": 0.99876268086585,
+          "in the layer": 1.115844999578348
+        },
+        {
+          "share": 0.035,
+          "wall": "stays straight",
+          "hours": 30000.0,
+          "layer": "modulus only",
+          "metal": 0.9978148605528633,
+          "in the layer": 1.114897179265336
+        },
+        {
+          "share": 0.05,
+          "wall": "stays straight",
+          "hours": 30000.0,
+          "layer": "modulus only",
+          "metal": 0.9968497290296034,
+          "in the layer": 1.113932047742048
+        },
+        {
+          "share": 0.08333333333333333,
+          "wall": "stays straight",
+          "hours": 30000.0,
+          "layer": "modulus only",
+          "metal": 0.9946415551573646,
+          "in the layer": 1.1117238738697306
+        },
+        {
+          "share": 0.12,
+          "wall": "stays straight",
+          "hours": 30000.0,
+          "layer": "modulus only",
+          "metal": 0.9921082822815076,
+          "in the layer": 1.1091906009937562
+        },
+        {
+          "share": 0.16666666666666666,
+          "wall": "stays straight",
+          "hours": 30000.0,
+          "layer": "modulus only",
+          "metal": 0.9887191336203525,
+          "in the layer": 1.1058014523323851
+        },
+        {
+          "share": 0.25,
+          "wall": "stays straight",
+          "hours": 30000.0,
+          "layer": "modulus only",
+          "metal": 0.9821778968815842,
+          "in the layer": 1.0992602155929327
+        },
+        {
+          "share": 0.4,
+          "wall": "stays straight",
+          "hours": 30000.0,
+          "layer": "modulus only",
+          "metal": 0.9686457931210701,
+          "in the layer": 1.0857281118289706
+        },
+        {
+          "share": 0.0025,
+          "wall": "stays straight",
+          "hours": 30000.0,
+          "layer": "creep rate only",
+          "metal": 0.9920935613874056,
+          "in the layer": 0.8148473980872653
+        },
+        {
+          "share": 0.005,
+          "wall": "stays straight",
+          "hours": 30000.0,
+          "layer": "creep rate only",
+          "metal": 0.9842671091844596,
+          "in the layer": 0.807177901636765
+        },
+        {
+          "share": 0.01,
+          "wall": "stays straight",
+          "hours": 30000.0,
+          "layer": "creep rate only",
+          "metal": 0.9688506683322732,
+          "in the layer": 0.7920745469752904
+        },
+        {
+          "share": 0.02,
+          "wall": "stays straight",
+          "hours": 30000.0,
+          "layer": "creep rate only",
+          "metal": 0.9389397408148585,
+          "in the layer": 0.7627865162951338
+        },
+        {
+          "share": 0.035,
+          "wall": "stays straight",
+          "hours": 30000.0,
+          "layer": "creep rate only",
+          "metal": 0.8962796364372927,
+          "in the layer": 0.7210526847048632
+        },
+        {
+          "share": 0.05,
+          "wall": "stays straight",
+          "hours": 30000.0,
+          "layer": "creep rate only",
+          "metal": 0.856117408331103,
+          "in the layer": 0.6818072357685241
+        },
+        {
+          "share": 0.08333333333333333,
+          "wall": "stays straight",
+          "hours": 30000.0,
+          "layer": "creep rate only",
+          "metal": 0.7750317214207614,
+          "in the layer": 0.6027260890153618
+        },
+        {
+          "share": 0.12,
+          "wall": "stays straight",
+          "hours": 30000.0,
+          "layer": "creep rate only",
+          "metal": 0.6973575836545463,
+          "in the layer": 0.5272080188545695
+        },
+        {
+          "share": 0.16666666666666666,
+          "wall": "stays straight",
+          "hours": 30000.0,
+          "layer": "creep rate only",
+          "metal": 0.6132934396817478,
+          "in the layer": 0.44582270642049815
+        },
+        {
+          "share": 0.25,
+          "wall": "stays straight",
+          "hours": 30000.0,
+          "layer": "creep rate only",
+          "metal": 0.4959050738622063,
+          "in the layer": 0.33308920557720784
+        },
+        {
+          "share": 0.4,
+          "wall": "stays straight",
+          "hours": 30000.0,
+          "layer": "creep rate only",
+          "metal": 0.35732435445295185,
+          "in the layer": 0.2028805619423785
+        },
+        {
+          "share": 0.0025,
+          "wall": "stays straight",
+          "hours": 300000.0,
+          "layer": "all",
+          "metal": 0.9910223669887901,
+          "in the layer": 0.9891457409337547
+        },
+        {
+          "share": 0.005,
+          "wall": "stays straight",
+          "hours": 300000.0,
+          "layer": "all",
+          "metal": 0.9821332786821485,
+          "in the layer": 0.9802583141511105
+        },
+        {
+          "share": 0.01,
+          "wall": "stays straight",
+          "hours": 300000.0,
+          "layer": "all",
+          "metal": 0.9646169459238203,
+          "in the layer": 0.9627452956299165
+        },
+        {
+          "share": 0.02,
+          "wall": "stays straight",
+          "hours": 300000.0,
+          "layer": "all",
+          "metal": 0.9306057342708136,
+          "in the layer": 0.9287406774250012
+        },
+        {
+          "share": 0.035,
+          "wall": "stays straight",
+          "hours": 300000.0,
+          "layer": "all",
+          "metal": 0.8820355569123651,
+          "in the layer": 0.8801803035938142
+        },
+        {
+          "share": 0.05,
+          "wall": "stays straight",
+          "hours": 300000.0,
+          "layer": "all",
+          "metal": 0.8362388264552694,
+          "in the layer": 0.8343932741399233
+        },
+        {
+          "share": 0.08333333333333333,
+          "wall": "stays straight",
+          "hours": 300000.0,
+          "layer": "all",
+          "metal": 0.7435507749218576,
+          "in the layer": 0.7417264213407663
+        },
+        {
+          "share": 0.12,
+          "wall": "stays straight",
+          "hours": 300000.0,
+          "layer": "all",
+          "metal": 0.6544459939446987,
+          "in the layer": 0.6526444035116161
+        },
+        {
+          "share": 0.16666666666666666,
+          "wall": "stays straight",
+          "hours": 300000.0,
+          "layer": "all",
+          "metal": 0.5576108607522835,
+          "in the layer": 0.5558374328829834
+        },
+        {
+          "share": 0.25,
+          "wall": "stays straight",
+          "hours": 300000.0,
+          "layer": "all",
+          "metal": 0.42158087342732464,
+          "in the layer": 0.4198556053584861
+        },
+        {
+          "share": 0.4,
+          "wall": "stays straight",
+          "hours": 300000.0,
+          "layer": "all",
+          "metal": 0.2598157205874889,
+          "in the layer": 0.25817085581504423
+        },
+        {
+          "share": 0.0025,
+          "wall": "stays straight",
+          "hours": 300000.0,
+          "layer": "modulus only",
+          "metal": 0.9999847237790512,
+          "in the layer": 1.0116929556503176
+        },
+        {
+          "share": 0.005,
+          "wall": "stays straight",
+          "hours": 300000.0,
+          "layer": "modulus only",
+          "metal": 0.9999694007130004,
+          "in the layer": 1.0116776325842662
+        },
+        {
+          "share": 0.01,
+          "wall": "stays straight",
+          "hours": 300000.0,
+          "layer": "modulus only",
+          "metal": 0.9999386135614426,
+          "in the layer": 1.0116468454327092
+        },
+        {
+          "share": 0.02,
+          "wall": "stays straight",
+          "hours": 300000.0,
+          "layer": "modulus only",
+          "metal": 0.9998764717621629,
+          "in the layer": 1.0115847036334291
+        },
+        {
+          "share": 0.035,
+          "wall": "stays straight",
+          "hours": 300000.0,
+          "layer": "modulus only",
+          "metal": 0.999781825479886,
+          "in the layer": 1.011490057351152
+        },
+        {
+          "share": 0.05,
+          "wall": "stays straight",
+          "hours": 300000.0,
+          "layer": "modulus only",
+          "metal": 0.9996854347203395,
+          "in the layer": 1.0113936665916061
+        },
+        {
+          "share": 0.08333333333333333,
+          "wall": "stays straight",
+          "hours": 300000.0,
+          "layer": "modulus only",
+          "metal": 0.9994648463633814,
+          "in the layer": 1.011173078234647
+        },
+        {
+          "share": 0.12,
+          "wall": "stays straight",
+          "hours": 300000.0,
+          "layer": "modulus only",
+          "metal": 0.9992117115023541,
+          "in the layer": 1.0109199433736207
+        },
+        {
+          "share": 0.16666666666666666,
+          "wall": "stays straight",
+          "hours": 300000.0,
+          "layer": "modulus only",
+          "metal": 0.9988729665945102,
+          "in the layer": 1.0105811984657764
+        },
+        {
+          "share": 0.25,
+          "wall": "stays straight",
+          "hours": 300000.0,
+          "layer": "modulus only",
+          "metal": 0.9982189828795255,
+          "in the layer": 1.0099272147507914
+        },
+        {
+          "share": 0.4,
+          "wall": "stays straight",
+          "hours": 300000.0,
+          "layer": "modulus only",
+          "metal": 0.9968656602640913,
+          "in the layer": 1.0085738921353573
+        },
+        {
+          "share": 0.0025,
+          "wall": "stays straight",
+          "hours": 300000.0,
+          "layer": "creep rate only",
+          "metal": 0.991123277697396,
+          "in the layer": 0.973398634909134
+        },
+        {
+          "share": 0.005,
+          "wall": "stays straight",
+          "hours": 300000.0,
+          "layer": "creep rate only",
+          "metal": 0.982334269760822,
+          "in the layer": 0.9646253199867681
+        },
+        {
+          "share": 0.01,
+          "wall": "stays straight",
+          "hours": 300000.0,
+          "layer": "creep rate only",
+          "metal": 0.9650156357312109,
+          "in the layer": 0.9473379887674076
+        },
+        {
+          "share": 0.02,
+          "wall": "stays straight",
+          "hours": 300000.0,
+          "layer": "creep rate only",
+          "metal": 0.9313901721017922,
+          "in the layer": 0.9137747999379476
+        },
+        {
+          "share": 0.035,
+          "wall": "stays straight",
+          "hours": 300000.0,
+          "layer": "creep rate only",
+          "metal": 0.8833753597313956,
+          "in the layer": 0.8658525814107988
+        },
+        {
+          "share": 0.05,
+          "wall": "stays straight",
+          "hours": 300000.0,
+          "layer": "creep rate only",
+          "metal": 0.8381072740993527,
+          "in the layer": 0.8206761212872096
+        },
+        {
+          "share": 0.08333333333333333,
+          "wall": "stays straight",
+          "hours": 300000.0,
+          "layer": "creep rate only",
+          "metal": 0.7465051023132661,
+          "in the layer": 0.7292741705261033
+        },
+        {
+          "share": 0.12,
+          "wall": "stays straight",
+          "hours": 300000.0,
+          "layer": "creep rate only",
+          "metal": 0.6584662798037665,
+          "in the layer": 0.6414503448541995
+        },
+        {
+          "share": 0.16666666666666666,
+          "wall": "stays straight",
+          "hours": 300000.0,
+          "layer": "creep rate only",
+          "metal": 0.5628167638169009,
+          "in the layer": 0.5460668229271066
+        },
+        {
+          "share": 0.25,
+          "wall": "stays straight",
+          "hours": 300000.0,
+          "layer": "creep rate only",
+          "metal": 0.4285063572834239,
+          "in the layer": 0.4122112833915812
+        },
+        {
+          "share": 0.4,
+          "wall": "stays straight",
+          "hours": 300000.0,
+          "layer": "creep rate only",
+          "metal": 0.26887645721443115,
+          "in the layer": 0.25334078858809345
+        },
+        {
+          "share": 0.0025,
+          "wall": "is free to bend",
+          "hours": 1000.0,
+          "layer": "all",
+          "metal": 1.0120744712615481,
+          "in the layer": 0.7274163290545472
+        },
+        {
+          "share": 0.005,
+          "wall": "is free to bend",
+          "hours": 1000.0,
+          "layer": "all",
+          "metal": 1.024053461948549,
+          "in the layer": 0.703086474447214
+        },
+        {
+          "share": 0.01,
+          "wall": "is free to bend",
+          "hours": 1000.0,
+          "layer": "all",
+          "metal": 1.0477224755690977,
+          "in the layer": 0.6575700078142304
+        },
+        {
+          "share": 0.02,
+          "wall": "is free to bend",
+          "hours": 1000.0,
+          "layer": "all",
+          "metal": 1.0938898888673456,
+          "in the layer": 0.5777100411821172
+        },
+        {
+          "share": 0.035,
+          "wall": "is free to bend",
+          "hours": 1000.0,
+          "layer": "all",
+          "metal": 1.1601669214669033,
+          "in the layer": 0.4808238855048902
+        },
+        {
+          "share": 0.05,
+          "wall": "is free to bend",
+          "hours": 1000.0,
+          "layer": "all",
+          "metal": 1.21547195536916,
+          "in the layer": 0.40511905221123073
+        },
+        {
+          "share": 0.08333333333333333,
+          "wall": "is free to bend",
+          "hours": 1000.0,
+          "layer": "all",
+          "metal": 1.3375286281092462,
+          "in the layer": 0.28837560094840586
+        },
+        {
+          "share": 0.12,
+          "wall": "is free to bend",
+          "hours": 1000.0,
+          "layer": "all",
+          "metal": 1.4513851246886715,
+          "in the layer": 0.21044913073203947
+        },
+        {
+          "share": 0.16666666666666666,
+          "wall": "is free to bend",
+          "hours": 1000.0,
+          "layer": "all",
+          "metal": 1.5465566354274367,
+          "in the layer": 0.15242897993462187
+        },
+        {
+          "share": 0.25,
+          "wall": "is free to bend",
+          "hours": 1000.0,
+          "layer": "all",
+          "metal": 1.6349669983317299,
+          "in the layer": 0.10298344384797574
+        },
+        {
+          "share": 0.4,
+          "wall": "is free to bend",
+          "hours": 1000.0,
+          "layer": "all",
+          "metal": 1.4746394294562777,
+          "in the layer": 0.0783613882328299
+        },
+        {
+          "share": 0.0025,
+          "wall": "is free to bend",
+          "hours": 1000.0,
+          "layer": "modulus only",
+          "metal": 1.0047959290282928,
+          "in the layer": 3.8490056767492797
+        },
+        {
+          "share": 0.005,
+          "wall": "is free to bend",
+          "hours": 1000.0,
+          "layer": "modulus only",
+          "metal": 1.0096498631148534,
+          "in the layer": 3.824784270743069
+        },
+        {
+          "share": 0.01,
+          "wall": "is free to bend",
+          "hours": 1000.0,
+          "layer": "modulus only",
+          "metal": 1.0195278481788657,
+          "in the layer": 3.7760571993453182
+        },
+        {
+          "share": 0.02,
+          "wall": "is free to bend",
+          "hours": 1000.0,
+          "layer": "modulus only",
+          "metal": 1.0399344046464112,
+          "in the layer": 3.677621462277489
+        },
+        {
+          "share": 0.035,
+          "wall": "is free to bend",
+          "hours": 1000.0,
+          "layer": "modulus only",
+          "metal": 1.0720252493461218,
+          "in the layer": 3.5282126545399537
+        },
+        {
+          "share": 0.05,
+          "wall": "is free to bend",
+          "hours": 1000.0,
+          "layer": "modulus only",
+          "metal": 1.1021983464128322,
+          "in the layer": 3.377871696116004
+        },
+        {
+          "share": 0.08333333333333333,
+          "wall": "is free to bend",
+          "hours": 1000.0,
+          "layer": "modulus only",
+          "metal": 1.1780275237892468,
+          "in the layer": 3.0473212609540936
+        },
+        {
+          "share": 0.12,
+          "wall": "is free to bend",
+          "hours": 1000.0,
+          "layer": "modulus only",
+          "metal": 1.2628969062243631,
+          "in the layer": 2.703372079601144
+        },
+        {
+          "share": 0.16666666666666666,
+          "wall": "is free to bend",
+          "hours": 1000.0,
+          "layer": "modulus only",
+          "metal": 1.3527441050262388,
+          "in the layer": 2.3183499317860194
+        },
+        {
+          "share": 0.25,
+          "wall": "is free to bend",
+          "hours": 1000.0,
+          "layer": "modulus only",
+          "metal": 1.46756177142728,
+          "in the layer": 1.8156607080870126
+        },
+        {
+          "share": 0.4,
+          "wall": "is free to bend",
+          "hours": 1000.0,
+          "layer": "modulus only",
+          "metal": 1.4226312960349992,
+          "in the layer": 1.409786083102237
+        },
+        {
+          "share": 0.0025,
+          "wall": "is free to bend",
+          "hours": 1000.0,
+          "layer": "creep rate only",
+          "metal": 1.0011949360654555,
+          "in the layer": 0.06292571886435086
+        },
+        {
+          "share": 0.005,
+          "wall": "is free to bend",
+          "hours": 1000.0,
+          "layer": "creep rate only",
+          "metal": 1.002378287591397,
+          "in the layer": 0.06267179922800754
+        },
+        {
+          "share": 0.01,
+          "wall": "is free to bend",
+          "hours": 1000.0,
+          "layer": "creep rate only",
+          "metal": 1.0047105613988305,
+          "in the layer": 0.06217646729606082
+        },
+        {
+          "share": 0.02,
+          "wall": "is free to bend",
+          "hours": 1000.0,
+          "layer": "creep rate only",
+          "metal": 1.0092395519734088,
+          "in the layer": 0.061233410400579925
+        },
+        {
+          "share": 0.035,
+          "wall": "is free to bend",
+          "hours": 1000.0,
+          "layer": "creep rate only",
+          "metal": 1.0157026809765592,
+          "in the layer": 0.05992838926844913
+        },
+        {
+          "share": 0.05,
+          "wall": "is free to bend",
+          "hours": 1000.0,
+          "layer": "creep rate only",
+          "metal": 1.021074824661285,
+          "in the layer": 0.05874151606714844
+        },
+        {
+          "share": 0.08333333333333333,
+          "wall": "is free to bend",
+          "hours": 1000.0,
+          "layer": "creep rate only",
+          "metal": 1.0328889116165014,
+          "in the layer": 0.05646486535784675
+        },
+        {
+          "share": 0.12,
+          "wall": "is free to bend",
+          "hours": 1000.0,
+          "layer": "creep rate only",
+          "metal": 1.0439558399300357,
+          "in the layer": 0.05443194031262357
+        },
+        {
+          "share": 0.16666666666666666,
+          "wall": "is free to bend",
+          "hours": 1000.0,
+          "layer": "creep rate only",
+          "metal": 1.0535012595052367,
+          "in the layer": 0.05240012086209052
+        },
+        {
+          "share": 0.25,
+          "wall": "is free to bend",
+          "hours": 1000.0,
+          "layer": "creep rate only",
+          "metal": 1.0636931515455395,
+          "in the layer": 0.04990125739540032
+        },
+        {
+          "share": 0.4,
+          "wall": "is free to bend",
+          "hours": 1000.0,
+          "layer": "creep rate only",
+          "metal": 1.0538190096213464,
+          "in the layer": 0.04771805294095803
+        },
+        {
+          "share": 0.0025,
+          "wall": "is free to bend",
+          "hours": 30000.0,
+          "layer": "all",
+          "metal": 1.0133201614710388,
+          "in the layer": 0.9460721130352062
+        },
+        {
+          "share": 0.005,
+          "wall": "is free to bend",
+          "hours": 30000.0,
+          "layer": "all",
+          "metal": 1.0263863903026929,
+          "in the layer": 0.9121739066970505
+        },
+        {
+          "share": 0.01,
+          "wall": "is free to bend",
+          "hours": 30000.0,
+          "layer": "all",
+          "metal": 1.0517480604550322,
+          "in the layer": 0.8479716482661718
+        },
+        {
+          "share": 0.02,
+          "wall": "is free to bend",
+          "hours": 30000.0,
+          "layer": "all",
+          "metal": 1.0993498785494866,
+          "in the layer": 0.7329628265581325
+        },
+        {
+          "share": 0.035,
+          "wall": "is free to bend",
+          "hours": 30000.0,
+          "layer": "all",
+          "metal": 1.1629292504113051,
+          "in the layer": 0.5900262137195569
+        },
+        {
+          "share": 0.05,
+          "wall": "is free to bend",
+          "hours": 30000.0,
+          "layer": "all",
+          "metal": 1.2108359147321717,
+          "in the layer": 0.4769489309106923
+        },
+        {
+          "share": 0.08333333333333333,
+          "wall": "is free to bend",
+          "hours": 30000.0,
+          "layer": "all",
+          "metal": 1.2993765607516026,
+          "in the layer": 0.30604602086804455
+        },
+        {
+          "share": 0.12,
+          "wall": "is free to bend",
+          "hours": 30000.0,
+          "layer": "all",
+          "metal": 1.3575335947354796,
+          "in the layer": 0.2032285768718891
+        },
+        {
+          "share": 0.16666666666666666,
+          "wall": "is free to bend",
+          "hours": 30000.0,
+          "layer": "all",
+          "metal": 1.3756589635535617,
+          "in the layer": 0.14253797390742887
+        },
+        {
+          "share": 0.25,
+          "wall": "is free to bend",
+          "hours": 30000.0,
+          "layer": "all",
+          "metal": 1.3304242297443143,
+          "in the layer": 0.11473551222612502
+        },
+        {
+          "share": 0.4,
+          "wall": "is free to bend",
+          "hours": 30000.0,
+          "layer": "all",
+          "metal": 1.066660534825945,
+          "in the layer": 0.1250973528945335
+        },
+        {
+          "share": 0.0025,
+          "wall": "is free to bend",
+          "hours": 30000.0,
+          "layer": "modulus only",
+          "metal": 1.0002309432844205,
+          "in the layer": 1.1164683735814185
+        },
+        {
+          "share": 0.005,
+          "wall": "is free to bend",
+          "hours": 30000.0,
+          "layer": "modulus only",
+          "metal": 1.0004651474177262,
+          "in the layer": 1.1158492433470433
+        },
+        {
+          "share": 0.01,
+          "wall": "is free to bend",
+          "hours": 30000.0,
+          "layer": "modulus only",
+          "metal": 1.0009432535790472,
+          "in the layer": 1.1145957290169495
+        },
+        {
+          "share": 0.02,
+          "wall": "is free to bend",
+          "hours": 30000.0,
+          "layer": "modulus only",
+          "metal": 1.0019375551068195,
+          "in the layer": 1.112029918043585
+        },
+        {
+          "share": 0.035,
+          "wall": "is free to bend",
+          "hours": 30000.0,
+          "layer": "modulus only",
+          "metal": 1.0035204413882624,
+          "in the layer": 1.1080446611557617
+        },
+        {
+          "share": 0.05,
+          "wall": "is free to bend",
+          "hours": 30000.0,
+          "layer": "modulus only",
+          "metal": 1.0050428688183313,
+          "in the layer": 1.1039140328741508
+        },
+        {
+          "share": 0.08333333333333333,
+          "wall": "is free to bend",
+          "hours": 30000.0,
+          "layer": "modulus only",
+          "metal": 1.0089767565851675,
+          "in the layer": 1.094334393698823
+        },
+        {
+          "share": 0.12,
+          "wall": "is free to bend",
+          "hours": 30000.0,
+          "layer": "modulus only",
+          "metal": 1.0136189554376194,
+          "in the layer": 1.0834505153069496
+        },
+        {
+          "share": 0.16666666666666666,
+          "wall": "is free to bend",
+          "hours": 30000.0,
+          "layer": "modulus only",
+          "metal": 1.0190214464669551,
+          "in the layer": 1.069728972111445
+        },
+        {
+          "share": 0.25,
+          "wall": "is free to bend",
+          "hours": 30000.0,
+          "layer": "modulus only",
+          "metal": 1.0269876235295055,
+          "in the layer": 1.047998482827733
+        },
+        {
+          "share": 0.4,
+          "wall": "is free to bend",
+          "hours": 30000.0,
+          "layer": "modulus only",
+          "metal": 1.0274730565650272,
+          "in the layer": 1.0244263889078018
+        },
+        {
+          "share": 0.0025,
+          "wall": "is free to bend",
+          "hours": 30000.0,
+          "layer": "creep rate only",
+          "metal": 1.0118014776097641,
+          "in the layer": 0.7920199355747887
+        },
+        {
+          "share": 0.005,
+          "wall": "is free to bend",
+          "hours": 30000.0,
+          "layer": "creep rate only",
+          "metal": 1.023353759163954,
+          "in the layer": 0.7625933495416856
+        },
+        {
+          "share": 0.01,
+          "wall": "is free to bend",
+          "hours": 30000.0,
+          "layer": "creep rate only",
+          "metal": 1.0457069178609535,
+          "in the layer": 0.7070470801609805
+        },
+        {
+          "share": 0.02,
+          "wall": "is free to bend",
+          "hours": 30000.0,
+          "layer": "creep rate only",
+          "metal": 1.087403392671913,
+          "in the layer": 0.6082227359612637
+        },
+        {
+          "share": 0.035,
+          "wall": "is free to bend",
+          "hours": 30000.0,
+          "layer": "creep rate only",
+          "metal": 1.1425363767770436,
+          "in the layer": 0.48684612536261707
+        },
+        {
+          "share": 0.05,
+          "wall": "is free to bend",
+          "hours": 30000.0,
+          "layer": "creep rate only",
+          "metal": 1.1834786158112083,
+          "in the layer": 0.39224865385972757
+        },
+        {
+          "share": 0.08333333333333333,
+          "wall": "is free to bend",
+          "hours": 30000.0,
+          "layer": "creep rate only",
+          "metal": 1.258254306171131,
+          "in the layer": 0.25248159608526555
+        },
+        {
+          "share": 0.12,
+          "wall": "is free to bend",
+          "hours": 30000.0,
+          "layer": "creep rate only",
+          "metal": 1.3070516318514007,
+          "in the layer": 0.17056798408126003
+        },
+        {
+          "share": 0.16666666666666666,
+          "wall": "is free to bend",
+          "hours": 30000.0,
+          "layer": "creep rate only",
+          "metal": 1.32344820809041,
+          "in the layer": 0.12199743534708107
+        },
+        {
+          "share": 0.25,
+          "wall": "is free to bend",
+          "hours": 30000.0,
+          "layer": "creep rate only",
+          "metal": 1.2924044039746205,
+          "in the layer": 0.09654733572059583
+        },
+        {
+          "share": 0.4,
+          "wall": "is free to bend",
+          "hours": 30000.0,
+          "layer": "creep rate only",
+          "metal": 1.081297406861949,
+          "in the layer": 0.10122429975874267
+        },
+        {
+          "share": 0.0025,
+          "wall": "is free to bend",
+          "hours": 300000.0,
+          "layer": "all",
+          "metal": 1.013409462731589,
+          "in the layer": 0.9626583798935535
+        },
+        {
+          "share": 0.005,
+          "wall": "is free to bend",
+          "hours": 300000.0,
+          "layer": "all",
+          "metal": 1.0265567094772234,
+          "in the layer": 0.9284239757684019
+        },
+        {
+          "share": 0.01,
+          "wall": "is free to bend",
+          "hours": 300000.0,
+          "layer": "all",
+          "metal": 1.05205491321578,
+          "in the layer": 0.8635012354948225
+        },
+        {
+          "share": 0.02,
+          "wall": "is free to bend",
+          "hours": 300000.0,
+          "layer": "all",
+          "metal": 1.0998235385221764,
+          "in the layer": 0.7468951535603088
+        },
+        {
+          "share": 0.035,
+          "wall": "is free to bend",
+          "hours": 300000.0,
+          "layer": "all",
+          "metal": 1.1633705042221412,
+          "in the layer": 0.6013138199850807
+        },
+        {
+          "share": 0.05,
+          "wall": "is free to bend",
+          "hours": 300000.0,
+          "layer": "all",
+          "metal": 1.2109209296304866,
+          "in the layer": 0.48549808406001405
+        },
+        {
+          "share": 0.08333333333333333,
+          "wall": "is free to bend",
+          "hours": 300000.0,
+          "layer": "all",
+          "metal": 1.2972149023062731,
+          "in the layer": 0.30917864366526404
+        },
+        {
+          "share": 0.12,
+          "wall": "is free to bend",
+          "hours": 300000.0,
+          "layer": "all",
+          "metal": 1.350185503106508,
+          "in the layer": 0.2032531419105256
+        },
+        {
+          "share": 0.16666666666666666,
+          "wall": "is free to bend",
+          "hours": 300000.0,
+          "layer": "all",
+          "metal": 1.3566261866633802,
+          "in the layer": 0.14554286915088036
+        },
+        {
+          "share": 0.25,
+          "wall": "is free to bend",
+          "hours": 300000.0,
+          "layer": "all",
+          "metal": 1.2758885267184328,
+          "in the layer": 0.13775989274929143
+        },
+        {
+          "share": 0.4,
+          "wall": "is free to bend",
+          "hours": 300000.0,
+          "layer": "all",
+          "metal": 0.9728451735897244,
+          "in the layer": 0.16239375532812278
+        },
+        {
+          "share": 0.0025,
+          "wall": "is free to bend",
+          "hours": 300000.0,
+          "layer": "modulus only",
+          "metal": 1.0000230550263434,
+          "in the layer": 1.0116469421647858
+        },
+        {
+          "share": 0.005,
+          "wall": "is free to bend",
+          "hours": 300000.0,
+          "layer": "modulus only",
+          "metal": 1.0000464390033097,
+          "in the layer": 1.0115851263960878
+        },
+        {
+          "share": 0.01,
+          "wall": "is free to bend",
+          "hours": 300000.0,
+          "layer": "modulus only",
+          "metal": 1.0000941847038627,
+          "in the layer": 1.0114599486883067
+        },
+        {
+          "share": 0.02,
+          "wall": "is free to bend",
+          "hours": 300000.0,
+          "layer": "modulus only",
+          "metal": 1.0001935129242774,
+          "in the layer": 1.0112036432506188
+        },
+        {
+          "share": 0.035,
+          "wall": "is free to bend",
+          "hours": 300000.0,
+          "layer": "modulus only",
+          "metal": 1.0003517045994768,
+          "in the layer": 1.0108053904339767
+        },
+        {
+          "share": 0.05,
+          "wall": "is free to bend",
+          "hours": 300000.0,
+          "layer": "modulus only",
+          "metal": 1.0005039134248317,
+          "in the layer": 1.010392477916549
+        },
+        {
+          "share": 0.08333333333333333,
+          "wall": "is free to bend",
+          "hours": 300000.0,
+          "layer": "modulus only",
+          "metal": 1.0008973116940048,
+          "in the layer": 1.0094345780681717
+        },
+        {
+          "share": 0.12,
+          "wall": "is free to bend",
+          "hours": 300000.0,
+          "layer": "modulus only",
+          "metal": 1.0013616295316847,
+          "in the layer": 1.0083460438930671
+        },
+        {
+          "share": 0.16666666666666666,
+          "wall": "is free to bend",
+          "hours": 300000.0,
+          "layer": "modulus only",
+          "metal": 1.0019020355919173,
+          "in the layer": 1.0069736173762842
+        },
+        {
+          "share": 0.25,
+          "wall": "is free to bend",
+          "hours": 300000.0,
+          "layer": "modulus only",
+          "metal": 1.0026988243936683,
+          "in the layer": 1.0048002183736342
+        },
+        {
+          "share": 0.4,
+          "wall": "is free to bend",
+          "hours": 300000.0,
+          "layer": "modulus only",
+          "metal": 1.0027474190481926,
+          "in the layer": 1.0024428947846402
+        },
+        {
+          "share": 0.0025,
+          "wall": "is free to bend",
+          "hours": 300000.0,
+          "layer": "creep rate only",
+          "metal": 1.0132575924359177,
+          "in the layer": 0.9472531325809781
+        },
+        {
+          "share": 0.005,
+          "wall": "is free to bend",
+          "hours": 300000.0,
+          "layer": "creep rate only",
+          "metal": 1.0262534426493044,
+          "in the layer": 0.9134658807191105
+        },
+        {
+          "share": 0.01,
+          "wall": "is free to bend",
+          "hours": 300000.0,
+          "layer": "creep rate only",
+          "metal": 1.0514507915012803,
+          "in the layer": 0.8494087035322927
+        },
+        {
+          "share": 0.02,
+          "wall": "is free to bend",
+          "hours": 300000.0,
+          "layer": "creep rate only",
+          "metal": 1.0986288700039326,
+          "in the layer": 0.7344208933865229
+        },
+        {
+          "share": 0.035,
+          "wall": "is free to bend",
+          "hours": 300000.0,
+          "layer": "creep rate only",
+          "metal": 1.16133112483691,
+          "in the layer": 0.5909948070972717
+        },
+        {
+          "share": 0.05,
+          "wall": "is free to bend",
+          "hours": 300000.0,
+          "layer": "creep rate only",
+          "metal": 1.2081848397610173,
+          "in the layer": 0.4770253704729182
+        },
+        {
+          "share": 0.08333333333333333,
+          "wall": "is free to bend",
+          "hours": 300000.0,
+          "layer": "creep rate only",
+          "metal": 1.2930999872982234,
+          "in the layer": 0.3038139032150993
+        },
+        {
+          "share": 0.12,
+          "wall": "is free to bend",
+          "hours": 300000.0,
+          "layer": "creep rate only",
+          "metal": 1.345136942160687,
+          "in the layer": 0.19997404168959276
+        },
+        {
+          "share": 0.16666666666666666,
+          "wall": "is free to bend",
+          "hours": 300000.0,
+          "layer": "creep rate only",
+          "metal": 1.3515291415954571,
+          "in the layer": 0.14337105695641567
+        },
+        {
+          "share": 0.25,
+          "wall": "is free to bend",
+          "hours": 300000.0,
+          "layer": "creep rate only",
+          "metal": 1.2733889037450217,
+          "in the layer": 0.13488971193223168
+        },
+        {
+          "share": 0.4,
+          "wall": "is free to bend",
+          "hours": 300000.0,
+          "layer": "creep rate only",
+          "metal": 0.9768021753493227,
+          "in the layer": 0.15853171078671904
+        }
+      ],
+      "share at which the damage of the metal changes by 10 %": {
+        "stays straight": 0.029572117693403916,
+        "is free to bend": 0.02014294628839616
+      },
+      "share above which the layer has less damage than metal alone": {
+        "stays straight": 0.35634260468491036,
+        "is free to bend": 0.0881380642925798
+      }
+    },
+    "slow layers over fast metal, far face": {
+      "slowest of the band": 0.27984236871191226,
+      "no creep": 0.2808554405125522
     }
   },
   "relaxation tests": {
@@ -2770,5 +4370,56 @@
         "failure strain, heat 1 over heat 2": 2.2719075255360135
       }
     ]
-  }
+  },
+  "carburised bars": [
+    {
+      "name": "hollow",
+      "share": 0.5192307692307693,
+      "slower": 6.4,
+      "exponent": 10.18,
+      "amplification of the layer": 3.921796579554238
+    },
+    {
+      "name": "solid",
+      "share": 0.0773025306122449,
+      "slower": 1.74309456532622,
+      "exponent": 9.817311437138335,
+      "amplification of the layer": 7.395466141489703
+    },
+    {
+      "name": "solid",
+      "share": 0.0773025306122449,
+      "slower": 1.798396551997809,
+      "exponent": 9.817311437138335,
+      "amplification of the layer": 7.823717114646102
+    },
+    {
+      "name": "solid",
+      "share": 0.0773025306122449,
+      "slower": 2.1642277945652397,
+      "exponent": 9.817311437138335,
+      "amplification of the layer": 10.390786387352419
+    },
+    {
+      "name": "solid",
+      "share": 0.0773025306122449,
+      "slower": 2.501305664097794,
+      "exponent": 9.817311437138335,
+      "amplification of the layer": 12.43150183681948
+    },
+    {
+      "name": "solid",
+      "share": 0.0773025306122449,
+      "slower": 2.015733276314617,
+      "exponent": 9.817311437138335,
+      "amplification of the layer": 9.399634399702906
+    },
+    {
+      "name": "solid",
+      "share": 0.019334204081632476,
+      "slower": 2.816931415148407,
+      "exponent": 9.817311437138335,
+      "amplification of the layer": 56.49299442517138
+    }
+  ]
 }

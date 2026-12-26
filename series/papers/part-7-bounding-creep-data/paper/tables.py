@@ -2,10 +2,22 @@
 
 from __future__ import annotations
 
+import numpy as np
 import tabard as tb
 from paperkit import Sources, sig
 
-from facts import AT_CORNER, CREPT, FAR, QUANTITIES, Facts, over, thousands
+from facts import (
+    AT_CORNER,
+    BELOW,
+    CREPT,
+    EDGE,
+    FAR,
+    FLANK,
+    QUANTITIES,
+    Facts,
+    over,
+    thousands,
+)
 from part7 import carburised
 
 
@@ -53,6 +65,45 @@ def methods():
         [dict(zip(names, row, strict=True)) for row in rows],
         "Ways to deal with scatter in creep data.",
         "tbl:methods",
+    )
+
+
+def chain():
+    rows = [
+        (
+            "Balance at each point, @eq:strong, gives the weak form",
+            "The product rule and the divergence theorem",
+            "N1",
+        ),
+        (
+            "Damage in weak form, @eq:weak-damage",
+            "The order of the two integrals (Fubini)",
+            "N4",
+        ),
+        (
+            "The energy of the difference, @eq:weak-energy",
+            "The weak form with $v = dot(z)$, and the symmetry of Hooke's law",
+            "J1, J4, N2, N3",
+        ),
+        (
+            "The gap at each point, @eq:weak-gap",
+            "The true pair of stress and creep rate lies in the band",
+            "K3, K6",
+        ),
+        ("The bound on the damage of a body", "The energy is never negative", "N3, N4"),
+        (
+            "The same for every mesh and element",
+            "The strain matrices of the elements in place of $epsilon(u)$",
+            "J4, K5, M1",
+        ),
+        ("Metal that yields", "Maximum plastic work, @eq:hill", "M2, M3"),
+    ]
+    names = ("Step", "What it uses", "Lean")
+    return _table(
+        [dict(zip(names, row, strict=True)) for row in rows],
+        "The steps from equilibrium to the bound on creep damage, and the statements that prove "
+        "them (Appendix A).",
+        "tbl:chain",
     )
 
 
@@ -227,8 +278,8 @@ def open_questions(n):
         ),
         (
             "Part V [@cakstins2026e]: cyclic loads with plastic strain.",
-            "Open. Cyclic loads are covered without plastic strain, or with a plastic strain that "
-            "is known.",
+            f"Partly open. Metal that yields is covered ({n.name('yield')}), but not a yield "
+            "surface that moves when the load reverses.",
         ),
         (
             "Part VI [@cakstins2026f]: crack growth with a ductility bounded from below.",
@@ -298,6 +349,102 @@ def wall(f: Facts):
         "estimate is a wall of fast metal without a layer, with the ductility of the part. "
         "Values above 1 mean that a crack can start before that time.",
         "tbl:wall",
+    )
+
+
+def carburised_properties():
+    c = carburised
+    rows = [
+        (
+            "Modulus $E$ (GPa)",
+            f"{c.BULK_MODULUS / 1e3:.0f}",
+            f"{c.LAYER_MODULUS / 1e3:.0f}",
+            "The compliance $S$: the stresses before creep",
+        ),
+        (
+            "Yield stress (MPa)",
+            f"{c.BULK_YIELD:.0f}",
+            f"{c.LAYER_YIELD:.0f}",
+            "The plastic strain of the first loading",
+        ),
+        (
+            "Creep rate, metal = 1",
+            "1",
+            f"1\\/{c.LAYER_SLOWER:.0f}",
+            "The band $M$: the stresses once creep has spread them",
+        ),
+        (
+            "Creep ductility (%)",
+            f"{100 * c.BULK_DUCTILITY:.1f}",
+            f"{100 * c.LAYER_DUCTILITY:.2f}",
+            "The rate of damage only, @eq:omega",
+        ),
+    ]
+    names = ("Property", "Metal", "Layer", "Where it enters")
+    return _table(
+        [dict(zip(names, row, strict=True)) for row in rows],
+        "The four properties that carburisation changes, Type 316H at 550 °C. Yield stresses are "
+        "0.2 % proof stresses. All values from the thesis [@cakstins2020].",
+        "tbl:properties",
+    )
+
+
+def one_at_a_time(f: Facts):
+    names = {
+        "nothing": "Nothing, all metal",
+        "modulus": "Modulus",
+        "yield stress": "Yield stress",
+        "creep rate": "Creep rate",
+        "ductility": "Ductility",
+        "all four": "All four",
+        "all four, no yield": "All four, but no yield",
+    }
+    rows = [
+        {
+            "Changed in the layer": name,
+            "Layer, flank": sig(f.tube_damage(case, FLANK), 3),
+            "over nothing": sig(f.tube_times(case, FLANK), 2),
+            "Metal below": sig(f.tube_damage(case, BELOW), 2),
+            "Metal, edge of the bores": sig(f.tube_damage(case, EDGE), 3),
+            "Start and end stress, flank (MPa)": " and ".join(
+                f"{f.cases[case][f'stress at the {when}'][FLANK]:.0f}" for when in ("start", "end")
+            ),
+        }
+        for case, name in names.items()
+    ]
+    return _table(
+        rows,
+        "Mean creep damage $omega$ in the boiler tube of @fig:tube-branch after 250 000 hours, "
+        "with the usual creep rates, if carburisation changed only one property of the layer. The "
+        "stresses are means of the von Mises stress over the same region.",
+        "tbl:one-at-a-time",
+    )
+
+
+def tube_bounds(f: Facts):
+    rows = []
+    for site, row in f.tube_bounds.items():
+        found = f.best_tube_bound(site)
+        needs = (found[f"least yield stress of the {part}"] for part in ("metal", "layer"))
+        rows.append(
+            {
+                "Mean damage": site.capitalize(),
+                "Middle run": sig(row["middle run"], 2),
+                "All fast": sig(row["all fast"], 2),
+                "Worst found": sig(row["worst material found"], 2),
+                "Bound": sig(found["bound"], 2),
+                "Yield stress from (MPa), metal and layer": " and ".join(
+                    f"{np.ceil(need):.0f}" for need in needs
+                ),
+            }
+        )
+    return _table(
+        rows,
+        "The boiler tube after 250 000 hours, for every creep rate in the band of @tbl:wall-data. "
+        "The bound holds only for a metal and a layer that yield at the given stress or above. The "
+        f"metal of this tube yields at {carburised.BULK_YIELD:.0f} MPa and the layer at "
+        f"{carburised.LAYER_YIELD:.0f} MPa.",
+        "tbl:tube-bounds",
     )
 
 

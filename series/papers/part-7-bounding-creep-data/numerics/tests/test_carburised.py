@@ -6,7 +6,8 @@ import numpy as np
 import pytest
 from scipy.integrate import solve_ivp
 
-from part7.carburised import Wall, homogeneous_rate
+from part7.carburised import EXPONENT, LAYER, Wall, homogeneous_rate
+from part7.carburised_bars import Bar, published_bars
 
 TIMES = 30000 * np.linspace(0, 1, 41) ** 3
 
@@ -76,3 +77,59 @@ def test_no_layer_passes_the_bound(part: str):
         )
     ]
     assert max(*found, bad.value) <= bound <= 1.06 * bad.value
+
+
+LAYER_STRONGER = 22 ** (1 / 10.18)
+"""How many times the stress of the metal the layer needs for the same creep rate."""
+
+
+def steady_rate(wall: Wall) -> tuple[float, np.ndarray]:
+    """The creep rate at the far face, over that of the metal alone, once the stresses hardly
+    change, and the stresses then, over the tension."""
+    one = wall.damage(np.ones_like(wall.depth), np.array([0, *np.logspace(2, 6, 40)]))
+    run = one.forward(np.ones((40, len(wall.depth))))
+    last = (run[-1] - run[-2])[:, 0] / one.steps[-1]
+    stress = (one.elastic[-1] + one.relax(run[-1]))[:, 0] * np.sqrt(wall.stiffness)
+    depth, metal = wall.depth[~wall.in_layer], last[~wall.in_layer]
+    return float(np.polyval(np.polyfit(depth, metal, 1), wall.thickness)), stress
+
+
+@pytest.mark.parametrize("share", [1 / 6, 1 / 40])
+def test_a_layer_protects_a_straight_wall_as_proved(share: float):
+    found, _ = steady_rate(Wall(200.0, straight=True, thickness=0.25 / share))
+    # statement O1
+    assert found == pytest.approx((1 + share * (LAYER_STRONGER - 1)) ** -10.18, rel=1e-4)
+
+
+def test_a_bar_gives_back_its_layer():
+    share = 0.5
+    rate, _ = steady_rate(Wall(200.0, straight=True, thickness=LAYER / share))
+    bar = Bar("made up", share, 1 / rate, EXPONENT)
+    assert bar.layer_amplification == pytest.approx(EXPONENT * (22 ** (1 / EXPONENT) - 1), rel=1e-3)
+
+
+def test_the_published_bars_all_crept_more_slowly_with_a_layer():
+    hollow, *solid = published_bars()
+    assert hollow.share == pytest.approx(6.75 / 13)  # (49 - 42.25) / (49 - 36)
+    assert [round(bar.share, 3) for bar in solid] == [0.077] * 5 + [0.019]
+    assert min(bar.slower for bar in solid) > 1.7
+
+
+def test_a_thin_layer_harms_a_wall_that_can_bend_as_proved():
+    # statement O3: the creep rate at the far face grows by 2 n (m - 1) times the share
+    changes = [
+        steady_rate(Wall(200.0, straight=False, thickness=0.25 / share, slices=(2, 60)))[0] - 1
+        for share in (0.004, 0.002)
+    ]
+    slopes = np.array(changes) / (0.004, 0.002)
+    at_once = 2 * slopes[1] - slopes[0]
+    assert at_once == pytest.approx(2 * 10.18 * (LAYER_STRONGER - 1), rel=0.02)
+
+
+@pytest.mark.parametrize("share", [1 / 6, 1 / 40])
+def test_no_layer_lowers_the_highest_stress_of_a_wall_that_can_bend(share: float):
+    wall = Wall(200.0, straight=False, thickness=0.25 / share)
+    _, stress = steady_rate(wall)
+    assert stress[wall.in_layer].min() > 0
+    # statement O2, which needs balance only
+    assert stress[~wall.in_layer].max() > 1 - (share / (1 - share)) ** 2

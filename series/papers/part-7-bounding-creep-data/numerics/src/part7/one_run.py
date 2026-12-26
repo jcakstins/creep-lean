@@ -163,8 +163,9 @@ class OneRun:
 
     `weight` is the share of the volume of each integration point. `elastic` is the stress without
     creep at each time, a straight line in between. `relax` takes creep strains, at one time or
-    many, to the stresses that they leave without load. Stresses are in units in which the modulus
-    is 1."""
+    many, to the stresses that they leave without load. `start` is the plastic strain that the load
+    leaves as it comes on, from which the runs go on by creep. It is no harm. Stresses are in units
+    in which the modulus is 1."""
 
     flow: Flow
     weight: np.ndarray
@@ -174,6 +175,7 @@ class OneRun:
     unit: np.ndarray
     elastic_value: float
     harm: np.ndarray
+    start: np.ndarray
 
     @cached_property
     def steps(self) -> np.ndarray:
@@ -204,8 +206,8 @@ class OneRun:
 
     def forward(self, multiplier: np.ndarray) -> np.ndarray:
         """The creep strain at each time of the material with this multiple of the middle of the
-        band at each step and point."""
-        creep = [np.zeros_like(self.unit)]
+        band at each step and point. It includes the plastic strain of the start."""
+        creep = [self.start]
         for k, step in enumerate(self.steps):
 
             def rate(share: float, now: np.ndarray, k: int = k) -> np.ndarray:
@@ -294,6 +296,15 @@ class OneRun:
         value = self.elastic_value + self.work(self.unit, creep[-1]) + total / extra + start
         return value, weight * (by_creep @ self.flow.projector), float(by_extra / extra)
 
+    def highest_stress(self, trial: Trial) -> np.ndarray:
+        """The highest equivalent stress of the trial at each point, from the first load on. The
+        bound of the trial also covers every metal that yields, but nowhere below this stress (M2,
+        M3). While the load comes on, the stress is on a line between the first two here."""
+        left = self.relax(trial.creep)
+        loaded = self.elastic + trial.extra * self.unit + left
+        every = np.concatenate([left[:1], loaded]) @ self.flow.projector
+        return self.flow.scale * np.linalg.norm(every, axis=-1).max(axis=0)
+
     @cached_property
     def even_extra(self) -> float:
         """The extra load that stresses the body as much as the load does, in the mean square."""
@@ -381,4 +392,5 @@ def on_section(
         unit=structure.elastic_stress(direction)[:, None],
         elastic_value=float(direction @ np.linalg.solve(stiff, loads[-1])),
         harm=np.zeros(points) if harm is None else harm,
+        start=np.zeros((points, 1)),
     )

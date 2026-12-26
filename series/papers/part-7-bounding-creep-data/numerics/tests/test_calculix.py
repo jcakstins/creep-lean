@@ -15,7 +15,8 @@ STEEL = Law(Band(7.82, 1.5), 8.06e-6, 240.0)
 
 
 def deck(solid: Solid, load: np.ndarray) -> str:
-    """An input file for this mesh with gaps in the numbers, sets, and rows over two lines."""
+    """An input file for this mesh with gaps in the numbers, sets, and rows over two lines. Elements
+    with another modulus get a material of their own."""
     held = np.setdiff1d(np.arange(solid.nodes.size), solid.free)
     sides = [held[held % 3 == axis] // 3 * 10 + 7 for axis in range(3)]
     lines = ["*Heading", "a plate with a hole", "** a comment", "*Node, nset=Every"]
@@ -28,7 +29,12 @@ def deck(solid: Solid, load: np.ndarray) -> str:
     lines += ["*Nset, nset=Low", *map(str, sides[1]), "*Boundary", "Sides, 1", "low, 2, 2"]
     lines += [f"{node}, 3, 3, 0." for node in sides[2]]
     lines += ["*Material, name=steel", "*Elastic", f"{MODULUS}, 0.3"]
-    lines += ["*Solid section, elset=Every, material=steel", "*Step", "*Static", "*Cload"]
+    lines.append("*Solid section, elset=Every, material=steel")
+    if (other := np.flatnonzero(np.broadcast_to(solid.modulus, len(solid.cells)) != 1)).size:
+        lines += ["*Elset, elset=Layer", *map(str, 3 * other + 5), "*Material, name=layer"]
+        lines += ["*Elastic", f"{MODULUS * solid.modulus[other[0]]}, 0.3"]
+        lines.append("*Solid section, elset=Layer, material=layer")
+    lines += ["*Step", "*Static", "*Cload"]
     for place, force in zip(solid.free, load, strict=True):
         if force:
             lines.append(f"{10 * (place // 3) + 7}, {place % 3 + 1}, {force:.12g}")
@@ -53,7 +59,7 @@ def test_a_file_is_read_as_calculix_reads_it():
 
 
 def test_quadratic_elements_under_pressure_match_calculix():
-    pipe = Model.read(files("part7") / "branch.inp")
+    pipe = Model.read(files("part7") / "pipe.inp")
     forces = np.zeros(pipe.solid.nodes.size)
     forces[pipe.solid.free] = pipe.load
     end = pipe.solid.nodes[:, 2] > 219.9
@@ -72,6 +78,7 @@ def test_quadratic_elements_under_pressure_match_calculix():
         pytest.param("183000.0, 0.3", "183000.0, 0.3, 20.", "isotropic", id="temperatures"),
         pytest.param("183000.0, 0.3", "1.83000000000000000e+05, 0.3", "characters", id="long"),
         pytest.param("type=C3D4", "type=C3D8", "C3D8", id="other elements"),
+        pytest.param("section, elset=Every", "section, elset=5", "no material", id="no material"),
     ],
 )
 def test_a_file_that_the_bound_does_not_cover_is_refused(old: str, new: str, message: str):
@@ -119,6 +126,37 @@ def test_calculix_and_the_model_solve_the_same_creep_problem():
     # backward Euler has an error in proportion to the increment, which two runs remove
     better = np.linalg.norm(2 * ends[1] - ends[0] - ours) / np.linalg.norm(ours)
     assert better < 0.1 * errors[1]
+
+
+def layered_plate() -> Model:
+    """The plate with a hole, with a second metal of 0.6 times the modulus in half of its elements,
+    and the elements of that metal."""
+    solid, unit = plate_with_hole(4, 3)
+    soft = np.arange(len(solid.cells)) % 2 == 0
+    solid = Solid(solid.nodes, solid.cells, solid.free, modulus=np.where(soft, 0.6, 1.0))
+    return model(deck(solid, (150 * unit).tolist()))
+
+
+def test_two_metals_creep_in_calculix_as_in_the_model():
+    read = layered_plate()
+    slow = np.where(read.element_set("layer"), 0.1, 1.0)
+    law = Law(Band(7.82, 1.5, read.solid.at_points(slow)), 8.06e-6, 240.0)
+    times = 2000 * np.linspace(0, 1, 9) ** 3
+    ours = read.one_run(law, times).forward(np.ones((8, len(slow)))) * read.strain_unit(law)
+    ends = [read.creep_run(law, np.ones(len(slow)), times, parts).creep for parts in (4, 8)]
+    better = np.linalg.norm(2 * ends[1] - ends[0] - ours) / np.linalg.norm(ours)
+    assert better < 1e-3
+
+
+def test_two_metals_yield_in_calculix_as_in_the_model():
+    read = layered_plate()
+    limits = np.where(read.element_set("layer"), 170.0, 240.0)
+    ours = read.solid.plastic(
+        read.solid.stress(read.solid.displacements(read.load)), read.solid.at_points(limits), 4
+    )
+    theirs = read.plastic_run(limits, 4) * read.modulus
+    assert np.any(theirs, axis=1).sum() > 10
+    assert np.linalg.norm(ours - theirs) < 0.01 * np.linalg.norm(theirs)
 
 
 def test_no_run_of_calculix_passes_the_bound():

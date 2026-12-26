@@ -4,8 +4,8 @@
 
 Nothing is computed here. numbered.py holds the list of results and ties each to its Lean
 statements; sections/ holds the text, one module per section; figures and tables draw from
-results.json and pipe.json, which study.py and pipe.py write. To change a number, change its source
-and rebuild.
+results.json, pipe.json and tube.json, which study.py, pipe.py and tube.py write. To change a
+number, change its source and rebuild.
 """
 
 from pathlib import Path
@@ -19,6 +19,7 @@ from sections import (
     experiments,
     front,
     introduction,
+    layer,
     limits,
     one_run,
     r5,
@@ -26,10 +27,11 @@ from sections import (
     statement,
     two_runs,
     verification,
+    weak_form,
 )
 
 # The mathematics first, then what checks it: finite element models and published tests. The
-# chapter on R5 takes up the earlier parts of the series.
+# chapters on R5 and on the layer take up the earlier parts of the series.
 BODY = (
     front,
     opening,
@@ -37,9 +39,11 @@ BODY = (
     setting,
     two_runs,
     one_run,
+    weak_form,
     verification,
     experiments,
     r5,
+    layer,
     limits,
     statement,
 )

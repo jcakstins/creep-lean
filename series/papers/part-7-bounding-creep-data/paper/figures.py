@@ -11,9 +11,24 @@ from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
 from paperkit import Context
 
 import drawing
-from drawing import AMBER, BLUE, CUT, GREY, INK, SMALL, THIN, figure, write
-from facts import AT_CORNER, CREPT, QUANTITIES, Facts, facts
+from drawing import AMBER, BLUE, CUT, GREEN, GREY, INK, SMALL, THIN, figure, write
+from facts import (
+    AT_CORNER,
+    BELOW,
+    BENDS,
+    BRITTLER,
+    CREPT,
+    EDGE,
+    FLANK,
+    QUANTITIES,
+    STRAIGHT,
+    Facts,
+    facts,
+    share_that_matters,
+    straight_rate,
+)
 from part7.calculix import Model
+from part7.carburised import LAYER_SLOWER, amplification
 from pipe import CORNER, faces, on_faces
 from schematic import LAYER
 
@@ -82,7 +97,7 @@ def _curved_faces(ax, model: Model, eye: np.ndarray, near: np.ndarray, reach: fl
 
 def mesh(paper: Context) -> Figure:
     """The mesh of the pipe with a branch, and how its answers settle as the elements shrink."""
-    model = Model.read(paper.sources.folder / "numerics/src/part7/branch.inp")
+    model = Model.read(paper.sources.folder / "numerics/src/part7/pipe.inp")
     fig, (whole, close, graph) = figure(0.44, (1.05, 0.92, 1.0))
     eye = np.array([-0.25, -0.65, -0.70]) / np.linalg.norm([0.25, 0.65, 0.70])
     view = _curved_faces(whole, model, eye, CORNER, 1000.0)
@@ -289,4 +304,145 @@ def damage(results: dict) -> Figure:
     write(panels[0], 1.0, 1.03, r"$\omega=1$, a crack starts", ha="left", va="bottom")
     panels[0].set_ylabel(r"mean creep damage $\omega$", fontsize=SMALL + 0.5)
     _legend(fig, [Line2D([], [], **style, label=name) for _key, style, name in curves])
+    return fig
+
+
+def by_share(f: Facts) -> Figure:
+    """What a layer does to a wall, against its share of the area."""
+    fig, (metal, layer) = figure(0.50, (1.0, 1.0))
+    share = np.linspace(0, 0.45, 200)
+    rows = {
+        support: [
+            r
+            for r in f.shares["rows"]
+            if (r["wall"], r["hours"], r["layer"]) == (support, 3e4, "all")
+        ]
+        for support in (STRAIGHT, BENDS)
+    }
+    metal.axhspan(0.9, 1.1, color=CUT, linewidth=0)
+    metal.plot(100 * share, straight_rate(share), color=BLUE, linewidth=1.3)
+    metal.plot(
+        100 * share, 1 + 1.5 * amplification(LAYER_SLOWER) * share, color=AMBER, linewidth=1.3
+    )
+    layer.plot(100 * share, BRITTLER * straight_rate(share), color=BLUE, linewidth=1.3)
+    layer.axhline(1, color=GREY, linewidth=0.9)
+    for support, color in ((STRAIGHT, BLUE), (BENDS, AMBER)):
+        x = [100 * r["share"] for r in rows[support]]
+        inside = [BRITTLER * r["in the layer"] for r in rows[support]]
+        metal.plot(x, [r["metal"] for r in rows[support]], "o", color=color, ms=4.5, **RING)
+        layer.plot(x, inside, "o", color=color, ms=4.5, **RING)
+    bent = [(100 * r["share"], BRITTLER * r["in the layer"]) for r in rows[BENDS]]
+    layer.plot(*np.array(bent).T, color=AMBER, linewidth=0.9, linestyle=(0, (4, 2.5)), zorder=1)
+    for ax, places in ((metal, f.metal_threshold), (layer, f.layer_threshold)):
+        for support, color in ((STRAIGHT, BLUE), (BENDS, AMBER)):
+            ax.annotate(
+                f"{100 * places[support]:.1f} %",
+                (100 * places[support], 0),
+                (0, 12 if support == BENDS else 24),
+                xycoords=("data", "axes fraction"),
+                textcoords="offset points",
+                fontsize=SMALL,
+                color=INK,
+                ha="center",
+                arrowprops={"arrowstyle": "-|>", "color": color, "linewidth": 0.9, "shrinkB": 0},
+            )
+    write(metal, 10.6, 1.0, "within 10 %", ha="center")
+    write(layer, 22, 0.86, "metal without a layer")
+    _axes(metal, "(a) Metal, last sixth", "share of the layer in the area, %", "damage / no layer")
+    _axes(layer, "(b) Layer", "share of the layer in the area, %", "damage / no layer")
+    metal.set_xlim(0, 13)
+    metal.set_ylim(0.5, 1.6)
+    layer.set_xlim(0, 45)
+    layer.set_ylim(0, 3.7)
+    _legend(
+        fig,
+        [
+            Line2D([], [], marker="o", color=AMBER, ms=4.5, label="free to bend"),
+            Line2D([], [], marker="o", color=BLUE, ms=4.5, label="stays straight"),
+            Line2D([], [], color=INK, linewidth=1.3, label="proved rule"),
+            Line2D([], [], marker="o", ls="", color=INK, ms=4.5, label="runs"),
+        ],
+    )
+    return fig
+
+
+def bar_tests(f: Facts) -> Figure:
+    """The rule against published tests of bars, and the share from which a layer matters."""
+    fig, (tests, chart) = figure(0.48, (1.0, 1.0))
+    hollow, solid, thin = f.bar_groups
+    range_ = [bar["amplification of the layer"] for bar in (hollow, *solid)]
+    share = np.linspace(0, 0.6, 200)
+    edges = [straight_rate(share, layer) for layer in (min(range_), max(range_))]
+    tests.fill_between(100 * share, *edges, color=CUT, linewidth=0)
+    for edge in edges:
+        tests.plot(100 * share, edge, color=INK, linewidth=1.0)
+    for bars, marker, face in (([hollow], "s", INK), (solid, "o", INK), ([thin], "o", "white")):
+        x = [100 * bar["share"] for bar in bars]
+        tests.plot(x, [1 / b["slower"] for b in bars], marker, color=INK, mfc=face, ms=5)
+    tests.set_yscale("log")
+    _plain_ticks(tests.yaxis, (0.1, 0.2, 0.5, 1))
+    tests.set_xlim(0, 60)
+    tests.set_ylim(0.08, 1.05)
+    _axes(
+        tests, "(a) Bars in tension", "share of the layer in the area, %", "creep rate / no layer"
+    )
+    point = 100 * hollow["share"], 1 / hollow["slower"]
+    drawing.point_to(tests, "hollow bar,\nthesis", point, (47, 0.36))
+    middle = solid[len(solid) // 2]
+    point = 100 * middle["share"], 1 / middle["slower"]
+    drawing.point_to(tests, "solid bars,\n0.138 mm", point, (22, 0.72))
+    drawing.point_to(
+        tests, "0.034 mm", (100 * thin["share"], 1 / thin["slower"]), (7.5, 0.16), ha="center"
+    )
+
+    layer = np.linspace(2.0, 14, 200)
+    chart.axvspan(min(range_), max(range_), color=CUT, linewidth=0)
+    for support, color in ((STRAIGHT, BLUE), (BENDS, AMBER)):
+        chart.plot(layer, 100 * share_that_matters(layer, support), color=color, linewidth=1.4)
+        for bars, marker in (([hollow], "s"), (solid, "o")):
+            at = np.array([bar["amplification of the layer"] for bar in bars])
+            y = 100 * share_that_matters(at, support)
+            chart.plot(at, y, marker, color=color, ms=5, **RING)
+    write(chart, 5.9, 2.35, "stays straight", ha="left")
+    write(chart, 5.9, 0.42, "free to bend", ha="left")
+    _axes(chart, "(b) Share that changes the metal by 10 %", "$n(m-1)$ of the layer", "share, %")
+    chart.set_xlim(2, 14)
+    chart.set_ylim(0, 5)
+    return fig
+
+
+def by_depth(f: Facts) -> Figure:
+    """The boiler tube with layers of several depths."""
+    fig, (harm, creep) = figure(0.50, (1.0, 1.0))
+    depth = [row["depth"] for row in f.depths]
+    share = [100 * row["area share of the tube"] for row in f.depths]
+    sites = ((FLANK, BLUE, "o"), (EDGE, AMBER, "s"), (BELOW, GREEN, "D"))
+    for site, color, marker in sites:
+        style = {"color": color, "marker": marker, "markersize": 5, "linewidth": 1.3, **RING}
+        if site != BELOW:
+            harm.plot(share, [r["with"]["damage"][site] for r in f.depths], **style)
+        creep.plot(share, [f.tube_creep(r, site) for r in f.depths], **style)
+    shares = np.linspace(0, 0.29, 100)
+    creep.plot(100 * shares, straight_rate(shares), color=GREY, linewidth=1.3, zorder=1)
+    harm.set_yscale("log")
+    _plain_ticks(harm.yaxis, (0.001, 0.002, 0.005, 0.01, 0.02))
+    _axes(harm, "", "share of the layer in the area of the tube, %", "mean creep damage")
+    _axes(creep, "", "share of the layer in the area of the tube, %", "creep strain / no layer")
+    for ax, title in ((harm, "(a) Damage after 250 000 h"), (creep, "(b) Creep strain")):
+        ax.set_xlim(0, 29)
+        top = ax.secondary_xaxis("top")
+        top.set_xticks(share, ["", "", *(f"{x:g}" for x in depth[2:])])  # the first are too close
+        top.tick_params(labelsize=SMALL, length=3)
+        top.spines["top"].set_linewidth(0.8)
+        top.set_xlabel("depth of the layer, mm", fontsize=SMALL + 0.5)
+        ax.set_title(title, loc="left", fontsize=SMALL + 1, pad=8)
+    creep.set_ylim(0, 1.1)
+    _legend(
+        fig,
+        [
+            Line2D([], [], color=color, marker=marker, ms=5, label=site)
+            for site, color, marker in sites
+        ]
+        + [Line2D([], [], color=GREY, linewidth=1.3, label="rule, straight wall")],
+    )
     return fig

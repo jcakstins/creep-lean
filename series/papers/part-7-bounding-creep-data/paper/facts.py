@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import tomllib
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path
@@ -12,12 +12,42 @@ from pathlib import Path
 import numpy as np
 from paperkit import Context, sig
 
-from part7.carburised import LAYER_SLOWER, OPEN
+from part7.carburised import (
+    BULK_DUCTILITY,
+    EXPONENT,
+    LAYER_DUCTILITY,
+    LAYER_SLOWER,
+    OPEN,
+    amplification,
+)
 from part7.tube_tests import N155_THICK
 
 AT_CORNER, FAR = "hoop strain at the corner", "hoop strain far from the branch"
 CREPT = "accumulated creep strain at the corner"
 QUANTITIES = (AT_CORNER, CREPT, FAR)
+FLANK, BELOW, EDGE = (
+    "layer at the flank",
+    "metal below the flank",
+    "metal at the edge of the bores",
+)
+STRAIGHT, BENDS = "stays straight", "is free to bend"
+BRITTLER = BULK_DUCTILITY / LAYER_DUCTILITY
+"""How many times more damage the layer takes than the metal at one creep strain."""
+
+
+def straight_rate(share: float, layer: float = amplification(LAYER_SLOWER)) -> float:
+    """The creep rate of a straight wall over that of the metal alone, statement O1, for a layer
+    with this amplification."""
+    return (1 + layer / EXPONENT * share) ** -EXPONENT
+
+
+def share_that_matters(layer: float, support: str, change: float = 0.1) -> float:
+    """The share of the area from which a layer with this amplification changes the creep of the
+    metal by `change`: less if the wall stays straight, statement O1, and more, as the mean over the
+    farthest sixth, if it is free to bend, statement O3."""
+    if support == STRAIGHT:
+        return amplification(1 / (1 - change)) / layer
+    return change / (1.5 * layer)
 
 
 def percent(share: float) -> str:
@@ -58,6 +88,8 @@ class Facts:
     results: dict
     pipe_runs: dict
     shape: dict  # of the pipe with a branch, in mm
+    tube_runs: dict
+    tube_shape: dict  # of the boiler tube with a branch, in mm
 
     # the band of the carburised layer
 
@@ -242,6 +274,112 @@ class Facts:
         rows = self.results["carburised wall"]["better data at 200 MPa"]
         return [row["bound"] for row in rows if row["damage of"] == where]
 
+    # at which share of a wall a layer matters
+
+    @property
+    def shares(self) -> dict:
+        return self.results["carburised wall"]["by area share"]
+
+    def share_row(self, share: float, support: str, hours: float, layer: str = "all") -> dict:
+        case = {"wall": support, "hours": hours, "layer": layer}
+        (row,) = (
+            r for r in self.shares["rows"] if case.items() <= r.items() and r["share"] == share
+        )
+        return row
+
+    @property
+    def metal_threshold(self) -> dict[str, float]:
+        return self.shares["share at which the damage of the metal changes by 10 %"]
+
+    @property
+    def layer_threshold(self) -> dict[str, float]:
+        return self.shares["share above which the layer has less damage than metal alone"]
+
+    @property
+    def bars(self) -> list[dict]:
+        return self.results["carburised bars"]
+
+    @property
+    def bar_groups(self) -> tuple[dict, list[dict], dict]:
+        """The hollow bar, the solid bars with the deeper layer, and the one with the thinner."""
+        hollow, *solid, thin = self.bars
+        return hollow, solid, thin
+
+    @property
+    def shares_that_matter(self) -> dict[str, list[float]]:
+        """The shares from which a layer changes the creep of the metal by 10 %, one for each bar
+        but that with the thinner layer."""
+        hollow, solid, _ = self.bar_groups
+        layers = [bar["amplification of the layer"] for bar in (hollow, *solid)]
+        return {
+            support: [share_that_matters(layer, support) for layer in layers]
+            for support in (STRAIGHT, BENDS)
+        }
+
+    # the boiler tube with a branch
+
+    @property
+    def cases(self) -> dict[str, dict]:
+        """The runs with one changed property of the layer at a time."""
+        return self.tube_runs["properties"]
+
+    def tube_damage(self, case: str, site: str) -> float:
+        return self.cases[case]["damage"][site]
+
+    def tube_times(self, case: str, site: str) -> float:
+        """The damage of a region over that of the tube without carburisation."""
+        return self.tube_damage(case, site) / self.tube_damage("nothing", site)
+
+    @property
+    def depths(self) -> list[dict]:
+        return self.tube_runs["depths"]
+
+    def tube_creep(self, row: dict, site: str) -> float:
+        """The creep strain with a layer of this depth over that without one."""
+        harm = row["with"]["damage"][site] / row["without"]["damage"][site]
+        return harm / BRITTLER if site == FLANK else harm
+
+    def depth_where(self, ratio: Callable[[dict], float]) -> float:
+        """The depth of the layer in mm at which this ratio, which falls with the depth, is one, by
+        interpolation of its logarithm."""
+        logs = [np.log(ratio(row)) for row in self.depths]
+        assert logs[0] > 0 > logs[-1] and np.all(np.diff(logs) < 0)
+        return float(np.interp(0, logs[::-1], [row["depth"] for row in self.depths][::-1]))
+
+    @property
+    def critical_depth(self) -> float:
+        """Up to this depth the layer at the flank has more damage than the edge of the bores."""
+        return self.depth_where(lambda r: r["with"]["damage"][FLANK] / r["with"]["damage"][EDGE])
+
+    @property
+    def harmless_depth(self) -> float:
+        """From this depth on the layer has less damage than plain metal in its place."""
+        return self.depth_where(
+            lambda r: r["with"]["damage"][FLANK] / r["without"]["damage"][FLANK]
+        )
+
+    @property
+    def tube_bounds(self) -> dict[str, dict]:
+        """The bounds on the damage of the layer at the flank and of the edge of the bores."""
+        return self.tube_runs["bounds"]
+
+    def best_tube_bound(self, site: str) -> dict:
+        """The lower of the two bounds of this region, with the yield stresses that it needs."""
+        row = self.tube_bounds[site]
+        trials = (row[f"bound from the {run}"] for run in ("middle run", "worst material"))
+        return min(trials, key=lambda trial: trial["bound"])
+
+    @property
+    def tube_by_calculix(self) -> dict[str, float]:
+        """The damage without yield by CalculiX. The error of its backward Euler steps halves with
+        their size, so twice the finer run less the coarser one is free of it."""
+        coarse, fine = self.tube_runs["calculix"]["damage without yield"].values()
+        return {site: 2 * fine[site] - coarse[site] for site in fine}
+
+    @property
+    def tube_meshes(self) -> list[dict]:
+        return self.tube_runs["meshes"]
+
     # published tests
 
     @property
@@ -273,8 +411,7 @@ class Facts:
 
 
 def facts(paper: Context) -> Facts:
-    stored = Path(__file__).with_name("pipe.json").read_text(encoding="utf-8")
-    shape = paper.sources.folder / "numerics" / "mesh" / "branch.toml"
-    return Facts(
-        paper.results, json.loads(stored), tomllib.loads(shape.read_text(encoding="utf-8"))
-    )
+    here, meshes = Path(__file__).parent, paper.sources.folder / "numerics" / "mesh"
+    runs = [json.loads((here / f"{name}.json").read_text("utf-8")) for name in ("pipe", "tube")]
+    shapes = [tomllib.loads((meshes / f"{x}.toml").read_text("utf-8")) for x in ("pipe", "tube")]
+    return Facts(paper.results, runs[0], shapes[0], runs[1], shapes[1])

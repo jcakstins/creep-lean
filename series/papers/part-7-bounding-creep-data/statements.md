@@ -5,7 +5,7 @@ and regenerate. Each entry is the statement's description and its exact Lean
 signature. Definitions that are not in this paper's `lean/` folder come from the
 earlier parts.
 
-42 of 42 numbered statements are machine-checked.
+51 of 51 numbered statements are machine-checked.
 
 ## `lean/Part7/Comparison.lean`
 
@@ -127,6 +127,45 @@ theorem ductilityExhaustion_le {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ �
     (hint : IntegrableOn (fun t => ∑ i, B.φ i * Φ i t) (Icc 0 T))
     (hg : IntegrableOn (fun t => ∑ i, B.φ i * (w i * (s * ‖r i t‖ / δ i t))) (Icc 0 T)) :
     ∫ t in 0..T, ∑ i, B.φ i * (w i * (s * ‖r i t‖ / δ i t)) ≤
+      ((∫ t in 0..T, ∑ i, B.φ i * Φ i t) + B.energy ρ) / k
+```
+
+### M2: `Tensor.inner_plastic_nonpos` (proved)
+
+**M2 (plastic flow only helps).** Let the metal at `x` flow plastically at the rate `a`, without
+a change of volume and in the direction of the deviator of `x`, and only if the size of that
+deviator has reached the yield value `R`. A stress `σ` below yield does no more work on this flow
+than `x` does. `R` is `√(2/3)` times the yield stress. The metal may be harder than `R`, or harden
+as it flows.
+
+```lean
+theorem Tensor.inner_plastic_nonpos {σ x a : Tensor 3} {R : ℝ} (ha : trace a = 0)
+    (hdir : ‖a‖ • dev x = ‖dev x‖ • a) (hyield : a = 0 ∨ R ≤ ‖dev x‖) (hσ : ‖dev σ‖ ≤ R) :
+    ⟪σ - x, a⟫_ℝ ≤ 0
+```
+
+### M3: `ductilityExhaustion_le_of_plastic` (proved)
+
+**M3 (one run bounds the creep damage of a metal that yields).** The inelastic strain rate `r`
+of the true material is a creep rate `q`, which lies in the band with the stress, and a plastic rate
+`a`. If the stress of the trial does no more work on the plastic flow than the true stress (`M2`),
+the bound of `M1` holds for the damage of the creep strain, with the same gap. Nothing more has to
+be known of the plastic flow.
+
+```lean
+theorem ductilityExhaustion_le_of_plastic {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ → V} {T k s : ℝ}
+    {u u' : ℝ → U} {σ c q a σ' c' r' : ι → ℝ → V} {M : ι → ℝ → Set (V × V)} {δ : ι → ℝ → ℝ}
+    {δmin w : ι → ℝ} {Φ : ι → ℝ → ℝ} {ρ : ι → V} (hT : 0 ≤ T) (hk : 0 < k) (hs : 0 ≤ s)
+    (hw : ∀ i, 0 ≤ w i) (hδ : ∀ i, 0 < δmin i) (hmin : ∀ i, ∀ t ∈ Ioo 0 T, δmin i ≤ δ i t)
+    (h : B.IsHistory Q m T u σ c fun i t => q i t + a i t)
+    (hM : ∀ i, ∀ t ∈ Ioo 0 T, (σ i t, q i t) ∈ M i t)
+    (ha : ∀ i, ∀ t ∈ Ioo 0 T, ⟪σ' i t - σ i t, a i t⟫_ℝ ≤ 0)
+    (h' : B.IsRun Q m T u' σ' c' r') (hρ : B.IsResidual ρ fun i => c' i 0)
+    (hΦ : ∀ i, ∀ t ∈ Ioo 0 T,
+      HarmGapLE (M i t) (fun _ y => k * (w i * (s * ‖y‖ / δmin i))) (σ' i t) (r' i t) (Φ i t))
+    (hint : IntegrableOn (fun t => ∑ i, B.φ i * Φ i t) (Icc 0 T))
+    (hg : IntegrableOn (fun t => ∑ i, B.φ i * (w i * (s * ‖q i t‖ / δ i t))) (Icc 0 T)) :
+    ∫ t in 0..T, ∑ i, B.φ i * (w i * (s * ‖q i t‖ / δ i t)) ≤
       ((∫ t in 0..T, ∑ i, B.φ i * Φ i t) + B.energy ρ) / k
 ```
 
@@ -292,6 +331,57 @@ theorem delayedStrain_le {κ : Type*} [Fintype κ] {J τ q : κ → ℝ} {y : κ
       ∑ k, y k t ≤ (∑ k, J k * (1 - Real.exp (-t / τ k))) * (s - s₀) ∧
       ∑ k, (J k * (σ t - s₀) - q k - y k t) / τ k ≤
         (∑ k, J k / τ k * Real.exp (-t / τ k)) * (s - s₀)
+```
+
+## `lean/Part7/Layer.lean`
+
+### O1: `layer_straight` (proved)
+
+**O1 (a wall that stays straight).** Metal and layer have one creep rate. At the same stress the
+layer creeps `s` times more slowly than the metal, and both follow a power law with the exponent
+`n`. If the two stresses `x` and `y` balance a mean stress of 1, the metal creeps at the rate `(1 +
+φ (s ^ (1 / n) - 1)) ^ (-n)`. A layer that creeps more slowly always protects a straight wall.
+
+```lean
+theorem layer_straight {φ s n x y : ℝ} (hs : 0 < s) (hn : 0 < n) (hx : 0 < x) (hy : 0 < y)
+    (hbal : (1 - φ) * x + φ * y = 1) (hrate : x ^ n = y ^ n / s) :
+    x ^ n = (1 + φ * (s ^ (1 / n) - 1)) ^ (-n)
+```
+
+### O2: `layer_bending` (proved)
+
+**O2 (no layer protects a wall that is free to bend).** The wall is under a tension of the mean
+stress 1 without a moment. Whatever the layer is, as long as it is in tension, and whatever the
+metal is and however it creeps: somewhere in the metal the stress is at least
+`(1 - 2 φ) / (1 - φ) ^ 2`, which falls short of 1 only by `(φ / (1 - φ)) ^ 2`. This is balance
+alone: about the line where the layer ends the layer cannot help.
+
+```lean
+theorem layer_bending {φ top : ℝ} {σ : ℝ → ℝ} (hφ : 0 ≤ φ) (hφ1 : φ < 1)
+    (hσ : IntervalIntegrable σ volume 0 1) (hforce : ∫ z in 0..1, σ z = 1)
+    (hmoment : ∫ z in 0..1, z * σ z = 1 / 2) (hlayer : ∀ z ∈ Icc 0 φ, 0 ≤ σ z)
+    (hmetal : ∀ z ∈ Icc φ 1, σ z ≤ top) : (1 - 2 * φ) / (1 - φ) ^ 2 ≤ top
+```
+
+### O3: `layer_first_order` (proved)
+
+**O3 (when a layer matters).** The wall is free to bend, in steady creep: its creep rate is the
+straight line `α + κ z`. The metal carries the stress `f x` at the creep rate `x`, with the slope `p
+= 1 / n` at the rate 1, and the layer the stress `g x`, with `g 1 = m`. For a power law `m` is `s ^
+(1 / n)`. As functions of the share `φ` of the layer the rates start as follows: the far face
+creeps faster by `2 n (m - 1) φ` and the face of the layer more slowly by `4 n (m - 1) φ`. In a
+straight wall the metal creeps more slowly by `n (m - 1) φ` (`O1`).
+
+```lean
+theorem layer_first_order (hp : 0 < p) (hf1 : f 1 = 1) (hf : HasStrictDerivAt f p 1)
+    (hfc : ∀ᶠ x in 𝓝 (1 : ℝ), ContinuousAt f x) (hgc : ∀ᶠ x in 𝓝 (1 : ℝ), ContinuousAt g x)
+    (hg1 : g 1 = m) (hα : HasStrictDerivAt α α' 0) (hκ : HasStrictDerivAt κ κ' 0)
+    (hα0 : α 0 = 1) (hκ0 : κ 0 = 0)
+    (hforce : ∀ᶠ φ in 𝓝[≥] (0 : ℝ), (∫ z in 0..1, f (α φ + κ φ * z)) +
+      ∫ z in 0..φ, (g (α φ + κ φ * z) - f (α φ + κ φ * z)) = 1)
+    (hmoment : ∀ᶠ φ in 𝓝[≥] (0 : ℝ), (∫ z in 0..1, z * f (α φ + κ φ * z)) +
+      ∫ z in 0..φ, z * (g (α φ + κ φ * z) - f (α φ + κ φ * z)) = 1 / 2) :
+    α' + κ' = 2 * (m - 1) / p ∧ α' = -4 * (m - 1) / p
 ```
 
 ## `lean/Part7/Life.lean`
@@ -738,4 +828,105 @@ theorem steady_tube {a b p n A : ℝ} (ha : 0 < a) (hab : a < b) (hp : 0 < p) (h
         √3 / 2 * (A * (√3 / 2 * steadyTube a b p n a) ^ n) * (a / r) ^ 2) ∧
       √3 / 2 * steadyTube a b p n a =
         √3 / n * p * (b / a) ^ (2 / n) / ((b / a) ^ (2 / n) - 1)
+```
+
+## `lean/Part7/WeakForm.lean`
+
+### N1: `virtualWork_block` (proved)
+
+**N1 (from equilibrium to the weak form).** In a block with the corners `a` and `b`, in any
+number of dimensions, let the stress `σ` be symmetric and balance the force `f` in each unit of
+volume, `∑ i, ∂ σ i j / ∂ x i + f j = 0`. Then for every displacement `v` the work of the stress on
+the strain of `v` is the work of `f` and of the tractions on the faces of the block. `σ'` and `v'`
+are the derivatives. This is the divergence theorem, which gives the same for a body of another
+shape.
+
+```lean
+theorem virtualWork_block {n : ℕ} {a b : Fin (n + 1) → ℝ} (hab : a ≤ b)
+    {σ : (Fin (n + 1) → ℝ) → Fin (n + 1) → Fin (n + 1) → ℝ} {v f : (Fin (n + 1) → ℝ) →
+      Fin (n + 1) → ℝ} {σ' : (Fin (n + 1) → ℝ) → Fin (n + 1) → Fin (n + 1) →
+      (Fin (n + 1) → ℝ) →L[ℝ] ℝ} {v' : (Fin (n + 1) → ℝ) → Fin (n + 1) → (Fin (n + 1) → ℝ) →L[ℝ] ℝ}
+    (hσ : ∀ i j, ContinuousOn (fun x => σ x i j) (Icc a b))
+    (hv : ∀ j, ContinuousOn (fun x => v x j) (Icc a b))
+    (hσ' : ∀ x ∈ pi univ fun i => Ioo (a i) (b i), ∀ i j,
+      HasFDerivAt (fun y => σ y i j) (σ' x i j) x)
+    (hv' : ∀ x ∈ pi univ fun i => Ioo (a i) (b i), ∀ j, HasFDerivAt (fun y => v y j) (v' x j) x)
+    (hsymm : ∀ x ∈ Icc a b, ∀ i j, σ x i j = σ x j i)
+    (hbal : ∀ x ∈ Icc a b, ∀ j, ∑ i, σ' x i j (Pi.single i 1) + f x j = 0)
+    (hwork : IntegrableOn (fun x => ∑ i, ∑ j, σ x i j *
+      ((v' x j (Pi.single i 1) + v' x i (Pi.single j 1)) / 2)) (Icc a b))
+    (hforce : IntegrableOn (fun x => ∑ j, f x j * v x j) (Icc a b)) :
+    ∫ x in Icc a b, ∑ i, ∑ j, σ x i j *
+        ((v' x j (Pi.single i 1) + v' x i (Pi.single j 1)) / 2) =
+      (∫ x in Icc a b, ∑ j, f x j * v x j) +
+        ∑ i, ((∫ x in Icc (a ∘ i.succAbove) (b ∘ i.succAbove),
+            ∑ j, σ (i.insertNth (b i) x) i j * v (i.insertNth (b i) x) j) -
+          ∫ x in Icc (a ∘ i.succAbove) (b ∘ i.succAbove),
+            ∑ j, σ (i.insertNth (a i) x) i j * v (i.insertNth (a i) x) j)
+```
+
+### N2: `Body.oneRun_bounds` (proved)
+
+**N2 (one run bounds the displacements of a body).** The statement of `J1` without a mesh. The
+gap `Φ` of the trial is a field, and its integral over the body takes the place of the sum.
+
+```lean
+theorem Body.oneRun_bounds {P : U →ₗ[ℝ] ℝ} {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ℝ → Lp V 2 μ} {T k : ℝ}
+    {u u' : ℝ → U} {σ c r σ' c' r' : ℝ → Lp V 2 μ} {M : X → ℝ → Set (V × V)} {Φ : ℝ → X → ℝ}
+    {σP ρ : Lp V 2 μ} {uP : U} (hT : 0 ≤ T) (hk : 0 < k) (hP : B.Balances σP P)
+    (hPc : ∀ᵐ x ∂μ, B.S x (σP x) = B.strain uP x) (h : B.IsHistory Q m T u σ c r)
+    (hM : ∀ t ∈ Ioo 0 T, ∀ᵐ x ∂μ, (σ t x, r t x) ∈ M x t)
+    (h' : B.IsRun (fun t => Q t + k • P) m T u' σ' c' r') (hρ : B.IsResidual ρ (c' 0))
+    (hΦ : ∀ t ∈ Ioo 0 T, ∀ᵐ x ∂μ, GapLE (M x t) (σ' t x) (r' t x) (Φ t x))
+    (hint : ∀ t ∈ Ioo 0 T, Integrable (Φ t) μ)
+    (hint' : IntegrableOn (fun t => ∫ x, Φ t x ∂μ) (Icc 0 T)) :
+    P (u T) ≤ P (u' T) - k * P uP + (∫ t in 0..T, ∫ x, Φ t x ∂μ) / k +
+      (B.energy ρ / k - ∫ x, ⟪σP x, c' 0 x⟫_ℝ ∂μ)
+```
+
+### N3: `Body.oneRun_damage` (proved)
+
+**N3 (one run bounds the damage of a body).** The statement of `J4` without a mesh: the harm `g`
+of every material in the band, over the body and the time, is at most the total gap of one trial run
+plus the energy of the residual stress that it starts with, over `k`.
+
+```lean
+theorem Body.oneRun_damage {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ℝ → Lp V 2 μ} {T k : ℝ} {u u' : ℝ → U}
+    {σ c r σ' c' r' : ℝ → Lp V 2 μ} {M : X → ℝ → Set (V × V)} {g : X → ℝ → V → V → ℝ}
+    {Φ : ℝ → X → ℝ} {ρ : Lp V 2 μ} (hT : 0 ≤ T) (hk : 0 < k) (h : B.IsHistory Q m T u σ c r)
+    (hM : ∀ t ∈ Ioo 0 T, ∀ᵐ x ∂μ, (σ t x, r t x) ∈ M x t) (h' : B.IsRun Q m T u' σ' c' r')
+    (hρ : B.IsResidual ρ (c' 0))
+    (hΦ : ∀ t ∈ Ioo 0 T, ∀ᵐ x ∂μ,
+      HarmGapLE (M x t) (fun a b => k * g x t a b) (σ' t x) (r' t x) (Φ t x))
+    (hint : ∀ t ∈ Ioo 0 T, Integrable (Φ t) μ)
+    (hint' : IntegrableOn (fun t => ∫ x, Φ t x ∂μ) (Icc 0 T))
+    (hg : ∀ t ∈ Ioo 0 T, Integrable (fun x => g x t (σ t x) (r t x)) μ)
+    (hg' : IntegrableOn (fun t => ∫ x, g x t (σ t x) (r t x) ∂μ) (Icc 0 T)) :
+    ∫ t in 0..T, ∫ x, g x t (σ t x) (r t x) ∂μ ≤
+      ((∫ t in 0..T, ∫ x, Φ t x ∂μ) + B.energy ρ) / k
+```
+
+### N4: `Body.weakDamage_le` (proved)
+
+**N4 (the weak form of creep damage, and its bound).** At the point `x` the damage by ductility
+exhaustion is `ω x = ∫ s ‖r‖ / δ dt`. Its weak form asks for the integral of `ω` with a weight `w ≥
+0`, for example the mean over a region. This is at most the bound of `N3`, in every material of the
+band whose ductility `δ` is nowhere below `δmin`.
+
+```lean
+theorem Body.weakDamage_le [SFinite μ] {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ℝ → Lp V 2 μ} {T k s : ℝ}
+    {u u' : ℝ → U} {σ c r σ' c' r' : ℝ → Lp V 2 μ} {M : X → ℝ → Set (V × V)} {δ : X → ℝ → ℝ}
+    {δmin w : X → ℝ} {Φ : ℝ → X → ℝ} {ρ : Lp V 2 μ} (hT : 0 ≤ T) (hk : 0 < k) (hs : 0 ≤ s)
+    (hw : ∀ x, 0 ≤ w x) (hδ : ∀ x, 0 < δmin x) (hmin : ∀ x, ∀ t ∈ Ioo 0 T, δmin x ≤ δ x t)
+    (h : B.IsHistory Q m T u σ c r) (hM : ∀ t ∈ Ioo 0 T, ∀ᵐ x ∂μ, (σ t x, r t x) ∈ M x t)
+    (h' : B.IsRun Q m T u' σ' c' r') (hρ : B.IsResidual ρ (c' 0))
+    (hΦ : ∀ t ∈ Ioo 0 T, ∀ᵐ x ∂μ, HarmGapLE (M x t)
+      (fun _ y => k * (w x * (s * ‖y‖ / δmin x))) (σ' t x) (r' t x) (Φ t x))
+    (hint : ∀ t ∈ Ioo 0 T, Integrable (Φ t) μ)
+    (hint' : IntegrableOn (fun t => ∫ x, Φ t x ∂μ) (Icc 0 T))
+    (hg : ∀ t ∈ Ioo 0 T, Integrable (fun x => w x * (s * ‖r t x‖ / δ x t)) μ)
+    (hg' : Integrable (Function.uncurry fun t x => w x * (s * ‖r t x‖ / δ x t))
+      ((volume.restrict (Ioc 0 T)).prod μ)) :
+    ∫ x, w x * (∫ t in 0..T, s * ‖r t x‖ / δ x t) ∂μ ≤
+      ((∫ t in 0..T, ∫ x, Φ t x ∂μ) + B.energy ρ) / k
 ```

@@ -53,6 +53,36 @@ def section(paper: Context) -> list:
             "so the gap is $(H hat(sigma) - hat(r))^2 \\/ (4 H) = k^2 H a^2$. The rate @eq:rate",
             "with $e = k b$ then integrates it exactly, and the bound equals $P(u)$.",
         ),
+        "### The weak form in components {#app:weak}",
+        text(
+            "For @eq:weak. With a sum over repeated indices, the product rule and the symmetry of",
+            "$sigma$ give",
+        ),
+        tb.equation(
+            "partial_i (sigma_(i j) v_j) = (partial_i sigma_(i j)) v_j + sigma_(i j) partial_i v_j "
+            "= - f_j v_j + sigma_(i j) thin 1/2 (partial_i v_j + partial_j v_i) = - f dot v + "
+            "sigma : epsilon(v)."
+        ),
+        text(
+            "The integral of the left side over the body is that of $n_i sigma_(i j) v_j =",
+            "macron(t) dot v$ over its surface. Where a layer ends, the integrals are taken over",
+            "layer and metal apart. The two tractions on the face between them are opposite, so",
+            "their work cancels.",
+        ),
+        "### A wall with a thin layer {#app:layer}",
+        text(
+            f"For {n.name('layer')} (c). Let the depth $z$ run from the face of the layer, 0, to",
+            "the far face, 1. The creep rate is $1 + phi (a + b z)$ to first order, over that of",
+            "the metal alone. The metal then has the stress $1 + phi (a + b z) \\/ n$, and the",
+            "layer $m$ at $z = 0$. Force and moment have the values 1 and $1\\/2$ of the mean",
+            "stress if",
+        ),
+        tb.equation("1/n (a + b/2) + (m - 1) = 0, quad quad 1/n (a/2 + b/3) = 0,"),
+        text(
+            "so $a = -4 n (m - 1)$ and $b = 6 n (m - 1)$. This gives $a$ at the layer, $a + b = 2",
+            "n (m - 1)$ at the far face, and $a + 11 b \\/ 12 = 3\\/2 thin n (m - 1)$ for the mean",
+            "of the last sixth.",
+        ),
         "### Slices with different moduli",
         text(
             "The layer of @sec:wall is stiffer than the metal. A slice with the modulus $m E$ and",
@@ -98,6 +128,8 @@ def section(paper: Context) -> list:
             f"each step by a search over $p$ in {n.name('gap')} on a grid, refined at the best",
             "point. *The backward run* uses the slopes of the forward run at the same times. *The",
             "search* for a better trial changes the creep rates of all points and steps with a",
-            "quasi-Newton method.",
+            "quasi-Newton method. *The plastic strain* of @sec:boiler follows from the flow rule",
+            "of von Mises while the load comes on in eight equal steps, each by the backward Euler",
+            "method.",
         ),
     ]

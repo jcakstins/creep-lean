@@ -24,9 +24,10 @@ STRESS = 200.0  # MPa
 LAYER_SLOWER = 22.0  # thesis Eq. 2.33, from one test
 BULK_MODULUS, LAYER_MODULUS = 157e3, 205e3  # MPa, thesis Eq. 4.8 and Section 2.2.4
 BULK_DUCTILITY, LAYER_DUCTILITY = 0.026, 0.0075  # lower bounds, thesis Section 3.5
+BULK_YIELD, LAYER_YIELD = 131.0, 400.0  # MPa, 0.2 % proof stresses, thesis Section 2.2.4
 LAYER = 0.25  # mm, thesis Section 2.2.4
-
-
+HOLLOW_BAR = (3.0, 3.5)  # mm, the radii of the bar of that one test, thesis Section 2.2.4
+HOLLOW_BAR_SLOWER = 6.4  # its creep rate under the metal's, at 260 MPa, thesis Section 2.2.4
 SCATTER = 2.0  # of the metal below the layer, assumed
 OPEN = LAYER_SLOWER * SCATTER
 """The scatter of the layer that lets it creep at any rate from that of the fastest metal down to as
@@ -38,11 +39,18 @@ def homogeneous_rate(stress: float) -> float:
     return RATE * (stress / STRESS) ** EXPONENT
 
 
+def amplification(slower: float, exponent: float = EXPONENT) -> float:
+    """n (m - 1) of statements O1 and O3 of `lean/Part7/Layer.lean`: how strongly a thin layer that
+    creeps this many times slower than the metal acts on a wall."""
+    return exponent * (slower ** (1 / exponent) - 1)
+
+
 @dataclass(frozen=True)
 class Wall:
     """A strip of the wall of unit width under a tension in MPa. It stays straight, as the wall
     of a tube does under an axial load, or it is free to bend. `scatter` is the factor either way
-    on the creep rate of the metal below the layer."""
+    on the creep rate of the metal below the layer, `layer_scatter` that on the layer, whose middle
+    is `layer_slower` times slower."""
 
     tension: float
     straight: bool
@@ -50,6 +58,8 @@ class Wall:
     layer_scatter: float = OPEN
     thickness: float = 3.0
     slices: tuple[int, int] = (4, 20)  # in the layer and below it
+    layer_modulus: float = LAYER_MODULUS
+    layer_slower: float = LAYER_SLOWER
 
     @property
     def depth(self) -> np.ndarray:
@@ -73,7 +83,7 @@ class Wall:
     @property
     def stiffness(self) -> np.ndarray:
         """The modulus in units of that of the metal below the layer."""
-        return np.where(self.in_layer, LAYER_MODULUS / BULK_MODULUS, 1.0)
+        return np.where(self.in_layer, self.layer_modulus / BULK_MODULUS, 1.0)
 
     @property
     def ductility(self) -> np.ndarray:
@@ -87,7 +97,7 @@ class Wall:
         return Structure(self.share, np.sqrt(self.stiffness)[:, None] * shapes)
 
     def band(self) -> Band:
-        middle = np.where(self.in_layer, 1 / LAYER_SLOWER, 1.0)
+        middle = np.where(self.in_layer, 1 / self.layer_slower, 1.0)
         return Band(
             EXPONENT,
             np.where(self.in_layer, self.layer_scatter, self.scatter),

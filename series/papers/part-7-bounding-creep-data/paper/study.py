@@ -10,12 +10,23 @@ import argparse
 import itertools
 import json
 from concurrent.futures import Executor, ProcessPoolExecutor
-from dataclasses import replace
+from dataclasses import asdict, replace
 from pathlib import Path
 
 import numpy as np
+from scipy.optimize import brentq
 
-from part7.carburised import OPEN, SCATTER, Wall, homogeneous_rate
+from part7.carburised import (
+    BULK_DUCTILITY,
+    BULK_MODULUS,
+    LAYER,
+    LAYER_DUCTILITY,
+    OPEN,
+    SCATTER,
+    Wall,
+    homogeneous_rate,
+)
+from part7.carburised_bars import published_bars
 from part7.held_bar import (
     Relaxation,
     limits,
@@ -272,6 +283,81 @@ def better_data(where: str, scatter: float, layer_scatter: float) -> dict:
     }
 
 
+def slow_layers() -> dict[str, float]:
+    """The damage of the far face of the wall that bends, over fast metal, for the slowest layer in
+    the band and for one that does not creep, after 30 000 h at 200 MPa."""
+    wall = Wall(200.0, straight=False)
+    slowest = wall.layer_slower * wall.layer_scatter
+    fast_metal = np.where(wall.in_layer, 1.0, wall.scatter)
+    times = 30000 * np.linspace(0, 1, 41) ** 3
+
+    def far_face(slower: float) -> float:
+        layered = replace(wall, layer_slower=slower)
+        return layered.damage(WALL_PARTS["the far face"](layered), times).run(fast_metal).value
+
+    return {"slowest of the band": far_face(slowest), "no creep": far_face(1e9)}
+
+
+LAYERS = {
+    "all": {},
+    "modulus only": {"layer_slower": 1.0},
+    "creep rate only": {"layer_modulus": BULK_MODULUS},
+}
+"""The layers of `by_area_share`: with all the changes of carburisation or with one of them."""
+
+
+def crept(share: float, support: str, hours: float, layer: str = "all") -> tuple[float, float]:
+    """The creep strain of the last sixth of the metal and that of the layer after a time at 200 MPa
+    with the usual rates, over the creep strain of a wall without a layer. The layer has this share
+    of the area."""
+    wall = Wall(
+        200.0,
+        straight=support == "stays straight",
+        thickness=LAYER / share,
+        slices=(4, 60),
+        **LAYERS[layer],
+    )
+    times = hours * np.linspace(0, 1, 41) ** 3
+    alone = hours * homogeneous_rate(200.0)
+    parts = wall.depth > 5 / 6 * wall.thickness, wall.in_layer
+    questions = [wall.damage(1.0 * part, times) for part in parts]
+    creep = questions[0].forward(np.ones((len(times) - 1, len(wall.depth))))
+    ductility = (BULK_DUCTILITY, LAYER_DUCTILITY)
+    far, layer = (q.value(creep) * d / alone for q, d in zip(questions, ductility, strict=True))
+    return far, layer
+
+
+def by_area_share() -> dict:
+    """At which share of the wall a layer matters."""
+    shares = (0.0025, 0.005, 0.01, 0.02, 0.035, 0.05, 1 / 12, 0.12, 1 / 6, 0.25, 0.4)
+    rows = [
+        {
+            "share": share,
+            "wall": support,
+            "hours": hours,
+            "layer": layer,
+            **dict(
+                zip(("metal", "in the layer"), crept(share, support, hours, layer), strict=True)
+            ),
+        }
+        for support, hours, layer, share in itertools.product(
+            ("stays straight", "is free to bend"), (1e3, 3e4, 3e5), LAYERS, shares
+        )
+    ]
+    ductilities = LAYER_DUCTILITY / BULK_DUCTILITY
+    return {
+        "rows": rows,
+        "share at which the damage of the metal changes by 10 %": {
+            support: brentq(lambda x, s=support: abs(crept(x, s, 3e4)[0] - 1) - 0.1, 0.005, 0.1)
+            for support in ("stays straight", "is free to bend")
+        },
+        "share above which the layer has less damage than metal alone": {
+            support: brentq(lambda x, s=support: crept(x, s, 3e4)[1] - ductilities, 0.01, 0.6)
+            for support in ("stays straight", "is free to bend")
+        },
+    }
+
+
 def carburised_wall(pool: Executor) -> dict:
     loads = ((160.0, 1e5), (200.0, 3e4), (240.0, 1e4))
     cases = [
@@ -295,6 +381,8 @@ def carburised_wall(pool: Executor) -> dict:
         "at 200 MPa over time": [row.result() for row in later],
         "better data at 200 MPa": [row.result() for row in narrowed],
         "worst": worst_wall(),
+        "by area share": by_area_share(),
+        "slow layers over fast metal, far face": slow_layers(),
     }
 
 
@@ -476,6 +564,10 @@ def study(pool: Executor) -> dict:
         "carburised wall": carburised_wall(pool),
         "relaxation tests": relaxation_tests(),
         "published tests": published_tests(),
+        "carburised bars": [
+            {**asdict(bar), "amplification of the layer": bar.layer_amplification}
+            for bar in published_bars()
+        ],
     }
 
 

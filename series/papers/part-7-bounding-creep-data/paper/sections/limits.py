@@ -1,4 +1,4 @@
-"""Section 8: the limits, and what comes next."""
+"""Section 10: the limits, and what comes next."""
 
 from __future__ import annotations
 
@@ -19,6 +19,9 @@ def section(paper: Context) -> list:
             "**Wide scatter.** For data within a factor of 2 the bound at the corner of the pipe "
             f"is up to {percent(max(f.pipe_excess[2.0]))} % above the worst material found "
             "(@sec:bounds). How much of this distance is in the bound is not known.",
+            "**Yield and small damage together.** The theorem covers metal that yields. But for "
+            "the boiler tube our trials do not stay below its yield stress, and the bound is many "
+            "times the worst damage found (@sec:tube-bounds).",
             "**Small strains and linear elasticity.** The late stage of creep, in which a bar "
             "necks or cracks open, is not covered, nor is damage that softens the elastic "
             "response. The faster creep that damage causes is covered as long as it stays in the "
@@ -26,7 +29,10 @@ def section(paper: Context) -> list:
             "**Creep along the deviator.** The von Mises band leaves the size of the creep rate "
             "open, not its direction. A steel that creeps faster in one direction needs a wider "
             f"set $M$. {n.name('one-run')} holds for it, but the gap needs another formula.",
-            "**The bound is for the finite element model.** The error of the mesh comes on top "
+            f"**The numbers are for finite element models.** {n.name('body')} holds for the body "
+            "itself, but its trial must balance the load at every point, and a trial by finite "
+            "elements does so only for the displacements of the mesh. The error of the mesh comes "
+            "on top "
             "(@sec:mesh). It was measured on finer meshes and is not proved. So was the rounding "
             "error of the computer, which is far smaller.",
             "**Means, not points.** In a solid the bound is for a displacement or a mean over a "
@@ -50,8 +56,9 @@ def section(paper: Context) -> list:
         text(
             "**Next.** The most useful step is a test: a beam that stretches and bends, made of a",
             "steel whose scatter has been measured on bars of the same cast, with the displacement",
-            "bounded before the test. Others are a proof for the error of the mesh, plastic strain",
-            "that differs between the materials, and a small program that reads the output of an",
-            "existing finite element run and returns the bound.",
+            "bounded before the test. For the layer it is a second creep test of carburised steel,",
+            "on a bar that is loaded straight. Others are a proof for the error of the mesh, a",
+            "yield surface that moves with the load, and a small program that reads the output of",
+            "an existing finite element run and returns the bound.",
         ),
     ]

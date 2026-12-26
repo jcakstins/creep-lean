@@ -57,7 +57,11 @@ def section(paper: Context) -> list:
             f"any element ({n.name('any-element')}). The quantity is a displacement or a mean "
             "strain.",
             f"*One run bounds the creep damage of every material*, too, as a mean over a region "
-            f"({n.name('damage')}, {n.name('exhaustion')}).",
+            f"({n.name('damage')}, {n.name('exhaustion')}). This is derived from equilibrium for a "
+            f"body without a mesh ({n.name('body')}, {n.name('weak-damage')}) and holds for metal "
+            f"that also yields ({n.name('yield')}).",
+            "*A carburised layer changes the metal below it* once its share of the area passes a "
+            f"value that follows from one number of the creep data ({n.name('layer')}).",
         ),
         text(
             "How close the bounds are depends on the scatter. For the pipe of @sec:pipe and data",
@@ -93,8 +97,9 @@ def section(paper: Context) -> list:
             "Parts I to VI studied creep damage in carburised Type 316H steel with creep laws that",
             "were taken as known [@cakstins2026; @cakstins2026b; @cakstins2026c; @cakstins2026d;",
             "@cakstins2026e; @cakstins2026f]. The present part takes that assumption away.",
-            "@sec:two gives the theorems for two runs, @sec:one those for one run. @sec:fe checks",
-            "them on finite element models, and @sec:tests compares the band with published tests.",
-            "@sec:r5 returns to the R5 procedure and to the carburised layer.",
+            "@sec:two gives the theorems for two runs, @sec:one those for one run, and @sec:weak",
+            "their derivation from equilibrium. @sec:fe checks them on finite element models, and",
+            "@sec:tests compares the band with published tests. @sec:r5 returns to the R5",
+            "procedure, and @sec:layer asks when a carburised layer matters.",
         ),
     ]

@@ -1,4 +1,4 @@
-"""Section 7: what the theorems add to the R5 procedure and to the earlier parts of the series."""
+"""Section 8: what the theorems add to the R5 procedure and to the earlier parts of the series."""
 
 from __future__ import annotations
 
@@ -181,9 +181,10 @@ def section(paper: Context) -> list:
             "limited by the band, so the lowest ductility over the possible stress states must be "
             "used. Part IV shows that at a free surface these states are fixed by the boundary, "
             "and there this costs little.",
-            "**Plastic strain and fatigue.** Loads may cycle in the theorems, but a plastic strain "
-            "must be the same in all materials. A cycle with plastic strain that depends on the "
-            "creep before it, as in Part V, is not covered.",
+            f"**Plastic strain that reverses, and fatigue.** {n.name('yield')} covers the plastic "
+            "strain of a first loading, and of a cycle in which the trial stays inside the yield "
+            "surface. A yield surface that moves with every reversal, as in Part V, is not "
+            "covered.",
             "**Cracks.** Damage of one is taken as the start of a crack. The growth of the crack "
             "is the subject of Part VI.",
             "**The band of the layer.** Its lower edge is an assumption. It matters little: the "

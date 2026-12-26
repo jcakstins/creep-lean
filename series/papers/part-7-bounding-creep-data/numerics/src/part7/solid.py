@@ -1,4 +1,6 @@
-"""Solids in three dimensions, meshed with tetrahedra (`lean/Part7/Tensor.lean`). The modulus is 1.
+"""Solids in three dimensions, meshed with tetrahedra (`lean/Part7/Tensor.lean`). Each element has
+its own modulus and Poisson's ratio, so a solid may have layers or welds. Stresses are in units of
+the largest modulus.
 
 Tensors are lists of six numbers whose plain product is the power: the three normal components, then
 the shears yz, xz and xy times the square root of 2."""
@@ -19,6 +21,11 @@ UNIT = np.array([1.0, 1, 1, 0, 0, 0])
 DEVIATOR = np.eye(6) - np.outer(UNIT, UNIT) / 3
 EDGES = ((0, 1), (1, 2), (2, 0), (0, 3), (1, 3), (2, 3))
 """The corners that each mid-side node of a quadratic tetrahedron lies between, as in CalculiX."""
+
+YIELD_ERROR = 1e-3
+"""How far a stress may lie from the yield surface, as a share of the yield stress."""
+
+MOST_CORRECTIONS = 500
 
 
 def _places(nodes_of_cell: int) -> np.ndarray:
@@ -46,12 +53,18 @@ def _slopes(nodes_of_cell: int) -> np.ndarray:
 @dataclass(frozen=True)
 class Solid:
     """Nodes, tetrahedra of 4 or 10 nodes, and the displacements (3 for each node) that no support
-    holds."""
+    holds. Poisson's ratio and the modulus are one number for all elements or one for each, and the
+    largest modulus is 1."""
 
     nodes: np.ndarray
     cells: np.ndarray
     free: np.ndarray
-    poisson: float = 0.3
+    poisson: float | np.ndarray = 0.3
+    modulus: float | np.ndarray = 1.0
+
+    def __post_init__(self) -> None:
+        if np.max(self.modulus) != 1:
+            raise ValueError("the largest modulus must be 1, the unit of the stresses")
 
     @cached_property
     def _jacobian(self) -> np.ndarray:
@@ -97,15 +110,32 @@ class Solid:
         shape = (6 * self.volume.size, self.nodes.size)
         return csr_matrix((np.ravel(values), place), shape)[:, self.free]
 
+    def at_points(self, of_cells: float | np.ndarray) -> np.ndarray:
+        """The value at each integration point of what is given for each element."""
+        points = self.volume.size // len(self.cells)
+        return np.repeat(np.broadcast_to(of_cells, len(self.cells)), points)
+
     @cached_property
-    def hooke(self) -> np.ndarray:
-        nu = self.poisson
-        return np.eye(6) / (1 + nu) + nu / (1 + nu) / (1 - 2 * nu) * np.outer(UNIT, UNIT)
+    def _elastic(self) -> tuple[np.ndarray, np.ndarray]:
+        """The modulus and Poisson's ratio at each point, as columns."""
+        return self.at_points(self.modulus)[:, None], self.at_points(self.poisson)[:, None]
+
+    def hooke(self, strain: np.ndarray) -> np.ndarray:
+        """The stress of these elastic strains at all points."""
+        modulus, nu = self._elastic
+        volumetric = strain @ UNIT[:, None] * UNIT
+        return modulus / (1 + nu) * (strain + nu / (1 - 2 * nu) * volumetric)
+
+    def compliance(self, stress: np.ndarray) -> np.ndarray:
+        """The elastic strain of these stresses at all points."""
+        modulus, nu = self._elastic
+        return ((1 + nu) * stress - nu * (stress @ UNIT[:, None]) * UNIT) / modulus
 
     @cached_property
     def _factors(self) -> SuperLU:
         size = self.volume.size
-        entries = (self.volume[:, None, None] * self.hooke).ravel()
+        blocks = self.hooke(np.broadcast_to(np.eye(6)[:, None], (6, size, 6))).swapaxes(0, 1)
+        entries = (self.volume[:, None, None] * blocks).ravel()
         rows = np.repeat(np.arange(6 * size), 6)
         columns = (6 * np.arange(size)[:, None, None] + np.tile(np.arange(6), (6, 1))).ravel()
         hooke = csr_matrix((entries, (rows, columns)))
@@ -128,11 +158,37 @@ class Solid:
         """The stress at each point from the displacements and the creep strains."""
         flat = np.atleast_2d(displacements).T
         strain = (self.strain @ flat).T.reshape(*displacements.shape[:-1], -1, 6)
-        return (strain - creep) @ self.hooke
+        return self.hooke(strain - creep)
 
     def relax(self, creep: np.ndarray) -> np.ndarray:
         """The stresses that creep strains leave without load."""
-        return self.stress(self.displacements(self.forces(creep @ self.hooke)), creep)
+        return self.stress(self.displacements(self.forces(self.hooke(creep))), creep)
+
+    def plastic(self, stress: np.ndarray, yields: float | np.ndarray, parts: int = 8) -> np.ndarray:
+        """The plastic strain after the load has grown to its full size in `parts` equal steps, when
+        its elastic stress is `stress` and each point yields at the von Mises stress `yields` and
+        does not harden. This is Prandtl and Reuss's law by backward Euler.
+
+        In each step the plastic strain makes the elastic energy plus the plastic work least. The
+        iteration goes down that energy with 1.6 times the longest step that never overshoots, twice
+        that length being the limit, so it ends unless the load is more than the solid can carry."""
+        modulus, nu = self._elastic
+        soft, limit = 1.6 * (1 + nu) / modulus, np.sqrt(2 / 3) * self._at_all_points(yields)
+        strain = np.zeros_like(stress)
+        for share in np.arange(1, parts + 1) / parts:
+            before = strain
+            for _ in range(MOST_CORRECTIONS):
+                pushed = (share * stress + self.relax(strain)) @ DEVIATOR + (strain - before) / soft
+                size = np.maximum(np.linalg.norm(pushed, axis=1, keepdims=True), 1e-300)
+                last, strain = strain, before + soft * np.maximum(1 - limit / size, 0) * pushed
+                if np.all(np.abs(strain - last) <= YIELD_ERROR * soft * limit):
+                    break
+            else:
+                raise ValueError("the load is more than the solid can carry")
+        return strain
+
+    def _at_all_points(self, value: float | np.ndarray) -> np.ndarray:
+        return np.broadcast_to(value, self.volume.shape)[:, None]
 
     def mean_strain(self, where: np.ndarray, along: np.ndarray) -> np.ndarray:
         """The displacements that make up the mean strain with the weights `where`, one for each
@@ -154,9 +210,11 @@ class Solid:
         *,
         direction: np.ndarray | None = None,
         harm: np.ndarray | None = None,
+        yields: float | np.ndarray = np.inf,
     ) -> OneRun:
         """The question for any von Mises material in the band under a steady load: the displacement
-        `direction @ u`, or the creep damage with `harm` for each point."""
+        `direction @ u`, or the creep damage with `harm` for each point. With `yields` the runs
+        start from the plastic strain that the load leaves in a metal with this yield stress."""
         direction = np.zeros(len(self.free)) if direction is None else direction
         moved = self.displacements(load)
         elastic = self.stress(moved)
@@ -169,6 +227,7 @@ class Solid:
             unit=self.stress(self.displacements(direction)),
             elastic_value=float(direction @ moved),
             harm=np.zeros(self.volume.size) if harm is None else harm,
+            start=self.plastic(elastic, yields),
         )
 
     def mean(self, where: np.ndarray) -> np.ndarray:

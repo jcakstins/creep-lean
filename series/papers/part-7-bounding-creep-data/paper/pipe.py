@@ -51,7 +51,7 @@ def steel_law(factor: float) -> Law:
 
 @cache
 def pipe(path: Path | None = None) -> Model:
-    return Model.read(path or files("part7") / "branch.inp")
+    return Model.read(path or files("part7") / "pipe.inp")
 
 
 def question(model: Model, what: str) -> dict[str, np.ndarray]:
@@ -201,7 +201,7 @@ def lame() -> float:
     """The mean elastic hoop strain of a closed tube in percent, by Lame's equations. With the
     pull p k = p a^2 / (b^2 - a^2) of the ends the hoop strain at r is k (1 - 2 nu + (1 + nu) b^2
     / r^2) / E, and the mean of 1 / r^2 over the wall is 2 log(b / a) / (b^2 - a^2)."""
-    modulus, poisson = pipe().elastic
+    modulus, poisson = pipe().elastic[0]
     wall = OUTSIDE**2 - INSIDE**2
     pull = PRESSURE * INSIDE**2 / wall
     mean = 2 * np.log(OUTSIDE / INSIDE) / wall
@@ -212,14 +212,24 @@ def on_mesh(scale: float) -> dict:
     """The questions on one mesh. The finest one gets the middle run only."""
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / "branch.inp"
-        command = ["uv", "run", "--quiet", "--script", str(MESHER), str(scale), str(path)]
+        command = [
+            "uv",
+            "run",
+            "--quiet",
+            "--script",
+            str(MESHER),
+            "pipe",
+            str(scale),
+            "0",
+            str(path),
+        ]
         subprocess.run(command, check=True, stdout=subprocess.DEVNULL)
         model = Model.read(path)
     solid = model.solid
     one, percent = ask(1.2, CREPT, model)
     run = one.forward(np.ones((len(HOURS) - 1, len(solid.volume))))
     law = steel_law(1.2)
-    left = solid.displacements(solid.forces(run[-1] @ solid.hooke))
+    left = solid.displacements(solid.forces(solid.hooke(run[-1])))
     elastic = solid.displacements(model.load) / law.stress
     strains = {what: question(model, what)["direction"] for what in (AT_CORNER, FAR)}
     row = {

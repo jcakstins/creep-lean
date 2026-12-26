@@ -3,10 +3,14 @@ the tube under pressure, the held bar and the carburised wall."""
 
 from __future__ import annotations
 
+from itertools import pairwise
+
 import numpy as np
 from matplotlib.axes import Axes
+from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.figure import Figure
 from matplotlib.patches import Rectangle
+from matplotlib.path import Path
 from matplotlib.tri import Triangulation
 
 from drawing import (
@@ -16,6 +20,7 @@ from drawing import (
     CUT,
     GREY,
     INK,
+    OUTLINE,
     SMALL,
     THIN,
     area,
@@ -163,6 +168,58 @@ def body() -> Figure:
     arrow(cube, tuple(face), move(face, -0.95, -0.83))
     write(cube, *move(face, -1.35, -1.2), r"$\sigma_{zz}$")
     axes_cross(cube, (-1.4, -1.35), 0.7, ("$x$", "$y$"))
+    return fig
+
+
+def weak() -> Figure:
+    """A body with a corner, tested with a displacement and with a weight."""
+    fig, panels = figure(0.37, (1.0, 1.0))
+    bend = np.linspace(np.pi, 3 * np.pi / 2, 20)
+    corner = np.array([3.4, 2.6])
+    fillet = corner + [0.5, 0.5] + 0.5 * np.column_stack([np.cos(bend), np.sin(bend)])
+    outline = np.vstack([[(0, 0), (8, 0), (8, 2.6)], fillet[::-1], [(3.4, 6.4), (0, 6.4)]])
+
+    for ax, title in zip(
+        panels, ("(a) A test displacement $v$", "(b) A test weight $w$"), strict=True
+    ):
+        blank(ax, (-1.8, 10.4), (-1.5, 7.0), title)
+        area(ax, outline)
+        ground(ax, (0, 6.4), (0, 0), depth=0.45, teeth=14)
+    test, weight = panels
+    sides = [np.linspace(a, b, 25) for a, b in pairwise(outline)]
+    shifted = np.vstack(sides)
+    shifted[:, 1] -= 0.016 * shifted[:, 0] ** 1.9  # zero, with its slope, on the support
+    test.plot(*shifted.T, color=BLUE, linewidth=1.2, linestyle=(0, (4, 2.2)))
+    for x in np.linspace(4.6, 7.7, 5):
+        arrow(test, (x, 3.75), (x, 2.65), size=7, width=0.9)
+    line(test, (4.6, 3.75), (7.7, 3.75), width=0.9)
+    write(test, 6.2, 4.25, r"traction $\bar{t}$ on $\Gamma_t$")
+    arrow(test, (1.7, 5.2), (1.7, 4.1), size=7, width=0.9)
+    write(test, 2.1, 4.6, "$f$", ha="left")
+    write(test, 1.6, 1.3, r"$\Omega$")
+    write(test, -1.0, 3.2, r"$\Gamma_u$", on="white")
+    arrow(test, (8, 1.3), (9.3, 1.3), size=7, width=0.9)
+    write(test, 9.65, 1.3, "$n$")
+    arrow(test, (8, 0), tuple(shifted[24]), size=7, width=0.9, color=BLUE)
+    write(test, 8.45, -0.5, "$v$", color=BLUE)
+
+    grid = np.linspace(-2.2, 2.2, 160)
+    x, y = np.meshgrid(corner[0] + grid, corner[1] + grid)
+    height = np.maximum(1 - ((x - corner[0]) ** 2 + (y - corner[1]) ** 2) / 2.0**2, 0) ** 2
+    inside = Path(outline).contains_points(np.column_stack([x.ravel(), y.ravel()]))
+    height = np.where(inside.reshape(x.shape) & (height > 0), height, np.nan)
+    shades = LinearSegmentedColormap.from_list("weight", [CUT, AMBER])
+    weight.contourf(x, y, height, levels=np.linspace(0, 1, 12), cmap=shades, zorder=1.5)
+    line(weight, *map(tuple, outline[2:-1]), width=OUTLINE, zorder=3)
+    circle = corner + 2.0 * np.column_stack(
+        [np.cos(np.linspace(0, 2 * np.pi, 200)), np.sin(np.linspace(0, 2 * np.pi, 200))]
+    )
+    within = Path(outline).contains_points(circle)
+    rim = np.where(within[:, None], circle, np.nan)
+    weight.plot(*rim.T, color=INK, linewidth=THIN, linestyle=(0, (4, 2.5)), zorder=3)
+    point_to(weight, "$w$ largest\nat the corner", (3.35, 2.5), (6.6, 5.0))
+    point_to(weight, "$w=0$ from here on", (3.4, 0.62), (4.6, -1.0))
+    write(weight, 1.0, 5.4, r"$\omega(x,t)$")
     return fig
 
 
@@ -316,6 +373,47 @@ def wall_element(ax: Axes, title: str) -> None:
     write(ax, 0.75, -0.75, "$p$", color=BLUE)
 
 
+def _along(shape: dict, depth: float = 0.0) -> np.ndarray:
+    """The left half of the upper wall in the section through both axes, without a layer of this
+    depth on its outer face."""
+    pipe, leg, fillet = shape["pipe"], shape["branch"], shape["fillet"] + depth
+    outer, b_outer = pipe["outside"] - depth, leg["outside"] - depth
+    bend = np.linspace(0, np.pi / 2, 12)
+    low = -b_outer - fillet
+    rounded = np.column_stack([low + fillet * np.sin(bend), outer + fillet * (1 - np.cos(bend))])
+    return np.vstack(
+        [
+            [(-pipe["half_length"], outer)],
+            rounded,
+            [(-b_outer, leg["end"]), (-leg["inside"], leg["end"])],
+            [(-leg["inside"], pipe["inside"]), (-pipe["half_length"], pipe["inside"])],
+        ]
+    )
+
+
+def _across(shape: dict, depth: float = 0.0) -> np.ndarray:
+    """The section across the pipe through the axis of the branch, without a layer of this depth.
+
+    The rounded corner touches the branch at the height of its centre and the pipe on the line from
+    the axis to its centre."""
+    pipe, leg, fillet = shape["pipe"], shape["branch"], shape["fillet"] + depth
+    outer, b_outer, top = pipe["outside"] - depth, leg["outside"] - depth, leg["end"]
+    start = np.arcsin((b_outer + fillet) / (outer + fillet))
+    stop = np.arcsin(leg["inside"] / pipe["inside"])
+    centre = (outer + fillet) * np.array([np.sin(start), np.cos(start)])
+    right = ring(fillet, 3 * np.pi / 2 - start, np.pi) + centre
+    return np.vstack(
+        [
+            ring(outer, np.pi / 2 + start, 5 * np.pi / 2 - start),
+            right,
+            [(b_outer, top), (leg["inside"], top)],
+            ring(pipe["inside"], 5 * np.pi / 2 - stop, np.pi / 2 + stop),
+            [(-leg["inside"], top), (-b_outer, top)],
+            right[::-1] * [-1, 1],
+        ]
+    )
+
+
 def branch(shape: dict) -> Figure:
     """The pipe with a branch, in section and end view, with its dimensions in mm, and a piece of
     its wall."""
@@ -324,16 +422,9 @@ def branch(shape: dict) -> Figure:
     outer, inner, long = pipe["outside"], pipe["inside"], pipe["half_length"]
     b_outer, b_inner, top = leg["outside"], leg["inside"], leg["end"]
     blank(side, (-275, 300), (-152, 262), "(a) Section along the pipe")
-    fillet = shape["fillet"]
-    bend = np.linspace(0, np.pi / 2, 12)
-    # the outline of the upper wall and the branch, from the left end to the right
-    left = [(-long, outer), (-b_outer - fillet, outer)]
-    left += [
-        (-b_outer - fillet + fillet * np.sin(a), outer + fillet - fillet * np.cos(a)) for a in bend
-    ]
-    left += [(-b_outer, top), (-b_inner, top), (-b_inner, inner), (-long, inner)]
-    area(side, np.array(left), hatch="////")
-    area(side, np.array(left) * [-1, 1], hatch="////")
+    fillet, wall_side = shape["fillet"], _along(shape)
+    area(side, wall_side, hatch="////")
+    area(side, wall_side * [-1, 1], hatch="////")
     area(
         side,
         np.array([(-long, -outer), (long, -outer), (long, -inner), (-long, -inner)]),
@@ -362,16 +453,7 @@ def branch(shape: dict) -> Figure:
     dimension(side, (long, 0), (long, top), f"{top:.0f}", offset=-56, side=1, gap=1)
 
     blank(end, (-150, 130), (-152, 262), "(b) Section across")
-    # the rounded corner touches the branch at the height of its centre and the pipe on the line
-    # from the axis to its centre
-    start, stop = np.arcsin((b_outer + fillet) / (outer + fillet)), np.arcsin(b_inner / inner)
-    centre = (outer + fillet) * np.array([np.sin(start), np.cos(start)])
-    right = ring(fillet, 3 * np.pi / 2 - start, np.pi) + centre
-    outline = [ring(outer, np.pi / 2 + start, 5 * np.pi / 2 - start), right]
-    outline += [[(b_outer, top), (b_inner, top)]]
-    outline += [ring(inner, 5 * np.pi / 2 - stop, np.pi / 2 + stop)]
-    outline += [[(-b_inner, top), (-b_outer, top)], right[::-1] * [-1, 1]]
-    area(end, np.vstack(outline), hatch="////")
+    area(end, _across(shape), hatch="////")
     spokes(end, inner, 27, np.radians([-160, -110, -70, -20, 15, 45, 135, 160]))
     for y in (120, 155):
         arrow(end, (6, y), (b_inner - 1, y), size=6, width=0.7, color=BLUE)
@@ -389,6 +471,87 @@ def branch(shape: dict) -> Figure:
     dimension(end, (-b_outer, top), (b_outer, top), f"Ø{2 * b_outer:.0f}", offset=42, side=1)
     dimension(end, (-b_inner, top), (b_inner, top), f"Ø{2 * b_inner:.0f}", offset=13, side=1)
     wall_element(piece, "(c) Piece of the wall")
+    return fig
+
+
+def thin_tube(shape: dict, flank: np.ndarray, reach: float) -> Figure:
+    """The boiler tube with a branch and a layer outside, and the layer beside the branch at a
+    larger scale. `flank` and `reach` are the region there whose damage is asked for."""
+    fig, (side, end, close) = figure(0.47, (1.25, 0.92, 0.88))
+    pipe, leg, depth = shape["pipe"], shape["branch"], shape["layer"]["depth"]
+    outer, inner, long = pipe["outside"], pipe["inside"], pipe["half_length"]
+    b_outer, b_inner, top = leg["outside"], leg["inside"], leg["end"]
+    drawn = 4 * depth  # the layer would be thinner than its outline
+    blank(side, (-86, 95), (-47, 100), "(a) Section along the tube")
+    for mirror in ([1, 1], [-1, 1]):
+        area(side, _along(shape) * mirror, face=BLUE, linewidth=0.8)
+        area(side, _along(shape, drawn) * mirror, hatch="////", linewidth=0.5)
+    for low, high, style in (
+        (-outer, -inner, {"face": BLUE}),
+        (drawn - outer, -inner, {"hatch": "////"}),
+    ):
+        box = np.array([(-long, low), (long, low), (long, high), (-long, high)])
+        area(side, box, linewidth=0.8 if "face" in style else 0.5, **style)
+    line(side, (-b_inner, top), (b_inner, top), width=THIN)
+    for x in (-long, long):
+        line(side, (x, inner), (x, -inner), width=THIN)
+    line(side, (-long - 7, 0), (long + 7, 0), width=THIN, linestyle=CENTRE, color=GREY)
+    line(side, (0, -outer - 6), (0, top + 6), width=THIN, linestyle=CENTRE, color=GREY)
+    for x in (-54, -32, 32, 54):
+        arrow(side, (x, 9), (x, inner - 0.4), size=6, width=0.7, color=BLUE)
+        arrow(side, (x, -9), (x, 0.4 - inner), size=6, width=0.7, color=BLUE)
+    write(side, 43, 4.5, "$p$", color=BLUE)
+    for x, y, right, up in ((long, 22.7, 11, 0), (-long, 22.7, -11, 0), (long, -22.7, 11, 0)):
+        arrow(side, (x, y), (x + right, y + up), size=7, width=0.9)
+    arrow(side, (-long, -22.7), (-long - 11, -22.7), size=7, width=0.9)
+    for x in (-17, 17):
+        arrow(side, (x, top), (x, top + 11), size=7, width=0.9)
+    side.plot(b_inner, inner, "o", color=AMBER, markersize=5, zorder=5)
+    point_to(side, "edge of\nthe bores", (b_inner, inner), (52, 62))
+    point_to(side, "layer", (-45, outer), (-52, 47))
+    dimension(side, (-long, -outer), (long, -outer), f"{2 * long:.0f}", offset=-12, side=1)
+    dimension(side, (long, 0), (long, top), f"{top:.0f}", offset=-18, side=1, gap=1)
+
+    blank(end, (-40, 40), (-47, 100), "(b) Section across")
+    area(end, _across(shape), face=BLUE, linewidth=0.8)
+    area(end, _across(shape, drawn), hatch="////", linewidth=0.5)
+    spokes(end, inner, 9, np.radians([-150, -115, -65, -30, 20, 160]))
+    line(end, (-b_inner, top), (b_inner, top), width=THIN)
+    line(end, (-outer - 6, 0), (outer + 6, 0), width=THIN, linestyle=CENTRE, color=GREY)
+    line(end, (0, -outer - 6), (0, top + 6), width=THIN, linestyle=CENTRE, color=GREY)
+    dimension(end, (-b_outer, top), (b_outer, top), f"Ø{2 * b_outer:g}", offset=13, side=1)
+    dimension(end, (-b_inner, top), (b_inner, top), f"Ø{2 * b_inner:g}", offset=4, side=1)
+    for size_, angle in ((outer, -0.62), (inner, -2.35)):
+        tip = size_ * np.array([np.cos(angle), np.sin(angle)])
+        arrow(end, (0, 0), tuple(tip), width=THIN, size=6)
+        write(end, *(0.62 * tip), f"R{size_:g}", on="white")
+    window = 6.4
+    x, y = flank[1], flank[0]  # the branch stands upright here
+    corners = window * np.array([(-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1)]) + [x, y]
+    end.plot(*corners.T, color=INK, linewidth=THIN)
+    write(end, x + 10.5, y + 7, "(c)", ha="left")
+
+    blank(close, (x - window, x + window), (y - 1.35 * window, y + 1.5 * window), "(c) The flank")
+    area(close, _across(shape), face=BLUE, linewidth=0.9)
+    area(close, _across(shape, depth), hatch="////", linewidth=0.7)
+    turn = np.linspace(0, 2 * np.pi, 200)
+    circle = np.array([x, y]) + reach * np.column_stack([np.cos(turn), np.sin(turn)])
+    in_wall = Path(_across(shape)).contains_points(circle)
+    close.plot(*np.where(in_wall[:, None], circle, np.nan).T, color=AMBER, linewidth=1.4)
+    close.plot(x, y, "o", color=AMBER, markersize=5, zorder=5)
+    point_to(close, "flank", (x, y), (x + 4.3, y + 4.6))
+    point_to(close, f"R{shape['fillet']:g}", (x + 0.35, y - 1.0), (x + 4.6, y + 0.6))
+    on_pipe = pipe["outside"] - depth / 2
+    height = y - 6.0
+    point_to(
+        close,
+        f"layer,\n{depth:g} mm",
+        (float(np.sqrt(on_pipe**2 - height**2)), height),
+        (x + 5.0, y - 3.0),
+    )
+    write(close, x - 1.2, y - 6.6, "metal", on=CUT)
+    arrow(close, (x, y), (x - 0.72 * reach, y - 0.69 * reach), width=THIN, size=6)
+    write(close, x - 1.3, y - 1.3, f"{reach:g} mm", on=CUT)
     return fig
 
 

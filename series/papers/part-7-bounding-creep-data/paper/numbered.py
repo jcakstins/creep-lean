@@ -50,6 +50,22 @@ DECLARED = (
         standing="new",
     ),
     Result("gap", "Proposition", "How the gap is computed", ("K3", "K6", "K4", "J2", "J3", "J5")),
+    Result("weak-form", "Proposition", "From equilibrium to the weak form", ("N1",)),
+    Result(
+        "body",
+        "Theorem",
+        "One run bounds every material, without a mesh",
+        ("N2", "N3"),
+        standing="new",
+    ),
+    Result(
+        "weak-damage",
+        "Corollary",
+        "The weak form of creep damage and its bound",
+        ("N4",),
+        standing="new",
+    ),
+    Result("yield", "Theorem", "The bound covers metal that yields", ("M2", "M3"), standing="new"),
     Result(
         "tube",
         "Proposition",
@@ -58,6 +74,7 @@ DECLARED = (
     ),
     Result("life", "Corollary", "What a life claim and a test can say", ("F1", "F2", "F3")),
     Result("held", "Proposition", "A bar held at a fixed length", ("L1", "L2", "L3")),
+    Result("layer", "Proposition", "What a layer does to a wall", ("O1", "O2", "O3")),
 )
 
 

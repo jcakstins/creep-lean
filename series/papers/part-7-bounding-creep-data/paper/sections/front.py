@@ -5,12 +5,12 @@ from __future__ import annotations
 import tabard as tb
 from paperkit import SERIES, Context, text
 
-from facts import facts, percent, span
+from facts import BENDS, STRAIGHT, facts, percent, span
 
 TITLE = "When is bounding creep data safe?"
 SUBTITLE = (
     "Bounds on the creep strain and the creep damage of every material in a scatter band, proved "
-    "for any finite element model, with an application to carburised Type 316H steel"
+    "for any body and any finite element model, with an application to carburised Type 316H steel"
 )
 DATE = "26 December 2026"
 AUTHORS = "**Janis Cakstins**"
@@ -23,6 +23,7 @@ STATUS = (
 def section(paper: Context) -> list:
     assert all(statement.proved for statement in paper.sources.statements.values())
     f = facts(paper)
+    low, high = 100 * min(f.shares_that_matter[BENDS]), 100 * max(f.shares_that_matter[STRAIGHT])
     return [
         tb.note(
             "**Produced with AI.** Claude, an AI model made by Anthropic, wrote the proofs, the "
@@ -44,15 +45,22 @@ def section(paper: Context) -> list:
             "each integration point that says how far that run is from the band. It bounds a",
             "displacement, a mean strain or the mean creep damage of a region for every material",
             "in the band, in any finite element model with small strains, linear elasticity and",
-            "von Mises creep. All theorems are proved in Lean. The bound is computed for a",
-            "section, a plate with a hole and a steam pipe with a branch. It is checked with the",
-            "finite element program CalculiX, and the error of the mesh is measured. The band",
-            "itself is compared with published tests of tubes and of relaxation. As an application",
+            "von Mises creep. We derive it from equilibrium by the weak form, for a body without a",
+            "mesh, put creep damage into a weak form of its own, and show that the bound also",
+            "covers metal that yields. All theorems are proved in Lean. The bound is computed for",
+            "a section, a plate with a hole and a steam pipe with a branch, checked with the",
+            "finite element program CalculiX, and the error of the mesh is measured. For a boiler",
+            "tube whose metal yields it is still too loose to be of use. The band itself is",
+            "compared with published tests of tubes and of relaxation. As an application",
             "we take a carburised layer on Type 316H steel whose creep rate is known from one test",
             f"only, and leave this rate open by a factor of nearly {f.layer_width}. In a wall that",
             f"can bend, the usual estimate with the fastest data then falls {span(f.wall_missed)}",
             "% short of a material in the band. The bound is at most",
-            f"{percent(max(f.wall_excess))} % above such a material.",
+            f"{percent(max(f.wall_excess))} % above such a material. Last, we ask from which share",
+            "of the area such a layer matters. By a rule that we prove, and published tests of",
+            "carburised bars, it changes the creep of the metal below by 10 % once it takes",
+            f"between {low:.1f} and {high:.1f} % of the area. The layer itself, which breaks at a",
+            "smaller strain, is damaged more than plain metal at any small share.",
         ),
         text(
             "**Keywords:** creep; scatter; bounds; finite elements; creep damage; ductility",

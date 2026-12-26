@@ -37,7 +37,10 @@ can be read and rerun, and computed. Where published tests exist, it is compared
 | Any finite element model has a redistribution matrix | I | `one_displacement.py` | a solid of six tetrahedra | |
 | One run bounds every material, in any structure | J | `one_run.py` | a section, a plate with a hole and a steam pipe with a branch | none yet |
 | The same for any finite element model: Hooke's law, any mesh, von Mises creep | K | `one_run.py`, Hooke's law only | the plate and the pipe, also run by CalculiX | none yet |
-| One run bounds the creep damage of every material | J4, K6, M | `one_run.py` | the section, the pipe and a carburised wall | none yet |
+| One run bounds the creep damage of every material | J4, K6, M1 | `one_run.py` | the section, the pipe and a carburised wall | none yet |
+| From equilibrium to the weak form of damage and its bound, for a body without a mesh | N | `weak_form.py` | none, a mesh is always used | |
+| The bound covers metal that also yields | M2, M3 | none, an inequality | a bar by hand, materials that yield, a boiler tube also run by CalculiX | none yet |
+| When a carburised layer matters: a rule for its share of the area | O | `layer.py` | walls and a boiler tube with a branch | one creep test of a bar with a layer |
 | The stress of a bar held at a fixed length, with delayed elastic strain | L | `held_bar.py` | made-up materials, and the known solution for Norton creep | 15 relaxation runs of a steel |
 | Life, competing mechanisms and rejection by a test | F | none, no equation | | tubes of two alloys |
 
@@ -307,6 +310,90 @@ factor of 2 either way, which is our assumption. The wall is 3 mm thick with a l
 
 **Evidence.** Computed in `paper/study.py`. The bound is an instance of J4 and M1. R5 itself was not available.
 
+### 9. From equilibrium to the weak form of damage
+
+The same theorem without a mesh, from the equations of a body. Balance at each point, $\nabla\cdot\sigma + f = 0$, is
+multiplied by a test displacement $v$ and integrated, which gives the weak form
+
+```math
+\int_\Omega \sigma : \varepsilon(v)\,dV = Q(v) \quad \text{for every } v
+```
+
+Damage is put into the same form with a weight $w \ge 0$ in place of $v$:
+
+```math
+D_w(T) = \int_\Omega w\,\omega(T)\,dV
+       = \int_0^T\!\int_\Omega w\,\frac{\sqrt{2/3}\,\lVert\dot c\rVert}{\varepsilon_f}\,dV\,dt
+```
+
+Subtract the weak forms of a trial and of the truth: the load is gone, and with $v$ the rate of the displacement
+difference the unknown displacements are gone too. What is left is an energy balance, from which
+
+```math
+D_w(T) \le \frac{1}{k}\Big(\int_0^T\!\int_\Omega \Phi\,dV\,dt + W(\hat\rho)\Big)
+\quad \text{for every material in the band and every } w \ge 0
+```
+
+- **The energy pays for the damage.** A material can do harm only as fast as the gap supplies work.
+- **Finite elements are the same statement** with fewer test displacements and with sums over integration points. So the
+  bound holds for the body if the trial balances the load at every point, and for the model if it does so for the mesh.
+- **Metal that also yields is covered**, with the same gap. Plastic flow does at least as much work as any stress inside
+  the yield surface would (Hill 1948), so it only takes energy out of the difference. The trial must stay below the yield
+  stress of the true metal. Its hardening need not be known. A yield surface that moves on reversal is not covered.
+
+**Evidence.** Proved in Lean (N1 to N4, M2, M3).
+
+### 10. When does a carburised layer matter?
+
+Carburisation changes four properties of the steel: modulus (157 to 205 GPa), yield stress (131 to 400 MPa), creep rate
+(slower) and creep ductility (2.6 to 0.75 %).
+
+**The rule.** A layer takes the share $\varphi$ of the area of a wall under tension. At one creep rate it carries $m$ times
+the stress of the metal, and $n$ is the creep exponent. In steady creep the metal creeps, compared with a wall without a
+layer,
+
+- $(1+\varphi(m-1))^{-n}$ times as fast if the wall stays straight: the layer protects it;
+- faster by $2n(m-1)\varphi$ at the far face, for a thin layer, if the wall can bend. *No* layer can protect such a wall:
+  some metal carries at least $1-(\varphi/(1-\varphi))^2$ times the mean stress, by balance alone.
+
+All creep data enters through $n(m-1)$, and a creep test of a bar with the share $\varphi_0$ of layer that creeps $R$
+times more slowly gives it as about $\ln R/\varphi_0$. Six published tests of carburised bars give 3.9 to 12.4. (A
+seventh, with a layer of 0.034 mm, gives 56, which is not credible, and is left out.) So a layer changes the creep of the
+metal by 10 % once it takes 0.5 to 1.7 % of the area if the wall can bend, and 0.9 to 2.7 % if it stays straight.
+
+**The layer itself** takes 3.5 times the damage of the metal at one creep strain. No share is small enough for this to
+vanish.
+
+**A boiler tube with a branch** (Ø50.8 × 5.38 mm and Ø38.1 × 4.06 mm, 12.9 MPa, 550 °C, 250 000 hours, in 12 659
+tetrahedra), with a layer of 0.25 mm outside, 5 to 7 % of the area. Mean creep damage with the usual creep rates, if only
+one property of the layer changed:
+
+| Changed | Layer, flank of the branch | Metal, edge of the bores |
+|---|---|---|
+| nothing | 0.0031 | 0.0078 |
+| modulus | 0.0053 | 0.0077 |
+| yield stress | 0.0037 | 0.0078 |
+| creep rate | 0.00023 | 0.0078 |
+| ductility | 0.0108 | 0.0078 |
+| all four | 0.0069 | 0.0076 |
+| all four, in a model without yield | 0.0065 | 0.043 |
+
+- **Thin layers are the critical ones.** Up to about 0.22 mm, 4.6 % of the area, the layer at the flank is the most
+  damaged place of the tube. For deeper layers it is the edge of the bores.
+- **The damage is small.** Steady pressure alone does not crack this tube. Thermal stress, start-ups and welds are not in
+  the model.
+- **The proved bound is of no use for this tube yet.** With any creep rate in the band the worst material found has a
+  damage of 0.045 in the layer and 0.017 at the bores. The bound is 0.98 and 0.40, and it needs metal that yields at 134
+  and 221 MPa, while this metal yields at 131 MPa. The damage is small, and the trial must first pay for its plastic
+  strain. The next step is a search for a trial that stays below the yield stress.
+
+- **CalculiX agrees.** Plastic strain at the bores 0.1042 % against 0.1039 % here. Without yield, with the error of its
+  time steps removed, both damages agree within 0.1 %. On a mesh with twice the elements the damage of the layer is 2 %
+  higher and that at the bores 0.1 %.
+
+**Evidence.** Proved in Lean (O1 to O3). Computed in `paper/study.py` and `paper/tube.py`. Tests: Eaton-Mckay et al. (2022),
+*Journal of Nuclear Materials* 558, 153329, and the hollow bar of the thesis, in `numerics/src/part7/carburised_bars.py`.
+
 ## Limits
 
 - **The bound of result 6 is for the finite element model**, not for the body that the mesh stands for: the error of
@@ -316,8 +403,8 @@ factor of 2 either way, which is our assumption. The wall is 3 mm thick with a l
 - **It bounds displacements, and means of strain and of damage over a region**, not the stress, nor a value at a
   point. The hydrostatic stress is not limited by the band, so the ductility must be the lowest over the stress states
   that are possible.
-- **A plastic strain must be the same in all materials.** Cycles with plastic strain that depends on the creep
-  before it, as in Part V, are not covered.
+- **A yield surface that moves when the load reverses is not covered**, so neither are the cycles of Part V. Metal that
+  yields with a fixed or growing yield surface is (M3).
 - **The gap is a maximum found by a search**, accurate to rounding but not itself checked in Lean.
 - **Stress is not bounded usefully.** The two runs also bound the stress (B3), but far too widely: in the beam under
   steady load they allow -17 to 19 where the materials computed gave 0.98 to 1.18. Damage that depends on
@@ -374,8 +461,8 @@ Nothing in this section is proved.
 |---|---|
 | [`part-7-bounding-creep-data.pdf`](part-7-bounding-creep-data.pdf) | The paper |
 | `lean/` | Definitions, theorems and proofs: the Lean library `Part7` |
-| `numerics/` | The Python package `part7` in `src/`, its unit tests in `tests/`, the derivations by computer algebra in `symbolic/` and the mesh of the pipe in `mesh/` |
-| `paper/` | The text in `sections/`, the numerical study `study.py` with its `results.json`, the runs of the pipe `pipe.py` with their `pipe.json`, and `paper.py`, which typesets the paper |
+| `numerics/` | The Python package `part7` in `src/`, its unit tests in `tests/`, the derivations by computer algebra in `symbolic/` and the meshes of the pipe and the boiler tube in `mesh/` |
+| `paper/` | The text in `sections/`, the numerical study `study.py` with its `results.json`, the runs of the pipe and the boiler tube, `pipe.py` and `tube.py`, with their `pipe.json` and `tube.json`, and `paper.py`, which typesets the paper |
 | `statements.md` | Every numbered statement as Lean has it (generated) |
 | `paper.toml` | Title, question and status |
 
