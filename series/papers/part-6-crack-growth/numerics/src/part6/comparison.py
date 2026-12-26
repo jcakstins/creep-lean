@@ -13,7 +13,7 @@ from numpy.typing import NDArray
 
 from part2 import precarburised_tests
 
-from .growth import COMMON_LAW, Zone, depth_after, load_bound
+from .growth import COMMON_LAW, Zone, depth_after, load_bound, load_per_ductility
 
 Array = NDArray[np.float64]
 
@@ -126,6 +126,34 @@ def predict(
             for load, edge in zip(loads(data), data.layer, strict=True)
         ]
     )
+
+
+def past_layer(data: Tests) -> NDArray[np.bool_]:
+    """The tests in which the deepest crack has gone through the layer."""
+    return data.deepest > data.layer
+
+
+def implied_ductility(data: Tests, spacing: float, layer: float = LAYER_DUCTILITY) -> Array:
+    """The mean ductility of the bulk that each crack past the layer has crossed. It is the
+    unknown of G9 here: the growth load and the depth are measured. In the layer the ductility
+    counts divided by `STRESS_RATIO**q`, because the stress is higher there."""
+    in_layer = layer / STRESS_RATIO**COMMON_LAW.exponent
+    chosen = past_layer(data)
+    return np.array(
+        [
+            (load - in_layer * load_per_ductility(FIRST_DEPTH, edge, CREEP_EXPONENT, spacing))
+            / load_per_ductility(edge, depth, CREEP_EXPONENT, spacing)
+            for load, edge, depth in zip(
+                loads(data)[chosen], data.layer[chosen], data.deepest[chosen], strict=True
+            )
+        ]
+    )
+
+
+def trend(x: Array, y: Array) -> dict[str, float]:
+    """The power of `x` that `y` follows best, with its standard error."""
+    _, beta, error = _residual(np.column_stack([np.ones_like(x), np.log(x)]), np.log(y))
+    return {"power": float(beta[1]), "error": float(error[1])}
 
 
 def against(prediction: Array, depth: Array) -> dict[str, float]:

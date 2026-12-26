@@ -83,6 +83,27 @@ def depth_after(
     return a
 
 
+def load_per_ductility(
+    start: float,
+    end: float,
+    n: float,
+    spacing: float = math.inf,
+    law: GrowthLaw = COMMON_LAW,
+) -> float:
+    """Growth load from `start` to `end` in material of ductility one. The growth load is in
+    proportion to the ductility, and adds over the depths that are passed (statement G9)."""
+    q = law.exponent
+    turn = crowded_length(spacing, n) / shallow_factor(n)  # where the neighbours take over
+
+    def up_to(depth: float) -> float:
+        alone = min(depth, turn) ** (1 - q) / (1 - q) / law.per_load(shallow_factor(n), 1.0)
+        if depth <= turn:
+            return alone
+        return alone + (depth - turn) / law.per_load(crowded_length(spacing, n), 1.0)
+
+    return up_to(end) - up_to(start)
+
+
 def growth_load(power: np.ndarray, hours: np.ndarray, q: float) -> float:
     """Growth load of a history given by its mean creep power over each step."""
     return float(np.sum(power**q * np.diff(hours)))

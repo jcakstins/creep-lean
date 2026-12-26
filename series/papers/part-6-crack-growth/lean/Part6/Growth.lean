@@ -24,6 +24,11 @@ passes any depth at a finite growth load if the growth function stays above a po
 (`G6`), and stops only if the growth function falls to zero (`G7`). An error in the driving length
 changes the growth load of a crack by no more than its power `q` (`G8`).
 
+The ductility is a variable of the model. The growth load of a crack is a weighted sum of the
+ductility over the depths it has passed (`G9`), so one mean value stands for any profile (`G9a`).
+The ductility may also change with stress, creep rate and time: a lower bound on it gives an upper
+bound on the depth (`G10`).
+
 The growth function may have steps, as at the edge of a layer (`IsGrowthProfile`). At a step it has
 the value of the material ahead of the crack.
 
@@ -65,6 +70,11 @@ theorem growth_law_separates {D q σ r : ℝ} {R εf : ℝ → ℝ} {a : ℝ} (h
   unfold growthFunction
   rw [Real.mul_rpow (mul_nonneg hσ hr) hR]
   ring
+
+/-- `G0` for a given creep power. -/
+theorem growth_law_separates' {D q p : ℝ} {R εf : ℝ → ℝ} {a : ℝ} (hp : 0 ≤ p) (hR : 0 ≤ R a) :
+    D * (p * R a) ^ q / εf a = growthFunction D q R εf a * p ^ q := by
+  simpa using growth_law_separates (σ := p) (r := 1) hp zero_le_one hR
 
 section
 variable {g g₁ g₂ p p₁ p₂ a a₁ a₂ : ℝ → ℝ} {q a₀ T T₁ T₂ l u : ℝ}
@@ -153,22 +163,23 @@ theorem depth_mono (hg : IsGrowthProfile g l u) (hp0 : ∀ t ∈ Icc 0 T, 0 ≤ 
   have hτ' : τ ∈ Icc 0 T := ⟨hs.1.trans hτ.1.le, hτ.2.le.trans ht.2⟩
   exact mul_nonneg (hg.pos _ (hmem τ hτ')).le (Real.rpow_nonneg (hp0 τ hτ') q)
 
-/-- **G1 (resistance equals growth load).** At every instant the resistance of the material
-between the starting depth and the present depth equals the growth load so far:
-
-    ∫_{a₀}^{a(t)} da/g(a) = ∫₀ᵗ p^q ds.
-
-The left side has the crack and the material, the right side the history of the load. Exact, for
-any history of creep power and any number of steps in the material. -/
-theorem resistance_eq_growthLoad (hg : IsGrowthProfile g l u) (hp0 : ∀ t ∈ Icc 0 T, 0 ≤ p t)
-    (hp : IntervalIntegrable (fun s => p s ^ q) volume 0 T) (h : IsGrowth g p q a₀ T a)
-    (hmem : ∀ t ∈ Icc 0 T, a t ∈ Icc l u) {t : ℝ} (ht : t ∈ Icc 0 T) :
-    resistance g a₀ (a t) = growthLoad p q t := by
-  have h0 : (0 : ℝ) ∈ Icc 0 T := ⟨le_rfl, ht.1.trans ht.2⟩
-  have h0' : a₀ ∈ Icc l u := h.init ▸ hmem 0 h0
+/-- The resistance passed by a crack that never gets shallower is continuous in time, and grows at
+the speed `v` of the crack over the growth function. Nothing is asked about what sets the speed. -/
+theorem resistance_rate {v : ℝ → ℝ} (hg : IsGrowthProfile g l u) (h0 : a 0 = a₀)
+    (hc : ContinuousOn a (Icc 0 T)) (hv : ∀ t ∈ Ioo 0 T, HasDerivWithinAt a (v t) (Ici t) t)
+    (hv0 : ∀ t ∈ Ioo 0 T, 0 ≤ v t) (hmem : ∀ t ∈ Icc 0 T, a t ∈ Icc l u) (hT : 0 ≤ T) :
+    ContinuousOn (fun s => resistance g a₀ (a s)) (Icc 0 T) ∧
+      ∀ s ∈ Ioo 0 T,
+        HasDerivWithinAt (fun s => resistance g a₀ (a s)) ((g (a s))⁻¹ * v s) (Ioi s) s := by
+  have h0' : a₀ ∈ Icc l u := h0 ▸ hmem 0 ⟨le_rfl, hT⟩
   have hlu : l ≤ u := h0'.1.trans h0'.2
-  have hmono := depth_mono hg hp0 h hmem
-  have hsub : Icc 0 t ⊆ Icc 0 T := Icc_subset_Icc_right ht.2
+  have hmono : ∀ s ∈ Icc 0 T, ∀ t ∈ Icc 0 T, s ≤ t → a s ≤ a t := by
+    intro s hs t ht hst
+    exact Part1.comparison_open (u := fun _ => a s) (v := a) (a := s) (b := t) (u' := fun _ => 0)
+      (v' := v) continuousOn_const (fun _ _ => (hasDerivWithinAt_const _ _ _))
+      (hc.mono (Icc_subset_Icc hs.1 ht.2))
+      (fun τ hτ => hv τ ⟨hs.1.trans_lt hτ.1, hτ.2.trans_le ht.2⟩) le_rfl
+      (fun τ hτ _ => hv0 τ ⟨hs.1.trans_lt hτ.1, hτ.2.trans_le ht.2⟩) t ⟨hst, le_rfl⟩
   -- the resistance is continuous in the depth and has the derivative `1/g` on the deeper side
   have hFc : ContinuousOn (fun y => ∫ s in a₀..y, (g s)⁻¹) (Icc l u) := by
     have := continuousOn_primitive_interval' hg.finite (by rwa [uIcc_of_le hlu])
@@ -183,25 +194,36 @@ theorem resistance_eq_growthLoad (hg : IsGrowthProfile g l u) (hp0 : ∀ t ∈ I
     have := (intervalIntegrable_iff_integrableOn_Icc_of_le hy.2).1
       (hg.integrable hy ⟨hlu, le_rfl⟩)
     exact this.aestronglyMeasurable
-  have hcont : ContinuousOn (fun s => ∫ x in a₀..a s, (g x)⁻¹) (Icc 0 t) :=
-    hFc.comp (h.cont.mono hsub) fun s hs => hmem s (hsub hs)
-  have hderiv : ∀ s ∈ Ioo 0 t,
-      HasDerivWithinAt (fun s => ∫ x in a₀..a s, (g x)⁻¹) (p s ^ q) (Ioi s) s := by
-    intro s hs
-    have hsT : s ∈ Ioo 0 T := ⟨hs.1, hs.2.trans_le ht.2⟩
-    have hsI : s ∈ Icc 0 T := ⟨hsT.1.le, hsT.2.le⟩
-    have hmaps : MapsTo a (Icc s T) (Icc (a s) u) := fun τ hτ =>
-      ⟨hmono hsI ⟨hsT.1.le.trans hτ.1, hτ.2⟩ hτ.1, (hmem τ ⟨hsT.1.le.trans hτ.1, hτ.2⟩).2⟩
-    have hd := (hF (a s) (hmem s hsI)).comp s ((h.deriv s hsT).mono Icc_subset_Ici_self) hmaps
-    have hval : (g (a s))⁻¹ * (g (a s) * p s ^ q) = p s ^ q :=
-      inv_mul_cancel_left₀ (hg.pos _ (hmem s hsI)).ne' _
-    rw [hval] at hd
-    exact hd.mono_of_mem_nhdsWithin (Icc_mem_nhdsGT_of_mem ⟨le_rfl, hsT.2⟩)
+  refine ⟨hFc.comp hc hmem, fun s hs => ?_⟩
+  have hsI : s ∈ Icc 0 T := ⟨hs.1.le, hs.2.le⟩
+  have hmaps : MapsTo a (Icc s T) (Icc (a s) u) := fun τ hτ =>
+    have hτ' : τ ∈ Icc 0 T := ⟨hs.1.le.trans hτ.1, hτ.2⟩
+    ⟨hmono s hsI τ hτ' hτ.1, (hmem τ hτ').2⟩
+  have hd := (hF (a s) (hmem s hsI)).comp s ((hv s hs).mono Icc_subset_Ici_self) hmaps
+  exact hd.mono_of_mem_nhdsWithin (Icc_mem_nhdsGT_of_mem ⟨le_rfl, hs.2⟩)
+
+/-- **G1 (resistance equals growth load).** At every instant the resistance of the material
+between the starting depth and the present depth equals the growth load so far:
+
+    ∫_{a₀}^{a(t)} da/g(a) = ∫₀ᵗ p^q ds.
+
+The left side has the crack and the material, the right side the history of the load. Exact, for
+any history of creep power and any number of steps in the material. -/
+theorem resistance_eq_growthLoad (hg : IsGrowthProfile g l u) (hp0 : ∀ t ∈ Icc 0 T, 0 ≤ p t)
+    (hp : IntervalIntegrable (fun s => p s ^ q) volume 0 T) (h : IsGrowth g p q a₀ T a)
+    (hmem : ∀ t ∈ Icc 0 T, a t ∈ Icc l u) {t : ℝ} (ht : t ∈ Icc 0 T) :
+    resistance g a₀ (a t) = growthLoad p q t := by
+  have hsub : Icc 0 t ⊆ Icc 0 T := Icc_subset_Icc_right ht.2
+  obtain ⟨hcont, hderiv⟩ := resistance_rate hg h.init h.cont h.deriv
+    (fun s hs => mul_nonneg (hg.pos _ (hmem s ⟨hs.1.le, hs.2.le⟩)).le
+      (Real.rpow_nonneg (hp0 s ⟨hs.1.le, hs.2.le⟩) q)) hmem (ht.1.trans ht.2)
   have hint : IntervalIntegrable (fun s => p s ^ q) volume 0 t :=
     hp.mono_set (by rw [uIcc_of_le ht.1, uIcc_of_le (ht.1.trans ht.2)]; exact hsub)
-  have hftc := integral_eq_sub_of_hasDeriv_right_of_le ht.1 hcont hderiv hint
-  unfold growthLoad resistance
-  rw [hftc, h.init, integral_same, sub_zero]
+  have hftc := integral_eq_sub_of_hasDeriv_right_of_le ht.1 (hcont.mono hsub)
+    (fun s hs => (hderiv s ⟨hs.1, hs.2.trans_le ht.2⟩).congr_deriv
+      (inv_mul_cancel_left₀ (hg.pos _ (hmem s (hsub ⟨hs.1.le, hs.2.le⟩))).ne' _)) hint
+  rw [growthLoad, hftc]
+  simp [h.init, resistance]
 
 /-- **G2 (the depth depends on the history only through the growth load).** Two cracks of the
 same starting depth in the same material, under any two histories: the first is no deeper than
@@ -298,6 +320,90 @@ theorem resistance_within {R R' εf : ℝ → ℝ} {D c x y : ℝ} (hxy : x ≤ 
   refine ⟨?_, key R' R hR' hR hge hg' hg⟩
   rw [div_le_iff₀ hcq, mul_comm]
   exact key R R' hR hR' hle hg hg'
+
+/-- **G9 (the ductility enters the life linearly).** The growth load that takes a crack from the
+depth `x` to `y` is the sum of the ductility over the depths passed, each with the weight
+`1/R^q` that the geometry gives it:
+
+    ∫ da/g(a) = (1/D)·∫ ε_f/R^q da.
+
+Any profile of ductility is allowed. A ductility that is `c` times higher everywhere needs `c`
+times the growth load. -/
+theorem resistance_ductility (D q : ℝ) (R εf : ℝ → ℝ) (x y : ℝ) :
+    resistance (growthFunction D q R εf) x y = D⁻¹ * ∫ s in x..y, εf s * (R s ^ q)⁻¹ := by
+  unfold resistance growthFunction
+  rw [← intervalIntegral.integral_const_mul]
+  congr 1 with s
+  rw [inv_div, div_eq_mul_inv, mul_inv]
+  ring
+
+/-- **Mean ductility** between the depths `x` and `y`, with the weight `1/R^q` of `G9`. -/
+noncomputable def meanDuctility (q : ℝ) (R εf : ℝ → ℝ) (x y : ℝ) : ℝ :=
+  (∫ s in x..y, εf s * (R s ^ q)⁻¹) / ∫ s in x..y, (R s ^ q)⁻¹
+
+/-- **G9a (one number stands for the profile).** A profile of ductility needs the same growth load
+as uniform material of its mean ductility, which lies between the least and the greatest value of
+the profile. Read backwards: a crack found at a known depth after a known growth load gives the
+mean ductility of the material that it has passed. -/
+theorem resistance_meanDuctility {R εf : ℝ → ℝ} {D lo hi x y : ℝ} (hxy : x < y)
+    (hR : ∀ s ∈ Icc x y, 0 < R s) (hw : IntervalIntegrable (fun s => (R s ^ q)⁻¹) volume x y)
+    (hε : IntervalIntegrable (fun s => εf s * (R s ^ q)⁻¹) volume x y)
+    (hlo : ∀ s ∈ Icc x y, lo ≤ εf s) (hhi : ∀ s ∈ Icc x y, εf s ≤ hi) :
+    resistance (growthFunction D q R εf) x y
+        = resistance (growthFunction D q R fun _ => meanDuctility q R εf x y) x y ∧
+      lo ≤ meanDuctility q R εf x y ∧ meanDuctility q R εf x y ≤ hi := by
+  have hpos : ∀ s ∈ Icc x y, 0 < (R s ^ q)⁻¹ := fun s hs =>
+    inv_pos.mpr (Real.rpow_pos_of_pos (hR s hs) q)
+  have hW : 0 < ∫ s in x..y, (R s ^ q)⁻¹ :=
+    intervalIntegral_pos_of_pos_on hw (fun s hs => hpos s ⟨hs.1.le, hs.2.le⟩) hxy
+  refine ⟨?_, ?_, ?_⟩
+  · rw [resistance_ductility, resistance_ductility, intervalIntegral.integral_const_mul,
+      meanDuctility, div_mul_cancel₀ _ hW.ne']
+  · rw [meanDuctility, le_div_iff₀ hW, ← intervalIntegral.integral_const_mul]
+    exact integral_mono_on hxy.le (hw.const_mul lo) hε
+      fun s hs => mul_le_mul_of_nonneg_right (hlo s hs) (hpos s hs).le
+  · rw [meanDuctility, div_le_iff₀ hW, ← intervalIntegral.integral_const_mul]
+    exact integral_mono_on hxy.le hε (hw.const_mul hi)
+      fun s hs => mul_le_mul_of_nonneg_right (hhi s hs) (hpos s hs).le
+
+/-- **G10 (a lower bound on the ductility is safe).** The ductility `ε(t)` that the tip meets may
+change with depth, stress, creep rate and time in any way. If it is never below the value `e` that a
+fixed profile has at the depth of the tip, the crack is at no time deeper than the crack `b` in
+material of that profile. -/
+theorem depth_le_of_ductility_ge {R e ε b : ℝ → ℝ} {D : ℝ} (hD : 0 ≤ D)
+    (hR : ∀ x ∈ Icc l u, 0 ≤ R x) (he : ∀ x ∈ Icc l u, 0 < e x)
+    (hg : IsGrowthProfile (growthFunction D q R e) l u) (hp0 : ∀ t ∈ Icc 0 T, 0 ≤ p t)
+    (hp : IntervalIntegrable (fun s => p s ^ q) volume 0 T) (h0 : a 0 = a₀)
+    (hc : ContinuousOn a (Icc 0 T))
+    (ha : ∀ t ∈ Ioo 0 T, HasDerivWithinAt a (D * (p t * R (a t)) ^ q / ε t) (Ici t) t)
+    (hε : ∀ t ∈ Ioo 0 T, e (a t) ≤ ε t) (hma : ∀ t ∈ Icc 0 T, a t ∈ Icc l u)
+    (hb : IsGrowth (growthFunction D q R e) p q a₀ T b) (hmb : ∀ t ∈ Icc 0 T, b t ∈ Icc l u)
+    {t : ℝ} (ht : t ∈ Icc 0 T) : a t ≤ b t := by
+  have hT : 0 ≤ T := ht.1.trans ht.2
+  have hsub : Icc 0 t ⊆ Icc 0 T := Icc_subset_Icc_right ht.2
+  have hv0 : ∀ s ∈ Ioo 0 T, 0 ≤ D * (p s * R (a s)) ^ q / ε s := fun s hs => by
+    have hs' : s ∈ Icc 0 T := ⟨hs.1.le, hs.2.le⟩
+    exact div_nonneg (mul_nonneg hD (Real.rpow_nonneg
+      (mul_nonneg (hp0 s hs') (hR _ (hma s hs'))) q)) ((he _ (hma s hs')).le.trans (hε s hs))
+  obtain ⟨hcont, hderiv⟩ := resistance_rate hg h0 hc ha hv0 hma hT
+  have hint : IntegrableOn (fun s => p s ^ q) (Icc 0 t) := by
+    rw [← intervalIntegrable_iff_integrableOn_Icc_of_le ht.1]
+    exact hp.mono_set (by rw [uIcc_of_le ht.1, uIcc_of_le hT]; exact hsub)
+  have hle := sub_le_integral_of_hasDeriv_right_of_le ht.1 (hcont.mono hsub)
+    (fun s hs => hderiv s ⟨hs.1, hs.2.trans_le ht.2⟩) hint (fun s hs => ?_)
+  · have h1 : resistance (growthFunction D q R e) a₀ (a 0) = 0 := by simp [h0, resistance]
+    rw [h1, sub_zero] at hle
+    by_contra hlt
+    have h2 := resistance_lt hg (h0 ▸ hma 0 ⟨le_rfl, hT⟩) (hmb t ht) (hma t ht) (not_le.mp hlt)
+    rw [resistance_eq_growthLoad hg hp0 hp hb hmb ht] at h2
+    exact absurd hle (not_le.mpr h2)
+  · have hsT : s ∈ Ioo 0 T := ⟨hs.1, hs.2.trans_le ht.2⟩
+    have hs' : s ∈ Icc 0 T := ⟨hsT.1.le, hsT.2.le⟩
+    have hgpos := hg.pos _ (hma s hs')
+    have hpq := Real.rpow_nonneg (hp0 s hs') q
+    rw [inv_mul_le_iff₀ hgpos, ← growth_law_separates' (hp0 s hs') (hR _ (hma s hs'))]
+    exact div_le_div_of_nonneg_left (mul_nonneg hD (Real.rpow_nonneg
+      (mul_nonneg (hp0 s hs') (hR _ (hma s hs'))) q)) (he _ (hma s hs')) (hε s hsT)
 
 /-- **G4 (a growth function that rises with depth gives a depth that curves up).** Take the
 depth `b` as a function of the growth load `Λ`, so that `db/dΛ = g(b)`. If `g` does not fall

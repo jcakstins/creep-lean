@@ -5,7 +5,7 @@ and regenerate. Each entry is the statement's description and its exact Lean
 signature. Definitions that are not in this paper's `lean/` folder come from the
 earlier parts.
 
-38 of 38 numbered statements are machine-checked.
+41 of 41 numbered statements are machine-checked.
 
 ## `lean/Part6/Dwell.lean`
 
@@ -476,6 +476,58 @@ theorem resistance_within {R R' εf : ℝ → ℝ} {D c x y : ℝ} (hxy : x ≤ 
     resistance (growthFunction D q R' εf) x y / c ^ q ≤ resistance (growthFunction D q R εf) x y ∧
       resistance (growthFunction D q R εf) x y
         ≤ c ^ q * resistance (growthFunction D q R' εf) x y
+```
+
+### G9: `resistance_ductility` (proved)
+
+**G9 (the ductility enters the life linearly).** The growth load that takes a crack from the
+depth `x` to `y` is the sum of the ductility over the depths passed, each with the weight
+`1/R^q` that the geometry gives it:
+
+    ∫ da/g(a) = (1/D)·∫ ε_f/R^q da.
+
+Any profile of ductility is allowed. A ductility that is `c` times higher everywhere needs `c`
+times the growth load.
+
+```lean
+theorem resistance_ductility (D q : ℝ) (R εf : ℝ → ℝ) (x y : ℝ) :
+    resistance (growthFunction D q R εf) x y = D⁻¹ * ∫ s in x..y, εf s * (R s ^ q)⁻¹
+```
+
+### G9a: `resistance_meanDuctility` (proved)
+
+**G9a (one number stands for the profile).** A profile of ductility needs the same growth load
+as uniform material of its mean ductility, which lies between the least and the greatest value of
+the profile. Read backwards: a crack found at a known depth after a known growth load gives the
+mean ductility of the material that it has passed.
+
+```lean
+theorem resistance_meanDuctility {R εf : ℝ → ℝ} {D lo hi x y : ℝ} (hxy : x < y)
+    (hR : ∀ s ∈ Icc x y, 0 < R s) (hw : IntervalIntegrable (fun s => (R s ^ q)⁻¹) volume x y)
+    (hε : IntervalIntegrable (fun s => εf s * (R s ^ q)⁻¹) volume x y)
+    (hlo : ∀ s ∈ Icc x y, lo ≤ εf s) (hhi : ∀ s ∈ Icc x y, εf s ≤ hi) :
+    resistance (growthFunction D q R εf) x y
+        = resistance (growthFunction D q R fun _ => meanDuctility q R εf x y) x y ∧
+      lo ≤ meanDuctility q R εf x y ∧ meanDuctility q R εf x y ≤ hi
+```
+
+### G10: `depth_le_of_ductility_ge` (proved)
+
+**G10 (a lower bound on the ductility is safe).** The ductility `ε(t)` that the tip meets may
+change with depth, stress, creep rate and time in any way. If it is never below the value `e` that a
+fixed profile has at the depth of the tip, the crack is at no time deeper than the crack `b` in
+material of that profile.
+
+```lean
+theorem depth_le_of_ductility_ge {R e ε b : ℝ → ℝ} {D : ℝ} (hD : 0 ≤ D)
+    (hR : ∀ x ∈ Icc l u, 0 ≤ R x) (he : ∀ x ∈ Icc l u, 0 < e x)
+    (hg : IsGrowthProfile (growthFunction D q R e) l u) (hp0 : ∀ t ∈ Icc 0 T, 0 ≤ p t)
+    (hp : IntervalIntegrable (fun s => p s ^ q) volume 0 T) (h0 : a 0 = a₀)
+    (hc : ContinuousOn a (Icc 0 T))
+    (ha : ∀ t ∈ Ioo 0 T, HasDerivWithinAt a (D * (p t * R (a t)) ^ q / ε t) (Ici t) t)
+    (hε : ∀ t ∈ Ioo 0 T, e (a t) ≤ ε t) (hma : ∀ t ∈ Icc 0 T, a t ∈ Icc l u)
+    (hb : IsGrowth (growthFunction D q R e) p q a₀ T b) (hmb : ∀ t ∈ Icc 0 T, b t ∈ Icc l u)
+    {t : ℝ} (ht : t ∈ Icc 0 T) : a t ≤ b t
 ```
 
 ### G4: `depth_convexOn_growthLoad` (proved)

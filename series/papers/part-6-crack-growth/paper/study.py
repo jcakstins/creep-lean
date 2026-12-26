@@ -201,6 +201,28 @@ def sensitivity(data: comparison.Tests) -> dict:
     }
 
 
+def implied(data: comparison.Tests) -> dict:
+    """The bulk ductility that each crack past the layer implies, with nothing assumed for it."""
+    rate = (data.strain / data.hours)[comparison.past_layer(data)]
+    rows = []
+    for spacing in SPACINGS:
+        for layer in (0.0, LAYER_DUCTILITY, 0.05):
+            values = comparison.implied_ductility(data, spacing, layer)
+            low, median, high = np.quantile(values, (0.25, 0.5, 0.75)).tolist()
+            rows.append(
+                {
+                    "spacing": spacing,
+                    "layer": layer,
+                    "values": values.tolist(),
+                    "median": median,
+                    "quartiles": [low, high],
+                    "least": float(values.min()),
+                    "trend": comparison.trend(rate, values),
+                }
+            )
+    return {"rate": rate.tolist(), "rows": rows}
+
+
 def interrupted_tests() -> dict:
     data = comparison.tests()
     single = comparison.predict(data, math.inf)
@@ -208,7 +230,8 @@ def interrupted_tests() -> dict:
     lower_shelf = type_316h.MEAN_LOWER_SHELF
     return {
         "count": len(data.strain),
-        "past_layer": int((data.deepest > data.layer).sum()),
+        "past_layer": int(comparison.past_layer(data).sum()),
+        "implied": implied(data),
         "loads": comparison.loads(data).tolist(),
         "thick": data.thick.tolist(),
         "deepest": data.deepest.tolist(),

@@ -72,6 +72,14 @@ for name, part, bracket in (
 error = (D * (c * R) ** q / eps) / (D * R**q / eps)
 check("G8 error in the driving length", sp.expand_power_base(error, force=True) - c**q)
 
+# G9: the growth load of a step in depth is linear in the ductility. G10: with a ductility above the
+# bound eps by the amount delta, the resistance of the bound is passed at p^q eps/(eps + delta)
+p = sp.symbols("p", positive=True)
+step = 1 / (D * R**q / eps)
+check("G9 linear in the ductility", step - eps * R ** (-q) / D)
+speed = D * p**q * R**q / (eps + gap)
+check("G10 resistance passed", step * speed - p**q * (1 - gap / (eps + gap)))
+
 # Primary creep, strain ~ t^m: the growth load is T^(mq + 1 - q) times this, and the bound of W1 is
 # T^(mq + 1 - q), so this is their ratio
 primary = m**q / (m * q + 1 - q)

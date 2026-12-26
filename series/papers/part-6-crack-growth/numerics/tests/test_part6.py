@@ -21,6 +21,7 @@ from part6.growth import (
     driving_length,
     growth_load,
     load_bound,
+    load_per_ductility,
     shallow_factor,
 )
 
@@ -77,6 +78,42 @@ def test_depth_agrees_with_integration(spacing: float) -> None:
 
     run = solve_ivp(growth, (0, 3), [0.02], rtol=1e-8, atol=1e-10, max_step=1e-3)
     assert depth_after(3, 0.02, zones, N, spacing) == pytest.approx(run.y[0, -1], rel=1e-3)
+
+
+@pytest.mark.parametrize("spacing", [0.4, math.inf])
+def test_one_mean_ductility_stands_for_a_graded_profile(spacing: float) -> None:
+    law, start, end = GrowthLaw(), 0.02, 0.5
+
+    def ductility(a: float) -> float:
+        return 0.01 + 0.4 * a**2
+
+    def weight(a: float) -> float:
+        return 1 / law.per_load(driving_length(a, N, spacing), 1.0)
+
+    turn = [crowded_length(spacing, N) / shallow_factor(N)] if spacing < 1 else None
+    load = quad(lambda a: ductility(a) * weight(a), start, end, points=turn)[0]
+    mean = load / load_per_ductility(start, end, N, spacing)
+    assert ductility(start) < mean < ductility(end)
+    assert depth_after(load, start, [Zone(math.inf, mean)], N, spacing) == pytest.approx(end)
+
+
+@pytest.mark.parametrize("spacing", [0.4, math.inf])
+@pytest.mark.parametrize("rate_power", [-0.3, 0.3])
+def test_a_lower_bound_on_the_ductility_is_safe(spacing: float, rate_power: float) -> None:
+    """The ductility changes with depth, time and creep rate, and never falls below 5 %."""
+    law, least = GrowthLaw(), 0.05
+
+    def power(t: float) -> float:
+        return 1.5 + math.sin(7 * t)
+
+    def growth(t: float, a: np.ndarray) -> list[float]:
+        ductility = least * (1 + a[0] + math.cos(20 * t) ** 2) + 0.02 * power(t) ** rate_power
+        return [law.per_load(driving_length(a[0], N, spacing), ductility) * power(t) ** Q]
+
+    run = solve_ivp(growth, (0, 1), [0.02], rtol=1e-9, atol=1e-11, max_step=1e-2)
+    for t, depth in zip(run.t[1::10], run.y[0, 1::10], strict=True):
+        load = quad(lambda s: power(s) ** Q, 0, t)[0]
+        assert depth < depth_after(load, 0.02, [Zone(math.inf, least)], N, spacing)
 
 
 @pytest.mark.parametrize("creep", ["with primary creep", "secondary only"])
@@ -142,6 +179,15 @@ def test_published_tests_are_all_read() -> None:
     data = comparison.tests()
     assert len(data.strain) == 23
     assert (data.deepest > data.layer).sum() == 18
+
+
+@pytest.mark.parametrize("spacing", comparison.SPACINGS)
+def test_the_implied_ductility_gives_the_measured_depth_back(spacing: float) -> None:
+    data = comparison.tests()
+    past, values = comparison.past_layer(data), comparison.implied_ductility(data, spacing)
+    for index, value in zip(np.flatnonzero(past), values, strict=True):
+        depth = comparison.predict(data, spacing, bulk=value)[index]
+        assert depth == pytest.approx(data.deepest[index])
 
 
 def test_thick_layer_cracks_lie_on_a_straight_line_that_starts_deep():
