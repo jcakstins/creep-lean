@@ -1,0 +1,279 @@
+{
+  "bounds": {
+    "exponent": 7.8240200187354505,
+    "rate at 240 MPa per hour": 8.05825238046485e-06,
+    "middle run by CalculiX": {
+      "hoop strain at the corner": {
+        "2 increments": 0.8696503566183511,
+        "4 increments": 0.8715115786085664,
+        "error removed": 0.8733728005987818
+      },
+      "hoop strain far from the branch": {
+        "2 increments": 0.07283283887159246,
+        "4 increments": 0.07285166820518979,
+        "error removed": 0.07287049753878712
+      },
+      "accumulated creep strain at the corner": {
+        "2 increments": 0.8027366679535854,
+        "4 increments": 0.8047211957954495,
+        "error removed": 0.8067057236373136
+      }
+    },
+    "rows": [
+      {
+        "factor": 1.2,
+        "quantity": "hoop strain at the corner",
+        "elastic": 0.19057660207361618,
+        "middle run": 0.8734130235036097,
+        "fast run": 0.9590430724165722,
+        "worst material found": 0.9931397568064871,
+        "bound without a search": 1.0811069089144827,
+        "bound from one run of CalculiX": 1.3119928694405412,
+        "runs of CalculiX": {
+          "all fast": 0.9550632671332844,
+          "each element fast or slow by chance": 0.8695168027374696,
+          "fast where it raises the creep at the corner": 0.981893279967407
+        }
+      },
+      {
+        "factor": 1.2,
+        "quantity": "hoop strain far from the branch",
+        "elastic": 0.058619691312521455,
+        "middle run": 0.07287098099826521,
+        "fast run": 0.0754642763412282,
+        "worst material found": 0.07578282703100041,
+        "bound without a search": 0.07805984037491635,
+        "bound from one run of CalculiX": 0.08387373646491864,
+        "runs of CalculiX": {
+          "all fast": 0.0754232364853331,
+          "each element fast or slow by chance": 0.07295595486912043,
+          "fast where it raises the creep at the corner": 0.07308337385640927
+        }
+      },
+      {
+        "factor": 1.2,
+        "quantity": "accumulated creep strain at the corner",
+        "elastic": 0.0,
+        "middle run": 0.8067470532650823,
+        "fast run": 0.8955348665185348,
+        "worst material found": 0.9300665203275721,
+        "bound without a search": 1.0827460234246293,
+        "bound from one run of CalculiX": 1.5036801400972204,
+        "runs of CalculiX": {
+          "all fast": 0.89131194590476,
+          "each element fast or slow by chance": 0.8025178968696781,
+          "fast where it raises the creep at the corner": 0.9182192206901254
+        }
+      },
+      {
+        "factor": 2.0,
+        "quantity": "hoop strain at the corner",
+        "elastic": 0.19057660207361618,
+        "middle run": 0.8734130235036097,
+        "fast run": 1.2831204855071883,
+        "worst material found": 1.4474488540333923,
+        "bound without a search": 2.076648701759778,
+        "bound from one run of CalculiX": 2.3128050136732785,
+        "runs of CalculiX": {
+          "all fast": 1.2785398423105307,
+          "each element fast or slow by chance": 0.8696551258346921,
+          "fast where it raises the creep at the corner": 1.3959668525717233
+        }
+      },
+      {
+        "factor": 2.0,
+        "quantity": "hoop strain far from the branch",
+        "elastic": 0.058619691312521455,
+        "middle run": 0.07287098099826521,
+        "fast run": 0.08570555865870078,
+        "worst material found": 0.08732011778501464,
+        "bound without a search": 0.1062128469326553,
+        "bound from one run of CalculiX": 0.1287755597509411,
+        "runs of CalculiX": {
+          "all fast": 0.08565863730728267,
+          "each element fast or slow by chance": 0.07414098620211257,
+          "fast where it raises the creep at the corner": 0.07537673729474281
+        }
+      },
+      {
+        "factor": 2.0,
+        "quantity": "accumulated creep strain at the corner",
+        "elastic": 0.0,
+        "middle run": 0.8067470532650823,
+        "fast run": 1.230797611870245,
+        "worst material found": 1.399306516842953,
+        "bound without a search": 2.5409804533158287,
+        "bound from one run of CalculiX": 4.399942641536845,
+        "runs of CalculiX": {
+          "all fast": 1.225984171597495,
+          "each element fast or slow by chance": 0.8029097254951765,
+          "fast where it raises the creep at the corner": 1.3459689915912019
+        }
+      }
+    ]
+  },
+  "search": {
+    "evaluations": 150,
+    "rows": [
+      {
+        "factor": 1.2,
+        "quantity": "hoop strain at the corner",
+        "bound": 1.036350359711602
+      },
+      {
+        "factor": 1.2,
+        "quantity": "hoop strain far from the branch",
+        "bound": 0.07757592390183175
+      },
+      {
+        "factor": 1.2,
+        "quantity": "accumulated creep strain at the corner",
+        "bound": 1.013390166584182
+      },
+      {
+        "factor": 2.0,
+        "quantity": "hoop strain at the corner",
+        "bound": 1.746093809642102
+      },
+      {
+        "factor": 2.0,
+        "quantity": "hoop strain far from the branch",
+        "bound": 0.10192317047979374
+      },
+      {
+        "factor": 2.0,
+        "quantity": "accumulated creep strain at the corner",
+        "bound": 1.9624641188294953
+      }
+    ]
+  },
+  "meshes": {
+    "by the equations of Lame": 0.05862564123998749,
+    "rows": [
+      {
+        "scale": 1.4142135623730951,
+        "elements": 2642,
+        "unknown displacements": 13911,
+        "volume": 1302196.2543584083,
+        "distance from the bore": 0.0328340568493104,
+        "elastic": {
+          "hoop strain at the corner": 0.190330414040098,
+          "hoop strain far from the branch": 0.05860925102661223
+        },
+        "middle run": {
+          "hoop strain at the corner": 0.867954048699356,
+          "hoop strain far from the branch": 0.0728637247770002,
+          "accumulated creep strain at the corner": 0.8011911809360495
+        },
+        "bounds": [
+          {
+            "factor": 1.2,
+            "quantity": "hoop strain at the corner",
+            "elastic": 0.19033041404009818,
+            "middle run": 0.8679540486993566,
+            "fast run": 0.9528540510895069,
+            "worst material found": 0.9860094292739693,
+            "bound without a search": 1.073526230406165
+          },
+          {
+            "factor": 1.2,
+            "quantity": "accumulated creep strain at the corner",
+            "elastic": 0.0,
+            "middle run": 0.8011911809360495,
+            "fast run": 0.8892321574235056,
+            "worst material found": 0.9229070920729228,
+            "bound without a search": 1.0750998494223056
+          }
+        ]
+      },
+      {
+        "scale": 1.0,
+        "elements": 5556,
+        "unknown displacements": 28448,
+        "volume": 1302171.6387567546,
+        "distance from the bore": 0.003648172006620598,
+        "elastic": {
+          "hoop strain at the corner": 0.19057660207361615,
+          "hoop strain far from the branch": 0.05861969131252143
+        },
+        "middle run": {
+          "hoop strain at the corner": 0.8734130235036103,
+          "hoop strain far from the branch": 0.07287098099826521,
+          "accumulated creep strain at the corner": 0.8067470532650823
+        },
+        "bounds": [
+          {
+            "factor": 1.2,
+            "quantity": "hoop strain at the corner",
+            "elastic": 0.19057660207361618,
+            "middle run": 0.8734130235036097,
+            "fast run": 0.9590430724165722,
+            "worst material found": 0.9931397568064871,
+            "bound without a search": 1.0811069089144827
+          },
+          {
+            "factor": 1.2,
+            "quantity": "accumulated creep strain at the corner",
+            "elastic": 0.0,
+            "middle run": 0.8067470532650823,
+            "fast run": 0.8955348665185348,
+            "worst material found": 0.9300665203275721,
+            "bound without a search": 1.0827460234246293
+          }
+        ]
+      },
+      {
+        "scale": 0.7071067811865476,
+        "elements": 13052,
+        "unknown displacements": 64154,
+        "volume": 1302165.218167425,
+        "distance from the bore": 0.001522670689709571,
+        "elastic": {
+          "hoop strain at the corner": 0.1907175994848937,
+          "hoop strain far from the branch": 0.05861801573481725
+        },
+        "middle run": {
+          "hoop strain at the corner": 0.8765654318744641,
+          "hoop strain far from the branch": 0.0728712787197659,
+          "accumulated creep strain at the corner": 0.8099019111501135
+        },
+        "bounds": [
+          {
+            "factor": 1.2,
+            "quantity": "hoop strain at the corner",
+            "elastic": 0.1907175994848937,
+            "middle run": 0.8765654318744648,
+            "fast run": 0.9627250881637266,
+            "worst material found": 0.9973726691407399,
+            "bound without a search": 1.0855606405514313
+          },
+          {
+            "factor": 1.2,
+            "quantity": "accumulated creep strain at the corner",
+            "elastic": 0.0,
+            "middle run": 0.8099019111501135,
+            "fast run": 0.8992337898619956,
+            "worst material found": 0.9343287019223714,
+            "bound without a search": 1.0872768802858108
+          }
+        ]
+      },
+      {
+        "scale": 0.5,
+        "elements": 33473,
+        "unknown displacements": 157208,
+        "volume": 1302163.15966851,
+        "distance from the bore": 0.0002848931982839531,
+        "elastic": {
+          "hoop strain at the corner": 0.19075863971020818,
+          "hoop strain far from the branch": 0.05862050803533347
+        },
+        "middle run": {
+          "hoop strain at the corner": 0.8778168127048502,
+          "hoop strain far from the branch": 0.07287203021423119,
+          "accumulated creep strain at the corner": 0.8111744693552324
+        }
+      }
+    ]
+  }
+}

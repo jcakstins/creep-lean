@@ -13,17 +13,18 @@ Rate = Callable[[np.ndarray, float, np.ndarray], np.ndarray]
 
 @dataclass(frozen=True)
 class Band:
-    """Every material that creeps between `1 / factor` and `factor` times as fast as Norton's law
-    with the given exponent."""
+    """Every material that creeps between `1 / factor` and `factor` times as fast as `middle` times
+    Norton's law with the given exponent. Factor and middle may differ from point to point."""
 
     exponent: float
-    factor: float
+    factor: float | np.ndarray
+    middle: float | np.ndarray = 1.0
 
     def mean(self, stress: np.ndarray) -> np.ndarray:
-        return np.abs(stress) ** (self.exponent - 1) * stress
+        return self.middle * np.abs(stress) ** (self.exponent - 1) * stress
 
     def slope(self, stress: np.ndarray) -> np.ndarray:
-        return self.exponent * np.abs(stress) ** (self.exponent - 1)
+        return self.middle * self.exponent * np.abs(stress) ** (self.exponent - 1)
 
     def slow(self, stress: np.ndarray, _time: float, _creep: np.ndarray) -> np.ndarray:
         """The curve with the least rate, in the positive direction of the stress."""

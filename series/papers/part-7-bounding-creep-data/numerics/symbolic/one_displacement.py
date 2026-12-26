@@ -139,3 +139,5 @@ step(
     "finite elements: stress = elastic stress + E (R c - c)",
     all(is_zero(sp.together(x)) for x in sigma - elastic - sp.diag(*E) * (R * creep - creep)),
 )
+
+print("all steps hold")

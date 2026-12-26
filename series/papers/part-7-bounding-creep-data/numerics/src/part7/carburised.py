@@ -1,0 +1,106 @@
+"""A wall of Type 316H steel at 550 °C with a carburised layer on one face, whose creep rates are
+only known to lie in a band.
+
+The values are those of J. Cakstins, "Effect of a pressurised CO2 environment on deformation and
+failure behaviour of Type 316H steel under creep conditions", PhD thesis, University of
+Manchester, 2020 (cited below as the thesis), as Part II of the series lists them. The thesis
+takes the layer's creep rate from one creep test and asks for a model that covers the
+uncertainty. `Wall` takes a factor of scatter for the metal and one for the layer about these
+values, and inside them the rate may change with depth and time in any way."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+
+from .materials import Band
+from .one_run import OneRun, on_section
+from .structure import Structure
+
+EXPONENT = 10.18  # thesis Eq. 5.1
+RATE = 8.876e-35 * 3600 * 200**EXPONENT  # per hour at 200 MPa, thesis Eq. 5.1
+STRESS = 200.0  # MPa
+LAYER_SLOWER = 22.0  # thesis Eq. 2.33, from one test
+BULK_MODULUS, LAYER_MODULUS = 157e3, 205e3  # MPa, thesis Eq. 4.8 and Section 2.2.4
+BULK_DUCTILITY, LAYER_DUCTILITY = 0.026, 0.0075  # lower bounds, thesis Section 3.5
+LAYER = 0.25  # mm, thesis Section 2.2.4
+
+
+SCATTER = 2.0  # of the metal below the layer, assumed
+OPEN = LAYER_SLOWER * SCATTER
+"""The scatter of the layer that lets it creep at any rate from that of the fastest metal down to as
+far below the measured value. A layer that forms during service is one of these materials."""
+
+
+def homogeneous_rate(stress: float) -> float:
+    """The creep rate per hour of the metal below the layer, by the law of the thesis."""
+    return RATE * (stress / STRESS) ** EXPONENT
+
+
+@dataclass(frozen=True)
+class Wall:
+    """A strip of the wall of unit width under a tension in MPa. It stays straight, as the wall
+    of a tube does under an axial load, or it is free to bend. `scatter` is the factor either way
+    on the creep rate of the metal below the layer."""
+
+    tension: float
+    straight: bool
+    scatter: float = SCATTER
+    layer_scatter: float = OPEN
+    thickness: float = 3.0
+    slices: tuple[int, int] = (4, 20)  # in the layer and below it
+
+    @property
+    def depth(self) -> np.ndarray:
+        """The middle of each slice, in mm below the carburised face."""
+        layer, below = self.slices
+        edges = np.concatenate(
+            [np.linspace(0, LAYER, layer + 1), np.linspace(LAYER, self.thickness, below + 1)[1:]]
+        )
+        return (edges[1:] + edges[:-1]) / 2
+
+    @property
+    def share(self) -> np.ndarray:
+        layer, below = self.slices
+        parts = [np.full(layer, LAYER / layer), np.full(below, (self.thickness - LAYER) / below)]
+        return np.concatenate(parts) / self.thickness
+
+    @property
+    def in_layer(self) -> np.ndarray:
+        return self.depth < LAYER
+
+    @property
+    def stiffness(self) -> np.ndarray:
+        """The modulus in units of that of the metal below the layer."""
+        return np.where(self.in_layer, LAYER_MODULUS / BULK_MODULUS, 1.0)
+
+    @property
+    def ductility(self) -> np.ndarray:
+        return np.where(self.in_layer, LAYER_DUCTILITY, BULK_DUCTILITY)
+
+    def structure(self) -> Structure:
+        """The section in the variables stress / sqrt(modulus) and strain * sqrt(modulus), in
+        which every slice has the modulus 1 and work is unchanged."""
+        modes = [np.ones_like(self.depth), 1 - 2 * self.depth / self.thickness]
+        shapes = np.column_stack(modes[:1] if self.straight else modes)
+        return Structure(self.share, np.sqrt(self.stiffness)[:, None] * shapes)
+
+    def band(self) -> Band:
+        middle = np.where(self.in_layer, 1 / LAYER_SLOWER, 1.0)
+        return Band(
+            EXPONENT,
+            np.where(self.in_layer, self.layer_scatter, self.scatter),
+            middle * self.stiffness ** ((EXPONENT + 1) / 2),
+        )
+
+    def damage(self, where: np.ndarray, times: np.ndarray) -> OneRun:
+        """The question: the mean creep damage of these slices after the last of the times, in
+        hours."""
+        unit = STRESS / BULK_MODULUS
+        strain = unit / np.sqrt(self.stiffness)
+        load = np.zeros(1 if self.straight else 2)
+        load[0] = self.tension / STRESS
+        harm = where / (self.share @ where) * strain / self.ductility
+        loads = np.tile(load, (len(times), 1))
+        return on_section(self.structure(), loads, self.band(), times * RATE / unit, harm=harm)

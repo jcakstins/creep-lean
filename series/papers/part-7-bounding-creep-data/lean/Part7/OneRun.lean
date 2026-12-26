@@ -17,7 +17,8 @@ measured at each point by a gap, the Fitzpatrick function of the band less the p
 
 | Part | Content |
 |---|---|
-| J | one run and its gap bound a displacement of any structure for every material in the band |
+| J | one run and its gap bound a displacement, or the creep damage, of any structure for every
+material in the band |
 
 Status: every statement here is **proved** (no `sorry`). -/
 
@@ -72,6 +73,11 @@ def Solid.IsResidual (B : Solid ι U V) (ρ e : ι → V) : Prop :=
 that `⟪σ - x, y - r⟫` can be for a stress `x` and a rate `y` that the band allows together. -/
 def GapLE (M : Set (V × V)) (σ r : V) (Φ : ℝ) : Prop :=
   ∀ p ∈ M, ⟪σ - p.1, p.2 - r⟫_ℝ ≤ Φ
+
+/-- `Φ` bounds the gap when harm `g x y` counts too: the most that `⟪σ - x, y - r⟫ + g x y` can be
+for a stress `x` and a rate `y` that the band allows together. -/
+def HarmGapLE (M : Set (V × V)) (g : V → V → ℝ) (σ r : V) (Φ : ℝ) : Prop :=
+  ∀ p ∈ M, ⟪σ - p.1, p.2 - r⟫_ℝ + g p.1 p.2 ≤ Φ
 
 /-- The elastic energy of the stresses `x`. -/
 noncomputable def Solid.energy (B : Solid ι U V) (x : ι → V) : ℝ :=
@@ -278,6 +284,64 @@ theorem hasDerivWithinAt_inner_of_eq_zero {a b : ℝ → V} {b' : V} {t : ℝ}
   refine (ha.tendsto.inner hb).congr fun z => ?_
   simp only [slope_def_module, h0, sub_zero, inner_zero_right, real_inner_smul_right, smul_eq_mul]
 
+/-- The energy of the difference of two histories, less the work of the extra load, grows by no more
+than what the difference in creep puts in. -/
+theorem Solid.energy_growth_le {x e d : ι → ℝ → V} {v : ℝ → U} {k T : ℝ} {G : ℝ → ℝ} (hT : 0 ≤ T)
+    (hx : ∀ t ∈ Icc 0 T, B.Balances (fun i => x i t) (k • P))
+    (hv : ∀ i, ∀ t ∈ Icc 0 T, B.S i (x i t) + e i t = B.Y i (v t))
+    (he : ∀ i, ContinuousOn (e i) (Icc 0 T))
+    (hd : ∀ i, ∀ t ∈ Ioo 0 T, HasDerivWithinAt (e i) (d i t) (Ioi t) t)
+    (hG : ∀ t ∈ Ioo 0 T, ∑ i, B.φ i * ⟪x i t, -d i t⟫_ℝ ≤ G t) (hint : IntegrableOn G (Icc 0 T)) :
+    (B.energy (fun i => x i T) - k * P (v T)) - (B.energy (fun i => x i 0) - k * P (v 0)) ≤
+      ∫ t in 0..T, G t := by
+  have hxc : ∀ i, ContinuousOn (x i) (Icc 0 T) := B.continuousOn_stress hx hv he
+  set Ψ : ℝ → ℝ := fun t => B.energy (fun i => x i t) - k * P (v t) with hΨ
+  have hstep : ∀ t ∈ Icc 0 T, ∀ z ∈ Icc 0 T,
+      Ψ z = Ψ t + -(∑ i, B.φ i * ⟪x i z + x i t, e i z - e i t⟫_ℝ) / 2 := by
+    intro t ht z hz
+    have h1 := B.energy_sub (hx t ht) (hx z hz) (fun i => hv i t ht) (fun i => hv i z hz)
+    simp only [hΨ]
+    linarith
+  have hΨc : ContinuousOn Ψ (Icc 0 T) := by
+    intro t ht
+    have h1 : ContinuousWithinAt
+        (fun z => Ψ t + -(∑ i, B.φ i * ⟪x i z + x i t, e i z - e i t⟫_ℝ) / 2) (Icc 0 T) t := by
+      refine continuousWithinAt_const.add
+        (ContinuousWithinAt.div_const (ContinuousWithinAt.neg ?_) _)
+      refine tendsto_finsetSum _ fun i _ => ?_
+      exact (((hxc i t ht).add_const _).inner ((he i t ht).sub_const _)).const_mul _
+    exact h1.congr (fun z hz => hstep t ht z hz) (hstep t ht t ht)
+  have hΨd : ∀ t ∈ Ioo 0 T,
+      HasDerivWithinAt Ψ (∑ i, B.φ i * ⟪x i t, -d i t⟫_ℝ) (Ioi t) t := by
+    intro t ht
+    have htI : t ∈ Icc 0 T := Ioo_subset_Icc_self ht
+    have hsub : Ioo t T ⊆ Icc 0 T := fun z hz => ⟨ht.1.le.trans hz.1.le, hz.2.le⟩
+    have hnhds : 𝓝[Ioo t T] t = 𝓝[>] t := nhdsWithin_Ioo_eq_nhdsGT ht.2
+    have h1 : ∀ i, HasDerivWithinAt (fun z => ⟪x i z + x i t, e i z - e i t⟫_ℝ)
+        ⟪x i t + x i t, d i t⟫_ℝ (Ioi t) t := by
+      intro i
+      refine hasDerivWithinAt_inner_of_eq_zero ?_ ?_ (sub_self _)
+      · have h2 : ContinuousWithinAt (x i) (Ioi t) t := by
+          have h3 := (hxc i t htI).mono hsub
+          rwa [ContinuousWithinAt, hnhds] at h3
+        exact h2.add_const _
+      · exact (hd i t ht).sub_const _
+    have h4 : HasDerivWithinAt
+        (fun z => Ψ t + -(∑ i, B.φ i * ⟪x i z + x i t, e i z - e i t⟫_ℝ) / 2)
+        (-(∑ i, B.φ i * ⟪x i t + x i t, d i t⟫_ℝ) / 2) (Ioi t) t :=
+      ((HasDerivWithinAt.fun_sum fun i _ => (h1 i).const_mul (B.φ i)).neg.div_const 2).const_add _
+    have h5 : -(∑ i, B.φ i * ⟪x i t + x i t, d i t⟫_ℝ) / 2 =
+        ∑ i, B.φ i * ⟪x i t, -d i t⟫_ℝ := by
+      rw [← Finset.sum_neg_distrib, Finset.sum_div]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      simp only [inner_add_left, inner_neg_right]
+      ring
+    rw [h5] at h4
+    refine h4.congr_of_eventuallyEq ?_ (hstep t htI t htI)
+    rw [← hnhds]
+    filter_upwards [self_mem_nhdsWithin] with z hz using hstep t htI z (hsub hz)
+  exact intervalIntegral.sub_le_integral_of_hasDeriv_right_of_le hT hΨc hΨd hint hG
+
 /-- **J1 (one run bounds every material).** Take any structure, any load history `Q` and any band
 `M`, the pairs of stress and creep rate that the material may show at each point and instant. Run
 **one** trial of any material under the load `Q + k • P`, from any creep strain `c' 0`, and bound
@@ -311,58 +375,11 @@ theorem oneRun_bounds {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ → V} {T 
     simp only [hxdef, hedef, hvdef, map_sub, ← h.compat i t ht, ← h'.compat i t ht]
     abel
   have he : ∀ i, ContinuousOn (e i) (Icc 0 T) := fun i => (h'.cont i).sub (h.cont i)
-  have hxc : ∀ i, ContinuousOn (x i) (Icc 0 T) := B.continuousOn_stress hx hv he
-  -- the elastic energy of the difference less the work of the extra load
-  set Ψ : ℝ → ℝ := fun t => B.energy (fun i => x i t) - k * P (v t) with hΨ
-  have hstep : ∀ t ∈ Icc 0 T, ∀ z ∈ Icc 0 T,
-      Ψ z = Ψ t + -(∑ i, B.φ i * ⟪x i z + x i t, e i z - e i t⟫_ℝ) / 2 := by
-    intro t ht z hz
-    have h1 := B.energy_sub (hx t ht) (hx z hz) (fun i => hv i t ht) (fun i => hv i z hz)
-    simp only [hΨ]
-    linarith
-  have hΨc : ContinuousOn Ψ (Icc 0 T) := by
-    intro t ht
-    have h1 : ContinuousWithinAt
-        (fun z => Ψ t + -(∑ i, B.φ i * ⟪x i z + x i t, e i z - e i t⟫_ℝ) / 2) (Icc 0 T) t := by
-      refine continuousWithinAt_const.add
-        (ContinuousWithinAt.div_const (ContinuousWithinAt.neg ?_) _)
-      refine tendsto_finsetSum _ fun i _ => ?_
-      exact (((hxc i t ht).add_const _).inner ((he i t ht).sub_const _)).const_mul _
-    exact h1.congr (fun z hz => hstep t ht z hz) (hstep t ht t ht)
-  have hΨd : ∀ t ∈ Ioo 0 T,
-      HasDerivWithinAt Ψ (∑ i, B.φ i * ⟪x i t, r i t - r' i t⟫_ℝ) (Ioi t) t := by
-    intro t ht
-    have htI : t ∈ Icc 0 T := Ioo_subset_Icc_self ht
-    have hsub : Ioo t T ⊆ Icc 0 T := fun z hz => ⟨ht.1.le.trans hz.1.le, hz.2.le⟩
-    have hnhds : 𝓝[Ioo t T] t = 𝓝[>] t := nhdsWithin_Ioo_eq_nhdsGT ht.2
-    have h1 : ∀ i, HasDerivWithinAt (fun z => ⟪x i z + x i t, e i z - e i t⟫_ℝ)
-        ⟪x i t + x i t, r' i t - r i t⟫_ℝ (Ioi t) t := by
-      intro i
-      refine hasDerivWithinAt_inner_of_eq_zero ?_ ?_ (sub_self _)
-      · have h2 : ContinuousWithinAt (x i) (Ioi t) t := by
-          have h3 := (hxc i t htI).mono hsub
-          rwa [ContinuousWithinAt, hnhds] at h3
-        exact h2.add_const _
-      · exact ((h'.rate i t ht).sub (h.rate i t ht)).sub_const _
-    have h4 : HasDerivWithinAt
-        (fun z => Ψ t + -(∑ i, B.φ i * ⟪x i z + x i t, e i z - e i t⟫_ℝ) / 2)
-        (-(∑ i, B.φ i * ⟪x i t + x i t, r' i t - r i t⟫_ℝ) / 2) (Ioi t) t :=
-      ((HasDerivWithinAt.fun_sum fun i _ => (h1 i).const_mul (B.φ i)).neg.div_const 2).const_add _
-    have h5 : -(∑ i, B.φ i * ⟪x i t + x i t, r' i t - r i t⟫_ℝ) / 2 =
-        ∑ i, B.φ i * ⟪x i t, r i t - r' i t⟫_ℝ := by
-      rw [← Finset.sum_neg_distrib, Finset.sum_div]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      simp only [inner_add_left, inner_sub_right]
-      ring
-    rw [h5] at h4
-    refine h4.congr_of_eventuallyEq ?_ (hstep t htI t htI)
-    rw [← hnhds]
-    filter_upwards [self_mem_nhdsWithin] with z hz using hstep t htI z (hsub hz)
-  -- its rate is at most the total gap
-  have hle : Ψ T - Ψ 0 ≤ ∫ t in 0..T, ∑ i, B.φ i * Φ i t := by
-    refine intervalIntegral.sub_le_integral_of_hasDeriv_right_of_le hT hΨc hΨd hint fun t ht => ?_
-    refine Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left ?_ (B.φ_pos i).le
-    exact hΦ i t ht (σ i t, r i t) (hM i t ht)
+  -- its energy grows by at most the total gap
+  have hle := B.energy_growth_le hT hx hv he
+    (fun i t ht => (h'.rate i t ht).sub (h.rate i t ht)) (fun t ht =>
+      Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left
+        (by rw [neg_sub]; exact hΦ i t ht (σ i t, r i t) (hM i t ht)) (B.φ_pos i).le) hint
   -- the end stores at least the elastic energy of the extra load
   have hend := B.energy_ge (hx T ⟨hT, le_rfl⟩) hP hPc
   have h0I : (0 : ℝ) ∈ Icc 0 T := ⟨le_rfl, hT⟩
@@ -371,7 +388,7 @@ theorem oneRun_bounds {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ → V} {T 
   set G := ∫ t in 0..T, ∑ i, B.φ i * Φ i t
   set W := ∑ i, B.φ i * ⟪σP i, c' i 0⟫_ℝ
   have h6 : k * (P (u T) - P (u' T)) + k ^ 2 * P uP ≤ G + B.energy ρ - k * W := by
-    simp only [hΨ, hvdef, map_sub] at hle hstart hend ⊢
+    simp only [hvdef, map_sub] at hle hstart hend ⊢
     linarith
   have h7 : P (u T) - P (u' T) + k * P uP + W ≤ (G + B.energy ρ) / k := by
     rw [le_div_iff₀ hk]
@@ -406,6 +423,18 @@ theorem gapLE_zero_of_monotone {M : Set (V × V)}
   simp only at h1
   linarith
 
+/-- **J5 (time steps with harm).** The statement of `J3` with harm counted in the gap. -/
+theorem HarmGapLE.convex {M : Set (V × V)} {g : V → V → ℝ} {σ₀ σ₁ r : V} {Φ₀ Φ₁ a : ℝ}
+    (h₀ : HarmGapLE M g σ₀ r Φ₀) (h₁ : HarmGapLE M g σ₁ r Φ₁) (ha : a ∈ Icc (0 : ℝ) 1) :
+    HarmGapLE M g ((1 - a) • σ₀ + a • σ₁) r ((1 - a) * Φ₀ + a * Φ₁) := by
+  intro p hp
+  have h1 : (1 - a) • σ₀ + a • σ₁ - p.1 = (1 - a) • (σ₀ - p.1) + a • (σ₁ - p.1) := by
+    module
+  rw [h1, inner_add_left, real_inner_smul_left, real_inner_smul_left]
+  have h2 := mul_le_mul_of_nonneg_left (h₀ p hp) (by linarith [ha.2] : 0 ≤ 1 - a)
+  have h3 := mul_le_mul_of_nonneg_left (h₁ p hp) ha.1
+  linarith
+
 /-- **J3 (a time step costs nothing in rigour).** While a step of the trial keeps its creep rate and
 the load moves on a straight line, so does its stress, and the gap is at most the straight line
 between the gaps at the two ends of the step. The integral in `J1` is then at most the trapezoidal
@@ -413,11 +442,60 @@ sum over the steps. -/
 theorem GapLE.convex {M : Set (V × V)} {σ₀ σ₁ r : V} {Φ₀ Φ₁ a : ℝ} (h₀ : GapLE M σ₀ r Φ₀)
     (h₁ : GapLE M σ₁ r Φ₁) (ha : a ∈ Icc (0 : ℝ) 1) :
     GapLE M ((1 - a) • σ₀ + a • σ₁) r ((1 - a) * Φ₀ + a * Φ₁) := by
-  intro p hp
-  have h1 : (1 - a) • σ₀ + a • σ₁ - p.1 = (1 - a) • (σ₀ - p.1) + a • (σ₁ - p.1) := by
-    module
-  rw [h1, inner_add_left, real_inner_smul_left, real_inner_smul_left]
-  exact add_le_add (mul_le_mul_of_nonneg_left (h₀ p hp) (by linarith [ha.2]))
-    (mul_le_mul_of_nonneg_left (h₁ p hp) ha.1)
+  have h1 : ∀ {σ : V} {Φ : ℝ}, GapLE M σ r Φ ↔ HarmGapLE M (fun _ _ => 0) σ r Φ := by
+    simp [GapLE, HarmGapLE]
+  exact h1.2 ((h1.1 h₀).convex (h1.1 h₁) ha)
+
+/-- **J4 (one run bounds the creep damage of every material).** Let `g` be any measure of harm that
+grows at a rate set by the stress and the creep rate at each point and instant, for example the
+creep rate over the ductility. Run **one** trial of any material under the load itself, and bound at
+each point and instant the gap `Φ` that counts `k` times the harm too. Then for every history of
+every material in the band, the harm that is summed over the body and the time is at most the total
+gap plus the energy of the residual stress that the trial starts with, over `k`. No extra load is
+needed, and `g` need not be linear. -/
+theorem oneRun_damage {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ → V} {T k : ℝ} {u u' : ℝ → U}
+    {σ c r σ' c' r' : ι → ℝ → V} {M : ι → ℝ → Set (V × V)} {g : ι → ℝ → V → V → ℝ}
+    {Φ : ι → ℝ → ℝ} {ρ : ι → V} (hT : 0 ≤ T) (hk : 0 < k)
+    (h : B.IsHistory Q m T u σ c r) (hM : ∀ i, ∀ t ∈ Ioo 0 T, (σ i t, r i t) ∈ M i t)
+    (h' : B.IsRun Q m T u' σ' c' r') (hρ : B.IsResidual ρ fun i => c' i 0)
+    (hΦ : ∀ i, ∀ t ∈ Ioo 0 T,
+      HarmGapLE (M i t) (fun x y => k * g i t x y) (σ' i t) (r' i t) (Φ i t))
+    (hint : IntegrableOn (fun t => ∑ i, B.φ i * Φ i t) (Icc 0 T))
+    (hg : IntegrableOn (fun t => ∑ i, B.φ i * g i t (σ i t) (r i t)) (Icc 0 T)) :
+    ∫ t in 0..T, ∑ i, B.φ i * g i t (σ i t) (r i t) ≤
+      ((∫ t in 0..T, ∑ i, B.φ i * Φ i t) + B.energy ρ) / k := by
+  have hx : ∀ t ∈ Icc 0 T, B.Balances (fun i => σ' i t - σ i t) ((0 : ℝ) • (0 : U →ₗ[ℝ] ℝ)) := by
+    intro t ht w
+    have h1 := h.equil t ht w
+    have h2 := h'.equil t ht w
+    simp only [inner_sub_left, mul_sub, Finset.sum_sub_distrib, h1, h2]
+    simp
+  have hv : ∀ i, ∀ t ∈ Icc 0 T,
+      B.S i (σ' i t - σ i t) + (c' i t - c i t) = B.Y i (u' t - u t) := by
+    intro i t ht
+    simp only [map_sub, ← h.compat i t ht, ← h'.compat i t ht]
+    abel
+  have hsum : IntegrableOn
+      (fun t => ∑ i, B.φ i * Φ i t - k * ∑ i, B.φ i * g i t (σ i t) (r i t)) (Icc 0 T) :=
+    hint.sub (hg.const_mul k)
+  have hle := B.energy_growth_le hT hx hv (fun i => (h'.cont i).sub (h.cont i))
+    (fun i t ht => (h'.rate i t ht).sub (h.rate i t ht)) (fun t ht => by
+      rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+      refine Finset.sum_le_sum fun i _ => ?_
+      have h1 := mul_le_mul_of_nonneg_left (hΦ i t ht (σ i t, r i t) (hM i t ht)) (B.φ_pos i).le
+      rw [neg_sub]
+      simp only [mul_add] at h1
+      linarith [mul_left_comm k (B.φ i) (g i t (σ i t) (r i t))]) hsum
+  have hstart := B.energy_start (e := fun i => c' i 0) (v := u' 0 - u 0) (σP := fun _ => 0)
+    (uP := 0) (hx 0 ⟨le_rfl, hT⟩) (fun i => by simpa [h.start] using hv i 0 ⟨le_rfl, hT⟩) hρ
+    (fun w => by simp) (fun i => by simp)
+  have hend := B.energy_nonneg fun i => σ' i T - σ i T
+  have h0 : ∀ {f : ℝ → ℝ}, IntegrableOn f (Icc 0 T) → IntervalIntegrable f volume 0 T :=
+    fun hf => (intervalIntegrable_iff_integrableOn_Icc_of_le hT).2 hf
+  rw [intervalIntegral.integral_sub (h0 hint) ((h0 hg).const_mul k),
+    intervalIntegral.integral_const_mul] at hle
+  simp only [LinearMap.zero_apply, zero_mul, mul_zero, sub_zero] at hle hstart
+  rw [le_div_iff₀ hk]
+  linarith
 
 end Part7

@@ -9,16 +9,24 @@ from __future__ import annotations
 import argparse
 import itertools
 import json
+from concurrent.futures import Executor, ProcessPoolExecutor
 from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
 
-from part7.held_bar import Relaxation, limits, relaxations, steel_band, steel_delayed
+from part7.carburised import OPEN, SCATTER, Wall, homogeneous_rate
+from part7.held_bar import (
+    Relaxation,
+    limits,
+    relaxations,
+    steel_band,
+    steel_delayed,
+)
 from part7.materials import Band
 from part7.one_run import OneRun, on_section
 from part7.runs import history, worst_material
-from part7.solid import plate_with_hole
+from part7.solid import hoop_strain, plate_with_hole
 from part7.structure import Structure, bars, fixed_axis_beam, section, tube
 from part7.tube_tests import (
     HAYNES_HEAT_1,
@@ -143,44 +151,155 @@ def worst() -> list[dict]:
     return rows
 
 
-def one_run_row(one: OneRun, factor: float, where: str, evaluations: int) -> dict:
+def one_run_row(one: OneRun, factor: float, what: str, evaluations: int) -> dict:
     """The bound from one trial run against the middle and the fast run and the worst material that
-    forward and backward runs find."""
-    even = np.ones((len(one.times) - 1, len(one.weight)))
-    bad = one.worst()
-    recipe = one.recipe(bad)
+    forward and backward runs find. A search may start from the middle run or from the worst."""
+    middle, bad = one.run(1.0), one.worst()
+    recipe, other = one.recipe(middle), one.recipe(bad)
+    start = (middle, recipe) if recipe.bound < other.bound else (bad, other)
     return {
         "factor": factor,
-        "displacement": where,
-        "middle run": one.displacement(one.forward(even)[-1]),
-        "fast run": one.displacement(one.forward(factor * even)[-1]),
-        "worst material found": bad.displacement,
+        "quantity": what,
+        "middle run": middle.value,
+        "fast run": one.run(factor).value,
+        "worst material found": bad.value,
         "bound without a search": recipe.bound,
-        "bound": one.search(bad, recipe, evaluations).bound,
+        "bound": one.search(*start, evaluations).bound,
     }
 
 
-def one_run() -> dict:
+def section_row(factor: float, what: str) -> dict:
     structure, times = section(DEPTH, SHARE), np.linspace(0, 1, 101)
     load = np.array([1.0, 0]) + (structure.modes.T * structure.weight) @ (0.2 * DEPTH)
-    loads, on_faces = np.tile(load, (len(times), 1)), []
-    for factor, (face, where) in itertools.product(
-        (1.02, 1.1, 1.5, 2.0), ((1, "most stressed face"), (-1, "least stressed face"))
-    ):
-        one = on_section(structure, loads, np.array([1.0, face]), Band(5, factor), times)
-        on_faces.append(one_run_row(one, factor, where, 300))
+    question = {
+        "strain of the most stressed face": {"direction": np.array([1.0, 1])},
+        "strain of the least stressed face": {"direction": np.array([1.0, -1])},
+        "damage of the least stressed fibre": {"harm": (DEPTH == -1) / SHARE},
+    }[what]
+    one = on_section(structure, np.tile(load, (len(times), 1)), Band(5, factor), times, **question)
+    return one_run_row(one, factor, what, 300)
+
+
+def plate_row(factor: float, what: str) -> dict:
     solid, unit = plate_with_hole(8, 5)
-    load, times, in_plate = 0.6 * unit, np.linspace(0, 1, 31) ** 1.5, []
-    hoop = solid.strain[np.argmax(solid.stress(load)[:, 1]), 1]
-    for factor, (where, direction) in itertools.product(
-        (1.2, 2.0), (("loaded edge", unit), ("hoop strain at the hole", hoop))
-    ):
-        one = solid.one_run(load, direction, Band(5, factor), times, 16)
-        in_plate.append(one_run_row(one, factor, where, 60))
+    question = {
+        "stretch of the loaded edge": {"direction": unit},
+        "hoop strain at the hole": {"direction": hoop_strain(solid)},
+    }[what]
+    one = solid.one_run(0.6 * unit, Band(5, factor), np.linspace(0, 1, 31) ** 1.5, **question)
+    return one_run_row(one, factor, what, 60)
+
+
+def one_run(pool: Executor) -> dict:
+    whats = (
+        "strain of the most stressed face",
+        "strain of the least stressed face",
+        "damage of the least stressed fibre",
+    )
+    faces = itertools.product((1.02, 1.1, 1.5, 2.0), whats)
+    places = itertools.product(
+        (1.2, 2.0), ("stretch of the loaded edge", "hoop strain at the hole")
+    )
+    on_faces, in_plate = (
+        [pool.submit(row, *case) for case in cases]
+        for row, cases in ((section_row, faces), (plate_row, places))
+    )
     return {
-        "section of six fibres": on_faces,
-        "plate with a hole, 240 tetrahedra": in_plate,
+        "section of six fibres": [row.result() for row in on_faces],
+        "plate with a hole, 240 tetrahedra": [row.result() for row in in_plate],
     }
+
+
+def wall_row(tension: float, hours: float, support: str, where: str) -> dict:
+    """The mean creep damage of a part of the carburised wall: what usual estimates give, the worst
+    material that exists, and the bound."""
+    wall = Wall(tension, straight=support == "stays straight")
+    one = wall.damage(WALL_PARTS[where](wall), hours * np.linspace(0, 1, 41) ** 3)
+    layer, factor = wall.in_layer, wall.band().factor
+    measured = np.where(layer, 1.0, wall.scatter)
+    bad = one.worst()
+    even = (
+        np.where(layer, factor**share, wall.scatter**other)
+        for share, other in itertools.product(np.linspace(-1, 1, 9), (-1, 0, 1))
+    )
+    first = [one.recipe(run) for run in (bad, one.run(1.0))]
+    ductility = wall.ductility[WALL_PARTS[where](wall) > 0].min()
+    return {
+        "tension": tension,
+        "hours": hours,
+        "wall": support,
+        "damage of": where,
+        "no layer, fast metal": hours * wall.scatter * homogeneous_rate(tension) / ductility,
+        "measured rates": one.run(1.0).value,
+        "measured layer, fast metal": one.run(measured).value,
+        "all fast": one.run(factor).value,
+        "slow layer, fast metal": one.run(np.where(layer, 1 / factor, factor)).value,
+        "worst with one layer rate and one metal rate": max(one.run(m).value for m in even),
+        "worst material found": bad.value,
+        "bound without a search": min(trial.bound for trial in first),
+        "bound": one.search(bad, first[0], 300).bound,
+    }
+
+
+WALL_PARTS = {
+    "the layer": lambda wall: 1.0 * wall.in_layer,
+    "the far face": lambda wall: 1.0 * (wall.depth > wall.thickness - 0.5),
+}
+
+
+def worst_wall() -> dict:
+    """Where the worst material found creeps fast, at the end, for each part of the wall that
+    bends."""
+    rows = {}
+    for where, part in WALL_PARTS.items():
+        wall = Wall(200.0, straight=False)
+        one = wall.damage(part(wall), 30000 * np.linspace(0, 1, 41) ** 3)
+        rows[where] = one.raises(one.worst()).mean(axis=0).tolist()
+    return {"depth": wall.depth.tolist(), "share of the time that it creeps fast": rows}
+
+
+def better_data(where: str, scatter: float, layer_scatter: float) -> dict:
+    """The bound for the wall that bends at 200 MPa, if tests had narrowed the band."""
+    wall = Wall(200.0, straight=False, scatter=scatter, layer_scatter=layer_scatter)
+    one = wall.damage(WALL_PARTS[where](wall), 30000 * np.linspace(0, 1, 41) ** 3)
+    bad = one.worst()
+    return {
+        "damage of": where,
+        "scatter of the metal": scatter,
+        "scatter of the layer": layer_scatter,
+        "worst material found": bad.value,
+        "bound": one.search(bad, one.recipe(bad), 300).bound,
+    }
+
+
+def carburised_wall(pool: Executor) -> dict:
+    loads = ((160.0, 1e5), (200.0, 3e4), (240.0, 1e4))
+    cases = [
+        (*load, support, where)
+        for load, support, where in itertools.product(
+            loads, ("stays straight", "is free to bend"), WALL_PARTS
+        )
+    ]
+    history = [
+        (200.0, hours, "is free to bend", where)
+        for where, hours in itertools.product(WALL_PARTS, (1e3, 3e3, 1e4, 2e4, 4e4, 5e4))
+    ]
+    rows, later = ([pool.submit(wall_row, *case) for case in some] for some in (cases, history))
+    bands = ((SCATTER, OPEN), (SCATTER, 2.0), (1.2, OPEN), (1.2, 2.0))
+    narrowed = [
+        pool.submit(better_data, where, *band)
+        for where, band in itertools.product(WALL_PARTS, bands)
+    ]
+    return {
+        "rows": [row.result() for row in rows],
+        "at 200 MPa over time": [row.result() for row in later],
+        "better data at 200 MPa": [row.result() for row in narrowed],
+        "worst": worst_wall(),
+    }
+
+
+SHOWN = ("relaxation 270 R3", "relaxation 270 R7", "relaxation 300 R3", "relaxation 300 R8")
+"""The relaxation runs that the figure of the paper shows: early and late ones of both bars."""
 
 
 def relaxation_tests() -> dict:
@@ -233,7 +352,24 @@ def relaxation_tests() -> dict:
             "readings": int(sum(len(m) for m in misses)),
             "largest miss": max(m.max() for m in misses),
         }
-    return {"factor of the band": band.factor, "runs": rows, "reloaded runs": checks}
+    return {
+        "factor of the band": band.factor,
+        "runs": rows,
+        "reloaded runs": checks,
+        "shown": [
+            {
+                "run": run.name,
+                "creep strain before, %": run.crept,
+                "hours held before": run.hold,
+                "hours": run.time[1:],
+                "stress": run.stress[1:],
+                "limits": [edge[1:] for edge in limits(run, band, strain)[::2]],
+                "lower limit without delayed strain": limits(run, band).low[1:],
+            }
+            for run in runs
+            if run.name in SHOWN
+        ],
+    }
 
 
 def band_as_dict(band: CreepBand) -> dict:
@@ -262,6 +398,11 @@ def against_tests(
         "above the fast run": int((measured > fast).sum()),
         "greatest measured over fast run, among": (measured / fast)[covered].max(initial=0),
         "greatest measured over fast run": (measured / fast).max(),
+        "each tube": {
+            "measured over fast run": measured / fast,
+            "slow run over fast run": slow / fast,
+            "among the tests": covered,
+        },
     }
 
 
@@ -325,16 +466,22 @@ def published_tests() -> dict:
     }
 
 
-def study() -> dict:
+def study(pool: Executor) -> dict:
     return {
         "two runs": two_runs(),
         "sections": sections(),
         "three fibres": three_fibres(),
         "worst material": worst(),
-        "one run": one_run(),
+        "one run": one_run(pool),
+        "carburised wall": carburised_wall(pool),
         "relaxation tests": relaxation_tests(),
         "published tests": published_tests(),
     }
+
+
+def plain(value: object) -> object:
+    """A numpy number or array as json can hold it."""
+    return value.tolist() if isinstance(value, np.ndarray) else float(value)
 
 
 def same(stored: object, fresh: object, tolerance: float = 1e-5) -> bool:
@@ -355,7 +502,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="compare, do not write")
     # numpy numbers become plain ones, as they are after reading the file
-    results = json.loads(json.dumps(study(), default=float))
+    with ProcessPoolExecutor() as pool:
+        results = json.loads(json.dumps(study(pool), default=plain))
     if parser.parse_args().check:
         if not same(json.loads(TARGET.read_text(encoding="utf-8")), results):
             raise SystemExit("results.json does not match a fresh run")

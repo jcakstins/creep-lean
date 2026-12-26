@@ -59,3 +59,5 @@ for power in (3, 5, 8):
     ratio = sp.diff(known, t) / (-E * A * known**power)
     step(f"Norton creep, n = {power}: sigma' = -E A sigma^n", is_zero(sp.powsimp(ratio) - 1))
     step(f"Norton creep, n = {power}: it starts at s", known.subs({t: 0, s: 7}) == 7)
+
+print("all steps hold")

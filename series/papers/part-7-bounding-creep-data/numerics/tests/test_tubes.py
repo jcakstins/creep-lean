@@ -12,7 +12,14 @@ from part7.tube_tests import (
     N155_THIN,
     Tubes,
 )
-from part7.tubes import among, bore_strain, bore_stress, fit_band, fit_band_to_tubes
+from part7.tubes import (
+    among,
+    bore_strain,
+    bore_stress,
+    fit_band,
+    fit_band_to_tubes,
+    steady_stress,
+)
 
 
 def test_haynes_tubes_match_what_the_report_derives_from_the_same_measurements():
@@ -47,6 +54,27 @@ def test_the_fit_recovers_a_law_and_its_scatter():
     assert band.exponent == pytest.approx(5, abs=0.02)
     assert band.activation == pytest.approx(60000, rel=1e-6)
     assert [band.low, band.high] == pytest.approx([0.5, 2], rel=0.02)
+
+
+def test_the_stresses_of_an_elastic_tube_are_those_of_lame():
+    # b = 2 a: the hoop stress is 5/3 of the pressure at the bore and 2/3 outside
+    hoop, _, radial = steady_stress(2.0, 1.0, np.array([1.0, 2.0]))
+    np.testing.assert_allclose(hoop, [5 / 3, 2 / 3])
+    np.testing.assert_allclose(radial, [-1, 0], atol=1e-15)
+
+
+@pytest.mark.parametrize("exponent", [1.0, 3.6, 6.3])
+def test_the_steady_stresses_balance_the_pressure_and_give_the_bore_stress(exponent: float):
+    tubes = N155_THICK
+    radius = np.linspace(1, tubes.ratio[0], 2001)
+    hoop, axial, radial = steady_stress(tubes.ratio[0], exponent, radius)
+    np.testing.assert_allclose(radial[[0, -1]], [-1, 0], atol=1e-14)
+    slope = np.gradient(radial, radius, edge_order=2)
+    np.testing.assert_allclose(slope, (hoop - radial) / radius, rtol=1e-5)
+    sides = (hoop - radial, hoop - axial, axial - radial)
+    equivalent = np.sqrt(sum(side[0] ** 2 for side in sides) / 2)
+    expected = bore_stress(tubes, exponent)[0] / tubes.pressure[0]
+    assert equivalent == pytest.approx(expected, rel=1e-12)
 
 
 @pytest.mark.parametrize("index", [0, 5, 12])

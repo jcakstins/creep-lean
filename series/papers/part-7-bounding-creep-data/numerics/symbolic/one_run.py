@@ -1,5 +1,5 @@
-"""Computer algebra for the bound from one run (statements J and K in `lean/Part7/OneRun.lean` and
-`lean/Part7/Tensor.lean`).
+"""Computer algebra for the bound from one run (statements J, K and M in `lean/Part7/OneRun.lean`,
+`lean/Part7/Tensor.lean` and `lean/Part7/Damage.lean`).
 
 Model. Fibre i has the share W_i, the modulus 1 and the depth y_i. The section stays plane, so its
 strain is a + kappa y_i. A load is an axial force and a moment. The true history carries the load Q
@@ -123,3 +123,71 @@ gap_total = k**2 * (-own / 2 - g)
 truth = sp.symbols("truth", real=True)
 recipe = (truth + k * own) - k * own / 2 + (gap_total + k**2 * g) / k
 step("one linear law: the bound is exact in any structure", is_zero(recipe - truth))
+
+# 12. Damage (J4). Trial and truth carry the same load, so step 2 with P = 0 is the change of the
+#     energy of x. Each point obeys  x (c' - e') + k g <= Phi  with e' the rate of the trial and c'
+#     that of the truth, and e = trial - truth. So d(energy)/dt <= sum W Phi - k sum W g.
+no_load = {P[0]: 0, P[1]: 0}
+energy_x = sum(W[i] * x[i].subs(no_load) ** 2 for i in range(3)) / 2
+change_x = -sum(W[i] * x[i].subs(no_load) * sp.diff(e[i], t) for i in range(3))
+step(
+    "d/dt energy = - sum W x de/dt under one load",
+    is_zero(sp.together(sp.diff(energy_x, t) - change_x)),
+)
+#     The energy starts at energy(rho) and is never negative, so 0 <= energy(rho) + G - k H.
+H, stored, final = sp.symbols("H E_rho E_end", nonnegative=True)
+harm = sp.solve(sp.Eq(final, stored + G - k * H), H)[0]
+step("k H = energy(rho) + G - energy at the end", is_zero(k * harm - (stored + G - final)))
+
+# 13. The damage of one bar in linear creep of rate a, with the ductility D: the truth is a q T / D.
+#     For a trial at the rate r under the load q itself, the gap (q - x)(a x - r) + k a x / D is
+#     most at one x, and with r = a (q - k / D) the bound is exact.
+D = sp.symbols("D", positive=True)
+gap_harm = (q - trial_x) * (a * trial_x - r) + k * a * trial_x / D
+at = sp.solve(sp.diff(gap_harm, trial_x), trial_x)[0]
+most = gap_harm.subs(trial_x, at)
+step(
+    "the gap with harm is that of the stress q + k / D, less k r / D",
+    is_zero(most - ((a * (q + k / D) - r) ** 2 / (4 * a) + k * r / D)),
+)
+step(
+    "one bar: the damage is bounded exactly",
+    is_zero(most.subs(r, a * (q - k / D)) * T / k - a * q * T / D),
+)
+
+# 14. A slice with the modulus m (in units of that of the metal below the layer) and the creep law
+#     B s^n. In the variables s / sqrt(m) and strain * sqrt(m) its modulus is 1, its law has the
+#     factor B m^((n + 1) / 2), and the work of stress on strain is unchanged.
+m, B, n, z, strain = sp.symbols("m B n z epsilon", positive=True)
+rate_z = sp.sqrt(m) * B * (sp.sqrt(m) * z) ** n
+step(
+    "a slice of another modulus creeps like B m^((n + 1) / 2) z^n",
+    is_zero(
+        sp.powsimp(sp.expand_power_base(rate_z / z**n / m ** ((n + 1) / 2) / B, force=True)) - 1
+    ),
+)
+step("its modulus is 1", is_zero((m * strain / sp.sqrt(m)) / (sp.sqrt(m) * strain) - 1))
+step(
+    "its work is the same",
+    is_zero((m * strain / sp.sqrt(m)) * (sp.sqrt(m) * strain) - m * strain**2),
+)
+
+# 15. A closed tube of the radii A < C under the pressure p (Lame), with K = p A^2 / (C^2 - A^2).
+#     The hoop, radial and axial stresses are K (1 + C^2 / R^2), K (1 - C^2 / R^2) and K. The mean
+#     of the hoop strain over the wall is the number that the elastic pipe is compared with.
+A, C, R, p, E_, v = sp.symbols("A C R p E nu", positive=True)
+K = p * A**2 / (C**2 - A**2)
+hoop, radial, axial = K * (1 + C**2 / R**2), K * (1 - C**2 / R**2), K
+step("Lame: the stresses balance", is_zero(sp.diff(R * radial, R) - hoop))
+step("Lame: the bore carries the pressure", is_zero(radial.subs(R, A) + p))
+step("Lame: the outside is free", is_zero(radial.subs(R, C)))
+strain_hoop = (hoop - v * (radial + axial)) / E_
+displacement = R * strain_hoop
+strain_radial = (radial - v * (hoop + axial)) / E_
+step("Lame: the strains fit together", is_zero(sp.diff(displacement, R) - strain_radial))
+total = sp.integrate(sp.expand(strain_hoop * 2 * R), R)
+mean = (total.subs(R, C) - total.subs(R, A)) / (C**2 - A**2)
+form = K / E_ * (1 - 2 * v + (1 + v) * C**2 * 2 * sp.log(C / A) / (C**2 - A**2))
+step("Lame: the mean hoop strain of the wall", is_zero(sp.expand_log(mean - form, force=True)))
+
+print("all steps hold")

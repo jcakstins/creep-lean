@@ -48,6 +48,17 @@ def bore_stress(tubes: Tubes, exponent: float) -> np.ndarray:
     return np.sqrt(3) / exponent * tubes.pressure * power / (power - 1)
 
 
+def steady_stress(ratio: float, exponent: float, radius: np.ndarray) -> tuple[np.ndarray, ...]:
+    """The hoop, axial and radial stress over the pressure at each `radius`, which is over that of
+    the bore, in steady creep. Their equivalent stress at the bore is `bore_stress`. The exponent 1
+    gives the hoop and radial stress of an elastic tube."""
+    scaled = (ratio / radius) ** (2 / exponent)
+    size = 1 / (ratio ** (2 / exponent) - 1)
+    radial = -size * (scaled - 1)
+    hoop = radial + 2 / exponent * size * scaled
+    return hoop, (hoop + radial) / 2, radial
+
+
 def fit_band_to_tubes(tubes: Tubes) -> CreepBand:
     """The band of a set of tube tests. The bore stress depends on the exponent, so the fit is
     repeated until the exponent stands still."""

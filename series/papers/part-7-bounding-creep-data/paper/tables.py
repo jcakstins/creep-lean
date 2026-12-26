@@ -1,0 +1,360 @@
+"""The paper's tables. Nothing is computed here beyond ratios and rounding."""
+
+from __future__ import annotations
+
+import tabard as tb
+from paperkit import Sources, sig
+
+from facts import AT_CORNER, CREPT, FAR, QUANTITIES, Facts, over, thousands
+from part7 import carburised
+
+
+def _table(rows: list[dict], caption: str, label: str):
+    return tb.table(rows, caption=caption, label=label, markdown=True)
+
+
+def methods():
+    rows = [
+        (
+            "Mean data and a safety factor",
+            "One run with the mean law, and a factor on stress, strain or life.",
+            "Whether the factor covers the structure. Scatter in the data and in the answer "
+            "differ.",
+        ),
+        (
+            "Slow and fast data",
+            "Two runs, with the lower and the upper curve.",
+            "Whether the truth lies between. It need not (@sec:two).",
+        ),
+        (
+            "Reference stress [@boylespence1983; @webster1994]",
+            "One stress for the structure, from its limit load, and test data at that stress.",
+            "It is an estimate for one law. The error is not bounded.",
+        ),
+        (
+            "Energy theorems [@martin1966; @leckiemartin1967; @leckieponter1970; @ponter1974]",
+            "A proved upper bound on a displacement from simple solutions.",
+            "The creep law must be known.",
+        ),
+        (
+            "Random sampling [@boyle2013]",
+            "Many runs with data drawn at random.",
+            "The largest value. It says how often, for the materials drawn and an assumed "
+            "distribution.",
+        ),
+        (
+            "**This paper**",
+            "One run and its distance from the band.",
+            "Whether the metal stays in the band. That is for tests to say.",
+        ),
+    ]
+    names = ("Method", "What is done", "What stays open")
+    return _table(
+        [dict(zip(names, row, strict=True)) for row in rows],
+        "Ways to deal with scatter in creep data.",
+        "tbl:methods",
+    )
+
+
+def excess(share: float) -> str:
+    return "< 0.1 %" if share < 0.001 else f"{sig(100 * share, 1 if share < 0.1 else 2)} %"
+
+
+def close(results: dict):
+    names = {
+        "strain of the most stressed face": "Strain, most stressed",
+        "strain of the least stressed face": "Strain, least stressed",
+        "damage of the least stressed fibre": "Damage, least stressed",
+        "stretch of the loaded edge": "Stretch, loaded edge",
+        "hoop strain at the hole": "Hoop strain, hole",
+    }
+    rows = []
+    for model, found in results["one run"].items():
+        for row in found:
+            if row["factor"] < 1.1:
+                continue
+            unit = row["middle run"]
+            rows.append(
+                {
+                    "Model": "Section" if model.startswith("section") else "Plate",
+                    "Quantity": names[row["quantity"]],
+                    "F": f"{row['factor']:g}",
+                    "Fast run": sig(row["fast run"] / unit, 3),
+                    "Worst found": sig(row["worst material found"] / unit, 3),
+                    "No search": sig(row["bound without a search"] / unit, 3),
+                    "Bound": sig(row["bound"] / unit, 3),
+                    "Bound over worst": excess(over(row)),
+                }
+            )
+    return _table(
+        rows,
+        "The bound from one run for a section and a plate, as multiples of the middle run. The "
+        "metal creeps between $1 \\/ F$ and $F$ times the middle rate. The strains are at the most "
+        "and the least stressed face, the damage in the least stressed fibre. No search: the "
+        "bound of step 3 of @sec:recipe.",
+        "tbl:close",
+    )
+
+
+def mesh(f: Facts):
+    rows = []
+    for row in f.meshes:
+        checked = row.get("bounds")
+        rows.append(
+            {
+                "Size": sig(row["scale"], 2),
+                "Elements": thousands(row["elements"]),
+                "Off the bore (µm)": sig(1000 * row["distance from the bore"], 2),
+                "Elastic, far (%)": f"{row['elastic'][FAR]:.5f}",
+                "Hoop strain, corner (%)": f"{row['middle run'][AT_CORNER]:.4f}",
+                "Creep strain, corner (%)": f"{row['middle run'][CREPT]:.4f}",
+                "Bound, hoop strain (%)": f"{checked[0]['bound without a search']:.4f}"
+                if checked
+                else "not run",
+            }
+        )
+    limits = f.converged
+    rows.append(
+        {
+            "Size": "limit",
+            "Elements": "",
+            "Off the bore (µm)": "0",
+            "Elastic, far (%)": f"{f.lame:.5f}",
+            "Hoop strain, corner (%)": f"{limits[AT_CORNER].limit:.4f}",
+            "Creep strain, corner (%)": f"{limits[CREPT].limit:.4f}",
+            "Bound, hoop strain (%)": "",
+        }
+    )
+    return _table(
+        rows,
+        "The pipe on four meshes, with the size $h$ of the elements over that of the study: "
+        "middle run after 5 000 hours, and the bound for $F = 1.2$ without a search. The last row "
+        "has Lamé's solution for the elastic strain and the extrapolated values for the corner.",
+        "tbl:mesh",
+    )
+
+
+def pipe(f: Facts):
+    names = {
+        AT_CORNER: "Hoop strain, corner",
+        CREPT: "Creep strain, corner",
+        FAR: "Hoop strain, far away",
+    }
+    rows = [
+        {
+            "Quantity (%)": names[quantity],
+            "F": f"{factor:g}",
+            "Middle run": sig(row["middle run"], 3),
+            "Fast run": sig(row["fast run"], 3),
+            "Largest by CalculiX": sig(max(row["runs of CalculiX"].values()), 3),
+            "Worst found": sig(row["worst material found"], 3),
+            "Bound": sig(row["bound"], 3),
+            "No search": sig(row["bound without a search"], 3),
+            "CalculiX alone": sig(row["bound from one run of CalculiX"], 3),
+        }
+        for factor in (1.2, 2.0)
+        for quantity in QUANTITIES
+        for row in (f.row(factor, quantity),)
+    ]
+    return _table(
+        rows,
+        "The pipe with a branch after 5 000 hours, in percent strain, on the mesh of the study. "
+        "The last three columns are bounds: after the search, without it (step 3 of @sec:recipe), "
+        "and from one run of CalculiX with the middle of the band.",
+        "tbl:pipe",
+    )
+
+
+def r5(n):
+    rows = [
+        (
+            "Creep law: mean, or an upper bound to be safe",
+            "Take the band. The fast law is safe if the structure has one displacement "
+            f"({n.name('two-runs')}), and need not be if it has more ({n.name('slower')}).",
+        ),
+        (
+            "Stress at the assessed point, by finite elements or a reference stress",
+            f"Any such run is a trial. Its gap gives the bound ({n.name('one-run')}).",
+        ),
+        (
+            "Follow-up factor $Z$ for the relaxation in the dwell",
+            "A bar with an elastic spring has one displacement, so two runs bound its creep. In a "
+            f"full model $Z$ is not needed: {n.name('one-run')} contains the redistribution.",
+        ),
+        (
+            "Creep damage, @eq:omega, with a lower bound of the ductility",
+            f"{n.name('exhaustion')} bounds it over all creep laws at once. The ductility may "
+            "depend on stress and rate above its lower bound.",
+        ),
+        (
+            "Sensitivity: the assessment is repeated with other data",
+            "The worst material found shows which data are bad and where. The bound says that "
+            "there is nothing worse.",
+        ),
+    ]
+    return _table(
+        [{"Step of the assessment": step, "What is new here": new} for step, new in rows],
+        "Steps of a creep damage assessment, as the public descriptions give them, and the results "
+        "of this paper.",
+        "tbl:r5",
+    )
+
+
+def open_questions(n):
+    rows = [
+        (
+            "Thesis [@cakstins2020]: the creep rate of the layer rests on one test, and a model is "
+            "wanted that covers the uncertainty of the data.",
+            "The rate is left open in a band, and the damage is bounded for all of it "
+            "(@sec:wall). No training data are needed.",
+        ),
+        (
+            "Part I [@cakstins2026]: for some ductility models the fastest law is not the worst in "
+            "a dwell. Which one is?",
+            f"With the lower bound of the ductility no choice is needed ({n.name('exhaustion')}).",
+        ),
+        (
+            "Part II [@cakstins2026b]: bars in parallel, each with a known law.",
+            f"Any laws in a band, and any structure ({n.name('two-runs')}, {n.name('one-run')}).",
+        ),
+        (
+            "Part III [@cakstins2026c]: a layer that hardens in service. How fast does it harden?",
+            "The band contains every course of hardening between its curves.",
+        ),
+        (
+            "Part IV [@cakstins2026d]: a cylinder in steady creep, with a graded wall.",
+            "The time before the steady state is included, for any shape of the part.",
+        ),
+        (
+            "Part V [@cakstins2026e]: cyclic loads with plastic strain.",
+            "Open. Cyclic loads are covered without plastic strain, or with a plastic strain that "
+            "is known.",
+        ),
+        (
+            "Part VI [@cakstins2026f]: crack growth with a ductility bounded from below.",
+            "The same idea, now for the creep law. A bound on the growth of a crack over a band is "
+            "open.",
+        ),
+    ]
+    return _table(
+        [{"What was left open": before, "What this part adds": now} for before, now in rows],
+        "The earlier work and this part.",
+        "tbl:open",
+    )
+
+
+def wall_data():
+    c = carburised
+    mantissa, power = f"{c.homogeneous_rate(c.STRESS):.1e}".split("e")
+    rows = [
+        (
+            "Creep exponent $n$",
+            f"{c.EXPONENT}",
+            f"{c.EXPONENT}",
+        ),
+        (
+            "Middle creep rate at 200 MPa (per hour)",
+            f"${mantissa} dot 10^({int(power)})$",
+            f"{c.LAYER_SLOWER:.0f} times less",
+        ),
+        (
+            "Scatter $F$ either way",
+            f"{c.SCATTER:g} (assumed)",
+            f"{c.OPEN:g} (assumed)",
+        ),
+        ("Modulus (GPa)", f"{c.BULK_MODULUS / 1e3:.0f}", f"{c.LAYER_MODULUS / 1e3:.0f}"),
+        (
+            "Lowest creep ductility (%)",
+            f"{100 * c.BULK_DUCTILITY:.1f}",
+            f"{100 * c.LAYER_DUCTILITY:.2f}",
+        ),
+        ("Thickness (mm)", f"{3 - c.LAYER:.2f}", f"{c.LAYER:g}"),
+    ]
+    return _table(
+        [{"": name, "Metal": metal, "Layer": layer} for name, metal, layer in rows],
+        "Data of the wall, Type 316H at 550 °C, from the thesis [@cakstins2020] except for the "
+        "scatter.",
+        "tbl:wall-data",
+    )
+
+
+def wall(f: Facts):
+    rows = [
+        {
+            "MPa": f"{row['tension']:.0f}",
+            "Hours": thousands(int(row["hours"])),
+            "Wall": {"stays straight": "Straight", "is free to bend": "Bends"}[row["wall"]],
+            "Part": row["damage of"].removeprefix("the ").capitalize(),
+            "Usual estimate": sig(row["no layer, fast metal"], 3),
+            "All fast": sig(row["all fast"], 3),
+            "Worst found": sig(row["worst material found"], 3),
+            "Bound": sig(row["bound"], 3),
+        }
+        for row in f.results["carburised wall"]["rows"]
+    ]
+    return _table(
+        rows,
+        "Mean creep damage $omega$ of the layer and of the last 0.5 mm at the far face. The usual "
+        "estimate is a wall of fast metal without a layer, with the ductility of the part. "
+        "Values above 1 mean that a crack can start before that time.",
+        "tbl:wall",
+    )
+
+
+def better(results: dict):
+    found = results["carburised wall"]["better data at 200 MPa"]
+    names = (
+        "As in @tbl:wall-data",
+        "Layer known within a factor 2",
+        "Metal known within a factor 1.2",
+        "Both",
+    )
+    parts = {
+        where: [r for r in found if r["damage of"] == where]
+        for where in ("the layer", "the far face")
+    }
+    rows = [
+        {
+            "Data": name,
+            "Layer: worst material found": sig(layer["worst material found"], 3),
+            "Layer: bound": sig(layer["bound"], 3),
+            "Far face: worst material found": sig(far["worst material found"], 3),
+            "Far face: bound": sig(far["bound"], 3),
+        }
+        for name, layer, far in zip(names, *parts.values(), strict=True)
+    ]
+    return _table(
+        rows,
+        "What better data would be worth: creep damage after 30 000 hours at 200 MPa in the wall "
+        "that can bend.",
+        "tbl:better",
+    )
+
+
+def versions(sources: Sources):
+    repository = sources.repository
+    if repository.commit is None:
+        commit = "Not recorded: this copy was built outside a git checkout"
+    else:
+        commit = f"`{repository.commit}`" + (
+            " plus uncommitted changes" if repository.modified else ""
+        )
+    v = sources.versions
+    rows = [
+        ("Proof assistant", f"Lean 4, version {v['lean']}"),
+        ("Mathematical library", f"Mathlib, commit `{v['mathlib']}`"),
+        ("Computer algebra", f"SymPy {v['sympy']}"),
+        (
+            "Numerical code",
+            f"Written for this work, with NumPy {v['numpy']}, SciPy {v['scipy']} "
+            f"[@virtanen2020] and Python {v['python']}",
+        ),
+        ("Finite element program", "CalculiX 2.21 [@calculix]"),
+        ("Repository", repository.url or "Not yet published"),
+        ("Commit of the sources", commit),
+    ]
+    return _table(
+        [{"Item": item, "Version or location": value} for item, value in rows],
+        "Software versions and the location of the sources.",
+        "tbl:versions",
+    )

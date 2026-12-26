@@ -75,6 +75,43 @@ theorem IsTube.pressure_eq (hab : a ≤ b) (h : IsTube a b E p T u σr σθ c) {
     h.inner t ht, h.outer t ht]
   ring
 
+/-- **H7 (closed ends).** With the axial stress halfway between the other two, the axial force in the
+wall is the pressure times the area of the bore, whatever the material. This is the pull on closed
+ends. So a tube with closed ends does not grow longer, and the assumption of no axial strain holds
+for it. -/
+theorem IsTube.axial_force (ha : 0 < a) (hab : a ≤ b) (h : IsTube a b E p T u σr σθ c) {t : ℝ}
+    (ht : t ∈ Icc 0 T) :
+    ∫ r in a..b, (σr r t + σθ r t) / 2 * (2 * Real.pi * r) = p t * (Real.pi * a ^ 2) := by
+  have hpos : ∀ x ∈ Icc a b, 0 < x := fun x hx => ha.trans_le hx.1
+  have hσ : ContinuousOn (fun r => σr r t) (Icc a b) :=
+    fun x hx => (h.equil t ht x hx).continuousWithinAt
+  have hd : ∀ x ∈ Icc a b, HasDerivWithinAt (fun r => Real.pi * (r ^ 2 * σr r t))
+      ((σr x t + σθ x t) / 2 * (2 * Real.pi * x)) (Icc a b) x := by
+    intro x hx
+    refine ((((hasDerivWithinAt_id x _).pow 2).mul (h.equil t ht x hx)).const_mul
+      Real.pi).congr_deriv ?_
+    have := (hpos x hx).ne'
+    simp only [Pi.pow_apply, id]
+    field_simp
+    ring
+  have hint : IntervalIntegrable (fun r => (σr r t + σθ r t) / 2 * (2 * Real.pi * r)) volume a b := by
+    have h1 : IntervalIntegrable (fun r => 2 * Real.pi * r * σr r t) volume a b :=
+      ((continuousOn_const.mul continuousOn_id).mul
+        (by rwa [uIcc_of_le hab])).intervalIntegrable
+    have h2 := (h.integrable t ht).continuousOn_mul
+      (g := fun r => Real.pi * r ^ 2) (by fun_prop)
+    refine (h1.add h2).congr fun r hr => ?_
+    rw [uIoc_of_le hab] at hr
+    have := (hpos r (Ioc_subset_Icc_self hr)).ne'
+    field_simp
+    ring
+  rw [intervalIntegral.integral_eq_sub_of_hasDeriv_right_of_le hab
+    (fun x hx => (hd x hx).continuousWithinAt)
+    (fun x hx => ((hd x (Ioo_subset_Icc_self hx)).mono_of_mem_nhdsWithin
+      (Icc_mem_nhdsGE_of_mem (Ioo_subset_Ico_self hx))).Ioi_of_Ici) hint,
+    h.inner t ht, h.outer t ht]
+  ring
+
 end
 
 /-! ## The flow rule in plane strain -/

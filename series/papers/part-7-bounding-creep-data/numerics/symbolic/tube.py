@@ -109,3 +109,47 @@ step(
     "for a thin wall it is sqrt(3)/2 times p r / thickness",
     sp.limit(formula * (beta - 1) / p, beta, 1) == sp.sqrt(3) / 2,
 )
+
+# 7. The three stresses in the steady state, which the paper draws. The radial stress follows from
+#    equilibrium, the hoop stress from S r^(-2/n), and the axial stress is halfway.
+scaled = sp.symbols("x", positive=True)  # b / r
+power = scaled ** (2 / n)
+whole = beta ** (2 / n) - 1
+radial = -p * (power - 1) / whole
+hoop_stress = p * (1 - (1 - 2 / n) * power) / whole
+step("radial stress at the bore = -p", is_zero(radial.subs(scaled, beta) + p))
+step("radial stress outside = 0", is_zero(radial.subs(scaled, 1)))
+in_radius = {scaled: b / r}
+step(
+    "ds_r/dr = (s_h - s_r) / r",
+    is_zero(sp.diff(radial.subs(in_radius), r) - ((hoop_stress - radial) / r).subs(in_radius)),
+)
+step(
+    "s_h - s_r at the bore = 2 / sqrt(3) times the bore stress of step 6",
+    is_zero((hoop_stress - radial).subs(scaled, beta) - 2 / sp.sqrt(3) * formula),
+)
+step(
+    "s_h - s_r falls with r^(-2/n)",
+    is_zero(sp.diff((hoop_stress - radial) / power, scaled)),
+)
+lame = p / (beta**2 - 1)
+step(
+    "n = 1 gives Lame's stresses",
+    is_zero(hoop_stress.subs(n, 1) - lame * (1 + scaled**2))
+    and is_zero(radial.subs(n, 1) - lame * (1 - scaled**2)),
+)
+step(
+    "for n = 2 the hoop stress is the same through the wall",
+    sp.diff(hoop_stress.subs(n, 2), scaled) == 0,
+)
+
+# 8. Closed ends (H7). For any radial stress the axial stress halfway, times 2 pi r, is the slope of
+#    pi r^2 s_r. Over the wall it adds up to p pi a^2, the pull of the pressure on the ends.
+any_radial = sp.Function("s_r")(r)
+any_hoop = any_radial + r * sp.diff(any_radial, r)  # equilibrium
+step(
+    "(s_r + s_h) / 2 * 2 pi r = d/dr of pi r^2 s_r",
+    is_zero((any_radial + any_hoop) * sp.pi * r - sp.diff(sp.pi * r**2 * any_radial, r)),
+)
+
+print("all steps hold")

@@ -109,16 +109,10 @@ def Tensor.misesBand (lo hi : ℝ → ℝ) : Set (Tensor 3 × Tensor 3) :=
   {p | trace p.2 = 0 ∧ ‖p.2‖ ∈ Icc (lo ‖dev p.1‖) (hi ‖dev p.1‖) ∧
     ‖p.2‖ • dev p.1 = ‖dev p.1‖ • p.2}
 
-/-- **K3 (the gap of von Mises creep needs two numbers).** For a trial with the stress `σ` and a
-creep rate `r` without change of volume, the gap over all tensors is found by trying only the size
-`p` of a deviator and the size `y` of a creep rate. -/
-theorem Tensor.gapLE_mises {lo hi : ℝ → ℝ} {σ r : Tensor 3} (hr : trace r = 0) {Φ : ℝ}
-    (h : ∀ p, 0 ≤ p → ∀ y, 0 ≤ y → y ∈ Icc (lo p) (hi p) →
-      ‖y • dev σ + p • r‖ - p * y - ⟪σ, r⟫_ℝ ≤ Φ) :
-    GapLE (misesBand lo hi) σ r Φ := by
-  rintro ⟨x, q⟩ ⟨hq, hy, hdir⟩
-  simp only at hq hy hdir ⊢
-  have h1 := h _ (norm_nonneg (dev x)) _ (norm_nonneg q) hy
+/-- The gap to one pair of the band, seen through the sizes of its deviator and its creep rate. -/
+theorem Tensor.inner_sub_le {σ r x q : Tensor 3} (hr : trace r = 0) (hq : trace q = 0)
+    (hdir : ‖q‖ • dev x = ‖dev x‖ • q) : ⟪σ - x, q - r⟫_ℝ ≤
+      ‖‖q‖ • dev σ + ‖dev x‖ • r‖ - ‖dev x‖ * ‖q‖ - ⟪σ, r⟫_ℝ := by
   have h2 : ⟪dev x, q⟫_ℝ = ‖dev x‖ * ‖q‖ := inner_eq_norm_mul_iff_real.2 hdir
   have h3 : ⟪σ - x, q - r⟫_ℝ = ⟪dev σ, q⟫_ℝ + ⟪dev x, r⟫_ℝ - ⟪dev x, q⟫_ℝ - ⟪σ, r⟫_ℝ := by
     rw [inner_dev hq, inner_dev hr, inner_dev hq]
@@ -137,6 +131,29 @@ theorem Tensor.gapLE_mises {lo hi : ℝ → ℝ} {σ r : Tensor 3} (hr : trace r
         real_inner_comm (dev x) r, ← mul_add, mul_comm] at h5
       exact le_of_mul_le_mul_right h5 hpos
   rw [h3, h2]
+  linarith
+
+/-- **K3 (the gap of von Mises creep needs two numbers).** For a trial with the stress `σ` and a
+creep rate `r` without change of volume, the gap over all tensors is found by trying only the size
+`p` of a deviator and the size `y` of a creep rate. -/
+theorem Tensor.gapLE_mises {lo hi : ℝ → ℝ} {σ r : Tensor 3} (hr : trace r = 0) {Φ : ℝ}
+    (h : ∀ p, 0 ≤ p → ∀ y, 0 ≤ y → y ∈ Icc (lo p) (hi p) →
+      ‖y • dev σ + p • r‖ - p * y - ⟪σ, r⟫_ℝ ≤ Φ) :
+    GapLE (misesBand lo hi) σ r Φ := by
+  rintro ⟨x, q⟩ ⟨hq, hy, hdir⟩
+  simp only at hq hy hdir ⊢
+  exact (inner_sub_le hr hq hdir).trans (h _ (norm_nonneg _) _ (norm_nonneg _) hy)
+
+/-- **K6 (the same for damage).** If the harm depends on the size of the deviator and the size of
+the creep rate, as creep damage by ductility exhaustion does, these two numbers are again enough. -/
+theorem Tensor.harmGapLE_mises {lo hi : ℝ → ℝ} {g : ℝ → ℝ → ℝ} {σ r : Tensor 3} (hr : trace r = 0)
+    {Φ : ℝ} (h : ∀ p, 0 ≤ p → ∀ y, 0 ≤ y → y ∈ Icc (lo p) (hi p) →
+      ‖y • dev σ + p • r‖ - p * y - ⟪σ, r⟫_ℝ + g p y ≤ Φ) :
+    HarmGapLE (misesBand lo hi) (fun x y => g ‖dev x‖ ‖y‖) σ r Φ := by
+  rintro ⟨x, q⟩ ⟨hq, hy, hdir⟩
+  simp only at hq hy hdir ⊢
+  have h1 := inner_sub_le (σ := σ) hr hq hdir
+  have h2 := h _ (norm_nonneg (dev x)) _ (norm_nonneg q) hy
   linarith
 
 /-- **K4 (bars, beams, shells and plane stress).** Where an element sets some stress components to

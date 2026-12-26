@@ -5,7 +5,7 @@ and regenerate. Each entry is the statement's description and its exact Lean
 signature. Definitions that are not in this paper's `lean/` folder come from the
 earlier parts.
 
-37 of 37 numbered statements are machine-checked.
+42 of 42 numbered statements are machine-checked.
 
 ## `lean/Part7/Comparison.lean`
 
@@ -102,6 +102,32 @@ theorem body_mem_two_runs {lo hi : X → ℝ → ℝ → ℝ} {wLo wHi : ℝ →
     (h0L : ∀ x, cLo x 0 = c x 0) (h0H : ∀ x, cHi x 0 = c x 0) :
     (∀ x, ∀ t ∈ Icc 0 T, c x t ∈ Icc (cLo x t) (cHi x t)) ∧
       ∀ t ∈ Icc 0 T, w t ∈ Icc (wLo t) (wHi t)
+```
+
+## `lean/Part7/Damage.lean`
+
+### M1: `ductilityExhaustion_le` (proved)
+
+**M1 (one run bounds the damage by ductility exhaustion).** At point `i` the ductility `δ i t`
+is at least `δmin i > 0`, and the damage grows at the rate `s * ‖r i t‖ / δ i t`: the equivalent
+creep rate over the ductility, `s` being `√(2/3)` for tensors. The weights `w i ≥ 0` pick the region
+and make the sum its mean damage. If the gap `Φ` of one trial run counts `k` times that harm with
+the least ductility, the mean damage of the region is at most the total gap plus the energy of the
+residual stress at the start of the trial, over `k`, in every material of the band.
+
+```lean
+theorem ductilityExhaustion_le {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ → V} {T k s : ℝ} {u u' : ℝ → U}
+    {σ c r σ' c' r' : ι → ℝ → V} {M : ι → ℝ → Set (V × V)} {δ : ι → ℝ → ℝ} {δmin w : ι → ℝ}
+    {Φ : ι → ℝ → ℝ} {ρ : ι → V} (hT : 0 ≤ T) (hk : 0 < k) (hs : 0 ≤ s) (hw : ∀ i, 0 ≤ w i)
+    (hδ : ∀ i, 0 < δmin i) (hmin : ∀ i, ∀ t ∈ Ioo 0 T, δmin i ≤ δ i t)
+    (h : B.IsHistory Q m T u σ c r) (hM : ∀ i, ∀ t ∈ Ioo 0 T, (σ i t, r i t) ∈ M i t)
+    (h' : B.IsRun Q m T u' σ' c' r') (hρ : B.IsResidual ρ fun i => c' i 0)
+    (hΦ : ∀ i, ∀ t ∈ Ioo 0 T,
+      HarmGapLE (M i t) (fun _ y => k * (w i * (s * ‖y‖ / δmin i))) (σ' i t) (r' i t) (Φ i t))
+    (hint : IntegrableOn (fun t => ∑ i, B.φ i * Φ i t) (Icc 0 T))
+    (hg : IntegrableOn (fun t => ∑ i, B.φ i * (w i * (s * ‖r i t‖ / δ i t))) (Icc 0 T)) :
+    ∫ t in 0..T, ∑ i, B.φ i * (w i * (s * ‖r i t‖ / δ i t)) ≤
+      ((∫ t in 0..T, ∑ i, B.φ i * Φ i t) + B.energy ρ) / k
 ```
 
 ## `lean/Part7/Failure.lean`
@@ -402,6 +428,16 @@ theorem gapLE_zero_of_monotone {M : Set (V × V)}
     GapLE M σ r 0
 ```
 
+### J5: `HarmGapLE.convex` (proved)
+
+**J5 (time steps with harm).** The statement of `J3` with harm counted in the gap.
+
+```lean
+theorem HarmGapLE.convex {M : Set (V × V)} {g : V → V → ℝ} {σ₀ σ₁ r : V} {Φ₀ Φ₁ a : ℝ}
+    (h₀ : HarmGapLE M g σ₀ r Φ₀) (h₁ : HarmGapLE M g σ₁ r Φ₁) (ha : a ∈ Icc (0 : ℝ) 1) :
+    HarmGapLE M g ((1 - a) • σ₀ + a • σ₁) r ((1 - a) * Φ₀ + a * Φ₁)
+```
+
 ### J3: `GapLE.convex` (proved)
 
 **J3 (a time step costs nothing in rigour).** While a step of the trial keeps its creep rate and
@@ -413,6 +449,30 @@ sum over the steps.
 theorem GapLE.convex {M : Set (V × V)} {σ₀ σ₁ r : V} {Φ₀ Φ₁ a : ℝ} (h₀ : GapLE M σ₀ r Φ₀)
     (h₁ : GapLE M σ₁ r Φ₁) (ha : a ∈ Icc (0 : ℝ) 1) :
     GapLE M ((1 - a) • σ₀ + a • σ₁) r ((1 - a) * Φ₀ + a * Φ₁)
+```
+
+### J4: `oneRun_damage` (proved)
+
+**J4 (one run bounds the creep damage of every material).** Let `g` be any measure of harm that
+grows at a rate set by the stress and the creep rate at each point and instant, for example the
+creep rate over the ductility. Run **one** trial of any material under the load itself, and bound at
+each point and instant the gap `Φ` that counts `k` times the harm too. Then for every history of
+every material in the band, the harm that is summed over the body and the time is at most the total
+gap plus the energy of the residual stress that the trial starts with, over `k`. No extra load is
+needed, and `g` need not be linear.
+
+```lean
+theorem oneRun_damage {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ → V} {T k : ℝ} {u u' : ℝ → U}
+    {σ c r σ' c' r' : ι → ℝ → V} {M : ι → ℝ → Set (V × V)} {g : ι → ℝ → V → V → ℝ}
+    {Φ : ι → ℝ → ℝ} {ρ : ι → V} (hT : 0 ≤ T) (hk : 0 < k)
+    (h : B.IsHistory Q m T u σ c r) (hM : ∀ i, ∀ t ∈ Ioo 0 T, (σ i t, r i t) ∈ M i t)
+    (h' : B.IsRun Q m T u' σ' c' r') (hρ : B.IsResidual ρ fun i => c' i 0)
+    (hΦ : ∀ i, ∀ t ∈ Ioo 0 T,
+      HarmGapLE (M i t) (fun x y => k * g i t x y) (σ' i t) (r' i t) (Φ i t))
+    (hint : IntegrableOn (fun t => ∑ i, B.φ i * Φ i t) (Icc 0 T))
+    (hg : IntegrableOn (fun t => ∑ i, B.φ i * g i t (σ i t) (r i t)) (Icc 0 T)) :
+    ∫ t in 0..T, ∑ i, B.φ i * g i t (σ i t) (r i t) ≤
+      ((∫ t in 0..T, ∑ i, B.φ i * Φ i t) + B.energy ρ) / k
 ```
 
 ## `lean/Part7/Section.lean`
@@ -502,6 +562,18 @@ theorem Tensor.gapLE_mises {lo hi : ℝ → ℝ} {σ r : Tensor 3} (hr : trace r
     GapLE (misesBand lo hi) σ r Φ
 ```
 
+### K6: `Tensor.harmGapLE_mises` (proved)
+
+**K6 (the same for damage).** If the harm depends on the size of the deviator and the size of
+the creep rate, as creep damage by ductility exhaustion does, these two numbers are again enough.
+
+```lean
+theorem Tensor.harmGapLE_mises {lo hi : ℝ → ℝ} {g : ℝ → ℝ → ℝ} {σ r : Tensor 3} (hr : trace r = 0)
+    {Φ : ℝ} (h : ∀ p, 0 ≤ p → ∀ y, 0 ≤ y → y ∈ Icc (lo p) (hi p) →
+      ‖y • dev σ + p • r‖ - p * y - ⟪σ, r⟫_ℝ + g p y ≤ Φ) :
+    HarmGapLE (misesBand lo hi) (fun x y => g ‖dev x‖ ‖y‖) σ r Φ
+```
+
 ### K4: `gapLE_reduced` (proved)
 
 **K4 (bars, beams, shells and plane stress).** Where an element sets some stress components to
@@ -579,6 +651,19 @@ integral of the hoop stress less the radial stress, over the radius.
 ```lean
 theorem IsTube.pressure_eq (hab : a ≤ b) (h : IsTube a b E p T u σr σθ c) {t : ℝ}
     (ht : t ∈ Icc 0 T) : ∫ r in a..b, (σθ r t - σr r t) / r = p t
+```
+
+### H7: `IsTube.axial_force` (proved)
+
+**H7 (closed ends).** With the axial stress halfway between the other two, the axial force in the
+wall is the pressure times the area of the bore, whatever the material. This is the pull on closed
+ends. So a tube with closed ends does not grow longer, and the assumption of no axial strain holds
+for it.
+
+```lean
+theorem IsTube.axial_force (ha : 0 < a) (hab : a ≤ b) (h : IsTube a b E p T u σr σθ c) {t : ℝ}
+    (ht : t ∈ Icc 0 T) :
+    ∫ r in a..b, (σr r t + σθ r t) / 2 * (2 * Real.pi * r) = p t * (Real.pi * a ^ 2)
 ```
 
 ### H3: `axial_creep_zero` (proved)

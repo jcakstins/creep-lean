@@ -125,3 +125,5 @@ step(
     "for n = 1 this is the limit of E2",
     is_zero(sp.together(steady.subs(n, 1) - (1 - k) / (5 + k))),
 )
+
+print("all steps hold")

@@ -4,6 +4,8 @@
 the fastest data. When do those two runs bound every material in between, and when do they not? Where they do
 not, what does?
 
+The paper is [`part-7-bounding-creep-data.pdf`](part-7-bounding-creep-data.pdf). This page is the short version.
+
 **Model.** A structure is reduced to points $i$, each with one stress $\sigma_i$ and one creep strain $c_i$.
 The stresses follow from the load and from the creep strains through the elastic stiffness:
 
@@ -33,8 +35,9 @@ can be read and rerun, and computed. Where published tests exist, it is compared
 | Nothing else is bounded by two runs | C, D | none, a matrix argument | 300 random structures | |
 | A section that stretches and bends; three fibres | E | `section.py` | creep exponents 1, 5 and 10 | none yet |
 | Any finite element model has a redistribution matrix | I | `one_displacement.py` | a solid of six tetrahedra | |
-| One run bounds every material, in any structure | J | `one_run.py` | a section and a plate with a hole in three dimensions | none yet |
-| The same for any finite element model: Hooke's law, any mesh, von Mises creep | K | `one_run.py`, Hooke's law only | the plate, 240 tetrahedra | none yet |
+| One run bounds every material, in any structure | J | `one_run.py` | a section, a plate with a hole and a steam pipe with a branch | none yet |
+| The same for any finite element model: Hooke's law, any mesh, von Mises creep | K | `one_run.py`, Hooke's law only | the plate and the pipe, also run by CalculiX | none yet |
+| One run bounds the creep damage of every material | J4, K6, M | `one_run.py` | the section, the pipe and a carburised wall | none yet |
 | The stress of a bar held at a fixed length, with delayed elastic strain | L | `held_bar.py` | made-up materials, and the known solution for Norton creep | 15 relaxation runs of a steel |
 | Life, competing mechanisms and rejection by a test | F | none, no equation | | tubes of two alloys |
 
@@ -55,8 +58,9 @@ these the displacement lies between the two runs as well. The result holds for t
 depth of a beam, not only for a mesh.
 
 **Evidence.** Proved in Lean (A1, A2, B1, B2, G1, G2). For the tube the proof starts from its equations:
-equilibrium, no change of volume, no axial strain and the flow rule of von Mises (H1 to H5). Computed for 120
-materials without a law, in bars, a beam and a tube, under steady and reversing load: all stayed inside.
+equilibrium, no change of volume, no axial strain and the flow rule of von Mises (H1 to H5). The pull of closed
+ends meets the condition on the axial strain (H7). Computed for 120 materials without a law, in bars, a beam and a
+tube, under steady and reversing load: all stayed inside.
 
 ### 2. Nothing else is bounded by two runs
 
@@ -175,32 +179,63 @@ same with $-P$ gives a lower bound.
 - **It cannot be improved in general.** For one linear creep law the best run gives the exact displacement of any
   structure, and for one bar the bound is exact for a whole band (`one_run.py`, steps 7, 8 and 11).
 
-**The recipe.** The start with creep strain is what makes the bound close, because the best run can then be written
+**Damage.** The same argument bounds the creep damage by ductility exhaustion, as a mean over a region (J4, K6, M1).
+The harm that is done counts in the gap, and the run carries the load itself:
+
+```math
+\int_0^T\!\int_V g(\sigma, \dot c) \,dV\,dt \le \frac{1}{k}
+  \Big( \int_0^T\!\int_V \Phi^g \,dV\,dt + W(\hat\rho) \Big),
+\qquad
+\Phi^g = \max_{(x,\,y)\ \text{in the band}} (\hat\sigma - x) : (y - \hat r) + k\, g(x, y)
+```
+
+The ductility may depend on stress and rate. Only a lower bound of it is used.
+
+**The recipe.** The start with creep strain is what makes the bound close, because a good run can then be written
 down:
 
-1. Find a bad material: run it fast at some points and slow at others, then run linear creep once backwards in
-   time, which says where creep raises $P$. Two or three rounds are enough.
-2. The run of the bound is that material plus $k$ times the backward run. It needs no further run, for any $k$.
-3. For a wide band, improve it by minimisation. For a fixed $k$ the bound is convex in the run. Every run gives a
-   bound, so the search may stop at any time and is still safe.
+1. Run the model with the middle of the band. Run linear creep once backwards in time. This says where creep raises
+   $P$.
+2. The run of the bound is the first run plus $k$ times the backward run. It needs no further run, for any $k$.
+3. To see how close it is, let the metal creep fast where that raises $P$ and slowly elsewhere, two or three times.
+   This gives a bad material that exists.
+4. For a wide band, improve the bound by minimisation. Every run gives a bound, so the search may stop at any time
+   and is still safe.
 
-How close it is, for exponent 5. The worst material found is a material that exists, so the truth lies between
-the last two columns:
+How close it is, for exponent 5. The worst material found exists, so the largest value lies between the last two
+columns:
 
-| Structure | Displacement | Data within a factor of | Fast run | Worst material found | Bound | Bound above worst |
+| Structure | Quantity | Data within a factor of | Fast run | Worst material found | Bound | Bound above worst |
 |---|---|---|---|---|---|---|
-| section of six fibres | most stressed face | 1.1 | 3.579 | 3.596 | 3.596 | < 0.1 % |
-| section of six fibres | least stressed face | 1.1 | 1.027 | 1.084 | 1.084 | < 0.1 % |
-| section of six fibres | most stressed face | 2 | 5.504 | 5.667 | 5.670 | 0.1 % |
-| section of six fibres | least stressed face | 2 | 1.234 | 1.803 | 1.909 | 5.9 % |
-| plate with a hole, 240 tetrahedra | loaded edge | 1.2 | 4.513 | 4.513 | 4.514 | < 0.1 % |
-| plate with a hole, 240 tetrahedra | hoop strain at the hole | 1.2 | 4.825 | 4.973 | 5.037 | 1.3 % |
-| plate with a hole, 240 tetrahedra | loaded edge | 2 | 5.429 | 5.429 | 5.433 | 0.1 % |
-| plate with a hole, 240 tetrahedra | hoop strain at the hole | 2 | 5.870 | 6.536 | 7.090 | 8.5 % |
+| section of six fibres | strain, most stressed face | 2 | 5.504 | 5.667 | 5.670 | < 0.1 % |
+| section of six fibres | strain, least stressed face | 2 | 1.234 | 1.803 | 1.909 | 6 % |
+| section of six fibres | damage, least stressed fibre | 2 | 0.488 | 0.934 | 1.128 | 21 % |
+| plate with a hole, 240 tetrahedra | stretch of the loaded edge | 2 | 5.429 | 5.429 | 5.433 | < 0.1 % |
+| plate with a hole, 240 tetrahedra | mean hoop strain at the hole | 2 | 3.243 | 3.328 | 3.445 | 4 % |
 
-**Evidence.** Proved in Lean (J1 to J3, K1 to K5). In the tests no material passed its bound: mixtures of fast and
+**A steam pipe with a branch**, in three dimensions: X20Cr13 at 500 °C, 30 MPa for 5000 hours, a quarter of it in 5556
+tetrahedra of ten nodes. Strains in percent, as means over a region:
+
+| Quantity | Data within a factor of | Middle run | Fast run | Worst material found | Bound | Bound above worst |
+|---|---|---|---|---|---|---|
+| hoop strain at the corner | 1.2 | 0.873 | 0.959 | 0.993 | 1.036 | 4 % |
+| accumulated creep strain at the corner | 1.2 | 0.807 | 0.896 | 0.930 | 1.013 | 9 % |
+| hoop strain far from the branch | 1.2 | 0.0729 | 0.0755 | 0.0758 | 0.0776 | 2 % |
+| hoop strain at the corner | 2 | 0.873 | 1.283 | 1.447 | 1.746 | 21 % |
+| accumulated creep strain at the corner | 2 | 0.807 | 1.231 | 1.399 | 1.962 | 40 % |
+| hoop strain far from the branch | 2 | 0.0729 | 0.0857 | 0.0873 | 0.102 | 17 % |
+
+- **The fast run is not safe at the corner.** A material in the band strains it up to 14 % more.
+- **An independent program agrees.** CalculiX gives 0.87337 % for the middle run at the corner, our solver 0.87341 %. All
+  its runs, with mixtures of fast and slow elements, stay below the bounds. One ordinary run of CalculiX is also enough for a
+  bound, a looser one.
+- **The mesh is fine enough, and its error is known.** Four meshes with 2642 to 33 473 elements were compared. The faces of
+  the elements lie within 4 µm of the true bore, on a radius of 80 mm. The strains at the corner of the mesh used are 0.7 to
+  0.8 % below their extrapolated limits. The bound is for the finite element model and does not include this error.
+
+**Evidence.** Proved in Lean (J1 to J5, K1 to K6, M1). In the tests no material passed its bound: mixtures of fast and
 slow that also change with time, and materials without a law, under steady and reversing load, in a section and in
-a solid.
+a solid, by our solver and by CalculiX.
 
 ### 7. Against relaxation tests of a steel
 
@@ -251,15 +286,39 @@ What this shows, and what it does not:
 183 GPa, is from [the paper of the same laboratory](https://www.aimnet.it/la_metallurgia_italiana/2023/ottobre/4_Ripamonti.pdf).
 The comparison is computed in `paper/study.py`.
 
+### 8. A carburised wall whose layer is known from one test
+
+The follow-up of the earlier parts. In the author's thesis the carburised layer on Type 316H steel creeps 22 times slower
+than the metal, and this rests on one creep test. Here that rate is left open by a factor of nearly 2000, and the metal by a
+factor of 2 either way, which is our assumption. The wall is 3 mm thick with a layer of 0.25 mm. Mean creep damage after
+30 000 hours at 200 MPa:
+
+| Wall | Part | Fast metal, no layer | Everything fast | Worst material found | Bound |
+|---|---|---|---|---|---|
+| stays straight | layer | 0.679 | 0.717 | 0.717 | 0.759 |
+| stays straight | far face | 0.196 | 0.195 | 0.195 | 0.201 |
+| free to bend | layer | 0.679 | 0.711 | 0.893 | 0.918 |
+| free to bend | far face | 0.196 | 0.197 | 0.280 | 0.288 |
+
+- **If the wall can bend, the fastest data are not safe.** A slow layer holds the wall back on its side and the far
+  face is stretched. The measured rate of the layer over fast metal already gives 0.262 there.
+- **The bound ranks tests before they are made.** With the layer known within a factor of 2, its bound falls from 0.92
+  to 0.38. The bound at the far face hardly moves. It needs tests of the metal.
+
+**Evidence.** Computed in `paper/study.py`. The bound is an instance of J4 and M1. R5 itself was not available.
+
 ## Limits
 
 - **The bound of result 6 is for the finite element model**, not for the body that the mesh stands for: the error of
-  the mesh comes on top. It needs small strains, linear elasticity, integration weights that are positive, and
+  the mesh comes on top. That error is measured on finer meshes, not proved. The bound needs small strains, linear elasticity, integration weights that are positive, and
   loads that do not follow the displacements. Contact, buckling and large strains are outside. So is hourglass
   stiffness that is added to an element.
-- **It bounds displacements, and strains that the displacements give**, not the stress or the damage at a point.
+- **It bounds displacements, and means of strain and of damage over a region**, not the stress, nor a value at a
+  point. The hydrostatic stress is not limited by the band, so the ductility must be the lowest over the stress states
+  that are possible.
+- **A plastic strain must be the same in all materials.** Cycles with plastic strain that depends on the creep
+  before it, as in Part V, are not covered.
 - **The gap is a maximum found by a search**, accurate to rounding but not itself checked in Lean.
-
 - **Stress is not bounded usefully.** The two runs also bound the stress (B3), but far too widely: in the beam under
   steady load they allow -17 to 19 where the materials computed gave 0.98 to 1.18. Damage that depends on
   stress, such as a time fraction or the growth of cavities, needs another theorem.
@@ -305,7 +364,7 @@ Nothing in this section is proved.
 
 - **Closer still at a notch with wide scatter.** Whether the rest of the distance is in the bound or in the worst
   material found is not known.
-- **Stress and damage at a point**, and the error of the mesh.
+- **Stress at a point**, and a proof for the error of the mesh.
 - **More tests.** NASA's reports on tubes of Inconel 702 and René 41 have sheet data too, and both say that sheet does
   not predict the tubes. They can be split into creep rate and failure strain in the same way.
 
@@ -313,9 +372,10 @@ Nothing in this section is proved.
 
 | Path | What it is |
 |---|---|
+| [`part-7-bounding-creep-data.pdf`](part-7-bounding-creep-data.pdf) | The paper |
 | `lean/` | Definitions, theorems and proofs: the Lean library `Part7` |
-| `numerics/` | The Python package `part7` in `src/`, its unit tests in `tests/` and the derivations by computer algebra in `symbolic/` |
-| `paper/` | The numerical study `study.py` with its `results.json`. The text is not written yet |
+| `numerics/` | The Python package `part7` in `src/`, its unit tests in `tests/`, the derivations by computer algebra in `symbolic/` and the mesh of the pipe in `mesh/` |
+| `paper/` | The text in `sections/`, the numerical study `study.py` with its `results.json`, the runs of the pipe `pipe.py` with their `pipe.json`, and `paper.py`, which typesets the paper |
 | `statements.md` | Every numbered statement as Lean has it (generated) |
 | `paper.toml` | Title, question and status |
 
