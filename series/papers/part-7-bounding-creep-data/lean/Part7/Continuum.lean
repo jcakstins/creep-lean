@@ -161,7 +161,8 @@ theorem body_creepStrain_le {f : X → ℝ → ℝ → ℝ}
     intro t ht
     rw [eq_div_iff hKpos.ne']
     have h1 : ∫ x, (φ x * b x * σ x t - φ x * b x * σ' x t) ∂μ = 0 := by
-      rw [integral_sub (s.integrable t ht) (s'.integrable t ht), s.equil t ht, s'.equil t ht, sub_self]
+      rw [integral_sub (s.integrable t ht) (s'.integrable t ht), s.equil t ht, s'.equil t ht,
+        sub_self]
     have h2 : ∫ x, (φ x * b x ^ 2 * E x * D t - φ x * b x * E x * d x t) ∂μ = 0 := by
       rw [← h1]
       refine integral_congr_ae (Eventually.of_forall fun x => ?_)
