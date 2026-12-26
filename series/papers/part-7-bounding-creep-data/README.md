@@ -155,11 +155,18 @@ computed in `paper/study.py`.
 - Small strains and linear elasticity. The band must hold at the current stress, with curves that do not
   decrease with stress.
 - The search for the worst material finds a material that exists. It is not an upper bound.
-- **Whether the results are new is not settled.** The comparison of cooperative systems is classical (Kamke,
-  Müller). The use for creep was not found in the sources read. Five likely sources have not been read: Einarsson
-  (1971), *Numerische Mathematik* 18, 267–288, and four papers on creep bounds in the *International Journal of
-  Solids and Structures* by Edelstein (1976, 12, 107–116; 1979, 15, 659–667) and by Edelstein and Reichel (1980, 16,
-  41–59 and 107–118).
+- **Whether the results are new is not settled.** Known before, and to be cited:
+  - the comparison of cooperative systems is classical (Kamke, Müller);
+  - Edelstein and Reichel (1980), *International Journal of Solids and Structures* 16, 107–118, give one equation for
+    bending, torsion, cylinders and spheres in creep, and bounds on its solution for one known creep law;
+  - Lone et al. (2026), [arXiv:2610.07151](https://arxiv.org/abs/2610.07151), put a set of material laws in place of one
+    and bound the energy of a load step, without creep and without bounds on the strains.
+
+  A review by [Boyle (2013)](https://strathprints.strath.ac.uk/47995/1/Boyle_JT_Pure_The_role_of_uncertainty_in_creep_mechanics_Jul_2013.pdf)
+  found three serious attempts to follow creep scatter through a structure, all by probability. No source read
+  says when two runs bound every material. Likely sources not read: Reichel and Edelstein (1980), the same journal, 16,
+  41–59, on damage; Edelstein (1991), in *Creep in Structures*; Elishakoff, Elisseeff and Glegg (1994), *AIAA Journal*
+  32, 843–849, on the worst case over material scatter.
 
 ## Open: three dimensions and more tests
 
