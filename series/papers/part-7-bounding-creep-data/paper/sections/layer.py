@@ -175,7 +175,7 @@ def section(paper: Context) -> list:
             label="fig:bars",
         ),
         text(
-            "@fig:bars a reads six published tests in this way. The hollow bar gives",
+            "@fig:bars a reads seven published tests in this way. The hollow bar gives",
             f"{sig(hollow['amplification of the layer'], 2)}, and the five solid bars with the",
             f"deeper layer {span_of(solid)}. So the layer of the solid bars acts two to three",
             "times more strongly than the thesis assumes. One reason may be the depth. It is",
