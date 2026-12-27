@@ -173,7 +173,7 @@ def _limits(paper: Context) -> list:
             the papers that the author supplied. Which creep data R5 prescribes for
             the relaxation calculation, and the ductility constants that assessments use,
             could not be checked.""",
-            """**Review.** The author has not yet reviewed the draft, and neither has an
-            engineer who uses the procedure.""",
+            """**Review.** The author has read the draft but has not compared its results with the
+            Lean statements. No engineer who uses the procedure has reviewed it.""",
         ),
     ]
