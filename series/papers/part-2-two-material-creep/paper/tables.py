@@ -54,12 +54,9 @@ def data(results: dict):
     return _table(
         [{"Quantity at 550 °C": name, "Published value": value} for name, value in rows],
         "Values used, all from the published tests on the High Mn cast [@eatonmckay2022]. The "
-        "tensile ratio in the last row is this paper's reading of the specimens' proof stress: "
-        "$1 + (Y_s \\/ Y - 1) \\/ phi_2$ with $Y_s$ the proof stress of the specimen and $Y$ that "
-        "of the metal as received, assuming that the bulk carries $Y$ when the specimen is at "
-        "its proof stress. The creep strength, the "
-        "tensile curve and the modulus of the layer are not among the published values and "
-        "are varied.",
+        "tensile ratio in the last row is this paper's reading of the specimens' proof stress "
+        "(text above). The creep strength, the tensile curve and the modulus of the layer are not "
+        "among the published values and are varied.",
         "tbl:data",
     )
 
