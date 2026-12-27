@@ -178,18 +178,22 @@ def _read_block(items: Iterable[ast.expr], found: dict[str, Printed]) -> None:
         runs_on = runs_on and name != "closing"
 
 
-def lean_record(paper: Paper) -> dict[str, str]:
+def lean_record(paper: Paper) -> tuple[dict[str, str], list[str]]:
     """The entries of statements.md: of a numbered statement by its ID, of a definition by its
-    name. An ID that several statements share has one entry with all of them."""
+    name. An ID that several statements share has one entry with all of them. The second answer
+    names those: a paper would list only one of them."""
     entries: dict[str, str] = {}
+    shared = []
     page = paper.folder / "statements.md"
     for section in re.split(r"^(?=###? )", page.read_text(encoding="utf-8"), flags=re.M):
         head = re.match(r"### (?:(\w+): )?`([^`]+)`", section)
         if head:
             key = head[1] or head[2]
             text = re.sub(r"^Applied in .*\n\n", "", section, flags=re.M).strip()
+            if key in entries:
+                shared.append(key)
             entries[key] = f"{entries[key]}\n\n{text}" if key in entries else text
-    return entries
+    return entries, shared
 
 
 class Reviews:
@@ -204,7 +208,7 @@ class Reviews:
             else []
         )
         self.printed = printed(paper)
-        self.lean = lean_record(paper)
+        self.lean, self.shared = lean_record(paper)
         tests = paper.folder / "numerics" / "tests" / "test_statements.py"
         self.tests = (
             {n.name for n in ast.walk(tree(tests)) if isinstance(n, ast.FunctionDef)}
@@ -230,6 +234,7 @@ class Reviews:
         return hashlib.sha256(everything.encode()).hexdigest()[:16]
 
     def problems(self) -> Iterator[str]:
+        yield from (f"two Lean statements have the ID {name}" for name in self.shared)
         reviewed = [entry.get("result") for entry in self.entries]
         for key in self.printed:
             if reviewed.count(key) != 1:

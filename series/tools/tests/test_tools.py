@@ -157,6 +157,12 @@ class Reviews(PaperCase):
         self.replace("paper/section.py", "A remark", "Another remark")
         self.assertEqual(self.problems(), [])
 
+    def test_two_statements_with_one_id(self):
+        """In Part VII two theorems were called P3, and the paper listed the second one only."""
+        text = (self.paper.folder / "statements.md").read_text(encoding="utf-8")
+        self.write("statements.md", text + "\n" + text[text.index("### A1:") :])
+        self.assertIn("two Lean statements have the ID A1", " ".join(self.problems()))
+
     def test_a_result_without_a_review(self):
         self.write("reviews.toml", "")
         self.assertRegex(" ".join(self.problems()), "0 reviews instead of one")
