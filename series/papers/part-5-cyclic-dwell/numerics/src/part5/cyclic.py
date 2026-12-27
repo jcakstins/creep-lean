@@ -2,13 +2,14 @@
 `lean/Part5/CyclicDwell.lean`).
 
 The section is a stack of slices that share one strain. Each slice is elastic and perfectly
-plastic with its own yield stress, and creeps by Norton's law with its own coefficient.
+plastic with its own modulus and yield stress, and creeps by Norton's law with its own
+coefficient.
 
 Units. Unlike the rest of the package this module is dimensionless, because every result of
-Part V is a ratio to the homogeneous case. Stress is in units of the bulk yield stress,
-strain in units of the bulk yield strain (so the modulus is one), and time in units of
+Part V is a ratio to the homogeneous case. Stress is in units of the bulk yield stress, modulus in
+units of the bulk modulus, strain in units of the bulk yield strain, and time in units of
 `1 / (E A sy^(n-1))` for the bulk's modulus, Norton coefficient and yield stress. A slice has
-a yield stress `h` and a creep law `|s|^(n-1) s / k`; the bulk has `h = k = 1`.
+a yield stress `h`, a modulus `m` and a creep law `|s|^(n-1) s / k`; the bulk has `h = m = k = 1`.
 """
 
 from __future__ import annotations
@@ -19,45 +20,83 @@ import numpy as np
 from scipy.integrate import solve_ivp
 
 
+@dataclass(frozen=True)
+class Slices:
+    """What slices are made of, relative to the bulk: numbers, or arrays with one entry a slice."""
+
+    yield_stress: float | np.ndarray
+    stiffness: float | np.ndarray  # modulus over the bulk's
+    creep_factor: float | np.ndarray  # how many times more slowly it creeps at the same stress
+    exponent: float  # of Norton's law, the same for all
+
+    @property
+    def creep_strength(self):
+        """The stress at which a slice has the creep rate that the bulk has at one."""
+        return self.creep_factor ** (1 / self.exponent)
+
+
+def bulk(exponent: float) -> Slices:
+    return Slices(1.0, 1.0, 1.0, exponent)
+
+
 def clamp(yield_stress, stress):
     """The stress of an elastic, perfectly plastic slice after an elastic trial `stress`."""
     return np.clip(stress, -np.asarray(yield_stress), yield_stress)
 
 
-def relax(start, time, creep_factor, exponent):
-    """Stress after a strain-controlled dwell of length `time` from the stress `start`, for
-    the law `|s|^(n-1) s / k` (odd in the stress, so zero stays zero)."""
-    start = np.asarray(start, dtype=float)
+def creep_rate(slices: Slices, stress):
+    """Norton's law, odd in the stress."""
+    return np.abs(stress) ** (slices.exponent - 1) * stress / slices.creep_factor
+
+
+def relax(slices: Slices, start, time):
+    """Stress after a strain-controlled dwell of length `time` from the stress `start`. The law is
+    odd in the stress, so zero stays zero."""
+    start, n = np.asarray(start, dtype=float), slices.exponent
     size = np.abs(start)
     with np.errstate(divide="ignore"):
-        relaxed = (size ** (1 - exponent) + (exponent - 1) * time / creep_factor) ** (
-            1 / (1 - exponent)
+        relaxed = (size ** (1 - n) + (n - 1) * slices.stiffness * time / slices.creep_factor) ** (
+            1 / (1 - n)
         )
     return np.sign(start) * np.where(size > 0, relaxed, 0.0)
 
 
-def steady_start(yield_stress, stress_range):
+def dwell_creep(slices: Slices, start, time):
+    """Creep strain of a strain-controlled dwell: the elastic strain that the stress drop gives."""
+    return (start - relax(slices, start, time)) / slices.stiffness
+
+
+def steady_start(slices: Slices, strain_range):
     """The steady start-of-dwell stress of a slice (statements K1 and K3): its yield stress
-    if that is at most half the elastic stress range, otherwise the range less the yield
+    if that is at most half its elastic stress range, otherwise the range less the yield
     stress, or zero."""
-    yield_stress = np.asarray(yield_stress, dtype=float)
-    return np.maximum(0.0, np.minimum(yield_stress, stress_range - yield_stress))
+    elastic = slices.stiffness * strain_range
+    return np.maximum(0.0, np.minimum(slices.yield_stress, elastic - slices.yield_stress))
 
 
-def steady_creep(yield_stress, creep_factor, stress_range, dwell, exponent):
+def steady_creep(slices: Slices, strain_range, dwell):
     """Creep strain of one dwell in the steady cycle of a slice under strain control."""
-    start = steady_start(yield_stress, stress_range)
-    return start - relax(start, dwell, creep_factor, exponent)
+    return dwell_creep(slices, steady_start(slices, strain_range), dwell)
 
 
-def rate_crossover_time(start_layer, start_bulk, creep_factor, exponent):
-    """The time in a strain-controlled dwell at which a slice that creeps `creep_factor`
-    times more slowly than the bulk, and starts below `creep_factor^(1/n)` times the bulk's
-    stress, overtakes the bulk in creep rate. Zero or negative means it is ahead from the
-    start."""
-    n, k = exponent, creep_factor
-    top = k ** ((n - 1) / n) * start_layer ** (1 - n) - start_bulk ** (1 - n)
-    return top / ((n - 1) * (1 - k ** (-1 / n)))
+def changing_ranges(slices: Slices):
+    """The strain range up to which a slice has at most the creep strain of the bulk per steady
+    cycle in dwells of every length, and the one from which it has at least that of the bulk
+    (statement K6). The slice is hard enough: its yield stress is not below its modulus or its
+    creep strength, and not below twice the modulus less the lower of the two."""
+    pair = slices.stiffness, slices.creep_strength
+    lower, higher = np.minimum(*pair), np.maximum(*pair)
+    assert np.all(slices.yield_stress >= np.maximum(2 * slices.stiffness - lower, higher))
+    return tuple((slices.yield_stress + limit) / slices.stiffness for limit in (lower, higher))
+
+
+def rate_crossover_time(slices: Slices, start_layer, start_bulk):
+    """The time in a strain-controlled dwell at which a slice that is stiffer than the bulk by less
+    than its creep strength, and starts below that strength times the bulk's stress, overtakes the
+    bulk in creep rate (statement H4). Zero or negative means it is ahead from the start."""
+    n, strength = slices.exponent, slices.creep_strength
+    top = strength ** (n - 1) * start_layer ** (1 - n) - start_bulk ** (1 - n)
+    return top / ((n - 1) * (1 - slices.stiffness / strength))
 
 
 @dataclass(frozen=True)
@@ -66,41 +105,51 @@ class SliceCycles:
     slice."""
 
     start: np.ndarray  # start-of-dwell stress
+    end: np.ndarray  # stress at the end of the dwell
     creep: np.ndarray  # creep strain of the dwell
     plastic_tension: np.ndarray  # plastic strain on loading
     plastic_compression: np.ndarray  # plastic strain on unloading (a positive number)
     bottom: np.ndarray  # stress at the bottom of the cycle
 
 
-def cycle_slices(yield_stress, creep_factor, strain_range, dwell, cycles, exponent):
+def cycle_slices(slices: Slices, strain_range, dwell, cycles) -> SliceCycles:
     """Cycle slices between zero strain and `strain_range` with a dwell at the top. Under
     strain control the slices do not affect one another (statement F9), so each is followed
     by its own return map with the exact relaxation of the dwell."""
-    h = np.atleast_1d(np.asarray(yield_stress, dtype=float))
-    k = np.broadcast_to(np.asarray(creep_factor, dtype=float), h.shape)
-    stress = np.zeros_like(h)
-    rows = {name: [] for name in ("start", "creep", "up", "down", "bottom")}
+    limit, stiffness = slices.yield_stress, slices.stiffness
+    stress = np.zeros(np.broadcast_shapes(*(np.shape(x) for x in (limit, stiffness))))
+    rows = []
     for _ in range(cycles):
-        trial = stress + strain_range
-        top = clamp(h, trial)
-        end = relax(top, dwell, k, exponent)
-        down = end - strain_range
-        stress = clamp(h, down)
-        rows["start"].append(top)
-        rows["creep"].append(top - end)
-        rows["up"].append(trial - top)
-        rows["down"].append(stress - down)
-        rows["bottom"].append(stress)
-    return SliceCycles(
-        *(np.array(rows[name]) for name in ("start", "creep", "up", "down", "bottom"))
-    )
+        trial = stress + stiffness * strain_range
+        top = clamp(limit, trial)
+        end = relax(slices, top, dwell)
+        down = end - stiffness * strain_range
+        stress = clamp(limit, down)
+        rows.append(
+            (
+                top,
+                end,
+                (top - end) / stiffness,
+                (trial - top) / stiffness,
+                (stress - down) / stiffness,
+                stress,
+            )
+        )
+    return SliceCycles(*(np.array(column) for column in zip(*rows, strict=True)))
 
 
-def stress_rates(stress, fractions, creep_factor, exponent, follow_up):
+def modulus_weights(fractions, stiffness):
+    """The share of each slice in a mean weighted by area and modulus."""
+    share = np.asarray(fractions, dtype=float) * stiffness
+    return share / share.sum()
+
+
+def stress_rates(slices: Slices, stress, fractions, follow_up):
     """The stress rate of every slice in a dwell (statement F6): what the mean creep rate of the
     section feeds back, less the creep rate of the slice itself."""
-    creep = np.abs(stress) ** (exponent - 1) * stress / creep_factor
-    return (1.0 - 1.0 / follow_up) * float(np.asarray(fractions) @ creep) - creep
+    creep = creep_rate(slices, stress)
+    mean = float(modulus_weights(fractions, slices.stiffness) @ creep)
+    return slices.stiffness * ((1.0 - 1.0 / follow_up) * mean - creep)
 
 
 class Section:
@@ -110,44 +159,49 @@ class Section:
     follow-up factor above one the slices are coupled through the mean stress, and the dwell is
     integrated numerically. The fractions add up to one."""
 
-    def __init__(self, fractions, yield_stress, creep_factor, exponent, follow_up=1.0):
+    def __init__(self, slices: Slices, fractions, follow_up):
+        self.slices = slices
         self.fractions = np.asarray(fractions, dtype=float)
-        self.yield_stress = np.asarray(yield_stress, dtype=float)
-        self.creep_factor = np.asarray(creep_factor, dtype=float)
-        self.exponent = exponent
+        self.weights = modulus_weights(fractions, slices.stiffness)
         self.follow_up = follow_up
         self.plastic = np.zeros_like(self.fractions)
         self.creep = np.zeros_like(self.fractions)
         self.strain = 0.0
 
+    @property
+    def mean_modulus(self) -> float:
+        return float((self.fractions * self.slices.stiffness).sum())
+
     def stress(self):
-        """The stress of every slice: its strain less its plastic and its creep strain."""
-        return self.strain - self.plastic - self.creep
+        """The stress of every slice: the modulus times its strain less its plastic and its creep
+        strain."""
+        return self.slices.stiffness * (self.strain - self.plastic - self.creep)
 
     def load(self, strain):
         """Take the section to `strain` without creep, and return the stresses."""
         self.strain = strain
-        stress = clamp(self.yield_stress, self.stress())
-        self.plastic = strain - self.creep - stress
+        stress = clamp(self.slices.yield_stress, self.stress())
+        self.plastic = strain - self.creep - stress / self.slices.stiffness
         return stress
 
     def dwell(self, time):
         """Hold the ends of section and structure for `time`. Returns the stresses at the start
         and the end and the creep strain of each slice. The creep and the plastic strains are
         integrated. At every instant the strain of the section follows from the ends, whose
-        distance is the strain plus the follow-up factor less one times the mean stress."""
+        distance is the strain plus the follow-up factor less one times the mean stress over the
+        mean modulus. That ratio is the strain less the inelastic strain, in the mean weighted by
+        area and modulus."""
         start, before, feedback = self.stress(), self.creep, self.follow_up - 1.0
-        ends = self.strain + feedback * float(self.fractions @ start)
+        ends = self.strain + feedback * float(self.fractions @ start) / self.mean_modulus
 
         def strain(creep, plastic):
-            return (ends + feedback * float(self.fractions @ (creep + plastic))) / self.follow_up
+            return (ends + feedback * float(self.weights @ (creep + plastic))) / self.follow_up
 
         def rates(_, state):
             creep, plastic = np.split(state, 2)
-            stress = strain(creep, plastic) - creep - plastic
-            creep_rate = np.abs(stress) ** (self.exponent - 1) * stress / self.creep_factor
-            flow = self._yielding(stress, creep_rate, feedback)
-            return np.concatenate([creep_rate, flow])
+            stress = self.slices.stiffness * (strain(creep, plastic) - creep - plastic)
+            rate = creep_rate(self.slices, stress)
+            return np.concatenate([rate, self._yielding(stress, rate, feedback)])
 
         state = np.concatenate([self.creep, self.plastic])
         path = solve_ivp(rates, (0.0, time), state, method="Radau", rtol=1e-10, atol=1e-13)
@@ -155,47 +209,44 @@ class Section:
         self.strain = strain(self.creep, self.plastic)
         return start, self.stress(), self.creep - before
 
-    def _yielding(self, stress, creep_rate, feedback):
+    def _yielding(self, stress, rate, feedback):
         """The plastic strain rate of every slice in the dwell. The structure may strain the
         section faster than a slice at its tensile yield stress creeps. The slice then takes the
         difference as plastic strain. Of the slices at yield, those that creep fastest are the
         first that relax."""
-        yielding = stress >= self.yield_stress * (1.0 - 1e-9)
-        for slice_ in np.argsort(-creep_rate):
-            elastic = np.where(yielding, 0.0, self.fractions)
-            strain_rate = feedback * float(elastic @ creep_rate) / (1.0 + feedback * elastic.sum())
-            if yielding[slice_] and creep_rate[slice_] >= strain_rate:
+        yielding = stress >= self.slices.yield_stress * (1.0 - 1e-9)
+        for slice_ in np.argsort(-rate):
+            elastic = np.where(yielding, 0.0, self.weights)
+            strain_rate = feedback * float(elastic @ rate) / (1.0 + feedback * elastic.sum())
+            if yielding[slice_] and rate[slice_] >= strain_rate:
                 yielding[slice_] = False
-        return np.where(yielding, strain_rate - creep_rate, 0.0)
+        return np.where(yielding, strain_rate - rate, 0.0)
 
 
-def hardening_start(
-    saturated, creep_factor, strain_range, dwell, cycles, exponent, first_yield, rate, steps
-):
+def hardening_start(slices: Slices, strain_range, dwell, cycles, first_yield, rate, steps):
     """Start-of-dwell stress after `cycles` cycles of slices with the hardening law of Armstrong
-    and Frederick in place of perfect plasticity. A slice first yields at `first_yield` times its
-    saturated strength `h`. From there its back stress `a` changes with the plastic strain `p` by
+    and Frederick in place of perfect plasticity. The yield stress `h` of a slice is its saturated
+    strength. It first yields at `first_yield` times that. From there its back stress `a` changes
+    with the plastic strain `p` by
 
         da = rate ((1 - first_yield) h dp - a |dp|),
 
     so it saturates at the rest of the strength. `rate` is per bulk yield strain. Loading and
     unloading take `steps` explicit steps each."""
-    h = np.atleast_1d(np.asarray(saturated, dtype=float))
-    k = np.broadcast_to(np.asarray(creep_factor, dtype=float), h.shape)
-    size = first_yield * h
-    modulus = rate * (1.0 - first_yield) * h
-    stress, back = np.zeros_like(h), np.zeros_like(h)
-    top = stress
+    size = first_yield * slices.yield_stress
+    hardening = rate * (1.0 - first_yield) * slices.yield_stress
+    stress = back = top = np.zeros(np.broadcast_shapes(np.shape(size), np.shape(strain_range)))
     for _ in range(cycles):
-        for step in (strain_range / steps, -strain_range / steps):
+        for direction in (1.0, -1.0):
             for _ in range(steps):
-                trial = stress + step
+                trial = stress + slices.stiffness * direction * strain_range / steps
                 over = np.abs(trial - back) - size
                 sign = np.sign(trial - back)
-                flow = np.where(over > 0, over / (1.0 + modulus - sign * rate * back), 0.0)
-                stress = trial - sign * flow
-                back = back + modulus * sign * flow - rate * back * flow
-            if step > 0:
+                resistance = slices.stiffness + hardening - sign * rate * back
+                flow = np.where(over > 0, over / resistance, 0.0)
+                stress = trial - slices.stiffness * sign * flow
+                back = back + hardening * sign * flow - rate * back * flow
+            if direction > 0:
                 top = stress
-                stress = relax(stress, dwell, k, exponent)
+                stress = relax(slices, stress, dwell)
     return top

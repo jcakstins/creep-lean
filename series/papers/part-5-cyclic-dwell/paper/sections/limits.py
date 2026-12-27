@@ -14,7 +14,12 @@ from facts import facts
 def section(paper: Context) -> list:
     n = paper.numbered
     f = facts(paper)
-    stiff = f.steel["stiffer_layer"]
+    overtakes = f.results["hardening"]["surface_overtakes_at"]
+    lowest, highest = (
+        f.percent(choose(row["hardening"] for row in overtakes.values())) for choose in (min, max)
+    )
+    softest, stiffest = f.results["stiffness"]["rows"][1], f.results["stiffness"]["rows"][-1]
+    assert softest["ratio"] < f.stiffness_ratio < stiffest["ratio"]
     return [
         "## Limits {#sec:limits}",
         bullets(
@@ -23,21 +28,17 @@ def section(paper: Context) -> list:
             "[@chevalier2018]. Every number here is a prediction of the model.",
             "**Perfect plasticity and one yield stress.** The cycle results take each slice "
             "as elastic and perfectly plastic, with the proof stress measured on first "
-            "loading. The bulk hardens under cycling, which raises its yield stress in the "
-            "steady cycle and moves the strain ranges of Section 5 upwards. The one check "
-            "with a hardening law kept the pattern and changed the values.",
-            "**One modulus.** The strain ranges and creep strains of Section 5, the figures and "
-            "@tbl:followup take the modulus of the bulk for the layer. A layer that is $m$ times "
-            "as stiff moves them down. With its stresses divided by $m$ it is a layer with the "
-            "modulus of the bulk, a yield stress $m$ times lower and a creep rate $k \\/ m^n$ "
-            "times lower than the bulk's. "
-            f"{n.name('regions')} applies to that layer if $m$ is at most $k^(1 \\/ n)$ and at "
-            "most the ratio of the yield stresses. The author's thesis [@cakstins2020] gives "
-            f"moduli whose ratio is {sig(stiff['ratio'], 3)}. "
-            f"With it the {f.percent('surface_no_higher_than_bulk')} % and "
-            f"{f.percent('surface_ahead_for_any_dwell')} % of Section 5 become "
-            f"{100 * stiff['surface_no_higher_than_bulk']:.2f} % and "
-            f"{100 * stiff['surface_ahead_for_any_dwell']:.2f} %.",
+            "loading. The bulk hardens under cycling. A higher yield stress of the bulk in the "
+            "steady cycle moves the strain ranges of Section 5 upwards. Yield that starts below "
+            "the proof stress, as in the hardening law of @eq:hardening, moves them downwards: the "
+            "surface then has the creep strain of the bulk at a strain range of "
+            f"{lowest} to {highest} %, for the two dwell lengths of the figures.",
+            "**The moduli.** The ratio of the moduli is that of the author's thesis "
+            f"[@cakstins2020], {sig(f.stiffness_ratio, 3)}. The thesis gives a range for the "
+            f"modulus of the layer, and the ratio is then between {sig(softest['ratio'], 3)} "
+            f"and {sig(stiffest['ratio'], 3)}. @tbl:stiffness shows what this does to the "
+            "strain ranges. The modulus of the bulk that turns strains into per cent is that of "
+            "the cast of [@eatonmckay2022], which is a little lower than that of the thesis.",
             "**Creep strain, not damage.** The comparisons are of creep strain per cycle. "
             "The ductility advised for the layer is the lower-bound ductility of the bulk "
             "divided by 3.5 [@chevalier2018], so a slice that is behind in creep strain by "
@@ -59,8 +60,9 @@ def section(paper: Context) -> list:
             "strain grows in the dwell, and the unloading is assumed to take that growth back. "
             "Bending, a multiaxial stress state, a dwell in compression, thermal stress, the "
             "residual stress that carburisation leaves, the oxide and cracks are left out.",
-            "**The grading.** The creep strength of a slice is assumed to rise linearly with "
-            "its yield stress, from that of the bulk to the value at the surface that gives the "
+            "**The grading.** The modulus and the creep strength of a slice are assumed to rise "
+            "linearly with its yield stress, from those of the bulk to the values at the surface. "
+            "There the modulus has the ratio of the thesis, and the creep strength gives the "
             "measured factor on the creep rate. "
             "The proved results do not use this. The two figures, @tbl:followup, the computed "
             "creep strains of the slices inside the layer, and the sentence in Section 5 on "

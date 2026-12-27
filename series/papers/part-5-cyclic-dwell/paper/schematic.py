@@ -1,6 +1,6 @@
 """The schematic of Part V: a section cut into slices, the strain cycle, and what the cycle
 does to a hard slice. Parts (a) and (b) are drawings. Part (c) is computed: it is drawn from
-the start stress, the stress drop and the bottom stress of each cycle, as the study of Part V
+the start, the end and the bottom stress of each cycle, as the study of Part V
 stores them.
 """
 
@@ -87,22 +87,22 @@ def _history(ax) -> None:
     ax.set_title("(b) The cycle", loc="left")
 
 
-def _path(yield_stress: float, strain_range: float, start: float, drop: float, before: float):
+def _path(slice_: dict, strain_range: float, cycle: int, before: float):
     """The stress against strain for one cycle of a perfectly plastic slice: loading from the
     stress `before` at zero strain, the dwell, and unloading to zero strain."""
+    limit, stiffness = slice_["yield"], slice_["stiffness"]
+    start, end, bottom = (slice_[key][cycle] for key in ("start", "end", "bottom"))
     strain, stress = [0.0], [before]
-    if before + strain_range > yield_stress + 1e-12:  # yields in tension on the way up
-        strain.append(yield_stress - before)
-        stress.append(yield_stress)
+    if before + stiffness * strain_range > limit + 1e-12:  # yields in tension on the way up
+        strain.append((limit - before) / stiffness)
+        stress.append(limit)
     strain += [strain_range, strain_range]
-    stress += [start, start - drop]
-    end = start - drop
-    if end - strain_range < -yield_stress - 1e-12:  # yields in compression on the way down
-        strain.append(strain_range - (end + yield_stress))
-        stress.append(-yield_stress)
-        end = strain_range - yield_stress
+    stress += [start, end]
+    if end - stiffness * strain_range < -limit - 1e-12:  # yields in compression on the way down
+        strain.append(strain_range - (end + limit) / stiffness)
+        stress.append(-limit)
     strain.append(0.0)
-    stress.append(end - strain_range)
+    stress.append(bottom)
     return strain, stress
 
 
@@ -127,8 +127,12 @@ def _step(ax, x: float, y: float, number: int) -> None:
     )
 
 
-def _head(ax, start, end, colour) -> None:
-    """An arrowhead on a line, to show which way the path runs."""
+def _head(ax, path, segment: int, colour, share: float = 0.5) -> None:
+    """An arrowhead on one straight piece of a path, at a share of its length."""
+    (x0, x1), (y0, y1) = (values[segment : segment + 2] for values in path)
+    start, end = (
+        (x0 + part * (x1 - x0), y0 + part * (y1 - y0)) for part in (share - 0.02, share + 0.05)
+    )
     ax.annotate(
         "",
         xy=end,
@@ -143,42 +147,20 @@ def _loops(ax, loops: dict) -> None:
     strain_range = loops["strain_range"]
     bulk, hard = loops["slices"]
     last = len(bulk["start"]) - 1
+    steady_bulk = _path(bulk, strain_range, last, -bulk["yield"])
+    first = _path(hard, strain_range, 0, 0.0)
+    steady = _path(hard, strain_range, last, hard["bottom"][last])
     ax.plot([0.0, strain_range], [0.0, 0.0], color=CONTEXT, linewidth=0.6)
-    ax.plot(
-        *_path(
-            bulk["yield"], strain_range, bulk["start"][last], bulk["drop"][last], -bulk["yield"]
-        ),
-        color=CONTEXT,
-        linewidth=1.8,
-    )
-    ax.plot(
-        *_path(hard["yield"], strain_range, hard["start"][0], hard["drop"][0], 0.0),
-        color=ACCENT_LIGHT,
-        linewidth=1.2,
-    )
-    ax.plot(
-        *_path(
-            hard["yield"],
-            strain_range,
-            hard["start"][last],
-            hard["drop"][last],
-            hard["bottom"][last],
-        ),
-        color=ACCENT,
-        linewidth=2.2,
-    )
+    ax.plot(*steady_bulk, color=CONTEXT, linewidth=1.8)
+    ax.plot(*first, color=ACCENT_LIGHT, linewidth=1.2)
+    ax.plot(*steady, color=ACCENT, linewidth=2.2)
     marks = (
-        (
-            hard["start"][0],
-            ACCENT_LIGHT,
-            ACCENT,
-            "surface slice, first dwell:\nstarts at its yield",
-            0.3,
-        ),
-        (hard["start"][last], ACCENT, ACCENT, "surface slice, steady cycle:\nstarts here", 0.62),
-        (bulk["start"][last], CONTEXT, MUTED, "bulk: every dwell\nstarts at its yield", -1.5),
+        (hard, 0, ACCENT_LIGHT, ACCENT, "surface slice, first dwell:\nstarts at its yield", 0.3),
+        (hard, last, ACCENT, ACCENT, "surface slice, steady\ncycle: starts here", 0.35),
+        (bulk, last, CONTEXT, MUTED, "bulk: every dwell\nstarts at its yield", -1.35),
     )
-    for stress, colour, ink, label, shift in marks:
+    for slice_, cycle, colour, ink, label, shift in marks:
+        stress = slice_["start"][cycle]
         ax.plot(
             [strain_range],
             [stress],
@@ -197,28 +179,21 @@ def _loops(ax, loops: dict) -> None:
             va="center",
             arrowprops={"arrowstyle": "-", "color": ink, "linewidth": 0.6, "shrinkB": 3},
         )
-    # The path of the surface slice, step by step, with arrowheads for its direction.
-    top, first_end = hard["yield"], hard["start"][0] - hard["drop"][0]
-    steady = hard["start"][last]
-    _head(ax, (1.5, 1.5), (1.7, 1.7), ACCENT_LIGHT)
-    _head(ax, (strain_range, 2.1), (strain_range, 1.9), ACCENT_LIGHT)
-    _head(ax, (2.6, first_end - strain_range + 2.6), (2.4, first_end - strain_range + 2.4), ACCENT)
-    _head(ax, (1.0, 1.0 - top), (1.2, 1.2 - top), ACCENT)
-    _head(ax, (1.0, 0.0), (1.2, 0.2), CONTEXT)
-    _head(
-        ax,
-        (3.2, bulk["start"][last] - bulk["drop"][last] - 0.8),
-        (3.0, bulk["start"][last] - bulk["drop"][last] - 1.0),
-        CONTEXT,
-    )
-    _step(ax, 1.3, 1.85, 1)
-    _step(ax, strain_range - 0.33, 2.0, 2)
-    _step(ax, 2.0, first_end - strain_range + 2.0 - 0.6, 3)
-    _step(ax, 0.75, 0.75 - top + 0.6, 4)
-    _step(ax, strain_range + 0.45, (steady + first_end) / 2 - 0.1, 5)
-    ax.set_xlim(0.0, strain_range + 3.3)
+    # Which way each path runs, and the steps that the caption names.
+    _head(ax, first, 0, ACCENT_LIGHT, 0.6)
+    _head(ax, first, 2, ACCENT_LIGHT)
+    _head(ax, first, 3, ACCENT, 0.35)
+    _head(ax, steady, 0, ACCENT, 0.35)
+    _head(ax, steady_bulk, 0, CONTEXT, 0.7)
+    _head(ax, steady_bulk, 3, CONTEXT)
+    _step(ax, 1.05, 1.85, 1)
+    _step(ax, strain_range - 0.27, 2.1, 2)
+    _step(ax, 1.55, -1.45, 3)
+    _step(ax, 0.7, -1.4, 4)
+    _step(ax, strain_range - 0.27, 1.42, 5)
+    ax.set_xlim(0.0, strain_range + 2.6)
     ax.set_xticks(range(int(strain_range) + 1))
-    ax.set_ylim(-hard["yield"] - 0.3, hard["yield"] + 0.5)
+    ax.set_ylim(-hard["yield"] - 0.3, hard["yield"] + 0.6)
     ax.set_xlabel(r"Strain, $\varepsilon / \varepsilon_{yB}$", loc="left")
     ax.set_ylabel(r"Stress, $\sigma / \sigma_{yB}$")
     ax.set_title("(c) What the cycle does", loc="left")
@@ -249,7 +224,8 @@ CAPTION = (
     "bulk yield strains. The axes are in units of the bulk yield stress and yield strain. "
     "The bulk (grey) yields in both directions and starts every dwell at "
     "its yield stress. The surface slice of the layer (blue), with {hard:.1f} times the yield "
-    "stress, starts its first dwell at its own yield stress (thin line). Its later dwells "
+    "stress and {stiffness:.1f} times the modulus, starts its first dwell at its own yield stress "
+    "(thin line). Its later dwells "
     "start at {steady:.1f} (thick line). The dwell relaxes the bulk to {relaxed:g} of its yield "
     "stress. The numbers follow the surface slice: 1, first loading, "
     "up to its yield stress; 2, the first dwell, in which its stress relaxes; 3, unloading, "
@@ -263,6 +239,7 @@ def caption(loops: dict) -> str:
     return CAPTION.format(
         range=loops["strain_range"],
         hard=hard["yield"],
+        stiffness=hard["stiffness"],
         steady=hard["steady_start"],
         relaxed=loops["bulk_relaxed_to"],
     )

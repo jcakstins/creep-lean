@@ -18,9 +18,8 @@ def section(paper: Context) -> list:
     n = paper.numbered
     f = facts(paper)
     strain, follow = f.follow_up(1.0, 6.0), f.follow_up(3.0, 6.0)
-    low = f.follow_up(3.0, 3.0)
+    low, still = f.follow_up(3.0, 3.0), f.follow_up(1.0, 3.0)
     runs = f.results["follow_up"]["rows"]
-    gain = sum(end > start for start, end in zip(low["start"], low["end"], strict=True))
     flow = [plastic for plastic in follow["plastic_in_dwell"] if plastic > 1e-6]
     # the starts for Z = 3 are those of the strain-controlled cycle
     assert (
@@ -31,7 +30,7 @@ def section(paper: Context) -> list:
         )
         < 1e-6
     )
-    assert gain == 2 and len(flow) == 2 and sum(low["plastic_in_dwell"]) < 1e-9
+    assert len(flow) == 2 and max(low["plastic_in_dwell"]) < 2e-4
     largest = max(run["largest_excess_over_start_strain"] for run in runs)
     return [
         "## One dwell with elastic follow-up {#sec:dwell}",
@@ -114,35 +113,36 @@ def section(paper: Context) -> list:
         ),
         text(
             "A single follow-up factor therefore does not describe a layered section. A slice",
-            "that starts its dwell low, as the hardest slices do at a strain range of three",
+            "that starts its dwell low, as the surface does at a strain range of three",
             "(@tbl:followup),",
             "creeps more slowly than the mean at first. It then sees a larger factor than the",
-            "structure gives, and can gain stress in the dwell. An internal",
+            "structure gives, and can gain stress for a time. An internal",
             "report advises against a default follow-up factor for a carburised component",
             "for a related reason [@chevalier2014b].",
         ),
         text(
-            "**Computed.** A graded layer on a bulk was cycled with $Z = 1$ and $Z = 3$",
-            "through the same strain range of the section on loading (@tbl:followup). The dwell is",
-            "as long as the one in which the bulk on its own, at fixed strain, relaxes from its",
-            "yield",
-            f"stress to {f.results['transient']['bulk_relaxed_to']:g} of it. With",
-            "$Z = 3$ the strain of the section also grows in the dwell, and the unloading takes",
-            "that back. At a strain range of six bulk yield strains every slice",
-            "restarts at its yield stress. The surface slice then has",
-            f"{sig(strain['creep_over_bulk'][-1], 2)} times the creep strain of the bulk per",
-            f"cycle with $Z = 1$ and {sig(follow['creep_over_bulk'][-1], 2)} times with",
-            "$Z = 3$. With $Z = 3$ the bulk and the softest slice of the layer also yield in the",
-            f"dwell, by {sig(flow[0], 1)} and {sig(flow[1], 1)} bulk yield strains, because the",
-            "harder slices creep faster at first and strain them. At a strain range of three",
-            "the slices start their dwells with $Z = 3$ at the stresses that they tend to",
-            "with $Z = 1$ (@sec:cycle), and the surface has",
-            f"{sig(low['creep_over_bulk'][-1], 1)} times the creep strain of the bulk. With",
-            "$Z = 3$ the two hardest slices gain stress in the dwell, as",
-            f"{n.name('slice-rate')} allows. In every run the excess of a slice over the mean,",
-            "in creep and plastic strain together,",
-            f"stayed below {sig(largest, 2)} of its start-of-dwell elastic strain, within the",
-            "bound of @eq:excess.",
+            "**Computed.** A graded layer on a bulk was cycled with $Z = 1$ and $Z = 3$ through",
+            "the same strain range of the section on loading (@tbl:followup). The yield stress,",
+            "the modulus and the creep strength of the layer rise towards the surface, to the",
+            "values of @sec:compare. The dwell is as long as the one in which the bulk on its",
+            "own, at fixed strain, relaxes from its yield stress to",
+            f"{f.results['transient']['bulk_relaxed_to']:g} of it. With $Z = 3$ the strain of",
+            "the section also grows in the dwell, and the unloading takes that back. At a strain",
+            "range of six bulk yield strains every slice restarts at its yield stress. The",
+            f"surface slice then has {sig(strain['creep_over_bulk'][-1], 2)} times the creep",
+            "strain of the bulk per cycle with $Z = 1$ and",
+            f"{sig(follow['creep_over_bulk'][-1], 2)} times with $Z = 3$. With $Z = 3$ the bulk",
+            f"and the softest slice of the layer also yield in the dwell, by {sig(flow[0], 1)}",
+            f"and {sig(flow[1], 1)} bulk yield strains, because the harder slices creep faster",
+            "at first and strain them. At a strain range of three the slices start their dwells",
+            "with $Z = 3$ at the stresses that they tend to with $Z = 1$ (@sec:cycle), and the",
+            f"surface has {sig(low['creep_over_bulk'][-1], 2)} times the creep strain of the",
+            f"bulk, against {sig(still['creep_over_bulk'][-1], 2)} times with $Z = 1$. Over that",
+            f"dwell its creep strain is {sig(low['own_follow_up'][-1], 2)} times the elastic",
+            "strain that it loses. That is its own follow-up factor for the whole dwell, about",
+            "twice the one that the structure gives. The largest excess of a slice over the mean",
+            f"in all the runs, in creep and plastic strain together, was {sig(largest, 2)} of",
+            "its start-of-dwell elastic strain, within the bound of @eq:excess.",
         ),
         tables.follow_up(f),
     ]

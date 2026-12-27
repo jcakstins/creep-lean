@@ -73,6 +73,20 @@ test = ["test_cyclic.py: test_layer_against_bulk_in_a_strain_controlled_dwell"]
 study = ["one_dwell"]
 
 [[result]]
+id = "complete"
+what = "The complete criterion for Norton's law: creep rate and elastic strain at the start"
+algebra = [
+    "cyclic.py: H5: x = s/E relaxes at -A E^n x^n",
+    "cyclic.py: H5b: for a slice m times as stiff the elastic strains are equal at s_L = m s_B and the creep rates at s_L = k^(1/n) s_B",
+    "cyclic.py: H5a: the creep strain over the time tends to A s0^n at zero",
+    "cyclic.py: H4c: x^(-p) tends to zero",
+]
+test = [
+    "test_cyclic.py: test_the_start_that_puts_a_slice_ahead_in_every_dwell_or_behind_in_every_dwell",
+]
+study = ["one_dwell"]
+
+[[result]]
 id = "crossover"
 what = "When the creep rate of the slice overtakes the bulk's, and what follows for the creep strain"
 algebra = [
@@ -120,8 +134,12 @@ study = ["cycle"]
 [[result]]
 id = "regions"
 what = "Where a slice of the layer is ahead of the bulk and where it is behind"
+algebra = [
+    "cyclic.py: K6: m R - sy = w s_yB at R = (sy + w s_yB)/m",
+    "cyclic.py: K6: m R - sy - w (R - s_yB) is (2m - w) s_yB - sy at R = 2 s_yB and m s_yB - sy at R = s_yB",
+]
 test = ["test_cyclic.py: test_where_the_layer_is_ahead_of_the_bulk_in_the_steady_cycle"]
-study = ["map"]
+study = ["map", "stiffness"]
 
 [[equation]]
 id = "eq:follow"
@@ -203,6 +221,14 @@ test = [
 study = ["cycle"]
 
 [[equation]]
+id = "eq:ranges"
+what = "The strain ranges up to which a slice is behind the bulk and from which it is ahead"
+lean = ["steadyCycle_regions"]
+algebra = ["cyclic.py: K6: m R - sy = w s_yB at R = (sy + w s_yB)/m"]
+test = ["test_cyclic.py: test_where_the_layer_is_ahead_of_the_bulk_in_the_steady_cycle"]
+study = ["map", "stiffness"]
+
+[[equation]]
 id = "eq:hardening"
 what = "The hardening law of the one check outside perfect plasticity"
 given = "assumption: the law of Armstrong and Frederick, with two assumed constants"
@@ -225,12 +251,21 @@ lean = ["dwell_unique"]
 
 [[claim]]
 id = "moduli"
-what = "Without its condition on the moduli the criterion fails"
+what = "Without its condition on the moduli eq:criterion does not decide, and the complete criterion replaces it"
+lean = ["nortonSlices_creep_le_iff"]
 algebra = [
     "cyclic.py: H1a: at s = q s_B the gap s - q s_B opens at the rate (q E_B - E_L) A s_B^n",
 ]
 test = [
     "test_cyclic.py: test_a_slice_that_is_stiffer_by_no_more_than_its_creep_strength_is_ahead",
+]
+
+[[claim]]
+id = "exchanged"
+what = "For a slice that is stiffer than its creep strength the crossover holds with slice and bulk exchanged"
+lean = ["slice_crossover", "slice_ahead_in_long_dwell"]
+test = [
+    "test_cyclic.py: test_the_start_that_puts_a_slice_ahead_in_every_dwell_or_behind_in_every_dwell",
 ]
 
 [[claim]]
@@ -250,21 +285,27 @@ test = ["test_cyclic.py: test_a_slice_that_never_yields_in_compression_pays_its_
 
 [[claim]]
 id = "strain-ranges"
-what = "The strain ranges of the cast at which the surface of the layer changes sides"
+what = "The strain ranges of the cast at which the surface of the layer changes sides, and that the softest slices change first"
 lean = ["steadyCycle_regions"]
 test = ["test_cyclic.py: test_where_the_layer_is_ahead_of_the_bulk_in_the_steady_cycle"]
-study = ["steel"]
+study = ["steel", "stiffness", "map"]
 
 [[claim]]
 id = "stiffer-layer"
-what = "The same strain ranges for a layer that is stiffer than the bulk"
+what = "What the stiffness of the layer does to those strain ranges and to its creep strain"
 lean = ["steadyCycle_regions"]
-algebra = [
-    "cyclic.py: K6: the stress over m of a layer m times as stiff relaxes at -E A m^n s^n / k",
-    "cyclic.py: K6: for that slice sy/m = R - k'^(1/n) with k' = k/m^n is R = (sy + k^(1/n))/m",
+algebra = ["cyclic.py: K6: m R - sy = w s_yB at R = (sy + w s_yB)/m"]
+test = ["test_cyclic.py: test_where_the_layer_is_ahead_of_the_bulk_in_the_steady_cycle"]
+study = ["stiffness"]
+
+[[claim]]
+id = "hardening-ranges"
+what = "With the hardening law the surface has the creep strain of the bulk at a lower strain range"
+test = [
+    "test_cyclic.py: test_the_hardening_law_on_first_loading_and_in_the_stable_loop",
+    "test_cyclic.py: test_the_hardening_law_takes_a_strain_range_for_each_column",
 ]
-test = ["test_cyclic.py: test_where_a_stiffer_layer_is_ahead_of_the_bulk"]
-study = ["steel"]
+study = ["hardening"]
 
 [[claim]]
 id = "first-dwell"
@@ -281,7 +322,7 @@ study = ["cycle", "map"]
 
 [[claim]]
 id = "strength-grading"
-what = "The creep strength of a slice rises linearly with its yield stress, from the bulk's to the measured value at the surface"
+what = "The modulus and the creep strength of a slice rise linearly with its yield stress, from the bulk's to the measured values at the surface"
 given = "assumption: only the end values, at the bulk and at the surface, are measured"
 
 [[code]]
@@ -300,6 +341,19 @@ test = ["test_cyclic.py: test_the_start_of_dwell_stress_tends_to_the_steady_valu
 [[code]]
 id = "cyclic.steady_creep"
 what = "The creep strain per steady cycle"
+test = ["test_cyclic.py: test_where_the_layer_is_ahead_of_the_bulk_in_the_steady_cycle"]
+
+[[code]]
+id = "cyclic.dwell_creep"
+what = "The creep strain of a strain-controlled dwell"
+test = [
+    "test_cyclic.py: test_layer_against_bulk_in_a_strain_controlled_dwell",
+    "test_cyclic.py: test_the_start_that_puts_a_slice_ahead_in_every_dwell_or_behind_in_every_dwell",
+]
+
+[[code]]
+id = "cyclic.changing_ranges"
+what = "The two strain ranges of @eq:ranges"
 test = ["test_cyclic.py: test_where_the_layer_is_ahead_of_the_bulk_in_the_steady_cycle"]
 
 [[code]]

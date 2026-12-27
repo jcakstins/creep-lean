@@ -37,16 +37,20 @@ def section(paper: Context) -> list:
             "dwell, both hold for the creep strain and the plastic strain of the dwell together. "
             "Each slice relaxes "
             f"with a follow-up factor of its own ({n.name('slice-rate')}).",
-            "*A criterion for one strain-controlled dwell.* A slice with the modulus of the "
-            "bulk that creeps $k$ times more slowly has at least the creep strain of the bulk "
-            "for every dwell length if it starts at least $k^(1 \\/ n)$ times higher, and at "
-            "most that of the bulk for every "
-            f"dwell length if it starts no higher (Propositions {n.number('more')} and "
-            f"{n.number('less')}); $n$ is the creep exponent. "
-            "Between the two its creep rate overtakes the bulk's at a time given in closed "
-            "form.",
+            "*A complete criterion for one strain-controlled dwell.* Let slice and bulk follow "
+            "Norton's law with one exponent $n > 1$ and start in tension. The slice has at "
+            "least the creep strain of the bulk for every dwell length exactly when it starts "
+            "with at least the creep rate and at least the elastic strain of the bulk, and at "
+            "most that of the bulk exactly when it starts with at most both "
+            f"({n.name('complete')}). For a slice that is $m$ times as stiff and creeps $k$ "
+            "times more slowly, the limits are the higher and the lower of $m$ and $k^(1 \\/ "
+            f"n)$ times the stress of the bulk. Propositions {n.number('more')} and "
+            f"{n.number('less')} give sufficient conditions for other creep laws as well. If $m "
+            "< k^(1 \\/ n)$, the creep rate of a slice that starts below $k^(1 \\/ n)$ times "
+            "the stress of the bulk overtakes the bulk's at a time given in closed form "
+            f"({n.name('crossover')}).",
             "*A hard slice starts its dwells lower from cycle to cycle.* Under strain control, a "
-            "slice whose yield stress exceeds half the elastic stress range is not returned to "
+            "slice whose yield stress exceeds half its elastic stress range is not returned to "
             "yield by the cycle. Creep moves its cycle down until its dwells start at the range "
             "less its "
             f"yield stress, or at zero if that is negative ({n.name('steady')}). "
@@ -55,12 +59,12 @@ def section(paper: Context) -> list:
             f"({n.name('regions')}, @fig:regions).",
         ),
         text(
-            "For the proof stresses of one published cast [@eatonmckay2022], and with the modulus",
-            "of the bulk taken for the layer as well, the third result",
+            "For the proof stresses of one published cast [@eatonmckay2022], and the ratio of the",
+            "moduli of layer and bulk in the author's thesis [@cakstins2020], the third result",
             "gives the surface of the layer, once the cycle has settled, no more creep strain per",
             "cycle than the bulk up to a strain range of",
-            f"{f.percent('surface_no_higher_than_bulk')} %, and at least as much",
-            f"above {f.percent('surface_ahead_for_any_dwell')} %. These numbers are computed",
+            f"{f.percent(f.surface['surface_behind_up_to'])} %, and at least as much",
+            f"from {f.percent(f.surface['surface_ahead_from'])} % on. These numbers are computed",
             "from the model and have not been compared with a test.",
         ),
         text("**What is already known.**"),
@@ -77,9 +81,9 @@ def section(paper: Context) -> list:
             "displacement control. It concludes that the layer accumulates more creep "
             "strain than the bulk when the stress mismatch on loading exceeds the mismatch "
             "that creep would leave, and less otherwise, and it finds the largest creep "
-            f"strain below the surface in its example [@chevalier2014b]. Propositions "
-            f"{n.number('more')} and {n.number('less')} are exact forms of that conclusion "
-            "for strain control. "
+            "strain below the surface in its example [@chevalier2014b]. "
+            f"{n.name('complete')} is the exact form of that conclusion for strain control and "
+            "Norton's law, and it shows that a mismatch in modulus counts as well. "
             "The same report assumes that significant cycling removes the layer's residual "
             "stress, and lists the modelling of that assumption as work to be done.",
             "*A range of applicability.* An internal report of 2018 treats the layer in "

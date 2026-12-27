@@ -55,7 +55,7 @@ def section(paper: Context) -> list:
             "The condition on the moduli holds for a slice with the modulus of the bulk and",
             "$k >= 1$. It cannot be left out: with $k = 1$, equal starts and a higher modulus the",
             "slice loses more stress for the same creep strain and has less creep strain than",
-            "the bulk, although @eq:criterion holds.",
+            f"the bulk, although @eq:criterion holds. {n.name('complete')} says what replaces it.",
         ),
         n.statement(
             "less",
@@ -73,35 +73,75 @@ def section(paper: Context) -> list:
             "rate would be no higher than its rate at the stress of the bulk, and so no higher",
             "than the bulk's. Its lead could not have grown from zero.",
         ),
+        n.statement(
+            "complete",
+            """Let the bulk creep as $A sigma^n$ with $n > 0$. Let a slice have $m > 0$ times the
+            modulus of the bulk and creep $k > 0$ times more slowly at the same stress. Let neither
+            start a strain-controlled dwell in compression. The slice has at least the creep strain
+            of the bulk for every dwell length if it starts with at least the creep rate and at
+            least the elastic strain of the bulk, which is
+            $sigma_(0 L) >= max(m, k^(1 \\/ n)) sigma_(0 B)$. It has at most the creep strain of the
+            bulk for every dwell length if it starts with at most both, which is
+            $sigma_(0 L) <= min(m, k^(1 \\/ n)) sigma_(0 B)$. If $n > 1$ and both start in tension,
+            the converse of each also holds: from a start between the two limits the slice has more
+            creep strain than the bulk in some dwells and less in others.""",
+        ),
+        proof(
+            "Measure each stress by its elastic strain, $x = sigma \\/ E$. A dwell at fixed",
+            "strain with Norton's law $A sigma^n$ and the modulus $E$ is then a dwell with the",
+            "law $a x^n$, $a = A E^n$, and the modulus one, and the creep strain is the drop of",
+            "$x$. Slice and bulk now have the same modulus. Name the two dwells so that the",
+            "first starts with at least the creep rate and at least the elastic strain of the",
+            "second, $a_1 x_1^n >= a_2 x_2^n$ and $x_1 >= x_2$ at the start, and put $q = (a_2",
+            "\\/ a_1)^(1 \\/ n)$, so that $x_1 >= q x_2$ at the start. If the second starts at",
+            "zero stress it does not creep, and nothing is left to prove. If $q >= 1$, the first",
+            f"is the slice of {n.name('more')}, with $k = q^n$ and equal moduli. If $q <= 1$,",
+            "the second creeps no faster than the first at the same $x$ and starts no higher,",
+            f"which is {n.name('less')}. In both cases the first has at least the creep strain",
+            "of the second. The slice starts with at least the elastic strain of the bulk when",
+            "$sigma_(0 L) \\/ (m E) >= sigma_(0 B) \\/ E$, and with at least its creep rate when",
+            "@eq:criterion holds. That gives the two limits.",
+            end=False,
+        ),
+        closing(
+            "For the converse, the creep strain after a time $t$ is the creep rate at the start",
+            "times $t$, but for a part that is small against $t$. A dwell that starts with the",
+            "lower creep rate is therefore behind when it is short enough. With $n > 1$ both",
+            "stresses tend to zero in a long dwell, so each creep strain tends to the elastic",
+            "strain at the start, and a dwell that starts with less elastic strain is behind",
+            "when it is long enough. From a start between the two limits the slice has more of",
+            "one and less of the other.",
+        ),
         text(
-            "**Between the two.** Let the slice have the modulus of the bulk and creep more",
-            "slowly, $k > 1$. A slice that starts between one and $k^(1 \\/ n)$ times",
-            "the bulk's stress creeps more slowly than the bulk at first. It also relaxes",
-            "more slowly, so the lead of its stress over the bulk's grows, until its creep rate",
-            "overtakes the bulk's at the time",
+            "The creep rate at the start thus decides the short dwells and the elastic strain at",
+            "the start the long ones, and for a slice that has more of both, or less of both,",
+            "the length of the dwell does not matter. The two limits have simple meanings: $m$",
+            "is the ratio of the elastic stresses of slice and bulk at the same strain, and",
+            "$k^(1 \\/ n)$ is the ratio of their creep strengths. The next proposition gives the",
+            "time at which the creep rates cross.",
         ),
         tb.equation(
             "t_r = (k^((n - 1) / n) sigma_(0 L)^(1 - n) - sigma_(0 B)^(1 - n)) / "
-            "((n - 1) E A (1 - k^(-1 / n)))",
+            "((n - 1) E A (1 - m k^(-1 / n)))",
             label="eq:crossover",
         ),
         n.statement(
             "crossover",
-            """Let bulk and slice follow Norton's law with exponent $n > 1$ and have the
-            same modulus $E$. Let the bulk creep as $A sigma^n$ and the slice $k > 1$ times
-            more slowly at the same stress. Let both start a strain-controlled dwell at
+            """Let the bulk have the modulus $E$ and creep as $A sigma^n$ with $n > 1$. Let the
+            slice creep $k > 0$ times more slowly at the same stress and have $m$ times the modulus
+            of the bulk, with $0 < m < k^(1 \\/ n)$. Let both start a strain-controlled dwell at
             positive stresses. Then the creep rate of the slice is at least that of the
             bulk exactly from the time $t_r$ of @eq:crossover onwards. The time $t_r$ is
             positive exactly when $sigma_(0 L) < k^(1 \\/ n) sigma_(0 B)$. Up to $t_r$ the
             creep strain of the slice is below the bulk's. If
-            $sigma_(0 L) > sigma_(0 B)$, it is above the bulk's in every dwell that is long
+            $sigma_(0 L) > m sigma_(0 B)$, it is above the bulk's in every dwell that is long
             enough.""",
         ),
         proof(
             "At fixed strain, Norton relaxation has the closed form",
             "$sigma^(1 - n) = sigma_0^(1 - n) + (n - 1) E A t$ (Part I, Eq. 3 with",
             "$Z = 1$ [@cakstins2026]). Write $u_B = sigma_(0 B)^(1 - n) + (n - 1) E A t$",
-            "for the bulk and $u_L = sigma_(0 L)^(1 - n) + (n - 1) E A t \\/ k$ for the",
+            "for the bulk and $u_L = sigma_(0 L)^(1 - n) + (n - 1) m E A t \\/ k$ for the",
             "slice, so that $sigma_B = u_B^(-1 \\/ (n - 1))$ and",
             "$sigma_L = u_L^(-1 \\/ (n - 1))$. The slice creeps at least as fast as the",
             "bulk when $(A \\/ k) sigma_L^n >= A sigma_B^n$, that is when",
@@ -112,27 +152,27 @@ def section(paper: Context) -> list:
             end=False,
         ),
         tb.equation(
-            "k^((n - 1) / n) sigma_(0 L)^(1 - n) + (n - 1) E A k^(-1 / n) t <= "
+            "k^((n - 1) / n) sigma_(0 L)^(1 - n) + (n - 1) E A m k^(-1 / n) t <= "
             "sigma_(0 B)^(1 - n) + (n - 1) E A t",
             label="eq:linear",
         ),
         closing(
-            "Here $k^((n - 1) \\/ n) \\/ k = k^(-1 \\/ n)$, which is below one.",
-            "Collecting the terms in $t$ and dividing by $(n - 1) E A (1 - k^(-1 \\/ n))$,",
-            "which is positive, gives $t >= t_r$. The numerator of @eq:crossover is",
-            "positive when",
-            "$k^((n - 1) \\/ n) sigma_(0 L)^(1 - n) > sigma_(0 B)^(1 - n)$. Taking the",
+            "Here $k^((n - 1) \\/ n) \\/ k = k^(-1 \\/ n)$, and $m k^(-1 \\/ n)$ is below one.",
+            "Collecting the terms in $t$ and dividing by $(n - 1) E A (1 - m k^(-1 \\/ n))$,",
+            "which is positive, gives $t >= t_r$. The numerator of @eq:crossover is positive",
+            "when $k^((n - 1) \\/ n) sigma_(0 L)^(1 - n) > sigma_(0 B)^(1 - n)$. Taking the",
             "power $1 \\/ (1 - n)$ of both sides, which again reverses the order, gives",
             "$sigma_(0 L) < k^(1 \\/ n) sigma_(0 B)$. Until $t_r$ the slice has the lower creep",
-            "rate, so at $t_r$ its creep strain, the integral of that rate, is still below",
-            "the bulk's. In a long dwell both stresses relax towards zero. The creep strains",
-            "tend to $sigma_(0 L) \\/ E$ and $sigma_(0 B) \\/ E$, and the slice that started",
-            "higher is ahead.",
+            "rate, so at $t_r$ its creep strain, the integral of that rate, is still below the",
+            "bulk's. In a long dwell both stresses relax towards zero. The creep strains tend to",
+            "$sigma_(0 L) \\/ (m E)$ and $sigma_(0 B) \\/ E$, and the slice that started with",
+            "more elastic strain is ahead.",
         ),
         text(
-            "For a start between one and $k^(1 \\/ n)$ times the bulk's, which of the two has",
-            "more creep strain therefore depends on the length of the dwell. This is the",
-            "crossover that the numerical study of [@chevalier2018] reports.",
+            "For a slice with $m > k^(1 \\/ n)$ the same holds with slice and bulk exchanged.",
+            "For a start between the two limits, which of the two has more creep strain",
+            "therefore depends on the length of the dwell. This is the crossover that the",
+            "numerical study of [@chevalier2018] reports.",
         ),
         n.statement(
             "scaled",
@@ -152,19 +192,19 @@ def section(paper: Context) -> list:
         ),
         text(
             "**For a carburised layer.** The layer of Type 316H is reported to creep about",
-            f"{f.rate_factor:.0f} times more slowly than the bulk [@cakstins2020; @chevalier2018].",
-            "With the",
-            f"exponent $n = {sig(f.exponent, 2)}$ of the cast of Part III that is a creep",
-            f"strength only {sig(f.strength_ratio, 3)} times the bulk's, while the proof",
-            f"stress of the layer is {sig(f.surface_yield, 2)} times the bulk's",
-            "[@eatonmckay2022]. A layer loaded to its yield stress is far above the",
-            "threshold of @eq:criterion. The modulus of the layer may be up to",
-            f"{sig(f.strength_ratio, 3)} times the bulk's for {n.name('more')} to hold.",
-            "@tbl:dwell shows, for equal moduli, what that costs: many times",
-            "the creep strain of the bulk in a short dwell, falling towards the ratio of the",
-            "start stresses in a long one. The yield stress of the layer exceeds its creep",
-            "strength by a wide margin, so what decides the outcome is the stress at which",
-            "the layer starts its dwell. Section 5 finds that stress.",
+            f"{f.rate_factor:.0f} times more slowly than the bulk [@cakstins2020;",
+            f"@chevalier2018]. With the exponent $n = {sig(f.exponent, 2)}$ of the cast of Part",
+            f"III that is a creep strength only {sig(f.strength_ratio, 3)} times the bulk's. The",
+            "layer is also stiffer. The moduli in the author's thesis [@cakstins2020] are in the",
+            f"ratio $m = {sig(f.stiffness_ratio, 3)}$, which is the value used from here on. The",
+            f"two limits of {n.name('complete')} are then close together. The proof stress of",
+            f"the layer, in contrast, is {sig(f.surface_yield, 2)} times the bulk's",
+            "[@eatonmckay2022]. A layer loaded to its yield stress is far above both limits.",
+            "@tbl:dwell shows what that costs: many times the creep strain of the bulk in a",
+            "short dwell, falling towards the ratio of the elastic strains at the start in a",
+            "long one. The yield stress of the layer exceeds its creep strength by a wide",
+            "margin, so what decides the outcome is the stress at which the layer starts its",
+            "dwell. Section 5 finds that stress.",
         ),
         tables.one_dwell(f),
     ]

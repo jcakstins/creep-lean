@@ -13,18 +13,24 @@ from paperkit import (
 )
 
 import figures
+import tables
 from facts import facts
 
 
 def section(paper: Context) -> list:
     n = paper.numbered
     f = facts(paper)
-    first = f.transient(3.0)
+    first, longer = f.transient(3.0), f.transient(2.5)
+    assert first["cycles_ahead_of_bulk"] == longer["cycles_ahead_of_bulk"] == 1
+    assert first["cycles_before_compressive_yield"] == 0
     dwell = f.results["transient"]["bulk_relaxed_to"]
     strain = 100 * f.yield_strain()  # one bulk yield strain, in per cent
-    layer_elastic = 100 * f.steel["layer_proof"] / f.steel["modulus"]
+    layer_elastic = strain * f.surface_yield / f.stiffness_ratio
+    surface, same = f.surface, f.results["stiffness"]["rows"][0]
+    assert same["ratio"] == 1
     law = f.results["hardening"]
-    hard = law["rows"]
+    hard, overtakes = law["rows"][0], law["surface_overtakes_at"]
+    assert len({f.percent(row["perfectly_plastic"]) for row in overtakes.values()}) == 1
     return [
         "## The cycle {#sec:cycle}",
         text(
@@ -78,94 +84,128 @@ def section(paper: Context) -> list:
             "Reloading from $-sigma_y$ through $R$ ends at $R - sigma_y$, within yield.",
         ),
         text(
-            "**What they say.** The cycle returns a slice to its yield stress only if the",
-            "slice yields in both directions, which needs $2 sigma_y <= R$. A harder slice",
-            "keeps what the dwell took away. Its cycle moves down, dwell by dwell. If",
-            "$sigma_y < R$ it meets the compressive yield stress in the end, and then carries",
-            "a compressive mean stress of $sigma_y - R \\/ 2$. A slice with $sigma_y >= R$ does",
-            "not yield in compression. Its starts fall to zero, and its mean stress to $-R \\/ 2$.",
-            "The assumption that significant cycling",
-            "removes the stresses of the layer [@chevalier2014b] therefore holds for a slice",
-            "exactly when $2 sigma_y <= R$. By @eq:steady the start-of-dwell stress is",
-            "highest, at $R \\/ 2$, in the slice with $sigma_y = R \\/ 2$, and falls on",
-            "either side of it (@fig:cycle, left). In the steady cycle half the elastic stress",
-            "range is thus an upper bound on the start-of-dwell stress of every slice, reached",
-            "only by a slice with $sigma_y = R \\/ 2$.",
+            "**What they say.** The cycle returns a slice to its yield stress only if the slice",
+            "yields in both directions, which needs $2 sigma_y <= R$. A harder slice keeps what",
+            "the dwell took away. Its cycle moves down, dwell by dwell. If $sigma_y < R$ it",
+            "meets the compressive yield stress in the end, and then carries a compressive mean",
+            "stress of $sigma_y - R \\/ 2$. A slice with $sigma_y >= R$ does not yield in",
+            "compression. Its starts fall to zero, and its mean stress to $-R \\/ 2$. The",
+            "assumption that significant cycling removes the stresses of the layer",
+            "[@chevalier2014b] therefore holds for a slice exactly when $2 sigma_y <= R$. By",
+            "@eq:steady the start-of-dwell stress is highest, at $R \\/ 2$, for $sigma_y = R \\/",
+            "2$ among slices of one modulus, and falls on either side of it. In the steady cycle",
+            "half its own elastic stress range is thus an upper bound on the start-of-dwell",
+            "stress of every slice, reached only by a slice with $sigma_y = R \\/ 2$. In a layer",
+            "whose modulus rises towards the surface, $R$ rises with it, and the harder slices",
+            "keep more of their stress (@fig:cycle, left).",
         ),
         tb.figure(
             figures.cycle(f),
             caption=(
                 "The steady cycle of a slice under strain control, against its yield stress, "
                 "for strain ranges of 3, 4 and 6 bulk yield strains. Left: start-of-dwell "
-                "stress. Lines are @eq:steady; filled "
-                "points are the solver after "
-                f"{f.results['cycle']['cycles']} cycles, where the hardest slices at a range "
-                "of 3 are still falling towards their limit; open squares are a hardening law in "
-                "place of perfect plasticity. Right: creep strain per cycle over the bulk's, "
-                "for a dwell in which the bulk relaxes to 0.7 of its "
-                "yield stress. The scale is logarithmic and stops at 0.0001."
+                "stress. Lines are @eq:steady; filled points are the solver after "
+                f"{f.results['cycle']['cycles']} cycles; open squares are a hardening law in "
+                "place of perfect plasticity, for the ranges of 3 and 4. Right: creep strain "
+                "per cycle over the bulk's, for a dwell in which the bulk relaxes to 0.7 of its "
+                "yield stress, on a logarithmic scale. The modulus and the creep strength of a "
+                "slice rise linearly with its yield stress (assumed), to "
+                f"{sig(f.stiffness_ratio, 3)} and {sig(f.strength_ratio, 3)} times the bulk's "
+                f"at the surface, where the yield stress is {sig(f.surface_yield, 3)} times the "
+                "bulk's."
             ),
             label="fig:cycle",
         ),
+        text(
+            "Together with the criterion of @sec:compare this gives the strain ranges at which a",
+            "slice changes from behind the bulk to ahead of it. For a slice that is $m$ times as",
+            "stiff as the bulk and creeps $k$ times more slowly they are",
+        ),
+        tb.equation(
+            "(Delta epsilon_1) / epsilon_(y B) = 1 / m (sigma_y / sigma_(y B) + c), quad "
+            "(Delta epsilon_2) / epsilon_(y B) = 1 / m (sigma_y / sigma_(y B) + C), quad "
+            "c = min(m, k^(1 / n)), quad C = max(m, k^(1 / n))",
+            label="eq:ranges",
+        ),
         n.statement(
             "regions",
-            """Let the bulk creep by Norton's law with the exponent $n$ and have the yield stress
-            $sigma_(y B)$. Let a slice of the layer have the yield stress $sigma_y >= sigma_(y B)$,
-            the same modulus, and a creep rate $k >= 1$ times lower at the same stress. Compare
-            their steady cycles under strain control, for dwells of any one length. If
-            $R <= 2 sigma_(y B)$, the creep strain per cycle of the slice is at most the
-            bulk's. If $R >= 2 sigma_(y B)$, it is at most the bulk's when
-            $sigma_y >= R - sigma_(y B)$, and at least the bulk's when
-            $k^(1 \\/ n) sigma_(y B) <= sigma_y <= R - k^(1 \\/ n) sigma_(y B)$.""",
+            """Let the bulk creep by Norton's law with the exponent $n > 0$ and have the yield
+            stress $sigma_(y B)$. Let a slice of the layer have the yield stress $sigma_y$, $m > 0$
+            times the modulus of the bulk and a creep rate $k > 0$ times lower at the same stress.
+            Compare their steady cycles under strain control, for dwells of any one length, and
+            take $Delta epsilon_1$, $Delta epsilon_2$, $c$ and $C$ from @eq:ranges. If $sigma_y >=
+            (2 m - c) sigma_(y B)$, the creep strain per cycle of the slice is at most the bulk's
+            for every strain range up to $Delta epsilon_1$. If $sigma_y >= C sigma_(y B)$, it is at
+            least the bulk's for every strain range from $Delta epsilon_2$ on.""",
         ),
         proof(
-            "By @eq:steady the bulk starts its dwells at $R - sigma_(y B)$, or at zero, in the",
-            "first case and at $sigma_(y B)$ in the second, and the slice at",
-            f"$min(sigma_y, R - sigma_y)$ or zero. Apply {n.name('less')} where the slice",
-            f"starts no higher than the bulk, and {n.name('more')} where it starts at least",
-            "$k^(1 \\/ n)$ times higher.",
+            "Let $R$ be the elastic stress range of the bulk. That of the slice is $m R$. A",
+            "strain range up to $Delta epsilon_1$ is $m R <= sigma_y + c sigma_(y B)$, and one",
+            "from $Delta epsilon_2$ on is $m R >= sigma_y + C sigma_(y B)$. By @eq:steady the",
+            "slice starts its dwells at the lower of $sigma_y$ and $m R - sigma_y$, or at zero",
+            "if that is negative, and the bulk does the same with $m = 1$ and its own yield",
+            "stress. From $Delta epsilon_2$ on both $sigma_y$ and $m R - sigma_y$ are at least",
+            "$C sigma_(y B)$. The bulk never starts above $sigma_(y B)$, so the slice starts at",
+            "least $C$ times higher. Up to $Delta epsilon_1$ the slice starts at most at $m R -",
+            "sigma_y$, or at zero. For $R >= 2 sigma_(y B)$ the bulk starts at $sigma_(y B)$,",
+            "and $m R - sigma_y$ is at most $c$ times that. For $sigma_(y B) <= R <= 2 sigma_(y",
+            "B)$ the bulk starts at $R - sigma_(y B)$. The difference $m R - sigma_y - c (R -",
+            "sigma_(y B))$ does not fall with $R$, because $m >= c$, and at $R = 2 sigma_(y B)$",
+            "it is $(2 m - c) sigma_(y B) - sigma_y <= 0$. For $R <= sigma_(y B)$ the bulk",
+            "starts at zero, and so does the slice, because $m R <= m sigma_(y B) <= (2 m - c)",
+            "sigma_(y B) <= sigma_y$. The slice thus starts at most $c$ times as high as the",
+            f"bulk throughout. In both cases {n.name('complete')} gives the result.",
         ),
         text(
-            "**What follows for a carburised layer.** Four things, all from the model. All slices",
-            "are given the modulus of the bulk; @sec:limits says what a stiffer layer changes.",
+            "@eq:ranges needs only three ratios of the layer to the bulk: of the yield stresses,",
+            "of the moduli and of the creep strengths. The higher the yield stress of a slice,",
+            "the wider the range of strain over which it stays behind the bulk, and the stiffer",
+            "the slice, the narrower that range. Between $Delta epsilon_1$ and $Delta epsilon_2$",
+            "the length of the dwell decides.",
+        ),
+        text(
+            "**What follows for a carburised layer.** Five things, all from the model, with the",
+            "ratios of the yield stresses, the moduli and the creep rates of @sec:compare.",
         ),
         bullets(
             "*Three ranges of strain.* With the proof stresses and modulus of the cast of "
             "[@eatonmckay2022], the bulk yields in both directions above a strain range of "
-            f"{f.percent('bulk_yields_both_ways')} %. Below that no slice of the layer has, once "
-            "its cycle has settled, more creep strain per cycle than the bulk. In the settled "
-            "cycle the surface of the layer has no more than the "
-            f"bulk up to {f.percent('surface_no_higher_than_bulk')} %, at least as much for every "
-            f"dwell length above {f.percent('surface_ahead_for_any_dwell')} %, and restarts at "
-            f"its own yield stress above {f.percent('surface_yields_both_ways')} %. If the creep "
-            "strength rises with the yield stress as assumed in @sec:limits, the softest slices "
-            f"of the layer are ahead of the bulk already just above "
-            f"{f.percent('bulk_yields_both_ways')} %. That is consistent with the limit near 0.3 % "
-            "that the numerical study of [@chevalier2018] gives for the layer as one "
-            "material with a start-of-dwell stress of half its cyclic stress range. What "
-            "the slices add is which part of the layer is ahead at each strain range, and "
-            "that the surface is the last.",
+            f"{f.percent(f.steel['bulk_yields_both_ways'])} %. In the settled cycle the surface "
+            "of the layer has no more creep strain per cycle than the bulk up to "
+            f"{f.percent(surface['surface_behind_up_to'])} %, at least as much for every dwell "
+            f"length from {f.percent(surface['surface_ahead_from'])} % on, and restarts at its "
+            f"own yield stress above {f.percent(f.steel['surface_yields_both_ways'])} %. If "
+            "modulus and creep strength rise with the yield stress as assumed in @sec:limits, "
+            "no slice of the layer has more creep strain per cycle than the bulk below "
+            f"{f.percent(f.steel['bulk_yields_both_ways'])} %, and the softest slices are ahead "
+            "of the bulk just above it. That is consistent with the limit near 0.3 % that the "
+            "numerical study of [@chevalier2018] gives for the layer as one material with a "
+            "start-of-dwell stress of half its cyclic stress range. What the slices add is "
+            "which part of the layer is ahead at each strain range, and that the surface is the "
+            "last.",
             "*The worst slice can be below the surface.* At a strain range of three bulk "
             f"yield strains, and for a dwell in which the bulk relaxes to {dwell:g} of its yield "
-            "stress, the slice with a yield stress of 1.5 has "
-            f"{sig(f.solver(3.0, 'solver_creep_over_bulk', 1.5), 2)} times the creep strain "
-            "of the bulk per cycle, the slice at 2.0 has "
-            f"{sig(f.solver(3.0, 'solver_creep_over_bulk', 2.0), 2)} times, and the surface "
-            "almost none (@fig:cycle, right). [@chevalier2014b] found a peak below the "
-            "surface in one dwell, from a different cause.",
-            "*The cost of the surface comes at the start.* At a strain range of three the "
-            "first dwell finds the surface slice at its yield stress. For a dwell in "
-            f"which the bulk relaxes to {dwell:g} of its yield stress, it then has "
+            "stress, the slice with a yield stress of 1.75 has "
+            f"{sig(f.solver(3.0, 'solver_creep_over_bulk', 1.75), 2)} times the creep strain "
+            "of the bulk per cycle, the slice at 2.25 has "
+            f"{sig(f.solver(3.0, 'solver_creep_over_bulk', 2.25), 2)} times, and the surface "
+            f"{sig(first['last_creep_over_bulk'], 2)} times (@fig:cycle, right). [@chevalier2014b] "
+            "found a peak below the surface in one dwell, from a different cause.",
+            "*The cost of the surface comes at the start.* At a strain range of three the first "
+            "dwell finds the surface slice at its yield stress. For a dwell in which the bulk "
+            f"relaxes to {dwell:g} of its yield stress, it then has "
             f"{sig(first['first_creep_over_bulk'], 2)} times the creep strain of the bulk, "
-            f"{sig(first['first_creep'] * strain, 2)} % for this cast. Over "
-            f"{f.results['transient']['cycles']} cycles it "
-            f"accumulates {sig(first['creep_after_all_cycles'] * strain, 2)} % in total, "
-            f"while the bulk accumulates {sig(first['bulk_creep_per_cycle'] * strain, 2)} % in "
-            "every cycle. By the "
+            f"{sig(first['first_creep'] * strain, 2)} % for this cast. From the second dwell on "
+            "it has less than the bulk. At a strain range of 2.5 it is the same in the first "
+            "dwell, and the slice then falls so low that it hardly creeps: it accumulates "
+            f"{sig(longer['creep_before_compressive_yield'] * strain, 2)} % in total until it "
+            f"first yields in compression, {longer['cycles_before_compressive_yield']} cycles "
+            "later, while the bulk accumulates "
+            f"{sig(longer['bulk_creep_per_cycle'] * strain, 1)} % in every cycle. By the "
             f"argument of {n.name('once')} the total before the slice first yields in "
-            "compression is at most its first elastic strain, "
-            f"{sig(layer_elastic, 2)} % here, which is about half the bounding creep "
-            "ductility of 0.75 % advised for the layer [@chevalier2018].",
+            f"compression is at most its first elastic strain, {sig(layer_elastic, 2)} % here, "
+            "which is about a third of the bounding creep ductility of 0.75 % advised for the "
+            "layer [@chevalier2018].",
         ),
         tb.figure(
             figures.regions(f),
@@ -174,14 +214,26 @@ def section(paper: Context) -> list:
                 "cycle than the bulk for every dwell length. Blue: at least as much for every "
                 "dwell length. Between them the answer depends on the dwell length; the dotted "
                 "and dashed lines are equal creep strain for dwells in which the bulk relaxes "
-                "to 0.9 and 0.7 of its yield stress. The blue line is the slice with the "
-                "highest start-of-dwell stress. The creep strength of a slice is taken to "
-                "rise with its yield stress, to "
-                f"{sig(f.strength_ratio, 3)} times the bulk's at the surface (assumed). The "
-                "top axis uses the proof stress and modulus of [@eatonmckay2022]."
+                "to 0.9 and 0.7 of its yield stress. The inset enlarges this band at the "
+                "surface of the layer. The blue line is the slice with the "
+                "highest start-of-dwell stress. The modulus and the creep strength of a slice "
+                f"are taken to rise with its yield stress, to {sig(f.stiffness_ratio, 3)} and "
+                f"{sig(f.strength_ratio, 3)} times the bulk's at the surface (assumed). The top "
+                "axis uses the proof stress and modulus of [@eatonmckay2022]."
             ),
             label="fig:regions",
         ),
+        bullets(
+            "*The stiffness of the layer matters.* A surface with the modulus of the bulk would "
+            "have no more creep strain than the bulk up to "
+            f"{f.percent(same['surface_behind_up_to'])} % and at least as much from "
+            f"{f.percent(same['surface_ahead_from'])} % on (@tbl:stiffness). A stiffer layer is "
+            "loaded to a higher stress at the same strain and restarts higher, so both strain "
+            "ranges fall. At a large strain range, where every slice restarts at its yield "
+            "stress, the stiffer layer has less creep strain, because it has less elastic "
+            "strain to lose.",
+        ),
+        tables.stiffness(f),
         bullets(
             "*Fatigue and mean stress.* Every slice has the strain range of the section, so "
             "in this model fatigue damage differs between layer and bulk only through "
@@ -205,12 +257,17 @@ def section(paper: Context) -> list:
             label="eq:hardening",
         ),
         text(
-            f"with $g = {law['rate']:g} \\/ epsilon_(y B)$, so that its strength saturates at $h$.",
-            "The constants $theta$ and $g$ are assumed. The start-of-dwell stress still",
-            "peaks near $sigma_y = R \\/ 2$ and falls for harder slices, but the values",
-            "differ: at a strain range of three the slices of strength 1.5 and 2.5 start at",
-            f"{sig(hard[0]['start'][1], 2)} and {sig(hard[0]['start'][3], 2)} against",
-            f"{sig(hard[0]['perfectly_plastic'][1], 2)} and",
-            f"{sig(hard[0]['perfectly_plastic'][3], 2)} (@fig:cycle, open squares).",
+            f"with $g = {law['rate']:g} \\/ epsilon_(y B)$, so that its strength saturates at",
+            "$h$. The constants $theta$ and $g$ are assumed. The pattern stays. At a strain",
+            "range of three the start-of-dwell stress stops rising with the strength, and the",
+            "hard slices start far below their own. The values differ: the slices of strength",
+            f"1.5 and 2.5 start at {sig(hard['start'][1], 2)} and {sig(hard['start'][3], 2)},",
+            f"against {sig(hard['perfectly_plastic'][1], 2)} and",
+            f"{sig(hard['perfectly_plastic'][3], 2)} (@fig:cycle, open squares). The surface has",
+            "the creep strain of the bulk at a lower strain range,",
+            f"{f.percent(overtakes['0.9']['hardening'])} % and",
+            f"{f.percent(overtakes['0.7']['hardening'])} % for dwells in which the bulk relaxes",
+            "from its yield stress to 0.9 and 0.7 of it, where perfect plasticity gives",
+            f"{f.percent(overtakes['0.9']['perfectly_plastic'])} % for both.",
         ),
     ]

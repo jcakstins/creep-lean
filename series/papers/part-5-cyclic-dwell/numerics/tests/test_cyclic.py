@@ -1,5 +1,5 @@
 """A layered section cycled with a tensile dwell: the solvers against the proved statements
-F, H and K of `CyclicDwell.lean`."""
+F, H and K of `lean/Part5`. The slices differ in yield stress, in creep strength and in modulus."""
 
 import numpy as np
 import pytest
@@ -10,13 +10,19 @@ from part5 import cyclic
 
 N = 9.0
 Q = 22.0 ** (1 / N)  # creep strength ratio of a slice that creeps 22 times more slowly
+BULK = cyclic.bulk(N)
+STIFFNESSES = (0.8, 1.0, 1.15, 1.31, Q, 1.6)  # below, at and above the modulus and the strength
+
+
+def layer(yield_stress=np.inf, stiffness=1.31, creep_factor=22.0) -> cyclic.Slices:
+    return cyclic.Slices(yield_stress, stiffness, creep_factor, N)
 
 
 def graded_section(follow_up: float) -> cyclic.Section:
     yields = np.array([1.0, 1.3, 1.7, 2.1, 2.5, 2.9])
-    fractions = np.array([0.95, 0.01, 0.01, 0.01, 0.01, 0.01])
-    strength = 1 + (Q - 1) * (yields - 1) / 1.9
-    return cyclic.Section(fractions, yields, strength**N, N, follow_up)
+    depth = (yields - 1) / 1.9
+    slices = cyclic.Slices(yields, 1 + 0.31 * depth, (1 + (Q - 1) * depth) ** N, N)
+    return cyclic.Section(slices, [0.75, 0.05, 0.05, 0.05, 0.05, 0.05], follow_up)
 
 
 def stress_after(section: cyclic.Section, start: np.ndarray, time: float) -> np.ndarray:
@@ -24,9 +30,7 @@ def stress_after(section: cyclic.Section, start: np.ndarray, time: float) -> np.
     every slice (F6) in place of its creep strain."""
 
     def rate(_, stress):
-        return cyclic.stress_rates(
-            stress, section.fractions, section.creep_factor, section.exponent, section.follow_up
-        )
+        return cyclic.stress_rates(section.slices, stress, section.fractions, section.follow_up)
 
     return solve_ivp(rate, (0.0, time), start, method="LSODA", rtol=1e-11, atol=1e-13).y[:, -1]
 
@@ -38,44 +42,49 @@ def test_creep_strain_of_a_slice_in_a_dwell_with_follow_up(follow_up: float, str
     section.load(strain)
     section.load(strain - 0.5)  # below yield, where no slice yields in the dwell
     start, end, creep = section.dwell(2.0)
-    phi = section.fractions
+    phi, moduli = section.fractions, section.slices.stiffness
     expected = stress_after(section, start, 2.0)
-    assert np.all(np.maximum(start, expected) < section.yield_stress)
+    assert np.all(np.maximum(start, expected) < section.slices.yield_stress)
     assert end == pytest.approx(expected, abs=1e-8)
-    drop = float(phi @ (start - expected))
+    mean_modulus = float(phi @ moduli)
+    drop = float(phi @ (start - expected)) / mean_modulus
+    mean_creep = float((phi * moduli) @ creep) / mean_modulus
     # F1: follow-up strain of the section plus the slice's own elastic drop
-    assert creep == pytest.approx((follow_up - 1) * drop + (start - expected), abs=1e-7)
+    assert creep == pytest.approx((follow_up - 1) * drop + (start - expected) / moduli, abs=1e-7)
     # F2: the mean creep strain obeys the single-point relation
-    assert float(phi @ creep) == pytest.approx(follow_up * drop, abs=1e-7)
+    assert mean_creep == pytest.approx(follow_up * drop, abs=1e-7)
     # F4 and F5: bounds that need no creep law
-    assert np.all(creep <= (follow_up - 1) * float(phi @ start) + start + 1e-9)
-    assert np.all(creep - float(phi @ creep) <= start + 1e-9)
+    most = (follow_up - 1) * float(phi @ start) / mean_modulus + start / moduli
+    assert np.all(creep <= most + 1e-9)
+    assert np.all(creep - mean_creep <= start / moduli + 1e-9)
     # F5a: the same bound as a share of the mean creep strain
-    assert np.all(creep / float(phi @ creep) - 1 <= start / (follow_up * drop) + 1e-9)
+    assert np.all(creep / mean_creep - 1 <= start / moduli / (follow_up * drop) + 1e-9)
 
 
 def small_steps(section: cyclic.Section, time: float, steps: int) -> tuple[np.ndarray, np.ndarray]:
     """The stresses and the creep strains at the end of a dwell by a third route: small steps, with
     the strain of the section found in each from the fixed ends and the yield stress of every
     slice."""
-    phi, held = section.fractions, section.follow_up - 1.0
+    phi, slices = section.fractions, section.slices
+    moduli, limit = slices.stiffness, slices.yield_stress
+    compliance = (section.follow_up - 1.0) / float(phi @ moduli)
     creep, plastic, strain, stress = (
         section.creep,
         section.plastic,
         section.strain,
         section.stress(),
     )
-    ends = strain + held * float(phi @ stress)
+    ends = strain + compliance * float(phi @ stress)
     for step in np.diff(time * np.linspace(0.0, 1.0, steps + 1) ** 4):
-        creep = creep + step * stress**section.exponent / section.creep_factor
+        creep = creep + step * stress**slices.exponent / slices.creep_factor
         trial = -plastic - creep
 
         def gap(e, trial=trial):
-            return e + held * float(phi @ cyclic.clamp(section.yield_stress, e + trial)) - ends
+            return e + compliance * float(phi @ cyclic.clamp(limit, moduli * (e + trial))) - ends
 
         strain = brentq(gap, strain - 1.0, strain + 1.0, xtol=1e-14)
-        stress = cyclic.clamp(section.yield_stress, strain + trial)
-        plastic = strain - creep - stress
+        stress = cyclic.clamp(limit, moduli * (strain + trial))
+        plastic = strain - creep - stress / moduli
     return stress, creep
 
 
@@ -86,7 +95,7 @@ def test_a_slice_at_its_yield_stress_also_yields_in_a_dwell_with_follow_up(
     section, other = graded_section(follow_up), graded_section(follow_up)
     section.load(3.0)
     other.load(3.0)
-    plastic, phi = section.plastic, section.fractions
+    plastic, moduli = section.plastic, section.slices.stiffness
     start, end, creep = section.dwell(2.0)
     stress, crept = small_steps(other, 2.0, 4000)
     assert end == pytest.approx(stress, abs=4e-4)
@@ -95,15 +104,17 @@ def test_a_slice_at_its_yield_stress_also_yields_in_a_dwell_with_follow_up(
     assert flow[0] > 0.03  # the bulk yields, because harder slices creep faster at first
     assert np.all(flow >= -1e-9)
     # F1a: F1, F2 and F5 hold for the creep strain and the plastic strain together
-    drop = float(phi @ (start - end))
+    share = section.fractions * moduli / float(section.fractions @ moduli)
+    drop = float(share @ ((start - end) / moduli))
     inelastic = creep + flow
-    assert inelastic == pytest.approx((follow_up - 1) * drop + (start - end), abs=1e-9)
-    assert float(phi @ inelastic) == pytest.approx(follow_up * drop, abs=1e-9)
-    assert np.all(inelastic - float(phi @ inelastic) <= start)
+    assert inelastic == pytest.approx((follow_up - 1) * drop + (start - end) / moduli, abs=1e-9)
+    assert float(share @ inelastic) == pytest.approx(follow_up * drop, abs=1e-9)
+    assert np.all(inelastic - float(share @ inelastic) <= start / moduli)
 
 
 def test_a_slow_slice_gains_stress_in_a_dwell_with_follow_up() -> None:
-    section = cyclic.Section([0.5, 0.5], [1.0, 3.0], [1.0, 1e6], N, follow_up=3.0)
+    slices = cyclic.Slices(np.array([1.0, 3.0]), np.array([1.0, 1.31]), np.array([1.0, 1e6]), N)
+    section = cyclic.Section(slices, [0.5, 0.5], follow_up=3.0)
     section.load(1.0)
     start, end, _ = section.dwell(1.0)
     assert end[0] < start[0]
@@ -115,61 +126,85 @@ def test_the_steady_start_of_dwell_stress_does_not_depend_on_the_follow_up(
     follow_up: float,
 ) -> None:
     yields = np.array([1.0, 1.3, 1.7, 2.0, 2.3])
-    section = cyclic.Section([0.96, 0.01, 0.01, 0.01, 0.01], yields, yields**N, N, follow_up)
+    moduli = np.array([1.0, 1.0, 1.1, 1.0, 1.2])
+    slices = cyclic.Slices(yields, moduli, yields**N, N)
+    section = cyclic.Section(slices, [0.96, 0.01, 0.01, 0.01, 0.01], follow_up)
     for _ in range(100):
         section.load(3.0)
         start, _, _ = section.dwell(50.0)
         section.load(0.0)
-    # K0c and K3e: the yield stress, or the range less the yield stress of a harder slice
-    assert start == pytest.approx([1.0, 1.3, 1.3, 1.0, 0.7], abs=1e-6)
+    # K0c and K3e: the yield stress, or the elastic stress range of the slice less a higher one
+    assert start == pytest.approx([1.0, 1.3, 1.6, 1.0, 1.3], abs=1e-6)
 
 
 @pytest.mark.parametrize("dwell", [0.01, 1.0, 1e3])
 def test_layer_against_bulk_in_a_strain_controlled_dwell(dwell: float) -> None:
-    bulk = 1.0 - cyclic.relax(1.0, dwell, 1.0, N)
-    more = Q * 1.02 - cyclic.relax(Q * 1.02, dwell, 22.0, N)
-    less = 0.98 - cyclic.relax(0.98, dwell, 22.0, N)
-    assert more >= bulk  # H1a: it starts above k^(1/n) times the bulk
-    assert less <= bulk  # H2: it starts no higher than the bulk
+    bulk = cyclic.dwell_creep(BULK, 1.0, dwell)
+    assert cyclic.dwell_creep(layer(), Q * 1.02, dwell) >= bulk  # H1a: from k^(1/n) times the bulk
+    assert cyclic.dwell_creep(layer(), 0.98, dwell) <= bulk  # H2: from no higher than the bulk
+
+
+@pytest.mark.parametrize("stiffness", STIFFNESSES)
+def test_the_start_that_puts_a_slice_ahead_in_every_dwell_or_behind_in_every_dwell(
+    stiffness: float,
+) -> None:
+    slice_, lengths = layer(stiffness=stiffness), np.logspace(-9, 60, 70)
+    bulk = cyclic.dwell_creep(BULK, 1.0, lengths)
+    behind, ahead = min(stiffness, Q), max(stiffness, Q)
+    # H5: at least the elastic strain and the creep rate of the bulk at the start, or at most both
+    assert np.all(cyclic.dwell_creep(slice_, 1.0001 * ahead, lengths) >= bulk)
+    assert np.all(cyclic.dwell_creep(slice_, 0.9999 * behind, lengths) <= bulk)
+    if stiffness == Q:
+        return
+    # H5a: from between the two, the creep rate decides a short dwell and the elastic strain a long
+    middle = (behind + ahead) / 2
+    lead = cyclic.dwell_creep(slice_, middle, lengths) - bulk
+    assert np.sign(lead[0]) == np.sign(middle - Q)
+    assert np.sign(lead[-1]) == np.sign(middle - stiffness)
 
 
 @pytest.mark.parametrize("factor", [1.5, 2.5])
 @pytest.mark.parametrize("dwell", [0.1, 10.0, 1e4])
 def test_a_slice_harder_by_one_factor_follows_the_scaled_curve(factor: float, dwell: float) -> None:
-    hard = factor * 1.0 - cyclic.relax(factor, dwell, factor**N, N)
-    bulk_scaled = 1.0 - cyclic.relax(1.0, dwell / factor, 1.0, N)
-    bulk = 1.0 - cyclic.relax(1.0, dwell, 1.0, N)
-    assert hard == pytest.approx(factor * bulk_scaled)  # H3
+    slice_ = layer(stiffness=1.0, creep_factor=factor**N)
+    hard = cyclic.dwell_creep(slice_, factor, dwell)
+    bulk = cyclic.dwell_creep(BULK, 1.0, dwell)
+    # H3
+    assert hard == pytest.approx(factor * cyclic.dwell_creep(BULK, 1.0, dwell / factor))
     assert bulk <= hard <= factor * bulk  # H3a
 
 
-def test_the_crossover_time_is_where_the_creep_rates_meet() -> None:
-    start, k = 1.2, 22.0
-    time = cyclic.rate_crossover_time(start, 1.0, k, N)
+@pytest.mark.parametrize("stiffness", [0.8, 1.0, 1.31])
+def test_the_crossover_time_is_where_the_creep_rates_meet(stiffness: float) -> None:
+    slice_ = layer(stiffness=stiffness)
+    time = cyclic.rate_crossover_time(slice_, 1.2, 1.0)
     assert time > 0
-    layer = cyclic.relax(start, time, k, N)
-    bulk = cyclic.relax(1.0, time, 1.0, N)
-    assert layer**N / k == pytest.approx(bulk**N)
-    assert cyclic.rate_crossover_time(Q * 1.01, 1.0, k, N) < 0
+    rates = (
+        cyclic.creep_rate(slices, cyclic.relax(slices, start, time))
+        for slices, start in ((slice_, 1.2), (BULK, 1.0))
+    )
+    assert next(rates) == pytest.approx(next(rates))
+    assert cyclic.rate_crossover_time(slice_, Q * 1.01, 1.0) < 0
 
 
 @pytest.mark.parametrize("dwell", [0.01, 1.0, 100.0])
 def test_a_slice_that_is_stiffer_by_no_more_than_its_creep_strength_is_ahead(dwell: float) -> None:
-    def creep(start: float, modulus: float, k: float) -> float:
-        # time is in units of 1/(E_B A), so a slice of modulus E relaxes E times faster
-        return float(start - cyclic.relax(start, modulus * dwell, k, N)) / modulus
-
-    bulk = creep(1.0, 1.0, 1.0)
-    assert creep(Q, 0.999 * Q, 22.0) >= bulk  # H1a: E_L <= k^(1/n) E_B
-    assert creep(1.0, 1.3, 1.0) < bulk  # and with a stiffer slice than that it fails
+    bulk = cyclic.dwell_creep(BULK, 1.0, dwell)
+    # H1a: E_L <= k^(1/n) E_B
+    assert cyclic.dwell_creep(layer(stiffness=0.999 * Q), Q, dwell) >= bulk
+    # and with a stiffer slice than that it fails
+    assert cyclic.dwell_creep(layer(stiffness=1.3, creep_factor=1.0), 1.0, dwell) < bulk
 
 
 def test_the_start_of_dwell_stress_tends_to_the_steady_value() -> None:
     yields = np.array([1.0, 1.4, 1.6, 2.0, 2.4])
-    history = cyclic.cycle_slices(yields, yields**N, 3.0, 5.0, 4000, N)
-    # K1: a slice with a yield stress up to half the range restarts at yield. K3: a harder
-    # one falls to the range less its yield stress.
-    assert history.start[-1] == pytest.approx(cyclic.steady_start(yields, 3.0), abs=2e-3)
+    moduli = np.array([1.0, 1.0, 1.0, 1.1, 1.2])
+    slices = cyclic.Slices(yields, moduli, yields**N, N)
+    history = cyclic.cycle_slices(slices, 3.0, 5.0, 4000)
+    # K1: a slice with a yield stress up to half its elastic stress range restarts at yield. K3: a
+    # harder one falls to the range less its yield stress.
+    assert history.start[-1] == pytest.approx([1.0, 1.4, 1.4, 1.3, 1.2], abs=2e-3)
+    assert history.start[-1] == pytest.approx(cyclic.steady_start(slices, 3.0), abs=2e-3)
     assert np.all(np.diff(history.start[1:], axis=0) <= 1e-12)  # it does not rise
     # K5: in the steady cycle of a harder slice the compressive plastic strain is the creep
     hard = yields > 1.5
@@ -178,11 +213,12 @@ def test_the_start_of_dwell_stress_tends_to_the_steady_value() -> None:
 
 
 def test_a_slice_that_never_yields_in_compression_pays_its_creep_strain_once() -> None:
-    history = cyclic.cycle_slices([3.5], [1.0], 3.0, 50.0, 2000, N)
+    slice_ = layer(yield_stress=3.5, stiffness=1.1, creep_factor=1.0)
+    history = cyclic.cycle_slices(slice_, 3.0, 50.0, 2000)
     assert np.all(history.plastic_compression == 0.0)
-    assert history.creep.sum() <= history.start[0, 0]  # K4
+    assert history.creep.sum() <= history.start[0] / 1.1  # K4
     assert history.creep.sum() == pytest.approx(
-        history.start[0, 0] - history.start[-1, 0], abs=1e-3
+        (history.start[0] - history.start[-1]) / 1.1, abs=1e-3
     )
 
 
@@ -192,7 +228,7 @@ def test_the_cycle_of_the_section_agrees_with_the_slice_map_under_strain_control
         section.load(3.0)
         start, _, creep = section.dwell(2.0)
         section.load(0.0)
-    slices = cyclic.cycle_slices(section.yield_stress, section.creep_factor, 3.0, 2.0, 20, N)
+    slices = cyclic.cycle_slices(section.slices, 3.0, 2.0, 20)
     assert start == pytest.approx(slices.start[-1], abs=1e-7)
     assert creep == pytest.approx(slices.creep[-1], abs=1e-7)
 
@@ -224,16 +260,21 @@ def test_unloading_and_reloading_of_a_perfectly_plastic_slice(
         assert top == pytest.approx(max(start - drop, stress_range - yield_stress))
 
 
-def hardening_start(saturated: float, stress_range: float, cycles: int, rate: float) -> float:
+def hardening_start(
+    saturated: float, stiffness: float, strain_range: float, cycles: int, rate: float
+) -> float:
     """The top of the cycle with the hardening law and a creep that is too slow to matter."""
-    top = cyclic.hardening_start(
-        saturated, 1e30, stress_range, 1.0, cycles, N, first_yield=0.6, rate=rate, steps=4000
+    slices = layer(saturated, stiffness, creep_factor=1e30)
+    return float(
+        cyclic.hardening_start(
+            slices, strain_range, 1.0, cycles, first_yield=0.6, rate=rate, steps=4000
+        )
     )
-    return float(top[0])
 
 
-def test_the_hardening_law_on_first_loading_and_in_the_stable_loop() -> None:
-    h, stress_range, rate = 1.5, 4.0, 2.0
+@pytest.mark.parametrize("stiffness", [1.0, 1.31])
+def test_the_hardening_law_on_first_loading_and_in_the_stable_loop(stiffness: float) -> None:
+    h, strain_range, rate = 1.5, 4.0, 2.0
 
     def first(plastic: float) -> float:  # back stress 0.4 h (1 - exp(-rate p)) after p
         return 0.6 * h + 0.4 * h * (1 - np.exp(-rate * plastic))
@@ -241,14 +282,25 @@ def test_the_hardening_law_on_first_loading_and_in_the_stable_loop() -> None:
     def stable(plastic: float) -> float:  # its amplitude in a symmetric loop of width p
         return 0.6 * h + 0.4 * h * np.tanh(rate * plastic / 2)
 
-    p = brentq(lambda p: first(p) + p - stress_range, 0.0, stress_range)
-    assert hardening_start(h, stress_range, 1, rate) == pytest.approx(first(p), abs=1e-3)
-    p = brentq(lambda p: 2 * stable(p) + p - stress_range, 0.0, stress_range)
-    assert hardening_start(h, stress_range, 40, rate) == pytest.approx(stable(p), abs=1e-3)
+    p = brentq(lambda p: first(p) / stiffness + p - strain_range, 0.0, strain_range)
+    top = hardening_start(h, stiffness, strain_range, 1, rate)
+    assert top == pytest.approx(first(p), abs=1e-3)
+    p = brentq(lambda p: 2 * stable(p) / stiffness + p - strain_range, 0.0, strain_range)
+    top = hardening_start(h, stiffness, strain_range, 40, rate)
+    assert top == pytest.approx(stable(p), abs=1e-3)
+
+
+def test_the_hardening_law_takes_a_strain_range_for_each_column() -> None:
+    law = {"first_yield": 0.6, "rate": 2.0, "steps": 50}
+    pair = cyclic.Slices(np.array([[1.0], [2.7]]), np.array([[1.0], [1.31]]), 22.0, N)
+    together = cyclic.hardening_start(pair, np.array([2.0, 3.0]), 1.0, 20, **law)
+    for column, strain_range in enumerate((2.0, 3.0)):
+        alone = cyclic.hardening_start(pair, strain_range, 1.0, 20, **law)
+        assert together[:, column] == pytest.approx(alone[:, 0])
 
 
 def test_the_hardening_law_tends_to_perfect_plasticity_when_it_saturates_at_once() -> None:
-    assert hardening_start(1.5, 4.0, 10, 100.0) == pytest.approx(1.5, abs=1e-3)
+    assert hardening_start(1.5, 1.31, 4.0, 10, 100.0) == pytest.approx(1.5, abs=1e-3)
 
 
 def test_creep_strain_is_undone_in_compression_in_the_steady_cycle() -> None:
@@ -263,7 +315,8 @@ def test_creep_strain_is_undone_in_compression_in_the_steady_cycle() -> None:
 
 @pytest.mark.parametrize("follow_up", [1.0, 3.0])
 def test_a_homogeneous_section_is_the_single_point_dwell(follow_up: float) -> None:
-    section = cyclic.Section([0.2, 0.8], [1.0, 1.0], [1.0, 1.0], N, follow_up)
+    twice = cyclic.Slices(np.ones(2), np.ones(2), np.ones(2), N)
+    section = cyclic.Section(twice, [0.2, 0.8], follow_up)
     section.load(1.0)
     start, end, creep = section.dwell(5.0)
     expected = (start[0] ** (1 - N) + (N - 1) * 5.0 / follow_up) ** (1 / (1 - N))
@@ -271,43 +324,49 @@ def test_a_homogeneous_section_is_the_single_point_dwell(follow_up: float) -> No
     assert creep == pytest.approx(follow_up * (start - end), rel=1e-6)
 
 
-def test_the_creep_strain_crosses_after_the_creep_rate() -> None:
-    start, k = 1.2, 22.0
+@pytest.mark.parametrize(("stiffness", "start"), [(1.0, 1.2), (1.31, 1.37)])
+def test_the_creep_strain_crosses_after_the_creep_rate(stiffness: float, start: float) -> None:
+    slice_ = layer(stiffness=stiffness)
 
-    def ahead(time: float) -> float:
-        layer = start - cyclic.relax(start, time, k, N)
-        return float(layer - (1.0 - cyclic.relax(1.0, time, 1.0, N)))
+    def ahead(time):
+        return cyclic.dwell_creep(slice_, start, time) - cyclic.dwell_creep(BULK, 1.0, time)
 
-    crossing = cyclic.rate_crossover_time(start, 1.0, k, N)
-    assert all(ahead(time) < 0 for time in np.linspace(0.01, 1.0, 50) * crossing)  # H4b
+    crossing = cyclic.rate_crossover_time(slice_, start, 1.0)
+    assert np.all(ahead(np.linspace(0.01, 1.0, 50) * crossing) < 0)  # H4b
     assert ahead(1e12 * crossing) > 0  # H4c
 
 
-@pytest.mark.parametrize("dwell", [0.01, 1.0, 1e3])
-def test_where_the_layer_is_ahead_of_the_bulk_in_the_steady_cycle(dwell: float) -> None:
-    yields = np.linspace(1.0, 4.0, 61)
-    for stress_range in np.linspace(0.5, 7.0, 27):
-        layer = cyclic.steady_creep(yields, 22.0, stress_range, dwell, N)
-        bulk = cyclic.steady_creep(1.0, 1.0, stress_range, dwell, N)
-        behind = (stress_range <= 2) | (yields >= stress_range - 1)
-        ahead = (stress_range >= 2) & (yields >= Q) & (yields <= stress_range - Q)
-        assert np.all(layer[behind] <= bulk + 1e-12)  # K6
-        assert np.all(layer[ahead] >= bulk - 1e-12)
-        # K3d: no slice starts above half the range
-        assert np.all(cyclic.steady_start(yields, stress_range) <= stress_range / 2)
+def settled_creep(slice_: cyclic.Slices, strain_range: float, dwell: float) -> float:
+    """The creep strain per cycle of a slice from the start-of-dwell stress that repeats."""
+    start = float(cyclic.steady_start(slice_, strain_range))
+    end = float(cyclic.relax(slice_, start, dwell))
+    elastic, limit = slice_.stiffness * strain_range, slice_.yield_stress
+    bottom = max(end - elastic, -limit)
+    assert min(bottom + elastic, limit) == pytest.approx(start, abs=1e-12)
+    return (start - end) / slice_.stiffness
 
 
-@pytest.mark.parametrize("stiffness", [1.0, 1.15, 1.31, 1.4])
+@pytest.mark.parametrize("stiffness", STIFFNESSES)
 @pytest.mark.parametrize("dwell", [1e-4, 0.1, 10.0, 1e6])
-def test_where_a_stiffer_layer_is_ahead_of_the_bulk(stiffness: float, dwell: float) -> None:
-    """The layer cycled with its own modulus, without the change of stresses that the paper uses."""
+def test_where_the_layer_is_ahead_of_the_bulk_in_the_steady_cycle(
+    stiffness: float, dwell: float
+) -> None:
     yield_stress = 2.73
-    behind, ahead = yield_stress / stiffness + 1.0, (yield_stress + Q) / stiffness
-    for strain_range, side in ((0.999 * behind, -1), (1.001 * ahead, 1)):
-        stress = 0.0
-        for _ in range(3000):
-            start = min(stress + stiffness * strain_range, yield_stress)
-            end = float(cyclic.relax(start, stiffness * dwell, 22.0, N))
-            stress = max(end - stiffness * strain_range, -yield_stress)
-        bulk = 1.0 - float(cyclic.relax(1.0, dwell, 1.0, N))
-        assert side * ((start - end) / stiffness - bulk) >= -1e-9
+    slice_ = layer(yield_stress, stiffness)
+    behind = (yield_stress + min(stiffness, Q)) / stiffness
+    ahead = (yield_stress + max(stiffness, Q)) / stiffness
+    assert cyclic.changing_ranges(slice_) == pytest.approx((behind, ahead))
+    # K6: up to the first range the slice is behind, from the second on it is ahead
+    for strain_range in (1.5, 2.0, (2 + behind) / 2, 0.999 * behind):
+        bulk = settled_creep(BULK, strain_range, dwell)
+        assert settled_creep(slice_, strain_range, dwell) <= bulk + 1e-9
+    for strain_range in (1.001 * ahead, 1.3 * ahead):
+        bulk = settled_creep(BULK, strain_range, dwell)
+        assert settled_creep(slice_, strain_range, dwell) >= bulk - 1e-9
+
+
+def test_no_slice_starts_above_half_its_elastic_stress_range() -> None:
+    yields = np.linspace(1.0, 4.0, 61)
+    for strain_range in np.linspace(0.5, 7.0, 27):
+        start = cyclic.steady_start(layer(yields), strain_range)
+        assert np.all(start <= 1.31 * strain_range / 2)  # K3d

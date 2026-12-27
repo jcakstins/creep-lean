@@ -24,8 +24,9 @@ that gives it an elastic follow-up factor `Zs`, and it is cycled with a tensile 
   it has at most that of the bulk (`H2`). A
   slice whose yield stress and creep strength are both `h` times those of the bulk follows the
   bulk's relaxation curve with stress and time both scaled by `h` (`H3`). For Norton's law, a
-  slice that starts between the two cases creeps more slowly than the bulk at first, and its
-  creep rate overtakes the bulk's at a time given in closed form (`H4`).
+  slice that starts between the two cases and is stiffer than the bulk by less than its creep
+  strength creeps more slowly than the bulk at first, and its creep rate overtakes the bulk's at a
+  time given in closed form (`H4`).
 * Part `K` is the cycle, for a slice that is elastic and perfectly plastic. A slice whose yield
   stress is at most half the elastic stress range starts every dwell at its yield stress
   (`K1`). A harder slice does not: creep in the dwell moves its cycle down, and its
@@ -574,37 +575,41 @@ theorem scaledSlice_spec {E h s₀ T t : ℝ} {g σB σL : ℝ → ℝ} (hE : 0 
   rw [heq, mul_div_assoc']
   exact ⟨rfl, div_le_div_of_nonneg_right h1 hE.le, div_le_div_of_nonneg_right h2 hE.le⟩
 
-/-- **H4 (when the creep rate of the slice overtakes the bulk's).** Bulk and slice follow
-Norton's law with exponent `n > 1` and the same modulus, the slice `k > 1` times more slowly
-at the same stress. Both relax at fixed strain from positive stresses, by the closed form
-`nortonRelax` (statement `A4` of Part I). Then the creep rate of the slice is at least that
-of the bulk exactly from the time
+theorem mul_rpow_neg_lt_one {m k n : ℝ} (hk : 0 < k) (hmk : m < k ^ (1 / n)) :
+    m * k ^ (-1 / n) < 1 := by
+  rw [neg_div, Real.rpow_neg hk.le, ← div_eq_mul_inv]
+  exact (div_lt_one (Real.rpow_pos_of_pos hk _)).2 hmk
 
-    t_r = (k^((n−1)/n)·σ0L^(1−n) − σ0B^(1−n)) / ((n−1)·E·A·(1 − k^(−1/n)))
+/-- **H4 (when the creep rate of the slice overtakes the bulk's).** Bulk and slice follow
+Norton's law with exponent `n > 1`, the slice `k` times more slowly at the same stress. The slice
+is `m < k^(1/n)` times as stiff as the bulk. Both relax at fixed strain from positive stresses, by
+the closed form `nortonRelax` (statement `A4` of Part I). Then the creep rate of the slice is at
+least that of the bulk exactly from the time
+
+    t_r = (k^((n−1)/n)·σ0L^(1−n) − σ0B^(1−n)) / ((n−1)·E·A·(1 − m·k^(−1/n)))
 
 onwards. The proof writes both rates as powers of `σ₀^(1−n) + (n−1)·E·A·t`, which is linear
 in `t`, and takes the power `(1−n)/n`, which reverses the order. -/
-theorem nortonSlice_rate_crossover {E A n k σ0L σ0B t : ℝ}
-    (hE : 0 < E) (hA : 0 < A) (hn : 1 < n) (hk : 1 < k) (hσB : 0 < σ0B) (hσL : 0 < σ0L)
-    (ht : 0 ≤ t) :
+theorem nortonSlice_rate_crossover {E A n m k σ0L σ0B t : ℝ}
+    (hE : 0 < E) (hA : 0 < A) (hn : 1 < n) (hm : 0 < m) (hk0 : 0 < k) (hmk : m < k ^ (1 / n))
+    (hσB : 0 < σ0B) (hσL : 0 < σ0L) (ht : 0 ≤ t) :
     norton A n (nortonRelax E A n 1 σ0B t) ≤
-        norton (A / k) n (nortonRelax E (A / k) n 1 σ0L t) ↔
+        norton (A / k) n (nortonRelax (m * E) (A / k) n 1 σ0L t) ↔
       (k ^ ((n - 1) / n) * σ0L ^ (1 - n) - σ0B ^ (1 - n)) /
-        ((n - 1) * E * A * (1 - k ^ (-1 / n))) ≤ t := by
-  have hk0 : 0 < k := by linarith
+        ((n - 1) * E * A * (1 - m * k ^ (-1 / n))) ≤ t := by
   have hn0 : 0 < n := by linarith
   have hn1 : 0 < n - 1 := by linarith
   have hp : n / (1 - n) < 0 := div_neg_of_pos_of_neg hn0 (by linarith)
   -- the two closed forms, written as powers of `uB` and `uL`
   obtain ⟨uB, huB⟩ : ∃ u, u = σ0B ^ (1 - n) + (n - 1) * (E * A) * t := ⟨_, rfl⟩
-  obtain ⟨uL, huL⟩ : ∃ u, u = σ0L ^ (1 - n) + (n - 1) * (E * (A / k)) * t := ⟨_, rfl⟩
+  obtain ⟨uL, huL⟩ : ∃ u, u = σ0L ^ (1 - n) + (n - 1) * (m * E * (A / k)) * t := ⟨_, rfl⟩
   have huBpos : 0 < uB := by
     have h1 : 0 < σ0B ^ (1 - n) := Real.rpow_pos_of_pos hσB _
     have h2 : 0 ≤ (n - 1) * (E * A) * t := by positivity
     linarith
   have huLpos : 0 < uL := by
     have h1 : 0 < σ0L ^ (1 - n) := Real.rpow_pos_of_pos hσL _
-    have h2 : 0 ≤ (n - 1) * (E * (A / k)) * t := by positivity
+    have h2 : 0 ≤ (n - 1) * (m * E * (A / k)) * t := by positivity
     linarith
   have hrate : ∀ a u : ℝ, 0 < u →
       norton a n (u ^ (1 / (1 - n))) = a * u ^ (n / (1 - n)) := by
@@ -615,12 +620,11 @@ theorem nortonSlice_rate_crossover {E A n k σ0L σ0B t : ℝ}
   unfold nortonRelax
   simp only [div_one]
   rw [← huB, ← huL, hrate A uB huBpos, hrate (A / k) uL huLpos]
-  -- the constants `c = k^((n−1)/n)` and `d = k^(−1/n) = c/k < 1`
+  -- the constants `c = k^((n−1)/n)` and `d = k^(−1/n) = c/k`, with `m·d < 1`
   obtain ⟨c, hc⟩ : ∃ c, c = k ^ ((n - 1) / n) := ⟨_, rfl⟩
   obtain ⟨d, hd⟩ : ∃ d, d = k ^ (-1 / n) := ⟨_, rfl⟩
   have hc0 : 0 < c := hc ▸ Real.rpow_pos_of_pos hk0 _
-  have hd1 : d < 1 :=
-    hd ▸ Real.rpow_lt_one_of_one_lt_of_neg hk (div_neg_of_neg_of_pos (by norm_num) hn0)
+  have hd1 : m * d < 1 := hd ▸ mul_rpow_neg_lt_one hk0 hmk
   have hdc : d = c / k := by
     rw [hd, hc, show (-1 : ℝ) / n = (n - 1) / n - 1 by field_simp; ring, Real.rpow_sub hk0,
       Real.rpow_one]
@@ -633,8 +637,8 @@ theorem nortonSlice_rate_crossover {E A n k σ0L σ0B t : ℝ}
   have hkp : (k ^ (1 / (n / (1 - n)))) ^ (n / (1 - n)) = k := by
     rw [← Real.rpow_mul hk0.le, one_div, inv_mul_cancel₀ hp.ne, Real.rpow_one]
   rw [← hc, ← hd]
-  have hD : 0 < (n - 1) * E * A * (1 - d) := by
-    have : 0 < 1 - d := by linarith
+  have hD : 0 < (n - 1) * E * A * (1 - m * d) := by
+    have : 0 < 1 - m * d := by linarith
     positivity
   rw [div_le_iff₀ hD]
   -- step 1: clear the creep coefficients
@@ -656,8 +660,8 @@ theorem nortonSlice_rate_crossover {E A n k σ0L σ0B t : ℝ}
     exact Real.rpow_le_rpow_iff_of_neg (mul_pos hq0 huBpos) huLpos hp
   -- step 3: the rest is linear in `t`
   have e3 : uL ≤ c⁻¹ * uB ↔
-      c * σ0L ^ (1 - n) - σ0B ^ (1 - n) ≤ t * ((n - 1) * E * A * (1 - d)) := by
-    have hcu : c * uL = c * σ0L ^ (1 - n) + (n - 1) * E * A * d * t := by
+      c * σ0L ^ (1 - n) - σ0B ^ (1 - n) ≤ t * ((n - 1) * E * A * (1 - m * d)) := by
+    have hcu : c * uL = c * σ0L ^ (1 - n) + (n - 1) * E * A * (m * d) * t := by
       rw [huL, hdc]
       field_simp
     rw [inv_mul_eq_div, le_div_iff₀ hc0, mul_comm uL c, hcu, huB]
@@ -668,17 +672,16 @@ theorem nortonSlice_rate_crossover {E A n k σ0L σ0B t : ℝ}
 `H4` is positive if and only if the slice starts its dwell below `k^(1/n)` times the bulk's
 stress. At or above that start the slice creeps at least as fast as the bulk from the
 beginning, which is `H1a`. -/
-theorem crossoverTime_pos_iff {E A n k σ0L σ0B : ℝ}
-    (hE : 0 < E) (hA : 0 < A) (hn : 1 < n) (hk : 1 < k) (hσB : 0 < σ0B) (hσL : 0 < σ0L) :
+theorem crossoverTime_pos_iff {E A n m k σ0L σ0B : ℝ}
+    (hE : 0 < E) (hA : 0 < A) (hn : 1 < n) (hk0 : 0 < k) (hmk : m < k ^ (1 / n))
+    (hσB : 0 < σ0B) (hσL : 0 < σ0L) :
     0 < (k ^ ((n - 1) / n) * σ0L ^ (1 - n) - σ0B ^ (1 - n)) /
-        ((n - 1) * E * A * (1 - k ^ (-1 / n))) ↔ σ0L < k ^ (1 / n) * σ0B := by
-  have hk0 : 0 < k := by linarith
+        ((n - 1) * E * A * (1 - m * k ^ (-1 / n))) ↔ σ0L < k ^ (1 / n) * σ0B := by
   have hn0 : 0 < n := by linarith
   have hn1 : 0 < n - 1 := by linarith
-  have hd1 : k ^ (-1 / n) < 1 :=
-    Real.rpow_lt_one_of_one_lt_of_neg hk (div_neg_of_neg_of_pos (by norm_num) hn0)
-  have hD : 0 < (n - 1) * E * A * (1 - k ^ (-1 / n)) := by
-    have : 0 < 1 - k ^ (-1 / n) := by linarith
+  have hd1 : m * k ^ (-1 / n) < 1 := mul_rpow_neg_lt_one hk0 hmk
+  have hD : 0 < (n - 1) * E * A * (1 - m * k ^ (-1 / n)) := by
+    have : 0 < 1 - m * k ^ (-1 / n) := by linarith
     positivity
   have hq0 : 0 < k ^ (1 / n) := Real.rpow_pos_of_pos hk0 _
   have hcq : k ^ ((n - 1) / n) = ((k ^ (1 / n))⁻¹) ^ (1 - n) := by

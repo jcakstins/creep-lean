@@ -416,40 +416,56 @@ theorem steadyCycle_plastic {E σy Δε ρ : ℝ} {e₁ σ₁ p₁ e₂ σ₂ p�
   · rw [b2, sub_self, zero_div]
 
 /-- **K6 (where a slice of the layer is ahead of the bulk and where it is behind).** The bulk has
-the yield stress `σB > 0` and creeps as `A·σⁿ`. A slice has the yield stress `σy ≥ σB`, the same
-modulus, and creeps `k ≥ 1` times more slowly. Both are in their steady cycles under strain
-control, so that by `K3b` they start their dwells, of any length `T`, at `max(0, min(·, R − ·))`.
+the yield stress `σB > 0` and creeps as `A·σⁿ`. A slice has the yield stress `σy`, is `m > 0`
+times as stiff, and creeps `k > 0` times more slowly at the same stress. `R` is the elastic stress
+range of the bulk, so that of the slice is `m·R`. Both are in their steady cycles under strain
+control, so that by `K3b` they start their dwells, of any length `T`, at `max(0, min(σB, R − σB))`
+and `max(0, min(σy, m·R − σy))`. Let `c` and `C` be the lower and the higher of `m` and `k^(1/n)`.
 
-* If `R ≤ 2σB`, the slice has at most the creep strain of the bulk per cycle.
-* If `R ≥ 2σB` and `σy ≥ R − σB`, it has at most that of the bulk.
-* If `R ≥ 2σB` and `k^(1/n)·σB ≤ σy ≤ R − k^(1/n)·σB`, it has at least that of the bulk. -/
-theorem steadyCycle_regions {E A n k σB σy R T : ℝ} {sB sL : ℝ → ℝ} (hE : 0 < E) (hA : 0 < A)
-    (hn : 0 < n) (hk : 1 ≤ k) (hσB : 0 < σB) (hσy : σB ≤ σy) (hT : 0 ≤ T)
+* If `σy ≥ (2m − c)·σB`, the slice has at most the creep strain of the bulk per cycle for every
+  range up to `(σy + c·σB)/m`.
+* If `σy ≥ C·σB`, it has at least that of the bulk for every range from `(σy + C·σB)/m` on. -/
+theorem steadyCycle_regions {E A n m k σB σy R T : ℝ} {sB sL : ℝ → ℝ} (hE : 0 < E) (hA : 0 < A)
+    (hn : 0 < n) (hm : 0 < m) (hk : 0 < k) (hσB : 0 < σB) (hT : 0 ≤ T)
     (hB : IsDwell E (fun _ => 1) (norton A n) (max 0 (min σB (R - σB))) T sB)
-    (hL : IsDwell E (fun _ => 1) (norton (A / k) n) (max 0 (min σy (R - σy))) T sL) :
-    (R ≤ 2 * σB ∨ R - σB ≤ σy → (sL 0 - sL T) / E ≤ (sB 0 - sB T) / E) ∧
-      (2 * σB ≤ R → k ^ (1 / n) * σB ≤ σy → σy ≤ R - k ^ (1 / n) * σB →
-        (sB 0 - sB T) / E ≤ (sL 0 - sL T) / E) := by
-  have hk0 : 0 < k := by linarith
+    (hL : IsDwell (m * E) (fun _ => 1) (norton (A / k) n) (max 0 (min σy (m * R - σy))) T sL) :
+    ((2 * m - min m (k ^ (1 / n))) * σB ≤ σy → m * R ≤ σy + min m (k ^ (1 / n)) * σB →
+        (sL 0 - sL T) / (m * E) ≤ (sB 0 - sB T) / E) ∧
+      (max m (k ^ (1 / n)) * σB ≤ σy → σy + max m (k ^ (1 / n)) * σB ≤ m * R →
+        (sB 0 - sB T) / E ≤ (sL 0 - sL T) / (m * E)) := by
   have iT : T ∈ Icc 0 T := ⟨hT, le_rfl⟩
-  have pB := norton_properties (A := A) (n := n) hA.le hn
-  have pL := norton_properties (A := A / k) (n := n) (div_pos hA hk0).le hn
+  have hmE : 0 < m * E := mul_pos hm hE
+  have hAk : 0 < A / k := div_pos hA hk
+  obtain ⟨hge, hle⟩ := start_criterion_iff hE hA hn hm hk (le_max_left 0 (min σy (m * R - σy)))
+    (le_max_left 0 (min σB (R - σB)))
+  have hc0 : 0 < min m (k ^ (1 / n)) := lt_min hm (Real.rpow_pos_of_pos hk _)
+  have hcm : min m (k ^ (1 / n)) ≤ m := min_le_left _ _
+  have hC0 : 0 < max m (k ^ (1 / n)) := lt_max_of_lt_left hm
   rw [hB.init, hL.init]
-  refine ⟨fun hcase => ?_, fun h2 hlo hhi => ?_⟩
-  · refine hardSlice_creep_le hE le_rfl pL.1 pB.1 pB.2.2 (fun s hs => ?_) (le_max_left _ _) ?_
-      hL hB T iT
-    · rw [norton_of_nonneg hs, norton_of_nonneg hs]
-      exact mul_le_mul_of_nonneg_right (div_le_self hA.le hk) (Real.rpow_nonneg hs _)
-    · refine max_le (le_max_left _ _) (le_max_of_le_right (le_min ?_ ?_))
-      · rcases hcase with h | h
-        · exact (min_le_right _ _).trans (by linarith)
-        · exact (min_le_right _ _).trans (by linarith)
-      · exact (min_le_right _ _).trans (by linarith)
-  · have hq : 1 ≤ k ^ (1 / n) := Real.one_le_rpow hk (by positivity)
-    have hstart : k ^ (1 / n) * max 0 (min σB (R - σB)) ≤ max 0 (min σy (R - σy)) := by
-      rw [min_eq_left (by linarith : σB ≤ R - σB), max_eq_right hσB.le]
-      exact le_max_of_le_right (le_min hlo (by linarith))
-    exact (nortonSlice_creep_ge hE hE (by nlinarith) hA hn hk0 (le_max_left _ _) hstart hL hB
-      T iT).2
+  generalize min m (k ^ (1 / n)) = c at *
+  generalize max m (k ^ (1 / n)) = C at *
+  refine ⟨fun hy hR => ?_, fun hy hR => ?_⟩
+  · have hstart : max 0 (min σy (m * R - σy)) ≤ c * max 0 (min σB (R - σB)) := by
+      refine max_le (mul_nonneg hc0.le (le_max_left _ _)) ((min_le_right _ _).trans ?_)
+      rcases le_total (2 * σB) R with h | h
+      · rw [min_eq_left (by linarith), max_eq_right hσB.le]
+        linarith
+      · rw [min_eq_right (by linarith)]
+        rcases le_total σB R with h' | h'
+        · rw [max_eq_right (by linarith)]
+          nlinarith [mul_nonneg (sub_nonneg.2 hcm) (sub_nonneg.2 h)]
+        · rw [max_eq_left (by linarith)]
+          nlinarith [mul_nonneg hm.le (sub_nonneg.2 h'),
+            mul_nonneg (sub_nonneg.2 hcm) hσB.le]
+    obtain ⟨h1, h2⟩ := hle.2 hstart
+    exact nortonSlices_creep_le hE hmE hA hAk hn (le_max_left _ _) (le_max_left _ _) h1 h2 hB hL
+      T iT
+  · have hstart : C * max 0 (min σB (R - σB)) ≤ max 0 (min σy (m * R - σy)) := by
+      have h1 : max 0 (min σB (R - σB)) ≤ σB := max_le hσB.le (min_le_left _ _)
+      exact (mul_le_mul_of_nonneg_left h1 hC0.le).trans
+        (le_max_of_le_right (le_min hy (by linarith)))
+    obtain ⟨h1, h2⟩ := hge.2 hstart
+    exact nortonSlices_creep_le hmE hE hAk hA hn (le_max_left _ _) (le_max_left _ _) h1 h2 hL hB
+      T iT
 
 end Part5

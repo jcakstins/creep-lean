@@ -259,33 +259,76 @@ theorem scaled_applies {T t : ℝ} (ht : t ∈ Icc 0 T) :
   rw [layer_law, mul_one]
   exact layer_isDwell one_pos two_pos
 
-/-- `H4d`: the layer from 3/2 times the start of the bulk. Its creep rate is at least that of the
-bulk exactly from the time 7/9 on, and up to then its creep strain is below the bulk's. -/
+/-- `H4d`: the layer has 3/2 times the modulus of the bulk and starts at 8/5 of its stress. Its
+creep rate is at least that of the bulk exactly from the time 9/8 on, and up to then its creep
+strain is below the bulk's. -/
 theorem crossover_applies {T t : ℝ} (ht : t ∈ Icc 0 T) :
     (norton 1 3 (nortonRelax 1 1 3 1 1 t) ≤
-        norton (1 / 8) 3 (nortonRelax 1 (1 / 8) 3 1 (3 / 2) t) ↔ 7 / 9 ≤ t) ∧
-      (0 < t → t ≤ 7 / 9 → (3 / 2 - nortonRelax 1 (1 / 8) 3 1 (3 / 2) t) / 1 <
-        (1 - nortonRelax 1 1 3 1 1 t) / 1) := by
-  have h := slice_crossover (k := 8) one_pos one_pos (by norm_num) (by norm_num) one_pos
-    (by norm_num) (layer_isDwell one_pos (by norm_num : (0 : ℝ) < 3 / 2)) (bulk_isDwell T) ht
+        norton (1 / 8) 3 (nortonRelax (3 / 2 * 1) (1 / 8) 3 1 (8 / 5) t) ↔ 9 / 8 ≤ t) ∧
+      (0 < t → t ≤ 9 / 8 →
+        (8 / 5 - nortonRelax (3 / 2 * 1) (1 / 8) 3 1 (8 / 5) t) / (3 / 2 * 1) <
+          (1 - nortonRelax 1 1 3 1 1 t) / 1) := by
+  have h := slice_crossover (k := 8) (m := 3 / 2) one_pos one_pos (by norm_num) (by norm_num)
+    (by norm_num) (by rw [strength]; norm_num) one_pos (by norm_num)
+    (layer_isDwell (by norm_num) (by norm_num : (0 : ℝ) < 8 / 5)) (bulk_isDwell T) ht
   have e1 : (8 : ℝ) ^ ((3 - 1) / 3 : ℝ) = 4 := by
     rw [show (8 : ℝ) = 2 ^ (3 : ℝ) by norm_num, ← Real.rpow_mul (by norm_num)]
     norm_num
   have e2 : (8 : ℝ) ^ (-1 / 3 : ℝ) = 1 / 2 := by
     rw [show (8 : ℝ) = 2 ^ (3 : ℝ) by norm_num, ← Real.rpow_mul (by norm_num)]
     norm_num
-  have e3 : (3 / 2 : ℝ) ^ (1 - 3 : ℝ) = 4 / 9 := by
+  have e3 : (8 / 5 : ℝ) ^ (1 - 3 : ℝ) = 25 / 64 := by
     rw [show (1 - 3 : ℝ) = -(2 : ℝ) by norm_num, Real.rpow_neg (by norm_num)]
     norm_num
-  have e4 : (4 * (4 / 9) - 1) / ((3 - 1) * 1 * 1 * (1 - 1 / 2)) = (7 / 9 : ℝ) := by norm_num
+  have e4 : (4 * (25 / 64) - 1) / ((3 - 1) * 1 * 1 * (1 - 3 / 2 * (1 / 2))) = (9 / 8 : ℝ) := by
+    norm_num
   rwa [e1, e2, e3, Real.one_rpow, e4] at h
 
 /-- `H4e`: every dwell from there that is long enough ends with more creep strain in the layer. -/
-theorem longDwell_applies : ∃ T₀, ∀ T ≥ T₀,
-    (1 - nortonRelax 1 1 3 1 1 T) / 1 < (3 / 2 - nortonRelax 1 (1 / 8) 3 1 (3 / 2) T) / 1 := by
-  obtain ⟨T₀, h⟩ := slice_ahead_in_long_dwell (E := 1) (A := 1) (n := 3) (k := 8) (σ0L := 3 / 2)
-    (σ0B := 1) one_pos one_pos (by norm_num) (by norm_num) one_pos (by norm_num)
-  exact ⟨T₀, fun T hT => h T hT _ _ (layer_isDwell one_pos (by norm_num)) (bulk_isDwell T)⟩
+theorem longDwell_applies : ∃ T₀, ∀ T ≥ T₀, (1 - nortonRelax 1 1 3 1 1 T) / 1 <
+    (8 / 5 - nortonRelax (3 / 2) (1 / 8) 3 1 (8 / 5) T) / (3 / 2) := by
+  obtain ⟨T₀, h⟩ := slice_ahead_in_long_dwell (EL := 3 / 2) (EB := 1) (AL := 1 / 8) (AB := 1)
+    (n := 3) (σ0L := 8 / 5) (σ0B := 1) (by norm_num) one_pos (by norm_num) one_pos (by norm_num)
+    (by norm_num) one_pos (by norm_num)
+  exact ⟨T₀, fun T hT => h T hT _ _ (layer_isDwell (by norm_num) (by norm_num)) (bulk_isDwell T)⟩
+
+/-- `H5a` and `H5b`: the layer with 3/2 times the modulus and twice the creep strength of the bulk
+has at least the creep strain of the bulk in every dwell from twice its stress, and at most that
+from 3/2 times its stress. -/
+theorem complete_applies {T : ℝ} (hT : 0 ≤ T) :
+    (1 - nortonRelax 1 1 3 1 1 T) / 1 ≤
+        (2 - nortonRelax (3 / 2 * 1) (1 / 8) 3 1 2 T) / (3 / 2 * 1) ∧
+      (3 / 2 - nortonRelax (3 / 2 * 1) (1 / 8) 3 1 (3 / 2) T) / (3 / 2 * 1) ≤
+        (1 - nortonRelax 1 1 3 1 1 T) / 1 := by
+  have h1 := (start_criterion_iff (E := 1) (A := 1) (n := 3) (m := 3 / 2) (k := 8) (σ0L := 2)
+    (σ0B := 1) one_pos one_pos (by norm_num) (by norm_num) (by norm_num) two_pos.le
+    one_pos.le).1.2 (by rw [strength]; norm_num)
+  have h2 := (start_criterion_iff (E := 1) (A := 1) (n := 3) (m := 3 / 2) (k := 8) (σ0L := 3 / 2)
+    (σ0B := 1) one_pos one_pos (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    one_pos.le).2.2 (by rw [strength]; norm_num)
+  exact ⟨(nortonSlices_creep_le_iff (by norm_num) one_pos (by norm_num) one_pos (by norm_num)
+      two_pos one_pos).2 h1 T hT _ _ (layer_isDwell (by norm_num) two_pos) (bulk_isDwell T),
+    (nortonSlices_creep_le_iff one_pos (by norm_num) one_pos (by norm_num) (by norm_num)
+      one_pos (by norm_num)).2 h2 T hT _ _ (bulk_isDwell T)
+      (layer_isDwell (by norm_num) (by norm_num))⟩
+
+/-- `H5a`: from 8/5 of the stress of the bulk the layer is neither ahead in every dwell nor behind
+in every dwell. -/
+theorem between_applies :
+    (¬ ∀ T, 0 ≤ T → ∀ σL σB : ℝ → ℝ,
+        IsDwell (3 / 2) (fun _ => 1) (norton (1 / 8) 3) (8 / 5) T σL →
+        IsDwell 1 (fun _ => 1) (norton 1 3) 1 T σB →
+          (1 - σB T) / 1 ≤ (8 / 5 - σL T) / (3 / 2)) ∧
+      ¬ ∀ T, 0 ≤ T → ∀ σB σL : ℝ → ℝ, IsDwell 1 (fun _ => 1) (norton 1 3) 1 T σB →
+        IsDwell (3 / 2) (fun _ => 1) (norton (1 / 8) 3) (8 / 5) T σL →
+          (8 / 5 - σL T) / (3 / 2) ≤ (1 - σB T) / 1 := by
+  rw [nortonSlices_creep_le_iff (by norm_num) one_pos (by norm_num) one_pos (by norm_num)
+      (by norm_num) one_pos,
+    nortonSlices_creep_le_iff one_pos (by norm_num) one_pos (by norm_num) (by norm_num) one_pos
+      (by norm_num)]
+  refine ⟨fun h => absurd h.2 (not_le.2 ?_), fun h => absurd h.1 (by norm_num)⟩
+  rw [norton_of_nonneg (by norm_num), norton_of_nonneg zero_le_one]
+  norm_num
 
 /-! ## The cycle -/
 
@@ -413,30 +456,31 @@ theorem once_applies (N : ℕ) : ∑ k ∈ Finset.range N, (1 / 2 : ℝ) ^ k / 2
   (total_drop_le (E := 1) (s := fun k => (1 / 2 : ℝ) ^ k) (ρ := fun k => (1 / 2 : ℝ) ^ k / 2)
     one_pos (fun k => by rw [pow_succ]; ring) (fun k => by positivity) N).1
 
-/-- `K6`: a slice of the layer with twice the yield stress of the bulk, in the elastic stress ranges
-4 and 2 of the bulk yield stress. It has at least the creep strain of the bulk in the first and at
-most that of the bulk in the second. -/
+/-- `K6`: a slice of the layer with 3/2 times the modulus, twice the creep strength and three times
+the yield stress of the bulk, in the elastic stress ranges 4 and 3 of the bulk yield stress. It has
+at least the creep strain of the bulk in the first and at most that of the bulk in the second. -/
 theorem regions_apply {T : ℝ} (hT : 0 ≤ T) :
-    (1 - nortonRelax 1 1 3 1 1 T) / 1 ≤ (2 - nortonRelax 1 (1 / 8) 3 1 2 T) / 1 ∧
-      (0 - nortonFrom 1 (1 / 8) 3 0 T) / 1 ≤ (1 - nortonRelax 1 1 3 1 1 T) / 1 := by
-  have e1 : max 0 (min (1 : ℝ) (4 - 1)) = 1 := by norm_num
-  have e2 : max 0 (min (2 : ℝ) (4 - 2)) = 2 := by norm_num
-  have e3 : max 0 (min (1 : ℝ) (2 - 1)) = 1 := by norm_num
-  have e4 : max 0 (min (2 : ℝ) (2 - 2)) = 0 := by norm_num
-  have h1 := (steadyCycle_regions (A := 1) (n := 3) (k := 8) (σB := 1) (σy := 2) (R := 4) one_pos
-    one_pos (by norm_num) (by norm_num) one_pos one_le_two hT (by rw [e1]; exact bulk_isDwell T)
-    (by rw [e2]; exact layer_isDwell one_pos two_pos)).2 (by norm_num)
+    (1 - nortonRelax 1 1 3 1 1 T) / 1 ≤
+        (3 - nortonRelax (3 / 2 * 1) (1 / 8) 3 1 3 T) / (3 / 2 * 1) ∧
+      (3 / 2 - nortonRelax (3 / 2 * 1) (1 / 8) 3 1 (3 / 2) T) / (3 / 2 * 1) ≤
+        (1 - nortonRelax 1 1 3 1 1 T) / 1 := by
+  have b1 : max 0 (min (1 : ℝ) (4 - 1)) = 1 := by norm_num
+  have l1 : max 0 (min (3 : ℝ) (3 / 2 * 4 - 3)) = 3 := by norm_num
+  have b2 : max 0 (min (1 : ℝ) (3 - 1)) = 1 := by norm_num
+  have l2 : max 0 (min (3 : ℝ) (3 / 2 * 3 - 3)) = 3 / 2 := by norm_num
+  have bulk := bulk_isDwell T
+  have high := layer_isDwell (E := 3 / 2 * 1) (s := 3) (T := T) (by norm_num) (by norm_num)
+  have low := layer_isDwell (E := 3 / 2 * 1) (s := 3 / 2) (T := T) (by norm_num) (by norm_num)
+  have h1 := (steadyCycle_regions (A := 1) (n := 3) (m := 3 / 2) (k := 8) (σB := 1) (σy := 3)
+    (R := 4) one_pos one_pos (by norm_num) (by norm_num) (by norm_num) one_pos hT
+    (by rw [b1]; exact bulk) (by rw [l1]; exact high)).2
     (by rw [strength]; norm_num) (by rw [strength]; norm_num)
-  have h2 := (steadyCycle_regions (A := 1) (n := 3) (k := 8) (σB := 1) (σy := 2) (R := 2) one_pos
-    one_pos (by norm_num) (by norm_num) one_pos one_le_two hT (by rw [e3]; exact bulk_isDwell T)
-    (by rw [e4]; exact nortonFrom_isDwell one_pos (by norm_num) (by norm_num) le_rfl)).1
-    (Or.inl (by norm_num))
-  have hi := (bulk_isDwell T).init
-  have hl := (layer_isDwell (E := 1) (s := 2) (T := T) one_pos two_pos).init
-  have hz := (nortonFrom_isDwell (E := 1) (A := 1 / 8) (n := 3) (T := T) (x := 0) one_pos
-    (by norm_num) (by norm_num) le_rfl).init
-  rw [hi, hl] at h1
-  rw [hi, hz] at h2
+  have h2 := (steadyCycle_regions (A := 1) (n := 3) (m := 3 / 2) (k := 8) (σB := 1) (σy := 3)
+    (R := 3) one_pos one_pos (by norm_num) (by norm_num) (by norm_num) one_pos hT
+    (by rw [b2]; exact bulk) (by rw [l2]; exact low)).1
+    (by rw [strength]; norm_num) (by rw [strength]; norm_num)
+  rw [bulk.init, high.init] at h1
+  rw [bulk.init, low.init] at h2
   exact ⟨h1, h2⟩
 
 end Part5.Example

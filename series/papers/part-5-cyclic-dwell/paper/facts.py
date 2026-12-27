@@ -43,16 +43,27 @@ class Facts:
         return self.results["surface_yield"]
 
     @property
+    def stiffness_ratio(self) -> float:
+        """Modulus of the layer over the bulk's."""
+        return self.results["stiffness_ratio"]
+
+    @property
     def steel(self) -> dict:
         return self.results["steel"]
 
-    def percent(self, key: str) -> str:
-        """A strain range of the cast, in per cent to two decimal places."""
-        return f"{100 * self.steel[key]:.2f}"
+    @property
+    def surface(self) -> dict:
+        """The surface of the layer with the stiffness that the paper takes for it."""
+        rows = self.results["stiffness"]["rows"]
+        return next(r for r in rows if r["ratio"] == self.stiffness_ratio)
 
     def yield_strain(self) -> float:
         """The bulk yield strain of the cast, as a fraction."""
-        return self.steel["bulk_proof"] / self.steel["modulus"]
+        return self.steel["yield_strain"]
+
+    def percent(self, strain_range: float) -> str:
+        """A strain range in bulk yield strains as per cent for the cast, to two decimal places."""
+        return f"{100 * self.yield_strain() * strain_range:.2f}"
 
     def cycle_row(self, strain_range: float) -> dict:
         return next(r for r in self.results["cycle"]["rows"] if r["strain_range"] == strain_range)

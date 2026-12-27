@@ -64,6 +64,13 @@ DECLARED = (
         standing="new",
     ),
     Result(
+        "complete",
+        "Proposition",
+        "When the comparison comes out the same for every dwell length",
+        ("H5", "H5a", "H5b"),
+        standing="new",
+    ),
+    Result(
         "crossover",
         "Proposition",
         "When the creep rate of the slice overtakes the bulk's",

@@ -76,13 +76,13 @@ step(
     is_zero(gap_rate - (q * E2 - E1) * A * sB**n),
 )
 
-# 4. The crossover of creep rates. By step 2 the slice's stress to the power 1 - n is linear
-#    in time, and so is the bulk's. Write u for k^(1/n), so that k = u^n. The rates are equal
-#    when the slice's stress is u times the bulk's.
-u = sp.symbols("u", positive=True)
-layer_power = sL ** (1 - n) + (n - 1) * E * (A / u**n) * t
+# 4. The crossover of creep rates, for a slice m times as stiff as the bulk. By step 2 the slice's
+#    stress to the power 1 - n is linear in time, and so is the bulk's. Write u for k^(1/n), so that
+#    k = u^n. The rates are equal when the slice's stress is u times the bulk's.
+u, m = sp.symbols("u m", positive=True)
+layer_power = sL ** (1 - n) + (n - 1) * m * E * (A / u**n) * t
 bulk_power = sB ** (1 - n) + (n - 1) * E * A * t
-crossover = (u ** (n - 1) * sL ** (1 - n) - sB ** (1 - n)) / ((n - 1) * E * A * (1 - 1 / u))
+crossover = (u ** (n - 1) * sL ** (1 - n) - sB ** (1 - n)) / ((n - 1) * E * A * (1 - m / u))
 difference = (layer_power - u ** (1 - n) * bulk_power).subs(t, crossover)
 step("crossover time: the slice's stress is k^(1/n) times the bulk's", is_zero(difference))
 # H4a. Let the slice start at w times k^(1/n) times the bulk. As 1 - n < 0, the factor
@@ -147,18 +147,40 @@ step(
     is_zero(trial + sy + drop) and is_zero((rng - sy - sy) / 2 + sy - rng / 2),
 )
 
-# 9. A layer m times as stiff as the bulk, E the bulk's modulus. Its stress over m is the stress
-#    of a slice with the modulus of the bulk that creeps k/m^n times more slowly.
-m = sp.symbols("m", positive=True)
-over_m = sp.symbols("s", positive=True)
-stiff_rate = -m * E * (A / k) * (m * over_m) ** n
+# 9. H5. In elastic strain x = s/E every Norton slice relaxes as a slice with the modulus one and
+#    the coefficient A E^n.
+x = sp.symbols("x", positive=True)
 step(
-    "K6: the stress over m of a layer m times as stiff relaxes at -E A m^n s^n / k",
-    is_zero(stiff_rate / m + E * A / (k / m**n) * over_m**n),
+    "H5: x = s/E relaxes at -A E^n x^n",
+    is_zero(-E * A * (E * x) ** n / E + A * E**n * x**n),
 )
 step(
-    "K6: for that slice sy/m = R - k'^(1/n) with k' = k/m^n is R = (sy + k^(1/n))/m",
-    is_zero((sy + q) / m - (k / m**n) ** (1 / n) - sy / m),
+    "H5b: for a slice m times as stiff the elastic strains are equal at s_L = m s_B and the creep "
+    "rates at s_L = k^(1/n) s_B",
+    is_zero((m * sB) / (m * E) - sB / E) and is_zero((A / k) * (q * sB) ** n - A * sB**n),
+)
+
+# 10. H5a. The creep strain grows at the creep rate from zero (step 7), so in a short dwell it is
+#     the start creep rate times the time. In a long dwell it tends to the start elastic strain.
+grown = (s0 - relaxed) / E
+step(
+    "H5a: the creep strain over the time tends to A s0^n at zero",
+    is_zero(sp.diff(grown, t).subs(t, 0) - A * s0**n) and is_zero(grown.subs(t, 0)),
+)
+
+# 11. K6. A slice m times as stiff has the elastic stress range m R and starts at m R - sy when that
+#     is below its yield stress. Its start is w times the bulk's yield stress at the printed range.
+R, syB = sp.symbols("R sigma_yB", positive=True)
+at = sp.solve(m * R - sy - w * syB, R)[0]
+step("K6: m R - sy = w s_yB at R = (sy + w s_yB)/m", is_zero(at - (sy + w * syB) / m))
+# Between one and two bulk yield strains the bulk starts at R - s_yB. The distance to w times that
+# is linear in R and has its largest value at one of the two ends.
+gap = (m * R - sy) - w * (R - syB)
+step(
+    "K6: m R - sy - w (R - s_yB) is (2m - w) s_yB - sy at R = 2 s_yB and m s_yB - sy at R = s_yB",
+    is_zero(gap.subs(R, 2 * syB) - ((2 * m - w) * syB - sy))
+    and is_zero(gap.subs(R, syB) - (m * syB - sy))
+    and sp.diff(gap, R, 2) == 0,
 )
 
 print("all steps hold")

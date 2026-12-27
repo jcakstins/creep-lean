@@ -613,25 +613,93 @@ def test_less_needs_a_slice_that_does_not_creep_at_zero_stress():
     assert 1 - relaxed(slice_, 1.0, 1.0, 4.0) == pytest.approx(2)
 
 
+def norton_from(start, pace, n, time):
+    """The stress left at fixed strain by a law s^n, n > 1, that takes `pace` s^n off it a second,
+    in the working precision."""
+    return (start ** (1 - n) + (n - 1) * pace * time) ** (1 / (1 - n))
+
+
+def test_complete():
+    """Draws n in (1, 20], any k and any modulus ratio over six decades, equal, below and above
+    k^(1/n), and start ratios at, below and above both. It compares both creep strains with 60
+    digits, in dwells that leave from all but 10^-30 of the stress of each slice to 10^-12 of it."""
+    rng = np.random.default_rng(60)
+    seen = {"ahead": 0, "behind": 0, "between": 0}
+    left = [1 - mpf(10) ** -30, *(mpf(x) for x in ("0.999", "0.9", "0.5", "0.1", "1e-3", "1e-12"))]
+    with mpmath.workdps(60):
+        for case in range(1500):
+            n = 1 + mpf(rng.choice([1.0, rng.uniform(0.02, 0.3), rng.uniform(0.3, 19)]))
+            q = mpf(rng.choice([1.0, spread(rng, 1e-3, 1e3)]))
+            m = q * mpf(rng.choice([1.0, spread(rng, 0.5, 2), spread(rng, 1e-3, 1e3)]))
+            factor, modulus, bulk = (mpf(spread(rng, 1e-3, 1e3)) for _ in range(3))
+            low, high = min(m, q), max(m, q)
+            ratio = [low, high, low * mpf(rng.random()), high * (1 + mpf(rng.exponential()))]
+            ratio = [*ratio, low * (high / low) ** mpf(rng.uniform(0.1, 0.9))][case % 5]
+            layer, slower = ratio * bulk, factor / q**n
+            paces = (modulus * factor, m * modulus * slower)
+            starts = (bulk, layer)
+            times = [
+                ((start * x) ** (1 - n) - start ** (1 - n)) / ((n - 1) * pace)
+                for x in left
+                for start, pace in zip(starts, paces, strict=True)
+            ]
+            leads = [
+                (layer - norton_from(layer, paces[1], n, time)) / (m * modulus)
+                - (bulk - norton_from(bulk, paces[0], n, time)) / modulus
+                for time in times
+            ]
+            close = mpf(10) ** -45 * (bulk + layer / m) / modulus
+            assert all(lead >= -close for lead in leads) == (ratio >= high * (1 - mpf(10) ** -50))
+            assert all(lead <= close for lead in leads) == (ratio <= low * (1 + mpf(10) ** -50))
+            seen["ahead"] += ratio >= high
+            seen["behind"] += ratio <= low
+            seen["between"] += low < ratio < high
+            # the two conditions as they are printed in words
+            rate = slower * layer**n / (factor * bulk**n)
+            tiny = mpf(10) ** -40
+            assert (min(rate, ratio / m) >= 1 - tiny) == (ratio >= high * (1 - tiny))
+            assert (max(rate, ratio / m) <= 1 + tiny) == (ratio <= low * (1 + tiny))
+    assert min(seen.values()) > 200
+
+
+def test_complete_needs_one_exponent():
+    """A slice whose exponent is 3 against a bulk whose exponent is 1, both of modulus one. The
+    slice starts with 1.1 times the elastic strain and 1.1 times the creep rate of the bulk, and
+    still falls behind it for a time, because its creep rate drops faster with the stress."""
+    leads = []
+    for time in np.logspace(-3, 3, 200):
+        _, bulk = norton(1.0, 1.0, 1.0, 1.0, time)
+        _, slice_ = norton(1.0, 1.1**-2, 3.0, 1.1, time)
+        leads.append(slice_ - bulk)
+    assert leads[0] > 0
+    assert min(leads) < 0
+
+
 def test_crossover():
-    """Draws n in (1, 20], k in (1, 10^4], both starts over four decades, A and E, and dwells
-    before, at and after t_r and long after it. It computes with 60 digits."""
+    """Draws n in (1, 20], any k over ten decades, a modulus ratio m below k^(1/n), both starts over
+    four decades, A and E, and dwells before, at and after t_r and long after it. It computes with
+    60 digits."""
     rng = np.random.default_rng(53)
     signs = set()
     with mpmath.workdps(60):
         for _ in range(400):
             n = 1 + mpf(rng.choice([rng.uniform(1e-3, 0.1), rng.uniform(0.1, 19)]))
-            k = 1 + mpf(10 ** rng.uniform(-3, 4))
+            k = mpf(10 ** rng.uniform(-4, 6))
+            m = k ** (1 / n) * mpf(rng.choice([rng.uniform(0.05, 1), 0.999]))
             a, e = (mpf(10 ** rng.uniform(-3, 3)) for _ in range(2))
             bulk = mpf(10 ** rng.uniform(-2, 2))
-            ratio = rng.choice([1, 10 ** rng.uniform(-2, 2), float(k ** (1 / n)) * 0.99])
-            layer = bulk * mpf(ratio)
+            ratio = mpf(rng.choice([1, 10 ** rng.uniform(-2, 2)]))
+            ratio = rng.choice([ratio, k ** (1 / n) * mpf(0.99), m * mpf(1.0001)])
+            layer = bulk * ratio
 
-            def stress(start, factor, time, n=n, e=e):
-                return (start ** (1 - n) + (n - 1) * e * factor * time) ** (1 / (1 - n))
+            def creeps(time, n=n, m=m, k=k, a=a, e=e, bulk=bulk, layer=layer):
+                on_bulk = norton_from(bulk, e * a, n, time)
+                on_layer = norton_from(layer, m * e * a / k, n, time)
+                assert on_bulk > 0
+                return on_bulk, on_layer, (bulk - on_bulk) / e, (layer - on_layer) / (m * e)
 
             t_r = (k ** ((n - 1) / n) * layer ** (1 - n) - bulk ** (1 - n)) / (
-                (n - 1) * e * a * (1 - k ** (-1 / n))
+                (n - 1) * e * a * (1 - m * k ** (-1 / n))
             )
             assert (t_r > 0) == (layer < k ** (1 / n) * bulk)
             signs.add(bool(t_r > 0))
@@ -641,16 +709,29 @@ def test_crossover():
                 times += [t_r * mpf(x) for x in ("1e-6", "0.5", "0.999999", "1.000001", "10")]
                 times += [t_r * mpf(x) for x in rng.random(3)]
             for time in times:
-                on_bulk, on_layer = stress(bulk, a, time), stress(layer, a / k, time)
+                on_bulk, on_layer, bulk_creep, layer_creep = creeps(time)
                 assert (a / k * on_layer**n >= a * on_bulk**n) == (time >= t_r)
                 if 0 < time <= t_r:
-                    assert layer - on_layer < bulk - on_bulk
-            if layer > bulk:
-                # by this time the stress of the slice is below the difference of the starts
-                long = (layer - bulk) ** (1 - n) * k / ((n - 1) * e * a)
+                    assert layer_creep < bulk_creep
+            if layer > m * bulk:
+                # by this time the elastic strain left in the slice is below its lead at the start
+                long = (layer - m * bulk) ** (1 - n) * k / ((n - 1) * m * e * a)
                 for time in [long * mpf(10) ** x for x in (0, 0.1, 1, 3, 10, 30)]:
-                    assert layer - stress(layer, a / k, time) > bulk - stress(bulk, a, time)
+                    _, _, bulk_creep, layer_creep = creeps(time)
+                    assert layer_creep > bulk_creep
     assert signs == {True, False}
+
+
+def test_crossover_needs_a_slice_that_is_less_stiff_than_its_creep_strength():
+    """With m = 2 and k^(1/n) = 1.5 the slice that starts at 1.6 times the bulk's stress creeps
+    faster at first, relaxes faster in strain too, and in a long dwell has less creep strain."""
+    n, k = 5.0, 1.5**5
+    short, long = 1e-6, 1e9
+    leads = [
+        norton(2.0, 1 / k, n, 1.6, time)[1] - norton(1.0, 1.0, n, 1.0, time)[1]
+        for time in (short, long)
+    ]
+    assert leads[0] > 0 > leads[1]
 
 
 def test_scaled():
@@ -831,31 +912,48 @@ def test_steady_cycle_only_reaches_yield_when_the_range_is_the_yield_stress():
 
 
 def test_regions():
-    """Draws two yield stresses, a range up to eight times the bulk's, Norton's law with n from 0.5
-    to 15, k from 1 to 10^4 and a dwell length over many decades. Both start at eq:steady."""
+    """Draws a yield stress of the bulk, any modulus ratio m and any k^(1/n) over two decades,
+    equal, below or above each other, a yield stress of the slice at and above each printed limit,
+    ranges up to and from the printed ones, Norton's law with n from 0.5 to 15 and a dwell length
+    over many decades. Both slices start at eq:steady, each with its own elastic stress range."""
     rng = np.random.default_rng(59)
-    seen = {"narrow": 0, "hard": 0, "ahead": 0}
+    seen = {"behind": 0, "narrow": 0, "ahead": 0}
     for case in range(12000):
         bulk = 10 ** rng.uniform(-1, 2)
-        n, k = rng.uniform(0.5, 15), rng.choice([1.0, 10 ** rng.uniform(0, 4)])
-        q = k ** (1 / n)
-        span = bulk * rng.choice([1.0, 2.0, rng.uniform(0.01, 2), rng.uniform(2, 8)])
-        limit = bulk * rng.choice([1.0, rng.uniform(1, 8)])
-        if case % 2 and span >= 2 * q * bulk:
-            low, high = q * bulk, span - q * bulk
-            limit = rng.choice([low, high, rng.uniform(low, high)])
-        starts = [max(0.0, min(own, span - own)) for own in (bulk, limit)]
+        n, q = rng.uniform(0.5, 15), rng.choice([1.0, spread(rng, 0.1, 10)])
+        m = rng.choice([1.0, q, spread(rng, 0.1, 10)])
+        low, high = min(m, q), max(m, q)
+        above = rng.choice([1.0, 1 + rng.exponential()])
+        limit = bulk * (high if case % 2 else 2 * m - low) * above
+        if case % 2:
+            span = (limit + high * bulk) / m * rng.choice([1.0, 1 + rng.exponential()])
+        else:
+            span = (limit + low * bulk) / m * rng.choice([1.0, rng.random()])
+        starts = [
+            max(0.0, min(bulk, span - bulk)),
+            max(0.0, min(limit, m * span - limit)),
+        ]
         modulus = rng.lognormal()
         length = 10 ** rng.uniform(-4, 6) * bulk ** (1 - n) / modulus
         ahead = [
             starts[0] - norton_stress(modulus, 1.0, n, starts[0], length),
-            starts[1] - norton_stress(modulus, 1 / k, n, starts[1], length),
+            (starts[1] - norton_stress(m * modulus, q**-n, n, starts[1], length)) / m,
         ]
         close = 1e-9 * bulk
-        if span <= 2 * bulk or limit >= span - bulk:
-            seen["narrow" if span <= 2 * bulk else "hard"] += 1
-            assert ahead[1] <= ahead[0] + close
-        if span >= 2 * bulk and q * bulk <= limit <= span - q * bulk:
+        if case % 2:
             seen["ahead"] += 1
             assert ahead[1] >= ahead[0] - close
+        else:
+            seen["behind" if span >= 2 * bulk else "narrow"] += 1
+            assert ahead[1] <= ahead[0] + close
     assert min(seen.values()) > 500
+
+
+def test_regions_needs_a_slice_that_is_hard_enough():
+    """With m = 2, k^(1/n) = 1 and the yield stress 2 of the slice, below (2 m - c) = 3, the printed
+    range is 1.5 bulk yield strains. The slice starts there at 1 and the bulk at 0.5, and the slice
+    has the higher creep rate."""
+    assert min(2.0, 2 * 1.5 - 2.0) == 1.0
+    _, slice_ = norton(2.0, 1.0, 5.0, 1.0, 1e-3)
+    _, bulk = norton(1.0, 1.0, 5.0, 0.5, 1e-3)
+    assert slice_ > bulk

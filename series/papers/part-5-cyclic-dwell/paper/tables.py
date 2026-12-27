@@ -33,7 +33,9 @@ def one_dwell(f: Facts):
         rows,
         "One strain-controlled dwell. Creep strain of a slice that creeps "
         f"{f.rate_factor:.0f} times more slowly than the bulk, over the creep strain of the "
-        "bulk, which starts at its yield stress. Columns are dwell lengths, named by the "
+        "bulk, which starts at its yield stress. The slice has "
+        f"{sig(f.stiffness_ratio, 3)} times the modulus of the bulk. Columns are dwell lengths, "
+        "named by the "
         "stress the bulk has relaxed to, as a fraction of its yield stress. The last column "
         "is that fraction at the time of @eq:crossover.",
         "tbl:dwell",
@@ -66,9 +68,35 @@ def follow_up(f: Facts):
         f"relaxes from its yield stress to {f.results['transient']['bulk_relaxed_to']:g} of it. "
         "Six slices with yield stresses "
         f"of {', '.join(sig(v, 2) for v in study['yields'])} times the bulk's. Stresses are "
-        "over the bulk yield stress. In the first row the hardest slice is still falling "
-        "towards its steady start.",
+        "over the bulk yield stress.",
         "tbl:followup",
+    )
+
+
+def stiffness(f: Facts):
+    study = f.results["stiffness"]
+    rows = []
+    for row in study["rows"]:
+        entry = {
+            "Modulus over the bulk's": f"{row['ratio']:.2f}",
+            "No more creep than the bulk up to": f"{f.percent(row['surface_behind_up_to'])} %",
+            "At least as much from": f"{f.percent(row['surface_ahead_from'])} %",
+        }
+        for point in row["at_strain_range"]:
+            creep = point["creep_over_bulk"]["0.7"]
+            shown = f"{creep:.2f}" if creep < 1 else sig(creep, 2)
+            entry[f"at {point['strain_range']:.0f}"] = shown
+        rows.append(entry)
+    return _table(
+        rows,
+        "The surface of the layer for four ratios of the moduli, with the same yield stress and "
+        "creep rate. The two strain ranges are those of @eq:ranges, for the proof stress and "
+        "modulus of [@eatonmckay2022]. The last columns are the creep strain per cycle over the "
+        "bulk's in the steady cycle, at strain ranges of 3, 4 and 6 bulk yield strains, for a "
+        "dwell in which the bulk relaxes to 0.7 of its yield stress. The first row is a layer "
+        "with the modulus of the bulk, the third has the ratio of the author's thesis, and the "
+        "second and the fourth are the ends of its range [@cakstins2020].",
+        "tbl:stiffness",
     )
 
 
