@@ -393,6 +393,27 @@ class Hooks(unittest.TestCase):
         self.assertEqual(self.answer("stop", stop_hook_active=True), 0)
 
 
+class Kernels(PaperCase):
+    """Which files the other kernels are asked about. They have to accept something in each."""
+
+    def test_a_file_with_only_imports_is_left_out(self):
+        self.write("lean/Part1.lean", "module\n\npublic import Part1.File\n\n/-! # Part I -/\n")
+        self.write("lean/Part1/Example.lean", "import Part1.File -- the cases\n")
+        self.assertEqual(list(kernels.modules(self.paper)), ["Part1.File"])
+
+    def test_no_declaration_is_left_out(self):
+        for text in (
+            "import Part1.File\naxiom assumed : 1 = 4\n",
+            "import Part1.File axiom assumed : 1 = 4\n",
+            "/- /- a comment in a comment -/ -/\naxiom assumed : 1 = 4\n",
+            "/-! A title -/ axiom assumed : 1 = 4\n",
+            "-- /-\naxiom assumed : 1 = 4\n-- -/\n",
+        ):
+            with self.subTest(text=text):
+                self.write("lean/Part1/Example.lean", text)
+                self.assertIn("Part1.Example", kernels.modules(self.paper))
+
+
 @unittest.skipUnless(HAS_LEAN, "Lean is not installed")
 class Lean(unittest.TestCase):
     """Defects that only Lean or a second kernel can see. Part I has to be built."""

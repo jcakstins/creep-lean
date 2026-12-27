@@ -30,15 +30,22 @@ CHECKERS = ("con-leche", "con-ron")
 AT_ONCE = 2  # each needs up to 1.5 GB
 ACCEPTED = re.compile(r"accepted (\d+) declarations")
 MINUTES = 10
+COMMENT = re.compile(r"/-.*?-/|--[^\n]*", re.S)
+IMPORT = re.compile(r"module|(?:public )?(?:meta )?import (?:all )?[\w.]+")
+
+
+def only_imports(source: str) -> bool:
+    """Whether a Lean file has nothing but imports and comments, and so nothing to check."""
+    lines = (line.strip() for line in COMMENT.sub("", source).splitlines())
+    return all(IMPORT.fullmatch(line) for line in lines if line)
 
 
 def modules(paper: Paper) -> Iterator[str]:
-    """The modules of a paper that hold declarations. The library's own file only imports them."""
+    """The modules of a paper that hold declarations. A checker has to accept some in each."""
     lean = paper.folder / "lean"
     for path in sorted(lean.rglob("*.lean")):
-        module = ".".join(path.relative_to(lean).with_suffix("").parts)
-        if module != paper.library:
-            yield module
+        if not only_imports(path.read_text(encoding="utf-8")):
+            yield ".".join(path.relative_to(lean).with_suffix("").parts)
 
 
 def _lake(*command: str) -> str:
