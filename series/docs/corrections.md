@@ -1,0 +1,70 @@
+# What was wrong
+
+A record of the faults found in papers that were called finished. It is kept so that the same fault
+is not made again, and so that a reader of an earlier copy knows what to distrust.
+
+Each entry says what the paper claimed, what is true, how the fault was found, and which check finds
+it now. "A referee" in the last column means that no program can find it: a reader has to compare
+the sentence with the statement. A fault goes in when it changes what a reader would believe.
+Typing errors do not.
+
+## December 2026: the first audit
+
+All eight papers were read against their Lean statements, one condition at a time. Each stood in the
+repository at commit `bee516a` as finished. Every proof was valid, and Lean accepted all of them. The
+faults were in what the statements said, or in what the text said about them.
+
+### False or empty
+
+| Paper | It said | What is true | Found by | Found now by |
+|---|---|---|---|---|
+| III, layer that hardens under load | Proved in Lean, for any course of hardening | The Lean theorem was **empty**: its conditions contradict each other for a layer stronger than the bulk, because Norton's law was compared at compressive stresses too, where the order turns round. The result is true, and is now proved with conditions that can be met | Setting the stress to −1 in the condition | `statements.py --all-applied`: the theorem has to be used on a case with numbers |
+| III, summary | A specimen carburised before loading creeps up to about 0.4 % strain more in its layer | At most 0.34 % in the published cases. The 0.4 % added the largest of one term to the largest of another, from two different specimens under two loads | Working out the sum case by case | A referee. The number now comes from one case at a time |
+| III, thin layer | The hoop stress of the layer before the steady state is 4/17 of the difference in axial stress | Only while the strain has come from uniaxial flow, as after plastic loading. It fades in the dwell | A calculation with the full flow rule | A referee |
+| II, partner that creeps faster | A bar whose partner creeps faster carries more stress | Only while the partner is in tension. In compression it is the other way round. The Lean condition could not be met by two different Norton laws | A case in the paper itself that contradicts it | `--all-applied`, and a random test over both signs |
+| II, bar that gains stress | Nothing like the single-point bound holds for it | The single-point equation bounds its stress from below | A comparison of the two equations | A referee |
+| IV, rings in parallel | The stronger ring carries the greater stress | It carries the greater stress reduced for the radius. A weak ring at the bore can carry more | The paper's own solver | A random test over the printed conditions |
+| V, follow-up runs | At a strain range of 3 and with follow-up, the hard slices start lower | The range was that of the whole loop, not of the section, which saw 2.0. At equal ranges of the section, follow-up does not lower the start | Reading what the program set | A referee. The study now sets the range of the section |
+| V, slice that creeps more | A slice creeps at least as much as the bulk if the criterion holds | Only with the same modulus | A counterexample with a modulus 1.3 times as large | A random test over the printed conditions |
+| VI, start of creep crack growth | The sum used for C(t) is never less than the usual interpolation | Only if the elastic and the creep length scales are equal. For a shallow crack the sum was 5.1 where the interpolation gave 11.4 | Numbers from the paper's own range | A random test over the printed conditions |
+| VII, locked-in stress | Its work on the creep is never more than the elastic energy stored at the start | Only while the temperatures are steady. Each heating can store the energy again | A bar heated and cooled | A random test, and a referee who looks for what is held constant |
+| VII, bar held at a fixed length | An upper limit for the stress | The words gave a limit that the true stress passes. Lean and the program had the right one | Numbers for one bar | A referee, by comparing the formula term by term |
+| VII, two runs | The difference between them grows with time | Not in general. It can go to zero | A held bar | A referee: the sentence had no source |
+| VII, everything fast | The worst case for the damage of a structure with one displacement | For the creep strain. For the damage only if no stress changes its sign | Two bars with a thermal strain that is taken off | `links.py`: the sentence needs a source |
+| VIII, bars loaded above yield | The theorem for the whole life covers them | It does not: the metal beside the layer flows again, which is not a function of the stress. The strain can be several times the bound | A calculation of the two sections | A referee, by looking inside the definitions |
+| VIII, steady bound | Exact for a bar if one constant is small | Exact for one value of that constant, which the paper now gives. For a small one it grows without limit | SymPy and numbers | `links.py`: the step in SymPy did not support the sentence |
+| VIII, metal that swells | Allowed for in every theorem | Not in the two on locked-in stress and steady load. A layer that swells as it forms stores energy again | Two bars held together | A random test, and a referee |
+
+### Claims about the checks themselves
+
+| Paper | It said | What is true | Found now by |
+|---|---|---|---|
+| I | A script tries every Lean statement with numbers | 13 had no check | `reviews.py`: each result has a test of its own |
+| II | The inequalities of three theorems are asserted in all cases | One of them was asserted in one case | `links.py`: a claim about a check names the check |
+| III | Two steps of the algebra were checked | They held by construction, whatever the formula was | A referee. A step has to be able to fail |
+| V | The identity for the creep strain held in every run | The program compared a formula with itself | The same |
+| VIII | Random courses of the layer were tried, and a step has the properties at its end | Four fixed courses, and the properties at the middle of the step | The same |
+| I, III | `statements.md` has the exact text of each statement | Two were cut off before the conclusion, at a `let` | `statements.py` asks Lean for the statement, and no longer reads the source as text |
+
+### What they have in common
+
+- **A condition that is in Lean and not in the text** was the most frequent fault. It is why the
+  referee asks first which hypotheses are not printed.
+- **Compression.** Two faults come from an order of creep rates that holds in tension and turns
+  round in compression.
+- **What is held constant or equal.** Three come from a temperature, a swelling or a modulus that
+  the proof keeps constant, or equal in two parts, without the text saying so.
+- **Sentences around a theorem.** The statement was right, and the summary, a caption or the
+  paragraph after it said more.
+- **Numbers of two cases in one sentence.**
+- **A check that cannot fail** was offered as evidence.
+
+Many smaller gaps were closed at the same time: a formula without a source, a hypothesis of
+continuity that was not printed, "more" for "not less". They are in the history of the papers.
+`links.md` of each paper now shows where every equation and claim comes from.
+
+## How to add an entry
+
+One row: the paper and the result, what it said, what is true, how it was found, what finds it now.
+Then look for the same fault in all papers. If a program could have found it, plant it in
+`tools/tests` and write the check. See [`verification.md`](verification.md).

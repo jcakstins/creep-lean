@@ -10,10 +10,13 @@ papers/part-N-name/
     lean/                definitions, theorems and proofs: the Lean library PartN
     numerics/            the Python package partN, its tests, and the computer algebra
     paper/               the text, the numerical study and its results
-    statements.md        every numbered statement as Lean has it (generated)
+    statements.md        every numbered statement as Lean reads it (generated)
+    links.toml           what stands behind each result, equation and claim; links.md shows it
+    reviews.toml         who compared each result with its Lean statement, and how
+docs/                    how a result is checked, where that comes from, and what was wrong
 kit/vN/                  what the papers have in common: numbering, wording, page layout
 template/                what a new paper starts from
-tools/                   papers.py and statements.py, the commands below
+tools/                   the checks, and tests of the checks
 ```
 
 ## Rules
@@ -28,7 +31,9 @@ tools/                   papers.py and statements.py, the commands below
 5. A paper reads on its own. It cites earlier papers in its list of references, like any other
    source, and explains what it takes from them. Its findings are not in its introduction.
 
-`python3 tools/papers.py check` enforces the first on every push.
+`python3 tools/papers.py check` enforces the first on every push. How a result is checked is in
+[`docs/verification.md`](docs/verification.md). It holds for every change, and for people and
+agents alike. `python3 tools/gate.py` runs the quick part of it.
 
 ## Start a paper
 
@@ -64,8 +69,9 @@ and VIII also need the finite element program CalculiX 2.21 as the command `ccx`
 | Task | What it does |
 |---|---|
 | `proofs` | `lake build`: Lean checks every proof |
-| `statements` | Lists the statements and fails unless Lean reports every one as proved with its three standard axioms only |
-| `rules` | The first rule above, and the lint and format check of all Python |
+| `statements` | Lists the statements and fails unless Lean reports every one as proved with its three standard axioms only, an example applies it, and `statements.md` shows it as it is |
+| `kernels` | Two programs other than Lean's own kernel check every proof again |
+| `rules` | The quick gate: the first rule above, the links, the reviews, forbidden words in proofs, the lint and format of all Python. Then the tests of the checks |
 | `verify` | For each paper: the computer algebra, the unit tests, the numerical checks, and the numerical study against its stored `results.json` |
 | `papers` | Typesets every paper into `build/`. The build stops if a statement the paper cites is missing or unproved, or if a check or a test fails |
 

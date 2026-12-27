@@ -1,0 +1,2 @@
+# What stands behind every result, equation, claim and formula. tools/links.py explains the entries
+# and checks them; `python3 tools/links.py __N__ --missing` prints those that are still to be filled in.

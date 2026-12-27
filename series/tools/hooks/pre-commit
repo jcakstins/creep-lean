@@ -1,0 +1,3 @@
+#!/bin/sh
+# git runs this at every commit, once `git config core.hooksPath series/tools/hooks` is set
+exec "$(git rev-parse --show-toplevel)/series/tools/gate.sh"

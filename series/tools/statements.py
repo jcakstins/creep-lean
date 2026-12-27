@@ -1,148 +1,290 @@
-"""Report which numbered statements Lean has fully proved, and which still rest on `sorry`.
+"""Report what Lean has proved, and write it down as Lean reads it.
 
 Run after `lake build`, from anywhere:
 
     python3 tools/statements.py                 # every paper: a status table
-    python3 tools/statements.py --write         # also rewrite each paper's statements.md
-    python3 tools/statements.py --all-proved    # fail unless every statement is proved
     python3 tools/statements.py 6               # Part VI only
+    python3 tools/statements.py --write         # also rewrite each paper's statements.md
+    python3 tools/statements.py --all-proved    # fail unless every theorem is proved
+    python3 tools/statements.py --all-applied   # fail unless each finished paper applies its own
+    python3 tools/statements.py --current       # fail unless statements.md is what Lean says now
 
-The script asks Lean which axioms each theorem depends on. A theorem counts as proved when it
-depends on nothing but Lean's three standard axioms (propext, Classical.choice, Quot.sound).
-If `sorryAx` appears, the theorem, or something it uses, still contains `sorry`. Any other
-axiom (one declared in this project, or the compiler-trusting axioms behind `native_decide`)
-also counts as not proved and is named. This is Lean's own account of what has been checked,
-so it cannot be fooled by a proof that merely compiles.
+A theorem counts as proved when it rests on nothing but Lean's three standard axioms (propext,
+Classical.choice, Quot.sound). If `sorryAx` appears, the theorem, or something it uses, still
+contains `sorry`. Any other axiom (one declared in this project, or the compiler-trusting axioms
+behind `native_decide`) also counts as not proved and is named. This is Lean's own account of what
+has been checked, so it cannot be fooled by a proof that merely compiles.
 
-A paper's statements.md lists its numbered statements (description and exact Lean signature, no
-proofs). It is generated: edit the Lean files, not that file.
+A theorem says nothing if its hypotheses contradict each other. So a paper's `Example` namespace
+holds written-out cases, and every numbered statement with a hypothesis on a function, on all values
+of something or on a condition of the series has to be used by one of them, directly or through
+another theorem. An example has no such hypothesis itself, so it shows that the statement's
+hypotheses can all hold at once.
 
-Standard library only, so it runs with any Python from 3.11.
+A paper's statements.md is the record of what its Lean statements say. It gives each numbered
+statement as Lean reads it, not as the file writes it, so nothing stays hidden in a `variable` line
+or an implicit argument. It gives every definition of the series that a statement rests on, and
+names the functions in a statement to which Lean gives a value where mathematics has none. Reviews
+work from this file (`docs/verification.md`). It is generated: edit the Lean files, not that file.
+
+`declarations.lean` reads all of this from Lean. Standard library only, so this script runs with
+any Python from 3.11.
 """
 
 import argparse
+import json
 import re
 import subprocess
 import sys
 import tempfile
+from collections import defaultdict
+from collections.abc import Iterable
+from dataclasses import dataclass
 from pathlib import Path
 
 from papers import ROOT, Paper, papers
 
-# An optional docstring, then `theorem name`, then the signature up to the first ` :=`
-# (the start of the proof; no signature in this project contains `:=`).
-DECLARATION = re.compile(
-    r"(?:^/--(?P<doc>(?:(?!-/)(?:.|\n))*?)-/\n)?^theorem (?P<name>\S+)(?P<sig>(?:.|\n)*?)\s:=",
-    re.M,
-)
+READER = Path(__file__).parent / "declarations.lean"
+AXIOMS, DECLARATION = "axioms|", "json|"  # how its lines begin
 # A numbered statement's docstring starts with its ID in bold, for example `**B4.**`.
 STATEMENT_ID = re.compile(r"\s*\*\*([A-Z]\d+[a-z]?)\b")
-STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
 
-def read_theorems(paper: Paper):
-    """Every theorem of a paper as (statement ID or None, name, file, docstring, signature)."""
-    theorems = []
-    lean = paper.folder / "lean"
-    for path in sorted(lean.rglob("*.lean")):
-        file = path.relative_to(paper.folder).as_posix()
-        for match in DECLARATION.finditer(path.read_text(encoding="utf-8")):
-            doc = (match.group("doc") or "").strip()
-            numbered = STATEMENT_ID.match(doc)
-            signature = "theorem " + match.group("name") + match.group("sig").rstrip()
-            theorems.append(
-                (numbered.group(1) if numbered else None, match.group("name"), file, doc, signature)
-            )
-    return theorems
+@dataclass(frozen=True)
+class Declaration:
+    """What Lean says of one declaration of the series. Those that Lean derives by itself, such as
+    the projections of a structure, have no `kind` and no text."""
+
+    name: str  # "Part7.Solid.exists_history"
+    conditions: bool  # a hypothesis could contradict another one unseen
+    uses: tuple[str, ...]  # declarations of the series, and axioms beyond Lean's three, it names
+    kind: str = ""  # "theorem", "def" or "structure"
+    module: str = ""  # "Part7.Existence"
+    line: int = 0
+    doc: str = ""
+    statement: str = ""  # as Lean reads it, without a proof
+    mentions: tuple[str, ...] = ()  # declarations of the series that the statement names
+    traps: tuple[str, ...] = ()  # functions that have a value in Lean where mathematics has none
+
+    @property
+    def library(self) -> str:
+        return self.name.partition(".")[0]
+
+    @property
+    def id(self) -> str | None:
+        """The ID of a numbered statement."""
+        numbered = STATEMENT_ID.match(self.doc) if self.kind == "theorem" else None
+        return numbered[1] if numbered else None
 
 
-def ask_lean_for_axioms(namespace, names):
-    """Map each theorem name to the set of axioms Lean says it depends on."""
-    with tempfile.NamedTemporaryFile("w", suffix=".lean", delete=False) as query:
-        query.write(f"import {namespace}\n")
-        query.writelines(f"#print axioms {namespace}.{name}\n" for name in names)
-    try:
+class Record:
+    """Everything Lean says of a paper and of the earlier ones that it builds on. `axioms` are those
+    beyond Lean's own three that some theorem rests on."""
+
+    def __init__(
+        self, paper: Paper, declarations: Iterable[Declaration], axioms: Iterable[str]
+    ) -> None:
+        self.paper = paper
+        self.declarations = {declaration.name: declaration for declaration in declarations}
+        self.examples = self._applied()
+        self.beyond = {axiom: self._resting_on(axiom) for axiom in axioms}
+        if outside := [axiom for axiom, names in self.beyond.items() if not names]:
+            sys.exit(f"Mathlib rests on {', '.join(outside)}")
+
+    def axioms(self, theorem: Declaration) -> list[str]:
+        """The axioms beyond Lean's own three that a theorem rests on. A proved one has none."""
+        return [axiom for axiom, names in self.beyond.items() if theorem.name in names]
+
+    def proved(self) -> int:
+        """How many numbered statements are proved."""
+        return sum(not self.axioms(statement) for statement in self.numbered)
+
+    def _resting_on(self, axiom: str) -> set[str]:
+        """Every declaration that names an axiom, or names one that does, and so on."""
+        users = defaultdict(set)
+        for declaration in self.declarations.values():
+            for name in declaration.uses:
+                users[name].add(declaration.name)
+        found, ahead = set(), [axiom]
+        while ahead:
+            new = users[ahead.pop()] - found
+            found |= new
+            ahead += new
+        return found
+
+    @property
+    def theorems(self) -> list[Declaration]:
+        """The paper's own theorems, in the order of its files."""
+        own = [
+            d
+            for d in self.declarations.values()
+            if d.kind == "theorem" and d.library == self.paper.library
+        ]
+        return sorted(own, key=lambda d: (d.module, d.line))
+
+    @property
+    def numbered(self) -> list[Declaration]:
+        return [theorem for theorem in self.theorems if theorem.id]
+
+    def _applied(self) -> dict[str, str]:
+        """Every declaration that an example of the paper uses, with the first such example."""
+        found = {}
+        for example in self.theorems:
+            if not example.name.startswith(f"{self.paper.library}.Example.") or example.conditions:
+                continue
+            ahead = [example.name]
+            while ahead:
+                for name in self.declarations[ahead.pop()].uses:
+                    if name in self.declarations and name not in found:
+                        found[name] = example.name
+                        ahead.append(name)
+        return found
+
+    def definitions(self, statement: Declaration) -> list[Declaration]:
+        """Every definition of the series that a statement rests on, in the order of the files."""
+        found, ahead = {}, [statement]
+        while ahead:
+            for name in ahead.pop().mentions:
+                # a constructor or a projection stands for its structure
+                while name and not (name in self.declarations and self.declarations[name].kind):
+                    name = name.rpartition(".")[0]
+                if name and name not in found and self.declarations[name].kind != "theorem":
+                    found[name] = self.declarations[name]
+                    ahead.append(found[name])
+        return sorted(found.values(), key=lambda d: (d.module, d.line))
+
+    def page(self) -> str:
+        """The paper's statements.md."""
+        numbered = self.numbered
+        lines = [
+            f"# {self.paper.title}: numbered statements (generated)",
+            "",
+            "Generated by `python3 tools/statements.py --write`. Do not edit: change the Lean",
+            "files and regenerate. Each entry gives a statement's description and what Lean has",
+            "checked, as Lean reads it, with every variable and every hypothesis.",
+            "",
+            f"{self.proved()} of {len(numbered)} numbered statements are machine-checked. *Applied "
+            "in* names an",
+            "example that uses the statement on a written-out case, so its hypotheses can all hold",
+            "at once. *Look at* names functions to which Lean gives a value where mathematics has",
+            "none, such as a division by zero. *Rests on* names the definitions that the statement",
+            "uses. They are at the end.",
+            "",
+        ]
+        definitions = {}
+        file = None
+        for statement in numbered:
+            if statement.module != file:
+                file = statement.module
+                lines += [f"## `lean/{file.replace('.', '/')}.lean`", ""]
+            used = self.definitions(statement)
+            definitions |= {d.name: d for d in used}
+            lines += [*self._entry(statement, used), ""]
+        lines += ["## Definitions", ""]
+        for definition in sorted(definitions.values(), key=lambda d: (d.library, d.module, d.line)):
+            lines += [f"### `{definition.name}`", ""]
+            lines += [definition.doc.strip(), ""] if definition.doc else []
+            lines += _look_at(definition)
+            lines += ["```lean", definition.statement, "```", ""]
+        return "\n".join(line.rstrip() for line in lines).rstrip() + "\n"
+
+    def _entry(self, statement: Declaration, used: list[Declaration]) -> list[str]:
+        name = statement.name.partition(".")[2]
+        verdict = "**not proved**" if self.axioms(statement) else "proved"
+        lines = [f"### {statement.id}: `{name}` ({verdict})", "", statement.doc.strip(), ""]
+        if example := self.examples.get(statement.name):
+            lines += [f"Applied in `{example}`.", ""]
+        lines += _look_at(statement)
+        if used:
+            lines += ["Rests on: " + ", ".join(f"`{d.name}`" for d in used) + ".", ""]
+        return [*lines, "```lean", statement.statement, "```"]
+
+
+def _look_at(declaration: Declaration) -> list[str]:
+    return [f"Look at: {', '.join(declaration.traps)}.", ""] if declaration.traps else []
+
+
+def read(paper: Paper, planted: str = "") -> Record:
+    """Ask Lean about a paper. `planted` is Lean code to add to it, for the tests of this script."""
+    source = f"import {paper.library}\n{planted}\n{READER.read_text(encoding='utf-8')}"
+    with tempfile.NamedTemporaryFile("w", suffix=".lean", encoding="utf-8") as query:
+        query.write(source)
+        query.flush()
         lean = subprocess.run(
             ["lake", "env", "lean", query.name], cwd=ROOT, capture_output=True, text=True
         )
-    finally:
-        Path(query.name).unlink()
+    said = lean.stdout.splitlines()
     if lean.returncode != 0:
-        sys.exit("Lean failed:\n" + lean.stdout + lean.stderr)
-
-    axioms = {}
-    # Lean wraps long axiom lists over several lines, so match across line breaks.
-    report = rf"'{namespace}\.(\S+)' depends on axioms: \[(.*?)\]"
-    for match in re.finditer(report, lean.stdout, re.S):
-        axioms[match.group(1)] = set(re.split(r"[,\s]+", match.group(2).strip()))
-    for match in re.finditer(rf"'{namespace}\.(\S+)' does not depend on any axioms", lean.stdout):
-        axioms[match.group(1)] = set()
-    missing = [name for name in names if name not in axioms]
-    if missing:
-        sys.exit("No axiom report for: " + ", ".join(missing))
-    return axioms
-
-
-def write_statements(paper: Paper, numbered, proved):
-    done = sum(proved[name] for _, name, _, _, _ in numbered)
-    lines = [
-        f"# {paper.title}: numbered statements (generated)",
-        "",
-        "Generated by `python3 tools/statements.py --write`. Do not edit: change the Lean files",
-        "and regenerate. Each entry is the statement's description and its exact Lean",
-        "signature. Definitions that are not in this paper's `lean/` folder come from the",
-        "earlier parts.",
-        "",
-        f"{done} of {len(numbered)} numbered statements are machine-checked.",
-        "",
-    ]
-    current_file = None
-    for statement_id, name, file, doc, signature in numbered:
-        if file != current_file:
-            current_file = file
-            lines += [f"## `{file}`", ""]
-        verdict = "proved" if proved[name] else "**not proved**"
-        lines += [f"### {statement_id}: `{name}` ({verdict})", "", doc, ""]
-        lines += ["```lean", signature, "```", ""]
-    target = paper.folder / "statements.md"
-    target.write_text("\n".join(lines), encoding="utf-8")
-    print(f"wrote {target.relative_to(ROOT)}")
+        errors = "\n".join(line for line in said if not line.startswith((AXIOMS, DECLARATION)))
+        sys.exit(f"Lean failed:\n{errors[-4000:]}{lean.stderr}")
+    declarations, axioms = [], None
+    for line in said:
+        if line.startswith(AXIOMS):
+            axioms = json.loads(line.removeprefix(AXIOMS))
+        elif line.startswith(DECLARATION):
+            fields = json.loads(line.removeprefix(DECLARATION))
+            lists = {key: tuple(value) for key, value in fields.items() if isinstance(value, list)}
+            declarations.append(Declaration(**(fields | lists)))
+    if axioms is None:
+        sys.exit("Lean did not say which axioms the theorems rest on")
+    return Record(paper, declarations, axioms)
 
 
-def report(paper: Paper, write: bool) -> list[str]:
-    """Print the status of one paper and return the IDs of its unproved statements."""
-    theorems = read_theorems(paper)
-    print(f"== {paper.folder.name}: {len(theorems)} theorems")
-    if not theorems:
-        return []
-    axioms = ask_lean_for_axioms(paper.library, [name for _, name, _, _, _ in theorems])
-    proved = {name: used <= STANDARD_AXIOMS for name, used in axioms.items()}
-    numbered = [theorem for theorem in theorems if theorem[0]]
-    for statement_id, name, _, _, _ in numbered:
-        beyond = ", ".join(sorted(axioms[name] - STANDARD_AXIOMS))
-        verdict = "proved" if proved[name] else f"NOT PROVED (rests on {beyond})"
-        print(f"{statement_id:4s} {name:46s} {verdict}")
-    print(f"numbered statements: {sum(proved[t[1]] for t in numbered)}/{len(numbered)} proved")
-    print("axioms: " + (", ".join(sorted(set().union(*axioms.values()))) or "none"))
+@dataclass(frozen=True)
+class Report:
+    """What is wrong with one paper, by the option that forbids it."""
+
+    unproved: list[str]
+    never_applied: list[str]
+    outdated: bool
+
+
+def report(record: Record, write: bool) -> Report:
+    """Print the status of one paper and say what is wrong with it."""
+    theorems, numbered = record.theorems, record.numbered
+    print(f"== {record.paper.folder.name}: {len(theorems)} theorems")
+    for statement in numbered:
+        beyond = ", ".join(record.axioms(statement))
+        name = statement.name.partition(".")[2]
+        verdict = f"NOT PROVED (rests on {beyond})" if beyond else "proved"
+        print(f"{statement.id:4s} {name:46s} {verdict}")
+    never = [s.id for s in numbered if s.conditions and s.name not in record.examples]
+    print(
+        f"numbered statements: {sum(not record.axioms(s) for s in numbered)}/{len(numbered)} proved"
+    )
+    print("not applied in an example: " + (" ".join(never) or "none"))
+    page, text = record.paper.folder / "statements.md", record.page()
     if write:
-        write_statements(paper, numbered, proved)
-    # a supporting lemma that is not proved counts too, by its name
-    return [t[0] or t[1] for t in theorems if not proved[t[1]]]
+        page.write_text(text, encoding="utf-8")
+        print(f"wrote {page.relative_to(ROOT)}")
+    return Report(
+        unproved=[theorem.id or theorem.name for theorem in theorems if record.axioms(theorem)],
+        never_applied=never,
+        outdated=not page.exists() or page.read_text(encoding="utf-8") != text,
+    )
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("numbers", type=int, nargs="*", help="the parts to report; default all")
     parser.add_argument("--write", action="store_true", help="rewrite each statements.md")
     parser.add_argument("--all-proved", action="store_true", help="fail unless all are proved")
+    parser.add_argument("--all-applied", action="store_true", help="fail unless all are applied")
+    parser.add_argument("--current", action="store_true", help="fail if a statements.md is old")
     options = parser.parse_args()
-    still_open = {}
+    wrong = []
     for paper in papers():
         if options.numbers and paper.number not in options.numbers:
             continue
-        still_open[paper.folder.name] = report(paper, options.write)
-    if options.all_proved and any(still_open.values()):
-        sys.exit(f"not proved: {still_open}")
+        found = report(read(paper), options.write)
+        if options.all_proved and found.unproved:
+            wrong.append(f"Part {paper.number}: not proved: {', '.join(found.unproved)}")
+        if options.all_applied and found.never_applied and paper.status == "finished":
+            wrong.append(f"Part {paper.number}: never applied: {', '.join(found.never_applied)}")
+        if options.current and found.outdated:
+            wrong.append(f"Part {paper.number}: statements.md is not what Lean says now")
+    if wrong:
+        sys.exit("\n".join(wrong))
 
 
 if __name__ == "__main__":

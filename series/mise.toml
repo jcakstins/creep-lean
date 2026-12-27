@@ -25,29 +25,33 @@ run = [
   "lake exe cache get",
 ]
 
+[tasks."setup:gate"]
+description = "Have git run the quick gate at every commit"
+run = "git config core.hooksPath series/tools/hooks"
+
 [tasks."setup:python"]
 description = "Install Python and the locked packages of every paper, including tabard"
 run = 'for paper in papers/*/numerics; do (cd "$paper" && uv sync --locked --all-groups) || exit 1; done'
 
 [tasks.setup]
 description = "Everything that has to be installed once"
-depends = ["setup:lean", "setup:python"]
+depends = ["setup:lean", "setup:python", "setup:gate"]
 
 [tasks.proofs]
 description = "Have Lean check every proof"
 run = "lake build"
 
 [tasks.statements]
-description = "List which statements are proved; fail unless every one is"
-run = "uv run --no-project python tools/statements.py --all-proved"
+description = "Fail unless every statement is proved, applied to an example and written down as it is"
+run = "uv run --no-project python tools/statements.py --all-proved --all-applied --current"
+
+[tasks.kernels]
+description = "Have two other programs check every proof again"
+run = "uv run --no-project python tools/kernels.py"
 
 [tasks.rules]
-description = "The rules that keep the papers independent, and the lint and format check"
-run = [
-  "uv run --no-project python tools/papers.py check",
-  "uvx ruff@0.17.8 check .",
-  "uvx ruff@0.17.8 format --check .",
-]
+description = "The quick gate, and the defects that are planted for every check"
+run = ["tools/gate.sh", "uv run --no-project python -m unittest discover tools/tests"]
 
 [tasks.verify]
 description = "For each paper: computer algebra, unit tests, numerical checks and the stored results"
@@ -62,6 +66,7 @@ description = "All of it, in order"
 run = [
   { task = "proofs" },
   { task = "statements" },
+  { task = "kernels" },
   { task = "rules" },
   { task = "verify" },
   { task = "papers" },

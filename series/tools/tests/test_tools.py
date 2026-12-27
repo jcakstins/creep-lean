@@ -1,0 +1,339 @@
+"""Every check is tried on a defect that it has to find, and on sound input that it has to pass.
+
+    python3 -m unittest discover tools/tests
+
+A check that nobody has seen fail proves nothing. When a defect gets past the checks, it is planted
+here first, then the check that finds it is written.
+"""
+
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import gate
+import kernels
+import links
+import reviews
+import statements
+from papers import ROOT, Paper
+
+HAS_LEAN = shutil.which("lake") is not None
+NUMBERED = """
+DECLARED = (Result("rate", "Theorem", "The rate", (*("A1",),)),)
+"""
+SECTION = """
+def section(paper):
+    n = paper.numbered
+    return [
+        n.statement("rate", "Let $x > 0$. Then @eq:rate holds."),
+        proof("Divide by $x$.", end=False),
+        tb.equation("x y = 1", label="eq:product"),
+        closing("Divide once more."),
+        text("A remark."),
+        tb.equation("y = 1 / x", label="eq:rate"),
+        tb.equation("z = 2 y"),
+    ]
+"""
+STATEMENTS = """# A paper
+
+## `lean/Part1/File.lean`
+
+### A1: `rate` (proved)
+
+**A1.** The rate.
+
+Applied in `Part1.Example.one`.
+
+Rests on: `Part1.y`.
+
+```lean
+Part1.rate (x : ℝ) (hx : 0 < x) : Part1.y x = 1 / x
+```
+
+## Definitions
+
+### `Part1.y`
+
+```lean
+Part1.y (x : ℝ) : ℝ :=
+  1 / x
+```
+"""
+SYMBOLIC = """
+step("y x = 1", True)
+"""
+LINKS = """
+[[result]]
+id = "rate"
+what = "The rate"
+algebra = ["rate.py: y x = 1"]
+
+[[equation]]
+id = "eq:rate"
+what = "The rate"
+given = "definition: of y"
+
+[[equation]]
+id = "eq:product"
+what = "The product"
+lean = ["rate"]
+
+[[equation]]
+id = "z = 2 y"
+what = "Twice the rate"
+lean = ["rate"]
+"""
+REVIEW = """
+[[review]]
+result = "rate"
+verdict = "holds"
+tried = "1000 values of x"
+compared = "x > 0 is hx; the conclusion is the same"
+by = "a referee"
+date = 2026-01-01
+"""
+
+
+class PaperCase(unittest.TestCase):
+    """A small paper in a folder of its own, sound in every respect."""
+
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.paper = Paper(Path(folder.name), 1, "A paper", "Why?", "finished")
+        self.write("paper/numbered.py", NUMBERED)
+        self.write("paper/section.py", SECTION)
+        self.write("statements.md", STATEMENTS)
+        self.write("lean/Part1/File.lean", "namespace Part1\n\ntheorem rate : True := trivial\n")
+        self.write("numerics/symbolic/rate.py", SYMBOLIC)
+        self.write("numerics/tests/test_statements.py", "def test_rate():\n    pass\n")
+        self.write("links.toml", LINKS)
+        self.write("reviews.toml", REVIEW)
+        reviews.Reviews(self.paper).write_seal("rate")
+
+    def write(self, name: str, text: str) -> None:
+        path = self.paper.folder / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+    def replace(self, name: str, old: str, new: str) -> None:
+        text = (self.paper.folder / name).read_text(encoding="utf-8")
+        self.assertIn(old, text)
+        self.write(name, text.replace(old, new))
+
+
+class Reviews(PaperCase):
+    def problems(self) -> list[str]:
+        return list(reviews.Reviews(self.paper).problems())
+
+    def test_a_sealed_review_passes(self):
+        self.assertEqual(self.problems(), [])
+
+    def test_what_makes_a_review_old(self):
+        for name, old, new in (
+            ("paper/section.py", "$x > 0$", "$x >= 0$"),
+            ("paper/section.py", "Divide by", "Multiply by"),
+            ("paper/section.py", "x y = 1", "x y = 2"),
+            ("paper/section.py", "Divide once more", "Multiply once more"),
+            ("paper/section.py", "y = 1 / x", "y = 1 / x^2"),
+            ("paper/numbered.py", "The rate", "Every rate"),
+            ("statements.md", "(hx : 0 < x) ", ""),
+            ("statements.md", "  1 / x\n", "  2 / x\n"),
+        ):
+            with self.subTest(change=f"{old} to {new} in {name}"):
+                self.setUp()
+                self.replace(name, old, new)
+                self.assertRegex(" ".join(self.problems()), "has changed since the review")
+
+    def test_what_leaves_a_review_valid(self):
+        self.replace("statements.md", "Example.one", "Example.two")
+        self.replace("paper/section.py", "A remark", "Another remark")
+        self.assertEqual(self.problems(), [])
+
+    def test_a_result_without_a_review(self):
+        self.write("reviews.toml", "")
+        self.assertRegex(" ".join(self.problems()), "0 reviews instead of one")
+
+    def test_a_verdict_against_the_result(self):
+        self.replace("reviews.toml", '"holds"', '"error"')
+        self.assertRegex(" ".join(self.problems()), "verdict is 'error'")
+
+    def test_a_statement_that_nothing_tries_to_break(self):
+        self.write("numerics/tests/test_statements.py", "")
+        self.assertRegex(" ".join(self.problems()), "no test_rate")
+
+    def test_the_first_pass_does_not_show_lean(self):
+        sheet = reviews.Reviews(self.paper)
+        self.assertNotIn("hx", sheet.blind("rate"))
+        self.assertIn("y = 1 / x", sheet.blind("rate"))
+        self.assertIn("(hx : 0 < x)", sheet.sheet("rate"))
+        self.assertIn("Part1.y (x : ℝ) : ℝ", sheet.sheet("rate"))
+
+
+class Links(PaperCase):
+    def problems(self) -> str:
+        return "\n".join(links.Links(self.paper).problems())
+
+    def test_a_linked_paper_passes(self):
+        self.assertEqual(self.problems(), "")
+
+    def test_an_equation_without_a_source(self):
+        self.replace("paper/section.py", '"z = 2 y"', '"w = 3 y"')
+        self.assertIn("no entry for the equation 'w = 3 y'", self.problems())
+
+    def test_a_link_to_a_theorem_that_is_not_there(self):
+        self.replace("lean/Part1/File.lean", "rate", "other")
+        self.assertIn("there is no lean 'rate'", self.problems())
+
+    def test_a_derivation_without_a_place_in_the_paper(self):
+        self.write("numerics/symbolic/rate.py", SYMBOLIC + 'step("left over", True)\n')
+        self.assertIn("'rate.py: left over' is the source of nothing", self.problems())
+
+    def test_a_result_that_only_lean_confirms(self):
+        self.replace("links.toml", 'algebra = ["rate.py: y x = 1"]\n', "")
+        self.assertIn("nothing but Lean confirms it", self.problems())
+
+
+class Forbidden(unittest.TestCase):
+    def found(self, text: str) -> list[str]:
+        return list(gate.forbidden(Path("File.lean"), text))
+
+    def test_every_forbidden_word(self):
+        for word in gate.FORBIDDEN:
+            with self.subTest(word=word):
+                self.assertEqual(len(self.found(f"theorem a : 1 = 2 := by {word}\n")), 1)
+
+    def test_words_outside_the_code(self):
+        self.assertEqual(
+            self.found('/-- no `sorry` /- axiom -/ sorry -/\n-- sorry\n#eval "axiom"'), []
+        )
+
+    def test_code_after_a_comment(self):
+        self.assertIn("File.lean:2", self.found("/- fine -/\n/- x -/ axiom a : False\n")[0])
+
+
+class Hooks(unittest.TestCase):
+    """The hooks as Claude Code calls them: a line of JSON, and exit code 2 for a refusal."""
+
+    def answer(self, hook: str, **event) -> int:
+        command = [sys.executable, ROOT / "tools" / "gate.py", "--hook", hook]
+        done = subprocess.run(command, input=json.dumps(event), text=True, capture_output=True)
+        self.assertIn(done.returncode, (0, 2), done.stderr)
+        self.assertEqual(done.returncode == 2, bool(done.stderr))
+        return done.returncode
+
+    def edit(self, event: str, path: Path) -> int:
+        return self.answer("edit", hook_event_name=event, tool_input={"file_path": str(path)})
+
+    def test_a_generated_file_is_not_written_by_hand(self):
+        folder = ROOT / "papers" / "part-1-elastic-follow-up"
+        self.assertEqual(self.edit("PreToolUse", folder / "statements.md"), 2)
+        self.assertEqual(self.edit("PreToolUse", folder / "README.md"), 0)
+
+    def test_an_edited_file_is_read(self):
+        lean = ROOT / "papers" / "part-1-elastic-follow-up" / "lean" / "Part1"
+        with tempfile.NamedTemporaryFile("w", dir=lean, suffix=".lean") as planted:
+            planted.write("theorem wrong : 1 = 2 := by\n  sorry\n")
+            planted.flush()
+            self.assertEqual(self.edit("PostToolUse", Path(planted.name)), 2)
+        self.assertEqual(self.edit("PostToolUse", lean / "Relaxation.lean"), 0)
+        self.assertEqual(self.edit("PostToolUse", Path("/somewhere/else.lean")), 0)
+
+    def test_a_command_may_not_go_around_the_gate(self):
+        for command, answer in (
+            ("git commit --no-verify -m x", 2),
+            ("git commit -nm x", 2),
+            ("cd series && git commit -a -n -m x", 2),
+            ("git -c core.hooksPath=/dev/null commit -m x", 2),
+            ("git commit -m 'fix(part-1): say why'", 0),
+            ('git commit -m "head -n is not an option here"', 0),
+            ("git log -n 3", 0),
+            ("git push -u origin main", 0),
+            ("head -n 3 file", 0),
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(self.answer("command", tool_input={"command": command}), answer)
+
+    def test_an_agent_is_stopped_once_only(self):
+        self.assertEqual(self.answer("stop", stop_hook_active=True), 0)
+
+
+@unittest.skipUnless(HAS_LEAN, "Lean is not installed")
+class Lean(unittest.TestCase):
+    """Defects that only Lean or a second kernel can see. Part I has to be built."""
+
+    PLANTED = """
+namespace Part1
+/-- **X1.** A missing proof. -/
+theorem missing : 1 = 2 := sorry
+/-- **X2.** It rests on a missing proof. -/
+theorem rests : 1 = 3 := by have := missing; omega
+set_option trustEvalAsAxioms true in
+/-- **X3.** The compiler says so. -/
+theorem compiled : 2 ^ 10 = 1024 := by native_decide
+axiom assumed : 1 = 4
+/-- **X4.** It rests on an axiom. -/
+theorem follows : 1 = 4 := assumed
+/-- **X5.** Nothing fulfils both conditions, so it says nothing. -/
+theorem empty (f : ℝ → ℝ) (h : ∀ x, 0 < f x) (h' : ∀ x, f x < 0) : f 0 = 7 :=
+  absurd (h 0) (h' 0).asymm
+variable (n : ℕ) (hidden : n < 0)
+include hidden in
+/-- **X6.** The file hides a condition of this statement. -/
+theorem odd : (1 / 2 : ℕ) = 0 := by simp
+/-- **X7.** It is sound, and an example applies it. -/
+theorem sound (f : ℝ → ℝ) (h : ∀ x, 0 ≤ f x) : 0 ≤ f 0 := h 0
+theorem Example.square : (0 : ℝ) ≤ 0 ^ 2 := sound (fun x => x ^ 2) fun x => sq_nonneg x
+end Part1
+"""
+
+    def test_what_a_statement_rests_on(self):
+        first = next(paper for paper in statements.papers() if paper.number == 1)
+        record = statements.read(first, self.PLANTED)
+        planted = {s.id: s for s in record.numbered if s.id.startswith("X")}
+        rests = {key: record.axioms(statement) for key, statement in planted.items()}
+        self.assertEqual({key for key in rests if rests[key]}, {"X1", "X2", "X3", "X4"})
+        self.assertEqual((rests["X2"], rests["X4"]), (["sorryAx"], ["Part1.assumed"]))
+        never = {k for k, s in planted.items() if s.conditions and s.name not in record.examples}
+        self.assertEqual(never, {"X5"})
+        self.assertIn("(hidden : n < 0)", planted["X6"].statement)
+        self.assertIn("whole-number division", planted["X6"].traps)
+        self.assertEqual(record.examples["Part1.sound"], "Part1.Example.square")
+
+    def test_a_false_declaration_that_lean_was_told_not_to_check(self):
+        """`planted` claims `False` and gives `True.intro` as its proof."""
+        source = """
+import Lean
+set_option debug.skipKernelTC {skip}
+run_meta Lean.addDecl <| .thmDecl {{
+  name := `planted, levelParams := [], type := {type}, value := Lean.mkConst ``True.intro }}
+"""
+        prefix = subprocess.run(
+            ["lake", "env", "lean", "--print-prefix"], cwd=ROOT, capture_output=True, text=True
+        ).stdout.strip()
+        for skip, claim, accepted in (
+            ("true", "Lean.mkConst ``False", False),
+            ("false", "Lean.mkConst ``True", True),
+        ):
+            with tempfile.TemporaryDirectory() as folder:
+                file = Path(folder) / "Planted.lean"
+                file.write_text(source.format(skip=skip, type=claim), encoding="utf-8")
+                compile_it = [Path(prefix) / "bin" / "lean", "-o", "Planted.olean", "Planted.lean"]
+                subprocess.run(compile_it, cwd=folder, check=True)
+                for checker in kernels.CHECKERS:
+                    with self.subTest(checker=checker, claim=claim):
+                        path = f"{folder}:{prefix}/lib/lean"
+                        count, said = kernels.accepted(
+                            Path(prefix) / "bin" / checker, "Planted", path
+                        )
+                        self.assertEqual(count > 0, accepted, said)
+
+
+if __name__ == "__main__":
+    unittest.main()
