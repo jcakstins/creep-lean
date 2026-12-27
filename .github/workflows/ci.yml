@@ -69,8 +69,8 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.11.32"
-      # Part VII checks its bound against creep runs of the finite element program CalculiX
-      - if: matrix.part == 7
+      # Parts VII and VIII check their numbers against the finite element program CalculiX
+      - if: matrix.part == 7 || matrix.part == 8
         run: sudo apt-get update && sudo apt-get install --yes calculix-ccx
       # the paper group, which builds tabard from source, is not needed here
       - name: Computer algebra, tests, numerical checks, and the study against its stored results

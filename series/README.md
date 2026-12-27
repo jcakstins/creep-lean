@@ -56,10 +56,10 @@ mise run reproduce
 ```
 
 `setup` installs Lean, downloads the prebuilt Mathlib library (about 8 GB on disk) and installs
-the locked Python packages. It also builds tabard, the library that typesets the papers, from
-source, which takes several minutes. Part VII also needs the finite element program CalculiX
-2.21 as the command `ccx`; on Ubuntu 24.04 it is the package `calculix-ccx`. `reproduce` stops
-at the first failure:
+the locked Python packages. For Parts I to VI it also builds tabard, the library that typesets
+the papers, from source, which takes several minutes. Later parts take it from PyPI. Parts VII
+and VIII also need the finite element program CalculiX 2.21 as the command `ccx`; on Ubuntu
+24.04 it is the package `calculix-ccx`. `reproduce` stops at the first failure:
 
 | Task | What it does |
 |---|---|
