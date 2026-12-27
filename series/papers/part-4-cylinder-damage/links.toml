@@ -61,7 +61,7 @@ study = ["steady_state"]
 
 [[result]]
 id = "layer-triaxiality"
-what = "A layer that does not soften towards the surface does not raise the triaxiality in itself"
+what = "A layer that does not soften towards the surface does not raise the triaxiality in itself above that of a wall of one strength"
 algebra = ["cylinder.py: s_r / s_e in a uniform outer ring = -(n/sqrt(3)) (1 - (r/b)^(2/n))"]
 test = [
     "test_cylinder.py: test_a_free_surface_has_one_triaxiality_and_the_lowest_ductility_factor",
@@ -165,7 +165,7 @@ test = [
 
 [[claim]]
 id = "factors"
-what = "The published factors do not rise with a positive triaxiality, and none is lower in the wall"
+what = "The published factors do not rise with a positive triaxiality, and none is lower in the wall where the triaxiality is positive"
 lean = ["published_factors_antitone", "IsSteadyTube.factor_ge_surface"]
 test = [
     "test_cylinder.py: test_no_published_factor_is_lower_inside_the_wall_than_at_the_surface",

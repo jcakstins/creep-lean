@@ -3148,6 +3148,75 @@
    }
   ]
  },
+ "reading_from_loading": {
+  "factor": "ductility depends on rate",
+  "strength_ratio": 2.27,
+  "rows": [
+   {
+    "condition": "Low Mn, 8000 h at 550 \u00b0C",
+    "radius_ratio": 1.1,
+    "steady_from_the_start": 0.5885024395274853,
+    "hoop_creep_strain": 0.6129733875052233,
+    "diameter": 0.6996327575526099
+   },
+   {
+    "condition": "Low Mn, 8000 h at 550 \u00b0C",
+    "radius_ratio": 1.25,
+    "steady_from_the_start": 0.5853752650287587,
+    "hoop_creep_strain": 0.6173049465042013,
+    "diameter": 0.711265273042014
+   },
+   {
+    "condition": "Low Mn, 8000 h at 550 \u00b0C",
+    "radius_ratio": 1.5,
+    "steady_from_the_start": 0.5815644761769535,
+    "hoop_creep_strain": 0.6222889083123491,
+    "diameter": 0.7256760725418577
+   },
+   {
+    "condition": "Low Mn, 3000 h at 600 \u00b0C",
+    "radius_ratio": 1.1,
+    "steady_from_the_start": 0.5866124790604365,
+    "hoop_creep_strain": 0.6143637065331667,
+    "diameter": 0.6969719992594767
+   },
+   {
+    "condition": "Low Mn, 3000 h at 600 \u00b0C",
+    "radius_ratio": 1.25,
+    "steady_from_the_start": 0.5804583472775793,
+    "hoop_creep_strain": 0.6216686810110099,
+    "diameter": 0.7117782329325717
+   },
+   {
+    "condition": "Low Mn, 3000 h at 600 \u00b0C",
+    "radius_ratio": 1.5,
+    "steady_from_the_start": 0.5729807010605527,
+    "hoop_creep_strain": 0.6303728228407367,
+    "diameter": 0.7301748797959836
+   },
+   {
+    "condition": "High Mn, 3000 h at 600 \u00b0C",
+    "radius_ratio": 1.1,
+    "steady_from_the_start": 0.5506725838655381,
+    "hoop_creep_strain": 0.5774043712482784,
+    "diameter": 0.6603624977369679
+   },
+   {
+    "condition": "High Mn, 3000 h at 600 \u00b0C",
+    "radius_ratio": 1.25,
+    "steady_from_the_start": 0.5451366084789782,
+    "hoop_creep_strain": 0.5839832960863631,
+    "diameter": 0.6744302518597044
+   },
+   {
+    "condition": "High Mn, 3000 h at 600 \u00b0C",
+    "radius_ratio": 1.5,
+    "steady_from_the_start": 0.5384083971128274,
+    "hoop_creep_strain": 0.591770006103603,
+    "diameter": 0.6918951097849753
+   }
+  ]
+ },
  "wall": 3.0,
  "creep_exponent": 9.817311437138335,
  "modulus": 146000.0

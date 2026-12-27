@@ -354,12 +354,61 @@ def before_the_steady_state() -> dict:
     return {"depth": depth, "reference_stress": REFERENCE_STRESS, "poisson": POISSON, "rows": rows}
 
 
+def reading_from_loading() -> dict:
+    """The prediction for a tube that is not in its steady state from the start: the strain of
+    the outer surface at which the damage at the carburised depth, added up from loading with
+    the lowest published factor, reaches one. The layer is uniform and there at loading."""
+    name, (p, q) = min(SPINDLER.items(), key=lambda item: spindler_free_surface(*item[1]))
+    strength = 2.27
+    rows = []
+    for row in cracking_in_a_tube()["rows"]:
+        inner, outer = _radii(row["radius_ratio"])
+        condition = next(c for c in tests.SECTIONED if c.name == row["condition"])
+        start = outer - condition.carburised_depth
+        edges = np.concatenate((np.linspace(inner, start, 61), np.linspace(start, outer, 41)[1:]))
+        strengths = np.where(np.arange(len(edges) - 1) >= 60, strength, 1.0)
+        unit = BULK_COEFFICIENT ** (-1.0 / N)
+        plain = steady_cylinder(edges, unit * np.ones(len(strengths)), N, 1.0)
+        pressure = REFERENCE_STRESS / float(plain.equivalent(outer))
+        steady = steady_cylinder(edges, unit * strengths, N, pressure)
+        hours = 0.03 / float(steady.equivalent_rate(outer))
+        history = creep_cylinder(
+            edges,
+            tests.MODULUS_AS_RECEIVED,
+            POISSON,
+            N,
+            BULK_COEFFICIENT * strengths**-N,
+            pressure,
+            0.0,
+            hours,
+        )
+        ring = 60  # the innermost ring of the layer
+        factor = spindler_factor(history.principal_ratio[ring], history.triaxiality[ring], p, q)
+        strain = history.equivalent_creep_strain[ring]
+        steps = np.diff(strain) * (1.0 / factor[1:] + 1.0 / factor[:-1]) / 2.0
+        damage = np.concatenate(([0.0], np.cumsum(steps))) / (row["uniaxial_strain"] / 100.0)
+        assert damage[-1] > 1.0
+        moved = history.displacement[-1]
+        rows.append(
+            {
+                "condition": row["condition"],
+                "radius_ratio": row["radius_ratio"],
+                "steady_from_the_start": row["hoop_strain"][name],
+                "hoop_creep_strain": 100.0
+                * float(np.interp(1.0, damage, history.hoop_creep_strain[-1])),
+                "diameter": 100.0 * float(np.interp(1.0, damage, (moved - moved[0]) / outer)),
+            }
+        )
+    return {"factor": name, "strength_ratio": strength, "rows": rows}
+
+
 def run() -> dict:
     return {
         "steady_state": steady_state(),
         "through_the_wall": through_the_wall(),
         "cracking_in_a_tube": cracking_in_a_tube(),
         "before_the_steady_state": before_the_steady_state(),
+        "reading_from_loading": reading_from_loading(),
         "wall": WALL,
         "creep_exponent": N,
         "modulus": tests.MODULUS_AS_RECEIVED,

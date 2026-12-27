@@ -22,7 +22,7 @@ Here $\overline\sigma$ is the von Mises stress, $\sigma_m$ the mean stress and $
 principal stress. A multiaxial ductility factor depends only on these ratios, so its value at the
 surface is the same with and without a layer. None of the eight published factors used here is lower
 inside the wall where the triaxiality is positive. A layer that hardens towards the surface does not
-raise the triaxiality within itself.
+raise the triaxiality within itself above that of a wall of one strength.
 
 **Evidence.** Proved in Lean from equilibrium, the flow rule with Norton's law, no axial creep and the
 two pressures.
@@ -41,7 +41,8 @@ strength of the wall, and $W_0$ be the same without the layer. The time to a giv
 ### 3. A prediction that a test could refute
 
 A carburised tube under internal pressure is predicted to reach a creep damage of one through its layer
-at a hoop creep strain of about **0.54 to 1.0 %**. The hoop creep strain at the outer surface, of radius $b$, fixes
+at a hoop creep strain of about **0.54 to 1.0 %**. This is for a tube that is in its steady state from
+the start. There the hoop creep strain at the outer surface, of radius $b$, fixes
 the equivalent creep strain at every depth $x$, whatever the wall is made of. Let $d(x)$ be the strain at
 which the damage at that depth reaches one in a uniaxial test, and $F$ the multiaxial ductility factor.
 Then
@@ -53,9 +54,9 @@ Then
 The range covers eight published factors, from 0.47 to 0.84 at the surface. The constants advised for
 carburised material give the lower end.
 
-**Evidence.** The relation is proved in Lean for a tube in its steady state in which the creep damage at
-the depth $x$, the creep strain over $F\,d(x)$, has reached one. That a published factor holds in the
-layer is an assumption. The range is computed and has not been tested. The value of $d$ was read from the mean crack depths of one set of tests. That is not
+**Evidence.** The relation is proved in Lean for a tube that is in its steady state from the start and in
+which the creep damage at the depth $x$, the creep strain over $F\,d(x)$, has reached one. That a
+published factor holds in the layer is an assumption. The range is computed and has not been tested. The value of $d$ was read from the mean crack depths of one set of tests. That is not
 conservative, because the deepest cracks are deeper than the mean.
 
 ## Limits

@@ -23,6 +23,8 @@ def section(paper: Context) -> list:
     # the sentences below name the two ends of the range
     assert f.factors[0] is low and highest.name == "Kim et al."
     normalised = highest.value / highest.uniaxial
+    reading = paper.results["reading_from_loading"]
+    loading = reading["rows"]
     return [
         "## A prediction for a tube test {#sec:prediction}",
         text(
@@ -101,9 +103,17 @@ def section(paper: Context) -> list:
             f"{sig(max(highest.hoop_strain) / highest.uniaxial, 2)} %.",
             "*The steady state.* The prediction takes the tube to be in it from the start. In "
             "the solver runs the layer crept more slowly before it than @eq:record says: at a "
-            f"reference stress of {f.reference_stress:.0f} MPa its creep strain ended "
+            f"reference stress of {f.reference_stress:.0f} MPa, the von Mises stress at the "
+            "surface of the same tube without a layer in the steady state, its creep strain ended "
             f"{span(f.lags())} % strain behind what the diameter records, whether the layer was "
             "there at loading or hardened under load. The prediction omits this lag, which "
-            "would raise the reading.",
+            "would raise the reading. "
+            f"With a uniform layer {sig(reading['strength_ratio'], 3)} times as strong as the bulk "
+            "that is there at loading, the same reference stress, the factor at the bottom of the "
+            "range and damage added up from loading, the damage at the carburised depth reaches "
+            "one "
+            f"at a hoop creep strain of {span([r['hoop_creep_strain'] for r in loading])} % and "
+            f"a gain in diameter of {span([r['diameter'] for r in loading])} %, against "
+            f"{span([r['steady_from_the_start'] for r in loading])} % here.",
         ),
     ]
