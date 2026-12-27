@@ -17,7 +17,8 @@ reports, run from `series/`. The rules are in `series/docs/verification.md`.
 4. Repair what is substantial or minor, as "When something is wrong" says: first look for the same
    fault in the other papers. The statement goes first, then Lean, the text, the README.
 5. Send a repaired result back to its referee, or to a new one if the statement changed.
-6. When the referee has nothing left, write the `[[review]]` in the paper's `reviews.toml` from its
-   report, in its words, and seal it: `python3 tools/reviews.py N --seal KEY`. Leave `person` out:
-   only a person who has read the result may ask for it.
+6. When the referee has nothing left, ask it for the `[[review]]` entries, in its own words, with
+   what it did not check. Copy them into the paper's `reviews.toml` as they are, and seal them:
+   `python3 tools/reviews.py N --seal KEY`. Leave `person` out: only a person who has read the
+   result may ask for it.
 7. Report the faults that were found and repaired, and what stayed unchecked.

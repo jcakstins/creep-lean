@@ -28,13 +28,14 @@ For two runs $\sigma$, $\hat\sigma$ of one body, in any finite element model, le
 $\mathcal W = \tfrac12\int x:S(t):x\,dV$ be the energy of their difference $x = \hat\sigma - \sigma$. The growth of the
 stiffness never adds to it. Three things follow:
 
-- Two histories of one part under the same loads never move apart: once their properties are the same, $\mathcal W$
-  never grows.
+- Two histories of one part under the same loads, thermal strains and swelling never move apart: once their properties
+  are the same, $\mathcal W$ never grows.
 - The bounds of Part VII on displacement and creep damage hold while the modulus, the yield stress, the hardening, the
   creep rate and the ductility all change.
-- One steady state bounds the damage for *every* course of the change. Nobody needs to know how fast the layer forms.
+- One steady state bounds the damage for *every* course of the change, if the load, the thermal strains and the swelling
+  are steady. Nobody needs to know how fast the layer forms. For a bar this bound is exact.
 
-**Evidence.** Proved in Lean (W1 to W9). Computed for walls and a boiler tube.
+**Evidence.** Proved in Lean (W1 to W9, W18 to W23). Computed for walls and a boiler tube.
 
 ### 2. A layer that forms under load never leads
 
@@ -46,23 +47,30 @@ strain is at most that of the same section without a layer:
 c_L \le \varepsilon - \varepsilon_0 \le t\,f_B(P)
 ```
 
-So the usual assessment, the creep strain of the plain metal over the least ductility of the layer, is safe for it. The
-same holds for the face of a layer that grows inwards with any profile, if the modulus is the same everywhere.
+So the usual assessment, the creep strain of the plain metal over the least ductility of the layer, is safe for it. This
+needs a layer that creeps no faster than the metal. If that is open too, the assessment with the fastest metal is safe.
+The same holds for the face of a layer that grows inwards with any profile, if no metal creeps more slowly than the face
+or faster than the core, and if the modulus is the same everywhere and stays so.
 
-**Evidence.** Proved in Lean (W10 to W13, W16).
+**Evidence.** Proved in Lean (W10 to W13, W16, W24, W26).
 
 ### 3. What it costs if the layer was there before the load
 
-Such a layer has more stress at all times. Its extra creep strain stays below a fixed value, however long the service
+Such a layer never has less stress. Its extra creep strain stays below a fixed value, however long the service
 and however the other layer forms. If the load stays elastic, this value is
 
 ```math
 s\left(\frac1{E_B} - \frac1{E_L}\right)
 ```
 
-At first it creeps $(E_L/E_B)^n$ times as fast as one that formed under load: 15 times for Type 316H steel at 550 °C.
+At first a thin layer that was there before creeps $(E_L/E_B)^n$ times as fast as one that formed under load: 15 times
+for Type 316H steel at 550 °C.
 
-**Evidence.** Proved in Lean (W14, W15). The factor is computer algebra.
+In a test bar above the yield stress of the metal, the metal beside such a layer also flows again while the layer
+relaxes. This adds at most the plastic strain that the metal has still to do when the load has come. It can be the larger
+part.
+
+**Evidence.** Proved in Lean (W14, W15, W25). The factor is computer algebra. The bars are computed in `paper/study.py`.
 
 ### 4. In numbers: 3.5 to 11 times less damage
 
@@ -92,7 +100,8 @@ with $\varphi$ the share of the area that the layer takes. No published test of 
 ## Limits
 
 - That new stiffness forms free of stress is an assumption. It has not been tested for a carburised layer.
-- Results 2 and 3 are proved for steady tension in a section that stays straight. For the tube they are computed.
+- Results 2 and 3 are proved for steady tension in a section that stays straight. The creep rate of the metal depends on
+  its stress alone. For the tube these results are computed.
 - Swelling of the layer is left out of the numbers. It would press the layer and lower its tension.
 - The data of the layer are few: its creep rate comes from one test.
 - The bound for the tube is loose. For every creep rate in wide bands the damage of the layer that forms under load is
@@ -108,6 +117,7 @@ with $\varphi$ the share of the area that the layer takes. No published test of 
 | `numerics/` | The Python package `part8` in `src/`, its unit tests in `tests/`, and the computer algebra in `symbolic/` |
 | `paper/` | The text in `sections/`, the study `study.py` with its `results.json`, the runs of the tube `tube.py` with `tube.json`, and `paper.py`, which typesets the paper |
 | `statements.md` | Every numbered statement as Lean has it (generated) |
+| `links.toml`, `links.md` | What stands behind each result, equation and formula in the code (written, and the page generated from it) |
 | `paper.toml` | Title, question and status |
 
 Commands are in the [README of the series](../../README.md).

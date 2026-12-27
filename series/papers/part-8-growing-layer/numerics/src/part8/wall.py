@@ -14,7 +14,7 @@ from part7.one_run import Flow
 from part7.yielding import Metal
 
 from .growing import Growing, Path
-from .layer import Course, State, instants
+from .layer import Course, State, instants, scatter_of
 from .section import Section
 
 STRAIN = STRESS / LAYER_MODULUS
@@ -25,7 +25,8 @@ STRAIN = STRESS / LAYER_MODULUS
 class Strip:
     """A strip of unit width and of this thickness in mm. It stays straight, as the wall of a tube
     does under an axial load, or it is free to bend. Its slices are thin in the layer. `scatter` are
-    the factors either way on the creep rate of the metal and of the layer."""
+    the factors either way on the creep rate of the metal and of the finished layer (`scatter_of`
+    between the two)."""
 
     course: Course
     tension: float
@@ -68,15 +69,21 @@ class Strip:
         """The mean creep damage of these slices at the last of the `hours`. `loads` is the share of
         the tension at each of them."""
         states = self.states(hours)
+        scatter = [
+            scatter_of(self.course.degree(self.below, time), *self.scatter)
+            for time in instants(hours)
+        ]
         load = np.zeros(1 if self.straight else 2)
         load[0] = self.tension / STRESS
-        factor = np.where(self.in_layer, self.scatter[1], self.scatter[0])
         mean = where / (self.share @ where)
         return Growing(
             times=hours * RATE / STRAIN,
             loads=np.outer(np.broadcast_to(loads, len(hours)), load),
             bodies=[self.section(state) for state in states],
-            flows=[Flow(Band(EXPONENT, factor, s.creep), np.eye(1), 1.0) for s in states],
+            flows=[
+                Flow(Band(EXPONENT, factor, state.creep), np.eye(1), 1.0)
+                for factor, state in zip(scatter, states, strict=True)
+            ],
             harm=np.array([mean * STRAIN / s.ductility for s in states]),
             metals=[Metal(s.limit / STRESS, s.limit / STRESS) for s in states]
             if self.yields

@@ -67,6 +67,45 @@ def GrowingSolid.ofSolid (B : Solid ι U V) : GrowingSolid ι U V where
   coercive i _ := B.coercive i
   stiffens _ _ := antitone_const
 
+/-- **W22 (Hooke's law with a modulus that grows).** The modulus of elasticity grows with time and
+Poisson's ratio stays the same. Then the elastic energy of a given stress never increases, in a bar,
+in plane stress and in a solid. -/
+theorem hooke_antitone {d : ℕ} {E : ℝ → ℝ} {ν : ℝ} (hE : ∀ t, 0 < E t) (hmono : Monotone E)
+    (hν : -1 < ν) (hd : (d - 1 : ℝ) * ν < 1) (a : Tensor d) :
+    Antitone fun t => ⟪Tensor.hooke (E t) ν a, a⟫_ℝ := fun t z htz => by
+  have h1 : ∀ t, ⟪Tensor.hooke (E t) ν a, a⟫_ℝ = (E t)⁻¹ * ⟪Tensor.hooke 1 ν a, a⟫_ℝ := fun t => by
+    simp only [Tensor.hooke_apply, inner_sub_left, real_inner_smul_left]
+    ring
+  obtain ⟨-, h2, h3⟩ := Tensor.hooke_symm_coercive (d := d) one_pos hν hd
+  simp only [h1]
+  exact mul_le_mul_of_nonneg_right (inv_anti₀ (hE t) (hmono htz))
+    ((mul_nonneg h2.le (sq_nonneg _)).trans (h3 a))
+
+/-- **A finite element model whose modulus grows.** It is the model `mesh` of Part VII with a
+modulus `E i` of each integration point that grows on any course, and Poisson's ratio `ν i` that
+stays. Every theorem on a `GrowingSolid` holds for it. -/
+noncomputable def growingMesh {d : ℕ} (φ : ι → ℝ) (E : ι → ℝ → ℝ) (ν : ι → ℝ)
+    (Y : ι → U →ₗ[ℝ] Tensor d) (hφ : ∀ i, 0 < φ i) (hE : ∀ i t, 0 < E i t)
+    (hmono : ∀ i, Monotone (E i)) (hν : ∀ i, -1 < ν i) (hd : ∀ i, (d - 1 : ℝ) * ν i < 1) :
+    GrowingSolid ι U (Tensor d) where
+  φ := φ
+  S i t := Tensor.hooke (E i t) (ν i)
+  Y := Y
+  s i t := min (1 + ν i) (1 - (d - 1) * ν i) / E i t
+  φ_pos := hφ
+  s_pos i t := (Tensor.hooke_symm_coercive (hE i t) (hν i) (hd i)).2.1
+  symm i t := (Tensor.hooke_symm_coercive (hE i t) (hν i) (hd i)).1
+  coercive i t := (Tensor.hooke_symm_coercive (hE i t) (hν i) (hd i)).2.2
+  stiffens i := hooke_antitone (hE i) (hmono i) (hν i) (hd i)
+
+omit [Fintype ι] in
+/-- At each instant it is the finite element model of Part VII with the moduli of that instant. -/
+theorem growingMesh_now {d : ℕ} {φ : ι → ℝ} {E : ι → ℝ → ℝ} {ν : ι → ℝ} {Y : ι → U →ₗ[ℝ] Tensor d}
+    (hφ : ∀ i, 0 < φ i) (hE : ∀ i t, 0 < E i t) (hmono : ∀ i, Monotone (E i)) (hν : ∀ i, -1 < ν i)
+    (hd : ∀ i, (d - 1 : ℝ) * ν i < 1) (t : ℝ) :
+    (growingMesh φ E ν Y hφ hE hmono hν hd).now t =
+      mesh φ (fun i => E i t) ν Y hφ (fun i => hE i t) hν hd := rfl
+
 /-- The strain at the time `z` that is not the elastic strain of the stiffness at `t`. The strain
 that is seen is `Y i (u z)`, and the mismatch strain `m` is the thermal one, for example. -/
 def GrowingSolid.rest (A : GrowingSolid ι U V) (m : ι → ℝ → V) (u : ℝ → U) (σ : ι → ℝ → V)

@@ -17,8 +17,9 @@ def test_no_course_of_the_change_and_no_metal_in_the_bands_passes_the_bound(stra
     slices = (4, 8)
     strip = Strip(Course(0.0), 120.0, straight, slices=slices, scatter=BANDS)
     most = every_course(strip, LIFE, strip.face()).bound
-    found = []
-    for formed, begins in ((300.0, 0.0), (30000.0, 0.0), (LIFE, 0.0), (1000.0, 100000.0)):
+    rng, found = np.random.default_rng(6), []
+    drawn = [(LIFE ** rng.uniform(0.3, 1), LIFE * rng.uniform(0, 0.8)) for _ in range(6)]
+    for formed, begins in ((300.0, 0.0), (LIFE, 0.0), *drawn):
         course = Course(formed, begins=begins)
         grown = Strip(course, 120.0, straight, slices=slices, scatter=BANDS)
         question = grown.question(hours_of(course, LIFE, 12, 10), grown.face())
@@ -39,3 +40,13 @@ def test_the_bound_is_no_less_than_the_fastest_plain_metal_allows():
     strip = Strip(Course(0.0), 100.0, slices=(4, 8), scatter=BANDS)
     least = BANDS[0] * homogeneous_rate(100.0) * LIFE / LAYER_DUCTILITY
     assert every_course(strip, LIFE, strip.face()).bound > least
+
+
+def test_the_bound_is_exact_for_the_mean_damage_of_a_straight_wall():
+    """`steady_bar`: with the mean over the whole wall every slice is a bar under the dead load,
+    and the bound is the damage of the fastest metal itself."""
+    strip = Strip(Course(0.0), 120.0, slices=(4, 8), scatter=BANDS)
+    fastest = BANDS[0] * homogeneous_rate(120.0) * LIFE / LAYER_DUCTILITY
+    found = every_course(strip, LIFE, np.ones(len(strip.below))).bound
+    assert found == pytest.approx(fastest, rel=1e-4)
+    assert found >= fastest * (1 - 1e-9)

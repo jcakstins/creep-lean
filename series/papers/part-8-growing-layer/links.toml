@@ -1,0 +1,501 @@
+# What stands behind the mathematics of this paper apart from the Lean statements of its numbered
+# results. The keys are explained in series/tools/links.py, which checks this file and writes links.md.
+
+[[result]]
+id = "loop"
+what = "The work of the loop in the total form"
+algebra = ["stiffness.py: total form: work put in = -(E2 - E) x^2 / 2"]
+
+[[result]]
+id = "growth"
+what = "The growth of the stiffness adds nothing to the energy between two runs"
+algebra = [
+    "stiffness.py: (x S x / 2)' = x S x' + x S' x / 2",
+    "stiffness.py: (x S x / 2 - k P(v))' = -x d + x S' x / 2",
+    "stiffness.py: Hooke: E (S a : a) = (1 + nu) |dev a|^2 + (1 - 2 nu) (tr a)^2 / 3, without E",
+]
+test = ["test_growing.py: test_the_energy_between_two_histories_never_grows"]
+
+[[result]]
+id = "forget"
+what = "Two histories under the same loads never move apart"
+test = ["test_growing.py: test_the_energy_between_two_histories_never_grows"]
+
+[[result]]
+id = "damage"
+what = "One run bounds the creep damage of every metal in the band"
+test = [
+    "test_growing.py: test_no_material_in_the_band_passes_the_bound",
+    "test_growing.py: test_no_metal_in_the_band_passes_the_bound_for_a_wall_that_yields",
+    "test_solid.py: test_no_metal_in_the_band_passes_the_bound_for_a_solid_that_yields",
+]
+study = ["known course"]
+
+[[result]]
+id = "displacement"
+what = "One run bounds the displacement under the load"
+algebra = [
+    "stiffness.py: W(x) = k^2 P(u_1) / 2 + W(x - k sigma_1) for every x that balances k P",
+]
+test = ["test_growing.py: test_no_metal_in_the_band_moves_the_load_further_than_the_bound"]
+
+[[result]]
+id = "locked-in"
+what = "The creep work of a stress without load"
+test = ["test_growing.py: test_a_stress_without_load_spends_only_what_it_stored"]
+
+[[result]]
+id = "course"
+what = "A run is a run for another course of the stiffness, with another creep strain"
+algebra = ["stiffness.py: S2 sigma' + c' = S sigma' + (c' + (S2 - S) sigma')"]
+
+[[result]]
+id = "every-course"
+what = "One steady state bounds the damage for every course, and it can be exact"
+algebra = [
+    "steady_state.py: f = k A P^n / delta at s = P",
+    "steady_state.py: T f / k = T A P^n / delta",
+]
+test = [
+    "test_steady.py: test_no_course_of_the_change_and_no_metal_in_the_bands_passes_the_bound",
+    "test_steady.py: test_the_bound_is_exact_for_the_mean_damage_of_a_straight_wall",
+    "test_steady.py: test_the_bound_is_no_less_than_the_fastest_plain_metal_allows",
+]
+study = ["any course"]
+
+[[result]]
+id = "stress"
+what = "The stress of a layer that forms under load stays between P and s"
+test = ["test_tension.py: test_a_layer_of_one_stress_stays_between_its_two_limits_and_lags_behind"]
+
+[[result]]
+id = "lag"
+what = "How far the layer lags the section, and that both creep less than the plain metal"
+test = ["test_tension.py: test_a_layer_of_one_stress_stays_between_its_two_limits_and_lags_behind"]
+
+[[result]]
+id = "usual"
+what = "The usual assessment is safe: for a layer that forms, for the fastest metal, for a layer that was there"
+test = [
+    "test_tension.py: test_a_layer_of_one_stress_stays_between_its_two_limits_and_lags_behind",
+    "test_tension.py: test_no_layer_creeps_more_than_the_fastest_metal_would_without_it",
+    "test_tension.py: test_a_layer_that_was_there_before_the_load_creeps_no_more_than_the_plain_metal",
+]
+
+[[result]]
+id = "before"
+what = "What it costs if the layer was there before the load, with a metal that creeps or flows again"
+test = [
+    "test_growing.py: test_over_the_whole_life_the_later_layer_has_less_stress",
+    "test_bars.py: test_the_metal_that_flows_again_adds_no_more_than_it_had_still_to_flow",
+    "test_bars.py: test_plastic_flow_can_take_the_layer_past_the_bound_for_a_metal_that_only_creeps",
+]
+study = ["bars above yield"]
+
+[[result]]
+id = "inwards"
+what = "The face of a layer that grows inwards creeps least"
+algebra = ["layer.py: sigma_j - sigma_l = E (c_l - c_j)"]
+test = ["test_tension.py: test_the_face_of_a_layer_that_grows_inwards_creeps_least"]
+
+[[equation]]
+id = "eq:rate"
+what = "The elastic law in rates"
+given = "assumption: new stiffness forms free of stress"
+lean = ["GrowingSolid.IsRun"]
+test = ["test_growing.py: test_the_stress_agrees_with_an_implicit_solver"]
+
+[[equation]]
+id = "eq:total"
+what = "The usual elastic law with the modulus of the instant"
+given = "definition: the law of a finite element program with a modulus that depends on a field [@calculix; @abaqus2016]"
+test = [
+    "test_growing.py: test_new_stiffness_takes_up_stress_only_in_the_total_form",
+    "test_held.py: test_calculix_multiplies_the_new_modulus_by_the_whole_elastic_strain",
+]
+
+[[equation]]
+id = "eq:formation"
+what = "The formation strain turns the total form into the rate form"
+algebra = ["stiffness.py: eps = S sigma + c + f, f' = -S' sigma  gives  S sigma' + c' = eps'"]
+test = ["test_held.py: test_the_formation_strain_keeps_the_stress_in_calculix"]
+
+[[equation]]
+id = "eq:weak"
+what = "Equilibrium as the work of the stress on every movement"
+given = "definition: the weak form of equilibrium, derived in Part VII"
+lean = ["GrowingSolid.IsRun"]
+
+[[equation]]
+id = "eq:energy"
+what = "The energy of the difference of two stresses"
+given = "definition: elastic energy with the compliance of the instant"
+lean = ["GrowingSolid.now", "Solid.energy"]
+
+[[equation]]
+id = "dif / (dif t) (1/2 x : S : x) = x : S : dot(x)"
+what = "The rate of the energy when stress and stiffness change"
+algebra = ["stiffness.py: (x S x / 2)' = x S x' + x S' x / 2"]
+lean = ["GrowingSolid.energy_growth_le"]
+
+[[equation]]
+id = "eq:damage"
+what = "The mean creep damage of a region by ductility exhaustion"
+given = "definition: creep rate over ductility, summed over time and averaged over the region"
+lean = ["ductilityExhaustion_le"]
+test = ["test_tube.py: test_the_harm_is_a_mean_over_the_layer_at_the_flank"]
+
+[[equation]]
+id = "eq:gap"
+what = "The gap between the trial and the band"
+given = "definition: the largest value of the bracket over the band"
+lean = ["HarmGapLE", "harmGapLE_of_ductility"]
+
+[[equation]]
+id = "eq:section"
+what = "Equilibrium of the section, and one strain for the layer and the metal"
+given = "definition: two bars in parallel, with the elastic law in rates"
+lean = ["IsLayered"]
+algebra = ["layer.py: (1 - phi) sigma_B + phi sigma_L = P"]
+
+[[equation]]
+id = "eq:layer-stress"
+what = "The stress rate of the layer"
+lean = ["IsLayered.gain", "IsLayered.compliance_pos"]
+algebra = ["layer.py: sigma_L' = (r_B - r_L) / K"]
+
+[[equation]]
+id = "integral_0^t kappa thin dot(sigma)_L dif t ="
+what = "What the section gains on the layer, by parts"
+lean = ["IsLayered.lag"]
+algebra = [
+    "layer.py: (kappa (sigma_L - P))' - kappa' (sigma_L - P) = kappa sigma_L'",
+    "layer.py: e - r_L = sigma_L' / E_L, with e from the metal",
+]
+
+[[equation]]
+id = "s (1/E_B - 1/E_L) ,"
+what = "The bound on the extra creep strain after a load that stays elastic"
+lean = ["IsLayered.whole_life", "excess_of_elastic_start"]
+algebra = [
+    "layer.py: K (sigma_L(0) - P) + (1 / E_B - 1 / E_L) (s - P) = s (1 / E_B - 1 / E_L)",
+]
+test = ["test_bars.py: test_below_the_yield_stress_the_bars_start_with_one_elastic_strain"]
+
+[[equation]]
+id = "eq:thin"
+what = "The stress and the creep strain of a thin layer, without units"
+algebra = [
+    "layer.py: dy/dx = E_L / E_B (1 - y^n / S)",
+    "layer.py: d/dx [x - (y - y_0) E_B / E_L] = y^n / S",
+]
+test = ["test_thin.py: test_a_wall_with_a_very_thin_layer_follows_the_limit"]
+
+[[equation]]
+id = "eq:left"
+what = "The stress left in the layer when the load is taken off"
+algebra = [
+    "layer.py: left in the layer: P - sigma_L(0) = -(1 - phi) (E_L - E_B) P / (phi E_L + (1 - phi) E_B)",
+]
+test = ["test_growing.py: test_the_stress_left_without_load_is_that_of_the_formula"]
+
+[[equation]]
+id = "r_B - r_L = dot(sigma)_L (1/E_L"
+what = "The derivation of the stress rate of the layer"
+lean = ["IsLayered.gain"]
+algebra = ["layer.py: sigma_L' = (r_B - r_L) / K"]
+
+[[equation]]
+id = "K (sigma'_L (0) - P) ="
+what = "The elastic strain that goes with the extra stress of a layer that was there before the load"
+lean = ["excess_of_elastic_start"]
+algebra = ["layer.py: K (sigma_L(0) - P) = P / E_B - P / E_L"]
+
+[[equation]]
+id = "(dif y) / (dif x) = (E_L (A P^n"
+what = "The derivation of the equation of a thin layer"
+algebra = ["layer.py: dy/dx = E_L / E_B (1 - y^n / S)"]
+
+[[equation]]
+id = "eq:bar-bracket"
+what = "The bracket of the gap for a bar under a dead load"
+algebra = ["steady_state.py: f = y (P + P / n - s)"]
+lean = ["steady_bar"]
+
+[[equation]]
+id = "eq:bar-slope"
+what = "The slope of the bracket at the fastest rate, which changes its sign once"
+algebra = ["steady_state.py: d/ds [A s^n (P + P / n - s)] = (n + 1) A s^(n-1) (P - s)"]
+lean = ["steady_bar", "rpow_mul_le_one"]
+
+[[claim]]
+what = "With a constant modulus the rate form and the total form are the same"
+lean = ["GrowingSolid.IsRun.of_solid"]
+test = ["test_growing.py: test_a_body_that_does_not_change_is_one_of_part_seven"]
+
+[[claim]]
+what = "In the rate form the bar of the loop keeps the strain (1 - E / E') x and the work E x^2 (1 - E / E') / 2"
+algebra = [
+    "stiffness.py: rate form: the strain left is (1 - E / E2) x",
+    "stiffness.py: rate form: work put in = E x^2 / 2 (1 - E / E2), which is not negative",
+]
+
+[[claim]]
+what = "In one step under the stress sigma the formation strain is sigma (1 / E - 1 / E')"
+algebra = ["stiffness.py: eps = S sigma + c + f, f' = -S' sigma  gives  S sigma' + c' = eps'"]
+test = ["test_held.py: test_the_formation_strain_keeps_the_stress_in_calculix"]
+study = ["held cube"]
+
+[[claim]]
+what = "The total form is right for heating and the rate form for new solid matter"
+given = "known: Bažant 1979 [@bazant1979]"
+
+[[claim]]
+what = "The stiffness of a finite element model grows if the modulus of each point grows and Poisson's ratio stays"
+lean = ["hooke_antitone", "growingMesh", "growingMesh_now"]
+algebra = [
+    "stiffness.py: Hooke: E (S a : a) = (1 + nu) |dev a|^2 + (1 - 2 nu) (tr a)^2 / 3, without E",
+]
+
+[[claim]]
+what = "A stiffness that grows in steps: from each instant on, compare with the compliance held"
+lean = ["sub_le_integral_of_companion", "GrowingSolid.energy_growth_le"]
+
+[[claim]]
+what = "The flow of von Mises at one yield stress meets the condition on the creep law, so two histories with it do not move apart"
+lean = ["IsGrowingFlow.inner_nonneg", "GrowingSolid.IsRun.energy_le"]
+test = ["test_growing.py: test_the_energy_between_two_histories_never_grows"]
+
+[[claim]]
+what = "The plastic flow of the truth only helps, and that of the trial costs at most z"
+lean = ["IsGrowingFlow.helps", "IsGrowingFlow.cost"]
+
+[[claim]]
+what = "Without hardening the gap is needed only up to the largest yield stress"
+lean = ["ductilityExhaustion_le_of_perfect", "Example.perfect_applies"]
+test = [
+    "test_growing.py: test_no_metal_in_the_band_passes_the_bound_for_a_wall_that_yields",
+    "test_solid.py: test_no_metal_in_the_band_passes_the_bound_for_a_solid_that_yields",
+]
+
+[[claim]]
+what = "A steady stress is a run for every course of the compliance"
+lean = ["GrowingSolid.isRun_steady"]
+
+[[claim]]
+what = "The layer gains stress when it creeps more slowly than the metal, and only then"
+lean = ["IsLayered.gain", "IsLayered.compliance_pos"]
+
+[[claim]]
+what = "A layer that is there before an elastic load starts at E_L P / (phi E_L + (1 - phi) E_B), and takes that share of an added load"
+algebra = [
+    "layer.py: one elastic strain: sigma_L(0) = E_L P / (phi E_L + (1 - phi) E_B)",
+]
+test = ["test_bars.py: test_below_the_yield_stress_the_bars_start_with_one_elastic_strain"]
+
+[[claim]]
+what = "The stress of steady creep meets the conditions on s if the creep rate of the finished layer does not fall with stress"
+lean = ["steady_stress"]
+
+[[claim]]
+what = "The metal beside the layer carries at most P, and flows plastically no further than a first load up to P"
+lean = ["IsLayered.whole_life_of_yield", "IsLayered.whole_life_of_flow"]
+algebra = ["layer.py: eps_p(P) - eps_p(sigma_B) = phi (sigma_L - P) / ((1 - phi) H)"]
+test = ["test_bars.py: test_the_metal_that_flows_again_adds_no_more_than_it_had_still_to_flow"]
+
+[[claim]]
+what = "If the change takes most of the life, the later layer can creep more: before it changes it creeps as plain metal, and a finished layer creeps no more than that"
+lean = ["IsLayered.finished_creep_le_plain"]
+test = ["test_growing.py: test_over_the_whole_life_the_later_layer_has_less_stress"]
+
+[[claim]]
+what = "At first the two thin layers creep at rates whose ratio is (E_L / E_B)^n"
+algebra = ["layer.py: the ratio of the two rates at the start is (E_L / E_B)^n"]
+test = ["test_thin.py: test_the_layer_first_creeps_at_the_rate_of_its_first_stress"]
+
+[[claim]]
+what = "In the end both thin layers have the stress P s_c^(1/n), and their creep strains differ by P (1 / E_B - 1 / E_L)"
+algebra = [
+    "layer.py: y^n / S = 1 at y = S^(1/n)",
+    "layer.py: the two creep strains then differ by P / E_B - P / E_L",
+]
+test = ["test_thin.py: test_in_the_end_the_two_layers_differ_by_the_difference_of_two_elastic_strains"]
+study = ["thin layer"]
+
+[[claim]]
+what = "No fibre of a section in tension goes into compression"
+lean = ["no_compression"]
+test = ["test_tension.py: test_the_face_of_a_layer_that_grows_inwards_creeps_least"]
+
+[[claim]]
+what = "The modulus does nothing if it grows after the load"
+lean = ["IsLayered.gain"]
+study = ["one property at a time"]
+
+[[claim]]
+what = "Taking the load off and bringing it back without creep brings back the stress that was there"
+given = "known: the elastic answer is linear in the load"
+study = ["dwells"]
+
+[[claim]]
+what = "A bar above the yield stress: the layer that was there before starts at its own yield stress and creeps far more"
+study = ["bars above yield"]
+test = [
+    "test_bars.py: test_plastic_flow_can_take_the_layer_past_the_bound_for_a_metal_that_only_creeps",
+]
+
+[[claim]]
+what = "Each theorem with conditions is applied to a case that is written out"
+lean = [
+    "Example.lag_applies",
+    "Example.yield_applies",
+    "Example.slowest_fibre_applies",
+    "Example.ductility_applies",
+    "Example.displacement_of_yield_applies",
+    "Example.steady_yield_applies",
+]
+
+[[claim]]
+what = "A swelling of 0.01 % changes the stress of a thin layer that is held in one direction by the modulus times it"
+given = "known: Hooke's law for a bar whose strain is held"
+
+[[claim]]
+what = "The creep law, the moduli, the yield stresses and the ductilities of Type 316H steel"
+given = "data: the author's thesis [@cakstins2020]"
+
+[[code]]
+id = "growing.Growing.forward"
+what = "A run in the rate form, or in the total form"
+test = [
+    "test_growing.py: test_the_stress_agrees_with_an_implicit_solver",
+    "test_growing.py: test_a_body_that_does_not_change_is_one_of_part_seven",
+    "test_growing.py: test_new_stiffness_takes_up_stress_only_in_the_total_form",
+]
+
+[[code]]
+id = "growing.Growing.bound"
+what = "The right side of the bound on the damage, for any trial"
+lean = ["ductilityExhaustion_le", "ductilityExhaustion_le_of_perfect"]
+test = [
+    "test_growing.py: test_a_body_that_does_not_change_is_one_of_part_seven",
+    "test_growing.py: test_no_material_in_the_band_passes_the_bound",
+    "test_growing.py: test_no_metal_in_the_band_passes_the_bound_for_a_wall_that_yields",
+]
+
+[[code]]
+id = "growing.Growing._bound"
+what = "The same with its slopes, for the search"
+test = ["test_growing.py: test_the_slopes_of_the_bound_agree_with_differences"]
+
+[[code]]
+id = "growing.Growing.recipe"
+what = "The first trial: a run and a multiple of its backward run"
+test = [
+    "test_growing.py: test_a_body_that_does_not_change_is_one_of_part_seven",
+    "test_solid.py: test_no_metal_in_the_band_passes_the_bound_for_a_solid_that_yields",
+]
+
+[[code]]
+id = "growing.Growing.value"
+what = "The damage of a run"
+test = ["test_growing.py: test_a_body_that_does_not_change_is_one_of_part_seven"]
+
+[[code]]
+id = "steady.every_course"
+what = "The bound from one steady state"
+lean = ["GrowingSolid.harm_le_of_steady", "ductilityExhaustion_le_of_steady"]
+test = [
+    "test_steady.py: test_the_steady_stress_balances_the_load",
+    "test_steady.py: test_the_bound_is_exact_for_the_mean_damage_of_a_straight_wall",
+    "test_steady.py: test_no_course_of_the_change_and_no_metal_in_the_bands_passes_the_bound",
+]
+
+[[code]]
+id = "layer.scatter_of"
+what = "The scatter of the creep rate while the metal changes, whose fastest rate stays that of the fastest metal"
+test = ["test_tension.py: test_no_layer_creeps_more_than_the_fastest_metal_would_without_it"]
+
+[[code]]
+id = "layer.Course.state"
+what = "The properties at each depth and time"
+test = ["test_tube.py: test_the_tube_begins_as_one_metal_and_ends_with_the_finished_layer"]
+
+[[code]]
+id = "thin.stress"
+what = "The stress of a thin layer"
+test = ["test_thin.py: test_a_wall_with_a_very_thin_layer_follows_the_limit"]
+
+[[code]]
+id = "thin.creep"
+what = "The creep strain of a thin layer"
+test = [
+    "test_thin.py: test_the_layer_first_creeps_at_the_rate_of_its_first_stress",
+    "test_thin.py: test_in_the_end_the_two_layers_differ_by_the_difference_of_two_elastic_strains",
+]
+
+[[code]]
+id = "thin.steady_stress"
+what = "The stress of steady creep over the mean stress, s_c^(1/n)"
+algebra = ["layer.py: y^n / S = 1 at y = S^(1/n)"]
+test = ["test_thin.py: test_in_the_end_the_two_layers_differ_by_the_difference_of_two_elastic_strains"]
+
+[[code]]
+id = "bars.Bars.run"
+what = "A bar with a layer whose metal creeps and flows plastically"
+test = ["test_bars.py: test_the_metal_stays_on_its_hardening_line_while_it_flows"]
+
+[[code]]
+id = "bars.Bars.start"
+what = "The stress of the layer when the load has come, elastic or not"
+test = [
+    "test_bars.py: test_below_the_yield_stress_the_bars_start_with_one_elastic_strain",
+    "test_bars.py: test_the_metal_stays_on_its_hardening_line_while_it_flows",
+]
+
+[[code]]
+id = "bars.Bars.elastic"
+what = "The bound on the extra creep strain for a metal that only creeps"
+lean = ["IsLayered.whole_life"]
+test = ["test_bars.py: test_below_the_yield_stress_the_bars_start_with_one_elastic_strain"]
+
+[[code]]
+id = "bars.Bars.still_to_flow"
+what = "What a metal that flows again adds to it"
+lean = ["IsLayered.whole_life_of_yield"]
+test = ["test_bars.py: test_the_metal_that_flows_again_adds_no_more_than_it_had_still_to_flow"]
+
+[[code]]
+id = "solid.Stage.relax"
+what = "The stress that a strain leaves in a body with the modulus of the instant"
+test = ["test_solid.py: test_the_modulus_of_the_instant_gives_the_answer_of_a_solid_with_that_modulus"]
+
+[[code]]
+id = "solid.Stage.displacements"
+what = "The displacements under a load with the modulus of the instant"
+test = ["test_solid.py: test_a_bar_stretches_by_the_stress_over_the_modulus_of_the_instant"]
+
+[[code]]
+id = "tube.Tube.below"
+what = "The depth of each point of the tube below the outer surface"
+test = ["test_tube.py: test_the_depth_of_a_point_is_measured_from_the_outer_surface"]
+
+[[code]]
+id = "tube.Tube.question"
+what = "The question for the tube: its loads, properties and the region"
+test = [
+    "test_tube.py: test_the_harm_is_a_mean_over_the_layer_at_the_flank",
+    "test_tube.py: test_the_tube_begins_as_one_metal_and_ends_with_the_finished_layer",
+]
+
+[[code]]
+id = "tube.Tube.stress_at_flank"
+what = "The mean stress of von Mises at the flank"
+test = ["test_tube.py: test_the_stress_at_the_flank_is_that_of_von_mises_in_mpa"]
+
+[[code]]
+id = "held.stresses"
+what = "A cube in CalculiX whose modulus grows while it is held"
+test = [
+    "test_held.py: test_calculix_multiplies_the_new_modulus_by_the_whole_elastic_strain",
+    "test_held.py: test_the_formation_strain_keeps_the_stress_in_calculix",
+]

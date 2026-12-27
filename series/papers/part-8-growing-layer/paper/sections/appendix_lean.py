@@ -16,6 +16,10 @@ def section(paper: Context) -> list:
             "authoritative ones.",
         ),
         text(
+            "Integrals are over quantities that can be integrated, and a stress or strain has a",
+            "rate from the right at every time. The text does not repeat such conditions.",
+        ),
+        text(
             "Mathlib [@mathlib2020] supplies the analysis. The notions of this paper were defined",
             "for it: a finite element model whose stiffness changes with time, a run of it in the",
             "rate form, and a section of two metals. They build on the definitions of Part VII:",

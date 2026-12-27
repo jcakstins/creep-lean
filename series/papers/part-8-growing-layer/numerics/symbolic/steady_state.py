@@ -1,14 +1,11 @@
-"""Computer algebra for a bar under a dead load P whose metal changes (statement W9 in
+"""Computer algebra for a bar under a dead load P whose metal changes (`steady_bar` in
 `lean/Part8/GrowingMetal.lean`).
 
-Model. The bar may creep at any rate up to y = A x^n at the stress x. The harm is y / delta. The
-steady trial has the stress P, the only one that balances the load, and the creep rate r. Its gap is
-the largest value of
+Model. At the stress s the metal creeps along the stress, at any rate up to A s^n. The harm is the
+rate over delta. The steady trial has the stress P, the only one that balances the load, and does
+not creep. Its extra load is k = P delta / n. For a rate y at the stress s the bracket of the gap is
 
-    f(x) = (P - x) (A x^n - r) + k A x^n / delta,
-
-and the bound on the damage after the time T is T f / k. The energy of the start is zero, because
-the bar carries P from the start.
+    f = (P - s) y + k y / delta.
 
 Each step ends in an assertion that an expression simplifies to zero.
 
@@ -17,9 +14,9 @@ Run from numerics/:   uv run python symbolic/steady_state.py
 
 import sympy as sp
 
-A, P, n, k, delta, x, T = sp.symbols("A P n k delta x T", positive=True)
-r = sp.symbols("r", real=True)
-f = (P - x) * (A * x**n - r) + k * A * x**n / delta
+A, P, n, delta, s, y, T = sp.symbols("A P n delta s y T", positive=True)
+k = P * delta / n
+bracket = (P - s) * y + k * y / delta
 
 
 def is_zero(expression: sp.Expr) -> bool:
@@ -32,23 +29,19 @@ def step(title: str, holds: bool) -> None:
         raise SystemExit(1)
 
 
-# 1. The trial rate that puts the largest value at the stress that the bar has.
-best = sp.solve(sp.diff(f, x).subs(x, P), r)[0]
-step("r = A P^n - k n A P^(n-1) / delta", is_zero(best - (A * P**n - k * n * A * P**n / P / delta)))
+# 1. The bracket is linear in the rate, so its largest value is at the fast edge or at no rate.
+step("f = y (P + P / n - s)", is_zero(bracket - y * (P + P / n - s)))
 
-# 2. There the bound is the damage of the fastest metal itself.
-step("T f(P) / k = T A P^n / delta", is_zero(T * f.subs(x, P) / k - T * A * P**n / delta))
-
-# 3. It is a largest value while the extra load is small: k < 2 P delta / (n - 1).
-curve = sp.diff(f, x, 2).subs(x, P)
+# 2. On the fast edge it has one top, at the stress P that the bar has: its slope is positive for
+#    s < P and negative for s > P.
+edge = bracket.subs(y, A * s**n)
 step(
-    "f''(P) = -n A P^(n-1) (2 - k (n - 1) / (P delta))",
-    is_zero(curve + n * A * P**n / P * (2 - k * (n - 1) / (P * delta))),
+    "d/ds [A s^n (P + P / n - s)] = (n + 1) A s^(n-1) (P - s)",
+    is_zero(sp.diff(edge, s) - (n + 1) * A * s ** (n - 1) * (P - s)),
 )
 
-# 4. For a linear law it is the largest value of all, for every k.
-linear = f.subs(n, 1).subs(r, best.subs(n, 1))
-gap = linear.subs(x, P) - linear
-step("n = 1: f(P) - f(x) = A (x - P)^2", is_zero(gap - A * (x - P) ** 2))
+# 3. There the bound is the damage of the fastest metal itself.
+step("f = k A P^n / delta at s = P", is_zero(edge.subs(s, P) - k * A * P**n / delta))
+step("T f / k = T A P^n / delta", is_zero(T * edge.subs(s, P) / k - T * A * P**n / delta))
 
 print("all steps hold")

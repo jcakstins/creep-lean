@@ -4,9 +4,12 @@ from __future__ import annotations
 
 from paperkit import Context, bullets, text
 
+from facts import facts
+
 
 def section(paper: Context) -> list:
     n = paper.numbered
+    f = facts(paper)
     return [
         "## Limits {#sec:limits}",
         bullets(
@@ -15,14 +18,17 @@ def section(paper: Context) -> list:
             "layer. @sec:test says how it could be.",
             "**Swelling is left out of the numbers.** Carbon takes up room, so the layer wants to "
             "grow and is pressed by the metal below. This lowers the tension in the layer. The "
-            "theorems of @sec:bounds allow for it, if truth and trial have the same swelling. "
-            "Those of @sec:layer and the numbers do not. A swelling of 0.01 % alone would change "
-            "the stress of a thin layer by about 20 MPa.",
+            f"theorems of @sec:bounds allow for it, if truth and trial have the same swelling. "
+            f"{n.name('locked-in')} and {n.name('every-course')} need a swelling that no longer "
+            "changes, because a layer that swells while it forms puts energy in. The theorems of "
+            "@sec:layer and the numbers leave it out. A swelling of 0.01 % alone would change the "
+            f"stress of a thin layer that is held in one direction by about {f.swelling:.0f} MPa.",
             f"**The sharper results are for steady tension.** {n.name('stress')} to "
-            f"{n.name('inwards')} are for a section that stays straight under a steady load, with "
-            "creep rates that depend on the stress and the time but not on the past. "
-            f"{n.name('inwards')} needs one modulus for all fibres. The tube shows the same "
-            "behaviour, but there it is computed and not proved.",
+            f"{n.name('inwards')} are for a section that stays straight under a steady load. The "
+            "creep rate of the metal below the layer depends on its stress alone, so the faster "
+            "creep of a new metal is left out. That of the layer may also change with time. "
+            f"{n.name('inwards')} needs one modulus for all fibres, which stays the same. The tube "
+            "shows the same behaviour, but there it is computed and not proved.",
             f"**One steady state for every course.** {n.name('every-course')} needs a stress that "
             "stays the same and a strain rate that a movement can produce. The trials that we "
             "computed are for walls. In a solid part the creep strain keeps its volume, which "

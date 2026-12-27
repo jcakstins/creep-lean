@@ -82,18 +82,46 @@ def properties():
             "Divides the creep rate of the instant",
         ),
     ]
+    size, power = f"{c.homogeneous_rate(1.0):.3e}".split("e")
     return _table(
         rows,
         ("Property", "Metal", "Layer", "How the change is treated"),
         "Type 316H steel at 550 °C before and after carburisation. All values from the author's "
         f"thesis [@cakstins2020]. The metal creeps at $A sigma^n$ with $n = {c.EXPONENT}$ and "
-        f"$A = 3.195 dot 10^(-31)$ per hour for $sigma$ in MPa.",
+        f"$A = {size} dot 10^({int(power)})$ per hour for $sigma$ in MPa.",
         "tbl:properties",
     )
 
 
 def _damage(value: float) -> str:
     return sig(value, 2)
+
+
+def bars(f: Facts):
+    rows = [
+        (
+            thousands(row["hardening"]),
+            f"{row['creeps more by, %']:.2f}",
+            f"{row['bound for a metal that only creeps, %']:.2f}",
+            f"{row['still to flow, %']:.2f}",
+        )
+        for row in f.results["bars above yield"]
+    ]
+    return _table(
+        rows,
+        (
+            "Hardening (MPa)",
+            "Creeps more by (%)",
+            "Bound for a metal that only creeps (%)",
+            "Added for the plastic flow (%)",
+        ),
+        "How much more a layer creeps in 250 000 hours if it is there before the load than if it "
+        f"forms at once after it, in a bar under {f.results['bars above yield'][0]['tension']:.0f} "
+        "MPa. The bound is the sum of the last two columns. The yield stress of the metal rises "
+        "by the first column for each unit of plastic strain. The thesis gives no hardening, so "
+        "these values are our choice.",
+        "tbl:bars",
+    )
 
 
 def walls(f: Facts):
@@ -191,8 +219,8 @@ def bounds(f: Facts):
         rows,
         ("Part", "Layer forms", "Usual creep rates", "Worst found", "Proved bound"),
         "The creep damage of the layer after 250 000 hours when the creep rates are open: within a "
-        f"factor of {c.SCATTER:.0f} for the metal and of {c.OPEN:.0f} for the layer. Every metal "
-        "in these bands is damaged less than the bound.",
+        f"factor of {c.SCATTER:.0f} for the metal and of {c.OPEN:.0f} for the finished layer. "
+        "Every metal in these bands is damaged less than the bound.",
         "tbl:bounds",
     )
 
@@ -220,7 +248,8 @@ def use(n, f: Facts):
         (
             "Service, and the layer forms in service",
             "The creep strain of the plain metal over the least ductility of the layer",
-            f"Safe in tension under a steady load ({n.name('usual')})",
+            "Safe in tension under a steady load, if the layer creeps no faster than the metal "
+            f"({n.name('usual')})",
         ),
         (
             "The same, but the geometry or the loads are not simple",
@@ -238,13 +267,15 @@ def use(n, f: Facts):
         (
             "A test bar that was carburised first",
             "The layer there before the load",
-            f"Its layer carries more stress than that of a part in service at the same load "
+            f"Its layer never has less stress than that of a part in service at the same load "
             f"({n.name('before')})",
         ),
         (
             "A higher load than ever before, once the layer is there",
             "The added load as for a layer that was there before",
-            "The layer takes $E_L \\/ E_B$ times the added stress",
+            "While the metal does not yield, the layer takes "
+            "$E_L \\/ (phi E_L + (1 - phi) E_B)$ times the added stress, for a thin layer $E_L "
+            "\\/ E_B$ times",
         ),
     ]
     return _table(

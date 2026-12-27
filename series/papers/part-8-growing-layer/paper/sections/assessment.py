@@ -15,6 +15,11 @@ def section(paper: Context) -> list:
     f = facts(paper)
     under = f.face(120.0, STRAIGHT, FORMED)["stress of the face without load"]
     before = f.face(120.0, STRAIGHT, 0.0)["stress of the face without load"]
+    off = next(
+        row["load off"][0]
+        for row in f.results["dwells"]
+        if (row["formed"], row["dwells"]) == (FORMED, 10)
+    )
     fraction = 0.25 / 3.0
     share = (1 - fraction) * (STIFFER - 1) / (fraction * STIFFER + 1 - fraction)
     return [
@@ -33,29 +38,32 @@ def section(paper: Context) -> list:
         ),
         text(
             f"The first is the right side of {n.name('usual')}. *For a layer that forms in service",
-            "under a steady tension it is proved to be safe.* It needs no data for the creep of",
-            "the layer, and these data are the weakest: one test. The second is safe or not",
-            "depending on what is put in. If the layer is there from the start of the",
-            "calculation, the result is that of a bar that was carburised first. In our runs that",
-            "was more damage than in service.",
+            "under a steady tension it is proved to be safe*, as long as the layer creeps no",
+            "faster than the metal. It needs no other data for the creep of the layer, and these",
+            "data are the weakest: one test. The second is safe or not depending on what is put",
+            "in. If the layer is there from the start of the calculation, the result is that of a",
+            "bar that was carburised first. In our runs that was more damage than in service.",
         ),
         tables.use(n, f),
         "### The order in tests and in service",
         text(
             "Creep tests of carburised steel are made on bars that were carburised first. By",
-            f"{n.name('before')} their layer has more stress at all times than one that forms",
-            "under the same load. If the bar is loaded above the yield stress of the metal, the",
-            "difference is larger still (@sec:thin). *So these tests are a hard case for the",
-            "layer.* A part whose layer formed in service should not be expected to crack as they",
-            "do at the same stress and time. It starts its life at the stress that the metal had,",
-            "and climbs to that of a hard layer only as the metal below creeps. In 250 000 hours",
-            "at the stresses of @tbl:walls the metal creeps too little to bring it there.",
+            f"{n.name('before')} their layer never has less stress than one that forms under the",
+            "same load. If the bar is loaded above the yield stress of the metal, its",
+            "layer can also creep much more, because the metal flows (@tbl:bars). *So these tests",
+            "are a hard case for the layer.* A part whose layer formed in service should not be",
+            "expected to crack as they do at the same stress and time. It starts its life at the",
+            "stress that the metal had, and climbs to that of a hard layer only as the metal below",
+            "creeps. In 250 000 hours at the stresses of @tbl:walls the metal creeps too little to",
+            "bring it there.",
         ),
         text(
             "This does not make the layer harmless. A part in service that is loaded *higher* than",
-            "ever before meets the added load with its layer in place, and the layer takes",
-            "$E_L \\/ E_B$ times the added stress. The metal has also become brittle, and that",
-            "does not depend on the order.",
+            "ever before meets the added load with its layer in place. While the metal does not",
+            "yield, the layer takes $E_L \\/ (phi E_L + (1 - phi) E_B)$ times the added stress.",
+            f"This is {STIFFER / (fraction * STIFFER + 1 - fraction):.2f} times for the wall of",
+            f"@sec:wall and {STIFFER:.2f} times for a thin layer. The metal has also become",
+            "brittle, and that does not depend on the order.",
         ),
         "### The author's thesis",
         text(
@@ -63,9 +71,9 @@ def section(paper: Context) -> list:
             "program, in which the modulus and the other properties depended on a field",
             "[@cakstins2020]. It found that such a layer creeps less than one that was there",
             "before the load, and proposed to load test bars before they are carburised.",
-            f"{n.name('lag')} and {n.name('before')} support this for a layer in tension, whatever",
-            "the creep law: the later layer creeps no more than plain metal and always has less",
-            "stress.",
+            f"{n.name('lag')} and {n.name('before')} support this for a layer in tension and every",
+            "creep law that does not fall with stress: the later layer creeps no more than plain",
+            "metal and never has more stress.",
         ),
         text(
             "It also found a short spike in the creep rate of the layer while the properties",
@@ -94,16 +102,18 @@ def section(paper: Context) -> list:
             f"@eq:left. For a layer that takes {fraction:.0%} of the area this is".replace(
                 "%", " %"
             ),
-            f"{share:.2f} times the tension, and a little less if the layer has crept. For the",
-            f"wall at 120 MPa we computed {whole(under)} MPa after 250 000 hours, against "
-            f"{whole(before)}",
-            "MPa for a layer that was there before. If the total form were right, the second bar",
-            "would look like the third.",
+            f"{share:.2f} times the tension, if the metal has crept little. Creep moves stress",
+            "from the metal to the layer and so leaves less compression. For the wall at 120 MPa",
+            f"@eq:left gives {whole(-120 * share)} MPa, and we computed {whole(off)} MPa after 25",
+            f"000 hours and {whole(under)} MPa after 250 000 hours, against {whole(before)} MPa",
+            "for a layer that was there before. If the total form were right, the second bar would",
+            "look like the third.",
         ),
         text(
             "The result depends on the modulus of the layer, which should be measured on the same",
-            "bars. If the test shows less compression than @eq:left, part of the new stiffness",
-            "came under stress when it formed. If it shows more, the new phase took the place of",
-            "metal that carried stress, and the layer is in a better state than we computed.",
+            "bars. If the test shows less compression than a calculation with the rate form, part",
+            "of the new stiffness came under stress when it formed. If it shows more, the new",
+            "phase took the place of metal that carried stress, and the layer is in a better state",
+            "than we computed.",
         ),
     ]

@@ -1,5 +1,7 @@
 """The run of a growing body against other methods, and its bound against materials in the band."""
 
+from dataclasses import replace
+
 import numpy as np
 import pytest
 from scipy.integrate import solve_ivp
@@ -97,10 +99,10 @@ def test_the_slopes_of_the_bound_agree_with_differences(question):
 def test_no_material_in_the_band_passes_the_bound(question):
     rng, path = np.random.default_rng(2), question.forward()
     trial = question.search(path, question.recipe(path, question.backward(path)), 200)
-    factor = question.flows[0].band.factor
+    factor = np.array([flow.band.factor for flow in question.flows])
     found = [question.worst()[0]]
     for _ in range(20):
-        multiplier = factor ** rng.uniform(-1, 1, (len(question.steps), len(factor)))
+        multiplier = factor ** rng.uniform(-1, 1, factor.shape)
         found.append(question.value(question.forward(multiplier)))
     assert max(found) < trial.bound < 3 * max(found)
 
@@ -144,6 +146,91 @@ def test_new_stiffness_takes_up_stress_only_in_the_total_form():
     )
 
 
+@pytest.mark.parametrize("before", [False, True])
+def test_the_stress_left_without_load_is_that_of_the_formula(before):
+    """eq:left, for a layer that has not crept: the wall is unloaded within an hour. A layer that
+    was there before the load is left without stress."""
+    course = Course(0.0 if before else 0.1, changed=frozenset({"modulus"}))
+    strip, hours = Strip(course, 120.0), np.array([0.0, 0.05, 0.1, 0.2, 0.3])
+    question = strip.question(hours, strip.face(), np.array([1.0, 1, 1, 1, 0]))
+    share, stiff, soft = 0.25 / 3, LAYER_MODULUS, BULK_MODULUS
+    left = -(1 - share) * (stiff - soft) / (share * stiff + (1 - share) * soft) * 120.0
+    found = STRESS * question.forward().stress[-1, 0, 0]
+    assert found == pytest.approx(0 if before else left, abs=1e-3)
+
+
+@pytest.mark.parametrize(("straight", "tension"), [(True, 133.0), (False, 130.0)])
+def test_no_metal_in_the_band_passes_the_bound_for_a_wall_that_yields(straight, tension):
+    """W18: when the face has hardened, the load rises until the metal below it flows."""
+    course = Course(20000.0)
+    strip = Strip(course, tension, straight, slices=(3, 5), scatter=(2.0, 44.0), yields=True)
+    hours = hours_of(course, LIFE, 8, 8)
+    loads = np.interp(np.arange(len(hours)), [8, 12], [0.8, 1.0])
+    question = strip.question(hours, strip.face(), loads)
+    path = question.forward()
+    assert path.plastic.any()
+    trial = question.recipe(path, question.backward(path))
+    rng = np.random.default_rng(5)
+    factor = np.array([flow.band.factor for flow in question.flows])
+    found = [question.worst()[0]]
+    for _ in range(20):
+        multiplier = factor ** rng.uniform(-1, 1, factor.shape)
+        found.append(question.value(question.forward(multiplier)))
+    assert max(found) < trial.bound < 6 * max(found)
+
+
+def test_no_metal_in_the_band_moves_the_load_further_than_the_bound(question):
+    """W6: the trial is the usual metal under the load P and 0.1 or 0.3 of it more."""
+    rng, first, last = np.random.default_rng(4), question.bodies[0], question.bodies[-1]
+    load, factor = question.loads[0], np.array([flow.band.factor for flow in question.flows])
+
+    def moved(path) -> float:
+        """The work of the load P on the displacement at the end."""
+        strain = first.compliance(path.stress[0]) + np.sum(path.creep, axis=0)
+        for body, change in zip(question.bodies, np.diff(path.stress, axis=0), strict=True):
+            strain = strain + body.compliance(change)
+        return question.work(first.loaded(load), strain)
+
+    found = [question.forward(factor ** rng.uniform(-1, 1, factor.shape)) for _ in range(10)]
+    most = max(moved(path) for path in [*found, question.forward(factor)])
+    elastic = sum(
+        question.work(b.loaded(load), b.compliance(b.loaded(load))) for b in (first, last)
+    )
+    bounds = []
+    for extra in (0.1, 0.3):
+        trial = replace(question, loads=(1 + extra) * question.loads).forward()
+        gaps = sum(
+            step / 2 * float(question.weight @ flow.gap(stress, creep / step, 0.0, np.inf)[0])
+            for k, (flow, creep, step) in enumerate(
+                zip(question.flows, trial.creep, question.steps, strict=True)
+            )
+            for stress in trial.stress[k : k + 2]
+        )
+        bounds.append(moved(trial) - extra * elastic / 2 + gaps / extra)
+    assert most < min(bounds) < 2 * most
+
+
+@pytest.mark.parametrize("grows", [False, True])
+def test_a_stress_without_load_spends_only_what_it_stored(grows):
+    """W7 and W20: the work of the stress on the creep. If the stiffness does not grow, it is just
+    the energy that has gone. If it grows, some energy is lost without work."""
+    course = Course(30000.0, changed=frozenset({"modulus"} if grows else {}))
+    strip, hours = Strip(course, 120.0, False, slices=(4, 8)), hours_of(course, LIFE, 200, 50)
+    question = strip.question(hours, strip.face(), 0.0)
+    push = question.bodies[0].relax(np.sin(np.arange(12.0))[:, None])
+    question.__dict__["begin"] = push / np.abs(push).max()  # a stress of up to 200 MPa
+    path = question.forward()
+    middle = (path.stress[1:] + path.stress[:-1]) / 2
+    work = np.sum(question.weight[:, None] * middle * path.creep)
+    start, end = (
+        question.work(question.bodies[k].compliance(path.stress[k]), path.stress[k]) / 2
+        for k in (0, -1)
+    )
+    assert work <= (start - end) * (1 + 1e-9)
+    assert end < 0.7 * start
+    assert grows == (work < 0.999 * (start - end))
+
+
 @pytest.mark.parametrize("formed", [3000.0, 200000.0, 5e6])
 def test_over_the_whole_life_the_later_layer_has_less_stress(formed):
     """W15: a layer of one slice, so long under load that it creeps many elastic strains."""
@@ -159,3 +246,5 @@ def test_over_the_whole_life_the_later_layer_has_less_stress(formed):
     limit = stress.max() * (1 / BULK_MODULUS - 1 / LAYER_MODULUS)
     assert np.all(apart <= limit)
     assert formed > 3000 or apart[-1] > 0.5 * limit
+    # a layer that takes long to form has crept as plain metal for so long that it creeps more
+    assert (apart[-1] < 0) == (formed == 5e6)

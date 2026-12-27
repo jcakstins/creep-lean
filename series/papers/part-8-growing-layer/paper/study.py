@@ -26,6 +26,7 @@ from part7.carburised import (
 )
 from part7.service import service
 from part8 import held, thin
+from part8.bars import Bars
 from part8.layer import ALL, Course, hours_of
 from part8.steady import every_course
 from part8.wall import Strip
@@ -39,6 +40,9 @@ SUPPORTS = {"stays straight": True, "is free to bend": False}
 CREPT = np.geomspace(0.01, 30, 61)  # creep strain without a layer, over the elastic strain
 BANDS = (SCATTER, OPEN)
 COARSE = (4, 12)  # slices for the searches
+WALL = Strip(Course(0.0), 1.0).thickness  # mm
+TEST = 200.0  # MPa, a tension above the yield stress of the metal
+HARDENINGS = (2000.0, 5000.0, 20000.0)  # MPa, assumed
 
 
 def thin_layer() -> dict:
@@ -163,6 +167,28 @@ def any_course(tension: float, support: str) -> dict:
     }
 
 
+def bars_above_yield() -> list[dict[str, float]]:
+    """Two test bars under 200 MPa, with a layer that was there before the load or forms at once
+    after it, for some moduli of the hardening of the metal."""
+    hours = np.concatenate([[0.0], np.geomspace(1e-3, LIFE, 300)])
+    rows = []
+    for hardening in HARDENINGS:
+        bars = Bars(TEST, LAYER / WALL, hardening)
+        before, under = (bars.run(hours, before=first) for first in (True, False))
+        rows.append(
+            {
+                "tension": TEST,
+                "hardening": hardening,
+                "stress of the layer at the start": bars.start,
+                "stress of the metal at the start": bars.metal(bars.start),
+                "creeps more by, %": 100 * float(np.max(before.creep - under.creep)),
+                "bound for a metal that only creeps, %": 100 * bars.elastic,
+                "still to flow, %": 100 * bars.still_to_flow,
+            }
+        )
+    return rows
+
+
 def held_cube() -> dict[str, tuple[float, float]]:
     """The stress before and after the modulus grows with the strain held, by CalculiX."""
     return {
@@ -194,12 +220,13 @@ def study(pool: Executor) -> dict:
     ]
     return {
         "thin layer": thin_layer(),
-        "layer": {"depth": LAYER, "share of the wall": LAYER / Strip(Course(0.0), 1.0).thickness},
+        "layer": {"depth": LAYER, "share of the wall": LAYER / WALL},
         "walls": walls(),
         "one property at a time": one_property_at_a_time(),
         "histories": {name: history(f) for name, f in (("before", 0.0), ("under load", FORMED))},
         "dwells": [with_dwells(formed, n) for formed in (0.0, FORMED) for n in (1, 10)],
         "known course": [row.result() for row in searched],
+        "bars above yield": bars_above_yield(),
         "any course": [any_course(t, s) for t in (100.0, 120.0) for s in SUPPORTS],
         "fineness": fineness(),
         "held cube": held_cube(),

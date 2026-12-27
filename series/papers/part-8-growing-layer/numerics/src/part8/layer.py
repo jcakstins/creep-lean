@@ -78,6 +78,14 @@ class Course:
         )
 
 
+def scatter_of(degree: np.ndarray, metal: float, layer: float) -> np.ndarray:
+    """The factor either way on the creep rate where the metal has turned into that of the layer to
+    this degree. It is `metal` before the change and `layer` after it, and goes from one to the
+    other by equal factors, as the creep rate does. So with `layer` = `LAYER_SLOWER` * `metal` the
+    fastest creep rate stays that of the fastest metal."""
+    return metal * (layer / metal) ** degree
+
+
 def hours_of(course: Course, life: float, growing: int = 24, after: int = 24) -> np.ndarray:
     """The ends of the time steps: `growing` while the layer forms, in which it grows by equal
     depths, and `after` until the end of `life`, which are shorter at the start of the load and

@@ -24,15 +24,17 @@ def section(paper: Context) -> list:
             "This is the *weak form* of equilibrium: the stress does as much work on any small",
             "movement as the load does. In a finite element model the integral is a sum over the",
             "integration points, and $v$ runs over the movements of the nodes. The Lean proofs are",
-            "for this case, with any mesh and any elements. Part VII derives the weak form for a",
-            "body without a mesh [@cakstins2026g]. The steps below read the same there.",
+            "for this case, with any mesh and any elements. At each point the modulus of",
+            "elasticity may grow on a course of its own, and Poisson's ratio stays the same. Part",
+            "VII derives the weak form for a body without a mesh [@cakstins2026g]. The steps below",
+            "read the same there.",
         ),
         text(
             "Now take two runs of one body, $(sigma, u)$ and $(hat(sigma), hat(u))$, with the same",
-            "course of the stiffness. Write $x = hat(sigma) - sigma$ for the difference of their",
-            "stresses, $v = hat(u) - u$ for that of their displacements and $d$ for that of the",
-            "rates of their inelastic strains. The energy of the difference, with the compliance",
-            "at the time $t$, is",
+            "course of the stiffness and the same thermal strain and swelling $m$. Write $x =",
+            "hat(sigma) - sigma$ for the difference of their stresses, $v = hat(u) - u$ for that",
+            "of their displacements and $d$ for that of the rates of their inelastic strains. The",
+            "energy of the difference, with the compliance at the time $t$, is",
         ),
         tb.equation(
             "cal(W)_t (x) = 1/2 integral_Omega x : S(t) : x dif V .",
@@ -45,6 +47,8 @@ def section(paper: Context) -> list:
             in steps. Then""",
             """$display([cal(W)_T (x) - k P(v)]_(t = T) - [cal(W)_0 (x) - k P(v)]_(t = 0) <=
             - integral_0^T integral_Omega x : d thin dif V dif t .)$""",
+            """The stiffness grows in this sense if the modulus of elasticity never falls and
+            Poisson's ratio stays the same: then the energy of a given stress never rises.""",
         ),
         proof(
             "Let $S$ change smoothly first. The product rule gives",
@@ -71,28 +75,30 @@ def section(paper: Context) -> list:
         "### Two histories never move apart",
         n.statement(
             "forget",
-            """Two runs of one body have the same loads and follow the same creep law, in which
-            more stress never means less creep, $(hat(sigma) - sigma) : (hat(r) - r) >= 0$. They
-            start from any two states. From the time when their properties are the same, the
-            energy of the difference of their stresses never grows:""",
+            """Two runs of one body have the same loads, thermal strains and swelling and follow the
+            same creep law, in which more stress never means less creep, $(hat(sigma) - sigma) :
+            (hat(r) - r) >= 0$. They start from any two states. From the time when their properties
+            are the same, the energy of the difference of their stresses never grows:""",
             """$display(cal(W)_T (hat(sigma) - sigma) <= cal(W)_0 (hat(sigma) - sigma) .)$""",
         ),
         proof(f"This is {n.name('growth')} with $k = 0$, where $x : d >= 0$."),
         text(
-            "One run may be a part that was carburised before it was loaded, and the other a part",
-            "that was carburised in service. After both layers are complete, their stresses can",
-            "only come closer, and they stay as they are only where the two creep at the same",
-            "rate. The author's thesis found this in finite element runs of a tube joint: its",
-            "models with layers that formed at different times came together, and in the end met",
-            "the model that was carburised before the load [@cakstins2020]. The theorem says that",
-            "this holds in every body. It does not say how soon.",
+            "The rates $r$ may hold plastic flow as well, if the metal does not harden: the flow",
+            "of von Mises at one yield stress meets the same condition. One run may be a part that",
+            "was carburised before it was loaded, and the other a part that was carburised in",
+            "service. After both layers are complete, the energy of the difference of their",
+            "stresses cannot grow. The author's thesis found more in finite element runs of a tube",
+            "joint: its models with layers that formed at different times came together, and in",
+            "the end met the model that was carburised before the load [@cakstins2020]. The",
+            "theorem says that in no body can two histories move apart. It does not say that they",
+            "meet.",
         ),
         "### One run bounds the damage {#sec:one-run}",
         text(
             "We ask for the mean creep damage of a region by ductility exhaustion. With a weight",
             "$w$ that is the share of each place in the region, the equivalent creep rate",
-            "$dot(macron(c))$ and the ductility $delta$, which may differ from place to place and",
-            "change with time, it is",
+            "$dot(macron(c)) = (2 \\/ 3 thin dot(c) : dot(c))^(1\\/2)$ and the ductility $delta$,",
+            "which may differ from place to place and change with time, it is",
         ),
         tb.equation(
             "D_w (T) = integral_0^T integral_Omega w thin dot(macron(c)) / delta dif V dif t .",
@@ -112,18 +118,23 @@ def section(paper: Context) -> list:
         ),
         n.statement(
             "damage",
-            """The metal yields by von Mises with linear kinematic hardening. The modulus of
+            """The metal yields by von Mises. At each place it has linear kinematic hardening with a
+            positive modulus, or it does not harden and has no back stress. The modulus of
             elasticity and that of hardening grow on any course that the truth and the trial share.
             The yield stress stays between two values $R_min$ and $R_max$, the creep rate stays in
-            the band and the ductility does not fall below $delta_min$. All of these may change
-            with place and time. The loads and the thermal strains may cycle. The trial keeps its
-            stress, less its back stress, within $R_min$. Then for every $k > 0$ and every metal in
+            the band and the ductility does not fall below $delta_min > 0$. All of these may change
+            with place and time. The loads, the thermal strains and the swelling may cycle, and are
+            the same in both runs. The plastic flow of the trial keeps its volume, and its stress,
+            less its back stress, stays within $R_min$. Then for every $k > 0$ and every metal in
             the band""",
             """$display(D_w (T) <= 1/k [integral_0^T integral_Omega (Gamma_k + z) dif V dif t +
             cal(W)_0 (hat(sigma) - sigma) + cal(H)_0] .)$""",
-            """Here $z = R_max |hat(a)| - (hat(sigma) - hat(X)) : hat(a)$ is the cost of the
-            plastic flow $hat(a)$ of the trial, with its back stress $hat(X)$, and $cal(H)_0$ is
-            the energy of the difference of the two back stresses at the start.""",
+            """Here $z = R_max macron(hat(a)) - (hat(sigma) - hat(X)) : hat(a)$ is the cost of the
+            plastic rate $hat(a)$ of the trial, with its back stress $hat(X)$ and with
+            $macron(hat(a))$ formed as the equivalent creep rate is. $cal(H)_0$ is the energy of
+            the difference of the two back stresses at the start. If the metal does not harden
+            anywhere, the largest value in @eq:gap is needed only over the stresses $s$ whose
+            equivalent stress is at most $R_max$.""",
         ),
         proof(
             f"Use {n.name('growth')} with $k P = 0$ for the energy of the stress and of the",
@@ -131,7 +142,9 @@ def section(paper: Context) -> list:
             "metal in the band, @eq:gap gives $-x : d <= Gamma_k - k w dot(macron(c)) \\/ delta$",
             "at each place. The plastic flow of the truth does at least as much work on its own",
             "stress as any other allowed stress would do, so it only helps, and that of the trial",
-            "costs at most $z$. The energy at the end is not negative. Solve for $D_w$.",
+            "costs at most $z$. The energy at the end is not negative. Solve for $D_w$. A metal",
+            "that does not harden never has more stress than its yield stress, so states above",
+            "$R_max$ are none of its states.",
         ),
         text(
             "This is the bound of Part VII [@cakstins2026g], term for term. *The growth of the",
@@ -140,12 +153,14 @@ def section(paper: Context) -> list:
         ),
         n.statement(
             "displacement",
-            """Let the trial carry the extra load $k P$ and start with the same strain at rest as
-            the truth. Let $u_0$ and $u_1$ be the elastic answers to the load $P$ with the
+            f"""The metal and the trial are those of {n.name("damage")}. Let the trial carry the
+            extra load $k P$ with $k > 0$ and start with the same strain at rest and the same back
+            stress as the truth. Let $u_0$ and $u_1$ be the elastic answers to the load $P$ with the
             stiffness at the start and at the end. Then""",
             """$display(P(u(T)) <= P(hat(u)(T)) - k thin (P(u_0) + P(u_1)) / 2 + 1/k integral_0^T
-            integral_Omega Gamma dif V dif t ,)$""",
-            """with the gap $Gamma$ of @eq:gap without its last term.""",
+            integral_Omega (Gamma + z) dif V dif t ,)$""",
+            """with the gap $Gamma$ of @eq:gap without its last term and the cost $z$ of the
+            plastic flow of the trial.""",
         ),
         text(
             "$P(u)$ is the displacement in the direction of $P$. In Part VII one elastic answer",
@@ -153,15 +168,17 @@ def section(paper: Context) -> list:
         ),
         n.statement(
             "locked-in",
-            """No load acts, and the stress $sigma_0$ balances itself, as a residual or a thermal
-            stress does. While the metal creeps, yields and grows stiffer on any course, the work
-            of the stress on the creep is at most the energy at the start:""",
+            """No load acts, and the thermal strains and the swelling do not change. The stress
+            $sigma_0$ at the start balances itself, as a residual or a thermal stress does. While
+            the metal creeps, yields and grows stiffer on any course, the work of the stress on the
+            creep is at most the energy at the start:""",
             """$display(integral_0^T integral_Omega sigma : dot(c) dif V dif t <= cal(W)_0
             (sigma_0) + cal(H)_0 .)$""",
         ),
         text(
             "A body cannot gain energy by growing stiffer. In the total form it could, by",
-            f"{n.name('loop')}.",
+            f"{n.name('loop')}. If the layer swells while it forms, the swelling puts energy in,",
+            "and the right side is no bound.",
         ),
         "### When the course of the change is not known {#sec:unknown}",
         text(
@@ -186,26 +203,28 @@ def section(paper: Context) -> list:
         ),
         n.statement(
             "every-course",
-            """The load is steady. Let $s$ be any stress that balances it and that lies at all
-            times within the yield surface that the metal has before it hardens. Let $dot(w)$ be
-            the rate of any movement that the supports allow. Take the gap @eq:gap of the stress
-            $s$ and the creep rate $epsilon(dot(w))$ over all states that each place may reach at
-            any time. Then for every $k > 0$ and every course of the stiffness, the hardening, the
-            yield stress, the creep rate and the ductility""",
+            f"""The load is steady, and the thermal strains and the swelling do not change. The
+            metal is that of {n.name("damage")}. Let $s$ be any stress that balances the load and
+            that lies at all times within the yield surface that the metal has before it hardens.
+            Let $dot(w)$ be the rate of any movement that the supports allow. Take the gap @eq:gap
+            of the stress $s$ and the creep rate $epsilon(dot(w))$ over all states that each place
+            may reach at any time. Then for every $k > 0$ and every course of the stiffness, the
+            hardening, the yield stress, the creep rate and the ductility""",
             """$display(D_w (T) <= 1/k [T integral_Omega Gamma_k dif V + cal(W)_0 (s - sigma_0) +
             cal(H)_0] ,)$""",
             """where $sigma_0$ is the stress just after the load has come, and $cal(H)_0$ the
-            energy of the hardening at that time.""",
+            energy of the hardening at that time. The bound can be exact. A bar under a dead load
+            $P$ creeps along its stress $sigma$ at any rate up to $A |sigma|^n$, $n >= 1$, and has
+            the ductility $delta$. With $s = P$, $dot(w) = 0$ and $k = P delta \\/ n$ the bound is
+            $T A P^n \\/ delta$, the damage of the fastest metal itself.""",
         ),
         proof(
             "The stress $s$ with the creep rate $epsilon(dot(w))$ is a run for every compliance,",
             f"by {n.name('course')} with $dot(hat(sigma)) = 0$. Its gap is the same at every",
-            f"instant. Use {n.name('damage')}.",
+            f"instant. Use {n.name('damage')}. Appendix B has the bar.",
         ),
         text(
             "This needs no run in time. It needs one stress and one movement, and a computer can",
-            "search for the best pair. For a bar under a dead load the bound is exact: with the",
-            "right $dot(w)$ and a small $k$ it is the damage of the fastest metal itself",
-            "(Appendix B).",
+            "search for the best pair.",
         ),
     ]

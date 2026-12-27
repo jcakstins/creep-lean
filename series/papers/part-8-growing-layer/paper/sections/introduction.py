@@ -45,16 +45,17 @@ def section(paper: Context) -> list:
             "instant by the whole elastic strain, the stress jumps when the modulus grows, and the "
             f"metal can give out energy that no load has put in ({n.name('loop')}).",
             "*Growth of the stiffness costs nothing.* It adds nothing to the energy of the "
-            f"difference between two runs ({n.name('growth')}). So two histories of one part never "
-            f"move apart ({n.name('forget')}).",
+            f"difference between two runs ({n.name('growth')}). So two histories of one part under "
+            f"the same loads never move apart ({n.name('forget')}).",
             "*One run bounds the damage of every metal in a band, while the metal changes* "
             f"({n.name('damage')}). The modulus, the yield stress, the hardening, the creep rate "
             "and the ductility may all change, at any place and time.",
             "*One steady state bounds the damage for every course of the change* "
-            f"({n.name('every-course')}). Nobody needs to know how fast the layer forms.",
+            f"({n.name('every-course')}), if the load is steady. Nobody needs to know how fast the "
+            "layer forms.",
             f"*In tension, a layer that forms under load never leads* ({n.name('lag')}). It creeps "
-            f"no more than the plain metal would. So the usual assessment is safe for it "
-            f"({n.name('usual')}).",
+            "no more than the plain metal would, if it does not creep faster than the metal beside "
+            f"it. So the usual assessment is safe for it ({n.name('usual')}).",
         ),
         "### What is known already",
         text(

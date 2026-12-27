@@ -12,6 +12,7 @@ from part7.carburised import BULK_YIELD, OPEN, SCATTER
 
 
 def section(paper: Context) -> list:
+    n = paper.numbered
     f = facts(paper)
 
     def damage(changed: str, history: str) -> float:
@@ -78,9 +79,10 @@ def section(paper: Context) -> list:
             f"damage of {sig(total['damage'], 2)}, as if it had been there before "
             f"({sig(before['damage'], 2)}). The rate form gives {sig(under['damage'], 2)}.",
             "**The usual assessment is safe here, for both.** It gives "
-            f"{sig(plain['damage with the least ductility'], 2)}. For the layer that forms under "
-            "load this is proved. For the other it holds because the modulus alone lifts the layer "
-            "less than steady creep does in the end (@fig:thin a).",
+            f"{sig(plain['damage with the least ductility'], 2)}. For a layer that changes all at "
+            f"once in a wall that stays straight this is {n.name('usual')}. The layer that was "
+            "there before is its case (b), because the modulus alone lifts it less than steady "
+            "creep does in the end.",
             "**Stops and starts add nothing.** With ten dwells in place of one the damage changes "
             f"by less than {sig(max(100 * apart, 0.01), 1)} %. Without creep, taking the load off "
             "and bringing it back is elastic, and it brings back the stress that was there.",
@@ -107,9 +109,11 @@ def section(paper: Context) -> list:
         "### Bounds when the creep rates are open {#sec:wall-bounds}",
         text(
             f"The creep rate of the metal is now open within a factor of {SCATTER:.0f} either way,",
-            f"and that of the layer within {OPEN:.0f}, because its value rests on one test. So",
-            "the layer may creep as fast as the fastest metal. @tbl:bounds gives the bound of",
-            "@sec:one-run and the worst metal that a search found.",
+            f"and that of the finished layer within {OPEN:.0f}, because its value rests on one",
+            "test. While the metal changes, the factor goes from one to the other by equal",
+            "factors, as the creep rate does. So the layer may at all times creep as fast as the",
+            "fastest metal. @tbl:bounds gives the bound of @sec:one-run and the worst metal that a",
+            "search found.",
         ),
         tables.bounds(f),
         text(
@@ -121,12 +125,12 @@ def section(paper: Context) -> list:
         tables.every_course(f),
         text(
             "@tbl:every-course gives the bounds that hold for every course of the change. For the",
-            "straight wall the first column is the usual assessment with the fastest metal. It is",
-            "proved in @sec:lag for a metal whose law is the same at all depths. At 120 MPa it is",
-            f"{sig(usual, 2)}, and the worst metal found has",
-            f"{sig(worst['worst material found'], 2)} in @tbl:bounds, which is slightly more:",
-            "there the metal below the layer creeps slowly in some places and fast in others, and",
-            "the stress moves to the face. The second column has no such condition.",
+            "straight wall the first column is the usual assessment with the fastest metal, case",
+            f"(a) of {n.name('usual')}. It is proved for a layer and a metal that each have one",
+            f"law at all depths. At 120 MPa it is {sig(usual, 2)}, and the search of @tbl:bounds",
+            f"found a metal within {sig(100 * abs(worst['worst material found'] / usual - 1), 1)}",
+            "% of it. The second column has no condition on where the metal creeps slowly and",
+            "where fast.",
         ),
         "### What is left when the load is taken off {#sec:left}",
         text(
@@ -135,8 +139,8 @@ def section(paper: Context) -> list:
             "had gained this extra stress when the load came, and loses it again: next to nothing",
             "is left. A layer that formed under load never had it. It is left in *compression*",
             f"(@tbl:walls): {whole(under['stress of the face without load'])} MPa at 120 MPa, and",
-            f"{whole(off[0])} MPa if the load is taken off after 25 000 hours. If the layer is",
-            "thin and has not crept, the stress left is",
+            f"{whole(off[0])} MPa if the load is taken off after 25 000 hours. If the wall stays",
+            "straight and the metal has not crept, the stress left is",
         ),
         tb.equation(
             'sigma_"left" = -(1 - phi) (E_L - E_B) / (phi E_L + (1 - phi) E_B) thin P .',

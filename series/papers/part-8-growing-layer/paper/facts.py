@@ -10,13 +10,17 @@ from pathlib import Path
 import numpy as np
 from paperkit import Context, sig
 
-from part7.carburised import EXPONENT
+from part7.carburised import BULK_MODULUS, EXPONENT, LAYER_MODULUS, homogeneous_rate
 from part8.thin import STIFFER
 
 STRAIGHT, BENDS = "stays straight", "is free to bend"
 BEFORE, UNDER = "there before the load", "formed under load"
 FORMED = 20000.0
 """The hours in which the layer forms in most of the runs."""
+LIFE = 250000.0
+"""The hours of service in every run."""
+LOADING = 10.0
+"""The hours in which the pressure of the tube comes on."""
 
 
 def thousands(value: float) -> str:
@@ -94,6 +98,26 @@ class Facts:
         """The bound for the tube over the worst metal that was found for it."""
         row = self.tube_bound(formed)
         return row["bound"] / row["worst material found"]
+
+    @cached_property
+    def tube_flank_stress(self) -> float:
+        """The equivalent stress in MPa at the flank when the pressure has come and the layer is
+        still plain metal."""
+        run = self.tube_course(FORMED)
+        return run["stress"][run["hours"].index(LOADING)]
+
+    @cached_property
+    def tube_flank_creep(self) -> float:
+        """The creep strain of plain metal under this stress for the whole life, over its elastic
+        strain."""
+        stress = self.tube_flank_stress
+        return homogeneous_rate(stress) * LIFE * BULK_MODULUS / stress
+
+    @cached_property
+    def swelling(self) -> float:
+        """The stress in MPa that a swelling of 0.01 % takes from a thin layer that is held in one
+        direction."""
+        return 1e-4 * LAYER_MODULUS
 
     @cached_property
     def excess(self) -> list[float]:

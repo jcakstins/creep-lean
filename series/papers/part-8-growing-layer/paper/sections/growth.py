@@ -97,8 +97,8 @@ def section(paper: Context) -> list:
         text(
             f"*A check with CalculiX.* A cube is stretched to {before:.0f} MPa and held while its",
             f"modulus grows by 30 %. CalculiX as it stands then reports {after:.0f} MPa, although",
-            f"nothing has moved. With the formation strain it reports {kept:.0f} MPa. Abaqus uses",
-            "the same law for a modulus that depends on a field, so the same is to be expected",
-            "there.",
+            f"nothing has moved. With the formation strain it reports {kept:.0f} MPa. The manual",
+            "of Abaqus also defines the stress from the total elastic strain [@abaqus2016], so the",
+            "same is to be expected there. We have not run it.",
         ),
     ]

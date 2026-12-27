@@ -105,7 +105,8 @@ than too few. A second agent, the validator, gets one fault at a time and decide
 disagree. What it cannot reproduce is dropped.
 
 **The author repairs, the referee seals.** After a repair the referee reads the result again and
-writes its entry in `reviews.toml`: what it tried, what it compared, the verdict. Then
+writes its entry in `reviews.toml`: what it tried, what it compared, what it did not check, the
+verdict. Then
 `--seal KEY` fixes the entry to the text, the Lean statements and the definitions as they are.
 When any of these changes, the seal breaks and the result needs another review.
 

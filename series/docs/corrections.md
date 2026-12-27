@@ -37,6 +37,8 @@ faults were in what the statements said, or in what the text said about them.
 | VIII, bars loaded above yield | The theorem for the whole life covers them | It does not: the metal beside the layer flows again, which is not a function of the stress. The strain can be several times the bound | A calculation of the two sections | A referee, by looking inside the definitions |
 | VIII, steady bound | Exact for a bar if one constant is small | Exact for one value of that constant, which the paper now gives. For a small one it grows without limit | SymPy and numbers | `links.py`: the step in SymPy did not support the sentence |
 | VIII, metal that swells | Allowed for in every theorem | Not in the two on locked-in stress and steady load. A layer that swells as it forms stores energy again | Two bars held together | A random test, and a referee |
+| VIII, table of bounds | Numbers for a layer that takes 20 000 h to form | The worst cases found are up to 5 % lower, and the bounds up to 12 %. While the metal changed, the program already gave it the wide scatter of the finished layer, so it could creep up to 44 times faster than it does | A new test that compares the program with a new theorem | The same test |
+| VIII, usual assessment | Safe for a layer that forms under load | If the layer creeps no faster than the metal beside it | Comparing the hypotheses | A referee |
 
 ### Claims about the checks themselves
 

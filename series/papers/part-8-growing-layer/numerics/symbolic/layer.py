@@ -1,5 +1,4 @@
-"""Computer algebra for a section in tension with a layer (statements W10 to W16 in
-`lean/Part8/Layer.lean`).
+"""Computer algebra for a section in tension with a layer (`lean/Part8/Layer.lean`).
 
 Model. The metal has the share 1 - phi of the area, the modulus E_B and the creep rate r_B. The
 layer has the share phi, the modulus E_L and the creep rate r_L. Both have the strain rate e, and
@@ -13,7 +12,7 @@ Run from numerics/:   uv run python symbolic/layer.py
 import sympy as sp
 
 phi, EB, EL, P, n, A, S = sp.symbols("phi E_B E_L P n A S", positive=True)
-v, e, rB, rL, sL, y, x, y0 = sp.symbols("v e r_B r_L sigma_L y x y_0", real=True)
+v, rB, rL, sL, y, x, y0 = sp.symbols("v r_B r_L sigma_L y x y_0", real=True)
 
 
 def is_zero(expression: sp.Expr) -> bool:
@@ -36,14 +35,40 @@ K = 1 / EL + phi / ((1 - phi) * EB)
 found = sp.solve(sp.Eq(vB / EB + rB, v / EL + rL), v)[0]
 step("sigma_L' = (r_B - r_L) / K", is_zero(found - (rB - rL) / K))
 
-# 3. The lag: the section gains more strain than the layer creeps, by the elastic strain rate.
-step("e - r_L = sigma_L' / E_L", is_zero((v / EL + rL) - rL - v / EL))
+# 3. The lag: the section, whose strain rate is that of the metal, gains more strain than the layer
+#    creeps, by the elastic strain rate of the layer.
+of_metal = (vB / EB + rB).subs(v, found)
+step("e - r_L = sigma_L' / E_L, with e from the metal", is_zero(of_metal - rL - found / EL))
+
+#    The modulus of the layer changes, so this is integrated by parts, with kappa = 1 / E_L(t).
+t = sp.symbols("t", real=True)
+kappa, stress = sp.Function("kappa")(t), sp.Function("sigma_L")(t)
+step(
+    "(kappa (sigma_L - P))' - kappa' (sigma_L - P) = kappa sigma_L'",
+    is_zero(
+        sp.diff(kappa * (stress - P), t)
+        - sp.diff(kappa, t) * (stress - P)
+        - kappa * sp.diff(stress, t)
+    ),
+)
 
 # 4. Loaded together, with the layer there from the start, the layer carries more. The excess over P
 #    times K is the difference of two elastic strains.
 start = EL * P / (phi * EL + (1 - phi) * EB)
-step("the elastic start balances P", is_zero(phi * start + (1 - phi) * (start * EB / EL) - P))
+together = sp.solve(sp.Eq(sL / EL, sB / EB), sL)[0]
+step(
+    "one elastic strain: sigma_L(0) = E_L P / (phi E_L + (1 - phi) E_B)", is_zero(together - start)
+)
 step("K (sigma_L(0) - P) = P / E_B - P / E_L", is_zero(K * (start - P) - P * (1 / EB - 1 / EL)))
+
+#    If the metal has flowed, with the hardening modulus H, the plastic strain that it still has to
+#    do when the load has come is that between its own stress and P.
+H, sY = sp.symbols("H sigma_Y", positive=True)
+flowed = sp.Lambda(x, (x - sY) / H)
+step(
+    "eps_p(P) - eps_p(sigma_B) = phi (sigma_L - P) / ((1 - phi) H)",
+    is_zero(flowed(P) - flowed(sB) - phi * (sL - P) / ((1 - phi) * H)),
+)
 
 # 5. Over the whole life the cost of being there before the load is K (sigma_L(0) - P) for the start
 #    and (1 / E_B - 1 / E_L) (s - P) for a modulus that grows while the stress climbs to s.
@@ -75,17 +100,19 @@ Y = sp.Function("y")(x)
 gained = sp.diff(x - (Y - y0) / m, x).subs(sp.diff(Y, x), m * (1 - Y**n / S))
 step("d/dx [x - (y - y_0) E_B / E_L] = y^n / S", is_zero(gained - Y**n / S))
 
-# 9. At the start the layer creeps at y_0^n / S times the rate of the metal: 1 / S if it formed
-#    under load, m^n / S if it was there before. In the end both creep at the rate of the metal.
+# 9. At the start the layer creeps at the rate that step 8 gives for y = y_0, over that of the
+#    metal: y_0 is 1 if it formed under load, m if it was there before. In the end both creep at the
+#    rate of the metal, with one stress.
 step(
     "the ratio of the two rates at the start is (E_L / E_B)^n",
-    is_zero(sp.powsimp((m**n / S) / (1**n / S)) - m**n),
+    is_zero(sp.powsimp(gained.subs(Y, m) / gained.subs(Y, 1), force=True) - m**n),
 )
 steady = S ** (1 / n)
 step("y^n / S = 1 at y = S^(1/n)", is_zero(sp.powsimp(steady**n) / S - 1))
+crept_by_then = sp.Lambda(y0, x - (steady - y0) / m)
 step(
     "the two creep strains then differ by P / E_B - P / E_L",
-    is_zero((P / EB) * ((m - 1) / m) - (P / EB - P / EL)),
+    is_zero(P / EB * (crept_by_then(m) - crept_by_then(1)) - (P / EB - P / EL)),
 )
 
 # 10. An inward-growing layer with one modulus: a fibre has more stress by just the elastic strain

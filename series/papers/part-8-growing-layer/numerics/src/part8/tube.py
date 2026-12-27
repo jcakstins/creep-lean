@@ -15,12 +15,12 @@ from part7.calculix import Model
 from part7.carburised import BULK_MODULUS, EXPONENT, LAYER, LAYER_MODULUS, RATE, STRESS
 from part7.materials import Band
 from part7.one_run import Flow
-from part7.regions import FLANK, FLANK_REACH, in_layer, mean_over
+from part7.regions import FLANK, FLANK_REACH, mean_over
 from part7.solid import DEVIATOR, Solid
 from part7.yielding import Metal
 
 from .growing import Growing, Path
-from .layer import Course, instants
+from .layer import Course, instants, scatter_of
 from .solid import Stage
 
 CORNERS = (5 - np.sqrt(5)) / 20, (5 + 3 * np.sqrt(5)) / 20
@@ -36,7 +36,8 @@ def model() -> Model:
 @dataclass(frozen=True)
 class Tube:
     """The tube under its pressure, with a layer that follows this course. `scatter` are the factors
-    either way on the creep rate of the metal and of the layer."""
+    either way on the creep rate of the metal and of the finished layer (`scatter_of` between the
+    two)."""
 
     course: Course
     scatter: tuple[float, float] = (1.0, 1.0)
@@ -72,10 +73,13 @@ class Tube:
     def question(self, hours: np.ndarray, loads: np.ndarray | float = 1.0) -> Growing:
         """The mean creep damage of the layer at the flank at the last of the `hours`. `loads` is
         the share of the pressure at each of them."""
-        states = [self.course.state(self.below, time) for time in instants(hours)]
-        solid, layer = self.finished, in_layer(model())
+        times = instants(hours)
+        states = [self.course.state(self.below, time) for time in times]
+        scatter = [
+            scatter_of(self.course.degree(self.below, time), *self.scatter) for time in times
+        ]
+        solid = self.finished
         whole = solid.at_points(solid.modulus) * self.modulus
-        factor = np.where(layer, self.scatter[1], self.scatter[0])
         mean = mean_over(model(), FLANK, FLANK_REACH, layer=True)
         return Growing(
             times=hours * RATE / self.strain,
@@ -83,7 +87,7 @@ class Tube:
             bodies=self._stages([state.modulus / whole for state in states]),
             flows=[
                 Flow(Band(EXPONENT, factor, state.creep), DEVIATOR, np.sqrt(1.5))
-                for state in states
+                for factor, state in zip(scatter, states, strict=True)
             ],
             harm=np.array([mean * self.strain / state.ductility for state in states]),
             metals=[Metal(state.limit / STRESS, state.limit / STRESS) for state in states]

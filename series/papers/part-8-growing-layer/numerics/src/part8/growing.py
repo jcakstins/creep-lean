@@ -224,7 +224,9 @@ class Growing:
     def bound(
         self, extra: float, start: np.ndarray, creep: np.ndarray, plastic: np.ndarray
     ) -> float:
-        """The bound of `ductilityExhaustion_le` from this trial."""
+        """The bound from this trial, of `ductilityExhaustion_le` with the hardening 0, or of
+        `ductilityExhaustion_le_of_perfect` if the metal yields: then the gap is needed only up to
+        the largest yield stress."""
         return self._bound(extra, start, creep, plastic)[0]
 
     def _bound(
