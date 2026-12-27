@@ -1,0 +1,72 @@
+# Who compared each numbered result with its Lean statements, and how. docs/verification.md says how
+# a review is done; tools/reviews.py explains the entries and checks them.
+
+[[review]]
+result = "closed-ends"
+verdict = "holds"
+tried = "160 walls, 40 for each of four creep laws (Norton, sinh, two powers, a threshold below the stress), at 24 radii each: any radial stress from -P to 0 with a jump of the hoop stress, and the axial stress solved from zero axial creep rate. A second test shows that the condition 'the wall creeps at every radius' is needed: a tube below the threshold of its law, in elastic plane strain, has no axial creep and breaks both conclusions."
+compared = "No axial creep is haxial in C1, 'creeps at every radius' is hq (the multiplier q is not zero), any variation is q as a function of r, equilibrium is hequil, and the jumps are the countable set D. C1a gives the force a^2 P over pi for Norton's law. Not printed and harmless: the hoop stress is integrable. The steps in Appendix C are complete."
+unchecked = "Section 4.3 of the cited book. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "9171a0950d0124a1"
+
+[[review]]
+result = "surface-strain"
+verdict = "holds"
+tried = "40 graded walls with jumps (b/a from 1.001 to 16, n from 0.3 to 40, any P above zero), at 8 radii each, from a solver of my own that integrates the equations of Section 2 and uses no printed result. Checked: r times the velocity is constant, eq:record, and eq:tube with random ductility and factor when the damage of a depth is run to one at the steady rate."
+compared = "r u' constant is C2 with M = 0 and the first conclusion of C2a, eq:record is the last two conclusions of C2a, and eq:tube is C2b, whose integral from 0 to t is the printed 'in its steady state from the start'. C2a is for Norton's law with one n, while 'whatever the wall is made of' reads wider; it is true for any incompressible creep, and C2 needs no creep law. Lean asks for n > 0 and for W to exist, which the text leaves to the reader. Appendix C now shows that the hoop rate is positive."
+unchecked = "The two cited books. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "0af84a4f1d0ed393"
+
+[[review]]
+result = "steady"
+verdict = "holds"
+tried = "80 walls, 40 graded and 40 of 2 to 7 uniform rings (b/a from 1.001 to 16, n from 0.3 to 40), at 8 radii each, solved from the equations of Section 2 and compared with eq:steady, the creep rate, the sum over the rings, the order of the reduced stresses and the fall of the stress within a ring. One thick wall shows a stronger ring with less stress than the bore."
+compared = "Stress and rate are C5a, existence is C5b, the sum is C6 and C6a, and the greater reduced stress is C5c; signs, exponents and factors agree. That a stronger ring may carry less stress than the bore is in no numbered statement: it follows from C5a, and the tube 'rings' in Example.lean shows it. Lean also asks for n > 0, for W to exist and, in C5b, for a measurable strength, which are harmless. Appendix C proves the sign of the stress difference before it uses it."
+unchecked = "The sources named in 'This is known for'. Exponents below 0.3 or above 40, and strengths with infinitely many jumps. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "dcb2f371e6328ef6"
+
+[[review]]
+result = "uniform"
+verdict = "holds"
+tried = "40 walls of 2 to 7 uniform rings with a layer from any interface, or from the bore, to the outer surface. The wall with the rings and the wall with the one layer are both solved from the equations of Section 2, and the rates at every radius, the three stresses outside the layer and the stress ratio inside it are compared. An earlier run with the layer at any place in the wall did not fail either. The plain mean in place of the weighted one makes the test fail."
+compared = "The layer is the rings m to N - 1 in C6b, as printed now, and the mean strength is hbar. The unchanged creep rate is the second conclusion (the equivalent rate; its components follow from C2a), the unchanged stresses are the third, and the ratio within the layer is the last. C6b compares the stresses inside the rings and not at an interface, where the strength has no single value. The mean has the form that Part II prints for bars."
+unchecked = "The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "0c569926b1ce47c2"
+
+[[review]]
+result = "stress-state"
+verdict = "holds"
+tried = "2000 stress states with the hoop above the radial stress, of any sign, with p and q of any sign; 200 pairs of triaxialities for each other form of Appendix A with n above 1/2; 40 graded walls at 8 radii, with Spindler's factor, three general falling factors and the forms of Appendix A. No failure. A second test shows that n > 1/2 is needed: for n = 0.3 the form of Wen and Tu is lower at the bore than at the surface."
+compared = "eq:state is C3, eq:factor is C4, the free surface is C4a, 'nowhere positive' and 'nowhere lower' are C4b, and the published factors are C4c with k > 0, which is the printed n > 1/2. C4c has Spindler's factor only for a positive triaxiality, while the print has no such limit; it is true without it. Only the form of Wen and Tu needs n > 1/2, as the proof says; that of Cocks and Ashby also falls below 1/2. The proof takes the sign of the stress difference from Appendix C, where it is proved, and the sentences on the result in Sections 3 to 5, the introduction and the README claim no more."
+unchecked = "The forms and constants against the cited papers. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "2e5f664e99bb5307"
+
+[[review]]
+result = "layer-triaxiality"
+verdict = "holds"
+tried = "120 walls, 40 for each case, with any strength inside the radius and from there to the surface a strength that does not fall (flat parts, rises, jumps), is uniform, or is greater everywhere; 8 radii each from the start of the layer to b, solved from the equations of Section 2. The bound and the equality were checked at all radii, and at r = b both sides are zero."
+compared = "'Does not fall from r' is the hypothesis of the first conclusion of C7a, the uniform case is the second, and the strict case is the third, with r < b now printed as in Lean. C7 is the same bound for given stresses and a continuous strength. The title holds for a layer as Section 2 defines it, a rise of strength towards the surface. The short proof gives the bound only; Appendix C gives equality and the strict case."
+unchecked = "The strict case closer to the surface than 1/1000 of the wall, where the difference is too small for the solver. What the thesis saw in its numbers. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "0bcac24a0e94f31e"
+
+[[review]]
+result = "surface-damage"
+verdict = "holds"
+tried = "40 pairs of a graded tube and the same tube with a graded layer, stronger or weaker, with the ductility ratio f from 0.1 to 10 and Spindler's factor with constants of either sign; both tubes solved from the equations of Section 2 and the two times compared with eq:damage. A second test shows that the result is about the surface only: at the inner edge of a hardening layer the factor rises by more than 10 %."
+compared = "The two tubes have the same a, b, n and P in C8, their surface ductilities are d and f d, and G is any factor of the two stress ratios. The time is the damage over a constant rate, which is the printed 'in the steady state'. Lean also asks for positive d, f, damage and factor, which is harmless. The abstract, the introduction, Section 3.2 and the README now speak of the surface, as the statement does."
+unchecked = "The computed ranges in the paragraph after the proof, and the ductility ratio quoted from the thesis. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "834cbf4a8dfdec43"

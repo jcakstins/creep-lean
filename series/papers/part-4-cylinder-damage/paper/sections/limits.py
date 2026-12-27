@@ -32,14 +32,17 @@ def section(paper: Context) -> list:
             "third [@wen2016]. The observations and the prediction use the factor at the "
             f"surface and in a thin layer, where the triaxiality is close to "
             f"$1 \\/ sqrt(3)$. The bound on the factors in {n.name('stress-state')} also covers "
-            "the triaxialities below one third towards the bore of a thick tube, but the "
-            "factors themselves should not be relied on there.",
+            "a positive triaxiality below one third, as towards the bore of a thick tube, but "
+            "the factors themselves should not be relied on there. In a thicker tube the "
+            "triaxiality at the bore is negative. There the form of Cocks and Ashby and the "
+            "first of Manjoine are negative, which has no meaning.",
             "**One Norton exponent.** The numbers use the exponent of the cast as received, "
             f"{sig(f.creep_exponent, 3)}, at every stress, and the solver runs a reference "
             f"stress of {f.reference_stress:.0f} MPa. Published exponents of the average "
             "creep rate of Type 316H at 550 °C fall from 7.5 to 2.3 below about the 0.2 % "
-            f"proof stress [@quintero2016]. {n.name('stress-state')} does not depend on the "
-            "exponent; the shares of the rings and the stress in the layer do.",
+            f"proof stress [@quintero2016]. The stress state at the surface does not "
+            "depend on the exponent. The weights of the rings and the stress in the layer do, "
+            "and so do two forms of the factor.",
             "**The layer.** Creep strength is taken as proportional to hardness, with "
             "assumed shapes of the hardness profile, on illustrative tube sizes. The layer "
             "is on the outer surface with the pressure inside: at a pressurised surface the "

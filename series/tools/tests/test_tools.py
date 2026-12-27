@@ -176,6 +176,63 @@ class Reviews(PaperCase):
         self.assertIn("Part1.y (x : ℝ) : ℝ", sheet.sheet("rate"))
 
 
+class PrintedText(PaperCase):
+    """A seal is worth what it covers, so a seal has to find all that the paper prints."""
+
+    FRAMED = """
+def section(paper):
+    n = paper.numbered
+    return [
+        bullets(n.{call}("rate", "Let $x > 0$."), "Another point."),
+        text("A remark."),
+    ]
+
+
+def appendix(paper):
+    n = paper.numbered
+    return [
+        "## Derivations",
+        text("How they go."),
+        text(f"*@eq:rate ({{n.name('rate')}}), part one.* Divide by $x$."),
+        tb.equation("x y = 1", label="eq:product"),
+        text("*Part two.* Divide once more."),
+        "## Another appendix",
+        text("Something else, with {{n.name('rate')}} in it."),
+        text(f"*Another lead.* By {{n.name('rate')}}."),
+        heading(n, 2, "rate"),
+        text("Multiply again."),
+    ]
+"""
+
+    def test_a_statement_in_a_frame_and_a_derivation_with_a_lead(self):
+        for call in reviews.PRINTED:
+            with self.subTest(call=call):
+                self.write("paper/section.py", self.FRAMED.format(call=call))
+                sheet = reviews.Reviews(self.paper).blind("rate")
+                for part in (
+                    "Let $x > 0$.",
+                    "Divide by $x$.",
+                    "x y = 1",
+                    "Divide once more",
+                    "Multiply again",
+                ):
+                    self.assertIn(part, sheet)
+                for part in ("Another point", "A remark", "How they go", "Something", "By {"):
+                    self.assertNotIn(part, sheet)
+                self.assertLess(sheet.index("Let $x"), sheet.index("Divide by"))
+
+    def test_a_result_without_a_printed_proof(self):
+        self.replace("paper/section.py", "proof(", "remark(")
+        self.assertIn("prints no proof", reviews.Reviews(self.paper).blind("rate"))
+
+    def test_a_statement_that_is_not_found_cannot_be_sealed(self):
+        self.replace("paper/section.py", "n.statement(", "n.announce(")
+        sheet = reviews.Reviews(self.paper)
+        self.assertIn("is stated 0 times", " ".join(sheet.problems()))
+        with self.assertRaisesRegex(SystemExit, "nothing to seal"):
+            sheet.write_seal("rate")
+
+
 class Links(PaperCase):
     def problems(self) -> str:
         return "\n".join(links.Links(self.paper).problems())

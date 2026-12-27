@@ -31,8 +31,8 @@ def section(paper: Context) -> list:
         ),
         text(
             "Creep damage is ductility exhaustion: the equivalent creep strain over a",
-            "multiaxial ductility, which is the uniaxial ductility $d(r)$ of the depth times",
-            "a factor $F$ of the stress state. Spindler's form of the factor",
+            "multiaxial ductility, which is the uniaxial ductility $d$ of the material at that",
+            "depth times a factor $F$ of the stress state. Spindler's form of the factor",
             "[@spindler2004], as given in [@wen2016], uses the largest principal stress",
             "$sigma_1$ and the mean stress $sigma_m$:",
         ),
@@ -52,9 +52,10 @@ def section(paper: Context) -> list:
         n.line(
             "closed-ends",
             """With no axial creep the axial stress is the mean of the other two, and the
-            axial force is that of the pressure on closed ends, for any creep law that
-            follows the von Mises stress and for any variation of it through the wall.
-            Section 4.3 of [@boyle1983] has it for a uniform wall.""",
+            axial force is that of the pressure on closed ends. This holds for any creep law
+            that follows the von Mises stress, if the wall creeps at every radius, and for
+            any variation of the law through the wall. Section 4.3 of [@boyle1983] has it
+            for a uniform wall.""",
         ),
         tb.equation(
             "dot(overline(epsilon))^c (r) = 2 / sqrt(3) (b / r)^2 dot(epsilon)_theta (b)",
@@ -66,8 +67,9 @@ def section(paper: Context) -> list:
             radial displacement, so the equivalent creep strain rate at radius $r$ follows
             from the hoop strain rate of the outer surface by @eq:record, whatever the wall
             is made of [@boyle1983; @webster1994, Section 3.2]. A measurement of the diameter
-            records the creep strain rate at every depth, and so the strain at which a depth
-            has used up its ductility (@eq:tube).""",
+            records the creep strain rate at every depth. In a tube that is in its steady
+            state from the start, it also records when the material at a depth has used up
+            its ductility (@eq:tube).""",
         ),
         tb.equation(
             "overline(sigma) (r) = sqrt(3) / 2 P (kappa (r) r^(-2 / n)) / W, quad "
@@ -79,8 +81,9 @@ def section(paper: Context) -> list:
             """The von Mises stress is @eq:steady, and the equivalent creep rate is
             $[sqrt(3) P \\/ (2 W)]^n \\/ r^2$. A wall of uniform rings, ring $j$ from $a_j$
             to $b_j$ with strength $kappa_j$, has $W = sum_j w_j kappa_j$ with
-            $w_j = n (a_j^(-2 \\/ n) - b_j^(-2 \\/ n)) \\/ 2$: bars in parallel with shares
-            $w_j$, the stronger ring carrying the greater reduced stress
+            $w_j = n (a_j^(-2 \\/ n) - b_j^(-2 \\/ n)) \\/ 2$: bars in parallel, with the
+            weights $w_j$ in place of shares of the section. The stronger ring carries the
+            greater reduced stress
             $overline(sigma) r^(2 \\/ n)$. In a ring the stress itself falls with
             the radius, so in a thick wall a stronger ring may carry less of it than the bore.
             This is known for two
@@ -89,11 +92,12 @@ def section(paper: Context) -> list:
         ),
         n.line(
             "uniform",
-            """A layer of rings can be replaced by one uniform layer of strength
+            """Let a layer consist of the rings from some radius to the outer surface. It can
+            be replaced by one uniform layer of strength
             $overline(kappa) = sum w_j kappa_j \\/ sum w_j$, the sums over the layer, without
             changing the creep rate anywhere or the stress outside the layer. Within it,
             ring $j$ carries $kappa_j \\/ overline(kappa)$ times the von Mises stress of the
-            uniform layer. This is the uniform layer of Part II [@cakstins2026b] with the shares
-            $w_j$.""",
+            uniform layer. This is the uniform layer of Part II [@cakstins2026b] with the
+            weights $w_j$ in place of the shares.""",
         ),
     ]

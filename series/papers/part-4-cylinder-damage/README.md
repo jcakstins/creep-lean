@@ -27,7 +27,7 @@ raise the triaxiality within itself.
 **Evidence.** Proved in Lean from equilibrium, the flow rule with Norton's law, no axial creep and the
 two pressures.
 
-### 2. The layer changes its damage rate only through the creep rate and the uniaxial ductility
+### 2. The layer changes the damage rate at its surface only through the creep rate and the uniaxial ductility
 
 Let the layer cut the uniaxial ductility at the surface by the factor $f$. Let $W$ measure the creep
 strength of the wall, and $W_0$ be the same without the layer. The time to a given surface damage is then
@@ -69,7 +69,8 @@ conservative, because the deepest cracks are deeper than the mean.
 ## In this folder
 
 This part has **20 numbered statements, all proved in Lean 4** (C1 to C8). Each depends only on Lean's three
-standard axioms. Each with conditions is applied to a tube that is written out in `Example.lean`.
+standard axioms. Each with conditions on functions or at every radius is applied to a tube that is
+written out in `Example.lean`.
 
 | Path | What it is |
 |---|---|

@@ -38,7 +38,8 @@ import hashlib
 import re
 import sys
 import tomllib
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
+from dataclasses import dataclass, field
 
 from links import called, equations, tree
 from papers import PAPERS, Paper, papers
@@ -46,9 +47,27 @@ from papers import PAPERS, Paper, papers
 VERDICTS = ("holds", "error", "gap", "omission", "incomplete")
 NEEDED = ("result", "verdict", "tried", "compared", "by", "date", "seal")
 OPTIONAL = ("unchecked", "untried", "person")
-PRINTED = ("statement", "line")
+PRINTED = ("statement", "line", "brief")
 EQUATION = re.compile(r"@(eq:[\w-]+)")
 RESTS_ON = re.compile(r"^Rests on: (.*)\.$", re.M)
+LEAD = re.compile(r"(\*+)(.+?)\1")
+
+
+@dataclass
+class Printed:
+    """What a paper prints for one numbered result, and the IDs of its Lean statements."""
+
+    lean: tuple[str, ...]
+    head: list[str]
+    statement: list[str] = field(default_factory=list)
+    proof: list[str] = field(default_factory=list)
+    equations: list[str] = field(default_factory=list)
+    stated: int = 0  # how often a section states it
+
+    @property
+    def texts(self) -> list[str]:
+        proof = self.proof or ["(The paper prints no proof or derivation.)"]
+        return [*self.head, *self.statement, *proof, *self.equations]
 
 
 def _text(node: ast.expr) -> str:
@@ -81,52 +100,82 @@ def _keyword(call: ast.Call, name: str) -> ast.expr | None:
     return next((k.value for k in call.keywords if k.arg == name), None)
 
 
-def printed(paper: Paper) -> dict[str, list[str]]:
+def printed(paper: Paper) -> dict[str, Printed]:
     """What the paper prints for each numbered result: its title, its statement, the proof, and the
     equations that these cite. A proof belongs to the result that its `head` names, or else to the
-    statement before it."""
-    found: dict[str, list[str]] = {}
+    statement before it. A paragraph that opens with the name of a result in italics or bold is a
+    derivation of it, and so is what follows a heading that is made from its key."""
+    found: dict[str, Printed] = {}
     for node in ast.walk(tree(paper.folder / "paper" / "numbered.py")):
         if called(node) == "Result":
             by_hand = _keyword(node, "by_hand")
-            key, kind, title, lean = (_literal(field) for field in node.args[:4])
-            found[key] = [f"{kind}: {title}. Lean: {', '.join(lean) or 'none'}"]
-            found[key] += [_text(field) for field in [*node.args[4:], *([by_hand] * bool(by_hand))]]
+            key, kind, title, lean = (_literal(argument) for argument in node.args[:4])
+            others = [*node.args[4:], *([by_hand] * bool(by_hand))]
+            head = f"{kind}: {title}. Lean: {', '.join(lean) or 'none'}"
+            found[key] = Printed(tuple(lean), [head, *map(_text, others)])
     for path in sorted((paper.folder / "paper").rglob("*.py")):
         for block in ast.walk(tree(path)):
             if isinstance(block, ast.List):
-                _read_block(block, found)
+                _read_block(_content(block.elts), found)
     labelled = {label: " ".join(text.split()) for label, text in equations(paper) if label}
-    for texts in found.values():
-        cited = dict.fromkeys(EQUATION.findall(" ".join(texts)))
-        texts += [f"{label}: {labelled[label]}" for label in cited if label in labelled]
+    for result in found.values():
+        cited = dict.fromkeys(EQUATION.findall(" ".join(result.texts)))
+        result.equations = [f"{label}: {labelled[label]}" for label in cited if label in labelled]
     return found
 
 
-def _read_block(block: ast.List, found: dict[str, list[str]]) -> None:
+def _content(items: Iterable[ast.expr]) -> Iterator[ast.expr]:
+    """What a list of a section prints, in order, with the results inside `bullets(...)` or another
+    such frame taken out of it."""
+    for item in items:
+        inside = item.args if isinstance(item, ast.Call) else []
+        framed = any(called(argument) in (*PRINTED, "proof") for argument in inside)
+        yield from _content(inside) if framed else [item]
+
+
+def _named(node: ast.expr) -> list[str]:
+    """The keys of the results that a text names."""
+    return [_literal(n.args[0]) for n in ast.walk(node) if called(n) in ("name", "number")]
+
+
+def _derived(item: ast.expr, keys: Iterable[str]) -> list[str]:
+    """The results that an item opens a derivation of: a paragraph names them in a lead in italics
+    or bold, and a call that makes a heading takes their keys."""
+    if called(item) == "text":
+        lead = LEAD.match(_text(item.args[0]))
+        return _named(ast.parse("f" + repr(lead[2]), mode="eval").body) if lead else []
+    given = item.args if isinstance(item, ast.Call) else []
+    return [a.value for a in given if isinstance(a, ast.Constant) and a.value in keys]
+
+
+def _read_block(items: Iterable[ast.expr], found: dict[str, Printed]) -> None:
     """Add what a list of a section prints. A proof that is opened with `end=False` runs on, over
-    text and equations, to its `closing`."""
-    last, proving, open_proof = None, [], False
-    for item in block.elts:
+    text and equations, to its `closing`, and a derivation to that of another result, the next
+    heading or the next statement."""
+    last, proving, runs_on = None, [], False
+    for item in items:
         name = called(item)
         if name in PRINTED:
-            last, open_proof = _literal(item.args[0]), False
-            found[last] += [_text(argument) for argument in item.args[1:]]
+            last, runs_on = _literal(item.args[0]), False
+            found[last].statement += [_text(argument) for argument in item.args[1:]]
+            found[last].stated += 1
             continue
+        derived = _derived(item, found.keys())
         if name == "proof":
-            named = [
-                _literal(node.args[0])
-                for node in ast.walk(_keyword(item, "head") or ast.Constant(""))
-                if called(node) in ("name", "number")
-            ]
+            named = _named(_keyword(item, "head") or ast.Constant(""))
             proving = [key for key in named or [last] if key in found]
-            open_proof = isinstance(end := _keyword(item, "end"), ast.Constant) and not end.value
-        elif not open_proof:
+            runs_on = isinstance(end := _keyword(item, "end"), ast.Constant) and not end.value
+        elif derived:
+            proving, runs_on = list(dict.fromkeys(derived)), True
+        elif not runs_on or _text(item).startswith("#"):
+            runs_on = False
             continue
         words = item.args if isinstance(item, ast.Call) else [item]
         for key in proving:
-            found[key].append("Proof. " * (name == "proof") + " ".join(_text(a) for a in words))
-        open_proof = open_proof and name != "closing"
+            found[key].proof.append(
+                "Proof. " * (name == "proof") + " ".join(_text(argument) for argument in words)
+            )
+        runs_on = runs_on and name != "closing"
 
 
 def lean_record(paper: Paper) -> dict[str, str]:
@@ -163,13 +212,11 @@ class Reviews:
             else set()
         )
 
-    def lean_ids(self, key: str) -> list[str]:
-        ids = self.printed[key][0].rpartition("Lean: ")[2]
-        return [] if ids == "none" else ids.split(", ")
-
     def compared(self, key: str) -> str:
         """The Lean statements of a result, and every definition that they rest on."""
-        statements = [self.lean.get(i, f"{i} is not in statements.md") for i in self.lean_ids(key)]
+        statements = [
+            self.lean.get(i, f"{i} is not in statements.md") for i in self.printed[key].lean
+        ]
         named = {
             name
             for statement in statements
@@ -179,7 +226,7 @@ class Reviews:
         return "\n\n".join([*statements, *(self.lean[name] for name in sorted(named))])
 
     def seal(self, key: str) -> str:
-        everything = "\n".join([*self.printed[key], self.compared(key)])
+        everything = "\n".join([*self.printed[key].texts, self.compared(key)])
         return hashlib.sha256(everything.encode()).hexdigest()[:16]
 
     def problems(self) -> Iterator[str]:
@@ -187,6 +234,8 @@ class Reviews:
         for key in self.printed:
             if reviewed.count(key) != 1:
                 yield f"{key!r} has {reviewed.count(key)} reviews instead of one"
+            if self.printed[key].stated != 1:
+                yield f"{key!r} is stated {self.printed[key].stated} times in the text, not once"
         for entry in self.entries:
             yield from (f"{entry.get('result')!r}: {problem}" for problem in self._wrong(entry))
 
@@ -214,6 +263,8 @@ class Reviews:
 
     def write_seal(self, key: str) -> None:
         """Put the seal into the review of one result."""
+        if not self.printed[key].stated:
+            sys.exit(f"the statement of {key!r} is not in the paper, so there is nothing to seal")
         text = self.path.read_text(encoding="utf-8")
         blocks = re.split(r"^(?=\[\[review\]\])", text, flags=re.M)
         for index, block in enumerate(blocks):
@@ -226,7 +277,8 @@ class Reviews:
         sys.exit(f"write a [[review]] with result = {key!r} in {self.path} first")
 
     def blind(self, key: str) -> str:
-        return "\n\n".join(self.printed[key])
+        """The printed text of a result. It says so if the paper prints no proof of it."""
+        return "\n\n".join(self.printed[key].texts)
 
     def sheet(self, key: str) -> str:
         return f"# As printed\n\n{self.blind(key)}\n\n# As Lean has it\n\n{self.compared(key)}"

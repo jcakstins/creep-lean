@@ -99,11 +99,11 @@ def section(paper: Context) -> list:
             f"{sig(highest.uniaxial, 3)} in uniaxial tension; relative to that it gives "
             f"{sig(normalised, 2)}, and the top of the range would be "
             f"{sig(max(highest.hoop_strain) / highest.uniaxial, 2)} %.",
-            "*The steady state.* Before it the layer creeps more slowly than @eq:record "
-            "says. In the solver runs at a reference stress of "
-            f"{f.reference_stress:.0f} MPa its creep strain ended {span(f.lags())} % strain "
-            "behind what the diameter records, whether the layer was there at loading or "
-            "hardened under load. The prediction omits this lag, which would raise the "
-            "reading.",
+            "*The steady state.* The prediction takes the tube to be in it from the start. In "
+            "the solver runs the layer crept more slowly before it than @eq:record says: at a "
+            f"reference stress of {f.reference_stress:.0f} MPa its creep strain ended "
+            f"{span(f.lags())} % strain behind what the diameter records, whether the layer was "
+            "there at loading or hardened under load. The prediction omits this lag, which "
+            "would raise the reading.",
         ),
     ]

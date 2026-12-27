@@ -18,7 +18,7 @@ SUBTITLE = (
     "hardened surface layer, and a strain to damage through the layer that a tube test "
     "could refute"
 )
-DATE = "22 December 2026"
+DATE = "27 December 2026"
 
 AUTHORS = "**Janis Cakstins**"
 STATUS = (
@@ -42,8 +42,8 @@ def section(paper: Context) -> list:
             "are fixed by the flow rule and the boundary condition, so no grading of the wall",
             "changes a multiaxial ductility factor there, and a layer that hardens towards",
             "the surface does not raise the triaxiality within itself (proved in Lean). The",
-            "layer therefore changes its own damage rate only through the creep rate of the",
-            "wall and its uniaxial ductility (also proved in Lean). One prediction could be",
+            "layer therefore changes the damage rate at its surface only through the creep rate",
+            "of the wall and its uniaxial ductility (also proved in Lean). One prediction could be",
             "refuted by a test: such a tube reaches a creep damage of one through its layer at",
             "a hoop creep strain of about",
             f"{span(f.hoop_strains())} %, the range over {count(len(f.factors))} published",

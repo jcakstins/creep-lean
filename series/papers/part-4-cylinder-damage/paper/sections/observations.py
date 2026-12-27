@@ -45,14 +45,16 @@ def section(paper: Context) -> list:
             nowhere positive, so a factor that does not rise with the triaxiality is nowhere
             lower than at the outer surface. Spindler's factor is @eq:factor, and $F_0$ at
             that surface. For $p + 3 q \\/ 2 >= 0$ it does not rise with the triaxiality, and
-            nor do the other factors of Appendix A where the triaxiality is positive.""",
+            nor do the other factors of Appendix A, for $n > 1 \\/ 2$, where the triaxiality is
+            positive.""",
         ),
         proof(
             "Put $sigma_z = (sigma_r + sigma_theta) \\/ 2$ into the von Mises stress and the",
             "mean stress, and the two ratios of @eq:state into @eq:spindler. The radial stress",
             "rises from $-P$ at the bore to zero at the outer surface, because",
-            "$r sigma_r' = sigma_theta - sigma_r > 0$. The forms of Appendix A are",
-            "decreasing functions of $T > 0$ by inspection.",
+            "$r sigma_r' = sigma_theta - sigma_r > 0$ (Appendix C). The forms of Appendix A are",
+            "decreasing functions of $T > 0$ by inspection. For that of Wen and",
+            "Tu this needs $n > 1 \\/ 2$.",
         ),
         tb.equation(
             "(sigma_r (r)) / (overline(sigma) (r)) <= -n / sqrt(3) [1 - (r / b)^(2 / n)]",
@@ -62,8 +64,8 @@ def section(paper: Context) -> list:
             "layer-triaxiality",
             """In the steady state with a free outer surface, let the creep strength not fall
             from the radius $r$ to the surface. Then @eq:layer holds, with equality if the
-            strength is uniform from $r$ to the surface, and without it if the strength is
-            greater everywhere between $r$ and the surface.""",
+            strength is uniform from $r$ to the surface, and without it if $r < b$ and the
+            strength is greater everywhere between $r$ and the surface.""",
         ),
         proof(
             "By equilibrium and @eq:state the radial stress at $r$ is minus the integral of",
