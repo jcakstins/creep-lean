@@ -727,8 +727,9 @@ def test_complete_needs_one_exponent():
 
 def test_crossover():
     """Draws n from 1.001 to 40, k over twelve decades, m from 10^-4 k^(1/n) to within 10^-8 of it,
-    A and E, and both starts over many decades, above, at and below k^(1/n) and m times the bulk's.
-    It checks the four conclusions with 60 digits, at any time, around t_r and long after it."""
+    A and E, and both starts over many decades, above and below k^(1/n) and m times the bulk's, as
+    near as 10^-12 below k^(1/n) times. It checks the four conclusions with 60 digits, at any time,
+    around t_r and long after it."""
     rng = np.random.default_rng(56)
     seen = {"later": 0, "at once": 0, "ahead": 0}
     with mpmath.workdps(60):
@@ -979,51 +980,88 @@ def settled(modulus, factor, n, limit, reach, time):
     return None
 
 
+def steady_lead(sides, n, strain, time):
+    """The steady starts of a slice and the bulk, each given by its modulus, creep factor and yield
+    stress, and the creep strain per cycle of the slice less the bulk's. The dwell is `time` times
+    as long as the faster of the two would need to relax at its first rate."""
+    starts = []
+    for modulus, _, limit in sides:
+        start = min(limit, modulus * strain - limit)
+        # a start of zero but for rounding is zero
+        starts.append(start if start > mpf(10) ** -60 * limit else mpf(0))
+    cases = [(e, a, n, start) for (e, a, _), start in zip(sides, starts, strict=True)]
+    pace = max((e * a * start ** (n - 1) for e, a, _, start in cases if start > 0), default=1)
+    layer, bulk = (norton_digits(*case, time / pace)[1] for case in cases)
+    return starts, layer - bulk
+
+
 def test_regions():
-    """Draws n from 0.05 to 40 with n = 1, m and k^(1/n) over four decades, equal, below or above
-    each other, a yield stress of the slice at and above each printed limit, dwells over 14 decades,
-    and strain ranges up to the first and from the second one on, with both ends and one and two
-    bulk yield strains. Both slices start at eq:steady, which some cases also reach by cycling."""
-    rng = np.random.default_rng(57)
-    seen = {"no creep": 0, "narrow": 0, "behind": 0, "ahead": 0, "cycled": 0}
-    with mpmath.workdps(50):
-        for case in range(3000):
+    """Draws n from 0.05 to 40, with n = 1 and n just above one among them, m and k^(1/n) over eight
+    decades, equal, near each other or far apart, and a yield stress of the slice at each printed
+    limit, just above it and up to 10^4 times above it. The strain ranges go from almost zero to the
+    first one and from the second one to 10^4 times it, both ends and one and two bulk yield strains
+    included, with a dwell of no length, one from 20 decades and one that is almost endless. Between
+    the two ranges, for n > 1, a very short and a very long dwell must put the slice on different
+    sides of the bulk. Every slice starts at eq:steady, which some cases also reach by cycling."""
+    rng = np.random.default_rng(5012)
+    seen = dict.fromkeys(("behind", "narrow", "no creep", "ahead", "between", "soft", "cycled"), 0)
+    with mpmath.workdps(70):
+        endless, rounding = mpf(10) ** 2000, mpf(10) ** -50
+        for case in range(1500):
             n = any_exponent(rng, 0.05)
-            strength = mpf(rng.choice([1.0, spread(rng, 1e-2, 1e2)]))
-            m = mpf(rng.choice([1.0, float(strength), spread(rng, 1e-2, 1e2)]))
+            strength = mpf(rng.choice([1.0, spread(rng, 1e-4, 1e4)]))
+            m = strength * mpf(rng.choice([1.0, spread(rng, 0.5, 2), spread(rng, 1e-4, 1e4)]))
             k = strength**n
-            a, e, bulk = (mpf(spread(rng, 1e-3, 1e3)) for _ in range(3))
             low, high = min(m, k ** (1 / n)), max(m, k ** (1 / n))
-            harder = 1 + mpf(rng.choice([0.0, spread(rng, 1e-6, 1e2)]))
+            a, e, bulk = (mpf(spread(rng, 1e-3, 1e3)) for _ in range(3))
             unit = bulk / e  # the yield strain of the bulk
-            time = mpf(spread(rng, 1e-6, 1e8)) * bulk ** (1 - n) / (e * a)
-            if case % 3:
-                limit = (2 * m - low) * bulk * harder
-                first = (limit / bulk + low) / m * unit
-                shares = (first, first * mpf(rng.random()), unit, 2 * unit)
-                strain = min(first, [*shares, unit * mpf(rng.uniform(1, 2))][rng.integers(5)])
-            else:
-                limit = high * bulk * harder
-                second = (limit / bulk + high) / m * unit
-                strain = second * (1 + mpf(rng.choice([0.0, spread(rng, 1e-6, 1e3)])))
-            creeps = []
-            for modulus, factor, stress in ((m * e, a / k, limit), (e, a, bulk)):
-                reach = modulus * strain
-                start = max(mpf(0), min(stress, reach - stress))
-                creeps.append(norton_digits(modulus, factor, n, start, time)[1])
-                if case % 20 == 0:
-                    cycled = settled(modulus, factor, n, stress, reach, time)
-                    assert cycled is None or abs(cycled - start) < mpf(10) ** -30 * stress
-                    seen["cycled"] += cycled is not None
-            layer_creep, bulk_creep = creeps
-            close = mpf(10) ** -35 * (unit + limit / (m * e))
-            if case % 3:
-                assert layer_creep <= bulk_creep + close
-                narrow = "no creep" if strain <= unit else "narrow"
+            harder = 1 + mpf(rng.choice([0.0, spread(rng, 1e-9, 1), spread(rng, 1, 1e4)]))
+            times = mpf(0), mpf(10) ** rng.uniform(-10, 10), endless
+            near = spread(rng, 1e-9, 1)
+            shares = [mpf(share) for share in (near, 1 - near, rng.random())]
+
+            # no more creep strain than the bulk up to the first range
+            limit = (2 * m - low) * bulk * harder
+            sides = (m * e, a / k, limit), (e, a, bulk)
+            first = (limit / bulk + low) / m * unit
+            corners = (unit, 2 * unit, unit * mpf(rng.uniform(1, 2)))
+            for strain in (first, first * shares[case % 3], corners[case % 3]):
+                if strain > first:
+                    continue
+                for time in times:
+                    (start, _), lead = steady_lead(sides, n, strain, time)
+                    assert lead <= rounding * (unit + start / (m * e))
+                narrow = "narrow" if strain > unit else "no creep"
                 seen["behind" if strain >= 2 * unit else narrow] += 1
-            else:
-                assert layer_creep >= bulk_creep - close
+
+            # at least the creep strain of the bulk from the second range on
+            limit = high * bulk * harder
+            sides = (m * e, a / k, limit), (e, a, bulk)
+            first, second = ((limit / bulk + share) / m * unit for share in (low, high))
+            for strain in (second, second * (1 + mpf(spread(rng, 1e-9, 1e4)))):
+                for time in times:
+                    (start, _), lead = steady_lead(sides, n, strain, time)
+                    assert lead >= -rounding * (unit + start / (m * e))
                 seen["ahead"] += 1
+
+            # between the two the length of the dwell decides
+            if n > 1 and harder > 1 and m != strength:
+                for share in shares:
+                    strain = first + (second - first) * share
+                    leads = [
+                        steady_lead(sides, n, strain, time)[1] for time in (mpf(10) ** -30, endless)
+                    ]
+                    assert min(leads) < 0 < max(leads)
+                    seen["between" if strain >= 2 * unit else "soft"] += 1
+
+            if case % 10 == 0:
+                starts, _ = steady_lead(sides, n, strain, times[1])
+                for (modulus, factor, own), start in zip(sides, starts, strict=True):
+                    length = times[1] / (modulus * factor * own ** (n - 1))
+                    found = settled(modulus, factor, n, own, modulus * strain, length)
+                    if found is not None:
+                        assert abs(found - start) < rounding * own
+                        seen["cycled"] += 1
     assert min(seen.values()) > 100, seen
 
 

@@ -26,13 +26,13 @@ def section(paper: Context) -> list:
             "**Untested.** No data from cyclic tests with dwells on carburised specimens "
             "were available. An internal report records that such tests exist "
             "[@chevalier2018]. Every number here is a prediction of the model.",
-            "**Perfect plasticity and one yield stress.** The cycle results take each slice "
-            "as elastic and perfectly plastic, with the proof stress measured on first "
-            "loading. The bulk hardens under cycling. A higher yield stress of the bulk in the "
-            "steady cycle moves the strain ranges of Section 5 upwards. Yield that starts below "
-            "the proof stress, as in the hardening law of @eq:hardening, moves them downwards: the "
-            "surface then has the creep strain of the bulk at a strain range of "
-            f"{lowest} to {highest} %, for the two dwell lengths of the figures.",
+            "**Perfect plasticity and one yield stress.** The cycle results take each slice as "
+            "elastic and perfectly plastic, with the proof stress measured on first loading. "
+            "The bulk hardens under cycling. A higher yield stress of the bulk in the steady "
+            "cycle moves the strain ranges of @eq:ranges upwards. Yield that starts below the "
+            "proof stress, as in the hardening law of @eq:hardening, moves them downwards: the "
+            f"surface then has the creep strain of the bulk at a strain range of {lowest} to "
+            f"{highest} %, for the two dwell lengths of the figures.",
             "**The moduli.** The ratio of the moduli is that of the author's thesis "
             f"[@cakstins2020], {sig(f.stiffness_ratio, 3)}. The thesis gives a range for the "
             f"modulus of the layer, and the ratio is then between {sig(softest['ratio'], 3)} "
@@ -65,6 +65,6 @@ def section(paper: Context) -> list:
             "surface. There the modulus has the ratio of the thesis, and the creep strength "
             "gives the measured factor on the creep rate. The proved results do not use this. "
             "The two figures, @tbl:followup, the numbers for the slices inside the layer, and "
-            "the sentence in Section 5 on its softest slices do.",
+            "what Section 5 says of which slices are ahead do.",
         ),
     ]

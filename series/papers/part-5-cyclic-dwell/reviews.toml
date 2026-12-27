@@ -72,14 +72,24 @@ date = 2026-12-27
 seal = "443f0e821ff0864b"
 
 [[review]]
-result = "crossover"
+result = "complete"
 verdict = "holds"
-tried = "400 cases with 60 digits: n from 1.001 to 20, k - 1 from 0.001 to 10^4, starts, A and E over several decades, at times before, just before, just after and long after t_r, and with t_r below zero. All four conclusions were checked, the last one at and up to 10^30 times after a time that follows from the starts. No failure; an exponent of -1.001/n in place of -1/n in t_r makes the test fail."
-compared = "n > 1, k > 1, one modulus, positive starts and strain control are the hypotheses of H4d and H4e, for every solution. 'Exactly from t_r' is the equivalence in H4d, the sign of t_r is H4a, and 'long enough' is a T_0 for all longer dwells in H4e. 'Up to t_r below' has t > 0 in Lean; at t = 0 both creep strains are zero, which is harmless. A > 0 and E > 0 are meant by the words. The printed proof was followed line by line. The sentence before the result now says that the lead in stress grows until t_r, which is right for one modulus."
-unchecked = "That this is the crossover that the cited report of 2018 found. The Lean proofs were not read, only the statements and definitions."
+tried = "1500 pairs in closed form with 60 digits: n from 0.05 to 40, n = 1 among them, m and k^(1/n) over many decades and in 300 or more cases equal or within a factor of two, starts at, below, above and between the two limits, and 120 cases with the slice or the bulk at zero stress. Each pair was compared in 7 or 14 dwells that leave from all but 10^-30 of a stress to 10^-12 of it. For n > 1 and starts in tension the converse was checked as an equivalence, with 140 starts between the limits. No failure; a limit that is off by 0.1 %, or k^(1/n) alone in place of the higher of the two, makes the test fail. Another test shows that one exponent is needed. The two equivalences, as the README, the abstract and the introduction print them, held in 19555 more cases."
+compared = "The positive n, m and k and the starts that are not in compression are the hypotheses of H5 and H5b, 'at most' is H5 with the two slices exchanged, and the limits max and min are H5b. The converse is H5a in both directions, with n > 1 and positive starts as printed; 'for every dwell length' is inside its left side, and the README, the abstract and the introduction now have it there too. A > 0 and E > 0 are meant by the words. eq:criterion divides by the start of the bulk, which may be zero, and the proof treats that case apart. The printed proof is complete: in elastic strains both slices have the modulus one, q >= 1 meets the conditions of 'more' and q <= 1 those of 'less'. Its reason for n > 1 also works for a smaller n, so the statement claims less than it could."
+unchecked = "The report of 2014, whose conclusion this is said to make exact. The Lean proofs were not read, only the statements, the definitions and the examples that apply them. The PDF is older than this text, so the typeset page was not seen."
 by = "a referee agent with a fresh context"
 date = 2026-12-27
-seal = "7b33a690798ab8bf"
+seal = "477497667e5bbe51"
+
+[[review]]
+result = "crossover"
+verdict = "holds"
+tried = "1200 cases in closed form with 60 digits: n from 1.001 to 40, k over twelve decades, m from 10^-4 of k^(1/n) to within 10^-8 of it, and starts above and below both limits, as near as 10^-12 below k^(1/n) times the bulk's. t_r was positive in 944 cases and negative in 256. All four conclusions were checked at time zero, at random times over 22 decades, at t_r, at a relative distance of 10^-9 on either side of it, and, for the 787 starts above m times the bulk's, up to 10^30 times after a late time that follows from the starts. No failure; t_r without the factor m, or with another exponent of k, makes the test fail. Another test shows that m < k^(1/n) is needed. The sentence after the result, with slice and bulk exchanged for m > k^(1/n), held in 5000 cases for the time t_r."
+compared = "n > 1, k > 0, 0 < m < k^(1/n), positive starts and strain control are the hypotheses of H4d, for every solution of the dwell. 'Exactly from t_r' is its equivalence, the sign of t_r is H4a, and 'long enough' is a T_0 for all longer dwells in H4e, whose condition on the elastic strains is a start above m times the bulk's. 'Up to t_r below' has t > 0 in Lean; at t = 0 both creep strains are zero, which is harmless. A > 0 and E > 0 are meant by the words. The printed proof was followed line by line and is right. The introduction and the README repeat the result with its conditions, and the last column of the table for one dwell was worked out again."
+unchecked = "That this is the crossover that the cited report of 2018 found. A start of exactly k^(1/n) times the bulk's, where t_r is zero, was tried only in a first version of the test. The Lean proofs were not read, only the statements, the definitions and the examples that apply them. The PDF is older than this text, so the typeset page was not seen."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "a3c178167c9c4f54"
 
 [[review]]
 result = "scaled"
