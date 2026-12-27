@@ -59,8 +59,14 @@ The order matters. A statement that is written after its proof tends to say what
    step 1 and change the text as well. Never weaken only the Lean side.
 6. **Apply it** in the paper's `Example.lean` to a case with numbers.
 7. **Write the proof** for the reader, from the Lean proof. Lean does not check the printed one.
-8. **Link it** in `links.toml`, and every equation and claim around it.
-9. **Have it reviewed** as below, by an agent or a person who had no part in it.
+   Every numbered result has a proof or a derivation in the paper that can be followed with a pencil.
+   `reviews.py --blind KEY` says "prints no proof" when it finds none.
+8. **Repeat it with its conditions.** The abstract, the introduction, the conclusions, the README and
+   the advice to assessors say the result again, in fewer words. A condition that is dropped there is
+   the fault that the referees of the first audit found most often. Say "for steady loads" where the
+   theorem needs steady loads.
+9. **Link it** in `links.toml`, and every equation and claim around it.
+10. **Have it reviewed** as below, by an agent or a person who had no part in it.
 
 A paper that is being changed has the status `in progress` in `paper.toml`. Then the gate reports
 what is missing and lets the commit pass. A `finished` paper passes only if every result is
@@ -109,6 +115,10 @@ writes its entry in `reviews.toml`: what it tried, what it compared, what it did
 verdict. Then
 `--seal KEY` fixes the entry to the text, the Lean statements and the definitions as they are.
 When any of these changes, the seal breaks and the result needs another review.
+
+A repair is new text, written in a hurry and by someone who knows what it should say. In the first
+audit several repairs had a fault of their own, one of them an unsafe piece of advice. So the referee
+reads the new words like the old ones, also around the place, and does not take the author's word.
 
 A verdict says no more than was done. `error` is a false statement or an invalid step. `gap` is a
 step that is not justified. `omission` is something the reader needs and does not get.
