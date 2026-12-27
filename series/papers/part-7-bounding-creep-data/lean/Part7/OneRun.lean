@@ -251,16 +251,16 @@ theorem Solid.stress_sub_le {x x' e e' : ι → V} {v v' : U} {k : ℝ} (hx : B.
     _ = ∑ j, B.φ j / B.s j * ‖e' j - e j‖ ^ 2 := by
         rw [Finset.sum_add_distrib, ← Finset.mul_sum, h1, mul_zero, add_zero]
 
-/-- Stresses that balance a fixed load move continuously when the creep strains do. -/
-theorem Solid.continuousOn_stress {x e : ι → ℝ → V} {v : ℝ → U} {k : ℝ} {I : Set ℝ}
-    (hx : ∀ t ∈ I, B.Balances (fun i => x i t) (k • P))
-    (hv : ∀ i, ∀ t ∈ I, B.S i (x i t) + e i t = B.Y i (v t))
-    (he : ∀ i, ContinuousOn (e i) I) (i : ι) : ContinuousOn (x i) I := by
-  intro t ht
+/-- Stresses that balance a fixed load are continuous at every instant at which the creep strains
+are. -/
+theorem Solid.continuousWithinAt_stress {x e : ι → ℝ → V} {v : ℝ → U} {k t : ℝ} {I : Set ℝ}
+    (ht : t ∈ I) (hx : ∀ z ∈ I, B.Balances (fun i => x i z) (k • P))
+    (hv : ∀ i, ∀ z ∈ I, B.S i (x i z) + e i z = B.Y i (v z))
+    (he : ∀ i, ContinuousWithinAt (e i) I t) (i : ι) : ContinuousWithinAt (x i) I t := by
   have h1 : Tendsto (fun z => ∑ j, B.φ j / B.s j * ‖e j z - e j t‖ ^ 2) (𝓝[I] t) (𝓝 0) := by
     have h2 : Tendsto (fun z => ∑ j, B.φ j / B.s j * ‖e j z - e j t‖ ^ 2) (𝓝[I] t)
         (𝓝 (∑ j, B.φ j / B.s j * ‖e j t - e j t‖ ^ 2)) :=
-      tendsto_finsetSum _ fun j _ => (((he j t ht).sub_const (e j t)).norm.pow 2).const_mul _
+      tendsto_finsetSum _ fun j _ => (((he j).sub_const (e j t)).norm.pow 2).const_mul _
     simpa using h2
   have h3 : Tendsto (fun z => ‖x i z - x i t‖ ^ 2) (𝓝[I] t) (𝓝 0) := by
     have h4 : 0 < B.φ i * B.s i := mul_pos (B.φ_pos i) (B.s_pos i)
@@ -284,6 +284,64 @@ theorem hasDerivWithinAt_inner_of_eq_zero {a b : ℝ → V} {b' : V} {t : ℝ}
   refine (ha.tendsto.inner hb).congr fun z => ?_
   simp only [slope_def_module, h0, sub_zero, inner_zero_right, real_inner_smul_right, smul_eq_mul]
 
+/-- The energy of stresses that balance `k` times the load `P`, less the work of that load, seen
+from the instant `t`. -/
+theorem Solid.energy_eq_of_balances {x e : ι → ℝ → V} {v : ℝ → U} {k t : ℝ} {I : Set ℝ} (ht : t ∈ I)
+    (hx : ∀ z ∈ I, B.Balances (fun i => x i z) (k • P))
+    (hv : ∀ i, ∀ z ∈ I, B.S i (x i z) + e i z = B.Y i (v z)) :
+    ∀ z ∈ I, B.energy (fun i => x i z) - k * P (v z) = B.energy (fun i => x i t) - k * P (v t) +
+      -(∑ i, B.φ i * ⟪x i z + x i t, e i z - e i t⟫_ℝ) / 2 := fun z hz => by
+  linarith [B.energy_sub (hx t ht) (hx z hz) (fun i => hv i t ht) (fun i => hv i z hz)]
+
+/-- That energy is continuous at every instant at which the creep strains are. -/
+theorem Solid.continuousWithinAt_energy {x e : ι → ℝ → V} {v : ℝ → U} {k t : ℝ} {I : Set ℝ}
+    (ht : t ∈ I) (hx : ∀ z ∈ I, B.Balances (fun i => x i z) (k • P))
+    (hv : ∀ i, ∀ z ∈ I, B.S i (x i z) + e i z = B.Y i (v z))
+    (he : ∀ i, ContinuousWithinAt (e i) I t) :
+    ContinuousWithinAt (fun z => B.energy (fun i => x i z) - k * P (v z)) I t := by
+  have h1 : ContinuousWithinAt (fun z => B.energy (fun i => x i t) - k * P (v t) +
+      -(∑ i, B.φ i * ⟪x i z + x i t, e i z - e i t⟫_ℝ) / 2) I t := by
+    refine continuousWithinAt_const.add
+      (ContinuousWithinAt.div_const (ContinuousWithinAt.neg ?_) _)
+    refine tendsto_finsetSum _ fun i _ => ?_
+    exact (((B.continuousWithinAt_stress ht hx hv he i).add_const _).inner
+      ((he i).sub_const _)).const_mul _
+  exact h1.congr (B.energy_eq_of_balances ht hx hv) (B.energy_eq_of_balances ht hx hv t ht)
+
+/-- The rate of that energy is the work of the stresses on the creep rate `d`, with the sign turned.
+Only the rate at the instant itself matters. -/
+theorem Solid.hasDerivWithinAt_energy {x e : ι → ℝ → V} {v : ℝ → U} {d : ι → V} {k t T : ℝ}
+    (ht : t ∈ Ioo 0 T) (hx : ∀ z ∈ Icc 0 T, B.Balances (fun i => x i z) (k • P))
+    (hv : ∀ i, ∀ z ∈ Icc 0 T, B.S i (x i z) + e i z = B.Y i (v z))
+    (he : ∀ i, ContinuousWithinAt (e i) (Icc 0 T) t)
+    (hd : ∀ i, HasDerivWithinAt (e i) (d i) (Ioi t) t) :
+    HasDerivWithinAt (fun z => B.energy (fun i => x i z) - k * P (v z))
+      (∑ i, B.φ i * ⟪x i t, -d i⟫_ℝ) (Ioi t) t := by
+  have htI : t ∈ Icc 0 T := Ioo_subset_Icc_self ht
+  have hsub : Ioo t T ⊆ Icc 0 T := fun z hz => ⟨ht.1.le.trans hz.1.le, hz.2.le⟩
+  have hnhds : 𝓝[Ioo t T] t = 𝓝[>] t := nhdsWithin_Ioo_eq_nhdsGT ht.2
+  have h1 : ∀ i, HasDerivWithinAt (fun z => ⟪x i z + x i t, e i z - e i t⟫_ℝ)
+      ⟪x i t + x i t, d i⟫_ℝ (Ioi t) t := by
+    intro i
+    refine hasDerivWithinAt_inner_of_eq_zero ?_ ((hd i).sub_const _) (sub_self _)
+    have h2 := (B.continuousWithinAt_stress htI hx hv he i).mono hsub
+    rw [ContinuousWithinAt, hnhds] at h2
+    exact ContinuousWithinAt.add_const h2 _
+  have h3 : HasDerivWithinAt (fun z => B.energy (fun i => x i t) - k * P (v t) +
+      -(∑ i, B.φ i * ⟪x i z + x i t, e i z - e i t⟫_ℝ) / 2)
+      (-(∑ i, B.φ i * ⟪x i t + x i t, d i⟫_ℝ) / 2) (Ioi t) t :=
+    ((HasDerivWithinAt.fun_sum fun i _ => (h1 i).const_mul (B.φ i)).neg.div_const 2).const_add _
+  have h4 : -(∑ i, B.φ i * ⟪x i t + x i t, d i⟫_ℝ) / 2 = ∑ i, B.φ i * ⟪x i t, -d i⟫_ℝ := by
+    rw [← Finset.sum_neg_distrib, Finset.sum_div]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    simp only [inner_add_left, inner_neg_right]
+    ring
+  rw [h4] at h3
+  refine h3.congr_of_eventuallyEq ?_ (B.energy_eq_of_balances htI hx hv t htI)
+  rw [← hnhds]
+  filter_upwards [self_mem_nhdsWithin] with z hz
+    using B.energy_eq_of_balances htI hx hv z (hsub hz)
+
 /-- The energy of the difference of two histories, less the work of the extra load, grows by no more
 than what the difference in creep puts in. -/
 theorem Solid.energy_growth_le {x e d : ι → ℝ → V} {v : ℝ → U} {k T : ℝ} {G : ℝ → ℝ} (hT : 0 ≤ T)
@@ -293,54 +351,11 @@ theorem Solid.energy_growth_le {x e d : ι → ℝ → V} {v : ℝ → U} {k T :
     (hd : ∀ i, ∀ t ∈ Ioo 0 T, HasDerivWithinAt (e i) (d i t) (Ioi t) t)
     (hG : ∀ t ∈ Ioo 0 T, ∑ i, B.φ i * ⟪x i t, -d i t⟫_ℝ ≤ G t) (hint : IntegrableOn G (Icc 0 T)) :
     (B.energy (fun i => x i T) - k * P (v T)) - (B.energy (fun i => x i 0) - k * P (v 0)) ≤
-      ∫ t in 0..T, G t := by
-  have hxc : ∀ i, ContinuousOn (x i) (Icc 0 T) := B.continuousOn_stress hx hv he
-  set Ψ : ℝ → ℝ := fun t => B.energy (fun i => x i t) - k * P (v t) with hΨ
-  have hstep : ∀ t ∈ Icc 0 T, ∀ z ∈ Icc 0 T,
-      Ψ z = Ψ t + -(∑ i, B.φ i * ⟪x i z + x i t, e i z - e i t⟫_ℝ) / 2 := by
-    intro t ht z hz
-    have h1 := B.energy_sub (hx t ht) (hx z hz) (fun i => hv i t ht) (fun i => hv i z hz)
-    simp only [hΨ]
-    linarith
-  have hΨc : ContinuousOn Ψ (Icc 0 T) := by
-    intro t ht
-    have h1 : ContinuousWithinAt
-        (fun z => Ψ t + -(∑ i, B.φ i * ⟪x i z + x i t, e i z - e i t⟫_ℝ) / 2) (Icc 0 T) t := by
-      refine continuousWithinAt_const.add
-        (ContinuousWithinAt.div_const (ContinuousWithinAt.neg ?_) _)
-      refine tendsto_finsetSum _ fun i _ => ?_
-      exact (((hxc i t ht).add_const _).inner ((he i t ht).sub_const _)).const_mul _
-    exact h1.congr (fun z hz => hstep t ht z hz) (hstep t ht t ht)
-  have hΨd : ∀ t ∈ Ioo 0 T,
-      HasDerivWithinAt Ψ (∑ i, B.φ i * ⟪x i t, -d i t⟫_ℝ) (Ioi t) t := by
-    intro t ht
-    have htI : t ∈ Icc 0 T := Ioo_subset_Icc_self ht
-    have hsub : Ioo t T ⊆ Icc 0 T := fun z hz => ⟨ht.1.le.trans hz.1.le, hz.2.le⟩
-    have hnhds : 𝓝[Ioo t T] t = 𝓝[>] t := nhdsWithin_Ioo_eq_nhdsGT ht.2
-    have h1 : ∀ i, HasDerivWithinAt (fun z => ⟪x i z + x i t, e i z - e i t⟫_ℝ)
-        ⟪x i t + x i t, d i t⟫_ℝ (Ioi t) t := by
-      intro i
-      refine hasDerivWithinAt_inner_of_eq_zero ?_ ?_ (sub_self _)
-      · have h2 : ContinuousWithinAt (x i) (Ioi t) t := by
-          have h3 := (hxc i t htI).mono hsub
-          rwa [ContinuousWithinAt, hnhds] at h3
-        exact h2.add_const _
-      · exact (hd i t ht).sub_const _
-    have h4 : HasDerivWithinAt
-        (fun z => Ψ t + -(∑ i, B.φ i * ⟪x i z + x i t, e i z - e i t⟫_ℝ) / 2)
-        (-(∑ i, B.φ i * ⟪x i t + x i t, d i t⟫_ℝ) / 2) (Ioi t) t :=
-      ((HasDerivWithinAt.fun_sum fun i _ => (h1 i).const_mul (B.φ i)).neg.div_const 2).const_add _
-    have h5 : -(∑ i, B.φ i * ⟪x i t + x i t, d i t⟫_ℝ) / 2 =
-        ∑ i, B.φ i * ⟪x i t, -d i t⟫_ℝ := by
-      rw [← Finset.sum_neg_distrib, Finset.sum_div]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      simp only [inner_add_left, inner_neg_right]
-      ring
-    rw [h5] at h4
-    refine h4.congr_of_eventuallyEq ?_ (hstep t htI t htI)
-    rw [← hnhds]
-    filter_upwards [self_mem_nhdsWithin] with z hz using hstep t htI z (hsub hz)
-  exact intervalIntegral.sub_le_integral_of_hasDeriv_right_of_le hT hΨc hΨd hint hG
+      ∫ t in 0..T, G t :=
+  intervalIntegral.sub_le_integral_of_hasDeriv_right_of_le hT
+    (fun t ht => B.continuousWithinAt_energy ht hx hv fun i => he i t ht)
+    (fun t ht => B.hasDerivWithinAt_energy ht hx hv (fun i => he i t (Ioo_subset_Icc_self ht))
+      fun i => hd i t ht) hint hG
 
 /-- **J1 (one run bounds every material).** Take any structure, any load history `Q` and any band
 `M`, the pairs of stress and creep rate that the material may show at each point and instant. Run

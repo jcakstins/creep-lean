@@ -8,11 +8,22 @@ from matplotlib.colors import to_rgba
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
 from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
-from paperkit import Context
+from paperkit import Context, drawing
+from paperkit.drawing import (
+    AMBER,
+    BLUE,
+    CUT,
+    GREEN,
+    GREY,
+    INK,
+    SMALL,
+    THIN,
+    figure,
+    graph_axes,
+    write,
+)
 
-import drawing
 import schematic
-from drawing import AMBER, BLUE, CUT, GREEN, GREY, INK, SMALL, THIN, figure, write
 from facts import (
     AT_CORNER,
     BELOW,
@@ -34,19 +45,6 @@ from pipe import CORNER, faces, on_faces
 from schematic import LAYER
 
 RING = {"markeredgecolor": "white", "markeredgewidth": 0.7}
-
-
-def _axes(ax, title: str = "", x: str = "", y: str = "") -> None:
-    ax.tick_params(labelsize=SMALL, length=3)
-    ax.grid(False)
-    ax.set_xlabel(x, fontsize=SMALL + 0.5)
-    ax.set_ylabel(y, fontsize=SMALL + 0.5)
-    for name, side in ax.spines.items():
-        side.set_visible(name in ("left", "bottom"))
-        side.set_color(INK)
-        side.set_linewidth(0.8)
-    if title:
-        ax.set_title(title, loc="left", fontsize=SMALL + 1)
 
 
 def _plain_ticks(axis, places: tuple[float, ...]) -> None:
@@ -140,7 +138,7 @@ def mesh(paper: Context) -> Figure:
         va="center",
         arrowprops={"arrowstyle": "-", "linewidth": THIN, "color": GREY, "shrinkB": 4},
     )
-    _axes(
+    graph_axes(
         graph,
         "(c) Strain at the corner",
         "size $h$ of the elements, study = 1",
@@ -174,7 +172,7 @@ def bounds(f: Facts) -> Figure:
             panel.plot(row["middle run"], level + 0.1, "o", color=BLUE, markersize=5.5, **RING)
             panel.plot(row["fast run"], level + 0.1, "s", color=BLUE, markersize=5.5, **RING)
             panel.plot(bad, level + 0.1, "D", color=AMBER, markersize=5.5, **RING)
-        _axes(panel, title, "strain, %")
+        graph_axes(panel, title, "strain, %")
         panel.set_yticks([1, 0], ["$F=1.2$", "$F=2$"] if panel is panels[0] else ["", ""])
         panel.set_ylim(-0.6, 1.6)
         least = f.row(2.0, quantity)["middle run"]
@@ -220,7 +218,7 @@ def tubes(results: dict) -> Figure:
             panel.plot(
                 place[chosen], measured[order][chosen], "o", color=BLUE, mfc=face, markersize=4
             )
-        _axes(panel, title)
+        graph_axes(panel, title)
         panel.set_yscale("log")
         panel.set_ylim(0.03, 3.5)
         _plain_ticks(panel.yaxis, (0.05, 0.1, 0.2, 0.5, 1, 2))
@@ -255,7 +253,7 @@ def relaxation(results: dict) -> Figure:
             bare = run["lower limit without delayed strain"]
             panel.plot(run["hours"], bare, color=GREY, linewidth=1.0, linestyle=(0, (4, 2.5)))
         panel.plot(run["hours"], run["stress"], "o", color=BLUE, markersize=3.8, **RING)
-        _axes(panel, f"({letter})", "time, h")
+        graph_axes(panel, f"({letter})", "time, h")
         panel.set_xscale("log")
         _plain_ticks(panel.xaxis, (0.001, 0.1, 10))
         panel.set_xlim(4e-4, 400)
@@ -287,11 +285,11 @@ def one_dwell(f: Facts) -> Figure:
         ratio = found["fast over slow"][name]
         spread.plot(stress, ratio, color=color, linewidth=1.6)
         write(spread, 306, ratio[-1] + apart[name], words[name], ha="left")
-    _axes(strain, "(b) Creep strain, %", "time in the dwell, 1000 h")
+    graph_axes(strain, "(b) Creep strain, %", "time in the dwell, 1000 h")
     strain.set_xlim(0, 12.8)
     strain.set_ylim(0, None)
     _plain_ticks(strain.xaxis, (0, 5, 10))
-    _axes(spread, "(c) Fastest over slowest", "stress at the start, MPa")
+    graph_axes(spread, "(c) Fastest over slowest", "stress at the start, MPa")
     spread.set_xlim(100, 362)
     spread.set_ylim(1, 4.3)
     _plain_ticks(spread.xaxis, (100, 200, 300))
@@ -319,7 +317,7 @@ def heated_wall(f: Facts) -> Figure:
                 at = [row["thermal stress"] for row in rows]
                 look = style if dwells == 1 else {"color": style["color"], "ls": "", "marker": "o"}
                 panel.plot(at, [row[key] for row in rows], **look, **(RING if dwells > 1 else {}))
-        _axes(panel, title, "thermal stress at the face with the layer, MPa")
+        graph_axes(panel, title, "thermal stress at the face with the layer, MPa")
         panel.set_yscale("log")
         panel.yaxis.set_minor_locator(NullLocator())
         panel.set_ylim(1e-5, 2)
@@ -359,7 +357,7 @@ def damage(results: dict) -> Figure:
         )
         for key, style, _name in curves:
             panel.plot(hours, values[key], **style)
-        _axes(panel, title, "time, 1000 h")
+        graph_axes(panel, title, "time, 1000 h")
         panel.set_xlim(0, 51)
         panel.set_ylim(0, None)
     panels[0].axhline(1, color=GREY, linewidth=THIN)
@@ -410,8 +408,10 @@ def by_share(f: Facts) -> Figure:
             )
     write(metal, 10.6, 1.0, "within 10 %", ha="center")
     write(layer, 22, 0.86, "metal without a layer")
-    _axes(metal, "(a) Metal, last sixth", "share of the layer in the area, %", "damage / no layer")
-    _axes(layer, "(b) Layer", "share of the layer in the area, %", "damage / no layer")
+    graph_axes(
+        metal, "(a) Metal, last sixth", "share of the layer in the area, %", "damage / no layer"
+    )
+    graph_axes(layer, "(b) Layer", "share of the layer in the area, %", "damage / no layer")
     metal.set_xlim(0, 13)
     metal.set_ylim(0.5, 1.6)
     layer.set_xlim(0, 45)
@@ -445,7 +445,7 @@ def bar_tests(f: Facts) -> Figure:
     _plain_ticks(tests.yaxis, (0.1, 0.2, 0.5, 1))
     tests.set_xlim(0, 60)
     tests.set_ylim(0.08, 1.05)
-    _axes(
+    graph_axes(
         tests, "(a) Bars in tension", "share of the layer in the area, %", "creep rate / no layer"
     )
     point = 100 * hollow["share"], 1 / hollow["slower"]
@@ -467,7 +467,9 @@ def bar_tests(f: Facts) -> Figure:
             chart.plot(at, y, marker, color=color, ms=5, **RING)
     write(chart, 5.9, 2.35, "stays straight", ha="left")
     write(chart, 5.9, 0.42, "free to bend", ha="left")
-    _axes(chart, "(b) Share that changes the metal by 10 %", "$n(m-1)$ of the layer", "share, %")
+    graph_axes(
+        chart, "(b) Share that changes the metal by 10 %", "$n(m-1)$ of the layer", "share, %"
+    )
     chart.set_xlim(2, 14)
     chart.set_ylim(0, 5)
     return fig
@@ -488,8 +490,10 @@ def by_depth(f: Facts) -> Figure:
     creep.plot(100 * shares, straight_rate(shares), color=GREY, linewidth=1.3, zorder=1)
     harm.set_yscale("log")
     _plain_ticks(harm.yaxis, (0.001, 0.002, 0.005, 0.01, 0.02))
-    _axes(harm, "", "share of the layer in the area of the tube, %", "mean creep damage")
-    _axes(creep, "", "share of the layer in the area of the tube, %", "creep strain / no layer")
+    graph_axes(harm, "", "share of the layer in the area of the tube, %", "mean creep damage")
+    graph_axes(
+        creep, "", "share of the layer in the area of the tube, %", "creep strain / no layer"
+    )
     for ax, title in ((harm, "(a) Damage after 250 000 h"), (creep, "(b) Creep strain")):
         ax.set_xlim(0, 29)
         top = ax.secondary_xaxis("top")

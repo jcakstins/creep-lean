@@ -45,6 +45,7 @@ from part7.carburised import (
 from part7.carburised_bars import share_of_ring
 from part7.materials import Band
 from part7.one_run import OneRun
+from part7.regions import FLANK, FLANK_REACH, in_layer, mean_over
 from part7.service import service
 from part7.yielding import Metal
 
@@ -60,11 +61,10 @@ SCALES = (2**0.5, 1.0, 2**-0.5)
 WORKERS = 3  # each may need 4 GB
 EVALUATIONS = 64  # of the bound, in each search
 
-FLANK = np.array([17.1, 19.1, 0.0])  # mm, where the elastic stress of the layer is highest
 EDGE = np.array([SHAPE["pipe"]["inside"], 0.0, SHAPE["branch"]["inside"]])
 SITES = {
-    "layer at the flank": (FLANK, 4.0, True),
-    "metal below the flank": (FLANK, 4.0, False),
+    "layer at the flank": (FLANK, FLANK_REACH, True),
+    "metal below the flank": (FLANK, FLANK_REACH, False),
     "metal at the edge of the bores": (EDGE, 2.0, False),
 }
 """The centre of each region, its reach in mm, and whether it is in the layer or in the metal."""
@@ -103,10 +103,6 @@ def area_share(depth: float, tube: str = "pipe") -> float:
     return share_of_ring(SHAPE[tube]["outside"], depth, SHAPE[tube]["inside"])
 
 
-def in_layer(model: Model) -> np.ndarray:
-    return model.solid.at_points(model.element_set("LAYER")).astype(bool)
-
-
 def properties(model: Model, changed: set[str]) -> dict[str, np.ndarray]:
     """The properties of each element, if carburisation changes only these."""
     layer = model.element_set("LAYER")
@@ -118,9 +114,7 @@ def properties(model: Model, changed: set[str]) -> dict[str, np.ndarray]:
 
 def harm(model: Model, site: str) -> np.ndarray:
     """The weights of a mean over a region, which fall smoothly to zero at its edge."""
-    centre, reach, layer = SITES[site]
-    away = np.linalg.norm(model.solid.points - centre, axis=1) / reach
-    return model.solid.mean(np.maximum(1 - away**2, 0) ** 2 * (in_layer(model) == layer))
+    return mean_over(model, *SITES[site])
 
 
 def ask(

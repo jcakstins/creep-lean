@@ -21,11 +21,7 @@ dev = [
 paper = ["paperkit"]
 
 [tool.uv.sources]
-paperkit = { path = "../../../kit/v1", editable = true }
-
-# the kit builds tabard from a commit; this paper uses the release on PyPI
-[tool.uv]
-override-dependencies = ["tabard[matplotlib]==0.5.0"]
+paperkit = { path = "../../../kit/v2", editable = true }
 
 [build-system]
 requires = ["uv_build>=0.11.32,<0.12.0"]

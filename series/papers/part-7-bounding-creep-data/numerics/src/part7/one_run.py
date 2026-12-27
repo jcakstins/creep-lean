@@ -49,6 +49,21 @@ BLOCK = 4000
 each block in the cache. It changes no number."""
 
 
+def march(rate: Callable, creep: np.ndarray, step: float, decay: float) -> np.ndarray:
+    """The creep after a time step, by Runge-Kutta steps. `rate` takes the share of the step and the
+    creep. `decay` is how fast the most stressed point would lose a small extra stress."""
+    parts = max(1, int(np.ceil(step * decay / LONGEST_STEP)))
+    with np.errstate(over="raise", invalid="raise"):
+        for part in range(parts):
+            at, size = part / parts, step / parts
+            first = rate(at, creep)
+            second = rate(at + 0.5 / parts, creep + size / 2 * first)
+            third = rate(at + 0.5 / parts, creep + size / 2 * second)
+            fourth = rate(at + 1 / parts, creep + size * third)
+            creep = creep + size / 6 * (first + 2 * second + 2 * third + fourth)
+    return creep
+
+
 @dataclass(frozen=True)
 class Flow:
     """How a material of the band creeps: along `projector @ stress`, at a rate that follows the
@@ -252,19 +267,6 @@ class OneRun:
         end = creep[-1] + np.broadcast_to(plastic, creep.shape)[-1]
         return self.elastic_value + self.work(self.unit, end) + harm
 
-    def _march(self, rate: Callable, creep: np.ndarray, step: float, decay: float) -> np.ndarray:
-        """Runge-Kutta steps over a time step. `rate` takes the share of the step and the creep."""
-        parts = max(1, int(np.ceil(step * decay / LONGEST_STEP)))
-        with np.errstate(over="raise", invalid="raise"):
-            for part in range(parts):
-                at, size = part / parts, step / parts
-                first = rate(at, creep)
-                second = rate(at + 0.5 / parts, creep + size / 2 * first)
-                third = rate(at + 0.5 / parts, creep + size / 2 * second)
-                fourth = rate(at + 1 / parts, creep + size * third)
-                creep = creep + size / 6 * (first + 2 * second + 2 * third + fourth)
-        return creep
-
     def forward(self, multiplier: np.ndarray) -> Strains:
         """The creep strain and the plastic strain at each time of the material with this multiple
         of the middle of the band at each step and point, and with the least yield stress. In each
@@ -283,7 +285,7 @@ class OneRun:
 
             around = self.elastic[k : k + 2] + self.relax(creep[-1] + flowed)
             decay = self.flow.decay(around, multiplier[k])
-            creep.append(self._march(rate, creep[-1], step, decay))
+            creep.append(march(rate, creep[-1], step, decay))
             if yielding:
                 push = self.elastic[k + 1] + self.relax(creep[-1])
                 flowed = yielding.flow(push, flowed, yielding.least)
@@ -320,7 +322,7 @@ class OneRun:
                 )
 
             decay = self.flow.decay(np.stack([stress[k], end]), multiplier[k])
-            creep.append(self._march(rate, creep[-1], self.steps[k], decay))
+            creep.append(march(rate, creep[-1], self.steps[k], decay))
             flowed.append(before)
         return Strains(np.array(creep[::-1]), np.array(flowed[::-1]))
 

@@ -2,9 +2,6 @@ version = 1
 revision = 3
 requires-python = ">=3.13"
 
-[manifest]
-overrides = [{ name = "tabard", extras = ["matplotlib"], specifier = "==0.5.0" }]
-
 [[package]]
 name = "colorama"
 version = "0.4.6"
@@ -383,8 +380,8 @@ wheels = [
 
 [[package]]
 name = "paperkit"
-version = "1.0.0"
-source = { editable = "../../../kit/v1" }
+version = "2.0.0"
+source = { editable = "../../../kit/v2" }
 dependencies = [
     { name = "matplotlib" },
     { name = "tabard", extra = ["matplotlib"] },
@@ -393,7 +390,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "matplotlib", specifier = ">=3.10.9" },
-    { name = "tabard", extras = ["matplotlib"], git = "https://github.com/jcakstins/tabard?rev=3c413b461ddcb6a35ef72402e3b05d2c079ef380" },
+    { name = "tabard", extras = ["matplotlib"], specifier = "==0.5.0" },
 ]
 
 [[package]]
@@ -427,7 +424,7 @@ dev = [
     { name = "pytest", specifier = ">=9.0" },
     { name = "sympy", specifier = ">=1.14" },
 ]
-paper = [{ name = "paperkit", editable = "../../../kit/v1" }]
+paper = [{ name = "paperkit", editable = "../../../kit/v2" }]
 
 [[package]]
 name = "pillow"

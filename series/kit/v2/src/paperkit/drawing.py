@@ -1,5 +1,6 @@
-"""What an engineering drawing is made of: thick outlines, thin dimension lines, hatched supports
-and cuts, load arrows and dash-dotted centre lines."""
+"""What the figures are made of. An engineering drawing has thick outlines, thin dimension lines,
+hatched supports and cuts, load arrows and dash-dotted centre lines. A graph has two thin axes and
+no grid."""
 
 from __future__ import annotations
 
@@ -9,7 +10,8 @@ import tabard as tb
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.patches import Polygon
-from paperkit import KIT
+
+from .typeset import KIT
 
 mpl.rcParams["mathtext.fontset"] = "stix"  # the formulas of the text are set in STIX too
 
@@ -159,5 +161,19 @@ def plot_axes(ax: Axes, x: str, y: str, title: str = "") -> None:
     ax.plot(0, 1, "^", color=INK, markersize=4, transform=ax.transAxes, clip_on=False)
     ax.set_xlabel(x, fontsize=SMALL + 1, color=INK)
     ax.set_ylabel(y, fontsize=SMALL + 1, color=INK)
+    if title:
+        ax.set_title(title, loc="left", fontsize=SMALL + 1)
+
+
+def graph_axes(ax: Axes, title: str = "", x: str = "", y: str = "") -> None:
+    """A graph with numbers on its two axes."""
+    ax.tick_params(labelsize=SMALL, length=3)
+    ax.grid(False)
+    ax.set_xlabel(x, fontsize=SMALL + 0.5)
+    ax.set_ylabel(y, fontsize=SMALL + 0.5)
+    for name, side in ax.spines.items():
+        side.set_visible(name in ("left", "bottom"))
+        side.set_color(INK)
+        side.set_linewidth(0.8)
     if title:
         ax.set_title(title, loc="left", fontsize=SMALL + 1)

@@ -12,8 +12,7 @@ from matplotlib.figure import Figure
 from matplotlib.patches import Rectangle
 from matplotlib.path import Path
 from matplotlib.tri import Triangulation
-
-from drawing import (
+from paperkit.drawing import (
     AMBER,
     BLUE,
     CENTRE,
@@ -35,6 +34,7 @@ from drawing import (
     point_to,
     write,
 )
+
 from part7.tubes import steady_stress
 
 LAYER = "#C9DAF2"
