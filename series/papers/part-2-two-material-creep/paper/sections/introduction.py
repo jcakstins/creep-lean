@@ -44,8 +44,10 @@ def section(paper: Context) -> list:
             f"energy argument of the classical theorems.",
             f"*A link to the single-point equation.* For the bar that sheds load, the "
             f"relaxation equation with primary load, with the bar's own steady-state stress "
-            f"as the primary stress, bounds its stress, creep strain and damage from above, "
-            f"although its partner creeps ({n.name('upper-bound')}; proved in Lean).",
+            f"as the primary stress, bounds its stress and creep strain from above, "
+            f"although its partner creeps, and its damage too if the damage rate does not "
+            f"fall with stress. For the bar that gains load the same equation is a bound "
+            f"from below ({n.name('upper-bound')}; proved in Lean).",
             f"*Two bars read as elastic follow-up.* Either bar relaxes with the follow-up "
             f"factor $Z = 1 + phi_2 E_2 \\/ (phi_1 E_1)$ of a bar beside an elastic partner, "
             f"although the partner creeps, and for Norton creep the time constant of the "

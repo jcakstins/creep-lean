@@ -32,8 +32,9 @@ def section(paper: Context) -> list:
     thick = [row for row in study["rows"] if row["layer_share"] > 0.05]
     (thin,) = (row for row in study["rows"] if row["layer_share"] <= 0.05)
     implied = [row["strength_ratio_needed"] for row in thick]
-    # the same reading with the 14 % share of [@chevalier2018]: rho - 1 goes as 1 / share
-    deeper = [1 + (ratio - 1) * thick[0]["layer_share"] / 0.14 for ratio in implied]
+    # the same reading with the share of [@chevalier2018]: rho - 1 goes as 1 / share
+    internal = study["earlier_value"]["solid_specimen_layer_share"]
+    deeper = [1 + (ratio - 1) * thick[0]["layer_share"] / internal for ratio in implied]
     reductions = [row["measured_reduction"] for row in thick]
     earlier = study["earlier_value"]["strength_ratio"]
     cases = results["cases"]["rows"]
@@ -156,8 +157,9 @@ def section(paper: Context) -> list:
             "$rho - 1 = (R^(1\\/n) - 1) \\/ phi_2$. The depth used is the published one, at "
             "120 % of the bulk hardness; for plant components a depth of 0.25 to 1 mm is "
             "quoted at 10 % above the bulk hardness [@hughes2019], and an internal analysis "
-            "of 7 mm pre-carburised specimens takes 250 µm on that measure, about 14 % of "
-            f"the section [@chevalier2018]. With that share the same rates imply $rho$ "
+            "of 7 mm pre-carburised specimens takes 250 µm on that measure, about "
+            f"{100 * internal:.0f} % of the section [@chevalier2018]. With that share the same "
+            f"rates imply $rho$ "
             f"between {sig(min(deeper), 3)} and {sig(max(deeper), 3)}. The bounds of "
             "@sec:results do not depend on this choice; the implied ratio does.",
             "*Ageing.* The reference rates are from specimens as received, not from "

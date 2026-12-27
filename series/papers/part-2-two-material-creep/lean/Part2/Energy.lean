@@ -31,16 +31,17 @@ variable {E₁ E₂ φ₁ φ₂ P m T : ℝ} {f₁ f₂ σ₁ σ₂ c₁ c₂ : 
 members, whose mismatch strains are `0` and `m`. -/
 theorem IsTwoBar.isBars (h : IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂) :
     IsBars ![E₁, E₂] ![φ₁, φ₂] ![f₁, f₂] P ![0, m] T (fun t => σ₁ t / E₁ + c₁ t) ![σ₁, σ₂]
-      ![c₁, c₂] where
-  equil t ht := by simpa [Fin.sum_univ_two] using h.equil t ht
-  compat := by
-    simp only [Fin.forall_fin_two]
-    exact ⟨fun t _ => by simp, fun t ht => by simpa using (h.compat t ht).symm⟩
-  init := by simpa [Fin.forall_fin_two] using ⟨h.init₁, h.init₂⟩
-  cont := by simpa [Fin.forall_fin_two] using ⟨h.cont₁, h.cont₂⟩
-  creep := by
-    simp only [Fin.forall_fin_two]
-    exact ⟨fun t ht => by simpa using h.creep₁ t ht, fun t ht => by simpa using h.creep₂ t ht⟩
+      ![c₁, c₂] :=
+  { equil := fun t ht => by simpa [Fin.sum_univ_two] using h.equil t ht
+    compat := by
+      simp only [Fin.forall_fin_two]
+      exact ⟨fun t _ => by simp, fun t ht => by simpa using (h.compat t ht).symm⟩
+    init := by simpa [Fin.forall_fin_two] using ⟨h.init₁, h.init₂⟩
+    cont := by simpa [Fin.forall_fin_two] using ⟨h.cont₁, h.cont₂⟩
+    creep := by
+      simp only [Fin.forall_fin_two]
+      exact ⟨fun t ht => by simpa using h.creep₁ t ht,
+        fun t ht => by simpa using h.creep₂ t ht⟩ }
 
 /-- **M6 (for two bars the spread is the allowance).** Let bar 2 start at `s₀` and have the
 steady-state stress `s ≤ s₀`, with the partner's stresses from equilibrium. Then the start

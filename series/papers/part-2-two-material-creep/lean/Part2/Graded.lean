@@ -16,7 +16,7 @@ creep rate. In the steady state the stress of every slice is proportional to its
 * The steady state depends on the slices of the layer only through `Σ φᵢ·κᵢ`. A uniform layer
   of the same total share whose strength is the area mean of the strengths has the same sum,
   so it carries the same load, leaves every other bar at the same stress and gives the same
-  creep rate (`G1`). The average that is exact is the mean of the strength.
+  creep rate (`G1`, `G5`). The average that is exact is the mean of the strength.
 * It cannot give the stress within the layer: the stress of a slice is the stress of the
   uniform layer times `κᵢ / mean κ`, and the strongest slice is above it (`G2`).
 * Averaging the creep coefficient `Aᵢ` instead makes the layer look weaker than it is, for any
@@ -218,5 +218,43 @@ theorem mean_reduction_overstates [Nonempty ι] {φ A : ι → ℝ} {n : ℝ} (h
     exact Finset.sum_congr rfl fun i _ => by rw [hpow i]; ring
   rw [hleft, hright] at hmean
   exact hmean
+
+/-- **G5 (the uniform layer in the whole section).** Let a section consist of a graded layer
+(slices with shares `φᵢ`, coefficients `Aᵢ`) and any number of other bars (`ψₖ`, `Bₖ`), under the
+tensile load `P`. With `r = P/(Σ φᵢ·κᵢ + Σ ψₖ·κₖ)`, the stresses `r·κ` carry the load and every bar
+creeps at the rate `rⁿ`: they are the steady state (`M4`, `M4a`). Put the uniform layer of `G1` in
+the place of the slices. The stresses `r·κ`, with the same `r`, are the steady state again. So the
+creep rate, the stress `r·κₖ` of every other bar and the load of the layer are unchanged. -/
+theorem uniform_layer_in_section {ι κ : Type*} [Fintype ι] [Nonempty ι] [Fintype κ]
+    {φ A : ι → ℝ} {ψ B : κ → ℝ} {n P : ℝ} (hφ : ∀ i, 0 < φ i) (hA : ∀ i, 0 < A i)
+    (hψ : ∀ k, 0 < ψ k) (hB : ∀ k, 0 < B k) (hn : 0 < n) (hP : 0 ≤ P) :
+    let r := P / (∑ i, φ i * A i ^ (-(1 / n)) + ∑ k, ψ k * B k ^ (-(1 / n)))
+    (∑ i, φ i * (r * A i ^ (-(1 / n))) + ∑ k, ψ k * (r * B k ^ (-(1 / n))) = P ∧
+      ∀ i, norton (A i) n (r * A i ^ (-(1 / n))) = r ^ n) ∧
+    ((∑ i, φ i) * (r * equivalentCoefficient φ A n ^ (-(1 / n))) +
+        ∑ k, ψ k * (r * B k ^ (-(1 / n))) = P ∧
+      norton (equivalentCoefficient φ A n) n (r * equivalentCoefficient φ A n ^ (-(1 / n))) =
+        r ^ n) ∧
+    ∀ k, norton (B k) n (r * B k ^ (-(1 / n))) = r ^ n := by
+  intro r
+  have hκ : 0 < ∑ i, φ i * A i ^ (-(1 / n)) :=
+    Finset.sum_pos (fun i _ => mul_pos (hφ i) (Real.rpow_pos_of_pos (hA i) _))
+      Finset.univ_nonempty
+  have hκ' : 0 ≤ ∑ k, ψ k * B k ^ (-(1 / n)) :=
+    Finset.sum_nonneg fun k _ => (mul_pos (hψ k) (Real.rpow_pos_of_pos (hB k) _)).le
+  have hr : 0 ≤ r := div_nonneg hP (by positivity)
+  obtain ⟨-, h2, h3⟩ := uniform_layer_equivalent hφ hA hn
+  have hrate : ∀ a : ℝ, 0 < a → norton a n (r * a ^ (-(1 / n))) = r ^ n := fun a ha => by
+    have hκa := Real.rpow_pos_of_pos ha (-(1 / n))
+    have h1 : (a ^ (-(1 / n))) ^ n = a⁻¹ := by
+      rw [← Real.rpow_mul ha.le, neg_mul, one_div_mul_cancel hn.ne', Real.rpow_neg_one]
+    rw [norton_of_nonneg (mul_nonneg hr hκa.le), Real.mul_rpow hr hκa.le, h1]
+    field_simp
+  have hload : ∑ i, φ i * (r * A i ^ (-(1 / n))) + ∑ k, ψ k * (r * B k ^ (-(1 / n))) = P := by
+    have h1 : ∀ (x y : ℝ), x * (r * y) = r * (x * y) := fun x y => by ring
+    simp_rw [h1, ← Finset.mul_sum, ← mul_add]
+    exact div_mul_cancel₀ _ (by positivity)
+  exact ⟨⟨hload, fun i => hrate _ (hA i)⟩, ⟨by rw [← h2 r, hload], h3 r hr⟩,
+    fun k => hrate _ (hB k)⟩
 
 end Part2

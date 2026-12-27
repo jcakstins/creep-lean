@@ -331,4 +331,22 @@ theorem nortonBars_steady {ι : Type*} [Fintype ι] [Nonempty ι] {φ A : ι →
     rw [norton_of_nonneg hs, hsplit, Real.mul_rpow hPD (hκ i).le, hpow]
     field_simp [(hA i).ne']
 
+/-- **M4a (the steady state is the only one).** Let every creep law be strictly increasing. Two sets
+of stresses that carry the same load, each with one creep rate common to all bars, are the same. -/
+theorem bars_steady_unique {ι : Type*} [Fintype ι] {φ s s' : ι → ℝ} {f : ι → ℝ → ℝ} {P r r' : ℝ}
+    (hφ : ∀ i, 0 < φ i) (hf : ∀ i, StrictMono (f i))
+    (hs : ∑ i, φ i * s i = P) (hr : ∀ i, f i (s i) = r)
+    (hs' : ∑ i, φ i * s' i = P) (hr' : ∀ i, f i (s' i) = r') : s = s' := by
+  have key : ∀ {a b : ι → ℝ} {p q : ℝ}, p ≤ q → ∑ i, φ i * a i = P → (∀ i, f i (a i) = p) →
+      ∑ i, φ i * b i = P → (∀ i, f i (b i) = q) → a = b := by
+    intro a b p q hpq ha hp hb hq
+    have hle : ∀ i ∈ Finset.univ, φ i * a i ≤ φ i * b i := fun i _ =>
+      mul_le_mul_of_nonneg_left ((hf i).le_iff_le.mp (by rw [hp, hq]; exact hpq)) (hφ i).le
+    funext i
+    exact mul_left_cancel₀ (hφ i).ne'
+      ((Finset.sum_eq_sum_iff_of_le hle).mp (ha.trans hb.symm) i (Finset.mem_univ i))
+  rcases le_total r r' with h | h
+  · exact key h hs hr hs' hr'
+  · exact (key h hs' hr' hs hr).symm
+
 end Part2

@@ -63,18 +63,21 @@ theorem twoBar_allowance (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) (hφ₁ : 0 < φ�
 
 /-- **S2b (what the allowance does to a time).** Under the conditions of `S2` let the bar that
 sheds stress reach the creep strain `e > 0` at the instant `t`. The steady-state calculation gives
-the time `e/ε̇*`. The true time is at least `1 − a*/e` of it. -/
+the time `e/ε̇*`. The true time is not longer, and it is at least `1 − a*/e` of that time. `S2c` is
+the same for the bar that gains stress. -/
 theorem twoBar_time_to_strain (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂)
     (hf₁ : Monotone f₁) (hf₂ : Monotone f₂)
     (hss : redistLaw φ₁ φ₂ f₁ f₂ P sstar = 0) (hstart : sstar ≤ startStress E₁ E₂ φ₁ φ₂ P m)
     (h : IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂)
     {t e : ℝ} (ht : t ∈ Icc 0 T) (he : 0 < e) (hreach : c₂ t = e) :
     1 - followUp E₁ E₂ φ₁ φ₂ / E₂ * (startStress E₁ E₂ φ₁ φ₂ P m - sstar) / e ≤
-      t / (e / f₂ sstar) := by
+        t / (e / f₂ sstar) ∧
+      t / (e / f₂ sstar) ≤ 1 := by
+  have h1 := (twoBar_creepStrain_bounds hE₁ hE₂ hφ₁ hφ₂ hf₁ hf₂ hss hstart h t ht).1
   have h2 := (abs_le.mp (twoBar_allowance hE₁ hE₂ hφ₁ hφ₂ hf₁ hf₂ hss hstart h t ht).2).2
-  rw [hreach] at h2
-  rw [div_div_eq_mul_div, le_div_iff₀ he, sub_mul, div_mul_cancel₀ _ he.ne']
-  linarith
+  rw [hreach] at h1 h2
+  rw [div_div_eq_mul_div, le_div_iff₀ he, div_le_one he, sub_mul, div_mul_cancel₀ _ he.ne']
+  constructor <;> linarith
 
 end
 
@@ -404,6 +407,32 @@ theorem twoBar_norton_timeConstant_abs {E₁ E₂ φ₁ φ₂ A₁ A₂ n P m : 
   have := hdiff.add key
   simpa using this
 
+/-- **N8b (time constant of a thin layer).** Let the share `x` of bar 2 tend to zero, with the
+share `1 − x` for the bulk, and let the steady-state stress of bar 2 be `ρ` times that of the
+bulk. Then the steady creep strain `ε̇*·τ` of one time constant tends to `ρ·P/(n·E₂)`: one `n`-th
+of the elastic strain of the layer at its steady-state stress `ρ·P`. -/
+theorem thin_layer_timeConstant {E₁ E₂ P ρ n r : ℝ} (hP : P ≠ 0) (hr : r ≠ 0) :
+    Tendsto (fun x => r * timeConstant E₁ E₂ (1 - x) x n P (P / (1 - x + x * ρ))
+      (ρ * (P / (1 - x + x * ρ))) r) (𝓝 0) (𝓝 (ρ * P / (n * E₂))) := by
+  have hc : ContinuousAt (fun x => ((1 - x) / E₂ + x / E₁) * (P / (1 - x + x * ρ)) *
+      (ρ * (P / (1 - x + x * ρ))) / (n * P)) 0 := by
+    have hd : ContinuousAt (fun x : ℝ => P / (1 - x + x * ρ)) 0 :=
+      ContinuousAt.div (by fun_prop) (by fun_prop) (by simp)
+    fun_prop
+  have h := hc.tendsto
+  have h1 : ((1 - 0) / E₂ + 0 / E₁) * (P / (1 - 0 + 0 * ρ)) * (ρ * (P / (1 - 0 + 0 * ρ))) /
+      (n * P) = ρ * P / (n * E₂) := by
+    rcases eq_or_ne E₂ 0 with h2 | h2
+    · simp [h2]
+    rcases eq_or_ne n 0 with h3 | h3
+    · simp [h3]
+    field_simp
+    ring
+  rw [h1] at h
+  refine h.congr fun x => ?_
+  unfold timeConstant
+  field_simp
+
 /-- **N9 (no load: the damage of bar 2 falls as the partner creeps faster).** Under the
 conditions of `N5` let the exponents satisfy `n·(1 − n₁) + m₁ > 0`, so that the damage rate rises
 with stress. Of two structures that differ only in the creep coefficient of bar 1, the one with
@@ -478,15 +507,25 @@ theorem layer_rate_reduction {φ₁ φ₂ A₁ A₂ n P : ℝ} (hφ₁ : 0 < φ�
   have := Real.rpow_pos_of_pos hw n
   field_simp
 
+/-- **L1a (strength ratio from a measured reduction of the creep rate).** A layer with the share `x`
+that lowers the steady creep rate by the factor `R` of `L1` has the strength ratio
+`ρ = 1 + (R^(1/n) − 1)/x`. -/
+theorem strength_ratio_of_reduction {x ρ n R : ℝ} (hx : 0 < x) (hw : 0 < 1 - x + x * ρ)
+    (hn : 0 < n) (hR : R = (1 - x + x * ρ) ^ n) : ρ - 1 = (R ^ (1 / n) - 1) / x := by
+  rw [hR, ← Real.rpow_mul hw.le, mul_one_div_cancel hn.ne', Real.rpow_one]
+  field_simp
+  ring
+
 /-- **L2 (allowance of a layer).** Let the layer (bar 2) carry `τ` times the stress of the bulk at
-the start of the dwell and `ρ` times that stress in the steady state. By equilibrium its stresses
-are `τ·P/(φ₁ + φ₂·τ)` and `ρ·P/(φ₁ + φ₂·ρ)`, and the allowance of `S2a` is
+the start of the dwell and `ρ` times that stress in the steady state, with `φ₁ + φ₂·τ > 0`: a layer
+that starts in tension, or in a compression that leaves the bulk in tension under a tensile load. By
+equilibrium its stresses are `τ·P/(φ₁ + φ₂·τ)` and `ρ·P/(φ₁ + φ₂·ρ)`, and the allowance of `S2a` is
 
-    a* = Z·P·φ₁·(τ − ρ)/(E₂·(φ₁ + φ₂·τ)·(φ₁ + φ₂·ρ)),
+    a* = Z·P·φ₁·(τ − ρ)/(E₂·(φ₁ + φ₂·τ)·(φ₁ + φ₂·ρ)).
 
-which has the sign of `τ − ρ`. -/
+`L2a` gives its sign. -/
 theorem layer_allowance {E₁ E₂ φ₁ φ₂ P τ ρ b₀ b l₀ l : ℝ} (hE₂ : 0 < E₂)
-    (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hτ : 0 < τ) (hρ : 0 < ρ)
+    (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hτ : 0 < φ₁ + φ₂ * τ) (hρ : 0 < ρ)
     (h₀ : φ₁ * b₀ + φ₂ * l₀ = P) (hl₀ : l₀ = τ * b₀)
     (hs : φ₁ * b + φ₂ * l = P) (hl : l = ρ * b) :
     b₀ = P / (φ₁ + φ₂ * τ) ∧ b = P / (φ₁ + φ₂ * ρ) ∧
@@ -499,9 +538,21 @@ theorem layer_allowance {E₁ E₂ φ₁ φ₂ P τ ρ b₀ b l₀ l : ℝ} (hE�
     rw [eq_div_iff (by positivity), ← hs, hl]
     ring
   refine ⟨hb₀, hb, ?_⟩
-  rw [hl₀, hl, hb₀, hb]
+  have h1 : followUp E₁ E₂ φ₁ φ₂ * P * φ₁ * (τ - ρ) =
+      followUp E₁ E₂ φ₁ φ₂ * P * (τ * (φ₁ + φ₂ * ρ) - ρ * (φ₁ + φ₂ * τ)) := by ring
+  have h2 : 0 < φ₁ + φ₂ * ρ := by positivity
+  rw [hl₀, hl, hb₀, hb, h1]
+  generalize φ₁ + φ₂ * τ = v at hτ
+  generalize φ₁ + φ₂ * ρ = w at h2
   field_simp
-  ring
+
+/-- **L2a (sign of the allowance).** Under a tensile load the allowance of `L2` is positive exactly
+when `ρ < τ`: the layer starts above its steady-state stress and sheds stress. -/
+theorem layer_allowance_pos_iff {E₁ E₂ φ₁ φ₂ P τ ρ : ℝ} (hE₁ : 0 < E₁) (hE₂ : 0 < E₂)
+    (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hτ : 0 < φ₁ + φ₂ * τ) (hρ : 0 < ρ) (hP : 0 < P) :
+    0 < followUp E₁ E₂ φ₁ φ₂ * P * φ₁ * (τ - ρ) / (E₂ * (φ₁ + φ₂ * τ) * (φ₁ + φ₂ * ρ)) ↔ ρ < τ := by
+  have hZ := followUp_pos hE₁ hE₂ hφ₁ hφ₂
+  rw [div_pos_iff_of_pos_right (by positivity), mul_pos_iff_of_pos_left (by positivity), sub_pos]
 
 /-- **L3 (allowance of a thin layer).** As the share `x` of the layer tends to zero, with the
 share `1 − x` for the bulk, the allowance of `L2` tends to `P·(τ − ρ)/E₂`. -/

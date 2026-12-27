@@ -1,4 +1,4 @@
-"""Appendix A: the four other statements of the model, which are known or immediate; the
+"""Appendix A: the six other statements of the model, which are known or immediate; the
 proof by comparison that the stresses of two bars move one way; and the derivations of the
 printed proofs."""
 
@@ -24,27 +24,33 @@ def section(paper: Context) -> list:
         ),
         n.line(
             "partner",
-            """Let two structures differ only in the creep law of bar 1, the second partner
-            creeping at least as fast at every stress. Then bar 2 carries at least as much
-            stress in the second structure at every instant.""",
+            """Let two structures differ only in the creep law of bar 1. (i) Let bar 1 of the
+            first be in tension during the dwell, and let the second partner creep at least
+            as fast at every tensile stress. Then bar 2 carries at least as much stress in the
+            second structure at every instant. (ii) Bar 1 is in tension throughout if it is in
+            tension at the start and in the steady state. (iii) If bar 1 of the first
+            structure is in compression during the dwell and the second partner creeps at
+            least as fast at every compressive stress, bar 2 carries at most as much stress in
+            the second structure.""",
         ),
         n.line(
             "norton",
             """Let every bar creep by Norton's law $A_i sigma^n$ with one exponent under a
             tensile load, and call $kappa_i = A_i^(-1\\/n)$ the *creep strength* of bar $i$.
             (i) The steady state is $sigma_i^* = P kappa_i \\/ sum_j phi_j kappa_j$ with
-            $dot(epsilon)^* = (P \\/ sum_j phi_j kappa_j)^n$; for two bars
+            $dot(epsilon)^* = (P \\/ sum_j phi_j kappa_j)^n$, and it is the only one; for two bars
             $sigma_2^* = rho thin sigma_1^*$ with $rho = kappa_2 \\/ kappa_1$. This is the known
             solution [@hyde1996, eqs (8) and (9); @boylespence1983, Section 3.2].
             (ii) After elastic loading of two bars, bar 2 starts at or above its
             steady-state stress if and only if $rho <= E_2 \\/ E_1$; with equality nothing
             redistributes.
-            (iii) The stresses of two bars approach the steady state as $e^(-t\\/tau)$, in the
+            (iii) In a dwell without end, from any start other than the steady state, the
+            stresses of two bars approach the steady state as $e^(-t\\/tau)$, in the
             sense that $-ln abs(sigma_2 (t) - sigma_2^*) \\/ t -> 1\\/tau$, with
             $dot(epsilon)^* tau = (phi_1 \\/ E_2 + phi_2 \\/ E_1) thin sigma_1^* sigma_2^* \\/
-            (n P)$. For a thin layer the redistribution takes about the time in which steady
-            creep accumulates $1\\/n$ of the layer's elastic strain. Part (iii) was not found
-            in the sources read.""",
+            (n P)$. As the share of bar 2 tends to zero, $tau$ tends to the time in which steady
+            creep accumulates $1\\/n$ of the elastic strain $sigma_2^* \\/ E_2$ of the layer.
+            Part (iii) was not found in the sources read.""",
         ),
         n.line(
             "displacement",
@@ -73,8 +79,10 @@ def section(paper: Context) -> list:
             "layer",
             f"""(i) Under the conditions of {n.name("norton")} two bars creep more slowly than
             the material of bar 1 alone under the same mean stress, by the factor
-            $R = (phi_1 + phi_2 rho)^n$. (ii) Let the stress of bar 2 be $tau$ times that of
-            bar 1 at the start and $rho$ times in the steady state. The stresses are those
+            $R = (phi_1 + phi_2 rho)^n$. With $phi_1 + phi_2 = 1$ this is
+            $rho - 1 = (R^(1\\/n) - 1) \\/ phi_2$. (ii) Let the stress of bar 2 be $tau$ times
+            that of bar 1 at the start, with $phi_1 + phi_2 tau > 0$, and $rho$ times in the
+            steady state. The stresses are those
             of @eq:thin, and $a^* = Z P phi_1 (tau - rho) \\/ (E_2 (phi_1 + phi_2 tau)(phi_1
             + phi_2 rho))$, which has the sign of $tau - rho$ and tends to
             $P (tau - rho) \\/ E_2$ as the share of bar 2 tends to zero.""",
@@ -163,12 +171,17 @@ def section(paper: Context) -> list:
         ),
         text(
             f"*{n.name('partner')}.* Let $h$ and $hat(h)$ be the functions of",
-            "@eq:reduction for partner laws $f_1 <= hat(f)_1$, and $sigma_2$, $hat(sigma)_2$",
-            "the two stresses of bar 2. Then $hat(h) <= h$ at every stress, and $h$ is",
-            "non-decreasing. At an instant with $sigma_2 > hat(sigma)_2$,",
+            "@eq:reduction for the partner laws $f_1$ and $hat(f)_1$, with",
+            "$f_1 (s) <= hat(f)_1 (s)$ for $s >= 0$, and $sigma_2$, $hat(sigma)_2$ the two",
+            "stresses of bar 2. At an instant with $sigma_2 > hat(sigma)_2$ equilibrium gives",
+            "$hat(sigma)_1 > sigma_1 >= 0$, so $hat(h)(hat(sigma)_2) <= h(hat(sigma)_2)$, and",
+            "$h$ is non-decreasing. Hence",
             "$D^+ sigma_2 = -(E_2 \\/ Z) h(sigma_2) <= -(E_2 \\/ Z) h(hat(sigma)_2) <=",
             "-(E_2 \\/ Z) hat(h)(hat(sigma)_2) = D^+ hat(sigma)_2$. The starts are equal, so",
-            f"{n.name('comparison')} gives $sigma_2 <= hat(sigma)_2$.",
+            f"{n.name('comparison')} gives $sigma_2 <= hat(sigma)_2$. Part (ii) is",
+            f"{n.name('one-way')}: the stress of bar 1 stays between its start value and its",
+            "steady-state value. Part (iii) is part (i) for the mirror image of the structure,",
+            f"as in the proof of {n.name('upper-bound')}.",
         ),
         text(
             f"*{n.name('norton')}, part (ii).* After elastic loading",
@@ -184,13 +197,16 @@ def section(paper: Context) -> list:
             "state $A_2 (sigma_2^*)^n = A_1 (sigma_1^*)^n = dot(epsilon)^*$, which gives",
             "$h'(sigma_2^*) = n dot(epsilon)^* (1 \\/ sigma_2^* + phi_2 \\/ (phi_1 sigma_1^*)) =",
             "n dot(epsilon)^* P \\/ (phi_1 sigma_1^* sigma_2^*)$, by equilibrium. Then",
-            "$tau = Z \\/ (E_2 h')$ with $Z phi_1 \\/ E_2 = phi_1 \\/ E_2 + phi_2 \\/ E_1$.",
+            "$tau = Z \\/ (E_2 h')$ with $Z phi_1 \\/ E_2 = phi_1 \\/ E_2 + phi_2 \\/ E_1$. For",
+            "$phi_2 -> 0$ and $phi_1 -> 1$, $sigma_1^* -> P$ and",
+            "$dot(epsilon)^* tau -> sigma_2^* \\/ (n E_2)$.",
         ),
         text(
             f"*{n.name('layer')}, the factor $R$.* By {n.name('norton')} (i) the steady rate",
             "of two bars is $(P \\/ (phi_1 kappa_1 + phi_2 kappa_2))^n$, and that of the bulk",
             "alone is $(P \\/ kappa_1)^n$. Their ratio is $(phi_1 + phi_2 rho)^(-n)$, so the",
-            "layer lowers the rate by $R = (phi_1 + phi_2 rho)^n$.",
+            "layer lowers the rate by $R = (phi_1 + phi_2 rho)^n$. With $phi_1 = 1 - phi_2$,",
+            "$R^(1\\/n) = 1 + phi_2 (rho - 1)$.",
         ),
         text(
             f"*{n.name('uniform-equivalent')}: the two inequalities.* Take means over the",
@@ -255,9 +271,13 @@ def section(paper: Context) -> list:
             "$P (tau - rho) \\/ E_2$.",
         ),
         text(
-            f"*The time ratio of Appendix C.* {n.name('strain-bound')} gives",
-            "$c_2 (t) <= dot(epsilon)^* t + a^*$. The layer therefore reaches a creep strain",
+            f"*The time ratio of Appendix C ({n.name('strain-bound')}).* A layer that sheds",
+            "stress has $c_2 (t) <= dot(epsilon)^* t + a^*$. It therefore reaches a creep strain",
             "$epsilon$ no earlier than $(epsilon - a^*) \\/ dot(epsilon)^*$. Dividing by the",
-            "steady-state time $epsilon \\/ dot(epsilon)^*$ gives $1 - a^* \\/ epsilon$.",
+            "steady-state time $epsilon \\/ dot(epsilon)^*$ gives $1 - a^* \\/ epsilon$. A layer",
+            "that gains stress has $c_2 (t) >= dot(epsilon)^* t - a^*$, with $a^*$ the",
+            "allowance of the bar that sheds, which is $Z (sigma_2^* - sigma_2 (0)) \\/ E_2$. It",
+            "reaches $epsilon$ no later than $(epsilon + a^*) \\/ dot(epsilon)^*$, which gives",
+            "$1 + a^* \\/ epsilon$.",
         ),
     ]

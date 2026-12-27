@@ -36,6 +36,8 @@ from .two_bar import (
     matching_modulus_ratio,
     norton_steady_stresses,
     strain_per_time_constant,
+    strength_ratio_needed,
+    tensile_ratio_needed,
     thin_layer_clock,
 )
 
@@ -61,6 +63,8 @@ __all__ = [
     "round_bar_parts",
     "round_bar_slices",
     "strain_per_time_constant",
+    "strength_ratio_needed",
+    "tensile_ratio_needed",
     "thin_layer_clock",
     "uniform_layer",
 ]

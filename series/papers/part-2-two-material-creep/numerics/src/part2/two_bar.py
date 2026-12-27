@@ -107,6 +107,25 @@ class TwoBar:
         ).T
         return TwoBarHistory(times, stress, states[:, :2].T, states[:, 2:].T)
 
+    def single_point(
+        self, bar: int, start_stress: float, steady_stress: float, hours: float
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """The single-point equation with primary load for `bar` (0 or 1), from `start_stress` on
+        either side of `steady_stress`: the stress moves at -(modulus / follow-up factor) times
+        the creep rate in excess of that at `steady_stress`. Returns stress, creep strain and
+        damage at the hours of `simulate` for the same dwell. It bounds the bar from above if it
+        sheds stress and from below if it gains stress (statements S3, S4, S8, S9)."""
+        own = self.bars[bar]
+        stiffness = own.material.modulus / self.follow_up(bar)
+        steady_rate = own.creep_rate(steady_stress)
+
+        def rates(state: np.ndarray) -> tuple[float, float, float]:
+            rate = own.creep_rate(state[0])
+            return -stiffness * (rate - steady_rate), rate, own.damage_rate(state[0])
+
+        _, states = integrate(rates, (start_stress, 0.0, 0.0), hours)
+        return states[:, 0], states[:, 1], states[:, 2]
+
     def steady_stresses(self, mean_stress: float) -> tuple[float, float]:
         """The stresses at which both bars creep at the same rate under a tensile load, found
         numerically (for laws without hardening). `norton_steady_stresses` is the closed form
@@ -158,6 +177,20 @@ def strain_per_time_constant(
     steady = norton_steady_stresses(mean_stress, shares, coefficients, exponent)
     compliance = shares[0] / moduli[1] + shares[1] / moduli[0]
     return compliance * steady[0] * steady[1] / (exponent * mean_stress)
+
+
+def strength_ratio_needed(layer_share: float, reduction: float, exponent: float) -> float:
+    """The creep strength of a uniform layer over that of the bulk at which the layer lowers the
+    steady creep rate of the section by `reduction`: the two-bar steady state solved for the
+    ratio, 1 + (reduction^(1/n) - 1) / layer_share (statement L1a)."""
+    return 1.0 + (reduction ** (1.0 / exponent) - 1.0) / layer_share
+
+
+def tensile_ratio_needed(layer_share: float, specimen_proof: float, bulk_proof: float) -> float:
+    """The stress of a uniform layer over that of the bulk when a specimen with the layer is at
+    its proof stress `specimen_proof`, if the bulk then carries its own proof stress
+    `bulk_proof`: the specimen carries the area mean of the two."""
+    return 1.0 + (specimen_proof / bulk_proof - 1.0) / layer_share
 
 
 def thin_layer_clock(ratio: float, exponent: float) -> float:

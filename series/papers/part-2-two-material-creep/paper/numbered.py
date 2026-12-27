@@ -27,7 +27,7 @@ DECLARED = (
         "strain-bound",
         "Theorem",
         "Two bars: creep strain within one follow-up strain of the steady-state line",
-        ("S2", "S2a", "S2b"),
+        ("S2", "S2a", "S2b", "S2c"),
         standing="new",
     ),
     Result(
@@ -40,16 +40,16 @@ DECLARED = (
     Result(
         "upper-bound",
         "Theorem",
-        "The single-point equation with primary load is an upper bound",
-        ("S3", "S4"),
+        "The single-point equation with primary load is a bound",
+        ("S3", "S4", "S8", "S9"),
         standing="new",
     ),
-    Result("partner", "Proposition", "A partner that creeps faster", ("S5",)),
+    Result("partner", "Proposition", "A partner that creeps faster", ("S5", "S5a", "S5b")),
     Result(
         "norton",
         "Proposition",
         "Norton creep: steady state, matching condition, time constant",
-        ("N1", "N2", "N6", "M4", "N3", "N7", "N8", "N8a"),
+        ("N1", "N2", "N6", "M4", "M4a", "N3", "N7", "N8", "N8a", "N8b"),
     ),
     Result(
         "displacement",
@@ -61,9 +61,9 @@ DECLARED = (
         "uniform-equivalent",
         "Proposition",
         "A uniform layer in place of a graded one",
-        ("G1", "G2", "G3", "G4"),
+        ("G1", "G5", "G2", "G3", "G4"),
     ),
-    Result("layer", "Proposition", "A layer on a bulk", ("L1", "L2", "L3")),
+    Result("layer", "Proposition", "A layer on a bulk", ("L1", "L1a", "L2", "L2a", "L3")),
     Result(
         "energy",
         "Proposition",

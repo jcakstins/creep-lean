@@ -39,6 +39,8 @@ from part2 import (
     round_bar_parts,
     round_bar_slices,
     strain_per_time_constant,
+    strength_ratio_needed,
+    tensile_ratio_needed,
     uniform_layer,
 )
 from part2 import carburised_316h as earlier
@@ -108,12 +110,6 @@ def measured_reduction(condition: tests.Condition, load: float, rate: float) -> 
     return math.exp(_LOG_COEFFICIENT) * load**N / rate
 
 
-def strength_ratio_needed(share: float, reduction: float) -> float:
-    """The creep strength ratio at which a uniform layer of the given share lowers the steady
-    creep rate by `reduction` (the two-bar steady state solved for the ratio)."""
-    return (reduction ** (1.0 / N) - (1.0 - share)) / share
-
-
 def published_tests() -> dict:
     """The published minimum creep rates of pre-carburised specimens, read through the
     two-bar steady state with a uniform layer of the measured depth: how much stronger in
@@ -126,7 +122,7 @@ def published_tests() -> dict:
         shares = (1.0 - share, share)
         for load, measured in condition.tests:
             reduction = measured_reduction(condition, load, measured)
-            ratio = strength_ratio_needed(share, reduction)
+            ratio = strength_ratio_needed(share, reduction, N)
             bulk_needed = load / reduction ** (1.0 / N)
             at_proof = (load - shares[1] * tests.PROOF_STRESS_LAYER) / shares[0]
             rows.append(
@@ -147,12 +143,12 @@ def published_tests() -> dict:
                 }
             )
     # The tensile ratio that the specimens' own proof stresses imply, if the bulk is unchanged
-    # by the treatment: specimen proof stress = as-received proof stress * (1 + share (ratio - 1))
+    # by the treatment
     deep, share = tests.CONDITIONS[0], CONDITION_SHARES[0]
     specimen_proof = [row[1] for row in deep.loading]
 
     def tensile_ratio(proof: float) -> float:
-        return 1.0 + (proof / tests.PROOF_STRESS_AS_RECEIVED - 1.0) / share
+        return tensile_ratio_needed(share, proof, tests.PROOF_STRESS_AS_RECEIVED)
 
     return {
         "fitted_exponent": N,
@@ -179,6 +175,7 @@ def published_tests() -> dict:
             "strength_ratio": EARLIER_STRENGTH_RATIO,
             "specimen_layer_share": earlier.SPECIMEN_LAYER_SHARE,
             "specimen_reduction": earlier.SPECIMEN_RATE_REDUCTION,
+            "solid_specimen_layer_share": earlier.SOLID_SPECIMEN_LAYER_SHARE,
         },
         "rows": rows,
     }
@@ -189,7 +186,7 @@ def strength_ratios() -> tuple[float, float, float]:
     lowest and highest that the published tests on the deeper layer need."""
     deep = tests.CONDITIONS[0]
     needed = [
-        strength_ratio_needed(CONDITION_SHARES[0], measured_reduction(deep, *test))
+        strength_ratio_needed(CONDITION_SHARES[0], measured_reduction(deep, *test), N)
         for test in deep.tests
     ]
     return (EARLIER_STRENGTH_RATIO, min(needed), max(needed))
@@ -239,11 +236,27 @@ def _case(load: float, share: float, tensile_ratio: float, strength_ratio: float
     total_rate = shares[0] * a_bulk * history.stress[0] ** N + shares[1] * a_layer * (
         history.stress[1] ** N
     )
-    # The proved bounds, at every sampled instant (statements S1, S2)
-    slack = 1e-12
-    assert np.all(np.diff(history.stress[sheds]) <= 1e-6)
-    assert np.all(excess[sheds] >= -slack) and np.all(excess[sheds] <= allowance + slack)
-    assert np.all(excess[1 - sheds] <= slack) and np.all(excess[1 - sheds] >= -allowance - slack)
+    # The proved bounds, at every sampled instant. S1: the stresses move one way and do not pass
+    # the steady state.
+    slack, slack_stress, gains = 1e-12, 1e-6, 1 - sheds
+    shed, gained = history.stress[sheds], history.stress[gains]
+    assert np.all(np.diff(shed) <= slack_stress) and np.all(np.diff(gained) >= -slack_stress)
+    assert np.all(shed >= steady[sheds] - slack_stress)
+    assert np.all(gained <= steady[gains] + slack_stress)
+    # S2: the creep strains against the follow-up strain of the stress change so far
+    so_far = structure.follow_up(sheds) / BULK_MODULUS * (start[sheds] - shed)
+    assert np.all(so_far <= allowance + slack)
+    assert np.all(excess[sheds] >= -slack) and np.all(excess[sheds] <= so_far + slack)
+    assert np.all(excess[gains] <= slack) and np.all(excess[gains] >= -so_far - slack)
+    # S3, S4, S8 and S9: the single-point equation for each bar bounds its stress and its creep
+    # strain (the integral of a rate that rises with stress), from above for the bar that sheds
+    # and from below for the bar that gains
+    for bar, side in ((sheds, 1.0), (gains, -1.0)):
+        stress, creep, _ = structure.single_point(
+            bar, start[bar], steady[bar], float(history.hours[-1])
+        )
+        assert np.all(side * (stress - history.stress[bar]) >= -slack_stress)
+        assert np.all(side * (creep - history.creep_strain[bar]) >= -slack)
     # When the layer's creep strain reaches the cracking strain, against the steady estimate
     steady_time = CRACKING_STRAIN / steady_rate
     long_run = structure.simulate(load, 2.0 * steady_time, mismatch)
@@ -385,7 +398,7 @@ def graded_layer() -> dict:
     for condition in (*tests.CONDITIONS, tests.LOW_MN_CONDITION):
         measured = [measured_reduction(condition, *test) for test in condition.tests]
         share = tests.layer_share(condition.carburised_depth)
-        uniform = [strength_ratio_needed(share, m) for m in measured]
+        uniform = [strength_ratio_needed(share, m, N) for m in measured]
         by_shape = {}
         for shape in SHAPES:
             shares, ratios = _slices(condition, shape, SLICES)

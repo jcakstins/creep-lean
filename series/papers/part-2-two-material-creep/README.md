@@ -38,7 +38,7 @@ tighter in some cases. For two bars the result adds little.
 **Evidence.** Proved in Lean, and so is the comparison with the energy bounds. The numbers for the
 tests are computed.
 
-### 2. The single-point relaxation equation is an upper bound for the bar that sheds load
+### 2. The single-point relaxation equation bounds each bar
 
 Let bar 2 start above its steady-state stress $\sigma_2^\ast$. Solve the relaxation equation of one point
 with the follow-up factor $Z = 1 + \varphi_2 E_2/(\varphi_1 E_1)$ and the primary stress $\sigma_2^\ast$:
@@ -48,10 +48,13 @@ with the follow-up factor $Z = 1 + \varphi_2 E_2/(\varphi_1 E_1)$ and the primar
 \sigma_R(0) = \sigma_2(0)
 ```
 
-Then $\sigma_2(t) \le \sigma_R(t)$ throughout, whatever the creep law of bar 1. The creep strain and
-the damage of bar 2 are bounded in the same way.
+Then $\sigma_2(t) \le \sigma_R(t)$ throughout, whatever the creep law of bar 1. The creep strain of bar 2
+is bounded in the same way, and so is its damage if the damage rate does not fall with stress.
 
-**Evidence.** Proved in Lean.
+If bar 2 starts below $\sigma_2^\ast$ and gains load, the same equation is a lower bound and the steady
+state an upper bound: $\sigma_R(t) \le \sigma_2(t) \le \sigma_2^\ast$.
+
+**Evidence.** Proved in Lean. The solver's results meet the bounds in every computed case.
 
 ## Limits
 
@@ -64,16 +67,18 @@ the damage of bar 2 are bounded in the same way.
 
 ## In this folder
 
-This part has **41 numbered statements, all proved in Lean 4**. Each depends only on Lean's three
-standard axioms.
+This part has **51 numbered statements, all proved in Lean 4**. Each depends only on Lean's three
+standard axioms. Each theorem with conditions is also applied to a structure that is written out, so its
+conditions can hold together.
 
 | Path | What it is |
 |---|---|
 | [`part-2-two-material-creep.pdf`](part-2-two-material-creep.pdf) | The paper |
-| `lean/` | Definitions, theorems and proofs: the Lean library `Part2`. `TwoBar` and `Approach` for two bars (R, S, N, L), `Bars` and `Energy` for any number of bars (M, U), `Graded` for a graded layer against a uniform one (G) |
+| `lean/` | Definitions, theorems and proofs: the Lean library `Part2`. `TwoBar`, `Approach` and `Mirror` for two bars (R, S, N, L), `Bars` and `Energy` for any number of bars (M, U), `Graded` for a graded layer against a uniform one (G), `Example` for structures that are written out |
 | `numerics/` | The Python package `part2` in `src/`, its unit tests in `tests/`, and the computer algebra in `symbolic/` |
 | `paper/` | The text in `sections/`, the numerical study `study.py` with its `results.json`, and `paper.py`, which typesets the paper |
 | `statements.md` | Every numbered statement as Lean has it (generated) |
+| `links.md` | What stands behind each result, equation and formula apart from the Lean statements (generated from `links.toml`) |
 | `paper.toml` | Title, question and status |
 
 Commands are in the [README of the series](../../README.md).

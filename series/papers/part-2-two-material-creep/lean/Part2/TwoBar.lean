@@ -301,31 +301,36 @@ theorem twoBar_integral_bounds {E₁ E₂ φ₁ φ₂ P m T sstar : ℝ}
   · exact integral_comp_mono hT hg ha hRa hb hRb
       (twoBar_le_floorDwell hE₁ hE₂ hφ₁ hφ₂ hT hf₁ hf₂ hss hstart h hR)
 
-/-- **S5 (a faster-creeping partner raises the stress in bar 2).** Two two-bar structures
-differ only in the creep law of bar 1. If the second partner creeps at least as fast at every
-stress (in the signed sense: `f₁ ≤ g₁` pointwise), then bar 2 carries at least as much stress
-in the second structure at every instant.
+/-- **S5 (a faster-creeping partner in tension raises the stress in bar 2).** Two two-bar
+structures differ only in the creep law of bar 1. Bar 1 of the first structure is in tension
+during the dwell, and the second partner creeps at least as fast at every tensile stress. Then bar 2
+carries at least as much stress in the second structure at every instant.
 
-Under a tensile load this is the mechanism by which a creep-resistant layer picks up stress
-from a substrate that creeps faster. When bar 1 is in compression (a mismatch strain with
-little load) a partner that creeps faster in the usual sense has the *lower* signed rate, and
-the same statement says bar 2 then carries less stress. -/
+This is how a creep-resistant layer picks up stress from a substrate that creeps faster. Nothing is
+asked of the laws at compressive stress. `S5a` says when bar 1 stays in tension, and `S5b` is the
+case of a partner in compression, where the order is the opposite one. -/
 theorem twoBar_stress_mono_partner {E₁ E₂ φ₁ φ₂ P m T : ℝ}
     {f₁ g₁ f₂ σ₁ σ₂ c₁ c₂ τ₁ τ₂ d₁ d₂ : ℝ → ℝ}
     (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hT : 0 ≤ T)
-    (hf₁ : Monotone f₁) (hf₂ : Monotone f₂) (hle : ∀ s, f₁ s ≤ g₁ s)
-    (h : IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂)
+    (hf₁ : Monotone f₁) (hf₂ : Monotone f₂) (hle : ∀ s, 0 ≤ s → f₁ s ≤ g₁ s)
+    (h : IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂) (htens : ∀ t ∈ Icc 0 T, 0 ≤ σ₁ t)
     (h' : IsTwoBar E₁ E₂ φ₁ φ₂ g₁ f₂ P m T τ₁ τ₂ d₁ d₂) :
     ∀ t ∈ Icc 0 T, σ₂ t ≤ τ₂ t := by
   have hd := twoBar_isDwell hE₁ hE₂ hφ₁ hφ₂ hT h
   have hd' := twoBar_isDwell hE₁ hE₂ hφ₁ hφ₂ hT h'
   have hZ := followUp_pos hE₁ hE₂ hφ₁ hφ₂
   refine comparison hd.cont hd.deriv hd'.cont hd'.deriv (by rw [hd.init, hd'.init]) ?_
-  intro t _ hlt
+  intro t ht hlt
   have h1 := redistLaw_monotone (P := P) hφ₁ hφ₂ hf₁ hf₂ hlt.le
+  have hpos : 0 ≤ partnerStress φ₁ φ₂ P (τ₂ t) := by
+    have h3 := htens t (Ico_subset_Icc_self ht)
+    rw [h.stress₁ hφ₁ t (Ico_subset_Icc_self ht)] at h3
+    refine h3.trans ?_
+    unfold partnerStress
+    gcongr
   have h2 : redistLaw φ₁ φ₂ g₁ f₂ P (τ₂ t) ≤ redistLaw φ₁ φ₂ f₁ f₂ P (τ₂ t) := by
     unfold redistLaw
-    linarith [hle (partnerStress φ₁ φ₂ P (τ₂ t))]
+    linarith [hle _ hpos]
   have hc : 0 ≤ E₂ / followUp E₁ E₂ φ₁ φ₂ := (div_pos hE₂ hZ).le
   have := mul_le_mul_of_nonneg_left (h2.trans h1) hc
   linarith

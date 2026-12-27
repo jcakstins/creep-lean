@@ -34,13 +34,19 @@ def section(paper: Context) -> list:
             """Let $sigma_2 (0) >= sigma_2^*$. Then @eq:bound holds at every instant $t$ of
             the dwell. In particular neither creep strain is ever further from the
             steady-state line $dot(epsilon)^* t$ than
-            $a^* = Z (sigma_2 (0) - sigma_2^*) \\/ E_2$.""",
+            $a^* = Z (sigma_2 (0) - sigma_2^*) \\/ E_2$. The bar that sheds stress reaches a
+            creep strain $epsilon$ at no less than $1 - a^* \\/ epsilon$ and no more than 1
+            of the steady-state time $epsilon \\/ dot(epsilon)^*$; the bar that gains stress
+            at no less than 1 and no more than $1 + a^* \\/ epsilon$ of it
+            ($epsilon, dot(epsilon)^* > 0$).""",
         ),
         proof(
             f"By {n.name('one-way')}, $sigma_2 >= sigma_2^*$ and $sigma_1 <= sigma_1^*$, so bar",
             "2 creeps at least as fast as $dot(epsilon)^*$ and bar 1 at most as fast: the",
             "outer inequalities. By @eq:reduction, $c_2 - c_1 = a(t)$, which turns each outer",
-            "inequality into the inner one for the other bar.",
+            "inequality into the inner one for the other bar. At the instant at which a bar",
+            "reaches $epsilon$, $dot(epsilon)^* t$ is within $a^*$ of $epsilon$, on the side",
+            "that the outer inequality for that bar gives; divide by $epsilon$.",
         ),
         text(
             "The bar that sheds stress creeps more than the steady state says, the bar that",
@@ -125,10 +131,13 @@ def section(paper: Context) -> list:
         ),
         n.statement(
             "upper-bound",
-            """Let $sigma_2 (0) >= sigma_2^*$ and let $sigma_R$ solve @eq:single. Then
+            """Let $sigma_R$ solve @eq:single, and let $g$ be non-decreasing in stress between
+            $sigma_2^*$ and $sigma_2 (0)$, such as a creep rate, or a damage rate that does not
+            fall with stress. If $sigma_2 (0) >= sigma_2^*$, then
             $sigma_2 (t) <= sigma_R (t)$ throughout the dwell, whatever the creep law of bar 1,
-            and @eq:integrals holds for any $g$ that is non-decreasing in stress between
-            $sigma_2^*$ and $sigma_2 (0)$, such as a creep rate or a damage rate.""",
+            and @eq:integrals holds. If $sigma_2 (0) <= sigma_2^*$, then
+            $sigma_R (t) <= sigma_2 (t) <= sigma_2^*$ throughout, and @eq:integrals holds with
+            both signs reversed.""",
         ),
         proof(
             "At an instant with $sigma_2 > sigma_R$, $f_2 (sigma_2) >= f_2 (sigma_R)$, and",
@@ -136,16 +145,19 @@ def section(paper: Context) -> list:
             "$h(sigma_2) >= f_2 (sigma_R) - f_2 (sigma_2^*)$, that is,",
             f"$D^+ sigma_2 <= D^+ sigma_R$, and {n.name('comparison')} gives",
             "$sigma_2 <= sigma_R$. The integrals follow from",
-            "$sigma_2^* <= sigma_2 <= sigma_R <= sigma_2 (0)$.",
+            "$sigma_2^* <= sigma_2 <= sigma_R <= sigma_2 (0)$. The second part is the first",
+            "for the mirror image of the structure, in which the load, the mismatch strain, the",
+            "stresses and the creep strains change sign and $f(s)$ becomes $-f(-s)$.",
         ),
         text(
             "For the bar that sheds stress the single-point equation is therefore",
-            "conservative for stress, creep strain and damage, and the steady state is",
-            "non-conservative. Its two inputs are not the usual ones: the primary stress is",
-            "the steady-state stress of the bar in the two-material structure, not the",
-            "stress from a homogeneous analysis, and the follow-up factor is the elastic one",
-            "of the two bars. Nothing of the kind holds for the bar that gains stress, whose",
-            f"creep strain is bounded by the steady-state line ({n.name('strain-bound')}).",
+            "conservative for stress and creep strain, and for damage if the damage rate does",
+            "not fall with stress, and the steady state is non-conservative. For the bar that",
+            "gains stress it is the other way round: the steady state is conservative and the",
+            "single-point equation is a lower bound. Its two inputs are not the usual ones:",
+            "the primary stress is the steady-state stress of the bar in the two-material",
+            "structure, not the stress from a homogeneous analysis, and the follow-up factor",
+            "is the elastic one of the two bars.",
         ),
         "### Against the energy theorems of Boyle and Spence {#sec:prior}",
         text(

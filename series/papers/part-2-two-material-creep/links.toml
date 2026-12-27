@@ -1,0 +1,439 @@
+# What stands behind the mathematics of this paper apart from the Lean statements of its numbered
+# results. The keys are explained in series/tools/links.py, which checks this file and writes links.md.
+
+[[result]]
+id = "comparison"
+what = "The comparison of two functions of time"
+test = ["test_two_bar.py: test_faster_partner_in_tension_raises_the_stress"]
+
+[[result]]
+id = "reduction"
+what = "Two bars reduce to the relaxation equation of one point"
+algebra = [
+    "two_bar.py: stress in bar 2 = start stress - (E2/Z) (c2 - c1),  Z = 1 + phi2 E2 / (phi1 E1)",
+    "two_bar.py: d(s2)/dt = -(E2/Z) (f2 - f1)",
+]
+test = ["test_two_bar.py: test_creep_strains_differ_by_the_follow_up_strain"]
+
+[[result]]
+id = "one-way"
+what = "The stresses move one way, towards the steady state"
+test = [
+    "test_two_bar.py: test_stress_moves_one_way_and_strain_stays_near_the_steady_line",
+    "test_two_bar.py: test_steady_state_matches_closed_form_and_is_approached",
+]
+study = ["cases"]
+
+[[result]]
+id = "strain-bound"
+what = "The creep strain of each of two bars, and the time to a creep strain"
+algebra = [
+    "two_bar.py: the allowance is the same for either bar: Z_1 (s1* - s1(0)) / E1 = Z (s2(0) - s2*) / E2",
+]
+test = [
+    "test_two_bar.py: test_stress_moves_one_way_and_strain_stays_near_the_steady_line",
+    "test_two_bar.py: test_the_allowance_bounds_the_time_to_a_creep_strain",
+    "test_two_bar.py: test_a_layer_that_gains_stress_takes_longer",
+]
+study = ["cases"]
+
+[[result]]
+id = "many-bars"
+what = "The creep strain, the total strain and the stress of many bars"
+algebra = [
+    "bars.py: over-strain now = over-strain at start - (c_i - r t) + (e(t) - e(0) - r t)",
+    "bars.py: two bars: spread of the over-strains = Z (s_2(0) - s_2*) / E_2",
+]
+test = [
+    "test_bars.py: test_creep_strain_total_strain_and_stress_stay_within_the_spread",
+    "test_bars.py: test_two_of_many_bars_are_the_two_bar_model",
+]
+study = ["graded_loading"]
+
+[[result]]
+id = "upper-bound"
+what = "The single-point equation bounds either bar"
+algebra = [
+    "two_bar.py: at one stress: rate of the two bars - rate of the single point = -(E2/Z) (f* - f1)",
+    "two_bar.py: mirror image: both model equations change sign and nothing else",
+]
+test = [
+    "test_two_bar.py: test_single_point_equation_with_primary_load_is_an_upper_bound",
+    "test_two_bar.py: test_single_point_equation_is_a_lower_bound_for_the_bar_that_gains",
+]
+study = ["cases", "history"]
+
+[[result]]
+id = "partner"
+what = "A partner that creeps faster, in tension and in compression"
+test = [
+    "test_two_bar.py: test_faster_partner_in_tension_raises_the_stress",
+    "test_two_bar.py: test_faster_partner_lowers_layer_damage_under_displacement_control",
+]
+
+[[result]]
+id = "norton"
+what = "Norton creep: the steady state, the matching condition and the time constant"
+algebra = [
+    "bars.py: Norton steady state carries the load",
+    "bars.py: Norton steady state: every bar creeps at (P / sum phi kappa)^n",
+    "two_bar.py: steady state: both bars creep at the same rate",
+    "two_bar.py: steady stress of bar 1 = P / (phi1 + phi2 (A1/A2)^(1/n))",
+    "two_bar.py: elastic loading (m = 0): start stress = E2 P / (phi1 E1 + phi2 E2)",
+    "two_bar.py: elastic start / steady stress = (phi1 (A2/A1)^(1/n) + phi2) / (phi1 E1/E2 + phi2)",
+    "two_bar.py: steady creep strain in one time constant = (phi1/E2 + phi2/E1) s1* s2* / (n P)",
+    "two_bar.py: thin layer: steady creep strain in one time constant -> (rho P / E2) / n",
+]
+test = [
+    "test_bars.py: test_norton_steady_state_is_steady_and_matches_two_bars",
+    "test_two_bar.py: test_steady_state_matches_closed_form_and_is_approached",
+    "test_two_bar.py: test_matching_moduli_leave_nothing_to_redistribute",
+    "test_two_bar.py: test_time_constant_of_the_approach",
+    "test_two_bar.py: test_time_constant_of_a_thin_layer",
+]
+
+[[result]]
+id = "displacement"
+what = "Two bars without load: the closed form and the damage"
+algebra = [
+    "two_bar.py: no load: f2(s) - f1(-(phi2/phi1) s) = (A2 + A1 (phi2/phi1)^n) s^n",
+    "two_bar.py: damage rate of bar 2 = (A2/A_eff)^(1-n1) * damage rate of a single point with A_eff",
+    "two_bar.py: s d/ds log(damage rate of bar 2) = n (1 - n1) + m1",
+]
+test = [
+    "test_two_bar.py: test_displacement_control_is_a_single_point_dwell",
+    "test_two_bar.py: test_faster_partner_lowers_layer_damage_under_displacement_control",
+]
+study = ["displacement_control"]
+
+[[result]]
+id = "uniform-equivalent"
+what = "A uniform layer in place of a graded one, and the two averages that miss"
+algebra = [
+    "graded.py: Phi (A_eq)^(-1/n) = sum phi_i A_i^(-1/n)",
+    "graded.py: A_eq (r mean k)^n = r^n",
+    "graded.py: at one creep rate: stress of slice i / stress of the uniform layer = k_i / mean k",
+    "graded.py: section with another bar: P / sum(share * strength) is the same for slices and uniform layer",
+    "graded.py: x^(-1/n) is convex: its second derivative is (n + 1)/n^2 x^(-1/n - 2)",
+    "graded.py: x^(1 + j) is convex for j >= 0: its second derivative is (1 + j) j x^(j - 1)",
+    "graded.py: the n-th power of the strength is the reduction of the creep rate: k^n = 1/A",
+]
+test = ["test_bars.py: test_the_layer_with_the_mean_strength_is_equivalent"]
+study = ["uniform_or_graded"]
+
+[[result]]
+id = "layer"
+what = "The rate reduction and the allowance of a layer"
+algebra = [
+    "two_bar.py: bulk alone / steady rate = (phi1 + phi2 rho)^n",
+    "two_bar.py: strength ratio from the reduction: rho - 1 = (R^(1/n) - 1) / phi2",
+    "two_bar.py: allowance = Z P phi1 (tau - rho) / (E2 (phi1 + phi2 tau) (phi1 + phi2 rho))",
+    "two_bar.py: thin layer: allowance -> P (tau - rho) / E2",
+]
+test = [
+    "test_two_bar.py: test_a_layer_lowers_the_rate_by_the_mean_strength",
+    "test_two_bar.py: test_the_strength_ratio_inverts_the_reduction",
+]
+
+[[result]]
+id = "energy"
+what = "The energy theorems of Boyle and Spence for bars, and which bound is tighter"
+algebra = [
+    "bars.py: energy rate = -sum phi_i (s_i - s_i*) (f_i - r)",
+    "bars.py: elastic start: U(s*) - U(s(0)) = sum phi_i E_i q_i^2 / 2",
+    "bars.py: two bars: S = phi_2 E_2 Z q_2^2 / (2 P)",
+    "bars.py: two bars: (n + 2) S + q_1 has the sign of q_2 ((n + 2) (phi_1 E_1 + phi_2 E_2) q_2 - 2 P)",
+]
+test = ["test_bars.py: test_the_energy_of_the_difference_never_rises"]
+
+[[equation]]
+id = "eq:model"
+what = "Two bars under one load with one total strain"
+given = "definition: the model of two bars"
+lean = ["IsTwoBar"]
+
+[[equation]]
+id = "eq:bars"
+what = "Any number of bars under one load with one total strain"
+given = "definition: the model of many bars"
+lean = ["IsBars"]
+
+[[equation]]
+id = "eq:reduction"
+what = "The stress from the creep strains, the relaxation equation and the creep law h"
+lean = ["twoBar_stress_eq", "twoBar_isDwell", "redistLaw"]
+algebra = [
+    "two_bar.py: stress in bar 2 = start stress - (E2/Z) (c2 - c1),  Z = 1 + phi2 E2 / (phi1 E1)",
+    "two_bar.py: d(s2)/dt = -(E2/Z) (f2 - f1)",
+]
+test = ["test_two_bar.py: test_creep_strains_differ_by_the_follow_up_strain"]
+
+[[equation]]
+id = "eq:bound"
+what = "The creep strains of two bars against the steady-state line"
+lean = ["twoBar_creepStrain_bounds"]
+test = ["test_two_bar.py: test_stress_moves_one_way_and_strain_stays_near_the_steady_line"]
+study = ["cases"]
+
+[[equation]]
+id = "eq:many"
+what = "The creep strain of each of many bars against the steady-state line"
+lean = ["bars_creepStrain_bounds"]
+test = ["test_bars.py: test_creep_strain_total_strain_and_stress_stay_within_the_spread"]
+
+[[equation]]
+id = "eq:many-total"
+what = "The total strain and the stresses of many bars"
+lean = ["bars_totalStrain_bounds", "bars_stress_bounds"]
+test = ["test_bars.py: test_creep_strain_total_strain_and_stress_stay_within_the_spread"]
+
+[[equation]]
+id = "eq:single"
+what = "The relaxation equation of a single point with primary load"
+given = "definition: eq. (8) of Hughes (2019) for bar 2, with its steady-state stress as the primary stress"
+lean = ["IsFloorDwell"]
+
+[[equation]]
+id = "eq:integrals"
+what = "The integral of a rate that does not fall with stress"
+lean = ["twoBar_integral_bounds", "twoBar_integral_bounds_gaining"]
+test = [
+    "test_two_bar.py: test_single_point_equation_with_primary_load_is_an_upper_bound",
+    "test_two_bar.py: test_single_point_equation_is_a_lower_bound_for_the_bar_that_gains",
+]
+study = ["cases"]
+
+[[equation]]
+id = "eq:thin"
+what = "The start, the steady state and the allowance of a thin layer from two ratios"
+lean = ["layer_allowance", "thin_layer_allowance"]
+algebra = [
+    "two_bar.py: allowance = Z P phi1 (tau - rho) / (E2 (phi1 + phi2 tau) (phi1 + phi2 rho))",
+    "two_bar.py: thin layer: allowance -> P (tau - rho) / E2",
+]
+
+[[claim]]
+what = "The creep strains of the two bars differ by the follow-up strain of the stress change so far (Section 2)"
+lean = ["twoBar_stress_eq"]
+test = ["test_two_bar.py: test_creep_strains_differ_by_the_follow_up_strain"]
+
+[[claim]]
+what = "The largest over-strain of many bars is not negative and the smallest is not positive (Section 3)"
+lean = ["IsBars.exists_ge", "IsBars.exists_le"]
+
+[[claim]]
+what = "A finite family of functions whose largest member never rises stays below its largest start value (Section 3)"
+lean = ["family_le_of_max_nonincreasing"]
+
+[[claim]]
+what = "For two bars the spread of the over-strains is the allowance (Section 3, Appendix A)"
+lean = ["twoBar_spread_eq_allowance"]
+algebra = ["bars.py: two bars: spread of the over-strains = Z (s_2(0) - s_2*) / E_2"]
+
+[[claim]]
+what = "One-way movement of the stresses fails for three or more bars: one computed example (Sections 3 and 5)"
+study = ["graded_loading"]
+
+[[claim]]
+what = "The single-point equation is almost exact for the case of the figure (Section 5)"
+study = ["history"]
+
+[[claim]]
+what = "The energy bound on the deflection of Boyle and Spence, their Result 2 (Section 3)"
+given = "known: Boyle and Spence (1983), Sections 8.1 to 8.3; quoted and not proved here"
+
+[[claim]]
+what = "After elastic loading U(s*) - U(s(0)) is P S (Section 3, Appendix A)"
+lean = ["elastic_energy_difference"]
+algebra = ["bars.py: elastic start: U(s*) - U(s(0)) = sum phi_i E_i q_i^2 / 2"]
+
+[[claim]]
+what = "Which of the two bounds on the total strain is the smaller for a thin layer (Section 3)"
+lean = ["spread_lt_energy_iff", "energy_over_spread", "energy_over_spread_thin"]
+algebra = [
+    "bars.py: two bars: S = phi_2 E_2 Z q_2^2 / (2 P)",
+    "bars.py: two bars: (n + 2) S + q_1 has the sign of q_2 ((n + 2) (phi_1 E_1 + phi_2 E_2) q_2 - 2 P)",
+]
+
+[[claim]]
+what = "A layer sheds stress if it is stronger in tension than in creep, relative to the bulk (Section 5)"
+lean = ["layer_allowance_pos_iff"]
+algebra = ["two_bar.py: allowance = Z P phi1 (tau - rho) / (E2 (phi1 + phi2 tau) (phi1 + phi2 rho))"]
+
+[[claim]]
+what = "The creep strength ratio that a measured reduction of the creep rate implies (Section 5)"
+lean = ["strength_ratio_of_reduction"]
+algebra = ["two_bar.py: strength ratio from the reduction: rho - 1 = (R^(1/n) - 1) / phi2"]
+test = ["test_two_bar.py: test_the_strength_ratio_inverts_the_reduction"]
+study = ["published_tests"]
+
+[[claim]]
+what = "The tensile ratio that the proof stress of a specimen implies (Appendix C, table of values)"
+algebra = ["two_bar.py: tensile ratio from the proof stresses: tau - 1 = (Y_s / Y - 1) / phi2"]
+test = ["test_two_bar.py: test_the_tensile_ratio_is_read_from_the_proof_stress_of_the_specimen"]
+study = ["published_tests"]
+
+[[claim]]
+what = "The time to a creep strain against the time that the steady state gives (Appendices A and C)"
+lean = ["twoBar_time_to_strain", "twoBar_time_to_strain_gaining"]
+algebra = [
+    "two_bar.py: the allowance is the same for either bar: Z_1 (s1* - s1(0)) / E1 = Z (s2(0) - s2*) / E2",
+]
+test = [
+    "test_two_bar.py: test_the_allowance_bounds_the_time_to_a_creep_strain",
+    "test_two_bar.py: test_a_layer_that_gains_stress_takes_longer",
+]
+study = ["cases"]
+
+[[claim]]
+what = "The lowest rate of the total strain is close to the steady-state rate in every case (Appendix C)"
+study = ["cases"]
+
+[[claim]]
+what = "The reduction of the creep rate is the n-th power of the area mean of the creep strength (Appendix C)"
+lean = ["nortonBars_steady"]
+algebra = [
+    "bars.py: reduction of the steady rate = (area mean of creep strength / bulk strength)^n",
+]
+test = ["test_bars.py: test_a_sliced_section_creeps_at_the_closed_form_rate"]
+study = ["graded_layer"]
+
+[[claim]]
+what = "The stresses approach the steady state exponentially (Appendix A)"
+lean = ["decay_rate", "twoBar_norton_timeConstant"]
+test = ["test_two_bar.py: test_time_constant_of_the_approach"]
+
+[[code]]
+id = "two_bar.TwoBar.follow_up"
+what = "The follow-up factor Z of either bar"
+test = ["test_two_bar.py: test_creep_strains_differ_by_the_follow_up_strain"]
+
+[[code]]
+id = "two_bar.TwoBar.stresses"
+what = "The stresses from the creep strains"
+test = ["test_two_bar.py: test_start_of_dwell_is_the_elastic_split"]
+
+[[code]]
+id = "two_bar.TwoBar.simulate"
+what = "The two-bar model integrated in its two creep strains"
+test = [
+    "test_two_bar.py: test_displacement_control_is_a_single_point_dwell",
+    "test_two_bar.py: test_thin_layer_follows_the_closed_form_clock",
+    "test_bars.py: test_two_of_many_bars_are_the_two_bar_model",
+]
+
+[[code]]
+id = "two_bar.TwoBar.single_point"
+what = "The single-point equation with primary load, from a start on either side"
+test = ["test_two_bar.py: test_single_point_agrees_with_the_solver_of_part_1"]
+
+[[code]]
+id = "two_bar.TwoBar.steady_stresses"
+what = "The steady state for any creep laws, by root finding"
+test = ["test_two_bar.py: test_steady_state_matches_closed_form_and_is_approached"]
+
+[[code]]
+id = "two_bar.norton_steady_stresses"
+what = "The steady state of two Norton bars in closed form"
+test = ["test_two_bar.py: test_steady_state_matches_closed_form_and_is_approached"]
+
+[[code]]
+id = "two_bar.matching_modulus_ratio"
+what = "The ratio of the moduli at which nothing redistributes"
+test = ["test_two_bar.py: test_matching_moduli_leave_nothing_to_redistribute"]
+
+[[code]]
+id = "two_bar.strain_per_time_constant"
+what = "The steady creep strain in one time constant"
+test = [
+    "test_two_bar.py: test_time_constant_of_the_approach",
+    "test_two_bar.py: test_time_constant_of_a_thin_layer",
+]
+
+[[code]]
+id = "two_bar.strength_ratio_needed"
+what = "The creep strength ratio from a measured reduction"
+test = ["test_two_bar.py: test_the_strength_ratio_inverts_the_reduction"]
+
+[[code]]
+id = "two_bar.tensile_ratio_needed"
+what = "The tensile ratio from the proof stress of a specimen"
+test = ["test_two_bar.py: test_the_tensile_ratio_is_read_from_the_proof_stress_of_the_specimen"]
+
+[[code]]
+id = "two_bar.thin_layer_clock"
+what = "The stress of a thin layer against time in closed form, a check on the solver"
+algebra = [
+    "two_bar.py: thin layer: series of y 2F1(1, 1/n; 1+1/n; y^n) is the integral of 1/(1 - y^n)",
+]
+test = ["test_two_bar.py: test_thin_layer_follows_the_closed_form_clock"]
+
+[[code]]
+id = "two_bar.loading_mismatch"
+what = "The mismatch strain that plastic loading along two tensile curves leaves"
+test = [
+    "test_two_bar.py: test_plastic_loading_overstresses_the_layer",
+    "test_bars.py: test_loading_together_matches_the_two_bar_mismatch",
+]
+
+[[code]]
+id = "bars.Bars.simulate"
+what = "The model of many bars integrated in its creep strains"
+test = [
+    "test_bars.py: test_two_of_many_bars_are_the_two_bar_model",
+    "test_bars.py: test_stresses_carry_the_load_and_share_one_strain",
+]
+
+[[code]]
+id = "bars.norton_steady"
+what = "The steady state of many Norton bars in closed form"
+test = ["test_bars.py: test_norton_steady_state_is_steady_and_matches_two_bars"]
+
+[[code]]
+id = "bars.over_strains"
+what = "The elastic over-strains at the start"
+test = ["test_bars.py: test_creep_strain_total_strain_and_stress_stay_within_the_spread"]
+
+[[code]]
+id = "bars.load_together"
+what = "The start stresses and mismatch strains after loading along the tensile curves"
+test = ["test_bars.py: test_loading_together_matches_the_two_bar_mismatch"]
+
+[[code]]
+id = "bars.proof_stress"
+what = "The proof stress of a section of several bars"
+test = [
+    "test_bars.py: test_proof_stress_of_one_bar_is_that_of_its_curve",
+    "test_two_bar.py: test_the_tensile_ratio_is_read_from_the_proof_stress_of_the_specimen",
+]
+
+[[code]]
+id = "graded.HardnessProfile.ratio"
+what = "The hardness below the surface, for three assumed shapes"
+test = ["test_bars.py: test_hardness_profile_passes_through_both_published_values"]
+
+[[code]]
+id = "graded.round_bar_slices"
+what = "A graded round bar cut into rings"
+test = [
+    "test_bars.py: test_slices_fill_the_section_and_converge",
+    "test_bars.py: test_parts_and_slices_describe_the_same_section",
+]
+
+[[code]]
+id = "graded.rate_reduction"
+what = "The reduction of the steady creep rate by a section of many bars"
+test = ["test_bars.py: test_a_sliced_section_creeps_at_the_closed_form_rate"]
+
+[[code]]
+id = "graded.power_needed"
+what = "The power of the hardness at which the reduction is the measured one"
+test = ["test_bars.py: test_power_needed_inverts_the_rate_reduction"]
+
+[[code]]
+id = "graded.uniform_layer"
+what = "The uniform layer that gives the section the same steady creep rate"
+test = [
+    "test_bars.py: test_the_layer_with_the_mean_strength_is_equivalent",
+    "test_bars.py: test_a_uniform_layer_is_its_own_equivalent",
+]

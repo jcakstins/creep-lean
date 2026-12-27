@@ -1,5 +1,5 @@
 """Computer algebra for two bars of different materials that share one strain
-(statements R, S, N and L in `lean/Part2/TwoBar.lean` and `Approach.lean`).
+(statements R, S, N and L in `lean/Part2/TwoBar.lean`, `Approach.lean` and `Mirror.lean`).
 
 The division of labour in this project: a computer-algebra system (SymPy) carries out the
 manipulations exactly, Lean checks the theorems that are built on them, and floating-point
@@ -169,6 +169,64 @@ step(
 step(
     "bulk alone / steady rate = (phi1 + phi2 rho)^n",
     same(A1 * P**n / steady_rate, (phi1 + phi2 / r) ** n),
+)
+
+# 11. The strength ratio behind a measured reduction of the creep rate (L1a), with the shares
+#     1 - phi2 and phi2: solve R = (1 - phi2 + phi2 rho)^n for rho.
+reduction = sp.symbols("R", positive=True)
+(needed,) = sp.solve(reduction ** (1 / N) - (1 - phi2 + phi2 * rho), rho)
+step(
+    "strength ratio from the reduction: rho - 1 = (R^(1/n) - 1) / phi2",
+    is_zero(needed - 1 - (reduction ** (1 / N) - 1) / phi2),
+)
+
+# 12. The tensile ratio behind the proof stress of a specimen with a layer. When the specimen is at
+#     its proof stress, let the bulk carry the proof stress of the metal as received and the layer
+#     tau times that. The specimen carries their mean over the section.
+metal, specimen = sp.symbols("Y Y_s", positive=True)
+(tensile,) = sp.solve((1 - phi2) * metal + phi2 * tau * metal - specimen, tau)
+step(
+    "tensile ratio from the proof stresses: tau - 1 = (Y_s / Y - 1) / phi2",
+    is_zero(tensile - 1 - (specimen / metal - 1) / phi2),
+)
+
+# 13. The time constant of a thin layer (N8b): the steady creep strain of one time constant of
+#     step 4, for the shares 1 - phi2 and phi2, as phi2 tends to zero.
+steady_1 = P / (1 - phi2 + phi2 * rho)
+per_constant = ((1 - phi2) / E2 + phi2 / E1) * steady_1 * steady_2 / (n * P)
+step(
+    "thin layer: steady creep strain in one time constant -> (rho P / E2) / n",
+    is_zero(sp.limit(per_constant, phi2, 0) - rho * P / (n * E2)),
+)
+
+# 14. The mirror image (S8, S9, S2c, S5b). Change the sign of the load, the mismatch strain, the
+#     stresses and the creep strains: the two model equations keep their form.
+model = [phi1 * s1 + phi2 * s2 - P, s1 / E1 + c1 - s2 / E2 - c2 - m]
+mirror = {s1: -s1, s2: -s2, c1: -c1, c2: -c2, P: -P, m: -m}
+step(
+    "mirror image: both model equations change sign and nothing else",
+    all(is_zero(e.subs(mirror, simultaneous=True) + e) for e in model),
+)
+
+# 15. The single point beside the two bars (S3, S8). With f the creep rate of bar 2 as a
+#     function of stress and f* the steady rate, the stress rate of the two bars at the stress s
+#     differs from that of the single point at the same stress by the partner's shortfall.
+own_rate, partner_rate, common_rate = sp.symbols("f_2 f_1 f_s", real=True)
+two_bars = -(E2 / Z) * (own_rate - partner_rate)
+point = -(E2 / Z) * (own_rate - common_rate)
+step(
+    "at one stress: rate of the two bars - rate of the single point = -(E2/Z) (f* - f1)",
+    is_zero(two_bars - point + (E2 / Z) * (common_rate - partner_rate)),
+)
+
+# 16. The allowance is the same number for either bar (S2, S2c): exchange the labels in
+#     Z (s2(0) - s2*) / E2, and use that the start and the steady state carry the same load.
+drop = sp.symbols("Delta", real=True)  # what bar 2 sheds, so that bar 1 gains phi2 Delta / phi1
+gain = phi2 * drop / phi1
+Z_1 = 1 + phi1 * E1 / (phi2 * E2)
+step(
+    "the allowance is the same for either bar: Z_1 (s1* - s1(0)) / E1 = Z (s2(0) - s2*) / E2",
+    is_zero(Z_1 * gain / E1 - Z * drop / E2),
 )
 
 print("\nall symbolic steps hold")

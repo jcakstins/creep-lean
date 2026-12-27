@@ -9,11 +9,16 @@ import pytest
 from part1 import CreepLaw, Ductility, Material, simulate_dwell
 from part2 import (
     Bar,
+    RambergOsgood,
     TwoBar,
     loading_mismatch,
     matching_modulus_ratio,
     norton_steady_stresses,
+    proof_stress,
+    rate_reduction,
     strain_per_time_constant,
+    strength_ratio_needed,
+    tensile_ratio_needed,
     thin_layer_clock,
 )
 from part2 import carburised_316h as steel
@@ -93,6 +98,53 @@ def test_stress_moves_one_way_and_strain_stays_near_the_steady_line(mismatch: fl
     assert np.all(history.creep_strain[sheds] <= line + allowance + tolerance)
     assert np.all(history.creep_strain[gains] <= line + tolerance)
     assert np.all(history.creep_strain[gains] >= line - allowance - tolerance)
+
+
+@pytest.mark.parametrize("mismatch", [-6e-4, -2e-4, 0.0, 3e-4])
+def test_faster_partner_in_tension_raises_the_stress(mismatch: float) -> None:
+    """Statements S5 and S5a: bar 1 starts in tension under a tensile load and stays in tension,
+    and a bar 1 that creeps faster leaves more stress in bar 2 at every instant."""
+    load, stresses = 220.0, []
+    for factor in (1.0, 3.0, 100.0):
+        structure = TwoBar(Bar(steel.bulk(creep_factor=factor), 0.9), Bar(steel.layer(), 0.1))
+        history = structure.simulate(load, 2e4, mismatch)
+        assert np.all(history.stress[0] > 0.0)
+        stresses.append(history.stress[1])
+    assert all(np.all(later >= earlier - 1e-9) for earlier, later in itertools.pairwise(stresses))
+    assert stresses[-1][-1] > stresses[0][-1] + 1.0  # and not by a rounding error
+
+
+@pytest.mark.parametrize("mismatch", [0.0, 3e-4])
+def test_single_point_equation_is_a_lower_bound_for_the_bar_that_gains(mismatch: float) -> None:
+    """Statements S8 and S9: the layer starts below its steady-state stress."""
+    structure = carburised(0.1)
+    load, hours = 220.0, 5e3
+    history = structure.simulate(load, hours, mismatch)
+    steady = norton_steady_stresses(load, (0.9, 0.1), coefficients(), N)[1]
+    assert history.stress[1, 0] < steady
+    stress, creep, damage = structure.single_point(1, history.stress[1, 0], steady, hours)
+    assert np.all(stress <= history.stress[1] + 1e-9)
+    assert np.all(history.stress[1] <= steady + 1e-9)
+    assert np.max(history.stress[1] - stress) > 0.1  # and not by a rounding error
+    steady_rate = steel.layer().creep.rate(steady, 0.0)
+    assert creep[-1] <= history.creep_strain[1, -1] <= steady_rate * hours
+    steady_damage = structure.second.damage_rate(steady) * hours
+    assert damage[-1] <= history.damage[1, -1] <= steady_damage
+
+
+def test_single_point_agrees_with_the_solver_of_part_1() -> None:
+    structure = carburised(0.1)
+    stress, creep, damage = structure.single_point(1, 420.0, 300.0, 5e3)
+    single = simulate_dwell(
+        steel.layer(),
+        start_stress=420.0,
+        hours=5e3,
+        follow_up=structure.follow_up(),
+        primary_stress=300.0,
+    )
+    assert stress == pytest.approx(single.stress, rel=1e-8)
+    assert creep == pytest.approx(single.creep_strain, rel=1e-7, abs=1e-14)
+    assert damage[-1] == pytest.approx(single.total_damage, rel=1e-7)
 
 
 def test_single_point_equation_with_primary_load_is_an_upper_bound() -> None:
@@ -188,17 +240,22 @@ def test_displacement_control_is_a_single_point_dwell() -> None:
 
 
 def test_faster_partner_lowers_layer_damage_under_displacement_control() -> None:
-    """Statement S5 with no load, and the derivation's step 7."""
+    """Statements N9 and S5b: with no load the partner is in compression, and one that creeps
+    faster leaves less stress in the layer and less damage."""
     ductility = Ductility(coefficient=0.5, rate_exponent=0.28)
     a_1, a_2 = coefficients()
-    damages = []
+    damages, stresses = [], []
     for partner_factor in (0.0, 1.0, 30.0, 1e3):
         creep = CreepLaw.norton(a_1 * partner_factor, N) if partner_factor else CreepLaw(())
         first = Material(steel.BULK_MODULUS, creep, ductility)
         second = Material(steel.LAYER_MODULUS, CreepLaw.norton(a_2, N), ductility)
         structure = TwoBar(Bar(first, 0.5), Bar(second, 0.5))
-        damages.append(structure.simulate(0.0, 1e4, -1.5e-3).damage[1, -1])
+        history = structure.simulate(0.0, 1e4, -1.5e-3)
+        assert np.all(history.stress[0] < 0.0)
+        damages.append(history.damage[1, -1])
+        stresses.append(history.stress[1])
     assert all(later < earlier for earlier, later in itertools.pairwise(damages))
+    assert all(np.all(later <= earlier) for earlier, later in itertools.pairwise(stresses))
 
 
 def test_plastic_loading_overstresses_the_layer() -> None:
@@ -235,6 +292,33 @@ def test_the_allowance_bounds_the_time_to_a_creep_strain(mismatch: float) -> Non
     strain = history.creep_strain[1][late]
     ratio = history.hours[late] / (strain / rate)
     assert np.all(ratio >= 1 - allowance / strain - 1e-6)
+    assert np.all(ratio <= 1 + 1e-6)
+
+
+@pytest.mark.parametrize("mismatch", [0.0, 3e-4])
+def test_a_layer_that_gains_stress_takes_longer(mismatch: float) -> None:
+    """Statement S2c, for a layer that starts below its steady-state stress."""
+    shares, load = (0.9, 0.1), 220.0
+    structure = carburised(0.1)
+    steady = norton_steady_stresses(load, shares, coefficients(), N)
+    rate = steel.BULK_CREEP_COEFFICIENT * steady[0] ** N
+    history = structure.simulate(load, 1e4, mismatch)
+    allowance = structure.follow_up() * (steady[1] - history.stress[1, 0]) / steel.LAYER_MODULUS
+    assert allowance > 0
+    strain = history.creep_strain[1, 1:]
+    ratio = history.hours[1:] / (strain / rate)
+    assert np.all(ratio >= 1 - 1e-6)
+    assert np.all(ratio <= (1 + allowance / strain) * (1 + 1e-6))
+
+
+def test_time_constant_of_a_thin_layer() -> None:
+    """Statement N8b: steady creep accumulates one n-th of the layer's elastic strain."""
+    share, load = 1e-7, 220.0
+    steady = norton_steady_stresses(load, (1.0 - share, share), coefficients(), N)
+    strain = strain_per_time_constant(
+        load, (1.0 - share, share), (steel.BULK_MODULUS, steel.LAYER_MODULUS), coefficients(), N
+    )
+    assert strain == pytest.approx(steady[1] / steel.LAYER_MODULUS / N, rel=1e-5)
 
 
 def test_a_layer_lowers_the_rate_by_the_mean_strength() -> None:
@@ -246,3 +330,27 @@ def test_a_layer_lowers_the_rate_by_the_mean_strength() -> None:
     assert steady[1] == pytest.approx(ratio * steady[0])
     reduction = (shares[0] + shares[1] * ratio) ** N
     assert a_1 * load**N / (a_1 * steady[0] ** N) == pytest.approx(reduction)
+
+
+def test_the_strength_ratio_inverts_the_reduction() -> None:
+    """Statement L1a, against the section rule of statement M4 and a hand-worked case: a layer of
+    a tenth of the section that halves the rate at n = 1 is eleven times as strong."""
+    assert strength_ratio_needed(0.1, 2.0, 1.0) == pytest.approx(11.0)
+    ratio = strength_ratio_needed(0.077, 5.0, 9.8)
+    assert rate_reduction(np.array([0.923, 0.077]), np.array([1.0, ratio]), 9.8) == pytest.approx(
+        5.0
+    )
+
+
+def test_the_tensile_ratio_is_read_from_the_proof_stress_of_the_specimen() -> None:
+    """The specimen's curve is computed from the curves of its two bars. The bulk hardens little,
+    so its stress at the specimen's proof stress is its own proof stress."""
+    share, modulus = 0.1, 150e3
+    bulk = RambergOsgood(modulus, 200.0, 100.0)
+    layer = RambergOsgood(modulus, 1000.0, 8.0)
+    specimen = proof_stress((1.0 - share, share), (bulk, layer))
+    strain = 0.002 + specimen / modulus
+    ratio = layer.stress(strain) / bulk.stress(strain)
+    assert ratio > 1.5
+    metal = proof_stress((1.0,), (bulk,))
+    assert tensile_ratio_needed(share, specimen, metal) == pytest.approx(ratio, rel=5e-3)

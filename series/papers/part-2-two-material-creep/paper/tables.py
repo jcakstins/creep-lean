@@ -54,8 +54,10 @@ def data(results: dict):
     return _table(
         [{"Quantity at 550 °C": name, "Published value": value} for name, value in rows],
         "Values used, all from the published tests on the High Mn cast [@eatonmckay2022]. The "
-        "tensile ratio in the last row is this paper's reading of the specimens' proof stress, "
-        "assuming that the bulk is unchanged by the treatment. The creep strength, the "
+        "tensile ratio in the last row is this paper's reading of the specimens' proof stress: "
+        "$1 + (Y_s \\/ Y - 1) \\/ phi_2$ with $Y_s$ the proof stress of the specimen and $Y$ that "
+        "of the metal as received, assuming that the bulk carries $Y$ when the specimen is at "
+        "its proof stress. The creep strength, the "
         "tensile curve and the modulus of the layer are not among the published values and "
         "are varied.",
         "tbl:data",
@@ -65,12 +67,16 @@ def data(results: dict):
 def plastic(results: dict):
     study = results["cases"]
     earlier = results["published_tests"]["earlier_value"]["strength_ratio"]
+    cracking = f"{100 * study['cracking_strain']:.1f} %"
+    share = max(row["layer_share"] for row in study["rows"])
+    load = 240.0
     rows = []
     for row in study["rows"]:
-        if row["load"] != 240.0 or row["layer_share"] < 0.05:
+        if row["load"] != load or row["layer_share"] != share:
             continue
         if row["strength_ratio"] <= earlier + 1e-9:
             continue  # a lower ratio from an earlier source: stored, not quoted
+        time_ratio = row["time_to_cracking_strain_over_steady"]
         rows.append(
             {
                 "Tensile ratio": sig(row["tensile_ratio"]),
@@ -84,15 +90,16 @@ def plastic(results: dict):
                     "-", "\u2212"
                 ),
                 "Time constant (h)": hours(float(sig(row["time_constant"], 2))),
-                "Time to 0.5 % in the layer": f"{row['time_to_cracking_strain_over_steady']:.2f}",
+                f"Time to {cracking} in the layer": f"{time_ratio:.2f}",
             }
         )
     return _table(
         rows,
-        "Plastic loading of the 7.7 % layer to 240 MPa, from the solver. The over-strain is "
-        "the redistribution allowance with its sign: positive when the layer starts above its "
-        "steady-state stress and sheds. The thin-layer estimate is @eq:thin. The last column "
-        "is the time for the layer's creep strain to reach 0.5 %, as a ratio to the "
+        f"Plastic loading of the {100 * share:.1f} % layer to {load:.0f} MPa, from the solver. "
+        "The over-strain is the redistribution allowance with its sign: positive when the layer "
+        "starts above its steady-state stress and sheds. The thin-layer estimate is "
+        "@eq:thin. The last column "
+        f"is the time for the layer's creep strain to reach {cracking}, as a ratio to the "
         "steady-state estimate.",
         "tbl:plastic",
     )

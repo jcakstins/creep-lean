@@ -1,14 +1,13 @@
 """Computer algebra for a graded layer against the uniform layer that replaces it (statements
-G1 to G4 in `lean/Part2/Graded.lean`).
+G1 to G5 in `lean/Part2/Graded.lean`).
 
 Model. A layer is cut into slices with shares phi_i and Norton creep coefficients A_i, with a
 common exponent n. The creep strength of a slice is k_i = A_i^(-1/n), the stress it needs for a
 unit creep rate; in the steady state of statement M4 the stress of every slice is r k_i for
 one reference stress r. The uniform layer has the share Phi = sum phi_i and a single strength.
 
-Each step ends in an assertion that an expression simplifies to zero, or that an explicit
-expression for a difference is a ratio of positive terms; nothing is evaluated in floating
-point.
+Each step ends in an assertion that an expression simplifies to zero; nothing is evaluated in
+floating point.
 
 Run from numerics/:   uv run python symbolic/graded.py
 """
@@ -52,32 +51,50 @@ step(
     is_zero(equivalent * sp.powdenest((r * mean_strength) ** n, force=True) - r**n),
 )
 
-# 3. G2: the stress of a slice over the stress of the equivalent layer is k_i / mean k.
+# 3. G2: at one creep rate the stress of a slice over the stress of the equivalent layer is
+#    k_i / mean k. Both stresses come from inverting Norton's law, A s^n = rate.
+rate = sp.symbols("rate", positive=True)
+uniform_stress = (rate / equivalent) ** (1 / n)
 step(
-    "r k_i = (k_i / mean k) (r mean k)",
-    all(is_zero(r * k - k / mean_strength * (r * mean_strength)) for k in strength),
+    "at one creep rate: stress of slice i / stress of the uniform layer = k_i / mean k",
+    all(
+        is_zero(
+            sp.expand_log(
+                sp.log((rate / a) ** (1 / n)) - sp.log(uniform_stress) - sp.log(k / mean_strength),
+                force=True,
+            )
+        )
+        for a, k in zip(A, strength, strict=True)
+    ),
 )
 
-# 4. G3 for two slices and n = 1, where the gap is explicit: the mean strength less the
-#    strength of the layer with the mean coefficient is a ratio of positive terms times
-#    (A_1 - A_2)^2, so it is zero only for a uniform layer.
-two = phi[0] + phi[1]
-gap = (phi[0] / A[0] + phi[1] / A[1]) / two - two / (phi[0] * A[0] + phi[1] * A[1])
-explicit = (
-    phi[0] * phi[1] * (A[0] - A[1]) ** 2 / (A[0] * A[1] * two * (phi[0] * A[0] + phi[1] * A[1]))
-)
+# 4. G5: beside any other bar (share psi, strength k_b) the sum over the section that fixes the
+#    steady creep rate (statement M4) is the same with the slices and with the uniform layer.
+psi, other = sp.symbols("psi k_b", positive=True)
+sliced = sum(p * k for p, k in zip(phi, strength, strict=True)) + psi * other
+uniform = total * mean_strength + psi * other
+load = sp.symbols("P", positive=True)
 step(
-    "n = 1, two slices: mean k - (mean A)^(-1) = phi_1 phi_2 (A_1 - A_2)^2 / (...)",
-    is_zero(gap - explicit),
+    "section with another bar: P / sum(share * strength) is the same for slices and uniform layer",
+    is_zero(load / sliced - load / uniform),
 )
 
-# 5. G4 for two slices and n = 2: the mean of k^2 less the square of the mean of k is the
-#    variance of k, which is not negative.
-k1, k2 = sp.symbols("k_1 k_2", positive=True)
-variance = (phi[0] * k1**2 + phi[1] * k2**2) / two - ((phi[0] * k1 + phi[1] * k2) / two) ** 2
+# 5. G3 and G4 rest on Jensen's inequality for two convex functions of a positive number:
+#    A^(-1/n), whose mean over the slices is mean k, and k^n, whose mean is that of 1/A. The
+#    second is convex for n >= 1; write n = 1 + j with j >= 0.
+x = sp.symbols("x", positive=True)
+j = sp.symbols("j", nonnegative=True)
 step(
-    "n = 2, two slices: mean k^2 - (mean k)^2 = phi_1 phi_2 (k_1 - k_2)^2 / Phi^2",
-    is_zero(variance - phi[0] * phi[1] * (k1 - k2) ** 2 / two**2),
+    "x^(-1/n) is convex: its second derivative is (n + 1)/n^2 x^(-1/n - 2)",
+    is_zero(sp.diff(x ** (-1 / n), x, 2) - (n + 1) / n**2 * x ** (-1 / n - 2)),
+)
+step(
+    "x^(1 + j) is convex for j >= 0: its second derivative is (1 + j) j x^(j - 1)",
+    is_zero(sp.diff(x ** (1 + j), x, 2) - (1 + j) * j * x ** (j - 1)),
+)
+step(
+    "the n-th power of the strength is the reduction of the creep rate: k^n = 1/A",
+    all(is_zero(k**n - 1 / a) for k, a in zip(strength, A, strict=True)),
 )
 
 print("all steps hold")

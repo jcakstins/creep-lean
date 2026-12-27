@@ -53,6 +53,10 @@ SPECIMEN_LAYER_SHARE = 0.57
 SPECIMEN_STRESS = 260.0
 SPECIMEN_RATE_REDUCTION = 6.4
 
+# Share of the section of a 7 mm solid specimen that the same report takes as its layer: 0.25 mm
+# deep, to where the hardness is 10 % above the bulk.
+SOLID_SPECIMEN_LAYER_SHARE = 0.14
+
 # Vickers hardness reported for carburised layers about 0.25 mm deep: bulk and near the oxide
 # (thesis Section 2.2.3, from the same report). The depth of such a layer is defined
 # (Section 2.2.4) as where the hardness is 10 % above the bulk. These are not measurements on

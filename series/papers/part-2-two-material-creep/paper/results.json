@@ -29,7 +29,8 @@
    "exponent": 10.18,
    "strength_ratio": 1.3547795506847475,
    "specimen_layer_share": 0.57,
-   "specimen_reduction": 6.4
+   "specimen_reduction": 6.4,
+   "solid_specimen_layer_share": 0.14
   },
   "rows": [
    {
