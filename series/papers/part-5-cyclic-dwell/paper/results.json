@@ -1599,7 +1599,13 @@
     "creep_ahead_of_bulk": 1.3487103312942794,
     "cycles_before_compressive_yield": 190,
     "creep_before_compressive_yield": 1.6818091156229387,
-    "bulk_creep_per_cycle": 0.30000000000000004
+    "bulk_creep_per_cycle": 0.30000000000000004,
+    "about_zero_strain": {
+     "first_start": 1.6321656050955413,
+     "first_creep_over_bulk": 1.695479049497932,
+     "cycles_before_compressive_yield": 190,
+     "creep_before_compressive_yield": 0.8409094882453839
+    }
    },
    {
     "strain_range": 3.0,
@@ -1612,7 +1618,13 @@
     "creep_ahead_of_bulk": 1.3487103312942794,
     "cycles_before_compressive_yield": 0,
     "creep_before_compressive_yield": 1.3487103312942794,
-    "bulk_creep_per_cycle": 0.30000000000000004
+    "bulk_creep_per_cycle": 0.30000000000000004,
+    "about_zero_strain": {
+     "first_start": 1.9585987261146496,
+     "first_creep_over_bulk": 2.526563859029732,
+     "cycles_before_compressive_yield": 0,
+     "creep_before_compressive_yield": 0.7579691577089198
+    }
    }
   ]
  },
@@ -3516,11 +3528,11 @@
    {
     "strain_range": 3.0,
     "start": [
-     0.9223691564283617,
-     1.1952587403731314,
-     1.3157260935178563,
-     1.3448157033791466,
-     1.3098115194487718
+     0.921113319716403,
+     1.19438250294373,
+     1.3159846607421608,
+     1.3458759213998084,
+     1.3111988280242894
     ],
     "perfectly_plastic": [
      1.0,
@@ -3533,11 +3545,11 @@
    {
     "strain_range": 4.0,
     "start": [
-     0.9869193031436176,
-     1.4213933180263914,
-     1.7328755042358714,
-     1.911570539403722,
-     2.0028786946740236
+     0.9861052288729022,
+     1.419271635386974,
+     1.7306317214365743,
+     1.9105950856107037,
+     2.003328183406525
     ],
     "perfectly_plastic": [
      1.0,
@@ -3550,12 +3562,12 @@
   ],
   "surface_overtakes_at": {
    "0.9": {
-    "perfectly_plastic": 3.137286330227087,
-    "hardening": 2.5890616169349303
+    "perfectly_plastic": 3.1372566627689946,
+    "hardening": 2.587263378188216
    },
    "0.7": {
-    "perfectly_plastic": 3.1288654228355153,
-    "hardening": 2.837396859228935
+    "perfectly_plastic": 3.1288507047366183,
+    "hardening": 2.832310558252484
    }
   }
  },

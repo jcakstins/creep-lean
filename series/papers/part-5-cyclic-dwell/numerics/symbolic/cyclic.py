@@ -182,5 +182,9 @@ step(
     and is_zero(gap.subs(R, syB) - (m * syB - sy))
     and sp.diff(gap, R, 2) == 0,
 )
+step(
+    "K6a: m R - sy - w (R - s_yB) changes with R by m - w, so not upwards for w >= m",
+    is_zero(sp.diff(gap, R) - (m - w)),
+)
 
 print("all steps hold")

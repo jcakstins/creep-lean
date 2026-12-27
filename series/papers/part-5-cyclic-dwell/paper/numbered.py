@@ -102,7 +102,7 @@ DECLARED = (
         "regions",
         "Corollary",
         "Where the layer is ahead of the bulk and where it is behind",
-        ("K6",),
+        ("K6", "K6a"),
         standing="new",
     ),
 )

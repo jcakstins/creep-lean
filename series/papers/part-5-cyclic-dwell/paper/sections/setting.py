@@ -50,8 +50,9 @@ def section(paper: Context) -> list:
         text(
             "*The cycle.* For the cycle each slice is elastic and perfectly plastic, with a",
             "yield stress $sigma_y$ of its own, and the strain is cycled through a range $Delta",
-            "epsilon$ with a dwell at the top. The elastic stress range of a slice is $R = E",
-            "Delta epsilon$, with the modulus $E$ of that slice. The yield stress of the bulk is",
+            "epsilon$ with a dwell at the top. At first the section is free of stress, at the",
+            "lowest strain of the cycle. The elastic stress range of a slice is $R = E Delta",
+            "epsilon$, with the modulus $E$ of that slice. The yield stress of the bulk is",
             "$sigma_(y B)$ and its yield strain is $epsilon_(y B)$, its yield stress over its",
             "modulus; the figures give stresses and strains as multiples of these. With",
             "follow-up the strain of the section also grows in the dwell. We assume that the",

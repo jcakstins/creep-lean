@@ -468,4 +468,64 @@ theorem steadyCycle_regions {E A n m k σB σy R T : ℝ} {sB sL : ℝ → ℝ} 
     exact nortonSlices_creep_le hmE hE hAk hA hn (le_max_left _ _) (le_max_left _ _) h1 h2 hL hB
       T iT
 
+/-- **K6a (between the two strain ranges).** Slice and bulk are those of `K6`, with `n > 1`, and the
+slice is harder than `C·σB`. Then the length of the dwell decides at every strain range strictly
+between the two of `K6`: there are dwells in which the slice has less creep strain than the bulk,
+and dwells in which it has more. -/
+theorem steadyCycle_between {E A n m k σB σy R : ℝ} (hE : 0 < E) (hA : 0 < A) (hn : 1 < n)
+    (hm : 0 < m) (hk : 0 < k) (hσB : 0 < σB) (hy : max m (k ^ (1 / n)) * σB < σy)
+    (hlow : σy + min m (k ^ (1 / n)) * σB < m * R)
+    (hhigh : m * R < σy + max m (k ^ (1 / n)) * σB) :
+    (∃ T, 0 ≤ T ∧ ∃ sL sB : ℝ → ℝ,
+      IsDwell (m * E) (fun _ => 1) (norton (A / k) n) (max 0 (min σy (m * R - σy))) T sL ∧
+      IsDwell E (fun _ => 1) (norton A n) (max 0 (min σB (R - σB))) T sB ∧
+      (sL 0 - sL T) / (m * E) < (sB 0 - sB T) / E) ∧
+    ∃ T, 0 ≤ T ∧ ∃ sL sB : ℝ → ℝ,
+      IsDwell (m * E) (fun _ => 1) (norton (A / k) n) (max 0 (min σy (m * R - σy))) T sL ∧
+      IsDwell E (fun _ => 1) (norton A n) (max 0 (min σB (R - σB))) T sB ∧
+      (sB 0 - sB T) / E < (sL 0 - sL T) / (m * E) := by
+  have hn0 : 0 < n := by linarith
+  have hmE : 0 < m * E := mul_pos hm hE
+  have hAk : 0 < A / k := div_pos hA hk
+  obtain ⟨hge, hle⟩ := start_criterion_iff hE hA hn0 hm hk
+    (le_max_left 0 (min σy (m * R - σy))) (le_max_left 0 (min σB (R - σB)))
+  have hc0 : 0 < min m (k ^ (1 / n)) := lt_min hm (Real.rpow_pos_of_pos hk _)
+  have hcm : min m (k ^ (1 / n)) ≤ m := min_le_left _ _
+  have hmC : m ≤ max m (k ^ (1 / n)) := le_max_left _ _
+  generalize min m (k ^ (1 / n)) = c at *
+  generalize max m (k ^ (1 / n)) = C at *
+  have hcB : 0 < c * σB := mul_pos hc0 hσB
+  have hmB : m * σB ≤ C * σB := mul_le_mul_of_nonneg_right hmC hσB.le
+  have hR : σB < R := lt_of_mul_lt_mul_left (by linarith) hm.le
+  have eL : max 0 (min σy (m * R - σy)) = m * R - σy := by
+    rw [min_eq_right (by linarith), max_eq_right (by linarith)]
+  have hB0 : 0 < max 0 (min σB (R - σB)) := lt_max_of_lt_right (lt_min hσB (by linarith))
+  have hL0 : 0 < max 0 (min σy (m * R - σy)) := by
+    rw [eL]
+    linarith
+  have habove : c * max 0 (min σB (R - σB)) < max 0 (min σy (m * R - σy)) := by
+    have h1 : max 0 (min σB (R - σB)) ≤ σB := max_le hσB.le (min_le_left _ _)
+    rw [eL]
+    linarith [mul_le_mul_of_nonneg_left h1 hc0.le]
+  have hbelow : max 0 (min σy (m * R - σy)) < C * max 0 (min σB (R - σB)) := by
+    rw [eL]
+    rcases le_total (2 * σB) R with h | h
+    · rw [min_eq_left (by linarith), max_eq_right hσB.le]
+      linarith
+    · rw [min_eq_right (by linarith), max_eq_right (by linarith)]
+      nlinarith [mul_nonneg (sub_nonneg.2 hmC) (sub_nonneg.2 hR.le)]
+  constructor
+  · by_contra hno
+    push Not at hno
+    exact absurd (hge.1 ((nortonSlices_creep_le_iff hmE hE hAk hA hn hL0 hB0).1
+      fun T hT sL sB hL hB => by
+        rw [← hL.init, ← hB.init]
+        exact hno T hT sL sB hL hB)) (not_le.2 hbelow)
+  · by_contra hno
+    push Not at hno
+    exact absurd (hle.1 ((nortonSlices_creep_le_iff hE hmE hA hAk hn hB0 hL0).1
+      fun T hT sB sL hB hL => by
+        rw [← hL.init, ← hB.init]
+        exact hno T hT sL sB hL hB)) (not_le.2 habove)
+
 end Part5

@@ -29,23 +29,23 @@ hold for the creep strain and the plastic strain of the dwell together.
 ### 2. A complete criterion for one strain-controlled dwell
 
 Slice and bulk follow Norton's law with one creep exponent $n > 1$ and start in tension. The slice is $m$
-times as stiff as the bulk and creeps $k$ times more slowly at the same stress. For every dwell length
+times as stiff as the bulk and creeps $k$ times more slowly at the same stress.
 
 ```math
-\text{the slice has at least the creep strain of the bulk} \iff
+\text{the slice has at least the creep strain of the bulk for every dwell length} \iff
 \frac{\sigma_{0,\mathrm{slice}}}{\sigma_{0,\mathrm{bulk}}} \ge \max\left(m, k^{1/n}\right)
 ```
 
 ```math
-\text{it has at most the creep strain of the bulk} \iff
+\text{it has at most the creep strain of the bulk for every dwell length} \iff
 \frac{\sigma_{0,\mathrm{slice}}}{\sigma_{0,\mathrm{bulk}}} \le \min\left(m, k^{1/n}\right)
 ```
 
-In words: the slice is ahead for every dwell length exactly when it starts with at least the creep rate and at
-least the elastic strain of the bulk. The creep rate decides short dwells and the elastic strain long ones.
-From a start between the two limits the answer depends on the length of the dwell. For $m < k^{1/n}$ the
-time at which the creep rates cross has a closed form. An internal report of 2014 states this balance in
-words, for the stress on loading against the creep strength.
+In words: the slice has at least the creep strain of the bulk for every dwell length exactly when it starts
+with at least the creep rate and at least the elastic strain of the bulk. The creep rate decides short dwells
+and the elastic strain long ones. From a start between the two limits the answer depends on the length of the
+dwell. For $m < k^{1/n}$ the time at which the creep rates cross has a closed form. An internal report of 2014
+states this balance in words, for the stress on loading against the creep strength.
 
 **Evidence.** Proved in Lean. Sufficient conditions are also proved for other creep laws.
 
@@ -82,8 +82,8 @@ $\Delta\varepsilon_2$ on:
 ```
 
 Here $\sigma_{yB}$ and $\varepsilon_{yB}$ are the yield stress and the yield strain of the bulk. The slice has
-to be hard enough: $\sigma_y/\sigma_{yB}$ not below $\max(m, k^{1/n})$ and not below
-$2m - \min(m, k^{1/n})$.
+to be hard enough: $\sigma_y/\sigma_{yB}$ above $\max(m, k^{1/n})$ and not below
+$2m - \min(m, k^{1/n})$. Between the two strain ranges the length of the dwell decides, for $n > 1$.
 
 For the surface of a carburised layer of Type 316H, with the proof stresses of one published cast, the moduli of
 the author's thesis (ratio 1.31), and the creep exponent and the slower creep of the layer from two other
@@ -100,8 +100,9 @@ thesis (ratios 1.12 to 1.52) moves 0.40 % to between 0.44 % and 0.35 %.
 
 At a strain range of three bulk yield strains (0.39 %) the slices with the most creep strain lie under the
 surface, if modulus and creep strength rise with the yield stress. All of this is for the settled cycle. The
-first dwell is an exception: it finds the surface at its yield stress. For a dwell in which the bulk relaxes to
-0.7 of its yield stress, the surface then has 4.5 times the creep strain of the bulk.
+first dwell is an exception: after a first loading from zero stress through the whole strain range it finds
+the surface at its yield stress. For a dwell in which the bulk relaxes to 0.7 of its yield stress, the surface
+then has 4.5 times the creep strain of the bulk. In a cycle about zero strain it has 2.5 times.
 
 **Evidence.** The formula is proved in Lean. The numbers are computed from it and not tested.
 
@@ -110,7 +111,7 @@ first dwell is an exception: it finds the surface at its yield stress. For a dwe
 - No cyclic test data on carburised specimens were available.
 - Perfect plasticity, with the proof stresses of first loading. The bulk hardens under cycling, which
   would change the strain ranges of result 4. With one hardening law, whose constants are assumed, the surface
-  has the creep strain of the bulk already at 0.34 to 0.37 %.
+  has the creep strain of the bulk already at 0.33 to 0.37 %.
 - Creep strain, not damage. The layer is less ductile, so it can be ahead in damage while it is behind
   in creep strain.
 - Results 3 and 4 are for strain control. With follow-up it is proved only that a start-of-dwell stress
@@ -120,7 +121,7 @@ first dwell is an exception: it finds the surface at its yield stress. For a dwe
 
 ## In this folder
 
-This part has **47 numbered statements, all proved in Lean 4** (F0 to F9, H1 to H5b, K0 to K6). Each depends only on Lean's three
+This part has **48 numbered statements, all proved in Lean 4** (F0 to F9, H1 to H5b, K0 to K6a). Each depends only on Lean's three
 standard axioms. Each statement with conditions on functions or for all times is applied in Lean to a
 case that is written out in full.
 

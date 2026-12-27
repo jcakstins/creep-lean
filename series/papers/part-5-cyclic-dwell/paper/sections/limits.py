@@ -61,11 +61,10 @@ def section(paper: Context) -> list:
             "Bending, a multiaxial stress state, a dwell in compression, thermal stress, the "
             "residual stress that carburisation leaves, the oxide and cracks are left out.",
             "**The grading.** The modulus and the creep strength of a slice are assumed to rise "
-            "linearly with its yield stress, from those of the bulk to the values at the surface. "
-            "There the modulus has the ratio of the thesis, and the creep strength gives the "
-            "measured factor on the creep rate. "
-            "The proved results do not use this. The two figures, @tbl:followup, the computed "
-            "creep strains of the slices inside the layer, and the sentence in Section 5 on "
-            "its softest slices do.",
+            "linearly with its yield stress, from those of the bulk to the values at the "
+            "surface. There the modulus has the ratio of the thesis, and the creep strength "
+            "gives the measured factor on the creep rate. The proved results do not use this. "
+            "The two figures, @tbl:followup, the numbers for the slices inside the layer, and "
+            "the sentence in Section 5 on its softest slices do.",
         ),
     ]

@@ -18,6 +18,7 @@ from dataclasses import dataclass
 
 import numpy as np
 from scipy.integrate import solve_ivp
+from scipy.special import lambertw
 
 
 @dataclass(frozen=True)
@@ -112,12 +113,18 @@ class SliceCycles:
     bottom: np.ndarray  # stress at the bottom of the cycle
 
 
-def cycle_slices(slices: Slices, strain_range, dwell, cycles) -> SliceCycles:
-    """Cycle slices between zero strain and `strain_range` with a dwell at the top. Under
+def cycle_slices(
+    slices: Slices, strain_range, dwell, cycles, first_loading: float = 1.0
+) -> SliceCycles:
+    """Cycle slices through `strain_range` with a dwell at the top. They are free of stress at
+    first, and the first loading goes through the share `first_loading` of the range: the whole
+    of it in a cycle from zero strain, and half of it in a cycle about zero strain. Under
     strain control the slices do not affect one another (statement F9), so each is followed
     by its own return map with the exact relaxation of the dwell."""
     limit, stiffness = slices.yield_stress, slices.stiffness
-    stress = np.zeros(np.broadcast_shapes(*(np.shape(x) for x in (limit, stiffness))))
+    # The stress from which a rise through the whole range would pass zero where the loading starts.
+    before = -(1.0 - first_loading) * stiffness * strain_range
+    stress = np.broadcast_to(before, np.broadcast_shapes(np.shape(limit), np.shape(stiffness)))
     rows = []
     for _ in range(cycles):
         trial = stress + stiffness * strain_range
@@ -223,7 +230,7 @@ class Section:
         return np.where(yielding, strain_rate - rate, 0.0)
 
 
-def hardening_start(slices: Slices, strain_range, dwell, cycles, first_yield, rate, steps):
+def hardening_start(slices: Slices, strain_range, dwell, cycles, first_yield, rate):
     """Start-of-dwell stress after `cycles` cycles of slices with the hardening law of Armstrong
     and Frederick in place of perfect plasticity. The yield stress `h` of a slice is its saturated
     strength. It first yields at `first_yield` times that. From there its back stress `a` changes
@@ -231,22 +238,28 @@ def hardening_start(slices: Slices, strain_range, dwell, cycles, first_yield, ra
 
         da = rate ((1 - first_yield) h dp - a |dp|),
 
-    so it saturates at the rest of the strength. `rate` is per bulk yield strain. Loading and
-    unloading take `steps` explicit steps each."""
+    so it saturates at the rest of the strength. `rate` is per bulk yield strain. Each loading and
+    each unloading is solved exactly."""
     size = first_yield * slices.yield_stress
-    hardening = rate * (1.0 - first_yield) * slices.yield_stress
-    stress = back = top = np.zeros(np.broadcast_shapes(np.shape(size), np.shape(strain_range)))
+    top = stress = back = 0.0
     for _ in range(cycles):
-        for direction in (1.0, -1.0):
-            for _ in range(steps):
-                trial = stress + slices.stiffness * direction * strain_range / steps
-                over = np.abs(trial - back) - size
-                sign = np.sign(trial - back)
-                resistance = slices.stiffness + hardening - sign * rate * back
-                flow = np.where(over > 0, over / resistance, 0.0)
-                stress = trial - slices.stiffness * sign * flow
-                back = back + hardening * sign * flow - rate * back * flow
-            if direction > 0:
-                top = stress
-                stress = relax(slices, stress, dwell)
+        top, back = _hardening_leg(slices, size, rate, strain_range, stress, back)
+        stress = relax(slices, top, dwell)
+        down, opposite = _hardening_leg(slices, size, rate, strain_range, -stress, -back)
+        stress, back = -down, -opposite
     return top
+
+
+def _hardening_leg(slices: Slices, size, rate, strain, stress, back):
+    """The stress and the back stress after a rising strain. The plastic strain p of the leg takes
+    the back stress from `back` to `saturated - (saturated - back) exp(-rate p)`, and with it the
+    stress at yield. The strain left over from first yield is p and the elastic strain of that rise,
+    an equation for p that the Lambert function W solves."""
+    saturated = slices.yield_stress - size
+    trial = stress + slices.stiffness * strain
+    over = np.maximum(trial - (back + size), 0.0)
+    room = saturated - back
+    shift = rate * (over - room) / slices.stiffness
+    flow = shift + lambertw(rate * room / slices.stiffness * np.exp(-shift)).real  # rate p
+    back = saturated - room * np.exp(-flow)
+    return np.minimum(trial, back + size), back

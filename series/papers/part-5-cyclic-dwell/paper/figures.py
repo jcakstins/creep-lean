@@ -13,6 +13,7 @@ from operator import mul, truediv
 import numpy as np
 import tabard as tb
 from matplotlib.lines import Line2D
+from matplotlib.patches import Rectangle
 from paperkit import (
     KIT,
 )
@@ -128,78 +129,47 @@ def _regions(ax, f: Facts, right: float) -> None:
     ax.fill_betweenx(yields, ahead, right, color=ACCENT_LIGHT, linewidth=0)
     for relaxed, style in (("0.9", ":"), ("0.7", "--")):
         ax.plot(grid["equal_at"][relaxed], yields, color=MUTED, linewidth=1.0, linestyle=style)
-    ax.axhline(f.surface_yield, color=CONTEXT, linewidth=0.8, linestyle="--")
+    ax.axhline(f.surface_yield, color=CONTEXT, linewidth=0.8)
 
 
-def regions(f: Facts, height: float = 0.66):
+def regions(f: Facts, height: float = 0.46):
     """The plane of strain range and slice yield stress: where the steady cycle of a slice has
-    less creep strain than the bulk for every dwell length, where it has more, and between
-    them the line of equal creep strain for two dwell lengths. The inset shows the narrow band
-    between the two at the surface of the layer."""
-    fig, ax = _figure(height)
+    no more creep strain than the bulk for every dwell length, where it has at least as much,
+    and between them the lines of equal creep strain for two dwell lengths. The right panel
+    enlarges the narrow band between the two at the surface of the layer."""
+    fig, (ax, near) = _figure(height, 2)
     left, right = 1.2, 6.0
     _regions(ax, f, right)
     # The slice whose yield stress is half its own elastic stress range, h = m(h) R / 2.
     ranges = np.linspace(2.0, right, 200)
     slope = (f.stiffness_ratio - 1) / (f.surface_yield - 1)
     ax.plot(ranges, (1 - slope) * ranges / (2 - slope * ranges), color=ACCENT, linewidth=1.2)
-    ax.text(1.3, f.surface_yield + 0.03, "surface of the layer", color=MUTED, va="bottom")
-    ax.text(1.3, 2.3, "less creep strain\nthan the bulk for\nevery dwell length", color=MUTED)
-    ax.text(
-        4.9,
-        1.2,
-        "more creep strain than the bulk\nfor every dwell length",
-        color=ACCENT,
-        ha="center",
-    )
-    ax.annotate(
-        "slice with the highest\nstart-of-dwell stress",
-        xy=(4.32, 2.9),
-        xytext=(4.75, 2.86),
-        color=ACCENT,
-        va="center",
-        arrowprops={"arrowstyle": "-", "color": ACCENT, "linewidth": 0.8},
-    )
-    inset = ax.inset_axes([4.3, 1.62, 1.55, 0.85], transform=ax.transData)
-    inset.axhspan(1.0, 3.0, color="white", zorder=0)  # the kit makes the ground of axes clear
-    _regions(inset, f, right)
-    inset.set_xlim(2.95, 3.3)
-    inset.set_ylim(2.55, 2.95)
-    inset.set_xticks([3.0, 3.1, 3.2, 3.3])
-    inset.set_yticks([2.6, 2.7, 2.8, 2.9])
-    inset.tick_params(labelsize="small")
-    ax.indicate_inset_zoom(inset, edgecolor=MUTED, linewidth=0.8)
-    inset.annotate(
-        "depends on the\ndwell length",
-        xy=(3.045, 2.61),
-        xytext=(3.14, 2.61),
-        color=MUTED,
-        fontsize="small",
-        va="center",
-        arrowprops={"arrowstyle": "-", "color": MUTED, "linewidth": 0.8},
-    )
-    key = [
-        Line2D([], [], color=MUTED, linewidth=1.0, linestyle=style, label=label)
-        for style, label in (
-            (":", "short dwell (bulk relaxes to 0.9)"),
-            ("--", "longer dwell (bulk relaxes to 0.7)"),
+    ax.text(1.35, 1.9, "less creep\nstrain", color=MUTED, va="center")
+    ax.text(4.6, 1.5, "more creep\nstrain", color=ACCENT, va="center")
+    _regions(near, f, right)
+    window = (2.95, 3.3), (2.55, 2.95)
+    near.set_xlim(*window[0])
+    near.set_ylim(*window[1])
+    near.set_xticks([3.0, 3.1, 3.2, 3.3])
+    near.set_yticks([2.6, 2.7, 2.8, 2.9])
+    near.text(2.96, f.surface_yield + 0.01, "surface of\nthe layer", color=MUTED, va="bottom")
+    ax.add_patch(
+        Rectangle(
+            (window[0][0], window[1][0]),
+            window[0][1] - window[0][0],
+            window[1][1] - window[1][0],
+            fill=False,
+            edgecolor=MUTED,
+            linewidth=0.8,
         )
-    ]
-    # A figure legend outside the axes: the layout makes room for it, which it does not do
-    # reliably for an axes legend anchored below the plot.
-    fig.legend(
-        handles=key,
-        title="Equal creep strain in slice and bulk",
-        loc="outside lower center",
-        ncol=2,
-        frameon=False,
     )
     ax.set_xlim(left, right)
     ax.set_ylim(1.0, 3.0)
-    ax.set_xlabel(r"Strain range, $\Delta\varepsilon / \varepsilon_{yB}$")
     ax.set_ylabel(r"Yield stress of the slice, $\sigma_y / \sigma_{yB}$")
     scale = 100 * f.yield_strain()
-    # The figure is copied by pickling, so the two scale functions cannot be lambdas.
-    top = ax.secondary_xaxis("top", functions=(partial(mul, scale), partial(_over, scale)))
-    top.set_xlabel(r"Strain range $\Delta\varepsilon$ for the cast of the tests (%)")
+    for panel in (ax, near):
+        panel.set_xlabel(r"Strain range, $\Delta\varepsilon / \varepsilon_{yB}$")
+        # The figure is copied by pickling, so the two scale functions cannot be lambdas.
+        top = panel.secondary_xaxis("top", functions=(partial(mul, scale), partial(_over, scale)))
+        top.set_xlabel(r"$\Delta\varepsilon$ for the cast of the tests (%)")
     return fig

@@ -137,8 +137,12 @@ what = "Where a slice of the layer is ahead of the bulk and where it is behind"
 algebra = [
     "cyclic.py: K6: m R - sy = w s_yB at R = (sy + w s_yB)/m",
     "cyclic.py: K6: m R - sy - w (R - s_yB) is (2m - w) s_yB - sy at R = 2 s_yB and m s_yB - sy at R = s_yB",
+    "cyclic.py: K6a: m R - sy - w (R - s_yB) changes with R by m - w, so not upwards for w >= m",
 ]
-test = ["test_cyclic.py: test_where_the_layer_is_ahead_of_the_bulk_in_the_steady_cycle"]
+test = [
+    "test_cyclic.py: test_where_the_layer_is_ahead_of_the_bulk_in_the_steady_cycle",
+    "test_cyclic.py: test_between_the_two_strain_ranges_the_length_of_the_dwell_decides",
+]
 study = ["map", "stiffness"]
 
 [[equation]]
@@ -234,6 +238,7 @@ what = "The hardening law of the one check outside perfect plasticity"
 given = "assumption: the law of Armstrong and Frederick, with two assumed constants"
 test = [
     "test_cyclic.py: test_the_hardening_law_on_first_loading_and_in_the_stable_loop",
+    "test_cyclic.py: test_the_hardening_law_agrees_with_small_steps",
     "test_cyclic.py: test_the_hardening_law_tends_to_perfect_plasticity_when_it_saturates_at_once",
 ]
 study = ["hardening"]
@@ -311,7 +316,10 @@ study = ["hardening"]
 id = "first-dwell"
 what = "The creep strain of the surface in its first dwell, and over all the cycles"
 lean = ["total_drop_le"]
-test = ["test_cyclic.py: test_a_slice_that_never_yields_in_compression_pays_its_creep_strain_once"]
+test = [
+    "test_cyclic.py: test_a_slice_that_never_yields_in_compression_pays_its_creep_strain_once",
+    "test_cyclic.py: test_the_first_dwell_after_a_loading_through_part_of_the_range",
+]
 study = ["transient"]
 
 [[claim]]
@@ -367,6 +375,7 @@ what = "The cycles of slices under strain control"
 test = [
     "test_cyclic.py: test_the_start_of_dwell_stress_tends_to_the_steady_value",
     "test_cyclic.py: test_the_cycle_of_the_section_agrees_with_the_slice_map_under_strain_control",
+    "test_cyclic.py: test_the_first_dwell_after_a_loading_through_part_of_the_range",
 ]
 
 [[code]]
@@ -388,5 +397,6 @@ id = "cyclic.hardening_start"
 what = "The start-of-dwell stress with the hardening law, @eq:hardening"
 test = [
     "test_cyclic.py: test_the_hardening_law_on_first_loading_and_in_the_stable_loop",
+    "test_cyclic.py: test_the_hardening_law_agrees_with_small_steps",
     "test_cyclic.py: test_the_hardening_law_tends_to_perfect_plasticity_when_it_saturates_at_once",
 ]

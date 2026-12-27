@@ -78,9 +78,9 @@ def stiffness(f: Facts):
     rows = []
     for row in study["rows"]:
         entry = {
-            "Modulus over the bulk's": f"{row['ratio']:.2f}",
-            "No more creep than the bulk up to": f"{f.percent(row['surface_behind_up_to'])} %",
-            "At least as much from": f"{f.percent(row['surface_ahead_from'])} %",
+            "Ratio of the moduli": f"{row['ratio']:.2f}",
+            "At most the bulk's up to": f"{f.percent(row['surface_behind_up_to'])} %",
+            "At least the bulk's from": f"{f.percent(row['surface_ahead_from'])} %",
         }
         for point in row["at_strain_range"]:
             creep = point["creep_over_bulk"]["0.7"]
@@ -91,11 +91,12 @@ def stiffness(f: Facts):
         rows,
         "The surface of the layer for four ratios of the moduli, with the same yield stress and "
         "creep rate. The two strain ranges are those of @eq:ranges, for the proof stress and "
-        "modulus of [@eatonmckay2022]. The last columns are the creep strain per cycle over the "
-        "bulk's in the steady cycle, at strain ranges of 3, 4 and 6 bulk yield strains, for a "
-        "dwell in which the bulk relaxes to 0.7 of its yield stress. The first row is a layer "
-        "with the modulus of the bulk, the third has the ratio of the author's thesis, and the "
-        "second and the fourth are the ends of its range [@cakstins2020].",
+        "modulus of [@eatonmckay2022], rounded to the nearest 0.01 %. The last columns are the "
+        "creep strain per cycle over the bulk's in the steady cycle, at strain ranges of 3, 4 "
+        "and 6 bulk yield strains, for a dwell in which the bulk relaxes to 0.7 of its yield "
+        "stress. The first row is a layer with the modulus of the bulk, the third has the ratio "
+        "of the author's thesis, and the second and the fourth are the ends of its range "
+        "[@cakstins2020].",
         "tbl:stiffness",
     )
 

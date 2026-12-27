@@ -483,4 +483,24 @@ theorem regions_apply {T : ℝ} (hT : 0 ≤ T) :
   rw [bulk.init, low.init] at h2
   exact ⟨h1, h2⟩
 
+/-- `K6a`: the same slice in the elastic stress range 19/6 of the bulk yield stress, between the two
+ranges of `K6`. It starts at 7/4 and the bulk at 1. It has less creep strain than the bulk in some
+dwells and more in others. -/
+theorem between_ranges_apply :
+    (∃ T, 0 ≤ T ∧ ∃ sL sB : ℝ → ℝ,
+      IsDwell (3 / 2 * 1) (fun _ => 1) (norton (1 / 8) 3) (7 / 4) T sL ∧
+      IsDwell 1 (fun _ => 1) (norton 1 3) 1 T sB ∧
+      (sL 0 - sL T) / (3 / 2 * 1) < (sB 0 - sB T) / 1) ∧
+    ∃ T, 0 ≤ T ∧ ∃ sL sB : ℝ → ℝ,
+      IsDwell (3 / 2 * 1) (fun _ => 1) (norton (1 / 8) 3) (7 / 4) T sL ∧
+      IsDwell 1 (fun _ => 1) (norton 1 3) 1 T sB ∧
+      (sB 0 - sB T) / 1 < (sL 0 - sL T) / (3 / 2 * 1) := by
+  have h := steadyCycle_between (E := 1) (A := 1) (n := 3) (m := 3 / 2) (k := 8) (σB := 1)
+    (σy := 3) (R := 19 / 6) one_pos one_pos (by norm_num) (by norm_num) (by norm_num) one_pos
+    (by rw [strength]; norm_num) (by rw [strength]; norm_num) (by rw [strength]; norm_num)
+  have l : max 0 (min (3 : ℝ) (3 / 2 * (19 / 6) - 3)) = 7 / 4 := by norm_num
+  have b : max 0 (min (1 : ℝ) (19 / 6 - 1)) = 1 := by norm_num
+  rw [l, b] at h
+  exact h
+
 end Part5.Example

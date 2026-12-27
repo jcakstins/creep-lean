@@ -53,7 +53,7 @@ def _section(ax) -> None:
     )
     ax.text(middle, 0.36, "every slice has the same strain", color=MUTED, ha="center", va="top")
     _spring(ax, right + 0.18, 10.4, 2.1)
-    ax.text(9.1, 1.75, "spring: elastic\nfollow-up $Z$", color=MUTED, ha="center", va="top")
+    ax.text(9.1, 2.4, "spring: elastic\nfollow-up $Z$", color=MUTED, ha="center", va="bottom")
     ax.add_patch(
         FancyArrowPatch(
             (10.6, 2.1),
@@ -154,12 +154,14 @@ def _loops(ax, loops: dict) -> None:
     ax.plot(*steady_bulk, color=CONTEXT, linewidth=1.8)
     ax.plot(*first, color=ACCENT_LIGHT, linewidth=1.2)
     ax.plot(*steady, color=ACCENT, linewidth=2.2)
+    # The labels hang at the top, the middle and the foot of the axes, so that they stay apart
+    # when the layout draws the figure shorter.
     marks = (
-        (hard, 0, ACCENT_LIGHT, ACCENT, "surface slice, first dwell:\nstarts at its yield", 0.3),
-        (hard, last, ACCENT, ACCENT, "surface slice, steady\ncycle: starts here", 0.35),
-        (bulk, last, CONTEXT, MUTED, "bulk: every dwell\nstarts at its yield", -1.35),
+        (hard, 0, ACCENT_LIGHT, ACCENT, "surface slice, first dwell:\nstarts at its yield", "top"),
+        (hard, last, ACCENT, ACCENT, "surface slice, steady\ncycle: starts here", "center"),
+        (bulk, last, CONTEXT, MUTED, "bulk: every dwell\nstarts at its yield", "bottom"),
     )
-    for slice_, cycle, colour, ink, label, shift in marks:
+    for slice_, cycle, colour, ink, label, side in marks:
         stress = slice_["start"][cycle]
         ax.plot(
             [strain_range],
@@ -174,10 +176,17 @@ def _loops(ax, loops: dict) -> None:
         ax.annotate(
             label,
             xy=(strain_range, stress),
-            xytext=(strain_range + 0.45, stress + shift),
+            xytext=(strain_range + 0.45, {"top": 1.0, "center": 0.5, "bottom": 0.0}[side]),
+            textcoords=ax.get_xaxis_transform(),
             color=ink,
-            va="center",
-            arrowprops={"arrowstyle": "-", "color": ink, "linewidth": 0.6, "shrinkB": 3},
+            va=side,
+            arrowprops={
+                "arrowstyle": "-",
+                "color": ink,
+                "linewidth": 0.6,
+                "shrinkB": 3,
+                "relpos": (0.0, 0.5),
+            },
         )
     # Which way each path runs, and the steps that the caption names.
     _head(ax, first, 0, ACCENT_LIGHT, 0.6)
@@ -187,7 +196,7 @@ def _loops(ax, loops: dict) -> None:
     _head(ax, steady_bulk, 0, CONTEXT, 0.7)
     _head(ax, steady_bulk, 3, CONTEXT)
     _step(ax, 1.05, 1.85, 1)
-    _step(ax, strain_range - 0.27, 2.1, 2)
+    _step(ax, strain_range + 0.24, 1.75, 2)
     _step(ax, 1.55, -1.45, 3)
     _step(ax, 0.7, -1.4, 4)
     _step(ax, strain_range - 0.27, 1.42, 5)

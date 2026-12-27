@@ -19,6 +19,7 @@ import argparse
 import json
 import math
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -150,17 +151,30 @@ def cycle() -> dict:
     }
 
 
+def until_compressive_yield(history: cyclic.SliceCycles) -> dict:
+    """The cycles and the creep strain before a slice first yields in compression."""
+    first = int(np.flatnonzero(history.plastic_compression > 0)[0])
+    return {
+        "cycles_before_compressive_yield": first,
+        "creep_before_compressive_yield": float(history.creep[: first + 1].sum()),
+    }
+
+
 def transient() -> dict:
     """The surface slice from its first dwell on."""
     rows = []
     time = dwell_length(RELAXED[1])
     for strain_range in (2.5, 3.0):
-        history = cyclic.cycle_slices(surface(STIFFNESS), strain_range, time, TRANSIENT_CYCLES)
+        history, about_zero = (
+            cyclic.cycle_slices(
+                surface(STIFFNESS), strain_range, time, TRANSIENT_CYCLES, first_loading=share
+            )
+            for share in (1.0, 0.5)
+        )
         bulk = float(cyclic.steady_creep(BULK, strain_range, time))
         behind = history.creep <= bulk
         first_behind = int(np.flatnonzero(behind)[0])
         assert behind[first_behind:].all(), "once behind the bulk, the slice stays behind"
-        first_compressed = int(np.flatnonzero(history.plastic_compression > 0)[0])
         rows.append(
             {
                 "strain_range": strain_range,
@@ -171,11 +185,13 @@ def transient() -> dict:
                 "last_creep_over_bulk": float(history.creep[-1] / bulk),
                 "cycles_ahead_of_bulk": first_behind,
                 "creep_ahead_of_bulk": float(history.creep[:first_behind].sum()),
-                "cycles_before_compressive_yield": first_compressed,
-                "creep_before_compressive_yield": float(
-                    history.creep[: first_compressed + 1].sum()
-                ),
+                **until_compressive_yield(history),
                 "bulk_creep_per_cycle": bulk,
+                "about_zero_strain": {
+                    "first_start": float(about_zero.start[0]),
+                    "first_creep_over_bulk": float(about_zero.creep[0] / bulk),
+                    **until_compressive_yield(about_zero),
+                },
             }
         )
     return {"cycles": TRANSIENT_CYCLES, "bulk_relaxed_to": RELAXED[1], "rows": rows}
@@ -291,7 +307,7 @@ def hardening() -> dict:
     rows = []
     for strain_range in (3.0, 4.0):
         start = cyclic.hardening_start(
-            graded(yields), strain_range, time, HARDENING_CYCLES, **hardening_law(), steps=200
+            graded(yields), strain_range, time, HARDENING_CYCLES, **hardening_law()
         )
         rows.append(
             {
@@ -314,25 +330,30 @@ def hardening() -> dict:
 def surface_overtakes(time: float) -> dict:
     """The strain range at which the surface has the creep strain of the bulk per cycle, with
     perfect plasticity and with the hardening law."""
-    ranges = np.linspace(2.0, 4.0, 201)
     pair = cyclic.Slices(  # one row for the bulk and one for the surface, a column a strain range
         *(np.array([[1.0], [value]]) for value in (SURFACE_YIELD, STIFFNESS, RATE_FACTOR)), N
     )
-    starts = {
-        "perfectly_plastic": cyclic.steady_start(pair, ranges),
-        "hardening": cyclic.hardening_start(
-            pair, ranges, time, HARDENING_CYCLES, **hardening_law(), steps=200
+    laws = {
+        "perfectly_plastic": partial(cyclic.steady_start, pair),
+        "hardening": partial(
+            cyclic.hardening_start, pair, dwell=time, cycles=HARDENING_CYCLES, **hardening_law()
         ),
     }
+
+    def lead(start, strain_range):
+        """The creep strain of the surface less that of the bulk."""
+        bulk, layer = cyclic.dwell_creep(pair, start(strain_range=strain_range), time)
+        return layer - bulk
+
+    ranges = np.linspace(2.0, 4.0, 201)
     found = {}
-    for law, start in starts.items():
-        bulk, layer = cyclic.dwell_creep(pair, start, time)
-        ahead = layer >= bulk
+    for law, start in laws.items():
+        ahead = lead(start, ranges) >= 0
         first = int(np.argmax(ahead))
         assert first > 0 and ahead[first:].all(), "the surface overtakes the bulk once"
-        around = [first - 1, first]
-        lead = np.log(layer[around] / bulk[around])
-        found[law] = float(np.interp(0.0, lead, ranges[around]))
+        found[law] = brentq(
+            lambda r, start=start: lead(start, r).item(), ranges[first - 1], ranges[first]
+        )
     return found
 
 
