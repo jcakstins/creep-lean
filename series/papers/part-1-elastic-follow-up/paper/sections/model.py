@@ -14,6 +14,7 @@ import schematic
 
 
 def section(paper: Context) -> list:
+    n = paper.numbered
     return [
         "## The model {#sec:model}",
         text(
@@ -93,10 +94,11 @@ def section(paper: Context) -> list:
             label="eq:closed",
         ),
         text(
-            "with a logarithm in place of the quotient when $q = 0$. The relaxation ratio is",
-            "$x = sigma_T \\/ sigma_0$. Appendix A lists these setting results with their",
-            "Lean statements and gives their derivations (A.10). The theorems assume that a",
-            "dwell exists, except for Norton",
-            "creep, where @eq:norton is proved to be one; uniqueness is proved.",
+            "with a logarithm in place of the quotient when $q = 0$. The relaxation ratio is $x =",
+            "sigma_T \\/ sigma_0$. Appendix A lists these setting results with their Lean",
+            "statements and gives their derivations (A.10). A dwell exists, and is the only one,",
+            "if the creep law is zero at zero stress, non-decreasing and locally Lipschitz, as",
+            f"Norton's is ({n.name('basics')}). For a creep law with jumps, and for one with",
+            "strain hardening, the theorems assume that the dwell exists.",
         ),
     ]

@@ -19,6 +19,7 @@ public import Part1.PrimaryLoad
   relaxation with primary load: damage per dwell is non-decreasing in the follow-up factor.
 * `E11` an upper bound to go with it: without strain hardening and without primary load,
   damage per dwell grows at most in proportion to the follow-up factor.
+* `E12` a lower shelf of the ductility bounds the damage per dwell, for every creep law.
 
 Everything here is proved (no `sorry`).
 -/
@@ -558,5 +559,33 @@ theorem dwellDamage_div_Z_antitone {E Z₁ Z₂ σ₀ T : ℝ} {f σ₁ σ₂ : 
       = (∫ s in (σ₁ T)..σ₀, 1 / εf (f s) s) / E := by field_simp
   rw [h1, h2]
   exact div_le_div_of_nonneg_right hI hE.le
+
+/-- **E12 (a lower shelf bounds the damage).** If the ductility is never below `εL` during the
+dwell, the damage per dwell is at most the whole follow-up strain `Z·σ₀/E` over `εL`. This holds for
+every creep law and for every ductility, so also for one that falls under constraint. -/
+theorem dwellDamage_le_of_shelf {E Z σ₀ T εL : ℝ} {f σ : ℝ → ℝ} {εf : ℝ → ℝ → ℝ}
+    (hE : 0 < E) (hZ : 0 < Z) (hf : Monotone f) (hf0 : f 0 = 0) (hfc : Continuous f)
+    (hσ₀ : 0 ≤ σ₀) (hT : 0 ≤ T) (hεL : 0 < εL) (h : IsDwell E (fun _ => Z) f σ₀ T σ)
+    (hεf : ∀ t ∈ Icc 0 T, εL ≤ εf (f (σ t)) (σ t)) :
+    dwellDamage εf f σ T ≤ Z * σ₀ / E / εL := by
+  have hb := (dwell_bounds hE (fun _ _ => hZ) hf hf0 hσ₀ h).1
+  have hr : ∀ t ∈ Icc 0 T, 0 ≤ f (σ t) := fun t ht => hf0 ▸ hf (hb t ht).1
+  have hstrain : creepStrain f σ T ≤ Z * σ₀ / E := by
+    rw [creepStrain_eq hE hZ hfc h T ⟨hT, le_rfl⟩, div_mul_eq_mul_div]
+    exact div_le_div_of_nonneg_right
+      (mul_le_mul_of_nonneg_left (by linarith [(hb T ⟨hT, le_rfl⟩).1]) hZ.le) hE.le
+  have hle : dwellDamage εf f σ T ≤ creepStrain f σ T / εL := by
+    unfold dwellDamage creepStrain
+    rw [← intervalIntegral.integral_div]
+    have hi : IntervalIntegrable (fun t => f (σ t) / εL) MeasureTheory.volume 0 T := by
+      apply ContinuousOn.intervalIntegrable
+      rw [uIcc_of_le hT]
+      exact (hfc.comp_continuousOn h.cont).div_const _
+    by_cases hd : IntervalIntegrable (fun t => damageRate εf f (σ t)) MeasureTheory.volume 0 T
+    · exact intervalIntegral.integral_mono_on hT hd hi fun t ht =>
+        div_le_div_of_nonneg_left (hr t ht) hεL (hεf t ht)
+    · rw [intervalIntegral.integral_undef hd]
+      exact intervalIntegral.integral_nonneg hT fun t ht => div_nonneg (hr t ht) hεL.le
+  exact hle.trans (div_le_div_of_nonneg_right hstrain hεL.le)
 
 end Part1

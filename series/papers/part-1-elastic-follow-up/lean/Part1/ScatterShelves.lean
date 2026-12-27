@@ -7,7 +7,8 @@ public import Part1.ScatterBand
 
 `F1` gives the derivative of the damage per dwell with respect to the creep coefficient for a
 ductility without shelves. With constant shelves the derivative has the same form, with the
-damage accumulated between the shelves in place of the whole damage (`F18`, `F18a`).
+damage accumulated between the shelves in place of the whole damage (`F18`; `F18a` for Norton creep
+and `F18b` for strain hardening).
 
 `F6a` and `F6b` say why: multiplying a creep law by a factor `k` only makes the same history run
 `k` times faster, also with a primary load and with strain hardening. The damage of the faster
@@ -468,6 +469,46 @@ theorem shelved_damage_hasDerivAt_rate {C n₁ m₁ εL εU T U k : ℝ} {r S : 
   rw [hbetween, mul_div_assoc k, hsh k hk _ hmemT, intervalIntegral.integral_const_mul]
   field_simp
   ring
+
+/-- **F18b (strain hardening).** `F18` for a creep law `F(σ, e)` with strain hardening. `σ` and `ε`
+are the stress and the creep strain of a dwell of length `U`, with or without a primary load, and
+`ε₀` is the creep strain carried in. The creep rate `r(u) = F(σ(u), ε₀ + ε(u))` then has all the
+properties that `F18` asks for, also when it is infinite at the start. What is left to assume is
+that the ductility sits at the edge of a shelf only for a set of instants of measure zero. -/
+theorem sh_shelved_damage_hasDerivAt_rate {C n₁ m₁ εL εU ε₀ T U k : ℝ} {F : ℝ → ℝ → ℝ}
+    {σ ε : ℝ → ℝ} (hC : 0 < C) (hεL : 0 < εL) (hLU : εL < εU) (hT : 0 < T) (hk : 0 < k)
+    (hU : k * T < U) (hF : ∀ s e, 0 < s → ε₀ < e → 0 < F s e)
+    (hFc : ContinuousOn (fun q : ℝ × ℝ => F q.1 q.2) (Ioi 0 ×ˢ Ioi ε₀))
+    (hσ : ContinuousOn σ (Icc 0 U)) (hσ0 : ∀ u ∈ Ioc 0 U, 0 < σ u)
+    (hε : ContinuousOn ε (Icc 0 U)) (hε0 : ∀ u ∈ Ioc 0 U, 0 < ε u)
+    (hd : ∀ u ∈ Ioo 0 U, HasDerivWithinAt ε (F (σ u) (ε₀ + ε u)) (Ici u) u)
+    (hedge : volume {u ∈ Ioc 0 U | smde C n₁ m₁ (k * F (σ u) (ε₀ + ε u)) (σ u) = εL ∨
+      smde C n₁ m₁ (k * F (σ u) (ε₀ + ε u)) (σ u) = εU} = 0) :
+    HasDerivAt
+      (fun k => ∫ t in (0 : ℝ)..T, k * F (σ (k * t)) (ε₀ + ε (k * t)) /
+        smdeShelved C n₁ m₁ εL εU (k * F (σ (k * t)) (ε₀ + ε (k * t))) (σ (k * t)))
+      ((T * (k * F (σ (k * T)) (ε₀ + ε (k * T)) /
+          smdeShelved C n₁ m₁ εL εU (k * F (σ (k * T)) (ε₀ + ε (k * T))) (σ (k * T)))
+        - n₁ * ∫ t in (0 : ℝ)..T,
+          if εL < smde C n₁ m₁ (k * F (σ (k * t)) (ε₀ + ε (k * t))) (σ (k * t)) ∧
+              smde C n₁ m₁ (k * F (σ (k * t)) (ε₀ + ε (k * t))) (σ (k * t)) < εU
+          then k * F (σ (k * t)) (ε₀ + ε (k * t)) /
+            smdeShelved C n₁ m₁ εL εU (k * F (σ (k * t)) (ε₀ + ε (k * t))) (σ (k * t))
+          else 0) / k) k := by
+  have hU0 : 0 < U := (mul_pos hk hT).trans hU
+  have hr0 : ∀ u ∈ Ioc 0 U, 0 < F (σ u) (ε₀ + ε u) := fun u hu =>
+    hF _ _ (hσ0 u hu) (by linarith [hε0 u hu])
+  have hr : ContinuousOn (fun u => F (σ u) (ε₀ + ε u)) (Ioc 0 U) :=
+    hFc.comp ((hσ.mono Ioc_subset_Icc_self).prodMk
+      (continuousOn_const.add (hε.mono Ioc_subset_Icc_self)))
+      fun u hu => ⟨hσ0 u hu, show ε₀ < ε₀ + ε u by linarith [hε0 u hu]⟩
+  have hint : IntervalIntegrable (fun u => F (σ u) (ε₀ + ε u)) volume 0 U := by
+    rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hU0.le]
+    exact intervalIntegral.integrableOn_deriv_right_of_nonneg hε
+      (fun u hu => (hd u hu).mono Ioi_subset_Ici_self)
+      fun u hu => (hr0 u (Ioo_subset_Ioc_self hu)).le
+  exact shelved_damage_hasDerivAt_rate hC hεL hLU hT hk hU hr hr0 (hσ.mono Ioc_subset_Icc_self)
+    hσ0 hint hedge
 
 /-- The relaxation on the creep clock takes every stress at most once. -/
 theorem relaxClock_injOn {E n Z σ₀ : ℝ} (hE : 0 < E) (hn : 1 < n) (hZ : 0 < Z) (hσ₀ : 0 < σ₀) :

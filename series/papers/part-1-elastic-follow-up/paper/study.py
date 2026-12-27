@@ -36,6 +36,7 @@ from part1 import (
     constrained_reference_damage,
     critical_constraint,
     damage_bound,
+    longest_useful_dwell,
     master_curve,
     monotone_constraint,
     reference_damage,
@@ -153,6 +154,45 @@ def follow_up_long_dwells() -> dict:
         "public_law": _falls(public),
         "primary_branch": _falls([primary_only]),
     }
+
+
+def counterexample() -> dict:
+    """The case of statement G10 in the dwell solver: a creep rate stress^2 / strain, a primary
+    stress of 1 and a ductility equal to the creep rate between 1 and 100. Lean proves that the
+    damage is at least 19 with a follow-up factor of 1 and less than 15 with 10."""
+    # the creep curve strain = (2 time)^(1/2) * stress has this creep rate
+    material = Material(
+        100.0,
+        CreepLaw.from_creep_curve(math.sqrt(2.0), 1.0, 0.5),
+        Ductility(1.0, 1.0, lower_shelf=1.0, upper_shelf=100.0),
+    )
+    follow_ups = (1.0, 10.0)
+    damages = [
+        damage(material, start_stress=201.0, hours=240.0, follow_up=follow_up, primary_stress=1.0)
+        for follow_up in follow_ups
+    ]
+    assert damages[0] >= 19.0
+    assert damages[1] < 15.0
+    return {"follow_ups": follow_ups, "damage": damages}
+
+
+def creep_law_exponents() -> list[dict]:
+    """The exponents of the public creep law at each temperature of its table. The theorems on
+    strain hardening (G11, G11a, G12b) need 1 <= secondary <= primary and hardening >= 0."""
+    rows = []
+    for temperature in type_316h.TEMPERATURES:
+        primary, hardening, secondary = type_316h.creep_exponents(temperature)
+        assert 1.0 <= secondary <= primary
+        assert hardening >= 0.0
+        rows.append(
+            {
+                "temperature": temperature,
+                "primary_stress_exponent": primary,
+                "strain_exponent": hardening,
+                "secondary_stress_exponent": secondary,
+            }
+        )
+    return rows
 
 
 def _falls(materials: list[Material]) -> dict:
@@ -600,8 +640,8 @@ def ductility_ranges() -> dict:
                 "ductility_over_shelf_needed": peak
                 / (1.0 - ductility.lower_shelf / ductility.upper_shelf),
                 # without a lower shelf there is no lower-shelf estimate to compare with
-                "longest_useful_dwell": _longest_useful_dwell(
-                    material.modulus, ductility, peak, start_stress=300.0, follow_up=3.0
+                "longest_useful_dwell": longest_useful_dwell(
+                    material.modulus, ductility, exponent, start_stress=300.0, follow_up=3.0
                 )
                 if ductility.lower_shelf > 0.0
                 else None,
@@ -649,23 +689,6 @@ def ductility_ranges() -> dict:
             ],
         },
     }
-
-
-def _longest_useful_dwell(
-    modulus: float, ductility: Ductility, peak: float, *, start_stress: float, follow_up: float
-) -> float:
-    """The dwell length in hours below which the bound from the master curve is smaller than
-    the lower-shelf estimate, at the given start stress and follow-up factor.
-
-    The two are equal when the ductility of the rising part of the curve, at the start stress
-    and at the creep rate that spreads the releasable strain evenly over the dwell, is
-    `peak / (1 - lower shelf / upper shelf)` times the lower shelf.
-    """
-    needed = peak * ductility.lower_shelf / (1.0 - ductility.lower_shelf / ductility.upper_shelf)
-    rate = (needed * start_stress**ductility.stress_exponent / ductility.coefficient) ** (
-        1.0 / ductility.rate_exponent
-    )
-    return follow_up * start_stress / (modulus * rate)
 
 
 # Stress relaxation tests on ex-service Type 316H held at constant strain, so with a follow-up
@@ -1213,6 +1236,8 @@ def curves() -> dict:
 EXPERIMENTS = {
     "follow_up_scan": follow_up_scan,
     "follow_up_long_dwells": follow_up_long_dwells,
+    "counterexample": counterexample,
+    "creep_law_exponents": creep_law_exponents,
     "follow_up_benefit": follow_up_benefit,
     "creep_scatter": creep_scatter,
     "sensitivity_identity": sensitivity_identity,

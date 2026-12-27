@@ -16,6 +16,7 @@ the answer. A paper's `reviews.toml` has a `[[review]]` for every numbered resul
   "holds" passes;
 - `tried`: how the referee tried to break the printed statement, before seeing the Lean one;
 - `compared`: what each printed condition and conclusion is in Lean, and every difference;
+- `unchecked`: what the referee did not check, if anything;
 - `untried`: only where no test can try the printed statement, why not;
 - `by` and `date`: who reviewed it, and when;
 - `person`: the date on which a person read the printed statement beside the Lean one, if one has;
@@ -44,7 +45,7 @@ from papers import PAPERS, Paper, papers
 
 VERDICTS = ("holds", "error", "gap", "omission", "incomplete")
 NEEDED = ("result", "verdict", "tried", "compared", "by", "date", "seal")
-OPTIONAL = ("untried", "person")
+OPTIONAL = ("unchecked", "untried", "person")
 PRINTED = ("statement", "line")
 EQUATION = re.compile(r"@(eq:[\w-]+)")
 RESTS_ON = re.compile(r"^Rests on: (.*)\.$", re.M)

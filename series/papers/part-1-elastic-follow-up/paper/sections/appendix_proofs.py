@@ -22,16 +22,6 @@ from numbered import Numbered
 
 def section(paper: Context) -> list:
     n = paper.numbered
-    proofs = (
-        _master_curve,
-        _clock,
-        _worst_case,
-        _shelves,
-        _conservative_law,
-        _constraint,
-        _follow_up,
-        _primary_hardening,
-    )
     proved = {"master-curve", "clock", "worst-case", "shelves", "conservative-law"} | {
         "constraint",
         "direction",
@@ -39,7 +29,7 @@ def section(paper: Context) -> list:
         "primary-hardening",
     }
     assert proved == {result.key for result in n.standing("new")}, "one proof for each lead result"
-    blocks = [
+    return [
         "## Appendix A. Setting results and proofs {#app:proofs}",
         text(
             "Conventions: functions are real-valued; $D^+ g(t)$ is the limit of",
@@ -49,10 +39,16 @@ def section(paper: Context) -> list:
             "they depend on each other.",
         ),
         *_setting(n),
+        *_master_curve(n),
+        *_clock(n),
+        *_worst_case(n),
+        *_shelves(n),
+        *_conservative_law(n),
+        *_constraint(n),
+        *_follow_up(n),
+        *_primary_hardening(n, paper.results["counterexample"]),
+        *_derivations(n, paper.results["creep_law_exponents"]),
     ]
-    for part in proofs:
-        blocks += part(n)
-    return blocks + _derivations(n)
 
 
 def _heading(n: Numbered, number: int, *keys: str) -> str:
@@ -68,7 +64,7 @@ def _setting(n: Numbered) -> list:
             "These are known, or follow in a few lines from what is known. They are listed",
             "because the proofs below use them and because each is a Lean statement with",
             "exact hypotheses. Their proofs in ordinary mathematics are comparison arguments",
-            "and changes of variable; A.10 gives them.",
+            "and changes of variable; A.10 gives them. In all of them $f$ is non-decreasing.",
         ),
         n.brief(
             "comparison",
@@ -78,13 +74,18 @@ def _setting(n: Numbered) -> list:
         ),
         n.brief(
             "basics",
-            """Let $f$ be non-decreasing. (i) Two dwells from the same start stress
-            coincide. (ii) If $f(sigma_"eq") = 0$ and $sigma_"eq" <= sigma_0$, a dwell is
+            """(i) Two dwells from the same start stress coincide. (ii) If
+            $f(sigma_"eq") = 0$ and $sigma_"eq" <= sigma_0$, a dwell is
             non-increasing and stays in $[sigma_"eq", sigma_0]$. (iii) For a constant $Z$
             and a continuous $f$, the creep strain is
             $epsilon_c (t) = (Z\\/E) (sigma_0 - sigma(t))$, the relation that R5 uses
             [@ainsworth2006]. (iv) For Norton creep with $n > 1$ and $sigma_0 > 0$ the
-            dwell is @eq:norton.""",
+            dwell is @eq:norton. (v) A dwell of any length exists if, as in (ii),
+            $f(sigma_"eq") = 0$ and $sigma_"eq" <= sigma_0$, if $f$ is locally Lipschitz on
+            $[sigma_"eq", sigma_0]$ and if $Z$ is positive and continuous in time. The same
+            holds for a dwell with a primary load, @eq:floor, if $sigma_"ss" <= sigma_0$ and
+            $f$ is locally Lipschitz on $[sigma_"ss", sigma_0]$. Norton creep with $n >= 1$
+            is locally Lipschitz, so all these dwells exist for it.""",
         ),
         n.brief(
             "ordering",
@@ -140,21 +141,26 @@ def _setting(n: Numbered) -> list:
         ),
         n.brief(
             "hardening",
-            f"""Let the creep rate $F(sigma, e)$ depend on the stress and on the creep
-            strain $e$, so that the creep strain of the dwell satisfies
-            $D^+ epsilon = F(sigma_0 - (E\\/Z) epsilon, epsilon_0 + epsilon)$, and let $F$ be
-            non-decreasing in stress, zero at zero stress and non-increasing in creep
-            strain. A larger constant $Z$ then gives at least as much creep strain and at
-            least as high a stress at every instant. The damage is non-decreasing in $Z$ if
-            the ductility depends on stress only and does not rise with it. With a
-            ductility that depends on strain rate it is non-decreasing in $Z$ for a
-            separable law $F = a(sigma) \\/ c(e)$ with $a' \\/ a$ and $c' \\/ c$
-            non-increasing, which power laws satisfy, primary creep restarted included, and
-            a damage rate that is non-decreasing in creep rate and in stress. The damage is
-            finite if the damage rate is at most in proportion to the creep rate, as with a
-            lower shelf. The proofs are {n.name("comparison")} applied to the strains and,
-            for the separable law, to the reciprocals of the creep rates, which stay finite
-            at the start. The rule fails for some hardening laws that are not separable.""",
+            f"""Let the creep rate $F(sigma, e)$ depend on the stress and on the creep strain $e$,
+            so that the creep strain of the dwell satisfies $D^+ epsilon = F(sigma_0 - (E\\/Z)
+            epsilon, epsilon_0 + epsilon)$ after the start and is positive from then on. Let
+            $sigma_0 >= 0$, and let $F$ be non-decreasing in stress, zero at zero stress and
+            non-increasing in creep strain. (i) A larger constant $Z$ then gives at least as much
+            creep strain and at least as high a stress at every instant. (ii) The damage is
+            non-decreasing in $Z$ if the ductility is a positive and continuous function of stress
+            only that does not rise with it. (iii) With a ductility that depends on strain rate,
+            the damage is non-decreasing in $Z$ on these conditions: $sigma_0 > 0$; the law is
+            separable, $F = a(sigma) \\/ c(e)$, with $a(0) = 0$; $a$ is differentiable and
+            non-decreasing, positive for $sigma > 0$ and at most a constant times $sigma$ up to
+            $sigma_0$; $c$ is continuous and non-decreasing from $epsilon_0$ on, and differentiable
+            and positive after it; $a' \\/ a$ and $c' \\/ c$ are non-increasing; and the damage
+            rate is continuous and non-decreasing in creep rate and in stress, and at most a
+            constant times $1 + dot(epsilon)$, which makes the damage finite. Power laws with $n >
+            1$ and $m >= 0$, primary creep restarted included, satisfy these conditions with the
+            ductility @eq:smde between constant shelves, $n_1 <= 1$ and $m_1 >= 0$. The proofs are
+            {n.name("comparison")} applied to the strains and, for the separable law, to the
+            reciprocals of the creep rates, which stay finite at the start. The rule fails for some
+            hardening laws that are not separable.""",
         ),
         n.brief(
             "records",
@@ -334,6 +340,10 @@ def _shelves(n: Numbered) -> list:
             '$d_"ref" = Z sigma_0 \\/ (E rho epsilon_L)$. Dividing both',
             "terms of @eq:bound by $Z sigma_0 \\/ (E epsilon_L)$, the second is the smaller",
             "exactly when $kappa \\/ rho + epsilon_L \\/ epsilon_U < 1$, which is @eq:useful.",
+            "(v) At every instant the damage rate is $f \\/ epsilon_f <= f \\/ epsilon_L$.",
+            "So the damage is at most the creep strain over $epsilon_L$, and the creep strain",
+            f"is $Z (sigma_0 - sigma_T) \\/ E <= Z sigma_0 \\/ E$ by {n.name('basics')}(iii)",
+            "and (ii).",
         ),
     ]
 
@@ -478,7 +488,8 @@ def _follow_up(n: Numbered) -> list:
     ]
 
 
-def _primary_hardening(n: Numbered) -> list:
+def _primary_hardening(n: Numbered, counterexample: dict) -> list:
+    computed = " and ".join(f"{damage:.1f}" for damage in counterexample["damage"])
     return [
         _heading(n, 9, "primary-hardening"),
         proof(
@@ -540,6 +551,12 @@ def _primary_hardening(n: Numbered) -> list:
             '$B (sigma^k - sigma_"ss"^k)$. Each is non-increasing in $e$, and the difference is',
             "continuous.",
         ),
+        closing(
+            "*A separable law.* For $F = a(sigma) \\/ c(e)$ the rate and the difference are",
+            '$a(sigma) \\/ c(e)$ and $(a(sigma) - a(sigma_"ss")) \\/ c(e)$. For',
+            '$sigma >= sigma_"ss"$ neither numerator is negative and $c$ does not fall, so',
+            "neither rises with $e$.",
+        ),
         text(
             '(iii) Take $E = 100$, $sigma_0 = 201$, $sigma_"ss" = 1$, $epsilon_0 = 0$,',
             "$T = 240$, the creep rate $sigma^2 \\/ e$ and a ductility equal to the creep rate",
@@ -563,20 +580,25 @@ def _primary_hardening(n: Numbered) -> list:
             "stress is within $2\\/15$ of 1, so $e >= 20$, and $t <= 0.02 + 4$. Up to that instant",
             "the damage is at most $4.02 + 0.01 e$, and after it at most the rest of the creep",
             "strain. In total it is at most $4.02 + 29.8 - 0.99 times 20 < 15$. Integrated",
-            "numerically, the two values are 20.0 and 10.5.",
+            f"numerically, the two values are {computed}.",
         ),
     ]
 
 
-def _derivations(n: Numbered) -> list:
+def _derivations(n: Numbered, creep_law: list[dict]) -> list:
     """A.10: the short proofs of the setting results, and the steps behind formulas that the
     text states in a line."""
+    temperatures = [row["temperature"] for row in creep_law]
+    primary = [row["primary_stress_exponent"] for row in creep_law]
+    secondary = [row["secondary_stress_exponent"] for row in creep_law]
+    assert all(1 <= k <= p for k, p in zip(secondary, primary, strict=True)), "the text says so"
+    assert all(row["strain_exponent"] > 0 for row in creep_law), "the text says so"
     return [
         "### A.10 Derivations of the setting results and of formulas {#app:derivations}",
         text(
             "The setting results of A.1 and a few formulas of the main text are stated",
-            "without their steps. The steps are below. All are also Lean statements",
-            "(Appendix C).",
+            "without their steps. The steps are below. The one on the creep law @eq:rccmr is",
+            "computer algebra; the others are also Lean statements (Appendix C).",
         ),
         text(
             f"*{n.name('basics')}.* (i) Let $sigma_1$ and $sigma_2$ be two dwells from one",
@@ -591,7 +613,14 @@ def _derivations(n: Numbered) -> list:
             "(iv) For Norton creep @eq:relax separates:",
             "$sigma^(-n) dif sigma = -(E A\\/Z) dif t$ integrates to",
             "$sigma^(1-n) - sigma_0^(1-n) = (n - 1)(E A\\/Z) t$, which is @eq:norton, and by",
-            "(i) it is the only dwell.",
+            '(i) it is the only dwell. (v) Replace $f$ outside $[sigma_"eq", sigma_0]$ by its',
+            "value at the nearer end. The new law is bounded, and it is Lipschitz, because a",
+            "locally Lipschitz function on a closed bounded interval is. So the theorem of",
+            "Picard and Lindelöf gives a solution on the whole of $[0, T]$. The new law is",
+            'also non-decreasing and zero at $sigma_"eq"$, so by (ii) the solution stays in',
+            '$[sigma_"eq", sigma_0]$. There the two laws are the same, so it is a dwell for',
+            'the law $f$. A dwell with a primary load is a dwell for $f - f(sigma_"ss")$, with',
+            '$sigma_"eq" = sigma_"ss"$.',
         ),
         text(
             f"*{n.name('ordering')}.* Where $sigma_1 > sigma_2$: $f_1 (sigma_1) >= 0$ by",
@@ -644,29 +673,26 @@ def _derivations(n: Numbered) -> list:
             "dwells.",
         ),
         text(
-            f"*{n.name('hardening')}.* Let $Z_1 <= Z_2$, with strains $epsilon_i$ and",
-            "stresses $sigma_i = sigma_0 - (E\\/Z_i) epsilon_i$. The stress stays",
-            "non-negative: where it would be negative the creep rate is at most",
-            "$F(0, e) = 0$. *Strains.* Where $epsilon_1 > epsilon_2$,",
-            "$sigma_1 < sigma_0 - (E\\/Z_1) epsilon_2 <= sigma_2$, so",
-            "$F(sigma_1, e_1) <= F(sigma_2, e_1) <= F(sigma_2, e_2)$ and",
-            f"{n.name('comparison')} gives $epsilon_1 <= epsilon_2$. *Stresses.* Where",
-            "$sigma_1 > sigma_2$, $F(sigma_1, e_1) >= F(sigma_2, e_1) >= F(sigma_2, e_2)$,",
-            "because $e_1 <= e_2$, and $E\\/Z_1 >= E\\/Z_2$, so",
-            "$D^+ sigma_1 <= D^+ sigma_2$ and $sigma_1 <= sigma_2$. *A ductility that",
-            "depends on stress only.* With $G = 1 \\/ epsilon_f$, which does not fall with",
-            "stress, the damage is",
-            "$integral_0^(epsilon(T)) G(sigma_0 - (E\\/Z) x) dif x$. A larger $Z$ raises the",
-            "integrand at each $x$ and raises the upper limit. *A separable law.* Put",
-            "$w = c(e) \\/ a(sigma)$, the reciprocal of the creep rate. With",
-            "$dot(e) = a\\/c$ and $dot(sigma) = -(E\\/Z) a\\/c$,",
-            "$D^+ w = c'\\/c + (E\\/Z) a'\\/a$. The second dwell has the larger strain, the",
-            "larger stress and the smaller $E\\/Z$, and $c'\\/c$ and $a'\\/a$ are",
-            "non-increasing with $a'\\/a >= 0$, so $D^+ w_2 <= D^+ w_1$. The two start",
-            f"equal, so {n.name('comparison')} gives $w_2 <= w_1$: the second dwell has the",
-            "higher creep rate as well as the higher stress, and a damage rate that is",
-            "non-decreasing in both keeps the order. For power laws",
-            "$a'\\/a = n\\/sigma$ and $c'\\/c = m\\/e$, both non-increasing.",
+            f"*{n.name('hardening')}.* Let $Z_1 <= Z_2$, with strains $epsilon_i$ and stresses",
+            "$sigma_i = sigma_0 - (E\\/Z_i) epsilon_i$. The stress stays non-negative: where it",
+            "would be negative the creep rate is at most $F(0, e) = 0$. For a separable law with",
+            "$a(sigma) <= L sigma$ it stays positive: it falls no faster than in proportion to",
+            "itself. *Strains.* Where $epsilon_1 > epsilon_2$, $sigma_1 < sigma_0 - (E\\/Z_1)",
+            "epsilon_2 <= sigma_2$, so $F(sigma_1, e_1) <= F(sigma_2, e_1) <= F(sigma_2, e_2)$ and",
+            f"{n.name('comparison')} gives $epsilon_1 <= epsilon_2$. *Stresses.* Where $sigma_1 >",
+            "sigma_2$, $F(sigma_1, e_1) >= F(sigma_2, e_1) >= F(sigma_2, e_2)$, because $e_1 <=",
+            "e_2$, and $E\\/Z_1 >= E\\/Z_2$, so $D^+ sigma_1 <= D^+ sigma_2$ and $sigma_1 <=",
+            "sigma_2$. *A ductility that depends on stress only.* With $G = 1 \\/ epsilon_f$,",
+            "which does not fall with stress, the damage is $integral_0^(epsilon(T)) G(sigma_0 -",
+            "(E\\/Z) x) dif x$. A larger $Z$ raises the integrand at each $x$ and raises the upper",
+            "limit. *A separable law.* Put $w = c(e) \\/ a(sigma)$, the reciprocal of the creep",
+            "rate. With $dot(e) = a\\/c$ and $dot(sigma) = -(E\\/Z) a\\/c$, $D^+ w = c'\\/c +",
+            "(E\\/Z) a'\\/a$. The second dwell has the larger strain, the larger stress and the",
+            "smaller $E\\/Z$, and $c'\\/c$ and $a'\\/a$ are non-increasing with $a'\\/a >= 0$, so",
+            f"$D^+ w_2 <= D^+ w_1$. The two start equal, so {n.name('comparison')} gives $w_2 <=",
+            "w_1$: the second dwell has the higher creep rate as well as the higher stress, and a",
+            "damage rate that is non-decreasing in both keeps the order. For power laws $a'\\/a =",
+            "n\\/sigma$ and $c'\\/c = m\\/e$, both non-increasing.",
         ),
         text(
             "*The counterexample of A.1.* With $Z = 1$ the stress is $1 - epsilon$: the",
@@ -708,8 +734,26 @@ def _derivations(n: Numbered) -> list:
             "$partial ln epsilon_f \\/ partial ln dot(epsilon)$. That derivative is $n_1$",
             "between the shelves and zero on a shelf, which gives $n_1$ times the damage",
             "accumulated between the shelves. The integral may be differentiated under the",
-            "integral sign because the ductility is bounded below by $epsilon_L$ and is at a",
-            "corner of the curve only for a set of instants of measure zero.",
+            "integral sign because the ductility is bounded below by $epsilon_L$, and if it is at",
+            "a corner of the curve only for a set of instants of measure zero. For Norton",
+            "creep @eq:smde is $C A^(n_1) sigma^(n n_1 - m_1)$. With $n n_1 != m_1$ it changes",
+            "strictly as the stress falls, so it equals $epsilon_L$ at one instant at most,",
+            "and $epsilon_U$ at one instant at most. For a law with hardening this is a",
+            "condition of the theorem.",
+        ),
+        text(
+            "*The law @eq:rccmr as the law of @sec:z.* On the primary branch",
+            "$dot(epsilon) = a_2 epsilon \\/ t$, and the curve gives",
+            "$t = (epsilon \\/ (a_1 sigma^(a_3)))^(1\\/a_2)$. So",
+            "$dot(epsilon) = A sigma^n \\/ epsilon^m$ with $A = a_2 a_1^(1\\/a_2)$,",
+            "$n = a_3 \\/ a_2$ and $m = (1 - a_2) \\/ a_2$. The secondary rate is $B sigma^k$ with",
+            "$B = a_4$ and $k = a_5$. At constant stress the primary rate over the secondary",
+            "rate is $(t \\/ t_p)^(a_2 - 1)$, which is above 1 before $t_p$ and below 1 after",
+            "it, so the larger of the two rates gives the curve @eq:rccmr. In the table of",
+            f"[@coules2020], for {min(temperatures)} to {max(temperatures)} °C, $a_2$ is",
+            f"between 0 and 1, so $m > 0$. There $n$ is {min(primary):.1f} to",
+            f"{max(primary):.1f} and $k$ is {min(secondary):.1f} to {max(secondary):.1f},",
+            "with $1 <= k <= n$ at each temperature.",
         ),
         text(
             "*The creep-fatigue records (@sec:tests).* The source fits each relaxation",

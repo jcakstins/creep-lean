@@ -7,6 +7,7 @@ import math
 from itertools import pairwise
 
 import pytest
+from scipy.special import expi
 
 from part1 import (
     ConstrainedDuctility,
@@ -57,6 +58,22 @@ def test_solver_damage_lies_on_the_constrained_master_curve(exponent, ductility,
     )
     predicted = reference * constrained_master_curve(ratio, exponent, ductility, constraint)
     assert history.total_damage == pytest.approx(predicted, rel=1e-6)
+
+
+@pytest.mark.parametrize("ratio", [0.95, 0.5, 0.1])
+def test_constrained_master_curve_where_its_integral_has_a_closed_form(ratio):
+    # With q = 1 + m1 - n n1 the integral of s^(q - 1) exp(a (1/s - 1)) from x to 1 is known for
+    # q = -1 and for q = 0 (symbolic/constrained_dwell.py, step 8).
+    n, n1, a = 5.0, 0.4, 0.7
+    factor = ((ratio ** (1 - n) - 1) / (n - 1)) ** -n1
+    minus_one = factor * (math.exp(a / ratio - a) - 1) / a
+    assert constrained_master_curve(
+        ratio, n, Ductility(0.5, n1, stress_exponent=0.0), a
+    ) == pytest.approx(minus_one, rel=1e-10)
+    zero = factor * math.exp(-a) * (expi(a / ratio) - expi(a))
+    assert constrained_master_curve(
+        ratio, n, Ductility(0.5, n1, stress_exponent=1.0), a
+    ) == pytest.approx(zero, rel=1e-10)
 
 
 def test_without_constraint_it_is_the_master_curve():

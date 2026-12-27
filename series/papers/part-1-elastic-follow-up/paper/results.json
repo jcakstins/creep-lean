@@ -3938,6 +3938,42 @@
    "smallest_no_relaxation_over_largest": 1.0
   }
  },
+ "counterexample": {
+  "follow_ups": [1.0, 10.0],
+  "damage": [20.0301584, 10.5373003]
+ },
+ "creep_law_exponents": [
+  {
+   "temperature": 475,
+   "primary_stress_exponent": 11.0896708,
+   "strain_exponent": 1.76847263,
+   "secondary_stress_exponent": 9.78
+  },
+  {
+   "temperature": 500,
+   "primary_stress_exponent": 10.701109,
+   "strain_exponent": 1.62784464,
+   "secondary_stress_exponent": 9.97
+  },
+  {
+   "temperature": 525,
+   "primary_stress_exponent": 10.298854,
+   "strain_exponent": 1.49669188,
+   "secondary_stress_exponent": 9.06
+  },
+  {
+   "temperature": 550,
+   "primary_stress_exponent": 9.92143552,
+   "strain_exponent": 1.37354917,
+   "secondary_stress_exponent": 8.2
+  },
+  {
+   "temperature": 575,
+   "primary_stress_exponent": 9.46894457,
+   "strain_exponent": 1.15438309,
+   "secondary_stress_exponent": 8.2
+  }
+ ],
  "follow_up_benefit": {
   "follow_ups": [1.0, 1.5, 2.0, 3.0, 5.0, 10.0, "inf"],
   "primary_stress": 60.0,

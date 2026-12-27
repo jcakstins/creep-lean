@@ -32,14 +32,17 @@ DECLARED = (
         "shelves",
         "Corollary",
         "Shelves and the working bound",
-        ("F11", "F12", "F13", "F14"),
+        ("F11", "F12", "F13", "F14", "E12"),
         standing="new",
     ),
     Result(
         "clock",
         "Proposition",
         "Sensitivity of dwell damage to the creep rate",
-        ("F0", "F0a", "F1", "F2", "F6", "F6a", "F6b", "F6c", "F7", "F8", "F18", "F18a"),
+        (
+            *("F0", "F0a", "F1", "F2", "F6", "F6a", "F6b", "F6c", "F7", "F8"),
+            *("F18", "F18a", "F18b"),
+        ),
         standing="new",
     ),
     Result(
@@ -75,15 +78,15 @@ DECLARED = (
         "primary-hardening",
         "Proposition",
         "Strain hardening and the follow-up factor",
-        ("G11", "G11a", "G12", "G12a", "G12b", "G8", "G9", "G10"),
+        ("G11", "G11a", "G12", "G12a", "G12b", "G12c", "G8", "G9", "G10"),
         standing="new",
     ),
     Result("comparison", "Lemma", "Comparison principle", ("O1", "O2")),
     Result(
         "basics",
         "Proposition",
-        "Uniqueness, bounds, creep strain, Norton creep",
-        ("A1", "A2", "A2b", "A3", "A4", "A5", "A6"),
+        "Existence, uniqueness, bounds, creep strain, Norton creep",
+        ("A7", "A7a", "A7b", "A1", "A2", "A2b", "A3", "A4", "A5", "A6"),
     ),
     Result("ordering", "Proposition", "Ordering of two dwells", ("B0",)),
     Result(

@@ -41,17 +41,20 @@ def section(paper: Context) -> list:
             The curve has one maximum, and its peak bounds the damage of the dwell whatever
             the creep coefficient ({n.name("worst-case")}, {n.name("shelves")}).
             *Evidence:* proved in Lean. *Conditions:* one Norton exponent over the whole
-            relaxation, and a ductility assigned to strain rate in the transition region.""",
+            relaxation and, for the maximum, a ductility assigned to strain rate in the
+            transition region with $0 < n_1 < 1$ and $m_1 >= 0$.""",
             f"""**The conservative creep law depends on the ductility model**
             ({n.name("conservative-law")}). If the ductility is a function of strain rate
             in the transition region, neither the fastest nor the slowest law is always the
-            worst. If it is a function of stress only, the fastest is. If the damage rate is
-            a function of stress only, as in a time-fraction rule, the slowest is. Tests on
+            worst. If it is a function of stress only that does not rise with stress, the
+            fastest is. If the damage rate is a function of stress only that does not fall
+            with stress, as in a time-fraction rule, the slowest is. Tests on
             one cast cannot tell these apart, so the first case is a property of the
             rate-assigned model and not a finding about the steel. *Evidence:* proved in
             Lean.""",
             f"""**Three smaller statements.** With a mean stress that does not relax, the bound
-            is lost and from a stated constraint the fastest law is the worst
+            is lost for $n_1 <= 1$, and from a stated constraint the fastest law is the worst
+            for $n_1 < 1$
             ({n.name("constraint")}). A larger follow-up factor is the conservative choice
             exactly when $n_1 <= 1 + m_1 \\/ n$, and the damage then grows at most in
             proportion to $Z$ ({n.name("direction")}, {n.name("proportional")}). That rule

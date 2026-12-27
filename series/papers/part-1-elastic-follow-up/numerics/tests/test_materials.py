@@ -133,6 +133,28 @@ def test_316h_creep_law_follows_the_published_primary_then_secondary_form():
     assert law.rate(200.0, 0.05) == pytest.approx(5.28e-26 * 200.0**8.2, rel=1e-12)
 
 
+@pytest.mark.parametrize("temperature", type_316h.TEMPERATURES)
+def test_316h_creep_law_is_one_that_the_theorems_with_hardening_cover(temperature):
+    # Statements G11, G11a and G12b: the larger of A * stress^n / strain^m and B * stress^k
+    # with A, B > 0, m >= 0 and 1 <= k <= n. The exponents are read off as slopes.
+    primary = type_316h.primary_creep_law(temperature)
+    secondary = type_316h.secondary_creep_law(temperature)
+    double = math.log(2.0)
+    n = math.log(primary.rate(400.0, 0.01) / primary.rate(200.0, 0.01)) / double
+    m = math.log(primary.rate(200.0, 0.01) / primary.rate(200.0, 0.02)) / double
+    k = math.log(secondary.rate(400.0, 0.01) / secondary.rate(200.0, 0.01)) / double
+    assert (n, m, k) == pytest.approx(type_316h.creep_exponents(temperature), rel=1e-12)
+    assert m > 0.0
+    assert 1.0 <= k <= n
+    assert secondary.rate(200.0, 0.01) == pytest.approx(secondary.rate(200.0, 0.5))
+    law = type_316h.creep_law(temperature)
+    A, B = primary.rate(1.0, 1.0), secondary.rate(1.0, 1.0)
+    for stress in (60.0, 150.0, 400.0):
+        for strain in (1e-5, 1e-3, 1e-1):
+            larger = max(A * stress**n / strain**m, B * stress**k)
+            assert law.rate(stress, strain) == pytest.approx(larger, rel=1e-9)
+
+
 def test_316h_has_no_law_between_the_tabulated_temperatures():
     with pytest.raises(ValueError, match="540"):
         type_316h.creep_law(540)

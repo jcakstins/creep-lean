@@ -1,7 +1,7 @@
 """The dwell model against exact solutions of its equation.
 
 The closed forms are the ones proved in Lean (`lean/Part1`): Norton relaxation
-(A4), creep strain from the stress drop (A6, D4) and the damage integral (E2).
+(A4), creep strain from the stress drop (A3, D4) and the damage integral (E2).
 """
 
 import math
@@ -140,6 +140,17 @@ def test_more_follow_up_never_means_less_damage_for_316h():
         for z in (1.0, 1.5, 2.0, 3.0, 5.0, 10.0, math.inf)
     ]
     assert damages == sorted(damages)
+
+
+def test_more_follow_up_can_mean_less_damage_with_a_primary_load_and_hardening():
+    # Statement G10: creep rate stress^2 / strain, that is strain = stress * (2 t)^(1/2) at
+    # constant stress, and a ductility equal to the creep rate between 1 and 100.
+    law = CreepLaw.from_creep_curve(math.sqrt(2.0), 1.0, 0.5)
+    assert law.rate(3.0, 0.5) == pytest.approx(18.0)  # 9 / 0.5
+    material = Material(100.0, law, Ductility(1.0, 1.0, lower_shelf=1.0, upper_shelf=100.0))
+    conditions = dict(start_stress=201.0, hours=240.0, primary_stress=1.0)
+    assert simulate_dwell(material, follow_up=1.0, **conditions).total_damage >= 19.0
+    assert simulate_dwell(material, follow_up=10.0, **conditions).total_damage < 15.0
 
 
 @pytest.mark.parametrize(

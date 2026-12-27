@@ -162,6 +162,23 @@ structure FloorLaw (F : ℝ → ℝ → ℝ) (σss ε₀ : ℝ) : Prop where
   anti : ∀ s, σss ≤ s → AntitoneOn (F s) (Ioi ε₀)
   excess_anti : ∀ s, σss ≤ s → AntitoneOn (fun e => F s e - F σss e) (Ioi ε₀)
 
+/-- **G12c (a separable law).** A creep rate `a(σ)/c(e)`, with `a` continuous, non-decreasing and
+positive at the stress of the primary load, and `c` continuous, positive and non-decreasing, has the
+properties that `G12` asks for, and is continuous as `G12a` asks. -/
+theorem separable_floorLaw {a c : ℝ → ℝ} (ha : Monotone a) (hac : Continuous a)
+    (hass : 0 < a σss) (hc : ∀ e, ε₀ < e → 0 < c e) (hcm : MonotoneOn c (Ioi ε₀))
+    (hcc : ContinuousOn c (Ioi ε₀)) :
+    FloorLaw (fun s e => a s / c e) σss ε₀ ∧
+      ContinuousOn (fun q : ℝ × ℝ => a q.1 / c q.2) (Ici σss ×ˢ Ioi ε₀) := by
+  refine ⟨⟨fun e he x y hxy => div_le_div_of_nonneg_right (ha hxy) (hc e he).le,
+    fun e he => div_pos hass (hc e he), fun s hs x hx y hy hxy =>
+      div_le_div_of_nonneg_left (hass.le.trans (ha hs)) (hc x hx) (hcm hx hy hxy), ?_⟩, ?_⟩
+  · intro s hs x hx y hy hxy
+    simp only [← sub_div]
+    exact div_le_div_of_nonneg_left (sub_nonneg.2 (ha hs)) (hc x hx) (hcm hx hy hxy)
+  · exact (hac.comp continuous_fst).continuousOn.div
+      (hcc.comp continuousOn_snd fun q hq => hq.2) fun q hq => (hc q.2 hq.2).ne'
+
 /-- Dwell 2 read at the creep strain of dwell 1: as long as dwell 2 reaches that strain, it has
 the higher stress there. -/
 theorem shFloor_stress_le_at_strain (hE : 0 < E) (hZ₁ : 0 < Z₁) (hZ : Z₁ ≤ Z₂) (hss : σss ≤ σ₀)

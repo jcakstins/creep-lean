@@ -169,6 +169,9 @@ def _maximum(paper: Context) -> list:
             """(iv) If $epsilon_U > epsilon_L$, the second term of @eq:bound is the smaller
             one exactly when @eq:useful holds, where $epsilon_f$ is @eq:smde without
             shelves.""",
+            """(v) For any continuous non-decreasing creep law with $f(0) = 0$ and any ductility
+            that is at least $epsilon_L > 0$ throughout the dwell, the damage is at most the
+            first term of @eq:bound.""",
         ),
         text(
             "The first term of @eq:bound is the lower-shelf estimate with the whole start",
@@ -258,16 +261,21 @@ def _conservative_law(paper: Context) -> list:
             the creep coefficient is @eq:sens, where $D(sigma_T)$ is the damage rate at the
             end of the dwell.""",
             "(iv) If $n_1 <= 0$ in (iii), the damage is non-decreasing in $A$.",
-            """(v) With constant shelves, @eq:sens holds with the damage accumulated between
-            the shelves in place of $d_c$ in its last term. It also holds for a factor $k$
-            on a creep law with strain hardening, with or without a primary load, in place
-            of $A$.""",
+            """(v) With constant shelves $0 < epsilon_L < epsilon_U$, and if $n n_1 != m_1$,
+            @eq:sens holds with the damage accumulated between the shelves in place of $d_c$
+            in its last term. It also holds for a factor $k$ on a continuous, positive creep
+            law with strain hardening, with or without a primary load, in place of $A$, if
+            the stress stays positive and if @eq:smde equals $epsilon_L$ or $epsilon_U$ only
+            for a set of instants of measure zero.""",
         ),
         text(
             "@eq:sens has one term for each effect of a faster creep law. It reaches",
             "further along the same stress history in the time available, which adds the",
             "damage rate at the end of the dwell times its length. It also raises the",
-            "ductility at every instant, which removes the fraction $n_1$ of the damage.",
+            "ductility at every instant, which removes the fraction $n_1$ of the damage. The",
+            "condition $n n_1 != m_1$ in (v) says that the ductility changes as the stress",
+            "relaxes. If it stayed at the edge of a shelf for the whole dwell, a faster and a",
+            "slower law would not change it alike, and the damage could have no derivative.",
         ),
         n.statement(
             "conservative-law",
@@ -418,8 +426,9 @@ def _constraint(paper: Context) -> list:
             "As the equivalent stress relaxes, the ratio of mean to equivalent stress rises",
             "and the ductility falls, so the strain that a faster law adds at the end of",
             "the dwell is the most damaging strain of the dwell. With enough constraint the",
-            "fastest law is the worst whatever the ductility model, and with any constraint",
-            "the bound @eq:kappa is lost. Computed from @eq:heldcurve, the critical value of",
+            "fastest law is the worst for every rate exponent $n_1 < 1$, and with any",
+            "constraint the bound @eq:kappa is lost for $n_1 <= 1$. Computed from",
+            "@eq:heldcurve, the critical value of",
             f"part (iv) is $a_c = {sig(rate['critical_constraint'], 2)}$ for the base",
             f"exponents and {sig(modified['critical_constraint'], 2)} for the stress-modified",
             "ones.",
@@ -431,16 +440,16 @@ def _constraint(paper: Context) -> list:
         ),
         text(
             "Three cautions. The held part $sigma_h$ is an input, zero at a free surface and",
-            "wherever the stress components relax in proportion; how much a component holds",
-            "is a question for a structural analysis. The exponential factor was fitted to",
-            "biaxial tests in which the mean stress is at most two thirds of the equivalent",
-            "stress [@spindler2004], and part (iii) uses it far beyond that: it says that",
-            "the bound cannot be relied on, not that the damage is unlimited, and where a",
-            "lower shelf applies to the multiaxial ductility the first term of @eq:bound",
-            "still holds. And that triaxial stress states arise below the surface at stress",
-            "concentrations and close to welds is known [@spindler2004]; what was not found",
-            "in the sources read is the statement for one dwell. The literature on reheat",
-            "cracking was not searched in any depth.",
+            "wherever the stress components relax in proportion; how much a component holds is a",
+            "question for a structural analysis. The exponential factor was fitted to biaxial",
+            "tests in which the mean stress is at most two thirds of the equivalent stress",
+            "[@spindler2004], and part (iii) uses it far beyond that: it says that the bound",
+            "cannot be relied on, not that the damage is unlimited, and where a lower shelf",
+            "applies to the multiaxial ductility the first term of @eq:bound still holds",
+            f"({n.name('shelves')}(v)). And that triaxial stress states arise below the surface at",
+            "stress concentrations and close to welds is known [@spindler2004]; what was not found",
+            "in the sources read is the statement for one dwell. The literature on reheat cracking",
+            "was not searched in any depth.",
         ),
     ]
 
@@ -472,7 +481,8 @@ def _follow_up(paper: Context) -> list:
             between its shelves be @eq:smde. The damage rate is non-decreasing in stress
             exactly when $p >= 0$, that is when $n_1 <= 1 + m_1 \\/ n$. The creep damage of
             a dwell is then non-decreasing in the follow-up factor, for the ductility with
-            constant shelves and for the R5 form, with a primary load
+            constant shelves $epsilon_L, epsilon_U > 0$ and for the R5 form with
+            $epsilon_L, C_2 > 0$ and $m_2 >= 0$, with a primary load
             $0 <= sigma_"ss" <= sigma_0$ or without one. The condition is sharp: for $n > 1$
             and the ductility without shelves, the damage is non-decreasing in $Z$ only if
             $p >= 0$.""",
@@ -481,7 +491,7 @@ def _follow_up(paper: Context) -> list:
             "proportional",
             """Let $f$ be continuous and non-decreasing with $f(0) = 0$, and let
             $1 \\/ epsilon_f (f(s), s)$ be continuous and non-negative in $s$. For constant
-            factors $Z_1 <= Z_2$ and the same start stress and dwell length,
+            factors $Z_1 <= Z_2$ and the same start stress $sigma_0 >= 0$ and dwell length,
             $d_c (Z_2) \\/ Z_2 <= d_c (Z_1) \\/ Z_1$.""",
         ),
         text(
@@ -503,27 +513,34 @@ def _follow_up(paper: Context) -> list:
             'D^+ sigma = -E/Z (F(sigma, e) - F(sigma_"ss", e)), quad D^+ e = F(sigma, e)',
             label="eq:hardfloor",
         ),
+        text(
+            "at every instant after the start. At the start the rate of primary creep can be",
+            "infinite. The creep strain of the dwell is positive as soon as it has started.",
+        ),
         n.statement(
             "primary-hardening",
-            """(i) *No primary load.* Let the creep rate be the larger of a primary rate
-            $A sigma^n \\/ e^m$ and a secondary rate $B sigma^k$, with $1 <= k <= n$ and
-            $m >= 0$. The creep rate at every instant after the start is non-decreasing in
-            $Z$. So is the damage of the dwell for the ductility @eq:smde with constant
-            shelves, $n_1 <= 1$ and $m_1 >= 0$.""",
-            """(ii) *With a primary load.* Let the creep rate $F(sigma, e)$ be continuous,
-            positive and non-decreasing in stress from $sigma_"ss"$ on. Let $F(sigma, e)$ and
-            $F(sigma, e) - F(sigma_"ss", e)$ be non-increasing in creep strain. The creep
-            strain and the stress are at every instant non-decreasing in $Z$. So is the
-            damage, if the ductility depends on stress only and does not rise with it. The
-            law of part (i) has these properties for $sigma_"ss" > 0$. So has a rate
-            $a(sigma) \\/ c(e)$ with $a$ and $c$ positive and non-decreasing.""",
+            """(i) *No primary load.* Let the creep rate be the larger of a primary rate $A sigma^n
+            \\/ e^m$ and a secondary rate $B sigma^k$, with $A, B > 0$, $1 <= k <= n$ and $m >= 0$,
+            and let $sigma_0 > 0$. The creep rate at every instant after the start is
+            non-decreasing in $Z$. So is the damage of the dwell for the ductility @eq:smde with
+            constant shelves, $n_1 <= 1$ and $m_1 >= 0$.""",
+            """(ii) *With a primary load.* Let the creep rate $F(sigma, e)$ be non-decreasing in
+            stress at every stress, and for $sigma >= sigma_"ss"$ let it be positive and
+            continuous. Let $F(sigma, e)$ and $F(sigma, e) - F(sigma_"ss", e)$ be
+            non-increasing in creep strain for each $sigma >= sigma_"ss"$. The creep strain
+            and the stress are at every instant non-decreasing in $Z$. So is the damage, if
+            the ductility is a positive and continuous function of stress only that does not
+            rise with it. The law of part (i) has these properties for $sigma_"ss" > 0$. So
+            has a rate $a(sigma) \\/ c(e)$ with $a$ and $c$ continuous and non-decreasing,
+            $a(sigma_"ss") > 0$, and $c(e) > 0$ for $e > epsilon_0$.""",
             """(iii) With a primary load and a ductility that depends on strain rate, the
             damage can fall as $Z$ rises. It does so for the creep rate $sigma^2 \\/ e$ and a
             ductility equal to the creep rate between two constant shelves.""",
         ),
         text(
-            "Parts (i) and (ii) cover the public creep law, whose stress exponents satisfy",
-            "$k <= n$ at every temperature of its table. The reason for part (iii) is that a",
+            "Parts (i) and (ii) cover the public creep law @eq:rccmr, which is the law of part",
+            "(i) with $n = a_3 \\/ a_2$ and $k = a_5$ (A.10). It satisfies $1 <= k <= n$ and",
+            "$m >= 0$ at every temperature of its table. The reason for part (iii) is that a",
             "dwell that stays at a high stress uses up its primary creep fast, at a high",
             "ductility. A dwell with a small $Z$ relaxes at once to the primary stress and then",
             "takes almost the same creep strain slowly, at a low ductility. Secondary creep and",

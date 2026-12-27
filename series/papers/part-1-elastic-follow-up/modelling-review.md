@@ -4,7 +4,7 @@
 
 Topic 1 is elastic follow-up and creep damage per dwell. This file is the record of the modelling review that came before the paper. It was written by Claude, the AI model that produced this work, for the author, who asked for the modelling choices to be reviewed ("you" below is the author, "I" is the AI model). Each of nine modelling questions was checked against public sources, the definitions and statements were audited independently, and the project was revised. The file records what was decided, on what evidence, and what is left.
 
-**Status now (22 December 2026):** all 98 numbered statements are machine-checked by Lean, and all 247 numerical checks pass.
+**Status now (27 December 2026):** all 104 numbered statements are machine-checked by Lean, and all 288 numerical checks pass.
 
 **Status when the review was written:** 54 of 57 statements proved (10 of 28 before the review), with F3, F4 and F5 open.
 

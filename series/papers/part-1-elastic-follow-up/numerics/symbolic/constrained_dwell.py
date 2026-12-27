@@ -3,8 +3,9 @@
 The division of labour in this project: a computer-algebra system (SymPy) carries out the
 manipulations exactly, Lean checks the theorems that are built on them, and floating-point
 numerics puts numbers on the results. This script is the first of the three for
-`lean/Part1/Constraint.lean`. Each step below ends in an assertion that an
-expression simplifies to zero for symbolic exponents; nothing is evaluated in floating point.
+`lean/Part1/Constraint.lean`, as dwell.py is for the dwell without a held mean stress. Each step
+below ends in an assertion that an expression simplifies to zero for symbolic exponents; nothing
+is evaluated in floating point.
 
 Model. Norton creep with coefficient A and exponent n, constant follow-up Z, no primary
 load: d(stress)/dt = -(E/Z) * A * stress^n. Ductility

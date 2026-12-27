@@ -10,7 +10,7 @@ dwell is
 far the stress relaxes. The curve has one maximum, at `worst_relaxation_ratio`, so its peak
 bounds the damage of the dwell whatever the creep coefficient: `damage_bound`.
 
-These are statements F9 to F12 of `lean/Part1/CreepScatter.lean`. The functions
+These are statements F9 to F14 of `lean/Part1/CreepScatter.lean`. The functions
 take the creep exponent n and a `Ductility`; they never take a creep coefficient.
 """
 
@@ -97,6 +97,31 @@ def damage_bound(
         modulus, ductility, start_stress=start_stress, hours=hours, follow_up=follow_up
     )
     return min(on_lower_shelf, peak * reference + strain / ductility.upper_shelf)
+
+
+def longest_useful_dwell(
+    modulus: float,
+    ductility: Ductility,
+    creep_exponent: float,
+    *,
+    start_stress: float,
+    follow_up: float,
+) -> float:
+    """The dwell length in hours below which the master curve gives a smaller bound than the
+    lower shelf does, so that `damage_bound` improves on the lower-shelf estimate.
+
+    The two bounds are equal when the ductility of the rising part of the curve, at the start
+    stress and at the creep rate that spreads the releasable strain evenly over the dwell, is
+    `peak / (1 - lower shelf / upper shelf)` times the lower shelf (statement F14).
+    """
+    peak = master_curve(
+        worst_relaxation_ratio(creep_exponent, ductility), creep_exponent, ductility
+    )
+    needed = peak * ductility.lower_shelf / (1.0 - ductility.lower_shelf / ductility.upper_shelf)
+    rate = (needed * start_stress**ductility.stress_exponent / ductility.coefficient) ** (
+        1.0 / ductility.rate_exponent
+    )
+    return follow_up * start_stress / (modulus * rate)
 
 
 def _stress_integral(x: float, creep_exponent: float, ductility: Ductility) -> float:

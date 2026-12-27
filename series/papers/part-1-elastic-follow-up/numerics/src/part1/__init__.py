@@ -25,7 +25,13 @@ from .constraint import (
     turning_points,
 )
 from .dwell import DwellHistory, simulate_dwell
-from .master_curve import damage_bound, master_curve, reference_damage, worst_relaxation_ratio
+from .master_curve import (
+    damage_bound,
+    longest_useful_dwell,
+    master_curve,
+    reference_damage,
+    worst_relaxation_ratio,
+)
 from .materials import NO_CREEP, CreepLaw, Ductility, Material, effective_modulus
 from .structures import Segment, SeriesBar
 
@@ -45,6 +51,7 @@ __all__ = [
     "damage_bound",
     "effective_modulus",
     "integrate",
+    "longest_useful_dwell",
     "master_curve",
     "monotone_constraint",
     "reference_damage",

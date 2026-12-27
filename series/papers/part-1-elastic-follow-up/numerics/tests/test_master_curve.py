@@ -13,6 +13,7 @@ from part1 import (
     Ductility,
     Material,
     damage_bound,
+    longest_useful_dwell,
     master_curve,
     reference_damage,
     simulate_dwell,
@@ -109,3 +110,18 @@ def test_bound_falls_back_to_the_lower_shelf_for_long_dwells():
     assert long_dwell == pytest.approx(strain / ductility.lower_shelf)
     assert damage_bound(MODULUS, ductility, 8.2, hours=100.0, **conditions) < long_dwell
     assert math.isfinite(damage_bound(MODULUS, POWER_LAW, 8.2, hours=100.0, **conditions))
+
+
+@pytest.mark.parametrize("stress_exponent", [0.0, 1.0])
+def test_the_bound_improves_on_the_lower_shelf_up_to_the_longest_useful_dwell(stress_exponent):
+    ductility = type_316h.ductility(stress_exponent=stress_exponent)
+    conditions = dict(start_stress=300.0, follow_up=3.0)
+    longest = longest_useful_dwell(MODULUS, ductility, 8.2, **conditions)
+    lower_shelf_estimate = 3.0 * 300.0 / MODULUS / ductility.lower_shelf
+
+    def bound(hours):
+        return damage_bound(MODULUS, ductility, 8.2, hours=hours, **conditions)
+
+    assert bound(0.99 * longest) < lower_shelf_estimate * (1 - 1e-6)
+    assert bound(longest) == pytest.approx(lower_shelf_estimate, rel=1e-9)
+    assert bound(1.01 * longest) == pytest.approx(lower_shelf_estimate, rel=1e-12)

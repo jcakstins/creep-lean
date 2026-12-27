@@ -1,10 +1,11 @@
 """Computer algebra for the bands of creep laws, the shelves, the published records and strain
 hardening.
 
-The same division of labour as in constrained_dwell.py: SymPy carries out the manipulations,
-Lean proves the statements built on them (`lean/Part1/ScatterBand.lean`, `ScatterShelves.lean`,
-`Records.lean`, `Constraint.lean` and the files `Hardening*.lean`), and numerics/checks/
-evaluates those at sample values. Each step ends in an assertion for symbolic parameters.
+The same division of labour as in dwell.py and constrained_dwell.py: SymPy carries out the
+manipulations, Lean proves the statements built on them (`lean/Part1/ScatterBand.lean`,
+`ScatterShelves.lean`, `Records.lean`, `Constraint.lean` and the files `Hardening*.lean`), and
+numerics/checks/ evaluates those at sample values. Each step ends in an assertion for symbolic
+parameters.
 
 Run from numerics/:   uv run python symbolic/bands_and_records.py
 """
@@ -90,7 +91,12 @@ step(
     "damage per u = reference damage * B^(1-n1) (b T)^(-n1) exp(n1 u) (1 - B u)^m1",
     same(per_u, reference * curve_integrand),
 )
-step("b T = exp(U) - 1 with U = ln(1 + b T)", is_zero(sp.exp(sp.log(1 + b * T)) - 1 - b * T))
+x_end = sp.symbols("x", positive=True)
+(length,) = sp.solve(sp.Eq(record.subs(t, T), x_end * s0), T)
+step(
+    "the record ends at x times the start stress when b T = exp((1 - x)/B) - 1",
+    is_zero(sp.expand(b * length) - (sp.exp((1 - x_end) / B) - 1)),
+)
 
 # 6. Norton relaxation read as a logarithmic record (R2).
 c = (n - 1) * (E * A / Z) * s0 ** (n - 1)
@@ -169,5 +175,22 @@ primary_rate, secondary_rate = A * s**n / strain**m_, B_ * s**k_
 step(
     "s d/ds log(primary / secondary rate) = n - k",
     is_zero(s * sp.diff(sp.log(primary_rate / secondary_rate), s) - (n - k_)),
+)
+
+# 12. The published RCC-MR law with strain hardening is the law of G11: time is eliminated
+#     between the primary creep curve and its rate, and the primary rate at constant stress falls
+#     below the secondary one at the time t_p.
+a1, a2, a3, a4, a5 = sp.symbols("a_1 a_2 a_3 a_4 a_5", positive=True)
+curve = a1 * t**a2 * s**a3
+primary_law = a2 * a1 ** (1 / a2) * s ** (a3 / a2) / curve ** ((1 - a2) / a2)
+step(
+    "RCC-MR primary creep: rate = a2 a1^(1/a2) stress^(a3/a2) / strain^((1 - a2)/a2)",
+    same(sp.diff(curve, t), primary_law),
+)
+secondary_law = a4 * s**a5
+t_p = (a1 * a2 * s ** (a3 - a5) / a4) ** (1 / (1 - a2))
+step(
+    "RCC-MR at constant stress: primary rate / secondary rate = (t / t_p)^(a2 - 1)",
+    same(sp.diff(curve, t) / secondary_law, (t / t_p) ** (a2 - 1)),
 )
 print("\nall symbolic steps hold")

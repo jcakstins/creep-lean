@@ -28,6 +28,9 @@ _RCC_MR_COEFFICIENTS = {
     575: (1.81e-12, 0.46417, 4.3952, 3.66e-25, 8.2),
 }
 
+# The temperatures in °C for which there is a creep law.
+TEMPERATURES = tuple(_RCC_MR_COEFFICIENTS)
+
 # Round numbers for 316H near 550 °C. Assumed here, not taken from a source.
 YOUNGS_MODULUS = 160e3
 POISSON_RATIO = 0.3
@@ -145,6 +148,13 @@ def secondary_creep_law(temperature: int = 550) -> CreepLaw:
 def secondary_creep_exponent(temperature: int = 550) -> float:
     """The stress exponent n of secondary creep in the RCC-MR law."""
     return _RCC_MR_COEFFICIENTS[temperature][4]
+
+
+def creep_exponents(temperature: int = 550) -> tuple[float, float, float]:
+    """The exponents (n, m, k) of the RCC-MR law with strain hardening, whose creep rate is the
+    larger of A * stress^n / strain^m (primary creep) and B * stress^k (secondary creep)."""
+    _, time_exponent, stress_exponent, _, k = _RCC_MR_COEFFICIENTS[temperature]
+    return stress_exponent / time_exponent, (1.0 - time_exponent) / time_exponent, k
 
 
 def material(temperature: int = 550) -> Material:

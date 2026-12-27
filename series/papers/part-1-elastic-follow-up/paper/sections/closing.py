@@ -87,14 +87,14 @@ def _use(paper: Context) -> list:
             "R5, which was not consulted.",
         ),
         steps(
-            f"""**The bounding creep law.** Before a bounding creep law is chosen for a
-            relaxation dwell, see which case of {n.name("conservative-law")} the ductility
-            model is in. On a shelf, or for a ductility that depends on stress only, it is
-            the fastest law. For a ductility assigned to strain rate in the transition
-            region, the fastest law is bounding only if it leaves the stress at the end of
-            the dwell above $x^* sigma_0$; otherwise the bounding law is the one that
-            relaxes the stress to $x^* sigma_0$, or the slowest of the band. An assessment
-            that samples the creep rate covers this without further action.""",
+            f"""**The bounding creep law.** Before a bounding creep law is chosen for a relaxation
+            dwell, see which case of {n.name("conservative-law")} the ductility model is in. On a
+            shelf, or for a ductility that depends on stress only and does not rise with it, it is
+            the fastest law. For a ductility assigned to strain rate in the transition region, the
+            fastest law is bounding only if it leaves the stress at the end of the dwell above $x^*
+            sigma_0$; otherwise the bounding law is the one that relaxes the stress to $x^*
+            sigma_0$, or the slowest of the band. An assessment that samples the creep rate covers
+            this without further action.""",
             """**A screening bound.** @eq:bound bounds the damage of a dwell before any
             creep data are chosen. It is not tight, and it improves on the lower-shelf
             estimate only for short dwells (@sec:bound).""",
@@ -159,7 +159,8 @@ def _limits(paper: Context) -> list:
             uses. {n.name("primary-hardening")} shows that the follow-up rule can then fail.
             That the effect is below 1 % with the public creep law is computed, not proved
             (@sec:z), as are the values of the critical constraint in @sec:constraint. That
-            a dwell exists is assumed, except for Norton creep.""",
+            a dwell exists is proved for a locally Lipschitz creep law without strain
+            hardening ({n.name("basics")}) and assumed for a law with it.""",
             """**An inconsistency within this series.** Part III finds the cracking of a
             carburised layer insensitive to strain rate. If so, the ductility of the layer
             is not a function of strain rate, case (ii) applies there, and the fastest
