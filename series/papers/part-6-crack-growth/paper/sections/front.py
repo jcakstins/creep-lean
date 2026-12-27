@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from paperkit import Context, opening, sig, text
+import tabard as tb
+from paperkit import Context, sig, text
 
 from facts import facts, span
 
@@ -20,7 +21,13 @@ def section(paper: Context) -> list:
     f = facts(paper)
     crowded = f.tests["against_deepest"]["crowded"]
     return [
-        opening.notice(),
+        tb.note(
+            "**Produced with AI.** Claude, an AI model made by Anthropic, wrote the proofs, the "
+            "code and the text of this paper under the author's direction. A computer program "
+            "checked the proofs. It did not check the assumptions, which are listed under Limits. "
+            "The author has not yet reviewed this draft, and it needs review by a specialist.",
+            kind="warning",
+        ),
         "---",
         text(
             "**Abstract.** Creep cracks in service can grow under stresses that relax, through",

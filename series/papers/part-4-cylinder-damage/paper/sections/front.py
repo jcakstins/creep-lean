@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
+import tabard as tb
 from paperkit import (
     SERIES,
     Context,
     count,
-    opening,
     text,
 )
 
@@ -32,7 +32,13 @@ def section(paper: Context) -> list:
     assert all(statement.proved for statement in statements.values())
     f = facts(paper)
     return [
-        opening.notice(),
+        tb.note(
+            "**Produced with AI.** Claude, an AI model made by Anthropic, wrote the proofs, the "
+            "code and the text of this paper under the author's direction. A computer program "
+            "checked the proofs. It did not check the assumptions, which are listed under Limits. "
+            "The author has not yet reviewed this draft, and it needs review by a specialist.",
+            kind="warning",
+        ),
         "---",
         text(
             "**Abstract.** A pressurised tube with closed ends and a carburised layer on its outer",

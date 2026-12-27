@@ -54,7 +54,7 @@ def section(paper: Context) -> list:
         tables.versions(sources),
         text(
             "**Responsibility.** The author takes full responsibility for the scientific validity",
-            "of this work and for the accuracy of its citations. The draft has not been",
-            "reviewed by anyone else.",
+            "of this work and for the accuracy of its citations once it has been reviewed. This",
+            "draft has not been reviewed by anyone.",
         ),
     ]

@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
+import tabard as tb
 from paperkit import (
     SERIES,
     Context,
-    opening,
     text,
 )
 
@@ -25,7 +25,13 @@ def section(paper: Context) -> list:
     proved = sum(statement.proved for statement in statements.values())
     assert proved == len(statements), "the abstract says that every statement is proved"
     return [
-        opening.notice(),
+        tb.note(
+            "**Produced with AI.** Claude, an AI model made by Anthropic, wrote the proofs, the "
+            "code and the text of this paper under the author's direction. A computer program "
+            "checked the proofs. It did not check the assumptions, which are listed under Limits. "
+            "The author has not yet reviewed this draft, and it needs review by a specialist.",
+            kind="warning",
+        ),
         "---",
         text(
             "**Abstract.** Bars in parallel that share a load and one strain, each with its own",
