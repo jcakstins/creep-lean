@@ -74,6 +74,7 @@ QUICK = (
     (*RUFF, "check", "."),
     (*RUFF, "format", "--check", "."),
     (sys.executable, "tools/papers.py", "check"),
+    (sys.executable, "tools/wording.py"),
     (sys.executable, "tools/links.py"),
     (sys.executable, "tools/reviews.py"),
 )

@@ -21,6 +21,7 @@ import kernels
 import links
 import reviews
 import statements
+import wording
 from papers import ROOT, Paper, raw_formula
 
 HAS_LEAN = shutil.which("lake") is not None
@@ -283,6 +284,40 @@ class Printed(unittest.TestCase):
 
     def test_formulas_that_were_drawn(self):
         self.assertIsNone(raw_formula("the stress σ₀ and (Y_s/Y − 1)/φ₂ + 1"))
+
+
+class Wording(unittest.TestCase):
+    """Two list items were cut in the wrong place in Part VI, and four sentences of the series had
+    lost a space at the end of a line."""
+
+    def found(self, text: str) -> list[str]:
+        return list(wording.problems("file.py", text))
+
+    def test_a_field_without_its_f(self):
+        for text in ('text("Do not mix them ({n.name(1)}).")', 'text("""a\nb {row[0]:.1f} c""")'):
+            with self.subTest(text=text):
+                self.assertIn("printed as it stands", self.found(text)[0])
+
+    def test_words_that_run_together(self):
+        for text in (
+            '(\n    "depends on its"\n    "stress alone"\n)',
+            '(\n    "it is at least"\n    f"{sig(x)} %"\n)',
+            '(\n    f"of {x}"\n    "mm"\n)',
+            '(\n    f"of {x} mm"\n    f"and {y} mm"\n)',
+        ):
+            with self.subTest(text=text):
+                self.assertIn("file.py:3: no space", "".join(self.found(text)))
+
+    def test_sound_strings(self):
+        for text in (
+            '(\n    "depends on its "\n    f"{x} alone"\n)',
+            'text(\n    "one sentence.",\n    "another one",\n)',
+            '(\n    "first line\\n"\n    r"$\\sigma$ again"\n)',
+            r'text("$x_{i,j} = {const.}$ and $a_{n} (t)$", "{" "}")',
+            "f\"{n.name(1)} and {f'{x}'}\"",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(self.found(text), [])
 
 
 class Hooks(unittest.TestCase):
