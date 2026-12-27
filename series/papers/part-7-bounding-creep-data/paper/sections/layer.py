@@ -1,8 +1,7 @@
-"""Section 9: from which share of the area a carburised layer matters, in a wall and in a tube."""
+"""Section 10: from which share of the area a carburised layer matters, in a wall and in a tube."""
 
 from __future__ import annotations
 
-import numpy as np
 import tabard as tb
 from paperkit import Context, bullets, closing, proof, sig, text
 
@@ -17,13 +16,15 @@ from facts import (
     FLANK,
     STRAIGHT,
     facts,
+    over,
     percent,
+    span,
     thousands,
 )
-from part7.carburised import BULK_YIELD, LAYER, LAYER_SLOWER, amplification
+from part7.carburised import EXPONENT, LAYER, LAYER_SLOWER, amplification
 from tube import DEPTHS, SITES, area_share
 
-OVER_YIELD = "largest stress in creep over the yield stress"
+DWELL_STARTS = "stress of the layer at the start of the first and the last dwell"
 
 
 def span_of(bars: list[dict]) -> str:
@@ -44,6 +45,9 @@ def finer(meshes: list[dict], site: str) -> float:
     return last / middle - 1
 
 
+PLASTIC = "plastic strain, %"
+
+
 def section(paper: Context) -> list:
     n = paper.numbered
     f = facts(paper)
@@ -58,12 +62,20 @@ def section(paper: Context) -> list:
     centre, reach, _ = SITES[FLANK]
     plain = f.cases["nothing"]
     shares = {tube: 100 * area_share(LAYER, tube) for tube in ("pipe", "branch")}
-    meshes, checked = f.tube_meshes, f.tube_runs["calculix"]
-    highest = max(row[OVER_YIELD] for row in f.cases.values())
+    meshes, first_loading = f.tube_meshes, f.tube_runs["calculix"]["plastic strain"]
     theirs, bounds = f.tube_by_calculix, f.tube_bounds
-    needs = {
-        site: np.ceil(f.best_tube_bound(site)["least yield stress of the metal"]) for site in bounds
-    }
+    once_tube, five = f.dwells(1.0, 1), f.dwells(1.0, 5)
+    harder_once, harder = f.dwells(1.3, 1), f.dwells(1.3, 5)
+    loaded, relaxed = (
+        f.tube_runs["properties"]["all four"][f"stress at the {when}"][EDGE]
+        for when in ("start", "end")
+    )
+    heat = {(where, row["thermal stress"]): row for where, row in f.heated_rows(25)}
+    once = {(where, row["thermal stress"]): row for where, row in f.heated_rows(1)}
+    hot = heat["the layer", 100]["middle run"] / heat["the layer", 0]["middle run"]
+    apart = max(abs(row["middle run"] / once[key]["middle run"] - 1) for key, row in heat.items())
+    first_start, last_start = heat["the layer", 100][DWELL_STARTS]
+    heated_excess = [over(row) for row in heat.values() if row["worst material found"] > 1e-3]
     start = {case: row["stress at the start"][FLANK] for case, row in f.cases.items()}
     critical, harmless, first = f.critical_depth, f.harmless_depth, f.depths[0]
     ductility, all_four = f.tube_times("ductility", FLANK), f.tube_times("all four", FLANK)
@@ -208,8 +220,9 @@ def section(paper: Context) -> list:
             "of the branch. The pressure is that of service, 16.8 MPa inside less 3.9 MPa outside,",
             f"for 250 000 hours at 550 °C. The mesh has {thousands(plain['elements'])} quadratic",
             f"elements and {thousands(plain['unknown displacements'])} unknown displacements. The",
-            "metal yields at 131 MPa and the layer at 400 MPa, without",
-            "hardening.",
+            "metal yields at 131 MPa and the layer at 400 MPa, without hardening. The pressure",
+            "comes on in 10 hours. *The layer is there before the pressure*, as in a",
+            "pre-carburised part. In service it forms under load, which @sec:limits discusses.",
         ),
         tb.figure(
             schematic.thin_tube(f.tube_shape, centre, reach),
@@ -279,8 +292,7 @@ def section(paper: Context) -> list:
         ),
         text(
             "All these values are small. Steady pressure alone does not crack this tube within",
-            "250 000 hours if the creep rates are the usual ones. Thermal stress, repeated",
-            "start-ups and the residual stress of welds are not in this model.",
+            "250 000 hours if the creep rates are the usual ones.",
         ),
         "### Every creep rate in the band {#sec:tube-bounds}",
         text(
@@ -294,15 +306,102 @@ def section(paper: Context) -> list:
         ),
         tables.tube_bounds(f),
         text(
-            "**The proved bound is of no use for this tube.** It is far above the worst material",
-            "found, and it holds only for a metal that is stronger than this one: it needs a yield",
-            f"stress of {needs[FLANK]:.0f} MPa for the flank and of {needs[EDGE]:.0f} MPa for the",
-            f"edge of the bores, and the metal has {BULK_YIELD:.0f} MPa. There are two reasons.",
-            "The damage is small, while the trial must first pay for the plastic strain of its",
-            "start. And the correction that makes a trial good, the backward run, raises its",
-            "stress above the yield stress. The next step is a search for the best trial that",
-            "stays below it. For the wall and the steam pipe, which start from the elastic stress,",
-            "the bound is far closer (@sec:wall and @sec:bounds).",
+            "**The bound settles it.** It is below 1 in both places, by proof. So under the steady",
+            "pressure *no* material in the band uses up the mean ductility of either place in this",
+            "tube model, not even one whose layer creeps at any rate within that factor of nearly",
+            f"{f.layer_width}, from point to point and in time. This holds for the mean over each",
+            "place, not for the worst point in it, and at the least ductility of @tbl:wall-data.",
+            f"The bound is {sig(bounds[FLANK]['bound'], 2)} at the",
+            f"flank and {sig(bounds[EDGE]['bound'], 2)} at the edge of the bores. The search",
+            "matters here. The first trial, from the backward run, gives",
+            f"{sig(bounds[FLANK]['bound of the recipe'], 2)} and",
+            f"{sig(bounds[EDGE]['bound of the recipe'], 2)}.",
+        ),
+        text(
+            "The bound is still",
+            f"{sig(bounds[FLANK]['bound'] / bounds[FLANK]['worst material found'], 2)} and",
+            f"{sig(bounds[EDGE]['bound'] / bounds[EDGE]['worst material found'], 2)} times the",
+            "worst material found. The damage is small, and a bound that starts from an energy is",
+            "loose for small damage (@fig:damage). For a decision this does no harm: what counts",
+            "is whether the bound is below the limit.",
+        ),
+        "### Thermal stress in the wall with a layer {#sec:heated}",
+        text(
+            "Take the wall of @fig:wall (a) once more, 3 mm thick with a layer of 0.25 mm, kept",
+            "straight, under a tension of 100 MPa. Add a temperature difference between the",
+            "faces. In a wall without a layer it gives a stress that goes on a straight line from",
+            "$sigma_T$ at the face with the layer to $-sigma_T$ at the other. If we take an",
+            "expansion of $18 dot 10^(-6)$ per °C, 50 MPa in the wall of a tube is a difference of",
+            "about 25 °C. Both metals yield as in the tube of @sec:boiler. The time is 250 000",
+            "hours, in one dwell or in 25 with a shut-down after each.",
+        ),
+        tb.figure(
+            figures.heated_wall(f),
+            caption=(
+                "Mean creep damage after 250 000 hours at 550 °C in a wall of 3 mm with a layer of "
+                "0.25 mm on one face, kept straight under a mean stress of 100 MPa, against the "
+                "elastic thermal stress $sigma_T$ at the face with the layer (tension positive). "
+                "Lines: one dwell. Circles: 25 dwells of 10 000 hours. (a) The layer. (b) The last "
+                "0.5 mm at the far face. Values below the frame are not shown."
+            ),
+            label="fig:heated",
+        ),
+        text(
+            "*Tension at the layer.* With the usual creep rates 50 MPa raise the damage of the",
+            f"layer from {sig(heat['the layer', 0]['middle run'], 2)} to",
+            f"{sig(heat['the layer', 50]['middle run'], 2)}, and 100 MPa to",
+            f"{sig(heat['the layer', 100]['middle run'], 2)}. This is a large effect of a stress",
+            "that no load needs. But a *load* of 100 MPa more would double the mean stress, and",
+            f"the metal would creep {sig(2**EXPONENT, 2)} times as fast. The locked-in stress",
+            f"raises the damage {sig(hot, 2)} times, because creep uses it up",
+            f"({n.name('locked-in')}).",
+        ),
+        text(
+            "*Compression at the layer* protects it. The damage moves to the far face, where",
+            f"50 MPa raise it from {sig(heat['the far face', 0]['middle run'], 2)} to",
+            f"{sig(heat['the far face', -50]['middle run'], 2)}. In a boiler the hot gas is",
+            "outside. In steady running the layer is therefore on the side that is pushed, and",
+            "the bore is pulled. The sign turns round when the gas cools faster than the metal,",
+            "but only for a short time.",
+        ),
+        text(
+            "*The shut-downs do not count here.* With 25 dwells the damage is the same as in one",
+            f"dwell of the same total time, to within {sig(100 * apart, 1)} %. A shut-down that",
+            "stays elastic takes the stresses away and the next start brings them back as they",
+            "were. The stress of the layer is",
+            f"{first_start:.0f} MPa at the start of the first dwell and {last_start:.0f} MPa at",
+            "that of the last, for 100 MPa of thermal stress. It is not restored. Shut-downs",
+            "count when the metal yields in them, as in @tbl:plate and in Part V.",
+        ),
+        text(
+            f"*The bound.* Where the damage is above 0.001, it is {span(heated_excess)} % above",
+            "a material that exists, although the layer creeps at any rate within its wide band.",
+        ),
+        "### Shut-downs of the tube {#sec:shut-downs}",
+        text(
+            "The same holds for the tube in three dimensions. @tbl:tube-dwells compares one dwell",
+            "with five of the same total time, at the pressure of service and at 1.3 times that",
+            "pressure. At the pressure of service the metal at the edge of the bores yields at",
+            "the first start-up only, and the damage of five dwells is that of one to within",
+            f"{100 * abs(five['damage'][EDGE] / once_tube['damage'][EDGE] - 1):.2f} %.",
+        ),
+        tables.tube_dwells(f),
+        text(
+            "At 1.3 times the pressure the metal at the bores yields in every cycle, backwards",
+            "when the pressure goes and forwards when it returns. Five dwells do",
+            f"{sig(harder[PLASTIC][EDGE] / harder_once[PLASTIC][EDGE], 2)} times the plastic",
+            "strain of one, but still only",
+            f"{sig(harder['damage'][EDGE] / harder_once['damage'][EDGE], 4)} times the creep",
+            "damage. A start-up can only bring back the stress that the last dwell has relaxed,",
+            "and pressure lets little relax: at the pressure of service the stress there falls",
+            f"from {loaded:.0f} to {relaxed:.0f} MPa in the whole life. The plastic strain of the",
+            "cycles counts for *fatigue*, which has to be added and is not computed here.",
+        ),
+        text(
+            "What does count is the size of the pressure. With 30 % more, the layer at the flank",
+            f"takes {sig(harder_once['damage'][FLANK] / once_tube['damage'][FLANK], 2)} times the",
+            "damage and the metal at the bores, which is held at its yield stress, only",
+            f"{sig(harder_once['damage'][EDGE] / once_tube['damage'][EDGE], 2)} times.",
         ),
         "### Checks",
         text(
@@ -315,15 +414,14 @@ def section(paper: Context) -> list:
             f"{100 * finer(meshes, EDGE):.1f} %.",
         ),
         text(
-            "**Yield.** The model lets the metal yield while the pressure comes on, and not later.",
-            "This is right if creep does not raise the stress above the yield stress again. In the",
-            f"runs of @tbl:one-at-a-time it goes at most {100 * (highest - 1):.1f} % above it, and",
-            f"with all four changes {100 * (f.cases['all four'][OVER_YIELD] - 1):.2f} %.",
+            "**Time steps.** With twice the steps while the pressure comes on, or four times the",
+            "steps of the dwell, no damage changes by more than 0.01 % (coarse mesh).",
         ),
         text(
             "**CalculiX.** The plastic strain of the first loading at the edge of the bores is",
-            f"{sig(checked['plastic strain']['here'], 3)} % by our solver and",
-            f"{sig(checked['plastic strain']['by CalculiX'], 3)} % by CalculiX. For the same",
+            f"{sig(first_loading['here'], 3)} % by our solver and",
+            f"{sig(first_loading['by CalculiX'], 3)} % by CalculiX. Over the whole tube the two",
+            f"differ by {sig(100 * first_loading['difference over the solid'], 1)} %. For the same",
             "materials without yield, with the error of its time steps removed as in",
             f"@sec:calculix, CalculiX gives a damage of {sig(theirs[FLANK], 3)} for the layer at",
             f"the flank and {sig(theirs[EDGE], 3)} for the metal at the edge of the bores. Our",

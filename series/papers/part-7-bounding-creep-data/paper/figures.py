@@ -11,6 +11,7 @@ from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
 from paperkit import Context
 
 import drawing
+import schematic
 from drawing import AMBER, BLUE, CUT, GREEN, GREY, INK, SMALL, THIN, figure, write
 from facts import (
     AT_CORNER,
@@ -266,6 +267,67 @@ def relaxation(results: dict) -> Figure:
     panels[0].set_ylabel("stress, MPa", fontsize=SMALL + 0.5)
     for panel in panels[1:]:
         panel.tick_params(labelleft=False)
+    return fig
+
+
+def one_dwell(f: Facts) -> Figure:
+    """What the scatter in creep does in one dwell, for three supports."""
+    fig, (drawn, strain, spread) = figure(0.36, (0.95, 1.0, 1.0))
+    schematic.supports(drawn)
+    found = f.results["real loads"]["one dwell"]
+    colors = {"dead load": AMBER, "Z = 3": GREEN, "Z = 1": BLUE}
+    words = {"dead load": "dead load", "Z = 3": "$Z = 3$", "Z = 1": "$Z = 1$"}
+    apart = {"dead load": 0, "Z = 3": 0.12, "Z = 1": -0.08}
+    hours, stress = np.array(found["hours"]) / 1000, found["stress at the start"]
+    for name, color in colors.items():
+        slow, middle, fast = found["creep strain at 200 MPa, %"][name]
+        strain.fill_between(hours, slow, fast, color=color, alpha=0.18, linewidth=0)
+        strain.plot(hours, middle, color=color, linewidth=1.6)
+        write(strain, 10.2, middle[-1], words[name], ha="left")
+        ratio = found["fast over slow"][name]
+        spread.plot(stress, ratio, color=color, linewidth=1.6)
+        write(spread, 306, ratio[-1] + apart[name], words[name], ha="left")
+    _axes(strain, "(b) Creep strain, %", "time in the dwell, 1000 h")
+    strain.set_xlim(0, 12.8)
+    strain.set_ylim(0, None)
+    _plain_ticks(strain.xaxis, (0, 5, 10))
+    _axes(spread, "(c) Fastest over slowest", "stress at the start, MPa")
+    spread.set_xlim(100, 362)
+    spread.set_ylim(1, 4.3)
+    _plain_ticks(spread.xaxis, (100, 200, 300))
+    return fig
+
+
+def heated_wall(f: Facts) -> Figure:
+    """The creep damage in the carburised wall against the thermal stress."""
+    fig, panels = figure(0.48, (1.0, 1.0))
+    curves = (
+        ("bound", {"color": INK, "linewidth": 1.8}, "bound"),
+        ("worst material found", {"color": AMBER, "linewidth": 1.5}, "worst material found"),
+        (
+            "middle run",
+            {"color": GREY, "linewidth": 1.3, "linestyle": (0, (4, 2.5))},
+            "usual rates",
+        ),
+    )
+    for panel, where, title in zip(
+        panels, ("the layer", "the far face"), ("(a) Layer", "(b) Far face"), strict=True
+    ):
+        for key, style, _ in curves:
+            for dwells in (1, 25):
+                rows = [row for part, row in f.heated_rows(dwells) if part == where]
+                at = [row["thermal stress"] for row in rows]
+                look = style if dwells == 1 else {"color": style["color"], "ls": "", "marker": "o"}
+                panel.plot(at, [row[key] for row in rows], **look, **(RING if dwells > 1 else {}))
+        _axes(panel, title, "thermal stress at the face with the layer, MPa")
+        panel.set_yscale("log")
+        panel.yaxis.set_minor_locator(NullLocator())
+        panel.set_ylim(1e-5, 2)
+        _plain_ticks(panel.xaxis, (-100, -50, 0, 50, 100))
+    panels[0].set_ylabel("mean creep damage", fontsize=SMALL + 0.5)
+    lines = [Line2D([], [], **style, label=label) for _, style, label in curves]
+    lines.append(Line2D([], [], color=GREY, ls="", marker="o", label="25 dwells", **RING))
+    panels[0].legend(handles=lines, fontsize=SMALL, frameon=False, loc="lower right")
     return fig
 
 

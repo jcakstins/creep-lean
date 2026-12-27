@@ -1,4 +1,4 @@
-"""Section 8: what the theorems add to the R5 procedure and to the earlier parts of the series."""
+"""Section 9: what the theorems add to the R5 procedure and to the earlier parts of the series."""
 
 from __future__ import annotations
 
@@ -35,7 +35,8 @@ def section(paper: Context) -> list:
             "where the elastic follow-up factor $Z >= 1$ stands for the rest of the structure:",
             "with $Z = 1$ the point is held at a fixed strain, and with a large $Z$ its stress",
             "hardly falls. The creep damage of the dwell is @eq:omega, taken along this path, and",
-            "it is added over the cycles together with the fatigue damage.",
+            "it is added over the cycles together with the fatigue damage. @sec:loads bounds this",
+            "path without the factor $Z$.",
         ),
         text(
             "Three data go in: the creep law, the ductility and the factor $Z$. The ductility has",
@@ -181,10 +182,8 @@ def section(paper: Context) -> list:
             "limited by the band, so the lowest ductility over the possible stress states must be "
             "used. Part IV shows that at a free surface these states are fixed by the boundary, "
             "and there this costs little.",
-            f"**Plastic strain that reverses, and fatigue.** {n.name('yield')} covers the plastic "
-            "strain of a first loading, and of a cycle in which the trial stays inside the yield "
-            "surface. A yield surface that moves with every reversal, as in Part V, is not "
-            "covered.",
+            f"**Fatigue.** {n.name('yield')} covers plastic strain in every cycle, and the creep "
+            "damage of every dwell. The fatigue damage of the cycles must be added as before.",
             "**Cracks.** Damage of one is taken as the start of a crack. The growth of the crack "
             "is the subject of Part VI.",
             "**The band of the layer.** Its lower edge is an assumption. It matters little: the "

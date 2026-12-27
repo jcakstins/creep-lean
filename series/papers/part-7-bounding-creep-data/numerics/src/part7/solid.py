@@ -11,21 +11,18 @@ from dataclasses import dataclass
 from functools import cached_property
 
 import numpy as np
+import pymetis
 from scipy.sparse import csr_matrix
 from scipy.sparse.linalg import SuperLU, splu
 
 from .materials import Band
 from .one_run import Flow, OneRun
+from .yielding import Metal
 
 UNIT = np.array([1.0, 1, 1, 0, 0, 0])
 DEVIATOR = np.eye(6) - np.outer(UNIT, UNIT) / 3
 EDGES = ((0, 1), (1, 2), (2, 0), (0, 3), (1, 3), (2, 3))
 """The corners that each mid-side node of a quadratic tetrahedron lies between, as in CalculiX."""
-
-YIELD_ERROR = 1e-3
-"""How far a stress may lie from the yield surface, as a share of the yield stress."""
-
-MOST_CORRECTIONS = 500
 
 
 def _places(nodes_of_cell: int) -> np.ndarray:
@@ -48,6 +45,15 @@ def _slopes(nodes_of_cell: int) -> np.ndarray:
         middle = [4 * (place[a] * corner[b] + place[b] * corner[a]) for a, b in EDGES]
         slopes.append([*((4 * place - 1)[:, None] * corner), *middle])
     return np.array(slopes)
+
+
+def _order(stiff: csr_matrix) -> np.ndarray:
+    """The order in which METIS eliminates the unknowns of a stiffness matrix."""
+    links = stiff.copy()
+    links.setdiag(0)
+    links.eliminate_zeros()
+    graph = pymetis.CSRAdjacency(links.indptr, links.indices)
+    return np.array(pymetis.nested_dissection(graph)[0])
 
 
 @dataclass(frozen=True)
@@ -132,15 +138,19 @@ class Solid:
         return ((1 + nu) * stress - nu * (stress @ UNIT[:, None]) * UNIT) / modulus
 
     @cached_property
-    def _factors(self) -> SuperLU:
+    def _factors(self) -> tuple[np.ndarray, SuperLU]:
+        """The stiffness matrix as triangular factors, and the order of its rows in them. METIS
+        orders them so that the factors have few entries; the order does not change the answer."""
         size = self.volume.size
         blocks = self.hooke(np.broadcast_to(np.eye(6)[:, None], (6, size, 6))).swapaxes(0, 1)
         entries = (self.volume[:, None, None] * blocks).ravel()
         rows = np.repeat(np.arange(6 * size), 6)
         columns = (6 * np.arange(size)[:, None, None] + np.tile(np.arange(6), (6, 1))).ravel()
         hooke = csr_matrix((entries, (rows, columns)))
-        stiff = (self.strain.T @ hooke @ self.strain).tocsc()
-        return splu(stiff, permc_spec="MMD_AT_PLUS_A", options={"SymmetricMode": True})
+        stiff = (self.strain.T @ hooke @ self.strain).tocsr()
+        order = _order(stiff)
+        ordered = stiff[order][:, order].tocsc()
+        return order, splu(ordered, permc_spec="NATURAL", options={"SymmetricMode": True})
 
     def forces(self, stress: np.ndarray) -> np.ndarray:
         """The loads that the stresses at all points balance. A first axis, for example time, stays
@@ -152,7 +162,10 @@ class Solid:
 
     def displacements(self, load: np.ndarray) -> np.ndarray:
         """The elastic displacements under these loads."""
-        return self._factors.solve(np.atleast_2d(load).T).T.reshape(load.shape)
+        order, factors = self._factors
+        moved = np.empty(load.shape)
+        moved[..., order] = factors.solve(np.atleast_2d(load)[:, order].T).T.reshape(load.shape)
+        return moved
 
     def stress(self, displacements: np.ndarray, creep: np.ndarray | float = 0.0) -> np.ndarray:
         """The stress at each point from the displacements and the creep strains."""
@@ -163,32 +176,6 @@ class Solid:
     def relax(self, creep: np.ndarray) -> np.ndarray:
         """The stresses that creep strains leave without load."""
         return self.stress(self.displacements(self.forces(self.hooke(creep))), creep)
-
-    def plastic(self, stress: np.ndarray, yields: float | np.ndarray, parts: int = 8) -> np.ndarray:
-        """The plastic strain after the load has grown to its full size in `parts` equal steps, when
-        its elastic stress is `stress` and each point yields at the von Mises stress `yields` and
-        does not harden. This is Prandtl and Reuss's law by backward Euler.
-
-        In each step the plastic strain makes the elastic energy plus the plastic work least. The
-        iteration goes down that energy with 1.6 times the longest step that never overshoots, twice
-        that length being the limit, so it ends unless the load is more than the solid can carry."""
-        modulus, nu = self._elastic
-        soft, limit = 1.6 * (1 + nu) / modulus, np.sqrt(2 / 3) * self._at_all_points(yields)
-        strain = np.zeros_like(stress)
-        for share in np.arange(1, parts + 1) / parts:
-            before = strain
-            for _ in range(MOST_CORRECTIONS):
-                pushed = (share * stress + self.relax(strain)) @ DEVIATOR + (strain - before) / soft
-                size = np.maximum(np.linalg.norm(pushed, axis=1, keepdims=True), 1e-300)
-                last, strain = strain, before + soft * np.maximum(1 - limit / size, 0) * pushed
-                if np.all(np.abs(strain - last) <= YIELD_ERROR * soft * limit):
-                    break
-            else:
-                raise ValueError("the load is more than the solid can carry")
-        return strain
-
-    def _at_all_points(self, value: float | np.ndarray) -> np.ndarray:
-        return np.broadcast_to(value, self.volume.shape)[:, None]
 
     def mean_strain(self, where: np.ndarray, along: np.ndarray) -> np.ndarray:
         """The displacements that make up the mean strain with the weights `where`, one for each
@@ -210,24 +197,33 @@ class Solid:
         *,
         direction: np.ndarray | None = None,
         harm: np.ndarray | None = None,
-        yields: float | np.ndarray = np.inf,
+        metal: Metal | None = None,
+        mismatch: np.ndarray | None = None,
     ) -> OneRun:
-        """The question for any von Mises material in the band under a steady load: the displacement
-        `direction @ u`, or the creep damage with `harm` for each point. With `yields` the runs
-        start from the plastic strain that the load leaves in a metal with this yield stress."""
+        """The question for any von Mises material in the band: the displacement `direction @ u`, or
+        the creep damage with `harm` for each point. The `load` is one for all times or one for
+        each. `mismatch` is the strain that each point would take on its own at each time, such as a
+        thermal strain or one that leaves a residual stress."""
         direction = np.zeros(len(self.free)) if direction is None else direction
         moved = self.displacements(load)
-        elastic = self.stress(moved)
+        elastic = np.broadcast_to(self.stress(moved), (len(times), self.volume.size, 6))
+        unit = self.stress(self.displacements(direction))
+        value = float(direction @ np.atleast_2d(moved)[-1])
+        if mismatch is not None:
+            elastic = elastic + self.relax(mismatch)
+            value += float(np.sum(self.volume[:, None] * unit * mismatch[-1]))
+        modulus, nu = self._elastic
         return OneRun(
             flow=Flow(band, DEVIATOR, np.sqrt(1.5)),
             weight=self.volume,
             relax=self.relax,
-            elastic=np.broadcast_to(elastic, (len(times), *elastic.shape)),
+            elastic=elastic,
             times=times,
-            unit=self.stress(self.displacements(direction)),
-            elastic_value=float(direction @ moved),
+            unit=unit,
+            elastic_value=value,
             harm=np.zeros(self.volume.size) if harm is None else harm,
-            start=self.plastic(elastic, yields),
+            stiffness=(modulus / (1 + nu))[:, 0],
+            metal=metal,
         )
 
     def mean(self, where: np.ndarray) -> np.ndarray:

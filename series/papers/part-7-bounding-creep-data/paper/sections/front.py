@@ -3,16 +3,16 @@
 from __future__ import annotations
 
 import tabard as tb
-from paperkit import SERIES, Context, text
+from paperkit import SERIES, Context, sig, text
 
-from facts import BENDS, STRAIGHT, facts, percent, span
+from facts import BENDS, FLANK, STRAIGHT, facts, percent, span
 
 TITLE = "When is bounding creep data safe?"
 SUBTITLE = (
     "Bounds on the creep strain and the creep damage of every material in a scatter band, proved "
     "for any body and any finite element model, with an application to carburised Type 316H steel"
 )
-DATE = "26 December 2026"
+DATE = "27 December 2026"
 AUTHORS = "**Janis Cakstins**"
 STATUS = (
     f"Part VII of the series *{SERIES}*. Draft of {DATE}. Not peer reviewed and not "
@@ -46,13 +46,16 @@ def section(paper: Context) -> list:
             "displacement, a mean strain or the mean creep damage of a region for every material",
             "in the band, in any finite element model with small strains, linear elasticity and",
             "von Mises creep. We derive it from equilibrium by the weak form, for a body without a",
-            "mesh, put creep damage into a weak form of its own, and show that the bound also",
-            "covers metal that yields. All theorems are proved in Lean. The bound is computed for",
-            "a section, a plate with a hole and a steam pipe with a branch, checked with the",
-            "finite element program CalculiX, and the error of the mesh is measured. For a boiler",
-            "tube whose metal yields it is still too loose to be of use. The band itself is",
-            "compared with published tests of tubes and of relaxation. As an application",
-            "we take a carburised layer on Type 316H steel whose creep rate is known from one test",
+            "mesh, and put creep damage into a weak form of its own. The bound also covers real",
+            "loads: start-ups and shut-downs, thermal stress, an unknown residual stress, and",
+            "metal that yields and hardens in every cycle. A stress that no load balances can",
+            "only spend the elastic energy that it stores, whatever the creep law, so scatter in",
+            "creep matters much less for it. All theorems are proved in Lean. The bound is",
+            "computed for a section, a plate with a hole, a steam pipe and a boiler tube with",
+            "branches, checked with the finite element program CalculiX, and the error of the mesh",
+            "is measured. The band itself is compared with published tests of tubes and of",
+            "relaxation. As an application we take a carburised layer on Type 316H steel whose",
+            "creep rate is known from one test",
             f"only, and leave this rate open by a factor of nearly {f.layer_width}. In a wall that",
             f"can bend, the usual estimate with the fastest data then falls {span(f.wall_missed)}",
             "% short of a material in the band. The bound is at most",
@@ -60,7 +63,10 @@ def section(paper: Context) -> list:
             "of the area such a layer matters. By a rule that we prove, and published tests of",
             "carburised bars, it changes the creep of the metal below by 10 % once it takes",
             f"between {low:.1f} and {high:.1f} % of the area. The layer itself, which breaks at a",
-            "smaller strain, is damaged more than plain metal at any small share.",
+            "smaller strain, is damaged more than plain metal at any small share. In a boiler tube",
+            "with branches under steady pressure the bound on the mean creep damage of the layer,",
+            f"where its stress is highest, is {sig(f.tube_bounds[FLANK]['bound'], 2)} after",
+            "250 000 hours, for every creep rate in the band.",
         ),
         text(
             "**Keywords:** creep; scatter; bounds; finite elements; creep damage; ductility",

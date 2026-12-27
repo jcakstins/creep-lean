@@ -19,10 +19,12 @@ from scipy.optimize import brentq
 from part7.carburised import (
     BULK_DUCTILITY,
     BULK_MODULUS,
+    EXPONENT,
     LAYER,
     LAYER_DUCTILITY,
     OPEN,
     SCATTER,
+    STRESS,
     Wall,
     homogeneous_rate,
 )
@@ -37,6 +39,7 @@ from part7.held_bar import (
 from part7.materials import Band
 from part7.one_run import OneRun, on_section
 from part7.runs import history, worst_material
+from part7.service import dwell_creep, service
 from part7.solid import hoop_strain, plate_with_hole
 from part7.structure import Structure, bars, fixed_axis_beam, section, tube
 from part7.tube_tests import (
@@ -48,6 +51,7 @@ from part7.tube_tests import (
     Tubes,
 )
 from part7.tubes import CreepBand, among, bore_strain, bore_stress, fit_band, fit_band_to_tubes
+from part7.yielding import Metal
 
 TARGET = Path(__file__).resolve().parent / "results.json"
 RADIUS = np.linspace(1.05, 1.95, 10)
@@ -321,7 +325,7 @@ def crept(share: float, support: str, hours: float, layer: str = "all") -> tuple
     alone = hours * homogeneous_rate(200.0)
     parts = wall.depth > 5 / 6 * wall.thickness, wall.in_layer
     questions = [wall.damage(1.0 * part, times) for part in parts]
-    creep = questions[0].forward(np.ones((len(times) - 1, len(wall.depth))))
+    creep = questions[0].forward(np.ones((len(times) - 1, len(wall.depth)))).creep
     ductility = (BULK_DUCTILITY, LAYER_DUCTILITY)
     far, layer = (q.value(creep) * d / alone for q, d in zip(questions, ductility, strict=True))
     return far, layer
@@ -383,6 +387,107 @@ def carburised_wall(pool: Executor) -> dict:
         "worst": worst_wall(),
         "by area share": by_area_share(),
         "slow layers over fast metal, far face": slow_layers(),
+    }
+
+
+DWELL = 10000.0
+"""Hours between two shut-downs of the boilers, as the thesis gives them."""
+
+
+def one_dwell() -> dict:
+    """The creep strain of one dwell of a bar of the metal, held by structures of several stiffness,
+    for the slowest and the fastest metal in the band."""
+
+    def strain(stress: float, hours: np.ndarray, follow_up: float, speed: float) -> np.ndarray:
+        rate = speed * homogeneous_rate(stress)
+        law = {"exponent": EXPONENT, "modulus": BULK_MODULUS}
+        return dwell_creep(stress, hours, rate, follow_up=follow_up, **law)
+
+    hours, stresses = DWELL * np.linspace(0, 1, 61) ** 2, np.linspace(100, 300, 41)
+    follow_ups = {"dead load": np.inf, "Z = 3": 3.0, "Z = 1": 1.0}
+    ends = {
+        name: [np.array([strain(s, DWELL, z, f) for s in stresses]) for f in (1 / SCATTER, SCATTER)]
+        for name, z in follow_ups.items()
+    }
+    return {
+        "hours": hours,
+        "creep strain at 200 MPa, %": {
+            name: [100 * strain(200.0, hours, z, speed) for speed in (1 / SCATTER, 1, SCATTER)]
+            for name, z in follow_ups.items()
+        },
+        "stress at the start": stresses,
+        "fast over slow": {name: fast / slow for name, (slow, fast) in ends.items()},
+    }
+
+
+def heated_row(thermal: float, dwells: int, where: str) -> dict:
+    """The mean creep damage in a part of the carburised wall that is pulled and heated from one
+    side, in one long dwell or in several, over the same time."""
+    wall = Wall(100.0, straight=True)
+    hours, share = service(dwells, 250000 / dwells, steps=(12, 30 if dwells == 1 else 10))
+    one = wall.damage(WALL_PARTS[where](wall), hours, share=share, thermal=thermal, yields=True)
+    middle, fast = one.run(1.0), one.run(one.flow.band.factor)
+    start = one.elastic + one.relax(middle.creep + middle.plastic)
+    stress = STRESS * start[..., 0] * np.sqrt(wall.stiffness) @ (wall.share * wall.in_layer)
+    on = np.flatnonzero((share[1:] == 1) & (share[:-1] < 1)) + 1
+    later = middle.plastic[np.flatnonzero(share == 1)[29 if dwells == 1 else 9] + 1 :, :, 0]
+    flowed = 100 * STRESS / BULK_MODULUS / np.sqrt(wall.stiffness) * np.abs(np.diff(later, axis=0))
+    return {
+        "thermal stress": thermal,
+        "dwells": dwells,
+        "damage of": where,
+        "middle run": middle.value,
+        "all fast": fast.value,
+        "all slow": one.run(1 / one.flow.band.factor).value,
+        "worst material found": one.worst(4).value,
+        "bound": one.search(middle, one.recipe(middle), 64).bound,
+        "stress of the layer at the start of the first and the last dwell": [
+            stress[on[0]] / (wall.share @ wall.in_layer),
+            stress[on[-1]] / (wall.share @ wall.in_layer),
+        ],
+        "plastic strain after the first dwell, %": float(flowed.sum(axis=0).max(initial=0)),
+    }
+
+
+def heated_plate(factor: float, spread: float) -> dict:
+    """The harm at the cold face of a wall of one metal that may stretch and not bend, after three
+    dwells with an elastic thermal stress of 1.6 times the least yield stress. The metal yields at
+    this stress or at one up to `spread` times higher."""
+    times, share = service(3, 1.0, moving=0.01, steps=(24, 10))
+    question = {
+        "times": times,
+        "mismatch": 1.6 * np.outer(share, DEPTH),
+        "harm": (DEPTH == -1) / SHARE,
+        "band": Band(5, factor, 0.4),
+    }
+    wall, nothing = Structure(SHARE, np.ones((6, 1))), np.zeros((len(times), 1))
+    one, *known = (
+        on_section(wall, nothing, metal=Metal(*limits), **question)
+        for limits in ((1.0, spread), (1.0, 1.0), (spread, spread))
+    )
+    middle = one.run(1.0)
+    return {
+        "factor": factor,
+        "yield stress, highest over least": spread,
+        "middle run": middle.value,
+        "worst material found": max(each.worst(4).value for each in known),
+        "bound": one.search(middle, one.recipe(middle), 160).bound,
+    }
+
+
+def real_loads(pool: Executor) -> dict:
+    """Loads that come and go, thermal stress, and what holds a hot spot."""
+    walls = itertools.product((-100.0, -50.0, 0.0, 50.0, 100.0), (1, 25), WALL_PARTS)
+    plates = [(factor, 1.0) for factor in (1.02, 1.2, 1.5, 2.0)]
+    plates += [(1.5, spread) for spread in (1.02, 1.05, 1.1, 1.25)]
+    walls, plates = (
+        [pool.submit(row, *case) for case in cases]
+        for row, cases in ((heated_row, walls), (heated_plate, plates))
+    )
+    return {
+        "one dwell": one_dwell(),
+        "heated carburised wall": [row.result() for row in walls],
+        "heated plate that yields": [row.result() for row in plates],
     }
 
 
@@ -562,6 +667,7 @@ def study(pool: Executor) -> dict:
         "worst material": worst(),
         "one run": one_run(pool),
         "carburised wall": carburised_wall(pool),
+        "real loads": real_loads(pool),
         "relaxation tests": relaxation_tests(),
         "published tests": published_tests(),
         "carburised bars": [

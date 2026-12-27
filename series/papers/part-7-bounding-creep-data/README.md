@@ -39,7 +39,8 @@ can be read and rerun, and computed. Where published tests exist, it is compared
 | The same for any finite element model: Hooke's law, any mesh, von Mises creep | K | `one_run.py`, Hooke's law only | the plate and the pipe, also run by CalculiX | none yet |
 | One run bounds the creep damage of every material | J4, K6, M1 | `one_run.py` | the section, the pipe and a carburised wall | none yet |
 | From equilibrium to the weak form of damage and its bound, for a body without a mesh | N | `weak_form.py` | none, a mesh is always used | |
-| The bound covers metal that also yields | M2, M3 | none, an inequality | a bar by hand, materials that yield, a boiler tube also run by CalculiX | none yet |
+| The bound covers metal that yields and hardens, under any loads and from any residual stress | P | `yielding.py` | bars by hand, a wall that is heated and cooled, a boiler tube also run by CalculiX | none yet |
+| Steady loads and locked-in stresses: what thermal and weld stress can do | Q | `locked_in.py` | a plate with locked-in stress, one dwell of a bar, a carburised wall with thermal stress | the spread of 15 relaxation runs against that of creep tests |
 | When a carburised layer matters: a rule for its share of the area | O | `layer.py` | walls and a boiler tube with a branch | one creep test of a bar with a layer |
 | The stress of a bar held at a fixed length, with delayed elastic strain | L | `held_bar.py` | made-up materials, and the known solution for Norton creep | 15 relaxation runs of a steel |
 | Life, competing mechanisms and rejection by a test | F | none, no equation | | tubes of two alloys |
@@ -337,11 +338,8 @@ D_w(T) \le \frac{1}{k}\Big(\int_0^T\!\int_\Omega \Phi\,dV\,dt + W(\hat\rho)\Big)
 - **The energy pays for the damage.** A material can do harm only as fast as the gap supplies work.
 - **Finite elements are the same statement** with fewer test displacements and with sums over integration points. So the
   bound holds for the body if the trial balances the load at every point, and for the model if it does so for the mesh.
-- **Metal that also yields is covered**, with the same gap. Plastic flow does at least as much work as any stress inside
-  the yield surface would (Hill 1948), so it only takes energy out of the difference. The trial must stay below the yield
-  stress of the true metal. Its hardening need not be known. A yield surface that moves on reversal is not covered.
 
-**Evidence.** Proved in Lean (N1 to N4, M2, M3).
+**Evidence.** Proved in Lean (N1 to N4).
 
 ### 10. When does a carburised layer matter?
 
@@ -370,29 +368,78 @@ one property of the layer changed:
 
 | Changed | Layer, flank of the branch | Metal, edge of the bores |
 |---|---|---|
-| nothing | 0.0031 | 0.0078 |
+| nothing | 0.0031 | 0.0077 |
 | modulus | 0.0053 | 0.0077 |
-| yield stress | 0.0037 | 0.0078 |
-| creep rate | 0.00023 | 0.0078 |
-| ductility | 0.0108 | 0.0078 |
+| yield stress | 0.0037 | 0.0077 |
+| creep rate | 0.00021 | 0.0077 |
+| ductility | 0.0108 | 0.0077 |
 | all four | 0.0069 | 0.0076 |
 | all four, in a model without yield | 0.0065 | 0.043 |
 
 - **Thin layers are the critical ones.** Up to about 0.22 mm, 4.6 % of the area, the layer at the flank is the most
   damaged place of the tube. For deeper layers it is the edge of the bores.
-- **The damage is small.** Steady pressure alone does not crack this tube. Thermal stress, start-ups and welds are not in
-  the model.
-- **The proved bound is of no use for this tube yet.** With any creep rate in the band the worst material found has a
-  damage of 0.045 in the layer and 0.017 at the bores. The bound is 0.98 and 0.40, and it needs metal that yields at 134
-  and 221 MPa, while this metal yields at 131 MPa. The damage is small, and the trial must first pay for its plastic
-  strain. The next step is a search for a trial that stays below the yield stress.
+- **The damage is small.** Steady pressure alone does not crack this tube if the creep rates are the usual ones.
+- **The bound settles it for every creep rate in the band.** Mean damage:
 
-- **CalculiX agrees.** Plastic strain at the bores 0.1042 % against 0.1039 % here. Without yield, with the error of its
-  time steps removed, both damages agree within 0.1 %. On a mesh with twice the elements the damage of the layer is 2 %
+| | Usual rates | Worst material found | Bound |
+|---|---|---|---|
+| layer, flank of the branch | 0.0069 | 0.045 | 0.24 |
+| metal, edge of the bores | 0.0076 | 0.017 | 0.052 |
+
+  So no material in the band uses up the mean ductility of either place, although the layer's rate is open by a factor of
+  nearly 2000. The bound is still several times the worst material found.
+- **Shut-downs add plastic strain, not creep damage.** At 1.3 times the pressure the metal at the bores yields in every
+  cycle. Five dwells do twice the plastic strain of one and 1.004 times the creep damage. Fatigue is not computed.
+- **CalculiX agrees.** Plastic strain at the bores 0.1041 % in both; over the whole tube it differs by 0.001 %. Without yield, with the error of its
+  time steps removed, both damages agree within 0.03 %. On a mesh with twice the elements the damage of the layer is 2 %
   higher and that at the bores 0.1 %.
 
 **Evidence.** Proved in Lean (O1 to O3). Computed in `paper/study.py` and `paper/tube.py`. Tests: Eaton-Mckay et al. (2022),
 *Journal of Nuclear Materials* 558, 153329, and the hollow bar of the thesis, in `numerics/src/part7/carburised_bars.py`.
+
+### 11. Real loads: yield, start-ups and locked-in stress
+
+**Yield and hardening.** The metal may yield and harden in every cycle, under any loads and temperatures, from any residual
+stress. The plastic flow of the true metal does at least as much work as any stress inside the yield surface would (Hill
+1948), so it only takes energy out of the difference and need not be known. The trial may flow too, and pays
+
+```math
+\zeta = R_{\max}\,\lVert\dot{\hat p}\rVert - \hat\eta : \dot{\hat p} \ \ge\ 0,
+\qquad \hat\eta = \hat\sigma - H\hat p
+```
+
+which is zero if the yield stress is known. The bound is the one of result 9 with $\Phi + \zeta$ in place of $\Phi$, plus
+the energy between the two starts (P1 to P5).
+
+**A steady load.** *Any* stress that balances the load gives a bound, without a creep run (Q1).
+
+**A locked-in stress**, such as thermal stress or the residual stress of a weld, can only spend what it stores. Whatever the
+creep law is (Q2, Q3),
+
+```math
+\int_0^T\!\int_\Omega \sigma:\dot c\,dV\,dt \le U_0,
+\qquad \bar\varepsilon_c \le \frac{U_0}{S\,V_0} + T\,h(S)\ \ \text{for every stress } S
+```
+
+where $U_0$ is the elastic energy and the energy of hardening at the start, for the mean creep strain of a region of the
+volume $V_0$, with the fastest rate $h(S)$ of the band. This is elastic follow-up without an estimated factor $Z$.
+
+**One longer run gives every creep rate** that is off by the same factor everywhere, under steady loads (Q4).
+
+What the numbers show:
+
+- **The scatter in creep matters much less for a locked-in stress.** For the steel of the thesis within a factor of 2, one
+  dwell of 10 000 hours from 200 MPa, the fastest metal creeps 4.0 times as much as the slowest under a dead load, 2.2 times
+  with $Z = 3$ and 1.7 times at a fixed length. The tests of X20Cr13 say the same: the band of the creep tests is 15 times
+  wide, and at a fixed length it allows creep strains that differ by 1.4 to 3.8 times.
+- **The bound is close if the yield stress is known.** In a wall that is heated and cooled and yields at each start-up it is
+  9 to 20 % above a material that exists. It is loose if the yield stress is known only within limits: 48 % above for limits
+  5 % apart.
+- **Thermal tension at a carburised layer raises its damage a lot**, from 0.0013 to 0.025 for 50 MPa, in a wall of 3 mm
+  under 100 MPa. In steady running the hot gas is outside, the layer is pushed, and the damage moves to the bore.
+- **Shut-downs that stay elastic do not count.** 25 dwells give the same creep damage as one of the same total time.
+
+**Evidence.** Proved in Lean (P1 to P5, Q1 to Q4). Computed in `paper/study.py`.
 
 ## Limits
 
@@ -403,8 +450,10 @@ one property of the layer changed:
 - **It bounds displacements, and means of strain and of damage over a region**, not the stress, nor a value at a
   point. The hydrostatic stress is not limited by the band, so the ductility must be the lowest over the stress states
   that are possible.
-- **A yield surface that moves when the load reverses is not covered**, so neither are the cycles of Part V. Metal that
-  yields with a fixed or growing yield surface is (M3).
+- **Hardening must be in proportion to the plastic strain**, with a known modulus. Hardening that saturates is not covered.
+  Scatter in the yield stress makes the bound loose. Fatigue damage must be added as before.
+- **The boiler tube has its layer before it is loaded.** In service the layer forms under load, and the thesis shows that it
+  then takes less damage. An elastic modulus that grows in time is not covered.
 - **The gap is a maximum found by a search**, accurate to rounding but not itself checked in Lean.
 - **Stress is not bounded usefully.** The two runs also bound the stress (B3), but far too widely: in the beam under
   steady load they allow -17 to 19 where the materials computed gave 0.98 to 1.18. Damage that depends on

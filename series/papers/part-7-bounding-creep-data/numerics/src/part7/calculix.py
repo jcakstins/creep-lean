@@ -317,11 +317,10 @@ class Model:
         *,
         direction: np.ndarray | None = None,
         harm: np.ndarray | None = None,
-        yields: float | np.ndarray = np.inf,
     ) -> OneRun:
         """How far a displacement or the creep damage can go for any material in the band, as in
-        `Solid.one_run`, with the yield stress in the units of the file. In the answer stresses are
-        in units of `law.stress`, and strains and displacements in units of `strain_unit(law)`."""
+        `Solid.one_run`, for a metal that does not yield. In the answer stresses are in units of
+        `law.stress`, and strains and displacements in units of `strain_unit(law)`."""
         scaled = np.asarray(times) * law.rate / self.strain_unit(law)
         load = self.load / law.stress
         return self.solid.one_run(
@@ -330,7 +329,6 @@ class Model:
             scaled,
             direction=direction,
             harm=harm,
-            yields=np.asarray(yields) / law.stress,
         )
 
     def strain_unit(self, law: Law) -> float:

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import numpy as np
 import tabard as tb
 from paperkit import Sources, sig
 
@@ -96,7 +95,11 @@ def chain():
             "The strain matrices of the elements in place of $epsilon(u)$",
             "J4, K5, M1",
         ),
-        ("Metal that yields", "Maximum plastic work, @eq:hill", "M2, M3"),
+        (
+            "Metal that yields and hardens, @eq:plastic-energy",
+            "Maximum plastic work, for the metal and for the trial",
+            "P1 to P5",
+        ),
     ]
     names = ("Step", "What it uses", "Lean")
     return _table(
@@ -104,6 +107,26 @@ def chain():
         "The steps from equilibrium to the bound on creep damage, and the statements that prove "
         "them (Appendix A).",
         "tbl:chain",
+    )
+
+
+def heated_plate(f: Facts):
+    rows = [
+        {
+            "Creep rates within": f"{row['factor']:g}",
+            "Highest yield stress over lowest": f"{row['yield stress, highest over least']:g}",
+            "Worst found": sig(row["worst material found"] / row["middle run"], 3),
+            "Bound": sig(row["bound"] / row["middle run"], 3),
+            "Bound over worst": excess(over(row)),
+        }
+        for row in f.results["real loads"]["heated plate that yields"]
+    ]
+    return _table(
+        rows,
+        "Mean creep strain of the cold face after three cycles of heating with a dwell in each, "
+        "over that of the middle run. The worst material was searched for at the lowest and at the "
+        "highest yield stress.",
+        "tbl:plate",
     )
 
 
@@ -278,8 +301,8 @@ def open_questions(n):
         ),
         (
             "Part V [@cakstins2026e]: cyclic loads with plastic strain.",
-            f"Partly open. Metal that yields is covered ({n.name('yield')}), but not a yield "
-            "surface that moves when the load reverses.",
+            f"Covered for hardening in proportion to the plastic strain ({n.name('yield')}, "
+            "@sec:heated). Hardening that saturates, and fatigue, are open.",
         ),
         (
             "Part VI [@cakstins2026f]: crack growth with a ductility bounded from below.",
@@ -422,29 +445,44 @@ def one_at_a_time(f: Facts):
 
 
 def tube_bounds(f: Facts):
-    rows = []
-    for site, row in f.tube_bounds.items():
-        found = f.best_tube_bound(site)
-        needs = (found[f"least yield stress of the {part}"] for part in ("metal", "layer"))
-        rows.append(
-            {
-                "Mean damage": site.capitalize(),
-                "Middle run": sig(row["middle run"], 2),
-                "All fast": sig(row["all fast"], 2),
-                "Worst found": sig(row["worst material found"], 2),
-                "Bound": sig(found["bound"], 2),
-                "Yield stress from (MPa), metal and layer": " and ".join(
-                    f"{np.ceil(need):.0f}" for need in needs
-                ),
-            }
-        )
+    rows = [
+        {
+            "Mean damage": site.capitalize(),
+            "Middle run": sig(row["middle run"], 2),
+            "All fast": sig(row["all fast"], 2),
+            "Worst found": sig(row["worst material found"], 2),
+            "Bound, no search": sig(row["bound of the recipe"], 2),
+            "Bound": sig(row["bound"], 2),
+        }
+        for site, row in f.tube_bounds.items()
+    ]
     return _table(
         rows,
         "The boiler tube after 250 000 hours, for every creep rate in the band of @tbl:wall-data. "
-        "The bound holds only for a metal and a layer that yield at the given stress or above. The "
-        f"metal of this tube yields at {carburised.BULK_YIELD:.0f} MPa and the layer at "
-        f"{carburised.LAYER_YIELD:.0f} MPa.",
+        f"The metal yields at {carburised.BULK_YIELD:.0f} MPa and the layer at "
+        f"{carburised.LAYER_YIELD:.0f} MPa, without hardening. A damage of 1 is the start of a "
+        "crack.",
         "tbl:tube-bounds",
+    )
+
+
+def tube_dwells(f: Facts):
+    rows = [
+        {
+            "Pressure (MPa)": f"{row['pressure'] * 12.9:.1f}",
+            "Dwells": str(row["dwells"]),
+            "Layer, flank": sig(row["damage"][FLANK], 3),
+            "Metal, edge of the bores": sig(row["damage"][EDGE], 3),
+            "Plastic strain, edge (%)": sig(row["plastic strain, %"][EDGE], 3),
+        }
+        for row in f.tube_runs["dwells"]
+    ]
+    return _table(
+        rows,
+        "Mean creep damage in the boiler tube over the same 250 000 hours with the usual creep "
+        "rates, in one dwell and with four shut-downs between five dwells. The plastic strain is "
+        "summed over all cycles.",
+        "tbl:tube-dwells",
     )
 
 

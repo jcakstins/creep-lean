@@ -58,8 +58,13 @@ def section(paper: Context) -> list:
             "strain.",
             f"*One run bounds the creep damage of every material*, too, as a mean over a region "
             f"({n.name('damage')}, {n.name('exhaustion')}). This is derived from equilibrium for a "
-            f"body without a mesh ({n.name('body')}, {n.name('weak-damage')}) and holds for metal "
-            f"that also yields ({n.name('yield')}).",
+            f"body without a mesh ({n.name('body')}, {n.name('weak-damage')}).",
+            "*The bound holds under real loads*: start-ups and shut-downs, thermal stress, a "
+            "residual stress that nobody knows, and metal that yields and hardens in every cycle "
+            f"({n.name('yield')}).",
+            "*A stress that no load balances can only spend what it stores* "
+            f"({n.name('locked-in')}). So the scatter in creep matters much less for thermal and "
+            "residual stress than for pressure.",
             "*A carburised layer changes the metal below it* once its share of the area passes a "
             f"value that follows from one number of the creep data ({n.name('layer')}).",
         ),
@@ -98,7 +103,8 @@ def section(paper: Context) -> list:
             "were taken as known [@cakstins2026; @cakstins2026b; @cakstins2026c; @cakstins2026d;",
             "@cakstins2026e; @cakstins2026f]. The present part takes that assumption away.",
             "@sec:two gives the theorems for two runs, @sec:one those for one run, and @sec:weak",
-            "their derivation from equilibrium. @sec:fe checks them on finite element models, and",
+            "their derivation from equilibrium. @sec:loads takes up loads that come and go.",
+            "@sec:fe checks the theorems on finite element models, and",
             "@sec:tests compares the band with published tests. @sec:r5 returns to the R5",
             "procedure, and @sec:layer asks when a carburised layer matters.",
         ),

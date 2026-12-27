@@ -1,4 +1,4 @@
-"""Section 6: the bounds on finite element models, the mesh and the comparison with CalculiX."""
+"""Section 7: the bounds on finite element models, the mesh and the comparison with CalculiX."""
 
 from __future__ import annotations
 

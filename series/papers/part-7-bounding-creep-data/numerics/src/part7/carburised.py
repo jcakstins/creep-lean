@@ -17,6 +17,7 @@ import numpy as np
 from .materials import Band
 from .one_run import OneRun, on_section
 from .structure import Structure
+from .yielding import Metal
 
 EXPONENT = 10.18  # thesis Eq. 5.1
 RATE = 8.876e-35 * 3600 * 200**EXPONENT  # per hour at 200 MPa, thesis Eq. 5.1
@@ -104,13 +105,34 @@ class Wall:
             middle * self.stiffness ** ((EXPONENT + 1) / 2),
         )
 
-    def damage(self, where: np.ndarray, times: np.ndarray) -> OneRun:
+    def damage(
+        self,
+        where: np.ndarray,
+        times: np.ndarray,
+        *,
+        share: np.ndarray | float = 1.0,
+        thermal: float = 0.0,
+        yields: bool = False,
+    ) -> OneRun:
         """The question: the mean creep damage of these slices after the last of the times, in
-        hours."""
-        unit = STRESS / BULK_MODULUS
-        strain = unit / np.sqrt(self.stiffness)
+        hours. The tension and the thermal stress are there by their `share` at each time.
+        `thermal` is the elastic stress in MPa that a temperature difference across the wall gives
+        to the carburised face of a straight wall without a layer, and with the other sign to the
+        other face. The metal and the layer yield at their usual stresses, or not at all."""
+        unit, root = STRESS / BULK_MODULUS, np.sqrt(self.stiffness)
         load = np.zeros(1 if self.straight else 2)
         load[0] = self.tension / STRESS
-        harm = where / (self.share @ where) * strain / self.ductility
-        loads = np.tile(load, (len(times), 1))
-        return on_section(self.structure(), loads, self.band(), times * RATE / unit, harm=harm)
+        harm = where / (self.share @ where) * unit / root / self.ductility
+        share = np.broadcast_to(share, len(times))
+        limits = np.where(self.in_layer, LAYER_YIELD, BULK_YIELD) / STRESS / root
+        return on_section(
+            self.structure(),
+            np.outer(share, load),
+            self.band(),
+            times * RATE / unit,
+            harm=harm,
+            metal=Metal(limits, limits) if yields else None,
+            mismatch=np.outer(
+                share, -thermal / STRESS * (1 - 2 * self.depth / self.thickness) * root
+            ),
+        )

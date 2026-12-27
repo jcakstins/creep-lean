@@ -227,7 +227,7 @@ def on_mesh(scale: float) -> dict:
         model = Model.read(path)
     solid = model.solid
     one, percent = ask(1.2, CREPT, model)
-    run = one.forward(np.ones((len(HOURS) - 1, len(solid.volume))))
+    run = one.forward(np.ones((len(HOURS) - 1, len(solid.volume)))).creep
     law = steel_law(1.2)
     left = solid.displacements(solid.forces(solid.hooke(run[-1])))
     elastic = solid.displacements(model.load) / law.stress

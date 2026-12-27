@@ -4,6 +4,7 @@ does, how deep a layer must be to matter, and the bounds. It writes tube.json ne
 uv run python ../paper/tube.py properties   # from numerics/: one changed property at a time
 uv run python ../paper/tube.py depths       # layers of other depths
 uv run python ../paper/tube.py bounds       # for every creep rate in the bands
+uv run python ../paper/tube.py dwells       # with start-ups and shut-downs between dwells
 uv run python ../paper/tube.py meshes       # other element sizes
 uv run python ../paper/tube.py calculix     # the same runs by CalculiX alone
 
@@ -44,14 +45,20 @@ from part7.carburised import (
 from part7.carburised_bars import share_of_ring
 from part7.materials import Band
 from part7.one_run import OneRun
+from part7.service import service
+from part7.yielding import Metal
 
 TARGET = Path(__file__).resolve().parent / "tube.json"
 MESHER = Path(__file__).resolve().parents[1] / "numerics" / "mesh" / "branch.py"
 SHAPE = tomllib.loads(MESHER.with_name("tube.toml").read_text(encoding="utf-8"))
-HOURS = 250000 * np.linspace(0, 1, 25) ** 4
+LIFE = 250000.0  # hours
+LOADING, DWELL = 16, 24  # time steps
+STEADY = service(1, LIFE, steps=(LOADING, DWELL))
+DWELLS, PRESSURES = 5, (1.0, 1.3)  # the pressures over the usual one
 DEPTHS = (0.0625, 0.125, 0.25, 0.5, 1.0)  # mm
 SCALES = (2**0.5, 1.0, 2**-0.5)
 WORKERS = 3  # each may need 4 GB
+EVALUATIONS = 64  # of the bound, in each search
 
 FLANK = np.array([17.1, 19.1, 0.0])  # mm, where the elastic stress of the layer is highest
 EDGE = np.array([SHAPE["pipe"]["inside"], 0.0, SHAPE["branch"]["inside"]])
@@ -61,6 +68,7 @@ SITES = {
     "metal at the edge of the bores": (EDGE, 2.0, False),
 }
 """The centre of each region, its reach in mm, and whether it is in the layer or in the metal."""
+BOUNDED = ("layer at the flank", "metal at the edge of the bores")
 
 METAL = {
     "modulus": BULK_MODULUS,
@@ -120,21 +128,25 @@ def ask(
     changed: set[str] = frozenset(METAL),
     site: str = "layer at the flank",
     scatter: tuple[float, float] = (1.0, 1.0),
-    yields: float = 1.0,
+    yields: bool = True,
+    history: tuple[np.ndarray, np.ndarray] = STEADY,
 ) -> OneRun:
-    """The mean creep damage of a region, for these scatters of the metal and of the layer. The
-    yield stresses are `yields` times those of the materials."""
+    """The mean creep damage of a region, for these scatters of the metal and of the layer. They
+    yield at their usual stresses, or not at all. `history` is the times and the share of the usual
+    pressure at each."""
     own = properties(model, changed)
     solid = replace(model.solid, modulus=own["modulus"] / own["modulus"].max())
     unit = STRESS / own["modulus"].max()
     at = {name: solid.at_points(value) for name, value in own.items()}
     band = Band(EXPONENT, np.where(in_layer(model), *scatter[::-1]), at["creep rate"])
+    hours, share = history
+    limit = at["yield stress"] / STRESS
     return solid.one_run(
-        model.load / STRESS,
+        np.outer(share, model.load / STRESS),
         band,
-        HOURS * RATE / unit,
+        hours * RATE / unit,
         harm=harm(model, site) * unit / at["ductility"],
-        yields=yields * at["yield stress"] / STRESS,
+        metal=Metal(limit, limit) if yields else None,
     )
 
 
@@ -145,34 +157,32 @@ def damages(model: Model, changed: set[str], one: OneRun, creep: np.ndarray) -> 
     return {site: replace(one, harm=harm(model, site) * strain).value(creep) for site in SITES}
 
 
-def row(changed: set[str], yields: float = 1.0, depth: float = LAYER, scale: float = 1.0) -> dict:
+def row(changed: set[str], yields: bool = True, depth: float = LAYER, scale: float = 1.0) -> dict:
     """The run with the usual creep rates."""
     model = tube(depth, scale)
     one, own = ask(model, changed, yields=yields), properties(model, changed)
-    creep = one.forward(np.ones((len(one.steps), len(one.weight))))
-    active = (one.elastic + one.relax(creep)) @ one.flow.projector
+    creep, plastic = one.forward(np.ones((len(one.steps), len(one.weight))))
+    active = (one.elastic + one.relax(creep + plastic)) @ one.flow.projector
     stress = STRESS * one.flow.scale * np.linalg.norm(active, axis=-1)
-    limit = yields * model.solid.at_points(own["yield stress"])
-    plastic = 100 * STRESS / own["modulus"].max() * one.flow.equivalent(one.start)
+    flowed = 100 * STRESS / own["modulus"].max() * one.flow.equivalent(plastic[LOADING])
     share = {site: one.weight * harm(model, site) for site in SITES}
     return {
         "elements": len(model.solid.cells),
         "unknown displacements": len(model.solid.free),
         "damage": damages(model, changed, one, creep),
-        "stress at the start": {site: float(stress[0] @ w) for site, w in share.items()},
+        "stress at the start": {site: float(stress[LOADING] @ w) for site, w in share.items()},
         "stress at the end": {site: float(stress[-1] @ w) for site, w in share.items()},
-        "plastic strain, %": {site: float(plastic @ w) for site, w in share.items()},
-        "largest stress in creep over the yield stress": float((stress[1:] / limit).max()),
+        "plastic strain, %": {site: float(flowed @ w) for site, w in share.items()},
     }
 
 
 def one_at_a_time(pool: Executor) -> dict:
     cases = {
-        "nothing": (set(), 1.0),
-        **{name: ({name}, 1.0) for name in METAL},
-        "all four": (set(METAL), 1.0),
-        "nothing, no yield": (set(), np.inf),
-        "all four, no yield": (set(METAL), np.inf),
+        "nothing": (set(),),
+        **{name: ({name},) for name in METAL},
+        "all four": (set(METAL),),
+        "nothing, no yield": (set(), False),
+        "all four, no yield": (set(METAL), False),
     }
     rows = {name: pool.submit(row, *case) for name, case in cases.items()}
     return {name: found.result() for name, found in rows.items()}
@@ -180,7 +190,7 @@ def one_at_a_time(pool: Executor) -> dict:
 
 def depths(pool: Executor) -> list[dict]:
     """The same tubes with other layers. `without` has the metal in the place of the layer."""
-    rows = [[pool.submit(row, c, 1.0, d) for c in (set(METAL), set())] for d in DEPTHS]
+    rows = [[pool.submit(row, c, True, d) for c in (set(METAL), set())] for d in DEPTHS]
     return [
         {
             "depth": depth,
@@ -197,37 +207,65 @@ def meshes(pool: Executor) -> list[dict]:
     """The usual run on other meshes, one after the other, as the finest needs most of the
     memory."""
     return [
-        {"scale": scale, **pool.submit(row, set(METAL), 1.0, LAYER, scale).result()}
+        {"scale": scale, **pool.submit(row, set(METAL), True, LAYER, scale).result()}
         for scale in SCALES
     ]
 
 
-def bounds(site: str) -> dict:
-    """The bound for every creep rate in the bands. The trial starts from the plastic strain of the
-    metal at its usual yield stress."""
-    model = tube()
-    one, layer = ask(model, site=site, scatter=(SCATTER, OPEN)), in_layer(model)
-    middle, bad = one.run(1.0), one.worst(3)
-    found = {
-        "middle run": middle.value,
-        "all fast": one.run(one.flow.band.factor).value,
-        "worst material found": bad.value,
+def question(site: str) -> OneRun:
+    """The damage of this place for every creep rate in the bands."""
+    return ask(tube(), site=site, scatter=(SCATTER, OPEN))
+
+
+def bounded(site: str) -> dict[str, float]:
+    """The bound from the run with the usual creep rates, and how far the search for a better trial
+    takes it down."""
+    one = question(site)
+    middle = one.run(1.0)
+    recipe = one.recipe(middle)
+    better = one.search(middle, recipe, EVALUATIONS, memory=8)
+    return {"middle run": middle.value, "bound of the recipe": recipe.bound, "bound": better.bound}
+
+
+def found(site: str) -> dict[str, float]:
+    """What some of the creep rates in the bands do."""
+    one = question(site)
+    fast = one.forward(np.full((len(one.steps), len(one.weight)), one.flow.band.factor))
+    return {"all fast": one.value(*fast), "worst material found": one.worst(3).value}
+
+
+def bounds(pool: Executor) -> dict[str, dict]:
+    """One place after the other, as a search needs a third of the memory."""
+    rows = {}
+    for site in BOUNDED:
+        parts = [pool.submit(part, site) for part in (found, bounded)]
+        rows[site] = {name: value for part in parts for name, value in part.result().items()}
+    return rows
+
+
+def dwell_row(pressure: float, count: int) -> dict:
+    """The run with the usual creep rates, for one long dwell or several short ones."""
+    model, (hours, share) = tube(), service(count, LIFE / count, steps=(LOADING, DWELL // 2))
+    one = ask(model, history=(hours, pressure * share))
+    creep, plastic = one.forward(np.ones((len(one.steps), len(one.weight))))
+    flowed = (
+        100
+        * one.flow.equivalent(np.diff(plastic, axis=0)).sum(axis=0)
+        * model.strain_unit(Law(one.flow.band, RATE, STRESS))
+    )
+    return {
+        "pressure": pressure,
+        "dwells": count,
+        "damage": damages(model, set(METAL), one, creep),
+        "plastic strain, %": {
+            site: float(flowed @ (one.weight * harm(model, site))) for site in SITES
+        },
     }
-    for name, run in (("middle run", middle), ("worst material", bad)):
-        trial = one.recipe(run)
-        needs = STRESS * one.highest_stress(trial)
-        found[f"bound from the {name}"] = {
-            "bound": trial.bound,
-            "least yield stress of the metal": float(needs[~layer].max()),
-            "least yield stress of the layer": float(needs[layer].max()),
-        }
-    return found
 
 
-def all_bounds(pool: Executor) -> dict[str, dict]:
-    sites = ("layer at the flank", "metal at the edge of the bores")
-    rows = [pool.submit(bounds, site) for site in sites]
-    return {site: found.result() for site, found in zip(sites, rows, strict=True)}
+def dwells(pool: Executor) -> list[dict]:
+    rows = [pool.submit(dwell_row, p, count) for p in PRESSURES for count in (1, DWELLS)]
+    return [row.result() for row in rows]
 
 
 def plastic_by_calculix() -> dict:
@@ -235,8 +273,8 @@ def plastic_by_calculix() -> dict:
     model, own = tube(), properties(tube(), set(METAL))
     one = ask(model)
     weight = one.weight * harm(model, "metal at the edge of the bores")
-    theirs = model.plastic_run(own["yield stress"], 8)
-    ours = one.start * STRESS / model.modulus
+    theirs = model.plastic_run(own["yield stress"], LOADING)
+    ours = one.run(1.0).plastic[LOADING] * STRESS / model.modulus
     return {
         "here": float(100 * one.flow.equivalent(ours) @ weight),
         "by CalculiX": float(100 * one.flow.equivalent(theirs) @ weight),
@@ -249,8 +287,9 @@ def creep_by_calculix(parts: int) -> dict[str, float]:
     model = tube()
     middle = model.solid.at_points(properties(model, set(METAL))["creep rate"])
     law = Law(Band(EXPONENT, 1.0, middle), RATE, STRESS)
-    creep = model.creep_run(law, np.ones(len(model.solid.cells)), HOURS, parts).creep
-    one = ask(model, yields=np.inf)
+    hours = STEADY[0][LOADING:] - STEADY[0][LOADING]  # here the load comes on at once
+    creep = model.creep_run(law, np.ones(len(model.solid.cells)), hours, parts).creep
+    one = ask(model, yields=False)
     return damages(model, set(METAL), one, creep / model.strain_unit(law))
 
 
@@ -267,7 +306,8 @@ PARTS = {
     "properties": one_at_a_time,
     "depths": depths,
     "meshes": meshes,
-    "bounds": all_bounds,
+    "bounds": bounds,
+    "dwells": dwells,
     "calculix": calculix,
 }
 

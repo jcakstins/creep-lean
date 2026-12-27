@@ -1,5 +1,4 @@
-"""Computer algebra for the weak form of a body (statement N in `lean/Part7/WeakForm.lean`), and for
-the metal that yields (M2 and M3 in `lean/Part7/Damage.lean`).
+"""Computer algebra for the weak form of a body (statement N in `lean/Part7/WeakForm.lean`).
 
 Model. First a body in three dimensions with any stress and any displacement. Then a wall whose
 modulus changes through its depth y, with a creep strain that changes with depth and time. It stays
@@ -105,17 +104,6 @@ damage = sp.integrate(speed, (t, 0, T))
 step(
     "int w omega dV = int int w (rate of damage) dV dt",
     is_zero(through_wall(weight * damage) - sp.integrate(through_wall(weight * speed), (t, 0, T))),
-)
-
-# 6. Plastic flow (M2). The deviator of the true stress has the size p and the flow has the size l
-#    along it. A stress of the trial has a deviator of the size q at the angle z to it. The work of
-#    the trial falls short of that of the truth by two terms that are not negative for q <= R <= p.
-p, q, flow = sp.symbols("p q l", nonnegative=True)
-z = sp.symbols("z", real=True)
-short = flow * p - flow * q * sp.cos(z)
-step(
-    "(x - s) : a = l (p - q) + l q (1 - cos z)",
-    is_zero(short - flow * (p - q) - flow * q * (1 - sp.cos(z))),
 )
 
 print("all steps hold")

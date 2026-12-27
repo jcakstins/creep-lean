@@ -316,6 +316,39 @@ class Facts:
             for support in (STRAIGHT, BENDS)
         }
 
+    # loads that come and go
+
+    @property
+    def dwell_spread(self) -> dict[str, float]:
+        """How many times more the fastest metal of the band creeps in a dwell from 200 MPa than the
+        slowest, by what holds it."""
+        strains = self.results["real loads"]["one dwell"]["creep strain at 200 MPa, %"]
+        return {name: fast[-1] / slow[-1] for name, (slow, _, fast) in strains.items()}
+
+    @property
+    def relaxation_spread(self) -> tuple[float, float]:
+        """The same for the relaxation tests of the steel X20Cr13, the least and the most over the
+        runs. The creep strain is the stress lost over the modulus."""
+        spreads = []
+        for run in self.relaxation["runs"]:
+            low, high = run["no delayed strain"]["last limits"]
+            spreads.append((run["first stress"] - low) / (run["first stress"] - high))
+        return min(spreads), max(spreads)
+
+    @property
+    def heated_plates(self) -> tuple[list[float], dict[float, float]]:
+        """By what share the bound exceeds a material that exists: for a known yield stress, and by
+        the distance between its limits."""
+        rows = self.results["real loads"]["heated plate that yields"]
+        spread = [round(row["yield stress, highest over least"] - 1, 2) for row in rows]
+        known = [over(row) for row, wide in zip(rows, spread, strict=True) if not wide]
+        return known, {wide: over(r) for r, wide in zip(rows, spread, strict=True) if wide}
+
+    def heated_rows(self, dwells: int) -> list[tuple[str, dict]]:
+        """The parts of the carburised wall and their rows, with a thermal stress."""
+        rows = self.results["real loads"]["heated carburised wall"]
+        return [(row["damage of"], row) for row in rows if row["dwells"] == dwells]
+
     # the boiler tube with a branch
 
     @property
@@ -363,11 +396,11 @@ class Facts:
         """The bounds on the damage of the layer at the flank and of the edge of the bores."""
         return self.tube_runs["bounds"]
 
-    def best_tube_bound(self, site: str) -> dict:
-        """The lower of the two bounds of this region, with the yield stresses that it needs."""
-        row = self.tube_bounds[site]
-        trials = (row[f"bound from the {run}"] for run in ("middle run", "worst material"))
-        return min(trials, key=lambda trial: trial["bound"])
+    def dwells(self, pressure: float, count: int) -> dict:
+        """The boiler tube at a pressure over the usual one, in so many dwells."""
+        case = {"pressure": pressure, "dwells": count}
+        (row,) = (r for r in self.tube_runs["dwells"] if case.items() <= r.items())
+        return row
 
     @property
     def tube_by_calculix(self) -> dict[str, float]:

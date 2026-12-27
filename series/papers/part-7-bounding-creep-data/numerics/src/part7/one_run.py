@@ -17,11 +17,15 @@ backward run before says that creep raises the quantity, and slowly elsewhere.
 
 The trial has a constant creep rate over each step, under a load that moves on a straight line, so
 its stress does too. The gap at the ends of the steps then bounds the integral of the gap from above
-(J3), and nothing is lost to the time steps."""
+(J3), and nothing is lost to the time steps.
+
+The metal may also yield (P1 to P4). The trial then has a plastic strain of its own, which keeps its
+stress within the least yield stress. Loads and thermal strains may come and go."""
 
 from __future__ import annotations
 
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from functools import cached_property
 from typing import NamedTuple
@@ -31,14 +35,18 @@ from scipy.optimize import minimize, minimize_scalar
 
 from .materials import Band
 from .structure import Structure
+from .yielding import Metal, Yielding
 
 LONGEST_STEP = 1.0
 """The longest part of a Runge-Kutta step, in units of the time in which the most stressed point
 would lose its stress. The method is stable up to 2.8."""
 
-BLOCK = 20000
-"""A history with more stresses than this is searched for its gap one step at a time, which keeps
-the search in the cache of the processor. It changes no number."""
+ROUND = 16
+"""The evaluations in one round of a search for a metal that yields."""
+
+BLOCK = 4000
+"""The gaps of a history are searched for in blocks of this many, on all processors, which keeps
+each block in the cache. It changes no number."""
 
 
 @dataclass(frozen=True)
@@ -85,29 +93,54 @@ class Flow:
         return speed[..., None] * (change @ self.projector + along[..., None] * active)
 
     def gap(
-        self, stress: np.ndarray, rate: np.ndarray, harm: np.ndarray | float = 0.0
+        self,
+        stress: np.ndarray,
+        rate: np.ndarray,
+        harm: np.ndarray | float = 0.0,
+        most: np.ndarray | float = np.inf,
     ) -> tuple[np.ndarray, ...]:
         """The most that `(stress - x) @ (y - rate) + harm * equivalent(y)` can be for a stress `x`
         and a creep rate `y` that the band allows together, and the active part of `x`, and the `y`,
-        that reach it.
+        that reach it. The equivalent stress `x` is no higher than `most`.
 
         By K3 and K6 only the sizes of the active stress, `p`, and of the rate have to be tried. The
         product is convex in the latter, so only the edges of the band matter. The search over `p`
         narrows six times. What is then left between two tries is less than an eighth of the bend
         of the curve over them, and the whole bend is added, so the gap errs on the safe side."""
-        if stress.ndim == 3 and stress[..., 0].size > BLOCK:
-            each = [self.gap(*step, harm) for step in zip(stress, rate, strict=True)]
-            best, at_stress, at_rate = zip(*each, strict=True)
-            return np.array(best), np.array(at_stress), np.array(at_rate)
+        shape = stress.shape[:-1]
+        given = [x.reshape(-1, stress.shape[-1]) for x in (stress, rate)]
+        for each in (self.band.middle, self.band.factor, harm, most):
+            given.append(np.broadcast_to(each, shape).ravel())
+        starts = range(0, len(given[0]), BLOCK)
+        if len(starts) == 1:
+            found = self._gap(*given)
+        else:
+            blocks = [[x[start : start + BLOCK] for start in starts] for x in given]
+            with ThreadPoolExecutor() as pool:
+                parts = zip(*pool.map(self._gap, *blocks), strict=True)
+                found = [np.concatenate(part) for part in parts]
+        return tuple(x.reshape(*shape, *x.shape[1:]) for x in found)
+
+    def _gap(
+        self,
+        stress: np.ndarray,
+        rate: np.ndarray,
+        middle: np.ndarray,
+        factor: np.ndarray,
+        harm: np.ndarray,
+        most: np.ndarray,
+    ) -> tuple[np.ndarray, ...]:
+        """The same for a list of points with the band of each."""
         n, active = self.band.exponent, stress @ self.projector
         own, cross = np.sum(active**2, axis=-1), np.sum(active * rate, axis=-1)
         other = np.sum(rate**2, axis=-1)
         best = np.full(own.shape, -np.inf)
         at_stress, at_rate = np.zeros_like(active), np.zeros_like(active)
-        push = np.asarray(harm) / self.scale
-        for factor in (self.band.factor, 1 / np.asarray(self.band.factor)):
-            a = np.broadcast_to(factor * self.band.middle * self.scale ** (n + 1), own.shape)
+        push = harm / self.scale
+        for edge in (factor, 1 / factor):
+            a = edge * middle * self.scale ** (n + 1)
             high = 2 * np.maximum(np.sqrt(own) + push, (np.sqrt(other) / a) ** (1 / n))
+            high = top = np.minimum(high, most / self.scale)
             low = np.zeros_like(high)
             for count in (33, 9, 9, 9, 9, 9, 9):
                 p = low[..., None] + (high - low)[..., None] * np.linspace(0, 1, count)
@@ -117,7 +150,7 @@ class Flow:
                 value = np.sqrt(np.maximum(size, 0)) + (push[..., None] - p) * y
                 found = np.argmax(value, axis=-1)[..., None]
                 width, centre = (high - low) / (count - 1), np.take_along_axis(p, found, -1)[..., 0]
-                low, high = np.maximum(centre - width, 0), centre + width
+                low, high = np.maximum(centre - width, 0), np.minimum(centre + width, top)
             speed = a * centre**n
             around = np.clip(found, 1, count - 2) + np.array([-1, 0, 1])
             bend = np.abs(np.take_along_axis(value, around, -1) @ np.array([1.0, -2, 1]))
@@ -131,41 +164,52 @@ class Flow:
         return best, at_stress, at_rate
 
 
+class Strains(NamedTuple):
+    """The creep strain and the plastic strain at each time."""
+
+    creep: np.ndarray
+    plastic: np.ndarray
+
+
 class Run(NamedTuple):
-    """A run of one material: the quantity in question at the end, the creep strain and the stress
-    at each time, and the creep strain of the backward run."""
+    """A run of one material: the quantity in question at the end, the creep strain, the plastic
+    strain and the stress at each time, and the backward run."""
 
     value: float
     creep: np.ndarray
+    plastic: np.ndarray
     stress: np.ndarray
-    backward: np.ndarray
+    backward: Strains
 
 
 class Trial(NamedTuple):
-    """A trial run: the bound that it gives, its extra load and its creep strain at each time."""
+    """A trial run: the bound that it gives, its extra load, and its creep strain and plastic strain
+    at each time."""
 
     bound: float
     extra: float
     creep: np.ndarray
+    plastic: np.ndarray | None
 
 
 @dataclass(frozen=True)
 class OneRun:
     """The question: how far can a quantity go for any material in the band? The quantity is
 
-        elastic_value + sum(weight * unit @ creep) + sum(weight * harm * accumulated creep)
+        elastic_value + sum(weight * unit @ strain) + sum(weight * harm * accumulated creep)
 
-    where `creep` is the creep strain at the end and the accumulated creep is the equivalent creep
-    rate summed over time. For a displacement `unit` is the elastic stress under the load that does
-    work on it, `elastic_value` is the displacement without creep, and `harm` is zero. For the mean
-    creep damage of a region `harm` is, for each point of the region, one over its ductility and
-    over the volume of the region.
+    where `strain` is the creep and plastic strain at the end and the accumulated creep is the
+    equivalent creep rate summed over time. For a displacement `unit` is the elastic stress under
+    the load that does work on it, `elastic_value` is the displacement without creep, and `harm` is
+    zero. For the mean creep damage of a region `harm` is, for each point of the region, one over
+    its ductility and over the volume of the region.
 
     `weight` is the share of the volume of each integration point. `elastic` is the stress without
-    creep at each time, a straight line in between. `relax` takes creep strains, at one time or
-    many, to the stresses that they leave without load. `start` is the plastic strain that the load
-    leaves as it comes on, from which the runs go on by creep. It is no harm. Stresses are in units
-    in which the modulus is 1."""
+    creep at each time, a straight line in between, from the loads and the thermal strains. `relax`
+    takes creep strains, at one time or many, to the stresses that they leave without load, and
+    `stiffness` is the most that a unit of creep strain can take away at each point. The `metal`
+    yields, or does not if there is none. Plastic strain is no harm. Stresses are in units in which
+    the modulus is 1."""
 
     flow: Flow
     weight: np.ndarray
@@ -175,21 +219,38 @@ class OneRun:
     unit: np.ndarray
     elastic_value: float
     harm: np.ndarray
-    start: np.ndarray
+    stiffness: np.ndarray
+    metal: Metal | None = None
 
     @cached_property
     def steps(self) -> np.ndarray:
         return np.diff(self.times)
 
+    @cached_property
+    def yielding(self) -> Yielding | None:
+        if self.metal is None:
+            return None
+        projector, scale = self.flow.projector, self.flow.scale
+        return Yielding(self.metal, self.relax, projector, scale, self.weight, self.stiffness)
+
+    @cached_property
+    def _highest(self) -> np.ndarray | float:
+        """The highest equivalent stress that the metal can have. Hardening may take it further than
+        any limit known here."""
+        if self.metal is None:
+            return np.inf
+        return np.where(np.asarray(self.metal.hardening) > 0, np.inf, self.metal.most)
+
     def work(self, stress: np.ndarray, strain: np.ndarray) -> float:
         return float(np.sum(self.weight[:, None] * stress * strain))
 
-    def value(self, creep: np.ndarray) -> float:
-        """The quantity at the end of a history with this creep strain at each time. Creep that
-        turns within a step is counted along the straight line."""
+    def value(self, creep: np.ndarray, plastic: np.ndarray | float = 0.0) -> float:
+        """The quantity at the end of a history with this creep strain and plastic strain at each
+        time. Creep that turns within a step is counted along the straight line."""
         grown = np.sum(self.flow.equivalent(np.diff(creep, axis=0)), axis=0)
         harm = float(np.sum(self.weight * self.harm * grown))
-        return self.elastic_value + self.work(self.unit, creep[-1]) + harm
+        end = creep[-1] + np.broadcast_to(plastic, creep.shape)[-1]
+        return self.elastic_value + self.work(self.unit, end) + harm
 
     def _march(self, rate: Callable, creep: np.ndarray, step: float, decay: float) -> np.ndarray:
         """Runge-Kutta steps over a time step. `rate` takes the share of the step and the creep."""
@@ -204,52 +265,77 @@ class OneRun:
                 creep = creep + size / 6 * (first + 2 * second + 2 * third + fourth)
         return creep
 
-    def forward(self, multiplier: np.ndarray) -> np.ndarray:
-        """The creep strain at each time of the material with this multiple of the middle of the
-        band at each step and point. It includes the plastic strain of the start."""
-        creep = [self.start]
+    def forward(self, multiplier: np.ndarray) -> Strains:
+        """The creep strain and the plastic strain at each time of the material with this multiple
+        of the middle of the band at each step and point, and with the least yield stress. In each
+        step it creeps first and then flows as much as it must."""
+        yielding, nothing = self.yielding, np.zeros_like(self.unit)
+        flowed = nothing
+        if yielding:
+            flowed = yielding.flow(self.elastic[0], nothing, yielding.least)
+        creep, plastic = [nothing], [flowed]
         for k, step in enumerate(self.steps):
 
-            def rate(share: float, now: np.ndarray, k: int = k) -> np.ndarray:
+            def rate(share: float, now: np.ndarray, before: tuple = (k, flowed)) -> np.ndarray:
+                k, flowed = before
                 elastic = (1 - share) * self.elastic[k] + share * self.elastic[k + 1]
-                return self.flow.rate(elastic + self.relax(now), multiplier[k])
+                return self.flow.rate(elastic + self.relax(now + flowed), multiplier[k])
 
-            around = self.elastic[k : k + 2] + self.relax(creep[-1])
+            around = self.elastic[k : k + 2] + self.relax(creep[-1] + flowed)
             decay = self.flow.decay(around, multiplier[k])
             creep.append(self._march(rate, creep[-1], step, decay))
-        return np.array(creep)
+            if yielding:
+                push = self.elastic[k + 1] + self.relax(creep[-1])
+                flowed = yielding.flow(push, flowed, yielding.least)
+                plastic.append(flowed)
+        creep, still = np.array(creep), (len(self.times), *nothing.shape)
+        return Strains(creep, np.array(plastic) if yielding else np.broadcast_to(0.0, still))
 
     def _effect(self, stress: np.ndarray, backward: np.ndarray) -> np.ndarray:
-        """What a little creep does to the quantity, by the creep strain of the backward run."""
+        """What a little creep does to the quantity, by the strain of the backward run."""
         push = self.harm[:, None] * self.flow.direction(stress)
         return self.unit + push + self.relax(backward)
 
-    def backward(self, multiplier: np.ndarray, stress: np.ndarray) -> np.ndarray:
-        """The creep strain of the backward run: linear creep from the end to the start, with the
-        tangent of the forward run. Its stress is the effect on the quantity of a little creep at
-        each time and point."""
-        creep = [np.zeros_like(self.unit)]
+    def backward(self, multiplier: np.ndarray, plastic: np.ndarray, stress: np.ndarray) -> Strains:
+        """The backward run: linear creep and flow from the end to the start, with the tangent of
+        the forward run. Its stress is the effect on the quantity of a little creep at each time and
+        point."""
+        creep, flowed = [np.zeros_like(self.unit)], [np.zeros_like(self.unit)]
         for k in range(len(self.steps) - 1, -1, -1):
+            before, end, gained = flowed[-1], stress[k + 1], plastic[k + 1] - plastic[k]
+            if self.yielding and gained.any():
+                before = before + self.yielding.backward(
+                    self.unit + self.relax(creep[-1] + before),
+                    before,
+                    self.yielding.effective(stress[k + 1], plastic[k + 1]),
+                    gained,
+                )
+                end = end - self.relax(gained)  # the stress before the metal flowed
 
-            def rate(share: float, now: np.ndarray, k: int = k) -> np.ndarray:
-                around = share * stress[k] + (1 - share) * stress[k + 1]
-                return self.flow.tangent(around, multiplier[k], self._effect(around, now))
+            def rate(share: float, now: np.ndarray, ends: tuple = (stress[k], end, before, k)):
+                first, last, fixed, step = ends
+                around = share * first + (1 - share) * last
+                return self.flow.tangent(
+                    around, multiplier[step], self._effect(around, now + fixed)
+                )
 
-            decay = self.flow.decay(stress[k : k + 2], multiplier[k])
+            decay = self.flow.decay(np.stack([stress[k], end]), multiplier[k])
             creep.append(self._march(rate, creep[-1], self.steps[k], decay))
-        return np.array(creep[::-1])
+            flowed.append(before)
+        return Strains(np.array(creep[::-1]), np.array(flowed[::-1]))
 
     def run(self, multiplier: np.ndarray | float) -> Run:
         """The run of the material that creeps `multiplier` times as fast as the middle of the
         band, everywhere or at each step and point."""
         multiplier = np.broadcast_to(multiplier, (len(self.steps), len(self.weight)))
-        creep = self.forward(multiplier)
-        stress = self.elastic + self.relax(creep)
-        return Run(self.value(creep), creep, stress, self.backward(multiplier, stress))
+        creep, plastic = self.forward(multiplier)
+        stress = self.elastic + self.relax(creep + plastic)
+        backward = self.backward(multiplier, plastic, stress)
+        return Run(self.value(creep, plastic), creep, plastic, stress, backward)
 
     def raises(self, run: Run) -> np.ndarray:
         """Whether more creep raises the quantity, at each step and point of this run."""
-        effect = self._effect(run.stress, run.backward)
+        effect = self._effect(run.stress, run.backward.creep + run.backward.plastic)
         effect, middle = effect[1:] + effect[:-1], run.stress[1:] + run.stress[:-1]
         return np.sum((effect @ self.flow.projector) * middle, axis=-1) > 0
 
@@ -268,24 +354,50 @@ class OneRun:
                 multiplier = np.where(self.raises(run), factor, 1 / factor)
         return best
 
-    def bound(self, extra: float, creep: np.ndarray) -> tuple[float, np.ndarray, float]:
-        """The bound of J1 and J4 from the trial with this creep strain at each time, under the load
-        plus `extra` times the unit load, and its derivatives in `creep` and in `extra`."""
+    def bound(
+        self, extra: float, creep: np.ndarray, plastic: np.ndarray | None = None
+    ) -> tuple[float, np.ndarray, float]:
+        """The bound of J1, J4, P2 and P4 from the trial with this creep strain and plastic strain
+        at each time, under the load plus `extra` times the unit load, and its derivatives in
+        `creep` and in `extra`."""
+        return self._bound(extra, creep, plastic, None)
+
+    def _bound(
+        self, extra: float, creep: np.ndarray, plastic: np.ndarray | None, pulls: np.ndarray | None
+    ) -> tuple[float, np.ndarray, float]:
+        """The same. With `pulls` the wall of a search takes the place of the yield limit, and the
+        value is no bound."""
         if np.abs(creep - creep @ self.flow.projector).max() > 1e-9 * (1 + np.abs(creep).max()):
             raise ValueError("the creep strain of a trial must not change the volume")
         steps, weight = self.steps[:, None, None], self.weight[:, None]
-        left = self.relax(creep)
+        begun = creep[0] if plastic is None else creep[0] + plastic[0]
+        ended = creep[-1] if plastic is None else creep[-1] + plastic[-1]
+        left = self.relax(creep if plastic is None else creep + plastic)
         stress, rate = self.elastic + extra * self.unit + left, np.diff(creep, axis=0) / steps
         total, harmed = 0.0, 0.0
         by_stress, by_rate = np.zeros_like(creep), np.zeros_like(rate)
         for end in (slice(None, -1), slice(1, None)):
-            value, x, y = self.flow.gap(stress[end], rate, extra * self.harm)
+            value, x, y = self.flow.gap(stress[end], rate, extra * self.harm, self._highest)
             total += float(self.steps @ value @ self.weight) / 2
             harmed += float(self.steps @ self.flow.equivalent(y) @ (self.weight * self.harm)) / 2
             by_stress[end] += steps / 2 * (y - rate)
             by_rate += (x - stress[end] @ self.flow.projector) / 2
-        stored = -self.work(creep[0], left[0]) / 2
-        start = stored / extra - self.work(self.unit, creep[0])
+        stored = -self.work(begun, left[0]) / 2
+        if self.yielding:
+            if plastic is None:
+                raise ValueError("the trial needs a plastic strain, as the metal yields")
+            effective = self.yielding.effective(stress, plastic)
+            total += self.yielding.cost(effective, plastic)
+            stored += self.yielding.stored(plastic[0])
+            if pulls is not None:
+                value, push = self.yielding.wall(effective, pulls)
+                total += value
+                by_stress += push
+            elif not self.yielding.allows(effective):
+                raise ValueError("the stress of the trial passes the least yield stress")
+            for end in (slice(None, -1), slice(1, None)):
+                by_stress[end] -= np.diff(plastic, axis=0) / 2
+        start = stored / extra - self.work(self.unit, begun)
         by_creep = self.relax(by_stress)
         by_creep[1:] += by_rate
         by_creep[:-1] -= by_rate
@@ -293,17 +405,8 @@ class OneRun:
         by_creep[-1] += self.unit
         by_creep[0] -= left[0] / extra + self.unit
         by_extra = np.sum(weight * self.unit * by_stress) + harmed - (total + stored) / extra
-        value = self.elastic_value + self.work(self.unit, creep[-1]) + total / extra + start
+        value = self.elastic_value + self.work(self.unit, ended) + total / extra + start
         return value, weight * (by_creep @ self.flow.projector), float(by_extra / extra)
-
-    def highest_stress(self, trial: Trial) -> np.ndarray:
-        """The highest equivalent stress of the trial at each point, from the first load on. The
-        bound of the trial also covers every metal that yields, but nowhere below this stress (M2,
-        M3). While the load comes on, the stress is on a line between the first two here."""
-        left = self.relax(trial.creep)
-        loaded = self.elastic + trial.extra * self.unit + left
-        every = np.concatenate([left[:1], loaded]) @ self.flow.projector
-        return self.flow.scale * np.linalg.norm(every, axis=-1).max(axis=0)
 
     @cached_property
     def even_extra(self) -> float:
@@ -312,13 +415,22 @@ class OneRun:
         push = self._effect(most, np.zeros_like(most))
         return float(np.sqrt(self.work(most, most) / self.work(push, push)))
 
+    def _trial(self, extra: float, creep: np.ndarray, guess: np.ndarray | None) -> Trial:
+        """The trial with this creep strain. If the metal yields, its plastic strain is the `guess`
+        with what the yield stress asks."""
+        plastic = None
+        if self.yielding:
+            push = self.elastic + extra * self.unit + self.relax(creep)
+            plastic = self.yielding.follow(push, guess)
+        return Trial(self.bound(extra, creep, plastic)[0], extra, creep, plastic)
+
     def recipe(self, run: Run) -> Trial:
         """The best trial of the form: a run plus `extra` times its backward run."""
 
         def trial(share: float) -> Trial:
             extra = float(np.exp(share)) * self.even_extra
-            creep = run.creep + extra * run.backward
-            return Trial(self.bound(extra, creep)[0], extra, creep)
+            creep = run.creep + extra * run.backward.creep
+            return self._trial(extra, creep, run.plastic + extra * run.backward.plastic)
 
         options = {"xatol": 0.03, "maxiter": 20}
         limits = (np.log(1e-5), 0.0)
@@ -327,8 +439,21 @@ class OneRun:
         )
         return trial(found.x)
 
-    def search(self, run: Run, first: Trial, evaluations: int = 300) -> Trial:
-        """A better trial, by minimisation from the `first` one, which came from this run."""
+    def search(self, run: Run, first: Trial, evaluations: int = 300, memory: int = 25) -> Trial:
+        """A better trial, by minimisation from the `first` one, which came from this run. The
+        method is L-BFGS, which keeps `memory` pairs of trials.
+
+        For a metal that yields it goes in rounds. In each the plastic strain stays as it is, and a
+        wall stands in for the yield limit. Then the plastic strain follows."""
+        if not self.yielding:
+            return min(first, self._descend(run, first, evaluations, memory), key=_by_bound)
+        best = last = first
+        for _ in range(max(1, evaluations // ROUND)):
+            last = self._descend(run, last, ROUND, memory)
+            best = min(best, last, key=_by_bound)
+        return best
+
+    def _descend(self, run: Run, first: Trial, evaluations: int, memory: int) -> Trial:
         middle, steps = (run.stress[1:] + run.stress[:-1]) / 2, self.steps[:, None, None]
         n, scale = self.flow.band.exponent, self.flow.scale
         size = scale * np.linalg.norm(middle @ self.flow.projector, axis=-1)
@@ -336,6 +461,7 @@ class OneRun:
         # steps of these sizes change the bound about equally at every point and time
         of_rate = np.sqrt((slope + 1e-9) / (self.steps[:, None] * self.weight))[..., None]
         of_end, shape = 1 / np.sqrt(self.weight)[:, None], self.unit.shape
+        pulls = self.yielding.pulls(first.plastic) if self.yielding else None
 
         def unpack(z: np.ndarray) -> tuple[float, np.ndarray]:
             end = of_end * z[1 : 1 + self.unit.size].reshape(shape)
@@ -345,7 +471,8 @@ class OneRun:
 
         def objective(z: np.ndarray) -> tuple[float, np.ndarray]:
             extra, moved = unpack(z)
-            value, by_creep, by_extra = self.bound(extra, run.creep + extra * moved)
+            creep = run.creep + extra * moved
+            value, by_creep, by_extra = self._bound(extra, creep, first.plastic, pulls)
             earlier = np.cumsum(by_creep, axis=0)
             slopes = (
                 [extra * (by_extra + np.sum(by_creep * moved))],
@@ -360,13 +487,16 @@ class OneRun:
             (moved[-1] / of_end).ravel(),
             (np.diff(moved, axis=0) / steps / of_rate).ravel(),
         )
-        options = {"maxfun": evaluations, "maxiter": evaluations, "maxcor": 25, "ftol": 1e-9}
+        options = {"maxfun": evaluations, "maxiter": evaluations, "maxcor": memory, "ftol": 1e-9}
         found = minimize(
             objective, np.concatenate(start), jac=True, method="L-BFGS-B", options=options
         )
         extra, moved = unpack(found.x)
-        creep = run.creep + extra * moved
-        return min(first, Trial(self.bound(extra, creep)[0], extra, creep), key=lambda t: t.bound)
+        return self._trial(extra, run.creep + extra * moved, first.plastic)
+
+
+def _by_bound(trial: Trial) -> float:
+    return trial.bound
 
 
 def on_section(
@@ -377,20 +507,28 @@ def on_section(
     *,
     direction: np.ndarray | None = None,
     harm: np.ndarray | None = None,
+    metal: Metal | None = None,
+    mismatch: np.ndarray | None = None,
 ) -> OneRun:
     """The question for a structure whose points have one stress each, with its load at each of the
-    times: the displacement `direction @ u`, or the creep damage with `harm` for each point."""
+    times: the displacement `direction @ u`, or the creep damage with `harm` for each point.
+    `mismatch` is the strain that each point would take on its own at each time, such as a thermal
+    strain."""
     points = len(structure.weight)
     direction = np.zeros(structure.modes.shape[1]) if direction is None else direction
+    mismatch = np.zeros((len(times), points)) if mismatch is None else mismatch
     stiff = (structure.modes.T * structure.weight) @ structure.modes
+    unit, moved = structure.elastic_stress(direction), np.linalg.solve(stiff, loads[-1])
+    loaded = np.array([structure.elastic_stress(load) for load in loads])
     return OneRun(
         flow=Flow(band, np.eye(1), 1.0),
         weight=structure.weight,
         relax=lambda creep: (creep[..., 0] @ structure.coupling.T)[..., None],
-        elastic=np.array([structure.elastic_stress(load) for load in loads])[..., None],
+        elastic=(loaded + mismatch @ structure.coupling.T)[..., None],
         times=times,
-        unit=structure.elastic_stress(direction)[:, None],
-        elastic_value=float(direction @ np.linalg.solve(stiff, loads[-1])),
+        unit=unit[:, None],
+        elastic_value=float(direction @ moved + structure.weight * unit @ mismatch[-1]),
         harm=np.zeros(points) if harm is None else harm,
-        start=np.zeros((points, 1)),
+        stiffness=np.ones(points),
+        metal=metal,
     )

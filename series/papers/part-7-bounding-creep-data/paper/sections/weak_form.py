@@ -1,9 +1,10 @@
-"""Section 5: the derivation for a body, the weak form of damage, and metal that yields."""
+"""Section 5: the derivation for a body, the weak form of damage, and metal that yields and
+hardens."""
 
 from __future__ import annotations
 
 import tabard as tb
-from paperkit import Context, closing, proof, text
+from paperkit import Context, proof, text
 
 import schematic
 import tables
@@ -17,7 +18,7 @@ def section(paper: Context) -> list:
             "@sec:one starts from a finite element model. This section starts from the equations",
             "of a body without a mesh. It takes equilibrium to its *weak form*, puts creep damage",
             "into the same form, and derives the bound in five steps. @tbl:chain lists the steps",
-            "with the Lean statements that prove them. At the end the metal is allowed to yield.",
+            "with the Lean statements that prove them. At the end the metal may also yield.",
         ),
         tables.chain(),
         "### The strong form",
@@ -190,45 +191,85 @@ def section(paper: Context) -> list:
             "the body. The numbers in this paper are of the first kind. What the mesh adds is",
             "measured by finer meshes (@sec:mesh) and is not part of the proof.",
         ),
-        "### Metal that also yields {#sec:yield}",
+        "### Metal that also yields and hardens {#sec:yield}",
         text(
-            "At a corner the stress of the first loading may pass the yield stress. The strain",
-            "then has one more part, the plastic strain $p$, and @eq:strong-fit reads $epsilon(u)",
-            "= S sigma + c + p + m$. We do not want to know how the metal hardens. One property is",
-            "enough, Hill's principle of maximum plastic work [@hill1948]: the stress that causes",
-            "plastic flow does at least as much work on it as any stress $s$ inside the yield",
-            "surface would,",
+            "At a corner the stress passes the yield stress at the first loading, and a thermal",
+            "stress may do so at every start-up. The strain then has one more part, the plastic",
+            "strain $p$, and @eq:strong-fit reads $epsilon(u) = S sigma + c + p + m$. The metal",
+            "yields by the rule of von Mises and hardens by that of Prager: its yield surface",
+            "keeps its size and moves with the plastic strain. With the *effective stress* $eta =",
+            "sigma - H p$ and the hardening modulus $H >= 0$,",
         ),
         tb.equation(
-            "(sigma - s) : dot(p) >= 0.",
-            label="eq:hill",
+            'norm(op("dev") eta) <= R, quad quad dot(p) "along" op("dev") eta, quad quad '
+            'dot(p) = 0 quad "where" norm(op("dev") eta) < R,',
+            label="eq:plastic",
+        ),
+        text(
+            "where $R$ is $sqrt(2 \\/ 3)$ times the yield stress in tension. The case $H = 0$ is",
+            "metal that does not harden. Hardening stores the energy $1\\/2 thin H thin p : p$ in",
+            "each unit of volume. Add that of the difference to the energy of step 2. The sum",
+            "changes at the rate",
+        ),
+        tb.equation(
+            "integral_Omega (hat(sigma) - sigma) : (dot(c) - dot(hat(c))) dif V + "
+            "integral_Omega (hat(eta) - eta) : dot(p) dif V + "
+            "integral_Omega (eta - hat(eta)) : dot(hat(p)) dif V.",
+            label="eq:plastic-energy",
+        ),
+        text(
+            "The first integral is that of @eq:weak-energy. The *second* belongs to the true",
+            "metal. It is never positive if $hat(eta)$ is inside the yield surface. This is Hill's",
+            "principle of maximum plastic work [@hill1948]: the stress that causes the flow does",
+            "at least as much work on it as any other stress inside the surface. So the plastic",
+            "flow of the true metal only takes energy away, and need not be known. The *third*",
+            "belongs to the trial, which may flow too. The true metal can do no more work on this",
+            "flow than $R thin norm(dot(hat(p)))$, so the third integral is at most that of",
+        ),
+        tb.equation(
+            "zeta = R_max thin norm(dot(hat(p))) - hat(eta) : dot(hat(p)) >= 0.",
+            label="eq:plastic-cost",
         ),
         n.statement(
             "yield",
-            f"""(a) @eq:hill holds for von Mises yield with any hardening that does not lower the
-            yield stress. (b) Let the stress of the trial lie inside the yield surface of the true
-            metal at every point and instant. Then the bound of {n.name("exhaustion")} holds for
-            the creep damage of the metal that creeps in the band *and* yields, with the same gap
-            and without any knowledge of its plastic flow.""",
+            """Let the metal creep in the band and yield by @eq:plastic, with a modulus $H$ that is
+            known and a value $R$ that lies between $R_min$ and $R_max$ and may change with time.
+            Let the trial have any plastic strain $hat(p)$ without a change of volume that keeps
+            $norm(op("dev") hat(eta)) <= R_min$. Loads and temperatures may change in any way, and
+            the metal may start with any strains and any residual stress. Then""",
+            """$display(integral_Omega w thin omega(T) dif V <= 1/k (integral_0^T integral_Omega
+            (Phi + zeta) dif V dif t + cal(U)_0),)$""",
+            """where $cal(U)_0$ is the elastic energy and the energy of hardening between the two
+            starts. The same holds for a displacement, in a body and in every finite element
+            model.""",
         ),
         proof(
-            "In step 2 the inelastic rate of the truth is now $dot(c) + dot(p)$. The integral",
-            "gains the term $(hat(sigma) - sigma) : dot(p)$, which is not positive by @eq:hill",
-            "with $s = hat(sigma)$. It can be dropped.",
-            end=False,
-        ),
-        closing(
-            "For (a), $dot(p)$ is along the deviator of $sigma$, whose size has reached the yield",
-            "value, and the deviator of $s$ is no larger.",
+            "Steps 1 to 5 with @eq:plastic-energy in place of @eq:weak-energy. The Lean proof is",
+            "again shorter. The pair $(sigma, -sqrt(H) p)$ is the stress of a structure whose",
+            f"points have more components than six. {n.name('damage')} holds for it as it stands,",
+            "because it never asks how many components a stress has. The statement is proved for",
+            "every hardening whose energy is a square of an inner variable.",
         ),
         text(
-            "So plastic flow can only take energy out of the difference between truth and trial.",
+            "*What the trial pays.* A trial that flows as a metal with the yield value $R'$ does",
+            "has $zeta = (R_max - R') norm(dot(hat(p)))$. This is zero if the yield stress is",
+            "known. So yield alone costs nothing, and *scatter* in the yield stress costs its",
+            "width times the plastic strain. Metal without hardening has one more advantage: its",
+            "stress is never above the yield stress, so the maximum in @eq:weak-gap is taken over",
+            "these stresses only.",
+        ),
+        text(
+            "*How the trial is found.* We take the plastic strain of the middle run, add the",
+            "backward run of @sec:recipe, and let the metal flow in each time step as little as",
+            "its yield stress allows. A search then changes the creep strain. While it runs, a",
+            "penalty stands in for the yield surface, and after each round the plastic strain is",
+            f"corrected. Every bound in this paper is that of {n.name('yield')} for the corrected",
+            "trial, whatever the search did before.",
+        ),
+        text(
             "Leckie and Ponter bounded bodies that creep and yield long ago, for one known law",
-            "[@leckieponter1970; @ponter1972]; here the creep law and the hardening are both open.",
-            "One trial covers every metal whose yield stress is nowhere below the highest von",
-            "Mises stress of the trial, weak or strong, with or without hardening. If the elastic",
-            "stress of the trial is too high for that, the trial starts from a plastic strain of",
-            "its own. This costs the term $cal(W)(hat(rho)) \\/ k$. A yield surface that moves",
-            "when the load reverses is not covered.",
+            "[@leckieponter1970; @ponter1972]. That two histories of one such metal come closer",
+            "in energy is known from Halphen and Nguyen [@halphen1975]. Here the creep law is open",
+            "within the band and the yield stress within its limits.",
         ),
     ]

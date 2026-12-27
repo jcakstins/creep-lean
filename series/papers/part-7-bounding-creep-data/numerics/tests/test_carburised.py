@@ -44,7 +44,7 @@ def test_the_damage_agrees_with_a_second_method(straight: bool):
     ours = wall.damage(1.0 * wall.in_layer, TIMES)
     relative = speeds * np.where(wall.in_layer, 22, 1)
     other = damage(wall, wall.in_layer, lambda _: speeds)
-    assert ours.value(ours.forward(np.tile(relative, (40, 1)))) == pytest.approx(other, rel=1e-3)
+    assert ours.value(*ours.forward(np.tile(relative, (40, 1)))) == pytest.approx(other, rel=1e-3)
 
 
 def test_a_wall_of_one_metal_creeps_at_the_rate_of_a_bar():
@@ -87,7 +87,7 @@ def steady_rate(wall: Wall) -> tuple[float, np.ndarray]:
     """The creep rate at the far face, over that of the metal alone, once the stresses hardly
     change, and the stresses then, over the tension."""
     one = wall.damage(np.ones_like(wall.depth), np.array([0, *np.logspace(2, 6, 40)]))
-    run = one.forward(np.ones((40, len(wall.depth))))
+    run = one.forward(np.ones((40, len(wall.depth)))).creep
     last = (run[-1] - run[-2])[:, 0] / one.steps[-1]
     stress = (one.elastic[-1] + one.relax(run[-1]))[:, 0] * np.sqrt(wall.stiffness)
     depth, metal = wall.depth[~wall.in_layer], last[~wall.in_layer]

@@ -4,201 +4,193 @@
       "elements": 12659,
       "unknown displacements": 60702,
       "damage": {
-        "layer at the flank": 0.0031102849595744295,
-        "metal below the flank": 0.0001664250702342855,
-        "metal at the edge of the bores": 0.007773896001922952
+        "layer at the flank": 0.003110296993370444,
+        "metal below the flank": 0.00016641971006866146,
+        "metal at the edge of the bores": 0.007740689105636671
       },
       "stress at the start": {
-        "layer at the flank": 113.9893244378158,
-        "metal below the flank": 66.75664447393574,
-        "metal at the edge of the bores": 131.07710955560387
+        "layer at the flank": 113.98892508346958,
+        "metal below the flank": 66.75701400347677,
+        "metal at the edge of the bores": 131.00008316659822
       },
       "stress at the end": {
-        "layer at the flank": 109.66707901522764,
-        "metal below the flank": 67.61499538370545,
-        "metal at the edge of the bores": 122.64158445288395
+        "layer at the flank": 109.66706594970941,
+        "metal below the flank": 67.61538040539975,
+        "metal at the edge of the bores": 122.60563010581164
       },
       "plastic strain, %": {
-        "layer at the flank": 0.0020016748788759834,
+        "layer at the flank": 0.0020009709575320362,
         "metal below the flank": 0.0,
-        "metal at the edge of the bores": 0.10806656826260472
-      },
-      "largest stress in creep over the yield stress": 1.0006534108556449
+        "metal at the edge of the bores": 0.1083222621491948
+      }
     },
     "modulus": {
       "elements": 12659,
       "unknown displacements": 60702,
       "damage": {
-        "layer at the flank": 0.0052759348521970615,
-        "metal below the flank": 0.00014601788665785352,
-        "metal at the edge of the bores": 0.007697182543109149
+        "layer at the flank": 0.005276645422739396,
+        "metal below the flank": 0.00014598028198716616,
+        "metal at the edge of the bores": 0.007668576526166245
       },
       "stress at the start": {
-        "layer at the flank": 128.25076301759694,
-        "metal below the flank": 65.0269163675248,
-        "metal at the edge of the bores": 131.06712441420152
+        "layer at the flank": 128.25297476405493,
+        "metal below the flank": 65.02711050449649,
+        "metal at the edge of the bores": 131.00006194992432
       },
       "stress at the end": {
-        "layer at the flank": 116.13423439237685,
-        "metal below the flank": 66.61698298001436,
-        "metal at the edge of the bores": 122.45149079274576
+        "layer at the flank": 116.1356161255768,
+        "metal below the flank": 66.6172539061163,
+        "metal at the edge of the bores": 122.42023893713933
       },
       "plastic strain, %": {
-        "layer at the flank": 0.014286941803971193,
+        "layer at the flank": 0.014283197825497454,
         "metal below the flank": 0.0,
-        "metal at the edge of the bores": 0.10402078705098852
-      },
-      "largest stress in creep over the yield stress": 1.0005648626755406
+        "metal at the edge of the bores": 0.10423964126955099
+      }
     },
     "yield stress": {
       "elements": 12659,
       "unknown displacements": 60702,
       "damage": {
-        "layer at the flank": 0.003702795812628415,
-        "metal below the flank": 0.0001639086768848613,
-        "metal at the edge of the bores": 0.007775022314401452
+        "layer at the flank": 0.003702624207223773,
+        "metal below the flank": 0.0001639024690121388,
+        "metal at the edge of the bores": 0.007741816800414525
       },
       "stress at the start": {
-        "layer at the flank": 115.76799541669503,
-        "metal below the flank": 66.64367836557969,
-        "metal at the edge of the bores": 131.07709317062265
+        "layer at the flank": 115.76690772211647,
+        "metal below the flank": 66.64408012301976,
+        "metal at the edge of the bores": 131.00008328255558
       },
       "stress at the end": {
-        "layer at the flank": 110.05822069694455,
-        "metal below the flank": 67.5913507701501,
-        "metal at the edge of the bores": 122.64338624346732
+        "layer at the flank": 110.05796367060344,
+        "metal below the flank": 67.59174732661606,
+        "metal at the edge of the bores": 122.60743622752034
       },
       "plastic strain, %": {
         "layer at the flank": 0.0,
         "metal below the flank": 0.0,
-        "metal at the edge of the bores": 0.1080587537111599
-      },
-      "largest stress in creep over the yield stress": 1.0006533123938026
+        "metal at the edge of the bores": 0.1083144681820738
+      }
     },
     "creep rate": {
       "elements": 12659,
       "unknown displacements": 60702,
       "damage": {
-        "layer at the flank": 0.0002251860365065277,
-        "metal below the flank": 0.00015460272203919975,
-        "metal at the edge of the bores": 0.007763107414499442
+        "layer at the flank": 0.0002139377682979829,
+        "metal below the flank": 0.00015549382081289978,
+        "metal at the edge of the bores": 0.0077304069039281186
       },
       "stress at the start": {
-        "layer at the flank": 113.9893244378158,
-        "metal below the flank": 66.75664447393574,
-        "metal at the edge of the bores": 131.07710955560387
+        "layer at the flank": 113.98894056953095,
+        "metal below the flank": 66.75701281985178,
+        "metal at the edge of the bores": 131.0000831666016
       },
       "stress at the end": {
-        "layer at the flank": 116.3230665763268,
-        "metal below the flank": 67.1290585433859,
-        "metal at the edge of the bores": 122.61140520037407
+        "layer at the flank": 115.80292824890138,
+        "metal below the flank": 67.16449983061477,
+        "metal at the edge of the bores": 122.57676626554344
       },
       "plastic strain, %": {
-        "layer at the flank": 0.0020016748788759834,
+        "layer at the flank": 0.0020010031895554108,
         "metal below the flank": 0.0,
-        "metal at the edge of the bores": 0.10806656826260472
-      },
-      "largest stress in creep over the yield stress": 1.0246786955071494
+        "metal at the edge of the bores": 0.10832226198893036
+      }
     },
     "ductility": {
       "elements": 12659,
       "unknown displacements": 60702,
       "damage": {
-        "layer at the flank": 0.010782321193191353,
-        "metal below the flank": 0.0001664250702342855,
-        "metal at the edge of the bores": 0.007773896001922952
+        "layer at the flank": 0.010782362910350873,
+        "metal below the flank": 0.00016641971006866146,
+        "metal at the edge of the bores": 0.007740689105636671
       },
       "stress at the start": {
-        "layer at the flank": 113.9893244378158,
-        "metal below the flank": 66.75664447393574,
-        "metal at the edge of the bores": 131.07710955560387
+        "layer at the flank": 113.98892508346958,
+        "metal below the flank": 66.75701400347677,
+        "metal at the edge of the bores": 131.00008316659822
       },
       "stress at the end": {
-        "layer at the flank": 109.66707901522764,
-        "metal below the flank": 67.61499538370545,
-        "metal at the edge of the bores": 122.64158445288395
+        "layer at the flank": 109.66706594970941,
+        "metal below the flank": 67.61538040539975,
+        "metal at the edge of the bores": 122.60563010581164
       },
       "plastic strain, %": {
-        "layer at the flank": 0.0020016748788759834,
+        "layer at the flank": 0.0020009709575320362,
         "metal below the flank": 0.0,
-        "metal at the edge of the bores": 0.10806656826260472
-      },
-      "largest stress in creep over the yield stress": 1.0006534108556449
+        "metal at the edge of the bores": 0.1083222621491948
+      }
     },
     "all four": {
       "elements": 12659,
       "unknown displacements": 60702,
       "damage": {
-        "layer at the flank": 0.006852816452829368,
-        "metal below the flank": 9.593307861500739e-05,
-        "metal at the edge of the bores": 0.00764803759379658
+        "layer at the flank": 0.006852497627123068,
+        "metal below the flank": 9.593060614456925e-05,
+        "metal at the edge of the bores": 0.007619536901208613
       },
       "stress at the start": {
-        "layer at the flank": 143.87142613562287,
-        "metal below the flank": 63.96509186799157,
-        "metal at the edge of the bores": 131.0671472175541
+        "layer at the flank": 143.87032945325694,
+        "metal below the flank": 63.965499012827316,
+        "metal at the edge of the bores": 131.0000618526056
       },
       "stress at the end": {
-        "layer at the flank": 141.34029164541238,
-        "metal below the flank": 64.692669014035,
-        "metal at the edge of the bores": 122.32104272864382
+        "layer at the flank": 141.33989238151742,
+        "metal below the flank": 64.69306489695605,
+        "metal at the edge of the bores": 122.2896509210619
       },
       "plastic strain, %": {
         "layer at the flank": 0.0,
         "metal below the flank": 0.0,
-        "metal at the edge of the bores": 0.10392733943553925
-      },
-      "largest stress in creep over the yield stress": 1.0005666020942754
+        "metal at the edge of the bores": 0.10414637435973853
+      }
     },
     "nothing, no yield": {
       "elements": 12659,
       "unknown displacements": 60702,
       "damage": {
-        "layer at the flank": 0.003515572033065732,
-        "metal below the flank": 0.00015321228006694,
-        "metal at the edge of the bores": 0.044524909443878324
+        "layer at the flank": 0.0035155784153609163,
+        "metal below the flank": 0.00015321271748561775,
+        "metal at the edge of the bores": 0.04452494255797132
       },
       "stress at the start": {
-        "layer at the flank": 112.77341951849328,
-        "metal below the flank": 65.9698220196647,
-        "metal at the edge of the bores": 232.355989051378
+        "layer at the flank": 112.77367314179693,
+        "metal below the flank": 65.96988330824253,
+        "metal at the edge of the bores": 232.3033868721826
       },
       "stress at the end": {
-        "layer at the flank": 110.0028719293513,
-        "metal below the flank": 67.46273668016289,
-        "metal at the edge of the bores": 127.57076065372664
+        "layer at the flank": 110.00286346883803,
+        "metal below the flank": 67.4627381398773,
+        "metal at the edge of the bores": 127.57067479233352
       },
       "plastic strain, %": {
         "layer at the flank": 0.0,
         "metal below the flank": 0.0,
         "metal at the edge of the bores": 0.0
-      },
-      "largest stress in creep over the yield stress": 0.0
+      }
     },
     "all four, no yield": {
       "elements": 12659,
       "unknown displacements": 60702,
       "damage": {
-        "layer at the flank": 0.006475173419011849,
-        "metal below the flank": 9.026255288882828e-05,
-        "metal at the edge of the bores": 0.0430156212379995
+        "layer at the flank": 0.006475192832178778,
+        "metal below the flank": 9.026290892780807e-05,
+        "metal at the edge of the bores": 0.04301566223083027
       },
       "stress at the start": {
-        "layer at the flank": 140.45384387085304,
-        "metal below the flank": 63.41349309391832,
-        "metal at the edge of the bores": 229.44143562913774
+        "layer at the flank": 140.45414234238092,
+        "metal below the flank": 63.413539330977265,
+        "metal at the edge of the bores": 229.3952795256155
       },
       "stress at the end": {
-        "layer at the flank": 141.11354600414973,
-        "metal below the flank": 64.58797219760541,
-        "metal at the edge of the bores": 127.19675610316841
+        "layer at the flank": 141.11354068414488,
+        "metal below the flank": 64.58797437898147,
+        "metal at the edge of the bores": 127.19668537760157
       },
       "plastic strain, %": {
         "layer at the flank": 0.0,
         "metal below the flank": 0.0,
         "metal at the edge of the bores": 0.0
-      },
-      "largest stress in creep over the yield stress": 0.0
+      }
     }
   },
   "depths": [
@@ -210,51 +202,49 @@
         "elements": 12973,
         "unknown displacements": 61934,
         "damage": {
-          "layer at the flank": 0.014365979992939969,
-          "metal below the flank": 0.00038040024231232865,
-          "metal at the edge of the bores": 0.007741911051559773
+          "layer at the flank": 0.014365286149620814,
+          "metal below the flank": 0.00038038412731296355,
+          "metal at the edge of the bores": 0.007713950891094928
         },
         "stress at the start": {
-          "layer at the flank": 158.18357315041874,
-          "metal below the flank": 70.14632477149235,
-          "metal at the edge of the bores": 131.06589168554603
+          "layer at the flank": 158.1819326587322,
+          "metal below the flank": 70.14659769624053,
+          "metal at the edge of the bores": 131.0000166286689
         },
         "stress at the end": {
-          "layer at the flank": 148.9795534932383,
-          "metal below the flank": 70.62433752846395,
-          "metal at the edge of the bores": 122.57162714096458
+          "layer at the flank": 148.97920567749236,
+          "metal below the flank": 70.62467301181817,
+          "metal at the edge of the bores": 122.5416414714883
         },
         "plastic strain, %": {
           "layer at the flank": 0.0,
-          "metal below the flank": 4.381075679420407e-06,
-          "metal at the edge of the bores": 0.10694581896083415
-        },
-        "largest stress in creep over the yield stress": 1.0005445557281756
+          "metal below the flank": 4.374502719838934e-06,
+          "metal at the edge of the bores": 0.1071577244909239
+        }
       },
       "without": {
         "elements": 12973,
         "unknown displacements": 61934,
         "damage": {
-          "layer at the flank": 0.0039056489415658442,
-          "metal below the flank": 0.00043485098712919026,
-          "metal at the edge of the bores": 0.007776349908072607
+          "layer at the flank": 0.0039056667164551317,
+          "metal below the flank": 0.00043483658311411626,
+          "metal at the edge of the bores": 0.007747171438496316
         },
         "stress at the start": {
-          "layer at the flank": 117.84336427881577,
-          "metal below the flank": 71.0403085239023,
-          "metal at the edge of the bores": 131.0683946513767
+          "layer at the flank": 117.8428731714372,
+          "metal below the flank": 71.04058832677387,
+          "metal at the edge of the bores": 131.00002163949267
         },
         "stress at the end": {
-          "layer at the flank": 111.65469420816838,
-          "metal below the flank": 71.43651671415614,
-          "metal at the edge of the bores": 122.65813891448033
+          "layer at the flank": 111.65467187709417,
+          "metal below the flank": 71.43686460330062,
+          "metal at the edge of the bores": 122.62694057138191
         },
         "plastic strain, %": {
-          "layer at the flank": 0.0048413562470969685,
-          "metal below the flank": 4.533940127795067e-05,
-          "metal at the edge of the bores": 0.1080562868718716
-        },
-        "largest stress in creep over the yield stress": 1.0005645933905751
+          "layer at the flank": 0.004840520320253909,
+          "metal below the flank": 4.530777746945384e-05,
+          "metal at the edge of the bores": 0.10827994319385682
+        }
       }
     },
     {
@@ -265,51 +255,49 @@
         "elements": 12816,
         "unknown displacements": 61265,
         "damage": {
-          "layer at the flank": 0.011097857125587479,
-          "metal below the flank": 0.0002372020575864104,
-          "metal at the edge of the bores": 0.00771107064066057
+          "layer at the flank": 0.01109734442809112,
+          "metal below the flank": 0.00023719263416687863,
+          "metal at the edge of the bores": 0.00768020521193056
         },
         "stress at the start": {
-          "layer at the flank": 152.98011507311384,
-          "metal below the flank": 67.96950946527237,
-          "metal at the edge of the bores": 131.0724070828404
+          "layer at the flank": 152.97879487493051,
+          "metal below the flank": 67.96985171792272,
+          "metal at the edge of the bores": 131.00004734289516
         },
         "stress at the end": {
-          "layer at the flank": 146.7429163837605,
-          "metal below the flank": 68.63511399839251,
-          "metal at the edge of the bores": 122.48397748066603
+          "layer at the flank": 146.74254298122534,
+          "metal below the flank": 68.63547385631679,
+          "metal at the edge of the bores": 122.45049331708265
         },
         "plastic strain, %": {
           "layer at the flank": 0.0,
           "metal below the flank": 0.0,
-          "metal at the edge of the bores": 0.10584162341531483
-        },
-        "largest stress in creep over the yield stress": 1.0006281315261076
+          "metal at the edge of the bores": 0.10607298174908147
+        }
       },
       "without": {
         "elements": 12816,
         "unknown displacements": 61265,
         "damage": {
-          "layer at the flank": 0.0037292625276941337,
-          "metal below the flank": 0.00032352549035236274,
-          "metal at the edge of the bores": 0.007777840777269115
+          "layer at the flank": 0.0037292981043808605,
+          "metal below the flank": 0.00032350993392743076,
+          "metal at the edge of the bores": 0.00774453877835255
         },
         "stress at the start": {
-          "layer at the flank": 117.04083614763601,
-          "metal below the flank": 69.6225605540958,
-          "metal at the edge of the bores": 131.07747886137906
+          "layer at the flank": 117.04054889296697,
+          "metal below the flank": 69.62286097967221,
+          "metal at the edge of the bores": 131.00004827952142
         },
         "stress at the end": {
-          "layer at the flank": 111.18443984311324,
-          "metal below the flank": 70.2281454684945,
-          "metal at the edge of the bores": 122.65219733937394
+          "layer at the flank": 111.18446865899585,
+          "metal below the flank": 70.22849807831506,
+          "metal at the edge of the bores": 122.61638519482469
         },
         "plastic strain, %": {
-          "layer at the flank": 0.003394685336780716,
+          "layer at the flank": 0.0033937639999193307,
           "metal below the flank": 0.0,
-          "metal at the edge of the bores": 0.10800668246913572
-        },
-        "largest stress in creep over the yield stress": 1.0006754753920872
+          "metal at the edge of the bores": 0.10825812021047594
+        }
       }
     },
     {
@@ -320,51 +308,49 @@
         "elements": 12659,
         "unknown displacements": 60702,
         "damage": {
-          "layer at the flank": 0.006852816452829368,
-          "metal below the flank": 9.593307861500739e-05,
-          "metal at the edge of the bores": 0.00764803759379658
+          "layer at the flank": 0.0068524976271111095,
+          "metal below the flank": 9.593060614436465e-05,
+          "metal at the edge of the bores": 0.00761953690121046
         },
         "stress at the start": {
-          "layer at the flank": 143.87142613562287,
-          "metal below the flank": 63.96509186799157,
-          "metal at the edge of the bores": 131.0671472175541
+          "layer at the flank": 143.8703294532247,
+          "metal below the flank": 63.965499012809204,
+          "metal at the edge of the bores": 131.0000618526056
         },
         "stress at the end": {
-          "layer at the flank": 141.34029164541238,
-          "metal below the flank": 64.692669014035,
-          "metal at the edge of the bores": 122.32104272864382
+          "layer at the flank": 141.33989238149303,
+          "metal below the flank": 64.69306489693685,
+          "metal at the edge of the bores": 122.2896509210671
         },
         "plastic strain, %": {
           "layer at the flank": 0.0,
           "metal below the flank": 0.0,
-          "metal at the edge of the bores": 0.10392733943553925
-        },
-        "largest stress in creep over the yield stress": 1.0005666020942754
+          "metal at the edge of the bores": 0.10414637435980095
+        }
       },
       "without": {
         "elements": 12659,
         "unknown displacements": 60702,
         "damage": {
-          "layer at the flank": 0.0031102849595744295,
-          "metal below the flank": 0.0001664250702342855,
-          "metal at the edge of the bores": 0.007773896001922952
+          "layer at the flank": 0.0031102969933722055,
+          "metal below the flank": 0.00016641971006878194,
+          "metal at the edge of the bores": 0.007740689105637645
         },
         "stress at the start": {
-          "layer at the flank": 113.9893244378158,
-          "metal below the flank": 66.75664447393574,
-          "metal at the edge of the bores": 131.07710955560387
+          "layer at the flank": 113.98892508347879,
+          "metal below the flank": 66.75701400347772,
+          "metal at the edge of the bores": 131.0000831665982
         },
         "stress at the end": {
-          "layer at the flank": 109.66707901522764,
-          "metal below the flank": 67.61499538370545,
-          "metal at the edge of the bores": 122.64158445288395
+          "layer at the flank": 109.66706594971492,
+          "metal below the flank": 67.61538040540134,
+          "metal at the edge of the bores": 122.60563010581411
         },
         "plastic strain, %": {
-          "layer at the flank": 0.0020016748788759834,
+          "layer at the flank": 0.002000970957536529,
           "metal below the flank": 0.0,
-          "metal at the edge of the bores": 0.10806656826260472
-        },
-        "largest stress in creep over the yield stress": 1.0006534108556449
+          "metal at the edge of the bores": 0.10832226214922347
+        }
       }
     },
     {
@@ -375,51 +361,49 @@
         "elements": 12530,
         "unknown displacements": 60204,
         "damage": {
-          "layer at the flank": 0.0031702729419139505,
-          "metal below the flank": 2.2452812099583847e-05,
-          "metal at the edge of the bores": 0.007566786343638679
+          "layer at the flank": 0.0031701342303239563,
+          "metal below the flank": 2.2452909660364237e-05,
+          "metal at the edge of the bores": 0.0075259306293762466
         },
         "stress at the start": {
-          "layer at the flank": 129.48490664291825,
-          "metal below the flank": 57.0757276451499,
-          "metal at the edge of the bores": 131.0965265604974
+          "layer at the flank": 129.48414325998257,
+          "metal below the flank": 57.076248161256146,
+          "metal at the edge of the bores": 131.0000335529093
         },
         "stress at the end": {
-          "layer at the flank": 129.70601397081086,
-          "metal below the flank": 57.56188565413231,
-          "metal at the edge of the bores": 122.08257552128984
+          "layer at the flank": 129.70567972599582,
+          "metal below the flank": 57.56236251690342,
+          "metal at the edge of the bores": 122.03716032910026
         },
         "plastic strain, %": {
           "layer at the flank": 0.0,
           "metal below the flank": 0.0,
-          "metal at the edge of the bores": 0.10044724659598596
-        },
-        "largest stress in creep over the yield stress": 1.000809620319563
+          "metal at the edge of the bores": 0.10076051868412947
+        }
       },
       "without": {
         "elements": 12530,
         "unknown displacements": 60204,
         "damage": {
-          "layer at the flank": 0.0021135270938700376,
-          "metal below the flank": 4.9445226484146404e-05,
-          "metal at the edge of the bores": 0.0077896719782641535
+          "layer at the flank": 0.002113518057559683,
+          "metal below the flank": 4.944476167958011e-05,
+          "metal at the edge of the bores": 0.0077532923839706905
         },
         "stress at the start": {
-          "layer at the flank": 107.12928905336712,
-          "metal below the flank": 61.35392936401253,
-          "metal at the edge of the bores": 131.08303581021096
+          "layer at the flank": 107.12876847745859,
+          "metal below the flank": 61.35446763171035,
+          "metal at the edge of the bores": 131.00004805659805
         },
         "stress at the end": {
-          "layer at the flank": 105.27089203349101,
-          "metal below the flank": 62.2145666112982,
-          "metal at the edge of the bores": 122.67189522033463
+          "layer at the flank": 105.27075086642616,
+          "metal below the flank": 62.21506423365717,
+          "metal at the edge of the bores": 122.63199845939161
         },
         "plastic strain, %": {
-          "layer at the flank": 0.000807863920626044,
+          "layer at the flank": 0.0008074465454118302,
           "metal below the flank": 0.0,
-          "metal at the edge of the bores": 0.10817555238895395
-        },
-        "largest stress in creep over the yield stress": 1.0007155827815624
+          "metal at the edge of the bores": 0.10846166310591199
+        }
       }
     },
     {
@@ -430,84 +414,66 @@
         "elements": 12175,
         "unknown displacements": 58776,
         "damage": {
-          "layer at the flank": 0.0010948237624764496,
-          "metal below the flank": 2.544990537541366e-06,
-          "metal at the edge of the bores": 0.0073717864982245085
+          "layer at the flank": 0.0010947822577225172,
+          "metal below the flank": 2.545109833337979e-06,
+          "metal at the edge of the bores": 0.0073495612002480795
         },
         "stress at the start": {
-          "layer at the flank": 109.55450419640695,
-          "metal below the flank": 46.260576723991235,
-          "metal at the edge of the bores": 131.05571508990633
+          "layer at the flank": 109.55419062486214,
+          "metal below the flank": 46.26123204968172,
+          "metal at the edge of the bores": 130.99996792626948
         },
         "stress at the end": {
-          "layer at the flank": 110.58927033872739,
-          "metal below the flank": 46.28997088698819,
-          "metal at the edge of the bores": 121.58909119133622
+          "layer at the flank": 110.58917739814592,
+          "metal below the flank": 46.290546907624986,
+          "metal at the edge of the bores": 121.56461028391116
         },
         "plastic strain, %": {
           "layer at the flank": 0.0,
           "metal below the flank": 0.0,
-          "metal at the edge of the bores": 0.09490733016977052
-        },
-        "largest stress in creep over the yield stress": 1.0006591565015082
+          "metal at the edge of the bores": 0.09505124924740851
+        }
       },
       "without": {
         "elements": 12175,
         "unknown displacements": 58776,
         "damage": {
-          "layer at the flank": 0.0012041881784681978,
-          "metal below the flank": 7.460763847604168e-06,
-          "metal at the edge of the bores": 0.00777880679962936
+          "layer at the flank": 0.0012041361587023973,
+          "metal below the flank": 7.461138426100374e-06,
+          "metal at the edge of the bores": 0.007752089895703067
         },
         "stress at the start": {
-          "layer at the flank": 95.2849134149811,
-          "metal below the flank": 51.91367226611104,
-          "metal at the edge of the bores": 131.06361172452324
+          "layer at the flank": 95.28440563477419,
+          "metal below the flank": 51.914582335793725,
+          "metal at the edge of the bores": 130.9999782649897
         },
         "stress at the end": {
-          "layer at the flank": 95.1696534497446,
-          "metal below the flank": 52.32357510471513,
-          "metal at the edge of the bores": 122.66269707423552
+          "layer at the flank": 95.16948879384906,
+          "metal below the flank": 52.32436169139172,
+          "metal at the edge of the bores": 122.63476318957092
         },
         "plastic strain, %": {
-          "layer at the flank": 9.719387815258522e-05,
+          "layer at the flank": 9.715890781812077e-05,
           "metal below the flank": 0.0,
-          "metal at the edge of the bores": 0.10836564784738308
-        },
-        "largest stress in creep over the yield stress": 1.0006585516023043
+          "metal at the edge of the bores": 0.10854620026172386
+        }
       }
     }
   ],
   "bounds": {
     "layer at the flank": {
-      "middle run": 0.006852816452829368,
-      "all fast": 0.04517353558268744,
-      "worst material found": 0.04542260421411626,
-      "bound from the middle run": {
-        "bound": 1.3389237615262637,
-        "least yield stress of the metal": 131.0973125356135,
-        "least yield stress of the layer": 172.5690616704441
-      },
-      "bound from the worst material": {
-        "bound": 0.9815633259240661,
-        "least yield stress of the metal": 133.65314976516532,
-        "least yield stress of the layer": 172.41277707030605
-      }
+      "all fast": 0.04517279923859609,
+      "worst material found": 0.045422007970378216,
+      "middle run": 0.0068524976271111095,
+      "bound of the recipe": 0.46515976919339563,
+      "bound": 0.24037921063361875
     },
     "metal at the edge of the bores": {
-      "middle run": 0.00764803759379658,
-      "all fast": 0.012231945280911212,
-      "worst material found": 0.017479989330511127,
-      "bound from the middle run": {
-        "bound": 0.40185245352471693,
-        "least yield stress of the metal": 220.70717091654126,
-        "least yield stress of the layer": 187.06712822572786
-      },
-      "bound from the worst material": {
-        "bound": 0.5282283139698055,
-        "least yield stress of the metal": 265.89886643560004,
-        "least yield stress of the layer": 187.00216097639958
-      }
+      "all fast": 0.012194065845947824,
+      "worst material found": 0.016831449270627064,
+      "middle run": 0.00761953690121046,
+      "bound of the recipe": 0.1052942009603741,
+      "bound": 0.05245659493445562
     }
   },
   "meshes": [
@@ -516,97 +482,152 @@
       "elements": 6013,
       "unknown displacements": 29411,
       "damage": {
-        "layer at the flank": 0.006724689324086768,
-        "metal below the flank": 9.711607013285483e-05,
-        "metal at the edge of the bores": 0.007652999339384342
+        "layer at the flank": 0.006724389620114155,
+        "metal below the flank": 9.711384156070119e-05,
+        "metal at the edge of the bores": 0.00761975330598897
       },
       "stress at the start": {
-        "layer at the flank": 143.4533403334974,
-        "metal below the flank": 64.17549821966341,
-        "metal at the edge of the bores": 131.0772705312736
+        "layer at the flank": 143.45229644192793,
+        "metal below the flank": 64.17590841881767,
+        "metal at the edge of the bores": 131.00004207980325
       },
       "stress at the end": {
-        "layer at the flank": 140.9842604084766,
-        "metal below the flank": 64.89151028449095,
-        "metal at the edge of the bores": 122.32822336151067
+        "layer at the flank": 140.98388990785895,
+        "metal below the flank": 64.89191302218795,
+        "metal at the edge of the bores": 122.29113415121638
       },
       "plastic strain, %": {
         "layer at the flank": 0.0,
         "metal below the flank": 0.0,
-        "metal at the edge of the bores": 0.10388768864924558
-      },
-      "largest stress in creep over the yield stress": 1.0008043467160366
+        "metal at the edge of the bores": 0.10412702575881733
+      }
     },
     {
       "scale": 1.0,
       "elements": 12659,
       "unknown displacements": 60702,
       "damage": {
-        "layer at the flank": 0.006852816452829368,
-        "metal below the flank": 9.593307861500739e-05,
-        "metal at the edge of the bores": 0.00764803759379658
+        "layer at the flank": 0.0068524976271111095,
+        "metal below the flank": 9.593060614436465e-05,
+        "metal at the edge of the bores": 0.00761953690121046
       },
       "stress at the start": {
-        "layer at the flank": 143.87142613562287,
-        "metal below the flank": 63.96509186799157,
-        "metal at the edge of the bores": 131.0671472175541
+        "layer at the flank": 143.8703294532247,
+        "metal below the flank": 63.965499012809204,
+        "metal at the edge of the bores": 131.0000618526056
       },
       "stress at the end": {
-        "layer at the flank": 141.34029164541238,
-        "metal below the flank": 64.692669014035,
-        "metal at the edge of the bores": 122.32104272864382
+        "layer at the flank": 141.33989238149303,
+        "metal below the flank": 64.69306489693685,
+        "metal at the edge of the bores": 122.2896509210671
       },
       "plastic strain, %": {
         "layer at the flank": 0.0,
         "metal below the flank": 0.0,
-        "metal at the edge of the bores": 0.10392733943553925
-      },
-      "largest stress in creep over the yield stress": 1.0005666020942754
+        "metal at the edge of the bores": 0.10414637435980095
+      }
     },
     {
       "scale": 0.7071067811865476,
       "elements": 28459,
       "unknown displacements": 133181,
       "damage": {
-        "layer at the flank": 0.006986246087549257,
-        "metal below the flank": 9.685620447731925e-05,
-        "metal at the edge of the bores": 0.007657891664169618
+        "layer at the flank": 0.0069859153613916055,
+        "metal below the flank": 9.685358714787168e-05,
+        "metal at the edge of the bores": 0.007629367595303456
       },
       "stress at the start": {
-        "layer at the flank": 144.02698329455,
-        "metal below the flank": 63.910693287783715,
-        "metal at the edge of the bores": 131.0673186013433
+        "layer at the flank": 144.02585895778222,
+        "metal below the flank": 63.911101114010954,
+        "metal at the edge of the bores": 131.00001545242952
       },
       "stress at the end": {
-        "layer at the flank": 141.41489560770214,
-        "metal below the flank": 64.64018355953057,
-        "metal at the edge of the bores": 122.34464905848412
+        "layer at the flank": 141.41449549246508,
+        "metal below the flank": 64.64058265663616,
+        "metal at the edge of the bores": 122.31345305235745
       },
       "plastic strain, %": {
         "layer at the flank": 0.0,
         "metal below the flank": 0.0,
-        "metal at the edge of the bores": 0.10411981245061155
-      },
-      "largest stress in creep over the yield stress": 1.0005599635750577
+        "metal at the edge of the bores": 0.10433567967822552
+      }
     }
   ],
   "calculix": {
     "plastic strain": {
-      "here": 0.10392733943553922,
-      "by CalculiX": 0.10417477245877746,
-      "difference over the solid": 0.002633996458222448
+      "here": 0.10414637435980095,
+      "by CalculiX": 0.104147550697672,
+      "difference over the solid": 1.0784384309656647e-05
     },
     "damage without yield": {
       "1 increments": {
-        "layer at the flank": 0.006373239782954429,
-        "metal below the flank": 9.051881521881741e-05,
-        "metal at the edge of the bores": 0.04238466838053434
+        "layer at the flank": 0.006392127593028786,
+        "metal below the flank": 9.04401625905755e-05,
+        "metal at the edge of the bores": 0.04249012954844919
       },
       "2 increments": {
-        "layer at the flank": 0.0064231986291650766,
-        "metal below the flank": 9.040108352864924e-05,
-        "metal at the edge of the bores": 0.04269848190492365
+        "layer at the flank": 0.00643297005376772,
+        "metal below the flank": 9.035757781228528e-05,
+        "metal at the edge of the bores": 0.042751876584286364
       }
     }
-  }
+  },
+  "dwells": [
+    {
+      "pressure": 1.0,
+      "dwells": 1,
+      "damage": {
+        "layer at the flank": 0.006852502871891525,
+        "metal below the flank": 9.593069312209052e-05,
+        "metal at the edge of the bores": 0.007619545593817174
+      },
+      "plastic strain, %": {
+        "layer at the flank": 0.0,
+        "metal below the flank": 0.0,
+        "metal at the edge of the bores": 0.10414708929815081
+      }
+    },
+    {
+      "pressure": 1.0,
+      "dwells": 5,
+      "damage": {
+        "layer at the flank": 0.006852650701865914,
+        "metal below the flank": 9.593355330104401e-05,
+        "metal at the edge of the bores": 0.007623109951430882
+      },
+      "plastic strain, %": {
+        "layer at the flank": 0.0,
+        "metal below the flank": 0.0,
+        "metal at the edge of the bores": 0.1041874559460271
+      }
+    },
+    {
+      "pressure": 1.3,
+      "dwells": 1,
+      "damage": {
+        "layer at the flank": 0.051174420574336424,
+        "metal below the flank": 0.0017469083135249937,
+        "metal at the edge of the bores": 0.01086251440006982
+      },
+      "plastic strain, %": {
+        "layer at the flank": 0.0,
+        "metal below the flank": 0.0002611129208171717,
+        "metal at the edge of the bores": 0.24112454836581226
+      }
+    },
+    {
+      "pressure": 1.3,
+      "dwells": 5,
+      "damage": {
+        "layer at the flank": 0.05117454529437784,
+        "metal below the flank": 0.0017458579001468164,
+        "metal at the edge of the bores": 0.010908902910380713
+      },
+      "plastic strain, %": {
+        "layer at the flank": 0.0,
+        "metal below the flank": 0.00026410484188425006,
+        "metal at the edge of the bores": 0.48478256749788695
+      }
+    }
+  ]
 }

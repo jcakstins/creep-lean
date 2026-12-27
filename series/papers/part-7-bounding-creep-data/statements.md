@@ -5,7 +5,7 @@ and regenerate. Each entry is the statement's description and its exact Lean
 signature. Definitions that are not in this paper's `lean/` folder come from the
 earlier parts.
 
-51 of 51 numbered statements are machine-checked.
+59 of 59 numbered statements are machine-checked.
 
 ## `lean/Part7/Comparison.lean`
 
@@ -130,45 +130,6 @@ theorem ductilityExhaustion_le {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ �
       ((∫ t in 0..T, ∑ i, B.φ i * Φ i t) + B.energy ρ) / k
 ```
 
-### M2: `Tensor.inner_plastic_nonpos` (proved)
-
-**M2 (plastic flow only helps).** Let the metal at `x` flow plastically at the rate `a`, without
-a change of volume and in the direction of the deviator of `x`, and only if the size of that
-deviator has reached the yield value `R`. A stress `σ` below yield does no more work on this flow
-than `x` does. `R` is `√(2/3)` times the yield stress. The metal may be harder than `R`, or harden
-as it flows.
-
-```lean
-theorem Tensor.inner_plastic_nonpos {σ x a : Tensor 3} {R : ℝ} (ha : trace a = 0)
-    (hdir : ‖a‖ • dev x = ‖dev x‖ • a) (hyield : a = 0 ∨ R ≤ ‖dev x‖) (hσ : ‖dev σ‖ ≤ R) :
-    ⟪σ - x, a⟫_ℝ ≤ 0
-```
-
-### M3: `ductilityExhaustion_le_of_plastic` (proved)
-
-**M3 (one run bounds the creep damage of a metal that yields).** The inelastic strain rate `r`
-of the true material is a creep rate `q`, which lies in the band with the stress, and a plastic rate
-`a`. If the stress of the trial does no more work on the plastic flow than the true stress (`M2`),
-the bound of `M1` holds for the damage of the creep strain, with the same gap. Nothing more has to
-be known of the plastic flow.
-
-```lean
-theorem ductilityExhaustion_le_of_plastic {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ → V} {T k s : ℝ}
-    {u u' : ℝ → U} {σ c q a σ' c' r' : ι → ℝ → V} {M : ι → ℝ → Set (V × V)} {δ : ι → ℝ → ℝ}
-    {δmin w : ι → ℝ} {Φ : ι → ℝ → ℝ} {ρ : ι → V} (hT : 0 ≤ T) (hk : 0 < k) (hs : 0 ≤ s)
-    (hw : ∀ i, 0 ≤ w i) (hδ : ∀ i, 0 < δmin i) (hmin : ∀ i, ∀ t ∈ Ioo 0 T, δmin i ≤ δ i t)
-    (h : B.IsHistory Q m T u σ c fun i t => q i t + a i t)
-    (hM : ∀ i, ∀ t ∈ Ioo 0 T, (σ i t, q i t) ∈ M i t)
-    (ha : ∀ i, ∀ t ∈ Ioo 0 T, ⟪σ' i t - σ i t, a i t⟫_ℝ ≤ 0)
-    (h' : B.IsRun Q m T u' σ' c' r') (hρ : B.IsResidual ρ fun i => c' i 0)
-    (hΦ : ∀ i, ∀ t ∈ Ioo 0 T,
-      HarmGapLE (M i t) (fun _ y => k * (w i * (s * ‖y‖ / δmin i))) (σ' i t) (r' i t) (Φ i t))
-    (hint : IntegrableOn (fun t => ∑ i, B.φ i * Φ i t) (Icc 0 T))
-    (hg : IntegrableOn (fun t => ∑ i, B.φ i * (w i * (s * ‖q i t‖ / δ i t))) (Icc 0 T)) :
-    ∫ t in 0..T, ∑ i, B.φ i * (w i * (s * ‖q i t‖ / δ i t)) ≤
-      ((∫ t in 0..T, ∑ i, B.φ i * Φ i t) + B.energy ρ) / k
-```
-
 ## `lean/Part7/Failure.lean`
 
 ### D1: `creepStrain_lt_of_unloads` (proved)
@@ -265,6 +226,160 @@ theorem finiteElement_twoRunsBound_iff [DecidableEq ι] [DecidableEq κ] {s : ι
     (hs : ∀ i, s i = 1 ∨ s i = -1) :
     TwoRunsBound (couplingOf E (redistribution E φ Y)) s ↔
       ∀ i j, i ≠ j → 0 ≤ s i * s j * redistribution E φ Y i j
+```
+
+## `lean/Part7/Hardening.lean`
+
+### P1: `oneRun_damage_of_internal` (proved)
+
+**P1 (one run bounds the harm in a metal that creeps, yields and hardens).** The inelastic rate
+of the true material is a creep rate `r` in the band and a plastic rate `a`. Hardening stores the
+energy `‖α‖² / 2` in each unit of volume, with an internal strain `α` of any kind. The trial has the
+same loads and thermal strains, which may cycle, and may creep, yield and harden too. The state of
+each does at least as much work on its own plastic flow as the state of the other would, up to `z`
+for the trial (`P3`). Then for every material in the band and **any** residual stress at the start,
+the harm is at most the total gap, plus `z`, plus the energy between the two starts, over `k`.
+
+```lean
+theorem oneRun_damage_of_internal {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ → V} {T k : ℝ} {u u' : ℝ → U}
+    {σ c r a σ' c' r' a' : ι → ℝ → V} {α b α' b' : ι → ℝ → W} {M : ι → ℝ → Set (V × V)}
+    {g : ι → ℝ → V → V → ℝ} {Φ z : ι → ℝ → ℝ} {ρ : ι → V} (hT : 0 ≤ T) (hk : 0 < k)
+    (h : B.IsRun Q m T u σ c fun i t => r i t + a i t)
+    (hα : ∀ i, ContinuousOn (α i) (Icc 0 T))
+    (hb : ∀ i, ∀ t ∈ Ioo 0 T, HasDerivWithinAt (α i) (b i t) (Ioi t) t)
+    (h' : B.IsRun Q m T u' σ' c' fun i t => r' i t + a' i t)
+    (hα' : ∀ i, ContinuousOn (α' i) (Icc 0 T))
+    (hb' : ∀ i, ∀ t ∈ Ioo 0 T, HasDerivWithinAt (α' i) (b' i t) (Ioi t) t)
+    (hM : ∀ i, ∀ t ∈ Ioo 0 T, (σ i t, r i t) ∈ M i t)
+    (ha : ∀ i, ∀ t ∈ Ioo 0 T, ⟪σ' i t - σ i t, a i t⟫_ℝ - ⟪α' i t - α i t, b i t⟫_ℝ ≤ 0)
+    (ha' : ∀ i, ∀ t ∈ Ioo 0 T, ⟪σ i t - σ' i t, a' i t⟫_ℝ - ⟪α i t - α' i t, b' i t⟫_ℝ ≤ z i t)
+    (hρ : B.IsResidual ρ fun i => c' i 0 - c i 0)
+    (hΦ : ∀ i, ∀ t ∈ Ioo 0 T,
+      HarmGapLE (M i t) (fun x y => k * g i t x y) (σ' i t) (r' i t) (Φ i t))
+    (hint : IntegrableOn (fun t => ∑ i, B.φ i * (Φ i t + z i t)) (Icc 0 T))
+    (hg : IntegrableOn (fun t => ∑ i, B.φ i * g i t (σ i t) (r i t)) (Icc 0 T)) :
+    ∫ t in 0..T, ∑ i, B.φ i * g i t (σ i t) (r i t) ≤
+      ((∫ t in 0..T, ∑ i, B.φ i * (Φ i t + z i t)) +
+        (B.energy ρ + ∑ i, B.φ i * ‖α' i 0 - α i 0‖ ^ 2 / 2)) / k
+```
+
+### P2: `oneRun_bounds_of_internal` (proved)
+
+**P2 (the same for a displacement).** The statement of `J1` for a metal that creeps, yields and
+hardens, under any loads and from any residual stress. The trial carries the extra load `k • P`.
+
+```lean
+theorem oneRun_bounds_of_internal {P : U →ₗ[ℝ] ℝ} {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ → V} {T k : ℝ}
+    {u u' : ℝ → U} {σ c r a σ' c' r' a' : ι → ℝ → V} {α b α' b' : ι → ℝ → W}
+    {M : ι → ℝ → Set (V × V)} {Φ z : ι → ℝ → ℝ} {σP ρ : ι → V} {uP : U} (hT : 0 ≤ T) (hk : 0 < k)
+    (hP : B.Balances σP P) (hPc : ∀ i, B.S i (σP i) = B.Y i uP)
+    (h : B.IsRun Q m T u σ c fun i t => r i t + a i t)
+    (hα : ∀ i, ContinuousOn (α i) (Icc 0 T))
+    (hb : ∀ i, ∀ t ∈ Ioo 0 T, HasDerivWithinAt (α i) (b i t) (Ioi t) t)
+    (h' : B.IsRun (fun t => Q t + k • P) m T u' σ' c' fun i t => r' i t + a' i t)
+    (hα' : ∀ i, ContinuousOn (α' i) (Icc 0 T))
+    (hb' : ∀ i, ∀ t ∈ Ioo 0 T, HasDerivWithinAt (α' i) (b' i t) (Ioi t) t)
+    (hM : ∀ i, ∀ t ∈ Ioo 0 T, (σ i t, r i t) ∈ M i t)
+    (ha : ∀ i, ∀ t ∈ Ioo 0 T, ⟪σ' i t - σ i t, a i t⟫_ℝ - ⟪α' i t - α i t, b i t⟫_ℝ ≤ 0)
+    (ha' : ∀ i, ∀ t ∈ Ioo 0 T, ⟪σ i t - σ' i t, a' i t⟫_ℝ - ⟪α i t - α' i t, b' i t⟫_ℝ ≤ z i t)
+    (hρ : B.IsResidual ρ fun i => c' i 0 - c i 0)
+    (hΦ : ∀ i, ∀ t ∈ Ioo 0 T, GapLE (M i t) (σ' i t) (r' i t) (Φ i t))
+    (hint : IntegrableOn (fun t => ∑ i, B.φ i * (Φ i t + z i t)) (Icc 0 T)) :
+    P (u T) ≤ P (u' T) - k * P uP + (∫ t in 0..T, ∑ i, B.φ i * (Φ i t + z i t)) / k +
+      ((B.energy ρ + ∑ i, B.φ i * ‖α' i 0 - α i 0‖ ^ 2 / 2) / k -
+        ∑ i, B.φ i * ⟪σP i, c' i 0 - c i 0⟫_ℝ)
+```
+
+### P3: `Tensor.inner_plastic_nonpos` (proved)
+
+**P3 (plastic flow only helps).** Let the metal at `x` flow plastically at the rate `a`, without
+a change of volume and in the direction of the deviator of `x`, and only if the size of that
+deviator has reached the yield value `R`. A stress `σ` below yield does no more work on this flow
+than `x` does. `R` is `√(2/3)` times the yield stress.
+
+```lean
+theorem Tensor.inner_plastic_nonpos {σ x a : Tensor 3} {R : ℝ} (ha : trace a = 0)
+    (hdir : ‖a‖ • dev x = ‖dev x‖ • a) (hyield : a = 0 ∨ R ≤ ‖dev x‖) (hσ : ‖dev σ‖ ≤ R) :
+    ⟪σ - x, a⟫_ℝ ≤ 0
+```
+
+### P3: `Tensor.inner_plastic_le` (proved)
+
+**P3 (what plastic flow of the trial costs).** The trial flows plastically at any rate `a'`
+without change of volume, under the stress `x'`. The stress `x` of the true metal is no higher than
+its yield value `R`. It does more work on this flow than `x'` does by at most `R ‖a'‖ - ⟪x', a'⟫`.
+This is zero for a trial that yields at `R` as a metal does. With hardening `x` and `x'` are the
+stresses less the back stresses.
+
+```lean
+theorem Tensor.inner_plastic_le {x x' a' : Tensor 3} {R : ℝ} (ha : trace a' = 0)
+    (hx : ‖dev x‖ ≤ R) : ⟪x - x', a'⟫_ℝ ≤ R * ‖a'‖ - ⟪x', a'⟫_ℝ
+```
+
+### P4: `ductilityExhaustion_le_of_yielding` (proved)
+
+**P4 (one run bounds the creep damage under any loads, with yield and hardening).** The metal
+creeps in the band `M` and yields at a stress between `Rmin` and `Rmax`, with the hardening modulus
+`H`. The trial has a plastic strain of its own, of any rate, that keeps its stress less its back
+stress within `Rmin`. The loads and the thermal strains may cycle, and the metal may start with any
+creep strain, plastic strain and residual stress. The creep damage is at most the gap of the creep,
+plus the cost of the plastic flow (`P3`), plus the energy between the two starts, over `k`.
+
+```lean
+theorem ductilityExhaustion_le_of_yielding {B : Solid ι U (Tensor 3)} {Q : ℝ → U →ₗ[ℝ] ℝ}
+    {m : ι → ℝ → Tensor 3} {T k s : ℝ} {u u' : ℝ → U} {σ c q p a σ' c' q' p' a' : ι → ℝ → Tensor 3}
+    {M : ι → ℝ → Set (Tensor 3 × Tensor 3)} {H : ι → ℝ} {R Rmin Rmax δ : ι → ℝ → ℝ}
+    {δmin w : ι → ℝ} {Φ : ι → ℝ → ℝ} {ρ : ι → Tensor 3} (hT : 0 ≤ T) (hk : 0 < k) (hs : 0 ≤ s)
+    (hw : ∀ i, 0 ≤ w i) (hδ : ∀ i, 0 < δmin i) (hmin : ∀ i, ∀ t ∈ Ioo 0 T, δmin i ≤ δ i t)
+    (hH : ∀ i, 0 ≤ H i) (hR : ∀ i, ∀ t ∈ Ioo 0 T, R i t ∈ Icc (Rmin i t) (Rmax i t))
+    (h : B.IsRun Q m T u σ c fun i t => q i t + a i t)
+    (hp : ∀ i, Tensor.IsPlasticFlow (H i) (R i) T (σ i) (p i) (a i))
+    (hM : ∀ i, ∀ t ∈ Ioo 0 T, (σ i t, q i t) ∈ M i t)
+    (h' : B.IsRun Q m T u' σ' c' fun i t => q' i t + a' i t)
+    (hcont' : ∀ i, ContinuousOn (p' i) (Icc 0 T))
+    (hrate' : ∀ i, ∀ t ∈ Ioo 0 T, HasDerivWithinAt (p' i) (a' i t) (Ioi t) t)
+    (hvolume' : ∀ i, ∀ t ∈ Ioo 0 T, Tensor.trace (a' i t) = 0)
+    (hbelow' : ∀ i, ∀ t ∈ Ioo 0 T, ‖Tensor.dev (σ' i t - H i • p' i t)‖ ≤ Rmin i t)
+    (hρ : B.IsResidual ρ fun i => c' i 0 - c i 0)
+    (hΦ : ∀ i, ∀ t ∈ Ioo 0 T,
+      HarmGapLE (M i t) (fun _ y => k * (w i * (s * ‖y‖ / δmin i))) (σ' i t) (q' i t) (Φ i t))
+    (hint : IntegrableOn (fun t => ∑ i, B.φ i * (Φ i t +
+      (Rmax i t * ‖a' i t‖ - ⟪σ' i t - H i • p' i t, a' i t⟫_ℝ))) (Icc 0 T))
+    (hg : IntegrableOn (fun t => ∑ i, B.φ i * (w i * (s * ‖q i t‖ / δ i t))) (Icc 0 T)) :
+    ∫ t in 0..T, ∑ i, B.φ i * (w i * (s * ‖q i t‖ / δ i t)) ≤
+      ((∫ t in 0..T, ∑ i, B.φ i * (Φ i t +
+        (Rmax i t * ‖a' i t‖ - ⟪σ' i t - H i • p' i t, a' i t⟫_ℝ))) +
+        (B.energy ρ + ∑ i, B.φ i * (H i * ‖p' i 0 - p i 0‖ ^ 2) / 2)) / k
+```
+
+### P5: `Body.oneRun_damage_of_internal` (proved)
+
+**P5 (the same without a mesh).** The statement of `P1` for a body, in the weak form: integrals
+over the body take the place of the sums.
+
+```lean
+theorem Body.oneRun_damage_of_internal {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ℝ → Lp V 2 μ} {T k : ℝ}
+    {u u' : ℝ → U} {σ c r a σ' c' r' a' : ℝ → Lp V 2 μ} {α b α' b' : ℝ → Lp W 2 μ}
+    {M : X → ℝ → Set (V × V)} {g : X → ℝ → V → V → ℝ} {Φ z : ℝ → X → ℝ} {ρ : Lp V 2 μ} (hT : 0 ≤ T)
+    (hk : 0 < k) (h : A.IsRun Q m T u σ c fun t => r t + a t) (hα : ContinuousOn α (Icc 0 T))
+    (hb : ∀ t ∈ Ioo 0 T, HasDerivWithinAt α (b t) (Ioi t) t)
+    (h' : A.IsRun Q m T u' σ' c' fun t => r' t + a' t) (hα' : ContinuousOn α' (Icc 0 T))
+    (hb' : ∀ t ∈ Ioo 0 T, HasDerivWithinAt α' (b' t) (Ioi t) t)
+    (hM : ∀ t ∈ Ioo 0 T, ∀ᵐ x ∂μ, (σ t x, r t x) ∈ M x t)
+    (ha : ∀ t ∈ Ioo 0 T, ∀ᵐ x ∂μ,
+      ⟪(σ' t - σ t) x, a t x⟫_ℝ - ⟪(α' t - α t) x, b t x⟫_ℝ ≤ 0)
+    (ha' : ∀ t ∈ Ioo 0 T, ∀ᵐ x ∂μ,
+      ⟪(σ t - σ' t) x, a' t x⟫_ℝ - ⟪(α t - α' t) x, b' t x⟫_ℝ ≤ z t x)
+    (hρ : A.IsResidual ρ (c' 0 - c 0))
+    (hΦ : ∀ t ∈ Ioo 0 T, ∀ᵐ x ∂μ,
+      HarmGapLE (M x t) (fun x' y => k * g x t x' y) (σ' t x) (r' t x) (Φ t x))
+    (hint : ∀ t ∈ Ioo 0 T, Integrable (Φ t) μ) (hz : ∀ t ∈ Ioo 0 T, Integrable (z t) μ)
+    (hint' : IntegrableOn (fun t => ∫ x, Φ t x ∂μ + ∫ x, z t x ∂μ) (Icc 0 T))
+    (hg : ∀ t ∈ Ioo 0 T, Integrable (fun x => g x t (σ t x) (r t x)) μ)
+    (hg' : IntegrableOn (fun t => ∫ x, g x t (σ t x) (r t x) ∂μ) (Icc 0 T)) :
+    ∫ t in 0..T, ∫ x, g x t (σ t x) (r t x) ∂μ ≤
+      ((∫ t in 0..T, (∫ x, Φ t x ∂μ + ∫ x, z t x ∂μ)) +
+        (A.energy ρ + ‖α' 0 - α 0‖ ^ 2 / 2)) / k
 ```
 
 ## `lean/Part7/HeldBar.lean`
@@ -424,6 +539,93 @@ mechanism. No refitting of a law inside the band can repair it.
 ```lean
 theorem not_in_band_of_measured {xm : ℝ} (ht : t ∈ Icc 0 T) (hm : xm < xLo t ∨ xHi t < xm) :
     ¬ ∃ x : ℝ → ℝ, (∀ u ∈ Icc 0 T, x u ∈ Icc (xLo u) (xHi u)) ∧ x t = xm
+```
+
+## `lean/Part7/LockedIn.lean`
+
+### Q1: `harm_le_of_balanced` (proved)
+
+**Q1 (any balanced stress bounds the harm under a steady load).** `σ'` is any stress that
+balances the steady load `Q`, for example the stress at plastic collapse. The metal starts from the
+stress `σ 0` and the hardening `α 0`. It creeps at the rate `r` in the band, and on its plastic flow
+the stress less the stress of the hardening does no less work than `σ'` would. Then for every
+material in the band the harm in the time `T` is at most `T` times the gap of `σ'` with no creep,
+plus the energy of the stress `σ 0 - σ'` and that of the hardening at the start, over `k`.
+
+```lean
+theorem harm_le_of_balanced {Q : U →ₗ[ℝ] ℝ} {m : ι → V} {T k : ℝ} {u : ℝ → U}
+    {σ c r a : ι → ℝ → V} {α b : ι → ℝ → W} {σ' : ι → V} {M : ι → Set (V × V)}
+    {g : ι → V → V → ℝ} {Φ : ι → ℝ} (hT : 0 < T) (hk : 0 < k)
+    (h : B.IsRun (fun _ => Q) (fun i _ => m i) T u σ c fun i t => r i t + a i t)
+    (hα : ∀ i, ContinuousOn (α i) (Icc 0 T))
+    (hb : ∀ i, ∀ t ∈ Ioo 0 T, HasDerivWithinAt (α i) (b i t) (Ioi t) t)
+    (hM : ∀ i, ∀ t ∈ Ioo 0 T, (σ i t, r i t) ∈ M i)
+    (ha : ∀ i, ∀ t ∈ Ioo 0 T, ⟪σ' i - σ i t, a i t⟫_ℝ + ⟪α i t, b i t⟫_ℝ ≤ 0)
+    (hσ' : B.Balances σ' Q)
+    (hΦ : ∀ i, HarmGapLE (M i) (fun x y => k * g i x y) (σ' i) 0 (Φ i))
+    (hg : IntegrableOn (fun t => ∑ i, B.φ i * g i (σ i t) (r i t)) (Icc 0 T)) :
+    ∫ t in 0..T, ∑ i, B.φ i * g i (σ i t) (r i t) ≤
+      (T * (∑ i, B.φ i * Φ i) +
+        ((B.energy fun i => σ i 0 - σ' i) + ∑ i, B.φ i * ‖α i 0‖ ^ 2 / 2)) / k
+```
+
+### Q2: `creepWork_le_of_lockedIn` (proved)
+
+**Q2 (locked-in stresses can only do the creep work that they store).** No load acts, so the
+stresses balance themselves, as thermal stresses and weld residual stresses do. Whatever the creep
+law, from point to point and in time, the work of the stresses on the creep is at most the energy at
+the start: the elastic energy, and that of the hardening `α 0` that the metal already has. No band
+is needed.
+
+```lean
+theorem creepWork_le_of_lockedIn {m : ι → V} {T : ℝ} {u : ℝ → U} {σ c r a : ι → ℝ → V}
+    {α b : ι → ℝ → W} (hT : 0 < T)
+    (h : B.IsRun (fun _ => 0) (fun i _ => m i) T u σ c fun i t => r i t + a i t)
+    (hα : ∀ i, ContinuousOn (α i) (Icc 0 T))
+    (hb : ∀ i, ∀ t ∈ Ioo 0 T, HasDerivWithinAt (α i) (b i t) (Ioi t) t)
+    (ha : ∀ i, ∀ t ∈ Ioo 0 T, ⟪α i t, b i t⟫_ℝ ≤ ⟪σ i t, a i t⟫_ℝ)
+    (hg : IntegrableOn (fun t => ∑ i, B.φ i * ⟪σ i t, r i t⟫_ℝ) (Icc 0 T)) :
+    ∫ t in 0..T, ∑ i, B.φ i * ⟪σ i t, r i t⟫_ℝ ≤
+      (B.energy fun i => σ i 0) + ∑ i, B.φ i * ‖α i 0‖ ^ 2 / 2
+```
+
+### Q3: `creepStrain_le_of_lockedIn` (proved)
+
+**Q3 (the creep strain that locked-in stresses can do).** No load acts. At a point where the
+stress works on the creep rate `r` with less than `S i` per unit of creep, the creep rate is at most
+`f i`: a slow metal below the stress `S i`. The creep strains, weighted by `S i`, then add up to at
+most the energy at the start plus the time spent below `S i`. With `S i` the same stress in a region
+and zero outside, the mean creep strain of the region is at most the energy of the whole body, over
+the volume of the region and that stress, plus the creep in the time `T` at that stress. The stress
+may be chosen freely.
+
+```lean
+theorem creepStrain_le_of_lockedIn {m : ι → V} {T : ℝ} {u : ℝ → U} {σ c r a : ι → ℝ → V}
+    {α b : ι → ℝ → W} {S f : ι → ℝ} (hT : 0 < T) (hS : ∀ i, 0 ≤ S i) (hf : ∀ i, 0 ≤ f i)
+    (h : B.IsRun (fun _ => 0) (fun i _ => m i) T u σ c fun i t => r i t + a i t)
+    (hα : ∀ i, ContinuousOn (α i) (Icc 0 T))
+    (hb : ∀ i, ∀ t ∈ Ioo 0 T, HasDerivWithinAt (α i) (b i t) (Ioi t) t)
+    (ha : ∀ i, ∀ t ∈ Ioo 0 T, ⟪α i t, b i t⟫_ℝ ≤ ⟪σ i t, a i t⟫_ℝ)
+    (hr : ∀ i, ∀ t ∈ Ioo 0 T, 0 ≤ ⟪σ i t, r i t⟫_ℝ)
+    (hslow : ∀ i, ∀ t ∈ Ioo 0 T, ⟪σ i t, r i t⟫_ℝ < S i * ‖r i t‖ → ‖r i t‖ ≤ f i)
+    (hg : IntegrableOn (fun t => ∑ i, B.φ i * (S i * ‖r i t‖)) (Icc 0 T)) :
+    ∫ t in 0..T, ∑ i, B.φ i * (S i * ‖r i t‖) ≤
+      T * (∑ i, B.φ i * (S i * f i)) +
+        ((B.energy fun i => σ i 0) + ∑ i, B.φ i * ‖α i 0‖ ^ 2 / 2)
+```
+
+### Q4: `Solid.IsRun.faster` (proved)
+
+**Q4 (every creep rate from one longer run).** The loads are steady. A metal that creeps `l`
+times as fast at every stress goes through the same states `l` times as soon: its history is the
+given one, read at the time `l t`. Yield does not disturb this, because plastic flow has no time
+scale of its own.
+
+```lean
+theorem Solid.IsRun.faster {Q : U →ₗ[ℝ] ℝ} {m : ι → V} {T l : ℝ} (hl : 0 < l) {u : ℝ → U}
+    {σ c r : ι → ℝ → V} (h : B.IsRun (fun _ => Q) (fun i _ => m i) (l * T) u σ c r) :
+    B.IsRun (fun _ => Q) (fun i _ => m i) T (fun t => u (l * t)) (fun i t => σ i (l * t))
+      (fun i t => c i (l * t)) fun i t => l • r i (l * t)
 ```
 
 ## `lean/Part7/OneParameter.lean`

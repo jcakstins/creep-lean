@@ -1,4 +1,4 @@
-"""Section 10: the limits, and what comes next."""
+"""Section 11: the limits, and what comes next."""
 
 from __future__ import annotations
 
@@ -19,9 +19,21 @@ def section(paper: Context) -> list:
             "**Wide scatter.** For data within a factor of 2 the bound at the corner of the pipe "
             f"is up to {percent(max(f.pipe_excess[2.0]))} % above the worst material found "
             "(@sec:bounds). How much of this distance is in the bound is not known.",
-            "**Yield and small damage together.** The theorem covers metal that yields. But for "
-            "the boiler tube our trials do not stay below its yield stress, and the bound is many "
-            "times the worst damage found (@sec:tube-bounds).",
+            "**Small damage.** The bound starts from an energy, so it is loose where the damage is "
+            "small. In the boiler tube it is several times the worst damage found "
+            "(@sec:tube-bounds).",
+            "**Scatter in the yield stress is expensive.** If the yield stress is only known "
+            "within limits, the bound pays for the plastic flow of every metal between them "
+            "(@tbl:plate). The hardening modulus must be known, and the hardening must be in "
+            "proportion to the plastic strain.",
+            "**The ductility.** Its scatter goes straight into the damage. No theorem about "
+            "balance can reduce it, so the lowest ductility must be used.",
+            "**The tube has its layer before it is loaded.** The author's thesis shows that a "
+            "layer that forms during creep avoids the early redistribution of stress that a "
+            "pre-carburised one goes through, and takes less damage [@cakstins2020]. The effects "
+            "of modulus and yield stress in @tbl:one-at-a-time are those of a pre-carburised "
+            "part, and are probably too large for service. A creep rate and a ductility that "
+            "change in time are covered by the theorems. A modulus that grows in time is not.",
             "**Small strains and linear elasticity.** The late stage of creep, in which a bar "
             "necks or cracks open, is not covered, nor is damage that softens the elastic "
             "response. The faster creep that damage causes is covered as long as it stays in the "
@@ -57,8 +69,9 @@ def section(paper: Context) -> list:
             "**Next.** The most useful step is a test: a beam that stretches and bends, made of a",
             "steel whose scatter has been measured on bars of the same cast, with the displacement",
             "bounded before the test. For the layer it is a second creep test of carburised steel,",
-            "on a bar that is loaded straight. Others are a proof for the error of the mesh, a",
-            "yield surface that moves with the load, and a small program that reads the output of",
-            "an existing finite element run and returns the bound.",
+            "on a bar that is loaded straight, and tests of the layer in dwells. Others are a",
+            "modulus that grows with the layer, a proof for the error of the mesh, and a small",
+            "program that reads the output of an existing finite element run and returns the",
+            "bound.",
         ),
     ]

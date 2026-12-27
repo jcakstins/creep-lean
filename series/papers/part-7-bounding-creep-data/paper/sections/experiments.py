@@ -1,4 +1,4 @@
-"""Section 7: the band against published tests."""
+"""Section 8: the band against published tests."""
 
 from __future__ import annotations
 

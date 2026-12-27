@@ -8,6 +8,7 @@ import pytest
 from part7.calculix import Law, Model, read_blocks
 from part7.materials import Band
 from part7.solid import Solid, hoop_strain, plate_with_hole
+from part7.yielding import Metal
 
 MODULUS = 183000.0
 # a steel in MPa and h: the constant of Norton's law is 2e-24, less than CalculiX accepts
@@ -119,7 +120,7 @@ def test_calculix_and_the_model_solve_the_same_creep_problem():
     times, hoop = 2000 * np.linspace(0, 1, 9) ** 3, hoop_strain(solid)
     multiplier = np.random.default_rng(3).choice([1 / 1.5, 1, 1.5], len(solid.cells))
     one = read.one_run(STEEL, times, direction=hoop)
-    ours = one.forward(np.tile(multiplier, (8, 1))) * read.strain_unit(STEEL)
+    ours = one.forward(np.tile(multiplier, (8, 1))).creep * read.strain_unit(STEEL)
     ends = [read.creep_run(STEEL, multiplier, times, parts).creep for parts in (4, 8)]
     errors = [np.linalg.norm(end - ours) / np.linalg.norm(ours) for end in ends]
     assert errors[1] < 0.6 * errors[0] < 0.01
@@ -142,7 +143,7 @@ def test_two_metals_creep_in_calculix_as_in_the_model():
     slow = np.where(read.element_set("layer"), 0.1, 1.0)
     law = Law(Band(7.82, 1.5, read.solid.at_points(slow)), 8.06e-6, 240.0)
     times = 2000 * np.linspace(0, 1, 9) ** 3
-    ours = read.one_run(law, times).forward(np.ones((8, len(slow)))) * read.strain_unit(law)
+    ours = read.one_run(law, times).forward(np.ones((8, len(slow)))).creep * read.strain_unit(law)
     ends = [read.creep_run(law, np.ones(len(slow)), times, parts).creep for parts in (4, 8)]
     better = np.linalg.norm(2 * ends[1] - ends[0] - ours) / np.linalg.norm(ours)
     assert better < 1e-3
@@ -151,9 +152,10 @@ def test_two_metals_creep_in_calculix_as_in_the_model():
 def test_two_metals_yield_in_calculix_as_in_the_model():
     read = layered_plate()
     limits = np.where(read.element_set("layer"), 170.0, 240.0)
-    ours = read.solid.plastic(
-        read.solid.stress(read.solid.displacements(read.load)), read.solid.at_points(limits), 4
-    )
+    yields, share = read.solid.at_points(limits), np.linspace(0, 1, 5)
+    no_creep, metal = Band(5, 1.0, 1e-30), Metal(yields, yields)
+    one = read.solid.one_run(np.outer(share, read.load), no_creep, share, metal=metal)
+    ours = one.run(1.0).plastic[-1]
     theirs = read.plastic_run(limits, 4) * read.modulus
     assert np.any(theirs, axis=1).sum() > 10
     assert np.linalg.norm(ours - theirs) < 0.01 * np.linalg.norm(theirs)

@@ -751,6 +751,30 @@ def wall(thickness: float, layer: float) -> Figure:
     return fig
 
 
+def supports(ax: Axes) -> None:
+    """A bar in tension under a dead load, held by an elastic structure, and held rigidly."""
+    blank(ax, (-1.6, 15.5), (-12.6, 3.4), "(a) Three supports")
+    for name, y in (
+        ("dead load", 0.0),
+        ("held by a spring, $Z > 1$", -5.0),
+        ("fixed, $Z = 1$", -10),
+    ):
+        ground(ax, (0, y + 1.2), (0, y - 1.2), depth=0.6, teeth=6)
+        area(ax, np.array([(0, y - 0.45), (8, y - 0.45), (8, y + 0.45), (0, y + 0.45)]))
+        write(ax, 0.3, y + 1.75, name, ha="left")
+        if y == 0:
+            arrow(ax, (8, y), (11.4, y))
+            write(ax, 12.4, y, r"$F$")
+            continue
+        end = 8.0
+        if "spring" in name:
+            end = 13.0
+            turns = np.linspace(8.7, 12.3, 12)
+            coil = [(x, y + 0.55 * (-1) ** i) for i, x in enumerate(turns)]
+            line(ax, (8, y), (8.4, y), *coil, (12.6, y), (end, y), width=0.9)
+        ground(ax, (end, y - 1.2), (end, y + 1.2), depth=0.6, teeth=6)
+
+
 def held_bar() -> Figure:
     """A bar held at a fixed length, and what its stress does."""
     fig, (bar, graph) = figure(0.30, (1.15, 1.0))

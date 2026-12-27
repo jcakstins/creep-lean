@@ -75,7 +75,7 @@ weight 6."""
 def test_the_derivatives_of_the_bound_match_differences(name: str):
     one = on_section(SECTION, STEADY, Band(5, 1.5), TIMES, **QUESTIONS[name])
     rng = np.random.default_rng(0)
-    creep = one.forward(np.ones((40, 6))) + 0.01 * rng.normal(size=(41, 6, 1))
+    creep = one.forward(np.ones((40, 6))).creep + 0.01 * rng.normal(size=(41, 6, 1))
     move = 1e-6 * rng.normal(size=creep.shape)
     _, by_creep, by_extra = one.bound(0.03, creep)
     along = (one.bound(0.03, creep + move)[0] - one.bound(0.03, creep - move)[0]) / 2
@@ -106,7 +106,7 @@ def test_a_run_agrees_with_a_second_method():
     speeds, times = np.array([2, 0.5, 1, 1, 0.5, 2]), np.linspace(0, 1, 11) ** 2
     band = Band(5, 1.5, middle=np.array([0.3, 1, 1, 1, 1, 0.1]))
     one = on_section(SECTION, np.tile(TENSION, (11, 1)), band, times, **QUESTIONS["mean damage"])
-    ours = one.forward(np.tile(speeds, (10, 1)))[..., 0]
+    ours = one.forward(np.tile(speeds, (10, 1))).creep[..., 0]
     other = history(SECTION, lambda _: TENSION, band.scaled(speeds), times)
     np.testing.assert_allclose(ours, other, rtol=1e-4, atol=1e-7)
 
@@ -148,7 +148,7 @@ def test_the_bound_is_close_to_a_material_that_exists(name: str, factor: float, 
     times = np.linspace(0, 1, 101)
     loads = np.tile(TENSION, (len(times), 1))
     one = on_section(SECTION, loads, Band(5, factor), times, **QUESTIONS[name])
-    bad, middle = one.worst(), one.value(one.forward(np.ones((100, 6))))
+    bad, middle = one.worst(), one.value(*one.forward(np.ones((100, 6))))
     bound = one.search(bad, one.recipe(bad)).bound
     assert bad.value <= bound <= bad.value + share * (bad.value - middle)
 
@@ -196,26 +196,12 @@ def test_a_solid_with_a_hole_stays_below_its_bound(factor: float):
         bound = one.search(middle, recipe, 40).bound
         assert bound <= recipe.bound
         mixtures = factor ** rng.choice([1, 0, -1], (3, 15, len(solid.cells)))
-        found = [one.value(one.forward(m)) for m in mixtures]
+        found = [one.value(*one.forward(m)) for m in mixtures]
         assert max(*found, bad.value) <= bound
         assert bound <= bad.value + 0.2 * abs(bad.value)
 
 
-def layered_bar(modulus: float, poisson: float) -> tuple[Solid, np.ndarray]:
-    """Two cubes side by side that are pulled along x and stay together. The first has the modulus
-    1 and Poisson's ratio 0.3. Also which elements are in the second."""
-    corners = np.array([[x, y, z] for z in (0, 1) for y in (0, 1, 2) for x in (0, 1)], dtype=float)
-    paths = ((1, 3), (3, 2), (2, 6), (6, 4), (4, 5), (5, 1))
-    box = np.array([0, 1, 2, 3, 6, 7, 8, 9])  # the corners of the first cube
-    cells = np.array([[box[0], box[a], box[b], box[7]] for a, b in paths])
-    second = np.arange(12) >= 6
-    held = [3 * np.flatnonzero(corners[:, axis] == 0) + axis for axis in range(3)]
-    free = np.setdiff1d(np.arange(corners.size), np.concatenate(held))
-    ratio, stiffness = np.where(second, poisson, 0.3), np.where(second, modulus, 1.0)
-    return Solid(corners, np.concatenate([cells, cells + 2]), free, ratio, stiffness), second
-
-
-def test_two_layers_that_creep_alike_keep_the_stresses_found_by_hand():
+def test_two_layers_that_creep_alike_keep_the_stresses_found_by_hand(layered_bar):
     bar, second = layered_bar(0.5, 0.3)
     # one strain in both, so the stresses are as the moduli. Creep that is as fast in the weaker
     # layer at half the stress leaves them so.
@@ -225,40 +211,11 @@ def test_two_layers_that_creep_alike_keep_the_stresses_found_by_hand():
     one = bar.one_run(load, band, np.linspace(0, 0.1, 4))
     np.testing.assert_allclose(one.elastic[0][:, 0], stress, rtol=1e-12)
     np.testing.assert_allclose(one.elastic[0][:, 1:], 0, atol=1e-12)
-    creep = one.forward(np.ones((3, 12)))
+    creep = one.forward(np.ones((3, 12))).creep
     np.testing.assert_allclose(creep[-1][:, 0], 0.1 * (4 / 3) ** 5, rtol=1e-10)
     np.testing.assert_allclose(one.relax(creep), 0, atol=1e-12)
 
 
-def test_a_layer_yields_as_found_by_hand():
-    # Both carry the stress 1. The weaker one takes the strain 2 along the load and -0.8 across.
-    # The other yields at 1 and flows by 1 and -0.5, on top of its elastic strains 1 and -0.3.
-    bar, second = layered_bar(0.5, 0.4)
-    stress = bar.stress(bar.displacements(bar.forces(np.ones((12, 1)) * np.eye(6)[0])))
-    flowed = bar.plastic(stress, np.where(second, 5.0, 1.0), parts=1)
-    along = np.where(second, 0.0, 1.0)
-    np.testing.assert_allclose(flowed[:, :3], np.outer(along, [1, -0.5, -0.5]), atol=5e-3)
-    np.testing.assert_allclose(flowed[:, 3:], 0, atol=5e-3)
-    with pytest.raises(ValueError, match="more than the solid can carry"):
-        bar.plastic(stress, 0.9)
-
-
-def test_the_largest_modulus_is_the_unit_of_stress():
+def test_the_largest_modulus_is_the_unit_of_stress(layered_bar):
     with pytest.raises(ValueError, match="largest modulus"):
         layered_bar(2.0, 0.3)
-
-
-def test_no_metal_that_yields_passes_the_bound():
-    solid, unit = plate_with_hole(4, 3)
-    times = np.linspace(0, 1, 16) ** 1.5
-    near = np.hypot(solid.points[:, 0] - 1, solid.points[:, 1]) < 0.5
-    question = (0.6 * unit, Band(5, 1.5), times)
-    one = solid.one_run(*question, harm=solid.mean(near), yields=0.8)
-    assert one.flow.equivalent(one.start).max() > 0.1  # some of the metal has flowed
-    trial = one.recipe(one.run(1.0))
-    needs, found = one.highest_stress(trial), []
-    # metals that yield at the highest stress of the trial, or higher, or not at all
-    for yields in (needs, np.maximum(needs, 1.0), np.inf):
-        metal = solid.one_run(*question, harm=solid.mean(near), yields=yields)
-        found.append(metal.worst(3).value)
-    assert max(found) <= trial.bound < 3 * max(found)
