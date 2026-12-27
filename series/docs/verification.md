@@ -26,6 +26,7 @@ starts.
 | `statements.md` | A hidden condition or definition: it shows every statement as Lean reads it | Nothing by itself. It is what a referee reads |
 | `reviews.py` | A statement that was not reviewed, or changed since. A result that no test tries to break | A careless review |
 | `links.py` | An equation, claim or formula that names no source, and a derivation that nothing uses | A source that does not support the claim |
+| `wording.py` | Two words that run together in print, and code that is printed as text | Every other slip in a sentence |
 | `symbolic/` | A slip in the algebra: SymPy derives each formula again, apart from Lean | A wrong equation at the start |
 | `tests/`, `checks/` | A solver that disagrees with a closed form, a bound or another program | An error that both sides share |
 | `study.py --check` | A number in the text that the study no longer gives | A number that is computed for another case than the sentence says |
@@ -101,7 +102,11 @@ The referee answers six questions, in writing:
    depend on? Is a general claim proved for one value only?
 4. **Formulas.** Signs, exponents, factors, `<` against `≤`.
 5. **Conclusions.** Is every printed conclusion in Lean: the title, "never", "in every", "grows
-   with time", and the sentences around the statement that repeat it?
+   with time"? Then the repeats. Write down the full list of conditions of the result, and go
+   through every sentence outside the statement that repeats, uses or advises from it: abstract,
+   introduction, "What it says", discussion, guide, conclusions, captions, tables, README and
+   `corrections.md`. A condition that is left out is a fault if there is a case for which the
+   sentence is false. This was the most frequent fault of the last round, in all papers.
 6. **Values that exist only in Lean.** `1 / 0 = 0`, the root of a negative number is 0, the
    derivative of a function that has none is 0, `1 / 2 = 0` for whole numbers. `statements.md` says
    where to look. Can all conditions hold at once, and do they hold for the numbers that the paper
