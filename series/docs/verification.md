@@ -22,7 +22,7 @@ starts.
 | `lake build` | An invalid proof | A valid proof of the wrong statement |
 | `statements.py --all-proved` | A missing proof (`sorry`), an added axiom, trust in the compiler | The same |
 | `kernels.py` | A fault in Lean's kernel, or a tampered file: two other programs check every proof again | A fault that all three share. Mathlib's own proofs are taken as published |
-| `statements.py --all-applied` | An empty theorem: every statement has to be used on a written-out case | A case that is possible and that nobody meets in practice |
+| `statements.py --all-applied` | An empty theorem: a statement whose conditions speak of all values of something, or name a definition of the series, has to be used on a written-out case. The others only have ranges of numbers as conditions | A case that is possible and that nobody meets in practice |
 | `statements.md` | A hidden condition or definition: it shows every statement as Lean reads it | Nothing by itself. It is what a referee reads |
 | `reviews.py` | A statement that was not reviewed, or changed since. A result that no test tries to break | A careless review |
 | `links.py` | An equation, claim or formula that names no source, and a derivation that nothing uses | A source that does not support the claim |
@@ -57,7 +57,9 @@ The order matters. A statement that is written after its proof tends to say what
    result.
 5. **Prove it.** If the proof needs another condition, stop. The statement has changed: go back to
    step 1 and change the text as well. Never weaken only the Lean side.
-6. **Apply it** in the paper's `Example.lean` to a case with numbers.
+6. **Apply it** in the paper's `Example.lean` to a case with numbers. `statements.py` insists on this
+   where the conditions could contradict each other unseen. Ranges of numbers are tried by the random
+   test of step 2.
 7. **Write the proof** for the reader, from the Lean proof. Lean does not check the printed one.
    Every numbered result has a proof or a derivation in the paper that can be followed with a pencil.
    `reviews.py --blind KEY` says "prints no proof" when it finds none.

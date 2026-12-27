@@ -12,7 +12,10 @@ before you change a statement, a proof, a formula or a claim. The reasons and th
    needs another condition, the text needs it too.
 3. **Never make a claim larger than its proof.** "Always", "every", "never" and a title need a proof.
    Some cases that were computed support "in the cases computed".
-4. **No empty theorems.** Every numbered statement is applied in `Example.lean` to a case with numbers.
+4. **No empty theorems.** A numbered statement whose conditions could contradict each other unseen,
+   because they speak of all values of something or name a definition of the series, is applied in
+   `Example.lean` to a case with numbers. The others only have ranges of numbers as conditions, and
+   the referee's test draws its cases from those.
 5. **Everything has a source.** An equation, a formula in the code or a claim in a sentence is linked
    in `links.toml` to a proof, a derivation, data or a named assumption.
 6. **Numbers come from a program** and stand in a sentence that names their case. Nothing is typed in.
