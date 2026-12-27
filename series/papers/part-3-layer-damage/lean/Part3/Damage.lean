@@ -145,8 +145,8 @@ theorem norton_smde_steady_damageRate {ι : Type*} {A C : ι → ℝ} {n n₁ m�
 /-- **D5 (the uniform layer understates the damage rate where the layer is strongest).** Under
 the conditions of `G1`, with one ductility constant `C` in the layer, the steady-state damage
 rate of slice `i` is the damage rate of the equivalent uniform layer times `(κᵢ / mean κ)^m₁`.
-For `m₁ ≥ 0` some slice has a factor of at least one: the strongest slice is damaged faster
-than the uniform layer says. -/
+For `m₁ ≥ 0` the factor is at least one in the strongest slice: it is damaged at least as fast as
+the uniform layer says. -/
 theorem uniform_layer_damage_understates {ι : Type*} [Fintype ι] [Nonempty ι] {φ A : ι → ℝ}
     {C n n₁ m₁ r : ℝ} (hφ : ∀ i, 0 < φ i) (hA : ∀ i, 0 < A i) (hC : 0 < C) (hn : 0 < n)
     (hr : 0 < r) (hm₁ : 0 ≤ m₁) :
@@ -154,21 +154,22 @@ theorem uniform_layer_damage_understates {ι : Type*} [Fintype ι] [Nonempty ι]
         (A i ^ (-(1 / n)) / meanStrength φ A n) ^ m₁ *
           damageRate (smde C n₁ m₁) (norton (equivalentCoefficient φ A n) n)
             (r * equivalentCoefficient φ A n ^ (-(1 / n)))) ∧
-      ∃ i, 1 ≤ (A i ^ (-(1 / n)) / meanStrength φ A n) ^ m₁ := by
+      ∀ i, (∀ j, A j ^ (-(1 / n)) ≤ A i ^ (-(1 / n))) →
+        1 ≤ (A i ^ (-(1 / n)) / meanStrength φ A n) ^ m₁ := by
   have hm := meanStrength_pos (n := n) hφ hA
   have hAeq : 0 < equivalentCoefficient φ A n := by
     unfold equivalentCoefficient
     exact Real.rpow_pos_of_pos hm _
   have hstr := equivalentCoefficient_strength hφ hA hn
-  refine ⟨fun i => ?_, ?_⟩
+  refine ⟨fun i => ?_, fun i hi => ?_⟩
   · have hκ : 0 < A i ^ (-(1 / n)) := Real.rpow_pos_of_pos (hA i) _
     have hmm : 0 < meanStrength φ A n ^ m₁ := Real.rpow_pos_of_pos hm _
     rw [smde_damageRate_at_strength (hA i) hC hn hr,
       smde_damageRate_at_strength hAeq hC hn hr, hstr, Real.mul_rpow hr.le hκ.le,
       Real.mul_rpow hr.le hm.le, Real.div_rpow hκ.le hm.le]
     field_simp
-  · obtain ⟨i, hi⟩ := (slice_stress_over_uniform hφ hA hn).2
-    exact ⟨i, Real.one_le_rpow ((one_le_div hm).2 hi) hm₁⟩
+  · obtain ⟨j, hj⟩ := (slice_stress_over_uniform hφ hA hn).2
+    exact Real.one_le_rpow ((one_le_div hm).2 (hj.trans (hi j))) hm₁
 
 /-- **D6 (a graded layer and the uniform layer that replaces it, in one section).** A bulk of share
 `φB` and creep strength `κB = AB^(−1/n)` carries a layer cut into slices, and the section creeps

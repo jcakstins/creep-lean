@@ -22,12 +22,19 @@ every instant
 So the layer lags the section in creep strain and never leads it, by at most the elastic strain of the
 stress that it gains. At 240 MPa the bound is 0.11 to 0.18 % strain for the published layers.
 
-A specimen that was carburised before loading is different. Its layer can start above its steady-state
-stress and end with more creep strain than the section. At equal section strain it can carry up to about
-0.4 % more creep strain in its layer than a layer formed under load. Laboratory specimens are carburised
-before loading. Plant layers form under load.
+A specimen that was carburised before loading is different. Its layer can start at a stress
+$\sigma_S(0)$ above its steady-state stress and end with more creep strain than the section. At equal
+section strain its layer has crept more than a layer formed under the same load, by at most
 
-**Evidence.** Proved in Lean for a uniform layer that hardens on any course. The sizes are computed.
+```math
+\frac{\sigma_S(0) - P}{E}
+```
+
+That is 0.12 to 0.33 % strain in the cases computed, and 0.14 to 0.27 % at 240 MPa. Laboratory specimens
+are carburised before loading. Plant layers form under load.
+
+**Evidence.** The bounds are proved in Lean for a uniform layer that hardens on any course. The sizes are
+computed from published tensile data.
 
 ### 2. A uniform layer gives the right creep rate, but too low a stress and damage rate at the surface
 
@@ -65,16 +72,18 @@ profile that an earlier draft read from the crack depths is withdrawn.
 
 ## In this folder
 
-This part has **15 numbered statements, all proved in Lean 4**. Each depends only on Lean's three
+This part has **16 numbered statements, all proved in Lean 4**. Each depends only on Lean's three
 standard axioms.
 
 | Path | What it is |
 |---|---|
 | [`part-3-layer-damage.pdf`](part-3-layer-damage.pdf) | The paper |
-| `lean/` | Definitions, theorems and proofs: the Lean library `Part3`. `Damage` (D1 to D6), `Service` for a layer that hardens under load (S1 to S3), `RoundBar` for the radial and hoop stress in a test bar (T1 to T6), `Multiaxial` for the definitions of von Mises stress and Spindler's factor |
+| `lean/` | Definitions, theorems and proofs: the Lean library `Part3`. `Damage` (D1 to D6), `Service` for a layer that hardens under load (S1 to S4), `RoundBar` for the radial and hoop stress in a test bar (T1 to T6), `Multiaxial` for the definitions of von Mises stress and Spindler's factor, `Example` for written-out structures to which the statements are applied |
 | `numerics/` | The Python package `part3` in `src/`, its unit tests in `tests/`, and the computer algebra in `symbolic/` |
 | `paper/` | The text in `sections/`, the numerical study `study.py` with its `results.json`, and `paper.py`, which typesets the paper |
 | `statements.md` | Every numbered statement as Lean has it (generated) |
+| `links.toml`, `links.md` | What stands behind each result, equation and formula, apart from Lean |
+| `reviews.toml` | The review of each result, sealed to its text and its Lean statement |
 | `paper.toml` | Title, question and status |
 
 Commands are in the [README of the series](../../README.md).

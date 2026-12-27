@@ -45,14 +45,24 @@ step(
     is_zero(rate.diff(r) + e / 2) and is_zero(rate / r + e / 2),
 )
 
-# 2. T2: the Levy-Mises rule, rate = lambda * deviator. Equal radial and hoop rates need equal
-#    radial and hoop stresses; equilibrium then gives s_r' = 0.
+# 2. T2 and T5: the Levy-Mises rule, rate = lambda * deviator. The rates of T1 give the radial and
+#    the hoop stress one value; equilibrium and the free surface then make both zero.
 mean = (sr + st + sz) / 3
 step(
     "radial rate - hoop rate = lambda (s_r - s_t)",
     is_zero(lam * (sr - mean) - lam * (st - mean) - lam * (sr - st)),
 )
-step("with s_t = s_r, equilibrium gives s_r' = 0", is_zero(((st - sr) / r).subs(st, sr)))
+sideways = sp.solve([lam * (sr - mean) + e / 2, lam * (st - mean) + e / 2], [sr, st], dict=True)[0]
+step(
+    "sideways rates of -e/2 give s_r = s_t = s_z - 3 e / (2 lambda)",
+    is_zero(sideways[sr] - sideways[st]) and is_zero(sideways[sr] - (sz - 3 * e / (2 * lam))),
+)
+radial = sp.Function("s_r")
+gap = sideways[st] - sideways[sr]
+step(
+    "equilibrium r s_r' = s_t - s_r with a free surface then gives s_r = 0",
+    is_zero(sp.dsolve(sp.Eq(r * radial(r).diff(r), gap), radial(r), ics={radial(b): 0}).rhs),
+)
 # and the uniaxial state does creep at -1/2 sideways
 uniaxial = {sr: 0, st: 0}
 step(

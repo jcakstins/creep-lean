@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 from paperkit import (
@@ -21,6 +22,12 @@ def span(values, digits: int = 2) -> str:
     return low if low == high else f"{low} to {high}"
 
 
+def upper(value: float, digits: int = 2) -> str:
+    """A positive `value` to `digits` significant figures, rounded up: for "at most"."""
+    unit = 10.0 ** (math.floor(math.log10(value)) + 1 - digits)
+    return sig(math.ceil(value / unit) * unit, digits)
+
+
 @dataclass(frozen=True)
 class Facts:
     tests: int
@@ -38,7 +45,9 @@ class Facts:
     lag_at_test_stress: list[float]  # % strain, layer hardened under 240 MPa
     lag_at_low_stress: list[float]  # % strain, under 100 MPa
     precarburised: list[float]  # % strain, start over-strain of the layer in Part II's cases
-    specimen_over_plant: float  # % strain: largest over-strain plus largest lag at 240 MPa
+    cases: int  # of Part II with a layer stronger than its weakest value
+    more: list[float]  # % strain, (start stress of the layer - load) / E, where the layer sheds
+    more_at_test_stress: list[float]  # the same at 240 MPa
 
 
 def facts(paper: Context) -> Facts:
@@ -49,10 +58,11 @@ def facts(paper: Context) -> Facts:
     service = results["carburised_in_service"]["rows"]
     earlier = paper.sources.earlier(2)
     weakest = earlier["published_tests"]["earlier_value"]["strength_ratio"]
-    over_strains = [
-        100 * row["layer_over_strain"]
-        for row in earlier["cases"]["rows"]
-        if row["strength_ratio"] > weakest + 1e-9
+    cases = [row for row in earlier["cases"]["rows"] if row["strength_ratio"] > weakest + 1e-9]
+    more = [
+        (row["load"], 100 * (row["start_stresses"][1] - row["load"]) / results["modulus"])
+        for row in cases
+        if row["layer_sheds"]
     ]
     lags = [100 * r["lag_bound"] for r in service if r["load"] == 240.0]
     return Facts(
@@ -85,6 +95,8 @@ def facts(paper: Context) -> Facts:
         ],
         lag_at_test_stress=lags,
         lag_at_low_stress=[100 * r["lag_bound"] for r in service if r["load"] == 100.0],
-        precarburised=over_strains,
-        specimen_over_plant=max(over_strains) + max(lags),
+        precarburised=[100 * row["layer_over_strain"] for row in cases],
+        cases=len(cases),
+        more=[strain for _, strain in more],
+        more_at_test_stress=[strain for load, strain in more if load == 240.0],
     )

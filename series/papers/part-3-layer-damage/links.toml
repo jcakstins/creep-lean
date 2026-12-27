@@ -1,0 +1,227 @@
+# What stands behind the mathematics of this paper apart from the Lean statements of its numbered
+# results. The keys are explained in series/tools/links.py, which checks this file and writes links.md.
+
+[[result]]
+id = "slice-strain"
+what = "The creep strain of a slice from the strain of the specimen"
+algebra = ["damage.py: c = (eps - eps_0) - (sigma - sigma_0) / E"]
+test = ["test_damage.py: test_the_specimen_strain_gives_the_creep_strain_of_every_bar"]
+
+[[result]]
+id = "measured"
+what = "The creep strain of a slice against the strain that a test records"
+test = ["test_damage.py: test_the_specimen_strain_is_within_the_allowance_of_every_bar"]
+
+[[result]]
+id = "order"
+what = "The order in which slices reach unit damage"
+test = ["test_damage.py: test_bars_reach_unit_damage_in_the_order_of_their_ductilities"]
+
+[[result]]
+id = "bar-steady"
+what = "The steady state of a round bar"
+algebra = [
+    "round_bar.py: u' + u/r + e = 0 has the solutions -e r/2 + C/r",
+    "round_bar.py: radial and hoop strain rates are both -e/2",
+    "round_bar.py: radial rate - hoop rate = lambda (s_r - s_t)",
+    "round_bar.py: sideways rates of -e/2 give s_r = s_t = s_z - 3 e / (2 lambda)",
+    "round_bar.py: equilibrium r s_r' = s_t - s_r with a free surface then gives s_r = 0",
+    "round_bar.py: uniaxial tension: sideways creep rates are -1/2 of the axial rate",
+    "round_bar.py: von Mises stress = s",
+    "round_bar.py: triaxiality = 1/3",
+    "round_bar.py: Spindler's exponent = 0",
+]
+test = [
+    "test_round_bar.py: test_the_steady_state_is_uniaxial_and_that_of_bars_in_parallel",
+    "test_round_bar.py: test_a_bar_of_one_material_stays_uniaxial",
+]
+study = ["sideways_stress"]
+
+[[result]]
+id = "thin-layer"
+what = "The hoop stress of a thin layer after uniaxial flow"
+algebra = [
+    "round_bar.py: s_t = -(1 - 2 nu)/(2 - nu) (s_z - s_B)",
+    "round_bar.py: s_z - s_B = (1 - nu/2)/(1 - nu^2) E (e_B - e_L)",
+    "round_bar.py: no hoop stress for nu = 1/2",
+    "round_bar.py: for nu = 0.3 the ratio is 4/17",
+]
+test = [
+    "test_round_bar.py: test_hoop_stress_of_a_thin_layer_after_plastic_loading",
+    "test_round_bar.py: test_no_sideways_stress_when_elastic_strain_keeps_its_volume",
+]
+
+[[result]]
+id = "service"
+what = "A layer that hardens under load, and a layer that was hard before"
+algebra = [
+    "damage.py: lag = P (rho - 1) (1 - phi) / (E (1 + phi (rho - 1)))",
+    "damage.py: sigma_L = P - (1 - phi) E (c_L - c_B)",
+    "damage.py: the finished layer creeps at the rate of the bulk at rho P / (1 + phi (rho - 1))",
+    "damage.py: c_S - c_L = (sigma_S(0) - sigma_S) / E + (sigma_L - P) / E",
+    "damage.py: with both layers at the final steady state, c_S - c_L = (sigma_S(0) - P) / E",
+]
+test = [
+    "test_damage.py: test_a_layer_that_hardens_under_load_creeps_less_than_the_specimen",
+    "test_damage.py: test_a_layer_that_hardens_and_softens_again_stays_within_the_bounds",
+    "test_damage.py: test_a_layer_hard_before_loading_leads_the_specimen",
+    "test_damage.py: test_a_layer_hard_before_loading_creeps_more_than_one_that_hardens",
+]
+study = ["carburised_in_service"]
+
+[[result]]
+id = "stress-modified"
+what = "Stress and damage rate in a graded layer against a uniform one"
+algebra = [
+    "damage.py: damage rate = (r^n)^(1 - n_1) r^m_1 k^m_1 / C",
+    "damage.py: ratio of the damage rates of two bars = (C_2 / C) (k_1 / k_2)^m_1",
+    "damage.py: slice over equivalent uniform layer = (k / k_bar)^m_1",
+    "damage.py: a bar at r k creeps at r^n",
+    "damage.py: slices at one creep rate carry P at r = P / sum phi_i k_i",
+    "damage.py: with the uniform layer of mean strength r is the same",
+]
+test = [
+    "test_damage.py: test_steady_damage_rates_with_the_stress_modified_ductility",
+    "test_damage.py: test_the_uniform_layer_in_a_section_misstates_only_the_layer",
+]
+study = ["uniform_layer_damage"]
+
+[[equation]]
+id = "eq:model"
+what = "Slices under one load with one total strain"
+given = "definition: the model of Part II"
+lean = ["IsBars"]
+
+[[equation]]
+id = "eq:part2"
+what = "The start over-strains, the allowance and the stress of a slice against its steady state"
+lean = ["overStrain", "bars_stress_bounds"]
+
+[[equation]]
+id = "eq:lag"
+what = "The lag of a layer that hardens under load, and its bound"
+lean = ["hardening_layer_lag"]
+algebra = ["damage.py: lag = P (rho - 1) (1 - phi) / (E (1 + phi (rho - 1)))"]
+test = [
+    "test_damage.py: test_a_layer_that_hardens_under_load_creeps_less_than_the_specimen",
+    "test_damage.py: test_a_layer_that_hardens_and_softens_again_stays_within_the_bounds",
+]
+study = ["carburised_in_service"]
+
+[[equation]]
+id = "eq:kinds"
+what = "A layer that was hard before loading against one that hardened under the load"
+lean = ["precarburised_layer_creeps_more"]
+test = ["test_damage.py: test_a_layer_hard_before_loading_creeps_more_than_one_that_hardens"]
+
+[[equation]]
+id = "eq:difference"
+what = "The difference of the two creep strains in terms of the stresses"
+lean = ["precarburised_layer_creeps_more"]
+algebra = ["damage.py: c_S - c_L = (sigma_S(0) - sigma_S) / E + (sigma_L - P) / E"]
+
+[[equation]]
+id = "eq:smde"
+what = "Stress, damage rate and their ratios in the steady state"
+lean = ["norton_smde_steady_damageRate", "graded_section_against_uniform"]
+algebra = [
+    "damage.py: damage rate = (r^n)^(1 - n_1) r^m_1 k^m_1 / C",
+    "damage.py: slice over equivalent uniform layer = (k / k_bar)^m_1",
+]
+
+[[claim]]
+what = "Creep damage is the creep strain rate over the ductility, integrated over the dwell (Section 2)"
+given = "definition: ductility exhaustion, Ainsworth (2006)"
+
+[[claim]]
+what = "The uniform layer with the mean creep strength has the same steady creep rate (Sections 1 and 4)"
+lean = ["uniform_layer_in_section", "graded_section_against_uniform"]
+algebra = ["damage.py: with the uniform layer of mean strength r is the same"]
+
+[[claim]]
+what = "The final steady-state stress of the layer is rho P / (1 + phi (rho - 1)) (Section 3)"
+lean = ["hardening_layer_lag"]
+algebra = [
+    "damage.py: the finished layer creeps at the rate of the bulk at rho P / (1 + phi (rho - 1))",
+]
+
+[[claim]]
+what = "The stress of a layer that was hard before loading falls and tends to its steady state (Section 3)"
+lean = ["twoBar_bounds", "twoBar_tendsto"]
+test = ["test_damage.py: test_a_layer_hard_before_loading_leads_the_specimen"]
+
+[[claim]]
+what = "The start over-strains and the start stresses of layers carburised before loading (Section 3)"
+given = "known: Part II, its cases, from published tensile data; read from its results.json"
+
+[[claim]]
+what = "The size of the lag at 240 and 100 MPa for the published layers (Section 3)"
+study = ["carburised_in_service"]
+
+[[claim]]
+what = "Creep strength is proportional to hardness (Section 4)"
+given = "assumption: no direct support; stated with the claim that rests on it"
+
+[[claim]]
+what = "The stress exponent of the ductility (Section 4)"
+given = "data: Spindler (2006), fitted to another cast"
+
+[[claim]]
+what = "How much a uniform layer misstates stress and damage rate at the surface (Section 4)"
+study = ["uniform_layer_damage"]
+
+[[claim]]
+what = "The radial and hoop stresses in the published layers are small and die away (Section 2)"
+study = ["sideways_stress"]
+algebra = ["round_bar.py: creep strain = bars-in-parallel value + nu (s_r + s_t)/E"]
+
+[[claim]]
+what = "Crack depth against creep strain and creep rate (Section 5, Appendix A)"
+study = ["cracking_against_strain"]
+
+[[claim]]
+what = "The fitted ductility of another cast against the tests (Appendix A)"
+study = ["stress_modified_ductility"]
+
+[[code]]
+id = "damage.creep_strain_from_measured"
+what = "The creep strain of each bar from what a test records"
+test = ["test_damage.py: test_the_specimen_strain_gives_the_creep_strain_of_every_bar"]
+
+[[code]]
+id = "damage.strain_damage"
+what = "Damage for a ductility that is a constant of the bar"
+test = ["test_damage.py: test_bars_reach_unit_damage_in_the_order_of_their_ductilities"]
+
+[[code]]
+id = "damage.smde_ductility"
+what = "The stress-modified ductility"
+given = "data: the form of Spindler (2006)"
+test = ["test_damage.py: test_steady_damage_rates_with_the_stress_modified_ductility"]
+
+[[code]]
+id = "damage.smde_steady_damage_rates"
+what = "The damage rate of each bar in the steady state"
+test = ["test_damage.py: test_steady_damage_rates_with_the_stress_modified_ductility"]
+
+[[code]]
+id = "damage.harden_under_load"
+what = "Bars whose creep coefficients change under the held load"
+test = [
+    "test_damage.py: test_properties_that_do_not_change_give_the_fixed_solver",
+    "test_damage.py: test_a_layer_that_hardens_under_load_creeps_less_than_the_specimen",
+]
+
+[[code]]
+id = "round_bar.round_bar_rings"
+what = "The rings of a round bar and their strengths from a hardness profile"
+test = ["test_round_bar.py: test_rings_cover_the_bar_and_follow_the_profile"]
+
+[[code]]
+id = "round_bar.creep_round_bar"
+what = "A round bar of rings with all three stresses"
+test = [
+    "test_round_bar.py: test_a_bar_of_one_material_stays_uniaxial",
+    "test_round_bar.py: test_the_steady_state_is_uniaxial_and_that_of_bars_in_parallel",
+    "test_round_bar.py: test_hoop_stress_of_a_thin_layer_after_plastic_loading",
+]

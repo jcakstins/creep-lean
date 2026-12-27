@@ -34,14 +34,14 @@ DECLARED = (
     Result(
         "thin-layer",
         "Proposition",
-        "Hoop stress of a thin layer before the steady state",
+        "Hoop stress of a thin layer after uniaxial flow",
         ("T4",),
     ),
     Result(
         "service",
         "Proposition",
-        "A layer that hardens under load",
-        ("S1", "S2", "S3"),
+        "A layer that hardens under load, and a layer that was hard before",
+        ("S1", "S2", "S3", "S4"),
         standing="new",
     ),
     Result(

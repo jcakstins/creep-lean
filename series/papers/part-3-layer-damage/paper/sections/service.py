@@ -5,6 +5,7 @@ from __future__ import annotations
 import tabard as tb
 from paperkit import (
     Context,
+    closing,
     proof,
     sig,
     text,
@@ -28,7 +29,7 @@ def section(paper: Context) -> list:
         for row in results["cracking_against_strain"]["rows"]
         for test in row["tests"]
     ]
-    assert f.specimen_over_plant > min(strains), "larger than the smallest strain with cracks"
+    assert max(f.more_at_test_stress) > min(strains), "above the smallest strain with cracks"
     in_elastic_strains = [row["lag_bound"] * results["modulus"] / row["load"] for row in rows]
     shown = results["carburised_in_service"]["shown"]
     return [
@@ -36,9 +37,9 @@ def section(paper: Context) -> list:
         text(
             "**Finding.** A layer that hardens while the section is under load ends with",
             "less creep strain than the section, by at most the elastic strain of the stress",
-            "that the layer gains. A specimen that is carburised first and loaded afterwards",
-            "can end with more. Test specimens are of the second kind and plant is of the",
-            "first [@hughes2019]. An internal report of 2014 expects that an extra",
+            "that the layer gains. A layer that was hard before loading and starts above its",
+            "steady-state stress ends with more. Test specimens are of the second kind and",
+            "plant is of the first [@hughes2019]. An internal report of 2014 expects that an extra",
             "increment of creep strain in the layer, of either sign, may have to be allowed",
             "for in each cycle [@chevalier2014]. No statement of the sign or the size of the",
             "difference between the two kinds was found in the sources read.",
@@ -51,13 +52,23 @@ def section(paper: Context) -> list:
         n.statement(
             "service",
             """Let a bulk and a layer of share $phi$ have one modulus $E$ and be loaded
-            while alike, so that each starts at the mean stress $P$. The bulk creeps by
+            while alike, so that each starts at the mean stress $P >= 0$. The bulk creeps by
             Norton's law. Let the layer then harden under the held load, on any course, to a
             creep strength $rho >= 1$ times that of the bulk: at every instant its strength
             lies between that of the bulk and its final value. Then the stress $sigma_L$ of
-            the layer stays between $P$ and its final steady-state value, and its creep
-            strain $c_L$ is below the creep strain of the specimen by the amount in @eq:lag,
-            which is not negative and is at most the right side of @eq:lag.""",
+            the layer stays between $P$ and its final steady-state value $sigma_L^*$, and
+            its creep strain $c_L$ is below the creep strain of the specimen by the amount
+            in @eq:lag, which is not negative and is at most the right side of @eq:lag.""",
+            """Let an equal section have the finished layer from the start, loaded to the same
+            $P$, and let its layer start at a stress $sigma_S (0) >= sigma_L^*$. Its creep
+            strain $c_S$ then exceeds the strain that its section has gained, by an amount
+            that never falls and tends to $(sigma_S (0) - sigma_L^*) \\/ E$. At any instants
+            $t_1$ and $t_2$ at which the two sections have gained the same strain, @eq:kinds
+            holds.""",
+        ),
+        tb.equation(
+            "0 <= c_S (t_1) - c_L (t_2) <= (sigma_S (0) - P) / E",
+            label="eq:kinds",
         ),
         proof(
             f"The equality is {n.name('slice-strain')} with $sigma_L (0) = P$. Its proof uses",
@@ -65,14 +76,32 @@ def section(paper: Context) -> list:
             "steady-state stress of the layer is $sigma_L^* = rho P \\/ (1 + phi (rho - 1))$,",
             "the known solution for two Norton bars [@hyde1996]. By @eq:model",
             "$D^+ sigma_L = -(1 - phi) E (D^+ c_L - D^+ c_B)$, with $c_B$ the creep strain of",
-            "the bulk. If $sigma_L < P$, the layer carries less than the bulk and creeps no",
-            "faster than bulk material would at its stress, so $D^+ sigma_L >= 0$. If",
+            "the bulk. If $0 <= sigma_L < P$, the layer carries less than the bulk and creeps",
+            "no faster than bulk material would at its stress, so $D^+ sigma_L >= 0$. If",
+            "$sigma_L < 0$, the layer shortens while the bulk, which is in tension, lengthens,",
+            "and again $D^+ sigma_L >= 0$. If",
             "$sigma_L > sigma_L^*$, the layer creeps at least as fast as the finished layer",
             "does at $sigma_L^*$. That is the final steady rate, and the bulk, which carries",
             "less than in the final steady state, creeps no faster than that. So",
             "$D^+ sigma_L <= 0$. A stress that cannot fall below $P$ or rise above",
             "$sigma_L^*$ stays between them (the comparison lemma of Part I",
             "[@cakstins2026]).",
+            end=False,
+        ),
+        text(
+            "For the layer that was hard before loading, Part II [@cakstins2026b] gives a",
+            "stress $sigma_S$ that falls from $sigma_S (0)$ and tends to $sigma_L^*$. By",
+            f"{n.name('slice-strain')} its creep strain exceeds the strain gained by",
+            "$(sigma_S (0) - sigma_S) \\/ E$. At equal gains of strain the two differences add",
+            "up to",
+        ),
+        tb.equation(
+            "c_S (t_1) - c_L (t_2) = (sigma_S (0) - sigma_S (t_1)) / E + (sigma_L (t_2) - P) / E,",
+            label="eq:difference",
+        ),
+        closing(
+            "where the first term lies between 0 and $(sigma_S (0) - sigma_L^*) \\/ E$ and the",
+            "second between 0 and $(sigma_L^* - P) \\/ E$.",
         ),
         text(
             "**Evidence.** The proposition is proved in Lean for a layer whose strength is",
@@ -80,6 +109,8 @@ def section(paper: Context) -> list:
             "once and for layers hardened in proportion to time while the specimen crept by",
             "0.1 % and by 1 %: the creep strain of the layer never exceeded that of the",
             "specimen, and the lag ended at the bound to the figures shown (@tbl:service).",
+            "The size of the difference between the two kinds is computed, not proved: it",
+            "takes the start stresses that Part II works out from published tensile data.",
         ),
         tables.service(results),
         tb.figure(
@@ -98,24 +129,22 @@ def section(paper: Context) -> list:
             f"{span(in_elastic_strains)} times the elastic strain $P \\/ E$ of the section:",
             f"{span(f.lag_at_test_stress)} % strain at 240 MPa and",
             f"{span(f.lag_at_low_stress)} % at 100 MPa. For a specimen carburised before",
-            "loading the same identity gives the other sign where the layer starts above",
-            "its steady-state stress: the layer sheds stress, and its creep strain exceeds",
-            "that of the specimen by an amount that rises to its start over-strain $q_L$",
-            "(also proved in Lean, for two bars).",
-            "Part II found $q_L$ between",
+            "loading, Part II found the start over-strain of the layer,",
+            "$(sigma_S (0) - sigma_L^*) \\/ E$, between",
             f"{signed(min(f.precarburised), 1)} and +{sig(max(f.precarburised), 1)} % strain",
-            "from the published tensile data. So at one creep strain of the section, the",
-            "layer of a pre-carburised specimen can carry up to about",
-            f"{sig(f.specimen_over_plant, 1)} % more creep strain than a layer formed under",
-            "the same load, and where its layer starts over-stressed the specimen is the",
-            "more severe of the two for the layer.",
+            f"in {f.cases} cases. In the {len(f.more)} cases in which it is positive the",
+            f"right side of @eq:kinds is {span(f.more)} % strain, and",
+            f"{span(f.more_at_test_stress)} % at 240 MPa. The test specimen is then the more",
+            "severe of the two for the layer. In the other cases the layer starts below its",
+            "steady-state stress, and the sign of the difference is not fixed.",
         ),
         text(
-            "The effect is bounded but not negligible at test stresses. A difference of up",
-            f"to about {sig(f.specimen_over_plant, 1)} % exceeds the smallest creep strain at",
+            "The effect is bounded but not negligible at test stresses. A difference of",
+            f"{sig(max(f.more_at_test_stress), 2)} % exceeds the smallest creep strain at",
             f"which the sectioned tests showed cracks, {sig(min(strains), 2)} %, and is",
-            f"{100 * f.specimen_over_plant / max(strains):.0f} % of the largest strain tested,",
-            f"{sig(max(strains), 2)} %. At plant stresses the lag is smaller in proportion.",
+            f"{100 * max(f.more_at_test_stress) / max(strains):.0f} % of the largest strain",
+            f"tested, {sig(max(strains), 2)} %. At plant stresses the lag is smaller in",
+            "proportion.",
         ),
         text(
             "Two things are left out. Before the surface carburises it creeps as bulk",

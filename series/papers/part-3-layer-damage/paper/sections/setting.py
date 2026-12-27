@@ -8,12 +8,11 @@ from paperkit import (
     KIT,
     Context,
     bullets,
-    sig,
     text,
 )
 
 import schematic
-from facts import span
+from facts import span, upper
 
 
 def section(paper: Context) -> list:
@@ -85,21 +84,27 @@ def section(paper: Context) -> list:
                 "In a solid round bar that creeps at one axial rate without change of",
                 "volume, the radial and hoop creep rates are equal, so by the flow rule and",
                 "equilibrium with a free surface the radial and hoop stresses are zero, for",
-                "any variation of the creep law with depth.",
+                "any variation of the creep law with depth, a jump at the edge of a layer",
+                "included.",
             ),
             n.line(
                 "thin-layer",
-                "Before the steady state, a thin layer that carries the axial stress",
-                "$sigma_z$ on a core at $sigma_B$ has the hoop stress",
+                "Let the inelastic strain of a thin layer and of its core have come with a",
+                "sideways contraction of one half, as strain from uniaxial flow does. A layer",
+                "that carries the axial stress",
+                "$sigma_z$ on a core at $sigma_B$ then has the hoop stress",
                 "$- (1 - 2 nu) (sigma_z - sigma_B) \\/ (2 - nu)$, which is $4 \\/ 17$ of the",
-                "difference for $nu = 0.3$.",
+                "difference for $nu = 0.3$. This is the state after plastic loading. As the",
+                "layer creeps under the hoop stress it contracts sideways by another amount. In",
+                "the rings below the hoop stress then falls to the zero of",
+                f"{n.name('bar-steady')}.",
             ),
         ),
         text(
             "The last two say that slices joined only at their ends are enough for a round",
             "test bar. Solved as rings with all three stresses for the four published",
             f"layers at {study['load']:.0f} MPa, the hoop compression at the surface peaks",
-            f"at {span(hoop)} MPa, is below {sig(hoop_at_end, 1)} MPa by",
+            f"at {span(hoop)} MPa, is below {upper(hoop_at_end)} MPa by",
             f"{100 * study['dwell_strain']:g} % creep strain, and leaves the damage counted",
             "at the surface with Spindler's multiaxial factor [@spindler2004] at",
             f"{span(damage)} of the uniaxial count. This agrees with the finite-element",

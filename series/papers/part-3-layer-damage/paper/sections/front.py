@@ -6,11 +6,10 @@ from paperkit import (
     SERIES,
     Context,
     opening,
-    sig,
     text,
 )
 
-from facts import facts, span
+from facts import facts, span, upper
 
 TITLE = "Creep damage through a carburised layer"
 SUBTITLE = (
@@ -38,10 +37,13 @@ def section(paper: Context) -> list:
             "that share one strain, the layer stronger in creep than the bulk. Two results",
             "were not found in the sources read. (1) A layer that hardens under load lags",
             "the section in creep strain, never leads it, by at",
-            "most the elastic strain of the stress it gains; at equal section strain a",
-            "specimen carburised before loading can so carry up to about",
-            f"{sig(f.specimen_over_plant, 1)}\u00a0% more creep strain in its layer (proved in",
-            "Lean for a uniform layer that hardens on any course). (2) If creep strength",
+            "most the elastic strain of the stress it gains. A layer that was hard before",
+            "loading and starts above its steady-state stress has, at equal section strain,",
+            "crept more: by at most the elastic strain of the stress by which it started",
+            f"above the mean stress, which is at most {upper(max(f.more))}\u00a0% for the",
+            "published layers. The bounds are proved in Lean for a layer that is uniform",
+            "through its depth and hardens on any course; the size is computed from",
+            "published tensile data. (2) If creep strength",
             "follows hardness, an assumption without direct support, a uniform layer",
             "understates the surface",
             f"stress by a factor of {span(f.surface_stress_factors)} and, for a published",

@@ -155,6 +155,38 @@ def test_a_layer_hard_before_loading_leads_the_specimen() -> None:
     assert excess[-1] == pytest.approx(over_strain, rel=1e-2)
 
 
+def test_a_layer_hard_before_loading_creeps_more_than_one_that_hardens() -> None:
+    """Statement S4: two sections with one finished layer under one load, compared at equal gains of
+    strain."""
+    shares, moduli, ratio = np.array([0.9, 0.1]), np.array([150e3, 150e3]), 1.75
+    final = steel.BULK_CREEP_COEFFICIENT * np.array([1.0, ratio**-N])
+    ductility = Ductility.constant(0.05)
+    section = Bars(
+        tuple(
+            Bar(Material(modulus, CreepLaw.norton(coefficient, N), ductility), share)
+            for share, modulus, coefficient in zip(shares, moduli, final, strict=True)
+        )
+    )
+    before = section.simulate(STRESS, 3e5, (0.0, -2e-3))
+    assert before.stress[1, 0] > norton_steady(STRESS, shares, final, N)[1]
+
+    def coefficients(hours: float) -> np.ndarray:
+        strength = 1.0 + (ratio - 1.0) * min(hours / 2e4, 1.0)
+        return steel.BULK_CREEP_COEFFICIENT * np.array([1.0, strength**-N])
+
+    under = harden_under_load(STRESS, shares, moduli, N, coefficients, 3e5)
+    gains = [history.total_strain - history.total_strain[0] for history in (before, under)]
+    strain = np.linspace(0.0, min(gain[-1] for gain in gains), 200)
+    layers = [
+        np.interp(strain, gain, history.creep_strain[1])
+        for gain, history in zip(gains, (before, under), strict=True)
+    ]
+    more = layers[0] - layers[1]
+    bound = (before.stress[1, 0] - STRESS) / moduli[1]
+    assert more.min() >= -1e-9 and more.max() <= bound * (1.0 + 1e-6)
+    assert more[-1] == pytest.approx(bound, rel=2e-2)  # the bound is approached
+
+
 def test_the_uniform_layer_in_a_section_misstates_only_the_layer() -> None:
     """Statement D6: bulk and creep rate unchanged, damage rate off by the strength ratio."""
     n1, m1, constant = 0.8366, 4.334, 3.0e9

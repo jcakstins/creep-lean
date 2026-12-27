@@ -1,6 +1,6 @@
 """Computer algebra for creep damage in each bar (statements D1 and D4 to D6 in
-`lean/Part3/Damage.lean`) and for a layer that hardens under load (S1 to S3 in
-`lean/Part3/Service.lean`).
+`lean/Part3/Damage.lean`) and for a layer that hardens under load or was hard before loading (S1 to
+S4 in `lean/Part3/Service.lean`).
 
 Model. Bars in parallel share the total strain eps. Bar i has modulus E_i, stress sigma_i,
 creep strain c_i and a fixed mismatch strain m_i: sigma_i / E_i + c_i + m_i = eps. With Norton
@@ -96,18 +96,40 @@ step(
     is_zero(steady * rho**-1 - (P - phi * steady) / (1 - phi)),
 )
 
-# 6. D6: a bulk of share phi_B carries a layer of two slices. With R = P over the summed
-#    strength, the slices and the uniform layer of mean strength carry the same load.
-phi_b, phi_1, phi_2, k_b = sp.symbols("phi_B phi_1 phi_2 k_B", positive=True)
+# 6. S4: one section with a layer that hardens under load (creep strain c_L, stress s_L, start
+#    stress P) and one with a layer that was hard before loading (c_S, s_S, start stress s_S0).
+#    D1 for each layer, at instants at which both sections have gained the same strain.
+gained, s_layer, s_hard, s_hard0 = sp.symbols("gained sigma_L sigma_S sigma_S0", real=True)
+c_layer = gained - (s_layer - P) / modulus
+c_hard = gained - (s_hard - s_hard0) / modulus
+step(
+    "c_S - c_L = (sigma_S(0) - sigma_S) / E + (sigma_L - P) / E",
+    is_zero(c_hard - c_layer - (s_hard0 - s_hard) / modulus - (s_layer - P) / modulus),
+)
+step(
+    "with both layers at the final steady state, c_S - c_L = (sigma_S(0) - P) / E",
+    is_zero((c_hard - c_layer).subs({s_layer: steady, s_hard: steady}) - (s_hard0 - P) / modulus),
+)
+
+# 7. D6: a bulk of share phi_B carries a layer of two slices. Bars at one creep rate r^n are at r
+#    times their creep strengths, and equilibrium fixes r. It is the same with the uniform layer
+#    of mean strength in place of the slices.
+phi_b, phi_1, phi_2, A_b = sp.symbols("phi_B phi_1 phi_2 A_B", positive=True)
+step("a bar at r k creeps at r^n", is_zero(A1 * (r * k1) ** n - r**n))
+
+
+def reference_stress(bars: list[tuple[sp.Expr, sp.Expr]]) -> sp.Expr:
+    """The reference stress at which bars, each given by share and creep coefficient, carry P."""
+    return sp.solve(sp.Eq(sum(phi * r * A ** (-1 / n) for phi, A in bars), P), r)[0]
+
+
 mean = (phi_1 * k1 + phi_2 * k2) / (phi_1 + phi_2)
-reference = P / (phi_b * k_b + phi_1 * k1 + phi_2 * k2)
+sliced = reference_stress([(phi_b, A_b), (phi_1, A1), (phi_2, A2)])
+uniform = reference_stress([(phi_b, A_b), (phi_1 + phi_2, mean**-n)])
 step(
-    "bulk and slices carry P",
-    is_zero(reference * (phi_b * k_b + phi_1 * k1 + phi_2 * k2) - P),
+    "slices at one creep rate carry P at r = P / sum phi_i k_i",
+    is_zero(sliced - P / (phi_b * A_b ** (-1 / n) + phi_1 * k1 + phi_2 * k2)),
 )
-step(
-    "bulk and uniform layer carry P at the same reference stress",
-    is_zero(reference * (phi_b * k_b + (phi_1 + phi_2) * mean) - P),
-)
+step("with the uniform layer of mean strength r is the same", is_zero(uniform - sliced))
 
 print("all steps hold")
