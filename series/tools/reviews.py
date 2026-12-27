@@ -142,7 +142,7 @@ def _derived(item: ast.expr, keys: Iterable[str]) -> list[str]:
     """The results that an item opens a derivation of: a paragraph names them in a lead in italics
     or bold, and a call that makes a heading takes their keys."""
     if called(item) == "text":
-        lead = LEAD.match(_text(item.args[0]))
+        lead = LEAD.match(" ".join(_text(argument) for argument in item.args))
         return _named(ast.parse("f" + repr(lead[2]), mode="eval").body) if lead else []
     given = item.args if isinstance(item, ast.Call) else []
     return [a.value for a in given if isinstance(a, ast.Constant) and a.value in keys]

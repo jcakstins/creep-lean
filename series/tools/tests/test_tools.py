@@ -193,7 +193,7 @@ def appendix(paper):
     return [
         "## Derivations",
         text("How they go."),
-        text(f"*@eq:rate ({{n.name('rate')}}), part one.* Divide by $x$."),
+        text(f"*@eq:rate ({{n.name('rate')}}), part", "one.* Divide by $x$."),
         tb.equation("x y = 1", label="eq:product"),
         text("*Part two.* Divide once more."),
         "## Another appendix",
