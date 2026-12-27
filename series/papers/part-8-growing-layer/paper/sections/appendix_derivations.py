@@ -84,8 +84,15 @@ def section(paper: Context) -> list:
             "four with steps that are shortened until the stresses settle. Where the metal yields,",
             "the plastic strain follows from the flow rule of von Mises by the backward Euler",
             "method. *The total form* adds the jump of the stress at the start of each step and",
-            "lets the body settle elastically. *The bound* uses a trial that creeps at a constant",
-            "rate over each step. A quasi-Newton search changes the rates to lower the bound. It",
+            "lets the body settle elastically.",
+        ),
+        text(
+            "*The bound* uses a trial that creeps at a constant rate over each step. The first",
+            "trial is a run with the usual creep rates plus $k$ times a backward run. That one",
+            "goes from the end to the start and gives the effect on the damage of a little creep",
+            "at each place and time. The best $k$ is taken. For the walls a quasi-Newton search",
+            "then changes all rates to lower the bound. This search is not written for a metal",
+            "that yields, so for the tube the first trial is kept and its bound is looser. A bound",
             "holds for every trial, so an incomplete search costs only sharpness.",
         ),
     ]

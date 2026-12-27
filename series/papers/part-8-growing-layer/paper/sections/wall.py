@@ -98,17 +98,16 @@ def section(paper: Context) -> list:
             f"{sig(damage('nothing', UNDER) / damage('creep rate', UNDER), 2)},",
             "and the smaller ductility raises it by",
             f"{sig(damage('ductility', UNDER) / damage('nothing', UNDER), 2)}.",
-            "The slower creep wins as long as the creep strain in service is small. So a layer "
-            "that",
-            "forms under load is *less* damaged than the plain wall, "
-            f"{sig(damage('all four', UNDER), 2)}",
-            f"against {sig(damage('nothing', UNDER), 2)}. For a layer that was there before, the",
-            f"modulus turns this round: it takes {sig(damage('all four', BEFORE), 2)}.",
+            "The slower creep wins as long as the creep strain in service is small. So the layer",
+            "that forms under load is *less* damaged than the plain wall:",
+            f"{sig(damage('all four', UNDER), 2)} against {sig(damage('nothing', UNDER), 2)}. For",
+            "a layer that was there before, the modulus turns this round: it takes",
+            f"{sig(damage('all four', BEFORE), 2)}.",
         ),
         "### Bounds when the creep rates are open {#sec:wall-bounds}",
         text(
             f"The creep rate of the metal is now open within a factor of {SCATTER:.0f} either way,",
-            f"and that of the layer within {OPEN:.0f}, because only one test of it is public. So",
+            f"and that of the layer within {OPEN:.0f}, because its value rests on one test. So",
             "the layer may creep as fast as the fastest metal. @tbl:bounds gives the bound of",
             "@sec:one-run from one run, and the damage of the worst metal that a search found.",
         ),
