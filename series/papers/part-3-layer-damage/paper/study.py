@@ -384,6 +384,17 @@ def run() -> dict:
     }
 
 
+SIDEWAYS = (
+    "surface_hoop_lowest",
+    "surface_hoop_highest",
+    "surface_hoop_at_end",
+    "axis_radial_highest",
+)
+SIDEWAYS_ERROR = 1e-5
+"""In MPa. These stresses are what is left when parts of some hundred MPa cancel. The solver knows
+each part to about 1e-9 of itself, and what is left no better, however small it is."""
+
+
 def _differences(stored, fresh, path: str = "") -> list[str]:
     if isinstance(stored, dict) and isinstance(fresh, dict):
         if stored.keys() != fresh.keys():
@@ -395,7 +406,8 @@ def _differences(stored, fresh, path: str = "") -> list[str]:
         pairs = zip(stored, fresh, strict=True)
         return [d for i, (a, b) in enumerate(pairs) for d in _differences(a, b, f"{path}[{i}]")]
     if isinstance(stored, float) or isinstance(fresh, float):
-        close = math.isclose(stored, fresh, rel_tol=1e-6, abs_tol=1e-12)
+        error = SIDEWAYS_ERROR if path.endswith(SIDEWAYS) else 1e-12
+        close = math.isclose(stored, fresh, rel_tol=1e-6, abs_tol=error)
         return [] if close else [f"{path}: {stored} stored, {fresh} now"]
     return [] if stored == fresh else [f"{path}: {stored!r} stored, {fresh!r} now"]
 
