@@ -27,6 +27,8 @@ the answer. A paper's `reviews.toml` has a `[[review]]` for every numbered resul
 Every result also needs a test `test_<key>` in `numerics/tests/test_statements.py`. It draws cases
 from the conditions as they are printed, no more and no fewer, and tries to break the conclusion.
 
+A paper may say that its author has reviewed it only when every review has a `person`.
+
 A paper whose status is "in progress" may have problems. A finished paper may not.
 
 Standard library only, so it runs with any Python from 3.11.
@@ -51,6 +53,9 @@ PRINTED = ("statement", "line", "brief")
 EQUATION = re.compile(r"@(eq:[\w-]+)")
 RESTS_ON = re.compile(r"^Rests on: (.*)\.$", re.M)
 LEAD = re.compile(r"(\*+)(.+?)\1")
+# The notice of the kits up to v2 says it as well. JOINT is between two strings of one sentence.
+READ_BY_AUTHOR = re.compile(r"\bauthor\b[^.]*\bhas\s+reviewed\b|\bopening\.notice\(")
+JOINT = re.compile(r"\"\s*,?\s*f?\"")
 
 
 @dataclass
@@ -243,6 +248,10 @@ class Reviews:
                 yield f"{key!r} is stated {self.printed[key].stated} times in the text, not once"
         for entry in self.entries:
             yield from (f"{entry.get('result')!r}: {problem}" for problem in self._wrong(entry))
+        if not (self.entries and all(entry.get("person") for entry in self.entries)):
+            for path in sorted((self.paper.folder / "paper").rglob("*.py")):
+                if READ_BY_AUTHOR.search(JOINT.sub(" ", path.read_text(encoding="utf-8"))):
+                    yield f"{path.name} says that the author has reviewed it, and no review does"
 
     def _wrong(self, entry: dict) -> Iterator[str]:
         key = entry.get("result")

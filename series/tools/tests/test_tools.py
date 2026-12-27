@@ -175,6 +175,24 @@ class Reviews(PaperCase):
         self.write("numerics/tests/test_statements.py", "")
         self.assertRegex(" ".join(self.problems()), "no test_rate")
 
+    def test_a_paper_that_says_its_author_has_read_it(self):
+        """The notice of six papers said so, and no result had been read by a person."""
+        for said in (
+            'tb.note("The author guided the work and "\n    "has reviewed it.")',
+            'text("The author has", "reviewed this draft.")',
+            "opening.notice()",
+        ):
+            with self.subTest(said=said):
+                self.write("paper/front.py", said)
+                self.assertRegex(" ".join(self.problems()), "says that the author has reviewed it")
+        self.write("reviews.toml", REVIEW + "person = 2026-12-27\n")
+        reviews.Reviews(self.paper).write_seal("rate")
+        self.assertEqual(self.problems(), [])
+        self.write("reviews.toml", REVIEW)
+        reviews.Reviews(self.paper).write_seal("rate")
+        self.write("paper/front.py", 'tb.note("The author has not yet reviewed this draft.")')
+        self.assertEqual(self.problems(), [])
+
     def test_the_first_pass_does_not_show_lean(self):
         sheet = reviews.Reviews(self.paper)
         self.assertNotIn("hx", sheet.blind("rate"))

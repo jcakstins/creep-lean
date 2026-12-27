@@ -126,6 +126,7 @@ faults were in what the statements said, or in what the text said about them.
 | I, III | `statements.md` has the exact text of each statement | Two were cut off before the conclusion, at a `let` | `statements.py` asks Lean for the statement, and no longer reads the source as text |
 | VII | 87 numbered statements are checked, and the appendix lists them all | There are 88. Two theorems had the ID P3, and the paper listed the second one only | A look at the printed pages. `reviews.py` refuses an ID that two statements share |
 | I | A seal covers the counterexample to a theorem on hardening | It did not once the first words of the paragraph ran over two lines of the source. The tool read only the first | `reviews.py` reads all of a paragraph. A planted case has its first words on two lines |
+| I to VI | The author guided the work and has reviewed it (the notice on the first page) | The author has reviewed none of the drafts yet. The six papers now say so, as Parts VII and VIII did | Comparing the notice with the count of `reviews.py`, which was 0 results read by a person | `reviews.py`: a paper may say it only when every review has a `person` |
 
 ### What they have in common
 
