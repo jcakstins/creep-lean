@@ -31,8 +31,9 @@ def section(paper: Context) -> list:
             "[@hales1994], and there are few data between a triaxiality of zero and one "
             "third [@wen2016]. The observations and the prediction use the factor at the "
             f"surface and in a thin layer, where the triaxiality is close to "
-            f"$1 \\/ sqrt(3)$. The last clause of {n.name('stress-state')} reaches below one "
-            "third towards the bore of a thick tube and should not be relied on there.",
+            f"$1 \\/ sqrt(3)$. The bound on the factors in {n.name('stress-state')} also covers "
+            "the triaxialities below one third towards the bore of a thick tube, but the "
+            "factors themselves should not be relied on there.",
             "**One Norton exponent.** The numbers use the exponent of the cast as received, "
             f"{sig(f.creep_exponent, 3)}, at every stress, and the solver runs a reference "
             f"stress of {f.reference_stress:.0f} MPa. Published exponents of the average "

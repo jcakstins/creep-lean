@@ -1,0 +1,285 @@
+# What stands behind the mathematics of this paper apart from the Lean statements of its numbered
+# results. The keys are explained in series/tools/links.py, which checks this file and writes links.md.
+
+[[result]]
+id = "closed-ends"
+what = "No axial creep: the axial stress is the mean of the other two, and the ends are closed"
+algebra = ["cylinder.py: d(r^2 s_r)/dr = 2 r s_z"]
+test = [
+    "test_cylinder.py: test_the_radial_stress_meets_the_pressures_and_the_ends_are_closed",
+    "test_cylinder.py: test_the_steady_state_meets_the_full_equations",
+]
+
+[[result]]
+id = "surface-strain"
+what = "The creep strain at a depth from the hoop strain of the outer surface"
+algebra = [
+    "cylinder.py: d(r u)/dr = r (u' + u / r)",
+    "cylinder.py: sqrt(2/3 (e_r^2 + e_t^2)) with e_r = -e_t is 2 e_t / sqrt(3)",
+]
+test = [
+    "test_cylinder.py: test_the_strain_of_the_surface_tells_the_creep_strain_of_a_depth",
+    "test_cylinder.py: test_the_solver_starts_at_lame_and_ends_in_the_steady_state",
+]
+
+[[result]]
+id = "steady"
+what = "The stress and the creep rate of a graded wall and of a wall of rings"
+algebra = [
+    "cylinder.py: Norton rate at s_e = c k r^(-2/n) is c^n / r^2",
+    "cylinder.py: hoop creep rate = (sqrt(3)/2) c^n / r^2",
+    "cylinder.py: r s_r' = 2 s_e / sqrt(3)",
+    "cylinder.py: s_r(a) = -P and s_r(b) = 0",
+    "cylinder.py: antiderivative of k r^(-1-2/n) for the power-law grading",
+    "cylinder.py: general steady state reduces to the power-law closed form",
+]
+test = [
+    "test_cylinder.py: test_the_steady_state_meets_the_full_equations",
+    "test_cylinder.py: test_a_power_law_grading_gives_the_earlier_closed_form",
+    "test_cylinder.py: test_the_solver_starts_at_lame_and_ends_in_the_steady_state",
+]
+study = ["before_the_steady_state"]
+
+[[result]]
+id = "uniform"
+what = "One uniform layer in place of a layer of rings"
+test = ["test_cylinder.py: test_the_uniform_layer_with_the_weighted_mean_strength_is_equivalent"]
+study = ["through_the_wall"]
+
+[[result]]
+id = "stress-state"
+what = "The stress ratios in the wall and at a free surface, and the factors that depend on them"
+algebra = [
+    "cylinder.py: mean stress / s_e = 1/sqrt(3) + s_r / s_e",
+    "cylinder.py: Spindler exponent = free-surface value - (p + 3 q / 2) s_r / s_e",
+]
+test = [
+    "test_cylinder.py: test_a_free_surface_has_one_triaxiality_and_the_lowest_ductility_factor",
+    "test_cylinder.py: test_no_published_factor_is_lower_inside_the_wall_than_at_the_surface",
+]
+study = ["steady_state"]
+
+[[result]]
+id = "layer-triaxiality"
+what = "A layer that does not soften towards the surface does not raise the triaxiality in itself"
+algebra = ["cylinder.py: s_r / s_e in a uniform outer ring = -(n/sqrt(3)) (1 - (r/b)^(2/n))"]
+test = [
+    "test_cylinder.py: test_a_free_surface_has_one_triaxiality_and_the_lowest_ductility_factor",
+]
+
+[[result]]
+id = "surface-damage"
+what = "The time to a given damage of the surface, with and without a layer"
+algebra = ["cylinder.py: time ratio at the surface = (W / W_0)^n / f"]
+test = ["test_cylinder.py: test_the_time_to_surface_damage_with_and_without_a_layer"]
+study = ["steady_state"]
+
+[[equation]]
+id = "eq:spindler"
+what = "Spindler's multiaxial ductility factor"
+lean = ["spindler"]
+given = "known: Spindler's form as given in the review [@wen2016]"
+
+[[equation]]
+id = "eq:record"
+what = "The equivalent creep strain rate at a radius from the hoop rate of the outer surface"
+lean = ["IsSteadyTube.rate_from_surface"]
+algebra = [
+    "cylinder.py: d(r u)/dr = r (u' + u / r)",
+    "cylinder.py: sqrt(2/3 (e_r^2 + e_t^2)) with e_r = -e_t is 2 e_t / sqrt(3)",
+]
+test = ["test_cylinder.py: test_the_steady_state_meets_the_full_equations"]
+
+[[equation]]
+id = "eq:steady"
+what = "The von Mises stress in the steady state, and the integral W"
+lean = ["IsSteadyTube.solution", "wallStrength", "exists_isSteadyTube"]
+algebra = [
+    "cylinder.py: hoop rate = (sqrt(3)/2) (s_e/k)^n",
+    "cylinder.py: r s_r' = 2 s_e / sqrt(3)",
+    "cylinder.py: s_r(a) = -P and s_r(b) = 0",
+]
+test = ["test_cylinder.py: test_the_steady_state_meets_the_full_equations"]
+
+[[equation]]
+id = "eq:state"
+what = "The von Mises stress, the triaxiality and the largest principal stress with no axial creep"
+lean = ["cylinder_triaxiality", "IsSteadyTube.factor_ge_surface"]
+algebra = [
+    "cylinder.py: von Mises stress^2 = (3/4) (s_t - s_r)^2",
+    "cylinder.py: mean stress / s_e = 1/sqrt(3) + s_r / s_e",
+    "cylinder.py: hoop stress / s_e = 2/sqrt(3) + s_r / s_e",
+]
+
+[[equation]]
+id = "eq:factor"
+what = "Spindler's factor in the wall"
+lean = ["spindler_cylinder"]
+algebra = ["cylinder.py: Spindler exponent = free-surface value - (p + 3 q / 2) s_r / s_e"]
+
+[[equation]]
+id = "eq:layer"
+what = "The bound on the ratio of radial to von Mises stress within a layer"
+lean = ["IsSteadyTube.layer_ratio_le"]
+algebra = ["cylinder.py: s_r / s_e in a uniform outer ring = -(n/sqrt(3)) (1 - (r/b)^(2/n))"]
+test = [
+    "test_cylinder.py: test_a_free_surface_has_one_triaxiality_and_the_lowest_ductility_factor",
+]
+
+[[equation]]
+id = "eq:damage"
+what = "The ratio of the times to a given damage of the surface"
+lean = ["surface_damage_time_ratio"]
+algebra = ["cylinder.py: time ratio at the surface = (W / W_0)^n / f"]
+
+[[equation]]
+id = "eq:tube"
+what = "The hoop creep strain of the outer surface at which a depth has a creep damage of one"
+lean = ["IsSteadyTube.surface_strain_of_damage"]
+algebra = [
+    "cylinder.py: the surface has the hoop strain (sqrt(3)/2) ((b-x)/b)^2 D when the depth x has the damage 1",
+]
+test = ["test_cylinder.py: test_the_strain_of_the_surface_tells_the_creep_strain_of_a_depth"]
+study = ["cracking_in_a_tube"]
+
+[[claim]]
+id = "the model"
+what = "Equilibrium, the flow rule with Norton's law, no axial creep and the two pressures"
+lean = ["IsSteadyTube", "flowRate"]
+given = "assumption: the constitutive law and the steady state of the tube"
+
+[[claim]]
+id = "ring share"
+what = "The share of a ring is n (a_j^(-2/n) - b_j^(-2/n))/2, and W is the sum over the rings"
+lean = ["ring_weight", "wallStrength_rings", "ringShare"]
+algebra = ["cylinder.py: d/dr of -(n/2) r^(-2/n) is r^(-1-2/n)"]
+test = ["test_cylinder.py: test_the_ring_shares_are_the_integrals_of_the_reduced_radius"]
+
+[[claim]]
+id = "reduced stress"
+what = "The stronger ring carries the greater reduced stress, and may carry less stress than the bore"
+lean = ["IsSteadyTube.reduced_stress_lt_iff", "Example.rings"]
+test = [
+    "test_cylinder.py: test_a_stronger_ring_carries_the_greater_reduced_stress_but_not_always_the_greater",
+]
+
+[[claim]]
+id = "factors"
+what = "The published factors do not rise with a positive triaxiality, and none is lower in the wall"
+lean = ["published_factors_antitone", "IsSteadyTube.factor_ge_surface"]
+test = [
+    "test_cylinder.py: test_no_published_factor_is_lower_inside_the_wall_than_at_the_surface",
+]
+study = ["steady_state"]
+
+[[claim]]
+id = "thin layer"
+what = "The right side of the bound within a layer is about -2 x/(sqrt(3) b) at a small depth x"
+algebra = [
+    "cylinder.py: s_r / s_e at the depth x of a uniform ring is -2 x / (sqrt(3) b) to first order in x / b",
+]
+
+[[claim]]
+id = "before the steady state"
+what = "The surface triaxiality is at most its steady value, and the creep strain of the layer lags"
+study = ["before_the_steady_state"]
+
+[[claim]]
+id = "damage"
+what = "Creep damage is the creep strain over the uniaxial ductility of the depth times the factor"
+lean = ["surfaceDamageRate"]
+given = "assumption: ductility exhaustion, with a factor fitted to uncarburised steel"
+
+[[claim]]
+id = "uniaxial strain"
+what = "The creep strain at which the mean crack reaches the carburised depth in a uniaxial test"
+given = "data: read from the crack depths of [@eatonmckay2022] in Part III"
+study = ["cracking_in_a_tube"]
+
+[[code]]
+id = "cylinder.ring_weights"
+what = "The shares of the rings"
+test = ["test_cylinder.py: test_the_ring_shares_are_the_integrals_of_the_reduced_radius"]
+
+[[code]]
+id = "cylinder.SteadyCylinder.equivalent"
+what = "eq:steady for a wall of rings"
+test = ["test_cylinder.py: test_the_steady_state_meets_the_full_equations"]
+
+[[code]]
+id = "cylinder.SteadyCylinder.radial"
+what = "The radial stress of the steady state"
+test = [
+    "test_cylinder.py: test_the_radial_stress_meets_the_pressures_and_the_ends_are_closed",
+    "test_cylinder.py: test_the_steady_state_meets_the_full_equations",
+]
+
+[[code]]
+id = "cylinder.SteadyCylinder.equivalent_rate"
+what = "The equivalent creep strain rate of the steady state"
+test = [
+    "test_cylinder.py: test_the_creep_rate_goes_as_the_inverse_square_of_the_radius",
+    "test_cylinder.py: test_the_solver_starts_at_lame_and_ends_in_the_steady_state",
+]
+
+[[code]]
+id = "cylinder.surface_strain"
+what = "eq:tube"
+test = ["test_cylinder.py: test_the_strain_of_the_surface_tells_the_creep_strain_of_a_depth"]
+
+[[code]]
+id = "cylinder.spindler_free_surface"
+what = "Spindler's factor at the free surface, F_0"
+test = [
+    "test_cylinder.py: test_a_free_surface_has_one_triaxiality_and_the_lowest_ductility_factor",
+]
+
+[[code]]
+id = "cylinder.creep_cylinder"
+what = "The time before the steady state"
+test = ["test_cylinder.py: test_the_solver_starts_at_lame_and_ends_in_the_steady_state"]
+
+[[code]]
+id = "factors.cocks_ashby"
+what = "Cocks and Ashby's factor"
+test = [
+    "test_cylinder.py: test_the_published_factors_at_hand_worked_stress_states",
+    "test_cylinder.py: test_no_published_factor_is_lower_inside_the_wall_than_at_the_surface",
+]
+
+[[code]]
+id = "factors.manjoine_first"
+what = "Manjoine's factor, first form"
+test = [
+    "test_cylinder.py: test_the_published_factors_at_hand_worked_stress_states",
+    "test_cylinder.py: test_no_published_factor_is_lower_inside_the_wall_than_at_the_surface",
+]
+
+[[code]]
+id = "factors.manjoine_second"
+what = "Manjoine's factor, second form"
+test = [
+    "test_cylinder.py: test_the_published_factors_at_hand_worked_stress_states",
+    "test_cylinder.py: test_no_published_factor_is_lower_inside_the_wall_than_at_the_surface",
+]
+
+[[code]]
+id = "factors.wen_tu"
+what = "Wen and Tu's factor"
+test = [
+    "test_cylinder.py: test_the_published_factors_at_hand_worked_stress_states",
+    "test_cylinder.py: test_no_published_factor_is_lower_inside_the_wall_than_at_the_surface",
+]
+
+[[code]]
+id = "factors.kim"
+what = "The factor of Kim et al."
+test = [
+    "test_cylinder.py: test_the_published_factors_at_hand_worked_stress_states",
+    "test_cylinder.py: test_no_published_factor_is_lower_inside_the_wall_than_at_the_surface",
+]
+
+[[code]]
+id = "factors.diffusion_factors"
+what = "The two forms for the growth of cavities by diffusion"
+test = ["test_cylinder.py: test_the_published_factors_at_hand_worked_stress_states"]

@@ -23,8 +23,9 @@ def section(paper: Context) -> list:
             "$r dif sigma_r \\/ dif r = sigma_theta - sigma_r$. Creep is incompressible and",
             "follows the von Mises stress $overline(sigma)$ by the Levy-Mises flow rule, with",
             "Norton's law of one exponent $n$ and a creep strength $kappa (r)$, the stress",
-            "for unit creep rate, that may vary with radius in any way:",
-            "$dot(overline(epsilon))^c = (overline(sigma) \\/ kappa)^n$. A carburised layer is",
+            "for unit creep rate: $dot(overline(epsilon))^c = (overline(sigma) \\/ kappa)^n$.",
+            "The strength is positive and may vary with radius in any way that is continuous",
+            "but for jumps, as at the interfaces of rings. A carburised layer is",
             "a rise of $kappa$ towards the outer surface. In the steady state the stresses do",
             "not change and there is no axial creep.",
         ),
@@ -45,16 +46,15 @@ def section(paper: Context) -> list:
             "The other published forms used here are functions of the triaxiality",
             "$sigma_m \\/ overline(sigma)$ alone (Appendix A). Four results follow. All are",
             "known, at least for a wall of one or two materials, and none is claimed. Lean",
-            "proves them here from the equations above, as the base of what follows, for a",
-            "creep strength that may also jump at the interfaces of rings. Appendix C gives",
-            "the steps.",
+            "proves them here from the equations above, as the base of what follows.",
+            "Appendix C gives the steps.",
         ),
         n.line(
             "closed-ends",
             """With no axial creep the axial stress is the mean of the other two, and the
-            axial force is that of the pressure on closed ends, for any variation of the
-            creep law through the wall. Section 4.3 of [@boyle1983] has it for a uniform
-            wall.""",
+            axial force is that of the pressure on closed ends, for any creep law that
+            follows the von Mises stress and for any variation of it through the wall.
+            Section 4.3 of [@boyle1983] has it for a uniform wall.""",
         ),
         tb.equation(
             "dot(overline(epsilon))^c (r) = 2 / sqrt(3) (b / r)^2 dot(epsilon)_theta (b)",
@@ -66,8 +66,8 @@ def section(paper: Context) -> list:
             radial displacement, so the equivalent creep strain rate at radius $r$ follows
             from the hoop strain rate of the outer surface by @eq:record, whatever the wall
             is made of [@boyle1983; @webster1994, Section 3.2]. A measurement of the diameter
-            records the creep strain
-            rate at every depth.""",
+            records the creep strain rate at every depth, and so the strain at which a depth
+            has used up its ductility (@eq:tube).""",
         ),
         tb.equation(
             "overline(sigma) (r) = sqrt(3) / 2 P (kappa (r) r^(-2 / n)) / W, quad "
@@ -80,7 +80,10 @@ def section(paper: Context) -> list:
             $[sqrt(3) P \\/ (2 W)]^n \\/ r^2$. A wall of uniform rings, ring $j$ from $a_j$
             to $b_j$ with strength $kappa_j$, has $W = sum_j w_j kappa_j$ with
             $w_j = n (a_j^(-2 \\/ n) - b_j^(-2 \\/ n)) \\/ 2$: bars in parallel with shares
-            $w_j$, the stronger ring carrying the greater stress. This is known for two
+            $w_j$, the stronger ring carrying the greater reduced stress
+            $overline(sigma) r^(2 \\/ n)$. In a ring the stress itself falls with
+            the radius, so in a thick wall a stronger ring may carry less of it than the bore.
+            This is known for two
             rings [@hyde1996], for a creep coefficient graded by temperature [@boyle1983],
             for a graded sphere [@chen2011] and for graded rings [@cakstins2020].""",
         ),
@@ -89,8 +92,8 @@ def section(paper: Context) -> list:
             """A layer of rings can be replaced by one uniform layer of strength
             $overline(kappa) = sum w_j kappa_j \\/ sum w_j$, the sums over the layer, without
             changing the creep rate anywhere or the stress outside the layer. Within it,
-            ring $j$ carries $kappa_j \\/ overline(kappa)$ times the stress of the uniform
-            layer. This is the uniform layer of Part II [@cakstins2026b] with the shares
+            ring $j$ carries $kappa_j \\/ overline(kappa)$ times the von Mises stress of the
+            uniform layer. This is the uniform layer of Part II [@cakstins2026b] with the shares
             $w_j$.""",
         ),
     ]

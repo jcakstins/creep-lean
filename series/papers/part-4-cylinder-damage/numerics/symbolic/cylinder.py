@@ -152,4 +152,23 @@ step(
     is_zero(radial.subs(partial, 0) + dp) and is_zero(radial.subs(partial, W)),
 )
 
+# 13. C2b: the strain of the surface when a depth is damaged. In the steady state the equivalent
+#     creep strain at the radius r grows at 2/sqrt(3) (b/r)^2 times the hoop rate h of the surface
+#     (steps 4 and 11). Its damage is one when that strain is the multiaxial ductility D.
+h, t, depth, ductility = sp.symbols("h t x_d D", positive=True)
+grown = 2 / root3 * (b / (b - depth)) ** 2 * h * t
+(damaged,) = sp.solve(sp.Eq(grown / ductility, 1), t)
+step(
+    "the surface has the hoop strain (sqrt(3)/2) ((b-x)/b)^2 D when the depth x has the damage 1",
+    is_zero(h * damaged - root3 / 2 * ((b - depth) / b) ** 2 * ductility),
+)
+
+# 14. The ratio of step 9 in a thin layer: its first term in the depth over the outer radius.
+thin = sp.symbols("y", positive=True)
+at_depth = -n / root3 * (1 - (1 - thin) ** (2 / n))
+step(
+    "s_r / s_e at the depth x of a uniform ring is -2 x / (sqrt(3) b) to first order in x / b",
+    is_zero(at_depth.subs(thin, 0)) and is_zero(sp.diff(at_depth, thin).subs(thin, 0) + 2 / root3),
+)
+
 print("all steps hold")

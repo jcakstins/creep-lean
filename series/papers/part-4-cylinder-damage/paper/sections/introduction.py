@@ -55,8 +55,8 @@ def section(paper: Context) -> list:
             "Steady creep of a pressurised cylinder, its creep rate as $1 \\/ r^2$, its axial "
             "force, and a wall whose creep coefficient varies with radius through a "
             "temperature gradient: Section 4.3 of [@boyle1983].",
-            "Two concentric cylinders of different creep strength in closed form, the more "
-            "creep-resistant carrying the greater stress: Section 3.4 of [@hyde1996]. The "
+            "Two concentric cylinders of different creep strength in closed form, with the "
+            "greater stress in the more creep-resistant one: Section 3.4 of [@hyde1996]. The "
             "author's thesis [@cakstins2020] applied this to graded rings for carburised "
             "Type 316H, and saw in its numbers that a uniform outer layer leaves the "
             "triaxiality within itself unchanged.",

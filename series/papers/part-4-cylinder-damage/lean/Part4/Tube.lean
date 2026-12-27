@@ -9,10 +9,12 @@ public import Part4.Cylinder
 the hypothesis (`IsSteadyTube`): equilibrium, the Levy-Mises flow rule with Norton's law, no
 axial creep, and the two pressures. The creep strength `κ` is positive and may vary through the
 wall in any way for which the integral `W` exists. The equations may fail on a countable set of
-radii, so `κ` may jump at the interfaces of rings.
+radii, so `κ` may jump at the interfaces of rings. In the comments `σe` is the von Mises stress.
 
-* The hoop creep rate follows `(b/r)²` and the equivalent rate is `2/√3` times it (`C2a`).
-* The stresses and the creep rate are those of `C5` (`C5a`), and such a state exists (`C5b`).
+* The hoop creep rate follows `(b/r)²` and the equivalent rate is `2/√3` times it (`C2a`). So the
+  hoop strain of the surface tells when a depth has used up its ductility (`C2b`).
+* The stresses and the creep rate are those of `C5` (`C5a`), and such a state exists (`C5b`). The
+  stronger part of the wall carries the greater reduced stress (`C5c`).
 * The axial force is that of closed ends (`C1a`).
 `Rings.lean` draws the consequences for rings, for a layer and for the damage of the surface.
 
@@ -346,51 +348,93 @@ theorem IsSteadyTube.rate_from_surface (ha : 0 < a) (hab : a < b) (hn : 0 < n) (
     rw [h4, e3, ← Real.rpow_mul (by positivity), one_div_mul_cancel hn.ne', Real.rpow_one, e1]
     ring
 
-/-- **C1a (closed ends, for any wall).** In the steady state of `IsSteadyTube` the axial force over
-`π`, `∫ 2·r·σz dr`, is `a²·P`: that of the pressure on the end caps. -/
+/-- **C2b (the strain of the surface when a depth is damaged).** The tube has been in its steady
+state for the time `t`. The creep damage at the depth `x` under the outer surface is the integral of
+the equivalent creep rate over the multiaxial ductility `F·d`: the uniaxial ductility `d` of that
+depth times a factor `F`. When this damage is one, the hoop creep strain of the outer surface is
+
+    ε_θ(b) = (√3/2)·((b − x)/b)²·F·d. -/
+theorem IsSteadyTube.surface_strain_of_damage (ha : 0 < a) (hab : a < b) (hn : 0 < n)
+    (hP : 0 < P) (hκ : ∀ r ∈ Icc a b, 0 < κ r) (hD : D.Countable)
+    (hint : IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) volume a b)
+    (h : IsSteadyTube a b n P κ D σr σt σz v) {x t F d : ℝ} (hx : 0 ≤ x) (hxa : x ≤ b - a)
+    (hdamage : ∫ _ in 0..t, (vonMises (σr (b - x)) (σt (b - x)) (σz (b - x)) / κ (b - x)) ^ n /
+      (F * d) = 1) :
+    ∫ _ in 0..t, v b / b = √3 / 2 * ((b - x) / b) ^ 2 * (F * d) := by
+  have h3 : 0 < √(3 : ℝ) := Real.sqrt_pos.mpr (by norm_num)
+  have hr0 : 0 < b - x := by linarith
+  have hb0 : 0 < b := ha.trans hab
+  rw [(h.rate_from_surface ha hab hn hP hκ hD hint (b - x) ⟨by linarith, by linarith⟩).2.2.2,
+    intervalIntegral.integral_const, sub_zero, smul_eq_mul] at hdamage
+  rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul]
+  have hFd : F * d ≠ 0 := fun h0 => by simp [h0] at hdamage
+  field_simp at hdamage ⊢
+  rw [div_eq_iff hFd] at hdamage
+  linarith
+
+/-- **C1a (closed ends in the steady state).** In the steady state of `IsSteadyTube` the axial
+stress is the mean of the other two at every radius, and the axial force over `π`, `∫ 2·r·σz dr`,
+is `a²·P`: that of the pressure on the end caps. -/
 theorem IsSteadyTube.axial_force (ha : 0 < a) (hab : a < b) (hn : 0 < n) (hP : 0 < P)
     (hκ : ∀ r ∈ Icc a b, 0 < κ r) (hD : D.Countable)
     (hint : IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) volume a b)
-    (h : IsSteadyTube a b n P κ D σr σt σz v) : ∫ r in a..b, 2 * r * σz r = a ^ 2 * P := by
+    (h : IsSteadyTube a b n P κ D σr σt σz v) :
+    (∀ r ∈ Icc a b, σz r = (σr r + σt r) / 2) ∧ ∫ r in a..b, 2 * r * σz r = a ^ 2 * P := by
   have h3 : 0 < √(3 : ℝ) := Real.sqrt_pos.mpr (by norm_num)
   have hsol := h.solution ha hab hn hP hκ hD hint
   have hW := wallStrength_pos ha hab hκ hint
-  have hdiff : ∀ r ∈ Icc a b,
-      σt r - σr r = P / wallStrength a b n κ * (κ r * r ^ (-(2 / n) - 1) * r) := by
+  have hv : ∀ r ∈ Icc a b, 0 < vonMises (σr r) (σt r) (σz r) := by
     intro r hr
     have hr0 : 0 < r := ha.trans_le hr.1
-    obtain ⟨h1, h2, h4, -, -⟩ := hsol r hr
-    rw [h1, vonMises_planeStrain h2.le] at h4
-    rw [Real.rpow_sub_one hr0.ne']
-    field_simp at h4 ⊢
-    linarith
-  have hval : ∀ r ∈ Icc a b, 2 * r * σz r =
-      2 * r * σr r + P / wallStrength a b n κ * (κ r * r ^ (-(2 / n) - 1) * r ^ 2) := by
-    intro r hr
-    have e := hdiff r hr
-    rw [(hsol r hr).1]
-    linear_combination r * e
-  have hint' : IntervalIntegrable (fun r => 2 * r * σz r) volume a b := by
-    have i1 : IntervalIntegrable (fun r => 2 * r * σr r) volume a b := by
-      refine ContinuousOn.intervalIntegrable ?_
-      rw [uIcc_of_le hab.le]
-      exact (continuousOn_const.mul continuousOn_id).mul h.cont_stress
+    have hk := hκ r hr
+    rw [(hsol r hr).2.2.1]
+    positivity
+  have hσt : IntervalIntegrable σt volume a b := by
+    have i1 : IntervalIntegrable σr volume a b :=
+      ContinuousOn.intervalIntegrable (by rw [uIcc_of_le hab.le]; exact h.cont_stress)
     have i2 : IntervalIntegrable
-        (fun r => P / wallStrength a b n κ * (κ r * r ^ (-(2 / n) - 1) * r ^ 2)) volume a b :=
-      (hint.mul_continuousOn (continuousOn_pow 2)).const_mul _
+        (fun r => P / wallStrength a b n κ * (κ r * r ^ (-(2 / n) - 1) * r)) volume a b :=
+      (hint.mul_continuousOn continuousOn_id).const_mul _
     refine (i1.add i2).congr ?_
     intro r hr
     rw [uIoc_of_le hab.le] at hr
-    exact (hval r (Ioc_subset_Icc_self hr)).symm
-  have hI := integral_eq_of_hasDerivAt_off_countable_of_le (fun r => r ^ 2 * σr r)
-    (fun r => 2 * r * σz r) hab.le hD ((continuousOn_pow 2).mul h.cont_stress) (fun r hr => by
-      have hr0 : 0 < r := ha.trans hr.1.1
-      refine ((hasDerivAt_pow 2 r).mul (h.equil r hr)).congr_deriv ?_
-      rw [(hsol r (Ioo_subset_Icc_self hr.1)).1]
-      field_simp
-      ring) hint'
-  rw [hI, h.outer, h.inner]
-  ring
+    have hr' := Ioc_subset_Icc_self hr
+    have hr0 : 0 < r := ha.trans_le hr'.1
+    obtain ⟨h1, h2, h4, -, -⟩ := hsol r hr'
+    rw [h1, vonMises_planeStrain h2.le] at h4
+    simp only
+    rw [Real.rpow_sub_one hr0.ne']
+    field_simp at h4 ⊢
+    linarith
+  obtain ⟨hz, hF⟩ := cylinder_axial_force
+    (q := fun r => 3 / 2 * (vonMises (σr r) (σt r) (σz r) / κ r) ^ n /
+      vonMises (σr r) (σt r) (σz r)) ha hab.le hD
+    (fun r hr => by
+      have := hv r hr
+      have := Real.rpow_pos_of_pos (div_pos this (hκ r hr)) n
+      positivity)
+    h.axial h.cont_stress hσt h.equil
+  exact ⟨hz, by rw [hF, h.outer, h.inner]; ring⟩
+
+/-- **C5c (the stronger part carries the greater reduced stress).** In the steady state the reduced
+stress `σe·r^(2/n)` at two radii is in the order of the creep strengths there. The von Mises stress
+itself falls with the radius, so it need not be. -/
+theorem IsSteadyTube.reduced_stress_lt_iff (ha : 0 < a) (hab : a < b) (hn : 0 < n) (hP : 0 < P)
+    (hκ : ∀ r ∈ Icc a b, 0 < κ r) (hD : D.Countable)
+    (hint : IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) volume a b)
+    (h : IsSteadyTube a b n P κ D σr σt σz v) {r s : ℝ} (hr : r ∈ Icc a b) (hs : s ∈ Icc a b) :
+    vonMises (σr r) (σt r) (σz r) * r ^ (2 / n) < vonMises (σr s) (σt s) (σz s) * s ^ (2 / n) ↔
+      κ r < κ s := by
+  have hW := wallStrength_pos ha hab hκ hint
+  have key : ∀ x ∈ Icc a b, vonMises (σr x) (σt x) (σz x) * x ^ (2 / n) =
+      √3 / 2 * P / wallStrength a b n κ * κ x := by
+    intro x hx
+    have hx0 : 0 < x := ha.trans_le hx.1
+    have := Real.rpow_pos_of_pos hx0 (2 / n)
+    rw [(h.solution ha hab hn hP hκ hD hint x hx).2.2.1, Real.rpow_neg hx0.le]
+    field_simp
+  rw [key r hr, key s hs]
+  exact mul_lt_mul_iff_right₀ (by positivity)
 
 /-- **C5b (the steady state exists).** For every positive creep strength that is continuous outside
 a countable set of interfaces, and for which `W` exists, the stresses of `C5a` satisfy all the

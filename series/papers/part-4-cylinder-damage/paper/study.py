@@ -27,11 +27,14 @@ from part2 import carburised_316h as earlier
 from part2 import precarburised_tests as tests
 from part3 import spindler_factor
 from part4 import (
+    PUBLISHED,
     creep_cylinder,
+    diffusion_factors,
     outer_layer_rings,
     ring_weights,
     spindler_free_surface,
     steady_cylinder,
+    surface_strain,
 )
 
 HERE = Path(__file__).resolve().parent
@@ -60,6 +63,10 @@ def as_received_fit() -> tuple[float, float]:
 
 
 N, BULK_COEFFICIENT = as_received_fit()
+# every published factor at the free surface of a tube
+SURFACE_FACTOR = {name: spindler_free_surface(p, q) for name, (p, q) in SPINDLER.items()} | {
+    name: factor(1.0 / math.sqrt(3.0), N) for name, factor in PUBLISHED.items()
+}
 
 
 def _radii(ratio: float) -> tuple[float, float]:
@@ -73,13 +80,20 @@ def _profile(condition: tests.Sectioned, shape: str) -> HardnessProfile:
     )
 
 
-def _factors(steady, radius: float) -> dict:
+def _exponential_factors(steady, radius: float) -> dict:
     return {
         name: float(
             spindler_factor(steady.principal_ratio(radius), steady.triaxiality(radius), p, q)
         )
         for name, (p, q) in SPINDLER.items()
     }
+
+
+def _factors(steady, radius: float) -> dict:
+    """Every published factor at a radius where the triaxiality is positive."""
+    triaxiality = float(steady.triaxiality(radius))
+    others = {name: factor(triaxiality, N) for name, factor in PUBLISHED.items()}
+    return _exponential_factors(steady, radius) | others
 
 
 def steady_state() -> dict:
@@ -112,7 +126,7 @@ def steady_state() -> dict:
                 ),
                 "bore_stress_over_plain": float(graded.equivalent(inner) / plain.equivalent(inner)),
                 "bore_triaxiality": float(graded.triaxiality(inner)),
-                "bore_factor": _factors(graded, inner),
+                "bore_factor": _exponential_factors(graded, inner),
                 "depth_triaxiality": float(graded.triaxiality(at_depth)),
                 "depth_triaxiality_plain": float(plain.triaxiality(at_depth)),
                 "depth_factor": _factors(graded, at_depth),
@@ -125,7 +139,7 @@ def steady_state() -> dict:
                     / ratio**2
                     * factor
                     / spindler_free_surface(*SPINDLER[name])
-                    for name, factor in _factors(graded, inner).items()
+                    for name, factor in _exponential_factors(graded, inner).items()
                 },
             }
         edges = np.array([inner, outer])
@@ -139,19 +153,27 @@ def steady_state() -> dict:
                 "carburised_depth": condition.carburised_depth,
                 "bore_over_surface_rate": ratio**2,
                 "bore_triaxiality_plain": float(plain.triaxiality(inner)),
-                "bore_factor_plain": _factors(plain, inner),
+                "bore_factor_plain": _exponential_factors(plain, inner),
                 # the same without a layer and with one ductility through the wall
                 "surface_over_bore_damage_plain": {
                     name: factor / ratio**2 / spindler_free_surface(*SPINDLER[name])
-                    for name, factor in _factors(plain, inner).items()
+                    for name, factor in _exponential_factors(plain, inner).items()
                 },
                 "by_shape": by_shape,
             }
         )
+    triaxiality, principal_ratio = 1.0 / math.sqrt(3.0), 2.0 / math.sqrt(3.0)
     return {
-        "surface_triaxiality": 1.0 / math.sqrt(3.0),
-        "surface_principal_ratio": 2.0 / math.sqrt(3.0),
-        "surface_factor": {name: spindler_free_surface(p, q) for name, (p, q) in SPINDLER.items()},
+        "surface_triaxiality": triaxiality,
+        "surface_principal_ratio": principal_ratio,
+        "surface_factor": SURFACE_FACTOR,
+        # what each form gives in uniaxial tension
+        "uniaxial_factor": {
+            name: float(spindler_factor(1.0, 1.0 / 3.0, p, q)) for name, (p, q) in SPINDLER.items()
+        }
+        | {name: factor(1.0 / 3.0, N) for name, factor in PUBLISHED.items()},
+        # left out of the prediction
+        "diffusion_factor": list(diffusion_factors(principal_ratio, triaxiality)),
         "spindler": {name: list(pq) for name, pq in SPINDLER.items()},
         "stress_exponent": SMDE.stress_exponent,
         "ductility_reduction": earlier.DUCTILITY_REDUCTION,
@@ -219,7 +241,7 @@ def through_the_wall() -> dict:
 
 def cracking_in_a_tube() -> dict:
     """What the effective ductility read from the uniaxial tests in Part III would give in a
-    tube, if Spindler's factor holds in the layer: the hoop creep strain of the outer surface
+    tube, if a published factor holds in the layer: the hoop creep strain of the outer surface
     at which the mean crack reaches the carburised depth. An inference; no tube test was
     available to compare it with."""
     cracking = json.loads(LAYER_STUDY.read_text(encoding="utf-8"))["cracking_against_strain"]
@@ -230,19 +252,17 @@ def cracking_in_a_tube() -> dict:
         depth, uniaxial = row["carburised_depth"], row["strain_at_carburised_depth"]
         for ratio in RADIUS_RATIOS:
             _, outer = _radii(ratio)
-            # statement C2: equivalent creep strain at depth x is 2/sqrt(3) (b/(b−x))² times
-            # the hoop strain of the surface; statement C7 puts the factor at depth at or above
-            # its free-surface value, which is used here.
-            geometry = 0.5 * math.sqrt(3.0) * ((outer - depth) / outer) ** 2
+            # statement C4b puts each factor at the depth at or above its value at the free
+            # surface, which is used here
             rows.append(
                 {
                     "condition": row["condition"],
                     "radius_ratio": ratio,
                     "uniaxial_strain": uniaxial,
-                    "strain_over_ductility": geometry,
+                    "strain_over_ductility": surface_strain(outer, depth, 1.0),
                     "hoop_strain": {
-                        name: geometry * spindler_free_surface(p, q) * uniaxial
-                        for name, (p, q) in SPINDLER.items()
+                        name: surface_strain(outer, depth, factor * uniaxial)
+                        for name, factor in SURFACE_FACTOR.items()
                     },
                 }
             )
@@ -286,6 +306,9 @@ def before_the_steady_state() -> dict:
             history = creep_cylinder(
                 edges, modulus, POISSON, N, coefficients, pressure, 0.0, span + 0.03 / surface_rate
             )
+            # Lamé's solution of the elastic tube with closed ends
+            elastic = math.sqrt(3.0) * pressure * (inner * outer / history.middle) ** 2
+            elastic /= outer**2 - inner**2
             moved = history.displacement[-1]
             hoop_gain = (moved - moved[0]) / outer
             middle = history.middle[-1]
@@ -309,6 +332,9 @@ def before_the_steady_state() -> dict:
                 ),
                 "elastic_scale": float(
                     (history.equivalent[-1, -1] - history.equivalent[-1, 0]) / modulus
+                ),
+                "elastic_stress_error": float(
+                    np.abs(history.equivalent[:, 0] / elastic - 1.0).max()
                 ),
                 "steady_stress_error": float(
                     np.abs(

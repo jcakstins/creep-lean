@@ -16,6 +16,8 @@ from facts import facts, span
 def section(paper: Context) -> list:
     n = paper.numbered
     f = facts(paper)
+    # what the text says of the runs before the steady state
+    assert f.highest_triaxiality() <= f.surface_triaxiality
     ratios = (
         f"{', '.join(sig(r, 3) for r in f.radius_ratios[:-1])} and {sig(f.radius_ratios[-1], 3)}"
     )
@@ -39,13 +41,18 @@ def section(paper: Context) -> list:
             triaxiality and the largest principal stress, which is the hoop stress, are
             given by @eq:state: the stress state, as a multiaxial ductility factor sees it,
             is the one ratio $sigma_r \\/ overline(sigma)$. At a surface with no pressure on
-            it that ratio is zero, whatever the wall is made of. Spindler's factor is
-            @eq:factor, and $F_0$ at such a surface. Where the radial stress is
-            compressive, and $p + 3 q \\/ 2 >= 0$, it is at least $F_0$.""",
+            it that ratio is zero, whatever the wall is made of. In the steady state it is
+            nowhere positive, so a factor that does not rise with the triaxiality is nowhere
+            lower than at the outer surface. Spindler's factor is @eq:factor, and $F_0$ at
+            that surface. For $p + 3 q \\/ 2 >= 0$ it does not rise with the triaxiality, and
+            nor do the other factors of Appendix A where the triaxiality is positive.""",
         ),
         proof(
             "Put $sigma_z = (sigma_r + sigma_theta) \\/ 2$ into the von Mises stress and the",
-            "mean stress, and the two ratios of @eq:state into @eq:spindler.",
+            "mean stress, and the two ratios of @eq:state into @eq:spindler. The radial stress",
+            "rises from $-P$ at the bore to zero at the outer surface, because",
+            "$r sigma_r' = sigma_theta - sigma_r > 0$. The forms of Appendix A are",
+            "decreasing functions of $T > 0$ by inspection.",
         ),
         tb.equation(
             "(sigma_r (r)) / (overline(sigma) (r)) <= -n / sqrt(3) [1 - (r / b)^(2 / n)]",
@@ -55,7 +62,8 @@ def section(paper: Context) -> list:
             "layer-triaxiality",
             """In the steady state with a free outer surface, let the creep strength not fall
             from the radius $r$ to the surface. Then @eq:layer holds, with equality if the
-            strength is uniform from $r$ to the surface.""",
+            strength is uniform from $r$ to the surface, and without it if the strength is
+            greater everywhere between $r$ and the surface.""",
         ),
         proof(
             "By equilibrium and @eq:state the radial stress at $r$ is minus the integral of",
@@ -72,7 +80,8 @@ def section(paper: Context) -> list:
             "at the surface of a plain one. Within the layer, the right side of @eq:layer is",
             "the value in a wall with no layer. A uniform layer has exactly the triaxiality",
             "of the plain wall at every depth within itself, which the thesis saw in its",
-            "numbers [@cakstins2020], and a layer that hardens towards the surface has less.",
+            "numbers [@cakstins2020], and a layer that hardens all the way to the surface has",
+            "less at every depth below it.",
             "In a thin layer both are close to the surface value: the right side of",
             "@eq:layer is about $-2 x \\/ (sqrt(3) b)$ at a depth $x$.",
         ),

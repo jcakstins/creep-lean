@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
 
 from paperkit import (
@@ -37,10 +36,10 @@ class Factor:
 
     name: str
     form: str  # the factor in Typst maths, with T for the triaxiality
+    key: str  # its key in study.py
     value: float  # at the free surface
+    uniaxial: float  # what the form gives in uniaxial tension
     hoop_strain: list[float]  # %, one for each tube and treatment
-    uniaxial: float = 1.0  # what the form gives in uniaxial tension
-    key: str = ""  # the key of study.py, for a factor it stores
 
 
 @dataclass(frozen=True)
@@ -52,7 +51,8 @@ class Facts:
     layered_runs: list[dict]  # solver runs with a layer
     plain_runs: list[dict]  # solver runs without one
     factors: list[Factor]  # in the order of their value at the free surface
-    diffusion: tuple[float, float]  # two forms for cavity growth by diffusion, left out
+    diffusion: list[float]  # two forms for cavity growth by diffusion, left out
+    surface_triaxiality: float  # at the free surface in the steady state
     geometry: list[float]  # hoop strain of the surface over equivalent strain at the depth
     uniaxial_strain: list[float]  # % creep strain at which the mean crack reaches the depth
     deepest_strain: list[float]  # % creep strain of the first test with a crack beyond it
@@ -72,17 +72,16 @@ class Facts:
         return max(case["surface_triaxiality_largest"] for run in runs for case in run)
 
     def excess_at_depth(self) -> float:
-        """The most by which a stored factor at the carburised depth exceeds its value at the
-        free surface, as a fraction, over the tubes, the layers and the shapes."""
+        """The most by which a factor at the carburised depth exceeds its value at the free
+        surface, as a fraction, over the factors, the tubes, the layers and the shapes."""
         return max(
             shape["depth_factor"][factor.key] / factor.value - 1.0
             for shape in self.shapes
             for factor in self.factors
-            if factor.key
         )
 
     def stored(self, key: str) -> Factor:
-        """A factor that study.py stores, by its key there."""
+        """The factor with this key in study.py."""
         return next(factor for factor in self.factors if factor.key == key)
 
     def hoop_strains(self) -> list[float]:
@@ -90,61 +89,36 @@ class Facts:
         return [strain for factor in self.factors for strain in factor.hoop_strain]
 
 
+# The name and the form of each factor, by its key in study.py.
+FORMS = {
+    SPINDLER_LOW: ("Spindler, $p = 2.38$, $q = 1.04$", "@eq:spindler"),
+    "Cocks and Ashby": ("Cocks and Ashby", "$sinh(2 k \\/ 3) \\/ sinh(2 k T)$"),
+    "Manjoine, first form": ("Manjoine, first form", "$1 \\/ (3 T)$"),
+    "Manjoine, second form": ("Manjoine, second form", "$2^(1 - 3 T)$"),
+    SPINDLER_HIGH: ("Spindler, $p = 0.15$, $q = 1.25$", "@eq:spindler"),
+    "Wen and Tu": ("Wen and Tu", "$exp(2 k \\/ 3 - 2 k T)$"),
+    RICE_TRACEY: ("Rice and Tracey", "$exp(1 \\/ 2 - 3 T \\/ 2)$"),
+    "Kim et al.": ("Kim et al.", "$1.609 exp(-3 T \\/ 2) + 0.162$"),
+}
+
+
 def _factors(results: dict) -> list[Factor]:
-    """The published factors at the stress state of the free surface. The three exponential
-    ones are stored by study.py; the others are evaluated here from their published forms,
-    with the triaxiality and the creep exponent of the stored results."""
+    """The published factors at the stress state of the free surface, lowest first."""
     steady = results["steady_state"]
-    triaxiality = steady["surface_triaxiality"]
-    exponent = (results["creep_exponent"] - 0.5) / (results["creep_exponent"] + 0.5)
     cracking = results["cracking_in_a_tube"]["rows"]
-
-    def stored(name: str, key: str, form: str) -> Factor:
-        strains = [row["hoop_strain"][key] for row in cracking]
-        return Factor(name, form, steady["surface_factor"][key], strains, key=key)
-
-    def evaluated(name: str, form: str, value: float, uniaxial: float = 1.0) -> Factor:
-        # the product of study.py's cracking_in_a_tube, with this factor in place of Spindler's
-        strains = [
-            row["strain_over_ductility"] * value * row["uniaxial_strain"] for row in cracking
-        ]
-        return Factor(name, form, value, strains, uniaxial)
-
-    def kim(t: float) -> float:
-        return 1.609 * math.exp(-1.5 * t) + 0.162
-
+    assert steady["surface_factor"].keys() == FORMS.keys()
     factors = [
-        stored("Spindler, $p = 2.38$, $q = 1.04$", SPINDLER_LOW, "@eq:spindler"),
-        evaluated(
-            "Cocks and Ashby",
-            "$sinh(2 k \\/ 3) \\/ sinh(2 k T)$",
-            math.sinh(2 * exponent / 3) / math.sinh(2 * exponent * triaxiality),
-        ),
-        evaluated("Manjoine, first form", "$1 \\/ (3 T)$", 1 / (3 * triaxiality)),
-        evaluated("Manjoine, second form", "$2^(1 - 3 T)$", 2 ** (1 - 3 * triaxiality)),
-        stored("Spindler, $p = 0.15$, $q = 1.25$", SPINDLER_HIGH, "@eq:spindler"),
-        evaluated(
-            "Wen and Tu",
-            "$exp(2 k \\/ 3 - 2 k T)$",
-            math.exp(2 * exponent / 3 - 2 * exponent * triaxiality),
-        ),
-        stored("Rice and Tracey", RICE_TRACEY, "$exp(1 \\/ 2 - 3 T \\/ 2)$"),
-        evaluated(
-            "Kim et al.",
-            "$1.609 exp(-3 T \\/ 2) + 0.162$",
-            kim(triaxiality),
-            uniaxial=kim(1 / 3),
-        ),
+        Factor(
+            name,
+            form,
+            key,
+            steady["surface_factor"][key],
+            steady["uniaxial_factor"][key],
+            [row["hoop_strain"][key] for row in cracking],
+        )
+        for key, (name, form) in FORMS.items()
     ]
     return sorted(factors, key=lambda factor: factor.value)
-
-
-def _diffusion(steady: dict) -> tuple[float, float]:
-    """The two forms for cavity growth by diffusion at the free surface: the von Mises stress
-    over the largest principal stress, and two thirds of the von Mises stress over the
-    largest principal stress less the mean stress."""
-    principal, mean = steady["surface_principal_ratio"], steady["surface_triaxiality"]
-    return 1 / principal, 2 / (3 * (principal - mean))
 
 
 def _deepest(earlier: dict, conditions: set[str]) -> list[float]:
@@ -174,7 +148,8 @@ def facts(paper: Context) -> Facts:
         layered_runs=[list(r["cases"].values()) for r in runs if r["strength_ratio"] > 1.0],
         plain_runs=[list(r["cases"].values()) for r in runs if r["strength_ratio"] == 1.0],
         factors=_factors(results),
-        diffusion=_diffusion(steady),
+        diffusion=steady["diffusion_factor"],
+        surface_triaxiality=steady["surface_triaxiality"],
         geometry=[row["strain_over_ductility"] for row in cracking],
         uniaxial_strain=[row["uniaxial_strain"] for row in cracking],
         deepest_strain=_deepest(paper.sources.earlier(3), {row["condition"] for row in cracking}),

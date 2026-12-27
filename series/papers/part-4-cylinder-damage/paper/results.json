@@ -5,8 +5,27 @@
   "surface_factor": {
    "ductility depends on rate": 0.4729083363801528,
    "ductility does not depend on rate": 0.6183276181797339,
-   "Rice and Tracey": 0.6934851838378611
+   "Rice and Tracey": 0.6934851838378611,
+   "Cocks and Ashby": 0.5144320947357144,
+   "Manjoine, first form": 0.5773502691896256,
+   "Manjoine, second form": 0.6020474878618568,
+   "Wen and Tu": 0.643565516328375,
+   "Kim et al.": 0.8387776219210705
   },
+  "uniaxial_factor": {
+   "ductility depends on rate": 1.0,
+   "ductility does not depend on rate": 1.0,
+   "Rice and Tracey": 1.0,
+   "Cocks and Ashby": 1.0,
+   "Manjoine, first form": 1.0,
+   "Manjoine, second form": 1.0,
+   "Wen and Tu": 1.0,
+   "Kim et al.": 1.1379078314776272
+  },
+  "diffusion_factor": [
+   0.8660254037844385,
+   1.1547005383792512
+  ],
   "spindler": {
    "ductility depends on rate": [
     2.38,
@@ -63,7 +82,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.4791714175686417,
        "ductility does not depend on rate": 0.6225229625519698,
-       "Rice and Tracey": 0.6969675250936234
+       "Rice and Tracey": 0.6969675250936234,
+       "Cocks and Ashby": 0.5184366759863952,
+       "Manjoine, first form": 0.5807089901692558,
+       "Manjoine, second form": 0.6062425744453128,
+       "Wen and Tu": 0.6474587629497977,
+       "Kim et al.": 0.8421760660244467
       },
       "damage_rate_over_uniform": 2.492736995774599,
       "surface_time_over_plain": 0.3265844798836531,
@@ -93,7 +117,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.4788069876762221,
        "ductility does not depend on rate": 0.622279581052907,
-       "Rice and Tracey": 0.6967656731323411
+       "Rice and Tracey": 0.6967656731323411,
+       "Cocks and Ashby": 0.5182039165222225,
+       "Manjoine, first form": 0.5805136982179927,
+       "Manjoine, second form": 0.6059991870831258,
+       "Wen and Tu": 0.6472329844850164,
+       "Kim et al.": 0.8419790771146322
       },
       "damage_rate_over_uniform": 3.2268070287216974,
       "surface_time_over_plain": 0.32740983832363835,
@@ -123,7 +152,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.4789934476064014,
        "ductility does not depend on rate": 0.6224041180239817,
-       "Rice and Tracey": 0.6968689622244849
+       "Rice and Tracey": 0.6968689622244849,
+       "Cocks and Ashby": 0.5183230113878485,
+       "Manjoine, first form": 0.580613621160254,
+       "Manjoine, second form": 0.6061237267346659,
+       "Wen and Tu": 0.6473485152725511,
+       "Kim et al.": 0.8420798777485616
       },
       "damage_rate_over_uniform": 2.8245817976525855,
       "surface_time_over_plain": 0.3269733025867364,
@@ -174,7 +208,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.4867152339632976,
        "ductility does not depend on rate": 0.6275409836049909,
-       "Rice and Tracey": 0.7011247485531447
+       "Rice and Tracey": 0.7011247485531447,
+       "Cocks and Ashby": 0.5232480083850122,
+       "Manjoine, first form": 0.5847478238457496,
+       "Manjoine, second form": 0.611261285091668,
+       "Wen and Tu": 0.6521117260372631,
+       "Kim et al.": 0.8462331329557962
       },
       "damage_rate_over_uniform": 3.2174685438049324,
       "surface_time_over_plain": 0.398284288032947,
@@ -204,7 +243,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.48545552305757256,
        "ductility does not depend on rate": 0.6267056878436228,
-       "Rice and Tracey": 0.7004333401029117
+       "Rice and Tracey": 0.7004333401029117,
+       "Cocks and Ashby": 0.5224454809110681,
+       "Manjoine, first form": 0.584073885743139,
+       "Manjoine, second form": 0.610425799455537,
+       "Wen and Tu": 0.6513374773375209,
+       "Kim et al.": 0.845558382034464
       },
       "damage_rate_over_uniform": 4.843863644811908,
       "surface_time_over_plain": 0.38677014678058974,
@@ -234,7 +278,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.48605409545667205,
        "ductility does not depend on rate": 0.6271027235883552,
-       "Rice and Tracey": 0.7007620125927924
+       "Rice and Tracey": 0.7007620125927924,
+       "Cocks and Ashby": 0.5228268592202497,
+       "Manjoine, first form": 0.5843941425058514,
+       "Manjoine, second form": 0.6108229217215416,
+       "Wen and Tu": 0.651705509874057,
+       "Kim et al.": 0.8458791360913298
       },
       "damage_rate_over_uniform": 3.9744986302874095,
       "surface_time_over_plain": 0.39185520612370267,
@@ -285,7 +334,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.47580794141948024,
        "ductility does not depend on rate": 0.6202732635247876,
-       "Rice and Tracey": 0.6951009239365743
+       "Rice and Tracey": 0.6951009239365743,
+       "Cocks and Ashby": 0.5162872521095365,
+       "Manjoine, first form": 0.5789058988754325,
+       "Manjoine, second form": 0.603992918815964,
+       "Wen and Tu": 0.6453714137367839,
+       "Kim et al.": 0.8403544353370374
       },
       "damage_rate_over_uniform": 2.478373851004282,
       "surface_time_over_plain": 0.3040335865932637,
@@ -315,7 +369,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.4756416058623061,
        "ductility does not depend on rate": 0.6201618078516334,
-       "Rice and Tracey": 0.6950084022946079
+       "Rice and Tracey": 0.6950084022946079,
+       "Cocks and Ashby": 0.516180885931993,
+       "Manjoine, first form": 0.578816690960745,
+       "Manjoine, second form": 0.6038814709892976,
+       "Wen and Tu": 0.6452679800274471,
+       "Kim et al.": 0.8402641427420611
       },
       "damage_rate_over_uniform": 3.1989581480180855,
       "surface_time_over_plain": 0.30443579450848013,
@@ -345,7 +404,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.475726875878936,
        "ductility does not depend on rate": 0.6202189466909387,
-       "Rice and Tracey": 0.6950558349563939
+       "Rice and Tracey": 0.6950558349563939,
+       "Cocks and Ashby": 0.5162354141606982,
+       "Manjoine, first form": 0.5788624228372569,
+       "Manjoine, second form": 0.6039386057387629,
+       "Wen and Tu": 0.6453210065796005,
+       "Kim et al.": 0.840310432648166
       },
       "damage_rate_over_uniform": 2.8037625225983605,
       "surface_time_over_plain": 0.3042258260426173,
@@ -396,7 +460,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.4863068015112285,
        "ductility does not depend on rate": 0.6272702732946608,
-       "Rice and Tracey": 0.7009006967100526
+       "Rice and Tracey": 0.7009006967100526,
+       "Cocks and Ashby": 0.5229878459747535,
+       "Manjoine, first form": 0.5845293358672555,
+       "Manjoine, second form": 0.6109905099683893,
+       "Wen and Tu": 0.651860812624497,
+       "Kim et al.": 0.8460144790074656
       },
       "damage_rate_over_uniform": 3.3137106740300037,
       "surface_time_over_plain": 0.39649557448204814,
@@ -426,7 +495,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.48502827562270584,
        "ductility does not depend on rate": 0.6264221471630093,
-       "Rice and Tracey": 0.7001985875858837
+       "Rice and Tracey": 0.7001985875858837,
+       "Cocks and Ashby": 0.5221732126162887,
+       "Manjoine, first form": 0.5838452670257113,
+       "Manjoine, second form": 0.6101422011259849,
+       "Wen and Tu": 0.6510746337002745,
+       "Kim et al.": 0.8453292852146372
       },
       "damage_rate_over_uniform": 5.089302451312079,
       "surface_time_over_plain": 0.3837819997816268,
@@ -456,7 +530,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.48563114092198034,
        "ductility does not depend on rate": 0.6268222006093476,
-       "Rice and Tracey": 0.7005297968143032
+       "Rice and Tracey": 0.7005297968143032,
+       "Cocks and Ashby": 0.522557383526476,
+       "Manjoine, first form": 0.5841678518377297,
+       "Manjoine, second form": 0.6105423369104833,
+       "Wen and Tu": 0.6514454815315481,
+       "Kim et al.": 0.8456525148945094
       },
       "damage_rate_over_uniform": 4.141300794485112,
       "surface_time_over_plain": 0.38937214609896686,
@@ -507,7 +586,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.48680987101116063,
        "ductility does not depend on rate": 0.6276036935795034,
-       "Rice and Tracey": 0.7011766465306366
+       "Rice and Tracey": 0.7011766465306366,
+       "Cocks and Ashby": 0.5233082847924628,
+       "Manjoine, first form": 0.5847984463800368,
+       "Manjoine, second form": 0.6113240105281218,
+       "Wen and Tu": 0.6521698483965616,
+       "Kim et al.": 0.8462837805984683
       },
       "damage_rate_over_uniform": 2.494094798545707,
       "surface_time_over_plain": 0.32350610586557177,
@@ -537,7 +621,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.4859949202002213,
        "ductility does not depend on rate": 0.6270634829661874,
-       "Rice and Tracey": 0.7007295309861082
+       "Rice and Tracey": 0.7007295309861082,
+       "Cocks and Ashby": 0.5227891594797608,
+       "Manjoine, first form": 0.5843624836515979,
+       "Manjoine, second form": 0.6107836722470374,
+       "Wen and Tu": 0.6516691368760318,
+       "Kim et al.": 0.8458474370369877
       },
       "damage_rate_over_uniform": 3.228602434545471,
       "surface_time_over_plain": 0.32429566893706757,
@@ -567,7 +656,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.48641173448229447,
        "ductility does not depend on rate": 0.6273398337420598,
-       "Rice and Tracey": 0.7009582704100509
+       "Rice and Tracey": 0.7009582704100509,
+       "Cocks and Ashby": 0.5230546894926567,
+       "Manjoine, first form": 0.5845854709203125,
+       "Manjoine, second form": 0.6110600867699522,
+       "Wen and Tu": 0.6519252872712759,
+       "Kim et al.": 0.8460706656321809
       },
       "damage_rate_over_uniform": 2.826190366044001,
       "surface_time_over_plain": 0.32387455084551575,
@@ -618,7 +712,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.503873099384328,
        "ductility does not depend on rate": 0.6388152085232068,
-       "Rice and Tracey": 0.710433707054683
+       "Rice and Tracey": 0.710433707054683,
+       "Cocks and Ashby": 0.5341449590245225,
+       "Manjoine, first form": 0.5939091242792892,
+       "Manjoine, second form": 0.6225409823447519,
+       "Wen and Tu": 0.6625511516132826,
+       "Kim et al.": 0.8553178184603476
       },
       "damage_rate_over_uniform": 3.2220454628764807,
       "surface_time_over_plain": 0.38924311270793754,
@@ -648,7 +747,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.5010030524673983,
        "ductility does not depend on rate": 0.6369424821503338,
-       "Rice and Tracey": 0.708890393817782
+       "Rice and Tracey": 0.708890393817782,
+       "Cocks and Ashby": 0.5323264317330434,
+       "Manjoine, first form": 0.5923789099942023,
+       "Manjoine, second form": 0.6206669737279894,
+       "Wen and Tu": 0.6608184794447146,
+       "Kim et al.": 0.8538116869860328
       },
       "damage_rate_over_uniform": 4.851033565336033,
       "surface_time_over_plain": 0.3788451060782907,
@@ -678,7 +782,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.5023652153975147,
        "ductility does not depend on rate": 0.637831951612284,
-       "Rice and Tracey": 0.7096235518050409
+       "Rice and Tracey": 0.7096235518050409,
+       "Cocks and Ashby": 0.5331897338606795,
+       "Manjoine, first form": 0.5931052757576609,
+       "Manjoine, second form": 0.6215570337605623,
+       "Wen and Tu": 0.6616414973602037,
+       "Kim et al.": 0.8545271816075091
       },
       "damage_rate_over_uniform": 3.9805345896251865,
       "surface_time_over_plain": 0.38341839960647034,
@@ -729,7 +838,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.4793137487336297,
        "ductility does not depend on rate": 0.6226179928156632,
-       "Rice and Tracey": 0.6970463342610702
+       "Rice and Tracey": 0.6970463342610702,
+       "Cocks and Ashby": 0.5185275737191178,
+       "Manjoine, first form": 0.5807852584179188,
+       "Manjoine, second form": 0.6063376076928125,
+       "Wen and Tu": 0.6475469173773887,
+       "Kim et al.": 0.8422529765081503
       },
       "damage_rate_over_uniform": 2.478997052925426,
       "surface_time_over_plain": 0.30268095214810764,
@@ -759,7 +873,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.47894502377946774,
        "ductility does not depend on rate": 0.6223717779157081,
-       "Rice and Tracey": 0.6968421403398087
+       "Rice and Tracey": 0.6968421403398087,
+       "Cocks and Ashby": 0.5182920831171633,
+       "Manjoine, first form": 0.5805876715074081,
+       "Manjoine, second form": 0.6060913858659185,
+       "Wen and Tu": 0.6473185141553236,
+       "Kim et al.": 0.8420537020612512
       },
       "damage_rate_over_uniform": 3.199779714347534,
       "surface_time_over_plain": 0.3030587319501933,
@@ -789,7 +908,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.47913401430745,
        "ductility does not depend on rate": 0.6224979872363422,
-       "Rice and Tracey": 0.6969468123970666
+       "Rice and Tracey": 0.6969468123970666,
+       "Cocks and Ashby": 0.5184127881507048,
+       "Manjoine, first form": 0.5806889471724037,
+       "Manjoine, second form": 0.6062175984102168,
+       "Wen and Tu": 0.6474355944611362,
+       "Kim et al.": 0.8421558523416659
       },
       "damage_rate_over_uniform": 2.8044993889682575,
       "surface_time_over_plain": 0.30286076525136113,
@@ -840,7 +964,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.5029391211830019,
        "ductility does not depend on rate": 0.6382063514037509,
-       "Rice and Tracey": 0.7099320769325864
+       "Rice and Tracey": 0.7099320769325864,
+       "Cocks and Ashby": 0.5335533489577287,
+       "Manjoine, first form": 0.593411250576055,
+       "Manjoine, second form": 0.6219316921198639,
+       "Wen and Tu": 0.6619878889431774,
+       "Kim et al.": 0.8548282736956884
       },
       "damage_rate_over_uniform": 3.3183572707472866,
       "surface_time_over_plain": 0.3875997152976752,
@@ -870,7 +999,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.5000294768173537,
        "ductility does not depend on rate": 0.636306033165974,
-       "Rice and Tracey": 0.7083656286764928
+       "Rice and Tracey": 0.7083656286764928,
+       "Cocks and Ashby": 0.5317091771909929,
+       "Manjoine, first form": 0.5918596378921361,
+       "Manjoine, second form": 0.6200301226746833,
+       "Wen and Tu": 0.6602295028199167,
+       "Kim et al.": 0.8532995645749623
       },
       "damage_rate_over_uniform": 5.096748177287762,
       "surface_time_over_plain": 0.3760936653452696,
@@ -900,7 +1034,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.5013998552984666,
        "ductility does not depend on rate": 0.6372017089183897,
-       "Rice and Tracey": 0.7091040925979196
+       "Rice and Tracey": 0.7091040925979196,
+       "Cocks and Ashby": 0.5325779530411305,
+       "Manjoine, first form": 0.5925905227219117,
+       "Manjoine, second form": 0.6209263691636342,
+       "Wen and Tu": 0.6610583524072681,
+       "Kim et al.": 0.8540202372991463
       },
       "damage_rate_over_uniform": 4.147517442819543,
       "surface_time_over_plain": 0.38113666253441714,
@@ -951,7 +1090,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.49633129534191756,
        "ductility does not depend on rate": 0.6338829394595356,
-       "Rice and Tracey": 0.7063664916873236
+       "Rice and Tracey": 0.7063664916873236,
+       "Cocks and Ashby": 0.5293627401188664,
+       "Manjoine, first form": 0.5898862356928598,
+       "Manjoine, second form": 0.6176056550639503,
+       "Wen and Tu": 0.6579865630076754,
+       "Kim et al.": 0.8513485911310353
       },
       "damage_rate_over_uniform": 2.495760501979835,
       "surface_time_over_plain": 0.3196009465849331,
@@ -981,7 +1125,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.4949455950601181,
        "ductility does not depend on rate": 0.6329727527604618,
-       "Rice and Tracey": 0.7056150442280359
+       "Rice and Tracey": 0.7056150442280359,
+       "Cocks and Ashby": 0.5284828070497387,
+       "Manjoine, first form": 0.5891464240808767,
+       "Manjoine, second form": 0.6166950166068205,
+       "Wen and Tu": 0.6571438082745134,
+       "Kim et al.": 0.8506152476705725
       },
       "damage_rate_over_uniform": 3.2308042799407772,
       "surface_time_over_plain": 0.32033778228026805,
@@ -1011,7 +1160,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.495654003905295,
        "ductility does not depend on rate": 0.6334382202491584,
-       "Rice and Tracey": 0.7059993677906116
+       "Rice and Tracey": 0.7059993677906116,
+       "Cocks and Ashby": 0.5289327036262076,
+       "Manjoine, first form": 0.5895246629484131,
+       "Manjoine, second form": 0.6171607107285203,
+       "Wen and Tu": 0.657574807553889,
+       "Kim et al.": 0.8509903120451114
       },
       "damage_rate_over_uniform": 2.828163449118377,
       "surface_time_over_plain": 0.3199410101445679,
@@ -1062,7 +1216,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.5257554110746968,
        "ductility does not depend on rate": 0.6529264503396377,
-       "Rice and Tracey": 0.7220253720460948
+       "Rice and Tracey": 0.7220253720460948,
+       "Cocks and Ashby": 0.547959044186453,
+       "Manjoine, first form": 0.605550476122904,
+       "Manjoine, second form": 0.6366666065270313,
+       "Wen and Tu": 0.6755895401414808,
+       "Kim et al.": 0.8666302151053314
       },
       "damage_rate_over_uniform": 3.2276834028691663,
       "surface_time_over_plain": 0.3778958943166499,
@@ -1092,7 +1251,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.520762166861689,
        "ductility does not depend on rate": 0.6497319858328906,
-       "Rice and Tracey": 0.7194070177491378
+       "Rice and Tracey": 0.7194070177491378,
+       "Cocks and Ashby": 0.5448144332108603,
+       "Manjoine, first form": 0.6028977730907817,
+       "Manjoine, second form": 0.6334681610214408,
+       "Wen and Tu": 0.6726406352087947,
+       "Kim et al.": 0.864074942641348
       },
       "damage_rate_over_uniform": 4.859859403485358,
       "surface_time_over_plain": 0.36885161465051175,
@@ -1122,7 +1286,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.5231286373735466,
        "ductility does not depend on rate": 0.6512477998792561,
-       "Rice and Tracey": 0.7206498752823765
+       "Rice and Tracey": 0.7206498752823765,
+       "Cocks and Ashby": 0.5463053048552403,
+       "Manjoine, first form": 0.6041552326272263,
+       "Manjoine, second form": 0.634985811520055,
+       "Wen and Tu": 0.6740401229983671,
+       "Kim et al.": 0.8652878570414465
       },
       "damage_rate_over_uniform": 3.987967752226952,
       "surface_time_over_plain": 0.37280827623491425,
@@ -1173,7 +1342,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.4836379229151482,
        "ductility does not depend on rate": 0.6254986050469207,
-       "Rice and Tracey": 0.6994337660526275
+       "Rice and Tracey": 0.6994337660526275,
+       "Cocks and Ashby": 0.5212869099237919,
+       "Manjoine, first form": 0.5831011387251519,
+       "Manjoine, second form": 0.6092184951720193,
+       "Wen and Tu": 0.6502184163317926,
+       "Kim et al.": 0.8445828898906498
       },
       "damage_rate_over_uniform": 2.479760055985435,
       "surface_time_over_plain": 0.30095963511795565,
@@ -1203,7 +1377,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.4830176511006915,
        "ductility does not depend on rate": 0.6250861731218715,
-       "Rice and Tracey": 0.699092120410737
+       "Rice and Tracey": 0.699092120410737,
+       "Cocks and Ashby": 0.5208913664555185,
+       "Manjoine, first form": 0.5827690869764851,
+       "Manjoine, second form": 0.6088060019209028,
+       "Wen and Tu": 0.6498360059155224,
+       "Kim et al.": 0.8442494752331385
       },
       "damage_rate_over_uniform": 3.2007854338074484,
       "surface_time_over_plain": 0.3013048484125713,
@@ -1233,7 +1412,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.4833355062885863,
        "ductility does not depend on rate": 0.6252975539351279,
-       "Rice and Tracey": 0.6992672289298633
+       "Rice and Tracey": 0.6992672289298633,
+       "Cocks and Ashby": 0.5210940716537108,
+       "Manjoine, first form": 0.5829392512107465,
+       "Manjoine, second form": 0.6090174132514234,
+       "Wen and Tu": 0.650032003422822,
+       "Kim et al.": 0.8444203650083124
       },
       "damage_rate_over_uniform": 2.805401501548366,
       "surface_time_over_plain": 0.3011231297422647,
@@ -1284,7 +1468,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.524123136770405,
        "ductility does not depend on rate": 0.651883819632254,
-       "Rice and Tracey": 0.7211711419081822
+       "Rice and Tracey": 0.7211711419081822,
+       "Cocks and Ashby": 0.5469315501694002,
+       "Manjoine, first form": 0.6046835382894716,
+       "Manjoine, second form": 0.635622630126122,
+       "Wen and Tu": 0.6746272285844299,
+       "Kim et al.": 0.8657965652238583
       },
       "damage_rate_over_uniform": 3.324079468073924,
       "surface_time_over_plain": 0.3764354337330912,
@@ -1314,7 +1503,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.5190680107103378,
        "ductility does not depend on rate": 0.6486447573134654,
-       "Rice and Tracey": 0.7185151062740557
+       "Rice and Tracey": 0.7185151062740557,
+       "Cocks and Ashby": 0.5437465194610761,
+       "Manjoine, first form": 0.6019972711876644,
+       "Manjoine, second form": 0.6323796739022438,
+       "Wen and Tu": 0.671636625248134,
+       "Kim et al.": 0.8632045192478306
       },
       "damage_rate_over_uniform": 5.105911216934446,
       "surface_time_over_plain": 0.3663993002313934,
@@ -1344,7 +1538,12 @@
       "depth_factor": {
        "ductility depends on rate": 0.5214454288026036,
        "ductility does not depend on rate": 0.6501699841579566,
-       "Rice and Tracey": 0.7197662217470787
+       "Rice and Tracey": 0.7197662217470787,
+       "Cocks and Ashby": 0.5452449863685234,
+       "Manjoine, first form": 0.6032608820223108,
+       "Manjoine, second form": 0.6339066802251253,
+       "Wen and Tu": 0.6730450569793112,
+       "Kim et al.": 0.8644254926360365
       },
       "damage_rate_over_uniform": 4.155171102626629,
       "surface_time_over_plain": 0.3707798737061553,
@@ -2287,8 +2486,13 @@
     "strain_over_ductility": 0.8621981353307594,
     "hoop_strain": {
      "ductility depends on rate": 0.5885024395274853,
-     "ductility does not depend on rate": 0.7694669003116872,
-     "Rice and Tracey": 0.8629954075004457
+     "ductility does not depend on rate": 0.7694669003116871,
+     "Rice and Tracey": 0.8629954075004457,
+     "Cocks and Ashby": 0.640175948346653,
+     "Manjoine, first form": 0.7184733609914953,
+     "Manjoine, second form": 0.7492073792357162,
+     "Wen and Tu": 0.8008737575955099,
+     "Kim et al.": 1.0438020198586824
     }
    },
    {
@@ -2299,7 +2503,12 @@
     "hoop_strain": {
      "ductility depends on rate": 0.5853752650287587,
      "ductility does not depend on rate": 0.7653781198638084,
-     "Rice and Tracey": 0.8584096368228927
+     "Rice and Tracey": 0.8584096368228927,
+     "Cocks and Ashby": 0.6367741920141302,
+     "Manjoine, first form": 0.7146555491667713,
+     "Manjoine, second form": 0.745226253494785,
+     "Wen and Tu": 0.7966180879104992,
+     "Kim et al.": 1.0382554820043242
     }
    },
    {
@@ -2310,7 +2519,12 @@
     "hoop_strain": {
      "ductility depends on rate": 0.5815644761769535,
      "ductility does not depend on rate": 0.7603955136950129,
-     "Rice and Tracey": 0.8528213961340312
+     "Rice and Tracey": 0.8528213961340312,
+     "Cocks and Ashby": 0.6326287965097174,
+     "Manjoine, first form": 0.7100031465759107,
+     "Manjoine, second form": 0.7403748358340969,
+     "Wen and Tu": 0.7914321097697818,
+     "Kim et al.": 1.0314964461302114
     }
    },
    {
@@ -2320,8 +2534,13 @@
     "strain_over_ductility": 0.8584838541657109,
     "hoop_strain": {
      "ductility depends on rate": 0.5866124790604365,
-     "ductility does not depend on rate": 0.7669957771274583,
-     "Rice and Tracey": 0.8602239199179471
+     "ductility does not depend on rate": 0.7669957771274581,
+     "Rice and Tracey": 0.8602239199179471,
+     "Cocks and Ashby": 0.6381200397334243,
+     "Manjoine, first form": 0.7161660022488673,
+     "Manjoine, second form": 0.7468013189829946,
+     "Wen and Tu": 0.7983017720958956,
+     "Kim et al.": 1.0404498764851688
     }
    },
    {
@@ -2330,9 +2549,14 @@
     "uniaxial_strain": 1.444914655679811,
     "strain_over_ductility": 0.8494775289329901,
     "hoop_strain": {
-     "ductility depends on rate": 0.5804583472775792,
-     "ductility does not depend on rate": 0.7589492502330806,
-     "Rice and Tracey": 0.8511993397139593
+     "ductility depends on rate": 0.5804583472775793,
+     "ductility does not depend on rate": 0.7589492502330805,
+     "Rice and Tracey": 0.8511993397139592,
+     "Cocks and Ashby": 0.6314255438643772,
+     "Manjoine, first form": 0.7086527288127128,
+     "Manjoine, second form": 0.7389666514696235,
+     "Wen and Tu": 0.7899268150615083,
+     "Kim et al.": 1.0295345518340417
     }
    },
    {
@@ -2343,7 +2567,12 @@
     "hoop_strain": {
      "ductility depends on rate": 0.5729807010605527,
      "ductility does not depend on rate": 0.7491722283045688,
-     "Rice and Tracey": 0.8402339232419591
+     "Rice and Tracey": 0.840233923241959,
+     "Cocks and Ashby": 0.623291322259061,
+     "Manjoine, first form": 0.6995236424249553,
+     "Manjoine, second form": 0.729447051636514,
+     "Wen and Tu": 0.7797507304413522,
+     "Kim et al.": 1.0162717653086573
     }
    },
    {
@@ -2353,8 +2582,13 @@
     "strain_over_ductility": 0.8587974269342283,
     "hoop_strain": {
      "ductility depends on rate": 0.5506725838655381,
-     "ductility does not depend on rate": 0.7200043665644884,
-     "Rice and Tracey": 0.8075207152818753
+     "ductility does not depend on rate": 0.7200043665644885,
+     "Rice and Tracey": 0.8075207152818752,
+     "Cocks and Ashby": 0.5990244388581815,
+     "Manjoine, first form": 0.6722887715697671,
+     "Manjoine, second form": 0.7010471591351687,
+     "Wen and Tu": 0.7493923420254994,
+     "Kim et al.": 0.9767047962981357
     }
    },
    {
@@ -2364,8 +2598,13 @@
     "strain_over_ductility": 0.8501638367449812,
     "hoop_strain": {
      "ductility depends on rate": 0.5451366084789782,
-     "ductility does not depend on rate": 0.7127660791169153,
-     "Rice and Tracey": 0.7994026158251039
+     "ductility does not depend on rate": 0.7127660791169151,
+     "Rice and Tracey": 0.7994026158251039,
+     "Cocks and Ashby": 0.5930023766625511,
+     "Manjoine, first form": 0.6655301745356724,
+     "Manjoine, second form": 0.6939994506937082,
+     "Wen and Tu": 0.7418586138503872,
+     "Kim et al.": 0.9668858696425064
     }
    },
    {
@@ -2376,7 +2615,12 @@
     "hoop_strain": {
      "ductility depends on rate": 0.5384083971128274,
      "ductility does not depend on rate": 0.7039689432057868,
-     "Rice and Tracey": 0.7895361902681556
+     "Rice and Tracey": 0.7895361902681555,
+     "Cocks and Ashby": 0.5856833941015601,
+     "Manjoine, first form": 0.6573160358864243,
+     "Manjoine, second form": 0.6854339371698813,
+     "Wen and Tu": 0.7327024106526019,
+     "Kim et al.": 0.9549523241848817
     }
    }
   ]
@@ -2403,6 +2647,7 @@
       "surface_stress_end": 100.00340435204656,
       "surface_stress_never_falls": true,
       "elastic_scale": 5.693750174441925e-05,
+      "elastic_stress_error": 2.520070303990707e-06,
       "steady_stress_error": 1.4572047282168654e-06
      }
     }
@@ -2424,6 +2669,7 @@
       "surface_stress_end": 169.46927780115067,
       "surface_stress_never_falls": true,
       "elastic_scale": 0.0005327311555054063,
+      "elastic_stress_error": 2.520070303990707e-06,
       "steady_stress_error": 1.4116552425891271e-06
      },
      "over_0.1_%": {
@@ -2437,6 +2683,7 @@
       "surface_stress_end": 169.46927779855375,
       "surface_stress_never_falls": true,
       "elastic_scale": 0.0005327311554876191,
+      "elastic_stress_error": 2.520070303990707e-06,
       "steady_stress_error": 1.4116850319823016e-06
      },
      "over_1_%": {
@@ -2450,6 +2697,7 @@
       "surface_stress_end": 169.46927777732012,
       "surface_stress_never_falls": true,
       "elastic_scale": 0.0005327311553421833,
+      "elastic_stress_error": 2.520070303990707e-06,
       "steady_stress_error": 1.4119349044383611e-06
      }
     }
@@ -2471,6 +2719,7 @@
       "surface_stress_end": 191.65800722111862,
       "surface_stress_never_falls": true,
       "elastic_scale": 0.0006847087542723101,
+      "elastic_stress_error": 2.520070303990707e-06,
       "steady_stress_error": 1.3971114155575393e-06
      },
      "over_0.1_%": {
@@ -2484,6 +2733,7 @@
       "surface_stress_end": 191.65800721107126,
       "surface_stress_never_falls": true,
       "elastic_scale": 0.0006847087542034925,
+      "elastic_stress_error": 2.520070303990707e-06,
       "steady_stress_error": 1.3971188030925674e-06
      },
      "over_1_%": {
@@ -2497,6 +2747,7 @@
       "surface_stress_end": 191.6580071664181,
       "surface_stress_never_falls": true,
       "elastic_scale": 0.0006847087538976489,
+      "elastic_stress_error": 2.520070303990707e-06,
       "steady_stress_error": 1.397374795208961e-06
      }
     }
@@ -2518,6 +2769,7 @@
       "surface_stress_end": 215.10746981034507,
       "surface_stress_never_falls": true,
       "elastic_scale": 0.0008453215117327652,
+      "elastic_stress_error": 2.520070303990707e-06,
       "steady_stress_error": 1.38173094066385e-06
      },
      "over_0.1_%": {
@@ -2531,6 +2783,7 @@
       "surface_stress_end": 215.10746981311652,
       "surface_stress_never_falls": true,
       "elastic_scale": 0.0008453215117517478,
+      "elastic_stress_error": 2.520070303990707e-06,
       "steady_stress_error": 1.3817487962697328e-06
      },
      "over_1_%": {
@@ -2544,6 +2797,7 @@
       "surface_stress_end": 215.1074697672212,
       "surface_stress_never_falls": true,
       "elastic_scale": 0.0008453215114373962,
+      "elastic_stress_error": 2.520070303990707e-06,
       "steady_stress_error": 1.3820134897590819e-06
      }
     }
@@ -2565,6 +2819,7 @@
       "surface_stress_end": 100.0069970733246,
       "surface_stress_never_falls": true,
       "elastic_scale": 0.00012858756328914885,
+      "elastic_stress_error": 1.567598171892115e-05,
       "steady_stress_error": 8.139995900102726e-06
      }
     }
@@ -2586,6 +2841,7 @@
       "surface_stress_end": 169.85007087702996,
       "surface_stress_never_falls": true,
       "elastic_scale": 0.0006069647811227472,
+      "elastic_stress_error": 1.567598171892115e-05,
       "steady_stress_error": 7.90238407144539e-06
      },
      "over_0.1_%": {
@@ -2599,6 +2855,7 @@
       "surface_stress_end": 169.85007087502046,
       "surface_stress_never_falls": true,
       "elastic_scale": 0.0006069647811089836,
+      "elastic_stress_error": 1.567598171892115e-05,
       "steady_stress_error": 7.90239590242603e-06
      },
      "over_1_%": {
@@ -2612,6 +2869,7 @@
       "surface_stress_end": 169.8500708200497,
       "surface_stress_never_falls": true,
       "elastic_scale": 0.0006069647807324714,
+      "elastic_stress_error": 1.567598171892115e-05,
       "steady_stress_error": 7.902719542762782e-06
      }
     }
@@ -2633,6 +2891,7 @@
       "surface_stress_end": 192.22441160838974,
       "surface_stress_never_falls": true,
       "elastic_scale": 0.0007602136902416499,
+      "elastic_stress_error": 1.567598171892115e-05,
       "steady_stress_error": 7.826251069320556e-06
      },
      "over_0.1_%": {
@@ -2646,6 +2905,7 @@
       "surface_stress_end": 192.22441160483308,
       "surface_stress_never_falls": true,
       "elastic_scale": 0.0007602136902172892,
+      "elastic_stress_error": 1.567598171892115e-05,
       "steady_stress_error": 7.826269571742372e-06
      },
      "over_1_%": {
@@ -2659,6 +2919,7 @@
       "surface_stress_end": 192.22441154117178,
       "surface_stress_never_falls": true,
       "elastic_scale": 0.0007602136897812528,
+      "elastic_stress_error": 1.567598171892115e-05,
       "steady_stress_error": 7.826601029825575e-06
      }
     }
@@ -2680,6 +2941,7 @@
       "surface_stress_end": 215.90442878045516,
       "surface_stress_never_falls": true,
       "elastic_scale": 0.000922405588680454,
+      "elastic_stress_error": 1.567598171892115e-05,
       "steady_stress_error": 7.745689985738657e-06
      },
      "over_0.1_%": {
@@ -2693,6 +2955,7 @@
       "surface_stress_end": 215.90442877437783,
       "surface_stress_never_falls": true,
       "elastic_scale": 0.0009224055886388286,
+      "elastic_stress_error": 1.567598171892115e-05,
       "steady_stress_error": 7.74571813366709e-06
      },
      "over_1_%": {
@@ -2706,6 +2969,7 @@
       "surface_stress_end": 215.90442869821527,
       "surface_stress_never_falls": true,
       "elastic_scale": 0.0009224055881171671,
+      "elastic_stress_error": 1.567598171892115e-05,
       "steady_stress_error": 7.746070891490042e-06
      }
     }
@@ -2727,6 +2991,7 @@
       "surface_stress_end": 100.01022000065807,
       "surface_stress_never_falls": true,
       "elastic_scale": 0.00022119570932729773,
+      "elastic_stress_error": 6.221330259403857e-05,
       "steady_stress_error": 2.800198981567359e-05
      }
     }
@@ -2748,6 +3013,7 @@
       "surface_stress_end": 170.3402733218029,
       "surface_stress_never_falls": true,
       "elastic_scale": 0.0007029084033077418,
+      "elastic_stress_error": 6.221330259403857e-05,
       "steady_stress_error": 2.725980613593748e-05
      },
      "over_0.1_%": {
@@ -2761,6 +3027,7 @@
       "surface_stress_end": 170.34027331902337,
       "surface_stress_never_falls": true,
       "elastic_scale": 0.0007029084032887039,
+      "elastic_stress_error": 6.221330259403857e-05,
       "steady_stress_error": 2.7259822452996296e-05
      },
      "over_1_%": {
@@ -2774,6 +3041,7 @@
       "surface_stress_end": 170.34027329962717,
       "surface_stress_never_falls": true,
       "elastic_scale": 0.0007029084031558532,
+      "elastic_stress_error": 6.221330259403857e-05,
       "steady_stress_error": 2.7259936317247657e-05
      }
     }
@@ -2795,6 +3063,7 @@
       "surface_stress_end": 192.95559029411902,
       "surface_stress_never_falls": true,
       "elastic_scale": 0.0008578078346249755,
+      "elastic_stress_error": 6.221330259403857e-05,
       "steady_stress_error": 2.7021142692151834e-05
      },
      "over_0.1_%": {
@@ -2808,6 +3077,7 @@
       "surface_stress_end": 192.95559029465758,
       "surface_stress_never_falls": true,
       "elastic_scale": 0.0008578078346286643,
+      "elastic_stress_error": 6.221330259403857e-05,
       "steady_stress_error": 2.7021139901162172e-05
      },
      "over_1_%": {
@@ -2821,6 +3091,7 @@
       "surface_stress_end": 192.95559027132273,
       "surface_stress_never_falls": true,
       "elastic_scale": 0.0008578078344688365,
+      "elastic_stress_error": 6.221330259403857e-05,
       "steady_stress_error": 2.7021260831650018e-05
      }
     }
@@ -2842,6 +3113,7 @@
       "surface_stress_end": 216.93577128074222,
       "surface_stress_never_falls": true,
       "elastic_scale": 0.0010220556496018467,
+      "elastic_stress_error": 6.221330259403857e-05,
       "steady_stress_error": 2.6768079359529295e-05
      },
      "over_0.1_%": {
@@ -2855,6 +3127,7 @@
       "surface_stress_end": 216.93577127899428,
       "surface_stress_never_falls": true,
       "elastic_scale": 0.0010220556495898745,
+      "elastic_stress_error": 6.221330259403857e-05,
       "steady_stress_error": 2.676808741663983e-05
      },
      "over_1_%": {
@@ -2868,6 +3141,7 @@
       "surface_stress_end": 216.93577125126384,
       "surface_stress_never_falls": true,
       "elastic_scale": 0.00102205564939994,
+      "elastic_stress_error": 6.221330259403857e-05,
       "steady_stress_error": 2.676821524116857e-05
      }
     }

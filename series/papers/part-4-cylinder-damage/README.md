@@ -20,8 +20,9 @@ through the wall:
 
 Here $\overline\sigma$ is the von Mises stress, $\sigma_m$ the mean stress and $\sigma_1$ the largest
 principal stress. A multiaxial ductility factor depends only on these ratios, so its value at the
-surface is the same with and without a layer. A layer that hardens towards the surface does not raise
-the triaxiality within itself.
+surface is the same with and without a layer. None of the eight published factors used here is lower
+inside the wall where the triaxiality is positive. A layer that hardens towards the surface does not
+raise the triaxiality within itself.
 
 **Evidence.** Proved in Lean from equilibrium, the flow rule with Norton's law, no axial creep and the
 two pressures.
@@ -52,8 +53,9 @@ Then
 The range covers eight published factors, from 0.47 to 0.84 at the surface. The constants advised for
 carburised material give the lower end.
 
-**Evidence.** The strain relation is proved in Lean. The prediction is computed and has not been
-tested. The value of $d$ was read from the mean crack depths of one set of tests. That is not
+**Evidence.** The relation is proved in Lean for a tube in its steady state in which the creep damage at
+the depth $x$, the creep strain over $F\,d(x)$, has reached one. That a published factor holds in the
+layer is an assumption. The range is computed and has not been tested. The value of $d$ was read from the mean crack depths of one set of tests. That is not
 conservative, because the deepest cracks are deeper than the mean.
 
 ## Limits
@@ -66,16 +68,17 @@ conservative, because the deepest cracks are deeper than the mean.
 
 ## In this folder
 
-This part has **16 numbered statements, all proved in Lean 4** (C1 to C8). Each depends only on Lean's three
-standard axioms.
+This part has **20 numbered statements, all proved in Lean 4** (C1 to C8). Each depends only on Lean's three
+standard axioms. Each with conditions is applied to a tube that is written out in `Example.lean`.
 
 | Path | What it is |
 |---|---|
 | [`part-4-cylinder-damage.pdf`](part-4-cylinder-damage.pdf) | The paper |
-| `lean/` | Definitions, theorems and proofs: the Lean library `Part4`. `Cylinder` for the relations at one radius, `Tube` for the steady state from the full equations, `Rings` for rings, a layer and the damage of the surface (C1 to C8) |
+| `lean/` | Definitions, theorems and proofs: the Lean library `Part4`. `Cylinder` for the relations at one radius, `Tube` for the steady state from the full equations, `Rings` for rings, a layer and the damage of the surface (C1 to C8), `Example` for tubes that meet the conditions |
 | `numerics/` | The Python package `part4` in `src/`, its unit tests in `tests/`, and the computer algebra in `symbolic/` |
 | `paper/` | The text in `sections/`, the numerical study `study.py` with its `results.json`, and `paper.py`, which typesets the paper |
 | `statements.md` | Every numbered statement as Lean has it (generated) |
+| `links.toml`, `links.md` | What stands behind each result, equation and formula: Lean, computer algebra, tests, study. `links.md` is generated |
 | `paper.toml` | Title, question and status |
 
 Commands are in the [README of the series](../../README.md).

@@ -144,6 +144,14 @@ def spindler_free_surface(p: float, q: float) -> float:
     return float(spindler_factor(2.0 / ROOT3, 1.0 / ROOT3, p, q))
 
 
+def surface_strain(outer_radius: float, depth: float, creep_strain: float) -> float:
+    """The hoop creep strain of the outer surface at which the equivalent creep strain at `depth`
+    under it is `creep_strain`, in the steady state: `(√3/2)·((b − x)/b)²` times it (statement C2b).
+    With the multiaxial ductility for the creep strain, it is the reading at which the creep damage
+    of that depth is one."""
+    return 0.5 * float(ROOT3) * ((outer_radius - depth) / outer_radius) ** 2 * creep_strain
+
+
 def creep_cylinder(
     edges: Sequence[float],
     modulus: float,

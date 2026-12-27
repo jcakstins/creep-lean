@@ -27,14 +27,14 @@ DECLARED = (
         "surface-strain",
         "Proposition",
         "The strain rate at every depth",
-        ("C2", "C2a"),
+        ("C2", "C2a", "C2b"),
         standing="setting",
     ),
     Result(
         "steady",
         "Proposition",
         "The steady state of a graded wall",
-        ("C5", "C5a", "C5b", "C6", "C6a"),
+        ("C5", "C5a", "C5b", "C5c", "C6", "C6a"),
         standing="setting",
     ),
     Result(
@@ -48,7 +48,7 @@ DECLARED = (
         "stress-state",
         "Proposition",
         "The stress state at a free surface",
-        ("C3", "C4", "C4a"),
+        ("C3", "C4", "C4a", "C4b", "C4c"),
         standing="new",
     ),
     Result(

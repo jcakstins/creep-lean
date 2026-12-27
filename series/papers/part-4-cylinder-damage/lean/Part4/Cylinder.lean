@@ -12,14 +12,14 @@ and a creep strength `κ(r)` (the stress for unit creep rate) that may vary thro
 a carburised layer on the bulk.
 
 * With no axial creep the axial stress is the mean of the other two, and the axial force is
-  then that of the pressures on closed ends, for any grading (`C1`).
+  then that of the pressures on closed ends, for any creep law and any grading (`C1`).
 * The hoop strain at any radius follows from the hoop strain of the outer surface, to within
   an elastic strain (`C2`). In the steady state the creep strain rate at radius `r` is
   `(b/r)²` times that of the surface, whatever the wall is made of.
 * The triaxiality and the largest principal stress over the von Mises stress depend on the
   ratio `σr/σe` alone (`C3`), so Spindler's multiaxial ductility factor at a surface with no
-  pressure on it is one number, the same with or without a layer, and nowhere in the wall is
-  it lower when the pressure is inside (`C4`).
+  pressure on it is one number, the same with or without a layer, and it is no lower where the
+  radial stress is compressive (`C4`).
 * In the steady state `σe = c·κ(r)·r^(−2/n)`, and the pressure difference fixes `c` through the
   integral of `κ(r)·r^(−1−2/n)` over the wall (`C5`). A uniform ring enters through
   `κ·(n/2)(a^(−2/n) − b^(−2/n))` (`C6`): the wall is a set of bars in parallel in the reduced
@@ -45,34 +45,43 @@ namespace Part4
 
 /-! ## Part C — a pressurised cylinder with a graded wall -/
 
-/-- **C1 (no axial creep means closed ends, for any grading).** If the axial stress is the
-mean of the radial and hoop stresses at every radius, which is what the flow rule gives when
-the axial creep rate is zero, then the axial force over `π` is
+/-- **C1 (no axial creep means closed ends, for any creep law and any grading).** Creep follows the
+von Mises stress: the creep rate in a principal direction is `q(r)` times the deviatoric stress. The
+multiplier `q` is that of any creep law, and it may vary through the wall in any way, but it is not
+zero. If there is no axial creep, the axial stress is the mean of the radial and hoop stresses at
+every radius, and with equilibrium the axial force over `π` is
 
     ∫ₐᵇ 2r·σz dr = b²·σr(b) − a²·σr(a),
 
-the force of the pressures on the end caps. Only equilibrium is used: the result does not
-depend on the creep law or on how it varies through the wall. -/
-theorem cylinder_axial_force {a b : ℝ} {σr σt dσr : ℝ → ℝ} (hab : a ≤ b)
-    (hderiv : ∀ r ∈ Icc a b, HasDerivAt σr (dσr r) r)
-    (heq : ∀ r ∈ Icc a b, r * dσr r = σt r - σr r) (hσt : ContinuousOn σt (Icc a b)) :
-    ∫ r in a..b, 2 * r * ((σr r + σt r) / 2) = b ^ 2 * σr b - a ^ 2 * σr a := by
-  have hσr : ContinuousOn σr (Icc a b) := fun r hr => (hderiv r hr).continuousAt.continuousWithinAt
-  have hd : ∀ r ∈ uIcc a b, HasDerivAt (fun r => r ^ 2 * σr r) (2 * r * ((σr r + σt r) / 2)) r := by
-    intro r hr
-    rw [uIcc_of_le hab] at hr
-    have h1 : HasDerivAt (fun r : ℝ => r ^ 2) (2 * r) r := by
-      simpa using hasDerivAt_pow 2 r
-    have h2 := h1.mul (hderiv r hr)
-    convert h2 using 1
-    have := heq r hr
-    linear_combination (-r) * this
-  have hint : IntervalIntegrable (fun r => 2 * r * ((σr r + σt r) / 2))
-      MeasureTheory.volume a b := by
-    apply ContinuousOn.intervalIntegrable
-    rw [uIcc_of_le hab]
-    exact (continuousOn_const.mul continuousOn_id).mul ((hσr.add hσt).div_const 2)
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd hint]
+the force of the pressures on the end caps. The hoop stress may jump at a countable set `D` of
+interfaces. -/
+theorem cylinder_axial_force {a b : ℝ} {D : Set ℝ} {q σr σt σz : ℝ → ℝ} (ha : 0 < a) (hab : a ≤ b)
+    (hD : D.Countable) (hq : ∀ r ∈ Icc a b, q r ≠ 0)
+    (haxial : ∀ r ∈ Icc a b, q r * (σz r - (σr r + σt r + σz r) / 3) = 0)
+    (hσr : ContinuousOn σr (Icc a b)) (hσt : IntervalIntegrable σt MeasureTheory.volume a b)
+    (hequil : ∀ r ∈ Ioo a b \ D, HasDerivAt σr ((σt r - σr r) / r) r) :
+    (∀ r ∈ Icc a b, σz r = (σr r + σt r) / 2) ∧
+      ∫ r in a..b, 2 * r * σz r = b ^ 2 * σr b - a ^ 2 * σr a := by
+  have hz : ∀ r ∈ Icc a b, σz r = (σr r + σt r) / 2 := fun r hr => by
+    have := (mul_eq_zero.mp (haxial r hr)).resolve_left (hq r hr)
+    linarith
+  refine ⟨hz, ?_⟩
+  have hσr' : IntervalIntegrable σr MeasureTheory.volume a b :=
+    ContinuousOn.intervalIntegrable (by rwa [uIcc_of_le hab])
+  have hint : IntervalIntegrable (fun r => (σr r + σt r) * r) MeasureTheory.volume a b :=
+    (hσr'.add hσt).mul_continuousOn continuousOn_id
+  have hval : ∫ r in a..b, 2 * r * σz r = ∫ r in a..b, (σr r + σt r) * r :=
+    intervalIntegral.integral_congr fun r hr => by
+      rw [uIcc_of_le hab] at hr
+      simp only [hz r hr]
+      ring
+  rw [hval]
+  refine MeasureTheory.integral_eq_of_hasDerivAt_off_countable_of_le (fun r => r ^ 2 * σr r) _ hab
+    hD ((continuousOn_pow 2).mul hσr) (fun r hr => ?_) hint
+  have hr0 : 0 < r := ha.trans hr.1.1
+  refine ((hasDerivAt_pow 2 r).mul (hequil r hr)).congr_deriv ?_
+  field_simp
+  ring
 
 /-- **C2 (the strain at any radius, from the strain of the outer surface).** Let `u` be the
 radial displacement, so that the hoop strain is `u/r` and the radial strain `u'`. If their sum
@@ -172,9 +181,8 @@ factor is
 
 At a surface with no pressure on it `σr = 0` and the factor is one number, fixed by `p` and
 `q`: it does not depend on the wall thickness, the creep exponent, or the presence or the
-strength of a layer. Where the radial stress is compressive, which is everywhere in the wall
-when the pressure is inside, the factor is at least that number if `p + 3q/2 ≥ 0`: the free
-surface has the lowest multiaxial ductility factor of the wall. -/
+strength of a layer. Where the radial stress is compressive, the factor is at least that number if
+`p + 3q/2 ≥ 0`. `C4b` shows that this holds at every radius when the pressure is inside. -/
 theorem spindler_cylinder {p q σr σe : ℝ} (hσe : 0 < σe) :
     spindler p q (σr + 2 / Real.sqrt 3 * σe) (σr + σe / Real.sqrt 3) σe =
         Real.exp (-(2 / Real.sqrt 3 - 1) * p - (Real.sqrt 3 - 1) / 2 * q -

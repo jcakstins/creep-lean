@@ -18,9 +18,11 @@ def section(paper: Context) -> list:
     statements = sources.statements
     assert all(statement.proved for statement in statements.values())
     before = paper.results["before_the_steady_state"]
-    errors = [
-        case["steady_stress_error"] for row in before["rows"] for case in row["cases"].values()
-    ]
+    cases = [case for row in before["rows"] for case in row["cases"].values()]
+    start, end = (
+        max(100 * case[key] for case in cases)
+        for key in ("elastic_stress_error", "steady_stress_error")
+    )
     return [
         "## AI Usage & Computational Verification Statement {#sec:ai}",
         text(
@@ -39,7 +41,10 @@ def section(paper: Context) -> list:
             "Lean kernel. They compile without `sorry` and depend only on the three standard",
             "axioms `propext`, `Classical.choice` and `Quot.sound`. The check is",
             "deterministic and does not involve the AI model. It establishes that each Lean",
-            "statement follows from the Lean definitions. It does not establish that the model",
+            "statement follows from the Lean definitions. Each theorem with conditions is also",
+            "applied in Lean to a tube that is written out, so its conditions can be met. The",
+            "file `links.md` lists what stands behind each equation. The check does not",
+            "establish that the model",
             "of @sec:model describes a carburised tube, which is a modelling judgement, and the",
             "proofs printed in @sec:results and Appendix C are accounts for the reader. The",
             f"computer-algebra derivation has {sources.steps} steps, each an exact identity in",
@@ -49,12 +54,12 @@ def section(paper: Context) -> list:
             "**Numerical results and data.** No general-purpose finite-element program is",
             "used. The solver for the time before the steady state was written for this",
             f"part (@tbl:versions), with Poisson's ratio {sig(before['poisson'], 1)}",
-            "(assumed). It reproduces Lamé's solution at the start and the steady state of",
-            f"@eq:steady at the end, to within {sig(100 * max(errors), 1)} % in stress. No",
-            "number in the text or the tables",
+            "(assumed). Its von Mises stress is within",
+            f"{sig(start, 1)} % of Lamé's solution at the start and within {sig(end, 1)} % of",
+            "@eq:steady at the end. No number in the text or the tables",
             "is typed by hand, except the published test data and the constants of the",
             "ductility factors, which are entered once in the code with their sources, and",
-            "the two exponents quoted from [@quintero2016]. The layer depths and hardness",
+            "single values quoted from a cited source. The layer depths and hardness",
             "values were read from the authors' accepted manuscript of [@eatonmckay2022] by",
             "the AI model and have not been checked against the journal version by a person.",
             "The tube sizes are illustrative. On every build the",

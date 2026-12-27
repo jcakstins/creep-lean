@@ -9,8 +9,10 @@ Consequences of the steady state of `Tube.lean`.
 
 * For a wall of rings `W` is a sum over the rings (`C6a`), and a layer of rings can be replaced
   by one uniform layer (`C6b`).
-* Any factor of the stress ratios is one number at the free surface (`C4a`), and the ratio of
-  radial to von Mises stress in a layer is bounded by that of a plain wall (`C7a`).
+* Any factor of the stress ratios is one number at the free surface (`C4a`), and a factor that
+  does not rise with the triaxiality is no lower inside the wall (`C4b`). The published factors
+  are of that kind (`C4c`).
+* The ratio of radial to von Mises stress in a layer is bounded by that of a plain wall (`C7a`).
 * The time to a given damage of the surface, with and without a layer (`C8`).
 
 Status: every statement here is **proved** (no `sorry`).
@@ -74,6 +76,30 @@ theorem wallStrength_rings {n : ℝ} {x k : ℕ → ℝ} {N : ℕ} {κ : ℝ →
     ring_weight (hpos j hj'.le) (hx j hj').le hn, ringShare]
   ring
 
+/-- The part of `W` up to a radius in ring `j`: the whole rings inside it and a part of ring `j`. -/
+theorem strength_integral_rings {n r : ℝ} {x k : ℕ → ℝ} {N j : ℕ} {κ : ℝ → ℝ} (hn : 0 < n)
+    (h0 : 0 < x 0) (hx : ∀ j < N, x j < x (j + 1)) (hj : j < N)
+    (hκ : ∀ j < N, ∀ r ∈ Ioo (x j) (x (j + 1)), κ r = k j) (hr : r ∈ Ioo (x j) (x (j + 1))) :
+    ∫ s in x 0..r, κ s * s ^ (-(2 / n) - 1) =
+      ∑ i ∈ Finset.range j, ringShare n (x i) (x (i + 1)) * k i + ringShare n (x j) r * k j := by
+  have h := (wallStrength_rings (x := fun i => if i ≤ j then x i else r) (k := k) (N := j + 1)
+    (κ := κ) hn (by simpa using h0) (fun i hi => ?_) (fun i hi s hs => ?_)).2
+  · simp only [wallStrength, zero_le, ite_true, show ¬ j + 1 ≤ j by omega, ite_false,
+      Finset.sum_range_succ, le_refl] at h
+    rw [h]
+    congr 1
+    refine Finset.sum_congr rfl fun i hi => ?_
+    have := Finset.mem_range.mp hi
+    simp [this.le, Nat.succ_le_of_lt this]
+  · rcases Nat.lt_succ_iff_lt_or_eq.mp hi with h | rfl
+    · simpa [h.le, Nat.succ_le_of_lt h] using hx i (h.trans hj)
+    · simpa using hr.1
+  · rcases Nat.lt_succ_iff_lt_or_eq.mp hi with h | rfl
+    · simp only [h.le, ite_true, Nat.succ_le_of_lt h] at hs
+      exact hκ i (h.trans hj) s hs
+    · simp only [le_refl, ite_true, show ¬ i + 1 ≤ i by omega, ite_false] at hs
+      exact hκ i hj s ⟨hs.1, hs.2.trans hr.2⟩
+
 section
 
 variable {a b n P : ℝ} {κ σr σt σz v : ℝ → ℝ} {D : Set ℝ}
@@ -81,9 +107,9 @@ variable {a b n P : ℝ} {κ σr σt σz v : ℝ → ℝ} {D : Set ℝ}
 /-- **C6b (one uniform layer in place of a layer of rings).** Two tubes have the same edges and
 carry the same pressure. The first has the ring strengths `k`; the second keeps the rings below
 `m` and gives the rings from `m` on, the layer, the one strength `κ̄ = Σ wⱼkⱼ/Σ wⱼ`. Then the two
-have the same `W`, the same equivalent creep rate at every radius and the same von Mises stress
-in every ring below the layer. In ring `j` of the layer the first carries `kⱼ/κ̄` times the
-stress of the second. -/
+have the same `W`, the same equivalent creep rate at every radius and the same radial, hoop, axial
+and von Mises stress in every ring below the layer. In ring `j` of the layer the first carries
+`kⱼ/κ̄` times the von Mises stress of the second. -/
 theorem uniform_layer_in_tube {x k : ℕ → ℝ} {N m : ℕ} {κ' σr' σt' σz' v' : ℝ → ℝ} {kbar : ℝ}
     (hn : 0 < n) (hP : 0 < P) (h0 : 0 < x 0) (hx : ∀ j < N, x j < x (j + 1)) (hm : m < N)
     (hk : ∀ j < N, 0 < k j)
@@ -98,7 +124,8 @@ theorem uniform_layer_in_tube {x k : ℕ → ℝ} {N m : ℕ} {κ' σr' σt' σz
       (∀ r ∈ Icc (x 0) (x N), (vonMises (σr r) (σt r) (σz r) / κ r) ^ n =
         (vonMises (σr' r) (σt' r) (σz' r) / κ' r) ^ n) ∧
       (∀ j < m, ∀ r ∈ Ioo (x j) (x (j + 1)),
-        vonMises (σr r) (σt r) (σz r) = vonMises (σr' r) (σt' r) (σz' r)) ∧
+        vonMises (σr r) (σt r) (σz r) = vonMises (σr' r) (σt' r) (σz' r) ∧
+          σr r = σr' r ∧ σt r = σt' r ∧ σz r = σz' r) ∧
       ∀ j < N, m ≤ j → ∀ r ∈ Ioo (x j) (x (j + 1)),
         vonMises (σr r) (σt r) (σz r) =
           k j / kbar * vonMises (σr' r) (σt' r) (σz' r) := by
@@ -134,8 +161,24 @@ theorem uniform_layer_in_tube {x k : ℕ → ℝ} {N m : ℕ} {κ' σr' σt' σz
   refine ⟨hWW, fun r hr => ?_, fun j hj r hr => ?_, fun j hj hmj r hr => ?_⟩
   · rw [(s1 r hr).2.2.2.1, (s2 r hr).2.2.2.1, hWW]
   · have hr' := hin j (hj.trans hm) r hr
-    rw [(s1 r hr').2.2.1, (s2 r hr').2.2.1, hWW, hκ j (hj.trans hm) r hr,
-      hκ' j (hj.trans hm) r hr, ite_eq_left hj]
+    have he : vonMises (σr r) (σt r) (σz r) = vonMises (σr' r) (σt' r) (σz' r) := by
+      rw [(s1 r hr').2.2.1, (s2 r hr').2.2.1, hWW, hκ j (hj.trans hm) r hr,
+        hκ' j (hj.trans hm) r hr, ite_eq_left hj]
+    have hsr : σr r = σr' r := by
+      rw [(s1 r hr').2.2.2.2, (s2 r hr').2.2.2.2, hWW,
+        strength_integral_rings hn h0 hx (hj.trans hm) hκ hr,
+        strength_integral_rings hn h0 hx (hj.trans hm) hκ' hr, ite_eq_left hj]
+      congr 3
+      exact Finset.sum_congr rfl fun i hi => by
+        rw [ite_eq_left ((Finset.mem_range.mp hi).trans hj)]
+    obtain ⟨z1, l1, -⟩ := s1 r hr'
+    obtain ⟨z2, l2, -⟩ := s2 r hr'
+    have hst : σt r = σt' r := by
+      rw [z1, z2, vonMises_planeStrain l1.le, vonMises_planeStrain l2.le] at he
+      have h3 : (0 : ℝ) < √3 / 2 := by positivity
+      have := mul_left_cancel₀ h3.ne' he
+      linarith
+    exact ⟨he, hsr, hst, by rw [z1, z2, hsr, hst]⟩
   · have hr' := hin j hj r hr
     rw [(s1 r hr').2.2.1, (s2 r hr').2.2.1, hWW, hκ j hj r hr, hκ' j hj r hr,
       ite_eq_right (not_lt.mpr hmj)]
@@ -157,12 +200,81 @@ theorem IsSteadyTube.free_surface (ha : 0 < a) (hab : a < b) (hn : 0 < n) (hP : 
   refine ⟨h2.le, by rw [h1]; linarith, fun G => ?_⟩
   rw [h1, h4, h5, h.outer, zero_div, add_zero, add_zero]
 
+/-- **C4b (no such factor is lower inside the wall than at the free surface).** At every radius of
+the steady tube the radial stress is not tensile and the hoop stress is the largest principal
+stress. The triaxiality is `T = 1/√3 + σr/σe`, at most `1/√3`, and the hoop stress over the von
+Mises stress is `T + 1/√3`, so any factor of these two ratios is a function `g` of `T` alone. If `g`
+does not rise with the triaxiality on a set that holds `T` and `1/√3`, then `g(T)` is at least
+`g(1/√3)`, its value at the free surface. -/
+theorem IsSteadyTube.factor_ge_surface (ha : 0 < a) (hab : a < b) (hn : 0 < n) (hP : 0 < P)
+    (hκ : ∀ r ∈ Icc a b, 0 < κ r) (hD : D.Countable)
+    (hint : IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) volume a b)
+    (h : IsSteadyTube a b n P κ D σr σt σz v) {r T : ℝ} (hr : r ∈ Icc a b)
+    (hT : T = (σr r + σt r + σz r) / 3 / vonMises (σr r) (σt r) (σz r)) :
+    σr r ≤ 0 ∧ σr r < σt r ∧ σz r < σt r ∧
+      T = 1 / √3 + σr r / vonMises (σr r) (σt r) (σz r) ∧ T ≤ 1 / √3 ∧
+      σt r / vonMises (σr r) (σt r) (σz r) = T + 1 / √3 ∧
+      ∀ (S : Set ℝ) (g : ℝ → ℝ), AntitoneOn g S → T ∈ S → 1 / √3 ∈ S → g (1 / √3) ≤ g T := by
+  obtain ⟨h1, h2, -, -, h5⟩ := h.solution ha hab hn hP hκ hD hint r hr
+  have hW := wallStrength_pos ha hab hκ hint
+  have hle : ∫ s in a..r, κ s * s ^ (-(2 / n) - 1) ≤ wallStrength a b n κ := by
+    refine intervalIntegral.integral_mono_interval le_rfl hr.1 hr.2 ?_ hint
+    refine (ae_restrict_iff' measurableSet_Ioc).mpr (Filter.Eventually.of_forall fun s hs => ?_)
+    exact mul_nonneg (hκ s (Ioc_subset_Icc_self hs)).le
+      (Real.rpow_nonneg (ha.le.trans hs.1.le) _)
+  have hsr : σr r ≤ 0 := by
+    have : P / wallStrength a b n κ * ∫ s in a..r, κ s * s ^ (-(2 / n) - 1) ≤
+        P / wallStrength a b n κ * wallStrength a b n κ :=
+      mul_le_mul_of_nonneg_left hle (by positivity)
+    rw [div_mul_cancel₀ _ hW.ne'] at this
+    linarith
+  obtain ⟨-, h7, h8⟩ := cylinder_triaxiality h2
+  rw [← h1] at h7 h8
+  rw [← hT] at h7
+  have hT1 : T ≤ 1 / √3 := by
+    have : σr r / vonMises (σr r) (σt r) (σz r) ≤ 0 :=
+      div_nonpos_of_nonpos_of_nonneg hsr (Real.sqrt_nonneg _)
+    linarith
+  exact ⟨hsr, h2, by rw [h1]; linarith, h7, hT1, by rw [h8, h7]; ring,
+    fun S g hg hTS h0 => hg hTS h0 hT1⟩
+
+/-- **C4c (the published factors fall with the triaxiality).** As functions of a positive
+triaxiality `T`, with the largest principal stress over the von Mises stress `T + 1/√3` as in `C4b`,
+none of the factors of Appendix A rises: that of Spindler for `p + 3q/2 ≥ 0`, which is that of Rice
+and Tracey for `p = 0` and `q = 1`, that of Cocks and Ashby, the two of Manjoine, that of Wen and Tu
+and that of Kim et al. Here `k > 0` is `(n − 1/2)/(n + 1/2)`. -/
+theorem published_factors_antitone {p q k : ℝ} (hpq : 0 ≤ p + 3 * q / 2) (hk : 0 < k) :
+    AntitoneOn (fun T => spindler p q (T + 1 / √3) T 1) (Ioi 0) ∧
+      AntitoneOn (fun T => Real.sinh (2 * k / 3) / Real.sinh (2 * k * T)) (Ioi 0) ∧
+      AntitoneOn (fun T : ℝ => 1 / (3 * T)) (Ioi 0) ∧
+      AntitoneOn (fun T : ℝ => (2 : ℝ) ^ (1 - 3 * T)) (Ioi 0) ∧
+      AntitoneOn (fun T => Real.exp (2 * k / 3 - 2 * k * T)) (Ioi 0) ∧
+      AntitoneOn (fun T => 1.609 * Real.exp (-(3 / 2 * T)) + 0.162) (Ioi 0) := by
+  refine ⟨fun T _ S _ hTS => ?_, fun T hT S _ hTS => ?_, fun T hT S _ hTS => ?_,
+    fun T _ S _ hTS => ?_, fun T _ S _ hTS => ?_, fun T _ S _ hTS => ?_⟩
+  · refine Real.exp_le_exp.mpr ?_
+    simp only [div_one, mul_one]
+    nlinarith [mul_le_mul_of_nonneg_left hTS hpq]
+  · have hT0 : 0 < T := hT
+    refine div_le_div_of_nonneg_left (Real.sinh_nonneg_iff.mpr (by positivity))
+      (Real.sinh_pos_iff.mpr (by positivity)) (Real.sinh_le_sinh.mpr ?_)
+    exact mul_le_mul_of_nonneg_left hTS (by positivity)
+  · have hT0 : 0 < T := hT
+    exact one_div_le_one_div_of_le (by positivity) (by linarith)
+  · exact Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+  · refine Real.exp_le_exp.mpr ?_
+    nlinarith [mul_le_mul_of_nonneg_left hTS hk.le]
+  · have := Real.exp_le_exp.mpr (show -(3 / 2 * S) ≤ -(3 / 2 * T) by linarith)
+    simp only
+    linarith
+
 /-- **C7a (the stress ratio within a layer).** In the steady state let the strength not fall from
 the radius `r` to the surface. Then
 
     σr(r)/σe(r) ≤ −(n/√3)·(1 − (r/b)^(2/n)),
 
-with equality if the strength is uniform from `r` to the surface. -/
+with equality if the strength is uniform from `r` to the surface, and with `<` if `r` is inside the
+wall and the strength is greater everywhere from `r` to the surface. -/
 theorem IsSteadyTube.layer_ratio_le (ha : 0 < a) (hab : a < b) (hn : 0 < n) (hP : 0 < P)
     (hκ : ∀ r ∈ Icc a b, 0 < κ r) (hD : D.Countable)
     (hint : IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) volume a b)
@@ -170,7 +282,9 @@ theorem IsSteadyTube.layer_ratio_le (ha : 0 < a) (hab : a < b) (hn : 0 < n) (hP 
     ((∀ s ∈ Icc r b, κ r ≤ κ s) →
         σr r / vonMises (σr r) (σt r) (σz r) ≤ -(n / √3) * (1 - (r / b) ^ (2 / n))) ∧
       ((∀ s ∈ Icc r b, κ s = κ r) →
-        σr r / vonMises (σr r) (σt r) (σz r) = -(n / √3) * (1 - (r / b) ^ (2 / n))) := by
+        σr r / vonMises (σr r) (σt r) (σz r) = -(n / √3) * (1 - (r / b) ^ (2 / n))) ∧
+      (r < b → (∀ s ∈ Ioo r b, κ r < κ s) →
+        σr r / vonMises (σr r) (σt r) (σz r) < -(n / √3) * (1 - (r / b) ^ (2 / n))) := by
   have h3 : 0 < √(3 : ℝ) := Real.sqrt_pos.mpr (by norm_num)
   have hsq : √(3 : ℝ) ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   have hr0 : 0 < r := ha.trans_le hr.1
@@ -208,16 +322,17 @@ theorem IsSteadyTube.layer_ratio_le (ha : 0 < a) (hab : a < b) (hn : 0 < n) (hP 
       field_simp
     rw [this]
     field_simp
-  constructor
+  have iC : IntervalIntegrable (fun s => κ r * s ^ (-(2 / n) - 1)) volume r b := by
+    refine ContinuousOn.intervalIntegrable fun s hs => ?_
+    rw [uIcc_of_le hr.2] at hs
+    exact (continuousAt_const.mul (Real.continuousAt_rpow_const _ _
+      (Or.inl (hr0.trans_le hs.1).ne'))).continuousWithinAt
+  refine ⟨?_, ?_, ?_⟩
   · intro hup
     have hle : κ r * (n / 2 * (r ^ (-(2 / n)) - b ^ (-(2 / n)))) ≤ J := by
       rw [← hplain]
-      refine intervalIntegral.integral_mono_on hr.2 ?_ iR fun s hs =>
+      exact intervalIntegral.integral_mono_on hr.2 iC iR fun s hs =>
         mul_le_mul_of_nonneg_right (hup s hs) (Real.rpow_nonneg (hr0.le.trans hs.1) _)
-      refine ContinuousOn.intervalIntegrable fun s hs => ?_
-      rw [uIcc_of_le hr.2] at hs
-      exact (continuousAt_const.mul (Real.continuousAt_rpow_const _ _
-        (Or.inl (hr0.trans_le hs.1).ne'))).continuousWithinAt
     rw [hratio, ← hval]
     exact mul_le_mul_of_nonpos_left (div_le_div_of_nonneg_right hle (by positivity))
       (neg_nonpos.mpr (by positivity))
@@ -228,6 +343,16 @@ theorem IsSteadyTube.layer_ratio_le (ha : 0 < a) (hab : a < b) (hn : 0 < n) (hP 
       rw [uIcc_of_le hr.2] at hs
       simp only [heq s hs]
     rw [hratio, hJ', hval]
+  · intro hrb hup
+    have hlt : κ r * (n / 2 * (r ^ (-(2 / n)) - b ^ (-(2 / n)))) < J := by
+      rw [← hplain, ← sub_pos, hJ, ← intervalIntegral.integral_sub iR iC]
+      refine intervalIntegral.intervalIntegral_pos_of_pos_on (iR.sub iC) (fun s hs => ?_) hrb
+      have := mul_lt_mul_of_pos_right (hup s hs)
+        (Real.rpow_pos_of_pos (hr0.trans hs.1) (-(2 / n) - 1))
+      linarith
+    rw [hratio, ← hval]
+    exact mul_lt_mul_of_neg_left (div_lt_div_of_pos_right hlt (by positivity))
+      (neg_neg_of_pos (by positivity))
 
 /-- The rate of creep damage at the outer surface: the equivalent creep rate over the uniaxial
 ductility `d` times a factor `G` of the triaxiality and of the largest principal stress ratio. -/
