@@ -48,6 +48,7 @@ SLICES = 400
 SAME_STRAIN = 0.03  # % creep strain: tests this close were interrupted at the same target
 POISSON = 0.3  # assumed
 LAYER_RINGS, CORE_RINGS = 40, 20
+STRONGER = 1.2  # a tensile curve with which the bar flows about as little as the least of the tests
 PROOF_RATIO = tests.PROOF_STRESS_LAYER / tests.PROOF_STRESS_AS_RECEIVED
 SPINDLER = {
     "ductility depends on rate": type_316h.MULTIAXIAL_DUCTILITY_RATE_DEPENDENT,
@@ -211,13 +212,16 @@ SHOWN = (240.0, 2.0)
 def carburised_in_service() -> dict:
     """A layer that hardens while the section is under load, against a specimen carburised
     first and loaded after. Loaded while alike, the layer starts at the mean stress and gains
-    stress as it hardens, so by statement D1 its creep strain is below the specimen's."""
-    share = tests.layer_share(tests.CONDITIONS[0].carburised_depth)
-    shares = np.array([1.0 - share, share])
+    stress as it hardens, so by statement D1 its creep strain is below the specimen's. The
+    layers are the two of the High Mn cast."""
     moduli = np.full(2, tests.MODULUS_AS_RECEIVED)
     rows = []
     curves = {}
-    for load, strength in itertools.product((100.0, 240.0), (1.75, 2.0, 2.27)):
+    for condition, load, strength in itertools.product(
+        tests.CONDITIONS, (100.0, 240.0), (1.75, 2.0, 2.27)
+    ):
+        share = tests.layer_share(condition.carburised_depth)
+        shares = np.array([1.0 - share, share])
         final = BULK_COEFFICIENT * np.array([1.0, strength**-N])
         steady = norton_steady(load, shares, final, N)
         bound = (steady[1] - load) / moduli[1]
@@ -236,7 +240,7 @@ def carburised_in_service() -> dict:
             gained = history.total_strain - history.total_strain[0]
             lag = gained - history.creep_strain[1]
             lags[label] = {"largest": float(lag.max()), "least": float(lag.min())}
-            if (load, strength) == SHOWN:
+            if (condition, load, strength) == (tests.CONDITIONS[0], *SHOWN):
                 # one case kept as a curve for the figure: about eighty points of it
                 kept = np.unique(np.linspace(0, len(gained) - 1, 80).round().astype(int))
                 curves[label] = {
@@ -245,6 +249,7 @@ def carburised_in_service() -> dict:
                 }
         rows.append(
             {
+                "layer_share": share,
                 "load": load,
                 "strength_ratio": strength,
                 "layer_steady_stress": float(steady[1]),
@@ -252,8 +257,9 @@ def carburised_in_service() -> dict:
                 "lag": lags,
             }
         )
-    shown = {"load": SHOWN[0], "strength_ratio": SHOWN[1], "curves": curves}
-    return {"layer_share": share, "rows": rows, "shown": shown}
+    share = tests.layer_share(tests.CONDITIONS[0].carburised_depth)
+    shown = {"layer_share": share, "load": SHOWN[0], "strength_ratio": SHOWN[1], "curves": curves}
+    return {"rows": rows, "shown": shown}
 
 
 def _sideways(history, load: float, steady: np.ndarray) -> dict:
@@ -303,12 +309,14 @@ def _sideways(history, load: float, steady: np.ndarray) -> dict:
 def sideways_stress() -> dict:
     """Radial and hoop stress in the round test bar, which bars in parallel leave out. The
     published layers on the 7 mm bar, graded by hardness, held at one load until the specimen
-    has crept `dwell_strain`. Four ways to the start of the dwell: loaded elastically; loaded
+    has crept `dwell_strain`. The ways to the start of the dwell: loaded elastically; loaded
     plastically with a tensile strength that follows hardness, or that reaches the published
     ratio of proof stresses at the surface; and loaded while alike, the layer hardening
     after. In plastic loading every ring flows by the rule of von Mises. The core follows the
     tensile curve of the bulk, and a harder ring carries its tensile strength times the stress
-    of that curve at the same plastic strain."""
+    of that curve at the same plastic strain. With the curve as published the bar flows by more
+    than one per cent. Some of the published tests flowed by a few tenths of a per cent, so
+    both plastic cases are solved again with every stress of the curve `STRONGER` times as high."""
     load, dwell_strain, hardening_strain = 240.0, 0.015, 1e-3
     radius = 0.5 * tests.SPECIMEN_DIAMETER
     modulus = tests.MODULUS_AS_RECEIVED
@@ -329,14 +337,19 @@ def sideways_stress() -> dict:
             return _sideways(history, load, steady)
 
         cases["loaded elastically"] = solve(final)
-        for name, surface in (
-            ("loaded plastically, tensile strength as hardness", condition.hardness_ratio),
-            ("loaded plastically, published proof stresses", PROOF_RATIO),
+        for (name, surface), raised in itertools.product(
+            (
+                ("loaded plastically, tensile strength as hardness", condition.hardness_ratio),
+                ("loaded plastically, published proof stresses", PROOF_RATIO),
+            ),
+            (1.0, STRONGER),
         ):
+            if raised > 1.0:
+                name += ", stronger curve"
             tensile = 1.0 + (surface - 1.0) / (condition.hardness_ratio - 1.0) * (ratios - 1.0)
             curve = earlier.BULK_TENSILE
             plastic = load_round_bar(
-                edges, modulus, POISSON, curve.strength * tensile, curve.exponent, load
+                edges, modulus, POISSON, raised * curve.strength * tensile, curve.exponent, load
             )
             cases[name] = solve(final, plastic)
             cases[name]["surface_plastic_strain"] = -float(plastic[-1].sum())
@@ -362,6 +375,13 @@ def sideways_stress() -> dict:
         "poisson": POISSON,
         "dwell_strain": dwell_strain,
         "hardening_strain": hardening_strain,
+        "stronger_curve": STRONGER,
+        "published_loading_strain": [
+            test.loading_plastic_strain
+            for condition in tests.SECTIONED
+            for test in condition.tests
+            if test.stress == load
+        ],
         "thin_layer_ratio": -(1.0 - 2.0 * POISSON) / (2.0 - POISSON),
         "rows": rows,
     }

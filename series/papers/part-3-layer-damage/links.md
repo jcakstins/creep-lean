@@ -34,13 +34,15 @@ confirms them apart from Lean, and what stands behind everything else.
 |  | Creep damage is the creep strain rate over the ductility, integrated over the dwell (Section 2) | definition: ductility exhaustion, Ainsworth (2006) |
 |  | The uniform layer with the mean creep strength has the same steady creep rate (Sections 1 and 4) | Lean: `uniform_layer_in_section`, `graded_section_against_uniform`; computer algebra: `damage.py: with the uniform layer of mean strength r is the same` |
 |  | The final steady-state stress of the layer is rho P / (1 + phi (rho - 1)) (Section 3) | Lean: `hardening_layer_lag`; computer algebra: `damage.py: the finished layer creeps at the rate of the bulk at rho P / (1 + phi (rho - 1))` |
-|  | The stress of a layer that was hard before loading falls and tends to its steady state (Section 3) | Lean: `twoBar_bounds`, `twoBar_tendsto`; test: `test_damage.py: test_a_layer_hard_before_loading_leads_the_specimen` |
+|  | A slice that hardens later than the face leads the section until it hardens (Section 6) | Lean: `bars_creepStrain_eq`; test: `test_damage.py: test_a_slice_that_hardens_later_leads_until_then` |
+|  | Once both layers are steady, the layer that was hard before loading has crept more by (sigma_S(0) - P) / E (Section 3) | computer algebra: `damage.py: with both layers at the final steady state, c_S - c_L = (sigma_S(0) - P) / E` |
+|  | The stress of a layer that was hard before loading and starts above its steady-state stress falls and tends to it (Section 3) | Lean: `twoBar_bounds`, `twoBar_tendsto`; test: `test_damage.py: test_a_layer_hard_before_loading_leads_the_specimen` |
 |  | The start over-strains and the start stresses of layers carburised before loading (Section 3) | known: Part II, its cases, from published tensile data; read from its results.json |
-|  | The size of the lag at 240 and 100 MPa for the published layers (Section 3) | study: `carburised_in_service` |
+|  | The size of the lag at 240 and 100 MPa for the two published layers of the High Mn cast (Section 3) | study: `carburised_in_service` |
 |  | Creep strength is proportional to hardness (Section 4) | assumption: no direct support; stated with the claim that rests on it |
 |  | The stress exponent of the ductility (Section 4) | data: Spindler (2006), fitted to another cast |
 |  | How much a uniform layer misstates stress and damage rate at the surface (Section 4) | study: `uniform_layer_damage` |
-|  | The radial and hoop stresses in the published layers fade in the dwell, and are lower after plastic loading (Section 2) | computer algebra: `round_bar.py: creep strain = bars-in-parallel value + nu (s_r + s_t)/E`; study: `sideways_stress` |
+|  | The radial and hoop stresses in the published layers fade in the dwell, and are lower after a loading in which the bar flows by more than one per cent (Section 2) | computer algebra: `round_bar.py: creep strain = bars-in-parallel value + nu (s_r + s_t)/E`; study: `sideways_stress` |
 |  | Crack depth against creep strain and creep rate (Section 5, Appendix A) | study: `cracking_against_strain` |
 |  | The fitted ductility of another cast against the tests (Appendix A) | study: `stress_modified_ductility` |
 

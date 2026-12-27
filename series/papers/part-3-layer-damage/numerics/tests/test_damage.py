@@ -134,6 +134,23 @@ def test_a_layer_that_hardens_and_softens_again_stays_within_the_bounds() -> Non
     assert lag.max() <= (final - STRESS) / moduli[1] * (1.0 + 1e-6)
 
 
+def test_a_slice_that_hardens_later_leads_until_then() -> None:
+    """A layer that hardens from the face inwards: the inner half stays soft for a time. It then
+    sheds stress as the bulk does, so its creep strain exceeds what the section has gained."""
+    shares, moduli = np.array([0.9, 0.05, 0.05]), np.full(3, 150e3)
+    waits = 1e5
+
+    def coefficients(hours: float) -> np.ndarray:
+        inner = 2.0 if hours > waits else 1.0
+        return steel.BULK_CREEP_COEFFICIENT * np.array([1.0, inner**-N, 2.0**-N])
+
+    history = harden_under_load(STRESS, shares, moduli, N, coefficients, 6e5)
+    lead = history.creep_strain[1:] - (history.total_strain - history.total_strain[0])
+    soft = (history.hours > 0.0) & (history.hours < waits)
+    assert np.all(lead[0, soft] > 0.0) and lead[0].max() > 1e-6
+    assert lead[0, -1] < 0.0 and np.all(lead[1] <= 1e-12)
+
+
 def test_a_layer_hard_before_loading_leads_the_specimen() -> None:
     """Statement S3: the excess rises to the start over-strain of the layer."""
     shares, moduli = np.array([0.9, 0.1]), np.array([150e3, 150e3])

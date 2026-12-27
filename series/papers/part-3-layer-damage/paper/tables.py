@@ -85,7 +85,7 @@ def uniform(results: dict):
     ]
     return _table(
         rows,
-        "Stress and damage rate at the surface of the graded layer in the steady state, as "
+        "Stress and damage rate at the surface of the graded layer, both in the steady state, as "
         "ratios to those of the uniform layer with the mean creep strength, if creep "
         "strength is proportional to hardness. The ranges are over three assumed shapes of "
         "the hardness profile between the published peak and the published depth. The "
@@ -102,6 +102,7 @@ def service(results: dict):
         assert len(reached) == 1, "the three rates of hardening give one lag"
         rows.append(
             {
+                "Share of the layer (%)": f"{100 * row['layer_share']:.1f}",
                 "Mean stress (MPa)": f"{row['load']:.0f}",
                 "Strength ratio of the layer": sig(row["strength_ratio"], 3),
                 "Final stress of the layer (MPa)": f"{row['layer_steady_stress']:.0f}",
@@ -112,9 +113,9 @@ def service(results: dict):
     return _table(
         rows,
         "A layer that hardens under load: the amount by which its creep strain ends below "
-        "that of the specimen, for three rates of hardening. The layer has the share of the "
-        "heavier High Mn treatment and "
-        "both parts have the modulus of the cast as received.",
+        "that of the specimen, for three rates of hardening. The layers have the shares of the "
+        "two treatments of the High Mn cast, and layer and bulk have the modulus of the cast as "
+        "received.",
         "tbl:service",
     )
 

@@ -36,22 +36,23 @@ def section(paper: Context) -> list:
             "**What is claimed.** Two results that were not found in the sources read.",
         ),
         steps(
-            "*A layer that forms under load* lags the section in creep strain, never leads "
-            "it, and by at most the elastic strain of the stress it gains "
-            f"({n.name('service')}, @sec:service). At "
-            "one strain of the section, the layer of a specimen carburised before "
-            "loading has crept more than a layer formed under the same load, if it starts "
-            "above its steady-state stress. The difference is at most the elastic strain of "
+            "*A layer that forms under load*, in a section that was loaded while all of it was "
+            "alike, lags the section in creep strain, never leads it, and by at most the "
+            f"elastic strain of the stress it gains ({n.name('service')}, @sec:service). Take "
+            "the same finished layer in an equal section under the same load, but carburised "
+            "before loading. If it starts above its steady-state stress, it has crept more at "
+            "one strain of the section. The difference is at most the elastic strain of "
             f"the stress by which it starts above the mean stress: {span(f.more)} % strain "
             "in the cases computed. *Evidence:* the bounds are proved "
-            "in Lean for a uniform layer that hardens on any course; the sizes are computed "
-            "from published tensile data.",
+            "in Lean for layer and bulk of one modulus and a layer that is uniform through its "
+            "depth, whose strength takes any course between that of the bulk and its final "
+            "value; the sizes are computed from published tensile data.",
             "*A uniform layer with the area mean of the creep strength* gives the right "
-            "steady creep rate but understates the stress at the surface by a factor of "
-            f"{span(f.surface_stress_factors)} and, for a published ductility that falls "
-            f"with stress, the damage rate there by {span(f.surface_factors)} "
-            f"({n.name('stress-modified')}, @sec:uniform), if creep strength is "
-            "proportional to hardness. That is an assumption without direct support. "
+            "steady creep rate but in the steady state understates the stress at the surface "
+            f"of the four published layers by a factor of {span(f.surface_stress_factors)} and, "
+            "for a published ductility that falls with stress, the damage rate there by "
+            f"{span(f.surface_factors)} ({n.name('stress-modified')}, @sec:uniform), if creep "
+            "strength is proportional to hardness. That is an assumption without direct support. "
             "*Evidence:* the ratio is proved in Lean; the sizes are computed from assumed "
             "profile shapes. That the uniform layer is a simplification is known; the "
             "claim is the size.",

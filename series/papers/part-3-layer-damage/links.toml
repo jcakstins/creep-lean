@@ -146,7 +146,18 @@ algebra = [
 ]
 
 [[claim]]
-what = "The stress of a layer that was hard before loading falls and tends to its steady state (Section 3)"
+what = "A slice that hardens later than the face leads the section until it hardens (Section 6)"
+lean = ["bars_creepStrain_eq"]
+test = ["test_damage.py: test_a_slice_that_hardens_later_leads_until_then"]
+
+[[claim]]
+what = "Once both layers are steady, the layer that was hard before loading has crept more by (sigma_S(0) - P) / E (Section 3)"
+algebra = [
+    "damage.py: with both layers at the final steady state, c_S - c_L = (sigma_S(0) - P) / E",
+]
+
+[[claim]]
+what = "The stress of a layer that was hard before loading and starts above its steady-state stress falls and tends to it (Section 3)"
 lean = ["twoBar_bounds", "twoBar_tendsto"]
 test = ["test_damage.py: test_a_layer_hard_before_loading_leads_the_specimen"]
 
@@ -155,7 +166,7 @@ what = "The start over-strains and the start stresses of layers carburised befor
 given = "known: Part II, its cases, from published tensile data; read from its results.json"
 
 [[claim]]
-what = "The size of the lag at 240 and 100 MPa for the published layers (Section 3)"
+what = "The size of the lag at 240 and 100 MPa for the two published layers of the High Mn cast (Section 3)"
 study = ["carburised_in_service"]
 
 [[claim]]
@@ -171,7 +182,7 @@ what = "How much a uniform layer misstates stress and damage rate at the surface
 study = ["uniform_layer_damage"]
 
 [[claim]]
-what = "The radial and hoop stresses in the published layers fade in the dwell, and are lower after plastic loading (Section 2)"
+what = "The radial and hoop stresses in the published layers fade in the dwell, and are lower after a loading in which the bar flows by more than one per cent (Section 2)"
 study = ["sideways_stress"]
 algebra = ["round_bar.py: creep strain = bars-in-parallel value + nu (s_r + s_t)/E"]
 

@@ -47,7 +47,7 @@ def lag(results: dict, precarburised: list[float], height: float = 0.4):
     (row,) = (
         r
         for r in results["carburised_in_service"]["rows"]
-        if (r["load"], r["strength_ratio"]) == (shown["load"], shown["strength_ratio"])
+        if all(r[key] == shown[key] for key in ("layer_share", "load", "strength_ratio"))
     )
     bound = 100.0 * row["lag_bound"]
     fig, ax = _figure(height)

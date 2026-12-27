@@ -42,13 +42,16 @@ class Facts:
     crack_depths: list[float]  # mean crack depths of the tests, µm
     carburised_depths: list[float]  # of the four treatments, µm
     deepest_through: list[float]  # % creep strain: least at which the deepest crack was through
-    lag_at_test_stress: list[float]  # % strain, layer hardened under 240 MPa
+    lag_at_test_stress: list[float]  # % strain, High Mn layers hardened under 240 MPa
     lag_at_low_stress: list[float]  # % strain, under 100 MPa
     precarburised: list[float]  # % strain, start over-strain of the layer in Part II's cases
     cases: int  # of Part II with a layer stronger than its weakest value
     weaker_cases: int  # of Part II with that weakest value; in all of them the layer sheds load
     more: list[float]  # % strain, (start stress of the layer - load) / E, where the layer sheds
     more_at_test_stress: list[float]  # the same at 240 MPa
+    more_when_steady: list[
+        float
+    ]  # % strain, the same where the layer starts below its steady stress
 
 
 def facts(paper: Context) -> Facts:
@@ -67,6 +70,7 @@ def facts(paper: Context) -> Facts:
         for row in cases
         if row["layer_sheds"]
     ]
+    gains = [row for row in cases if not row["layer_sheds"]]
     lags = [100 * r["lag_bound"] for r in service if r["load"] == 240.0]
     return Facts(
         tests=results["tests"],
@@ -103,4 +107,7 @@ def facts(paper: Context) -> Facts:
         weaker_cases=len(weaker),
         more=[strain for _, strain in more],
         more_at_test_stress=[strain for load, strain in more if load == 240.0],
+        more_when_steady=[
+            100 * (row["start_stresses"][1] - row["load"]) / results["modulus"] for row in gains
+        ],
     )

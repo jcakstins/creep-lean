@@ -30,10 +30,12 @@ def section(paper: Context) -> list:
             "layer. If creep strength is proportional to hardness, the steady-state stress",
             "at the surface of the published layers is",
             f"{span(f.surface_stress_factors, 3)} times what the uniform layer gives. With a",
-            "ductility that falls with stress as published for another cast, the damage",
+            "ductility that falls with stress as published for another cast, the steady damage",
             f"rate at the surface is {span(f.surface_factors)} times what it gives",
-            "(@tbl:uniform). That the uniform layer is a simplification is said publicly",
-            "[@hughes2019]; these sizes were not found in the sources read.",
+            "(@tbl:uniform). The ranges are over three assumed shapes of the hardness profile.",
+            "Before the steady state the factors are others: after elastic loading of slices with",
+            "one modulus all start at the same stress. That the uniform layer is a simplification",
+            "is said publicly [@hughes2019]; these sizes were not found in the sources read.",
         ),
         tb.equation(
             "sigma_i^* / sigma_U^* = kappa_i / overline(kappa), quad "
@@ -82,6 +84,6 @@ def section(paper: Context) -> list:
             "Spindler fitted to another cast at 570 to 700 °C [@spindler2006]. The rate "
             "exponent $n_1$ cancels between slices that creep at one rate. If the ductility "
             "does not depend on stress, $m_1 = 0$ and the uniform layer misstates the "
-            "stress at the surface but not the damage rate.",
+            "stress at the surface but not the steady damage rate.",
         ),
     ]

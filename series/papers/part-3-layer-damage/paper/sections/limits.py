@@ -33,10 +33,15 @@ def section(paper: Context) -> list:
             "[@chevalier2018]. Depth enters the claims through the share of the section that "
             "the layer takes, and the author regards the mechanism as mattering more than "
             "the depth.",
-            "**Conditions of the two claims,** stated with them: creep strength "
-            "proportional to hardness and an assumed profile shape (@sec:uniform); for "
-            f"{n.name('service')} a layer whose strength is the same through its depth at "
-            "each instant, and Norton creep with one exponent (@sec:service).",
+            "**Conditions of the two claims,** stated with them. For the uniform layer "
+            "(@sec:uniform): the steady state, Norton creep with one exponent, creep strength "
+            "proportional to hardness, an assumed profile shape, and the ductility of another "
+            f"cast. For {n.name('service')} (@sec:service): one modulus in layer and bulk, a "
+            "section loaded while all of it is alike, a layer whose strength is the same through "
+            "its depth at each instant and stays between that of the bulk and its final value, "
+            "and Norton creep with one exponent. If the layer hardens from the face inwards, a "
+            "slice that is still soft sheds stress as the bulk does and leads the section until "
+            "it hardens.",
             "**No cracks in the model.** A cracked slice still carries its load, and the "
             "stress ahead of a crack is not raised. The model is uniaxial; pressurised "
             "cylinders are the subject of Part IV.",

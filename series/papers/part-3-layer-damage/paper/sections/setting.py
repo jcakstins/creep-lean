@@ -22,17 +22,23 @@ def section(paper: Context) -> list:
     hoop = [-case["surface_hoop_lowest"] for case in cases]
     hoop_at_end = max(abs(case["surface_hoop_at_end"]) for case in cases)
     damage = [d["surface"] for case in cases for d in case["damage_over_uniaxial"].values()]
-    flowed = [
-        case
-        for row in study["rows"]
-        for name, case in row["cases"].items()
-        if "plastically" in name
-    ]
+    named = [item for row in study["rows"] for item in row["cases"].items()]
+    little = [case for name, case in named if "stronger curve" in name]
+    flowed = [case for name, case in named if "plastically" in name and case not in little]
+    elastic = [case for case in cases if case not in flowed and case not in little]
     tension = max(case["surface_hoop_highest"] for case in cases)
-    assert all(case["surface_hoop_highest"] < 2.0 for case in cases if case not in flowed)
-    assert max(-case["surface_hoop_lowest"] for case in flowed) < min(
-        -case["surface_hoop_lowest"] for case in cases if case not in flowed
-    )
+    assert all(case["surface_hoop_highest"] < 2.0 for case in elastic + little)
+    left = {
+        name: [-case["surface_hoop_lowest"] for case in group]
+        for name, group in (("elastic", elastic), ("much", flowed), ("little", little))
+    }
+    assert max(left["much"]) < min(left["little"]) < min(left["elastic"])
+    assert max(left["little"]) > max(left["elastic"])
+    flow = {
+        name: [100 * case["axis_plastic_strain"] for case in group]
+        for name, group in (("much", flowed), ("little", little))
+    }
+    published = study["published_loading_strain"]
     assert all(study["thin_layer_ratio"] <= case["hoop_over_axial_carried"] <= 0 for case in cases)
     assert hoop_at_end < 0.02 * study["load"]
     return [
@@ -123,15 +129,22 @@ def section(paper: Context) -> list:
             f"{100 * study['dwell_strain']:g} % creep strain, and leaves the damage counted",
             "at the surface with Spindler's multiaxial factor [@spindler2004] at",
             f"{span(damage, 3)} times the uniaxial count. The",
-            "compression is largest where the specimen is loaded elastically or the layer hardens",
-            "after loading. Where the specimen yields on loading, core and layer flow together by",
-            "the rule of von Mises, along the tensile curve of the bulk in [@cakstins2020] scaled",
-            "by the strength of each ring, and at most",
-            f"{upper(max(-case['surface_hoop_lowest'] for case in flowed))} MPa of compression is",
-            "left. Where the layer then sheds load in the dwell, the hoop stress at the surface",
-            "can",
-            f"turn to a tension of at most {upper(tension)} MPa. The",
             "finite-element analyses of [@cakstins2020] also found little effect on the ductility.",
             "This is not a finding.",
+        ),
+        text(
+            "How large the compression is depends on how much the specimen flows on loading. It is",
+            f"{span(left['elastic'])} MPa where the specimen is loaded elastically or the layer",
+            "hardens after loading. Where the specimen yields, core and layer flow together by the",
+            "rule of von Mises, here along the tensile curve of the bulk in [@cakstins2020] scaled",
+            f"by the strength of each ring. The bar then flows by {span(flow['much'])} % on",
+            f"loading, and at most {upper(max(left['much']))} MPa of compression is left. Some of",
+            f"the published tests at {study['load']:.0f} MPa flowed less: the range is",
+            f"{span(published)} %. With a tensile curve {study['stronger_curve']:g} times as high",
+            f"the bar flows by {span(flow['little'])} %, and the compression is",
+            f"{span(left['little'])} MPa, about as much as after elastic loading. Where the bar",
+            "has flowed by more than one per cent and the layer then sheds load in the dwell, the",
+            f"hoop stress at the surface can turn to a tension, here of at most {upper(tension)}",
+            "MPa.",
         ),
     ]

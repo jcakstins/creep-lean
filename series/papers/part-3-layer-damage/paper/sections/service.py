@@ -35,10 +35,12 @@ def section(paper: Context) -> list:
     return [
         "## A layer that forms under load {#sec:service}",
         text(
-            "**Finding.** A layer that hardens while the section is under load ends with",
+            "**Finding.** Let the section be loaded while all of it is alike, and the layer harden",
+            "after that under the held load. The layer then ends with",
             "less creep strain than the section, by at most the elastic strain of the stress",
             "that the layer gains. A layer that was hard before loading and starts above its",
-            "steady-state stress ends with more. Test specimens are carburised before loading,",
+            "steady-state stress ends with more. Both hold for layer and bulk of one modulus.",
+            "Test specimens are carburised before loading,",
             f"and in {len(f.more)} of the {f.cases} cases that Part II computes from the published",
             "tensile data of these tests the layer starts above its steady-state stress. Part II",
             f"has {f.weaker_cases} more, with a lower creep strength of the layer from another",
@@ -123,14 +125,17 @@ def section(paper: Context) -> list:
                 f"A layer of {sig(shown['strength_ratio'], 3)} times the creep strength of the "
                 f"bulk that hardens under a held {shown['load']:.0f} MPa, at three rates of "
                 "hardening (solver): its creep strain falls behind that of the specimen and "
-                "stops at the bound of @eq:lag. The band is the range of the start "
-                "over-strain of the layer of a specimen carburised before loading (Part II)."
+                "stops at the bound of @eq:lag. The layer takes "
+                f"{100 * shown['layer_share']:.1f} % of the section. The band is the range of "
+                f"the start over-strain of the layer in the {f.cases} cases of Part II named in "
+                "the text, of specimens carburised before loading, at 200 to 296 MPa."
             ),
             label="fig:lag",
         ),
         text(
             "**What it is worth.** The lag is proportional to the load, here",
-            f"{span(in_elastic_strains)} times the elastic strain $P \\/ E$ of the section:",
+            f"{span(in_elastic_strains)} times the elastic strain $P \\/ E$ of the section for",
+            "the two layers of the High Mn cast:",
             f"{span(f.lag_at_test_stress)} % strain at 240 MPa and",
             f"{span(f.lag_at_low_stress)} % at 100 MPa. For a specimen carburised before",
             "loading, Part II found the start over-strain of the layer,",
@@ -140,7 +145,10 @@ def section(paper: Context) -> list:
             f"right side of @eq:kinds is {span(f.more)} % strain, and",
             f"{span(f.more_at_test_stress)} % at 240 MPa. The test specimen is then the more",
             "severe of the two for the layer. In the other cases the layer starts below its",
-            "steady-state stress, and the sign of the difference is not fixed.",
+            "steady-state stress, and the sign of the difference is not fixed during the dwell.",
+            "Once both layers are steady it is that of $sigma_S (0) - P$, and the specimen",
+            f"carburised before loading has crept more there too, by {span(f.more_when_steady)} %",
+            "strain.",
         ),
         text(
             "The effect is bounded but not negligible at test stresses. A difference of",
