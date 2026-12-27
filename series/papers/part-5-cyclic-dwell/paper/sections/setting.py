@@ -69,16 +69,22 @@ def section(paper: Context) -> list:
         ),
         n.line(
             "return-map",
-            """Let a slice start a dwell at the stress $sigma_0$ and relax by $rho$ in it,
-            with the stress staying tensile. After unloading and reloading through the
-            strain range, the next dwell starts at $sigma_0^+$ of @eq:map. These are the
+            """Let a slice start a dwell at the stress $sigma_0$ and relax by $rho >= 0$ in
+            it. After unloading and reloading through the
+            strain range, the next dwell starts at $sigma_0^+$ of @eq:map. With elastic
+            follow-up the strain of the section grows in the dwell, and the unloading takes
+            that back too. Then @eq:map holds with $E$ times the inelastic strain of the
+            slice in the dwell in place of $rho$. For one material under strain control these
+            are the
             simple estimates of the start-of-dwell stress outside and inside shakedown
             [@bradfordnotes].""",
         ),
         n.line(
             "once",
-            """If each dwell starts where the last one ended, the stress drops of any number
-            of dwells add up to at most the first start-of-dwell stress. The creep strains
+            """Let the stress of a slice with $sigma_y >= R$ stay tensile in its dwells. The
+            slice does not yield on unloading, so each dwell starts where the last one ended,
+            and the stress drops of any number of dwells add up to at most the first
+            start-of-dwell stress. The creep strains
             under strain control are the drops over the modulus, so their total is at most
             one elastic strain. This is the known behaviour of an elastic cycle
             [@bradfordnotes].""",

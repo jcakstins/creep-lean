@@ -1,0 +1,327 @@
+# What stands behind the mathematics of this paper apart from the Lean statements of its numbered
+# results. The keys are explained in series/tools/links.py, which checks this file and writes links.md.
+
+[[result]]
+id = "return-map"
+what = "The next start-of-dwell stress, without and with elastic follow-up"
+test = [
+    "test_cyclic.py: test_unloading_and_reloading_of_a_perfectly_plastic_slice",
+    "test_cyclic.py: test_the_steady_start_of_dwell_stress_does_not_depend_on_the_follow_up",
+]
+
+[[result]]
+id = "once"
+what = "A slice that never yields in compression pays its creep strain once"
+test = ["test_cyclic.py: test_a_slice_that_never_yields_in_compression_pays_its_creep_strain_once"]
+study = ["transient"]
+
+[[result]]
+id = "identity"
+what = "The creep strain of a slice in a dwell with follow-up, and with yielding in the dwell"
+algebra = [
+    "cyclic.py: F1: c_1 = (Z - 1)(S0 - S)/Ebar + (a_1 - b_1)/E_1",
+    "cyclic.py: F2: the mean creep strain is Z (S0 - S)/Ebar",
+]
+test = [
+    "test_cyclic.py: test_creep_strain_of_a_slice_in_a_dwell_with_follow_up",
+    "test_cyclic.py: test_a_slice_at_its_yield_stress_also_yields_in_a_dwell_with_follow_up",
+    "test_cyclic.py: test_a_homogeneous_section_is_the_single_point_dwell",
+]
+study = ["follow_up"]
+
+[[result]]
+id = "excess"
+what = "How far a slice can run ahead of the section, in strain and as a share"
+algebra = ["cyclic.py: F3: c_1 less the mean is (a_1 - b_1)/E_1 - (S0 - S)/Ebar, with no Z"]
+test = [
+    "test_cyclic.py: test_creep_strain_of_a_slice_in_a_dwell_with_follow_up",
+    "test_cyclic.py: test_a_slice_at_its_yield_stress_also_yields_in_a_dwell_with_follow_up",
+]
+study = ["follow_up"]
+
+[[result]]
+id = "slice-rate"
+what = "Each slice has a follow-up factor of its own"
+algebra = [
+    "cyclic.py: F6: the stress rate is E_1 ((1 - 1/Z) fbar - f_1)",
+    "cyclic.py: F6a: with Z_1 = f_1/(f_1 - (1 - 1/Z) g) the stress rate is -E_1 f_1/Z_1",
+    "cyclic.py: F6a: Z_1 - 1 and Z_1 - Z have the signs of g and g - f_1 while the stress falls",
+]
+test = [
+    "test_cyclic.py: test_creep_strain_of_a_slice_in_a_dwell_with_follow_up",
+    "test_cyclic.py: test_a_slow_slice_gains_stress_in_a_dwell_with_follow_up",
+    "test_cyclic.py: test_the_cycle_of_the_section_agrees_with_the_slice_map_under_strain_control",
+]
+
+[[result]]
+id = "more"
+what = "When a hard slice has at least the creep strain of the bulk"
+algebra = [
+    "cyclic.py: H1a: (A/k)(q s)^n = A s^n for q = k^(1/n)",
+    "cyclic.py: H1a: at s = q s_B the gap s - q s_B opens at the rate (q E_B - E_L) A s_B^n",
+]
+test = [
+    "test_cyclic.py: test_layer_against_bulk_in_a_strain_controlled_dwell",
+    "test_cyclic.py: test_a_slice_that_is_stiffer_by_no_more_than_its_creep_strength_is_ahead",
+]
+study = ["one_dwell"]
+
+[[result]]
+id = "less"
+what = "When a hard slice has at most the creep strain of the bulk"
+test = ["test_cyclic.py: test_layer_against_bulk_in_a_strain_controlled_dwell"]
+study = ["one_dwell"]
+
+[[result]]
+id = "crossover"
+what = "When the creep rate of the slice overtakes the bulk's, and what follows for the creep strain"
+algebra = [
+    "cyclic.py: the closed form relaxes at -E A s^n",
+    "cyclic.py: crossover time: the slice's stress is k^(1/n) times the bulk's",
+    "cyclic.py: H4a: for s_L = w k^(1/n) s_B the numerator of t_r is s_B^(1-n) (w^(1-n) - 1)",
+    "cyclic.py: H4b: the creep strain grows at A s^n",
+    "cyclic.py: H4c: x^(-p) tends to zero",
+]
+test = [
+    "test_cyclic.py: test_the_crossover_time_is_where_the_creep_rates_meet",
+    "test_cyclic.py: test_the_creep_strain_crosses_after_the_creep_rate",
+]
+study = ["one_dwell"]
+
+[[result]]
+id = "scaled"
+what = "A slice harder by one factor in yield and in creep"
+algebra = ["cyclic.py: H3: h s(t/h) relaxes by the law A (s/h)^n from h s0"]
+test = ["test_cyclic.py: test_a_slice_harder_by_one_factor_follows_the_scaled_curve"]
+
+[[result]]
+id = "steady"
+what = "The start-of-dwell stress of every slice in the steady cycle"
+algebra = ["cyclic.py: K3d: min(sy, R - sy) = R/2 - |sy - R/2|"]
+test = [
+    "test_cyclic.py: test_the_start_of_dwell_stress_tends_to_the_steady_value",
+    "test_cyclic.py: test_the_steady_start_of_dwell_stress_does_not_depend_on_the_follow_up",
+    "test_cyclic.py: test_where_the_layer_is_ahead_of_the_bulk_in_the_steady_cycle",
+]
+study = ["cycle", "follow_up"]
+
+[[result]]
+id = "steady-cycle"
+what = "Creep strain is undone in compression in the steady cycle"
+algebra = [
+    "cyclic.py: K5a: the trial stress is rho beyond yield, and the mean stress is -(sy - R/2)",
+]
+test = [
+    "test_cyclic.py: test_creep_strain_is_undone_in_compression_in_the_steady_cycle",
+    "test_cyclic.py: test_the_start_of_dwell_stress_tends_to_the_steady_value",
+]
+study = ["cycle"]
+
+[[result]]
+id = "regions"
+what = "Where a slice of the layer is ahead of the bulk and where it is behind"
+test = ["test_cyclic.py: test_where_the_layer_is_ahead_of_the_bulk_in_the_steady_cycle"]
+study = ["map"]
+
+[[equation]]
+id = "eq:follow"
+what = "The follow-up strain of a section in series with an elastic structure"
+lean = ["followUp_of_series", "IsFollowUpBars"]
+algebra = ["cyclic.py: F0: eps - eps0 = (Z - 1)(S0 - S)/Ebar with Z = 1 + C a Ebar/L"]
+
+[[equation]]
+id = "eq:map"
+what = "The next start-of-dwell stress of a perfectly plastic slice"
+lean = [
+    "nextStart_of_plasticSteps",
+    "nextStart_of_followUp",
+    "nextStart_reset",
+    "nextStart_shift",
+]
+test = ["test_cyclic.py: test_unloading_and_reloading_of_a_perfectly_plastic_slice"]
+
+[[equation]]
+id = "eq:identity"
+what = "The creep strain of a slice in a dwell"
+lean = ["followUpBars_creepStrain_eq", "inelasticStrain_of_dwell"]
+algebra = ["cyclic.py: F1: c_1 = (Z - 1)(S0 - S)/Ebar + (a_1 - b_1)/E_1"]
+test = ["test_cyclic.py: test_creep_strain_of_a_slice_in_a_dwell_with_follow_up"]
+study = ["follow_up"]
+
+[[equation]]
+id = "eq:excess"
+what = "The creep strain of a slice less the mean creep strain of the section"
+lean = [
+    "followUpBars_excess",
+    "followUpBars_excess_le",
+    "inelasticStrain_of_dwell",
+]
+algebra = ["cyclic.py: F3: c_1 less the mean is (a_1 - b_1)/E_1 - (S0 - S)/Ebar, with no Z"]
+test = ["test_cyclic.py: test_creep_strain_of_a_slice_in_a_dwell_with_follow_up"]
+
+[[equation]]
+id = "eq:rate"
+what = "The stress rate of a slice in a dwell"
+lean = ["followUpBars_stress_hasDeriv", "meanRate"]
+algebra = ["cyclic.py: F6: the stress rate is E_1 ((1 - 1/Z) fbar - f_1)"]
+test = ["test_cyclic.py: test_creep_strain_of_a_slice_in_a_dwell_with_follow_up"]
+
+[[equation]]
+id = "eq:criterion"
+what = "The condition on the start stresses, the same as a stress ratio of k^(1/n)"
+lean = ["criterion_iff", "nortonSlice_creep_ge"]
+algebra = ["cyclic.py: H1a: (A/k)(q s)^n = A s^n for q = k^(1/n)"]
+
+[[equation]]
+id = "eq:crossover"
+what = "The time at which the creep rate of the slice overtakes the bulk's"
+lean = ["slice_crossover", "crossoverTime_pos_iff"]
+algebra = ["cyclic.py: crossover time: the slice's stress is k^(1/n) times the bulk's"]
+test = ["test_cyclic.py: test_the_crossover_time_is_where_the_creep_rates_meet"]
+
+[[equation]]
+id = "eq:linear"
+what = "The comparison of the creep rates, linear in time"
+lean = ["nortonSlice_rate_crossover"]
+algebra = [
+    "cyclic.py: the closed form relaxes at -E A s^n",
+    "cyclic.py: crossover time: the slice's stress is k^(1/n) times the bulk's",
+]
+
+[[equation]]
+id = "eq:steady"
+what = "The steady start-of-dwell stress"
+lean = [
+    "startStress_tendsto_steady",
+    "nortonStart_tendsto_steady",
+    "steadyStart_of_repeat",
+]
+test = [
+    "test_cyclic.py: test_the_start_of_dwell_stress_tends_to_the_steady_value",
+    "test_cyclic.py: test_the_steady_start_of_dwell_stress_does_not_depend_on_the_follow_up",
+]
+study = ["cycle"]
+
+[[equation]]
+id = "eq:hardening"
+what = "The hardening law of the one check outside perfect plasticity"
+given = "assumption: the law of Armstrong and Frederick, with two assumed constants"
+test = [
+    "test_cyclic.py: test_the_hardening_law_on_first_loading_and_in_the_stable_loop",
+    "test_cyclic.py: test_the_hardening_law_tends_to_perfect_plasticity_when_it_saturates_at_once",
+]
+study = ["hardening"]
+
+[[claim]]
+id = "own-relaxation"
+what = "At fixed strain the slices relax independently, each by the closed form of Norton relaxation"
+lean = ["followUpBars_isDwell_of_strainControl", "nortonRelax_isDwell"]
+algebra = ["cyclic.py: the closed form relaxes at -E A s^n"]
+
+[[claim]]
+id = "one-history"
+what = "A dwell has one stress history, so the closed form is the dwell"
+lean = ["dwell_unique"]
+
+[[claim]]
+id = "moduli"
+what = "Without its condition on the moduli the criterion fails"
+algebra = [
+    "cyclic.py: H1a: at s = q s_B the gap s - q s_B opens at the rate (q E_B - E_L) A s_B^n",
+]
+test = [
+    "test_cyclic.py: test_a_slice_that_is_stiffer_by_no_more_than_its_creep_strength_is_ahead",
+]
+
+[[claim]]
+id = "mean-stress"
+what = "In the steady cycle a slice with 2 sigma_y >= R >= sigma_y has the mean stress -(sigma_y - R/2)"
+lean = ["steadyCycle_plastic"]
+algebra = [
+    "cyclic.py: K5a: the trial stress is rho beyond yield, and the mean stress is -(sy - R/2)",
+]
+study = ["cycle"]
+
+[[claim]]
+id = "never-yields"
+what = "A slice with sigma_y >= R does not yield on unloading, and its starts fall to zero"
+lean = ["nextStart_of_hard", "startStress_tendsto_steady"]
+test = ["test_cyclic.py: test_a_slice_that_never_yields_in_compression_pays_its_creep_strain_once"]
+
+[[claim]]
+id = "strain-ranges"
+what = "The strain ranges of the cast at which the surface of the layer changes sides"
+lean = ["steadyCycle_regions"]
+test = ["test_cyclic.py: test_where_the_layer_is_ahead_of_the_bulk_in_the_steady_cycle"]
+study = ["steel"]
+
+[[claim]]
+id = "first-dwell"
+what = "The creep strain of the surface in its first dwell, and over all the cycles"
+lean = ["total_drop_le"]
+test = ["test_cyclic.py: test_a_slice_that_never_yields_in_compression_pays_its_creep_strain_once"]
+study = ["transient"]
+
+[[claim]]
+id = "worst-slice"
+what = "The slice with the most creep strain per cycle can lie below the surface"
+lean = ["steadyStart_le_half"]
+study = ["cycle", "map"]
+
+[[claim]]
+id = "strength-grading"
+what = "The creep strength of a slice rises in proportion to its yield stress"
+given = "assumption: only the end values, at the bulk and at the surface, are measured"
+
+[[code]]
+id = "cyclic.relax"
+what = "Norton relaxation at fixed strain"
+test = [
+    "test_cyclic.py: test_a_homogeneous_section_is_the_single_point_dwell",
+    "test_cyclic.py: test_the_cycle_of_the_section_agrees_with_the_slice_map_under_strain_control",
+]
+
+[[code]]
+id = "cyclic.steady_start"
+what = "The steady start-of-dwell stress, @eq:steady"
+test = ["test_cyclic.py: test_the_start_of_dwell_stress_tends_to_the_steady_value"]
+
+[[code]]
+id = "cyclic.steady_creep"
+what = "The creep strain per steady cycle"
+test = ["test_cyclic.py: test_where_the_layer_is_ahead_of_the_bulk_in_the_steady_cycle"]
+
+[[code]]
+id = "cyclic.rate_crossover_time"
+what = "The time at which the creep rates cross, @eq:crossover"
+test = ["test_cyclic.py: test_the_crossover_time_is_where_the_creep_rates_meet"]
+
+[[code]]
+id = "cyclic.cycle_slices"
+what = "The cycles of slices under strain control"
+test = [
+    "test_cyclic.py: test_the_start_of_dwell_stress_tends_to_the_steady_value",
+    "test_cyclic.py: test_the_cycle_of_the_section_agrees_with_the_slice_map_under_strain_control",
+]
+
+[[code]]
+id = "cyclic.stress_rates"
+what = "The stress rates of the slices, @eq:rate"
+test = ["test_cyclic.py: test_creep_strain_of_a_slice_in_a_dwell_with_follow_up"]
+
+[[code]]
+id = "cyclic.Section.dwell"
+what = "The dwell of a section with follow-up, in which slices also yield"
+test = [
+    "test_cyclic.py: test_creep_strain_of_a_slice_in_a_dwell_with_follow_up",
+    "test_cyclic.py: test_a_slice_at_its_yield_stress_also_yields_in_a_dwell_with_follow_up",
+    "test_cyclic.py: test_a_homogeneous_section_is_the_single_point_dwell",
+]
+
+[[code]]
+id = "cyclic.hardening_start"
+what = "The start-of-dwell stress with the hardening law, @eq:hardening"
+test = [
+    "test_cyclic.py: test_the_hardening_law_on_first_loading_and_in_the_stable_loop",
+    "test_cyclic.py: test_the_hardening_law_tends_to_perfect_plasticity_when_it_saturates_at_once",
+]

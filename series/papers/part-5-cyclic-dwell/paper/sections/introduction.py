@@ -32,11 +32,13 @@ def section(paper: Context) -> list:
             "in a dwell is the follow-up strain of the whole section plus the slice's own "
             f"elastic stress drop ({n.name('identity')}). A slice can exceed the mean creep "
             "strain of the section by at most its start-of-dwell elastic strain, for any "
-            f"follow-up factor and any creep laws ({n.name('excess')}). Each slice relaxes "
+            "follow-up factor and any creep laws that do not creep backwards in tension "
+            f"({n.name('excess')}). Each slice relaxes "
             f"with a follow-up factor of its own ({n.name('slice-rate')}).",
-            "*A criterion for one strain-controlled dwell.* A slice that creeps $k$ times "
-            "more slowly than the bulk has more creep strain than the bulk for every dwell "
-            "length if it starts at least $k^(1 \\/ n)$ times higher, and less for every "
+            "*A criterion for one strain-controlled dwell.* A slice with the modulus of the "
+            "bulk that creeps $k$ times more slowly has at least the creep strain of the bulk "
+            "for every dwell length if it starts at least $k^(1 \\/ n)$ times higher, and at "
+            "most that of the bulk for every "
             f"dwell length if it starts no higher (Propositions {n.number('more')} and "
             f"{n.number('less')}); $n$ is the creep exponent. "
             "Between the two its creep rate overtakes the bulk's at a time given in closed "
@@ -44,7 +46,8 @@ def section(paper: Context) -> list:
             "*A hard slice starts its dwells lower from cycle to cycle.* A slice whose yield "
             "stress exceeds half the elastic stress range is not returned to yield by the "
             "cycle. Creep moves its cycle down until its dwells start at the range less its "
-            f"yield stress ({n.name('steady')}). With the criterion this gives the strain "
+            f"yield stress, or at zero if that is negative ({n.name('steady')}). "
+            "With the criterion this gives the strain "
             "ranges and hardnesses at which the layer is ahead of the bulk or behind it "
             f"({n.name('regions')}, @fig:regions).",
         ),

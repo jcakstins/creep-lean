@@ -31,8 +31,10 @@ def section(paper: Context) -> list:
             "**Strain control for the cycle.** "
             f"Propositions {n.number('steady')} and {n.number('steady-cycle')} and "
             f"{n.name('regions')} are for "
-            "$Z = 1$. With follow-up the slices are coupled, and the cycle was only "
-            "computed. Load-controlled dwells are not treated.",
+            "$Z = 1$, except for the last sentence of "
+            f"{n.name('steady')}. With follow-up the slices are coupled. That their starts "
+            "settle, and how much they creep per cycle, was only computed. Load-controlled "
+            "dwells are not treated.",
             "**Secondary creep, one exponent.** Creep is Norton's law with one exponent for "
             "layer and bulk. Primary creep would speed the first relaxation.",
             "**Uniaxial, tensile dwell.** The slices carry one stress component, the strain "
@@ -40,6 +42,8 @@ def section(paper: Context) -> list:
             "multiaxial stress state, a dwell in compression, thermal stress, the residual "
             "stress that carburisation leaves, the oxide and cracks are left out.",
             "**The grading.** The creep strength of a slice is assumed to rise in proportion "
-            "to its yield stress. The proved results do not use this. The two figures do.",
+            "to its yield stress, up to the measured factor on the creep rate at the surface. "
+            "The proved results do not use this. The two figures, @tbl:followup and the "
+            "computed creep strains of the slices inside the layer do.",
         ),
     ]

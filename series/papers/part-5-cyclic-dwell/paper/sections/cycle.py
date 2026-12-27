@@ -22,7 +22,8 @@ def section(paper: Context) -> list:
     first = f.transient(3.0)
     strain = 100 * f.yield_strain()  # one bulk yield strain, in per cent
     layer_elastic = 100 * f.steel["layer_proof"] / f.steel["modulus"]
-    hard = f.results["hardening"]["rows"]
+    law = f.results["hardening"]
+    hard = law["rows"]
     return [
         "## The cycle {#sec:cycle}",
         text(
@@ -42,7 +43,10 @@ def section(paper: Context) -> list:
             slice with $2 sigma_y >= R$ does not rise from the second dwell on, and it tends
             to $max(R - sigma_y, 0)$. The steady start-of-dwell stress of any slice is
             @eq:steady. It is at most $R \\/ 2$, and equal to it only for
-            $sigma_y = R \\/ 2$.""",
+            $sigma_y = R \\/ 2$. With elastic follow-up, let $R$ be the elastic stress range of
+            the section on loading. If the start-of-dwell stress of a slice repeats from cycle
+            to cycle, with a positive inelastic strain in each dwell, it is
+            $min(sigma_y, R - sigma_y)$.""",
         ),
         proof(
             "A dwell never takes the stress below zero, because creep stops there. It takes at",
@@ -55,7 +59,9 @@ def section(paper: Context) -> list:
             "starts would fall without bound. A slice with $2 sigma_y <= R$ restarts at",
             "$sigma_y$ by the",
             "first line of @eq:map. The smaller of $sigma_y$ and $R - sigma_y$ is at most",
-            "half their sum, $R \\/ 2$, and equal to it only when the two are equal.",
+            "half their sum, $R \\/ 2$, and equal to it only when the two are equal. With",
+            "follow-up @eq:map holds with a $rho$ that is positive, so a start that repeats is",
+            "$sigma_y$ in its first line and cannot be $sigma_0 - rho$ in its second.",
         ),
         n.statement(
             "steady-cycle",
@@ -71,9 +77,11 @@ def section(paper: Context) -> list:
         text(
             "**What they say.** The cycle returns a slice to its yield stress only if the",
             "slice yields in both directions, which needs $2 sigma_y <= R$. A harder slice",
-            "keeps what the dwell took away. Its cycle moves down, dwell by dwell, until it",
-            "meets the compressive yield stress, and from then on it carries a compressive",
-            "mean stress of $sigma_y - R \\/ 2$. The assumption that significant cycling",
+            "keeps what the dwell took away. Its cycle moves down, dwell by dwell. If",
+            "$sigma_y <= R$ it meets the compressive yield stress in the end, and then carries",
+            "a compressive mean stress of $sigma_y - R \\/ 2$. A still harder slice does not",
+            "yield in compression. Its starts fall to zero, and its mean stress to $-R \\/ 2$.",
+            "The assumption that significant cycling",
             "removes the stresses of the layer [@chevalier2014b] therefore holds for a slice",
             "exactly when $2 sigma_y <= R$. By @eq:steady the start-of-dwell stress is",
             "highest, at $R \\/ 2$, in the slice with $sigma_y = R \\/ 2$, and falls on",
@@ -138,9 +146,11 @@ def section(paper: Context) -> list:
             "*The cost of the surface comes at the start.* The first dwell finds the "
             "surface slice at its yield stress. At a strain range of three it then has "
             f"{sig(first['first_creep_over_bulk'], 2)} times the creep strain of the bulk, "
-            f"{sig(first['first_creep'] * strain, 2)} % for this cast. Over 2000 cycles it "
-            f"accumulates {sig(first['creep_after_2000_cycles'] * strain, 2)} % in total, "
-            f"while the bulk accumulates {sig(0.3 * strain, 2)} % in every cycle. By the "
+            f"{sig(first['first_creep'] * strain, 2)} % for this cast. Over "
+            f"{f.results['transient']['cycles']} cycles it "
+            f"accumulates {sig(first['creep_after_all_cycles'] * strain, 2)} % in total, "
+            f"while the bulk accumulates {sig(first['bulk_creep_per_cycle'] * strain, 2)} % in "
+            "every cycle. By the "
             f"argument of {n.name('once')} the total before the slice first yields in "
             "compression is at most its first elastic strain, "
             f"{sig(layer_elastic, 2)} % here, which is about half the bounding creep "
@@ -166,19 +176,29 @@ def section(paper: Context) -> list:
             "in this model fatigue damage differs between layer and bulk only through "
             f"their endurance. By {n.name('steady-cycle')} a hard slice has no plastic "
             "strain in tension, and a compressive mean stress. A specimen with a layer of "
-            "area fraction $phi$ should then show a compressive mean stress of about "
-            "$phi (sigma_y - R \\/ 2)$ that builds up over the first dwells. Records of "
+            "area fraction $phi$ and a yield stress $sigma_y <= R$ should then show a "
+            "compressive mean stress of about $phi (sigma_y - R \\/ 2)$ that builds up over the "
+            "first dwells. Records of "
             "strain-controlled dwell tests on carburised specimens would test this.",
         ),
         text(
-            "**Two checks outside the theorems.** With a hardening law that yields",
-            "gradually in place of perfect plasticity, the start-of-dwell stress still",
+            "**A check outside the theorems.** The cycle was also computed with the hardening",
+            "law of Armstrong and Frederick in place of perfect plasticity. A slice with the",
+            "saturated strength $h$ first yields at $theta h$ with "
+            f"$theta = {law['first_yield']:g}$. From there its "
+            "back stress $alpha$ follows the plastic strain $epsilon^p$ by",
+        ),
+        tb.equation(
+            "d alpha = g ((1 - theta) h thin d epsilon^p - alpha thin abs(d epsilon^p))",
+            label="eq:hardening",
+        ),
+        text(
+            f"with $g = {law['rate']:g} \\/ epsilon_(y B)$, so that its strength saturates at $h$.",
+            "The constants $theta$ and $g$ are assumed. The start-of-dwell stress still",
             "peaks near $sigma_y = R \\/ 2$ and falls for harder slices, but the values",
             "differ: at a strain range of three the slices of strength 1.5 and 2.5 start at",
             f"{sig(hard[0]['start'][1], 2)} and {sig(hard[0]['start'][3], 2)} against",
             f"{sig(hard[0]['perfectly_plastic'][1], 2)} and",
-            f"{sig(hard[0]['perfectly_plastic'][3], 2)} (@fig:cycle, open squares). With",
-            "follow-up the hard slices start lower still and gain stress in the dwell",
-            "(@tbl:followup). Neither case is covered by a proof.",
+            f"{sig(hard[0]['perfectly_plastic'][3], 2)} (@fig:cycle, open squares).",
         ),
     ]

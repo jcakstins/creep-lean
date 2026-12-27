@@ -20,20 +20,21 @@ strain of slice $i$ in a dwell is
 The first term is the same for every slice. A layer that is loaded to a higher stress than the bulk
 therefore does not receive the follow-up strain of its own stress. It exceeds the mean creep strain of
 the section by at most its own elastic strain at the start of the dwell, $\sigma_i(0)/E_i$, whatever $Z$
-is. Each slice relaxes with a follow-up factor of its own.
+is, if no slice creeps backwards in tension. Each slice relaxes with a follow-up factor of its own.
 
 **Evidence.** Proved in Lean. The follow-up is derived from a structure in series.
 
 ### 2. A criterion for one strain-controlled dwell
 
-A slice that creeps $k$ times more slowly than the bulk, with the creep exponent $n$, has at least the
-creep strain of the bulk for every dwell length if
+A slice has the modulus of the bulk and creeps $k$ times more slowly, with the creep exponent $n$. It
+has at least the creep strain of the bulk for every dwell length if
 
 ```math
 \frac{\sigma_{0,\mathrm{slice}}}{\sigma_{0,\mathrm{bulk}}} \ge k^{1/n}
 ```
 
-It has at most that of the bulk if it starts no higher. Between the two the answer depends on the length
+The slice may also be stiffer than the bulk, by up to the factor $k^{1/n}$. It has at most the creep
+strain of the bulk if it starts no higher. Between the two the answer depends on the length
 of the dwell, and the time at which the creep rates cross has a closed form. An internal report of 2014
 states this balance in words.
 
@@ -63,9 +64,9 @@ layer:
 
 | Total strain range | Surface of the layer against the bulk |
 |---|---|
-| Up to 0.48 % | Less creep strain, for every dwell length |
+| Up to 0.48 % | No more creep strain, for every dwell length |
 | 0.48 to 0.53 % | Depends on the dwell length |
-| Above 0.53 % | More creep strain, for every dwell length |
+| Above 0.53 % | At least as much creep strain, for every dwell length |
 
 Below a strain range of 0.71 % the slice with the highest start-of-dwell stress lies under the surface.
 The first dwell is an exception. It finds the surface at its yield stress, and at a strain range of
@@ -80,21 +81,23 @@ three bulk yield strains the surface then has 5.8 times the creep strain of the 
   would change the strain ranges of result 4.
 - Creep strain, not damage. The layer is less ductile, so it can be ahead in damage while it is behind
   in creep strain.
-- Results 3 and 4 are for strain control. With follow-up the cycle was only computed.
+- Results 3 and 4 are for strain control. With follow-up it is proved only that a start-of-dwell stress
+  that repeats is the one above, for $\sigma_y \le R$ with $R$ taken on loading. The rest was computed.
 - R5 was not available. Any of this may already be known.
 
 ## In this folder
 
-This part has **36 numbered statements, all proved in Lean 4** (F0 to F9, H1 to H4c, K0 to K6). Each depends only on Lean's three
-standard axioms.
+This part has **44 numbered statements, all proved in Lean 4** (F0 to F9, H1 to H4e, K0 to K6). Each depends only on Lean's three
+standard axioms. Each statement with conditions is applied in Lean to a case that is written out in full.
 
 | Path | What it is |
 |---|---|
 | [`part-5-cyclic-dwell.pdf`](part-5-cyclic-dwell.pdf) | The paper |
-| `lean/` | Definitions, theorems and proofs: the Lean library `Part5`. `CyclicDwell`: a dwell with follow-up, a hard slice against the bulk, the rules of the cycle. `OneDwell`: where the follow-up comes from, and the comparison in one dwell completed. `PlasticCycle`: the cycle from the laws of plasticity, its steady state for creep, and where the layer is ahead or behind |
+| `lean/` | Definitions, theorems and proofs: the Lean library `Part5`. `CyclicDwell`: a dwell with follow-up, a hard slice against the bulk, the rules of the cycle. `OneDwell`: where the follow-up comes from, and the comparison in one dwell completed. `PlasticCycle`: the cycle from the laws of plasticity, its steady state for creep, and where the layer is ahead or behind. `Example`: the statements applied to written-out cases |
 | `numerics/` | The Python package `part5` in `src/`, its unit tests in `tests/`, and the computer algebra in `symbolic/` |
 | `paper/` | The text in `sections/`, the numerical study `study.py` with its `results.json`, and `paper.py`, which typesets the paper |
 | `statements.md` | Every numbered statement as Lean has it (generated) |
+| `links.toml`, `links.md` | What stands behind each result, equation, claim and module of the code: Lean, computer algebra, tests, study. `links.md` is generated |
 | `paper.toml` | Title, question and status |
 
 Commands are in the [README of the series](../../README.md).

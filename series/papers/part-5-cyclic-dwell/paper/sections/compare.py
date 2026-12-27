@@ -29,24 +29,34 @@ def section(paper: Context) -> list:
         tb.equation("(sigma_(0 L) / sigma_(0 B))^n >= k", label="eq:criterion"),
         n.statement(
             "more",
-            """If @eq:criterion holds, the creep rate of the slice is at least that of the
-            bulk at every instant, and so is its creep strain, for every dwell length. The
-            same holds for any two monotone creep laws $f_L$ and $f_B$ and a factor $q$ with
-            $f_B (s) <= f_L (q s)$ and $E_L f_L (q s) <= q E_B f_B (s)$ for tensile $s$, if
-            the slice starts at least $q$ times higher.""",
+            """Let the modulus $E_L$ of the slice be at most $k^(1 \\/ n)$ times the modulus
+            $E_B$ of the bulk, and let the bulk start in tension. If @eq:criterion holds, the
+            creep rate of the slice is at least that of the bulk at every instant, and so is
+            its creep strain, for every dwell length. The same holds for any two monotone
+            creep laws $f_L$ and $f_B$ and a factor $q$ with $f_B (0) = 0$ and, for
+            $s >= 0$, $f_B (s) <= f_L (q s)$ and $E_L f_L (q s) <= q E_B f_B (s)$, if the
+            slice starts at least $q$ times higher.""",
         ),
         proof(
             "Put $q = k^(1 \\/ n)$, the stress ratio at which the two creep rates are equal.",
             "The slice starts at or above $q sigma_(0 B)$. If its stress came down to",
-            "$q sigma_B$, the two would be creeping at the same rate, and $q sigma_B$ would",
-            "be falling $q$ times as fast as the stress of the slice. The slice therefore",
-            "stays at or above $q sigma_B$, and its creep rate is never below the bulk's.",
+            "$q sigma_B$, the two would be creeping at the same rate $f$. Then $q sigma_B$",
+            "would be falling at $q E_B f$, which is at least the rate $E_L f$ of the slice. The",
+            "slice therefore stays at or above $q sigma_B$, and its creep rate is never below",
+            "the bulk's.",
+        ),
+        text(
+            "The condition on the moduli holds for a slice with the modulus of the bulk and",
+            "$k >= 1$. It cannot be left out: with $k = 1$, equal starts and a higher modulus the",
+            "slice loses more stress for the same creep strain and has less creep strain than",
+            "the bulk, although @eq:criterion holds.",
         ),
         n.statement(
             "less",
-            """If the slice is at least as stiff as the bulk, creeps no faster at the same
-            tensile stress, and starts its dwell no higher, its creep strain is at most that
-            of the bulk for every dwell length.""",
+            """Let both creep laws be monotone and that of the bulk zero at zero stress, and
+            let the bulk start in tension. If the slice is at least as stiff as the bulk,
+            creeps no faster at the same tensile stress, and starts its dwell no higher, its
+            creep strain is at most that of the bulk for every dwell length.""",
         ),
         proof(
             "Suppose the slice were ahead in creep strain at some instant. It would then",
@@ -54,7 +64,8 @@ def section(paper: Context) -> list:
             "below the bulk's and its creep rate no higher. It cannot get ahead.",
         ),
         text(
-            "**Between the two.** A slice that starts between one and $k^(1 \\/ n)$ times",
+            "**Between the two.** Let the slice have the modulus of the bulk and creep more",
+            "slowly, $k > 1$. A slice that starts between one and $k^(1 \\/ n)$ times",
             "the bulk's stress creeps more slowly than the bulk at first. It also relaxes",
             "more slowly, so its stress falls behind less and less, and its creep rate",
             "overtakes the bulk's at the time",
@@ -116,9 +127,11 @@ def section(paper: Context) -> list:
         n.statement(
             "scaled",
             """Let the yield stress and the creep strength of a slice both be $h >= 1$ times
-            those of the bulk, and let both start a dwell at yield. Then the stress of the
-            slice at time $t$ is $h$ times that of the bulk at time $t \\/ h$, and its
-            creep strain is between one and $h$ times that of the bulk.""",
+            those of the bulk, so that it creeps at the rate $f_B (s \\/ h)$ with $f_B$
+            monotone and $f_B (0) = 0$. Let both have the same modulus and start a dwell at
+            yield. Then the stress of the slice at time $t$ is $h$ times that of the bulk at
+            time $t \\/ h$, and its creep strain is between one and $h$ times that of the
+            bulk.""",
         ),
         proof(
             "Substitute $h sigma (t \\/ h)$ into the relaxation equation of the slice. The",
@@ -133,7 +146,9 @@ def section(paper: Context) -> list:
             f"strength only {sig(f.strength_ratio, 3)} times the bulk's, while the proof",
             f"stress of the layer is {sig(f.surface_yield, 2)} times the bulk's",
             "[@eatonmckay2022]. A layer loaded to its yield stress is far above the",
-            "threshold of @eq:criterion, and @tbl:dwell shows what that costs: many times",
+            "threshold of @eq:criterion. The modulus of the layer may be up to",
+            f"{sig(f.strength_ratio, 3)} times the bulk's for {n.name('more')} to hold.",
+            "@tbl:dwell shows, for equal moduli, what that costs: many times",
             "the creep strain of the bulk in a short dwell, falling towards the ratio of the",
             "start stresses in a long one. The yield stress of the layer exceeds its creep",
             "strength by a wide margin, so what decides the outcome is the stress at which",

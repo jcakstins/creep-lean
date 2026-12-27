@@ -47,7 +47,7 @@ def follow_up(f: Facts):
         rows.append(
             {
                 "Follow-up factor": f"{row['follow_up']:.0f}",
-                "Strain range": f"{row['strain_range']:.0f}",
+                "Strain range on loading": f"{row['strain_range']:.0f}",
                 "Start-of-dwell stress, bulk to surface": ", ".join(
                     sig(v, 2) for v in row["start"]
                 ),
@@ -60,9 +60,12 @@ def follow_up(f: Facts):
         rows,
         "A graded layer of "
         f"{100 * study['layer_fraction']:.0f} % of the section on a bulk, after "
-        "100 cycles, without and with structural follow-up. Six slices with yield stresses "
+        f"{study['cycles']} cycles, without and with structural follow-up. The strain range is "
+        "that of the section from its lowest strain to the start of the dwell, in bulk yield "
+        "strains. Six slices with yield stresses "
         f"of {', '.join(sig(v, 2) for v in study['yields'])} times the bulk's. Stresses are "
-        "over the bulk yield stress.",
+        "over the bulk yield stress. In the first row the hardest slice is still falling "
+        "towards its steady start.",
         "tbl:followup",
     )
 

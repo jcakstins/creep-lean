@@ -6,8 +6,8 @@ the strain eps. The section's strain grows as its mean stress S = sum phi_i s_i 
 eps(t) - eps(0) = (Z - 1) (S0 - S) / Ebar, with Ebar = sum phi_i E_i. Two slices are enough
 to check the algebra. A slice in a strain-controlled dwell relaxes by Norton's law.
 
-Each step ends in an assertion that an expression simplifies to zero; nothing is evaluated in
-floating point.
+Each step ends in an assertion that an expression simplifies to zero, or is a limit; nothing is
+evaluated in floating point.
 
 Run from numerics/:   uv run python symbolic/cyclic.py
 """
@@ -68,6 +68,13 @@ step(
 #    stress is k^(1/n) times the bulk's.
 q = k ** (1 / n)
 step("H1a: (A/k)(q s)^n = A s^n for q = k^(1/n)", is_zero((A / k) * (q * sB) ** n - A * sB**n))
+# With s = q s_B the two stresses then change at the rates -q E_2 A s_B^n and -E_1 A s_B^n. The gap
+# between them opens when E_1 <= q E_2.
+gap_rate = -E1 * (A / k) * (q * sB) ** n + q * E2 * A * sB**n
+step(
+    "H1a: at s = q s_B the gap s - q s_B opens at the rate (q E_B - E_L) A s_B^n",
+    is_zero(gap_rate - (q * E2 - E1) * A * sB**n),
+)
 
 # 4. The crossover of creep rates. By step 2 the slice's stress to the power 1 - n is linear
 #    in time, and so is the bulk's. Write u for k^(1/n), so that k = u^n. The rates are equal
@@ -78,10 +85,13 @@ bulk_power = sB ** (1 - n) + (n - 1) * E * A * t
 crossover = (u ** (n - 1) * sL ** (1 - n) - sB ** (1 - n)) / ((n - 1) * E * A * (1 - 1 / u))
 difference = (layer_power - u ** (1 - n) * bulk_power).subs(t, crossover)
 step("crossover time: the slice's stress is k^(1/n) times the bulk's", is_zero(difference))
-values = {n: 9, u: sp.Rational(7, 5), sL: sp.Rational(13, 10), sB: 1, E: 1, A: 1}
+# H4a. Let the slice start at w times k^(1/n) times the bulk. As 1 - n < 0, the factor
+# w^(1-n) - 1 is positive exactly for w < 1.
+w = sp.symbols("w", positive=True)
+numerator = u ** (n - 1) * (w * u * sB) ** (1 - n) - sB ** (1 - n)
 step(
-    "the crossover time is positive when the slice starts below k^(1/n) times the bulk",
-    crossover.subs(values) > 0 and crossover.subs({**values, sL: 2}) < 0,
+    "H4a: for s_L = w k^(1/n) s_B the numerator of t_r is s_B^(1-n) (w^(1-n) - 1)",
+    is_zero(numerator - sB ** (1 - n) * (w ** (1 - n) - 1)),
 )
 
 # 5. F0. The section, of length L and area a, is in series with a structure of compliance C and

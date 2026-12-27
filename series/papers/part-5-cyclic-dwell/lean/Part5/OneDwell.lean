@@ -214,4 +214,48 @@ theorem nortonSlice_eventually_ahead {E A n k σ0L σ0B : ℝ} (hE : 0 < E) (hA 
   rw [sub_zero, sub_zero]
   exact div_lt_div_of_pos_right hstart hE
 
+/-- **H4d (the crossover for every solution).** With Norton's law a dwell has one stress history
+(statement `A1` of Part I), so `H4`, `H4b` and `H4c` hold for the slice and the bulk themselves. Let
+both relax for the time `T` at fixed strain with one modulus, `n > 1` and `k > 1`, from positive
+stresses. The creep rate of the slice is at least that of the bulk exactly from `t_r` on, and up to
+`t_r` its creep strain is below the bulk's. -/
+theorem slice_crossover {E A n k σ0L σ0B T : ℝ} {σL σB : ℝ → ℝ} (hE : 0 < E) (hA : 0 < A)
+    (hn : 1 < n) (hk : 1 < k) (hσB : 0 < σ0B) (hσL : 0 < σ0L)
+    (hL : IsDwell E (fun _ => 1) (norton (A / k) n) σ0L T σL)
+    (hB : IsDwell E (fun _ => 1) (norton A n) σ0B T σB) {t : ℝ} (ht : t ∈ Icc 0 T) :
+    (norton A n (σB t) ≤ norton (A / k) n (σL t) ↔
+      (k ^ ((n - 1) / n) * σ0L ^ (1 - n) - σ0B ^ (1 - n)) /
+        ((n - 1) * E * A * (1 - k ^ (-1 / n))) ≤ t) ∧
+      (0 < t → t ≤ (k ^ ((n - 1) / n) * σ0L ^ (1 - n) - σ0B ^ (1 - n)) /
+        ((n - 1) * E * A * (1 - k ^ (-1 / n))) → (σ0L - σL t) / E < (σ0B - σB t) / E) := by
+  have hAk : 0 < A / k := div_pos hA (by linarith)
+  have hn0 : 0 < n := by linarith
+  have eB : σB t = nortonRelax E A n 1 σ0B t :=
+    dwell_unique hE (fun _ _ => one_pos) (norton_properties hA.le hn0).1 hB
+      (nortonRelax_isDwell hE hA hn one_pos hσB) ht
+  have eL : σL t = nortonRelax E (A / k) n 1 σ0L t :=
+    dwell_unique hE (fun _ _ => one_pos) (norton_properties hAk.le hn0).1 hL
+      (nortonRelax_isDwell hE hAk hn one_pos hσL) ht
+  rw [eB, eL]
+  exact ⟨nortonSlice_rate_crossover hE hA hn hk hσB hσL ht.1,
+    fun h0 htr => nortonSlice_strain_behind hE hA hn hk hσB hσL h0 htr⟩
+
+/-- **H4e (every dwell that is long enough).** Under the conditions of `H4d`, if the slice starts
+above the bulk, there is a length `T₀` such that in every dwell of a length `T ≥ T₀` the slice ends
+with more creep strain than the bulk. -/
+theorem slice_ahead_in_long_dwell {E A n k σ0L σ0B : ℝ} (hE : 0 < E) (hA : 0 < A) (hn : 1 < n)
+    (hk : 0 < k) (hσB : 0 < σ0B) (hstart : σ0B < σ0L) :
+    ∃ T₀, ∀ T ≥ T₀, ∀ σL σB : ℝ → ℝ, IsDwell E (fun _ => 1) (norton (A / k) n) σ0L T σL →
+      IsDwell E (fun _ => 1) (norton A n) σ0B T σB → (σ0B - σB T) / E < (σ0L - σL T) / E := by
+  have hAk : 0 < A / k := div_pos hA hk
+  have hn0 : 0 < n := by linarith
+  obtain ⟨T₁, h⟩ := eventually_atTop.1 (nortonSlice_eventually_ahead hE hA hn hk hstart)
+  refine ⟨max T₁ 0, fun T hT σL σB hL hB => ?_⟩
+  have iT : T ∈ Icc 0 T := ⟨(le_max_right _ _).trans hT, le_rfl⟩
+  rw [dwell_unique hE (fun _ _ => one_pos) (norton_properties hA.le hn0).1 hB
+      (nortonRelax_isDwell hE hA hn one_pos hσB) iT,
+    dwell_unique hE (fun _ _ => one_pos) (norton_properties hAk.le hn0).1 hL
+      (nortonRelax_isDwell hE hAk hn one_pos (hσB.trans hstart)) iT]
+  exact h T ((le_max_left _ _).trans hT)
+
 end Part5

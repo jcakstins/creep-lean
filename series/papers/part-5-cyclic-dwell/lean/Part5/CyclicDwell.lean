@@ -16,10 +16,12 @@ that gives it an elastic follow-up factor `Zs`, and it is cycled with a tensile 
   elastic stress drops (`F3`), so by at most its own start-of-dwell elastic strain (`F5`), for
   any follow-up factor and any creep laws. Each slice relaxes with a follow-up factor of its
   own, which is below `Zs` when the slice creeps faster than the section and above it when it
-  creeps more slowly (`F6` to `F8`).
+  creeps more slowly (`F6` to `F8`). A slice that also yields in the dwell obeys the same
+  relations with its plastic strain added to its creep strain (`F1a`).
 * Part `H` compares a hard slice with the bulk in a strain-controlled dwell (`Z = 1`). If the
-  hard slice starts high enough it has more creep strain than the bulk for every dwell length
-  (`H1`); if it starts no higher than the bulk and creeps no faster, it has less (`H2`). A
+  hard slice starts high enough and is not too stiff, it has at least the creep strain of the
+  bulk for every dwell length (`H1`); if it starts no higher than the bulk and creeps no faster,
+  it has at most that of the bulk (`H2`). A
   slice whose yield stress and creep strength are both `h` times those of the bulk follows the
   bulk's relaxation curve with stress and time both scaled by `h` (`H3`). For Norton's law, a
   slice that starts between the two cases creeps more slowly than the bulk at first, and its
@@ -30,7 +32,7 @@ that gives it an elastic follow-up factor `Zs`, and it is cycled with a tensile 
   start-of-dwell stress falls from cycle to cycle towards the elastic stress range less the
   yield stress, or zero (`K2`, `K3`). A slice hard enough never to yield in compression has a
   total stress drop, over any number of dwells, of at most its first start-of-dwell stress
-  (`K4`).
+  (`K4`). A start-of-dwell stress that repeats is the same with follow-up as without (`K3e`).
 
 | Part | Content |
 |---|---|
@@ -131,6 +133,49 @@ theorem followUpBars_excess [Nonempty ι] (hE : ∀ i, 0 < E i) (hφ : ∀ i, 0 
   field_simp
   ring
 
+/-- **F1a (a dwell in which slices also yield).** Let slice `i` go from the stress `σ₀ᵢ` to `σᵢ` in
+a dwell and take the inelastic strain `dᵢ`, which is its creep strain and, if it yields, its
+plastic strain. All slices share the strain step `Δε`, the follow-up of the mean stress. Then `dᵢ`
+is what `F1` gives, its mean is what `F2` gives, and if no `dᵢ` is negative and every slice ends in
+tension, `dᵢ` exceeds the mean by at most `σ₀ᵢ/Eᵢ`, as in `F5`. -/
+theorem inelasticStrain_of_dwell [Nonempty ι] {σ₀ σ₁ d : ι → ℝ} {Δε : ℝ} (hE : ∀ i, 0 < E i)
+    (hφ : ∀ i, 0 < φ i) (hZ : 0 < Zs) (hcompat : ∀ i, σ₁ i / E i + d i = σ₀ i / E i + Δε)
+    (hfollow : Δε = (Zs - 1) * (∑ j, φ j * σ₀ j - ∑ j, φ j * σ₁ j) / ∑ j, φ j * E j) (i : ι) :
+    d i = (Zs - 1) * (∑ j, φ j * σ₀ j - ∑ j, φ j * σ₁ j) / (∑ j, φ j * E j)
+        + (σ₀ i - σ₁ i) / E i ∧
+      ∑ j, φ j * E j * d j = Zs * (∑ j, φ j * σ₀ j - ∑ j, φ j * σ₁ j) ∧
+      ((∀ j, 0 ≤ d j) → 0 ≤ σ₁ i →
+        d i - (∑ j, φ j * E j * d j) / (∑ j, φ j * E j) ≤ σ₀ i / E i) := by
+  have hĒ : 0 < ∑ j, φ j * E j :=
+    Finset.sum_pos (fun j _ => mul_pos (hφ j) (hE j)) Finset.univ_nonempty
+  have hd : ∀ j, d j = Δε + (σ₀ j - σ₁ j) / E j := fun j => by
+    rw [sub_div]
+    linarith [hcompat j]
+  have hmean : ∑ j, φ j * E j * d j = Zs * (∑ j, φ j * σ₀ j - ∑ j, φ j * σ₁ j) := by
+    have hterm : ∀ j, φ j * E j * d j = Δε * (φ j * E j) + (φ j * σ₀ j - φ j * σ₁ j) := fun j => by
+      rw [hd j]
+      have := (hE j).ne'
+      field_simp
+    simp_rw [hterm]
+    rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_sub_distrib, hfollow,
+      div_mul_cancel₀ _ hĒ.ne']
+    ring
+  refine ⟨by rw [hd i, hfollow], hmean, fun hnn hσ => ?_⟩
+  have hdrop : 0 ≤ ∑ j, φ j * σ₀ j - ∑ j, φ j * σ₁ j := by
+    have h0 : 0 ≤ ∑ j, φ j * E j * d j :=
+      Finset.sum_nonneg fun j _ => mul_nonneg (mul_pos (hφ j) (hE j)).le (hnn j)
+    rw [hmean] at h0
+    exact nonneg_of_mul_nonneg_right h0 hZ
+  have h1 : (σ₀ i - σ₁ i) / E i ≤ σ₀ i / E i :=
+    div_le_div_of_nonneg_right (by linarith) (hE i).le
+  have h2 : d i - (∑ j, φ j * E j * d j) / (∑ j, φ j * E j) = (σ₀ i - σ₁ i) / E i
+      - (∑ j, φ j * σ₀ j - ∑ j, φ j * σ₁ j) / ∑ j, φ j * E j := by
+    rw [hmean, hd i, hfollow]
+    field_simp
+    ring
+  rw [h2]
+  linarith [div_nonneg hdrop hĒ.le]
+
 /-- The creep strain of a slice does not fall while its stress is tensile. -/
 theorem followUpBars_creepStrain_nonneg (hf : ∀ i s, 0 ≤ s → 0 ≤ f i s)
     (hσ : ∀ i, ∀ t ∈ Icc 0 T, 0 ≤ σ i t) (h : IsFollowUpBars E φ f Zs m T ε σ c) (i : ι) :
@@ -195,6 +240,28 @@ theorem followUpBars_excess_le [Nonempty ι] (hE : ∀ i, 0 < E i) (hφ : ∀ i,
   have h2 : (σ i 0 - σ i t) / E i ≤ σ i 0 / E i :=
     div_le_div_of_nonneg_right (by linarith [hσ i t ht]) (hE i).le
   linarith
+
+/-- **F5a (the same bound as a share of the mean creep strain).** Under the conditions of `F5`, as
+soon as the mean stress has dropped, the creep strain of slice `i` over the mean creep strain `c̄`
+of the section obeys
+
+    cᵢ(t)/c̄(t) − 1 ≤ (σᵢ(0)/Eᵢ) / (Zs·(S(0) − S(t))/Ē).
+
+For a given drop of the mean stress the right side is in proportion to `1/Zs`. -/
+theorem followUpBars_excess_share_le [Nonempty ι] (hE : ∀ i, 0 < E i) (hφ : ∀ i, 0 < φ i)
+    (hZ : 0 < Zs) (hf : ∀ i s, 0 ≤ s → 0 ≤ f i s) (hσ : ∀ i, ∀ t ∈ Icc 0 T, 0 ≤ σ i t)
+    (h : IsFollowUpBars E φ f Zs m T ε σ c) (i : ι) {t : ℝ} (ht : t ∈ Icc 0 T)
+    (hdrop : ∑ j, φ j * σ j t < ∑ j, φ j * σ j 0) :
+    c i t / ((∑ j, φ j * E j * c j t) / ∑ j, φ j * E j) - 1 ≤
+      σ i 0 / E i / (Zs * (∑ j, φ j * σ j 0 - ∑ j, φ j * σ j t) / ∑ j, φ j * E j) := by
+  have hĒ : 0 < ∑ j, φ j * E j :=
+    Finset.sum_pos (fun j _ => mul_pos (hφ j) (hE j)) Finset.univ_nonempty
+  have h1 := followUpBars_excess_le hE hφ hZ hf hσ h i ht
+  rw [followUpBars_mean_creepStrain hE hφ h ht] at h1 ⊢
+  have hpos : 0 < Zs * (∑ j, φ j * σ j 0 - ∑ j, φ j * σ j t) / ∑ j, φ j * E j :=
+    div_pos (mul_pos hZ (sub_pos.2 hdrop)) hĒ
+  rw [div_sub_one hpos.ne']
+  exact div_le_div_of_nonneg_right h1 hpos.le
 
 /-- The mean creep rate of the section, weighted by area and modulus. -/
 noncomputable def meanRate {ι : Type*} [Fintype ι] (E φ : ι → ℝ) (f : ι → ℝ → ℝ)
@@ -366,21 +433,19 @@ theorem hardSlice_creep_ge {EL EB q σ0L σ0B T : ℝ} {fL fB σL σB : ℝ → 
   exact fun t ht => ⟨hstress t ht, hrate t ht, hstrain t ht⟩
 
 /-- **H1a (Norton's law).** The bulk creeps as `A·σⁿ` and the slice `k` times more slowly at
-the same stress, with the same modulus. If the slice starts its dwell at least `k^(1/n)`
-times higher than the bulk, that is if `(σ0L/σ0B)ⁿ ≥ k`, its creep rate and its creep strain
-are at least those of the bulk at every instant of the dwell. -/
-theorem nortonSlice_creep_ge {E A n k σ0L σ0B T : ℝ} {σL σB : ℝ → ℝ}
-    (hE : 0 < E) (hA : 0 < A) (hn : 0 < n) (hk : 1 ≤ k) (hσB : 0 ≤ σ0B)
-    (hstart : k ^ (1 / n) * σ0B ≤ σ0L)
-    (hL : IsDwell E (fun _ => 1) (norton (A / k) n) σ0L T σL)
-    (hB : IsDwell E (fun _ => 1) (norton A n) σ0B T σB) :
+the same stress. The slice may be stiffer than the bulk by up to the factor `k^(1/n)`. If it
+starts its dwell at least `k^(1/n)` times higher than the bulk, that is if `(σ0L/σ0B)ⁿ ≥ k`, its
+creep rate and its creep strain are at least those of the bulk at every instant of the dwell. -/
+theorem nortonSlice_creep_ge {EL EB A n k σ0L σ0B T : ℝ} {σL σB : ℝ → ℝ}
+    (hEL : 0 < EL) (hEB : 0 < EB) (hE : EL ≤ k ^ (1 / n) * EB)
+    (hA : 0 < A) (hn : 0 < n) (hk : 0 < k) (hσB : 0 ≤ σ0B) (hstart : k ^ (1 / n) * σ0B ≤ σ0L)
+    (hL : IsDwell EL (fun _ => 1) (norton (A / k) n) σ0L T σL)
+    (hB : IsDwell EB (fun _ => 1) (norton A n) σ0B T σB) :
     ∀ t ∈ Icc 0 T, norton A n (σB t) ≤ norton (A / k) n (σL t) ∧
-      (σ0B - σB t) / E ≤ (σ0L - σL t) / E := by
-  have hk0 : 0 < k := by linarith
-  have hq1 : 1 ≤ k ^ (1 / n) := Real.one_le_rpow hk (by positivity)
-  have hq0 : 0 < k ^ (1 / n) := by linarith
+      (σ0B - σB t) / EB ≤ (σ0L - σL t) / EL := by
+  have hq0 : 0 < k ^ (1 / n) := Real.rpow_pos_of_pos hk _
   have hqn : (k ^ (1 / n)) ^ n = k := by
-    rw [← Real.rpow_mul hk0.le, one_div, inv_mul_cancel₀ hn.ne', Real.rpow_one]
+    rw [← Real.rpow_mul hk.le, one_div, inv_mul_cancel₀ hn.ne', Real.rpow_one]
   have hval : ∀ s, 0 ≤ s → norton (A / k) n (k ^ (1 / n) * s) = norton A n s := by
     intro s hs
     rw [norton_of_nonneg (mul_nonneg hq0.le hs), norton_of_nonneg hs,
@@ -388,14 +453,13 @@ theorem nortonSlice_creep_ge {E A n k σ0L σ0B T : ℝ} {σL σB : ℝ → ℝ}
     field_simp
   have hnn : ∀ s, 0 ≤ s → 0 ≤ norton A n s := fun s hs => by
     rw [norton_of_nonneg hs]; exact mul_nonneg hA.le (Real.rpow_nonneg hs _)
-  have key := hardSlice_creep_ge (q := k ^ (1 / n)) hE hE
-    (norton_properties (div_pos hA hk0).le hn).1 (norton_properties hA.le hn).1
+  have key := hardSlice_creep_ge (q := k ^ (1 / n)) hEL hEB
+    (norton_properties (div_pos hA hk).le hn).1 (norton_properties hA.le hn).1
     (norton_properties hA.le hn).2.2
     (fun s hs => (hval s hs).ge)
     (fun s hs => by
       rw [hval s hs]
-      have := mul_nonneg hE.le (hnn s hs)
-      nlinarith)
+      exact mul_le_mul_of_nonneg_right hE (hnn s hs))
     hσB hstart hL hB
   exact fun t ht => ⟨(key t ht).2.1, (key t ht).2.2⟩
 
@@ -489,6 +553,25 @@ theorem dwell_scaling_bounds {E h s₀ T t : ℝ} {g σ : ℝ → ℝ} (hE : 0 <
       ⟨div_nonneg ht.1 hh0.le, (div_le_self ht.1 hh).trans ht.2⟩
     have hanti := hb.2 hth ht (div_le_self ht.1 hh)
     nlinarith
+
+/-- **H3b (the same for every solution).** With a monotone creep law a dwell has one stress history
+(statement `A1` of Part I), so `H3` and `H3a` hold for the slice and the bulk themselves. Let both
+relax for the time `T` at fixed strain, the bulk by the law `g` from `s₀` and the slice by `s ↦
+g(s/h)` from `h·s₀`, with `h ≥ 1` and one modulus. Then the stress of the slice at time `t` is `h`
+times that of the bulk at `t/h`, and its creep strain is between one and `h` times the bulk's. -/
+theorem scaledSlice_spec {E h s₀ T t : ℝ} {g σB σL : ℝ → ℝ} (hE : 0 < E) (hh : 1 ≤ h)
+    (hg : Monotone g) (hg0 : g 0 = 0) (hs₀ : 0 ≤ s₀) (hB : IsDwell E (fun _ => 1) g s₀ T σB)
+    (hL : IsDwell E (fun _ => 1) (fun s => g (s / h)) (h * s₀) T σL) (ht : t ∈ Icc 0 T) :
+    σL t = h * σB (t / h) ∧ (s₀ - σB t) / E ≤ (h * s₀ - σL t) / E ∧
+      (h * s₀ - σL t) / E ≤ h * ((s₀ - σB t) / E) := by
+  have hh0 : 0 < h := by linarith
+  have hT : 0 ≤ T := ht.1.trans ht.2
+  have heq : σL t = h * σB (t / h) :=
+    dwell_unique hE (fun _ _ => one_pos) (fun a b hab => hg (div_le_div_of_nonneg_right hab hh0.le))
+      hL ((dwell_scaling hh0 hB).mono (by nlinarith)) ht
+  obtain ⟨h1, h2⟩ := dwell_scaling_bounds hE hh hg hg0 hs₀ hB ht
+  rw [heq, mul_div_assoc']
+  exact ⟨rfl, div_le_div_of_nonneg_right h1 hE.le, div_le_div_of_nonneg_right h2 hE.le⟩
 
 /-- **H4 (when the creep rate of the slice overtakes the bulk's).** Bulk and slice follow
 Norton's law with exponent `n > 1` and the same modulus, the slice `k > 1` times more slowly
@@ -634,8 +717,8 @@ half the elastic stress range, the next dwell starts at the end-of-dwell stress 
 unless that is below `R − σy`, in which case it starts at `R − σy`. This is the simple
 estimate of the start-of-dwell stress for a cycle inside shakedown, here derived for the
 slice. -/
-theorem nextStart_shift {σy R s ρ : ℝ} (hR0 : 0 ≤ R) (hR : R ≤ 2 * σy) (hs : s - ρ ≤ σy)
-    (hlo : -σy ≤ s - ρ) : nextStart σy R s ρ = max (s - ρ) (R - σy) := by
+theorem nextStart_shift {σy R s ρ : ℝ} (hR0 : 0 ≤ R) (hR : R ≤ 2 * σy) (hs : s - ρ ≤ σy) :
+    nextStart σy R s ρ = max (s - ρ) (R - σy) := by
   unfold nextStart clampY
   have h1 : min σy (s - ρ - R) = s - ρ - R := min_eq_right (by linarith)
   rw [h1]
@@ -646,6 +729,21 @@ theorem nextStart_shift {σy R s ρ : ℝ} (hR0 : 0 ≤ R) (hR : R ≤ 2 * σy) 
   · rw [max_eq_left h, min_eq_right (by linarith), max_eq_right (by linarith),
       max_eq_right (by linarith)]
     ring
+
+/-- **K3e (a steady start does not depend on the follow-up).** Let the start-of-dwell stress `s` of
+a slice repeat from cycle to cycle, with a dwell that takes off `d > 0`: the stress drop, and with
+elastic follow-up also the growth of the strain in the dwell times the modulus (`K0c`). Then `s` is
+the yield stress or the range less the yield stress, whichever is lower. -/
+theorem steadyStart_of_repeat {σy R s d : ℝ} (hσy : 0 ≤ σy) (hR0 : 0 ≤ R) (hs : s ≤ σy)
+    (hd : 0 < d) (hrepeat : nextStart σy R s d = s) : s = min σy (R - σy) := by
+  rcases le_total (2 * σy) R with hR | hR
+  · rw [nextStart_reset hσy hR (by linarith)] at hrepeat
+    rw [min_eq_left (by linarith), hrepeat]
+  · rw [nextStart_shift hR0 hR (by linarith)] at hrepeat
+    rw [min_eq_right (by linarith)]
+    rcases max_cases (s - d) (R - σy) with ⟨h, -⟩ | ⟨h, -⟩
+    · linarith
+    · linarith
 
 /-- **K3 (the start-of-dwell stress of a harder slice falls to `R − σy`, or to zero).** Let
 `s k` be the start-of-dwell stress of cycle `k` of a slice with `R ≤ 2σy`, so that by `K2`
@@ -731,21 +829,32 @@ theorem total_drop_le {E : ℝ} {s ρ : ℕ → ℝ} (hE : 0 < E)
   rw [← Finset.sum_div]
   exact div_le_div_of_nonneg_right h2 hE.le
 
+/-- **K4a (which slices never yield in compression).** A slice with `σy ≥ R` ends its dwell in
+tension at `s − ρ`. On unloading its trial stress `s − ρ − R` is not below `−σy`, so it does not
+yield, and its next dwell starts where this one ended. That is the condition of `K4`. -/
+theorem nextStart_of_hard {σy R s ρ : ℝ} (hR0 : 0 ≤ R) (hR : R ≤ σy) (hs : s - ρ ≤ σy)
+    (hnn : 0 ≤ s - ρ) :
+    clampY σy (s - ρ - R) = s - ρ - R ∧ nextStart σy R s ρ = s - ρ := by
+  refine ⟨?_, ?_⟩
+  · unfold clampY
+    rw [min_eq_right (by linarith), max_eq_right (by linarith)]
+  · rw [nextStart_shift hR0 (by linarith) hs]
+    exact max_eq_left (by linarith)
+
 /-- **K5 (the steady cycle of a harder slice: creep strain is undone in compression).** At
 its steady start-of-dwell stress `R − σy`, a slice with `σy ≤ R ≤ 2σy` whose dwell takes off
-`ρ` and leaves the stress tensile reaches the compressive yield stress on unloading, and
+`ρ` reaches the compressive yield stress on unloading, and
 returns to `R − σy` on reloading without yielding in tension. The plastic strain in
 compression each cycle equals the creep strain of the dwell, `ρ/E`: the stress the slice
 would have reached had it stayed elastic, `−σy − ρ`, lies `ρ` beyond yield. -/
-theorem steadyCycle {σy R ρ : ℝ} (hR : R ≤ 2 * σy) (hR' : σy ≤ R) (hρ : 0 ≤ ρ)
-    (hρle : ρ ≤ R - σy) :
+theorem steadyCycle {σy R ρ : ℝ} (hR : R ≤ 2 * σy) (hR' : σy ≤ R) (hρ : 0 ≤ ρ) :
     clampY σy (R - σy - ρ - R) = -σy ∧ R - σy - ρ - R = -σy - ρ ∧
       nextStart σy R (R - σy) ρ = R - σy := by
   have hσy : 0 ≤ σy := by linarith
   refine ⟨?_, by ring, ?_⟩
   · unfold clampY
     rw [min_eq_right (by linarith), max_eq_left (by linarith)]
-  · rw [nextStart_shift (by linarith) hR (by linarith) (by linarith)]
+  · rw [nextStart_shift (by linarith) hR (by linarith)]
     exact max_eq_right (by linarith)
 
 end Part5

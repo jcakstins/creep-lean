@@ -10,7 +10,8 @@ stress held within the yield stress (`clampY`), and the stress drop of a dwell a
 of its start. Here both are derived.
 
 * A slice that obeys the laws of perfect plasticity has that stress after any monotone strain
-  step (`K0`), and such a path exists (`K0a`). Unloading and reloading give `nextStart` (`K0b`).
+  step (`K0`), and such a path exists (`K0a`). Unloading and reloading give `nextStart` (`K0b`),
+  with elastic follow-up in the dwell too (`K0c`).
 * The stress drop of a dwell of fixed length meets the hypotheses of `K3` for any creep law that
   is positive in tension (`K3a`). The start-of-dwell stress of every slice therefore tends to
   `max(0, min(σy, R − σy))` (`K3b`), for Norton's law in particular (`K3c`).
@@ -220,6 +221,18 @@ theorem nextStart_of_plasticSteps {E σy Δε s ρ : ℝ} {e₁ σ₁ p₁ e₂ 
   rw [(h₂.stress_eq hE (Or.inr hup)).1, hturn, (h₁.stress_eq hE (Or.inl hdown)).1, hΔ₁, hΔ₂,
     hstart, nextStart, show s - ρ + E * -Δε = s - ρ - E * Δε by ring]
 
+/-- **K0c (the same with elastic follow-up).** With follow-up the strain of the section grows by `g`
+in the dwell, and the unloading takes it back too. The next start is then that of `K0b` with
+`ρ + E·g` in place of the stress drop `ρ`. That is the modulus times the creep strain of the slice
+(`F1`), or times its inelastic strain if it yields in the dwell (`F1a`). -/
+theorem nextStart_of_followUp {E σy Δε g s ρ : ℝ} {e₁ σ₁ p₁ e₂ σ₂ p₂ : ℝ → ℝ} (hE : 0 < E)
+    (h₁ : IsPlasticStep E σy e₁ σ₁ p₁) (h₂ : IsPlasticStep E σy e₂ σ₂ p₂)
+    (hdown : AntitoneOn e₁ (Icc 0 1)) (hup : MonotoneOn e₂ (Icc 0 1))
+    (hΔ₁ : e₁ 1 - e₁ 0 = -(Δε + g)) (hΔ₂ : e₂ 1 - e₂ 0 = Δε) (hstart : σ₁ 0 = s - ρ)
+    (hturn : σ₂ 0 = σ₁ 1) : σ₂ 1 = nextStart σy (E * Δε) s (ρ + E * g) := by
+  rw [(h₂.stress_eq hE (Or.inr hup)).1, hturn, (h₁.stress_eq hE (Or.inl hdown)).1, hΔ₁, hΔ₂,
+    hstart, nextStart, show s - ρ + E * -(Δε + g) = s - (ρ + E * g) - E * Δε by ring]
+
 /-! ### The dwell as a function of its start stress -/
 
 /-- **K3a (what a dwell of fixed length takes off).** Let the creep law `f` be non-decreasing, zero
@@ -286,13 +299,12 @@ theorem startStress_tendsto_steady {E T σy R : ℝ} {f : ℝ → ℝ} {S : ℝ 
       rcases le_total (2 * σy) R with h | h
       · rw [nextStart_reset hσy.le h (by linarith)]
         exact ⟨hσy.le, le_rfl⟩
-      · rw [nextStart_shift hR h (by linarith) (by linarith)]
+      · rw [nextStart_shift hR h (by linarith)]
         exact ⟨le_max_of_le_left (by linarith), max_le (by linarith) (by linarith)⟩
   have hfall : R ≤ 2 * σy → (Antitone fun k => s (k + 1)) ∧
       Tendsto (fun k => s (k + 1)) atTop (𝓝 (max (R - σy) 0)) := fun h => by
     have hrec : ∀ k, s (k + 1) = max (s k - (s k - S (s k) T)) (R - σy) := fun k => by
-      rw [hstep k, nextStart_shift hR h (by linarith [d0 (s k) (hrange k).1, (hrange k).2])
-        (by linarith [d1 (s k) (hrange k).1])]
+      rw [hstep k, nextStart_shift hR h (by linarith [d0 (s k) (hrange k).1, (hrange k).2])]
     exact startStress_tendsto (s := fun k => s (k + 1)) (ρ := fun x => x - S x T) d0 d1 d2
       (hrange 1).1 (by rw [hrec 0]; exact le_max_right _ _) fun k => hrec (k + 1)
   refine ⟨?_, fun h => (hfall h).1⟩
@@ -437,6 +449,7 @@ theorem steadyCycle_regions {E A n k σB σy R T : ℝ} {sB sL : ℝ → ℝ} (h
     have hstart : k ^ (1 / n) * max 0 (min σB (R - σB)) ≤ max 0 (min σy (R - σy)) := by
       rw [min_eq_left (by linarith : σB ≤ R - σB), max_eq_right hσB.le]
       exact le_max_of_le_right (le_min hlo (by linarith))
-    exact (nortonSlice_creep_ge hE hA hn hk (le_max_left _ _) hstart hL hB T iT).2
+    exact (nortonSlice_creep_ge hE hE (by nlinarith) hA hn hk0 (le_max_left _ _) hstart hL hB
+      T iT).2
 
 end Part5

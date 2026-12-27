@@ -34,6 +34,10 @@ RANGES = (1.5, 3.0, 4.0, 6.0)  # strain range in bulk yield strains
 CYCLES = 20000
 SECTION_CYCLES = 100
 LAYER_FRACTION = 0.05
+TRANSIENT_CYCLES = 2000
+# The hardening law: the stress at first yield over the saturated strength, and the rate at which
+# the back stress saturates, per bulk yield strain. Both are assumed.
+FIRST_YIELD, RECOVERY_RATE, HARDENING_CYCLES = 0.6, 2.0, 600
 
 
 def exponent() -> float:
@@ -129,7 +133,9 @@ def transient() -> dict:
     rows = []
     time = dwell_length(RELAXED[1])
     for strain_range in (3.0, 3.5):
-        history = cyclic.cycle_slices([SURFACE_YIELD], [RATE_FACTOR], strain_range, time, 2000, N)
+        history = cyclic.cycle_slices(
+            [SURFACE_YIELD], [RATE_FACTOR], strain_range, time, TRANSIENT_CYCLES, N
+        )
         bulk = cyclic.steady_creep(1.0, 1.0, strain_range, time, N)
         start = history.start[:, 0]
         below = int(np.flatnonzero(start <= 1.0 + 1e-9)[0])  # cycles before it is at the bulk's
@@ -142,11 +148,11 @@ def transient() -> dict:
                 "first_creep_over_bulk": float(history.creep[0, 0] / bulk),
                 "cycles_above_bulk": below,
                 "creep_above_bulk": float(history.creep[:below, 0].sum()),
-                "creep_after_2000_cycles": float(history.creep[:, 0].sum()),
-                "bulk_creep_after_2000_cycles": float(2000 * bulk),
+                "bulk_creep_per_cycle": float(bulk),
+                "creep_after_all_cycles": float(history.creep[:, 0].sum()),
             }
         )
-    return {"rows": rows}
+    return {"cycles": TRANSIENT_CYCLES, "rows": rows}
 
 
 def loops() -> dict:
@@ -181,7 +187,9 @@ def region_map() -> dict:
 
 
 def follow_up() -> dict:
-    """A graded layer on a bulk, cycled with structural follow-up."""
+    """A graded layer on a bulk, cycled with structural follow-up. The strain range is that of the
+    section on loading, from its lowest strain to the start of the dwell, whatever the follow-up
+    factor. In the dwell the strain of the section grows on top of it."""
     yields = np.array([1.0, *np.linspace(1.3, SURFACE_YIELD, 5)])
     fractions = np.array([1 - LAYER_FRACTION, *[LAYER_FRACTION / 5] * 5])
     time = dwell_length(RELAXED[1])
@@ -189,40 +197,50 @@ def follow_up() -> dict:
     for factor in (1.0, 3.0):
         for strain_range in (3.0, 6.0):
             section = cyclic.Section(fractions, yields, creep_factor(yields), N, factor)
-            top = strain_range * (1 + (factor - 1) * 0.5)
             residual = excess = 0.0
             for _ in range(SECTION_CYCLES):
-                section.ramp(top)
+                section.load(strain_range)
+                plastic = section.plastic
                 start, end, creep = section.dwell(time)
+                inelastic = creep + section.plastic - plastic
                 drop = float(fractions @ (start - end))
-                residual = max(
-                    residual, float(np.abs(creep - (factor - 1) * drop - (start - end)).max())
-                )
-                excess = max(excess, float(((creep - fractions @ creep) / start).max()))
-                section.ramp(0.0)
+                identity = (factor - 1) * drop + (start - end)
+                residual = max(residual, float(np.abs(inelastic - identity).max()))
+                excess = max(excess, float(((inelastic - fractions @ inelastic) / start).max()))
+                growth, flow = section.strain - strain_range, section.plastic - plastic
+                section.load(0.0)
             rows.append(
                 {
                     "follow_up": factor,
                     "strain_range": strain_range,
                     "start": start.tolist(),
                     "end": end.tolist(),
+                    "steady_start": cyclic.steady_start(yields, strain_range).tolist(),
                     "creep_over_bulk": (creep / creep[0]).tolist(),
+                    "bulk_creep": float(creep[0]),
+                    "plastic_in_dwell": flow.tolist(),
+                    "strain_growth_in_dwell": float(growth),
                     "identity_residual": residual,
                     "largest_excess_over_start_strain": excess,
-                    "left_at_zero_load": section.unload().tolist(),
                 }
             )
-    return {"yields": yields.tolist(), "layer_fraction": LAYER_FRACTION, "rows": rows}
+    return {
+        "yields": yields.tolist(),
+        "layer_fraction": LAYER_FRACTION,
+        "cycles": SECTION_CYCLES,
+        "rows": rows,
+    }
 
 
 def hardening() -> dict:
     """The start-of-dwell stress with a hardening law in place of perfect plasticity."""
     yields = np.array([1.0, 1.5, 2.0, 2.5, 3.0])
     time = dwell_length(RELAXED[1])
+    law = {"first_yield": FIRST_YIELD, "rate": RECOVERY_RATE}
     rows = []
     for strain_range in (3.0, 4.0):
         start = cyclic.hardening_start(
-            yields, creep_factor(yields), strain_range, time, 600, N, steps=200
+            yields, creep_factor(yields), strain_range, time, HARDENING_CYCLES, N, **law, steps=200
         )
         rows.append(
             {
@@ -231,7 +249,7 @@ def hardening() -> dict:
                 "perfectly_plastic": cyclic.steady_start(yields, strain_range).tolist(),
             }
         )
-    return {"yields": yields.tolist(), "cycles": 600, "rows": rows}
+    return {"yields": yields.tolist(), "cycles": HARDENING_CYCLES, **law, "rows": rows}
 
 
 def steel() -> dict:

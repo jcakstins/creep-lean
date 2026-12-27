@@ -17,7 +17,6 @@ from dataclasses import dataclass
 
 import numpy as np
 from scipy.integrate import solve_ivp
-from scipy.optimize import brentq
 
 
 def clamp(yield_stress, stress):
@@ -97,11 +96,19 @@ def cycle_slices(yield_stress, creep_factor, strain_range, dwell, cycles, expone
     )
 
 
+def stress_rates(stress, fractions, creep_factor, exponent, follow_up):
+    """The stress rate of every slice in a dwell (statement F6): what the mean creep rate of the
+    section feeds back, less the creep rate of the slice itself."""
+    creep = np.abs(stress) ** (exponent - 1) * stress / creep_factor
+    return (1.0 - 1.0 / follow_up) * float(np.asarray(fractions) @ creep) - creep
+
+
 class Section:
     """Slices in parallel, in series with an elastic structure that gives the section the
-    follow-up factor `follow_up`. The remote displacement is controlled. With a follow-up
-    factor above one the slices are coupled through the mean stress, and the dwell is
-    integrated numerically."""
+    follow-up factor `follow_up`. A cycle loads the section to a strain, holds the ends of
+    section and structure for the dwell, and takes the section back to its lowest strain. With a
+    follow-up factor above one the slices are coupled through the mean stress, and the dwell is
+    integrated numerically. The fractions add up to one."""
 
     def __init__(self, fractions, yield_stress, creep_factor, exponent, follow_up=1.0):
         self.fractions = np.asarray(fractions, dtype=float)
@@ -113,68 +120,66 @@ class Section:
         self.creep = np.zeros_like(self.fractions)
         self.strain = 0.0
 
-    def stress(self, strain=None):
-        strain = self.strain if strain is None else strain
-        return clamp(self.yield_stress, strain - self.plastic - self.creep)
+    def stress(self):
+        """The stress of every slice: its strain less its plastic and its creep strain."""
+        return self.strain - self.plastic - self.creep
 
-    def mean_stress(self, strain=None) -> float:
-        return float(self.fractions @ self.stress(strain))
-
-    def remote(self, strain) -> float:
-        """Remote displacement, as a strain, that goes with a strain of the section."""
-        return strain + (self.follow_up - 1.0) * self.mean_stress(strain)
-
-    def ramp(self, remote):
-        """Move the remote displacement to `remote` without creep, and return the stresses."""
-        self.strain = brentq(
-            lambda strain: self.remote(strain) - remote,
-            self.strain - 50.0,
-            self.strain + 50.0,
-            xtol=1e-13,
-            rtol=1e-13,
-        )
-        stress = self.stress()
-        self.plastic = self.strain - self.creep - stress
+    def load(self, strain):
+        """Take the section to `strain` without creep, and return the stresses."""
+        self.strain = strain
+        stress = clamp(self.yield_stress, self.stress())
+        self.plastic = strain - self.creep - stress
         return stress
 
     def dwell(self, time):
-        """Hold the remote displacement for `time`. Returns the stresses at the start and
-        the end and the creep strain of each slice."""
-        start = self.stress()
-        feedback = 1.0 - 1.0 / self.follow_up
+        """Hold the ends of section and structure for `time`. Returns the stresses at the start
+        and the end and the creep strain of each slice. The creep and the plastic strains are
+        integrated. At every instant the strain of the section follows from the ends, whose
+        distance is the strain plus the follow-up factor less one times the mean stress."""
+        start, before, feedback = self.stress(), self.creep, self.follow_up - 1.0
+        ends = self.strain + feedback * float(self.fractions @ start)
 
-        def rate(_, stress):
-            creep = np.abs(stress) ** (self.exponent - 1) * stress / self.creep_factor
-            return feedback * float(self.fractions @ creep) - creep
+        def strain(creep, plastic):
+            return (ends + feedback * float(self.fractions @ (creep + plastic))) / self.follow_up
 
-        end = solve_ivp(rate, (0.0, time), start, method="Radau", rtol=1e-10, atol=1e-13).y[:, -1]
-        drop = float(self.fractions @ (start - end))
-        self.strain += (self.follow_up - 1.0) * drop
-        creep = (self.follow_up - 1.0) * drop + (start - end)
-        self.creep = self.creep + creep
-        return start, end, creep
+        def rates(_, state):
+            creep, plastic = np.split(state, 2)
+            stress = strain(creep, plastic) - creep - plastic
+            creep_rate = np.abs(stress) ** (self.exponent - 1) * stress / self.creep_factor
+            flow = self._yielding(stress, creep_rate, feedback)
+            return np.concatenate([creep_rate, flow])
 
-    def unload(self):
-        """The stresses left when the load is taken off (mean stress zero)."""
-        strain = brentq(self.mean_stress, self.strain - 50.0, self.strain + 50.0, xtol=1e-13)
-        return self.stress(strain)
+        state = np.concatenate([self.creep, self.plastic])
+        path = solve_ivp(rates, (0.0, time), state, method="Radau", rtol=1e-10, atol=1e-13)
+        self.creep, self.plastic = np.split(path.y[:, -1], 2)
+        self.strain = strain(self.creep, self.plastic)
+        return start, self.stress(), self.creep - before
+
+    def _yielding(self, stress, creep_rate, feedback):
+        """The plastic strain rate of every slice in the dwell. The structure may strain the
+        section faster than a slice at its tensile yield stress creeps. The slice then takes the
+        difference as plastic strain. Of the slices at yield, those that creep fastest are the
+        first that relax."""
+        yielding = stress >= self.yield_stress * (1.0 - 1e-9)
+        for slice_ in np.argsort(-creep_rate):
+            elastic = np.where(yielding, 0.0, self.fractions)
+            strain_rate = feedback * float(elastic @ creep_rate) / (1.0 + feedback * elastic.sum())
+            if yielding[slice_] and creep_rate[slice_] >= strain_rate:
+                yielding[slice_] = False
+        return np.where(yielding, strain_rate - creep_rate, 0.0)
 
 
 def hardening_start(
-    saturated,
-    creep_factor,
-    strain_range,
-    dwell,
-    cycles,
-    exponent,
-    first_yield=0.6,
-    rate=2.0,
-    steps=300,
+    saturated, creep_factor, strain_range, dwell, cycles, exponent, first_yield, rate, steps
 ):
-    """Start-of-dwell stress after `cycles` cycles of slices with Armstrong-Frederick
-    kinematic hardening in place of perfect plasticity: first yield at `first_yield` times
-    the saturated strength, and a back stress that saturates at the rest. A check of the
-    perfectly plastic model against a hardening law with a gradual yield; explicit steps."""
+    """Start-of-dwell stress after `cycles` cycles of slices with the hardening law of Armstrong
+    and Frederick in place of perfect plasticity. A slice first yields at `first_yield` times its
+    saturated strength `h`. From there its back stress `a` changes with the plastic strain `p` by
+
+        da = rate ((1 - first_yield) h dp - a |dp|),
+
+    so it saturates at the rest of the strength. `rate` is per bulk yield strain. Loading and
+    unloading take `steps` explicit steps each."""
     h = np.atleast_1d(np.asarray(saturated, dtype=float))
     k = np.broadcast_to(np.asarray(creep_factor, dtype=float), h.shape)
     size = first_yield * h
