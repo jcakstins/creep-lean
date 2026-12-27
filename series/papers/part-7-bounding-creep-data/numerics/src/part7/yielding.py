@@ -117,7 +117,7 @@ class Yielding:
         return bool(np.all(np.linalg.norm(effective, axis=-1, keepdims=True) <= self.least))
 
     def cost(self, effective: np.ndarray, plastic: np.ndarray) -> float:
-        """The most that the plastic flow of a trial can cost (P3): the work that a stress at the
+        """The most that the plastic flow of a trial can cost (P3a): the work that a stress at the
         upper yield stress could do on it, less what the stress of the trial does. Both change on
         straight lines within a step."""
         flowed, middle = np.diff(plastic, axis=0), (effective[1:] + effective[:-1]) / 2

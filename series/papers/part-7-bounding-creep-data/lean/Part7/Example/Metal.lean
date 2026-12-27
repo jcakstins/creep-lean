@@ -272,8 +272,8 @@ theorem displacement_of_yielding {T : ℝ} (hT : 0 ≤ T) (hT1 : T ≤ 1) :
 theorem shearW (y : Tensor 3) (a : ℝ) : ⟪Tensor.dev y, a • shear⟫_ℝ = ⟪y, a • shear⟫_ℝ :=
   Tensor.inner_dev (by rw [map_smul, trace_shear, smul_zero])
 
-/-- The conditions of `P4` hold in the mesh, and with them those of `P3`. The creep damage with the
-ductility 2, whose lower limit is 1, is half of the creep strain. -/
+/-- The conditions of `P4` hold in the mesh, and with them those of `P3` and `P3a`. The creep damage
+with the ductility 2, whose lower limit is 1, is half of the creep strain. -/
 theorem damage_of_yielding {T : ℝ} (hT : 0 ≤ T) (hT1 : T ≤ 1) :
     (T / 2 + T ^ 2 / 4) / 2 ≤ 77 * T / 16 + 1 / 32 := by
   have hcost : ∀ (t : ℝ) (i : Fin 2), yieldMax i * ‖(3 / 2 : ℝ) • shear‖ -

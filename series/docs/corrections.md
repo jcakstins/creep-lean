@@ -121,6 +121,7 @@ faults were in what the statements said, or in what the text said about them.
 | V | The identity for the creep strain held in every run | The program compared a formula with itself | The same |
 | VIII | Random courses of the layer were tried, and a step has the properties at its end | Four fixed courses, and the properties at the middle of the step | The same |
 | I, III | `statements.md` has the exact text of each statement | Two were cut off before the conclusion, at a `let` | `statements.py` asks Lean for the statement, and no longer reads the source as text |
+| VII | 87 numbered statements are checked, and the appendix lists them all | There are 88. Two theorems had the ID P3, and the paper listed the second one only | A look at the printed pages. `reviews.py` refuses an ID that two statements share |
 | I | A seal covers the counterexample to a theorem on hardening | It did not once the first words of the paragraph ran over two lines of the source. The tool read only the first | `reviews.py` reads all of a paragraph. A planted case has its first words on two lines |
 
 ### What they have in common

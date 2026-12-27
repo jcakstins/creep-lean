@@ -236,11 +236,11 @@ def section(paper: Context) -> list:
         ),
         text(
             "where $R$ is $sqrt(2 \\/ 3)$ times the yield stress in tension. At a point with one",
-            "stress it is the yield stress itself. The yield stress of a bar in tension rises by",
-            "$3 H \\/ 2$ for each unit of plastic strain, at a point with one stress by $H$. The",
-            "case $H = 0$ is metal that does not harden. Hardening stores the energy $1\\/2 thin H",
-            "thin p : p$ in each unit of volume. Add that of the difference to the energy of step",
-            "2. The sum changes at the rate",
+            "stress it is the yield stress itself. With full tensors the yield stress in tension",
+            "rises by $3 H \\/ 2$ for each unit of plastic strain, and in a model with one stress",
+            "at each point by $H$. The case $H = 0$ is metal that does not harden. Hardening",
+            "stores the energy $1\\/2 thin H thin p : p$ in each unit of volume. Add that of the",
+            "difference to the energy of step 2. The sum changes at the rate",
         ),
         tb.equation(
             "integral_Omega (hat(sigma) - sigma) : (dot(c) - dot(hat(c))) dif V + "

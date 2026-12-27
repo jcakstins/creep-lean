@@ -413,9 +413,10 @@ Part7.finiteElement_twoRunsBound_iff.{u_1, u_2} {ι : Type u_1} {κ : Type u_2} 
 of the true material is a creep rate `r` in the band and a plastic rate `a`. Hardening stores the
 energy `‖α‖² / 2` in each unit of volume, with an internal strain `α` of any kind. The trial has the
 same loads and thermal strains, which may cycle, and may creep, yield and harden too. The state of
-each does at least as much work on its own plastic flow as the state of the other would, up to `z`
-for the trial (`P3`). Then for every material in the band and **any** residual stress at the start,
-the harm is at most the total gap, plus `z`, plus the energy between the two starts, over `k`.
+each does at least as much work on its own plastic flow as the state of the other would (`P3`), up
+to `z` for the trial (`P3a`). Then for every material in the band and **any** residual stress at the
+start, the harm is at most the total gap, plus `z`, plus the energy between the two starts, over
+`k`.
 
 Applied in `Part7.Example.damage_of_yielding_body`.
 
@@ -521,9 +522,9 @@ Part7.Tensor.inner_plastic_nonpos {σ x a : Part7.Tensor 3} {R : ℝ} (ha : Part
   inner ℝ (σ - x) a ≤ 0
 ```
 
-### P3: `Tensor.inner_plastic_le` (proved)
+### P3a: `Tensor.inner_plastic_le` (proved)
 
-**P3 (what plastic flow of the trial costs).** The trial flows plastically at any rate `a'`
+**P3a (what plastic flow of the trial costs).** The trial flows plastically at any rate `a'`
 without change of volume, under the stress `x'`. The stress `x` of the true metal is no higher than
 its yield value `R`. It does more work on this flow than `x'` does by at most `R ‖a'‖ - ⟪x', a'⟫`.
 This is zero for a trial that yields at `R` as a metal does. With hardening `x` and `x'` are the
@@ -545,7 +546,7 @@ creeps in the band `M` and yields at a stress between `Rmin` and `Rmax`, with th
 `H`. The trial has a plastic strain of its own, of any rate, that keeps its stress less its back
 stress within `Rmin`. The loads and the thermal strains may cycle, and the metal may start with any
 creep strain, plastic strain and residual stress. The creep damage is at most the gap of the creep,
-plus the cost of the plastic flow (`P3`), plus the energy between the two starts, over `k`.
+plus the cost of the plastic flow (`P3a`), plus the energy between the two starts, over `k`.
 
 Applied in `Part7.Example.damage_of_yielding`.
 

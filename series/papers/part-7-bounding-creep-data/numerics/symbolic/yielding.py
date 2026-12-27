@@ -66,7 +66,7 @@ step(
     is_zero(short - flow * (s - q) - flow * q * (1 - sp.cos(z))),
 )
 
-# 4. What the flow of the trial costs (P3). It has the size l at the angle z to the true stress of
+# 4. What the flow of the trial costs (P3a). It has the size l at the angle z to the true stress of
 #    the size s <= R. The work of the true stress on it is below R l by two terms that are not
 #    negative.
 step(

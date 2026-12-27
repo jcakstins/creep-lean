@@ -126,9 +126,10 @@ theorem gap_of_internal {σ σ' r a r' a' : V} {α α' b b' : W} {Φ z h : ℝ}
 of the true material is a creep rate `r` in the band and a plastic rate `a`. Hardening stores the
 energy `‖α‖² / 2` in each unit of volume, with an internal strain `α` of any kind. The trial has the
 same loads and thermal strains, which may cycle, and may creep, yield and harden too. The state of
-each does at least as much work on its own plastic flow as the state of the other would, up to `z`
-for the trial (`P3`). Then for every material in the band and **any** residual stress at the start,
-the harm is at most the total gap, plus `z`, plus the energy between the two starts, over `k`. -/
+each does at least as much work on its own plastic flow as the state of the other would (`P3`), up
+to `z` for the trial (`P3a`). Then for every material in the band and **any** residual stress at the
+start, the harm is at most the total gap, plus `z`, plus the energy between the two starts, over
+`k`. -/
 theorem oneRun_damage_of_internal {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ → V} {T k : ℝ} {u u' : ℝ → U}
     {σ c r a σ' c' r' a' : ι → ℝ → V} {α b α' b' : ι → ℝ → W} {M : ι → ℝ → Set (V × V)}
     {g : ι → ℝ → V → V → ℝ} {Φ z : ι → ℝ → ℝ} {ρ : ι → V} (hT : 0 ≤ T) (hk : 0 < k)
@@ -214,7 +215,7 @@ theorem Tensor.inner_plastic_nonpos {σ x a : Tensor 3} {R : ℝ} (ha : trace a 
     have h2 := real_inner_le_norm (dev σ) a
     nlinarith [norm_nonneg a, mul_le_mul_of_nonneg_right (hσ.trans h) (norm_nonneg a)]
 
-/-- **P3 (what plastic flow of the trial costs).** The trial flows plastically at any rate `a'`
+/-- **P3a (what plastic flow of the trial costs).** The trial flows plastically at any rate `a'`
 without change of volume, under the stress `x'`. The stress `x` of the true metal is no higher than
 its yield value `R`. It does more work on this flow than `x'` does by at most `R ‖a'‖ - ⟪x', a'⟫`.
 This is zero for a trial that yields at `R` as a metal does. With hardening `x` and `x'` are the
@@ -249,7 +250,7 @@ creeps in the band `M` and yields at a stress between `Rmin` and `Rmax`, with th
 `H`. The trial has a plastic strain of its own, of any rate, that keeps its stress less its back
 stress within `Rmin`. The loads and the thermal strains may cycle, and the metal may start with any
 creep strain, plastic strain and residual stress. The creep damage is at most the gap of the creep,
-plus the cost of the plastic flow (`P3`), plus the energy between the two starts, over `k`. -/
+plus the cost of the plastic flow (`P3a`), plus the energy between the two starts, over `k`. -/
 theorem ductilityExhaustion_le_of_yielding {B : Solid ι U (Tensor 3)} {Q : ℝ → U →ₗ[ℝ] ℝ}
     {m : ι → ℝ → Tensor 3} {T k s : ℝ} {u u' : ℝ → U} {σ c q p a σ' c' q' p' a' : ι → ℝ → Tensor 3}
     {M : ι → ℝ → Set (Tensor 3 × Tensor 3)} {H : ι → ℝ} {R Rmin Rmax δ : ι → ℝ → ℝ}
