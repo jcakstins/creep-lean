@@ -32,19 +32,23 @@ def section(paper: Context) -> list:
         ),
         n.statement(
             "powers",
-            """At one creep rate the creep power of the layer over that of the bulk is
-            $k^(1 \\/ n)$. Over the creep power found by putting the bulk stress into the creep law
-            of the layer it is $k^(1 + 1 \\/ n)$, as in @eq:powers.""",
+            """Let layer and bulk creep by power laws with the same exponent $n > 0$, the layer
+            $k$ times more slowly at the same stress. At one creep rate above zero the creep power
+            of the layer over that of the bulk is $k^(1 \\/ n)$. Over the creep power found by
+            putting the bulk stress into the creep law of the layer it is $k^(1 + 1 \\/ n)$, as in
+            @eq:powers.""",
         ),
         proof(
             "At the same creep rate the stresses are in the ratio $k^(1 \\/ n)$. At the bulk",
             "stress the layer's law gives a creep rate $k$ times too low as well.",
         ),
         text(
-            "**What it says.** For a crack in the layer, bulk properties throughout give a $C^*$",
+            "**What it says.** For a crack much shallower than the layer, bulk properties",
+            "throughout give a $C^*$",
             f"that is low by a factor of {sig(layer['bulk_properties'], 3)}, and the growth rate",
-            f"with it by {sig(layer['bulk_properties_growth'], 2)}. This is a small error. The",
-            "bulk stress with the creep law of the layer gives a $C^*$ that is low by a factor",
+            f"with it by {sig(layer['bulk_properties_growth'], 2)} if the ductility is that of the",
+            "layer. This is a small error. The bulk stress with the creep law of the layer gives a",
+            "$C^*$ that is low by a factor",
             f"of {sig(layer['nominal_stress'], 2)}, and the growth rate with it by",
             f"{sig(layer['nominal_stress_growth'], 2)}. The creep law of the layer must not be",
             "used without the stress of the layer.",
@@ -85,9 +89,11 @@ def section(paper: Context) -> list:
         ),
         n.statement(
             "used",
-            """A crack grows from $a_0$ to $b$ at a steady stress and creep rate in material of
-            uniform ductility $epsilon_f$. When it arrives, the creep strain over the ductility is
-            @eq:used, in which $epsilon_f$ does not appear on the right.""",
+            f"""Let a crack grow as in {n.name("separation")} from $a_0$ to $b$ at a steady stress
+            and a steady creep rate, both above zero, in material of uniform ductility
+            $epsilon_f$. Let the driving length be positive and continuous in the depth. When the
+            crack arrives at $b$, the creep strain $epsilon^c$ since the start of its growth, over
+            the ductility, is @eq:used, in which $epsilon_f$ does not appear on the right.""",
         ),
         proof(
             "By @eq:balance the time to reach $b$ is in proportion to $epsilon_f$. So is the time",
@@ -97,12 +103,12 @@ def section(paper: Context) -> list:
             "**What it says.** Halving the ductility of the layer halves both lives. It does not",
             "change which comes first. For the stresses, creep rates and layers of the tests of",
             f"@sec:tests, with a starting crack of {f.results['first_depth']:g} mm, a crack",
-            "crosses the layer when the layer has used",
+            "crosses the layer when the creep strain since the start of growth is",
             f"{sig(100 * min(u['least'] for u in used), 1)} to",
-            f"{sig(100 * max(u['most'] for u in used), 1)} % of its ductility. In this model a",
-            "layer that holds a crack is crossed long before ductility exhaustion would fail",
-            "it. The life of the layer is then the time to form the first crack, which is not",
-            "modelled here.",
+            f"{sig(100 * max(u['most'] for u in used), 1)} % of the ductility of the layer. For",
+            "these conditions a layer that holds a crack is crossed long before ductility",
+            "exhaustion would fail it. The life of the layer is then the time to form the first",
+            "crack, which is not modelled here.",
         ),
         "### Cracks in a row and a crack alone {#sec:row}",
         text(

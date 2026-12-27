@@ -12,12 +12,12 @@ from matplotlib.patches import FancyArrowPatch, Polygon, Rectangle
 from look import ACCENT, ACCENT_LIGHT, BULK, CONTEXT, MUTED, area, figure, key, line, mark
 
 CAPTION = (
-    "The model. (a) Cracks of depth a at spacing s grow from the surface through a layer of "
-    "depth t_L into the bulk. The stress σ and the creep rate ε̇ are those at the place of the "
-    "crack, without it. (b) The load: the area under the curve is the growth load Λ. Three "
-    "dwells are drawn. (c) The material: the area under 1/g from the starting depth to a is the "
-    "resistance. The curve is low in a brittle layer and high in a ductile bulk. The crack is at "
-    "the depth where the two shaded areas are equal."
+    "The model. (a) Cracks of depth a at spacing s grow from the surface through the layer into "
+    "the bulk. The stress σ and the creep rate ε̇ are those at the place of the crack, without "
+    "it. (b) The load: the area under the curve is the growth load Λ. Three dwells are drawn. "
+    "(c) The material: the area under 1/g from the starting depth to a is the resistance. The "
+    "curve is low in a brittle layer and high in a ductile bulk. The crack is at the depth where "
+    "the two shaded areas are equal."
 )
 
 
@@ -138,13 +138,13 @@ def model():
     )
     key(
         load,
-        line("solid: creep power, $p^{\\,q}$", ACCENT, width=1.8),
+        line("solid: $p^{\\,q}$, with $p$ the creep power", ACCENT, width=1.8),
         area("shaded: growth load, $\\Lambda$", ACCENT_LIGHT),
         below=50,
     )
     key(
         material,
-        line("solid: resistance, $1/g$", ACCENT, width=1.8),
+        line("solid: $1/g$", ACCENT, width=1.8),
         area("shaded: equal area, $\\Lambda$", ACCENT_LIGHT),
         line("dashed: layer edge", CONTEXT, "--", 0.9),
         below=50,

@@ -16,9 +16,11 @@ def section(paper: Context) -> list:
     t = f.tests
     deep, mean = t["exponent"]["deepest"], t["exponent"]["mean"]
     thick, thin = t["line"]["thick"], t["line"]["thin"]
+    by_q, first = t["line_by_exponent"], f.results["first_depth"]
     low, high = t["against_deepest"]["crowded"]
     near, far = f.within(2.0)
     predicted = t["predicted_line"]
+    fitted = t["against_deepest"]["single_fitted"]
     near_implied, far_implied = f.implied(0), f.implied(1)
     rates = t["implied"]["rate"]
     trends = [row["trend"] for row in (near_implied, far_implied)]
@@ -54,13 +56,21 @@ def section(paper: Context) -> list:
             "**The shape.** For the 0.14 mm layers the deepest cracks lie on a straight line",
             f"against growth load (@fig:tests b). The line starts at {sig(thick['start'], 2)} ±",
             f"{sig(thick['start_error'], 1)} mm and has no curvature that can be told from zero.",
-            "The tests were loaded at 260 MPa or less, where loading alone was reported to",
-            "leave no cracks in the layer, so the cracks began far shallower than this. A",
-            f"convex curve from a shallow start cannot follow such a line. By {n.name('shape')}",
-            "a growth function that does not fall with depth is excluded for these layers, and",
-            "with it a single crack in uniform material, whatever the constants. For the thin",
-            f"layers the line starts at {sig(thin['start'], 1)} ± {sig(thin['start_error'], 1)}",
-            "mm, and nothing follows from it.",
+            f"The tests were loaded at {t['highest_stress']:.0f} MPa or less, where loading alone",
+            "was reported to leave no cracks in the layer, so the cracks began far shallower than",
+            "this. A convex curve from a shallow start cannot follow such a line. By",
+            f"{n.name('shape')} a growth function that does not fall with depth is excluded for",
+            "these layers, and with it a single crack in uniform material, whatever its ductility",
+            f"and $D$. This needs the exponent $q$, here {f.q:g}. For the {len(by_q)}",
+            f"values that were tried from {by_q[0]['q']:g} to {by_q[-1]['q']:g} the line starts at",
+            f"{sig(min(row['start'] for row in by_q), 1)} to",
+            f"{sig(max(row['start'] for row in by_q), 2)} mm, at least",
+            f"{sig(min((row['start'] - first) / row['start_error'] for row in by_q), 2)} standard",
+            f"errors deeper than the {first:g} mm that the model takes for the first crack. Its",
+            f"curvature is at most {sig(max(row['curvature_over_error'] for row in by_q), 2)}",
+            "times its error.",
+            f"For the thin layers the line starts at {sig(thin['start'], 1)} ±",
+            f"{sig(thin['start_error'], 1)} mm, and nothing follows from it.",
         ),
         text(
             f"**Arrest.** {t['past_layer']} of the {t['count']} deepest cracks are deeper than the",
@@ -129,17 +139,22 @@ def section(paper: Context) -> list:
             caption=(
                 "The deepest cracks of the tests. (a) Predicted against measured depth. (b) Depth "
                 "against growth load, with the predictions for a layer of 0.14 mm and "
-                "neighbours at 0.42 mm. The predictions are not fitted."
+                f"neighbours at {sig(t['spacings'][0], 2)} mm. The predictions are not fitted."
             ),
             label="fig:tests",
         ),
         text(
-            "**Neither cause is enough alone.** One crack alone is predicted far too deep, and",
-            "more so at high growth loads. Neighbours with one ductility give the right size",
-            "and a wide scatter, because the depth of the layer then plays no part. Both",
-            "together give the smallest scatter. They also explain the straight line: the crack",
-            "crosses the brittle layer at little growth load, and in the bulk its driving",
-            "length is set by the spacing and stays constant.",
+            "**With these inputs neither cause is enough alone.** One crack alone is predicted far",
+            "too deep, and more so at high growth loads. Neighbours with one ductility give the",
+            "right size and a wide scatter, because the depth of the layer then plays no part.",
+            "Both together give the smallest scatter. They also explain the straight line: the",
+            "crack crosses the brittle layer at little growth load, and in the bulk its driving",
+            "length is set by the spacing and stays constant. This rests on the inputs. One crack",
+            "behind a brittle layer, without neighbours, would have the right size and scatter by",
+            f"{sig(fitted['scatter'], 3)} times if the ductility of the bulk were",
+            f"{sig(100 * fitted['bulk_ductility'], 2)} %. The shape of the curve does not exclude",
+            f"it. The measured ductility of {100 * f.results['ductility']['bulk']:.0f} % does,",
+            "with the growth coefficient of the literature.",
             f"The measured line rises by {sig(1000 * thick['slope'], 2)} ±",
             f"{sig(1000 * thick['slope_error'], 1)} µm for one unit of growth load, from",
             f"{sig(thick['start'], 2)} mm. The predicted lines rise by",

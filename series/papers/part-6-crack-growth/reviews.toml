@@ -1,0 +1,182 @@
+# Who compared each numbered result with its Lean statements, and how. docs/verification.md says how
+# a review is done; tools/reviews.py explains the entries and checks them.
+
+[[review]]
+result = "held"
+verdict = "holds"
+tried = "400 tubes with r over the wall from 5 to 10^4, Poisson's ratio from -0.95 to 0.5 with 0 and 0.5 included, any modulus and moments of both signs. Round the tube, the solutions that die away were found from the stiffness of the wall and the pressure alone, with the shear at the crack set to zero. Along it, half a ring of 4000 pieces was bent, with the hoop force that keeps the crack faces on their line, by adding up positions and not by the work integral of the proof. No failure; leaving out Poisson's ratio, or 2.99 in place of 3, makes the test fail."
+compared = "No shear is h0, dying away is t0 to t3, the pressure and the stiffness are hb in F13a, the hoop force that does no work is h in F14 and F14a, and the exponent 1/4 is that of a real power. Only in Lean: nu^2 < 1, positive r, wall and modulus, and a smooth deflection, all true for an elastic tube. Only in print: the strip, which the first line of the proof covers. The proof was followed line by line after the repair: z, nu and N are defined, N / r is a force and N a moment, and u and v no longer clash with the load P. Poisson's ratio is also in the table of symbols. The README and the conclusions claim no more."
+unchecked = "The finite elements of the strip, the factors m of the long cracks and the handbook estimate. That a smaller radius raises the limit was computed by the paper for two radii. The Lean proofs were not read, only the statements, definitions and examples."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "1239e2a6b1aaa77d"
+
+[[review]]
+result = "powers"
+verdict = "holds"
+tried = "2000 pairs of power laws with n from 0.05 to 50, k from 1/1000 to 10^4 and k = 1, any coefficient and any common creep rate above zero, in logarithms. Both ratios hold to rounding. Leaving out the 1 in the exponent 1 + 1/n makes the test fail."
+compared = "The statement and its proof agree with L3 and L4: k is Bb / Bl, the common rate above zero is hr, and n > 0 is hn in L4 and printed for both. The text after the proof carries the factor M over to C* for a crack much shallower than the layer, with the ductility of the layer, which is right: there C* goes with the creep power at the tip. The advice in the discussion says low by the factor M or more. That is M itself for a very shallow crack, and by the finite elements of the paper 1.02 to 1.51 times M between 0.05 and 0.95 of the layer."
+unchecked = "The finite elements for C* in the layer were read from the stored results and not run. Whether layer and bulk have one creep exponent, which the paper assumes. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "c38728a9c502c8e0"
+
+[[review]]
+result = "used"
+verdict = "holds"
+tried = "60 cracks with two ductilities each: a driving length through random points that may fall with depth, q from -1 to 3, and any steady stress and creep rate. The growth law was integrated in time until the crack arrived, and the creep strain was counted from the start of growth. No failure; an exponent that is off by 1 % makes the test fail."
+compared = "The steady stress and rate are the constant history in L5, the uniform ductility is the constant function, and R positive and continuous are hR0 and hR on an interval that holds the path. The statement now says 'the creep strain since the start of its growth', which is r * t in Lean with t = 0 at a_0. That a_0 is the start and D and the ductility are positive belongs to the growth law. The text after the proof and the conclusions name the steady stress and rate and the start of growth, the discussion limits its advice to conditions like those of the tests, and the abstract, the introduction and the README do not repeat the result."
+unchecked = "The growth constants and the inputs of the tests. The 0.4 to 6 % rest on the assumed starting crack of 0.02 mm; one of 0.002 mm gives up to 9 %. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "149f1b7805805ba9"
+
+[[review]]
+result = "extra"
+verdict = "holds"
+tried = "5000 cracks on 2 to 40 cells: weights that are at most their mean to some depth and at least the mean beyond it, not monotone and in part negative, extra stresses that do not rise, V from 0 to 3, and 1000 sharp layers with M from 1 to 10 crossed at the edge or beyond. No failure; a + delta in place of a_e, or a weight without the condition, makes the test fail. The new sentence on a_e was tried on 100000 layers: a_e - a is 2 delta + delta^2 / a, never below 2 delta and never above (M^2 - 1) t_L. For the tubes, a weight function of the usual form was fitted to the table: it passes its mean once at 0, 0.2 and 0.5 of the wall and falls from the mouth at 0.8, as the text says. Where the wall can turn, the condition on the weight fails earlier. With the handbook factors for tension and bending, the extra stress 1 - x/a passes its bound at 0.41 to 0.44 of a wall that is free to bend, and at 0.44 to 0.47 for a crack along the whole tube of the paper, where the wall is held at the length of @eq:held. The two published forms of the factors were both used, with a line spring written apart from the code of the paper. They give 1.03 and 1.02 of the bound at half the wall and 1.09 and 1.08 at 0.6 for the crack along the tube, and less than the bound to 0.6 for the crack round it."
+compared = "Delta sigma that does not rise is hs, not below zero is hs0, the weight condition is hlow and hhigh, Y is hK, delta is hdelta, and a >= t_L is hta in F2a. That the weight and its product with the stress can be integrated is only in Lean and technical. Y and the role of V stand in the paragraphs before the statement, and the proof now has V in K. F12 is the sentence on weights that do not fall. The summaries no longer call delta an extra depth. The abstract and the advice in the discussion keep to cracks that are shallow against the wall. The conclusions give the condition on the weight, and the README gives it with the evidence. The text after the proof, the conclusions, the discussion and the README say that deep cracks can break the condition, and sooner where the wall can rotate, as at a long crack along a tube. The printed 0.91, 1.03 and 1.09 along the tube and 1.06 for a free wall are right, and are called an estimate."
+unchecked = "The table of the workbook against its source, the integral equation of the edge crack and the finite elements; from the stored results every point lies below the bound. The fitted weights are a check of the shape and not a proof of the condition for tubes. The estimate for walls that can turn rests on handbook factors, whose two forms differ by up to 5 % in this ratio at 0.3 of the wall. It was not checked with finite elements. The Lean proofs were not read, only the statements, definitions and examples."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "7444ba688562844d"
+
+[[review]]
+result = "bulk"
+verdict = "holds"
+tried = "6000 walls on cells, with weights and extra stresses as in 'extra', a random ligament nowhere below the bulk, loads from zero to twice the limit load, curves of random steps that do not rise, and many toughness values that put the bulk's point exactly on the curve. More than 2000 pass with bulk properties, and all of these pass with the layer. A ligament below the bulk, a curve that rises, or a weight without the condition makes the test fail. Where the wall can turn, the condition on the weight fails earlier. With the handbook factors for tension and bending, the extra stress 1 - x/a passes its bound at 0.41 to 0.44 of a wall that is free to bend, and at 0.44 to 0.47 for a crack along the whole tube of the paper, where the wall is held at the length of @eq:held. The two published forms of the factors were both used, with a line spring written apart from the code of the paper. They give 1.03 and 1.02 of the bound at half the wall and 1.09 and 1.08 at 0.6 for the crack along the tube, and less than the bound to 0.6 for the crack round it."
+compared = "The crack is that of F2, the ligament is hSyb, P >= 0 is hP, and the curve is hf on loads from zero up. Positive toughness and proof stress, and a crack shallower than the wall, are only in Lean and are meant by the words. The limit load is the sum of the proof stress over the ligament, which the text says before the statement and the proof now uses, so that a graded layer is covered and not only the sharp one of @eq:lr. The title now names the depth a_e. The introduction no longer calls the weaker material safe in the paper's own voice. The abstract and the advice in the discussion keep to cracks that are shallow against the wall, and the conclusions give the condition on the weight. The README gives it with the evidence. All but the abstract also say that deep cracks can break it, and sooner where the wall can rotate, as in 'extra'."
+unchecked = "Whether the ligament yields as this sum, which the paper names as assumed, and how the bulk stress in K follows from the load P. The Lean proofs were not read, only the statements, definitions and examples."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "271206e037b75383"
+
+[[review]]
+result = "run"
+verdict = "holds"
+tried = "3000 runs over 200 depths with any K, any toughness against arrest in the layer and an edge that just meets the condition: every run stops at the edge or before. 3000 sharp layers with Y from 0 to 4 and M from 2 to 20, at the edge, at (M - 1)^2 t_L and between: the bound is never above the K at the edge. A depth 2 % beyond the end of the range makes the test fail. The arrest toughness of 22 MPa m^0.5 and the factor 3.0 were worked out again."
+compared = "The first depth is the infimum in F5, whose set holds the edge, so it is never empty. Y >= 0 is hY and is now printed. M >= 2 is what 1 <= M and the range of depths give together in F6. The bulk stress not below zero is hsigma and comes from @eq:extra. F6 writes the bound as Y sigma sqrt(pi a) (1 + delta / a), which is @eq:extra by algebra. The text now gives Y = 1.12 for the arrest toughness. Its sentence on the depth at which K is as high again rests on V = 1, which stands in the statement just before. The sentences in the abstract, the conclusions, the discussion and the README keep the condition that the bulk can arrest a crack as deep as the layer."
+unchecked = "The arrest rule and the dynamic factor of 1.5 against the workbook. No arrest toughness of the steel is known, as the paper says. The Lean proofs were not read, only the statements, definitions and examples."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "0820539236622747"
+
+[[review]]
+result = "transient"
+verdict = "holds"
+tried = "400 dwells whose stress falls in any way, with rests, bursts, primary creep and constant power, down to zero or not: q from 0.02 to 0.98, n from 0.05 to 30, R and R_0 from zero over six decades, Z from 0.1 to 100. The closest came to more than 0.99 of eq:total. 20 000 steady cases of eq:joined against eq:transient, n from 0.01 to 30, time over 16 decades. For the size of one dwell, 400 creep histories of the crack 0.25 mm deep were integrated with both driving lengths in proportion to the depth: the greatest growth was 0.165 mm, below the printed 0.18 mm."
+compared = "Continuous stress, not compressive, eq:relax and a creep rate with a finite strain are the hypotheses of W5; its derivative is one-sided, which is weaker. R and R_0 constant and 0 < q < 1 agree. The integral of C^q is what W5 bounds, W4 is the step for the 1/t term, and W6 is the comparison with eq:joined, for a steady stress and rate and t > 0. R, R_0 >= 0 and n > -1 stand only in Lean and are harmless. The integral exists, so it is not a zero of Lean. The printed proof is complete. The 0.18 mm follows from eq:total for the driving lengths per unit of depth and the first form of eq:depths with the integral of C^q in place of the growth load; worked out by hand it is 0.176 mm. No single Lean statement joins the two steps, but L1 and W5 fit together as they are. The abstract says only that there is a bound. The conclusions, the discussion and the README name the elastic start, and the discussion and the README the constant follow-up factor."
+unchecked = "Whether eq:transient and eq:joined are the forms of the cited sources. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "795945589dafe3e4"
+
+[[review]]
+result = "worst"
+verdict = "holds"
+tried = "150 pairs of n from 1.01 to 40 and q from 0.02 to 0.98, a fifth of them with mu = 0. For each, eq:master was scanned from almost no relaxation to a ratio of e^-1000 and had one maximum, inside (0, 1). For each pair three dwells with random start stress, modulus, follow-up factor and length, and three more creep coefficients from 1e-6 to 1e6 times the worst one: none gave more growth. The growth load was summed over time, and for the worst coefficient also found by stepping eq:relax."
+compared = "n > 1, 0 < q < 1, A > 0 and sigma_0 > 0 are hypotheses. In W7 the ratio x* comes before the start stress, modulus, follow-up factor, length and coefficient, so it is set by n and q alone; its condition for equality gives the one ratio. W7a is 'there is such a coefficient'. W8 and W8a are eq:master for the two cases of mu. What is held constant is now printed with the claim about the coefficient; the sentence before it, on the one ratio, is meant for the same given dwell. The dwell in Lean starts at sigma_0 and creeps from t = 0, which is harmless. The printed proof is complete. The discussion now names Norton creep and a given exponent. The conclusions and the README now name the given exponent and the given dwell. This is needed: n = 3 relaxed to 0.40 gives 0.447 where n = 9.82 gives at most 0.338, at 0.52."
+unchecked = "Part I's master curve beyond its definition. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "1bee4380faeca7e0"
+
+[[review]]
+result = "error"
+verdict = "holds"
+tried = "3000 cases with a random true driving length and ductility in up to 40 slices, an estimate anywhere within a factor c from 1 to 100, also all up or all down, and q from just above 0 to 3. The bound was reached to 0.999 and never passed."
+compared = "'Within the factor c, up or down' is hle and hge in G8. The growth load to a given depth is the resistance, by G1. The true growth function and that of the estimate are positive and continuous but for steps, hg and hg', and both are now printed. The same D, q and ductility are printed too. q > 0 comes with the reference to the proposition on resistance and growth load; Lean needs only q >= 0. That the resistance of the estimate is finite, which Lean asks for, follows from the factor c. The printed proof is complete. The range of the factor 1.22 in the text is now named."
+unchecked = "The finite element values behind the largest error of eq:limits, which hold for the spacings and the two exponents that were computed. The Lean proof was not read."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "c06c87a9731732b7"
+
+[[review]]
+result = "closed"
+verdict = "holds"
+tried = "300 cracks integrated in time under a creep power that jumps and rests, q from 0.01 to 0.97 (in an earlier run from -2), with R in proportion to the depth, constant, or first the one and then the other as in eq:limits; more than 20 passed the change. The forms held when a_0 and the growth load count from the start of the stretch. Counted from the start of the crack, the second form is wrong: 0.99 mm for 0.40 mm in one case, so the printed sentence on the stretches is needed. 500 energy integrals with n from 0.02 to 50."
+compared = "L1 and L2 have one growth function, c a^q or c, on the whole path from a_0, with the growth load from the start: this is 'from a_0 on'. A second stretch is again such a crack from the depth of the change. q < 1 is needed for the first form only. That the depth stays in some interval above a_0 stands only in Lean and is harmless. L6 is the energy per unit volume, for n > 0 and a rate that is not negative. The printed proof is complete. The program works out the two stretches in the same way."
+unchecked = "The step from the energy of the strip to C*, and the fit 3.95 n^0.46 beyond its comparison with the stored finite element results, both of which the paper lists as not in Lean. The Lean proofs were not read."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "733817f1e90e4d53"
+
+[[review]]
+result = "share"
+verdict = "holds"
+tried = "6000 cases with neighbouring depths a factor of 1.001 to 1001 apart, and growth functions in up to six stretches with steps, also at a_1: some do not fall with depth, some rise no faster than the depth, some do both, and some are eq:limits with q from 0 to 1. Both limits were reached to 0.001 and never passed. Tried on the sentences around it: the cost of early fracture for cracks that start deeper than 1 % of the wall."
+compared = "'As in' the first proposition is IsGrowthProfile, 'does not fall' is MonotoneOn in F7, and 'g/a does not rise' is AntitoneOn in F7b. a_0 > 0 is needed only for the lower limit. F7a is the sentence that eq:limits meets both conditions in uniform material for q from 0 to 1. The printed proof is complete. The conclusions and the README now name uniform material, q from 0 to 1 and life as growth load. The 13 and 32 % of the life for walls of two and four times T* now name uniform material, the start at 1 % of the wall and the same crack at the same stress. This is needed: from 0.2 of the wall the limits are 22 and 53 %."
+unchecked = "The figure of the life lost, beyond its caption. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "62e44bdaebabe58d"
+
+[[review]]
+result = "wall"
+verdict = "holds"
+tried = "2000 walls from 0.001 to 1000 times T*, T* itself among them, with up to 29 depths anywhere in (0, 1), any Y >= 0, and assessment curves anywhere above f(1) before yield. Up to T* eq:diagram was met at every depth and stress up to yield; above it eq:diagram failed at yield in every case. A curve that drops at L_r = 1 shows why the statement stops at 'no later than yield': with f = 1 before yield, f(1) = 0.5, T_w = 1.5 T* and a constant Y, eq:diagram is met at 999 depths and 60 loads below yield and fails only at yield."
+compared = "F10 is an equivalence: the depths considered are its set S, m is IsGreatest, and L_r is the stress over that at yield of the ligament. The first printed sentence is one direction. The other direction gives a depth and a stress at or below yield where eq:diagram fails, which is 'no later than yield'. The words on a jump of f are gone from the print. The printed proof is complete. Stress of the other sign stands only in the print and is harmless. F9 is a constant Y, with F8; F11 is the tabulated crack to 0.8 of the wall, 1.884 mm per kJ/m² by hand. The conclusions, the discussion and the README now name the 0.8 of the wall, and the conclusions and the README the limit load assumed for long cracks. The abstract now names the proof stress, the geometry factor and the 0.8 of the wall, and the conclusions the 550 °C and that the toughness is from room temperature."
+unchecked = "Table 5.1 and Option 1B against the workbook. The finite element factors for long cracks. How Y goes beyond 0.8 of the wall. Whether the ligament beside a long crack yields as assumed. The Lean proofs were not read."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "a113e64436084155"
+
+[[review]]
+result = "separation"
+verdict = "holds"
+tried = "120 pairs of histories in growth functions with 0 to 4 steps, some at the start itself, with values over four powers of ten, and q from 0.05 to 8. The histories had jumps, rests and infinite power at the start, and a quarter of the pairs had equal loads. The crack was marched by a Runge-Kutta program that knows only its growth rate. The balance held at 4 to 8 instants of each history, equal loads gave equal depths, and the depths were in the order of the loads. By hand: a negative q breaks the last sentence, since the rate is infinite where p is zero, and q > 0 is printed. By hand: if g falls to zero just before a step, the claims still hold, because the range of depths can end before the step."
+compared = "Positive, continuous but for steps and the value of the material ahead are IsGrowthProfile.pos and .ahead. The growth law is IsGrowth, a right derivative on 0 < t < T, which is 'after the start' and 'the one from that instant on'. p >= 0 and a finite growth load are hp0 and hp. The balance is G1, the order of the depths is G2, one function of the growth load is G2a, and every history has its crack is G2b, where the greatest depth considered is u. Lean asks for p^q continuous from the right, which follows from the printed p because q > 0. Lean allows any q. IsGrowthProfile.finite, that 1/g can be integrated, is not printed and does no harm: any crack with a finite growth load has it on the depths it passes. D > 0 follows from a positive g. The printed proof has no wrong step. The model section says the same about the rate at a jump, and the resistance is now defined under eq:balance and used for the area only, also in the figure. The abstract, the conclusions and the README claim no more. The discussion says that the result holds for a graded layer: for strength this needs stresses that keep their ratio over the depth, as they do in steady creep with one exponent, which is the model of the layer in Section 4."
+unchecked = "Infinitely many steps that crowd together at one depth, which Lean allows and the text does not mention. The case of g falling to zero before a step was settled by hand only. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context, third reading after the repairs"
+date = 2026-12-27
+seal = "be6ebe0cf0f0870d"
+
+[[review]]
+result = "materials"
+verdict = "holds"
+tried = "120 pairs of growth functions with steps at different depths, the first equal to the second in a third of the cases and below it in the others, and two growth loads, equal in half of the cases. Each crack had a history of its own and a q of its own from 0.05 to 8. The first crack was never the deeper one, and with g_1 set 0.1 % too high the test failed."
+compared = "g_1 <= g_2 at every depth is hle, over all depths that either crack reaches, and the condition on the loads is hload, at an instant of each crack's own. All else comes with 'as in the first proposition'. Lean has one q for both cracks. The tests show the result with two, so this is no loss. The printed proof is complete. The sentence after it, on an upper estimate of R, needs q > 0, which is now printed in the model section."
+unchecked = "The Lean proof was not read, only the statement and its definitions."
+by = "a referee agent with a fresh context, third reading after the repairs"
+date = 2026-12-27
+seal = "3e41759c9a038148"
+
+[[review]]
+result = "ductility"
+verdict = "holds"
+tried = "70 cases with the driving length and the ductility stepped at different depths, D over six powers of ten and q from 0.05 to 3. (i) The printed load took the crack to b, also in uniform material of the mean, and the mean lay between the least and the greatest value. (ii) The ductility was the profile, or more by amounts that go with depth, stress, creep power and time and jump with the load; the crack was never deeper than the one in the profile. A second test took the sentence on time: at a steady stress, twice the ductility means twice the time in steady creep and more than that in primary creep."
+compared = "(i) is G9 and G9a; that 1/R^q and epsilon_f/R^q can be integrated follows from the printed 'steps between positive values'. (ii) is G10, whose hD, he and hR are the printed D > 0, positive profile and positive driving length, and whose rate is a right derivative, as the model section says. The printed proof is complete. The README and the text under eq:balance now ask for a steady stress and a steady creep rate where they speak of time, and 'the life of a crack' is what is defined as growth load. The abstract, the conclusions, the discussion and the README speak of the growth load to a given depth, of one mean for the profile down to that depth, and of a lower bound, and claim no more."
+unchecked = "The Lean proofs were not read, only the statements, the definitions and the example of G10. q above 3 was not tried, since R^q then spans too many powers of ten for a float."
+by = "a referee agent with a fresh context, third reading after the repairs"
+date = 2026-12-27
+seal = "7ed9947c83413496"
+
+[[review]]
+result = "shape"
+verdict = "holds"
+tried = "100 growth functions with 0 to 4 steps, half of them not falling and half not rising, and q from 0.05 to 8. The growth in two equal steps of growth load was compared, each depth under a history of its own. A second test shows that q is needed: three tests of one crack with a constant growth function and q = 1 lie on a concave curve if their growth loads are taken with q = 0.85. A third shows that a shallow start is needed: a single crack in uniform material that starts at 0.126 mm fits the 14 depths of the 0.14 mm layers about as well as the straight line, and one that starts at 0.02 mm misses them by four times as much."
+compared = "Not falling is hmono in G4, not rising is hanti in G5, and the curve is depthAt between no growth load and the resistance of the depths considered. 'Equal steps' is what convex means there. The printed proof is complete. The text after the statement asks for q and for the start. The abstract, the comparison with tests and the discussion exclude a single crack in uniform material, or a growth function that does not fall, only for cracks that start far shallower, and the discussion names q and steady creep. The stored lines for five values of q agree with a refit of the raw data. The result says nothing about a layer without neighbours, since its growth function falls at the edge: that case is excluded only by the size of the depths, with the growth constants and the ductility of the literature."
+unchecked = "The report that loading alone left no cracks in the layer, on which the shallow start rests. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context, fourth reading after the repairs"
+date = 2026-12-27
+seal = "6a011f243d992854"
+
+[[review]]
+result = "arrest"
+verdict = "holds"
+tried = "80 cases of each part, with q from 0.05 to 8. First part: g at least m up to b, a third of them equal to m, any g beyond b, and loads from 1.0001 to 2 times (b - a_0)/m; the crack was always past b. Second part: beta (b - x) times a stepped factor of at most 1, a third of them with the factor 1, and loads up to 300/beta, computed in the logarithm of the distance left; eq:arrest held and the distance stayed above zero. With beta 0.01 % too high, or a load just below (b - a_0)/m, the test failed."
+compared = "The first part is G6, with g >= m at every depth from a_0 to b. The second is G7, with the bound at every depth less than b and beta >= 0. G7 asks nothing of the sign of g. The text asks for a positive g only at depths less than b, so it now covers the usual case g = beta (b - x) and the case 2 - x that is written out in Example.lean. beta = 0 is allowed and fits no positive g, which does no harm. The printed proof now says why the distance left cannot reach zero. The text after it, the abstract, the conclusions, the README and the section on the layer claim no more: 'only if the growth rate falls to zero' is the first part turned round."
+unchecked = "Of the Lean proofs only the beginning of G7 was read; for G6 the statement and the definitions."
+by = "a referee agent with a fresh context, third reading after the repairs"
+date = 2026-12-27
+seal = "16fde46b10d040c7"
+
+[[review]]
+result = "any-law"
+verdict = "holds"
+tried = "4000 dwells with 1 to 300 pieces of creep rate, from zero to spikes over eight powers of ten, E, Z and T over several powers of ten, and q in (0, 1], also exactly 1. The stress fell to any value down to zero. With constant creep power and full relaxation the growth load is the bound, so it cannot be made smaller. By hand: a stress that ends in compression can exceed the bound, and the condition is printed."
+compared = "A continuous stress, never compressive, is hsigma and hsigma0, and the creep rate that is not negative and adds up to a finite strain is hr0 and hr. E > 0, Z > 0 and 0 < q <= 1 are printed as in Lean, and a dwell has a length above zero. The relaxation law is a right derivative in Lean, so a creep rate that jumps is covered; the text does not say this at eq:relax, which does no harm. Step 1 of the proof is W2, step 2 is W1, and the bound is W3. Both steps are complete. The README now has the condition on the stress; a finite strain follows from it. The abstract and the conclusions claim no more of the bound itself, and the use of step 2 for the growth load of the tests is right."
+unchecked = "Of the numbers in the text only the factor of two to three was repeated, with a program of my own: 1.8 to 2.8 for the follow-up factors 1 and 3, and more for larger ones in short dwells. The Lean proofs were not read, only the statements and the example of W3."
+by = "a referee agent with a fresh context, third reading after the repairs"
+date = 2026-12-27
+seal = "6679302028b3bb8b"

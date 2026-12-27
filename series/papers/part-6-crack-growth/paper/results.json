@@ -11,6 +11,7 @@
   "first_depth": 0.02,
   "cracks": {
     "reference_factor": 3.9513766445625684,
+    "exponent_power": 0.46,
     "single": [
       {
         "n": 1.0,
@@ -68,6 +69,12 @@
         "spacing_over_depth": 6.0,
         "length_over_depth": 2.709460617063864,
         "bound": 3.0
+      },
+      {
+        "n": 1.0,
+        "spacing_over_depth": 7.902753289125137,
+        "length_over_depth": 3.1215817445524983,
+        "bound": 3.9513766445625684
       },
       {
         "n": 1.0,
@@ -140,6 +147,12 @@
         "spacing_over_depth": 12.0,
         "length_over_depth": 8.87458447556226,
         "bound": 10.8909426987061
+      },
+      {
+        "n": 9.82,
+        "spacing_over_depth": 12.451896033291618,
+        "length_over_depth": 8.994029211461873,
+        "bound": 11.301073849068734
       },
       {
         "n": 9.82,
@@ -315,6 +328,15 @@
   "dwell": {
     "start_stress": 300.0,
     "modulus": 184615.3846153846,
+    "youngs_modulus": 160000.0,
+    "poisson_ratio": 0.3,
+    "creep_law": {
+      "primary": 2.960000000000006e-14,
+      "primary_time_exponent": 0.42131,
+      "primary_stress_exponent": 4.18,
+      "secondary": 5.28e-26,
+      "secondary_stress_exponent": 8.2
+    },
     "exponent": 8.2,
     "rows": [
       {
@@ -427,10 +449,12 @@
       "depth": 0.25,
       "any_law_mm": 0.07701783009255156,
       "norton_mm": 0.04986006671757228,
-      "transient_mm": 0.061638866872120814
+      "transient_mm": 0.061638866872120814,
+      "growing_mm": 0.175907245869396
     }
   },
   "layer": {
+    "slower": 22,
     "stress_ratio": 1.3699443345053621,
     "bulk_properties": 1.3699443345053621,
     "nominal_stress": 30.138775359117947,
@@ -837,6 +861,7 @@
       0.138,
       0.138
     ],
+    "highest_stress": 260.0,
     "exponent": {
       "deepest": {
         "q": 0.882,
@@ -869,6 +894,53 @@
         "misfit": 0.03634501300740156
       }
     },
+    "line_by_exponent": [
+      {
+        "q": 0.1,
+        "start": 0.16912461015985789,
+        "start_error": 0.01860009921900866,
+        "slope": 1.9700312101878688e-05,
+        "slope_error": 5.462370861761276e-06,
+        "curvature_over_error": 1.381905972544112,
+        "misfit": 0.052516608532292515
+      },
+      {
+        "q": 0.25,
+        "start": 0.16287691394186102,
+        "start_error": 0.017820434683878485,
+        "slope": 7.841083186744865e-05,
+        "slope_error": 1.898156645519158e-05,
+        "curvature_over_error": 1.20233928156427,
+        "misfit": 0.04871350884561939
+      },
+      {
+        "q": 0.5,
+        "start": 0.146973415669837,
+        "start_error": 0.016203764362353597,
+        "slope": 0.0007866637545659533,
+        "slope_error": 0.0001434118525652773,
+        "curvature_over_error": 0.5581227225759954,
+        "misfit": 0.04048039618239745
+      },
+      {
+        "q": 0.75,
+        "start": 0.11741663145642449,
+        "start_error": 0.013601334588849975,
+        "slope": 0.007956493536757182,
+        "slope_error": 0.000935243291361353,
+        "curvature_over_error": -0.06995876890373126,
+        "misfit": 0.0285903780370293
+      },
+      {
+        "q": 1.0,
+        "start": 0.08734608913795627,
+        "start_error": 0.02301879927817056,
+        "slope": 0.06456792609138483,
+        "slope_error": 0.010632048505475038,
+        "curvature_over_error": -0.047102277054460844,
+        "misfit": 0.03756300007069144
+      }
+    ],
     "predicted_line": [
       {
         "start": 0.13638978701287385,
@@ -1602,6 +1674,13 @@
         "least": 2.04333926706357,
         "most": 20.033327737487763
       },
+      "single_fitted": {
+        "bulk_ductility": 1.296264166840083,
+        "mean": 0.9999999999999982,
+        "scatter": 1.3106349522202352,
+        "least": 0.5211073961057802,
+        "most": 1.7948565778809358
+      },
       "crowded": [
         {
           "mean": 1.335746612512741,
@@ -1774,6 +1853,23 @@
         1.0185081323611889
       ]
     },
+    "falling_stress_when_held": {
+      "round": {
+        "0.3": 0.8682321423423959,
+        "0.5": 0.9559094777571526,
+        "0.6": 0.9960647212716539
+      },
+      "along": {
+        "0.3": 0.9055964303612551,
+        "0.5": 1.0318253496453105,
+        "0.6": 1.0901494574932418
+      },
+      "free": {
+        "0.3": 0.9169568432637208,
+        "0.5": 1.0567905599505016,
+        "0.6": 1.1235182791086535
+      }
+    },
     "measured": [
       {
         "material": "Type 316 pipe",
@@ -1789,7 +1885,7 @@
       },
       {
         "material": "Type 316 pipe",
-        "state": "aged 100\u00a0000 h",
+        "state": "aged 100 000 h",
         "test_temperature": 482,
         "j": 395,
         "source": "huang1995",
@@ -1801,7 +1897,7 @@
       },
       {
         "material": "16-8-2 weld",
-        "state": "aged 100\u00a0000 h",
+        "state": "aged 100 000 h",
         "test_temperature": 482,
         "j": 114,
         "source": "huang1995",
@@ -1813,7 +1909,7 @@
       },
       {
         "material": "Type 308 weld",
-        "state": "aged 100\u00a0000 h",
+        "state": "aged 100 000 h",
         "test_temperature": 427,
         "j": 103,
         "source": "huang1995",

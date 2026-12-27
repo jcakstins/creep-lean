@@ -43,7 +43,8 @@ def crowded_length(spacing: float, n: float) -> float:
 
 
 def driving_length(depth: float, n: float, spacing: float = math.inf) -> float:
-    """The smaller of the two limits. It is never below the finite element result."""
+    """The smaller of the two limits. The finite elements never exceed it by more than the error of
+    the fit in `shallow_factor`."""
     return min(shallow_factor(n) * depth, crowded_length(spacing, n))
 
 
@@ -102,6 +103,35 @@ def load_per_ductility(
         return alone + (depth - turn) / law.per_load(crowded_length(spacing, n), 1.0)
 
     return up_to(end) - up_to(start)
+
+
+def used_ductility(
+    rate: float,
+    stress: float,
+    start: float,
+    end: float,
+    n: float,
+    spacing: float = math.inf,
+    law: GrowthLaw = COMMON_LAW,
+) -> float:
+    """The creep strain over the ductility when a crack that began at `start` arrives at `end`, at
+    a steady stress and creep rate. It does not depend on the ductility (statement L5)."""
+    q = law.exponent
+    return rate ** (1 - q) / stress**q * load_per_ductility(start, end, n, spacing, law)
+
+
+def lost_life(
+    critical: float, collapse: float, start: float, q: float = COMMON_LAW.exponent
+) -> dict[str, float]:
+    """The share of the growth load from `start` to collapse that is lost by fracture at the
+    critical depth: the two limits of statements F7 and F7b, and the value for a single shallow
+    crack."""
+    first, middle, last = (a ** (1 - q) for a in (start, critical, collapse))
+    return {
+        "logarithms": math.log(collapse / critical) / math.log(collapse / start),
+        "single": (last - middle) / (last - first),
+        "lengths": (collapse - critical) / (collapse - start),
+    }
 
 
 def growth_load(power: np.ndarray, hours: np.ndarray, q: float) -> float:

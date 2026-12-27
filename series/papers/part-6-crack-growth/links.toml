@@ -1,0 +1,817 @@
+# What stands behind the mathematics of this paper apart from the Lean statements of its numbered
+# results. The keys are explained in series/tools/links.py, which checks this file and writes links.md.
+
+[[result]]
+id = "separation"
+what = "The resistance passed is the growth load, for every history and with steps in the material"
+algebra = ["growth.py: G0 growth function times load", "growth.py: G1 balance"]
+test = [
+    "test_part6.py: test_histories_with_one_growth_load_give_one_depth",
+    "test_part6.py: test_depth_agrees_with_integration",
+]
+
+[[result]]
+id = "materials"
+what = "A crack in the material with the lower growth function is not the deeper one"
+algebra = ["growth.py: G3 cost of a step"]
+test = ["test_part6.py: test_a_lower_bound_on_the_ductility_is_safe"]
+
+[[result]]
+id = "ductility"
+what = "The mean ductility of a profile, and a lower bound on the ductility"
+algebra = ["growth.py: G9 linear in the ductility", "growth.py: G10 resistance passed"]
+test = [
+    "test_part6.py: test_one_mean_ductility_stands_for_a_graded_profile",
+    "test_part6.py: test_a_lower_bound_on_the_ductility_is_safe",
+]
+
+[[result]]
+id = "shape"
+what = "The curve of depth against growth load bends as the growth function does"
+algebra = ["growth.py: G4 bend of the curve"]
+test = [
+    "test_part6.py: test_the_curve_of_depth_against_growth_load_bends_as_the_growth_function_does",
+]
+
+[[result]]
+id = "arrest"
+what = "A crack passes every depth unless the growth rate falls to zero there"
+algebra = [
+    "growth.py: G6 load to a depth",
+    "growth.py: G7 depth that nears b",
+    "growth.py: G7 starts at the first depth",
+]
+test = ["test_part6.py: test_only_a_growth_rate_that_falls_to_zero_stops_a_crack"]
+
+[[result]]
+id = "any-law"
+what = "The bound on the growth load of a dwell for any creep law"
+algebra = ["growth.py: W2 creep work of a dwell", "growth.py: W1 for primary creep"]
+test = ["test_part6.py: test_dwell_bound_holds_for_any_creep_law"]
+study = ["dwell"]
+
+[[result]]
+id = "transient"
+what = "The bound with the transient, and the sum of the two limits against the interpolation"
+algebra = [
+    "growth.py: W4 transient",
+    "growth.py: {name}",
+    "growth.py: W6 transient at short times",
+    "growth.py: W6 steady value at long times",
+]
+test = [
+    "test_part6.py: test_transient_bound_holds_with_two_driving_lengths",
+    "test_part6.py: test_the_sum_is_never_below_the_interpolation",
+]
+
+[[result]]
+id = "worst"
+what = "The growth load for Norton creep, and its one greatest value over the creep coefficient"
+algebra = [
+    "growth.py: W8 growth load over the stress",
+    "growth.py: W8 master curve",
+    "growth.py: W8a last factor for mu = 0",
+    "growth.py: W7a creep coefficient for a ratio",
+    "growth.py: W7 integral over v",
+    "growth.py: W7 last factor as that integral",
+    "growth.py: W7 the fraction rises with u",
+    "growth.py: W7 r above q",
+    "growth.py: W7 slope is zero where h is 1 - q",
+    "growth.py: W7 h in terms of 1/(1 + u)",
+    "growth.py: W7 h starts at 1",
+    "growth.py: W7 h ends at 1 - r for r below 1",
+    "growth.py: W7 h ends at 0 for r above 1",
+]
+test = [
+    "test_part6.py: test_worst_relaxation_ratio_is_the_peak",
+    "test_part6.py: test_dwell_bound_holds_for_any_creep_law",
+]
+study = ["dwell"]
+
+[[result]]
+id = "error"
+what = "The growth load to a depth is within the power q of the error in the driving length"
+algebra = ["growth.py: G8 error in the driving length"]
+test = [
+    "test_part6.py: test_error_in_the_driving_length_changes_the_growth_load_by_its_power",
+]
+
+[[result]]
+id = "closed"
+what = "The depth while the driving length is in proportion to depth, and while it is constant"
+algebra = [
+    "growth.py: L1 rate",
+    "growth.py: L1 starts at the first depth",
+    "growth.py: L2 rate",
+    "growth.py: L6 crowded driving length",
+]
+test = [
+    "test_part6.py: test_depth_agrees_with_integration",
+    "test_part6.py: test_crowded_cracks_reach_the_energy_limit",
+]
+
+[[result]]
+id = "share"
+what = "The share of the life beyond a depth lies between two ratios of depths"
+algebra = [
+    "fracture.py: F7 growth load of one step of depth",
+    "fracture.py: F7 row of cracks",
+    "fracture.py: F7 growth in proportion to depth",
+]
+test = [
+    "test_part6.py: test_share_of_life_lies_between_the_two_ratios",
+    "test_part6.py: test_only_the_upper_limit_holds_for_a_crack_deep_in_the_wall",
+]
+study = ["fracture"]
+
+[[result]]
+id = "wall"
+what = "The greatest wall in which the ligament yields before the crack fractures"
+algebra = [
+    "fracture.py: F8 distance to the greatest value",
+    "fracture.py: F8 greatest value",
+    "fracture.py: F9 limit wall",
+    "fracture.py: F9 limit wall from J",
+    "fracture.py: F10 limit wall",
+    "fracture.py: F10 constant factor",
+    "fracture.py: F11 one worst depth for a tube",
+]
+test = [
+    "test_part6.py: test_wall_for_collapse_is_exact",
+    "test_part6.py: test_toughness_for_collapse_is_below_the_closed_bound",
+    "test_part6.py: test_fracture_never_comes_first_in_a_thinner_wall",
+]
+study = ["fracture"]
+
+[[result]]
+id = "held"
+what = "The length over which a tube holds its wall at a crack round it and along it"
+algebra = [
+    "fracture.py: F13a beta from the stiffnesses",
+    "fracture.py: F13a length of a tube",
+    "fracture.py: F13 beam equation",
+    "fracture.py: F13 length 1/beta",
+    "fracture.py: F13a the part that grows",
+    "fracture.py: F13a turn at the crack",
+    "fracture.py: F14 moments of half the ring",
+    "fracture.py: F14a length pi r/3",
+]
+test = [
+    "test_part6.py: test_length_that_holds_a_crack_round_a_tube",
+    "test_part6.py: test_length_that_holds_a_crack_along_a_tube",
+]
+
+[[result]]
+id = "powers"
+what = "The creep power of a layer at the creep rate of the bulk, and at the stress of the bulk"
+algebra = ["growth.py: {name}"]
+test = ["test_part6.py: test_layer_and_bulk_at_one_creep_rate"]
+study = ["layer"]
+
+[[result]]
+id = "used"
+what = "The creep strain used up when the crack arrives does not depend on the ductility"
+algebra = ["growth.py: L5 ductility drops out"]
+test = ["test_part6.py: test_used_ductility_agrees_with_a_crack_grown_in_time"]
+study = ["layer"]
+
+[[result]]
+id = "extra"
+what = "The extra stress of a strong layer raises K by no more than a greater depth would"
+algebra = [
+    "fracture.py: F1 centre crack",
+    "fracture.py: F1 ends at one",
+    "fracture.py: F1 convex",
+    "fracture.py: F2 extra depth",
+    "fracture.py: F2 sharp layer",
+]
+test = [
+    "test_part6.py: test_stress_of_the_layer_counts_for_less_than_its_share_of_the_depth",
+    "test_part6.py: test_weight_of_an_edge_crack_passes_its_mean_once",
+    "test_part6.py: test_extra_depth_bounds_the_flow_of_a_strong_layer",
+]
+study = ["fracture"]
+
+[[result]]
+id = "bulk"
+what = "An assessment with the bulk's strength and toughness and the depth a_e is safe"
+algebra = ["fracture.py: F3 limit load"]
+test = ["test_part6.py: test_an_assessment_with_bulk_properties_is_safe"]
+
+[[result]]
+id = "run"
+what = "A crack that runs in the layer stops by its edge, and K stays below its value there"
+algebra = ["fracture.py: F6 after the edge"]
+test = ["test_part6.py: test_arrest_at_the_edge_of_the_layer"]
+study = ["fracture"]
+
+[[equation]]
+id = "eq:cstar"
+what = "The crack-tip parameter is the creep power times a driving length"
+lean = ["growthFunction", "growth_law_separates"]
+given = "definition: the driving length R. The reference stress estimate [@hughes2019] has R = (K/σ)²"
+
+[[equation]]
+id = "eq:law"
+what = "The growth law: a power of C* over the creep ductility"
+lean = ["growthFunction", "IsGrowth"]
+given = "assumption: the law of [@nikbin1986] with the constants of [@webster1994]"
+
+[[equation]]
+id = "eq:growth"
+what = "The growth rate as a function of depth times a function of time"
+lean = ["growth_law_separates", "growthFunction"]
+algebra = ["growth.py: G0 growth function times load"]
+
+[[equation]]
+id = "eq:load"
+what = "The growth load"
+lean = ["growthLoad"]
+given = "definition: the integral over time of the creep power to the power q"
+
+[[equation]]
+id = "eq:balance"
+what = "The resistance passed equals the growth load"
+lean = ["resistance_eq_growthLoad", "resistance"]
+algebra = ["growth.py: G1 balance"]
+test = ["test_part6.py: test_histories_with_one_growth_load_give_one_depth"]
+
+[[equation]]
+id = "eq:ductility"
+what = "The growth load between two depths as a weighted sum of the ductility"
+lean = ["resistance_ductility", "resistance_meanDuctility", "meanDuctility"]
+algebra = ["growth.py: G9 linear in the ductility"]
+test = ["test_part6.py: test_one_mean_ductility_stands_for_a_graded_profile"]
+
+[[equation]]
+id = "eq:arrest"
+what = "The depth of a crack whose growth rate falls to zero at the depth b"
+lean = ["depth_arrests"]
+algebra = [
+    "growth.py: G7 depth that nears b",
+    "growth.py: G7 starts at the first depth",
+]
+test = ["test_part6.py: test_only_a_growth_rate_that_falls_to_zero_stops_a_crack"]
+
+[[equation]]
+id = "eq:relax"
+what = "The stress in a dwell with elastic follow-up"
+lean = ["IsDwell"]
+given = "assumption: elastic follow-up with a constant factor, as in [@hughes2019]"
+
+[[equation]]
+id = "eq:anylaw"
+what = "The bound on the growth load of a dwell"
+lean = ["dwell_growthLoad_le", "growthLoad_le_work", "relaxation_work"]
+algebra = ["growth.py: W2 creep work of a dwell", "growth.py: W1 for primary creep"]
+test = ["test_part6.py: test_dwell_bound_holds_for_any_creep_law"]
+
+[[equation]]
+id = "eq:joined"
+what = "The interpolation between the transient and steady creep"
+lean = ["interpolation_le_transient"]
+algebra = [
+    "growth.py: W6 transient at short times",
+    "growth.py: W6 steady value at long times",
+]
+given = "assumption: the form of [@hughes2019], here with two driving lengths"
+
+[[equation]]
+id = "eq:transient"
+what = "The sum of the steady value and the transient"
+lean = ["interpolation_le_transient", "dwell_growthLoad_with_transient_le"]
+given = "assumption: the two limits are added. The limit at short times is that of [@riedel1980]"
+
+[[equation]]
+id = "eq:total"
+what = "The bound on the growth load with the transient"
+lean = ["dwell_growthLoad_with_transient_le", "growthLoad_add_transient_le"]
+algebra = ["growth.py: W4 transient", "growth.py: {name}"]
+test = ["test_part6.py: test_transient_bound_holds_with_two_driving_lengths"]
+
+[[equation]]
+id = "eq:master"
+what = "The growth load of a dwell with Norton creep"
+lean = ["norton_growthLoad_eq", "norton_growthLoad_eq_log"]
+algebra = [
+    "growth.py: W8 growth load over the stress",
+    "growth.py: W8 master curve",
+    "growth.py: W8a last factor for mu = 0",
+]
+test = ["test_part6.py: test_dwell_bound_holds_for_any_creep_law"]
+
+[[equation]]
+id = "eq:limits"
+what = "The driving length of one shallow crack, and of close cracks"
+lean = ["strip_energy"]
+algebra = ["growth.py: L6 crowded driving length"]
+study = ["cracks"]
+test = [
+    "test_part6.py: test_shallow_factor_fits_the_finite_elements",
+    "test_part6.py: test_crowded_cracks_reach_the_energy_limit",
+    "test_part6.py: test_the_smaller_limit_bounds_the_driving_length",
+]
+given = "known: C* of a strip is the energy rate that it gives up [@rice1968]. The first term is a fit"
+
+[[equation]]
+id = "eq:depths"
+what = "The depth of one shallow crack and of a crack in a row"
+lean = ["shallow_depth", "crowded_depth"]
+algebra = [
+    "growth.py: L1 rate",
+    "growth.py: L1 starts at the first depth",
+    "growth.py: L2 rate",
+]
+test = ["test_part6.py: test_depth_agrees_with_integration"]
+
+[[equation]]
+id = "eq:diagram"
+what = "The failure assessment diagram"
+lean = ["optionCurve"]
+given = "assumption: the procedure of [@zerbst2007]"
+
+[[equation]]
+id = "eq:share"
+what = "The two limits on the share of the life beyond a depth"
+lean = ["share_of_life_le", "share_of_life_ge"]
+algebra = [
+    "fracture.py: F7 growth load of one step of depth",
+    "fracture.py: F7 row of cracks",
+    "fracture.py: F7 growth in proportion to depth",
+]
+test = ["test_part6.py: test_share_of_life_lies_between_the_two_ratios"]
+
+[[equation]]
+id = "eq:wall"
+what = "The limit wall, and the toughness from J in plane strain"
+lean = ["collapse_first_iff_factor", "collapse_first_iff", "tube_wall_limit"]
+algebra = ["fracture.py: F10 limit wall", "fracture.py: F9 limit wall from J"]
+test = ["test_part6.py: test_wall_for_collapse_is_exact"]
+given = "definition: the second formula turns J into K in plane strain, as in [@zerbst2007]"
+
+[[equation]]
+id = "eq:held"
+what = "The lengths over which a tube holds its wall"
+lean = ["ring_crack_length_tube", "length_crack_ring_tube"]
+algebra = ["fracture.py: F13a length of a tube", "fracture.py: F14a length pi r/3"]
+test = [
+    "test_part6.py: test_length_that_holds_a_crack_round_a_tube",
+    "test_part6.py: test_length_that_holds_a_crack_along_a_tube",
+]
+
+[[equation]]
+id = "eq:powers"
+what = "The creep power of the layer over two values of the bulk"
+lean = ["layer_power_over_bulk", "layer_power_over_nominal"]
+algebra = ["growth.py: {name}"]
+test = ["test_part6.py: test_layer_and_bulk_at_one_creep_rate"]
+
+[[equation]]
+id = "eq:used"
+what = "The creep strain over the ductility when a crack arrives at a depth"
+lean = ["used_ductility_at_depth"]
+algebra = ["growth.py: L5 ductility drops out"]
+test = ["test_part6.py: test_used_ductility_agrees_with_a_crack_grown_in_time"]
+
+[[equation]]
+id = "eq:extra"
+what = "The stress intensity factor of a crack through a strong layer, and the greater depth that bounds it"
+lean = ["layer_as_extra_depth", "extra_stress_le", "extra_depth_of_layer"]
+algebra = ["fracture.py: F2 extra depth", "fracture.py: F2 sharp layer"]
+test = [
+    "test_part6.py: test_stress_of_the_layer_counts_for_less_than_its_share_of_the_depth",
+]
+
+[[equation]]
+id = "eq:lr"
+what = "The limit load of the cracked wall with a layer over that of bulk material"
+lean = ["limit_load_ratio"]
+algebra = ["fracture.py: F3 limit load"]
+test = ["test_part6.py: test_an_assessment_with_bulk_properties_is_safe"]
+
+[[claim]]
+id = "a law for the driving length"
+what = "The driving length does not depend on time"
+given = "assumption: exact in power-law creep with one exponent, where the fields scale with the load [@webster1994]"
+
+[[claim]]
+id = "growth loads add"
+what = "One sum serves a life of many dwells, in any order"
+lean = ["depth_eq_depthAt", "growthLoad"]
+test = ["test_part6.py: test_histories_with_one_growth_load_give_one_depth"]
+
+[[claim]]
+id = "brackets"
+what = "Two uniform materials bracket a graded one, and an upper estimate of R is safe"
+lean = ["depth_mono_material"]
+
+[[claim]]
+id = "straight line"
+what = "Measured depths that rise in a straight line from a deep start exclude g that does not fall"
+lean = ["depth_convexOn_growthLoad", "isGrowth_depthAt"]
+study = ["tests"]
+test = [
+    "test_part6.py: test_thick_layer_cracks_lie_on_a_straight_line_that_starts_deep",
+]
+
+[[claim]]
+id = "a step in ductility"
+what = "A step in ductility divides the growth rate by a finite number and does not stop a crack"
+lean = ["depth_passes", "Example.passes_the_layer"]
+study = ["layer"]
+
+[[claim]]
+id = "bound over ten times the time"
+what = "The bound rises as T^(1-q)"
+lean = ["dwell_growthLoad_le"]
+
+[[claim]]
+id = "fast creep"
+what = "Creep faster than the worst case gives less growth in a dwell"
+lean = ["norton_growthLoad_le_worst", "norton_relaxes_to"]
+study = ["dwell"]
+test = ["test_part6.py: test_worst_relaxation_ratio_is_the_peak"]
+
+[[claim]]
+id = "size of a dwell"
+what = "The bound is two to three times too high for one creep law, and the growth in one dwell"
+study = ["dwell"]
+given = "data: the creep law of RCC-MR as tabulated in [@coules2020]"
+
+[[claim]]
+id = "single cracks and rows"
+what = "The driving length by finite elements, the crossing of its limits and unequal neighbours"
+study = ["cracks"]
+test = [
+    "test_part6.py: test_single_crack_in_linear_material_is_the_edge_crack",
+    "test_part6.py: test_unequal_cracks_join_the_two_equal_cases",
+    "test_part6.py: test_the_smaller_limit_bounds_the_driving_length",
+]
+
+[[claim]]
+id = "conditions of the share"
+what = "The driving length of @eq:limits meets both conditions on the growth function"
+lean = ["driving_length_meets_conditions"]
+
+[[claim]]
+id = "deep cracks"
+what = "Deep in the wall g/a rises with depth, and only the upper limit of @eq:share holds"
+lean = ["share_of_life_le"]
+study = ["fracture"]
+test = [
+    "test_part6.py: test_only_the_upper_limit_holds_for_a_crack_deep_in_the_wall",
+]
+
+[[claim]]
+id = "life lost by fracture"
+what = "The life lost if the wall fractures before it collapses, and the critical depths"
+lean = ["share_of_life_le"]
+study = ["fracture"]
+test = [
+    "test_part6.py: test_life_lost_by_fracture",
+    "test_part6.py: test_fracture_never_comes_first_in_a_thinner_wall",
+]
+
+[[claim]]
+id = "the assessment curve"
+what = "The curve starts at one and falls, and its value at yield"
+lean = ["optionCurve"]
+study = ["fracture"]
+test = ["test_part6.py: test_assessment_curve_starts_at_one_and_falls"]
+given = "known: Option 1B of the procedure [@zerbst2007]"
+
+[[claim]]
+id = "limit per toughness"
+what = "The limit wall in mm for each kJ/m² for the tabulated crack in Type 316H"
+lean = ["tube_wall_limit", "tubeFactor"]
+study = ["fracture"]
+given = "data: the geometry factors of [@zerbst2007], with straight lines between them"
+
+[[claim]]
+id = "long cracks"
+what = "The geometry factors and the limit walls for cracks round and along the tube"
+study = ["fracture"]
+test = [
+    "test_part6.py: test_long_crack_agrees_with_a_line_spring",
+    "test_part6.py: test_longer_cracks_need_a_thinner_wall",
+]
+
+[[claim]]
+id = "toughness"
+what = "The measured values of toughness, and half of the lowest one"
+study = ["fracture"]
+given = "data: the sources in the table of toughness"
+
+[[claim]]
+id = "one creep rate"
+what = "Before the crack comes the layer and the bulk share one creep rate"
+given = "assumption: the layer is bonded to a bulk that creeps in the steady state [@cakstins2026b]"
+
+[[claim]]
+id = "slowing at the edge"
+what = "At the edge the growth rate falls by the ratio of the ductilities times M^q"
+lean = ["growth_law_separates", "layer_power_over_bulk"]
+study = ["layer"]
+
+[[claim]]
+id = "crack through the layer"
+what = "C* near the edge of the layer over the value from the creep power at the depth of the tip"
+study = ["cracks"]
+test = [
+    "test_part6.py: test_a_layer_as_strong_as_the_bulk_changes_nothing",
+    "test_part6.py: test_domain_independence_near_the_interface",
+]
+
+[[claim]]
+id = "used share of the ductility"
+what = "The share of its ductility that the layer has used when it is crossed"
+lean = ["used_ductility_at_depth"]
+study = ["layer"]
+test = ["test_part6.py: test_used_ductility_agrees_with_a_crack_grown_in_time"]
+
+[[claim]]
+id = "a crack alone"
+what = "How much faster a crack alone grows than one in a row"
+algebra = ["growth.py: G8 error in the driving length"]
+study = ["layer"]
+
+[[claim]]
+id = "weights"
+what = "Every weight that does not fall from the mouth to the tip meets the condition"
+lean = ["rising_weight_crosses_mean"]
+algebra = [
+    "fracture.py: F1 centre crack",
+    "fracture.py: F1 ends at one",
+    "fracture.py: F1 convex",
+]
+test = ["test_part6.py: test_weight_of_an_edge_crack_passes_its_mean_once"]
+
+[[claim]]
+id = "arrest toughness"
+what = "The arrest toughness that stops a crack at the edge, and the depth until K is as high again"
+lean = ["run_stops_by_edge", "intensity_after_edge"]
+study = ["fracture"]
+test = ["test_part6.py: test_arrest_at_the_edge_of_the_layer"]
+given = "assumption: the arrest condition of the procedure [@zerbst2007], with a dynamic factor"
+
+[[claim]]
+id = "limit wall with a layer"
+what = "The limit wall for the tabulated crack is a few lengths δ less with the layer"
+lean = ["layer_as_extra_depth"]
+study = ["fracture"]
+test = ["test_part6.py: test_layer_lowers_the_limit_wall_by_a_few_extra_depths"]
+
+[[claim]]
+id = "growth load of a test"
+what = "The measured strain and time give an upper value of the growth load for any creep curve"
+lean = ["growthLoad_le_work"]
+study = ["tests"]
+test = ["test_part6.py: test_growth_load_of_a_test_by_hand"]
+given = "data: the interrupted tests of [@eatonmckay2022]"
+
+[[claim]]
+id = "exponent of the tests"
+what = "The power of the growth law that the depths follow best"
+study = ["tests"]
+test = ["test_part6.py: test_the_fits_find_the_powers_that_made_the_data"]
+
+[[claim]]
+id = "implied ductility"
+what = "The mean ductility of the bulk that each crack past the layer has crossed"
+lean = ["resistance_ductility", "resistance_meanDuctility"]
+study = ["tests"]
+test = [
+    "test_part6.py: test_the_implied_ductility_gives_the_measured_depth_back",
+]
+
+[[claim]]
+id = "ductility over the coefficient"
+what = "The tests fix only the ratio of the ductility to D"
+lean = ["resistance_ductility"]
+algebra = ["growth.py: G9 linear in the ductility"]
+
+[[claim]]
+id = "predicted depths"
+what = "The predicted depths over the measured ones, and what they depend on"
+study = ["tests"]
+test = ["test_part6.py: test_mean_ratio_and_scatter_factor_by_hand"]
+
+[[code]]
+id = "growth.driving_length"
+what = "The driving length of @eq:limits"
+test = ["test_part6.py: test_the_smaller_limit_bounds_the_driving_length"]
+
+[[code]]
+id = "growth.shallow_factor"
+what = "The factor of one shallow crack in @eq:limits"
+test = ["test_part6.py: test_shallow_factor_fits_the_finite_elements"]
+
+[[code]]
+id = "growth.crowded_length"
+what = "The driving length of close cracks in @eq:limits"
+test = ["test_part6.py: test_crowded_cracks_reach_the_energy_limit"]
+
+[[code]]
+id = "growth.GrowthLaw.per_load"
+what = "The growth function of @eq:growth"
+test = ["test_part6.py: test_depth_agrees_with_integration"]
+
+[[code]]
+id = "growth.depth_after"
+what = "The depth from @eq:balance and @eq:depths"
+test = [
+    "test_part6.py: test_depth_agrees_with_integration",
+    "test_part6.py: test_histories_with_one_growth_load_give_one_depth",
+]
+
+[[code]]
+id = "growth.load_per_ductility"
+what = "The growth load between two depths of @eq:ductility, over a uniform ductility"
+test = ["test_part6.py: test_one_mean_ductility_stands_for_a_graded_profile"]
+
+[[code]]
+id = "growth.used_ductility"
+what = "The right side of @eq:used"
+test = ["test_part6.py: test_used_ductility_agrees_with_a_crack_grown_in_time"]
+
+[[code]]
+id = "growth.lost_life"
+what = "The share of the life beyond a depth, and the two limits of @eq:share"
+test = ["test_part6.py: test_life_lost_by_fracture"]
+
+[[code]]
+id = "growth.growth_load"
+what = "The growth load of @eq:load for a computed history"
+test = ["test_part6.py: test_dwell_bound_holds_for_any_creep_law"]
+
+[[code]]
+id = "growth.load_bound"
+what = "The growth load of steady creep with a given creep work and time"
+test = [
+    "test_part6.py: test_growth_load_of_a_test_by_hand",
+    "test_part6.py: test_dwell_bound_holds_for_any_creep_law",
+]
+
+[[code]]
+id = "dwell.any_law"
+what = "The bound of @eq:anylaw in units of the start of the dwell"
+test = ["test_part6.py: test_dwell_bound_holds_for_any_creep_law"]
+
+[[code]]
+id = "dwell.transient"
+what = "The second term of @eq:total"
+test = ["test_part6.py: test_transient_bound_holds_with_two_driving_lengths"]
+
+[[code]]
+id = "dwell.norton"
+what = "The growth load of @eq:master"
+test = [
+    "test_part6.py: test_dwell_bound_holds_for_any_creep_law",
+    "test_part6.py: test_layer_and_bulk_at_one_creep_rate",
+]
+
+[[code]]
+id = "dwell.norton_worst"
+what = "The relaxation ratio with the greatest growth load"
+test = ["test_part6.py: test_worst_relaxation_ratio_is_the_peak"]
+
+[[code]]
+id = "crack_fe.solve"
+what = "C* of a crack in a row by finite elements"
+test = [
+    "test_part6.py: test_single_crack_in_linear_material_is_the_edge_crack",
+    "test_part6.py: test_crowded_cracks_reach_the_energy_limit",
+    "test_part6.py: test_domain_independence_near_the_interface",
+]
+
+[[code]]
+id = "fracture.assessment_curve"
+what = "The assessment curve f of @eq:diagram"
+test = ["test_part6.py: test_assessment_curve_starts_at_one_and_falls"]
+
+[[code]]
+id = "fracture.wall_for_collapse"
+what = "The limit wall, with and without a layer. Without one it is that of @eq:wall"
+test = [
+    "test_part6.py: test_wall_for_collapse_is_exact",
+    "test_part6.py: test_layer_lowers_the_limit_wall_by_a_few_extra_depths",
+]
+
+[[code]]
+id = "fracture.toughness_from_j"
+what = "The toughness from J, @eq:wall"
+test = ["test_part6.py: test_wall_for_collapse_is_exact"]
+
+[[code]]
+id = "fracture.toughness_for_collapse"
+what = "The toughness at which the ligament yields before the crack fractures"
+test = ["test_part6.py: test_toughness_for_collapse_is_below_the_closed_bound"]
+
+[[code]]
+id = "fracture.toughness_needed"
+what = "The toughness that meets @eq:diagram at one depth and stress"
+test = ["test_part6.py: test_an_assessment_with_bulk_properties_is_safe"]
+
+[[code]]
+id = "fracture.critical_depth"
+what = "The depth at which @eq:diagram is no longer met"
+test = ["test_part6.py: test_fracture_never_comes_first_in_a_thinner_wall"]
+
+[[code]]
+id = "fracture.held_round"
+what = "The length of @eq:held for a crack round the tube"
+test = ["test_part6.py: test_length_that_holds_a_crack_round_a_tube"]
+
+[[code]]
+id = "fracture.held_along"
+what = "The length of @eq:held for a crack along the tube"
+test = ["test_part6.py: test_length_that_holds_a_crack_along_a_tube"]
+
+[[code]]
+id = "fracture.long_crack"
+what = "The geometry factor of a long crack"
+test = ["test_part6.py: test_long_crack_agrees_with_a_line_spring"]
+
+[[code]]
+id = "fracture.layer_delta"
+what = "The length δ of a sharp layer, @eq:extra with V = 1"
+test = ["test_part6.py: test_extra_depth_bounds_the_flow_of_a_strong_layer"]
+
+[[code]]
+id = "fracture.edge_weight"
+what = "The weight of an elastic edge crack"
+test = ["test_part6.py: test_weight_of_an_edge_crack_passes_its_mean_once"]
+
+[[code]]
+id = "fracture.layer_share"
+what = "The effect of a layer on K of an edge crack, over that of the bulk stress"
+test = [
+    "test_part6.py: test_stress_of_the_layer_counts_for_less_than_its_share_of_the_depth",
+]
+
+[[code]]
+id = "fracture.falling_stress"
+what = "Falling stresses on the tabulated crack against the bound"
+test = [
+    "test_part6.py: test_stress_of_the_layer_counts_for_less_than_its_share_of_the_depth",
+]
+
+[[code]]
+id = "fracture.strip_factors"
+what = "The handbook factors of a strip that is free to bend"
+test = [
+    "test_part6.py: test_a_wall_that_can_turn_breaks_the_condition_on_the_weight",
+]
+
+[[code]]
+id = "fracture.falling_stress_when_held"
+what = "The same comparison for a long crack, in a wall that can turn"
+test = [
+    "test_part6.py: test_a_wall_that_can_turn_breaks_the_condition_on_the_weight",
+]
+
+[[code]]
+id = "fracture.toughness_for_arrest"
+what = "The arrest toughness that stops a crack at the edge of the layer"
+test = ["test_part6.py: test_arrest_at_the_edge_of_the_layer"]
+
+[[code]]
+id = "comparison.implied_ductility"
+what = "The bulk ductility that a crack implies, @eq:ductility"
+test = [
+    "test_part6.py: test_the_implied_ductility_gives_the_measured_depth_back",
+]
+
+[[code]]
+id = "comparison.predict"
+what = "The predicted depths of the tests"
+test = [
+    "test_part6.py: test_the_implied_ductility_gives_the_measured_depth_back",
+]
+
+[[code]]
+id = "comparison.loads"
+what = "The growth load of each test"
+test = ["test_part6.py: test_growth_load_of_a_test_by_hand"]
+
+[[code]]
+id = "comparison.fitted_exponent"
+what = "The power of the growth load that the depths follow best"
+test = ["test_part6.py: test_the_fits_find_the_powers_that_made_the_data"]
+
+[[code]]
+id = "comparison.straight_line"
+what = "The straight line through depths against growth load"
+test = [
+    "test_part6.py: test_thick_layer_cracks_lie_on_a_straight_line_that_starts_deep",
+]
+
+[[code]]
+id = "comparison.trend"
+what = "The power of the creep rate that the implied ductility follows"
+test = ["test_part6.py: test_the_fits_find_the_powers_that_made_the_data"]
+
+[[code]]
+id = "comparison.against"
+what = "The mean ratio of predicted to measured depth, and the scatter factor"
+test = ["test_part6.py: test_mean_ratio_and_scatter_factor_by_hand"]

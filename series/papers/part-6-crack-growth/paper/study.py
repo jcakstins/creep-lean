@@ -17,6 +17,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
+from scipy.optimize import brentq
 
 from part1 import type_316h
 from part1.dwell import simulate_dwell
@@ -27,19 +28,23 @@ from part6.comparison import (
     CREEP_EXPONENT,
     FIRST_DEPTH,
     LAYER_DUCTILITY,
+    SLOWER,
     SPACINGS,
     STRESS_RATIO,
 )
 from part6.crack_fe import Crack, Solution, solve
 from part6.growth import (
     EDGE_CRACK,
+    EXPONENT_POWER,
     GrowthLaw,
     Zone,
     crowded_length,
     depth_after,
     driving_length,
     growth_load,
+    lost_life,
     shallow_factor,
+    used_ductility,
 )
 
 TARGET = Path(__file__).resolve().parent / "results.json"
@@ -49,13 +54,19 @@ Q = LAW.exponent
 
 EXPONENTS = (1.0, 3.0, 5.0, 7.0, N, 12.0)
 HALF_SPACINGS = (0.5, 1.0, 2.0, 3.0, 4.0, 6.0, 8.0, 12.0, 16.0, 24.0)
+# Half the spacing at which the two limits of the driving length cross, for each exponent
+CROSSING = {n: shallow_factor(n) / crowded_length(2, n) for n in (1.0, N)}
 LAYER_DEPTHS = (0.05, 0.1, 0.2, 0.35, 0.5, 0.65, 0.8, 0.9, 0.95)
 BULK_DEPTHS = (1.05, 1.1, 1.25, 1.5, 2.0, 3.0, 4.0)
 NEIGHBOURS = (0.0, 0.25, 0.5, 0.75, 0.9, 1.0)
 
 SINGLE = {n: Crack(n, 40, 40) for n in EXPONENTS}
 WIDER = Crack(N, 80, 80)
-SPACED = {(n, h): Crack(n, h, max(8.0, min(40.0, 8 * h))) for n in (1.0, N) for h in HALF_SPACINGS}
+SPACED = {
+    (n, h): Crack(n, h, max(8.0, min(40.0, 8 * h)))
+    for n, crossing in CROSSING.items()
+    for h in sorted((*HALF_SPACINGS, crossing))
+}
 LAYERED = {x: Crack(N, 40, 40, 1 / x, STRESS_RATIO) for x in LAYER_DEPTHS + BULK_DEPTHS}
 UNEQUAL = {(h, b): Crack(N, h, 30, neighbour=b) for h in (2.0, 4.0) for b in NEIGHBOURS}
 
@@ -82,6 +93,7 @@ def cracks(solved: dict[Crack, Solution]) -> dict:
     alone = length(SINGLE[N])
     return {
         "reference_factor": EDGE_CRACK,
+        "exponent_power": EXPONENT_POWER,
         "single": [
             {"n": n, "factor": length(c), "fit": shallow_factor(n)} for n, c in SINGLE.items()
         ],
@@ -108,6 +120,21 @@ def cracks(solved: dict[Crack, Solution]) -> dict:
             for (h, b), c in UNEQUAL.items()
         ],
         "largest_domain_spread": max(float(s.spread) for s in solved.values()),
+    }
+
+
+def creep_law() -> dict[str, float]:
+    """The published creep law, as the strain after t hours in primary creep, C1·t^C2·stress^n1,
+    and the rate of secondary creep, C·stress^n. Read back from Part I's model of it."""
+    primary, secondary = type_316h.primary_creep_law(), type_316h.secondary_creep_law()
+    over_strain, hardening, exponent = type_316h.creep_exponents()
+    time = 1 / (1 + hardening)
+    return {
+        "primary": (primary.rate(1.0, 1.0) / time) ** time,
+        "primary_time_exponent": time,
+        "primary_stress_exponent": over_strain * time,
+        "secondary": secondary.rate(1.0),
+        "secondary_stress_exponent": exponent,
     }
 
 
@@ -141,9 +168,18 @@ def one_dwell() -> dict:
     scale = (start**2 / full.modulus) ** Q * hours ** (1 - Q)
     exponent = type_316h.secondary_creep_exponent()
     step = LAW.per_load(shallow_factor(exponent) * depth, BULK_DUCTILITY) * scale
+    relaxing = step * dwell.any_law(1, Q)
+    # The transient is set by the elastic field, so it takes the elastic driving length
+    transient = step * dwell.transient(exponent, Q) * (EDGE_CRACK / shallow_factor(exponent)) ** Q
+    # Both driving lengths are in proportion to the depth, so both terms grow with it as L1 says
+    load = (relaxing + transient) / LAW.per_load(shallow_factor(exponent) * depth, BULK_DUCTILITY)
+    grown = depth_after(load, depth, [Zone(math.inf, BULK_DUCTILITY)], exponent, law=LAW)
     return {
         "start_stress": start,
         "modulus": full.modulus,
+        "youngs_modulus": type_316h.YOUNGS_MODULUS,
+        "poisson_ratio": type_316h.POISSON_RATIO,
+        "creep_law": creep_law(),
         "exponent": exponent,
         "rows": rows,
         "worst": worst,
@@ -152,12 +188,10 @@ def one_dwell() -> dict:
         "example": {
             "hours": hours,
             "depth": depth,
-            "any_law_mm": step * dwell.any_law(1, Q),
+            "any_law_mm": relaxing,
             "norton_mm": step * dwell.norton_worst(exponent, 1, Q)[1],
-            # The transient is set by the elastic field, so it takes the elastic driving length
-            "transient_mm": step
-            * dwell.transient(exponent, Q)
-            * (EDGE_CRACK / shallow_factor(exponent)) ** Q,
+            "transient_mm": transient,
+            "growing_mm": grown - depth,
         },
     }
 
@@ -223,6 +257,17 @@ def implied(data: comparison.Tests) -> dict:
     return {"rate": rate.tolist(), "rows": rows}
 
 
+def one_crack_fitted(data: comparison.Tests) -> dict:
+    """The bulk ductility at which one crack without neighbours, behind a brittle layer, has the
+    right size on average, and how much its depths then scatter about the measured ones."""
+
+    def found(bulk: float) -> dict[str, float]:
+        return comparison.against(comparison.predict(data, math.inf, bulk=bulk), data.deepest)
+
+    bulk = brentq(lambda x: found(x)["mean"] - 1, BULK_DUCTILITY, 5.0)
+    return {"bulk_ductility": bulk} | found(bulk)
+
+
 def interrupted_tests() -> dict:
     data = comparison.tests()
     single = comparison.predict(data, math.inf)
@@ -237,6 +282,7 @@ def interrupted_tests() -> dict:
         "deepest": data.deepest.tolist(),
         "condition": data.condition.tolist(),
         "layer": data.layer.tolist(),
+        "highest_stress": float(data.stress.max()),
         "exponent": {
             "deepest": comparison.fitted_exponent(data.deepest, data),
             "mean": comparison.fitted_exponent(data.mean, data),
@@ -245,6 +291,13 @@ def interrupted_tests() -> dict:
             name: comparison.straight_line(data.deepest[chosen], comparison.loads(data)[chosen])
             for name, chosen in (("thick", data.thick), ("thin", ~data.thick))
         },
+        "line_by_exponent": [
+            {"q": q}
+            | comparison.straight_line(
+                data.deepest[data.thick], comparison.loads(data, q)[data.thick]
+            )
+            for q in (0.1, 0.25, 0.5, 0.75, 1.0)
+        ],
         "predicted_line": [
             comparison.straight_line(p[data.thick], comparison.loads(data)[data.thick])
             for p in crowded
@@ -255,6 +308,7 @@ def interrupted_tests() -> dict:
         "prediction": {"single": single.tolist(), "crowded": [p.tolist() for p in crowded]},
         "against_deepest": {
             "single": comparison.against(single, data.deepest),
+            "single_fitted": one_crack_fitted(data),
             "crowded": [comparison.against(p, data.deepest) for p in crowded],
             "single_uniform_layer": comparison.against(
                 comparison.predict(data, math.inf, LAYER_DUCTILITY, LAYER_DUCTILITY), data.deepest
@@ -283,23 +337,12 @@ def interrupted_tests() -> dict:
     }
 
 
-def lost_life(critical: float, collapse: float, start: float) -> dict[str, float]:
-    """The share of the growth load up to collapse that is lost by fracture at the critical depth:
-    the two limits of statement F7, and the value for a single shallow crack."""
-    first, middle, last = (a ** (1 - Q) for a in (start, critical, collapse))
-    return {
-        "logarithms": math.log(collapse / critical) / math.log(collapse / start),
-        "single": (last - middle) / (last - first),
-        "lengths": (collapse - critical) / (collapse - start),
-    }
-
-
 def fracture_results(solved: dict[Crack, Solution]) -> dict:
     """The layer's part in K, and when fracture comes before the collapse of the ligament."""
     bulk = precarburised_tests.PROOF_STRESS_AS_RECEIVED
     hard = precarburised_tests.PROOF_STRESS_LAYER
     strength = hard / bulk
-    extra = fracture.extra_depth(strength, LAYER_MM)
+    extra = fracture.layer_delta(strength, LAYER_MM)
     alone = solved[SINGLE[N]].driving_force
     held = {
         "round": fracture.held_round(TUBE_RADIUS),
@@ -345,6 +388,10 @@ def fracture_results(solved: dict[Crack, Solution]) -> dict:
             for x, c in STRONG.items()
         ],
         "falling_stress": {str(k): fracture.falling_stress(k) for k in fracture.TUBE},
+        "falling_stress_when_held": {
+            name: {str(x): fracture.falling_stress_when_held(x, length) for x in (0.3, 0.5, 0.6)}
+            for name, length in (held | {"free": math.inf}).items()
+        },
         "measured": [row._asdict() | limits(row.j) for row in toughness.MEASURED],
         "cautious": limits(toughness.CAUTIOUS),
         "hardened": {
@@ -391,21 +438,18 @@ def fracture_results(solved: dict[Crack, Solution]) -> dict:
 def layer_rules() -> dict:
     """What the choice of properties does to C*, and what happens at the edge of the layer."""
     data = comparison.tests()
-    rate = data.strain / data.hours
-    edge = data.layer
     crossing = []
     for spacing in SPACINGS:
-        stress = STRESS_RATIO * data.stress
-        turn = min(crowded_length(spacing, N) / shallow_factor(N), 1e9)
-        shallow = np.minimum(edge, turn)
-        start = np.minimum(FIRST_DEPTH, shallow)
-        near = (shallow ** (1 - Q) - start ** (1 - Q)) / (1 - Q) / shallow_factor(N) ** Q
-        far = np.maximum(edge - turn, 0) / crowded_length(spacing, N) ** Q
-        integral = (near + far) / 1e-3**Q
-        used = rate ** (1 - Q) / (LAW.coefficient * stress**Q) * integral  # statement L5
-        crossing.append({"spacing": spacing, "least": float(used.min()), "most": float(used.max())})
+        used = [
+            used_ductility(rate, STRESS_RATIO * stress, FIRST_DEPTH, edge, N, spacing)
+            for rate, stress, edge in zip(
+                data.strain / data.hours, data.stress, data.layer, strict=True
+            )
+        ]
+        crossing.append({"spacing": spacing, "least": float(min(used)), "most": float(max(used))})
     growth = STRESS_RATIO**Q
     return {
+        "slower": SLOWER,
         "stress_ratio": STRESS_RATIO,
         "bulk_properties": STRESS_RATIO,
         "nominal_stress": STRESS_RATIO ** (1 + N),

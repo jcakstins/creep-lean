@@ -19,7 +19,8 @@ Array = NDArray[np.float64]
 
 SPACINGS = (20 / 48, 40 / 48)  # mm
 CREEP_EXPONENT = 9.82  # of the as-received High Mn cast, from Part II
-STRESS_RATIO = 22 ** (1 / CREEP_EXPONENT)  # layer over bulk at one creep rate, from Part II
+SLOWER = 22  # how much slower the layer creeps than the bulk at one stress, from Part II
+STRESS_RATIO = SLOWER ** (1 / CREEP_EXPONENT)  # layer over bulk at one creep rate
 LAYER_DUCTILITY = 0.01  # the thesis behind Part II
 BULK_DUCTILITY = 0.21  # as-received 316H at 550 °C, Zhou et al. (2020)
 FIRST_DEPTH = 0.02  # mm, a starting crack

@@ -12,6 +12,12 @@ def _table(rows: list[dict], caption: str, label: str):
     return tb.table(rows, caption=caption, label=label, markdown=True)
 
 
+def _scientific(value: float) -> str:
+    """A number with three digits as a power of ten, for a formula."""
+    digits, power = f"{value:.2e}".split("e")
+    return f"{digits} times 10^({int(power)})"
+
+
 def symbols():
     rows = [
         ("$a$, $a_0$", "depth of the crack, and its depth at the start"),
@@ -22,7 +28,8 @@ def symbols():
         ("$epsilon_f (a)$", "creep ductility at the depth $a$"),
         ("$g(a)$", "growth function: the geometry and the material, @eq:growth"),
         ("$Lambda$", "growth load: the history, @eq:load"),
-        ("$n$, $E$, $Z$", "creep exponent, elastic modulus, elastic follow-up factor"),
+        ("$n$, $Z$", "creep exponent, elastic follow-up factor"),
+        ("$E$, $nu$", "elastic modulus, Poisson's ratio"),
         ("$sigma_0$, $T$", "stress at the start of a dwell, and its length"),
         ("$s$, $t_L$", "spacing of equal cracks, depth of the layer"),
         ("$k$, $M$", "how much slower the layer creeps; its stress over the bulk's"),
@@ -32,7 +39,10 @@ def symbols():
         ("$m$", "greatest value of $Y (x) (1 - x) sqrt(x)$ for $x = a \\/ T_w$, @eq:wall"),
         ("$r$, $ell$", "mean radius of a tube, length over which it holds its wall, @eq:held"),
         ("$sigma_y$, $J$", "proof stress of the bulk, toughness as an energy"),
-        ("$delta$, $V$", "extra depth for the layer, factor on $K$ of its extra stress"),
+        (
+            "$delta$, $V$",
+            "length in the depth $a_e$ of @eq:extra, factor on $K$ of the layer's extra stress",
+        ),
     ]
     return _table(
         [{"Symbol": symbol, "Meaning": meaning} for symbol, meaning in rows],
@@ -42,9 +52,14 @@ def symbols():
 
 
 def inputs(f: Facts):
-    ductility = f.results["ductility"]
+    ductility, law, creep = f.results["ductility"], f.results["law"], f.dwell["creep_law"]
+    young, poisson = f.dwell["youngs_modulus"], f.dwell["poisson_ratio"]
     rows = [
-        ("Growth law", "$D = 3$, $q = 0.85$ (mm/h, MJ/m²h)", "Plane stress [@webster1994]"),
+        (
+            "Growth law",
+            f"$D = {law['coefficient']:g}$, $q = {law['exponent']:g}$ (mm/h, MJ/m²h)",
+            "Plane stress [@webster1994]",
+        ),
         (
             "Creep exponent",
             f"$n = {f.results['exponent']:g}$",
@@ -52,7 +67,7 @@ def inputs(f: Facts):
         ),
         (
             "How much slower the layer creeps",
-            "$k = 22$",
+            f"$k = {f.layer['slower']}$",
             "One hollow test piece [@chevalier2018]",
         ),
         ("Ductility of the layer", f"{100 * ductility['layer']:.0f} %", "[@cakstins2020]"),
@@ -70,14 +85,18 @@ def inputs(f: Facts):
         ("Depth of the crack at the start", f"{f.results['first_depth']:g} mm", "Assumed"),
         (
             "Creep law, dwells only",
-            "primary strain $2.96 times 10^(-14) t^0.421 sigma^4.18$, secondary rate "
-            "$5.28 times 10^(-26) sigma^8.2$ (MPa, h)",
+            f"primary strain ${_scientific(creep['primary'])} "
+            f"t^{creep['primary_time_exponent']:.3g} "
+            f"sigma^{creep['primary_stress_exponent']:.3g}$, secondary rate "
+            f"${_scientific(creep['secondary'])} sigma^{creep['secondary_stress_exponent']:.3g}$ "
+            "(MPa, h)",
             "RCC-MR at 550 °C, as tabulated in [@coules2020]; strain hardening",
         ),
         (
             "Modulus, dwells only",
             f"$E = {f.dwell['modulus'] / 1000:.0f}$ GPa",
-            "$3 E_0 \\/ (2 (1 + nu))$ with $E_0 = 160$ GPa, $nu = 0.3$, round values",
+            f"$3 E_0 \\/ (2 (1 + nu))$ with $E_0 = {young / 1000:.0f}$ GPa, $nu = {poisson:g}$, "
+            "round values",
         ),
     ]
     return _table(
@@ -149,10 +168,10 @@ def explanations(f: Facts):
     first, second = f.tests["spacings"]
     return _table(
         rows,
-        "Competing explanations against the deepest cracks of the 23 tests. Two values are for "
-        f"crack spacings of {sig(first, 2)} and {sig(second, 2)} mm. The scatter factor is the "
-        "exponential of the standard deviation of the logarithm of predicted over measured "
-        "depth.",
+        f"Competing explanations against the deepest cracks of the {f.tests['count']} tests. Two "
+        f"values are for crack spacings of {sig(first, 2)} and {sig(second, 2)} mm. The mean is "
+        "the geometric mean. The scatter factor is the exponential of the standard deviation of "
+        "the logarithm of predicted over measured depth.",
         "tbl:explanations",
     )
 

@@ -38,7 +38,7 @@ def section(paper: Context) -> list:
         ),
         text(
             "**How much the critical depth matters.** It is often uncertain, because the toughness",
-            "is. The life is the growth load up to that depth.",
+            "is. The life is counted here as the growth load up to that depth.",
         ),
         tb.equation(
             "(ln(a_2 \\/ a_1)) / (ln(a_2 \\/ a_0)) <= "
@@ -47,33 +47,36 @@ def section(paper: Context) -> list:
         ),
         n.statement(
             "share",
-            """Let $g$ not fall with depth and rise no faster than in proportion to it. Then the
-            share of the life that is spent between the depths $a_1$ and $a_2$ lies between the
-            limits of @eq:share.""",
+            f"""Let $0 < a_0 < a_1 < a_2$, and let $g$ be as in {n.name("separation")}. The share
+            of the life from $a_0$ to $a_2$ that is spent beyond $a_1$ is at most the right side of
+            @eq:share if $g$ does not fall with depth. It is at least the left side if $g \\/ a$
+            does not rise with depth.""",
         ),
         proof(
-            "By @eq:balance a step $dif a$ costs the growth load $dif a \\/ g$. This does not rise",
-            "with depth, so the last part of the path costs no more than in proportion to its",
-            "length. A step of $ln a$ costs $a \\/ g$, which does not fall. So the last part costs",
-            "at least in proportion to its logarithm.",
+            "By @eq:balance a step $dif a$ costs the growth load $dif a \\/ g$. If $g$ does not",
+            "fall, this does not rise with depth, so the last part of the path costs no more than",
+            "in proportion to its length. A step of $ln a$ costs $a \\/ g$. If this does not fall,",
+            "the last part costs at least in proportion to its logarithm.",
         ),
         text(
-            "**What it says.** A single shallow crack and a crack in a row both meet the",
-            "conditions, for every $q <= 1$. The limits need no growth constant, no stress and no",
-            f"spacing. Take a crack in a thick wall that grows from {sig(life['start'], 1)} mm",
+            "**What it says.** In uniform material a crack with the driving length of @eq:limits",
+            "meets both conditions, alone or in a row, for every $q$ from 0 to 1. The limits need",
+            "no growth constant, no stress and no spacing. Take a crack that is shallow in its",
+            f"wall and grows from {sig(life['start'], 1)} mm",
             f"to a critical depth of {life['critical']:g} mm. If the critical depth is only half",
             f"of that, between {sig(100 * life['logarithms'], 2)} and",
             f"{sig(100 * life['lengths'], 2)} % of the life is lost. A single crack loses",
             f"{sig(100 * life['single'], 2)} %. Most of its life is spent while it is shallow.",
-            "When the crack is deep against the wall, $R$ rises faster than the depth. Then",
-            "only the upper limit holds.",
+            "When the crack is deep against the wall, $R$ rises faster than the depth. Once $R^q$",
+            "does so too, the second condition fails, and only the upper limit is sure.",
         ),
         text(
             "**Fracture or collapse.** Take a wall of thickness $T_w$ that cannot rotate, as in a",
             "tube. The ligament yields at $sigma = sigma_y (1 - a \\/ T_w)$, where $sigma_y$ is",
             "the proof stress. Write $K = Y sigma sqrt(pi a)$ with a geometry factor $Y (x)$",
-            "that depends on the depth over the wall, $x = a \\/ T_w$. Let $m$ be the greatest",
-            "value of $Y (x) (1 - x) sqrt(x)$ over the depths that are considered.",
+            "that depends on the depth over the wall, $x = a \\/ T_w$. Let $m > 0$ be the greatest",
+            "value of $Y (x) (1 - x) sqrt(x)$ over the depths that are considered, reached at",
+            "one of them.",
         ),
         tb.equation(
             "T^* = 1 / pi ((f(1) K_(m a t)) / (m sigma_y))^2, quad quad "
@@ -82,9 +85,12 @@ def section(paper: Context) -> list:
         ),
         n.statement(
             "wall",
-            """If $T_w <= T^*$ of @eq:wall, the ligament yields before the crack fractures, for
-            every depth considered and every stress. In a thicker wall there is such a depth and a
-            stress for which fracture comes first.""",
+            """Take a wall that cannot rotate, with $Y (x) >= 0$ and $m$ as above. Let $f(1) > 0$
+            and let $f$ be nowhere below $f(1)$ up to $L_r = 1$. If $T_w <= T^*$ of @eq:wall,
+            @eq:diagram is met at every depth considered and every stress up to yield of the
+            ligament, so fracture comes no earlier than yield. In a thicker wall there
+            is a depth among them and a stress up to yield for which @eq:diagram is not met, so
+            fracture comes no later than yield.""",
         ),
         proof(
             "Put the stress at yield of the ligament into $K$. This gives",
@@ -94,7 +100,8 @@ def section(paper: Context) -> list:
             "depth is a third of the wall and $m = 2 Y \\/ (3 sqrt(3))$.",
         ),
         text(
-            "**What it says.** In walls thinner than $T^*$ the toughness has no part in the life.",
+            "**What it says.** In walls no thicker than $T^*$ the toughness has no part in the",
+            "life.",
             "The limit is in proportion to the toughness when that is given as $J$. A published",
             "table [@zerbst2007, Table 5.1] gives $Y$ to 0.8 of the wall for a surface crack ten",
             "times as long as deep, in a tube with an inner radius of ten times the wall. It gives",
@@ -105,7 +112,8 @@ def section(paper: Context) -> list:
             "**Longer cracks.** A longer crack opens more. The extreme is a crack that runs all",
             "the way round the tube or along the whole of it. Its section is a strip with an edge",
             "crack. The crack turns the wall beside it, and the tube holds the wall back. Let",
-            "$r$ be the mean radius of the tube and",
+            "$r$ be the mean radius of the tube. The limit load is still taken as that of a wall",
+            "that cannot rotate. Put",
         ),
         tb.equation(
             'ell_"round" = sqrt(r T_w) / [3 (1 - nu^2)]^(1 \\/ 4), quad quad '
@@ -114,20 +122,28 @@ def section(paper: Context) -> list:
         ),
         n.statement(
             "held",
-            """At a long crack the wall of a thin tube turns as in a strip that is held straight at
-            the distance $ell$ of @eq:held from the crack.""",
+            """Let a thin elastic tube have a crack all the way round it or along its whole
+            length. The crack round it loads the wall with a moment and no shear, and the
+            deflection of the wall, its slope, the moment and the shear die away from the crack.
+            The crack along it loads the ring with a moment and with a hoop force that does no
+            work. In both cases the wall turns at the crack by its curvature there times the length
+            $ell$ of @eq:held, as a strip does that is held straight at this distance.""",
         ),
         proof(
             "In the strip the moment is the same all along, so the wall turns at the crack by its",
             "curvature times $ell$.",
-            "*Round.* A deflection $w$ stretches the tube and is pushed back by the pressure",
+            "*Round.* Let $z$ be the distance from the crack along the tube and $nu$ Poisson's",
+            "ratio. A deflection $w (z)$ stretches the tube and is pushed back by the pressure",
             "$E T_w w \\/ r^2$. With the stiffness $E T_w^3 \\/ [12 (1 - nu^2)]$ of the wall, the",
             "fourth derivative of $w$ is $-4 beta^4 w$ with $beta^4 = 3 (1 - nu^2) \\/ (r T_w)^2$",
-            "[@timoshenko1959]. The solution that dies away and has no shear at the crack is",
-            "$w = w_0 e^(-beta z) (cos beta z - sin beta z)$. At $z = 0$ its slope is its",
-            "curvature times $1 \\/ beta$.",
-            "*Along.* The section is a ring. With the moment $M_0$ at the crack, the moment at the",
-            "angle $theta$ from it is $M_0 + N (1 - cos theta)$. The hoop force does no work when",
+            "[@timoshenko1959]. Put $u = w''' + beta w'' - 2 beta^3 w$ and",
+            "$v = beta w'' + 2 beta^2 w' + 2 beta^3 w$. The slope of $u^2 + v^2$ is $2 beta$ times",
+            "$u^2 + v^2$ itself. It dies away, so it is zero everywhere. Without shear at the",
+            "crack $w''' (0) = 0$, and $u + v = 0$ gives $w'' (0) = -beta w' (0)$. There is such a",
+            "deflection: $w = w_0 e^(-beta z) (cos beta z - sin beta z)$.",
+            "*Along.* The section is a ring. With the moment $M_0$ and the hoop force $N \\/ r$ at",
+            "the crack, the moment at the angle $theta$ from it is",
+            "$M_0 + N (1 - cos theta)$. The hoop force does no work when",
             "the crack only turns the wall, so $integral_0^pi [M_0 + N (1 - cos theta)]",
             "(1 - cos theta) dif theta = 0$ and $N = -2 M_0 \\/ 3$. The turn of half the ring is",
             "then $integral_0^pi [M_0 + N (1 - cos theta)] dif theta = pi M_0 \\/ 3$ times $r$",
@@ -171,10 +187,12 @@ def section(paper: Context) -> list:
             "crack. In a wall of",
             "twice $T^*$ at half the proof stress, the critical depth is",
             f"{sig(double['depths'][1], 2)} of the wall, where collapse alone would allow 0.5.",
-            f"By @eq:share this costs at most {sig(100 * double['lengths'], 2)} % of the life.",
-            f"In a wall of four times $T^*$ it costs at most {sig(100 * fourfold['lengths'], 2)}",
-            "%. The toughness is therefore worth measuring for thick sections and for tubes that",
-            "may hold long cracks.",
+            "By @eq:share this costs a crack in uniform material that starts at 1 % of the wall at",
+            "most",
+            f"{sig(100 * double['lengths'], 2)} % of the life.",
+            "In a wall of four times $T^*$ it costs the same crack, at the same stress, at most",
+            f"{sig(100 * fourfold['lengths'], 2)} %. The toughness is therefore worth measuring",
+            "for thick sections and for tubes that may hold long cracks.",
         ),
         tb.figure(
             figures.ending(f),

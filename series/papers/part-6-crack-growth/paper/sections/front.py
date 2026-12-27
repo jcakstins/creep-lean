@@ -10,7 +10,7 @@ TITLE = "Creep crack growth under varying load"
 SUBTITLE = (
     "A general law for growth up to fracture, and its use for a carburised layer of Type 316H steel"
 )
-DATE = "26 December 2026"
+DATE = "27 December 2026"
 AUTHORS = "**Janis Cakstins**"
 STATUS = f"Draft of {DATE}. Not peer reviewed and not submitted anywhere."
 
@@ -31,20 +31,24 @@ def section(paper: Context) -> list:
             "in Lean, a proof assistant, and $C^*$ is computed with finite elements. The load",
             "history enters the depth through one number, the growth load. The ductility is a",
             "variable: a lower bound on it gives an upper bound on the depth, whatever it depends",
-            "on. In a relaxation",
-            "dwell it has an upper bound that needs no creep law. More ductile material at",
-            "depth slows a crack and does not stop it. Equal cracks closer than about eight",
-            "times their depth have a $C^*$ that is set by their spacing. Once a crack has",
-            "crossed a strong layer, the layer acts like a small extra depth and no longer adds",
-            "to the limit load. A fracture assessment with bulk properties and this depth is",
-            "safe, and the toughness of the layer is not needed. In walls thinner than a limit",
-            "set by the toughness and the length of the crack, the ligament collapses before the",
-            "crack fractures. The model",
+            "on. The growth load of a relaxation dwell has an upper bound that needs no creep",
+            "law. More ductile material at depth slows a crack and does not stop it. At the creep",
+            "exponent of this steel, equal cracks closer than about eight times their depth have a",
+            "$C^*$ that is set by their spacing. Once a crack has crossed a strong layer, the",
+            "layer no longer adds to the limit load. While the crack is shallow",
+            "against the wall, the layer raises the stress intensity factor by no more than",
+            "a certain greater depth would, and a fracture assessment with bulk properties",
+            "and this depth is safe. The toughness of the layer is not needed if the bulk can",
+            "arrest a crack as deep as the layer. In a wall that cannot rotate and is no thicker",
+            "than a limit set by the toughness, the proof stress and the geometry factor of the",
+            "crack, the ligament collapses before the crack fractures, for cracks up to 0.8 of the",
+            "wall. The model",
             f"is compared with {f.tests['count']} published interrupted tests. In the thicker",
             "layers the deepest cracks rise in a straight line with the growth load. A single",
-            "crack in uniform material cannot do this, but a brittle layer and close neighbours",
-            "together explain it. With the growth constants of the literature, and cracks that",
-            "start with the test, the depths imply a bulk ductility of at least",
+            "crack in uniform material that starts far shallower than this line cannot do this,",
+            "but a brittle layer and close neighbours together explain it. With the growth",
+            "constants of the literature, and cracks that start with the test, the depths imply a",
+            "bulk ductility of at least",
             f"{sig(100 * f.least_implied(), 2)} %.",
             "With a measured value of",
             f"{100 * f.results['ductility']['bulk']:.0f} % the predicted depths are",

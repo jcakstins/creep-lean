@@ -15,7 +15,7 @@ DECLARED: tuple[Result, ...] = (
         "separation",
         "Proposition",
         "Resistance equals growth load",
-        ("G0", "G1", "G2"),
+        ("G0", "G1", "G2", "G2a", "G2b"),
     ),
     Result("materials", "Proposition", "Comparison of materials", ("G3",)),
     Result(
@@ -42,7 +42,7 @@ DECLARED: tuple[Result, ...] = (
     Result(
         "transient",
         "Proposition",
-        "The transient at the crack tip adds a fixed amount",
+        "The transient at the crack tip adds at most a fixed amount",
         ("W4", "W5", "W6"),
         standing="new",
     ),
@@ -50,8 +50,7 @@ DECLARED: tuple[Result, ...] = (
         "worst",
         "Proposition",
         "The worst relaxation for Norton creep",
-        ("W7", "W8"),
-        "Lean leaves out the one exponent for which $mu = 0$ in @eq:master.",
+        ("W7", "W7a", "W8", "W8a"),
         standing="new",
     ),
     Result("error", "Proposition", "An error in the driving length", ("G8",)),
@@ -60,13 +59,14 @@ DECLARED: tuple[Result, ...] = (
         "Proposition",
         "Depth in the two limits",
         ("L1", "L2", "L6"),
-        "The factor of a single shallow crack is a fit to finite elements and not in Lean.",
+        "Not in Lean: the factor of a single shallow crack, which is a fit to finite elements, and "
+        "the step from the energy of the strip to $C^*$, which is the argument of [@rice1968].",
     ),
     Result(
         "share",
         "Proposition",
         "The share of life beyond a depth",
-        ("F7", "F7a"),
+        ("F7", "F7b", "F7a"),
         standing="new",
     ),
     Result(
@@ -82,9 +82,9 @@ DECLARED: tuple[Result, ...] = (
         "held",
         "Proposition",
         "How a tube holds its wall at a long crack",
-        ("F13", "F14"),
-        "Lean starts from the equation of the thin tube and from the moments in the ring. The "
-        "stress intensity factors of the strip are computed.",
+        ("F13", "F13a", "F14", "F14a"),
+        "Lean starts from the stiffness of the wall, the pressure that pushes a deflection back "
+        "and the moments in the ring. The stress intensity factors of the strip are computed.",
     ),
     Result(
         "powers",
@@ -103,16 +103,17 @@ DECLARED: tuple[Result, ...] = (
     Result(
         "extra",
         "Proposition",
-        "The layer as extra depth",
-        ("F1", "F2", "F12"),
+        "The layer as a greater depth",
+        ("F1", "F2", "F2a", "F12"),
         "By F12 every weight that does not fall from the mouth to the tip meets the condition. "
-        "For real cracks the condition was checked in the cases named in the text.",
+        "For an edge crack in a thick body the weight itself was computed and meets it. For tubes "
+        "only the bound was compared, in the cases named in the text.",
         standing="new",
     ),
     Result(
         "bulk",
         "Theorem",
-        "An assessment with bulk properties is safe",
+        "An assessment with bulk properties and the depth $a_e$ is safe",
         ("F3", "F4"),
         "That the ligament yields under its own proof stress is assumed.",
         standing="new",

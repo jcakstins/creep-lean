@@ -11,6 +11,7 @@ from functools import cache
 
 import numpy as np
 from numpy.typing import NDArray
+from scipy.integrate import quad
 from scipy.interpolate import CubicSpline
 from scipy.optimize import brentq
 
@@ -45,12 +46,12 @@ def tube_factor(depth_over_wall: float) -> float:
 
 def held_round(radius: float, poisson: float = 0.3) -> float:
     """A crack round a tube turns the wall as in a strip held straight at this distance (statement
-    F13). The mean radius and the distance are in units of the wall."""
+    F13a). The mean radius and the distance are in units of the wall."""
     return math.sqrt(radius) / (3 * (1 - poisson**2)) ** 0.25
 
 
 def held_along(radius: float) -> float:
-    """The same for a crack along the whole tube (statement F14)."""
+    """The same for a crack along the whole tube (statement F14a)."""
     return math.pi * radius / 3
 
 
@@ -84,6 +85,38 @@ def falling_stress(depth_over_wall: float) -> list[float]:
         3 * (f0 - 2 * f1 + f2) / f0,
         4 * (f0 - 3 * f1 + 3 * f2 - f3) / f0,
     ]
+
+
+def strip_factors(depth_over_wall: float) -> tuple[float, float]:
+    """K over stress·√(π·depth) of an edge crack in a strip that is free to bend: under tension, and
+    under bending with the stress of the surface. The polynomials of the handbook of Tada, Paris and
+    Irwin, which it gives for depths up to 0.6 of the wall."""
+    x = depth_over_wall
+    tension = 1.122 - 0.231 * x + 10.55 * x**2 - 21.72 * x**3 + 30.39 * x**4
+    bending = 1.122 - 1.40 * x + 7.33 * x**2 - 13.08 * x**3 + 14.0 * x**4
+    return tension, bending
+
+
+def falling_stress_when_held(depth_over_wall: float, held: float = math.inf) -> float:
+    """K of the extra stress 1 - u over K of its mean, as in `falling_stress`, for a long crack in a
+    strip that is held straight at the distance `held`. An estimate for depths up to 0.6: the crack
+    lets the strip turn, and the length up to `held` turns it back.
+
+    On the whole wall the stress 1 - u is a tension of 1 - 1/(2x) and a bending of 1/(2x)."""
+    x = depth_over_wall
+    tension, bending = strip_factors(x)
+
+    def turn(load: int) -> float:
+        def share(z: float) -> float:
+            return 36 * math.pi * z * strip_factors(z)[load] * strip_factors(z)[1]
+
+        return quad(share, 0, x)[0]
+
+    give = turn(1) + 12 * held
+    extra = 1 / (2 * x)
+    of_tension = tension - turn(0) / give * bending
+    of_bending = bending - turn(1) / give * bending
+    return 2 * ((1 - extra) * of_tension + extra * of_bending) / of_tension
 
 
 def _edge_equations(nodes: int) -> tuple[Array, Array, Array]:
@@ -128,8 +161,10 @@ def layer_share(layer_over_depth: float) -> float:
     return _edge_crack(layer_over_depth, 600) / _edge_crack(2.0, 600)
 
 
-def extra_depth(strength: float, layer: float) -> float:
-    """What a layer with `strength` times the bulk stress adds to the depth (statement F2)."""
+def layer_delta(strength: float, layer: float) -> float:
+    """The length δ of a crossed layer with `strength` times the bulk stress (statement F2a, with
+    V = 1). The stress intensity factor is at most 1 + δ/a times that of the bulk stress alone. A
+    crack with this factor has the depth (a + δ)²/a, which is more than a + 2δ."""
     return (strength - 1) * layer
 
 
@@ -143,7 +178,7 @@ def toughness_needed(
     factor: Factor = tube_factor,
 ) -> float:
     """The toughness for which the point of a crack in a tube lies on the assessment curve. The
-    limit load is that of the ligament. `extra` is the extra depth of a strong layer."""
+    limit load is that of the ligament. `extra` is the length δ of a strong layer."""
     ratio = stress / (proof * (1 - depth / wall))
     root = math.sqrt(math.pi * depth * 1e-3)
     intensity = factor(depth / wall) * stress * root * (1 + extra / depth)
@@ -155,7 +190,7 @@ def toughness_for_collapse(
 ) -> float:
     """The toughness above which the ligament collapses first, whatever the stress. The worst
     stress for a given depth is the one at which the ligament yields. Depths run from the larger of
-    the extra depth and a tenth of the wall to 0.8 of the wall, the end of the table."""
+    the length δ and a tenth of the wall to 0.8 of the wall, the end of the table."""
     depths = np.linspace(max(extra, 0.1 * wall), 0.8 * wall, 701)
     return max(
         toughness_needed(

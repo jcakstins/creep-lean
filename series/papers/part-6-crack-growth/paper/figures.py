@@ -67,7 +67,8 @@ def driving(f: Facts, height: float = 0.56):
     fig, (left, right) = figure(height, 2)
     single = f.cracks["single"]
     n = np.linspace(1, 12.5, 100)
-    left.plot(n, f.cracks["reference_factor"] * n**0.46, color=ACCENT, linewidth=2.0)
+    elastic, power = f.cracks["reference_factor"], f.cracks["exponent_power"]
+    left.plot(n, elastic * n**power, color=ACCENT, linewidth=2.0)
     left.plot(
         [r["n"] for r in single],
         [r["factor"] for r in single],
@@ -76,11 +77,11 @@ def driving(f: Facts, height: float = 0.56):
         markersize=7,
         **DOT,
     )
-    left.axhline(f.cracks["reference_factor"], color=CONTEXT, linewidth=1.2, linestyle="--")
+    left.axhline(elastic, color=CONTEXT, linewidth=1.2, linestyle="--")
     key(
         left,
         mark("filled circle: finite elements", ACCENT),
-        line("solid: fit, $3.95\\,n^{0.46}$", ACCENT),
+        line(f"solid: fit, ${elastic:.2f}\\,n^{{{power:g}}}$", ACCENT),
         line("dashed: elastic value, $(K/\\sigma)^2/a$", CONTEXT, "--", 1.2),
     )
     left.set_xlim(0, 12.8)
@@ -92,7 +93,7 @@ def driving(f: Facts, height: float = 0.56):
     top = f.results["exponent"]
     rows = [r for r in f.cracks["spaced"] if r["n"] == top]
     grid = np.geomspace(0.8, 60, 300)
-    shallow = f.cracks["reference_factor"] * top**0.46
+    shallow = elastic * top**power
     right.plot(grid, np.minimum(shallow, top / (top + 1) * grid), color=CONTEXT, linewidth=1.4)
     right.plot(
         [r["spacing_over_depth"] for r in rows],
@@ -250,6 +251,8 @@ def implied(f: Facts, height: float = 0.56):
     fig, ax = figure(height)
     rate = np.array(f.tests["implied"]["rate"])
     near, far = (f.implied(spacing) for spacing in (0, 1))
+    first, second = f.tests["spacings"]
+    measured, low = (100 * v for v in (f.results["ductility"]["bulk"], f.tests["low_ductility"]))
     for row, face in ((far, "white"), (near, ACCENT)):
         ax.plot(
             rate,
@@ -260,14 +263,14 @@ def implied(f: Facts, height: float = 0.56):
             markeredgecolor=ACCENT,
             markeredgewidth=1.1,
         )
-    ax.axhline(100 * f.results["ductility"]["bulk"], color=MUTED, linewidth=1.2, zorder=1)
-    ax.axhline(100 * f.tests["low_ductility"], color=MUTED, linewidth=1.2, linestyle="--")
+    ax.axhline(measured, color=MUTED, linewidth=1.2, zorder=1)
+    ax.axhline(low, color=MUTED, linewidth=1.2, linestyle="--")
     key(
         ax,
-        mark("filled circle: neighbours at 0.42 mm", ACCENT),
-        mark("empty circle: neighbours at 0.83 mm", ACCENT, empty=True),
-        line("solid: 21 %, measured", MUTED, width=1.2),
-        line("dashed: 2.3 %, for low creep rates", MUTED, "--", 1.2),
+        mark(f"filled circle: neighbours at {first:.2g} mm", ACCENT),
+        mark(f"empty circle: neighbours at {second:.2g} mm", ACCENT, empty=True),
+        line(f"solid: {measured:.0f} %, measured", MUTED, width=1.2),
+        line(f"dashed: {low:.2g} %, for low creep rates", MUTED, "--", 1.2),
         ncols=2,
         columnspacing=1.5,
     )
@@ -287,6 +290,7 @@ def tests(f: Facts, height: float = 0.74):
     t = f.tests
     deepest = np.array(t["deepest"])
     first, second = t["prediction"]["crowded"]
+    closer, wider = t["spacings"]
     equal = np.array([0.03, 9.0])
     left.fill_between(equal, equal / 2, equal * 2, color=BAND, linewidth=0)
     left.plot(equal, equal, color=CONTEXT, linewidth=0.9, linestyle="--")
@@ -303,8 +307,8 @@ def tests(f: Facts, height: float = 0.74):
         )
     key(
         left,
-        mark("filled circle: neighbours at 0.42 mm", ACCENT),
-        mark("empty circle: neighbours at 0.83 mm", ACCENT, empty=True),
+        mark(f"filled circle: neighbours at {closer:.2g} mm", ACCENT),
+        mark(f"empty circle: neighbours at {wider:.2g} mm", ACCENT, empty=True),
         mark("triangle: one crack alone", CONTEXT, "^"),
         line("dashed: predicted equals measured", CONTEXT, "--", 1.2),
         area("shaded: within a factor of two", BAND),

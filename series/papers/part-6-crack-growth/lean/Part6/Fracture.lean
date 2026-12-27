@@ -13,13 +13,14 @@ does not rise. That method is taken as given. These statements concern what ente
 * `F3`: the limit load of a wall whose layer has been crossed by the crack.
 * `F4`: the assessment with bulk properties.
 * `F5`, `F6`: a crack that runs through the layer, and its growth after the edge.
-* `F7`, `F7a`: how much of the life lies beyond a given depth.
+* `F7`, `F7a`, `F7b`: how much of the life lies beyond a given depth.
 * `F8`: the toughness that is needed for a wall to fail by collapse.
 * `F9`, `F10`: the wall thickness up to which the toughness does not matter, for a constant geometry
   factor and for one that varies with the depth.
 * `F11`: that thickness for tubes of Type 316H, as a number.
 * `F12`: which weight functions meet the condition of `F1`.
-* `F13`, `F14`: how strongly a tube holds its wall straight at a crack round it or along it.
+* `F13`, `F13a`, `F14`, `F14a`: how strongly a tube holds its wall straight at a crack round it or
+  along it.
 
 Status: every statement here is **proved** (no `sorry`).
 -/
@@ -71,11 +72,11 @@ theorem extra_stress_le (ha : 0 < a) (hc : c ∈ Icc 0 a) (hw : IntervalIntegrab
     _ = m * (∫ x in 0..a, s x) := by rw [hint, ← hma]; ring
     _ = _ := by rw [hm]; ring
 
-/-- **F2 (the layer as extra depth).** Let the stress on the crack be the bulk stress `σ` plus an
+/-- **F2 (the layer as a greater depth).** Let the stress on the crack be the bulk stress `σ` plus an
 extra stress `s` near the surface that does not rise with depth, and let `V ≥ 0` be the factor
 on the intensity of the extra stress. With `δ = V·∫ s / σ`, the stress intensity factor is at
-most `1 + δ/a` times that of the bulk stress alone. For a crack with `K = Y·σ·√(π·a)` this is the
-stress intensity factor of the bulk stress at the depth `(a + δ)²/a`. -/
+most `1 + δ/a` times that of the bulk stress alone. For a crack with `K = Y·σ·√(π·a)` this is
+`Y·σ·√(π·aₑ)` with the depth `aₑ = (a + δ)²/a` and with the geometry factor `Y` of the depth `a`. -/
 theorem layer_as_extra_depth {σ V Y δ : ℝ} (ha : 0 < a) (hc : c ∈ Icc 0 a) (hσ : 0 < σ)
     (hV : 0 ≤ V) (hw : IntervalIntegrable w volume 0 a) (hs : AntitoneOn s (Icc 0 a))
     (hs0 : ∀ x ∈ Icc 0 a, 0 ≤ s x) (hws : IntervalIntegrable (fun x => w x * s x) volume 0 a)
@@ -98,6 +99,28 @@ theorem layer_as_extra_depth {σ V Y δ : ℝ} (ha : 0 < a) (hc : c ∈ Icc 0 a)
   linarith
 
 end
+
+/-- **F2a (the length `δ` of a sharp layer).** A layer of depth `t` carries `M` times the bulk
+stress `σ`, and the crack has crossed it. Then `δ = V·(M − 1)·t`, whatever the depth. -/
+theorem extra_depth_of_layer {V M σ t a : ℝ} (hσ : 0 < σ) (ht : 0 ≤ t) (hta : t ≤ a) :
+    V * (∫ x in 0..a, if x < t then (M - 1) * σ else 0) / σ = V * (M - 1) * t := by
+  have hne : ∀ᵐ x : ℝ, x ≠ t := by simp [ae_iff, measure_singleton]
+  have h1 : ∀ᵐ x : ℝ, x ∈ uIoc 0 t → (if x < t then (M - 1) * σ else 0) = (M - 1) * σ := by
+    filter_upwards [hne] with x hx hxt
+    rw [uIoc_of_le ht] at hxt
+    exact ite_eq_left (lt_of_le_of_ne hxt.2 hx)
+  have h2 : ∀ x ∈ uIcc t a, (if x < t then (M - 1) * σ else 0) = 0 := fun x hx => by
+    rw [uIcc_of_le hta] at hx
+    exact ite_eq_right (not_lt.2 hx.1)
+  have i1 : IntervalIntegrable (fun x => if x < t then (M - 1) * σ else 0) volume 0 t :=
+    (intervalIntegrable_const (c := (M - 1) * σ)).congr_ae
+      ((ae_restrict_iff' measurableSet_uIoc).2 (h1.mono fun x hx hxt => (hx hxt).symm))
+  have i2 : IntervalIntegrable (fun x => if x < t then (M - 1) * σ else 0) volume t a :=
+    (intervalIntegrable_const (c := (0 : ℝ))).congr fun x hx => (h2 x (uIoc_subset_uIcc hx)).symm
+  rw [← integral_add_adjacent_intervals i1 i2, integral_congr_ae h1, integral_congr h2,
+    intervalIntegral.integral_const, intervalIntegral.integral_const, smul_zero, add_zero,
+    smul_eq_mul, sub_zero]
+  field_simp
 
 /-- **F3 (limit load once the layer is crossed).** The cracked section of a wall of thickness `T`
 yields under the sum of the yield stress over the ligament `a < x < T`. The layer `x < t` has
@@ -142,11 +165,12 @@ theorem limit_load_ratio {M σ a t T : ℝ} (hσ : 0 < σ) (haT : a < T) (htT : 
     field_simp
     ring
 
-/-- **F4 (an assessment with bulk properties is safe).** Take the crack, the weight function and
-the extra stress of `F2`, a yield stress that is nowhere below its bulk value `σy` on the
-ligament, and any failure assessment curve `f` that does not rise. If the point found with the
-bulk stress at the depth `(a + δ)²/a` and with the bulk limit load lies under the curve, so does
-the point found with the layer. -/
+/-- **F4 (bulk properties are safe with the depth `(a + δ)²/a`).** Take the crack, the weight
+function and the extra stress of `F2`, a yield stress that is nowhere below its bulk value `σy` on
+the ligament, and any failure assessment curve `f` that does not rise. `Kmat` is the toughness of the
+material at the tip, which is the bulk once the layer is crossed. If the point found with the bulk
+stress at the depth `(a + δ)²/a`, with the geometry factor of the depth `a`, and with the bulk limit
+load lies under the curve, so does the point found with the layer. -/
 theorem bulk_assessment_safe {w s Sy f : ℝ → ℝ} {a c T σ σy V Y δ P Kmat : ℝ} (ha : 0 < a)
     (haT : a < T) (hc : c ∈ Icc 0 a) (hσ : 0 < σ) (hσy : 0 < σy) (hV : 0 ≤ V)
     (hP : 0 ≤ P) (hKmat : 0 < Kmat) (hw : IntervalIntegrable w volume 0 a)
@@ -183,7 +207,8 @@ theorem run_stops_by_edge {K Ka : ℝ → ℝ} {b t fs : ℝ} (hb : b ≤ t) (h 
 
 /-- **F6 (after the edge of the layer).** At the edge of a layer of depth `t` the whole crack is
 under the stress `M·σ` of the layer. Beyond the edge, the bound of `F2` with `δ = (M − 1)·t` stays
-at or below the stress intensity factor at the edge until the depth is `(M − 1)²·t`. -/
+at or below the stress intensity factor at the edge until the depth is `(M − 1)²·t`. The geometry
+factor `Y` is the same at both depths. -/
 theorem intensity_after_edge {M Y σ a t : ℝ} (hY : 0 ≤ Y) (hσ : 0 ≤ σ) (ht : 0 < t) (hta : t ≤ a)
     (hM : 1 ≤ M) (ha : a ≤ (M - 1) ^ 2 * t) :
     Y * σ * √(Real.pi * a) * (1 + (M - 1) * t / a) ≤ Y * (M * σ) * √(Real.pi * t) := by
@@ -209,16 +234,41 @@ theorem intensity_after_edge {M Y σ a t : ℝ} (hY : 0 ≤ Y) (hσ : 0 ≤ σ) 
     _ ≤ Y * σ * √(Real.pi * t) * M := by gcongr
     _ = _ := by ring
 
-/-- **F7 (the share of life beyond a depth).** Let the growth function not fall with depth, and
-let it rise no faster than in proportion to depth. This covers a single crack, a crack in a row,
-and all between them, for every growth exponent up to 1. Of the growth load that takes the crack
-from `a₀` to `a₂`, the share spent beyond `a₁` lies between the ratio of the logarithms and the
-ratio of the lengths. -/
-theorem share_of_life {g : ℝ → ℝ} {a₀ a₁ a₂ : ℝ} (h0 : 0 < a₀) (h01 : a₀ < a₁) (h12 : a₁ < a₂)
-    (hg : IsGrowthProfile g a₀ a₂) (hmono : MonotoneOn g (Icc a₀ a₂))
-    (hanti : AntitoneOn (fun x => g x / x) (Icc a₀ a₂)) :
-    Real.log (a₂ / a₁) / Real.log (a₂ / a₀) ≤ resistance g a₁ a₂ / resistance g a₀ a₂ ∧
-      resistance g a₁ a₂ / resistance g a₀ a₂ ≤ (a₂ - a₁) / (a₂ - a₀) := by
+/-- **F7 (the share of life beyond a depth: the upper limit).** Let the growth function not fall
+with depth. Of the growth load that takes the crack from `a₀` to `a₂`, the share spent beyond `a₁`
+is at most the share of the length. This holds for a deep crack as well, whose growth function rises
+faster than the depth. -/
+theorem share_of_life_le {g : ℝ → ℝ} {a₀ a₁ a₂ : ℝ} (h01 : a₀ < a₁) (h12 : a₁ < a₂)
+    (hg : IsGrowthProfile g a₀ a₂) (hmono : MonotoneOn g (Icc a₀ a₂)) :
+    resistance g a₁ a₂ / resistance g a₀ a₂ ≤ (a₂ - a₁) / (a₂ - a₀) := by
+  have m0 : a₀ ∈ Icc a₀ a₂ := ⟨le_rfl, (h01.trans h12).le⟩
+  have m1 : a₁ ∈ Icc a₀ a₂ := ⟨h01.le, h12.le⟩
+  have m2 : a₂ ∈ Icc a₀ a₂ := ⟨(h01.trans h12).le, le_rfl⟩
+  have g1 := hg.pos a₁ m1
+  have hsum : resistance g a₀ a₂ = resistance g a₀ a₁ + resistance g a₁ a₂ :=
+    (integral_add_adjacent_intervals (hg.integrable m0 m1) (hg.integrable m1 m2)).symm
+  -- above and below `a₁`, the growth function is compared with its value there
+  have A := length_div_le_resistance hg m0 m1 h01.le (M := g a₁) fun x hx =>
+    hmono ⟨hx.1, hx.2.trans h12.le⟩ m1 hx.2
+  have B := resistance_le_length_div hg m1 m2 h12.le g1 fun x hx =>
+    hmono m1 ⟨h01.le.trans hx.1, hx.2⟩ hx.1
+  have hA : 0 < resistance g a₀ a₁ := (div_pos (sub_pos.2 h01) g1).trans_le A
+  have hB : 0 < resistance g a₁ a₂ := by
+    have := resistance_lt hg m1 m1 m2 h12
+    rwa [show resistance g a₁ a₁ = 0 from integral_same] at this
+  rw [div_le_iff₀ g1] at A
+  rw [le_div_iff₀ g1] at B
+  rw [hsum, div_le_div_iff₀ (add_pos hA hB) (sub_pos.2 (h01.trans h12))]
+  have h1 := mul_le_mul_of_nonneg_left A hB.le
+  have h2 := mul_le_mul_of_nonneg_left B hA.le
+  linarith
+
+/-- **F7b (the share of life beyond a depth: the lower limit).** Let the growth function rise no
+faster than in proportion to depth. Then the share spent beyond `a₁` is at least the ratio of the
+logarithms. A crack that is deep against the wall does not meet this condition. -/
+theorem share_of_life_ge {g : ℝ → ℝ} {a₀ a₁ a₂ : ℝ} (h0 : 0 < a₀) (h01 : a₀ < a₁) (h12 : a₁ < a₂)
+    (hg : IsGrowthProfile g a₀ a₂) (hanti : AntitoneOn (fun x => g x / x) (Icc a₀ a₂)) :
+    Real.log (a₂ / a₁) / Real.log (a₂ / a₀) ≤ resistance g a₁ a₂ / resistance g a₀ a₂ := by
   have m0 : a₀ ∈ Icc a₀ a₂ := ⟨le_rfl, (h01.trans h12).le⟩
   have m1 : a₁ ∈ Icc a₀ a₂ := ⟨h01.le, h12.le⟩
   have m2 : a₂ ∈ Icc a₀ a₂ := ⟨(h01.trans h12).le, le_rfl⟩
@@ -230,17 +280,7 @@ theorem share_of_life {g : ℝ → ℝ} {a₀ a₁ a₂ : ℝ} (h0 : 0 < a₀) (
   have iB := hg.integrable m1 m2
   have hsum : resistance g a₀ a₂ = resistance g a₀ a₁ + resistance g a₁ a₂ :=
     (integral_add_adjacent_intervals iA iB).symm
-  -- above and below `a₁`, `1/g` is compared with its value there
-  have A1 : (a₁ - a₀) * (g a₁)⁻¹ ≤ resistance g a₀ a₁ := by
-    rw [← smul_eq_mul, ← intervalIntegral.integral_const]
-    refine integral_mono_on h01.le intervalIntegrable_const iA fun x hx => ?_
-    have hx2 : x ∈ Icc a₀ a₂ := ⟨hx.1, hx.2.trans h12.le⟩
-    exact inv_anti₀ (hpos x hx2) (hmono hx2 m1 hx.2)
-  have B1 : resistance g a₁ a₂ ≤ (a₂ - a₁) * (g a₁)⁻¹ := by
-    rw [← smul_eq_mul, ← intervalIntegral.integral_const]
-    refine integral_mono_on h12.le iB intervalIntegrable_const fun x hx => ?_
-    exact inv_anti₀ g1 (hmono m1 ⟨h01.le.trans hx.1, hx.2⟩ hx.1)
-  -- and `x/g` with its value there
+  -- above and below `a₁`, `x/g` is compared with its value there
   have pow : ∀ x y, 0 < x → x ≤ y → IntervalIntegrable (fun z => a₁ / g a₁ * z⁻¹) volume x y :=
     fun x y hx hxy => (intervalIntegrable_inv_iff.2 (Or.inr fun h => by
       rw [uIcc_of_le hxy] at h; exact absurd h.1 (not_le.2 hx))).const_mul _
@@ -270,25 +310,19 @@ theorem share_of_life {g : ℝ → ℝ} {a₀ a₁ a₂ : ℝ} (h0 : 0 < a₀) (
     rw [← Real.log_mul (by positivity) (by positivity)]
     congr 1
     field_simp
-  have hgi : 0 < (g a₁)⁻¹ := inv_pos.2 g1
-  have hA : 0 < resistance g a₀ a₁ := (mul_pos (sub_pos.2 h01) hgi).trans_le A1
-  have hk : 0 < a₁ / g a₁ := div_pos p1 g1
-  have hB : 0 < resistance g a₁ a₂ := (mul_pos hk L2).trans_le B2
-  rw [hsum, hlog]
-  constructor
-  · rw [div_le_div_iff₀ (by positivity) (by positivity)]
-    have h1 := mul_le_mul_of_nonneg_left A2 L2.le
-    have h2 := mul_le_mul_of_nonneg_left B2 L1.le
-    nlinarith
-  · rw [div_le_div_iff₀ (by positivity) (sub_pos.2 (h01.trans h12))]
-    have h1 := mul_le_mul_of_nonneg_left A1 (sub_pos.2 h12).le
-    have h2 := mul_le_mul_of_nonneg_left B1 (sub_pos.2 h01).le
-    nlinarith
+  have hA : 0 < resistance g a₀ a₁ := by
+    have := resistance_lt hg m0 m0 m1 h01
+    rwa [show resistance g a₀ a₀ = 0 from integral_same] at this
+  have hB : 0 < resistance g a₁ a₂ := (mul_pos (div_pos p1 g1) L2).trans_le B2
+  rw [hsum, hlog, div_le_div_iff₀ (by positivity) (by positivity)]
+  have h1 := mul_le_mul_of_nonneg_left A2 L2.le
+  have h2 := mul_le_mul_of_nonneg_left B2 L1.le
+  nlinarith
 
-/-- **F7a (which cracks meet the conditions of `F7`).** The driving length of a single shallow crack
+/-- **F7a (which cracks meet both conditions).** The driving length of a single shallow crack
 is `κ·x`. That of a crack in a row is limited by a length `L` that the spacing sets. With the
-smaller of the two and a growth exponent from 0 to 1, the growth function meets every condition of
-`F7`. -/
+smaller of the two and a growth exponent from 0 to 1, the growth function meets the conditions of
+`F7` and of `F7b`. -/
 theorem driving_length_meets_conditions {κ L D q ε l u : ℝ} (hκ : 0 < κ) (hL : 0 < L) (hD : 0 < D)
     (hε : 0 < ε) (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (hl : 0 < l) (hlu : l ≤ u) :
     IsGrowthProfile (growthFunction D q (fun x => min (κ * x) L) fun _ => ε) l u ∧
@@ -618,6 +652,73 @@ theorem ring_crack_length {β : ℝ} (c : ℝ) (hβ : 0 < β) :
   · simp
     field_simp
 
+/-- **F13a (the length in terms of the tube).** The tube has the mean radius `r`, the wall `T`, the
+modulus `E` and Poisson's ratio `ν`. A deflection `w` of the wall stretches the tube and is pushed
+back by the pressure `E·T·w/r²`, and the wall has the stiffness `E·T³/(12·(1 − ν²))` in bending. Let
+the deflection, its slope, the moment and the shear die away from the crack, and let there be no
+shear at the crack. Then the wall turns at the crack by its curvature times the length
+`√(r·T)/(3·(1 − ν²))^(1/4)`. `F13` gives such a deflection. -/
+theorem ring_crack_length_tube {r T E ν : ℝ} {w w₁ w₂ w₃ w₄ : ℝ → ℝ} (hr : 0 < r) (hT : 0 < T)
+    (hE : 0 < E) (hν : ν ^ 2 < 1) (h1 : ∀ x, 0 < x → HasDerivAt w (w₁ x) x)
+    (h2 : ∀ x, 0 < x → HasDerivAt w₁ (w₂ x) x) (h3 : ∀ x, 0 < x → HasDerivAt w₂ (w₃ x) x)
+    (h4 : ∀ x, 0 < x → HasDerivAt w₃ (w₄ x) x) (hc : ContinuousOn w (Ici 0))
+    (hc1 : ContinuousOn w₁ (Ici 0)) (hc2 : ContinuousOn w₂ (Ici 0)) (hc3 : ContinuousOn w₃ (Ici 0))
+    (hb : ∀ x, 0 < x → E * T ^ 3 / (12 * (1 - ν ^ 2)) * w₄ x = -(E * T * w x / r ^ 2))
+    (t0 : Filter.Tendsto w Filter.atTop (nhds 0)) (t1 : Filter.Tendsto w₁ Filter.atTop (nhds 0))
+    (t2 : Filter.Tendsto w₂ Filter.atTop (nhds 0)) (t3 : Filter.Tendsto w₃ Filter.atTop (nhds 0))
+    (h0 : w₃ 0 = 0) : -w₁ 0 = w₂ 0 * (√(r * T) / (3 * (1 - ν ^ 2)) ^ (1 / 4 : ℝ)) := by
+  have hrT : 0 < √(r * T) := Real.sqrt_pos.2 (mul_pos hr hT)
+  have hk : 0 < 3 * (1 - ν ^ 2) := by linarith
+  have hkr : 0 < (3 * (1 - ν ^ 2)) ^ (1 / 4 : ℝ) := Real.rpow_pos_of_pos hk _
+  set β := (3 * (1 - ν ^ 2)) ^ (1 / 4 : ℝ) / √(r * T) with hβ
+  have hβ0 : 0 < β := div_pos hkr hrT
+  have hβ4 : β ^ 4 = 3 * (1 - ν ^ 2) / (r * T) ^ 2 := by
+    rw [hβ, div_pow, ← Real.rpow_natCast, ← Real.rpow_mul hk.le,
+      show √(r * T) ^ 4 = (√(r * T) ^ 2) ^ 2 by ring, Real.sq_sqrt (mul_pos hr hT).le]
+    norm_num
+  have h4' : ∀ x, 0 < x → w₄ x = -(4 * β ^ 4) * w x := fun x hx => by
+    have h := hb x hx
+    have : 1 - ν ^ 2 ≠ 0 := by linarith
+    rw [hβ4]
+    field_simp at h ⊢
+    linarith
+  -- `P` and `Q` are the parts of `w` that grow with `x`: `P² + Q²` rises, and dies away
+  set P : ℝ → ℝ := fun x => w₃ x + β * w₂ x - 2 * β ^ 3 * w x with hP
+  set Q : ℝ → ℝ := fun x => β * w₂ x + 2 * β ^ 2 * w₁ x + 2 * β ^ 3 * w x with hQ
+  have hmono : MonotoneOn (fun x => P x ^ 2 + Q x ^ 2) (Ici 0) := by
+    have hPc : ContinuousOn P (Ici 0) := (hc3.add (hc2.const_mul β)).sub (hc.const_mul (2 * β ^ 3))
+    have hQc : ContinuousOn Q (Ici 0) :=
+      ((hc2.const_mul β).add (hc1.const_mul (2 * β ^ 2))).add (hc.const_mul (2 * β ^ 3))
+    refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0)
+      (f' := fun s => 2 * β * (P s ^ 2 + Q s ^ 2)) ((hPc.pow 2).add (hQc.pow 2)) (fun s hs => ?_)
+      (fun s _ => by positivity)
+    rw [interior_Ici] at hs
+    have hs0 : 0 < s := hs
+    have dP := ((h4 s hs0).add ((h3 s hs0).const_mul β)).sub ((h1 s hs0).const_mul (2 * β ^ 3))
+    have dQ := (((h3 s hs0).const_mul β).add ((h2 s hs0).const_mul (2 * β ^ 2))).add
+      ((h1 s hs0).const_mul (2 * β ^ 3))
+    refine (((dP.pow 2).add (dQ.pow 2)).congr_deriv ?_).hasDerivWithinAt
+    simp only [hP, hQ, h4' s hs0, Pi.add_apply, Pi.sub_apply]
+    push_cast
+    ring
+  have hlim : Filter.Tendsto (fun x => P x ^ 2 + Q x ^ 2) Filter.atTop (nhds 0) := by
+    have tP := (t3.add (t2.const_mul β)).sub (t0.const_mul (2 * β ^ 3))
+    have tQ := ((t2.const_mul β).add (t1.const_mul (2 * β ^ 2))).add (t0.const_mul (2 * β ^ 3))
+    simpa using (tP.pow 2).add (tQ.pow 2)
+  have hzero : P 0 ^ 2 + Q 0 ^ 2 ≤ 0 := by
+    refine ge_of_tendsto hlim ?_
+    filter_upwards [Filter.eventually_ge_atTop 0] with x hx
+    exact hmono (mem_Ici.2 le_rfl) (mem_Ici.2 hx) hx
+  have p0 : P 0 = 0 := by nlinarith [sq_nonneg (P 0), sq_nonneg (Q 0)]
+  have q0 : Q 0 = 0 := by nlinarith [sq_nonneg (P 0), sq_nonneg (Q 0)]
+  simp only [hP, h0] at p0
+  simp only [hQ] at q0
+  have hsum : 2 * β * (w₂ 0 + β * w₁ 0) = 0 := by linear_combination p0 + q0
+  have : w₂ 0 + β * w₁ 0 = 0 := (mul_eq_zero.1 hsum).resolve_left (by positivity)
+  rw [show √(r * T) / (3 * (1 - ν ^ 2)) ^ (1 / 4 : ℝ) = 1 / β by rw [hβ, one_div_div]]
+  field_simp
+  linarith
+
 /-- **F14 (a crack along a tube).** A crack along the whole tube loads the cross-section, a ring of
 radius `R`, with a moment `M` at the crack and with a hoop force. At the angle `θ` from the crack
 the moment is `M + N·(1 − cos θ)`. The force does no work when the crack only turns the wall, which
@@ -649,6 +750,15 @@ theorem length_crack_ring {M N : ℝ}
   rw [i2] at h
   have hN : M + 3 / 2 * N = 0 := (mul_eq_zero.1 h).resolve_right Real.pi_ne_zero
   rw [i1, show N = -(2 / 3) * M by linarith]
+  ring
+
+/-- **F14a (the length in terms of the tube).** The curvature is the moment over the stiffness `B`
+of the wall, and a step `dθ` of the ring of mean radius `r` has the length `r·dθ`. Half of the ring
+turns by the curvature `M/B` at the crack times the length `π·r/3`. -/
+theorem length_crack_ring_tube {M N B r : ℝ}
+    (h : ∫ θ in (0 : ℝ)..Real.pi, (M + N * (1 - Real.cos θ)) * (1 - Real.cos θ) = 0) :
+    ∫ θ in (0 : ℝ)..Real.pi, (M + N * (1 - Real.cos θ)) / B * r = M / B * (Real.pi * r / 3) := by
+  rw [intervalIntegral.integral_mul_const, intervalIntegral.integral_div, length_crack_ring h]
   ring
 
 end Part6
