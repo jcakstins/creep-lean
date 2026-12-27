@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
 # When a layer matters
@@ -262,6 +263,32 @@ theorem layer_first_order (hp : 0 < p) (hf1 : f 1 = 1) (hf : HasStrictDerivAt f 
     linear_combination (-2) * h1 + 6 * h2
   · rw [eq_div_iff hp.ne']
     linear_combination 4 * h1 - 6 * h2
+
+/-- **O4 (the same for a power law).** The metal follows a power law with the exponent `n`, and the
+layer creeps `s` times more slowly at the same stress. To the first order in its share `φ` the far
+face then creeps faster by `2 n (s ^ (1 / n) - 1) φ`, and the face of the layer more slowly by twice
+that. -/
+theorem layer_first_order_powerLaw {n s : ℝ} (hn : 0 < n)
+    (hα : HasStrictDerivAt α α' 0) (hκ : HasStrictDerivAt κ κ' 0) (hα0 : α 0 = 1) (hκ0 : κ 0 = 0)
+    (hforce : ∀ᶠ φ in 𝓝[≥] (0 : ℝ), (∫ z in 0..1, (α φ + κ φ * z) ^ (1 / n)) +
+      ∫ z in 0..φ, (s ^ (1 / n) * (α φ + κ φ * z) ^ (1 / n) - (α φ + κ φ * z) ^ (1 / n)) = 1)
+    (hmoment : ∀ᶠ φ in 𝓝[≥] (0 : ℝ), (∫ z in 0..1, z * (α φ + κ φ * z) ^ (1 / n)) +
+      ∫ z in 0..φ, z * (s ^ (1 / n) * (α φ + κ φ * z) ^ (1 / n) - (α φ + κ φ * z) ^ (1 / n)) =
+        1 / 2) :
+    α' + κ' = 2 * (n * (s ^ (1 / n) - 1)) ∧ α' = -4 * (n * (s ^ (1 / n) - 1)) := by
+  have hc : ∀ᶠ x in 𝓝 (1 : ℝ), ContinuousAt (fun x : ℝ => x ^ (1 / n)) x := by
+    filter_upwards [eventually_ne_nhds one_ne_zero] with x hx
+    exact Real.continuousAt_rpow_const x _ (Or.inl hx)
+  have hf : HasStrictDerivAt (fun x : ℝ => x ^ (1 / n)) (1 / n) 1 := by
+    simpa using Real.hasStrictDerivAt_rpow_const (p := 1 / n) (Or.inl one_ne_zero)
+  have h := layer_first_order (f := fun x => x ^ (1 / n)) (g := fun x => s ^ (1 / n) * x ^ (1 / n))
+    (m := s ^ (1 / n)) (one_div_pos.2 hn) (Real.one_rpow _) hf hc
+    (hc.mono fun x hx => continuousAt_const.mul hx) (by simp) hα hκ hα0 hκ0 hforce hmoment
+  constructor
+  · rw [h.1]
+    field_simp
+  · rw [h.2]
+    field_simp
 
 end first_order
 

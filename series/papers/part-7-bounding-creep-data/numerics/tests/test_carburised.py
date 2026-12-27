@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 from scipy.integrate import solve_ivp
 
-from part7.carburised import EXPONENT, LAYER, Wall, homogeneous_rate
+from part7.carburised import EXPONENT, LAYER, Wall, homogeneous_rate, temperature_difference
 from part7.carburised_bars import Bar, published_bars
 
 TIMES = 30000 * np.linspace(0, 1, 41) ** 3
@@ -50,6 +50,16 @@ def test_the_damage_agrees_with_a_second_method(straight: bool):
 def test_a_wall_of_one_metal_creeps_at_the_rate_of_a_bar():
     # by hand, with logarithms: 10.18 * 2.380211 - 34.051783 + 3.556303 = -6.264932
     assert homogeneous_rate(240.0) == pytest.approx(10**-6.264932, rel=1e-5)
+
+
+def test_a_temperature_difference_gives_the_thermal_stress():
+    # slices of a plate with one strain in each direction, solved with Hooke's law as a matrix
+    warm = 18e-6 * temperature_difference(50.0) * (np.arange(400) + 0.5) / 400
+    stiff = np.linalg.inv(np.array([[1, -0.3], [-0.3, 1]]) / 157e3)
+    held = np.linalg.solve(stiff, stiff @ np.full(2, warm.mean()))
+    stress = stiff @ (held[:, None] - warm)
+    assert stress[:, 0] == pytest.approx([50.0, 50.0], rel=5e-3)
+    assert stress.mean() == pytest.approx(0, abs=1e-9)
 
 
 @pytest.mark.parametrize("part", ["layer", "far face"])

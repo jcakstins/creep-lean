@@ -75,9 +75,19 @@ step(
 )
 
 # 5. A trial that yields at R' as a metal does has its flow along its own stress, of the size R'.
-#    The cost R l - (work of the trial) is then the scatter in yield stress times the flow.
+#    Its flow is l times the unit vector along that stress. The cost R |dp| - x' : dp is then the
+#    scatter in yield stress times the flow.
 own = sp.symbols("R'", nonnegative=True)
-step("R l - R' l = (R - R') l", is_zero(limit * flow - own * flow - (limit - own) * flow))
+across, around = sp.symbols("a_1 a_2", real=True)
+along = sp.Matrix(
+    [sp.cos(across), sp.sin(across) * sp.cos(around), sp.sin(across) * sp.sin(around)]
+)
+its_stress, its_flow = own * along, flow * along
+size_of_flow = sp.sqrt(sp.trigsimp(sp.expand(its_flow.dot(its_flow))))
+step(
+    "a trial that yields at R' costs R |dp| - x' : dp = (R - R') |dp|",
+    is_zero(limit * size_of_flow - its_stress.dot(its_flow) - (limit - own) * flow),
+)
 
 # 6. Within a time step the stress and the plastic strain of the trial change on straight lines. The
 #    cost over the step is then exactly that of the mean stress.

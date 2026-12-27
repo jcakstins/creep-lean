@@ -27,6 +27,7 @@ BULK_MODULUS, LAYER_MODULUS = 157e3, 205e3  # MPa, thesis Eq. 4.8 and Section 2.
 BULK_DUCTILITY, LAYER_DUCTILITY = 0.026, 0.0075  # lower bounds, thesis Section 3.5
 BULK_YIELD, LAYER_YIELD = 131.0, 400.0  # MPa, 0.2 % proof stresses, thesis Section 2.2.4
 LAYER = 0.25  # mm, thesis Section 2.2.4
+POISSON, EXPANSION = 0.3, 18e-6  # Poisson's ratio and the thermal strain per °C, assumed
 HOLLOW_BAR = (3.0, 3.5)  # mm, the radii of the bar of that one test, thesis Section 2.2.4
 HOLLOW_BAR_SLOWER = 6.4  # its creep rate under the metal's, at 260 MPa, thesis Section 2.2.4
 SCATTER = 2.0  # of the metal below the layer, assumed
@@ -38,6 +39,12 @@ far below the measured value. A layer that forms during service is one of these 
 def homogeneous_rate(stress: float) -> float:
     """The creep rate per hour of the metal below the layer, by the law of the thesis."""
     return RATE * (stress / STRESS) ** EXPONENT
+
+
+def temperature_difference(stress: float) -> float:
+    """The difference in °C between the faces of a plate that can stretch but not bend, for this
+    elastic stress in MPa at its faces: 2 (1 - nu) stress / (E alpha)."""
+    return 2 * (1 - POISSON) * stress / (BULK_MODULUS * EXPANSION)
 
 
 def amplification(slower: float, exponent: float = EXPONENT) -> float:

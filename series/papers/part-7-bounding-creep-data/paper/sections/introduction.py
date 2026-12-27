@@ -49,24 +49,31 @@ def section(paper: Context) -> list:
         tables.methods(),
         "### What is claimed",
         steps(
-            f"*Two runs, slow and fast, bound every material* if the structure has one "
-            f"displacement, or is a set of such structures ({n.name('two-runs')}). *They bound "
-            f"every material in no other structure* ({n.name('exactly')}). Elsewhere a slower "
+            f"*Two runs, slow and fast, bound the creep strain of every material* if the structure "
+            "has one displacement, or is a set of such structures, and no curve of the band falls "
+            f"with stress ({n.name('two-runs')}). Where a point is pushed, the fast run is the one "
+            "with the slow metal there. With the lowest ductility the two runs bound the damage as "
+            "well, if the load and the temperatures are steady, no stress is negative at the start "
+            "and there is no creep "
+            f"without stress ({n.name('two-runs-damage')}). *Among structures with one stress at "
+            f"each point no other has this property* ({n.name('exactly')}). There a slower "
             f"material can creep more ({n.name('slower')}).",
             f"*One run bounds every material in any structure* ({n.name('one-run')}), any mesh and "
-            f"any element ({n.name('any-element')}). The quantity is a displacement or a mean "
-            "strain.",
+            f"any element with positive integration weights ({n.name('any-element')}). The "
+            "quantity is a displacement or a mean strain.",
             f"*One run bounds the creep damage of every material*, too, as a mean over a region "
             f"({n.name('damage')}, {n.name('exhaustion')}). This is derived from equilibrium for a "
             f"body without a mesh ({n.name('body')}, {n.name('weak-damage')}).",
             "*The bound holds under real loads*: start-ups and shut-downs, thermal stress, a "
-            "residual stress that nobody knows, and metal that yields and hardens in every cycle "
+            "residual stress of which only the energy is limited, and metal that yields in every "
+            "cycle and hardens in proportion to its plastic strain "
             f"({n.name('yield')}).",
-            "*A stress that no load balances can only spend what it stores* "
-            f"({n.name('locked-in')}). So the scatter in creep matters much less for thermal and "
-            "residual stress than for pressure.",
-            "*A carburised layer changes the metal below it* once its share of the area passes a "
-            f"value that follows from one number of the creep data ({n.name('layer')}).",
+            "*A locked-in stress in a body that carries no load can only spend what it stores*, "
+            f"while the temperatures are steady ({n.name('locked-in')}). In the cases computed the "
+            "scatter in creep matters much less for thermal and residual stress than for pressure.",
+            "*How much a thin carburised layer changes the steady creep of a flat wall below it* "
+            "follows from its share of the area, one number of the creep data and the support: "
+            f"held straight or free to bend ({n.name('layer')}).",
         ),
         text(
             "How close the bounds are depends on the scatter. For the pipe of @sec:pipe and data",

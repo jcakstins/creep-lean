@@ -42,9 +42,15 @@ step(
 )
 
 # 2. Equilibrium: ds_r/dr = (s_h - s_r) / r, s_r(a) = -p, s_r(b) = 0. Integrated over the wall it
-#    says that the integral of (s_h - s_r) / r is p (H2). It is also the statement that the pressure
-#    does work on the one displacement, with b_i = 1 / r^2 and the weight r dr.
-step("weight r times 1 / r^2 is the 1 / r of equilibrium", is_zero(r * (1 / r**2) - 1 / r))
+#    says that the integral of (s_h - s_r) / r is p (H2). It is also the principle of virtual work
+#    with the strains 1 / r^2 and -1 / r^2 of the one displacement and the weight r dr: for any
+#    stresses in equilibrium their work is the change of s_r over the wall.
+bent = sp.Function("s_r")(r)
+hoop_of = bent + r * sp.diff(bent, r)  # equilibrium
+step(
+    "the work r (s_h / r^2 - s_r / r^2) is ds_r/dr",
+    is_zero(r * (hoop_of / r**2 - bent / r**2) - sp.diff(bent, r)),
+)
 
 # 3. The axial stress. Let d = s_z - (s_r + s_h) / 2. Hooke's law at Poisson's ratio 1/2 and the
 #    flow rule both give an axial strain in proportion to d (H3). With no axial strain,
@@ -141,6 +147,13 @@ step(
 step(
     "for n = 2 the hoop stress is the same through the wall",
     sp.diff(hoop_stress.subs(n, 2), scaled) == 0,
+)
+#    Its slope in r is p (2 / n) (1 - 2 / n) (b / r)^(2 / n) / (r (beta^(2 / n) - 1)), and every
+#    factor but 1 - 2 / n is positive. So for n > 2 it rises to the outside, and for n < 2 it falls.
+slope = p * 2 / n * (1 - 2 / n) * power.subs(in_radius) / (r * whole)
+step(
+    "the slope of the hoop stress has the sign of 1 - 2 / n",
+    is_zero(sp.diff(hoop_stress.subs(in_radius), r) - slope),
 )
 
 # 8. Closed ends (H7). For any radial stress the axial stress halfway, times 2 pi r, is the slope of

@@ -72,12 +72,12 @@ def chain():
         (
             "Balance at each point, @eq:strong, gives the weak form",
             "The product rule and the divergence theorem",
-            "N1",
+            "N1, N5",
         ),
         (
             "Damage in weak form, @eq:weak-damage",
             "The order of the two integrals (Fubini)",
-            "N4",
+            "N4, N6",
         ),
         (
             "The energy of the difference, @eq:weak-energy",
@@ -87,18 +87,18 @@ def chain():
         (
             "The gap at each point, @eq:weak-gap",
             "The true pair of stress and creep rate lies in the band",
-            "K3, K6",
+            "K3, K6, K7",
         ),
         ("The bound on the damage of a body", "The energy is never negative", "N3, N4"),
         (
             "The same for every mesh and element",
             "The strain matrices of the elements in place of $epsilon(u)$",
-            "J4, K5, M1",
+            "K5, K9, M1",
         ),
         (
             "Metal that yields and hardens, @eq:plastic-energy",
             "Maximum plastic work, for the metal and for the trial",
-            "P1 to P5",
+            "P1 to P9",
         ),
     ]
     names = ("Step", "What it uses", "Lean")
@@ -243,12 +243,22 @@ def r5(n):
     rows = [
         (
             "Creep law: mean, or an upper bound to be safe",
-            "Take the band. The fast law is safe if the structure has one displacement "
-            f"({n.name('two-runs')}), and need not be if it has more ({n.name('slower')}).",
+            "Take the band. If the structure has one displacement, no curve of the band falls "
+            "with stress and no stress is in compression, the fast law is safe for the creep "
+            f"strain ({n.name('two-runs')}). Where a point is pushed, the run that is safe for the "
+            "points in tension takes the slow law there. The pushed point itself creeps most in "
+            "the other run. "
+            "For the damage the load and the temperatures must be steady as well, and the "
+            f"ductility the lowest ({n.name('two-runs-damage')}). In other structures the fast law "
+            f"need not be safe ({n.name('slower')}).",
         ),
         (
             "Stress at the assessed point, by finite elements or a reference stress",
-            f"Any such run is a trial. Its gap gives the bound ({n.name('one-run')}).",
+            "A finite element run under the same load is a trial for the damage "
+            f"({n.name('damage')}). For a displacement it must carry the small extra load $k P$ as "
+            f"well ({n.name('one-run')}). If the metal yields, the run must flow at the lowest "
+            "yield stress and harden as the metal does, and its plastic flow counts too "
+            f"({n.name('yield')}). A reference stress alone is not a trial.",
         ),
         (
             "Follow-up factor $Z$ for the relaxation in the dwell",
@@ -257,13 +267,13 @@ def r5(n):
         ),
         (
             "Creep damage, @eq:omega, with a lower bound of the ductility",
-            f"{n.name('exhaustion')} bounds it over all creep laws at once. The ductility may "
+            f"{n.name('exhaustion')} bounds it over every creep law in the band. The ductility may "
             "depend on stress and rate above its lower bound.",
         ),
         (
             "Sensitivity: the assessment is repeated with other data",
-            "The worst material found shows which data are bad and where. The bound says that "
-            "there is nothing worse.",
+            "The worst material found shows which data are bad and where. The bound says how much "
+            "worse any other can be.",
         ),
     ]
     return _table(

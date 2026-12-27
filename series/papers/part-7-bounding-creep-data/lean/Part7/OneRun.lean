@@ -438,6 +438,19 @@ theorem gapLE_zero_of_monotone {M : Set (V × V)}
   simp only at h1
   linarith
 
+/-- **J6 (one curve has no gap).** In a bar let the creep rate be one curve `f` of the stress that
+does not decrease. The pairs on the curve never creep against an increase of stress, so a trial on
+the curve has no gap (`J2`). -/
+theorem gapLE_curve {f : ℝ → ℝ} (hf : Monotone f) (x : ℝ) :
+    GapLE {p : ℝ × ℝ | p.2 = f p.1} x (f x) 0 := by
+  refine gapLE_zero_of_monotone ?_ rfl
+  rintro ⟨a, a'⟩ (ha : a' = f a) ⟨b, b'⟩ (hb : b' = f b)
+  rw [ha, hb]
+  simp only [RCLike.inner_apply, conj_trivial]
+  rcases le_total a b with h | h
+  · exact mul_nonneg_of_nonpos_of_nonpos (sub_nonpos.2 (hf h)) (sub_nonpos.2 h)
+  · exact mul_nonneg (sub_nonneg.2 (hf h)) (sub_nonneg.2 h)
+
 /-- **J5 (time steps with harm).** The statement of `J3` with harm counted in the gap. -/
 theorem HarmGapLE.convex {M : Set (V × V)} {g : V → V → ℝ} {σ₀ σ₁ r : V} {Φ₀ Φ₁ a : ℝ}
     (h₀ : HarmGapLE M g σ₀ r Φ₀) (h₁ : HarmGapLE M g σ₁ r Φ₁) (ha : a ∈ Icc (0 : ℝ) 1) :
@@ -460,6 +473,59 @@ theorem GapLE.convex {M : Set (V × V)} {σ₀ σ₁ r : V} {Φ₀ Φ₁ a : ℝ
   have h1 : ∀ {σ : V} {Φ : ℝ}, GapLE M σ r Φ ↔ HarmGapLE M (fun _ _ => 0) σ r Φ := by
     simp [GapLE, HarmGapLE]
   exact h1.2 ((h1.1 h₀).convex (h1.1 h₁) ha)
+
+/-- **J7 (the trapezoidal rule is an upper bound).** The time is cut into steps at the instants `τ`.
+In step `k` the band `M k` and the harm `g k` do not change, the trial keeps the creep rate `r k`,
+and its stress goes on a straight line from `σ k` to `σ (k + 1)`. Let `Φ₀ k` and `Φ₁ k` bound the
+gap at the two ends of the step. Then there is a bound of the gap for all time, as `J1` and `J4`
+need it, whose integral is the trapezoidal sum. -/
+theorem HarmGapLE.trapezoid {N : ℕ} {τ : ℕ → ℝ} (hτ : StrictMono τ) {M : ℕ → Set (V × V)}
+    {g : ℕ → V → V → ℝ} {σ r : ℕ → V} {Φ₀ Φ₁ : ℕ → ℝ}
+    (h₀ : ∀ k < N, HarmGapLE (M k) (g k) (σ k) (r k) (Φ₀ k))
+    (h₁ : ∀ k < N, HarmGapLE (M k) (g k) (σ (k + 1)) (r k) (Φ₁ k)) :
+    ∃ Φ : ℝ → ℝ, (∀ k < N, ∀ t ∈ Ico (τ k) (τ (k + 1)), HarmGapLE (M k) (g k)
+        ((1 - (t - τ k) / (τ (k + 1) - τ k)) • σ k + ((t - τ k) / (τ (k + 1) - τ k)) • σ (k + 1))
+        (r k) (Φ t)) ∧
+      IntervalIntegrable Φ volume (τ 0) (τ N) ∧
+      ∫ t in τ 0..τ N, Φ t = ∑ k ∈ Finset.range N, (τ (k + 1) - τ k) * ((Φ₀ k + Φ₁ k) / 2) := by
+  let a : ℕ → ℝ → ℝ := fun k t => (t - τ k) / (τ (k + 1) - τ k)
+  let line : ℕ → ℝ → ℝ := fun k t => (1 - a k t) * Φ₀ k + a k t * Φ₁ k
+  let Φ : ℝ → ℝ := fun t => ∑ k ∈ Finset.range N, (Ico (τ k) (τ (k + 1))).indicator (line k) t
+  have hpos : ∀ k, 0 < τ (k + 1) - τ k := fun k => sub_pos.2 (hτ k.lt_succ_self)
+  have hΦ : ∀ k < N, ∀ t ∈ Ico (τ k) (τ (k + 1)), Φ t = line k t := fun k hk t ht => by
+    rw [← indicator_of_mem ht (line k)]
+    refine Finset.sum_eq_single_of_mem k (Finset.mem_range.2 hk) fun j _ hjk =>
+      indicator_of_notMem (fun hj => ?_) _
+    rcases lt_or_gt_of_ne hjk with h | h
+    · exact absurd (hj.2.trans_le (hτ.monotone h)) (not_lt.2 ht.1)
+    · exact absurd (ht.2.trans_le (hτ.monotone h)) (not_lt.2 hj.1)
+  have hcont : ∀ k, Continuous (line k) := fun k => by
+    simp only [line, a]
+    fun_prop
+  have heq : ∀ k < N, EqOn (line k) Φ (Ioo (τ k) (τ (k + 1))) := fun k hk t ht =>
+    (hΦ k hk t (Ioo_subset_Ico_self ht)).symm
+  have hint : ∀ k < N, IntervalIntegrable Φ volume (τ k) (τ (k + 1)) := fun k hk =>
+    ((hcont k).intervalIntegrable _ _).congr_uIoo fun t ht =>
+      heq k hk (by rwa [uIoo_of_le (hτ k.lt_succ_self).le] at ht)
+  refine ⟨Φ, fun k hk t ht => ?_, IntervalIntegrable.trans_iterate hint, ?_⟩
+  · rw [hΦ k hk t ht]
+    refine (h₀ k hk).convex (h₁ k hk) ⟨?_, ?_⟩
+    · exact div_nonneg (sub_nonneg.2 ht.1) (hpos k).le
+    · exact (div_le_one (hpos k)).2 (by linarith [ht.2])
+  · rw [← intervalIntegral.sum_integral_adjacent_intervals hint]
+    refine Finset.sum_congr rfl fun k hk => ?_
+    rw [← intervalIntegral.integral_congr_Ioo_of_le (hτ k.lt_succ_self).le
+      (heq k (Finset.mem_range.1 hk))]
+    have h1 := (hpos k).ne'
+    have h2 : ∀ t, line k t = Φ₀ k + (t - τ k) * ((Φ₁ k - Φ₀ k) / (τ (k + 1) - τ k)) := fun t => by
+      simp only [line, a]
+      ring
+    simp only [h2]
+    rw [intervalIntegral.integral_add (by simp) (Continuous.intervalIntegrable (by fun_prop) _ _),
+      intervalIntegral.integral_mul_const, intervalIntegral.integral_const,
+      intervalIntegral.integral_comp_sub_right (fun t => t), integral_id, smul_eq_mul]
+    field_simp
+    ring
 
 /-- **J4 (one run bounds the creep damage of every material).** Let `g` be any measure of harm that
 grows at a rate set by the stress and the creep rate at each point and instant, for example the
@@ -512,5 +578,32 @@ theorem oneRun_damage {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ → V} {T 
   simp only [LinearMap.zero_apply, zero_mul, mul_zero, sub_zero] at hle hstart
   rw [le_div_iff₀ hk]
   linarith
+
+/-- **J8 (a displacement is a harm too).** Let `σP` be the elastic stress of a unit load on the
+displacement `P`, and let the harm grow at the rate `⟪σP, r⟫`. The harm in the time `T` is then the
+displacement `P` at the end, less the part that load and mismatch strain give without creep. So
+`J4` with this harm bounds a displacement, as `J1` does. -/
+theorem Solid.IsHistory.displacement_eq {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ → V} {T : ℝ} {u : ℝ → U}
+    {σ c r : ι → ℝ → V} {σP : ι → V} {uP : U} (hT : 0 ≤ T) (hP : B.Balances σP P)
+    (hPc : ∀ i, B.S i (σP i) = B.Y i uP) (h : B.IsHistory Q m T u σ c r)
+    (hint : IntegrableOn (fun t => ∑ i, B.φ i * ⟪σP i, r i t⟫_ℝ) (Icc 0 T)) :
+    ∫ t in 0..T, ∑ i, B.φ i * ⟪σP i, r i t⟫_ℝ =
+      P (u T) - (Q T uP + ∑ i, B.φ i * ⟪σP i, m i T⟫_ℝ) := by
+  have hTI : T ∈ Icc 0 T := ⟨hT, le_rfl⟩
+  have h1 := intervalIntegral.integral_eq_sub_of_hasDeriv_right_of_le hT
+    (f := fun t => ∑ i, B.φ i * ⟪σP i, c i t⟫_ℝ)
+    (continuousOn_finsetSum _ fun i _ => continuousOn_const.mul
+      (continuousOn_const.inner (h.cont i)))
+    (fun t ht => HasDerivWithinAt.fun_sum fun i _ => by
+      simpa using ((hasDerivWithinAt_const t (Ioi t) (σP i)).inner ℝ (h.rate i t ht)).const_mul
+        (B.φ i)) ((intervalIntegrable_iff_integrableOn_Icc_of_le hT).2 hint)
+  have h2 : ∀ i, ⟪σP i, B.Y i (u T)⟫_ℝ =
+      ⟪σ i T, B.Y i uP⟫_ℝ + ⟪σP i, c i T⟫_ℝ + ⟪σP i, m i T⟫_ℝ := fun i => by
+    rw [← h.compat i T hTI, inner_add_right, inner_add_right, ← hPc i, ← B.symm i, real_inner_comm]
+  have h3 : P (u T) = Q T uP + ∑ i, B.φ i * ⟪σP i, c i T⟫_ℝ + ∑ i, B.φ i * ⟪σP i, m i T⟫_ℝ := by
+    rw [← hP (u T), ← h.equil T hTI uP]
+    simp only [h2, mul_add, Finset.sum_add_distrib]
+  rw [h1, h3]
+  simp [h.start]
 
 end Part7

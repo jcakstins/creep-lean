@@ -1,0 +1,968 @@
+# What stands behind the mathematics of this paper apart from the Lean statements of its numbered
+# results. The keys are explained in series/tools/links.py, which checks this file and writes links.md.
+
+[[result]]
+id = "mesh"
+what = "Hooke's law, the solution for every load and creep strain, and the redistribution matrix"
+algebra = [
+    "one_run.py: Hooke's law is positive for -1 < nu < 1 / (d - 1)",
+    "one_displacement.py: finite elements: the stresses balance the load",
+    "one_displacement.py: finite elements: R R = R",
+    "one_displacement.py: finite elements: W R is symmetric",
+    "one_displacement.py: finite elements: stress = elastic stress + E (R c - c)",
+]
+test = [
+    "test_statements.py: test_mesh",
+    "test_part7.py: test_redistribution_is_a_projection_symmetric_in_energy",
+    "test_tubes.py: test_a_solid_in_three_dimensions_has_the_form_of_the_paper",
+]
+
+[[result]]
+id = "history"
+what = "A load that does not jump gives one history, and Norton creep is such a law"
+algebra = [
+    "history.py: two histories: d/dt energy = - sum W x (dc/dt - dg/dt)",
+    "history.py: Norton: (f(x) - f(y)) : (x - y) = (p^n - q^n)(p - q) + (p^n q + q^n p)(1 - cos z)",
+]
+test = ["test_statements.py: test_history"]
+
+[[result]]
+id = "two-runs"
+what = "The slow and the fast run bound the creep strain and the displacement"
+algebra = [
+    "one_displacement.py: w = (Q + sum phi_j b_j E_j (c_j + m_j)) / K",
+    "one_displacement.py: sum_j G_ij b_j = 0",
+    "one_displacement.py: stress lead at point 1 = sum_j G_1j b_j (d_j / b_j - d_1 / b_1)",
+    "one_displacement.py: stress lead = E_i (b_i D - d_i)",
+    "one_displacement.py: K D = sum phi_i b_i E_i d_i",
+]
+test = [
+    "test_statements.py: test_two_runs",
+    "test_part7.py: test_two_runs_bound_materials_without_a_law_under_a_reversing_load",
+]
+study = ["two runs"]
+
+[[result]]
+id = "two-runs-damage"
+what = "Under a steady load no tension turns into compression, so the fast run bounds the damage"
+test = ["test_statements.py: test_two_runs_damage"]
+
+[[result]]
+id = "exactly"
+what = "Two runs bound every material just when the structure is a set of structures with one displacement"
+test = [
+    "test_statements.py: test_exactly",
+    "test_part7.py: test_the_test_for_two_runs_agrees_with_trying_every_choice_of_directions",
+]
+
+[[result]]
+id = "slower"
+what = "A slower material creeps more where creep at one point unloads another, and in every section that bends and stretches"
+algebra = [
+    "section.py: R_ij = W_j (1 / A + y_i y_j / I)",
+    "section.py: R_11 R_22 - R_12 R_21 = W_1 W_2 (y_1 - y_2)^2 / (A I)",
+    "section.py: y_1 y_2 - y_1 y_3 = y_1 (y_2 - y_3)",
+]
+test = [
+    "test_statements.py: test_slower",
+    "test_part7.py: test_which_structures_two_runs_bound",
+]
+study = ["sections"]
+
+[[result]]
+id = "fibres"
+what = "Three fibres, one of which creeps more slowly, in linear creep and in the steady state of a power law"
+algebra = [
+    "section.py: x' = (1 - k)/6 - (5 + k)/6 x",
+    "section.py: x(t) = (1 - k)/(5 + k) (1 - exp(-(5 + k) t / 6)) solves it, from x(0) = 0",
+    "section.py: the closed forms of E2 satisfy the equations",
+    "section.py: the stress of the first fibre tends to 6 / (5 + k)",
+    "section.py: x = (q - 1)/(1 + 2q) gives 1 + x = q (1 - 2x)",
+    "section.py: for n = 1 this is the limit of E2",
+]
+test = [
+    "test_statements.py: test_fibres",
+    "test_part7.py: test_three_fibres_follow_the_closed_form",
+]
+study = ["three fibres"]
+
+[[result]]
+id = "one-run"
+what = "One run bounds a displacement for every material in the band"
+algebra = [
+    "one_run.py: d/dt (energy - k P v) = - sum W x de/dt",
+    "one_run.py: it starts from - k^2 f / 2",
+    "one_run.py: energy - k^2 f / 2 is a sum of squares",
+    "one_run.py: a start with creep adds energy - k sum W s_P e",
+    "one_run.py: P u <= P u' - k f + G / k",
+]
+test = [
+    "test_statements.py: test_one_run",
+    "test_one_run.py: test_no_material_in_the_band_passes_the_bound",
+]
+study = ["one run"]
+
+[[result]]
+id = "any-element"
+what = "The same for every finite element model, in one, two or three dimensions"
+test = [
+    "test_statements.py: test_any_element",
+    "test_one_run.py: test_a_solid_with_a_hole_stays_below_its_bound",
+    "test_calculix.py: test_no_run_of_calculix_passes_the_bound",
+]
+
+[[result]]
+id = "damage"
+what = "One run bounds any harm, and a displacement is a harm too"
+algebra = [
+    "one_run.py: sum W (x (y - r) + k g) = d/dt (energy + k harm) under one load",
+    "one_run.py: creep moves the displacement by sum W s_P c",
+]
+test = [
+    "test_statements.py: test_damage",
+    "test_one_run.py: test_no_material_in_the_band_passes_the_bound",
+]
+
+[[result]]
+id = "exhaustion"
+what = "One run bounds the creep damage by ductility exhaustion, with the least ductility"
+test = [
+    "test_statements.py: test_exhaustion",
+    "test_one_run.py: test_a_solid_with_a_hole_stays_below_its_bound",
+]
+
+[[result]]
+id = "gap"
+what = "The gap by a search over two numbers, for elements that set stresses to zero, for one curve, and between two times"
+test = [
+    "test_statements.py: test_gap",
+    "test_one_run.py: test_no_state_in_the_band_passes_the_gap",
+]
+
+[[result]]
+id = "weak-form"
+what = "The weak form of equilibrium in a block, and in two blocks that share a face"
+algebra = [
+    "weak_form.py: div (sigma v) = sigma : epsilon(v) + v . div sigma",
+    "weak_form.py: in a block: work of the stress = work of the forces and tractions",
+    "weak_form.py: a block and a layer on it: the face between them does no work",
+    "weak_form.py: though the stress along that face jumps",
+]
+test = ["test_statements.py: test_weak_form"]
+
+[[result]]
+id = "body"
+what = "The two bounds for a body without a mesh"
+algebra = ["weak_form.py: d/dt W(x) = - int x de/dt dV"]
+test = ["test_statements.py: test_body"]
+
+[[result]]
+id = "weak-damage"
+what = "The bound on the weak form of the damage, and that the weights of all regions fix the damage"
+algebra = ["weak_form.py: int w omega dV = int int w (rate of damage) dV dt"]
+test = ["test_statements.py: test_weak_damage"]
+
+[[result]]
+id = "yield"
+what = "One run bounds the damage and the displacement of metal that yields and hardens"
+algebra = [
+    "yielding.py: d/dt (W(x) + int H p^2 / 2 dV) = - int x de/dt dV - int (x - H p) dp/dt dV",
+    "yielding.py: l s - l q cos z = l (s - q) + l q (1 - cos z)",
+    "yielding.py: R l - l s cos z = l (R - s) + l s (1 - cos z)",
+]
+test = [
+    "test_statements.py: test_yield",
+    "test_yielding.py: test_no_metal_passes_the_bound_when_the_wall_is_heated_and_cooled",
+    "test_yielding.py: test_an_unknown_residual_stress_at_the_start_costs_its_energy",
+]
+study = ["real loads"]
+
+[[result]]
+id = "steady"
+what = "Under a steady load any stress that balances it gives a bound"
+algebra = ["locked_in.py: steady load: d/dt W(sigma - s) = - int (sigma - s) de/dt dV"]
+test = ["test_statements.py: test_steady"]
+
+[[result]]
+id = "locked-in"
+what = "A stress without a load spends only what it stores, and the creep strain that this allows"
+algebra = [
+    "locked_in.py: sigma = S + u: the gap is u r + S f",
+    "locked_in.py: sigma < S and r = f - v: the gap is sigma f + (S - sigma) v",
+]
+test = [
+    "test_statements.py: test_locked_in",
+    "test_yielding.py: test_locked_in_stress_does_no_more_than_its_energy_whatever_the_creep_law",
+]
+
+[[result]]
+id = "faster"
+what = "One longer run gives the answer for every metal that creeps faster by one factor"
+algebra = ["locked_in.py: creep(l A, t) = creep(A, l t)"]
+test = [
+    "test_statements.py: test_faster",
+    "test_yielding.py: test_one_longer_run_gives_every_creep_rate",
+    "test_service.py: test_fast_creep_is_the_same_dwell_sooner",
+]
+
+[[result]]
+id = "tube"
+what = "A long thick tube has one displacement, and the stress at its bore in steady creep"
+algebra = [
+    "tube.py: du/dr + u/r = 0 gives u = C / r",
+    "tube.py: hoop strain at the bore = (b / a)^2 times that at the outside",
+    "tube.py: the work r (s_h / r^2 - s_r / r^2) is ds_r/dr",
+    "tube.py: Hooke: E e_z = d",
+    "tube.py: flow rule: 3/2 (s_z - mean) = d",
+    "tube.py: equivalent stress squared = 3/4 (s_h - s_r)^2",
+    "tube.py: elastic hoop strain = 3 (s_h - s_r) / (4 E)",
+    "tube.py: hoop creep rate = sqrt(3)/2 times the uniaxial rate at the equivalent stress",
+    "tube.py: (r^(-2/n))^n = 1 / r^2",
+    "tube.py: d/dr of -n/2 S r^(-2/n) = S r^(-2/n) / r",
+    "tube.py: S = (2 p / n) / (a^(-2/n) - b^(-2/n))",
+    "tube.py: bore stress = sqrt(3)/n p beta^(2/n) / (beta^(2/n) - 1)",
+    "tube.py: (s_r + s_h) / 2 * 2 pi r = d/dr of pi r^2 s_r",
+]
+test = [
+    "test_statements.py: test_tube",
+    "test_tubes.py: test_a_long_run_settles_at_the_steady_rate_of_the_formula",
+]
+
+[[result]]
+id = "life"
+what = "What a claim about a life, about two mechanisms and a measured strain can rest on"
+test = ["test_statements.py: test_life"]
+
+[[result]]
+id = "held"
+what = "The stress of a bar held at a fixed length, and the most that delayed strain adds"
+algebra = [
+    "held_bar.py: sigma' = -E (c' + x')",
+    "held_bar.py: a(t) = J (1 - exp(-t / tau)) solves the law",
+    "held_bar.py: a'(t) = J / tau exp(-t / tau)",
+    "held_bar.py: w' = (J (s - sigma) + q - w) / tau",
+    "held_bar.py: z = J sigma + (z_0 - J sigma) exp(-u / tau) solves z' = (J sigma - z) / tau",
+    "held_bar.py: z - z_0 = -a (S - sigma) + q (1 - exp(-t / tau))",
+    "held_bar.py: sigma = s - E (c - j (S - s)) / (1 + E j)",
+]
+test = [
+    "test_statements.py: test_held",
+    "test_held_bar.py: test_no_material_with_delayed_strain_leaves_the_limits",
+    "test_held_bar.py: test_a_slow_steel_whose_delayed_strain_comes_back_stays_below_the_upper_limit",
+]
+
+[[result]]
+id = "layer"
+what = "What a layer that creeps more slowly does to a wall under tension"
+algebra = [
+    "layer.py: straight: the stresses balance",
+    "layer.py: straight: the layer has the rate of the metal",
+    "layer.py: bends: the arm of the metal is (1 - phi)^2 / 2",
+    "layer.py: bends: that stress is 1 - (phi / (1 - phi))^2",
+    "layer.py: bends: the far face creeps faster by 2 n (m - 1) phi",
+    "layer.py: bends: the layer creeps more slowly by 4 n (m - 1) phi",
+    "layer.py: bends: the exact solution for n = 1 starts alike",
+]
+test = [
+    "test_statements.py: test_layer",
+    "test_carburised.py: test_a_layer_protects_a_straight_wall_as_proved",
+    "test_carburised.py: test_a_thin_layer_harms_a_wall_that_can_bend_as_proved",
+    "test_carburised.py: test_no_layer_lowers_the_highest_stress_of_a_wall_that_can_bend",
+]
+
+# The setting
+
+[[equation]]
+id = "eq:work"
+what = "The product of two tensors, and the size of one"
+given = "definition: the sum over the nine products of their components"
+lean = ["Tensor", "Tensor.inner_eq"]
+
+[[equation]]
+id = "eq:balance"
+what = "Equilibrium of the finite element model"
+given = "definition: the principle of virtual work, which weak-form derives from the balance at each point"
+lean = ["Solid.Balances", "Solid.IsRun"]
+
+[[equation]]
+id = "eq:fit"
+what = "The strain at a point is the sum of elastic, creep and given strain"
+given = "definition: small strains with Hooke's law"
+lean = ["Solid.IsRun"]
+
+[[equation]]
+id = "eq:band"
+what = "A material in the band, which starts without creep strain"
+given = "definition: the pairs of stress and creep rate that the data allow"
+lean = ["Solid.IsHistory", "GapLE"]
+
+[[equation]]
+id = "eq:one-stress"
+what = "The band of a point with one stress"
+given = "definition: between two curves"
+lean = ["creepStrain_mem_two_runs"]
+
+[[equation]]
+id = "eq:mises"
+what = "The band of von Mises creep"
+given = "definition: along the deviator, without a change of volume, with a size between two curves"
+lean = ["Tensor.misesBand"]
+
+[[equation]]
+id = "eq:omega"
+what = "Creep damage by ductility exhaustion"
+given = "definition: as the R5 procedure counts it [@ainsworth2006]"
+lean = ["ductilityExhaustion_le"]
+
+[[equation]]
+id = "eq:existence"
+what = "The energy of the difference from the elastic answer stays below a bound without the cut"
+lean = ["neg_inner_cut_le", "Solid.exists_history"]
+
+[[equation]]
+id = "eq:norton"
+what = "In Norton creep more stress never means less creep"
+lean = ["powerLaw_monotone"]
+algebra = [
+    "history.py: Norton: (f(x) - f(y)) : (x - y) = (p^n - q^n)(p - q) + (p^n q + q^n p)(1 - cos z)",
+]
+
+[[claim]]
+what = "The sign of R_ij says whether creep at j hands stress to i or takes it away"
+lean = ["finiteElement_redistribution", "creepStrain_lt_of_unloads"]
+algebra = ["one_displacement.py: ds_i / dc_j = E_i b_i phi_j b_j E_j / K, less E_i when i = j"]
+
+[[claim]]
+what = "The strain at a point is no good question in a solid: its unit load is concentrated by every finer mesh, and its bound can grow"
+given = "known: the displacement under a point load on a solid in three dimensions has no limit as the mesh is refined"
+
+[[claim]]
+what = "A history also exists for loads that jump, for rates that depend on the past and for metal that yields"
+given = "assumption: stated as such under Limits; the bounds are for every history that meets the equations"
+
+# Two runs
+
+[[equation]]
+id = "eq:one-parameter"
+what = "The redistribution matrix of a structure with one displacement"
+lean = ["coupling", "IsOneParameter.stress_eq"]
+algebra = ["one_displacement.py: ds_i / dc_j = E_i b_i phi_j b_j E_j / K, less E_i when i = j"]
+
+[[equation]]
+id = "eq:two-runs-proof"
+what = "Where a material is furthest ahead of the fast run it has no more stress"
+lean = ["ratio_le", "creepStrain_le"]
+algebra = [
+    "one_displacement.py: stress lead at point 1 = sum_j G_1j b_j (d_j / b_j - d_1 / b_1)",
+]
+
+[[equation]]
+id = "eq:fibres"
+what = "The steady state of three fibres"
+lean = ["steadyExtra", "three_fibres_steady"]
+algebra = [
+    "section.py: q^n = 2 / (1 + k), so the creep rates lie on a line",
+    "section.py: x = (q - 1)/(1 + 2q) gives 1 + x = q (1 - 2x)",
+]
+test = ["test_statements.py: test_fibres"]
+
+[[claim]]
+what = "Bars in parallel, a shaft, a beam with a fixed axis and a long tube have one displacement"
+given = "definition: strains 1, the radius, the depth and 1 / r^2 per unit displacement"
+lean = ["IsOneParameter", "IsTube.isOneParameterBody"]
+
+[[claim]]
+what = "The two runs limit the stress, by the difference of their creep strains"
+lean = ["oneParameter_stress_mem"]
+algebra = ["one_displacement.py: s - (s_lo - E (hi - lo)) = E (b (w - w_lo) + (hi - c))"]
+test = ["test_part7.py: test_two_runs_bound_materials_without_a_law_under_a_reversing_load"]
+
+[[claim]]
+what = "Where a point creeps back, everything fast is not always the worst case for the damage"
+algebra = [
+    "one_displacement.py: two bars held against each other: the first creeps by 2 a_1 / (a_1 + a_2) of its first strain",
+]
+test = ["test_statements.py: test_two_runs_damage"]
+
+[[claim]]
+what = "A non-negative projection falls into blocks, each the product of a column and a row"
+lean = ["splits_of_nonneg"]
+given = "known: [@flor1969]"
+
+[[claim]]
+what = "The stresses of three fibres under a tension without a moment are 1 + x, 1 - 2 x and 1 + x"
+algebra = [
+    "section.py: three fibres: stresses 1 - z/6, 1 + z/3, 1 - z/6 with z = c_1 - 2 c_2 + c_3",
+]
+lean = ["three_fibres"]
+
+[[claim]]
+what = "Fibre 1 creeps 9 % more for k = 1/2 and 20 % more for k = 0 in linear creep"
+algebra = ["section.py: that is 12/11 (9 %) for k = 1/2 and 6/5 (20 %) for k = 0"]
+study = ["three fibres"]
+
+[[claim]]
+what = "How far the worst material found is from the fast run in a section of six fibres"
+study = ["worst material", "one run"]
+test = ["test_part7.py: test_the_search_finds_at_least_the_worst_fast_and_slow_mixture"]
+
+# One run
+
+[[equation]]
+id = "eq:gap"
+what = "The gap between the trial and the band"
+given = "definition: the largest value of the bracket over the band"
+lean = ["GapLE"]
+
+[[equation]]
+id = "eq:difference"
+what = "What the difference of trial and truth balances, and how its strains fit"
+lean = ["Solid.energy_growth_le"]
+
+[[equation]]
+id = "eq:rate"
+what = "The rate of the energy of the difference less the work of the extra load"
+lean = ["Solid.hasDerivWithinAt_energy", "Solid.energy_growth_le"]
+algebra = ["one_run.py: d/dt (energy - k P v) = - sum W x de/dt"]
+
+[[equation]]
+id = "eq:harm-gap"
+what = "The gap with the harm that the material does"
+given = "definition: the largest value of the bracket over the band"
+lean = ["HarmGapLE"]
+
+[[equation]]
+id = "eq:backward"
+what = "The backward run that says how much a little creep changes the quantity at the end"
+given = "definition: linear creep from the end to the start, with the tangent of the creep law"
+test = [
+    "test_yielding.py: test_creep_a_little_earlier_does_what_the_backward_run_says",
+    "test_one_run.py: test_the_derivatives_of_the_bound_match_differences",
+]
+
+[[equation]]
+id = "P(u) <= (q + k + r T) - k + 1/k"
+what = "One bar under a steady stress in a band around a linear law: the bound is the strain of the fastest material"
+algebra = [
+    "one_run.py: one bar: the gap of the fast edge is a F k^2",
+    "one_run.py: one bar: the bound is the strain of the fastest material",
+]
+test = ["test_one_run.py: test_one_bar_in_linear_creep_is_bounded_exactly"]
+
+[[claim]]
+what = "The stresses of the unit load bound the energy from below"
+lean = ["Solid.energy_ge"]
+algebra = ["one_run.py: energy - k^2 f / 2 is a sum of squares"]
+
+[[claim]]
+what = "A trial that starts with creep strain: what it adds"
+lean = ["Solid.energy_start"]
+algebra = ["one_run.py: a start with creep adds energy - k sum W s_P e"]
+
+[[claim]]
+what = "The gap is zero for a trial on the one curve of the band"
+lean = ["gapLE_zero_of_monotone", "Tensor.gapLE_mises_curve"]
+
+[[claim]]
+what = "The trapezoidal rule over the steps bounds the time integral of the gap from above"
+lean = ["HarmGapLE.trapezoid", "GapLE.convex", "HarmGapLE.convex"]
+test = ["test_statements.py: test_gap"]
+
+[[claim]]
+what = "For one linear creep law the best trial gives the exact displacement of any structure"
+algebra = [
+    "one_run.py: the gap of linear creep is (a s - r)^2 / (4 a)",
+    "one_run.py: one linear law: the gap is k^2 times the change of the energy of the backward run",
+    "one_run.py: one linear law: the bound is exact in any structure",
+    "one_run.py: one bar: bound - truth is a square",
+]
+test = ["test_one_run.py: test_a_section_in_linear_creep_is_bounded_exactly"]
+
+[[claim]]
+what = "For one bar, a steady stress and a band around a linear law the bound is exact for the whole band if k is well chosen"
+algebra = [
+    "one_run.py: one bar: the gap of the slow edge is smaller from k = q (F - 1) / (F + 1) on",
+    "one_run.py: the gap with harm is that of the stress q + k / D, less k r / D",
+    "one_run.py: one bar: the bound on the damage is that of the fastest material",
+    "one_run.py: one bar, damage: the gap of the slow edge is smaller from k / D = q (F - 1) / (F + 1) on",
+]
+test = ["test_one_run.py: test_one_bar_in_linear_creep_is_bounded_exactly"]
+
+[[claim]]
+what = "A run of an ordinary finite element program is a trial"
+lean = ["mesh_oneRun_bounds", "mesh_oneRun_damage"]
+test = ["test_calculix.py: test_no_run_of_calculix_passes_the_bound"]
+
+# The weak form
+
+[[equation]]
+id = "eq:strong"
+what = "Equilibrium at each point, the tractions and the supports"
+given = "definition: the balance of forces of a body in small strain"
+lean = ["BalancesInBlock"]
+
+[[equation]]
+id = "eq:strong-fit"
+what = "The strain of a displacement, and what it consists of"
+given = "definition: small strains with Hooke's law"
+lean = ["Body.IsRun"]
+
+[[equation]]
+id = "eq:strong-creep"
+what = "The band and the rate of the damage at each point"
+given = "definition: as in the finite element model"
+lean = ["Body.IsHistory"]
+
+[[equation]]
+id = "eq:weak"
+what = "The weak form of equilibrium"
+lean = ["virtualWork_block", "virtualWork_layers", "Body.Balances"]
+algebra = ["weak_form.py: in a block: work of the stress = work of the forces and tractions"]
+
+[[equation]]
+id = "eq:weak-damage"
+what = "The weak form of the damage"
+lean = ["integral_weight_mul", "Body.weakDamage_le"]
+algebra = ["weak_form.py: int w omega dV = int int w (rate of damage) dV dt"]
+
+[[equation]]
+id = "eq:weak-gap"
+what = "The gap of a point of a body"
+given = "definition: the largest value of the bracket over the band"
+lean = ["HarmGapLE"]
+
+[[equation]]
+id = "eq:weak-difference"
+what = "What the difference of trial and truth balances under one load"
+lean = ["Body.oneRun_damage", "Solid.energy_growth_le"]
+
+[[equation]]
+id = "eq:weak-energy"
+what = "The rate of the energy of the difference in a body"
+lean = ["Solid.hasDerivWithinAt_energy", "Body.oneRun_damage"]
+algebra = ["weak_form.py: d/dt W(x) = - int x de/dt dV"]
+
+[[equation]]
+id = "partial_i (sigma_(i j) v_j)"
+what = "The divergence of the stress times the test displacement"
+lean = ["virtualWork_block"]
+algebra = ["weak_form.py: div (sigma v) = sigma : epsilon(v) + v . div sigma"]
+
+[[claim]]
+what = "The divergence theorem gives the weak form for bodies of other shapes"
+given = "known: the divergence theorem for bodies with a boundary that is smooth in parts"
+
+[[claim]]
+what = "Two fields of damage with the same weight in every region are the same at almost every point"
+lean = ["ae_eq_of_weights"]
+test = ["test_statements.py: test_weak_damage"]
+
+[[claim]]
+what = "In the space of fields with a finite energy a body is a structure with one point"
+lean = ["Body.toSolid", "Body.oneRun_bounds", "Body.oneRun_damage"]
+
+# Yield and real loads
+
+[[equation]]
+id = "eq:plastic"
+what = "Plastic flow with hardening in proportion to the plastic strain"
+given = "definition: the law of Prager for a von Mises metal"
+lean = ["Tensor.IsPlasticFlow", "FlowsAt", "Solid.IsMetalRun"]
+
+[[equation]]
+id = "eq:plastic-energy"
+what = "The rate of the energy with plastic strain, in three parts"
+lean = ["oneRun_damage_of_internal", "Body.oneRun_damage_of_internal"]
+algebra = [
+    "yielding.py: d/dt (W(x) + int H p^2 / 2 dV) = - int x de/dt dV - int (x - H p) dp/dt dV",
+]
+
+[[equation]]
+id = "eq:plastic-cost"
+what = "What the plastic flow of a trial costs"
+lean = ["flowCost", "TrialFlowsAt.work_le", "Tensor.inner_plastic_le"]
+algebra = ["yielding.py: R l - l s cos z = l (R - s) + l s (1 - cos z)"]
+
+[[equation]]
+id = "eq:relaxation"
+what = "The stress in a dwell with the follow-up factor Z"
+given = "definition: as the public descriptions of R5 give it [@ainsworth2006; @hughes2019]"
+lean = ["IsOneParameter"]
+algebra = ["locked_in.py: its stress is S_0 grown^(-1 / k)"]
+
+[[claim]]
+what = "The flow of the true metal never does less work than any stress inside the yield surface would"
+lean = ["Tensor.inner_plastic_nonpos", "FlowsAt.power_eq", "FlowsAt.work_le"]
+algebra = ["yielding.py: l s - l q cos z = l (s - q) + l q (1 - cos z)"]
+
+[[claim]]
+what = "A trial that flows as a metal of the least yield value costs the difference of the two values times its flow"
+lean = ["Tensor.plastic_cost_eq"]
+algebra = ["yielding.py: a trial that yields at R' costs R |dp| - x' : dp = (R - R') |dp|"]
+
+[[claim]]
+what = "The stress and the root of H times the plastic strain together are one stress with more components"
+lean = ["Solid.withInternal", "Solid.withInternal_energy"]
+
+[[claim]]
+what = "The locked-in stress of a bar with a spring: its closed form, and the work on the creep"
+algebra = [
+    "locked_in.py: the closed form creeps at the rate A sigma^n, n = k + 1",
+    "locked_in.py: work on the creep = Z (S_0^2 - sigma^2) / (2 E), for any creep law",
+]
+test = ["test_service.py: test_a_held_bar_creeps_as_two_bars_in_a_row"]
+
+[[claim]]
+what = "Per cent more damage for one per cent faster creep: one under a dead load in steady creep, less where the stress relaxes"
+lean = ["damage_faster"]
+algebra = [
+    "locked_in.py: that share goes from 1 to 0",
+    "locked_in.py: and is below 1 in between",
+    "locked_in.py: for any exponent it is 1 at the start",
+]
+
+[[claim]]
+what = "The fastest metal over the slowest in one dwell, at a dead load, with Z = 3 and at a fixed length"
+study = ["real loads"]
+test = [
+    "test_service.py: test_a_dead_load_creeps_at_one_rate",
+    "test_service.py: test_a_held_bar_creeps_as_two_bars_in_a_row",
+]
+
+[[claim]]
+what = "Two histories of one metal under the same loads come closer in energy"
+lean = ["Solid.IsMetalRun.unique"]
+given = "known: [@halphen1975]"
+test = ["test_statements.py: test_history"]
+
+# Finite element models and published tests
+
+[[equation]]
+id = "sigma_r = -p thin ((b\\/r)^(2\\/n) - 1)"
+what = "The stresses of a tube in steady creep"
+algebra = [
+    "tube.py: radial stress at the bore = -p",
+    "tube.py: radial stress outside = 0",
+    "tube.py: ds_r/dr = (s_h - s_r) / r",
+    "tube.py: s_h - s_r falls with r^(-2/n)",
+    "tube.py: s_h - s_r at the bore = 2 / sqrt(3) times the bore stress of step 6",
+]
+test = [
+    "test_tubes.py: test_the_steady_stresses_balance_the_pressure_and_give_the_bore_stress",
+]
+
+[[claim]]
+what = "The stresses of a tube at the first loading are those for n = 1"
+algebra = ["tube.py: n = 1 gives Lame's stresses"]
+test = ["test_tubes.py: test_the_stresses_of_an_elastic_tube_are_those_of_lame"]
+
+[[claim]]
+what = "The hoop stress is largest at the bore for n < 2 and outside for n > 2"
+algebra = [
+    "tube.py: for n = 2 the hoop stress is the same through the wall",
+    "tube.py: the slope of the hoop stress has the sign of 1 - 2 / n",
+]
+
+[[claim]]
+what = "In a thin tube the equivalent stress is sqrt(3)/2 times p r over the thickness"
+algebra = ["tube.py: for a thin wall it is sqrt(3)/2 times p r / thickness"]
+
+[[claim]]
+what = "The equivalent creep strain at the bore is 2 / sqrt(3) times the hoop strain"
+algebra = ["tube.py: equivalent strain = 2 / sqrt(3) times the hoop strain"]
+test = [
+    "test_tubes.py: test_haynes_tubes_match_what_the_report_derives_from_the_same_measurements",
+]
+
+[[claim]]
+what = "The mean hoop strain of a closed elastic tube, far from the branch"
+algebra = [
+    "one_run.py: Lame: the stresses balance",
+    "one_run.py: Lame: the bore carries the pressure",
+    "one_run.py: Lame: the outside is free",
+    "one_run.py: Lame: the strains fit together",
+    "one_run.py: Lame: the mean hoop strain of the wall",
+]
+given = "known: Lamé's solution"
+
+[[claim]]
+what = "A slice of another modulus is a slice of the modulus 1 in other variables, with the same work"
+algebra = [
+    "one_run.py: a slice of another modulus creeps like B m^((n + 1) / 2) z^n",
+    "one_run.py: its modulus is 1",
+    "one_run.py: its work is the same",
+]
+test = ["test_carburised.py: test_the_damage_agrees_with_a_second_method"]
+
+[[claim]]
+what = "The largest harm lies between that of the worst material found and the bound"
+lean = ["oneRun_bounds", "oneRun_damage"]
+study = ["one run", "carburised wall"]
+test = ["test_one_run.py: test_the_bound_is_close_to_a_material_that_exists"]
+
+[[claim]]
+what = "CalculiX and the model of this paper find the same creep strain and plastic strain"
+test = [
+    "test_calculix.py: test_calculix_and_the_model_solve_the_same_creep_problem",
+    "test_calculix.py: test_two_metals_yield_in_calculix_as_in_the_model",
+]
+given = "data: the stored runs of paper/pipe.py and paper/tube.py"
+
+[[claim]]
+what = "The tubes of two alloys against the two runs of a band from other tests"
+given = "data: two NASA reports, in numerics/src/part7/tube_tests.py"
+study = ["published tests"]
+test = ["test_tubes.py: test_the_published_tubes_against_the_two_runs"]
+
+[[claim]]
+what = "The stress of a held bar is sigma_0 - E (c + a)"
+algebra = ["held_bar.py: sigma = s - E (c + x)"]
+lean = ["heldBar_stress_ge"]
+
+[[claim]]
+what = "Fifteen relaxation runs of a steel against the limits from its creep tests"
+given = "data: [@ripamonti2024], in numerics/src/part7/x20.csv"
+study = ["relaxation tests"]
+test = ["test_held_bar.py: test_the_steel_data_are_read_as_published"]
+
+[[claim]]
+what = "A steel with the past of the bars, on the edges of the band, stays within the limits"
+given = "data: [@ripamonti2024], and a fit of a sum of parts to its delayed strain"
+study = ["relaxation tests"]
+test = [
+    "test_held_bar.py: test_a_slow_steel_whose_delayed_strain_comes_back_stays_below_the_upper_limit",
+]
+
+# R5 and the carburised layer
+
+[[claim]]
+what = "In the wall that stays straight everything fast is the worst case for the damage"
+lean = ["oneParameter_tension", "oneParameter_damage"]
+study = ["carburised wall"]
+
+[[claim]]
+what = "In the wall that can bend a material in the band does more damage than everything fast"
+study = ["carburised wall"]
+test = ["test_carburised.py: test_no_layer_passes_the_bound"]
+
+[[claim]]
+what = "The creep law, the moduli, the yield stresses and the ductilities of Type 316H steel and its layer"
+given = "data: the author's thesis [@cakstins2020]"
+
+[[equation]]
+id = "eq:bar"
+what = "What the creep test of a bar with a layer says about its layer"
+algebra = ["layer.py: straight: solved for the layer, from a test of a bar"]
+test = ["test_carburised.py: test_a_bar_gives_back_its_layer"]
+
+[[equation]]
+id = "1/n (a + b/2) + (m - 1) = 0"
+what = "Force and moment balance of a wall with a thin layer, to the first order in its share"
+lean = ["hasDerivAt_wall", "hasDerivWithinAt_layer", "layer_first_order"]
+algebra = [
+    "layer.py: bends: the far face creeps faster by 2 n (m - 1) phi",
+    "layer.py: bends: the layer creeps more slowly by 4 n (m - 1) phi",
+]
+
+[[claim]]
+what = "n (m - 1) is at least ln s, and close to it for a large exponent"
+lean = ["log_le_amplification"]
+algebra = ["layer.py: n (s^(1/n) - 1) tends to log s"]
+
+[[claim]]
+what = "The share from which a layer changes the metal by 10 %, straight and bent"
+algebra = [
+    "layer.py: straight: the rate starts to fall by n (m - 1) phi",
+    "layer.py: bends: the mean over the last sixth grows by 3/2 n (m - 1) phi",
+]
+study = ["carburised wall", "carburised bars"]
+
+[[claim]]
+what = "Before creep a stiffer layer acts by the same formulas with n = 1 and the ratio of the moduli"
+algebra = ["layer.py: bends: the exact solution for n = 1 starts alike"]
+
+[[claim]]
+what = "The temperature difference that gives a thermal stress at the faces of a wall that cannot bend"
+algebra = ["layer.py: a heated plate: the cold face has the stress E alpha dT / (2 (1 - nu))"]
+test = ["test_carburised.py: test_a_temperature_difference_gives_the_thermal_stress"]
+
+[[claim]]
+what = "The boiler tube: the four properties, the depth of the layer, the bounds, the dwells, the meshes and the time steps"
+given = "data: the stored runs of paper/tube.py"
+lean = ["ductilityExhaustion_le_of_yielding"]
+
+[[claim]]
+what = "Every statement with conditions on functions or for all times is applied to a case that is written out"
+given = "known: `statements.py --all-applied` finds the example of each in lean/Part7/Example.lean"
+
+# The code
+
+[[code]]
+id = "structure.Structure.redistribution"
+what = "The redistribution matrix"
+lean = ["redistribution"]
+test = ["test_part7.py: test_redistribution_is_a_projection_symmetric_in_energy"]
+
+[[code]]
+id = "structure.Structure.two_runs_suffice"
+what = "Whether two runs bound every material"
+lean = ["twoRunsBound_iff"]
+test = [
+    "test_part7.py: test_the_test_for_two_runs_agrees_with_trying_every_choice_of_directions",
+]
+
+[[code]]
+id = "structure.tube"
+what = "The tube as a structure with one displacement"
+lean = ["IsTube.isOneParameterBody"]
+test = ["test_tubes.py: test_a_long_run_settles_at_the_steady_rate_of_the_formula"]
+
+[[code]]
+id = "runs.history"
+what = "The creep strains of a structure in time"
+test = [
+    "test_part7.py: test_three_fibres_follow_the_closed_form",
+    "test_one_run.py: test_a_run_agrees_with_a_second_method",
+]
+
+[[code]]
+id = "runs.worst_material"
+what = "A bad material that exists, by forward and backward runs"
+test = ["test_part7.py: test_the_search_finds_at_least_the_worst_fast_and_slow_mixture"]
+
+[[code]]
+id = "one_run.Flow.gap"
+what = "The gap, with or without harm"
+lean = ["Tensor.gapLE_mises", "Tensor.harmGapLE_mises_iff"]
+test = ["test_one_run.py: test_no_state_in_the_band_passes_the_gap"]
+
+[[code]]
+id = "one_run.OneRun.bound"
+what = "The right side of the bound, for any trial"
+lean = ["oneRun_bounds_of_yielding", "ductilityExhaustion_le_of_yielding"]
+test = [
+    "test_one_run.py: test_no_material_in_the_band_passes_the_bound",
+    "test_one_run.py: test_one_bar_in_linear_creep_is_bounded_exactly",
+    "test_yielding.py: test_no_metal_passes_the_bound_when_the_wall_is_heated_and_cooled",
+]
+
+[[code]]
+id = "one_run.OneRun._bound"
+what = "The same with its slopes, for the search"
+algebra = ["yielding.py: the work over a step is that of the mean stress"]
+test = ["test_one_run.py: test_the_derivatives_of_the_bound_match_differences"]
+
+[[code]]
+id = "one_run.OneRun.forward"
+what = "A run of one material"
+test = [
+    "test_one_run.py: test_a_run_agrees_with_a_second_method",
+    "test_one_run.py: test_two_layers_that_creep_alike_keep_the_stresses_found_by_hand",
+]
+
+[[code]]
+id = "one_run.OneRun.backward"
+what = "The backward run"
+test = ["test_yielding.py: test_creep_a_little_earlier_does_what_the_backward_run_says"]
+
+[[code]]
+id = "one_run.OneRun.recipe"
+what = "The trial from a run and its backward run"
+test = ["test_one_run.py: test_no_material_in_the_band_passes_the_bound"]
+
+[[code]]
+id = "one_run.OneRun.value"
+what = "The displacement or the damage at the end of a run"
+test = ["test_carburised.py: test_the_damage_agrees_with_a_second_method"]
+
+[[code]]
+id = "yielding.Yielding.flow"
+what = "The plastic strain after a step"
+lean = ["Tensor.IsPlasticFlow"]
+test = [
+    "test_yielding.py: test_a_bar_that_yields_both_ways_as_found_by_hand",
+    "test_yielding.py: test_a_bar_that_hardens_as_found_by_hand",
+    "test_yielding.py: test_a_dwell_after_yield_relaxes_as_found_by_hand",
+]
+
+[[code]]
+id = "yielding.Yielding.cost"
+what = "What the plastic flow of a trial costs"
+lean = ["flowCost"]
+test = [
+    "test_yielding.py: test_no_metal_passes_the_bound_when_the_wall_is_heated_and_cooled",
+]
+
+[[code]]
+id = "service.dwell_creep"
+what = "The creep strain of a bar with a spring in a dwell"
+algebra = ["locked_in.py: its stress is S_0 grown^(-1 / k)"]
+test = ["test_service.py: test_a_held_bar_creeps_as_two_bars_in_a_row"]
+
+[[code]]
+id = "tubes.bore_stress"
+what = "The equivalent stress at the bore in the steady state"
+lean = ["steady_tube"]
+test = ["test_tubes.py: test_a_long_run_settles_at_the_steady_rate_of_the_formula"]
+
+[[code]]
+id = "tubes.steady_stress"
+what = "The three stresses of a tube in steady creep"
+test = [
+    "test_tubes.py: test_the_steady_stresses_balance_the_pressure_and_give_the_bore_stress",
+]
+
+[[code]]
+id = "held_bar.limits"
+what = "The limits of the stress of a held bar"
+algebra = [
+    "held_bar.py: Norton creep, n = {power}: sigma' = -E A sigma^n",
+    "held_bar.py: Norton creep, n = {power}: it starts at s",
+]
+lean = ["heldBar_stress_ge", "heldBar_stress_le"]
+test = [
+    "test_held_bar.py: test_without_hardening_the_limits_are_the_known_solution",
+    "test_held_bar.py: test_no_material_with_delayed_strain_leaves_the_limits",
+]
+
+[[code]]
+id = "carburised.Wall.damage"
+what = "The question of the damage of a part of a wall with a layer"
+algebra = ["one_run.py: a slice of another modulus creeps like B m^((n + 1) / 2) z^n"]
+test = ["test_carburised.py: test_the_damage_agrees_with_a_second_method"]
+
+[[code]]
+id = "carburised.amplification"
+what = "n (m - 1), from how many times more slowly the layer creeps"
+lean = ["layer_straight"]
+test = [
+    "test_carburised.py: test_a_layer_protects_a_straight_wall_as_proved",
+    "test_carburised.py: test_a_thin_layer_harms_a_wall_that_can_bend_as_proved",
+]
+
+[[code]]
+id = "carburised.temperature_difference"
+what = "The temperature difference for a thermal stress"
+algebra = ["layer.py: a heated plate: the cold face has the stress E alpha dT / (2 (1 - nu))"]
+test = ["test_carburised.py: test_a_temperature_difference_gives_the_thermal_stress"]
+
+[[code]]
+id = "carburised_bars.Bar.layer_amplification"
+what = "n (m - 1) from the creep test of a bar with a layer"
+algebra = ["layer.py: straight: solved for the layer, from a test of a bar"]
+test = ["test_carburised.py: test_a_bar_gives_back_its_layer"]
+
+[[code]]
+id = "solid.Solid.mean_strain"
+what = "The displacements that make up a mean strain"
+test = [
+    "test_one_run.py: test_a_mean_strain_is_that_of_a_displacement_known_by_hand",
+]
+
+[[code]]
+id = "solid.Solid.stress"
+what = "The stresses of a mesh from its displacements and creep strains"
+test = [
+    "test_one_run.py: test_the_mesh_of_the_plate_carries_its_load",
+    "test_calculix.py: test_quadratic_elements_under_pressure_match_calculix",
+]

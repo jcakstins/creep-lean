@@ -629,5 +629,22 @@
         "metal at the edge of the bores": 0.48478256749788695
       }
     }
-  ]
+  ],
+  "steps": {
+    "usual": {
+      "layer at the flank": 0.006724389620114155,
+      "metal below the flank": 9.711384156070119e-05,
+      "metal at the edge of the bores": 0.00761975330598897
+    },
+    "while the pressure comes on": {
+      "layer at the flank": 0.006724118877344876,
+      "metal below the flank": 9.711123740958682e-05,
+      "metal at the edge of the bores": 0.00761981259264055
+    },
+    "in the dwell": {
+      "layer at the flank": 0.006724389667170053,
+      "metal below the flank": 9.7113844897845e-05,
+      "metal at the edge of the bores": 0.00761974958865961
+    }
+  }
 }

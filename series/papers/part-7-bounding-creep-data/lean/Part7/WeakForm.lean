@@ -88,6 +88,98 @@ theorem virtualWork_block {n : ℕ} {a b : Fin (n + 1) → ℝ} (hab : a ≤ b)
   rw [setIntegral_congr_fun measurableSet_Icc hdiv, integral_sub hwork hforce] at hmain
   linarith
 
+/-- What `N1` asks of the fields in a block: the stress `σ` is symmetric, continuous up to the faces
+and differentiable inside, it balances the force `f`, and the displacement `v` is differentiable
+inside. `σ'` and `v'` are the derivatives. -/
+structure BalancesInBlock {n : ℕ} (a b : Fin (n + 1) → ℝ)
+    (σ : (Fin (n + 1) → ℝ) → Fin (n + 1) → Fin (n + 1) → ℝ)
+    (f v : (Fin (n + 1) → ℝ) → Fin (n + 1) → ℝ)
+    (σ' : (Fin (n + 1) → ℝ) → Fin (n + 1) → Fin (n + 1) → (Fin (n + 1) → ℝ) →L[ℝ] ℝ)
+    (v' : (Fin (n + 1) → ℝ) → Fin (n + 1) → (Fin (n + 1) → ℝ) →L[ℝ] ℝ) : Prop where
+  le : a ≤ b
+  contσ : ∀ i j, ContinuousOn (fun x => σ x i j) (Icc a b)
+  contv : ∀ j, ContinuousOn (fun x => v x j) (Icc a b)
+  derivσ : ∀ x ∈ pi univ fun i => Ioo (a i) (b i), ∀ i j,
+    HasFDerivAt (fun y => σ y i j) (σ' x i j) x
+  derivv : ∀ x ∈ pi univ fun i => Ioo (a i) (b i), ∀ j, HasFDerivAt (fun y => v y j) (v' x j) x
+  symm : ∀ x ∈ Icc a b, ∀ i j, σ x i j = σ x j i
+  bal : ∀ x ∈ Icc a b, ∀ j, ∑ i, σ' x i j (Pi.single i 1) + f x j = 0
+  work : IntegrableOn (fun x => ∑ i, ∑ j, σ x i j *
+    ((v' x j (Pi.single i 1) + v' x i (Pi.single j 1)) / 2)) (Icc a b)
+  force : IntegrableOn (fun x => ∑ j, f x j * v x j) (Icc a b)
+
+/-- The work of the tractions `σ` on the displacement `v` over the face `x i = z` of a block. -/
+noncomputable def faceWork {n : ℕ} (a b : Fin (n + 1) → ℝ)
+    (σ : (Fin (n + 1) → ℝ) → Fin (n + 1) → Fin (n + 1) → ℝ)
+    (v : (Fin (n + 1) → ℝ) → Fin (n + 1) → ℝ) (i : Fin (n + 1)) (z : ℝ) : ℝ :=
+  ∫ x in Icc (a ∘ i.succAbove) (b ∘ i.succAbove),
+    ∑ j, σ (i.insertNth z x) i j * v (i.insertNth z x) j
+
+/-- **N5 (the weak form across the end of a layer).** Two blocks share the face `x k = z`: the layer
+below it and the metal above. In each the stress is as in `N1`. On the shared face the tractions of
+the two agree, but the other stresses may jump. Then the weak form holds for both blocks together:
+the shared face does no work, and only the outer faces are left. -/
+theorem virtualWork_layers {n : ℕ} {a b : Fin (n + 1) → ℝ} {k : Fin (n + 1)} {z : ℝ}
+    {σ₁ σ₂ : (Fin (n + 1) → ℝ) → Fin (n + 1) → Fin (n + 1) → ℝ}
+    {f₁ f₂ v : (Fin (n + 1) → ℝ) → Fin (n + 1) → ℝ}
+    {σ₁' σ₂' : (Fin (n + 1) → ℝ) → Fin (n + 1) → Fin (n + 1) → (Fin (n + 1) → ℝ) →L[ℝ] ℝ}
+    {v₁' v₂' : (Fin (n + 1) → ℝ) → Fin (n + 1) → (Fin (n + 1) → ℝ) →L[ℝ] ℝ}
+    (h₁ : BalancesInBlock a (Function.update b k z) σ₁ f₁ v σ₁' v₁')
+    (h₂ : BalancesInBlock (Function.update a k z) b σ₂ f₂ v σ₂' v₂')
+    (hface : ∀ x ∈ Icc (a ∘ k.succAbove) (b ∘ k.succAbove), ∀ j,
+      σ₁ (k.insertNth z x) k j = σ₂ (k.insertNth z x) k j) :
+    (∫ x in Icc a (Function.update b k z), ∑ i, ∑ j, σ₁ x i j *
+        ((v₁' x j (Pi.single i 1) + v₁' x i (Pi.single j 1)) / 2)) +
+      (∫ x in Icc (Function.update a k z) b, ∑ i, ∑ j, σ₂ x i j *
+        ((v₂' x j (Pi.single i 1) + v₂' x i (Pi.single j 1)) / 2)) =
+      (∫ x in Icc a (Function.update b k z), ∑ j, f₁ x j * v x j) +
+        (∫ x in Icc (Function.update a k z) b, ∑ j, f₂ x j * v x j) +
+        (faceWork a b σ₂ v k (b k) - faceWork a b σ₁ v k (a k)) +
+        ∑ i ∈ Finset.univ.erase k,
+          ((faceWork a (Function.update b k z) σ₁ v i (b i) -
+              faceWork a (Function.update b k z) σ₁ v i (a i)) +
+            (faceWork (Function.update a k z) b σ₂ v i (b i) -
+              faceWork (Function.update a k z) b σ₂ v i (a i))) := by
+  have h3 := virtualWork_block h₁.le h₁.contσ h₁.contv h₁.derivσ h₁.derivv h₁.symm h₁.bal h₁.work
+    h₁.force
+  have h4 := virtualWork_block h₂.le h₂.contσ h₂.contv h₂.derivσ h₂.derivv h₂.symm h₂.bal h₂.work
+    h₂.force
+  have h5 : ∀ c : Fin (n + 1) → ℝ, Function.update c k z ∘ k.succAbove = c ∘ k.succAbove :=
+    fun c => funext fun i => by simp
+  have h6 : faceWork a b σ₁ v k z = faceWork a b σ₂ v k z :=
+    setIntegral_congr_fun measurableSet_Icc fun x hx => by simp only [hface x hx]
+  rw [h3, h4, ← Finset.add_sum_erase _ _ (Finset.mem_univ k),
+    ← Finset.add_sum_erase _ _ (Finset.mem_univ k), Finset.sum_add_distrib]
+  simp only [h5, Function.update_self]
+  have h7 : ∀ i ∈ Finset.univ.erase k, Function.update b k z i = b i ∧
+      Function.update a k z i = a i := fun i hi => by
+    simp [Function.update_of_ne (Finset.ne_of_mem_erase hi)]
+  have h8 := Finset.sum_congr rfl fun i hi => show
+    faceWork a (Function.update b k z) σ₁ v i (Function.update b k z i) -
+        faceWork a (Function.update b k z) σ₁ v i (a i) =
+      faceWork a (Function.update b k z) σ₁ v i (b i) -
+        faceWork a (Function.update b k z) σ₁ v i (a i) by rw [(h7 i hi).1]
+  have h9 := Finset.sum_congr rfl fun i hi => show
+    faceWork (Function.update a k z) b σ₂ v i (b i) -
+        faceWork (Function.update a k z) b σ₂ v i (Function.update a k z i) =
+      faceWork (Function.update a k z) b σ₂ v i (b i) -
+        faceWork (Function.update a k z) b σ₂ v i (a i) by rw [(h7 i hi).2]
+  simp only [faceWork] at h6 h8 h9 ⊢
+  linarith
+
+/-- **N6 (all weights together give the damage at almost every point).** Two fields of damage with
+the same weak form for the weight of every region are the same at almost every point. -/
+theorem ae_eq_of_weights {X : Type*} [MeasurableSpace X] {μ : Measure X} {ω ω' : X → ℝ}
+    (hω : Integrable ω μ) (hω' : Integrable ω' μ)
+    (h : ∀ Z, MeasurableSet Z → ∫ x, Z.indicator 1 x * ω x ∂μ = ∫ x, Z.indicator 1 x * ω' x ∂μ) :
+    ω =ᵐ[μ] ω' := by
+  refine Integrable.ae_eq_of_forall_setIntegral_eq _ _ hω hω' fun Z hZ _ => ?_
+  have h1 : ∀ f : X → ℝ, ∫ x in Z, f x ∂μ = ∫ x, Z.indicator 1 x * f x ∂μ := fun f => by
+    rw [← integral_indicator hZ]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+    by_cases hx : x ∈ Z <;> simp [hx]
+  rw [h1, h1, h Z hZ]
+
 variable {X U V : Type*} [MeasurableSpace X] {μ : Measure X} [AddCommGroup U] [Module ℝ U]
   [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 
@@ -286,6 +378,24 @@ theorem Body.oneRun_damage {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ℝ → Lp V 2 �
     (by simpa [toSolid] using hint') (by simpa [toSolid] using hg')
   rw [energy_eq] at h1
   simpa [toSolid] using h1
+
+/-- **N7 (a displacement of a body is a harm too).** The statement of `J8` without a mesh. For the
+harm that grows at the rate `⟪σP, r⟫` at each point, with the elastic stress `σP` of a unit load on
+the displacement `P`, the harm in the time `T` is the displacement `P` at the end, less the part
+that load and mismatch strain give without creep. So `N3` with this harm bounds a displacement. -/
+theorem Body.IsHistory.displacement_eq {P : U →ₗ[ℝ] ℝ} {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ℝ → Lp V 2 μ}
+    {T : ℝ} {u : ℝ → U} {σ c r : ℝ → Lp V 2 μ} {σP : Lp V 2 μ} {uP : U} (hT : 0 ≤ T)
+    (hP : B.Balances σP P) (hPc : ∀ᵐ x ∂μ, B.S x (σP x) = B.strain uP x)
+    (h : B.IsHistory Q m T u σ c r)
+    (hint : IntegrableOn (fun t => ∫ x, ⟪σP x, r t x⟫_ℝ ∂μ) (Icc 0 T)) :
+    ∫ t in 0..T, ∫ x, ⟪σP x, r t x⟫_ℝ ∂μ = P (u T) - (Q T uP + ∫ x, ⟪σP x, m T x⟫_ℝ ∂μ) := by
+  have hPc' : B.compliance σP = B.strain uP := by
+    refine Lp.ext ?_
+    filter_upwards [hPc, B.coeFn_compliance σP] with x h1 h2
+    rw [h2, h1]
+  have h1 := h.toSolid.displacement_eq hT (balances_iff.2 hP) (fun _ => hPc')
+    (by simpa [Body.toSolid, L2.inner_def] using hint)
+  simpa [Body.toSolid, L2.inner_def] using h1
 
 /-- **N4 (the weak form of creep damage, and its bound).** At the point `x` the damage by ductility
 exhaustion is `ω x = ∫ s ‖r‖ / δ dt`. Its weak form asks for the integral of `ω` with a weight `w ≥

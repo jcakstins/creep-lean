@@ -68,23 +68,30 @@ theorem heldBar_stress_ge (hE : 0 < E) (hσ : ∀ e, Monotone fun σ => hi σ e)
 
 /-- **L2 (the greatest stress of a held bar).** In the bar of `L1` let the creep rate be at least
 `lo`, which does not decrease with stress and does not increase with creep strain, and let the
-delayed strain lie between 0 and `X`. The slow run creeps at the rate `lo` under the stress that is
-left when the whole of `X` has been taken off. Then the stress is never above `s - E * C`, where `C`
-is the creep strain of the slow run. -/
-theorem heldBar_stress_le (hE : 0 < E) (hσ : ∀ e, Monotone fun σ => lo σ e)
+delayed strain be at most `X`. The slow run creeps at the rate `lo` under the stress that is left
+when the whole of `X` has been taken off. Then the bar has at least the creep strain `C` of the slow
+run. When the stress falls, delayed strain can come back. Let this be at most `j` for each unit by
+which the stress is below `S`. Then the stress is never above
+`s - E * (C - j * (S - s)) / (1 + E * j)`. For `j = 0` this is `s - E * C`. -/
+theorem heldBar_stress_le {j : ℝ → ℝ} {S : ℝ} (hE : 0 < E) (hσ : ∀ e, Monotone fun σ => lo σ e)
     (he : ∀ σ, Antitone (lo σ))
     (hcc : ContinuousOn c (Icc 0 T)) (hc : ∀ t ∈ Ico 0 T, HasDerivWithinAt c (r t) (Ici t) t)
     (hCc : ContinuousOn C (Icc 0 T)) (hC : ∀ t ∈ Ico 0 T, HasDerivWithinAt C (R t) (Ici t) t)
     (hr : ∀ t ∈ Ico 0 T, lo (s - E * (c t + x t)) (c t) ≤ r t)
     (hR : ∀ t ∈ Ico 0 T, R t = lo (s - E * (C t + X t)) (C t))
-    (hx0 : ∀ t ∈ Icc 0 T, 0 ≤ x t) (hle : ∀ t ∈ Ico 0 T, x t ≤ X t) (h0 : C 0 ≤ c 0) :
-    ∀ t ∈ Icc 0 T, s - E * (c t + x t) ≤ s - E * C t := by
+    (hle : ∀ t ∈ Ico 0 T, x t ≤ X t) (h0 : C 0 ≤ c 0) (hj : ∀ t ∈ Icc 0 T, 0 ≤ j t)
+    (hback : ∀ t ∈ Icc 0 T, -(j t * (S - (s - E * (c t + x t)))) ≤ x t) :
+    ∀ t ∈ Icc 0 T, C t ≤ c t ∧
+      s - E * (c t + x t) ≤ s - E * (C t - j t * (S - s)) / (1 + E * j t) := by
   have key := le_of_nonincreasing_above (M := 0) (T := T)
     (h := fun t => C t - c t) (h' := fun t => R t - r t)
     (hCc.sub hcc) (fun t ht => (hC t ht).sub (hc t ht)) (by linarith) (fun t ht hpos => ?_)
   · intro t ht
-    have h1 : C t ≤ c t + x t := by linarith [key t ht, hx0 t ht]
-    linarith [mul_le_mul_of_nonneg_left h1 hE.le]
+    have h1 : C t ≤ c t := by linarith [key t ht]
+    have h2 : 0 < 1 + E * j t := by linarith [mul_nonneg hE.le (hj t ht)]
+    refine ⟨h1, sub_le_sub_left ((div_le_iff₀ h2).2 ?_) _⟩
+    have h3 : C t - j t * (S - s) ≤ (c t + x t) * (1 + E * j t) := by linarith [hback t ht]
+    linarith [mul_le_mul_of_nonneg_left h3 hE.le]
   · have h1 : c t + x t ≤ C t + X t := by linarith [hle t ht]
     have h2 : c t ≤ C t := by linarith
     have h3 : s - E * (C t + X t) ≤ s - E * (c t + x t) := by
@@ -164,5 +171,42 @@ theorem delayedStrain_le {κ : Type*} [Fintype κ] {J τ q : κ → ℝ} {y : κ
     have h3 : 0 ≤ (J k * (s - σ t) + q k - w k t) / τ k :=
       div_nonneg (by linarith) (hτ k).le
     linarith
+
+/-- **L4 (the most that a delayed elastic strain can take back).** Part `k` of the delayed strain
+is `z k`. It goes to `J k` times the stress with the time constant `τ k`, and at the start it is at
+most `J k * S`. This holds if the bar has never had more stress than `S`. From then on the stress
+`σ` does not rise. Then the delayed strain falls by at most `a t` for each unit by which the stress
+is below `S`, where `a t` is the delayed strain for each unit of stress in a creep test. -/
+theorem delayedStrain_ge {κ : Type*} [Fintype κ] {J τ : κ → ℝ} {z : κ → ℝ → ℝ} {σ : ℝ → ℝ}
+    {S : ℝ} (hJ : ∀ k, 0 ≤ J k) (hτ : ∀ k, 0 < τ k) (hσ : AntitoneOn σ (Icc 0 T))
+    (hz0 : ∀ k, z k 0 ≤ J k * S) (hzc : ∀ k, ContinuousOn (z k) (Icc 0 T))
+    (hz : ∀ k, ∀ t ∈ Ico 0 T, HasDerivWithinAt (z k) ((J k * σ t - z k t) / τ k) (Ici t) t) :
+    ∀ t ∈ Icc 0 T,
+      -((∑ k, J k * (1 - Real.exp (-t / τ k))) * (S - σ t)) ≤ ∑ k, (z k t - z k 0) := by
+  intro t ht
+  rw [Finset.sum_mul, ← Finset.sum_neg_distrib]
+  refine Finset.sum_le_sum fun k _ => ?_
+  -- under a stress that is at `σ t` from the start on, the part would be at `w`, and it is above it
+  set w : ℝ → ℝ := fun u => J k * σ t + (z k 0 - J k * σ t) * Real.exp (-u / τ k) with hw
+  have hwd : ∀ u, HasDerivAt w ((J k * σ t - w u) / τ k) u := fun u => by
+    have h1 : HasDerivAt (fun u : ℝ => -u / τ k) (-1 / τ k) u :=
+      (hasDerivAt_id u).neg.div_const _
+    refine ((h1.exp.const_mul (z k 0 - J k * σ t)).const_add (J k * σ t)).congr_deriv ?_
+    simp only [hw]
+    ring
+  have hwc : ContinuousOn w (Icc 0 t) := fun u _ => (hwd u).continuousAt.continuousWithinAt
+  have h1 := le_of_nonincreasing_above (T := t) (M := 0) (h := fun u => w u - z k u)
+    (hwc.sub ((hzc k).mono (Icc_subset_Icc_right ht.2)))
+    (fun u hu => (hwd u).hasDerivWithinAt.sub (hz k u ⟨hu.1, hu.2.trans_le ht.2⟩))
+    (by simp [hw]) (fun u hu hpos => ?_) t ⟨ht.1, le_rfl⟩
+  · have h2 : Real.exp (-t / τ k) ≤ 1 :=
+      Real.exp_le_one_iff.2 (div_nonpos_of_nonpos_of_nonneg (by linarith [ht.1]) (hτ k).le)
+    have h3 := mul_le_mul_of_nonneg_left (hz0 k) (sub_nonneg.2 h2)
+    simp only [hw] at h1
+    linarith
+  · have h2 : σ t ≤ σ u := hσ ⟨hu.1, hu.2.le.trans ht.2⟩ ht hu.2.le
+    have h3 := mul_le_mul_of_nonneg_left h2 (hJ k)
+    rw [← sub_div]
+    exact div_nonpos_of_nonpos_of_nonneg (by linarith) (hτ k).le
 
 end Part7

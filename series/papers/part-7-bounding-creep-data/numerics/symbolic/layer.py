@@ -90,4 +90,16 @@ step("bends: the exact solution for n = 1 starts alike", is_zero(far - 2 * (M - 
 # 5. For a large exponent n (m - 1) tends to log s, so the rule hardly depends on n.
 step("n (s^(1/n) - 1) tends to log s", sp.limit(n * (m - 1), n, sp.oo) - sp.log(s) == 0)
 
+# 6. A plate that can stretch but not bend, with a temperature that goes on a straight line from
+#    one face to the other. Its in-plane strain is the same everywhere, and its mean stress is zero.
+E, nu, expansion, difference = sp.symbols("E nu alpha dT", positive=True)
+strain, across = sp.symbols("epsilon sigma", real=True)
+warm = expansion * difference * (z - sp.Rational(1, 2))
+in_plane = sp.solve(across / E * (1 - nu) + warm - strain, across)[0]  # the same both ways
+held = in_plane.subs(strain, sp.solve(sp.integrate(in_plane, (z, 0, 1)), strain)[0])
+step(
+    "a heated plate: the cold face has the stress E alpha dT / (2 (1 - nu))",
+    is_zero(held.subs(z, 0) - E * expansion * difference / (2 * (1 - nu))),
+)
+
 print("all steps hold")

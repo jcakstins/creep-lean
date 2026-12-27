@@ -13,9 +13,13 @@ from part7.held_bar import (
     contraction,
     creep_curve,
     fit_hardening,
+    fit_parts,
+    histories,
     limits,
     relaxations,
+    relaxed,
     steel_band,
+    steel_delayed,
 )
 
 LEVELS = np.geomspace(0.02, 1, 18)
@@ -23,7 +27,7 @@ TIME = np.geomspace(1e-3, 50, 60)
 
 
 def held(first: float, crept: float = 0.2, reload: float = 0.0, hold: float = 0.0) -> Relaxation:
-    return Relaxation("made up", TIME, np.full(60, first), crept, reload, hold)
+    return Relaxation("made up", TIME, np.full(60, first), crept, reload, hold, first)
 
 
 def test_without_hardening_the_limits_are_the_known_solution():
@@ -97,6 +101,30 @@ def test_no_material_with_delayed_strain_leaves_the_limits(hold: float):
         assert np.all(stress <= found.high + 0.02)
 
 
+def test_a_slow_steel_whose_delayed_strain_comes_back_stays_below_the_upper_limit():
+    # the slowest creep that the band allows, and the mean delayed strain of the steel with all that
+    # the bar went through before. Held for hours at the reload, the bar has gained most of it. As
+    # the stress falls, some comes back, and the stress ends above what creep alone would leave.
+    band, parts = steel_band(), fit_parts(steel_delayed(np.nanmean))
+    most, above = steel_delayed(np.nanmax), 0
+    times, measured = np.geomspace(1e-3, 40, 50), steel_delayed(np.nanmean)
+    fitted = (1 - np.exp(-times[:, None] / parts.delay)) @ parts.gain
+    np.testing.assert_allclose(fitted, measured(times), atol=0.03 * measured(40))
+    for first in (270, 300):
+        runs = relaxations(first)
+        for run, (_, begun) in list(zip(runs, histories(runs, parts), strict=True))[1:]:
+
+            def slowest(stress: float, strain: float, start=run.crept) -> float:
+                return band.slow(stress, strain, start)
+
+            stress = relaxed(run, slowest, parts, begun)
+            creep_alone = limits(run, band).high
+            assert np.all(np.diff(stress) <= 1e-6)
+            assert np.all(stress <= limits(run, band, most).high + 0.02)
+            above += stress[-1] > creep_alone[-1] + 1
+    assert above >= 2
+
+
 def test_the_steel_data_are_read_as_published():
     # the paper of the same laboratory gives 2.1e-3 %/h as the least rate of the test at 270 MPa,
     # and a contraction of 0.06 to 0.07 % in about 50 hours after it
@@ -106,6 +134,7 @@ def test_the_steel_data_are_read_as_published():
     assert 0.06 <= contraction(270)[1][-1] <= 0.07
     runs = relaxations(270) + relaxations(300)
     assert len(runs) == 15
+    assert max(run.highest for run in runs) < 301
     for run in runs:
         assert np.all(np.diff(run.time) > 0)
         assert np.all(np.diff(run.stress) < 0)  # so L3 applies, and no copied row is left

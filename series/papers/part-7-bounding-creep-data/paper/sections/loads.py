@@ -27,80 +27,115 @@ def section(paper: Context) -> list:
             "call them locked in; the design codes call them secondary.",
         ),
         text(
-            f"{n.name('yield')} covers both kinds, in any order in time. This section shows what",
-            "is special about steady loads and about locked-in stresses. The results follow from",
-            "the same balance of energy, and they are simple enough to use by hand.",
+            f"{n.name('yield')} covers both kinds, in any order in time, as long as what makes the",
+            "metal flow does not come on in a jump. This section shows what is special about",
+            "steady loads and about locked-in stresses. The results follow from the same balance",
+            "of energy, and they are simple enough to use by hand.",
         ),
         "### A steady load",
         n.statement(
             "steady",
-            """Let the load and the temperatures be steady from a time $0$ on, when the metal has
-            the stress $sigma_0$ and the plastic strain $p_0$. Let $s$ be *any* stress that
-            balances the load and stays within the yield surface of the metal before it hardened.
-            Let $Gamma(s)$ be the gap of the stress $s$ at the creep rate zero, summed over the
-            body, and let $cal(H)_0 = 1\\/2 integral_Omega H thin p_0 : p_0 dif V$ be the energy
-            that hardening has stored. Then for every material in the band and every $k > 0$""",
-            "$display(D_w (T) <= (T thin Gamma(s) + cal(W)(sigma_0 - s) + cal(H)_0) / k .)$",
+            """Let the load, the temperatures and the band be steady from a time $0$ on, when the
+            metal has the stress $sigma_0$ and the plastic strain $p_0$. Let $s$ be *any* stress
+            that balances the load and stays within the yield surface of the metal before it
+            hardened, $norm(op("dev") s) <= R$ at every instant. Let $Gamma(s)$ be the gap
+            @eq:weak-gap of the stress $s$ at the creep rate zero, with the harm of the least
+            ductility, integrated over the body. Let $cal(H)_0 = 1\\/2 integral_Omega H thin p_0 :
+            p_0 dif V$ be the energy that hardening has stored. Then for every material in the band
+            and every $k > 0$ the damage that it gains from the time $0$ on is at most""",
+            "$display(D_w (T) - D_w (0) <= (T thin Gamma(s) + cal(W)(sigma_0 - s) + cal(H)_0) / k "
+            ".)$",
+            """The same holds in every finite element model, for any harm.""",
         ),
         proof(
-            "Take a trial that keeps the stress $s$, does not creep and does not flow. It is",
-            "allowed, because $s$ balances the load at every instant and the shape of the body",
-            f"does not change. Its gap is the same at every instant. Use {n.name('yield')}.",
+            "Take a trial that keeps the stress $s$ and does not creep or flow. Its creep strain",
+            "is what makes the elastic strain of $s$ and the given strains fit together. The trial",
+            "is allowed, because $s$ balances the load at every instant and nothing in it changes.",
+            "It has $hat(p) = 0$, so its effective stress is $s$, which is within the yield",
+            "surface. The band is steady, so the gap of the trial is the same at every instant,",
+            "and as nothing flows, $zeta = 0$. Its start differs from that of the metal by the",
+            f"stress $s - sigma_0$ and the plastic strain $p_0$. Use {n.name('yield')}.",
         ),
         text(
-            "No creep run is needed, only a stress that balances the load. It can be the elastic",
-            "stress, that of steady creep, or that of plastic collapse. Martin, Leckie and Ponter",
-            "found bounds of this kind for one known creep law [@martin1966; @leckiemartin1967;",
-            "@ponter1974]. Here the law is only known to lie in a band. The first term grows with",
-            "time and the second does not. So the start-up is paid for once.",
+            "No creep run is needed, only a stress that balances the load within yield. It can be",
+            "the elastic stress, that of steady creep, or that of plastic collapse. Martin, Leckie",
+            "and Ponter found bounds of this kind for one known creep law [@martin1966;",
+            "@leckiemartin1967; @ponter1974]. Here the law is only known to lie in a band. The",
+            "first term grows with time and the second does not. So the start-up is paid for once.",
         ),
         "### A stress that no load balances",
         n.statement(
             "locked-in",
-            """No load acts. The metal starts from the locked-in stress $sigma_0$, creeps, and may
-            yield and harden. Let $cal(U)_0 = cal(W)(sigma_0) + cal(H)_0$ be the energy that it
-            stores at the start.""",
+            """No load acts, and the temperatures are steady. The metal starts from the locked-in
+            stress $sigma_0$, creeps, and may yield and harden. Let $cal(U)_0 = cal(W)(sigma_0) +
+            cal(H)_0$ be the energy that it stores at the start.""",
             """(a) Whatever the creep law is, from point to point and in time, the work of the
             stress on the creep is never more than this energy,""",
             "$display(integral_0^T integral_Omega sigma : dot(c) dif V dif t <= cal(U)_0 .)$",
-            """(b) Let the fastest creep rate at a von Mises stress $S$ be $h(S)$. Then the mean
-            creep strain of a region of the volume $V_0$ is at most""",
+            """(b) Let the metal creep along the deviator of its stress, and at the von Mises stress
+            $S$ at most at the equivalent rate $h(S) >= 0$, where $h$ does not decrease. Then the
+            mean equivalent creep strain that a region of the volume $V_0$ accumulates in the time
+            $T$ is at most""",
             '$display(cal(U)_0 / (S thin V_0) + T thin h(S) quad "for every" S > 0 .)$',
+            """Both hold in every finite element model.""",
         ),
         proof(
-            f"(a) The stress $s = 0$ balances no load. Use {n.name('steady')} with it. The gap of",
-            "the stress zero is $-sigma : dot(c)$ plus the harm, and with the harm $sigma :",
-            "dot(c)$ and $k = 1$ it is zero.",
+            "(a) No stress at all balances no load. So take a trial without stress that neither",
+            "creeps nor flows. By @eq:plastic-energy the energy $cal(W)(sigma) + 1\\/2",
+            "integral_Omega H thin p : p dif V$ of the metal changes at the rate $- integral_Omega",
+            "sigma : dot(c) dif V - integral_Omega eta : dot(p) dif V$. The second integral is not",
+            "negative, because the metal flows along $eta$. The energy is never negative, so the",
+            "first uses up at most what was there at the start.",
             end=False,
         ),
         closing(
-            "(b) Where the stress is above $S$, the creep strain does at least the work $S$ for",
-            "each unit, and (a) limits that work. Where it is below $S$, the creep rate is at most",
-            "$h(S)$.",
+            "(b) Creep along the deviator does the work $sigma : dot(c)$ that is the von Mises",
+            "stress times the equivalent creep rate. Where the von Mises stress is above $S$, each",
+            "unit of creep strain takes at least the work $S$, and (a) limits that work over the",
+            "whole body to $cal(U)_0$. Where it is not above $S$, the creep rate is at most",
+            "$h(S)$, as $h$ does not decrease. Add the two parts and divide by $V_0$.",
         ),
         text(
             "Part (a) needs no band and no data at all. It is the reason why a locked-in stress is",
             "less dangerous than a load of the same size: *it can only spend what it has stored*.",
-            "Part (b) turns it into a creep strain. The energy $cal(U)_0$ is that of the",
-            "whole body, not of the region. If the region is small and the rest of the body is",
-            "large and elastic, the rest feeds the region, and its creep strain can be many times",
-            "$sigma_0 \\/ E$. This is *elastic follow-up*. R5 describes it with the factor $Z$ of",
-            "@eq:relaxation, which has to be estimated. Here it is an energy, which one elastic",
-            "run gives.",
+            "The temperatures must be steady for this. Heating and cooling store energy anew, and",
+            "then (a) holds for each steady stretch with the energy at its start. Part (b) turns",
+            "it into a creep strain. The energy $cal(U)_0$ is that of the whole body, not of the",
+            "region. If the region is small and the rest of the body is large and elastic, the",
+            "rest feeds the region, and its creep strain can be many times $sigma_0 \\/ E$. This",
+            "is *elastic follow-up*. R5 describes it with the factor $Z$ of @eq:relaxation, which",
+            "has to be estimated. Here it is an energy, which one elastic run gives.",
         ),
         n.statement(
             "faster",
-            """Under steady loads and temperatures, let a second metal creep $lambda$ times as fast
-            as the first at every stress, and let both start from the same state. Then the second
-            is at the time $t$ in the state that the first reaches at the time $lambda t$, also if
-            they yield.""",
+            """Take a finite element model under steady loads and temperatures, and a metal whose
+            yield value is steady and whose creep rate depends on the stress only. Let a second
+            metal creep $lambda > 0$ times as fast at every stress and yield and harden in the same
+            way. Then the history of the first, read at the time $lambda t$, is a history of the
+            second at the time $t$, from the same start. If more stress never means less creep, the
+            second has no other stress from this start. Where $H > 0$, and in metal that does not
+            yield, it has no other strains either.""",
+        ),
+        proof(
+            "The load and the given strains are the same at all times, so the stresses and strains",
+            "of the first at the time $lambda t$ satisfy @eq:balance and @eq:fit at the time $t$.",
+            "By the chain rule their creep rate is $lambda$ times that of the first at the same",
+            "stress, which is the law of the second. The plastic rate is also $lambda$ times as",
+            "large. @eq:plastic sets its direction and not its size, so it still holds. Now take",
+            "two histories of the second metal from one start, and let $x$ be the difference of",
+            f"their stresses and $d$ that of their plastic strains. As for {n.name('history')} the",
+            "energy $cal(W)(x) + 1\\/2 sum_i phi_i H_i norm(d_i)^2$ does not grow: creep takes",
+            "from it because more stress never means less creep, and plastic flow because of the",
+            "second integral of @eq:plastic-energy, once for each history. It is zero at the",
+            "start, so $x = 0$, and $d_i = 0$ where $H_i > 0$.",
         ),
         text(
             "So *one* run that is long enough holds the answer for every creep rate that is off by",
-            "the same factor everywhere. The slope of its damage curve gives the sensitivity: if",
-            "the metal creeps one per cent faster, the damage at the time $T$ grows by $T",
-            "dot(D)(T) \\/ D(T)$ per cent. Under a dead load this is 1 in steady creep. Where the",
-            "stress relaxes it is less, and it goes to zero.",
+            "the same factor everywhere. The slope of its damage curve gives the sensitivity, if",
+            "the ductility does not depend on the creep rate: when the metal creeps one per cent",
+            "faster, the damage at the time $T$ grows by $T dot(D)(T) \\/ D(T)$ per cent. For a",
+            "bar under a constant stress this factor is 1. For a bar that relaxes at a fixed",
+            "length it is less, and it goes to zero.",
         ),
         "### How much the scatter matters in a dwell",
         text(
@@ -114,8 +149,9 @@ def section(paper: Context) -> list:
             "load, the fastest rate of the band is",
             f"{sig(f.relaxation['factor of the band'] ** 2, 2)} times the slowest. In the 15 runs",
             "of that steel at a fixed length the same band allows creep strains that differ only",
-            f"by a factor of {sig(low, 2)} to {sig(high, 2)}. The measured stresses lie in these",
-            "limits but for a few readings (@sec:relaxation).",
+            f"by a factor of {sig(low, 2)} to {sig(high, 2)}, if the delayed strain is left out.",
+            "With the delayed strain the measured stresses lie in the limits but for a few",
+            "readings (@sec:relaxation).",
         ),
         tb.figure(
             figures.one_dwell(f),
@@ -156,9 +192,10 @@ def section(paper: Context) -> list:
         ),
         "### What this covers, and what it does not",
         bullets(
-            "**Covered:** any history of loads and temperatures, plastic flow in every cycle, "
-            "hardening that moves the yield surface in proportion to the plastic strain, a "
-            "residual stress at the start that nobody knows (at the price of its energy over $k$).",
+            "**Covered:** any history of loads and thermal strains in which nothing that makes the "
+            "metal flow jumps, plastic flow in every cycle, hardening that moves the yield surface "
+            "in proportion to the plastic strain, and a residual stress at the start of which only "
+            "a limit of the energy is known. For the damage its price is that energy over $k$.",
             "**Known before:** Halphen and Nguyen showed that two histories of one such metal come "
             "closer to each other in energy [@halphen1975]. Bree gave the regimes of a tube under "
             "pressure and cyclic heating [@bree1967], and Chen and Ponter compute the steady cycle "
@@ -166,7 +203,8 @@ def section(paper: Context) -> list:
             "that the creep law is open within a band, and that the result is a bound on damage.",
             "**Not covered:** hardening that saturates (the rule of Armstrong and Frederick), a "
             "yield stress that leaves its limits as the cycles go on, fatigue "
-            "damage, and an elastic modulus that changes while the load is on.",
+            "damage, and an elastic or a hardening modulus that changes with "
+            "time, as with the temperature.",
         ),
         text(
             f"The metal of the thesis has a yield stress of {BULK_YIELD:.0f} MPa, as a single",

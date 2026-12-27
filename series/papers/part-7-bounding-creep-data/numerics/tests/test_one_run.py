@@ -87,19 +87,47 @@ def test_the_derivatives_of_the_bound_match_differences(name: str):
 def test_one_bar_in_linear_creep_is_bounded_exactly():
     # by hand: under the load q, a bar of rate `F * stress` stretches to q + F q T. The best trial
     # carries q + k and creeps at the rate F (q - k). Against that trial the fast edge of the band
-    # has a larger gap than the slow one when k >= q (F - 1) / (F + 1), here 0.26
-    load, factor, extra, end = 1.3, 1.5, 0.3, 2.0
+    # has a larger gap than the slow one from k = q (F - 1) / (F + 1) on, and there it is exact
+    load, factor, end, ductility = 1.3, 1.5, 2.0, 0.8
     loads, times = np.full((2, 1), load), np.array([0, end])
     bar, band = bars(np.ones(1)), Band(1, factor)
-    one = on_section(bar, loads, band, times, direction=np.ones(1))
-    creep = np.array([0.0, factor * (load - extra) * end])[:, None, None]
-    assert one.bound(extra, creep)[0] == pytest.approx(load + factor * load * end, rel=1e-7)
+    stretch = on_section(bar, loads, band, times, direction=np.ones(1))
     # the damage of the same bar is its creep strain F q T over its ductility d. The best trial
     # creeps at the rate F (q - k / d), and that is exact from the same k / d on
-    ductility = 0.8
-    one = on_section(bar, loads, band, times, harm=np.array([1 / ductility]))
-    bound = one.bound(extra * ductility, creep)[0]
-    assert bound == pytest.approx(factor * load * end / ductility, rel=1e-7)
+    damage = on_section(bar, loads, band, times, harm=np.array([1 / ductility]))
+    least = load * (factor - 1) / (factor + 1)
+    for part, exact in ((1.001, True), (1.5, True), (0.9, False), (0.5, False)):
+        extra = part * least
+        creep = np.array([0.0, factor * (load - extra) * end])[:, None, None]
+        reached = np.array(
+            [stretch.bound(extra, creep)[0], damage.bound(extra * ductility, creep)[0]]
+        )
+        truth = factor * load * end * np.array([1, 1 / ductility]) + [load, 0]
+        if exact:
+            np.testing.assert_allclose(reached, truth, rtol=1e-7)
+        else:
+            assert np.all(reached > truth * (1 + 1e-3))
+
+
+def test_a_section_in_linear_creep_is_bounded_exactly():
+    # one linear law in each fibre. The best trial is the true history plus k times a run of the
+    # same laws under the unit load, read backwards. What is left is the error of the time steps,
+    # which falls with their square
+    speed, extra, above = np.array([1, 2, 0.5, 1, 1, 3]), 0.3, []
+    question = DIRECTIONS["least stressed face"]
+    band = Band(1, 1.0, middle=speed)
+    for steps in (20, 40, 80, 160):
+        times = np.linspace(0, 1, steps + 1)
+        loads = np.tile(TENSION, (steps + 1, 1))
+        one = on_section(SECTION, loads, band, times, direction=question)
+        true, back = (
+            history(SECTION, lambda _, q=q: q, band.scaled(np.ones(6)), times)
+            for q in (TENSION, question)
+        )
+        trial = true + extra * back[::-1]
+        above.append(one.bound(extra, trial[..., None])[0] / one.value(true[..., None]) - 1)
+    assert above[-1] < 1e-5
+    np.testing.assert_allclose(np.divide(above[:-1], above[1:]), 4, rtol=0.01)
 
 
 def test_a_run_agrees_with_a_second_method():

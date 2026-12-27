@@ -88,14 +88,24 @@ excess = T * (a * (q - k) - r) ** 2 / (4 * a * k)
 step("one bar: bound - truth is a square", is_zero(one_bar - (q + a * q * T) - excess))
 
 # 8. For the band from a / F to a F and that trial at the fast edge, r = a F (q - k), the gap of the
-#    fast edge is the larger one from k = q (F - 1) / (F + 1): there the two gaps are equal.
+#    fast edge is a F k^2. It is the larger one of the two for q (F - 1) / (F + 1) <= k <= q, as
+#    every factor of the difference is then positive or zero. So the band is bounded exactly.
 F = sp.symbols("F", positive=True)
 edge = q * (F - 1) / (F + 1)
 speed = a * F * (q - k)
 gap_fast = (a * F * (q + k) - speed) ** 2 / (4 * a * F)
 gap_slow = (a / F * (q + k) - speed) ** 2 / (4 * a / F)
-equal = is_zero(sp.factor((gap_fast - gap_slow).subs(k, edge)))
-step("one bar: the band is bounded exactly", equal)
+step("one bar: the gap of the fast edge is a F k^2", is_zero(gap_fast - a * F * k**2))
+factors = (F + 1) ** 2 * (k - edge) * (F - 1) * (q * (F + 1) - k * (F - 1))
+step(
+    "one bar: the gap of the slow edge is smaller from k = q (F - 1) / (F + 1) on",
+    is_zero(gap_fast - gap_slow - a / (4 * F) * factors),
+)
+largest = q + a * F * q * T
+step(
+    "one bar: the bound is the strain of the fastest material",
+    is_zero(q + k + speed * T - k + T * gap_fast / k - largest),
+)
 
 # 9. Hooke's law (K1). With m the trace and D^2 the size of the deviator, |sigma|^2 = D^2 + m^2 / d,
 #    and the energy (1 + nu) |sigma|^2 - nu m^2 is (1 + nu) D^2 + (1 - (d - 1) nu) m^2 / d.
@@ -114,30 +124,71 @@ on_start = sum(W[i] * sigma_p[i] * e[i] for i in range(3))
 start = energy_left - k * on_start - k**2 * f / 2
 step("a start with creep adds energy - k sum W s_P e", is_zero(sp.together(psi - start)))
 
-# 11. For one linear creep law of rates J_i the best trial is the truth plus k times the backward
-#     run de/dt = -J a, e(T) = 0, where a is its stress under the load P. Its bound is exact. The
-#     gap is k^2 sum W J a^2, by step 6. Step 2 integrates that to k^2 times the change of
-#     energy(a) - P v, which is -f / 2 at the end and g at the start.
-g = sp.symbols("g", real=True)
-gap_total = k**2 * (-own / 2 - g)
-truth = sp.symbols("truth", real=True)
-recipe = (truth + k * own) - k * own / 2 + (gap_total + k**2 * g) / k
-step("one linear law: the bound is exact in any structure", is_zero(recipe - truth))
-
-# 12. Damage (J4). Trial and truth carry the same load, so step 2 with P = 0 is the change of the
-#     energy of x. Each point obeys  x (c' - e') + k g <= Phi  with e' the rate of the trial and c'
-#     that of the truth, and e = trial - truth. So d(energy)/dt <= sum W Phi - k sum W g.
-no_load = {P[0]: 0, P[1]: 0}
-energy_x = sum(W[i] * x[i].subs(no_load) ** 2 for i in range(3)) / 2
-change_x = -sum(W[i] * x[i].subs(no_load) * sp.diff(e[i], t) for i in range(3))
+# 11. One linear creep law of the rates J_i in three fibres. The trial is the truth plus k times the
+#     backward run de/dt = -J a, e(T) = 0, where a is its stress under the load P. The gap of step 6
+#     is then k^2 J a^2 at each fibre, whatever the true stress s is.
+J = sp.symbols("J_1:4", positive=True)
+true = sp.symbols("s_1:4", real=True)
+backward = [part.subs(k, 1) for part in x]
+gaps = []
+for i in range(3):
+    of_trial, rate_of_trial = true[i] + k * backward[i], J[i] * true[i] - k * J[i] * backward[i]
+    gaps.append(W[i] * (J[i] * of_trial - rate_of_trial) ** 2 / (4 * J[i]))
+runs_back = {sp.diff(e[i], t): -J[i] * backward[i] for i in range(3)}
+alone = psi.subs(k, 1)
 step(
-    "d/dt energy = - sum W x de/dt under one load",
-    is_zero(sp.together(sp.diff(energy_x, t) - change_x)),
+    "one linear law: the gap is k^2 times the change of the energy of the backward run",
+    is_zero(sp.together(sum(gaps) - k**2 * sp.diff(alone, t).subs(runs_back))),
 )
-#     The energy starts at energy(rho) and is never negative, so 0 <= energy(rho) + G - k H.
-H, stored, final = sp.symbols("H E_rho E_end", nonnegative=True)
-harm = sp.solve(sp.Eq(final, stored + G - k * H), H)[0]
-step("k H = energy(rho) + G - energy at the end", is_zero(k * harm - (stored + G - final)))
+#     So its integral over time is known from the two ends. The backward run ends without creep and
+#     starts with the creep strains h_i. The trial starts with k h_i (step 10), ends k f above the
+#     truth. The bound of J1 with that start is the truth.
+h = sp.symbols("h_1:4", real=True)
+begins = dict(zip(e, h, strict=True))
+total_gap = k**2 * (alone.subs(no_creep) - alone.subs(begins))
+rests = {e[i]: k * h[i] for i in range(3)}
+own_end = work.subs(no_creep)
+of_start = (energy_left - k * on_start).subs(rests, simultaneous=True)
+step(
+    "one linear law: the bound is exact in any structure",
+    is_zero(sp.together(own_end - k * f + (total_gap + of_start) / k)),
+)
+
+# 12. Damage (J4). Trial and truth carry the same load, so x is that of step 1 with P = 0. Let the
+#     harm grow at the rate g_i at fibre i. The brackets x (y - r) + k g of the harm gap, where y is
+#     the creep rate of the truth and r that of the trial, r - y = de/dt, add up to the change of
+#     the energy of x plus k times the harm. The energy starts at energy(rho) and is never negative.
+no_load = {P[0]: 0, P[1]: 0}
+grows = [sp.Function(f"g_{i}")(t) for i in range(1, 4)]
+free = [part.subs(no_load) for part in x]
+brackets = sum(W[i] * (free[i] * -sp.diff(e[i], t) + k * grows[i]) for i in range(3))
+energy_x = sum(W[i] * free[i] ** 2 for i in range(3)) / 2
+step(
+    "sum W (x (y - r) + k g) = d/dt (energy + k harm) under one load",
+    is_zero(
+        sp.together(brackets - sp.diff(energy_x, t) - k * sum(W[i] * grows[i] for i in range(3)))
+    ),
+)
+#     The displacement is a harm too (J8). Creep strains c_i move it by sum W s_P c, where s_P is
+#     the stress under the unit load alone.
+Q = sp.symbols("Q_1 Q_2", real=True)
+crept = sp.symbols("c_1:4", real=True)
+under = [
+    sum(W[i] * (v_1 + v_2 * y[i] - crept[i]) for i in range(3)) - Q[0],
+    sum(W[i] * y[i] * (v_1 + v_2 * y[i] - crept[i]) for i in range(3)) - Q[1],
+]
+moved = sp.solve(under, [v_1, v_2], dict=True)[0]
+displaced = P[0] * moved[v_1] + P[1] * moved[v_2]
+step(
+    "creep moves the displacement by sum W s_P c",
+    is_zero(
+        sp.together(
+            displaced
+            - displaced.subs(dict.fromkeys(crept, 0))
+            - sum(W[i] * sigma_p[i] * crept[i] for i in range(3))
+        )
+    ),
+)
 
 # 13. The damage of one bar in linear creep of rate a, with the ductility D: the truth is a q T / D.
 #     For a trial at the rate r under the load q itself, the gap (q - x)(a x - r) + k a x / D is
@@ -150,9 +201,17 @@ step(
     "the gap with harm is that of the stress q + k / D, less k r / D",
     is_zero(most - ((a * (q + k / D) - r) ** 2 / (4 * a) + k * r / D)),
 )
+#     In the band from a / F to a F the trial has the rate a F (q - k / D). The slow edge has the
+#     smaller gap from k / D = q (F - 1) / (F + 1) on, by the factors of step 8.
+speed = a * F * (q - k / D)
+harm_fast, harm_slow = (most.subs(a, each).subs(r, speed) for each in (a * F, a / F))
 step(
-    "one bar: the damage is bounded exactly",
-    is_zero(most.subs(r, a * (q - k / D)) * T / k - a * q * T / D),
+    "one bar: the bound on the damage is that of the fastest material",
+    is_zero(harm_fast * T / k - a * F * q * T / D),
+)
+step(
+    "one bar, damage: the gap of the slow edge is smaller from k / D = q (F - 1) / (F + 1) on",
+    is_zero(harm_fast - harm_slow - a / (4 * F) * factors.subs(k, k / D)),
 )
 
 # 14. A slice with the modulus m (in units of that of the metal below the layer) and the creep law

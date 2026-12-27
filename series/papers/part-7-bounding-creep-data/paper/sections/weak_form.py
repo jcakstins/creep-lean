@@ -4,7 +4,7 @@ hardens."""
 from __future__ import annotations
 
 import tabard as tb
-from paperkit import Context, proof, text
+from paperkit import Context, closing, proof, text
 
 import schematic
 import tables
@@ -58,11 +58,9 @@ def section(paper: Context) -> list:
         ),
         "### The weak form of equilibrium",
         text(
-            "Take any displacement $v$ that is zero on $Gamma_u$, a *test displacement*. Multiply",
-            "the balance of forces by $v$ and integrate over the body. Because $sigma$ is",
-            'symmetric, the product rule gives $(op("div") sigma) dot v = op("div") (sigma v) -',
-            "sigma : epsilon(v)$, and the divergence theorem turns the first term into an",
-            "integral over the surface:",
+            "Take any displacement $v$ that is zero on $Gamma_u$, a *test displacement*. The weak",
+            "form of equilibrium says that the stresses do as much work on the strain of $v$ as",
+            "the loads do on $v$:",
         ),
         tb.equation(
             "integral_Omega sigma : epsilon(v) dif V = integral_Omega f dot v dif V + "
@@ -74,14 +72,28 @@ def section(paper: Context) -> list:
             "weak-form",
             """Let the stress in a block, in any number of dimensions, be symmetric, continuous up
             to the faces and differentiable inside, and let it balance the force $f$ at each
-            point. Then for every such displacement $v$ the work of the stress on $epsilon(v)$ is
-            the work of $f$ and of the tractions on the faces.""",
+            point. Let $v$ be continuous up to the faces and differentiable inside, and let the
+            work of $sigma$ on $epsilon(v)$ and of $f$ on $v$ have integrals over the block. Then
+            the work of the stress on $epsilon(v)$ is the work of $f$ and of the tractions on the
+            faces.""",
+            """The same holds for two such blocks that share a face, a layer and the metal below it,
+            if $v$ is continuous and both stresses give the same traction for one normal of the
+            shared face. The other stresses may jump there. The shared face does no work.""",
+        ),
+        proof(
+            "Multiply the balance of forces by $v$ and integrate over the block. Because $sigma$",
+            'is symmetric, the product rule gives $(op("div") sigma) dot v = op("div") (sigma v) -',
+            "sigma : epsilon(v)$. The divergence theorem turns the first term into the integral of",
+            "$(sigma n) dot v$ over the faces. This is the statement for one block, and Appendix B",
+            "writes it in components. For two blocks add the two equations. On the shared face the",
+            "normals $n$ are opposite, so the tractions on its two sides are opposite, and their",
+            "work cancels. The stress along the face does not enter.",
         ),
         text(
-            "The step is known, and the divergence theorem gives the same for other shapes. It is",
-            "stated here because everything after it uses @eq:weak only. The weak form asks less",
-            "than @eq:strong: the stress needs no derivative. This matters at the end of a layer.",
-            "There the stress along the wall jumps, and @eq:weak still holds.",
+            "The result is known, and the divergence theorem gives the same for other shapes. It",
+            "is stated here because everything after it uses @eq:weak only. The weak form asks",
+            "less than @eq:strong: the stress needs no derivative. This matters at the end of a",
+            "layer. There the stress along the wall jumps, and @eq:weak still holds.",
         ),
         "### The weak form of damage {#sec:weak-damage}",
         text(
@@ -96,19 +108,40 @@ def section(paper: Context) -> list:
         text(
             "This is the *weak form of creep damage*. If the integral of $w$ is one, $D_w$ is the",
             "mean damage of the region that $w$ picks. All weights together say what the damage is",
-            "at almost every point, so nothing is lost. One weight asks one question that has a",
-            "finite answer. The damage *at* the tip of a sharp notch has none: it grows with every",
-            "finer mesh.",
+            f"at almost every point ({n.name('weak-damage')}), so nothing is lost. One weight asks",
+            "one question that has a finite answer. The damage *at* the tip of a sharp notch need",
+            "not have one: it can grow with every finer mesh.",
         ),
         "### From the weak forms to the bound {#sec:chain}",
         text(
             "The trial is any set of fields $hat(sigma), hat(c), hat(u)$ that satisfies @eq:weak",
-            "and @eq:strong-fit under the same load. It need not obey the band. Let $x =",
-            "hat(sigma) - sigma$, $e = hat(c) - c$ and $z = hat(u) - u$.",
+            "and @eq:strong-fit. It need not obey the band. For a harm that grows at the rate",
+            "$g(sigma, dot(c))$ at each point it carries the load $Q$ of the body, and its gap is",
+        ),
+        tb.equation(
+            "Phi = max_((a, b) in M(t)) thick (hat(sigma) - a) : (b - dot(hat(c))) + k thin g(a, "
+            "b),",
+            label="eq:weak-gap",
         ),
         text(
-            "*Step 1, the difference.* Both histories carry the same load, so subtraction leaves",
+            "where $k > 0$ is a number of our choice. This is @eq:harm-gap, and it contains",
+            "nothing that is unknown.",
+        ),
+        n.statement(
+            "body",
+            f"""Let the fields of stress and creep strain in a body have a finite energy, let the
+            creep rate be the derivative of the creep strain in the mean square, and let the
+            compliance be symmetric and lie between two positive numbers. Then {n.name("one-run")}
+            and {n.name("damage")} hold for the body, with integrals over $Omega$ in place of the
+            sums over the integration points, for every $P$ whose unit load has a stress $sigma_P$
+            of finite energy. The displacement of a single point of a solid is not such a $P$; its
+            mean over a small region is.""",
+        ),
+        proof(
+            "First the harm. *Step 1, the difference.* Let $x = hat(sigma) - sigma$, $e = hat(c) -",
+            "c$ and $z = hat(u) - u$. Both histories carry the same load, so subtraction leaves",
             "none:",
+            end=False,
         ),
         tb.equation(
             'integral_Omega x : epsilon(v) dif V = 0 quad "for every" v, quad quad S x + e = '
@@ -132,50 +165,46 @@ def section(paper: Context) -> list:
         ),
         text(
             "*Step 3, the gap.* The true pair $(sigma, dot(c))$ is in the band. So at each point",
-            "and instant the product, with the harm added to it, is at most",
-        ),
-        tb.equation(
-            "Phi = max_((a, b) in M(t)) thick (hat(sigma) - a) : (b - dot(hat(c))) + k thin w "
-            "sqrt(2 / 3) thin norm(b) / epsilon_f^min,",
-            label="eq:weak-gap",
+            "and instant the product and $k$ times the harm add up to at most $Phi$.",
         ),
         text(
-            "where $k > 0$ is a number of our choice. This is @eq:harm-gap with the harm $w",
-            "dot(omega)$, and it contains nothing that is unknown.",
-        ),
-        text(
-            "*Step 4, the rate.* With @eq:weak-damage steps 2 and 3 give $dot(cal(W)) <=",
-            "integral_Omega Phi dif V - k dot(D)_w$. The energy pays for the damage: a material",
-            "can do harm only as fast as the gap supplies work.",
+            "*Step 4, the rate.* Steps 2 and 3 give $dot(cal(W)) <= integral_Omega Phi dif V - k",
+            "integral_Omega g(sigma, dot(c)) dif V$. The energy pays for the harm: a material can",
+            "do harm only as fast as the gap supplies work.",
         ),
         text(
             "*Step 5, the sum over time.* At the start $x$ is the residual stress $hat(rho)$ that",
             "the creep strain $hat(c)(0)$ of the trial leaves. At the end the energy is not",
-            "negative. So $0 <= cal(W)(hat(rho)) + integral_0^T integral_Omega Phi dif V dif t -",
-            "k D_w (T)$.",
+            "negative. So $0 <= cal(W)(hat(rho)) + integral_0^T integral_Omega Phi dif V dif t - k",
+            "integral_0^T integral_Omega g dif V dif t$, which is the statement for the harm.",
         ),
-        n.statement(
-            "body",
-            f"""Let the fields of stress and creep strain in a body have a finite energy, and let
-            the compliance be symmetric and lie between two positive numbers. Then
-            {n.name("one-run")} and {n.name("damage")} hold for the body, with integrals over
-            $Omega$ in place of the sums over the integration points.""",
+        closing(
+            "For a displacement $P$ the trial carries the load $Q + k P$ and $g = 0$. Then the",
+            "first integral in @eq:weak-difference is $k P(v)$, and the four steps of the proof of",
+            f"{n.name('one-run')} hold with integrals in place of sums. The Lean proof is shorter.",
+            "The stress field of the whole body is one vector in the space of fields with a finite",
+            "energy, whose scalar product is the integral of $sigma : epsilon$. In that space a",
+            f"body is a structure with a single integration point, to which {n.name('one-run')}",
+            f"and {n.name('damage')} apply.",
         ),
         n.statement(
             "weak-damage",
-            """Let the trial be as in @sec:chain, with the gap $Phi$ of @eq:weak-gap, and let the
-            ductility be nowhere below $epsilon_f^min > 0$. Then for every weight $w >= 0$, every
-            $k > 0$ and every material in the band""",
+            f"""Under the conditions of {n.name("body")} let the trial carry the load of the body,
+            and let $w >= 0$ be a weight and $k > 0$. Let the ductility be nowhere below
+            $epsilon_f^min > 0$, and let $Phi$ be the gap @eq:weak-gap with the harm $g (a, b) = w
+            sqrt(2\\/3) thin norm(b) \\/ epsilon_f^min$. Then for every material in the band""",
             """$display(integral_Omega w thin omega(T) dif V <= 1/k (integral_0^T integral_Omega Phi
             dif V dif t + cal(W)(hat(rho))).)$""",
+            """If two fields of damage have the same weak form for the weight of every region, one
+            inside it and zero outside, they are the same at almost every point.""",
         ),
         proof(
-            "Steps 1 to 5 are the argument. The Lean proof is shorter. The stress field of the",
-            "whole body is one vector in the space of fields with a finite energy, whose scalar",
-            "product is the integral of $sigma : epsilon$. In that space a body is a structure",
-            f"with a single integration point, to which {n.name('damage')} applies. The integral",
-            "over the body and the sum over time may change places (Fubini), which gives the left",
-            "side.",
+            "As $w >= 0$ and the ductility is at least $epsilon_f^min$, the weighted rate of",
+            f"damage $w dot(omega)$ is at most the harm $g (sigma, dot(c))$. {n.name('body')}",
+            "bounds the integral of $g$ over the body and the time. The integral over the body and",
+            "the sum over time may change places (Fubini), which gives the left side. For the last",
+            "part take the region where one field is greater than the other. The integral of their",
+            "difference over it is zero, so its volume is zero.",
         ),
         "### Where the finite elements come in",
         text(
@@ -206,10 +235,12 @@ def section(paper: Context) -> list:
             label="eq:plastic",
         ),
         text(
-            "where $R$ is $sqrt(2 \\/ 3)$ times the yield stress in tension. The case $H = 0$ is",
-            "metal that does not harden. Hardening stores the energy $1\\/2 thin H thin p : p$ in",
-            "each unit of volume. Add that of the difference to the energy of step 2. The sum",
-            "changes at the rate",
+            "where $R$ is $sqrt(2 \\/ 3)$ times the yield stress in tension. At a point with one",
+            "stress it is the yield stress itself. The yield stress of a bar in tension rises by",
+            "$3 H \\/ 2$ for each unit of plastic strain, at a point with one stress by $H$. The",
+            "case $H = 0$ is metal that does not harden. Hardening stores the energy $1\\/2 thin H",
+            "thin p : p$ in each unit of volume. Add that of the difference to the energy of step",
+            "2. The sum changes at the rate",
         ),
         tb.equation(
             "integral_Omega (hat(sigma) - sigma) : (dot(c) - dot(hat(c))) dif V + "
@@ -232,22 +263,38 @@ def section(paper: Context) -> list:
         ),
         n.statement(
             "yield",
-            """Let the metal creep in the band and yield by @eq:plastic, with a modulus $H$ that is
-            known and a value $R$ that lies between $R_min$ and $R_max$ and may change with time.
-            Let the trial have any plastic strain $hat(p)$ without a change of volume that keeps
-            $norm(op("dev") hat(eta)) <= R_min$. Loads and temperatures may change in any way, and
-            the metal may start with any strains and any residual stress. Then""",
+            f"Under the conditions of {n.name('body')} let the metal creep "
+            """in the band and yield by @eq:plastic, with a modulus $H >= 0$ that is known, does not
+            change with time and is bounded in a body, and a value $R$ that lies between $R_min$ and
+            $R_max$ and may change with time. Let the trial have any plastic strain $hat(p)$ that
+            changes without a change of volume and keeps $norm(op("dev") hat(eta)) <= R_min$. Loads
+            and thermal strains may change in any way that leaves the plastic strains of the metal
+            and of the trial continuous in time, with a rate from the right. So what makes the metal
+            flow comes on over a time, however short. The metal and the trial may start with any
+            strains and any residual stress. With the harm, the weight $w$, the ductility and the
+            number $k$ of"""
+            f" {n.name('weak-damage')}",
             """$display(integral_Omega w thin omega(T) dif V <= 1/k (integral_0^T integral_Omega
             (Phi + zeta) dif V dif t + cal(U)_0),)$""",
-            """where $cal(U)_0$ is the elastic energy and the energy of hardening between the two
-            starts. The same holds for a displacement, in a body and in every finite element
-            model.""",
+            """where $cal(U)_0 = cal(W)(hat(rho)) + 1\\/2 integral_Omega H norm(hat(p)(0) - p(0))^2
+            dif V$ is the energy between the two starts, and $hat(rho)$ is the residual stress that
+            the difference $Delta_0 = (hat(c) + hat(p) - c - p)(0)$ of the inelastic strains leaves.
+            For a displacement the trial carries $Q + k P$, the gap is without harm, and""",
+            """$display(P(u) <= P(hat(u)) - k f + 1/k (integral_0^T integral_Omega (Phi + zeta) dif
+            V dif t + cal(U)_0) - integral_Omega sigma_P : Delta_0 dif V.)$""",
+            """Both hold in every finite element model, with sums in place of the integrals over
+            $Omega$.""",
         ),
         proof(
-            "Steps 1 to 5 with @eq:plastic-energy in place of @eq:weak-energy. The Lean proof is",
-            "again shorter. The pair $(sigma, -sqrt(H) p)$ is the stress of a structure whose",
-            f"points have more components than six. {n.name('damage')} holds for it as it stands,",
-            "because it never asks how many components a stress has. The statement is proved for",
+            f"Take the proof of {n.name('body')} with @eq:plastic-energy in place of",
+            "@eq:weak-energy. The second integral there is not positive: where the metal flows,",
+            '$dot(p) = lambda op("dev") eta$ with $lambda >= 0$ and $norm(op("dev") eta) = R$, so',
+            "$hat(eta) : dot(p) <= lambda R_min R <= eta : dot(p)$. The third is at most the",
+            "integral of $zeta$, because $eta : dot(hat(p)) <= R thin norm(dot(hat(p)))$. The",
+            "start now has the energy $cal(U)_0$. The Lean proof is again shorter. The pair",
+            "$(sigma, -sqrt(H) p)$ is the stress of a structure whose points have more components",
+            f"than six. {n.name('damage')} and {n.name('one-run')} hold for it as they stand,",
+            "because they never ask how many components a stress has. The first step is proved for",
             "every hardening whose energy is a square of an inner variable.",
         ),
         text(

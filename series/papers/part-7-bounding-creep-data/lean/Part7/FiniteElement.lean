@@ -121,6 +121,18 @@ theorem finiteElement_redistribution [DecidableEq ι] [DecidableEq κ] (hE : ∀
     rw [stress, hsum, modelElasticStress, hσ i, hu, Pi.add_apply, hadd]
     ring
 
+/-- **I3 (supports that hold a mesh give it a stiffness matrix that can be inverted).** The supports
+hold the mesh if only the displacement zero has no strain. -/
+theorem isUnit_stiffnessMatrix [DecidableEq ι] [DecidableEq κ] (hE : ∀ i, 0 < E i)
+    (hφ : ∀ i, 0 < φ i) (hY : ∀ u, Y.mulVec u = 0 → u = 0) :
+    IsUnit (stiffnessMatrix E φ Y).det := by
+  have h1 : (diagonal fun i => E i * φ i).PosDef := posDef_diagonal_iff.2 fun i =>
+    mul_pos (hE i) (hφ i)
+  have h2 := h1.conjTranspose_mul_mul_same (B := Y)
+    ((injective_iff_map_eq_zero Y.mulVecLin).2 hY)
+  rw [conjTranspose_eq_transpose_of_trivial] at h2
+  exact h2.det_pos.ne'.isUnit
+
 /-- **I2 (the test on a finite element model).** For a model whose every entry is a point with one
 stress, and a choice `s` of positive directions, two runs bound every material exactly when no two
 entries of the redistribution matrix disagree with those directions. The test needs one elastic

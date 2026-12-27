@@ -140,4 +140,22 @@ step(
     all(is_zero(sp.together(x)) for x in sigma - elastic - sp.diag(*E) * (R * creep - creep)),
 )
 
+# 8. Two equal bars with one strain w and no load. A given strain pulls the first with the stress s
+#    and pushes the second. They creep at a_1 and a_2 times their stress, E = 1.
+time, first, second, pull = sp.symbols("t a_1 a_2 s", positive=True)
+crept = [sp.Function(f"c_{i}")(time) for i in (1, 2)]
+common = sp.Symbol("w", real=True)
+carried = [common - crept[0] + pull, common - crept[1] - pull]
+shared = sp.solve(sum(carried), common)[0]
+carried = [stress.subs(common, shared) for stress in carried]
+laws = [
+    sp.Eq(sp.diff(creep_, time), rate * stress)
+    for creep_, rate, stress in zip(crept, (first, second), carried, strict=True)
+]
+solved = sp.dsolve(laws, crept, ics={creep_.subs(time, 0): 0 for creep_ in crept})
+step(
+    "two bars held against each other: the first creeps by 2 a_1 / (a_1 + a_2) of its first strain",
+    is_zero(sp.limit(solved[0].rhs, time, sp.oo) - 2 * first / (first + second) * pull),
+)
+
 print("all steps hold")

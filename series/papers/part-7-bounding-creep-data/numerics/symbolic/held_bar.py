@@ -10,6 +10,9 @@ from before:
 
     x' = (J (sigma - s_0) - q - x) / tau.
 
+Counted from no stress at all, a part z of it obeys z' = (J sigma - z) / tau, and at the start it is
+at most J S, where S is the highest stress that the bar has had.
+
 Each step ends in an assertion that an expression simplifies to zero.
 
 Run from numerics/:   uv run python symbolic/held_bar.py
@@ -53,7 +56,31 @@ rate_of_x = (J * (sigma - s0) - q - (most - w)) / tau
 lack = sp.diff(most, t) - rate_of_x
 step("w' = (J (s - sigma) + q - w) / tau", is_zero(lack - (J * (s - sigma) + q - w) / tau))
 
-# 4. The known solution that the program is tested against: Norton creep at the rate A sigma^n.
+# 4. What a part can take back. It would fall the fastest under a stress that is at its last value
+#    from the start on. From z_0 = J S - q it then goes to J sigma. At the time t it has lost a / J
+#    times (z_0 - J sigma), so at most a (S - sigma), because q >= 0.
+top, sofar = sp.symbols("S u", real=True)
+begun = J * top - q
+part = J * sigma + (begun - J * sigma) * sp.exp(-sofar / tau)
+step(
+    "z = J sigma + (z_0 - J sigma) exp(-u / tau) solves z' = (J sigma - z) / tau",
+    is_zero(sp.diff(part, sofar) - (J * sigma - part) / tau),
+)
+taken = part.subs(sofar, t) - begun
+step(
+    "z - z_0 = -a (S - sigma) + q (1 - exp(-t / tau))",
+    is_zero(taken + a * (top - sigma) - q * (1 - sp.exp(-t / tau))),
+)
+
+# 5. If the delayed strain has taken back j (S - sigma), the fixed length gives the stress.
+j = sp.symbols("j", nonnegative=True)
+left = sp.solve(sp.Eq(sigma, s - E * (c - j * (top - sigma))), sigma)[0]
+step(
+    "sigma = s - E (c - j (S - s)) / (1 + E j)",
+    is_zero(left - (s - E * (c - j * (top - s)) / (1 + E * j))),
+)
+
+# 6. The known solution that the program is tested against: Norton creep at the rate A sigma^n.
 for power in (3, 5, 8):
     known = (s ** (1 - power) + (power - 1) * A * E * t) ** sp.Rational(1, 1 - power)
     ratio = sp.diff(known, t) / (-E * A * known**power)

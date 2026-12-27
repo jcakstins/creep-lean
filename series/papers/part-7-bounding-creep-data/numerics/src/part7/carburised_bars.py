@@ -1,6 +1,6 @@
 """Published creep tests of bars with a carburised layer, and what they say about the layer.
 
-The solid bars are from C. Eaton-Mckay, K. Yan, M. D. Callaghan and E. Jimenez-Melero, "Creep
+The solid bars are from J. Eaton-Mckay, K. Yan, M. D. Callaghan and E. Jimenez-Melero, "Creep
 performance of carburized 316H stainless steel at 550 °C", Journal of Nuclear Materials 558 (2022)
 153329, doi:10.1016/j.jnucmat.2021.153329, read in the authors' accepted manuscript for Part II of
 the series: minimum creep rates of its "High Mn" cast from its Table 4, depths from its Table 2.

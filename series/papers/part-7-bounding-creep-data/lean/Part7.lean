@@ -17,6 +17,9 @@ public import Part7.FiniteElement
 public import Part7.OneRun
 public import Part7.Tensor
 public import Part7.HeldBar
+public import Part7.Existence
+public import Part7.Metal
+public import Part7.Example
 
 /-!
 # Part VII: When is bounding creep data safe?
@@ -41,6 +44,9 @@ with Part II, `family_le_of_max_nonincreasing`, is copied.
 | `Damage` | one run bounds the creep damage by ductility exhaustion (M) |
 | `WeakForm` | from equilibrium to the weak form, and the bounds of J and M without a mesh (N) |
 | `Layer` | what a layer does to the creep of a wall, by its share of the area (O) |
+| `Existence` | every load gives one creep history, in any supported structure (R) |
 | `Hardening` | metal that yields and hardens, under any loads, from any residual stress (P) |
 | `LockedIn` | steady loads, thermal and weld stresses, and all creep rates from one run (Q) |
+| `Metal` | P and Q in full, for a metal that yields and hardens as von Mises and Prager say |
+| `Example` | every statement above that has conditions, applied to a case with numbers |
 -/

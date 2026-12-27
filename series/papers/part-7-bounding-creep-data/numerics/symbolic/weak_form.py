@@ -69,6 +69,36 @@ step(
     is_zero(over_block(inside) - over_block(force[0] * v_1 + force[1] * v_2) - faces),
 )
 
+#    A second block, from A to 2 A, is a layer on the first (N5). Its stress is another polynomial,
+#    but the two tractions on the face between them agree. The displacement is one field. The stress
+#    along the face may jump. The work of both blocks is that of the forces and of the tractions on
+#    the outer faces alone.
+xx_2, xy_2, yy_2 = (polynomial(name) for name in ("a", "b", "c"))
+xx_2, xy_2 = (
+    there - there.subs(X, A) + here.subs(X, A) for there, here in ((xx_2, xx), (xy_2, xy))
+)
+force_2 = (-sp.diff(xx_2, X) - sp.diff(xy_2, Y), -sp.diff(xy_2, X) - sp.diff(yy_2, Y))
+inside_2 = xx_2 * sp.diff(v_1, X) + yy_2 * sp.diff(v_2, Y)
+inside_2 += xy_2 * (sp.diff(v_1, Y) + sp.diff(v_2, X))
+
+
+def over_layer(field: sp.Expr) -> sp.Expr:
+    return sp.integrate(sp.expand(field), (X, A, 2 * A), (Y, 0, B))
+
+
+outer = (xx_2 * v_1 + xy_2 * v_2).subs(X, 2 * A) - (xx * v_1 + xy * v_2).subs(X, 0)
+outer = sp.integrate(sp.expand(outer), (Y, 0, B))
+outer += sp.integrate(sp.expand(ends(xy * v_1 + yy * v_2, Y, B)), (X, 0, A))
+outer += sp.integrate(sp.expand(ends(xy_2 * v_1 + yy_2 * v_2, Y, B)), (X, A, 2 * A))
+forces = over_block(force[0] * v_1 + force[1] * v_2)
+forces += over_layer(force_2[0] * v_1 + force_2[1] * v_2)
+step(
+    "a block and a layer on it: the face between them does no work",
+    is_zero(over_block(inside) + over_layer(inside_2) - forces - outer),
+)
+jump = (yy_2 - yy).subs(X, A)
+step("though the stress along that face jumps", not is_zero(jump))
+
 # 3. The difference x of the stresses of trial and truth carries no load in the question of damage,
 #    and x / E + e = a + kappa y, where e is the difference of the creep strains. Solve for a and
 #    kappa in a wall with the modulus E = 1 + g y.

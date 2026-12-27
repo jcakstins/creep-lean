@@ -22,6 +22,7 @@ from typing import NamedTuple
 
 import numpy as np
 from scipy.integrate import solve_ivp
+from scipy.optimize import nnls
 
 MODULUS = 183_000.0
 CREEP_TESTS = (210, 230, 250, 270)
@@ -36,6 +37,7 @@ class Relaxation(NamedTuple):
     crept: float  # creep strain at the start of the run
     reload: float  # rise of the stress in the reload before the run, 0 for a first loading
     hold: float  # time at constant stress between the reload and the run
+    highest: float  # the most stress that the bar has had, this run included
 
 
 @cache
@@ -60,7 +62,7 @@ def contraction(stress: int) -> np.ndarray:
 def relaxations(first_stress: int) -> list[Relaxation]:
     """The runs of the bar that was loaded to this stress again and again, 270 or 300 MPa. The
     creep strain of a run is the stress that it lost over the modulus."""
-    runs, crept, last = [], 0.0, None
+    runs, crept, last, highest = [], 0.0, None, 0.0
     for number in range(1, 9):
         name = f"relaxation {first_stress} R{number}"
         if (name, "stress MPa") not in _tables():
@@ -69,7 +71,8 @@ def relaxations(first_stress: int) -> list[Relaxation]:
         held, strain = _tables().get((name, "hold strain %"), np.zeros((2, 1)))
         crept += strain[-1]
         reload = 0.0 if last is None else stress[0] - last
-        runs.append(Relaxation(name, time, stress, crept, reload, held[-1]))
+        highest = max(highest, stress[0])
+        runs.append(Relaxation(name, time, stress, crept, reload, held[-1], highest))
         last = stress[-1]
         crept += 100 * (stress[0] - last) / MODULUS
     return runs
@@ -159,6 +162,39 @@ def fit_delayed(contractions: dict[float, np.ndarray], times: np.ndarray, choose
     return Delayed(times, np.maximum.accumulate(choose(np.array(each), axis=0)))
 
 
+class Parts(NamedTuple):
+    """A delayed elastic strain as the sum of parts that L3 and L4 speak of. Under a constant stress
+    each part goes to `gain` times the stress with the time constant `delay`."""
+
+    gain: np.ndarray
+    delay: np.ndarray
+
+    def after(self, parts: np.ndarray, stress: float, time: float) -> np.ndarray:
+        """The parts after a time under this stress."""
+        rest = self.gain * stress
+        return rest + (parts - rest) * np.exp(-time / self.delay)
+
+
+def fit_parts(delayed: Delayed) -> Parts:
+    """The sum of parts nearest to a measured delayed strain, over the times of the measurement."""
+    delay = np.geomspace(1e-3, 100, 16)
+    gain, _ = nnls(1 - np.exp(-delayed.time[:, None] / delay), delayed.strain)
+    return Parts(gain, delay)
+
+
+def histories(runs: list[Relaxation], parts: Parts) -> list[tuple[np.ndarray, np.ndarray]]:
+    """The parts of the delayed strain of a bar at each reload and at the start of the run after it,
+    from the stresses that were measured before."""
+    now, found = np.zeros_like(parts.gain), []
+    for run in runs:
+        begun = parts.after(now, run.stress[0], run.hold)
+        found.append((now, begun))
+        now = begun
+        for step, stress in zip(np.diff(run.time), run.stress[1:] + run.stress[:-1], strict=True):
+            now = parts.after(now, stress / 2, step)
+    return found
+
+
 class Limits(NamedTuple):
     """The stress at each time of the fast run, of the middle of the band and of the slow run."""
 
@@ -169,9 +205,10 @@ class Limits(NamedTuple):
 
 def limits(run: Relaxation, band: Hardening, delayed: Delayed | None = None) -> Limits:
     """What the band allows for the bar of a relaxation run, from its first stress, the creep strain
-    and the reload before it. No other reading of the run is used. By L1 to L3 no material in the
-    band leaves the limits. A first loading has no delayed strain of its own here, because the creep
-    curves contain it."""
+    and the stresses before it. No other reading of the run is used. By L1 to L4 no material in the
+    band leaves the limits after a reload, if its delayed strain is at most `delayed` and no part of
+    it was still growing at the reload. After a first loading the delayed strain is counted as
+    creep, because the creep curves contain it. That is an assumption."""
     first, start = float(run.stress[0]), max(run.crept, 1e-5)
     reach = start + 100 * first / MODULUS
 
@@ -194,10 +231,31 @@ def limits(run: Relaxation, band: Hardening, delayed: Delayed | None = None) -> 
     middle = creep(band.middle)
     slow = creep(lambda stress, strain: band.slow(stress, strain, start))
     lost = MODULUS / 100
+    # what the delayed strain can take back for each MPa by which the stress is below the highest
+    back = np.zeros_like(run.time) if delayed is None or not run.reload else delayed(run.time)
     return Limits(
         first - lost * (fast + extra(run.time)),
         first - lost * (middle + extra(run.time)),
-        first - lost * slow,
+        first - lost * (slow - back * (run.highest - first)) / (1 + lost * back),
+    )
+
+
+def relaxed(run: Relaxation, rate, parts: Parts, begun: np.ndarray) -> np.ndarray:
+    """The stress at each time of a bar that creeps at `rate` of its stress and its creep strain.
+    Its delayed strain has these parts and starts the run with `begun`."""
+
+    def stress(state: np.ndarray) -> np.ndarray:
+        return run.stress[0] - MODULUS / 100 * (state[0] + state[1:].sum(axis=0) - begun.sum())
+
+    def change(_, state: np.ndarray) -> np.ndarray:
+        now = float(stress(state))
+        away = (parts.gain * now - state[1:]) / parts.delay
+        return np.array([rate(now, run.crept + state[0]), *away])
+
+    return stress(
+        solve_ivp(
+            change, (0, run.time[-1]), [0, *begun], "LSODA", run.time, rtol=1e-8, atol=1e-10
+        ).y
     )
 
 

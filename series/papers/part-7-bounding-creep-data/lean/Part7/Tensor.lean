@@ -101,6 +101,27 @@ theorem Tensor.inner_dev {a r : Tensor 3} (hr : trace r = 0) : ⟪dev a, r⟫_�
   have h1 : ⟪one, r⟫_ℝ = 0 := by rw [real_inner_comm, inner_one, hr]
   rw [dev, inner_sub_left, real_inner_smul_left, h1, mul_zero, sub_zero]
 
+theorem Tensor.dev_sub (a b : Tensor 3) : dev (a - b) = dev a - dev b := by
+  simp only [dev, map_sub]
+  module
+
+theorem Tensor.trace_dev (a : Tensor 3) : trace (dev a) = 0 := by
+  have h1 : trace (one : Tensor 3) = 3 := by simp [one, trace]
+  rw [dev, map_sub, map_smul, h1, smul_eq_mul]
+  ring
+
+/-- The deviator is no larger than the stress. -/
+theorem Tensor.norm_dev_le (a : Tensor 3) : ‖dev a‖ ≤ ‖a‖ := by
+  have h1 := (inner_dev (a := a) (trace_dev a)).symm ▸ real_inner_le_norm a (dev a)
+  rw [real_inner_self_eq_norm_sq, sq] at h1
+  rcases (norm_nonneg (dev a)).eq_or_lt with h | h
+  · rw [← h]
+    exact norm_nonneg a
+  · exact le_of_mul_le_mul_right h1 h
+
+/-- The deviator of a tensor without a trace is the tensor itself. -/
+theorem Tensor.dev_of_trace {a : Tensor 3} (h : trace a = 0) : dev a = a := by simp [dev, h]
+
 /-- **A band of von Mises materials.** The creep rate `q` changes no volume, has the direction of
 the deviator of the stress `x`, and has a size that the material may choose between `lo` and `hi`
 of the size of the deviator. `‖dev x‖` is `√(2/3)` times the von Mises stress, and `‖q‖` is
@@ -156,6 +177,64 @@ theorem Tensor.harmGapLE_mises {lo hi : ℝ → ℝ} {g : ℝ → ℝ → ℝ} {
   have h2 := h _ (norm_nonneg (dev x)) _ (norm_nonneg q) hy
   linarith
 
+/-- **K7 (two numbers give the gap itself).** The number that `K3` and `K6` find is not only a
+bound: each pair of sizes that the band allows is reached by a stress and a creep rate of the band,
+along the sum of the two tensors. So the gap over all tensors is at most `Φ` exactly when the search
+over the two sizes gives at most `Φ`. -/
+theorem Tensor.harmGapLE_mises_iff {lo hi : ℝ → ℝ} {g : ℝ → ℝ → ℝ} {σ r : Tensor 3}
+    (hr : trace r = 0) {Φ : ℝ} :
+    HarmGapLE (misesBand lo hi) (fun x y => g ‖dev x‖ ‖y‖) σ r Φ ↔
+      ∀ p, 0 ≤ p → ∀ y, 0 ≤ y → y ∈ Icc (lo p) (hi p) →
+        ‖y • dev σ + p • r‖ - p * y - ⟪σ, r⟫_ℝ + g p y ≤ Φ := by
+  refine ⟨fun h p hp y hy hyp => ?_, harmGapLE_mises hr⟩
+  set z := y • dev σ + p • r with hz
+  have hztr : trace z = 0 := by rw [hz, map_add, map_smul, map_smul, trace_dev, hr]; simp
+  -- a unit deviator along `z`, or any unit deviator if `z` is zero
+  obtain ⟨n, hn, hntr, hzn⟩ : ∃ n : Tensor 3, ‖n‖ = 1 ∧ trace n = 0 ∧ ⟪z, n⟫_ℝ = ‖z‖ := by
+    rcases eq_or_ne z 0 with h0 | h0
+    · refine ⟨EuclideanSpace.single (0, 1) 1, by simp, ?_, by simp [h0]⟩
+      simp [trace, Fin.sum_univ_three]
+    · have h1 := norm_ne_zero_iff.2 h0
+      refine ⟨‖z‖⁻¹ • z, ?_, by rw [map_smul, hztr, smul_zero], ?_⟩
+      · rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ h1]
+      · rw [real_inner_smul_right, real_inner_self_eq_norm_sq]
+        field_simp
+  have htr : ∀ k : ℝ, trace (k • n) = 0 := fun k => by rw [map_smul, hntr, smul_zero]
+  have hsize : ∀ k : ℝ, 0 ≤ k → ‖k • n‖ = k := fun k hk => by
+    rw [norm_smul, hn, mul_one, Real.norm_of_nonneg hk]
+  have h1 := h (p • n, y • n) ⟨htr y, by rwa [dev_of_trace (htr p), hsize p hp, hsize y hy], by
+    rw [dev_of_trace (htr p), hsize p hp, hsize y hy, smul_comm]⟩
+  simp only [dev_of_trace (htr p), hsize p hp, hsize y hy] at h1
+  have h2 : ⟪σ - p • n, y • n - r⟫_ℝ = ‖z‖ - p * y - ⟪σ, r⟫_ℝ := by
+    rw [← hzn, hz]
+    simp only [inner_sub_left, inner_sub_right, inner_add_left, real_inner_smul_left,
+      real_inner_smul_right, inner_dev hntr, real_inner_self_eq_norm_sq, hn, real_inner_comm n r]
+    ring
+  rwa [h2] at h1
+
+/-- **K8 (one curve of von Mises creep has no gap).** Let the band be a single curve `f` of the size
+of the deviator that does not decrease. Its pairs never creep against an increase of stress, so a
+trial that follows the curve has no gap (`J2`). -/
+theorem Tensor.gapLE_mises_curve {f : ℝ → ℝ} (hf : MonotoneOn f (Ici 0)) {σ r : Tensor 3}
+    (h : (σ, r) ∈ misesBand f f) : GapLE (misesBand f f) σ r 0 := by
+  refine gapLE_zero_of_monotone ?_ h
+  rintro ⟨x, a⟩ ⟨ha, hya, hda⟩ ⟨z, e⟩ ⟨he, hye, hde⟩
+  simp only [Icc_self, mem_singleton_iff] at ha hya hda he hye hde ⊢
+  have h1 : ⟪dev x, a⟫_ℝ = ‖dev x‖ * ‖a‖ := inner_eq_norm_mul_iff_real.2 hda
+  have h2 : ⟪dev z, e⟫_ℝ = ‖dev z‖ * ‖e‖ := inner_eq_norm_mul_iff_real.2 hde
+  have h3 := real_inner_le_norm (dev z) a
+  have h4 := real_inner_le_norm (dev x) e
+  have h5 : 0 ≤ (‖dev x‖ - ‖dev z‖) * (‖a‖ - ‖e‖) := by
+    rw [hya, hye]
+    rcases le_total ‖dev x‖ ‖dev z‖ with h | h
+    · exact mul_nonneg_of_nonpos_of_nonpos (sub_nonpos.2 h)
+        (sub_nonpos.2 (hf (norm_nonneg _) (norm_nonneg _) h))
+    · exact mul_nonneg (sub_nonneg.2 h) (sub_nonneg.2 (hf (norm_nonneg _) (norm_nonneg _) h))
+  simp only [inner_sub_left, inner_sub_right]
+  rw [← inner_dev (a := x) ha, ← inner_dev (a := x) he, ← inner_dev (a := z) ha,
+    ← inner_dev (a := z) he, h1, h2]
+  linarith
+
 /-- **K4 (bars, beams, shells and plane stress).** Where an element sets some stress components to
 zero, let `J` put its stress into the full tensor. Its creep rates are the full ones seen through
 the adjoint of `J`, and a gap found in three dimensions holds for it unchanged. -/
@@ -168,6 +247,21 @@ theorem gapLE_reduced {W V : Type*} [NormedAddCommGroup W] [InnerProductSpace �
   simp only at hq ⊢
   rw [← map_sub, ← hJ, map_sub]
   exact h _ hq
+
+/-- **K4a (the same with harm).** The harm `g` belongs to the full stress and the full creep rate
+`q`, of which the element keeps the part `J' q`. Let `g'` be a harm of the stress and the creep rate
+of the element that is nowhere more than `g`. A gap with the harm `g` that is found in three
+dimensions holds for the element with the harm `g'`. -/
+theorem harmGapLE_reduced {W V : Type*} [NormedAddCommGroup W] [InnerProductSpace ℝ W]
+    [NormedAddCommGroup V] [InnerProductSpace ℝ V] {M : Set (V × V)} {g : V → V → ℝ}
+    {g' : W → W → ℝ} (J : W →ₗ[ℝ] V) (J' : V →ₗ[ℝ] W) (hJ : ∀ w v, ⟪J w, v⟫_ℝ = ⟪w, J' v⟫_ℝ)
+    (hg : ∀ x q, (J x, q) ∈ M → g' x (J' q) ≤ g (J x) q) {σ : W} {r : V} {Φ : ℝ}
+    (h : HarmGapLE M g (J σ) r Φ) :
+    HarmGapLE {p : W × W | ∃ q, (J p.1, q) ∈ M ∧ p.2 = J' q} g' σ (J' r) Φ := by
+  rintro ⟨x, _⟩ ⟨q, hq, rfl⟩
+  simp only at hq ⊢
+  rw [← map_sub, ← hJ, map_sub]
+  exact (add_le_add_right (hg x q hq) _).trans (h _ hq)
 
 /-- **K2 (a supported mesh answers any load and any creep strain).** If no displacement but zero
 leaves every integration point unstrained, then every load has displacements and stresses that
@@ -257,15 +351,17 @@ noncomputable def mesh {ι U : Type*} [AddCommGroup U] [Module ℝ U] {d : ℕ} 
 open MeasureTheory in
 /-- **K5 (one run bounds every material in any finite element model).** Take a mesh of any elements
 in one, two or three dimensions, with Hooke's law, supports that hold it, any load history and any
-band. The displacement `P` has an elastic stress `σP` under its own unit load and a value `f ≥ 0`
-there, and every creep strain leaves a residual stress. For every trial run with the extra load `k
-• P`, from any creep strain, and every material in the band, the displacement at the end is at most
-the bound of `J1`. -/
+band. The displacement `P` has an elastic stress `σP` and a shape `uP` under its own unit load, and
+its value `P uP` there is not negative. Every creep strain leaves a residual stress. For every trial
+run with the extra load `k • P`, from any creep strain, and every material in the band, the
+displacement at the end is at most the bound of `J1`. -/
 theorem mesh_oneRun_bounds {ι U : Type*} [Fintype ι] [AddCommGroup U] [Module ℝ U]
     [FiniteDimensional ℝ U] {d : ℕ} {φ E ν : ι → ℝ} {Y : ι → U →ₗ[ℝ] Tensor d}
     (hφ : ∀ i, 0 < φ i) (hE : ∀ i, 0 < E i) (hν : ∀ i, -1 < ν i)
     (hd : ∀ i, (d - 1 : ℝ) * ν i < 1) (hY : ∀ u, (∀ i, Y i u = 0) → u = 0) (P : U →ₗ[ℝ] ℝ) :
-    ∃ f ≥ 0, ∃ σP : ι → Tensor d, ∀ {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ → Tensor d} {T k : ℝ}
+    ∃ (uP : U) (σP : ι → Tensor d), (mesh φ E ν Y hφ hE hν hd).Balances σP P ∧
+      (∀ i, Tensor.hooke (E i) (ν i) (σP i) = Y i uP) ∧ 0 ≤ P uP ∧
+      ∀ {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ → Tensor d} {T k : ℝ}
       {u u' : ℝ → U} {σ c r σ' c' r' : ι → ℝ → Tensor d}
       {M : ι → ℝ → Set (Tensor d × Tensor d)} {Φ : ι → ℝ → ℝ}, 0 ≤ T → 0 < k →
       (mesh φ E ν Y hφ hE hν hd).IsHistory Q m T u σ c r →
@@ -274,10 +370,10 @@ theorem mesh_oneRun_bounds {ι U : Type*} [Fintype ι] [AddCommGroup U] [Module 
       (∀ i, ∀ t ∈ Ioo 0 T, GapLE (M i t) (σ' i t) (r' i t) (Φ i t)) →
       IntegrableOn (fun t => ∑ i, φ i * Φ i t) (Icc 0 T) →
       ∃ ρ, (mesh φ E ν Y hφ hE hν hd).IsResidual ρ (fun i => c' i 0) ∧
-        P (u T) ≤ P (u' T) - k * f + (∫ t in 0..T, ∑ i, φ i * Φ i t) / k +
+        P (u T) ≤ P (u' T) - k * P uP + (∫ t in 0..T, ∑ i, φ i * Φ i t) / k +
           ((mesh φ E ν Y hφ hE hν hd).energy ρ / k - ∑ i, φ i * ⟪σP i, c' i 0⟫_ℝ) := by
   obtain ⟨σP, uP, hP, hPc⟩ := (mesh φ E ν Y hφ hE hν hd).exists_answer hY P
-  refine ⟨P uP, ?_, σP, fun hT hk h hM h' hΦ hint => ?_⟩
+  refine ⟨uP, σP, hP, hPc, ?_, fun hT hk h hM h' hΦ hint => ?_⟩
   · have h1 := (mesh φ E ν Y hφ hE hν hd).energy_nonneg σP
     have h2 := hP uP
     simp only [Solid.energy, hPc] at h1
@@ -285,5 +381,30 @@ theorem mesh_oneRun_bounds {ι U : Type*} [Fintype ι] [AddCommGroup U] [Module 
     linarith
   · obtain ⟨ρ, hρ⟩ := (mesh φ E ν Y hφ hE hν hd).exists_residual hY _
     exact ⟨ρ, hρ, oneRun_bounds hT hk hP hPc h hM h' hρ hΦ hint⟩
+
+open MeasureTheory in
+/-- **K9 (the damage in any finite element model).** The statement of `J4` for the mesh of `K5`:
+every creep strain leaves a residual stress, and for every trial run under the load itself and
+every material in the band the harm is at most the total gap plus the energy of that stress,
+over `k`. -/
+theorem mesh_oneRun_damage {ι U : Type*} [Fintype ι] [AddCommGroup U] [Module ℝ U]
+    [FiniteDimensional ℝ U] {d : ℕ} {φ E ν : ι → ℝ} {Y : ι → U →ₗ[ℝ] Tensor d}
+    (hφ : ∀ i, 0 < φ i) (hE : ∀ i, 0 < E i) (hν : ∀ i, -1 < ν i)
+    (hd : ∀ i, (d - 1 : ℝ) * ν i < 1) (hY : ∀ u, (∀ i, Y i u = 0) → u = 0)
+    {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ → Tensor d} {T k : ℝ} {u u' : ℝ → U}
+    {σ c r σ' c' r' : ι → ℝ → Tensor d} {M : ι → ℝ → Set (Tensor d × Tensor d)}
+    {g : ι → ℝ → Tensor d → Tensor d → ℝ} {Φ : ι → ℝ → ℝ} (hT : 0 ≤ T) (hk : 0 < k)
+    (h : (mesh φ E ν Y hφ hE hν hd).IsHistory Q m T u σ c r)
+    (hM : ∀ i, ∀ t ∈ Ioo 0 T, (σ i t, r i t) ∈ M i t)
+    (h' : (mesh φ E ν Y hφ hE hν hd).IsRun Q m T u' σ' c' r')
+    (hΦ : ∀ i, ∀ t ∈ Ioo 0 T,
+      HarmGapLE (M i t) (fun x y => k * g i t x y) (σ' i t) (r' i t) (Φ i t))
+    (hint : IntegrableOn (fun t => ∑ i, φ i * Φ i t) (Icc 0 T))
+    (hg : IntegrableOn (fun t => ∑ i, φ i * g i t (σ i t) (r i t)) (Icc 0 T)) :
+    ∃ ρ, (mesh φ E ν Y hφ hE hν hd).IsResidual ρ (fun i => c' i 0) ∧
+      ∫ t in 0..T, ∑ i, φ i * g i t (σ i t) (r i t) ≤
+        ((∫ t in 0..T, ∑ i, φ i * Φ i t) + (mesh φ E ν Y hφ hE hν hd).energy ρ) / k := by
+  obtain ⟨ρ, hρ⟩ := (mesh φ E ν Y hφ hE hν hd).exists_residual hY fun i => c' i 0
+  exact ⟨ρ, hρ, oneRun_damage hT hk h hM h' hρ hΦ hint hg⟩
 
 end Part7

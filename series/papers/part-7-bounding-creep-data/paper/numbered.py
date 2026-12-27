@@ -8,7 +8,12 @@ from paperkit import Result
 # "new" marks what was not found in the sources read; "setting" what is known, or follows from it in
 # a few lines.
 DECLARED = (
-    Result("mesh", "Proposition", "Any finite element model has this form", ("K1", "K2", "I1")),
+    Result(
+        "mesh", "Proposition", "Any finite element model has this form", ("K1", "K2", "I1", "I3")
+    ),
+    Result(
+        "history", "Proposition", "A load that does not jump gives one history", ("R1", "R2", "R3")
+    ),
     Result(
         "two-runs",
         "Theorem",
@@ -17,9 +22,16 @@ DECLARED = (
         standing="new",
     ),
     Result(
+        "two-runs-damage",
+        "Corollary",
+        "Two runs and the damage",
+        ("B4", "B5", "B6"),
+        standing="new",
+    ),
+    Result(
         "exactly",
         "Theorem",
-        "No other structure is bounded by two runs",
+        "Which structures two runs bound",
         ("C1", "D3", "D4", "I2"),
         standing="new",
     ),
@@ -36,11 +48,15 @@ DECLARED = (
         "any-element",
         "Corollary",
         "Every mesh, element and supported model",
-        ("K5",),
+        ("K5", "K9"),
         standing="new",
     ),
     Result(
-        "damage", "Theorem", "One run bounds the damage of every material", ("J4",), standing="new"
+        "damage",
+        "Theorem",
+        "One run bounds the damage of every material",
+        ("J4", "J8"),
+        standing="new",
     ),
     Result(
         "exhaustion",
@@ -49,44 +65,54 @@ DECLARED = (
         ("M1",),
         standing="new",
     ),
-    Result("gap", "Proposition", "How the gap is computed", ("K3", "K6", "K4", "J2", "J3", "J5")),
-    Result("weak-form", "Proposition", "From equilibrium to the weak form", ("N1",)),
+    Result(
+        "gap",
+        "Proposition",
+        "How the gap is computed",
+        ("K3", "K6", "K7", "K4", "K4a", "K8", "J2", "J3", "J5", "J6", "J7"),
+    ),
+    Result("weak-form", "Proposition", "From equilibrium to the weak form", ("N1", "N5")),
     Result(
         "body",
         "Theorem",
         "One run bounds every material, without a mesh",
-        ("N2", "N3"),
+        ("N2", "N3", "N7"),
         standing="new",
     ),
     Result(
         "weak-damage",
         "Corollary",
         "The weak form of creep damage and its bound",
-        ("N4",),
+        ("N4", "N6"),
         standing="new",
     ),
     Result(
         "yield",
         "Theorem",
-        "The bound covers metal that yields and hardens, under any loads",
-        ("P1", "P2", "P3", "P4", "P5"),
+        "The bound covers metal that yields and hardens",
+        ("P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9"),
         standing="new",
     ),
     Result(
         "steady",
         "Theorem",
         "Any balanced stress bounds the damage under a steady load",
-        ("Q1",),
+        ("Q1", "Q5", "Q6"),
         standing="new",
     ),
     Result(
         "locked-in",
         "Theorem",
         "A locked-in stress can only spend what it stores",
-        ("Q2", "Q3"),
+        ("Q2", "Q3", "Q7", "Q8"),
         standing="new",
     ),
-    Result("faster", "Proposition", "One longer run gives every creep rate", ("Q4",)),
+    Result(
+        "faster",
+        "Proposition",
+        "One longer run serves for every factor on the creep rate",
+        ("Q4", "Q9", "R4"),
+    ),
     Result(
         "tube",
         "Proposition",
@@ -94,8 +120,8 @@ DECLARED = (
         ("H1", "H2", "H3", "H4", "H5", "H6", "H7"),
     ),
     Result("life", "Corollary", "What a life claim and a test can say", ("F1", "F2", "F3")),
-    Result("held", "Proposition", "A bar held at a fixed length", ("L1", "L2", "L3")),
-    Result("layer", "Proposition", "What a layer does to a wall", ("O1", "O2", "O3")),
+    Result("held", "Proposition", "A bar held at a fixed length", ("L1", "L2", "L3", "L4")),
+    Result("layer", "Proposition", "What a layer does to a wall", ("O1", "O2", "O3", "O4")),
 )
 
 

@@ -13,12 +13,16 @@ The stresses follow from the load and from the creep strains through the elastic
 \sigma_i = \sigma^{el}_i(t) + E_i\Big(\sum_j R_{ij}\,c_j - c_i\Big)
 ```
 
-$R$ is the redistribution matrix: the elastic strain that the structure takes up when its points creep. No
+$R$ is the redistribution matrix: the strain that the structure takes up when its points creep. No
 creep law is assumed. The creep rate at each point lies between two curves that do not decrease with stress,
 and inside that band it may depend on anything: hardening, softening, time, the past, the batch of steel.
 
 Any finite element model in small strain has this form (I1), a solid in three dimensions included: each point
-then has several entries, one for each component of stress.
+then has six entries, the volume change and five shears, each with one modulus.
+
+For Norton creep with an exponent of at least 1 there is one history of stress and creep strain for every load that does
+not jump, and only one (R1 to R3). For loads that jump, for creep rates that depend on the past, and for metal that yields,
+that a history exists is assumed. The bounds are for every history that meets the equations.
 
 This paper stands on its own. It uses no result of the earlier parts.
 
@@ -29,6 +33,7 @@ can be read and rerun, and computed. Where published tests exist, it is compared
 
 | Result | Lean | Derivation in `numerics/symbolic/` | Computed | Tests |
 |---|---|---|---|---|
+| A load that does not jump gives one history, for Norton creep in any mesh | R | `history.py` | two integration methods | |
 | Two runs bound every material, structures with one displacement | A, B | `one_displacement.py` | 120 materials without a law | tubes of two alloys |
 | The same for a continuous body, without a mesh | G | `one_displacement.py` | none, a mesh is always used | |
 | A thick tube, from equilibrium to the formula for its bore stress | H | `tube.py` | long runs against the formula | the formula against NASA's tables |
@@ -37,10 +42,10 @@ can be read and rerun, and computed. Where published tests exist, it is compared
 | Any finite element model has a redistribution matrix | I | `one_displacement.py` | a solid of six tetrahedra | |
 | One run bounds every material, in any structure | J | `one_run.py` | a section, a plate with a hole and a steam pipe with a branch | none yet |
 | The same for any finite element model: Hooke's law, any mesh, von Mises creep | K | `one_run.py`, Hooke's law only | the plate and the pipe, also run by CalculiX | none yet |
-| One run bounds the creep damage of every material | J4, K6, M1 | `one_run.py` | the section, the pipe and a carburised wall | none yet |
+| One run bounds the creep damage of every material | J4, J8, K4a, K6, K7, M1 | `one_run.py` | the section, the pipe and a carburised wall | none yet |
 | From equilibrium to the weak form of damage and its bound, for a body without a mesh | N | `weak_form.py` | none, a mesh is always used | |
-| The bound covers metal that yields and hardens, under any loads and from any residual stress | P | `yielding.py` | bars by hand, a wall that is heated and cooled, a boiler tube also run by CalculiX | none yet |
-| Steady loads and locked-in stresses: what thermal and weld stress can do | Q | `locked_in.py` | a plate with locked-in stress, one dwell of a bar, a carburised wall with thermal stress | the spread of 15 relaxation runs against that of creep tests |
+| The bound covers metal that yields and hardens, from any residual stress | P | `yielding.py` | bars by hand, a wall that is heated and cooled, a boiler tube also run by CalculiX | none yet |
+| Steady loads, and locked-in stresses while the temperatures are steady: what thermal and weld stress can do | Q | `locked_in.py` | a plate with locked-in stress, one dwell of a bar, a carburised wall with thermal stress | the spread of 15 relaxation runs against that of creep tests |
 | When a carburised layer matters: a rule for its share of the area | O | `layer.py` | walls and a boiler tube with a branch | one creep test of a bar with a layer |
 | The stress of a bar held at a fixed length, with delayed elastic strain | L | `held_bar.py` | made-up materials, and the known solution for Norton creep | 15 relaxation runs of a steel |
 | Life, competing mechanisms and rejection by a test | F | none, no equation | | tubes of two alloys |
@@ -49,37 +54,46 @@ can be read and rerun, and computed. Where published tests exist, it is compared
 
 ### 1. If creep never unloads another point, two runs bound every material
 
-If $R_{ij} \ge 0$ for all $i \ne j$, up to a choice of positive direction at each point, then at every point
-and instant
+The *slow run* follows the lower curve of the band at every point and the *fast run* the upper curve, both with their sign.
+In compression the creep rate is negative, so there the fast run takes the slow metal. If $R_{ij} \ge 0$ for all $i \ne j$,
+up to a choice of positive direction at each point, then at every point and instant
 
 ```math
 c_i^{\mathrm{slow}}(t) \le c_i(t) \le c_i^{\mathrm{fast}}(t)
 ```
 
-The load may vary and reverse. This covers structures with one displacement: bars in parallel, a shaft in
-torsion, a beam with a fixed neutral axis, and a long thick tube of incompressible material under pressure. In
-these the displacement lies between the two runs as well. The result holds for the continuous wall of a tube or
-depth of a beam, not only for a mesh.
+The load may vary and reverse, and so may given strains. This covers structures with one displacement: bars in parallel,
+a shaft in torsion, a beam with a fixed neutral axis, and a long thick tube of incompressible material under pressure.
+In these the displacement lies between the two runs as well. The result holds for the continuous wall of a tube or depth
+of a beam, not only for a mesh, if the creep rates are bounded there.
 
-**Evidence.** Proved in Lean (A1, A2, B1, B2, G1, G2). For the tube the proof starts from its equations:
+**Damage.** The result is about the creep strain. Damage adds up the size of the creep rate, so it also grows while a point
+creeps back, and then everything fast is not always the worst case. It is the worst case if the load and the given strains are
+steady, no stress is negative at the start and there is no creep without stress: then no stress ever becomes negative, in any
+material in the band (B5, B6). The ductility must be the lowest.
+
+**Evidence.** Proved in Lean (A1, A2, B1, B2, B5, B6, G1, G2). For the tube the proof starts from its equations:
 equilibrium, no change of volume, no axial strain and the flow rule of von Mises (H1 to H5). The pull of closed
 ends meets the condition on the axial strain (H7). Computed for 120 materials without a law, in bars, a beam and a
 tube, under steady and reversing load: all stayed inside.
 
 ### 2. Nothing else is bounded by two runs
 
-Two runs bound every material under every load **exactly** when the structure is a set of independent
-structures with one displacement each. The test needs only the elastic stiffness, so it can be made on a finite
-element model before any creep run, if each point of the model carries one stress.
+This is about structures in which each point carries one stress. Positive directions can be chosen so that two runs
+bound every material, under every load and for every band of curves that do not decrease with stress, **exactly** when
+the structure is a set of independent structures with one displacement each. The test needs only the elastic stiffness, so it
+can be made on a finite element model before any creep run. For a solid, with several stresses at each point, there is no
+such test.
 
 **Evidence.** Proved in Lean (C1, D3, D4, I1, I2). The matrix fact behind it, the form of a non-negative projection, is
 classical (Flor 1969).
 
 ### 3. A slower material can creep more
 
-Where creep at one point unloads another, slow creep at the first gives more creep at the second. This holds for
-any increasing, smooth creep law and any amount of scatter. A beam section that can stretch and bend, with
-three or more depths, is always such a structure.
+Where creep at one point unloads another, slow creep at the first gives more creep at the second, for some time after
+loading. This holds for a steady load that stresses the first point in its positive direction, any creep law that increases
+with stress, has a continuous slope and is zero at zero stress, and any amount of scatter. A beam section that can stretch and
+bend, with fibres at three or more depths, is always such a structure.
 
 An example by hand: three equal fibres in tension, free to bend, creep in proportion to stress. One outer
 fibre creeps $k$ times as fast as the others, $k < 1$. The stress in the opposite fibre tends to
@@ -95,7 +109,7 @@ that is a power $n$ of the stress, the steady state has the factor
 (1+x)^n, \qquad x = \frac{q-1}{1+2q}, \qquad q^n = \frac{2}{1+k}
 ```
 
-which is above 1 for every $n$ and every $k < 1$. For $n = 5$ it is 10 % more creep for $k = 1/2$ and 16 % for
+which is above 1 for every $n > 0$ and every $0 \le k < 1$. For $n = 5$ it is 10 % more creep for $k = 1/2$ and 16 % for
 $k = 1/4$.
 
 How much it matters depends on the point. In a section of six fibres in tension with a little bending, with
@@ -113,8 +127,8 @@ creep ductility. Where two runs bound the creep strain:
 - the life under that mechanism lies between the lives of the two runs;
 - one mechanism comes before another in every material, if the slow run has reached the first before the fast
   run has reached the second;
-- a strain measured outside the two runs rejects the band, the geometry, the load or the mechanism. No
-  refitting inside the band can explain it.
+- a strain measured outside the two runs shows that one of the assumptions is wrong: the band, the geometry, the elastic
+  moduli, the load, the start or the mechanism. No refitting inside the band can explain it.
 
 **Evidence.** Proved in Lean (F1 to F3). These follow at once from result 1.
 
@@ -139,11 +153,11 @@ What this shows, and what it does not:
   had a low bore stress, 26 to 43 MPa. They crept faster than any material in the band can. Stretching one power law to low
   stress is unsafe here. The tests do not say why.
 - **The two runs split a short life into its causes.** One heat of Haynes 25 lived 2.8 to 4.6 times longer than the
-  other in the five pairs of tests at the same temperature and pressure. NASA put the difference down to inclusions and grain size. The shorter
-  life is the product of two effects: creep 1.2 to 2.6 times faster, still inside the band wherever the band was
-  measured but for one tube, and a strain at failure 1.5 to 2.3 times smaller. In 26 of its 53 tubes that strain is
-  below the least of all 40 sheet tests, 3.5 %. So the sheet predicts how fast this heat creeps but not how much
-  creep it survives.
+  other in the five pairs of tests at the same temperature and pressure. NASA put the difference down to inclusions and
+  grain size. The shorter life is the product of two effects: creep 1.2 to 2.6 times faster, still inside the band
+  wherever the band was measured but for one tube, and a strain at failure 1.5 to 2.3 times smaller. In 26 of its 53
+  tubes that strain is below the least of all 40 sheet tests, 3.5 %. So the sheet predicts how fast this heat creeps but
+  not how much creep it survives.
 
 **Evidence.** Data: NASA [TM X-2346](https://ntrs.nasa.gov/citations/19710022667) and
 [TN D-5195](https://ntrs.nasa.gov/citations/19690014353), in `numerics/src/part7/tube_tests.py`. The reduction of
@@ -152,10 +166,10 @@ computed in `paper/study.py`.
 
 ### 6. One run bounds every material, in any structure
 
-Two runs fail for most structures. One run of another kind does not. Choose a displacement $P(u)$, for example
-that of a loaded point or the strain at a notch. Run the model once, with any material, under its load plus a small
-extra load $k$ on that displacement. At each integration point and instant measure the **gap** between that run and
-the band:
+Two runs fail for most structures. One run of another kind does not. Choose a displacement $P(u)$, for example the mean
+over a loaded face, or the mean strain of a small region at a notch. Run the model once, with any material, under its
+load plus a small extra load $k$ on that displacement. At each integration point and instant measure the **gap** between
+that run and the band:
 
 ```math
 \Phi = \max_{(x,\,y)\ \text{in the band}} (\hat\sigma - x) : (y - \hat r)
@@ -175,16 +189,19 @@ a prediction, so it may start with a creep strain $\hat c(0)$. The last two term
 elastic energy of the stress that $\hat c(0)$ leaves without load. They vanish for a run that starts from none. The
 same with $-P$ gives a lower bound.
 
-- **Any element.** It holds for any mesh in one, two or three dimensions, with Hooke's law and its own material at
-  each integration point (K1, K2, K5). The element enters only through its strain-displacement matrix.
-- **Von Mises creep.** The gap over all tensors needs a search over two numbers only (K3). Bars, beams, shells and
+- **Any element.** It holds for any mesh in one, two or three dimensions, with positive integration weights, Hooke's law and
+  its own material at each integration point (K1, K2, K5). The element enters only through its strain-displacement matrix.
+- **Von Mises creep.** If the trial creeps without a change of volume, the gap over all tensors needs a search over two
+  numbers only (K3). Bars, beams, shells and
   plane stress, which set some stresses to zero, take over the gap of three dimensions (K4).
-- **Time steps cost no rigour.** With a constant rate over each step, the gap at its ends is enough (J3).
+- **Time steps cost no rigour.** If the band does not change in a step, the trial creeps at a constant rate and its stress
+  changes linearly in time, the gap at the ends of the step is enough (J3).
 - **It cannot be improved in general.** For one linear creep law the best run gives the exact displacement of any
-  structure, and for one bar the bound is exact for a whole band (`one_run.py`, steps 7, 8 and 11).
+  structure. For one bar under a steady stress and a band around a linear law the bound is exact for the whole band, if $k$
+  is chosen well (`one_run.py`).
 
-**Damage.** The same argument bounds the creep damage by ductility exhaustion, as a mean over a region (J4, K6, M1).
-The harm that is done counts in the gap, and the run carries the load itself:
+**Damage.** The same argument bounds the creep damage by ductility exhaustion, as a mean over a region (J4, J8, K4a, K6,
+K7, M1). The harm that is done counts in the gap, and the run carries the load itself:
 
 ```math
 \int_0^T\!\int_V g(\sigma, \dot c) \,dV\,dt \le \frac{1}{k}
@@ -193,7 +210,8 @@ The harm that is done counts in the gap, and the run carries the load itself:
 \Phi^g = \max_{(x,\,y)\ \text{in the band}} (\hat\sigma - x) : (y - \hat r) + k\, g(x, y)
 ```
 
-The ductility may depend on stress and rate. Only a lower bound of it is used.
+The ductility may depend on stress and rate. Only a lower bound of it is used. If the metal yields, the run must flow at the
+lowest yield stress and harden as the metal does, and its plastic flow adds a term (section 11).
 
 **The recipe.** The start with creep strain is what makes the bound close, because a good run can then be written
 down:
@@ -237,7 +255,7 @@ tetrahedra of ten nodes. Strains in percent, as means over a region:
   the elements lie within 4 µm of the true bore, on a radius of 80 mm. The strains at the corner of the mesh used are 0.7 to
   0.8 % below their extrapolated limits. The bound is for the finite element model and does not include this error.
 
-**Evidence.** Proved in Lean (J1 to J5, K1 to K6, M1). In the tests no material passed its bound: mixtures of fast and
+**Evidence.** Proved in Lean (J1 to J8, K1 to K9, M1). In the tests no material passed its bound: mixtures of fast and
 slow that also change with time, and materials without a law, under steady and reversing load, in a section and in
 a solid, by our solver and by CalculiX.
 
@@ -249,15 +267,24 @@ for one steel, X20Cr13 at 500 °C: four creep tests at 210 to 270 MPa, and two m
 300 MPa and held, again and again, 15 runs in all.
 
 **The limits.** The band comes from the four creep tests alone: at each creep strain a power law in the stress, and
-one factor, 3.9, that takes in every test at every strain. Two things had to be added to the earlier results, both
+one factor, 3.9, that takes in every test at every strain. Three things had to be added to the earlier results, all
 proved:
 
 - The band may depend on the creep strain, because this steel creeps ever more slowly at first. Its edges are the
   most and the least that the band allows at a later or an earlier strain, because after 0.4 % the creep speeds up
   again (L1, L2).
 - After a reload the metal goes on stretching elastically for hours. This **delayed elastic strain** was measured
-  too, as the contraction of the creep bars after unloading. It adds at most what it adds in a creep test, if the
-  stress does not rise (L3). In no run did it rise.
+  too, as the contraction of the creep bars after unloading. Take it as a sum of parts that each tend to a multiple of the
+  stress with a time constant of their own, and let the stress not rise after the reload. In no run did it rise. Then the
+  delayed strain adds at most what it adds in a creep test for the same step of stress, if the bar has rested before the
+  reload so long that no part was still growing (L3).
+- As the stress falls, delayed strain also comes back, and holds the stress up. For each MPa by which the stress is below the
+  highest that the bar has had, at most the delayed strain of a creep test for one MPa comes back (L4). With this the upper
+  limit is higher than for creep alone (L2).
+
+The rest was not long enough in every run. By a fit of such parts, a slow part was still growing at the reload in 10 of the 13
+runs. It hardly matters: a calculated bar with this history on the fast edge of the band is at most 0.002 MPa below the
+lower limit.
 
 From each relaxation run only the first stress is used, and what the bar went through before it.
 
@@ -274,21 +301,22 @@ What this shows, and what it does not:
   fitted to the relaxation runs.
 - **The order in which this was found matters.** The band was fixed before the comparison. The delayed strain and the
   edges over earlier and later strains were added after the first comparison had failed for the bars held at once.
-- **The first loadings leave the limits only below 0.01 % creep strain**, in the first 15 seconds. The creep tests
-  were read from 0.02 % on, so the band is extrapolated there.
-- **The comparison can fail.** If the creep before each run is left out, 82 of the 586 readings of the 13 reloaded
-  runs are inside, and the largest miss is 62 MPa.
-- **The limits are wide**, 46 to 115 MPa apart at the end of a run. One creep test at small strain sets the factor
-  3.9. With a factor of 2, chosen after the fact, 577 of the 586 readings are inside and none misses by more than
-  0.7 MPa. The middle of the band, with the mean delayed strain, is 0.7 to 9.1 MPa from the readings on average.
+- **The first loadings are outside what is proved.** Their delayed strain is counted as creep, because the creep curves
+  contain it. They leave the limits only below 0.01 % creep strain, in the first 15 seconds. The creep tests were read
+  from 0.02 % on, so the band is extrapolated there.
+- **The comparison can fail.** If the creep before each run is left out, 195 of the 586 readings of the 13 reloaded
+  runs are inside, and the largest miss is 39 MPa.
+- **The limits are wide**, 55 to 129 MPa apart at the end of a run after a reload. One creep test at small strain sets
+  the factor 3.9. With a factor of 2, chosen after the fact, 577 of the 586 readings are inside and none misses by more
+  than 0.7 MPa. The middle of the band, with the mean delayed strain, is 0.7 to 9.1 MPa from the readings on average.
 - **It is no test of result 6.** A held bar has one displacement, so two runs bound it. It tests what results 1 and
   6 both start from: that a band from creep tests holds under another kind of loading.
 
-**Evidence.** Proved in Lean (L1 to L3). Data: D. Ripamonti,
-[Zenodo 14051050](https://zenodo.org/records/14051050), CC BY 4.0, in `numerics/src/part7/x20.csv`. Five of the runs from
-300 MPa end, in those files, with rows copied from the runs from 270 MPa; the copied rows are left out. The modulus,
-183 GPa, is from [the paper of the same laboratory](https://www.aimnet.it/la_metallurgia_italiana/2023/ottobre/4_Ripamonti.pdf).
-The comparison is computed in `paper/study.py`.
+**Evidence.** Proved in Lean (L1 to L4). Data: D. Ripamonti, [Zenodo 14051050](https://zenodo.org/records/14051050), CC
+BY 4.0, in `numerics/src/part7/x20.csv`. Five of the runs from 300 MPa end, in those files, with rows copied from the
+runs from 270 MPa; the copied rows are left out. The modulus, 183 GPa, is from [the paper of the same
+laboratory](https://www.aimnet.it/la_metallurgia_italiana/2023/ottobre/4_Ripamonti.pdf). The comparison is computed in
+`paper/study.py`.
 
 ### 8. A carburised wall whose layer is known from one test
 
@@ -309,6 +337,9 @@ factor of 2 either way, which is our assumption. The wall is 3 mm thick with a l
 - **The bound ranks tests before they are made.** With the layer known within a factor of 2, its bound falls from 0.92
   to 0.38. The bound at the far face hardly moves. It needs tests of the metal.
 
+- **If the wall stays straight, everything fast is the worst case** for the damage: the wall has one displacement, a steady
+  load, and starts in tension throughout (B5, B6).
+
 **Evidence.** Computed in `paper/study.py`. The bound is an instance of J4 and M1. R5 itself was not available.
 
 ### 9. From equilibrium to the weak form of damage
@@ -327,6 +358,9 @@ D_w(T) = \int_\Omega w\,\omega(T)\,dV
        = \int_0^T\!\int_\Omega w\,\frac{\sqrt{2/3}\,\lVert\dot c\rVert}{\varepsilon_f}\,dV\,dt
 ```
 
+Here $\dot c$ is the whole tensor. At a point with one stress, count the equivalent
+stress and strain. The rate is then $\lvert\dot c\rvert$, without the factor.
+
 Subtract the weak forms of a trial and of the truth: the load is gone, and with $v$ the rate of the displacement
 difference the unknown displacements are gone too. What is left is an energy balance, from which
 
@@ -338,26 +372,30 @@ D_w(T) \le \frac{1}{k}\Big(\int_0^T\!\int_\Omega \Phi\,dV\,dt + W(\hat\rho)\Big)
 - **The energy pays for the damage.** A material can do harm only as fast as the gap supplies work.
 - **Finite elements are the same statement** with fewer test displacements and with sums over integration points. So the
   bound holds for the body if the trial balances the load at every point, and for the model if it does so for the mesh.
+- **A displacement** is bounded in a body if its unit load has a stress of finite energy. The displacement of a single
+  point of a solid is not of this kind, its mean over a small region is.
 
-**Evidence.** Proved in Lean (N1 to N4).
+**Evidence.** Proved in Lean (N1 to N7).
 
 ### 10. When does a carburised layer matter?
 
 Carburisation changes four properties of the steel: modulus (157 to 205 GPa), yield stress (131 to 400 MPa), creep rate
 (slower) and creep ductility (2.6 to 0.75 %).
 
-**The rule.** A layer takes the share $\varphi$ of the area of a wall under tension. At one creep rate it carries $m$ times
-the stress of the metal, and $n$ is the creep exponent. In steady creep the metal creeps, compared with a wall without a
-layer,
+**The rule.** A layer on one face takes the share $\varphi$ of the thickness of a flat wall under a mean tension. At one creep
+rate it carries $m$ times the stress of the metal, and $n$ is the creep exponent of both. In steady creep the metal creeps,
+compared with a wall without a layer,
 
-- $(1+\varphi(m-1))^{-n}$ times as fast if the wall stays straight: the layer protects it;
-- faster by $2n(m-1)\varphi$ at the far face, for a thin layer, if the wall can bend. *No* layer can protect such a wall:
-  some metal carries at least $1-(\varphi/(1-\varphi))^2$ times the mean stress, by balance alone.
+- $(1+\varphi(m-1))^{-n}$ times as fast if the wall is held straight: the layer protects it;
+- faster by $2n(m-1)\varphi$ at the far face, to the first order in $\varphi$, if the wall is free to bend, so that no moment
+  acts. The third of the wall farthest from the layer creeps faster, the rest more slowly. *No* layer in tension can protect
+  such a wall: some metal carries at least $1-(\varphi/(1-\varphi))^2$ times the mean stress, by balance alone.
 
 All creep data enters through $n(m-1)$, and a creep test of a bar with the share $\varphi_0$ of layer that creeps $R$
 times more slowly gives it as about $\ln R/\varphi_0$. Six published tests of carburised bars give 3.9 to 12.4. (A
 seventh, with a layer of 0.034 mm, gives 56, which is not credible, and is left out.) So a layer changes the creep of the
-metal by 10 % once it takes 0.5 to 1.7 % of the area if the wall can bend, and 0.9 to 2.7 % if it stays straight.
+metal by 10 % once it takes 0.5 to 1.7 % of the area if the wall can bend (mean over the sixth farthest from the layer), and
+0.9 to 2.7 % if it stays straight.
 
 **The layer itself** takes 3.5 times the damage of the metal at one creep strain. No share is small enough for this to
 vanish.
@@ -390,31 +428,37 @@ one property of the layer changed:
   nearly 2000. The bound is still several times the worst material found.
 - **Shut-downs add plastic strain, not creep damage.** At 1.3 times the pressure the metal at the bores yields in every
   cycle. Five dwells do twice the plastic strain of one and 1.004 times the creep damage. Fatigue is not computed.
-- **CalculiX agrees.** Plastic strain at the bores 0.1041 % in both; over the whole tube it differs by 0.001 %. Without yield, with the error of its
-  time steps removed, both damages agree within 0.03 %. On a mesh with twice the elements the damage of the layer is 2 %
-  higher and that at the bores 0.1 %.
+- **CalculiX agrees.** Plastic strain at the bores 0.1041 % in both; over the whole tube it differs by 0.001 %. Without
+  yield, with the error of its time steps removed, both damages agree within 0.03 %. On a mesh with twice the elements
+  the damage of the layer is 2 % higher and that at the bores 0.1 %.
 
-**Evidence.** Proved in Lean (O1 to O3). Computed in `paper/study.py` and `paper/tube.py`. Tests: Eaton-Mckay et al. (2022),
+**Evidence.** Proved in Lean (O1 to O4). Computed in `paper/study.py` and `paper/tube.py`. Tests: Eaton-Mckay et al. (2022),
 *Journal of Nuclear Materials* 558, 153329, and the hollow bar of the thesis, in `numerics/src/part7/carburised_bars.py`.
 
 ### 11. Real loads: yield, start-ups and locked-in stress
 
-**Yield and hardening.** The metal may yield and harden in every cycle, under any loads and temperatures, from any residual
-stress. The plastic flow of the true metal does at least as much work as any stress inside the yield surface would (Hill
-1948), so it only takes energy out of the difference and need not be known. The trial may flow too, and pays
+**Yield and hardening.** The metal may yield and harden in every cycle, from any residual stress. Loads and thermal
+strains may change in any way in which the plastic strain does not jump. The plastic flow of the true metal does at
+least as much work as any stress inside the yield surface would (Hill 1948), so it only takes energy out of the
+difference and need not be known. The trial must keep its stress within the *lowest* yield surface,
+$\lVert\mathrm{dev}\,\hat\eta\rVert \le R_{\min}$. A run whose stress passes it, because the run does not yield, yields
+too late or hardens too much, is no trial for metal that yields. The trial may flow too, and pays
 
 ```math
 \zeta = R_{\max}\,\lVert\dot{\hat p}\rVert - \hat\eta : \dot{\hat p} \ \ge\ 0,
 \qquad \hat\eta = \hat\sigma - H\hat p
 ```
 
-which is zero if the yield stress is known. The bound is the one of result 9 with $\Phi + \zeta$ in place of $\Phi$, plus
-the energy between the two starts (P1 to P5).
+which is zero where the trial flows at the yield stress and this is known. The bound is the one of result 9 with $\Phi +
+\zeta$ in place of $\Phi$, and the energy between the two starts in place of $W(\hat\rho)$. It covers displacements too
+(P1 to P9).
 
-**A steady load.** *Any* stress that balances the load gives a bound, without a creep run (Q1).
+**A steady load.** While load, temperatures and band do not change, *any* stress that balances the load and lies inside the
+yield surface gives a bound, without a creep run (Q1, Q5, Q6).
 
-**A locked-in stress**, such as thermal stress or the residual stress of a weld, can only spend what it stores. Whatever the
-creep law is (Q2, Q3),
+**A locked-in stress**, such as thermal stress or the residual stress of a weld, can only spend what it stores, in a
+body that carries no load and while the temperatures are steady. Heating and cooling store energy anew. Whatever the
+creep law is, as long as the metal creeps along its deviator (Q2, Q3, Q7, Q8),
 
 ```math
 \int_0^T\!\int_\Omega \sigma:\dot c\,dV\,dt \le U_0,
@@ -422,16 +466,19 @@ creep law is (Q2, Q3),
 ```
 
 where $U_0$ is the elastic energy and the energy of hardening at the start, for the mean creep strain of a region of the
-volume $V_0$, with the fastest rate $h(S)$ of the band. This is elastic follow-up without an estimated factor $Z$.
+volume $V_0$, with the fastest rate $h(S)$ of the band, which does not decrease with stress. This is elastic follow-up without
+an estimated factor $Z$.
 
-**One longer run gives every creep rate** that is off by the same factor everywhere, under steady loads (Q4).
+**One longer run serves for every factor on the creep rate** that is the same everywhere, under steady loads and
+temperatures, for a creep rate that depends on the stress and not on time, does not fall with stress, and a steady
+yield value (Q4, Q9, R4).
 
 What the numbers show:
 
 - **The scatter in creep matters much less for a locked-in stress.** For the steel of the thesis within a factor of 2, one
   dwell of 10 000 hours from 200 MPa, the fastest metal creeps 4.0 times as much as the slowest under a dead load, 2.2 times
   with $Z = 3$ and 1.7 times at a fixed length. The tests of X20Cr13 say the same: the band of the creep tests is 15 times
-  wide, and at a fixed length it allows creep strains that differ by 1.4 to 3.8 times.
+  wide, and at a fixed length, without delayed strain, it allows creep strains that differ by 1.4 to 3.8 times.
 - **The bound is close if the yield stress is known.** In a wall that is heated and cooled and yields at each start-up it is
   9 to 20 % above a material that exists. It is loose if the yield stress is known only within limits: 48 % above for limits
   5 % apart.
@@ -439,24 +486,25 @@ What the numbers show:
   under 100 MPa. In steady running the hot gas is outside, the layer is pushed, and the damage moves to the bore.
 - **Shut-downs that stay elastic do not count.** 25 dwells give the same creep damage as one of the same total time.
 
-**Evidence.** Proved in Lean (P1 to P5, Q1 to Q4). Computed in `paper/study.py`.
+**Evidence.** Proved in Lean (P1 to P9, Q1 to Q9, R4). Computed in `paper/study.py`.
 
 ## Limits
 
-- **The bound of result 6 is for the finite element model**, not for the body that the mesh stands for: the error of
-  the mesh comes on top. That error is measured on finer meshes, not proved. The bound needs small strains, linear elasticity, integration weights that are positive, and
-  loads that do not follow the displacements. Contact, buckling and large strains are outside. So is hourglass
-  stiffness that is added to an element.
-- **It bounds displacements, and means of strain and of damage over a region**, not the stress, nor a value at a
-  point. The hydrostatic stress is not limited by the band, so the ductility must be the lowest over the stress states
-  that are possible.
-- **Hardening must be in proportion to the plastic strain**, with a known modulus. Hardening that saturates is not covered.
-  Scatter in the yield stress makes the bound loose. Fatigue damage must be added as before.
+- **The bound of result 6 is for the finite element model**, not for the body that the mesh stands for: the error of the
+  mesh comes on top. That error is measured on finer meshes, not proved. The bound needs small strains, linear
+  elasticity, integration weights that are positive, and loads that do not follow the displacements. Contact, buckling
+  and large strains are outside. So is hourglass stiffness that is added to an element.
+- **It bounds displacements, and means of strain and of damage over a region**, not the stress, nor a value at a point.
+  How it applies to plane stress and shells that yield is not worked out. The hydrostatic stress is not limited by the
+  band, so the ductility must be the lowest over the stress states that are possible.
+- **Hardening must be in proportion to the plastic strain**, with a known modulus that does not change with time.
+  Hardening that saturates is not covered. Scatter in the yield stress makes the bound loose. Fatigue damage must be
+  added as before.
 - **The boiler tube has its layer before it is loaded.** In service the layer forms under load, and the thesis shows that it
-  then takes less damage. An elastic modulus that grows in time is not covered.
+  then takes less damage. An elastic modulus that changes in time is not covered.
 - **The gap is a maximum found by a search**, accurate to rounding but not itself checked in Lean.
-- **Stress is not bounded usefully.** The two runs also bound the stress (B3), but far too widely: in the beam under
-  steady load they allow -17 to 19 where the materials computed gave 0.98 to 1.18. Damage that depends on
+- **Stress is not bounded usefully.** The two runs also bound the stress (B3), but the limits can be far too wide: in
+  the beam under steady load they allow -17 to 19 where the materials computed gave 0.98 to 1.18. Damage that depends on
   stress, such as a time fraction or the growth of cavities, needs another theorem.
 - **One stress at each point, for two runs.** The bounds of result 1 and the test of result 2 are proved only where
   the creep at a point depends on one stress. Result 6 has no such limit. The incompressible tube is
@@ -488,11 +536,12 @@ What the numbers show:
 
   A set of laws in place of one is what result 6 adds. No source read does that for creep.
 
-  A review by [Boyle (2013)](https://strathprints.strath.ac.uk/47995/1/Boyle_JT_Pure_The_role_of_uncertainty_in_creep_mechanics_Jul_2013.pdf)
-  found three serious attempts to follow creep scatter through a structure, all by probability. No source read
-  says when two runs bound every material. Likely sources not read: Reichel and Edelstein (1980), the same journal, 16,
-  41–59, on damage; Edelstein (1991), in *Creep in Structures*; Elishakoff, Elisseeff and Glegg (1994), *AIAA Journal*
-  32, 843–849, on the worst case over material scatter.
+A review by [Boyle
+(2013)](https://strathprints.strath.ac.uk/47995/1/Boyle_JT_Pure_The_role_of_uncertainty_in_creep_mechanics_Jul_2013.pdf)
+found three serious attempts to follow creep scatter through a structure, all by probability. No source read says when
+two runs bound every material. Likely sources not read: Reichel and Edelstein (1980), the same journal, 16, 41–59, on
+damage; Edelstein (1991), in *Creep in Structures*; Elishakoff, Elisseeff and Glegg (1994), *AIAA Journal* 32, 843–849,
+on the worst case over material scatter.
 
 ## Open
 

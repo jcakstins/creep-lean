@@ -24,7 +24,9 @@ def section(paper: Context) -> list:
         "### The gap",
         text(
             "Marks with a hat belong to the trial: stress $hat(sigma)_i$, creep strain $hat(c)_i$,",
-            "creep rate $hat(r)_i$, displacement $hat(u)$. The *gap* of the trial at point $i$ is",
+            "creep rate $hat(r)_i$, displacement $hat(u)$. The trial obeys @eq:balance with its",
+            "own load, and @eq:fit with the elastic moduli and given strains of the component. Its",
+            "creep rate may be anything. The *gap* of the trial at point $i$ is",
         ),
         tb.equation(
             "Phi_i (t) = max_((x, y) in M_i (t)) thick (hat(sigma)_i - x) : (y - hat(r)_i)",
@@ -33,7 +35,8 @@ def section(paper: Context) -> list:
         text(
             "For one stress it is the area of a rectangle (@fig:gap a). It has the unit of work",
             "per time and volume. It is known as soon as the trial is known, without any knowledge",
-            "of the true material beyond the band.",
+            "of the true material beyond the band. In the theorems below any larger number may",
+            "stand for it.",
         ),
         tb.figure(
             schematic.gap(),
@@ -49,7 +52,7 @@ def section(paper: Context) -> list:
         "### The bound on a displacement",
         text(
             "Let $P(u)$ be the quantity in question: any linear function of the displacements,",
-            "such as the displacement of a point under load or a mean strain. Apply $P$ as a load.",
+            "such as the mean displacement of a loaded face or a mean strain. Apply $P$ as a load.",
             "This unit load has the elastic stress $sigma_P$ and the elastic displacement $u_P$,",
             "and $f = P(u_P)$. The trial run carries the load $Q + k P$ with a small number $k >",
             "0$. It may start with creep strains $hat(c)_i (0)$. These leave a residual stress",
@@ -110,11 +113,21 @@ def section(paper: Context) -> list:
             f"""{n.name("one-run")} holds for every finite element model with the
             strain-displacement matrices $Y_i$, positive integration weights, supports that hold it
             and Hooke's law at each point, in one, two or three dimensions. The stresses $sigma_P$
-            and $hat(rho)$ exist for every $P$ and every start of the trial.""",
+            and $hat(rho)$ exist for every $P$ and every start of the trial, and $f >= 0$. The same
+            is true of {n.name("damage")} below.""",
+        ),
+        proof(
+            "The proofs use two properties of the elastic law: it is symmetric, and every stress",
+            f"but zero stores positive energy. Hooke's law has both ({n.name('mesh')}). The stress",
+            "$sigma_P$ is the solution of @eq:balance and @eq:fit for the load $P$ without creep,",
+            "and $hat(rho)$ that for no load and the creep strain $hat(c) (0)$. Both exist by the",
+            "same result. The number $f = P(u_P) = sum_i phi_i sigma_(P,i) : S_i sigma_(P,i)$ is",
+            "twice an energy. Nothing else is asked of the matrices $Y_i$.",
         ),
         text(
-            "The type of element, its order and the number of nodes enter through $Y_i$ only.",
-            "Nothing has to be proved again for a new element.",
+            "The type of element, its order and the number of nodes enter through $Y_i$ only. As",
+            "long as the integration weights are positive, nothing has to be proved again for a",
+            "new element.",
         ),
         "### The bound on damage {#sec:damage}",
         text(
@@ -134,25 +147,39 @@ def section(paper: Context) -> list:
             every material in the band is at most""",
             """$display(integral_0^T sum_i phi_i thin g_i (sigma_i, dot(c)_i) dif t <=
             1/k (integral_0^T sum_i phi_i Phi_i^g dif t + cal(W)(hat(rho))).)$""",
+            """A displacement is a harm too. For $g_i (x, y) = sigma_(P,i) : y$ the left side is""",
+            """$display(P(u(T)) - Q(T)(u_P) - sum_i phi_i thin sigma_(P,i) : m_i (T),)$""",
+            """the displacement $P$ at the time $T$ less what load and given strains cause without
+            creep.""",
         ),
         proof(
             "Now trial and truth carry one load, so step 1 above gives $dot(cal(W)) = sum_i phi_i",
             "(hat(sigma)_i - sigma_i) : (dot(c)_i - hat(r)_i) <= sum_i phi_i Phi_i^g - k sum_i",
             "phi_i g_i (sigma_i, dot(c)_i)$. The energy $cal(W)(x)$ starts at $cal(W)(hat(rho))$",
             "and is never negative. So $0 <= cal(W)(hat(rho)) + integral sum phi_i Phi_i^g - k",
-            "integral sum phi_i g_i$, which is the statement.",
+            "integral sum phi_i g_i$, which is the first statement. For the second let $sigma_P$",
+            "do work on @eq:fit at the time $T$. The right side gives $P(u)$. On the left $sum_i",
+            "phi_i sigma_(P,i) : S_i sigma_i$ is the work of $sigma_i$ on the strains $Y_i u_P$,",
+            "which is $Q(u_P)$, and $sum_i phi_i sigma_(P,i) : c_i (T)$ is the harm.",
         ),
         n.statement(
             "exhaustion",
             f"""Let the ductility at each point and instant be at least $epsilon_(f,i)^min > 0$,
-            whatever else it depends on. Then the right side of {n.name("damage")}, with the harm
-            $g_i = w_i sqrt(2\\/3) norm(y) \\/ epsilon_(f,i)^min$, is an upper bound on the mean
-            creep damage $sum_i phi_i w_i omega_i (T)$ of the region with the weights $w_i$, for
-            every material in the band.""",
+            whatever else it depends on, and let $w_i >= 0$. Then the right side of
+            {n.name("damage")}, with the harm $g_i = w_i macron(y) \\/ epsilon_(f,i)^min$, is an
+            upper bound on the creep damage $sum_i phi_i w_i omega_i (T)$, for every material in the
+            band. Here $macron(y)$ is the equivalent rate of @eq:omega: $sqrt(2\\/3) norm(y)$ for a
+            tensor, and $abs(y)$ for one stress. The bound is that of the mean damage of a region if
+            the weights are those of a mean.""",
+        ),
+        proof(
+            "The damage of a material grows by @eq:omega at the rate $dot(macron(epsilon))_i \\/",
+            "epsilon_(f,i)$. Times $w_i >= 0$ this is at most $g_i (sigma_i, dot(c)_i)$,",
+            "because the ductility is at least $epsilon_(f,i)^min$. Add over the points and",
+            f"integrate over time. The result is at most the harm of {n.name('damage')}.",
         ),
         text(
-            "With $g = sigma_P : y$ the theorem gives back the bound on a displacement. The harm",
-            "may also depend on stress, for example as the power $sigma : dot(c)$ or as a",
+            "The harm may also depend on stress, for example as the power $sigma : dot(c)$ or as a",
             "ductility that falls with stress. We compute only the case of the corollary.",
         ),
         "### Computing the gap",
@@ -164,23 +191,28 @@ def section(paper: Context) -> list:
             p thin hat(r)) - p y - hat(sigma) : hat(r))$ with $hat(s) = op("dev") hat(sigma)$.""",
             """If the harm depends on $p$ and $y$ only, it is added inside the maximum. (b) An
             element that sets some stresses to zero, as in plane stress, beams and shells, may use
-            the gap of three dimensions. (c) The gap is zero if the band is one curve that does not
-            decrease and the trial follows it. (d) If the trial creeps at a constant rate over a
-            time step in which its stress moves on a straight line, the gap at each instant of the
-            step is at most the straight line between the gaps at its ends, with and without
-            harm.""",
+            the gap of three dimensions, with and without harm. (c) The gap without harm is zero if
+            the band is one curve that does not decrease and the trial follows it. (d) Take a time
+            step in which the band and the harm do not change, the trial creeps at a constant rate,
+            and its stress changes linearly in time. The gap at each instant of the step is at most
+            the straight line between the gaps at its ends, with and without harm. So the
+            trapezoidal rule over such steps gives an upper bound on the integral of the gap.""",
         ),
         proof(
             '(a) For $y = lambda op("dev") x$ the terms are $hat(sigma) : y = hat(s) : y$, $x :',
             'hat(r) = op("dev") x : hat(r)$ and $x : y = norm(op("dev") x) norm(y)$. With',
             '$op("dev") x = p thin n$ and $y = norm(y) n$ for one direction $n$ of size 1 the',
-            "first two add up to $n : (norm(y) hat(s) + p hat(r))$, which is largest for $n$",
-            "along the sum (@fig:gap b). (d) For a fixed pair $(x, y)$ the bracket is linear in",
-            "$hat(sigma)$ when $hat(r)$ is constant, and a maximum of linear functions is convex.",
-        ),
-        text(
-            "By (d) the time steps cost no rigour: the trapezoidal rule over the steps of the",
-            "trial gives an upper bound on the integral of the gap.",
+            "first two add up to $n : (norm(y) hat(s) + p hat(r))$, which is largest for $n$ along",
+            "the sum (@fig:gap b). The sum has no trace, so this $n$ with the sizes $p$ and",
+            "$norm(y)$ is a pair of the band, and the value is reached. (b) Such an element takes",
+            "a part of the full tensors: its creep rate does the same work on its stress as the",
+            "full one does on the full stress, in which the other components are zero. So every",
+            "product in the gap is the same, and the harm is that of the full tensors. (c) For two",
+            "pairs of one curve $(x - x') : (y - y') >= 0$. With one stress this says that the",
+            "curve does not decrease, and for von Mises creep it follows as @eq:norton does. So",
+            "the bracket of @eq:gap is never positive, and it is zero for the pair of the trial",
+            "itself. (d) For a fixed pair $(x, y)$ the bracket is linear in $hat(sigma)$ when",
+            "$hat(r)$ is constant, and a maximum of linear functions is convex.",
         ),
         "### A good trial {#sec:recipe}",
         text(
@@ -212,14 +244,17 @@ def section(paper: Context) -> list:
             "as every trial gives a bound.",
         ),
         text(
-            "For one linear creep law this trial gives the exact displacement of any structure,",
-            "and for one bar the bound is exact for the whole band, for the strain and for the",
-            "damage. So the theorems cannot be improved in general (Appendix B).",
+            "For one linear creep law this trial gives the exact displacement of any structure.",
+            "For one bar under a steady stress and a band around a linear law the bound is exact",
+            "for the whole band, for the strain and for the damage, if $k$ is chosen well. So the",
+            "theorems cannot be improved in general (Appendix B).",
         ),
         text(
             "**With an existing finite element program.** The trial may also be an ordinary run of",
             "a commercial or free program: the middle of the band under the load $Q + k P$, or",
             "under $Q$ alone for damage. Only the gap has to be worked out from its output. This",
-            "bound is looser. We give both.",
+            "bound is looser. We give both. If the metal yields, the run must flow at the lowest",
+            "yield stress and harden as the metal does, and its plastic flow adds a term",
+            "(@sec:yield).",
         ),
     ]

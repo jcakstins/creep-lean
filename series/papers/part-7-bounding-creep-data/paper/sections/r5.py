@@ -81,8 +81,9 @@ def section(paper: Context) -> list:
             "one of the materials in the band. The wall is divided into 24 slices.",
         ),
         text(
-            f"*The wall that stays straight* has one displacement, and {n.name('two-runs')}",
-            "applies. The case with everything fast is the worst case, without any search. The",
+            "*The wall that stays straight* has one displacement, its tension does not change, and",
+            f"no part of it starts in compression. So by {n.name('two-runs-damage')} the case with",
+            "everything fast is the worst case for the damage, without any search. The",
             f"layer reaches a damage of {sig(straight['all fast'], 3)} after 30 000 hours at 200",
             "MPa.",
         ),
@@ -161,19 +162,27 @@ def section(paper: Context) -> list:
         steps(
             "Collect the creep data and state the band: its two curves, and where they were "
             "measured. Do not stretch it to stresses without tests (@sec:tubes).",
-            "Run the usual finite element model with the middle of the band. This run is the "
-            "trial.",
-            "Compute the gap of the trial at each integration point and time from its stresses and "
-            "creep rates, and add up. This gives a bound on the damage of each region of interest.",
-            "If the bound is below the limit, the component is safe for every material in the "
-            "band. If not, improve the trial with one backward run (@sec:recipe).",
+            "Run the usual finite element model with the middle of the band. This run is the trial "
+            "for the damage. (For a displacement it carries the small extra load $k P$ as well.) "
+            "If the metal yields, the run must flow at the *lowest* yield stress that is possible "
+            "and harden as the metal does.",
+            "Choose a number $k > 0$. Compute the gap with harm of the trial at each integration "
+            "point and time from its stresses and creep rates, and add up. If the metal yields, "
+            "add $zeta$ of @eq:plastic-cost for the plastic flow of the trial. Add the energy "
+            f"between the two starts ({n.name('yield')}), and divide by $k$. This gives a bound on "
+            "the damage of the region of interest.",
+            "If the bound is below the limit, so is the mean damage of that region in the model, "
+            "for every material in the band. If not, improve the trial with one backward run "
+            "(@sec:recipe).",
             "If the bound is still too high, look for the worst material. If a material that "
             "exists exceeds the limit, no better bound can help, and the band has to be narrowed "
             "by tests. If none does, improve the trial further.",
         ),
         text(
             "Steps 1 to 3 need no new finite element program. This has been done here with",
-            "CalculiX.",
+            "CalculiX, for metal that does not yield. A run whose stress passes the lowest yield",
+            "surface, because it does not yield, yields too late or hardens too much, is not a",
+            "trial for metal that yields. The gap alone can then give a number that is too low.",
         ),
         "### What it does not settle in R5",
         bullets(
@@ -182,8 +191,9 @@ def section(paper: Context) -> list:
             "limited by the band, so the lowest ductility over the possible stress states must be "
             "used. Part IV shows that at a free surface these states are fixed by the boundary, "
             "and there this costs little.",
-            f"**Fatigue.** {n.name('yield')} covers plastic strain in every cycle, and the creep "
-            "damage of every dwell. The fatigue damage of the cycles must be added as before.",
+            f"**Fatigue.** {n.name('yield')} covers plastic strain in every cycle, for metal that "
+            "hardens in proportion to it, and the creep damage of every dwell. The fatigue damage "
+            "of the cycles must be added as before.",
             "**Cracks.** Damage of one is taken as the start of a crack. The growth of the crack "
             "is the subject of Part VI.",
             "**The band of the layer.** Its lower edge is an assumption. It matters little: the "
@@ -199,8 +209,9 @@ def section(paper: Context) -> list:
         ),
         text(
             "*Any model may propose the trial.* The trial needs a history of creep strain without",
-            "a change of volume, and nothing else: its stresses follow from an elastic solution.",
-            "So it may come from a simplified method, a reduced model or a trained network like",
+            "a change of volume, and in metal that yields a plastic strain that keeps its stress",
+            "within the lowest yield surface. Its stresses follow from an elastic solution. So it",
+            "may come from a simplified method, a reduced model or a trained network like",
             "those of the thesis. If the proposal is poor, the gap is large and the bound is",
             "loose, but it is still a bound. The proof does not depend on how the trial was found.",
         ),

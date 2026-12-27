@@ -100,5 +100,18 @@ step(
     "that share goes from 1 to 0",
     sp.limit(share, w, 0) == 1 and sp.limit(share, w, sp.oo) == 0,
 )
+#    In between it is below 1: with (1 + w)^(1 / 4) = 1 + h every term of 1 - share is positive.
+h = sp.symbols("h", positive=True)
+rest = sp.fraction(sp.cancel(sp.powdenest((1 - share).subs(w, (1 + h) ** 4 - 1), force=True)))
+step(
+    "and is below 1 in between",
+    all(term > 0 for part in rest for term in sp.Poly(part, h).coeffs()),
+)
+#    The same bar with any exponent n = k + 1: at the start the share is 1.
+of_dwell = sp.log(creep.subs(t, w * whole / (power * A * start ** (power + 1))))
+step(
+    "for any exponent it is 1 at the start",
+    sp.simplify(sp.limit(sp.simplify(w * sp.diff(of_dwell, w)), w, 0)) == 1,
+)
 
 print("all steps hold")

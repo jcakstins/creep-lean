@@ -9,12 +9,14 @@ import figures
 import schematic
 import tables
 from facts import AT_CORNER, CREPT, FAR, facts, percent, span
+from pipe import REACH
 
 
 def section(paper: Context) -> list:
     results = paper.results
     f = facts(paper)
     corner, crept = f.converged[AT_CORNER], f.converged[CREPT]
+    near, longest = f.pipe_edges
     return [
         "## Finite element models {#sec:fe}",
         text(
@@ -30,7 +32,7 @@ def section(paper: Context) -> list:
         text(
             "The first model is a beam section of six equal fibres in tension with a little",
             "bending, with $n = 5$. The second is a plate with a hole, a quarter of it cut into",
-            "240 tetrahedra with four nodes, also with $n = 5$. @tbl:close gives the results. For",
+            f"{f.plate} with four nodes, also with $n = 5$. @tbl:close gives the results. For",
             "narrow scatter the bound is almost exact. For $F = 2$, where the fastest metal creeps",
             f"four times as fast as the slowest, it is at most {percent(max(f.close_excess))} %",
             "above a material that exists. At the least stressed face the fast run misses that",
@@ -73,8 +75,9 @@ def section(paper: Context) -> list:
             caption=(
                 "The mesh. (a) The quarter that is modelled, seen from inside, with the two cuts "
                 "in blue. The part goes on beyond them by symmetry. The elements have curved "
-                "faces. Their edges are about 4 mm long where the bores meet and at the rounded "
-                "corner outside, and up to 28 mm away from them. (b) The same mesh at the corner "
+                f"faces. Within {REACH:g} mm of the corner half of their edges are shorter than "
+                f"{near:.1f} mm; the longest of all is {longest:.0f} mm. (b) The same mesh at the "
+                "corner "
                 "of @fig:branch. The edge where the bores meet is sharp, by choice of the shape. "
                 "(c) The change of the strains at the corner with the size $h$ of the elements, "
                 "over their size in the study, and the value for $h -> 0$ by Richardson's "

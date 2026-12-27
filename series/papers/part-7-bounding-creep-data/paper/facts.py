@@ -7,11 +7,14 @@ import tomllib
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from functools import cached_property
+from importlib.resources import files
+from itertools import combinations
 from pathlib import Path
 
 import numpy as np
 from paperkit import Context, sig
 
+from part7.calculix import Model
 from part7.carburised import (
     BULK_DUCTILITY,
     EXPONENT,
@@ -21,6 +24,7 @@ from part7.carburised import (
     amplification,
 )
 from part7.tube_tests import N155_THICK
+from pipe import CORNER, REACH
 
 AT_CORNER, FAR = "hoop strain at the corner", "hoop strain far from the branch"
 CREPT = "accumulated creep strain at the corner"
@@ -123,7 +127,24 @@ class Facts:
         )
         return row["worst material found"] / row["fast run"]
 
+    @property
+    def plate(self) -> str:
+        """The elements of the plate with a hole: "240 tetrahedra"."""
+        (name,) = (name for name in self.results["one run"] if name.startswith("plate"))
+        return name.split(", ")[1]
+
     # the pipe with a branch
+
+    @cached_property
+    def pipe_edges(self) -> tuple[float, float]:
+        """The edges of its elements in mm: half of those near the corner are shorter than the
+        first number, and none in the part is longer than the second."""
+        solid = Model.read(files("part7") / "pipe.inp").solid
+        ends = np.concatenate([solid.cells[:, pair] for pair in combinations(range(4), 2)])
+        ends = solid.nodes[np.unique(np.sort(ends, axis=1), axis=0)]
+        length = np.linalg.norm(ends[:, 0] - ends[:, 1], axis=1)
+        near = np.linalg.norm(ends.mean(axis=1) - CORNER, axis=1) < REACH
+        return float(np.median(length[near])), float(length.max())
 
     @property
     def pipe(self) -> dict:
@@ -412,6 +433,15 @@ class Facts:
     @property
     def tube_meshes(self) -> list[dict]:
         return self.tube_runs["meshes"]
+
+    @property
+    def time_step_change(self) -> str:
+        """By how much finer time steps change the damage of a region of the boiler tube at the
+        most, in %, rounded up to one digit."""
+        usual, *finer = self.tube_runs["steps"].values()
+        most = max(abs(row[site] / usual[site] - 1) for row in finer for site in usual)
+        unit = 10 ** np.floor(np.log10(100 * most))
+        return f"{np.ceil(100 * most / unit) * unit:g}"
 
     # published tests
 

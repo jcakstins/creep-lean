@@ -11,6 +11,7 @@ import itertools
 import json
 from concurrent.futures import Executor, ProcessPoolExecutor
 from dataclasses import asdict, replace
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -30,9 +31,13 @@ from part7.carburised import (
 )
 from part7.carburised_bars import published_bars
 from part7.held_bar import (
+    MODULUS,
     Relaxation,
+    fit_parts,
+    histories,
     limits,
     relaxations,
+    relaxed,
     steel_band,
     steel_delayed,
 )
@@ -62,6 +67,7 @@ STRUCTURES = {
 }
 DEPTH = np.linspace(-1, 1, 6)
 SHARE = np.full(6, 1 / 6)
+PLATE = plate_with_hole(8, 5)
 
 
 def nominal(structure: Structure) -> np.ndarray:
@@ -196,7 +202,7 @@ def section_row(factor: float, what: str) -> dict:
 
 
 def plate_row(factor: float, what: str) -> dict:
-    solid, unit = plate_with_hole(8, 5)
+    solid, unit = PLATE
     question = {
         "stretch of the loaded edge": {"direction": unit},
         "hoop strain at the hole": {"direction": hoop_strain(solid)},
@@ -221,7 +227,7 @@ def one_run(pool: Executor) -> dict:
     )
     return {
         "section of six fibres": [row.result() for row in on_faces],
-        "plate with a hole, 240 tetrahedra": [row.result() for row in in_plate],
+        f"plate with a hole, {len(PLATE[0].cells)} tetrahedra": [row.result() for row in in_plate],
     }
 
 
@@ -497,7 +503,7 @@ SHOWN = ("relaxation 270 R3", "relaxation 270 R7", "relaxation 300 R3", "relaxat
 
 def relaxation_tests() -> dict:
     """The measured stress of two bars of steel, held at a fixed length 15 times, against the limits
-    that creep tests of other bars give (L1 to L3)."""
+    that creep tests of other bars give (L1 to L4)."""
     band, rows = steel_band(), []
     runs = relaxations(270) + relaxations(300)
     delayed = {
@@ -528,6 +534,20 @@ def relaxation_tests() -> dict:
                 "mean error of the middle": np.abs(middle - run.stress)[1:].mean(),
             }
         rows.append(row)
+    # The bars have a past. A steel with the mean delayed strain goes through it, and then creeps on
+    # the edges of the band.
+    parts, growing, beyond = fit_parts(delayed["mean delayed strain"]), 0, np.zeros(2)
+    for same_bar in (relaxations(270), relaxations(300)):
+        states = histories(same_bar, parts)
+        pairs = itertools.pairwise(same_bar)
+        for (before, run), (reload, begun) in zip(pairs, states[1:], strict=True):
+            reach = run.crept + 100 * run.stress[0] / MODULUS
+            lacks = parts.gain * before.stress[-1] - reload
+            growing += bool(np.any(lacks > 0.1 * 100 / MODULUS))  # by more than 0.1 MPa
+            low, _, high = limits(run, band, delayed["largest delayed strain"])
+            fast = relaxed(run, partial(band.fast, reach=reach), parts, begun)
+            slow = relaxed(run, partial(band.slow, start=run.crept), parts, begun)
+            beyond = np.maximum(beyond, [np.max(low - fast), np.max(slow - high)])
     # would the comparison notice a wrong band?
     reloaded = [run for run in runs if run.reload]
     strain, checks = delayed["largest delayed strain"], {}
@@ -549,6 +569,10 @@ def relaxation_tests() -> dict:
         "factor of the band": band.factor,
         "runs": rows,
         "reloaded runs": checks,
+        "a steel with the past of the bars": {
+            "runs with a part still growing at the reload": growing,
+            "furthest beyond the limits, fast and slow edge": beyond,
+        },
         "shown": [
             {
                 "run": run.name,

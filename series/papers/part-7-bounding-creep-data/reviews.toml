@@ -1,0 +1,232 @@
+# Who compared each numbered result with its Lean statements, and how. docs/verification.md says how
+# a review is done; tools/reviews.py explains the entries and checks them.
+
+[[review]]
+result = "mesh"
+verdict = "holds"
+tried = "180 bodies of tensors in one, two and three dimensions, with E over twelve decades and Poisson's ratio up to 1e-6 from both ends of its range: symmetry, the least energy, balance and fit for any load, creep strain and given strain. 180 bodies with one stress at each point, some with points that nothing strains: the matrix form, R R = R and the symmetry. A wrong weight in the symmetry makes the test fail."
+compared = "The two conditions on nu are K1, the supports are hB and hY of K2 and I3, and the matrix form with both properties of R is I1. Positive integration weights and moduli are in the text before the statement. That R depends on the elastic stiffness alone is its definition. Lean gives existence of the answer in K2; that there is one only is not claimed in print. The README now says that a solid has six entries at each point, each with one modulus: right by hand, for Hooke's law."
+unchecked = "Elastic laws other than Hooke's. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "16173a714622e27b"
+
+[[review]]
+result = "history"
+verdict = "holds"
+tried = "16 bodies in two and three dimensions under loads and given strains with kinks, half with Norton creep and half with another law that does not fall with stress. A history exists up to the end, two methods of integration find the same one, and the energy of the difference of two histories from different starts never grows. A law in which more stress can mean less creep makes the test fail. By hand: the rate -x^2 in a bar held at a fixed length gives the stress 1 / (1 - t), so the condition is needed."
+compared = "The load and the given strain without jumps are hQ and hm, the continuous rate is hf, and the one constant for each bounded set of stresses and times, now printed, is hlip of R1. R2 is the uniqueness and needs only the condition on more stress. R3 is Norton creep in three dimensions; the print does not name a dimension, and the deviator is that of three dimensions. The title now says 'a load that does not jump'. Both printed proofs were followed and are right."
+unchecked = "Loads that jump, rates that depend on the past and metal that yields, for which the text says that a history is taken for granted. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "81b6244e329d31d6"
+
+[[review]]
+result = "two-runs"
+verdict = "holds"
+tried = "60 sets of structures with one displacement, some points with b = 0, bands of bent curves that change in time and need not be zero at zero stress, loads and given strains that jump and reverse, three materials without a law in each. One body of 150 points. Four bodies of 120 cells between 1e-4 and 1 whose strain and creep rates grow as x^(-1/3), so that mu has no common limit and phi b E mu still has a finite integral. Creep strain and displacement stay inside at every step. Curves that fall with stress, b of both signs, or, for the last bodies, two runs in a band that is 3 % narrower on each side make a test fail."
+compared = "R_ij >= 0 is A1 and A2, one displacement is B1 and B2, the stress limits in the text are B3, the continuous body is G1 and G2. The new condition on mu is hML, hMH and hMi of G2. G2 also asks for a finite integral of phi b^2 E: harmless, since without it the body has no stiffness K. A1 and A2 need numbers v_i > 0, which the printed proof gives; the general case is D3, listed under 'exactly'. B3 is in Lean for one displacement only; by hand it holds for all R_ij >= 0. The text says 'not all zero' for b, and a group with b_i = 0 is one point without strain: harmless. The new printed proofs, for the displacement and for a continuous body, were followed and are right."
+unchecked = "A true continuous body: only cells were computed. Euler steps short enough to keep the order of two runs were used, so the test is of the steps and not of the exact histories. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "a2597e6074fabfed"
+
+[[review]]
+result = "two-runs-damage"
+verdict = "holds"
+tried = "40 structures under a steady load and steady given strains, with stresses that are zero or positive at the start, points with b = 0 and a ductility that varies above its least value; 40 sets of structures under loads that jump and reverse, for the points that never creep back. Six tubes and six shafts with the full tensors at 12 radii: the damage from sqrt(2/3) times the size of the tensor stays between the limits of the two runs with one equivalent stress, and the creep strains agree to 1e-9. Without the scaling to the equivalent stress and strain, without the factor, with compression at the start or with a given strain that changes, a test fails."
+compared = "Steady load and given strains, curves that are zero at zero stress and no negative stress at the start are B5 and B6. The lower limit and the last sentence are B4, which no longer asks that the fast run never creeps back, so the print and Lean agree. The equivalent creep strain is now named; in Lean the damage rate is |q| / delta, which is the same. The proof now counts the points at zero stress whose stress falls, and is right."
+unchecked = "A tube that is not incompressible. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "47436733b1b2b1bd"
+
+[[review]]
+result = "exactly"
+verdict = "holds"
+tried = "270 structures with up to 7 points and up to three displacements, with every choice of directions: one with R_ij >= 0 exists if and only if the strains are a set of lines on separate points, which 211 of them are. For 143 structures with a negative entry a load, a band and a material that the slow run does not bound were found. A weaker condition on R, a weaker test of the groups or the largest entry in place of the least makes the test fail."
+compared = "The first sentence is D3, and I2 for a finite element model; the second is D4, with C1 for the form of the groups. 'Every load and every given strain' is the free elastic stress a(t) of TwoRunsBound: any a(t) is made by given strains. A point that no strain reaches is a group with b_i = 0. Both halves of the printed proof were followed and are right."
+unchecked = "Solids with several stresses at a point, for which the text says that there is no such test. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "a86e9e5a0774fc63"
+
+[[review]]
+result = "slower"
+verdict = "holds"
+tried = "80 structures with a negative entry in the chosen directions, six creep laws, factors up to 11 and constant loads that pull point j: the slower material is ahead at i at three instants after loading. 60 sections with fibres at three to six depths, some of them twice, for every choice of directions. With the two materials exchanged the test fails."
+compared = "The law is hf, hf1 and hf0 of D2, the factor is rho > 1 and the constant load that pulls j is ha. D2 has one law in fixed axes and the print has it in the chosen directions: the axes can be turned, so they are the same. D1 is the step of the proof. The section is E1 with depths from the centroid of the stiffness, which is a choice of origin. The printed proof is right."
+unchecked = "How long 'some time after loading' is. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "0d08918d4643848a"
+
+[[review]]
+result = "fibres"
+verdict = "holds"
+tried = "40 pairs of k from 0 to 1 and n from 0.3 to 10, followed in time until the stresses stand still, against (1 + x)^n; linear creep for 20 values of k at 200 instants, with the limit 6 / (5 + k). By hand 9 % for k = 1/2 and 20 % for k = 0 in linear creep; 10 % for n = 10 and k = 1/2. A wrong x makes the test fail."
+compared = "Linear creep with its way in time is E2, and the steady state of any power is E3, with the depths in the other order: harmless. E3 says that x solves the equations of the steady state; that no other x does follows from the printed algebra. The derivation in Appendix B is right."
+unchecked = "That the stresses tend to the steady state for n other than 1 was computed and is not proved; the statement does not claim it. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "f6f9f6e0b934ecac"
+
+[[review]]
+result = "one-run"
+verdict = "holds"
+tried = "40 bodies of bars and solids with a band around a linear law, whose gap has a closed form, loads and given strains that jump and reverse, a trial with any creep rates and any creep strain at the start, k over two decades, three materials without a law in each and both signs of P. For one linear law the trial of the backward run gives the displacement itself within about 0.2 %, so no term can be too large. Without k f, without the energy of the residual stress, without the last sum or with a gap that is 3 % too small the test fails."
+compared = "The loads Q + k P and Q, k > 0, the elastic answer to P, the residual stress and the gap as any number that is large enough are the hypotheses of J1. That the trial has the moduli and the given strains of the component stands in the text on the gap and not in the statement: harmless. The lower bound is the same with -P. All four steps of the printed proof were followed and are right. The table for R5 now says that the trial for a displacement carries k P as well."
+unchecked = "Bands that are not around a linear law, whose gap is another result. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "d6e6030c481f7336"
+
+[[review]]
+result = "any-element"
+verdict = "holds"
+tried = "900 cases drawn backwards in 1, 2 and 3 dimensions: two distorted elements or matrices Y that come from no mesh, Hooke's law with Poisson's ratio over almost the whole range, loads and given strains that jump and reverse, a trial that starts with creep strain, bands of one to three pairs, k over six decades. With one pair in the band the bound misses the truth by the energy that is left at the end, to 1e-8, for the displacement and for the damage. So no term is wrong or missing."
+compared = "Positive weights are hφ, supports that hold are hY, Hooke's law is hE, hν and hd. That sigma_P, rho and f >= 0 exist is the first part of K5 and K9. In Lean the number of dimensions is free and tensors need not be symmetric: harmless. The introduction and the README now name the positive weights. The printed proof is right."
+unchecked = "Elements with a negative integration weight, which are excluded. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "6b24a7b2ddf44b03"
+
+[[review]]
+result = "damage"
+verdict = "holds"
+tried = "The 450 of the cases above whose trial carries the load itself, with a harm of either sign that depends on stress and creep rate, or grows with the size of the rate, its power or its part in one direction. With one pair in the band the difference of the two sides is the energy at the end over k, to 1e-8. The second formula, for a displacement as harm, is an equality in every case."
+compared = "The bound is J4 and the displacement is J8. In Lean the gap may be any larger number and the harm may depend on time: harmless, and the first is printed below eq:gap. That the residual stress rho exists is a hypothesis in J4, and K9 proves it for every model. That gap and harm have an integral is printed in the setting. Each step of the printed proof was followed and is right."
+unchecked = "Whether the largest value in the gap is finite: if not, the bound says nothing and is still true. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "e7759cae3f1bccb8"
+
+[[review]]
+result = "exhaustion"
+verdict = "holds"
+tried = "60 solids with full tensors, 120 models with one stress at each point and 120 plates in plane stress, drawn backwards: von Mises bands of width 1 to 21 that jump in time, true rates at the edges and inside, ductilities that jump and touch their least value, k over four decades. The closest bounds are within 10 % of the truth. For one stress the factor root of 2/3 on the harm breaks the test, so the new sentence on |y| is needed and right. In plane stress the truth and the harm count the strain through the thickness; the test fails if the trial leaves it out."
+compared = "The harm is that of M1 with its free factor s, which is root of 2/3 for tensors and 1 for one stress. The setting now says the same, and that the tensor is the whole one, with what an element leaves out. That a point with one stress has the same rate as the full tensor of a bar that keeps its volume was checked by numbers. The weights need not be those of a mean, as printed. The printed proof is right."
+unchecked = "A shaft and a tube, whose one stress is scaled first, were checked by hand only. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "106cc66578adba80"
+
+[[review]]
+result = "gap"
+verdict = "holds"
+tried = "(a) 300 bands of two curves that need not rise, at 301 sizes, against pairs in 21 directions with any mean stress: none passes the search over two numbers and the pair along the sum reaches it, with and without a harm of p and y. (b) 40 stresses of a bar, a plate or a shell in each case, with the strain that the element leaves out, with and without a harm of the full tensors, and the 120 plates of the entry above. (c) 300 curves with steps, flat parts or smooth, for one stress and for tensors. (d) 300 bands of any pairs, 200 instants in each step. By hand: with a stress that goes as the root of time the integral is 0.667 and the trapezoid 0.5, so 'linearly in time' is needed, and is now printed."
+compared = "0 <= g <= h and h(0) = 0, which K3 and K6 need at the stress zero, are now in the setting, and so is the trial without a change of volume. (b) with harm is K4a, new: the harm of the element may be no more than that of the full tensors, and the proof says that it is the same. (d) is J3 and J5, with the trapezoid in J7, and needs a band, a harm and a creep rate that do not change in the step, as printed. The printed proofs of all four parts are right."
+unchecked = "The search on a grid in the code of the study, and the rounding of its result. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "eb8b46bc38174d52"
+
+[[review]]
+result = "weak-form"
+verdict = "holds"
+tried = "26 pairs of blocks in 1 to 4 dimensions, with stresses and displacements that are continuous up to the faces and have no derivative on some of them. In the second block every stress but the traction on the shared face is another one, and the slope of v jumps. Both sides agree to rounding, for one block and for two."
+compared = "One block is N1 and two are N5. 'The same traction for one normal of the shared face' is the hypothesis of N5 and replaces a wording that could be read with two normals. Integrals of the two works are hypotheses in Lean and are printed. The printed proof and the components in Appendix B are right."
+unchecked = "Bodies of another shape, for which the text cites the divergence theorem and Lean has nothing. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "8cdfb09d64ebe716"
+
+[[review]]
+result = "body"
+verdict = "holds"
+tried = "120 spheres of two layers without a mesh, with stresses that may grow without limit at the face between the layers and have a finite energy, loads that jump, any strains at the start of the trial and harm of both signs, 60 for a displacement and 60 for a harm. The band is the pair of the truth alone, so each bound must miss the truth by exactly the energy that is left, and it does to 1e-8. By hand, for the new sentence on one point: a unit force at a point must pass through every sphere around it, so its energy outside the radius e is at least a constant over e and has no limit. Spread over a small ball the force has a bounded density and its energy is finite."
+compared = "Finite energy is the space L2 of N2 and N3, the rate in the mean square is IsRun.rate, and a compliance between two positive numbers is in Body. sigma_P of finite energy is the type of sigma_P in N2 and N7, and is now printed. N7, new, is the second half of the theorem on damage for a body, so the statement is covered. Lean asks that the gap has an integral over body and time, which the setting prints. The printed proof is right."
+unchecked = "Bodies of other shapes by numbers. That a unit load on a small region has a stress of finite energy is known elasticity and not in Lean. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "f6052015ce964532"
+
+[[review]]
+result = "weak-damage"
+verdict = "holds"
+tried = "120 spheres of two layers without a mesh, with a weight that is zero in places, ductilities at and above the least one, a residual stress at the start and bands of one to three pairs. With one pair and the least ductility the bound misses the truth by the energy left over k, to 1e-8. Without the energy at the start the test fails. Two fields of damage that differ where there is volume are told apart by the weight of the region where one is greater."
+compared = "The bound is N4 and the last sentence is N6. The conditions of the body and the load of the trial are now printed at the start of the statement. N6 needs two fields that have an integral: harmless, since a damage of finite weak form has one. The change of the order of the integrals in the printed proof is right, because nothing in them is negative."
+unchecked = "The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "93f539f961fb859b"
+
+[[review]]
+result = "yield"
+verdict = "holds"
+tried = "20 finite element models and 20 spheres without a mesh, with full tensors, solved in time: metal that hardens or not and flows with a yield value that changes in time, loads that jump while the plastic strain does not, trials that flow in any direction, any plastic and creep strains at both starts, displacement and damage. In 16 of them nothing is lost but the energy at the end, and the bound is met to 1e-4. The test fails with an R_max that is 1 % smaller, without the hardening energy at the start, with the other sign of Delta_0 or of the work of the flow, or if the metal flows against its stress. By hand: one bar whose trial strain jumps from 0 to -1 has the bound 0 against the truth 1, so the new condition on continuous plastic strains is needed."
+compared = "Continuous plastic strains with a rate from the right are IsPlasticFlow and IsMetalRun, for the trial hcont' and hrate', and are now printed with what they mean for the load. The rest is P4 and P6 to P9: H known, bounded and steady, R in time between R_min and R_max, the effective stress of the trial within R_min. In a body the plastic rate is taken in the mean square, as the creep rate is: covered by 'the conditions of' the theorem for the body. In Lean R_min and R_max may change with place and time: harmless. Points with one stress are covered, because the operator D of FlowsAt may be the identity. The printed proof is right."
+unchecked = "Plane stress and shells that yield, which the limits now leave open. A yield value that falls at once: it makes the plastic strain jump and is excluded. The trials of the study. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "9e817cdd8eea904f"
+
+[[review]]
+result = "steady"
+verdict = "holds"
+tried = "200 structures of one to four points, with one stress or full tensors, that creep in a band of power laws, yield and harden in backward Euler steps, from any start stress and plastic strain, against any balanced stress within the first yield surface and 60 values of k. The harm is damage or the work of the stress. The largest harm is above 0.95 of the bound, and without W or H_0 the tests fail. They were run again after the repair, with the author's."
+compared = "Q5 (model, any harm) and Q6 (body, damage): balanced s is hσ₀, the yield condition is hbelow at every instant, the steady band is N without time, H >= 0 is hH, and the gap at the creep rate zero is hΦ. Lean integrates the harm from 0 on, so 'the damage that it gains from the time 0 on' and D_w(T) - D_w(0) are now right. The proof and the README sentence have the same conditions."
+unchecked = "A body without a mesh was not computed, only models with points. That the integrals exist, which Lean asks for, is not printed at this place. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "68c24235d07e097e"
+
+[[review]]
+result = "locked-in"
+verdict = "holds"
+tried = "100 structures without load that start from a locked-in stress and a hardened state, half of them with creep that is any linear function of the stress and may do work on the metal, for (a), at every time. 80 with creep along the deviator, a random region and 200 values of S, for (b). By hand, two bars under a load: the part of the stress that no load balances grows from 0.2 to 9/11, so the condition is needed. The tests were run again after the repair."
+compared = "(a) is Q2 and Q7, (b) is Q3 and Q8: no load, steady given strains, the start energy with that of hardening, h(S) >= 0, h not decreasing, and a region of positive and finite volume. The new proof of (a), by a trial without stress that neither creeps nor flows, is right: the given strains are steady, so such a trial is allowed, and eq:plastic-energy then has only the two terms named. The abstract, the introduction, the README and the wall with a layer now say that the body carries no load, and the loaded wall is argued by the energy of a difference, which is right for one law in which more stress never means less creep."
+unchecked = "A body without a mesh was not computed. The remark that a small region can creep many times sigma_0 / E was not computed. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "6aa89011352dd9f5"
+
+[[review]]
+result = "faster"
+verdict = "holds"
+tried = "16 structures with yield and hardening under steady loads: the run of the second metal, solved with other time steps, against the run of the first read at lambda t, for lambda from 0.2 to 5. With lambda^1.05 the test fails. The tests were run again after the repair."
+compared = "The history read at lambda t is Q4 and Q9, with steady load, given strains and yield value. The uniqueness is R4, with a creep law in which more stress never means less creep and H >= 0. The strains are equal where H > 0, as printed. The new title says 'factor on the creep rate', and the sentence on the sensitivity now asks for a ductility that does not depend on the creep rate. The README now gives the conditions of Q9 and that of R4."
+unchecked = "That a history exists for metal that yields: the paper lists this as an assumption. The numbers of the dwell and of the relaxation tests next to the result are not part of it. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "23d66a5548f36b06"
+
+[[review]]
+result = "tube"
+verdict = "holds"
+tried = "25 tubes with b/a from 1.05 to 5, solved from the three normal stresses, no change of volume and equilibrium, under pressures that jump, fall and reverse, with materials anywhere between two curves that need not be power laws, and 40 steady tubes with exponents from 0.3 to 20 against the formula for the bore stress. A pressure that falls to zero makes the hoop stress lower than the radial stress; with the faster metal there in the fast run the bound fails (1.221 against 1.048), with the curves taken with their sign it holds (1.247)."
+compared = "One modulus, no axial and no thermal strain, no change of volume and creep along the deviator are IsTube and H3; the shape of the strain is H1, the pressure H2, the equivalent stress and the curves H4, the two runs H5 with bounded creep rates and the same start, the bore stress H6, the pull of closed ends H7. The first two conditions and the sign of the curves are now printed. The factor sqrt(3)/2 and the exponent 2/n agree."
+unchecked = "H6 also asks for a positive pressure and one A at all radii, which the words 'for the rate A sigma^n' carry. The tables of the NASA reports were not compared with the scans. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "2a9f5709e87a2aa0"
+
+[[review]]
+result = "life"
+verdict = "holds"
+tried = "2000 pairs of mechanisms, each with a strain history between two others, which may rise and fall, and with drawn limits: the first time at which each limit is reached was found by search and compared with (a) and (b). With the limits in the wrong order the test fails. The tests were run again after the repair."
+compared = "(a) is F1, (b) is F2 for two mechanisms, each with its own two runs, (c) is F3. 'Has reached by the time t' is ReachedBy, so a strain that falls again has still reached its limit, as in the text. The list of assumptions in (c) is text and not Lean; it now names the elastic moduli and the start, in the statement, the README and the paragraph on the open points."
+unchecked = "An error of the measurement itself is not in the list of (c). The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "c25128c961753dfe"
+
+[[review]]
+result = "layer"
+verdict = "holds"
+tried = "(a) and (c) against 400 walls in steady creep solved by quadrature and root finding, for n from 0.3 to 12 and more and layers that creep faster or more slowly, for (c) with phi halved towards zero. (b) by linear programming in 60 walls of 100 slices: the least that the highest stress of the metal can be, over all balanced stresses with the layer not in compression, which comes close to the printed value. With 2.02 for 2 in (c) or 1.001 times the value in (b) the test fails."
+compared = "(a) is O1, (b) is O2 with the force 1 and the moment 1/2, (c) is O3 and O4 with a creep rate linear in the depth and coefficients that are smooth in phi. The statement now separates the wall that is held straight from the one that is free to bend. The mean over the farthest sixth, 3/2 n (m - 1) phi, was checked by hand. 'The third of the wall farthest from the layer creeps more, the rest less' is right to the first order in phi. The abstract, the introduction and the README now name the flat wall, the tension and the steady creep, and the 10 % are said of the mean over the farthest sixth."
+unchecked = "m, s and n are defined just above the statement. The runs of the boiler tube were not repeated. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "da0bca67fc4f727b"
+
+[[review]]
+result = "held"
+verdict = "holds"
+tried = "400 bars in backward Euler steps, for which both limits hold as in time: a stress of either sign, a higher stress before, curves that harden and need not be zero at zero, creep anywhere between them, a limit of the delayed strain and a j that rise and fall, and a delayed strain down to -j (sigma_m - sigma). None leaves the limits. Some come within 5 % of the way to the upper limit and within 1e-8 of the lower one. 60 bars solved in time without strain that comes back. 300 sums of one to three parts after a drawn past, with and without a rest. The tests fail with sigma_0 for sigma_m, without the division by 1 + E j, with 3 % less j, with 2 % less of the limit in the fast run, without it in the slow run, and without the rest. A steel with the slowest creep of the band and the history of the test bars, which passed the old upper limit by up to 5 MPa, stays below the new one in all 13 runs after a reload."
+compared = "The lower limit is L1 with both conditions on the delayed strain and its rate, the upper one L2 with hback and a j that may change in time, what is added L3 with q >= 0 for 'no part still growing', what comes back L4. Lean does not ask for sigma_m >= sigma_0: harmless. L4 asks that each part starts at or below J_k sigma_m, so the highest stress counts the state without load for a bar that began there. The printed proof is right. The study was read and its numbers were computed again: 10 of 13 runs with a part still growing, and at most 0.002 MPa below the lower limit, also when the limits use the bar's own delayed strain. For the bars that were held before the fixing, what is taken off follows from the limit on the rate, as now printed. The text, the README and the code say that a first loading is not covered, and that the factor of 1.4 to 3.8 leaves the delayed strain out."
+unchecked = "That the delayed strain of this steel is a sum of such parts in proportion to the stress, and that it stays constant after 40 hours, are assumptions about the metal. For a first loading the limits are not proved: a steel on the slow edge of the band passed the upper one by 0.7 MPa in a calculation. The published tables were not compared with their source. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "b348da9df4005342"

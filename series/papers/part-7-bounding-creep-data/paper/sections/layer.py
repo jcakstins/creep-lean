@@ -21,8 +21,18 @@ from facts import (
     span,
     thousands,
 )
-from part7.carburised import EXPONENT, LAYER, LAYER_SLOWER, amplification
-from tube import DEPTHS, SITES, area_share
+from part7.carburised import (
+    BULK_MODULUS,
+    EXPANSION,
+    EXPONENT,
+    LAYER,
+    LAYER_MODULUS,
+    LAYER_SLOWER,
+    POISSON,
+    amplification,
+    temperature_difference,
+)
+from tube import DEPTHS, FINER, SITES, area_share
 
 DWELL_STARTS = "stress of the layer at the start of the first and the last dwell"
 
@@ -56,6 +66,8 @@ def section(paper: Context) -> list:
     late = {name: f.share_row(0.05, BENDS, 3e5, name) for name in ("modulus only", "all")}
     hollow, solid, thin = f.bar_groups
     matters = f.shares_that_matter
+    usual_layer = amplification(LAYER_SLOWER)
+    stronger_layers = [bar["amplification of the layer"] / usual_layer for bar in solid]
     slow = f.results["carburised wall"]["slow layers over fast metal, far face"]
     stronger = 1 + thin["amplification of the layer"] / thin["exponent"]
     needed = stronger / (1 + thin["share"] * (stronger - 1))
@@ -97,39 +109,49 @@ def section(paper: Context) -> list:
         ),
         n.statement(
             "layer",
-            """In steady creep under a tension, compared with the wall of metal alone: (a) A wall
-            that *stays straight* creeps at the rate $(1 + phi (m - 1))^(-n)$. (b) In a wall that
-            is *free to bend*, some metal carries at least $1 - (phi \\/ (1 - phi))^2$ times the
-            mean stress, whatever layer and metal are and however they creep, as long as the layer
-            is in tension. (c) If the layer is thin, the far face of that wall creeps faster by the
-            share $2 n (m - 1) phi$, and the layer more slowly by $4 n (m - 1) phi$, up to terms
-            of the order $phi^2$.""",
+            """The wall carries a mean tension, and the layer on one face takes the share $phi < 1$
+            of its thickness. (a) A wall that is *held straight* creeps in steady creep with tension
+            in layer and metal at $(1 + phi (m - 1))^(-n)$ times the rate of the metal alone, for
+            every $n > 0$. (b) In a wall that is *free to bend*, so that no moment acts, some metal
+            carries at least $1 - (phi \\/ (1 - phi))^2$ times the mean stress, whatever layer and
+            metal are and however they creep, as long as the layer is nowhere in compression. (c)
+            Let layer and metal follow the two power laws again, and let the wall that is free to
+            bend stay plane and be in steady creep at rates that change smoothly with $phi$. To the
+            first order in $phi$ its far face creeps faster than the metal alone by the share $2 n
+            (m - 1) phi$, and the face of the layer more slowly by $4 n (m - 1) phi$.""",
         ),
         proof(
-            "(a) Equal rates make the stress of the layer $m$ times that of the metal, and the two",
-            "balance the mean stress. (b) Take moments about the line where the layer ends. The",
-            "tension acts at the arm $1\\/2 - phi$ of the thickness and the layer pulls on the",
-            "other side, so the metal alone must carry at least that moment, on arms from 0 to",
-            "$1 - phi$.",
+            "(a) Equal rates make the stress of the layer $m$ times that $x$ of the metal, and the",
+            "two balance the mean stress, so $x = 1 \\/ (1 + phi (m - 1))$ of it. The rate is",
+            "$x^n$. (b) Take moments about the line where the layer ends. The tension acts at the",
+            "arm $1\\/2 - phi$ of the thickness. The layer pulls on the other side or not at all,",
+            "so the metal alone must carry at least that moment, on arms from 0 to $1 - phi$. If",
+            "its stress is nowhere above $S$, the moment is at most $S (1 - phi)^2 \\/ 2$. So $S",
+            ">= (1 - 2 phi) \\/ (1 - phi)^2 = 1 - (phi \\/ (1 - phi))^2$.",
             end=False,
         ),
         closing(
             "(c) The creep rate is linear in the depth. Force and moment balance fix its two",
             "coefficients, and their derivative with respect to $phi$ at $phi = 0$ gives the two",
-            "numbers.",
+            "numbers (Appendix B).",
         ),
         text(
             "Part (b) is the surprise. A hard layer protects a wall that is held straight. *No*",
-            "layer protects a wall that can bend: a layer of 10 % lowers the highest stress in the",
-            "metal by 1.2 % at the very most. In fact it raises it, by (c).",
+            "layer in tension protects a wall that can bend: a layer of 10 % lowers the highest",
+            f"stress in the metal by {sig(100 * (0.1 / 0.9) ** 2, 2)} % at the very most. A thin",
+            "layer that creeps more slowly than the metal in fact raises it, by (c). It does so in",
+            "the third of the wall farthest from the layer. The rest of the metal creeps more",
+            "slowly than without a layer, as the creep rate falls in a straight line from the far",
+            "face to the layer.",
         ),
         text(
-            "All of the creep data enters through one number, $n (m - 1)$. It is at least $ln s$",
-            "and close to it for a large $n$, so the exponent hardly matters. Here it is",
-            f"{sig(amplification(LAYER_SLOWER), 2)}. For the layer to change the metal by 10 %, it",
-            "must take about $0.1 \\/ (n (m - 1))$ of the area if the wall stays straight, or",
-            f"{100 * 0.1 / amplification(LAYER_SLOWER):.1f} %, and two thirds of that,",
-            f"{100 * 0.1 / 1.5 / amplification(LAYER_SLOWER):.1f} %, if it can bend.",
+            "All of the creep data enters through one number, $n (m - 1)$. For a layer that creeps",
+            "more slowly it is at least $ln s$, and close to it for a large $n$, so the exponent",
+            f"hardly matters. Here it is {sig(usual_layer, 2)}. For the layer to change the metal",
+            "by 10 %, it must take about $0.1 \\/ (n (m - 1))$ of the area if the wall stays",
+            f"straight, or {100 * 0.1 / usual_layer:.1f} %. If it can bend, two thirds of that,",
+            f"{100 * 0.1 / 1.5 / usual_layer:.1f} %, change the mean over the farthest sixth of",
+            "the wall by 10 % (Appendix B).",
         ),
         tb.figure(
             figures.by_share(f),
@@ -145,22 +167,25 @@ def section(paper: Context) -> list:
             label="fig:share",
         ),
         text(
-            "@fig:share compares the rule with runs in time, with all four changes. *The metal*",
-            f"creeps 10 % more than without a layer from a share of {percent(metal[BENDS])} % on",
-            f"if the wall can bend, and 10 % less from {percent(metal[STRAIGHT])} % on if it stays",
-            "straight. *The layer* is another matter. At one creep strain it takes",
-            f"{sig(BRITTLER, 2)} times the damage of the metal, since it breaks at a smaller",
-            "strain. There is no share below which this vanishes. Only its slower creep works",
-            "against it, and only a thick layer creeps slowly enough: it has less damage than",
+            "@fig:share compares the rule with runs in time, with all four changes. *The metal* in",
+            "the sixth of the wall farthest from the layer creeps 10 % more than without a layer",
+            f"from a share of {percent(metal[BENDS])} % on if the wall can bend. It creeps 10 %",
+            f"less from {percent(metal[STRAIGHT])} % on if the wall stays straight.",
+            "*The layer* is another matter.",
+            f"At one creep strain it takes {sig(BRITTLER, 2)} times the damage of the metal, since",
+            "it breaks at a smaller strain. There is no share below which this vanishes. Only its",
+            "slower creep works against it, and only a thick layer creeps slowly enough: it has",
+            "less damage than",
             f"plain metal above a share of {percent(layer[BENDS])} % (bends) or",
             f"{percent(layer[STRAIGHT])} % (straight).",
         ),
         text(
             "*Modulus against creep rate.* Before creep a stiffer layer acts by the same formulas",
-            "with $n = 1$ and the ratio of the moduli for $m$. That ratio, 1.31, is close to the",
-            "ratio of the stresses in steady creep, $m = 1.36$. So the modulus gives the layer its",
-            "extra stress at once, and the slower creep keeps it there. Alone, the modulus dies",
-            "out: with a layer of 5 % in a wall that can bend, the metal has crept",
+            "with $n = 1$ and the ratio of the moduli for $m$. That ratio,",
+            f"{LAYER_MODULUS / BULK_MODULUS:.2f}, is close to the ratio of the stresses in steady",
+            f"creep, $m = {LAYER_SLOWER ** (1 / EXPONENT):.2f}$. So the modulus gives the layer",
+            "its extra stress at once, and the slower creep keeps it there. Alone, the modulus",
+            "dies out: with a layer of 5 % in a wall that can bend, the metal has crept",
             f"{percent(early['modulus only']['metal'] - 1)} % more after 1 000 hours and",
             f"{sig(100 * (late['modulus only']['metal'] - 1), 1)} % more after 300 000 hours. With",
             f"all changes it is {percent(early['all']['metal'] - 1)} % and",
@@ -189,8 +214,9 @@ def section(paper: Context) -> list:
         text(
             "@fig:bars a reads seven published tests in this way. The hollow bar gives",
             f"{sig(hollow['amplification of the layer'], 2)}, and the five solid bars with the",
-            f"deeper layer {span_of(solid)}. So the layer of the solid bars acts two to three",
-            "times more strongly than the thesis assumes. One reason may be the depth. It is",
+            f"deeper layer {span_of(solid)}. So the layer of the solid bars acts",
+            f"{min(stronger_layers):.1f} to {max(stronger_layers):.1f} times as strongly as the",
+            "thesis assumes. One reason may be the depth. It is",
             "quoted to where the hardness is 1.2 times that of the metal, and the steel is",
             "hardened deeper than that. Another may be ageing, as the bars of metal alone were not",
             "heated in the same way first. The bar with the thinnest layer would need the value",
@@ -328,12 +354,15 @@ def section(paper: Context) -> list:
         "### Thermal stress in the wall with a layer {#sec:heated}",
         text(
             "Take the wall of @fig:wall (a) once more, 3 mm thick with a layer of 0.25 mm, kept",
-            "straight, under a tension of 100 MPa. Add a temperature difference between the",
-            "faces. In a wall without a layer it gives a stress that goes on a straight line from",
-            "$sigma_T$ at the face with the layer to $-sigma_T$ at the other. If we take an",
-            "expansion of $18 dot 10^(-6)$ per °C, 50 MPa in the wall of a tube is a difference of",
-            "about 25 °C. Both metals yield as in the tube of @sec:boiler. The time is 250 000",
-            "hours, in one dwell or in 25 with a shut-down after each.",
+            "straight, under a tension of 100 MPa. Add a temperature difference between the faces.",
+            "In a wall without a layer it gives a stress that goes on a straight line from",
+            "$sigma_T$ at the face with the layer to $-sigma_T$ at the other. In the wall of a",
+            "tube, which can bend neither way, $sigma_T = E alpha thin Delta T \\/ (2 (1 - nu))$",
+            f"for a temperature difference $Delta T$. If we take $nu = {POISSON:g}$ and an",
+            f"expansion of $alpha = {1e6 * EXPANSION:g} dot 10^(-6)$ per °C, 50 MPa is a",
+            f"difference of about {temperature_difference(50.0):.0f} °C. Both metals yield as in",
+            "the tube of @sec:boiler. The time is 250 000 hours, in one dwell or in 25 with a",
+            "shut-down after each.",
         ),
         tb.figure(
             figures.heated_wall(f),
@@ -353,8 +382,10 @@ def section(paper: Context) -> list:
             f"{sig(heat['the layer', 100]['middle run'], 2)}. This is a large effect of a stress",
             "that no load needs. But a *load* of 100 MPa more would double the mean stress, and",
             f"the metal would creep {sig(2**EXPONENT, 2)} times as fast. The locked-in stress",
-            f"raises the damage {sig(hot, 2)} times, because creep uses it up",
-            f"({n.name('locked-in')}).",
+            f"raises the damage {sig(hot, 2)} times, because creep uses it up. While load and",
+            "temperatures are steady it is never restored: the energy of the difference between",
+            "the stresses of the wall with it and without it cannot grow, as more stress never",
+            f"means less creep here (proof of {n.name('faster')}).",
         ),
         text(
             "*Compression at the layer* protects it. The damage moves to the far face, where",
@@ -414,8 +445,9 @@ def section(paper: Context) -> list:
             f"{100 * finer(meshes, EDGE):.1f} %.",
         ),
         text(
-            "**Time steps.** With twice the steps while the pressure comes on, or four times the",
-            "steps of the dwell, no damage changes by more than 0.01 % (coarse mesh).",
+            f"**Time steps.** With {FINER['while the pressure comes on'][0]} times the steps while",
+            f"the pressure comes on, or {FINER['in the dwell'][1]} times the steps of the dwell,",
+            f"no damage changes by more than {f.time_step_change} % (coarsest of these meshes).",
         ),
         text(
             "**CalculiX.** The plastic strain of the first loading at the edge of the bores is",
@@ -439,7 +471,7 @@ def section(paper: Context) -> list:
             "be worked out afterwards from the strain of the metal.",
             "**The sign depends on the support.** Held straight, as in a closed tube, the metal is "
             "relieved. Free to bend, as in a strip or a flat test piece with one carburised face, "
-            "it creeps more.",
+            "the third of the wall farthest from the layer creeps more, and the rest less.",
             "**Four properties, four effects.** The ductility sets the damage of the layer. The "
             "modulus sets its stress early, the yield stress limits that stress, and the creep "
             "rate decides how long it stays.",

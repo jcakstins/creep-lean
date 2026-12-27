@@ -75,10 +75,10 @@ theorem IsTube.pressure_eq (hab : a ≤ b) (h : IsTube a b E p T u σr σθ c) {
     h.inner t ht, h.outer t ht]
   ring
 
-/-- **H7 (closed ends).** With the axial stress halfway between the other two, the axial force in the
-wall is the pressure times the area of the bore, whatever the material. This is the pull on closed
-ends. So a tube with closed ends does not grow longer, and the assumption of no axial strain holds
-for it. -/
+/-- **H7 (closed ends).** With the axial stress halfway between the other two, the axial force in
+the wall is the pressure times the area of the bore, whatever the material. This is the pull on
+closed ends. So a tube with closed ends does not grow longer, and the assumption of no axial strain
+holds for it. -/
 theorem IsTube.axial_force (ha : 0 < a) (hab : a ≤ b) (h : IsTube a b E p T u σr σθ c) {t : ℝ}
     (ht : t ∈ Icc 0 T) :
     ∫ r in a..b, (σr r t + σθ r t) / 2 * (2 * Real.pi * r) = p t * (Real.pi * a ^ 2) := by
@@ -94,7 +94,8 @@ theorem IsTube.axial_force (ha : 0 < a) (hab : a ≤ b) (h : IsTube a b E p T u 
     simp only [Pi.pow_apply, id]
     field_simp
     ring
-  have hint : IntervalIntegrable (fun r => (σr r t + σθ r t) / 2 * (2 * Real.pi * r)) volume a b := by
+  have hint : IntervalIntegrable (fun r => (σr r t + σθ r t) / 2 * (2 * Real.pi * r))
+      volume a b := by
     have h1 : IntervalIntegrable (fun r => 2 * Real.pi * r * σr r t) volume a b :=
       ((continuousOn_const.mul continuousOn_id).mul
         (by rwa [uIcc_of_le hab])).intervalIntegrable
@@ -222,7 +223,7 @@ theorem IsTube.isOneParameterBody (ha : 0 < a) (hab : a ≤ b) (hE : 0 < E)
     IsOneParameterBody (X := Icc a b) (Measure.comap Subtype.val volume)
       (fun _ => 4 * E / 3) (fun x => x) (fun x => 1 / (x : ℝ) ^ 2) p (fun _ _ => 0) T
       (fun t => a * u a t) (fun x t => σθ x t - σr x t) (fun x t => c x t) := by
-  have hpos : ∀ x : Icc a b, 0 < (x : ℝ) := fun x => ha.trans_le x.2.1
+  have hpos : ∀ x : Icc a b, 0 < (x : ℝ) := fun x => ha.trans_le x.property.1
   have e : ∀ t, ∀ x : Icc a b, (x : ℝ) * (1 / (x : ℝ) ^ 2) * (σθ x t - σr x t) =
       (σθ x t - σr x t) / x := by
     intro t x
@@ -236,8 +237,8 @@ theorem IsTube.isOneParameterBody (ha : 0 < a) (hab : a ≤ b) (hE : 0 < E)
   · simp only [e]
     rw [integral_subtype_comap measurableSet_Icc (fun r => (σθ r t - σr r t) / r),
       integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hab, h.pressure_eq hab ht]
-  · have h1 := h.hoop t ht x x.2
-    have h2 := h.hoopStrain_eq ha ht x.2
+  · have h1 := h.hoop t ht x x.property
+    have h2 := h.hoopStrain_eq ha ht x.property
     have h3 := (hpos x).ne'
     have h4 := ha.ne'
     have h5 : a * u a t * (1 / (x : ℝ) ^ 2) = u a t / a * (a / x) ^ 2 := by
@@ -270,7 +271,7 @@ theorem tube_mem_two_runs {lo hi : ℝ → ℝ → ℝ → ℝ} {M : ℝ}
     (h0L : ∀ x ∈ Icc a b, cLo x 0 = c x 0) (h0H : ∀ x ∈ Icc a b, cHi x 0 = c x 0) :
     ∀ x ∈ Icc a b, ∀ t ∈ Icc 0 T,
       c x t ∈ Icc (cLo x t) (cHi x t) ∧ u x t / x ∈ Icc (uLo x t / x) (uHi x t / x) := by
-  have hpos : ∀ x : Icc a b, 0 < (x : ℝ) := fun x => ha.trans_le x.2.1
+  have hpos : ∀ x : Icc a b, 0 < (x : ℝ) := fun x => ha.trans_le x.property.1
   -- a continuous function on the wall has a finite integral
   have hint : ∀ g : ℝ → ℝ, ContinuousOn g (Icc a b) →
       Integrable (fun x : Icc a b => g x) (Measure.comap Subtype.val volume) := by
@@ -293,17 +294,18 @@ theorem tube_mem_two_runs {lo hi : ℝ → ℝ → ℝ → ℝ} {M : ℝ}
     positivity
   have key := body_mem_two_runs (M := fun _ => 2 * M) (lo := fun x : Icc a b => lo x)
     (hi := fun x : Icc a b => hi x) (fun _ => by positivity) (fun x => (hpos x).le)
-    (fun x => by positivity) (hint _ hcont) hK (fun x => hlo x x.2) (fun x => hhi x x.2)
+    (fun x => by positivity) (hint _ hcont) hK (fun x => hlo x x.property)
+    (fun x => hhi x x.property)
     (s.isOneParameterBody ha hab.le hE) (sL.isOneParameterBody ha hab.le hE)
-    (sH.isOneParameterBody ha hab.le hE) h hL hH (fun x => hband x x.2) (fun x => hrL x x.2)
-    (fun x => hrH x x.2)
+    (sH.isOneParameterBody ha hab.le hE) h hL hH (fun x => hband x x.property)
+    (fun x => hrL x x.property) (fun x => hrH x x.property)
     (fun x t ht => by
-      have := hM x x.2 t ht
+      have := hM x x.property t ht
       exact (abs_sub _ _).trans (by linarith))
     (fun x t ht => by
-      have := hM x x.2 t ht
+      have := hM x x.property t ht
       exact (abs_sub _ _).trans (by linarith))
-    (hint _ hcont') (fun x => h0L x x.2) (fun x => h0H x x.2)
+    (hint _ hcont') (fun x => h0L x x.property) (fun x => h0H x x.property)
   intro x hx t ht
   refine ⟨key.1 ⟨x, hx⟩ t ht, ?_⟩
   have hw := key.2 t ht

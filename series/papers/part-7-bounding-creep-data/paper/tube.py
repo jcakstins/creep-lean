@@ -6,6 +6,7 @@ uv run python ../paper/tube.py depths       # layers of other depths
 uv run python ../paper/tube.py bounds       # for every creep rate in the bands
 uv run python ../paper/tube.py dwells       # with start-ups and shut-downs between dwells
 uv run python ../paper/tube.py meshes       # other element sizes
+uv run python ../paper/tube.py steps        # other time steps, on the coarsest of these meshes
 uv run python ../paper/tube.py calculix     # the same runs by CalculiX alone
 
 Each takes minutes on three cores and up to 12 GB, so `study.py --check` does not repeat them.
@@ -58,6 +59,8 @@ STEADY = service(1, LIFE, steps=(LOADING, DWELL))
 DWELLS, PRESSURES = 5, (1.0, 1.3)  # the pressures over the usual one
 DEPTHS = (0.0625, 0.125, 0.25, 0.5, 1.0)  # mm
 SCALES = (2**0.5, 1.0, 2**-0.5)
+FINER = {"usual": (1, 1), "while the pressure comes on": (2, 1), "in the dwell": (1, 4)}
+"""How many times more steps while the pressure comes on, and in the dwell."""
 WORKERS = 3  # each may need 4 GB
 EVALUATIONS = 64  # of the bound, in each search
 
@@ -206,6 +209,20 @@ def meshes(pool: Executor) -> list[dict]:
     ]
 
 
+def step_row(more: tuple[int, int]) -> dict[str, float]:
+    """The damage of the usual run with this many times more steps, on the coarsest mesh."""
+    model, changed = tube(LAYER, SCALES[0]), set(METAL)
+    history = service(1, LIFE, steps=(more[0] * LOADING, more[1] * DWELL))
+    one = ask(model, changed, history=history)
+    creep, _ = one.forward(np.ones((len(one.steps), len(one.weight))))
+    return damages(model, changed, one, creep)
+
+
+def time_steps(pool: Executor) -> dict[str, dict[str, float]]:
+    rows = {name: pool.submit(step_row, more) for name, more in FINER.items()}
+    return {name: found.result() for name, found in rows.items()}
+
+
 def question(site: str) -> OneRun:
     """The damage of this place for every creep rate in the bands."""
     return ask(tube(), site=site, scatter=(SCATTER, OPEN))
@@ -300,6 +317,7 @@ PARTS = {
     "properties": one_at_a_time,
     "depths": depths,
     "meshes": meshes,
+    "steps": time_steps,
     "bounds": bounds,
     "dwells": dwells,
     "calculix": calculix,
