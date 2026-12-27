@@ -1,6 +1,6 @@
 """Published creep tests on pre-carburised Type 316H steel at 550 °C.
 
-Source: C. Eaton-Mckay, K. Yan, M. D. Callaghan and E. Jimenez-Melero, "Creep performance of
+Source: J. Eaton-Mckay, K. Yan, M. D. Callaghan and E. Jimenez-Melero, "Creep performance of
 carburized 316H stainless steel at 550 °C", Journal of Nuclear Materials 558 (2022) 153329,
 doi:10.1016/j.jnucmat.2021.153329, read in the authors' accepted manuscript. The values below
 are its "High Mn" cast: minimum creep rates from its Table 4 (which also collects rates from
