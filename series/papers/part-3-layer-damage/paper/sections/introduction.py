@@ -46,8 +46,8 @@ def section(paper: Context) -> list:
             "in the cases computed. *Evidence:* the bounds are proved "
             "in Lean for a uniform layer that hardens on any course; the sizes are computed "
             "from published tensile data.",
-            "*A uniform layer with the mean creep strength* gives the right steady creep "
-            "rate but understates the stress at the surface by a factor of "
+            "*A uniform layer with the area mean of the creep strength* gives the right "
+            "steady creep rate but understates the stress at the surface by a factor of "
             f"{span(f.surface_stress_factors)} and, for a published ductility that falls "
             f"with stress, the damage rate there by {span(f.surface_factors)} "
             f"({n.name('stress-modified')}, @sec:uniform), if creep strength is "
@@ -79,8 +79,9 @@ def section(paper: Context) -> list:
             "The effective creep ductility of the layer, from interrupted tests inspected "
             "for cracks, is well below that of the bulk [@hughes2019]; the internal report "
             "behind that advice gives 0.75 % at 550 °C as a bounding value [@chevalier2018].",
-            "The radial and hoop stresses in a carburised uniaxial specimen are small and "
-            "die away [@cakstins2020].",
+            "The radial and hoop stresses in the gauge length of a carburised uniaxial specimen "
+            "reduce its ductility by less than 1.5 % in the finite-element analyses of "
+            "[@cakstins2020].",
             "A model that couples carburisation to multiaxial creep damage and predicts "
             "multiple cracking exists [@biglari2015]. It is the closest prior work known to "
             "the author and was not read.",

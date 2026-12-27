@@ -8,7 +8,7 @@ import numpy as np
 
 from part2 import HardnessProfile
 
-from .rings import RingHistory, creep_rings
+from .rings import RingHistory, creep_rings, plastic_loading
 
 
 def round_bar_rings(
@@ -37,16 +37,14 @@ def creep_round_bar(
     coefficients: Callable[[float], Sequence[float]] | Sequence[float],
     axial_stress: float,
     hours: float,
-    axial_inelastic: Sequence[float] | None = None,
+    plastic: np.ndarray | None = None,
 ) -> RingHistory:
     """Load a solid round bar of uniform rings in tension at time zero, to the mean stress
     `axial_stress`, and hold it while the rings creep by Norton's law. `edges` start at zero,
     the axis. Unlike bars in parallel, the rings also hold each other in the radial and hoop
     directions, so a ring that contracts more than its neighbour sets up radial and hoop
-    stress. `axial_inelastic` is the plastic strain each ring has from loading."""
-    edges = np.asarray(edges, dtype=float)
-    if edges[0] != 0.0:
-        raise ValueError("the first edge of a solid bar is its axis, at radius zero")
+    stress. `plastic` is what loading has left in each ring, from `load_round_bar`."""
+    edges = _solid(edges)
     return creep_rings(
         edges,
         modulus,
@@ -56,5 +54,28 @@ def creep_round_bar(
         (0.0, 0.0),
         0.5 * axial_stress * edges[-1] ** 2,
         hours,
-        axial_inelastic,
+        plastic,
     )
+
+
+def load_round_bar(
+    edges: Sequence[float],
+    modulus: float,
+    poisson: float,
+    strengths: Sequence[float],
+    exponent: float,
+    axial_stress: float,
+) -> np.ndarray:
+    """The radial and hoop plastic strain of each ring of a solid round bar that has been
+    loaded in tension to the mean stress `axial_stress`. In uniaxial tension ring j would have
+    the plastic strain (stress/strengths[j])^exponent."""
+    edges = _solid(edges)
+    axial_load = 0.5 * axial_stress * edges[-1] ** 2
+    return plastic_loading(edges, modulus, poisson, strengths, exponent, (0.0, 0.0), axial_load)
+
+
+def _solid(edges: Sequence[float]) -> np.ndarray:
+    edges = np.asarray(edges, dtype=float)
+    if edges[0] != 0.0:
+        raise ValueError("the first edge of a solid bar is its axis, at radius zero")
+    return edges

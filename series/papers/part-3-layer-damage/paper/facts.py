@@ -46,6 +46,7 @@ class Facts:
     lag_at_low_stress: list[float]  # % strain, under 100 MPa
     precarburised: list[float]  # % strain, start over-strain of the layer in Part II's cases
     cases: int  # of Part II with a layer stronger than its weakest value
+    weaker_cases: int  # of Part II with that weakest value; in all of them the layer sheds load
     more: list[float]  # % strain, (start stress of the layer - load) / E, where the layer sheds
     more_at_test_stress: list[float]  # the same at 240 MPa
 
@@ -59,6 +60,8 @@ def facts(paper: Context) -> Facts:
     earlier = paper.sources.earlier(2)
     weakest = earlier["published_tests"]["earlier_value"]["strength_ratio"]
     cases = [row for row in earlier["cases"]["rows"] if row["strength_ratio"] > weakest + 1e-9]
+    weaker = [row for row in earlier["cases"]["rows"] if row not in cases]
+    assert all(row["layer_sheds"] for row in weaker)
     more = [
         (row["load"], 100 * (row["start_stresses"][1] - row["load"]) / results["modulus"])
         for row in cases
@@ -97,6 +100,7 @@ def facts(paper: Context) -> Facts:
         lag_at_low_stress=[100 * r["lag_bound"] for r in service if r["load"] == 100.0],
         precarburised=[100 * row["layer_over_strain"] for row in cases],
         cases=len(cases),
+        weaker_cases=len(weaker),
         more=[strain for _, strain in more],
         more_at_test_stress=[strain for load, strain in more if load == 240.0],
     )

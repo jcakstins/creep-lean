@@ -24,8 +24,9 @@ def section(paper: Context) -> list:
     return [
         "## How much a uniform layer misstates the surface {#sec:uniform}",
         text(
-            "**Finding.** A uniform layer with the mean creep strength of the graded one",
-            "has the same steady creep rate (Part II) but not the same stress within the",
+            "**Finding.** Take a uniform layer in place of the graded one in the same section,",
+            "with the mean creep strength of its slices, weighted by their areas. It gives",
+            "the same steady creep rate (Part II) but not the same stress within the",
             "layer. If creep strength is proportional to hardness, the steady-state stress",
             "at the surface of the published layers is",
             f"{span(f.surface_stress_factors, 3)} times what the uniform layer gives. With a",
@@ -42,14 +43,15 @@ def section(paper: Context) -> list:
         ),
         n.statement(
             "stress-modified",
-            """Let every slice creep by Norton's law with one exponent, and let the slices
-            of a layer have the stress-modified ductility
-            $C dot(epsilon)^(n_1) sigma^(-m_1)$ [@spindler2006] with one constant $C$. In the
-            steady state
-            the stress $sigma_i^*$ and the damage rate $dot(D)_i$ of slice $i$ stand to
-            those of the uniform layer with the mean strength $overline(kappa)$, written
-            with a subscript $U$, as in @eq:smde. For $m_1 >= 0$ the factor on the damage
-            rate is at least one in the strongest slice.""",
+            """Let every slice creep by Norton's law with one exponent. Compare a layer made
+            of slices with a uniform layer that takes the place of the whole layer, in the same
+            section under the same load. Let the slices and the uniform layer have one
+            stress-modified ductility $C dot(epsilon)^(n_1) sigma^(-m_1)$ [@spindler2006]. In the
+            steady state the stress $sigma_i^*$ and the damage rate $dot(D)_i$ of slice $i$
+            stand to those of the uniform layer, written with a subscript $U$, as in @eq:smde.
+            The strength of the uniform layer
+            $overline(kappa)$ is the mean of the $kappa_i$ of the layer, weighted by area. For
+            $m_1 >= 0$ the factor on the damage rate is at least one in the strongest slice.""",
         ),
         proof(
             "In the steady state every slice creeps at $dot(epsilon)^*$ under a stress",

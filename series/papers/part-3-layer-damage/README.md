@@ -23,23 +23,25 @@ So the layer lags the section in creep strain and never leads it, by at most the
 stress that it gains. At 240 MPa the bound is 0.11 to 0.18 % strain for the published layers.
 
 A specimen that was carburised before loading is different. Its layer can start at a stress
-$\sigma_S(0)$ above its steady-state stress and end with more creep strain than the section. At equal
-section strain its layer has crept more than a layer formed under the same load, by at most
+$\sigma_S(0)$ above its steady-state stress. It then ends with more creep strain than the section, and
+at equal section strain it has crept more than a layer formed under the same load, by at most
 
 ```math
 \frac{\sigma_S(0) - P}{E}
 ```
 
-That is 0.12 to 0.33 % strain in the cases computed, and 0.14 to 0.27 % at 240 MPa. Laboratory specimens
-are carburised before loading. Plant layers form under load.
+In 18 of the 24 cases that Part II computes from the published tensile data of these tests the layer
+starts above its steady-state stress. There the bound is 0.12 to 0.33 % strain, and 0.14 to 0.27 % at 240 MPa. In the other six the
+sign of the difference is not fixed. Laboratory specimens are carburised before loading. Plant layers
+form under load.
 
 **Evidence.** The bounds are proved in Lean for a uniform layer that hardens on any course. The sizes are
 computed from published tensile data.
 
 ### 2. A uniform layer gives the right creep rate, but too low a stress and damage rate at the surface
 
-A carburised layer is hardest at the surface. Replace it by a uniform layer with the same mean creep
-strength $\overline\kappa$, so that both give the same steady creep rate. Relative to that layer
+A carburised layer is hardest at the surface. Replace it in the same section by a uniform layer whose
+creep strength $\overline\kappa$ is the mean of the strengths of the slices, weighted by area, so that both give the same steady creep rate. Relative to that layer
 (subscript $U$), slice $i$ with the creep strength $\kappa_i$ has
 
 ```math
@@ -58,9 +60,12 @@ the other cast.
 
 ### 3. What the published cracking tests show
 
-The depth of cracking follows the creep strain and hardly the creep rate. The radial and hoop stresses
-that a layer sets up in a round test bar are small. Both are known, and are used here. A ductility
-profile that an earlier draft read from the crack depths is withdrawn.
+The depth of cracking follows the creep strain and hardly the creep rate. This is known, and is used
+here. The radial and hoop stresses that a layer sets up in a round test bar are zero in the steady state.
+Before it the hoop compression at the surface reaches 2 to 51 MPa in the cases computed at 240 MPa. After
+plastic loading it can turn to a tension of at most 21 MPa. Both have faded by 1.5 % creep strain.
+
+A ductility profile that an earlier draft read from the crack depths is withdrawn.
 
 ## Limits
 

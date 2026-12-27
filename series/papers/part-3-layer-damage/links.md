@@ -40,7 +40,7 @@ confirms them apart from Lean, and what stands behind everything else.
 |  | Creep strength is proportional to hardness (Section 4) | assumption: no direct support; stated with the claim that rests on it |
 |  | The stress exponent of the ductility (Section 4) | data: Spindler (2006), fitted to another cast |
 |  | How much a uniform layer misstates stress and damage rate at the surface (Section 4) | study: `uniform_layer_damage` |
-|  | The radial and hoop stresses in the published layers are small and die away (Section 2) | computer algebra: `round_bar.py: creep strain = bars-in-parallel value + nu (s_r + s_t)/E`; study: `sideways_stress` |
+|  | The radial and hoop stresses in the published layers fade in the dwell, and are lower after plastic loading (Section 2) | computer algebra: `round_bar.py: creep strain = bars-in-parallel value + nu (s_r + s_t)/E`; study: `sideways_stress` |
 |  | Crack depth against creep strain and creep rate (Section 5, Appendix A) | study: `cracking_against_strain` |
 |  | The fitted ductility of another cast against the tests (Appendix A) | study: `stress_modified_ductility` |
 
@@ -55,3 +55,4 @@ confirms them apart from Lean, and what stands behind everything else.
 | `damage.harden_under_load` | Bars whose creep coefficients change under the held load | test: `test_damage.py: test_properties_that_do_not_change_give_the_fixed_solver`, `test_damage.py: test_a_layer_that_hardens_under_load_creeps_less_than_the_specimen` |
 | `round_bar.round_bar_rings` | The rings of a round bar and their strengths from a hardness profile | test: `test_round_bar.py: test_rings_cover_the_bar_and_follow_the_profile` |
 | `round_bar.creep_round_bar` | A round bar of rings with all three stresses | test: `test_round_bar.py: test_a_bar_of_one_material_stays_uniaxial`, `test_round_bar.py: test_the_steady_state_is_uniaxial_and_that_of_bars_in_parallel`, `test_round_bar.py: test_hoop_stress_of_a_thin_layer_after_plastic_loading` |
+| `round_bar.load_round_bar` | The plastic strain that loading leaves in each ring, by the flow rule of von Mises | test: `test_round_bar.py: test_loading_a_bar_of_one_material_follows_its_tensile_curve`, `test_round_bar.py: test_loading_is_that_of_bars_in_parallel_when_elastic_strain_keeps_its_volume`, `test_round_bar.py: test_a_layer_that_stays_elastic_has_the_hoop_stress_of_statement_t4_after_loading`, `test_round_bar.py: test_plastic_flow_of_all_rings_leaves_little_sideways_stress` |

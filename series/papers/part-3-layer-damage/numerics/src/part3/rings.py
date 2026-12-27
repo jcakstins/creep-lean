@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from functools import cached_property
 
 import numpy as np
 
@@ -48,6 +49,78 @@ class RingHistory:
         return -(sideways - sideways[:, :1])
 
 
+@dataclass(frozen=True)
+class _Section:
+    """Uniform elastic rings in generalised plane strain, under their loads and an inelastic
+    strain without change of volume, whose radial and hoop parts are given and whose axial
+    part follows."""
+
+    edges: np.ndarray
+    modulus: float
+    poisson: float
+    edge_loads: tuple[float, float]
+    axial_load: float
+
+    @property
+    def rings(self) -> int:
+        return len(self.edges) - 1
+
+    @property
+    def middle(self) -> np.ndarray:
+        return 0.5 * (self.edges[:-1] + self.edges[1:])
+
+    @cached_property
+    def answers(self) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+        """Edge displacements and axial strain, and the ring stresses, from the loads and from
+        a unit of each inelastic strain."""
+        rings, length, middle = self.rings, np.diff(self.edges), self.middle
+        lame = self.modulus * self.poisson / ((1.0 + self.poisson) * (1.0 - 2.0 * self.poisson))
+        shear = self.modulus / (2.0 * (1.0 + self.poisson))
+        elastic = lame * np.ones((3, 3)) + 2.0 * shear * np.eye(3)
+
+        # Strain of ring j from its two edge displacements and the axial strain.
+        unknowns = rings + 2
+        strain_from = np.zeros((rings, 3, unknowns))
+        for j in range(rings):
+            strain_from[j, 0, j], strain_from[j, 0, j + 1] = -1.0 / length[j], 1.0 / length[j]
+            strain_from[j, 1, j] = strain_from[j, 1, j + 1] = 0.5 / middle[j]
+            strain_from[j, 2, rings + 1] = 1.0
+        volume = middle * length
+        stiffness = np.einsum("jau,ab,jbv,j->uv", strain_from, elastic, strain_from, volume)
+        load = np.zeros(unknowns)
+        load[0], load[rings] = self.edge_loads
+        load[rings + 1] = self.axial_load
+        free = np.arange(1 if self.edges[0] == 0.0 else 0, unknowns)
+        flexibility = np.zeros((unknowns, unknowns))
+        flexibility[np.ix_(free, free)] = np.linalg.inv(stiffness[np.ix_(free, free)])
+
+        full = np.array([[1.0, 0.0], [0.0, 1.0], [-1.0, -1.0]])
+        inelastic_load = np.einsum("jau,ab,bc,j->ujc", strain_from, elastic, full, volume)
+        moved_by_strain = np.einsum("uv,vjc->ujc", flexibility, inelastic_load)
+        moved_by_load = flexibility @ load
+        strain = np.einsum("jau,uic->jaic", strain_from, moved_by_strain)
+        strain[np.arange(rings), :, np.arange(rings)] -= full
+        stress_by_strain = np.einsum("ab,jbic->jaic", elastic, strain)
+        stress_by_load = np.einsum("ab,jbu,u->ja", elastic, strain_from, moved_by_load)
+        return moved_by_load, moved_by_strain, stress_by_load, stress_by_strain
+
+    def moved(self, inelastic: np.ndarray) -> np.ndarray:
+        by_load, by_strain, _, _ = self.answers
+        return by_load + np.tensordot(by_strain, inelastic, 2)
+
+    def stress(self, inelastic: np.ndarray, loaded: float = 1.0) -> np.ndarray:
+        """The stress of each ring at the share `loaded` of the loads."""
+        _, _, by_load, by_strain = self.answers
+        return loaded * by_load + np.tensordot(by_strain, inelastic, 2)
+
+
+def _equivalent(stress: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Von Mises stress, and its derivative with the stress: the direction of flow."""
+    deviator = stress - stress.mean(axis=-1, keepdims=True)
+    equivalent = np.sqrt(1.5 * np.sum(deviator**2, axis=-1))
+    return equivalent, 1.5 * deviator / equivalent[..., None]
+
+
 def creep_rings(
     edges: np.ndarray,
     modulus: float,
@@ -57,83 +130,87 @@ def creep_rings(
     edge_loads: tuple[float, float],
     axial_load: float,
     hours: float,
-    axial_inelastic: Sequence[float] | None = None,
+    plastic: np.ndarray | None = None,
 ) -> RingHistory:
     """Uniform rings in generalised
-    plane strain, loaded elastically at time zero and then creeping by Norton's law with the
+    plane strain, loaded at time zero and then creeping by Norton's law with the
     Levy-Mises flow rule. `edge_loads` are the radial loads on the inner and outer edge, each
     pressure times radius, and `axial_load` is the axial force over 2π. An inner edge at
-    radius zero is the axis of a solid bar and does not move. `axial_inelastic` is an axial
-    inelastic strain of each ring already there at time zero, with no change of volume: what
-    plastic loading has left."""
-    rings = len(edges) - 1
-    length, middle = np.diff(edges), 0.5 * (edges[:-1] + edges[1:])
+    radius zero is the axis of a solid bar and does not move. `plastic` holds the radial and
+    hoop plastic strain that loading has left in each ring (`plastic_loading` gives it), with
+    no change of volume; without it the loading is elastic."""
+    section = _Section(edges, modulus, poisson, edge_loads, axial_load)
+    rings, middle = section.rings, section.middle
     varying = callable(coefficients)
     fixed = None if varying else np.asarray(coefficients, dtype=float)
 
-    lame = modulus * poisson / ((1.0 + poisson) * (1.0 - 2.0 * poisson))
-    shear = modulus / (2.0 * (1.0 + poisson))
-    elastic = lame * np.ones((3, 3)) + 2.0 * shear * np.eye(3)
-
-    # Strain of ring j from its two edge displacements and the axial strain.
-    unknowns = rings + 2
-    strain_from = np.zeros((rings, 3, unknowns))
-    for j in range(rings):
-        strain_from[j, 0, j], strain_from[j, 0, j + 1] = -1.0 / length[j], 1.0 / length[j]
-        strain_from[j, 1, j] = strain_from[j, 1, j + 1] = 0.5 / middle[j]
-        strain_from[j, 2, rings + 1] = 1.0
-    volume = middle * length
-    stiffness = np.einsum("jau,ab,jbv,j->uv", strain_from, elastic, strain_from, volume)
-    load = np.zeros(unknowns)
-    load[0], load[rings] = edge_loads
-    load[rings + 1] = axial_load
-    free = np.arange(1 if edges[0] == 0.0 else 0, unknowns)
-    flexibility = np.zeros((unknowns, unknowns))
-    flexibility[np.ix_(free, free)] = np.linalg.inv(stiffness[np.ix_(free, free)])
-
-    # Creep strain is deviatoric: its radial and hoop parts are kept, the axial part follows.
-    full = np.array([[1.0, 0.0], [0.0, 1.0], [-1.0, -1.0]])
-    creep_load = np.einsum("jau,ab,bc,j->ujc", strain_from, elastic, full, volume)
-    solve_creep = np.einsum("uv,vjc->ujc", flexibility, creep_load)
-    start = flexibility @ load
-
-    def solve(creep: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        moved = start + np.einsum("ujc,jc->u", solve_creep, creep)
-        strain = np.einsum("jau,u->ja", strain_from, moved) - creep @ full.T
-        return moved, strain @ elastic
-
-    def flow(stress: np.ndarray, time: float) -> tuple[np.ndarray, np.ndarray]:
-        deviator = stress - stress.mean(axis=1, keepdims=True)
-        equivalent = np.sqrt(1.5 * np.sum(deviator**2, axis=1))
-        coefficient = np.asarray(coefficients(time)) if varying else fixed
-        rate = coefficient * equivalent**exponent
-        return rate, 1.5 * (rate / equivalent)[:, None] * deviator[:, :2]
-
     def rates(state: np.ndarray) -> np.ndarray:
-        creep = state[: 2 * rings].reshape(rings, 2)
-        _, stress = solve(creep)
-        rate, components = flow(stress, state[-1])
-        return np.concatenate((components.ravel(), rate, [1.0]))
+        equivalent, direction = _equivalent(section.stress(state[: 2 * rings].reshape(rings, 2)))
+        coefficient = np.asarray(coefficients(state[-1])) if varying else fixed
+        rate = coefficient * equivalent**exponent
+        return np.concatenate(((rate[:, None] * direction[:, :2]).ravel(), rate, [1.0]))
 
     initial = np.zeros(3 * rings + 1)
-    if axial_inelastic is not None:
-        initial[: 2 * rings] = np.repeat(-0.5 * np.asarray(axial_inelastic, dtype=float), 2)
+    if plastic is not None:
+        initial[: 2 * rings] = np.asarray(plastic, dtype=float).ravel()
     times, states = integrate(rates, initial, hours)
-    stress = np.empty((len(times), rings, 3))
-    moved = np.empty((len(times), unknowns))
-    for k, state in enumerate(states):
-        moved[k], stress[k] = solve(state[: 2 * rings].reshape(rings, 2))
-    deviator = stress - stress.mean(axis=2, keepdims=True)
+    inelastic = [state[: 2 * rings].reshape(rings, 2) for state in states]
+    stress = np.array([section.stress(strain) for strain in inelastic])
+    moved = np.array([section.moved(strain) for strain in inelastic])
     return RingHistory(
         hours=times,
         middle=middle,
         radial=stress[:, :, 0].T,
         hoop=stress[:, :, 1].T,
         axial=stress[:, :, 2].T,
-        equivalent=np.sqrt(1.5 * np.sum(deviator**2, axis=2)).T,
+        equivalent=_equivalent(stress)[0].T,
         equivalent_creep_strain=states[:, 2 * rings : 3 * rings].T,
         radial_creep_strain=states[:, 0 : 2 * rings : 2].T,
         hoop_creep_strain=states[:, 1 : 2 * rings : 2].T,
         displacement=moved[:, : rings + 1].T,
         axial_strain=moved[:, rings + 1],
     )
+
+
+def plastic_loading(
+    edges: np.ndarray,
+    modulus: float,
+    poisson: float,
+    strengths: Sequence[float],
+    exponent: float,
+    edge_loads: tuple[float, float],
+    axial_load: float,
+    steps: int = 400,
+) -> np.ndarray:
+    """The radial and hoop plastic strain of each ring after its loads have risen in proportion
+    from zero. Ring j flows by the rule of von Mises with isotropic hardening: its equivalent
+    plastic strain is (σ/strengths[j])^exponent at its largest von Mises stress σ so far, the
+    plastic part of a Ramberg-Osgood curve. The loads rise in `steps` equal steps, each solved
+    with the direction of flow at its end."""
+    section = _Section(edges, modulus, poisson, edge_loads, axial_load)
+    rings = section.rings
+    strength = np.asarray(strengths, dtype=float)
+    stiffness = section.answers[3].reshape(rings, 3, 2 * rings)
+    shape = 1.5 * (np.eye(3) - 1.0 / 3.0)
+    plastic, flowed = np.zeros((rings, 2)), np.zeros(rings)
+    for loaded in np.linspace(0.0, 1.0, steps + 1)[1:]:
+        before = plastic
+        for _ in range(100):
+            equivalent, direction = _equivalent(section.stress(plastic, loaded))
+            curve = (equivalent / strength) ** exponent
+            more = np.maximum(curve - flowed, 0.0)
+            error = plastic - before - more[:, None] * direction[:, :2]
+            if np.abs(error).max() < 1e-12 * max(1.0, np.abs(plastic).max()):
+                break
+            slope = np.where(more > 0.0, exponent * curve / equivalent, 0.0)
+            along = np.einsum("ja,jb->jab", direction, direction)
+            turn = (more / equivalent)[:, None, None] * (shape - along)
+            change = (slope[:, None, None] * along + turn)[:, :2]
+            jacobian = np.eye(2 * rings) - np.einsum("jab,jbq->jaq", change, stiffness).reshape(
+                2 * rings, 2 * rings
+            )
+            plastic = plastic - np.linalg.solve(jacobian, error.ravel()).reshape(rings, 2)
+        else:
+            raise RuntimeError(f"no balance at {loaded:.3f} of the load: take more steps")
+        flowed = np.maximum(flowed, curve)
+    return plastic

@@ -22,16 +22,27 @@ def section(paper: Context) -> list:
     hoop = [-case["surface_hoop_lowest"] for case in cases]
     hoop_at_end = max(abs(case["surface_hoop_at_end"]) for case in cases)
     damage = [d["surface"] for case in cases for d in case["damage_over_uniaxial"].values()]
+    flowed = [
+        case
+        for row in study["rows"]
+        for name, case in row["cases"].items()
+        if "plastically" in name
+    ]
+    tension = max(case["surface_hoop_highest"] for case in cases)
+    assert all(case["surface_hoop_highest"] < 2.0 for case in cases if case not in flowed)
+    assert max(-case["surface_hoop_lowest"] for case in flowed) < min(
+        -case["surface_hoop_lowest"] for case in cases if case not in flowed
+    )
     assert all(study["thin_layer_ratio"] <= case["hoop_over_axial_carried"] <= 0 for case in cases)
-    assert hoop_at_end < 0.02 * study["load"] and max(damage) <= 1.0
+    assert hoop_at_end < 0.02 * study["load"]
     return [
         "## The model {#sec:setting}",
         text(
             "A section is cut into slices that are joined at their ends. Slice $i$ has",
             "Young's modulus $E_i$, a share $phi_i$ of the cross-section, stress $sigma_i$,",
-            "a non-decreasing creep law $f_i$ and creep strain $c_i$ since loading. The",
-            "slices carry the mean stress $P$ between them and have one total strain",
-            "$epsilon$:",
+            "a non-decreasing creep law $f_i$ and creep strain $c_i$ since loading, which is",
+            "continuous in time. The slices carry the mean stress $P$ between them and have one",
+            "total strain $epsilon$:",
         ),
         tb.figure(schematic.graded_bar(KIT), caption=schematic.GRADED_BAR, label="fig:model"),
         tb.equation(
@@ -57,7 +68,7 @@ def section(paper: Context) -> list:
         text(
             "The five statements below belong to this setting. Each is known or follows in a",
             "few lines, none is claimed as new, and each is machine-checked (Appendix B).",
-            "Appendix C gives the steps for the last three.",
+            "Appendix C gives the steps.",
         ),
         bullets(
             n.line(
@@ -77,37 +88,50 @@ def section(paper: Context) -> list:
                 "order",
                 "If the ductilities $d_i$ do not depend on stress or rate and",
                 "$d_i + 2 a <= d_j$, slice $i$ reaches unit damage no later than slice $j$.",
-                "The creep strengths do not enter.",
+                "The creep strengths enter only through $a$. Slices whose ductilities are closer",
+                "than $2 a$ can crack in the other order.",
             ),
             n.line(
                 "bar-steady",
                 "In a solid round bar that creeps at one axial rate without change of",
-                "volume, the radial and hoop creep rates are equal, so by the flow rule and",
+                "volume, the radial and hoop creep rates are equal, so by the flow rule of",
+                "Levy and Mises, with a positive creep rate at every radius, and by",
                 "equilibrium with a free surface the radial and hoop stresses are zero, for",
                 "any variation of the creep law with depth, a jump at the edge of a layer",
                 "included.",
             ),
             n.line(
                 "thin-layer",
-                "Let the inelastic strain of a thin layer and of its core have come with a",
+                "Let a thin layer and its core have the same modulus $E$ and Poisson's ratio",
+                "$nu$. Let the inelastic strain of each have come with a",
                 "sideways contraction of one half, as strain from uniaxial flow does. A layer",
                 "that carries the axial stress",
                 "$sigma_z$ on a core at $sigma_B$ then has the hoop stress",
                 "$- (1 - 2 nu) (sigma_z - sigma_B) \\/ (2 - nu)$, which is $4 \\/ 17$ of the",
-                "difference for $nu = 0.3$. This is the state after plastic loading. As the",
-                "layer creeps under the hoop stress it contracts sideways by another amount. In",
-                "the rings below the hoop stress then falls to the zero of",
-                f"{n.name('bar-steady')}.",
+                "difference for $nu = 0.3$. This is the state after a loading in which the core",
+                "yields and the layer stays elastic. A layer that yields or creeps under both",
+                "stresses contracts sideways by another amount, and the formula no longer",
+                "holds.",
             ),
         ),
         text(
-            "The last two say that slices joined only at their ends are enough for a round",
-            "test bar. Solved as rings with all three stresses for the four published",
+            f"{n.name('bar-steady')} says that in the steady state slices joined only at",
+            "their ends are enough for a round test bar. Before it they leave out a radial and",
+            "a hoop stress. Solved as rings with all three stresses for the four published",
             f"layers at {study['load']:.0f} MPa, the hoop compression at the surface peaks",
             f"at {span(hoop)} MPa, is below {upper(hoop_at_end)} MPa by",
             f"{100 * study['dwell_strain']:g} % creep strain, and leaves the damage counted",
             "at the surface with Spindler's multiaxial factor [@spindler2004] at",
-            f"{span(damage)} of the uniaxial count. This agrees with the finite-element",
-            "analyses of [@cakstins2020] and is not a finding.",
+            f"{span(damage, 3)} times the uniaxial count. The",
+            "compression is largest where the specimen is loaded elastically or the layer hardens",
+            "after loading. Where the specimen yields on loading, core and layer flow together by",
+            "the rule of von Mises, along the tensile curve of the bulk in [@cakstins2020] scaled",
+            "by the strength of each ring, and at most",
+            f"{upper(max(-case['surface_hoop_lowest'] for case in flowed))} MPa of compression is",
+            "left. Where the layer then sheds load in the dwell, the hoop stress at the surface",
+            "can",
+            f"turn to a tension of at most {upper(tension)} MPa. The",
+            "finite-element analyses of [@cakstins2020] also found little effect on the ductility.",
+            "This is not a finding.",
         ),
     ]

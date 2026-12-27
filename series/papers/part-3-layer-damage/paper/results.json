@@ -1169,160 +1169,168 @@
     "axis_steady_stress": 234.2294089879981,
     "cases": {
      "loaded elastically": {
-      "surface_hoop_lowest": -37.7908174150738,
-      "hoop_over_axial_carried": -0.20259598380570332,
-      "axis_radial_highest": 0.49101380976187253,
-      "surface_triaxiality_lowest": 0.8669201737440004,
-      "axis_triaxiality_highest": 1.0062773849258064,
-      "surface_mises_over_axial_highest": 1.0484927672231725,
-      "sideways_strain": 7.762662349471487e-05,
+      "surface_hoop_lowest": -37.790817415104144,
+      "surface_hoop_highest": -1.4808279047429096e-09,
+      "hoop_over_axial_carried": -0.20259598380553298,
+      "axis_radial_highest": 0.4910138097619381,
+      "surface_triaxiality_lowest": 0.8669201737440897,
+      "axis_triaxiality_highest": 1.006277384925807,
+      "surface_mises_over_axial_highest": 1.0484927672231608,
+      "sideways_strain": 7.762662349445728e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.1963514380076694,
-        "axis_lowest": 0.9917895921628133
+        "surface_highest": 1.196351438007584,
+        "axis_lowest": 0.9917895921628117
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.0942972627651502,
-        "axis_lowest": 0.9957717295886501
+        "surface_highest": 1.0942972627650873,
+        "axis_lowest": 0.9957717295886495
        },
        "Rice and Tracey": {
-        "surface_highest": 1.068803622519644,
-        "axis_lowest": 0.9968662280829123
+        "surface_highest": 1.0688036225195965,
+        "axis_lowest": 0.9968662280829118
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9477322658266857,
-        "axis": 1.0024962117954916
+        "surface": 0.9477322656935429,
+        "axis": 1.0024962118266907
        },
        "ductility does not depend on rate": {
-        "surface": 0.973065245206166,
-        "axis": 1.001281407012352
+        "surface": 0.9730652451316207,
+        "axis": 1.0012814070283835
        },
        "Rice and Tracey": {
-        "surface": 0.9800827376995888,
-        "axis": 1.0009488771361577
+        "surface": 0.9800827376411613,
+        "axis": 1.0009488771480324
        }
       },
-      "surface_hoop_at_end": -1.3954460147253533,
-      "surface_axial_at_end_over_steady": 0.9983967471750921
+      "surface_hoop_at_end": -1.39544605714633,
+      "surface_axial_at_end_over_steady": 0.9983967470892429
      },
      "loaded plastically, tensile strength as hardness": {
-      "surface_hoop_lowest": -46.40547020969649,
-      "hoop_over_axial_carried": -0.2291085277221616,
-      "axis_radial_highest": 0.6341308739014817,
-      "surface_triaxiality_lowest": 0.8456256316707333,
-      "axis_triaxiality_highest": 1.0081307253751635,
-      "surface_mises_over_axial_highest": 1.0570665038305747,
-      "sideways_strain": 9.532209701862219e-05,
+      "surface_hoop_lowest": -2.8578536549843534,
+      "surface_hoop_highest": -0.07628445606468404,
+      "hoop_over_axial_carried": -0.013330827045941324,
+      "axis_radial_highest": 0.029347455109899556,
+      "surface_triaxiality_lowest": 0.9904606474326412,
+      "axis_triaxiality_highest": 1.0003758478211262,
+      "surface_mises_over_axial_highest": 1.0032000844745605,
+      "sideways_strain": 5.870355416190047e-06,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.2321501123055663,
-        "axis_lowest": 0.9893784585518448
+        "surface_highest": 1.0126314813011856,
+        "axis_lowest": 0.9995065083353412
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.1102462518963896,
-        "axis_lowest": 0.9945267932449631
+        "surface_highest": 1.006461361958389,
+        "axis_lowest": 0.9997463348991733
        },
        "Rice and Tracey": {
-        "surface_highest": 1.0802442620888286,
-        "axis_lowest": 0.9959428897125217
+        "surface_highest": 1.0047810692960633,
+        "axis_lowest": 0.9998120937460289
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9520266047410886,
-        "axis": 1.0022112664176128
+        "surface": 0.996226249329764,
+        "axis": 1.0001319086040208
        },
        "ductility does not depend on rate": {
-        "surface": 0.9752765397692863,
-        "axis": 1.0011350973414281
+        "surface": 0.998060193295091,
+        "axis": 1.0000677909706908
        },
        "Rice and Tracey": {
-        "surface": 0.9817185072693672,
-        "axis": 1.0008405281669015
+        "surface": 0.9985632938476381,
+        "axis": 1.0000502145804626
        }
       },
-      "surface_hoop_at_end": -0.9724363786660165,
-      "surface_axial_at_end_over_steady": 0.9988835576707977
+      "surface_hoop_at_end": -0.07628445606468404,
+      "surface_axial_at_end_over_steady": 0.9999125445530201,
+      "surface_plastic_strain": 0.014872039966011741,
+      "axis_plastic_strain": 0.016322083929959433
      },
      "loaded plastically, published proof stresses": {
-      "surface_hoop_lowest": -83.93507052386383,
-      "hoop_over_axial_carried": -0.2291085277194816,
-      "axis_radial_highest": 1.1469729642161883,
-      "surface_triaxiality_lowest": 0.7977432968776342,
-      "axis_triaxiality_highest": 1.015019041771065,
-      "surface_mises_over_axial_highest": 1.0772374841949237,
-      "sideways_strain": 0.00017241215097244875,
+      "surface_hoop_lowest": -12.268754670682995,
+      "surface_hoop_highest": 16.554908641762893,
+      "hoop_over_axial_carried": -0.03298256604885923,
+      "axis_radial_highest": 0.10759721008750489,
+      "surface_triaxiality_lowest": 0.9695969885192645,
+      "axis_triaxiality_highest": 1.0014043526595282,
+      "surface_mises_over_axial_highest": 1.0103420178660039,
+      "sideways_strain": 3.4005659258125545e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.3176087041813898,
-        "axis_lowest": 0.9804682569764265
+        "surface_highest": 1.0409894090284475,
+        "axis_lowest": 0.9981573166698998
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.1470178240137416,
-        "axis_lowest": 0.9899133616226878
+        "surface_highest": 1.0207496470885726,
+        "axis_lowest": 0.9990525111061535
        },
        "Rice and Tracey": {
-        "surface_highest": 1.1064186432103529,
-        "axis_lowest": 0.9925186051181255
+        "surface_highest": 1.0153176363358571,
+        "axis_lowest": 0.9992980701383435
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9554636444348599,
-        "axis": 1.001667360278698
+        "surface": 1.021961473561244,
+        "axis": 0.9988043559838553
        },
        "ductility does not depend on rate": {
-        "surface": 0.977031690431393,
-        "axis": 1.0008560303338754
+        "surface": 1.0112811859749804,
+        "axis": 0.9993850892319516
        },
        "Rice and Tracey": {
-        "surface": 0.9830212308318445,
-        "axis": 1.000633908945619
+        "surface": 1.0083630819856924,
+        "axis": 0.9995444296004072
        }
       },
-      "surface_hoop_at_end": -0.6509548382152749,
-      "surface_axial_at_end_over_steady": 0.9992530590526114
+      "surface_hoop_at_end": 0.45573026394851013,
+      "surface_axial_at_end_over_steady": 1.0005219484958319,
+      "surface_plastic_strain": 0.011201219518377433,
+      "axis_plastic_strain": 0.013774650512924019
      },
      "hardened under load": {
-      "surface_hoop_lowest": -37.23533137086879,
-      "hoop_over_axial_carried": -0.19975297512809032,
-      "axis_radial_highest": 0.48527356366156216,
-      "surface_triaxiality_lowest": 0.8689983025393059,
-      "axis_triaxiality_highest": 1.0062039654034862,
-      "surface_mises_over_axial_highest": 1.0476687380200578,
-      "sideways_strain": 7.648559218192676e-05,
+      "surface_hoop_lowest": -37.23533137134422,
+      "surface_hoop_highest": -1.4808279047429096e-09,
+      "hoop_over_axial_carried": -0.1997529751311705,
+      "axis_radial_highest": 0.4852735636624459,
+      "surface_triaxiality_lowest": 0.8689983025380292,
+      "axis_triaxiality_highest": 1.0062039654035,
+      "surface_mises_over_axial_highest": 1.0476687380206025,
+      "sideways_strain": 7.648559218250156e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.192927597760955,
-        "axis_lowest": 0.9918852293967187
+        "surface_highest": 1.1929275977631553,
+        "axis_lowest": 0.9918852293967007
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.0927539109717166,
-        "axis_lowest": 0.9958210794436747
+        "surface_highest": 1.0927539109726698,
+        "axis_lowest": 0.9958210794436655
        },
        "Rice and Tracey": {
-        "surface_highest": 1.06769364349711,
-        "axis_lowest": 0.9969028234757537
+        "surface_highest": 1.0676936434977915,
+        "axis_lowest": 0.9969028234757468
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9480675544498044,
-        "axis": 1.0024536455228472
+        "surface": 0.948067554373695,
+        "axis": 1.0024536455264799
        },
        "ductility does not depend on rate": {
-        "surface": 0.9732396895778792,
-        "axis": 1.001259599090482
+        "surface": 0.9732396895376074,
+        "axis": 1.0012595990923492
        },
        "Rice and Tracey": {
-        "surface": 0.9802111294322592,
-        "axis": 1.0009327371889303
+        "surface": 0.9802111294018272,
+        "axis": 1.0009327371903134
        }
       },
-      "surface_hoop_at_end": -1.4535401585095125,
-      "surface_axial_at_end_over_steady": 0.9983298553368334
+      "surface_hoop_at_end": -1.4535403842633627,
+      "surface_axial_at_end_over_steady": 0.9983298550778357
      }
     }
    },
@@ -1333,160 +1341,168 @@
     "axis_steady_stress": 234.1660248630088,
     "cases": {
      "loaded elastically": {
-      "surface_hoop_lowest": -34.05390233560809,
-      "hoop_over_axial_carried": -0.20456785860271676,
-      "axis_radial_highest": 0.4767090483506449,
-      "surface_triaxiality_lowest": 0.8749404877279343,
-      "axis_triaxiality_highest": 1.0060965507910091,
-      "surface_mises_over_axial_highest": 1.0453333613968803,
-      "sideways_strain": 6.986560548656756e-05,
+      "surface_hoop_lowest": -34.05390233745422,
+      "surface_hoop_highest": -1.5475620784854982e-10,
+      "hoop_over_axial_carried": -0.2045678586076506,
+      "axis_radial_highest": 0.47670904835041483,
+      "surface_triaxiality_lowest": 0.8749404877245327,
+      "axis_triaxiality_highest": 1.0060965507910065,
+      "surface_mises_over_axial_highest": 1.0453333613982143,
+      "sideways_strain": 6.98656054903244e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.1832268125683256,
-        "axis_lowest": 0.9920251656976763
+        "surface_highest": 1.1832268125738563,
+        "axis_lowest": 0.9920251656976797
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.0883549119354183,
-        "axis_lowest": 0.9958932839325892
+        "surface_highest": 1.0883549119379312,
+        "axis_lowest": 0.995893283932591
        },
        "Rice and Tracey": {
-        "surface_highest": 1.0645261346310562,
-        "axis_lowest": 0.9969563658787804
+        "surface_highest": 1.0645261346328667,
+        "axis_lowest": 0.9969563658787818
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9529810879097206,
-        "axis": 1.002239265480255
+        "surface": 0.952981087908434,
+        "axis": 1.002239265479759
        },
        "ductility does not depend on rate": {
-        "surface": 0.9757775991399351,
-        "axis": 1.0011495425051344
+        "surface": 0.9757775991404412,
+        "axis": 1.0011495425048795
        },
        "Rice and Tracey": {
-        "surface": 0.982087162095284,
-        "axis": 1.000851239358942
+        "surface": 0.982087162096267,
+        "axis": 1.000851239358753
        }
       },
-      "surface_hoop_at_end": -1.0287138142609409,
-      "surface_axial_at_end_over_steady": 0.9987621708512768
+      "surface_hoop_at_end": -1.0287138039865624,
+      "surface_axial_at_end_over_steady": 0.9987621708639683
      },
      "loaded plastically, tensile strength as hardness": {
-      "surface_hoop_lowest": -41.818671885773306,
-      "hoop_over_axial_carried": -0.22863735304651758,
-      "axis_radial_highest": 0.6410961681897539,
-      "surface_triaxiality_lowest": 0.8541953390766164,
-      "axis_triaxiality_highest": 1.0082223586224133,
-      "surface_mises_over_axial_highest": 1.0535991464678631,
-      "sideways_strain": 8.579594794007156e-05,
+      "surface_hoop_lowest": -2.371382343232341,
+      "surface_hoop_highest": -0.052613675984417796,
+      "hoop_over_axial_carried": -0.012245717612086706,
+      "axis_radial_highest": 0.02547770774222613,
+      "surface_triaxiality_lowest": 0.9917106735939427,
+      "axis_triaxiality_highest": 1.0003263786292869,
+      "surface_mises_over_axial_highest": 1.0027784681813434,
+      "sideways_strain": 4.86517115131042e-06,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.217615942903805,
-        "axis_lowest": 0.9892593989674311
+        "surface_highest": 1.0109645565236356,
+        "axis_lowest": 0.9995714479215558
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.103800005759649,
-        "axis_lowest": 0.9944652812366257
+        "surface_highest": 1.0056121338064907,
+        "axis_lowest": 0.9997797186907226
        },
        "Rice and Tracey": {
-        "surface_highest": 1.075625475940531,
-        "axis_lowest": 0.995897260017299
+        "surface_highest": 1.0041532641981992,
+        "axis_lowest": 0.9998368240000085
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9565580249655975,
-        "axis": 1.0020256813028339
+        "surface": 0.9968524808809018,
+        "axis": 1.0001060339745427
        },
        "ductility does not depend on rate": {
-        "surface": 0.9776186670201998,
-        "axis": 1.0010398278311132
+        "surface": 0.9983821329275379,
+        "axis": 1.000054493908031
        },
        "Rice and Tracey": {
-        "surface": 0.9834492798543162,
-        "axis": 1.0007699812213866
+        "surface": 0.9988017188170752,
+        "axis": 1.0000403651980658
        }
       },
-      "surface_hoop_at_end": -0.7266736309729764,
-      "surface_axial_at_end_over_steady": 0.999126083905205
+      "surface_hoop_at_end": -0.052613675984417796,
+      "surface_axial_at_end_over_steady": 0.9999367979864086,
+      "surface_plastic_strain": 0.014966747552044045,
+      "axis_plastic_strain": 0.01627776000172601
      },
      "loaded plastically, published proof stresses": {
-      "surface_hoop_lowest": -75.62223065235486,
-      "hoop_over_axial_carried": -0.22863735304628194,
-      "axis_radial_highest": 1.159317599659396,
-      "surface_triaxiality_lowest": 0.8059876644395583,
-      "axis_triaxiality_highest": 1.0151884633386927,
-      "surface_mises_over_axial_highest": 1.073694885360039,
-      "sideways_strain": 0.00015514794400662803,
+      "surface_hoop_lowest": -9.827727683353174,
+      "surface_hoop_highest": 15.897835814579224,
+      "hoop_over_axial_carried": -0.029142452343294316,
+      "axis_radial_highest": 0.08402456163244665,
+      "surface_triaxiality_lowest": 0.9741561333797527,
+      "axis_triaxiality_highest": 1.001097397452752,
+      "surface_mises_over_axial_highest": 1.0087648124155772,
+      "sideways_strain": 3.2616289145962796e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.3024430710635577,
-        "axis_lowest": 0.9802501202030456
+        "surface_highest": 1.0347065051326017,
+        "axis_lowest": 0.9985597894454483
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.1405986046006533,
-        "axis_lowest": 0.9898001620408976
+        "surface_highest": 1.0176089566775228,
+        "axis_lowest": 0.9992595310019678
        },
        "Rice and Tracey": {
-        "surface_highest": 1.1018671696745874,
-        "axis_lowest": 0.992434531650151
+        "surface_highest": 1.0130057822646465,
+        "axis_lowest": 0.9994514517812412
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.959425830689505,
-        "axis": 1.0016085813914049
+        "surface": 1.0214193805545844,
+        "axis": 0.9988162521917561
        },
        "ductility does not depend on rate": {
-        "surface": 0.9790825625401773,
-        "axis": 1.0008257891571408
+        "surface": 1.011003359703648,
+        "axis": 0.9993911730286282
        },
        "Rice and Tracey": {
-        "surface": 0.9845362142185845,
-        "axis": 1.000611501766477
+        "surface": 1.0081572053803727,
+        "axis": 0.9995489299385775
        }
       },
-      "surface_hoop_at_end": -0.494953951496485,
-      "surface_axial_at_end_over_steady": 0.999405005262471
+      "surface_hoop_at_end": 0.36230159524561145,
+      "surface_axial_at_end_over_steady": 1.000434866519512,
+      "surface_plastic_strain": 0.011365826693020085,
+      "axis_plastic_strain": 0.013696133608114504
      },
      "hardened under load": {
-      "surface_hoop_lowest": -33.360015334233886,
-      "hoop_over_axial_carried": -0.20255605819531816,
-      "axis_radial_highest": 0.47298782811855267,
-      "surface_triaxiality_lowest": 0.8778213375569699,
-      "axis_triaxiality_highest": 1.0060483822961128,
-      "surface_mises_over_axial_highest": 1.0442031188320662,
-      "sideways_strain": 6.844201429226426e-05,
+      "surface_hoop_lowest": -33.36001533404591,
+      "surface_hoop_highest": -1.5475620784854982e-10,
+      "hoop_over_axial_carried": -0.20255605819506117,
+      "axis_radial_highest": 0.47298782811876094,
+      "surface_triaxiality_lowest": 0.8778213375571898,
+      "axis_triaxiality_highest": 1.0060483822961281,
+      "surface_mises_over_axial_highest": 1.0442031188319656,
+      "sideways_strain": 6.844201429202581e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.1785476376144333,
-        "axis_lowest": 0.9920879244744144
+        "surface_highest": 1.1785476376140396,
+        "axis_lowest": 0.9920879244743943
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.0862283337068241,
-        "axis_lowest": 0.9959256646683766
+        "surface_highest": 1.0862283337066598,
+        "axis_lowest": 0.9959256646683662
        },
        "Rice and Tracey": {
-        "surface_highest": 1.0629938684866753,
-        "axis_lowest": 0.9969803771117364
+        "surface_highest": 1.0629938684865583,
+        "axis_lowest": 0.9969803771117286
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9533181552850407,
-        "axis": 1.0021999191495885
+        "surface": 0.9533181553273496,
+        "axis": 1.0021999191482003
        },
        "ductility does not depend on rate": {
-        "surface": 0.9759528883483647,
-        "axis": 1.00112938861465
+        "surface": 0.975952888370233,
+        "axis": 1.0011293886139367
        },
        "Rice and Tracey": {
-        "surface": 0.9822161478863244,
-        "axis": 1.0008363244407779
+        "surface": 0.982216147902581,
+        "axis": 1.0008363244402494
        }
       },
-      "surface_hoop_at_end": -1.0767452823804957,
-      "surface_axial_at_end_over_steady": 0.9987042751564197
+      "surface_hoop_at_end": -1.0767452609481154,
+      "surface_axial_at_end_over_steady": 0.998704275182223
      }
     }
    },
@@ -1497,160 +1513,168 @@
     "axis_steady_stress": 234.19212792419364,
     "cases": {
      "loaded elastically": {
-      "surface_hoop_lowest": -36.77069431108003,
-      "hoop_over_axial_carried": -0.20880001718474078,
-      "axis_radial_highest": 0.4816165010340115,
-      "surface_triaxiality_lowest": 0.8692288148333758,
-      "axis_triaxiality_highest": 1.006158462739187,
-      "surface_mises_over_axial_highest": 1.0475811774544024,
-      "sideways_strain": 7.549483500116192e-05,
+      "surface_hoop_lowest": -36.770694311084966,
+      "surface_hoop_highest": 1.6768808563938364e-12,
+      "hoop_over_axial_carried": -0.2088000171847161,
+      "axis_radial_highest": 0.4816165010340967,
+      "surface_triaxiality_lowest": 0.8692288148334512,
+      "axis_triaxiality_highest": 1.0061584627391866,
+      "surface_mises_over_axial_highest": 1.047581177454378,
+      "sideways_strain": 7.549483500112137e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.1925581527656695,
-        "axis_lowest": 0.9919445063936457
+        "surface_highest": 1.192558152765559,
+        "axis_lowest": 0.9919445063936465
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.0925834139451922,
-        "axis_lowest": 0.9958516658591814
+        "surface_highest": 1.0925834139451371,
+        "axis_lowest": 0.9958516658591817
        },
        "Rice and Tracey": {
-        "surface_highest": 1.0675705923328846,
-        "axis_lowest": 0.9969255046010234
+        "surface_highest": 1.0675705923328445,
+        "axis_lowest": 0.9969255046010236
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9491596581800023,
-        "axis": 1.0023760656808833
+        "surface": 0.9491596581165448,
+        "axis": 1.002376065679186
        },
        "ductility does not depend on rate": {
-        "surface": 0.9738033644107289,
-        "axis": 1.0012197538406482
+        "surface": 0.9738033643741458,
+        "axis": 1.0012197538397751
        },
        "Rice and Tracey": {
-        "surface": 0.9806282880403209,
-        "axis": 1.0009032277985612
+        "surface": 0.9806282880111313,
+        "axis": 1.000903227797914
        }
       },
-      "surface_hoop_at_end": -1.2887182445140994,
-      "surface_axial_at_end_over_steady": 0.9985009225631811
+      "surface_hoop_at_end": -1.288718215852242,
+      "surface_axial_at_end_over_steady": 0.9985009225577517
      },
      "loaded plastically, tensile strength as hardness": {
-      "surface_hoop_lowest": -45.149981422261575,
-      "hoop_over_axial_carried": -0.2290058478967289,
-      "axis_radial_highest": 0.6382277006469032,
-      "surface_triaxiality_lowest": 0.84790178860761,
-      "axis_triaxiality_highest": 1.0081846156756327,
-      "surface_mises_over_axial_highest": 1.0561436929780454,
-      "sideways_strain": 9.269855959040675e-05,
+      "surface_hoop_lowest": -2.722864483183713,
+      "surface_hoop_highest": -0.06920669947126612,
+      "hoop_over_axial_carried": -0.013055411324445274,
+      "axis_radial_highest": 0.027560763623142748,
+      "surface_triaxiality_lowest": 0.9907979464356558,
+      "axis_triaxiality_highest": 1.0003530199291124,
+      "surface_mises_over_axial_highest": 1.0030862572651142,
+      "sideways_strain": 5.590381382667976e-06,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.2282738734666494,
-        "axis_lowest": 0.989308436851302
+        "surface_highest": 1.0121813560888546,
+        "axis_lowest": 0.9995364746208628
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.1085304879461118,
-        "axis_lowest": 0.9944906170432329
+        "surface_highest": 1.0062321371735095,
+        "axis_lowest": 0.9997617399362874
        },
        "Rice and Tracey": {
-        "surface_highest": 1.0790155586665662,
-        "axis_lowest": 0.9959160542432778
+        "surface_highest": 1.0046116277581196,
+        "axis_lowest": 0.9998235056124111
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9532671528454997,
-        "axis": 1.002125036250413
+        "surface": 0.9963993476742742,
+        "axis": 1.0001199258800506
        },
        "ductility does not depend on rate": {
-        "surface": 0.9759181725552761,
-        "axis": 1.001090831359146
+        "surface": 0.9981491850110172,
+        "axis": 1.0000616330415035
        },
        "Rice and Tracey": {
-        "surface": 0.9821927408700231,
-        "axis": 1.0008077492646257
+        "surface": 0.9986292001650937,
+        "axis": 1.0000456532944515
        }
       },
-      "surface_hoop_at_end": -0.9002100634583807,
-      "surface_axial_at_end_over_steady": 0.9989535520241352
+      "surface_hoop_at_end": -0.06920669947126612,
+      "surface_axial_at_end_over_steady": 0.9999196598490386,
+      "surface_plastic_strain": 0.014884830141212335,
+      "axis_plastic_strain": 0.016296714223217865
      },
      "loaded plastically, published proof stresses": {
-      "surface_hoop_lowest": -81.65371686416849,
-      "hoop_over_axial_carried": -0.22900584789670417,
-      "axis_radial_highest": 1.1542344497549348,
-      "surface_triaxiality_lowest": 0.7999120912851585,
-      "axis_triaxiality_highest": 1.0151186796137093,
-      "surface_mises_over_axial_highest": 1.0763051388625935,
-      "sideways_strain": 0.0001676452946396363,
+      "surface_hoop_lowest": -11.602069903643354,
+      "surface_hoop_highest": 16.359749715509764,
+      "hoop_over_axial_carried": -0.0320144403422847,
+      "axis_radial_highest": 0.09668550578592772,
+      "surface_triaxiality_lowest": 0.9707872452805323,
+      "axis_triaxiality_highest": 1.001262391105107,
+      "surface_mises_over_axial_highest": 1.0099294267266479,
+      "sideways_strain": 3.3588612577404774e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.3136071296979857,
-        "axis_lowest": 0.9803399635496637
+        "surface_highest": 1.0393446003786413,
+        "axis_lowest": 0.998343433305775
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.1453259404946186,
-        "axis_lowest": 0.9898467867000433
+        "surface_highest": 1.0199287195745261,
+        "axis_lowest": 0.999148248950086
        },
        "Rice and Tracey": {
-        "surface_highest": 1.1052194962207944,
-        "axis_lowest": 0.9924691601434843
+        "surface_highest": 1.0147135717609306,
+        "axis_lowest": 0.9993690036094537
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9565433273612096,
-        "axis": 1.0016413614671207
+        "surface": 1.02179949490087,
+        "axis": 0.9988099711719037
        },
        "ductility does not depend on rate": {
-        "surface": 0.9775910102193769,
-        "axis": 1.0008426512621842
+        "surface": 1.0111982313452805,
+        "axis": 0.9993879609825124
        },
        "Rice and Tracey": {
-        "surface": 0.9834344923816025,
-        "axis": 1.0006239951388205
+        "surface": 1.0083016207563686,
+        "axis": 0.9995465539289283
        }
       },
-      "surface_hoop_at_end": -0.6054691826764814,
-      "surface_axial_at_end_over_steady": 0.9992965342330947
+      "surface_hoop_at_end": 0.4284415567884423,
+      "surface_axial_at_end_over_steady": 1.0004969010013645,
+      "surface_plastic_strain": 0.011224438992144939,
+      "axis_plastic_strain": 0.013730856468270592
      },
      "hardened under load": {
-      "surface_hoop_lowest": -36.120590999301974,
-      "hoop_over_axial_carried": -0.19823942318170445,
-      "axis_radial_highest": 0.47944829137271744,
-      "surface_triaxiality_lowest": 0.8713231497315397,
-      "axis_triaxiality_highest": 1.0061319306110172,
-      "surface_mises_over_axial_highest": 1.0467531084685413,
-      "sideways_strain": 7.416009158193902e-05,
+      "surface_hoop_lowest": -36.1205909993003,
+      "surface_hoop_highest": 1.6768808563938364e-12,
+      "hoop_over_axial_carried": -0.1982394231815415,
+      "axis_radial_highest": 0.47944829137449574,
+      "surface_triaxiality_lowest": 0.8713231497313831,
+      "axis_triaxiality_highest": 1.0061319306110408,
+      "surface_mises_over_axial_highest": 1.0467531084686033,
+      "sideways_strain": 7.416009158177882e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.1891210149509486,
-        "axis_lowest": 0.9919790718262667
+        "surface_highest": 1.189121014951205,
+        "axis_lowest": 0.9919790718262361
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.091030611158392,
-        "axis_lowest": 0.9958695009121113
+        "surface_highest": 1.091030611158508,
+        "axis_lowest": 0.9958695009120956
        },
        "Rice and Tracey": {
-        "surface_highest": 1.0664532522821644,
-        "axis_lowest": 0.9969387299663793
+        "surface_highest": 1.0664532522822479,
+        "axis_lowest": 0.9969387299663676
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9495062779737345,
-        "axis": 1.0023350474009345
+        "surface": 0.9495062780640723,
+        "axis": 1.0023350473974215
        },
        "ductility does not depend on rate": {
-        "surface": 0.9739836271817256,
-        "axis": 1.0011987384908974
+        "surface": 0.9739836272290363,
+        "axis": 1.0011987384890924
        },
        "Rice and Tracey": {
-        "surface": 0.9807609696416638,
-        "axis": 1.0008876743278907
+        "surface": 0.9807609696771571,
+        "axis": 1.0008876743265531
        }
       },
-      "surface_hoop_at_end": -1.3430086499183507,
-      "surface_axial_at_end_over_steady": 0.998437639268752
+      "surface_hoop_at_end": -1.3430086425092043,
+      "surface_axial_at_end_over_steady": 0.998437639273568
      }
     }
    },
@@ -1661,160 +1685,168 @@
     "axis_steady_stress": 226.13493283476083,
     "cases": {
      "loaded elastically": {
-      "surface_hoop_lowest": -48.98415717128464,
-      "hoop_over_axial_carried": -0.19975934285755775,
-      "axis_radial_highest": 1.168928059265024,
-      "surface_triaxiality_lowest": 0.8468358820804675,
-      "axis_triaxiality_highest": 1.0154464474994473,
-      "surface_mises_over_axial_highest": 1.0565757746155384,
-      "sideways_strain": 0.00010059097533110647,
+      "surface_hoop_lowest": -48.984157171276536,
+      "surface_hoop_highest": 6.939160357433138e-10,
+      "hoop_over_axial_carried": -0.19975934285752348,
+      "axis_radial_highest": 1.168928059265312,
+      "surface_triaxiality_lowest": 0.8468358820806221,
+      "axis_triaxiality_highest": 1.0154464474994502,
+      "surface_mises_over_axial_highest": 1.0565757746154794,
+      "sideways_strain": 0.00010059097533107975,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.2300879251405066,
-        "axis_lowest": 0.9799180489029261
+        "surface_highest": 1.230087925140253,
+        "axis_lowest": 0.9799180489029226
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.1093336569034868,
-        "axis_lowest": 0.9896278139318431
+        "surface_highest": 1.109333656903371,
+        "axis_lowest": 0.9896278139318412
        },
        "Rice and Tracey": {
-        "surface_highest": 1.0795907767985766,
-        "axis_lowest": 0.9923065237114579
+        "surface_highest": 1.0795907767984931,
+        "axis_lowest": 0.9923065237114564
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9333041642706367,
-        "axis": 1.0068331115351414
+        "surface": 0.9333041644204576,
+        "axis": 1.0068331115183318
        },
        "ductility does not depend on rate": {
-        "surface": 0.9656112774350701,
-        "axis": 1.0035013855888515
+        "surface": 0.9656112775182338,
+        "axis": 1.0035013855802186
        },
        "Rice and Tracey": {
-        "surface": 0.9745780670211169,
-        "axis": 1.0025914820390462
+        "surface": 0.9745780670859233,
+        "axis": 1.0025914820326531
        }
       },
-      "surface_hoop_at_end": -2.8380179614839576,
-      "surface_axial_at_end_over_steady": 0.9971216395040525
+      "surface_hoop_at_end": -2.838017770087532,
+      "surface_axial_at_end_over_steady": 0.9971216396979643
      },
      "loaded plastically, tensile strength as hardness": {
-      "surface_hoop_lowest": -59.70093231760701,
-      "hoop_over_axial_carried": -0.22399744162666868,
-      "axis_radial_highest": 1.5236337580270085,
-      "surface_triaxiality_lowest": 0.8249908461404699,
-      "axis_triaxiality_highest": 1.0202677821045825,
-      "surface_mises_over_axial_highest": 1.0656087153611846,
-      "sideways_strain": 0.00012259831253191893,
+      "surface_hoop_lowest": -8.137691506490029,
+      "surface_hoop_highest": -0.3326541322269634,
+      "hoop_over_axial_carried": -0.029279423281030597,
+      "axis_radial_highest": 0.14332262410763974,
+      "surface_triaxiality_lowest": 0.975909781452335,
+      "axis_triaxiality_highest": 1.0019004464804486,
+      "surface_mises_over_axial_highest": 1.0081602510743934,
+      "sideways_strain": 1.6711083191852922e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.2681251421031952,
-        "axis_lowest": 0.9737327920094238
+        "surface_highest": 1.0323018457841908,
+        "axis_lowest": 0.9975071925067924
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.1259375953961945,
-        "axis_lowest": 0.9864124032801147
+        "surface_highest": 1.0164036023144842,
+        "axis_lowest": 0.9987180210636677
        },
        "Rice and Tracey": {
-        "surface_highest": 1.0914472599089706,
-        "axis_lowest": 0.9899172838089301
+        "surface_highest": 1.012117943741816,
+        "axis_lowest": 0.9990502280789162
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9394329113169778,
-        "axis": 1.0060109663841308
+        "surface": 0.9896677368046369,
+        "axis": 1.0007256932780473
        },
        "ductility does not depend on rate": {
-        "surface": 0.9687700419768718,
-        "axis": 1.0030798835438937
+        "surface": 0.9946878145868743,
+        "axis": 1.0003728468144488
        },
        "Rice and Tracey": {
-        "surface": 0.9769136076221314,
-        "axis": 1.0022794708492495
+        "surface": 0.9960663412071696,
+        "axis": 1.0002761564234792
        }
       },
-      "surface_hoop_at_end": -1.9615006357395701,
-      "surface_axial_at_end_over_steady": 0.9980132324494165
+      "surface_hoop_at_end": -0.3326541322269634,
+      "surface_axial_at_end_over_steady": 0.9996637907570348,
+      "surface_plastic_strain": 0.010224779774127089,
+      "axis_plastic_strain": 0.012104878630026404
      },
      "loaded plastically, published proof stresses": {
-      "surface_hoop_lowest": -79.21705083413678,
-      "hoop_over_axial_carried": -0.22399744162723592,
-      "axis_radial_highest": 2.0217066660790133,
-      "surface_triaxiality_lowest": 0.8022698409522043,
-      "axis_triaxiality_highest": 1.02746961356397,
-      "surface_mises_over_axial_highest": 1.0752811809646956,
-      "sideways_strain": 0.00016267546215789882,
+      "surface_hoop_lowest": -18.15592467569448,
+      "surface_hoop_highest": -0.041915847621936564,
+      "hoop_over_axial_carried": -0.0516058587280245,
+      "axis_radial_highest": 0.307451067155597,
+      "surface_triaxiality_lowest": 0.9530045057482538,
+      "axis_triaxiality_highest": 1.0041501010890563,
+      "surface_mises_over_axial_highest": 1.016164552487019,
+      "sideways_strain": 3.7283935799334414e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.3092377959690367,
-        "axis_lowest": 0.9645662513584397
+        "surface_highest": 1.0642787158685902,
+        "axis_lowest": 0.9945643607434148
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.1434876718993998,
-        "axis_lowest": 0.9816288559595769
+        "surface_highest": 1.0322679722035673,
+        "axis_lowest": 0.997202601795542
        },
        "Rice and Tracey": {
-        "surface_highest": 1.1039173484565998,
-        "axis_lowest": 0.9863590853218263
+        "surface_highest": 1.023775994305582,
+        "axis_lowest": 0.9979271008844878
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.941559951437022,
-        "axis": 1.005363426531082
+        "surface": 0.9967592518888243,
+        "axis": 0.9996176289030378
        },
        "ductility does not depend on rate": {
-        "surface": 0.9698610263498494,
-        "axis": 1.0027485629492519
+        "surface": 0.9983335795275735,
+        "axis": 0.9998034179816354
        },
        "Rice and Tracey": {
-        "surface": 0.977721784499794,
-        "axis": 1.0020343494660133
+        "surface": 0.9987661477741409,
+        "axis": 0.9998543717482611
        }
       },
-      "surface_hoop_at_end": -1.6727924773352896,
-      "surface_axial_at_end_over_steady": 0.9983063891795866
+      "surface_hoop_at_end": -0.041915847621936564,
+      "surface_axial_at_end_over_steady": 0.9999575401917417,
+      "surface_plastic_strain": 0.007801644171106891,
+      "axis_plastic_strain": 0.010249911189171117
      },
      "hardened under load": {
-      "surface_hoop_lowest": -48.24464806069371,
-      "hoop_over_axial_carried": -0.20087552000139927,
-      "axis_radial_highest": 1.159111367760638,
-      "surface_triaxiality_lowest": 0.8493645138034324,
-      "axis_triaxiality_highest": 1.0153017552512213,
-      "surface_mises_over_axial_highest": 1.0555467093233841,
-      "sideways_strain": 9.907236304901014e-05,
+      "surface_hoop_lowest": -48.24464805924604,
+      "surface_hoop_highest": 6.939160357433138e-10,
+      "hoop_over_axial_carried": -0.20087551999699912,
+      "axis_radial_highest": 1.159111367728741,
+      "surface_triaxiality_lowest": 0.8493645138060574,
+      "axis_triaxiality_highest": 1.0153017552507846,
+      "surface_mises_over_axial_highest": 1.0555467093223148,
+      "sideways_strain": 9.907236304618459e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.2257767374162147,
-        "axis_lowest": 0.9801042795935146
+        "surface_highest": 1.2257767374117414,
+        "axis_lowest": 0.9801042795940776
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.1074285705854106,
-        "axis_lowest": 0.9897244728964553
+        "surface_highest": 1.1074285705834344,
+        "axis_lowest": 0.9897244728967473
        },
        "Rice and Tracey": {
-        "surface_highest": 1.0782266955520445,
-        "axis_lowest": 0.9923783158392901
+        "surface_highest": 1.0782266955506294,
+        "axis_lowest": 0.992378315839507
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9342860003446181,
-        "axis": 1.0066381428218878
+        "surface": 0.9342860003460676,
+        "axis": 1.0066381428176148
        },
        "ductility does not depend on rate": {
-        "surface": 0.9661202627578189,
-        "axis": 1.0034017924371823
+        "surface": 0.9661202627601682,
+        "axis": 1.0034017924349892
        },
        "Rice and Tracey": {
-        "surface": 0.9749533992770082,
-        "axis": 1.0025178332426303
+        "surface": 0.974953399279598,
+        "axis": 1.0025178332410063
        }
       },
-      "surface_hoop_at_end": -2.8810093334491866,
-      "surface_axial_at_end_over_steady": 0.9970779235847121
+      "surface_hoop_at_end": -2.8810093384043114,
+      "surface_axial_at_end_over_steady": 0.997077923587555
      }
     }
    },
@@ -1825,160 +1857,168 @@
     "axis_steady_stress": 227.4238307268806,
     "cases": {
      "loaded elastically": {
-      "surface_hoop_lowest": -44.35601310604989,
-      "hoop_over_axial_carried": -0.20397646712977946,
-      "axis_radial_highest": 1.0027931891148707,
-      "surface_triaxiality_lowest": 0.854686848134095,
-      "axis_triaxiality_highest": 1.0131591567577878,
-      "surface_mises_over_axial_highest": 1.0534110952155056,
-      "sideways_strain": 9.090288130908888e-05,
+      "surface_hoop_lowest": -44.35601310525561,
+      "surface_hoop_highest": -5.587708074017428e-11,
+      "hoop_over_axial_carried": -0.20397646712815287,
+      "axis_radial_highest": 1.0027931891155788,
+      "surface_triaxiality_lowest": 0.8546868481323987,
+      "axis_triaxiality_highest": 1.0131591567577973,
+      "surface_mises_over_axial_highest": 1.0534110952161888,
+      "sideways_strain": 9.090288130745902e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.2168139932320778,
-        "axis_lowest": 0.9828661241499379
+        "surface_highest": 1.2168139932349342,
+        "axis_lowest": 0.9828661241499256
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.103432933655395,
-        "axis_lowest": 0.9911569014355834
+        "surface_highest": 1.1034329336566666,
+        "axis_lowest": 0.9911569014355769
        },
        "Rice and Tracey": {
-        "surface_highest": 1.075361168587286,
-        "axis_lowest": 0.993442019652321
+        "surface_highest": 1.075361168588198,
+        "axis_lowest": 0.9934420196523163
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9393771655879734,
-        "axis": 1.0054044504055148
+        "surface": 0.9393771655894885,
+        "axis": 1.0054044504113167
        },
        "ductility does not depend on rate": {
-        "surface": 0.9687555241723736,
-        "axis": 1.002770521597088
+        "surface": 0.9687555241718043,
+        "axis": 1.0027705216000642
        },
        "Rice and Tracey": {
-        "surface": 0.976901528550567,
-        "axis": 1.0020507909184464
+        "surface": 0.9769015285494353,
+        "axis": 1.0020507909206497
        }
       },
-      "surface_hoop_at_end": -2.1501355281444616,
-      "surface_axial_at_end_over_steady": 0.9977091320413958
+      "surface_hoop_at_end": -2.1501355358544174,
+      "surface_axial_at_end_over_steady": 0.9977091320425524
      },
      "loaded plastically, tensile strength as hardness": {
-      "surface_hoop_lowest": -54.12612701284926,
-      "hoop_over_axial_carried": -0.22442374701265694,
-      "axis_radial_highest": 1.3819966231464595,
-      "surface_triaxiality_lowest": 0.8331561785307774,
-      "axis_triaxiality_highest": 1.0182746551266102,
-      "surface_mises_over_axial_highest": 1.0622277739624386,
-      "sideways_strain": 0.0001109256796323462,
+      "surface_hoop_lowest": -6.129937646860583,
+      "surface_hoop_highest": -0.21071100458328829,
+      "hoop_over_axial_carried": -0.024269822832456985,
+      "axis_radial_highest": 0.09754307138135232,
+      "surface_triaxiality_lowest": 0.9809620042484773,
+      "axis_triaxiality_highest": 1.0012862883267812,
+      "surface_mises_over_axial_highest": 1.006427487056479,
+      "sideways_strain": 1.2562648338588832e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.2538072516033245,
-        "axis_lowest": 0.9762850129508803
+        "surface_highest": 1.025417124931889,
+        "axis_lowest": 0.9983121007710403
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.1197044172986514,
-        "axis_lowest": 0.9877403768729197
+        "surface_highest": 1.0129397159597433,
+        "axis_lowest": 0.9991321321947195
        },
        "Rice and Tracey": {
-        "surface_highest": 1.0870003289214005,
-        "axis_lowest": 0.9909042909570478
+        "surface_highest": 1.0095644476336214,
+        "axis_lowest": 0.9993570626094863
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.944742164804919,
-        "axis": 1.0048399936562284
+        "surface": 0.9921310905724859,
+        "axis": 1.0004570016069985
        },
        "ductility does not depend on rate": {
-        "surface": 0.9715191193945377,
-        "axis": 1.0024807478562796
+        "surface": 0.9959547331407825,
+        "axis": 1.0002348253795785
        },
        "Rice and Tracey": {
-        "surface": 0.9789451419688149,
-        "axis": 1.001836211907465
+        "surface": 0.9970043146436555,
+        "axis": 1.0001739335820963
        }
       },
-      "surface_hoop_at_end": -1.487460448112681,
-      "surface_axial_at_end_over_steady": 0.9984168412381947
+      "surface_hoop_at_end": -0.21071100458328829,
+      "surface_axial_at_end_over_steady": 0.999776149829597,
+      "surface_plastic_strain": 0.010974343916738665,
+      "axis_plastic_strain": 0.01268283236782343
      },
      "loaded plastically, published proof stresses": {
-      "surface_hoop_lowest": -71.953918218292,
-      "hoop_over_axial_carried": -0.22442374701258624,
-      "axis_radial_highest": 1.8371917129416173,
-      "surface_triaxiality_lowest": 0.8100116896025308,
-      "axis_triaxiality_highest": 1.02476592852529,
-      "surface_mises_over_axial_highest": 1.071986507785218,
-      "sideways_strain": 0.00014746182150955788,
+      "surface_hoop_lowest": -13.480049848679414,
+      "surface_hoop_highest": 1.4030664746743469,
+      "hoop_over_axial_carried": -0.04181855147832146,
+      "axis_radial_highest": 0.1953399828785507,
+      "surface_triaxiality_lowest": 0.9633176708665045,
+      "axis_triaxiality_highest": 1.0026189589888093,
+      "surface_mises_over_axial_highest": 1.0125318144698408,
+      "sideways_strain": 2.7625913278365813e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.2951373152573542,
-        "axis_lowest": 0.9679973595341923
+        "surface_highest": 1.0497283173056762,
+        "axis_lowest": 0.9965663423927721
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.1374803076512894,
-        "axis_lowest": 0.9834219519453894
+        "surface_highest": 1.0250926128210789,
+        "axis_lowest": 0.998233764315879
        },
        "Rice and Tracey": {
-        "surface_highest": 1.099652427857418,
-        "axis_lowest": 0.9876933891538278
+        "surface_highest": 1.0185103967809062,
+        "axis_lowest": 0.9986913774997556
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.946560859208218,
-        "axis": 1.0043959391604216
+        "surface": 1.0007709351775966,
+        "axis": 0.9993801002285071
        },
        "ductility does not depend on rate": {
-        "surface": 0.9724514503289279,
-        "axis": 1.0022533426161697
+        "surface": 1.0003958878574386,
+        "axis": 0.9996812740238327
        },
        "Rice and Tracey": {
-        "surface": 0.9796359917560433,
-        "axis": 1.001667929848489
+        "surface": 1.0002935238763664,
+        "axis": 0.9997638817640097
        }
       },
-      "surface_hoop_at_end": -1.273754053777009,
-      "surface_axial_at_end_over_steady": 0.9986447547250757
+      "surface_hoop_at_end": 0.060540095536055105,
+      "surface_axial_at_end_over_steady": 1.0000642334486771,
+      "surface_plastic_strain": 0.00864299047573517,
+      "axis_plastic_strain": 0.010879269626460249
      },
      "hardened under load": {
-      "surface_hoop_lowest": -43.56049921888308,
-      "hoop_over_axial_carried": -0.19776312299081325,
-      "axis_radial_highest": 1.0087068668642134,
-      "surface_triaxiality_lowest": 0.8574932694155407,
-      "axis_triaxiality_highest": 1.0132609801338497,
-      "surface_mises_over_axial_highest": 1.0522800708122815,
-      "sideways_strain": 8.927256110214068e-05,
+      "surface_hoop_lowest": -43.56049921899511,
+      "surface_hoop_highest": -5.587708074017428e-11,
+      "hoop_over_axial_carried": -0.19776312299116422,
+      "axis_radial_highest": 1.0087068668707673,
+      "surface_triaxiality_lowest": 0.8574932694152105,
+      "axis_triaxiality_highest": 1.0132609801339403,
+      "surface_mises_over_axial_highest": 1.0522800708124154,
+      "sideways_strain": 8.92725611024108e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.2120925253660806,
-        "axis_lowest": 0.982734696183571
+        "surface_highest": 1.2120925253666375,
+        "axis_lowest": 0.9827346961834541
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.1013306222011907,
-        "axis_lowest": 0.9910887807908124
+        "surface_highest": 1.101330622201438,
+        "axis_lowest": 0.9910887807907519
        },
        "Rice and Tracey": {
-        "surface_highest": 1.0738532685510134,
-        "axis_lowest": 0.9933914431296186
+        "surface_highest": 1.0738532685511908,
+        "axis_lowest": 0.9933914431295736
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9402934389171145,
-        "axis": 1.0052542613335955
+        "surface": 0.9402934388495202,
+        "axis": 1.0052542613473712
        },
        "ductility does not depend on rate": {
-        "surface": 0.9692302405612608,
-        "axis": 1.0026937425970461
+        "surface": 0.9692302405234944,
+        "axis": 1.0026937426041205
        },
        "Rice and Tracey": {
-        "surface": 0.9772515415878654,
-        "axis": 1.0019940009656556
+        "surface": 0.9772515415583173,
+        "axis": 1.001994000970895
        }
       },
-      "surface_hoop_at_end": -2.1856046598234666,
-      "surface_axial_at_end_over_steady": 0.9976712483691349
+      "surface_hoop_at_end": -2.1856046681767225,
+      "surface_axial_at_end_over_steady": 0.9976712483276173
      }
     }
    },
@@ -1989,160 +2029,168 @@
     "axis_steady_stress": 226.82039921640342,
     "cases": {
      "loaded elastically": {
-      "surface_hoop_lowest": -47.85835673735482,
-      "hoop_over_axial_carried": -0.20007227826084562,
-      "axis_radial_highest": 1.0748784829810876,
-      "surface_triaxiality_lowest": 0.8487044503210166,
-      "axis_triaxiality_highest": 1.0141475819304977,
-      "surface_mises_over_axial_highest": 1.0558235663822386,
-      "sideways_strain": 9.819790543268434e-05,
+      "surface_hoop_lowest": -47.85835673723704,
+      "surface_hoop_highest": -1.30569333123276e-10,
+      "hoop_over_axial_carried": -0.20007227826049628,
+      "axis_radial_highest": 1.0748784829810063,
+      "surface_triaxiality_lowest": 0.8487044503213185,
+      "axis_triaxiality_highest": 1.0141475819304966,
+      "surface_mises_over_axial_highest": 1.0558235663821096,
+      "sideways_strain": 9.819790543226269e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.2269227279632315,
-        "axis_lowest": 0.981591062229178
+        "surface_highest": 1.2269227279627013,
+        "axis_lowest": 0.9815910622291801
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.1079268069885593,
-        "axis_lowest": 0.9904958349963181
+        "surface_highest": 1.107926806988331,
+        "axis_lowest": 0.9904958349963189
        },
        "Rice and Tracey": {
-        "surface_highest": 1.078582603312993,
-        "axis_lowest": 0.9929511694045708
+        "surface_highest": 1.0785826033128303,
+        "axis_lowest": 0.9929511694045714
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9346664759626134,
-        "axis": 1.0060946796692758
+        "surface": 0.9346664760438375,
+        "axis": 1.0060946796535304
        },
        "ductility does not depend on rate": {
-        "surface": 0.9663181278195845,
-        "axis": 1.0031237625850205
+        "surface": 0.9663181278640408,
+        "axis": 1.003123762576933
        },
        "Rice and Tracey": {
-        "surface": 0.9751007217602828,
-        "axis": 1.0023121456751691
+        "surface": 0.9751007217946313,
+        "axis": 1.0023121456691797
        }
       },
-      "surface_hoop_at_end": -2.676008757465764,
-      "surface_axial_at_end_over_steady": 0.9972547362908051
+      "surface_hoop_at_end": -2.6760086669585803,
+      "surface_axial_at_end_over_steady": 0.9972547363776109
      },
      "loaded plastically, tensile strength as hardness": {
-      "surface_hoop_lowest": -58.37704482946984,
-      "hoop_over_axial_carried": -0.22447800371576943,
-      "axis_radial_highest": 1.4483077776690305,
-      "surface_triaxiality_lowest": 0.8268786533354201,
-      "axis_triaxiality_highest": 1.0192048385191397,
-      "surface_mises_over_axial_highest": 1.0648291635433313,
-      "sideways_strain": 0.00011978061760567673,
+      "surface_hoop_lowest": -7.430055029189134,
+      "surface_hoop_highest": -0.2921196530842849,
+      "hoop_over_axial_carried": -0.027355788946121097,
+      "axis_radial_highest": 0.11891981746930469,
+      "surface_triaxiality_lowest": 0.9777649496853212,
+      "axis_triaxiality_highest": 1.0015722318192393,
+      "surface_mises_over_axial_highest": 1.0075226954599266,
+      "sideways_strain": 1.5245317450574556e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.2648111015511216,
-        "axis_lowest": 0.9750930715028491
+        "surface_highest": 1.0297669974104786,
+        "axis_lowest": 0.9979372659101187
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.1244940202270588,
-        "axis_lowest": 0.9871203952344769
+        "surface_highest": 1.015130205456443,
+        "axis_lowest": 0.998939306455513
        },
        "Rice and Tracey": {
-        "surface_highest": 1.090417524975596,
-        "axis_lowest": 0.990443536754313
+        "surface_highest": 1.0111795544979456,
+        "axis_lowest": 0.9992141929985409
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9407010032744223,
-        "axis": 1.0054039054983772
+        "surface": 0.990532637968655,
+        "axis": 1.0005838600193577
        },
        "ductility does not depend on rate": {
-        "surface": 0.9694278499337039,
-        "axis": 1.0027693537973597
+        "surface": 0.9951326911463328,
+        "axis": 1.000299994187057
        },
        "Rice and Tracey": {
-        "surface": 0.977400026219079,
-        "axis": 1.0020497469898464
+        "surface": 0.996395698073449,
+        "axis": 1.0002222004263412
        }
       },
-      "surface_hoop_at_end": -1.8405036372228711,
-      "surface_axial_at_end_over_steady": 0.9981142587280243
+      "surface_hoop_at_end": -0.2921196530842849,
+      "surface_axial_at_end_over_steady": 0.9997013389835346,
+      "surface_plastic_strain": 0.010572097568546972,
+      "axis_plastic_strain": 0.012409491740655882
      },
      "loaded plastically, published proof stresses": {
-      "surface_hoop_lowest": -77.53721891253147,
-      "hoop_over_axial_carried": -0.22447800371557017,
-      "axis_radial_highest": 1.923662931945269,
-      "surface_triaxiality_lowest": 0.8040045597666157,
-      "axis_triaxiality_highest": 1.0260276628013831,
-      "surface_mises_over_axial_highest": 1.0745470490689626,
-      "sideways_strain": 0.00015909431516946998,
+      "surface_hoop_lowest": -16.49586429367571,
+      "surface_hoop_highest": 0.09893117173021437,
+      "hoop_over_axial_carried": -0.04780900896070645,
+      "axis_radial_highest": 0.24758136094305883,
+      "surface_triaxiality_lowest": 0.9568518126645613,
+      "axis_triaxiality_highest": 1.0033299064192953,
+      "surface_mises_over_axial_highest": 1.0148038141576252,
+      "sideways_strain": 3.384694821083025e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.3060808018834082,
-        "axis_lowest": 0.9663946409941948
+        "surface_highest": 1.0588211429614411,
+        "axis_lowest": 0.9956362717539482
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.1421397178871542,
-        "axis_lowest": 0.9825847569035843
+        "surface_highest": 1.0295849870147815,
+        "axis_lowest": 0.9977548373235
        },
        "Rice and Tracey": {
-        "surface_highest": 1.1029602704849313,
-        "axis_lowest": 0.9870704823585178
+        "surface_highest": 1.0218084970719075,
+        "axis_lowest": 0.9983364320560401
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9427593847347755,
-        "axis": 1.004860411710715
+        "surface": 0.9984026332280087,
+        "axis": 0.9994871064137342
        },
        "ductility does not depend on rate": {
-        "surface": 0.9704834701005532,
-        "axis": 1.0024911432594605
+        "surface": 0.9991784630800579,
+        "axis": 0.999736305931549
        },
        "Rice and Tracey": {
-        "surface": 0.9781820582468509,
-        "axis": 1.0018438925375317
+        "surface": 0.9993918432924128,
+        "axis": 0.999804653267646
        }
       },
-      "surface_hoop_at_end": -1.5702335599296302,
-      "surface_axial_at_end_over_steady": 0.9983918301492013
+      "surface_hoop_at_end": 0.005959674188659392,
+      "surface_axial_at_end_over_steady": 1.0000060030455982,
+      "surface_plastic_strain": 0.008182310936116885,
+      "axis_plastic_strain": 0.010580440641353472
      },
      "hardened under load": {
-      "surface_hoop_lowest": -47.13625945112138,
-      "hoop_over_axial_carried": -0.20102245964721374,
-      "axis_radial_highest": 1.0779515545224816,
-      "surface_triaxiality_lowest": 0.8512404394972513,
-      "axis_triaxiality_highest": 1.014197309821151,
-      "surface_mises_over_axial_highest": 1.05479373545796,
-      "sideways_strain": 9.671627409651918e-05,
+      "surface_hoop_lowest": -47.136259453247945,
+      "surface_hoop_highest": -1.30569333123276e-10,
+      "hoop_over_axial_carried": -0.20102245965205104,
+      "axis_radial_highest": 1.0779515545599452,
+      "surface_triaxiality_lowest": 0.8512404394931917,
+      "axis_triaxiality_highest": 1.0141973098216615,
+      "surface_mises_over_axial_highest": 1.054793735459602,
+      "sideways_strain": 9.671627410097476e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.2226121246562816,
-        "axis_lowest": 0.9815269573009071
+        "surface_highest": 1.2226121246631572,
+        "axis_lowest": 0.9815269573002485
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.1060187182794414,
-        "axis_lowest": 0.9904625882480187
+        "surface_highest": 1.1060187182824925,
+        "axis_lowest": 0.9904625882476771
        },
        "Rice and Tracey": {
-        "surface_highest": 1.0772158331208836,
-        "axis_lowest": 0.9929264810279093
+        "surface_highest": 1.0772158331230701,
+        "axis_lowest": 0.9929264810276557
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9356378754794066,
-        "axis": 1.005924742254549
+        "surface": 0.9356378755081822,
+        "axis": 1.0059247422529445
        },
        "ductility does not depend on rate": {
-        "surface": 0.9668215125836921,
-        "axis": 1.0030368969692254
+        "surface": 0.9668215125992164,
+        "axis": 1.003036896968399
        },
        "Rice and Tracey": {
-        "surface": 0.9754719303514661,
-        "axis": 1.0022478969279782
+        "surface": 0.9754719303633745,
+        "axis": 1.0022478969273658
        }
       },
-      "surface_hoop_at_end": -2.713544279580399,
-      "surface_axial_at_end_over_steady": 0.9972161274535316
+      "surface_hoop_at_end": -2.7135442089322055,
+      "surface_axial_at_end_over_steady": 0.9972161275383298
      }
     }
    },
@@ -2153,160 +2201,168 @@
     "axis_steady_stress": 237.2781326120267,
     "cases": {
      "loaded elastically": {
-      "surface_hoop_lowest": -38.63870298995294,
-      "hoop_over_axial_carried": -0.20889239738880425,
-      "axis_radial_highest": 0.23114202655217045,
-      "surface_triaxiality_lowest": 0.8652791339533985,
-      "axis_triaxiality_highest": 1.002920345313921,
-      "surface_mises_over_axial_highest": 1.0491436144948205,
-      "sideways_strain": 7.93823162615887e-05,
+      "surface_hoop_lowest": -38.638702990170486,
+      "surface_hoop_highest": -2.445119662297657e-10,
+      "hoop_over_axial_carried": -0.20889239739024826,
+      "axis_radial_highest": 0.23114202655219174,
+      "surface_triaxiality_lowest": 0.8652791339526013,
+      "axis_triaxiality_highest": 1.0029203453139215,
+      "surface_mises_over_axial_highest": 1.0491436144950996,
+      "sideways_strain": 7.938231626305968e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.1990600634552544,
-        "axis_lowest": 0.9961719588563082
+        "surface_highest": 1.1990600634564754,
+        "axis_lowest": 0.9961719588563074
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.0955174276002442,
-        "axis_lowest": 0.9980307085170506
+        "surface_highest": 1.095517427600832,
+        "axis_lowest": 0.9980307085170502
        },
        "Rice and Tracey": {
-        "surface_highest": 1.0696809570420842,
-        "axis_lowest": 0.9985408928764495
+        "surface_highest": 1.0696809570425105,
+        "axis_lowest": 0.9985408928764493
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9464695256155878,
-        "axis": 1.0011782624882
+        "surface": 0.9464695254810668,
+        "axis": 1.0011782624796706
        },
        "ductility does not depend on rate": {
-        "surface": 0.972412913449696,
-        "axis": 1.000605239136636
+        "surface": 0.9724129133745602,
+        "axis": 1.0006052391322524
        },
        "Rice and Tracey": {
-        "surface": 0.979600680062212,
-        "axis": 1.0004482562955037
+        "surface": 0.979600680003409,
+        "axis": 1.0004482562922568
        }
       },
-      "surface_hoop_at_end": -1.501052945453868,
-      "surface_axial_at_end_over_steady": 0.9982909575232973
+      "surface_hoop_at_end": -1.5010530142377263,
+      "surface_axial_at_end_over_steady": 0.9982909574154378
      },
      "loaded plastically, tensile strength as hardness": {
-      "surface_hoop_lowest": -47.354823999839404,
-      "hoop_over_axial_carried": -0.232394324003198,
-      "axis_radial_highest": 0.29910630523102794,
-      "surface_triaxiality_lowest": 0.8439551674780221,
-      "axis_triaxiality_highest": 1.0037836255212715,
-      "surface_mises_over_axial_highest": 1.0577472525978584,
-      "sideways_strain": 9.728938407420635e-05,
+      "surface_hoop_lowest": -2.4427882811769166,
+      "surface_hoop_highest": -0.06806892598009995,
+      "hoop_over_axial_carried": -0.011310540170690914,
+      "axis_radial_highest": 0.011806519122700365,
+      "surface_triaxiality_lowest": 0.9919283707526285,
+      "axis_triaxiality_highest": 1.00014926865794,
+      "surface_mises_over_axial_highest": 1.0027050648227125,
+      "sideways_strain": 5.01865168386328e-06,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.2350091523988769,
-        "axis_lowest": 0.9950431643403141
+        "surface_highest": 1.010674503409506,
+        "axis_lowest": 0.9998039797103934
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.1115075036078814,
-        "axis_lowest": 0.9974493113217165
+        "surface_highest": 1.0054643085278476,
+        "axis_lowest": 0.9998992487316404
        },
        "Rice and Tracey": {
-        "surface_highest": 1.0811468936693889,
-        "axis_lowest": 0.9981099755892061
+        "surface_highest": 1.0040439694903436,
+        "axis_lowest": 0.9999253684561022
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.95109542472033,
-        "axis": 1.0010392193478665
+        "surface": 0.9967596154242241,
+        "axis": 1.0000530707421063
        },
        "ductility does not depend on rate": {
-        "surface": 0.9747952221610199,
-        "axis": 1.0005338092952014
+        "surface": 0.9983343896407756,
+        "axis": 1.0000272754541326
        },
        "Rice and Tracey": {
-        "surface": 0.9813628721009491,
-        "axis": 1.0003953519389275
+        "surface": 0.9987663510385093,
+        "axis": 1.0000202038873593
        }
       },
-      "surface_hoop_at_end": -1.0297083767319741,
-      "surface_axial_at_end_over_steady": 0.9988285416059786
+      "surface_hoop_at_end": -0.06806892598009995,
+      "surface_axial_at_end_over_steady": 0.9999226825681908,
+      "surface_plastic_strain": 0.016783527967869215,
+      "axis_plastic_strain": 0.018245783809501138
      },
      "loaded plastically, published proof stresses": {
-      "surface_hoop_lowest": -87.15198924532386,
-      "hoop_over_axial_carried": -0.23239432400315976,
-      "axis_radial_highest": 0.5504763255997756,
-      "surface_triaxiality_lowest": 0.7948342275901478,
-      "axis_triaxiality_highest": 1.0070342276964663,
-      "surface_mises_over_axial_highest": 1.0785006718859786,
-      "sideways_strain": 0.00017905173408686026,
+      "surface_hoop_lowest": -9.028221077921302,
+      "surface_hoop_highest": 20.671011881297346,
+      "hoop_over_axial_carried": -0.023460674775875212,
+      "axis_radial_highest": 0.036393260059838894,
+      "surface_triaxiality_lowest": 0.978240956710967,
+      "axis_triaxiality_highest": 1.00046438018936,
+      "surface_mises_over_axial_highest": 1.0073590364373475,
+      "sideways_strain": 4.246811294706294e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.3230225323639118,
-        "axis_lowest": 0.9908042561479863
+        "surface_highest": 1.029117111043997,
+        "axis_lowest": 0.999390299960626
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.149292615305377,
-        "axis_lowest": 0.9952631507297971
+        "surface_highest": 1.0148036987586204,
+        "axis_lowest": 0.999686592494578
        },
        "Rice and Tracey": {
-        "surface_highest": 1.108029138433994,
-        "axis_lowest": 0.9964890639518799
+        "surface_highest": 1.0109389188490814,
+        "axis_lowest": 0.9997678368593538
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9547807331733654,
-        "axis": 1.0007738519737088
+        "surface": 1.0279925494692657,
+        "axis": 0.9993574570171712
        },
        "ductility does not depend on rate": {
-        "surface": 0.9766769613184659,
-        "axis": 1.0003975294083634
+        "surface": 1.0143784322288905,
+        "axis": 0.9996696455036402
        },
        "Rice and Tracey": {
-        "surface": 0.9827595669186607,
-        "axis": 1.0002944258277406
+        "surface": 1.010660909530516,
+        "axis": 0.9997552699087043
        }
       },
-      "surface_hoop_at_end": -0.6750169335973052,
-      "surface_axial_at_end_over_steady": 0.9992325194477947
+      "surface_hoop_at_end": 0.5792830134531926,
+      "surface_axial_at_end_over_steady": 1.0006572525981172,
+      "surface_plastic_strain": 0.014148777600872832,
+      "axis_plastic_strain": 0.016803253442211855
      },
      "hardened under load": {
-      "surface_hoop_lowest": -38.178801544571954,
-      "hoop_over_axial_carried": -0.2065982709685098,
-      "axis_radial_highest": 0.22919998568408975,
-      "surface_triaxiality_lowest": 0.8670953354585762,
-      "axis_triaxiality_highest": 1.0028961137167722,
-      "surface_mises_over_axial_highest": 1.048421818990724,
-      "sideways_strain": 7.843745944396324e-05,
+      "surface_hoop_lowest": -38.17880154472027,
+      "surface_hoop_highest": -2.445119662297657e-10,
+      "hoop_over_axial_carried": -0.20659827096815475,
+      "axis_radial_highest": 0.22919998569298627,
+      "surface_triaxiality_lowest": 0.8670953354580148,
+      "axis_triaxiality_highest": 1.0028961137168857,
+      "surface_mises_over_axial_highest": 1.0484218189909646,
+      "sideways_strain": 7.843745944416001e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.1960587347251201,
-        "axis_lowest": 0.9962036617008085
+        "surface_highest": 1.1960587347260925,
+        "axis_lowest": 0.9962036617006602
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.0941668770047188,
-        "axis_lowest": 0.9980470327682505
+        "surface_highest": 1.0941668770051387,
+        "axis_lowest": 0.9980470327681741
        },
        "Rice and Tracey": {
-        "surface_highest": 1.0687100198810708,
-        "axis_lowest": 0.9985529910700655
+        "surface_highest": 1.0687100198813708,
+        "axis_lowest": 0.9985529910700087
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.94665735707095,
-        "axis": 1.001163773741881
+        "surface": 0.9466573570185086,
+        "axis": 1.0011637737444123
        },
        "ductility does not depend on rate": {
-        "surface": 0.9725110400363622,
-        "axis": 1.0005978039518166
+        "surface": 0.9725110400042185,
+        "axis": 1.0005978039531174
        },
        "Rice and Tracey": {
-        "surface": 0.9796727605622062,
-        "axis": 1.0004427510727882
+        "surface": 0.9796727605356684,
+        "axis": 1.000442751073752
        }
       },
-      "surface_hoop_at_end": -1.567262829882384,
-      "surface_axial_at_end_over_steady": 0.9982153841434075
+      "surface_hoop_at_end": -1.567262807554556,
+      "surface_axial_at_end_over_steady": 0.998215384166397
      }
     }
    },
@@ -2317,160 +2373,168 @@
     "axis_steady_stress": 237.23381696710186,
     "cases": {
      "loaded elastically": {
-      "surface_hoop_lowest": -34.75666421430468,
-      "hoop_over_axial_carried": -0.2106293956165756,
-      "axis_radial_highest": 0.2261778788434782,
-      "surface_triaxiality_lowest": 0.8735255390463412,
-      "axis_triaxiality_highest": 1.0028573759784511,
-      "surface_mises_over_axial_highest": 1.0458841033088948,
-      "sideways_strain": 7.136623479882148e-05,
+      "surface_hoop_lowest": -34.756664214107,
+      "surface_hoop_highest": 2.2089352569309995e-10,
+      "hoop_over_axial_carried": -0.210629395615852,
+      "axis_radial_highest": 0.22617787884340146,
+      "surface_triaxiality_lowest": 0.8735255390465262,
+      "axis_triaxiality_highest": 1.0028573759784507,
+      "surface_mises_over_axial_highest": 1.0458841033088047,
+      "sideways_strain": 7.136623479823284e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.1855181980006828,
-        "axis_lowest": 0.9962543454122254
+        "surface_highest": 1.1855181980003362,
+        "axis_lowest": 0.9962543454122262
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.0894001302910339,
-        "axis_lowest": 0.9980731300166755
+        "surface_highest": 1.0894001302908947,
+        "axis_lowest": 0.998073130016676
        },
        "Rice and Tracey": {
-        "surface_highest": 1.0652795260275318,
-        "axis_lowest": 0.9985723320996055
+        "surface_highest": 1.0652795260274335,
+        "axis_lowest": 0.9985723320996058
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9517913013452107,
-        "axis": 1.0010628933802068
+        "surface": 0.9517913013886603,
+        "axis": 1.0010628933791055
        },
        "ductility does not depend on rate": {
-        "surface": 0.9751619960560333,
-        "axis": 1.0005459838133608
+        "surface": 0.9751619960781905,
+        "axis": 1.0005459838127948
        },
        "Rice and Tracey": {
-        "surface": 0.9816318611791927,
-        "axis": 1.0004043715228181
+        "surface": 0.9816318611955087,
+        "axis": 1.0004043715223991
        }
       },
-      "surface_hoop_at_end": -1.108361082117662,
-      "surface_axial_at_end_over_steady": 0.998677995274612
+      "surface_hoop_at_end": -1.1083611020741273,
+      "surface_axial_at_end_over_steady": 0.9986779952671762
      },
      "loaded plastically, tensile strength as hardness": {
-      "surface_hoop_lowest": -42.725989312845044,
-      "hoop_over_axial_carried": -0.2321583473228369,
-      "axis_radial_highest": 0.30397615835349384,
-      "surface_triaxiality_lowest": 0.8523942598645649,
-      "axis_triaxiality_highest": 1.0038459782884628,
-      "surface_mises_over_axial_highest": 1.0543192726908552,
-      "sideways_strain": 8.772973627449023e-05,
+      "surface_hoop_lowest": -2.0352090888590055,
+      "surface_hoop_highest": -0.047263628441328365,
+      "hoop_over_axial_carried": -0.010423749675813603,
+      "axis_radial_highest": 0.01037951326443931,
+      "surface_triaxiality_lowest": 0.9929548520647329,
+      "axis_triaxiality_highest": 1.0001312519540466,
+      "surface_mises_over_axial_highest": 1.0023594544536374,
+      "sideways_strain": 4.1789168478446855e-06,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.2206387213366234,
-        "axis_lowest": 0.9949616836241197
+        "surface_highest": 1.0093088202417124,
+        "axis_lowest": 0.9998276372898445
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.1051506863400673,
-        "axis_lowest": 0.9974073314409814
+        "surface_highest": 1.0047676317008647,
+        "axis_lowest": 0.9999114088554457
        },
        "Rice and Tracey": {
-        "surface_highest": 1.0765945555646659,
-        "axis_lowest": 0.9980788586147964
+        "surface_highest": 1.0035287855227248,
+        "axis_lowest": 0.999934376176314
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9556317418131594,
-        "axis": 1.0009577464029558
+        "surface": 0.9972852444905806,
+        "axis": 1.0000431745163438
        },
        "ductility does not depend on rate": {
-        "surface": 0.9771389916620162,
-        "axis": 1.0004919572452846
+        "surface": 0.9986045959823083,
+        "axis": 1.0000221894146655
        },
        "Rice and Tracey": {
-        "surface": 0.9830944977034994,
-        "axis": 1.0003643548321208
+        "surface": 0.9989664680307406,
+        "axis": 1.000016436495127
        }
       },
-      "surface_hoop_at_end": -0.772632464203271,
-      "surface_axial_at_end_over_steady": 0.9990789842528615
+      "surface_hoop_at_end": -0.047263628441328365,
+      "surface_axial_at_end_over_steady": 0.9999437299145593,
+      "surface_plastic_strain": 0.016891226472119266,
+      "axis_plastic_strain": 0.01821334268504119
      },
      "loaded plastically, published proof stresses": {
-      "surface_hoop_lowest": -78.62072489747246,
-      "hoop_over_axial_carried": -0.23215834732355364,
-      "axis_radial_highest": 0.5593510247971312,
-      "surface_triaxiality_lowest": 0.8028698516319427,
-      "axis_triaxiality_highest": 1.0071502002362183,
-      "surface_mises_over_axial_highest": 1.0750240348593116,
-      "sideways_strain": 0.00016143278533533177,
+      "surface_hoop_lowest": -7.160293256301202,
+      "surface_hoop_highest": 19.467442007586556,
+      "hoop_over_axial_carried": -0.02053504579642146,
+      "axis_radial_highest": 0.028666421579970347,
+      "surface_triaxiality_lowest": 0.9816707645721726,
+      "axis_triaxiality_highest": 1.0003659339616489,
+      "surface_mises_over_axial_highest": 1.0061849742438618,
+      "sideways_strain": 3.997270936919462e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.3081366071044698,
-        "axis_lowest": 0.9906533576470749
+        "surface_highest": 1.0244551973141929,
+        "axis_lowest": 0.999519522196815
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.14302079575838,
-        "axis_lowest": 0.9951852431223622
+        "surface_highest": 1.0124547376712645,
+        "axis_lowest": 0.9997530250792154
        },
        "Rice and Tracey": {
-        "surface_highest": 1.10358621703037,
-        "axis_lowest": 0.9964312829433577
+        "surface_highest": 1.0092067414070123,
+        "axis_lowest": 0.9998170497566129
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.958720133396506,
-        "axis": 1.0007525636205483
+        "surface": 1.0266831120050772,
+        "axis": 0.9993735872885767
        },
        "ductility does not depend on rate": {
-        "surface": 0.9787152331169598,
-        "axis": 1.0003865781205887
+        "surface": 1.0137063331618883,
+        "axis": 0.9996779312320196
        },
        "Rice and Tracey": {
-        "surface": 0.9842648276972846,
-        "axis": 1.000286311748292
+        "surface": 1.0101624879556024,
+        "axis": 0.9997614065549694
        }
       },
-      "surface_hoop_at_end": -0.5155234258610765,
-      "surface_axial_at_end_over_steady": 0.9993857510311894
+      "surface_hoop_at_end": 0.4540710049215022,
+      "surface_axial_at_end_over_steady": 1.0005401075470843,
+      "surface_plastic_strain": 0.014340265085453174,
+      "axis_plastic_strain": 0.016743348902337037
      },
      "hardened under load": {
-      "surface_hoop_lowest": -34.15115644657885,
-      "hoop_over_axial_carried": -0.20078422209848718,
-      "axis_radial_highest": 0.22597988529291918,
-      "surface_triaxiality_lowest": 0.8753873625065497,
-      "axis_triaxiality_highest": 1.002855602271026,
-      "surface_mises_over_axial_highest": 1.0451519911395262,
-      "sideways_strain": 7.012293914561604e-05,
+      "surface_hoop_lowest": -34.15115644660689,
+      "surface_hoop_highest": 2.2089352569309995e-10,
+      "hoop_over_axial_carried": -0.20078422209877633,
+      "axis_radial_highest": 0.2259798852923609,
+      "surface_triaxiality_lowest": 0.8753873625068503,
+      "axis_triaxiality_highest": 1.0028556022710187,
+      "surface_mises_over_axial_highest": 1.0451519911394054,
+      "sideways_strain": 7.012293914585531e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.1824845984797174,
-        "axis_lowest": 0.9962566661586274
+        "surface_highest": 1.1824845984792212,
+        "axis_lowest": 0.996256666158637
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.0880238867940237,
-        "axis_lowest": 0.998074324962953
+        "surface_highest": 1.0880238867938012,
+        "axis_lowest": 0.998074324962958
        },
        "Rice and Tracey": {
-        "surface_highest": 1.064288306261549,
-        "axis_lowest": 0.9985732176875783
+        "surface_highest": 1.0642883062613888,
+        "axis_lowest": 0.998573217687582
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9519739816813572,
-        "axis": 1.0010494581826805
+        "surface": 0.9519739815579489,
+        "axis": 1.001049458186492
        },
        "ductility does not depend on rate": {
-        "surface": 0.9752574817715826,
-        "axis": 1.000539090264081
+        "surface": 0.9752574817043471,
+        "axis": 1.0005390902660396
        },
        "Rice and Tracey": {
-        "surface": 0.9817019579257784,
-        "axis": 1.0003992675429565
+        "surface": 0.9817019578739755,
+        "axis": 1.0003992675444073
        }
       },
-      "surface_hoop_at_end": -1.164362768748449,
-      "surface_axial_at_end_over_steady": 0.998611067230447
+      "surface_hoop_at_end": -1.164362922828559,
+      "surface_axial_at_end_over_steady": 0.9986110670409988
      }
     }
    },
@@ -2481,160 +2545,168 @@
     "axis_steady_stress": 237.25422484861198,
     "cases": {
      "loaded elastically": {
-      "surface_hoop_lowest": -37.55759266927655,
-      "hoop_over_axial_carried": -0.20731950192354687,
-      "axis_radial_highest": 0.22797817289409705,
-      "surface_triaxiality_lowest": 0.8674336900856546,
-      "axis_triaxiality_highest": 1.0028801468682005,
-      "surface_mises_over_axial_highest": 1.0482893159313298,
-      "sideways_strain": 7.714386378437491e-05,
+      "surface_hoop_lowest": -37.55759266922071,
+      "surface_hoop_highest": 5.621245691145305e-10,
+      "hoop_over_axial_carried": -0.20731950192323953,
+      "axis_radial_highest": 0.22797817289401223,
+      "surface_triaxiality_lowest": 0.8674336900862524,
+      "axis_triaxiality_highest": 1.0028801468681994,
+      "surface_mises_over_axial_highest": 1.0482893159311193,
+      "sideways_strain": 7.714386378407347e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.1955052302010178,
-        "axis_lowest": 0.9962245521058655
+        "surface_highest": 1.195505230200101,
+        "axis_lowest": 0.996224552105867
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.0939157334031377,
-        "axis_lowest": 0.9980577894006576
+        "surface_highest": 1.0939157334026977,
+        "axis_lowest": 0.9980577894006584
        },
        "Rice and Tracey": {
-        "surface_highest": 1.0685292336838477,
-        "axis_lowest": 0.9985609629740866
+        "surface_highest": 1.0685292336835284,
+        "axis_lowest": 0.9985609629740871
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9479220109726217,
-        "axis": 1.001124443079406
+        "surface": 0.9479220109097319,
+        "axis": 1.0011244430368598
        },
        "ductility does not depend on rate": {
-        "surface": 0.9731635216721087,
-        "axis": 1.0005775978775744
+        "surface": 0.9731635216359569,
+        "axis": 1.0005775978557083
        },
        "Rice and Tracey": {
-        "surface": 0.9801552961299084,
-        "axis": 1.000427785292948
+        "surface": 0.9801552961011183,
+        "axis": 1.0004277852767505
        }
       },
-      "surface_hoop_at_end": -1.3860611191487417,
-      "surface_axial_at_end_over_steady": 0.9984020535209185
+      "surface_hoop_at_end": -1.3860611150467435,
+      "surface_axial_at_end_over_steady": 0.9984020535389538
      },
      "loaded plastically, tensile strength as hardness": {
-      "surface_hoop_lowest": -46.087023846554985,
-      "hoop_over_axial_carried": -0.23233996683907254,
-      "axis_radial_highest": 0.3017335355769349,
-      "surface_triaxiality_lowest": 0.8461923783558215,
-      "axis_triaxiality_highest": 1.0038172611071108,
-      "surface_mises_over_axial_highest": 1.0568357312650443,
-      "sideways_strain": 9.466344451705162e-05,
+      "surface_hoop_lowest": -2.3283211002910207,
+      "surface_hoop_highest": -0.061820893507899655,
+      "hoop_over_axial_carried": -0.01107163861257102,
+      "axis_radial_highest": 0.01114518163214484,
+      "surface_triaxiality_lowest": 0.9922099241154531,
+      "axis_triaxiality_highest": 1.0001409221663653,
+      "surface_mises_over_axial_highest": 1.002610223063866,
+      "sideways_strain": 4.782406777388021e-06,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.231181588284473,
-        "axis_lowest": 0.9949992095420053
+        "surface_highest": 1.0102996772567878,
+        "axis_lowest": 0.9998149393473421
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.10981866441632,
-        "axis_lowest": 0.9974266654692399
+        "surface_highest": 1.0052731660151184,
+        "axis_lowest": 0.9999048820617013
        },
        "Rice and Tracey": {
-        "surface_highest": 1.079938193029471,
-        "axis_lowest": 0.9980931897234766
+        "surface_highest": 1.0039026334609686,
+        "axis_lowest": 0.999929541399141
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9523344242857217,
-        "axis": 1.0010014397003635
+        "surface": 0.9969067668325028,
+        "axis": 1.0000484850026297
        },
        "ductility does not depend on rate": {
-        "surface": 0.9754356244220252,
-        "axis": 1.0005144021723942
+        "surface": 0.9984100362528187,
+        "axis": 1.000024918676583
        },
        "Rice and Tracey": {
-        "surface": 0.98183604242299,
-        "axis": 1.0003809783387714
+        "surface": 0.9988223752709666,
+        "axis": 1.0000184581478013
        }
       },
-      "surface_hoop_at_end": -0.9543260531219316,
-      "surface_axial_at_end_over_steady": 0.9989005966881831
+      "surface_hoop_at_end": -0.061820893507899655,
+      "surface_axial_at_end_over_steady": 0.9999288865930654,
+      "surface_plastic_strain": 0.016804619091168725,
+      "axis_plastic_strain": 0.018228472509715276
      },
      "loaded plastically, published proof stresses": {
-      "surface_hoop_lowest": -84.81154361363096,
-      "hoop_over_axial_carried": -0.23233996684039182,
-      "axis_radial_highest": 0.5552644700743404,
-      "surface_triaxiality_lowest": 0.7969425365862526,
-      "axis_triaxiality_highest": 1.0070967877237917,
-      "surface_mises_over_axial_highest": 1.0775865519800367,
-      "sideways_strain": 0.00017420419422227142,
+      "surface_hoop_lowest": -8.504233173431714,
+      "surface_hoop_highest": 20.344862644732018,
+      "hoop_over_axial_carried": -0.022683515578173087,
+      "axis_radial_highest": 0.032820175074647295,
+      "surface_triaxiality_lowest": 0.9791700700375706,
+      "axis_triaxiality_highest": 1.00041887727746,
+      "surface_mises_over_axial_highest": 1.0070404834537094,
+      "sideways_strain": 4.178865579790098e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.3191011903451382,
-        "axis_lowest": 0.9907228528652092
+        "surface_highest": 1.027851566629847,
+        "axis_lowest": 0.9994500258002197
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.1476437864639013,
-        "axis_lowest": 0.9952211236264777
+        "surface_highest": 1.0141668068791787,
+        "axis_lowest": 0.9997172978055129
        },
        "Rice and Tracey": {
-        "surface_highest": 1.1068617199615645,
-        "axis_lowest": 0.9964578942478416
+        "surface_highest": 1.010469389508075,
+        "axis_lowest": 0.9997905832920108
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9558520627790649,
-        "axis": 1.0007645560543166
+        "surface": 1.0276447306644878,
+        "axis": 0.9993648770120431
        },
        "ductility does not depend on rate": {
-        "surface": 0.9772315364530642,
-        "axis": 1.0003927466474372
+        "surface": 1.014199965659343,
+        "axis": 0.9996734568869714
        },
        "Rice and Tracey": {
-        "surface": 0.9831691529164737,
-        "axis": 1.000290882021102
+        "surface": 1.0105285740622556,
+        "axis": 0.9997580927098492
        }
       },
-      "surface_hoop_at_end": -0.6285801489435369,
-      "surface_axial_at_end_over_steady": 0.9992762660390034
+      "surface_hoop_at_end": 0.543064946102561,
+      "surface_axial_at_end_over_steady": 1.0006240322556414,
+      "surface_plastic_strain": 0.01418613511032408,
+      "axis_plastic_strain": 0.01677160134296546
      },
      "hardened under load": {
-      "surface_hoop_lowest": -37.09523492257057,
-      "hoop_over_axial_carried": -0.2051023806060028,
-      "axis_radial_highest": 0.22766956799112037,
-      "surface_triaxiality_lowest": 0.8692561316678687,
-      "axis_triaxiality_highest": 1.0028762486394216,
-      "surface_mises_over_axial_highest": 1.0475670259755425,
-      "sideways_strain": 7.61941739748921e-05,
+      "surface_hoop_lowest": -37.09523492176541,
+      "surface_hoop_highest": 5.621245691145305e-10,
+      "hoop_over_axial_carried": -0.20510238060454927,
+      "axis_radial_highest": 0.22766956798176352,
+      "surface_triaxiality_lowest": 0.8692561316705842,
+      "axis_triaxiality_highest": 1.002876248639303,
+      "surface_mises_over_axial_highest": 1.0475670259745098,
+      "sideways_strain": 7.619417397289407e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.1925046133186,
-        "axis_lowest": 0.9962296524636558
+        "surface_highest": 1.1925046133142454,
+        "axis_lowest": 0.9962296524638115
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.0925626470595036,
-        "axis_lowest": 0.9980604155979912
+        "surface_highest": 1.0925626470574952,
+        "axis_lowest": 0.9980604155980711
        },
        "Rice and Tracey": {
-        "surface_highest": 1.0675560111078728,
-        "axis_lowest": 0.998562909285525
+        "surface_highest": 1.0675560111064235,
+        "axis_lowest": 0.9985629092855842
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9481136939250678,
-        "axis": 1.0011104635906944
+        "surface": 0.9481136938465481,
+        "axis": 1.0011104635931996
        },
        "ductility does not depend on rate": {
-        "surface": 0.9732636389385304,
-        "axis": 1.0005704239612045
+        "surface": 0.9732636388937259,
+        "axis": 1.0005704239624913
        },
        "Rice and Tracey": {
-        "surface": 0.9802288381117399,
-        "axis": 1.000422473507284
+        "surface": 0.9802288380762012,
+        "axis": 1.0004224735082368
        }
       },
-      "surface_hoop_at_end": -1.4489475723560428,
-      "surface_axial_at_end_over_steady": 0.9983293825063407
+      "surface_hoop_at_end": -1.4489476153394776,
+      "surface_axial_at_end_over_steady": 0.9983293824598389
      }
     }
    },
@@ -2645,160 +2717,168 @@
     "axis_steady_stress": 226.30359526583695,
     "cases": {
      "loaded elastically": {
-      "surface_hoop_lowest": -51.01372823862068,
-      "hoop_over_axial_carried": -0.20258265095726158,
-      "axis_radial_highest": 1.1541699483768273,
-      "surface_triaxiality_lowest": 0.8435483083725542,
+      "surface_hoop_lowest": -51.0137282386265,
+      "surface_hoop_highest": 6.953939646336948e-10,
+      "hoop_over_axial_carried": -0.2025826509572937,
+      "axis_radial_highest": 1.1541699483768468,
+      "surface_triaxiality_lowest": 0.8435483083727968,
       "axis_triaxiality_highest": 1.0152340253592942,
-      "surface_mises_over_axial_highest": 1.0579184650058246,
-      "sideways_strain": 0.00010476183938587391,
+      "surface_mises_over_axial_highest": 1.0579184650057356,
+      "sideways_strain": 0.00010476183938591354,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.2357203702409254,
+        "surface_highest": 1.2357203702405357,
         "axis_lowest": 0.9801914656332481
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.111815697837326,
+        "surface_highest": 1.111815697837144,
         "axis_lowest": 0.989769721834607
        },
        "Rice and Tracey": {
-        "surface_highest": 1.081366853270791,
+        "surface_highest": 1.0813668532706597,
         "axis_lowest": 0.9924119232463848
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9307176385708682,
-        "axis": 1.0068647327011537
+        "surface": 0.930717638548464,
+        "axis": 1.0068647327095375
        },
        "ductility does not depend on rate": {
-        "surface": 0.9642741706794001,
-        "axis": 1.0035177124133345
+        "surface": 0.9642741706666457,
+        "axis": 1.0035177124176398
        },
        "Rice and Tracey": {
-        "surface": 0.9735907601783558,
-        "axis": 1.0026035910389826
+        "surface": 0.9735907601682575,
+        "axis": 1.0026035910421711
        }
       },
-      "surface_hoop_at_end": -3.1777008764372265,
-      "surface_axial_at_end_over_steady": 0.996841219866459
+      "surface_hoop_at_end": -3.1777008577288655,
+      "surface_axial_at_end_over_steady": 0.9968412198382794
      },
      "loaded plastically, tensile strength as hardness": {
-      "surface_hoop_lowest": -62.03149447002805,
-      "hoop_over_axial_carried": -0.22452884431031475,
-      "axis_radial_highest": 1.5050994250583787,
-      "surface_triaxiality_lowest": 0.8218655491737313,
-      "axis_triaxiality_highest": 1.0200056143401377,
-      "surface_mises_over_axial_highest": 1.0669217903355421,
-      "sideways_strain": 0.0001273879342860051,
+      "surface_hoop_lowest": -8.690689427781678,
+      "surface_hoop_highest": -0.3803073933615053,
+      "hoop_over_axial_carried": -0.030193324424639997,
+      "axis_radial_highest": 0.14475041142040368,
+      "surface_triaxiality_lowest": 0.9747809564385373,
+      "axis_triaxiality_highest": 1.001918049654055,
+      "surface_mises_over_axial_highest": 1.0085490588764856,
+      "sideways_strain": 1.784720782707976e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.2736839554273385,
-        "axis_lowest": 0.9740681192403307
+        "surface_highest": 1.0338484427433103,
+        "axis_lowest": 0.9974841315694988
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.1283345073598556,
-        "axis_lowest": 0.986586977462113
+        "surface_highest": 1.0171792864169529,
+        "axis_lowest": 0.9987061542246413
        },
        "Rice and Tracey": {
-        "surface_highest": 1.0931541415950519,
-        "axis_lowest": 0.990047054514809
+        "surface_highest": 1.0126893570089486,
+        "axis_lowest": 0.99904143489031
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9372810281794065,
-        "axis": 1.0060255551115072
+        "surface": 0.9890021590211387,
+        "axis": 1.0007448157504764
        },
        "ductility does not depend on rate": {
-        "surface": 0.9676575404992339,
-        "axis": 1.0030874765588877
+        "surface": 0.994345510661997,
+        "axis": 1.0003826701663694
        },
        "Rice and Tracey": {
-        "surface": 0.976092166226281,
-        "axis": 1.002285114441731
+        "surface": 0.9958129318875987,
+        "axis": 1.0002834320016234
        }
       },
-      "surface_hoop_at_end": -2.1823428041531323,
-      "surface_axial_at_end_over_steady": 0.9978338138661401
+      "surface_hoop_at_end": -0.3803073933615053,
+      "surface_axial_at_end_over_steady": 0.9996234001483035,
+      "surface_plastic_strain": 0.01023691946538422,
+      "axis_plastic_strain": 0.012184355281424756
      },
      "loaded plastically, published proof stresses": {
-      "surface_hoop_lowest": -79.69223755566009,
-      "hoop_over_axial_carried": -0.22452884431087528,
-      "axis_radial_highest": 1.9336103688776491,
-      "surface_triaxiality_lowest": 0.8017991405858352,
-      "axis_triaxiality_highest": 1.026173409489298,
-      "surface_mises_over_axial_highest": 1.0754840884661152,
-      "sideways_strain": 0.00016365605258404644,
+      "surface_hoop_lowest": -17.517794602387852,
+      "surface_hoop_highest": -0.09000162570490033,
+      "hoop_over_axial_carried": -0.049496655302832364,
+      "axis_radial_highest": 0.2808042083525777,
+      "surface_triaxiality_lowest": 0.9548618929062083,
+      "axis_triaxiality_highest": 1.003777516817591,
+      "surface_mises_over_axial_highest": 1.0155064004917627,
+      "sideways_strain": 3.597455915955708e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.3101052610218373,
-        "axis_lowest": 0.9662096772492549
+        "surface_highest": 1.0616385535577688,
+        "axis_lowest": 0.9950511473689803
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.1438542257113282,
-        "axis_lowest": 0.9824880959384753
+        "surface_highest": 1.030971705044586,
+        "axis_lowest": 0.9974534241877342
        },
        "Rice and Tracey": {
-        "surface_highest": 1.1041771861820084,
-        "axis_lowest": 0.9869985538526138
+        "surface_highest": 1.0228256614656654,
+        "axis_lowest": 0.9981130241729024
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.939254343111091,
-        "axis": 1.0054554469695802
+        "surface": 0.9956182776690707,
+        "axis": 0.9997598829184983
        },
        "ductility does not depend on rate": {
-        "surface": 0.9686701533344374,
-        "axis": 1.002795761251584
+        "surface": 0.9977471122169702,
+        "axis": 0.9998765566396057
        },
        "Rice and Tracey": {
-        "surface": 0.9768421304095072,
-        "axis": 1.0020692915654215
+        "surface": 0.9983317724491251,
+        "axis": 0.999908553787114
        }
       },
-      "surface_hoop_at_end": -1.898731910918452,
-      "surface_axial_at_end_over_steady": 0.998116103791474
+      "surface_hoop_at_end": -0.09000162570490033,
+      "surface_axial_at_end_over_steady": 0.9999108030973137,
+      "surface_plastic_strain": 0.008100236747953769,
+      "axis_plastic_strain": 0.010561466356017735
      },
      "hardened under load": {
-      "surface_hoop_lowest": -50.13681403204583,
-      "hoop_over_axial_carried": -0.20339440862046043,
-      "axis_radial_highest": 1.1452071495798735,
-      "surface_triaxiality_lowest": 0.8462991230050346,
-      "axis_triaxiality_highest": 1.0151320336451535,
-      "surface_mises_over_axial_highest": 1.0567943422465078,
-      "sideways_strain": 0.00010296100756158953,
+      "surface_hoop_lowest": -50.1368140336489,
+      "surface_hoop_highest": 6.953939646336948e-10,
+      "hoop_over_axial_carried": -0.20339440862430808,
+      "axis_radial_highest": 1.1452071495884582,
+      "surface_triaxiality_lowest": 0.8462991230027735,
+      "axis_triaxiality_highest": 1.01513203364527,
+      "surface_mises_over_axial_highest": 1.0567943422474049,
+      "sideways_strain": 0.00010296100756533153,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.2310046724334471,
-        "axis_lowest": 0.9803227702093168
+        "surface_highest": 1.231004672437248,
+        "axis_lowest": 0.9803227702091668
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.1097384560896961,
-        "axis_lowest": 0.9898378642898041
+        "surface_highest": 1.1097384560913979,
+        "axis_lowest": 0.9898378642897263
        },
        "Rice and Tracey": {
-        "surface_highest": 1.0798805557558089,
-        "axis_lowest": 0.9924625334334215
+        "surface_highest": 1.0798805557570297,
+        "axis_lowest": 0.9924625334333638
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9317033542800947,
-        "axis": 1.0066766444968465
+        "surface": 0.9317033542658618,
+        "axis": 1.0066766444976054
        },
        "ductility does not depend on rate": {
-        "surface": 0.9647851228718305,
-        "axis": 1.0034216088598669
+        "surface": 0.9647851228628579,
+        "axis": 1.0034216088602559
        },
        "Rice and Tracey": {
-        "surface": 0.9739675661551881,
-        "axis": 1.0025325177033002
+        "surface": 0.9739675661476631,
+        "axis": 1.0025325177035882
        }
       },
-      "surface_hoop_at_end": -3.221738534230275,
-      "surface_axial_at_end_over_steady": 0.9967973173405711
+      "surface_hoop_at_end": -3.2217385378064876,
+      "surface_axial_at_end_over_steady": 0.996797317319584
      }
     }
    },
@@ -2809,160 +2889,168 @@
     "axis_steady_stress": 227.7165005445577,
     "cases": {
      "loaded elastically": {
-      "surface_hoop_lowest": -46.03285178632133,
-      "hoop_over_axial_carried": -0.20670211078903913,
-      "axis_radial_highest": 0.9757134178373074,
-      "surface_triaxiality_lowest": 0.8518274175000059,
-      "axis_triaxiality_highest": 1.0128009410189318,
-      "surface_mises_over_axial_highest": 1.0545662868412986,
-      "sideways_strain": 9.435334397768996e-05,
+      "surface_hoop_lowest": -46.03285178633972,
+      "surface_hoop_highest": -1.0092549018736463e-10,
+      "hoop_over_axial_carried": -0.20670211078905826,
+      "axis_radial_highest": 0.9757134178372553,
+      "surface_triaxiality_lowest": 0.8518274175000128,
+      "axis_triaxiality_highest": 1.0128009410189311,
+      "surface_mises_over_axial_highest": 1.0545662868412946,
+      "sideways_strain": 9.435334397769685e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.2216443446771854,
-        "axis_lowest": 0.9833286288598012
+        "surface_highest": 1.2216443446771703,
+        "axis_lowest": 0.9833286288598019
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.1055791271436204,
-        "axis_lowest": 0.9913965878131688
+        "surface_highest": 1.105579127143615,
+        "axis_lowest": 0.9913965878131691
        },
        "Rice and Tracey": {
-        "surface_highest": 1.0768997285106352,
-        "axis_lowest": 0.9936199688714381
+        "surface_highest": 1.0768997285106316,
+        "axis_lowest": 0.9936199688714383
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9369529021357631,
-        "axis": 1.0053584443759693
+        "surface": 0.9369529021506539,
+        "axis": 1.005358444391839
        },
        "ductility does not depend on rate": {
-        "surface": 0.9675028091548005,
-        "axis": 1.0027471152742158
+        "surface": 0.9675028091636737,
+        "axis": 1.0027471152823708
        },
        "Rice and Tracey": {
-        "surface": 0.9759763791991533,
-        "axis": 1.0020335011826762
+        "surface": 0.9759763792063728,
+        "axis": 1.002033501188717
        }
       },
-      "surface_hoop_at_end": -2.4141007582273617,
-      "surface_axial_at_end_over_steady": 0.9974773347759612
+      "surface_hoop_at_end": -2.414100658879505,
+      "surface_axial_at_end_over_steady": 0.9974773348870417
      },
      "loaded plastically, tensile strength as hardness": {
-      "surface_hoop_lowest": -56.269437825526346,
-      "hoop_over_axial_carried": -0.22505497353833023,
-      "axis_radial_highest": 1.3498351044377552,
-      "surface_triaxiality_lowest": 0.8299601423186163,
-      "axis_triaxiality_highest": 1.017825365422355,
-      "surface_mises_over_axial_highest": 1.0635558805355905,
-      "sideways_strain": 0.00011533523161300252,
+      "surface_hoop_lowest": -6.490948933123008,
+      "surface_hoop_highest": -0.2392198060110502,
+      "hoop_over_axial_carried": -0.02477350902519787,
+      "axis_radial_highest": 0.09631358018032188,
+      "surface_triaxiality_lowest": 0.9802307748121614,
+      "axis_triaxiality_highest": 1.0012684408588353,
+      "surface_mises_over_axial_highest": 1.0066776061499474,
+      "sideways_strain": 1.3304470908549952e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.2594115154437515,
-        "axis_lowest": 0.9768612566556211
+        "surface_highest": 1.0264100014627255,
+        "axis_lowest": 0.9983355011560483
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.1221411463871078,
-        "axis_lowest": 0.988039974867967
+        "surface_highest": 1.013440281838205,
+        "axis_lowest": 0.999144168852847
        },
        "Rice and Tracey": {
-        "surface_highest": 1.0887387637835777,
-        "axis_lowest": 0.9911269175099807
+        "surface_highest": 1.00993362673915,
+        "axis_lowest": 0.999365980645848
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9427186142696701,
-        "axis": 1.004786671838184
+        "surface": 0.991689569018691,
+        "axis": 1.0004584011601436
        },
        "ductility does not depend on rate": {
-        "surface": 0.9704733191472853,
-        "axis": 1.0024535852085517
+        "surface": 0.9957277014486433,
+        "axis": 1.0002355452409968
        },
        "Rice and Tracey": {
-        "surface": 0.9781728297282926,
-        "axis": 1.0018161404352228
+        "surface": 0.9968362201432927,
+        "axis": 1.0001744669239805
        }
       },
-      "surface_hoop_at_end": -1.6583618147208254,
-      "surface_axial_at_end_over_steady": 0.9982690835238421
+      "surface_hoop_at_end": -0.2392198060110502,
+      "surface_axial_at_end_over_steady": 0.9997508229395663,
+      "surface_plastic_strain": 0.011054029344681499,
+      "axis_plastic_strain": 0.01282440754819229
      },
      "loaded plastically, published proof stresses": {
-      "surface_hoop_lowest": -72.41841471594648,
-      "hoop_over_axial_carried": -0.22505497353822732,
-      "axis_radial_highest": 1.7372293410447537,
-      "surface_triaxiality_lowest": 0.8094884047315323,
-      "axis_triaxiality_highest": 1.023318898467242,
-      "surface_mises_over_axial_highest": 1.0722081232281635,
-      "sideways_strain": 0.00014843572207360746,
+      "surface_hoop_lowest": -12.873718112325179,
+      "surface_hoop_highest": 0.6751811590420118,
+      "hoop_over_axial_carried": -0.03969998041579703,
+      "axis_radial_highest": 0.1747642995003389,
+      "surface_triaxiality_lowest": 0.9651285856513588,
+      "axis_triaxiality_highest": 1.0023340093689055,
+      "surface_mises_over_axial_highest": 1.011898612175429,
+      "sideways_strain": 2.6387206227462235e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.2960844042950888,
-        "axis_lowest": 0.9698387226150386
+        "surface_highest": 1.0471988541167994,
+        "axis_lowest": 0.9969393610298048
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.13788529391922,
-        "axis_lowest": 0.9843829739646918
+        "surface_highest": 1.0238381310366806,
+        "axis_lowest": 0.9984257840558296
        },
        "Rice and Tracey": {
-        "surface_highest": 1.0999401812394516,
-        "axis_lowest": 0.9884082587432094
+        "surface_highest": 1.0175885964013394,
+        "axis_lowest": 0.9988336760007007
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9444113543023319,
-        "axis": 1.0043999989123251
+        "surface": 0.9997663254787514,
+        "axis": 0.9995146384920881
        },
        "ductility does not depend on rate": {
-        "surface": 0.9713414708266693,
-        "axis": 1.0022555492511867
+        "surface": 0.9998796103489646,
+        "axis": 0.9997504670065257
        },
        "Rice and Tracey": {
-        "surface": 0.9788159818783834,
-        "axis": 1.0016695885866158
+        "surface": 0.9999110497025463,
+        "axis": 0.9998151451268085
        }
       },
-      "surface_hoop_at_end": -1.447675950713086,
-      "surface_axial_at_end_over_steady": 0.99848947889392
+      "surface_hoop_at_end": 0.032883986393613895,
+      "surface_axial_at_end_over_steady": 1.0000341865608422,
+      "surface_plastic_strain": 0.00900901853603582,
+      "axis_plastic_strain": 0.011257186796852522
      },
      "hardened under load": {
-      "surface_hoop_lowest": -45.39457229693578,
-      "hoop_over_axial_carried": -0.2006057541019498,
-      "axis_radial_highest": 0.9864617095938082,
-      "surface_triaxiality_lowest": 0.8542350133776188,
-      "axis_triaxiality_highest": 1.0129493743763152,
-      "surface_mises_over_axial_highest": 1.0535921517188291,
-      "sideways_strain": 9.304506517506115e-05,
+      "surface_hoop_lowest": -45.39457229688496,
+      "surface_hoop_highest": -1.0092549018736463e-10,
+      "hoop_over_axial_carried": -0.20060575410181436,
+      "axis_radial_highest": 0.9864617095910262,
+      "surface_triaxiality_lowest": 0.8542350133779861,
+      "axis_triaxiality_highest": 1.0129493743762776,
+      "surface_mises_over_axial_highest": 1.0535921517186906,
+      "sideways_strain": 9.30450651749421e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.2175725630343288,
-        "axis_lowest": 0.9831369550254329
+        "surface_highest": 1.2175725630337344,
+        "axis_lowest": 0.9831369550254812
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.1037715925248681,
-        "axis_lowest": 0.9912972622703713
+        "surface_highest": 1.103771592524594,
+        "axis_lowest": 0.9912972622703964
        },
        "Rice and Tracey": {
-        "surface_highest": 1.0756041388077164,
-        "axis_lowest": 0.9935462284338858
+        "surface_highest": 1.0756041388075188,
+        "axis_lowest": 0.9935462284339045
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9378682715435139,
-        "axis": 1.0052155731270151
+        "surface": 0.9378682716219079,
+        "axis": 1.0052155731198706
        },
        "ductility does not depend on rate": {
-        "surface": 0.9679770372469285,
-        "axis": 1.0026740512405532
+        "surface": 0.9679770372902563,
+        "axis": 1.0026740512368835
        },
        "Rice and Tracey": {
-        "surface": 0.9763260567030546,
-        "axis": 1.0019794537451492
+        "surface": 0.9763260567367388,
+        "axis": 1.001979453742431
        }
       },
-      "surface_hoop_at_end": -2.45064448108601,
-      "surface_axial_at_end_over_steady": 0.9974390425500744
+      "surface_hoop_at_end": -2.4506444138355334,
+      "surface_axial_at_end_over_steady": 0.997439042620001
      }
     }
    },
@@ -2973,160 +3061,168 @@
     "axis_steady_stress": 227.06147689269113,
     "cases": {
      "loaded elastically": {
-      "surface_hoop_lowest": -49.86020847272415,
-      "hoop_over_axial_carried": -0.20302606925844405,
-      "axis_radial_highest": 1.0515482142197619,
-      "surface_triaxiality_lowest": 0.845407068855385,
-      "axis_triaxiality_highest": 1.013829050622822,
-      "surface_mises_over_axial_highest": 1.0571668854682972,
-      "sideways_strain": 0.00010231307779956964,
+      "surface_hoop_lowest": -49.86020847266019,
+      "surface_hoop_highest": -2.6204816094832495e-11,
+      "hoop_over_axial_carried": -0.20302606925830025,
+      "axis_radial_highest": 1.0515482142198778,
+      "surface_triaxiality_lowest": 0.8454070688556514,
+      "axis_triaxiality_highest": 1.0138290506228225,
+      "surface_mises_over_axial_highest": 1.0571668854682001,
+      "sideways_strain": 0.00010231307779939268,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.2325536356598985,
-        "axis_lowest": 0.9820017847634124
+        "surface_highest": 1.2325536356594726,
+        "axis_lowest": 0.9820017847634116
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.110412885557354,
-        "axis_lowest": 0.9907088230477913
+        "surface_highest": 1.1104128855571547,
+        "axis_lowest": 0.990708823047791
        },
        "Rice and Tracey": {
-        "surface_highest": 1.0803623191530254,
-        "axis_lowest": 0.9931093250158392
+        "surface_highest": 1.0803623191528813,
+        "axis_lowest": 0.9931093250158389
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.932086854130236,
-        "axis": 1.0060800948595787
+        "surface": 0.9320868540996012,
+        "axis": 1.0060800948581923
        },
        "ductility does not depend on rate": {
-        "surface": 0.9649847277995978,
-        "axis": 1.0031164521610385
+        "surface": 0.9649847277817478,
+        "axis": 1.0031164521603286
        },
        "Rice and Tracey": {
-        "surface": 0.9741161144404222,
-        "axis": 1.0023067680167261
+        "surface": 0.9741161144260786,
+        "axis": 1.002306768016201
        }
       },
-      "surface_hoop_at_end": -3.0017449464556214,
-      "surface_axial_at_end_over_steady": 0.9969817703964886
+      "surface_hoop_at_end": -3.0017450896326068,
+      "surface_axial_at_end_over_steady": 0.9969817702816117
      },
      "loaded plastically, tensile strength as hardness": {
-      "surface_hoop_lowest": -60.68155687680569,
-      "hoop_over_axial_carried": -0.22505396832526844,
-      "axis_radial_highest": 1.4218157258892974,
-      "surface_triaxiality_lowest": 0.8237099880791126,
-      "axis_triaxiality_highest": 1.01883259912877,
-      "surface_mises_over_axial_highest": 1.0661570079227864,
-      "sideways_strain": 0.00012451846953549003,
+      "surface_hoop_lowest": -7.90269044581197,
+      "surface_hoop_highest": -0.332918669205867,
+      "hoop_over_axial_carried": -0.028046230962188553,
+      "axis_radial_highest": 0.1186532391876085,
+      "surface_triaxiality_lowest": 0.9768217097300974,
+      "axis_triaxiality_highest": 1.0015670334924993,
+      "surface_mises_over_axial_highest": 1.0078467480658397,
+      "sideways_strain": 1.621630970202439e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.270428435030523,
-        "axis_lowest": 0.9755698860842169
+        "surface_highest": 1.0310550229991766,
+        "axis_lowest": 0.9979440789865948
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.126920886176604,
-        "axis_lowest": 0.9873684518352666
+        "surface_highest": 1.0157774499285195,
+        "axis_lowest": 0.9989428116103757
        },
        "Rice and Tracey": {
-        "surface_highest": 1.0921464782956491,
-        "axis_lowest": 0.9906278949592857
+        "surface_highest": 1.0116565594504905,
+        "axis_lowest": 0.9992167901228453
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9385611595911915,
-        "axis": 1.0053780909587273
+        "surface": 0.9899620067929819,
+        "axis": 1.000592036371126
        },
        "ductility does not depend on rate": {
-        "surface": 0.9683216617964706,
-        "axis": 1.0027562787047595
+        "surface": 0.9948392394950288,
+        "axis": 1.0003041954803262
        },
        "Rice and Tracey": {
-        "surface": 0.9765832169024267,
-        "axis": 1.0020401006022575
+        "surface": 0.9961784437693225,
+        "axis": 1.0002253122884401
        }
       },
-      "surface_hoop_at_end": -2.050541689208708,
-      "surface_axial_at_end_over_steady": 0.9979411045848231
+      "surface_hoop_at_end": -0.332918669205867,
+      "surface_axial_at_end_over_steady": 0.9996665045048478,
+      "surface_plastic_strain": 0.010620359697674026,
+      "axis_plastic_strain": 0.012524274690015498
      },
      "loaded plastically, published proof stresses": {
-      "surface_hoop_lowest": -78.03236598854478,
-      "hoop_over_axial_carried": -0.22505396832513186,
-      "axis_radial_highest": 1.828358578822781,
-      "surface_triaxiality_lowest": 0.80349856689124,
-      "axis_triaxiality_highest": 1.0246375650814892,
-      "surface_mises_over_axial_highest": 1.074763992755235,
-      "sideways_strain": 0.0001601223054781412,
+      "surface_hoop_lowest": -15.838629017948392,
+      "surface_hoop_highest": -0.03396459539754915,
+      "hoop_over_axial_carried": -0.04561950746946645,
+      "axis_radial_highest": 0.22356223439220457,
+      "surface_triaxiality_lowest": 0.9587677325602326,
+      "axis_triaxiality_highest": 1.0029957639614226,
+      "surface_mises_over_axial_highest": 1.0141282936906668,
+      "sideways_strain": 3.250084451275614e-05,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.307008705338418,
-        "axis_lowest": 0.9681605621471991
+        "surface_highest": 1.0561156198560961,
+        "axis_lowest": 0.9960732930858834
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.1425331646790111,
-        "axis_lowest": 0.9835071645511841
+        "surface_highest": 1.0282516029390418,
+        "axis_lowest": 0.9979799024750821
        },
        "Rice and Tracey": {
-        "surface_highest": 1.1032393508059501,
-        "axis_lowest": 0.9877567830505962
+        "surface_highest": 1.0208301141579978,
+        "axis_lowest": 0.9985032392845918
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9404740107583113,
-        "axis": 1.004902424749381
+        "surface": 0.9973300713278255,
+        "axis": 0.999623740783682
        },
        "ductility does not depend on rate": {
-        "surface": 0.9693031042424151,
-        "axis": 1.0025127714351543
+        "surface": 0.9986272100529658,
+        "axis": 0.9998065666182474
        },
        "Rice and Tracey": {
-        "surface": 0.9773101407458274,
-        "axis": 1.0018599204218699
+        "surface": 0.9989835113646178,
+        "axis": 0.9998567055688657
        }
       },
-      "surface_hoop_at_end": -1.7844478955713656,
-      "surface_axial_at_end_over_steady": 0.9982089876742654
+      "surface_hoop_at_end": -0.03396459539754915,
+      "surface_axial_at_end_over_steady": 0.9999659076340794,
+      "surface_plastic_strain": 0.008518231009827284,
+      "axis_plastic_strain": 0.010929663133732666
      },
      "hardened under load": {
-      "surface_hoop_lowest": -49.008385867388085,
-      "hoop_over_axial_carried": -0.2036827932474877,
-      "axis_radial_highest": 1.058452127697634,
-      "surface_triaxiality_lowest": 0.8481155786353136,
-      "axis_triaxiality_highest": 1.0139220983856763,
-      "surface_mises_over_axial_highest": 1.056062402616682,
-      "sideways_strain": 0.00010056513900906287,
+      "surface_hoop_lowest": -49.008385867171846,
+      "surface_hoop_highest": -2.6204816094832495e-11,
+      "hoop_over_axial_carried": -0.20368279324691546,
+      "axis_radial_highest": 1.0584521276832675,
+      "surface_triaxiality_lowest": 0.8481155786358852,
+      "axis_triaxiality_highest": 1.0139220983854789,
+      "surface_mises_over_axial_highest": 1.0560624026164522,
+      "sideways_strain": 0.00010056513900859281,
       "factor": {
        "ductility depends on rate": {
-        "surface_highest": 1.227924316623158,
-        "axis_lowest": 0.9818817887979415
+        "surface_highest": 1.2279243166221907,
+        "axis_lowest": 0.9818817887981959
        },
        "ductility does not depend on rate": {
-        "surface_highest": 1.108370260089294,
-        "axis_lowest": 0.990646601315053
+        "surface_highest": 1.1083702600888636,
+        "axis_lowest": 0.9906466013151848
        },
        "Rice and Tracey": {
-        "surface_highest": 1.0789002234479659,
-        "axis_lowest": 0.9930631227901199
+        "surface_highest": 1.0789002234476575,
+        "axis_lowest": 0.9930631227902178
        }
       },
       "damage_over_uniaxial": {
        "ductility depends on rate": {
-        "surface": 0.9330588755434254,
-        "axis": 1.005917574243186
+        "surface": 0.9330588755127283,
+        "axis": 1.0059175742476898
        },
        "ductility does not depend on rate": {
-        "surface": 0.9654883972365739,
-        "axis": 1.0030333509605307
+        "surface": 0.9654883972192658,
+        "axis": 1.0030333509628442
        },
        "Rice and Tracey": {
-        "surface": 0.9744875575180103,
-        "axis": 1.002245298129511
+        "surface": 0.9744875575043804,
+        "axis": 1.0022452981312244
        }
       },
-      "surface_hoop_at_end": -3.0401099463041943,
-      "surface_axial_at_end_over_steady": 0.99694308065765
+      "surface_hoop_at_end": -3.040110031063989,
+      "surface_axial_at_end_over_steady": 0.9969430805418492
      }
     }
    }

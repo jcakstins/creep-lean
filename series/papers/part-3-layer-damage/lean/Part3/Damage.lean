@@ -79,14 +79,14 @@ theorem bars_creepStrain_near_measured [Nonempty ι] (hE : ∀ i, 0 < E i) (hφ 
   rw [hrw, abs_neg, abs_div, abs_of_pos (hE i), div_le_iff₀ (hE i)]
   linarith [hσ]
 
-/-- **D3 (slices crack in the order of their ductilities).** Under the conditions of `M1`, let
+/-- **D3 (when slices crack in the order of their ductilities).** Under the conditions of `M1`, let
 each bar have a creep ductility `d i` that does not depend on stress or rate, so that its
 damage is `cᵢ/dᵢ`. If the ductility of bar `i` is below that of bar `j` by at least twice the
 allowance `hi − lo`, then bar `i` has reached unit damage by the time bar `j` does:
 
     dᵢ + 2·(hi − lo) ≤ dⱼ  and  dⱼ ≤ cⱼ(t)   imply   dᵢ ≤ cᵢ(t).
 
-The creep strengths of the bars do not enter. -/
+The creep strengths of the bars enter only through the allowance. -/
 theorem bars_damage_order [Nonempty ι] (hE : ∀ i, 0 < E i) (hφ : ∀ i, 0 < φ i)
     (hf : ∀ i, Monotone (f i)) (hs : ∑ i, φ i * s i = P) (hr : ∀ i, f i (s i) = r)
     (hlo : ∀ j, lo ≤ overStrain E s σ j) (hhi : ∀ j, overStrain E s σ j ≤ hi)

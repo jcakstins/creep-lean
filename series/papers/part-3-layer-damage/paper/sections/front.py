@@ -16,7 +16,7 @@ SUBTITLE = (
     "A layer that forms under load, and what a uniform layer misstates at the surface, in a "
     "model of a layered test bar"
 )
-DATE = "22 December 2026"
+DATE = "27 December 2026"
 
 AUTHORS = "**Janis Cakstins**"
 STATUS = (

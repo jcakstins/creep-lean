@@ -171,7 +171,7 @@ what = "How much a uniform layer misstates stress and damage rate at the surface
 study = ["uniform_layer_damage"]
 
 [[claim]]
-what = "The radial and hoop stresses in the published layers are small and die away (Section 2)"
+what = "The radial and hoop stresses in the published layers fade in the dwell, and are lower after plastic loading (Section 2)"
 study = ["sideways_stress"]
 algebra = ["round_bar.py: creep strain = bars-in-parallel value + nu (s_r + s_t)/E"]
 
@@ -224,4 +224,14 @@ test = [
     "test_round_bar.py: test_a_bar_of_one_material_stays_uniaxial",
     "test_round_bar.py: test_the_steady_state_is_uniaxial_and_that_of_bars_in_parallel",
     "test_round_bar.py: test_hoop_stress_of_a_thin_layer_after_plastic_loading",
+]
+
+[[code]]
+id = "round_bar.load_round_bar"
+what = "The plastic strain that loading leaves in each ring, by the flow rule of von Mises"
+test = [
+    "test_round_bar.py: test_loading_a_bar_of_one_material_follows_its_tensile_curve",
+    "test_round_bar.py: test_loading_is_that_of_bars_in_parallel_when_elastic_strain_keeps_its_volume",
+    "test_round_bar.py: test_a_layer_that_stays_elastic_has_the_hoop_stress_of_statement_t4_after_loading",
+    "test_round_bar.py: test_plastic_flow_of_all_rings_leaves_little_sideways_stress",
 ]

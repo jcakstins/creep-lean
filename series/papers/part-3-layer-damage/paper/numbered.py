@@ -24,7 +24,7 @@ DECLARED = (
         "The specimen records the creep strain of every slice",
         ("D2",),
     ),
-    Result("order", "Proposition", "Slices crack in the order of their ductilities", ("D3",)),
+    Result("order", "Proposition", "When slices crack in the order of their ductilities", ("D3",)),
     Result(
         "bar-steady",
         "Proposition",

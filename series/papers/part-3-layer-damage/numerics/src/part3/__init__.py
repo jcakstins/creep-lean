@@ -21,9 +21,11 @@ from .multiaxial import (
 from .rings import (
     RingHistory,
     creep_rings,
+    plastic_loading,
 )
 from .round_bar import (
     creep_round_bar,
+    load_round_bar,
     round_bar_rings,
 )
 
@@ -33,6 +35,8 @@ __all__ = [
     "creep_round_bar",
     "creep_strain_from_measured",
     "harden_under_load",
+    "load_round_bar",
+    "plastic_loading",
     "round_bar_rings",
     "smde_ductility",
     "smde_steady_damage_rates",

@@ -57,14 +57,14 @@ Part3.bars_creepStrain_near_measured.{u_1} {ι : Type u_1} [Fintype ι] {E φ s 
 
 ### D3: `bars_damage_order` (proved)
 
-**D3 (slices crack in the order of their ductilities).** Under the conditions of `M1`, let
+**D3 (when slices crack in the order of their ductilities).** Under the conditions of `M1`, let
 each bar have a creep ductility `d i` that does not depend on stress or rate, so that its
 damage is `cᵢ/dᵢ`. If the ductility of bar `i` is below that of bar `j` by at least twice the
 allowance `hi − lo`, then bar `i` has reached unit damage by the time bar `j` does:
 
     dᵢ + 2·(hi − lo) ≤ dⱼ  and  dⱼ ≤ cⱼ(t)   imply   dᵢ ≤ cᵢ(t).
 
-The creep strengths of the bars do not enter.
+The creep strengths of the bars enter only through the allowance.
 
 Applied in `Part3.Example.order_applies`.
 

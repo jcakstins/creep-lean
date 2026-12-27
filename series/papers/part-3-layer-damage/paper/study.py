@@ -38,6 +38,7 @@ from part2 import precarburised_tests as tests
 from part3 import (
     creep_round_bar,
     harden_under_load,
+    load_round_bar,
     round_bar_rings,
     spindler_factor,
 )
@@ -278,6 +279,7 @@ def _sideways(history, load: float, steady: np.ndarray) -> dict:
         }
     return {
         "surface_hoop_lowest": float(history.hoop[-1, worst]),
+        "surface_hoop_highest": float(history.hoop[-1].max()),
         "hoop_over_axial_carried": float(history.hoop[-1, worst] / carried),
         "axis_radial_highest": float(history.radial[0].max()),
         "surface_triaxiality_lowest": float(triaxiality[-1].min()),
@@ -304,7 +306,9 @@ def sideways_stress() -> dict:
     has crept `dwell_strain`. Four ways to the start of the dwell: loaded elastically; loaded
     plastically with a tensile strength that follows hardness, or that reaches the published
     ratio of proof stresses at the surface; and loaded while alike, the layer hardening
-    after. Plastic strain from loading is taken as axial, from bars in parallel."""
+    after. In plastic loading every ring flows by the rule of von Mises. The core follows the
+    tensile curve of the bulk, and a harder ring carries its tensile strength times the stress
+    of that curve at the same plastic strain."""
     load, dwell_strain, hardening_strain = 240.0, 0.015, 1e-3
     radius = 0.5 * tests.SPECIMEN_DIAMETER
     modulus = tests.MODULUS_AS_RECEIVED
@@ -330,8 +334,13 @@ def sideways_stress() -> dict:
             ("loaded plastically, published proof stresses", PROOF_RATIO),
         ):
             tensile = 1.0 + (surface - 1.0) / (condition.hardness_ratio - 1.0) * (ratios - 1.0)
-            start = load * tensile / (shares @ tensile)
-            cases[name] = solve(final, (start.max() - start) / modulus)
+            curve = earlier.BULK_TENSILE
+            plastic = load_round_bar(
+                edges, modulus, POISSON, curve.strength * tensile, curve.exponent, load
+            )
+            cases[name] = solve(final, plastic)
+            cases[name]["surface_plastic_strain"] = -float(plastic[-1].sum())
+            cases[name]["axis_plastic_strain"] = -float(plastic[0].sum())
         span = hardening_strain / steady_rate
 
         def hardening(time: float, span=span, ratios=ratios) -> np.ndarray:

@@ -1,0 +1,72 @@
+# Who compared each numbered result with its Lean statements, and how. docs/verification.md says how
+# a review is done; tools/reviews.py explains the entries and checks them.
+
+[[review]]
+result = "slice-strain"
+verdict = "holds"
+tried = "150 dwells of 2 to 6 slices with unequal moduli, Norton, sinh and threshold laws, start strains of any sign, in tension, compression and without load, at 300 instants each. The equations of the model are integrated for the creep strains, and the total strain follows from the load. By hand: unloading and zero load."
+compared = "D1 needs only the shared strain and c = 0 at the start, which are parts of eq:model; the continuity that IsBars asks for is now printed there. Lean asks for no sign of the moduli or the shares, so it says more than the text. The steps in Appendix C are complete."
+unchecked = "Creep laws that jump with stress, where the right derivative may not exist. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "098a7121ca857d94"
+
+[[review]]
+result = "measured"
+verdict = "holds"
+tried = "The same 150 dwells, every slice at every instant; the largest deviation is above 0.95 a. A constructed case of four slices reaches 0.98 of the bound on the size, the size of q plus a, so neither bound is loose."
+compared = "The laws that do not fall are hf, and the steady state is hs and hr. Lean takes any two bounds lo and hi of the over-strains, the text the least and the greatest. Positive moduli and shares are implied by the words. That a steady state exists is taken for granted, in the text as in Lean; a law with an upper limit may have none. The second sentence follows by the triangle inequality, as Appendix C now shows, and is not in Lean."
+unchecked = "The proof of eq:part2, which is Part II's. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "f286d42d55cad0d9"
+
+[[review]]
+result = "order"
+verdict = "holds"
+tried = "All pairs of slices of the same 150 dwells, more than 200 of them usable and many with the ductilities exactly 2 a apart. A second test is a constructed case with laws that do not fall, in which two slices part by 1.96 a in the wrong order: slices closer than 2 a can crack in the other order, as the text now says. Two Norton slices of unlike strength, 0.75 a apart in ductility, do so too."
+compared = "The printed condition is hd, and 'no later' is the conclusion at one instant t. Damage is the creep strain with its sign over the ductility, as Section 2 defines it. The strengths enter through the steady-state stresses in a, as the text and D3 now say. That the order can turn below 2 a is not in Lean; the test shows it. The step from Eq. 5 of Part II in Appendix C is valid."
+unchecked = "Damage that counts the size of the creep rate, for slices that start in compression. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "9c34f56d5babf669"
+
+[[review]]
+result = "bar-steady"
+verdict = "holds"
+tried = "300 solid bars of 2 to 40 rings, in tension and compression, with an exponent of its own or a sinh law for each ring, so with jumps at every ring edge. The rates come from the volume, the stresses from the flow rule and virtual work. With a hole on the axis the test fails, so 'solid' is needed."
+compared = "One axial rate, constant volume, equilibrium, free surface and jumps are in T5, and the equal rates of T2 follow there. The rule of Levy and Mises and a creep rate at every radius are now printed, and are lam > 0 in T5. Continuity of the velocity and the radial stress is in Appendix C. Lean leaves out the hoop stress at the jump radii, and T6 has no creep law in it: both harmless. T3 is cited, but nothing in the printed statement matches it. The paragraph after the list now speaks of the steady state only."
+unchecked = "Whether every transient tends to this state; the study shows it for the published layers. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "25ebd117fcb962de"
+
+[[review]]
+result = "thin-layer"
+verdict = "holds"
+tried = "1000 layers on a core with one modulus and one Poisson's ratio from -1 to 0.5, stresses of any sign: the formula holds. With a tenth more modulus in the layer it is 5 MPa off, so the condition is needed. 300 layers loaded with the von Mises rule: the formula holds while the layer is elastic and in none that has yielded. 200 elastic layers that then creep: it holds at the start and not at the end, where the hoop stress is gone. The study's plastic loading was solved again with a program of its own (tangent stiffness, small explicit steps): the same stresses, the hoop stress 1 to 3 % apart for the published layers at 400 steps and closing as the steps get smaller."
+compared = "The formula, the one modulus and Poisson's ratio, and the contraction of one half are T4, and Appendix C is valid. The last sentences limit it to a layer that stays elastic, which is right. The paragraph after the list now gives the compression, the tension of at most 21 MPa to which it can turn in the dwell, and the damage as 0.931 to 1.03 times the uniaxial count. These agree with the study, which was run again and gives the stored results exactly; a thin-layer calculation of the referee's own turns to tension too. The README says the same."
+unchecked = "Rings that unload while the load rises: none was found in 300 random bars. The multiaxial ductility factor and the cited finite-element analyses. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "d8fb5094681a236e"
+
+[[review]]
+result = "service"
+verdict = "holds"
+tried = "120 pairs of sections (1440 with other seeds, not kept): shares 0.001 to 0.99, strength ratios 1 to 10, exponents 0.5 to 12, zero load in some, hardening at once, on ramps, in random steps up and down and in swings, start stresses up to where the bulk is pressed; eq:kinds at more than 500 pairs of instants of equal gain. Both bounds are reached. A strength outside the printed range or a start below the steady state breaks the result."
+compared = "The conditions are those of S1 to S4: one modulus, loaded while alike, P of zero or more, strength between that of the bulk and the final one. S2 is for Norton's law, S1, S3 and S4 for any laws that do not fall. 'On any course' means, in Lean, continuous from the right. The proof is valid. The Finding now gives both groups of cases of Part II, 18 of 24 and all of 12 more, which agrees with the results of Part II."
+unchecked = "The start stresses, which are Part II's. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "7accffaaf6daeca9"
+
+[[review]]
+result = "stress-modified"
+verdict = "holds"
+tried = "2000 sections with a layer of 1 to 8 slices and 0 to 3 others, strengths over two decades, any shares, n from 1 to 15 and m_1 from -8 to 8. The graded and the uniform section are solved apart, with one ductility law for both. The plain mean in place of the area mean makes the test fail."
+compared = "The area mean, the same section, the same load, the place of the whole layer and the one ductility law for slices and uniform layer are printed and are D6. Lean asks for m_1 of zero or more in D5 and D6; for other values the ratio follows from D4. The bulk of D6 has one strength, the study's has several: harmless."
+unchecked = "The hardness profiles, the published exponent and the hardness assumption. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "984b40be714fe12c"
