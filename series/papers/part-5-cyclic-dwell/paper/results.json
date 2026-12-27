@@ -1596,6 +1596,7 @@
  },
  "loops": {
   "strain_range": 4.0,
+  "bulk_relaxed_to": 0.7,
   "slices": [
    {
     "yield": 1.0,
@@ -21704,7 +21705,7 @@
      0.0
     ],
     "strain_growth_in_dwell": 0.4159024583175168,
-    "identity_residual": 1.6431300764452317e-14,
+    "identity_residual": 1.1324274851176597e-14,
     "largest_excess_over_start_strain": 0.5066149539179908
    },
    {
@@ -21744,15 +21745,15 @@
     ],
     "bulk_creep": 0.6880501912733052,
     "plastic_in_dwell": [
-     0.03226701562337553,
-     0.007426884907971498,
+     0.03226701573255042,
+     0.0074268846266392075,
      0.0,
      0.0,
      0.0,
      0.0
     ],
     "strain_growth_in_dwell": 0.5080951635151658,
-    "identity_residual": 2.9976021664879227e-14,
+    "identity_residual": 2.6645352591003757e-14,
     "largest_excess_over_start_strain": 0.5066149540591536
    }
   ]
@@ -21812,6 +21813,11 @@
   "bulk_yields_both_ways": 0.002589041095890411,
   "surface_no_higher_than_bulk": 0.004828767123287671,
   "surface_ahead_for_any_dwell": 0.005307820546260772,
-  "surface_yields_both_ways": 0.007068493150684932
+  "surface_yields_both_ways": 0.007068493150684932,
+  "stiffer_layer": {
+   "ratio": 1.305732484076433,
+   "surface_no_higher_than_bulk": 0.004001236217841631,
+   "surface_ahead_for_any_dwell": 0.004065013784209469
+  }
  }
 }

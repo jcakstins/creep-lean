@@ -5,11 +5,16 @@ from __future__ import annotations
 from paperkit import (
     Context,
     bullets,
+    sig,
 )
+
+from facts import facts
 
 
 def section(paper: Context) -> list:
     n = paper.numbered
+    f = facts(paper)
+    stiff = f.steel["stiffer_layer"]
     return [
         "## Limits {#sec:limits}",
         bullets(
@@ -21,6 +26,18 @@ def section(paper: Context) -> list:
             "loading. The bulk hardens under cycling, which raises its yield stress in the "
             "steady cycle and moves the strain ranges of Section 5 upwards. The one check "
             "with a hardening law kept the pattern and changed the values.",
+            "**One modulus.** The strain ranges and creep strains of Section 5, the figures and "
+            "@tbl:followup take the modulus of the bulk for the layer. A layer that is $m$ times "
+            "as stiff moves them down. With its stresses divided by $m$ it is a layer with the "
+            "modulus of the bulk, a yield stress $m$ times lower and a creep rate $k \\/ m^n$ "
+            "times lower than the bulk's. "
+            f"{n.name('regions')} applies to that layer if $m$ is at most $k^(1 \\/ n)$ and at "
+            "most the ratio of the yield stresses. The author's thesis [@cakstins2020] gives "
+            f"moduli whose ratio is {sig(stiff['ratio'], 3)}. "
+            f"With it the {f.percent('surface_no_higher_than_bulk')} % and "
+            f"{f.percent('surface_ahead_for_any_dwell')} % of Section 5 become "
+            f"{100 * stiff['surface_no_higher_than_bulk']:.2f} % and "
+            f"{100 * stiff['surface_ahead_for_any_dwell']:.2f} %.",
             "**Creep strain, not damage.** The comparisons are of creep strain per cycle. "
             "The ductility advised for the layer is the lower-bound ductility of the bulk "
             "divided by 3.5 [@chevalier2018], so a slice that is behind in creep strain by "
@@ -31,7 +48,7 @@ def section(paper: Context) -> list:
             "**Strain control for the cycle.** "
             f"Propositions {n.number('steady')} and {n.number('steady-cycle')} and "
             f"{n.name('regions')} are for "
-            "$Z = 1$, except for the last sentence of "
+            "$Z = 1$, except for the last two sentences of "
             f"{n.name('steady')}. With follow-up the slices are coupled. That their starts "
             "settle, and how much they creep per cycle, was only computed. Load-controlled "
             "dwells are not treated.",

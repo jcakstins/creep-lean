@@ -171,7 +171,7 @@ def loops() -> dict:
                 "steady_start": float(cyclic.steady_start(yield_stress, strain_range)),
             }
         )
-    return {"strain_range": strain_range, "slices": slices}
+    return {"strain_range": strain_range, "bulk_relaxed_to": RELAXED[1], "slices": slices}
 
 
 def region_map() -> dict:
@@ -267,6 +267,30 @@ def steel() -> dict:
         "surface_no_higher_than_bulk": (layer + bulk) / modulus,
         "surface_ahead_for_any_dwell": (layer + Q * bulk) / modulus,
         "surface_yields_both_ways": 2 * layer / modulus,
+        "stiffer_layer": stiffer_layer(layer, bulk, modulus),
+    }
+
+
+def stiffer_layer(layer: float, bulk: float, modulus: float) -> dict:
+    """The same strain ranges for a layer m times as stiff, with the moduli of the thesis. With
+    its stresses divided by m the layer is a slice with the modulus of the bulk, the yield
+    stress over m and a creep rate k / m^n times lower, and statement K6 applies to that
+    slice. The two sides are asserted for dwells of many lengths."""
+    m = carburised_316h.LAYER_MODULUS / carburised_316h.BULK_MODULUS
+    assert 1 < m < Q, "the layer is stiffer by less than its creep strength"
+    behind, ahead = (layer / m + bulk) / modulus, (layer + Q * bulk) / (m * modulus)
+    yield_stress, creep_factor = SURFACE_YIELD / m, RATE_FACTOR / m**N
+    for strain_range, side in ((0.999 * behind, -1), (1.001 * ahead, 1)):
+        elastic = strain_range * modulus / bulk
+        assert 2 < elastic < 2 * yield_stress, "the bulk yields in both directions, the surface not"
+        for relaxed in (0.999, 0.99, *RELAXED, 0.5, 0.2, 0.02):
+            time = dwell_length(relaxed)
+            creep = cyclic.steady_creep(yield_stress, creep_factor, elastic, time, N)
+            assert side * (creep - (1.0 - relaxed)) >= 0
+    return {
+        "ratio": m,
+        "surface_no_higher_than_bulk": behind,
+        "surface_ahead_for_any_dwell": ahead,
     }
 
 

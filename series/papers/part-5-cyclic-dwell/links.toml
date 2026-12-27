@@ -256,6 +256,17 @@ test = ["test_cyclic.py: test_where_the_layer_is_ahead_of_the_bulk_in_the_steady
 study = ["steel"]
 
 [[claim]]
+id = "stiffer-layer"
+what = "The same strain ranges for a layer that is stiffer than the bulk"
+lean = ["steadyCycle_regions"]
+algebra = [
+    "cyclic.py: K6: the stress over m of a layer m times as stiff relaxes at -E A m^n s^n / k",
+    "cyclic.py: K6: for that slice sy/m = R - k'^(1/n) with k' = k/m^n is R = (sy + k^(1/n))/m",
+]
+test = ["test_cyclic.py: test_where_a_stiffer_layer_is_ahead_of_the_bulk"]
+study = ["steel"]
+
+[[claim]]
 id = "first-dwell"
 what = "The creep strain of the surface in its first dwell, and over all the cycles"
 lean = ["total_drop_le"]

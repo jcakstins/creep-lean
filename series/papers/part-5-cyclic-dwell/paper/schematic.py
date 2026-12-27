@@ -250,7 +250,8 @@ CAPTION = (
     "The bulk (grey) yields in both directions and starts every dwell at "
     "its yield stress. The surface slice of the layer (blue), with {hard:.1f} times the yield "
     "stress, starts its first dwell at its own yield stress (thin line). Its later dwells "
-    "start at {steady:.1f} (thick line). The numbers follow the surface slice: 1, first loading, "
+    "start at {steady:.1f} (thick line). The dwell relaxes the bulk to {relaxed:g} of its yield "
+    "stress. The numbers follow the surface slice: 1, first loading, "
     "up to its yield stress; 2, the first dwell, in which its stress relaxes; 3, unloading, "
     "which ends in yield in compression; 4, reloading, which stops below the tensile yield "
     "stress; 5, every later dwell. Steps 3 to 5 then repeat."
@@ -260,5 +261,8 @@ CAPTION = (
 def caption(loops: dict) -> str:
     hard = loops["slices"][1]
     return CAPTION.format(
-        range=loops["strain_range"], hard=hard["yield"], steady=hard["steady_start"]
+        range=loops["strain_range"],
+        hard=hard["yield"],
+        steady=hard["steady_start"],
+        relaxed=loops["bulk_relaxed_to"],
     )

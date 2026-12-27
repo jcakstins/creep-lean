@@ -295,3 +295,19 @@ def test_where_the_layer_is_ahead_of_the_bulk_in_the_steady_cycle(dwell: float) 
         assert np.all(layer[ahead] >= bulk - 1e-12)
         # K3d: no slice starts above half the range
         assert np.all(cyclic.steady_start(yields, stress_range) <= stress_range / 2)
+
+
+@pytest.mark.parametrize("stiffness", [1.0, 1.15, 1.31, 1.4])
+@pytest.mark.parametrize("dwell", [1e-4, 0.1, 10.0, 1e6])
+def test_where_a_stiffer_layer_is_ahead_of_the_bulk(stiffness: float, dwell: float) -> None:
+    """The layer cycled with its own modulus, without the change of stresses that the paper uses."""
+    yield_stress = 2.73
+    behind, ahead = yield_stress / stiffness + 1.0, (yield_stress + Q) / stiffness
+    for strain_range, side in ((0.999 * behind, -1), (1.001 * ahead, 1)):
+        stress = 0.0
+        for _ in range(3000):
+            start = min(stress + stiffness * strain_range, yield_stress)
+            end = float(cyclic.relax(start, stiffness * dwell, 22.0, N))
+            stress = max(end - stiffness * strain_range, -yield_stress)
+        bulk = 1.0 - float(cyclic.relax(1.0, dwell, 1.0, N))
+        assert side * ((start - end) / stiffness - bulk) >= -1e-9

@@ -62,7 +62,9 @@ def follow_up(f: Facts):
         f"{100 * study['layer_fraction']:.0f} % of the section on a bulk, after "
         f"{study['cycles']} cycles, without and with structural follow-up. The strain range is "
         "that of the section from its lowest strain to the start of the dwell, in bulk yield "
-        "strains. Six slices with yield stresses "
+        "strains. The dwell is as long as the one in which the bulk on its own, at fixed strain, "
+        f"relaxes from its yield stress to {f.results['transient']['bulk_relaxed_to']:g} of it. "
+        "Six slices with yield stresses "
         f"of {', '.join(sig(v, 2) for v in study['yields'])} times the bulk's. Stresses are "
         "over the bulk yield stress. In the first row the hardest slice is still falling "
         "towards its steady start.",

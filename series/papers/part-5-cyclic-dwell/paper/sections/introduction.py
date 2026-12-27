@@ -33,7 +33,9 @@ def section(paper: Context) -> list:
             f"elastic stress drop ({n.name('identity')}). A slice can exceed the mean creep "
             "strain of the section, weighted by area and modulus, by at most its start-of-dwell "
             "elastic strain. This holds for any follow-up factor while every slice is in "
-            f"tension and none creeps backwards ({n.name('excess')}). Each slice relaxes "
+            f"tension and none creeps backwards ({n.name('excess')}). If slices also yield in the "
+            "dwell, both hold for the creep strain and the plastic strain of the dwell together. "
+            "Each slice relaxes "
             f"with a follow-up factor of its own ({n.name('slice-rate')}).",
             "*A criterion for one strain-controlled dwell.* A slice with the modulus of the "
             "bulk that creeps $k$ times more slowly has at least the creep strain of the bulk "
@@ -43,16 +45,18 @@ def section(paper: Context) -> list:
             f"{n.number('less')}); $n$ is the creep exponent. "
             "Between the two its creep rate overtakes the bulk's at a time given in closed "
             "form.",
-            "*A hard slice starts its dwells lower from cycle to cycle.* A slice whose yield "
-            "stress exceeds half the elastic stress range is not returned to yield by the "
-            "cycle. Creep moves its cycle down until its dwells start at the range less its "
+            "*A hard slice starts its dwells lower from cycle to cycle.* Under strain control, a "
+            "slice whose yield stress exceeds half the elastic stress range is not returned to "
+            "yield by the cycle. Creep moves its cycle down until its dwells start at the range "
+            "less its "
             f"yield stress, or at zero if that is negative ({n.name('steady')}). "
             "With the criterion this gives the strain "
             "ranges and hardnesses at which the layer is ahead of the bulk or behind it "
             f"({n.name('regions')}, @fig:regions).",
         ),
         text(
-            "For the proof stresses of one published cast [@eatonmckay2022] the third result",
+            "For the proof stresses of one published cast [@eatonmckay2022], and with the modulus",
+            "of the bulk taken for the layer as well, the third result",
             "gives the surface of the layer, once the cycle has settled, no more creep strain per",
             "cycle than the bulk up to a strain range of",
             f"{f.percent('surface_no_higher_than_bulk')} %, and at least as much",

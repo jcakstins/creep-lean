@@ -21,7 +21,8 @@ The first term is the same for every slice. A layer that is loaded to a higher s
 therefore does not receive the follow-up strain of its own stress. While every slice is in tension and
 none creeps backwards, it exceeds the mean creep strain of the section, weighted by area and modulus, by
 at most its own elastic strain at the start of the dwell, $\sigma_i(0)/E_i$, whatever $Z$ is. Each slice
-relaxes with a follow-up factor of its own.
+relaxes with a follow-up factor of its own. If slices also yield in the dwell, the formula and the bound
+hold for the creep strain and the plastic strain of the dwell together.
 
 **Evidence.** Proved in Lean. The follow-up is derived from a structure in series.
 
@@ -35,9 +36,9 @@ start in tension. The slice has at least the creep strain of the bulk for every 
 ```
 
 The slice may also be stiffer than the bulk, by up to the factor $k^{1/n}$. It has at most the creep
-strain of the bulk if it starts no higher. Between the two the answer depends on the length
-of the dwell, and the time at which the creep rates cross has a closed form. An internal report of 2014
-states this balance in words.
+strain of the bulk if it starts no higher. For a slice with the modulus of the bulk, the answer between
+the two depends on the length of the dwell, and the time at which the creep rates cross has a closed
+form. An internal report of 2014 states this balance in words.
 
 **Evidence.** Proved in Lean.
 
@@ -63,7 +64,8 @@ stress.
 ### 4. What this gives for carburised Type 316H
 
 With the proof stresses of one published cast, and the creep exponent and the slower creep of the layer
-from two other sources, for the creep strain per cycle at the surface of the layer:
+from two other sources, and the modulus of the bulk taken for the layer as well, for the creep strain per
+cycle at the surface of the layer:
 
 | Total strain range | Surface of the layer against the bulk |
 |---|---|
@@ -71,7 +73,9 @@ from two other sources, for the creep strain per cycle at the surface of the lay
 | 0.48 to 0.53 % | Depends on the dwell length |
 | Above 0.53 % | At least as much creep strain, for every dwell length |
 
-Below a strain range of 0.71 % the slice with the highest start-of-dwell stress lies under the surface.
+If the yield stress rises without a jump, the slice with the highest start-of-dwell stress lies under
+the surface below a strain range of 0.71 %. A layer that is 1.31 times as stiff as the bulk, as in the
+author's thesis, moves 0.48 % and 0.53 % to 0.40 % and 0.41 %.
 All of this is for the settled cycle. The first dwells are an exception. At a strain range of three bulk
 yield strains the first one finds the surface at its yield stress. For a dwell in which the bulk relaxes
 to 0.7 of its yield stress, the surface then has 5.8 times the creep strain of the bulk.

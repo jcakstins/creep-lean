@@ -147,4 +147,18 @@ step(
     is_zero(trial + sy + drop) and is_zero((rng - sy - sy) / 2 + sy - rng / 2),
 )
 
+# 9. A layer m times as stiff as the bulk, E the bulk's modulus. Its stress over m is the stress
+#    of a slice with the modulus of the bulk that creeps k/m^n times more slowly.
+m = sp.symbols("m", positive=True)
+over_m = sp.symbols("s", positive=True)
+stiff_rate = -m * E * (A / k) * (m * over_m) ** n
+step(
+    "K6: the stress over m of a layer m times as stiff relaxes at -E A m^n s^n / k",
+    is_zero(stiff_rate / m + E * A / (k / m**n) * over_m**n),
+)
+step(
+    "K6: for that slice sy/m = R - k'^(1/n) with k' = k/m^n is R = (sy + k^(1/n))/m",
+    is_zero((sy + q) / m - (k / m**n) ** (1 / n) - sy / m),
+)
+
 print("all steps hold")
