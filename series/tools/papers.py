@@ -196,6 +196,22 @@ def verify(numbers: list[int]) -> None:
         _uv(paper, "python", "../paper/study.py", "--check")
 
 
+def raw_formula(text: str) -> str | None:
+    """The first formula that was printed as its source, `$...$`, instead of being drawn."""
+    found = re.search(r"\$[^$]{0,60}", text)
+    return found and found.group(0).replace("\n", " ")
+
+
+def _read(pdf: Path) -> str:
+    program = (
+        "import pypdf, sys; [print(p.extract_text()) for p in pypdf.PdfReader(sys.argv[1]).pages]"
+    )
+    command = ["uv", "run", "--no-project", "--with", "pypdf==7.4.2", "python", "-c", program]
+    return subprocess.run(
+        [*command, str(pdf)], cwd=ROOT, check=True, capture_output=True, text=True
+    ).stdout
+
+
 def typeset(numbers: list[int], everything: bool) -> None:
     if bool(numbers) == everything:
         sys.exit("name the papers to typeset, or give --all")
@@ -205,6 +221,9 @@ def typeset(numbers: list[int], everything: bool) -> None:
             BUILD.mkdir(exist_ok=True)
             command.append(str(BUILD / paper.pdf.name))
         _uv(paper, *command)
+        pdf = BUILD / paper.pdf.name if everything else paper.pdf
+        if raw := raw_formula(_read(pdf)):
+            sys.exit(f"{pdf.name} prints the source of a formula: {raw}")
 
 
 def main() -> None:

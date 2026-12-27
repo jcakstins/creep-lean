@@ -21,7 +21,7 @@ import kernels
 import links
 import reviews
 import statements
-from papers import ROOT, Paper
+from papers import ROOT, Paper, raw_formula
 
 HAS_LEAN = shutil.which("lake") is not None
 NUMBERED = """
@@ -273,6 +273,16 @@ class Forbidden(unittest.TestCase):
 
     def test_code_after_a_comment(self):
         self.assertIn("File.lean:2", self.found("/- fine -/\n/- x -/ axiom a : False\n")[0])
+
+
+class Printed(unittest.TestCase):
+    def test_a_formula_printed_as_its_source(self):
+        """Papers on the first kit have no formulas in captions: one printed its source instead."""
+        text = "the reading of the proof stress:\n$1 + (Y_s / Y - 1) / phi_2$ with Y_s the stress"
+        self.assertEqual(raw_formula(text), "$1 + (Y_s / Y - 1) / phi_2")
+
+    def test_formulas_that_were_drawn(self):
+        self.assertIsNone(raw_formula("the stress σ₀ and (Y_s/Y − 1)/φ₂ + 1"))
 
 
 class Hooks(unittest.TestCase):
