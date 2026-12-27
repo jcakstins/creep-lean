@@ -1,4 +1,4 @@
 number = 8
 title = "A layer that grows under load"
 question = "How much creep damage does a hard layer take if it forms while the part is under load?"
-status = "in progress"  # or "finished"
+status = "finished"

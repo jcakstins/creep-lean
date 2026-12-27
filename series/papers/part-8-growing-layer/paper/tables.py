@@ -232,8 +232,8 @@ def use(n, f: Facts):
             "The same, and the kinetics of the layer or its creep rate are not known",
             f"{n.name('damage')} or {n.name('every-course')}",
             "Proved for every course and every rate in the band. "
-            f"{sig(min(f.excess), 2)} to {sig(max(f.excess), 2)} times the worst metal found in "
-            "@tbl:bounds and @tbl:every-course",
+            f"For the walls {sig(min(f.excess), 2)} to {sig(max(f.excess), 2)} times the worst "
+            f"metal found, for the tube {sig(f.tube_excess(FORMED), 2)} times",
         ),
         (
             "A test bar that was carburised first",

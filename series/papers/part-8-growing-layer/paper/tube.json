@@ -1394,5 +1394,19 @@
   "hoop stress at the end": 98.69268298984929,
   "hoop stress after the pressure is off": -18.746674216075114,
   "largest plastic strain, %": 0.12861439669206837
- }
+ },
+ "bounds": [
+  {
+   "formed": 0.0,
+   "middle run": 0.0068526389219960475,
+   "worst material found": 0.04542198641301004,
+   "bound": 0.5266214011481081
+  },
+  {
+   "formed": 20000.0,
+   "middle run": 0.0008488913914277422,
+   "worst material found": 0.01636772568155475,
+   "bound": 0.2614753819134835
+  }
+ ]
 }

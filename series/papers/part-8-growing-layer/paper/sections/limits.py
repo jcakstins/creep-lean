@@ -27,7 +27,8 @@ def section(paper: Context) -> list:
             "stays the same and a strain rate that a movement can produce. The trials that we "
             "computed are for walls. In a solid part the creep strain keeps its volume, which "
             "makes such a trial harder to find.",
-            "**The bounds are wide** if the creep rates are open within wide bands (@tbl:bounds).",
+            "**The bounds are wide** if the creep rates are open within wide bands (@tbl:bounds), "
+            "and most of all for the tube, whose trial was not improved by a search.",
             "**Only growth.** The stiffness may not fall. Damage that softens the metal "
             "elastically is not covered, nor is a layer that cracks or falls off.",
             "**The data of the layer** come from the thesis: one modulus, one creep test and one "
@@ -55,6 +56,7 @@ def section(paper: Context) -> list:
             "**Next.** The first step is the test of @sec:test. If it confirms the rate form, a",
             "creep test of a bar that was carburised under load would show directly how much later",
             "its layer cracks. On the side of theory, the open question is a sharp version of",
-            f"{n.name('lag')} for any body.",
+            f"{n.name('lag')} for any body. On the side of computing, it is a search for better",
+            "trials when the metal yields and changes at the same time.",
         ),
     ]

@@ -90,10 +90,15 @@ class Facts:
     def tube_bound(self, formed: float) -> dict:
         return next(row for row in self.tube["bounds"] if row["formed"] == formed)
 
+    def tube_excess(self, formed: float) -> float:
+        """The bound for the tube over the worst metal that was found for it."""
+        row = self.tube_bound(formed)
+        return row["bound"] / row["worst material found"]
+
     @cached_property
     def excess(self) -> list[float]:
-        """Every bound over the worst metal that was found for it."""
-        known = self.results["known course"] + self.tube["bounds"]
+        """Every bound for a wall over the worst metal that was found for it."""
+        known = self.results["known course"]
         worst = {
             (row["tension"], row["support"]): row["worst material found"]
             for row in self.results["known course"]

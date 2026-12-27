@@ -91,7 +91,11 @@ def section(paper: Context) -> list:
             "there before.",
             "**The bound.** For every creep rate in the wide bands of @tbl:bounds the damage of "
             f"the layer that forms under load is at most {sig(bound['bound'], 2)} by "
-            f"{n.name('damage')}. The worst metal found has "
-            f"{sig(bound['worst material found'], 2)}.",
+            f"{n.name('damage')}. So for no metal in the bands does the mean damage of the region "
+            "come near one in this time. But the bound is loose. The worst metal found "
+            f"has {sig(bound['worst material found'], 2)}, which is "
+            f"{sig(f.tube_excess(FORMED), 2)} times less. The trial is a part of the reason: no "
+            "search improved it (Appendix B). Such a search about halved the bound of this tube "
+            "in Part VII [@cakstins2026g].",
         ),
     ]

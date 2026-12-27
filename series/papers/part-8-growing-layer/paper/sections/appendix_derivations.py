@@ -87,12 +87,10 @@ def section(paper: Context) -> list:
             "lets the body settle elastically.",
         ),
         text(
-            "*The bound* uses a trial that creeps at a constant rate over each step. The first",
-            "trial is a run with the usual creep rates plus $k$ times a backward run. That one",
-            "goes from the end to the start and gives the effect on the damage of a little creep",
-            "at each place and time. The best $k$ is taken. For the walls a quasi-Newton search",
-            "then changes all rates to lower the bound. This search is not written for a metal",
-            "that yields, so for the tube the first trial is kept and its bound is looser. A bound",
-            "holds for every trial, so an incomplete search costs only sharpness.",
+            "*The bound.* The first trial is a run with the usual creep rates plus $k$ times a",
+            "backward run, which gives the effect on the damage of a little creep at each place",
+            "and time. The best $k$ is taken. For the walls a quasi-Newton search then lowers the",
+            "bound. Here it is not written for a metal that yields, so the tube keeps its first",
+            "trial. The bound holds for every trial: a poor one costs only sharpness.",
         ),
     ]

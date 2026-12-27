@@ -95,6 +95,8 @@ with $\varphi$ the share of the area that the layer takes. No published test of 
 - Results 2 and 3 are proved for steady tension in a section that stays straight. For the tube they are computed.
 - Swelling of the layer is left out of the numbers. It would press the layer and lower its tension.
 - The data of the layer are few: its creep rate comes from one test.
+- The bound for the tube is loose. For every creep rate in wide bands the damage of the layer that forms under load is
+  at most 0.26, and the worst metal found has 0.016.
 - The stiffness may only grow. Cracks, oxide and damage that softens the metal are not covered.
 
 ## In this folder
