@@ -215,11 +215,11 @@ theorem GrowingSolid.oneRun_damage {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → �
   rw [le_div_iff₀ hk]
   linarith
 
-/-- **W3 (two histories never move apart).** Two runs of one body under the same loads follow the
-same creep law, in which more stress never means less creep. They start from any two states, for
-example a body that was carburised before it was loaded and one that was carburised under load. From
-the time when their properties are the same, the elastic energy of the difference of their stresses
-never grows. -/
+/-- **W3 (the energy between two histories never grows).** Two runs of one body under the same loads
+follow the same creep law, in which more stress never means less creep. They start from any two
+states, for example a body that was carburised before it was loaded and one that was carburised
+under load. From the time when their properties are the same, the elastic energy of the difference
+of their stresses never grows. -/
 theorem GrowingSolid.IsRun.energy_le {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ → V} {T : ℝ} {u u' : ℝ → U}
     {σ r σ' r' : ι → ℝ → V} (hT : 0 ≤ T) (h : A.IsRun Q m T u σ r) (h' : A.IsRun Q m T u' σ' r')
     (hlaw : ∀ i, ∀ t ∈ Ioo 0 T, 0 ≤ ⟪σ' i t - σ i t, r' i t - r i t⟫_ℝ) :

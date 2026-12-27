@@ -16,6 +16,11 @@ def section(paper: Context) -> list:
             "**The rate form is an assumption.** It says that new stiffness forms free of stress, "
             "and that the metal keeps the stress it has. It has not been tested for a carburised "
             "layer. @sec:test says how it could be.",
+            "**The hardening follows a law in rates, too.** The theorems for a metal that hardens "
+            "need the back stress of @eq:back, and this is an assumption as well. A program that "
+            "sets $X = H(t) p$ is outside them if $H$ changes. The numbers of @sec:wall and "
+            "@sec:tube have no hardening, and those of @tbl:bars have a yield stress that rises "
+            "with the plastic strain.",
             "**Swelling is left out of the numbers.** Carbon takes up room, so the layer wants to "
             "grow and is pressed by the metal below. This lowers the tension in the layer. The "
             f"theorems of @sec:bounds allow for it, if truth and trial have the same swelling. "
@@ -27,16 +32,23 @@ def section(paper: Context) -> list:
             f"{n.name('inwards')} are for a section that stays straight under a steady load. The "
             "creep rate of the metal below the layer depends on its stress alone, so the faster "
             "creep of a new metal is left out. That of the layer may also change with time. "
-            f"{n.name('inwards')} needs one modulus for all fibres, which stays the same. The tube "
-            "shows the same behaviour, but there it is computed and not proved.",
+            f"All but {n.name('inwards')} are for a layer that changes all at once over its depth. "
+            "For one that grows inwards only the bound on the face is proved, and only with one "
+            "modulus for all fibres that stays the same. A layer that grows inwards while its "
+            "modulus grows is computed and not proved. The bound on the face is not true "
+            "there without a further condition: with a creep rate that is flat just below the mean "
+            "stress and steep above it, a face that is not at all times the slowest fibre can "
+            "creep more than the plain metal would. The tube shows the behaviour "
+            "of the straight section, but there it is computed and not proved.",
             f"**One steady state for every course.** {n.name('every-course')} needs a stress that "
             "stays the same and a strain rate that a movement can produce. The trials that we "
             "computed are for walls. In a solid part the creep strain keeps its volume, which "
             "makes such a trial harder to find.",
             "**The bounds are wide** if the creep rates are open within wide bands (@tbl:bounds), "
             "and most of all for the tube, whose trial was not improved by a search.",
-            "**Only growth.** The stiffness may not fall. Damage that softens the metal "
-            "elastically is not covered, nor is a layer that cracks or falls off.",
+            "**Only growth.** The modulus of elasticity and that of the hardening may not fall. "
+            "Damage that softens the metal elastically is not covered, nor is a layer that cracks "
+            "or falls off.",
             "**The data of the layer** come from the thesis: one modulus, one creep test and one "
             "ductility. The ratio $E_L \\/ E_B$ counts with the power $n$ at first (@sec:thin), so "
             "the factors between the two histories depend strongly on it.",

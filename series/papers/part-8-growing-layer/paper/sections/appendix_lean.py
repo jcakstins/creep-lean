@@ -17,7 +17,8 @@ def section(paper: Context) -> list:
         ),
         text(
             "Integrals are over quantities that can be integrated, and a stress or strain has a",
-            "rate from the right at every time. The text does not repeat such conditions.",
+            "rate from the right at every time. The text does not repeat such conditions. What may",
+            "not jump is said once, below @eq:rate.",
         ),
         text(
             "Mathlib [@mathlib2020] supplies the analysis. The notions of this paper were defined",

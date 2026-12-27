@@ -16,7 +16,9 @@ DECLARED = (
         ("W1", "W2", "W22"),
         standing="new",
     ),
-    Result("forget", "Theorem", "Two histories never move apart", ("W3",), standing="new"),
+    Result(
+        "forget", "Theorem", "The energy between two histories never grows", ("W3",), standing="new"
+    ),
     Result(
         "damage",
         "Theorem",

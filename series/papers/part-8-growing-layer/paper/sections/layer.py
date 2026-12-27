@@ -37,7 +37,8 @@ def section(paper: Context) -> list:
         "### Two metals side by side",
         text(
             "The layer takes the share $phi$ of the area and has the stress $sigma_L$. The metal",
-            "takes the rest and has the stress $sigma_B$. Together they carry the steady mean",
+            "takes the rest and has the stress $sigma_B$. Time counts from when the load has come,",
+            "and from then on no stress and no strain jumps. Together they carry the steady mean",
             "stress $P$, and both have the strain $epsilon$ of the section:",
         ),
         tb.equation(
@@ -76,17 +77,17 @@ def section(paper: Context) -> list:
         n.statement(
             "stress",
             """The layer is as the metal when the load comes, $sigma_L (0) = P$. After that the
-            metal creeps at the rate $f_B$, which depends only on its stress and does not fall with
-            it. Below $P$ the layer strains no faster than the metal does at $P$, and above a stress
-            $s >= P$ no more slowly than the metal does beside a layer at $s$. Then $P <= sigma_L <=
-            s$ at all times, whatever the course of the modulus, the yield stress and the creep rate
-            of the layer.""",
+            metal only creeps, at the rate $f_B$, which depends on its stress alone and does not
+            fall with it. Below the stress $P$ the inelastic rate $r_L$ of the layer is at
+            most $f_B (P)$, and above a stress $s >= P$ it is at least the rate of the metal beside
+            a layer at $s$. Then $P <= sigma_L <= s$ at all times, whatever the course of the
+            modulus, the yield stress and the creep rate of the layer.""",
         ),
         proof(
-            "If $sigma_L$ fell below $P$, the metal would be above $P$ and strain faster than the",
-            "layer. By @eq:layer-stress $sigma_L$ would rise. If it rose above $s$, the metal",
-            "would be below its stress beside a layer at $s$ and strain more slowly than the",
-            "layer, and $sigma_L$ would fall. The comparison of Part I makes this exact",
+            "If $sigma_L$ were below $P$, the metal would be above $P$ and $r_B$ at least $r_L$.",
+            "By @eq:layer-stress $sigma_L$ would not fall any further. If it were above $s$, the",
+            "metal would be below its stress beside a layer at $s$ and $r_B$ at most $r_L$, and",
+            "$sigma_L$ would not rise any further. The comparison of Part I makes this exact",
             "[@cakstins2026].",
         ),
         text(
@@ -94,17 +95,19 @@ def section(paper: Context) -> list:
             "as the metal beside it, or its yield stress if that is lower. If the creep rate of",
             "the finished layer does not fall with stress, the steady stress meets the condition:",
             "above it the finished layer creeps no more slowly than at $s$. A layer that has not",
-            "changed yet creeps faster still.",
+            "changed yet creeps at least as fast.",
         ),
         "### A layer that forms under load never leads {#sec:lag}",
         n.statement(
             "lag",
             """Let the conditions of the last result hold, and let the moduli grow on any course.
-            Let $c_L$ be the inelastic strain of the layer and $epsilon - epsilon_0$ the strain
-            that the section has gained since it was loaded. Then at all times""",
+            Let $c_L$ be the inelastic strain that the layer has gained since the load came, and
+            $epsilon - epsilon_0$ the strain that the section has gained since then. Then at all
+            times""",
             """$display((sigma_L - P) / (E_L (t)) <= (epsilon - epsilon_0) - c_L <= (s - P) /
-            (E_L (0)))$ $quad$ and $quad$ $display(c_L <= epsilon - epsilon_0 <= t thin f_B
-            (P) .)$""",
+            (E_L (0)) - (s - sigma_L) / (E_L (t)))$ $quad$ and $quad$ $display(c_L <= epsilon -
+            epsilon_0 <= t thin f_B (P) .)$""",
+            """So the layer lags the section by at most $(s - P) \\/ E_L (0)$.""",
         ),
         proof(
             "By @eq:section the section gains on the layer at the rate $dot(epsilon) - r_L =",
@@ -117,59 +120,63 @@ def section(paper: Context) -> list:
         ),
         closing(
             f"Here $0 <= sigma_L - P <= s - P$ by {n.name('stress')}, and $dot(kappa) <= 0$. So",
-            "the last term lies between 0 and $(s - P)(kappa(0) - kappa(t))$. That gives the first",
-            "two inequalities. For the others, the metal carries $sigma_B <= P$, so it creeps at",
-            "most at the rate $f_B (P)$, and the same integration by parts shows that it gains no",
-            "elastic strain.",
+            "the last term lies between 0 and $(s - P)(kappa(0) - kappa(t))$. A jump of $kappa$",
+            "adds $(sigma_L - P) Delta kappa$ to the integral in the same way. That gives the",
+            "first two inequalities. For the others, the metal carries $sigma_B <= P$, so it",
+            "creeps at most at the rate $f_B (P)$, and the same integration by parts shows that it",
+            "gains no elastic strain.",
         ),
         text(
             "$t thin f_B (P)$ is the creep strain of the same section *without* a layer. So the",
-            "layer creeps less than the plain metal would have done, and the section does too. For",
-            "one constant modulus this is in Part III [@cakstins2026c]. The author's thesis found",
-            "in its finite element runs of a tube joint that the creep strain of a layer that",
-            "forms in service never exceeds that of the plain tube [@cakstins2020]. In tension",
-            "this is a theorem.",
+            "layer creeps no more than the plain metal would have done, and the section stretches",
+            "no more. For one constant modulus this is in Part III [@cakstins2026c]. The author's",
+            "thesis found in its finite element runs of a tube joint that the creep strain of a",
+            "layer that forms in service never exceeds that of the plain tube [@cakstins2020]. For",
+            "a straight section in steady tension this is a theorem, under the conditions above.",
         ),
         n.statement(
             "usual",
-            """Let the conditions of the last theorem hold. The creep rate of the layer is no more
-            than its inelastic rate, and its ductility may change but stays at least $delta > 0$.
-            Then the creep damage of the layer is at most""",
+            """Let the conditions of the last theorem hold. The creep rate of the layer is not
+            negative and no more than its inelastic rate, and its ductility may change but stays at
+            least $delta > 0$. Then the creep damage of the layer is at most""",
             "$display((epsilon - epsilon_0) / delta <= (t thin f_B (P)) / delta .)$",
             """Two more cases have a bound of this kind. (a) The layer forms under load while the
-            moduli grow, and may even creep faster than the metal beside it. If neither metal ever
-            strains faster than a law $F$ allows at its stress, and $F$ does not fall with stress,
-            then $c_L <= t thin F(P)$. (b) The finished layer is there before the load and starts at
-            a stress between $P$ and $s$. The moduli do not change, and the layer creeps no faster
-            than the metal beside it as long as its stress is at most $s$. Then its stress never
-            falls below the first one, and $c_L <= epsilon - epsilon_0 <= t thin f_B (P)$.""",
+            moduli grow, and may even creep faster than the metal beside it. If the inelastic rates
+            of both are never above $F$, a law that does not fall with stress, each at its own
+            stress, then $c_L <= t thin F(P)$. (b) The finished layer is there before the load and
+            starts at a stress between $P$ and $s$. The metal creeps by $f_B$ as before. The moduli
+            do not change, and the layer creeps no faster than the metal beside it as long as its
+            stress is at most $s$. Then its stress never falls below the first one, and $c_L <=
+            epsilon - epsilon_0 <= t thin f_B (P)$.""",
         ),
         proof(
             f"The damage is at most $c_L \\/ delta$, and {n.name('lag')} bounds $c_L$. (a) As long",
-            "as $sigma_L <= P$, the layer strains at most at the rate $F(P)$. When $sigma_L > P$,",
-            "the metal has less than $P$, and by @eq:layer-stress the layer strains at the rate",
-            "$r_B - K dot(sigma)_L <= F(P) - K dot(sigma)_L$. As $K$ never grows, the sum of $c_L$",
+            "as $sigma_L <= P$, the rate $r_L$ is at most $F(P)$. When $sigma_L > P$, the metal",
+            "has less than $P$, and by @eq:layer-stress the rate is $r_L = r_B - K dot(sigma)_L <=",
+            "F(P) - K dot(sigma)_L$. As $K$ never grows, the sum of $c_L$",
             "and $K max(sigma_L - P, 0)$ grows at most at the rate $F(P)$. (b) If the stress of",
             "the layer fell below its first value, it would be below $s$, and the layer would",
-            "creep more slowly than the metal and gain stress. So the layer gains elastic strain",
-            "and lags the section, and the metal carries at most $P$.",
+            "creep no faster than the metal and lose no more stress. So its stress and its elastic",
+            "strain never fall below the first ones, it creeps no more than the section stretches,",
+            "and the metal carries at most $P$.",
         ),
         text(
             "The right side is the usual assessment: the creep strain of the plain metal over the",
-            "least ductility of the layer. *For a layer that forms under a steady tension it is",
-            "safe.* Of the layer one has to know its ductility and that it creeps no faster than",
-            "the metal. If even that is open, take the fastest metal for both. By (b) the",
-            "assessment is also safe for a layer that was there before a load that stays elastic,",
-            "if this gives it no more than the stress $s$ and if it creeps no faster than the",
-            "metal up to $s$.",
+            "least ductility of the layer. *For a layer that forms in a straight section under a",
+            "steady tension it is safe.* Of the layer one has to know its ductility and that it",
+            "creeps no faster than the metal at the same stress. If even that is open, take the",
+            "fastest metal for both. By (b) the assessment is also safe for a stiffer layer that",
+            "was there before a load that stays elastic, if this gives it no more than the stress",
+            "$s$ and if up to $s$ it creeps no faster than the metal beside it.",
         ),
         "### What it costs if the layer was there before the load {#sec:before}",
         n.statement(
             "before",
-            """Two sections have the same metal, whose modulus does not change, and the same load.
+            """Two sections have the same metal, whose modulus does not change, the same share
+            $phi$ of layer and the same load.
             In the first the layer forms under load, as in @sec:lag. Its modulus grows and never
-            passes that of the finished layer, and it always strains at least as fast as the
-            finished layer would. In the second the finished layer is there from the
+            passes that of the finished layer, and its inelastic rate is always at least that of the
+            finished layer at the same stress. In the second the finished layer is there from the
             start and carries the stress $sigma'_L (0) >= P$ when the load has come. Its creep rate
             does not fall with stress, and up to the stress $s$ it creeps no faster than the metal
             beside it. After the load has come, both metals creep by the law $f_B$. Then over the
@@ -177,28 +184,28 @@ def section(paper: Context) -> list:
             """$display(sigma_L <= sigma'_L)$ $quad$ and $quad$ $display(c'_L - c_L <= K
             (sigma'_L (0) - P) + (1/E_B - 1/E_L) (s - P) ,)$""",
             """with $K$ and $E_L$ of the finished layer. From the time when the first layer is
-            finished too, it also creeps less than the second, and from then on by at most $K
-            (sigma'_L - sigma_L)$, with the two stresses at that time.""",
-            """The metal of the second section may also flow plastically after the load has come, if
-            its yield stress rises with its plastic strain. Let $epsilon_p (sigma)$ be the plastic
-            strain that a first load up to the stress $sigma$ leaves in the metal, and $sigma'_B
-            (0)$ the stress of the metal in the second section when the load has come. Then the two
-            inequalities hold with $epsilon_p (P) - epsilon_p (sigma'_B (0))$ added to the last
-            right side.""",
+            finished too, it creeps no more than the second. From then on the second creeps at most
+            $K (sigma'_L - sigma_L)$ more, with the two stresses at that time.""",
+            """The metal of the second section may also flow on in tension after the load has come,
+            if its yield stress rises with its plastic strain. Let $epsilon_p (sigma)$ be the
+            plastic strain that a first load up to the stress $sigma$ leaves in the metal, and
+            $sigma'_B (0)$ the stress of the metal in the second section when the load has come.
+            Then the two inequalities hold with $epsilon_p (P) - epsilon_p (sigma'_B (0))$ added to
+            the last right side.""",
         ),
         proof(
             "Suppose that the first layer had more stress than the second. Then the second is",
-            "below $s$ and still gains stress. The metal beside the first layer carries less and",
-            "creeps more slowly, the first layer itself strains faster, and its $K$ is larger. By",
-            "@eq:layer-stress it gains stress more slowly than the second, so it cannot have got",
-            "ahead. For the strains, the metal beside the first layer carries more and creeps",
-            "faster, so $dot(c)'_L + K dot(sigma)'_L = r'_B <= r_B$. Integrate, and use the lag of",
-            f"{n.name('lag')} for the first section. From the time when both layers are finished,",
-            "both sections have the same laws, and the same argument applies. If the metal of the",
-            "second section flows at the rate $a >= 0$, then $r'_B <= r_B + a$. This metal never",
-            "carries more than $P$, so it flows no further than the load $P$ alone would take it.",
-            "The metal of the first section reaches $P$ when the load comes and never has more",
-            "stress again, so it does not flow any further.",
+            "below $s$ and loses no stress. The metal beside the first layer carries less and",
+            "creeps no faster, the first layer itself strains at least as fast, and its $K$ is at",
+            "least as large. By @eq:layer-stress it gains stress no faster than the second, so it",
+            "cannot have got ahead. For the strains, the metal beside the first layer carries at",
+            "least as much and creeps at least as fast, so $dot(c)'_L + K dot(sigma)'_L = r'_B <=",
+            f"r_B$. Integrate, and use the lag of {n.name('lag')} for the first section. From the",
+            "time when both layers are finished, both sections have the same laws, and the same",
+            "argument applies. If the metal of the second section flows at the rate $a >= 0$, then",
+            "$r'_B <= r_B + a$. This metal never carries more than $P$, so it flows no further",
+            "than the load $P$ alone would take it. The metal of the first section reaches $P$",
+            "when the load comes and never has more stress again, so it does not flow any further.",
         ),
         text(
             "If the load of the second section stays elastic, $K (sigma'_L (0) - P) = P (1 \\/ E_B",
@@ -232,9 +239,9 @@ def section(paper: Context) -> list:
             label="eq:thin",
         ),
         text(
-            "One curve holds for every load, wall and time. A layer that forms under load starts",
-            "at $y(0) = 1$, one that was there before at $y(0) = E_L \\/ E_B$. @fig:thin shows",
-            "both for the values of @tbl:properties. Two numbers say all:",
+            "One curve holds for every load, wall and time. A layer that forms at once after the",
+            "load starts at $y(0) = 1$, one that was there before at $y(0) = E_L \\/ E_B$.",
+            "@fig:thin shows both for the values of @tbl:properties. Two numbers say all:",
         ),
         bullets(
             "*At first*, while $x$ is small, the stresses have not moved. The two layers creep at "
@@ -247,7 +254,8 @@ def section(paper: Context) -> list:
         tb.figure(
             figures.thin_layer(f),
             caption=(
-                "A thin layer in tension, for every load and time. $x$ is the creep strain of the "
+                "A thin layer in tension, there before the load or formed at once after it, for "
+                "every load and time. $x$ is the creep strain of the "
                 f"section without a layer over its elastic strain. Drawn for $n = {EXPONENT}$, a "
                 f"layer that creeps {LAYER_SLOWER:.0f} times more slowly and a ratio of the moduli "
                 f"of {STIFFER:.3f}. The dotted lines give the $x$ of plain Type 316H steel at "
@@ -302,15 +310,16 @@ def section(paper: Context) -> list:
             "section. Both make the force of all fibres in compression together smaller, so it",
             "cannot grow from zero. With one modulus $E$, @eq:rate gives $sigma_j - sigma_l = E",
             "(c_l - c_j)$ for any two fibres: the one with less creep strain has more stress. If",
-            "the face had crept more than another fibre, it would have less stress and a slower",
-            "law, so it could not have come to that. In the same way no fibre creeps more than the",
-            "core. The mean of all stresses is $P$, so the face is not below it and the core not",
-            "above. Then $E (epsilon -",
+            "the face had crept more than another fibre, it would have less stress and a law that",
+            "is no faster, so it could not have come to that. In the same way no fibre creeps more",
+            "than the core. The mean of all stresses is $P$, so the face is not below it and the",
+            "core not above. Then $E (epsilon -",
             'epsilon_0 - c_"face") = sigma_"face" - P >= 0$, and the core gives the last',
             "inequality.",
         ),
         text(
-            "So the layer may grow at any speed and with any profile of hardness. The face, where",
-            "cracks start, never creeps more than the plain section.",
+            "So the layer may grow at any speed, and with any profile in which the face creeps",
+            "slowest and the core fastest, as long as the modulus stays the same. The face, where",
+            "cracks start, then never creeps more than the plain section.",
         ),
     ]

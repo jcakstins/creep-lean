@@ -24,7 +24,8 @@ LOADING = 10.0
 
 
 def thousands(value: float) -> str:
-    return f"{value:,.0f}".replace(",", " ")
+    """A whole number with a space at each thousand, which no line may break at."""
+    return f"{value:,.0f}".replace(",", "\N{NO-BREAK SPACE}")
 
 
 def whole(value: float) -> str:

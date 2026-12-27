@@ -449,11 +449,11 @@ Part8.GrowingSolid.energy_growth_le.{u_1, u_2, u_3} {ι : Type u_1} {U : Type u_
 
 ### W3: `GrowingSolid.IsRun.energy_le` (proved)
 
-**W3 (two histories never move apart).** Two runs of one body under the same loads follow the
-same creep law, in which more stress never means less creep. They start from any two states, for
-example a body that was carburised before it was loaded and one that was carburised under load. From
-the time when their properties are the same, the elastic energy of the difference of their stresses
-never grows.
+**W3 (the energy between two histories never grows).** Two runs of one body under the same loads
+follow the same creep law, in which more stress never means less creep. They start from any two
+states, for example a body that was carburised before it was loaded and one that was carburised
+under load. From the time when their properties are the same, the elastic energy of the difference
+of their stresses never grows.
 
 Applied in `Part8.Example.energy_applies`.
 
@@ -572,9 +572,9 @@ Part8.IsLayered.lag {φ P T s : ℝ} {κB κL ε e σB σL v rB rL C : ℝ → �
 
 ### W12: `IsLayered.creep_le_plain` (proved)
 
-**W12 (a layer that forms under load creeps less than the plain metal would).** The same section
-without a layer creeps at the rate `fB P` all the time. The creep strain of the layer is never more
-than that, nor is the strain that the section gains.
+**W12 (a layer that forms under load never creeps more than the plain metal would).** The same
+section without a layer creeps at the rate `fB P` all the time. The creep strain of the layer is
+never more than that, nor is the strain that the section gains.
 
 Applied in `Part8.Example.creep_le_plain_applies`.
 
@@ -592,8 +592,9 @@ Part8.IsLayered.creep_le_plain {φ P T s : ℝ} {κB κL ε e σB σL v rB rL fB
 ### W13: `IsLayered.damage` (proved)
 
 **W13 (the damage of a layer that forms under load).** The creep rate `q` of the layer is at
-most the rate `rL`, as plastic strain in tension only adds to it. The ductility of the layer may
-change with time and stays at least `δ`. Then the creep damage of the layer is at most the strain
+most the rate `rL`, as plastic strain in tension only adds to it. The damage `D` rises at most at
+the rate `q/δ`. That is so if `q` is not negative and the ductility of the layer, which may change
+with time, stays at least `δ`. Then the creep damage of the layer is at most the strain
 that the section has gained, over `δ`, and at most the creep strain of the same section without a
 layer, over `δ`. So the usual assessment, that of the plain metal with the least ductility of the
 layer, is safe for a layer that forms under load.
@@ -640,9 +641,10 @@ Part8.IsLayered.creep_le_fastest {φ P T : ℝ} {κB κL ε e σB σL v rB rL F 
 
 **W14 (what it costs to assume that the layer was there before the load).** From a time `0` on
 two sections have the same metals and the same load, but the stress of the layer starts higher in
-the second, as in a section that was carburised before it was loaded. The stress of its layer stays
-higher and its layer creeps more. But the extra creep strain is never more than the elastic strain
-that goes with the extra stress at the start, however long the service.
+the second, or is the same, as in a section that was carburised before it was loaded. Then the
+stress of its layer is never lower and its layer never creeps less. The extra creep strain is never
+more than the elastic strain that goes with the extra stress at the start, however long the
+service.
 
 Applied in `Part8.Example.excess_applies`.
 
@@ -745,8 +747,8 @@ Part8.IsLayered.whole_life_of_yield {φ P T s : ℝ} {κL ε e σB σL v rB rL f
 
 **W26 (the usual assessment covers the layer that was there before, too).** The finished layer
 is there before the load, which stays elastic or at least gives it no more than the stress `s`. It
-creeps no faster than the metal beside it as long as its stress is at most `s`. Then its stress only
-rises, and its creep strain is at most the strain that the section gains and at most that of the
+creeps no faster than the metal beside it as long as its stress is at most `s`. Then its stress never
+falls below the first one, and its creep strain is at most the strain that the section gains and at most that of the
 same section without a layer.
 
 Applied in `Part8.Example.finished_creep_applies`.

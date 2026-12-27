@@ -41,6 +41,10 @@ def section(paper: Context) -> list:
             "which gives the exact damage of a bar. The energy between two histories of "
             f"{n.name('forget')} grows in no step, with and without yielding, and a stress without "
             f"load does no more creep work than {n.name('locked-in')} allows.",
+            "**The law of the back stress.** Two bars without load, one that hardens and one that "
+            f"creeps, keep to {n.name('damage')} and {n.name('locked-in')} while the modulus of "
+            "the hardening grows, if the back stress follows @eq:back. With $X = H(t) p$ they "
+            "exceed both bounds.",
             "**The tube.** The elastic answers of a solid whose stiffness changes agree with those "
             "of a solid that has the stiffness of the instant from the start. On the mesh of the "
             "tube the depth of each point, its properties and the mean over the region are tested.",

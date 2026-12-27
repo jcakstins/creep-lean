@@ -34,7 +34,8 @@ def earlier():
             "III [@cakstins2026c]",
             "A layer that hardens under a steady load, with one constant modulus, no yield and one "
             "law for the metal",
-            "The question. @sec:layer lets the modulus, the yield stress and the depth change too",
+            "The question. @sec:layer lets the modulus and the yield stress change too or, with "
+            "one constant modulus, the depth",
         ),
         (
             "IV, V, VI [@cakstins2026d; @cakstins2026e; @cakstins2026f]",
@@ -220,7 +221,7 @@ def bounds(f: Facts):
         ("Part", "Layer forms", "Usual creep rates", "Worst found", "Proved bound"),
         "The creep damage of the layer after 250 000 hours when the creep rates are open: within a "
         f"factor of {c.SCATTER:.0f} for the metal and of {c.OPEN:.0f} for the finished layer. "
-        "Every metal in these bands is damaged less than the bound.",
+        "The damage of every metal in these bands is at most the bound.",
         "tbl:bounds",
     )
 
@@ -237,8 +238,9 @@ def every_course(f: Facts):
     return _table(
         rows,
         ("Wall", "Bound for a layer in tension", "Bound from one steady state"),
-        "Bounds on the damage of the face after 250 000 hours that need no knowledge of how the "
-        "layer forms.",
+        "Bounds on the damage of the face after 250 000 hours that need no knowledge of how fast "
+        "the layer forms. The first is proved for a layer that changes all at once over its depth "
+        "in a wall that stays straight, the second for every course.",
         "tbl:every-course",
     )
 
@@ -248,8 +250,10 @@ def use(n, f: Facts):
         (
             "Service, and the layer forms in service",
             "The creep strain of the plain metal over the least ductility of the layer",
-            "Safe in tension under a steady load, if the layer creeps no faster than the metal "
-            f"({n.name('usual')})",
+            "Safe in a straight section under a steady tension for a layer that changes all at "
+            "once over its depth, if the layer creeps no faster than the metal does at the same "
+            "stress, and the creep rate of the metal depends on its "
+            f"stress alone and does not fall with it ({n.name('usual')})",
         ),
         (
             "The same, but the geometry or the loads are not simple",
@@ -259,15 +263,18 @@ def use(n, f: Facts):
         ),
         (
             "The same, and the kinetics of the layer or its creep rate are not known",
-            f"{n.name('damage')} or {n.name('every-course')}",
-            "Proved for every course and every rate in the band. "
+            f"{n.name('damage')} if only the creep rate is open, {n.name('every-course')} if the "
+            "kinetics are open too and the load, the thermal strains and the swelling are steady",
+            "Proved for every rate in the band, and by the second for every course. "
             f"For the walls {sig(min(f.excess), 2)} to {sig(max(f.excess), 2)} times the worst "
             f"metal found, for the tube {sig(f.tube_excess(FORMED), 2)} times",
         ),
         (
             "A test bar that was carburised first",
             "The layer there before the load",
-            f"Its layer never has less stress than that of a part in service at the same load "
+            "Its layer never has less stress than one that forms in the same bar under the same "
+            "load, if that one changes all at once over its depth and never creeps more slowly "
+            "than the finished layer, and no creep rate falls with stress "
             f"({n.name('before')})",
         ),
         (

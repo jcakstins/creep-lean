@@ -231,6 +231,33 @@ def test_a_stress_without_load_spends_only_what_it_stored(grows):
     assert grows == (work < 0.999 * (start - end))
 
 
+@pytest.mark.parametrize("in_rates", [True, False])
+def test_growth_of_the_hardening_costs_nothing_only_if_the_back_stress_follows_rates(in_rates):
+    """W5 and W20: two bars of unit volume in parallel, without load. The first yields at 0.001 and
+    has the plastic strain 1, the second creeps at a rate equal to its stress. Then the modulus H of
+    the hardening grows from 1 to 100. With X' = H p' the creep work and the damage stay below the
+    bounds, with X = H p they pass them. Each step is one of the backward Euler method."""
+    modulus, limit = 1e4, 1e-3
+    times = np.concatenate([np.linspace(0, 0.01, 2000), np.geomspace(0.01, 0.1, 2000)[1:]])
+    hardening = 1 + 99 * np.minimum(times / 0.01, 1)
+    stress = back = plastic = 1.0
+    stored, work, crept = stress**2 / modulus + back**2 / 2, 0.0, 0.0
+    for step, hard in zip(np.diff(times), hardening[1:], strict=True):
+        soft, elastic = 2 / modulus + step, 2 * stress / modulus
+        rest = back if in_rates else hard * plastic
+        beyond = elastic / soft - rest
+        flow = soft * np.sign(beyond) * max(abs(beyond) - limit, 0) / (1 + soft * hard)
+        plastic, back = plastic + flow, rest + hard * flow
+        stress = (elastic - flow) / soft  # of the first bar; the second has the opposite one
+        work, crept = work + step * stress**2, crept + step * abs(stress)
+    # the damage for the ductility 1, by a trial at rest: k^2 / 4 is its gap, and k the best one
+    bound = np.sqrt(times[-1] * stored)
+    assert abs(stress - back) <= limit * (1 + 1e-9)
+    assert (work <= stored) == in_rates
+    assert (crept <= bound) == in_rates
+    assert in_rates or work > 50 * stored
+
+
 @pytest.mark.parametrize("formed", [3000.0, 200000.0, 5e6])
 def test_over_the_whole_life_the_later_layer_has_less_stress(formed):
     """W15: a layer of one slice, so long under load that it creeps many elastic strains."""

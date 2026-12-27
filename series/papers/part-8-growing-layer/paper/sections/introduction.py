@@ -45,16 +45,22 @@ def section(paper: Context) -> list:
             "instant by the whole elastic strain, the stress jumps when the modulus grows, and the "
             f"metal can give out energy that no load has put in ({n.name('loop')}).",
             "*Growth of the stiffness costs nothing.* It adds nothing to the energy of the "
-            f"difference between two runs ({n.name('growth')}). So two histories of one part under "
-            f"the same loads never move apart ({n.name('forget')}).",
+            f"difference between two runs in which the stiffness grows alike ({n.name('growth')}). "
+            "So take two histories of one part under the same loads, and a creep law in which more "
+            "stress never means less creep. From the time when both have the same properties and "
+            "the same thermal strains and swelling, the energy of the difference of their stresses "
+            f"never grows ({n.name('forget')}).",
             "*One run bounds the damage of every metal in a band, while the metal changes* "
-            f"({n.name('damage')}). The modulus, the yield stress, the hardening, the creep rate "
-            "and the ductility may all change, at any place and time.",
+            f"({n.name('damage')}). The modulus and the hardening may grow, and the yield stress, "
+            "the creep rate and the ductility may change in any way, at any place and time.",
             "*One steady state bounds the damage for every course of the change* "
-            f"({n.name('every-course')}), if the load is steady. Nobody needs to know how fast the "
-            "layer forms.",
-            f"*In tension, a layer that forms under load never leads* ({n.name('lag')}). It creeps "
-            "no more than the plain metal would, if it does not creep faster than the metal beside "
+            f"({n.name('every-course')}), if the load, the thermal strains and the swelling are "
+            "steady. Nobody needs to know how fast the layer forms. A layer that still swells "
+            "while it forms is not covered by this one.",
+            "*In a straight section in steady tension, a layer that forms under load, and changes "
+            f"all at once over its depth, never leads* ({n.name('lag')}). It creeps no more than "
+            "the plain metal would, if it creeps no faster than the metal does at the same stress, "
+            "and if the creep rate of the metal depends on its stress alone and does not fall with "
             f"it. So the usual assessment is safe for it ({n.name('usual')}).",
         ),
         "### What is known already",

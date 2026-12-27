@@ -18,7 +18,7 @@ test = ["test_growing.py: test_the_energy_between_two_histories_never_grows"]
 
 [[result]]
 id = "forget"
-what = "Two histories under the same loads never move apart"
+what = "The energy between two histories under the same loads never grows"
 test = ["test_growing.py: test_the_energy_between_two_histories_never_grows"]
 
 [[result]]
@@ -101,9 +101,18 @@ test = ["test_tension.py: test_the_face_of_a_layer_that_grows_inwards_creeps_lea
 [[equation]]
 id = "eq:rate"
 what = "The elastic law in rates"
-given = "assumption: new stiffness forms free of stress"
+given = "assumption: new stiffness forms free of stress, and the creep and the plastic strain never jump"
 lean = ["GrowingSolid.IsRun"]
 test = ["test_growing.py: test_the_stress_agrees_with_an_implicit_solver"]
+
+[[equation]]
+id = "eq:back"
+what = "The law of the back stress in rates"
+given = "assumption: a hardening modulus that grows does not feel the plastic strain that came before, so the back stress of a metal that hardens follows rates and never jumps"
+lean = ["IsGrowingFlow"]
+test = [
+    "test_growing.py: test_growth_of_the_hardening_costs_nothing_only_if_the_back_stress_follows_rates",
+]
 
 [[equation]]
 id = "eq:total"
@@ -262,13 +271,25 @@ what = "A stiffness that grows in steps: from each instant on, compare with the 
 lean = ["sub_le_integral_of_companion", "GrowingSolid.energy_growth_le"]
 
 [[claim]]
-what = "The flow of von Mises at one yield stress meets the condition on the creep law, so two histories with it do not move apart"
+what = "The flow of von Mises at one yield stress meets the condition on the creep law, so the energy between two histories with it never grows"
 lean = ["IsGrowingFlow.inner_nonneg", "GrowingSolid.IsRun.energy_le"]
 test = ["test_growing.py: test_the_energy_between_two_histories_never_grows"]
 
 [[claim]]
 what = "The plastic flow of the truth only helps, and that of the trial costs at most z"
 lean = ["IsGrowingFlow.helps", "IsGrowingFlow.cost"]
+
+[[claim]]
+what = "The energy of the hardening is X : X / (2 H) in each unit of the volume, with the modulus of the instant, and the back stress adds this spring to the stiffness"
+lean = ["GrowingSolid.withInternal", "GrowingSolid.withInternal_energy"]
+
+[[claim]]
+what = "With X = H(t) p the spring of the hardening gives back H' p : p / 2 for H p : p / 2, as a bar does in the total form, and the bounds can fail"
+lean = ["total_form_gains"]
+algebra = ["stiffness.py: total form: work put in = -(E2 - E) x^2 / 2"]
+test = [
+    "test_growing.py: test_growth_of_the_hardening_costs_nothing_only_if_the_back_stress_follows_rates",
+]
 
 [[claim]]
 what = "Without hardening the gap is needed only up to the largest yield stress"

@@ -10,7 +10,7 @@ confirms them apart from Lean, and what stands behind everything else.
 |---|---|---|
 | `loop` | The work of the loop in the total form | computer algebra: `stiffness.py: total form: work put in = -(E2 - E) x^2 / 2` |
 | `growth` | The growth of the stiffness adds nothing to the energy between two runs | computer algebra: `stiffness.py: (x S x / 2)' = x S x' + x S' x / 2`, `stiffness.py: (x S x / 2 - k P(v))' = -x d + x S' x / 2`, `stiffness.py: Hooke: E (S a : a) = (1 + nu) \|dev a\|^2 + (1 - 2 nu) (tr a)^2 / 3, without E`; test: `test_growing.py: test_the_energy_between_two_histories_never_grows` |
-| `forget` | Two histories under the same loads never move apart | test: `test_growing.py: test_the_energy_between_two_histories_never_grows` |
+| `forget` | The energy between two histories under the same loads never grows | test: `test_growing.py: test_the_energy_between_two_histories_never_grows` |
 | `damage` | One run bounds the creep damage of every metal in the band | test: `test_growing.py: test_no_material_in_the_band_passes_the_bound`, `test_growing.py: test_no_metal_in_the_band_passes_the_bound_for_a_wall_that_yields`, `test_solid.py: test_no_metal_in_the_band_passes_the_bound_for_a_solid_that_yields`; study: `known course` |
 | `displacement` | One run bounds the displacement under the load | computer algebra: `stiffness.py: W(x) = k^2 P(u_1) / 2 + W(x - k sigma_1) for every x that balances k P`; test: `test_growing.py: test_no_metal_in_the_band_moves_the_load_further_than_the_bound` |
 | `locked-in` | The creep work of a stress without load | test: `test_growing.py: test_a_stress_without_load_spends_only_what_it_stored` |
@@ -26,7 +26,8 @@ confirms them apart from Lean, and what stands behind everything else.
 
 | | What it is | Source |
 |---|---|---|
-| `eq:rate` | The elastic law in rates | assumption: new stiffness forms free of stress; Lean: `GrowingSolid.IsRun`; test: `test_growing.py: test_the_stress_agrees_with_an_implicit_solver` |
+| `eq:rate` | The elastic law in rates | assumption: new stiffness forms free of stress, and the creep and the plastic strain never jump; Lean: `GrowingSolid.IsRun`; test: `test_growing.py: test_the_stress_agrees_with_an_implicit_solver` |
+| `eq:back` | The law of the back stress in rates | assumption: a hardening modulus that grows does not feel the plastic strain that came before, so the back stress of a metal that hardens follows rates and never jumps; Lean: `IsGrowingFlow`; test: `test_growing.py: test_growth_of_the_hardening_costs_nothing_only_if_the_back_stress_follows_rates` |
 | `eq:total` | The usual elastic law with the modulus of the instant | definition: the law of a finite element program with a modulus that depends on a field [@calculix; @abaqus2016]; test: `test_growing.py: test_new_stiffness_takes_up_stress_only_in_the_total_form`, `test_held.py: test_calculix_multiplies_the_new_modulus_by_the_whole_elastic_strain` |
 | `eq:formation` | The formation strain turns the total form into the rate form | computer algebra: `stiffness.py: eps = S sigma + c + f, f' = -S' sigma  gives  S sigma' + c' = eps'`; test: `test_held.py: test_the_formation_strain_keeps_the_stress_in_calculix` |
 | `eq:weak` | Equilibrium as the work of the stress on every movement | definition: the weak form of equilibrium, derived in Part VII; Lean: `GrowingSolid.IsRun` |
@@ -56,8 +57,10 @@ confirms them apart from Lean, and what stands behind everything else.
 |  | The total form is right for heating and the rate form for new solid matter | known: Bažant 1979 [@bazant1979] |
 |  | The stiffness of a finite element model grows if the modulus of each point grows and Poisson's ratio stays | Lean: `hooke_antitone`, `growingMesh`, `growingMesh_now`; computer algebra: `stiffness.py: Hooke: E (S a : a) = (1 + nu) \|dev a\|^2 + (1 - 2 nu) (tr a)^2 / 3, without E` |
 |  | A stiffness that grows in steps: from each instant on, compare with the compliance held | Lean: `sub_le_integral_of_companion`, `GrowingSolid.energy_growth_le` |
-|  | The flow of von Mises at one yield stress meets the condition on the creep law, so two histories with it do not move apart | Lean: `IsGrowingFlow.inner_nonneg`, `GrowingSolid.IsRun.energy_le`; test: `test_growing.py: test_the_energy_between_two_histories_never_grows` |
+|  | The flow of von Mises at one yield stress meets the condition on the creep law, so the energy between two histories with it never grows | Lean: `IsGrowingFlow.inner_nonneg`, `GrowingSolid.IsRun.energy_le`; test: `test_growing.py: test_the_energy_between_two_histories_never_grows` |
 |  | The plastic flow of the truth only helps, and that of the trial costs at most z | Lean: `IsGrowingFlow.helps`, `IsGrowingFlow.cost` |
+|  | The energy of the hardening is X : X / (2 H) in each unit of the volume, with the modulus of the instant, and the back stress adds this spring to the stiffness | Lean: `GrowingSolid.withInternal`, `GrowingSolid.withInternal_energy` |
+|  | With X = H(t) p the spring of the hardening gives back H' p : p / 2 for H p : p / 2, as a bar does in the total form, and the bounds can fail | Lean: `total_form_gains`; computer algebra: `stiffness.py: total form: work put in = -(E2 - E) x^2 / 2`; test: `test_growing.py: test_growth_of_the_hardening_costs_nothing_only_if_the_back_stress_follows_rates` |
 |  | Without hardening the gap is needed only up to the largest yield stress | Lean: `ductilityExhaustion_le_of_perfect`, `Example.perfect_applies`; test: `test_growing.py: test_no_metal_in_the_band_passes_the_bound_for_a_wall_that_yields`, `test_solid.py: test_no_metal_in_the_band_passes_the_bound_for_a_solid_that_yields` |
 |  | A steady stress is a run for every course of the compliance | Lean: `GrowingSolid.isRun_steady` |
 |  | The layer gains stress when it creeps more slowly than the metal, and only then | Lean: `IsLayered.gain`, `IsLayered.compliance_pos` |
