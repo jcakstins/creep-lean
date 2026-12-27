@@ -5,7 +5,7 @@ module
 
 An example has no condition that something else would have to fulfil. So it shows that the
 conditions of the statement it uses can all hold at once. Import the topics here with
-`public import`, and this file in `Part__N__.lean`.
+`public import`.
 -/
 
 namespace Part__N__.Example
