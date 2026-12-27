@@ -200,9 +200,9 @@ def section(paper: Context) -> list:
             f"{f.percent(f.steel['bulk_yields_both_ways'])} %, and the softest slices are ahead "
             "of the bulk just above it. That is consistent with the limit near 0.3 % that the "
             "numerical study of [@chevalier2018] gives for the layer as one material with a "
-            "start-of-dwell stress of half its cyclic stress range. With that assumption the "
-            "slices add which part of the layer is ahead at each strain range, and that the "
-            "surface is the last.",
+            "start-of-dwell stress of half its cyclic stress range. With the "
+            "assumed rise of the modulus and the creep strength, the slices add which part of the "
+            "layer is ahead at each strain range, and that the surface is the last.",
             "*The worst slice can be below the surface.* At a strain range of three bulk "
             f"yield strains, and for a dwell in which the bulk relaxes to {dwell:g} of its yield "
             "stress, the slice with a yield stress of 1.75 has "
