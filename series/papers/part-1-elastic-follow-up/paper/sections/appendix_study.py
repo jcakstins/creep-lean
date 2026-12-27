@@ -170,13 +170,17 @@ def _held(paper: Context) -> list:
     def row(case: dict, constraint: float) -> dict:
         return min(case["rows"], key=lambda r: abs(r["constraint"] - constraint))
 
+    def power(case: dict) -> str:
+        """The power of the stress with which the ductility changes along a dwell, @eq:held."""
+        return sig(case["creep_exponent"] * case["rate_exponent"] - case["stress_exponent"], 2)
+
     third = factor["spindler_rate_dependent"] / 3  # the mean stress of a uniaxial stress, held
     rate_third, modified_third = row(rate, third), row(modified, third)
     return [
         "### B.4 A held mean stress {#app:held}",
         text(
             "@tbl:constraint gives the constraint ratio $a = lambda sigma_h \\/ sigma_0$",
-            "from which a faster creep law always gives more damage. The sensitivity",
+            "from which a faster creep law never gives less damage. The sensitivity",
             f"$lambda$ is {factor['spindler_rate_dependent']:.4g} with the constants that",
             "Spindler recommends where the ductility depends on strain rate,",
             f"{factor['spindler_rate_independent']:.4g} where it does not, and",
@@ -192,9 +196,11 @@ def _held(paper: Context) -> list:
             f"($a = {sig(third, 3)}$) gives",
             f'{sig(rate_third["curve"]["0.6"] / rate["peak"], 2)} times $kappa d_"ref"$ when',
             "the stress relaxes to 0.6 of its start value, so the bound @eq:kappa fails at",
-            "ordinary relaxation ratios. For the stress-modified exponents the ductility",
-            "rises steeply as the stress falls, which works against the multiaxial factor:",
-            "with one third held the curve still peaks near",
+            "ordinary relaxation ratios. For the stress-modified exponents the ductility at a",
+            "fixed strain rate rises steeply as the stress falls. This offsets most of its fall",
+            "with the strain rate. Without the held stress the ductility of the dwell goes as",
+            f"$sigma^({power(modified)})$, against $sigma^({power(rate)})$ for the base exponents.",
+            "With one third held the curve of the stress-modified exponents still peaks near",
             f"$x = {sig(modified_third['turning_points'][0], 2)}$, at",
             f"{sig(modified_third['local_maximum'], 2)} against",
             f"$kappa = {sig(modified['peak'], 2)}$, and passes that peak again only when the",
@@ -260,9 +266,9 @@ def _tests(paper: Context) -> list:
             "read correctly. The tests cover start stresses of",
             f"{replot['stresses'][0]:.0f} to {replot['stresses'][1]:.0f} MPa, dwells of a",
             "quarter of an hour to 48 h and relaxation ratios of",
-            f"{replot['ratios'][0]:.2f} to {replot['ratios'][1]:.2f}. A record with the",
-            "fitted logarithmic constant $B'$ has the shape of Norton relaxation with",
-            "$n = 1 + 1\\/B'$ (A.10), which is where the implied exponents of @sec:tests come",
+            f"{replot['ratios'][0]:.2f} to {replot['ratios'][1]:.2f}. For a small stress drop, a",
+            "record with the fitted logarithmic constant $B'$ has the shape of Norton relaxation",
+            "with $n = 1 + 1\\/B'$ (A.10), which is where the implied exponents of @sec:tests come",
             "from.",
             "With the cast's own creep exponent and the same end-of-dwell stress, the master",
             f"curve gives {sig(1 / replot['over_paper'][1], 2)} to",

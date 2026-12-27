@@ -90,7 +90,7 @@ study = ["constraint"]
 
 [[result]]
 id = "direction"
-what = "A larger follow-up factor gives more damage exactly when p >= 0"
+what = "A larger follow-up factor gives more damage exactly when p >= 0, for a ductility without shelves"
 algebra = ["dwell.py: damage rate = (A^(1 - n1) / C) s^p"]
 test = [
     "test_dwell.py: test_more_follow_up_never_means_less_damage_for_316h",
@@ -526,7 +526,7 @@ test = ["test_dwell.py: test_more_follow_up_can_mean_less_damage_with_a_primary_
 study = ["counterexample"]
 
 [[claim]]
-what = "The counterexample without a primary load, for a law that is not separable"
+what = "The counterexample without a primary load, for a law with a step in stress and a limit of the creep strain"
 lean = ["sh_damage_not_mono_Z", "steppedRate", "steppedStrain"]
 test = ["statements.py: check_strain_hardening"]
 

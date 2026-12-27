@@ -44,8 +44,9 @@ def section(paper: Context) -> list:
         text(
             "and the creep strain of the dwell is forward creep at the primary stress plus",
             "$Z_s (sigma_0 - sigma) \\/ E$. Both are published for a reference stress",
-            "[@hughes2019, Eqs 8 to 10]. For Norton creep, $f = A sigma^n$ with $n > 1$, and",
-            "no primary load, the dwell is",
+            "[@hughes2019, Eqs 8 to 10]. A power of the stress in a creep law is odd: for a",
+            "negative stress $sigma^n$ stands for $-abs(sigma)^n$. For Norton creep,",
+            "$f = A sigma^n$ with $n > 1$, and no primary load, the dwell is",
         ),
         tb.equation("sigma(t) = (sigma_0^(1-n) + (n - 1) (E A)/Z t)^(-1/(n-1))", label="eq:norton"),
         text(
@@ -98,7 +99,8 @@ def section(paper: Context) -> list:
             "sigma_T \\/ sigma_0$. Appendix A lists these setting results with their Lean",
             "statements and gives their derivations (A.10). A dwell exists, and is the only one,",
             "if the creep law is zero at zero stress, non-decreasing and locally Lipschitz, as",
-            f"Norton's is ({n.name('basics')}). For a creep law with jumps, and for one with",
-            "strain hardening, the theorems assume that the dwell exists.",
+            f"Norton's is for $n >= 1$ ({n.name('basics')}). For a creep law with jumps, for",
+            "Norton's with $n < 1$ and for one with strain hardening, the theorems assume that the",
+            "dwell exists.",
         ),
     ]

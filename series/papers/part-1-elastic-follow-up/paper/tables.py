@@ -413,7 +413,7 @@ def constraint_thresholds(results: dict):
             for case in study["cases"]
         ],
         caption=(
-            "The constraint ratio a from which a faster creep law always gives more damage: "
+            "The constraint ratio a from which a faster creep law never gives less damage: "
             "the critical value found numerically and the sufficient value of the theorem, "
             "1 + m₁ − n₁. The last three columns give the critical value as a held mean "
             "stress divided by the start stress, for three multiaxial ductility factors."

@@ -24,7 +24,8 @@ def section(paper: Context) -> list:
         text(
             "Throughout this section the creep law is Norton's with $n > 1$, the follow-up",
             "factor is constant, there is no primary load, and the ductility is @eq:smde",
-            "without shelves, unless a result says otherwise. The Lean statements behind",
+            "without shelves, unless a result says otherwise. The constants $E$, $Z$, $A$, $C$,",
+            "$sigma_0$ and the dwell length $T$ are positive. The Lean statements behind",
             "each result are named in its last line and listed in Appendix C. Appendix A has",
             "the proofs in ordinary mathematics. Numbers are for mean Type 316H data at",
             "550 °C taken from public documents (Appendix B).",
@@ -64,7 +65,7 @@ def _master_curve(paper: Context) -> list:
             "supply it in the dwell. It contains no creep coefficient. The creep",
             "coefficient, the follow-up factor, the start stress and the dwell length enter",
             "the damage only through the reference damage and the relaxation ratio. The",
-            "proof substitutes $s = sigma_0 r$ in @eq:closed and eliminates $A$ with",
+            "proof substitutes $s = sigma_0 r$ in @eq:e1 and eliminates $A$ with",
             "@eq:norton at $t = T$. For a constant ductility $Phi(x) = 1 - x$, the",
             "lower-shelf estimate. Given the stress at the end of a dwell, from a relaxation",
             "calculation or a finite-element analysis, @eq:master gives the damage without",
@@ -120,7 +121,7 @@ def _maximum(paper: Context) -> list:
             dwell.""",
             """(iii) Hence @eq:kappa holds for every creep coefficient, with equality exactly
             when $sigma_T = x^* sigma_0$.""",
-            """(iv) More generally, if $0 < n_1 < 1 + m_1$, then for each $A$ there is a dwell
+            """(iv) Now let only $n > 1$ and $0 < n_1 < 1 + m_1$. For each $A$ there is a dwell
             length beyond which the derivative of the damage with respect to $A$ is
             negative.""",
         ),
@@ -161,7 +162,7 @@ def _maximum(paper: Context) -> list:
             """(i) For the R5 form of the ductility, with any $epsilon_L$, $C_2$ and $m_2$,
             the damage of the dwell is at most $d_c$.""",
             """(ii) For the ductility with constant shelves $epsilon_L > 0$ and
-            $epsilon_U > 0$, the damage of the dwell is at most
+            $epsilon_U >= epsilon_L$, the damage of the dwell is at most
             $d_c + Z (sigma_0 - sigma_T) \\/ (E epsilon_U)$, and at most
             $Z (sigma_0 - sigma_T) \\/ (E epsilon_L)$.""",
             """(iii) Hence, if $0 < n_1 < 1$, $m_1 >= 0$ and $T > 0$, the damage of the dwell
@@ -169,9 +170,9 @@ def _maximum(paper: Context) -> list:
             """(iv) If $epsilon_U > epsilon_L$, the second term of @eq:bound is the smaller
             one exactly when @eq:useful holds, where $epsilon_f$ is @eq:smde without
             shelves.""",
-            """(v) For any continuous non-decreasing creep law with $f(0) = 0$ and any ductility
-            that is at least $epsilon_L > 0$ throughout the dwell, the damage is at most the
-            first term of @eq:bound.""",
+            """(v) For any continuous non-decreasing creep law with $f(0) = 0$, any $sigma_0 >= 0$
+            and any ductility that is at least $epsilon_L > 0$ throughout the dwell, the damage is
+            at most the first term of @eq:bound.""",
         ),
         text(
             "The first term of @eq:bound is the lower-shelf estimate with the whole start",
@@ -180,8 +181,8 @@ def _maximum(paper: Context) -> list:
             "follow-up strain $Z sigma_0 \\/ E$, the dwell length, the creep exponent and a",
             "ductility curve, which may be any lower envelope of the data of this form. By",
             "@eq:useful the second term is the smaller one only when the ductility at the",
-            "reference strain rate is far enough above the lower shelf, that is for short",
-            "dwells and large follow-up strains.",
+            "reference strain rate is far enough above the lower shelf. For $n_1 > 0$ that is",
+            "so for short dwells and large follow-up factors.",
         ),
         text(
             "With the base curve at $Z = 3$ and 1500 h, the bound is",
@@ -252,10 +253,11 @@ def _conservative_law(paper: Context) -> list:
             $sigma_0$ for the creep law $k_i phi$. Then $sigma_1 (t) = sigma_2 (k_1 t \\/ k_2)$,
             and $k_1 integral_0^T g(sigma_1) dif t <= k_2 integral_0^T g(sigma_2) dif t$ for
             every $g$ that is non-decreasing and non-negative on $[sigma_"eq", sigma_0]$.""",
-            """(ii) Hence, if the ductility is a positive function of stress only that does
-            not rise with stress, multiplying the creep law by a factor of one or more cannot
-            reduce the damage of a dwell, without a primary load ($f(0) = 0$,
-            $sigma_0 >= 0$) or with one ($f(sigma_"ss") >= 0$, $sigma_"ss" <= sigma_0$).""",
+            """(ii) Hence, for a non-decreasing creep law $f$ and a ductility that is a positive
+            function of stress only and does not rise with it, multiplying the creep law by a
+            factor of one or more cannot reduce the damage of a dwell, without a primary load
+            ($f(0) = 0$, $sigma_0 >= 0$) or with one ($f(sigma_"ss") >= 0$, $sigma_"ss" <=
+            sigma_0$).""",
             """(iii) For Norton creep and the ductility @eq:smde, the stress is
             $sigma(t) = S(A t)$, the damage is @eq:clock, and its derivative with respect to
             the creep coefficient is @eq:sens, where $D(sigma_T)$ is the damage rate at the
@@ -264,8 +266,9 @@ def _conservative_law(paper: Context) -> list:
             """(v) With constant shelves $0 < epsilon_L < epsilon_U$, and if $n n_1 != m_1$,
             @eq:sens holds with the damage accumulated between the shelves in place of $d_c$
             in its last term. It also holds for a factor $k$ on a continuous, positive creep
-            law with strain hardening, with or without a primary load, in place of $A$, if
-            the stress stays positive and if @eq:smde equals $epsilon_L$ or $epsilon_U$ only
+            law with strain hardening (@eq:hardfloor), with or without a primary load, in place
+            of $A$. The factor makes one history run $k$ times faster. The condition is that
+            the stress stays positive and that @eq:smde equals $epsilon_L$ or $epsilon_U$ only
             for a set of instants of measure zero.""",
         ),
         text(
@@ -283,14 +286,15 @@ def _conservative_law(paper: Context) -> list:
             creep coefficient $A$.""",
             f"""(i) *Ductility assigned to strain rate in the transition region,*
             $0 < n_1 < 1$ and $m_1 >= 0$. The damage has one maximum in $A$, where the
-            stress relaxes to $x^* sigma_0$ ({n.name("worst-case")}). Neither the fastest
-            nor the slowest law of a band is always the worst: the fastest is the worst
-            exactly when it leaves $sigma_T$ at or above $x^* sigma_0$, and the slowest
-            exactly when it takes $sigma_T$ to $x^* sigma_0$ or below.""",
+            stress relaxes to $x^* sigma_0$ ({n.name("worst-case")}). Of all creep
+            coefficients from $A_1$ to $A_2 > A_1$, the greatest gives the most damage exactly
+            when it leaves $sigma_T$ at or above $x^* sigma_0$, and the smallest exactly when
+            it takes $sigma_T$ to $x^* sigma_0$ or below. So neither is always the worst.""",
             f"""(ii) *Ductility a function of stress only,* $n_1 = 0$, or any $n_1 <= 0$. The
-            damage is non-decreasing in $A$: the fastest law is the worst. By
-            {n.name("clock")}(ii) this holds for any non-decreasing creep law and any
-            positive ductility that depends on stress only and does not rise with it.""",
+            damage is non-decreasing in $A$: the fastest law is the worst. On the conditions of
+            {n.name("clock")}(ii) the same holds for a factor on any non-decreasing creep law
+            and any positive ductility that depends on stress only and does not rise with
+            it.""",
             f"""(iii) *Damage rate a function of stress only,* $n_1 = 1$ and $m_1 >= 0$, which
             is the time-fraction rule with rupture time $C sigma^(-m_1)$; or any $n_1 >= 1$
             with $p >= 0$. The damage is non-increasing in $A$: the slowest law is the
@@ -351,6 +355,7 @@ def _conservative_law(paper: Context) -> list:
             "experiment suggests about one half [@hales1994, p. 587]. For the published",
             "stress-modified exponents of one cast,",
             "$n_1 = 0.84$ and $m_1 = 4.3$ [@spindler2006],",
+            "and the same creep exponent,",
             f"$x^* = {sig(modified['worst_relaxation_ratio'], 2)}$: the worst law is one slow",
             "enough to leave the stress almost unrelaxed.",
         ),
@@ -423,15 +428,17 @@ def _constraint(paper: Context) -> list:
             dwell is non-decreasing in $A$ on $(0, oo)$ exactly when $a >= a_c$.""",
         ),
         text(
-            "As the equivalent stress relaxes, the ratio of mean to equivalent stress rises",
-            "and the ductility falls, so the strain that a faster law adds at the end of",
-            "the dwell is the most damaging strain of the dwell. With enough constraint the",
+            "As the equivalent stress relaxes, the ratio of mean to equivalent stress rises,",
+            "which lowers the ductility. At $a >= q - 1$ this outweighs every other change of the",
+            "ductility. It then falls through the whole dwell, and the strain that a faster law",
+            "adds at the end is the most damaging strain. With enough constraint the",
             "fastest law is the worst for every rate exponent $n_1 < 1$, and with any",
             "constraint the bound @eq:kappa is lost for $n_1 <= 1$. Computed from",
             "@eq:heldcurve, the critical value of",
             f"part (iv) is $a_c = {sig(rate['critical_constraint'], 2)}$ for the base",
             f"exponents and {sig(modified['critical_constraint'], 2)} for the stress-modified",
-            "ones.",
+            f"ones, with the creep exponents {rate['creep_exponent']:g} and",
+            f"{modified['creep_exponent']:g}.",
             "With Spindler's constants for a rate-dependent ductility",
             f"($lambda = {study['sensitivities']['spindler_rate_dependent']:g}$) those are",
             f"held mean stresses of {100 * held[0]:.0f} % and {100 * held[1]:.0f} % of the",
@@ -477,22 +484,22 @@ def _follow_up(paper: Context) -> list:
         ),
         n.statement(
             "direction",
-            """Let $f(sigma) = A sigma^n$ with $A > 0$ and $n > 0$, and let the ductility
-            between its shelves be @eq:smde. The damage rate is non-decreasing in stress
-            exactly when $p >= 0$, that is when $n_1 <= 1 + m_1 \\/ n$. The creep damage of
-            a dwell is then non-decreasing in the follow-up factor, for the ductility with
-            constant shelves $epsilon_L, epsilon_U > 0$ and for the R5 form with
-            $epsilon_L, C_2 > 0$ and $m_2 >= 0$, with a primary load
-            $0 <= sigma_"ss" <= sigma_0$ or without one. The condition is sharp: for $n > 1$
-            and the ductility without shelves, the damage is non-decreasing in $Z$ only if
-            $p >= 0$.""",
+            """Let $f(sigma) = A sigma^n$ with $A > 0$ and $n > 0$, let the ductility
+            between its shelves be @eq:smde, and let $p = n (1 - n_1) + m_1$. Without shelves
+            the damage rate is non-decreasing in stress exactly when $p >= 0$, that is when
+            $n_1 <= 1 + m_1 \\/ n$. If $p >= 0$, the creep damage of a dwell is non-decreasing in
+            the follow-up factor, for the ductility with constant shelves $epsilon_L, epsilon_U >
+            0$ and for the R5 form with $epsilon_L, C_2 > 0$ and $m_2 >= 0$, with a primary load
+            $0 <= sigma_"ss" <= sigma_0$ (the factor is then $Z_s$) or without one. The condition
+            is sharp: for $n > 1$, $T > 0$, no shelves and no primary load, the damage is
+            non-decreasing in $Z$ if and only if $p >= 0$.""",
         ),
         n.statement(
             "proportional",
-            """Let $f$ be continuous and non-decreasing with $f(0) = 0$, and let
-            $1 \\/ epsilon_f (f(s), s)$ be continuous and non-negative in $s$. For constant
-            factors $Z_1 <= Z_2$ and the same start stress $sigma_0 >= 0$ and dwell length,
-            $d_c (Z_2) \\/ Z_2 <= d_c (Z_1) \\/ Z_1$.""",
+            """Let $f$ be continuous and non-decreasing with $f(0) = 0$, and let $1 \\/ epsilon_f
+            (f(s), s)$ be continuous and non-negative at the stresses $s$ that the dwells pass
+            through. For constant factors $Z_1 <= Z_2$ and the same start stress $sigma_0 >= 0$ and
+            dwell length, $d_c (Z_2) \\/ Z_2 <= d_c (Z_1) \\/ Z_1$.""",
         ),
         text(
             f"With {n.name('direction')}, a follow-up factor that is too large by a factor",
@@ -523,12 +530,13 @@ def _follow_up(paper: Context) -> list:
             \\/ e^m$ and a secondary rate $B sigma^k$, with $A, B > 0$, $1 <= k <= n$ and $m >= 0$,
             and let $sigma_0 > 0$. The creep rate at every instant after the start is
             non-decreasing in $Z$. So is the damage of the dwell for the ductility @eq:smde with
-            constant shelves, $n_1 <= 1$ and $m_1 >= 0$.""",
-            """(ii) *With a primary load.* Let the creep rate $F(sigma, e)$ be non-decreasing in
-            stress at every stress, and for $sigma >= sigma_"ss"$ let it be positive and
-            continuous. Let $F(sigma, e)$ and $F(sigma, e) - F(sigma_"ss", e)$ be
-            non-increasing in creep strain for each $sigma >= sigma_"ss"$. The creep strain
-            and the stress are at every instant non-decreasing in $Z$. So is the damage, if
+            constant shelves $epsilon_L, epsilon_U > 0$, $n_1 <= 1$ and $m_1 >= 0$.""",
+            """(ii) *With a primary load.* Let $sigma_"ss" <= sigma_0$. For creep strains
+            $e > epsilon_0$ let the creep rate $F(sigma, e)$ be non-decreasing in stress at every
+            stress. For $sigma >= sigma_"ss"$ and $e > epsilon_0$ let it be positive, and
+            continuous in stress and creep strain together, and let $F(sigma, e)$ and
+            $F(sigma, e) - F(sigma_"ss", e)$ be non-increasing in $e$. The creep strain and the
+            stress are at every instant non-decreasing in $Z$. So is the damage, if
             the ductility is a positive and continuous function of stress only that does not
             rise with it. The law of part (i) has these properties for $sigma_"ss" > 0$. So
             has a rate $a(sigma) \\/ c(e)$ with $a$ and $c$ continuous and non-decreasing,

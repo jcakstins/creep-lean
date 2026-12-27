@@ -74,18 +74,17 @@ def _setting(n: Numbered) -> list:
         ),
         n.brief(
             "basics",
-            """(i) Two dwells from the same start stress coincide. (ii) If
-            $f(sigma_"eq") = 0$ and $sigma_"eq" <= sigma_0$, a dwell is
-            non-increasing and stays in $[sigma_"eq", sigma_0]$. (iii) For a constant $Z$
-            and a continuous $f$, the creep strain is
+            """(i) Two dwells from the same start stress coincide. (ii) If $f(sigma_"eq") = 0$ and
+            $sigma_"eq" <= sigma_0$, a dwell is non-increasing and stays in $[sigma_"eq",
+            sigma_0]$. (iii) For a constant $Z$ and a continuous $f$, the creep strain is
             $epsilon_c (t) = (Z\\/E) (sigma_0 - sigma(t))$, the relation that R5 uses
-            [@ainsworth2006]. (iv) For Norton creep with $n > 1$ and $sigma_0 > 0$ the
-            dwell is @eq:norton. (v) A dwell of any length exists if, as in (ii),
-            $f(sigma_"eq") = 0$ and $sigma_"eq" <= sigma_0$, if $f$ is locally Lipschitz on
-            $[sigma_"eq", sigma_0]$ and if $Z$ is positive and continuous in time. The same
-            holds for a dwell with a primary load, @eq:floor, if $sigma_"ss" <= sigma_0$ and
-            $f$ is locally Lipschitz on $[sigma_"ss", sigma_0]$. Norton creep with $n >= 1$
-            is locally Lipschitz, so all these dwells exist for it.""",
+            [@ainsworth2006]. (iv) For Norton creep with $n > 1$ and $sigma_0 > 0$ the dwell is
+            @eq:norton. (v) A dwell of any length exists if, as in (ii), $f(sigma_"eq") = 0$ and
+            $sigma_"eq" <= sigma_0$, if $f$ is locally Lipschitz on $[sigma_"eq", sigma_0]$ and if
+            $Z$ is positive and continuous in time. The same holds for a dwell with a primary load
+            and a constant $Z_s$, @eq:floor, if $sigma_"ss" <= sigma_0$ and $f$ is locally
+            Lipschitz on $[sigma_"ss", sigma_0]$. Norton creep with $n >= 1$ is locally Lipschitz,
+            so all these dwells exist for it.""",
         ),
         n.brief(
             "ordering",
@@ -98,8 +97,8 @@ def _setting(n: Numbered) -> list:
         ),
         n.brief(
             "follow-up",
-            """Let $f(0) = 0$ and $sigma_0 >= 0$. For constant factors $Z_1 <= Z_2$,
-            $sigma_1 <= sigma_2$ throughout and
+            """Let $f$ be non-decreasing with $f(0) = 0$, and let $sigma_0 >= 0$. For constant
+            factors $Z_1 <= Z_2$, $sigma_1 <= sigma_2$ throughout and
             $integral_0^T h(sigma_1) dif t <= integral_0^T h(sigma_2) dif t$ for every $h$
             that is non-decreasing on $[0, sigma_0]$: the creep strain ($h = f$), and the
             creep damage ($h = D$) if the damage rate does not fall with stress. A factor
@@ -110,31 +109,31 @@ def _setting(n: Numbered) -> list:
         ),
         n.brief(
             "primary",
-            """For a dwell with a primary load, @eq:floor, with $sigma_"ss" <= sigma_0$: the
-            stress is non-increasing, stays in $[sigma_"ss", sigma_0]$, and tends to
-            $sigma_"ss"$ in a dwell without end if $f$ is strictly increasing. For
-            continuous $f$ the creep strain is
-            $f(sigma_"ss") t + (Z_s\\/E) (sigma_0 - sigma(t))$, as in
-            [@hughes2019, Eq. 10]; dividing by $(sigma_0 - sigma) \\/ E$ converts between
-            $Z_s$ and a factor defined on the whole creep strain. Stress, creep strain and
-            (if $D$ is non-decreasing) damage are non-decreasing in $Z_s$, and the stress
-            is non-decreasing in the primary stress and in the start stress. If
-            $f(0) = 0$ and $sigma_"ss" >= 0$, relaxing the stress as if there were no
-            primary load and then holding it at $sigma_"ss"$ under-estimates the stress,
-            the creep strain and (if $D$ is non-decreasing) the damage.""",
+            """For a dwell with a primary load, @eq:floor, with a non-decreasing $f$ and
+            $sigma_"ss" <= sigma_0$: the stress is non-increasing, stays in $[sigma_"ss",
+            sigma_0]$, and tends to $sigma_"ss"$ in a dwell without end if $f$ is strictly
+            increasing. For continuous $f$ the creep strain is $f(sigma_"ss") t + (Z_s\\/E)
+            (sigma_0 - sigma(t))$, as in [@hughes2019, Eq. 10]; dividing by $(sigma_0 - sigma) \\/
+            E$ converts between $Z_s$ and a factor defined on the whole creep strain. Stress, creep
+            strain and (if $D$ is non-decreasing) damage are non-decreasing in $Z_s$, and the
+            stress is non-decreasing in the primary stress and in the start stress. If $f(0) = 0$
+            and $sigma_"ss" >= 0$, relaxing the stress with the same $Z_s$ as if there were no
+            primary load, and then holding it at $sigma_"ss"$, does not over-estimate the stress,
+            the creep strain or (if $D$ is non-decreasing) the damage.""",
         ),
         n.brief(
             "stress-integral",
-            """For a constant $Z$, a continuous non-decreasing creep law with $f(0) = 0$
-            and a ductility whose reciprocal is continuous along the dwell, the damage is
-            @eq:e1; for Norton creep with $n > 1$ and the ductility @eq:smde it is
-            @eq:closed. This is the damage increment of [@hales1994, Eq. 28] integrated
-            along @eq:relax.""",
+            """For a constant $Z$, a continuous non-decreasing creep law with $f(0) = 0$, $sigma_0
+            >= 0$ and a ductility whose reciprocal is continuous along the dwell, the damage is
+            @eq:e1. For Norton creep with $n > 1$ and $sigma_0 > 0$ and the ductility @eq:smde it
+            is @eq:closed, with the logarithm if $q = 0$. This is the damage increment of
+            [@hales1994, Eq. 28] integrated along @eq:relax.""",
         ),
         n.brief(
             "bounding-cycle",
-            f"""Let $f(0) = 0$. $N$ dwells with constant factors of at most $overline(Z)$,
-            start stresses between zero and $overline(sigma)$ and lengths of at most
+            f"""Let $f$ be non-decreasing with $f(0) = 0$. $N$ dwells with one modulus, one
+            creep law and one damage rate, constant factors of at most $overline(Z)$, start
+            stresses between zero and $overline(sigma)$ and lengths of at most
             $overline(T)$ accumulate at most $N$ times the damage of the one dwell with
             those three values, when the damage rate is non-decreasing and non-negative on
             $[0, overline(sigma)]$. This is {n.name("ordering")} applied to each dwell.""",
@@ -142,39 +141,41 @@ def _setting(n: Numbered) -> list:
         n.brief(
             "hardening",
             f"""Let the creep rate $F(sigma, e)$ depend on the stress and on the creep strain $e$,
-            so that the creep strain of the dwell satisfies $D^+ epsilon = F(sigma_0 - (E\\/Z)
-            epsilon, epsilon_0 + epsilon)$ after the start and is positive from then on. Let
-            $sigma_0 >= 0$, and let $F$ be non-decreasing in stress, zero at zero stress and
-            non-increasing in creep strain. (i) A larger constant $Z$ then gives at least as much
-            creep strain and at least as high a stress at every instant. (ii) The damage is
-            non-decreasing in $Z$ if the ductility is a positive and continuous function of stress
-            only that does not rise with it. (iii) With a ductility that depends on strain rate,
-            the damage is non-decreasing in $Z$ on these conditions: $sigma_0 > 0$; the law is
-            separable, $F = a(sigma) \\/ c(e)$, with $a(0) = 0$; $a$ is differentiable and
-            non-decreasing, positive for $sigma > 0$ and at most a constant times $sigma$ up to
-            $sigma_0$; $c$ is continuous and non-decreasing from $epsilon_0$ on, and differentiable
-            and positive after it; $a' \\/ a$ and $c' \\/ c$ are non-increasing; and the damage
-            rate is continuous and non-decreasing in creep rate and in stress, and at most a
-            constant times $1 + dot(epsilon)$, which makes the damage finite. Power laws with $n >
-            1$ and $m >= 0$, primary creep restarted included, satisfy these conditions with the
-            ductility @eq:smde between constant shelves, $n_1 <= 1$ and $m_1 >= 0$. The proofs are
+            which starts the dwell at $epsilon_0 >= 0$, so that the creep strain of the dwell
+            satisfies $D^+ epsilon = F(sigma_0 - (E\\/Z) epsilon, epsilon_0 + epsilon)$ after the
+            start and is positive from then on. Let $sigma_0 >= 0$, and let $F$ be non-decreasing
+            in stress, zero at zero stress and non-increasing in creep strain. (i) A larger
+            constant $Z$ then gives at least as much creep strain and at least as high a stress at
+            every instant. (ii) The damage is non-decreasing in $Z$ if the ductility is a positive
+            and continuous function of stress only that does not rise with it. (iii) With a
+            ductility that depends on strain rate, the damage is non-decreasing in $Z$ on these
+            conditions: $sigma_0 > 0$; the law is separable, $F = a(sigma) \\/ c(e)$, with $a(0) =
+            0$; $a$ is differentiable and non-decreasing, positive for $sigma > 0$ and at most a
+            constant times $sigma$ up to $sigma_0$; $c$ is continuous and non-decreasing from
+            $epsilon_0$ on, and differentiable and positive after it; $a' \\/ a$ and $c' \\/ c$ are
+            non-increasing; and the damage rate is continuous and non-decreasing in creep rate and
+            in stress, and at most a constant times $1 + dot(epsilon)$, which makes the damage
+            finite. The power laws $A sigma^n \\/ e^m$ with $A > 0$, $n > 1$ and $m >= 0$, primary
+            creep restarted ($epsilon_0 = 0$) included, satisfy these conditions with the ductility
+            @eq:smde between positive constant shelves, $n_1 <= 1$ and $m_1 >= 0$. The proofs are
             {n.name("comparison")} applied to the strains and, for the separable law, to the
-            reciprocals of the creep rates, which stay finite at the start. The rule fails for some
-            hardening laws that are not separable.""",
+            reciprocals of the creep rates, which stay finite at the start. The rule of (iii) fails
+            for some hardening laws for which $a' \\/ a$ and $c' \\/ c$ are not non-increasing.""",
         ),
         n.brief(
             "records",
-            """(i) Let the stress of a dwell be $sigma_0 (1 - B' ln(1 + beta t))$, positive to
-            the end. With the ductility @eq:smde the damage is the reference damage times a
-            function of $B'$ and $x$ only. (ii) The relaxation ratio of a Norton dwell is
-            $e^(-y)$ with $y = ln(1 + (n - 1)(E A\\/Z) sigma_0^(n-1) t) \\/ (n - 1)$, and
-            lies between $1 - y$ and $1 - y + y^2\\/2$. (iii) For Norton creep, a rupture
-            time $R \\/ sigma$ is given both by $n_1 = 1$, $m_1 = 1$, $C = R$ and by
-            $n_1 = (n - 1)\\/n$, $m_1 = 0$, $C = R A^(1\\/n)$, and both have
-            $q = 2 - n$.""",
+            """(i) Let the stress of a dwell with a constant $Z$ be $sigma_0 (1 - B' ln(1 + beta
+            t))$ with $B' > 0$ and $beta > 0$, positive to the end. With the ductility @eq:smde the
+            damage is the reference damage times a function of $B'$ and $x$ that contains no other
+            quantity than $n_1$ and $m_1$. (ii) The relaxation ratio of a Norton dwell with $n > 1$
+            is $e^(-y)$ with $y = ln(1 + (n - 1)(E A\\/Z) sigma_0^(n-1) t) \\/ (n - 1)$, and lies
+            between $1 - y$ and $1 - y + y^2\\/2$. (iii) For Norton creep with $n > 1$, a rupture
+            time $R \\/ sigma$ is given both by $n_1 = 1$, $m_1 = 1$, $C = R$ and by $n_1 = (n -
+            1)\\/n$, $m_1 = 0$, $C = R A^(1\\/n)$, and both have $q = 2 - n$.""",
         ),
         text(
-            f"*A counterexample to {n.name('hardening')} without separability.* Take",
+            f"*A counterexample to {n.name('hardening')} (iii) without its conditions on $a$ and",
+            "$c$.* Take",
             "$E = sigma_0 = T = 1$ and $epsilon_0 = 0$. Let the creep rate be 1 for",
             "$sigma > 0.8$ and $1\\/2$ for",
             "$0 < sigma <= 0.8$, let creep stop once the creep strain reaches $1\\/2$, and",
@@ -182,9 +183,10 @@ def _setting(n: Numbered) -> list:
             "$1\\/2$ whenever the material creeps. With $Z = 1$ it creeps for a time 0.8 and",
             "the damage is 0.4; with $Z = 2$ for 0.6, damage 0.3; with no relaxation for",
             "0.5, damage 0.25. More follow-up gives less damage, because the dwell with the",
-            "higher stress uses up its creep capacity sooner. The rule that a larger",
-            "follow-up factor is conservative is therefore not a theorem for a general",
-            "hardening law with a rate-dependent ductility.",
+            "higher stress uses up its creep capacity sooner. This law is separable too: $a$",
+            "has a step, and $c$ is 1 up to the strain $1\\/2$ and infinite from there on. The",
+            "rule that a larger follow-up factor is conservative is therefore not a theorem for a",
+            "general hardening law with a rate-dependent ductility.",
         ),
     ]
 
@@ -261,7 +263,12 @@ def _clock(n: Numbered) -> list:
         text(
             "since $(A^(-n_1) \\/ C) S(A T)^p = D(sigma_T) \\/ A$. (iv) If $n_1 <= 0$ both",
             "terms of the numerator are non-negative, so the derivative is non-negative for",
-            "every $A > 0$. $square$",
+            "every $A > 0$.",
+        ),
+        text(
+            "(v) needs no more than the scaling of time in (i), which also holds with hardening.",
+            'A.10 gives the steps, under "@eq:sens with shelves and with the full creep model".',
+            "$square$",
         ),
     ]
 
@@ -463,7 +470,8 @@ def _follow_up(n: Numbered) -> list:
         proof(
             "For $sigma > 0$,",
             "$D(sigma) = A sigma^n \\/ (C (A sigma^n)^(n_1) sigma^(-m_1)) =",
-            "(A^(1-n_1) \\/ C) sigma^p$, which is non-decreasing exactly when $p >= 0$. With",
+            "(A^(1-n_1) \\/ C) sigma^p$, which is non-decreasing exactly when $p >= 0$. At zero",
+            "stress nothing creeps, and $D(0) = 0$. With",
             "shelves the damage rate is a minimum and a maximum of this function and of",
             "$f \\/ epsilon_L$, $f \\/ epsilon_U$ and, for the R5 form,",
             "$(A \\/ C_2) sigma^(n + m_2)$, all non-decreasing; so it is non-decreasing too.",
@@ -504,7 +512,10 @@ def _primary_hardening(n: Numbered, counterexample: dict) -> list:
         closing(
             "Mark the dwell with the smaller factor by 1 and the other by 2. By",
             f"{n.name('hardening')}, which applies because $F$ is non-decreasing in stress and",
-            "non-increasing in creep strain, $e_1 <= e_2$ and $sigma_1 <= sigma_2$. Let",
+            "non-increasing in creep strain, $e_1 <= e_2$ and $sigma_1 <= sigma_2$. Both stresses",
+            "stay positive: from any instant after the start $e$ is not below its value at that",
+            "instant, so the creep rate is at most a constant times $sigma$, because $n, k >= 1$,",
+            "and the stress falls no faster than in proportion to itself. Let",
             "$ell_i = m\\/e_i + (E\\/Z_i) n\\/sigma_i$; then $ell_2 <= ell_1$. Since",
             "$r_1 p_1 >= 1$, $D^+ p_1 >= ell_1$. Let $w = min(p_2, p'_2) = 1\\/r_2$. Where",
             "$w = p_2$, $r_2 p_2 = 1$ and $p_2$ grows at the rate $ell_2 <= ell_1$. Where",
@@ -601,6 +612,16 @@ def _derivations(n: Numbered, creep_law: list[dict]) -> list:
             "computer algebra; the others are also Lean statements (Appendix C).",
         ),
         text(
+            f"*{n.name('comparison')}.* Take $epsilon > 0$ and put",
+            "$v_epsilon (t) = v(t) + epsilon (1 + t - a)$. Then $u(a) < v_epsilon (a)$. Suppose",
+            "that $u > v_epsilon$ at some instants, and let $s$ be the greatest lower bound of",
+            "them. The two functions are continuous, so $s > a$ and $u(s) = v_epsilon (s) > v(s)$.",
+            "If $s < b$, then $D^+ u(s) <= D^+ v(s) < D^+ v_epsilon (s)$, so $u < v_epsilon$ for",
+            "some time after $s$, which contradicts the choice of $s$. And $s = b$ would make $b$",
+            "itself such an instant. So $u <= v_epsilon$ on $[a, b]$ for every $epsilon > 0$, and",
+            "$u <= v$. The derivatives at $a$ itself are not used, because $s > a$.",
+        ),
+        text(
             f"*{n.name('basics')}.* (i) Let $sigma_1$ and $sigma_2$ be two dwells from one",
             "start. Where $sigma_1 > sigma_2$, $f(sigma_1) >= f(sigma_2)$, so",
             f"$D^+ sigma_1 <= D^+ sigma_2$, and {n.name('comparison')} gives",
@@ -655,17 +676,19 @@ def _derivations(n: Numbered, creep_law: list[dict]) -> list:
             "non-decreasing integrand keeps the order.",
         ),
         text(
-            f"*{n.name('stress-integral')} and @eq:closed.* By @eq:relax,",
-            "$dif t = -Z dif sigma \\/ (E f(sigma))$, which turns",
-            "$integral_0^T f(sigma) \\/ epsilon_f dif t$ into @eq:e1. For Norton creep with",
+            f"*{n.name('stress-integral')} and @eq:closed.* Let $G(s)$ be the integral of",
+            "$1 \\/ epsilon_f (f(u), u)$ from $s$ to $sigma_0$. By the chain rule and @eq:relax,",
+            "$D^+ G(sigma(t)) = -D^+ sigma \\/ epsilon_f = (E\\/Z) f(sigma) \\/ epsilon_f$, also",
+            "where $f(sigma) = 0$. With $G(sigma_0) = 0$ this gives $integral_0^T f(sigma) \\/",
+            "epsilon_f dif t = (Z\\/E) G(sigma_T)$, which is @eq:e1. For Norton creep with",
             "@eq:smde, $epsilon_f (A s^n, s) = C A^(n_1) s^(n n_1 - m_1)$, so the integrand of",
-            "@eq:e1 is $s^(q-1) \\/ (C A^(n_1))$, and",
-            "$integral_(sigma_T)^(sigma_0) s^(q-1) dif s = (sigma_0^q - sigma_T^q) \\/ q$, or",
-            "$ln(sigma_0 \\/ sigma_T)$ for $q = 0$. The damage rate is",
-            "$A s^n \\/ epsilon_f = (A^(1 - n_1) \\/ C) s^p$.",
+            "@eq:e1 is $s^(q-1) \\/ (C A^(n_1))$, and $integral_(sigma_T)^(sigma_0) s^(q-1) dif s",
+            "= (sigma_0^q - sigma_T^q) \\/ q$, or $ln(sigma_0 \\/ sigma_T)$ for $q = 0$. The",
+            "damage rate is $A s^n \\/ epsilon_f = (A^(1 - n_1) \\/ C) s^p$.",
         ),
         text(
-            f"*{n.name('bounding-cycle')}.* By {n.name('ordering')} the stress of dwell $i$",
+            f"*{n.name('bounding-cycle')}.* All dwells share $E$, $f$ and $D$.",
+            f"By {n.name('ordering')} the stress of dwell $i$",
             "is at most that of the bounding dwell at every instant of its length $T_i$.",
             "The damage rate $h$ is non-decreasing and non-negative, so",
             "$integral_0^(T_i) h(sigma_i) dif t <= integral_0^(T_i) h(overline(sigma)(t)) dif t",
@@ -676,9 +699,12 @@ def _derivations(n: Numbered, creep_law: list[dict]) -> list:
             f"*{n.name('hardening')}.* Let $Z_1 <= Z_2$, with strains $epsilon_i$ and stresses",
             "$sigma_i = sigma_0 - (E\\/Z_i) epsilon_i$. The stress stays non-negative: where it",
             "would be negative the creep rate is at most $F(0, e) = 0$. For a separable law with",
-            "$a(sigma) <= L sigma$ it stays positive: it falls no faster than in proportion to",
-            "itself. *Strains.* Where $epsilon_1 > epsilon_2$, $sigma_1 < sigma_0 - (E\\/Z_1)",
-            "epsilon_2 <= sigma_2$, so $F(sigma_1, e_1) <= F(sigma_2, e_1) <= F(sigma_2, e_2)$ and",
+            "$a(sigma) <= L sigma$ and $sigma_0 > 0$ it stays positive. It is continuous, and so",
+            "it is positive for some time after the start. From then on $c(e)$ is not below its",
+            "value at that time, which is positive, so the stress falls no faster than in",
+            "proportion to itself. *Strains.* Where $epsilon_1 > epsilon_2$, $sigma_1 < sigma_0 -",
+            "(E\\/Z_1) epsilon_2 <= sigma_2$, so $F(sigma_1, e_1) <= F(sigma_2, e_1) <= F(sigma_2,",
+            "e_2)$ and",
             f"{n.name('comparison')} gives $epsilon_1 <= epsilon_2$. *Stresses.* Where $sigma_1 >",
             "sigma_2$, $F(sigma_1, e_1) >= F(sigma_2, e_1) >= F(sigma_2, e_2)$, because $e_1 <=",
             "e_2$, and $E\\/Z_1 >= E\\/Z_2$, so $D^+ sigma_1 <= D^+ sigma_2$ and $sigma_1 <=",
@@ -693,6 +719,14 @@ def _derivations(n: Numbered, creep_law: list[dict]) -> list:
             "w_1$: the second dwell has the higher creep rate as well as the higher stress, and a",
             "damage rate that is non-decreasing in both keeps the order. For power laws $a'\\/a =",
             "n\\/sigma$ and $c'\\/c = m\\/e$, both non-increasing.",
+        ),
+        text(
+            f"*{n.name('records')}.* (i) and (iii) are worked out below, for the creep-fatigue",
+            "records and for the regime of Hales. (ii) By @eq:norton",
+            "$x^(1-n) = e^((n - 1) y)$, so $x = e^(-y)$ with $y >= 0$. The function",
+            "$e^(-y) - 1 + y$ is zero at $y = 0$ and has the derivative $1 - e^(-y) >= 0$, so it",
+            "is not negative. It is the derivative of $1 - y + y^2\\/2 - e^(-y)$, which is zero",
+            "at $y = 0$ too, so that is not negative either.",
         ),
         text(
             "*The counterexample of A.1.* With $Z = 1$ the stress is $1 - epsilon$: the",
@@ -768,10 +802,10 @@ def _derivations(n: Numbered, creep_law: list[dict]) -> list:
             '$d_"ref" = (Z sigma_0\\/E)^(1 - n_1) T^(n_1) sigma_0^(m_1) \\/ C$. Since',
             "$beta T = e^U - 1$, the ratio is",
             "$B'^(1 - n_1) (e^U - 1)^(-n_1) integral_0^U e^(n_1 u) (1 - B' u)^(m_1) dif u$,",
-            "a function of $B'$ and $x$ only: the start stress, the follow-up factor, the",
-            "modulus and $C$ have cancelled. For the implied exponent, @eq:norton gives",
-            "$x = (1 + c t)^(-1\\/(n-1)) = exp[-ln(1 + c t) \\/ (n - 1)]$, which is",
-            "$1 - ln(1 + c t) \\/ (n - 1)$ to first order. Matching it to the fitted form",
-            "gives $B' = 1 \\/ (n - 1)$, that is $n = 1 + 1\\/B'$.",
+            "a function of $B'$, $x$, $n_1$ and $m_1$ only: the start stress, the follow-up",
+            "factor, the modulus and $C$ have cancelled. For the implied exponent, @eq:norton",
+            "gives $x = (1 + c t)^(-1\\/(n-1)) = exp[-ln(1 + c t) \\/ (n - 1)]$, which is $1 -",
+            "ln(1 + c t) \\/ (n - 1)$ to first order. Matching it to the fitted form gives $B' = 1",
+            "\\/ (n - 1)$, that is $n = 1 + 1\\/B'$.",
         ),
     ]

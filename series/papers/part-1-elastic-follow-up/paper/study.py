@@ -871,7 +871,8 @@ def creep_fatigue_replot() -> dict:
 
     The recorded relaxation is logarithmic in time. Norton creep with exponent n relaxes as
     x^(1-n) = 1 + c t, which for large n is x = 1 - ln(1 + c t) / (n - 1), so a record with
-    constant B' has the shape of Norton creep with n = 1 + 1/B': the `implied_exponent`.
+    constant B' has, for a small stress drop, the shape of Norton creep with n = 1 + 1/B': the
+    `implied_exponent`.
     """
     modulus = type_316h.YOUNGS_MODULUS
     ductility = type_316h.cast_bq_stress_modified_ductility(570)  # rate per hour, stress in MPa

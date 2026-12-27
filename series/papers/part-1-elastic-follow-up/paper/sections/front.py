@@ -14,7 +14,7 @@ SUBTITLE = (
     "A master curve for the damage of a relaxation dwell, and why the conservative creep "
     "law depends on the ductility model"
 )
-DATE = "22 December 2026"
+DATE = "27 December 2026"
 
 AUTHORS = "**Janis Cakstins**"
 STATUS = (

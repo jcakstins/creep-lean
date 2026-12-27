@@ -30,8 +30,8 @@ def section(paper: Context) -> list:
             "faster creep law relaxes the stress sooner but puts more creep strain into the",
             "dwell, at a higher strain rate and so at a higher ductility. This paper asks",
             "which creep law of a scatter band gives the most damage in a dwell, and whether",
-            "the damage can be bounded without choosing one. The model is one material point",
-            "in one dwell at constant temperature (@sec:model).",
+            "the damage can be bounded without choosing a creep coefficient. The model is one",
+            "material point in one dwell at constant temperature (@sec:model).",
         ),
         "### What is claimed",
         bullets(
@@ -52,15 +52,19 @@ def section(paper: Context) -> list:
             one cast cannot tell these apart, so the first case is a property of the
             rate-assigned model and not a finding about the steel. *Evidence:* proved in
             Lean.""",
-            f"""**Three smaller statements.** With a mean stress that does not relax, the bound
-            is lost for $n_1 <= 1$, and from a stated constraint the fastest law is the worst
-            for $n_1 < 1$
-            ({n.name("constraint")}). A larger follow-up factor is the conservative choice
-            exactly when $n_1 <= 1 + m_1 \\/ n$, and the damage then grows at most in
-            proportion to $Z$ ({n.name("direction")}, {n.name("proportional")}). That rule
-            extends to primary and secondary creep with strain hardening when there is no
-            primary load, and not when there is one ({n.name("primary-hardening")}).
-            *Evidence:* proved in Lean.""",
+            f"""**Three smaller statements.** With a mean stress that does not relax, the bound is
+            lost for $n_1 <= 1$, and from a stated constraint the fastest law is the worst for $n_1
+            < 1$ ({n.name("constraint")}). For Norton creep with $n > 1$, no primary load and a
+            ductility without shelves, a larger follow-up factor is the conservative choice exactly
+            when $n_1 <= 1 + m_1 \\/ n$. With shelves it is conservative if this holds, with or
+            without a primary load. For a creep law without strain hardening and no primary load,
+            the damage grows at most in proportion to $Z$ ({n.name("direction")},
+            {n.name("proportional")}). With primary and secondary creep and strain hardening a
+            larger factor is still the conservative choice if there is no primary load, the
+            secondary stress exponent is at least 1 and not above the primary one, $n_1 <= 1$ and
+            $m_1 >= 0$. With a primary load it is if the ductility depends on stress only and does
+            not rise with it. If the ductility depends on strain rate, the rule can then fail
+            ({n.name("primary-hardening")}). *Evidence:* proved in Lean.""",
         ),
         "### What is already known",
         bullets(

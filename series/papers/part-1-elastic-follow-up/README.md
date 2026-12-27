@@ -25,9 +25,9 @@ d_c = d_\mathrm{ref}\,\Phi(x), \qquad
 ```
 
 The reference damage $d_\mathrm{ref}$ is the follow-up strain $Z\sigma_0/E$ divided by the ductility
-at the mean strain rate $Z\sigma_0/(ET)$. It does not contain the creep coefficient $A$. For
+at the stress $\sigma_0$ and the strain rate $Z\sigma_0/(ET)$. It does not contain the creep coefficient $A$. For
 $0 < n_1 < 1$ and $m_1 \ge 0$ the damage rises to a single maximum as $A$ increases and then
-falls. The maximum is at the root $x^\ast$ of the first relation below. The second is then a bound on
+falls. The maximum is at the one root $x^\ast$ between 0 and 1 of the first relation below. The second is then a bound on
 the damage for any creep coefficient:
 
 ```math
@@ -54,7 +54,7 @@ also raises a rate-dependent ductility, which removes the second.
 
 | Ductility model | Worst creep law |
 |---|---|
-| Ductility depends on strain rate, $0 < n_1 < 1$ | The one that relaxes the stress to $x^\ast \sigma_0$: not always the fastest or the slowest |
+| Ductility depends on strain rate, $0 < n_1 < 1$ and $m_1 \ge 0$ | The one that relaxes the stress to $x^\ast \sigma_0$: not always the fastest or the slowest |
 | Ductility depends on stress only and does not rise with it, $n_1 = 0$ | The fastest |
 | Damage rate depends on stress only and does not fall with it, $n_1 = 1$ | The slowest |
 
@@ -65,8 +65,8 @@ the ductility model and has not been shown for the steel.
 
 ### 3. A mean stress that does not relax removes the bound
 
-If part of the mean stress is held while the equivalent stress relaxes, the ductility falls during
-the dwell. The bound of result 1 is then lost if $n_1 \le 1$. If $n_1 < 1$ and enough of the mean
+If part of the mean stress is held while the equivalent stress relaxes, the ratio of the two rises,
+which lowers the ductility. The bound of result 1 is then lost if $n_1 \le 1$. If $n_1 < 1$ and enough of the mean
 stress is held, the fastest creep law is always the worst. For $0 < n_1 < 1$ and $m_1 \ge 0$ this
 begins at one critical value of the constraint, which the exponents alone set.
 
@@ -74,11 +74,14 @@ begins at one critical value of the constraint, which the exponents alone set.
 
 ### 4. When a larger follow-up factor is the conservative choice
 
-For Norton creep it is conservative exactly when $n_1 \le 1 + m_1/n$. Without a primary load the
-damage then grows at most in proportion to $Z$. The rule extends to primary and secondary creep with
-strain hardening, if there is no primary load and $n_1 \le 1$, $m_1 \ge 0$. With a primary load, strain
-hardening and a rate-dependent ductility together it can fail. For the public creep law of Type 316H
-the effect was below 1 % in the cases computed.
+For Norton creep with $n > 1$, no primary load and a ductility without shelves it is conservative
+exactly when $n_1 \le 1 + m_1/n$. For a creep law without strain hardening and no primary load, the
+damage grows at most in proportion to $Z$. A
+larger factor is still the conservative choice for primary and secondary creep with strain hardening,
+if there is no primary load, the secondary stress exponent is at least 1 and not above the primary
+one, $n_1 \le 1$ and $m_1 \ge 0$. With a primary load, strain hardening and a rate-dependent
+ductility together it can fail. For the public creep law of Type 316H the effect was below 1 % in the
+cases computed.
 
 **Evidence.** Proved in Lean, with a counterexample for the case in which it fails. The size is
 computed.
@@ -102,7 +105,7 @@ standard axioms.
 | Path | What it is |
 |---|---|
 | [`part-1-elastic-follow-up.pdf`](part-1-elastic-follow-up.pdf) | The paper |
-| `lean/` | Definitions, theorems and proofs: the Lean library `Part1`. `Defs` is the model and the file to audit. The statements, by topic: `Relaxation` (A to C), `Existence` (a dwell exists, A7), `PrimaryLoad` (D), `Damage` (E), `CreepScatter`, `ScatterBand` and `ScatterShelves` (F), `StrainHardening` and the files `Hardening*` (G), `Constraint` and `ConstraintThreshold` (H), `Records` (R). `Comparison` is the comparison principle that most proofs rest on, and `Example` applies each theorem to a case that is written out |
+| `lean/` | Definitions, theorems and proofs: the Lean library `Part1`. `Defs` is the model and the file to audit. The statements, by topic: `Relaxation` (A to C), `Existence` (a dwell exists, A7), `PrimaryLoad` (D), `Damage` (E), `CreepScatter`, `ScatterBand` and `ScatterShelves` (F), `StrainHardening` and the files `Hardening*` (G), `Constraint` and `ConstraintThreshold` (H), `Records` (R). `Comparison` is the comparison principle that most proofs rest on, and `Example` applies each theorem with conditions on functions or for all times to a case that is written out |
 | `numerics/` | The Python package `part1` in `src/`, its unit tests in `tests/`, and the computer algebra in `symbolic/` |
 | `numerics/checks/` | 288 numerical checks, one or more for each Lean statement. They share no code with the package, and the script fails if a statement has none |
 | `modelling-review.md` | How each modelling choice was checked against public descriptions of R5 |

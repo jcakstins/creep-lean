@@ -19,7 +19,7 @@ found in the sources read, and may already be known.
 <!-- index: written by tools/papers.py -->
 | | Title | Question | Builds on | Status |
 |---|---|---|---|---|
-| [Part I](series/papers/part-1-elastic-follow-up) | [Elastic follow-up and creep damage in a dwell](series/papers/part-1-elastic-follow-up/part-1-elastic-follow-up.pdf) | How much creep damage does one dwell do when a region relaxes with elastic follow-up? | None | In progress |
+| [Part I](series/papers/part-1-elastic-follow-up) | [Elastic follow-up and creep damage in a dwell](series/papers/part-1-elastic-follow-up/part-1-elastic-follow-up.pdf) | How much creep damage does one dwell do when a region relaxes with elastic follow-up? | None | Finished |
 | [Part II](series/papers/part-2-two-material-creep) | [Stress redistribution in two-material creep](series/papers/part-2-two-material-creep/part-2-two-material-creep.pdf) | How far does redistribution take the creep strain of each material from its steady state? | I | Finished |
 | [Part III](series/papers/part-3-layer-damage) | [Creep damage through a carburised layer](series/papers/part-3-layer-damage/part-3-layer-damage.pdf) | What does a graded or gradually hardening layer do to creep damage in a test bar? | I, II | Finished |
 | [Part IV](series/papers/part-4-cylinder-damage) | [Creep damage in a carburised cylinder](series/papers/part-4-cylinder-damage/part-4-cylinder-damage.pdf) | What changes when the layer is on a pressurised tube, where the stress is multiaxial? | I, II, III | Finished |

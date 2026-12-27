@@ -58,16 +58,15 @@ def _tests(paper: Context) -> list:
             between {min(ratios):.2f} and {max(ratios):.2f}, on both sides of the $x^*$ of
             the base exponents, so the choice of {n.name("conservative-law")} matters for
             dwells of this kind.""",
-            f"""**Creep-fatigue tests on one cast.** For {replot["tests"]} tests on cast BQ at
-            570 °C [@spindler2006, Table 1], the dwell damage calculated from each recorded
-            relaxation, over the reference damage, lies below $kappa$ in every test. This
-            is weak support. The division cancels the start stress, the follow-up factor
-            and the modulus exactly (A.10), so the collapse of the points is not evidence for
-            {n.name("master-curve")}. The records are close to logarithmic in time: read
-            as Norton relaxation they imply exponents of {replot["implied"][0]:.0f} to
-            {replot["implied"][1]:.0f}, against {cast["creep_exponent"]:g} from creep tests
-            on the cast. And the damage that a dwell did can only be inferred from the
-            cycles to failure, which span a factor of
+            f"""**Creep-fatigue tests on one cast.** For {replot["tests"]} tests on cast BQ at 570
+            °C [@spindler2006, Table 1], the dwell damage calculated from each recorded relaxation,
+            over the reference damage, lies below $kappa$ in every test. This is weak support. The
+            division cancels the start stress, the follow-up factor and the modulus exactly (A.10),
+            so the collapse of the points is not evidence for {n.name("master-curve")}. The records
+            are close to logarithmic in time: read as Norton relaxation, for a small stress drop,
+            they imply exponents of {replot["implied"][0]:.0f} to {replot["implied"][1]:.0f},
+            against {cast["creep_exponent"]:g} from creep tests on the cast. And the damage that a
+            dwell did can only be inferred from the cycles to failure, which span a factor of
             {sig(replot["spread_at_failure"], 2)} on that measure.""",
             """**The damage law.** Over the same tests the total damage at failure was
             predicted with a geometric mean of 0.93 by the stress-modified ductility, 1.15
@@ -90,14 +89,14 @@ def _use(paper: Context) -> list:
             f"""**The bounding creep law.** Before a bounding creep law is chosen for a relaxation
             dwell, see which case of {n.name("conservative-law")} the ductility model is in. On a
             shelf, or for a ductility that depends on stress only and does not rise with it, it is
-            the fastest law. For a ductility assigned to strain rate in the transition region, the
-            fastest law is bounding only if it leaves the stress at the end of the dwell above $x^*
-            sigma_0$; otherwise the bounding law is the one that relaxes the stress to $x^*
-            sigma_0$, or the slowest of the band. An assessment that samples the creep rate covers
-            this without further action.""",
-            """**A screening bound.** @eq:bound bounds the damage of a dwell before any
-            creep data are chosen. It is not tight, and it improves on the lower-shelf
-            estimate only for short dwells (@sec:bound).""",
+            the fastest law of a band that scales one creep law. For a ductility assigned to strain
+            rate in the transition region, the fastest law is bounding only if it leaves the stress
+            at the end of the dwell above $x^* sigma_0$; otherwise the bounding law is the one that
+            relaxes the stress to $x^* sigma_0$, or the slowest of the band. An assessment that
+            samples the creep rate covers this without further action.""",
+            """**A screening bound.** For Norton creep @eq:bound bounds the damage of a dwell
+            before a creep coefficient is chosen. It needs the creep exponent. It is not tight, and
+            it improves on the lower-shelf estimate only for short dwells (@sec:bound).""",
             f"""**Constraint.** Below the surface, at a stress concentration or close to a
             weld, both points need the history of the mean stress
             ({n.name("constraint")}).""",
@@ -156,11 +155,13 @@ def _limits(paper: Context) -> list:
             equivalent stress and not, as public notes say R5 does, at the maximum
             principal stress [@bradford31].""",
             f"""**A primary load together with strain hardening,** which is what practice
-            uses. {n.name("primary-hardening")} shows that the follow-up rule can then fail.
-            That the effect is below 1 % with the public creep law is computed, not proved
-            (@sec:z), as are the values of the critical constraint in @sec:constraint. That
-            a dwell exists is proved for a locally Lipschitz creep law without strain
-            hardening ({n.name("basics")}) and assumed for a law with it.""",
+            uses. {n.name("primary-hardening")} shows that the follow-up rule can then fail
+            if the ductility depends on strain rate.
+            With the public creep law the effect was below 1 % in the cases computed. This is
+            computed, not proved (@sec:z), as are the values of the critical constraint in
+            @sec:constraint. That a dwell exists is proved for a creep law without strain
+            hardening that is non-decreasing, locally Lipschitz and zero at zero stress
+            ({n.name("basics")}), and assumed for every other law.""",
             """**An inconsistency within this series.** Part III finds the cracking of a
             carburised layer insensitive to strain rate. If so, the ductility of the layer
             is not a function of strain rate, case (ii) applies there, and the fastest
