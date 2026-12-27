@@ -298,6 +298,47 @@ theorem bars_stress_bounds [Nonempty ι] (hE : ∀ i, 0 < E i) (hφ : ∀ i, 0 <
 
 end
 
+/-- **M7 (a bar cut into slices).** Let the slices `j` be cut from the bars `π j`: each slice has
+the modulus, the creep law and the mismatch strain of its bar, and the shares of the slices of a bar
+add up to the share of the bar. Then the slices with the stresses of their bars are again bars in
+parallel under the same load, the steady state carries the same load, and every slice has the start
+over-strain of its bar. So the bounds `lo` and `hi` of `M1` do not change, however thin the slices
+are. -/
+theorem IsBars.slices {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] {E φ s m : ι → ℝ}
+    {f : ι → ℝ → ℝ} {P T : ℝ} {ε : ℝ → ℝ} {σ c : ι → ℝ → ℝ} (h : IsBars E φ f P m T ε σ c)
+    (hs : ∑ i, φ i * s i = P) (π : κ → ι) {ψ : κ → ℝ} (hψ : ∀ i, ∑ j with π j = i, ψ j = φ i) :
+    IsBars (fun j => E (π j)) ψ (fun j => f (π j)) P (fun j => m (π j)) T ε
+        (fun j => σ (π j)) (fun j => c (π j)) ∧
+      ∑ j, ψ j * s (π j) = P ∧
+      ∀ j, overStrain (fun j => E (π j)) (fun j => s (π j)) (fun j => σ (π j)) j =
+        overStrain E s σ (π j) := by
+  have key : ∀ x : ι → ℝ, ∑ j, ψ j * x (π j) = ∑ i, φ i * x i := by
+    intro x
+    rw [← Finset.sum_fiberwise Finset.univ π]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [← hψ i, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun j hj => ?_
+    rw [(Finset.mem_filter.1 hj).2]
+  exact ⟨
+    { equil := fun t ht => (key fun i => σ i t).trans (h.equil t ht)
+      compat := fun j => h.compat (π j)
+      init := fun j => h.init (π j)
+      cont := fun j => h.cont (π j)
+      creep := fun j => h.creep (π j) }, (key s).trans hs, fun _ => rfl⟩
+
+/-- **M8 (a stress that stays bounded as a slice is made thinner).** Let bars with shares that add
+up to 1 carry a tensile load in proportion to weights `w j ≥ w₀ > 0`. The stress of bar `i`,
+`P·wᵢ/Σⱼ φⱼ·wⱼ`, is at most `P·wᵢ/w₀`, whatever the shares. The weights are the creep strengths in
+the steady state for Norton creep (`M4`), and the moduli after elastic loading. -/
+theorem shared_stress_le {ι : Type*} [Fintype ι] {φ w : ι → ℝ} {P w₀ : ℝ} (hφ : ∀ i, 0 < φ i)
+    (h1 : ∑ i, φ i = 1) (hw₀ : 0 < w₀) (hw : ∀ i, w₀ ≤ w i) (hP : 0 ≤ P) (i : ι) :
+    P * w i / ∑ j, φ j * w j ≤ P * w i / w₀ := by
+  have h2 : w₀ ≤ ∑ j, φ j * w j := by
+    calc w₀ = ∑ j, φ j * w₀ := by rw [← Finset.sum_mul, h1, one_mul]
+      _ ≤ ∑ j, φ j * w j :=
+        Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_left (hw j) (hφ j).le
+  exact div_le_div_of_nonneg_left (mul_nonneg hP (hw₀.le.trans (hw i))) hw₀ h2
+
 /-- **M4 (steady state for Norton creep in every bar).** With Norton creep `Aᵢ·σⁿ` in every
 bar, a common exponent and a tensile load, the stresses
 

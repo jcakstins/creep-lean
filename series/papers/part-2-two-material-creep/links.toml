@@ -97,6 +97,7 @@ id = "displacement"
 what = "Two bars without load: the closed form and the damage"
 algebra = [
     "two_bar.py: no load: f2(s) - f1(-(phi2/phi1) s) = (A2 + A1 (phi2/phi1)^n) s^n",
+    "two_bar.py: no load: (s0^(1-n) + (n-1) (E2 A_eff/Z) t)^(-1/(n-1)) solves ds/dt = -(E2/Z) A_eff s^n",
     "two_bar.py: damage rate of bar 2 = (A2/A_eff)^(1-n1) * damage rate of a single point with A_eff",
     "two_bar.py: s d/ds log(damage rate of bar 2) = n (1 - n1) + m1",
 ]
@@ -142,7 +143,9 @@ algebra = [
     "bars.py: energy rate = -sum phi_i (s_i - s_i*) (f_i - r)",
     "bars.py: elastic start: U(s*) - U(s(0)) = sum phi_i E_i q_i^2 / 2",
     "bars.py: two bars: S = phi_2 E_2 Z q_2^2 / (2 P)",
+    "bars.py: two bars: the stress bound of the energy, squared: 2 E_2 U_0 / phi_2 = Z (E_2 q_2)^2",
     "bars.py: two bars: (n + 2) S + q_1 has the sign of q_2 ((n + 2) (phi_1 E_1 + phi_2 E_2) q_2 - 2 P)",
+    "bars.py: thin layer: s_2* -> rho P, s_2(0) -> E_2 P/E_1, (n + 2) phi_2 Z (s_2* - s_2(0))/(2 P) -> 0",
 ]
 test = ["test_bars.py: test_the_energy_of_the_difference_never_rises"]
 
@@ -231,6 +234,37 @@ lean = ["twoBar_spread_eq_allowance"]
 algebra = ["bars.py: two bars: spread of the over-strains = Z (s_2(0) - s_2*) / E_2"]
 
 [[claim]]
+what = "A bar cut into slices keeps its over-strains, and so the constant of the bounds (Sections 1 and 3)"
+lean = ["IsBars.slices"]
+
+[[claim]]
+what = "For Norton creep after elastic loading the over-strains stay bounded as a bar is made thinner (Section 3)"
+lean = ["shared_stress_le"]
+
+[[claim]]
+what = "The three bounds on the stress of a layer of one bar: Z, sqrt(Z) and 1 times E_2 |q_2| (Section 3, Appendix A)"
+lean = [
+    "bars_stress_bounds",
+    "twoBar_spread_eq_allowance",
+    "energy_bound_twoBar",
+    "energy_bound_twoBar_start",
+    "twoBar_bounds",
+]
+algebra = [
+    "bars.py: two bars: spread of the over-strains = Z (s_2(0) - s_2*) / E_2",
+    "bars.py: two bars: the stress bound of the energy, squared: 2 E_2 U_0 / phi_2 = Z (E_2 q_2)^2",
+]
+
+[[claim]]
+what = "The creep strain of a bar and of the single point is the integral of the creep rate (Section 3)"
+lean = ["creep_eq_integral", "twoBar_creep_eq_integral"]
+
+[[claim]]
+what = "With matching ratios the stresses are those of the steady state throughout (Appendix A)"
+lean = ["twoBar_norton_matched"]
+test = ["test_two_bar.py: test_matching_moduli_leave_nothing_to_redistribute"]
+
+[[claim]]
 what = "One-way movement of the stresses fails for three or more bars: one computed example (Sections 3 and 5)"
 study = ["graded_loading"]
 
@@ -262,7 +296,7 @@ algebra = ["two_bar.py: allowance = Z P phi1 (tau - rho) / (E2 (phi1 + phi2 tau)
 
 [[claim]]
 what = "The creep strength ratio that a measured reduction of the creep rate implies (Section 5)"
-lean = ["strength_ratio_of_reduction"]
+lean = ["strength_ratio_of_reduction", "one_lt_reduction_iff"]
 algebra = ["two_bar.py: strength ratio from the reduction: rho - 1 = (R^(1/n) - 1) / phi2"]
 test = ["test_two_bar.py: test_the_strength_ratio_inverts_the_reduction"]
 study = ["published_tests"]

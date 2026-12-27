@@ -486,9 +486,9 @@ theorem twoBar_zero_load_damage_strictAnti {E₁ E₂ φ₁ φ₂ A₁ B₁ A₂
 
 /-! ## Part L — a layer on a bulk -/
 
-/-- **L1 (reduction of the creep rate by a layer).** In the steady state of `N1` the two bars
-creep more slowly than bar 1 alone under the same mean stress `P`, by the factor
-`(φ₁ + φ₂·ρ)ⁿ` with `ρ = κ₂/κ₁`. -/
+/-- **L1 (reduction of the creep rate by a layer).** Under a mean stress `P`, bar 1 alone creeps
+`(φ₁ + φ₂·ρ)ⁿ` times as fast as the two bars in the steady state of `N1`, with `ρ = κ₂/κ₁`. `L1b`
+says when the two bars are the slower. -/
 theorem layer_rate_reduction {φ₁ φ₂ A₁ A₂ n P : ℝ} (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hA₁ : 0 < A₁)
     (hA₂ : 0 < A₂) (hn : 0 < n) (hP : 0 ≤ P) :
     norton A₁ n P = (φ₁ + φ₂ * (A₂ ^ (-(1 / n)) / A₁ ^ (-(1 / n)))) ^ n *
@@ -515,6 +515,15 @@ theorem strength_ratio_of_reduction {x ρ n R : ℝ} (hx : 0 < x) (hw : 0 < 1 - 
   rw [hR, ← Real.rpow_mul hw.le, mul_one_div_cancel hn.ne', Real.rpow_one]
   field_simp
   ring
+
+/-- **L1b (a stronger layer lowers the creep rate).** With shares that add up to 1 the factor of
+`L1` is above 1 exactly when the layer is the stronger in creep, `ρ > 1`. -/
+theorem one_lt_reduction_iff {φ₁ φ₂ ρ n : ℝ} (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hφ : φ₁ + φ₂ = 1)
+    (hρ : 0 < ρ) (hn : 0 < n) : 1 < (φ₁ + φ₂ * ρ) ^ n ↔ 1 < ρ := by
+  have hw : φ₁ + φ₂ * ρ = 1 + φ₂ * (ρ - 1) := by linear_combination hφ
+  rw [Real.one_lt_rpow_iff_of_pos (by positivity), hw, lt_add_iff_pos_right,
+    mul_pos_iff_of_pos_left hφ₂, sub_pos]
+  simp [hn, hn.not_gt]
 
 /-- **L2 (allowance of a layer).** Let the layer (bar 2) carry `τ` times the stress of the bulk at
 the start of the dwell and `ρ` times that stress in the steady state, with `φ₁ + φ₂·τ > 0`: a layer

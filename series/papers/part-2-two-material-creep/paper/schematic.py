@@ -110,7 +110,8 @@ def two_bars(brand, height: float = 0.36):
 TWO_BARS = (
     "The model and the question. (a) Two bars are joined at their ends. They carry a constant "
     "load between them and have the same strain. Bar 2, the layer, creeps more slowly than "
-    "bar 1, the bulk. (b) A sketch of what creep does, with no measured numbers: stress moves "
+    "bar 1, the bulk. (b) A sketch of what creep does after elastic loading with equal "
+    "moduli, with no measured numbers: stress moves "
     "from the bulk into the layer until both creep at the same rate. The paper bounds how far "
     "the creep strain of each bar is from its steady-state line while this happens."
 )

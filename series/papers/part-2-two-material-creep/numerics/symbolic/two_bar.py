@@ -106,6 +106,14 @@ step(
     "no load: f2(s) - f1(-(phi2/phi1) s) = (A2 + A1 (phi2/phi1)^n) s^n",
     is_zero(A2 * s**n + A1 * (rho * s) ** n - effective * s**n),
 )
+top, coefficient = sp.symbols("s_0 A_eff", positive=True)
+time = sp.symbols("time", nonnegative=True)
+relaxed = (top ** (1 - n) + (n - 1) * E2 * coefficient / Z * time) ** (1 / (1 - n))
+step(
+    "no load: (s0^(1-n) + (n-1) (E2 A_eff/Z) t)^(-1/(n-1)) solves ds/dt = -(E2/Z) A_eff s^n",
+    is_zero(relaxed.subs(time, 0) - top)
+    and is_zero(sp.diff(relaxed, time) / (E2 / Z * coefficient * relaxed**n) + 1),
+)
 
 # 6. Damage of bar 2 under displacement control (N5). Its damage rate at stress s is
 #    (A2 s^n)^(1 - n1) s^m1 / C. That is (A2/A_eff)^(1 - n1) times the damage rate of a single

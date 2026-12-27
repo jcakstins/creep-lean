@@ -9,12 +9,13 @@ public import Part2.Mirror
 
 A theorem whose conditions contradict each other says nothing. Here every theorem of this part that
 has conditions on a function is applied to a structure that is written out in full, so its
-conditions can be met together. All bars have the modulus 1.
+conditions can be met together. All bars have the modulus 1, bar 2 of `matched` alone has 2.
 
 * `linear`: two bars of equal area under the mean stress 1, with creep rates proportional to
   stress. Bar 2 creeps three times as slowly as bar 1, and in the steady state it carries 3/2 and
   bar 1 carries 1/2. In `shedding` bar 2 starts at the stress 2, in `gaining` at the stress 1, and
   in `faster` it starts at 1 beside a partner that creeps 5/3 times as fast as in `gaining`.
+* `matched`: two bars whose elastic stresses are those of the steady state.
 * `unloaded`: two bars of equal area without load, with the exponent 2. Bar 2 starts at the
   stress 1, bar 1 at −1.
 * `slices`: a layer of two slices with the strengths 1 and 2, beside a bulk with the strength 1.
@@ -129,6 +130,9 @@ theorem start_gaining : startStress 1 1 (1 / 2) (1 / 2) 1 0 = 1 := by
 
 theorem third_nonneg : (0 : ℝ) ≤ 1 / 3 := by norm_num
 
+/-- The steady rate. -/
+theorem rate_half : norton (1 / 3) 1 (3 / 2) = 1 / 2 := by norm_num [norton_one]
+
 /-- `S1` for `shedding`. -/
 theorem bounds_apply {T : ℝ} (hT : 0 ≤ T) :
     ∀ t ∈ Icc 0 T, 3 / 2 ≤ 3 / 2 + 1 / 2 * Real.exp (-(2 / 3 * t)) ∧
@@ -229,6 +233,35 @@ theorem integrals_apply {T : ℝ} (hT : 0 ≤ T) :
   have hs : ((3 : ℝ) / 2) ^ 2 = 9 / 4 := by norm_num
   simpa only [hs] using h
 
+/-- `S10` for `shedding`: the creep strain of either bar from its stress. -/
+theorem creep_applies {T : ℝ} (hT : 0 ≤ T) :
+    T / 2 - 3 / 4 * (1 - Real.exp (-(2 / 3 * T))) =
+        ∫ t in (0 : ℝ)..T, norton 1 1 (1 / 2 - 1 / 2 * Real.exp (-(2 / 3 * t))) ∧
+      T / 2 + 1 / 4 * (1 - Real.exp (-(2 / 3 * T))) =
+        ∫ t in (0 : ℝ)..T, norton (1 / 3) 1 (3 / 2 + 1 / 2 * Real.exp (-(2 / 3 * t))) :=
+  twoBar_creep_eq_integral one_pos one_pos half_pos half_pos hT (linear_mono zero_le_one)
+    (linear_mono third_nonneg) (shedding T)
+
+/-- `S4a` for `shedding`. -/
+theorem creep_bounds_apply {T : ℝ} (hT : 0 ≤ T) :
+    1 / 2 * T ≤ T / 2 + 1 / 4 * (1 - Real.exp (-(2 / 3 * T))) ∧
+      T / 2 + 1 / 4 * (1 - Real.exp (-(2 / 3 * T))) ≤
+        ∫ t in (0 : ℝ)..T, norton (1 / 3) 1 (3 / 2 + 1 / 2 * Real.exp (-(1 / 6 * t))) := by
+  have h := twoBar_creep_le_floorDwell one_pos one_pos half_pos half_pos hT
+    (linear_mono zero_le_one) (linear_mono third_nonneg) steady
+    (by rw [start_shedding]; norm_num) (shedding T) (single_shedding T)
+  rwa [rate_half] at h
+
+/-- `S9a` for `gaining`. -/
+theorem creep_bounds_gaining_apply {T : ℝ} (hT : 0 ≤ T) :
+    ∫ t in (0 : ℝ)..T, norton (1 / 3) 1 (3 / 2 - 1 / 2 * Real.exp (-(1 / 6 * t))) ≤
+        T / 2 - 1 / 4 * (1 - Real.exp (-(2 / 3 * T))) ∧
+      T / 2 - 1 / 4 * (1 - Real.exp (-(2 / 3 * T))) ≤ 1 / 2 * T := by
+  have h := floorDwell_le_twoBar_creep one_pos one_pos half_pos half_pos hT
+    (linear_mono zero_le_one) (linear_mono third_nonneg) steady
+    (by rw [start_gaining]; norm_num) (gaining T) (single_gaining T)
+  rwa [rate_half] at h
+
 /-- `S8` for `gaining`. -/
 theorem lower_applies {T : ℝ} (hT : 0 ≤ T) : ∀ t ∈ Icc 0 T,
     3 / 2 - 1 / 2 * Real.exp (-(1 / 6 * t)) ≤ 3 / 2 - 1 / 2 * Real.exp (-(2 / 3 * t)) ∧
@@ -292,6 +325,35 @@ theorem constant_gaining_applies :
     (by norm_num : (0 : ℝ) < 1 / 3) one_pos one_pos
     (by rw [steady_eq, start_gaining]; norm_num) gaining
   rwa [steady_eq, constant_eq] at h
+
+/-- **Two bars with matching ratios**: bar 2 is twice as stiff as bar 1 and creeps half as fast.
+Under the mean stress 3/2 both creep at the rate 1 from the start. -/
+theorem matched (T : ℝ) : IsTwoBar 1 2 (1 / 2) (1 / 2) (norton 1 1) (norton (1 / 2) 1) (3 / 2) 0 T
+    (fun _ => 1) (fun _ => 2) (fun t => t) (fun t => t) := by
+  have hc : ∀ {A s : ℝ}, A * s = 1 → ∀ t : ℝ, HasDerivAt (fun t => t) (norton A 1 s) t :=
+    fun h t => by
+      rw [norton_one, h]
+      exact hasDerivAt_id' t
+  exact
+    { equil := fun t _ => by norm_num
+      compat := fun t _ => by ring
+      init₁ := rfl
+      init₂ := rfl
+      cont₁ := continuousOn_id
+      cont₂ := continuousOn_id
+      creep₁ := fun t _ => (hc (by norm_num) t).hasDerivWithinAt
+      creep₂ := fun t _ => (hc (by norm_num) t).hasDerivWithinAt }
+
+/-- `N3a` for `matched`: the stresses 1 and 2 are those of the steady state at every instant. -/
+theorem matched_applies (T : ℝ) : ∀ t ∈ Icc 0 T,
+    1 = partnerStress (1 / 2) (1 / 2) (3 / 2) (nortonSteady (1 / 2) (1 / 2) 1 (1 / 2) 1 (3 / 2)) ∧
+      2 = nortonSteady (1 / 2) (1 / 2) 1 (1 / 2) 1 (3 / 2) :=
+  twoBar_norton_matched one_pos two_pos half_pos half_pos one_pos half_pos one_pos (by norm_num)
+    (by norm_num) (matched T)
+
+/-- `L1b`: a layer of half the area and three times the strength lowers the rate. -/
+theorem reduction_above_one : 1 < (1 / 2 + 1 / 2 * 3 : ℝ) ^ (2 : ℝ) :=
+  (one_lt_reduction_iff half_pos half_pos (by norm_num) (by norm_num) two_pos).2 (by norm_num)
 
 /-- `R0`: two decays compared through their rates. -/
 theorem comparison_applies {T : ℝ} :
@@ -375,6 +437,28 @@ theorem many_stress_applies (T : ℝ) : ∀ t ∈ Icc 0 T,
   bars_stress_bounds (pos_two one_pos one_pos) (pos_two half_pos half_pos) laws_mono
     steady_load steady_rate spread_lo spread_hi (many T) 1
 
+/-- `M7` for `shedding`: bar 2 is cut into two slices of a quarter of the area each. -/
+theorem slices_apply (T : ℝ) :
+    ∃ ε σ c, IsBars (fun j => ![1, 1] (![0, 1, 1] j)) ![1 / 2, 1 / 4, 1 / 4]
+      (fun j => ![norton 1 1, norton (1 / 3) 1] (![0, 1, 1] j)) 1 (fun j => ![0, -2] (![0, 1, 1] j))
+      T ε σ c ∧
+      ∀ j : Fin 3, overStrain (fun j => ![1, 1] (![0, 1, 1] j))
+        (fun j => ![1 / 2, 3 / 2] (![0, 1, 1] j)) σ j = ![-1 / 2, 1 / 2, 1 / 2] j := by
+  obtain ⟨h1, -, h2⟩ := (many T).slices steady_load ![0, 1, 1] (ψ := ![1 / 2, 1 / 4, 1 / 4])
+    (by
+      simp only [Fin.forall_fin_two, Finset.sum_filter, Fin.sum_univ_three]
+      norm_num)
+  refine ⟨_, _, _, h1, fun j => (h2 j).trans ((spread _).trans ?_)⟩
+  revert j
+  simp [Fin.forall_fin_succ]
+
+/-- `M8`: of two halves with the weights 1 and 2, the second carries 4/3, at most 2. -/
+theorem shared_applies : 1 * 2 / (1 / 2 * 1 + 1 / 2 * 2) ≤ 1 * 2 / (1 : ℝ) := by
+  have h := shared_stress_le (φ := ![1 / 2, 1 / 2]) (w := ![1, 2]) (P := 1)
+    (pos_two half_pos half_pos) (by norm_num [Fin.sum_univ_two]) one_pos
+    (by norm_num [Fin.forall_fin_two]) zero_le_one 1
+  simpa only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] using h
+
 /-- `U1` for `shedding`: the energy of the difference is `exp(−4t/3)/8`. -/
 theorem energy_applies (T : ℝ) :
     AntitoneOn (fun t => Real.exp (-(2 / 3 * t)) ^ 2 / 8) (Icc 0 T) := by
@@ -390,6 +474,23 @@ theorem energy_stress_applies (T : ℝ) : ∀ t ∈ Icc 0 T,
   refine (bars_stress_le_energy (pos_two one_pos one_pos) (pos_two half_pos half_pos) laws_mono
     steady_load steady_rate (many T) 1 t ht).trans (Real.sqrt_le_sqrt ?_)
   simp only [spread, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
+  norm_num
+
+/-- `U2a` for `shedding`: the bound is `√2` times the start difference 1/2. -/
+theorem energy_bound_applies :
+    √(2 * 1 * (1 / 2 * 1 * (-1 / 2) ^ 2 / 2 + 1 / 2 * 1 * (1 / 2) ^ 2 / 2) / (1 / 2)) =
+      √2 * (1 * |(1 / 2 : ℝ)|) := by
+  have h := energy_bound_twoBar (q₁ := -1 / 2) (q₂ := 1 / 2) one_pos one_pos half_pos half_pos
+    (by norm_num)
+  rwa [followUp_two] at h
+
+/-- `U2b` for bar 2 of `shedding`: its stress stays within the start difference 1/2. -/
+theorem energy_bound_start_applies (T : ℝ) : ∀ t ∈ Icc 0 T,
+    |3 / 2 + 1 / 2 * Real.exp (-(2 / 3 * t)) - 3 / 2| ≤ 1 / 2 := by
+  intro t ht
+  refine (energy_bound_twoBar_start (s₁ := 1 / 2) (s₂ := 3 / 2) (r := 1 / 2) one_pos one_pos
+    half_pos half_pos (laws_mono 0) (laws_mono 1) (by norm_num) (by norm_num [norton])
+    (by norm_num [norton]) (shedding T) t ht).trans (le_of_eq ?_)
   norm_num
 
 /-- `U3` for `gaining`: both bars start at the elastic strain 1. -/

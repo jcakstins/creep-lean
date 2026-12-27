@@ -8,9 +8,9 @@ public import Part2.Bars
 
 The energy theorem of Boyle and Spence says that the elastic energy of the difference between the
 stresses and the steady state never rises. For bars in parallel it is proved here (`U1`), with
-what the paper takes from it: a bound on the stress of one slice (`U2`), the energy difference
-after elastic loading (`U3`) and the comparison of its two bounds with those of Part M (`U4`,
-`U5`). `M5` and `M6` tie the two-bar statements to those for many bars.
+what the paper takes from it: a bound on the stress of one slice (`U2` to `U2b`), the energy
+difference after elastic loading (`U3`) and the comparison of its two bounds with those of Part M
+(`U4`, `U5`). `M5` and `M6` tie the two-bar statements to those for many bars.
 
 Status: every statement here is **proved** (no `sorry`).
 -/
@@ -171,7 +171,9 @@ theorem differenceEnergy_start (hE : ∀ i, 0 < E i) :
 
 /-- **U2 (what the energy says about one bar).** Under the conditions of `U1` the stress of bar
 `i` stays within `√(2·Eᵢ·U₀/φᵢ)` of its steady-state stress, with the start energy
-`U₀ = Σ φⱼ·Eⱼ·qⱼ²/2`. This bound grows without limit as the share of the bar tends to zero. -/
+`U₀ = Σ φⱼ·Eⱼ·qⱼ²/2`. For a given `U₀` the bound grows as `φᵢ^(−1/2)` when the share of the bar
+tends to zero, as for one slice of a layer that is cut ever finer. `U2a` gives it for a layer of one
+bar, where `U₀` tends to zero with the share if the over-strain of the layer stays bounded. -/
 theorem bars_stress_le_energy [Nonempty ι] (hE : ∀ i, 0 < E i) (hφ : ∀ i, 0 < φ i)
     (hf : ∀ i, Monotone (f i)) (hs : ∑ i, φ i * s i = P) (hr : ∀ i, f i (s i) = r)
     (h : IsBars E φ f P m T ε σ c) :
@@ -215,6 +217,57 @@ theorem elastic_energy_difference {e : ℝ} (hE : ∀ i, 0 < E i) (h0 : ∀ i, �
   rw [Finset.sum_sub_distrib, hz', sub_zero]
 
 end
+
+/-- **U2a (the bound of `U2` for a layer of one bar).** For two bars whose start and steady-state
+stresses carry one load, `φ₁E₁q₁ + φ₂E₂q₂ = 0`, the bound of `U2` for bar 2 is `√Z·E₂·|q₂|`: its
+stress difference at the start times the square root of the follow-up factor. -/
+theorem energy_bound_twoBar {E₁ E₂ φ₁ φ₂ q₁ q₂ : ℝ} (hE₁ : 0 < E₁) (hE₂ : 0 < E₂)
+    (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hq : φ₁ * E₁ * q₁ + φ₂ * E₂ * q₂ = 0) :
+    √(2 * E₂ * (φ₁ * E₁ * q₁ ^ 2 / 2 + φ₂ * E₂ * q₂ ^ 2 / 2) / φ₂) =
+      √(followUp E₁ E₂ φ₁ φ₂) * (E₂ * |q₂|) := by
+  have hq₁ : q₁ = -(φ₂ * E₂ / (φ₁ * E₁)) * q₂ := by
+    field_simp
+    linarith
+  have h1 : 2 * E₂ * (φ₁ * E₁ * q₁ ^ 2 / 2 + φ₂ * E₂ * q₂ ^ 2 / 2) / φ₂ =
+      followUp E₁ E₂ φ₁ φ₂ * (E₂ * q₂) ^ 2 := by
+    rw [hq₁]
+    unfold followUp
+    field_simp
+    ring
+  rw [h1, Real.sqrt_mul (followUp_pos hE₁ hE₂ hφ₁ hφ₂).le, Real.sqrt_sq_eq_abs, abs_mul,
+    abs_of_pos hE₂]
+
+/-- **U2b (both terms of the energy, for a layer of one bar).** For two bars under a fixed load with
+creep laws that are non-decreasing in stress and a steady state `s₁`, `s₂`, the energy of `U1` keeps
+the stress of bar 2 within its start difference `|σ₂(0) − s₂| = E₂·|q₂|` of the steady state. `U2a`
+keeps one of the two terms and is wider by the factor `√Z`. -/
+theorem energy_bound_twoBar_start {E₁ E₂ φ₁ φ₂ P m T s₁ s₂ r : ℝ} {f₁ f₂ σ₁ σ₂ c₁ c₂ : ℝ → ℝ}
+    (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hf₁ : Monotone f₁)
+    (hf₂ : Monotone f₂) (hs : φ₁ * s₁ + φ₂ * s₂ = P) (hr₁ : f₁ s₁ = r) (hr₂ : f₂ s₂ = r)
+    (h : IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂) :
+    ∀ t ∈ Icc 0 T, |σ₂ t - s₂| ≤ |σ₂ 0 - s₂| := by
+  intro t ht
+  have h0 : (0 : ℝ) ∈ Icc 0 T := ⟨le_rfl, ht.1.trans ht.2⟩
+  have h1 := bars_energy_antitone (s := ![s₁, s₂]) (r := r) (by simp [Fin.forall_fin_two, hE₁, hE₂])
+    (by simp [Fin.forall_fin_two, hφ₁, hφ₂]) (by simp [Fin.forall_fin_two, hf₁, hf₂])
+    (by simpa [Fin.sum_univ_two] using hs) (by simp [Fin.forall_fin_two, hr₁, hr₂]) h.isBars h0 ht
+    ht.1
+  -- the shared load gives the stress of bar 1, so the energy is one square
+  have key : ∀ u ∈ Icc 0 T, φ₁ * (σ₁ u - s₁) ^ 2 / (2 * E₁) + φ₂ * (σ₂ u - s₂) ^ 2 / (2 * E₂) =
+      φ₂ * followUp E₁ E₂ φ₁ φ₂ / (2 * E₂) * (σ₂ u - s₂) ^ 2 := by
+    intro u hu
+    have h2 : σ₁ u - s₁ = -(φ₂ / φ₁) * (σ₂ u - s₂) := by
+      have := h.equil u hu
+      field_simp
+      linarith
+    rw [h2]
+    unfold followUp
+    field_simp
+    ring
+  simp only [differenceEnergy, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at h1
+  rw [key t ht, key 0 h0] at h1
+  have hZ := followUp_pos hE₁ hE₂ hφ₁ hφ₂
+  exact sq_le_sq.mp (le_of_mul_le_mul_left h1 (by positivity))
 
 /-- **U4 (which bound is tighter: the layer sheds).** Two bars after elastic loading: start
 stress of the layer `s₀ = E₂·P/(φ₁E₁ + φ₂E₂)`, steady-state stress `s < s₀`, over-strains `q₂ > 0`

@@ -83,7 +83,7 @@ def plastic(results: dict):
                 "Creep strength ratio": sig(row["strength_ratio"]),
                 "Layer stress, start (MPa)": f"{row['start_stresses'][1]:.0f}",
                 "Layer stress, steady (MPa)": f"{row['steady_stresses'][1]:.0f}",
-                "Layer over-strain (%)": f"{100 * row['layer_over_strain']:.2f}".replace(
+                "Allowance with its sign (%)": f"{100 * row['layer_over_strain']:.2f}".replace(
                     "-", "\u2212"
                 ),
                 "Thin-layer estimate (%)": f"{100 * row['thin_layer_estimate']:.2f}".replace(
@@ -96,8 +96,8 @@ def plastic(results: dict):
     return _table(
         rows,
         f"Plastic loading of the {100 * share:.1f} % layer to {load:.0f} MPa, from the solver. "
-        "The over-strain is the redistribution allowance with its sign: positive when the layer "
-        "starts above its steady-state stress and sheds. The thin-layer estimate is "
+        "The allowance has the sign of @eq:thin: positive when the layer starts above its "
+        "steady-state stress and sheds. The thin-layer estimate is "
         "@eq:thin. The last column "
         f"is the time for the layer's creep strain to reach {cracking}, as a ratio to the "
         "steady-state estimate.",
@@ -165,12 +165,16 @@ def prior(n: Numbered):
         ),
         (
             "Norm",
-            "Energy, a weighted mean square over the body. For one slice of share $phi_i$ "
-            f"it gives a stress bound that grows as $phi_i^(-1\\/2)$ ({n.name('energy')})",
-            "Maximum over the bars; the constant does not depend on the shares",
+            "Energy, a weighted mean square over the body. For one slice of share $phi_i$ it "
+            "gives a stress bound that grows as $phi_i^(-1\\/2)$ when a layer is cut into ever "
+            f"thinner slices ({n.name('energy')}). For a layer of one bar on a bulk it gives "
+            "$E_2 abs(q_2)$",
+            "Maximum over the bars. No factor $1 \\/ phi_i$ appears: the constant stays the same "
+            "when a bar is cut into thinner slices, and it is $Z E_2 abs(q_2)$ for the stress "
+            "of a layer of one bar",
         ),
         (
-            "Extra total strain, Norton creep, elastic start",
+            "Extra total strain, Norton creep, elastic start, tensile load",
             "$Delta epsilon(t) >= 0$ at every instant; in the limit "
             "$S <= Delta epsilon <= (n + 2) S$",
             '$-q_"max" <= Delta epsilon(t) <= -q_"min"$ at every instant',

@@ -11,7 +11,7 @@ from paperkit import (
 
 TITLE = "Stress redistribution in two-material creep"
 SUBTITLE = "Machine-checked bounds on the transient, for two and many bars in parallel"
-DATE = "22 December 2026"
+DATE = "27 December 2026"
 
 AUTHORS = "**Janis Cakstins**"
 STATUS = (
@@ -28,21 +28,20 @@ def section(paper: Context) -> list:
         opening.notice(),
         "---",
         text(
-            "**Abstract.** Bars in parallel that share a load and one strain, each with its",
-            "own modulus and creep law, are the simplest model of a carburised layer on its",
-            "substrate, or of a graded layer cut into slices. This paper bounds the transient",
-            "before their steady state under a constant load. At every instant the creep",
-            "strain of each bar is within one elastic follow-up strain of the steady-state",
-            "line: the spread of the elastic over-strains at the start. This holds for any",
-            "creep law that does not decrease with stress, any starting stress and any number",
-            "of bars. The single-point relaxation equation with primary load bounds the stress",
-            "of the bar that sheds load from above and that of the bar that gains load from",
+            "**Abstract.** Bars in parallel that share a load and one strain, each with its own",
+            "modulus and creep law, are the simplest model of a carburised layer on its substrate,",
+            "or of a graded layer cut into slices. This paper bounds the transient before their",
+            "steady state under a constant load. At every instant the creep strain of each bar is",
+            "within one elastic follow-up strain of the steady-state line: the spread of the",
+            "elastic over-strains at the start. This holds for any creep law that does not",
+            "decrease with stress, any starting stress and any number of bars, if they have a",
+            "steady state. The single-point relaxation equation with primary load bounds the",
+            "stress of the bar that sheds load from above and that of the bar that gains load from",
             "below. The same holds for the damage if its rate does not fall with stress. Both",
-            "results are proved in",
-            "Lean, by ordering the stresses bar by bar and not by the classical energy",
-            "theorems, whose bounds are compared here and are the tighter ones in some cases.",
-            "Neither was found in the sources read; R5, R6 and several classical papers were",
-            "not read, so both may already be known.",
+            "results are proved in Lean, by ordering the stresses bar by bar and not by the",
+            "classical energy theorems, whose bounds are compared here and are the tighter ones in",
+            "some cases. Neither was found in the sources read; R5, R6 and several classical",
+            "papers were not read, so both may already be known.",
         ),
         text(
             "**Keywords:** creep; stress redistribution; elastic follow-up; two-bar model;",

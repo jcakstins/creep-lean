@@ -37,8 +37,9 @@ def section(paper: Context) -> list:
             f"the spread of the elastic over-strains at the start. The total strain and "
             f"every stress are bounded by the same spread. The bound holds for any creep "
             f"law that does not decrease with stress, any starting stress (elastic, plastic "
-            f"or with a residual mismatch) and any number of bars, in the maximum norm, with "
-            f"a constant that does not depend on the size of a slice "
+            f"or with a residual mismatch) and any number of bars, if they have a steady "
+            f"state. It is in the maximum norm, and no factor of one over the share of a slice "
+            f"appears in it: the constant stays the same when a bar is cut into thinner slices "
             f"({n.name('strain-bound')} and {n.name('many-bars')}; proved in Lean). The proof "
             f"orders the stresses bar by bar with a comparison argument. It is not the "
             f"energy argument of the classical theorems.",
@@ -48,21 +49,21 @@ def section(paper: Context) -> list:
             f"although its partner creeps, and its damage too if the damage rate does not "
             f"fall with stress. For the bar that gains load the same equation is a bound "
             f"from below ({n.name('upper-bound')}; proved in Lean).",
-            f"*Two bars read as elastic follow-up.* Either bar relaxes with the follow-up "
-            f"factor $Z = 1 + phi_2 E_2 \\/ (phi_1 E_1)$ of a bar beside an elastic partner, "
-            f"although the partner creeps, and for Norton creep the time constant of the "
-            f"redistribution has a closed form ({n.name('reduction')} and "
-            f"{n.name('norton')}; proved in Lean). Both are simple.",
+            "*Two bars read as elastic follow-up.* Each bar relaxes with the follow-up factor of "
+            "a bar beside an elastic partner, $1 + phi_2 E_2 \\/ (phi_1 E_1)$ for bar 2 and $1 + "
+            "phi_1 E_1 \\/ (phi_2 E_2)$ for bar 1, although the partner creeps, and for Norton "
+            "creep the time constant of the redistribution has a closed form "
+            f"({n.name('reduction')} and {n.name('norton')}; proved in Lean). Both are simple.",
         ),
         text("**What is already known.**"),
         bullets(
             "*The steady state.* For Norton creep with one exponent, two bars of different "
-            "materials creep at one rate and the more creep-resistant bar carries the "
-            "higher stress [@hyde1996]; bars at different temperatures are the same problem "
-            "[@boylespence1983, Section 3.2]. Hyde, Yehia and Sun also give the two-material "
-            "beam and "
-            "thick cylinder in closed form; the author's thesis applied the two-bar solution "
-            "to the carburised layer and added graded bars and cylinders [@cakstins2020].",
+            "materials creep at one rate in the steady state and the more creep-resistant bar "
+            "carries the higher stress [@hyde1996]; bars at different temperatures are the same "
+            "problem [@boylespence1983, Section 3.2]. Hyde, Yehia and Sun also give the "
+            "two-material beam and thick cylinder in closed form; the author's thesis applied the "
+            "two-bar solution to the carburised layer and added graded bars and cylinders "
+            "[@cakstins2020].",
             "*The transient as one equation.* The equations of a two-bar structure reduce "
             "to one relaxation equation [@boylespence1983, Section 7.1], and the follow-up "
             "factor of a member beside an elastic one is classical "

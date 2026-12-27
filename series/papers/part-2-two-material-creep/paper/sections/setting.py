@@ -21,7 +21,9 @@ def section(paper: Context) -> list:
             "$phi_i$ of the cross-section, stress $sigma_i$, creep law $f_i$ (creep strain",
             "rate as a function of stress) and creep strain $c_i$ accumulated in the dwell.",
             "In the application bar 1 is the bulk and bar 2 the layer. The bars carry the mean",
-            "stress $P$ between them and have one total strain:",
+            "stress $P$ between them and have one total strain. The moduli and the shares are",
+            "positive. The shares of a whole section add up to 1, and the statements that need",
+            "this say so:",
         ),
         tb.figure(schematic.two_bars(KIT), caption=schematic.TWO_BARS, label="fig:model"),
         tb.equation(
@@ -31,11 +33,15 @@ def section(paper: Context) -> list:
             label="eq:model",
         ),
         text(
-            "$D^+$ is the right derivative. The *mismatch strain* $m$ is zero after elastic",
+            "$D^+$ is the right derivative, and the creep strains are continuous in time: a creep",
+            "strain that jumps is not a solution. The *mismatch strain* $m$ is zero after elastic",
             "loading; plastic strain on loading, a difference in thermal expansion and a",
             "residual stress all enter through it, so the results hold for any start of the",
             "dwell. The creep laws are assumed non-decreasing in stress and nothing more,",
-            "unless a result says otherwise. A *steady-state stress* $sigma_2^*$ is one at",
+            "unless a result says otherwise. *Norton's law* is one of them. It is taken as odd",
+            "in stress: the rate is $A sigma^n$ for $sigma >= 0$ and $-A abs(sigma)^n$ for",
+            "$sigma < 0$, with $A > 0$ and $n > 0$, so that a bar in compression creeps as fast",
+            "as one in tension, the other way. A *steady-state stress* $sigma_2^*$ is one at",
             "which both bars creep at one rate, $dot(epsilon)^* = f_2 (sigma_2^*) = f_1",
             "(sigma_1^*)$ with $sigma_1^* = (P - phi_2 sigma_2^*) \\/ phi_1$.",
         ),
@@ -49,6 +55,7 @@ def section(paper: Context) -> list:
             label="eq:bars",
         ),
         text(
+            "The creep strains are again continuous in time.",
             "Steady-state stresses $sigma_i^*$ share the load, and at them every bar creeps at",
             "one rate $dot(epsilon)^*$. The *elastic over-strain* of bar $i$ at the start is",
             "$q_i = (sigma_i (0) - sigma_i^*) \\/ E_i$.",
@@ -89,11 +96,12 @@ def section(paper: Context) -> list:
         ),
         n.statement(
             "one-way",
-            """Let $sigma_2 (0) >= sigma_2^*$. Then $sigma_2$ never increases and stays in
-            $[sigma_2^*, sigma_2 (0)]$, while $sigma_1$ never decreases and never exceeds
-            $sigma_1^*$. If the dwell has no end and $f_2$ is strictly increasing,
-            $sigma_2 (t) -> sigma_2^*$. If $sigma_2 (0) < sigma_2^*$ the same holds with the
-            labels of the bars exchanged.""",
+            """Let $sigma_2^*$ be a steady-state stress and $sigma_2 (0) >= sigma_2^*$. Then
+            $sigma_2$ never increases and stays in $[sigma_2^*, sigma_2 (0)]$, while $sigma_1$
+            never decreases and never exceeds $sigma_1^*$. If the dwell has no end and $f_2$ is
+            strictly increasing, $sigma_2 (t) -> sigma_2^*$. If $sigma_2 (0) < sigma_2^*$ all
+            this holds with the labels of the bars exchanged, also in the condition on
+            $f_2$.""",
         ),
         text(
             "One bar *sheds* stress, the other *gains* it, and neither overshoots. For two",

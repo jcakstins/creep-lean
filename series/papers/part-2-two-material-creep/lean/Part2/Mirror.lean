@@ -134,6 +134,19 @@ theorem twoBar_integral_bounds_gaining {g σR : ℝ → ℝ} (hE₁ : 0 < E₁) 
   simp only [neg_neg, intervalIntegral.integral_neg] at key
   constructor <;> linarith [key.1, key.2]
 
+/-- **S9a (creep strain of the bar that gains stress).** Under the conditions of `S8` the creep
+strain of bar 2 lies between that of the single point and that of the steady state:
+
+    ∫₀ᵀ f₂(σR) dt ≤ c₂(T) ≤ f₂(s*)·T. -/
+theorem floorDwell_le_twoBar_creep {σR : ℝ → ℝ} (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁)
+    (hφ₂ : 0 < φ₂) (hT : 0 ≤ T) (hf₁ : Monotone f₁) (hf₂ : Monotone f₂)
+    (hss : redistLaw φ₁ φ₂ f₁ f₂ P sstar = 0) (hstart : startStress E₁ E₂ φ₁ φ₂ P m ≤ sstar)
+    (h : IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂)
+    (hR : IsFloorDwell E₂ (followUp E₁ E₂ φ₁ φ₂) f₂ sstar (startStress E₁ E₂ φ₁ φ₂ P m) T σR) :
+    ∫ t in (0 : ℝ)..T, f₂ (σR t) ≤ c₂ T ∧ c₂ T ≤ f₂ sstar * T := by
+  rw [(twoBar_creep_eq_integral hE₁ hE₂ hφ₁ hφ₂ hT hf₁ hf₂ h).2]
+  exact twoBar_integral_bounds_gaining hE₁ hE₂ hφ₁ hφ₂ hT hf₁ hf₂ hss hstart (hf₂.monotoneOn _) h hR
+
 /-- **S2c (the time to a creep strain, for the bar that gains stress).** Let bar 2 start at or
 below its steady-state stress and reach the creep strain `e > 0` at the instant `t`. The
 steady-state calculation gives the time `e/ε̇*`. The true time is not shorter, and it is at most

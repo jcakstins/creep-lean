@@ -141,6 +141,11 @@ step(
     "two bars: S = phi_2 E_2 Z q_2^2 / (2 P)",
     is_zero(extra - phi[1] * E[1] * follow_up * q2**2 / (2 * P)),
 )
+start_energy = (phi[0] * E[0] * q1**2 + phi[1] * E[1] * q2**2) / 2  # U_0 = P S
+step(
+    "two bars: the stress bound of the energy, squared: 2 E_2 U_0 / phi_2 = Z (E_2 q_2)^2",
+    is_zero(2 * E[1] * start_energy / phi[1] - follow_up * (E[1] * q2) ** 2),
+)
 total = phi[0] * E[0] + phi[1] * E[1]
 step(
     "two bars: (n + 2) S + q_1 has the sign of q_2 ((n + 2) (phi_1 E_1 + phi_2 E_2) q_2 - 2 P)",
@@ -149,6 +154,21 @@ step(
         + q1
         - phi[1] * E[1] * q2 / (2 * P * phi[0] * E[0]) * ((n + 2) * total * q2 - 2 * P)
     ),
+)
+
+# 8. Norton creep after elastic loading, a layer of share x on a bulk of share 1 - x (U5a): the
+#    steady-state and the start stress of the layer stay bounded as x -> 0, and the factor of U5
+#    tends to zero.
+x, ratio = sp.symbols("x rho", positive=True)
+steady_layer = ratio * P / (1 - x + x * ratio)
+start_layer = E[1] * P / ((1 - x) * E[0] + x * E[1])
+thin_follow_up = follow_up.subs({phi[0]: 1 - x, phi[1]: x})
+factor = (n + 2) * x * thin_follow_up * (steady_layer - start_layer) / (2 * P)
+step(
+    "thin layer: s_2* -> rho P, s_2(0) -> E_2 P/E_1, (n + 2) phi_2 Z (s_2* - s_2(0))/(2 P) -> 0",
+    is_zero(sp.limit(steady_layer, x, 0) - ratio * P)
+    and is_zero(sp.limit(start_layer, x, 0) - E[1] * P / E[0])
+    and is_zero(sp.limit(factor, x, 0)),
 )
 
 print("all steps hold")

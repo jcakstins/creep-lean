@@ -78,13 +78,14 @@ def section(paper: Context) -> list:
         ),
         tb.equation(
             "sigma_1 (0) = P / (phi_1 + phi_2 tau), quad sigma_1^* = P / (phi_1 + phi_2 rho), "
-            "quad a^* approx P / E_2 (tau - rho)",
+            "quad a_2 approx P / E_2 (tau - rho)",
             label="eq:thin",
         ),
         text(
-            f"with the layer at $tau$ and $rho$ times these ({n.name('layer')}, Appendix A). The",
-            "last expression is the",
-            f"allowance of {n.name('strain-bound')} for a thin layer, with its sign: *the",
+            f"with the layer at $tau$ and $rho$ times these ({n.name('layer')}, Appendix A). Here",
+            "$a_2 = Z (sigma_2 (0) - sigma_2^*) \\/ E_2$ is the redistribution allowance of",
+            f"{n.name('strain-bound')} with a sign, positive if the layer is the bar that sheds,",
+            "and the last expression is its value for a thin layer: *the",
             "layer sheds stress if it is stronger in tension than in creep, relative to the",
             "bulk, and gains stress otherwise.* The published proof stresses put $tau$",
             f"between about {sig(low_tensile, 2)} and {sig(high_tensile, 2)}, and the reading",
@@ -113,8 +114,9 @@ def section(paper: Context) -> list:
             label="fig:redistribution",
         ),
         text(
-            "@fig:redistribution shows the largest transient that these values allow at",
-            f"{history['load']:.0f} MPa. The creep strains of the two bars leave the",
+            "@fig:redistribution shows the largest transient that these values allow for the layer",
+            f"of {100 * history['layer_share']:.1f} % at {history['load']:.0f} MPa. The",
+            "creep strains of the two bars leave the",
             "steady-state line in opposite directions and stay inside the allowance of",
             f"{_percent(history['allowance'])} %. The solution of @eq:single lies above the",
             f"two-bar stress, as {n.name('upper-bound')} requires, by no more than",
@@ -140,8 +142,8 @@ def section(paper: Context) -> list:
             "layer is read in practice from the secondary creep rate of carburised",
             "specimens, with the layer taken as uniform [@hughes2019], and the steady state",
             f"({n.name('norton')}, Appendix A) is the formula for that reading: a uniform",
-            "layer lowers the",
-            "creep rate of the specimen by $R = (phi_1 + phi_2 rho)^n$. The",
+            "layer lowers the steady",
+            "creep rate of the specimen by the factor $R = (phi_1 + phi_2 rho)^n$. The",
             f"{count(len(thick))} tests on the deeper layer, with rates lower than as received",
             f"by factors of {sig(min(reductions), 2)} to {sig(max(reductions), 2)}, then imply",
             f"$rho$ between {sig(min(implied), 2)} and {sig(max(implied), 2)}",
@@ -161,7 +163,7 @@ def section(paper: Context) -> list:
             f"{100 * internal:.0f} % of the section [@chevalier2018]. With that share the same "
             f"rates imply $rho$ "
             f"between {sig(min(deeper), 3)} and {sig(max(deeper), 3)}. The bounds of "
-            "@sec:results do not depend on this choice; the implied ratio does.",
+            "@sec:results hold for any choice; the implied ratio depends on it.",
             "*Ageing.* The reference rates are from specimens as received, not from "
             "specimens given the same thermal history without the gas. The authors of the "
             "tests cite a study that found no change in creep properties from that "

@@ -34,14 +34,14 @@ DECLARED = (
         "many-bars",
         "Theorem",
         "Many bars: everything within the spread of the start",
-        ("M1", "M2", "M3", "M5", "M6"),
+        ("M1", "M2", "M3", "M5", "M6", "M7"),
         standing="new",
     ),
     Result(
         "upper-bound",
         "Theorem",
         "The single-point equation with primary load is a bound",
-        ("S3", "S4", "S8", "S9"),
+        ("S3", "S4", "S10", "S4a", "S8", "S9", "S9a"),
         standing="new",
     ),
     Result("partner", "Proposition", "A partner that creeps faster", ("S5", "S5a", "S5b")),
@@ -49,7 +49,7 @@ DECLARED = (
         "norton",
         "Proposition",
         "Norton creep: steady state, matching condition, time constant",
-        ("N1", "N2", "N6", "M4", "M4a", "N3", "N7", "N8", "N8a", "N8b"),
+        ("N1", "N2", "N6", "M4", "M4a", "M8", "N3", "N3a", "N7", "N8", "N8a", "N8b"),
     ),
     Result(
         "displacement",
@@ -63,12 +63,12 @@ DECLARED = (
         "A uniform layer in place of a graded one",
         ("G1", "G5", "G2", "G3", "G4"),
     ),
-    Result("layer", "Proposition", "A layer on a bulk", ("L1", "L1a", "L2", "L2a", "L3")),
+    Result("layer", "Proposition", "A layer on a bulk", ("L1", "L1a", "L1b", "L2", "L2a", "L3")),
     Result(
         "energy",
         "Proposition",
         "The energy theorems, for bars in parallel",
-        ("U1", "U2", "U3", "U4", "U5", "U5a"),
+        ("U1", "U2", "U2a", "U2b", "U3", "U4", "U5", "U5a"),
     ),
 )
 

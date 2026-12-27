@@ -1,0 +1,122 @@
+# Who compared each numbered result with its Lean statements, and how. docs/verification.md says how
+# a review is done; tools/reviews.py explains the entries and checks them.
+
+[[review]]
+result = "comparison"
+verdict = "holds"
+tried = "4000 pairs of functions, each of 12 parabola pieces, in exact fractions: v is any function and u - v starts at or below zero, and a piece is thrown away if u - v is positive at an instant at which it rises. More than 1000 pieces touch zero exactly. By hand: T = 0, equal starts, and u = t^2/4 against v = 0, which breaks the condition as it should."
+compared = "Continuity on [a, b], right derivatives on [a, b), the start and the condition where u > v are the hypotheses of R0, one for one. Lean has any interval [a, b] and the print has [0, T]. A right derivative is a finite one in Lean, which is the usual reading."
+unchecked = "The paper prints no proof and refers to Part I, which was not read for it. Functions with infinitely many pieces. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "def0a5c0ffbd3440"
+
+[[review]]
+result = "reduction"
+verdict = "holds"
+tried = "1500 two-bar dwells with any moduli, shares, load, start and staircase creep laws, solved exactly from the total strain and not from the reduced equation; both relations hold on every piece without a tolerance."
+compared = "The first relation is R1 and the second is R2, whose dwell has the modulus E_2, the constant factor Z and the law h. The start stress in Lean is written with P and m, which is sigma_2(0) by the model at t = 0. Positive moduli and shares, and creep strains that are continuous, are hypotheses in Lean and are now printed in Section 2. The derivative relation holds up to and not at the end of the dwell, where there is no right derivative. Monotone laws are not needed. The introduction now gives each bar its own factor, which agrees with R2 and S7. The derivation in Appendix A is complete."
+unchecked = "What the cited books say about the reduction and the factor. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "ce76a7183ba67384"
+
+[[review]]
+result = "one-way"
+verdict = "holds"
+tried = "1500 exact two-bar dwells from either side of the steady state, with creep laws that jump, have flats and need not be zero at zero stress. For the dwell without end, 150 cases with powers, sinh laws and laws with flats, strictly increasing only for the bar that starts above its steady state: the difference always falls to 2 % of its start. Without the strict increase the test fails."
+compared = "The range and the direction of both stresses are S1, the limit is S6, and the exchange of the labels is S7, which moves the strict increase to f_1, as the print now says. The steady state is the condition that h is zero at sigma_2^*. Non-decreasing laws and continuous creep strains are printed in Section 2. The words before S6 now say what S6 proves. The printed proof was followed and is complete. The statement that one-way movement fails for three or more bars is true as 'can fail': 97 of 400 random three-bar dwells have a stress that turns."
+unchecked = "Result 1 of Boyle and Spence in their book. A limit closer than 2 % of the start. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "675f8d1d33f4ef48"
+
+[[review]]
+result = "strain-bound"
+verdict = "holds"
+tried = "1500 exact two-bar dwells with bar 2 at or above its steady-state stress: the four inequalities, the allowance, and more than 1000 instants at which a bar reaches a positive creep strain, also below the allowance and also for a gaining bar that starts in compression. No failure. With 95 % of the allowance the test fails. The 24 cases of Section 5 were solved again with a second program."
+compared = "eq:bound is S2, the allowance is S2a and the two times are S2b and S2c. S2c is written with the factor of the bar that gains, and gives the same allowance. The print asks for a positive steady rate, which Lean does not need. Both the proof and the derivation of the time ratio are complete. Section 5 now says that its figure shows the largest transient for the 7.7 % layer at 240 MPa, which agrees with results.json; the 1.9 % layer has a larger allowance."
+unchecked = "Equation (10) of the cited paper. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "0778ad9bab5da7f6"
+
+[[review]]
+result = "many-bars"
+verdict = "holds"
+tried = "600 exact dwells of one to six bars with staircase laws and 30 of two to eight bars with continuous laws: the bounds on each creep strain, on the total strain and on each stress. Each bar of the 600 was then cut into one to three slices of any share, the start was solved again from the load and the mismatch strains, and the largest and smallest over-strain and every creep strain stayed the same. No failure. The new sentences were tried with numbers: 200000 Norton sections with shares down to 1e-8 keep the printed limits on both stresses, and in 20000 pairs of bars, in fractions, this theorem gives Z E_2 |q_2| for the stress of bar 2 and the energy gives E_2 |q_2|, as Section 3.4 now says."
+compared = "eq:many is M1, the total strain is M2 and the stress is M3, with any lo and hi around the over-strains where the print has the smallest and the largest; the steady state is now printed as a condition. The slices are M7, which keeps the steady-state stresses of the bars; it matters only when there is more than one steady state. The two bars are M5 and M6. 'No factor 1/phi_i' is true of E_i (q_max - q_min); written as Z E_2 |q_2| the factor Z contains the share of the other bar. The printed proof covers the bounds; the reason for the slices is in the text after it. The README now has all conditions, also that the creep strains start at zero."
+unchecked = "The example with 12 rings in Section 5 was not solved again. The energy theorems in the cited book. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "e4bb64daab923e2d"
+
+[[review]]
+result = "upper-bound"
+verdict = "holds"
+tried = "1200 exact pairs of a two-bar dwell and the single point with the same law, from either side of the steady state. At every node, taken as the end of a dwell: the order of the stresses, the creep strain c_2 between the steady-state line and c_R in both directions, and both integrals of a rate g that has jumps and is monotone only between the steady-state stress and the start stress. The test fails with the bounds on c_2 exchanged, with c_R brought 5 % closer to the line, and with a rate that is not monotone."
+compared = "The stress is S3 and S8, the integrals are S4 and S9, and the creep strain is S4a and S9a, with S10 for c_2 as an integral; c_R is defined in the text as the integral that Lean has. Lean asks for g to be monotone on the closed interval, which is the plain reading of 'between'. The continuity of sigma_R and of the creep strains is now printed. 'Whatever the creep law of bar 1' means any non-decreasing law for which sigma_2^* is the steady-state stress. The proof now shows that sigma_R stays below the start and that c_2 is the integral of its rate; both steps are valid. The abstract, the introduction, the text after the proof and the README claim no more."
+unchecked = "What the cited paper says of its equation (8). The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "a91ccbb64f8078e7"
+
+[[review]]
+result = "partner"
+verdict = "holds"
+tried = "At least 60 pairs of structures for (i) and 60 for (iii), and 100 structures for (ii), integrated from the strain and load equations at 60 or more instants: any continuous non-decreasing laws with flat, steep and saturating parts and no fixed zero, any moduli and shares, loads and mismatch strains of either sign. The second partner has any rate on the other side of zero. No failure, and the draws do separate the two partners. A pair with a law that has a positive rate in compression breaks (iii) if 'as fast' is read as the size of the rate, so the printed inequality of the signed rates is needed."
+compared = "The two printed inequalities are hle in S5 and S5b, for s >= 0 and s <= 0 with zero included, and 'in tension' and 'in compression' are now printed as sigma_1 >= 0 and <= 0, as in Lean. Non-decreasing laws and positive moduli and shares are assumptions of Section 2. (ii) is S5a, for any steady-state stress. Lean does not ask that the law of the second partner is monotone, so it says slightly more. The derivation in Appendix A is complete; (iii) is the mirror image of (i)."
+unchecked = "Laws with jumps. That a solution exists, which the paper assumes. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "9bc5f083fe017aed"
+
+[[review]]
+result = "norton"
+verdict = "holds"
+tried = "300 sections of 1 to 6 bars (n from 0.3 to 15, strengths over a factor of 20, any tensile load) against a search for the common rate, each also with shares down to about 1e-9 for the new bound on the stress; 300 pairs after elastic loading, each repeated with equal ratios and integrated; 300 starts on either side of the steady state, some with a bar in compression, followed until -ln|u| is 1e6; 100 thin layers. No failure."
+compared = "All statements agree. The steady state is N1, N2, N6 and M4, 'the only one' is M4a with the unnumbered lemma that Norton's law is strictly increasing, the bound with the smallest strength is M8 with the strengths as weights, (ii) is N3 and N3a, and (iii) is N8a and N8b with phi_1 = 1 - phi_2. Tensile load, n > 0 and the odd law are printed. Appendix A now derives part (i), and the steps are right: one common rate gives stresses of one sign in proportion to the strengths, one rate only carries the load, and a mean of the strengths is not below the smallest. The derivation of (ii) and the proof of (iii) are complete."
+unchecked = "The equations cited from Hyde 1996 and from Boyle and Spence, and 'not found in the sources read'. Exponents below 0.3 or above 15. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "f02885298922bade"
+
+[[review]]
+result = "displacement"
+verdict = "holds"
+tried = "200 pairs of bars without load (n from 1.02 to 15, n_1 from -1 to 2, m_1 from -6 to 12, any coefficients, moduli and shares), integrated until 5 % of the start stress is left. The stress is compared with the printed closed form, the damage with a separate integral for the single point, and a second run has a larger A_1. No failure. A second test shows that the odd law is needed: for two equal bars with n = 2 the closed form gives 1/2 of the start stress, a metal that does not creep in compression 2/3, and the square of the stress no relaxation."
+compared = "The closed form is Part1.nortonRelax in N4, the damage is dwellDamage with the ductility smde in N5, and the last sentence is N9; signs, exponents and factors agree. The odd law, C > 0, the closed form and the definition of the damage are now printed. Not printed and harmless: the dwell is longer than zero for 'falls'. Lean also allows A_1 = 0, the case that Appendix C computes. Part I prints the closed form that is cited. The proof is complete, with the use of the comparison principle for 'no other solution'."
+unchecked = "Exponents above 15 or below 1.02. The stored numbers of Appendix C, beyond reading them. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "b6e217c586e22a69"
+
+[[review]]
+result = "uniform-equivalent"
+verdict = "holds"
+tried = "400 sections of 1 to 8 slices beside 0 to 3 other bars (n from 0.2 to 15, any tensile load), with the steady states from a search for the common rate: the creep rate, the stress of the other bars, the load and the slice stresses are compared with those of the uniform layer, and the two other averages are checked as strengths and as creep rates, the second for n >= 1. No failure; the second inequality does fail below n = 1. A second test shows that 'in the steady state' is needed: at t = 0.1 the bulk carries more than 1.03 beside two slices and less than 0.99 beside the uniform layer."
+compared = "The unchanged rate, stresses and load are G5 with G1, the slice stress is G2, and the two inequalities are G3 for n > 0 and G4 for n >= 1, as printed. The steady state is now printed. That the stresses in G5 are the steady state, and the only one, is M4 and M4a. The two uses of Jensen's inequality in Appendix A are right, and the paragraph after the statement and Appendix C claim no more."
+unchecked = "The substitution that the text ascribes to the thesis, to Boyle and Spence and to Hyde 1996. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "8d1be363bdd6dc6f"
+
+[[review]]
+result = "layer"
+verdict = "holds"
+tried = "400 pairs for (i) with shares that add up to 1 (n from 0.3 to 15, strength ratios from 0.05 to 20), the steady rate from a search: the factor R, its inverse for rho, and R > 1 only for rho > 1. 400 pairs for (ii) with any shares, any rho > 0 and tau from -5 to 5 within the printed condition: the stresses, the allowance, its sign and its limit for a share of 1e-5 and 1e-8. No failure. A second test shows that the tensile load is needed: for a load of -1, tau = 2 and rho = 1 the allowance is -2/3."
+compared = "(i) is L1, L1a and L1b, in the steady state and with shares that add up to 1 as now printed; L1 holds for any shares if P is read as the stress of bar 1 alone. (ii) is L2, L2a with P > 0 and rho > 0, and L3 with the shares 1 - x and x. L2a states when the allowance is positive; that it is negative for tau < rho and zero for tau = rho follows from the printed formula. The signed allowance a_2 has a symbol of its own, and for a layer that gains stress its size is the allowance a* of the other bar. The derivations are complete. The sentences of Section 5 and the caption of the table of cases agree; 'gains stress otherwise' passes over tau = rho, where nothing moves."
+unchecked = "The published values of tau and rho and the numbers computed from them. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "bf5e9ad77e9b0c85"
+
+[[review]]
+result = "energy"
+verdict = "holds"
+tried = "60 histories of 2 to 6 bars with any continuous non-decreasing laws and any start for (i) and (ii), each also with one bar cut into 100 slices: U_0 stays the same and the bound of a slice is 10 times as high. For two bars one term gives sqrt(Z) E_2 |q_2|, the energy is phi_2 Z (sigma_2 - sigma_2*)^2 / (2 E_2) at every instant, and the stress stays within E_2 |q_2|. 300 sections with a load of either sign for (iii), and 600 pairs of Norton bars for (iv) and (v), each also with a layer share of 1e-7. No failure. Two more tests show that the tensile load is needed in (iv), and Norton creep in the limit of (v): beside a layer whose rate stops rising the factor stays at (n + 2)/4."
+compared = "The numbered statement agrees with Lean: (i) is U1, (ii) is U2, U2a and U2b, (iii) is U3 with S written out, (iv) is U4 with P > 0 and n > 0, (v) is U5 and U5a with the shares 1 - x and x. The derivations in Appendix A are complete. The form for two bars, phi_2 Z (sigma_2 - sigma_2*)^2 / (2 E_2), holds from any start; its one term for the layer gives sqrt(Z) E_2 |q_2|, as U2a, and both terms give E_2 |q_2|, the bound of the one-way movement, as Section 3.4 and the table of prior work now say. The statement now prints this second bound, and it is U2b: positive moduli and shares and non-decreasing laws as in Section 2, a steady state that carries the load at one common rate, any mismatch strain and so any start, a load of either sign, shares that need not add up to 1, and every instant of the dwell. Its right side |sigma_2(0) - sigma_2*| is E_2 |q_2| by the definition of q_2. U_0 'tends to zero with the share while q_2 stays bounded' is right, also in the docstring of U2."
+unchecked = "That (i) is Result 1 of the cited book, and the account of Results 1 and 2 in the table. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "7e6e952cc1ba5b61"

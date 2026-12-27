@@ -301,6 +301,54 @@ theorem twoBar_integral_bounds {E₁ E₂ φ₁ φ₂ P m T sstar : ℝ}
   · exact integral_comp_mono hT hg ha hRa hb hRb
       (twoBar_le_floorDwell hE₁ hE₂ hφ₁ hφ₂ hT hf₁ hf₂ hss hstart h hR)
 
+/-- **The creep strain is the integral of the creep rate**, for a non-decreasing law `f`, a
+continuous stress and a continuous creep strain `c` that starts at zero. -/
+theorem creep_eq_integral {f σ c : ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T) (hf : Monotone f)
+    (hσ : ContinuousOn σ (Icc 0 T)) (h0 : c 0 = 0) (hc : ContinuousOn c (Icc 0 T))
+    (hd : ∀ t ∈ Ico 0 T, HasDerivWithinAt c (f (σ t)) (Ici t) t) :
+    c T = ∫ t in (0 : ℝ)..T, f (σ t) := by
+  have hi : IntervalIntegrable (fun t => f (σ t)) MeasureTheory.volume 0 T := by
+    rw [intervalIntegrable_iff_integrableOn_Icc_of_le hT]
+    obtain ⟨a, ha⟩ := (isCompact_Icc.image_of_continuousOn hσ).bddBelow
+    obtain ⟨b, hb⟩ := (isCompact_Icc.image_of_continuousOn hσ).bddAbove
+    refine MeasureTheory.IntegrableOn.of_bound (by simp) (hf.measurable.comp_aemeasurable
+      (hσ.aemeasurable measurableSet_Icc)).aestronglyMeasurable (max |f a| |f b|) ?_
+    filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Icc] with t ht
+    exact abs_le_max_abs_abs (hf (ha ⟨t, ht, rfl⟩)) (hf (hb ⟨t, ht, rfl⟩))
+  rw [intervalIntegral.integral_eq_sub_of_hasDeriv_right (by rwa [uIcc_of_le hT])
+    (fun t ht => ?_) hi, h0, sub_zero]
+  rw [min_eq_left hT, max_eq_right hT] at ht
+  exact (hd t ⟨ht.1.le, ht.2⟩).Ioi_of_Ici
+
+/-- **S10 (creep strain from the stress history).** In a two-bar structure with creep laws that are
+non-decreasing in stress, the creep strain of each bar at the end of the dwell is the integral of
+its creep rate. With this the integral bounds of `S4` and `S9` hold for the creep strain. -/
+theorem twoBar_creep_eq_integral {E₁ E₂ φ₁ φ₂ P m T : ℝ} {f₁ f₂ σ₁ σ₂ c₁ c₂ : ℝ → ℝ}
+    (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hT : 0 ≤ T)
+    (hf₁ : Monotone f₁) (hf₂ : Monotone f₂)
+    (h : IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂) :
+    c₁ T = ∫ t in (0 : ℝ)..T, f₁ (σ₁ t) ∧ c₂ T = ∫ t in (0 : ℝ)..T, f₂ (σ₂ t) := by
+  have h₂ := (twoBar_isDwell hE₁ hE₂ hφ₁ hφ₂ hT h).cont
+  have h₁ : ContinuousOn σ₁ (Icc 0 T) :=
+    ((continuousOn_const.sub (continuousOn_const.mul h₂)).div_const φ₁).congr (h.stress₁ hφ₁)
+  exact ⟨creep_eq_integral hT hf₁ h₁ h.init₁ h.cont₁ h.creep₁,
+    creep_eq_integral hT hf₂ h₂ h.init₂ h.cont₂ h.creep₂⟩
+
+/-- **S4a (creep strain of the bar that sheds stress).** Under the conditions of `S3` the creep
+strain of bar 2 lies between that of the steady state and that of the single point:
+
+    f₂(s*)·T ≤ c₂(T) ≤ ∫₀ᵀ f₂(σR) dt. -/
+theorem twoBar_creep_le_floorDwell {E₁ E₂ φ₁ φ₂ P m T sstar : ℝ}
+    {f₁ f₂ σ₁ σ₂ c₁ c₂ σR : ℝ → ℝ}
+    (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hT : 0 ≤ T)
+    (hf₁ : Monotone f₁) (hf₂ : Monotone f₂)
+    (hss : redistLaw φ₁ φ₂ f₁ f₂ P sstar = 0) (hstart : sstar ≤ startStress E₁ E₂ φ₁ φ₂ P m)
+    (h : IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂)
+    (hR : IsFloorDwell E₂ (followUp E₁ E₂ φ₁ φ₂) f₂ sstar (startStress E₁ E₂ φ₁ φ₂ P m) T σR) :
+    f₂ sstar * T ≤ c₂ T ∧ c₂ T ≤ ∫ t in (0 : ℝ)..T, f₂ (σR t) := by
+  rw [(twoBar_creep_eq_integral hE₁ hE₂ hφ₁ hφ₂ hT hf₁ hf₂ h).2]
+  exact twoBar_integral_bounds hE₁ hE₂ hφ₁ hφ₂ hT hf₁ hf₂ hss hstart (hf₂.monotoneOn _) h hR
+
 /-- **S5 (a faster-creeping partner in tension raises the stress in bar 2).** Two two-bar
 structures differ only in the creep law of bar 1. Bar 1 of the first structure is in tension
 during the dwell, and the second partner creeps at least as fast at every tensile stress. Then bar 2
@@ -335,8 +383,9 @@ theorem twoBar_stress_mono_partner {E₁ E₂ φ₁ φ₂ P m T : ℝ}
   have := mul_le_mul_of_nonneg_left (h2.trans h1) hc
   linarith
 
-/-- **S6 (convergence).** If the dwell never ends and one of the creep laws is strictly
-increasing (the other non-decreasing), the stress in bar 2 tends to its steady-state value. -/
+/-- **S6 (convergence).** Let bar 2 start at or above a steady-state stress, let its creep law be
+strictly increasing and that of bar 1 non-decreasing. If the dwell never ends, the stress in bar 2
+tends to the steady-state stress. -/
 theorem twoBar_tendsto {E₁ E₂ φ₁ φ₂ P m sstar : ℝ} {f₁ f₂ σ₁ σ₂ c₁ c₂ : ℝ → ℝ}
     (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂)
     (hf₁ : Monotone f₁) (hf₂ : StrictMono f₂)
@@ -420,9 +469,9 @@ tensile load, bar 2 starts the dwell at or above its steady-state stress exactly
 
     (A₁/A₂)^(1/n) ≤ E₂/E₁.
 
-With equality the elastic stresses are already the steady-state stresses and nothing
-redistributes. A layer that is stiffer but creeps more slowly sheds stress if its stiffness
-ratio exceeds this power of the creep-rate ratio, and picks stress up otherwise. -/
+With equality the elastic stresses are the steady-state stresses (`N3a`). A layer that is stiffer
+but creeps more slowly sheds stress if its stiffness ratio exceeds this power of the creep-rate
+ratio, and picks stress up otherwise. -/
 theorem elastic_start_ge_steady_iff {E₁ E₂ φ₁ φ₂ A₁ A₂ n P : ℝ}
     (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂)
     (hA₁ : 0 < A₁) (hA₂ : 0 < A₂) (hP : 0 < P) :
@@ -447,6 +496,30 @@ theorem elastic_start_ge_steady_iff {E₁ E₂ φ₁ φ₂ A₁ A₂ n P : ℝ}
   · intro h
     have := mul_le_mul_of_nonneg_left h hφ₁.le
     linarith
+
+/-- **N3a (with matching ratios nothing redistributes).** Let `(A₁/A₂)^(1/n) = E₂/E₁`, equality in
+`N3`. After elastic loading under a tensile load the stresses are those of the steady state at
+every instant of the dwell. -/
+theorem twoBar_norton_matched {E₁ E₂ φ₁ φ₂ A₁ A₂ n P T : ℝ} {σ₁ σ₂ c₁ c₂ : ℝ → ℝ}
+    (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂)
+    (hA₁ : 0 < A₁) (hA₂ : 0 < A₂) (hn : 0 < n) (hP : 0 < P)
+    (hmatch : (A₁ / A₂) ^ (1 / n) = E₂ / E₁)
+    (h : IsTwoBar E₁ E₂ φ₁ φ₂ (norton A₁ n) (norton A₂ n) P 0 T σ₁ σ₂ c₁ c₂) :
+    ∀ t ∈ Icc 0 T, σ₁ t = partnerStress φ₁ φ₂ P (nortonSteady φ₁ φ₂ A₁ A₂ n P) ∧
+      σ₂ t = nortonSteady φ₁ φ₂ A₁ A₂ n P := by
+  intro t ht
+  have hr : (A₂ / A₁) ^ (1 / n) = E₁ / E₂ := by
+    rw [← inv_div, Real.inv_rpow (div_pos hA₁ hA₂).le, hmatch, inv_div]
+  have hstart : startStress E₁ E₂ φ₁ φ₂ P 0 = nortonSteady φ₁ φ₂ A₁ A₂ n P := by
+    unfold startStress followUp nortonSteady
+    rw [hr, sub_zero]
+    field_simp
+  have hb := (twoBar_bounds hE₁ hE₂ hφ₁ hφ₂ (ht.1.trans ht.2) (norton_properties hA₁.le hn).1
+    (norton_properties hA₂.le hn).1 (nortonSteady_isSteady hφ₁ hφ₂ hA₁ hA₂ hn hP.le) hstart.ge
+    h).1 t ht
+  rw [hstart] at hb
+  have h₂ : σ₂ t = nortonSteady φ₁ φ₂ A₁ A₂ n P := le_antisymm hb.2 hb.1
+  exact ⟨by rw [h.stress₁ hφ₁ t ht, h₂], h₂⟩
 
 /-- The redistribution law under displacement control (no load) with a common Norton exponent
 is itself a Norton law, with coefficient `A₂ + A₁·(φ₂/φ₁)ⁿ`. -/

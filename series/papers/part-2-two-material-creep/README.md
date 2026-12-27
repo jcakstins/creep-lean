@@ -13,6 +13,9 @@ layer is many.
 \sum_i \varphi_i \sigma_i = P, \qquad \dot c_i = f_i(\sigma_i)
 ```
 
+The creep strains are zero at the start and continuous in time, and the creep laws do not decrease with
+stress.
+
 ## Key results
 
 ### 1. The creep strain of each bar stays within a fixed distance of its steady-state line
@@ -35,8 +38,10 @@ It is a standard estimate that redistribution adds about an elastic strain. This
 that kind for each bar. The classical energy theorems bound the deflection of the whole body and are
 tighter in some cases. For two bars the result adds little.
 
-**Evidence.** Proved in Lean, and so is the comparison with the energy bounds. The numbers for the
-tests are computed.
+**Evidence.** The bounds are proved in Lean. So are the first energy theorem for bars in parallel, that
+the energy of the stress difference never rises, and the algebra that says which bound is the smaller for
+two bars. The second energy theorem, on the deflection, is quoted from the book and not proved. The
+numbers for the tests are computed.
 
 ### 2. The single-point relaxation equation bounds each bar
 
@@ -67,9 +72,9 @@ state an upper bound: $\sigma_R(t) \le \sigma_2(t) \le \sigma_2^\ast$.
 
 ## In this folder
 
-This part has **51 numbered statements, all proved in Lean 4**. Each depends only on Lean's three
-standard axioms. Each theorem with conditions is also applied to a structure that is written out, so its
-conditions can hold together.
+This part has **60 numbered statements, all proved in Lean 4**. Each depends only on Lean's three
+standard axioms. Each theorem with conditions on functions or for all times is applied, directly or
+through another theorem, to a structure that is written out, so its conditions can hold together.
 
 | Path | What it is |
 |---|---|

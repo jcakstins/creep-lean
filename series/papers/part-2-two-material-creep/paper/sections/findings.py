@@ -31,7 +31,8 @@ def section(paper: Context) -> list:
         ),
         n.statement(
             "strain-bound",
-            """Let $sigma_2 (0) >= sigma_2^*$. Then @eq:bound holds at every instant $t$ of
+            """Let $sigma_2^*$ be a steady-state stress and $sigma_2 (0) >= sigma_2^*$. Then
+            @eq:bound holds at every instant $t$ of
             the dwell. In particular neither creep strain is ever further from the
             steady-state line $dot(epsilon)^* t$ than
             $a^* = Z (sigma_2 (0) - sigma_2^*) \\/ E_2$. The bar that sheds stress reaches a
@@ -81,9 +82,11 @@ def section(paper: Context) -> list:
         ),
         n.statement(
             "many-bars",
-            """Let every creep law be non-decreasing in stress. Then @eq:many holds for every
-            bar at every instant $t$ of the dwell, and so do the two bounds of
-            @eq:many-total, on the total strain and on every stress.""",
+            """Let every creep law be non-decreasing in stress and let the bars have a steady
+            state. Then @eq:many holds for every bar at every instant $t$ of the dwell, and so
+            do the two bounds of @eq:many-total, on the total strain and on every stress.
+            Cutting a bar into slices of its own material and start changes neither $q_"max"$
+            nor $q_"min"$.""",
         ),
         proof(
             "Put $h_i (t) = q_i - c_i (t) + dot(epsilon)^* t$. Subtracting the first of",
@@ -107,9 +110,15 @@ def section(paper: Context) -> list:
             "start.* The proof does not reduce the model to one equation, and it cannot use",
             "one-way movement of the stresses, which fails for three or more bars",
             "(@sec:tests has an example). It orders the bars by over-strain and follows the",
-            "extreme one. The constant does not grow as a slice is made thinner, so the bound",
-            "survives any refinement of a graded layer into slices. The bound on the total",
-            "strain is the one a creep test sees.",
+            "extreme one. No factor $1 \\/ phi_i$ appears in the constant: the shares enter it",
+            "only through the stresses at the start and in the steady state. A bar cut into",
+            "slices of its own material and start keeps every over-strain, so the constant stays",
+            "the same however thin the slices are. If a bar is itself made thinner, the",
+            "stresses change. For Norton creep, with shares that add up to 1, the steady-state",
+            'stress is at most $P kappa_i \\/ kappa_"min"$ whatever the shares',
+            f"({n.name('norton')}, part (i)), and the start stress after elastic loading is at",
+            'most $P E_i \\/ E_"min"$ in the same way, so the constant stays bounded. The bound on',
+            "the total strain is the one a creep test sees.",
         ),
         "### The single-point equation as a bound {#sec:single}",
         text(
@@ -125,29 +134,39 @@ def section(paper: Context) -> list:
             "sigma_R (0) = sigma_2 (0)",
             label="eq:single",
         ),
+        text(
+            "with $sigma_R$ continuous in time. The creep strain of this point is",
+            "$c_R (T) = integral_0^T f_2 (sigma_R) dif t$. For any rate $g$ that does not fall",
+            "with stress the claim is",
+        ),
         tb.equation(
             "g(sigma_2^*) thin T <= integral_0^T g(sigma_2) dif t <= integral_0^T g(sigma_R) dif t",
             label="eq:integrals",
         ),
         n.statement(
             "upper-bound",
-            """Let $sigma_R$ solve @eq:single, and let $g$ be non-decreasing in stress between
-            $sigma_2^*$ and $sigma_2 (0)$, such as a creep rate, or a damage rate that does not
-            fall with stress. If $sigma_2 (0) >= sigma_2^*$, then
-            $sigma_2 (t) <= sigma_R (t)$ throughout the dwell, whatever the creep law of bar 1,
-            and @eq:integrals holds. If $sigma_2 (0) <= sigma_2^*$, then
-            $sigma_R (t) <= sigma_2 (t) <= sigma_2^*$ throughout, and @eq:integrals holds with
-            both signs reversed.""",
+            """Let $sigma_2^*$ be a steady-state stress, let $sigma_R$ solve @eq:single, and let
+            $g$ be non-decreasing in stress between $sigma_2^*$ and $sigma_2 (0)$, such as a damage
+            rate that does not fall with stress. If $sigma_2 (0) >= sigma_2^*$, then $sigma_2 (t)
+            <= sigma_R (t)$ throughout the dwell, whatever the creep law of bar 1, @eq:integrals
+            holds, and for $g = f_2$ it is $dot(epsilon)^* T <= c_2 (T) <= c_R (T)$. If $sigma_2
+            (0) <= sigma_2^*$, then $sigma_R (t) <= sigma_2 (t) <= sigma_2^*$ throughout,
+            @eq:integrals holds with both signs reversed, and $c_R (T) <= c_2 (T) <= dot(epsilon)^*
+            T$.""",
         ),
         proof(
-            "At an instant with $sigma_2 > sigma_R$, $f_2 (sigma_2) >= f_2 (sigma_R)$, and",
-            f"$f_1 (sigma_1) <= f_1 (sigma_1^*) = f_2 (sigma_2^*)$ by {n.name('one-way')}. So",
-            "$h(sigma_2) >= f_2 (sigma_R) - f_2 (sigma_2^*)$, that is,",
-            f"$D^+ sigma_2 <= D^+ sigma_R$, and {n.name('comparison')} gives",
-            "$sigma_2 <= sigma_R$. The integrals follow from",
-            "$sigma_2^* <= sigma_2 <= sigma_R <= sigma_2 (0)$. The second part is the first",
-            "for the mirror image of the structure, in which the load, the mismatch strain, the",
-            "stresses and the creep strains change sign and $f(s)$ becomes $-f(-s)$.",
+            "At an instant with $sigma_2 > sigma_R$, $f_2 (sigma_2) >= f_2 (sigma_R)$, and $f_1",
+            f"(sigma_1) <= f_1 (sigma_1^*) = f_2 (sigma_2^*)$ by {n.name('one-way')}. So",
+            "$h(sigma_2) >= f_2 (sigma_R) - f_2 (sigma_2^*)$, that is, $D^+ sigma_2 <= D^+",
+            f"sigma_R$, and {n.name('comparison')} gives $sigma_2 <= sigma_R$. So $sigma_R >=",
+            "sigma_2 >= sigma_2^*$, the right-hand side of @eq:single is not positive, and",
+            "$sigma_R$ never rises above its start $sigma_2 (0)$. The integrals follow from",
+            "$sigma_2^* <= sigma_2 <= sigma_R <= sigma_2 (0)$. The creep strain $c_2$ is",
+            "continuous, starts at zero and has the right derivative $f_2 (sigma_2)$, which is",
+            "bounded and measurable, so $c_2 (T) = integral_0^T f_2 (sigma_2) dif t$. The second",
+            "part is the first for the mirror image of the structure, in which the load, the",
+            "mismatch strain, the stresses and the creep strains change sign and $f(s)$ becomes",
+            "$-f(-s)$.",
         ),
         text(
             "For the bar that sheds stress the single-point equation is therefore",
@@ -174,7 +193,7 @@ def section(paper: Context) -> list:
             "$Delta epsilon(t) = epsilon(t) - epsilon(0) - dot(epsilon)^* t$, and after elastic",
             "loading $U(sigma^*) - U(sigma(0)) = P S$ with",
             f"$S = sum_i phi_i E_i q_i^2 \\/ (2 P)$ ({n.name('energy')} in Appendix A).",
-            "@tbl:prior sets the two sets of bounds side by side.",
+            "@tbl:prior sets the two sets of bounds side by side, for a tensile load.",
         ),
         tables.prior(n),
         text(
@@ -184,14 +203,17 @@ def section(paper: Context) -> list:
             'and the bound $-q_"min"$ here are not ordered. For a thin layer on a bulk,',
             "$(n + 2) S$ is the smaller when the layer gains stress, and",
             '$-q_"min"$ is the smaller when the layer must shed more than',
-            f"$2 \\/ (n + 2)$ of its start stress ({n.name('energy')}, for two bars).",
+            f"$2 \\/ (n + 2)$ of its start stress before the steady state ({n.name('energy')},",
+            "for two bars). The energy also bounds each stress. For a layer of one bar on a bulk",
+            "it gives $E_2 abs(q_2)$, as the one-way movement does, and",
+            f"{n.name('many-bars')} gives $Z E_2 abs(q_2)$.",
             "Their theorems hold for any body, and the bounds here only for bars in parallel.",
         ),
         text(
-            "*What was not found there:* a bound for each bar separately whose constant does",
-            "not depend on the size of the bar; a bound on creep strain or on deflection at a",
-            "finite time for a creep law that is not a power law; and anything like",
-            f"{n.name('upper-bound')}. Related papers that were not read are listed in",
+            "*What was not found there:* a bound for each bar separately whose constant stays the",
+            "same when a bar is cut into ever thinner slices; a bound on creep strain or on",
+            "deflection at a finite time for a creep law that is not a power law; and anything",
+            f"like {n.name('upper-bound')}. Related papers that were not read are listed in",
             "@sec:limits.",
         ),
     ]
