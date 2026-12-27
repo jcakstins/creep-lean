@@ -31,9 +31,9 @@ def section(paper: Context) -> list:
             "*Follow-up acts on the section, not on the layer.* The creep strain of a slice "
             "in a dwell is the follow-up strain of the whole section plus the slice's own "
             f"elastic stress drop ({n.name('identity')}). A slice can exceed the mean creep "
-            "strain of the section by at most its start-of-dwell elastic strain, for any "
-            "follow-up factor and any creep laws that do not creep backwards in tension "
-            f"({n.name('excess')}). Each slice relaxes "
+            "strain of the section, weighted by area and modulus, by at most its start-of-dwell "
+            "elastic strain. This holds for any follow-up factor while every slice is in "
+            f"tension and none creeps backwards ({n.name('excess')}). Each slice relaxes "
             f"with a follow-up factor of its own ({n.name('slice-rate')}).",
             "*A criterion for one strain-controlled dwell.* A slice with the modulus of the "
             "bulk that creeps $k$ times more slowly has at least the creep strain of the bulk "
@@ -53,8 +53,9 @@ def section(paper: Context) -> list:
         ),
         text(
             "For the proof stresses of one published cast [@eatonmckay2022] the third result",
-            "puts the surface of the layer behind the bulk in creep strain per cycle up to a",
-            f"strain range of {f.percent('surface_no_higher_than_bulk')} %, and ahead of it",
+            "gives the surface of the layer, once the cycle has settled, no more creep strain per",
+            "cycle than the bulk up to a strain range of",
+            f"{f.percent('surface_no_higher_than_bulk')} %, and at least as much",
             f"above {f.percent('surface_ahead_for_any_dwell')} %. These numbers are computed",
             "from the model and have not been compared with a test.",
         ),
@@ -64,9 +65,9 @@ def section(paper: Context) -> list:
             "the start-of-dwell stress as the elastic stress range less the yield stress "
             "inside shakedown, and as the yield stress outside it, and treat the dwells of "
             "an elastic cycle as one continued relaxation, according to public tutorial "
-            f"notes [@bradfordnotes]. Propositions {n.number('return-map')} and "
-            f"{n.number('once')} are these rules. Applying them slice by slice to a hardened "
-            "layer was not found.",
+            f"notes [@bradfordnotes]. Propositions {n.number('return-map')}, {n.number('once')} "
+            f"and {n.number('steady')} derive these rules. Applying them slice by slice to a "
+            "hardened layer was not found.",
             "*Mismatch on loading against mismatch in creep.* An internal report of 2014 "
             "models a bar with a graded layer in one dwell under load and under "
             "displacement control. It concludes that the layer accumulates more creep "

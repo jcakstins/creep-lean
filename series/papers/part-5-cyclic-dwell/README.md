@@ -18,16 +18,17 @@ strain of slice $i$ in a dwell is
 ```
 
 The first term is the same for every slice. A layer that is loaded to a higher stress than the bulk
-therefore does not receive the follow-up strain of its own stress. It exceeds the mean creep strain of
-the section by at most its own elastic strain at the start of the dwell, $\sigma_i(0)/E_i$, whatever $Z$
-is, if no slice creeps backwards in tension. Each slice relaxes with a follow-up factor of its own.
+therefore does not receive the follow-up strain of its own stress. While every slice is in tension and
+none creeps backwards, it exceeds the mean creep strain of the section, weighted by area and modulus, by
+at most its own elastic strain at the start of the dwell, $\sigma_i(0)/E_i$, whatever $Z$ is. Each slice
+relaxes with a follow-up factor of its own.
 
 **Evidence.** Proved in Lean. The follow-up is derived from a structure in series.
 
 ### 2. A criterion for one strain-controlled dwell
 
-A slice has the modulus of the bulk and creeps $k$ times more slowly, with the creep exponent $n$. It
-has at least the creep strain of the bulk for every dwell length if
+A slice has the modulus of the bulk and creeps $k$ times more slowly, with the creep exponent $n$. Both
+start in tension. The slice has at least the creep strain of the bulk for every dwell length if
 
 ```math
 \frac{\sigma_{0,\mathrm{slice}}}{\sigma_{0,\mathrm{bulk}}} \ge k^{1/n}
@@ -43,24 +44,26 @@ states this balance in words.
 ### 3. The dwells of a hard slice start lower each cycle
 
 The strain is cycled through the elastic stress range $R$ with $Z = 1$. The cycle returns a slice to its
-yield stress only if $2\sigma_y \le R$. A harder slice does not yield again in tension, so the stress
-that it loses in a dwell is not recovered. Its start-of-dwell stress falls from cycle to cycle to
+yield stress only if $2\sigma_y \le R$. A harder slice does not yield again in tension, so the cycle does
+not bring it back to its yield stress. Its start-of-dwell stress falls from cycle to cycle to
 
 ```math
 \sigma_0^\infty = \max\left(0,\ \min(\sigma_y,\ R - \sigma_y)\right)
 ```
 
-The highest start-of-dwell stress is therefore in the slice with $\sigma_y = R/2$, and not in the hardest
-one. For one material this is the simple estimate that R5 is reported to use. Applying it slice by slice
-to a hard layer was not found.
+The highest start-of-dwell stress that any slice can keep is $R/2$. If the yield stress rises through
+the layer without a jump, from below $R/2$ to above it, the slice with $\sigma_y = R/2$ starts highest,
+and not the surface. For one material this is the simple estimate that R5 is reported to use. Applying
+it slice by slice to a hard layer was not found.
 
-**Evidence.** Proved in Lean from the laws of perfect plasticity, for any creep law that is positive in
-tension.
+**Evidence.** Proved in Lean from the laws of perfect plasticity, for a first dwell that does not start in
+compression and any creep law that is zero at zero stress, positive in tension and does not fall with
+stress.
 
 ### 4. What this gives for carburised Type 316H
 
-With the proof stresses of one published cast, for the creep strain per cycle at the surface of the
-layer:
+With the proof stresses of one published cast, and the creep exponent and the slower creep of the layer
+from two other sources, for the creep strain per cycle at the surface of the layer:
 
 | Total strain range | Surface of the layer against the bulk |
 |---|---|
@@ -69,8 +72,9 @@ layer:
 | Above 0.53 % | At least as much creep strain, for every dwell length |
 
 Below a strain range of 0.71 % the slice with the highest start-of-dwell stress lies under the surface.
-The first dwell is an exception. It finds the surface at its yield stress, and at a strain range of
-three bulk yield strains the surface then has 5.8 times the creep strain of the bulk.
+All of this is for the settled cycle. The first dwells are an exception. At a strain range of three bulk
+yield strains the first one finds the surface at its yield stress. For a dwell in which the bulk relaxes
+to 0.7 of its yield stress, the surface then has 5.8 times the creep strain of the bulk.
 
 **Evidence.** Computed from results 2 and 3. Not tested.
 
@@ -82,13 +86,15 @@ three bulk yield strains the surface then has 5.8 times the creep strain of the 
 - Creep strain, not damage. The layer is less ductile, so it can be ahead in damage while it is behind
   in creep strain.
 - Results 3 and 4 are for strain control. With follow-up it is proved only that a start-of-dwell stress
-  that repeats is the one above, for $\sigma_y \le R$ with $R$ taken on loading. The rest was computed.
+  that repeats is the one above, for $\sigma_y \le R$ with $R$ taken on loading, if every dwell starts at
+  the same strain of the section. The rest was computed.
 - R5 was not available. Any of this may already be known.
 
 ## In this folder
 
 This part has **44 numbered statements, all proved in Lean 4** (F0 to F9, H1 to H4e, K0 to K6). Each depends only on Lean's three
-standard axioms. Each statement with conditions is applied in Lean to a case that is written out in full.
+standard axioms. Each statement with conditions on functions or for all times is applied in Lean to a
+case that is written out in full.
 
 | Path | What it is |
 |---|---|

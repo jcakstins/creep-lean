@@ -38,12 +38,15 @@ def section(paper: Context) -> list:
             "**Secondary creep, one exponent.** Creep is Norton's law with one exponent for "
             "layer and bulk. Primary creep would speed the first relaxation.",
             "**Uniaxial, tensile dwell.** The slices carry one stress component, the strain "
-            "is cycled between fixed limits, and the dwell is at the top. Bending, a "
-            "multiaxial stress state, a dwell in compression, thermal stress, the residual "
-            "stress that carburisation leaves, the oxide and cracks are left out.",
-            "**The grading.** The creep strength of a slice is assumed to rise in proportion "
-            "to its yield stress, up to the measured factor on the creep rate at the surface. "
-            "The proved results do not use this. The two figures, @tbl:followup and the "
-            "computed creep strains of the slices inside the layer do.",
+            "is cycled between fixed limits, and the dwell is at the top. With follow-up the "
+            "strain grows in the dwell, and the unloading is assumed to take that growth back. "
+            "Bending, a multiaxial stress state, a dwell in compression, thermal stress, the "
+            "residual stress that carburisation leaves, the oxide and cracks are left out.",
+            "**The grading.** The creep strength of a slice is assumed to rise linearly with "
+            "its yield stress, from that of the bulk to the value at the surface that gives the "
+            "measured factor on the creep rate. "
+            "The proved results do not use this. The two figures, @tbl:followup, the computed "
+            "creep strains of the slices inside the layer, and the sentence in Section 5 on "
+            "its softest slices do.",
         ),
     ]

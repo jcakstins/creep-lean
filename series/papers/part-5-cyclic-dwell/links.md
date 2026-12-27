@@ -48,7 +48,7 @@ confirms them apart from Lean, and what stands behind everything else.
 | `strain-ranges` | The strain ranges of the cast at which the surface of the layer changes sides | Lean: `steadyCycle_regions`; test: `test_cyclic.py: test_where_the_layer_is_ahead_of_the_bulk_in_the_steady_cycle`; study: `steel` |
 | `first-dwell` | The creep strain of the surface in its first dwell, and over all the cycles | Lean: `total_drop_le`; test: `test_cyclic.py: test_a_slice_that_never_yields_in_compression_pays_its_creep_strain_once`; study: `transient` |
 | `worst-slice` | The slice with the most creep strain per cycle can lie below the surface | Lean: `steadyStart_le_half`; study: `cycle`, `map` |
-| `strength-grading` | The creep strength of a slice rises in proportion to its yield stress | assumption: only the end values, at the bulk and at the surface, are measured |
+| `strength-grading` | The creep strength of a slice rises linearly with its yield stress, from the bulk's to the measured value at the surface | assumption: only the end values, at the bulk and at the surface, are measured |
 
 ## Code
 

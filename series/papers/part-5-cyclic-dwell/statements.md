@@ -108,8 +108,8 @@ elastic strain:
 
     cᵢ(t) ≤ (Zs − 1)·S(0)/Ē + σᵢ(0)/Eᵢ.
 
-The follow-up factor multiplies the mean stress, which a thin layer hardly changes, and not
-the higher stress of a hard layer.
+The follow-up factor enters only through the term with the mean stress, which a thin layer hardly
+changes, and not through the higher stress of a hard layer.
 
 Applied in `Part5.Example.excess_applies`.
 
@@ -128,8 +128,9 @@ Part5.followUpBars_creepStrain_le.{u_1} {ι : Type u_1} [Fintype ι] {E φ m : �
 ### F5: `followUpBars_excess_le` (proved)
 
 **F5 (how far a slice can run ahead of the section).** With every slice in tension through
-the dwell, the creep strain of slice `i` exceeds the mean creep strain of the section by at
-most its start-of-dwell elastic strain, whatever the follow-up factor and the creep laws:
+the dwell, and creep laws that do not creep backwards in tension, the creep strain of slice `i`
+exceeds the mean creep strain of the section, weighted by area and modulus, by at most its
+start-of-dwell elastic strain, whatever the follow-up factor:
 
     cᵢ(t) − c̄(t) ≤ σᵢ(0)/Eᵢ.
 
@@ -445,9 +446,8 @@ Part5.nextStart_reset {σy R s ρ : ℝ} (hσy : 0 ≤ σy) (hR : 2 * σy ≤ R)
 
 **K2 (a harder slice keeps what the dwell took away).** If the yield stress is more than
 half the elastic stress range, the next dwell starts at the end-of-dwell stress of this one,
-unless that is below `R − σy`, in which case it starts at `R − σy`. This is the simple
-estimate of the start-of-dwell stress for a cycle inside shakedown, here derived for the
-slice.
+unless that is below `R − σy`, in which case it starts at `R − σy`. That lower value is the simple
+estimate of the start-of-dwell stress for a cycle inside shakedown, here derived for the slice.
 
 Applied in `Part5.Example.repeat_applies`.
 

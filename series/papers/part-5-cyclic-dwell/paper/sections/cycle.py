@@ -20,6 +20,7 @@ def section(paper: Context) -> list:
     n = paper.numbered
     f = facts(paper)
     first = f.transient(3.0)
+    dwell = f.results["transient"]["bulk_relaxed_to"]
     strain = 100 * f.yield_strain()  # one bulk yield strain, in per cent
     layer_elastic = 100 * f.steel["layer_proof"] / f.steel["modulus"]
     law = f.results["hardening"]
@@ -38,15 +39,16 @@ def section(paper: Context) -> list:
         n.statement(
             "steady",
             """Let slices be cycled under strain control with dwells of one length, and let
-            the creep rate of each be zero at zero stress, positive in tension and
-            non-decreasing in stress, as in Norton's law. The start-of-dwell stress of a
+            the first dwell of each start in tension or at zero stress. Let the creep rate of
+            each be zero at zero stress, positive in tension and not falling with stress, as in
+            Norton's law. The start-of-dwell stress of a
             slice with $2 sigma_y >= R$ does not rise from the second dwell on, and it tends
             to $max(R - sigma_y, 0)$. The steady start-of-dwell stress of any slice is
             @eq:steady. It is at most $R \\/ 2$, and equal to it only for
-            $sigma_y = R \\/ 2$. With elastic follow-up, let $R$ be the elastic stress range of
-            the section on loading. If the start-of-dwell stress of a slice repeats from cycle
-            to cycle, with a positive inelastic strain in each dwell, it is
-            $min(sigma_y, R - sigma_y)$.""",
+            $sigma_y = R \\/ 2$. With elastic follow-up, let every dwell start at the same strain
+            of the section, and let $R$ be the elastic stress range of the slice on loading. If
+            the start-of-dwell stress of the slice repeats from cycle to cycle, with a positive
+            inelastic strain in each dwell, it is $min(sigma_y, R - sigma_y)$.""",
         ),
         proof(
             "A dwell never takes the stress below zero, because creep stops there. It takes at",
@@ -65,9 +67,10 @@ def section(paper: Context) -> list:
         ),
         n.statement(
             "steady-cycle",
-            """In its steady cycle a slice with $sigma_y <= R <= 2 sigma_y$ yields in
-            compression on unloading and reloads without yielding in tension. Its plastic
-            strain in compression each cycle equals the creep strain of its dwell.""",
+            """In its steady cycle under strain control, with the creep laws of the last
+            proposition, a slice with $sigma_y <= R <= 2 sigma_y$ reaches its compressive yield
+            stress on unloading and reloads without yielding in tension. Its plastic strain in
+            compression each cycle equals the creep strain of its dwell.""",
         ),
         proof(
             "From $R - sigma_y$ less the drop $rho$ of the dwell, unloading through $R$",
@@ -78,9 +81,9 @@ def section(paper: Context) -> list:
             "**What they say.** The cycle returns a slice to its yield stress only if the",
             "slice yields in both directions, which needs $2 sigma_y <= R$. A harder slice",
             "keeps what the dwell took away. Its cycle moves down, dwell by dwell. If",
-            "$sigma_y <= R$ it meets the compressive yield stress in the end, and then carries",
-            "a compressive mean stress of $sigma_y - R \\/ 2$. A still harder slice does not",
-            "yield in compression. Its starts fall to zero, and its mean stress to $-R \\/ 2$.",
+            "$sigma_y < R$ it meets the compressive yield stress in the end, and then carries",
+            "a compressive mean stress of $sigma_y - R \\/ 2$. A slice with $sigma_y >= R$ does",
+            "not yield in compression. Its starts fall to zero, and its mean stress to $-R \\/ 2$.",
             "The assumption that significant cycling",
             "removes the stresses of the layer [@chevalier2014b] therefore holds for a slice",
             "exactly when $2 sigma_y <= R$. By @eq:steady the start-of-dwell stress is",
@@ -97,7 +100,7 @@ def section(paper: Context) -> list:
                 "stress. Lines are @eq:steady; filled "
                 "points are the solver after "
                 f"{f.results['cycle']['cycles']} cycles, where the hardest slices at a range "
-                "of 3 are still falling towards zero; open squares are a hardening law in "
+                "of 3 are still falling towards their limit; open squares are a hardening law in "
                 "place of perfect plasticity. Right: creep strain per cycle over the bulk's, "
                 "for a dwell in which the bulk relaxes to 0.7 of its "
                 "yield stress. The scale is logarithmic and stops at 0.0001."
@@ -106,12 +109,13 @@ def section(paper: Context) -> list:
         ),
         n.statement(
             "regions",
-            """Let the bulk have the yield stress $sigma_(y B)$ and a slice of the layer the
-            yield stress $sigma_y >= sigma_(y B)$, the same modulus, and a creep rate $k$
-            times lower at the same stress. Compare their steady cycles under strain
-            control, for dwells of any one length. If $R <= 2 sigma_(y B)$, the creep strain
-            per cycle of the slice is at most the bulk's. If $R >= 2 sigma_(y B)$, it is at
-            most the bulk's when $sigma_y >= R - sigma_(y B)$, and at least the bulk's when
+            """Let the bulk creep by Norton's law with the exponent $n$ and have the yield stress
+            $sigma_(y B)$. Let a slice of the layer have the yield stress $sigma_y >= sigma_(y B)$,
+            the same modulus, and a creep rate $k >= 1$ times lower at the same stress. Compare
+            their steady cycles under strain control, for dwells of any one length. If
+            $R <= 2 sigma_(y B)$, the creep strain per cycle of the slice is at most the
+            bulk's. If $R >= 2 sigma_(y B)$, it is at most the bulk's when
+            $sigma_y >= R - sigma_(y B)$, and at least the bulk's when
             $k^(1 \\/ n) sigma_(y B) <= sigma_y <= R - k^(1 \\/ n) sigma_(y B)$.""",
         ),
         proof(
@@ -125,13 +129,14 @@ def section(paper: Context) -> list:
         bullets(
             "*Three ranges of strain.* With the proof stresses and modulus of the cast of "
             "[@eatonmckay2022], the bulk yields in both directions above a strain range of "
-            f"{f.percent('bulk_yields_both_ways')} %. Below that every slice of the layer is "
-            "behind the bulk. The surface of the layer stays behind the bulk up to "
-            f"{f.percent('surface_no_higher_than_bulk')} %, is ahead of it for every dwell "
-            f"length above {f.percent('surface_ahead_for_any_dwell')} %, and restarts at "
-            f"its own yield stress above {f.percent('surface_yields_both_ways')} %. Just "
-            f"above {f.percent('bulk_yields_both_ways')} % the softest slices of the layer "
-            "are already ahead of the bulk. That is consistent with the limit near 0.3 % "
+            f"{f.percent('bulk_yields_both_ways')} %. Below that no slice of the layer has more "
+            "creep strain per cycle than the bulk. The surface of the layer has no more than the "
+            f"bulk up to {f.percent('surface_no_higher_than_bulk')} %, at least as much for every "
+            f"dwell length above {f.percent('surface_ahead_for_any_dwell')} %, and restarts at "
+            f"its own yield stress above {f.percent('surface_yields_both_ways')} %. If the creep "
+            "strength rises with the yield stress as assumed in @sec:limits, the softest slices "
+            f"of the layer are ahead of the bulk already just above "
+            f"{f.percent('bulk_yields_both_ways')} %. That is consistent with the limit near 0.3 % "
             "that the numerical study of [@chevalier2018] gives for the layer as one "
             "material with a start-of-dwell stress of half its cyclic stress range. What "
             "the slices add is which part of the layer is ahead at each strain range, and "
@@ -143,8 +148,9 @@ def section(paper: Context) -> list:
             f"{sig(f.solver(3.0, 'solver_creep_over_bulk', 2.0), 2)} times, and the surface "
             "almost none (@fig:cycle, right). [@chevalier2014b] found a peak below the "
             "surface in one dwell, from a different cause.",
-            "*The cost of the surface comes at the start.* The first dwell finds the "
-            "surface slice at its yield stress. At a strain range of three it then has "
+            "*The cost of the surface comes at the start.* At a strain range of three the "
+            "first dwell finds the surface slice at its yield stress. For a dwell in "
+            f"which the bulk relaxes to {dwell:g} of its yield stress, it then has "
             f"{sig(first['first_creep_over_bulk'], 2)} times the creep strain of the bulk, "
             f"{sig(first['first_creep'] * strain, 2)} % for this cast. Over "
             f"{f.results['transient']['cycles']} cycles it "
@@ -159,9 +165,9 @@ def section(paper: Context) -> list:
         tb.figure(
             figures.regions(f),
             caption=(
-                f"{n.name('regions')} as a map. Grey: the slice has less creep strain per "
-                "cycle than the bulk for every dwell length. Blue: more for every dwell "
-                "length. Between them the answer depends on the dwell length; the dotted "
+                f"{n.name('regions')} as a map. Grey: the slice has no more creep strain per "
+                "cycle than the bulk for every dwell length. Blue: at least as much for every "
+                "dwell length. Between them the answer depends on the dwell length; the dotted "
                 "and dashed lines are equal creep strain for dwells in which the bulk relaxes "
                 "to 0.9 and 0.7 of its yield stress. The blue line is the slice with the "
                 "highest start-of-dwell stress. The creep strength of a slice is taken to "
@@ -175,10 +181,10 @@ def section(paper: Context) -> list:
             "*Fatigue and mean stress.* Every slice has the strain range of the section, so "
             "in this model fatigue damage differs between layer and bulk only through "
             f"their endurance. By {n.name('steady-cycle')} a hard slice has no plastic "
-            "strain in tension, and a compressive mean stress. A specimen with a layer of "
-            "area fraction $phi$ and a yield stress $sigma_y <= R$ should then show a "
-            "compressive mean stress of about $phi (sigma_y - R \\/ 2)$ that builds up over the "
-            "first dwells. Records of "
+            "strain in tension, and a compressive mean stress. If the bulk yields in both "
+            "directions, a specimen with a layer of area fraction $phi$ and a yield stress "
+            "between $R \\/ 2$ and $R$ should then show a compressive mean stress of about "
+            "$phi (sigma_y - R \\/ 2)$ that builds up over the first dwells. Records of "
             "strain-controlled dwell tests on carburised specimens would test this.",
         ),
         text(

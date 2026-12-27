@@ -1568,6 +1568,7 @@
  },
  "transient": {
   "cycles": 2000,
+  "bulk_relaxed_to": 0.7,
   "rows": [
    {
     "strain_range": 3.0,

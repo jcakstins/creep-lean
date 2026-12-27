@@ -10,14 +10,14 @@ Each slice has its own modulus, creep law and yield stress. The section sits in 
 that gives it an elastic follow-up factor `Zs`, and it is cycled with a tensile dwell.
 
 * Part `F` is one dwell. The creep strain of a slice is the follow-up strain of the *section*
-  plus the slice's own elastic stress drop (`F1`). The follow-up strain is therefore the same
-  for every slice and is set by the mean stress, not by the stress of the layer. The creep
-  strain of a slice exceeds the mean creep strain of the section by the difference of two
-  elastic stress drops (`F3`), so by at most its own start-of-dwell elastic strain (`F5`), for
-  any follow-up factor and any creep laws. Each slice relaxes with a follow-up factor of its
-  own, which is below `Zs` when the slice creeps faster than the section and above it when it
-  creeps more slowly (`F6` to `F8`). A slice that also yields in the dwell obeys the same
-  relations with its plastic strain added to its creep strain (`F1a`).
+  plus the slice's own elastic stress drop (`F1`). The follow-up strain is therefore the same for
+  every slice and is set by the drop of the mean stress, not by the stress of the layer. The creep
+  strain of a slice exceeds the mean creep strain of the section by the difference of two elastic
+  stress drops (`F3`), so by at most its own start-of-dwell elastic strain (`F5`), for any
+  follow-up factor and any creep laws that do not creep backwards in tension. Each slice relaxes
+  with a follow-up factor of its own, which is below `Zs` when the slice creeps faster than the
+  section and above it when it creeps more slowly (`F6` to `F8`). A slice that also yields in the
+  dwell obeys the same relations with its plastic strain added to its creep strain (`F1a`).
 * Part `H` compares a hard slice with the bulk in a strain-controlled dwell (`Z = 1`). If the
   hard slice starts high enough and is not too stiff, it has at least the creep strain of the
   bulk for every dwell length (`H1`); if it starts no higher than the bulk and creeps no faster,
@@ -203,8 +203,8 @@ elastic strain:
 
     cᵢ(t) ≤ (Zs − 1)·S(0)/Ē + σᵢ(0)/Eᵢ.
 
-The follow-up factor multiplies the mean stress, which a thin layer hardly changes, and not
-the higher stress of a hard layer. -/
+The follow-up factor enters only through the term with the mean stress, which a thin layer hardly
+changes, and not through the higher stress of a hard layer. -/
 theorem followUpBars_creepStrain_le [Nonempty ι] (hE : ∀ i, 0 < E i) (hφ : ∀ i, 0 < φ i)
     (hZ : 1 ≤ Zs) (hσ : ∀ i, ∀ t ∈ Icc 0 T, 0 ≤ σ i t)
     (h : IsFollowUpBars E φ f Zs m T ε σ c) (i : ι) {t : ℝ} (ht : t ∈ Icc 0 T) :
@@ -223,8 +223,9 @@ theorem followUpBars_creepStrain_le [Nonempty ι] (hE : ∀ i, 0 < E i) (hφ : �
   linarith
 
 /-- **F5 (how far a slice can run ahead of the section).** With every slice in tension through
-the dwell, the creep strain of slice `i` exceeds the mean creep strain of the section by at
-most its start-of-dwell elastic strain, whatever the follow-up factor and the creep laws:
+the dwell, and creep laws that do not creep backwards in tension, the creep strain of slice `i`
+exceeds the mean creep strain of the section, weighted by area and modulus, by at most its
+start-of-dwell elastic strain, whatever the follow-up factor:
 
     cᵢ(t) − c̄(t) ≤ σᵢ(0)/Eᵢ. -/
 theorem followUpBars_excess_le [Nonempty ι] (hE : ∀ i, 0 < E i) (hφ : ∀ i, 0 < φ i)
@@ -714,9 +715,8 @@ theorem nextStart_reset {σy R s ρ : ℝ} (hσy : 0 ≤ σy) (hR : 2 * σy ≤ 
 
 /-- **K2 (a harder slice keeps what the dwell took away).** If the yield stress is more than
 half the elastic stress range, the next dwell starts at the end-of-dwell stress of this one,
-unless that is below `R − σy`, in which case it starts at `R − σy`. This is the simple
-estimate of the start-of-dwell stress for a cycle inside shakedown, here derived for the
-slice. -/
+unless that is below `R − σy`, in which case it starts at `R − σy`. That lower value is the simple
+estimate of the start-of-dwell stress for a cycle inside shakedown, here derived for the slice. -/
 theorem nextStart_shift {σy R s ρ : ℝ} (hR0 : 0 ≤ R) (hR : R ≤ 2 * σy) (hs : s - ρ ≤ σy) :
     nextStart σy R s ρ = max (s - ρ) (R - σy) := by
   unfold nextStart clampY

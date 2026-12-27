@@ -63,11 +63,11 @@ def section(paper: Context) -> list:
         n.statement(
             "excess",
             """Let every slice stay in tension in the dwell, and let no slice creep backwards
-            in tension. Then the creep strain of slice $i$ exceeds the
-            mean creep strain $overline(epsilon)^c$ of the section by @eq:excess, in which
-            $Z$ does not appear. As a share of $overline(epsilon)^c$ the excess is at most
+            in tension. Then the creep strain of slice $i$ exceeds the mean creep strain
+            $overline(epsilon)^c$ of the section, weighted by area and modulus, by @eq:excess, in
+            which $Z$ does not appear. As a share of $overline(epsilon)^c$ the excess is at most
             $(sigma_i (0) \\/ E_i) \\/ (Z (S_0 - S(t)) \\/ overline(E))$ once the mean stress has
-            dropped. For $Z >= 1$ the creep strain of the slice is itself at
+            dropped. The creep strain of the slice is itself at
             most $(Z - 1) S_0 \\/ overline(E) + sigma_i (0) \\/ E_i$. If slices also yield in
             the dwell, @eq:excess holds with the creep strain and the plastic strain
             together.""",
@@ -75,7 +75,9 @@ def section(paper: Context) -> list:
         proof(
             f"Subtract the mean of {n.name('identity')} from @eq:identity. The mean stress",
             "does not rise, because no slice creeps backwards in tension, and the stress of",
-            "the slice is not below zero. For the share, divide by the mean.",
+            "the slice is not below zero. The same holds if slices yield, because in tension the",
+            "plastic strain can only grow. For the share, divide by the mean. The last bound",
+            "is @eq:identity with $S(t) >= 0$, $sigma_i (t) >= 0$ and $Z >= 1$.",
         ),
         text(
             "**What they say.** The first term of @eq:identity is the same for every slice",

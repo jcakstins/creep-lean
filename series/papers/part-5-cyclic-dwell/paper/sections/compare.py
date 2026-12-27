@@ -29,21 +29,27 @@ def section(paper: Context) -> list:
         tb.equation("(sigma_(0 L) / sigma_(0 B))^n >= k", label="eq:criterion"),
         n.statement(
             "more",
-            """Let the modulus $E_L$ of the slice be at most $k^(1 \\/ n)$ times the modulus
-            $E_B$ of the bulk, and let the bulk start in tension. If @eq:criterion holds, the
+            """Under strain control, let the slice and the bulk start in tension, and let the
+            modulus $E_L$ of the slice be at most $k^(1 \\/ n)$ times the modulus $E_B$ of the
+            bulk. If @eq:criterion holds, the
             creep rate of the slice is at least that of the bulk at every instant, and so is
-            its creep strain, for every dwell length. The same holds for any two monotone
-            creep laws $f_L$ and $f_B$ and a factor $q$ with $f_B (0) = 0$ and, for
-            $s >= 0$, $f_B (s) <= f_L (q s)$ and $E_L f_L (q s) <= q E_B f_B (s)$, if the
+            its creep strain, for every dwell length. The same holds for any two creep laws
+            $f_L$ and $f_B$ that do not fall with stress and a factor $q$, with $f_B (0) = 0$
+            and, for $s >= 0$, $f_B (s) <= f_L (q s)$ and $E_L f_L (q s) <= q E_B f_B (s)$, if the
             slice starts at least $q$ times higher.""",
         ),
         proof(
-            "Put $q = k^(1 \\/ n)$, the stress ratio at which the two creep rates are equal.",
-            "The slice starts at or above $q sigma_(0 B)$. If its stress came down to",
-            "$q sigma_B$, the two would be creeping at the same rate $f$. Then $q sigma_B$",
-            "would be falling at $q E_B f$, which is at least the rate $E_L f$ of the slice. The",
-            "slice therefore stays at or above $q sigma_B$, and its creep rate is never below",
-            "the bulk's.",
+            "For Norton's law put $q = k^(1 \\/ n)$. Then $f_L (q s) = f_B (s)$, and the condition",
+            "on the moduli gives $E_L f_L (q s) <= q E_B f_B (s)$, so the general case is the only",
+            "one to prove. The bulk does not go into compression, because it does not creep at",
+            "zero stress, so the two conditions on the laws hold at $s = sigma_B$ throughout. The",
+            "slice starts with $sigma_L >= q sigma_B$. Suppose that later",
+            "$sigma_L < q sigma_B$ over some time. Its law does not fall with stress, so in that",
+            "time its stress falls at the rate $E_L f_L (sigma_L) <= E_L f_L (q sigma_B) <= q E_B",
+            "f_B (sigma_B)$, which is the rate at which $q sigma_B$ falls. The difference",
+            "$sigma_L - q sigma_B$ then does not shrink in that time, so it cannot have become",
+            "negative. Hence $sigma_L >= q sigma_B$ throughout, and",
+            "$f_L (sigma_L) >= f_L (q sigma_B) >= f_B (sigma_B)$.",
         ),
         text(
             "The condition on the moduli holds for a slice with the modulus of the bulk and",
@@ -53,21 +59,25 @@ def section(paper: Context) -> list:
         ),
         n.statement(
             "less",
-            """Let both creep laws be monotone and that of the bulk zero at zero stress, and
-            let the bulk start in tension. If the slice is at least as stiff as the bulk,
-            creeps no faster at the same tensile stress, and starts its dwell no higher, its
-            creep strain is at most that of the bulk for every dwell length.""",
+            """Under strain control, let both creep laws be zero at zero stress and not fall
+            with stress, and let the bulk start in tension or at zero stress. If the slice is at
+            least as stiff as the bulk, creeps no faster at the same tensile stress, and starts
+            its dwell no higher, its creep strain is at most that of the bulk for every dwell
+            length.""",
         ),
         proof(
-            "Suppose the slice were ahead in creep strain at some instant. It would then",
-            "have dropped further from a start that was no higher, so its stress would be",
-            "below the bulk's and its creep rate no higher. It cannot get ahead.",
+            "The bulk does not go into compression, because it does not creep at zero stress, so",
+            "its creep strain is never negative. Suppose the slice were ahead in creep strain over",
+            "some time. The slice is at least as stiff, so its stress would then have dropped",
+            "further, from a start that was no higher, and would be below the bulk's. Its creep",
+            "rate would be no higher than its rate at the stress of the bulk, and so no higher",
+            "than the bulk's. Its lead could not have grown from zero.",
         ),
         text(
             "**Between the two.** Let the slice have the modulus of the bulk and creep more",
             "slowly, $k > 1$. A slice that starts between one and $k^(1 \\/ n)$ times",
             "the bulk's stress creeps more slowly than the bulk at first. It also relaxes",
-            "more slowly, so its stress falls behind less and less, and its creep rate",
+            "more slowly, so the lead of its stress over the bulk's grows, until its creep rate",
             "overtakes the bulk's at the time",
         ),
         tb.equation(
@@ -127,14 +137,16 @@ def section(paper: Context) -> list:
         n.statement(
             "scaled",
             """Let the yield stress and the creep strength of a slice both be $h >= 1$ times
-            those of the bulk, so that it creeps at the rate $f_B (s \\/ h)$ with $f_B$
-            monotone and $f_B (0) = 0$. Let both have the same modulus and start a dwell at
-            yield. Then the stress of the slice at time $t$ is $h$ times that of the bulk at
-            time $t \\/ h$, and its creep strain is between one and $h$ times that of the
-            bulk.""",
+            those of the bulk, so that it creeps at the rate $f_B (s \\/ h)$, where $f_B$ does
+            not fall with stress and $f_B (0) = 0$. Let both have the same modulus and start a
+            strain-controlled dwell at yield. Then the stress of the slice at time $t$ is $h$
+            times that of the bulk at time $t \\/ h$, and its creep strain is between one and $h$
+            times that of the bulk.""",
         ),
         proof(
-            "Substitute $h sigma (t \\/ h)$ into the relaxation equation of the slice. The",
+            "Substitute $h sigma_B (t \\/ h)$ into the relaxation equation of the slice: it is a",
+            "solution, and the only one from that start, because the law does not fall with stress",
+            "(Part I [@cakstins2026]). The",
             f"lower bound is {n.name('more')} with $q = h$. The upper bound holds because the",
             "bulk has relaxed further at $t$ than at $t \\/ h$.",
         ),

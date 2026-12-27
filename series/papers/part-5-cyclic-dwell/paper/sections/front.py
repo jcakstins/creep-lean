@@ -6,7 +6,6 @@ from paperkit import (
     SERIES,
     Context,
     opening,
-    sig,
     text,
 )
 
@@ -18,7 +17,7 @@ SUBTITLE = (
     "more than the bulk in a dwell, and why a hard layer starts its dwells lower from cycle "
     "to cycle"
 )
-DATE = "22 December 2026"
+DATE = "27 December 2026"
 
 AUTHORS = "**Janis Cakstins**"
 STATUS = (
@@ -39,25 +38,24 @@ def section(paper: Context) -> list:
             "one strain. Each slice has its own yield stress and creep law. The section is",
             "cycled with a tensile dwell, with and without elastic follow-up. Three results",
             "were not found in the sources read, and all are proved in Lean. First, in a",
-            "dwell the follow-up factor multiplies the mean stress of the section and not the",
-            "higher stress of the layer, so the layer can exceed the mean creep strain by at",
-            "most its own elastic strain. Second, in a strain-controlled dwell a layer with the",
-            "modulus of the bulk that creeps $k$ times more slowly has at least the creep strain",
-            "of the bulk for every",
-            "dwell length if it starts at least $k^(1 \\/ n)$ times higher, where $n$ is the",
-            "creep exponent, and at most that of the bulk if it starts no higher. Third, under",
-            "strain control a slice whose yield stress is more than half the",
-            "elastic stress range does not return to its yield stress each cycle. Creep moves",
-            "its cycle down until its dwells start at the range less its yield stress, or at",
-            "zero if that is negative. The",
-            "hardest slices therefore start their dwells lowest, and the slice with the most",
-            "creep strain per cycle can lie below the surface. For the proof stresses of one",
-            "published cast the surface of the layer has less creep strain per cycle than the",
-            f"bulk up to a strain range of {f.percent('surface_no_higher_than_bulk')} %, after",
-            f"a first dwell in which it has {sig(f.transient(3.0)['first_creep_over_bulk'], 2)}",
-            "times as much. The model is elastic and perfectly plastic, and no cyclic test",
-            "was available to compare with. R5 was not available, so any of this may already",
-            "be known.",
+            "dwell the follow-up strain is set by the drop of the mean stress of the section and",
+            "not by the higher stress of the layer. While all of the section is in tension and no",
+            "part of it creeps backwards, the layer can exceed the mean creep strain, weighted by",
+            "area and modulus, by at most its own elastic strain at the start of the dwell.",
+            "Second, in a strain-controlled dwell a layer with the modulus of the bulk that creeps",
+            "$k$ times more slowly has at least the creep strain of the bulk for every dwell",
+            "length if it starts at least $k^(1 \\/ n)$ times higher, where $n$ is the creep",
+            "exponent, and at most that of the bulk if it starts no higher. Third, under strain",
+            "control a slice whose yield stress is more than half the elastic stress range does",
+            "not return to its yield stress each cycle. Creep moves its cycle down until its",
+            "dwells start at the range less its yield stress, or at zero if that is negative.",
+            "Among these slices a harder one then starts its dwells no higher, and the slice with",
+            "the most creep strain per cycle can lie below the surface. For the proof stresses of",
+            "one published cast the surface of the layer settles to no more creep strain per cycle",
+            f"than the bulk up to a strain range of {f.percent('surface_no_higher_than_bulk')} %.",
+            "It can have several times as much as the bulk in the first dwell. The model is",
+            "elastic and perfectly plastic, and no cyclic test was available to compare with. R5",
+            "was not available, so any of this may already be known.",
         ),
         text(
             "**Keywords:** creep-fatigue; stress relaxation; elastic follow-up; shakedown;",

@@ -175,7 +175,7 @@ def _loops(ax, loops: dict) -> None:
             "surface slice, first dwell:\nstarts at its yield",
             0.3,
         ),
-        (hard["start"][last], ACCENT, ACCENT, "surface slice, steady cycle:\nstarts here", 0.45),
+        (hard["start"][last], ACCENT, ACCENT, "surface slice, steady cycle:\nstarts here", 0.62),
         (bulk["start"][last], CONTEXT, MUTED, "bulk: every dwell\nstarts at its yield", -1.5),
     )
     for stress, colour, ink, label, shift in marks:

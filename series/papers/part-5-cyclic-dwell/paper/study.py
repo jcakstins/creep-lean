@@ -8,7 +8,7 @@ Everything is dimensionless, as in `part5.cyclic`: stress in units of the bulk
 yield stress, strain in bulk yield strains, so that every number is a ratio to the homogeneous
 section. Three numbers come from tests: the Norton exponent of the cast as received, the
 factor by which the layer creeps more slowly, and the ratio of the proof stresses of the layer
-and the bulk. The creep strength of a slice is taken to rise in proportion to its yield
+and the bulk. The creep strength of a slice is taken to rise linearly with its yield
 stress, from the bulk's to the layer's. That rule is an assumption.
 """
 
@@ -57,7 +57,7 @@ def dwell_length(relaxed: float) -> float:
 
 
 def creep_factor(yield_stress):
-    """Assumed: creep strength rises in proportion to the yield stress, from one in the bulk
+    """Assumed: creep strength rises linearly with the yield stress, from one in the bulk
     to Q at the surface. The factor on the creep rate is the strength to the power n."""
     strength = 1 + (Q - 1) * (np.asarray(yield_stress, dtype=float) - 1) / (SURFACE_YIELD - 1)
     return strength**N
@@ -152,7 +152,7 @@ def transient() -> dict:
                 "creep_after_all_cycles": float(history.creep[:, 0].sum()),
             }
         )
-    return {"cycles": TRANSIENT_CYCLES, "rows": rows}
+    return {"cycles": TRANSIENT_CYCLES, "bulk_relaxed_to": RELAXED[1], "rows": rows}
 
 
 def loops() -> dict:

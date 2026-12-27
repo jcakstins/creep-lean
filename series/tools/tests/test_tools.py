@@ -346,7 +346,7 @@ include hidden in
 theorem odd : (1 / 2 : ℕ) = 0 := by simp
 /-- **X7.** It is sound, and an example applies it. -/
 theorem sound (f : ℝ → ℝ) (h : ∀ x, 0 ≤ f x) : 0 ≤ f 0 := h 0
-theorem Example.square : (0 : ℝ) ≤ 0 ^ 2 := sound (fun x => x ^ 2) fun x => sq_nonneg x
+theorem Example.planted : (0 : ℝ) ≤ 0 ^ 2 := sound (fun x => x ^ 2) fun x => sq_nonneg x
 end Part1
 """
 
@@ -361,7 +361,7 @@ end Part1
         self.assertEqual(never, {"X5"})
         self.assertIn("(hidden : n < 0)", planted["X6"].statement)
         self.assertIn("whole-number division", planted["X6"].traps)
-        self.assertEqual(record.examples["Part1.sound"], "Part1.Example.square")
+        self.assertEqual(record.examples["Part1.sound"], "Part1.Example.planted")
 
     def test_a_false_declaration_that_lean_was_told_not_to_check(self):
         """`planted` claims `False` and gives `True.intro` as its proof."""

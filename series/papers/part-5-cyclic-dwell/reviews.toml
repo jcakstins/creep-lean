@@ -1,0 +1,122 @@
+# Who compared each numbered result with its Lean statements, and how. docs/verification.md says how
+# a review is done; tools/reviews.py explains the entries and checks them.
+
+[[review]]
+result = "return-map"
+verdict = "holds"
+tried = "4000 strain paths of a perfectly plastic slice, in steps of random size: R from 0 to 10 sigma_y with 0, sigma_y and 2 sigma_y among them, any start and any end of the dwell within yield, half of them with a growth of the strain that the unloading takes back. 192 sections of 1 to 6 slices that creep in a dwell with follow-up and grow in it; slices yielded in 50 of them, and 35 have a slice with a negative inelastic strain. Another test shows that the printed 'if' is needed: with the two ends of section and spring moved between fixed limits, the growth stays and eq:map gives too low a start."
+compared = "The laws of plasticity in Section 2 are IsPlasticStep, a step that does not turn back is K0, and unloading and reloading under strain control is K0b. The two lines of eq:map are K1 and K2, which overlap at 2 sigma_y = R and agree there. Lean asks that the dwell ends within yield; the print has it from rho >= 0 and a start within yield. With follow-up, 'takes back the growth' is the hypothesis on e1 in K0c, and the range on loading is its Delta-epsilon. K0c gives the two steps, and eq:map then follows with K1 and K2; no Lean statement joins them, but the printed proof does. The proof is complete. The simple estimates are now the two values without rho, as the introduction has them."
+unchecked = "The cited notes, which could not be opened, so what R5 calls the simple estimates. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "7d1c1b99fb23ead9"
+
+[[review]]
+result = "once"
+verdict = "holds"
+tried = "400 histories of 1 to 60 dwells under strain control: sigma_y from R itself to 1000 R, a first start from 0 to sigma_y, and drops from nothing to the whole stress. Checked: no plastic strain on unloading, the next start, the sum of the drops and the sum of the creep strains. Another test shows that strain control is needed: with a follow-up factor above one the next dwell starts below the end of the last, with yield and without."
+compared = "sigma_y >= R and a tensile end of the dwell are hR and hnn in K4a, which gives both the unloading without yield and the next start. The sum over any number of dwells, also over the modulus, is K4. The creep strain as the drop over the modulus is F1 with Z = 1, which has no yield in the dwell; the print has this from 'drops', since a stress that only falls from within yield does not yield. The printed proof is complete, and strain control now stands in front of the whole statement."
+unchecked = "The cited notes, which could not be opened. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "206658ac3edae674"
+
+[[review]]
+result = "identity"
+verdict = "holds"
+tried = "120 sections of 1 to 6 slices, half of them with finite yield stresses, at 80 times each, with the strain solved from the fixed ends of section and spring and not from the printed formula: Z from 1 to 1001, starts of any sign, and creep laws that also creep backwards, fall with stress or creep at zero stress. eq:identity and the mean held to rounding."
+compared = "eq:follow is derived from the spring in F0 and is the field followUp of IsFollowUpBars, eq:identity is F1, the mean is F2 divided by the mean modulus, and the case with yield is F1a, which is about the start and the end of any dwell. The continuous creep strain that Lean asks for is now printed in Section 2. Lean asks for positive areas and moduli, which the words imply, and does not need areas that add up to one. F0a is the homogeneous section of Part I. The printed proof is complete."
+unchecked = "The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "d0883400d1634615"
+
+[[review]]
+result = "excess"
+verdict = "holds"
+tried = "200 sections of 1 to 6 slices, half of them with finite yield stresses, in more than 5000 states: Z from 1 to 1001, starts from zero stress upwards, and laws that are not negative in tension but may fall with stress or creep at zero stress; a history ends when a slice leaves tension. eq:excess, the share and the bound with S_0 held, and some states came within 80 % of the bound. Another test shows that three conditions are needed: tension, no creep backwards, and the mean weighted by area and modulus."
+compared = "Tension is hsigma, no creep backwards is hf, eq:excess is F3 and F5, the share is F5a, and the bound with S_0 is F4, whose 1 <= Z is 'never below one' in Section 2. The case with yield is F1a, whose hypothesis that no inelastic strain is negative follows, as the proof says, because in tension plastic strain can only grow. The printed proof is complete and has a step for each of the three bounds. The abstract, the introduction and the README now give the result with all its conditions: every slice in tension, none creeps backwards, the weighted mean, and the elastic strain at the start of the dwell."
+unchecked = "The comparison with the estimate in the cited book. Of the Lean proofs only that of F4 was seen; for the rest the statements and definitions were read."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "ab82678dad9b2475"
+
+[[review]]
+result = "slice-rate"
+verdict = "holds"
+tried = "3000 sets of creep rates at one instant, of any sign with a mean that is not negative, some all equal, and Z from 1 to 1001, with the stress rates from a linear system of compatibility and fixed ends; more than 200 cases each of faster slices, slower slices, rising stress and Z = 1. 100 dwells of 60 steps, in which each change of stress was compared with eq:rate."
+compared = "eq:rate is F6, a derivative from the right, and its mean rate is meanRate. The factor Z_i, its bounds for a faster and a slower slice and Z_i = 1 are F6a, with F7 and F8 as the same bounds on the stress rate; the rising stress is F8, and 'on its own' is F9. No yield is the constant m in IsFollowUpBars. Lean asks for Z >= 1, now printed in Section 2, and leaves out the instant at which the stress stands still, where Z_i has no value; 'while its stress falls' leaves it out too, and a slice at least as fast as the mean never stands still. The printed proof is complete."
+unchecked = "The internal report cited in the paragraph after the proof. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "a4ef834b88c212f5"
+
+[[review]]
+result = "more"
+verdict = "holds"
+tried = "4000 pairs with Norton's law in closed form, each at 17 dwell lengths over 16 decades: n from 0.3 to 15, k from 0.001 to 1e6, moduli up to the limit and starts from the limit, both with equality. 80 pairs of general laws that do not fall with stress, with flat parts, anywhere between the two printed bounds. No failure. Two more tests show that the slice has to start in tension (even n) and that strain control is needed (Z = 10 and a third slice)."
+compared = "The moduli are hE in H1a, the criterion is H1b with both starts positive, strain control is the follow-up factor 1 in both dwells, and the general claim is H1, where Monotone is 'do not fall with stress'. Lean asks for positive n, k and A, which is harmless, and sets no sign for q. The printed proof is complete: Norton's law is reduced to the general case, the bulk stays out of compression by f_B(0) = 0 and a law that does not fall with stress, so both conditions on the laws hold at its stress, and the difference of the stresses cannot become negative. Without f_B(0) = 0 the claim is false (one case, computed outside the test file), so the condition is needed. The abstract and the introduction claim it for equal moduli, which is a special case, and the README also for a stiffer slice, up to the printed limit."
+unchecked = "Laws with jumps and a factor q that is not positive, in numbers. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "ac88dbfb779711c9"
+
+[[review]]
+result = "less"
+verdict = "holds"
+tried = "3000 pairs of monotone laws of straight pieces, zero at zero stress, a third of the bulk's with a jump there, the slice's no faster in tension and free in compression. E_L/E_B from 1 to 50, a bulk that starts in tension or at zero stress, a slice from tension or compression, five dwell lengths each, solved exactly. No failure. A second test shows that the condition at zero stress is needed: a slice that creeps at the rate 1/2 at every stress gets the creep strain 2 where the bulk stops at 1."
+compared = "The laws that do not fall are hfL and hfB, the stiffness is hE, 'starts no higher' is hstart, 'in tension or at zero stress' is 0 <= sigma_0B, and strain control is Z = 1 in IsDwell. Lean asks for f_L <= f_B at every s >= 0; the print gives it by the tensile stresses and by both laws being zero at zero stress, which is a little more than Lean needs. The printed proof now has the step with the stiffness and the reason why the bulk's creep strain is not negative. The abstract, the introduction and the README claim no more: they have equal moduli and Norton's law."
+unchecked = "Whether a dwell exists for a law with jumps, which Lean assumes. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "443f0e821ff0864b"
+
+[[review]]
+result = "crossover"
+verdict = "holds"
+tried = "400 cases with 60 digits: n from 1.001 to 20, k - 1 from 0.001 to 10^4, starts, A and E over several decades, at times before, just before, just after and long after t_r, and with t_r below zero. All four conclusions were checked, the last one at and up to 10^30 times after a time that follows from the starts. No failure; an exponent of -1.001/n in place of -1/n in t_r makes the test fail."
+compared = "n > 1, k > 1, one modulus, positive starts and strain control are the hypotheses of H4d and H4e, for every solution. 'Exactly from t_r' is the equivalence in H4d, the sign of t_r is H4a, and 'long enough' is a T_0 for all longer dwells in H4e. 'Up to t_r below' has t > 0 in Lean; at t = 0 both creep strains are zero, which is harmless. A > 0 and E > 0 are meant by the words. The printed proof was followed line by line. The sentence before the result now says that the lead in stress grows until t_r, which is right for one modulus."
+unchecked = "That this is the crossover that the cited report of 2018 found. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "7b33a690798ab8bf"
+
+[[review]]
+result = "scaled"
+verdict = "holds"
+tried = "3000 cases, half with monotone laws of straight pieces, some with jumps, and half with Norton's law with n from 0.3 to 15: h from 1 up, h = 1 included, any yield stress and modulus, and dwells over six decades. The stress at t against h times the bulk's at t/h, and both bounds on the creep strain. No failure; a creep factor that is off by 0.1 % makes the test fail."
+compared = "h >= 1, the law that does not fall and is zero at zero stress, one modulus and strain control are the hypotheses of H3b, and its three conclusions are the printed ones, for every solution. The start at yield is any s_0 >= 0 in Lean, which is wider. The printed proof now names the one solution, which is A1 of Part I, and the general case of 'more' with q = h applies."
+unchecked = "The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "5bb284079a62123d"
+
+[[review]]
+result = "steady"
+verdict = "holds"
+tried = "1500 slices under strain control with a first start from zero to the yield stress, R up to four times the yield stress, laws of straight pieces and Norton's law, cycled until they settle (more than 1000 did). 400 sections of three slices with their own moduli, Z from 1 to 10 and yield in the dwell, at every start that repeats. No failure. Two more tests show that conditions are needed: a first dwell in compression (sigma_y = 1, R = 0.8) gives starts that rise from -0.2, and with follow-up a start of 0.9 repeats, not 0.5, if the unloading does not take the growth of the strain back."
+compared = "The printed statement and proof agree with Lean: the first start is h0 in K3b, the creep law is hf, hf0 and hfpos, one dwell length is one T > 0, 'from the second dwell on' is the shifted sequence, the bound R/2 is K3d, and the follow-up sentences are K3e with K0c, R being that of the slice. The README now names the strain at which every dwell starts, and the abstract, the introduction and the text after the proof agree with the result."
+unchecked = "Whether the starts settle with follow-up, which the paper says is only computed. The tutorial notes on R5. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "f72bf28360d4f63f"
+
+[[review]]
+result = "steady-cycle"
+verdict = "holds"
+tried = "3000 slices with R from the yield stress to twice it, both ends included, with the creep laws of 'steady' and dwells over many decades. The plastic strains on unloading and on reloading were counted apart from each other. No failure; a range below the yield stress makes the test fail. A second test takes R equal to the yield stress: the slice reaches its compressive yield stress and has no plastic strain, as the statement now allows."
+compared = "The range is hR and hR', the start at R - sigma_y is hstart and comes from 'steady', the plastic strain in compression is -(rho/E) in K5a, none on reloading is its fourth conclusion, and 'reaches' is sigma = -sigma_y. The drop rho >= 0 is not printed and follows from the creep laws that the statement now names. The compressive mean stress in the text after it is the last conclusion of K5a. The sentence on a specimen now has its two conditions, a bulk that yields both ways and a yield stress between R/2 and R."
+unchecked = "The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "6fe4c0d751ba49c0"
+
+[[review]]
+result = "regions"
+verdict = "holds"
+tried = "12000 pairs with n from 0.5 to 15, k from 1 to 10^4, R from 0.01 to 8 bulk yield stresses with R = 1 and R = 2 included, yield stresses up to 8 times the bulk's, both ends of the third region, and dwells over ten decades. Each region came up more than 500 times. No failure; k^(1/n) taken 5 % too small makes the test fail. The strain ranges 0.26, 0.48, 0.53 and 0.71 % were worked out again."
+compared = "The printed statement and proof agree with K6: Norton's law, n, k >= 1, the yield stresses, one modulus, the steady starts and the three regions with their signs. The text around it, the captions, the introduction and the README say 'no more' and 'at least as much', for the settled cycle. The sentence on the softest slices names its assumption, and limits.py, study.py and links.toml now describe the grading that the study uses: a straight line from the bulk's creep strength to the value at the surface."
+unchecked = "The dotted and dashed lines of the map, the hardening law, and the limit of 0.3 % in the cited report. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-27
+seal = "8be45b4e483ca328"

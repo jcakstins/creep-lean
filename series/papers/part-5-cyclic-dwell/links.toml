@@ -270,7 +270,7 @@ study = ["cycle", "map"]
 
 [[claim]]
 id = "strength-grading"
-what = "The creep strength of a slice rises in proportion to its yield stress"
+what = "The creep strength of a slice rises linearly with its yield stress, from the bulk's to the measured value at the surface"
 given = "assumption: only the end values, at the bulk and at the surface, are measured"
 
 [[code]]

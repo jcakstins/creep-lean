@@ -1,0 +1,861 @@
+"""Tries to break every numbered statement as it is printed: `test_<key>` draws cases from the
+printed conditions, all of them and no others, and checks the printed conclusion."""
+
+import math
+from collections.abc import Callable
+from dataclasses import dataclass
+from functools import partial
+from itertools import pairwise
+
+import mpmath
+import numpy as np
+import pytest
+from mpmath import mpf
+from scipy.integrate import solve_ivp
+from scipy.optimize import brentq
+
+
+def spread(rng: np.random.Generator, low: float, high: float) -> float:
+    """A number spread evenly over the decades from `low` to `high`."""
+    return float(math.exp(rng.uniform(math.log(low), math.log(high))))
+
+
+# ---------------------------------------------------------------- slices, sections and dwells
+
+
+def strained(stress: float, modulus: float, limit: float, steps) -> tuple[float, float]:
+    """The stress and the plastic strain of a perfectly plastic slice after some strain steps."""
+    plastic = 0.0
+    for step in steps:
+        trial = stress + modulus * step
+        stress = min(max(trial, -limit), limit)
+        plastic += (trial - stress) / modulus
+    return stress, plastic
+
+
+def in_steps(rng: np.random.Generator, strain: float) -> np.ndarray:
+    """A strain in five steps of random size that do not turn back."""
+    return strain * rng.dirichlet(np.ones(5))
+
+
+@dataclass
+class Section:
+    """Slices that share one strain, in series with a spring of `compliance` = C a / L."""
+
+    areas: np.ndarray
+    moduli: np.ndarray
+    laws: list[Callable[[float], float]]
+    limits: np.ndarray
+    compliance: float
+
+    @property
+    def mean_modulus(self) -> float:
+        return float(self.areas @ self.moduli)
+
+    @property
+    def follow_up(self) -> float:
+        return 1 + self.compliance * self.mean_modulus
+
+    def rates(self, stresses) -> np.ndarray:
+        return np.array([law(s) for law, s in zip(self.laws, stresses, strict=True)])
+
+    def stretch(self, starts, inelastic) -> float:
+        """The change of strain at which the ends of section and spring have not moved."""
+        load = self.areas @ starts
+
+        def gap(strain: float) -> float:
+            trial = starts + self.moduli * (strain - inelastic)
+            return strain + self.compliance * (
+                self.areas @ np.clip(trial, -self.limits, self.limits) - load
+            )
+
+        if np.isinf(self.limits).all():
+            return -gap(0.0) / self.follow_up
+        reach = 1.0
+        while gap(-reach) > 0 or gap(reach) < 0:
+            reach *= 2
+        return brentq(gap, -reach, reach, xtol=1e-15, rtol=1e-15)
+
+    def dwell(self, starts, steps: int, size: float = 0.02):
+        """Yields the stresses, creep strains, plastic strains and strain after each time step.
+        The creep rates are held in a step, whose largest creep strain is `size` elastic strains."""
+        stresses = np.array(starts, dtype=float)
+        creep, plastic = np.zeros_like(stresses), np.zeros_like(stresses)
+        for _ in range(steps):
+            rates = self.rates(stresses)
+            fastest = np.max(np.abs(rates) * self.moduli)
+            if fastest > 0:
+                creep = creep + rates * size * np.max(np.abs(stresses)) / fastest
+            strain = self.stretch(starts, creep + plastic)
+            trial = starts + self.moduli * (strain - creep - plastic)
+            stresses = np.clip(trial, -self.limits, self.limits)
+            plastic = plastic + (trial - stresses) / self.moduli
+            yield stresses, creep, plastic, strain
+
+
+def any_law(rng: np.random.Generator, scale: float, forwards: bool) -> Callable[[float], float]:
+    """A creep law, also one that falls with stress or creeps at zero stress. With `forwards` it
+    does not creep backwards in tension."""
+    n, rate = rng.uniform(0.3, 12), spread(rng, 1e-4, 1e2)
+    kind = rng.integers(5)
+    if kind == 0:
+        return lambda s: 0.0
+    if kind == 1:
+        return lambda s: rate
+    if kind == 2:
+        return lambda s: rate * math.sin(5 * s / scale) ** (2 if forwards else 1)
+    if kind == 3 and not forwards:
+        return lambda s: -rate * math.tanh(s / scale)
+    return lambda s: rate * math.copysign(abs(s / scale) ** n, s)
+
+
+def any_section(rng: np.random.Generator, scale: float, forwards: bool, yields: bool) -> Section:
+    """One to six slices of any size and modulus, with a rigid, a stiff or a soft spring."""
+    count = int(rng.integers(1, 7))
+    areas = rng.dirichlet(np.full(count, 0.5)) + 1e-6
+    areas /= areas.sum()
+    moduli = np.array([spread(rng, 0.1, 10) for _ in range(count)])
+    laws = [any_law(rng, scale, forwards) for _ in range(count)]
+    limits = np.full(count, np.inf)
+    if yields:
+        limits = scale * rng.uniform(0.2, 1.5, count)
+    compliance = 0.0 if rng.random() < 0.2 else spread(rng, 1e-2, 1e3) / (areas @ moduli)
+    return Section(areas, moduli, laws, limits, compliance)
+
+
+# ---------------------------------------------------------------- the two rules of Section 2
+
+
+def next_start(start: float, drop: float, limit: float, reach: float) -> float:
+    """The next start-of-dwell stress as eq:map prints it; `reach` is R."""
+    return limit if 2 * limit <= reach else max(start - drop, reach - limit)
+
+
+def test_return_map():
+    """Draws a yield stress, R from zero to ten yield stresses with 2 sigma_y = R among them, any
+    start within yield, any drop, and with follow-up any growth of the strain in the dwell, which
+    the unloading takes back, with an inelastic strain of either sign."""
+    rng = np.random.default_rng(1)
+    first = second = 0
+    for case in range(4000):
+        limit, modulus = spread(rng, 1e-2, 1e2), spread(rng, 1e-1, 1e2)
+        reach = limit * rng.choice([0, 1, 2, rng.uniform(0, 3), rng.uniform(0, 10)])
+        start = limit * rng.choice([1, 0, -1, rng.uniform(-1, 1)])
+        end = rng.choice([start, -limit, rng.uniform(-limit, start)])
+        growth = 0.0 if case % 2 else spread(rng, 1e-3, 1e1) * limit / modulus
+        if growth:  # the slice may end higher than it started when the structure feeds strain in
+            end = rng.uniform(-limit, min(limit, start + modulus * growth))
+        inelastic = growth + (start - end) / modulus
+        low, _ = strained(end, modulus, limit, in_steps(rng, -reach / modulus - growth))
+        high, _ = strained(low, modulus, limit, in_steps(rng, reach / modulus))
+        printed = next_start(start, modulus * inelastic, limit, reach)
+        assert high == pytest.approx(printed, abs=1e-11 * (limit + reach + modulus * growth))
+        first, second = first + (2 * limit <= reach), second + (2 * limit >= reach)
+    assert min(first, second) > 500
+
+
+def test_return_map_after_a_dwell_of_a_section():
+    """Draws sections whose slices creep and yield in a dwell with follow-up, starts of any sign
+    within yield, and the strain range on loading. The unloading takes the growth back as well. A
+    section that has become shorter in the dwell, by creep in compression, has not grown."""
+    rng = np.random.default_rng(2)
+    yielded = 0
+    for _ in range(200):
+        section = any_section(rng, 1.0, forwards=True, yields=True)
+        starts = section.limits * rng.uniform(-0.3, 1, len(section.limits))
+        *_, (stresses, creep, plastic, growth) = section.dwell(starts, 60)
+        loading = spread(rng, 1e-1, 1e1)
+        if growth < 0:
+            continue
+        yielded += np.max(np.abs(plastic)) > 1e-6
+        for i, modulus in enumerate(section.moduli):
+            drop = modulus * (creep[i] + plastic[i])
+            limit = section.limits[i]
+            low, _ = strained(stresses[i], modulus, limit, in_steps(rng, -loading - growth))
+            high, _ = strained(low, modulus, limit, in_steps(rng, loading))
+            printed = next_start(starts[i], drop, limit, modulus * loading)
+            assert high == pytest.approx(printed, abs=1e-9 * (1 + modulus * loading))
+    assert yielded > 20
+
+
+def test_return_map_needs_the_growth_taken_back():
+    """Draws homogeneous sections with a spring, whose two ends move back and forth between fixed
+    limits. The growth of the strain in the dwell then stays, and eq:map gives a lower start."""
+    rng = np.random.default_rng(12)
+    for _ in range(100):
+        z, limit = 1 + spread(rng, 1e-1, 30), spread(rng, 1e-1, 1e1)
+        start = limit * rng.uniform(0.5, 1)
+        end = start * rng.uniform(0.3, 0.9)
+        reach = limit * rng.uniform(0.1, 1)
+        # nothing yields on the way, so equal and opposite moves of the ends undo each other
+        low, squeezed = strained(end, 1.0, limit, [-reach])
+        after, stretched = strained(low, 1.0, limit, [reach])
+        assert squeezed == 0 and abs(stretched) < 1e-12 * limit
+        assert next_start(start, z * (start - end), limit, reach) < after - 1e-3 * limit
+
+
+def test_once():
+    """Draws sigma_y from R upwards, a first start within yield, and up to 60 dwells under strain
+    control, each of which ends at any stress that is not compressive."""
+    rng = np.random.default_rng(3)
+    for _ in range(400):
+        modulus, reach = spread(rng, 1e-1, 1e2), spread(rng, 1e-2, 1e2)
+        limit = reach * rng.choice([1, 1 + spread(rng, 1e-6, 1), spread(rng, 1, 1e3)])
+        first = stress = limit * rng.choice([1, rng.uniform(0, 1)])
+        drops = total_creep = 0.0
+        for _ in range(int(rng.integers(1, 61))):
+            start = stress
+            creep = start / modulus * rng.choice([0, 1, rng.uniform(0, 1), rng.uniform(0, 0.05)])
+            end = max(start - modulus * creep, 0.0)
+            low, squeezed = strained(end, modulus, limit, in_steps(rng, -reach / modulus))
+            stress, _ = strained(low, modulus, limit, in_steps(rng, reach / modulus))
+            assert abs(squeezed) * modulus <= 1e-12 * limit
+            assert stress == pytest.approx(end, abs=1e-12 * limit)
+            drops, total_creep = drops + start - end, total_creep + creep
+        assert drops <= first + 1e-10 * limit
+        assert total_creep <= first / modulus + 1e-10 * limit / modulus
+
+
+def test_once_needs_strain_control():
+    """Draws one dwell as in `test_once`, but with a follow-up factor above one and the growth of
+    the strain taken back. The next dwell starts below the end of this one, also without yield."""
+    rng = np.random.default_rng(10)
+    yielded = 0
+    for _ in range(200):
+        z, reach = 1 + spread(rng, 1e-2, 30), spread(rng, 1e-1, 1e1)
+        limit = reach * rng.choice([1, 1 + spread(rng, 1e-2, 1)])
+        start = limit * rng.uniform(0.1, 1)
+        end = start * rng.uniform(0.1, 0.9)
+        growth = (z - 1) * (start - end)  # of the strain, for the modulus 1
+        low, squeezed = strained(end, 1.0, limit, [-reach - growth])
+        after, _ = strained(low, 1.0, limit, [reach])
+        assert after < end - 1e-6 * limit
+        yielded += squeezed < 0
+    assert 20 < yielded < 180
+
+
+# ---------------------------------------------------------------- a dwell with follow-up
+
+
+def test_identity():
+    """Draws sections in series with a spring, any sign of start and any creep law, also laws that
+    creep backwards or do not rise with stress, without yield and with yield in the dwell."""
+    rng = np.random.default_rng(4)
+    yielded = 0
+    for case in range(120):
+        section = any_section(rng, 1.0, forwards=False, yields=case % 2 == 1)
+        starts = np.minimum(section.limits, 1.5) * rng.uniform(-1, 1, len(section.moduli))
+        z, mean_modulus = section.follow_up, section.mean_modulus
+        for stresses, creep, plastic, _ in section.dwell(starts, 80):
+            fall = section.areas @ (starts - stresses)
+            inelastic = creep + plastic
+            if case % 2 == 0:
+                assert not plastic.any()
+            printed = (z - 1) * fall / mean_modulus + (starts - stresses) / section.moduli
+            size = 1e-9 * (1 / section.moduli.min() + np.max(np.abs(inelastic)))
+            assert inelastic == pytest.approx(printed, abs=size)
+            mean = (section.areas * section.moduli) @ inelastic / mean_modulus
+            assert mean == pytest.approx(z * fall / mean_modulus, abs=size)
+        yielded += np.max(np.abs(plastic)) > 1e-6
+    assert yielded > 20
+
+
+def test_excess():
+    """Draws sections that start in tension or at zero stress, with creep laws that are not
+    negative in tension but may fall with stress; a history ends when a slice leaves tension."""
+    rng = np.random.default_rng(5)
+    checked = yielded = close = 0
+    for case in range(200):
+        section = any_section(rng, 1.0, forwards=True, yields=case % 2 == 1)
+        lowest = rng.choice([0, 0.5])
+        starts = np.minimum(section.limits, 1.5) * rng.uniform(lowest, 1, len(section.moduli))
+        z, mean_modulus = section.follow_up, section.mean_modulus
+        weights = section.areas * section.moduli / mean_modulus
+        own, load = starts / section.moduli, section.areas @ starts
+        for stresses, creep, plastic, _ in section.dwell(starts, 150):
+            if stresses.min() < 0:
+                break
+            inelastic, fall = creep + plastic, load - section.areas @ stresses
+            mean = weights @ inelastic
+            size = 1e-9 * (1 / section.moduli.min() + np.max(inelastic))
+            excess = (starts - stresses) / section.moduli - fall / mean_modulus
+            assert inelastic - mean == pytest.approx(excess, abs=size)
+            assert np.all(excess <= own + size)
+            assert np.all(inelastic <= (z - 1) * load / mean_modulus + own + size)
+            if fall > 1e-6 * load:
+                share = (inelastic - mean) / mean
+                assert np.all(share <= own / (z * fall / mean_modulus) * (1 + 1e-6) + 1e-6)
+            checked += 1
+            yielded += plastic.max() > 1e-6
+            close += np.max(excess / (own + size)) > 0.8
+    assert checked > 5000 and yielded > 500 and close > 50
+
+
+def test_excess_needs_its_conditions():
+    """Three sections that break one condition each, and with it the bound: a slice that leaves
+    tension, a slice that creeps backwards in tension, and a mean that is weighted by area only."""
+    nothing, held = (lambda s: 0.0), np.full(2, np.inf)
+    halves, equal = np.array([0.5, 0.5]), np.array([1.0, 1.0])
+
+    leaves = Section(halves, equal, [lambda s: 1.0, nothing], held, 0.0)
+    *_, (stresses, creep, _, _) = leaves.dwell(np.array([1.0, 1.0]), 150)
+    assert stresses.min() < 0 and creep[0] - halves @ creep > 1
+
+    backwards = Section(halves, equal, [lambda s: s, lambda s: -1.0], held, 0.0)
+    *_, (stresses, creep, _, _) = backwards.dwell(np.array([1.0, 1.0]), 150)
+    assert stresses.min() > 0 and creep[0] - halves @ creep > 1
+
+    moduli = np.array([1.0, 10.0])
+    unlike = Section(halves, moduli, [nothing, lambda s: s**4], held, 9 / (halves @ moduli))
+    starts = np.array([0.1, 1.0])
+    *_, (stresses, creep, _, _) = unlike.dwell(starts, 400)
+    own = starts[1] / moduli[1]
+    assert stresses.min() > 0 and creep[1] - halves @ creep > 2 * own
+    assert creep[1] - halves * moduli @ creep / unlike.mean_modulus < own
+
+
+def test_slice_rate():
+    """Draws the creep rates of the slices at one instant, of any sign as long as their mean is
+    not negative, some equal to the mean, and a spring from rigid to very soft."""
+    rng = np.random.default_rng(6)
+    faster = slower = rising = rigid = 0
+    for _ in range(3000):
+        section = any_section(rng, 1.0, forwards=False, yields=False)
+        count, moduli = len(section.moduli), section.moduli
+        rates = np.array([spread(rng, 1e-3, 1) for _ in range(count)])
+        rates *= rng.choice([1, 1, 1, -1, 0], count)
+        rates = np.full(count, rng.choice([0.0, 1.0])) if rng.random() < 0.05 else rates
+        mean = section.areas * moduli @ rates / section.mean_modulus
+        # the shared strain rate and the stress rates, from fixed ends of section and spring
+        system = np.eye(count + 1)
+        system[:count, count] = -moduli
+        system[count, :count] = section.compliance * section.areas
+        *stress_rates, strain_rate = np.linalg.solve(system, [*(-moduli * rates), 0.0])
+        z, size = section.follow_up, 1e-9 * np.max(np.abs(rates))
+        assert strain_rate - np.array(stress_rates) / moduli == pytest.approx(rates, abs=size)
+        printed = moduli * ((1 - 1 / z) * mean - rates)
+        assert stress_rates == pytest.approx(printed, abs=size * moduli.max())
+        if mean < 0:
+            continue
+        for rate, stress_rate, modulus in zip(rates, stress_rates, moduli, strict=True):
+            if rate <= 0:
+                continue
+            share = -stress_rate / (modulus * rate)  # 1 / Z_i
+            slack = 1e-9 + size / rate
+            if rate >= mean:
+                assert 1 / z - slack <= share <= 1 + slack
+                faster += 1
+            elif share > slack:
+                assert share <= 1 / z + slack
+                slower += 1
+            if rate < (1 - 1 / z) * mean - size:
+                assert stress_rate > 0
+                rising += 1
+            if section.compliance == 0:
+                assert share == pytest.approx(1, abs=slack)
+                rigid += 1
+    assert min(faster, slower, rising, rigid) > 200
+
+
+def test_slice_rate_along_a_dwell():
+    """Draws sections that creep without yield, starts of any sign and any creep law, and compares
+    the change of stress in each short time step with eq:rate."""
+    rng = np.random.default_rng(7)
+    for _ in range(100):
+        section = any_section(rng, 1.0, forwards=False, yields=False)
+        before = np.array(rng.uniform(-1, 1, len(section.moduli)))
+        creep_before, z = np.zeros_like(before), section.follow_up
+        for stresses, creep, _, _ in section.dwell(before, 60):
+            # the creep rates are held in a step, so their ratios are those of the increments
+            rates = creep - creep_before
+            mean = section.areas * section.moduli @ rates / section.mean_modulus
+            printed = section.moduli * ((1 - 1 / z) * mean - rates)
+            assert stresses - before == pytest.approx(printed, abs=1e-9)
+            assert rates * np.max(np.abs(section.rates(before))) == pytest.approx(
+                section.rates(before) * np.max(np.abs(rates)), abs=1e-9 * (1 + np.max(rates))
+            )
+            before, creep_before = stresses, creep
+
+
+# ---------------------------------------------------------------- a slice against the bulk
+
+
+def norton(modulus: float, factor: float, n: float, start: float, time: float):
+    """The stress that is left at fixed strain in a slice with the rate `factor` s^n, and its creep
+    strain. Below n = 1 the stress comes down to zero in a finite time."""
+    age = modulus * factor * start ** (n - 1) * time
+    if (n - 1) * age <= -1:
+        return 0.0, start / modulus
+    power = -age if n == 1 else -math.log1p((n - 1) * age) / (n - 1)
+    return start * math.exp(power), -start * math.expm1(power) / modulus
+
+
+def test_more():
+    """Draws Norton creep with n from 0.3 to 15 and any k > 0, a modulus ratio up to k^(1/n), a
+    start ratio from k^(1/n) upwards, both with equality, and dwells from very short to very long.
+    Both start in tension, and each relaxes on its own, as strain control means."""
+    rng = np.random.default_rng(8)
+    for _ in range(4000):
+        n = rng.choice([1.0, 2.0, 4.0, rng.uniform(0.3, 15)])
+        k, factor = rng.choice([1.0, spread(rng, 1e-3, 1e6)]), spread(rng, 1e-6, 1e3)
+        q = k ** (1 / n)
+        bulk_modulus, bulk_start = spread(rng, 1e-1, 1e2), spread(rng, 1e-1, 1e1)
+        modulus = bulk_modulus * q * rng.choice([1, spread(rng, 1e-3, 1)])
+        start = bulk_start * q * rng.choice([1, 1 + spread(rng, 1e-6, 1), spread(rng, 1, 30)])
+        pace = bulk_modulus * factor * bulk_start ** (n - 1)
+        for age in np.logspace(-8, 8, 17):
+            time = age / pace
+            bulk, bulk_creep = norton(bulk_modulus, factor, n, bulk_start, time)
+            stress, creep = norton(modulus, factor / k, n, start, time)
+            assert factor / k * stress**n >= factor * bulk**n * (1 - 1e-9) - 1e-300
+            assert creep >= bulk_creep * (1 - 1e-9)
+
+
+def test_more_needs_the_slice_in_tension():
+    """Draws an even exponent and a slice that starts in compression: eq:criterion holds, but the
+    slice creeps backwards."""
+    rng = np.random.default_rng(11)
+    for _ in range(20):
+        n, k = float(rng.choice([2, 4, 6])), spread(rng, 1, 1e2)
+        ratio = -(k ** (1 / n)) * rng.uniform(1.01, 3)
+        assert ratio**n >= k
+        _, bulk_creep = norton(1.0, 1.0, n, 1.0, 1.0)
+        _, squeeze = norton(1.0, 1 / k, n, -ratio, 1.0)
+        assert -squeeze < 0 < bulk_creep
+
+
+def test_more_needs_strain_control():
+    """One section with Z = 10: the slice, a bulk twice as stiff with the same creep law and start,
+    and a third slice that creeps faster and feeds strain into both."""
+    laws = [lambda s: s**4, lambda s: s**4, lambda s: 100 * s**4]
+    areas, moduli = np.array([0.1, 0.1, 0.8]), np.array([0.5, 1.0, 1.0])
+    section = Section(areas, moduli, laws, np.full(3, np.inf), 9 / (areas @ moduli))
+    assert section.follow_up == pytest.approx(10)
+    *_, (_, creep, _, _) = section.dwell(np.ones(3), 60)
+    assert 0 < creep[0] < 0.5 * creep[1]
+
+
+def test_more_for_two_monotone_laws():
+    """Draws monotone laws, a factor q, moduli and starts that meet the printed conditions of the
+    general claim, with the law of the slice anywhere between its two printed bounds."""
+    rng = np.random.default_rng(9)
+    for _ in range(80):
+        q, bulk_modulus = spread(rng, 1e-1, 1e1), spread(rng, 1e-1, 1e1)
+        modulus = q * bulk_modulus * rng.choice([1, spread(rng, 1e-2, 1)])
+        room = q * bulk_modulus / modulus
+        knots = np.concatenate([[0], np.sort(rng.uniform(0, 1, 6)), [1]])
+        heights = np.concatenate([[0], np.cumsum(rng.exponential(1, 7) * rng.integers(0, 2, 7))])
+        others = np.concatenate([[0], np.cumsum(rng.exponential(2, 7) * rng.integers(0, 2, 7))])
+
+        def bulk_law(s: float, knots=knots, heights=heights) -> float:
+            """Zero up to zero stress, flat in places, and constant above one."""
+            return float(np.interp(s, knots, heights))
+
+        def slice_law(s: float, q=q, room=room, knots=knots, others=others) -> float:
+            """Any monotone curve, held between f_B and `room` f_B at the stress s / q."""
+            bulk = bulk_law(s / q)
+            return min(max(bulk, float(np.interp(s / q, knots, others))), room * bulk)
+
+        bulk_start = rng.uniform(0.05, 1)
+        start = q * bulk_start * rng.choice([1, rng.uniform(1, 1.2), rng.uniform(1, 5)])
+        end = spread(rng, 1e-2, 1e2) / bulk_modulus
+
+        def slope(_, y, moduli=(modulus, bulk_modulus)):
+            return [-moduli[0] * slice_law(y[0]), -moduli[1] * bulk_law(y[1])]
+
+        path = solve_ivp(
+            slope,
+            (0, end),
+            [start, bulk_start],
+            method="LSODA",
+            t_eval=np.linspace(0, end, 60),
+            rtol=1e-9,
+            atol=1e-11,
+        )
+        assert path.success
+        for stress, bulk in path.y.T:
+            assert stress >= q * bulk - 1e-7
+            assert slice_law(stress) >= bulk_law(bulk) - 1e-5 * (1 + max(heights) / knots[1])
+            assert (start - stress) / modulus >= (bulk_start - bulk) / bulk_modulus - 1e-6 / modulus
+
+
+# ---------------------------------------------------------------- one dwell, and the steady cycle
+
+
+class Pieces:
+    """A monotone creep law of straight pieces. `below` and `above` are the limits of the rate at
+    each knot. They differ where the law jumps. Outside the knots the rate is constant."""
+
+    def __init__(self, knots, below, above):
+        self.knots, self.below, self.above = map(np.asarray, (knots, below, above))
+
+    def sides(self, stress):
+        """The knots next to the stress, and the limits of the rate just below and above it."""
+        i = np.searchsorted(self.knots, stress, side="left")
+        j = np.searchsorted(self.knots, stress, side="right")
+        inside = i == j and 0 < i < len(self.knots)
+        if inside:
+            left, right = self.knots[i - 1], self.knots[i]
+            part = (stress - left) / (right - left)
+            rate = self.above[i - 1] + part * (self.below[i] - self.above[i - 1])
+            return i - 1, j, rate, rate
+        if i == j:
+            rate = self.below[0] if i == 0 else self.above[-1]
+            return i - 1, j, rate, rate
+        return i - 1, j, self.below[i], self.above[i]
+
+
+def relaxed(law, modulus, stress, time):
+    """The stress after a dwell at fixed strain, exactly: it solves d stress/dt = -modulus * rate
+    piece by piece, on each of which the rate is linear in the stress."""
+    while time > 0:
+        i, j, below, above = law.sides(stress)
+        if below <= 0 <= above:
+            return stress
+        down = below > 0
+        rate = below if down else above
+        outside = i < 0 if down else j >= len(law.knots)
+        if outside:
+            return stress - modulus * rate * time
+        end, rate_at_end = (law.knots[i], law.above[i]) if down else (law.knots[j], law.below[j])
+        slope = (rate - rate_at_end) / (stress - end)
+        if slope * abs(stress - end) <= 1e-13 * abs(rate):
+            needed = (stress - end) / (modulus * rate)
+        elif rate * rate_at_end <= 0:
+            needed = math.inf
+        else:
+            needed = math.log(rate / rate_at_end) / (modulus * slope)
+        if needed > time:
+            if slope == 0:
+                return stress - modulus * rate * time
+            return stress + rate / slope * math.expm1(-modulus * slope * time)
+        stress, time = end, time - needed
+    return stress
+
+
+def climb(rng, count, start):
+    """The limits of a rate that does not fall, at `count` knots after a value `start`. Some pieces
+    are level and some knots jump."""
+    steps = rng.lognormal(0, 1.5, (count, 2)) * (rng.random((count, 2)) < (0.8, 0.3))
+    limits = start + np.cumsum(steps.ravel()).reshape(count, 2)
+    return limits[:, 0], limits[:, 1]
+
+
+def a_law(rng, top, jump=False, positive=False):
+    """A monotone law that is zero at zero stress, with knots up to `top` in tension and in
+    compression. With `positive` its rate is positive at every tensile stress."""
+    count = int(rng.integers(1, 6))
+    knots = np.sort(top * rng.uniform(0.02, 1, count))
+    start = rng.lognormal() if jump else 0.0
+    up = climb(rng, count, start)
+    if positive and start == 0 and up[0][0] == 0:
+        up = (up[0] + 0.1, up[1] + 0.1)
+    pressed = rng.lognormal() if jump else 0.0
+    down = climb(rng, count, pressed)
+    return Pieces(
+        np.concatenate([-knots[::-1], [0.0], knots]),
+        np.concatenate([-down[1][::-1], [-pressed], up[0]]),
+        np.concatenate([-down[0][::-1], [start], up[1]]),
+    )
+
+
+def norton_stress(modulus, factor, exponent, stress, time):
+    """The stress after a dwell at fixed strain with the creep rate factor * stress^exponent, from
+    a stress that is not negative."""
+    if stress == 0:
+        return 0.0
+    if abs(exponent - 1) < 1e-12:
+        return stress * math.exp(-modulus * factor * time)
+    # the change of stress^(1 - n), as a share of its first value
+    grown = 1 + (exponent - 1) * modulus * factor * time * stress ** (exponent - 1)
+    return stress * grown ** (-1 / (exponent - 1)) if grown > 0 else 0.0
+
+
+def slower(rng, law):
+    """A monotone law that is zero at zero stress and nowhere faster in tension than `law`. In
+    compression it is free."""
+    zero = len(law.knots) // 2
+    start = rng.lognormal() * rng.integers(0, 2)
+    other = climb(rng, zero, start)
+    below = np.concatenate([np.zeros(zero + 1), np.minimum(law.below[zero + 1 :], other[0])])
+    above = np.concatenate([np.zeros(zero), np.minimum(law.above[zero:], [start, *other[1]])])
+    below[zero] = -rng.lognormal() * rng.integers(0, 2)
+    down = climb(rng, zero, -below[zero])
+    below[:zero], above[:zero] = -down[1][::-1], -down[0][::-1]
+    return Pieces(law.knots, below, above)
+
+
+def test_less():
+    """Draws two monotone laws of straight pieces that are zero at zero stress, some with jumps,
+    the slice's no faster in tension and free in compression, a slice at least as stiff, a bulk that
+    starts in tension or at zero stress, and any start of the slice that is no higher."""
+    rng = np.random.default_rng(51)
+    for case in range(3000):
+        bulk = a_law(rng, 1.5, jump=case % 3 == 0)
+        slice_ = slower(rng, bulk)
+        e_bulk = rng.lognormal()
+        e_slice = e_bulk * rng.choice([1, 1 + rng.exponential(), 50])
+        bulk_start = rng.choice([0.0, 1.0, rng.uniform(1e-3, 1.5)], p=[0.1, 0.4, 0.5])
+        slice_start = rng.choice([bulk_start, rng.uniform(0, bulk_start), rng.uniform(-1.5, 0)])
+        for time in 10 ** rng.uniform(-3, 3, 5):
+            bulk_creep = (bulk_start - relaxed(bulk, e_bulk, bulk_start, time)) / e_bulk
+            slice_creep = (slice_start - relaxed(slice_, e_slice, slice_start, time)) / e_slice
+            assert slice_creep <= bulk_creep + 1e-9 * (1 + 1 / e_bulk)
+
+
+def test_less_needs_a_slice_that_does_not_creep_at_zero_stress():
+    """Shows that the condition at zero stress is needed. The bulk creeps at the rate 1 in tension
+    and not at zero stress, and the slice at the rate 1/2 at every stress. From the stress 1, with
+    the modulus 1, the bulk stops at the creep strain 1 and the slice has 2 at the time 4."""
+    bulk = Pieces([0.0], [0.0], [1.0])
+    slice_ = Pieces([0.0], [0.5], [0.5])
+    assert 1 - relaxed(bulk, 1.0, 1.0, 4.0) == pytest.approx(1)
+    assert 1 - relaxed(slice_, 1.0, 1.0, 4.0) == pytest.approx(2)
+
+
+def test_crossover():
+    """Draws n in (1, 20], k in (1, 10^4], both starts over four decades, A and E, and dwells
+    before, at and after t_r and long after it. It computes with 60 digits."""
+    rng = np.random.default_rng(53)
+    signs = set()
+    with mpmath.workdps(60):
+        for _ in range(400):
+            n = 1 + mpf(rng.choice([rng.uniform(1e-3, 0.1), rng.uniform(0.1, 19)]))
+            k = 1 + mpf(10 ** rng.uniform(-3, 4))
+            a, e = (mpf(10 ** rng.uniform(-3, 3)) for _ in range(2))
+            bulk = mpf(10 ** rng.uniform(-2, 2))
+            ratio = rng.choice([1, 10 ** rng.uniform(-2, 2), float(k ** (1 / n)) * 0.99])
+            layer = bulk * mpf(ratio)
+
+            def stress(start, factor, time, n=n, e=e):
+                return (start ** (1 - n) + (n - 1) * e * factor * time) ** (1 / (1 - n))
+
+            t_r = (k ** ((n - 1) / n) * layer ** (1 - n) - bulk ** (1 - n)) / (
+                (n - 1) * e * a * (1 - k ** (-1 / n))
+            )
+            assert (t_r > 0) == (layer < k ** (1 / n) * bulk)
+            signs.add(bool(t_r > 0))
+            scale = bulk ** (1 - n) / (e * a)
+            times = [mpf(0), *(scale * mpf(10**x) for x in rng.uniform(-6, 6, 6))]
+            if t_r > 0:
+                times += [t_r * mpf(x) for x in ("1e-6", "0.5", "0.999999", "1.000001", "10")]
+                times += [t_r * mpf(x) for x in rng.random(3)]
+            for time in times:
+                on_bulk, on_layer = stress(bulk, a, time), stress(layer, a / k, time)
+                assert (a / k * on_layer**n >= a * on_bulk**n) == (time >= t_r)
+                if 0 < time <= t_r:
+                    assert layer - on_layer < bulk - on_bulk
+            if layer > bulk:
+                # by this time the stress of the slice is below the difference of the starts
+                long = (layer - bulk) ** (1 - n) * k / ((n - 1) * e * a)
+                for time in [long * mpf(10) ** x for x in (0, 0.1, 1, 3, 10, 30)]:
+                    assert layer - stress(layer, a / k, time) > bulk - stress(bulk, a, time)
+    assert signs == {True, False}
+
+
+def test_scaled():
+    """Draws a monotone law of straight pieces that is zero at zero stress, or Norton's, h from 1 to
+    20, a yield stress, a modulus and dwells over six decades."""
+    rng = np.random.default_rng(54)
+    for case in range(3000):
+        h = rng.choice([1.0, 1 + rng.exponential(), rng.uniform(1, 20)])
+        modulus, bulk = rng.lognormal(), rng.uniform(0.01, 1.5)
+        if case % 2:
+            law = a_law(rng, 1.5, jump=case % 3 == 0)
+            harder = Pieces(h * law.knots, law.below, law.above)
+            after = partial(relaxed, law, modulus)
+            slice_after = partial(relaxed, harder, modulus)
+        else:
+            n = rng.uniform(0.3, 15)
+            after = partial(norton_stress, modulus, 1.0, n)
+            slice_after = partial(norton_stress, modulus, h**-n, n)
+        for time in 10 ** rng.uniform(-3, 3, 4):
+            on_slice = slice_after(h * bulk, time)
+            assert on_slice == pytest.approx(h * after(bulk, time / h), rel=1e-9, abs=1e-9)
+            creep, slice_creep = bulk - after(bulk, time), h * bulk - on_slice
+            assert creep - 1e-9 * h <= slice_creep <= h * creep + 1e-9 * h
+
+
+def reversed_and_reloaded(end, unloading, loading, limit):
+    """An elastic, perfectly plastic slice from the end of a dwell: down by one elastic range and up
+    by another. Returns the next start, and the plastic strains in compression and in tension times
+    the modulus."""
+    low = max(end - unloading, -limit)
+    high = min(low + loading, limit)
+    return high, low - (end - unloading), (low + loading) - high
+
+
+def a_dwell(rng, limit):
+    """A creep law that is zero at zero stress, positive in tension and non-decreasing, or Norton's,
+    as the stress after a dwell of a random fixed length."""
+    modulus = rng.lognormal()
+    if rng.random() < 0.3:
+        n = rng.uniform(0.5, 15)
+        length = 10 ** rng.uniform(-1, 9) * limit ** (1 - n) / modulus
+
+        def after(stress):
+            return math.copysign(norton_stress(modulus, 1.0, n, abs(stress), length), stress)
+
+        return after
+    law = a_law(rng, 1.5 * limit, jump=rng.random() < 0.3, positive=True)
+    length = 10 ** rng.uniform(-1.5, 1.5) * limit / modulus
+    return lambda stress: relaxed(law, modulus, stress, length)
+
+
+def yields_and_range(rng):
+    """A yield stress and an elastic stress range up to four times it, often at R = sigma_y or
+    R = 2 sigma_y."""
+    limit = 10 ** rng.uniform(-1, 2)
+    return limit, limit * rng.choice([1.0, 2.0, rng.uniform(0.01, 4), rng.uniform(1, 2)])
+
+
+def test_steady():
+    """Draws a yield stress, a strain range, a creep law and a dwell length, and any first start
+    that is not in compression. It cycles the slice until it has settled."""
+    rng = np.random.default_rng(55)
+    settled = 0
+    for _ in range(1500):
+        limit, span = yields_and_range(rng)
+        after = a_dwell(rng, limit)
+        steady = max(0.0, min(limit, span - limit))
+        assert steady <= span / 2
+        assert (steady == span / 2) == (limit == span / 2)
+        start = limit * rng.choice([1.0, 0.0, rng.random()])
+        tiny = 1e-3 * limit
+        # the starts lose at least this much in each dwell while they are above steady + tiny
+        needed = 3 + limit / max(steady + tiny - after(steady + tiny), 1e-300)
+        settled += needed < 2000
+        for cycle in range(2, 2 + int(min(needed, 2000))):
+            last, start = start, reversed_and_reloaded(after(start), span, span, limit)[0]
+            if cycle > 2 and 2 * limit >= span:
+                assert start <= last + 1e-12 * limit
+        if needed < 2000:
+            assert abs(start - steady) <= 1.01 * tiny
+    assert settled > 1000
+
+
+def test_steady_needs_a_first_dwell_that_is_not_in_compression():
+    """Shows that the condition on the first dwell is needed, for sigma_y = 1 and R = 0.8, where the
+    printed limit is zero. With Norton's law, n = 5, the starts rise from the second dwell on. With
+    a law that does not creep in compression they stay at R - sigma_y = -0.2."""
+    starts = [-0.5]
+    for _ in range(5):
+        end = -norton_stress(1.0, 1.0, 5.0, -starts[-1], 1.0)
+        starts.append(reversed_and_reloaded(end, 0.8, 0.8, 1.0)[0])
+    assert starts[1] == pytest.approx(-0.2)
+    # by hand: 0.2^-4 + 4 = 629
+    assert starts[2] == pytest.approx(-(629**-0.25))
+    assert all(last < start for last, start in pairwise(starts[1:]))
+
+    only_tension = Pieces([0.0, 1.0], [0.0, 1.0], [0.0, 1.0])
+    start = -0.5
+    for _ in range(100):
+        end = relaxed(only_tension, 1.0, start, 1.0)
+        start = reversed_and_reloaded(end, 0.8, 0.8, 1.0)[0]
+    assert start == pytest.approx(-0.2)
+
+
+def test_steady_with_follow_up():
+    """Draws sections of three slices with their own moduli, yield stresses and Norton laws, and a
+    follow-up factor from 1 to 10. It cycles them with dwells in which slices may yield, takes the
+    growth of the strain back on unloading, and looks at every slice whose start repeats. R is the
+    modulus of the slice times the strain range on loading."""
+    rng = np.random.default_rng(57)
+    shape = (400, 3)
+    area = rng.dirichlet([1, 1, 1], shape[0])
+    modulus = np.where(rng.random((shape[0], 1)) < 0.5, 1.0, rng.uniform(0.5, 2, shape))
+    limit = 10 ** rng.uniform(-0.3, 0.5, shape)
+    span = modulus * rng.uniform(0.3, 7, (shape[0], 1))
+    factor, n = 10 ** rng.uniform(-1.5, 0, shape), rng.uniform(1, 6, shape)
+    follow = rng.uniform(1, 10, (shape[0], 1)) - 1
+    mean = np.sum(area * modulus, 1, keepdims=True)
+    stress = np.minimum(span, limit)
+    for _ in range(60):
+        start, grown, inelastic = stress, 0.0, 0.0
+        for _ in range(60):
+            creep = 0.05 * factor * np.sign(stress) * np.abs(stress / limit) ** n * limit / modulus
+            # the strain that the structure feeds in, by Newton's method on straight pieces
+            fed = np.zeros((shape[0], 1))
+            for _ in range(12):
+                trial = stress + modulus * (fed - creep)
+                new = np.clip(trial, -limit, limit)
+                rest = fed + follow * np.sum(area * (new - stress), 1, keepdims=True) / mean
+                slope = np.sum(area * modulus * (np.abs(trial) <= limit), 1, keepdims=True)
+                fed = fed - rest / (1 + follow * slope / mean)
+            assert np.max(np.abs(rest)) < 1e-10
+            inelastic = inelastic + modulus * fed - (new - stress)
+            grown, stress = grown + fed, new
+        low = np.maximum(stress - span - modulus * grown, -limit)
+        stress = np.minimum(low + span, limit)
+    repeats = (np.abs(stress - start) < 1e-6 * inelastic) & (inelastic > 1e-6)
+    assert np.sum(repeats & (2 * limit > span)) > 100
+    assert np.sum(repeats & (2 * limit < span)) > 100
+    expected = np.minimum(limit, span - limit)
+    assert stress[repeats] == pytest.approx(expected[repeats], abs=1e-4)
+
+
+def test_steady_with_follow_up_needs_one_strain_at_every_start():
+    """Shows that every dwell has to start at the same strain, for sigma_y = 1 and R = 1.5. The
+    section feeds a slice as much strain as it creeps, 0.3 with the modulus 1, so its stress stays
+    in the dwell. If the unloading does not take this growth back, the start of 0.9 repeats. If it
+    does, the starts settle to R - sigma_y = 0.5."""
+    assert reversed_and_reloaded(0.9, 1.5, 1.5, 1.0)[0] == pytest.approx(0.9)
+    starts = [0.9]
+    for _ in range(3):
+        starts.append(reversed_and_reloaded(starts[-1], 1.5 + 0.3, 1.5, 1.0)[0])
+    assert starts == pytest.approx([0.9, 0.6, 0.5, 0.5])
+
+
+def test_steady_cycle():
+    """Draws a yield stress, a range between it and twice it, both ends included, a creep law and a
+    dwell length, and takes the steady cycle that starts its dwells at R - sigma_y."""
+    rng = np.random.default_rng(58)
+    for _ in range(3000):
+        limit = 10 ** rng.uniform(-1, 2)
+        span = limit * rng.choice([1.0, 2.0, rng.uniform(1, 2)])
+        start = span - limit
+        end = a_dwell(rng, limit)(start)
+        again, compressed, stretched = reversed_and_reloaded(end, span, span, limit)
+        assert again == pytest.approx(start, abs=1e-12 * limit)
+        assert end - span <= -limit + 1e-12 * limit
+        assert compressed == pytest.approx(start - end, abs=1e-12 * limit)
+        assert stretched == pytest.approx(0, abs=1e-12 * limit)
+
+
+def test_steady_cycle_only_reaches_yield_when_the_range_is_the_yield_stress():
+    """Takes sigma_y = R, the end of the printed range. The dwells start at zero stress, so the
+    slice reaches its compressive yield stress and has no plastic strain there."""
+    end = norton_stress(1.0, 1.0, 5.0, 0.0, 1.0)
+    assert end - 1.0 == -1.0
+    assert reversed_and_reloaded(end, 1.0, 1.0, 1.0) == (0.0, 0.0, 0.0)
+
+
+def test_regions():
+    """Draws two yield stresses, a range up to eight times the bulk's, Norton's law with n from 0.5
+    to 15, k from 1 to 10^4 and a dwell length over many decades. Both start at eq:steady."""
+    rng = np.random.default_rng(59)
+    seen = {"narrow": 0, "hard": 0, "ahead": 0}
+    for case in range(12000):
+        bulk = 10 ** rng.uniform(-1, 2)
+        n, k = rng.uniform(0.5, 15), rng.choice([1.0, 10 ** rng.uniform(0, 4)])
+        q = k ** (1 / n)
+        span = bulk * rng.choice([1.0, 2.0, rng.uniform(0.01, 2), rng.uniform(2, 8)])
+        limit = bulk * rng.choice([1.0, rng.uniform(1, 8)])
+        if case % 2 and span >= 2 * q * bulk:
+            low, high = q * bulk, span - q * bulk
+            limit = rng.choice([low, high, rng.uniform(low, high)])
+        starts = [max(0.0, min(own, span - own)) for own in (bulk, limit)]
+        modulus = rng.lognormal()
+        length = 10 ** rng.uniform(-4, 6) * bulk ** (1 - n) / modulus
+        ahead = [
+            starts[0] - norton_stress(modulus, 1.0, n, starts[0], length),
+            starts[1] - norton_stress(modulus, 1 / k, n, starts[1], length),
+        ]
+        close = 1e-9 * bulk
+        if span <= 2 * bulk or limit >= span - bulk:
+            seen["narrow" if span <= 2 * bulk else "hard"] += 1
+            assert ahead[1] <= ahead[0] + close
+        if span >= 2 * bulk and q * bulk <= limit <= span - q * bulk:
+            seen["ahead"] += 1
+            assert ahead[1] >= ahead[0] - close
+    assert min(seen.values()) > 500
