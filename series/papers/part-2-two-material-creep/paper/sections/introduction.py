@@ -21,11 +21,11 @@ def section(paper: Context) -> list:
             "redistribution affects the early creep of carburised specimens, and the creep",
             "strain accumulated in the layer may be less or greater than in a homogeneous",
             "component [@hughes2019]. The steady state that the redistribution approaches is",
-            "known in closed form. This paper is about the time before it: how far the creep",
-            "strain, the stress and the damage of each material can be from their",
-            "steady-state values while the stresses are still moving, found without solving",
-            "the transient. The model is the simplest one, bars in parallel under a constant",
-            "load: two bars, or the slices of a graded layer.",
+            "known in closed form for Norton creep with one exponent. This paper is about the time",
+            "before it: how far the creep strain, the stress and the damage of each material can",
+            "be from their steady-state values while the stresses are still moving, found without",
+            "solving the transient. The model is the simplest one, bars in parallel under a",
+            "constant load: two bars, or the slices of a graded layer.",
         ),
         text(
             "**What is claimed.** Each item names its kind of evidence. None was found in the",
@@ -36,23 +36,25 @@ def section(paper: Context) -> list:
             f"within one elastic follow-up strain of the steady-state line: for many bars, "
             f"the spread of the elastic over-strains at the start. The total strain and "
             f"every stress are bounded by the same spread. The bound holds for any creep "
-            f"law that does not decrease with stress, any starting stress (elastic, plastic "
-            f"or with a residual mismatch) and any number of bars, if they have a steady "
-            f"state. It is in the maximum norm, and no factor of one over the share of a slice "
-            f"appears in it: the constant stays the same when a bar is cut into thinner slices "
+            f"law in which the rate depends on stress alone and does not decrease with it, any "
+            f"starting stress (elastic, plastic or with a residual mismatch) and any number of "
+            f"bars, if they have a steady state. It is in the maximum norm, and no factor of one "
+            f"over the share of a slice appears in it: the constant stays the same when a bar is "
+            f"cut into thinner slices "
             f"({n.name('strain-bound')} and {n.name('many-bars')}; proved in Lean). The proof "
             f"orders the stresses bar by bar with a comparison argument. It is not the "
             f"energy argument of the classical theorems.",
-            f"*A link to the single-point equation.* For the bar that sheds load, the "
-            f"relaxation equation with primary load, with the bar's own steady-state stress "
-            f"as the primary stress, bounds its stress and creep strain from above, "
-            f"although its partner creeps, and its damage too if the damage rate does not "
-            f"fall with stress. For the bar that gains load the same equation is a bound "
-            f"from below ({n.name('upper-bound')}; proved in Lean).",
+            f"*A link to the single-point equation.* Take two bars. For the one that sheds load, "
+            f"the relaxation equation with primary load, with the bar's own steady-state stress "
+            f"as the primary stress and the follow-up factor of item 3, bounds its stress and "
+            f"creep strain from above, although its partner creeps, and its damage too if the "
+            f"damage rate does not fall with stress. For the bar that gains load the same equation "
+            f"is a bound from below ({n.name('upper-bound')}; proved in Lean).",
             "*Two bars read as elastic follow-up.* Each bar relaxes with the follow-up factor of "
             "a bar beside an elastic partner, $1 + phi_2 E_2 \\/ (phi_1 E_1)$ for bar 2 and $1 + "
-            "phi_1 E_1 \\/ (phi_2 E_2)$ for bar 1, although the partner creeps, and for Norton "
-            "creep the time constant of the redistribution has a closed form "
+            "phi_1 E_1 \\/ (phi_2 E_2)$ for bar 1, although the partner creeps. For Norton "
+            "creep with one exponent and under a load, the time constant of the redistribution "
+            "has a closed form "
             f"({n.name('reduction')} and {n.name('norton')}; proved in Lean). Both are simple.",
         ),
         text("**What is already known.**"),
@@ -70,8 +72,8 @@ def section(paper: Context) -> list:
             "[@robinson1955; @boylenakamura1987].",
             "*Energy theorems.* Under a constant load the elastic energy of the difference "
             "between the stresses and the steady state never rises, and for a power law "
-            "the extra deflection during redistribution lies between two multiples of an "
-            "elastic energy [@boylespence1983, Sections 8.1 to 8.3]. @sec:prior compares "
+            "after elastic loading the extra deflection in the end lies between two multiples of "
+            "an elastic energy [@boylespence1983, Sections 8.1 to 8.3]. @sec:prior compares "
             "these with the bounds here and says where they are tighter.",
             "*The size of the redistribution strain.* Reference stress estimates put the "
             "extra creep strain of redistribution at about an elastic strain for a beam and "

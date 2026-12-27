@@ -42,6 +42,7 @@ def section(paper: Context) -> list:
         for row in cases
         if row["layer_share"] < 0.05
     )
+    early, later = (max(r["lowest_rate_after"][x] for r in cases) for x in ("0.1", "1"))
     undershoot = 1.0 - min(row["lowest_strain_rate_over_steady"] for row in cases)
     deep, shallow, low_mn = results["graded_layer"]["rows"]
 
@@ -92,9 +93,14 @@ def section(paper: Context) -> list:
             f"within {sig(bound_gap, 1)} of the bound in every case. For the thin layer @eq:thin",
             f"is within {_percent(thin_error, 1)} % strain of the exact allowance. The rate of the",
             "total strain, which is what a creep test records, has a lowest value over the dwell",
-            f"within {sig(100 * undershoot, 1)} % of the steady-state rate in every case, so a",
-            "minimum creep rate measured on such a specimen is close to the steady-state rate of",
-            "the model even if the test ends before the redistribution does. After elastic loading",
+            f"within {sig(100 * undershoot, 1)} % of the steady-state rate in every case. This is",
+            f"for a dwell of {results['cases']['time_constants_run']:.0f} time constants. In a",
+            "shorter test the lowest rate is higher: up to",
+            f"{sig(early, 3)} times the steady one if",
+            "the test ends after 0.1 of a time constant, and up to",
+            f"{sig(later, 3)} times after one. A minimum",
+            "creep rate measured on such a specimen is therefore close to the steady-state rate of",
+            "the model if the test lasts at least about one time constant. After elastic loading",
             "the layer would start at",
             f"{sig(min(r['start_over_steady_layer'] for r in elastic), 2)} to",
             f"{sig(max(r['start_over_steady_layer'] for r in elastic), 2)} of its steady-state",

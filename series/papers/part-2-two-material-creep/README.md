@@ -29,10 +29,12 @@ q_i - q_\mathrm{max} \;\le\; c_i(t) - \dot\varepsilon^* t \;\le\; q_i - q_\mathr
 \left|\sigma_i(t) - \sigma_i^*\right| \le E_i\,(q_\mathrm{max} - q_\mathrm{min})
 ```
 
-This holds for any creep law that does not decrease with stress, any starting stresses and any number
-of bars, if a steady state exists. For the published tests on carburised Type 316H, with layer
-properties inferred from those tests, the creep strain of the layer stays within −0.05 to +0.2 %
-strain of its steady-state line.
+This holds for any creep law in which the rate depends on stress alone and does not decrease with it, any
+starting stresses and any number of bars, if a steady state exists. For the published tests on carburised
+Type 316H, with layer properties inferred from those tests, the creep strain of the layer stays within
+−0.05 to +0.2 % strain of its steady-state line. The cases have a layer with 2.0 and 2.7 times the
+stress of the bulk after loading. With the 1.3 to 3.1 times that single specimens give, the range for the
+deeper layer is −0.18 to +0.23 %.
 
 It is a standard estimate that redistribution adds about an elastic strain. This is an exact bound of
 that kind for each bar. The classical energy theorems bound the deflection of the whole body and are
@@ -43,9 +45,9 @@ the energy of the stress difference never rises, and the algebra that says which
 two bars. The second energy theorem, on the deflection, is quoted from the book and not proved. The
 numbers for the tests are computed.
 
-### 2. The single-point relaxation equation bounds each bar
+### 2. The single-point relaxation equation bounds each of two bars
 
-Let bar 2 start above its steady-state stress $\sigma_2^\ast$. Solve the relaxation equation of one point
+Take two bars. Let bar 2 start above its steady-state stress $\sigma_2^\ast$. Solve the relaxation equation of one point
 with the follow-up factor $Z = 1 + \varphi_2 E_2/(\varphi_1 E_1)$ and the primary stress $\sigma_2^\ast$:
 
 ```math

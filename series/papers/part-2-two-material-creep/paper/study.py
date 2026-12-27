@@ -236,6 +236,7 @@ def _case(load: float, share: float, tensile_ratio: float, strength_ratio: float
     total_rate = shares[0] * a_bulk * history.stress[0] ** N + shares[1] * a_layer * (
         history.stress[1] ** N
     )
+    lowest_so_far = np.minimum.accumulate(total_rate) / steady_rate
     # The proved bounds, at every sampled instant. S1: the stresses move one way and do not pass
     # the steady state.
     slack, slack_stress, gains = 1e-12, 1e-6, 1 - sheds
@@ -278,9 +279,35 @@ def _case(load: float, share: float, tensile_ratio: float, strength_ratio: float
         "thin_layer_estimate": load * (tensile_ratio - strength_ratio) / BULK_MODULUS,
         "layer_excess_strain": float(excess[1, -1]),
         "lowest_strain_rate_over_steady": float(total_rate.min() / steady_rate),
+        "lowest_rate_after": {  # in a test that ends after so many time constants
+            f"{x:g}": float(np.interp(x * time_constant, history.hours, lowest_so_far))
+            for x in (0.1, 1.0)
+        },
         "time_to_cracking_strain_over_steady": reached / steady_time,
         "bound_on_that_ratio": 1.0 - signed / CRACKING_STRAIN,
     }
+
+
+def _over_strain(load: float, share: float, tensile_ratio: float, strength_ratio: float) -> float:
+    """The allowance of the layer with its sign: positive if the layer sheds stress."""
+    structure = carburised(share, strength_ratio)
+    start, _ = start_of_dwell(structure, load, tensile_ratio)
+    steady = norton_steady_stresses(load, (1.0 - share, share), coefficients(strength_ratio), N)
+    return structure.follow_up() / BULK_MODULUS * (start[1] - steady[1])
+
+
+def single_specimens() -> dict:
+    """The tensile ratios that the single specimens with the deeper layer give, and the range of
+    the layer's allowance over them, the loads and the strength ratios that the tests need."""
+    share = CONDITION_SHARES[0]
+    tensile = published_tests()["specimen_proof_stress"]["tensile_ratio_range"]
+    over = [
+        _over_strain(load, share, tensile_ratio, ratio)
+        for load in LOADS
+        for tensile_ratio in tensile
+        for ratio in strength_ratios()[1:]
+    ]
+    return {"tensile_ratios": tensile, "over_strain": [min(over), max(over)]}
 
 
 def cases() -> dict:
@@ -297,6 +324,7 @@ def cases() -> dict:
         "cracking_strain": CRACKING_STRAIN,
         "tensile_ratios": tensile,
         "strength_ratios": strength_ratios(),
+        "single_specimens": single_specimens(),
         "rows": rows,
     }
 

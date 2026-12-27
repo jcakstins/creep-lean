@@ -42,6 +42,7 @@ def section(paper: Context) -> list:
     over = [row["layer_over_strain"] for row in quoted]
     constants = [row["time_constant"] for row in quoted]
     low_tensile, high_tensile = results["cases"]["tensile_ratios"]
+    single = results["cases"]["single_specimens"]
     cracking = results["cases"]["cracking_strain"]
     history = results["history"]
     loading = results["graded_loading"]
@@ -87,13 +88,19 @@ def section(paper: Context) -> list:
             f"{n.name('strain-bound')} with a sign, positive if the layer is the bar that sheds,",
             "and the last expression is its value for a thin layer: *the",
             "layer sheds stress if it is stronger in tension than in creep, relative to the",
-            "bulk, and gains stress otherwise.* The published proof stresses put $tau$",
-            f"between about {sig(low_tensile, 2)} and {sig(high_tensile, 2)}, and the reading",
-            f"below puts $rho$ between {sig(min(implied), 2)} and {sig(max(implied), 2)}, so",
-            "either sign is possible. Over those cases the creep strain of the layer stays",
+            "bulk, and gains stress otherwise.* The published proof stresses give a",
+            f"$tau$ of {sig(study['specimen_proof_stress']['tensile_ratio'], 2)} from the mean of",
+            f"the specimens and of {sig(high_tensile, 2)} from the layer itself. The cases take",
+            f"{sig(high_tensile, 2)} and, as a round lower value, {sig(low_tensile, 2)}. The",
+            f"reading below puts $rho$ between {sig(min(implied), 2)} and {sig(max(implied), 2)},",
+            "so either sign is possible. Over those cases the creep strain of the layer stays",
             f"within {_signed(min(over), 1)} to {_signed(max(over), 2)} % strain of the",
             f"steady-state line ({n.name('strain-bound')}; evaluated, and confirmed by the",
-            "solver). For scale, the tests report cracks as deep as the layer once the creep",
+            f"solver). Single specimens give $tau$ from {sig(single['tensile_ratios'][0], 2)} to",
+            f"{sig(single['tensile_ratios'][1], 2)}. Over this range the bound for the deeper",
+            f"layer is {_signed(single['over_strain'][0], 2)} to",
+            f"{_signed(single['over_strain'][1], 2)} %. For scale, the tests report cracks as",
+            "deep as the layer once the creep",
             f"strain of the specimen has reached {100 * cracking:.1f} %. The time constant of",
             f"the redistribution, {hours(float(sig(min(constants), 2)))} to",
             f"{hours(float(sig(max(constants), 2)))} hours in these cases, does not enter the",
@@ -114,7 +121,7 @@ def section(paper: Context) -> list:
             label="fig:redistribution",
         ),
         text(
-            "@fig:redistribution shows the largest transient that these values allow for the layer",
+            "@fig:redistribution shows the largest transient of the cases for the layer",
             f"of {100 * history['layer_share']:.1f} % at {history['load']:.0f} MPa. The",
             "creep strains of the two bars leave the",
             "steady-state line in opposite directions and stay inside the allowance of",
@@ -132,8 +139,8 @@ def section(paper: Context) -> list:
             f"the over-strains is {_percent(graded['spread'], 2)} % strain, and the largest",
             "departure of a creep strain from the steady-state line in the solver's history",
             f"is {_percent(graded['largest_departure_from_line'], 2)} %. The stress of",
-            f"{count(graded['slices_whose_stress_turns'])} slices inside the layer rises and",
-            "then falls, by up to",
+            f"{count(graded['slices_whose_stress_turns'])} slices inside the layer falls below",
+            "its steady-state value and then rises again, by up to",
             f"{sig(graded['largest_stress_beyond_its_ends'], 1)} MPa: small, but one-way",
             "movement is a property of two bars.",
         ),

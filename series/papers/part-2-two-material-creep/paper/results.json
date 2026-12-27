@@ -173,6 +173,16 @@
    1.7533087025754444,
    2.2662837393333306
   ],
+  "single_specimens": {
+   "tensile_ratios": [
+    1.2737817377568323,
+    3.121808467615449
+   ],
+   "over_strain": [
+    -0.0017948043926604102,
+    0.0022523793713660066
+   ]
+  },
   "rows": [
    {
     "load": 200.0,
@@ -195,6 +205,10 @@
     "thin_layer_estimate": 0.0008838636291989759,
     "layer_excess_strain": 0.0007629291888880127,
     "lowest_strain_rate_over_steady": 0.9956720778018493,
+    "lowest_rate_after": {
+     "0.1": 1.460881823933188,
+     "1": 0.9988505577700448
+    },
     "time_to_cracking_strain_over_steady": 0.8474141622264483,
     "bound_on_that_ratio": 0.8402917691766874
    },
@@ -219,6 +233,10 @@
     "thin_layer_estimate": 0.0003379332841432269,
     "layer_excess_strain": 0.00026729736470311113,
     "lowest_strain_rate_over_steady": 0.9828282965759703,
+    "lowest_rate_after": {
+     "0.1": 0.9968117662471773,
+     "1": 0.9828282965759703
+    },
     "time_to_cracking_strain_over_steady": 0.9465405270834164,
     "bound_on_that_ratio": 0.9407153691528601
    },
@@ -243,6 +261,10 @@
     "thin_layer_estimate": -0.0003647722456620967,
     "layer_excess_strain": -0.00024727163666937377,
     "lowest_strain_rate_over_steady": 0.9999999999938342,
+    "lowest_rate_after": {
+     "0.1": 1.1262447890027791,
+     "1": 1.052966438937063
+    },
     "time_to_cracking_strain_over_steady": 1.0494543270932384,
     "bound_on_that_ratio": 1.0616817212786673
    },
@@ -267,6 +289,10 @@
     "thin_layer_estimate": 0.001884081067772579,
     "layer_excess_strain": 0.0015773490550179776,
     "lowest_strain_rate_over_steady": 0.9956413460052671,
+    "lowest_rate_after": {
+     "0.1": 1.8585774700089768,
+     "1": 1.0000217817781414
+    },
     "time_to_cracking_strain_over_steady": 0.6845301893977355,
     "bound_on_that_ratio": 0.6765079082360701
    },
@@ -291,6 +317,10 @@
     "thin_layer_estimate": 0.0013381507227168301,
     "layer_excess_strain": 0.0010578808393987872,
     "lowest_strain_rate_over_steady": 0.9828191587208903,
+    "lowest_rate_after": {
+     "0.1": 1.489610159013555,
+     "1": 0.9828464756393118
+    },
     "time_to_cracking_strain_over_steady": 0.7884238331646858,
     "bound_on_that_ratio": 0.7769315082122429
    },
@@ -315,6 +345,10 @@
     "thin_layer_estimate": 0.0006354451929115063,
     "layer_excess_strain": 0.0004540399507945436,
     "lowest_strain_rate_over_steady": 0.9585336745208047,
+    "lowest_rate_after": {
+     "0.1": 0.9866362390236504,
+     "1": 0.9585336745208052
+    },
     "time_to_cracking_strain_over_steady": 0.9091920116028399,
     "bound_on_that_ratio": 0.8978978603380501
    },
@@ -339,6 +373,10 @@
     "thin_layer_estimate": 0.0010606363550387712,
     "layer_excess_strain": 0.000915515026665455,
     "lowest_strain_rate_over_steady": 0.9956720778018141,
+    "lowest_rate_after": {
+     "0.1": 1.4608818239339156,
+     "1": 0.9988505577701454
+    },
     "time_to_cracking_strain_over_steady": 0.8168969950426265,
     "bound_on_that_ratio": 0.8083501230120249
    },
@@ -363,6 +401,10 @@
     "thin_layer_estimate": 0.0004055199409718723,
     "layer_excess_strain": 0.0003207568376437774,
     "lowest_strain_rate_over_steady": 0.9828282965759759,
+    "lowest_rate_after": {
+     "0.1": 0.9968117662472745,
+     "1": 0.9828282965759759
+    },
     "time_to_cracking_strain_over_steady": 0.9358486335401344,
     "bound_on_that_ratio": 0.9288584429834322
    },
@@ -387,6 +429,10 @@
     "thin_layer_estimate": -0.00043772669479451607,
     "layer_excess_strain": -0.00029672596404269926,
     "lowest_strain_rate_over_steady": 0.9999999999938322,
+    "lowest_rate_after": {
+     "0.1": 1.1262447890033835,
+     "1": 1.0529664389166267
+    },
     "time_to_cracking_strain_over_steady": 1.0593451862040504,
     "bound_on_that_ratio": 1.0740180655344007
    },
@@ -411,6 +457,10 @@
     "thin_layer_estimate": 0.002260897281327095,
     "layer_excess_strain": 0.0018928188660213997,
     "lowest_strain_rate_over_steady": 0.9956413460052712,
+    "lowest_rate_after": {
+     "0.1": 1.858577470008634,
+     "1": 1.0000217817782149
+    },
     "time_to_cracking_strain_over_steady": 0.6214362635808692,
     "bound_on_that_ratio": 0.6118094898832842
    },
@@ -435,6 +485,10 @@
     "thin_layer_estimate": 0.001605780867260196,
     "layer_excess_strain": 0.0012694570072755741,
     "lowest_strain_rate_over_steady": 0.9828191587209271,
+    "lowest_rate_after": {
+     "0.1": 1.4896101590022446,
+     "1": 0.9828464756393556
+    },
     "time_to_cracking_strain_over_steady": 0.7461086565098528,
     "bound_on_that_ratio": 0.7323178098546915
    },
@@ -459,6 +513,10 @@
     "thin_layer_estimate": 0.0007625342314938077,
     "layer_excess_strain": 0.000544847940953384,
     "lowest_strain_rate_over_steady": 0.9585336745208065,
+    "lowest_rate_after": {
+     "0.1": 0.986636239023677,
+     "1": 0.9585336745208061
+    },
     "time_to_cracking_strain_over_steady": 0.8910304565868438,
     "bound_on_that_ratio": 0.8774774324056602
    },
@@ -483,6 +541,10 @@
     "thin_layer_estimate": 0.0013081181712144845,
     "layer_excess_strain": 0.0011291351995538802,
     "lowest_strain_rate_over_steady": 0.995672077801784,
+    "lowest_rate_after": {
+     "0.1": 1.4608818239346884,
+     "1": 0.9988505577702163
+    },
     "time_to_cracking_strain_over_steady": 0.7741729997794378,
     "bound_on_that_ratio": 0.7636318183814974
    },
@@ -507,6 +569,10 @@
     "thin_layer_estimate": 0.0005001412605319758,
     "layer_excess_strain": 0.00039560009976071127,
     "lowest_strain_rate_over_steady": 0.9828282965759771,
+    "lowest_rate_after": {
+     "0.1": 0.9968117662473809,
+     "1": 0.9828282965759771
+    },
     "time_to_cracking_strain_over_steady": 0.9208800199398872,
     "bound_on_that_ratio": 0.912258746346233
    },
@@ -531,6 +597,10 @@
     "thin_layer_estimate": -0.0005398629235799031,
     "layer_excess_strain": -0.0003659620223026572,
     "lowest_strain_rate_over_steady": 0.9999999999932899,
+    "lowest_rate_after": {
+     "0.1": 1.126244789002768,
+     "1": 1.0529664389361955
+    },
     "time_to_cracking_strain_over_steady": 1.0731922552905713,
     "bound_on_that_ratio": 1.0912889474924274
    },
@@ -555,6 +625,10 @@
     "thin_layer_estimate": 0.0027884399803034168,
     "layer_excess_strain": 0.002334476601424912,
     "lowest_strain_rate_over_steady": 0.9956413460052097,
+    "lowest_rate_after": {
+     "0.1": 1.8585774700289257,
+     "1": 1.0000217817784747
+    },
     "time_to_cracking_strain_over_steady": 0.533108112676586,
     "bound_on_that_ratio": 0.5212317041893837
    },
@@ -579,6 +653,10 @@
     "thin_layer_estimate": 0.0019804630696209084,
     "layer_excess_strain": 0.0015656636423095997,
     "lowest_strain_rate_over_steady": 0.9828191587209048,
+    "lowest_rate_after": {
+     "0.1": 1.489610159015423,
+     "1": 0.9828464756393287
+    },
     "time_to_cracking_strain_over_steady": 0.6868696256456402,
     "bound_on_that_ratio": 0.6698586321541193
    },
@@ -603,6 +681,10 @@
     "thin_layer_estimate": 0.0009404588855090294,
     "layer_excess_strain": 0.0006719791271763472,
     "lowest_strain_rate_over_steady": 0.9585336745208102,
+    "lowest_rate_after": {
+     "0.1": 0.9866362390236973,
+     "1": 0.9585336745208074
+    },
     "time_to_cracking_strain_over_steady": 0.8656054473723563,
     "bound_on_that_ratio": 0.8488888333003141
    },
@@ -627,6 +709,10 @@
     "thin_layer_estimate": 0.0008838636291989759,
     "layer_excess_strain": 0.0008520057007403757,
     "lowest_strain_rate_over_steady": 0.9988045704257094,
+    "lowest_rate_after": {
+     "0.1": 1.1200247045959733,
+     "1": 0.9993215679605825
+    },
     "time_to_cracking_strain_over_steady": 0.8295988598671974,
     "bound_on_that_ratio": 0.827761656106267
    },
@@ -651,6 +737,10 @@
     "thin_layer_estimate": 0.0003379332841432269,
     "layer_excess_strain": 0.0003186180053590445,
     "lowest_strain_rate_over_steady": 0.9951215202345157,
+    "lowest_rate_after": {
+     "0.1": 0.9991310179953967,
+     "1": 0.9951215202345157
+    },
     "time_to_cracking_strain_over_steady": 0.9362763990955956,
     "bound_on_that_ratio": 0.9346471318926342
    },
@@ -675,6 +765,10 @@
     "thin_layer_estimate": -0.0003647722456620967,
     "layer_excess_strain": -0.0003301513662297365,
     "lowest_strain_rate_over_steady": 0.9999999999984619,
+    "lowest_rate_after": {
+     "0.1": 1.0336387617644873,
+     "1": 1.015645378303132
+    },
     "time_to_cracking_strain_over_steady": 1.0660302695731787,
     "bound_on_that_ratio": 1.0698603252878394
    },
@@ -699,6 +793,10 @@
     "thin_layer_estimate": 0.001884081067772579,
     "layer_excess_strain": 0.0018004402558523614,
     "lowest_strain_rate_over_steady": 0.9988038951380166,
+    "lowest_rate_after": {
+     "0.1": 1.1932542056801312,
+     "1": 0.9994728347637415
+    },
     "time_to_cracking_strain_over_steady": 0.6399119506311882,
     "bound_on_that_ratio": 0.6378647763013872
    },
@@ -723,6 +821,10 @@
     "thin_layer_estimate": 0.0013381507227168301,
     "layer_excess_strain": 0.0012605966583574529,
     "lowest_strain_rate_over_steady": 0.9951228185584517,
+    "lowest_rate_after": {
+     "0.1": 1.1221416596505125,
+     "1": 0.9951228185584517
+    },
     "time_to_cracking_strain_over_steady": 0.7478806800734167,
     "bound_on_that_ratio": 0.7447502520877542
    },
@@ -747,6 +849,10 @@
     "thin_layer_estimate": 0.0006354451929115063,
     "layer_excess_strain": 0.0005832329147758136,
     "lowest_strain_rate_over_steady": 0.9876746911980068,
+    "lowest_rate_after": {
+     "0.1": 0.9958407708193567,
+     "1": 0.9876746911980028
+    },
     "time_to_cracking_strain_over_steady": 0.8833534465181613,
     "bound_on_that_ratio": 0.8799634454829631
    },
@@ -771,6 +877,10 @@
     "thin_layer_estimate": 0.0010606363550387712,
     "layer_excess_strain": 0.0010224068408884665,
     "lowest_strain_rate_over_steady": 0.9988045704257094,
+    "lowest_rate_after": {
+     "0.1": 1.1200247045964067,
+     "1": 0.9993215679606053
+    },
     "time_to_cracking_strain_over_steady": 0.7955186328586901,
     "bound_on_that_ratio": 0.7933139873275203
    },
@@ -795,6 +905,10 @@
     "thin_layer_estimate": 0.0004055199409718723,
     "layer_excess_strain": 0.00038234160643079405,
     "lowest_strain_rate_over_steady": 0.9951215202345169,
+    "lowest_rate_after": {
+     "0.1": 0.9991310179953906,
+     "1": 0.9951215202345169
+    },
     "time_to_cracking_strain_over_steady": 0.9235316841793065,
     "bound_on_that_ratio": 0.921576558271161
    },
@@ -819,6 +933,10 @@
     "thin_layer_estimate": -0.00043772669479451607,
     "layer_excess_strain": -0.00039618163948162456,
     "lowest_strain_rate_over_steady": 0.999999999998409,
+    "lowest_rate_after": {
+     "0.1": 1.0336387617644764,
+     "1": 1.0156453783036066
+    },
     "time_to_cracking_strain_over_steady": 1.0792362651771543,
     "bound_on_that_ratio": 1.0838323903454095
    },
@@ -843,6 +961,10 @@
     "thin_layer_estimate": 0.002260897281327095,
     "layer_excess_strain": 0.002160528307022843,
     "lowest_strain_rate_over_steady": 0.9988038951380166,
+    "lowest_rate_after": {
+     "0.1": 1.1932542056803737,
+     "1": 0.9994728347637862
+    },
     "time_to_cracking_strain_over_steady": 0.5678945142976112,
     "bound_on_that_ratio": 0.5654377315616647
    },
@@ -867,6 +989,10 @@
     "thin_layer_estimate": 0.001605780867260196,
     "layer_excess_strain": 0.001512715990028968,
     "lowest_strain_rate_over_steady": 0.9951228185584545,
+    "lowest_rate_after": {
+     "0.1": 1.1221416596506244,
+     "1": 0.9951228185584545
+    },
     "time_to_cracking_strain_over_steady": 0.6974571933182051,
     "bound_on_that_ratio": 0.6937003025053055
    },
@@ -891,6 +1017,10 @@
     "thin_layer_estimate": 0.0007625342314938077,
     "layer_excess_strain": 0.0006998794977309559,
     "lowest_strain_rate_over_steady": 0.9876746911980091,
+    "lowest_rate_after": {
+     "0.1": 0.9958407708193647,
+     "1": 0.9876746911980039
+    },
     "time_to_cracking_strain_over_steady": 0.8600246842971931,
     "bound_on_that_ratio": 0.8559561345795559
    },
@@ -915,6 +1045,10 @@
     "thin_layer_estimate": 0.0013081181712144845,
     "layer_excess_strain": 0.0012609684370952223,
     "lowest_strain_rate_over_steady": 0.9988045704257129,
+    "lowest_rate_after": {
+     "0.1": 1.1200247045964584,
+     "1": 0.9993215679606366
+    },
     "time_to_cracking_strain_over_steady": 0.747806422369745,
     "bound_on_that_ratio": 0.745087251037275
    },
@@ -939,6 +1073,10 @@
     "thin_layer_estimate": 0.0005001412605319758,
     "layer_excess_strain": 0.0004715546479311817,
     "lowest_strain_rate_over_steady": 0.9951215202345144,
+    "lowest_rate_after": {
+     "0.1": 0.9991310179954164,
+     "1": 0.9951215202345144
+    },
     "time_to_cracking_strain_over_steady": 0.9056892260456225,
     "bound_on_that_ratio": 0.9032777552010985
    },
@@ -963,6 +1101,10 @@
     "thin_layer_estimate": -0.0005398629235799031,
     "layer_excess_strain": -0.0004886240220214368,
     "lowest_strain_rate_over_steady": 0.9999999999987333,
+    "lowest_rate_after": {
+     "0.1": 1.0336387617644585,
+     "1": 1.0156453783043105
+    },
     "time_to_cracking_strain_over_steady": 1.0977238902300201,
     "bound_on_that_ratio": 1.1033932814260035
    },
@@ -987,6 +1129,10 @@
     "thin_layer_estimate": 0.0027884399803034168,
     "layer_excess_strain": 0.002664651578661364,
     "lowest_strain_rate_over_steady": 0.9988038951380112,
+    "lowest_rate_after": {
+     "0.1": 1.1932542056803503,
+     "1": 0.9994728347638141
+    },
     "time_to_cracking_strain_over_steady": 0.4670853558462445,
     "bound_on_that_ratio": 0.4640398689260531
    },
@@ -1011,6 +1157,10 @@
     "thin_layer_estimate": 0.0019804630696209084,
     "layer_excess_strain": 0.0018656830543688843,
     "lowest_strain_rate_over_steady": 0.995122818558455,
+    "lowest_rate_after": {
+     "0.1": 1.1221416596508622,
+     "1": 0.995122818558455
+    },
     "time_to_cracking_strain_over_steady": 0.6268752726046328,
     "bound_on_that_ratio": 0.6222303730898766
    },
@@ -1035,6 +1185,10 @@
     "thin_layer_estimate": 0.0009404588855090294,
     "layer_excess_strain": 0.0008631847138681273,
     "lowest_strain_rate_over_steady": 0.9876746911980083,
+    "lowest_rate_after": {
+     "0.1": 0.995840770819659,
+     "1": 0.9876746911980094
+    },
     "time_to_cracking_strain_over_steady": 0.8273719031107257,
     "bound_on_that_ratio": 0.8223458993147857
    }

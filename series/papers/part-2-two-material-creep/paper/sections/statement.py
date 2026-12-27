@@ -13,6 +13,7 @@ import tables
 
 def section(paper: Context) -> list:
     sources = paper.sources
+    n, results = paper.numbered, paper.results
     statements = sources.statements
     proved = sum(statement.proved for statement in statements.values())
     assert proved == len(statements), "the statement says that every statement is proved"
@@ -53,8 +54,11 @@ def section(paper: Context) -> list:
             "values of @tbl:data and the published test data, which are entered once in the",
             "code with their sources. The script that typesets the paper reads every other",
             f"number from the stored results. On every build it also runs the {sources.tests}",
-            "unit tests of the numerical package, and the study asserts the inequalities of",
-            "the theorems on every case it computes.",
+            "unit tests of the numerical package. The study asserts",
+            f"{n.name('strain-bound')}, and {n.name('upper-bound')} for stress and creep strain,",
+            "on every case of two bars under a load, and",
+            f"{n.name('many-bars')} on the example with {results['graded_loading']['slices']}",
+            "rings.",
         ),
         text(
             "**Data and reading of the literature.** The published creep rates were read from",
