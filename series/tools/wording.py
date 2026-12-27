@@ -2,15 +2,18 @@
 
     python3 tools/wording.py          # every paper; the quick gate runs it
 
-The text of a paper stands in Python strings, and a long sentence is made of several of them. Two
+The text of a paper stands in Python strings, and a long sentence is made of several of them. Three
 faults compile and pass every test:
 
 - two strings that follow each other without a space, so that two words run together in print;
-- a field such as `{sig(x)}` in a string without its `f`, so that the paper prints the code.
+- a field such as `{sig(x)}` in a string without its `f`, so that the paper prints the code;
+- a comma between two halves of a sentence of a statement or of a list, so that it is printed as
+  two paragraphs or as two items.
 
 Standard library only, so it runs with any Python from 3.11.
 """
 
+import ast
 import io
 import re
 import sys
@@ -63,8 +66,39 @@ def _pieces(tokens: list[tokenize.TokenInfo]) -> Iterator[Piece]:
         at += 1
 
 
+def _paragraph(node: ast.expr) -> str:
+    """The text of one argument of a statement, or nothing for a displayed equation and for code."""
+    match node:
+        case ast.Constant(value=str(text)):
+            pass
+        case ast.JoinedStr(values=parts):
+            text = "".join(str(p.value) if isinstance(p, ast.Constant) else "0" for p in parts)
+        case _:
+            return ""
+    return "" if text.lstrip().startswith("$display") else text.strip()
+
+
+def _cut_sentences(name: str, text: str) -> Iterator[str]:
+    """Every argument of a statement is a paragraph, so it ends a sentence unless a displayed
+    equation follows. Every argument of a list is an item, which ends a sentence as well."""
+    for call in ast.walk(ast.parse(text)):
+        if not isinstance(call, ast.Call):
+            continue
+        if getattr(call.func, "attr", "") == "statement":
+            for one, two in pairwise(call.args[1:]):
+                end, start = _paragraph(one), _paragraph(two)
+                if end and start and end[-1] not in ".:":
+                    yield f"{name}:{two.lineno}: a new paragraph in a sentence: `{start[:24]}`"
+        elif getattr(call.func, "id", "") in ("bullets", "steps"):
+            for item in call.args:
+                words = _paragraph(item)
+                if words and words[-1] not in ".:?!)":
+                    yield f"{name}:{item.lineno}: an item ends in a sentence: `{words[-24:]}`"
+
+
 def problems(name: str, text: str) -> Iterator[str]:
     """What is wrong in the strings of one Python file."""
+    yield from _cut_sentences(name, text)
     skipped = (tokenize.NL, tokenize.COMMENT)
     lines = io.StringIO(text).readline
     tokens = [t for t in tokenize.generate_tokens(lines) if t.type not in skipped]
@@ -91,7 +125,7 @@ def main() -> None:
     ]
     if found:
         sys.exit("\n".join(found))
-    print("no words run together, and no code that is printed as text")
+    print("no words run together, no cut sentence, and no code that is printed as text")
 
 
 if __name__ == "__main__":

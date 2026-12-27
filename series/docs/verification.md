@@ -26,7 +26,7 @@ starts.
 | `statements.md` | A hidden condition or definition: it shows every statement as Lean reads it | Nothing by itself. It is what a referee reads |
 | `reviews.py` | A statement that was not reviewed, or changed since. A result that no test tries to break | A careless review |
 | `links.py` | An equation, claim or formula that names no source, and a derivation that nothing uses | A source that does not support the claim |
-| `wording.py` | Two words that run together in print, and code that is printed as text | Every other slip in a sentence |
+| `wording.py` | Two words that run together in print, a statement or a list that is cut in the middle of a sentence, and code that is printed as text | Every other slip in a sentence |
 | `symbolic/` | A slip in the algebra: SymPy derives each formula again, apart from Lean | A wrong equation at the start |
 | `tests/`, `checks/` | A solver that disagrees with a closed form, a bound or another program | An error that both sides share |
 | `study.py --check` | A number in the text that the study no longer gives | A number that is computed for another case than the sentence says |

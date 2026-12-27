@@ -308,10 +308,31 @@ class Wording(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertIn("file.py:3: no space", "".join(self.found(text)))
 
+    def test_a_statement_that_is_cut_in_a_sentence(self):
+        """Part VII printed "let the metal creep" and went on in a new paragraph."""
+        for text in (
+            'n.statement(\n    "yield",\n    "Let it creep",\n    "in the band."\n)',
+            'n.statement(\n    "yield",\n    f"By {x} it creeps",\n    f"{y} times."\n)',
+        ):
+            with self.subTest(text=text):
+                self.assertIn("file.py:4: a new paragraph", "".join(self.found(text)))
+
+    def test_an_item_that_is_cut_in_a_sentence(self):
+        """Wrapping long lines moved the end of an item in Part VII, as it had in Part VI."""
+        for text in (
+            'bullets(\n    "Damage is added",\n    "as before. **Cracks.** They grow.",\n)',
+            'steps(\n    f"Choose {x} and",\n    "add up.",\n)',
+        ):
+            with self.subTest(text=text):
+                self.assertIn("file.py:2: an item ends", "".join(self.found(text)))
+
     def test_sound_strings(self):
         for text in (
             '(\n    "depends on its "\n    f"{x} alone"\n)',
             'text(\n    "one sentence.",\n    "another one",\n)',
+            'n.statement("a", "Then", "$display(x)$", "where it ends.", "Let")',
+            'n.statement("a", "The rate is", text, "$x$ is")',
+            'bullets("**One.** It is so.", f"{x} is not.", note)',
             '(\n    "first line\\n"\n    r"$\\sigma$ again"\n)',
             r'text("$x_{i,j} = {const.}$ and $a_{n} (t)$", "{" "}")',
             "f\"{n.name(1)} and {f'{x}'}\"",
