@@ -302,7 +302,7 @@ def test_correlation(seed):
     above = n - np.searchsorted(strain, levels, "right")
     shift = min(n, int(np.min(above + np.searchsorted(y, levels, "right"))))
     p = shift / n
-    low, high = 1 - 6 * p * (1 - p) - 2 * (1 - p) ** 3, 1 - 6 * p * (1 - p)
+    low, high = 2 * p**3 - 1, 1 - 6 * p * (1 - p)
     r = rng.uniform(low, high)
     block = round(((high - r) / 2) ** (1 / 3) * n)
     assert block <= n - shift + 1
@@ -621,3 +621,31 @@ def test_cancel(seed):
     one, size = (math.sqrt(spread(share, np.log(x))) for x in (strength, damage))
     assert size == pytest.approx(abs(n * (1 - power) - m) * one, abs=1e-9)
     assert (size < 1e-9) == bool(seed % 2)
+
+
+@pytest.mark.parametrize("seed", range(40))
+def test_heldbar(seed):
+    """Each cast relaxes along its own creep law, integrated over the logarithm of time. Late in the
+    hold the damages of two casts are as their strengths to the power m / (n - 1)."""
+    rng = generator(27, seed)
+    n = rng.uniform(3, 12)
+    m = rng.uniform(0.2, 0.7) * (n - 1)
+    limit = 1 - m / (n - 1)
+    first = rng.uniform(0.5, 2)
+    ends = math.log(1e-9), math.log(1e6) / limit
+    strengths, slope = np.exp(rng.normal(0, 0.1, 2)), 1e-2
+    damage, weights = [], []
+    for strength in strengths:
+
+        def change(log_time, state, strength=strength):
+            stress = math.exp(state[0])
+            creep, wear = (stress / strength) ** n, (stress / strength) ** m
+            return [-math.exp(log_time) * creep / stress, math.exp(log_time) * wear]
+
+        start = [math.log(first), math.exp(ends[0]) * (first / strength) ** m]
+        found = solve_ivp(change, ends, start, "LSODA", [ends[1] - slope, ends[1]], rtol=1e-9)
+        damage.append(found.y[1, -1])
+        weights.append(math.log(found.y[1, 1] / found.y[1, 0]) / slope)
+    assert weights == pytest.approx([limit, limit], abs=1e-3)
+    expected = (strengths[1] / strengths[0]) ** (m / (n - 1))
+    assert damage[1] / damage[0] == pytest.approx(expected, rel=1e-3)

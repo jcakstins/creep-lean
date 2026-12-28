@@ -12,7 +12,7 @@ the stress `σ / S`. The stress exponents are `n` for the creep rate and `m` for
 
 | Part | Content |
 |---|---|
-| H | when one strength explains the tests, the scatter it predicts, and which cast is worst |
+| H | when one strength explains the tests, the scatter it predicts, the worst cast, a held bar |
 
 Status: every statement here is **proved** (no `sorry`). -/
 
@@ -235,5 +235,163 @@ theorem power_strength [IsProbabilityMeasure μ] {c κ T n m : ℝ} (hc : 0 < c)
   · rintro rfl
     field_simp
     ring
+
+/-- The stress of a bar that is loaded to the stress `s₀` and then held at that length, at the time
+`t`. The modulus times the creep rate at the stress `σ` is `c σ ^ n`. -/
+noncomputable def relaxed (n c s₀ t : ℝ) : ℝ :=
+  s₀ * (1 + (n - 1) * c * s₀ ^ (n - 1) * t) ^ (-(1 / (n - 1)))
+
+/-- The damage of the held bar at the time `T`. The life in a test at the stress `σ` is
+`B σ ^ (-m)`. -/
+noncomputable def heldDamage (n m c B s₀ T : ℝ) : ℝ := ∫ t in 0..T, relaxed n c s₀ t ^ m / B
+
+section Held
+
+variable {n m c B s₀ : ℝ}
+
+lemma relaxed_pos (hn : 1 < n) (hc : 0 < c) (hs : 0 < s₀) {t : ℝ} (ht : 0 ≤ t) :
+    0 < relaxed n c s₀ t := by
+  have h1 : 0 < n - 1 := sub_pos.2 hn
+  have h2 : 0 < s₀ ^ (n - 1) := Real.rpow_pos_of_pos hs _
+  unfold relaxed
+  positivity
+
+/-- The stress satisfies the equation of a held bar. -/
+lemma relaxed_deriv (hn : 1 < n) (hc : 0 < c) (hs : 0 < s₀) {t : ℝ} (ht : 0 ≤ t) :
+    HasDerivAt (relaxed n c s₀) (-(c * relaxed n c s₀ t ^ n)) t := by
+  have h1 : 0 < n - 1 := sub_pos.2 hn
+  have h2 : 0 < s₀ ^ (n - 1) := Real.rpow_pos_of_pos hs _
+  have hx : 0 < 1 + (n - 1) * c * s₀ ^ (n - 1) * t := by positivity
+  have h3 := ((((hasDerivAt_id t).const_mul ((n - 1) * c * s₀ ^ (n - 1))).const_add 1).rpow_const
+    (p := -(1 / (n - 1))) (Or.inl hx.ne')).const_mul s₀
+  refine h3.congr_deriv ?_
+  have h4 : s₀ ^ n = s₀ * s₀ ^ (n - 1) := by
+    rw [← Real.rpow_one_add' hs.le (by linarith)]
+    congr 1
+    ring
+  have h5 : -(1 / (n - 1)) - 1 = -(1 / (n - 1)) * n := by
+    field_simp
+    ring
+  rw [relaxed, Real.mul_rpow hs.le (Real.rpow_nonneg hx.le _), ← Real.rpow_mul hx.le, h4, h5, id]
+  field_simp
+
+lemma relaxed_antitone (hn : 1 < n) (hc : 0 < c) (hs : 0 < s₀) :
+    AntitoneOn (relaxed n c s₀) (Ici 0) := by
+  refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici 0)
+    (fun t ht => (relaxed_deriv hn hc hs ht).continuousAt.continuousWithinAt)
+    (fun t ht => (relaxed_deriv hn hc hs (interior_subset ht)).hasDerivWithinAt) fun t ht => ?_
+  have := relaxed_pos hn hc hs (interior_subset ht)
+  have : 0 < relaxed n c s₀ t ^ n := Real.rpow_pos_of_pos this _
+  nlinarith
+
+/-- The damage of the held bar in closed form. -/
+lemma heldDamage_eq (hn : 1 < n) (hmn : m < n - 1) (hc : 0 < c) (hB : 0 < B) (hs : 0 < s₀)
+    {T : ℝ} (hT : 0 ≤ T) :
+    heldDamage n m c B s₀ T =
+      s₀ ^ m / (B * ((n - 1) * c * s₀ ^ (n - 1)) * (1 - m / (n - 1))) *
+        ((1 + (n - 1) * c * s₀ ^ (n - 1) * T) ^ (1 - m / (n - 1)) - 1) := by
+  have h1 : 0 < n - 1 := sub_pos.2 hn
+  have h2 : 0 < s₀ ^ (n - 1) := Real.rpow_pos_of_pos hs _
+  set b := (n - 1) * c * s₀ ^ (n - 1) with hb
+  have hb0 : 0 < b := by positivity
+  set p := 1 - m / (n - 1) with hp
+  have hp0 : 0 < p := by rw [hp, sub_pos, div_lt_one h1]; exact hmn
+  have key : ∀ t ∈ uIcc 0 T, HasDerivAt (fun t => s₀ ^ m / (B * b * p) * ((1 + b * t) ^ p - 1))
+      (relaxed n c s₀ t ^ m / B) t := by
+    intro t ht
+    rw [uIcc_of_le hT] at ht
+    have hx : 0 < 1 + b * t := by have := mul_nonneg hb0.le ht.1; linarith
+    refine (((((hasDerivAt_id t).const_mul b).const_add 1).rpow_const (p := p)
+      (Or.inl hx.ne')).sub_const 1 |>.const_mul (s₀ ^ m / (B * b * p))).congr_deriv ?_
+    have h5 : -(1 / (n - 1)) * m = p - 1 := by rw [hp]; ring
+    rw [relaxed, ← hb, Real.mul_rpow hs.le (Real.rpow_nonneg hx.le _), ← Real.rpow_mul hx.le, h5,
+      id]
+    field_simp
+  have hcont : ContinuousOn (fun t => relaxed n c s₀ t ^ m / B) (uIcc 0 T) := by
+    rw [uIcc_of_le hT]
+    exact fun t ht => (((relaxed_deriv hn hc hs ht.1).continuousAt.rpow_const
+      (Or.inl (relaxed_pos hn hc hs ht.1).ne')).div_const B).continuousWithinAt
+  rw [heldDamage, intervalIntegral.integral_eq_sub_of_hasDerivAt key hcont.intervalIntegrable]
+  simp
+
+/-- **H7 (a held bar).** A bar is loaded to the stress `s₀` and then held at that length. The
+modulus times the creep rate is `c σ ^ n` and the life in a test is `B σ ^ (-m)`, with
+`0 < m < n - 1`. The stress falls as `relaxed`, and the mean damage rate never rises. As time goes
+on, the damage rate over the mean damage rate tends to `1 - m / (n - 1)`. So for a cast with the
+strength `S` the logarithm of the damage changes with the logarithm of the strength at a rate that
+tends to `m / (n - 1)`, against `-m` in the test at a constant stress. -/
+theorem held_bar (hm : 0 < m) (hmn : m < n - 1) (hc : 0 < c) (hB : 0 < B) (hs : 0 < s₀) :
+    (relaxed n c s₀ 0 = s₀ ∧
+      ∀ t, 0 ≤ t → HasDerivAt (relaxed n c s₀) (-(c * relaxed n c s₀ t ^ n)) t) ∧
+    Slowing (heldDamage n m c B s₀) ∧
+    Filter.Tendsto (rateRatio (heldDamage n m c B s₀)) Filter.atTop (nhds (1 - m / (n - 1))) ∧
+    ∀ S, 0 < S → Filter.Tendsto
+      (fun T => n * (1 - m / n - rateRatio (heldDamage n m c B s₀) (S ^ (-n) * T)))
+        Filter.atTop (nhds (m / (n - 1))) := by
+  have hn : 1 < n := by linarith
+  have h1 : 0 < n - 1 := sub_pos.2 hn
+  have h2 : 0 < s₀ ^ (n - 1) := Real.rpow_pos_of_pos hs _
+  have hlim : Filter.Tendsto (rateRatio (heldDamage n m c B s₀)) Filter.atTop
+      (nhds (1 - m / (n - 1))) := by
+    set b := (n - 1) * c * s₀ ^ (n - 1) with hb
+    have hb0 : 0 < b := by positivity
+    set p := 1 - m / (n - 1) with hp
+    have hp0 : 0 < p := by rw [hp, sub_pos, div_lt_one h1]; exact hmn
+    have hX : Filter.Tendsto (fun x : ℝ => 1 + b * x) Filter.atTop Filter.atTop :=
+      Filter.tendsto_atTop_add_const_left _ _ (Filter.tendsto_id.const_mul_atTop hb0)
+    have h3 : Filter.Tendsto (fun x : ℝ => p * (1 - (1 + b * x)⁻¹) / (1 - (1 + b * x) ^ (-p)))
+        Filter.atTop (nhds (p * (1 - 0) / (1 - 0))) :=
+      ((tendsto_const_nhds.sub (tendsto_inv_atTop_zero.comp hX)).const_mul p).div
+        (tendsto_const_nhds.sub ((tendsto_rpow_neg_atTop hp0).comp hX)) (by norm_num)
+    rw [sub_zero, mul_one, div_one] at h3
+    refine h3.congr' ?_
+    filter_upwards [Filter.eventually_gt_atTop 0] with x hx
+    have hx1 : 1 < 1 + b * x := by have := mul_pos hb0 hx; linarith
+    have hx0 : 0 < 1 + b * x := one_pos.trans hx1
+    have h4 : HasDerivAt (heldDamage n m c B s₀)
+        (s₀ ^ m / (B * b * p) * (b * 1 * p * (1 + b * x) ^ (p - 1))) x := by
+      refine ((((((hasDerivAt_id x).const_mul b).const_add 1).rpow_const (p := p)
+        (Or.inl hx0.ne')).sub_const 1).const_mul (s₀ ^ m / (B * b * p))).congr_of_eventuallyEq ?_
+      filter_upwards [eventually_gt_nhds hx] with y hy
+      exact heldDamage_eq hn hmn hc hB hs hy.le
+    have h5 : 1 < (1 + b * x) ^ p := Real.one_lt_rpow hx1 hp0
+    have h6 : 0 < s₀ ^ m := Real.rpow_pos_of_pos hs _
+    rw [rateRatio, h4.deriv, heldDamage_eq hn hmn hc hB hs hx.le, ← hb, ← hp, Real.rpow_neg hx0.le,
+      Real.rpow_sub_one hx0.ne']
+    have h7 : (1 + b * x) ^ p - 1 ≠ 0 := (sub_pos.2 h5).ne'
+    have h8 : (1 + b * x) ^ p ≠ 0 := (one_pos.trans h5).ne'
+    have h9 : 1 - ((1 + b * x) ^ p)⁻¹ ≠ 0 := by
+      rw [sub_ne_zero]
+      exact fun h => h7 (by rw [← inv_inv ((1 + b * x) ^ p), ← h]; norm_num)
+    field_simp
+    ring
+  refine ⟨⟨by simp [relaxed], fun t ht => relaxed_deriv hn hc hs ht⟩, ?_, hlim, fun S hS => ?_⟩
+  · have h3 : ∀ t : ℝ, 0 ≤ max t 0 := fun t => le_max_right _ _
+    have h4 : Continuous fun t : ℝ => relaxed n c s₀ (max t 0) ^ m / B := by
+      refine continuous_iff_continuousAt.2 fun t => ContinuousAt.div_const ?_ B
+      exact (((relaxed_deriv hn hc hs (h3 t)).continuousAt).comp (f := fun t : ℝ => max t 0)
+        (by fun_prop)).rpow_const (Or.inl (relaxed_pos hn hc hs (h3 t)).ne')
+    have h5 := slowing_of_rate (δ := fun t => relaxed n c s₀ (max t 0) ^ m / B)
+      (fun t _ => div_nonneg (Real.rpow_nonneg (relaxed_pos hn hc hs (h3 t)).le _) hB.le)
+      (fun a _ b _ hab => div_le_div_of_nonneg_right (Real.rpow_le_rpow
+        (relaxed_pos hn hc hs (h3 b)).le
+        (relaxed_antitone hn hc hs (h3 a) (h3 b) (max_le_max_right 0 hab)) hm.le) hB.le)
+      fun T => h4.intervalIntegrable _ _
+    have h6 : EqOn (fun T => ∫ t in 0..T, relaxed n c s₀ (max t 0) ^ m / B)
+        (heldDamage n m c B s₀) (Ioi 0) := fun T hT => by
+      refine intervalIntegral.integral_congr fun t ht => ?_
+      rw [uIcc_of_le (le_of_lt hT)] at ht
+      simp only [max_eq_left ht.1]
+    exact ⟨h5.mono.congr h6, h5.mean.congr fun t ht => by simp only [← h6 ht]⟩
+  · have h3 : 0 < S ^ (-n) := Real.rpow_pos_of_pos hS _
+    have h4 :=
+      ((hlim.comp (Filter.tendsto_id.const_mul_atTop h3)).const_sub (1 - m / n)).const_mul n
+    have h5 : n * (1 - m / n - (1 - m / (n - 1))) = m / (n - 1) := by
+      have : n ≠ 0 := by linarith
+      field_simp
+      ring
+    rwa [h5] at h4
+
+end Held
 
 end Part9

@@ -1,7 +1,7 @@
 [project]
 name = "part9"
 version = "0.1.0"
-description = "Numerical models of Part IX: Distribution-free probabilistic bounds on creep damage"
+description = "Numerical models of Part IX: Scatter of creep damage between casts"
 authors = [{ name = "Janis Cakstins" }]
 requires-python = ">=3.13"
 dependencies = [

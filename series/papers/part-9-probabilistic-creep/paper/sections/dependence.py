@@ -1,0 +1,113 @@
+"""Section 6: creep rate and ductility with an unknown dependence."""
+
+from __future__ import annotations
+
+from paperkit import Context, proof, sig, text
+
+
+def _limits(p: float) -> tuple[float, float]:
+    """The rank correlations between which the bound p is attained."""
+    return 2 * p**3 - 1, 1 - 6 * p * (1 - p)
+
+
+def section(paper: Context) -> list:
+    n = paper.numbered
+    return [
+        "## Unknown dependence of creep rate and ductility {#sec:dependence}",
+        "### Sharp bound on the failure probability",
+        text(
+            "Creep rate and ductility are often known as two separate distributions, from",
+            "different test programmes. A Monte Carlo analysis then requires an assumption on",
+            "their dependence. In this section the ductility $delta$ of a cast is a single",
+            "number, independent of the state. The cast creeps at $a$ times the rate of the",
+            "reference material in the same state, and *failure* means that the equivalent creep",
+            "strain at the position considered reaches $delta$.",
+        ),
+        n.statement(
+            "anylink",
+            """The loads and the thermal strains of a component are steady, and $x(t)$ is the
+            equivalent creep strain accumulated at a position in the reference material up to the
+            time $t$, for all $t >= 0$. Then the creep strain of a cast with the creep factor $a >
+            0$ at the time $T >= 0$ is $x(a T)$, which does not decrease with $a$. Let $a$ and
+            $delta$ be random with given distributions, and let""",
+            """$display(p^* = min(1, thin inf_xi thick [P(x(a T) > xi) + P(delta <= xi)]) ,)$""",
+            """with the infimum over all creep strains $xi$. For every dependence between $a$ and
+            $delta$ the failure probability $P(delta <= x(a T))$ is at most $p^*$, and there is a
+            dependence for which it equals $p^*$. If $a_0 > 0$ and $delta_0$ satisfy $x(a_0 T) <
+            delta_0$, the failure probability is for every dependence at most $P(a > a_0) + P(delta
+            < delta_0)$.""",
+        ),
+        proof(
+            text(
+                f"The first part is {n.name('cast')} for the creep strain. If $delta <= x(a T)$,",
+                "then for every $xi$ either $x(a T) > xi$ or $delta <= xi$, which gives the",
+                "upper limit. For the last statement $xi = x(a_0 T)$ is chosen. For attainment,",
+                "casts are ordered by creep strain and by ductility, and the ranks are shifted",
+                "against each other by $p^*$: the share $p^*$ of the casts with the highest",
+                "creep strains receives the lowest ductilities. No strain level separates a pair",
+                "of this group, because the share of casts on the wrong side of every level is",
+                "at least $p^*$.",
+            )
+        ),
+        text(
+            "The bound for a sum of two random variables with unknown dependence was given by",
+            "Makarov [@makarov1982] and Rüschendorf [@rueschendorf1982], and its attainment by a",
+            "shift of the ranks is also known [@frank1987]. The contribution here is that one",
+            "solution for the reference material provides it for a creeping component, for all",
+            "distributions of the creep factor. The last statement has a practical form. If a",
+            "deterministic assessment with a creep rate exceeded by 2 % of the casts and a",
+            "ductility below which lie 2 % of the casts predicts no failure, the failure",
+            "probability is at most 4 %, irrespective of any correlation.",
+        ),
+        "### Effect of a correlation",
+        text(
+            "Casts that creep fast tend to have a high ductility. It is plausible that this",
+            "positive correlation reduces the failure probability, so that its omission would be",
+            "conservative. Whether this holds depends on what is known about the dependence.",
+        ),
+        n.statement(
+            "correlation",
+            f"""Under the conditions of {n.name("anylink")}, let the distributions of $a$ and
+            $delta$ be continuous, so that no single value has a positive probability. For every
+            number $r$ with""",
+            """$display(2 (p^*)^3 - 1 <= r <= 1 - 6 p^* (1 - p^*))$""",
+            """there is a dependence between $a$ and $delta$ with Spearman's rank correlation $r$
+            for which the failure probability equals $p^*$.""",
+        ),
+        proof(
+            text(
+                "The shift of the ranks by $p^*$ has the correlation $1 - 6 p^* (1 - p^*)$. The",
+                "order of the pairs that do not fail is immaterial for the failure probability.",
+                "Reversal of the ductility ranks among the lowest share $c$ of the casts reduces",
+                "the correlation by $2 c^3$, for any $c$ up to $1 - p^*$.",
+            )
+        ),
+        text(
+            f"For $p^* = 0.01$ the interval extends from {sig(_limits(0.01)[0], 3)} to",
+            f"{sig(_limits(0.01)[1], 2)}, and for $p^* = 0.1$ to {sig(_limits(0.1)[1], 2)}. A",
+            "measured correlation coefficient, even if it is high, therefore does not exclude",
+            "the most adverse failure probability. The correlation describes the majority of the",
+            "casts, whereas failure is governed by the few casts with the highest creep rates. A",
+            "reduction can be claimed only if the form of the dependence is known or assumed, as",
+            "in the following case.",
+        ),
+        n.statement(
+            "normal",
+            """The creep strain and the ductility of a cast are jointly lognormal, with the medians
+            $x_0 > 0$ and $y_0 > 0$, the standard deviations $alpha > 0$ and $beta > 0$ of their
+            logarithms and the correlation $rho$ of the logarithms, $-1 < rho < 1$. The probability
+            that the creep strain reaches the ductility is""",
+            """$display(Phi((ln(x_0\\/y_0)) / sqrt(alpha^2 + beta^2 - 2 rho alpha beta)) ,)$""",
+            """where $Phi$ is the standard normal distribution function. A higher correlation
+            reduces this probability if the median damage $x_0 \\/ y_0$ is below one and increases
+            it if the median damage is above one. If the median damage is one, the probability is $1
+            \\/ 2$ for every $rho$.""",
+        ),
+        text(
+            "The formula is the classical reliability index for two lognormal variables. Under",
+            "this assumption the omission of a positive correlation is conservative for the",
+            "failure probability of a component whose median damage is below one. This is",
+            "consistent with the study of Zentuti et al. [@zentuti2018], in which a smaller",
+            "correlation was conservative in one example.",
+        ),
+    ]

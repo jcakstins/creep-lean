@@ -59,6 +59,7 @@ def component(name: str) -> tuple[PointDamage, dict]:
         "last stress": float(stress[-1]),
         "damage": float(point.at(TIME)),
         "weight of life": float(point.weight_of_life(TIME)),
+        "hours": SHOWN.tolist(),
         "history": point.at(SHOWN).tolist(),
         "weights": point.weight_of_life(SHOWN).tolist(),
     }
@@ -108,7 +109,7 @@ def analyses(bars: np.ndarray) -> tuple[dict[str, PointDamage], dict]:
 def drawn_casts(points: dict[str, PointDamage], bars: np.ndarray, strength: dict) -> dict:
     """Casts drawn from lognormal populations with the means and deviations of the tests."""
     rng, logs = np.random.default_rng(9), np.log(bars)
-    casts = drawn(GROUPS * (TESTED + 1), logs.mean(0), np.cov(logs.T), FASTEST, rng)
+    casts = drawn(GROUPS * (TESTED + 1), logs.mean(0), np.cov(logs.T, bias=True), FASTEST, rng)
     middle, size = strength["mean strength"], strength["deviation of strength"]
     values = np.exp(rng.normal(middle, size, 2 * STRENGTHS))
     values = values[values**-steel.RATE_EXPONENT <= FASTEST][:STRENGTHS]

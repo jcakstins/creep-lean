@@ -593,4 +593,19 @@ theorem bar_failure {T : ℝ} (hT : 0 < T) : (gaussianReal 0 1).real {x | 1 ≤ 
   (failure_of_strength bar_slowing hT (barDamage_pos hT) (by norm_num) (by norm_num)
     fun _ => Real.exp_pos _).2
 
+/-- With the stress exponents 10 and 8, a bar that is held after loading to the stress 1 ends with a
+damage that grows as the power 1/9 of time, and the logarithm of the damage changes with that of the
+strength at the rate 8/9 (H7). -/
+theorem held_bar_of_steel : Filter.Tendsto (rateRatio (heldDamage 10 8 1 2 1)) Filter.atTop
+      (nhds (1 / 9)) ∧
+    Filter.Tendsto (fun T => 10 * (1 - 8 / 10 -
+      rateRatio (heldDamage 10 8 1 2 1) ((1.1 : ℝ) ^ (-10 : ℝ) * T))) Filter.atTop
+        (nhds (8 / 9)) := by
+  have h := held_bar (n := 10) (m := 8) (c := 1) (B := 2) (s₀ := 1) (by norm_num) (by norm_num)
+    one_pos two_pos one_pos
+  have h1 := h.2.2.1
+  have h2 := h.2.2.2 1.1 (by norm_num)
+  norm_num at h1 h2 ⊢
+  exact ⟨h1, h2⟩
+
 end Part9.Example

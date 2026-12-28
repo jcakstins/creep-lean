@@ -53,7 +53,7 @@ def test_one_strength_by_the_standard_library():
     life = [math.log(float(row["life"])) for row in rows]
     rate = [math.log(float(row["rate"])) for row in rows]
     found = steel.one_strength()
-    assert found["ratio"] == pytest.approx(statistics.stdev(life) / statistics.stdev(rate))
+    assert found["ratio"] == pytest.approx(statistics.pstdev(life) / statistics.pstdev(rate))
     assert found["correlation"] == pytest.approx(statistics.correlation(life, rate))
     # one strength gives the ratio of the exponents: 7.55519 / 9.70335
     assert found["ratio of exponents"] == pytest.approx(0.77862, rel=1e-4)

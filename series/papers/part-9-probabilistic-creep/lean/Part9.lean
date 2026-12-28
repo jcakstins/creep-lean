@@ -11,7 +11,7 @@ public import Part9.Strength
 public import Part9.Example
 
 /-!
-# Part IX: Distribution-free probabilistic bounds on creep damage
+# Part IX: Scatter of creep damage between casts
 
 * `Casts`: the chance that the next casts lie above the tested ones.
 * `Population`: a share of all casts with confidence, and why no rule promises more.

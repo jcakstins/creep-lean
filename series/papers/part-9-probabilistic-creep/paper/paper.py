@@ -12,10 +12,40 @@ from pathlib import Path
 from paperkit import typeset
 
 from numbered import Numbered
-from sections import front
+from sections import (
+    appendix_derivations,
+    appendix_lean,
+    application,
+    assessment,
+    casts,
+    comparison,
+    dependence,
+    front,
+    introduction,
+    limits,
+    model,
+    scatter,
+    statement,
+    strength,
+    verification,
+)
 
-BODY = (front,)
-APPENDICES = ()
+BODY = (
+    front,
+    introduction,
+    model,
+    scatter,
+    strength,
+    casts,
+    dependence,
+    application,
+    comparison,
+    assessment,
+    verification,
+    limits,
+    statement,
+)
+APPENDICES = (appendix_lean, appendix_derivations)
 
 if __name__ == "__main__":
     typeset(Path(__file__).resolve().parents[1], front, Numbered, BODY, APPENDICES)

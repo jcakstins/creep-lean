@@ -1,22 +1,78 @@
-# Part IX: Distribution-free probabilistic bounds on creep damage
+# Part IX: Scatter of creep damage between casts
 
-**Subject.** What the paper determines, for which component, material and conditions.
+**Subject.** The scatter of creep damage between casts of a steel in a component under steady loads,
+derived from the scatter of creep tests, with bounds for untested casts that assume no distribution,
+and a comparison with tests on Type 304 stainless steel at 593 °C.
 
-**Model.** The model in two or three sentences, with its equations.
+**Model.** A cast has `k` times the life and `y` times the ductility of a reference material at every
+stress. Under steady loads its damage at time `T` is `D(y T / k) / y`, where `D` is the damage in the
+same component made of the reference material.
 
 ## Key results
 
-### 1. The result as a noun phrase
+### 1. Damage between the ratios of life and ductility
 
-The result in one or two sentences, with every condition.
+If the mean damage rate at a position does not increase with time in the reference material, the
+damages of two casts differ by a factor between the inverse ratio of their lives and the inverse ratio
+of their ductilities.
 
-The main equation, and what its symbols mean.
+`d ln D = -κ d ln k - (1 - κ) d ln y`, where the *weight of life* `κ` is the damage rate over the mean
+damage rate so far. `κ = 1` at constant stress and falls as the stress relaxes.
 
-**Evidence.** Proved in Lean, computed or measured.
+**Evidence.** Proved in Lean (G3, G4).
+
+### 2. Scatter of the damage from the scatter of creep tests
+
+With damage proportional to `t^κ`, the variance of `ln D` is
+`κ² Var(ln k) + (1 - κ)² Var(ln y) + 2 κ (1 - κ) Cov(ln k, ln y)`.
+
+**Evidence.** Proved in Lean (G5, G7). Computed for 18 casts of Type 304 steel: the scatter is lower
+than that of the life in a creep test at the bore of a tube, at a hole in a plate and in a bar held at
+constant strain.
+
+### 3. Single strength of a cast
+
+If the casts differ in one strength `S`, with `k = S^m` and `y = S^(m - n)` for the stress exponents `m`
+of the life and `n` of the creep rate, the standard deviation of `ln D` is `|n (1 - κ) - m|` times that
+of `ln S`. It is zero at `κ = 1 - m / n`. In a bar held at constant strain the sensitivity to strength
+tends to `m / (n - 1)`, against `-m` in a creep test.
+
+**Evidence.** Proved in Lean (H1 to H7). Measured: the ratio of the scatter of life to that of creep
+rate is that of the exponents, but the ductility scatters more than the model predicts.
+
+### 4. Untested casts without an assumed distribution
+
+If `m` tested casts and one untested cast are exchangeable, the damage in any number of components made
+of the untested cast exceeds the reference damage times the highest `max(1/k, 1/y)` of the tested casts
+with a probability of at most `1 / (m + 1)`.
+
+**Evidence.** Proved in Lean (A1 to A3, B1, B2, G6), and for varying loads with a trial solution
+(C1 to C5).
+
+### 5. Unknown dependence of creep rate and ductility
+
+The highest failure probability over all dependences follows from one solution and is attained. A
+measured rank correlation does not exclude it.
+
+**Evidence.** Proved in Lean (E1, D1 to D3, F1, F2).
+
+### 6. Comparison with tests
+
+Five of six comparisons agree, some of them with little power because repeated tests scatter widely.
+The comparison with pressurised tubes fails: two of ten tubes exceed the bound derived from bars of
+other casts.
+
+**Evidence.** Measured, against criteria that were written down beforehand in
+`numerics/comparison-plan.md`.
 
 ## Limitations
 
-- What the results do not cover.
+- The two ratios of a cast are assumed to be the same at every stress. The tests support this between
+  69 and 241 MPa for the creep rate and between 207 and 241 MPa for the ductility.
+- Loads and temperature are steady, except for the bounds from a trial solution.
+- The mean damage rate at the position must not increase with time.
+- With about 20 casts the bounds support a probability of 5 %, not lower ones.
+- Damage is ductility exhaustion and does not affect the deformation. The material does not yield.
 
 ## In this folder
 
@@ -24,11 +80,10 @@ The main equation, and what its symbols mean.
 |---|---|
 | [`part-9-probabilistic-creep.pdf`](part-9-probabilistic-creep.pdf) | The paper |
 | `lean/` | Definitions, theorems and proofs: the Lean library `Part9` |
-| `numerics/` | The Python package `part9` in `src/`, its unit tests in `tests/`, and the computer algebra in `symbolic/` |
+| `numerics/` | The Python package `part9` in `src/`, its unit tests in `tests/`, the computer algebra in `symbolic/`, and the plan of the comparison with tests |
 | `paper/` | The text in `sections/`, the numerical study `study.py` with its `results.json`, and `paper.py`, which typesets the paper |
 | `statements.md` | Every numbered statement as Lean reads it (generated) |
 | `links.toml` | What stands behind each result, equation and claim; `links.md` shows it |
-
 | `reviews.toml` | Who compared each result with its Lean statement, and how |
 | `faults.toml`, `readings.toml` | What readers found, and how many known faults they found |
 | `printed.md` | The paper as plain text (generated) |

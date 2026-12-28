@@ -160,4 +160,36 @@ now = sp.simplify(T * bar.subs(t, T) / damage)
 step("kappa goes to 1 at the start", sp.limit(now, T, 0) == 1)
 step("kappa goes to 1 in the steady state", sp.limit(now, T, sp.oo) == 1)
 
+# 13. A bar held after loading to the stress s0. The modulus times the creep rate is q s^n. The
+# exponent n is 1 + g, and x stands for the bracket 1 + g q s0^g t, which grows from 1.
+g, q, s0, x, p = sp.symbols("g q s0 x p", positive=True)
+grows = g * q * s0**g
+stress = s0 * x ** (-1 / g)
+
+
+def is_one(ratio: sp.Expr) -> bool:
+    return is_zero(sp.expand_log(sp.log(sp.powsimp(ratio)), force=True))
+
+
+step("bracket 1 at the start: stress s0", is_zero(stress.subs(x, 1) - s0))
+falls = -sp.diff(stress, x) * grows
+step("the stress falls at the rate q s^n", is_one(falls / (q * stress ** (1 + g))))
+held = s0**m / (B * grows * p) * (x**p - 1)
+wear = sp.powsimp((stress**m / B).subs(m, g * (1 - p)))
+step(
+    "the damage rate is s^m / B, p = 1 - m/(n - 1)",
+    is_one(sp.diff(held, x).subs(m, g * (1 - p)) * grows / wear),
+)
+shape = p * (1 - 1 / x) / (1 - x ** (-p))
+now = (x - 1) * sp.diff(held, x) / held
+step("kappa = p (1 - 1/x) / (1 - x^-p)", is_zero(sp.simplify(now / shape) - 1))
+step(
+    "p = 1/9: kappa goes to 1/9",
+    sp.limit(shape.subs(p, sp.Rational(1, 9)), x, sp.oo) == sp.Rational(1, 9),
+)
+step(
+    "slope n (1 - m/n - p) = m/(n - 1)",
+    is_zero(n * (1 - m / n - (1 - m / (n - 1))) - m / (n - 1)),
+)
+
 print("all steps hold")

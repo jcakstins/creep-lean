@@ -50,7 +50,7 @@ step("with the ranks up to c turned round: less by 2 c^3", is_zero(shift - turne
 step("c^3 = (1 - 6 p (1 - p) - r) / 2 gives r", is_zero(turned.subs(c**3, (shift - r) / 2) - r))
 step(
     "the lowest, c = 1 - p",
-    is_zero(turned.subs(c, 1 - p) - (1 - 6 * p * (1 - p) - 2 * (1 - p) ** 3)),
+    is_zero(turned.subs(c, 1 - p) - (2 * p**3 - 1)),
 )
 
 # 4. The example: creep strain spread evenly from 0 to 1, ductility from 9/10 to 19/10.

@@ -360,11 +360,11 @@ theorem rankCorrelation_worstLink [NullSingletonClass P] [NullSingletonClass D] 
   ring
 
 /-- **D3 (a positive correlation need not help).** The distributions have no steps, and `p` is the
-limit. For every number `r` from `1 - 6 p (1 - p) - 2 (1 - p) ^ 3` to `1 - 6 p (1 - p)` there is a
-link with the rank correlation `r` whose failure probability is the limit. -/
+limit. For every number `r` from `2 p ^ 3 - 1` to `1 - 6 p (1 - p)` there is a link with the rank
+correlation `r` whose failure probability is the limit. -/
 theorem worst_link_with_correlation [NullSingletonClass P] [NullSingletonClass D]
     (hG : Monotone G) {p r : ℝ} (hp : p = riskLimit P D G)
-    (hr : 1 - 6 * p * (1 - p) - 2 * (1 - p) ^ 3 ≤ r) (hr' : r ≤ 1 - 6 * p * (1 - p)) :
+    (hr : 2 * p ^ 3 - 1 ≤ r) (hr' : r ≤ 1 - 6 * p * (1 - p)) :
     ∃ γ : Measure (ℝ × ℝ), IsLink γ P D ∧ failureProbability γ G = p ∧
       rankCorrelation γ P D = r := by
   have hp0 : 0 ≤ p := hp ▸ riskLimit_nonneg P D G

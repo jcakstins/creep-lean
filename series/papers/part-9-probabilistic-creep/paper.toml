@@ -1,4 +1,4 @@
 number = 9
-title = "Distribution-free probabilistic bounds on creep damage"
-subject = "Creep damage of components made from casts that were not tested, without a creep law or a distribution, and the unknown link between creep rate and ductility"
+title = "Scatter of creep damage between casts"
+subject = "Analytical model for the scatter of creep damage between casts, distribution-free bounds for untested casts, and comparison with tests on Type 304 stainless steel"
 status = "in progress"  # or "finished"
