@@ -29,16 +29,19 @@ def section(paper: Context) -> list:
         ),
         text(
             "At the same stress the cast therefore creeps at $v \\/ v_0 = y \\/ k$ times the rate",
-            "of the reference material (@fig:model a). Three assumptions are made.",
+            "of the reference material (@fig:model a). Four assumptions are made.",
         ),
         bullets(
             "**Constant ratios.** The ratios $k$ and $y$ of a cast are the same at every stress "
             "and in every state of the material. The *state* comprises the stress and the "
             "accumulated creep strain, but not the time.",
             "**Steady operation.** The loads, the thermal strains and the temperature do not vary "
-            "with time. The elastic constants are the same for all casts.",
+            "with time. The elastic constants and the creep strain at time 0 are the same for all "
+            "casts.",
             "**Ductility exhaustion.** Damage is creep strain divided by ductility and has no "
             "effect on the deformation.",
+            "**Unique solution.** The loads, the elastic law and the creep law determine the "
+            "stress and strain history of a component uniquely.",
         ),
         text(
             "The damage at a position of the component at time $T$ is",
@@ -56,18 +59,20 @@ def section(paper: Context) -> list:
         "### Damage of a cast from one reference solution",
         n.statement(
             "cast",
-            """The loads and the thermal strains of a component are steady, and $D(t)$ is the damage
-            at a position at every time $t >= 0$ if the component is made of the reference
-            material. In the same state a cast creeps at $e = y \\/ k > 0$ times the rate of the
-            reference material and has $y > 0$ times its ductility. Then the life of the cast in a
-            test at constant stress is $k$ times that of the reference material. The solution for
-            the component made of the cast is, at each time $t$, the reference solution at the time
-            $e t$, and its damage is""",
+            """The loads, the temperature and the thermal strains of a component are steady, and
+            $D(t)$ is the damage at a position at every time $t >= 0$ if the component is made of
+            the reference material. In the same state a cast creeps at $e = y \\/ k > 0$ times the
+            rate of the reference material and has $y > 0$ times its ductility. Then, in a test in
+            which the creep rate and the ductility do not change with time, the life of the cast is
+            $k$ times that of the reference material. The solution for the component made of the
+            cast is, at each time $t$, the reference solution at the time $e t$, and its damage
+            is""",
             """$display(D_(k, y) (T) = 1/y thin D(y/k thin T) .)$""",
         ),
         proof(
             text(
-                "The life is ductility over creep rate, $y delta_0 \\/ (e v_0) = k L_0$. Let",
+                "At a constant creep rate and ductility the life is ductility over creep rate, $y",
+                "delta_0 \\/ (e v_0) = k L_0$. Let",
                 "$sigma(t)$, $c(t)$ and $u(t)$ be the stress, creep strain and displacement of",
                 "the reference solution. The fields $sigma(e t)$, $c(e t)$ and $u(e t)$ are in",
                 "equilibrium with the same steady load and satisfy the same elastic law. Their",
@@ -105,10 +110,11 @@ def section(paper: Context) -> list:
         tb.equation("kappa(t) = (t thin D'(t)) / (D(t)) .", label="eq:weight"),
         text(
             "It is the exponent of the power of time that is tangent to $D$ in logarithmic",
-            "coordinates. For a constant stress $kappa = 1$, and once the damage has ceased to",
-            "increase $kappa = 0$. Most results require that the mean damage rate $D(t) \\/ t$",
-            "does not increase with time, which is equivalent to $kappa <= 1$ if $D$ is positive",
-            "and differentiable. The following condition is sufficient.",
+            "coordinates. For a constant damage rate, as at a constant stress and the minimum",
+            "creep rate, $kappa = 1$, and once the damage has ceased to increase $kappa = 0$.",
+            "Most results require that the mean damage rate $D(t) \\/ t$ does not increase with",
+            "time, which is equivalent to $kappa <= 1$ if $D$ is positive and differentiable.",
+            "The following condition is sufficient.",
         ),
         n.statement(
             "slowing",
@@ -118,16 +124,17 @@ def section(paper: Context) -> list:
         ),
         proof(
             text(
-                "The mean of a function that does not increase, taken over $[0, t]$, is at least",
+                "The damage does not decrease because its rate is not negative. The mean of a",
+                "function that does not increase, taken over $[0, t]$, is at least",
                 "its value at $t$, and an extension of the interval adds values that do not exceed",
                 "this mean.",
             )
         ),
         text(
             "The condition is met where the stress decreases during redistribution or relaxation",
-            "and the damage rate increases with stress. It is not met at every position. Where",
-            "stress is transferred to a position, for example away from the bore of a thick tube,",
-            "the damage rate increases and $kappa$ may exceed one. The condition can be checked",
-            "on the reference solution.",
+            "and the damage rate depends on the stress alone and increases with it. It is not",
+            "met at every position. Where stress is transferred to a position, for example away",
+            "from the bore of a thick tube, the damage rate increases and $kappa$ may exceed",
+            "one. The condition can be checked on the reference solution.",
         ),
     ]

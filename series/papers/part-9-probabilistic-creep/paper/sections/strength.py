@@ -47,9 +47,10 @@ def section(paper: Context) -> list:
         ),
         text(
             "The curve in (ii) is the Monkman–Grant relation [@monkman1956], $L prop",
-            "v^(-m\\/n)$. A Monkman–Grant relation that is common to all casts is therefore",
-            "equivalent to a single strength for each cast, and the deviation of the casts from",
-            "that relation measures the error of the model.",
+            "v^(-m\\/n)$. For casts with the same exponents $n$ and $m$, a Monkman–Grant relation",
+            "that is common to all casts is therefore equivalent to a single strength for each",
+            "cast, and the deviation of the casts from that relation measures the error of the",
+            "model.",
         ),
         "### Scatter of creep tests",
         n.statement(
@@ -61,8 +62,8 @@ def section(paper: Context) -> list:
             n)$ times that of $ln S$.""",
         ),
         text(
-            f"For Type 304 steel at 593 °C the mean laws have $n = {steel.RATE_EXPONENT:.2f}$ and",
-            f"$m = {steel.LIFE_EXPONENT:.2f}$ [@mcafee1980]. A cast with a strength 10 % above the",
+            f"For Type 304 steel at 593 °C the mean laws have $n = {steel.RATE_EXPONENT:.3f}$ and",
+            f"$m = {steel.LIFE_EXPONENT:.3f}$ [@mcafee1980]. A cast with a strength 10 % above the",
             f"mean has {sig(1.1**steel.LIFE_EXPONENT, 2)} times the mean life and",
             f"{sig(1.1 ** (steel.LIFE_EXPONENT - steel.RATE_EXPONENT), 2)} times the mean",
             "ductility. The model accounts for two known features of the data: the large scatter",
@@ -88,7 +89,9 @@ def section(paper: Context) -> list:
             "The cast with the lowest strength is hence not the most damaged cast in every",
             "component. Where the stress is maintained, a low strength is adverse because the",
             "life is short. Where the stress relaxes nearly completely, a high strength is adverse",
-            "because the ductility is low. At the weight",
+            "because the ductility is low. The proposition concerns small differences in strength.",
+            "A considerably stronger cast is read at an earlier time, where the weight of life can",
+            "be higher. At the weight",
         ),
         tb.equation("kappa_0 = 1 - m/n", label="eq:cancel"),
         text(
@@ -162,7 +165,7 @@ def section(paper: Context) -> list:
             its damage at the time $T$ is 1 or more, then""",
             """$display(S <= d^(1\\/m) quad "or" quad S >= d^(-1\\/(n - m)) .)$""",
             """For every distribution of the strength, the probability of a damage of 1 or more is
-            at most the probability that the strength is outside these two limits.""",
+            at most the probability that the strength satisfies one of these two inequalities.""",
         ),
         proof(
             text(

@@ -10,7 +10,12 @@ algebra = [
     "scatter.py: damage of the cast = D(e T) / y",
     "scatter.py: life ratio k = y / e",
 ]
-test = ["test_statements.py: test_cast", "test_component.py: test_scaling_of_one_analysis"]
+test = [
+    "test_statements.py: test_cast",
+    "test_component.py: test_scaling_of_one_analysis",
+    "test_printed_scaling.py: test_cast",
+    "test_printed_scaling.py: test_cast_life",
+]
 study = ["analysis of each bar"]
 
 [[result]]
@@ -20,7 +25,10 @@ algebra = [
     "scatter.py: d/dt [D/t] = (D' - D/t) / t",
     "scatter.py: damage of the bar",
 ]
-test = ["test_statements.py: test_slowing"]
+test = [
+    "test_statements.py: test_slowing",
+    "test_printed_scaling.py: test_slowing",
+]
 
 [[result]]
 id = "between"
@@ -29,7 +37,12 @@ algebra = [
     "scatter.py: upper: b D(x) / y2 over D(x) / y = k / k2",
     "scatter.py: lower: D(x) / y2 over D(x) / y = y / y2",
 ]
-test = ["test_statements.py: test_between", "test_statements.py: test_between_in_bars"]
+test = [
+    "test_statements.py: test_between",
+    "test_statements.py: test_between_in_bars",
+    "test_printed_scaling.py: test_between",
+    "test_printed_scaling.py: test_between_component",
+]
 
 [[result]]
 id = "weights"
@@ -40,13 +53,20 @@ algebra = [
     "scatter.py: kappa goes to 1 at the start",
     "scatter.py: kappa goes to 1 in the steady state",
 ]
-test = ["test_statements.py: test_weights"]
+test = [
+    "test_statements.py: test_weights",
+    "test_printed_scaling.py: test_weights",
+    "test_printed_scaling.py: test_weights_range",
+]
 
 [[result]]
 id = "variance"
 what = "The variance of the damage is at most the sum of the two variances"
 algebra = ["scatter.py: mean of (X - X')^2 = 2 variance"]
-test = ["test_statements.py: test_variance"]
+test = [
+    "test_statements.py: test_variance",
+    "test_printed_variance.py: test_variance",
+]
 
 [[result]]
 id = "power"
@@ -55,13 +75,22 @@ algebra = [
     "scatter.py: ln(damage) = ln(c0 T^kappa) - kappa ln k - (1 - kappa) ln y",
     "scatter.py: variance = kappa^2 V1 + (1 - kappa)^2 V2 + 2 kappa (1 - kappa) C",
 ]
-test = ["test_statements.py: test_power", "test_steel.py: test_scatter_of_a_power_of_time"]
+test = [
+    "test_statements.py: test_power",
+    "test_steel.py: test_scatter_of_a_power_of_time",
+    "test_printed_variance.py: test_power",
+    "test_printed_variance.py: test_power_direct",
+]
 
 [[result]]
 id = "strength"
 what = "One strength for each cast is the same as one curve of life against creep rate"
 algebra = ["scatter.py: life = B (rate / A)^(-m/n) for every S and stress"]
-test = ["test_statements.py: test_strength"]
+test = [
+    "test_statements.py: test_strength",
+    "test_printed_variance.py: test_strength",
+    "test_printed_variance.py: test_strength_witness",
+]
 
 [[result]]
 id = "testscatter"
@@ -70,13 +99,19 @@ algebra = [
     "scatter.py: ductility ratio = S^(m-n)",
     "scatter.py: as a power of the creep rate ratio: 1 - m/n",
 ]
-test = ["test_statements.py: test_testscatter"]
+test = [
+    "test_statements.py: test_testscatter",
+    "test_printed_variance.py: test_testscatter",
+]
 
 [[result]]
 id = "worst"
 what = "The sensitivity of the damage to strength"
 algebra = ["scatter.py: d ln(damage) / d ln S = n (1 - m/n - kappa)"]
-test = ["test_statements.py: test_worst"]
+test = [
+    "test_statements.py: test_worst",
+    "test_printed_strength.py: test_worst",
+]
 
 [[result]]
 id = "scatter"
@@ -85,7 +120,11 @@ algebra = [
     "scatter.py: with one strength: slope n (1 - kappa) - m",
     "scatter.py: it is zero at kappa = 1 - m/n",
 ]
-test = ["test_statements.py: test_scatter", "test_statements.py: test_cancel"]
+test = [
+    "test_statements.py: test_scatter",
+    "test_statements.py: test_cancel",
+    "test_printed_strength.py: test_scatter",
+]
 
 [[result]]
 id = "heldbar"
@@ -98,7 +137,11 @@ algebra = [
     "scatter.py: p = 1/9: kappa goes to 1/9",
     "scatter.py: slope n (1 - m/n - p) = m/(n - 1)",
 ]
-test = ["test_statements.py: test_heldbar", "test_component.py: test_held_bar"]
+test = [
+    "test_statements.py: test_heldbar",
+    "test_component.py: test_held_bar",
+    "test_printed_strength.py: test_heldbar",
+]
 
 [[result]]
 id = "failure"
@@ -107,7 +150,12 @@ algebra = [
     "scatter.py: S^m = d at S = d^(1/m)",
     "scatter.py: S^(m-n) = d at S = d^(-1/(n-m))",
 ]
-test = ["test_statements.py: test_failure", "test_steel.py: test_failures_of_a_power_of_time"]
+test = [
+    "test_statements.py: test_failure",
+    "test_steel.py: test_failures_of_a_power_of_time",
+    "test_printed_strength.py: test_failure",
+    "test_printed_strength.py: test_failure_at_the_limits",
+]
 
 [[result]]
 id = "next"
@@ -122,13 +170,20 @@ test = [
     "test_statements.py: test_next",
     "test_statements.py: test_next_is_attained",
     "test_statements.py: test_several",
+    "test_printed_ranks.py: test_next",
+    "test_printed_ranks.py: test_next_large",
+    "test_printed_ranks.py: test_next_independent",
 ]
 
 [[result]]
 id = "confidence"
 what = "The share of the population above the highest tested score"
 algebra = ["casts.py: confidence: the highest of p ranks is below 1 - e with (1 - e)^p"]
-test = ["test_statements.py: test_confidence"]
+test = [
+    "test_statements.py: test_confidence",
+    "test_printed_ranks.py: test_confidence",
+    "test_printed_ranks.py: test_confidence_mixed",
+]
 
 [[result]]
 id = "norule"
@@ -136,7 +191,11 @@ what = "No rule reaches a lower probability for every population"
 algebra = [
     "casts.py: n levels: at least 1/(m + 1) - 1/n, and 1/(m + 1) in the limit, for up to 8 casts",
 ]
-test = ["test_statements.py: test_norule"]
+test = [
+    "test_statements.py: test_norule",
+    "test_printed_ranks.py: test_norule",
+    "test_printed_ranks.py: test_norule_level_is_best",
+]
 
 [[result]]
 id = "untested"
@@ -144,18 +203,30 @@ what = "The components of an untested cast, from the scatter factors of the test
 test = [
     "test_statements.py: test_untested",
     "test_steel.py: test_drawn_casts_have_the_asked_deviations_and_the_allowed_share",
+    "test_printed_ranks.py: test_untested",
+    "test_printed_ranks.py: test_untested_bar",
 ]
 study = ["drawn casts"]
 
 [[result]]
 id = "component"
 what = "The components of untested casts within a band of creep laws"
-test = ["test_statements.py: test_component", "test_statements.py: test_share"]
+test = [
+    "test_statements.py: test_component",
+    "test_statements.py: test_share",
+    "test_printed_band.py: test_component_i",
+    "test_printed_band.py: test_component_ii",
+    "test_printed_band.py: test_component_iii",
+    "test_printed_band.py: test_component_iv",
+]
 
 [[result]]
 id = "unpaired"
 what = "Creep rate and ductility measured on different casts"
-test = ["test_statements.py: test_unpaired"]
+test = [
+    "test_statements.py: test_unpaired",
+    "test_printed_band.py: test_unpaired",
+]
 
 [[result]]
 id = "anylink"
@@ -168,6 +239,8 @@ test = [
     "test_statements.py: test_anylink",
     "test_statements.py: test_worstlink",
     "test_statements.py: test_oneanalysis",
+    "test_printed_dependence.py: test_anylink",
+    "test_printed_dependence.py: test_anylink_component",
 ]
 
 [[result]]
@@ -180,7 +253,10 @@ algebra = [
     "links.py: the lowest, c = 1 - p",
     "links.py: correlation at the limit 1/10: 0.46",
 ]
-test = ["test_statements.py: test_correlation"]
+test = [
+    "test_statements.py: test_correlation",
+    "test_printed_dependence.py: test_correlation",
+]
 
 [[result]]
 id = "normal"
@@ -190,7 +266,10 @@ algebra = [
     "links.py: correlation of ln(ductility) and ln(creep strain): rho",
     "links.py: d/drho [L / scatter] = L alpha beta / scatter^3: the sign of L",
 ]
-test = ["test_statements.py: test_normal"]
+test = [
+    "test_statements.py: test_normal",
+    "test_printed_dependence.py: test_normal",
+]
 
 [[equation]]
 id = "eq:ratios"
@@ -397,8 +476,13 @@ test = ["test_steel.py: test_drawn_casts_have_the_asked_deviations_and_the_allow
 
 [[code]]
 id = "population.failures"
-what = "The share of failures and the bound from the two limits of strength"
+what = "The share of failures and the two limits of strength between which no cast fails"
 test = ["test_steel.py: test_failures_of_a_power_of_time"]
+
+[[code]]
+id = "population.share_beyond"
+what = "The probability of a lognormal strength at or beyond two limits"
+test = ["test_steel.py: test_share_beyond_two_limits"]
 
 [[code]]
 id = "population.share_that_fails"

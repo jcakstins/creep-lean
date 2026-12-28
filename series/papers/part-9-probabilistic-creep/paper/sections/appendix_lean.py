@@ -17,8 +17,8 @@ def section(paper: Context) -> list:
         ),
         text(
             "It is assumed throughout that random quantities are measurable, that integrands are",
-            "integrable and that stresses and strains have a derivative from the right at every",
-            "time. These conditions are not repeated in the text.",
+            "integrable and that creep strains are continuous in time, with a derivative from the",
+            "right at every time. These conditions are not repeated in the text.",
         ),
         text(
             "The analysis and the probability theory are supplied by Mathlib [@mathlib2020]. The",

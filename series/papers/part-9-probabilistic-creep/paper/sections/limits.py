@@ -21,7 +21,8 @@ def section(paper: Context) -> list:
             f"differ between casts, only {n.name('component')}, {n.name('unpaired')} and the "
             "results on ranks apply.",
             "**Steady operation.** Loads, thermal strains and temperature are constant. Cyclic "
-            "operation, in which the stress is restored at each start-up, is covered only by "
+            "operation, in which the stress is restored at each start-up, is covered only if the "
+            "elastic constants do not vary with the temperature, and only by "
             f"{n.name('component')} and {n.name('unpaired')}.",
             f"**Decreasing mean damage rate.** {n.name('between')}, {n.name('variance')}, part (i) "
             f"of {n.name('scatter')}, {n.name('failure')} and {n.name('untested')} do not hold at "
@@ -60,10 +61,11 @@ def section(paper: Context) -> list:
         ),
         text(
             "**Sources not consulted.** The R5 procedure was not available. Of the publications",
-            "cited in @sec:introduction, [@tuck2021; @chavoshi2023; @wilshire2008; @broberg1978;",
-            "@popov2012] were consulted only as abstracts or through later descriptions. An",
-            "earlier limit for the scatter of damage in a component may exist in sources that",
-            "were not identified.",
+            "cited in @sec:introduction, [@tuck2021; @chavoshi2023; @fu2024; @fu2026;",
+            "@wilshire2008; @broberg1978; @popov2012] were consulted only as abstracts or through",
+            "later descriptions, and [@wang2023] through the thesis [@wang2023thesis]. An answer",
+            "to an open question of @tbl:gaps may exist in these sources or in sources that were",
+            "not identified.",
         ),
         text(
             "**Further work.** The most direct test of the theory is a comparison of scatter:",

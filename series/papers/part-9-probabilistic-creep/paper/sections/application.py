@@ -17,6 +17,7 @@ def section(paper: Context) -> list:
     casts, bars = r["casts"], r["bars"]
     drawn = r["drawn casts"]
     untested, failed = drawn["untested cast"], drawn["failures"]
+    fast = 1e5 * drawn["excluded as too fast"]
     scaling = max(r["analysis of each bar"].values())
     steps = max(abs(value) for value in r["finer steps"].values())
     return [
@@ -38,9 +39,9 @@ def section(paper: Context) -> list:
             "analysed in three dimensions with quadratic tetrahedra whose edges follow the hole.",
         ),
         text(
-            "Each component was analysed once with the reference material. In all four the mean",
-            "damage rate decreases throughout the analysis, as the theorems require. The damage",
-            f"of each cast follows from {n.name('cast')}. As a check,",
+            "Each component was analysed once with the reference material. In none of the four",
+            "does the mean damage rate increase during the analysis, as the theorems require.",
+            f"The damage of each cast follows from {n.name('cast')}. As a check,",
             f"{len(range(0, bars['number'], 4))} casts were also analysed individually in each",
             "component, and their damage differed from the scaled solution by at most",
             f"{sig(100 * scaling, 2)} %. @tbl:components gives the results after 1000 hours.",
@@ -101,9 +102,13 @@ def section(paper: Context) -> list:
             f"{f.one['mean strength']:.3f} and a standard deviation of",
             f"{f.one['deviation of strength']:.3f}. For a lognormal distribution with these",
             "values, 100 000 strengths were drawn and their damage after 1000 hours was compared",
-            f"with {n.name('failure')} (@tbl:failures). For the bar under constant stress the",
-            "bound is exact, since the weight of life is one. For the plate the bound exceeds",
-            "the calculated share by a factor of",
+            f"with {n.name('failure')} (@tbl:failures). Casts that creep more than 100 times as",
+            "fast as the reference material were excluded from the draws, which concerns",
+            f"approximately {fast:.0f} of 100 000. For the bar under constant stress the lower",
+            "limit of strength is exact, since the weight of life is one, and the probability of",
+            "a strength above the upper limit is negligible, so that the difference between the",
+            "two values results from the sampling and from the excluded casts. For the plate the",
+            "bound exceeds the calculated share by a factor of",
             f"{sig(failed[PLATE]['bound'] / failed[PLATE]['failed'], 2)}. All failures are those",
             "of weak casts. The numbers depend on the lognormal distribution, which the tests",
             "cannot confirm in this range.",
@@ -112,7 +117,8 @@ def section(paper: Context) -> list:
         "### Untested casts",
         text(
             f"To illustrate {n.name('untested')}, {untested['groups'] // 1000} 000 groups of 20",
-            "casts were drawn from a lognormal distribution of $k$ and $y$ with the means,",
+            "casts were drawn from a lognormal distribution of $k$ and $y$, again without casts",
+            "that creep more than 100 times as fast as the reference material, with the means,",
             f"variances and correlation of {bars['number']} individual creep tests on casts of",
             "this steel [@sikka1975; @lee2026]. The first 19 casts of each group were treated as",
             "tested. The damage of the last cast exceeded the highest scatter factor times the",
@@ -130,7 +136,8 @@ def section(paper: Context) -> list:
             f"{bars['rank correlation of speed and ductility']:.2f}. @tbl:links gives the share",
             "of these tests, treated as casts, that would fail in each component for three",
             "dependences: the measured pairs, all combinations of a creep rate with a ductility",
-            f"(independence), and the least favourable pairing of {n.name('anylink')}.",
+            f"(independence), and the least favourable pairing of {n.name('anylink')}, with the",
+            "damage in place of the creep strain because the ductility depends on the stress.",
             "Independence is conservative for the failure probability with respect to the",
             "measured pairs in every case, but it is not the least favourable case. In the bar",
             "at constant strain no pairing leads to a failure within 10 000 hours.",

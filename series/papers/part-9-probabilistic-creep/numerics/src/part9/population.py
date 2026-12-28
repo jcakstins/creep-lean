@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import numpy as np
+from scipy.stats import norm
 
 from .component import PointDamage
 
@@ -75,11 +76,19 @@ def share_above(points: dict[str, tuple[PointDamage, float]], tested: int, casts
     return {"groups": len(groups), "allowed": 1 / (tested + 1), "shares": shares}
 
 
+def share_beyond(low: float, high: float, middle: float, size: float) -> float:
+    """The probability that a lognormal strength is at most `low` or at least `high`, for the mean
+    `middle` and the standard deviation `size` of its logarithm."""
+    below, above = (np.log(low) - middle) / size, (np.log(high) - middle) / size
+    return float(norm.cdf(below) + norm.sf(above))
+
+
 def failures(
     point: PointDamage, time: float, strength: np.ndarray, life: float, rate: float
 ) -> dict[str, float]:
-    """The share of casts with one strength each that fail by a time, and the share outside the two
-    limits of strength (`failure_of_strength`), for the exponents of the life and the creep rate."""
+    """The share of casts with one strength each that fail by a time, and the two limits of strength
+    between which no cast fails (`failure_of_strength`), for the exponents of the life and the creep
+    rate."""
     damage = float(point.at(time))
     low, high = damage ** (1 / life), damage ** (-1 / (rate - life))
     failed = point.cast(time, strength**life, strength ** (life - rate)) >= 1
@@ -91,7 +100,6 @@ def failures(
         "low": low,
         "high": high,
         "failed": float(np.mean(failed)),
-        "bound": float(np.mean(outside)),
     }
 
 

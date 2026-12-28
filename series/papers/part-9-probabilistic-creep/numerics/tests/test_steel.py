@@ -14,6 +14,7 @@ from part9.population import (
     least_scatter,
     scatter,
     share_above,
+    share_beyond,
     share_that_fails,
 )
 
@@ -183,7 +184,13 @@ def test_failures_of_a_power_of_time():
     assert found["failed"] == 0.25
     assert found["low"] == pytest.approx(0.1 ** (1 / 8), rel=1e-4)
     assert found["high"] == pytest.approx(0.1**-0.5, rel=1e-4)
-    assert found["bound"] == 0.5
+
+
+def test_share_beyond_two_limits():
+    """One standard deviation below the mean and two above: 0.158655 + 0.022750 from tables of the
+    normal distribution."""
+    found = share_beyond(math.exp(0.3 - 0.5), math.exp(0.3 + 2 * 0.5), 0.3, 0.5)
+    assert found == pytest.approx(0.158655 + 0.022750, abs=1e-6)
 
 
 def test_links_by_hand():

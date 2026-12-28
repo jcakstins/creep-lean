@@ -1,0 +1,353 @@
+# Every fault that a reader found in this paper. tools/readings.py explains the fields.
+
+[[fault]]
+found = "2026-12-28 by the author"
+was = "a fixed creep strain accumulates in every cast, and damage scatters as the inverse of the ductility"
+why = "If the ductility depends on the stress, the damage at complete relaxation depends on the history of the stress as well as on the ductility ratio."
+verdict = "repaired"
+severity = "substantial"
+now = "every cast accumulates the same creep strain, and if the ductility of a cast does not depend on the stress, its damage scatters as the inverse of that ductility"
+
+[[fault]]
+found = "2026-12-28 by the author"
+was = "In all four the mean damage rate decreases throughout the analysis"
+why = "At constant stress it is constant."
+verdict = "repaired"
+severity = "minor"
+now = "In none of the four does the mean damage rate increase during the analysis"
+
+[[fault]]
+found = "2026-12-28 by the author"
+was = "The scatter of rupture lives overestimates that of the damage where stress relaxes."
+why = "The statement is computed for 18 casts of one steel at one temperature and is not a theorem."
+verdict = "repaired"
+severity = "minor"
+now = "For the casts considered the scatter of the rupture lives overestimates that of the damage where stress relaxes."
+
+[[fault]]
+found = "2026-12-28 by referee 9a"
+was = "Then the life of the cast in a test at constant stress is $k$ times that of the reference material."
+why = "With strain hardening the rate changes during a test at constant stress. For k = 2, y = 0.5 and a creep strain that grows as the square root of time the life ratio is 1 and not 2."
+verdict = "repaired"
+severity = "substantial"
+now = "Then, in a test in which the creep rate and the ductility do not change with time, the life of the cast is $k$ times that of the reference material."
+
+[[fault]]
+found = "2026-12-28 by referee 9a"
+was = "Three assumptions are made."
+why = "The proof needs a unique solution, and the same creep strain at time 0 for all casts. Neither was stated."
+verdict = "repaired"
+severity = "minor"
+now = "Four assumptions are made."
+
+[[fault]]
+found = "2026-12-28 by referee 9a"
+was = "The loads and the thermal strains of a component are steady, and $D(t)$ is the damage"
+why = "A temperature that varies at constant thermal strain changes the creep rate of the reference material at a fixed state, and the scaling of time fails."
+verdict = "repaired"
+severity = "minor"
+now = "The loads, the temperature and the thermal strains of a component are steady, and $D(t)$ is the damage"
+
+[[fault]]
+found = "2026-12-28 by referee 9a"
+was = "For a constant stress $kappa = 1$"
+why = "In a material that hardens the damage rate changes at constant stress."
+verdict = "repaired"
+severity = "minor"
+now = "For a constant damage rate, as at a constant stress and the minimum creep rate, $kappa = 1$"
+
+[[fault]]
+found = "2026-12-28 by referee 9a"
+was = "The condition is met where the stress decreases during redistribution or relaxation and the damage rate increases with stress."
+why = "A damage rate that also depends on the creep strain can increase while the stress decreases."
+verdict = "repaired"
+severity = "minor"
+now = "The condition is met where the stress decreases during redistribution or relaxation and the damage rate depends on the stress alone and increases with it."
+
+[[fault]]
+found = "2026-12-28 by referee 9a"
+was = "Two components differ only in their casts, which have the ratios"
+why = "For a thermal strain that changes during the hold the ratio of the damages leaves the two limits."
+verdict = "repaired"
+severity = "minor"
+now = "Two components under the conditions of Proposition 1 differ only in their casts, which have the ratios"
+
+[[fault]]
+found = "2026-12-28 by referee 9a"
+was = "The ratio of the damages is $k \\/ k'$ if $D$ is proportional to time"
+why = "The sentence did not say which damage is divided by which."
+verdict = "repaired"
+severity = "minor"
+now = "The damage $D_(k', y') (T)$ is $k \\/ k'$ times $D_(k, y) (T)$ if $D$ is proportional to time"
+
+[[fault]]
+found = "2026-12-28 by referee 9a"
+was = "Under a primary load that maintains the stress, damage scatters as the inverse of the rupture life."
+why = "As for the life in a creep test: with hardening the damage rate changes at constant stress."
+verdict = "repaired"
+severity = "minor"
+now = "Under a primary load that maintains the stress and the damage rate, damage scatters as the inverse of the rupture life."
+
+[[fault]]
+found = "2026-12-28 by referee 9a"
+was = "The weight of life $kappa$ is therefore a property of the component, its load and the time, and is obtained from the reference solution."
+why = "The weight is taken at the time y T / k, which differs between casts."
+verdict = "repaired"
+severity = "minor"
+now = "The weight of life $kappa$ is obtained from the reference solution at the time $y T \\/ k$. It depends on the component, its load and the time, and on the cast only through this time."
+
+[[fault]]
+found = "2026-12-28 by referee 9b"
+was = "A component whose weight of life is near this value has less scatter in damage than both types of test suggest, because casts with a long life have a low ductility."
+why = "The formula holds for a power of time only. A curve with the weight 0.249 at the time considered gave a standard deviation of 1.03 and another one 0.479, against 0.294 from the formula."
+verdict = "repaired"
+severity = "substantial"
+now = "Damage that grows as the power $kappa_*$ of time then scatters less than both the life and the ductility, because casts with a long life tend to have a low ductility."
+
+[[fault]]
+found = "2026-12-28 by referee 9b"
+was = "The variance of the damage follows from those of the tests (Theorem 5 and Proposition 6)."
+why = "Theorem 5 is a bound, and Proposition 6 needs a power of time and the covariance."
+verdict = "repaired"
+severity = "minor"
+now = "The variance of the logarithm of the damage is bounded by the variances of the tests (Theorem 5). If the damage follows a power of time it is given by these variances and their covariance (Proposition 6)."
+
+[[fault]]
+found = "2026-12-28 by referee 9b"
+was = "If the casts differ in a single strength, the scatter vanishes at a specific degree of stress relaxation."
+why = "For a damage curve that is not a power of time the scatter does not vanish at the weight 1 - m/n: 0.75 instead of 0 in units of the scatter of strength."
+verdict = "repaired"
+severity = "substantial"
+now = "If the casts differ in a single strength and the damage grows as a power of time, the scatter vanishes for one value of the power."
+
+[[fault]]
+found = "2026-12-28 by referee 9b"
+was = "A Monkman–Grant relation that is common to all casts is therefore equivalent to a single strength for each cast"
+why = "Casts with different stress exponents can lie on one curve of life against creep rate without a common reference material."
+verdict = "repaired"
+severity = "minor"
+now = "For casts with the same exponents $n$ and $m$, a Monkman–Grant relation that is common to all casts is therefore equivalent to a single strength for each cast"
+
+[[fault]]
+found = "2026-12-28 by referee 9b"
+was = "the mean laws have $n = 9.70$ and $m = 7.56$"
+why = "The ductility factor 0.81 of the next sentence cannot be reproduced from the rounded exponents, which give 0.82."
+verdict = "repaired"
+severity = "minor"
+now = "the mean laws have $n = 9.703$ and $m = 7.555$"
+
+[[fault]]
+found = "2026-12-28 by referee 9c"
+was = "the strongest casts have the higher damage where the weight of life is below $1 - m \\/ n$"
+why = "The proposition is a derivative. In the bar at constant strain after 1000 hours a cast with the strength 1.416 has 0.889 times the damage of the reference material."
+verdict = "repaired"
+severity = "substantial"
+now = "the damage increases with a small increase in strength where the weight of life is below $1 - m \\/ n$"
+
+[[fault]]
+found = "2026-12-28 by referee 9c"
+was = "the cast with the highest damage in a component, and a loading for which all casts have the same damage"
+why = "Proposition 9 gives the direction of a small change, and Theorem 10 a power of time and no loading."
+verdict = "repaired"
+severity = "minor"
+now = "whether a slightly stronger cast has the higher damage in a component, and a power of time for which all casts have the same damage"
+
+[[fault]]
+found = "2026-12-28 by referee 9c"
+was = "is at most the probability that the strength is outside these two limits."
+why = "A strength equal to a limit can fail: D = d t/T with S = d^(1/m) gives a damage of exactly 1."
+verdict = "repaired"
+severity = "minor"
+now = "is at most the probability that the strength satisfies one of these two inequalities."
+
+[[fault]]
+found = "2026-12-28 by referee 9c"
+was = "For the bar under constant stress the bound is exact, since the weight of life is one."
+why = "Only the lower limit is attained at a weight of one."
+verdict = "repaired"
+severity = "minor"
+now = "For the bar under constant stress the lower limit of strength is exact, since the weight of life is one, and the probability of a strength above the upper limit is negligible"
+
+[[fault]]
+found = "2026-12-28 by referee 9c"
+was = "from 100 000 drawn casts, and the bound from the two limits of strength."
+why = "The column headed as a bound was itself a share of the drawn casts: 0.066, 0.014, 1.2 and 0 % instead of 0.081, 0.019, 1.196 and 0.0028 %."
+verdict = "repaired"
+severity = "substantial"
+now = "share of 100 000 drawn casts that fail, and the bound from the two limits of strength, calculated from the distribution function."
+
+[[fault]]
+found = "2026-12-28 by referee 9d"
+was = "The proof uses a population of many equally likely scores that increase so rapidly that every rule fails for the cast with the highest score."
+why = "The order of the quantifiers was turned round. The constant rule with the highest score of a given population as its limit never fails for that population."
+verdict = "repaired"
+severity = "minor"
+now = "The population is constructed from the given rule."
+
+[[fault]]
+found = "2026-12-28 by referee 9d"
+was = "Without an assumed distribution, one analysis and tests on $m$ exchangeable casts bound the damage in any number of components of an untested cast with a probability of exceedance of at most $1 \\/ (m + 1)$."
+why = "For D = c t^2 and casts with k = 0.1 and y = 1 the limit is 10 D(T), the damage of every cast 100 D(T) and the probability 1. The untested cast must be exchangeable with the tested ones as well."
+verdict = "repaired"
+severity = "substantial"
+now = "Under the same condition on the mean damage rate, and without an assumed distribution, tests on $m$ casts bound the damage in any number of components of a further cast, exchangeable with them, with a probability of exceedance of at most $1 \\/ (m + 1)$."
+
+[[fault]]
+found = "2026-12-28 by referee 9d"
+was = "for one further cast, in any number of components"
+why = "Tested casts with the factor 1 and a further cast from another source with the factor 2: at constant stress the limit is exceeded with probability 1."
+verdict = "repaired"
+severity = "substantial"
+now = "for one further cast that is exchangeable with the tested ones, in any number of components"
+
+[[fault]]
+found = "2026-12-28 by referee 9d"
+was = "Any number of components are made of the last cast."
+why = "A bar held at the strain 1 and then at -0.9: the damage of a cast with k = 0.01 and y = 1 is 1.467, above the limit 0.994, although the mean damage rate of the reference material falls."
+verdict = "repaired"
+severity = "minor"
+now = "Any number of components with steady loads, temperatures and thermal strains are made of the last cast."
+
+[[fault]]
+found = "2026-12-28 by referee 9d"
+was = "The damage of all components made of an untested cast is bounded, with a stated probability, by the scatter of the tested casts (Theorem 16)."
+why = "As in the abstract."
+verdict = "repaired"
+severity = "minor"
+now = "If the mean damage rate does not increase, the damage of all components made of an untested cast is bounded, with a stated probability, by the scatter of the tested casts, provided that the untested cast is exchangeable with them (Theorem 16)."
+
+[[fault]]
+found = "2026-12-28 by referee 9d"
+was = "The assessment consists of one analysis with the reference material and one factor."
+why = "The limit contains the reference damage of each component."
+verdict = "repaired"
+severity = "minor"
+now = "The assessment consists of one analysis of each component with the reference material and one factor for all components."
+
+[[fault]]
+found = "2026-12-28 by referee 9d"
+was = "The theorem itself requires no test."
+why = "The paragraph began with the statement that the proposition was tested."
+verdict = "repaired"
+severity = "minor"
+now = "The proposition itself is proved."
+
+[[fault]]
+found = "2026-12-28 by referee 9d"
+was = "All criteria are at the 95 % level."
+why = "The plan fixes no level for the tubes, and if every test counts as a draw of its own Proposition 13 permits 10 / 88 = 11 %."
+verdict = "repaired"
+severity = "minor"
+now = "The criteria of T2, T3, T5 and T6 have a nominal level of 95 %. No level was fixed for T4."
+
+[[fault]]
+found = "2026-12-28 by referee 9e"
+was = "and symmetric, positive definite elastic constants. Loads, temperatures and thermal strains may vary with time."
+why = "Two bars with equal strain and a thermal strain difference of 1, a modulus that rises from 1 to 1.25 in a time of 10: the damage is 0.500 and the bound of the trial solution 0.438."
+verdict = "repaired"
+severity = "substantial"
+now = "and symmetric, positive definite elastic constants that do not vary with time. Loads and thermal strains may vary with time, and so may the temperature if its effect on the elastic constants is neglected."
+
+[[fault]]
+found = "2026-12-28 by referee 9e"
+was = "(i) The damage measure of every cast that is free of creep strain at the start and stays in the band of width $l$"
+why = "The condition stood in (i) only. Two bars whose cast starts with a creep strain difference of -1: damage 0.950, bound 0.701."
+verdict = "repaired"
+severity = "substantial"
+now = "All casts are free of creep strain at the start. (i) The damage measure of every cast that stays in the band of width $l$"
+
+[[fault]]
+found = "2026-12-28 by referee 9e"
+was = "Trial solution for the band that contains the tested casts (Theorem 17)"
+why = "The envelope of the tested creep laws is not such a band. For 20 casts with the damage rates r and 1/r at two stresses an untested cast exceeds the envelope with probability 2/20 and not 1/20."
+verdict = "repaired"
+severity = "substantial"
+now = "Trial solution for the band whose width is the highest score of the tested casts, from bands of all widths fixed before the tests (Theorem 17)"
+
+[[fault]]
+found = "2026-12-28 by referee 9e"
+was = "Holds for every dependence and is attained by one"
+why = "Only the lowest such sum is attained. With x(t) = t, T = 1, a = 1, delta = 10 and the levels 0.5 and 0.6 the sum is 1 and no cast fails."
+verdict = "repaired"
+severity = "substantial"
+now = "Holds for every dependence"
+
+[[fault]]
+found = "2026-12-28 by referee 9e"
+was = "The damage rate is tied to the creep rate in the band"
+why = "A band that is a box in creep rate and damage rate combines the two."
+verdict = "repaired"
+severity = "minor"
+now = "The damage rate can be tied to the creep rate in the band"
+
+[[fault]]
+found = "2026-12-28 by referee 9e"
+was = "If both properties are measured on the same casts, one test programme supports the probability $1 \\/ (m + 1)$."
+why = "With two separate highest scores a and -a the probability is 2/(m + 1)."
+verdict = "repaired"
+severity = "minor"
+now = "If both properties are measured on the same casts and combined in one score, such as the scatter factor, one test programme supports the probability $1 \\/ (m + 1)$."
+
+[[fault]]
+found = "2026-12-28 by referee 9e"
+was = "and that stresses and strains have a derivative from the right at every time"
+why = "With a jump of 1 in the creep strain of one of two bars the damage is 0.50 and the bound 0.25."
+verdict = "repaired"
+severity = "minor"
+now = "and that creep strains are continuous in time, with a derivative from the right at every time"
+
+[[fault]]
+found = "2026-12-28 by referee 9f"
+was = "A measured correlation coefficient, even if it is high, therefore does not exclude the most adverse failure probability."
+why = "For a uniform on (0, 1), delta uniform on (0.92, 1.92) and x(t) = t the bound is 0.08. With a rank correlation of at least 0.75 the failure probability is at most 0.047."
+verdict = "repaired"
+severity = "substantial"
+now = "A measured coefficient $r$ therefore does not exclude the least favourable failure probability $p^*$ if $r <= 1 - 6 p^* (1 - p^*)$."
+
+[[fault]]
+found = "2026-12-28 by referee 9f"
+was = "and a measured correlation coefficient alone is shown not to exclude it"
+why = "As in the section on the dependence."
+verdict = "repaired"
+severity = "substantial"
+now = "At low failure probabilities a measured correlation coefficient alone does not exclude it."
+
+[[fault]]
+found = "2026-12-28 by referee 9f"
+was = "A correlation coefficient between creep rate and ductility does not in itself justify a reduced failure probability (Proposition 20)."
+why = "As in the section on the dependence."
+verdict = "repaired"
+severity = "substantial"
+now = "A correlation coefficient between creep rate and ductility does not in itself justify a reduced failure probability if it is below the limit of Proposition 20, as is the case at low failure probabilities."
+
+[[fault]]
+found = "2026-12-28 by referee 9f"
+was = "whereas failure is governed by the few casts with the highest creep rates"
+why = "Failure can equally be that of the few casts with the lowest ductility."
+verdict = "repaired"
+severity = "minor"
+now = "In this range the correlation describes mainly the casts that do not fail"
+
+[[fault]]
+found = "2026-12-28 by referee 9f"
+was = "The conditions under which it is conservative to neglect a positive correlation are given (Proposition 20 and Proposition 21)."
+why = "Proposition 20 contains no such condition."
+verdict = "repaired"
+severity = "minor"
+now = "The range of measured correlations that do not exclude it is given (Proposition 20), and for lognormal variables the condition under which it is conservative to neglect a positive correlation (Proposition 21)."
+
+[[fault]]
+found = "2026-12-28 by referee 9f"
+was = "The formula is the classical reliability index for two lognormal variables."
+why = "The formula is a probability, the normal distribution function of the negative index."
+verdict = "repaired"
+severity = "minor"
+now = "The formula corresponds to the classical reliability index for two lognormal variables."
+
+[[fault]]
+found = "2026-12-28 by referee 9f"
+was = "The rank $U$ of the creep strain and the rank"
+why = "If the creep strain rests, several creep factors give the same strain, and its rank is not uniformly distributed."
+verdict = "repaired"
+severity = "minor"
+now = "The rank $U$ of the creep factor and the rank"

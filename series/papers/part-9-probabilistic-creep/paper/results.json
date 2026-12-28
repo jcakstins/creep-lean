@@ -754,30 +754,31 @@
         "low": 0.704100788651904,
         "high": 3.434600217542415,
         "failed": 0.00066,
-        "bound": 0.00066
+        "bound": 0.0008093758288173467
       },
       "tube wall": {
         "damage of the reference": 0.045902094030910015,
         "low": 0.6650909309642516,
         "high": 4.196977171847665,
         "failed": 0.0,
-        "bound": 0.00014
+        "bound": 0.00018800390154445805
       },
       "plate with a hole": {
         "damage of the reference": 0.18317803916995673,
         "low": 0.7987932876440447,
         "high": 2.203653184915988,
         "failed": 0.0013,
-        "bound": 0.01176
+        "bound": 0.011959838136189197
       },
       "held bar": {
         "damage of the reference": 0.027841591893634988,
         "low": 0.6225019624363134,
         "high": 5.296850733748709,
         "failed": 0.0,
-        "bound": 0.0
+        "bound": 2.84533099359401e-05
       }
-    }
+    },
+    "excluded as too fast": 2.7954218397816193e-05
   },
   "tests": {
     "repeats": {

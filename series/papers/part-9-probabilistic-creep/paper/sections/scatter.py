@@ -13,14 +13,15 @@ def section(paper: Context) -> list:
         "### Damage ratio of two casts",
         n.statement(
             "between",
-            """Two components differ only in their casts, which have the ratios $k, y$ and $k', y'$,
-            all positive. In the reference material the damage $D(t)$ at the position does not
-            decrease and the mean damage rate $D(t) \\/ t$ does not increase for $t > 0$. Then at
-            every time $T > 0$""",
+            f"""Two components under the conditions of {n.name("cast")} differ only in their casts,
+            which have the ratios $k, y$ and $k', y'$, all positive. In the reference material the
+            damage $D(t)$ at the position does not decrease and the mean damage rate $D(t) \\/ t$
+            does not increase for $t > 0$. Then at every time $T > 0$""",
             """$display(min(k/k', y/y') thin D_(k, y) (T) <= D_(k', y') (T) <= max(k/k', y/y') thin
             D_(k, y) (T) .)$""",
-            """The ratio of the damages is $k \\/ k'$ if $D$ is proportional to time, and $y \\/
-            y'$ if $D$ is constant for $t > 0$.""",
+            """The damage $D_(k', y') (T)$ is $k \\/ k'$ times $D_(k, y) (T)$ if $D$ is
+            proportional to time, and $y \\/ y'$ times $D_(k, y) (T)$ if $D$ is constant for $t >
+            0$.""",
         ),
         proof(
             text(
@@ -32,7 +33,8 @@ def section(paper: Context) -> list:
         ),
         text(
             "The two limits correspond to the two classical types of loading. Under a primary",
-            "load that maintains the stress, damage scatters as the inverse of the rupture life.",
+            "load that maintains the stress and the damage rate, damage scatters as the inverse of",
+            "the rupture life.",
             "Under a strain-controlled load whose stress relaxes completely, every cast",
             "accumulates the same creep strain, and if the ductility of a cast does not depend",
             "on the stress, its damage scatters as the inverse of that ductility. Under the",
@@ -60,8 +62,9 @@ def section(paper: Context) -> list:
             )
         ),
         text(
-            "The weight of life $kappa$ is therefore a property of the component, its load and",
-            "the time, and is obtained from the reference solution. It states which property of",
+            "The weight of life $kappa$ is obtained from the reference solution at the time $y T",
+            "\\/ k$. It depends on the component, its load and the time, and on the cast only",
+            "through this time. It states which property of",
             "the cast matters: the life with the weight $kappa$ and the ductility with the",
             "weight $1 - kappa$. If the cast is described by its creep rate ratio $v \\/ v_0 = y",
             "\\/ k$ and its ductility ratio instead, the same relation is",
@@ -69,9 +72,9 @@ def section(paper: Context) -> list:
         tb.equation("dif ln D_(k, y) (T) = kappa dif ln v / v_0 - dif ln y .", label="eq:rate"),
         text(
             "Where the stress relaxes, $kappa < 1$ and the damage is more sensitive to the",
-            "ductility than to the creep rate. The probabilistic assessment of an AGR tubeplate by",
-            "Zentuti et al. [@zentuti2020] is in qualitative agreement: of 13 random inputs the",
-            "ductility had the largest influence on the damage, followed by the creep rate.",
+            "ductility than to the creep rate. The influence of the random inputs on the damage of",
+            "an AGR tubeplate, which Zentuti et al. [@zentuti2020] determined by a numerical",
+            "sensitivity analysis, has the same order.",
         ),
         "### Variance of the damage",
         n.statement(
@@ -91,9 +94,9 @@ def section(paper: Context) -> list:
             )
         ),
         text(
-            "The bound requires no knowledge of the component beyond the decreasing mean damage",
-            "rate, and none of the correlation between life and ductility. If the damage follows a",
-            "power of time the variance is known exactly.",
+            "The bound requires no knowledge of the component except that the mean damage rate",
+            "does not increase, and none of the correlation between life and ductility. If the",
+            "damage follows a power of time the variance is known exactly.",
         ),
         n.statement(
             "power",
@@ -114,7 +117,8 @@ def section(paper: Context) -> list:
             "For a general curve $D(t)$ this formula, with $kappa$ taken at the time considered,",
             "is an approximation for casts whose ratios are close to one, because the tangent in",
             "logarithmic coordinates is a power of time. Its accuracy for real casts is examined",
-            "in @sec:application. The right-hand side has its lowest value at",
+            "in @sec:application. Unless $ln k - ln y$ is constant, the right-hand side has its",
+            "lowest value at",
         ),
         tb.equation(
             """kappa_* = ("Var" ln y - "Cov"(ln k, ln y)) / ("Var" ln k + "Var" ln y - 2 "Cov"(ln k,
@@ -122,8 +126,8 @@ def section(paper: Context) -> list:
             label="eq:least",
         ),
         text(
-            "If life and ductility are negatively correlated, $0 < kappa_* < 1$. A component whose",
-            "weight of life is near this value has less scatter in damage than both types of test",
-            "suggest, because casts with a long life have a low ductility.",
+            "If life and ductility are negatively correlated, $0 < kappa_* < 1$. Damage that grows",
+            "as the power $kappa_*$ of time then scatters less than both the life and the",
+            "ductility, because casts with a long life tend to have a low ductility.",
         ),
     ]

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 from paperkit import Context, proof, text
 
 from facts import facts
@@ -19,6 +21,9 @@ def _limits(p: float) -> tuple[float, float]:
 
 def section(paper: Context) -> list:
     n, casts = paper.numbered, facts(paper).results["casts"]
+    measured = casts["rank correlation of speed and ductility"]
+    largest = math.floor(100 * (1 - math.sqrt(1 - 2 * (1 - measured) / 3)) / 2) / 100
+    assert measured <= _limits(largest)[1]
     assert all(low <= REPORTED <= high for low, high in map(_limits, (0.01, STILL)))
     return [
         "## Unknown dependence of creep rate and ductility {#sec:dependence}",
@@ -62,10 +67,14 @@ def section(paper: Context) -> list:
             "Makarov [@makarov1982] and Rüschendorf [@rueschendorf1982], and its attainment by a",
             "shift of the ranks is also known [@frank1987]. The contribution here is that one",
             "solution for the reference material provides it for a creeping component, for all",
-            "distributions of the creep factor. The last statement has a practical form. If a",
-            "deterministic assessment with a creep rate exceeded by 2 % of the casts and a",
-            "ductility below which lie 2 % of the casts predicts no failure, the failure",
-            "probability is at most 4 %, irrespective of any correlation.",
+            "distributions of the creep factor. The bound and its attainment require only that",
+            "$x(t)$ does not decrease. For a ductility that depends on the state they hold with",
+            "the damage $D(t)$ of the reference material in place of $x(t)$, the creep rate",
+            "ratio $y \\/ k$ in place of $a$ and the ductility ratio $y$ in place of $delta$.",
+            "The last statement has a practical form. If a deterministic assessment with a creep",
+            "rate exceeded by 2 % of the casts and a ductility below which lie 2 % of the casts",
+            "predicts no failure, the failure probability is at most 4 %, irrespective of any",
+            "correlation.",
         ),
         "### Effect of a correlation",
         text(
@@ -95,14 +104,15 @@ def section(paper: Context) -> list:
             )
         ),
         text(
-            f"For $p^* = 0.01$ the interval extends from ${_limits(0.01)[0]:.2f}$ to",
-            f"{_limits(0.01)[1]:.2f}, and for $p^* = {STILL}$ to {_limits(STILL)[1]:.2f}. The",
-            "mean value reported for Type 316H steel lies in both intervals. A measured",
-            "correlation coefficient, even if it is high, therefore does not exclude",
-            "the most adverse failure probability. The correlation describes the majority of the",
-            "casts, whereas failure is governed by the few casts with the highest creep rates. A",
-            "reduction can be claimed only if the form of the dependence is known or assumed, as",
-            "in the following case.",
+            "A measured coefficient $r$ therefore does not exclude the least favourable failure",
+            "probability $p^*$ if $r <= 1 - 6 p^* (1 - p^*)$. The condition is met at small",
+            f"probabilities: the upper limit is {_limits(0.01)[1]:.2f} for $p^* = 0.01$ and",
+            f"{_limits(STILL)[1]:.2f} for $p^* = {STILL}$. The mean value reported for Type 316H",
+            "steel is below both, and the value of the casts considered here is below the limit up",
+            f"to $p^* = {largest:.2f}$. In this range the correlation describes mainly the casts",
+            "that do not fail, and a failure probability below $p^*$ requires that the form of the",
+            "dependence is known or assumed, as in the following case. For a coefficient above the",
+            "limit the proposition makes no statement.",
         ),
         n.statement(
             "normal",
@@ -117,7 +127,8 @@ def section(paper: Context) -> list:
             \\/ 2$ for every $rho$.""",
         ),
         text(
-            "The formula is the classical reliability index for two lognormal variables. Under",
+            "The formula corresponds to the classical reliability index for two lognormal",
+            "variables. Under",
             "this assumption the omission of a positive correlation is conservative for the",
             "failure probability of a component whose median damage is below one. This agrees",
             "with the example of Zentuti et al. [@zentuti2018], in which the correlation reduced",

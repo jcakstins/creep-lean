@@ -6,7 +6,7 @@ Analytical model, distribution-free bounds and comparison with tests on Type 304
 
 Produced with AI. Claude, an AI model made by Anthropic, wrote the proofs, the code and the text of this paper under the author's direction. A computer program checked the proofs. It did not check the assumptions. The principal ones are listed under Limitations. The author has not yet read this draft, and it needs review by a specialist.
 
-**Abstract.** Austenitic stainless steel components of nuclear power plants operate at temperatures at which creep damage limits their life. The rupture life of one steel differs between casts by a factor of up to 29 at equal stress and temperature. Probabilistic assessments propagate this scatter by Monte Carlo analysis with assumed distributions and correlations, and no analytical relation between the scatter of creep tests and that of the damage in a component was identified. The present work derives such a relation for components under steady loads and temperatures. Each cast is described by the ratios of its life and of its creep ductility to those of a reference material, which are assumed to be independent of stress and strain. If the mean damage rate at a position does not increase with time in the reference material, the damage of two casts differs by a factor between the inverse ratio of their lives and the inverse ratio of their ductilities. The weights of the two are given by one number, the damage rate divided by the mean damage rate. If the casts differ in a single strength, the scatter vanishes at a specific degree of stress relaxation. Without an assumed distribution, one analysis and tests on $m$ exchangeable casts bound the damage in any number of components of an untested cast with a probability of exceedance of at most $1 \/ (m + 1)$. For an unknown dependence of creep rate and ductility the least favourable failure probability is obtained, and a measured correlation coefficient alone is shown not to exclude it. All theorems are proved in Lean 4. For 18 casts of Type 304 steel at 593 °C the computed standard deviation of the logarithm of the damage is lower than that of the life in the creep test by a factor of 2.5 at the bore of a pressurised tube, 2.3 at a hole in a plate and 3.6 in a bar at constant strain. The measured ratio between the scatter of life and of creep rate, 0.78, agrees with that of a single strength. Of six comparisons with published tests one fails: 2 of 10 pressurised tubes exceed the bound derived from bars of other casts, so that the tested specimens must represent the product form. The results indicate that the scatter of rupture data overestimates that of creep damage where stress relaxes.
+**Abstract.** Austenitic stainless steel components of nuclear power plants operate at temperatures at which creep damage limits their life. The rupture life of one steel differs between casts by a factor of up to 29 at equal stress and temperature. Probabilistic assessments propagate this scatter by Monte Carlo analysis with assumed distributions and correlations, and no analytical relation between the scatter of creep tests and that of the damage in a component was identified. The present work derives such a relation for components under steady loads and temperatures. Each cast is described by the ratios of its life and of its creep ductility to those of a reference material, which are assumed to be independent of stress and strain. If the mean damage rate at a position does not increase with time in the reference material, the damage of two casts differs by a factor between the inverse ratio of their lives and the inverse ratio of their ductilities. The weights of the two are given by one number, the damage rate divided by the mean damage rate. If the casts differ in a single strength and the damage grows as a power of time, the scatter vanishes for one value of the power. Under the same condition on the mean damage rate, and without an assumed distribution, tests on $m$ casts bound the damage in any number of components of a further cast, exchangeable with them, with a probability of exceedance of at most $1 \/ (m + 1)$. For an unknown dependence of creep rate and ductility the least favourable failure probability is obtained. At low failure probabilities a measured correlation coefficient alone does not exclude it. All theorems are proved in Lean 4. For 18 casts of Type 304 steel at 593 °C the computed standard deviation of the logarithm of the damage is lower than that of the life in the creep test by a factor of 2.5 at the bore of a pressurised tube, 2.3 at a hole in a plate and 3.6 in a bar at constant strain. The measured ratio between the scatter of life and of creep rate, 0.78, agrees with that of a single strength. Of six comparisons with published tests one fails: 2 of 10 pressurised tubes exceed the bound derived from bars of other casts, so that the tested specimens must represent the product form. The results indicate that for this steel the scatter of rupture data overestimates that of creep damage where stress relaxes.
 
 **Keywords:** creep; cast-to-cast variability; probabilistic assessment; creep damage; ductility exhaustion; stress relaxation; distribution-free bounds; Type 304 stainless steel; formal proof; Lean 4.
 
@@ -20,23 +20,46 @@ Assessment procedures such as R5 [@r5; @ainsworth2006] calculate the creep damag
 
 ### Previous work
 
-Probabilistic creep assessments for AGR components propagate the scatter by Monte Carlo analysis [@holtbradford2012; @bradfordholt2013; @bradford2014; @zentuti2017; @zentuti2020]. A creep law is chosen, a distribution is fitted to each parameter, a correlation between the parameters is assumed, and the assessment is repeated many times, directly or with a surrogate model [@chavoshi2023]. Two reviews summarise the practice [@chavoshi2021; @tuck2021]. The correlation has a strong effect. Bradford and Holt [@bradfordholt2013] assumed a coefficient between $-0.80$ and $-0.73$ for creep rate and rupture strength, and predicted approximately 7 times as many failures without it. Zentuti et al. [@zentuti2018] determined the rank correlation between average creep rate and ductility of Type 316H steel in 25 sets of tests, each at one temperature and stress. Its mean is 0.55 and its standard deviation 0.17. In their example an assumed correlation of 0.8 reduced the failure probability from 9.6 % to 1.4 %.
+Probabilistic creep assessments for AGR components propagate the scatter by Monte Carlo analysis [@holtbradford2012; @bradfordholt2013; @bradford2014; @zentuti2017; @zentuti2020]. A creep law is chosen, a distribution is fitted to each parameter, a correlation between the parameters is assumed, and the assessment is repeated many times. Chavoshi and Tagarielli reviewed the practice in the nuclear sector [@chavoshi2021] and replaced the repeated assessment according to R5 by machine learning models that were trained on Monte Carlo analyses [@chavoshi2023]. Wang et al. combined a direct cyclic analysis with a neural network for the creep–fatigue failure of pressurised components [@wang2023]. In their examples the coefficient and the exponent of the creep law have normal distributions with a coefficient of variation of 0.1, and no correlation between them is stated [@wang2023thesis].
 
-Nicolas et al. assessed the design rules of the ASME Code with a Monte Carlo analysis of the steady-state stress and a fitted distribution of the rupture life [@nicolas2021; @nicolas2021margin]. Creep rate and rupture life were treated as independent. The authors describe this as a significant defect, because a correlation between the minimum creep rate and the creep strength is almost certain. They state that the data often do not identify the cast in both measurements [@nicolas2021margin], and that simplified methods without extensive sampling are required before statistical approaches become practical [@nicolas2021]. Other recent probabilistic models describe the scatter of test specimens [@chakraborty2021; @hossain2021].
+Two recent studies include the change of the stress with time. Fu et al. considered a representative stress that depends on time in the creep reliability of components [@fu2024], and stress relaxation that depends on the number of cycles in the creep–fatigue reliability of nuclear components [@fu2026]. The influence of the material parameters was determined by numerical sensitivity analysis. In the assessment of an AGR tubeplate by Zentuti et al. [@zentuti2020] the ductility had the largest influence of 13 random inputs on the creep damage, followed by the creep rate.
+
+The correlation between the parameters has a strong effect. Bradford and Holt [@bradfordholt2013] assumed a coefficient between $-0.80$ and $-0.73$ for creep rate and rupture strength, and predicted approximately 7 times as many failures without it. Zentuti et al. [@zentuti2018] determined the rank correlation between average creep rate and ductility of Type 316H steel in 25 sets of tests, each at one temperature and stress. Its mean is 0.55 and its standard deviation 0.17. In their example an assumed correlation of 0.8 reduced the failure probability from 9.6 % to 1.4 %. Tuck et al. [@tuck2021] reviewed probabilistic assessments according to Volume 2/3 of R5 and found that they are not reported consistently, in particular with respect to correlations.
+
+Nicolas et al. assessed the design rules of the ASME Code with a Monte Carlo analysis of the steady-state stress and a fitted distribution of the rupture life [@nicolas2021; @nicolas2021margin]. Creep rate and rupture life were treated as independent. The authors describe this as a significant defect, because a correlation between the minimum creep rate and the creep strength is almost certain. They state that the data often do not identify the cast in both measurements [@nicolas2021margin], and that simplified methods without extensive sampling are required before statistical approaches become practical [@nicolas2021]. Evans [@evans2024] showed that errors of measurement in both quantities distort the relation between rupture life and minimum creep rate that is obtained by linear regression. Other recent probabilistic models describe the scatter of test specimens [@chakraborty2021; @hossain2021].
 
 Attempts to explain the differences between casts, rather than to describe them statistically, relate the creep properties to a second property of the cast. Sikka et al. [@sikka1977] correlated rupture life and minimum creep rate of Type 304 and Type 316 steel with the short-term tensile strength of each cast at the test temperature, and Wilshire and Scharning [@wilshire2008] normalised the stress by the tensile strength. These correlations refer to creep tests and not to components.
 
-Creep of bodies with random properties has been analysed for steady-state creep and small fluctuations [@broberg1978; @popov2012]. For general engineering models, bounds on a failure probability are available if the response is monotone in the random inputs [@derocquigny2009] or if its oscillation is limited [@owhadi2013]. The best possible bounds on the distribution of a sum of two random variables with unknown dependence are known [@makarov1982; @rueschendorf1982; @frank1987], as are distribution-free statements on the next observation [@vovk2022] and on a share of the population [@wilks1941]. No published source was identified that relates the scatter of creep tests between casts analytically to the scatter of the creep damage in a component, or that states which part of a probabilistic creep assessment remains valid without an assumed distribution and an assumed correlation.
+Creep of bodies with random properties has been analysed for steady-state creep and small fluctuations [@broberg1978; @popov2012]. For general engineering models, bounds on a failure probability are available if the response is monotone in the random inputs [@derocquigny2009] or if its oscillation is limited [@owhadi2013]. The best possible bounds on the distribution of a sum of two random variables with unknown dependence are known [@makarov1982; @rueschendorf1982; @frank1987], as are distribution-free statements on the next observation [@vovk2022] and on a share of the population [@wilks1941].
+
+### Research gap
+
+In the component assessments cited, the scatter is propagated by repeated analysis or by a surrogate model. The result is a failure probability for the assumed distributions and the assumed correlation. It does not show why the scatter of the damage differs from that of the creep tests, how the difference depends on the stress relaxation, or what remains valid if the distributions or the correlation are not known. Two gaps in the literature follow.
+
+1. *Analytical relation.* No published source was identified that relates the scatter of creep tests between casts analytically to the scatter of the creep damage in a component.
+2. *Validity without assumed distributions.* No published source was identified that states which part of a probabilistic creep assessment remains valid without an assumed distribution and an assumed correlation.
+
+The present work addresses both. @tbl:gaps lists the open questions, the recent work on each and the results that answer it for the model of @sec:model.
+
+[tbl:gaps] Open questions in the literature consulted and the results of the present work that address them. Of the sources in this table, [@chavoshi2023; @fu2024; @fu2026; @tuck2021] were available only as abstracts.
+
+| Subject | Recent work | Open question | Present work |
+| --- | --- | --- | --- |
+| Scatter of the damage in a component | Monte Carlo analysis or surrogate model [@bradfordholt2013; @zentuti2020; @chavoshi2023; @wang2023] | Analytical relation to the scatter of creep tests | Theorem 3, Theorem 5 and Proposition 6 |
+| Stress relaxation | Stress that depends on time, with numerical sensitivity analysis [@fu2024; @fu2026] | Influence of life and of ductility as a function of the relaxation | Proposition 4 and Theorem 11 |
+| Creep rate and rupture life | Treated as independent for lack of paired data [@nicolas2021margin]; regression with errors in both [@evans2024] | Common origin of the scatter of both, and its effect on a component | Proposition 7 to Theorem 10 |
+| Creep rate and ductility | Measured rank correlation [@zentuti2018]; inconsistent reporting of correlations [@tuck2021] | Highest failure probability for an unknown dependence | Theorem 19 to Proposition 21 |
+| Untested casts | Fitted distributions [@nicolas2021; @chakraborty2021; @hossain2021] | Probability statement without an assumed distribution | Proposition 13 to Theorem 16 |
 
 ### Objectives and contributions
 
 The objective of the present work is an analytical model for the variability of creep damage between casts, with every derivation formally verified, and its comparison with tests. A result is described as *new* if it was not found in the sources consulted (@sec:limits). The contributions are as follows.
 
 1. *Two ratios for each cast.* A cast is described by the ratios of its rupture life and of its creep ductility to those of a reference material. Under steady loads a single solution for the reference material gives the damage of every cast (Proposition 1). The underlying scaling of time is known.
-2. *Scatter of the damage.* If the mean damage rate at the position considered does not increase with time in the reference material, the damage of two casts differs by a factor between the inverse ratio of their lives and the inverse ratio of their ductilities (Theorem 3). A single number, the damage rate divided by the mean damage rate, determines the weights of the two (Proposition 4). The variance of the damage follows from those of the tests (Theorem 5 and Proposition 6).
-3. *Origin of the scatter.* If each cast has a single strength, the model predicts the ratios between the scatter of life, creep rate and ductility, the cast with the highest damage in a component, and a loading for which all casts have the same damage (Proposition 8 to Theorem 10). For a bar held at constant strain the damage and its sensitivity to strength are given in closed form (Theorem 11). The failure probability is bounded by the share of casts outside two limits of strength (Theorem 12).
-4. *Untested casts without an assumed distribution.* The damage of all components made of an untested cast is bounded, with a stated probability, by the scatter of the tested casts (Theorem 16). With the bounds of [@cakstins2026g] this extends to variable loads and to creep laws that are not multiples of one another (Theorem 17).
-5. *Unknown dependence.* The highest failure probability for any dependence between creep rate and ductility is obtained from one solution (Theorem 19). The conditions under which it is conservative to neglect a positive correlation are given (Proposition 20 and Proposition 21).
+2. *Scatter of the damage.* If the mean damage rate at the position considered does not increase with time in the reference material, the damage of two casts differs by a factor between the inverse ratio of their lives and the inverse ratio of their ductilities (Theorem 3). A single number, the damage rate divided by the mean damage rate, determines the weights of the two (Proposition 4). The variance of the logarithm of the damage is bounded by the variances of the tests (Theorem 5). If the damage follows a power of time it is given by these variances and their covariance (Proposition 6).
+3. *Origin of the scatter.* If each cast has a single strength, the model predicts the ratios between the scatter of life, creep rate and ductility, whether a slightly stronger cast has the higher damage in a component, and a power of time for which all casts have the same damage (Proposition 8 to Theorem 10). For a bar held at constant strain the stress and the final sensitivity of the damage to strength are given in closed form (Theorem 11). If the mean damage rate does not increase and a higher strength raises the life and lowers the ductility of a cast, the failure probability is bounded by the share of casts at or beyond two limits of strength (Theorem 12).
+4. *Untested casts without an assumed distribution.* If the mean damage rate does not increase, the damage of all components made of an untested cast is bounded, with a stated probability, by the scatter of the tested casts, provided that the untested cast is exchangeable with them (Theorem 16). With the bounds of [@cakstins2026g] this extends to variable loads and to creep laws that are not multiples of one another (Theorem 17).
+5. *Unknown dependence.* The highest failure probability for any dependence between creep rate and ductility is obtained from one solution (Theorem 19). The range of measured correlations that do not exclude it is given (Proposition 20), and for lognormal variables the condition under which it is conservative to neglect a positive correlation (Proposition 21).
 6. *Comparison with tests.* The model is compared with six groups of published tests on Type 304 steel at 593 °C, against criteria that were fixed beforehand (@sec:comparison). One of the six comparisons fails.
 
 ### Formal verification
@@ -51,11 +74,12 @@ A *reference material* has the minimum creep rate $v_0 (sigma)$ and the rupture 
 
 $$ k = L(sigma) / (L_0 (sigma)) , quad y = (v(sigma) L(sigma)) / (v_0 (sigma) L_0 (sigma)) . $$ {#eq:ratios}
 
-At the same stress the cast therefore creeps at $v \/ v_0 = y \/ k$ times the rate of the reference material (@fig:model a). Three assumptions are made.
+At the same stress the cast therefore creeps at $v \/ v_0 = y \/ k$ times the rate of the reference material (@fig:model a). Four assumptions are made.
 
 - **Constant ratios.** The ratios $k$ and $y$ of a cast are the same at every stress and in every state of the material. The *state* comprises the stress and the accumulated creep strain, but not the time.
-- **Steady operation.** The loads, the thermal strains and the temperature do not vary with time. The elastic constants are the same for all casts.
+- **Steady operation.** The loads, the thermal strains and the temperature do not vary with time. The elastic constants and the creep strain at time 0 are the same for all casts.
 - **Ductility exhaustion.** Damage is creep strain divided by ductility and has no effect on the deformation.
+- **Unique solution.** The loads, the elastic law and the creep law determine the stress and strain history of a component uniquely.
 
 The damage at a position of the component at time $T$ is
 
@@ -65,11 +89,11 @@ with the equivalent creep strain rate $dot(macron(c))$ and the ductility $delta$
 
 ### Damage of a cast from one reference solution
 
-> **Proposition 1 (Damage of a cast from one reference solution).** The loads and the thermal strains of a component are steady, and $D(t)$ is the damage at a position at every time $t >= 0$ if the component is made of the reference material. In the same state a cast creeps at $e = y \/ k > 0$ times the rate of the reference material and has $y > 0$ times its ductility. Then the life of the cast in a test at constant stress is $k$ times that of the reference material. The solution for the component made of the cast is, at each time $t$, the reference solution at the time $e t$, and its damage is
+> **Proposition 1 (Damage of a cast from one reference solution).** The loads, the temperature and the thermal strains of a component are steady, and $D(t)$ is the damage at a position at every time $t >= 0$ if the component is made of the reference material. In the same state a cast creeps at $e = y \/ k > 0$ times the rate of the reference material and has $y > 0$ times its ductility. Then, in a test in which the creep rate and the ductility do not change with time, the life of the cast is $k$ times that of the reference material. The solution for the component made of the cast is, at each time $t$, the reference solution at the time $e t$, and its damage is
 >
 > $display(D_(k, y) (T) = 1/y thin D(y/k thin T) .)$ *[Lean: G1]*
 
-*Proof.* The life is ductility over creep rate, $y delta_0 \/ (e v_0) = k L_0$. Let $sigma(t)$, $c(t)$ and $u(t)$ be the stress, creep strain and displacement of the reference solution. The fields $sigma(e t)$, $c(e t)$ and $u(e t)$ are in equilibrium with the same steady load and satisfy the same elastic law. Their creep rate is $e dot(c) (e t)$, which is the creep rate of the cast in the state at that time. The damage is $integral_0^T e dot(macron(c)) (e t) \/ (y delta) dif t$. The substitution $s = e t$ gives the result. $square$
+*Proof.* At a constant creep rate and ductility the life is ductility over creep rate, $y delta_0 \/ (e v_0) = k L_0$. Let $sigma(t)$, $c(t)$ and $u(t)$ be the stress, creep strain and displacement of the reference solution. The fields $sigma(e t)$, $c(e t)$ and $u(e t)$ are in equilibrium with the same steady load and satisfy the same elastic law. Their creep rate is $e dot(c) (e t)$, which is the creep rate of the cast in the state at that time. The damage is $integral_0^T e dot(macron(c)) (e t) \/ (y delta) dif t$. The substitution $s = e t$ gives the result. $square$
 
 This scaling of time under steady loads is well known and is used in [@cakstins2026] for the relaxation of a dwell. Its consequence is shown in @fig:model b: a cast that creeps faster proceeds further along the damage curve of the reference material, and its ductility divides the result. One finite element solution thus replaces the repeated solutions of a Monte Carlo analysis for this class of materials.
 
@@ -83,27 +107,27 @@ The results of the next section depend on the shape of the curve $D(t)$ through 
 
 $$ kappa(t) = (t thin D'(t)) / (D(t)) . $$ {#eq:weight}
 
-It is the exponent of the power of time that is tangent to $D$ in logarithmic coordinates. For a constant stress $kappa = 1$, and once the damage has ceased to increase $kappa = 0$. Most results require that the mean damage rate $D(t) \/ t$ does not increase with time, which is equivalent to $kappa <= 1$ if $D$ is positive and differentiable. The following condition is sufficient.
+It is the exponent of the power of time that is tangent to $D$ in logarithmic coordinates. For a constant damage rate, as at a constant stress and the minimum creep rate, $kappa = 1$, and once the damage has ceased to increase $kappa = 0$. Most results require that the mean damage rate $D(t) \/ t$ does not increase with time, which is equivalent to $kappa <= 1$ if $D$ is positive and differentiable. The following condition is sufficient.
 
 > **Lemma 2 (Damage rate that does not increase).** If the damage rate at a position is integrable, not negative, and does not increase for $t > 0$, the damage $D(t)$ does not decrease and the mean damage rate $D(t) \/ t$ does not increase for $t > 0$. *[Lean: G2]*
 
-*Proof.* The mean of a function that does not increase, taken over $[0, t]$, is at least its value at $t$, and an extension of the interval adds values that do not exceed this mean. $square$
+*Proof.* The damage does not decrease because its rate is not negative. The mean of a function that does not increase, taken over $[0, t]$, is at least its value at $t$, and an extension of the interval adds values that do not exceed this mean. $square$
 
-The condition is met where the stress decreases during redistribution or relaxation and the damage rate increases with stress. It is not met at every position. Where stress is transferred to a position, for example away from the bore of a thick tube, the damage rate increases and $kappa$ may exceed one. The condition can be checked on the reference solution.
+The condition is met where the stress decreases during redistribution or relaxation and the damage rate depends on the stress alone and increases with it. It is not met at every position. Where stress is transferred to a position, for example away from the bore of a thick tube, the damage rate increases and $kappa$ may exceed one. The condition can be checked on the reference solution.
 
 ## Scatter of creep damage in a component {#sec:scatter}
 
 ### Damage ratio of two casts
 
-> **Theorem 3 (Damage ratio of two casts).** Two components differ only in their casts, which have the ratios $k, y$ and $k', y'$, all positive. In the reference material the damage $D(t)$ at the position does not decrease and the mean damage rate $D(t) \/ t$ does not increase for $t > 0$. Then at every time $T > 0$
+> **Theorem 3 (Damage ratio of two casts).** Two components under the conditions of Proposition 1 differ only in their casts, which have the ratios $k, y$ and $k', y'$, all positive. In the reference material the damage $D(t)$ at the position does not decrease and the mean damage rate $D(t) \/ t$ does not increase for $t > 0$. Then at every time $T > 0$
 >
 > $display(min(k/k', y/y') thin D_(k, y) (T) <= D_(k', y') (T) <= max(k/k', y/y') thin D_(k, y) (T) .)$
 >
-> The ratio of the damages is $k \/ k'$ if $D$ is proportional to time, and $y \/ y'$ if $D$ is constant for $t > 0$. *[Lean: G3]*
+> The damage $D_(k', y') (T)$ is $k \/ k'$ times $D_(k, y) (T)$ if $D$ is proportional to time, and $y \/ y'$ times $D_(k, y) (T)$ if $D$ is constant for $t > 0$. *[Lean: G3]*
 
 *Proof.* Let $t = y T \/ k$, $t' = y' T \/ k'$ and $b = t' \/ t$. Since $D$ does not decrease and $D(t) \/ t$ does not increase, $min(1, b) D(t) <= D(t') <= max(1, b) D(t)$. By Proposition 1 the ratio of the damages is $(y \/ y') D(t') \/ D(t)$, and $(y \/ y') thin b = k \/ k'$. $square$
 
-The two limits correspond to the two classical types of loading. Under a primary load that maintains the stress, damage scatters as the inverse of the rupture life. Under a strain-controlled load whose stress relaxes completely, every cast accumulates the same creep strain, and if the ductility of a cast does not depend on the stress, its damage scatters as the inverse of that ductility. Under the conditions of the theorem every other component lies between the two. If one of the casts is the reference material itself, the damage of a cast is at most $f$ times that of the reference material, where
+The two limits correspond to the two classical types of loading. Under a primary load that maintains the stress and the damage rate, damage scatters as the inverse of the rupture life. Under a strain-controlled load whose stress relaxes completely, every cast accumulates the same creep strain, and if the ductility of a cast does not depend on the stress, its damage scatters as the inverse of that ductility. Under the conditions of the theorem every other component lies between the two. If one of the casts is the reference material itself, the damage of a cast is at most $f$ times that of the reference material, where
 
 $$ f = max(1/k, 1/y) $$ {#eq:factor}
 
@@ -119,11 +143,11 @@ is the *scatter factor* of the cast. It follows from a single creep test.
 
 *Proof.* By Proposition 1, $ln D_(k, y) (T) = ln D(e^(ln y - ln k) T) - ln y$. The derivative of the first term with respect to $ln y - ln k$ is $kappa$. $square$
 
-The weight of life $kappa$ is therefore a property of the component, its load and the time, and is obtained from the reference solution. It states which property of the cast matters: the life with the weight $kappa$ and the ductility with the weight $1 - kappa$. If the cast is described by its creep rate ratio $v \/ v_0 = y \/ k$ and its ductility ratio instead, the same relation is
+The weight of life $kappa$ is obtained from the reference solution at the time $y T \/ k$. It depends on the component, its load and the time, and on the cast only through this time. It states which property of the cast matters: the life with the weight $kappa$ and the ductility with the weight $1 - kappa$. If the cast is described by its creep rate ratio $v \/ v_0 = y \/ k$ and its ductility ratio instead, the same relation is
 
 $$ dif ln D_(k, y) (T) = kappa dif ln v / v_0 - dif ln y . $$ {#eq:rate}
 
-Where the stress relaxes, $kappa < 1$ and the damage is more sensitive to the ductility than to the creep rate. The probabilistic assessment of an AGR tubeplate by Zentuti et al. [@zentuti2020] is in qualitative agreement: of 13 random inputs the ductility had the largest influence on the damage, followed by the creep rate.
+Where the stress relaxes, $kappa < 1$ and the damage is more sensitive to the ductility than to the creep rate. The influence of the random inputs on the damage of an AGR tubeplate, which Zentuti et al. [@zentuti2020] determined by a numerical sensitivity analysis, has the same order.
 
 ### Variance of the damage
 
@@ -133,7 +157,7 @@ Where the stress relaxes, $kappa < 1$ and the damage is more sensitive to the du
 
 *Proof.* For two casts drawn independently, Theorem 3 gives $abs(Delta ln D_(k, y)) <= max(abs(Delta ln k), abs(Delta ln y))$, so that $(Delta ln D_(k, y))^2 <= (Delta ln k)^2 + (Delta ln y)^2$. The mean of the squared difference of two independent draws is twice the variance. $square$
 
-The bound requires no knowledge of the component beyond the decreasing mean damage rate, and none of the correlation between life and ductility. If the damage follows a power of time the variance is known exactly.
+The bound requires no knowledge of the component except that the mean damage rate does not increase, and none of the correlation between life and ductility. If the damage follows a power of time the variance is known exactly.
 
 > **Proposition 6 (Variance for damage proportional to a power of time).** In the reference material the damage is $D(t) = c thin t^kappa$ for $t > 0$, with $c > 0$ and any real $kappa$. The ratios $k > 0$ and $y > 0$ are random, with any joint distribution for which $ln k$ and $ln y$ have finite variances. Then at every time $T > 0$
 >
@@ -141,11 +165,11 @@ The bound requires no knowledge of the component beyond the decreasing mean dama
 
 *Proof.* By Proposition 1, $ln D_(k, y) (T) = ln (c thin T^kappa) - kappa ln k - (1 - kappa) ln y$, and the variance of a linear combination is as stated. $square$
 
-For a general curve $D(t)$ this formula, with $kappa$ taken at the time considered, is an approximation for casts whose ratios are close to one, because the tangent in logarithmic coordinates is a power of time. Its accuracy for real casts is examined in @sec:application. The right-hand side has its lowest value at
+For a general curve $D(t)$ this formula, with $kappa$ taken at the time considered, is an approximation for casts whose ratios are close to one, because the tangent in logarithmic coordinates is a power of time. Its accuracy for real casts is examined in @sec:application. Unless $ln k - ln y$ is constant, the right-hand side has its lowest value at
 
 $$ kappa_* = ("Var" ln y - "Cov"(ln k, ln y)) / ("Var" ln k + "Var" ln y - 2 "Cov"(ln k, ln y)) . $$ {#eq:least}
 
-If life and ductility are negatively correlated, $0 < kappa_* < 1$. A component whose weight of life is near this value has less scatter in damage than both types of test suggest, because casts with a long life have a low ductility.
+If life and ductility are negatively correlated, $0 < kappa_* < 1$. Damage that grows as the power $kappa_*$ of time then scatters less than both the life and the ductility, because casts with a long life tend to have a low ductility.
 
 ## Single-strength model {#sec:strength}
 
@@ -157,13 +181,13 @@ The preceding results hold for any joint distribution of $k$ and $y$. This secti
 
 *Proof.* If (i) holds, elimination of $sigma \/ S_i$ gives $L = B (v \/ A)^(-m\/n)$ for every cast, which is (ii). If (ii) holds, each cast has the creep rate 1 at some stress, where its life is $b_i thin a_i^(m\/n)$, and a single curve has a single value there. If (iii) holds, $A = 1$, $S_i = a_i^(-1\/n)$ and $B = b_i thin a_i^(m\/n)$ satisfy (i). $square$
 
-The curve in (ii) is the Monkman–Grant relation [@monkman1956], $L prop v^(-m\/n)$. A Monkman–Grant relation that is common to all casts is therefore equivalent to a single strength for each cast, and the deviation of the casts from that relation measures the error of the model.
+The curve in (ii) is the Monkman–Grant relation [@monkman1956], $L prop v^(-m\/n)$. For casts with the same exponents $n$ and $m$, a Monkman–Grant relation that is common to all casts is therefore equivalent to a single strength for each cast, and the deviation of the casts from that relation measures the error of the model.
 
 ### Scatter of creep tests
 
 > **Proposition 8 (Scatter of creep tests).** The strength $S > 0$ of a cast is random and $ln S$ has a finite variance. For real $n$ and $m$, the creep rate ratio is $S^(-n)$ and the life ratio is $k = S^m$. Then the ductility ratio is $y = S^(m - n)$, and the standard deviations of the logarithms of creep rate ratio, life ratio and ductility ratio are $abs(n)$, $abs(m)$ and $abs(m - n)$ times that of $ln S$. *[Lean: H2]*
 
-For Type 304 steel at 593 °C the mean laws have $n = 9.70$ and $m = 7.56$ [@mcafee1980]. A cast with a strength 10 % above the mean has 2.1 times the mean life and 0.81 times the mean ductility. The model accounts for two known features of the data: the large scatter in life for moderate differences in strength, and the tendency of casts with a long life to have a low ductility, since $m < n$.
+For Type 304 steel at 593 °C the mean laws have $n = 9.703$ and $m = 7.555$ [@mcafee1980]. A cast with a strength 10 % above the mean has 2.1 times the mean life and 0.81 times the mean ductility. The model accounts for two known features of the data: the large scatter in life for moderate differences in strength, and the tendency of casts with a long life to have a low ductility, since $m < n$.
 
 ### Scatter of the damage in a component
 
@@ -175,7 +199,7 @@ For Type 304 steel at 593 °C the mean laws have $n = 9.70$ and $m = 7.56$ [@mca
 
 *Proof.* By Proposition 4 the derivative is $-kappa m - (1 - kappa)(m - n)$. $square$
 
-The cast with the lowest strength is hence not the most damaged cast in every component. Where the stress is maintained, a low strength is adverse because the life is short. Where the stress relaxes nearly completely, a high strength is adverse because the ductility is low. At the weight
+The cast with the lowest strength is hence not the most damaged cast in every component. Where the stress is maintained, a low strength is adverse because the life is short. Where the stress relaxes nearly completely, a high strength is adverse because the ductility is low. The proposition concerns small differences in strength. A considerably stronger cast is read at an earlier time, where the weight of life can be higher. At the weight
 
 $$ kappa_0 = 1 - m/n $$ {#eq:cancel}
 
@@ -207,7 +231,7 @@ In the creep test the logarithm of the damage changes by $-m$ times that of the 
 >
 > $display(S <= d^(1\/m) quad "or" quad S >= d^(-1\/(n - m)) .)$
 >
-> For every distribution of the strength, the probability of a damage of 1 or more is at most the probability that the strength is outside these two limits. *[Lean: H5]*
+> For every distribution of the strength, the probability of a damage of 1 or more is at most the probability that the strength satisfies one of these two inequalities. *[Lean: H5]*
 
 *Proof.* By Theorem 3, with the reference material as the first cast, $1 <= D_(k, y) (T) <= max(S^(-m), S^(n - m)) thin d$. One of the two terms is therefore at least $1 \/ d$. $square$
 
@@ -227,15 +251,19 @@ This is the principle of conformal prediction [@vovk2022]. With 19 tested casts 
 
 > **Proposition 14 (Share of the population).** Let $m >= 1$ casts be drawn independently from a population and tested, and let $0 <= epsilon <= 1$. The probability that more than the share $epsilon$ of the population has a score above the highest tested score is at most $(1 - epsilon)^m$. *[Lean: B1]*
 
-This is the one-sided tolerance limit of Wilks [@wilks1941]. A share of 5 % with 95 % confidence requires 59 casts, because $0.95^59 < 0.05 <= 0.95^58$. The following result limits what can be obtained from few casts by any method.
+*Proof.* Let $A$ be the set of the scores above which more than the share $epsilon$ of the population lies. With every score, $A$ contains all lower ones, so that a cast has a score in $A$ with probability at most $1 - epsilon$. If more than the share $epsilon$ lies above the highest tested score, this score and all other tested scores are in $A$. The $m$ draws are independent. $square$
+
+This is the one-sided tolerance limit of Wilks [@wilks1941]. A share of 5 % with 95 % confidence requires 59 casts by this limit, because $0.95^59 < 0.05 <= 0.95^58$. The following result limits what can be obtained from the scores of few casts by any rule.
 
 > **Proposition 15 (Best possible probability level).** Consider any rule that converts the scores of $m$ tested casts into a limit, and any $eta > 0$. There is a population with finitely many scores, all positive, for which the score of the next cast exceeds the limit with a probability of at least $1 \/ (m + 1) - eta$, if all $m + 1$ casts are drawn independently. *[Lean: B2]*
 
-Without an assumption on the population, 19 casts therefore cannot support a probability of exceedance below 5 %. Lower probabilities quoted in assessments rest on the assumed form of the distribution and not on the tests. The proof uses a population of many equally likely scores that increase so rapidly that every rule fails for the cast with the highest score.
+*Proof.* The population is constructed from the given rule. It has $N >= 1 \/ eta$ equally likely scores, each of which is higher than every limit that the rule gives for tested scores below it. The limit is then exceeded whenever the next cast has the single highest score of the $m + 1$ casts. The probability of this is $1\/N sum_(i = 0)^(N - 1) (i\/N)^m >= integral_0^1 x^m dif x - 1\/N = 1\/(m + 1) - 1\/N$. $square$
+
+Without an assumption on the population, 19 casts therefore cannot support a probability of exceedance below 5 %. Lower probabilities quoted in assessments rest on the assumed form of the distribution and not on the tests.
 
 ### Components of an untested cast
 
-> **Theorem 16 (Components of an untested cast).** The scatter factors $f_i = max(1 \/ k_i, 1 \/ y_i)$ of $m + 1$ casts, with $k_i, y_i > 0$, are exchangeable, and the first $m$ casts are tested. Any number of components are made of the last cast. For the component $c$ let $D_c (t)$ be the damage at the position considered in the reference material, which does not decrease for $t > 0$ while $D_c (t) \/ t$ does not increase, and let $T_c > 0$ be the time of interest. Then for each $j <= m$ the probability that the damage of at least one component exceeds
+> **Theorem 16 (Components of an untested cast).** The scatter factors $f_i = max(1 \/ k_i, 1 \/ y_i)$ of $m + 1$ casts, with $k_i, y_i > 0$, are exchangeable, and the first $m$ casts are tested. Any number of components with steady loads, temperatures and thermal strains are made of the last cast. For the component $c$ let $D_c (t)$ be the damage at the position considered in the reference material, which does not decrease for $t > 0$ while $D_c (t) \/ t$ does not increase, and let $T_c > 0$ be the time of interest. Then for each $j <= m$ the probability that the damage of at least one component exceeds
 >
 > $display(f_((j)) thin D_c (T_c) ,)$
 >
@@ -243,13 +271,13 @@ Without an assumption on the population, 19 casts therefore cannot support a pro
 
 *Proof.* By Theorem 3 with the reference material as the first cast, the damage of the last cast is at most $f_(m + 1) D_c (T_c)$ in every component. An exceedance in any component thus implies $f_(m + 1) > f_((j))$, and Proposition 13 applies. $square$
 
-The probability does not increase with the number of components, because all components depend on the single event that the cast is less favourable than the tested ones. The assessment consists of one analysis with the reference material and one factor.
+The probability does not increase with the number of components, because all components depend on the single event that the cast is less favourable than the tested ones. The assessment consists of one analysis of each component with the reference material and one factor for all components.
 
 ### Band of creep laws {#sec:band}
 
-Theorem 16 assumes constant ratios and steady loads. If the creep laws of the casts differ in form, or if the loads vary, the bound on a damage measure derived in [@cakstins2026g] can be used instead. The component is a finite element model for small strains, with the integration points $i$, their volumes $phi_i > 0$ and symmetric, positive definite elastic constants. Loads, temperatures and thermal strains may vary with time. A *band of width* $l$ specifies, for each point and time, the admissible combinations of stress $sigma$, creep rate $dot(c)$ and damage rate $d$. A cast *stays in the band* if its stress, creep rate and damage rate at every point and time are such a combination. The damage measure is $integral_0^T sum_i phi_i w_i d_i dif t$ with weights $w_i$ that select a region.
+Theorem 16 assumes constant ratios and steady loads. If the creep laws of the casts differ in form, or if the loads vary, the bound on a damage measure derived in [@cakstins2026g] can be used instead. The component is a finite element model for small strains, with the integration points $i$, their volumes $phi_i > 0$ and symmetric, positive definite elastic constants that do not vary with time. Loads and thermal strains may vary with time, and so may the temperature if its effect on the elastic constants is neglected. A *band of width* $l$ specifies, for each point and time, the admissible combinations of stress $sigma$, creep rate $dot(c)$ and damage rate $d$. A cast *stays in the band* if its stress, creep rate and damage rate at every point and time are such a combination. The damage measure is $integral_0^T sum_i phi_i w_i d_i dif t$ with weights $w_i$ that select a region.
 
-A *trial solution* is a solution $hat(sigma), hat(c)$ for any material under the same loads and thermal strains, which may start with a creep strain $hat(c) (0)$. Let $q > 0$, and let $g_i (t)$ be numbers with
+A *trial solution* is a solution $hat(sigma), hat(c)$ for any creep law, with the same elastic constants, loads and thermal strains, which may start with a creep strain $hat(c) (0)$. Let $q > 0$, and let $g_i (t)$ be numbers with
 
 $$ (hat(sigma)_i - sigma) : (dot(c) - dot(hat(c))_i) + q thin w_i d <= g_i (t) $$ {#eq:gap}
 
@@ -259,19 +287,21 @@ $$ Omega = 1/q (integral_0^T sum_i phi_i g_i dif t + cal(W)_0) , $$ {#eq:trial}
 
 where $cal(W)_0$ is the elastic energy of the residual stress that the creep strain $hat(c) (0)$ alone would cause in the unloaded component.
 
-> **Theorem 17 (Components of untested casts within a band of creep laws).** (i) The damage measure of every cast that is free of creep strain at the start and stays in the band of width $l$ is at most the bound $Omega$ of any trial solution for this band. For (ii) to (iv), consider any family of components, each with its own geometry, loads and temperatures, and a trial solution for each component and width, with the bound $Omega_c (l)$. The *score* of a cast is a width such that in every component of the family the cast stays in every band at least as wide. (ii) If the scores of $m + 1$ casts are exchangeable and the components are made of the last one, the probability that a damage measure exceeds $Omega_c (l_((j)))$ in at least one component is at most $j \/ (m + 1)$, with the $j$-th highest score $l_((j))$ of the first $m$ casts, $j <= m$. (iii) If the scores of $m + p$ casts are exchangeable, $m >= 1$, and the components are made of the last $p$, in any combination, the probability that a damage measure exceeds $Omega_c (l_((1)))$ in at least one component is at most $p \/ (m + p)$. (iv) If $m >= 1$ tested casts are drawn independently from a population and $0 <= epsilon <= 1$, the probability that more than the share $epsilon$ of the population exceeds $Omega_c (l_((1)))$ in at least one component is at most $(1 - epsilon)^m$. *[Lean: C1, C2, C3, C5]*
+> **Theorem 17 (Components of untested casts within a band of creep laws).** All casts are free of creep strain at the start. (i) The damage measure of every cast that stays in the band of width $l$ is at most the bound $Omega$ of any trial solution for this band. For (ii) to (iv), consider any family of components, each with its own geometry, loads and temperatures, and a trial solution for each component and width, with the bound $Omega_c (l)$. The *score* of a cast is a width such that in every component of the family, and in every combination with other casts, the cast stays in every band at least as wide. (ii) If the scores of $m + 1$ casts are exchangeable and the components are made of the last one, the probability that a damage measure exceeds $Omega_c (l_((j)))$ in at least one component is at most $j \/ (m + 1)$, with the $j$-th highest score $l_((j))$ of the first $m$ casts, $j <= m$. (iii) If the scores of $m + p$ casts are exchangeable, $m >= 1$, and the components are made of the last $p$, in any combination, the probability that a damage measure exceeds $Omega_c (l_((1)))$ in at least one component is at most $p \/ (m + p)$. (iv) If $m >= 1$ tested casts are drawn independently from a population and $0 <= epsilon <= 1$, the probability that more than the share $epsilon$ of the population exceeds $Omega_c (l_((1)))$ in at least one component is at most $(1 - epsilon)^m$. *[Lean: C1, C2, C3, C5]*
 
 *Proof.* (i) Let $cal(W)$ be the elastic energy of the difference between the stresses of the trial solution and the cast. Both are in equilibrium with the same loads, so that $dot(cal(W)) = sum_i phi_i (hat(sigma)_i - sigma_i) : (dot(c)_i - dot(hat(c))_i) <= sum_i phi_i g_i - q sum_i phi_i w_i d_i$ by @eq:gap. Initially $cal(W) = cal(W)_0$, and $cal(W) >= 0$ at the end. Integration gives the bound. (ii) to (iv) An exceedance implies by (i) that a cast did not stay in the band, and hence that its score is above the tested one. Proposition 13 and Proposition 14 give the probabilities. $square$
 
-The damage rate is tied to the creep rate in the band, so that a cast which creeps fast and has a high ductility is not combined with the low ductility of another cast. A score can be obtained from creep tests only on the assumption that the band also contains the behaviour of the cast in the component. In part (iii) the components may consist of several casts, such as the two sides of a weld or all pipes of a plant.
+The damage rate can be tied to the creep rate in the band, so that a cast which creeps fast and has a high ductility is not combined with the low ductility of another cast. The bands of all widths must be fixed before the tests. The envelope of the creep laws of the tested casts is not such a band: if the creep laws cross, the probability that an untested cast lies outside the envelope at one of several stresses can exceed $1 \/ (m + 1)$. A score can be obtained from creep tests only on the assumption that the band also contains the behaviour of the cast in the component. In part (iii) the components may consist of several casts, such as the two sides of a weld or all pipes of a plant.
 
-> **Corollary 18 (Creep rate and ductility measured on different casts).** Let the creep rate be measured on $m$ casts and the ductility on $n$ other casts, and let the band of Theorem 17 have two widths $l$ and $l'$. The scores in creep rate of the first group and the untested cast are exchangeable, and so are the scores in ductility of the second group and the untested cast. The untested cast stays, in every component of the family, in every band whose widths are at least its two scores. Then, whatever the dependence between its two scores, the probability that a damage measure of the untested cast exceeds $Omega_c (l_((i)), l'_((j)))$ in at least one component is at most
+> **Corollary 18 (Creep rate and ductility measured on different casts).** Let the creep rate be measured on $m$ casts and the ductility on $n$ other casts, and let the band of Theorem 17 have two widths $l$ and $l'$. The scores in creep rate of the first group and the untested cast are exchangeable, and so are the scores in ductility of the second group and the untested cast. The untested cast is free of creep strain at the start and stays, in every component of the family, in every band whose widths are at least its two scores. Then, whatever the dependence between its two scores, the probability that a damage measure of the untested cast exceeds $Omega_c (l_((i)), l'_((j)))$ in at least one component is at most
 >
 > $display(i/(m + 1) + j/(n + 1) ,)$
 >
 > with the $i$-th highest score in creep rate, $i <= m$, and the $j$-th highest score in ductility, $j <= n$, of the tested casts. *[Lean: C4]*
 
-If both properties are measured on the same casts, one test programme supports the probability $1 \/ (m + 1)$. If they are measured on different casts the probabilities add.
+*Proof.* By part (i) of Theorem 17 an exceedance implies that one of the two scores of the untested cast is above the corresponding tested score. Proposition 13 bounds the probability of each event, and the probability that at least one occurs is at most the sum. $square$
+
+If both properties are measured on the same casts and combined in one score, such as the scatter factor, one test programme supports the probability $1 \/ (m + 1)$. If they are measured on different casts the probabilities add.
 
 ## Unknown dependence of creep rate and ductility {#sec:dependence}
 
@@ -287,7 +317,7 @@ Creep rate and ductility are often known as two separate distributions, from dif
 
 *Proof.* The first part is Proposition 1 for the creep strain. If $delta <= x(a T)$, then for every $xi$ either $x(a T) > xi$ or $delta <= xi$, which gives the upper limit. For the last statement $xi = x(a_0 T)$ is chosen. For attainment, casts are ordered by creep strain and by ductility, and the ranks are shifted against each other by $p^*$: the share $p^*$ of the casts with the highest creep strains receives the lowest ductilities. No strain level separates a pair of this group, because the share of casts on the wrong side of every level is at least $p^*$. $square$
 
-The bound for a sum of two random variables with unknown dependence was given by Makarov [@makarov1982] and Rüschendorf [@rueschendorf1982], and its attainment by a shift of the ranks is also known [@frank1987]. The contribution here is that one solution for the reference material provides it for a creeping component, for all distributions of the creep factor. The last statement has a practical form. If a deterministic assessment with a creep rate exceeded by 2 % of the casts and a ductility below which lie 2 % of the casts predicts no failure, the failure probability is at most 4 %, irrespective of any correlation.
+The bound for a sum of two random variables with unknown dependence was given by Makarov [@makarov1982] and Rüschendorf [@rueschendorf1982], and its attainment by a shift of the ranks is also known [@frank1987]. The contribution here is that one solution for the reference material provides it for a creeping component, for all distributions of the creep factor. The bound and its attainment require only that $x(t)$ does not decrease. For a ductility that depends on the state they hold with the damage $D(t)$ of the reference material in place of $x(t)$, the creep rate ratio $y \/ k$ in place of $a$ and the ductility ratio $y$ in place of $delta$. The last statement has a practical form. If a deterministic assessment with a creep rate exceeded by 2 % of the casts and a ductility below which lie 2 % of the casts predicts no failure, the failure probability is at most 4 %, irrespective of any correlation.
 
 ### Effect of a correlation
 
@@ -301,7 +331,7 @@ Casts that creep fast tend to have a high ductility. The rank correlation of the
 
 *Proof.* The shift of the ranks by $p^*$ has the correlation $1 - 6 p^* (1 - p^*)$. The order of the pairs that do not fail is immaterial for the failure probability. Reversal of the ductility ranks among the lowest share $c$ of the casts reduces the correlation by $2 c^3$, for any $c$ up to $1 - p^*$. $square$
 
-For $p^* = 0.01$ the interval extends from $-1.00$ to 0.94, and for $p^* = 0.08$ to 0.56. The mean value reported for Type 316H steel lies in both intervals. A measured correlation coefficient, even if it is high, therefore does not exclude the most adverse failure probability. The correlation describes the majority of the casts, whereas failure is governed by the few casts with the highest creep rates. A reduction can be claimed only if the form of the dependence is known or assumed, as in the following case.
+A measured coefficient $r$ therefore does not exclude the least favourable failure probability $p^*$ if $r <= 1 - 6 p^* (1 - p^*)$. The condition is met at small probabilities: the upper limit is 0.94 for $p^* = 0.01$ and 0.56 for $p^* = 0.08$. The mean value reported for Type 316H steel is below both, and the value of the casts considered here is below the limit up to $p^* = 0.04$. In this range the correlation describes mainly the casts that do not fail, and a failure probability below $p^*$ requires that the form of the dependence is known or assumed, as in the following case. For a coefficient above the limit the proposition makes no statement.
 
 > **Proposition 21 (Lognormal creep strain and ductility).** The creep strain and the ductility of a cast are jointly lognormal, with the medians $x_0 > 0$ and $y_0 > 0$, the standard deviations $alpha > 0$ and $beta > 0$ of their logarithms and the correlation $rho$ of the logarithms, $-1 < rho < 1$. The probability that the creep strain reaches the ductility is
 >
@@ -309,7 +339,7 @@ For $p^* = 0.01$ the interval extends from $-1.00$ to 0.94, and for $p^* = 0.08$
 >
 > where $Phi$ is the standard normal distribution function. A higher correlation reduces this probability if the median damage $x_0 \/ y_0$ is below one and increases it if the median damage is above one. If the median damage is one, the probability is $1 \/ 2$ for every $rho$. *[Lean: F1, F2]*
 
-The formula is the classical reliability index for two lognormal variables. Under this assumption the omission of a positive correlation is conservative for the failure probability of a component whose median damage is below one. This agrees with the example of Zentuti et al. [@zentuti2018], in which the correlation reduced a failure probability below one half and did not affect the median damage.
+The formula corresponds to the classical reliability index for two lognormal variables. Under this assumption the omission of a positive correlation is conservative for the failure probability of a component whose median damage is below one. This agrees with the example of Zentuti et al. [@zentuti2018], in which the correlation reduced a failure probability below one half and did not affect the median damage.
 
 ## Numerical application {#sec:application}
 
@@ -317,7 +347,7 @@ The formula is the classical reliability index for two lognormal variables. Unde
 
 The reference material is defined by the mean laws for rupture life and minimum creep rate of Type 304 steel at 593 °C [@mcafee1980], $L_0 = 7.24 dot 10^19 thin sigma^(-7.56)$ h and $v_0 = 1.06 dot 10^(-24) thin sigma^9.70$ % per hour, with $sigma$ in MPa. The elastic modulus is assumed to be 150 GPa. The von Mises stress governs creep and damage, and the material does not yield. Four components under steady loads represent different degrees of stress relaxation: a bar under 120 MPa; a long closed tube with a ratio of outer to inner radius of 2 under an internal pressure of 75 MPa, evaluated at the bore; a plate with a circular hole under a remote tension of 70 MPa, with half the width of the plate equal to three hole radii, evaluated at the integration point with the highest elastic stress at the hole; and a bar loaded to 200 MPa and then held at constant strain. The plate was analysed in three dimensions with quadratic tetrahedra whose edges follow the hole.
 
-Each component was analysed once with the reference material. In all four the mean damage rate decreases throughout the analysis, as the theorems require. The damage of each cast follows from Proposition 1. As a check, 21 casts were also analysed individually in each component, and their damage differed from the scaled solution by at most 0.011 %. @tbl:components gives the results after 1000 hours.
+Each component was analysed once with the reference material. In none of the four does the mean damage rate increase during the analysis, as the theorems require. The damage of each cast follows from Proposition 1. As a check, 21 casts were also analysed individually in each component, and their damage differed from the scaled solution by at most 0.011 %. @tbl:components gives the results after 1000 hours.
 
 [tbl:components] Components made of the reference material: von Mises stress at the position considered at load application and after 100 000 hours, and damage and weight of life after 1000 hours.
 
@@ -332,7 +362,7 @@ Each component was analysed once with the reference material. In all four the me
 
 The 18 casts of [@mcafee1980] are each described by a factor on the mean life and a factor on the mean creep rate, derived from all tests of the cast (one of 19 casts is omitted because of a misprint in its factor). The standard deviation of $ln k$ is 1.07 and that of $ln y$ is 0.45, with a correlation of $-0.55$. @tbl:scatter and @fig:scatter compare the scatter of the damage of these casts in the four components with the theoretical results.
 
-[tbl:scatter] Standard deviation of the logarithm of the damage after 1000 hours for the 18 casts. The last three columns are the results for damage proportional to a power of time, with the weight of life at 1000 hours, for one strength of each cast, and the upper limit for a decreasing mean damage rate.
+[tbl:scatter] Standard deviation of the logarithm of the damage after 1000 hours for the 18 casts. The last three columns are the results for damage proportional to a power of time, with the weight of life at 1000 hours, for one strength of each cast, and the upper limit for a mean damage rate that does not increase.
 
 | Component | Weight of life | Casts | Power of time | Single strength | Upper limit |
 | --- | --- | --- | --- | --- | --- |
@@ -351,24 +381,24 @@ The scatter calculated from the tests has its minimum at the weight $kappa_* = 0
 
 ### Failure probability of a population
 
-The strengths of the casts, taken from their life ratios, have a mean logarithm of 0.094 and a standard deviation of 0.141. For a lognormal distribution with these values, 100 000 strengths were drawn and their damage after 1000 hours was compared with Theorem 12 (@tbl:failures). For the bar under constant stress the bound is exact, since the weight of life is one. For the plate the bound exceeds the calculated share by a factor of 9.0. All failures are those of weak casts. The numbers depend on the lognormal distribution, which the tests cannot confirm in this range.
+The strengths of the casts, taken from their life ratios, have a mean logarithm of 0.094 and a standard deviation of 0.141. For a lognormal distribution with these values, 100 000 strengths were drawn and their damage after 1000 hours was compared with Theorem 12 (@tbl:failures). Casts that creep more than 100 times as fast as the reference material were excluded from the draws, which concerns approximately 3 of 100 000. For the bar under constant stress the lower limit of strength is exact, since the weight of life is one, and the probability of a strength above the upper limit is negligible, so that the difference between the two values results from the sampling and from the excluded casts. For the plate the bound exceeds the calculated share by a factor of 9.2. All failures are those of weak casts. The numbers depend on the lognormal distribution, which the tests cannot confirm in this range.
 
-[tbl:failures] Failure probability after 1000 hours for a lognormal distribution of the strength, from 100 000 drawn casts, and the bound from the two limits of strength.
+[tbl:failures] Failure probability after 1000 hours for a lognormal distribution of the strength: share of 100 000 drawn casts that fail, and the bound from the two limits of strength, calculated from the distribution function.
 
 | Component | Damage of the reference material | Lower limit of strength | Upper limit of strength | Calculated failures (%) | Bound (%) |
 | --- | --- | --- | --- | --- | --- |
-| Bar under constant stress | 0.071 | 0.70 | 3.43 | 0.066 | 0.066 |
-| Bore of a tube under internal pressure | 0.046 | 0.67 | 4.20 | 0 | 0.014 |
+| Bar under constant stress | 0.071 | 0.70 | 3.43 | 0.066 | 0.081 |
+| Bore of a tube under internal pressure | 0.046 | 0.67 | 4.20 | 0 | 0.019 |
 | Edge of a hole in a plate | 0.18 | 0.80 | 2.20 | 0.13 | 1.2 |
-| Bar under constant strain | 0.028 | 0.62 | 5.30 | 0 | 0 |
+| Bar under constant strain | 0.028 | 0.62 | 5.30 | 0 | 0.0028 |
 
 ### Untested casts
 
-To illustrate Theorem 16, 20 000 groups of 20 casts were drawn from a lognormal distribution of $k$ and $y$ with the means, variances and correlation of 83 individual creep tests on casts of this steel [@sikka1975; @lee2026]. The first 19 casts of each group were treated as tested. The damage of the last cast exceeded the highest scatter factor times the reference damage in 3.6 % of the groups in at least one of the four components, against the proved limit of 5 %. The shares for the individual components are 3.5 % (constant stress), 0.66 % (tube), 0.86 % (plate) and 0.11 % (constant strain).
+To illustrate Theorem 16, 20 000 groups of 20 casts were drawn from a lognormal distribution of $k$ and $y$, again without casts that creep more than 100 times as fast as the reference material, with the means, variances and correlation of 83 individual creep tests on casts of this steel [@sikka1975; @lee2026]. The first 19 casts of each group were treated as tested. The damage of the last cast exceeded the highest scatter factor times the reference damage in 3.6 % of the groups in at least one of the four components, against the proved limit of 5 %. The shares for the individual components are 3.5 % (constant stress), 0.66 % (tube), 0.86 % (plate) and 0.11 % (constant strain).
 
 ### Dependence of creep rate and ductility
 
-For the 83 individual tests the rank correlation between the creep rate ratio and the ductility ratio is 0.74. @tbl:links gives the share of these tests, treated as casts, that would fail in each component for three dependences: the measured pairs, all combinations of a creep rate with a ductility (independence), and the least favourable pairing of Theorem 19. Independence is conservative for the failure probability with respect to the measured pairs in every case, but it is not the least favourable case. In the bar at constant strain no pairing leads to a failure within 10 000 hours.
+For the 83 individual tests the rank correlation between the creep rate ratio and the ductility ratio is 0.74. @tbl:links gives the share of these tests, treated as casts, that would fail in each component for three dependences: the measured pairs, all combinations of a creep rate with a ductility (independence), and the least favourable pairing of Theorem 19, with the damage in place of the creep strain because the ductility depends on the stress. Independence is conservative for the failure probability with respect to the measured pairs in every case, but it is not the least favourable case. In the bar at constant strain no pairing leads to a failure within 10 000 hours.
 
 [tbl:links] Share of failures among the 83 individual tests, each treated as a cast, for three dependences between creep rate and ductility.
 
@@ -399,7 +429,7 @@ All tests considered are on casts of Type 304 stainless steel at 593 °C from pr
 
 The scatter of repeated tests, on the same cast in the same condition at the same stress, has a standard deviation of 0.58 for $ln k$, 0.36 for $ln y$ and 0.76 for the logarithm of the creep rate, from only 11 degrees of freedom. This scatter is large and limits the power of T2, T5 and T6: these comparisons could only detect gross errors of the model. @tbl:comparisons summarises the results.
 
-[tbl:comparisons] Comparison of the model with tests on Type 304 steel at 593 °C. All criteria are at the 95 % level.
+[tbl:comparisons] Comparison of the model with tests on Type 304 steel at 593 °C. The criteria of T2, T3, T5 and T6 have a nominal level of 95 %. No level was fixed for T4.
 
 | Test | Quantity | Prediction | Measured | Agreement |
 | --- | --- | --- | --- | --- |
@@ -426,7 +456,7 @@ The ratios $k$ and $y$ of a cast should not depend on stress. Between 207 and 24
 
 ### Untested casts (T3)
 
-Proposition 13 was tested with each cast in turn as the untested one. The number of casts above each rank does not exceed the 95 % limit of a binomial distribution with the proved probability, for any rank in either condition. The test examines whether a scatter factor measured at 207 MPa is exchangeable with those measured at 241 MPa. The theorem itself requires no test.
+Proposition 13 was applied with each cast in turn as the untested one. The number of casts above each rank does not exceed the 95 % limit of a binomial distribution with the proved probability, for any rank in either condition. The level of 95 % is nominal, because the counts for the individual casts share the factors at 241 MPa and are not independent. The comparison examines whether a scatter factor measured at 207 MPa is exchangeable with those measured at 241 MPa. The proposition itself is proved.
 
 ### Pressurised tubes (T4)
 
@@ -434,7 +464,7 @@ The comparison with the tubes fails. Two of 10 tubes, with factors of 4.52 and 4
 
 ### Holds at constant strain (T5)
 
-For strain cycles with a hold the creep damage per cycle was taken as $1 \/ N - 1 \/ N_0$, with the number of cycles to failure $N$ with and $N_0$ without a hold. According to Theorem 3 the ratio of this damage for two casts lies between the inverse ratios of their lives and of their ductilities. All 9 comparisons agree within the scatter (@fig:holds). The intervals are wide. The most informative case is cast 807, which has the shortest lives in the creep tests, 3.1 times shorter than those of cast 796. If life governed the damage of the hold, it would have the higher damage. The opposite is measured: for holds of 60 minutes cast 796 has 5.7 times the damage of cast 807 (95 % interval from 1.9), as expected if the ductility governs. The ratio of the ductilities is 1.6. The central value is thus outside the limits of the model and agrees with them only within the scatter. Strain cycles are moreover not a steady load, as the model assumes, and include fatigue damage.
+For strain cycles with a hold the creep damage per cycle was taken as $1 \/ N - 1 \/ N_0$, with the number of cycles to failure $N$ with and $N_0$ without a hold. According to Theorem 3 the ratio of this damage for two casts lies between the inverse ratios of their lives and of their ductilities. All 9 comparisons agree at the 95 % level if the scatter of the fatigue tests and of the creep tests is included (@fig:holds). The agreement is weak: the intervals are wide, only 5 of the 9 measured ratios lie between the two limits themselves, and the comparisons are not independent, since all refer to cast 796. The most informative case is cast 807, which has the shortest lives in the creep tests, shorter than those of cast 796 by a factor of 3.1. If life governed the damage of the hold, it would have the higher damage. The opposite is measured: for holds of 60 minutes cast 796 has 5.7 times the damage of cast 807 (95 % interval from 1.9), as expected if the ductility governs. The ratio of the ductilities is 1.6. The whole interval is thus above the limits of the model, and the two agree only because the scatter of the creep tests extends the upper limit to 2.5. Strain cycles are moreover not a steady load, as the model assumes, and include fatigue damage.
 
 [fig:holds] Creep damage per cycle of cast 796 relative to four other casts for strain cycles with a hold at the maximum strain, Type 304 steel at 593 °C, total strain range approximately 1 %. Points and thin lines: measured ratio with its 95 % interval from the scatter of repeated tests; an arrow marks an interval without an upper end. Bars: range between the ratio of lives (L) and the ratio of ductilities (D) from the creep tests, without their scatter.
 
@@ -448,19 +478,19 @@ In the figure: L; D; creep damage per cycle, cast 796 / other cast.
 
 | Available information | Method | Status of the result |
 | --- | --- | --- |
-| Life and ductility of each cast from the same tests, steady loads | One analysis with the reference material, multiplied by the highest scatter factor of m casts (Theorem 16) | Exceeded with a probability of at most 1 \/ (m + 1) for one further cast, in any number of components |
-| Creep laws of different form, varying loads | Trial solution for the band that contains the tested casts (Theorem 17) | The same probability. No creep law is assumed within the band |
-| Creep rate and ductility from different casts | Sum of two exceedance probabilities (Theorem 19 and Corollary 18) | Holds for every dependence and is attained by one |
+| Life and ductility of each cast from the same tests, steady loads | One analysis of each component with the reference material, multiplied by the highest scatter factor of m casts (Theorem 16) | Exceeded with a probability of at most 1 \/ (m + 1) for one further cast that is exchangeable with the tested ones, in any number of components |
+| Creep laws of different form, varying loads | Trial solution for the band whose width is the highest score of the tested casts, from bands of all widths fixed before the tests (Theorem 17) | The same probability, also only for an exchangeable cast. No creep law is assumed within the band |
+| Creep rate and ductility from different casts | Sum of two exceedance probabilities (Theorem 19 and Corollary 18) | Holds for every dependence |
 | Probabilities below 1 \/ (m + 1) | Distribution of life and ductility, or of the strength (Theorem 12) | Depends on the assumed form of the distribution, which m casts cannot establish (Proposition 15) |
 | Priority of further tests | Weight of life at the position considered (Proposition 4) | Life tests if the weight is close to one, ductility tests if it is close to zero |
 
-*Scatter of data and scatter of damage.* The scatter of rupture lives overestimates that of the damage where stress relaxes. The use of a lower-bound rupture curve in a region of secondary or peak stress represents an event with a probability that differs from that of the curve. The weight of life quantifies this: for the casts considered the standard deviation of the damage in the bar at constant strain is 3.6 times lower than that in the creep test.
+*Scatter of data and scatter of damage.* For the casts considered the scatter of the rupture lives overestimates that of the damage where stress relaxes. The use of a lower-bound rupture curve in a region of secondary or peak stress represents an event with a probability that differs from that of the curve. The weight of life quantifies this: for the casts considered the standard deviation of the damage in the bar at constant strain is lower than that in the creep test by a factor of 3.6.
 
-*Least favourable cast.* The weakest cast is the least favourable one for primary loads. By Proposition 9 the strongest casts have the higher damage where the weight of life is below $1 - m \/ n$, which is 0.22 for the mean laws of Type 304 steel. The combination of a lower-bound creep strength with a lower-bound ductility describes a cast that does not exist in the single-strength model.
+*Least favourable cast.* In the single-strength model the weakest cast is the least favourable one at a constant stress. By Proposition 9 the damage increases with a small increase in strength where the weight of life is below $1 - m \/ n$, which is 0.22 for the mean laws of Type 304 steel. The combination of a lower-bound creep strength with a lower-bound ductility describes a cast that does not exist in the single-strength model.
 
 *Creep rate and rupture life.* The two must not be treated as independent. For the 18 casts of Type 304 steel the correlation of their logarithms at equal stress is $-0.96$. It was neglected in [@nicolas2021margin] for lack of paired data. The single-strength model provides it in the form of one random variable for each cast.
 
-*Correlations.* A correlation coefficient between creep rate and ductility does not in itself justify a reduced failure probability (Proposition 20). The paired values of each cast do. They should be reported by test programmes and be used directly, in place of separate distributions with a correlation.
+*Correlations.* A correlation coefficient between creep rate and ductility does not in itself justify a reduced failure probability if it is below the limit of Proposition 20, as is the case at low failure probabilities. The paired values of each cast do. They should be reported by test programmes and be used directly, in place of separate distributions with a correlation.
 
 *Number of casts.* The bounds of @sec:casts connect the number of tested casts with the probability that can be demonstrated. Approximately 20 casts support a probability of 5 %, and probabilities of the order of $10^(-4)$ require assumptions on the distribution. A probabilistic assessment gains transparency if the part supported by tests and the part supported by an assumed distribution are reported separately.
 
@@ -482,7 +512,7 @@ The proofs concern the equations. The programs that compute the numerical result
 ## Limitations and further work {#sec:limits}
 
 - **Constant ratios.** Proposition 1 and the results derived from it require that the life ratio and the ductility ratio of a cast do not depend on stress or strain. The tests support this only between 207 and 241 MPa for both ratios and down to 69 MPa for the creep rate of three casts. If primary creep or the stress dependence differ between casts, only Theorem 17, Corollary 18 and the results on ranks apply.
-- **Steady operation.** Loads, thermal strains and temperature are constant. Cyclic operation, in which the stress is restored at each start-up, is covered only by Theorem 17 and Corollary 18.
+- **Steady operation.** Loads, thermal strains and temperature are constant. Cyclic operation, in which the stress is restored at each start-up, is covered only if the elastic constants do not vary with the temperature, and only by Theorem 17 and Corollary 18.
 - **Decreasing mean damage rate.** Theorem 3, Theorem 5, part (i) of Theorem 10, Theorem 12 and Theorem 16 do not hold at positions where the mean damage rate increases. The condition must be verified on the reference solution.
 - **Probability statements.** The bounds for untested casts apply to the joint selection of tested and untested casts and presuppose that these are exchangeable. This requires the same specification, product form and heat treatment. The comparison with the tubes shows that a different product form or stress state violates the condition. The reference material must be fixed before the tests. In the comparison the mean laws had been fitted to data that include the casts considered.
 - **Single test per cast.** A score from a single specimen includes the scatter within the cast. Theorem 16 then applies to scores that are obtained in the same way for the untested cast.
@@ -492,7 +522,7 @@ The proofs concern the equations. The programs that compute the numerical result
 - **Size of the data set.** The 18 casts and 83 tests are from one steel at one temperature. The standard deviation of repeated tests has 11 degrees of freedom. The agreement in T1 is that of a single ratio.
 - **Finite element discretisation.** The theorems on components are proved for a body with a finite number of integration points and for small strains. The discretisation error is additional.
 
-**Sources not consulted.** The R5 procedure was not available. Of the publications cited in @sec:introduction, [@tuck2021; @chavoshi2023; @wilshire2008; @broberg1978; @popov2012] were consulted only as abstracts or through later descriptions. An earlier limit for the scatter of damage in a component may exist in sources that were not identified.
+**Sources not consulted.** The R5 procedure was not available. Of the publications cited in @sec:introduction, [@tuck2021; @chavoshi2023; @fu2024; @fu2026; @wilshire2008; @broberg1978; @popov2012] were consulted only as abstracts or through later descriptions, and [@wang2023] through the thesis [@wang2023thesis]. An answer to an open question of @tbl:gaps may exist in these sources or in sources that were not identified.
 
 **Further work.** The most direct test of the theory is a comparison of scatter: creep tests and relaxation tests with an identical set of casts, for which Theorem 10 and Theorem 11 predict a much lower scatter of the damage in relaxation. An application to Type 316H steel requires paired values of life and minimum creep rate for each cast. For six batches of a steel of the Type 316 composition range Evans [@evans2024] obtained between 0.56 and 0.62 for the exponent of the Monkman–Grant relation. In the single-strength model this exponent is $m \/ n$, so that the least scatter would occur at a weight of life of approximately 0.4. This has not been tested. On the theoretical side, the extension of the limits to cyclic loading and to positions with an increasing damage rate remains open, as does the origin of the scatter in ductility that a single strength does not explain.
 
@@ -524,7 +554,7 @@ The proofs concern the equations. The programs that compute the numerical result
 
 The files are in the folder `lean/Part9` of this paper in the repository. The Lean text of every statement, with its hypotheses and the axioms on which it depends, is given in `statements.md`, which is generated from the Lean sources. Those hypotheses are authoritative.
 
-It is assumed throughout that random quantities are measurable, that integrands are integrable and that stresses and strains have a derivative from the right at every time. These conditions are not repeated in the text.
+It is assumed throughout that random quantities are measurable, that integrands are integrable and that creep strains are continuous in time, with a derivative from the right at every time. These conditions are not repeated in the text.
 
 The analysis and the probability theory are supplied by Mathlib [@mathlib2020]. The following notions were defined for the present work: the rank of a cast among tested casts, exchangeable casts, the damage of a cast from the reference curve, the weight of life and the strength of a cast. The component, the scatter band, the trial solution and its gap are those of [@cakstins2026g].
 
@@ -568,11 +598,11 @@ With the variances $V_k$ and $V_y$ of $ln k$ and $ln y$ and their covariance $C$
 
 $$ kappa^2 V_k + (1 - kappa)^2 V_y + 2 kappa (1 - kappa) C = V_* + (V_k + V_y - 2 C) (kappa - kappa_*)^2 , quad kappa_* = (V_y - C) / (V_k + V_y - 2 C) , $$
 
-where $V_*$ is the value at $kappa_*$ and the factor $V_k + V_y - 2 C$ is the variance of $ln k - ln y$, which is not negative.
+where $V_*$ is the value at $kappa_*$ and the factor $V_k + V_y - 2 C$ is the variance of $ln k - ln y$, which is positive unless $ln k - ln y$ is constant.
 
 ### Rank correlation of the least favourable dependence
 
-This derivation refers to Proposition 20. The rank $U$ of the creep strain and the rank $V$ of the ductility are uniformly distributed on $[0, 1]$, with mean $1\/2$ and variance $1\/12$, so that the correlation is $12 thin E(U V) - 3$. For the shift $V = U + p^*$ if $U < 1 - p^*$ and $V = U + p^* - 1$ otherwise,
+This derivation refers to Proposition 20. The rank $U$ of the creep factor and the rank $V$ of the ductility are uniformly distributed on $[0, 1]$, with mean $1\/2$ and variance $1\/12$, so that the correlation is $12 thin E(U V) - 3$. For the shift $V = U + p^*$ if $U < 1 - p^*$ and $V = U + p^* - 1$ otherwise,
 
 $$ 12 integral_0^1 u thin V(u) dif u - 3 = 1 - 6 p^* (1 - p^*) . $$
 

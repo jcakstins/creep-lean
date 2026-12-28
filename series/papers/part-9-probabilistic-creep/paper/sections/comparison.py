@@ -19,6 +19,12 @@ def section(paper: Context) -> list:
     own = tubes["of the bars of the same cast"]
     above = [tubes["factors"][name] for name in tubes["above"]]
     hold = next(r for r in tests["holds"] if (r["cast"], r["hold"]) == ("807", 60.0))
+    limits = [sorted((r["ratio of lives"], r["ratio of ductilities"])) for r in tests["holds"]]
+    inside = sum(
+        low <= row["damage ratio"] <= high
+        for row, (low, high) in zip(tests["holds"], limits, strict=True)
+    )
+    assert hold["from"] > max(hold["ratio of lives"], hold["ratio of ductilities"])
     predicted = abs(steel.LIFE_EXPONENT - steel.RATE_EXPONENT) * one["deviation of strength"]
     return [
         "## Comparison with tests {#sec:comparison}",
@@ -99,11 +105,12 @@ def section(paper: Context) -> list:
         ),
         "### Untested casts (T3)",
         text(
-            f"{n.name('next')} was tested with each cast in turn as the untested one. The number",
+            f"{n.name('next')} was applied with each cast in turn as the untested one. The number",
             "of casts above each rank does not exceed the 95 % limit of a binomial distribution",
-            "with the proved probability, for any rank in either condition. The test examines",
-            "whether a scatter factor measured at 207 MPa is exchangeable with those measured at",
-            "241 MPa. The theorem itself requires no test.",
+            "with the proved probability, for any rank in either condition. The level of 95 % is",
+            "nominal, because the counts for the individual casts share the factors at 241 MPa and",
+            "are not independent. The comparison examines whether a scatter factor measured at 207",
+            "MPa is exchangeable with those measured at 241 MPa. The proposition itself is proved.",
         ),
         "### Pressurised tubes (T4)",
         text(
@@ -126,17 +133,21 @@ def section(paper: Context) -> list:
             "\\/ N_0$, with the number of cycles to failure $N$ with and $N_0$ without a hold.",
             f"According to {n.name('between')} the ratio of this damage for two casts lies",
             "between the inverse ratios of their lives and of their ductilities. All",
-            f"{len(tests['holds'])} comparisons agree within the scatter (@fig:holds). The",
-            "intervals are wide. The most informative case is cast 807, which has the shortest",
-            f"lives in the creep tests, {sig(1 / hold['ratio of lives'], 2)} times shorter than",
-            "those of cast 796. If life governed the damage of the hold, it would have the",
-            "higher damage. The opposite is measured: for holds of 60 minutes cast 796 has",
-            f"{sig(hold['damage ratio'], 2)} times the damage of cast 807 (95 % interval from",
-            f"{sig(hold['from'], 2)}), as expected if the ductility governs. The ratio of the",
-            f"ductilities is {sig(hold['ratio of ductilities'], 2)}. The central value is thus",
-            "outside the limits of the model and agrees with them only within the scatter.",
-            "Strain cycles are moreover not a steady load, as the model assumes, and include",
-            "fatigue damage.",
+            f"{len(tests['holds'])} comparisons agree at the 95 % level if the scatter of the",
+            "fatigue tests and of the creep tests is included (@fig:holds). The agreement is",
+            f"weak: the intervals are wide, only {inside} of the {len(tests['holds'])} measured",
+            "ratios lie between the two limits themselves, and the comparisons are not",
+            "independent, since all refer to cast 796. The most informative case is cast 807,",
+            "which has the shortest lives in the creep tests, shorter than those of cast 796 by",
+            f"a factor of {sig(1 / hold['ratio of lives'], 2)}. If life governed the damage of",
+            "the hold, it would have the higher damage. The opposite is measured: for holds of",
+            f"60 minutes cast 796 has {sig(hold['damage ratio'], 2)} times the damage of cast",
+            f"807 (95 % interval from {sig(hold['from'], 2)}), as expected if the ductility",
+            f"governs. The ratio of the ductilities is {sig(hold['ratio of ductilities'], 2)}.",
+            "The whole interval is thus above the limits of the model, and the two agree only",
+            "because the scatter of the creep tests extends the upper limit to",
+            f"{sig(hold['limits with scatter'][1], 2)}. Strain cycles are moreover not a steady",
+            "load, as the model assumes, and include fatigue damage.",
         ),
         tb.figure(
             figures.holds(f),

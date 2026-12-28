@@ -25,6 +25,52 @@ LOADS = {
 }
 
 
+def gaps(n):
+    rows = [
+        (
+            "Scatter of the damage in a component",
+            "Monte Carlo analysis or surrogate model [@bradfordholt2013; @zentuti2020; "
+            "@chavoshi2023; @wang2023]",
+            "Analytical relation to the scatter of creep tests",
+            f"{n.name('between')}, {n.name('variance')} and {n.name('power')}",
+        ),
+        (
+            "Stress relaxation",
+            "Stress that depends on time, with numerical sensitivity analysis [@fu2024; @fu2026]",
+            "Influence of life and of ductility as a function of the relaxation",
+            f"{n.name('weights')} and {n.name('heldbar')}",
+        ),
+        (
+            "Creep rate and rupture life",
+            "Treated as independent for lack of paired data [@nicolas2021margin]; regression with "
+            "errors in both [@evans2024]",
+            "Common origin of the scatter of both, and its effect on a component",
+            f"{n.name('strength')} to {n.name('scatter')}",
+        ),
+        (
+            "Creep rate and ductility",
+            "Measured rank correlation [@zentuti2018]; inconsistent reporting of correlations "
+            "[@tuck2021]",
+            "Highest failure probability for an unknown dependence",
+            f"{n.name('anylink')} to {n.name('normal')}",
+        ),
+        (
+            "Untested casts",
+            "Fitted distributions [@nicolas2021; @chakraborty2021; @hossain2021]",
+            "Probability statement without an assumed distribution",
+            f"{n.name('next')} to {n.name('untested')}",
+        ),
+    ]
+    return _table(
+        rows,
+        ("Subject", "Recent work", "Open question", "Present work"),
+        "Open questions in the literature consulted and the results of the present work that "
+        "address them. Of the sources in this table, [@chavoshi2023; @fu2024; @fu2026; @tuck2021] "
+        "were available only as abstracts.",
+        "tbl:gaps",
+    )
+
+
 def components(f: Facts):
     rows = []
     for name, words in NAMES.items():
@@ -82,7 +128,7 @@ def scatter(f: Facts):
         "Standard deviation of the logarithm of the damage after 1000 hours for the "
         f"{f.results['casts']['number']} casts. The last three columns are the results for damage "
         "proportional to a power of time, with the weight of life at 1000 hours, for one strength "
-        "of each cast, and the upper limit for a decreasing mean damage rate.",
+        "of each cast, and the upper limit for a mean damage rate that does not increase.",
         "tbl:scatter",
     )
 
@@ -111,8 +157,9 @@ def failures(f: Facts):
             "Calculated failures (%)",
             "Bound (%)",
         ),
-        "Failure probability after 1000 hours for a lognormal distribution of the strength, from "
-        "100 000 drawn casts, and the bound from the two limits of strength.",
+        "Failure probability after 1000 hours for a lognormal distribution of the strength: share "
+        "of 100 000 drawn casts that fail, and the bound from the two limits of strength, "
+        "calculated from the distribution function.",
         "tbl:failures",
     )
 
@@ -202,8 +249,8 @@ def comparisons(f: Facts):
     return _table(
         rows,
         ("Test", "Quantity", "Prediction", "Measured", "Agreement"),
-        "Comparison of the model with tests on Type 304 steel at 593 °C. All criteria are at the "
-        "95 % level.",
+        "Comparison of the model with tests on Type 304 steel at 593 °C. The criteria of T2, T3, "
+        "T5 and T6 have a nominal level of 95 %. No level was fixed for T4.",
         "tbl:comparisons",
     )
 
@@ -212,20 +259,22 @@ def use(n, f: Facts):
     rows = [
         (
             "Life and ductility of each cast from the same tests, steady loads",
-            "One analysis with the reference material, multiplied by the highest scatter factor of "
-            f"$m$ casts ({n.name('untested')})",
-            "Exceeded with a probability of at most $1 \\/ (m + 1)$ for one further cast, in any "
-            "number of components",
+            "One analysis of each component with the reference material, multiplied by the highest "
+            f"scatter factor of $m$ casts ({n.name('untested')})",
+            "Exceeded with a probability of at most $1 \\/ (m + 1)$ for one further cast that is "
+            "exchangeable with the tested ones, in any number of components",
         ),
         (
             "Creep laws of different form, varying loads",
-            f"Trial solution for the band that contains the tested casts ({n.name('component')})",
-            "The same probability. No creep law is assumed within the band",
+            "Trial solution for the band whose width is the highest score of the tested casts, "
+            f"from bands of all widths fixed before the tests ({n.name('component')})",
+            "The same probability, also only for an exchangeable cast. No creep law is assumed "
+            "within the band",
         ),
         (
             "Creep rate and ductility from different casts",
             f"Sum of two exceedance probabilities ({n.name('anylink')} and {n.name('unpaired')})",
-            "Holds for every dependence and is attained by one",
+            "Holds for every dependence",
         ),
         (
             "Probabilities below $1 \\/ (m + 1)$",

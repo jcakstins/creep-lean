@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -24,6 +25,7 @@ from part9.population import (
     least_scatter,
     scatter,
     share_above,
+    share_beyond,
     share_that_fails,
 )
 
@@ -115,12 +117,17 @@ def drawn_casts(points: dict[str, PointDamage], bars: np.ndarray, strength: dict
     values = values[values**-steel.RATE_EXPONENT <= FASTEST][:STRENGTHS]
     if len(values) < STRENGTHS:
         raise AssertionError("too few casts were drawn")
+    found = {
+        name: failures(point, TIME, values, steel.LIFE_EXPONENT, steel.RATE_EXPONENT)
+        for name, point in points.items()
+    }
+    for row in found.values():
+        row["bound"] = share_beyond(row["low"], row["high"], middle, size)
+    weakest = FASTEST ** (-1 / steel.RATE_EXPONENT)
     return {
         "untested cast": share_above({n: (p, TIME) for n, p in points.items()}, TESTED, casts),
-        "failures": {
-            name: failures(point, TIME, values, steel.LIFE_EXPONENT, steel.RATE_EXPONENT)
-            for name, point in points.items()
-        },
+        "failures": found,
+        "excluded as too fast": share_beyond(weakest, math.inf, middle, size),
     }
 
 

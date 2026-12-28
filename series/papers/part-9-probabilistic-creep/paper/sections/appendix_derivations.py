@@ -41,11 +41,11 @@ def section(paper: Context) -> list:
         ),
         text(
             "where $V_*$ is the value at $kappa_*$ and the factor $V_k + V_y - 2 C$ is the",
-            "variance of $ln k - ln y$, which is not negative.",
+            "variance of $ln k - ln y$, which is positive unless $ln k - ln y$ is constant.",
         ),
         "### Rank correlation of the least favourable dependence",
         text(
-            f"This derivation refers to {n.name('correlation')}. The rank $U$ of the creep strain",
+            f"This derivation refers to {n.name('correlation')}. The rank $U$ of the creep factor",
             "and the rank $V$ of the ductility are uniformly distributed on $[0, 1]$, with mean",
             "$1\\/2$ and variance $1\\/12$, so that the correlation is $12 thin E(U V) - 3$. For",
             "the shift $V = U + p^*$ if $U < 1 - p^*$ and $V = U + p^* - 1$ otherwise,",

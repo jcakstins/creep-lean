@@ -17,7 +17,8 @@ damages of two casts differ by a factor between the inverse ratio of their lives
 of their ductilities.
 
 `d ln D = -κ d ln k - (1 - κ) d ln y`, where the *weight of life* `κ` is the damage rate over the mean
-damage rate so far. `κ = 1` at constant stress and falls as the stress relaxes.
+damage rate so far. `κ = 1` at a constant damage rate and `κ < 1` where the damage rate is below its
+mean so far, as in relaxation.
 
 **Evidence.** Proved in Lean (G3, G4).
 
@@ -34,25 +35,28 @@ constant strain.
 
 If the casts differ in one strength `S`, with `k = S^m` and `y = S^(m - n)` for the stress exponents `m`
 of the life and `n` of the creep rate, the standard deviation of `ln D` is `|n (1 - κ) - m|` times that
-of `ln S`. It is zero at `κ = 1 - m / n`. In a bar held at constant strain the sensitivity to strength
-tends to `m / (n - 1)`, against `-m` in a creep test.
+of `ln S` for damage proportional to `t^κ`. It is zero at `κ = 1 - m / n`. In a bar held at constant
+strain the sensitivity to strength tends to `m / (n - 1)` for `0 < m < n - 1`, against `-m` in a creep
+test.
 
 **Evidence.** Proved in Lean (H1 to H7). Measured: the ratio of the scatter of life to that of creep
 rate is that of the exponents, but the ductility scatters more than the model predicts.
 
 ### 4. Untested casts without an assumed distribution
 
-If `m` tested casts and one untested cast are exchangeable, the damage in any number of components made
-of the untested cast exceeds the reference damage times the highest `max(1/k, 1/y)` of the tested casts
-with a probability of at most `1 / (m + 1)`.
+If `m` tested casts and one untested cast are exchangeable, and the mean damage rate at the positions
+considered does not increase with time, the damage in any number of components made of the untested cast
+exceeds the reference damage times the highest `max(1/k, 1/y)` of the tested casts with a probability of
+at most `1 / (m + 1)`.
 
 **Evidence.** Proved in Lean (A1 to A3, B1, B2, G6), and for varying loads with a trial solution
-(C1 to C5).
+(C1 to C5) if the elastic constants do not vary with time.
 
 ### 5. Unknown dependence of creep rate and ductility
 
 The highest failure probability over all dependences follows from one solution and is attained. A
-measured rank correlation does not exclude it.
+measured rank correlation `r` does not exclude it if `r ≤ 1 - 6 p (1 - p)`, with `p` the highest failure
+probability. This condition is met at low failure probabilities.
 
 **Evidence.** Proved in Lean (E1, D1 to D3, F1, F2).
 
@@ -69,7 +73,8 @@ other casts.
 
 - The two ratios of a cast are assumed to be the same at every stress. The tests support this between
   69 and 241 MPa for the creep rate and between 207 and 241 MPa for the ductility.
-- Loads and temperature are steady, except for the bounds from a trial solution.
+- Loads and temperature are steady, except for the bounds from a trial solution, which require elastic
+  constants that do not vary with time.
 - The mean damage rate at the position must not increase with time.
 - With about 20 casts the bounds support a probability of 5 %, not lower ones.
 - Damage is ductility exhaustion and does not affect the deformation. The material does not yield.

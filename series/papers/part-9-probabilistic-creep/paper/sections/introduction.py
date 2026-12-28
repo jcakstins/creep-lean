@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from paperkit import Context, sig, steps, text
 
+import tables
 from facts import facts
 
 
@@ -38,27 +39,49 @@ def section(paper: Context) -> list:
             "Carlo analysis [@holtbradford2012; @bradfordholt2013; @bradford2014; @zentuti2017;",
             "@zentuti2020]. A creep law is chosen, a distribution is fitted to each parameter, a",
             "correlation between the parameters is assumed, and the assessment is repeated many",
-            "times, directly or with a surrogate model [@chavoshi2023]. Two reviews summarise the",
-            "practice [@chavoshi2021; @tuck2021]. The correlation has a strong effect. Bradford",
-            "and Holt [@bradfordholt2013] assumed a coefficient between $-0.80$ and $-0.73$ for",
-            "creep rate and rupture strength, and predicted approximately 7 times as many",
-            "failures without it. Zentuti et al. [@zentuti2018] determined the rank",
-            "correlation between average creep rate and ductility of Type 316H steel in 25 sets of",
-            "tests, each at one temperature and stress. Its mean is 0.55 and its standard",
-            "deviation 0.17. In their example an assumed correlation of 0.8 reduced the failure",
-            "probability from 9.6 % to 1.4 %.",
+            "times. Chavoshi and Tagarielli reviewed the practice in the nuclear sector",
+            "[@chavoshi2021] and replaced the repeated assessment according to R5 by machine",
+            "learning models that were trained on Monte Carlo analyses [@chavoshi2023]. Wang et",
+            "al. combined a direct cyclic analysis with a neural network for the creep–fatigue",
+            "failure of pressurised components [@wang2023]. In their examples the coefficient",
+            "and the exponent of the creep law have normal distributions with a coefficient of",
+            "variation of 0.1, and no correlation between them is stated [@wang2023thesis].",
+        ),
+        text(
+            "Two recent studies include the change of the stress with time. Fu et al. considered",
+            "a representative stress that depends on time in the creep reliability of components",
+            "[@fu2024], and stress relaxation that depends on the number of cycles in the",
+            "creep–fatigue reliability of nuclear components [@fu2026]. The influence of the",
+            "material parameters was determined by numerical sensitivity analysis. In the",
+            "assessment of an AGR tubeplate by Zentuti et al. [@zentuti2020] the ductility had",
+            "the largest influence of 13 random inputs on the creep damage, followed by the",
+            "creep rate.",
+        ),
+        text(
+            "The correlation between the parameters has a strong effect. Bradford and Holt",
+            "[@bradfordholt2013] assumed a coefficient between $-0.80$ and $-0.73$ for creep",
+            "rate and rupture strength, and predicted approximately 7 times as many failures",
+            "without it. Zentuti et al. [@zentuti2018] determined the rank correlation between",
+            "average creep rate and ductility of Type 316H steel in 25 sets of tests, each at",
+            "one temperature and stress. Its mean is 0.55 and its standard deviation 0.17. In",
+            "their example an assumed correlation of 0.8 reduced the failure probability from",
+            "9.6 % to 1.4 %. Tuck et al. [@tuck2021] reviewed probabilistic assessments",
+            "according to Volume 2/3 of R5 and found that they are not reported consistently, in",
+            "particular with respect to correlations.",
         ),
         text(
             "Nicolas et al. assessed the design rules of the ASME Code with a Monte Carlo",
             "analysis of the steady-state stress and a fitted distribution of the rupture life",
             "[@nicolas2021; @nicolas2021margin]. Creep rate and rupture life were treated as",
             "independent. The authors describe this as a significant defect, because a",
-            "correlation between the minimum creep rate and the creep strength is almost certain.",
-            "They state that the data often do not identify the cast in both measurements",
-            "[@nicolas2021margin], and that simplified methods without extensive sampling are",
-            "required before statistical approaches become practical [@nicolas2021]. Other recent",
-            "probabilistic models describe the scatter of test specimens [@chakraborty2021;",
-            "@hossain2021].",
+            "correlation between the minimum creep rate and the creep strength is almost",
+            "certain. They state that the data often do not identify the cast in both",
+            "measurements [@nicolas2021margin], and that simplified methods without extensive",
+            "sampling are required before statistical approaches become practical",
+            "[@nicolas2021]. Evans [@evans2024] showed that errors of measurement in both",
+            "quantities distort the relation between rupture life and minimum creep rate that is",
+            "obtained by linear regression. Other recent probabilistic models describe the",
+            "scatter of test specimens [@chakraborty2021; @hossain2021].",
         ),
         text(
             "Attempts to explain the differences between casts, rather than to describe them",
@@ -76,11 +99,30 @@ def section(paper: Context) -> list:
             "The best possible bounds on the distribution of a sum of two random variables with",
             "unknown dependence are known [@makarov1982; @rueschendorf1982; @frank1987], as are",
             "distribution-free statements on the next observation [@vovk2022] and on a share of",
-            "the population [@wilks1941]. No published source was identified that relates the",
-            "scatter of creep tests between casts analytically to the scatter of the creep",
-            "damage in a component, or that states which part of a probabilistic creep",
-            "assessment remains valid without an assumed distribution and an assumed correlation.",
+            "the population [@wilks1941].",
         ),
+        "### Research gap",
+        text(
+            "In the component assessments cited, the scatter is propagated by repeated analysis",
+            "or by a surrogate model. The result is a failure probability for the assumed",
+            "distributions and the assumed correlation. It does not show why the scatter of the",
+            "damage differs from that of the creep tests, how the difference depends on the",
+            "stress relaxation, or what remains valid if the distributions or the correlation",
+            "are not known. Two gaps in the literature follow.",
+        ),
+        steps(
+            "*Analytical relation.* No published source was identified that relates the scatter of "
+            "creep tests between casts analytically to the scatter of the creep damage in a "
+            "component.",
+            "*Validity without assumed distributions.* No published source was identified that "
+            "states which part of a probabilistic creep assessment remains valid without an "
+            "assumed distribution and an assumed correlation.",
+        ),
+        text(
+            "The present work addresses both. @tbl:gaps lists the open questions, the recent work",
+            "on each and the results that answer it for the model of @sec:model.",
+        ),
+        tables.gaps(n),
         "### Objectives and contributions",
         text(
             "The objective of the present work is an analytical model for the variability of",
@@ -98,24 +140,30 @@ def section(paper: Context) -> list:
             "by a factor between the inverse ratio of their lives and the inverse ratio of "
             f"their ductilities ({n.name('between')}). A single number, the damage rate divided "
             "by the mean damage rate, determines the weights of the two "
-            f"({n.name('weights')}). The variance of the damage follows from those of the tests "
-            f"({n.name('variance')} and {n.name('power')}).",
+            f"({n.name('weights')}). The variance of the logarithm of the damage is bounded by the "
+            f"variances of the tests ({n.name('variance')}). If the damage follows a power of time "
+            f"it is given by these variances and their covariance ({n.name('power')}).",
             "*Origin of the scatter.* If each cast has a single strength, the model predicts "
-            "the ratios between the scatter of life, creep rate and ductility, the cast with "
-            "the highest damage in a component, and a loading for which all casts have the same "
-            f"damage ({n.name('testscatter')} to {n.name('scatter')}). For a bar held at "
-            "constant strain the damage and its sensitivity to strength are given in closed "
-            f"form ({n.name('heldbar')}). The failure probability is bounded by the share of "
-            f"casts outside two limits of strength ({n.name('failure')}).",
-            "*Untested casts without an assumed distribution.* The damage of all components made "
-            "of an untested cast is bounded, with a stated probability, by the scatter of the "
-            f"tested casts ({n.name('untested')}). With the bounds of [@cakstins2026g] this "
-            "extends to variable loads and to creep laws that are not multiples of one another "
-            f"({n.name('component')}).",
+            "the ratios between the scatter of life, creep rate and ductility, whether a slightly "
+            "stronger cast has the higher damage in a component, and a power of time for which "
+            "all casts have the same damage "
+            f"({n.name('testscatter')} to {n.name('scatter')}). For a bar held at constant strain "
+            "the stress and the final sensitivity of the damage to strength are given in closed "
+            f"form ({n.name('heldbar')}). If the mean damage rate does not increase and a higher "
+            "strength raises the life and lowers the ductility of a cast, the failure "
+            "probability is bounded by the share of casts at or beyond two limits of strength "
+            f"({n.name('failure')}).",
+            "*Untested casts without an assumed distribution.* If the mean damage rate does not "
+            "increase, the damage of all components made of an untested cast is bounded, with a "
+            "stated probability, by the scatter of the tested casts, provided that the untested "
+            f"cast is exchangeable with them ({n.name('untested')}). With the bounds of "
+            "[@cakstins2026g] this extends to variable loads and to creep laws that are not "
+            f"multiples of one another ({n.name('component')}).",
             "*Unknown dependence.* The highest failure probability for any dependence between "
             "creep rate and ductility is obtained from one solution "
-            f"({n.name('anylink')}). The conditions under which it is conservative to neglect a "
-            f"positive correlation are given ({n.name('correlation')} and {n.name('normal')}).",
+            f"({n.name('anylink')}). The range of measured correlations that do not exclude it is "
+            f"given ({n.name('correlation')}), and for lognormal variables the condition under "
+            f"which it is conservative to neglect a positive correlation ({n.name('normal')}).",
             "*Comparison with tests.* The model is compared with six groups of published tests "
             "on Type 304 steel at 593 °C, against criteria that were fixed beforehand "
             "(@sec:comparison). One of the six comparisons fails.",
