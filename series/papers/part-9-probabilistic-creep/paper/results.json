@@ -383,13 +383,63 @@
     "plate with a hole": 8.634142041863413e-05,
     "held bar": 4.3488668173830014e-05
   },
+  "casts": {
+    "number": 18,
+    "deviation of life": 1.0662611095821148,
+    "deviation of ductility": 0.45098188884325274,
+    "correlation": -0.5540305202303035,
+    "correlation of speed and ductility": 0.7611477316255177,
+    "rank correlation of speed and ductility": 0.7543859649122806,
+    "highest scatter factor": 2.6614466060736253,
+    "least scatter": {
+      "weight of life": 0.2508099301499466,
+      "deviation": 0.2924971778460175
+    }
+  },
   "bars": {
     "number": 83,
     "deviation of life": 1.109258559370257,
     "deviation of ductility": 0.6198717779533806,
-    "correlation": -0.41092140742255745
+    "correlation": -0.41092140742255745,
+    "correlation of speed and ductility": 0.7285836809327694,
+    "rank correlation of speed and ductility": 0.7408126536659894,
+    "highest scatter factor": 4.343667162731967,
+    "least scatter": {
+      "weight of life": 0.30589590672839423,
+      "deviation": 0.4245853903477653
+    }
   },
-  "scatter": {
+  "scatter of casts": {
+    "constant stress": {
+      "weight of life": 1.0000000000000058,
+      "deviation": 1.066261109582115,
+      "from the weights": 1.0662611095821224,
+      "without the link": 1.0662611095821148,
+      "limit": 1.1577121481058712
+    },
+    "tube wall": {
+      "weight of life": 0.49740295180307825,
+      "deviation": 0.42515045199913176,
+      "from the weights": 0.4466047247150537,
+      "without the link": 0.5548092134947283,
+      "limit": 1.1577121481058712
+    },
+    "plate with a hole": {
+      "weight of life": 0.5687401742431352,
+      "deviation": 0.4591522664889519,
+      "from the weights": 0.5242989199406065,
+      "without the link": 0.5820637639983083,
+      "limit": 1.1577121481058712
+    },
+    "held bar": {
+      "weight of life": 0.21393558686995395,
+      "deviation": 0.2988951491479177,
+      "from the weights": 0.29681899996863165,
+      "without the link": 0.42801868950680144,
+      "limit": 1.1577121481058712
+    }
+  },
+  "scatter of bars": {
     "constant stress": {
       "weight of life": 1.0000000000000058,
       "deviation": 1.1092585593702569,

@@ -8,7 +8,14 @@ import pytest
 
 from part9 import steel
 from part9.component import PointDamage
-from part9.population import drawn, failures, scatter, share_above, share_that_fails
+from part9.population import (
+    drawn,
+    failures,
+    least_scatter,
+    scatter,
+    share_above,
+    share_that_fails,
+)
 
 
 def test_the_tables_hold_the_tests_that_the_plan_names():
@@ -95,6 +102,23 @@ def test_scatter_of_a_power_of_time():
     for name in ("deviation", "from the weights", "without the link"):
         assert found[name] == pytest.approx(math.sqrt(13 / 64), rel=1e-4), name
     assert found["limit"] == pytest.approx(math.sqrt(5 / 4))
+
+
+def test_least_scatter_against_a_search():
+    """The logarithms (0, 1), (1, 0) and (2, 2) have the variances 2/3 and the covariance 1/3, so
+    the least scatter is at the weight 1/2. Other casts are compared with all weights on a grid."""
+    by_hand = least_scatter(np.exp([[0, 1], [1, 0], [2, 2]]))
+    assert by_hand["weight of life"] == pytest.approx(1 / 2)
+    assert by_hand["deviation"] == pytest.approx(math.sqrt(1 / 2))
+    casts = drawn(
+        50, np.zeros(2), np.array([[1, -0.4], [-0.4, 0.3]]), math.inf, np.random.default_rng(4)
+    )
+    found = least_scatter(casts)
+    weights = np.linspace(-1, 2, 3001)
+    deviations = [np.std(w * np.log(casts[:, 0]) + (1 - w) * np.log(casts[:, 1])) for w in weights]
+    assert found["weight of life"] == pytest.approx(weights[np.argmin(deviations)], abs=1e-3)
+    # the grid misses the least weight by up to 0.0005, which adds less than 1e-5 to the deviation
+    assert min(deviations) - 1e-5 < found["deviation"] <= min(deviations)
 
 
 def test_drawn_casts_have_the_asked_deviations_and_the_allowed_share():

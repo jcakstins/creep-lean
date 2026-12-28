@@ -125,14 +125,21 @@ def repeats(quantity: str) -> Repeats:
     return Repeats.of(map(QUANTITIES[quantity], cell) for cell in cells(bars()).values())
 
 
+def cast_factors() -> tuple[np.ndarray, np.ndarray]:
+    """The life ratio and the creep rate ratio of each cast, from all its tests. The cast 807 has a
+    misprint in one of the factors, so it is left out."""
+    rows = [row for row in table("laws") if row["cast"] != "807"]
+    life, rate = (np.array([float(row[key]) for row in rows]) for key in ("life", "rate"))
+    return life, rate
+
+
 def one_strength() -> dict:
     """V1: the scatter of the life over that of the creep rate between the casts, and the ratio of
-    the exponents. The cast 807 has a misprint in one of the factors, so it is left out."""
-    rows = [row for row in table("laws") if row["cast"] != "807"]
-    life, rate = (np.log([float(row[key]) for row in rows]) for key in ("life", "rate"))
+    the exponents."""
+    life, rate = np.log(cast_factors())
     strength = {"life": life / LIFE_EXPONENT, "rate": -rate / RATE_EXPONENT}
     return {
-        "casts": len(rows),
+        "casts": len(life),
         "deviation of life": float(np.std(life, ddof=1)),
         "deviation of rate": float(np.std(rate, ddof=1)),
         "deviation of ductility": float(np.std(life + rate, ddof=1)),

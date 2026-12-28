@@ -144,6 +144,13 @@ step(
 )
 step("with one strength: slope n (1 - kappa) - m", is_zero(total - (n * (1 - K) - m)))
 step("it is zero at kappa = 1 - m/n", is_zero(sp.solve(n * (1 - K) - m, K)[0] - (1 - m / n)))
+V1, V2, C = sp.symbols("V_1 V_2 C", real=True)
+quadratic = K**2 * V1 + (1 - K) ** 2 * V2 + 2 * K * (1 - K) * C
+least = (V2 - C) / (V1 + V2 - 2 * C)
+step(
+    "the least variance is at kappa = (V2 - C) / (V1 + V2 - 2 C)",
+    is_zero(quadratic - quadratic.subs(K, least) - (V1 + V2 - 2 * C) * (K - least) ** 2),
+)
 
 # 12. The example of two bars: the damage rate (1 + exp(-2t/3)) / 20 of the first bar.
 bar = (1 + sp.exp(-2 * t / 3)) / 20

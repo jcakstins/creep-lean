@@ -13,11 +13,19 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
+from scipy import stats
 
 from part9 import steel
 from part9.cases import CASES, START, Case, plate
 from part9.component import PointDamage
-from part9.population import drawn, failures, scatter, share_above, share_that_fails
+from part9.population import (
+    drawn,
+    failures,
+    least_scatter,
+    scatter,
+    share_above,
+    share_that_fails,
+)
 
 TARGET = Path(__file__).resolve().parent / "results.json"
 TIME = 1000.0
@@ -115,6 +123,23 @@ def drawn_casts(points: dict[str, PointDamage], bars: np.ndarray, strength: dict
     }
 
 
+def described(casts: np.ndarray) -> dict:
+    """The scatter of the ratios, how the speed of creep goes with the ductility, and the scatter
+    factors."""
+    life, ductility = np.log(casts).T
+    speed = ductility - life
+    return {
+        "number": len(casts),
+        "deviation of life": float(np.std(life)),
+        "deviation of ductility": float(np.std(ductility)),
+        "correlation": float(np.corrcoef(life, ductility)[0, 1]),
+        "correlation of speed and ductility": float(np.corrcoef(speed, ductility)[0, 1]),
+        "rank correlation of speed and ductility": float(stats.spearmanr(speed, ductility)[0]),
+        "highest scatter factor": float(np.max(1 / casts)),
+        "least scatter": least_scatter(casts),
+    }
+
+
 def tests() -> dict:
     """The comparison with tests, in the order of `comparison-plan.md`."""
     conditions = ("received", "reannealed")
@@ -131,19 +156,18 @@ def tests() -> dict:
 
 
 def study() -> dict:
+    life, rate = steel.cast_factors()
+    casts = np.column_stack([life, life * rate])
     bars = np.array([[bar.life_ratio, bar.ductility_ratio] for bar in steel.bars()])
     points, found = analyses(bars)
     against = tests()
     return {
         "time": TIME,
         **found,
-        "bars": {
-            "number": len(bars),
-            "deviation of life": float(np.std(np.log(bars[:, 0]))),
-            "deviation of ductility": float(np.std(np.log(bars[:, 1]))),
-            "correlation": float(np.corrcoef(np.log(bars).T)[0, 1]),
-        },
-        "scatter": {name: scatter(point, TIME, bars) for name, point in points.items()},
+        "casts": described(casts),
+        "bars": described(bars),
+        "scatter of casts": {name: scatter(point, TIME, casts) for name, point in points.items()},
+        "scatter of bars": {name: scatter(point, TIME, bars) for name, point in points.items()},
         "links": {
             name: [{"time": time, **share_that_fails(point, time, bars)} for time in LATER]
             for name, point in points.items()

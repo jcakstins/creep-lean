@@ -47,6 +47,16 @@ def scatter(point: PointDamage, time: float, casts: np.ndarray) -> dict[str, flo
     }
 
 
+def least_scatter(casts: np.ndarray) -> dict[str, float]:
+    """The weight of the life for which these casts have the least scatter of the damage, and that
+    scatter, for a power of time (`power_variance`)."""
+    logs = np.log(casts)
+    (life, both), (_, ductility) = np.cov(logs.T, bias=True)
+    weight = (ductility - both) / (life + ductility - 2 * both)
+    mixed = logs @ np.array([weight, 1 - weight])
+    return {"weight of life": float(weight), "deviation": float(np.std(mixed))}
+
+
 def share_above(points: dict[str, tuple[PointDamage, float]], tested: int, casts: np.ndarray):
     """How often an untested cast has more damage in a component than the highest scatter factor of
     the tested casts allows (`untested_cast`). The casts are taken in groups of `tested + 1`, with
