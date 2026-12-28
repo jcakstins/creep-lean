@@ -111,29 +111,6 @@ Lean: K6. Source: for the first dwell, the numerical study (`transient` in `resu
 
 ## Other claims
 
-### `abstract`
-
-> In a dwell with elastic follow-up, while all slices of the section share one strain and are in tension, and none yields or has a negative creep rate, the creep strain of a slice exceeds the mean creep strain, weighted by area and modulus, by at most the elastic strain of the slice at the start of the dwell. If slice and bulk start a strain-controlled dwell in tension, with Norton creep of a common exponent above one, the creep strain of the slice is at least that of the bulk for every dwell length if and only if its creep rate and its elastic strain at the start are both at least those of the bulk, and at most that of the bulk for every dwell length if and only if neither exceeds that of the bulk. For the same creep law, perfect plasticity and cycles under strain control with dwells of one length, the first not in compression, the start-of-dwell stress of a slice tends to the lower of its yield stress and its elastic stress range less its yield stress, or to zero if this difference is negative.
-
-Lean: F5, H5a, K3c.
-
-| Condition | Its words in the claim | In Lean |
-|---|---|---|
-| no negative creep rate in tension | "none yields or has a negative creep rate" | `∀ (i : ι) (s : ℝ), 0 ≤ s → 0 ≤ f i s` |
-| every slice in tension | "all slices of the section share one strain and are in tension" | `∀ (i : ι), ∀ t ∈ Set.Icc 0 T, 0 ≤ σ i t` |
-| elastic follow-up from a structure in series | "elastic follow-up" | `Part5.IsFollowUpBars E φ f Zs m T ε σ c`, `Part5.IsFollowUpBars` |
-| slices that share one strain | "share one strain" | `Part5.IsFollowUpBars E φ f Zs m T ε σ c`, `Part5.IsFollowUpBars` |
-| no yield in the dwell | "none yields" | `Part5.IsFollowUpBars E φ f Zs m T ε σ c`, `Part5.IsFollowUpBars` |
-| creep exponent above one | "exponent above one" | `1 < n` |
-| slice and bulk start in tension | "in tension" | `0 < σ0L`, `0 < σ0B` |
-| strain control | "strain control" | `Part1.IsDwell`, `Part5.nortonFrom` |
-| Norton creep | "Norton creep" | `Part1.norton`, `Part5.nortonFrom` |
-| one creep exponent for slice and bulk | "common exponent" | `Part1.norton` |
-| first dwell not in compression | "the first not in compression" | `0 ≤ s 0` |
-| dwells of one length | "dwells of one length" | `∀ (k : ℕ), s (k + 1) = Part5.nextStart σy R (s k) (s k - Part5.nortonFrom E A n (s k) T)` |
-| yield stress at least half the elastic stress range | None: only the second half of K3c has it, that the stress does not increase from the second dwell on, and the abstract leaves that half out | `R ≤ 2 * σy` |
-| perfect plasticity | "perfect plasticity" | `Part5.nextStart` |
-
 ### `slice-factor`
 
 > In a dwell with elastic follow-up in which the slices share one strain and no slice yields, a slice with a positive creep rate has a follow-up factor of its own while its stress decreases. If the mean creep rate of the section is not negative, this factor is between one and the factor $Z$ of the section for a slice whose creep rate is at least the mean, and at least $Z$ for a slice that creeps more slowly. The stress of a slice with a creep rate below $(1 - 1 \/ Z)$ times the mean increases.

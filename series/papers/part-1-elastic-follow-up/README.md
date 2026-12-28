@@ -107,6 +107,9 @@ is conservative, with or without a primary load, if $n_1 \le 1 + m_1 / n$. For a
 without a primary load it is conservative for $n > 1$ if and only if this condition holds.
 <!-- end of claim -->
 
+The R5 form is $\max(C\dot\varepsilon_c^{n_1}\sigma^{-m_1}, \min(\varepsilon_L, C_2\sigma^{-m_2}))$ with $C_2 > 0$ and
+$m_2 \ge 0$, as quoted from R5 in public notes.
+
 <!-- claim: in-proportion -->
 For a creep law without strain hardening, and without a primary load, the damage of a dwell increases at most
 in proportion to the follow-up factor.
@@ -126,8 +129,8 @@ follow-up factor can be non-conservative.
 
 For the public creep law of Type 316H steel this effect was below 1 % in the cases computed.
 
-**Evidence.** Proved in Lean, with a counterexample for the combination in the last sentence. The magnitude of
-the effect is computed.
+**Evidence.** Proved in Lean, with a counterexample for a primary load, strain hardening and a rate-dependent
+ductility in combination. The magnitude of the effect for Type 316H steel is computed.
 
 ## Limitations
 

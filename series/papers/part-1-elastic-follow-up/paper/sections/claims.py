@@ -493,7 +493,7 @@ def _follow_up(paper: Context) -> list:
             "solution without creep bounds the creep energy dissipation in that state. The",
             "following two statements for a single point, which hold during any dwell including",
             "the transient, were not found in the sources consulted. Both follow directly from",
-            "the ordering of two dwells (Appendix A).",
+            "the ordering of two dwells, the second together with @eq:e1 (Appendix A).",
         ),
         n.statement(
             "direction",

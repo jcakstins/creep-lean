@@ -74,7 +74,7 @@ Three regimes of ductility against strain rate are distinguished in [@hales1994]
 
 $$ epsilon_f = C dot(epsilon)_c^(n_1) sigma^(-m_1) $$ {#eq:smde}
 
-Two bounded forms are used: @eq:smde with a constant lower shelf $epsilon_L$ and a constant upper shelf $epsilon_U$, and the form quoted from R5 in public notes, $max(C dot(epsilon)_c^(n_1) sigma^(-m_1), min(epsilon_L, C_2 sigma^(-m_2)))$ with $C_2 > 0$ [@bradford31], which is referred to below as the R5 form. If the stress components relax in proportion, a multiaxial ductility factor is a constant multiple and forms part of $C$. A mean stress that does not relax is treated in @sec:constraint.
+Two bounded forms are used: @eq:smde with a constant lower shelf $epsilon_L$ and a constant upper shelf $epsilon_U$, and the form quoted from R5 in public notes, $max(C dot(epsilon)_c^(n_1) sigma^(-m_1), min(epsilon_L, C_2 sigma^(-m_2)))$ with $C_2 > 0$ and $m_2 >= 0$ [@bradford31], which is referred to below as the R5 form. If the stress components relax in proportion, a multiaxial ductility factor is a constant multiple and forms part of $C$. A mean stress that does not relax is treated in @sec:constraint.
 
 Without a primary load and for a constant $Z$, the change of variable $dif sigma = -(E\/Z) f dif t$ transforms the damage into an integral over stress,
 
@@ -212,7 +212,7 @@ Three limitations apply. First, the held part $sigma_h$ is an input, which is ze
 
 ### Effect of the elastic follow-up factor {#sec:z}
 
-According to published guidance, a larger follow-up factor increases the creep damage, and neglect of relaxation is conservative [@ainsworth2006]. For a complete structure above shakedown, it was proved in [@ainsworth1977] that the cyclic stationary state does not depend on the initial residual stress and that the solution without creep bounds the creep energy dissipation in that state. The following two statements for a single point, which hold during any dwell including the transient, were not found in the sources consulted. Both follow directly from the ordering of two dwells (Appendix A).
+According to published guidance, a larger follow-up factor increases the creep damage, and neglect of relaxation is conservative [@ainsworth2006]. For a complete structure above shakedown, it was proved in [@ainsworth1977] that the cyclic stationary state does not depend on the initial residual stress and that the solution without creep bounds the creep energy dissipation in that state. The following two statements for a single point, which hold during any dwell including the transient, were not found in the sources consulted. Both follow directly from the ordering of two dwells, the second together with @eq:e1 (Appendix A).
 
 > **Proposition 7 (Monotonicity of the dwell damage in the follow-up factor).** Let $f(sigma) = A sigma^n$ with $A > 0$ and $n > 0$, let the ductility between its shelves be @eq:smde, and let $p = n (1 - n_1) + m_1$. Without shelves the damage rate is non-decreasing in stress exactly when $p >= 0$, that is when $n_1 <= 1 + m_1 \/ n$. If $p >= 0$, the creep damage of a dwell is non-decreasing in the follow-up factor, for the ductility with constant shelves $epsilon_L, epsilon_U > 0$ and for the R5 form with $epsilon_L, C_2 > 0$ and $m_2 >= 0$, with a primary load $0 <= sigma_"ss" <= sigma_0$ (the factor is then $Z_s$) or without one. The condition is sharp: for $n > 1$, $T > 0$, no shelves and no primary load, the damage is non-decreasing in $Z$ if and only if $p >= 0$. *[Lean: E4, E5, E5a, E5b, E5c, E5d, E6, E8, E9, E10]*
 

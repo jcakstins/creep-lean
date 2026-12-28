@@ -269,29 +269,6 @@ lean = ["a₀ ∈ Set.Icc l u"]
 "a t = b" = "names the instant at which the layer is penetrated"
 
 [[claim]]
-key = "abstract"
-rests = ["G1", "G2", "G2a", "G6", "G10", "W3", "F4", "F10", "F12"]
-also = [
-  "transient at the crack tip", "restrained against rotation", "homogeneous wall", "no residual stress",
-]
-text = '''For this growth law it is proved in Lean 4 that, if the ductility and the driving length depend on
-depth only, the depth reached from a given initial depth depends on the load history through a single scalar,
-the growth load. A ductility taken as a function of depth that is at no time above the actual ductility at the
-tip gives, under the same load history, a depth that is at no time below the actual one. A higher ductility at
-depth slows creep crack growth and does not arrest it while the growth rate per unit of growth load stays above
-a positive value. In a dwell without a primary load, in which the stress relaxes with a constant follow-up
-factor and does not become compressive, the growth load, without the transient at the crack tip, has an upper
-bound for $0 < q <= 1$ that is independent of the creep law. In a homogeneous wall that is restrained against
-rotation, carries a uniform load stress without residual or thermal stress and is no thicker than a limit set by
-toughness, proof stress and geometry factor, a crack up to 0.8 of the wall thickness does not fracture before
-the ligament yields. Once a crack has penetrated a layer of higher strength under a uniform tensile stress, a fracture
-assessment with bulk properties, a defined greater depth and the geometry factor of the actual depth is
-conservative, if the additional stress of the layer does not increase with depth and the weight function of the
-crack does not decrease from the mouth to the tip.'''
-without."growth load large enough" = "the abstract says that growth is not arrested, and not which depth it reaches"
-without."proof stress in the ligament" = "once the layer is penetrated, the ligament is the bulk"
-
-[[claim]]
 key = "growth-load"
 rests = ["G1", "G2", "G2a", "G9", "G9a"]
 text = '''If the ductility and the driving length depend on depth only, the depth that a crack reaches by the

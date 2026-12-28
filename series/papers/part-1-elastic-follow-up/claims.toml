@@ -71,7 +71,7 @@ lean = ["ContinuousOn e …"]
 
 [conditions."ductility of stress only that does not increase with it"]
 words = ["ductility depends on stress only and does not increase with it"]
-lean = ["AntitoneOn e …", "MonotoneOn g …"]
+lean = ["MonotoneOn g …"]
 
 [conditions."damage rate of stress only that does not decrease with it"]
 words = ["damage rate that depends on stress only and does not decrease with it"]

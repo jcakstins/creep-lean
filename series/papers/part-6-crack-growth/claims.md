@@ -169,38 +169,6 @@ Lean: L5. Source: for the conditions of the tests computed, `layer.used_ductilit
 
 ## Other claims
 
-### `abstract`
-
-> For this growth law it is proved in Lean 4 that, if the ductility and the driving length depend on depth only, the depth reached from a given initial depth depends on the load history through a single scalar, the growth load. A ductility taken as a function of depth that is at no time above the actual ductility at the tip gives, under the same load history, a depth that is at no time below the actual one. A higher ductility at depth slows creep crack growth and does not arrest it while the growth rate per unit of growth load stays above a positive value. In a dwell without a primary load, in which the stress relaxes with a constant follow-up factor and does not become compressive, the growth load, without the transient at the crack tip, has an upper bound for $0 < q <= 1$ that is independent of the creep law. In a homogeneous wall that is restrained against rotation, carries a uniform load stress without residual or thermal stress and is no thicker than a limit set by toughness, proof stress and geometry factor, a crack up to 0.8 of the wall thickness does not fracture before the ligament yields. Once a crack has penetrated a layer of higher strength under a uniform tensile stress, a fracture assessment with bulk properties, a defined greater depth and the geometry factor of the actual depth is conservative, if the additional stress of the layer does not increase with depth and the weight function of the crack does not decrease from the mouth to the tip.
-
-Lean: G1, G2, G2a, G6, G10, W3, F4, F10, F12.
-
-| Condition | Its words in the claim | In Lean |
-|---|---|---|
-| transient at the crack tip | "without the transient at the crack tip" | None |
-| restrained against rotation | "restrained against rotation" | None |
-| homogeneous wall | "homogeneous wall" | None |
-| no residual stress | "without residual or thermal stress" | None |
-| ductility and driving length of depth only | "depend on depth only" | `Part6.IsGrowthProfile g l u`, `Part6.IsGrowthProfile`, `Part6.IsGrowthProfile (Part6.growthFunction D q R e) l u` |
-| growth law | "growth law" | `Part6.IsGrowth g p q a₀ T a`, `Part6.IsGrowth g p₁ q a₀ T₁ a₁`, `Part6.IsGrowth g p₂ q a₀ T₂ a₂`, `∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt a (D * (p t * R (a t)) ^ q / ε t) (Set.Ici t) t`, `Part6.IsGrowth (Part6.growthFunction D q R e) p q a₀ T b` |
-| the same initial depth | "from a given initial depth" | `Part6.IsGrowth g p₁ q a₀ T₁ a₁`, `Part6.IsGrowth g p₂ q a₀ T₂ a₂`, `a 0 = a₀` |
-| growth function above a positive value | "stays above a positive value" | `∀ x ∈ Set.Icc a₀ b, m ≤ g x` |
-| growth load large enough | None: the abstract says that growth is not arrested, and not which depth it reaches | `(b - a₀) / m < Part6.growthLoad p q t` |
-| ductility at no time above the actual one | "at no time above the actual ductility at the tip" | `∀ t ∈ Set.Ioo 0 T, e (a t) ≤ ε t` |
-| the same creep power | "under the same load history" | `Part6.IsGrowth (Part6.growthFunction D q R e) p q a₀ T b` |
-| constant follow-up factor | "constant follow-up factor" | `0 < Z`, `∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt σ (-(E / Z) * r t) (Set.Ici t) t` |
-| exponent of the growth law up to 1 | "$0 < q <= 1$" | `q ≤ 1` |
-| no compressive stress | "does not become compressive" | `∀ t ∈ Set.Icc 0 T, 0 ≤ σ t` |
-| no primary load | "without a primary load" | `∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt σ (-(E / Z) * r t) (Set.Ici t) t` |
-| tensile stress | "under a uniform tensile stress" | `0 < σ` |
-| additional stress that does not increase with depth | "additional stress of the layer does not increase with depth" | `AntitoneOn s (Set.Icc 0 a)` |
-| layer of higher strength | "layer of higher strength" | `∀ x ∈ Set.Icc 0 a, 0 ≤ s x` |
-| weight function that does not decrease towards the tip | "weight function of the crack does not decrease from the mouth to the tip" | `∀ x ∈ Set.Ioo 0 c, w x ≤ (∫ (y : ℝ) in 0..a, w y) / a`, `∀ x ∈ Set.Ioo c a, (∫ (y : ℝ) in 0..a, w y) / a ≤ w x`, `MonotoneOn w (Set.Ioo 0 a)` |
-| geometry factor of the actual depth | "the geometry factor of the actual depth" | `(∫ (x : ℝ) in 0..a, w x) * σ = Y * σ * √(Real.pi * a)` |
-| assessment with the greater depth | "a defined greater depth" | `δ = (V * ∫ (x : ℝ) in 0..a, s x) / σ`, `Y * σ * √(Real.pi * ((a + δ) ^ 2 / a)) / Kmat ≤ f (P / (σy * (T - a)))` |
-| proof stress in the ligament | None: once the layer is penetrated, the ligament is the bulk | `∀ x ∈ Set.Icc a T, σy ≤ Sy x` |
-| depths considered | "up to 0.8 of the wall thickness" | `∀ x ∈ S, 0 ≤ x ∧ x < 1`, `IsGreatest ((fun x => Y x * ((1 - x) * √x)) '' S) m` |
-
 ### `growth-load`
 
 > If the ductility and the driving length depend on depth only, the depth that a crack reaches by the growth law from a given initial depth depends on the load history through a single scalar, the growth load. Steps of the ductility with depth and jumps of the load are included. The growth load to a given depth is proportional to the ductility, and one weighted mean of the ductility represents its profile down to that depth.

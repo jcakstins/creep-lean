@@ -191,22 +191,6 @@ lean = ["σy + min m (k ^ (1 / n)) * σB < m * R", "m * R < σy + max m (k ^ (1 
 "Part5.sliceFactor" = "the follow-up factor of a slice"
 
 [[claim]]
-key = "abstract"
-rests = ["F5", "H5a", "K3c"]
-text = '''In a dwell with elastic follow-up, while all slices of the section share one strain and are in
-tension, and none yields or has a negative creep rate, the creep strain of a slice exceeds the mean
-creep strain, weighted by area and modulus, by at most the elastic strain of the slice at the start of
-the dwell. If slice and bulk start a strain-controlled dwell in tension, with Norton creep of a common
-exponent above one, the creep strain of the slice is at least that of the bulk for every dwell length
-if and only if its creep rate and its elastic strain at the start are both at least those of the bulk,
-and at most that of the bulk for every dwell length if and only if neither exceeds that of the bulk.
-For the same creep law, perfect plasticity and cycles under strain control with dwells of one length,
-the first not in compression, the start-of-dwell stress of a slice tends to the lower of its yield
-stress and its elastic stress range less its yield stress, or to zero if this difference is
-negative.'''
-without."yield stress at least half the elastic stress range" = "only the second half of K3c has it, that the stress does not increase from the second dwell on, and the abstract leaves that half out"
-
-[[claim]]
 key = "excess"
 advice = true
 rests = ["F1", "F1a", "F5"]
