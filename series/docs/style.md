@@ -5,10 +5,7 @@ tables and the words inside figures. The register is that of an engineering jour
 impersonal and dry. `tools/wording.py` enforces what a program can see. A referee reads the rest.
 
 A change of style never changes a claim. Every condition of a result stays in every sentence that
-repeats it. The words change; the set of cases that the sentence covers does not. A summary
-therefore takes the sentence on a result from `claims.toml` ("Claims" in
-[`verification.md`](verification.md)). What is written around it gives the context, the method and
-the limits, and no result.
+repeats it. The words change; the set of cases that the sentence covers does not.
 
 ## A paper stands alone
 

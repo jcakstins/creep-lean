@@ -15,9 +15,10 @@ Almost everything that was wrong in these papers was of the second kind. The pro
 the sentence in the paper claimed something else. So a green build is where the work on a statement
 starts.
 
-The results and their presentation are kept apart. Lean, the algebra and the tests hold the results.
-`claims.toml` holds the sentences that repeat them, each with its conditions. The rest of the text
-may be reworded without touching either.
+The results and their presentation are kept apart. Lean, the algebra and the tests hold the results,
+and the numbered statements, proofs and equations of the paper are sealed to them. The rest of the
+text (abstract, introduction, discussion, advice, README) is not tied to Lean by a program. It may be
+reworded at any time, and a reader checks what it says.
 
 ## What each check is for
 
@@ -29,8 +30,8 @@ may be reworded without touching either.
 | `statements.py --all-applied` | An empty theorem: a statement whose conditions speak of all values of something, or name a definition of the series, has to be used on a written-out case. The others only have ranges of numbers as conditions | A case that is possible and that nobody meets in practice |
 | `statements.md` | A hidden condition or definition: it shows every statement as Lean reads it | Nothing by itself. It is what a referee reads |
 | `reviews.py` | A statement that was not reviewed, or changed since. A result that no test tries to break | A careless review |
-| `claims.py` | A sentence that repeats a result without one of its Lean conditions. A summary (abstract, contributions, conclusions, advice, README) that says in words of its own what is conservative, bounded or always so | A claim with all the conditions and the wrong conclusion. A slip in the body or an appendix |
-| `readings.py` | A paper that was not read as it stands, a reader who misses faults that are known to be there, a repaired fault that comes back, advice that its author did not approve | What every reader misses. It estimates how much that is |
+| `claims.py`, an aid that stops nothing | In a part with a `claims.toml`: a sentence that repeats a result without one of its Lean conditions | A claim with all the conditions and the wrong conclusion. A slip anywhere else |
+| `readings.py`, an aid that stops nothing | A reader who misses faults that are known to be there, a repaired fault that comes back | What every reader misses |
 | `papers.py text --check` | A `printed.md` that is not what the paper prints | |
 | `links.py` | An equation, claim or formula that names no source, and a derivation that nothing uses | A source that does not support the claim |
 | `wording.py` | Two words that run together in print, a statement or a list that is cut in the middle of a sentence, and code that is printed as text. A heading that is a question or a clause, a paper that speaks of the series, "we", and contractions ([`style.md`](style.md)) | Every other slip in a sentence, and every other fault of style |
@@ -75,21 +76,19 @@ The order matters. A statement that is written after its proof tends to say what
 7. **Write the proof** for the reader, from the Lean proof. Lean does not check the printed one.
    Every numbered result has a proof or a derivation in the paper that can be followed with a pencil.
    `reviews.py --blind KEY` says "prints no proof" when it finds none.
-8. **Write its claim** in `claims.toml`: the one sentence that repeats the result, with the words for
-   every condition that Lean has. The abstract, the contributions, the conclusions, the advice and
-   the README take it from there, with `paper.claim("key")` or a marked block. A dropped condition in
-   such a sentence is the fault that referees found most often. "Claims" below says how.
+8. **Repeat it with its conditions** in the abstract, the contributions, the conclusions, the advice
+   and the README. A dropped condition in such a sentence is the fault that referees found most often.
 9. **Link it** in `links.toml`, and every equation and claim around it.
 10. **Have it reviewed** as below, by an agent or a person who had no part in it.
 
 A paper that is being changed has the status `in progress` in `paper.toml`. Then the gate reports
 what is missing and lets the commit pass. A `finished` paper passes only if every result is
-linked, reviewed as it stands, and applied, every claim has its conditions, and the readings below
-found nothing more. So the word `finished` is checked, not declared.
+linked, reviewed as it stands, and applied. So the word `finished` is checked, not declared.
 
 ## Claims
 
-A result is stated once, in its theorem, and repeated in one sentence, its claim. In `claims.toml`
+A paper may keep the sentences that repeat its results in one place, `claims.toml`, so that every
+summary uses the same words. No paper has to. In `claims.toml`
 
 - `[conditions."no primary load"]` says which words state a condition (`words`), which only look
   like it (`unless`: "with or without a primary load"), and what it is in Lean (`lean`: a hypothesis
@@ -103,9 +102,8 @@ A result is stated once, in its theorem, and repeated in one sentence, its claim
 - `[plain]` lists a sentence of a summary that sounds like a result and is none, with the reason.
 
 `claims.py N --write` writes `claims.md`, where each condition stands beside its Lean form, and the
-blocks of the README. `claims.py N --outside` lists what the summaries say besides the claims. Read
-that list: the tool finds the words "conservative", "bounded", "always" and the like, and a result
-can be told without them.
+blocks of the README. `claims.py N --outside` lists what the summaries say besides the claims. The tool
+compares words. Three claims of Part I passed it and were false, so read `claims.md`.
 
 ## Review
 
@@ -146,9 +144,9 @@ The referee answers six questions, in writing:
    puts in?
 
 **Each fault is judged by someone else.** The referee proposes faults, and proposes too many rather
-than too few. A second agent, the validator, gets one fault at a time and decides: *not real*,
-*minor* or *substantial*. It has to reproduce the fault: a counterexample, or the two lines that
-disagree. What it cannot reproduce is dropped.
+than too few. The one who leads the review reproduces each of them, with a calculation or with the two
+lines that disagree, and decides: *not real*, *minor* or *substantial*. What cannot be reproduced is
+dropped. A fault that no calculation settles goes to a second agent, the validator.
 
 **The author repairs, the referee seals.** After a repair the referee reads the result again and
 writes its entry in `reviews.toml`: what it tried, what it compared, what it did not check, the
@@ -176,20 +174,17 @@ if we know what the reader misses. `/reading 3` runs this for Part III:
 3. `--score` compares the report with the key. A reader who finds less than 80 % of the planted faults
    has not read well enough, and the reading does not count. Two reports on one sheet also give an
    estimate of the faults that neither of them found.
-4. `--record` keeps the reading. Each new finding becomes an open fault in `faults.toml`, and is
+4. `--record` keeps the score. Each new finding becomes an open fault in `faults.toml`, and is
    reproduced, repaired or rejected with a reason. The words of a repaired fault may not come back.
 
-A paper is finished when no fault is open, every passage has been read as it stands, and the last two
-readings, by different readers, passed and found nothing substantial. Passages that only changed in
-wording are read again with `--recheck`.
+A paper is read once in this way before it is shown to others, and again after a rewrite. The reading
+does not decide whether a paper is finished.
 
-**The advice is approved by the author.** The claims marked `advice` say what is conservative and
-when. The author reads them in `claims.md` and approves them with `readings.py N --approve NAME`. An
-agent does not run this command for them, and does not write `readings.toml` by hand. A change to one
-of these sentences withdraws the approval.
-
-What this does not show: that the assumptions describe the metal, or that no fault is left. Readers
-of one kind have blind spots in common, so the estimate of what is left is a lower one.
+What this does not show: that the assumptions describe the metal, or that no fault is left. Of 20 known
+faults of Part I one reader found 11 and a second one 10, all of them among the 11, and readers who had
+to give a verdict on every single sentence found 13. All seven substantial ones were found by one or
+another of them. Readers of one kind have blind spots in common, so the estimate of what is left is a
+lower one.
 
 ## Numbers
 

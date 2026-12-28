@@ -13,16 +13,14 @@ reports, run from `series/`. The rules are in `series/docs/verification.md`.
    time on what a program finds.
 2. Start `referee` agents, each with up to four results that belong together. Give them the part
    number and the keys. Do not say what changed, what you expect, or that it is right.
-3. For each fault they report, start one `validator` with the referee's words. Drop what it calls
-   not real. If it is undecided, settle it yourself with a calculation.
+3. Reproduce each fault that they report: a few lines of Python, or the two lines that disagree. Drop
+   what is not real. Start a `validator` with the referee's words only for what you cannot settle.
 4. Repair what is substantial or minor, as "When something is wrong" says: first look for the same
-   fault in the other papers. The statement goes first, then Lean, the claim in `claims.toml`, the
-   text. Enter the fault in the paper's `faults.toml` with the old words (`was`), the reason (`why`)
+   fault in the other papers. The statement goes first, then Lean, then the text. Enter the fault in the paper's `faults.toml` with the old words (`was`), the reason (`why`)
    and the new words (`now`), as `printed.md` has them.
 5. Send a repaired result back to its referee, or to a new one if the statement changed.
 6. When the referee has nothing left, ask it for the `[[review]]` entries, in its own words, with
    what it did not check. Copy them into the paper's `reviews.toml` as they are, and seal them:
    `python3 tools/reviews.py N --seal KEY`. Leave `person` out: only a person who has read the
    result may ask for it.
-7. Report the faults that were found and repaired, and what stayed unchecked. When all results of a
-   paper are sealed, the whole paper is read: `/reading N`.
+7. Report the faults that were found and repaired, and what stayed unchecked.

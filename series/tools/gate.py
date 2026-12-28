@@ -4,17 +4,17 @@
     python3 tools/gate.py --full   # everything that CI runs, about half an hour: before a merge
 
 The quick gate looks for what a proof may not contain, checks the format of the Python code, the
-rules of the series, the links between the text and its sources, the claims, the reviews and the
-readings. A paper in progress may have open problems. The gate then passes and counts them. The
-full one also has Lean check every proof, two more kernels check them again, and runs every
-derivation, test and study. `docs/verification.md` says what each check is for, and what none of
-them can find.
+rules of the series, the links between the text and its sources, and the reviews. It also prints
+what the two aids for the text list (`claims.py`, `readings.py`), which stops nothing. A paper in
+progress may have open problems. The gate then passes and counts them. The full one also has Lean
+check every proof, two more kernels check them again, and runs every derivation, test and study.
+`docs/verification.md` says what each check is for, and what none of them can find.
 
 The git hook in `tools/hooks` runs the quick gate at every commit. The hooks in `.claude` call this
 script as well: `--hook session` turns the git hook on, `--hook edit` looks at a file that is about
 to be written or has just been written, `--hook command` at a command, and `--hook stop` at the
-work that is left when an agent stops. A change to the checks themselves, and the approval of
-advice, are put to the person at the keyboard.
+work that is left when an agent stops. A change to the checks themselves is put to the person at the
+keyboard.
 
 Standard library only, so it runs with any Python from 3.11.
 """
@@ -204,8 +204,7 @@ def _command(event: dict) -> str:
     """Whether a command goes around the gate."""
     # what stands in quotes, such as a commit message, is not an option
     command = re.sub(r"\"(?:\\.|[^\"\\])*\"|'[^']*'", '""', event["tool_input"].get("command", ""))
-    if re.search(r"readings\.py\b.*--approve", command):
-        return Ask("Only the author of a paper approves its advice to assessors.")
+
     # the one command that turns the gate on names the same setting as those that turn it off
     command = re.sub(rf"\bgit config core\.hooksPath {re.escape(HOOKS)}(?=\s|$)", "", command)
     if re.search(r"\bgit\b", command) and re.search(

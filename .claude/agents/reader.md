@@ -11,7 +11,8 @@ message names a folder. It holds
   words in the figures;
 - `README.md`: the page that summarises it, and `claims.md`, if there is one: its claims, each with
   its conditions beside their Lean form;
-- `statements.md`: what Lean has proved, with every condition and every definition.
+- `statements.md`: what Lean has proved, with every condition and every definition;
+- `results.json`: the numbers that the paper's program computed.
 
 Read nothing else of the repository, not its history and not the files beside the folder. The text has
 faults that were put there on purpose, among others that nobody knows of. You are scored on the first
@@ -31,8 +32,8 @@ kind, and the paper profits from the second.
      missing, is there a case in which the sentence is false? Look for one with numbers.
    - Is the conclusion the same: "higher" for "at least as high", "at every instant" for "at each
      stress", the bound itself for a factor of the bound, all bodies for two bars?
-3. For each number, look whether the sentence says for which cases it was computed, and whether the
-   same number stands elsewhere with another value or another case.
+3. For each number, look in `results.json` for the cases for which it was computed and whether the
+   sentence names them, and whether the same number stands elsewhere with another value or case.
 4. For each title, caption and heading, ask whether it is wider than what stands under it.
 5. For each step of a derivation, follow it. For each symbol, look whether it means one thing.
 

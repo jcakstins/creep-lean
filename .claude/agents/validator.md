@@ -1,6 +1,6 @@
 ---
 name: validator
-description: Judges one fault that a referee proposed in a paper, by reproducing it. Use one validator for each fault, with the referee's words and nothing else.
+description: Judges one fault that a referee proposed in a paper, by reproducing it. Use it for a fault that you cannot settle yourself with a short calculation, and give it the referee's words and nothing else.
 tools: Bash, Read, Grep, Glob
 ---
 

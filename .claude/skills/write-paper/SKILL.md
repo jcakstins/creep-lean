@@ -8,16 +8,16 @@ description: Write or change the text of a paper of the series (abstract, introd
 The results and their presentation are kept apart. Lean, the algebra and the tests hold the results,
 and a change of wording must not touch them. What goes wrong is the sentence that repeats a result
 and leaves a condition out. It reads better, and it is false. The rules are in
-`series/docs/style.md` and in "Claims" of `series/docs/verification.md`. Commands run from `series/`.
+`series/docs/style.md`. Commands run from `series/`.
 
 ## A sentence that repeats a result
 
 Ask of every sentence: could a reader act on it, or quote it as a result? If yes, it is a claim.
 
-- **In a summary** (abstract, contributions, conclusions, advice, README) it comes from `claims.toml`,
-  through `paper.claim("key")`. Change its words there and nowhere else. If a place needs a shorter
-  sentence, say less about the background, not less about the conditions. If it needs a different
-  result, write another claim.
+- **In a summary** (abstract, contributions, conclusions, advice, README) it names every condition
+  without which it is false. If a place needs a shorter sentence, say less about the background, not
+  less about the conditions. In a paper with a `claims.toml` its words are changed there
+  ("Claims" in `series/docs/verification.md`).
 - **In the body** it stands beside the theorem, or names it, and has the conditions of the theorem.
   "The present section assumes Norton creep" covers that section and nothing outside it.
 
@@ -36,17 +36,14 @@ strain hardening, two bars. Put each into words that an assessor uses. Then writ
 ## Order of work
 
 1. Set `status = "in progress"` in `paper.toml`.
-2. Write the claims, then `python3 tools/claims.py N --write`.
-3. Write the text around them. For the advice, say what is conservative, for which quantity, when it
-   applies and when it does not.
-4. `python3 tools/papers.py text N`, and read `printed.md` once from start to end, as a reader who
+2. Write the text. For the advice, say what is conservative, for which quantity, when it applies and
+   when it does not.
+3. `python3 tools/papers.py text N`, and read `printed.md` once from start to end, as a reader who
    does not know what was meant.
-5. `python3 tools/claims.py N --outside` lists what the summaries say besides the claims. None of it
-   may state a result.
-6. `python3 tools/gate.py`, and repair what it finds.
-7. `python3 tools/reviews.py N` lists the results whose printed words changed: `/referee N KEY ...`.
-   Then `/reading N`.
-8. `python3 tools/papers.py typeset N` last, and look at the pages.
+4. `python3 tools/gate.py`, and repair what it finds.
+5. `python3 tools/reviews.py N` lists the results whose printed words changed: `/referee N KEY ...`.
+   After a rewrite of the whole paper, `/reading N`.
+6. `python3 tools/papers.py typeset N` last, and look at the pages.
 
 ## What to tell the person
 

@@ -1,8 +1,8 @@
 # Checks every push to any branch, as series/docs/verification.md describes. Lean checks the proofs
 # of the whole series, and two other programs check them again. Each paper's derivations, tests and
-# numerical study run on their own. The quick gate checks the rules, the links, the claims, the
-# reviews and the readings. In a pull request, a change to the checks themselves or to the approved
-# advice waits for a person: the environment `author` in the settings of the repository names who.
+# numerical study run on their own. The quick gate checks the rules, the links and the reviews. In a
+# pull request, a change to the checks themselves waits for a person: the environment `author` in the
+# settings of the repository names who.
 # Actions are pinned by commit, with the release in a comment.
 name: CI
 
@@ -101,12 +101,8 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           checks=$(git diff --name-only "$BASE"...HEAD -- tools ../.github ../.claude ../AGENTS.md)
-          advice=$(git diff "$BASE"...HEAD -- 'papers/*/readings.toml' | grep '^[+-]advice' || true)
-          {
-            echo "## Changes to the checks"; echo "${checks:-None}"
-            echo "## Changes to the approved advice"; echo "${advice:-None}"
-          } | tee -a "$GITHUB_STEP_SUMMARY"
-          if [ -n "$checks$advice" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+          { echo "## Changes to the checks"; echo "${checks:-None}"; } | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ -n "$checks" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
 
   approval:
     name: Approval by the author

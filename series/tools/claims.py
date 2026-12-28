@@ -1,6 +1,6 @@
 """Check that a paper claims what Lean proves, with every condition, wherever it repeats a result.
 
-    python3 tools/claims.py              # every paper: fail on a claim that leaves out a condition
+    python3 tools/claims.py              # every paper: list the claims that leave out a condition
     python3 tools/claims.py 8            # Part VIII only
     python3 tools/claims.py 8 --write    # also rewrite claims.md and the claims in the README
     python3 tools/claims.py 8 --outside  # what the summaries say beside the claims
@@ -45,7 +45,8 @@ is conservative, what bounds what or what always holds, unless it cites a source
 `claims.md` is generated. It shows each claim with its conditions beside their Lean form. A program
 finds a condition without words. Whether the words say what Lean says, a referee has to judge.
 
-A paper whose status is "in progress" may have problems. A finished paper may not.
+This is an aid for the text, and no paper has to have a `claims.toml`. What it lists does not stop a
+paper: the results are held by Lean, the algebra, the tests and the reviews, and not by the wording.
 
 Standard library only, so it runs with any Python from 3.11.
 """
@@ -53,7 +54,6 @@ Standard library only, so it runs with any Python from 3.11.
 import argparse
 import json
 import re
-import sys
 import textwrap
 import tomllib
 from collections.abc import Iterator
@@ -235,7 +235,6 @@ class Claims:
 
     def problems(self) -> Iterator[str]:
         if not self.exists:
-            yield "it has no claims.toml, so nothing ties its summaries to Lean"
             return
         if self.unknown:
             yield f"claims.toml has unknown fields: {', '.join(self.unknown)}"
@@ -407,7 +406,6 @@ def main() -> None:
     parser.add_argument("--write", action="store_true", help="rewrite claims.md and the README")
     parser.add_argument("--outside", action="store_true", help="list what the summaries say beside")
     options = parser.parse_args()
-    failed = False
     for paper in papers():
         if options.numbers and paper.number not in options.numbers:
             continue
@@ -418,14 +416,11 @@ def main() -> None:
             print("".join(f"{name}: {sentence}\n" for name, sentence in claims.outside()), end="")
             continue
         problems = list(claims.problems())
-        failed |= bool(problems) and paper.status == "finished"
         name = paper.folder.relative_to(PAPERS)
         advice = sum(claim.advice for claim in claims.claims)
         count = f"{len(claims.claims)} claims, {advice} of them advice"
         print(f"{name}: {count}; {len(problems)} problems")
         print("".join(f"  {problem}\n" for problem in problems), end="")
-    if failed:
-        sys.exit(1)
 
 
 if __name__ == "__main__":

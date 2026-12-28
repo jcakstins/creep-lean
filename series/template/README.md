@@ -8,8 +8,7 @@
 
 ### 1. The result as a noun phrase
 
-<!-- claim: key -->
-<!-- end of claim -->
+The result in one or two sentences, with every condition.
 
 The main equation, and what its symbols mean.
 
@@ -29,7 +28,7 @@ The main equation, and what its symbols mean.
 | `paper/` | The text in `sections/`, the numerical study `study.py` with its `results.json`, and `paper.py`, which typesets the paper |
 | `statements.md` | Every numbered statement as Lean reads it (generated) |
 | `links.toml` | What stands behind each result, equation and claim; `links.md` shows it |
-| `claims.toml` | The one sentence that repeats each result, with its conditions; `claims.md` shows them beside their Lean form |
+
 | `reviews.toml` | Who compared each result with its Lean statement, and how |
 | `faults.toml`, `readings.toml` | What readers found, and how many known faults they found |
 | `printed.md` | The paper as plain text (generated) |
