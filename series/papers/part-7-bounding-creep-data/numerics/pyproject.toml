@@ -1,7 +1,7 @@
 [project]
 name = "part7"
 version = "0.1.0"
-description = "Numerical models of Part VII: When is bounding creep data safe?"
+description = "Numerical models of Part VII: Creep damage bounds for a material scatter band"
 authors = [{ name = "Janis Cakstins" }]
 requires-python = ">=3.13"
 dependencies = [

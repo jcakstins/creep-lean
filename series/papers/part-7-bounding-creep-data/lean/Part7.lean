@@ -22,7 +22,7 @@ public import Part7.Metal
 public import Part7.Example
 
 /-!
-# Part VII: When is bounding creep data safe?
+# Part VII: Creep damage bounds for a material scatter band
 
 This paper stands on its own: it imports nothing from the earlier parts. The one lemma it shares
 with Part II, `family_le_of_max_nonincreasing`, is copied.

@@ -1,4 +1,4 @@
-"""Typeset Part VII.
+"""Typeset the paper.
 
     python paper.py    # writes ../part-7-bounding-creep-data.pdf and page images in pages/
 
@@ -10,7 +10,7 @@ number, change its source and rebuild.
 
 from pathlib import Path
 
-from paperkit import opening, typeset
+from paperkit import typeset
 
 from numbered import Numbered
 from sections import (
@@ -31,11 +31,10 @@ from sections import (
     weak_form,
 )
 
-# The mathematics first, then what checks it: finite element models and published tests. The
-# chapters on R5 and on the layer take up the earlier parts of the series.
+# The theoretical results first, then the finite element models and the published tests, then the
+# implications for assessment and the carburised layer.
 BODY = (
     front,
-    opening,
     introduction,
     setting,
     two_runs,

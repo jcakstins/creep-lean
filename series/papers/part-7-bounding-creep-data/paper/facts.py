@@ -34,21 +34,27 @@ FLANK, BELOW, EDGE = (
     "metal below the flank",
     "metal at the edge of the bores",
 )
+REGIONS = {
+    FLANK: "Layer at the flank",
+    BELOW: "Bulk below the flank",
+    EDGE: "Bulk at the edge of the bores",
+}
+"""The names that the paper prints for these regions."""
 STRAIGHT, BENDS = "stays straight", "is free to bend"
 BRITTLER = BULK_DUCTILITY / LAYER_DUCTILITY
-"""How many times more damage the layer takes than the metal at one creep strain."""
+"""The damage of the layer over that of the bulk at equal creep strain."""
 
 
 def straight_rate(share: float, layer: float = amplification(LAYER_SLOWER)) -> float:
-    """The creep rate of a straight wall over that of the metal alone, statement O1, for a layer
-    with this amplification."""
+    """The creep rate of a straight wall over that of the bulk material alone, statement O1, for a
+    layer with this amplification."""
     return (1 + layer / EXPONENT * share) ** -EXPONENT
 
 
 def share_that_matters(layer: float, support: str, change: float = 0.1) -> float:
-    """The share of the area from which a layer with this amplification changes the creep of the
-    metal by `change`: less if the wall stays straight, statement O1, and more, as the mean over the
-    farthest sixth, if it is free to bend, statement O3."""
+    """The area fraction from which a layer with this amplification changes the creep of the bulk
+    by `change`: a decrease if the wall remains straight, statement O1, and an increase, as the mean
+    over the farthest sixth, if it is free to bend, statement O3."""
     if support == STRAIGHT:
         return amplification(1 / (1 - change)) / layer
     return change / (1.5 * layer)
@@ -67,20 +73,20 @@ def span(shares: Iterable[float]) -> str:
 
 
 def thousands(value: int) -> str:
-    return f"{value:,}".replace(",", " ")
+    return f"{value:,}".replace(",", "\u00a0")
 
 
 def over(row: dict) -> float:
-    """By what share the bound of this row exceeds a material that exists."""
+    """The fraction by which the bound of this row exceeds the most adverse material found."""
     return row["bound"] / row["worst material found"] - 1
 
 
 @dataclass(frozen=True)
 class Limit:
-    """What a quantity tends to for ever smaller elements, by Richardson's extrapolation. Each finer
-    mesh changes the quantity less, by the `factors`. The extrapolation takes the smallest, which
-    puts the limit farthest away. `short` says by what part of it, in percent, the mesh of the study
-    falls short."""
+    """The limit of a quantity for vanishing element size, by Richardson's extrapolation. The change
+    between successive meshes decreases by the `factors`. The extrapolation uses the smallest, which
+    gives the most distant limit. `short` is the difference between the limit and the mesh used in
+    the analyses, in percent of the limit."""
 
     limit: float
     factors: list[float]
@@ -103,7 +109,7 @@ class Facts:
     # the section and the plate
 
     def fibre(self, exponent: int, k: float) -> str:
-        """How much more the first of three fibres creeps than in the fast run, in percent."""
+        """The increase of the creep rate of fibre 1 of three over the fast solution, in %."""
         (row,) = (
             r for r in self.results["three fibres"] if (r["exponent"], r["k"]) == (exponent, k)
         )
@@ -119,7 +125,7 @@ class Facts:
 
     @property
     def least(self) -> float:
-        """The worst material over the fast run at the least stressed face, for the factor 2."""
+        """The largest strain found over the fast solution at the least stressed face, F = 2."""
         (row,) = (
             r
             for r in self.close
@@ -156,7 +162,7 @@ class Facts:
         return f"${mantissa} dot 10^({int(exponent)})$"
 
     def row(self, factor: float, quantity: str) -> dict:
-        """What was found for this scatter and quantity, with the bound that the search gave."""
+        """The results for this scatter and quantity, with the optimised bound."""
         parts = (self.pipe["rows"], self.pipe_runs["search"]["rows"])
         case = {"factor": factor, "quantity": quantity}
         rows = [r for part in parts for r in part if case.items() <= r.items()]
@@ -182,7 +188,7 @@ class Facts:
 
     @property
     def beyond_fast(self) -> dict[float, str]:
-        """By how many percent the worst material exceeds the fast run at the corner."""
+        """The excess of the largest strain found over the fast solution at the corner, in %."""
         rows = {factor: self.row(factor, AT_CORNER) for factor in (1.2, 2.0)}
         return {f: percent(r["worst material found"] / r["fast run"] - 1) for f, r in rows.items()}
 
@@ -233,19 +239,19 @@ class Facts:
 
     @property
     def far_moves(self) -> str:
-        """By how much the strain far from the branch differs between the meshes, in %."""
+        """The difference of the strain remote from the branch between the meshes, in %."""
         values = [row["middle run"][FAR] for row in self.meshes]
         return sig(100 * (max(values) / min(values) - 1), 1)
 
     @property
     def rise(self) -> str:
-        """By how much the corner strain rises from the mesh of the study to the finest, in %."""
+        """The increase of the corner strain from the mesh in use to the finest mesh, in %."""
         fine, study = (row["middle run"][AT_CORNER] for row in (self.meshes[-1], self.study_mesh))
         return sig(100 * (fine / study - 1), 1)
 
     @property
     def ratio_moves(self) -> str:
-        """How far bound over middle run moves over the meshes, in %, rounded up."""
+        """The change of bound over reference solution between the meshes, in %, rounded up."""
         moves = []
         for index, quantity in enumerate((AT_CORNER, CREPT)):
             ratios = [
@@ -274,14 +280,14 @@ class Facts:
 
     @property
     def wall_missed(self) -> list[float]:
-        """By what share the usual estimate, a wall of fast metal without a layer and the ductility
-        of the part, is below a material that exists."""
+        """The fraction by which the homogeneous assessment, a wall without a layer with the highest
+        creep rate and the ductility of the region, is below the most adverse material found."""
         return [1 - r["no layer, fast metal"] / r["worst material found"] for r in self.bending]
 
     @property
     def far_missed(self) -> str:
-        """By how many percent the damage at the far face exceeds the usual estimate, when the layer
-        creeps as measured and the metal is fast."""
+        """The excess of the damage at the opposite face over the homogeneous assessment, in %, for
+        the measured creep rate of the layer and the highest creep rate of the bulk."""
         row = self.wall(200.0, "is free to bend")["the far face"]
         return percent(row["measured layer, fast metal"] / row["no layer, fast metal"] - 1)
 
@@ -291,7 +297,7 @@ class Facts:
         return max(over(row) for row in rows if row["hours"] == 1000)
 
     def better(self, where: str) -> list[float]:
-        """The bounds with the data at hand, with better data of the layer, and of the metal."""
+        """The bounds for the present data, for a narrower band of the layer, and of the bulk."""
         rows = self.results["carburised wall"]["better data at 200 MPa"]
         return [row["bound"] for row in rows if row["damage of"] == where]
 
@@ -309,7 +315,7 @@ class Facts:
         return row
 
     @property
-    def metal_threshold(self) -> dict[str, float]:
+    def bulk_threshold(self) -> dict[str, float]:
         return self.shares["share at which the damage of the metal changes by 10 %"]
 
     @property
@@ -328,8 +334,8 @@ class Facts:
 
     @property
     def shares_that_matter(self) -> dict[str, list[float]]:
-        """The shares from which a layer changes the creep of the metal by 10 %, one for each bar
-        but that with the thinner layer."""
+        """The area fractions from which a layer changes the creep of the bulk by 10 %, one for each
+        bar except that with the thinner layer."""
         hollow, solid, _ = self.bar_groups
         layers = [bar["amplification of the layer"] for bar in (hollow, *solid)]
         return {
@@ -341,15 +347,15 @@ class Facts:
 
     @property
     def dwell_spread(self) -> dict[str, float]:
-        """How many times more the fastest metal of the band creeps in a dwell from 200 MPa than the
-        slowest, by what holds it."""
+        """The ratio of the creep strains for the highest and the lowest creep rate in a dwell from
+        200 MPa, by support."""
         strains = self.results["real loads"]["one dwell"]["creep strain at 200 MPa, %"]
         return {name: fast[-1] / slow[-1] for name, (slow, _, fast) in strains.items()}
 
     @property
     def relaxation_spread(self) -> tuple[float, float]:
-        """The same for the relaxation tests of the steel X20Cr13, the least and the most over the
-        runs. The creep strain is the stress lost over the modulus."""
+        """The same for the relaxation tests of the steel X20Cr13, the smallest and the largest over
+        the tests. The creep strain is the decrease of the stress over the modulus."""
         spreads = []
         for run in self.relaxation["runs"]:
             low, high = run["no delayed strain"]["last limits"]
@@ -358,8 +364,8 @@ class Facts:
 
     @property
     def heated_plates(self) -> tuple[list[float], dict[float, float]]:
-        """By what share the bound exceeds a material that exists: for a known yield stress, and by
-        the distance between its limits."""
+        """The fraction by which the bound exceeds the most adverse material found: for a known
+        yield stress, and by the difference between its limits."""
         rows = self.results["real loads"]["heated plate that yields"]
         spread = [round(row["yield stress, highest over least"] - 1, 2) for row in rows]
         known = [over(row) for row, wide in zip(rows, spread, strict=True) if not wide]
@@ -374,7 +380,7 @@ class Facts:
 
     @property
     def cases(self) -> dict[str, dict]:
-        """The runs with one changed property of the layer at a time."""
+        """The solutions with individual property changes of the layer."""
         return self.tube_runs["properties"]
 
     def tube_damage(self, case: str, site: str) -> float:
@@ -407,7 +413,7 @@ class Facts:
 
     @property
     def harmless_depth(self) -> float:
-        """From this depth on the layer has less damage than plain metal in its place."""
+        """From this depth on the layer has less damage than uncarburised material."""
         return self.depth_where(
             lambda r: r["with"]["damage"][FLANK] / r["without"]["damage"][FLANK]
         )
@@ -418,15 +424,15 @@ class Facts:
         return self.tube_runs["bounds"]
 
     def dwells(self, pressure: float, count: int) -> dict:
-        """The boiler tube at a pressure over the usual one, in so many dwells."""
+        """The boiler tube at this multiple of the service pressure, for this number of dwells."""
         case = {"pressure": pressure, "dwells": count}
         (row,) = (r for r in self.tube_runs["dwells"] if case.items() <= r.items())
         return row
 
     @property
     def tube_by_calculix(self) -> dict[str, float]:
-        """The damage without yield by CalculiX. The error of its backward Euler steps halves with
-        their size, so twice the finer run less the coarser one is free of it."""
+        """The damage without yielding by CalculiX. The error of its backward Euler steps is
+        proportional to their size, so twice the finer solution less the coarser one removes it."""
         coarse, fine = self.tube_runs["calculix"]["damage without yield"].values()
         return {site: 2 * fine[site] - coarse[site] for site in fine}
 
@@ -464,7 +470,7 @@ class Facts:
 
     @property
     def sheet_width(self) -> str:
-        """The fast curve of the sheet of Haynes 25 over its slow one."""
+        """The upper curve of the band of the Haynes 25 sheet over the lower one."""
         ratios = self.tubes[0]["each tube"]["slow run over fast run"]
         return f"{1 / float(np.mean(ratios)):.0f}"
 

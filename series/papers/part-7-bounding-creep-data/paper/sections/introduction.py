@@ -1,4 +1,4 @@
-"""Section 1: the question, the usual methods, what is claimed and what is known."""
+"""Section 1: background, literature, objectives and contributions."""
 
 from __future__ import annotations
 
@@ -15,104 +15,133 @@ def section(paper: Context) -> list:
     f = facts(paper)
     return [
         "## Introduction {#sec:introduction}",
-        "### The question",
+        "### Background",
         text(
-            "A metal under load at high temperature goes on straining. This is creep. Its rate",
-            "depends strongly on the stress, and it differs from batch to batch and from test to",
-            "test. One study of Type 316H steel found creep rates that differ by a factor of 11 at",
-            "nearly the same stress [@wang2016]. An engineer who must say how far a component",
-            "strains in service does not know which curve in that band the metal of the component",
-            "follows (@fig:band a). It may follow none: the rate can move inside the band with",
-            "time, with strain and from one place to the next.",
+            "The deformation of a component under load at high temperature increases with time by",
+            "creep. The creep rate depends strongly on the stress, and it varies between casts of",
+            "a steel and between tests. In one study of Type 316H steel the creep rates at nearly",
+            "equal stress differed by a factor of 11 [@wang2016]. In the assessment of a component",
+            "it is therefore not known which curve within the scatter band describes its material",
+            "(@fig:band a). The material need not follow any single curve, since the creep rate",
+            "may vary within the band with time, with strain and with position.",
         ),
         tb.figure(
             schematic.scatter_band(),
             caption=(
-                "The question. (a) Creep tests at several stresses $sigma$ give a band of creep "
-                "rates between a slow curve $g$ and a fast curve $h$ (sketch). The material of the "
-                "component is anywhere in it. (b) Every point of the structure has its own stress "
-                "and its own creep rate. How large can the displacement $P(u)$ become?"
+                "Scatter of creep data and its effect on a structure (schematic). (a) Results of "
+                "creep tests at several stresses $sigma$, which define a band of creep rates "
+                "between a lower curve $g$ and an upper curve $h$. The creep rate of the component "
+                "may lie anywhere in the band. (b) Structure under the load $Q(t)$. Each point has "
+                "its own stress and its own creep rate, and $P(u)$ is the displacement to be "
+                "bounded."
             ),
             label="fig:band",
         ),
         text(
-            "The question of this paper is: **over all materials in the band, how large can a",
-            "displacement, a strain or the creep damage of a structure become?** The answer has to",
-            "be a proof, because the materials cannot all be tried.",
+            "The present work considers the largest value that a displacement, a strain or the",
+            "creep damage of a structure can attain over all materials within the band. Since the",
+            "number of such materials is infinite, this value cannot be established by separate",
+            "analyses and requires a proof.",
         ),
-        "### The usual methods and what they leave open {#sec:usual}",
+        "### Treatment of scatter in current methods {#sec:usual}",
         text(
-            "@tbl:methods lists how scatter is dealt with today. Except for the last, none of",
-            "these methods says anything about a material that does not follow one of the laws",
-            "that were run.",
+            "@tbl:methods summarises the methods that are used to account for scatter in creep",
+            "data. With the exception of the last, none of them provides information on a material",
+            "that does not follow one of the creep laws analysed.",
         ),
         tables.methods(),
-        "### What is claimed",
+        "### Previous work",
+        text(
+            "The concepts on which the results are based are established for a *single known*",
+            "creep law. Martin, Leckie and Ponter bounded the displacement of a creeping body by",
+            "means of a small additional load that acts on the displacement of interest",
+            "[@martin1966; @leckiemartin1967; @leckieponter1970; @ponter1974]. Edelstein and",
+            "Reichel bounded transient creep in bending, torsion and pressure vessels, also with",
+            "a damage law [@edelsteinreichel1980; @reicheledelstein1980]. Ladevèze measured the",
+            "extent to which a computed solution violates the constitutive law, and derived",
+            "bounds on the discretisation error of finite element solutions from it",
+            "[@ladeveze2006]. The comparison argument for two solutions is classical in the",
+            "theory of differential equations [@walter1998], as is the structure of a",
+            "non-negative projection, which determines where the argument applies [@flor1969].",
+        ),
+        text(
+            "In the present work the single law is replaced by a *set* of laws. Lone et al.",
+            "introduced such a set for the energy of a load step, without creep and without a",
+            "bound on the strains [@lone2026]. A review by Boyle identified three substantial",
+            "attempts to propagate creep scatter through a structure, all of them probabilistic",
+            "[@boyle2013]. No published source was identified that bounds creep strain or creep",
+            "damage over a band of data. Several of the papers cited above were consulted only in",
+            "part or as abstracts (@sec:limits). A result is therefore described as *new* only in",
+            "the sense that it was not found in the sources consulted.",
+        ),
+        text(
+            "Creep damage in carburised Type 316H steel was analysed in [@cakstins2026;",
+            "@cakstins2026b; @cakstins2026c; @cakstins2026d; @cakstins2026e; @cakstins2026f] for",
+            "creep laws that were assumed to be known. This assumption is not made here.",
+        ),
+        "### Objectives and contributions",
+        text(
+            "The objective of the present work is to establish bounds on the deformation and the",
+            "creep damage of a structure that hold for every material within a scatter band. The",
+            "contributions are as follows.",
+        ),
         steps(
-            f"*Two runs, slow and fast, bound the creep strain of every material* if the structure "
-            "has one displacement, or is a set of such structures, and no curve of the band falls "
-            f"with stress ({n.name('two-runs')}). Where a point is pushed, the fast run is the one "
-            "with the slow metal there. With the lowest ductility the two runs bound the damage as "
-            "well, if the load and the temperatures are steady, no stress is negative at the start "
-            "and there is no creep "
-            f"without stress ({n.name('two-runs-damage')}). *Among structures with one stress at "
-            f"each point no other has this property* ({n.name('exactly')}). There a slower "
-            f"material can creep more ({n.name('slower')}).",
-            f"*One run bounds every material in any structure* ({n.name('one-run')}), any mesh and "
-            f"any element with positive integration weights ({n.name('any-element')}). The "
-            "quantity is a displacement or a mean strain.",
-            f"*One run bounds the creep damage of every material*, too, as a mean over a region "
-            f"({n.name('damage')}, {n.name('exhaustion')}). This is derived from equilibrium for a "
-            f"body without a mesh ({n.name('body')}, {n.name('weak-damage')}).",
-            "*The bound holds under real loads*: start-ups and shut-downs, thermal stress, a "
-            "residual stress of which only the energy is limited, and metal that yields in every "
-            "cycle and hardens in proportion to its plastic strain "
+            "*Bounds from two solutions.* The solutions for the slowest and the fastest creep data "
+            "bound the creep strain of every material in the band if the structure has a single "
+            "displacement, or is a set of such structures, and no curve of the band decreases with "
+            f"stress ({n.name('two-runs')}). At a point in compression the fast solution takes the "
+            "slowest creep data. With the minimum ductility the two solutions also bound the "
+            "damage, if the load and the temperatures are steady, no stress is negative initially "
+            f"and there is no creep at zero stress ({n.name('two-runs-damage')}). Among structures "
+            "with one stress at each point, no others have the property that two solutions bound "
+            f"the creep strain ({n.name('exactly')}). In the others a material with a lower creep "
+            f"rate can accumulate more creep strain ({n.name('slower')}).",
+            "*Bound on a displacement from one solution.* A single trial solution bounds a "
+            "displacement or a mean strain for every material in the band, in any structure "
+            f"({n.name('one-run')}), for any mesh and any element with positive integration "
+            f"weights ({n.name('any-element')}).",
+            "*Bound on creep damage from one solution.* A single trial solution also bounds the "
+            "mean creep damage of a region for every material in the band "
+            f"({n.name('damage')}, {n.name('exhaustion')}). The bound is derived from equilibrium "
+            f"for a continuous body ({n.name('body')}, {n.name('weak-damage')}).",
+            "*Variable loading, yielding and hardening.* The bounds hold for start-up and "
+            "shut-down, thermal stress, a residual stress of which only the energy is limited, and "
+            "materials that yield in every cycle and harden in proportion to the plastic strain "
             f"({n.name('yield')}).",
-            "*A locked-in stress in a body that carries no load can only spend what it stores*, "
-            f"while the temperatures are steady ({n.name('locked-in')}). In the cases computed the "
-            "scatter in creep matters much less for thermal and residual stress than for pressure.",
-            "*How much a thin carburised layer changes the steady creep of a flat wall below it* "
-            "follows from its share of the area, one number of the creep data and the support: "
-            f"held straight or free to bend ({n.name('layer')}).",
+            "*Self-equilibrated stress.* In a body without load the creep work of a residual or "
+            "thermal stress does not exceed the energy stored initially, while the temperatures "
+            f"are steady ({n.name('locked-in')}). In the cases computed the scatter in creep rate "
+            "has a much smaller influence for thermal and residual stress than for pressure.",
+            "*Carburised layers.* The effect of a thin carburised layer on the steady-state creep "
+            "of the flat wall below it depends on the area fraction of the layer, on a single "
+            "parameter of the creep data and on the support, which either keeps the wall straight "
+            f"or leaves it free to bend ({n.name('layer')}).",
         ),
         text(
-            "How close the bounds are depends on the scatter. For the pipe of @sec:pipe and data",
-            f"within a factor of 1.2, the bound is {span(f.pipe_excess[1.2])} % above a material",
-            f"that exists. For a factor of 2 it is {span(f.pipe_excess[2.0])} % above. In the",
-            "carburised wall of @sec:wall, free to bend, it is at most",
-            f"{percent(max(f.wall_excess))} % above.",
-        ),
-        "### What is known already",
-        text(
-            "Each idea behind these results is known for *one known* creep law. Martin, Leckie and",
-            "Ponter bounded the displacement of a creeping body with a small extra load that",
-            "brings it out [@martin1966; @leckiemartin1967; @leckieponter1970; @ponter1974].",
-            "Edelstein and Reichel bounded transient creep in bending, torsion and pressure",
-            "vessels, also with a damage law [@edelsteinreichel1980; @reicheledelstein1980].",
-            "Ladevèze measures by how much a computed history misses the material law, and bounds",
-            "the numerical error of finite elements with it [@ladeveze2006]. The comparison",
-            "argument behind the two runs is classical in the theory of differential equations",
-            "[@walter1998], and so is the form of a non-negative projection, which decides where",
-            "it applies [@flor1969].",
+            "The sharpness of the bounds depends on the scatter. For the pipe of @sec:pipe and",
+            f"data within a factor of 1.2, the bound is {span(f.pipe_excess[1.2])} % above the",
+            "most adverse material found in the band. For a factor of 2 it is",
+            f"{span(f.pipe_excess[2.0])} % above. For the carburised wall of @sec:wall, free to",
+            f"bend, it is at most {percent(max(f.wall_excess))} % above.",
         ),
         text(
-            "What we add is a *set* of laws in place of one. Lone and co-authors do this for the",
-            "energy of a load step, without creep and without a bound on strains [@lone2026]. A",
-            "review by Boyle found three serious attempts to follow creep scatter through a",
-            "structure, all by probability [@boyle2013]. We found no source that bounds creep",
-            "strain or damage over a band of data. Several of the papers above were read in part",
-            "or only as abstracts (@sec:limits), so *new* means here *not found in the sources",
-            "read*.",
+            "The theorems for two solutions are given in @sec:two and those for one solution in",
+            "@sec:one. Their derivation from equilibrium follows in @sec:weak, and variable",
+            "loading and self-equilibrated stresses are treated in @sec:loads. The theorems are",
+            "applied to finite element models in @sec:fe, and the band is compared with",
+            "published tests in @sec:tests. The implications for assessments according to the R5",
+            "procedure are discussed in @sec:r5, and the influence of a carburised layer is",
+            "quantified in @sec:layer.",
         ),
-        "### Place in the series",
+        "### Formal verification",
         text(
-            "Parts I to VI studied creep damage in carburised Type 316H steel with creep laws that",
-            "were taken as known [@cakstins2026; @cakstins2026b; @cakstins2026c; @cakstins2026d;",
-            "@cakstins2026e; @cakstins2026f]. The present part takes that assumption away.",
-            "@sec:two gives the theorems for two runs, @sec:one those for one run, and @sec:weak",
-            "their derivation from equilibrium. @sec:loads takes up loads that come and go.",
-            "@sec:fe checks the theorems on finite element models, and",
-            "@sec:tests compares the band with published tests. @sec:r5 returns to the R5",
-            "procedure, and @sec:layer asks when a carburised layer matters.",
+            "The theorems are proved in Lean 4, a proof assistant [@demoura2021], with the library",
+            "Mathlib [@mathlib2020]. The statement and its proof are written in a formal language,",
+            "and every step is checked by a small, fixed program. A result described as *proved*",
+            "therefore holds for the model exactly as it is stated. A result described as",
+            "*computed* rests on computer algebra or on a numerical solver, which were tested but",
+            "not proved. The verification concerns the model and not the material: whether the",
+            "material of a component remains within the band can only be established by tests. The",
+            "proofs were generated by an AI model, as described in @sec:ai.",
         ),
     ]

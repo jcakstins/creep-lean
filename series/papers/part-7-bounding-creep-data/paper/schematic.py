@@ -1,5 +1,5 @@
-"""The drawings of the paper: the band, the body, the three fibres, the gap, the pipe with a branch,
-the tube under pressure, the held bar and the carburised wall."""
+"""The schematic figures: the band, the body, the three fibres, the gap, the branched pipe, the tube
+under pressure, the bar at fixed length and the carburised wall."""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ LAYER = "#C9DAF2"
 
 
 def scatter_band() -> Figure:
-    """The band of creep data, and a structure whose points may lie anywhere in it."""
+    """The band of creep rates, and a structure whose points may lie anywhere in it."""
     fig, (graph, beam) = figure(0.40, (1.0, 1.25))
     x = np.linspace(0, 1, 50)
     low, high = 0.08 + 0.62 * x, 0.30 + 0.62 * x
@@ -55,13 +55,13 @@ def scatter_band() -> Figure:
     graph.plot(x, 0.19 + 0.62 * x + 0.075 * np.sin(11 * x), color=AMBER, linewidth=1.3)
     graph.set_xlim(0, 1.32)
     graph.set_ylim(0, 1.05)
-    write(graph, 1.02, 0.93, r"$h(\sigma)$, fast", ha="left")
-    write(graph, 1.02, 0.70, r"$g(\sigma)$, slow", ha="left")
-    point_to(graph, "a material\nin the band", (0.55, 0.52), (0.30, 0.90))
+    write(graph, 1.02, 0.93, r"$h(\sigma)$, upper", ha="left")
+    write(graph, 1.02, 0.70, r"$g(\sigma)$, lower", ha="left")
+    point_to(graph, "material in\nthe band", (0.55, 0.52), (0.30, 0.90))
     point_to(graph, "tests", (0.744, 0.65), (0.86, 0.30))
     plot_axes(graph, r"$\log\,\sigma$", r"$\log\,\dot{\varepsilon}^{\,c}$", "(a) Creep data")
 
-    blank(beam, (-1.5, 11.0), (-3.4, 4.2), "(b) A structure made of that metal")
+    blank(beam, (-1.5, 11.0), (-3.4, 4.2), "(b) Structure")
     top, bottom = 1.0, -1.0
     area(beam, np.array([(0, bottom), (8, bottom), (8, top), (0, top)]))
     ground(beam, (0, 1.6), (0, -1.6), depth=0.45, teeth=9)
@@ -74,7 +74,7 @@ def scatter_band() -> Figure:
         beam.plot(px, py, "o", color=BLUE, markersize=4)
     point_to(
         beam,
-        "a point $i$ with the stress $\\sigma_i$\nand any creep rate from\n"
+        "point $i$ with the stress $\\sigma_i$\nand any creep rate from\n"
         r"$g(\sigma_i)$ to $h(\sigma_i)$",
         (4.1, -0.5),
         (4.6, -2.55),
@@ -92,7 +92,7 @@ def move(point: np.ndarray, right: float, up: float) -> tuple[float, float]:
 
 
 def body() -> Figure:
-    """A body, its elements, and what is known at one integration point."""
+    """A body, one of its elements, and the stress at an integration point."""
     fig, (whole, element, cube) = figure(0.36, (1.35, 1.0, 1.0))
     blank(whole, (-1.6, 9.4), (-1.6, 7.4), "(a) Body")
     angle = np.linspace(0, 2 * np.pi, 200)
@@ -172,16 +172,14 @@ def body() -> Figure:
 
 
 def weak() -> Figure:
-    """A body with a corner, tested with a displacement and with a weight."""
+    """A body with a corner, with a test displacement and with a weight."""
     fig, panels = figure(0.37, (1.0, 1.0))
     bend = np.linspace(np.pi, 3 * np.pi / 2, 20)
     corner = np.array([3.4, 2.6])
     fillet = corner + [0.5, 0.5] + 0.5 * np.column_stack([np.cos(bend), np.sin(bend)])
     outline = np.vstack([[(0, 0), (8, 0), (8, 2.6)], fillet[::-1], [(3.4, 6.4), (0, 6.4)]])
 
-    for ax, title in zip(
-        panels, ("(a) A test displacement $v$", "(b) A test weight $w$"), strict=True
-    ):
+    for ax, title in zip(panels, ("(a) Test displacement $v$", "(b) Weight $w$"), strict=True):
         blank(ax, (-1.8, 10.4), (-1.5, 7.0), title)
         area(ax, outline)
         ground(ax, (0, 6.4), (0, 0), depth=0.45, teeth=14)
@@ -218,14 +216,14 @@ def weak() -> Figure:
     rim = np.where(within[:, None], circle, np.nan)
     weight.plot(*rim.T, color=INK, linewidth=THIN, linestyle=(0, (4, 2.5)), zorder=3)
     point_to(weight, "$w$ largest\nat the corner", (3.35, 2.5), (6.6, 5.0))
-    point_to(weight, "$w=0$ from here on", (3.4, 0.62), (4.6, -1.0))
+    point_to(weight, "$w=0$ outside", (3.4, 0.62), (4.6, -1.0))
     write(weight, 1.0, 5.4, r"$\omega(x,t)$")
     return fig
 
 
 def three_fibres(slow: float) -> Figure:
     """Three fibres in tension, free to bend, in steady linear creep. The last creeps `slow` times
-    as fast as the others: balance of force and moment and a plane section give its stresses."""
+    as fast as the others. The stresses follow from equilibrium and a plane section."""
     outer = 6 / (5 + slow)
     stress = (outer, 3 - 2 * outer, outer)
     rate = (outer, 3 - 2 * outer, slow * outer)
@@ -248,7 +246,7 @@ def three_fibres(slow: float) -> Figure:
         write(sketch, 3.0, y, name, on=LAYER if y < 0 else CUT)
     dimension(sketch, (6.25, 0), (6.25, 1.0), "$b$", offset=-0.95, side=1)
     dimension(sketch, (6.25, -1.0), (6.25, 0), "$b$", offset=-0.95, side=1)
-    write(sketch, 3.0, -2.1, "end plates stay flat, and may turn")
+    write(sketch, 3.0, -2.1, "end plates plane, free to rotate")
 
     for ax, title, values, label in (
         (strain, "(b) Creep rate", rate, r"$\dot{\varepsilon}\,/\,\dot{\varepsilon}_N$"),
@@ -262,7 +260,7 @@ def three_fibres(slow: float) -> Figure:
             arrow(ax, (0, y), (value, y), width=1.1, size=8, color=BLUE if y < 0 else INK)
         write(ax, 1.0, -1.62, label)
         line(ax, (1, 1.3), (1, -1.3), width=0.8, linestyle="--", color=GREY)
-        write(ax, 1.0, 1.5, "all three alike", color=GREY)
+        write(ax, 1.0, 1.5, "equal rates", color=GREY)
         for y, value in zip(names, values, strict=True):
             write(ax, max(value, 1) + 0.08, y, f"{value:.2f}", ha="left")
     line(strain, (rate[0], 1), (rate[2], -1), width=0.9)
@@ -270,7 +268,7 @@ def three_fibres(slow: float) -> Figure:
 
 
 def gap() -> Figure:
-    """The gap between one point of the trial run and the band, for one stress."""
+    """The gap between a point of the trial solution and the band, for a single stress."""
     fig, (ax, words) = figure(0.44, (1.25, 1.0))
     x = np.linspace(0, 1.45, 200)
     slow, fast = 0.28 * x**3, 0.85 * x**3
@@ -295,15 +293,15 @@ def gap() -> Figure:
         ax.plot([0, px], [py, py], color=GREY, linewidth=THIN, linestyle=(0, (4, 3)))
     ax.set_xlim(0, 1.5)
     ax.set_ylim(0, 1.5)
-    plot_axes(ax, "stress", "creep rate", "(a) One stress")
+    plot_axes(ax, "stress", "creep rate", "(a) Single stress")
     ax.set_xticks([sx, trial[0]], ["$x$", r"$\hat\sigma$"], fontsize=SMALL + 1)
     ax.set_yticks([trial[1], sy], [r"$\hat r$", "$y$"], fontsize=SMALL + 1)
     ax.tick_params(length=0)
     write(ax, (sx + trial[0]) / 2, (sy + trial[1]) / 2, r"$\Phi$", fontsize=SMALL + 2)
     write(ax, 1.17, 1.40, "$h$", ha="right")
     write(ax, 1.42, 0.92, "$g$", ha="left")
-    point_to(ax, "trial run", trial, (1.36, 0.16))
-    point_to(ax, "worst partner\nin the band", (sx, sy), (0.42, 1.05))
+    point_to(ax, "trial solution", trial, (1.36, 0.16))
+    point_to(ax, "maximising\npair", (sx, sy), (0.42, 1.05))
 
     blank(words, (-1.7, 3.9), (-2.0, 3.1), "(b) Von Mises creep")
     ground_ = np.array([0.0, 0.0])
@@ -317,9 +315,7 @@ def gap() -> Figure:
     write(words, 2.0, 0.1, r"$y\,\hat s$")
     write(words, -0.05, 1.45, r"$p\,\hat r$", ha="right")
     write(words, 1.55, 2.62, r"$y\,\hat s+p\,\hat r$")
-    write(
-        words, 1.1, -0.95, "The worst stress of size $p$ and rate of\nsize $y$ lie along this sum."
-    )
+    write(words, 1.1, -0.95, "The maximising stress and creep rate\nare parallel to this sum.")
     return fig
 
 
@@ -344,7 +340,7 @@ def spokes(ax: Axes, radius: float, length: float, angles: np.ndarray) -> None:
 
 
 def wall_element(ax: Axes, title: str) -> None:
-    """A small piece of the wall of a pipe, with the stresses along the wall, through it and along
+    """An element of the wall of a pipe, with the stresses along the wall, through it and along
     the pipe. The axis of the pipe is below it and runs away from the reader."""
     blank(ax, (-2.45, 3.0), (-2.75, 3.95), title)
     shift, half = np.array([0.85, 0.75]), 0.20
@@ -421,7 +417,7 @@ def branch(shape: dict) -> Figure:
     pipe, leg = shape["pipe"], shape["branch"]
     outer, inner, long = pipe["outside"], pipe["inside"], pipe["half_length"]
     b_outer, b_inner, top = leg["outside"], leg["inside"], leg["end"]
-    blank(side, (-275, 300), (-152, 262), "(a) Section along the pipe")
+    blank(side, (-275, 300), (-152, 262), "(a) Longitudinal section")
     fillet, wall_side = shape["fillet"], _along(shape)
     area(side, wall_side, hatch="////")
     area(side, wall_side * [-1, 1], hatch="////")
@@ -441,7 +437,7 @@ def branch(shape: dict) -> Figure:
     for y in (120, 155):
         arrow(side, (6, y), (b_inner - 1, y), size=6, width=0.7, color=BLUE)
         arrow(side, (-6, y), (1 - b_inner, y), size=6, width=0.7, color=BLUE)
-    write(side, 122, 20, "$p$ = 30 MPa inside", color=BLUE)
+    write(side, 122, 20, "$p$ = 30 MPa", color=BLUE)
     for y in (90, -90):
         arrow(side, (long, y), (long + 34, y), size=7, width=0.9)
         arrow(side, (-long, y), (-long - 34, y), size=7, width=0.9)
@@ -452,7 +448,7 @@ def branch(shape: dict) -> Figure:
     dimension(side, (-long, -outer), (long, -outer), f"{2 * long:.0f}", offset=-34, side=1)
     dimension(side, (long, 0), (long, top), f"{top:.0f}", offset=-56, side=1, gap=1)
 
-    blank(end, (-150, 130), (-152, 262), "(b) Section across")
+    blank(end, (-150, 130), (-152, 262), "(b) Cross-section")
     area(end, _across(shape), hatch="////")
     spokes(end, inner, 27, np.radians([-160, -110, -70, -20, 15, 45, 135, 160]))
     for y in (120, 155):
@@ -470,19 +466,19 @@ def branch(shape: dict) -> Figure:
         write(end, *(0.47 * tip), f"R{size_:.0f}", on="white")
     dimension(end, (-b_outer, top), (b_outer, top), f"Ø{2 * b_outer:.0f}", offset=42, side=1)
     dimension(end, (-b_inner, top), (b_inner, top), f"Ø{2 * b_inner:.0f}", offset=13, side=1)
-    wall_element(piece, "(c) Piece of the wall")
+    wall_element(piece, "(c) Wall element")
     return fig
 
 
 def thin_tube(shape: dict, flank: np.ndarray, reach: float) -> Figure:
-    """The boiler tube with a branch and a layer outside, and the layer beside the branch at a
-    larger scale. `flank` and `reach` are the region there whose damage is asked for."""
+    """The branched boiler tube with a layer on its outer surface, and the layer beside the branch
+    at a larger scale. `flank` and `reach` give the region over which the damage is averaged."""
     fig, (side, end, close) = figure(0.47, (1.25, 0.92, 0.88))
     pipe, leg, depth = shape["pipe"], shape["branch"], shape["layer"]["depth"]
     outer, inner, long = pipe["outside"], pipe["inside"], pipe["half_length"]
     b_outer, b_inner, top = leg["outside"], leg["inside"], leg["end"]
     drawn = 4 * depth  # the layer would be thinner than its outline
-    blank(side, (-86, 95), (-47, 100), "(a) Section along the tube")
+    blank(side, (-86, 95), (-47, 100), "(a) Longitudinal section")
     for mirror in ([1, 1], [-1, 1]):
         area(side, _along(shape) * mirror, face=BLUE, linewidth=0.8)
         area(side, _along(shape, drawn) * mirror, hatch="////", linewidth=0.5)
@@ -512,7 +508,7 @@ def thin_tube(shape: dict, flank: np.ndarray, reach: float) -> Figure:
     dimension(side, (-long, -outer), (long, -outer), f"{2 * long:.0f}", offset=-12, side=1)
     dimension(side, (long, 0), (long, top), f"{top:.0f}", offset=-18, side=1, gap=1)
 
-    blank(end, (-40, 40), (-47, 100), "(b) Section across")
+    blank(end, (-40, 40), (-47, 100), "(b) Cross-section")
     area(end, _across(shape), face=BLUE, linewidth=0.8)
     area(end, _across(shape, drawn), hatch="////", linewidth=0.5)
     spokes(end, inner, 9, np.radians([-150, -115, -65, -30, 20, 160]))
@@ -531,7 +527,7 @@ def thin_tube(shape: dict, flank: np.ndarray, reach: float) -> Figure:
     end.plot(*corners.T, color=INK, linewidth=THIN)
     write(end, x + 10.5, y + 7, "(c)", ha="left")
 
-    blank(close, (x - window, x + window), (y - 1.35 * window, y + 1.5 * window), "(c) The flank")
+    blank(close, (x - window, x + window), (y - 1.35 * window, y + 1.5 * window), "(c) Flank")
     area(close, _across(shape), face=BLUE, linewidth=0.9)
     area(close, _across(shape, depth), hatch="////", linewidth=0.7)
     turn = np.linspace(0, 2 * np.pi, 200)
@@ -549,7 +545,7 @@ def thin_tube(shape: dict, flank: np.ndarray, reach: float) -> Figure:
         (float(np.sqrt(on_pipe**2 - height**2)), height),
         (x + 5.0, y - 3.0),
     )
-    write(close, x - 1.2, y - 6.6, "metal", on=CUT)
+    write(close, x - 1.2, y - 6.6, "bulk", on=CUT)
     arrow(close, (x, y), (x - 0.72 * reach, y - 0.69 * reach), width=THIN, size=6)
     write(close, x - 1.3, y - 1.3, f"{reach:g} mm", on=CUT)
     return fig
@@ -559,7 +555,7 @@ def _along_tube(ax: Axes, ratio: float, reach: float) -> None:
     """The section along the axis of a long tube with closed ends, broken in the middle. Its axis
     lies level with the centre of the section across, at the same scale."""
     half, cap = 2.6, 0.45
-    blank(ax, (-half - 0.12, half + 0.12), (-reach, reach), "(b) Section along the axis")
+    blank(ax, (-half - 0.12, half + 0.12), (-reach, reach), "(b) Longitudinal section")
     through = np.linspace(ratio, 1, 30)
     wave = 0.07 * np.sin(2 * np.pi * (through - 1) / (ratio - 1))
     for sign in (1, -1):
@@ -599,7 +595,7 @@ def _along_tube(ax: Axes, ratio: float, reach: float) -> None:
 
 
 def thick_tube(ratio: float, exponent: float) -> Figure:
-    """A thick tube under pressure, and its stresses at the first loading and in steady creep."""
+    """A thick tube under pressure, and its stresses at first loading and in steady-state creep."""
     reach = ratio + 0.42
     fig, (across, along, graph) = figure(0.36, (2 * reach, 5.44, 4.6))
     blank(across, (-reach, reach), (-reach, reach), "(a) Section A–A")
@@ -663,7 +659,7 @@ def wall(thickness: float, layer: float) -> Figure:
     """The carburised wall: its section with the layer, the two supports, and the band by depth."""
     fig, (straight, bent, rates) = figure(0.46, (1.0, 1.0, 1.05))
     scale = 1.0
-    for ax, title in ((straight, "(a) Stays straight"), (bent, "(b) Free to bend")):
+    for ax, title in ((straight, "(a) Straight"), (bent, "(b) Free to bend")):
         blank(ax, (-1.7, 5.3), (-4.6, 4.6), title)
     deep, thin = 2.6 * scale, 0.42
     area(straight, np.array([(0, -2.8), (deep, -2.8), (deep, 2.8), (0, 2.8)]))
@@ -696,7 +692,7 @@ def wall(thickness: float, layer: float) -> Figure:
     write(straight, deep / 2 + 0.3, 4.35, r"$\sigma_N$", ha="left")
     dimension(straight, (0, -1.7), (deep, -1.7), f"{thickness:g} mm", offset=0.001, side=1)
     point_to(straight, f"layer,\n{layer:g} mm", (thin / 2, 1.6), (-1.05, 0.7))
-    point_to(straight, "metal", (1.6, 0.9), (4.2, 1.5))
+    point_to(straight, "bulk", (1.6, 0.9), (4.2, 1.5))
 
     turn = np.linspace(-0.42, 0.42, 60)
     middle = 6.8
@@ -724,7 +720,7 @@ def wall(thickness: float, layer: float) -> Figure:
         tip = at(middle, end + 0.04 * sign)[0]
         arrow(bent, tuple(tip), (tip[0], tip[1] + 1.2 * sign))
     write(bent, 1.4, 4.35, r"$\sigma_N$")
-    point_to(bent, "far face:\nstretched\nmore", (deep - 0.05, 0.0), (4.35, 0.2))
+    point_to(bent, "opposite\nface:\nhigher\nstrain", (deep - 0.05, 0.0), (4.35, 0.2))
     point_to(bent, "layer", (0.2, 0.3), (-1.05, 0.9))
 
     depth = [0, layer, layer, thickness]
@@ -743,20 +739,20 @@ def wall(thickness: float, layer: float) -> Figure:
     rates.set_xticks([0, 1, 2, 3])
     rates.tick_params(labelsize=SMALL)
     rates.set_xlabel("depth, mm", fontsize=SMALL + 1)
-    rates.set_ylabel("creep rate at one stress,\nmetal = 1", fontsize=SMALL + 1)
-    rates.set_title("(c) What the data allow", loc="left", fontsize=SMALL + 1)
-    point_to(rates, "one test\nof a layer", (0.18, 1 / 22), (1.15, 0.05))
+    rates.set_ylabel("creep rate at equal stress,\nbulk = 1", fontsize=SMALL + 1)
+    rates.set_title("(c) Scatter band", loc="left", fontsize=SMALL + 1)
+    point_to(rates, "single test\nof a layer", (0.18, 1 / 22), (1.15, 0.05))
     point_to(rates, "band", (0.12, 0.004), (1.0, 0.003))
-    write(rates, 1.75, 4.2, "band of the metal, factor 2")
+    write(rates, 1.75, 4.2, "band of the bulk, factor 2")
     return fig
 
 
 def supports(ax: Axes) -> None:
-    """A bar in tension under a dead load, held by an elastic structure, and held rigidly."""
-    blank(ax, (-1.6, 15.5), (-12.6, 3.4), "(a) Three supports")
+    """A bar in tension under a dead load, held by a spring, and held at a fixed length."""
+    blank(ax, (-1.6, 15.5), (-12.6, 3.4), "(a) Supports")
     for name, y in (
         ("dead load", 0.0),
-        ("held by a spring, $Z > 1$", -5.0),
+        ("elastic spring, $Z > 1$", -5.0),
         ("fixed, $Z = 1$", -10),
     ):
         ground(ax, (0, y + 1.2), (0, y - 1.2), depth=0.6, teeth=6)
@@ -776,22 +772,22 @@ def supports(ax: Axes) -> None:
 
 
 def held_bar() -> Figure:
-    """A bar held at a fixed length, and what its stress does."""
+    """A bar held at a fixed length, and its stress against time."""
     fig, (bar, graph) = figure(0.30, (1.15, 1.0))
-    blank(bar, (-1.2, 11.5), (-2.4, 2.4), "(a) A bar held at a fixed length")
+    blank(bar, (-1.2, 11.5), (-2.4, 2.4), "(a) Bar at fixed length")
     ground(bar, (0, 1.4), (0, -1.4), depth=0.45, teeth=7)
     ground(bar, (9, -1.4), (9, 1.4), depth=0.45, teeth=7)
     area(bar, np.array([(0, -0.42), (9, -0.42), (9, 0.42), (0, 0.42)]))
     line(bar, (-0.6, 0), (9.6, 0), width=THIN, linestyle=CENTRE, color=GREY)
     write(bar, 4.5, 0.95, r"$\sigma(t)/E+c(t)+a(t)=\mathrm{const.}$")
-    dimension(bar, (0, -0.42), (9, -0.42), "length fixed", offset=-0.9, side=1)
+    dimension(bar, (0, -0.42), (9, -0.42), "fixed length", offset=-0.9, side=1)
     time = np.linspace(0, 1, 100)
     for rate, color in ((2.0, INK), (30.0, INK), (7.0, AMBER)):
         graph.plot(time, (1 + rate * time) ** -0.25, color=color, linewidth=1.3)
     graph.set_xlim(0, 1.25)
     graph.set_ylim(0.25, 1.1)
-    write(graph, 1.02, 0.76, "slow edge", ha="left")
-    write(graph, 1.02, 0.42, "fast edge", ha="left")
+    write(graph, 1.02, 0.76, "slow solution", ha="left")
+    write(graph, 1.02, 0.42, "fast solution", ha="left")
     write(graph, 1.02, 0.595, "test", ha="left")
-    plot_axes(graph, "$t$", r"$\sigma$", "(b) Its stress")
+    plot_axes(graph, "$t$", r"$\sigma$", "(b) Stress")
     return fig

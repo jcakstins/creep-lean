@@ -33,6 +33,7 @@ from facts import (
     EDGE,
     FLANK,
     QUANTITIES,
+    REGIONS,
     STRAIGHT,
     Facts,
     facts,
@@ -95,16 +96,16 @@ def _curved_faces(ax, model: Model, eye: np.ndarray, near: np.ndarray, reach: fl
 
 
 def mesh(paper: Context) -> Figure:
-    """The mesh of the pipe with a branch, and how its answers settle as the elements shrink."""
+    """The mesh of the branched pipe, and the convergence of the strains with the element size."""
     model = Model.read(paper.sources.folder / "numerics/src/part7/pipe.inp")
     fig, (whole, close, graph) = figure(0.44, (1.05, 0.92, 1.0))
     eye = np.array([-0.25, -0.65, -0.70]) / np.linalg.norm([0.25, 0.65, 0.70])
     view = _curved_faces(whole, model, eye, CORNER, 1000.0)
-    drawing.blank(whole, *_limits(model.solid.nodes @ view), "(a) Mesh of the study")
+    drawing.blank(whole, *_limits(model.solid.nodes @ view), "(a) Mesh")
     middle, half = np.array([84.0, 12, 20]) @ view, 36.0
     _curved_faces(close, model, eye, CORNER, 100.0)
     box = [(at - half, at + half) for at in middle]
-    drawing.blank(close, *box, "(b) Where the bores meet")
+    drawing.blank(close, *box, "(b) Corner")
     for ax, words, at, place in (
         (whole, "corner", CORNER, (0.02, 0.86)),
         (close, "corner", CORNER, (0.17, 0.16)),
@@ -141,8 +142,8 @@ def mesh(paper: Context) -> Figure:
     graph_axes(
         graph,
         "(c) Strain at the corner",
-        "size $h$ of the elements, study = 1",
-        "difference from the limit, %",
+        "element size $h$, normalised",
+        "difference from limit, %",
     )
     graph.set_xlim(0, 1.5)
     graph.set_ylim(None, 0.35)
@@ -157,8 +158,8 @@ def _limits(points: np.ndarray) -> tuple[tuple[float, float], tuple[float, float
 
 
 def bounds(f: Facts) -> Figure:
-    """What a material can do and what the theorem allows, for the three quantities."""
-    names = ("(a) Hoop strain, corner", "(b) Creep strain, corner", "(c) Hoop strain, far away")
+    """The computed strains of materials in the band and the bounds, for the three quantities."""
+    names = ("(a) Hoop strain, corner", "(b) Creep strain, corner", "(c) Hoop strain, remote")
     fig, panels = figure(0.37, (1.0, 1.0, 1.0))
     for panel, quantity, title in zip(panels, QUANTITIES, names, strict=True):
         most = max(f.row(factor, quantity)["bound"] for factor in (1.2, 2.0))
@@ -178,10 +179,10 @@ def bounds(f: Facts) -> Figure:
         least = f.row(2.0, quantity)["middle run"]
         panel.set_xlim(least - 0.12 * (most - least), most + 0.06 * (most - least))
     handles = [
-        Line2D([], [], marker="o", ls="", color=BLUE, label="middle run"),
-        Line2D([], [], marker="s", ls="", color=BLUE, label="fast run"),
-        Line2D([], [], marker="x", ls="", color=GREY, label="mixtures, CalculiX"),
-        Line2D([], [], marker="D", ls="", color=AMBER, label="worst material found"),
+        Line2D([], [], marker="o", ls="", color=BLUE, label="reference"),
+        Line2D([], [], marker="s", ls="", color=BLUE, label="fast solution"),
+        Line2D([], [], marker="x", ls="", color=GREY, label="distributions, CalculiX"),
+        Line2D([], [], marker="D", ls="", color=AMBER, label="most adverse found"),
         Line2D([], [], color=INK, linewidth=2, label="bound"),
     ]
     _legend(fig, handles)
@@ -201,7 +202,7 @@ def _legend(fig: Figure, handles: list[Line2D]) -> None:
 
 
 def tubes(results: dict) -> Figure:
-    """The strain at failure of each tube over that of its fast run."""
+    """The strain at failure of each tube, normalised by that of its fast solution."""
     heats = results["published tests"]["strain at failure"]
     names = ("(a) Haynes 25, heat 1", "(b) Haynes 25, heat 2", "(c) N-155, thick")
     fig, panels = figure(0.42, (0.85, 1.6, 0.85))
@@ -224,23 +225,23 @@ def tubes(results: dict) -> Figure:
         _plain_ticks(panel.yaxis, (0.05, 0.1, 0.2, 0.5, 1, 2))
         panel.set_xticks([])
         panel.spines["bottom"].set_visible(False)
-    panels[0].set_ylabel("measured strain / fast run", fontsize=SMALL + 0.5)
+    panels[0].set_ylabel("measured strain / fast solution", fontsize=SMALL + 0.5)
     for panel in panels[1:]:
         panel.tick_params(labelleft=False)
     _legend(
         fig,
         [
-            Line2D([], [], marker="o", ls="", color=BLUE, ms=4, label="tube, among the tests"),
-            Line2D([], [], marker="o", ls="", color=BLUE, mfc="white", ms=4, label="tube, outside"),
-            Line2D([], [], color=INK, linewidth=1, label="fast run"),
-            Line2D([], [], color="#C9CED6", linewidth=2, label="from slow to fast run"),
+            Line2D([], [], marker="o", ls="", color=BLUE, ms=4, label="within range of tests"),
+            Line2D([], [], marker="o", ls="", color=BLUE, mfc="white", ms=4, label="extrapolated"),
+            Line2D([], [], color=INK, linewidth=1, label="fast solution"),
+            Line2D([], [], color="#C9CED6", linewidth=2, label="slow to fast solution"),
         ],
     )
     return fig
 
 
 def relaxation(results: dict) -> Figure:
-    """Four relaxation runs with the limits from creep tests."""
+    """Four relaxation tests with the limits from creep tests."""
     fig, panels = figure(0.42, (1.0,) * 4)
     for panel, letter, run in zip(
         panels, "abcd", results["relaxation tests"]["shown"], strict=True
@@ -259,8 +260,8 @@ def relaxation(results: dict) -> Figure:
         panel.set_xlim(4e-4, 400)
         panel.set_ylim(140, 305)
         held = run["hours held before"]
-        history = f"held {held:.0f} h,\nthen fixed" if held else "fixed at once"
-        words = f"{run['creep strain before, %']:.2f} % creep\nbefore; {history}"
+        history = f"held {held:.0f} h,\nthen fixed" if held else "fixed\nimmediately"
+        words = f"prior creep\n{run['creep strain before, %']:.2f} %; {history}"
         write(panel, 0.06, 0.05, words, ha="left", va="bottom", transform=panel.transAxes)
     panels[0].set_ylabel("stress, MPa", fontsize=SMALL + 0.5)
     for panel in panels[1:]:
@@ -269,7 +270,7 @@ def relaxation(results: dict) -> Figure:
 
 
 def one_dwell(f: Facts) -> Figure:
-    """What the scatter in creep does in one dwell, for three supports."""
+    """The influence of the scatter in creep rate in one dwell, for three supports."""
     fig, (drawn, strain, spread) = figure(0.36, (0.95, 1.0, 1.0))
     schematic.supports(drawn)
     found = f.results["real loads"]["one dwell"]
@@ -285,11 +286,11 @@ def one_dwell(f: Facts) -> Figure:
         ratio = found["fast over slow"][name]
         spread.plot(stress, ratio, color=color, linewidth=1.6)
         write(spread, 306, ratio[-1] + apart[name], words[name], ha="left")
-    graph_axes(strain, "(b) Creep strain, %", "time in the dwell, 1000 h")
+    graph_axes(strain, "(b) Creep strain, %", "dwell time, 1000 h")
     strain.set_xlim(0, 12.8)
     strain.set_ylim(0, None)
     _plain_ticks(strain.xaxis, (0, 5, 10))
-    graph_axes(spread, "(c) Fastest over slowest", "stress at the start, MPa")
+    graph_axes(spread, "(c) Ratio of creep strains", "initial stress, MPa")
     spread.set_xlim(100, 362)
     spread.set_ylim(1, 4.3)
     _plain_ticks(spread.xaxis, (100, 200, 300))
@@ -301,15 +302,15 @@ def heated_wall(f: Facts) -> Figure:
     fig, panels = figure(0.48, (1.0, 1.0))
     curves = (
         ("bound", {"color": INK, "linewidth": 1.8}, "bound"),
-        ("worst material found", {"color": AMBER, "linewidth": 1.5}, "worst material found"),
+        ("worst material found", {"color": AMBER, "linewidth": 1.5}, "most adverse found"),
         (
             "middle run",
             {"color": GREY, "linewidth": 1.3, "linestyle": (0, (4, 2.5))},
-            "usual rates",
+            "reference rates",
         ),
     )
     for panel, where, title in zip(
-        panels, ("the layer", "the far face"), ("(a) Layer", "(b) Far face"), strict=True
+        panels, ("the layer", "the far face"), ("(a) Layer", "(b) Opposite face"), strict=True
     ):
         for key, style, _ in curves:
             for dwells in (1, 25):
@@ -317,7 +318,7 @@ def heated_wall(f: Facts) -> Figure:
                 at = [row["thermal stress"] for row in rows]
                 look = style if dwells == 1 else {"color": style["color"], "ls": "", "marker": "o"}
                 panel.plot(at, [row[key] for row in rows], **look, **(RING if dwells > 1 else {}))
-        graph_axes(panel, title, "thermal stress at the face with the layer, MPa")
+        graph_axes(panel, title, "thermal stress at the layer face, MPa")
         panel.set_yscale("log")
         panel.yaxis.set_minor_locator(NullLocator())
         panel.set_ylim(1e-5, 2)
@@ -330,7 +331,7 @@ def heated_wall(f: Facts) -> Figure:
 
 
 def damage(results: dict) -> Figure:
-    """The creep damage in the carburised wall that can bend, against time."""
+    """The creep damage in the carburised wall that is free to bend, against time."""
     wall = results["carburised wall"]
     rows = wall["at 200 MPa over time"] + [
         r for r in wall["rows"] if (r["tension"], r["wall"]) == (200.0, "is free to bend")
@@ -338,16 +339,16 @@ def damage(results: dict) -> Figure:
     fig, panels = figure(0.48, (1.0, 1.0))
     curves = (
         ("bound", {"color": INK, "linewidth": 1.8}, "bound"),
-        ("worst material found", {"color": AMBER, "linewidth": 1.5}, "worst material found"),
-        ("all fast", {"color": BLUE, "linewidth": 1.5}, "everything fast"),
+        ("worst material found", {"color": AMBER, "linewidth": 1.5}, "most adverse found"),
+        ("all fast", {"color": BLUE, "linewidth": 1.5}, "upper-bound rates"),
         (
             "measured rates",
             {"color": GREY, "linewidth": 1.3, "linestyle": (0, (4, 2.5))},
-            "measured layer, mean metal",
+            "measured layer, reference bulk",
         ),
     )
     for panel, where, title in zip(
-        panels, ("the layer", "the far face"), ("(a) Layer", "(b) Far face"), strict=True
+        panels, ("the layer", "the far face"), ("(a) Layer", "(b) Opposite face"), strict=True
     ):
         chosen = sorted((r for r in rows if r["damage of"] == where), key=lambda r: r["hours"])
         hours = np.array([0.0] + [r["hours"] / 1000 for r in chosen])
@@ -361,15 +362,15 @@ def damage(results: dict) -> Figure:
         panel.set_xlim(0, 51)
         panel.set_ylim(0, None)
     panels[0].axhline(1, color=GREY, linewidth=THIN)
-    write(panels[0], 1.0, 1.03, r"$\omega=1$, a crack starts", ha="left", va="bottom")
+    write(panels[0], 1.0, 1.03, r"$\omega=1$, crack initiation", ha="left", va="bottom")
     panels[0].set_ylabel(r"mean creep damage $\omega$", fontsize=SMALL + 0.5)
     _legend(fig, [Line2D([], [], **style, label=name) for _key, style, name in curves])
     return fig
 
 
 def by_share(f: Facts) -> Figure:
-    """What a layer does to a wall, against its share of the area."""
-    fig, (metal, layer) = figure(0.50, (1.0, 1.0))
+    """The creep damage in a wall against the area fraction of the layer."""
+    fig, (bulk, layer) = figure(0.50, (1.0, 1.0))
     share = np.linspace(0, 0.45, 200)
     rows = {
         support: [
@@ -379,9 +380,9 @@ def by_share(f: Facts) -> Figure:
         ]
         for support in (STRAIGHT, BENDS)
     }
-    metal.axhspan(0.9, 1.1, color=CUT, linewidth=0)
-    metal.plot(100 * share, straight_rate(share), color=BLUE, linewidth=1.3)
-    metal.plot(
+    bulk.axhspan(0.9, 1.1, color=CUT, linewidth=0)
+    bulk.plot(100 * share, straight_rate(share), color=BLUE, linewidth=1.3)
+    bulk.plot(
         100 * share, 1 + 1.5 * amplification(LAYER_SLOWER) * share, color=AMBER, linewidth=1.3
     )
     layer.plot(100 * share, BRITTLER * straight_rate(share), color=BLUE, linewidth=1.3)
@@ -389,47 +390,50 @@ def by_share(f: Facts) -> Figure:
     for support, color in ((STRAIGHT, BLUE), (BENDS, AMBER)):
         x = [100 * r["share"] for r in rows[support]]
         inside = [BRITTLER * r["in the layer"] for r in rows[support]]
-        metal.plot(x, [r["metal"] for r in rows[support]], "o", color=color, ms=4.5, **RING)
+        bulk.plot(x, [r["metal"] for r in rows[support]], "o", color=color, ms=4.5, **RING)
         layer.plot(x, inside, "o", color=color, ms=4.5, **RING)
     bent = [(100 * r["share"], BRITTLER * r["in the layer"]) for r in rows[BENDS]]
     layer.plot(*np.array(bent).T, color=AMBER, linewidth=0.9, linestyle=(0, (4, 2.5)), zorder=1)
-    for ax, places in ((metal, f.metal_threshold), (layer, f.layer_threshold)):
+    for ax, places, heights in (
+        (bulk, f.bulk_threshold, {STRAIGHT: 0.23, BENDS: 0.11}),
+        (layer, f.layer_threshold, {STRAIGHT: 0.15, BENDS: 0.13}),
+    ):
         for support, color in ((STRAIGHT, BLUE), (BENDS, AMBER)):
+            x = 100 * places[support]
             ax.annotate(
-                f"{100 * places[support]:.1f} %",
-                (100 * places[support], 0),
-                (0, 12 if support == BENDS else 24),
+                f"{x:.1f} %",
+                (x, 0),
+                (x, heights[support]),
                 xycoords=("data", "axes fraction"),
-                textcoords="offset points",
+                textcoords=("data", "axes fraction"),
                 fontsize=SMALL,
                 color=INK,
                 ha="center",
                 arrowprops={"arrowstyle": "-|>", "color": color, "linewidth": 0.9, "shrinkB": 0},
             )
-    write(metal, 10.6, 1.0, "within 10 %", ha="center")
-    write(layer, 22, 0.86, "metal without a layer")
-    graph_axes(
-        metal, "(a) Metal, last sixth", "share of the layer in the area, %", "damage / no layer"
-    )
-    graph_axes(layer, "(b) Layer", "share of the layer in the area, %", "damage / no layer")
-    metal.set_xlim(0, 13)
-    metal.set_ylim(0.5, 1.6)
+    write(bulk, 10.6, 1.0, "within 10 %", ha="center")
+    write(layer, 22, 0.74, "uncarburised")
+    fraction, ratio = "area fraction of the layer, %", "damage / uncarburised"
+    graph_axes(bulk, "(a) Bulk, farthest sixth", fraction, ratio)
+    graph_axes(layer, "(b) Layer", fraction, ratio)
+    bulk.set_xlim(0, 13)
+    bulk.set_ylim(0.5, 1.6)
     layer.set_xlim(0, 45)
     layer.set_ylim(0, 3.7)
     _legend(
         fig,
         [
             Line2D([], [], marker="o", color=AMBER, ms=4.5, label="free to bend"),
-            Line2D([], [], marker="o", color=BLUE, ms=4.5, label="stays straight"),
-            Line2D([], [], color=INK, linewidth=1.3, label="proved rule"),
-            Line2D([], [], marker="o", ls="", color=INK, ms=4.5, label="runs"),
+            Line2D([], [], marker="o", color=BLUE, ms=4.5, label="straight"),
+            Line2D([], [], color=INK, linewidth=1.3, label="rule"),
+            Line2D([], [], marker="o", ls="", color=INK, ms=4.5, label="transient solutions"),
         ],
     )
     return fig
 
 
 def bar_tests(f: Facts) -> Figure:
-    """The rule against published tests of bars, and the share from which a layer matters."""
+    """The rule and published tests of bars, and the area fraction for a change of 10 %."""
     fig, (tests, chart) = figure(0.48, (1.0, 1.0))
     hollow, solid, thin = f.bar_groups
     range_ = [bar["amplification of the layer"] for bar in (hollow, *solid)]
@@ -446,10 +450,10 @@ def bar_tests(f: Facts) -> Figure:
     tests.set_xlim(0, 60)
     tests.set_ylim(0.08, 1.05)
     graph_axes(
-        tests, "(a) Bars in tension", "share of the layer in the area, %", "creep rate / no layer"
+        tests, "(a) Bars in tension", "area fraction of the layer, %", "creep rate / uncarburised"
     )
     point = 100 * hollow["share"], 1 / hollow["slower"]
-    drawing.point_to(tests, "hollow bar,\nthesis", point, (47, 0.36))
+    drawing.point_to(tests, "hollow bar", point, (47, 0.36))
     middle = solid[len(solid) // 2]
     point = 100 * middle["share"], 1 / middle["slower"]
     drawing.point_to(tests, "solid bars,\n0.138 mm", point, (22, 0.72))
@@ -465,10 +469,10 @@ def bar_tests(f: Facts) -> Figure:
             at = np.array([bar["amplification of the layer"] for bar in bars])
             y = 100 * share_that_matters(at, support)
             chart.plot(at, y, marker, color=color, ms=5, **RING)
-    write(chart, 5.9, 2.35, "stays straight", ha="left")
+    write(chart, 5.9, 2.35, "straight", ha="left")
     write(chart, 5.9, 0.42, "free to bend", ha="left")
     graph_axes(
-        chart, "(b) Share that changes the metal by 10 %", "$n(m-1)$ of the layer", "share, %"
+        chart, "(b) Fraction for a change of 10 %", "$n(m-1)$ of the layer", "area fraction, %"
     )
     chart.set_xlim(2, 14)
     chart.set_ylim(0, 5)
@@ -490,23 +494,21 @@ def by_depth(f: Facts) -> Figure:
     creep.plot(100 * shares, straight_rate(shares), color=GREY, linewidth=1.3, zorder=1)
     harm.set_yscale("log")
     _plain_ticks(harm.yaxis, (0.001, 0.002, 0.005, 0.01, 0.02))
-    graph_axes(harm, "", "share of the layer in the area of the tube, %", "mean creep damage")
-    graph_axes(
-        creep, "", "share of the layer in the area of the tube, %", "creep strain / no layer"
-    )
+    graph_axes(harm, "", "area fraction of the layer, %", "mean creep damage")
+    graph_axes(creep, "", "area fraction of the layer, %", "creep strain / uncarburised")
     for ax, title in ((harm, "(a) Damage after 250 000 h"), (creep, "(b) Creep strain")):
         ax.set_xlim(0, 29)
         top = ax.secondary_xaxis("top")
         top.set_xticks(share, ["", "", *(f"{x:g}" for x in depth[2:])])  # the first are too close
         top.tick_params(labelsize=SMALL, length=3)
         top.spines["top"].set_linewidth(0.8)
-        top.set_xlabel("depth of the layer, mm", fontsize=SMALL + 0.5)
+        top.set_xlabel("layer depth, mm", fontsize=SMALL + 0.5)
         ax.set_title(title, loc="left", fontsize=SMALL + 1, pad=8)
     creep.set_ylim(0, 1.1)
     _legend(
         fig,
         [
-            Line2D([], [], color=color, marker=marker, ms=5, label=site)
+            Line2D([], [], color=color, marker=marker, ms=5, label=REGIONS[site])
             for site, color, marker in sites
         ]
         + [Line2D([], [], color=GREY, linewidth=1.3, label="rule, straight wall")],

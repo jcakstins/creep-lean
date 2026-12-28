@@ -1,4 +1,4 @@
 number = 7
-title = "When is bounding creep data safe?"
+title = "Creep damage bounds for a material scatter band"
 subject = "Bounds on creep strain and creep damage for all materials within a scatter band, for general bodies and finite element models"
 status = "in progress"
