@@ -79,7 +79,7 @@ def scatter(f: Facts) -> Figure:
         (CONSTANT, -0.03, 0.0, "right"),
         (TUBE, -0.02, 0.08, "right"),
         (PLATE, 0.035, -0.03, "left"),
-        (HELD, 0.0, -0.09, "center"),
+        (HELD, 0.0, 0.17, "center"),
     ):
         row = f.scatter(name)
         write(spread, row["weight of life"] + dx, row["deviation"] + dy, SHORT[name], ha=side)

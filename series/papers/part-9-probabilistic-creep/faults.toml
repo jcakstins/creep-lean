@@ -543,3 +543,51 @@ why = "Theorem 11 stands in another row of the table and assumes it as well. For
 verdict = "repaired"
 severity = "minor"
 now = "The sensitivity in Theorem 11 and the results on creep rate and rupture life after Proposition 7 assume in addition a single strength of each cast"
+
+[[fault]]
+found = "2026-12-28 in reading 41c63b3e83aef6d7"
+was = "For 18 casts of Type 304 steel at 593 °C the computed standard deviation of the logarithm of the damage is lower than that of the life in the creep test by a factor of 2.5 at the bore of a pressurised tube, 2.3 at a hole in a plate and 3.6 in a bar at constant strain."
+why = "The factors were computed for one time, 1000 hours (results.json `time: 1000.0`; caption of tbl:scatter \"after 1000 hours\"), and the abstract does not say so. For the tube and the plate they depend strongly on it, because both carry a primary load and the weight of life returns towards one. Proposition 6 with the variances of the casts and the stored weights gives for the tube 2.4 at 1000 h (weight 0.50), 1.23 at 10 000 h (0.85) and 1.02 at 100 000 h (0.98), and for the plate 2.0, 1.21 (0.86) and 1.03 (0.98). A reader would take the factors as properties of the components over their life."
+verdict = "repaired"
+severity = "substantial"
+now = "the computed standard deviation of the logarithm of the damage after 1000 hours is lower than that of the life in the creep test by a factor of 2.5 at the bore of a pressurised tube, 2.3 at a hole in a plate and 3.6 in a bar at constant strain. In the tube and the plate, which carry a primary load, the factor decreases to 1.6 and 1.5 after 10 000 hours."
+
+[[fault]]
+found = "2026-12-28 in reading 41c63b3e83aef6d7"
+was = "The weight of life quantifies this: for the casts considered the standard deviation of the damage in the bar at constant strain is lower than that in the creep test by a factor of 3.6."
+why = "The factor 3.6 = 1.066/0.299 is that of the standard deviations of the logarithm of the damage and of the life, and it was computed after 1000 hours only (tbl:scatter, results.json `scatter of casts`). The sentence names neither the logarithm nor the time."
+verdict = "repaired"
+severity = "minor"
+now = "For the casts considered the standard deviation of the logarithm of the damage in the bar at constant strain after 1000 hours is lower than that in the creep test by a factor of 3.6."
+
+[[fault]]
+found = "2026-12-28 in reading 41c63b3e83aef6d7"
+was = "The objective of the present work is an analytical model for the variability of creep damage between casts, with every derivation formally verified, and its comparison with tests."
+why = "Only the 30 Lean statements behind the numbered results are formally verified. Other derivations have no Lean statement in statements.md, for example the least scatter at kappa_* (@eq:least) and the relation in the creep rate ratio (@eq:rate). The paper says that these were checked by computer algebra and that a result resting on computer algebra was \"tested but not proved\"."
+verdict = "repaired"
+severity = "minor"
+now = "The objective of the present work is an analytical model for the variability of creep damage between casts, with all theorems formally proved, and its comparison with tests."
+
+[[fault]]
+found = "2026-12-28 in reading 41c63b3e83aef6d7"
+was = "evaluated at the bore; a plate with a circular hole under a remote tension of 70 MPa"
+why = "The von Mises stress of the elastic tube at the bore is sqrt(3) * 75 * 4/3 = 173.2 MPa. The value used is 165.0 MPa (results.json `tube wall`, `first stress` 164.99; table 165), which is 173.2/1.025^2 = 164.9, the stress in the middle of the innermost of the 20 rings, 2.5 % of the inner radius away from the bore. At load application the damage rate at the bore is higher by (1.05)^7.555 = 1.45."
+verdict = "repaired"
+severity = "minor"
+now = "evaluated in the innermost of 20 rings of equal width, whose middle is 2.5 % of the inner radius from the bore; a plate with a circular hole under a remote tension of 70 MPa"
+
+[[fault]]
+found = "2026-12-28 in reading 41c63b3e83aef6d7"
+was = "The tests support this between\n  69 and 241 MPa for the creep rate and between 207 and 241 MPa for the ductility."
+why = "Below 207 MPa the support is from three casts only (544, 807, 845; results.json `long tests`), each relative to cast 796. The paper says \"down to 69 MPa for the creep rate of three casts\". The README drops this limit and does not name the life ratio, which like the ductility was compared only between 207 and 241 MPa."
+verdict = "repaired"
+severity = "minor"
+now = "The tests support this between\n  207 and 241 MPa for both ratios, and down to 69 MPa for the creep rate of three casts."
+
+[[fault]]
+found = "2026-12-28 in reading 41c63b3e83aef6d7"
+was = "Five of six comparisons agree, some of them with little power because repeated tests scatter widely."
+why = "In tbl:comparisons four comparisons have \"Yes\" (T2, T3, T5, T6), T4 has \"No\", and T1 has \"Known beforehand\": it \"used known numbers and is an illustration\". Counted against criteria written down beforehand, as the README says below, four agree and not five."
+verdict = "repaired"
+severity = "minor"
+now = "Of six comparisons four agree, some of them with little power because repeated tests scatter widely."

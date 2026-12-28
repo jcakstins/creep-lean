@@ -101,6 +101,31 @@ def components(f: Facts):
     )
 
 
+def later(f: Facts):
+    """The weight of life and the scatter of the damage as time goes on."""
+    rows = []
+    for name, words in NAMES.items():
+        found = f.later(name)
+        weights = [f"{row['weight of life']:.2f}" for row in found]
+        rows.append((words, *weights, *(f"{row['deviation']:.2f}" for row in found)))
+    return _table(
+        rows,
+        (
+            "Component",
+            "Weight, 1000 h",
+            "Weight, 3000 h",
+            "Weight, 10 000 h",
+            "Scatter, 1000 h",
+            "Scatter, 3000 h",
+            "Scatter, 10 000 h",
+        ),
+        "Weight of life in the reference material and scatter of the damage of the "
+        f"{f.results['casts']['number']} casts at three times. Scatter is the standard deviation "
+        "of the logarithm of the damage.",
+        "tbl:later",
+    )
+
+
 def scatter(f: Facts):
     rows = []
     for name, words in NAMES.items():
@@ -269,7 +294,7 @@ def use(n, f: Facts):
             "Trial solution for the band whose width is the highest score of the tested casts, "
             f"from bands of all widths fixed before the tests ({n.name('component')})",
             "The same probability, also only for an exchangeable cast. No creep law is assumed "
-            "within the band",
+            "within the band. The elastic constants must not vary with time",
         ),
         (
             "Creep rate and ductility from different casts",

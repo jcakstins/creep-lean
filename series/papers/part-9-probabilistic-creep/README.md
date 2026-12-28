@@ -27,9 +27,10 @@ mean so far, as in relaxation.
 With damage proportional to `t^κ`, the variance of `ln D` is
 `κ² Var(ln k) + (1 - κ)² Var(ln y) + 2 κ (1 - κ) Cov(ln k, ln y)`.
 
-**Evidence.** Proved in Lean (G5, G7). Computed for 18 casts of Type 304 steel: the scatter is lower
-than that of the life in a creep test at the bore of a tube, at a hole in a plate and in a bar held at
-constant strain.
+**Evidence.** Proved in Lean (G5, G7). Computed for 18 casts of Type 304 steel: after 1000 hours
+the scatter is lower than that of the life in a creep test at the bore of a tube, at a hole in a plate
+and in a bar held at constant strain. In the tube and the plate, which carry a primary load, the
+reduction decreases with time.
 
 ### 3. Single strength of a cast
 
@@ -63,9 +64,9 @@ wide at low failure probabilities.
 
 ### 6. Comparison with tests
 
-Five of six comparisons agree, some of them with little power because repeated tests scatter widely.
-The comparison with pressurised tubes fails: two of ten tubes exceed the bound derived from bars of
-other casts.
+Of six comparisons four agree, some of them with little power because repeated tests scatter widely.
+One, the ratio of the scatter of life to that of creep rate, was known beforehand. The comparison
+with pressurised tubes fails: two of ten tubes exceed the bound derived from bars of other casts.
 
 **Evidence.** Measured, against criteria that were written down beforehand in
 `numerics/comparison-plan.md`.
@@ -73,7 +74,7 @@ other casts.
 ## Limitations
 
 - The two ratios of a cast are assumed to be the same at every stress. The tests support this between
-  69 and 241 MPa for the creep rate and between 207 and 241 MPa for the ductility.
+  207 and 241 MPa for both ratios, and down to 69 MPa for the creep rate of three casts.
 - Loads and temperature are steady, except for the bounds from a trial solution, which require elastic
   constants that do not vary with time.
 - The mean damage rate at the position must not increase with time.

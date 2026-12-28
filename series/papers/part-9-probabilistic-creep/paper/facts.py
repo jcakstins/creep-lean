@@ -73,6 +73,20 @@ class Facts:
         """The scatter of the creep test over that of the damage in a component."""
         return self.results["casts"]["deviation of life"] / self.scatter(name)["deviation"]
 
+    def later(self, name: str) -> list[dict]:
+        """The scatter of the damage in a component at each of the later times."""
+        return self.results["later scatter of casts"][name]
+
+    def last_reduction(self, name: str) -> float:
+        """The scatter of the creep test over that of the damage at the last of these times."""
+        return self.results["casts"]["deviation of life"] / self.later(name)[-1]["deviation"]
+
+    @property
+    def last_formula_errors(self) -> list[float]:
+        """How far the scatter from the weights is above that of the casts at the last time."""
+        rows = [self.later(name)[-1] for name in (TUBE, PLATE, HELD)]
+        return [row["from the weights"] / row["deviation"] - 1 for row in rows]
+
     @property
     def formula_errors(self) -> list[float]:
         """How far the scatter from the weights is from that of the casts, by component."""

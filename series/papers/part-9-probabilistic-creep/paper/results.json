@@ -611,6 +611,112 @@
       "limit": 1.1577121481058712
     }
   },
+  "later scatter of casts": {
+    "constant stress": [
+      {
+        "time": 1000.0,
+        "weight of life": 1.0000000000000058,
+        "deviation": 1.066261109582115,
+        "from the weights": 1.0662611095821224,
+        "without the link": 1.0662611095821148,
+        "limit": 1.1577121481058712
+      },
+      {
+        "time": 3000.0,
+        "weight of life": 0.9999999999999942,
+        "deviation": 1.066261109582115,
+        "from the weights": 1.0662611095821073,
+        "without the link": 1.066261109582115,
+        "limit": 1.1577121481058712
+      },
+      {
+        "time": 10000.0,
+        "weight of life": 0.9999999999999928,
+        "deviation": 1.0662611095821148,
+        "from the weights": 1.066261109582105,
+        "without the link": 1.0662611095821148,
+        "limit": 1.1577121481058712
+      }
+    ],
+    "tube wall": [
+      {
+        "time": 1000.0,
+        "weight of life": 0.49740295180307825,
+        "deviation": 0.42515045199913176,
+        "from the weights": 0.4466047247150537,
+        "without the link": 0.5548092134947283,
+        "limit": 1.1577121481058712
+      },
+      {
+        "time": 3000.0,
+        "weight of life": 0.6446344716015104,
+        "deviation": 0.49907028501402917,
+        "from the weights": 0.6132471306672989,
+        "without the link": 0.606204948825903,
+        "limit": 1.1577121481058712
+      },
+      {
+        "time": 10000.0,
+        "weight of life": 0.8454359611030988,
+        "deviation": 0.6732084056249038,
+        "from the weights": 0.8647856419560115,
+        "without the link": 0.7442743085161218,
+        "limit": 1.1577121481058712
+      }
+    ],
+    "plate with a hole": [
+      {
+        "time": 1000.0,
+        "weight of life": 0.5687401742431352,
+        "deviation": 0.4591522664889519,
+        "from the weights": 0.5242989199406065,
+        "without the link": 0.5820637639983083,
+        "limit": 1.1577121481058712
+      },
+      {
+        "time": 3000.0,
+        "weight of life": 0.7006663893964707,
+        "deviation": 0.5631288105510361,
+        "from the weights": 0.6816306788161524,
+        "without the link": 0.6581974767704873,
+        "limit": 1.1577121481058712
+      },
+      {
+        "time": 10000.0,
+        "weight of life": 0.8564631973226251,
+        "deviation": 0.7237600743069449,
+        "from the weights": 0.8790030945314742,
+        "without the link": 0.7855637899830822,
+        "limit": 1.1577121481058712
+      }
+    ],
+    "held bar": [
+      {
+        "time": 1000.0,
+        "weight of life": 0.21393558686995395,
+        "deviation": 0.2988951491479177,
+        "from the weights": 0.29681899996863165,
+        "without the link": 0.42801868950680144,
+        "limit": 1.1577121481058712
+      },
+      {
+        "time": 3000.0,
+        "weight of life": 0.1967757020913126,
+        "deviation": 0.30105779512348185,
+        "from the weights": 0.3017011050130856,
+        "without the link": 0.4223403914139893,
+        "limit": 1.1577121481058712
+      },
+      {
+        "time": 10000.0,
+        "weight of life": 0.1840490424835643,
+        "deviation": 0.3050866354100752,
+        "from the weights": 0.30643620135103306,
+        "without the link": 0.419072454067458,
+        "limit": 1.1577121481058712
+      }
+    ]
+  },
   "scatter of bars": {
     "constant stress": {
       "weight of life": 1.0000000000000058,

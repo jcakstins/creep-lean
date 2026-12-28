@@ -136,7 +136,7 @@ def section(paper: Context) -> list:
         "### Objectives and contributions",
         text(
             "The objective of the present work is an analytical model for the variability of",
-            "creep damage between casts, with every derivation formally verified, and its",
+            "creep damage between casts, with all theorems formally proved, and its",
             "comparison with tests. A result is described as *new* if it was not found in the",
             "sources consulted (@sec:limits). The contributions are as follows.",
         ),

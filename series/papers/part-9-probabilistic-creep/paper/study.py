@@ -39,7 +39,7 @@ PER_DECADE = 30
 FINER_PLATE = 16, 10
 """Elements around the hole and across the plate, against 12 and 8 in the study."""
 LATER = (TIME, 3000.0, 10000.0)
-"""The times in h of the shares of the bars that fail."""
+"""The times in h of the shares of the bars that fail, and of the scatter as time goes on."""
 TESTED = 19
 GROUPS = 20000
 STRENGTHS = 100000
@@ -175,6 +175,10 @@ def study() -> dict:
         "casts": described(casts),
         "bars": described(bars),
         "scatter of casts": {name: scatter(point, TIME, casts) for name, point in points.items()},
+        "later scatter of casts": {
+            name: [{"time": time, **scatter(point, time, casts)} for time in LATER]
+            for name, point in points.items()
+        },
         "scatter of bars": {name: scatter(point, TIME, bars) for name, point in points.items()},
         "links": {
             name: [{"time": time, **share_that_fails(point, time, bars)} for time in LATER]
