@@ -40,7 +40,8 @@ def section(paper: Context) -> list:
         text(
             "**Influence of the critical depth.** The critical depth is often uncertain because",
             "the toughness is uncertain. The life is expressed here as the growth load up to this",
-            "depth.",
+            "depth. The initial depth is $a_0$, the critical depth is $a_2$, and $Lambda (a_1 ->",
+            "a_2)$ is the growth load that takes the crack from a depth $a_1$ to the depth $a_2$.",
         ),
         tb.equation(
             "(ln(a_2 \\/ a_1)) / (ln(a_2 \\/ a_0)) <= "
@@ -80,7 +81,9 @@ def section(paper: Context) -> list:
             "T_w)$, where $sigma_y$ is the proof stress. Let $K = Y sigma sqrt(pi a)$ with a",
             "geometry factor $Y (x)$ that depends on the relative depth $x = a \\/ T_w$. Let $m >",
             "0$ be the greatest value of $Y (x) (1 - x) sqrt(x)$ over the depths that are",
-            "considered, reached at one of them.",
+            "considered, reached at one of them. The toughness is also given as the energy $J$",
+            "per unit area of crack growth, which is related to $K_(m a t)$ by the elastic modulus",
+            "$E$ and Poisson's ratio $nu$.",
         ),
         tb.equation(
             "T^* = 1 / pi ((f(1) K_(m a t)) / (m sigma_y))^2, quad quad "

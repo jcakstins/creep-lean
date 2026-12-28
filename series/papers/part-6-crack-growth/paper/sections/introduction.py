@@ -111,8 +111,10 @@ def section(paper: Context) -> list:
             "Growth under these conditions can be calculated for an individual case from a creep",
             "law, a load history and a crack geometry. A single calculation does not establish",
             "which results are general. The objective of the present work is a general model of",
-            "crack growth up to fracture and its application to carburised Type 316H steel. Four",
-            "aspects are examined.",
+            "crack growth up to fracture and its application to carburised Type 316H steel. The",
+            "growth rate is taken as proportional to $(C^*)^q$ with a constant exponent $q$",
+            "(@eq:law), and the growth load is the integral over time of the creep power to the",
+            "power $q$ (@eq:load). Four aspects are examined.",
         ),
         steps(
             f"""*Growth in a relaxation dwell.* The growth load is estimated without a creep law.

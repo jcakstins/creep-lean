@@ -138,7 +138,9 @@ def section(paper: Context) -> list:
             caption=(
                 "Deepest cracks of the tests. (a) Predicted and measured depth. (b) Depth as a "
                 "function of the growth load, with the predictions for a layer of 0.14 mm and a "
-                f"crack spacing of {sig(t['spacings'][0], 2)} mm. The predictions are not fitted."
+                f"crack spacing of {sig(t['spacings'][0], 2)} mm. The growth load $Lambda$ is "
+                "divided by $Lambda_min$, the smallest of all tests. The predictions are not "
+                "fitted."
             ),
             label="fig:tests",
         ),

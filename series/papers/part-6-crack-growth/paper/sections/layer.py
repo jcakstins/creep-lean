@@ -22,8 +22,9 @@ def section(paper: Context) -> list:
             "creep rate that is lower than that of the bulk by the factor $k$, with the same",
             "exponent $n$. It is bonded to the bulk. Before the crack arrives, the two regions",
             "therefore have the same creep rate, and in steady-state creep the more",
-            "creep-resistant layer carries the higher stress [@cakstins2026b]. The numerical",
-            "values are those of @tbl:inputs.",
+            "creep-resistant layer carries the higher stress [@cakstins2026b]. The creep powers of",
+            "the layer and of the bulk are $p_L$ and $p_B$. The numerical values are those of",
+            "@tbl:inputs.",
         ),
         "### Creep power in the layer {#sec:which}",
         tb.equation(

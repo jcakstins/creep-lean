@@ -48,6 +48,34 @@ def symbols():
             "length in the depth $a_e$ of @eq:extra, factor on the $K$ of the additional stress of "
             "the layer",
         ),
+        (
+            "$t$, $epsilon^c$, $epsilon^e$",
+            "time, creep strain since loading, elastic strain, @eq:joined",
+        ),
+        (
+            "$C^*$, $C(t)$",
+            "crack-tip parameter in steady-state creep, @eq:cstar, and in the transient, "
+            "@eq:transient",
+        ),
+        (
+            "$overline(epsilon)_f$, $epsilon_(f L)$",
+            "mean ductility over a range of depth, @eq:ductility, and ductility of the layer",
+        ),
+        (
+            "$P$, $P_L$, $M_y$",
+            "load and limit load, @eq:diagram; proof stress of the layer over that of the bulk, "
+            "@eq:lr",
+        ),
+        (
+            "$Delta sigma$, $a_e$",
+            "additional stress of the layer, and depth of a crack that accounts for it, @eq:extra",
+        ),
+        ("$K_a$, $f_d$", "arrest toughness and dynamic factor, @sec:strong"),
+        (
+            "$x$",
+            "depth; in @eq:joined a function of the creep strain, in @eq:master the stress at the "
+            "end of a dwell over $sigma_0$, in @eq:wall the relative depth $a \\/ T_w$",
+        ),
     ]
     return _table(
         [{"Symbol": symbol, "Meaning": meaning} for symbol, meaning in rows],
@@ -100,8 +128,8 @@ def inputs(f: Facts):
         (
             "Modulus, for dwells only",
             f"$E = {f.dwell['modulus'] / 1000:.0f}$ GPa",
-            f"$3 E_0 \\/ (2 (1 + nu))$ with $E_0 = {young / 1000:.0f}$ GPa, $nu = {poisson:g}$, "
-            "rounded values",
+            f"$3 E_0 \\/ (2 (1 + nu))$ with Young's modulus $E_0 = {young / 1000:.0f}$ GPa and "
+            f"$nu = {poisson:g}$, rounded values",
         ),
     ]
     return _table(

@@ -6,7 +6,7 @@ General crack growth law up to fracture and application to a carburised layer of
 
 Produced with AI. Claude, an AI model made by Anthropic, wrote the proofs, the code and the text of this paper under the author's direction. A computer program checked the proofs. It did not check the assumptions. The principal ones are listed under Limitations. The author has read an earlier version of this draft but has not compared its results with the Lean statements, and it needs review by a specialist.
 
-**Abstract.** In the UK's advanced gas-cooled reactors, Type 316H stainless steel boiler components are carburised by the coolant. Creep cracks in them can grow under relaxing stresses, through material of varying ductility and in the vicinity of other cracks, whereas growth laws are mostly derived from single cracks in one material under steady load. A general model of growth up to fracture is derived and applied to a carburised layer. The growth rate is taken as $D (C^*)^q \/ epsilon_f$, with $C^*$ from finite element analysis, and fracture is assessed with the SINTAP/FITNET procedure. For this growth law it is proved in Lean 4 that, if the ductility and the driving length depend on depth only, the depth reached from a given initial depth depends on the load history through a single scalar, the growth load. Further theorems give a bound on the growth load of a relaxing dwell without a primary load, the wall thickness up to which the ligament of a homogeneous wall yields before fracture, and conditions under which a fracture assessment with bulk properties is conservative for a crack that has penetrated a layer of higher strength. For equal parallel cracks in uniform material and in plane strain, at the creep exponent of 9.82 of this steel, the computed $C^*$ is governed by the crack spacing once this is less than about eight times the depth. Growth measured on specimens with many cracks can therefore underestimate the growth of a single crack in a component. In the thicker layers of 23 published interrupted tests, the depth of the deepest cracks increases linearly with the growth load. A single crack in uniform material with a far smaller initial depth does not show this behaviour, whereas a brittle layer and closely spaced cracks together explain it. With the growth constants of the literature, steady creep in each test and equal cracks that start with the test, the depths imply a bulk ductility of at least 0.17 as a strain, and with a measured value of 0.21 the predicted depths are 0.91 to 3.8 times the measured ones.
+**Abstract.** In the UK's advanced gas-cooled reactors, Type 316H stainless steel boiler components are carburised by the coolant. Creep cracks in them can grow under relaxing stresses, through material of varying ductility and in the vicinity of other cracks, whereas growth laws are mostly derived from single cracks in one material under steady load. A general model of growth up to fracture is derived and applied to a carburised layer. The growth rate is taken as $D (C^*)^q \/ epsilon_f$, with the crack-tip parameter $C^*$ from finite element analysis, the creep ductility $epsilon_f$ and constants $D$ and $q$, and fracture is assessed with the SINTAP/FITNET procedure. For this growth law it is proved in Lean 4 that, if the ductility and the driving length depend on depth only, the depth reached from a given initial depth depends on the load history through a single scalar, the growth load. Further theorems give a bound on the growth load of a relaxing dwell without a primary load, the wall thickness up to which the ligament of a homogeneous wall yields before fracture, and conditions under which a fracture assessment with bulk properties is conservative for a crack that has penetrated a layer of higher strength. For equal parallel cracks in uniform material and in plane strain, at the creep exponent of 9.82 of this steel, the computed $C^*$ is governed by the crack spacing once this is less than about eight times the depth. Growth measured on specimens with many cracks can therefore underestimate the growth of a single crack in a component. In the thicker layers of 23 published interrupted tests, the depth of the deepest cracks increases linearly with the growth load. A single crack in uniform material with a far smaller initial depth does not show this behaviour, whereas a brittle layer and closely spaced cracks together explain it. With the growth constants of the literature, steady creep in each test and equal cracks that start with the test, the depths imply a bulk ductility of at least 0.17 as a strain, and with a measured value of 0.21 the predicted depths are 0.91 to 3.8 times the measured ones.
 
 **Keywords:** creep crack growth; $C^*$; stress relaxation; elastic follow-up; multiple cracks; carburisation; Type 316H stainless steel; fracture; formal proof; Lean 4.
 
@@ -38,7 +38,7 @@ All three can occur together in the boilers of the UK's advanced gas-cooled reac
 
 ### Objectives and contributions {#sec:aim}
 
-Growth under these conditions can be calculated for an individual case from a creep law, a load history and a crack geometry. A single calculation does not establish which results are general. The objective of the present work is a general model of crack growth up to fracture and its application to carburised Type 316H steel. Four aspects are examined.
+Growth under these conditions can be calculated for an individual case from a creep law, a load history and a crack geometry. A single calculation does not establish which results are general. The objective of the present work is a general model of crack growth up to fracture and its application to carburised Type 316H steel. The growth rate is taken as proportional to $(C^*)^q$ with a constant exponent $q$ (@eq:law), and the growth load is the integral over time of the creep power to the power $q$ (@eq:load). Four aspects are examined.
 
 1. *Growth in a relaxation dwell.* The growth load is estimated without a creep law. In a dwell without a primary load, in which the stress relaxes with a constant follow-up factor and does not become compressive, the growth load has an upper bound for $0 < q <= 1$ that is independent of the creep law. After an elastic start the transient at the crack tip adds a second term. For $q < 1$ and a practically constant crack depth this term is bounded as well, and it depends on the creep law through the creep exponent only, if $C(t)$ is taken as the sum of its steady-state value and a term that decreases as $1 \/ t$ (Theorem 6 and Proposition 7).
 2. *Growth into more ductile material.* The effect of a step in ductility is determined. If the ductility and the driving length depend on depth only, a step to a higher ductility at depth slows creep crack growth by the growth law and does not arrest it. The crack passes any depth down to which the growth function $g$, the growth rate per unit of growth load, stays above a positive value, once the growth load is large enough (Proposition 5). A sufficient condition for arrest is also derived.
@@ -103,6 +103,13 @@ The transient after an elastic start is not included in @eq:cstar. It is added i
 | r, ell | mean radius of a tube, length for the restraint of its wall, @eq:held |
 | sigma_y, J | proof stress of the bulk, toughness expressed as energy |
 | delta, V | length in the depth a_e of @eq:extra, factor on the K of the additional stress of the layer |
+| t, epsilon^c, epsilon^e | time, creep strain since loading, elastic strain, @eq:joined |
+| C^*, C(t) | crack-tip parameter in steady-state creep, @eq:cstar, and in the transient, @eq:transient |
+| overline(epsilon)_f, epsilon_(f L) | mean ductility over a range of depth, @eq:ductility, and ductility of the layer |
+| P, P_L, M_y | load and limit load, @eq:diagram; proof stress of the layer over that of the bulk, @eq:lr |
+| Delta sigma, a_e | additional stress of the layer, and depth of a crack that accounts for it, @eq:extra |
+| K_a, f_d | arrest toughness and dynamic factor, @sec:strong |
+| x | depth; in @eq:joined a function of the creep strain, in @eq:master the stress at the end of a dwell over sigma_0, in @eq:wall the relative depth a \/ T_w |
 
 ### Numerical methods {#sec:proofs}
 
@@ -126,7 +133,7 @@ The model is compared with the 23 interrupted creep tests of Eaton-Mckay et al. 
 | Proof stress at 550 °C, for fracture only | bulk 189 MPa, layer 516 MPa | [@eatonmckay2022] |
 | Initial depth of the crack | 0.02 mm | Assumed |
 | Creep law, for dwells only | primary strain 2.96 times 10^(-14) t^0.421 sigma^4.18, secondary rate 5.28 times 10^(-26) sigma^8.2 (MPa, h) | RCC-MR at 550 °C, as tabulated in [@coules2020]; strain hardening |
-| Modulus, for dwells only | E = 185 GPa | 3 E_0 \/ (2 (1 + nu)) with E_0 = 160 GPa, nu = 0.3, rounded values |
+| Modulus, for dwells only | E = 185 GPa | 3 E_0 \/ (2 (1 + nu)) with Young's modulus E_0 = 160 GPa and nu = 0.3, rounded values |
 
 ## General results {#sec:results}
 
@@ -226,7 +233,7 @@ In the figure: Norton, $n = 3$; Norton, $n = 5$; Norton, $n = 9.82$; Stress at t
 
 The curve of @fig:dwell also gives the creep damage of a dwell, with other exponents [@cakstins2026].
 
-**Accuracy of the bound.** @tbl:dwells gives the results for dwells of 10 to 100 000 h from 300 MPa, computed with the creep law of @tbl:inputs, which comprises primary and secondary creep. The growth load is 0.41 to 0.53 of the bound under strain control and 0.35 to 0.52 for $Z = 3$. In these cases the bound is too high by a factor of about two to three.
+**Accuracy of the bound.** @tbl:dwells gives the results for dwells of 10 to 100 000 h from 300 MPa, computed with the creep law of @tbl:inputs, which comprises primary and secondary creep. The growth load is 0.41 to 0.53 of the bound under strain control and 0.35 to 0.52 for $Z = 3$. In these cases the bound is too high by a factor of about two to three.
 
 [tbl:dwells] Results for dwells from 300 MPa computed with the creep law of @tbl:inputs. The stress at the end of the dwell is relative to the initial stress, and the growth load is relative to the bound of @eq:anylaw.
 
@@ -234,11 +241,11 @@ The curve of @fig:dwell also gives the creep damage of a dwell, with other expon
 | --- | --- | --- | --- | --- |
 | 10 | 0.68 | 0.48 | 0.81 | 0.35 |
 | 100 | 0.56 | 0.53 | 0.70 | 0.47 |
-| 1 000 | 0.45 | 0.52 | 0.58 | 0.52 |
-| 10 000 | 0.36 | 0.47 | 0.46 | 0.52 |
-| 100 000 | 0.28 | 0.41 | 0.36 | 0.49 |
+| 1 000 | 0.45 | 0.52 | 0.58 | 0.52 |
+| 10 000 | 0.36 | 0.47 | 0.46 | 0.52 |
+| 100 000 | 0.28 | 0.41 | 0.36 | 0.49 |
 
-**Numerical example.** A single crack of 0.25 mm depth in bulk material is considered, with an initial stress of 300 MPa, $Z = 1$, $n = 8.2$ and a dwell of 1 000 h. With the driving lengths at the start, @eq:total gives 0.14 mm of growth: 0.077 mm from the relaxation and 0.062 mm from the transient. The most severe case of Norton creep gives 0.050 mm in place of the first contribution. Both driving lengths increase in proportion to the depth during growth. With the first form of @eq:depths the growth is then at most 0.18 mm.
+**Numerical example.** A single crack of 0.25 mm depth in bulk material is considered, with an initial stress of 300 MPa, $Z = 1$, $n = 8.2$ and a dwell of 1 000 h. With the driving lengths at the start, @eq:total gives 0.14 mm of growth: 0.077 mm from the relaxation and 0.062 mm from the transient. The most severe case of Norton creep gives 0.050 mm in place of the first contribution. Both driving lengths increase in proportion to the depth during growth. With the first form of @eq:depths the growth is then at most 0.18 mm.
 
 ### Driving length {#sec:driving}
 
@@ -280,7 +287,7 @@ $$ K_r <= f(L_r), quad quad K_r = K / K_(m a t), quad L_r = P / P_L $$ {#eq:diag
 
 where the assessment curve $f$ decreases with $L_r$. The *critical depth* is the depth at which @eq:diagram is no longer met. In the numerical work the standard curve is used (Option 1B [@zerbst2007, Section 6.4.3]). It is terminated at $L_r = 1$, where $f = 0.56$, so that no credit is taken for hardening.
 
-**Influence of the critical depth.** The critical depth is often uncertain because the toughness is uncertain. The life is expressed here as the growth load up to this depth.
+**Influence of the critical depth.** The critical depth is often uncertain because the toughness is uncertain. The life is expressed here as the growth load up to this depth. The initial depth is $a_0$, the critical depth is $a_2$, and $Lambda (a_1 -> a_2)$ is the growth load that takes the crack from a depth $a_1$ to the depth $a_2$.
 
 $$ (ln(a_2 \/ a_1)) / (ln(a_2 \/ a_0)) <= (Lambda(a_1 -> a_2)) / (Lambda(a_0 -> a_2)) <= (a_2 - a_1) / (a_2 - a_0) $$ {#eq:share}
 
@@ -290,7 +297,7 @@ $$ (ln(a_2 \/ a_1)) / (ln(a_2 \/ a_0)) <= (Lambda(a_1 -> a_2)) / (Lambda(a_0 -> 
 
 **Interpretation.** In uniform material a crack with the driving length of @eq:limits meets both conditions, as a single crack or in an array, for every $q$ from 0 to 1. The limits require no growth constant, no stress and no spacing. As an example, a crack that is shallow relative to its wall grows from 0.2 mm to a critical depth of 5 mm. If the critical depth is only half of this value, between 22 and 52 % of the life is lost. A single crack loses 26 %. Most of its life is spent while it is shallow. When the crack is deep relative to the wall, $R$ increases faster than the depth. Once $R^q$ does so too, the second condition is violated, and only the upper limit is certain.
 
-**Fracture or collapse.** A wall of thickness $T_w$ is considered that is restrained against rotation, as in a tube. The ligament yields at $sigma = sigma_y (1 - a \/ T_w)$, where $sigma_y$ is the proof stress. Let $K = Y sigma sqrt(pi a)$ with a geometry factor $Y (x)$ that depends on the relative depth $x = a \/ T_w$. Let $m > 0$ be the greatest value of $Y (x) (1 - x) sqrt(x)$ over the depths that are considered, reached at one of them.
+**Fracture or collapse.** A wall of thickness $T_w$ is considered that is restrained against rotation, as in a tube. The ligament yields at $sigma = sigma_y (1 - a \/ T_w)$, where $sigma_y$ is the proof stress. Let $K = Y sigma sqrt(pi a)$ with a geometry factor $Y (x)$ that depends on the relative depth $x = a \/ T_w$. Let $m > 0$ be the greatest value of $Y (x) (1 - x) sqrt(x)$ over the depths that are considered, reached at one of them. The toughness is also given as the energy $J$ per unit area of crack growth, which is related to $K_(m a t)$ by the elastic modulus $E$ and Poisson's ratio $nu$.
 
 $$ T^* = 1 / pi ((f(1) K_(m a t)) / (m sigma_y))^2, quad quad K_(m a t)^2 = (E J) / (1 - nu^2) $$ {#eq:wall}
 
@@ -335,7 +342,7 @@ In the figure: Relative wall thickness, $T_w/T^*$; Critical depth, $a/T_w$; (a) 
 
 ## Application to a carburised layer {#sec:layer}
 
-A layer of depth $t_L$ has the ductility $epsilon_(f L)$ and, at equal stress, a creep rate that is lower than that of the bulk by the factor $k$, with the same exponent $n$. It is bonded to the bulk. Before the crack arrives, the two regions therefore have the same creep rate, and in steady-state creep the more creep-resistant layer carries the higher stress [@cakstins2026b]. The numerical values are those of @tbl:inputs.
+A layer of depth $t_L$ has the ductility $epsilon_(f L)$ and, at equal stress, a creep rate that is lower than that of the bulk by the factor $k$, with the same exponent $n$. It is bonded to the bulk. Before the crack arrives, the two regions therefore have the same creep rate, and in steady-state creep the more creep-resistant layer carries the higher stress [@cakstins2026b]. The creep powers of the layer and of the bulk are $p_L$ and $p_B$. The numerical values are those of @tbl:inputs.
 
 ### Creep power in the layer {#sec:which}
 
@@ -451,7 +458,7 @@ The depth is obtained from @eq:balance and @eq:limits, with the inputs of @tbl:i
 | Empirical: a single depth for all tests | fitted | 1.76 |
 | Empirical: a multiple of the layer depth | fitted | 1.51 |
 
-[fig:tests] Deepest cracks of the tests. (a) Predicted and measured depth. (b) Depth as a function of the growth load, with the predictions for a layer of 0.14 mm and a crack spacing of 0.42 mm. The predictions are not fitted.
+[fig:tests] Deepest cracks of the tests. (a) Predicted and measured depth. (b) Depth as a function of the growth load, with the predictions for a layer of 0.14 mm and a crack spacing of 0.42 mm. The growth load $Lambda$ is divided by $Lambda_min$, the smallest of all tests. The predictions are not fitted.
 
 In the figure: Measured depth of the deepest crack (mm); Predicted depth (mm); (a) Predicted and measured depth; filled circle: crack spacing 0.42 mm; empty circle: crack spacing 0.83 mm; triangle: single crack; dashed: predicted equals measured; shaded: within a factor of two; Relative growth load, $\Lambda/\Lambda_{\min}$; Depth of the deepest crack (mm); (b) Depth against growth load; circle: tests, 0.14 mm layers; square: tests, thinner layers; solid: predicted, crack array; dotted: predicted, single crack; dashed: linear fit to the circles.
 
