@@ -126,7 +126,10 @@ def facts(paper: Context) -> Facts:
         ],
         lag_at_test_stress=lags,
         lag_at_low_stress=[100 * r["lag_bound"] for r in service if r["load"] == 100.0],
-        precarburised=[100 * row["layer_over_strain"] for row in cases],
+        precarburised=[
+            in_percent * (row["start_stresses"][1] - row["steady_stresses"][1]) / ratio
+            for row in cases
+        ],
         cases=len(cases),
         weaker_cases=len(weaker),
         more=[strain for _, strain in more],

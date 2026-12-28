@@ -49,9 +49,11 @@ equal time the order can be reversed, because the section in which the layer for
 Laboratory specimens are carburised before loading, whereas layers in plant form under load.
 
 *Modulus of the layer.* The proposition has one modulus. Carburised steel has a modulus 1.31 times that of the bulk. For a
-layer whose modulus increases as it forms, [Part VIII](../part-8-growing-layer) proves that its creep strain does not exceed
-that of the section and that the bound above remains an upper limit. The lag may be lower than the bound by a factor of up to
-1.31: the computed lag at 240 MPa is 0.082 to 0.17 % strain.
+layer whose modulus increases as it forms, with the new stiffness free of stress,
+[Part VIII](../part-8-growing-layer) proves that its creep strain does not exceed that of the section and that the bound
+above remains an upper limit. In the final steady state the lag is lower than the bound by a factor of at most 1.31: the
+computed final lag at 240 MPa is 0.082 to 0.17 % strain. In these solutions it is smaller before that, and it is zero
+when the layer starts to form. For the pre-carburised layer the difference in the six other cases is 0.090 to 0.21 % with the higher modulus.
 
 **Evidence.** The bounds are proved in Lean for a layer that is uniform through its depth, for any history of hardening within
 the limits above. The magnitudes are computed from published tensile data.
