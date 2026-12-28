@@ -38,9 +38,40 @@ The theorems are proved in Lean 4, a proof assistant [@demoura2021], with the li
 
 ## Model and governing equations {#sec:model}
 
+@tbl:symbols lists the symbols. Those used within a single result or derivation are defined there.
+
+[tbl:symbols] Nomenclature.
+
+| Symbol | Meaning |
+| --- | --- |
+| a, b | Inner and outer radius of the tube |
+| r, s | Radius, and radius as a variable of integration |
+| x | Depth below the outer surface |
+| P | Internal pressure |
+| sigma_r, sigma_theta, sigma_z | Radial, hoop and axial stress |
+| overline(sigma) | Von Mises stress |
+| sigma_1, sigma_m | Largest principal stress, mean stress |
+| T | Triaxiality, sigma_m \/ overline(sigma) |
+| dot(overline(epsilon))^c | Equivalent creep strain rate, @eq:record |
+| epsilon_theta (b), dot(epsilon)_theta (b) | Hoop creep strain of the outer surface, @eq:tube, and its rate, @eq:record |
+| u | Radial displacement |
+| dot(u), sigma_r' | A dot denotes the derivative with respect to time, a prime that with respect to r |
+| n | Creep exponent of Norton's law |
+| kappa (r) | Creep strength, the stress for unit creep rate |
+| a_j, b_j, kappa_j, w_j | Inner and outer radius, creep strength and weight of ring j, Proposition 3 |
+| overline(kappa) | Strength of the equivalent uniform layer, Corollary 4 |
+| W, W_0 | Integral of the creep strength over the wall, @eq:steady, and its value without the layer |
+| c, g | Constants of the steady-state solution in Appendix C, g = c^n |
+| d | Uniaxial creep ductility, a function of the depth |
+| F, F_0 | Multiaxial ductility factor, @eq:spindler, and its value at the free surface, @eq:factor |
+| p, q | Constants of Spindler's factor, @eq:spindler |
+| k | Constant of two published factors, Appendix A |
+| f | Factor by which the layer lowers the uniaxial ductility of the surface |
+| t_"layer", t_"plain" | Times to a given damage of the outer surface with and without a layer, @eq:damage |
+
 ### Equilibrium and creep law
 
-A long cylinder with closed ends has the inner radius $a$ and the outer radius $b$ (@fig:model). It carries an internal pressure $P$ and no external pressure. The radial, hoop and axial stresses $sigma_r$, $sigma_theta$ and $sigma_z$ satisfy $r dif sigma_r \/ dif r = sigma_theta - sigma_r$. Creep is incompressible and follows the von Mises stress $overline(sigma)$ by the Levy-Mises flow rule, with Norton's law with a single exponent $n > 0$ and a creep strength $kappa (r)$, defined as the stress for unit creep rate: $dot(overline(epsilon))^c = (overline(sigma) \/ kappa)^n$. The strength is positive and may vary arbitrarily with radius, provided that it is continuous except for jumps, as at the interfaces of rings. A carburised layer is represented by an increase of $kappa$ towards the outer surface. In the steady state the stresses are constant in time and there is no axial creep. Strains are small, so that the change of the radii is neglected.
+A long cylinder with closed ends has the inner radius $a$ and the outer radius $b$ (@fig:model). It carries an internal pressure $P$ and no external pressure. The radial, hoop and axial stresses $sigma_r$, $sigma_theta$ and $sigma_z$ satisfy $r dif sigma_r \/ dif r = sigma_theta - sigma_r$. Creep is incompressible and follows the von Mises stress $overline(sigma)$ by the Levy-Mises flow rule, with Norton's law with a single exponent $n > 0$ and a creep strength $kappa (r)$, defined as the stress for unit creep rate, so that the equivalent creep strain rate is $dot(overline(epsilon))^c = (overline(sigma) \/ kappa)^n$. The strength is positive and may vary arbitrarily with radius, provided that it is continuous except for jumps, as at the interfaces of rings. A carburised layer is represented by an increase of $kappa$ towards the outer surface. In the steady state the stresses are constant in time and there is no axial creep. Strains are small, so that the change of the radii is neglected.
 
 [fig:model] Model of the carburised tube. (a) Cross-section of a long tube with closed ends under internal pressure. The creep strength increases towards the outer surface, where the carburised layer is located. (b) Equivalent creep strain rate through the wall in steady creep, determined by the hoop strain rate of the outer surface for any distribution of the creep strength through the wall. The curve is drawn for a bore radius of 0.6 times the outer radius, chosen for illustration.
 
@@ -52,7 +83,7 @@ Creep damage is evaluated by ductility exhaustion, as the equivalent creep strai
 
 $$ F = exp[p (1 - sigma_1 / overline(sigma)) + q (1/2 - (3 sigma_m) / (2 overline(sigma)))] $$ {#eq:spindler}
 
-The other published forms considered here are functions of the triaxiality $sigma_m \/ overline(sigma)$ alone (Appendix A).
+Here $p$ and $q$ are constants that were fitted to uncarburised steel. The other published forms considered here are functions of the triaxiality $T = sigma_m \/ overline(sigma)$ alone (Appendix A).
 
 ### Steady-state solution
 

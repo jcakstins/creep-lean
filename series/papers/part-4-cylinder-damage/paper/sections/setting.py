@@ -10,12 +10,18 @@ from paperkit import (
 )
 
 import schematic
+import tables
 
 
 def section(paper: Context) -> list:
     n = paper.numbered
     return [
         "## Model and governing equations {#sec:model}",
+        text(
+            "@tbl:symbols lists the symbols. Those used within a single result or derivation are",
+            "defined there.",
+        ),
+        tables.symbols(n),
         "### Equilibrium and creep law",
         text(
             "A long cylinder with closed ends has the inner radius $a$ and the outer radius $b$",
@@ -24,12 +30,13 @@ def section(paper: Context) -> list:
             "dif sigma_r \\/ dif r = sigma_theta - sigma_r$. Creep is incompressible and follows",
             "the von Mises stress $overline(sigma)$ by the Levy-Mises flow rule, with Norton's",
             "law with a single exponent $n > 0$ and a creep strength $kappa (r)$, defined as the",
-            "stress for unit creep rate: $dot(overline(epsilon))^c = (overline(sigma) \\/",
-            "kappa)^n$. The strength is positive and may vary arbitrarily with radius, provided",
-            "that it is continuous except for jumps, as at the interfaces of rings. A carburised",
-            "layer is represented by an increase of $kappa$ towards the outer surface. In the",
-            "steady state the stresses are constant in time and there is no axial creep. Strains",
-            "are small, so that the change of the radii is neglected.",
+            "stress for unit creep rate, so that the equivalent creep strain rate is",
+            "$dot(overline(epsilon))^c = (overline(sigma) \\/ kappa)^n$. The strength is positive",
+            "and may vary arbitrarily with radius, provided that it is continuous except for",
+            "jumps, as at the interfaces of rings. A carburised layer is represented by an",
+            "increase of $kappa$ towards the outer surface. In the steady state the stresses are",
+            "constant in time and there is no axial creep. Strains are small, so that the change",
+            "of the radii is neglected.",
         ),
         tb.figure(schematic.tube(KIT), caption=schematic.TUBE, label="fig:model"),
         "### Creep damage",
@@ -46,8 +53,9 @@ def section(paper: Context) -> list:
             label="eq:spindler",
         ),
         text(
-            "The other published forms considered here are functions of the triaxiality",
-            "$sigma_m \\/ overline(sigma)$ alone (Appendix A).",
+            "Here $p$ and $q$ are constants that were fitted to uncarburised steel. The other",
+            "published forms considered here are functions of the triaxiality $T = sigma_m \\/",
+            "overline(sigma)$ alone (Appendix A).",
         ),
         "### Steady-state solution",
         text(
