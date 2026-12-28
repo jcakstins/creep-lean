@@ -16,6 +16,7 @@ import numpy as np
 from scipy import stats
 
 from part9 import steel
+from part9.calculix_casts import damage_of_each, increments, without_step_error
 from part9.cases import CASES, START, Case
 from part9.component import PointDamage
 from part9.population import (
@@ -49,6 +50,12 @@ GROUPS = 20000
 STRENGTHS = 100000
 SHOWN = np.geomspace(1e-3, 10, 41)
 """The times of the curves that are drawn, over the redistribution time."""
+IN_CALCULIX = "casts in calculix"
+CALCULIX_MESH = 6, 4
+"""Elements around the hole and across the plate in the model with a plate for each cast."""
+CALCULIX_LEVELS = 1.0, LEVELS[1]
+CALCULIX_SHOWN = SHOWN[::5]
+"""The times at which CalculiX is set against the curves."""
 
 
 def analysis(
@@ -111,6 +118,40 @@ def at_level(name: str, level: float, casts: np.ndarray) -> dict:
     }
 
 
+def in_calculix(casts: np.ndarray, level: float, parts: int) -> np.ndarray:
+    """The damage at the hole of every cast at the times `CALCULIX_SHOWN`, by CalculiX."""
+    plate = CASES["plate with a hole"]
+    point = plate.case(1, START, *CALCULIX_MESH, level=level).point
+    times = increments(CALCULIX_SHOWN, np.max(casts[:, 1] / casts[:, 0]))
+    unit, stress = plate.redistribution_time(level), level * plate.load
+    found = damage_of_each(casts, stress, point, times * unit, CALCULIX_MESH, parts)
+    return found[:, np.searchsorted(times, CALCULIX_SHOWN) - 1]
+
+
+def from_one_solution(casts: np.ndarray, level: float) -> np.ndarray:
+    """The damage at the hole of every cast at the times `SHOWN`, on the mesh of `in_calculix`, from
+    one analysis of the reference metal."""
+    name = "plate with a hole"
+    unit = CASES[name].redistribution_time(level)
+    point = slowing(name, analysis(name, last_time(casts, unit), *CALCULIX_MESH, level=level))
+    return np.array([point.cast(SHOWN * unit, *cast) for cast in casts])
+
+
+def against_calculix(level: float, ours: np.ndarray, found: np.ndarray) -> dict:
+    """The damage of every cast from one solution, and that from CalculiX for each cast."""
+    ratio = ours[:, ::5] / found
+    return {
+        "level": level,
+        "relative times": SHOWN.tolist(),
+        "damage": ours.tolist(),
+        "deviations": deviation(ours, axis=0).tolist(),
+        "relative times in calculix": CALCULIX_SHOWN.tolist(),
+        "damage in calculix": found.tolist(),
+        "deviations in calculix": deviation(found, axis=0).tolist(),
+        "largest difference": float(np.max(np.abs(ratio - 1))),
+    }
+
+
 def finer_steps(name: str) -> float:
     """The damage with twice as many time steps."""
     return float(analysis(name, TIME, per_decade=2 * PER_DECADE).damage().at(TIME))
@@ -130,7 +171,8 @@ def of_each_bar(name: str, casts: np.ndarray) -> list[float]:
 def analyses(bars: np.ndarray, casts: np.ndarray) -> tuple[dict[str, PointDamage], dict]:
     """All analyses, several at a time. The damage from one analysis is set against that with finer
     steps, with a finer mesh, and from an analysis of its own for every fourth bar, as if each were
-    a cast. The scatter of the casts is also found at other loads."""
+    a cast. The scatter of the casts is also found at other loads, and CalculiX analyses the plate
+    of every cast."""
     some = bars[::4]
     with ProcessPoolExecutor() as pool:
         first = {name: pool.submit(component, name, casts) for name in CASES}
@@ -139,6 +181,8 @@ def analyses(bars: np.ndarray, casts: np.ndarray) -> tuple[dict[str, PointDamage
         levels = {name: [pool.submit(at_level, name, v, casts) for v in LEVELS] for name in CASES}
         parts = np.array_split(some, 4)
         own = {name: [pool.submit(of_each_bar, name, part) for part in parts] for name in CASES}
+        runs = [[pool.submit(in_calculix, casts, v, k) for k in (1, 2)] for v in CALCULIX_LEVELS]
+        ours = [pool.submit(from_one_solution, casts, level) for level in CALCULIX_LEVELS]
         points = {name: job.result()[0] for name, job in first.items()}
         at = {name: float(point.at(TIME)) for name, point in points.items()}
         each = {name: np.concatenate([job.result() for job in jobs]) for name, jobs in own.items()}
@@ -151,6 +195,12 @@ def analyses(bars: np.ndarray, casts: np.ndarray) -> tuple[dict[str, PointDamage
                 for name, damage in each.items()
             },
             "other loads": {name: [job.result() for job in jobs] for name, jobs in levels.items()},
+            IN_CALCULIX: [
+                against_calculix(
+                    v, one.result(), without_step_error(*(job.result() for job in jobs))
+                )
+                for v, one, jobs in zip(CALCULIX_LEVELS, ours, runs, strict=True)
+            ],
         }
 
 
@@ -232,17 +282,18 @@ def study() -> dict:
     }
 
 
-def same(stored: object, fresh: object, where: str = "") -> None:
-    """The last digits depend on the processor, so numbers agree to a relative 1e-6, or 1e-9 near
-    zero."""
+def same(stored: object, fresh: object, where: str = "", tolerance: float = 1e-6) -> None:
+    """The last digits depend on the processor, so numbers agree to a relative `tolerance`, or 1e-9
+    near zero. CalculiX prints seven digits, and the damage goes with a high power of the stress."""
     if isinstance(stored, dict) and isinstance(fresh, dict) and stored.keys() == fresh.keys():
         for key, value in stored.items():
-            same(value, fresh[key], f"{where}/{key}")
+            allowed = 1e-5 if key == IN_CALCULIX else tolerance
+            same(value, fresh[key], f"{where}/{key}", allowed)
     elif isinstance(stored, list) and isinstance(fresh, list) and len(stored) == len(fresh):
         for place, pair in enumerate(zip(stored, fresh, strict=True)):
-            same(*pair, f"{where}/{place}")
+            same(*pair, f"{where}/{place}", tolerance)
     elif isinstance(stored, float) and isinstance(fresh, float):
-        if abs(stored - fresh) > 1e-9 + 1e-6 * abs(stored):
+        if abs(stored - fresh) > 1e-9 + tolerance * abs(stored):
             raise SystemExit(f"results.json has {stored} at {where}, a fresh run {fresh}")
     elif stored != fresh:
         raise SystemExit(f"results.json differs from a fresh run at {where}")

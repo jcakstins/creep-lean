@@ -17,7 +17,7 @@ test = [
     "test_printed_scaling.py: test_cast",
     "test_printed_scaling.py: test_cast_life",
 ]
-study = ["analysis of each bar"]
+study = ["analysis of each bar", "casts in calculix"]
 
 [[result]]
 id = "slowing"
@@ -99,7 +99,7 @@ test = [
     "test_statements.py: test_level",
     "test_component.py: test_scatter_at_another_load",
 ]
-study = ["other loads"]
+study = ["other loads", "casts in calculix"]
 
 [[result]]
 id = "strength"
@@ -605,3 +605,13 @@ test = ["test_steel.py: test_the_life_of_a_tube_by_hand"]
 id = "steel.holds"
 what = "The creep damage of strain cycles with a hold (T5)"
 test = ["test_steel.py: test_the_damage_of_a_hold_by_hand"]
+
+[[code]]
+id = "calculix_casts.damage_of_each"
+what = "The damage of every cast from a model in CalculiX with a plate for each"
+test = ["test_component.py: test_every_cast_in_calculix"]
+
+[[code]]
+id = "calculix_casts.without_step_error"
+what = "The damage from two runs of CalculiX without the error of their increments"
+test = ["test_component.py: test_every_cast_in_calculix"]

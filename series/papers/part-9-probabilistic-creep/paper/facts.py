@@ -46,6 +46,16 @@ class Facts:
     def relative_times(self) -> list[float]:
         return [row["relative time"] for row in self.results["scatter of casts"][TUBE]]
 
+    @property
+    def in_calculix(self) -> dict:
+        """The plate of every cast in CalculiX, at the load of the study."""
+        return self.results["casts in calculix"][0]
+
+    def deviation_in_calculix(self, at: float) -> float:
+        """The scatter from CalculiX at this time over the redistribution time."""
+        times = np.array(self.in_calculix["relative times in calculix"])
+        return self.in_calculix["deviations in calculix"][int(np.argmin(np.abs(times - at)))]
+
     def link(self, name: str, time: float) -> dict:
         return next(row for row in self.results["links"][name] if row["time"] == time)
 

@@ -116,6 +116,44 @@ def scatter(f: Facts) -> Figure:
     return fig
 
 
+def in_calculix(f: Facts) -> Figure:
+    fig, (each, spread) = figure(0.50, (1.0, 1.0))
+    design, higher = f.results["casts in calculix"]
+    _against_time(each, "(a) Damage of each cast", "$D$")
+    each.set_yscale("log")
+    for curve, points in zip(design["damage"], design["damage in calculix"], strict=True):
+        each.plot(design["relative times"], curve, color=INK, linewidth=0.8)
+        each.plot(
+            design["relative times in calculix"],
+            points,
+            "o",
+            color=AMBER,
+            markersize=4.2,
+            clip_on=False,
+            **RING,
+        )
+    each.axhline(1, color=GREY, linewidth=1.0, linestyle=":")
+    write(each, 1.4e-3, 1.2, "failure", ha="left")
+    _ticks(each.yaxis, (0.01, 0.1, 1))
+    _against_time(spread, "(b) Scatter", r"standard deviation of $\ln D$")
+    spread.plot(design["relative times"], design["deviations"], color=INK, linewidth=1.4)
+    for load, size, color, edge in ((higher, 9.0, "white", AMBER), (design, 5.0, AMBER, "white")):
+        spread.plot(
+            load["relative times in calculix"],
+            load["deviations in calculix"],
+            "o",
+            color=color,
+            markeredgecolor=edge,
+            markersize=size,
+            clip_on=False,
+        )
+    of_test = f.results["casts"]["deviation of life"]
+    spread.axhline(of_test, color=GREY, linewidth=1.0, linestyle=":")
+    write(spread, 1.4e-3, of_test + 0.045, "constant stress", ha="left")
+    spread.set_ylim(0, 1.3)
+    return fig
+
+
 def tests(f: Facts) -> Figure:
     fig, (casts, factors) = figure(0.50, (1.0, 1.0))
     life, rate = steel.cast_factors()

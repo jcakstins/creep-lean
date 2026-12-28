@@ -3,12 +3,11 @@
 import numpy as np
 import pytest
 
-from part7.calculix import Law, Model, read_blocks
-from part7.materials import Band
 from part7.one_run import on_section
-from part7.solid import DEVIATOR, Solid, plate_with_hole
+from part7.solid import DEVIATOR, plate_with_hole
 from part7.structure import bars, tube
 from part9 import cases, steel
+from part9.calculix_casts import damage_of_each, increments, without_step_error
 from part9.component import PointDamage, damage_history, equivalent_stress, metal
 
 N, M = 9.0, 7.0
@@ -107,56 +106,20 @@ def test_damage_history_by_hand():
     np.testing.assert_allclose(history, [4, 7, 7 + 5 * np.log(2)])
 
 
-def deck(solid, load) -> str:
-    """The input file of CalculiX for this mesh, held on its planes of symmetry."""
-    held = np.setdiff1d(np.arange(solid.nodes.size), solid.free)
-    lines = ["*NODE, NSET=ALL"]
-    lines += [f"{i + 1}, " + ", ".join(f"{x:.12g}" for x in at) for i, at in enumerate(solid.nodes)]
-    lines.append("*ELEMENT, TYPE=C3D10, ELSET=ALL")
-    lines += [f"{i + 1}, " + ", ".join(map(str, cell + 1)) for i, cell in enumerate(solid.cells)]
-    lines += ["*BOUNDARY", *(f"{i // 3 + 1}, {i % 3 + 1}" for i in held)]
-    lines += ["*MATERIAL, NAME=STEEL", "*ELASTIC", f"{cases.MODULUS}, 0.3"]
-    lines += ["*SOLID SECTION, ELSET=ALL, MATERIAL=STEEL", "*STEP", "*STATIC", "*CLOAD"]
-    pairs = zip(solid.free, load, strict=True)
-    lines += [f"{i // 3 + 1}, {i % 3 + 1}, {force:.12g}" for i, force in pairs if force]
-    return "\n".join([*lines, "*END STEP"])
-
-
 def test_every_cast_in_calculix():
-    """One model with a plate for each of the 18 casts. All plates follow the same clock, and each
-    creeps with the constant of its own cast, so CalculiX knows nothing of the scaling. The model
-    reads the damage of every cast from the analysis of the reference metal (`damage_of_cast`)."""
+    """CalculiX analyses a plate for each of the 18 casts, and the model reads the damage of every
+    cast from the analysis of the reference metal (`damage_of_cast`)."""
     life, speed = steel.cast_factors()
     component, casts = cases.CASES["plate with a hole"], np.column_stack([life, life * speed])
-    plate, unit_load = cases.curved_plate(3, 2)
-    size, number = len(plate.nodes), len(casts)
-    several = Solid(
-        np.concatenate([plate.nodes + np.array([20.0 * i, 0, 0]) for i in range(number)]),
-        np.concatenate([plate.cells + size * i for i in range(number)]),
-        np.concatenate([plate.free + plate.nodes.size * i for i in range(number)]),
-    )
-    load = np.tile(component.load * unit_load, number)
-    model = Model(tuple(read_blocks(deck(several, load))))
     unit, shown = component.redistribution_time(), np.array([0.1, 1.0])
-    law = Law(Band(steel.RATE_EXPONENT, 1.0), steel.mean_rate(100.0) / 100, 100.0)
-    # in the fastest cast a step lasts at most 0.4 redistribution times, or CalculiX diverges
-    early, late = np.geomspace(2e-5, 0.3, 44), np.arange(0.35, 1, 0.07)
-    grid = unit * np.unique(np.concatenate([[0], early, late, shown]))
-    case = component.case(400, 20 * unit, 3, 2)
-
-    def in_calculix(parts: int) -> np.ndarray:
-        run = model.creep_run(law, np.repeat(speed, len(plate.cells)), grid, parts)
-        strains = zip(run.displacements, run.creep, strict=True)
-        stress = cases.MODULUS * np.array([several.stress(*pair) for pair in strains])
-        size = np.sqrt(1.5) * np.linalg.norm(stress @ DEVIATOR, axis=-1)
-        points = size.reshape(len(grid), number, -1)[:, :, case.point]
-        own = [damage_history(grid, point, steel.mean_life) for point in points.T]
-        return (np.array(own) / life[:, None])[:, np.searchsorted(grid, shown * unit) - 1]
-
-    # the error of backward Euler halves with the step, so this removes it
-    found = 2 * in_calculix(2) - in_calculix(1)
-    for time, damage in zip(shown * unit, found.T, strict=True):
-        ours = case.damage().cast(time, *casts.T)
+    times, case = increments(shown, speed.max()), component.case(400, 20 * unit, 3, 2)
+    runs = [
+        damage_of_each(casts, component.load, case.point, times * unit, (3, 2), parts)
+        for parts in (1, 2)
+    ]
+    found = without_step_error(*runs)
+    for time, damage in zip(shown, found[:, np.searchsorted(times, shown) - 1].T, strict=True):
+        ours = case.damage().cast(time * unit, *casts.T)
         assert ours == pytest.approx(damage, rel=1e-3)
         assert np.std(np.log(ours)) == pytest.approx(np.std(np.log(damage)), rel=1e-3)
 

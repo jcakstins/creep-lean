@@ -2,14 +2,20 @@
 
 from __future__ import annotations
 
+import tabard as tb
 from paperkit import Context, bullets, sig, text
 
+import figures
 from facts import facts
 
 
 def section(paper: Context) -> list:
     n, f = paper.numbered, facts(paper)
     scaling = max(f.results["analysis of each bar"].values())
+    each, higher = f.results["casts in calculix"]
+    apart = max(each["largest difference"], higher["largest difference"])
+    number, level = f.results["casts"]["number"], f"{higher['level']:g}"
+    spread = [f"{f.deviation_in_calculix(at):.3f}" for at in f.relative_times]
     return [
         "## Verification {#sec:verification}",
         bullets(
@@ -30,13 +36,9 @@ def section(paper: Context) -> list:
             "numerically, each with its own creep law.",
             f"**Scaling.** Individual analyses of casts agree with {n.name('cast')} to within "
             f"{sig(100 * scaling, 2)} % in the four components.",
-            "**Casts in finite elements.** A single model in CalculiX [@calculix] contains one "
-            f"plate with a hole for each of the {f.results['casts']['number']} casts. Each plate "
-            "has the creep constant of its cast, and all follow the same increments of time. The "
-            "mesh is coarse, with the curved quadratic elements of the study. At 0.1 and at 1 "
-            "redistribution time, the damage of every cast and the standard deviation of its "
-            f"logarithm agree to within 0.1 % with those that {n.name('cast')} gives from one "
-            "analysis of the reference material.",
+            "**Casts in finite elements.** In the plate, the damage of every cast agrees to within "
+            f"{sig(100 * apart, 1)} % with an analysis of that cast in CalculiX [@calculix], as "
+            "described below.",
             "**Plate.** The forces on every section balance the applied load.",
             "**Data.** The ratios of a bar, the life of a tube and the damage of a hold were "
             "recalculated by hand, and the statistics of repeated tests by a second formula. The "
@@ -46,5 +48,36 @@ def section(paper: Context) -> list:
         text(
             "The proofs concern the equations. The programs that compute the numerical results are",
             "tested but not proved.",
+        ),
+        text(
+            f"The comparison with CalculiX uses one model that contains {number} plates with a",
+            "hole, one for each cast. Each plate has the creep constant of its cast, and all",
+            "follow the same increments of time. The mesh has half as many elements in each",
+            "direction as that of @sec:application. The error of the time integration is removed",
+            "by extrapolation from two runs, the second with increments of half the length. The",
+            f"standard deviation of $ln D$ from CalculiX is {spread[0]}, {spread[1]} and",
+            f"{spread[2]} at 0.1, 1 and 10 redistribution times. {n.name('cast')} gives the damage",
+            "of the same casts from one solution with the reference material on the same mesh",
+            f"(@fig:calculix). The two differ by at most {sig(100 * apart, 1)} % in any cast, at",
+            f"any of the times shown and at both loads. At {level} times the load the scatter at",
+            "the same multiple of the redistribution time is unchanged, as",
+            f"{n.name('level')} states.",
+            "The comparison verifies the scaling and the numerical solution. It does not test the",
+            "assumptions of @sec:model, which CalculiX shares: all casts have the same stress",
+            "exponents, and the material does not yield.",
+        ),
+        tb.figure(
+            figures.in_calculix(f),
+            caption=(
+                f"Creep damage $D$ at the edge of the hole in the plate for the {number} casts of "
+                "Type 304 steel at 593 °C, against the time $t$ divided by the redistribution time "
+                '$t_"red"$ of the reference material. Lines: '
+                f"{n.name('cast')} with one solution for the reference material. Points: CalculiX, "
+                "with one plate for each cast. (a) Damage of each cast at the load of "
+                "@tbl:components. Dotted line: failure, $D = 1$. (b) Standard deviation of $ln D$. "
+                f"Filled points: load of @tbl:components. Open points: {level} times this load. "
+                "Dotted line: creep tests at constant stress."
+            ),
+            label="fig:calculix",
         ),
     ]
