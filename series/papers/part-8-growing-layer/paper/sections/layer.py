@@ -61,8 +61,8 @@ def section(paper: Context) -> list:
             "than that of the bulk. The rate of growth of the modulus does not appear in this",
             "equation. If the layer forms after load application, the strip is homogeneous when",
             "it is loaded, and the initial stress of the layer is $sigma_L = P$. In a",
-            "pre-carburised strip the initial stress is higher (@fig:stress), $sigma_L = E_L P",
-            "\\/ (phi E_L + (1 - phi) E_B)$.",
+            "pre-carburised strip that is loaded elastically the initial stress is higher",
+            "(@fig:stress), $sigma_L = E_L P \\/ (phi E_L + (1 - phi) E_B)$.",
         ),
         tb.figure(
             schematic.section_stress(steady, STIFFER),
@@ -96,19 +96,21 @@ def section(paper: Context) -> list:
         ),
         text(
             "The stress $s$ is that of the fully formed layer in steady-state creep, where its",
-            "creep rate equals that of the adjacent bulk, or its yield stress if that is lower.",
-            "If the creep rate of the fully formed layer does not decrease with stress, the",
-            "steady-state stress satisfies the condition, since above it the creep rate of the",
-            "fully formed layer is not lower than at $s$. Before its properties change, the",
-            "layer has at least this creep rate.",
+            "creep rate equals that of the adjacent bulk, or, for a layer that does not harden,",
+            "its yield stress if that is lower. If the creep rate of the fully formed layer does",
+            "not decrease with stress, the steady-state stress satisfies the condition, since",
+            "above it the creep rate of the fully formed layer is not lower than at $s$. The",
+            "condition must also hold while the layer forms. It does if the inelastic rate of",
+            "the layer is at no time lower than that of the fully formed layer at the same",
+            "stress.",
         ),
         "### Creep strain of a layer formed under load {#sec:lag}",
         n.statement(
             "lag",
-            f"""Let the conditions of {n.name("stress")} hold, and let the moduli increase along any
-            history. Let $c_L$ be the inelastic strain accumulated in the layer since load
-            application, and $epsilon - epsilon_0$ the strain accumulated in the section over the
-            same period. Then at all times""",
+            f"""Let the conditions of {n.name("stress")} hold, and let the moduli vary along any
+            history without a decrease. Let $c_L$ be the inelastic strain accumulated in the layer
+            since load application, and $epsilon - epsilon_0$ the strain accumulated in the section
+            over the same period. Then at all times""",
             """$display((sigma_L - P) / (E_L (t)) <= (epsilon - epsilon_0) - c_L <= (s - P) /
             (E_L (0)) - (s - sigma_L) / (E_L (t)))$ $quad$ and $quad$ $display(c_L <= epsilon -
             epsilon_0 <= t thin f_B (P) .)$""",
@@ -116,8 +118,9 @@ def section(paper: Context) -> list:
             $(s - P) \\/ E_L (0)$.""",
         ),
         proof(
-            "By @eq:section the strain difference increases at the rate $dot(epsilon) - r_L =",
-            "dot(sigma)_L \\/ E_L$. With $kappa = 1 \\/ E_L$, integration by parts gives",
+            "By @eq:section the difference $(epsilon - epsilon_0) - c_L$ increases at the rate",
+            "$dot(epsilon) - r_L = dot(sigma)_L \\/ E_L$. With $kappa = 1 \\/ E_L$, integration",
+            "by parts gives",
             end=False,
         ),
         tb.equation(
@@ -153,10 +156,10 @@ def section(paper: Context) -> list:
             the inelastic rates of both regions, each at its own stress, do not exceed $F$, a law
             that does not decrease with stress, then $c_L <= t thin F(P)$. (b) The layer is fully
             formed before load application and has an initial stress between $P$ and $s$. The bulk
-            creeps according to $f_B$ as before. The moduli are constant, and the creep rate of the
-            layer does not exceed that of the adjacent bulk while the stress of the layer is at most
-            $s$. Then the stress of the layer does not fall below its initial value, and $c_L <=
-            epsilon - epsilon_0 <= t thin f_B (P)$.""",
+            creeps according to $f_B$ as before. The moduli are constant, and the inelastic rate of
+            the layer does not exceed the creep rate of the adjacent bulk while the stress of the
+            layer is at most $s$. Then the stress of the layer does not fall below its initial
+            value, and $c_L <= epsilon - epsilon_0 <= t thin f_B (P)$.""",
         ),
         proof(
             f"The damage is at most $c_L \\/ delta$, and {n.name('lag')} bounds $c_L$. (a) While",
@@ -164,11 +167,11 @@ def section(paper: Context) -> list:
             "the bulk is below $P$, and by @eq:layer-stress the rate is $r_L = r_B - K",
             "dot(sigma)_L <= F(P) - K dot(sigma)_L$. Since $K$ does not increase, the sum of",
             "$c_L$ and $K max(sigma_L - P, 0)$ increases at a rate of at most $F(P)$. (b) If the",
-            "stress of the layer fell below its initial value, it would be below $s$. The creep",
-            "rate of the layer would not exceed that of the bulk, and the stress would not",
-            "decrease further. The stress and the elastic strain of the layer therefore do not",
-            "fall below their initial values, its creep strain does not exceed the strain of the",
-            "section, and the bulk carries at most $P$.",
+            "stress of the layer fell below its initial value, it would be below $s$. The",
+            "inelastic rate of the layer would not exceed the creep rate of the bulk, and the",
+            "stress would not decrease further. The stress and the elastic strain of the layer",
+            "therefore do not fall below their initial values, its inelastic strain does not",
+            "exceed the strain of the section, and the bulk carries at most $P$.",
         ),
         text(
             "The right-hand side is the homogeneous assessment with reduced ductility: the creep",
@@ -191,9 +194,10 @@ def section(paper: Context) -> list:
             formed layer, and its inelastic rate is at all times at least that of the fully formed
             layer at the same stress. In the second section the fully formed layer is present from
             the start and carries the stress $sigma'_L (0) >= P$ immediately after load
-            application. Its creep rate does not decrease with stress, and up to the stress $s$ it
-            does not exceed that of the adjacent bulk. After load application the bulk of both
-            sections creeps according to the law $f_B$. Then at all times""",
+            application. Its inelastic rate does not decrease with stress, and up to the stress $s$
+            it does not exceed the creep rate of the adjacent bulk. Let $c'_L$ be the inelastic
+            strain of this second layer since load application. After load application the bulk of
+            both sections creeps according to the law $f_B$. Then at all times""",
             """$display(sigma_L <= sigma'_L)$ $quad$ and $quad$ $display(c'_L - c_L <= K
             (sigma'_L (0) - P) + (1/E_B - 1/E_L) (s - P) ,)$""",
             """with $K$ and $E_L$ of the fully formed layer. From the time at which the first layer
@@ -309,7 +313,7 @@ def section(paper: Context) -> list:
             "the bulk, the larger the plastic strain that remains to be accumulated. For a",
             f"hardening of {thousands(bars[0]['hardening'])} MPa the creep strain of the",
             "pre-carburised layer",
-            "exceeds that of a layer formed immediately after loading by "
+            "exceeds that of a layer formed immediately after loading by a strain of "
             f"{bars[0]['creeps more by, %']:.2f} %, which is close to the ductility of the "
             "layer of",
             f"{100 * LAYER_DUCTILITY:.2f} %. This is a possible explanation for the cracking of",
@@ -350,9 +354,11 @@ def section(paper: Context) -> list:
             "the last inequality.",
         ),
         text(
-            "The layer may thus grow at any rate and with any profile for which the creep rate",
-            "is lowest at the surface and highest in the core, provided that the modulus is",
-            "uniform and constant. The creep strain at the surface, where cracks initiate, does",
-            "not exceed that of the uncarburised section.",
+            "The layer may thus grow at any rate and with any profile for which, at every",
+            "tensile stress, the creep rate is lowest at the surface and highest in the core,",
+            "provided that these two rates do not decrease with stress, that the creep law of",
+            "the core does not change, and that the modulus is uniform and constant. Under these",
+            "conditions the creep strain at the surface, where cracks initiate, does not exceed",
+            "that of the uncarburised section.",
         ),
     ]

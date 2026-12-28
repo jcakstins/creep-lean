@@ -17,14 +17,14 @@ DECLARED = (
     Result(
         "closed-ends",
         "Proposition",
-        "Axial stress and axial force",
+        "Axial stress and axial force without axial creep",
         ("C1", "C1a"),
         standing="setting",
     ),
     Result(
         "surface-strain",
         "Proposition",
-        "Creep strain rate through the wall",
+        "Steady-state creep strain rate through the wall",
         ("C2", "C2a", "C2b"),
         standing="setting",
     ),

@@ -103,6 +103,7 @@ def section(paper: Context) -> list:
             "*Straight section under steady tension.* The creep strain of a layer that forms "
             "under load, and whose properties change simultaneously over its depth, does not "
             f"exceed that of the uncarburised section ({n.name('lag')}). The conditions are "
+            "that the moduli do not decrease, "
             "that the creep rate of the layer does not exceed that of the bulk at equal stress, "
             "and that the creep rate of the bulk depends on its stress alone and does not "
             "decrease with it. Under these conditions the homogeneous assessment is "

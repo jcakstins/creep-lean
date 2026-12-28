@@ -229,8 +229,9 @@ def use(n, f: Facts):
             "Homogeneous assessment: creep strain of the uncarburised section divided by the "
             "minimum ductility of the layer",
             "Conservative in a straight section under steady tension for a layer whose "
-            "properties change simultaneously over its depth, if the creep rate of the layer "
-            "does not exceed that of the bulk at equal stress, and the creep rate of the bulk "
+            "properties change simultaneously over its depth, if the moduli do not decrease, the "
+            "creep rate of the layer does not exceed that of the bulk at equal stress, and the "
+            "creep rate of the bulk "
             f"depends on its stress alone and does not decrease with it ({n.name('usual')})",
         ),
         (
@@ -253,9 +254,11 @@ def use(n, f: Facts):
             "Pre-carburised test specimen",
             "Analysis with the layer present before load application",
             "The stress of the layer is at no time lower than that of a layer formed in the "
-            "same specimen under the same load, if the properties of the latter change "
-            "simultaneously over its depth, its creep rate is not lower than that of the fully "
-            f"formed layer, and no creep rate decreases with stress ({n.name('before')})",
+            "same specimen under the same steady tension, if the properties of the latter change "
+            "simultaneously over its depth, its creep rate lies between that of the fully formed "
+            "layer and that of the bulk at equal stress, its modulus does not exceed that of the "
+            "fully formed layer, the creep rate of the bulk depends on its stress alone, and no "
+            f"creep rate decreases with stress ({n.name('before')})",
         ),
         (
             "Load increase above the previous maximum after layer formation",

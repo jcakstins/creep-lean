@@ -19,8 +19,9 @@ repeats it. The words change; the set of cases that the sentence covers does not
 ## Title and abstract
 
 - The title and subtitle are noun phrases that name the subject, the method and the material.
-  They are not questions and not findings. The title has at most 52 characters, so that it stays on
-  one line; the subtitle holds the rest.
+  They are not questions and not findings. The title stays on one line, and the subtitle
+  holds the rest: `tools/wording.py` refuses more than 52 characters, and `tools/papers.py typeset`
+  fails if the letters are still too wide.
 - The abstract runs: the engineering context, the gap, the method, the principal results with their
   conditions, the quantitative findings, the implication for assessment.
 - The first sentence names the component, the material and the service environment. Not "A steel

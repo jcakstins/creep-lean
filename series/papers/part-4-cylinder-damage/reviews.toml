@@ -4,42 +4,42 @@
 [[review]]
 result = "closed-ends"
 verdict = "holds"
-tried = "160 walls, 40 for each of four creep laws (Norton, sinh, two powers, a threshold below the stress), at 24 radii each: any radial stress from -P to 0 with a jump of the hoop stress, and the axial stress solved from zero axial creep rate. A second test shows that the condition 'the wall creeps at every radius' is needed: a tube below the threshold of its law, in elastic plane strain, has no axial creep and breaks both conclusions."
-compared = "No axial creep is haxial in C1, 'creeps at every radius' is hq (the multiplier q is not zero), any variation is q as a function of r, equilibrium is hequil, and the jumps are the countable set D. C1a gives the force a^2 P over pi for Norton's law. Not printed and harmless: the hoop stress is integrable. The steps in Appendix C are complete."
+tried = "160 walls, 40 for each creep law at the bore (Norton, sinh, two powers, a threshold below the stress), at 24 radii each: any radial stress from -P to 0 with a jump of the hoop stress, a strength that varies through the wall, and an interface where the kind of law, the strength and the exponent (0.3 to 10) all jump. The axial stress is solved from zero axial creep rate; it is the mean within 1e-9 and the force is that of the ends within 1e-6. The same with three other seeds. With an axial stress of 0.501 times the sum, or open ends, the test fails. A second test shows that creep at every radius is needed: an elastic tube in plane strain below the threshold of its law has no axial creep and breaks both conclusions."
+compared = "No axial creep is haxial in C1, 'creeps at every radius' is hq (the multiplier q is not zero), 'any creep law' and 'any variation' are q as a free function of r, equilibrium is hequil, and the jumps are the countable set D. C1 gives the force over pi as b^2 s_r(b) - a^2 s_r(a) for any end values, and the printed pressures make it a^2 P; C1a says so for the steady state with Norton's law. Not printed and harmless: the hoop stress is integrable. The title now names the case, no axial creep. The proof in Appendix C was followed line by line; it uses no steady state, as the statement says. No sentence elsewhere claims more."
 unchecked = "Section 4.3 of the cited book. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
-date = 2026-12-27
-seal = "9171a0950d0124a1"
+date = 2026-12-28
+seal = "b6032cc932c8de94"
 
 [[review]]
 result = "surface-strain"
 verdict = "holds"
-tried = "40 graded walls with jumps (b/a from 1.001 to 16, n from 0.3 to 40, any P above zero), at 8 radii each, from a solver of my own that integrates the equations of Section 2 and uses no printed result. Checked: r times the velocity is constant, eq:record, and eq:tube with random ductility and factor when the damage of a depth is run to one at the steady rate."
-compared = "r u' constant is C2 with M = 0 and the first conclusion of C2a, eq:record is the last two conclusions of C2a, and eq:tube is C2b, whose integral from 0 to t is the printed 'in its steady state from the start'. C2a is for Norton's law with one n, while 'whatever the wall is made of' reads wider; it is true for any incompressible creep, and C2 needs no creep law. Lean asks for n > 0 and for W to exist, which the text leaves to the reader. Appendix C now shows that the hoop rate is positive."
-unchecked = "The two cited books. The Lean proofs were not read, only the statements and definitions."
+tried = "40 graded walls with jumps (b/a from 1.001 to 16, n from 0.3 to 40, any P above zero), at 8 radii each, solved from the equations of Section 2 without a printed result: r times the velocity is constant, eq:record, and eq:tube with random ductility and factor when the damage of a depth reaches one at the steady rate. The same with three other seeds; the test fails if ((b - x)/b) is not squared. Separately 400 walls of rings in closed form with 400 digits, n from 0.05 to 300, b/a up to 1000 and strengths over six decades. By hand: two depths with the same strain history and different ductilities, so the time of exhaustion needs the ductility as well as the diameter, as the text now says. Section 2 now states small strains and fixed radii: with the change of the radii included, the strain at the carburised depth differs by less than 0.1 % at the predicted hoop strains."
+compared = "r u' constant is C2 with M = 0 and the first conclusion of C2a, eq:record is the last two conclusions of C2a, and eq:tube is C2b, whose integral from 0 to t is the printed 'in its steady state from the start'. C2b goes from a damage of one to the strain; the text and the README also use the way back, which holds because the damage and the surface strain both grow in proportion to time. 'Any distribution of the creep strength' is any positive kappa for which W exists, which is wider than the jumps of Section 2. C2 asks for a derivative at every radius, also at a and b, but C2a does not, so walls with jumps are covered. The exponent n > 0 is now printed. The title now names the steady state. The caption of fig:model, the abstract, the introduction, Section 4, the caption of fig:prediction and the README keep the steady state or 'from the start'. The solver of the study agrees with the sentence on the creep rate of the layer before the steady state: at the surface and at the inner edge of the layer it never exceeds eq:record taken from the diameter."
+unchecked = "The two cited books. Whether the strain read from cracks in bars is the ductility of a depth, which the text calls an assumption. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
-date = 2026-12-27
-seal = "0af84a4f1d0ed393"
+date = 2026-12-28
+seal = "4155483046971924"
 
 [[review]]
 result = "steady"
 verdict = "holds"
-tried = "80 walls, 40 graded and 40 of 2 to 7 uniform rings (b/a from 1.001 to 16, n from 0.3 to 40), at 8 radii each, solved from the equations of Section 2 and compared with eq:steady, the creep rate, the sum over the rings, the order of the reduced stresses and the fall of the stress within a ring. One thick wall shows a stronger ring with less stress than the bore."
-compared = "Stress and rate are C5a, existence is C5b, the sum is C6 and C6a, and the greater reduced stress is C5c; signs, exponents and factors agree. That a stronger ring may carry less stress than the bore is in no numbered statement: it follows from C5a, and the tube 'rings' in Example.lean shows it. Lean also asks for n > 0, for W to exist and, in C5b, for a measurable strength, which are harmless. Appendix C proves the sign of the stress difference before it uses it."
-unchecked = "The sources named in 'This is known for'. Exponents below 0.3 or above 40, and strengths with infinitely many jumps. The Lean proofs were not read, only the statements and definitions."
+tried = "80 walls, 40 graded and 40 of 2 to 7 uniform rings (b/a from 1.001 to 16, n from 0.3 to 40), at 8 radii each, solved from the equations of Section 2 and compared with eq:steady, the creep rate, the sum over the rings, the order of the reduced stresses and the decrease of the stress within a ring; the same with three other seeds. The test fails with r^(-1/n) in eq:steady and with 1/r in the rate. The converse was tried by itself: for 400 walls of rings, n from 0.05 to 300, b/a up to 1000 and strengths over six decades, the printed stresses meet equilibrium, the flow rule, no axial creep and both pressures. One thick wall shows a ring of higher strength with a lower stress than the bore."
+compared = "Stress and rate are C5a, existence is C5b, the weights and the sum are C6 and C6a, and the higher reduced stress is C5c, which is an equivalence for any two radii. Signs, exponents and factors agree. That the stress decreases within a ring, and that a ring of higher strength may carry less than the bore, is in no numbered statement: both follow from C5a with n > 0, which is now printed. The likeness to bars in parallel is one of form: the reduced stress stands for the stress of a bar, and the weights do not add up to one (0.605 for b/a = 2 and n = 5), and the text now says 'has the form of'. Lean also asks for W to exist and, in C5b, for a measurable strength; both follow from 'positive and continuous except for jumps'. Section 5 now says that the stress ratios at the surface, and not the stress, are independent of n."
+unchecked = "The sources named for the corresponding solutions. Strengths with infinitely many jumps. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
-date = 2026-12-27
-seal = "dcb2f371e6328ef6"
+date = 2026-12-28
+seal = "39f6202475f63422"
 
 [[review]]
 result = "uniform"
 verdict = "holds"
-tried = "40 walls of 2 to 7 uniform rings with a layer from any interface, or from the bore, to the outer surface. The wall with the rings and the wall with the one layer are both solved from the equations of Section 2, and the rates at every radius, the three stresses outside the layer and the stress ratio inside it are compared. An earlier run with the layer at any place in the wall did not fail either. The plain mean in place of the weighted one makes the test fail."
-compared = "The layer is the rings m to N - 1 in C6b, as printed now, and the mean strength is hbar. The unchanged creep rate is the second conclusion (the equivalent rate; its components follow from C2a), the unchanged stresses are the third, and the ratio within the layer is the last. C6b compares the stresses inside the rings and not at an interface, where the strength has no single value. The mean has the form that Part II prints for bars."
+tried = "40 walls of 2 to 7 uniform rings with a layer from any interface, or from the bore, to the outer surface. The wall with the rings and the wall with the one layer are both solved from the equations of Section 2, and the rates at every radius, the three stresses outside the layer and the stress ratio inside it are compared; the same with three other seeds, and 400 more walls in closed form over wider ranges. A mean weighted by thickness, or the inverse ratio, makes the test fail. A new test shows that the steady state is needed: just after elastic loading of a tube with radii 8 and 10 mm, n = 5 and layer rings of strengths 1 and 2, the creep rates in the two rings are 7.1 and 0.22 times those in the uniform layer, and the von Mises stresses are equal."
+compared = "The two steady states h and h' in C6b are the printed 'in the steady state'. The layer is the rings m to N - 1, up to the outer surface, and the mean strength is hbar. The unchanged creep rate is the second conclusion (the equivalent rate; its components follow from C2a), the unchanged radial, hoop, axial and von Mises stresses are the third, and the ratio within the layer is the last, at one radius r in both walls, as the text now says. C6b compares the stresses inside the rings and not at an interface, where the strength has no single value. The mean has the form that the cited manuscript prints for bars, the sum of phi_i kappa_i over the sum of phi_i in the layer, so here the weights do stand in place of the area fractions. No other place in the paper or the README repeats the result."
 unchecked = "The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
-date = 2026-12-27
-seal = "0c569926b1ce47c2"
+date = 2026-12-28
+seal = "42a6039d0c0e101f"
 
 [[review]]
 result = "stress-state"

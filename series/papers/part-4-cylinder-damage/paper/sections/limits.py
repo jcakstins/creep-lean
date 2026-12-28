@@ -38,11 +38,11 @@ def section(paper: Context) -> list:
             "first form of Manjoine are then negative, which has no physical meaning.",
             "**Single Norton exponent.** The numerical results use the exponent of the "
             f"as-received cast, {sig(f.creep_exponent, 3)}, at every stress, and the solver "
-            f"applies a reference stress of {f.reference_stress:.0f} MPa. Published exponents of "
-            "the average creep rate of Type 316H at 550 °C decrease from 7.5 to 2.3 below about "
-            "the 0.2 % proof stress [@quintero2016]. The steady-state stress state at the surface "
-            "does not depend on the exponent. The weights of the rings, the stress in the layer "
-            "and two forms of the factor do.",
+            f"applies a reference stress of {f.reference_stress:.0f} MPa. Published exponents "
+            "of the average creep rate of Type 316H at 550 °C decrease from 7.5 to 2.3 below "
+            "about the 0.2 % proof stress [@quintero2016]. The stress ratios at the surface in "
+            "the steady state do not depend on the exponent. The weights of the rings, the "
+            "stress in the layer and two forms of the factor do.",
             "**Layer and geometry.** Creep strength is assumed proportional to hardness, with "
             "assumed shapes of the hardness profile, on illustrative tube sizes. The wall "
             "contains no cracks, the loading is elastic, and thermal stress is omitted.",

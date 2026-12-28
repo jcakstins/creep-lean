@@ -20,16 +20,16 @@ def section(paper: Context) -> list:
         text(
             "A long cylinder with closed ends has the inner radius $a$ and the outer radius $b$",
             "(@fig:model). It carries an internal pressure $P$ and no external pressure. The",
-            "radial, hoop and axial stresses $sigma_r$, $sigma_theta$ and $sigma_z$ satisfy",
-            "$r dif sigma_r \\/ dif r = sigma_theta - sigma_r$. Creep is incompressible and",
-            "follows the von Mises stress $overline(sigma)$ by the Levy-Mises flow rule, with",
-            "Norton's law with a single exponent $n$ and a creep strength $kappa (r)$, defined as",
-            "the stress for unit creep rate:",
-            "$dot(overline(epsilon))^c = (overline(sigma) \\/ kappa)^n$. The strength is positive",
-            "and may vary arbitrarily with radius, provided that it is continuous except for",
-            "jumps, as at the interfaces of rings. A carburised layer is represented by an",
-            "increase of $kappa$ towards the outer surface. In the steady state the stresses are",
-            "constant in time and there is no axial creep.",
+            "radial, hoop and axial stresses $sigma_r$, $sigma_theta$ and $sigma_z$ satisfy $r",
+            "dif sigma_r \\/ dif r = sigma_theta - sigma_r$. Creep is incompressible and follows",
+            "the von Mises stress $overline(sigma)$ by the Levy-Mises flow rule, with Norton's",
+            "law with a single exponent $n > 0$ and a creep strength $kappa (r)$, defined as the",
+            "stress for unit creep rate: $dot(overline(epsilon))^c = (overline(sigma) \\/",
+            "kappa)^n$. The strength is positive and may vary arbitrarily with radius, provided",
+            "that it is continuous except for jumps, as at the interfaces of rings. A carburised",
+            "layer is represented by an increase of $kappa$ towards the outer surface. In the",
+            "steady state the stresses are constant in time and there is no axial creep. Strains",
+            "are small, so that the change of the radii is neglected.",
         ),
         tb.figure(schematic.tube(KIT), caption=schematic.TUBE, label="fig:model"),
         "### Creep damage",
@@ -69,13 +69,14 @@ def section(paper: Context) -> list:
         ),
         n.line(
             "surface-strain",
-            """In the steady state $r dot(u)$ is the same at every radius, where $u$ is the
-            radial displacement, so the equivalent creep strain rate at radius $r$ follows
-            from the hoop strain rate of the outer surface by @eq:record, for any distribution of
-            the creep strength through the wall [@boyle1983; @webster1994, Section 3.2]. A
-            measurement of the diameter therefore determines the creep strain rate at every depth.
-            In a tube that is in its steady state from the start, it also determines when the
-            material at a given depth has exhausted its ductility (@eq:tube).""",
+            """In the steady state $r dot(u)$ is the same at every radius, where $u$ is the radial
+            displacement, so the equivalent creep strain rate at radius $r$ follows from the hoop
+            strain rate of the outer surface by @eq:record, for any distribution of the creep
+            strength through the wall [@boyle1983; @webster1994, Section 3.2]. The measured rate of
+            increase of the diameter therefore determines the creep strain rate at every depth. In
+            a tube that is in its steady state from the start, the hoop creep strain of the outer
+            surface also determines when the material at a given depth $x$ has exhausted a given
+            multiaxial ductility $F d(x)$ (@eq:tube).""",
         ),
         tb.equation(
             "overline(sigma) (r) = sqrt(3) / 2 P (kappa (r) r^(-2 / n)) / W, quad "
@@ -85,24 +86,25 @@ def section(paper: Context) -> list:
         n.line(
             "steady",
             """In the steady state the von Mises stress is given by @eq:steady, and the equivalent
-            creep rate is $[sqrt(3) P \\/ (2 W)]^n \\/ r^2$. A wall of uniform rings, ring $j$
-            from $a_j$ to $b_j$ with strength $kappa_j$, has $W = sum_j w_j kappa_j$ with
-            $w_j = n (a_j^(-2 \\/ n) - b_j^(-2 \\/ n)) \\/ 2$. This is the solution for bars in
-            parallel, with the weights $w_j$ in place of the area fractions. The ring of higher
-            strength carries the higher reduced stress $overline(sigma) r^(2 \\/ n)$. Within a ring
-            the von Mises stress decreases with the radius, so that in a thick wall a ring of higher
-            strength may carry a lower von Mises stress than the bore. The solution is known for two
-            rings [@hyde1996], for a creep coefficient graded by temperature [@boyle1983], for a
-            graded sphere [@chen2011] and for graded rings [@cakstins2020].""",
+            creep rate is $[sqrt(3) P \\/ (2 W)]^n \\/ r^2$. A wall of uniform rings, ring $j$ from
+            $a_j$ to $b_j$ with strength $kappa_j$, has $W = sum_j w_j kappa_j$ with $w_j = n
+            (a_j^(-2 \\/ n) - b_j^(-2 \\/ n)) \\/ 2$. This has the form of the solution for bars in
+            parallel, with the reduced stress $overline(sigma) r^(2 \\/ n)$ in place of the stress
+            and the weights $w_j$ in place of the area fractions. A ring of higher strength carries
+            a higher reduced stress. Within a ring the von Mises stress decreases with the radius,
+            so that in a thick wall a ring of higher strength may carry a lower von Mises stress
+            than the bore. Corresponding solutions are known for two rings [@hyde1996], for a creep
+            coefficient graded by temperature [@boyle1983], for a graded sphere [@chen2011] and for
+            graded rings [@cakstins2020].""",
         ),
         n.line(
             "uniform",
-            """Let a layer consist of the rings from some radius to the outer surface. It can
-            be replaced by one uniform layer of strength
-            $overline(kappa) = sum w_j kappa_j \\/ sum w_j$, with the sums taken over the layer,
-            without a change of the creep rate at any radius or of the stresses outside the layer.
-            Within the layer, ring $j$ carries $kappa_j \\/ overline(kappa)$ times the von Mises
-            stress of the uniform layer. This is the equivalent uniform layer of [@cakstins2026b],
+            """In the steady state, a layer that consists of the rings from some radius to the
+            outer surface can be replaced by one uniform layer of strength $overline(kappa) = sum
+            w_j kappa_j \\/ sum w_j$, with the sums taken over the layer, without a change of the
+            creep rate at any radius or of the stresses outside the layer. Within the layer, ring
+            $j$ carries $kappa_j \\/ overline(kappa)$ times the von Mises stress of the uniform
+            layer at the same radius. This is the equivalent uniform layer of [@cakstins2026b],
             with the weights $w_j$ in place of the area fractions.""",
         ),
     ]

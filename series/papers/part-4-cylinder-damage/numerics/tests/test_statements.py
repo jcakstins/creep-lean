@@ -214,15 +214,20 @@ def creep_law(name: str, strength: float, exponent: float) -> Callable[[float], 
 @pytest.mark.parametrize("name", ["norton", "sinh", "two powers", "threshold"])
 def test_closed_ends(name):
     """Draws radial stresses in equilibrium between -P and zero, with a jump of the hoop stress, and
-    creep laws that vary through the wall, and solves "no axial creep" for the axial stress. The
-    wall creeps at every radius: the threshold is below any von Mises stress possible there."""
+    creep laws whose strength varies through the wall and whose kind, strength and exponent jump at
+    an interface, and solves "no axial creep" for the axial stress. The wall creeps at every
+    radius: the threshold is below any von Mises stress possible there."""
     rng = np.random.default_rng(401)
     nodes, weights = np.polynomial.legendre.leggauss(12)
     for _ in range(CASES):
         a, pressure = spread(rng, 0.1, 100), spread(rng, 0.01, 10)
         b = a * (1 + spread(rng, 1e-2, 15))
         kink, c, d, e = rng.uniform(0.1, 0.9), *rng.normal(0, 2, 3)
-        level, slope, exponent = spread(rng, 0.1, 10), rng.uniform(-2, 2), spread(rng, 1, 10)
+        beyond = str(rng.choice(["norton", "sinh", "two powers", "threshold"]))
+        sides = [
+            (*side, spread(rng, 0.1, 10), rng.uniform(-2, 2), spread(rng, 0.3, 10))
+            for side in ((name, 0.0, kink), (beyond, kink, 1.0))
+        ]
 
         def radial(t, c=c, d=d, e=e, kink=kink):
             return -(1 - t) + t * (1 - t) * (c + d * t + e * abs(t - kink))
@@ -232,16 +237,16 @@ def test_closed_ends(name):
             return 1 + (1 - 2 * t) * inside + t * (1 - t) * (d + e * math.copysign(1, t - kink))
 
         force = 0.0
-        for low, high in ((0.0, kink), (kink, 1.0)):
+        for kind, low, high, level, slope, exponent in sides:
             for node, weight in zip(nodes, weights, strict=True):
                 t = (low + high) / 2 + node * (high - low) / 2
                 r = a + t * (b - a)
                 sr = pressure * radial(t)
                 st = sr + r * pressure * radial_slope(t) / (b - a)
                 strength = pressure * level * math.exp(slope * t)
-                if name == "threshold":
+                if kind == "threshold":
                     strength = min(strength, 0.9 * SQRT3 / 2 * abs(st - sr))
-                law = creep_law(name, strength, exponent)
+                law = creep_law(kind, strength, exponent)
 
                 def axial_rate(sz, sr=sr, st=st, law=law):
                     equivalent = von_mises(sr, st, sz)
@@ -249,9 +254,9 @@ def test_closed_ends(name):
 
                 size = abs(sr) + abs(st) + pressure
                 sz = brentq(axial_rate, -3.1 * size, 2.7 * size, xtol=1e-13 * size, rtol=1e-14)
-                assert sz == pytest.approx((sr + st) / 2, abs=1e-5 * size)
+                assert sz == pytest.approx((sr + st) / 2, abs=1e-9 * size)
                 force += 2 * math.pi * r * sz * weight * (high - low) / 2 * (b - a)
-        assert force == pytest.approx(math.pi * a**2 * pressure, rel=1e-3)
+        assert force == pytest.approx(math.pi * a**2 * pressure, rel=1e-6)
 
 
 def test_closed_ends_needs_creep_at_every_radius():
@@ -352,6 +357,23 @@ def test_uniform():
                 assert ringed.stresses == pytest.approx(plain.stresses, rel=1e-7, abs=size)
 
 
+def test_uniform_needs_the_steady_state():
+    """Just after elastic loading both walls have the stresses of Lame, for any strengths. The creep
+    rate in each ring of the layer then differs from that in the uniform layer, and the von Mises
+    stress does not follow the strength."""
+    (a, middle, b), start, n, pressure = (8.0, 9.5, 10.0), 9.0, 5.0, 1.0
+    values = [1.0, 2.0]
+    edges = [start, middle, b]
+    shares = [n * (x ** (-2 / n) - y ** (-2 / n)) / 2 for x, y in itertools.pairwise(edges)]
+    mean = sum(w * k for w, k in zip(shares, values, strict=True)) / sum(shares)
+    level = pressure * a**2 / (b**2 - a**2)
+    for r, strength in ((9.25, values[0]), (9.75, values[1])):
+        stress = von_mises(level * (1 - (b / r) ** 2), level * (1 + (b / r) ** 2), level)
+        ringed, plain = (stress / strength) ** n, (stress / mean) ** n
+        assert abs(math.log(ringed / plain)) > 1
+        assert abs(strength / mean - 1) > 0.3
+
+
 def spindler(p: float, q: float, first: float, mean: float) -> float:
     """Spindler's factor from the first principal and the mean stress over the von Mises stress."""
     return math.exp(p * (1 - first) + q * (1 / 2 - 3 * mean / 2))
@@ -402,6 +424,10 @@ def test_stress_state():
         low, high = np.sort([spread(rng, 1e-2, 20) for _ in range(2)])
         for form in appendix_a(0.5 + spread(rng, 1e-3, 100)).values():
             assert form(low) >= form(high)
+        p, q = draw_constants(rng)
+        low, high = np.sort(rng.normal(0, 3, 2))
+        falls = math.log(spindler(p, q, low + 1 / SQRT3, low))
+        assert falls >= math.log(spindler(p, q, high + 1 / SQRT3, high)) - 1e-10
     for _ in range(CASES):
         wall = draw_wall(rng)
         states = steady_state(wall, draw_radii(rng, wall))
@@ -484,7 +510,8 @@ def test_layer_triaxiality(kind):
 
 def test_surface_damage():
     """Draws a tube of any strength and the same tube with a layer of any strength, stronger or
-    weaker, and any f above zero; the factor is Spindler's with constants of either sign."""
+    weaker, and any f above zero; the factor is Spindler's with constants of either sign, and in
+    turn each other form of Appendix A."""
     rng = np.random.default_rng(407)
     for _ in range(CASES):
         plain = draw_wall(rng)
@@ -499,9 +526,12 @@ def test_surface_damage():
         for wall, uniaxial in ((layered, ductility), (plain, f * ductility)):
             state = steady_state(wall, [b])[-1]
             first = max(state.stresses) / state.equivalent
-            multiaxial = uniaxial * spindler(p, q, first, state.triaxiality)
-            times.append(damage * multiaxial / state.rate)
-        assert times[0] / times[1] == close((layered.integral() / plain.integral()) ** n / f)
+            factors = [spindler(p, q, first, state.triaxiality)]
+            factors += [form(state.triaxiality) for form in appendix_a(n).values()]
+            times.append([damage * uniaxial * factor / state.rate for factor in factors])
+        printed = (layered.integral() / plain.integral()) ** n / f
+        for with_layer, without in zip(*times, strict=True):
+            assert with_layer / without == close(printed)
 
 
 def test_surface_damage_needs_the_surface():

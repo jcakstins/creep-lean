@@ -58,7 +58,8 @@ steady state from the start, is predicted to reach a creep damage of one through
 strain of about **0.54 to 1.0 %**. In such a tube the hoop creep strain at the outer surface, of radius $b$,
 determines the equivalent creep strain at every depth $x$, for any variation of the creep strength through
 the wall. Let $d(x)$ be the strain at which the damage at that depth reaches one in a uniaxial test, and $F$
-the multiaxial ductility factor. Then
+the multiaxial ductility factor. The creep damage at the depth $x$ reaches one when the hoop creep strain of the
+outer surface is
 
 ```math
 \varepsilon_\theta(b) = \frac{\sqrt3}{2}\left(\frac{b-x}{b}\right)^{2} F\,d(x)

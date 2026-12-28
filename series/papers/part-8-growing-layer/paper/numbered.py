@@ -58,7 +58,13 @@ DECLARED = (
         ("W9", "W21", "W23"),
         standing="new",
     ),
-    Result("stress", "Proposition", "Bounds on the stress of the layer", ("W10",), standing="new"),
+    Result(
+        "stress",
+        "Proposition",
+        "Bounds on the stress of a layer formed under load",
+        ("W10",),
+        standing="new",
+    ),
     Result(
         "lag",
         "Theorem",
@@ -69,7 +75,7 @@ DECLARED = (
     Result(
         "usual",
         "Corollary",
-        "Conservatism of the homogeneous assessment",
+        "Conservatism of the homogeneous assessment under steady tension",
         ("W13", "W24", "W26"),
         standing="new",
     ),
@@ -83,7 +89,7 @@ DECLARED = (
     Result(
         "inwards",
         "Theorem",
-        "Layer growing from the surface into the bulk",
+        "Surface creep strain of a layer growing into the bulk",
         ("W16",),
         standing="new",
     ),
