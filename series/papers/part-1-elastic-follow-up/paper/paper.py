@@ -1,4 +1,4 @@
-"""Typeset the Topic 1 paper.
+"""Typeset the paper.
 
     python paper.py    # writes ../part-1-elastic-follow-up.pdf and page images in pages/
 
@@ -9,7 +9,7 @@ from results.json, which study.py writes. To change a number, change its source 
 
 from pathlib import Path
 
-from paperkit import opening, typeset
+from paperkit import typeset
 
 from numbered import Numbered
 from sections import (
@@ -24,14 +24,12 @@ from sections import (
     statement,
 )
 
-# In reading order: what is claimed and what is known, the model, the claims with their
-# sizes, what published tests say, what the claims would change in an assessment, and the
-# limits. The statement on AI use closes the body, just before the references. Appendix A
-# holds the known results in brief and the proofs of the claims; Appendix B the numerical
-# study and the published tests; Appendix C ties every result to its Lean statements.
+# In reading order: introduction, model, theoretical results, comparison with published tests,
+# implications for assessment and limitations (closing), and the statement on AI. Appendix A holds
+# the supporting results in brief and the proofs, Appendix B the numerical study and the published
+# tests, and Appendix C the Lean statements of every result.
 BODY = (
     front,
-    opening,
     introduction,
     model,
     claims,

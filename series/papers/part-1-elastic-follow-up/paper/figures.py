@@ -2,8 +2,8 @@
 the look of the papers' kit.
 
 One style throughout. Ordered series (follow-up factors, start stresses, creep exponents)
-take one hue from light to dark. One series that the text is about takes the accent colour
-and the others step back to grey. Lines are named at their ends, in the text colour.
+take one hue from light to dark. The principal series takes the accent colour and the others are
+grey. Lines are labelled at their ends, in the text colour.
 Reference lines are thin, dashed and grey. Logarithmic axes carry decade ticks only.
 """
 
@@ -92,7 +92,7 @@ def relaxation(results: dict):
     damage_ax.set_yscale("log")
     damage_ax.set_ylim(1e-3, 1.5)
     _decades(damage_ax.yaxis, 1e-3, 1)
-    damage_ax.set_ylabel("Creep damage so far")
+    damage_ax.set_ylabel("Accumulated creep damage")
     damage_ax.set_xlabel("Time in the dwell (h)")
     return fig
 
@@ -120,7 +120,7 @@ def damage_against_follow_up(results: dict):
 
 
 def master_curve(results: dict):
-    """The master curve of dwell damage, with solver results for Norton creep (which must lie
+    """The master curve of dwell damage, with computed dwells for Norton creep (which must lie
     on it) and for the full creep law (which no theorem covers)."""
     study = results["master_curve"]
     curve = study["curve"]
@@ -145,7 +145,7 @@ def master_curve(results: dict):
         markerfacecolor=CONTEXT,
         markeredgecolor="white",
         markeredgewidth=0.4,
-        label="solver, full creep law",
+        label="computed, full creep law",
     )
     ax.plot(
         curve["relaxation_ratio"],
@@ -164,12 +164,12 @@ def master_curve(results: dict):
         markerfacecolor="white",
         markeredgecolor=INK,
         markeredgewidth=0.8,
-        label="solver, Norton creep",
+        label="computed, Norton creep",
     )
     ax.plot([worst], [peak], marker="o", markersize=6, color=ACCENT, zorder=5)
-    # The peak is named to the right, above the dashed line, and tied to it by a thin leader.
+    # The maximum is labelled to the right, above the dashed line, and tied to it by a thin leader.
     ax.annotate(
-        f"peak κ = {peak:.3f} at x* = {worst:.3f}",
+        f"maximum κ = {peak:.3f} at x* = {worst:.3f}",
         xy=(worst, peak),
         xytext=(0.56, 0.63),
         textcoords="data",
@@ -179,7 +179,7 @@ def master_curve(results: dict):
         arrowprops=dict(arrowstyle="-", color=MUTED, linewidth=0.7, shrinkA=2, shrinkB=4),
     )
     ax.annotate(
-        "within 10 % of the peak",
+        "within 10 % of the maximum",
         xy=(sum(study["plateau"]) / 2, 0.02),
         ha="center",
         va="bottom",
@@ -203,7 +203,7 @@ def master_curve(results: dict):
 
 
 def exponent_map(results: dict):
-    """The worst-case relaxation ratio and the peak of the master curve against the rate
+    """The relaxation ratio at maximum damage and the maximum of the master curve against the rate
     exponent of the ductility, for three creep exponents."""
     study = results["ductility_ranges"]
     rate_exponents = study["exponent_map"]["rate_exponent"]
@@ -224,8 +224,8 @@ def exponent_map(results: dict):
         ax.set_xlim(0, 1)
         ax.set_ylim(0, 1)
         ax.set_xlabel(r"Rate exponent of the ductility, $n_1$")
-    ratio_ax.set_ylabel(r"Worst-case relaxation ratio, $x^*$")
-    peak_ax.set_ylabel("Peak of the master curve κ")
+    ratio_ax.set_ylabel(r"Relaxation ratio, $x^*$")
+    peak_ax.set_ylabel("Maximum of the master curve, κ")
     fig.legend(
         handles=handles,
         loc="outside upper center",
@@ -276,7 +276,7 @@ def damage_against_creep_rate(results: dict):
             top = max(range(len(relative)), key=relative.__getitem__)
             ax.plot([rates[top]], [relative[top]], "o", color=ACCENT, markersize=5, zorder=4)
             ax.annotate(
-                f"most damage at ×{rates[top]:.2g}",
+                f"greatest damage at ×{rates[top]:.2g}",
                 xy=(rates[top], relative[top]),
                 xytext=(-4, 9),
                 textcoords="offset points",
@@ -290,7 +290,7 @@ def damage_against_creep_rate(results: dict):
     ax.set_xticks(ticks, [f"×{tick:g}" for tick in ticks])
     ax.set_xticks([], minor=True)
     ax.set_xlabel("Creep rate ÷ mean creep rate")
-    ax.set_ylabel("Damage ÷ damage with the mean creep law")
+    ax.set_ylabel("Damage ÷ damage for the mean creep law")
     return fig
 
 
@@ -356,53 +356,4 @@ def creep_fatigue_replot(results: dict):
     ax.set_xlabel(r"Relaxation ratio, $x = \sigma_T / \sigma_0$")
     ax.set_ylabel(r"Dwell damage over reference damage, $d_c / d_{\mathrm{ref}}$")
     ax.legend(loc="upper left", frameon=False)
-    return fig
-
-
-def constrained_curves(results: dict):
-    """The master curve with a held mean stress, for rising constraint ratios, for the two
-    sets of ductility exponents. The curves leave the top of the frame where they pass the
-    scale of the unconstrained curve. Their ends run together, so each panel has a legend."""
-    cases = results["constraint"]["cases"]
-    shown = {"rate": (0.0, 0.2, 0.5, 1.3), "stress_modified": (0.0, 0.5, 1.3, 2.6)}
-    titles = {
-        "rate": "Ductility against strain rate only",
-        "stress_modified": "Stress-modified ductility, cast BQ",
-    }
-    # Where the dashed line is named: the end at which no curve runs close to it.
-    peak_named_at = {"rate": (0.99, "right"), "stress_modified": (0.21, "left")}
-    fig, axes = _figure(0.5, 1, 2)
-    for ax, case in zip(axes, cases, strict=True):
-        name = case["name"]
-        at, side = peak_named_at[name]
-        ax.axhline(case["peak"], **REFERENCE)
-        ax.annotate(
-            f"κ = {case['peak']:.2f}",
-            xy=(at, case["peak"]),
-            xytext=(0, 3),
-            textcoords="offset points",
-            ha=side,
-            color=MUTED,
-        )
-        curves = [
-            min(case["curves"], key=lambda c, a=a: abs(c["constraint"] - a)) for a in shown[name]
-        ]
-        for colour, curve in zip(RAMP, curves, strict=True):
-            ax.plot(
-                curve["relaxation_ratio"],
-                curve["value"],
-                color=colour,
-                linewidth=LINE,
-                label=f"a = {curve['constraint']:.2g}",
-            )
-        ax.set_xlim(0.2, 1.0)
-        ax.set_ylim(0.0, 1.5)
-        ax.set_title(
-            f"{titles[name]}\nn = {case['creep_exponent']:g}, n₁ = {case['rate_exponent']:.2f}, "
-            f"m₁ = {case['stress_exponent']:.2g}",
-            loc="left",
-        )
-        ax.set_xlabel(r"Relaxation ratio, $x$")
-        ax.legend(loc="upper right", frameon=False, handlelength=1.6)
-    axes[0].set_ylabel(r"Dwell damage over reference damage, $d_c / d_{\mathrm{ref}}$")
     return fig

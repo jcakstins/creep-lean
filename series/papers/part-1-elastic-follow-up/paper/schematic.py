@@ -1,7 +1,7 @@
-"""The model of Part I as a schematic: what the model is, and what the paper asks of it.
+"""Schematic of the elastic follow-up model and of the stress relaxation in a dwell.
 
 Part (a) is a drawing. Part (b) is drawn from the closed form of Norton relaxation with
-elastic follow-up, in dimensionless time; it has no measured numbers in it.
+elastic follow-up, in dimensionless time, and contains no measured values.
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ def _spring(ax, left: float, right: float, height: float, coils: int = 6) -> Non
 
 
 def follow_up(brand, height: float = 0.36):
-    """A region that creeps, held by an elastic structure, and how its stress relaxes."""
+    """A creeping region restrained by an elastic structure, and the relaxation of its stress."""
     fig, _ = tb.chart(brand=brand)
     width = fig.get_size_inches()[0]
     fig.clf()
@@ -41,20 +41,20 @@ def follow_up(brand, height: float = 0.36):
         model.add_patch(Rectangle((wall, 1.4), 0.18, 1.6, facecolor=MUTED, edgecolor="none"))
     model.add_patch(Rectangle((0.78, 1.75), 3.3, 0.9, facecolor=REGION, edgecolor="white"))
     _spring(model, 4.08, 9.2, 2.2)
-    model.text(2.43, 2.2, "creeps", color=MUTED, ha="center", va="center")
+    model.text(2.43, 2.2, "creep", color=MUTED, ha="center", va="center")
     model.text(
-        0.6, 3.25, "the region assessed:\nstress $\\sigma$, modulus $E$", color=ACCENT, va="bottom"
+        0.6, 3.25, "assessed region:\nstress $\\sigma$, modulus $E$", color=ACCENT, va="bottom"
     )
     model.text(
         6.64,
         1.75,
-        "the rest of the structure:\nelastic, follow-up $Z$",
+        "surrounding structure:\nelastic, follow-up $Z$",
         color=MUTED,
         ha="center",
         va="top",
     )
-    model.text(4.99, 0.55, "ends held during the dwell", color=MUTED, ha="center", va="top")
-    model.set_title("(a) The model", loc="left")
+    model.text(4.99, 0.55, "fixed ends during the dwell", color=MUTED, ha="center", va="top")
+    model.set_title("(a) Elastic follow-up model", loc="left")
 
     exponent = 5.0
     time = np.linspace(0.0, 4.0, 300)
@@ -69,17 +69,16 @@ def follow_up(brand, height: float = 0.36):
     sketch.grid(False)
     sketch.set_xlabel(r"Time in the dwell, $t$")
     sketch.set_ylabel(r"Stress, $\sigma(t)$")
-    sketch.set_title("(b) The dwell", loc="left")
+    sketch.set_title("(b) Stress relaxation", loc="left")
     return fig
 
 
 FOLLOW_UP = (
-    "The model and the question. (a) A region that creeps is held by the rest of the "
-    "structure, which is elastic. The elastic follow-up factor Z measures how much strain the "
-    "structure feeds into the region as its stress relaxes: the creep strain is Z times the "
-    "stress drop over the modulus. (b) Relaxation of the stress for three values of Z, from "
-    "the closed form for Norton creep with exponent 5, in dimensionless time. Z = 1 is "
-    "relaxation at fixed strain. A larger Z relaxes more slowly and accumulates more creep "
-    "strain for the same stress drop. The paper asks how much creep damage such a dwell does, "
-    "and for which creep rate the damage is greatest."
+    "Elastic follow-up model and stress relaxation in a dwell. (a) A creeping region is "
+    "restrained by the surrounding structure, which is elastic. The elastic follow-up factor Z "
+    "represents the strain that the structure transfers to the region as its stress relaxes: "
+    "the creep strain is Z times the stress drop divided by the modulus. (b) Stress relaxation "
+    "for three values of Z, from the closed form for Norton creep with exponent 5, in "
+    "dimensionless time. Z = 1 is relaxation at fixed strain. For a larger Z the relaxation is "
+    "slower, and more creep strain is accumulated for the same stress drop."
 )

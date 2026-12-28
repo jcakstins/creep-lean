@@ -14,47 +14,7 @@ from paperkit import (
     sig,
 )
 
-from figures import follow_up_label
-
 # ------------------------------------------------------------------------------------- model
-
-
-def notation():
-    rows = [
-        (
-            "$sigma_0$, $sigma_T$, $T$",
-            "Stress at the start and at the end of the dwell; its length",
-        ),
-        ("$x$", "Relaxation ratio $sigma_T \\/ sigma_0$"),
-        ("$Z$, $Z_s$", "Elastic follow-up factor; the factor used with a primary load"),
-        (
-            "$E$",
-            "Modulus in the relaxation equation; $overline(E) = (3 E)/(2 (1 + nu))$ when stress "
-            "and strain are von Mises equivalents",
-        ),
-        ("$f(sigma)$", "Creep strain rate without hardening; Norton creep is $A sigma^n$"),
-        ("$F(sigma, e)$", "Creep strain rate at stress $sigma$ after creep strain $e$"),
-        ('$sigma_"ss"$', "Stress sustained by the primary load"),
-        (
-            "$epsilon_f$",
-            "Creep ductility, with constants $C$, $n_1$, $m_1$ and shelves $epsilon_L$, "
-            "$epsilon_U$",
-        ),
-        ("$D(sigma)$, $d_c$", "Damage rate $f \\/ epsilon_f$; creep damage of one dwell"),
-        ("$p$, $q$", "$p = n(1 - n_1) + m_1$ and $q = 1 + m_1 - n n_1$"),
-        (
-            '$d_"ref"$, $Phi$, $x^*$, $kappa$',
-            "Reference damage, master curve, worst-case relaxation ratio and peak "
-            "$kappa = Phi(x^*)$",
-        ),
-        ("$D^+ g(t)$", "Right derivative of $g$ at $t$"),
-    ]
-    return tb.table(
-        [{"Symbol": s, "Meaning": m} for s, m in rows],
-        caption="Notation.",
-        label="tbl:notation",
-        markdown=True,
-    )
 
 
 # --------------------------------------------------------------------------- numerical study
@@ -68,12 +28,12 @@ def material(results: dict):
             "$a_1 = 2.96 times 10^(-14)$, $a_2 = 0.42131$, $a_3 = 4.18$, "
             "$a_4 = 5.28 times 10^(-26)$, $a_5 = 8.2$ in @eq:rccmr (MPa, h, strain as a fraction)",
             "RCC-MR coefficients as tabulated in [@coules2020], converted from strain in "
-            "per cent; the primary coefficients are those of [@wang2016, Table 4]",
+            "per cent; primary coefficients as in [@wang2016, Table 4]",
         ),
         (
             "Moduli",
             "$E = 160$ GPa, $nu = 0.3$, so $overline(E) = 184.6$ GPa",
-            "Round values assumed for this study",
+            "Rounded values assumed for the present study",
         ),
         (
             "Creep ductility, mean",
@@ -89,13 +49,13 @@ def material(results: dict):
         (
             "Dwell length",
             "500, 1500 and 10 000 h",
-            "Brackets the average dwells of 542 to 822 h reported for boiler components "
+            "Range includes the average dwells of 542 to 822 h reported for boiler components "
             "[@bradford2015]",
         ),
         (
             "Start-of-dwell stress; primary stress",
             "150 to 400 MPa; 60 MPa",
-            "Assumed. The upper end is a deliberately severe case",
+            "Assumed. The upper limit is a deliberately severe case",
         ),
         (
             "Creep-rate factor",
@@ -107,58 +67,9 @@ def material(results: dict):
     ]
     return tb.table(
         [{"Quantity": q, "Value": v, "Source": s} for q, v, s in rows],
-        caption="Material data and loading used in the numerical study.",
+        caption="Material data and loading conditions of the numerical study.",
         label="tbl:material",
         markdown=True,
-    )
-
-
-def benefit_rows(results: dict, dwell: float) -> list[dict]:
-    """The rows of `follow_up_benefit` for one dwell length."""
-    return [row for row in results["follow_up_benefit"]["rows"] if row["hours"] == dwell]
-
-
-def benefit(results: dict, dwell: float):
-    """Damage per dwell relative to Z = 3: one column per start stress, one row per factor."""
-    follow_ups = [number(z) for z in results["follow_up_benefit"]["follow_ups"]]
-    at_three = follow_ups.index(3.0)
-    columns = benefit_rows(results, dwell)
-
-    def row(name: str, cell) -> dict:
-        return {"Follow-up factor": name} | {
-            f"{column['start_stress']:g} MPa": cell(column) for column in columns
-        }
-
-    def ratio_at(index: int):
-        def cell(column: dict):
-            ratio = sig(column["damage"][index] / column["damage"][at_three])
-            beyond_validity = column["creep_strain"][index] > 0.01
-            return tb.cell(ratio, tone="muted") if beyond_validity else ratio
-
-        return cell
-
-    rows = [
-        row(follow_up_label(z).capitalize(), ratio_at(follow_ups.index(z)))
-        for z in (1.0, 2.0, 3.0, 5.0, 10.0, math.inf)
-    ]
-    rows.append(row("Damage at Z = 3", lambda column: sig(column["damage"][at_three])))
-    rows.append(
-        row(
-            "Creep strain at Z = 3 (%)",
-            lambda column: sig(100 * column["creep_strain"][at_three], 2),
-        )
-    )
-    return tb.table(
-        rows,
-        caption=(
-            f"Creep damage per dwell divided by its value at Z = 3, for a dwell of {dwell:g} h "
-            f"with a primary stress of {results['follow_up_benefit']['primary_stress']:g} MPa "
-            "and primary creep restarted. Each column is one start-of-dwell stress. The last "
-            "two rows give the damage and the creep strain of the dwell at Z = 3. Entries in "
-            "grey are dwells whose creep strain is above 1 %, beyond the stated validity of "
-            "the creep law."
-        ),
-        label="tbl:benefit",
     )
 
 
@@ -191,7 +102,7 @@ def bound(results: dict, *, follow_up: float = 3.0, dwell: float = 1500.0):
             {
                 "Start stress (MPa)": f"{row['start_stress']:g}",
                 "Mean creep law": sig(row["mean_law_damage"]),
-                "Largest over all creep rates": sig(row["largest_damage"]),
+                "Largest over creep rate": sig(row["largest_damage"]),
                 "Bound": sig(row["bound"]),
                 "Lower-shelf estimate": sig(row["lower_shelf_estimate"]),
                 "No relaxation": sig(row["no_relaxation_damage"]),
@@ -199,12 +110,12 @@ def bound(results: dict, *, follow_up: float = 3.0, dwell: float = 1500.0):
             for row in rows
         ],
         caption=(
-            f"Creep damage of one dwell of {dwell:g} h at Z = {follow_up:g}, with the full "
-            "creep law and primary creep restarted. The second column uses the mean creep "
-            "law. The third is the largest damage found over creep rates from 0.01 to 1000 "
-            "times the mean. The bound is @eq:bound. It and the lower-shelf estimate (with "
-            "the whole start stress taken as relaxed) need no creep law. The last column "
-            "holds the stress constant, with the mean creep law."
+            f"Creep damage of one dwell of {dwell:g} h for Z = {follow_up:g}, with the full "
+            "creep law and primary creep restarted. Second column: mean creep law. Third "
+            "column: largest damage found over creep rates from 0.01 to 1000 times the mean. "
+            "The bound is @eq:bound. The bound and the lower-shelf estimate, which is evaluated "
+            "for complete relaxation of the start stress, do not require a creep coefficient. "
+            "Last column: constant stress with the mean creep law."
         ),
         label="tbl:bound",
         markdown=True,
@@ -228,10 +139,10 @@ def largest_ratio(rows: list[dict], *, follow_up: float, start_stress: float | N
 VARIANT_NAMES = {
     "primary creep restarted": "Base case",
     "with primary load": "Primary stress of 60 MPa",
-    "creep strain carried in": "1 % creep strain carried in",
+    "creep strain carried in": "1 % prior creep strain",
     "lower-bound ductility": "Lower-bound ductility",
-    "knee 10 times lower": "Knee at a strain rate 10 times lower",
-    "knee 100 times lower": "Knee at a strain rate 100 times lower",
+    "knee 10 times lower": "Transition rate lower by a factor of 10",
+    "knee 100 times lower": "Transition rate lower by a factor of 100",
     "no shelves": "Ductility without shelves",
 }
 
@@ -249,12 +160,13 @@ def scatter(results: dict):
             for name, rows in variants.items()
         ],
         caption=(
-            "Largest damage per dwell over the creep-rate band, divided by the damage with "
-            "the fastest creep in the band: the largest value over five start stresses from "
-            "150 to 400 MPa and three dwell lengths. A value of 1.00 means the fastest creep is "
-            "the worst case. The base case has primary creep restarted, the mean ductility "
-            "and no primary load, and each variant changes one thing. The knee is the strain "
-            "rate at which the ductility leaves its lower shelf."
+            "Largest damage per dwell over the creep-rate band divided by the damage for the "
+            "highest creep rate of the band. The largest value over five start stresses from "
+            "150 to 400 MPa and three dwell lengths is given. A value of 1.00 indicates that the "
+            "highest creep rate is the most damaging. The base case has primary creep restarted, "
+            "the mean ductility and no primary load. Each variant differs from it in one "
+            "respect. The transition rate is the strain rate at which the ductility leaves its "
+            "lower shelf."
         ),
         label="tbl:scatter",
     )
@@ -277,8 +189,8 @@ def _ductility_row(label: str, row: dict) -> dict:
         "κ": f"{row['peak']:.3f}",
         "Damage ÷ bound": f"{row['largest_damage_over_bound']:.2f}",
         "Bound ÷ shelf estimate": "" if shelf_estimate is None else f"{shelf_estimate:.2f}",
-        "Useful below (h)": "" if useful is None else hours(float(sig(useful, 2))),
-        "Worst ÷ fastest": f"{row['largest_worst_over_fastest']:.2f}",
+        "Limiting dwell (h)": "" if useful is None else hours(float(sig(useful, 2))),
+        "Largest ÷ highest rate": f"{row['largest_worst_over_fastest']:.2f}",
     }
 
 
@@ -296,7 +208,7 @@ def ductility_ranges(results: dict):
             case "stress exponent":
                 return f"$m_1 = {value:g}$"
             case "knee rate":
-                return f"Knee × {value / study['knee_rate']:g}"
+                return f"Transition rate × {value / study['knee_rate']:g}"
             case "lower shelf":
                 return f"$epsilon_L$ = {100 * value:g} %"
             case "upper shelf":
@@ -307,18 +219,18 @@ def ductility_ranges(results: dict):
     return tb.table(
         [_ductility_row(what(row), row) for row in rows],
         caption=(
-            "One ductility constant changed at a time; the full creep law with primary creep "
-            f"restarted. Each row covers {rows[0]['cases']} dwells (start stress 200, 300 and "
-            "400 MPa; 500, 1500 and 10 000 h; Z = 1, 3 and 10). The base curve is the one "
+            "Effect of a change of individual ductility constants, for the full creep law with "
+            f"primary creep restarted. Each row covers {rows[0]['cases']} dwells (start stress "
+            "200, 300 and 400 MPa; 500, 1500 and 10 000 h; Z = 1, 3 and 10). The base curve is "
             "read from the published plot (n₁ = 0.28, m₁ = 0, lower shelf 2.3 %, upper shelf "
-            "40 %). Damage ÷ bound: the largest damage over creep rates from 0.01 to 1000 "
-            "times the mean, over the bound of @eq:bound; below 1 in every row. Bound ÷ shelf "
-            "estimate: the smallest ratio of the bound to the lower-shelf estimate, so how "
-            "far the bound improves on it at best. Useful below: the dwell length under which "
-            "the bound improves at all, for Z = 3 and 300 MPa (@eq:useful). Worst ÷ fastest: "
-            "the most damage in the scatter band over the damage with the fastest creep in "
-            "the band, at its largest. Knee: the strain rate at which the ductility leaves "
-            "its lower shelf, as a multiple of that of the base curve."
+            "40 %). Damage ÷ bound: largest damage over creep rates from 0.01 to 1000 times the "
+            "mean divided by the bound of @eq:bound, which is below 1 in every row. Bound ÷ shelf "
+            "estimate: smallest ratio of the bound to the lower-shelf estimate. Limiting dwell: "
+            "dwell length below which the bound is lower than the lower-shelf estimate, for Z = 3 "
+            "and 300 MPa (@eq:useful). Largest ÷ highest rate: largest ratio of the greatest "
+            "damage in the scatter band to the damage for the highest creep rate of the band. "
+            "Transition rate: strain rate at which the ductility leaves its lower shelf, as a "
+            "multiple of that of the base curve."
         ),
         label="tbl:ductility",
         markdown=True,
@@ -334,12 +246,12 @@ def published_fits(results: dict):
         if row["constant"] in _PUBLISHED_FITS
     }
     quantities = {
-        "x*": "Worst-case relaxation ratio x*",
-        "κ": "Peak of the master curve κ",
-        "Damage ÷ bound": "Damage ÷ bound, largest",
-        "Bound ÷ shelf estimate": "Bound ÷ shelf estimate, smallest",
-        "Useful below (h)": "Bound useful below (h)",
-        "Worst ÷ fastest": "Worst ÷ fastest, largest",
+        "x*": "Relaxation ratio x*",
+        "κ": "Maximum of the master curve κ",
+        "Damage ÷ bound": "Damage ÷ bound, largest value",
+        "Bound ÷ shelf estimate": "Bound ÷ shelf estimate, smallest value",
+        "Limiting dwell (h)": "Limiting dwell (h)",
+        "Largest ÷ highest rate": "Largest ÷ highest rate, largest value",
     }
     return tb.table(
         [
@@ -347,13 +259,13 @@ def published_fits(results: dict):
             for quantity, label in quantities.items()
         ],
         caption=(
-            "The same study with the published mean ductility fits for Type 316H cast BQ "
-            "[@spindler2006] in place of the base curve. The rows are the columns of "
-            "@tbl:ductility. The fit against strain rate only has n₁ = 0.33 with shelves of "
-            "6.0 % and 50 %. The stress-modified fit has n₁ = 0.84 and m₁ = 4.3 and no "
-            "shelves, so it has no lower-shelf estimate and those two cells are empty. The "
-            "last column gives it the shelves of the first fit, which is an assumption of "
-            "this study."
+            "Results for the published mean ductility fits for Type 316H cast BQ "
+            "[@spindler2006] in place of the base curve. The rows correspond to the columns of "
+            "@tbl:ductility. The fit against strain rate only has n₁ = 0.33 and shelves of "
+            "6.0 % and 50 %. The stress-modified fit has n₁ = 0.84, m₁ = 4.3 and no shelves. "
+            "It therefore has no lower-shelf estimate, and the two corresponding cells are empty. "
+            "In the last column the shelves of the first fit are combined with it, which is an "
+            "assumption of the present study."
         ),
         label="tbl:castbq",
     )
@@ -382,11 +294,11 @@ def stepped_bar(results: dict):
 
 
 def constraint_thresholds(results: dict):
-    """The constraint ratio from which the fastest creep law is the worst case, and the held
+    """The constraint ratio from which the highest creep rate is the most damaging, and the held
     mean stress it corresponds to for three multiaxial ductility factors."""
     study = results["constraint"]
     names = {
-        "rate": "Against strain rate only",
+        "rate": "Strain rate only",
         "stress_modified": "Stress-modified, cast BQ",
     }
     factors = (
@@ -401,7 +313,7 @@ def constraint_thresholds(results: dict):
                 "n": f"{case['creep_exponent']:g}",
                 "n₁": f"{case['rate_exponent']:.2f}",
                 "m₁": f"{case['stress_exponent']:.2g}",
-                "a, numerical": f"{case['critical_constraint']:.2f}",
+                "a, computed": f"{case['critical_constraint']:.2f}",
                 "a, proved": f"{case['proved_constraint']:.2f}",
             }
             | {
@@ -413,9 +325,9 @@ def constraint_thresholds(results: dict):
             for case in study["cases"]
         ],
         caption=(
-            "The constraint ratio a from which a faster creep law never gives less damage: "
-            "the critical value found numerically and the sufficient value of the theorem, "
-            "1 + m₁ − n₁. The last three columns give the critical value as a held mean "
+            "Constraint ratio a at and above which the damage does not decrease with the creep "
+            "rate: critical value determined numerically and sufficient value of the theorem, "
+            "1 + m₁ − n₁. The last three columns give the critical value as the held mean "
             "stress divided by the start stress, for three multiaxial ductility factors."
         ),
         label="tbl:constraint",
@@ -445,12 +357,12 @@ def relaxation_tests(results: dict):
             for row in rows
         ],
         caption=(
-            "Stress relaxation tests on ex-service Type 316H at constant strain (Z = 1) from "
-            "[@wang2016, Table 3], against the dwell model with the public mean creep law, "
-            "primary creep started from zero and Young's modulus "
-            f"{results['relaxation_tests']['modulus'] / 1000:g} GPa. Nothing is fitted. The "
-            "column for secondary creep only uses the Norton branch of the same law. The last "
-            "column is the measured relaxation ratio."
+            "Stress relaxation tests on ex-service Type 316H steel at constant strain (Z = 1) "
+            "from [@wang2016, Table 3], compared with the dwell model for the public mean creep "
+            "law, primary creep from zero strain and a Young's modulus of "
+            f"{results['relaxation_tests']['modulus'] / 1000:g} GPa. No parameter is fitted. The "
+            "results for secondary creep only are obtained with the Norton branch of the same law. "
+            "The last column gives the measured relaxation ratio."
         ),
         label="tbl:tests",
         markdown=True,
@@ -479,13 +391,13 @@ def follow_up_tests(results: dict):
         ],
         caption=(
             "Relaxation tests with elastic follow-up on ex-service, laboratory-aged Type 316H "
-            "at 550 °C from [@wang2018, Table 3] (true stresses), against the dwell model "
-            "with the measured follow-up factor, the public mean creep law, primary creep "
-            "started from zero and Young's modulus "
-            f"{results['follow_up_tests']['modulus'] / 1000:g} GPa. Nothing is fitted. The "
-            "creep strain of a dwell is Z times the stress drop over the modulus, so the "
-            "ratio of stress drops is also the ratio of creep strains. The last column is "
-            "the measured relaxation ratio."
+            "steel at 550 °C from [@wang2018, Table 3] (true stresses), compared with the dwell "
+            "model for the measured follow-up factor, the public mean creep law, primary creep "
+            "from zero strain and a Young's modulus of "
+            f"{results['follow_up_tests']['modulus'] / 1000:g} GPa. No parameter is fitted. The "
+            "creep strain of a dwell is Z times the stress drop divided by the modulus, so that "
+            "the ratio of the stress drops is also the ratio of the creep strains. The last column "
+            "gives the measured relaxation ratio."
         ),
         label="tbl:followup",
         markdown=True,
@@ -530,7 +442,7 @@ def versions(sources: Sources):
             f"{sources.versions['numpy']} and Python {sources.versions['python']}",
         ),
         ("Computer algebra", f"SymPy {sources.versions['sympy']}"),
-        ("Finite-element solver", "None. No finite-element analysis is used in this paper"),
+        ("Finite element solver", "None. No finite element analysis is used in this paper"),
         ("Repository", repository.url or "Not yet published"),
         ("Commit of the sources", commit),
     ]
@@ -543,7 +455,7 @@ def versions(sources: Sources):
 
 
 def replot_summary(results: dict) -> dict:
-    """The numbers the text quotes about the replotted creep-fatigue tests."""
+    """The values given in the text for the creep-fatigue tests."""
     study = results["creep_fatigue_replot"]
     rows = study["rows"]
 

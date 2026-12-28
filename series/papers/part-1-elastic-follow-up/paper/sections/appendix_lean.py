@@ -1,4 +1,4 @@
-"""Appendix C: which Lean statements stand behind each numbered result."""
+"""Appendix C: the Lean statements of each numbered result."""
 
 from __future__ import annotations
 
@@ -22,17 +22,17 @@ def _entry(n: Numbered, key: str) -> str:
 def section(paper: Context) -> list:
     n = paper.numbered
     return [
-        "## Appendix C. The Lean statements behind each result {#app:lean}",
+        "## Appendix C. Lean statements of the numbered results {#app:lean}",
         text(
-            "The list ties each numbered result to the Lean theorems that were",
-            "machine-checked and the files that hold them. The files are in the `lean` folder",
-            "of this paper in the repository, which lists its papers by title. The exact Lean",
-            "text of every statement is in `statements.md`, which is generated from the Lean",
-            "sources together with Lean's own report of the axioms each theorem depends on.",
-            "The script that typesets this paper stops if a statement cited here is missing",
-            "from that file, is not proved, or is cited by no result. The Lean statements",
-            "are in places more general than the results as printed, and the hypotheses in",
-            "the Lean file are the authoritative ones.",
+            "The list relates each numbered result to the Lean theorems that were machine-checked",
+            "and to the files that contain them. The files are in the folder `lean/Part1` of this",
+            "paper in the repository. The exact Lean text of every statement is given in",
+            "`statements.md`, which is generated from the Lean sources together with Lean's own",
+            "report of the axioms on which each theorem depends. The program that typesets this",
+            "paper stops if a statement cited here is missing from that file or is not proved, or",
+            "if a statement of the file is cited by no result. The Lean statements are in places",
+            "more general than the results as printed, and the hypotheses in the Lean files are",
+            "authoritative.",
         ),
         bullets(*(_entry(n, result.key) for result in n)),
     ]
