@@ -1,4 +1,4 @@
-"""Typeset Part VIII.
+"""Typeset the paper.
 
     python paper.py    # writes ../part-8-growing-layer.pdf and page images in pages/
 
@@ -10,7 +10,7 @@ and rebuild.
 
 from pathlib import Path
 
-from paperkit import opening, typeset
+from paperkit import typeset
 
 from numbered import Numbered
 from sections import (
@@ -31,7 +31,6 @@ from sections import (
 
 BODY = (
     front,
-    opening,
     introduction,
     growth,
     bounds,

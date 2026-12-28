@@ -6,7 +6,7 @@ Every paper is a project of its own in `papers/`, and all of them have the same 
 papers/part-N-name/
     part-N-name.pdf      the paper
     README.md            the key results with their equations and limits, and what is where
-    paper.toml           title, question, status
+    paper.toml           title, subject, status
     lean/                definitions, theorems and proofs: the Lean library PartN
     numerics/            the Python package partN, its tests, and the computer algebra
     paper/               the text, the numerical study and its results
@@ -28,8 +28,9 @@ tools/                   the checks, and tests of the checks
 3. A kit does not change once a finished paper uses it. A new look or a new helper goes into
    the next kit.
 4. All papers are checked with the same version of Lean and Mathlib.
-5. A paper reads on its own. It cites earlier papers in its list of references, like any other
-   source, and explains what it takes from them. Its findings are not in its introduction.
+5. A paper stands alone. It cites the others in its list of references, like any other source, and
+   never speaks of a series or its parts. [`docs/style.md`](docs/style.md) says how a paper is
+   written.
 
 `python3 tools/papers.py check` enforces the first on every push. How a result is checked is in
 [`docs/verification.md`](docs/verification.md). It holds for every change, and for people and

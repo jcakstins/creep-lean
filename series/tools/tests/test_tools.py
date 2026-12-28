@@ -310,6 +310,59 @@ class Printed(unittest.TestCase):
         self.assertIsNone(raw_formula("the stress σ₀ and (Y_s/Y − 1)/φ₂ + 1"))
 
 
+class Style(unittest.TestCase):
+    """The papers spoke of "earlier parts of this series", and had headings such as "What is
+    claimed". `docs/style.md` forbids both."""
+
+    def found(self, text: str) -> list[str]:
+        return list(wording.style("file.py", text))
+
+    def test_a_paper_that_speaks_of_the_series(self):
+        for text in (
+            'text("The bounds of Part VII hold.")',
+            'text("It was shown in Part", "II that the stress falls.")',
+            'text("Most earlier parts of this series have it.")',
+            'text(f"The {n} statements of", "this part are checked.")',
+            "from paperkit import SERIES, Context",
+            "from paperkit import opening, typeset",
+        ):
+            with self.subTest(text=text):
+                self.assertIn("stands alone", "".join(self.found(text)))
+
+    def test_a_heading_that_is_not_a_name(self):
+        for text in (
+            '["### The question"]',
+            '["## What is claimed {#sec:claims}"]',
+            '["### How to use it in a finite element program"]',
+            'text("**What they say.** The stress falls.")',
+            'bullets("**When to worry.** Early.", "**Mesh.** Fine.")',
+            'TITLE = "When is bounding creep data safe?"',
+            'Result("before", "Theorem", "What it costs", ("W1",))',
+            '_table(rows, ("Case", "What to compute"), "A guide.", "tbl:use")',
+        ):
+            with self.subTest(text=text):
+                self.assertIn("names its content", "".join(self.found(text)))
+
+    def test_we_and_contractions(self):
+        self.assertIn("impersonal", self.found('text("Then we", "prove it.")')[0])
+        self.assertIn("contraction", self.found('text("It doesn\'t fall.")')[0])
+
+    def test_a_title_of_two_lines(self):
+        self.assertIn("one line", self.found(f'TITLE = "{"Creep of a layer " * 4}"')[0])
+
+    def test_text_in_the_register_of_a_paper(self):
+        for text in (
+            '"""Part VII, as we wrote it."""',
+            '["### Energy bound on creep damage {#sec:one-run}"]',
+            'text("The bounds derived in [@cakstins2026g] hold.", "The series of tests is short.")',
+            'text("In the US this part of the strain is recovered.")',
+            'text("If the stress falls,", "which is usual, the rate falls.")',
+            'Result("lag", "Theorem", "Strain lag of a layer formed under load", ("W1",))',
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(self.found(text), [])
+
+
 class Wording(unittest.TestCase):
     """Two list items were cut in the wrong place in Part VI, and four sentences of the series had
     lost a space at the end of a line."""

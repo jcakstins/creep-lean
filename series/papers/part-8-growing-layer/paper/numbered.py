@@ -8,69 +8,85 @@ from paperkit import Result
 # "new" marks what was not found in the sources read; "setting" what is known, or follows from it in
 # a few lines.
 DECLARED = (
-    Result("loop", "Proposition", "The total form gives out energy", ("W17",)),
+    Result("loop", "Proposition", "Net energy release of the total form", ("W17",)),
     Result(
         "growth",
         "Proposition",
-        "Growth adds nothing to the difference of two runs",
+        "Effect of stiffness growth on the energy of the difference",
         ("W1", "W2", "W22"),
         standing="new",
     ),
     Result(
-        "forget", "Theorem", "The energy between two histories never grows", ("W3",), standing="new"
+        "forget",
+        "Theorem",
+        "Energy of the difference between two histories",
+        ("W3",),
+        standing="new",
     ),
     Result(
         "damage",
         "Theorem",
-        "One run bounds the damage of a metal that changes",
+        "Bound on creep damage for evolving properties",
         ("W4", "W5", "W18"),
         standing="new",
     ),
     Result(
         "displacement",
         "Corollary",
-        "One run bounds a displacement while the stiffness grows",
+        "Bound on displacement for increasing stiffness",
         ("W6", "W19"),
         standing="new",
     ),
     Result(
         "locked-in",
         "Corollary",
-        "A locked-in stress still spends only what it stored",
+        "Creep work of a self-equilibrated stress field",
         ("W7", "W20"),
         standing="new",
     ),
-    Result("course", "Proposition", "Another course of the stiffness", ("W8",), standing="new"),
+    Result(
+        "course",
+        "Proposition",
+        "Equivalent solution for a different compliance history",
+        ("W8",),
+        standing="new",
+    ),
     Result(
         "every-course",
         "Theorem",
-        "One steady state bounds every course of the change",
+        "Bound on creep damage for arbitrary kinetics",
         ("W9", "W21", "W23"),
         standing="new",
     ),
-    Result("stress", "Proposition", "The stress of the layer", ("W10",), standing="new"),
+    Result("stress", "Proposition", "Bounds on the stress of the layer", ("W10",), standing="new"),
     Result(
         "lag",
         "Theorem",
-        "A layer that forms under load never leads",
+        "Strain lag of a layer formed under load",
         ("W11", "W12"),
         standing="new",
     ),
     Result(
         "usual",
         "Corollary",
-        "The usual assessment is safe for such a layer",
+        "Conservatism of the homogeneous assessment",
         ("W13", "W24", "W26"),
         standing="new",
     ),
     Result(
         "before",
         "Theorem",
-        "What it costs if the layer was there before the load",
+        "Excess creep strain of a pre-carburised layer",
         ("W14", "W15", "W25"),
         standing="new",
     ),
-    Result("inwards", "Theorem", "A layer that grows inwards", ("W16",), standing="new"),
+    Result(
+        "inwards",
+        "Theorem",
+        "Layer growing from the surface into the bulk",
+        ("W16",),
+        standing="new",
+    ),
 )
 
 

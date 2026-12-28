@@ -1,4 +1,4 @@
-"""Section 9: the limits, and what comes next."""
+"""Section 9: limitations and further work."""
 
 from __future__ import annotations
 
@@ -11,70 +11,78 @@ def section(paper: Context) -> list:
     n = paper.numbered
     f = facts(paper)
     return [
-        "## Limits {#sec:limits}",
+        "## Limitations and further work {#sec:limits}",
         bullets(
-            "**The rate form is an assumption.** It says that new stiffness forms free of stress, "
-            "and that the metal keeps the stress it has. It has not been tested for a carburised "
-            "layer. @sec:test says how it could be.",
-            "**The hardening follows a law in rates, too.** The theorems for a metal that hardens "
-            "need the back stress of @eq:back, and this is an assumption as well. A program that "
-            "sets $X = H(t) p$ is outside them if $H$ changes. The numbers of @sec:wall and "
-            "@sec:tube have no hardening, and those of @tbl:bars have a yield stress that rises "
-            "with the plastic strain.",
-            "**Swelling is left out of the numbers.** Carbon takes up room, so the layer wants to "
-            "grow and is pressed by the metal below. This lowers the tension in the layer. The "
-            f"theorems of @sec:bounds allow for it, if truth and trial have the same swelling. "
-            f"{n.name('locked-in')} and {n.name('every-course')} need a swelling that no longer "
-            "changes, because a layer that swells while it forms puts energy in. The theorems of "
-            "@sec:layer and the numbers leave it out. A swelling of 0.01 % alone would change the "
-            f"stress of a thin layer that is held in one direction by about {f.swelling:.0f} MPa.",
-            f"**The sharper results are for steady tension.** {n.name('stress')} to "
-            f"{n.name('inwards')} are for a section that stays straight under a steady load. The "
-            "creep rate of the metal below the layer depends on its stress alone, so the faster "
-            "creep of a new metal is left out. That of the layer may also change with time. "
-            f"All but {n.name('inwards')} are for a layer that changes all at once over its depth. "
-            "For one that grows inwards only the bound on the face is proved, and only with one "
-            "modulus for all fibres that stays the same. A layer that grows inwards while its "
-            "modulus grows is computed and not proved. The bound on the face is not true "
-            "there without a further condition: with a creep rate that is flat just below the mean "
-            "stress and steep above it, a face that is not at all times the slowest fibre can "
-            "creep more than the plain metal would. The tube shows the behaviour "
-            "of the straight section, but there it is computed and not proved.",
-            f"**One steady state for every course.** {n.name('every-course')} needs a stress that "
-            "stays the same and a strain rate that a movement can produce. The trials that we "
-            "computed are for walls. In a solid part the creep strain keeps its volume, which "
-            "makes such a trial harder to find.",
-            "**The bounds are wide** if the creep rates are open within wide bands (@tbl:bounds), "
-            "and most of all for the tube, whose trial was not improved by a search.",
-            "**Only growth.** The modulus of elasticity and that of the hardening may not fall. "
-            "Damage that softens the metal elastically is not covered, nor is a layer that cracks "
-            "or falls off.",
-            "**The data of the layer** come from the thesis: one modulus, one creep test and one "
-            "ductility. The ratio $E_L \\/ E_B$ counts with the power $n$ at first (@sec:thin), so "
-            "the factors between the two histories depend strongly on it.",
-            "**The path of the change** between metal and layer, and the growth with the square "
-            "root of time, are our choices. The damage hardly depends on the time that the layer "
-            "takes.",
-            "**No oxide, no cracks, no thinning.** Creep damage is counted by ductility exhaustion "
-            "with a ductility that does not depend on the strain rate or on the state of stress.",
-            "**Finite element models.** The theorems of @sec:bounds are proved for a body with "
-            "finitely many integration points and for small strains. The error of the mesh comes "
-            "on top.",
+            "**Rate form of the elastic law.** It is assumed that new stiffness forms free of "
+            "stress and that the existing material retains its stress. The assumption has not "
+            "been tested for a carburised layer. An experimental test is proposed in @sec:test.",
+            "**Rate form of the hardening law.** The theorems for a hardening material require "
+            "the back stress of @eq:back, which is likewise an assumption. A program that "
+            "evaluates $X = H(t) p$ is outside their scope if $H$ changes. The numerical "
+            "results of @sec:wall and @sec:tube are for a material without hardening, and those "
+            "of @tbl:bars for a yield stress that increases with the plastic strain.",
+            "**Swelling.** The uptake of carbon increases the volume of the layer, which is "
+            "constrained by the bulk. This reduces the tension in the layer and is omitted from "
+            "the numerical results. The theorems of @sec:bounds admit swelling if the actual "
+            f"and the trial solution have the same swelling. {n.name('locked-in')} and "
+            f"{n.name('every-course')} require a swelling that is constant in time, because a "
+            "layer that swells while it forms supplies energy. The theorems of @sec:layer and "
+            "the numerical results exclude it. A swelling strain of 0.01 % would change the "
+            "stress of a thin layer that is constrained in one direction by about "
+            f"{f.swelling:.0f} MPa.",
+            f"**Steady tension.** {n.name('stress')} to {n.name('inwards')} apply to a section "
+            "that remains straight under a steady load. The creep rate of the bulk depends on "
+            "its stress alone, so that primary creep of the bulk is excluded. The creep rate of "
+            "the layer may also vary with time. All of these results except "
+            f"{n.name('inwards')} are for a layer whose properties change simultaneously over "
+            "its depth. For a layer that grows inwards only the bound at the surface is proved, "
+            "and only for a modulus that is uniform and constant in time. A layer that grows "
+            "inwards with an increasing modulus is computed and not proved. The bound at the "
+            "surface does not hold in that case without a further condition: if the creep rate "
+            "is nearly constant just below the mean stress and increases steeply above it, a "
+            "surface fibre that is not at all times the one with the lowest creep rate can "
+            "accumulate more creep strain than the uncarburised section. The tube shows the "
+            "same behaviour as the straight section, but this is computed and not proved.",
+            f"**Steady trial field.** {n.name('every-course')} requires a stress that is "
+            "constant in time and a strain rate that is kinematically admissible. The trial "
+            "fields computed here are for walls. In a three-dimensional body creep preserves "
+            "volume, which makes a suitable trial field more difficult to construct.",
+            "**Sharpness of the bounds.** The bounds are wide if the creep rates are uncertain "
+            "within wide bands (@tbl:bounds), in particular for the tube, whose trial solution "
+            "was not optimised.",
+            "**Monotonic growth of the moduli.** The elastic and the hardening modulus do not "
+            "decrease. Damage that reduces the elastic stiffness, cracking of the layer and "
+            "spallation are not covered.",
+            "**Material data of the layer.** The data are taken from [@cakstins2020] and "
+            "comprise one modulus, one creep test and one ductility. The initial ratio of the "
+            "creep rates depends on $E_L \\/ E_B$ raised to the power $n$ (@sec:thin), so that "
+            "the computed factors between the two sequences are sensitive to this ratio.",
+            "**Kinetics of the property change.** The variation of the properties between bulk "
+            "and layer and the growth with the square root of time are assumptions. The "
+            "computed damage depends only weakly on the formation time.",
+            "**Oxidation, cracking and loss of section.** These are not modelled. Creep damage is "
+            "evaluated by ductility exhaustion with a ductility that is independent of the strain "
+            "rate and of the stress state.",
+            "**Finite element discretisation.** The theorems of @sec:bounds are proved for a "
+            "body with a finite number of integration points and for small strains. The "
+            "discretisation error is additional.",
         ),
         text(
-            "**Sources not read.** R5 itself. Of the works by Bažant [@bazant1979;",
-            "@bazantprasannan1989], Martin, Leckie and Ponter [@martin1966; @leckiemartin1967;",
-            "@ponter1974], Hossain and others [@hossain2009] and Nasser and others [@nasser2016]",
-            "we read abstracts or later descriptions only. A study by Rafferty and others",
-            "[@rafferty2023] reports that the hardness below the oxide depends on the stress that",
-            "acts while the steel carburises; we read its abstract. An earlier bound for a",
-            "creeping body whose stiffness grows may exist in sources that we did not find.",
+            "**Sources not consulted.** The R5 procedure was not available. The works by Bažant",
+            "[@bazant1979; @bazantprasannan1989], Martin, Leckie and Ponter [@martin1966;",
+            "@leckiemartin1967; @ponter1974], Hossain et al. [@hossain2009] and Nasser et al.",
+            "[@nasser2016] were consulted only as abstracts or through later descriptions.",
+            "Rafferty et al. [@rafferty2023] report that the hardness below the oxide depends on",
+            "the stress acting during carburisation, and only the abstract was available. An",
+            "earlier bound for a creeping body with increasing stiffness may exist in sources",
+            "that were not identified.",
         ),
         text(
-            "**Next.** The first step is the test of @sec:test. If it confirms the rate form, a",
-            "creep test of a bar that was carburised under load would show directly how much later",
-            "its layer cracks. On the side of theory, the open question is a sharp version of",
-            f"{n.name('lag')} for any body. On the side of computing, it is a search for better",
-            "trials when the metal yields and changes at the same time.",
+            "**Further work.** The first requirement is the experimental test of @sec:test. If",
+            "it supports the rate form, a creep test on a specimen carburised under load would",
+            "establish directly the extent to which cracking of the layer is delayed. On the",
+            f"theoretical side, a sharp form of {n.name('lag')} for a general body remains open.",
+            "On the computational side, improved trial solutions are required for materials that",
+            "yield while their properties change.",
         ),
     ]

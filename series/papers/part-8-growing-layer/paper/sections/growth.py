@@ -1,4 +1,4 @@
-"""Section 2: the elastic law of a metal whose stiffness grows under stress."""
+"""Section 2: the elastic law of a material whose stiffness grows under stress."""
 
 from __future__ import annotations
 
@@ -14,105 +14,114 @@ def section(paper: Context) -> list:
     before, after = cube["as it stands"]
     kept = cube["with the formation strain"][1]
     return [
-        "## Stiffness that forms under stress {#sec:growth}",
-        "### The rate form",
+        "## Constitutive formulation {#sec:growth}",
+        "### Rate form of the elastic law",
         text(
-            "Let $sigma$ be the stress, $epsilon$ the strain, $c$ the strain that is not elastic,",
-            "which is creep and plastic strain together, and $m$ a strain that comes without",
-            "stress, such as thermal strain or swelling. Let $S(t)$ be the *compliance* at the",
-            "time $t$, a tensor that turns stress into elastic strain. In a bar it is $1 \\/ E$.",
+            "Let $sigma$ denote the stress, $epsilon$ the total strain, $c$ the inelastic",
+            "strain, which comprises creep and plastic strain, and $m$ a strain that arises",
+            "without stress, such as thermal strain or swelling. Let $S(t)$ denote the",
+            "*compliance* at time $t$, a tensor that maps stress to elastic strain. In a bar it",
+            "is $1 \\/ E$.",
         ),
         text(
-            "At the time $t$ carbides form in a metal that is already strained. They are born into",
-            "the strained metal, so they do not feel the strain that came before them. They resist",
-            "only the strain that comes after. The new stiffness therefore changes neither the",
-            "stress nor the strain at the instant when it forms, and the elastic law connects the",
-            "*rates*:",
+            "At time $t$ carbides precipitate in a material that is already strained. The newly",
+            "formed phase is assumed to be free of stress at the instant of its formation, so",
+            "that it resists only the strain that is imposed subsequently. The new stiffness",
+            "therefore changes neither the stress nor the strain at that instant, and the",
+            "elastic law relates the *rates*:",
         ),
         tb.equation(
             'S(t) dot(sigma) + dot(c) + dot(m) = dot(epsilon) quad quad quad "(rate form)".',
             label="eq:rate",
         ),
         text(
-            "A rate is that of the time just after an instant, so the metal may change its law at",
-            "any instant. Such a rate does not see a jump. So one more condition belongs to",
-            "@eq:rate: *the creep strain and the plastic strain never jump*. The load and $m$ may",
-            "jump. Then the stress and the strain jump by an elastic step with the stiffness of",
-            "that instant, $Delta epsilon = S(t) Delta sigma + Delta m$. So a load that makes the",
-            "metal yield comes without a jump, and the yield stress does not fall below the stress",
-            "in one step. The compliance may fall in steps or smoothly, but",
-            "never rise.",
+            "Rates are understood as derivatives from the right, so that the properties may",
+            "change at any instant. Since such a rate does not represent a discontinuity,",
+            "@eq:rate is supplemented by the condition that *the creep strain and the plastic",
+            "strain are continuous in time*. The load and $m$ may be discontinuous, in which",
+            "case the stress and the strain change by an elastic increment with the current",
+            "stiffness, $Delta epsilon = S(t) Delta sigma + Delta m$. Consequently, a load that",
+            "causes yielding is applied continuously, and the yield stress does not fall below",
+            "the current stress in a single step. The compliance may decrease in steps or",
+            "continuously but does not increase.",
         ),
         text(
-            "*The hardening of a metal is a stiffness too.* With linear kinematic hardening the",
-            "metal yields under $sigma - X$, where $X$ is the *back stress*. It is the stress of a",
-            "spring in the metal that the plastic strain $p$ stretches. The modulus $H(t)$ of this",
-            "spring may grow, and what holds for the carbides holds here: the part of the modulus",
-            "that is new does not feel the plastic strain that came before it. So this law",
-            "connects rates as well:",
+            "*Hardening.* The same reasoning applies to the hardening modulus. With linear",
+            "kinematic hardening the material yields under $sigma - X$, where $X$ is the *back",
+            "stress*. It corresponds to the stress in an internal spring that is extended by the",
+            "plastic strain $p$. The modulus $H(t)$ of this spring may grow, and the newly formed",
+            "part of the modulus does not respond to the plastic strain that preceded it. The",
+            "hardening law therefore also relates rates:",
         ),
         tb.equation("dot(X) = H(t) thin dot(p) .", label="eq:back"),
         text(
-            "While no metal flows, $X$ stays, however much $H$ grows, and $X$ never jumps. If $H$",
-            "is constant, this is the law $X = H p$ of Part VII [@cakstins2026g]. The spring holds",
-            "the energy $X : X \\/ (2 H)$ in each unit of the volume. In a bar in tension the",
-            "yield stress rises by $3 H \\/ 2$ for each unit of plastic strain.",
+            "In the absence of plastic flow $X$ remains constant irrespective of the growth of",
+            "$H$, and $X$ is continuous in time. For constant $H$ the law reduces to $X = H p$,",
+            "as used in [@cakstins2026g]. The energy stored in the spring per unit volume is $X",
+            ": X \\/ (2 H)$. In a bar under tension the yield stress increases by $3 H \\/ 2$",
+            "per unit of plastic strain.",
         ),
         text(
-            "The usual elastic law of a finite element program with a modulus that depends on a",
-            "field is another one:",
+            "The elastic law that is commonly implemented in finite element programs for a modulus",
+            "that depends on a field variable has a different form:",
         ),
         tb.equation(
             'S(t) sigma + c + m = epsilon quad quad quad "(total form)".',
             label="eq:total",
         ),
         text(
-            "If the modulus is constant, the two are the same. If it changes, they are not: in the",
-            "total form the stress jumps when the modulus does (@fig:forms a).",
+            "The two forms coincide for a constant modulus. For a modulus that changes they",
+            "differ: in the total form the stress changes discontinuously with the modulus",
+            "(@fig:forms a).",
         ),
         tb.figure(
             schematic.two_forms(),
             caption=(
-                "A bar is strained to $x$ with the modulus $E$. It is held there while its modulus "
-                "grows to $E'$, and is then let go. Drawn for $E' = 1.6 E$. (a) Total form: the "
-                "stress jumps, and the bar gives out more energy than was put in. (b) Rate form: "
-                "the stress stays, and the bar keeps the strain $f = (1 - E \\/ E') x$."
+                "Loading of a bar to the strain $x$ with the modulus $E$, growth of the modulus to "
+                "$E'$ at constant strain, and unloading, drawn for $E' = 1.6 E$. (a) Total form: "
+                "the stress increases discontinuously, and the energy released exceeds the work "
+                "input. (b) Rate form: the stress is unchanged, and the bar retains the strain $f "
+                "= (1 - E \\/ E') x$."
             ),
             label="fig:forms",
         ),
         n.statement(
             "loop",
-            """Strain a bar to $x != 0$ with the modulus $E$, hold it while the modulus grows to
-            $E' > E$, and let it go. If the stress is always the modulus of the instant times the
-            whole elastic strain, the work put into the bar is""",
+            """A bar with the modulus $E$ is loaded to the strain $x != 0$, is held at this strain
+            while the modulus grows to $E' > E$, and is unloaded. If the stress is at all times the
+            product of the current modulus and the total elastic strain, the work done on the bar
+            is""",
             "$display(integral_0^x E y dif y + integral_x^0 E' y dif y = -1/2 (E' - E) x^2 < 0 .)$",
         ),
         proof(
-            "At the strain $y$ the stress is $E y$ on the way out, which takes the work $E x^2 \\/",
-            "2$. While the bar is held, its stress grows to $E' x$, but nothing moves. On the way",
-            "back the stress is $E' y$, and the bar gives back $E' x^2 \\/ 2$, which is more.",
+            "During loading the stress at the strain $y$ is $E y$, and the work done is $E x^2 \\/",
+            "2$. While the strain is held the stress increases to $E' x$, but no work is done.",
+            "During unloading the stress is $E' y$, and the bar returns $E' x^2 \\/ 2$, which is",
+            "larger.",
         ),
         text(
-            "So the bar gives out energy that no load has put in. A chemical reaction could supply",
-            "it, but nothing in the total form says so. In the rate form the work is $1\\/2 thin E",
-            "x^2 (1 - E \\/ E')$, which is positive. The metal keeps it, as in @fig:forms b.",
+            "The bar thus releases energy that was not supplied by the load. A chemical reaction",
+            "could provide this energy, but the total form contains no such term. In the rate",
+            "form the net work is $1\\/2 thin E x^2 (1 - E \\/ E')$, which is positive and is",
+            "retained by the material (@fig:forms b).",
         ),
         text(
-            "The same holds for the hardening. With $X = H(t) p$ the spring takes the work $H p :",
-            "p \\/ 2$ while the metal flows to the plastic strain $p$, and gives back $H' p : p",
-            "\\/ 2$ after its modulus has grown to $H'$.",
+            "The same conclusion applies to the hardening. With $X = H(t) p$ the spring absorbs",
+            "the work $H p : p \\/ 2$ during plastic flow to the strain $p$ and returns $H' p :",
+            "p \\/ 2$ after its modulus has grown to $H'$.",
         ),
         text(
-            "*Which form is right depends on what makes the modulus change.* When a metal is",
-            "heated, its atoms are held less tightly. The change is the same for all of the",
-            "elastic strain, and cooling takes it back. The total form is right for this. When new",
-            "solid matter forms, the rate form is right [@bazant1979]. For a carburised layer we",
-            "assume the rate form. @sec:test describes a test of this assumption.",
+            "The appropriate form depends on the mechanism by which the modulus changes. A change",
+            "of modulus with temperature results from a change of the interatomic stiffness, acts",
+            "on the whole of the elastic strain and is reversed on cooling. The total form is then",
+            "appropriate. When new solid material forms, the rate form is appropriate",
+            "[@bazant1979]. The rate form is assumed here for a carburised layer. An experimental",
+            "test of this assumption is described in @sec:test.",
         ),
-        "### How to use it in a finite element program {#sec:program}",
+        "### Finite element implementation {#sec:program}",
         text(
-            "Integrate @eq:rate in time and compare with @eq:total. The difference is one more",
-            "strain, which we call the *formation strain* $f$:",
+            "Integration of @eq:rate in time and comparison with @eq:total yield an additional",
+            "strain, here termed the *formation strain* $f$:",
         ),
         tb.equation(
             "S(t) sigma + c + m + f = epsilon, quad quad dot(f) = -dot(S)(t) sigma .",
@@ -120,26 +129,29 @@ def section(paper: Context) -> list:
         ),
         text(
             "The rate of the first equation is $S dot(sigma) + dot(S) sigma + dot(c) + dot(m) +",
-            "dot(f) = dot(epsilon)$. The second and the last term on the left cancel, and",
-            "@eq:rate is left.",
+            "dot(f) = dot(epsilon)$. The second and the last term on the left-hand side cancel,",
+            "and @eq:rate is recovered.",
         ),
         text(
-            "So a program that only knows the total form gives the right answer if the rate",
-            "$-dot(S) sigma$ is added to the creep rate. In most programs a user routine for creep",
-            "or for thermal strain can do this. For a bar whose modulus grows from $E$ to $E'$ in",
-            "one step under the stress $sigma$, it is the strain $sigma (1 \\/ E - 1 \\/ E')$.",
+            "A program that implements only the total form therefore reproduces the rate form if",
+            "the rate $-dot(S) sigma$ is added to the creep rate. In most programs this is",
+            "possible in a user subroutine for creep or thermal strain. For a bar whose modulus",
+            "grows from $E$ to $E'$ in a single step under the stress $sigma$, the formation",
+            "strain is $sigma (1 \\/ E - 1 \\/ E')$.",
         ),
         text(
-            "*If the metal hardens, look at its back stress too.* A program that computes it as",
-            "$X = H(t) p$, with the modulus of the instant, does not follow @eq:back once $H$",
-            "changes. The formation strain does not mend this, and the bounds of @sec:bounds can",
-            "fail for such a run. The back stress has to be added up from its rates.",
+            "For a hardening material the back stress requires the same treatment. A program",
+            "that evaluates $X = H(t) p$ with the current modulus does not satisfy @eq:back once",
+            "$H$ changes. The formation strain does not correct this, and the bounds of",
+            "@sec:bounds can be violated by such a solution. The back stress has to be",
+            "integrated from its rate.",
         ),
         text(
-            f"*A check with CalculiX.* A cube is stretched to {before:.0f} MPa and held while its",
-            f"modulus grows by 30 %. CalculiX as it stands then reports {after:.0f} MPa, although",
-            f"nothing has moved. With the formation strain it reports {kept:.0f} MPa. The manual",
-            "of Abaqus also defines the stress from the total elastic strain [@abaqus2016], so the",
-            "same is to be expected there. We have not run it.",
+            f"*Verification with CalculiX.* A cube is strained to a stress of {before:.0f} MPa and",
+            "held while its modulus grows by 30 %. With the standard elastic law CalculiX reports",
+            f"{after:.0f} MPa at unchanged strain. With the formation strain it reports {kept:.0f}",
+            "MPa. The Abaqus manual also defines the stress from the total elastic strain",
+            "[@abaqus2016], so that the same behaviour is expected there. This was not verified by",
+            "an analysis.",
         ),
     ]

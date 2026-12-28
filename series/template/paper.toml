@@ -1,4 +1,4 @@
 number = __N__
 title = "__TITLE__"
-question = ""        # one sentence, for the index in the main README
+subject = ""         # a noun phrase, for the index in the main README
 status = "in progress"  # or "finished"

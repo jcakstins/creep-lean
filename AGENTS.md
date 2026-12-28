@@ -44,6 +44,13 @@ sealed again.
 
 ## Writing
 
-Papers and pages are in plain technical English: short sentences, the common word, a concrete case
-before a general one. Drawings are those of a textbook, and a graph names its geometry or is
-normalised. Say what a thing is, not how good it is. Published text names no confidential data.
+A paper is written in the register of an engineering journal: formal, impersonal and dry. The
+standard is [`series/docs/style.md`](series/docs/style.md); read it before you write or change the
+text of a paper. In short: a paper stands alone and never mentions a series or its parts; headings
+are noun phrases and never questions; the abstract opens with the component, the material and the
+service environment; established terms (bulk, pre-carburised, conservative) replace everyday ones.
+`python3 tools/wording.py` finds what a program can see of this.
+
+The pages of the repository are in plain technical English: short sentences, a concrete case before
+a general one. Drawings are those of a textbook, and a graph names its geometry or is normalised.
+Published text names no confidential data.

@@ -1,4 +1,4 @@
-"""Typeset Part __ROMAN__.
+"""Typeset the paper.
 
     python paper.py    # writes ../__FOLDER__.pdf and page images in pages/
 
@@ -9,12 +9,12 @@ results.json, which study.py writes. To change a number, change its source and r
 
 from pathlib import Path
 
-from paperkit import opening, typeset
+from paperkit import typeset
 
 from numbered import Numbered
 from sections import front
 
-BODY = (front, opening)
+BODY = (front,)
 APPENDICES = ()
 
 if __name__ == "__main__":

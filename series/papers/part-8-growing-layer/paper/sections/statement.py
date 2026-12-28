@@ -23,7 +23,7 @@ def section(paper: Context) -> list:
         ),
         text(
             f"**Verification of the mathematics.** The {len(statements)} numbered statements of",
-            "this part are checked by the Lean kernel. They compile without `sorry` and depend",
+            "this paper are checked by the Lean kernel. They compile without `sorry` and depend",
             "only on the three standard axioms `propext`, `Classical.choice` and `Quot.sound`.",
             "Each theorem with conditions on functions or for all times is also applied in Lean to",
             "a case that is written out, directly or through another theorem, so its conditions",
@@ -36,12 +36,12 @@ def section(paper: Context) -> list:
         ),
         text(
             "**Numerical results and data.** No computed result is typed into the text or the",
-            "tables by hand. The data of the steel are those of the author's thesis. On every",
+            "tables by hand. The data of the steel are taken from [@cakstins2020]. On every",
             f"build the {sources.tests} tests of the numerical package are run.",
         ),
         text(
-            "**How to repeat the verification.** Check out the repository of @tbl:versions and",
-            "follow the README of the folder `series`. Its commands rebuild the Lean proofs,",
+            "**Reproducibility.** The repository of @tbl:versions contains all sources, and",
+            "the README of its folder `series` gives the commands. They rebuild the Lean proofs,",
             "confirm that no statement is left unproved, redo the computer algebra, run the tests,",
             "and rerun the study and compare it with the stored results. The runs of the boiler",
             "tube take hours and are started separately.",
@@ -50,6 +50,6 @@ def section(paper: Context) -> list:
         text(
             "**Responsibility.** The author takes full responsibility for the scientific validity",
             "of this work and for the accuracy of its citations once it has been reviewed. The",
-            "author has read this draft. No one else has reviewed it.",
+            "author has read an earlier version of this draft. No one else has reviewed it.",
         ),
     ]

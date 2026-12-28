@@ -41,7 +41,7 @@ class Paper:
     folder: Path
     number: int
     title: str
-    question: str
+    subject: str
     status: str
 
     @property
@@ -65,7 +65,7 @@ def papers() -> list[Paper]:
                 path.parent,
                 entry["number"],
                 entry["title"],
-                entry["question"],
+                entry["subject"],
                 entry["status"],
             )
         )
@@ -76,14 +76,14 @@ def papers() -> list[Paper]:
 
 
 def _index() -> str:
-    lines = ["| | Title | Question | Builds on | Status |", "|---|---|---|---|---|"]
+    lines = ["| | Title | Subject | Builds on | Status |", "|---|---|---|---|---|"]
     for paper in papers():
         folder = paper.folder.relative_to(REPOSITORY)
         target = paper.pdf.relative_to(REPOSITORY) if paper.pdf.exists() else folder
         earlier = ", ".join(ROMAN[number] for number in sorted(_built_on(paper) - {paper.number}))
         lines.append(
             f"| [Part {ROMAN[paper.number]}]({folder}) | [{paper.title}]({target}) "
-            f"| {paper.question} | {earlier or 'None'} | {paper.status.capitalize()} |"
+            f"| {paper.subject} | {earlier or 'None'} | {paper.status.capitalize()} |"
         )
     return "\n".join(lines)
 
@@ -137,7 +137,7 @@ def new(number: int, slug: str, title: str, builds_on: list[int]) -> None:
     LAKEFILE.write_text(lakefile + library, encoding="utf-8")
     index()
     print(f"wrote {folder.relative_to(ROOT)}")
-    print("next: write its question in paper.toml and run the index command, then uv lock")
+    print("next: write its subject in paper.toml and run the index command, then uv lock")
     print(f"in {folder.relative_to(ROOT)}/numerics")
 
 

@@ -1,6 +1,6 @@
 # Part __ROMAN__: __TITLE__
 
-**Question.** The question the paper answers.
+**Subject.** What the paper determines, for which component, material and conditions.
 
 **Model.** The model in two or three sentences, with its equations.
 
@@ -12,7 +12,7 @@ The main equation, what it means, and the conditions under which it holds.
 
 **Evidence.** Proved in Lean, computed or measured.
 
-## Limits
+## Limitations
 
 - What the results do not cover.
 
@@ -27,6 +27,6 @@ The main equation, what it means, and the conditions under which it holds.
 | `statements.md` | Every numbered statement as Lean reads it (generated) |
 | `links.toml` | What stands behind each result, equation and claim; `links.md` shows it |
 | `reviews.toml` | Who compared each result with its Lean statement, and how |
-| `paper.toml` | Title, question and status |
+| `paper.toml` | Title, subject and status |
 
 Commands are in the [README of the series](../../README.md).

@@ -18,48 +18,10 @@ def _table(rows: list[tuple], names: tuple[str, ...], caption: str, label: str):
     )
 
 
-def earlier():
-    rows = [
-        (
-            "I [@cakstins2026]",
-            "One stress that relaxes in a dwell",
-            "Its comparison of two histories, in the proofs of @sec:layer",
-        ),
-        (
-            "II [@cakstins2026b]",
-            "Layer and metal as bars in parallel",
-            "The model of @sec:layer",
-        ),
-        (
-            "III [@cakstins2026c]",
-            "A layer that hardens under a steady load, with one constant modulus, no yield and one "
-            "law for the metal",
-            "The question. @sec:layer lets the modulus and the yield stress change too or, with "
-            "one constant modulus, the depth",
-        ),
-        (
-            "IV, V, VI [@cakstins2026d; @cakstins2026e; @cakstins2026f]",
-            "A cylinder, dwells and cracks, with a layer that is there from the start",
-            "What to compare with. Nothing is taken over",
-        ),
-        (
-            "VII [@cakstins2026g]",
-            "Bounds for any body and every creep law in a band, with constant moduli",
-            "Its bounds, which @sec:bounds extends to a stiffness that grows, and its tube",
-        ),
-    ]
-    return _table(
-        rows,
-        ("Part", "What it treats", "What is used here"),
-        "The earlier parts of the series and what this part takes from them.",
-        "tbl:earlier",
-    )
-
-
 def properties():
     rows = [
         (
-            "Modulus $E$ (GPa)",
+            "Elastic modulus $E$ (GPa)",
             f"{c.BULK_MODULUS / 1e3:.0f}",
             f"{c.LAYER_MODULUS / 1e3:.0f}",
             "Rate form, @eq:rate",
@@ -68,28 +30,28 @@ def properties():
             "Yield stress (MPa)",
             f"{c.BULK_YIELD:.0f}",
             f"{c.LAYER_YIELD:.0f}",
-            "Acts on the flow of the instant",
+            "Current value in the flow rule",
         ),
         (
-            "Creep rate at one stress",
+            "Relative creep rate at equal stress",
             "1",
             f"1\\/{c.LAYER_SLOWER:.0f}",
-            "Equal factors for equal steps of the change",
+            "Geometric interpolation",
         ),
         (
             "Creep ductility (%)",
             f"{100 * c.BULK_DUCTILITY:.1f}",
             f"{100 * c.LAYER_DUCTILITY:.2f}",
-            "Divides the creep rate of the instant",
+            "Current value in the damage rate",
         ),
     ]
     size, power = f"{c.homogeneous_rate(1.0):.3e}".split("e")
     return _table(
         rows,
-        ("Property", "Metal", "Layer", "How the change is treated"),
-        "Type 316H steel at 550 °C before and after carburisation. All values from the author's "
-        f"thesis [@cakstins2020]. The metal creeps at $A sigma^n$ with $n = {c.EXPONENT}$ and "
-        f"$A = {size} dot 10^({int(power)})$ per hour for $sigma$ in MPa.",
+        ("Property", "Bulk", "Layer", "Treatment of the change"),
+        "Material properties of Type 316H steel at 550 °C before and after carburisation, taken "
+        "from [@cakstins2020]. The creep rate of the bulk is $A sigma^n$ with $n = "
+        f"{c.EXPONENT}$ and $A = {size} dot 10^({int(power)})$ per hour for $sigma$ in MPa.",
         "tbl:properties",
     )
 
@@ -112,15 +74,15 @@ def bars(f: Facts):
         rows,
         (
             "Hardening (MPa)",
-            "Creeps more by (%)",
-            "Bound for a metal that only creeps (%)",
-            "Added for the plastic flow (%)",
+            "Excess creep strain (%)",
+            "Bound without plastic flow of the bulk (%)",
+            "Contribution of plastic flow (%)",
         ),
-        "How much more a layer creeps in 250 000 hours if it is there before the load than if it "
-        f"forms at once after it, in a bar under {f.results['bars above yield'][0]['tension']:.0f} "
-        "MPa. The bound is the sum of the last two columns. The yield stress of the metal rises "
-        "by the first column for each unit of plastic strain. The thesis gives no hardening, so "
-        "these values are our choice.",
+        "Excess creep strain of a pre-carburised layer over that of a layer formed immediately "
+        "after load application, after 250 000 hours in a bar under "
+        f"{f.results['bars above yield'][0]['tension']:.0f} MPa. The bound is the sum of the last "
+        "two columns. The hardening is the increase of the yield stress of the bulk per unit of "
+        "plastic strain. No hardening data were available, and the values are assumed.",
         "tbl:bars",
     )
 
@@ -133,7 +95,7 @@ def walls(f: Facts):
         rows.append(
             (
                 f"{row['tension']:.0f}",
-                "straight" if row["support"] == STRAIGHT else "bends",
+                "straight" if row["support"] == STRAIGHT else "free to bend",
                 sig(row["plain"]["over the elastic strain"], 2),
                 _damage(row["plain"]["damage with the least ductility"]),
                 _damage(before["damage"]),
@@ -146,51 +108,61 @@ def walls(f: Facts):
     return _table(
         rows,
         (
-            "MPa",
+            "Stress (MPa)",
             "Wall",
             "x",
-            "Usual assessment",
-            "Layer before the load",
-            "Layer formed under load",
-            "The same, total form",
-            "Left, before",
-            "Left, under load",
+            "Homogeneous assessment",
+            "Pre-carburised",
+            "Formed under load",
+            "Formed under load, total form",
+            "Residual, pre-carburised",
+            "Residual, formed under load",
         ),
-        "The creep damage of the face of a flat wall of 3 mm with a layer of 0.25 mm after 250 "
-        "000 hours under this mean stress. The wall stays straight or bends freely. $x$ is the "
-        "creep strain of the wall without a layer over its elastic strain. The usual assessment "
-        "divides that creep strain by the ductility of the layer. The layer forms in "
-        f"{thousands(FORMED)} hours. The last two columns give the stress in MPa that is left at "
-        "the face when the load is taken off.",
+        "Creep damage at the surface of a flat wall of 3 mm with a layer of 0.25 mm after 250 000 "
+        "hours under the given mean stress, for a wall that remains straight or is free to bend. "
+        "$x$ is the creep strain of the uncarburised wall divided by its elastic strain. The "
+        "homogeneous assessment divides that creep strain by the ductility of the layer. The "
+        f"formation time of the layer is {thousands(FORMED)} hours. The last two columns give the "
+        "residual stress at the surface after unloading, in MPa.",
         "tbl:walls",
     )
 
 
+NAMES = {
+    "nothing": "None",
+    "ductility": "Creep ductility",
+    "modulus": "Elastic modulus",
+    "yield stress": "Yield stress",
+    "creep rate": "Creep rate",
+    "all four": "All four",
+}
+
+
 def one_at_a_time(f: Facts):
-    names = ("nothing", "ductility", "modulus", "yield stress", "creep rate", "all four")
     wall, tube = f.results["one property at a time"], f.tube["properties"]
     rows = [
         (
-            name.capitalize(),
+            NAMES[name],
             _damage(wall[name][BEFORE]["damage"]),
             _damage(wall[name][UNDER]["damage"]),
             _damage(
                 f.tube_course(FORMED)["damage"] if name == "all four" else tube[name]["damage"]
             ),
         )
-        for name in names
+        for name in NAMES
     ]
     return _table(
         rows,
         (
-            "What changes",
-            "Wall, layer before the load",
-            "Wall, layer formed under load",
-            "Tube, layer formed under load",
+            "Property changed",
+            "Wall, pre-carburised",
+            "Wall, formed under load",
+            "Tube, formed under load",
         ),
-        "The creep damage of the layer after 250 000 hours if only one property changes. The wall "
-        "is straight and under 120 MPa, which is below its yield stress. The tube is that of "
-        f"@sec:tube. The layer forms in {thousands(FORMED)} hours.",
+        "Creep damage of the layer after 250 000 hours for a change of individual properties. "
+        "The wall is constrained to remain straight under 120 MPa, which is below its yield "
+        f"stress. The tube is that of @sec:tube. The formation time is {thousands(FORMED)} "
+        "hours.",
         "tbl:one-at-a-time",
     )
 
@@ -199,7 +171,7 @@ def bounds(f: Facts):
     rows = [
         (
             f"Wall, {row['tension']:.0f} MPa, {row['support']}",
-            "Before the load" if not row["formed"] else "Under load",
+            "Pre-carburised" if not row["formed"] else "Formed under load",
             _damage(row["middle run"]),
             _damage(row["worst material found"]),
             _damage(row["bound"]),
@@ -209,7 +181,7 @@ def bounds(f: Facts):
     rows += [
         (
             "Tube, flank",
-            "Before the load" if not row["formed"] else "Under load",
+            "Pre-carburised" if not row["formed"] else "Formed under load",
             _damage(row["middle run"]),
             _damage(row["worst material found"]),
             _damage(row["bound"]),
@@ -218,10 +190,10 @@ def bounds(f: Facts):
     ]
     return _table(
         rows,
-        ("Part", "Layer forms", "Usual creep rates", "Worst found", "Proved bound"),
-        "The creep damage of the layer after 250 000 hours when the creep rates are open: within a "
-        f"factor of {c.SCATTER:.0f} for the metal and of {c.OPEN:.0f} for the finished layer. "
-        "The damage of every metal in these bands is at most the bound.",
+        ("Component", "Layer", "Reference creep rates", "Largest found", "Proved bound"),
+        "Creep damage of the layer after 250 000 hours for creep rates that are uncertain by a "
+        f"factor of {c.SCATTER:.0f} for the bulk and of {c.OPEN:.0f} for the fully formed layer. "
+        "The damage of every material within these bands does not exceed the bound.",
         "tbl:bounds",
     )
 
@@ -237,10 +209,11 @@ def every_course(f: Facts):
     ]
     return _table(
         rows,
-        ("Wall", "Bound for a layer in tension", "Bound from one steady state"),
-        "Bounds on the damage of the face after 250 000 hours that need no knowledge of how fast "
-        "the layer forms. The first is proved for a layer that changes all at once over its depth "
-        "in a wall that stays straight, the second for every course.",
+        ("Wall", "Bound for steady tension", "Bound from a steady trial field"),
+        "Bounds on the damage at the surface after 250 000 hours that are independent of the "
+        "kinetics of layer formation. The first is proved for a layer whose properties change "
+        "simultaneously over its depth in a wall that remains straight, the second for arbitrary "
+        "kinetics.",
         "tbl:every-course",
     )
 
@@ -248,47 +221,50 @@ def every_course(f: Facts):
 def use(n, f: Facts):
     rows = [
         (
-            "Service, and the layer forms in service",
-            "The creep strain of the plain metal over the least ductility of the layer",
-            "Safe in a straight section under a steady tension for a layer that changes all at "
-            "once over its depth, if the layer creeps no faster than the metal does at the same "
-            "stress, and the creep rate of the metal depends on its "
-            f"stress alone and does not fall with it ({n.name('usual')})",
+            "Layer formed in service",
+            "Homogeneous assessment: creep strain of the uncarburised section divided by the "
+            "minimum ductility of the layer",
+            "Conservative in a straight section under steady tension for a layer whose "
+            "properties change simultaneously over its depth, if the creep rate of the layer "
+            "does not exceed that of the bulk at equal stress, and the creep rate of the bulk "
+            f"depends on its stress alone and does not decrease with it ({n.name('usual')})",
         ),
         (
-            "The same, but the geometry or the loads are not simple",
-            "A finite element run in the rate form, or in the total form",
-            "The rate form is right if new stiffness forms free of stress. In our runs the total "
-            "form gave more damage",
+            "Layer formed in service, complex geometry or loading",
+            "Finite element analysis with the rate form or the total form",
+            "The rate form is appropriate if new stiffness forms free of stress. In the present "
+            "analyses the total form gave higher damage",
         ),
         (
-            "The same, and the kinetics of the layer or its creep rate are not known",
-            f"{n.name('damage')} if only the creep rate is open, {n.name('every-course')} if the "
-            "kinetics are open too and the load, the thermal strains and the swelling are steady",
-            "Proved for every rate in the band, and by the second for every course. "
-            f"For the walls {sig(min(f.excess), 2)} to {sig(max(f.excess), 2)} times the worst "
-            f"metal found, for the tube {sig(f.tube_excess(FORMED), 2)} times",
+            "Layer formed in service, unknown kinetics or creep rate",
+            f"{n.name('damage')} if only the creep rate is uncertain. {n.name('every-course')} "
+            "if the kinetics are also unknown and the load, the thermal strains and the "
+            "swelling are steady",
+            "Proved for every creep rate in the band and, in the second case, for arbitrary "
+            "kinetics. The bounds exceed the largest damage found by a factor of "
+            f"{sig(min(f.excess), 2)} to {sig(max(f.excess), 2)} for the walls and "
+            f"{sig(f.tube_excess(FORMED), 2)} for the tube",
         ),
         (
-            "A test bar that was carburised first",
-            "The layer there before the load",
-            "Its layer never has less stress than one that forms in the same bar under the same "
-            "load, if that one changes all at once over its depth and never creeps more slowly "
-            "than the finished layer, and no creep rate falls with stress "
-            f"({n.name('before')})",
+            "Pre-carburised test specimen",
+            "Analysis with the layer present before load application",
+            "The stress of the layer is at no time lower than that of a layer formed in the "
+            "same specimen under the same load, if the properties of the latter change "
+            "simultaneously over its depth, its creep rate is not lower than that of the fully "
+            f"formed layer, and no creep rate decreases with stress ({n.name('before')})",
         ),
         (
-            "A higher load than ever before, once the layer is there",
-            "The added load as for a layer that was there before",
-            "While the metal does not yield, the layer takes "
-            "$E_L \\/ (phi E_L + (1 - phi) E_B)$ times the added stress, for a thin layer $E_L "
-            "\\/ E_B$ times",
+            "Load increase above the previous maximum after layer formation",
+            "Additional load applied as for a pre-carburised layer",
+            "In the absence of yielding of the bulk the stress increment of the layer is $E_L \\/ "
+            "(phi E_L + (1 - phi) E_B)$ times the applied increment, and $E_L \\/ E_B$ times for a "
+            "thin layer",
         ),
     ]
     return _table(
         rows,
-        ("Case", "What to compute", "What is known about the answer"),
-        "A guide for an assessor.",
+        ("Case", "Recommended analysis", "Status of the result"),
+        "Recommendations for assessment.",
         "tbl:use",
     )
 

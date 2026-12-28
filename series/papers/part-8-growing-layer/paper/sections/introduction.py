@@ -1,4 +1,4 @@
-"""Section 1: the question, what is claimed and what is known."""
+"""Section 1: background, literature, objectives and contributions."""
 
 from __future__ import annotations
 
@@ -6,88 +6,121 @@ import tabard as tb
 from paperkit import Context, steps, text
 
 import schematic
-import tables
 
 
 def section(paper: Context) -> list:
     n = paper.numbered
     return [
         "## Introduction {#sec:introduction}",
-        "### The question",
+        "### Background",
         text(
-            "The boilers of the advanced gas-cooled reactors have tubes of Type 316H steel at",
-            "about 550 °C. The gas around them is mostly carbon dioxide. The steel takes up carbon",
-            "from it, and a hard layer of about 0.25 mm forms on the outside [@cakstins2020;",
-            "@eatonmckay2021]. The layer is stiffer and stronger than the metal below, creeps more",
-            "slowly and breaks at a smaller strain.",
+            "Boiler tubes in the UK's advanced gas-cooled reactors (AGRs) are manufactured from",
+            "Type 316H stainless steel and operate at temperatures of approximately 550 °C. The",
+            "primary coolant is predominantly carbon dioxide. Carbon diffuses from the coolant",
+            "into the steel, and a hardened layer with a depth of about 0.25 mm forms at the",
+            "outer surface [@cakstins2020; @eatonmckay2021]. The carburised layer has a higher",
+            "elastic modulus, yield stress and creep resistance than the bulk material, and a",
+            "lower creep ductility.",
         ),
         text(
-            "The creep tests of this layer that we found were made on bars that were carburised",
-            "*first* and loaded *afterwards*. The layer cracked at small strains [@nasser2016;",
-            "@eatonmckay2022], and the bars broke sooner than plain ones [@nasser2016]. In service",
-            "the order is the other way round. The tube is loaded on its first day, and the layer",
-            "forms over the next years (@fig:problem). The question of this paper is:",
-            "**how much creep damage does a layer take that forms while the part is under load?**",
+            "The published creep tests on carburised material that were identified were",
+            "performed on specimens carburised before the load was applied, referred to below as",
+            "*pre-carburised*. The layer cracked at small strains [@nasser2016;",
+            "@eatonmckay2022], and the specimens failed earlier than uncarburised ones",
+            "[@nasser2016]. In service the sequence is reversed: the component is loaded from",
+            "the start of operation, and the layer forms over the following years",
+            "(@fig:problem). The two sequences lead to different stresses in the layer, and data",
+            "obtained from pre-carburised specimens are therefore not directly representative of",
+            "a layer formed under load.",
         ),
         tb.figure(
             schematic.problem(),
             caption=(
-                "The question. (a) A strip of a wall carries the mean stress $P$ while a gas acts "
-                "on one face. (b) After the time $t$ a layer of the depth $d(t)$ has formed. (c) "
-                "The modulus, the yield stress and the creep resistance through the depth, at "
-                "three times (sketch). The change moves inwards while the metal creeps."
+                "Formation of a carburised layer under load. (a) Strip of a wall under the mean "
+                "stress $P$, with one face exposed to the carburising gas. (b) Layer of depth "
+                "$d(t)$ at time $t$. (c) Schematic distribution of the elastic modulus, the yield "
+                "stress and the creep resistance through the depth at three times. The change "
+                "progresses inwards while the material creeps."
             ),
             label="fig:problem",
         ),
-        "### What is claimed",
+        "### Previous work",
+        text(
+            "The need for a rate form of the elastic law when new stiffness forms under stress",
+            "is established for other materials. For concrete, which hardens under load, Bažant",
+            "showed that the dissipated energy is positive only if the elastic law is written in",
+            "the *rates* of stress and strain during solidification, and in stress and strain",
+            "themselves during melting [@bazant1979; @bazantprasannan1989]. Constitutive models",
+            "for resins that cure under load use the same form [@hossain2009]. No published",
+            f"application to a carburised layer was identified. {n.name('loop')} is the simplest",
+            "case of this argument, and no novelty is claimed for it.",
+        ),
+        text(
+            "Energy bounds on creep deformation originate with Martin, Leckie and Ponter",
+            "[@martin1966; @leckiemartin1967; @ponter1974]. They apply to materials with constant",
+            "properties. Bounds on displacement and creep damage for all creep laws within a",
+            "scatter band, also for constant moduli, were derived in [@cakstins2026g].",
+        ),
+        text(
+            "A carburised layer with creep properties that differ from those of the bulk has",
+            "been treated analytically for bars in parallel [@cakstins2026b], pressurised",
+            "cylinders [@cakstins2026d], cyclic loading with dwells [@cakstins2026e] and creep",
+            "crack growth [@cakstins2026f]. In these analyses the layer is present when the load",
+            "is applied. A layer that hardens under a steady load was considered in",
+            "[@cakstins2026c] for a single constant modulus. The finite element study of a tube",
+            "joint in [@cakstins2020] included layers that form during creep. No bound was",
+            "identified for a creeping body whose stiffness or strength increases with time.",
+        ),
+        "### Objectives and contributions",
+        text(
+            "The objective of the present work is to quantify the creep deformation and creep",
+            "damage of a surface layer that forms while the component is under load, and to",
+            "establish which bounds remain valid when the elastic modulus, yield stress, creep",
+            "rate and creep ductility change during creep. The contributions are as follows. A",
+            "result is described as *new* if it was not found in the sources consulted",
+            "(@sec:limits).",
+        ),
         steps(
-            "*New stiffness must be put in as a rate.* If a program multiplies the modulus of the "
-            "instant by the whole elastic strain, the stress jumps when the modulus grows, and the "
-            f"metal can give out energy that no load has put in ({n.name('loop')}).",
-            "*Growth of the stiffness costs nothing.* It adds nothing to the energy of the "
-            f"difference between two runs in which the stiffness grows alike ({n.name('growth')}). "
-            "So take two histories of one part under the same loads, and a creep law in which more "
-            "stress never means less creep. From the time when both have the same properties and "
-            "the same thermal strains and swelling, the energy of the difference of their stresses "
-            f"never grows ({n.name('forget')}).",
-            "*One run bounds the damage of every metal in a band, while the metal changes* "
-            f"({n.name('damage')}). The modulus and the hardening may grow, and the yield stress, "
-            "the creep rate and the ductility may change in any way, at any place and time.",
-            "*One steady state bounds the damage for every course of the change* "
-            f"({n.name('every-course')}), if the load, the thermal strains and the swelling are "
-            "steady. Nobody needs to know how fast the layer forms. A layer that still swells "
-            "while it forms is not covered by this one.",
-            "*In a straight section in steady tension, a layer that forms under load, and changes "
-            f"all at once over its depth, never leads* ({n.name('lag')}). It creeps no more than "
-            "the plain metal would, if it creeps no faster than the metal does at the same stress, "
-            "and if the creep rate of the metal depends on its stress alone and does not fall with "
-            f"it. So the usual assessment is safe for it ({n.name('usual')}).",
+            "*Constitutive formulation.* The elastic law of a material whose stiffness grows under "
+            "stress is written in rate form. With the total form, in which the current modulus "
+            "multiplies the total elastic strain, the stress changes discontinuously with the "
+            "modulus, and the material can release more energy than the external work supplied "
+            f"({n.name('loop')}).",
+            "*Energy of the difference between two solutions.* Growth of the stiffness does not "
+            "increase this energy if it is common to both solutions "
+            f"({n.name('growth')}). For two histories of one component under the same loads and a "
+            "monotone creep law, the energy of the difference between the stress fields does not "
+            "increase from the time at which both have the same properties and the same thermal "
+            f"strains and swelling ({n.name('forget')}).",
+            "*Bounds for evolving properties.* A single trial solution bounds the creep damage for "
+            f"all materials within a scatter band ({n.name('damage')}). The elastic and hardening "
+            "moduli may increase, and the yield stress, creep rate and ductility may vary "
+            "arbitrarily in space and time.",
+            "*Bounds for unknown kinetics.* A single steady stress field bounds the creep damage "
+            f"for arbitrary kinetics of the property change ({n.name('every-course')}), provided "
+            "that the load, the thermal strains and the swelling are steady. A layer that "
+            "continues to swell while it forms is not covered by this result.",
+            "*Straight section under steady tension.* The creep strain of a layer that forms "
+            "under load, and whose properties change simultaneously over its depth, does not "
+            f"exceed that of the uncarburised section ({n.name('lag')}). The conditions are "
+            "that the creep rate of the layer does not exceed that of the bulk at equal stress, "
+            "and that the creep rate of the bulk depends on its stress alone and does not "
+            "decrease with it. Under these conditions the homogeneous assessment is "
+            f"conservative ({n.name('usual')}).",
+            "*Quantitative assessment.* The effect of the sequence of loading and carburisation is "
+            "computed for a flat wall (@sec:wall) and for a branched boiler tube (@sec:tube). The "
+            "implications for assessment, and an experimental test of the rate formulation, are "
+            "discussed in @sec:assessment.",
         ),
-        "### What is known already",
+        "### Formal verification",
         text(
-            "That new stiffness needs an elastic law in rates is known for other materials.",
-            "Bažant showed for concrete, which hardens under load, that the dissipated energy is",
-            "positive only if the elastic law is written in the *rates* of stress and strain while",
-            "a material solidifies, and in stress and strain themselves while it melts",
-            "[@bazant1979; @bazantprasannan1989]. Models for resins that cure under load use the",
-            "same form [@hossain2009]. We found no source that uses it for a carburised layer.",
-            f"{n.name('loop')} is the simplest case of this argument, and we claim nothing new in",
-            "it.",
+            "The theorems are proved in Lean 4, a proof assistant [@demoura2021], with the library",
+            "Mathlib [@mathlib2020]. The statement and its proof are written in a formal language,",
+            "and every step is checked by a small, fixed program. A result described as *proved*",
+            "therefore holds for the model exactly as it is stated. A result described as",
+            "*computed* rests on computer algebra or on a numerical solver, which were tested but",
+            "not proved. The verification concerns the model and not the material: the validity of",
+            "the constitutive assumptions for the steel can only be established by experiment. The",
+            "proofs were generated by an AI model, as described in @sec:ai.",
         ),
-        text(
-            "Bounds on creep strain by energy go back to Martin, Leckie and Ponter [@martin1966;",
-            "@leckiemartin1967; @ponter1974]. They are for metals that do not change. We found no",
-            "bound for a creeping body whose stiffness or strength grows with time. *New* in this",
-            "paper means *not found in the sources read* (@sec:limits).",
-        ),
-        "### Place in the series",
-        text(
-            "This part builds on the seven before it (@tbl:earlier). It takes one assumption away",
-            "that all of them share: that the layer is there, with its final stiffness, when the",
-            "load comes, or that its stiffness never changes. @sec:growth states how stiffness",
-            "grows. @sec:bounds gives the theorems for any body, and @sec:layer those for a layer",
-            "in tension. @sec:wall and @sec:tube compute a wall and a boiler tube.",
-            "@sec:assessment says what this means for an assessment and for tests.",
-        ),
-        tables.earlier(),
     ]

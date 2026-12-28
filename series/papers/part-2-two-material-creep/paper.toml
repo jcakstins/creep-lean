@@ -1,5 +1,5 @@
 number = 2
 title = "Stress redistribution in two-material creep"
-question = "How far does redistribution take the creep strain of each material from its steady state?"
-status = "finished"
+subject = "Bounds on the transient creep strain during stress redistribution between materials in parallel"
+status = "in progress"
 

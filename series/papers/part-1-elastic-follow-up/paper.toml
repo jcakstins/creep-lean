@@ -1,4 +1,4 @@
 number = 1
 title = "Elastic follow-up and creep damage in a dwell"
-question = "How much creep damage does one dwell do when a region relaxes with elastic follow-up?"
-status = "finished"
+subject = "Creep damage of a stress relaxation dwell with elastic follow-up, and the conservative choice of creep law and follow-up factor"
+status = "in progress"

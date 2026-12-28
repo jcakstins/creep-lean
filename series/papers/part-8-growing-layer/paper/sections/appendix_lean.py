@@ -1,4 +1,4 @@
-"""Appendix A: which Lean statements stand behind each numbered result."""
+"""Appendix A: the Lean statements of each numbered result."""
 
 from __future__ import annotations
 
@@ -8,24 +8,24 @@ from paperkit import Context, bullets, text
 def section(paper: Context) -> list:
     n = paper.numbered
     return [
-        "## Appendix A. The Lean statements behind each result {#app:lean}",
+        "## Appendix A. Lean statements of the numbered results {#app:lean}",
         text(
-            "The files are in the folder `lean/Part8` of this paper in the repository. The exact",
-            "Lean text of every statement, with its hypotheses and the axioms it depends on, is in",
-            "`statements.md`, which is generated from the Lean sources. Those hypotheses are the",
-            "authoritative ones.",
+            "The files are in the folder `lean/Part8` of this paper in the repository. The Lean",
+            "text of every statement, with its hypotheses and the axioms on which it depends, is",
+            "given in `statements.md`, which is generated from the Lean sources. Those",
+            "hypotheses are authoritative.",
         ),
         text(
-            "Integrals are over quantities that can be integrated, and a stress or strain has a",
-            "rate from the right at every time. The text does not repeat such conditions. What may",
-            "not jump is said once, below @eq:rate.",
+            "It is assumed throughout that integrands are integrable and that stresses and",
+            "strains have a derivative from the right at every time. These conditions are not",
+            "repeated in the text. The continuity conditions are stated below @eq:rate.",
         ),
         text(
-            "Mathlib [@mathlib2020] supplies the analysis. The notions of this paper were defined",
-            "for it: a finite element model whose stiffness changes with time, a run of it in the",
-            "rate form, and a section of two metals. They build on the definitions of Part VII:",
-            "integration points with strain matrices, the band, the gap and the flow of a metal",
-            "that yields.",
+            "The analysis is supplied by Mathlib [@mathlib2020]. The following notions were",
+            "defined for the present work: a finite element model whose stiffness changes with",
+            "time, a solution of it in the rate form, and a section of two materials. They",
+            "extend the definitions of [@cakstins2026g]: integration points with strain",
+            "matrices, the scatter band, the gap and the flow of a yielding material.",
         ),
         bullets(
             *(

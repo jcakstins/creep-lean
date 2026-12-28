@@ -51,13 +51,13 @@ def _strip(ax: Axes, depth: float) -> None:
 def problem() -> Figure:
     """The strip when it is loaded and later, and the metal through its depth."""
     fig, (new, later, depth) = figure(0.44, (1.0, 1.0, 1.25))
-    for ax, title in ((new, "(a) When it is loaded"), (later, "(b) After the time $t$")):
+    for ax, title in ((new, "(a) Load application"), (later, "(b) Time $t$")):
         blank(ax, (-1.6, 4.3), (-4.4, 4.8), title)
     _strip(new, 0.0)
     _strip(later, 0.55)
-    point_to(new, "metal", (2.0, 0.4), (3.65, 1.2))
+    point_to(new, "bulk", (2.0, 0.4), (3.65, 1.2))
     point_to(later, "layer", (0.28, 1.2), (3.6, 2.3))
-    point_to(later, "metal", (2.0, 0.4), (3.65, 1.2))
+    point_to(later, "bulk", (2.0, 0.4), (3.65, 1.2))
     dimension(later, (0, -1.9), (0.55, -1.9), "", offset=0.001)
     write(later, 0.72, -1.9, "$d(t)$", on=CUT, ha="left")
     x = np.linspace(0, 1, 200)
@@ -66,9 +66,9 @@ def problem() -> Figure:
         depth.plot(x, 0.12 + 0.72 * degree, color=BLUE, linewidth=1.4, linestyle=style)
     depth.set_xlim(0, 1.05)
     depth.set_ylim(0, 1.1)
-    plot_axes(depth, "depth below the face", "", "(c) The metal through the depth")
+    plot_axes(depth, "depth below the surface", "", "(c) Property distribution")
     write(depth, 0.02, 0.93, "modulus, yield stress, 1/creep rate", ha="left")
-    write(depth, 0.98, 0.20, "plain metal", ha="right")
+    write(depth, 0.98, 0.20, "bulk", ha="right")
     arrow(depth, (0.17, 0.50), (0.50, 0.50), size=7, width=0.8)
     write(depth, 0.54, 0.50, "time", ha="left")
     return fig
@@ -94,16 +94,16 @@ def two_forms() -> Figure:
     arrow(total, (1, 1.2), (1, 1.42), width=1.2, size=9, color=AMBER)
     arrow(total, (0.62, 0.62 * grown), (0.5, 0.5 * grown), width=1.2, size=9, color=AMBER)
     write(total, 0.40, 0.92, "$E'$")
-    point_to(total, "the stress jumps\nwith no load", (1.0, 1.32), (1.24, 1.62))
-    point_to(total, "energy from\nnowhere", (0.80, 1.02), (1.24, 0.55))
+    point_to(total, "stress increase\nwithout load", (1.0, 1.32), (1.24, 1.62))
+    point_to(total, "excess energy\nreleased", (0.80, 1.02), (1.24, 0.55))
     left = 1 - 1 / grown
     area(rate, np.array([(0, 0), (1, 1), (left, 0)]), face="#D5E3F5", linewidth=0)
     line(rate, (1, 1), (left, 0), width=1.4, color=BLUE)
     arrow(rate, (0.80, 1 - 0.20 * grown), (0.72, 1 - 0.28 * grown), width=1.2, size=9, color=BLUE)
     write(rate, 0.80, 0.46, "$E'$")
     write(rate, left, -0.09, r"$f$")
-    point_to(rate, "the metal stiffens,\nthe stress stays", (1.0, 1.0), (0.78, 1.55))
-    point_to(rate, "energy that the\nmetal has kept", (0.42, 0.30), (0.36, 1.15))
+    point_to(rate, "modulus grows,\nstress unchanged", (1.0, 1.0), (0.78, 1.55))
+    point_to(rate, "retained\nenergy", (0.42, 0.30), (0.36, 1.15))
     for ax in (total, rate):
         ax.xaxis.set_label_coords(0.5, -0.09)
     return fig
@@ -113,7 +113,7 @@ def section_stress(steady: float, before: float) -> Figure:
     """The stress across the section, just loaded and in the end, for the two histories. The layer
     is drawn five times too thick; its stresses are those of a thin layer."""
     fig, panels = figure(0.40, (1.0, 1.0))
-    titles = ("(a) Layer there before the load", "(b) Layer that forms under load")
+    titles = ("(a) Pre-carburised layer", "(b) Layer formed under load")
     thick, height = 0.42, 1.55
     for ax, title, start, color in zip(panels, titles, (before, 1.0), (AMBER, BLUE), strict=True):
         blank(ax, (-1.3, 4.3), (-1.25, 2.95), title)
@@ -132,10 +132,10 @@ def section_stress(steady: float, before: float) -> Figure:
         line(ax, *((x, y * height) for x, y in first), width=1.5, color=color, linestyle="--")
         line(ax, (-0.18, height), (WIDE + 0.25, height), width=THIN, color=GREY)
         write(ax, WIDE + 0.45, height, "$P$")
-        point_to(ax, "just loaded", (1.7, metal * height), (3.3, 2.45))
-        point_to(ax, "in the end", (thick, 1.26 * height), (1.5, 2.62))
+        point_to(ax, "initial", (1.7, metal * height), (3.3, 2.45))
+        point_to(ax, "steady state", (thick, 1.26 * height), (1.5, 2.62))
         write(ax, -0.32, steady * height, "$s$", ha="right")
-        write(ax, 1.6, -0.5, "metal", on=CUT)
+        write(ax, 1.6, -0.5, "bulk", on=CUT)
         point_to(ax, "layer", (thick / 2, -0.6), (-0.8, -0.6))
         write(ax, -0.62, 0.75, r"$\sigma$", fontsize=SMALL + 1)
         arrow(ax, (-0.42, 0.15), (-0.42, 1.35), width=0.8, size=7)

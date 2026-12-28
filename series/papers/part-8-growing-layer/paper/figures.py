@@ -46,7 +46,7 @@ def thin_layer(f: Facts) -> Figure:
     fig, (stress, strain) = figure(0.44, (1.0, 1.0))
     graph_axes(stress, "(a) Stress of the layer", "$x$", r"$\sigma_L / P$")
     graph_axes(
-        strain, "(b) Its creep strain, plain metal = 1", "$x$", r"$c_L / c_{\mathrm{plain}}$"
+        strain, "(b) Relative creep strain of the layer", "$x$", r"$c_L / c_{\mathrm{plain}}$"
     )
     for name, color in ((BEFORE, AMBER), (UNDER, BLUE)):
         stress.plot(crept, r[f"stress, {name}"], color=color, linewidth=1.6)
@@ -56,12 +56,12 @@ def thin_layer(f: Facts) -> Figure:
         ax.set_xlim(0.01, 30)
         _ticks(ax.xaxis, (0.01, 0.1, 1, 10))
     stress.axhline(r["steady stress"], color=GREY, linewidth=0.8, linestyle="--")
-    write(stress, 0.012, r["steady stress"] + 0.013, "steady creep, $s/P$", ha="left")
+    write(stress, 0.012, r["steady stress"] + 0.013, "steady state, $s/P$", ha="left")
     stress.set_ylim(0.98, 1.42)
-    write(stress, 0.012, STIFFER - 0.035, "there before\nthe load", ha="left")
+    write(stress, 0.012, STIFFER - 0.035, "pre-carburised", ha="left")
     write(stress, 0.35, 1.13, "formed under load", ha="left")
     strain.set_ylim(0, 1.08)
-    write(strain, 0.012, 0.92, "there before the load", ha="left")
+    write(strain, 0.012, 0.92, "pre-carburised", ha="left")
     write(strain, 0.75, 0.40, "formed under load", ha="left")
     for row in (f.wall(80.0, STRAIGHT), f.wall(100.0, STRAIGHT), f.wall(120.0, STRAIGHT)):
         at = row["plain"]["over the elastic strain"]
@@ -74,9 +74,9 @@ def thin_layer(f: Facts) -> Figure:
 def wall(f: Facts) -> Figure:
     """The straight wall at 120 MPa through its life, and the damage by the time of forming."""
     fig, (stress, strain, by_time) = figure(0.40, (1.0, 1.0, 1.1))
-    graph_axes(stress, "(a) Stress of the face, MPa", "time, 1000 h")
-    graph_axes(strain, "(b) Creep strain of the face, %", "time, 1000 h")
-    graph_axes(by_time, "(c) Damage after 250 000 h", "time of forming, 1000 h")
+    graph_axes(stress, "(a) Surface stress, MPa", "time, 1000 h")
+    graph_axes(strain, "(b) Creep strain, %", "time, 1000 h")
+    graph_axes(by_time, "(c) Damage after 250 000 h", "formation time, 1000 h")
     for name, color in (("before", AMBER), ("under load", BLUE)):
         run = f.results["histories"][name]
         hours = np.divide(run["hours"], 1000)
@@ -86,11 +86,11 @@ def wall(f: Facts) -> Figure:
         )
     plain = 100 * f.wall(120.0, STRAIGHT)["plain"]["creep strain"]
     strain.plot([0, 250], [0, plain], color=GREY, linewidth=1.0, linestyle="--")
-    write(strain, 170, 0.0096, "plain metal", ha="right")
+    write(strain, 170, 0.0096, "uncarburised", ha="right")
     stress.axhline(120, color=GREY, linewidth=0.8, linestyle="--")
     write(stress, 245, 116.5, "$P$", ha="right")
-    write(stress, 60, 160.5, "before the load", ha="left")
-    write(stress, 130, 126.5, "under load", ha="left")
+    write(stress, 60, 160.5, "pre-carburised", ha="left")
+    write(stress, 130, 126.5, "formed under load", ha="left")
     stress.set_ylim(112, 164)
     for ax in (stress, strain):
         ax.set_xlim(0, 250)
@@ -111,7 +111,7 @@ def wall(f: Facts) -> Figure:
     _ticks(by_time.xaxis, (0, 100, 200))
     _ticks(by_time.yaxis, (0.001, 0.003, 0.01))
     write(by_time, 32, 0.0095, "total form", ha="left")
-    write(by_time, -18, 0.0135, "before", ha="left")
+    write(by_time, -18, 0.0135, "pre-carburised", ha="left")
     write(by_time, 250, 0.0021, "straight", ha="right")
     write(by_time, 250, 0.00103, "free to bend", ha="right")
     return fig
@@ -151,7 +151,7 @@ def tube_section() -> Figure:
     fig, (whole, close) = figure(0.56, (0.9, 1.1))
     faces, layer = _cut_faces()
     upright = faces[..., ::-1]
-    blank(whole, (-34, 40), (-31, 72), "(a) Section across the tube")
+    blank(whole, (-34, 40), (-31, 72), "(a) Cross-section of the tube")
     for mirror in ([1, 1], [-1, 1]):
         _mesh(whole, upright * mirror, layer, 0.12)
     for angle in np.radians([-150, -115, -65, -30]):
@@ -169,7 +169,7 @@ def tube_section() -> Figure:
         close,
         (at[0] - reach, at[0] + reach),
         (at[1] - reach, at[1] + 1.15 * reach),
-        "(b) The flank",
+        "(b) Flank",
     )
     _mesh(close, upright, layer, 0.35)
     close.plot(*at, "o", color=AMBER, markersize=5, zorder=5)
@@ -183,11 +183,10 @@ def tube_section() -> Figure:
     point_to(close, "flank", tuple(at), (at[0] + 4.6, at[1] + 5.2))
     point_to(
         close,
-        "region of 4 mm",
+        "region of\n4 mm radius",
         (at[0] + FLANK_REACH * np.cos(0.35), at[1] + FLANK_REACH * np.sin(0.35)),
         (at[0] + 5.4, at[1] + 2.9),
     )
-    write(close, at[0] - 3.6, at[1] - 0.6, "metal", on=CUT)
     return fig
 
 
@@ -195,7 +194,7 @@ def tube(f: Facts) -> Figure:
     """The flank of the tube through its life, for each course of the layer."""
     fig, (stress, damage) = figure(0.44, (1.0, 1.1))
     graph_axes(stress, "(a) Stress of the layer at the flank, MPa", "time, 1000 h")
-    graph_axes(damage, "(b) Creep damage of the layer there", "time, 1000 h")
+    graph_axes(damage, "(b) Creep damage of the layer at the flank", "time, 1000 h")
     styles = {0.0: (AMBER, "-"), 2000.0: (BLUE, "-"), FORMED: (BLUE, "--"), 100000.0: (BLUE, ":")}
     for row in f.tube["courses"]:
         color, style = styles[row["formed"]]
@@ -214,10 +213,10 @@ def tube(f: Facts) -> Figure:
         ax.set_xlim(0, 250)
         _ticks(ax.xaxis, (0, 50, 100, 150, 200, 250))
     stress.set_ylim(108, 150)
-    write(stress, 100, 146.5, "there before the load", ha="left")
+    write(stress, 100, 146.5, "pre-carburised", ha="left")
     write(stress, 100, 133.5, "total form, 20 000 h", ha="left")
     write(stress, 100, 112, "formed under load", ha="left")
-    write(damage, 150, 0.0056, "before the load", ha="right")
+    write(damage, 150, 0.0056, "pre-carburised", ha="right")
     write(damage, 185, 0.0030, "total form", ha="left")
     write(damage, 245, 0.0018, "formed under load in\n100 000, 20 000 and 2 000 h", ha="right")
     damage.set_ylim(0, 0.0072)

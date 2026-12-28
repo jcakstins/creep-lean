@@ -1,4 +1,4 @@
-"""Look for faults of typing that a paper prints and that no other check sees.
+"""Look for faults of typing and of style that a paper prints and that no other check sees.
 
     python3 tools/wording.py          # every paper; the quick gate runs it
 
@@ -9,6 +9,15 @@ faults compile and pass every test:
 - a field such as `{sig(x)}` in a string without its `f`, so that the paper prints the code;
 - a comma between two halves of a sentence of a statement or of a list, so that it is printed as
   two paragraphs or as two items.
+
+`docs/style.md` says how a paper is written. Four of its rules can be seen by a program:
+
+- a paper stands alone: it speaks of no series, no "Part VII" and no "earlier parts";
+- a heading is a noun phrase: not a question, not "What is claimed", not "How to use it". The same
+  holds for the bold words that open a paragraph, for titles of papers and theorems, and for the
+  column heads of tables;
+- the text is impersonal: no "we", "our" or "us";
+- no contractions.
 
 Standard library only, so it runs with any Python from 3.11.
 """
@@ -22,8 +31,23 @@ from collections.abc import Iterator
 from itertools import pairwise
 from typing import NamedTuple
 
-from papers import ROOT, papers
+from papers import ROOT, Paper, papers
 
+SERIES = re.compile(
+    r"\bParts?\s+[IVX]+\b|\b(?:this|the)\s+series\b(?!\s+of)"
+    r"|\b(?:this|earlier|previous|later|other)\s+parts?\b(?!\s+of)"
+)
+IMPERSONAL = re.compile(r"\b(?:[Ww]e|[Oo]urs?|us)\b")
+CONTRACTION = re.compile(r"\b\w+n['’]t\b|\b(?:[Ii]t|[Tt]hat|[Tt]here)['’]s\b")
+LEAD = re.compile(r"(?:#+\s+|\*\*)([^*{]+)")
+ONE_LINE = 52  # characters of a title; the second line would run into the subtitle
+NOT_A_NAME = re.compile(
+    r"^(?:\([a-z]\)\s*)?(?:What|How|Why|When|Where|Which|Who|Whose|Do|Does|Is|Are|Can|Should|If)\b"
+    r"|\?|\b(?:claimed|the question|the idea|place in)\b",
+    re.IGNORECASE,
+)
+# what is printed: the sections, and these files beside them
+PRINTED = ("paper.py", "numbered.py", "tables.py", "figures.py", "schematic.py")
 FIELD = re.compile(r"(?<!\{)\{[a-z_]\w*(?:\.\w|\(|\[)[^{}]*\}")
 STRING = re.compile(r"([a-zA-Z]*)(\"\"\"|'''|\"|')(.*)\2", re.DOTALL)
 SPACED = re.compile(r"(?:\s|\\n)$")
@@ -96,6 +120,70 @@ def _cut_sentences(name: str, text: str) -> Iterator[str]:
                     yield f"{name}:{item.lineno}: an item ends in a sentence: `{words[-24:]}`"
 
 
+def _string(node: ast.expr) -> str | None:
+    """The text of a string, with a 0 for each field in it, or None for other code."""
+    match node:
+        case ast.Constant(value=str(text)):
+            return text
+        case ast.JoinedStr(values=parts):
+            return "".join(str(p.value) if isinstance(p, ast.Constant) else "0" for p in parts)
+    return None
+
+
+def _docstrings(module: ast.Module) -> set[int]:
+    kinds = (ast.Module, ast.FunctionDef, ast.ClassDef)
+    first = (node.body[0] for node in ast.walk(module) if isinstance(node, kinds) and node.body)
+    return {id(node.value) for node in first if isinstance(node, ast.Expr)}
+
+
+def _names(node: ast.AST) -> Iterator[tuple[int, str]]:
+    """The titles that stand in the code without a mark: of the paper, of a theorem, of a column."""
+    match node:
+        case ast.Assign(targets=[ast.Name(id="TITLE" | "SUBTITLE")], value=value):
+            yield node.lineno, _string(value) or ""
+        case ast.Call(func=ast.Name(id="Result"), args=[_, _, title, *_]):
+            yield title.lineno, _string(title) or ""
+        case ast.Call(func=ast.Name(id=str(called)), args=args) if "table" in called:
+            for argument in args:
+                if isinstance(argument, ast.Tuple):
+                    yield from ((item.lineno, _string(item) or "") for item in argument.elts)
+
+
+def style(name: str, text: str) -> Iterator[str]:
+    """What a program can see of `docs/style.md` in one Python file of a paper."""
+    module = ast.parse(text)
+    skipped = _docstrings(module)
+    said: dict[str, int] = {}
+    for node in ast.walk(module):
+        # the arguments of a call are one paragraph, or stand beside each other
+        parts = node.args if isinstance(node, ast.Call) else [node]
+        words = [_string(p) for p in parts if isinstance(p, ast.expr) and id(p) not in skipped]
+        paragraph = " ".join(" ".join(word.split()) for word in words if word)
+        for rule, pattern in (
+            ("a paper stands alone", SERIES),
+            ("the text is impersonal", IMPERSONAL),
+            ("a contraction", CONTRACTION),
+        ):
+            for found in pattern.finditer(paragraph):
+                near = paragraph[max(0, found.start() - 24) : found.end() + 16]
+                said.setdefault(f"{rule}: `{near}`", node.lineno)
+        titles = list(_names(node))
+        if len(words) == 1 and words[0] and not isinstance(node, ast.Call):
+            titles += [(node.lineno, m[1]) for m in [LEAD.match(words[0].lstrip())] if m]
+        match node:
+            case ast.Assign(targets=[ast.Name(id="TITLE")], value=ast.Constant(value=str(title))):
+                if len(title) > ONE_LINE:
+                    said.setdefault(f"the title fills more than one line: `{title}`", node.lineno)
+        for line, title in titles:
+            if NOT_A_NAME.search(title):
+                said.setdefault(f"a heading names its content: `{title.strip()}`", line)
+        # both print the words of the series that stand in the kits up to v2
+        if isinstance(node, ast.alias) and node.name in ("SERIES", "opening"):
+            said.setdefault(f"a paper stands alone: `{node.name}` of the kit", node.lineno)
+    for problem, line in sorted(said.items(), key=lambda item: item[1]):
+        yield f"{name}:{line}: {problem}"
+
+
 def problems(name: str, text: str) -> Iterator[str]:
     """What is wrong in the strings of one Python file."""
     yield from _cut_sentences(name, text)
@@ -116,6 +204,17 @@ def problems(name: str, text: str) -> Iterator[str]:
             yield f"{name}:{two.line}: no space between two strings: `{words}`"
 
 
+def _style(paper: Paper) -> Iterator[str]:
+    for path in sorted((paper.folder / "paper").rglob("*.py")):
+        if path.parent.name == "sections" or path.name in PRINTED:
+            yield from style(str(path.relative_to(ROOT)), path.read_text(encoding="utf-8"))
+    sources = paper.folder / "paper" / "refs.bib"
+    if sources.is_file():
+        notes = re.findall(r"(?m)^\s*note\s*=.*$", sources.read_text(encoding="utf-8"))
+        for fault in SERIES.finditer("\n".join(notes)):
+            yield f"{sources.relative_to(ROOT)}: a paper stands alone: `{fault[0]}`"
+
+
 def main() -> None:
     found = [
         problem
@@ -123,9 +222,15 @@ def main() -> None:
         for path in sorted((paper.folder / "paper").rglob("*.py"))
         for problem in problems(str(path.relative_to(ROOT)), path.read_text(encoding="utf-8"))
     ]
+    for paper in papers():
+        faults = list(_style(paper))
+        if paper.status == "finished":
+            found += faults
+        elif faults:
+            print(f"{paper.folder.name} is in progress: {len(faults)} faults of style are left")
     if found:
         sys.exit("\n".join(found))
-    print("no words run together, no cut sentence, and no code that is printed as text")
+    print("no slip of typing, and the style of docs/style.md as far as a program sees it")
 
 
 if __name__ == "__main__":
