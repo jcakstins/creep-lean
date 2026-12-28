@@ -31,8 +31,8 @@ def _ticks(axis, values) -> None:
 
 
 def dwell(f: Facts, height: float = 0.62):
-    """Growth load of a dwell against how far the stress relaxes, for Norton creep, under the
-    bound that holds for any creep law."""
+    """Growth load of a dwell against the relaxation ratio, for Norton creep, with the bound for
+    any creep law."""
     fig, ax = figure(height)
     q, x = f.q, np.linspace(0.02, 0.9995, 800)
     place = {3.0: (0.045, 0.475), 5.0: (0.27, 0.345), f.results["exponent"]: (0.41, 0.285)}
@@ -47,16 +47,16 @@ def dwell(f: Facts, height: float = 0.62):
     ax.axhline(0.5**q, color=CONTEXT, linewidth=1.2, linestyle="--", zorder=1)
     key(
         ax,
-        line("solid: Norton creep, by $n$", MUTED),
-        mark("filled circle: the most growth", MUTED),
-        line("dotted: bound for any creep law, this relaxation", MUTED, ":", 1.2),
-        line("dashed: bound for any creep law, any relaxation", CONTEXT, "--", 1.2),
+        line("solid: Norton creep", MUTED),
+        mark("filled circle: maximum", MUTED),
+        line("dotted: bound for any creep law, given final stress", MUTED, ":", 1.2),
+        line("dashed: bound for any creep law, any final stress", CONTEXT, "--", 1.2),
         ncols=2,
         columnspacing=1.5,
     )
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 0.65)
-    ax.set_xlabel(r"Stress at the end of the dwell over the start, $\sigma(T)/\sigma_0$")
+    ax.set_xlabel(r"Stress at the end of the dwell over the initial stress, $\sigma(T)/\sigma_0$")
     ax.set_ylabel(r"$\Lambda \, / \, [(\sigma_0^2/E)^q \, T^{1-q}]$")
     return fig
 
@@ -80,15 +80,15 @@ def driving(f: Facts, height: float = 0.56):
     left.axhline(elastic, color=CONTEXT, linewidth=1.2, linestyle="--")
     key(
         left,
-        mark("filled circle: finite elements", ACCENT),
+        mark("filled circle: finite element analysis", ACCENT),
         line(f"solid: fit, ${elastic:.2f}\\,n^{{{power:g}}}$", ACCENT),
         line("dashed: elastic value, $(K/\\sigma)^2/a$", CONTEXT, "--", 1.2),
     )
     left.set_xlim(0, 12.8)
     left.set_ylim(0, 14)
     left.set_xlabel("Creep exponent, $n$")
-    left.set_ylabel("Driving length over depth, $R/a$")
-    left.set_title("(a) One crack", loc="left")
+    left.set_ylabel("Relative driving length, $R/a$")
+    left.set_title("(a) Single crack", loc="left")
 
     top = f.results["exponent"]
     rows = [r for r in f.cracks["spaced"] if r["n"] == top]
@@ -103,21 +103,21 @@ def driving(f: Facts, height: float = 0.56):
         markersize=7,
         **DOT,
     )
-    right.text(4.6, 2.5, "set by the\nspacing", color=MUTED, ha="left", va="center")
-    right.text(9.5, 13.4, "set by the depth", color=MUTED, ha="left", va="center")
+    right.text(4.6, 2.5, "governed by\nthe spacing", color=MUTED, ha="left", va="center")
+    right.text(9.5, 13.4, "governed by the depth", color=MUTED, ha="left", va="center")
     right.set_xscale("log")
     right.set_yscale("log")
     right.set_xlim(0.8, 60)
     right.set_ylim(0.7, 17)
     _ticks(right.xaxis, (1, 2, 4, 8, 16, 48))
     _ticks(right.yaxis, (1, 2, 4, 8, 16))
-    right.set_xlabel("Spacing over depth, $s/a$")
+    right.set_xlabel("Relative spacing, $s/a$")
     key(
         right,
-        mark("filled circle: finite elements", ACCENT),
-        line("solid: the smaller of the two limits", CONTEXT, width=1.4),
+        mark("filled circle: finite element analysis", ACCENT),
+        line("solid: smaller of the two limits", CONTEXT, width=1.4),
     )
-    right.set_title(f"(b) Equal cracks, $n = {top:g}$", loc="left")
+    right.set_title(f"(b) Array of cracks, $n = {top:g}$", loc="left")
     return fig
 
 
@@ -142,8 +142,8 @@ def layer(f: Facts, height: float = 0.5):
     ax.axhline(1.0, color=CONTEXT, linewidth=1.2, linestyle="--", zorder=1)
     key(
         ax,
-        mark("filled circle: finite elements", ACCENT),
-        line("solid: joins the circles", ACCENT),
+        mark("filled circle: finite element analysis", ACCENT),
+        line("solid: linear interpolation", ACCENT),
         area("shaded: crack tip in the layer", LAYER_SHADE),
         line("dashed: creep power at the depth of the tip", CONTEXT, "--", 1.2),
         ncols=2,
@@ -151,7 +151,7 @@ def layer(f: Facts, height: float = 0.5):
     )
     ax.set_xlim(0, 4.05)
     ax.set_ylim(0.85, 1.75)
-    ax.set_xlabel("Depth of the crack over the layer, $a/t_L$")
+    ax.set_xlabel("Relative depth of the crack, $a/t_L$")
     ax.set_ylabel(r"$C^* / (p \, R)$")
     return fig
 
@@ -177,8 +177,8 @@ def ending(f: Facts, height: float = 0.64):
             line(f"solid: $\\sigma/\\sigma_y$ = {name}", colour)
             for name, colour in zip(names, colours, strict=True)
         ),
-        line("dashed: the ligament yields", MUTED, "--", 1.2),
-        area("shaded: collapse comes first", LAYER_SHADE),
+        line("dashed: yield of the ligament", MUTED, "--", 1.2),
+        area("shaded: collapse before fracture", LAYER_SHADE),
     )
     walls = [row["wall"] for row in lost]
     low, single, high = (
@@ -193,21 +193,21 @@ def ending(f: Facts, height: float = 0.64):
     key(
         right,
         line("solid: upper limit", ACCENT),
-        area("blue band: lower to upper limit", ACCENT_LIGHT),
-        line("dashed: one shallow crack", MUTED, "--", 1.6),
-        area("shaded: collapse comes first", LAYER_SHADE),
+        area("blue band: range between the limits", ACCENT_LIGHT),
+        line("dashed: single shallow crack", MUTED, "--", 1.6),
+        area("shaded: collapse before fracture", LAYER_SHADE),
     )
     for ax in (left, right):
         ax.axvspan(0.5, 1, color=LAYER_SHADE, linewidth=0, zorder=0)
         ax.set_xscale("log")
         ax.set_xlim(0.5, 20)
         _ticks(ax.xaxis, (0.5, 1, 2, 5, 10, 20))
-        ax.set_xlabel("Wall over the limit, $T_w/T^*$")
+        ax.set_xlabel("Relative wall thickness, $T_w/T^*$")
     return fig
 
 
 def strong(f: Facts, height: float = 0.56):
-    """K with a strong layer over K without."""
+    """K with a layer of higher strength over K without it."""
     fig, ax = figure(height)
     end = f.results["fracture"]
     strength = end["strength_ratio"]
@@ -231,15 +231,15 @@ def strong(f: Facts, height: float = 0.56):
         )
     ax.set_xlim(1, 4.1)
     ax.set_ylim(0.95, 2.85)
-    ax.set_xlabel("Depth of the crack over the layer, $a/t_L$")
+    ax.set_xlabel("Relative depth of the crack, $a/t_L$")
     ax.set_ylabel(r"$K / (Y \sigma \sqrt{\pi a})$")
     key(
         ax,
-        area(f"blue: $M = {strength:.1f}$, as at yield", ACCENT),
-        area(f"grey: $M = {creep:.2f}$, as in creep", CONTEXT),
+        area(f"blue: $M = {strength:.1f}$, at yield", ACCENT),
+        area(f"grey: $M = {creep:.2f}$, in creep", CONTEXT),
         line("solid: bound, $1 + \\delta/a$", MUTED),
         line("dotted: exact, elastic edge crack", MUTED, ":", 1.4),
-        mark("filled circle: finite elements", MUTED),
+        mark("filled circle: finite element analysis", MUTED),
         ncols=2,
         columnspacing=1.5,
     )
@@ -267,10 +267,10 @@ def implied(f: Facts, height: float = 0.56):
     ax.axhline(low, color=MUTED, linewidth=1.2, linestyle="--")
     key(
         ax,
-        mark(f"filled circle: neighbours at {first:.2g} mm", ACCENT),
-        mark(f"empty circle: neighbours at {second:.2g} mm", ACCENT, empty=True),
-        line(f"solid: {measured:.0f} %, measured", MUTED, width=1.2),
-        line(f"dashed: {low:.2g} %, for low creep rates", MUTED, "--", 1.2),
+        mark(f"filled circle: crack spacing {first:.2g} mm", ACCENT),
+        mark(f"empty circle: crack spacing {second:.2g} mm", ACCENT, empty=True),
+        line(f"solid: measured value, {measured:.0f} %", MUTED, width=1.2),
+        line(f"dashed: value for low creep rates, {low:.2g} %", MUTED, "--", 1.2),
         ncols=2,
         columnspacing=1.5,
     )
@@ -307,17 +307,17 @@ def tests(f: Facts, height: float = 0.74):
         )
     key(
         left,
-        mark(f"filled circle: neighbours at {closer:.2g} mm", ACCENT),
-        mark(f"empty circle: neighbours at {wider:.2g} mm", ACCENT, empty=True),
-        mark("triangle: one crack alone", CONTEXT, "^"),
+        mark(f"filled circle: crack spacing {closer:.2g} mm", ACCENT),
+        mark(f"empty circle: crack spacing {wider:.2g} mm", ACCENT, empty=True),
+        mark("triangle: single crack", CONTEXT, "^"),
         line("dashed: predicted equals measured", CONTEXT, "--", 1.2),
         area("shaded: within a factor of two", BAND),
     )
     left.set_xlim(0.045, 0.5)
     left.set_ylim(0.06, 9)
-    left.set_xlabel("Deepest crack measured (mm)")
-    left.set_ylabel("Depth predicted (mm)")
-    left.set_title("(a) Predicted and measured", loc="left")
+    left.set_xlabel("Measured depth of the deepest crack (mm)")
+    left.set_ylabel("Predicted depth (mm)")
+    left.set_title("(a) Predicted and measured depth", loc="left")
 
     load = np.array(t["loads"])
     unit = load.min()
@@ -341,15 +341,15 @@ def tests(f: Facts, height: float = 0.74):
         right,
         mark("circle: tests, 0.14 mm layers", ACCENT),
         mark("square: tests, thinner layers", CONTEXT, "s"),
-        line("solid: predicted, neighbours", ACCENT, width=1.6),
-        line("dotted: predicted, one crack alone", ACCENT, ":", 1.6),
-        line("dashed: line fitted to the circles", MUTED, "--", 1.1),
+        line("solid: predicted, crack array", ACCENT, width=1.6),
+        line("dotted: predicted, single crack", ACCENT, ":", 1.6),
+        line("dashed: linear fit to the circles", MUTED, "--", 1.1),
     )
     right.set_xlim(0, 8.7)
     right.set_ylim(0, 0.5)
-    right.set_xlabel(r"Growth load over the smallest, $\Lambda/\Lambda_{\min}$")
+    right.set_xlabel(r"Relative growth load, $\Lambda/\Lambda_{\min}$")
     right.set_ylabel("Depth of the deepest crack (mm)")
-    right.set_title("(b) Depth and growth load", loc="left")
+    right.set_title("(b) Depth against growth load", loc="left")
     left.set_xscale("log")
     left.set_yscale("log")
     _ticks(left.xaxis, (0.05, 0.1, 0.2, 0.4))

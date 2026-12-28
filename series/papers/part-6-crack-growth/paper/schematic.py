@@ -1,7 +1,7 @@
-"""The model in one figure: the cracked section, the load side and the material side.
+"""Schematic of the model: the cracked section, the load history and the material.
 
-Part (a) is a drawing. In (b) and (c) the curves are simple shapes chosen for the drawing, and
-the two shaded areas are equal by calculation, as Proposition 1 says they must be.
+Panel (a) is a drawing. In (b) and (c) the curves are simple shapes chosen for the drawing, and
+the two shaded areas are equal by calculation, as required by Proposition 1.
 """
 
 from __future__ import annotations
@@ -12,12 +12,12 @@ from matplotlib.patches import FancyArrowPatch, Polygon, Rectangle
 from look import ACCENT, ACCENT_LIGHT, BULK, CONTEXT, MUTED, area, figure, key, line, mark
 
 CAPTION = (
-    "The model. (a) Cracks of depth a at spacing s grow from the surface through the layer into "
-    "the bulk. The stress σ and the creep rate ε̇ are those at the place of the crack, without "
-    "it. (b) The load: the area under the curve is the growth load Λ. Three dwells are drawn. "
-    "(c) The material: the area under 1/g from the starting depth to a is the resistance. The "
-    "curve is low in a brittle layer and high in a ductile bulk. The crack is at the depth where "
-    "the two shaded areas are equal."
+    "Crack growth model. (a) Cracks of depth a and spacing s that grow from the surface through "
+    "the layer into the bulk. The stress σ and the creep rate ε̇ are those of the uncracked body "
+    "at the location of the crack. (b) Load history with three dwells. The area under the curve "
+    "is the growth load Λ. (c) Material resistance. The area under 1/g from the initial depth to "
+    "a is the resistance. The curve is low in a brittle layer and high in a ductile bulk. The "
+    "crack is at the depth at which the two shaded areas are equal."
 )
 
 
@@ -57,7 +57,7 @@ def _section(ax) -> None:
     ax.text(3.3, 6.95, "$s$", color=MUTED, ha="center", va="bottom")
     _arrow(ax, (5.75, 6.2), (5.75, 3.3))
     ax.plot([5.05, 5.95], [3.3, 3.3], color=MUTED, linewidth=0.6)
-    ax.text(5.95, 3.75, "$a$", color=MUTED, ha="left", va="center")
+    ax.text(6.08, 3.75, "$a$", color=MUTED, ha="left", va="center")
     _arrow(ax, (6.75, 6.2), (6.75, 4.4), colour=ACCENT)
     ax.text(6.9, 5.3, "$t_L$", color=ACCENT, ha="left", va="center")
     for y in (1.0, 3.0, 5.2):
@@ -72,7 +72,7 @@ def _section(ax) -> None:
         va="top",
     )
     ax.text(8.4, 6.5, "crack", color=MUTED, ha="center", va="bottom")
-    ax.set_title("(a) The cracks", loc="left")
+    ax.set_title("(a) Cracked section", loc="left")
 
 
 def _load(ax) -> float:
@@ -90,12 +90,12 @@ def _load(ax) -> float:
     ax.set_ylim(0, 1.35)
     ax.set_xlabel("Time, $t$")
     ax.set_ylabel(r"$p^{\,q}$")
-    ax.set_title("(b) The load", loc="left")
+    ax.set_title("(b) Load history", loc="left")
     return area
 
 
 def _material(ax, area: float) -> None:
-    """1/g falls from a small crack to a constant, and jumps at the edge of the layer."""
+    """1/g decreases from a small crack to a constant and jumps at the interface."""
     x = np.linspace(0.06, 2.0, 1500)
     resistance = np.where(x < 1, 0.35, 1.5) * (1 + 0.12 / x)
     total = np.concatenate([[0], np.cumsum((resistance[1:] + resistance[:-1]) / 2 * np.diff(x))])
@@ -108,7 +108,7 @@ def _material(ax, area: float) -> None:
     ax.text(
         (1 + x[here]) / 2,
         0.75,
-        r"area" + "\n" + r"$= \Lambda$",
+        r"$\Lambda$",
         color=ACCENT,
         ha="center",
         va="center",
@@ -118,7 +118,7 @@ def _material(ax, area: float) -> None:
     ax.set_xlabel("Depth")
     ax.set_ylabel(r"$1/g$")
     ax.set_xticks([0.06, 1.0, x[here]], ["$a_0$", "$t_L$", "$a$"])
-    ax.set_title("(c) The material", loc="left")
+    ax.set_title("(c) Material resistance", loc="left")
 
 
 def model():
@@ -131,8 +131,8 @@ def model():
         ax.grid(False)
     key(
         section,
-        area("blue: the layer", ACCENT_LIGHT),
-        area("grey: the bulk", BULK),
+        area("blue: layer", ACCENT_LIGHT),
+        area("grey: bulk", BULK),
         mark("white wedge: crack", MUTED, "v", empty=True),
         below=6,
     )
@@ -146,7 +146,7 @@ def model():
         material,
         line("solid: $1/g$", ACCENT, width=1.8),
         area("shaded: equal area, $\\Lambda$", ACCENT_LIGHT),
-        line("dashed: layer edge", CONTEXT, "--", 0.9),
+        line("dashed: interface", CONTEXT, "--", 0.9),
         below=50,
     )
     return fig

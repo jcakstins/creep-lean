@@ -1,5 +1,4 @@
-"""Appendix A: which Lean statements stand behind each numbered result, and what the paper
-derives without Lean."""
+"""Appendix A: the Lean statements of each numbered result, and what is derived without Lean."""
 
 from __future__ import annotations
 
@@ -18,16 +17,16 @@ def _entry(n: Numbered, key: str) -> str:
 def section(paper: Context) -> list:
     n = paper.numbered
     return [
-        "## Appendix A. The Lean statements behind each result {#app:lean}",
+        "## Appendix A. Lean statements of the numbered results {#app:lean}",
         text(
-            "The theorems are in the `lean` folder of this paper in the repository, which lists",
-            "its papers by title. The exact Lean text of every statement is in `statements.md`,",
-            "generated from the Lean sources with Lean's own report of the axioms each theorem",
-            "depends on. The hypotheses in the Lean files are the authoritative ones. The equal",
-            "areas of @fig:model are @eq:balance. Five things are not in Lean: the finite",
-            "element results with the fit in @eq:limits, the argument that $C^*$ of close cracks",
-            "is the energy of a strip, the limit walls for long cracks and with a layer, the",
-            "critical depths of @fig:ending, and the comparison with tests.",
+            "The theorems are in the folder `lean/Part6` of this paper in the repository. The",
+            "exact Lean text of every statement is given in `statements.md`, which is generated",
+            "from the Lean sources with Lean's own report of the axioms on which each theorem",
+            "depends. The hypotheses in the Lean files are authoritative. The equal areas of",
+            "@fig:model are @eq:balance. Five items are not in Lean: the finite element results",
+            "with the fit in @eq:limits, the argument that $C^*$ of closely spaced cracks is the",
+            "energy of a strip, the limiting walls for long cracks and with a layer, the critical",
+            "depths of @fig:ending, and the comparison with tests.",
         ),
         bullets(*(_entry(n, result.key) for result in n)),
     ]

@@ -20,28 +20,33 @@ def _scientific(value: float) -> str:
 
 def symbols():
     rows = [
-        ("$a$, $a_0$", "depth of the crack, and its depth at the start"),
-        ("$sigma$, $dot(epsilon)$", "stress and creep rate at the place of the crack, without it"),
+        ("$a$, $a_0$", "depth of the crack, and its initial depth"),
+        ("$sigma$, $dot(epsilon)$", "stress and creep rate of the uncracked body at the crack"),
         ("$p = sigma dot(epsilon)$", "creep power per unit volume"),
-        ("$R(a)$, $R_0$", "driving length: $C^* = p R$, and its elastic value"),
+        ("$R(a)$, $R_0$", "driving length, $C^* = p R$, and its elastic value"),
         ("$D$, $q$", "constants of the growth law, @eq:law"),
         ("$epsilon_f (a)$", "creep ductility at the depth $a$"),
-        ("$g(a)$", "growth function: the geometry and the material, @eq:growth"),
-        ("$Lambda$", "growth load: the history, @eq:load"),
+        ("$g(a)$", "growth function (geometry and material), @eq:growth"),
+        ("$Lambda$", "growth load (load history), @eq:load"),
         ("$n$, $Z$", "creep exponent, elastic follow-up factor"),
         ("$E$, $nu$", "elastic modulus, Poisson's ratio"),
-        ("$sigma_0$, $T$", "stress at the start of a dwell, and its length"),
+        ("$sigma_0$, $T$", "initial stress and duration of a dwell"),
         ("$s$, $t_L$", "spacing of equal cracks, depth of the layer"),
-        ("$k$, $M$", "how much slower the layer creeps; its stress over the bulk's"),
+        (
+            "$k$, $M$",
+            "creep rate of the bulk over that of the layer at equal stress; stress of the layer "
+            "over that of the bulk",
+        ),
         ("$K$, $K_(m a t)$, $Y$", "stress intensity factor, toughness, geometry factor"),
-        ("$K_r$, $L_r$, $f$", "the two ratios of the failure assessment, and its curve"),
-        ("$T_w$, $T^*$", "thickness of the wall, its limit for collapse before fracture"),
+        ("$K_r$, $L_r$, $f$", "ratios of the failure assessment, and assessment curve"),
+        ("$T_w$, $T^*$", "thickness of the wall, and its limit for collapse before fracture"),
         ("$m$", "greatest value of $Y (x) (1 - x) sqrt(x)$ for $x = a \\/ T_w$, @eq:wall"),
-        ("$r$, $ell$", "mean radius of a tube, length over which it holds its wall, @eq:held"),
-        ("$sigma_y$, $J$", "proof stress of the bulk, toughness as an energy"),
+        ("$r$, $ell$", "mean radius of a tube, length for the restraint of its wall, @eq:held"),
+        ("$sigma_y$, $J$", "proof stress of the bulk, toughness expressed as energy"),
         (
             "$delta$, $V$",
-            "length in the depth $a_e$ of @eq:extra, factor on $K$ of the layer's extra stress",
+            "length in the depth $a_e$ of @eq:extra, factor on the $K$ of the additional stress of "
+            "the layer",
         ),
     ]
     return _table(
@@ -66,9 +71,9 @@ def inputs(f: Facts):
             "One cast of the tests [@eatonmckay2022]",
         ),
         (
-            "How much slower the layer creeps",
+            "Creep rate of the bulk over that of the layer, at equal stress",
             f"$k = {f.layer['slower']}$",
-            "One hollow test piece [@chevalier2018]",
+            "One hollow specimen [@chevalier2018]",
         ),
         ("Ductility of the layer", f"{100 * ductility['layer']:.0f} %", "[@cakstins2020]"),
         (
@@ -77,14 +82,14 @@ def inputs(f: Facts):
             "As-received Type 316H at 550 °C [@zhou2020]",
         ),
         (
-            "Proof stress at 550 °C, fracture only",
+            "Proof stress at 550 °C, for fracture only",
             f"bulk {f.results['fracture']['proof_bulk']:.0f} MPa, "
             f"layer {f.results['fracture']['proof_layer']:.0f} MPa",
             "[@eatonmckay2022]",
         ),
-        ("Depth of the crack at the start", f"{f.results['first_depth']:g} mm", "Assumed"),
+        ("Initial depth of the crack", f"{f.results['first_depth']:g} mm", "Assumed"),
         (
-            "Creep law, dwells only",
+            "Creep law, for dwells only",
             f"primary strain ${_scientific(creep['primary'])} "
             f"t^{creep['primary_time_exponent']:.3g} "
             f"sigma^{creep['primary_stress_exponent']:.3g}$, secondary rate "
@@ -93,15 +98,15 @@ def inputs(f: Facts):
             "RCC-MR at 550 °C, as tabulated in [@coules2020]; strain hardening",
         ),
         (
-            "Modulus, dwells only",
+            "Modulus, for dwells only",
             f"$E = {f.dwell['modulus'] / 1000:.0f}$ GPa",
             f"$3 E_0 \\/ (2 (1 + nu))$ with $E_0 = {young / 1000:.0f}$ GPa, $nu = {poisson:g}$, "
-            "round values",
+            "rounded values",
         ),
     ]
     return _table(
         [{"Quantity": name, "Value": value, "Source": source} for name, value, source in rows],
-        "Inputs.",
+        "Input data.",
         "tbl:inputs",
     )
 
@@ -113,16 +118,17 @@ def dwells(f: Facts):
         rows.append(
             {
                 "Dwell (h)": hours(row["hours"]),
-                "Z = 1: stress falls to": sig(row["full_relaxed_to"], 2),
-                "Z = 1: growth load over bound": sig(f.dwell_over_bound(1.0, "full")[index], 2),
-                "Z = 3: stress falls to": sig(other["full_relaxed_to"], 2),
-                "Z = 3: growth load over bound": sig(f.dwell_over_bound(3.0, "full")[index], 2),
+                "Z = 1: relaxed stress": sig(row["full_relaxed_to"], 2),
+                "Z = 1: growth load": sig(f.dwell_over_bound(1.0, "full")[index], 2),
+                "Z = 3: relaxed stress": sig(other["full_relaxed_to"], 2),
+                "Z = 3: growth load": sig(f.dwell_over_bound(3.0, "full")[index], 2),
             }
         )
     return _table(
         rows,
-        f"Dwells from {f.dwell['start_stress']:.0f} MPa computed with the creep law of "
-        "@tbl:inputs. Stresses are over the start stress. The bound is @eq:anylaw.",
+        f"Results for dwells from {f.dwell['start_stress']:.0f} MPa computed with the creep law of "
+        "@tbl:inputs. The stress at the end of the dwell is relative to the initial stress, and "
+        "the growth load is relative to the bound of @eq:anylaw.",
         "tbl:dwells",
     )
 
@@ -130,12 +136,12 @@ def dwells(f: Facts):
 def explanations(f: Facts):
     against = f.tests["against_deepest"]
     cases = (
-        ("One crack; the layer's ductility throughout", [against["single_uniform_layer"]]),
-        ("One crack; layer and bulk ductility", [against["single"]]),
-        ("Neighbours; the bulk's ductility throughout", against["crowded_uniform_bulk"]),
-        ("**Neighbours; layer and bulk ductility**", against["crowded"]),
+        ("Single crack; ductility of the layer throughout", [against["single_uniform_layer"]]),
+        ("Single crack; ductilities of layer and bulk", [against["single"]]),
+        ("Crack array; ductility of the bulk throughout", against["crowded_uniform_bulk"]),
+        ("**Crack array; ductilities of layer and bulk**", against["crowded"]),
         (
-            f"The same with a bulk ductility of {sig(100 * f.tests['low_ductility'], 2)} %",
+            f"As above, with a bulk ductility of {sig(100 * f.tests['low_ductility'], 2)} %",
             against["crowded_low_ductility"],
         ),
     )
@@ -145,8 +151,8 @@ def explanations(f: Facts):
 
     rows = [
         {
-            "What is included": name,
-            "Predicted over measured, mean": ", ".join(
+            "Model": name,
+            "Mean ratio": ", ".join(
                 "over 100 000" if c["mean"] > 1e5 else mean(c["mean"]) for c in found
             ),
             "Scatter factor": ", ".join(sig(c["scatter"], 3) for c in found),
@@ -155,23 +161,23 @@ def explanations(f: Facts):
     ]
     base = f.tests["baseline_scatter"]
     for name, key in (
-        ("*No model:* one depth for all tests", "one_depth"),
-        ("*No model:* a multiple of the layer depth", "layer_depth"),
+        ("*Empirical:* a single depth for all tests", "one_depth"),
+        ("*Empirical:* a multiple of the layer depth", "layer_depth"),
     ):
         rows.append(
             {
-                "What is included": name,
-                "Predicted over measured, mean": "fitted",
+                "Model": name,
+                "Mean ratio": "fitted",
                 "Scatter factor": sig(base[key], 3),
             }
         )
     first, second = f.tests["spacings"]
     return _table(
         rows,
-        f"Competing explanations against the deepest cracks of the {f.tests['count']} tests. Two "
-        f"values are for crack spacings of {sig(first, 2)} and {sig(second, 2)} mm. The mean is "
-        "the geometric mean. The scatter factor is the exponential of the standard deviation of "
-        "the logarithm of predicted over measured depth.",
+        f"Comparison of model variants with the deepest cracks of the {f.tests['count']} tests. "
+        f"Two values are for crack spacings of {sig(first, 2)} and {sig(second, 2)} mm. The mean "
+        "ratio is the geometric mean of predicted over measured depth. The scatter factor is the "
+        "exponential of the standard deviation of the logarithm of this ratio.",
         "tbl:explanations",
     )
 
@@ -189,7 +195,7 @@ def toughness(f: Facts):
             "J, kJ/m²": f"{limits['j']:.0f}",
             "K, MPa√m": f"{limits['toughness']:.0f}",
             "T*, mm": short,
-            "T* long, mm": long,
+            "T* axial, mm": long,
         }
 
     rows = [
@@ -204,10 +210,10 @@ def toughness(f: Facts):
     rows.append(row("*Half of the lowest value*", "*estimate*", "", end["cautious"]))
     return _table(
         rows,
-        "Toughness at the start of tearing, as J and as K, and the limit T* of @eq:wall for a tube "
-        "of Type 316H at 550 °C with that toughness: for the tabulated crack, and long for a crack "
-        "along the whole tube. Aged steel was tested at the temperature at "
-        "which it was aged. The crept steel had first been compressed by 8 %.",
+        "Toughness at the start of tearing, as J and as K, and the limit T* of @eq:wall for "
+        "a tube of Type 316H steel at 550 °C with this toughness, for the tabulated crack and for "
+        "an axial crack along the whole tube. Aged steel was tested at the ageing temperature. The "
+        "crept steel had previously been compressed by 8 %.",
         "tbl:toughness",
     )
 
@@ -231,7 +237,7 @@ def versions(sources: Sources):
         ),
         (
             "Finite element solver",
-            "Written for this paper: plane strain, eight-node elements, power-law creep",
+            "Developed for the present work: plane strain, eight-node elements, power-law creep",
         ),
         ("Repository", repository.url or "Not yet published"),
         ("Commit of the sources", commit),

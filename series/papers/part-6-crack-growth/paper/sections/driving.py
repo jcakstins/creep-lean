@@ -1,4 +1,4 @@
-"""Section 3, third part: the driving length, by finite elements where no closed form is at hand."""
+"""Section 3, third part: the driving length, by finite elements where no closed form is known."""
 
 from __future__ import annotations
 
@@ -19,64 +19,68 @@ def section(paper: Context) -> list:
     # The constants of @eq:limits are written out there
     assert (f"{reference:.2f}", f.cracks["exponent_power"]) == ("3.95", 0.46)
     return [
-        "### The driving length {#sec:driving}",
+        "### Driving length {#sec:driving}",
         text(
-            "The growth function needs the driving length $R(a)$. @fig:driving gives it for one",
-            "crack and for a row of equal cracks.",
+            "The growth function requires the driving length $R(a)$. It is given in @fig:driving",
+            "for a single crack and for an array of equal cracks.",
         ),
         text(
-            "**One shallow crack.** The driving length is in proportion to the depth, and the",
-            f"factor rises with the creep exponent (@fig:driving a). For $n = {top:g}$ it is",
-            f"{sig(f.single(top), 3)}, which is {sig(low, 2)} times the elastic value",
-            "$(K \\/ sigma)^2 \\/ a$ that the reference stress estimate uses with the remote",
+            "**Single shallow crack.** The driving length is proportional to the depth, and the",
+            "factor of proportionality increases with the creep exponent (@fig:driving a). For $n",
+            f"= {top:g}$ it is {sig(f.single(top), 3)}, which is {sig(low, 2)} times the elastic",
+            "value $(K \\/ sigma)^2 \\/ a$ that the reference stress estimate uses with the remote",
             f"stress. The growth rate is then {sig(low**f.q, 2)} times higher.",
         ),
         text(
-            "**A row of equal cracks.** Close cracks unload the material between them. Let every",
-            "crack of a row at spacing $s$ grow by $dif a$. A strip of volume $s dif a$ per unit",
-            "thickness passes from the full stress to none. By the energy argument of [@rice1968]",
-            "for a cracked strip, $C^*$ is the energy rate that this strip gives up. Per unit",
-            f"volume it is $n \\/ (n + 1)$ times $sigma dot(epsilon)$ ({n.name('closed')}). So the",
-            "driving length of deep cracks is a fraction of the spacing and does not depend on",
-            "the depth:",
+            "**Array of equal cracks.** Closely spaced cracks unload the material between them.",
+            "Let every crack of an array with the spacing $s$ grow by $dif a$. A strip of volume",
+            "$s dif a$ per unit thickness then passes from the full stress to zero stress. By the",
+            "energy argument of [@rice1968] for a cracked strip, $C^*$ is the energy rate released",
+            "by this strip. Per unit volume it is $n \\/ (n + 1)$ times $sigma dot(epsilon)$",
+            f"({n.name('closed')}). The driving length of deep cracks is therefore a fraction of",
+            "the spacing and independent of the depth:",
         ),
         tb.equation(
             "R approx min(3.95 n^0.46 a, quad n / (n + 1) s)",
             label="eq:limits",
         ),
         text(
-            "The first term is a fit to the finite elements, within 1 % for $n$ from 1 to 12. A",
-            f"model twice as tall and wide gives {sig(100 * (1 - wider), 2)} % less at",
-            f"$n = {top:g}$. There the second term agrees with the finite elements to 0.3 % when",
-            "$s <= 2 a$, and the spacing sets $C^*$ once $s$ is less than about $8 a$. Between the",
-            "two limits @eq:limits is too high, and most where they cross. For",
-            f"$n = 1$ and $n = {top:g}$ this is at most {percent_more(f.largest_miss())} %",
-            f"(@fig:driving b), which is on the safe side by {n.name('materials')}.",
+            "The first term is a fit to the finite element results, within 1 % for $n$ from 1 to",
+            f"12. A model of twice the height and width gives {sig(100 * (1 - wider), 2)} % less",
+            f"at $n = {top:g}$. At this exponent the second term agrees with the finite element",
+            "results to 0.3 % when $s <= 2 a$, and the spacing governs $C^*$ once $s$ is less than",
+            "about $8 a$. Between the two limits @eq:limits is too high, and most where they",
+            f"intersect. For $n = 1$ and $n = {top:g}$ this is at most",
+            f"{percent_more(f.largest_miss())} % (@fig:driving b), which is conservative by",
+            f"{n.name('materials')}.",
         ),
         tb.figure(
             figures.driving(f),
             caption=(
-                "Driving length of surface cracks in uniform material. (a) A single shallow crack "
-                "against the creep exponent. (b) A row of equal cracks against their spacing. The "
-                "two limits are @eq:limits."
+                "Driving length of surface cracks in uniform material. (a) Single shallow crack, "
+                "as a function of the creep exponent. (b) Array of equal cracks, as a function of "
+                "the relative spacing. The two limits are those of @eq:limits."
             ),
             label="fig:driving",
         ),
         n.statement(
             "error",
-            f"""Let a crack grow as in {n.name("separation")}. Let an estimate of the driving length
-            be positive and continuous but for steps, and within the factor $c$ of the true one at
-            every depth, up or down. With the same ductility and constants of the growth law, the
-            growth load to reach a given depth is then within the factor $c^q$ of the true one.""",
+            f"""Let a crack grow as in {n.name("separation")}. Let an estimate of the driving
+            length be positive and continuous but for steps, and within the factor $c$ of the
+            actual one at every depth, up or down. With the same ductility and constants of the
+            growth law, the growth load to reach a given depth is then within the factor $c^q$
+            of the actual one.""",
         ),
-        proof("By @eq:growth $1 \\/ g$ is in proportion to $R^(-q)$. Use this in @eq:balance."),
+        proof(
+            "By @eq:growth $1 \\/ g$ is proportional to $R^(-q)$. Substitution into @eq:balance",
+            "gives the result.",
+        ),
         text(
-            "**What it says.** This limits what the errors of the finite elements and of",
-            "@eq:limits can do. An error of 1 % in $R$ changes the life by about",
-            f"{sig(1.01**f.q * 100 - 100, 1)} %. Between its two limits",
-            "@eq:limits gives a life that is too short by a factor of at most",
-            f"{sig(f.largest_miss() ** f.q, 3)}, for $n = 1$ and $n = {top:g}$ at the spacings",
-            "computed.",
+            "**Interpretation.** This limits the effect of the errors of the finite element",
+            "results and of @eq:limits. An error of 1 % in $R$ changes the life by about",
+            f"{sig(1.01**f.q * 100 - 100, 1)} %. Between its two limits @eq:limits gives a life",
+            f"that is too short by a factor of at most {sig(f.largest_miss() ** f.q, 3)}, for $n =",
+            f"1$ and $n = {top:g}$ at the spacings computed.",
         ),
         tb.equation(
             "a^(1 - q) = a_0^(1 - q) + (1 - q) c Lambda quad (R prop a), quad quad "
@@ -86,29 +90,31 @@ def section(paper: Context) -> list:
         n.statement(
             "closed",
             f"""Let a crack grow as in {n.name("separation")} from a depth $a_0 > 0$ in uniform
-            material, with $q < 1$. If $R$ is in proportion to $a$ from $a_0$ on, so that $g = c
-            a^q$, the depth is the first form of @eq:depths. If $R$ is constant from $a_0$ on, so
-            that $g = c$, it is the second form. Where one follows the other, $a_0$ and $Lambda$
-            count from the start of the stretch. In power-law creep with the exponent $n > 0$ the
-            energy rate per unit volume behind the second term of @eq:limits is
-            $integral_0^dot(epsilon) sigma (r) dif r = n \\/ (n + 1) sigma dot(epsilon)$.""",
+            material, with $q < 1$. If $R$ is proportional to $a$ from $a_0$ on, so that $g = c
+            a^q$, the depth is the first form of @eq:depths. If $R$ is constant from $a_0$ on,
+            so that $g = c$, it is the second form. Where one form follows the other, $a_0$ and
+            $Lambda$ are counted from the start of the respective interval. In power-law creep
+            with the exponent $n > 0$ the energy rate per unit volume behind the second term of
+            @eq:limits is $integral_0^dot(epsilon) sigma (r) dif r = n \\/ (n + 1) sigma
+            dot(epsilon)$.""",
         ),
         proof(
-            "Do the integral on the left of @eq:balance. For the energy, the stress goes as the",
-            "rate to the power $1 \\/ n$.",
+            "The two forms follow from the integral on the left-hand side of @eq:balance. For the",
+            "energy, the stress varies as the rate to the power $1 \\/ n$.",
         ),
         text(
-            f"**What it says.** The two limits behave differently. With $q = {f.q:g}$ the depth",
-            f"of a single crack rises in the end as the power {sig(1 / (1 - f.q), 2)} of the",
-            "growth load. It creeps along and then runs away. Once it is deep against the spacing,",
-            "a crack in a row grows in a straight line with the growth load. The spacing of cracks",
-            "therefore decides whether growth accelerates.",
+            f"**Interpretation.** The two limits differ in their character. With $q = {f.q:g}$ the",
+            f"depth of a single crack ultimately increases as the power {sig(1 / (1 - f.q), 2)} of",
+            "the growth load: growth is slow at first and then accelerates strongly. Once it is",
+            "deep relative to the spacing, a crack in an array grows linearly with the growth",
+            "load. The crack spacing therefore determines whether growth accelerates.",
         ),
         text(
-            "**Unequal cracks.** Cracks that fall behind stop shielding. With cracks of two depths",
-            "in turn, a neighbour half as deep lowers the $C^*$ of the deeper crack by at most",
-            f"{percent_less(f.shielding(0.5))} %, and one three quarters as deep by at most",
-            f"{percent_less(f.shielding(0.75))} %. The spacing that counts is close to the spacing",
-            "of the deep cracks.",
+            "**Unequal cracks.** The shielding effect decreases when neighbouring cracks lag",
+            "behind. In an array with two alternating depths, a neighbouring crack of half the",
+            "depth lowers the $C^*$ of the deeper crack by at most",
+            f"{percent_less(f.shielding(0.5))} %, and one of three quarters of the depth by at",
+            f"most {percent_less(f.shielding(0.75))} %. The effective spacing is close to the",
+            "spacing of the deep cracks.",
         ),
     ]

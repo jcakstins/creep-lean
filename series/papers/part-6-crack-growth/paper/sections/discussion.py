@@ -1,4 +1,4 @@
-"""Section 6: how far the tests support the model, what it means for an assessment, and limits."""
+"""Section 6: agreement with the tests, implications for assessment and limitations."""
 
 from __future__ import annotations
 
@@ -15,125 +15,132 @@ def section(paper: Context) -> list:
     average = t["against_mean"]
     return [
         "## Discussion {#sec:discussion}",
-        "### How far the tests support the model {#sec:support}",
+        "### Agreement with the tests {#sec:support}",
         text(
-            "The straight line of the thicker layers is the strongest evidence. It comes from the",
-            "measurements and the exponent $q$, with steady creep in each test. That it excludes a",
-            "growth function which does not fall with depth, for cracks that start far shallower,",
-            "is",
-            f"{n.name('shape')}, which holds for any constants of the",
-            "growth law and with steps. The model explains it with two causes that were both",
-            "observed in the test pieces, a brittle layer and many cracks. The cracks beyond the",
-            "layer agree with the doubt about arrest",
-            f"in [@chevalier2018] and with {n.name('arrest')}. The effect of neighbours agrees in",
-            "trend with the computations for two cracks [@katinic2014]. By @eq:limits it grows",
-            "with the creep exponent, because the driving length of a single crack does and",
-            "that of close cracks hardly changes.",
+            "The linear increase of the depth in the thicker layers is the strongest evidence. It",
+            "follows from the measurements and the exponent $q$, with steady creep in each test.",
+            "The exclusion of a growth function that does not decrease with depth, for cracks with",
+            f"a far smaller initial depth, follows from {n.name('shape')}, which holds for any",
+            "constants of the growth law and with steps. The model explains the linear increase by",
+            "two causes that were both observed in the specimens, a brittle layer and many cracks.",
+            "The cracks that extend beyond the layer are consistent with the doubt about arrest in",
+            f"[@chevalier2018] and with {n.name('arrest')}. The effect of neighbouring cracks",
+            "agrees in trend with the computations for two cracks [@katinic2014]. By @eq:limits it",
+            "increases with the creep exponent, because the driving length of a single crack",
+            "increases and that of closely spaced cracks is nearly unchanged.",
         ),
-        text("Three points count against the comparison."),
+        text("Three observations weaken the comparison."),
         text(
-            "*The ductility and the growth coefficient cannot be told apart.* The tests give only",
-            "their ratio (@sec:implied). The size of the predicted depths therefore rests on $D$,",
-            "which is a value for many metals. The prediction uses the measured ductility. That",
-            f"choice was made after the lower value of {sig(100 * t['low_ductility'], 2)} % had",
-            "been tried and gave depths many times too large (@tbl:explanations).",
-        ),
-        text(
-            "*Thin layers are predicted worse than thick ones.* Their shallowest cracks are",
-            f"over-predicted by up to {sig(low['most'], 2)} and {sig(high['most'], 2)} times for",
-            "the two spacings.",
+            "*Ductility and growth coefficient.* The two cannot be separated, because the tests",
+            "give only their ratio (@sec:implied). The magnitude of the predicted depths therefore",
+            "depends on $D$, which is a value for many metallic materials. The prediction uses the",
+            "measured ductility. This choice was made after the lower value of",
+            f"{sig(100 * t['low_ductility'], 2)} % had been tried and had given depths many times",
+            "too large (@tbl:explanations).",
         ),
         text(
-            "*The mean crack is not predicted.* The mean depths are over-predicted by",
-            f"{sig(average[0]['mean'], 2)} to {sig(average[1]['mean'], 2)} times. Most cracks",
-            "start late or fall behind, and the model has neither.",
+            "*Thin layers.* The predictions are less accurate for thin layers than for thick ones.",
+            "The depths of the shallowest cracks in thin layers are overpredicted by factors of up",
+            f"to {sig(low['most'], 2)} and {sig(high['most'], 2)} for the two spacings.",
         ),
-        "### Meaning for assessment {#sec:assessment}",
-        text("The results suggest ten points for an assessment of creep crack growth."),
+        text(
+            "*Mean crack depth.* The mean depth is not predicted. It is overpredicted by a factor",
+            f"of {sig(average[0]['mean'], 2)} to {sig(average[1]['mean'], 2)}. Most cracks start",
+            "late or lag behind, and neither effect is included in the model.",
+        ),
+        "### Implications for assessment {#sec:assessment}",
+        text(
+            "The results suggest ten points for an assessment of creep crack growth.",
+        ),
         steps(
-            "*Screen a dwell without a creep law.* @eq:total needs the start stress, the modulus, "
-            "the follow-up factor, the dwell length, the creep exponent and the two driving "
-            "lengths. For a dwell that starts elastic and relaxes with a constant follow-up "
-            "factor, a crack that is acceptable with it is acceptable whatever the creep rate does "
-            "in the dwell. The driving lengths are those of one depth, so growth within the dwell "
-            "has to be small against the depth.",
-            "*Do not take the fastest-creeping cast as the worst case.* For Norton creep with a "
-            "given exponent, the worst creep coefficient for growth in a dwell is the one that "
-            f"relaxes the stress to one ratio ({n.name('worst')}).",
-            "*Use a lower bound for the ductility.* The depth is then an upper bound, whatever the "
-            f"ductility depends on ({n.name('ductility')}). The growth load to a given depth is in "
-            "proportion to the value that is assumed.",
-            "*Check the driving length of a shallow crack.* The elastic $K$ with the remote stress "
-            "gave a $C^*$ too low by a factor of "
-            f"{sig(f.single(f.results['exponent']) / f.cracks['reference_factor'], 2)} "
-            f"at $n = {f.results['exponent']:g}$ in plane strain.",
-            "*Count the cracks in a test piece.* Growth data from test pieces with many cracks "
-            "should be corrected for spacing before they are used for one crack.",
-            "*In a layer, use the stress of the layer with the creep law of the layer,* or bulk "
-            "values for both, which give a $C^*$ that is low by the factor $M$ or more. Do not mix "
-            f"them ({n.name('powers')}).",
-            "*Assume a slower crack beyond a step in ductility, not a stopped one* "
-            f"({n.name('arrest')}).",
-            "*Treat the start of the crack as the end of the layer's life.* Once there is a crack, "
-            "the ductility left in the layer gives little more life, for conditions like those of "
-            f"the tests ({n.name('used')}).",
-            "*Compare the wall with $T^*$ first,* for the longest crack that may be there. In a "
-            "thinner wall that cannot rotate only collapse has to be assessed for cracks up to 0.8 "
-            f"of the wall, and the toughness is not needed ({n.name('wall')}).",
-            "*Assess fracture with bulk properties.* Take the crack at least as deep as the layer, "
-            "and in $K$ use the depth $a_e$ of @eq:extra with the geometry factor of the true "
-            f"depth ({n.name('bulk')}). This is shown for cracks that are shallow against "
-            "the wall. For deep ones the condition on the weight can fail, and sooner where the "
-            "wall can rotate, as at a long crack along a tube (@sec:strong). The toughness of the "
-            "layer is not needed if the bulk can arrest a crack as deep as the layer "
-            f"({n.name('run')}).",
+            "*Screening of a dwell without a creep law.* @eq:total requires the initial stress, "
+            "the modulus, the follow-up factor, the dwell duration, the creep exponent and the "
+            "two driving lengths. For a dwell that starts from an elastic state and in which a "
+            "tensile stress relaxes with a constant follow-up factor, a crack that is acceptable "
+            "with this bound is acceptable for any creep rate in the dwell. The driving lengths "
+            "are those of a single depth, so that the growth within the dwell has to be small "
+            "relative to the depth.",
+            "*Most severe creep rate.* The cast with the highest creep rate should not be taken "
+            "as the most severe case without further analysis. For Norton creep with a given "
+            "exponent, the most severe creep coefficient for growth in a dwell is the one that "
+            f"relaxes the stress to a specific ratio ({n.name('worst')}).",
+            "*Lower-bound ductility.* With a lower bound for the ductility the calculated depth "
+            "is an upper bound, irrespective of the variables on which the ductility depends "
+            f"({n.name('ductility')}). The growth load to a given depth is proportional to the "
+            "assumed value.",
+            "*Driving length of a shallow crack.* The driving length should be verified. The "
+            "elastic $K$ with the remote stress gave a $C^*$ that was too low by a factor of "
+            f"{sig(f.single(f.results['exponent']) / f.cracks['reference_factor'], 2)} at $n = "
+            f"{f.results['exponent']:g}$ in plane strain.",
+            "*Number of cracks in a specimen.* Growth data from specimens with many cracks should "
+            "be corrected for the crack spacing before they are applied to a single crack.",
+            "*Consistent stress and creep law in a layer.* The stress of the layer should be used "
+            "with the creep law of the layer. Bulk values for both give a $C^*$ that is too low by "
+            "the factor $M$ or more, which is not conservative, and the two should not be mixed "
+            f"({n.name('powers')}).",
+            "*Step in ductility.* Beyond a step to a higher ductility slower growth should be "
+            f"assumed, and not arrest ({n.name('arrest')}).",
+            "*Life of the layer.* Crack initiation should be treated as the end of the life of "
+            "the layer. Once a crack is present, the remaining ductility of the layer provides "
+            f"little additional life, for conditions like those of the tests ({n.name('used')}).",
+            "*Comparison of the wall thickness with $T^*$.* This comparison should be made first, "
+            "for the longest crack that may be present. In a thinner wall that is restrained "
+            "against rotation only collapse has to be assessed for cracks up to 0.8 of the wall "
+            f"thickness, and the toughness is not required ({n.name('wall')}).",
+            "*Fracture assessment with bulk properties.* The crack should be taken to be at least "
+            "as deep as the layer, and $K$ should be evaluated with the depth $a_e$ of @eq:extra "
+            f"and the geometry factor of the actual depth ({n.name('bulk')}). This is shown for "
+            "cracks that are shallow relative to the wall. For deep cracks the condition on the "
+            "weight function can be violated, and at smaller depths where the wall can rotate, as "
+            "at a long axial crack in a tube (@sec:strong). The toughness of the layer is not "
+            f"required if the bulk can arrest a crack as deep as the layer ({n.name('run')}).",
         ),
-        "### Limits {#sec:limits}",
+        "### Limitations {#sec:limits}",
         bullets(
-            "**Growth constants.** They are for a wide range of metals and for plane stress. "
-            "Whether growth is inversely proportional to ductility at a carburised grain boundary "
-            "is not known. The constant for plane strain is 30 to 50 times higher [@zhou2020; "
-            "@webster1994]. It would raise every growth rate as much and spoil the agreement in "
-            "size and scatter. The finite elements are for plane strain, so the two parts are not "
+            "**Growth constants.** The constants are for a wide range of metallic materials and "
+            "for plane stress. Whether growth is inversely proportional to ductility at a "
+            "carburised grain boundary is not known. The constant for plane strain is 30 to 50 "
+            "times higher [@zhou2020; @webster1994]. It would increase every growth rate by this "
+            "factor and remove the agreement in magnitude and scatter. The finite element "
+            "analyses are for plane strain, so that the two parts of the model are not "
             "consistent.",
-            "**Very small cracks.** The cracks are between a fraction of a grain and a few grains "
-            "deep. $C^*$ assumes a crack that is long against the grain and against the zone of "
-            "failure at its tip.",
-            "**Crack spacing.** It comes from an average count. Real cracks are neither equal nor "
-            "evenly spaced, and in a round bar they are not two-dimensional. A section can miss "
-            "the deepest one.",
-            "**Neighbours and layer together.** Both were computed, but not in one model. The "
-            f"rise of $C^*$ near the edge of the layer, up to {sig(f.layered(0.95), 2)} times, is "
-            "not in the predictions for the tests.",
-            "**A sharp layer.** Carburisation is graded. The numbers for growth are for one step "
-            f"in strength and ductility, although {n.name('separation')} and {n.name('extra')} "
-            "hold for a graded layer, the first as long as the stresses at all depths keep their "
-            "ratio.",
-            "**The start of the cracks.** Every crack is given a depth of "
-            f"{f.results['first_depth']:g} mm at time zero. The time to form it is left out, and "
-            "with it the reason why most cracks stay small.",
-            "**Air and gas.** The tests were in air. In pressurised carbon dioxide the tip of a "
-            "crack takes up carbon as it grows [@zimina2025]. The ductility ahead of it may then "
-            "be lower than that of the bulk.",
-            "**The dwell.** The bound is for a stress that relaxes by @eq:relax at the place of "
-            "the crack. Stress also moves between layer and bulk within a dwell [@cakstins2026e], "
-            "the crack itself adds follow-up, and plasticity shortens the transient. None of these "
-            "is included. The bound was checked against a solver and not against a cracked "
-            "specimen in relaxation.",
+            "**Crack size.** The cracks are between a fraction of a grain and a few grains deep. "
+            "The use of $C^*$ assumes a crack that is long relative to the grain size and to the "
+            "zone of failure at its tip.",
+            "**Crack spacing.** The spacing is derived from an average count. The actual cracks "
+            "are neither equal nor evenly spaced, and in a round bar they are not "
+            "two-dimensional. A section can miss the deepest crack.",
+            "**Combined effect of neighbouring cracks and layer.** Both were computed, but not in "
+            "a single model. The increase of $C^*$ near the interface, by a factor of up to "
+            f"{sig(f.layered(0.95), 2)}, is not included in the predictions for the tests.",
+            "**Sharp layer.** Carburisation is graded. The numerical results for growth are for a "
+            f"single step in strength and ductility, although {n.name('separation')} and "
+            f"{n.name('extra')} hold for a graded layer, the former as long as the stresses at "
+            "all depths keep their ratio.",
+            "**Crack initiation.** Every crack is assigned a depth of "
+            f"{f.results['first_depth']:g} mm at time zero. The time to initiation is omitted, "
+            "and with it the reason why most cracks remain small.",
+            "**Environment.** The tests were performed in air. In pressurised carbon dioxide the "
+            "tip of a crack is carburised as it grows [@zimina2025]. The ductility ahead of it "
+            "may then be lower than that of the bulk.",
+            "**Relaxation dwell.** The bound is for a stress that relaxes by @eq:relax at the "
+            "location of the crack. Stress is also redistributed between layer and bulk within a "
+            "dwell [@cakstins2026e], the crack itself adds follow-up, and plasticity shortens the "
+            "transient. None of these effects is included. The bound was compared with a solver "
+            "and not with a cracked specimen in relaxation.",
             "**Fracture.** The toughness values are for other casts, and for crept steel they "
-            "are from room temperature. The one for creep damage at the tip rests on two tests. "
-            "All are for the start of tearing, so stable tearing is not counted. The factors for "
-            "long cracks are for a thin tube of even thickness with one crack. The effect of "
-            "plasticity on the extra stress of the layer enters only through $V$. The modulus "
-            "of the layer may be about 30 % higher than that of the bulk [@chevalier2018]. This "
-            "raises its stress in the same way as strength does and can be put into $M$. A deep "
-            f"crack can break the condition of {n.name('extra')}, and sooner where the wall can "
-            "rotate.",
-            "**Literature.** The texts of R5, R6 and RCC-MR were not available, so some of these "
-            "results may already be known there. The literature on interacting cracks was not "
-            "reviewed in full. [@nikbin1986], [@he1981], [@riedel1980], [@kapadia2015], "
-            "[@katinic2014], [@biglari2015], [@zimina2025] and [@mills1986] are cited from "
-            "their abstracts and "
-            "from later papers.",
+            "were measured at room temperature. The value for creep damage at the tip is based on "
+            "two tests. All values are for the start of tearing, so that stable tearing is not "
+            "included. The factors for long cracks are for a thin tube of uniform thickness with "
+            "a single crack. The effect of plasticity on the additional stress of the layer "
+            "enters only through $V$. The modulus of the layer may be about 30 % higher than that "
+            "of the bulk [@chevalier2018]. This raises its stress in the same way as a higher "
+            "strength and can be included in $M$. A deep crack can violate the condition of "
+            f"{n.name('extra')}, and at smaller depths where the wall can rotate.",
+            "**Literature.** The texts of R5, R6 and RCC-MR were not available, so that some of "
+            "these results may already be known there. The literature on interacting cracks was "
+            "not reviewed in full. [@nikbin1986], [@he1981], [@riedel1980], [@kapadia2015], "
+            "[@katinic2014], [@biglari2015], [@zimina2025] and [@mills1986] are cited from their "
+            "abstracts and from later papers.",
         ),
     ]

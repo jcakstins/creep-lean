@@ -1,5 +1,5 @@
-"""The AI Usage & Computational Verification Statement. It says who did what, what was
-verified by machine and how to repeat that, and who answers for the paper."""
+"""The AI Usage & Computational Verification Statement: the use of AI, the verification by
+machine and its repetition, and the responsibility for the paper."""
 
 from __future__ import annotations
 
@@ -24,30 +24,30 @@ def section(paper: Context) -> list:
             "this paper.",
         ),
         text(
-            "**Verification of the mathematics.** The",
-            f"{len(statements)} numbered statements of this paper are checked by the Lean kernel.",
-            "They compile without `sorry` and depend only on the three standard axioms `propext`,",
-            "`Classical.choice` and `Quot.sound`. The check does not involve the AI model. It",
-            "establishes that each Lean statement follows from the Lean definitions. Each theorem",
-            "with a condition on a function or for all times is also applied in Lean to a crack, a",
-            "dwell or a wall that is written out, so such conditions can be met. The file",
-            "`links.md` lists what stands behind each equation. The check does not",
-            "establish that the model of @sec:model describes a crack in steel. The proofs printed",
-            "in the text are accounts for the reader. Appendix A names what is not in Lean. The",
-            f"computer algebra has {sources.steps} steps, and all hold.",
+            f"**Verification of the mathematics.** The {len(statements)} numbered statements of",
+            "this paper are checked by the Lean kernel. They compile without `sorry` and depend",
+            "only on the three standard axioms `propext`, `Classical.choice` and `Quot.sound`. The",
+            "check does not involve the AI model. It establishes that each Lean statement follows",
+            "from the Lean definitions. Each theorem with a condition on a function or for all",
+            "times is also applied in Lean to a crack, a dwell or a wall that is written out, so",
+            "that such conditions can be met. The file `links.md` lists what stands behind each",
+            "equation. The check does not establish that the model of @sec:model describes a crack",
+            "in steel. The proofs printed in the text are accounts for the reader. Appendix A",
+            f"names what is not in Lean. The computer algebra has {sources.steps} steps, and all",
+            "hold.",
         ),
         text(
-            "**Numerical results and data.** No number in the text, tables or figures is typed",
-            "by hand, except the published data, which are entered once in the code with their",
+            "**Numerical results and data.** No number in the text, tables or figures is typed by",
+            "hand, except the published data, which are entered once in the code with their",
             "sources, single values quoted from a cited source, the constants of @eq:limits and a",
-            "few rounded limits such as *within 1 %*. On every build the",
-            f"{sources.tests} unit tests of the numerical package are run. The internal reports",
-            "[@chevalier2014; @chevalier2018] are cited for their conclusions, in the words",
-            "of this paper. The solvers are those of SciPy [@virtanen2020].",
+            f"few rounded limits such as *within 1 %*. On every build the {sources.tests} unit",
+            "tests of the numerical package are run. The internal reports [@chevalier2014;",
+            "@chevalier2018] are cited for their conclusions, in the words of this paper. The",
+            "solvers are those of SciPy [@virtanen2020].",
         ),
         text(
-            "**How to repeat the verification.** Check out the repository of @tbl:versions and",
-            "follow the README of the folder `series`. Its commands rebuild the Lean proofs,",
+            "**Reproducibility.** The repository of @tbl:versions contains all sources, and the",
+            "README of its folder `series` gives the commands. They rebuild the Lean proofs,",
             "confirm that no statement is left unproved, redo the computer algebra, run the tests,",
             "and rerun the study and compare it with the stored results.",
         ),
@@ -55,6 +55,6 @@ def section(paper: Context) -> list:
         text(
             "**Responsibility.** The author takes full responsibility for the scientific validity",
             "of this work and for the accuracy of its citations once it has been reviewed. The",
-            "author has read this draft. No one else has reviewed it.",
+            "author has read an earlier version of this draft. No one else has reviewed it.",
         ),
     ]

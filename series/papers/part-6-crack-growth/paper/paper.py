@@ -1,4 +1,4 @@
-"""Typeset Part VI.
+"""Typeset the paper.
 
     python paper.py    # writes ../part-6-crack-growth.pdf and page images in pages/
 
