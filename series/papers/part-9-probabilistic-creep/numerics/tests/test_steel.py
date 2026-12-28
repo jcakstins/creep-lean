@@ -55,8 +55,52 @@ def test_one_strength_by_the_standard_library():
     found = steel.one_strength()
     assert found["ratio"] == pytest.approx(statistics.pstdev(life) / statistics.pstdev(rate))
     assert found["correlation"] == pytest.approx(statistics.correlation(life, rate))
+    # the slopes of the two regression lines are the ratio times and over the correlation
+    correlation = -statistics.correlation(life, rate)
+    slopes = [found["ratio"] * correlation, found["ratio"] / correlation]
+    assert found["slopes"] == pytest.approx(slopes)
     # one strength gives the ratio of the exponents: 7.55519 / 9.70335
     assert found["ratio of exponents"] == pytest.approx(0.77862, rel=1e-4)
+
+
+@pytest.mark.parametrize("quantity", ["life", "ductility"])
+def test_two_stresses_from_the_sums_of_squares(quantity: str):
+    """The square of the difference of two stresses, over its share of the variance, is the sum of
+    squares about the common mean less the sums about the two means."""
+    ratio = {"life": lambda bar: bar.life_ratio, "ductility": lambda bar: bar.ductility_ratio}
+    groups: dict[tuple[str, str], dict[float, list[float]]] = {}
+    for bar in steel.bars():
+        group = groups.setdefault((bar.cast, bar.condition), {})
+        group.setdefault(bar.stress, []).append(math.log(ratio[quantity](bar)))
+
+    def squares(values: list[float]) -> float:
+        return len(values) * statistics.pvariance(values)
+
+    within = [values for group in groups.values() for values in group.values()]
+    freedom = sum(len(values) - 1 for values in within)
+    between = [
+        squares([x for values in group.values() for x in values])
+        - sum(map(squares, group.values()))
+        for group in groups.values()
+        if len(group) == 2
+    ]
+    found = steel.two_stresses(quantity)
+    assert (found["pairs"], freedom) == (33, 11)
+    assert found["F"] == pytest.approx(
+        statistics.mean(between) / (sum(map(squares, within)) / freedom)
+    )
+    assert found["limit"] == pytest.approx(2.56, abs=0.02)  # tables of F: 33 and 11 degrees
+
+
+def test_a_long_test_by_hand():
+    found = next(row for row in steel.long_tests() if row["cast"] == "544")
+    # at 69 MPa: 2.0e-6 over the geometric mean of 1.7e-6 and 1.25e-6 % per hour
+    assert found["long"] == pytest.approx(2.0 / math.sqrt(1.7 * 1.25))
+    # the short tests of the two casts, at 207 and 241 MPa, over the mean law at each stress
+    step = (241 / 207) ** 9.70335
+    of_544 = statistics.geometric_mean([0.017, 0.19 / step, 0.022, 0.19 / step])
+    of_796 = statistics.geometric_mean([0.032, 0.045, 0.061, 0.044 / step, 0.35 / step])
+    assert found["short"] == pytest.approx(of_544 / of_796)
 
 
 @pytest.mark.parametrize("condition", ["received", "reannealed"])

@@ -2,7 +2,14 @@
 
 from __future__ import annotations
 
-from paperkit import Context, proof, sig, text
+from paperkit import Context, proof, text
+
+from facts import facts
+
+# the mean rank correlation of the average creep rate and the last recorded strain: Table 1 of
+# Zentuti et al. 2018
+REPORTED = 0.545
+STILL = 0.08
 
 
 def _limits(p: float) -> tuple[float, float]:
@@ -11,7 +18,8 @@ def _limits(p: float) -> tuple[float, float]:
 
 
 def section(paper: Context) -> list:
-    n = paper.numbered
+    n, casts = paper.numbered, facts(paper).results["casts"]
+    assert all(low <= REPORTED <= high for low, high in map(_limits, (0.01, STILL)))
     return [
         "## Unknown dependence of creep rate and ductility {#sec:dependence}",
         "### Sharp bound on the failure probability",
@@ -61,9 +69,13 @@ def section(paper: Context) -> list:
         ),
         "### Effect of a correlation",
         text(
-            "Casts that creep fast tend to have a high ductility. It is plausible that this",
-            "positive correlation reduces the failure probability, so that its omission would be",
-            "conservative. Whether this holds depends on what is known about the dependence.",
+            "Casts that creep fast tend to have a high ductility. The rank correlation of the",
+            f"two is {casts['rank correlation of speed and ductility']:.2f} for the",
+            f"{casts['number']} casts considered here, and a mean value of {REPORTED:.2f} was",
+            "reported for Type 316H steel [@zentuti2018]. It is plausible that this positive",
+            "correlation reduces the failure probability, and its omission is described as",
+            "conservative in a published case study [@chavoshi2021]. Whether this holds depends on",
+            "what is known about the dependence.",
         ),
         n.statement(
             "correlation",
@@ -83,9 +95,10 @@ def section(paper: Context) -> list:
             )
         ),
         text(
-            f"For $p^* = 0.01$ the interval extends from {sig(_limits(0.01)[0], 3)} to",
-            f"{sig(_limits(0.01)[1], 2)}, and for $p^* = 0.1$ to {sig(_limits(0.1)[1], 2)}. A",
-            "measured correlation coefficient, even if it is high, therefore does not exclude",
+            f"For $p^* = 0.01$ the interval extends from ${_limits(0.01)[0]:.2f}$ to",
+            f"{_limits(0.01)[1]:.2f}, and for $p^* = {STILL}$ to {_limits(STILL)[1]:.2f}. The",
+            "mean value reported for Type 316H steel lies in both intervals. A measured",
+            "correlation coefficient, even if it is high, therefore does not exclude",
             "the most adverse failure probability. The correlation describes the majority of the",
             "casts, whereas failure is governed by the few casts with the highest creep rates. A",
             "reduction can be claimed only if the form of the dependence is known or assumed, as",
@@ -106,8 +119,8 @@ def section(paper: Context) -> list:
         text(
             "The formula is the classical reliability index for two lognormal variables. Under",
             "this assumption the omission of a positive correlation is conservative for the",
-            "failure probability of a component whose median damage is below one. This is",
-            "consistent with the study of Zentuti et al. [@zentuti2018], in which a smaller",
-            "correlation was conservative in one example.",
+            "failure probability of a component whose median damage is below one. This agrees",
+            "with the example of Zentuti et al. [@zentuti2018], in which the correlation reduced",
+            "a failure probability below one half and did not affect the median damage.",
         ),
     ]

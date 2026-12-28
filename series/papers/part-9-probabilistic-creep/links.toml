@@ -1,2 +1,466 @@
 # What stands behind every result, equation, claim and formula. tools/links.py explains the entries
 # and checks them; `python3 tools/links.py 9 --missing` prints those that are still to be filled in.
+
+[[result]]
+id = "cast"
+what = "One analysis of the reference material gives the damage of every cast"
+algebra = [
+    "scatter.py: read at the time e t, the creep strain grows e times as fast",
+    "scatter.py: stress / E + creep strain = total strain holds at the time e t if it holds at every time",
+    "scatter.py: damage of the cast = D(e T) / y",
+    "scatter.py: life ratio k = y / e",
+]
+test = ["test_statements.py: test_cast", "test_component.py: test_scaling_of_one_analysis"]
+study = ["analysis of each bar"]
+
+[[result]]
+id = "slowing"
+what = "A damage rate that does not increase"
+algebra = [
+    "scatter.py: d/dt [D/t] = (D' - D/t) / t",
+    "scatter.py: damage of the bar",
+]
+test = ["test_statements.py: test_slowing"]
+
+[[result]]
+id = "between"
+what = "The damage ratio of two casts lies between the inverse ratios of life and ductility"
+algebra = [
+    "scatter.py: upper: b D(x) / y2 over D(x) / y = k / k2",
+    "scatter.py: lower: D(x) / y2 over D(x) / y = y / y2",
+]
+test = ["test_statements.py: test_between", "test_statements.py: test_between_in_bars"]
+
+[[result]]
+id = "weights"
+what = "The weights of life and ductility"
+algebra = [
+    "scatter.py: d ln(damage) / d ln k = -kappa",
+    "scatter.py: d ln(damage) / d ln y = -(1 - kappa)",
+    "scatter.py: kappa goes to 1 at the start",
+    "scatter.py: kappa goes to 1 in the steady state",
+]
+test = ["test_statements.py: test_weights"]
+
+[[result]]
+id = "variance"
+what = "The variance of the damage is at most the sum of the two variances"
+algebra = ["scatter.py: mean of (X - X')^2 = 2 variance"]
+test = ["test_statements.py: test_variance"]
+
+[[result]]
+id = "power"
+what = "The variance for damage that is a power of time"
+algebra = [
+    "scatter.py: ln(damage) = ln(c0 T^kappa) - kappa ln k - (1 - kappa) ln y",
+    "scatter.py: variance = kappa^2 V1 + (1 - kappa)^2 V2 + 2 kappa (1 - kappa) C",
+]
+test = ["test_statements.py: test_power", "test_steel.py: test_scatter_of_a_power_of_time"]
+
+[[result]]
+id = "strength"
+what = "One strength for each cast is the same as one curve of life against creep rate"
+algebra = ["scatter.py: life = B (rate / A)^(-m/n) for every S and stress"]
+test = ["test_statements.py: test_strength"]
+
+[[result]]
+id = "testscatter"
+what = "The scatter of creep tests for one strength"
+algebra = [
+    "scatter.py: ductility ratio = S^(m-n)",
+    "scatter.py: as a power of the creep rate ratio: 1 - m/n",
+]
+test = ["test_statements.py: test_testscatter"]
+
+[[result]]
+id = "worst"
+what = "The sensitivity of the damage to strength"
+algebra = ["scatter.py: d ln(damage) / d ln S = n (1 - m/n - kappa)"]
+test = ["test_statements.py: test_worst"]
+
+[[result]]
+id = "scatter"
+what = "The scatter of the damage in a component for one strength"
+algebra = [
+    "scatter.py: with one strength: slope n (1 - kappa) - m",
+    "scatter.py: it is zero at kappa = 1 - m/n",
+]
+test = ["test_statements.py: test_scatter", "test_statements.py: test_cancel"]
+
+[[result]]
+id = "heldbar"
+what = "The stress, the damage and the weight of life of a bar held at constant strain"
+algebra = [
+    "scatter.py: bracket 1 at the start: stress s0",
+    "scatter.py: the stress falls at the rate q s^n",
+    "scatter.py: the damage rate is s^m / B, p = 1 - m/(n - 1)",
+    "scatter.py: kappa = p (1 - 1/x) / (1 - x^-p)",
+    "scatter.py: p = 1/9: kappa goes to 1/9",
+    "scatter.py: slope n (1 - m/n - p) = m/(n - 1)",
+]
+test = ["test_statements.py: test_heldbar", "test_component.py: test_held_bar"]
+
+[[result]]
+id = "failure"
+what = "The failure probability from two limits of strength"
+algebra = [
+    "scatter.py: S^m = d at S = d^(1/m)",
+    "scatter.py: S^(m-n) = d at S = d^(-1/(n-m))",
+]
+test = ["test_statements.py: test_failure", "test_steel.py: test_failures_of_a_power_of_time"]
+
+[[result]]
+id = "next"
+what = "The rank of an untested cast"
+algebra = [
+    "casts.py: next cast above the highest: int u^m = 1/(m + 1)",
+    "casts.py: exactly i above: 1/(m + 1), for every i",
+    "casts.py: next cast above the score at place k: (k + 1)/(m + 1), for up to 7 casts",
+    "casts.py: a cast of p above the highest: p/(m + p)",
+]
+test = [
+    "test_statements.py: test_next",
+    "test_statements.py: test_next_is_attained",
+    "test_statements.py: test_several",
+]
+
+[[result]]
+id = "confidence"
+what = "The share of the population above the highest tested score"
+algebra = ["casts.py: confidence: the highest of p ranks is below 1 - e with (1 - e)^p"]
+test = ["test_statements.py: test_confidence"]
+
+[[result]]
+id = "norule"
+what = "No rule reaches a lower probability for every population"
+algebra = [
+    "casts.py: n levels: at least 1/(m + 1) - 1/n, and 1/(m + 1) in the limit, for up to 8 casts",
+]
+test = ["test_statements.py: test_norule"]
+
+[[result]]
+id = "untested"
+what = "The components of an untested cast, from the scatter factors of the tested ones"
+test = [
+    "test_statements.py: test_untested",
+    "test_steel.py: test_drawn_casts_have_the_asked_deviations_and_the_allowed_share",
+]
+study = ["drawn casts"]
+
+[[result]]
+id = "component"
+what = "The components of untested casts within a band of creep laws"
+test = ["test_statements.py: test_component", "test_statements.py: test_share"]
+
+[[result]]
+id = "unpaired"
+what = "Creep rate and ductility measured on different casts"
+test = ["test_statements.py: test_unpaired"]
+
+[[result]]
+id = "anylink"
+what = "The sharp limit of the failure probability for every dependence"
+algebra = [
+    "links.py: risk of the level x between 9/10 and 1: 1/10",
+    "links.py: independent: 1/200",
+]
+test = [
+    "test_statements.py: test_anylink",
+    "test_statements.py: test_worstlink",
+    "test_statements.py: test_oneanalysis",
+]
+
+[[result]]
+id = "correlation"
+what = "The rank correlations for which the limit is attained"
+algebra = [
+    "links.py: the shift by p: 1 - 6 p (1 - p)",
+    "links.py: with the ranks up to c turned round: less by 2 c^3",
+    "links.py: c^3 = (1 - 6 p (1 - p) - r) / 2 gives r",
+    "links.py: the lowest, c = 1 - p",
+    "links.py: correlation at the limit 1/10: 0.46",
+]
+test = ["test_statements.py: test_correlation"]
+
+[[result]]
+id = "normal"
+what = "Lognormal creep strain and ductility"
+algebra = [
+    "links.py: variance of the margin: alpha^2 + beta^2 - 2 rho alpha beta",
+    "links.py: correlation of ln(ductility) and ln(creep strain): rho",
+    "links.py: d/drho [L / scatter] = L alpha beta / scatter^3: the sign of L",
+]
+test = ["test_statements.py: test_normal"]
+
+[[equation]]
+id = "eq:ratios"
+what = "The life ratio and the ductility ratio of a cast"
+given = "definition: ratios of the cast to the reference material at one stress. That they are the same at every stress is an assumption of the model"
+algebra = ["scatter.py: life ratio k = y / e"]
+
+[[equation]]
+id = "eq:damage"
+what = "Creep damage by ductility exhaustion"
+given = "definition: damage is creep strain divided by ductility"
+lean = ["damage_of_cast"]
+
+[[equation]]
+id = "eq:weight"
+what = "The weight of life"
+given = "definition: the damage rate divided by the mean damage rate"
+lean = ["rateRatio"]
+
+[[equation]]
+id = "eq:factor"
+what = "The scatter factor of a cast"
+given = "definition: the larger of the inverse ratios of life and ductility"
+lean = ["scatterFactor"]
+
+[[equation]]
+id = "eq:rate"
+what = "The weights for the creep rate and the ductility"
+lean = ["weights_of_rate"]
+algebra = ["scatter.py: with the creep rate: d ln(damage) = kappa d ln v - d ln y"]
+
+[[equation]]
+id = "eq:least"
+what = "The weight of life with the least scatter"
+lean = ["least_scatter"]
+algebra = ["scatter.py: the least variance is at kappa = (V2 - C) / (V1 + V2 - 2 C)"]
+test = ["test_steel.py: test_least_scatter_against_a_search"]
+
+[[equation]]
+id = "eq:cancel"
+what = "The weight of life at which strength has no effect"
+lean = ["power_strength", "worst_strength"]
+algebra = ["scatter.py: it is zero at kappa = 1 - m/n"]
+
+[[equation]]
+id = "eq:gap"
+what = "The condition on the numbers g for all combinations of the band"
+given = "definition: the condition on a trial solution, derived in Part VII"
+lean = ["Component.Trial"]
+
+[[equation]]
+id = "eq:trial"
+what = "The bound of a trial solution"
+lean = ["Component.Trial.bound", "Component.Trial.damage_le"]
+
+[[equation]]
+id = "(partial ln D_(k, y)) / (partial a) = -(t D'(t)) / D(t) = -k"
+what = "The two derivatives of the logarithm of the damage"
+lean = ["weights"]
+algebra = [
+    "scatter.py: d ln(damage) / d ln k = -kappa",
+    "scatter.py: d ln(damage) / d ln y = -(1 - kappa)",
+]
+
+[[equation]]
+id = "kappa^2 V_k + (1 - kappa)^2 V_y + 2 kappa (1 - kappa) C = V_"
+what = "The variance as a square about its least value"
+lean = ["least_scatter"]
+algebra = [
+    "scatter.py: the least variance is at kappa = (V2 - C) / (V1 + V2 - 2 C)",
+    "scatter.py: the least variance is (V1 V2 - C^2) / (V1 + V2 - 2 C)",
+]
+
+[[equation]]
+id = "12 integral_0^1 u thin V(u) dif u - 3 = 1 - 6 p^* (1 - p^*) "
+what = "The rank correlation of the shift"
+lean = ["integral_partner", "rankCorrelation_worstLink"]
+algebra = [
+    "links.py: mean 1/2, variance 1/12",
+    "links.py: correlation = 12 E(u v) - 3",
+    "links.py: the shift by p: 1 - 6 p (1 - p)",
+]
+
+[[claim]]
+what = "At the same stress a cast creeps at y / k times the rate of the reference material"
+lean = ["damage_of_cast"]
+algebra = ["scatter.py: so e = y / k"]
+
+[[claim]]
+what = "With the ductility v0 L0 the damage is the life fraction"
+algebra = ["scatter.py: creep rate over ductility = 1 / life"]
+
+[[claim]]
+what = "The mean damage rate does not increase where the weight of life is at most 1, and only there"
+lean = ["rateRatio_le_one_iff"]
+algebra = ["scatter.py: d/dt [D/t] = (D' - D/t) / t"]
+
+[[claim]]
+what = "A stress that relaxes completely leaves the same creep strain in every cast, and damage that is constant scatters as the inverse of the ductility"
+lean = ["between"]
+algebra = [
+    "scatter.py: stress / E + creep strain = total strain holds at the time e t if it holds at every time",
+]
+
+[[claim]]
+what = "The damage of a cast is at most the scatter factor times that of the reference material"
+lean = ["castDamage_le_scatterFactor"]
+
+[[claim]]
+what = "If life and ductility are negatively correlated, the weight of least scatter lies between 0 and 1, and the variance there is lower than that of the life and of the ductility"
+lean = ["least_scatter"]
+algebra = [
+    "scatter.py: V1 less the least variance is (V1 - C)^2 / (V1 + V2 - 2 C), and so for V2",
+]
+
+[[claim]]
+what = "The bar held at constant strain is less sensitive to strength than the creep test by the factor n - 1"
+lean = ["held_bar"]
+algebra = ["scatter.py: slope n (1 - m/n - p) = m/(n - 1)"]
+
+[[claim]]
+what = "59 casts support a share of 5 % with 95 % confidence, and 58 do not"
+lean = ["Example.fiftynine_casts"]
+algebra = ["casts.py: 59 casts: 0.95^59 < 0.05 <= 0.95^58"]
+
+[[claim]]
+what = "19 casts support no probability below 5 % without an assumption on the population"
+lean = ["Example.nineteen_casts_at_best"]
+
+[[claim]]
+what = "No failure at the creep rate that 2 % exceed and the ductility that 2 % fall below: at most 4 % for every dependence"
+lean = ["failure_le"]
+
+[[claim]]
+what = "The bound for a sum of two random variables with unknown dependence, and its attainment by a shift of the ranks"
+given = "known: Makarov, Rüschendorf and Frank, Nelsen and Schweizer [@makarov1982; @rueschendorf1982; @frank1987]"
+
+[[claim]]
+what = "Reversal among the ranks below c reduces the correlation by 2 c^3, down to 2 p^3 - 1"
+lean = ["integral_partner", "worst_link_with_correlation"]
+algebra = [
+    "links.py: with the ranks up to c turned round: less by 2 c^3",
+    "links.py: the lowest, c = 1 - p",
+]
+
+[[code]]
+id = "component.PointDamage.cast"
+what = "The damage of a cast from the curve of the reference material"
+test = ["test_component.py: test_scaling_of_one_analysis"]
+
+[[code]]
+id = "component.PointDamage.weight_of_life"
+what = "The weight of life at a time"
+test = ["test_component.py: test_weights_of_a_power_of_time", "test_component.py: test_held_bar"]
+
+[[code]]
+id = "component.PointDamage.at"
+what = "The damage of the reference material between two stored times"
+test = [
+    "test_component.py: test_weights_of_a_power_of_time",
+    "test_component.py: test_a_time_after_the_analysis_is_refused",
+]
+
+[[code]]
+id = "component.damage_history"
+what = "The damage from a history of the stress"
+test = [
+    "test_component.py: test_damage_history_by_hand",
+    "test_component.py: test_damage_at_a_hole_in_calculix",
+]
+
+[[code]]
+id = "cases.plate"
+what = "The plate with a hole"
+test = [
+    "test_component.py: test_damage_at_a_hole_in_calculix",
+    "test_component.py: test_the_plate_carries_its_load_and_its_mesh_converges",
+]
+
+[[code]]
+id = "cases.held_bar"
+what = "The bar held at constant strain"
+test = ["test_component.py: test_held_bar"]
+
+[[code]]
+id = "population.scatter"
+what = "The scatter of the damage of a group of casts, and the two formulas for it"
+test = ["test_steel.py: test_scatter_of_a_power_of_time"]
+
+[[code]]
+id = "population.least_scatter"
+what = "The weight of life with the least scatter"
+test = ["test_steel.py: test_least_scatter_against_a_search"]
+
+[[code]]
+id = "population.drawn"
+what = "Casts drawn from a lognormal distribution"
+test = ["test_steel.py: test_drawn_casts_have_the_asked_deviations_and_the_allowed_share"]
+
+[[code]]
+id = "population.share_above"
+what = "The share of groups in which the untested cast exceeds the limit"
+test = ["test_steel.py: test_drawn_casts_have_the_asked_deviations_and_the_allowed_share"]
+
+[[code]]
+id = "population.failures"
+what = "The share of failures and the bound from the two limits of strength"
+test = ["test_steel.py: test_failures_of_a_power_of_time"]
+
+[[code]]
+id = "population.share_that_fails"
+what = "The share of failures for the measured pairs, for independence and for the least favourable dependence"
+test = ["test_steel.py: test_links_by_hand"]
+
+[[code]]
+id = "steel.mean_life"
+what = "The mean life of Type 304 steel at 593 °C"
+test = ["test_steel.py: test_mean_laws_by_hand"]
+
+[[code]]
+id = "steel.mean_rate"
+what = "The mean minimum creep rate of Type 304 steel at 593 °C"
+test = ["test_steel.py: test_mean_laws_by_hand"]
+
+[[code]]
+id = "steel.Bar.life_ratio"
+what = "The life ratio of one test"
+test = ["test_steel.py: test_the_ratios_of_a_bar_by_hand"]
+
+[[code]]
+id = "steel.Bar.ductility_ratio"
+what = "The ductility ratio of one test"
+test = ["test_steel.py: test_the_ratios_of_a_bar_by_hand"]
+
+[[code]]
+id = "steel.Bar.scatter_factor"
+what = "The scatter factor of one test"
+test = ["test_steel.py: test_the_ratios_of_a_bar_by_hand"]
+
+[[code]]
+id = "steel.repeats"
+what = "The scatter of repeated tests"
+test = ["test_steel.py: test_repeated_tests_from_all_pairs"]
+
+[[code]]
+id = "steel.one_strength"
+what = "The comparison with a single strength (T1)"
+test = ["test_steel.py: test_one_strength_by_the_standard_library"]
+
+[[code]]
+id = "steel.two_stresses"
+what = "The ratios of a cast at two stresses (T2)"
+test = ["test_steel.py: test_two_stresses_from_the_sums_of_squares"]
+
+[[code]]
+id = "steel.long_tests"
+what = "The creep rate ratios in the long tests (T6)"
+test = ["test_steel.py: test_a_long_test_by_hand"]
+
+[[code]]
+id = "steel.untested_cast"
+what = "Each cast in turn as the untested one (T3)"
+test = ["test_steel.py: test_untested_casts_from_their_places"]
+
+[[code]]
+id = "steel.tubes"
+what = "The scatter factors of the pressurised tubes (T4)"
+test = ["test_steel.py: test_the_life_of_a_tube_by_hand"]
+
+[[code]]
+id = "steel.holds"
+what = "The creep damage of strain cycles with a hold (T5)"
+test = ["test_steel.py: test_the_damage_of_a_hold_by_hand"]

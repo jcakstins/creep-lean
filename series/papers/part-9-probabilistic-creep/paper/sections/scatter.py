@@ -31,13 +31,14 @@ def section(paper: Context) -> list:
             )
         ),
         text(
-            "The two limits correspond to the two classical types of loading. Under a primary load",
-            "that maintains the stress, damage scatters as the inverse of the rupture life. Under",
-            "a strain-controlled load whose stress relaxes completely, a fixed creep strain",
-            "accumulates in every cast, and damage scatters as the inverse of the ductility. Every",
-            "other component lies between the two. If one of the casts is the reference material",
-            "itself, the damage of a cast is at most $f$ times that of the reference material,",
-            "where",
+            "The two limits correspond to the two classical types of loading. Under a primary",
+            "load that maintains the stress, damage scatters as the inverse of the rupture life.",
+            "Under a strain-controlled load whose stress relaxes completely, every cast",
+            "accumulates the same creep strain, and if the ductility of a cast does not depend",
+            "on the stress, its damage scatters as the inverse of that ductility. Under the",
+            "conditions of the theorem every other component lies between the two. If one of the",
+            "casts is the reference material itself, the damage of a cast is at most $f$ times",
+            "that of the reference material, where",
         ),
         tb.equation("f = max(1/k, 1/y)", label="eq:factor"),
         text(
@@ -59,10 +60,18 @@ def section(paper: Context) -> list:
             )
         ),
         text(
-            "The weight of life $kappa$ is therefore a property of the component, its load and the",
-            "time, and is obtained from the reference solution. It states which property of the",
-            "cast matters: the life with the weight $kappa$ and the ductility with the weight $1 -",
-            "kappa$.",
+            "The weight of life $kappa$ is therefore a property of the component, its load and",
+            "the time, and is obtained from the reference solution. It states which property of",
+            "the cast matters: the life with the weight $kappa$ and the ductility with the",
+            "weight $1 - kappa$. If the cast is described by its creep rate ratio $v \\/ v_0 = y",
+            "\\/ k$ and its ductility ratio instead, the same relation is",
+        ),
+        tb.equation("dif ln D_(k, y) (T) = kappa dif ln v / v_0 - dif ln y .", label="eq:rate"),
+        text(
+            "Where the stress relaxes, $kappa < 1$ and the damage is more sensitive to the",
+            "ductility than to the creep rate. The probabilistic assessment of an AGR tubeplate by",
+            "Zentuti et al. [@zentuti2020] is in qualitative agreement: of 13 random inputs the",
+            "ductility had the largest influence on the damage, followed by the creep rate.",
         ),
         "### Variance of the damage",
         n.statement(

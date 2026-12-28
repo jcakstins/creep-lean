@@ -46,7 +46,7 @@ def scatter(f: Facts) -> Figure:
         (CONSTANT, 6, 0.42),
         (TUBE, 1.3, 0.50),
         (PLATE, 1.3, 1.9),
-        (HELD, 9e4, 0.6),
+        (HELD, 9e4, 0.45),
     ):
         case = f.component(name)
         value = np.interp(np.log(at), np.log(case["hours"]), np.log(case["history"]))
@@ -77,9 +77,9 @@ def scatter(f: Facts) -> Figure:
         spread.plot(row["weight of life"], row["deviation"], "o", color=color, markersize=7, **RING)
     for name, dx, dy, side in (
         (CONSTANT, -0.03, 0.0, "right"),
-        (TUBE, -0.01, -0.085, "right"),
+        (TUBE, -0.02, 0.08, "right"),
         (PLATE, 0.035, -0.03, "left"),
-        (HELD, 0.0, 0.08, "center"),
+        (HELD, 0.0, -0.09, "center"),
     ):
         row = f.scatter(name)
         write(spread, row["weight of life"] + dx, row["deviation"] + dy, SHORT[name], ha=side)

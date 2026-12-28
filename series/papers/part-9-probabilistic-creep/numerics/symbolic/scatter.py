@@ -52,6 +52,7 @@ step("damage of the cast = D(e T) / y", is_zero(cast - D.subs(T, e * T) / y))
 v, w = sp.symbols("v w", positive=True)
 step("life ratio k = y / e", is_zero((y * w / (e * v)) / (w / v) - y / e))
 step("so e = y / k", is_zero(sp.solve(sp.Eq(k, y / e), e)[0] - y / k))
+step("creep rate over ductility = 1 / life", is_zero(v / w - 1 / (w / v)))
 
 # 4. The two limits. If the mean damage rate D(t)/t does not rise, D(b x) <= b D(x) for b >= 1; if
 #    the damage does not fall, D(x) <= D(b x). For two casts b = (y2/k2) / (y/k).
@@ -75,6 +76,12 @@ slope = sp.Subs(sp.diff(G(clock), clock), clock, place)
 kappa = place * slope / G(place)
 step("d ln(damage) / d ln k = -kappa", is_zero((sp.diff(log_damage, a) + kappa).doit()))
 step("d ln(damage) / d ln y = -(1 - kappa)", is_zero((sp.diff(log_damage, c) + 1 - kappa).doit()))
+faster, tougher, weight = sp.symbols("dlnv dlny kappa", real=True)
+longer = tougher - faster  # the ductility ratio is the life ratio times the creep rate ratio
+step(
+    "with the creep rate: d ln(damage) = kappa d ln v - d ln y",
+    is_zero(-weight * longer - (1 - weight) * tougher - (weight * faster - tougher)),
+)
 
 # 7. The variance as half the mean square of the difference of two draws, for three outcomes.
 p1, p2, X1, X2, X3 = sp.symbols("p1 p2 X1 X2 X3", real=True)
@@ -150,6 +157,15 @@ least = (V2 - C) / (V1 + V2 - 2 * C)
 step(
     "the least variance is at kappa = (V2 - C) / (V1 + V2 - 2 C)",
     is_zero(quadratic - quadratic.subs(K, least) - (V1 + V2 - 2 * C) * (K - least) ** 2),
+)
+lowest = (V1 * V2 - C**2) / (V1 + V2 - 2 * C)
+step(
+    "the least variance is (V1 V2 - C^2) / (V1 + V2 - 2 C)",
+    is_zero(quadratic.subs(K, least) - lowest),
+)
+step(
+    "V1 less the least variance is (V1 - C)^2 / (V1 + V2 - 2 C), and so for V2",
+    all(is_zero(V - lowest - (V - C) ** 2 / (V1 + V2 - 2 * C)) for V in (V1, V2)),
 )
 
 # 12. The example of two bars: the damage rate (1 + exp(-2t/3)) / 20 of the first bar.

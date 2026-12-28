@@ -116,10 +116,10 @@ def section(paper: Context) -> list:
             )
         ),
         text(
-            "The scatter of the damage in a component is therefore at most that of the life or of",
-            "the ductility in the creep test, whichever is larger. It vanishes, although the casts",
-            "differ, if the damage grows as the power $kappa_0$ of time. The following case comes",
-            "close to this condition.",
+            "If the mean damage rate does not increase, the scatter of the damage in a component",
+            "is therefore at most that of the life or of the ductility in the creep test,",
+            "whichever is larger. It vanishes, although the casts differ, if the damage grows as",
+            "the power $kappa_0$ of time. The following case comes close to this condition.",
         ),
         n.statement(
             "heldbar",

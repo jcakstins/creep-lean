@@ -18,9 +18,9 @@ def _damage(time: np.ndarray | float) -> np.ndarray:
 def model() -> Figure:
     fig, (test, part) = figure(0.46, (1.0, 1.0))
     plot_axes(test, "time", "creep strain", "(a) Creep test")
-    for life, ductility, color, name, end in (
-        (1.0, 1.0, BLUE, "reference", r"$L_0,\ \delta_0$"),
-        (LIFE, DUCTILITY, AMBER, "cast", r"$k L_0,\ y \delta_0$"),
+    for life, ductility, color, end, side in (
+        (1.0, 1.0, BLUE, r"$L_0,\ \delta_0$", "left"),
+        (LIFE, DUCTILITY, AMBER, r"$k L_0,\ y \delta_0$", "right"),
     ):
         line(test, (0, 0), (life, ductility), width=1.6, color=color)
         line(
@@ -33,10 +33,10 @@ def model() -> Figure:
             color=GREY,
         )
         test.plot(life, ductility, "o", color=color, markersize=5, clip_on=False)
-        write(test, life + 0.03, ductility + 0.05, end, ha="left")
-        write(test, life * 0.56 + 0.04, ductility * 0.5, name, ha="left")
-    write(test, 0.17, 0.53, r"$\frac{y}{k} v_0$")
-    write(test, 0.80, 0.70, r"$v_0$")
+        shift = 0.03 if side == "left" else -0.03
+        write(test, life + shift, ductility + 0.06, end, ha=side)
+    write(test, 0.29, 0.50, r"cast, $\frac{y}{k} v_0$", ha="right")
+    write(test, 0.60, 0.50, r"reference, $v_0$", ha="left")
     test.set_xlim(0, 1.32)
     test.set_ylim(0, 1.2)
 

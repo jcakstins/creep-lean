@@ -801,6 +801,10 @@
       "deviation of ductility": 0.4509818888432527,
       "ratio": 0.7790767390285553,
       "ratio of exponents": 0.7786166633173078,
+      "slopes": [
+        0.7491900698500535,
+        0.8101556463726861
+      ],
       "correlation": -0.9616383500093094,
       "mean strength": 0.09407829682849805,
       "deviation of strength": 0.14112962209846674,

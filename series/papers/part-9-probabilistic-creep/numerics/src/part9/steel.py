@@ -135,9 +135,12 @@ def cast_factors() -> tuple[np.ndarray, np.ndarray]:
 
 def one_strength() -> dict:
     """V1: the scatter of the life over that of the creep rate between the casts, and the ratio of
-    the exponents. The deviations are those of the tested casts, taken as the population."""
+    the exponents. The deviations are those of the tested casts, taken as the population. The slopes
+    are those of the life over the creep rate by least squares, with all errors in the life and with
+    all errors in the creep rate."""
     life, rate = np.log(cast_factors())
     strength = {"life": life / LIFE_EXPONENT, "rate": -rate / RATE_EXPONENT}
+    slopes = [-stats.linregress(rate, life).slope, -1 / stats.linregress(life, rate).slope]
     return {
         "casts": len(life),
         "deviation of life": float(np.std(life)),
@@ -145,6 +148,7 @@ def one_strength() -> dict:
         "deviation of ductility": float(np.std(life + rate)),
         "ratio": float(np.std(life) / np.std(rate)),
         "ratio of exponents": LIFE_EXPONENT / RATE_EXPONENT,
+        "slopes": [float(slope) for slope in slopes],
         "correlation": float(np.corrcoef(life, rate)[0, 1]),
         "mean strength": float(np.mean(strength["life"])),
         "deviation of strength": float(np.std(strength["life"])),

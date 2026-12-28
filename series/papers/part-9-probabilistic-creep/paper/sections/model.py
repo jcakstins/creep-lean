@@ -91,7 +91,7 @@ def section(paper: Context) -> list:
                 "the reference material and for a cast with the life ratio $k$ and the ductility "
                 "ratio $y$, at the minimum creep rates. (b) Damage $D(t)$ at a position of a "
                 "component made of the reference material. The damage of the cast at time $T$ is "
-                "read at the time $y T \\/ k$ and divided by $y$. The *weight of life* $kappa$ is "
+                "read at the time $y T \\/ k$ and divided by $y$. The weight of life $kappa$ is "
                 "the slope of the curve divided by the slope of the chord from the origin. "
                 "Schematic."
             ),
@@ -105,11 +105,10 @@ def section(paper: Context) -> list:
         tb.equation("kappa(t) = (t thin D'(t)) / (D(t)) .", label="eq:weight"),
         text(
             "It is the exponent of the power of time that is tangent to $D$ in logarithmic",
-            "coordinates. For a constant stress $kappa = 1$. For a stress that relaxes to zero the",
-            "damage approaches a constant and $kappa$ tends to zero. Most results require that",
-            "the mean damage rate $D(t) \\/ t$ does not increase with time, which is equivalent to",
-            "$kappa <= 1$ if $D$ is positive and differentiable. The following condition is",
-            "sufficient.",
+            "coordinates. For a constant stress $kappa = 1$, and once the damage has ceased to",
+            "increase $kappa = 0$. Most results require that the mean damage rate $D(t) \\/ t$",
+            "does not increase with time, which is equivalent to $kappa <= 1$ if $D$ is positive",
+            "and differentiable. The following condition is sufficient.",
         ),
         n.statement(
             "slowing",

@@ -34,6 +34,13 @@ def section(paper: Context) -> list:
             "model.",
         ),
         text(
+            "*Creep rate and rupture life.* The two must not be treated as independent. For the",
+            f"{f.one['casts']} casts of Type 304 steel the correlation of their logarithms at",
+            f"equal stress is ${f.one['correlation']:.2f}$. It was neglected in",
+            "[@nicolas2021margin] for lack of paired data. The single-strength model provides it",
+            "in the form of one random variable for each cast.",
+        ),
+        text(
             "*Correlations.* A correlation coefficient between creep rate and ductility does not",
             f"in itself justify a reduced failure probability ({n.name('correlation')}). The",
             "paired values of each cast do. They should be reported by test programmes and be",

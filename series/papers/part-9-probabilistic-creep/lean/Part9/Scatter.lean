@@ -229,6 +229,43 @@ theorem weights {D : ℝ → ℝ} {T k y : ℝ} (hT : 0 < T) (hk : 0 < k) (hy : 
     refine ⟨div_nonneg (mul_nonneg hx0.le h1) h0.le, (div_le_one h0).2 ?_⟩
     linarith
 
+/-- The weight of life is at most 1 exactly where the mean damage rate does not rise. -/
+theorem rateRatio_le_one_iff {D : ℝ → ℝ} {x : ℝ} (hx : 0 < x) (hD : DifferentiableAt ℝ D x)
+    (h0 : 0 < D x) : rateRatio D x ≤ 1 ↔ deriv (fun t => D t / t) x ≤ 0 := by
+  have h1 := (hD.hasDerivAt.div (hasDerivAt_id' x) hx.ne').deriv
+  rw [show (fun t => D t / t) = D / fun t => t from rfl, h1, rateRatio, div_le_one h0,
+    div_le_iff₀ (by positivity : (0 : ℝ) < x ^ 2)]
+  constructor <;> intro h <;> linarith
+
+/-- **The weights for the creep rate and the ductility.** The logarithm of the damage changes by `κ`
+times the change of the logarithm of the creep rate ratio, less the change of the logarithm of the
+ductility ratio. The cast has the ductility ratio `y`, creeps `e` times as fast, and so has the
+life ratio `y / e`. -/
+theorem weights_of_rate {D : ℝ → ℝ} {T e y : ℝ} (hT : 0 < T) (he : 0 < e) (hy : 0 < y)
+    (hD : DifferentiableAt ℝ D (e * T)) (h0 : 0 < D (e * T)) :
+    HasFDerivAt (fun p : ℝ × ℝ => Real.log
+        (castDamage D T (Real.exp p.2 / Real.exp p.1) (Real.exp p.2)))
+      (rateRatio D (e * T) • ContinuousLinearMap.fst ℝ ℝ ℝ - ContinuousLinearMap.snd ℝ ℝ ℝ)
+      (Real.log e, Real.log y) := by
+  have h1 : y / (y / e) = e := by field_simp
+  have h2 := (weights hT (div_pos hy he) hy (by rwa [h1]) (by rwa [h1])).1
+  rw [h1] at h2
+  have h3 : HasFDerivAt (fun p : ℝ × ℝ => (p.2 - p.1, p.2))
+      ((ContinuousLinearMap.snd ℝ ℝ ℝ - ContinuousLinearMap.fst ℝ ℝ ℝ).prod
+        (ContinuousLinearMap.snd ℝ ℝ ℝ)) (Real.log e, Real.log y) :=
+    (hasFDerivAt_snd.sub hasFDerivAt_fst).prodMk hasFDerivAt_snd
+  have h4 : (Real.log (y / e), Real.log y) =
+      (fun p : ℝ × ℝ => (p.2 - p.1, p.2)) (Real.log e, Real.log y) := by
+    simp [Real.log_div hy.ne' he.ne']
+  rw [h4] at h2
+  have h5 := h2.comp (Real.log e, Real.log y) h3
+  simp only [Function.comp_def, Real.exp_sub] at h5
+  refine h5.congr_fderiv ?_
+  ext
+  · simp
+  · simp
+    ring
+
 /-! ## The variance -/
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
@@ -386,5 +423,24 @@ theorem power_variance [IsProbabilityMeasure μ] {c κ T : ℝ} (hc : 0 < c) (hT
   rw [variance_const_add h3, variance_fun_add h1 h2,
     variance_const_mul, variance_const_mul, covariance_const_mul_left, covariance_const_mul_right]
   ring
+
+/-- **The least scatter.** `V` and `W` are the variances of the logarithms of the life ratio and the
+ductility ratio, and `C` is their covariance. The variance of `power_variance` is lowest at the
+weight `(W - C) / (V + W - 2 C)`. If life and ductility are negatively correlated, this weight lies
+between 0 and 1, and the variance there is lower than each of the two. -/
+theorem least_scatter {V W C : ℝ} (h : 0 < V + W - 2 * C) :
+    (∀ κ, κ ^ 2 * V + (1 - κ) ^ 2 * W + 2 * κ * (1 - κ) * C = (V * W - C ^ 2) / (V + W - 2 * C) +
+      (V + W - 2 * C) * (κ - (W - C) / (V + W - 2 * C)) ^ 2) ∧
+    (0 < V → 0 < W → C < 0 → (W - C) / (V + W - 2 * C) ∈ Ioo 0 1 ∧
+      (V * W - C ^ 2) / (V + W - 2 * C) < min V W) := by
+  refine ⟨fun κ => ?_, fun hV hW hC => ⟨⟨div_pos (by linarith) h, ?_⟩, lt_min ?_ ?_⟩⟩
+  · field_simp
+    ring
+  · rw [div_lt_one h]
+    linarith
+  · rw [div_lt_iff₀ h]
+    nlinarith [sq_pos_of_pos (by linarith : 0 < V - C)]
+  · rw [div_lt_iff₀ h]
+    nlinarith [sq_pos_of_pos (by linarith : 0 < W - C)]
 
 end Part9
