@@ -6,7 +6,7 @@ import tabard as tb
 from paperkit import Context, bullets, sig, text
 
 import figures
-from facts import FORMED, facts, thousands, whole
+from facts import FORMED, facts, redistribution_time, thousands, whole
 from part7.carburised import BULK_YIELD
 from part8.tube import model
 
@@ -14,6 +14,7 @@ from part8.tube import model
 def section(paper: Context) -> list:
     n = paper.numbered
     f = facts(paper)
+    unit = redistribution_time(f.tube_flank_stress)
     before, under = f.tube_course(0.0), f.tube_course(FORMED)
     slowest, quickest = f.tube_course(100000.0), f.tube_course(2000.0)
     alone = f.tube["properties"]
@@ -29,7 +30,7 @@ def section(paper: Context) -> list:
             "with the dimensions given in [@cakstins2020]. The tube has an outside diameter of",
             "50.8 mm and a wall thickness of 5.38 mm, and the branch an outside diameter of 38.1",
             "mm and a wall thickness of 4.06 mm. The outer surface is exposed to the carburising",
-            "gas and carries the layer of 0.25 mm. The internal pressure is 12.9 MPa, and the",
+            "gas and carries the layer of 0.25 mm. The internal pressure $p$ is 12.9 MPa, and the",
             "end faces carry the axial load of closed ends. By symmetry one quarter is modelled,",
             f"with {thousands(len(model().solid.cells))} ten-node tetrahedra. The quantity of",
             "interest is the mean creep damage of the layer within 4 mm of the most highly",
@@ -62,14 +63,25 @@ def section(paper: Context) -> list:
             figures.tube(f),
             caption=(
                 "Response of the layer at the flank of the boiler tube of @fig:section under a "
-                "constant internal pressure of 12.9 MPa at 550 °C. (a) Mean von Mises stress. (b) "
-                "Mean creep damage. Blue: layer formed under load in 2 000 hours (solid), 20 000 "
+                "constant internal pressure of 12.9 MPa at 550 °C, against the time $t$ divided by "
+                f'the redistribution time $t_"red" =$ {thousands(float(sig(unit, 2)))} hours. The '
+                "curves end at 250 000 hours. (a) Mean von Mises stress $sigma$ divided by the "
+                f"stress $sigma_f = {whole(f.tube_flank_stress)}$ MPa of the uncarburised layer "
+                "after pressurisation. (b) Mean creep damage. Blue: layer formed "
+                "under load in 2 000 hours (solid), 20 000 "
                 "hours (dashed) and 100 000 hours (dotted). Amber: pre-carburised layer. Green: "
                 "total form."
             ),
             label="fig:tube",
         ),
         "### Results",
+        text(
+            "As the reference stress for @fig:tube the mean von Mises stress $sigma_f =",
+            f"{whole(f.tube_flank_stress)}$ MPa at the flank after pressurisation is used, before",
+            "the layer forms. The redistribution time of @eq:redistribution with $P = sigma_f$ is",
+            f"{thousands(float(sig(unit, 2)))} hours, so that 250 000 hours are",
+            f"{sig(f.tube_flank_creep, 2)} redistribution times.",
+        ),
         bullets(
             "**Sequence of loading and carburisation.** The final damage of the pre-carburised "
             f"layer is {sig(before['damage'], 2)}, and that of the layer formed in "

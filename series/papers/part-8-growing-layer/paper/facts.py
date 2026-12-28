@@ -38,6 +38,11 @@ def percent(share: float) -> str:
     return sig(100 * share, 1) if 100 * share < 0.95 else f"{100 * share:.0f}"
 
 
+def redistribution_time(stress: float) -> float:
+    """The hours in which the metal without a layer creeps by its elastic strain at this stress."""
+    return stress / (BULK_MODULUS * homogeneous_rate(stress))
+
+
 @dataclass(frozen=True)
 class Facts:
     results: dict
@@ -111,8 +116,7 @@ class Facts:
     def tube_flank_creep(self) -> float:
         """The creep strain of plain metal under this stress for the whole life, over its elastic
         strain."""
-        stress = self.tube_flank_stress
-        return homogeneous_rate(stress) * LIFE * BULK_MODULUS / stress
+        return LIFE / redistribution_time(self.tube_flank_stress)
 
     @cached_property
     def swelling(self) -> float:

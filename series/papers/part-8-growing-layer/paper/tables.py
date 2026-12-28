@@ -18,6 +18,94 @@ def _table(rows: list[tuple], names: tuple[str, ...], caption: str, label: str):
     )
 
 
+def symbols(n):
+    rows = [
+        ("$sigma$, $epsilon$", "Stress, total strain"),
+        (
+            "$c$, $p$, $m$",
+            "Inelastic strain, plastic strain and strain that arises without stress; in "
+            "@fig:section $p$ is the internal pressure",
+        ),
+        ("$S$, $E$, $E'$", "Compliance, elastic modulus and modulus after its growth"),
+        ("$X$, $H$", "Back stress and hardening modulus, @eq:back"),
+        (
+            "$f$, $f_B$, $f_0$",
+            "Formation strain, @eq:formation; with a subscript the creep law of the bulk or of the "
+            "core",
+        ),
+        ("$t$, $T$", "Time, end of the period considered"),
+        ("$sigma : epsilon$", "Double contraction, the sum of the products of the components"),
+        ("$Omega$, $V$, $Q$", "Body, volume and load, @eq:weak"),
+        (
+            "$u$, $v$, $epsilon(v)$",
+            "Displacement, admissible displacement or difference of two displacements, strain of "
+            "$v$",
+        ),
+        ("$hat(sigma)$, $hat(u)$, $hat(r)$", "A hat denotes the second or the trial solution"),
+        (
+            "$r$, $a$, $d$",
+            "Inelastic strain rate, plastic strain rate, difference of the inelastic strain rates "
+            "of two solutions; in @fig:problem $d(t)$ is the depth of the layer",
+        ),
+        (
+            "$x$, $y$",
+            "Relative time and relative stress of the layer, @eq:thin; in @sec:bounds $x$ is the "
+            "difference of two stresses and $y$ a creep rate, in @fig:forms $x$ is a strain",
+        ),
+        (
+            "$P$, $k$",
+            "Mean stress of the section; in @sec:bounds a fixed load and its factor",
+        ),
+        (
+            "$cal(W)_t$, $cal(H)_0$",
+            f"Energy of a stress field, @eq:energy, and of the back stress, {n.name('damage')}",
+        ),
+        (
+            "$macron(c)$, $delta$, $w$, $D_w$",
+            "Equivalent creep strain, creep ductility, weight and mean creep damage, @eq:damage",
+        ),
+        (
+            "$cal(M)$, $Gamma_k$, $z$",
+            f"Scatter band, gap, @eq:gap, and contribution of the plastic flow, {n.name('damage')}",
+        ),
+        (
+            "$R_min$, $R_max$, $delta_min$",
+            "Limits of the yield stress, lower limit of the ductility",
+        ),
+        ("$sigma_0$, $epsilon_0$", "Stress and strain immediately after load application"),
+        ("$phi$, $phi_j$", "Area fraction of the layer and of fibre $j$"),
+        (
+            "$sigma_L$, $E_L$, $r_L$, $c_L$",
+            "Stress, modulus, inelastic strain rate and inelastic strain of the layer; with the "
+            f"subscript $B$ those of the bulk; a prime denotes the second section of "
+            f"{n.name('before')}",
+        ),
+        ("$K$", "Compliance of the layer and the bulk in combination, @eq:layer-stress"),
+        (
+            "$s$",
+            f"Upper limit of the stress of the layer, {n.name('stress')}; in @eq:gap a stress of "
+            "the band",
+        ),
+        (
+            '$c_"plain"$, $c_"face"$',
+            "Creep strain of the uncarburised section, @eq:thin, and of the surface fibre, "
+            "@sec:inwards",
+        ),
+        (
+            "$A$, $n$, $s_c$",
+            "Coefficient and exponent of the creep law $A sigma^n$ of the bulk, factor by which "
+            "the creep rate of the layer is lower",
+        ),
+        (
+            '$t_"red"$, $sigma_f$',
+            "Redistribution time, @eq:redistribution, and stress at the flank of the tube after "
+            "pressurisation, @sec:tube",
+        ),
+        ('$sigma_"res"$', "Residual stress of the layer after unloading, @eq:left"),
+    ]
+    return _table(rows, ("Symbol", "Meaning"), "Nomenclature.", "tbl:symbols")
+
+
 def properties():
     rows = [
         (

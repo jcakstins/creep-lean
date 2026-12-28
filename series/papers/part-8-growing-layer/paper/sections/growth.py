@@ -6,6 +6,7 @@ import tabard as tb
 from paperkit import Context, proof, text
 
 import schematic
+import tables
 
 
 def section(paper: Context) -> list:
@@ -15,6 +16,11 @@ def section(paper: Context) -> list:
     kept = cube["with the formation strain"][1]
     return [
         "## Constitutive formulation {#sec:growth}",
+        text(
+            "@tbl:symbols lists the symbols. Those used within a single result or proof are",
+            "defined there.",
+        ),
+        tables.symbols(n),
         "### Rate form of the elastic law",
         text(
             "Let $sigma$ denote the stress, $epsilon$ the total strain, $c$ the inelastic",
@@ -58,8 +64,8 @@ def section(paper: Context) -> list:
             "In the absence of plastic flow $X$ remains constant irrespective of the growth of",
             "$H$, and $X$ is continuous in time. For constant $H$ the law reduces to $X = H p$,",
             "as used in [@cakstins2026g]. The energy stored in the spring per unit volume is $X",
-            ": X \\/ (2 H)$. In a bar under tension the yield stress increases by $3 H \\/ 2$",
-            "per unit of plastic strain.",
+            ": X \\/ (2 H)$, where the colon denotes the double contraction. In a bar under",
+            "tension the yield stress increases by $3 H \\/ 2$ per unit of plastic strain.",
         ),
         text(
             "The elastic law that is commonly implemented in finite element programs for a modulus",

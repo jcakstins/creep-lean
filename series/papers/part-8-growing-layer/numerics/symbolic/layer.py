@@ -120,4 +120,9 @@ step(
 cj, cl, eps, E = sp.symbols("c_j c_l epsilon E", positive=True)
 step("sigma_j - sigma_l = E (c_l - c_j)", is_zero(E * (eps - cj) - E * (eps - cl) - E * (cl - cj)))
 
+# 11. Time without units: the metal alone creeps at the rate A P^n under the steady stress P.
+time = sp.Symbol("t", positive=True)
+unit = P / (EB * A * P**n)
+step("x = c_plain / (P / E_B) = t / t_red", is_zero(A * P**n * time / (P / EB) - time / unit))
+
 print("all steps hold")

@@ -265,7 +265,15 @@ def section(paper: Context) -> list:
             label="eq:thin",
         ),
         text(
-            "The normalised solution is independent of the load, the wall thickness and the time",
+            "With the steady creep rate $A P^n$ of the uncarburised section, $x$ is the time $t$",
+            "divided by the *redistribution time*",
+        ),
+        tb.equation(
+            't_"red" = P / (E_B thin A P^n), quad quad x = t / t_"red" ,', label="eq:redistribution"
+        ),
+        text(
+            "in which the uncarburised section creeps by its elastic strain [@webster1994]. The",
+            "normalised solution is independent of the load, the wall thickness and the time",
             "scale. The initial condition is $y(0) = 1$ for a layer that forms immediately after",
             "load application and $y(0) = E_L \\/ E_B$ for a pre-carburised layer. @fig:thin",
             "shows both solutions for the properties of @tbl:properties. Two limits characterise",
@@ -287,8 +295,9 @@ def section(paper: Context) -> list:
                 "or formed immediately after load application. (a) Stress of the layer. (b) "
                 "Creep strain of the layer relative to that of the uncarburised section. The "
                 "abscissa $x$ is the creep strain of the uncarburised section divided by its "
-                f"elastic strain. Drawn for $n = {EXPONENT}$, a creep rate of the layer that is "
-                f"lower by a factor of {LAYER_SLOWER:.0f}, and a ratio of the moduli of "
+                "elastic strain, or the time divided by the redistribution time of "
+                f"@eq:redistribution. Drawn for $n = {EXPONENT}$, a creep rate of the layer "
+                f"that is lower by a factor of {LAYER_SLOWER:.0f}, and a ratio of the moduli of "
                 f"{STIFFER:.3f}. The dotted lines mark the values of $x$ for uncarburised Type "
                 "316H steel at 550 °C after 250 000 hours at two stresses."
             ),
@@ -328,7 +337,10 @@ def section(paper: Context) -> list:
             "layer. In practice the layer grows from the surface into the bulk. The section is",
             "therefore divided into any number of fibres $j$ with the area fractions $phi_j$ and",
             "a common modulus that is constant in time. Each fibre creeps in the direction of",
-            "its stress and has its own creep law, which changes with time.",
+            "its stress and has its own creep law, which changes with time. Fibre $j$ has the",
+            "stress $sigma_j$ and, since load application, the creep strain $c_j$. For the fibre",
+            """at the surface these are $sigma_"face"$ and $c_"face"$. The strain of the section""",
+            "immediately after load application is $epsilon_0$.",
         ),
         n.statement(
             "inwards",

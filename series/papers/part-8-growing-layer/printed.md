@@ -6,7 +6,7 @@ Rate formulation, energy bounds and application to Type 316H stainless steel boi
 
 Produced with AI. Claude, an AI model made by Anthropic, wrote the proofs, the code and the text of this paper under the author's direction. A computer program checked the proofs. It did not check the assumptions. The principal ones are listed under Limitations. The author has read an earlier version of this draft but has not compared its results with the Lean statements, and it needs review by a specialist.
 
-**Abstract.** In the UK's advanced gas-cooled reactors (AGRs), Type 316H stainless steel boiler components operate at approximately 550 °C in a carbon dioxide coolant that carburises the exposed surface. The carburised layer has a higher elastic modulus, yield stress and creep resistance than the bulk material and a lower creep ductility. Laboratory specimens are generally carburised before the load is applied, whereas in service the layer forms while the component carries its operating loads. The present work examines the effect of this sequence on creep deformation and creep damage. Stiffness that forms in a strained material is assumed to be initially free of stress, and the elastic law is accordingly written in rate form. For small-strain finite element models with positive integration weights it is proved that growth of the stiffness that is common to two solutions does not increase the energy of their difference. Bounds on displacement and creep damage that hold for all creep laws within a scatter band are extended from constant to increasing moduli. For a straight section under steady tension in which the properties of the layer change simultaneously over its depth, the creep strain of a layer formed under load does not exceed that of the same section without a layer, provided that the moduli do not decrease, that the creep rate of the bulk depends on its stress alone and does not decrease with it, and that the creep rate of the layer does not exceed that of the bulk at equal stress. Under these conditions the simplified assessment, which divides the creep strain of the homogeneous bulk section by the minimum ductility of the layer, is conservative. All theorems are proved in Lean 4. In computations for Type 316H steel over 250 000 hours, a layer formed during the first 20 000 hours accumulates less creep damage than a pre-carburised layer, by a factor of 3.5 to 11 in a flat wall and of 8.1 at the flank of a branched boiler tube. The total elastic law commonly used in finite element programs, in which the current modulus multiplies the total elastic strain, does not reproduce this difference. An experimental test of the rate formulation is proposed, based on the compressive stress that is predicted to remain after unloading in a layer formed under load.
+**Abstract.** In the UK's advanced gas-cooled reactors (AGRs), Type 316H stainless steel boiler components operate at approximately 550 °C in a carbon dioxide coolant that carburises the exposed surface. The carburised layer has a higher elastic modulus, yield stress and creep resistance than the bulk material and a lower creep ductility. Laboratory specimens are generally carburised before the load is applied, whereas in service the layer forms while the component carries its operating loads. The present work examines the effect of this sequence on creep deformation and creep damage. Stiffness that forms in a strained material is assumed to be initially free of stress, and the elastic law is accordingly written in rate form. For small-strain finite element models with positive integration weights it is proved that growth of the stiffness that is common to two solutions does not increase the energy of their difference. Bounds on displacement and creep damage that hold for all creep laws within a scatter band are extended from constant to increasing moduli. For a straight section under steady tension in which the properties of the layer change simultaneously over its depth, the creep strain of a layer formed under load does not exceed that of the same section without a layer, provided that the moduli do not decrease, that the creep rate of the bulk depends on its stress alone and does not decrease with it, and that the creep rate of the layer does not exceed that of the bulk at equal stress. Under these conditions the simplified assessment, which divides the creep strain of the homogeneous bulk section by the minimum ductility of the layer, is conservative. All theorems are proved in Lean 4. In computations for Type 316H steel over 250 000 hours, a layer formed during the first 20 000 hours accumulates less creep damage than a pre-carburised layer, by a factor of 3.5 to 11 in a flat wall and of 8.1 at the flank of a branched boiler tube. The total elastic law commonly used in finite element programs, in which the current modulus multiplies the total elastic strain, does not reproduce this difference. An experimental test of the rate formulation is proposed, based on the compressive stress that is predicted to remain after unloading in a layer formed under load.
 
 **Keywords:** creep; in-service carburisation; evolving elastic modulus; energy bounds; finite element analysis; creep damage; ductility exhaustion; Type 316H stainless steel; formal proof; Lean 4.
 
@@ -47,6 +47,39 @@ The theorems are proved in Lean 4, a proof assistant [@demoura2021], with the li
 
 ## Constitutive formulation {#sec:growth}
 
+@tbl:symbols lists the symbols. Those used within a single result or proof are defined there.
+
+[tbl:symbols] Nomenclature.
+
+| Symbol | Meaning |
+| --- | --- |
+| sigma, epsilon | Stress, total strain |
+| c, p, m | Inelastic strain, plastic strain and strain that arises without stress; in @fig:section p is the internal pressure |
+| S, E, E' | Compliance, elastic modulus and modulus after its growth |
+| X, H | Back stress and hardening modulus, @eq:back |
+| f, f_B, f_0 | Formation strain, @eq:formation; with a subscript the creep law of the bulk or of the core |
+| t, T | Time, end of the period considered |
+| sigma : epsilon | Double contraction, the sum of the products of the components |
+| Omega, V, Q | Body, volume and load, @eq:weak |
+| u, v, epsilon(v) | Displacement, admissible displacement or difference of two displacements, strain of v |
+| hat(sigma), hat(u), hat(r) | A hat denotes the second or the trial solution |
+| r, a, d | Inelastic strain rate, plastic strain rate, difference of the inelastic strain rates of two solutions; in @fig:problem d(t) is the depth of the layer |
+| x, y | Relative time and relative stress of the layer, @eq:thin; in @sec:bounds x is the difference of two stresses and y a creep rate, in @fig:forms x is a strain |
+| P, k | Mean stress of the section; in @sec:bounds a fixed load and its factor |
+| cal(W)_t, cal(H)_0 | Energy of a stress field, @eq:energy, and of the back stress, Theorem 4 |
+| macron(c), delta, w, D_w | Equivalent creep strain, creep ductility, weight and mean creep damage, @eq:damage |
+| cal(M), Gamma_k, z | Scatter band, gap, @eq:gap, and contribution of the plastic flow, Theorem 4 |
+| R_min, R_max, delta_min | Limits of the yield stress, lower limit of the ductility |
+| sigma_0, epsilon_0 | Stress and strain immediately after load application |
+| phi, phi_j | Area fraction of the layer and of fibre j |
+| sigma_L, E_L, r_L, c_L | Stress, modulus, inelastic strain rate and inelastic strain of the layer; with the subscript B those of the bulk; a prime denotes the second section of Theorem 12 |
+| K | Compliance of the layer and the bulk in combination, @eq:layer-stress |
+| s | Upper limit of the stress of the layer, Proposition 9; in @eq:gap a stress of the band |
+| c_"plain", c_"face" | Creep strain of the uncarburised section, @eq:thin, and of the surface fibre, @sec:inwards |
+| A, n, s_c | Coefficient and exponent of the creep law A sigma^n of the bulk, factor by which the creep rate of the layer is lower |
+| t_"red", sigma_f | Redistribution time, @eq:redistribution, and stress at the flank of the tube after pressurisation, @sec:tube |
+| sigma_"res" | Residual stress of the layer after unloading, @eq:left |
+
 ### Rate form of the elastic law
 
 Let $sigma$ denote the stress, $epsilon$ the total strain, $c$ the inelastic strain, which comprises creep and plastic strain, and $m$ a strain that arises without stress, such as thermal strain or swelling. Let $S(t)$ denote the *compliance* at time $t$, a tensor that maps stress to elastic strain. In a bar it is $1 \/ E$.
@@ -61,7 +94,7 @@ Rates are understood as derivatives from the right, so that the properties may c
 
 $$ dot(X) = H(t) thin dot(p) . $$ {#eq:back}
 
-In the absence of plastic flow $X$ remains constant irrespective of the growth of $H$, and $X$ is continuous in time. For constant $H$ the law reduces to $X = H p$, as used in [@cakstins2026g]. The energy stored in the spring per unit volume is $X : X \/ (2 H)$. In a bar under tension the yield stress increases by $3 H \/ 2$ per unit of plastic strain.
+In the absence of plastic flow $X$ remains constant irrespective of the growth of $H$, and $X$ is continuous in time. For constant $H$ the law reduces to $X = H p$, as used in [@cakstins2026g]. The energy stored in the spring per unit volume is $X : X \/ (2 H)$, where the colon denotes the double contraction. In a bar under tension the yield stress increases by $3 H \/ 2$ per unit of plastic strain.
 
 The elastic law that is commonly implemented in finite element programs for a modulus that depends on a field variable has a different form:
 
@@ -107,9 +140,9 @@ The body occupies the volume $Omega$ and carries the load $Q(t)$, which may vary
 
 $$ integral_Omega sigma : epsilon(v) dif V = Q(v) . $$ {#eq:weak}
 
-This is the *weak form* of equilibrium, which equates the internal and the external virtual work. In a finite element model the integral is a sum over the integration points, and $v$ ranges over the nodal displacements. The Lean proofs address this case, for an arbitrary mesh and any elements with positive integration weights. The weight of a point is the share of the volume that is assigned to it. The elastic modulus may increase independently at each point, and Poisson's ratio is constant in time with a value between $-1$ and $1\/2$. The weak form for a continuous body is derived in [@cakstins2026g], and the steps below apply to it without modification.
+Here $epsilon(v)$ is the strain of the displacement $v$, and $Q(v)$ is the work of the load on it. The work of another load $P$ is written $P(v)$ in the same way. @eq:weak is the *weak form* of equilibrium, which equates the internal and the external virtual work. In a finite element model the integral is a sum over the integration points, and $v$ ranges over the nodal displacements. The Lean proofs address this case, for an arbitrary mesh and any elements with positive integration weights. The weight of a point is the share of the volume that is assigned to it. The elastic modulus may increase independently at each point, and Poisson's ratio is constant in time with a value between $-1$ and $1\/2$. The weak form for a continuous body is derived in [@cakstins2026g], and the steps below apply to it without modification.
 
-Consider two solutions for the same body, $(sigma, u)$ and $(hat(sigma), hat(u))$, with the same history of the stiffness and the same thermal strain and swelling $m$. Let $x = hat(sigma) - sigma$ denote the difference of their stresses, $v = hat(u) - u$ that of their displacements and $d$ that of their inelastic strain rates. The energy of the difference, evaluated with the compliance at time $t$, is
+Consider two solutions for the same body, $(sigma, u)$ and $(hat(sigma), hat(u))$, over the period from $t = 0$ to $t = T$, with the same history of the stiffness and the same thermal strain and swelling $m$. Let $x = hat(sigma) - sigma$ denote the difference of their stresses, $v = hat(u) - u$ that of their displacements and $d$ that of their inelastic strain rates. The energy of the difference, evaluated with the compliance at time $t$, is
 
 $$ cal(W)_t (x) = 1/2 integral_Omega x : S(t) : x dif V . $$ {#eq:energy}
 
@@ -143,11 +176,11 @@ The result holds for a general body, but it concerns only the energy of the body
 
 ### Bounds on creep damage and displacement {#sec:one-run}
 
-The quantity of interest is the mean creep damage of a region, evaluated by ductility exhaustion. The weight $w$ represents the share of each position in the region, $dot(macron(c)) = (2 \/ 3 thin dot(c) : dot(c))^(1\/2)$ is the equivalent creep rate, and $delta$ is the creep ductility, which may vary with position and time. The mean damage is
+The quantity of interest is the mean creep damage of a region, evaluated by ductility exhaustion. The weight $w$ represents the share of each position in the region, $dot(macron(c)) = (2 \/ 3 thin dot(c) : dot(c))^(1\/2)$ is the equivalent creep rate, and $delta$ is the creep ductility, which may vary with position and time. The mean damage at the time $T$ is
 
 $$ D_w (T) = integral_0^T integral_Omega w thin dot(macron(c)) / delta dif V dif t . $$ {#eq:damage}
 
-The creep law is not known exactly. At each position and time a scatter band $cal(M)(t)$ of admissible pairs of stress and creep rate is given, for example all rates between a lower and an upper curve. The band may change with the material. An arbitrary solution for the body, with the stress $hat(sigma)$ and the creep rate $hat(r)$, is taken as the trial solution. Its *gap* measures the departure from the band:
+The creep law is not known exactly. At each position and time a scatter band $cal(M)(t)$ of admissible pairs $(s, y)$ of stress and creep rate is given, for example all rates between a lower and an upper curve. The band may change with the material. An arbitrary solution for the body, with the stress $hat(sigma)$ and the creep rate $hat(r)$, is taken as the trial solution. Its *gap* measures the departure from the band. With a factor $k > 0$ and a lower limit $delta_min$ of the ductility it is
 
 $$ Gamma_k = sup_((s, y) in cal(M)(t)) [(hat(sigma) - s) : (y - hat(r)) + k thin w thin macron(y) / delta_min] . $$ {#eq:gap}
 
@@ -279,18 +312,22 @@ Let the layer be sufficiently thin that the stress of the bulk remains $P$. Let 
 
 $$ x = c_"plain" / (P \/ E_B), quad y = sigma_L / P, quad quad (dif y) / (dif x) = E_L / E_B (1 - y^n / s_c), quad quad c_L / (P \/ E_B) = x - E_B / E_L (y - y(0)) . $$ {#eq:thin}
 
-The normalised solution is independent of the load, the wall thickness and the time scale. The initial condition is $y(0) = 1$ for a layer that forms immediately after load application and $y(0) = E_L \/ E_B$ for a pre-carburised layer. @fig:thin shows both solutions for the properties of @tbl:properties. Two limits characterise the behaviour:
+With the steady creep rate $A P^n$ of the uncarburised section, $x$ is the time $t$ divided by the *redistribution time*
+
+$$ t_"red" = P / (E_B thin A P^n), quad quad x = t / t_"red" , $$ {#eq:redistribution}
+
+in which the uncarburised section creeps by its elastic strain [@webster1994]. The normalised solution is independent of the load, the wall thickness and the time scale. The initial condition is $y(0) = 1$ for a layer that forms immediately after load application and $y(0) = E_L \/ E_B$ for a pre-carburised layer. @fig:thin shows both solutions for the properties of @tbl:properties. Two limits characterise the behaviour:
 
 - *Initial response.* While $x$ is small the stresses have not redistributed, and the ratio of the creep rates of the two layers is $(E_L \/ E_B)^n$. For the present properties this is $1.306^10.18 = 15$. The strong effect of a modulus that is higher by 31 % results from the high stress exponent.
 - *Steady state.* When $x$ is large both layers creep at the rate of the bulk, and their creep strains differ by $P (1 \/ E_B - 1 \/ E_L)$.
 
-[fig:thin] Dimensionless solution for a thin layer under steady tension, pre-carburised or formed immediately after load application. (a) Stress of the layer. (b) Creep strain of the layer relative to that of the uncarburised section. The abscissa $x$ is the creep strain of the uncarburised section divided by its elastic strain. Drawn for $n = 10.18$, a creep rate of the layer that is lower by a factor of 22, and a ratio of the moduli of 1.306. The dotted lines mark the values of $x$ for uncarburised Type 316H steel at 550 °C after 250 000 hours at two stresses.
+[fig:thin] Dimensionless solution for a thin layer under steady tension, pre-carburised or formed immediately after load application. (a) Stress of the layer. (b) Creep strain of the layer relative to that of the uncarburised section. The abscissa $x$ is the creep strain of the uncarburised section divided by its elastic strain, or the time divided by the redistribution time of @eq:redistribution. Drawn for $n = 10.18$, a creep rate of the layer that is lower by a factor of 22, and a ratio of the moduli of 1.306. The dotted lines mark the values of $x$ for uncarburised Type 316H steel at 550 °C after 250 000 hours at two stresses.
 
 In the figure: steady state, $s/P$; pre-carburised; formed under load; $x$; $\sigma_L / P$; (a) Stress of the layer; 100 MPa; 120 MPa; $c_L / c_{\mathrm{plain}}$; (b) Relative creep strain of the layer.
 
 The creep strain of the layer formed under load is less than half that of the pre-carburised layer for $x$ below 0.49. The boiler tube of @sec:tube remains below this value: the stress of the bulk at its flank is 114 MPa after pressurisation, which corresponds to $x = 0.10$ after 250 000 hours.
 
-The difference can be considerably larger in a creep test, since the applied stress usually exceeds the yield stress of the bulk, which is 131 MPa. The bulk then yields during loading, and the stress of a pre-carburised layer can rise to its own yield stress of 400 MPa. As this layer relaxes, load is transferred back to the adjacent bulk, which flows again and imposes further strain on the layer. Theorem 12 bounds both effects. @tbl:bars gives results for a bar with the same area fraction of layer as the wall in @sec:wall, under 200 MPa. The initial stress of the pre-carburised layer is 400 MPa, and that of the bulk 182 MPa. The lower the hardening of the bulk, the larger the plastic strain that remains to be accumulated. For a hardening of 2 000 MPa the creep strain of the pre-carburised layer exceeds that of a layer formed immediately after loading by a strain of 0.70 %, which is close to the ductility of the layer of 0.75 %. This is a possible explanation for the cracking of pre-carburised specimens at small strains.
+The difference can be considerably larger in a creep test, since the applied stress usually exceeds the yield stress of the bulk, which is 131 MPa. The bulk then yields during loading, and the stress of a pre-carburised layer can rise to its own yield stress of 400 MPa. As this layer relaxes, load is transferred back to the adjacent bulk, which flows again and imposes further strain on the layer. Theorem 12 bounds both effects. @tbl:bars gives results for a bar with the same area fraction of layer as the wall in @sec:wall, under 200 MPa. The initial stress of the pre-carburised layer is 400 MPa, and that of the bulk 182 MPa. The lower the hardening of the bulk, the larger the plastic strain that remains to be accumulated. For a hardening of 2 000 MPa the creep strain of the pre-carburised layer exceeds that of a layer formed immediately after loading by a strain of 0.70 %, which is close to the ductility of the layer of 0.75 %. This is a possible explanation for the cracking of pre-carburised specimens at small strains.
 
 [tbl:bars] Excess creep strain of a pre-carburised layer over that of a layer formed immediately after load application, after 250 000 hours in a bar under 200 MPa. The bound is the sum of the last two columns. The hardening is the increase of the yield stress of the bulk per unit of plastic strain. No hardening data were available, and the values are assumed.
 
@@ -302,7 +339,7 @@ The difference can be considerably larger in a creep test, since the applied str
 
 ### Layer growing from the surface into the bulk {#sec:inwards}
 
-In the preceding results the properties change simultaneously over the depth of the layer. In practice the layer grows from the surface into the bulk. The section is therefore divided into any number of fibres $j$ with the area fractions $phi_j$ and a common modulus that is constant in time. Each fibre creeps in the direction of its stress and has its own creep law, which changes with time.
+In the preceding results the properties change simultaneously over the depth of the layer. In practice the layer grows from the surface into the bulk. The section is therefore divided into any number of fibres $j$ with the area fractions $phi_j$ and a common modulus that is constant in time. Each fibre creeps in the direction of its stress and has its own creep law, which changes with time. Fibre $j$ has the stress $sigma_j$ and, since load application, the creep strain $c_j$. For the fibre at the surface these are $sigma_"face"$ and $c_"face"$. The strain of the section immediately after load application is $epsilon_0$.
 
 > **Theorem 13 (Surface creep strain of a layer growing into the bulk).** Immediately after load application all fibres carry the mean stress $P >= 0$. At every time and every tensile stress the creep rate of the fibre at the surface does not exceed that of any other fibre, and the creep rate of the core, whose law $f_0$ does not change, is not lower than that of any other fibre. The laws of these two do not decrease with stress. Then at all times no fibre is in compression, the stress of the surface is at least $P$ and not less than that of any other fibre, the stress of the core is at most $P$, and
 >
@@ -327,7 +364,7 @@ The wall is 3 mm thick and has a layer of 0.25 mm on one face. It is either cons
 | Relative creep rate at equal stress | 1 | 1/22 | Geometric interpolation |
 | Creep ductility (%) | 2.6 | 0.75 | Current value in the damage rate |
 
-The layer starts to grow at the surface at load application. Its depth is proportional to the square root of time, as for diffusion-controlled growth, and is complete after 20 000 hours or another specified time. Within a front of 0.05 mm the properties change progressively from those of the bulk to those of the layer.
+The layer starts to grow at the surface at load application. Its depth is proportional to the square root of time, as for diffusion-controlled growth, and is complete after 20 000 hours or another specified time. Within a front of 0.05 mm the properties change progressively from those of the bulk to those of the layer.
 
 ### Effect of the sequence of loading and carburisation
 
@@ -344,9 +381,11 @@ The layer starts to grow at the surface at load application. Its depth is propor
 
 The results are given in @tbl:walls and @fig:wall. The creep damage of the layer formed under load is lower than that of the pre-carburised layer by a factor of 3.5 to 11. The difference originates from the initial stress. In the straight wall at 120 MPa the stress of the pre-carburised layer is 156 MPa at the end of life and is close to this value throughout. The stress of the layer formed under load starts at 120 MPa and reaches 138 MPa.
 
-[fig:wall] Flat wall of 3 mm with a layer of 0.25 mm on one face under a mean stress of 120 MPa at 550 °C. (a) Stress and (b) creep strain at the surface of the straight wall, for a pre-carburised layer and a layer formed under load in 20 000 hours. (c) Creep damage at the surface after 250 000 hours as a function of the formation time of the layer. Circles: straight. Squares: free to bend. Amber: pre-carburised. Blue: formed under load. Green: total form.
+In @fig:wall the stress is divided by the mean stress $P$, the creep strain by the elastic strain $P \/ E_B$ of the uncarburised wall and the time by the redistribution time of @eq:redistribution, which is 1 600 000 hours at 120 MPa. The period of 250 000 hours is therefore only 0.15 redistribution times. This is the reason for the lasting effect of the initial stress. At 80 MPa the period is 0.004 redistribution times.
 
-In the figure: $P$; pre-carburised; formed under load; time, 1000 h; (a) Surface stress, MPa; uncarburised; (b) Creep strain, %; total form; straight; free to bend; formation time, 1000 h; (c) Damage after 250 000 h.
+[fig:wall] Flat wall of 3 mm with a layer of 0.25 mm on one face under a mean stress of $P = 120$ MPa at 550 °C, against the time $t$ divided by the redistribution time $t_"red" =$ 1 600 000 hours. The curves end at 250 000 hours. (a) Stress $sigma$ over $P$ and (b) creep strain $c$ over the elastic strain $P \/ E_B$ at the surface of the straight wall, for a pre-carburised layer and a layer formed under load in 20 000 hours. (c) Creep damage at the surface after 250 000 hours ($t = 0.15 thin t_"red"$) as a function of the formation time of the layer. Circles: straight. Squares: free to bend. Amber: pre-carburised. Blue: formed under load. Green: total form.
+
+In the figure: pre-carburised; formed under load; $t / t_{\mathrm{red}}$; (a) Surface stress, $\sigma / P$; uncarburised; (b) Creep strain, $c E_B / P$; total form; straight; free to bend; formation time over $t_{\mathrm{red}}$; (c) Damage at $t = 0.15\,t_{\mathrm{red}}$.
 
 - **Formation time.** For formation times between 2 000 and 250 000 hours the damage varies by at most 20 % (@fig:wall c). The governing factor is that the load precedes the formation of the layer.
 - **Total form.** With the total form the damage of the layer formed under load is 0.0095, which is close to the value of the pre-carburised layer (0.0095). The rate form gives 0.0016.
@@ -412,7 +451,7 @@ It is independent of the creep law and is measurable. The total form predicts a 
 
 ### Model
 
-The second application is the branched boiler tube analysed in [@cakstins2026g], with the dimensions given in [@cakstins2020]. The tube has an outside diameter of 50.8 mm and a wall thickness of 5.38 mm, and the branch an outside diameter of 38.1 mm and a wall thickness of 4.06 mm. The outer surface is exposed to the carburising gas and carries the layer of 0.25 mm. The internal pressure is 12.9 MPa, and the end faces carry the axial load of closed ends. By symmetry one quarter is modelled, with 12 659 ten-node tetrahedra. The quantity of interest is the mean creep damage of the layer within 4 mm of the most highly stressed point on the flank (@fig:section).
+The second application is the branched boiler tube analysed in [@cakstins2026g], with the dimensions given in [@cakstins2020]. The tube has an outside diameter of 50.8 mm and a wall thickness of 5.38 mm, and the branch an outside diameter of 38.1 mm and a wall thickness of 4.06 mm. The outer surface is exposed to the carburising gas and carries the layer of 0.25 mm. The internal pressure $p$ is 12.9 MPa, and the end faces carry the axial load of closed ends. By symmetry one quarter is modelled, with 12 659 ten-node tetrahedra. The quantity of interest is the mean creep damage of the layer within 4 mm of the most highly stressed point on the flank (@fig:section).
 
 The stress field is non-uniform, and the bulk yields locally at the edge of the bores during pressurisation, at a yield stress of 131 MPa. The layer forms simultaneously over the whole outer surface. The pressure is applied over 10 hours and is then constant for 250 000 hours.
 
@@ -422,13 +461,15 @@ The analyses use 8 time steps for the loading and 20 thereafter. Doubling both n
 
 In the figure: $p$; (b); branch; tube; (a) Cross-section of the tube; flank; region of 4 mm radius; (b) Flank.
 
-[fig:tube] Response of the layer at the flank of the boiler tube of @fig:section under a constant internal pressure of 12.9 MPa at 550 °C. (a) Mean von Mises stress. (b) Mean creep damage. Blue: layer formed under load in 2 000 hours (solid), 20 000 hours (dashed) and 100 000 hours (dotted). Amber: pre-carburised layer. Green: total form.
+[fig:tube] Response of the layer at the flank of the boiler tube of @fig:section under a constant internal pressure of 12.9 MPa at 550 °C, against the time $t$ divided by the redistribution time $t_"red" =$ 2 600 000 hours. The curves end at 250 000 hours. (a) Mean von Mises stress $sigma$ divided by the stress $sigma_f = 114$ MPa of the uncarburised layer after pressurisation. (b) Mean creep damage. Blue: layer formed under load in 2 000 hours (solid), 20 000 hours (dashed) and 100 000 hours (dotted). Amber: pre-carburised layer. Green: total form.
 
-In the figure: pre-carburised; total form, 20 000 h; formed under load; time, 1000 h; (a) Stress of the layer at the flank, MPa; total form; formed under load in 100 000, 20 000 and 2 000 h; (b) Creep damage of the layer at the flank.
+In the figure: pre-carburised; total form, 20 000 h; formed under load; $t / t_{\mathrm{red}}$; (a) Stress of the layer, $\sigma / \sigma_f$; total form; formed under load in 100 000, 20 000 and 2 000 h; (b) Creep damage of the layer at the flank.
 
 ### Results
 
-- **Sequence of loading and carburisation.** The final damage of the pre-carburised layer is 0.0069, and that of the layer formed in 20 000 hours is 0.00085, which is lower by a factor of 8.1. The initial stresses are 144 MPa and 114 MPa respectively, and creep causes little redistribution of either.
+As the reference stress for @fig:tube the mean von Mises stress $sigma_f = 114$ MPa at the flank after pressurisation is used, before the layer forms. The redistribution time of @eq:redistribution with $P = sigma_f$ is 2 600 000 hours, so that 250 000 hours are 0.096 redistribution times.
+
+- **Sequence of loading and carburisation.** The final damage of the pre-carburised layer is 0.0069, and that of the layer formed in 20 000 hours is 0.00085, which is lower by a factor of 8.1. The initial stresses are 144 MPa and 114 MPa respectively, and creep causes little redistribution of either.
 - **Formation time.** The damage is 0.00081 for a formation time of 2 000 hours and 0.0010 for 100 000 hours. Slower formation gives slightly higher damage, because the uncarburised material creeps at a higher rate until its properties change.
 - **Total form.** The total form gives a damage of 0.0054. The stress increases with the modulus at constant load (@fig:tube a).
 - **Increased pressure.** At 1.3 times the pressure the extent of yielding increases. The damage is 0.051 for the pre-carburised layer and 0.0030 for the layer formed under load, which is lower by a factor of 17.

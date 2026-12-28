@@ -201,6 +201,12 @@ algebra = [
 test = ["test_thin.py: test_a_wall_with_a_very_thin_layer_follows_the_limit"]
 
 [[equation]]
+id = "eq:redistribution"
+what = "The redistribution time, and the time without units"
+given = "definition: the elastic strain over the creep rate, both at the mean stress [webster1994]"
+algebra = ["layer.py: x = c_plain / (P / E_B) = t / t_red"]
+
+[[equation]]
 id = "eq:left"
 what = "The stress left in the layer when the load is taken off"
 algebra = [

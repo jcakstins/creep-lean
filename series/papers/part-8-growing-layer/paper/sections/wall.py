@@ -7,13 +7,25 @@ from paperkit import Context, bullets, sig, text
 
 import figures
 import tables
-from facts import BEFORE, FORMED, STRAIGHT, UNDER, facts, percent, thousands, whole
+from facts import (
+    BEFORE,
+    FORMED,
+    LIFE,
+    STRAIGHT,
+    UNDER,
+    facts,
+    percent,
+    redistribution_time,
+    thousands,
+    whole,
+)
 from part7.carburised import BULK_YIELD, OPEN, SCATTER
 
 
 def section(paper: Context) -> list:
     n = paper.numbered
     f = facts(paper)
+    unit = redistribution_time(120.0)
 
     def damage(changed: str, history: str) -> float:
         return f.results["one property at a time"][changed][history]["damage"]
@@ -63,14 +75,27 @@ def section(paper: Context) -> list:
             "life and is close to this value throughout. The stress of the layer formed under",
             f"load starts at 120 MPa and reaches {under['stress of the face']:.0f} MPa.",
         ),
+        text(
+            "In @fig:wall the stress is divided by the mean stress $P$, the creep strain by the",
+            "elastic strain $P \\/ E_B$ of the uncarburised wall and the time by the",
+            "redistribution time of @eq:redistribution, which is",
+            f"{thousands(float(sig(unit, 2)))} hours at 120 MPa. The period of 250 000 hours is",
+            f"therefore only {sig(LIFE / unit, 2)} redistribution times. This is the reason for",
+            "the lasting effect of the initial stress. At 80 MPa the period is",
+            f"{sig(LIFE / redistribution_time(80.0), 1)} redistribution times.",
+        ),
         tb.figure(
             figures.wall(f),
             caption=(
                 "Flat wall of 3 mm with a layer of 0.25 mm on one face under a mean stress of "
-                "120 MPa at 550 °C. (a) Stress and (b) creep strain at the surface of the "
-                "straight wall, for a pre-carburised layer and a layer formed under load in "
-                f"{thousands(FORMED)} hours. (c) Creep damage at the surface after 250 000 "
-                "hours as a function of the formation time of the layer. Circles: straight. "
+                "$P = 120$ MPa at 550 °C, against the time $t$ divided by the redistribution time "
+                f'$t_"red" =$ {thousands(float(sig(unit, 2)))} hours. The curves end at 250 000 '
+                "hours. (a) Stress $sigma$ over $P$ and (b) creep strain $c$ over the elastic "
+                "strain $P \\/ E_B$ at the surface of the straight wall, for a pre-carburised "
+                f"layer and a layer formed under load in {thousands(FORMED)} hours. (c) Creep "
+                "damage at the surface after 250 000 hours "
+                f'($t = {sig(LIFE / unit, 2)} thin t_"red"$) as a function of the formation time '
+                "of the layer. Circles: straight. "
                 "Squares: free to bend. Amber: pre-carburised. Blue: formed under load. Green: "
                 "total form."
             ),

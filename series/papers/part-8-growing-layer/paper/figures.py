@@ -24,12 +24,25 @@ from paperkit.drawing import (
     write,
 )
 
-from facts import BEFORE, BENDS, FORMED, STRAIGHT, UNDER, Facts
+from facts import (
+    BEFORE,
+    BENDS,
+    FORMED,
+    LIFE,
+    LOADING,
+    STRAIGHT,
+    UNDER,
+    Facts,
+    redistribution_time,
+)
+from part7.carburised import BULK_MODULUS
 from part7.regions import FLANK, FLANK_REACH, in_layer
 from part8.thin import STIFFER
 from part8.tube import model
 from schematic import LAYER
 
+RELATIVE_TIME = r"$t / t_{\mathrm{red}}$"
+FORMATION_TIME = r"formation time over $t_{\mathrm{red}}$"
 RING = {"markeredgecolor": "white", "markeredgewidth": 0.7}
 
 
@@ -74,46 +87,46 @@ def thin_layer(f: Facts) -> Figure:
 def wall(f: Facts) -> Figure:
     """The straight wall at 120 MPa through its life, and the damage by the time of forming."""
     fig, (stress, strain, by_time) = figure(0.40, (1.0, 1.0, 1.1))
-    graph_axes(stress, "(a) Surface stress, MPa", "time, 1000 h")
-    graph_axes(strain, "(b) Creep strain, %", "time, 1000 h")
-    graph_axes(by_time, "(c) Damage after 250 000 h", "formation time, 1000 h")
+    load, unit = 120.0, redistribution_time(120.0)
+    elastic, end = load / BULK_MODULUS, LIFE / unit
+    graph_axes(stress, r"(a) Surface stress, $\sigma / P$", RELATIVE_TIME)
+    graph_axes(strain, "(b) Creep strain, $c E_B / P$", RELATIVE_TIME)
+    graph_axes(by_time, r"(c) Damage at $t = 0.15\,t_{\mathrm{red}}$", FORMATION_TIME)
     for name, color in (("before", AMBER), ("under load", BLUE)):
         run = f.results["histories"][name]
-        hours = np.divide(run["hours"], 1000)
-        stress.plot(hours, run["stress of the face"], color=color, linewidth=1.6)
-        strain.plot(
-            hours, np.multiply(100, run["creep strain of the face"]), color=color, linewidth=1.6
-        )
-    plain = 100 * f.wall(120.0, STRAIGHT)["plain"]["creep strain"]
-    strain.plot([0, 250], [0, plain], color=GREY, linewidth=1.0, linestyle="--")
-    write(strain, 170, 0.0096, "uncarburised", ha="right")
-    stress.axhline(120, color=GREY, linewidth=0.8, linestyle="--")
-    write(stress, 245, 116.5, "$P$", ha="right")
-    write(stress, 60, 160.5, "pre-carburised", ha="left")
-    write(stress, 130, 126.5, "formed under load", ha="left")
-    stress.set_ylim(112, 164)
+        time = np.divide(run["hours"], unit)
+        crept = np.divide(run["creep strain of the face"], elastic)
+        stress.plot(time, np.divide(run["stress of the face"], load), color=color, linewidth=1.6)
+        strain.plot(time, crept, color=color, linewidth=1.6)
+    plain = f.wall(load, STRAIGHT)["plain"]["creep strain"] / elastic
+    strain.plot([0, end], [0, plain], color=GREY, linewidth=1.0, linestyle="--")
+    write(strain, 0.68 * end, 0.125, "uncarburised", ha="right")
+    stress.axhline(1, color=GREY, linewidth=0.8, linestyle="--")
+    write(stress, 0.24 * end, 1.34, "pre-carburised", ha="left")
+    write(stress, 0.98 * end, 1.04, "formed under load", ha="right")
+    stress.set_ylim(0.93, 1.37)
     for ax in (stress, strain):
-        ax.set_xlim(0, 250)
-        _ticks(ax.xaxis, (0, 100, 200))
-    strain.set_ylim(0, 0.0125)
+        ax.set_xlim(0, end)
+        _ticks(ax.xaxis, (0, 0.05, 0.1, 0.15))
+    strain.set_ylim(0, 0.163)
     for support, marker, style in ((STRAIGHT, "o", "-"), (BENDS, "s", "--")):
         row = f.wall(120.0, support)
-        formed = [c["formed"] / 1000 for c in row["courses"] if c["formed"]]
+        formed = [c["formed"] / unit for c in row["courses"] if c["formed"]]
         damage = [c["damage"] for c in row["courses"] if c["formed"]]
         by_time.plot(
             formed, damage, marker=marker, color=BLUE, linewidth=1.3, linestyle=style, **RING
         )
-        by_time.plot(-12, row["courses"][0]["damage"], marker, color=AMBER, **RING)
-        by_time.plot(FORMED / 1000, row["total form"]["damage"], marker, color=GREEN, **RING)
+        by_time.plot(-0.048 * end, row["courses"][0]["damage"], marker, color=AMBER, **RING)
+        by_time.plot(FORMED / unit, row["total form"]["damage"], marker, color=GREEN, **RING)
     by_time.set_yscale("log")
     by_time.set_ylim(8e-4, 2e-2)
-    by_time.set_xlim(-25, 260)
-    _ticks(by_time.xaxis, (0, 100, 200))
+    by_time.set_xlim(-0.1 * end, 1.04 * end)
+    _ticks(by_time.xaxis, (0, 0.05, 0.1, 0.15))
     _ticks(by_time.yaxis, (0.001, 0.003, 0.01))
-    write(by_time, 32, 0.0095, "total form", ha="left")
-    write(by_time, -18, 0.0135, "pre-carburised", ha="left")
-    write(by_time, 250, 0.0021, "straight", ha="right")
-    write(by_time, 250, 0.00103, "free to bend", ha="right")
+    write(by_time, 0.13 * end, 0.0095, "total form", ha="left")
+    write(by_time, -0.07 * end, 0.0135, "pre-carburised", ha="left")
+    write(by_time, end, 0.0021, "straight", ha="right")
+    write(by_time, end, 0.00103, "free to bend", ha="right")
     return fig
 
 
@@ -193,31 +206,34 @@ def tube_section() -> Figure:
 def tube(f: Facts) -> Figure:
     """The flank of the tube through its life, for each course of the layer."""
     fig, (stress, damage) = figure(0.44, (1.0, 1.1))
-    graph_axes(stress, "(a) Stress of the layer at the flank, MPa", "time, 1000 h")
-    graph_axes(damage, "(b) Creep damage of the layer at the flank", "time, 1000 h")
+    load = f.tube_flank_stress
+    unit = redistribution_time(load)
+    end = LIFE / unit
+    graph_axes(stress, r"(a) Stress of the layer, $\sigma / \sigma_f$", RELATIVE_TIME)
+    graph_axes(damage, "(b) Creep damage of the layer at the flank", RELATIVE_TIME)
     styles = {0.0: (AMBER, "-"), 2000.0: (BLUE, "-"), FORMED: (BLUE, "--"), 100000.0: (BLUE, ":")}
     for row in f.tube["courses"]:
         color, style = styles[row["formed"]]
-        hours = np.divide(row["hours"], 1000)
-        kept = hours >= 0.009
-        stress.plot(
-            hours[kept], np.array(row["stress"])[kept], color=color, linestyle=style, linewidth=1.6
-        )
-        damage.plot(hours, row["damage by then"], color=color, linestyle=style, linewidth=1.6)
+        time = np.divide(row["hours"], unit)
+        loaded = np.array(row["hours"]) >= LOADING
+        level = np.divide(row["stress"], load)
+        stress.plot(time[loaded], level[loaded], color=color, linestyle=style, linewidth=1.6)
+        damage.plot(time, row["damage by then"], color=color, linestyle=style, linewidth=1.6)
     total = f.tube_total
-    hours = np.divide(total["hours"], 1000)
-    kept = hours >= 0.009
-    stress.plot(hours[kept], np.array(total["stress"])[kept], color=GREEN, linewidth=1.3)
-    damage.plot(hours, total["damage by then"], color=GREEN, linewidth=1.3)
+    time = np.divide(total["hours"], unit)
+    loaded = np.array(total["hours"]) >= LOADING
+    level = np.divide(total["stress"], load)
+    stress.plot(time[loaded], level[loaded], color=GREEN, linewidth=1.3)
+    damage.plot(time, total["damage by then"], color=GREEN, linewidth=1.3)
     for ax in (stress, damage):
-        ax.set_xlim(0, 250)
-        _ticks(ax.xaxis, (0, 50, 100, 150, 200, 250))
-    stress.set_ylim(108, 150)
-    write(stress, 100, 146.5, "pre-carburised", ha="left")
-    write(stress, 100, 133.5, "total form, 20 000 h", ha="left")
-    write(stress, 100, 112, "formed under load", ha="left")
-    write(damage, 150, 0.0056, "pre-carburised", ha="right")
-    write(damage, 185, 0.0030, "total form", ha="left")
-    write(damage, 245, 0.0018, "formed under load in\n100 000, 20 000 and 2 000 h", ha="right")
+        ax.set_xlim(0, end)
+    write(stress, 0.4 * end, 146.5 / load, "pre-carburised", ha="left")
+    write(stress, 0.4 * end, 133.5 / load, "total form, 20 000 h", ha="left")
+    write(stress, 0.4 * end, 112 / load, "formed under load", ha="left")
+    stress.set_ylim(108 / load, 150 / load)
+    write(damage, 0.6 * end, 0.0056, "pre-carburised", ha="right")
+    write(damage, 0.74 * end, 0.0030, "total form", ha="left")
+    words = "formed under load in\n100 000, 20 000 and 2 000 h"
+    write(damage, 0.98 * end, 0.0018, words, ha="right")
     damage.set_ylim(0, 0.0072)
     return fig
