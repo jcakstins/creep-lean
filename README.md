@@ -27,6 +27,7 @@ found in the sources read, and may already be known.
 | [Part VI](series/papers/part-6-crack-growth) | [Creep crack growth under varying load](series/papers/part-6-crack-growth/part-6-crack-growth.pdf) | Creep crack growth and fracture under varying load, graded material and interacting cracks | I, II, III | In progress |
 | [Part VII](series/papers/part-7-bounding-creep-data) | [Creep damage bounds for a material scatter band](series/papers/part-7-bounding-creep-data/part-7-bounding-creep-data.pdf) | Bounds on creep strain and creep damage for all materials within a scatter band, for general bodies and finite element models | None | In progress |
 | [Part VIII](series/papers/part-8-growing-layer) | [Creep damage in a layer carburised in service](series/papers/part-8-growing-layer/part-8-growing-layer.pdf) | Creep damage of a layer that forms while the component is under load, and bounds for evolving material properties | I, III, VII | In progress |
+| [Part IX](series/papers/part-9-probabilistic-creep) | [Distribution-free probabilistic bounds on creep damage](series/papers/part-9-probabilistic-creep) | Creep damage of components made from casts that were not tested, without a creep law or a distribution, and the unknown link between creep rate and ductility | VII | In progress |
 <!-- end of index -->
 
 Each paper is a folder with its proofs, its numerical study and its text. The README in the

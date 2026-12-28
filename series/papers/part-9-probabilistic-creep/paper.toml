@@ -1,0 +1,4 @@
+number = 9
+title = "Distribution-free probabilistic bounds on creep damage"
+subject = "Creep damage of components made from casts that were not tested, without a creep law or a distribution, and the unknown link between creep rate and ductility"
+status = "in progress"  # or "finished"

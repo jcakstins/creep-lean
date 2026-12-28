@@ -1,0 +1,21 @@
+module
+
+public import Part9.Casts
+public import Part9.Population
+public import Part9.Component
+public import Part9.Link
+public import Part9.Factor
+public import Part9.NormalLink
+public import Part9.Example
+
+/-!
+# Part IX: Distribution-free probabilistic bounds on creep damage
+
+* `Casts`: the chance that the next casts lie above the tested ones.
+* `Population`: a share of all casts with confidence, and why no rule promises more.
+* `Component`: the damage of components made from an untested cast.
+* `Link`: the failure probability when the link between creep rate and ductility is unknown.
+* `Factor`: one analysis under steady load gives that probability.
+* `NormalLink`: when a correlation between creep rate and ductility helps.
+* `Example`: every statement applied to a case with numbers.
+-/
