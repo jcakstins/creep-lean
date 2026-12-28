@@ -69,9 +69,10 @@ def section(paper: Context) -> list:
         ),
         text(
             "*Evaluation for a cast.* The damage curve of the reference material is stored up to",
-            "100 000 hours and interpolated in logarithmic coordinates. The damage of a cast at",
-            f"1000 hours is read from it by {n.name('cast')}, which covers casts that creep up",
-            "to 100 times as fast as the reference material.",
+            "100 000 hours or more and interpolated in logarithmic coordinates. The damage of a",
+            f"cast at 1000 hours is read from it by {n.name('cast')}, which covers casts that",
+            "creep up to 100 times as fast as the reference material, and that at 0.1, 1 and 10",
+            "redistribution times for the casts of the tests.",
         ),
         text(
             "*Intervals for the holds.* The number of cycles to failure of each cast and",

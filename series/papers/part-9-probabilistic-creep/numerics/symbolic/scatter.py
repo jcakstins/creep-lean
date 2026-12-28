@@ -208,4 +208,66 @@ step(
     is_zero(n * (1 - m / n - (1 - m / (n - 1))) - m / (n - 1)),
 )
 
+
+# 14. Another load. The load is l times, the modulus h times, the creep rate a times and the damage
+#     rate b times as high, for a creep rate A s^n and a damage rate s^m / B. The history of the
+#     second component is that of the first at the time w = j t.
+up, h, a1, b1, s1 = sp.symbols("l h a_1 b_1 s_1", positive=True)
+j = up ** (n - 1) * h * a1
+step(
+    "stress l s and strains (l/h) c, (l/h) u fit the modulus h E if s, c and u fit E",
+    is_zero(up * sigma / (h * E) + up / h * x - up / h * (sigma / E + x)),
+)
+step(
+    "the creep strain (l/h) c(j t) grows at the rate a A (l s)^n",
+    is_zero(sp.powsimp(sp.expand(up / h * j * A * s1**n - a1 * A * up**n * s1**n))),
+)
+
+
+def redistribution(modulus: sp.Expr, constant: sp.Expr, reference: sp.Expr) -> sp.Expr:
+    """The time in which the creep strain at the reference stress equals the elastic strain."""
+    return reference / modulus / (constant * reference**n)
+
+
+both_times = redistribution(E, A, s1) / redistribution(h * E, a1 * A, up * s1)
+step("the redistribution time is j times shorter", is_one(both_times / j))
+second = sp.integrate(b1 * up**m * reference_rate.subs(t, j * t), (t, 0, T))
+step(
+    "damage at the other load = b l^m D(j T) / j",
+    is_zero(second - b1 * up**m / j * D.subs(T, j * T)),
+)
+at_load = b1 * up**m / j * G(j * T)
+there = j * T * sp.Subs(sp.diff(G(clock), clock), clock, j * T) / G(j * T)
+step(
+    "the weight of life is that of the first component at the time j T",
+    is_zero((T * sp.diff(at_load, T) / at_load - there).doit()),
+)
+
+# 15. The reference stress. In the tube at its limit load the hoop stress is 2 / sqrt(3) times the
+#     yield stress above the radial one, and the radial stress falls from the pressure to zero.
+pressure, tension, y0 = sp.symbols("p sigma_t sigma_y", positive=True)
+ri, ro, rad, W, rh = sp.symbols("r_i r_o r W r_h", positive=True)
+limit = sp.integrate(2 * y0 / sp.sqrt(3) / rad, (rad, ri, ro))
+step(
+    "limit pressure of the tube = 2 / sqrt(3) sigma_y ln(r_o / r_i)",
+    is_zero(sp.expand_log(limit - 2 / sp.sqrt(3) * y0 * sp.log(ro / ri))),
+)
+reference = sp.sqrt(3) * pressure / (2 * sp.log(ro / ri))
+step(
+    "pressure over limit pressure times sigma_y = sqrt(3) p / (2 ln(r_o / r_i))",
+    is_zero(sp.expand_log(pressure / limit * y0 - reference)),
+)
+#     With the steady creep of an incompressible tube the equivalent stress falls as r^(-2/n).
+top = sp.Symbol("K", positive=True)
+carried = sp.integrate(2 / sp.sqrt(3) * top * rad ** (-2 / n) / rad, (rad, ri, ro))
+size = sp.solve(sp.Eq(carried, pressure), top)[0]
+step(
+    "the steady stress for the exponent n tends to it as n grows",
+    is_zero(sp.expand_log(sp.limit(size * rad ** (-2 / n), n, sp.oo) - reference)),
+)
+step(
+    "the reference stress on the net section of the plate carries the tension",
+    is_zero(tension * W / (W - rh) * 2 * (W - rh) - tension * 2 * W),
+)
+
 print("all steps hold")

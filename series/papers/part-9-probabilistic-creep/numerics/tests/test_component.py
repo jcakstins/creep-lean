@@ -60,6 +60,29 @@ def test_scaling_of_one_analysis():
             )
 
 
+def test_redistribution_time_by_hand():
+    """At 120 MPa the steel creeps 1.59e-6 per hour, and the elastic strain is 8e-4. The plate is
+    three hole radii wide on each side, so two thirds of it carry the load at the hole."""
+    assert cases.redistribution_time(120.0) == pytest.approx(503, rel=5e-3)
+    assert cases.CASES["plate with a hole"].reference_stress() == pytest.approx(105)
+    assert cases.CASES["tube wall"].reference_stress() == pytest.approx(93.7, rel=1e-3)
+    assert cases.CASES["held bar"].reference_stress(0.5) == pytest.approx(100)
+
+
+def test_scatter_at_another_load():
+    """The damage of casts in a tube at two pressures, at the same time over the redistribution
+    time, differs by one factor (`same_scatter`)."""
+    component, casts = cases.CASES["tube wall"], np.exp([[0, 0], [1, -0.4], [-1.2, 0.3], [0, 1]])
+    for relative in (0.05, 2.0):
+        found = []
+        for level in (0.6, 1.3):
+            unit = component.redistribution_time(level)
+            point = component.case(240, 20 * unit, 5, level=level).damage()
+            found.append(point.cast(relative * unit, *casts.T))
+        ratio = found[1] / found[0]
+        assert ratio == pytest.approx(np.full(4, ratio[0]), rel=1e-3)
+
+
 def test_weights_of_a_power_of_time():
     times = np.geomspace(1, 100, 50)
     point = PointDamage(times, 0.1 * times**0.3)
@@ -108,7 +131,7 @@ def test_damage_at_a_hole_in_calculix():
     grid = np.concatenate([[0], np.geomspace(0.01, end, 60)])
     law = Law(Band(steel.RATE_EXPONENT, 1.0), steel.mean_rate(100.0) / 100, 100.0)
     elastic = solid.stress(solid.displacements(70 * unit))
-    case = cases.plate(400, y / k * end, 3, 2)
+    case = cases.plate(400, y / k * end, 70.0, 3, 2)
 
     def in_calculix(parts: int) -> float:
         creep = model.creep_run(law, np.full(len(solid.cells), y / k), grid, parts).creep

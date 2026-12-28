@@ -26,6 +26,7 @@ DECLARED = (
         ("G7",),
         standing="new",
     ),
+    Result("level", "Proposition", "Load level and redistribution time", ("G8",)),
     Result("strength", "Proposition", "Equivalent forms of the single-strength model", ("H1",)),
     Result("testscatter", "Proposition", "Scatter of creep tests", ("H2",)),
     Result(

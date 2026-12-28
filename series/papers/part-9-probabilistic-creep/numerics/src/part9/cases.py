@@ -44,12 +44,18 @@ def times(steps: int, end: float) -> np.ndarray:
     return np.concatenate([[0], np.geomspace(START, end, steps)])
 
 
-def constant_stress(steps: int, end: float, stress: float = 120.0) -> Case:
+def redistribution_time(stress: float) -> float:
+    """The time in h in which a bar of the reference metal under this stress in MPa gathers a creep
+    strain equal to its elastic strain (`redistributionTime`)."""
+    return stress / MODULUS / (steel.mean_rate(stress) / 100)
+
+
+def constant_stress(steps: int, end: float, stress: float) -> Case:
     """A bar under a constant stress."""
     return on_bars(bars(np.ones(1)), np.array([stress]), steps, end)
 
 
-def held_bar(steps: int, end: float, stress: float = 200.0) -> Case:
+def held_bar(steps: int, end: float, stress: float) -> Case:
     """A bar that is pulled to a stress and then held at that length."""
     grid = times(steps, end)
     held = np.tile([-stress / MODULUS, 0.0], (len(grid), 1))
@@ -65,7 +71,7 @@ def on_bars(structure, load: np.ndarray, steps: int, end: float) -> Case:
     return Case(on_section(structure, loads, law, grid), MODULUS, 0)
 
 
-def tube_wall(steps: int, end: float, rings: int = 20, pressure: float = 75.0) -> Case:
+def tube_wall(steps: int, end: float, pressure: float, rings: int = 20) -> Case:
     """The bore of a long closed tube, twice as wide outside as inside, under internal pressure in
     MPa. The metal is incompressible, so the hoop stress less the radial one does the work on the
     hoop strain. It is `2 / sqrt(3)` times the equivalent stress, with the modulus `4 E / 3`, and
@@ -108,7 +114,7 @@ def curved_plate(around: int, across: int) -> tuple[Solid, np.ndarray]:
     return Solid(nodes, cells, free), load[free]
 
 
-def plate(steps: int, end: float, around: int = 12, across: int = 8, stress: float = 70.0) -> Case:
+def plate(steps: int, end: float, stress: float, around: int = 12, across: int = 8) -> Case:
     """The edge of the hole in a plate under tension, in three dimensions. Half the width of the
     plate is three radii of the hole. The point is the integration point with the highest elastic
     stress."""
@@ -119,9 +125,33 @@ def plate(steps: int, end: float, around: int = 12, across: int = 8, stress: flo
     return Case(one, MODULUS, int(np.argmax(first)))
 
 
-CASES: dict[str, Callable[..., Case]] = {
-    "constant stress": constant_stress,
-    "tube wall": tube_wall,
-    "plate with a hole": plate,
-    "held bar": held_bar,
+@dataclass(frozen=True)
+class Component:
+    """A component, its load in MPa, and the reference stress for a unit load."""
+
+    make: Callable[..., Case]
+    load: float
+    reference: float
+
+    def reference_stress(self, level: float = 1.0) -> float:
+        """In MPa, at `level` times the load."""
+        return level * self.load * self.reference
+
+    def redistribution_time(self, level: float = 1.0) -> float:
+        """In h, at `level` times the load."""
+        return redistribution_time(self.reference_stress(level))
+
+    def case(self, steps: int, end: float, *mesh: int, level: float = 1.0) -> Case:
+        """The analysis of the component at `level` times its load."""
+        return self.make(steps, end, level * self.load, *mesh)
+
+
+CASES = {
+    "constant stress": Component(constant_stress, 120.0, 1.0),
+    "tube wall": Component(tube_wall, 75.0, np.sqrt(3) / (2 * np.log(2))),
+    "plate with a hole": Component(plate, 70.0, 1.5),
+    "held bar": Component(held_bar, 200.0, 1.0),
 }
+"""The reference stress of the tube and of the plate is the load over the limit load, times the
+yield stress. That of the plate is the mean stress in the section through the hole. The bar at
+constant strain carries no load, and its first stress stands for it."""

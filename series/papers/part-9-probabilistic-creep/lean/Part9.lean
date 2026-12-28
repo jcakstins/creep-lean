@@ -7,6 +7,7 @@ public import Part9.Link
 public import Part9.Factor
 public import Part9.NormalLink
 public import Part9.Scatter
+public import Part9.Time
 public import Part9.Strength
 public import Part9.Example
 
@@ -20,6 +21,7 @@ public import Part9.Example
 * `Factor`: one analysis under steady load gives that probability.
 * `NormalLink`: when a correlation between creep rate and ductility helps.
 * `Scatter`: how a component passes on the scatter of the casts, from one analysis.
+* `Time`: the scatter at every load, against the time over the redistribution time.
 * `Strength`: one hidden strength for each cast, and what it predicts.
 * `Example`: every statement applied to a case with numbers.
 -/

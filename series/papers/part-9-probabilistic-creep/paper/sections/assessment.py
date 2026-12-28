@@ -5,11 +5,13 @@ from __future__ import annotations
 from paperkit import Context, sig, text
 
 import tables
-from facts import HELD, facts
+from facts import HELD, TUBE, facts, thousands
 
 
 def section(paper: Context) -> list:
     n, f = paper.numbered, facts(paper)
+    unit = f.component(TUBE)["redistribution time"]
+    slow = f.results["other loads"][TUBE][0]
     return [
         "## Implications for assessment {#sec:assessment}",
         text(
@@ -23,10 +25,15 @@ def section(paper: Context) -> list:
             "a lower-bound rupture curve in a region of secondary or peak stress represents an",
             "event with a probability that differs from that of the curve. The weight of life",
             "quantifies this. For the casts considered the standard deviation of the logarithm of",
-            "the damage in the bar at constant strain after 1000 hours is lower than that in the",
-            f"creep test by a factor of {sig(f.reduction(HELD), 2)}. Where a primary load is",
+            "the damage in the bar at constant strain is lower than that in the creep test by a",
+            f"factor of {sig(f.reduction(HELD), 2)} at the redistribution time and",
+            f"{sig(f.reduction(HELD, 10), 2)} at ten times this time. Where a primary load is",
             "present the reduction is temporary. It decreases as the stress approaches the steady",
-            "state, so that the scatter must be determined for the time assessed.",
+            "state, so that the scatter must be determined for the time assessed, expressed as a",
+            "multiple of the redistribution time of @eq:redistribution. This time depends strongly",
+            f"on the load. For the tube it is {thousands(float(sig(unit, 2)))} hours at 75 MPa and",
+            f"{thousands(float(sig(slow['redistribution time'], 2)))} hours at",
+            f"{75 * slow['level']:g} MPa, where the mean laws are extrapolated.",
         ),
         text(
             "*Least favourable cast.* In the single-strength model the weakest cast is the least",

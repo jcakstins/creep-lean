@@ -25,6 +25,61 @@ LOADS = {
 }
 
 
+def hours(value: float) -> str:
+    rounded = sig(value, 2)
+    return rounded if value < 10 else thousands(float(rounded))
+
+
+def symbols(n):
+    rows = [
+        ("$sigma$", "Von Mises equivalent stress; in @sec:band the stress tensor"),
+        ("$c$, $dot(macron(c))$", "Creep strain tensor, equivalent creep strain rate"),
+        ("$t$, $T$", "Time, time considered"),
+        (
+            "$v_0$, $L_0$, $delta_0$",
+            "Minimum creep rate, rupture life and creep ductility of the reference material in a "
+            "test at constant stress",
+        ),
+        ("$v$, $L$, $delta$", "Creep rate, rupture life and creep ductility of a cast"),
+        ("$k$, $y$", "Life ratio and ductility ratio of a cast, @eq:ratios"),
+        (
+            "$D$, $D_(k, y)$",
+            f"Damage in the reference material, @eq:damage, and in a cast, {n.name('cast')}",
+        ),
+        ("$kappa$", "Weight of life, @eq:weight"),
+        ("$kappa_*$, $kappa_0$", "Weights of life with the least scatter, @eq:least, @eq:cancel"),
+        ("$f$", "Scatter factor of a cast, @eq:factor"),
+        (
+            '$"Var"$, $"Cov"$, $Delta$',
+            "Variance, covariance, difference of a quantity between two casts",
+        ),
+        ("$P(dot.c)$", "Probability of an event"),
+        ("$E$", "Elastic modulus"),
+        ('$F$, $F_"L"$, $sigma_"y"$', "Load, limit load, yield stress, @eq:reference"),
+        (
+            '$sigma_"ref"$, $t_"red"$',
+            "Reference stress, @eq:reference, and redistribution time, @eq:redistribution",
+        ),
+        (
+            "$n$, $m$",
+            "Exponents of the stress in the laws of the creep rate and of the rupture life; in "
+            "@sec:casts numbers of casts",
+        ),
+        ("$A$, $B$", "Factors in the laws $v_0 = A sigma^n$ and $L_0 = B sigma^(-m)$"),
+        ("$S$", "Strength of a cast, @sec:strength"),
+        ("$s_D$, $s_S$", "Standard deviations of $ln D_(k, y)$ and $ln S$"),
+        ("$f_((j))$, $l_((j))$", "$j$-th highest scatter factor and score of the tested casts"),
+        (
+            "$Omega$, $cal(W)_0$",
+            "Bound of a trial solution and elastic energy at the start, @eq:trial",
+        ),
+        ("$phi_i$, $w_i$, $g_i$, $q$", "Quantities of the trial solution, @eq:gap"),
+        ("$x$, $a$", "Equivalent creep strain in the reference material, creep factor of a cast"),
+        ("$p^*$, $r$", "Highest failure probability, rank correlation, @sec:dependence"),
+    ]
+    return _table(rows, ("Symbol", "Meaning"), "Nomenclature.", "tbl:symbols")
+
+
 def gaps(n):
     rows = [
         (
@@ -79,10 +134,11 @@ def components(f: Facts):
             (
                 words,
                 LOADS[name],
-                f"{case['first stress']:.0f}",
-                f"{case['last stress']:.0f}",
+                f"{case['reference stress']:.0f}",
+                hours(case["redistribution time"]),
+                f"{case['first stress']:.2f}",
+                f"{case['stress'][-1]:.2f}",
                 sig(case["damage"], 2),
-                f"{case['weight of life']:.2f}",
             )
         )
     return _table(
@@ -90,39 +146,39 @@ def components(f: Facts):
         (
             "Component",
             "Load",
-            "Initial stress (MPa)",
-            "Stress after 100 000 h (MPa)",
+            "Reference stress (MPa)",
+            "Redistribution time (h)",
+            "Initial stress ratio",
+            "Final stress ratio",
             "Damage",
-            "Weight of life",
         ),
-        "Components made of the reference material: von Mises stress at the position considered at "
-        "load application and after 100 000 hours, and damage and weight of life after 1000 hours.",
+        'Components made of the reference material: load, reference stress $sigma_"ref"$, '
+        'redistribution time $t_"red"$, ratio $sigma \\/ sigma_"ref"$ of the von Mises stress at '
+        'the position considered to the reference stress at $t = 0$ and at $t = 10 thin t_"red"$, '
+        'and damage $D$ at $t = t_"red"$.',
         "tbl:components",
     )
 
 
-def later(f: Facts):
-    """The weight of life and the scatter of the damage as time goes on."""
+def times(f: Facts):
+    """The weight of life and the scatter of the damage at three times."""
     rows = []
     for name, words in NAMES.items():
-        found = f.later(name)
+        found = [f.scatter(name, at) for at in f.relative_times]
         weights = [f"{row['weight of life']:.2f}" for row in found]
         rows.append((words, *weights, *(f"{row['deviation']:.2f}" for row in found)))
     return _table(
         rows,
         (
             "Component",
-            "Weight, 1000 h",
-            "Weight, 3000 h",
-            "Weight, 10 000 h",
-            "Scatter, 1000 h",
-            "Scatter, 3000 h",
-            "Scatter, 10 000 h",
+            *(f"Weight at {at:g}" for at in f.relative_times),
+            *(f"Scatter at {at:g}" for at in f.relative_times),
         ),
-        "Weight of life in the reference material and scatter of the damage of the "
-        f"{f.results['casts']['number']} casts at three times. Scatter is the standard deviation "
-        "of the logarithm of the damage.",
-        "tbl:later",
+        "Weight of life $kappa$ in the reference material and scatter of the damage of the "
+        f"{f.results['casts']['number']} casts at 0.1, 1 and 10 times the redistribution time "
+        '$t_"red"$ of the reference material. Scatter is the standard deviation of the logarithm '
+        "of the damage.",
+        "tbl:times",
     )
 
 
@@ -150,10 +206,11 @@ def scatter(f: Facts):
             "Single strength",
             "Upper limit",
         ),
-        "Standard deviation of the logarithm of the damage after 1000 hours for the "
+        "Standard deviation of the logarithm of the damage at the redistribution time for the "
         f"{f.results['casts']['number']} casts. The last three columns are the results for damage "
-        "proportional to a power of time, with the weight of life at 1000 hours, for one strength "
-        "of each cast, and the upper limit for a mean damage rate that does not increase.",
+        "proportional to a power of time, with the weight of life at the redistribution time, for "
+        "one strength of each cast, and the upper limit for a mean damage rate that does not "
+        "increase.",
         "tbl:scatter",
     )
 

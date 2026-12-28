@@ -9,7 +9,7 @@ from scipy.integrate import quad, solve_ivp
 from scipy.optimize import linprog
 from scipy.stats import norm
 
-# ------------------------------------------------------------------ Theorem 19
+# ------------------------------------------------------------ anylink
 
 
 def bars(rng):
@@ -148,7 +148,7 @@ def test_anylink():
     assert min(seen.values()) > 20, seen
 
 
-# ------------------------------------------------------------- Proposition 20
+# ------------------------------------------------------------ correlation
 
 
 class Pieces:
@@ -222,7 +222,7 @@ def test_correlation():
     assert min(seen.values()) > 5, seen
 
 
-# ------------------------------------------------------------- Proposition 21
+# ------------------------------------------------------------ normal
 
 
 def reach(x0, y0, alpha, beta, rho):

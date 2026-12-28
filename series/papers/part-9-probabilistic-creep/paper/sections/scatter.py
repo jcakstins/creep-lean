@@ -79,6 +79,11 @@ def section(paper: Context) -> list:
             "sensitivity analysis, has the same order.",
         ),
         "### Variance of the logarithm of the damage",
+        text(
+            "The scatter of a positive quantity is measured by the variance or by the standard",
+            'deviation of its natural logarithm. $"Var"$ denotes the variance, $"Cov"$ the',
+            "covariance, and $Delta$ the difference of a quantity between two casts.",
+        ),
         n.statement(
             "variance",
             """The ratios $k > 0$ and $y > 0$ of a cast are random, with any joint distribution for
@@ -131,5 +136,96 @@ def section(paper: Context) -> list:
             "If $ln k$ and $ln y$ are negatively correlated, $0 < kappa_* < 1$. Damage that grows",
             "as the power $kappa_*$ of time then scatters less than both the life and the",
             "ductility, because casts with a long life tend to have a low ductility.",
+        ),
+        "### Reference stress and redistribution time {#sec:time}",
+        text(
+            "The weight of life of a component varies with time while the stress redistributes. A",
+            "time scale of this process is required to compare components, loads and materials.",
+            "The *reference stress* of a component under the load $F$ is defined by [@webster1994]",
+        ),
+        tb.equation('sigma_"ref" = F / F_"L" thin sigma_"y" ,', label="eq:reference"),
+        text(
+            'where $F_"L"$ is the limit load, that is, the load at which a component of the same',
+            "shape collapses if it is made of a rigid, perfectly plastic material with the yield",
+            'stress $sigma_"y"$. The limit load is proportional to $sigma_"y"$. The reference',
+            "stress is therefore independent of the yield stress and proportional to the load. The",
+            "*redistribution time* of a component made of the reference material is",
+        ),
+        tb.equation(
+            't_"red" = sigma_"ref" / (E thin v_0 (sigma_"ref")) ,', label="eq:redistribution"
+        ),
+        text(
+            "with the elastic modulus $E$ and the minimum creep rate $v_0$ of the reference",
+            'material as a strain per unit time. In a creep test at the stress $sigma_"ref"$, the',
+            "creep strain accumulated in this time at the minimum creep rate is equal to the",
+            'elastic strain $sigma_"ref" \\/ E$ [@webster1994]. Time scales of this kind for the',
+            "redistribution of stress were examined in [@calladine1969; @bill1969]. A cast creeps",
+            "$y \\/ k$ times as fast as the reference material, so that its own redistribution",
+            'time is $k t_"red" \\/ y$. If the creep and damage rates are powers of the stress and',
+            "the component is under loads alone, without thermal strains, prescribed displacements",
+            "or creep strain at time 0, the time enters the scatter of the damage only through the",
+            'ratio $T \\/ t_"red"$.',
+        ),
+        n.statement(
+            "level",
+            f"""A component is under the conditions of {n.name("cast")}, and its strains and
+            displacements are small. The creep rate and the damage rate of its reference material
+            depend on the stress and the position alone, and multiplication of the stress by any
+            factor $q > 0$ multiplies the creep rate by $q^n$ and the damage rate by $q^m$, with
+            real $n$ and $m$. A second component of the same shape carries $lambda_F$ times the
+            loads. Its reference material has $lambda_E$ times the elastic modulus and the same
+            Poisson's ratio and, at the same stress and position, creeps at $lambda_v$ times the
+            rate and is damaged at $lambda_D$ times the rate. Its thermal strains, its prescribed
+            displacements and its creep strains at time 0 are $lambda_F \\/ lambda_E$ times those of
+            the first component. The four factors are positive. The redistribution times of
+            @eq:redistribution at one position are $t_"red"$ in the first and $tilde(t)_"red"$ in
+            the second component, for the reference stresses $sigma_"ref" > 0$ and $lambda_F thin
+            sigma_"ref"$. Let $T > 0$ and $tilde(T) \\/ tilde(t)_"red" = T \\/ t_"red"$. Then the
+            stresses in the second component at the time $tilde(T)$ are $lambda_F$ times those in
+            the first at the time $T$. The damages $D_(k, y)$ and $tilde(D)_(k, y)$ of a cast at the
+            same position of the first and the second component satisfy""",
+            """$display(tilde(D)_(k, y) (tilde(T)) = Lambda thin D_(k, y) (T))$""",
+            """with a number $Lambda > 0$ that is the same for all $k, y > 0$. The weight of life,
+            where it is defined, is the same in the second component at the time $tilde(T)$ as in
+            the first at the time $T$. If the damage $D(t)$ in the first component is positive for
+            $t > 0$ and the ratios $k > 0$ and $y > 0$ are random, with any joint distribution,
+            $ln D_(k, y) (T)$ and $ln tilde(D)_(k, y) (tilde(T))$ have the same variance.""",
+        ),
+        proof(
+            text(
+                "Let $sigma(t)$, $c(t)$ and $u(t)$ be the stress, creep strain and displacement",
+                "of the first component and $g = lambda_F^(n - 1) thin lambda_E thin lambda_v$.",
+                "The fields $lambda_F thin sigma(g t)$, $(lambda_F \\/ lambda_E) thin c(g t)$",
+                "and $(lambda_F \\/ lambda_E) thin u(g t)$ are in equilibrium with the loads of",
+                "the second component, because the strains are small. They satisfy its elastic",
+                "law, have its thermal strains and prescribed displacements, and begin with its",
+                "creep strains at time 0. Their creep rate is $(lambda_F \\/ lambda_E) thin g",
+                "thin dot(c) (g t) = lambda_v thin lambda_F^n thin dot(c) (g t)$, which is the",
+                "creep rate of its reference material at the stress $lambda_F thin sigma(g t)$.",
+                "As the solution is unique, these fields are the history of the second",
+                "component. The damage rate is $lambda_D thin lambda_F^m$ times that of the",
+                "first component at the time $g t$, so that the damage of the second reference",
+                "material is $tilde(D)(t) = Lambda D(g t)$ with $Lambda = lambda_D thin",
+                "lambda_F^m \\/ g$. By",
+                '@eq:redistribution $t_"red" \\/ tilde(t)_"red" = g$, hence $g thin tilde(T) = T$.',
+                f"{n.name('cast')} gives the relation for every cast. A constant factor changes",
+                "neither the weight of life nor the variance of the logarithm.",
+            )
+        ),
+        text(
+            "The scaling of the solution is that of dimensional analysis and is not new. Its",
+            "consequence for a component under loads alone, without thermal strains, prescribed",
+            "displacements or creep strain at time 0, is that the weight of life at a position,",
+            "and the scatter for given casts, are each one curve against",
+            '$t \\/ t_"red"$ for all load levels, elastic moduli and creep rates.',
+            "The shape, the load distribution, Poisson's ratio and the creep and damage laws,",
+            "except for constant factors, are the same. The same holds for a bar at constant",
+            "strain with its strain in place of the load. Thermal strains and prescribed",
+            "displacements that cause stress in addition to a load do not usually change with",
+            "the load, and the curves then in general depend on the load level. The magnitude of",
+            "the damage, and with it the failure probability, contains the factor $Lambda$ and",
+            "depends on the load level. Any other stress that is proportional to the load would",
+            "serve equally in @eq:redistribution. For a component that carries no load, the",
+            "initial stress at the position considered is used as the reference stress.",
         ),
     ]

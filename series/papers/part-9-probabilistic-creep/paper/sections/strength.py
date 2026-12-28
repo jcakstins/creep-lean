@@ -123,7 +123,9 @@ def section(paper: Context) -> list:
             "If the mean damage rate does not increase, the scatter of the damage in a component",
             "is therefore at most that of the life or of the ductility in the creep test,",
             "whichever is larger. It vanishes, although the casts differ, if the damage grows as",
-            "the power $kappa_0$ of time. The following case comes close to this condition.",
+            "the power $kappa_0$ of time. The following case comes close to this condition. The",
+            "bar has the elastic modulus $E$ and creeps at the rate $A sigma^n$ at the stress",
+            "$sigma$.",
         ),
         n.statement(
             "heldbar",

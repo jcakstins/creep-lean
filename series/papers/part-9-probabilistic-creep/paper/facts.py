@@ -37,11 +37,14 @@ class Facts:
     def component(self, name: str) -> dict:
         return self.results["components"][name]
 
-    def weight(self, name: str) -> float:
-        return self.component(name)["weight of life"]
+    def scatter(self, name: str, at: float = 1.0) -> dict:
+        """The scatter of the damage at this time over the redistribution time."""
+        rows = self.results["scatter of casts"][name]
+        return next(row for row in rows if row["relative time"] == at)
 
-    def scatter(self, name: str, of: str = "casts") -> dict:
-        return self.results[f"scatter of {of}"][name]
+    @property
+    def relative_times(self) -> list[float]:
+        return [row["relative time"] for row in self.results["scatter of casts"][TUBE]]
 
     def link(self, name: str, time: float) -> dict:
         return next(row for row in self.results["links"][name] if row["time"] == time)
@@ -69,38 +72,33 @@ class Facts:
         slope = steel.RATE_EXPONENT * (1 - np.asarray(weight)) - steel.LIFE_EXPONENT
         return np.abs(slope) * self.one["deviation of strength"]
 
-    def reduction(self, name: str) -> float:
+    def reduction(self, name: str, at: float = 1.0) -> float:
         """The scatter of the creep test over that of the damage in a component."""
-        return self.results["casts"]["deviation of life"] / self.scatter(name)["deviation"]
+        return self.results["casts"]["deviation of life"] / self.scatter(name, at)["deviation"]
 
-    def later(self, name: str) -> list[dict]:
-        """The scatter of the damage in a component at each of the later times."""
-        return self.results["later scatter of casts"][name]
-
-    def last_reduction(self, name: str) -> float:
-        """The scatter of the creep test over that of the damage at the last of these times."""
-        return self.results["casts"]["deviation of life"] / self.later(name)[-1]["deviation"]
-
-    @property
-    def last_formula_errors(self) -> list[float]:
-        """How far the scatter from the weights is above that of the casts at the last time."""
-        rows = [self.later(name)[-1] for name in (TUBE, PLATE, HELD)]
-        return [row["from the weights"] / row["deviation"] - 1 for row in rows]
-
-    @property
-    def formula_errors(self) -> list[float]:
+    def formula_errors(self, at: float) -> list[float]:
         """How far the scatter from the weights is from that of the casts, by component."""
-        rows = [self.scatter(name) for name in (TUBE, PLATE, HELD)]
+        rows = [self.scatter(name, at) for name in (TUBE, PLATE, HELD)]
         return [abs(row["from the weights"] / row["deviation"] - 1) for row in rows]
 
     @property
     def strength_errors(self) -> list[float]:
         """How far the scatter from one strength is from that of the casts, by component."""
-        found = [
-            (self.deviation_of_strength(self.weight(name)), self.scatter(name)["deviation"])
-            for name in (CONSTANT, TUBE, PLATE)
+        rows = [self.scatter(name) for name in NAMES]
+        found = [(self.deviation_of_strength(row["weight of life"]), row) for row in rows]
+        return [float(abs(model / row["deviation"] - 1)) for model, row in found]
+
+    @property
+    def difference_of_loads(self) -> float:
+        """The largest change of the weight of life or of the scatter at another load."""
+        changes = [
+            abs(value - row[key])
+            for name, others in self.results["other loads"].items()
+            for other in others
+            for keys, key in (("weights", "weight of life"), ("deviations", "deviation"))
+            for value, row in zip(other[keys], self.results["scatter of casts"][name], strict=True)
         ]
-        return [float(abs(model / casts - 1)) for model, casts in found]
+        return max(changes)
 
     @cached_property
     def spread(self) -> dict[str, float]:

@@ -6,12 +6,18 @@ import tabard as tb
 from paperkit import Context, bullets, proof, text
 
 import schematic
+import tables
 
 
 def section(paper: Context) -> list:
     n = paper.numbered
     return [
         "## Formulation {#sec:model}",
+        text(
+            "@tbl:symbols lists the symbols. Those used within a single result or proof are",
+            "defined there.",
+        ),
+        tables.symbols(n),
         "### Ratios of a cast",
         text(
             "A *reference material* has the minimum creep rate $v_0 (sigma)$ and the rupture life",
@@ -35,16 +41,16 @@ def section(paper: Context) -> list:
             "**Constant ratios.** The ratios $k$ and $y$ of a cast are the same at every stress "
             "and in every state of the material. The *state* comprises the stress and the "
             "accumulated creep strain, but not the time.",
-            "**Steady operation.** The loads, the thermal strains and the temperature do not vary "
-            "with time. The elastic constants and the creep strain at time 0 are the same for all "
-            "casts.",
+            "**Steady operation.** The loads, the prescribed displacements, the thermal strains "
+            "and the temperature do not vary with time. The elastic constants and the creep "
+            "strain at time 0 are the same for all casts.",
             "**Ductility exhaustion.** Damage is creep strain divided by ductility and has no "
             "effect on the deformation.",
             "**No yielding.** The total strain is the sum of the elastic, thermal and creep "
             "strains. The material does not yield.",
-            "**Unique solution.** The loads, the thermal strains, the creep strain at time 0, the "
-            "elastic law and the creep law determine the stress and strain history of a component "
-            "uniquely.",
+            "**Unique solution.** The loads, the prescribed displacements, the thermal strains, "
+            "the creep strain at time 0, the elastic law and the creep law determine the stress "
+            "and strain history of a component uniquely.",
         ),
         text(
             "The damage at a position of the component at time $T$ is",
@@ -105,6 +111,7 @@ def section(paper: Context) -> list:
                 "Schematic."
             ),
             label="fig:model",
+            place="top",
         ),
         "### Weight of life {#sec:weight}",
         text(

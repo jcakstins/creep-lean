@@ -34,57 +34,84 @@ def _ticks(axis, places: tuple[float, ...], words: tuple[str, ...] | None = None
     axis.set_major_formatter(FuncFormatter(lambda value, _at: names.get(value, "")))
 
 
-def scatter(f: Facts) -> Figure:
-    fig, (history, spread) = figure(0.50, (1.0, 1.0))
-    graph_axes(history, "(a) Damage of the reference material", "time, h", "$D$")
-    history.set_xscale("log")
-    history.set_yscale("log")
+DECADES = (1e-3, 1e-2, 0.1, 1, 10)
+
+
+def _against_time(axis, title: str, name: str) -> None:
+    graph_axes(axis, title, r"$t\,/\,t_{\mathrm{red}}$", name)
+    axis.set_xscale("log")
+    axis.set_xlim(DECADES[0], DECADES[-1])
+    _ticks(axis.xaxis, DECADES, ("$10^{-3}$", "0.01", "0.1", "1", "10"))
+
+
+def _curves(f: Facts, axis, key: str, words: dict[str, tuple[float, float]]) -> None:
+    """A curve for each component against the time, with its name at a time and a height."""
     for name, color in COLORS.items():
         case = f.component(name)
-        history.plot(case["hours"], case["history"], color=color, linewidth=1.6)
-    for name, at, up in (
-        (CONSTANT, 6, 0.42),
-        (TUBE, 1.3, 0.50),
-        (PLATE, 1.3, 1.9),
-        (HELD, 9e4, 0.45),
-    ):
-        case = f.component(name)
-        value = np.interp(np.log(at), np.log(case["hours"]), np.log(case["history"]))
-        side = "right" if name == HELD else "left"
-        write(history, at, np.exp(value) * up, SHORT[name], ha=side, color=INK)
-    history.set_xlim(1, 1e5)
-    history.set_ylim(1e-4, 10)
-    _ticks(
-        history.xaxis, (1, 10, 100, 1e3, 1e4, 1e5), ("1", "10", "100", "$10^3$", "$10^4$", "$10^5$")
-    )
-    _ticks(
-        history.yaxis,
-        (1e-4, 1e-3, 1e-2, 0.1, 1, 10),
-        ("$10^{-4}$", "$10^{-3}$", "0.01", "0.1", "1", "10"),
-    )
+        axis.plot(case["relative times"], case[key], color=color, linewidth=1.6)
+        at, height = words[name]
+        write(axis, at, height, SHORT[name], ha="left")
 
-    graph_axes(spread, "(b) Standard deviation of $\\ln D$", r"weight of life, $\kappa$")
-    weight = np.linspace(0, 1, 200)
+
+def history(f: Facts) -> Figure:
+    fig, (stress, weight) = figure(0.50, (1.0, 1.0))
+    _against_time(stress, "(a) Stress", r"$\sigma\,/\,\sigma_{\mathrm{ref}}$")
+    _curves(
+        f,
+        stress,
+        "stress",
+        {CONSTANT: (1.4e-3, 0.80), TUBE: (1.8e-3, 1.27), PLATE: (6e-3, 1.82), HELD: (0.09, 0.52)},
+    )
+    stress.set_ylim(0, 2.2)
+    _against_time(weight, "(b) Weight of life", r"$\kappa$")
+    _curves(
+        f,
+        weight,
+        "weights",
+        {CONSTANT: (1.4e-3, 1.07), TUBE: (4e-3, 0.68), PLATE: (1.4e-3, 0.34), HELD: (0.06, 0.30)},
+    )
+    weight.set_ylim(0, 1.2)
+    _ticks(weight.yaxis, (0, 0.25, 0.5, 0.75, 1))
+    return fig
+
+
+def scatter(f: Facts) -> Figure:
+    fig, (course, spread) = figure(0.50, (1.0, 1.0))
     limit = f.scatter(CONSTANT)["limit"]
+    _against_time(course, "(a) Against time", r"standard deviation of $\ln D$")
+    _curves(
+        f,
+        course,
+        "deviations",
+        {CONSTANT: (1.4e-3, 0.99), TUBE: (6e-3, 0.72), PLATE: (1.4e-3, 0.32), HELD: (0.15, 0.90)},
+    )
+    for name, others in f.results["other loads"].items():
+        for other, marker, size in zip(others, ("o", "x"), (6.5, 4.0), strict=True):
+            course.plot(
+                f.relative_times,
+                other["deviations"],
+                marker,
+                color=COLORS[name],
+                markerfacecolor="white",
+                markersize=size,
+                clip_on=False,
+            )
+
+    graph_axes(spread, "(b) Against the weight of life", r"$\kappa$")
+    weight = np.linspace(0, 1, 200)
     spread.plot(weight, f.deviation(weight), color=INK, linewidth=1.4)
     spread.plot(weight, f.deviation_of_strength(weight), color=GREY, linewidth=1.2, linestyle="--")
-    spread.axhline(limit, color=GREY, linewidth=1.0, linestyle=":")
-    write(spread, 0.02, limit + 0.045, "upper limit", ha="left")
-    write(spread, 0.60, 0.72, "power of time", ha="right")
-    write(spread, 0.62, 0.30, "single strength", ha="left")
     for name, color in COLORS.items():
-        row = f.scatter(name)
-        spread.plot(row["weight of life"], row["deviation"], "o", color=color, markersize=7, **RING)
-    for name, dx, dy, side in (
-        (CONSTANT, -0.03, 0.0, "right"),
-        (TUBE, -0.02, 0.08, "right"),
-        (PLATE, 0.035, -0.03, "left"),
-        (HELD, 0.0, 0.17, "center"),
-    ):
-        row = f.scatter(name)
-        write(spread, row["weight of life"] + dx, row["deviation"] + dy, SHORT[name], ha=side)
+        rows = [f.scatter(name, at) for at in f.relative_times]
+        places = [row["weight of life"] for row in rows], [row["deviation"] for row in rows]
+        spread.plot(*places, "o", color=color, markersize=6.5, **RING)
+    for axis, at in ((course, 1.4e-3), (spread, 0.02)):
+        axis.axhline(limit, color=GREY, linewidth=1.0, linestyle=":")
+        write(axis, at, limit + 0.045, "upper limit", ha="left")
+        axis.set_ylim(0, 1.3)
+    write(spread, 0.56, 0.72, "power of time", ha="right")
+    write(spread, 0.66, 0.34, "single strength", ha="left")
     spread.set_xlim(0, 1.03)
-    spread.set_ylim(0, 1.3)
     _ticks(spread.xaxis, (0, 0.25, 0.5, 0.75, 1))
     return fig
 

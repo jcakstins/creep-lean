@@ -9,7 +9,6 @@ from __future__ import annotations
 import argparse
 import json
 import math
-from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -17,9 +16,10 @@ import numpy as np
 from scipy import stats
 
 from part9 import steel
-from part9.cases import CASES, START, Case, plate
+from part9.cases import CASES, START, Case
 from part9.component import PointDamage
 from part9.population import (
+    deviation,
     drawn,
     failures,
     least_scatter,
@@ -31,7 +31,11 @@ from part9.population import (
 
 TARGET = Path(__file__).resolve().parent / "results.json"
 TIME = 1000.0
-"""The time in h at which the damage is asked for."""
+"""The time in h at which failures are asked for."""
+RELATIVE = (0.1, 1.0, 10.0)
+"""The times at which the scatter is asked for, over the redistribution time."""
+LEVELS = (0.7, 1.4)
+"""The other loads for which the scatter is set against that at the load of the study."""
 FASTEST = 100.0
 """How much faster than the reference metal a drawn cast may creep."""
 PER_DECADE = 30
@@ -39,59 +43,100 @@ PER_DECADE = 30
 FINER_PLATE = 16, 10
 """Elements around the hole and across the plate, against 12 and 8 in the study."""
 LATER = (TIME, 3000.0, 10000.0)
-"""The times in h of the shares of the bars that fail, and of the scatter as time goes on."""
+"""The times in h of the shares of the bars that fail."""
 TESTED = 19
 GROUPS = 20000
 STRENGTHS = 100000
-SHOWN = np.geomspace(1, TIME * FASTEST, 41)
+SHOWN = np.geomspace(1e-3, 10, 41)
+"""The times of the curves that are drawn, over the redistribution time."""
 
 
-def analysis(make: Callable[..., Case], end: float, per_decade: int = PER_DECADE, *mesh) -> Case:
-    return make(1 + round(per_decade * np.log10(end / START)), end, *mesh)
+def analysis(
+    name: str, end: float, *mesh: int, per_decade: int = PER_DECADE, level: float = 1.0
+) -> Case:
+    steps = 1 + round(per_decade * np.log10(end / START))
+    return CASES[name].case(steps, end, *mesh, level=level)
 
 
-def component(name: str) -> tuple[PointDamage, dict]:
-    """The analysis of the reference metal for a component."""
-    case = analysis(CASES[name], TIME * FASTEST)
-    point, stress = case.damage(), case.stress()
+def slowing(name: str, case: Case) -> PointDamage:
+    """The damage at the point, once it is seen that its mean rate never rises."""
+    point = case.damage()
     if not point.mean_rate_falls:
         raise AssertionError(f"the mean damage rate rises at some time: {name}")
+    return point
+
+
+def last_time(casts: np.ndarray, unit: float) -> float:
+    """The time in h up to which the analysis must go for the scatter of these casts."""
+    return 1.01 * RELATIVE[-1] * unit * np.max(casts[:, 1] / casts[:, 0])
+
+
+def component(name: str, casts: np.ndarray) -> tuple[PointDamage, dict]:
+    """The analysis of the reference metal for a component."""
+    made = CASES[name]
+    reference, unit = made.reference_stress(), made.redistribution_time()
+    case = analysis(name, max(TIME * FASTEST, last_time(casts, unit)))
+    point, stress = slowing(name, case), case.stress() / reference
+    shown = np.interp(np.log(SHOWN * unit), np.log(case.one.times[1:]), stress[1:])
     return point, {
+        "load": made.load,
+        "reference stress": float(reference),
+        "redistribution time": float(unit),
+        "damage": float(point.at(unit)),
         "first stress": float(stress[0]),
-        "last stress": float(stress[-1]),
-        "damage": float(point.at(TIME)),
-        "weight of life": float(point.weight_of_life(TIME)),
-        "hours": SHOWN.tolist(),
-        "history": point.at(SHOWN).tolist(),
-        "weights": point.weight_of_life(SHOWN).tolist(),
+        "relative times": SHOWN.tolist(),
+        "stress": shown.tolist(),
+        "history": point.at(SHOWN * unit).tolist(),
+        "weights": point.weight_of_life(SHOWN * unit).tolist(),
+        "deviations": [float(deviation(point.cast(x * unit, *casts.T))) for x in SHOWN],
+    }
+
+
+def relative_scatter(name: str, point: PointDamage, casts: np.ndarray, level: float = 1.0) -> list:
+    """The scatter at the times `RELATIVE` over the redistribution time."""
+    unit = CASES[name].redistribution_time(level)
+    return [{"relative time": x, **scatter(point, x * unit, casts)} for x in RELATIVE]
+
+
+def at_level(name: str, level: float, casts: np.ndarray) -> dict:
+    """The scatter in a component at another load, from an analysis of its own."""
+    unit = CASES[name].redistribution_time(level)
+    point = slowing(name, analysis(name, last_time(casts, unit), level=level))
+    rows = relative_scatter(name, point, casts, level)
+    return {
+        "level": level,
+        "redistribution time": float(unit),
+        "weights": [row["weight of life"] for row in rows],
+        "deviations": [row["deviation"] for row in rows],
     }
 
 
 def finer_steps(name: str) -> float:
     """The damage with twice as many time steps."""
-    return float(analysis(CASES[name], TIME, 2 * PER_DECADE).damage().at(TIME))
+    return float(analysis(name, TIME, per_decade=2 * PER_DECADE).damage().at(TIME))
 
 
 def finer_mesh() -> float:
     """The damage in the plate with a finer mesh."""
-    return float(analysis(plate, TIME, PER_DECADE, *FINER_PLATE).damage().at(TIME))
+    return float(analysis("plate with a hole", TIME, *FINER_PLATE).damage().at(TIME))
 
 
 def of_each_bar(name: str, casts: np.ndarray) -> list[float]:
     """The damage from an analysis of its own for each cast."""
-    case = analysis(CASES[name], TIME)
+    case = analysis(name, TIME)
     return [float(case.damage(y / k).at(TIME) / k) for k, y in casts]
 
 
-def analyses(bars: np.ndarray) -> tuple[dict[str, PointDamage], dict]:
+def analyses(bars: np.ndarray, casts: np.ndarray) -> tuple[dict[str, PointDamage], dict]:
     """All analyses, several at a time. The damage from one analysis is set against that with finer
     steps, with a finer mesh, and from an analysis of its own for every fourth bar, as if each were
-    a cast."""
+    a cast. The scatter of the casts is also found at other loads."""
     some = bars[::4]
     with ProcessPoolExecutor() as pool:
-        first = {name: pool.submit(component, name) for name in CASES}
+        first = {name: pool.submit(component, name, casts) for name in CASES}
         steps = {name: pool.submit(finer_steps, name) for name in CASES}
         mesh = pool.submit(finer_mesh)
+        levels = {name: [pool.submit(at_level, name, v, casts) for v in LEVELS] for name in CASES}
         parts = np.array_split(some, 4)
         own = {name: [pool.submit(of_each_bar, name, part) for part in parts] for name in CASES}
         points = {name: job.result()[0] for name, job in first.items()}
@@ -105,6 +150,7 @@ def analyses(bars: np.ndarray) -> tuple[dict[str, PointDamage], dict]:
                 name: float(np.max(np.abs(points[name].cast(TIME, *some.T) / damage - 1)))
                 for name, damage in each.items()
             },
+            "other loads": {name: [job.result() for job in jobs] for name, jobs in levels.items()},
         }
 
 
@@ -167,19 +213,16 @@ def study() -> dict:
     life, rate = steel.cast_factors()
     casts = np.column_stack([life, life * rate])
     bars = np.array([[bar.life_ratio, bar.ductility_ratio] for bar in steel.bars()])
-    points, found = analyses(bars)
+    points, found = analyses(bars, casts)
     against = tests()
     return {
         "time": TIME,
         **found,
         "casts": described(casts),
         "bars": described(bars),
-        "scatter of casts": {name: scatter(point, TIME, casts) for name, point in points.items()},
-        "later scatter of casts": {
-            name: [{"time": time, **scatter(point, time, casts)} for time in LATER]
-            for name, point in points.items()
+        "scatter of casts": {
+            name: relative_scatter(name, point, casts) for name, point in points.items()
         },
-        "scatter of bars": {name: scatter(point, TIME, bars) for name, point in points.items()},
         "links": {
             name: [{"time": time, **share_that_fails(point, time, bars)} for time in LATER]
             for name, point in points.items()

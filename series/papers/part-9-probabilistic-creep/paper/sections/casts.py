@@ -143,7 +143,8 @@ def section(paper: Context) -> list:
             label="eq:gap",
         ),
         text(
-            "for all combinations $sigma, dot(c), d$ of the band. The *bound of the trial",
+            "for all combinations $sigma, dot(c), d$ of the band, where the colon denotes the sum",
+            "of the products of the tensor components. The *bound of the trial",
             "solution* is",
         ),
         tb.equation(

@@ -38,7 +38,7 @@ was = "Three assumptions are made."
 why = "The proof needs a unique solution, and the same creep strain at time 0 for all casts. Neither was stated."
 verdict = "repaired"
 severity = "minor"
-now = "The loads, the thermal strains, the creep strain at time 0, the elastic law and the creep law determine the stress and strain history of a component uniquely."
+now = "The loads, the prescribed displacements, the thermal strains, the creep strain at time 0, the elastic law and the creep law determine the stress and strain history of a component uniquely."
 
 [[fault]]
 found = "2026-12-28 by referee 9a"
@@ -214,7 +214,7 @@ was = "The damage of all components made of an untested cast is bounded, with a 
 why = "As in the abstract."
 verdict = "repaired"
 severity = "minor"
-now = "If the mean damage rate does not increase, the damage of all components made of an untested cast is bounded, with a stated probability, by the scatter of the tested casts, provided that the untested cast is exchangeable with them (Theorem 16)."
+now = "If the mean damage rate does not increase, the damage of all components made of an untested cast is bounded, with a stated probability, by the scatter of the tested casts, provided that the untested cast is exchangeable with them (Theorem 17)."
 
 [[fault]]
 found = "2026-12-28 by referee 9d"
@@ -262,7 +262,7 @@ was = "Trial solution for the band that contains the tested casts (Theorem 17)"
 why = "The envelope of the tested creep laws is not such a band. For 20 casts with the damage rates r and 1/r at two stresses an untested cast exceeds the envelope with probability 2/20 and not 1/20."
 verdict = "repaired"
 severity = "substantial"
-now = "Trial solution for the band whose width is the highest score of the tested casts, from bands of all widths fixed before the tests (Theorem 17)"
+now = "Trial solution for the band whose width is the highest score of the tested casts, from bands of all widths fixed before the tests (Theorem 18)"
 
 [[fault]]
 found = "2026-12-28 by referee 9e"
@@ -286,7 +286,7 @@ was = "If both properties are measured on the same casts, one test programme sup
 why = "With two separate highest scores a and -a the probability is 2/(m + 1)."
 verdict = "repaired"
 severity = "minor"
-now = "If both properties are measured on the same casts and combined in one score, such as the scatter factor in Theorem 16, one test programme supports the probability $1 \\/ (m + 1)$."
+now = "If both properties are measured on the same casts and combined in one score, such as the scatter factor in Theorem 17, one test programme supports the probability $1 \\/ (m + 1)$."
 
 [[fault]]
 found = "2026-12-28 by referee 9e"
@@ -310,7 +310,7 @@ was = "and a measured correlation coefficient alone is shown not to exclude it"
 why = "As in the section on the dependence."
 verdict = "repaired"
 severity = "substantial"
-now = "At low failure probabilities a measured rank correlation coefficient alone does not exclude it."
+now = "A measured rank correlation $r$ therefore does not exclude the least favourable failure probability $p^*$ if it lies in this interval"
 
 [[fault]]
 found = "2026-12-28 by referee 9f"
@@ -318,7 +318,7 @@ was = "A correlation coefficient between creep rate and ductility does not in it
 why = "As in the section on the dependence."
 verdict = "repaired"
 severity = "substantial"
-now = "A rank correlation coefficient between creep rate and ductility does not in itself justify a reduced failure probability if it lies in the interval of Proposition 20, as is the case at low failure probabilities."
+now = "A rank correlation coefficient between creep rate and ductility does not in itself justify a reduced failure probability if it lies in the interval of Proposition 21, which is wide at low failure probabilities."
 
 [[fault]]
 found = "2026-12-28 by referee 9f"
@@ -334,7 +334,7 @@ was = "The conditions under which it is conservative to neglect a positive corre
 why = "Proposition 20 contains no such condition."
 verdict = "repaired"
 severity = "minor"
-now = "A range of measured rank correlations that do not exclude it is given (Proposition 20), and for lognormal variables the condition under which it is conservative to neglect a positive correlation (Proposition 21)."
+now = "A range of measured rank correlations that do not exclude it is given (Proposition 21), and for lognormal variables the condition under which it is conservative to neglect a positive correlation (Proposition 22)."
 
 [[fault]]
 found = "2026-12-28 by referee 9f"
@@ -374,7 +374,7 @@ was = "The loads, the elastic law and the creep law determine the stress and str
 why = "A bar held at the strain 1 has the initial stress E without a thermal strain and E/2 with the thermal strain 0.5."
 verdict = "repaired"
 severity = "minor"
-now = "The loads, the thermal strains, the creep strain at time 0, the elastic law and the creep law determine the stress and strain history of a component uniquely."
+now = "The loads, the prescribed displacements, the thermal strains, the creep strain at time 0, the elastic law and the creep law determine the stress and strain history of a component uniquely."
 
 [[fault]]
 found = "2026-12-28 by referee 9a"
@@ -454,7 +454,7 @@ was = "such as the scatter factor, one test programme supports"
 why = "As the width of a band of Theorem 17 the scatter factor gives no finite bound, because it does not limit the creep rate of a cast with a high ductility."
 verdict = "repaired"
 severity = "minor"
-now = "such as the scatter factor in Theorem 16, one test programme supports"
+now = "such as the scatter factor in Theorem 17, one test programme supports"
 
 [[fault]]
 found = "2026-12-28 by referee 9e"
@@ -478,7 +478,7 @@ was = "a measured correlation coefficient alone does not exclude it"
 why = "Proposition 20 concerns the rank correlation. With p* = 0.01 a case exists in which an ordinary correlation of 0.1 of the logarithms limits the failure probability to 0.35 %."
 verdict = "repaired"
 severity = "minor"
-now = "a measured rank correlation coefficient alone does not exclude it"
+now = "A measured rank correlation $r$ therefore does not exclude the least favourable failure probability $p^*$ if it lies in this interval"
 
 [[fault]]
 found = "2026-12-28 by referee 9f"
@@ -526,7 +526,7 @@ was = "Theorem 12 and Theorem 16 do not hold at positions where the mean damage 
 why = "With D = t^1.1, unit variances and no covariance the variance is 1.22, below the bound of 2, although the mean damage rate increases."
 verdict = "repaired"
 severity = "minor"
-now = "Theorem 12 and Theorem 16 need not hold at positions where the mean damage rate increases"
+now = "Theorem 13 and Theorem 17 need not hold at positions where the mean damage rate increases"
 
 [[fault]]
 found = "2026-12-28 by referee 9c"
@@ -542,7 +542,7 @@ was = "The results on creep rate and rupture life assume in addition a single st
 why = "Theorem 11 stands in another row of the table and assumes it as well. For Proposition 7 it is a result and not an assumption."
 verdict = "repaired"
 severity = "minor"
-now = "The sensitivity in Theorem 11 and the results on creep rate and rupture life after Proposition 7 assume in addition a single strength of each cast"
+now = "The sensitivity in Theorem 12 and the results on creep rate and rupture life after Proposition 8 assume in addition a single strength of each cast"
 
 [[fault]]
 found = "2026-12-28 in reading 41c63b3e83aef6d7"
@@ -550,7 +550,7 @@ was = "For 18 casts of Type 304 steel at 593 °C the computed standard deviation
 why = "The factors were computed for one time, 1000 hours (results.json `time: 1000.0`; caption of tbl:scatter \"after 1000 hours\"), and the abstract does not say so. For the tube and the plate they depend strongly on it, because both carry a primary load and the weight of life returns towards one. Proposition 6 with the variances of the casts and the stored weights gives for the tube 2.4 at 1000 h (weight 0.50), 1.23 at 10 000 h (0.85) and 1.02 at 100 000 h (0.98), and for the plate 2.0, 1.21 (0.86) and 1.03 (0.98). A reader would take the factors as properties of the components over their life."
 verdict = "repaired"
 severity = "substantial"
-now = "the computed standard deviation of the logarithm of the damage after 1000 hours is lower than that of the life in the creep test by a factor of 2.5 at the bore of a pressurised tube, 2.3 at a hole in a plate and 3.6 in a bar at constant strain. In the tube and the plate, which carry a primary load, the factor decreases to 1.6 and 1.5 after 10 000 hours."
+now = "For 18 casts of Type 304 steel at 593 °C the computed standard deviation of the logarithm of the damage at the redistribution time is lower than that of the life in the creep test by a factor of 2.0 at the bore of a pressurised tube, 2.1 at a hole in a plate and 1.9 in a bar at constant strain."
 
 [[fault]]
 found = "2026-12-28 in reading 41c63b3e83aef6d7"
@@ -558,7 +558,7 @@ was = "The weight of life quantifies this: for the casts considered the standard
 why = "The factor 3.6 = 1.066/0.299 is that of the standard deviations of the logarithm of the damage and of the life, and it was computed after 1000 hours only (tbl:scatter, results.json `scatter of casts`). The sentence names neither the logarithm nor the time."
 verdict = "repaired"
 severity = "minor"
-now = "For the casts considered the standard deviation of the logarithm of the damage in the bar at constant strain after 1000 hours is lower than that in the creep test by a factor of 3.6."
+now = "For the casts considered the standard deviation of the logarithm of the damage in the bar at constant strain is lower than that in the creep test by a factor of 1.9 at the redistribution time and 3.1 at ten times this time."
 
 [[fault]]
 found = "2026-12-28 in reading 41c63b3e83aef6d7"
@@ -574,7 +574,7 @@ was = "evaluated at the bore; a plate with a circular hole under a remote tensio
 why = "The von Mises stress of the elastic tube at the bore is sqrt(3) * 75 * 4/3 = 173.2 MPa. The value used is 165.0 MPa (results.json `tube wall`, `first stress` 164.99; table 165), which is 173.2/1.025^2 = 164.9, the stress in the middle of the innermost of the 20 rings, 2.5 % of the inner radius away from the bore. At load application the damage rate at the bore is higher by (1.05)^7.555 = 1.45."
 verdict = "repaired"
 severity = "minor"
-now = "evaluated in the innermost of 20 rings of equal width, whose middle is 2.5 % of the inner radius from the bore; a plate with a circular hole under a remote tension of 70 MPa"
+now = "It is evaluated in the innermost of 20 rings of equal width, whose middle is 2.5 % of the inner radius from the bore."
 
 [[fault]]
 found = "2026-12-28 in reading 41c63b3e83aef6d7"
@@ -582,7 +582,7 @@ was = "The tests support this between\n  69 and 241 MPa for the creep rate and b
 why = "Below 207 MPa the support is from three casts only (544, 807, 845; results.json `long tests`), each relative to cast 796. The paper says \"down to 69 MPa for the creep rate of three casts\". The README drops this limit and does not name the life ratio, which like the ductility was compared only between 207 and 241 MPa."
 verdict = "repaired"
 severity = "minor"
-now = "The tests support this between\n  207 and 241 MPa for both ratios, and down to 69 MPa for the creep rate of three casts."
+now = "The tests support this only between 207 and 241 MPa for both ratios and down to 69 MPa for the creep rate of three casts."
 
 [[fault]]
 found = "2026-12-28 in reading 41c63b3e83aef6d7"
@@ -590,7 +590,7 @@ was = "Five of six comparisons agree, some of them with little power because rep
 why = "In tbl:comparisons four comparisons have \"Yes\" (T2, T3, T5, T6), T4 has \"No\", and T1 has \"Known beforehand\": it \"used known numbers and is an illustration\". Counted against criteria written down beforehand, as the README says below, four agree and not five."
 verdict = "repaired"
 severity = "minor"
-now = "Of six comparisons four agree, some of them with little power because repeated tests scatter widely."
+now = "Of six comparisons with published tests one fails: 2 of 10 pressurised tubes exceed the bound derived from bars of other casts"
 
 [[fault]]
 found = "2026-12-28 in reading e29b5afb65a67e55"
@@ -654,7 +654,7 @@ was = "a plate with a circular hole under a remote tension of 70 MPa, with half 
 why = "The length of the plate is missing, and the result depends on it. The initial stress of 281 MPa is 4.0 times 70 MPa. An elastic plane-stress analysis (Q4 mesh, 80 by 120 elements in a quarter) gives 289 MPa at the hole if half the length is also three radii, but 244 MPa for a long plate. The tension is hence applied at three radii from the centre and is not remote. A reader who takes \"remote\" as written cannot reproduce the table."
 verdict = "repaired"
 severity = "minor"
-now = "a square plate with a circular hole under a uniform tension of 70 MPa on two opposite edges, with half the width and half the length equal to three hole radii and a thickness of 0.8 hole radii, evaluated at the integration point with the highest elastic stress at the hole"
+now = "The plate is evaluated at the integration point with the highest elastic stress at the hole."
 
 [[fault]]
 found = "2026-12-28 in reading fcea05bdaf1f0603"

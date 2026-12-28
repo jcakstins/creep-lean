@@ -27,10 +27,15 @@ mean so far, as in relaxation.
 With damage proportional to `t^κ`, the variance of `ln D` is
 `κ² Var(ln k) + (1 - κ)² Var(ln y) + 2 κ (1 - κ) Cov(ln k, ln y)`.
 
-**Evidence.** Proved in Lean (G5, G7). Computed for 18 casts of Type 304 steel: after 1000 hours
-the scatter is lower than that of the life in a creep test at the bore of a tube, at a hole in a plate
-and in a bar held at constant strain. In the tube and the plate, which carry a primary load, the
-reduction decreases with time.
+The *redistribution time* is `t_red = σ_ref / (E v0(σ_ref))`, with the reference stress `σ_ref`, the
+elastic modulus `E` and the creep rate `v0` of the reference material. If the creep and damage rates are
+powers of the stress and the component is under loads alone (no thermal strains, prescribed displacements
+or creep strain at time 0), the scatter at a given `t / t_red` is the same at every load level.
+
+**Evidence.** Proved in Lean (G5, G7, G8). Computed for 18 casts of Type 304 steel: at the redistribution
+time the scatter is lower than that of the life in a creep test at the bore of a tube, at a hole in a
+plate and in a bar held at constant strain. In the tube and the plate, which carry a primary load, the
+reduction is lost at later times. In the bar it increases.
 
 ### 3. Single strength of a cast
 

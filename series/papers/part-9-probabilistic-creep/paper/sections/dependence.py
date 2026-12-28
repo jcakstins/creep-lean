@@ -34,7 +34,8 @@ def section(paper: Context) -> list:
             "their dependence. In this section the ductility $delta$ of a cast is a single",
             "number, independent of the state. The cast creeps at $a$ times the rate of the",
             "reference material in the same state, and *failure* means that the equivalent creep",
-            "strain at the position considered reaches $delta$.",
+            "strain at the position considered reaches $delta$. $P(dot.c)$ denotes the probability",
+            "of an event.",
         ),
         n.statement(
             "anylink",

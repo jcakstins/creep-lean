@@ -6,7 +6,7 @@ population, is listed."""
 
 import itertools
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 
 import numpy as np
@@ -524,6 +524,42 @@ def test_power(seed):
     formula = power**2 * spread(share, log_k) + (1 - power) ** 2 * spread(share, log_y)
     formula += 2 * power * (1 - power) * link
     assert spread(share, np.log(damage)) == pytest.approx(formula, rel=1e-9, abs=1e-12)
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_level(seed):
+    """A second component with other loads, moduli, creep and damage rates. Each cast has a solution
+    of its own in both, at the same time over the redistribution time."""
+    rng = generator(28, seed)
+    body, bar = Bars.drawn(rng, steady=True), 0
+    n, m, time = body.exponent, rng.uniform(-2, 8), rng.uniform(0.3, 3)
+    load, stiff, fast, harm = np.exp(rng.normal(0, 0.5, 4))
+    other = replace(
+        body,
+        modulus=stiff * body.modulus,
+        creep=fast * body.creep,
+        load=load * body.load,
+        thermal=load / stiff * body.thermal,
+    )
+    s, (modulus, size) = rng.uniform(0.3, 3), np.exp(rng.normal(0, 1, 2))
+    unit = s / (modulus * size * s**n)
+    other_unit = load * s / (stiff * modulus * fast * size * (load * s) ** n)
+    other_time = time / unit * other_unit
+
+    def outcome(of: Bars, end: float, k: float, y: float, rate: float) -> tuple:
+        stress = of.run(y / k, end)[0][bar]
+        wear = rate * np.abs(stress) ** m / k
+        damage = np.trapezoid(wear, end * of.times)
+        return stress, damage, end * wear[-1] / damage
+
+    factors = []
+    for k, y in [(1.0, 1.0), *np.exp(rng.normal(0, 0.5, (3, 2)))]:
+        stress, damage, weight = outcome(body, time, k, y, 1.0)
+        other_stress, other_damage, other_weight = outcome(other, other_time, k, y, harm)
+        assert other_stress == pytest.approx(load * stress, rel=1e-5, abs=1e-6)
+        assert other_weight == pytest.approx(weight, rel=1e-4)
+        factors.append(other_damage / damage)
+    assert factors == pytest.approx([factors[0]] * 4, rel=1e-4)
 
 
 # --------------------------------------------------------------------------- one strength

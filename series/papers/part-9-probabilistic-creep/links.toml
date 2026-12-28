@@ -83,6 +83,24 @@ test = [
 ]
 
 [[result]]
+id = "level"
+what = "The scatter at every load, against the time over the redistribution time"
+algebra = [
+    "scatter.py: stress l s and strains (l/h) c, (l/h) u fit the modulus h E if s, c and u fit E",
+    "scatter.py: the creep strain (l/h) c(j t) grows at the rate a A (l s)^n",
+    "scatter.py: the redistribution time is j times shorter",
+    "scatter.py: damage at the other load = b l^m D(j T) / j",
+    "scatter.py: the weight of life is that of the first component at the time j T",
+]
+test = [
+    "test_printed_scaling.py: test_printed_level",
+    "test_printed_scaling.py: test_printed_level_conditions",
+    "test_statements.py: test_level",
+    "test_component.py: test_scatter_at_another_load",
+]
+study = ["other loads"]
+
+[[result]]
 id = "strength"
 what = "One strength for each cast is the same as one curve of life against creep rate"
 algebra = ["scatter.py: life = B (rate / A)^(-m/n) for every S and stress"]
@@ -309,6 +327,29 @@ algebra = ["scatter.py: the least variance is at kappa = (V2 - C) / (V1 + V2 - 2
 test = ["test_steel.py: test_least_scatter_against_a_search"]
 
 [[equation]]
+id = "eq:reference"
+what = "The reference stress of a component"
+given = "definition: the load over the limit load, times the yield stress [webster1994]"
+
+[[equation]]
+id = "eq:redistribution"
+what = "The redistribution time"
+given = "definition: the elastic strain over the creep rate, both at the reference stress [webster1994]"
+lean = ["redistributionTime"]
+test = ["test_component.py: test_redistribution_time_by_hand"]
+
+[[equation]]
+id = "eq:components"
+what = "The reference stresses of the tube and of the plate"
+algebra = [
+    "scatter.py: limit pressure of the tube = 2 / sqrt(3) sigma_y ln(r_o / r_i)",
+    "scatter.py: pressure over limit pressure times sigma_y = sqrt(3) p / (2 ln(r_o / r_i))",
+    "scatter.py: the steady stress for the exponent n tends to it as n grows",
+    "scatter.py: the reference stress on the net section of the plate carries the tension",
+]
+test = ["test_component.py: test_redistribution_time_by_hand"]
+
+[[equation]]
 id = "eq:cancel"
 what = "The weight of life at which strength has no effect"
 lean = ["power_strength", "worst_strength"]
@@ -451,6 +492,14 @@ what = "The plate with a hole"
 test = [
     "test_component.py: test_damage_at_a_hole_in_calculix",
     "test_component.py: test_the_plate_carries_its_load_and_its_mesh_converges",
+]
+
+[[code]]
+id = "cases.redistribution_time"
+what = "The redistribution time for a stress"
+test = [
+    "test_component.py: test_redistribution_time_by_hand",
+    "test_component.py: test_scatter_at_another_load",
 ]
 
 [[code]]

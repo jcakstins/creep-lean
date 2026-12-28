@@ -3,6 +3,8 @@
 The author of these tests had seen neither the Lean statements nor the other tests."""
 
 # ruff: noqa: B023  (each function is called in the pass of the loop that makes it)
+import copy
+
 import numpy as np
 import pytest
 from scipy.integrate import solve_ivp
@@ -272,3 +274,144 @@ def test_weights_range():
         h = 1e-7 * t
         kappa = t * (D(t + h) - D(t - h)) / (2 * h) / D(t)
         assert -1e-5 <= kappa <= 1 + 1e-5
+
+
+# ------------------------------------------------------------ level
+class Wall:
+    """Layers of a wall in plane stress, stress tensor (x, y, xy), strain linear over the thickness.
+    Forces N and moments M are given in the free directions, zero strain or curvature in the
+    others. Isotropic elastic layers with a modulus and a Poisson's ratio of their own, thermal and
+    initial creep strains, creep rate A f(s)^n and damage rate B h(s)^m, A and B by layer."""
+
+    def __init__(self, r, kind):
+        b = self.b = int(r.integers(2, 6))
+        self.z = np.sort(r.uniform(-1, 1, b)) + 0.3 * np.arange(b)
+        self.a = r.uniform(0.3, 2, b)
+        self.E, self.nu = lu(r, -0.5, 0.5, b), r.uniform(0, 0.45, b)
+        self.th = r.normal(size=(b, 1)) * [1, 1, 0] * (kind != "loads")
+        self.c0 = r.normal(size=(b, 3)) * 0.5 * (kind == "all")
+        self.P = r.normal(size=6) * 2 * (kind != "restrained")
+        self.free = np.full(6, False) if kind == "restrained" else r.random(6) < 0.8
+        self.given = np.zeros(6)  # strain and curvature of the directions that are not free
+        self.A, self.B, self.mix = lu(r, -1, 0.5, b), lu(r, -1, 1, b), r.uniform(0, 1)
+        self.n = r.uniform(-2, 1) if kind == "low n" else r.uniform(1, 9)
+        self.m = r.uniform(-2, 12)
+
+    def second(self, load, elastic, creep, damage, **other):
+        """The second component, each quantity multiplied as printed, except those in other.
+        Prescribed strains are zero, or in other."""
+        w = copy.copy(self)
+        w.P, w.E = load * self.P, elastic * self.E
+        w.th, w.c0 = load / elastic * self.th, load / elastic * self.c0
+        w.A, w.B = creep * self.A, damage * self.B
+        w.__dict__.update(other)
+        return w
+
+    def matrices(self):
+        """stress = s0 - R c, from equilibrium, the plane section and the elastic law."""
+        b, free = self.b, self.free
+        Q, G = np.zeros((3 * b, 3 * b)), np.zeros((3 * b, 6))
+        for i, (E, nu) in enumerate(zip(self.E, self.nu, strict=True)):
+            plane = np.array([[1, nu, 0], [nu, 1, 0], [0, 0, (1 - nu) / 2]])
+            Q[3 * i : 3 * i + 3, 3 * i : 3 * i + 3] = E / (1 - nu**2) * plane
+            G[3 * i : 3 * i + 3] = np.hstack([np.eye(3), self.z[i] * np.eye(3)])
+        H = (np.repeat(self.a, 3)[:, None] * G).T @ Q  # resultants of the stress Q e
+        X = np.zeros((6, 6))
+        X[np.ix_(free, free)] = np.linalg.inv((H @ G)[np.ix_(free, free)])
+        fixed = np.where(free, 0, self.given)
+        g0 = fixed + X @ (self.P - H @ G @ fixed)
+        R = Q - Q @ G @ X @ H
+        return Q @ G @ g0 - R @ self.th.ravel(), R
+
+    def rates(self, s):
+        x, y, q = s.reshape(-1, 3).T
+        mises = np.sqrt(x * x - x * y + y * y + 3 * q * q)
+        top = (x + y) / 2 + np.sqrt((x - y) ** 2 / 4 + q * q)
+        flow = np.stack([x - y / 2, y - x / 2, 3 * q], axis=1)
+        h = mises + self.mix * np.maximum(top, 0)
+        return (self.A * mises ** (self.n - 1))[:, None] * flow, self.B * h**self.m, mises
+
+    def run(self, T, k=1.0, y=1.0, stop=0.0):
+        """Stress, damage and damage rate at T in the wall made of the cast (k, y): it creeps y/k
+        times as fast and has y times the ductility. With stop: the time at which the equivalent
+        stress of a layer has fallen to that part of its first value, or T."""
+        s0, R = self.matrices()
+        j = 3 * self.b
+        _, first_damage, first = self.rates(s0 - R @ self.c0.ravel())
+
+        def f(t, x):
+            c, d, _ = self.rates(s0 - R @ x[:j])
+            return np.concatenate([y / k * c.ravel(), d / k])
+
+        def low(t, x):
+            return np.min(self.rates(s0 - R @ x[:j])[2] / first) - stop
+
+        low.terminal = True
+        x0 = np.concatenate([self.c0.ravel(), np.zeros(self.b)])
+        size = np.max(np.abs(s0)) / np.max(self.E)
+        atol = np.concatenate([np.full(j, 1e-10 * size), 1e-10 * first_damage * T / k])
+        sol = solve_ivp(
+            f, (0, T), x0, method="LSODA", rtol=1e-9, atol=atol, events=low if stop else None
+        )
+        assert sol.success
+        if stop:
+            return sol.t[-1]
+        s = s0 - R @ sol.y[:j, -1]
+        return s, sol.y[j:, -1], self.rates(s)[1] / k
+
+
+def redistribution(w, ref):
+    """The printed definition, with the modulus and the creep rate of the first layer."""
+    return ref / (w.E[0] * w.A[0] * ref**w.n)
+
+
+def level_error(w, w2, r, load):
+    """Largest relative error of the four printed conclusions for one pair of components."""
+    ref = lu(r, -1, 1)  # any positive reference stress
+    casts = np.vstack([[1, 1], lu(r, -1.5, 1.5, (3, 2))])
+    start = np.max(np.abs(w.matrices()[0]))
+    T = lu(r, -2, 1.5) * redistribution(w, start)
+    if w.n < 1:  # a layer can lose its stress in a finite time: no solution beyond it
+        fast = np.max(casts[:, 1] / casts[:, 0])
+        T = min(T, 0.9 * w.run(T * fast, stop=0.05) / fast)
+    T2 = T / redistribution(w, ref) * redistribution(w2, load * ref)
+    s, D, rate = map(np.array, zip(*[w.run(T, *c) for c in casts], strict=True))
+    s2, D2, rate2 = map(np.array, zip(*[w2.run(T2, *c) for c in casts], strict=True))
+    weight, weight2 = T * rate / D, T2 * rate2 / D2
+    part = r.dirichlet(np.ones(4))  # a joint distribution of k and y on the four casts
+    var, var2 = (part @ (np.log(d) - part @ np.log(d)) ** 2 for d in (D, D2))
+    return max(
+        np.max(np.abs(s2 / load - s)) / start,
+        np.max(np.abs(D2 / D / (D2[0] / D[0]) - 1)),  # one number for all casts at a position
+        np.max(np.abs(weight2 - weight) / (1 + np.abs(weight))),
+        np.max(np.abs(var2 - var) / (1 + var)),
+    )
+
+
+def test_printed_level():
+    """45 pairs of walls of 2 to 5 layers, loaded, with thermal and initial creep strains, or
+    restrained without load; n -2..9, m -2..12, the four factors over 2 decades, T 0.01 to 30 times
+    a redistribution time, 4 casts with k and y over 3 decades; every wall is integrated apart."""
+    r = np.random.default_rng(908)
+    for i in range(45):
+        w = Wall(r, ["loads", "thermal", "all", "restrained", "low n"][i % 5])
+        f = lu(r, -1, 1, 4)
+        assert level_error(w, w.second(*f), r, f[0]) < 1e-6
+
+
+def test_printed_level_conditions():
+    """3 walls without curvature for each departure from the conditions: thermal strains or initial
+    creep strains not multiplied, Poisson's ratio multiplied like the modulus. The conclusions hold
+    with prescribed strains multiplied by load / elastic, as printed, and fail with load alone."""
+    r = np.random.default_rng(909)
+    for _ in range(3):
+        w = Wall(r, "all")
+        w.n, w.free = r.uniform(3, 7), np.arange(6) < 3  # no curvature: statically indeterminate
+        f = (r.uniform(1.5, 3), r.uniform(0.3, 0.6), 1.0, 1.0)
+        assert level_error(w, w.second(*f), r, f[0]) < 1e-6
+        assert level_error(w, w.second(*f, th=w.th), r, f[0]) > 1e-2
+        assert level_error(w, w.second(*f, c0=w.c0), r, f[0]) > 1e-3
+        assert level_error(w, w.second(*f, nu=f[1] * w.nu), r, f[0]) > 1e-3
+        w.free, w.given = np.full(6, False), r.normal(size=6)
+        assert level_error(w, w.second(*f, given=f[0] / f[1] * w.given), r, f[0]) < 1e-6
+        assert level_error(w, w.second(*f, given=f[0] * w.given), r, f[0]) > 1e-2

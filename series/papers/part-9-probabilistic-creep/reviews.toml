@@ -210,3 +210,13 @@ unchecked = "Whether creep strain and ductility of real casts, or those in the e
 by = "a referee agent with a fresh context"
 date = 2026-12-28
 seal = "16e3adcf4e82b5aa"
+
+[[review]]
+result = "level"
+verdict = "holds"
+tried = "45 pairs of walls of two to five layers in plane stress, loaded, with thermal and initial creep strains, or restrained, n from -2 to 9, m from -2 to 12, the four factors over two decades and four casts with k and y over three decades, every wall integrated on its own: stresses, damage ratio, weight of life and variance agree to 1e-6. In three more walls prescribed strains times lambda_F/lambda_E agree. Thermal or creep strains that are not multiplied, a multiplied Poisson's ratio, and prescribed strains times lambda_F fail. By hand: a shallow truss with finite displacements has 1.64 times the stress instead of 2, so small displacements are needed. The first version named neither small strains, prescribed displacements nor the same Poisson's ratio. They are now printed."
+compared = "The four factors are l, eta, a, b > 0, the two powers hf and hw, equal T/t_red is hT. One factor on the compliance is the same Poisson's ratio, the linear map Y is small strains, and prescribed displacements are part of the thermal strain theta. The creep strain at time 0 is that of the scaled run. Lean shows that the scaled fields are a history; that there is no other is a printed assumption, now used in the proof. Lean's value 0 for an infinite variance is harmless, since the logarithms differ by a constant. Each step of the printed proof was followed. The abstract and the application speak of four components without thermal strains. The text after the proposition and the README name the conditions."
+unchecked = "Whether the stress on the net section is the exact limit load of the plate; the proposition allows any stress proportional to the load. The cited definitions of the reference stress and the redistribution time, whose source was not available. Exponents below 1 after a layer has lost its stress. Prescribed strains were drawn in three walls only. The study at the other loads was read from its results and not repeated. The Lean proof was read, but not built by the referee."
+by = "a referee agent with a fresh context"
+date = 2026-12-28
+seal = "3e00a4d989a4df44"

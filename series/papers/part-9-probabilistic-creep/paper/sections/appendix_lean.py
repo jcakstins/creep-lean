@@ -22,10 +22,11 @@ def section(paper: Context) -> list:
         ),
         text(
             "The analysis and the probability theory are supplied by Mathlib [@mathlib2020]. The",
-            "following notions were defined for the present work: the rank of a cast among tested",
-            "casts, exchangeable casts, the damage of a cast from the reference curve, the weight",
-            "of life and the strength of a cast. The component, the scatter band, the trial",
-            "solution and its gap are those of [@cakstins2026g].",
+            "following notions were defined for the present work: the rank of a cast among",
+            "tested casts, exchangeable casts, the damage of a cast from the reference curve,",
+            "the weight of life, the redistribution time and the strength of a cast. The",
+            "component, the scatter band, the trial solution and its gap are those of",
+            "[@cakstins2026g].",
         ),
         bullets(
             *(

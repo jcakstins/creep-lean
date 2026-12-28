@@ -33,9 +33,10 @@ class PointDamage:
     def weight_of_life(self, time: np.ndarray | float) -> np.ndarray:
         """The damage rate over the mean damage rate so far. It is the share of the scatter of the
         life, and one minus it that of the ductility (`weights`)."""
-        slopes = np.diff(np.log(self.damage)) / np.diff(np.log(self.times))
-        step = np.searchsorted(self.times, np.asarray(time, dtype=float)) - 1
-        return np.where(step < 0, 1.0, slopes[np.clip(step, 0, None)])
+        logs, time = np.log(self.times), np.asarray(time, dtype=float)
+        slopes = np.diff(np.log(self.damage)) / np.diff(logs)
+        inside = np.interp(np.log(time), (logs[1:] + logs[:-1]) / 2, slopes)
+        return np.where(time < self.times[0], 1.0, inside)
 
     @property
     def mean_rate_falls(self) -> bool:

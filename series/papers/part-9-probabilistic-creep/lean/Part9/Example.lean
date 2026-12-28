@@ -5,6 +5,7 @@ public import Part9.Component
 public import Part9.Factor
 public import Part9.NormalLink
 public import Part9.Strength
+public import Part9.Time
 
 /-!
 # Examples that meet the conditions of the theorems
@@ -458,6 +459,35 @@ theorem bar_between {T : ℝ} (hT : 0 < T) :
 theorem bar_weights {T : ℝ} (hT : 0 < T) : rateRatio barDamage (1 / 1 * T) ∈ Icc 0 1 :=
   (weights hT one_pos one_pos (barDamage_deriv _).differentiableAt
     (barDamage_pos (by positivity))).2 bar_slowing
+
+/-- The two bars under twice the load, made of a metal with 3 times the modulus that creeps 4 times
+and is damaged 5 times as fast at the same stress. Its redistribution time is a twelfth of that of
+the first bars. At a twelfth of the time the logarithm of the damage of casts with lognormal ratios
+has the same variance (G8). -/
+theorem bar_level {T : ℝ} (hT : 0 < T) :
+    Var[fun z : ℝ × ℝ => Real.log (castDamage
+        (fun T' => ∫ t in 0..T', 5 * (‖(2 : ℝ) • σ₂ 0 (12 * t)‖ / 10)) (T / 12)
+        (Real.exp z.1) (Real.exp z.2)); (gaussianReal 0 1).prod (gaussianReal 0 1)] =
+      Var[fun z : ℝ × ℝ => Real.log (castDamage barDamage T (Real.exp z.1) (Real.exp z.2));
+        (gaussianReal 0 1).prod (gaussianReal 0 1)] := by
+  have h0 : ∀ T', body.IsRun (fun _ => LinearMap.id) (fun _ _ => 0) T'
+      (Part7.Example.strain₂ 1 (1 / 2)) σ₂ (Part7.Example.creep₂ 1 (1 / 2))
+      fun i t => σ₂ i t / slowness i := fun T' => by
+    rw [← show Part7.Example.rate₂ 1 (1 / 2) = fun i t => σ₂ i t / slowness i from
+      funext₂ rate_eq]
+    exact run T'
+  have h1 : ∀ T, barDamage T = ∫ t in 0..T, ‖σ₂ 0 t‖ / 10 := fun T => by
+    simp only [barDamage, rate_eq]
+    simp [slowness]
+  have h := same_scatter (μ := (gaussianReal 0 1).prod (gaussianReal 0 1)) (θ := fun _ => 0)
+    (f := fun i x => x / slowness i) (w := fun x => ‖x‖ / 10) (n := 1) (m := 1) (l := 2) (η := 3)
+    (a := 4) (b := 5) (E := 1) (A := 1) (s := 1) (T := T) (T' := T / 12) (g := 12) two_pos
+    three_pos four_pos (by norm_num) one_pos one_pos one_pos
+    (fun i x q _ => by simp [mul_div_assoc])
+    (fun x q hq => by simp [abs_of_pos hq, mul_div_assoc])
+    h0 0 h1 (by norm_num) (fun _ => rfl) (by norm_num [redistributionTime]; ring)
+  exact h.2.2.2.2 (fun x => barDamage_pos) hT _ _ (fun _ => Real.exp_pos _)
+    (fun _ => Real.exp_pos _) (by fun_prop) (by fun_prop) inferInstance
 
 theorem memLp_normal : MemLp (fun x : ℝ => x) 2 (gaussianReal 0 1) :=
   memLp_id_gaussianReal' 2 (by norm_num)
