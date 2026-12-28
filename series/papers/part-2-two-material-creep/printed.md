@@ -166,7 +166,7 @@ with the stresses of the layer at $tau$ and $rho$ times these values (Propositio
 
 [fig:redistribution] Stress redistribution between bulk and layer after plastic loading to 240 MPa, for a layer of 7.7 % of the section, a tensile ratio of 2.73 and a creep strength ratio of 1.75 (numerical solution). (a) Stress of each bar normalised by the mean stress, with the single-point bound of @eq:single on the stress of the layer and the steady-state stresses, against time on a logarithmic scale. (b) Deviation of the creep strain of each bar from the steady-state line, with the redistribution allowance (shaded).
 
-In the figure: layer; bulk; Time / time constant; $\mathdefault{10^{-6}}$; $\mathdefault{10^{-4}}$; $\mathdefault{10^{-2}}$; $\mathdefault{10^{0}}$; $\mathdefault{10^{2}}$; Normalised stress, $\sigma_i / P$; (a) Stress; single-point equation; steady state; Creep strain deviation (%); (b) Creep strain; allowance.
+In the figure: layer; bulk; Time / time constant; Normalised stress, $\sigma_i / P$; (a) Stress; single-point equation; steady state; Creep strain deviation (%); (b) Creep strain; allowance.
 
 @fig:redistribution shows the case with the largest transient for the layer of 7.7 % at 240 MPa. The creep strains of the two bars deviate from the steady-state line in opposite directions and remain within the allowance of 0.13 %. The solution of @eq:single lies above the stress of the layer in the two-bar solution, as required by Theorem 6, by at most 2.1 MPa. With the steady-state stress of the structure as its primary stress, the single-point equation is nearly exact in this computed case.
 

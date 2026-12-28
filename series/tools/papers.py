@@ -19,6 +19,7 @@ Standard library only, so it runs with any Python from 3.11.
 from __future__ import annotations
 
 import argparse
+import difflib
 import re
 import subprocess
 import sys
@@ -199,16 +200,19 @@ def verify(numbers: list[int]) -> None:
 
 
 def text(numbers: list[int], check: bool) -> None:
-    """Write each paper's printed.md, or with `check` only say which ones were old."""
-    old = []
+    """Write each paper's printed.md. With `check`, fail if one was old, and show how it differs."""
+    old = {}
     for paper in _chosen(numbers):
         page = paper.folder / "printed.md"
         before = page.read_text(encoding="utf-8") if page.exists() else ""
         _uv(paper, "--group", "paper", "python", "../paper/paper.py", "--text")
-        if page.read_text(encoding="utf-8") != before:
-            old.append(paper.folder.name)
+        after = page.read_text(encoding="utf-8")
+        if after != before:
+            lines = difflib.unified_diff(before.splitlines(), after.splitlines(), n=0, lineterm="")
+            old[paper.folder.name] = [line[:300] for line in lines][2:22]
     if check and old:
-        sys.exit(f"printed.md was not what is printed now: {', '.join(old)}")
+        shown = "\n".join("\n".join([name, *lines]) for name, lines in old.items())
+        sys.exit(f"printed.md was not what is printed now. The first differences:\n{shown}")
     print(f"written anew: {', '.join(old) or 'none'}")
 
 
