@@ -3,25 +3,32 @@
 from __future__ import annotations
 
 import math
+import re
 
 # A no-break space keeps the end-of-proof mark on the last line of the proof.
 _END_OF_PROOF = "\u00a0$square$"
 
 
+def _one_line(text: str) -> str:
+    """`text` with single spaces between its words. A no-break space stays as it is, so
+    that a number such as 10 000 is not divided between two lines."""
+    return re.sub(r"[ \t\n]+", " ", text).strip(" ")
+
+
 def text(*lines: str) -> str:
     """One paragraph from several source lines. An end-of-proof mark written inside it
     stays on the line of the word before it."""
-    paragraph = " ".join(" ".join(line.split()) for line in lines)
+    paragraph = " ".join(_one_line(line) for line in lines)
     return paragraph.replace(" $square$", _END_OF_PROOF)
 
 
 def bullets(*items: str) -> str:
-    return "\n".join("- " + " ".join(item.split()) for item in items)
+    return "\n".join("- " + _one_line(item) for item in items)
 
 
 def steps(*items: str) -> str:
     """A numbered list."""
-    return "\n".join(f"{index}. " + " ".join(item.split()) for index, item in enumerate(items, 1))
+    return "\n".join(f"{index}. " + _one_line(item) for index, item in enumerate(items, 1))
 
 
 def proof(*lines: str, head: str = "Proof.", end: bool = True) -> str:
@@ -63,5 +70,5 @@ def percent_less(ratio: float) -> str:
 
 
 def hours(value: float) -> str:
-    """A number of hours with a thin space between thousands: "10 000"."""
-    return f"{value:,.0f}".replace(",", " ")
+    """A number of hours with a no-break space between thousands: "10 000"."""
+    return f"{value:,.0f}".replace(",", "\u00a0")

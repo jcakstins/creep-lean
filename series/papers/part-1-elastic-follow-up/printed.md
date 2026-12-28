@@ -173,7 +173,7 @@ $$ (epsilon_f (dot(epsilon)_"ref", sigma_0))/epsilon_L > kappa/(1 - epsilon_L \/
 
 The first term of @eq:bound is the lower-shelf estimate for complete relaxation of the start stress. The second term is the result of this section. Neither requires a creep coefficient or a relaxation calculation. The input consists of the start stress, the follow-up strain $Z sigma_0 \/ E$, the dwell length, the creep exponent and a ductility curve, which may be any lower envelope of the data of this form. By @eq:useful the second term is the smaller one exactly if @eq:smde, at the reference strain rate and the start stress, exceeds a certain multiple of the lower shelf, which is 0.52 for the base curve. For $n_1 > 0$ this is the case for short dwells and large follow-up factors.
 
-For the base curve with $Z = 3$ and a dwell of 1500 h, the bound is 11 to 31 % below the lower-shelf estimate for start stresses from 150 to 400 MPa. Since it covers every creep rate, it is 2.0 to 5.1 times the damage computed with the mean creep law (@tbl:bound). At 300 MPa it improves on the lower-shelf estimate for dwells shorter than about 4 800 h. These values depend on the lower shelf of the ductility, which has not been measured at 550 °C (@sec:limits).
+For the base curve with $Z = 3$ and a dwell of 1500 h, the bound is 11 to 31 % below the lower-shelf estimate for start stresses from 150 to 400 MPa. Since it covers every creep rate, it is 2.0 to 5.1 times the damage computed with the mean creep law (@tbl:bound). At 300 MPa it improves on the lower-shelf estimate for dwells shorter than about 4 800 h. These values depend on the lower shelf of the ductility, which has not been measured at 550 °C (@sec:limits).
 
 The bound was also compared with numerical solutions for each creep law considered and, for the public creep law with primary creep, for each ductility curve of Appendix B. The largest damage over creep rates from 0.01 to 1000 times the mean remained below the bound in all 729 cases computed. The largest value was 0.91 times the bound, for the stress-modified ductility of one cast without shelves, and 0.81 for the base curve. With primary creep this is an observation and not a theorem.
 
@@ -546,31 +546,31 @@ The ratio of the largest damage in the creep-rate band to the damage for the hig
 
 ### B.3 Sensitivity to the ductility constants {#app:ductility}
 
-The ductility constants used in assessments are not public. Each constant of the base curve was varied with the others unchanged (@tbl:ductility): the rate exponent from 0.1 to 0.85, the stress exponent up to 4, the strain rate at which the ductility leaves its lower shelf over four decades, the lower shelf from 0.9 to 5 % and the upper shelf from 10 % to none. With the lower shelf the strain rate at which the ductility leaves it changes as well, because $C$ is unchanged. The published fits for one cast [@spindler2006] were also analysed (@tbl:castbq). In all 22 variants the computed damage remained below @eq:bound and did not decrease in any of 6 732 increments of the follow-up factor. In every variant there were dwells in which a creep rate below the highest one gave the greater damage, which is consistent with Corollary 5(i). Multiplication of the entire ductility curve by a factor divides every damage and both terms of @eq:bound by that factor, so that the ratios in these tables do not depend on its level. The stress-modified fit has no shelves. At 550 °C and low strain rates its ductility is far below any lower shelf, and only its $x^*$ and $kappa$ are therefore transferable.
+The ductility constants used in assessments are not public. Each constant of the base curve was varied with the others unchanged (@tbl:ductility): the rate exponent from 0.1 to 0.85, the stress exponent up to 4, the strain rate at which the ductility leaves its lower shelf over four decades, the lower shelf from 0.9 to 5 % and the upper shelf from 10 % to none. With the lower shelf the strain rate at which the ductility leaves it changes as well, because $C$ is unchanged. The published fits for one cast [@spindler2006] were also analysed (@tbl:castbq). In all 22 variants the computed damage remained below @eq:bound and did not decrease in any of 6 732 increments of the follow-up factor. In every variant there were dwells in which a creep rate below the highest one gave the greater damage, which is consistent with Corollary 5(i). Multiplication of the entire ductility curve by a factor divides every damage and both terms of @eq:bound by that factor, so that the ratios in these tables do not depend on its level. The stress-modified fit has no shelves. At 550 °C and low strain rates its ductility is far below any lower shelf, and only its $x^*$ and $kappa$ are therefore transferable.
 
 [tbl:ductility] Effect of a change of individual ductility constants, for the full creep law with primary creep restarted. Each row covers 27 dwells (start stress 200, 300 and 400 MPa; 500, 1500 and 10 000 h; Z = 1, 3 and 10). The base curve is read from the published plot (n₁ = 0.28, m₁ = 0, lower shelf 2.3 %, upper shelf 40 %). Damage ÷ bound: largest damage over creep rates from 0.01 to 1000 times the mean divided by the bound of @eq:bound, which is below 1 in every row. Bound ÷ shelf estimate: smallest ratio of the bound to the lower-shelf estimate. Limiting dwell: dwell length below which the bound is lower than the lower-shelf estimate, for Z = 3 and 300 MPa (@eq:useful). Largest ÷ highest rate: largest ratio of the greatest damage in the scatter band to the damage for the highest creep rate of the band. Transition rate: strain rate at which the ductility leaves its lower shelf, as a multiple of that of the base curve.
 
 | Ductility | x* | κ | Damage ÷ bound | Bound ÷ shelf estimate | Limiting dwell (h) | Largest ÷ highest rate |
 | --- | --- | --- | --- | --- | --- | --- |
-| Base curve | 0.454 | 0.487 | 0.73 | 0.39 | 4 800 | 1.13 |
-| n_1 = 0.1 | 0.290 | 0.554 | 0.84 | 0.54 | 91 000 | 1.01 |
-| n_1 = 0.2 | 0.400 | 0.494 | 0.77 | 0.43 | 11 000 | 1.08 |
-| n_1 = 0.4 | 0.509 | 0.508 | 0.68 | 0.35 | 2 100 | 1.17 |
-| n_1 = 0.5 | 0.541 | 0.545 | 0.66 | 0.33 | 1 300 | 1.18 |
+| Base curve | 0.454 | 0.487 | 0.73 | 0.39 | 4 800 | 1.13 |
+| n_1 = 0.1 | 0.290 | 0.554 | 0.84 | 0.54 | 91 000 | 1.01 |
+| n_1 = 0.2 | 0.400 | 0.494 | 0.77 | 0.43 | 11 000 | 1.08 |
+| n_1 = 0.4 | 0.509 | 0.508 | 0.68 | 0.35 | 2 100 | 1.17 |
+| n_1 = 0.5 | 0.541 | 0.545 | 0.66 | 0.33 | 1 300 | 1.18 |
 | n_1 = 0.7 | 0.586 | 0.669 | 0.61 | 0.31 | 740 | 1.19 |
 | n_1 = 0.85 | 0.610 | 0.809 | 0.58 | 0.31 | 540 | 1.19 |
-| m_1 = 1 | 0.593 | 0.345 | 0.71 | 0.25 | 16 000 | 1.27 |
-| m_1 = 2 | 0.667 | 0.275 | 0.66 | 0.16 | 37 000 | 1.74 |
-| m_1 = 4 | 0.751 | 0.202 | 0.63 | 0.09 | 110 000 | 2.48 |
-| Transition rate × 0.01 | 0.454 | 0.487 | 0.75 | 0.15 | 480 000 | 1.16 |
-| Transition rate × 0.1 | 0.454 | 0.487 | 0.75 | 0.23 | 48 000 | 1.16 |
+| m_1 = 1 | 0.593 | 0.345 | 0.71 | 0.25 | 16 000 | 1.27 |
+| m_1 = 2 | 0.667 | 0.275 | 0.66 | 0.16 | 37 000 | 1.74 |
+| m_1 = 4 | 0.751 | 0.202 | 0.63 | 0.09 | 110 000 | 2.48 |
+| Transition rate × 0.01 | 0.454 | 0.487 | 0.75 | 0.15 | 480 000 | 1.16 |
+| Transition rate × 0.1 | 0.454 | 0.487 | 0.75 | 0.23 | 48 000 | 1.16 |
 | Transition rate × 10 | 0.454 | 0.487 | 0.60 | 0.69 | 480 | 1.07 |
 | Transition rate × 100 | 0.454 | 0.487 | 0.65 | 1.00 | 48 | 1.02 |
-| epsilon_L = 0.9 % | 0.454 | 0.487 | 0.84 | 0.15 | 160 000 | 1.18 |
+| epsilon_L = 0.9 % | 0.454 | 0.487 | 0.84 | 0.15 | 160 000 | 1.18 |
 | epsilon_L = 5 % | 0.454 | 0.487 | 0.59 | 0.84 | 230 | 1.06 |
-| epsilon_U = 10 % | 0.454 | 0.487 | 0.54 | 0.56 | 2 300 | 1.07 |
-| epsilon_U = 20 % | 0.454 | 0.487 | 0.65 | 0.45 | 3 800 | 1.12 |
-| No epsilon_U | 0.454 | 0.487 | 0.86 | 0.33 | 5 900 | 1.13 |
+| epsilon_U = 10 % | 0.454 | 0.487 | 0.54 | 0.56 | 2 300 | 1.07 |
+| epsilon_U = 20 % | 0.454 | 0.487 | 0.65 | 0.45 | 3 800 | 1.12 |
+| No epsilon_U | 0.454 | 0.487 | 0.86 | 0.33 | 5 900 | 1.13 |
 
 [tbl:castbq] Results for the published mean ductility fits for Type 316H cast BQ [@spindler2006] in place of the base curve. The rows correspond to the columns of @tbl:ductility. The fit against strain rate only has n₁ = 0.33 and shelves of 6.0 % and 50 %. The stress-modified fit has n₁ = 0.84, m₁ = 4.3 and no shelves. It therefore has no lower-shelf estimate, and the two corresponding cells are empty. In the last column the shelves of the first fit are combined with it, which is an assumption of the present study.
 
@@ -606,13 +606,13 @@ The second comparison has three limitations. First, the material was aged in the
 
 | Test | Temperature (°C) | Duration (h) | Start stress (MPa) | End stress, measured (MPa) | End stress, model (MPa) | Model − measured (MPa) | Secondary creep only (MPa) | Measured x |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 475 | 2 301 | 219 | 187 | 186.0 | -1.0 | 218.8 | 0.85 |
-| 2 | 475 | 2 156 | 171 | 152 | 156.0 | +4.0 | 171.0 | 0.89 |
-| 3 | 500 | 1 083 | 229 | 182.8 | 177.6 | -5.2 | 227.8 | 0.80 |
-| 4 | 500 | 1 086 | 210.2 | 174.6 | 169.3 | -5.3 | 209.7 | 0.83 |
-| 5 | 500 | 2 089 | 171.2 | 138.6 | 144.7 | +6.1 | 171.1 | 0.81 |
-| 6 | 550 | 34 900 | 230 | 95.2 | 92.2 | -3.0 | 109.1 | 0.41 |
-| 7 | 550 | 10 121 | 125 | 107 | 85.1 | -21.9 | 115.5 | 0.86 |
+| 1 | 475 | 2 301 | 219 | 187 | 186.0 | -1.0 | 218.8 | 0.85 |
+| 2 | 475 | 2 156 | 171 | 152 | 156.0 | +4.0 | 171.0 | 0.89 |
+| 3 | 500 | 1 083 | 229 | 182.8 | 177.6 | -5.2 | 227.8 | 0.80 |
+| 4 | 500 | 1 086 | 210.2 | 174.6 | 169.3 | -5.3 | 209.7 | 0.83 |
+| 5 | 500 | 2 089 | 171.2 | 138.6 | 144.7 | +6.1 | 171.1 | 0.81 |
+| 6 | 550 | 34 900 | 230 | 95.2 | 92.2 | -3.0 | 109.1 | 0.41 |
+| 7 | 550 | 10 121 | 125 | 107 | 85.1 | -21.9 | 115.5 | 0.86 |
 
 [tbl:followup] Relaxation tests with elastic follow-up on ex-service, laboratory-aged Type 316H steel at 550 °C from [@wang2018, Table 3] (true stresses), compared with the dwell model for the measured follow-up factor, the public mean creep law, primary creep from zero strain and a Young's modulus of 160 GPa. No parameter is fitted. The creep strain of a dwell is Z times the stress drop divided by the modulus, so that the ratio of the stress drops is also the ratio of the creep strains. The last column gives the measured relaxation ratio.
 
@@ -620,15 +620,15 @@ The second comparison has three limitations. First, the material was aged in the
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | EFU 1 | 1.6 | 860 | 357 | 181 | 165.8 | -15.2 | 1.09 | 0.51 |
 | EFU 2 | 4.7 | 703 | 349 | 222.5 | 211.7 | -10.8 | 1.09 | 0.64 |
-| EFU 3 | 22.5 | 1 030 | 351 | 254 | 263.2 | +9.2 | 0.91 | 0.72 |
-| CS 1 | 1 | 1 050 | 253.5 | 139.5 | 132.7 | -6.8 | 1.06 | 0.55 |
-| EFU 4 | 1.5 | 1 132 | 255 | 148 | 144.0 | -4.0 | 1.04 | 0.58 |
+| EFU 3 | 22.5 | 1 030 | 351 | 254 | 263.2 | +9.2 | 0.91 | 0.72 |
+| CS 1 | 1 | 1 050 | 253.5 | 139.5 | 132.7 | -6.8 | 1.06 | 0.55 |
+| EFU 4 | 1.5 | 1 132 | 255 | 148 | 144.0 | -4.0 | 1.04 | 0.58 |
 | EFU 5 | 1.4 | 17 | 264 | 215.5 | 200.7 | -14.8 | 1.30 | 0.82 |
-| EFU 6 | 21.5 | 2 092 | 254 | 213 | 215.9 | +2.9 | 0.93 | 0.84 |
-| EFU 7 | 1.2 | 2 613 | 235 | 125 | 124.0 | -1.0 | 1.01 | 0.53 |
-| EFU 8 | 4.7 | 1 795 | 233 | 162.8 | 167.1 | +4.3 | 0.94 | 0.70 |
-| EFU 9 | 23 | 1 918 | 233 | 192.5 | 206.0 | +13.5 | 0.67 | 0.83 |
-| EFU 10 | 5 | 2 162 | 208 | 157 | 157.9 | +0.9 | 0.98 | 0.75 |
+| EFU 6 | 21.5 | 2 092 | 254 | 213 | 215.9 | +2.9 | 0.93 | 0.84 |
+| EFU 7 | 1.2 | 2 613 | 235 | 125 | 124.0 | -1.0 | 1.01 | 0.53 |
+| EFU 8 | 4.7 | 1 795 | 233 | 162.8 | 167.1 | +4.3 | 0.94 | 0.70 |
+| EFU 9 | 23 | 1 918 | 233 | 192.5 | 206.0 | +13.5 | 0.67 | 0.83 |
+| EFU 10 | 5 | 2 162 | 208 | 157 | 157.9 | +0.9 | 0.98 | 0.75 |
 
 For the 26 creep-fatigue tests of [@spindler2006, Table 1], the Young's modulus is not stated in the source. With a modulus of 160 GPa the published damage totals are reproduced to within 0.9 %, which verifies the transcription of the table. The tests cover start stresses of 183 to 456 MPa, dwells of 0.25 to 48 h and relaxation ratios of 0.67 to 0.96. For a small stress drop, a record with the fitted logarithmic constant $B'$ has the shape of Norton relaxation with $n = 1 + 1\/B'$ (A.10). The implied exponents of @sec:tests are obtained from this relation. With the creep exponent of the cast and the same end-of-dwell stress, the master curve gives 1.2 to 1.9 times the calculated damage of these dwells.
 

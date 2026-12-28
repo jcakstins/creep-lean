@@ -6,7 +6,7 @@ Layer formation under load and graded creep strength in uniaxial specimens of Ty
 
 Produced with AI. Claude, an AI model made by Anthropic, wrote the proofs, the code and the text of this paper under the author's direction. A computer program checked the proofs. It did not check the assumptions. The principal ones are listed under Limitations. The author has read an earlier version of this draft but has not compared its results with the Lean statements, and it needs review by a specialist.
 
-**Abstract.** In the UK's advanced gas-cooled reactors, Type 316H stainless steel boiler components are carburised by the carbon dioxide coolant while they carry service loads. Material data are obtained from specimens carburised before loading, and the simplest treatment assumes a uniform layer. Both simplifications are quantified for a uniaxial specimen under constant load, modelled as parallel slices with a common strain, one elastic modulus and Norton creep with one exponent. First, a uniform layer formed in a section loaded while homogeneous, with a creep strength between that of the bulk and its final value, does not exceed the section in creep strain and lags it by at most the elastic strain of the stress gained. The same fully formed layer, if present before loading in an equal section under the same load and starting above its steady-state stress, has the higher creep strain at equal section strain, by at most the elastic strain of the excess of its initial stress over the mean stress (at most 0.34 % for the published layers of one cast at 200 to 296 MPa). For given initial stresses the higher modulus of carburised steel reduces both differences. Second, if creep strength is proportional to hardness, an assumption without direct support, a uniform layer with the mean creep strength of the graded layer is non-conservative for the stress at the surface in the steady state. For three assumed hardness profiles it underestimates the stress of the four published layers by a factor of 1.2 to 1.5 and, for a published ductility that decreases with stress, the damage rate by 2.5 to 5.1. Bounds and ratios are proved in Lean 4; magnitudes are computed. The ductility profile of an earlier draft is withdrawn. R5 was not available, and either result may already be known.
+**Abstract.** In the UK's advanced gas-cooled reactors, Type 316H stainless steel boiler components are carburised by the carbon dioxide coolant while they carry service loads. Material data are obtained from specimens carburised before loading, and the simplest treatment assumes a uniform layer. Both simplifications are quantified for a uniaxial specimen under constant load, modelled as parallel slices with a common strain, one elastic modulus and Norton creep with one exponent. First, a uniform layer formed in a section loaded while homogeneous, with a creep strength between that of the bulk and its final value, does not exceed the section in creep strain and lags it by at most the elastic strain of the stress gained. The same fully formed layer, if present before loading in an equal section under the same load and starting above its steady-state stress, has the higher creep strain at equal section strain, by at most the elastic strain of the excess of its initial stress over the mean stress (at most 0.34 % for the published layers of one cast at 200 to 296 MPa). For given initial stresses the higher modulus of carburised steel reduces both differences. Second, if creep strength is proportional to hardness, an assumption without direct support, a uniform layer with the mean creep strength of the graded layer is non-conservative for the stress at the surface in the steady state. For three assumed hardness profiles it underestimates the stress of the four published layers by a factor of 1.2 to 1.5 and, for a published ductility that decreases with stress, the damage rate by 2.5 to 5.1. Bounds and ratios are proved in Lean 4; magnitudes are computed. The ductility profile of an earlier draft is withdrawn. R5 was not available, and either result may already be known.
 
 **Keywords:** creep damage; ductility exhaustion; carburisation; Type 316H stainless steel; stress redistribution; graded layer; formal proof; Lean 4.
 
@@ -268,14 +268,14 @@ One further comparison is recorded but is not claimed as a result, because it re
 | Cast and treatment | Creep strain (%) | Stress (MPa) | Duration (h) | Rate ratio | Depth ratio |
 | --- | --- | --- | --- | --- | --- |
 | Low Mn, 8000 h at 550 °C | 0.50 | 220 / 220 | 192 / 695 | 3.6 | 1.33 |
-| Low Mn, 8000 h at 550 °C | 0.75 | 240 / 220 | 480 / 1 345 | 2.8 | 1.46 |
-| Low Mn, 8000 h at 550 °C | 0.99 | 240 / 220 | 555 / 3 523 | 6.3 | 1.30 |
-| Low Mn, 3000 h at 600 °C | 0.51 | 260 / 220 | 39 / 1 388 | 36 | 1.13 |
-| Low Mn, 3000 h at 600 °C | 0.75 | 240 / 220 | 472 / 2 344 | 5.0 | 1.06 |
-| Low Mn, 3000 h at 600 °C | 1.0 | 240 / 220 | 595 / 7 990 | 14 | 1.25 |
-| Low Mn, 3000 h at 600 °C | 1.5 | 240 / 220 | 1 674 / 13 651 | 8.2 | 1.16 |
-| High Mn, 3000 h at 600 °C | 0.50 | 260 / 220 | 44 / 2 160 | 49 | 1.30 |
-| High Mn, 3000 h at 600 °C | 0.76 | 240 / 220 | 1 433 / 15 643 | 11 | 0.83 |
+| Low Mn, 8000 h at 550 °C | 0.75 | 240 / 220 | 480 / 1 345 | 2.8 | 1.46 |
+| Low Mn, 8000 h at 550 °C | 0.99 | 240 / 220 | 555 / 3 523 | 6.3 | 1.30 |
+| Low Mn, 3000 h at 600 °C | 0.51 | 260 / 220 | 39 / 1 388 | 36 | 1.13 |
+| Low Mn, 3000 h at 600 °C | 0.75 | 240 / 220 | 472 / 2 344 | 5.0 | 1.06 |
+| Low Mn, 3000 h at 600 °C | 1.0 | 240 / 220 | 595 / 7 990 | 14 | 1.25 |
+| Low Mn, 3000 h at 600 °C | 1.5 | 240 / 220 | 1 674 / 13 651 | 8.2 | 1.16 |
+| High Mn, 3000 h at 600 °C | 0.50 | 260 / 220 | 44 / 2 160 | 49 | 1.30 |
+| High Mn, 3000 h at 600 °C | 0.76 | 240 / 220 | 1 433 / 15 643 | 11 | 0.83 |
 
 The slower test of a pair has the deeper cracks in eight of the nine pairs, which indicates some effect of time or rate. The effect is small compared with the range of rates and with the scatter of depths within one specimen, which is about half the mean. The plastic strain on loading, up to 2.7 %, shows no consistent relation to crack depth.
 
