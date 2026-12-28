@@ -13,7 +13,8 @@ def section(paper: Context) -> list:
     n, f = paper.numbered, facts(paper)
     scaling = max(f.results["analysis of each bar"].values())
     each, higher = f.results["casts in calculix"]
-    apart = max(each["largest difference"], higher["largest difference"])
+    most = max(each["largest difference"], higher["largest difference"])
+    apart = f"{sig(100 * most, 1)}\N{NO-BREAK SPACE}%"
     number, level = f.results["casts"]["number"], f"{higher['level']:g}"
     spread = [f"{f.deviation_in_calculix(at):.3f}" for at in f.relative_times]
     return [
@@ -37,8 +38,7 @@ def section(paper: Context) -> list:
             f"**Scaling.** Individual analyses of casts agree with {n.name('cast')} to within "
             f"{sig(100 * scaling, 2)} % in the four components.",
             "**Casts in finite elements.** In the plate, the damage of every cast agrees to within "
-            f"{sig(100 * apart, 1)} % with an analysis of that cast in CalculiX [@calculix], as "
-            "described below.",
+            f"{apart} with an analysis of that cast in CalculiX [@calculix], as described below.",
             "**Plate.** The forces on every section balance the applied load.",
             "**Data.** The ratios of a bar, the life of a tube and the damage of a hold were "
             "recalculated by hand, and the statistics of repeated tests by a second formula. The "
@@ -58,7 +58,7 @@ def section(paper: Context) -> list:
             f"standard deviation of $ln D$ from CalculiX is {spread[0]}, {spread[1]} and",
             f"{spread[2]} at 0.1, 1 and 10 redistribution times. {n.name('cast')} gives the damage",
             "of the same casts from one solution with the reference material on the same mesh",
-            f"(@fig:calculix). The two differ by at most {sig(100 * apart, 1)} % in any cast, at",
+            f"(@fig:calculix). The two differ by at most {apart} in any cast, at",
             f"any of the times shown and at both loads. At {level} times the load the scatter at",
             "the same multiple of the redistribution time is unchanged, as",
             f"{n.name('level')} states.",
