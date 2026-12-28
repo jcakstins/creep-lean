@@ -17,6 +17,7 @@ def section(paper: Context) -> list:
     repeats, one, two = tests["repeats"], tests["one strength"], tests["two stresses"]
     tubes = tests["tubes"]
     own = tubes["of the bars of the same cast"]
+    count, others = len(tubes["factors"]), f.results["bars"]["number"] - len(own)
     above = [tubes["factors"][name] for name in tubes["above"]]
     hold = next(r for r in tests["holds"] if (r["cast"], r["hold"]) == ("807", 60.0))
     limits = [sorted((r["ratio of lives"], r["ratio of ductilities"])) for r in tests["holds"]]
@@ -120,10 +121,14 @@ def section(paper: Context) -> list:
             f"the bars of the other casts, {tubes['highest of bars']:.2f} (@fig:tests b). The",
             f"exceedance is small, but bars of the same cast have factors of only {min(own):.2f}",
             f"to {max(own):.2f}, so that the tubes as a group have shorter lives than the bars.",
+            f"If the tubes were exchangeable with the {others} bars of the other casts, at least",
+            "one tube would exceed all bars with a probability of at most",
+            f"{100 * count / (count + others):.0f} % ({n.name('next')}). The result therefore",
+            "indicates a difference between tubes and bars but does not prove it.",
             "Possible reasons are the product form, with its different processing, and the",
             "evaluation with the von Mises stress at the mean diameter, which neglects any",
             "effect of the stress state on life. The data do not distinguish between them. For",
-            "assessment it follows that scores from bars do not cover another product form or",
+            "assessment it is concluded that scores from bars do not cover another product form or",
             "stress state of the same specification. The tested specimens must represent the",
             "product.",
         ),

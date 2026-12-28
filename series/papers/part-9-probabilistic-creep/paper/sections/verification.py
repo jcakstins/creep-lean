@@ -23,8 +23,8 @@ def section(paper: Context) -> list:
             "statement, a step of computer algebra or a test.",
             "**Statements.** Each numbered result was tested as printed with random cases, "
             "including cases at the limits of its conditions. Probabilities were obtained by "
-            "enumeration and not by sampling. Faults introduced deliberately into the tested "
-            "conclusions were detected.",
+            "enumeration, linear programming or quadrature and not by sampling. Faults "
+            "introduced deliberately into the tested conclusions were detected.",
             "**Bar at constant strain.** The relaxation and the damage agree with the closed form. "
             f"For {n.name('heldbar')} the relaxation of individual casts was also integrated "
             "numerically, each with its own creep law.",

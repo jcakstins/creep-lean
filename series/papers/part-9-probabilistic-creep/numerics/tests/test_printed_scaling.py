@@ -180,7 +180,7 @@ def curve(r, kind):
 
 def test_between():
     """4000 pairs of casts, all four ratios over 4 decades, on curves with log slopes in [0, 1] (not
-    only concave); proportional and constant damage give the two printed ratios; D = 0 as well."""
+    only concave); proportional and constant damage give the two printed ratios."""
     r = np.random.default_rng(904)
     near = np.zeros(2)
     for i in range(4000):
@@ -223,11 +223,10 @@ def test_between_component():
 
 
 def test_between_unsteady():
-    """Not steady: a thermal strain changes during the hold. Shows whether the condition 'steady',
-    which Theorem 3 does not print, is needed."""
+    """Not steady: a thermal strain changes during the hold. Shows that the condition 'steady' of
+    Proposition 1, which Theorem 3 names, is needed."""
     # bar at constant strain, linear creep c' = s, stress 1 at t = 0; at t1 the thermal strain
-    # lowers
-    # the stress so that the stress of the reference is zero from then on.
+    # lowers the stress so that the stress of the reference is zero from then on.
     t1, e, y = 0.01, 5.0, 1.0  # cast: creeps 5 times faster, equal ductility, so k' = 1/5
     ref = 1 - np.exp(-t1)  # creep strain of the reference, constant after t1
     s = np.exp(-e * t1) - np.exp(-t1)  # stress of the cast after the change: compression
@@ -265,8 +264,7 @@ def test_weights():
 
 def test_weights_range():
     """1000 D with log slopes in [0, 1] that vary and need not be concave: 0 <= t D'(t)/D(t) <= 1,
-    by a one-sided and a central difference inside a smooth piece; and a D outside the conditions
-    leaves it."""
+    by a central difference."""
     r = np.random.default_rng(907)
     for i in range(1000):
         D = curve(r, ["free", "corner"][i % 2])

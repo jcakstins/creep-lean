@@ -12,7 +12,13 @@ DECLARED = (
     Result("slowing", "Lemma", "Damage rate that does not increase", ("G2",)),
     Result("between", "Theorem", "Damage ratio of two casts", ("G3",), standing="new"),
     Result("weights", "Proposition", "Weights of life and ductility", ("G4",), standing="new"),
-    Result("variance", "Theorem", "Bound on the variance of the damage", ("G5",), standing="new"),
+    Result(
+        "variance",
+        "Theorem",
+        "Bound on the variance of the logarithm of the damage",
+        ("G5",),
+        standing="new",
+    ),
     Result(
         "power",
         "Proposition",

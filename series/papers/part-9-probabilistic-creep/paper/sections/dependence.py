@@ -38,11 +38,11 @@ def section(paper: Context) -> list:
         ),
         n.statement(
             "anylink",
-            """The loads and the thermal strains of a component are steady, and $x(t)$ is the
-            equivalent creep strain accumulated at a position in the reference material up to the
-            time $t$, for all $t >= 0$. Then the creep strain of a cast with the creep factor $a >
-            0$ at the time $T >= 0$ is $x(a T)$, which does not decrease with $a$. Let $a$ and
-            $delta$ be random with given distributions, and let""",
+            """The loads, the temperature and the thermal strains of a component are steady, and
+            $x(t)$ is the equivalent creep strain accumulated at a position in the reference
+            material up to the time $t$, for all $t >= 0$. Then the creep strain of a cast with the
+            creep factor $a > 0$ at the time $T >= 0$ is $x(a T)$, which does not decrease with
+            $a$. Let $a$ and $delta$ be random with given distributions, and let""",
             """$display(p^* = min(1, thin inf_xi thick [P(x(a T) > xi) + P(delta <= xi)]) ,)$""",
             """with the infimum over all creep strains $xi$. For every dependence between $a$ and
             $delta$ the failure probability $P(delta <= x(a T))$ is at most $p^*$, and there is a
@@ -83,7 +83,7 @@ def section(paper: Context) -> list:
             f"{casts['number']} casts considered here, and a mean value of {REPORTED:.2f} was",
             "reported for Type 316H steel [@zentuti2018]. It is plausible that this positive",
             "correlation reduces the failure probability, and its omission is described as",
-            "conservative in a published case study [@chavoshi2021]. Whether this holds depends on",
+            "conservative in [@chavoshi2021design]. Whether this holds depends on",
             "what is known about the dependence.",
         ),
         n.statement(
@@ -104,15 +104,15 @@ def section(paper: Context) -> list:
             )
         ),
         text(
-            "A measured coefficient $r$ therefore does not exclude the least favourable failure",
-            "probability $p^*$ if $r <= 1 - 6 p^* (1 - p^*)$. The condition is met at small",
-            f"probabilities: the upper limit is {_limits(0.01)[1]:.2f} for $p^* = 0.01$ and",
+            "A measured rank correlation $r$ therefore does not exclude the least favourable",
+            "failure probability $p^*$ if it lies in this interval, which is wide at small",
+            f"probabilities. Its upper limit is {_limits(0.01)[1]:.2f} for $p^* = 0.01$ and",
             f"{_limits(STILL)[1]:.2f} for $p^* = {STILL}$. The mean value reported for Type 316H",
-            "steel is below both, and the value of the casts considered here is below the limit up",
-            f"to $p^* = {largest:.2f}$. In this range the correlation describes mainly the casts",
-            "that do not fail, and a failure probability below $p^*$ requires that the form of the",
-            "dependence is known or assumed, as in the following case. For a coefficient above the",
-            "limit the proposition makes no statement.",
+            "steel lies in both intervals, and the value of the casts considered here lies in",
+            f"the interval up to $p^* = {largest:.2f}$. In this range the correlation describes",
+            "mainly the casts that do not fail, and a failure probability below $p^*$ requires",
+            "that the form of the dependence is known or assumed, as in the following case. For",
+            "a coefficient outside the interval the proposition makes no statement.",
         ),
         n.statement(
             "normal",

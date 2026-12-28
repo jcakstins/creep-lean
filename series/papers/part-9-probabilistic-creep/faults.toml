@@ -30,7 +30,7 @@ was = "Then the life of the cast in a test at constant stress is $k$ times that 
 why = "With strain hardening the rate changes during a test at constant stress. For k = 2, y = 0.5 and a creep strain that grows as the square root of time the life ratio is 1 and not 2."
 verdict = "repaired"
 severity = "substantial"
-now = "Then, in a test in which the creep rate and the ductility do not change with time, the life of the cast is $k$ times that of the reference material."
+now = "Then, in a test at a constant stress in which the creep rate and the ductility do not change with time, the life of the cast is $k$ times that of the reference material."
 
 [[fault]]
 found = "2026-12-28 by referee 9a"
@@ -38,7 +38,7 @@ was = "Three assumptions are made."
 why = "The proof needs a unique solution, and the same creep strain at time 0 for all casts. Neither was stated."
 verdict = "repaired"
 severity = "minor"
-now = "Four assumptions are made."
+now = "The loads, the thermal strains, the creep strain at time 0, the elastic law and the creep law determine the stress and strain history of a component uniquely."
 
 [[fault]]
 found = "2026-12-28 by referee 9a"
@@ -110,7 +110,7 @@ was = "The variance of the damage follows from those of the tests (Theorem 5 and
 why = "Theorem 5 is a bound, and Proposition 6 needs a power of time and the covariance."
 verdict = "repaired"
 severity = "minor"
-now = "The variance of the logarithm of the damage is bounded by the variances of the tests (Theorem 5). If the damage follows a power of time it is given by these variances and their covariance (Proposition 6)."
+now = "Under the same condition the variance of the logarithm of the damage is at most the sum of the variances of the logarithms of life and ductility (Theorem 5). If the damage follows a power of time it is given by these variances and their covariance (Proposition 6)."
 
 [[fault]]
 found = "2026-12-28 by referee 9b"
@@ -246,7 +246,7 @@ was = "and symmetric, positive definite elastic constants. Loads, temperatures a
 why = "Two bars with equal strain and a thermal strain difference of 1, a modulus that rises from 1 to 1.25 in a time of 10: the damage is 0.500 and the bound of the trial solution 0.438."
 verdict = "repaired"
 severity = "substantial"
-now = "and symmetric, positive definite elastic constants that do not vary with time. Loads and thermal strains may vary with time, and so may the temperature if its effect on the elastic constants is neglected."
+now = "and symmetric, positive definite elastic constants that do not vary with time. The total strain is the sum of the elastic, thermal and creep strains, and the material does not yield. Loads and thermal strains may vary with time, and so may the temperature if its effect on the elastic constants is neglected."
 
 [[fault]]
 found = "2026-12-28 by referee 9e"
@@ -286,7 +286,7 @@ was = "If both properties are measured on the same casts, one test programme sup
 why = "With two separate highest scores a and -a the probability is 2/(m + 1)."
 verdict = "repaired"
 severity = "minor"
-now = "If both properties are measured on the same casts and combined in one score, such as the scatter factor, one test programme supports the probability $1 \\/ (m + 1)$."
+now = "If both properties are measured on the same casts and combined in one score, such as the scatter factor in Theorem 16, one test programme supports the probability $1 \\/ (m + 1)$."
 
 [[fault]]
 found = "2026-12-28 by referee 9e"
@@ -302,7 +302,7 @@ was = "A measured correlation coefficient, even if it is high, therefore does no
 why = "For a uniform on (0, 1), delta uniform on (0.92, 1.92) and x(t) = t the bound is 0.08. With a rank correlation of at least 0.75 the failure probability is at most 0.047."
 verdict = "repaired"
 severity = "substantial"
-now = "A measured coefficient $r$ therefore does not exclude the least favourable failure probability $p^*$ if $r <= 1 - 6 p^* (1 - p^*)$."
+now = "A measured rank correlation $r$ therefore does not exclude the least favourable failure probability $p^*$ if it lies in this interval"
 
 [[fault]]
 found = "2026-12-28 by referee 9f"
@@ -310,7 +310,7 @@ was = "and a measured correlation coefficient alone is shown not to exclude it"
 why = "As in the section on the dependence."
 verdict = "repaired"
 severity = "substantial"
-now = "At low failure probabilities a measured correlation coefficient alone does not exclude it."
+now = "At low failure probabilities a measured rank correlation coefficient alone does not exclude it."
 
 [[fault]]
 found = "2026-12-28 by referee 9f"
@@ -318,7 +318,7 @@ was = "A correlation coefficient between creep rate and ductility does not in it
 why = "As in the section on the dependence."
 verdict = "repaired"
 severity = "substantial"
-now = "A correlation coefficient between creep rate and ductility does not in itself justify a reduced failure probability if it is below the limit of Proposition 20, as is the case at low failure probabilities."
+now = "A rank correlation coefficient between creep rate and ductility does not in itself justify a reduced failure probability if it lies in the interval of Proposition 20, as is the case at low failure probabilities."
 
 [[fault]]
 found = "2026-12-28 by referee 9f"
@@ -334,7 +334,7 @@ was = "The conditions under which it is conservative to neglect a positive corre
 why = "Proposition 20 contains no such condition."
 verdict = "repaired"
 severity = "minor"
-now = "The range of measured correlations that do not exclude it is given (Proposition 20), and for lognormal variables the condition under which it is conservative to neglect a positive correlation (Proposition 21)."
+now = "A range of measured rank correlations that do not exclude it is given (Proposition 20), and for lognormal variables the condition under which it is conservative to neglect a positive correlation (Proposition 21)."
 
 [[fault]]
 found = "2026-12-28 by referee 9f"
@@ -351,3 +351,171 @@ why = "If the creep strain rests, several creep factors give the same strain, an
 verdict = "repaired"
 severity = "minor"
 now = "The rank $U$ of the creep factor and the rank"
+
+[[fault]]
+found = "2026-12-28 by referee 9e"
+was = "in every component of the family the cast stays in every band at least as wide"
+why = "Part (iii) mixes several casts in one component. A cast can stay in the band beside itself and leave it beside another cast, because its stress history then differs."
+verdict = "repaired"
+severity = "minor"
+now = "in every component of the family, and in every combination with other casts, the cast stays in every band at least as wide"
+
+[[fault]]
+found = "2026-12-28 by referee 9a"
+was = "Then, in a test in which the creep rate and the ductility do not change with time"
+why = "In a test at an imposed strain rate the creep rate does not change either, but both casts creep at the same rate at different stresses. For k = 2 and y = 0.5 the lives are 1000 and 500."
+verdict = "repaired"
+severity = "substantial"
+now = "Then, in a test at a constant stress in which the creep rate and the ductility do not change with time"
+
+[[fault]]
+found = "2026-12-28 by referee 9a"
+was = "The loads, the elastic law and the creep law determine the stress and strain history of a component uniquely."
+why = "A bar held at the strain 1 has the initial stress E without a thermal strain and E/2 with the thermal strain 0.5."
+verdict = "repaired"
+severity = "minor"
+now = "The loads, the thermal strains, the creep strain at time 0, the elastic law and the creep law determine the stress and strain history of a component uniquely."
+
+[[fault]]
+found = "2026-12-28 by referee 9a"
+was = "Where the stress relaxes, $kappa < 1$ and the damage is more sensitive to the ductility than to the creep rate."
+why = "Bar at constant strain with E = 1 and the creep rate s (1 + 10 c): at the time 0.2 the stress has fallen from 1 to 0.58 and the weight of life is 1.43."
+verdict = "repaired"
+severity = "minor"
+now = "Where the damage rate has fallen below its mean value up to the time considered, $kappa < 1$ and the damage is more sensitive to the ductility than to the creep rate."
+
+[[fault]]
+found = "2026-12-28 by referee 9b"
+was = "The variance of the logarithm of the damage is bounded by the variances of the tests (Theorem 5)."
+why = "Without the condition on the mean damage rate: D = t^2, y = 1 and ln k = 1 or -1 give the variance 4 against 1. The bound is the sum of the two."
+verdict = "repaired"
+severity = "minor"
+now = "Under the same condition the variance of the logarithm of the damage is at most the sum of the variances of the logarithms of life and ductility (Theorem 5)."
+
+[[fault]]
+found = "2026-12-28 by referee 9b"
+was = "Bound on the variance of the damage"
+why = "The damage itself can have an infinite mean although the logarithm of the life has the variance 2."
+verdict = "repaired"
+severity = "minor"
+now = "Bound on the variance of the logarithm of the damage"
+
+[[fault]]
+found = "2026-12-28 by referee 9b"
+was = "If life and ductility are negatively correlated, $0 < kappa_* < 1$."
+why = "For three equally likely casts with k = 3, 1, 0.1 and y = 1, 5, 0.01 the correlation is -0.03, that of the logarithms 0.84 and the weight 1.42."
+verdict = "repaired"
+severity = "minor"
+now = "If $ln k$ and $ln y$ are negatively correlated, $0 < kappa_* < 1$."
+
+[[fault]]
+found = "2026-12-28 by referee 9c"
+was = "In the reference material the damage $D(t)$ does not decrease and $D(t) \\/ t$ does not increase for $t > 0$, and $0 < d < 1$ is its value at the time $T > 0$. Let"
+why = "The theorem did not ask for steady loads. A bar whose strain is lowered after a time of 1, so that the reference stress vanishes, with n = 5, m = 3 and S = 0.9: damage 0.99 at the time 1000 instead of 0.41."
+verdict = "repaired"
+severity = "minor"
+now = "Under the conditions of Proposition 1, let the damage $D(t)$ in the reference material not decrease and $D(t) \\/ t$ not increase for $t > 0$"
+
+[[fault]]
+found = "2026-12-28 by referee 9d"
+was = "Probability statement without an assumed distribution"
+why = "Propositions 13 and 14 are known results, as the text says, and do not answer an open question. The two sources on test specimens did not belong in the row."
+verdict = "repaired"
+severity = "minor"
+now = "Limit of the damage in components without an assumed distribution"
+
+[[fault]]
+found = "2026-12-28 by referee 9d"
+was = "The comparison with the tubes shows that a different product form or stress state violates the condition."
+why = "If the ten tubes were exchangeable with the 78 bars of the other casts, one or more would exceed all bars with a probability of at most 10/88 = 11 %."
+verdict = "repaired"
+severity = "minor"
+now = "The comparison with the tubes indicates that a different product form or stress state violates the condition."
+
+[[fault]]
+found = "2026-12-28 by referee 9e"
+was = "elastic constants that do not vary with time. Loads and thermal strains may vary with time"
+why = "The condition was missing for Theorem 17 and Corollary 18. Two bars with E = 1 and a thermal strain difference that rises to 2 and returns to 0: with a yield stress of 0.5 the damage is 0.506 and the bound 0.045."
+verdict = "repaired"
+severity = "substantial"
+now = "The total strain is the sum of the elastic, thermal and creep strains, and the material does not yield."
+
+[[fault]]
+found = "2026-12-28 by referee 9e"
+was = "is covered only if the elastic constants do not vary with the temperature, and only by"
+why = "As in the section on the band of creep laws. Start-ups are where such steels yield."
+verdict = "repaired"
+severity = "substantial"
+now = "is covered only if the material does not yield and the elastic constants do not vary with the temperature, and only by"
+
+[[fault]]
+found = "2026-12-28 by referee 9e"
+was = "such as the scatter factor, one test programme supports"
+why = "As the width of a band of Theorem 17 the scatter factor gives no finite bound, because it does not limit the creep rate of a cast with a high ductility."
+verdict = "repaired"
+severity = "minor"
+now = "such as the scatter factor in Theorem 16, one test programme supports"
+
+[[fault]]
+found = "2026-12-28 by referee 9e"
+was = "| Holds for every dependence |"
+why = "Tested casts with the score 0 and a further cast from another source with the score 1: the levels are exceeded with probability 1."
+verdict = "repaired"
+severity = "minor"
+now = "The further cast must be exchangeable with the casts of both groups"
+
+[[fault]]
+found = "2026-12-28 by referee 9f"
+was = "if $r <= 1 - 6 p^* (1 - p^*)$. The condition is met at small probabilities"
+why = "The lower end was missing. For p* = 0.5 a rank correlation of -0.9 is below the upper limit, but the failure probability is then at most 0.434."
+verdict = "repaired"
+severity = "minor"
+now = "if it lies in this interval, which is wide at small probabilities"
+
+[[fault]]
+found = "2026-12-28 by referee 9f"
+was = "a measured correlation coefficient alone does not exclude it"
+why = "Proposition 20 concerns the rank correlation. With p* = 0.01 a case exists in which an ordinary correlation of 0.1 of the logarithms limits the failure probability to 0.35 %."
+verdict = "repaired"
+severity = "minor"
+now = "a measured rank correlation coefficient alone does not exclude it"
+
+[[fault]]
+found = "2026-12-28 by referee 9f"
+was = "The range of measured correlations that do not exclude it is given"
+why = "The interval is sufficient and not complete."
+verdict = "repaired"
+severity = "minor"
+now = "A range of measured rank correlations that do not exclude it is given"
+
+[[fault]]
+found = "2026-12-28 by referee 9f"
+was = "The loads and the thermal strains of a component are steady, and $x(t)$"
+why = "A temperature step at the time 1 that doubles the creep rate: a cast with a = 2 has the strain 2 at the time 1 and not x(2) = 3."
+verdict = "repaired"
+severity = "minor"
+now = "The loads, the temperature and the thermal strains of a component are steady, and $x(t)$"
+
+[[fault]]
+found = "2026-12-28 by referee 9f"
+was = "Probabilities were obtained by enumeration and not by sampling."
+why = "The tests of the section on the dependence use linear programming and quadrature."
+verdict = "repaired"
+severity = "minor"
+now = "Probabilities were obtained by enumeration, linear programming or quadrature and not by sampling."
+
+[[fault]]
+found = "2026-12-28 by the author"
+was = "Chavoshi and Tagarielli reviewed the practice in the nuclear sector"
+why = "The review is by Zare Chavoshi, Booker, Bradford and Martin."
+verdict = "repaired"
+severity = "substantial"
+now = "Zare Chavoshi et al. reviewed the practice in the nuclear sector"
+
+[[fault]]
+found = "2026-12-28 by the author"
+was = "Two recent studies include the change of the stress with time."
+why = "The sentence suggested that the other assessments neglect the relaxation. Both sources calculate it. The first was missing from the references."
+verdict = "repaired"
+severity = "substantial"
+now = "The relaxation of the stress in the dwell is calculated numerically in the assessment according to R5 [@chavoshi2021design] and in the direct cyclic analysis [@wang2023thesis]."

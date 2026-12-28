@@ -19,6 +19,9 @@ def section(paper: Context) -> list:
     untested, failed = drawn["untested cast"], drawn["failures"]
     fast = 1e5 * drawn["excluded as too fast"]
     scaling = max(r["analysis of each bar"].values())
+    worst = [row["worst link"] for rows in r["links"].values() for row in rows if row["worst link"]]
+    rank = bars["rank correlation of speed and ductility"]
+    assert all(rank > 1 - 6 * share * (1 - share) for share in worst)
     steps = max(abs(value) for value in r["finer steps"].values())
     return [
         "## Numerical application {#sec:application}",
@@ -89,7 +92,7 @@ def section(paper: Context) -> list:
             f"model places it at $kappa_0 = {f.least_weight:.2f}$ (@eq:cancel), which is derived",
             "from the exponents of the mean laws alone. The model predicts the scatter in the",
             f"first three components within {percent(max(f.strength_errors))} %. Near $kappa_0$",
-            "it predicts almost none, whereas the casts have a scatter of",
+            "it predicts almost none, whereas the least scatter calculated from the tests is",
             f"{casts['least scatter']['deviation']:.2f}. This remainder is the part of the",
             "variability that a single strength does not explain. It is comparable with the",
             f"standard deviation of {r['tests']['repeats']['ductility']['deviation']:.2f}",
@@ -140,7 +143,9 @@ def section(paper: Context) -> list:
             "damage in place of the creep strain because the ductility depends on the stress.",
             "Independence is conservative for the failure probability with respect to the",
             "measured pairs in every case, but it is not the least favourable case. In the bar",
-            "at constant strain no pairing leads to a failure within 10 000 hours.",
+            "at constant strain no pairing leads to a failure within 10 000 hours. For the least",
+            "favourable shares above zero in the table the measured rank correlation is above the",
+            f"interval of {n.name('correlation')}, which therefore does not apply to them.",
         ),
         tables.links(f),
         "### Discretisation",

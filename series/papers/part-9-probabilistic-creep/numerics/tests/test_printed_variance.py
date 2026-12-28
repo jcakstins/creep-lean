@@ -75,6 +75,7 @@ def test_variance():
             worst = max(worst, left / (vk + vy))
             above_max += left > max(vk, vy) * (1 + 1e-6) + 1e-12
     assert worst > 0.99
+    assert above_max, "the larger of the two variances is not a bound"
 
 
 def test_power():
@@ -92,6 +93,7 @@ def test_power():
         size = kappa**2 * vk + (1 - kappa) ** 2 * vy
         assert abs(moments(p, ln_d) - right) <= 1e-9 * size + 1e-10
         nocov += abs(right - size) > 1e-3 * size + 1e-10
+    assert nocov, "the covariance is needed"
 
 
 def test_power_direct():
@@ -112,7 +114,7 @@ def test_power_direct():
 def forms(la, lb, n, m, tol):
     """Truth of (i), (ii), (iii), each decided by its own words, from ln a_i and ln b_i."""
     count = len(la)
-    # (i): unknowns ln A, ln B, ln S_i; a_i = A S_i^-n and b_i = B S_i^m, by comparing two stresses
+    # (i): unknowns ln A, ln B, ln S_i; a_i = A S_i^-n and b_i = B S_i^m
     rows, rhs = [], []
     for i in range(count):
         for stress in (0.0, 1.0):

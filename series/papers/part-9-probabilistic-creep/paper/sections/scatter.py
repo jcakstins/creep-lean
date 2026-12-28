@@ -71,8 +71,10 @@ def section(paper: Context) -> list:
         ),
         tb.equation("dif ln D_(k, y) (T) = kappa dif ln v / v_0 - dif ln y .", label="eq:rate"),
         text(
-            "Where the stress relaxes, $kappa < 1$ and the damage is more sensitive to the",
-            "ductility than to the creep rate. The influence of the random inputs on the damage of",
+            "Where the damage rate has fallen below its mean value up to the time considered,",
+            "$kappa < 1$ and the damage is more sensitive to the ductility than to the creep rate.",
+            "This is the case under stress relaxation if the damage rate depends on the stress",
+            "alone and increases with it. The influence of the random inputs on the damage of",
             "an AGR tubeplate, which Zentuti et al. [@zentuti2020] determined by a numerical",
             "sensitivity analysis, has the same order.",
         ),
@@ -126,7 +128,7 @@ def section(paper: Context) -> list:
             label="eq:least",
         ),
         text(
-            "If life and ductility are negatively correlated, $0 < kappa_* < 1$. Damage that grows",
+            "If $ln k$ and $ln y$ are negatively correlated, $0 < kappa_* < 1$. Damage that grows",
             "as the power $kappa_*$ of time then scatters less than both the life and the",
             "ductility, because casts with a long life tend to have a low ductility.",
         ),

@@ -39,16 +39,23 @@ def section(paper: Context) -> list:
             "Carlo analysis [@holtbradford2012; @bradfordholt2013; @bradford2014; @zentuti2017;",
             "@zentuti2020]. A creep law is chosen, a distribution is fitted to each parameter, a",
             "correlation between the parameters is assumed, and the assessment is repeated many",
-            "times. Chavoshi and Tagarielli reviewed the practice in the nuclear sector",
-            "[@chavoshi2021] and replaced the repeated assessment according to R5 by machine",
-            "learning models that were trained on Monte Carlo analyses [@chavoshi2023]. Wang et",
-            "al. combined a direct cyclic analysis with a neural network for the creep–fatigue",
-            "failure of pressurised components [@wang2023]. In their examples the coefficient",
-            "and the exponent of the creep law have normal distributions with a coefficient of",
-            "variation of 0.1, and no correlation between them is stated [@wang2023thesis].",
+            "times. Zare Chavoshi et al. reviewed the practice in the nuclear sector",
+            "[@chavoshi2021] and proposed a simplified procedure, in which the failure",
+            "probability is read from a chart against a reference damage [@chavoshi2021design].",
+            "The chart was derived from 188 Monte Carlo analyses of one benchmark problem",
+            "according to Volume 2/3 of R5. Zare Chavoshi and Tagarielli replaced the repeated",
+            "assessment by machine learning models that were trained on Monte Carlo analyses",
+            "[@chavoshi2023]. Wang et al. combined a direct cyclic analysis with a neural",
+            "network for the creep–fatigue failure of pressurised components [@wang2023]. In",
+            "their examples the coefficient and the exponent of the creep law have normal",
+            "distributions with a coefficient of variation of 0.1, and no correlation between",
+            "them is stated [@wang2023thesis].",
         ),
         text(
-            "Two recent studies include the change of the stress with time. Fu et al. considered",
+            "The relaxation of the stress in the dwell is calculated numerically in the",
+            "assessment according to R5 [@chavoshi2021design] and in the direct cyclic analysis",
+            "[@wang2023thesis]. Two recent studies concern its effect on the reliability. Fu et",
+            "al. considered",
             "a representative stress that depends on time in the creep reliability of components",
             "[@fu2024], and stress relaxation that depends on the number of cycles in the",
             "creep–fatigue reliability of nuclear components [@fu2026]. The influence of the",
@@ -103,12 +110,12 @@ def section(paper: Context) -> list:
         ),
         "### Research gap",
         text(
-            "In the component assessments cited, the scatter is propagated by repeated analysis",
-            "or by a surrogate model. The result is a failure probability for the assumed",
-            "distributions and the assumed correlation. It does not show why the scatter of the",
-            "damage differs from that of the creep tests, how the difference depends on the",
-            "stress relaxation, or what remains valid if the distributions or the correlation",
-            "are not known. Two gaps in the literature follow.",
+            "In the component assessments cited, the scatter is propagated by repeated analysis,",
+            "by a chart derived from such analyses or by a surrogate model. The result is a",
+            "failure probability for the assumed distributions and the assumed correlation. It",
+            "does not show why the scatter of the damage differs from that of the creep tests,",
+            "how the difference depends on the stress relaxation, or what remains valid if the",
+            "distributions or the correlation are not known. Two gaps in the literature follow.",
         ),
         steps(
             "*Analytical relation.* No published source was identified that relates the scatter of "
@@ -120,7 +127,9 @@ def section(paper: Context) -> list:
         ),
         text(
             "The present work addresses both. @tbl:gaps lists the open questions, the recent work",
-            "on each and the results that answer it for the model of @sec:model.",
+            "on each and the results that address it under the assumptions of @sec:model. The",
+            "results on creep rate and rupture life assume in addition a single strength of each",
+            "cast (@sec:strength).",
         ),
         tables.gaps(n),
         "### Objectives and contributions",
@@ -140,8 +149,9 @@ def section(paper: Context) -> list:
             "by a factor between the inverse ratio of their lives and the inverse ratio of "
             f"their ductilities ({n.name('between')}). A single number, the damage rate divided "
             "by the mean damage rate, determines the weights of the two "
-            f"({n.name('weights')}). The variance of the logarithm of the damage is bounded by the "
-            f"variances of the tests ({n.name('variance')}). If the damage follows a power of time "
+            f"({n.name('weights')}). Under the same condition the variance of the logarithm of the "
+            "damage is at most the sum of the variances of the logarithms of life and ductility "
+            f"({n.name('variance')}). If the damage follows a power of time "
             f"it is given by these variances and their covariance ({n.name('power')}).",
             "*Origin of the scatter.* If each cast has a single strength, the model predicts "
             "the ratios between the scatter of life, creep rate and ductility, whether a slightly "
@@ -160,10 +170,10 @@ def section(paper: Context) -> list:
             "[@cakstins2026g] this extends to variable loads and to creep laws that are not "
             f"multiples of one another ({n.name('component')}).",
             "*Unknown dependence.* The highest failure probability for any dependence between "
-            "creep rate and ductility is obtained from one solution "
-            f"({n.name('anylink')}). The range of measured correlations that do not exclude it is "
-            f"given ({n.name('correlation')}), and for lognormal variables the condition under "
-            f"which it is conservative to neglect a positive correlation ({n.name('normal')}).",
+            f"creep rate and ductility is obtained from one solution ({n.name('anylink')}). A "
+            "range of measured rank correlations that do not exclude it is given "
+            f"({n.name('correlation')}), and for lognormal variables the condition under which "
+            f"it is conservative to neglect a positive correlation ({n.name('normal')}).",
             "*Comparison with tests.* The model is compared with six groups of published tests "
             "on Type 304 steel at 593 °C, against criteria that were fixed beforehand "
             "(@sec:comparison). One of the six comparisons fails.",

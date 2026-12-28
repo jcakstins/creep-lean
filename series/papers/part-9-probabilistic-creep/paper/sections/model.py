@@ -29,7 +29,7 @@ def section(paper: Context) -> list:
         ),
         text(
             "At the same stress the cast therefore creeps at $v \\/ v_0 = y \\/ k$ times the rate",
-            "of the reference material (@fig:model a). Four assumptions are made.",
+            "of the reference material (@fig:model a). Five assumptions are made.",
         ),
         bullets(
             "**Constant ratios.** The ratios $k$ and $y$ of a cast are the same at every stress "
@@ -40,8 +40,11 @@ def section(paper: Context) -> list:
             "casts.",
             "**Ductility exhaustion.** Damage is creep strain divided by ductility and has no "
             "effect on the deformation.",
-            "**Unique solution.** The loads, the elastic law and the creep law determine the "
-            "stress and strain history of a component uniquely.",
+            "**No yielding.** The total strain is the sum of the elastic, thermal and creep "
+            "strains. The material does not yield.",
+            "**Unique solution.** The loads, the thermal strains, the creep strain at time 0, the "
+            "elastic law and the creep law determine the stress and strain history of a component "
+            "uniquely.",
         ),
         text(
             "The damage at a position of the component at time $T$ is",
@@ -62,11 +65,11 @@ def section(paper: Context) -> list:
             """The loads, the temperature and the thermal strains of a component are steady, and
             $D(t)$ is the damage at a position at every time $t >= 0$ if the component is made of
             the reference material. In the same state a cast creeps at $e = y \\/ k > 0$ times the
-            rate of the reference material and has $y > 0$ times its ductility. Then, in a test in
-            which the creep rate and the ductility do not change with time, the life of the cast is
-            $k$ times that of the reference material. The solution for the component made of the
-            cast is, at each time $t$, the reference solution at the time $e t$, and its damage
-            is""",
+            rate of the reference material and has $y > 0$ times its ductility. Then, in a test at
+            a constant stress in which the creep rate and the ductility do not change with time,
+            the life of the cast is $k$ times that of the reference material. The solution for the
+            component made of the cast is, at each time $t$, the reference solution at the time $e
+            t$, and its damage is""",
             """$display(D_(k, y) (T) = 1/y thin D(y/k thin T) .)$""",
         ),
         proof(

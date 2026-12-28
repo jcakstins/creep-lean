@@ -42,8 +42,8 @@ def section(paper: Context) -> list:
             "in the form of one random variable for each cast.",
         ),
         text(
-            "*Correlations.* A correlation coefficient between creep rate and ductility does not",
-            "in itself justify a reduced failure probability if it is below the limit of",
+            "*Correlations.* A rank correlation coefficient between creep rate and ductility does",
+            "not in itself justify a reduced failure probability if it lies in the interval of",
             f"{n.name('correlation')}, as is the case at low failure probabilities. The",
             "paired values of each cast do. They should be reported by test programmes and be",
             "used directly, in place of separate distributions with a correlation.",

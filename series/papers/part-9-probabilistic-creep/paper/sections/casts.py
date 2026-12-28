@@ -121,7 +121,9 @@ def section(paper: Context) -> list:
             "of the casts differ in form, or if the loads vary, the bound on a damage measure",
             "derived in [@cakstins2026g] can be used instead. The component is a finite element",
             "model for small strains, with the integration points $i$, their volumes $phi_i > 0$",
-            "and symmetric, positive definite elastic constants that do not vary with time.",
+            "and symmetric, positive definite elastic constants that do not vary with time. The",
+            "total strain is the sum of the elastic, thermal and creep strains, and the material",
+            "does not yield.",
             "Loads and thermal strains may vary with time, and so may the temperature if its",
             "effect on the elastic constants is neglected. A *band of width* $l$ specifies, for",
             "each point and time, the admissible combinations of stress $sigma$, creep rate",
@@ -217,9 +219,9 @@ def section(paper: Context) -> list:
             )
         ),
         text(
-            "If both properties are measured on the same casts and combined in one score, such as",
-            "the scatter factor, one test programme supports the probability $1 \\/ (m + 1)$. If",
-            "they are measured on different casts the",
+            "If both properties are measured on the same casts and combined in one score, such",
+            f"as the scatter factor in {n.name('untested')}, one test programme supports the",
+            "probability $1 \\/ (m + 1)$. If they are measured on different casts the",
             "probabilities add.",
         ),
     ]

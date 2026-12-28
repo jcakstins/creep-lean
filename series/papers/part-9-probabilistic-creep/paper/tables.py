@@ -29,8 +29,8 @@ def gaps(n):
     rows = [
         (
             "Scatter of the damage in a component",
-            "Monte Carlo analysis or surrogate model [@bradfordholt2013; @zentuti2020; "
-            "@chavoshi2023; @wang2023]",
+            "Monte Carlo analysis [@bradfordholt2013; @zentuti2020], chart derived from such "
+            "analyses [@chavoshi2021design] or surrogate model [@chavoshi2023; @wang2023]",
             "Analytical relation to the scatter of creep tests",
             f"{n.name('between')}, {n.name('variance')} and {n.name('power')}",
         ),
@@ -56,9 +56,9 @@ def gaps(n):
         ),
         (
             "Untested casts",
-            "Fitted distributions [@nicolas2021; @chakraborty2021; @hossain2021]",
-            "Probability statement without an assumed distribution",
-            f"{n.name('next')} to {n.name('untested')}",
+            "Fitted distribution of the rupture life [@nicolas2021]",
+            "Limit of the damage in components without an assumed distribution",
+            f"{n.name('untested')} and {n.name('component')}",
         ),
     ]
     return _table(
@@ -66,7 +66,7 @@ def gaps(n):
         ("Subject", "Recent work", "Open question", "Present work"),
         "Open questions in the literature consulted and the results of the present work that "
         "address them. Of the sources in this table, [@chavoshi2023; @fu2024; @fu2026; @tuck2021] "
-        "were available only as abstracts.",
+        "were available only as abstracts, and [@wang2023] through the thesis [@wang2023thesis].",
         "tbl:gaps",
     )
 
@@ -274,7 +274,8 @@ def use(n, f: Facts):
         (
             "Creep rate and ductility from different casts",
             f"Sum of two exceedance probabilities ({n.name('anylink')} and {n.name('unpaired')})",
-            "Holds for every dependence",
+            "Holds for every dependence. The further cast must be exchangeable with the casts of "
+            "both groups",
         ),
         (
             "Probabilities below $1 \\/ (m + 1)$",

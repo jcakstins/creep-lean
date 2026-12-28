@@ -22,7 +22,8 @@ def section(paper: Context) -> list:
             "results on ranks apply.",
             "**Steady operation.** Loads, thermal strains and temperature are constant. Cyclic "
             "operation, in which the stress is restored at each start-up, is covered only if the "
-            "elastic constants do not vary with the temperature, and only by "
+            "material does not yield and the elastic constants do not vary with the temperature, "
+            "and only by "
             f"{n.name('component')} and {n.name('unpaired')}.",
             f"**Decreasing mean damage rate.** {n.name('between')}, {n.name('variance')}, part (i) "
             f"of {n.name('scatter')}, {n.name('failure')} and {n.name('untested')} do not hold at "
@@ -31,7 +32,7 @@ def section(paper: Context) -> list:
             "**Probability statements.** The bounds for untested casts apply to the joint "
             "selection of tested and untested casts and presuppose that these are exchangeable. "
             "This requires the same specification, product form and heat treatment. The comparison "
-            "with the tubes shows that a different product form or stress state violates the "
+            "with the tubes indicates that a different product form or stress state violates the "
             "condition. The reference material must be fixed before the tests. In the comparison "
             "the mean laws had been fitted to data that include the casts considered.",
             "**Single test per cast.** A score from a single specimen includes the scatter within "

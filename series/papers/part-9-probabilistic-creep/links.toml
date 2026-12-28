@@ -379,7 +379,7 @@ what = "The damage of a cast is at most the scatter factor times that of the ref
 lean = ["castDamage_le_scatterFactor"]
 
 [[claim]]
-what = "If life and ductility are negatively correlated, the weight of least scatter lies between 0 and 1, and the variance there is lower than that of the life and of the ductility"
+what = "If the logarithms of life and ductility are negatively correlated, the weight of least scatter lies between 0 and 1, and the variance there is lower than that of the life and of the ductility"
 lean = ["least_scatter"]
 algebra = [
     "scatter.py: V1 less the least variance is (V1 - C)^2 / (V1 + V2 - 2 C), and so for V2",
@@ -398,6 +398,10 @@ algebra = ["casts.py: 59 casts: 0.95^59 < 0.05 <= 0.95^58"]
 [[claim]]
 what = "19 casts support no probability below 5 % without an assumption on the population"
 lean = ["Example.nineteen_casts_at_best"]
+
+[[claim]]
+what = "The highest failure probability and its attainment hold with the damage of the reference material if the ductility depends on the state"
+lean = ["damage_of_cast", "failure_le", "exists_worst_link"]
 
 [[claim]]
 what = "No failure at the creep rate that 2 % exceed and the ductility that 2 % fall below: at most 4 % for every dependence"

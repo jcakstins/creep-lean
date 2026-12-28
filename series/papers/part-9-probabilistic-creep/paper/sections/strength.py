@@ -159,8 +159,9 @@ def section(paper: Context) -> list:
         "### Failure probability",
         n.statement(
             "failure",
-            """In the reference material the damage $D(t)$ does not decrease and $D(t) \\/ t$ does
-            not increase for $t > 0$, and $0 < d < 1$ is its value at the time $T > 0$. Let $0 < m
+            f"""Under the conditions of {n.name("cast")}, let the damage $D(t)$ in the reference
+            material not decrease and $D(t) \\/ t$ not increase for $t > 0$, and let $0 < d < 1$ be
+            the damage at the time $T > 0$. Let $0 < m
             < n$, and let a cast have the strength $S > 0$, with $k = S^m$ and $y = S^(m - n)$. If
             its damage at the time $T$ is 1 or more, then""",
             """$display(S <= d^(1\\/m) quad "or" quad S >= d^(-1\\/(n - m)) .)$""",

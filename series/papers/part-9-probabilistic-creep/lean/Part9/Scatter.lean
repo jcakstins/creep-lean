@@ -426,7 +426,7 @@ theorem power_variance [IsProbabilityMeasure μ] {c κ T : ℝ} (hc : 0 < c) (hT
 
 /-- **The least scatter.** `V` and `W` are the variances of the logarithms of the life ratio and the
 ductility ratio, and `C` is their covariance. The variance of `power_variance` is lowest at the
-weight `(W - C) / (V + W - 2 C)`. If life and ductility are negatively correlated, this weight lies
+weight `(W - C) / (V + W - 2 C)`. If the two logarithms are negatively correlated, this weight lies
 between 0 and 1, and the variance there is lower than each of the two. -/
 theorem least_scatter {V W C : ℝ} (h : 0 < V + W - 2 * C) :
     (∀ κ, κ ^ 2 * V + (1 - κ) ^ 2 * W + 2 * κ * (1 - κ) * C = (V * W - C ^ 2) / (V + W - 2 * C) +
