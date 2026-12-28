@@ -61,7 +61,7 @@ test = [
 
 [[result]]
 id = "variance"
-what = "The variance of the damage is at most the sum of the two variances"
+what = "The variance of the logarithm of the damage is at most the sum of the two variances"
 algebra = ["scatter.py: mean of (X - X')^2 = 2 variance"]
 test = [
     "test_statements.py: test_variance",
@@ -70,7 +70,7 @@ test = [
 
 [[result]]
 id = "power"
-what = "The variance for damage that is a power of time"
+what = "The variance of the logarithm of a damage that is a power of time"
 algebra = [
     "scatter.py: ln(damage) = ln(c0 T^kappa) - kappa ln k - (1 - kappa) ln y",
     "scatter.py: variance = kappa^2 V1 + (1 - kappa)^2 V2 + 2 kappa (1 - kappa) C",

@@ -411,7 +411,7 @@ now = "If $ln k$ and $ln y$ are negatively correlated, $0 < kappa_* < 1$."
 [[fault]]
 found = "2026-12-28 by referee 9c"
 was = "In the reference material the damage $D(t)$ does not decrease and $D(t) \\/ t$ does not increase for $t > 0$, and $0 < d < 1$ is its value at the time $T > 0$. Let"
-why = "The theorem did not ask for steady loads. A bar whose strain is lowered after a time of 1, so that the reference stress vanishes, with n = 5, m = 3 and S = 0.9: damage 0.99 at the time 1000 instead of 0.41."
+why = "The theorem did not ask for steady loads. A bar whose strain is lowered after a time of 1, so that the reference stress vanishes, with n = 5, m = 3 and S = 0.9: damage 12.7 at the time 100000, although S lies between the limits 0.794 and 1.414."
 verdict = "repaired"
 severity = "minor"
 now = "Under the conditions of Proposition 1, let the damage $D(t)$ in the reference material not decrease and $D(t) \\/ t$ not increase for $t > 0$"
@@ -519,3 +519,27 @@ why = "The sentence suggested that the other assessments neglect the relaxation.
 verdict = "repaired"
 severity = "substantial"
 now = "The relaxation of the stress in the dwell is calculated numerically in the assessment according to R5 [@chavoshi2021design] and in the direct cyclic analysis [@wang2023thesis]."
+
+[[fault]]
+found = "2026-12-28 by referee 9b"
+was = "Theorem 12 and Theorem 16 do not hold at positions where the mean damage rate increases"
+why = "With D = t^1.1, unit variances and no covariance the variance is 1.22, below the bound of 2, although the mean damage rate increases."
+verdict = "repaired"
+severity = "minor"
+now = "Theorem 12 and Theorem 16 need not hold at positions where the mean damage rate increases"
+
+[[fault]]
+found = "2026-12-28 by referee 9c"
+was = "with a probability of at most 11 %"
+why = "The limit is 10/88 = 11.36 %. An upper limit must not be rounded down."
+verdict = "repaired"
+severity = "minor"
+now = "with a probability of at most 11.4 %"
+
+[[fault]]
+found = "2026-12-28 by referee 9a"
+was = "The results on creep rate and rupture life assume in addition a single strength of each cast"
+why = "Theorem 11 stands in another row of the table and assumes it as well. For Proposition 7 it is a result and not an assumption."
+verdict = "repaired"
+severity = "minor"
+now = "The sensitivity in Theorem 11 and the results on creep rate and rupture life after Proposition 7 assume in addition a single strength of each cast"

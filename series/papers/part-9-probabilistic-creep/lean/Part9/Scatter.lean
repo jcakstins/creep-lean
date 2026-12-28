@@ -345,10 +345,10 @@ theorem log_castDamage_sq_le {D : ℝ → ℝ} (h : Slowing D) {T k y k' y' : �
   · exact h1.imp (fun h => by nlinarith) fun h => by nlinarith
   · exact h2.imp (fun h => by nlinarith) fun h => by nlinarith
 
-/-- **G5 (the variance of the damage).** The cast is random, with any joint distribution of life
-ratio and ductility ratio whose logarithms have finite variances. The mean damage rate at the point
-never rises with time in the reference metal. Then the variance of the logarithm of the damage is at
-most the sum of the variances of the logarithms of the two ratios. -/
+/-- **G5 (the variance of the logarithm of the damage).** The cast is random, with any joint
+distribution of life ratio and ductility ratio whose logarithms have finite variances. The mean
+damage rate at the point never rises with time in the reference metal. Then the variance of the
+logarithm of the damage is at most the sum of the variances of the logarithms of the two ratios. -/
 theorem damage_variance [IsProbabilityMeasure μ] {D : ℝ → ℝ} (h : Slowing D) (hm : Measurable D)
     (h0 : ∀ x, 0 < x → 0 < D x) {T : ℝ} (hT : 0 < T) {k y : Ω → ℝ} (hk : ∀ ω, 0 < k ω)
     (hy : ∀ ω, 0 < y ω) (hkm : Measurable k) (hym : Measurable y)

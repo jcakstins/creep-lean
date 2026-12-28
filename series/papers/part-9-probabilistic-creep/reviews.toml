@@ -1,2 +1,212 @@
 # Who compared each numbered result with its Lean statements, and how. docs/verification.md says how
 # a review is done; tools/reviews.py explains the entries and checks them.
+
+[[review]]
+result = "cast"
+verdict = "holds"
+tried = "60 plane sections of two to five bars, held or under a force and a moment, with thermal strains, exponents 1 to 9, strain hardening, a ductility that depends on stress and creep strain, and k and y over 2.4 decades: the cast integrated on its own agrees with the scaled reference solution in stress, creep strain, displacement and damage to 1e-5. Three wrong formulas fail, and so does the right one if the creep law depends on the time itself. 40 creep tests at constant stress give the life ratio k if the creep rate and the ductility are constant in the test. By hand: with strain hardening the ratio is 1 instead of 2, and at an imposed strain rate 0.5 instead of 2. Both conditions are now printed."
+compared = "Steady loads and thermal strains are the constant Q and m of IsRun, e and y are positive, every t >= 0 is the hypothesis for every T', and k is y / e. The three conclusions are the three parts of G1. The life is there a quotient of one ductility and one creep rate, which the words 'at a constant stress in which the creep rate and the ductility do not change with time' state. The sum of elastic, creep and thermal strain is the field compat, printed as the assumption of no yielding. Lean has no creep law: that e times the rate is the rate of the cast in that state is a step of the printed proof, and it needs a state without the time, as printed. Lean shows that the scaled fields are a solution; that there is no other is a printed assumption, as is the equal creep strain at time 0. The finite number of points and small strains stand under the limitations. Each step of the printed proof was followed."
+unchecked = "Full stress tensors and continuous bodies: the tests of this review used bars only. Whether the solution is unique for a given creep law. The cited use of the scaling for a dwell. The Lean proof was read only in outline."
+by = "a referee agent with a fresh context"
+date = 2026-12-28
+seal = "c24d6e0ecbd34ace"
+
+[[review]]
+result = "slowing"
+verdict = "holds"
+tried = "400 damage rates that do not increase for t > 0: one to eight steps over many decades, some that fall to zero, some zero throughout, half with an infinity t^(-q), 0 < q < 1, at the start, integrated in closed form. By hand: a constant rate, and a rate that is zero after some time."
+compared = "Not negative is h0, not increasing is AntitoneOn for t > 0, integrable is hint, and the two conclusions are the two fields of Slowing. Lean asks for integrability also up to negative times: harmless, since the rate can be set to zero there. The damage starts from zero as in eq:damage. The proof now gives a reason for both conclusions. The sentence after the lemma now asks for a damage rate that depends on the stress alone and increases with it, without which it was false."
+unchecked = "That the damage rate rises away from the bore of a thick tube, which the text gives as an example. The Lean proof was not read line by line."
+by = "a referee agent with a fresh context"
+date = 2026-12-28
+seal = "bb32243cd6fc94db"
+
+[[review]]
+result = "between"
+verdict = "holds"
+tried = "4000 pairs of casts with four ratios over four decades, on curves with logarithmic slopes anywhere between 0 and 1, not only concave: all lie within the limits, and both limits are attained. Proportional and constant damage give the two printed products. 40 simulated sections with each cast integrated on its own: 122 positions meet the conditions and lie within the limits, 28 of the others do not. By hand: the two conditions force a damage that is not negative, and for D = 0 both sides are zero."
+compared = "The two conditions on D are the fields of Slowing, and T, k, y, k', y' > 0 are the five hypotheses. The limits have the same order and direction. The last sentence is the second conjunct and is now printed as two products, as in Lean. Lean speaks of the formula of Proposition 1; the theorem now names the conditions of that proposition, and they are needed: with a thermal strain that changes during the hold a cast has 8.8 times the reference damage against a limit of 5. Each step of the printed proof was followed. The abstract, the second contribution, the scatter factor, the limitations and the README agree with it."
+unchecked = "The measured damage of the holds in T5; only the arithmetic with the stored results was repeated. The Lean proof was read only in outline."
+by = "a referee agent with a fresh context"
+date = 2026-12-28
+seal = "193dcedd33a327ed"
+
+[[review]]
+result = "weights"
+verdict = "holds"
+tried = "1500 sums of up to four powers of time with exponents from -3 to 3, so that the weight has any sign and size: the differential in a random direction of (ln k, ln y) at fixed T against a central difference. 1000 curves that meet the two conditions without being concave: the weight stays between 0 and 1. 200 bars at constant strain with damage rates that increase with the stress alone: the weight is below 1, and the change with the creep rate at a fixed ductility ratio is the weight, as eq:rate says. By hand: a creep rate that also grows with the creep strain gives the weight 1.43 while the stress relaxes, so the condition that is now printed after the proposition is needed."
+compared = "T, k, y > 0, differentiable at yT/k and D(yT/k) > 0 are the five hypotheses, kappa is rateRatio, and the printed differential is the full derivative in (ln k, ln y). The range of kappa needs both conditions of Slowing, as printed. That T is held fixed is not said: harmless. The text after the proposition now says that the weight is taken at the time yT/k and depends on the cast through this time. The derivation in Appendix B, the abstract, the second contribution, the table of recommendations and the README agree with it. Each step of the printed proof was followed."
+unchecked = "The agreement with the published assessment of a tubeplate. The Lean proof was read only in part."
+by = "a referee agent with a fresh context"
+date = 2026-12-28
+seal = "fbe9ddbba34a0801"
+
+[[review]]
+result = "variance"
+verdict = "holds"
+tried = "20 000 finite joint laws of ln k and ln y, and the same with two other seeds, with spreads from 0.001 to 10, some heavy-tailed, constant or tied to each other, and damage curves whose logarithmic slope takes any values in [0, 1] in any order. The bound is reached (ratio 1.000) and never passed. In some cases the variance exceeds the larger of the two, so the sum cannot be replaced by the maximum; with the maximum, or with 0.99 of the sum, the test fails. By hand: D = t^2 with y = 1 and ln k = 1 or -1 gives 4 against 1, so the condition on the mean damage rate is needed."
+compared = "The two monotony conditions are Slowing, and D > 0, k, y > 0, T > 0 and the finite variances are h0, hk, hy, hT and MemLp. Lean allows any joint law, as printed. Lean also asks for a measurable D: harmless, it follows for t > 0. Var ln D is finite, because ln D differs from its reference value by at most the larger of |ln k| and |ln y|, so Lean's value 0 for an infinite variance plays no part. Steady loads enter through the symbol D_(k,y) of Proposition 1, and in Lean through castDamage. The printed proof was followed step by step. The title and the introduction now speak of the logarithm of the damage, and the introduction gives the condition and the sum; the text after the theorem and the caption of the table ask for a mean damage rate that does not increase."
+unchecked = "Continuous distributions were drawn only as finite ones. Of the Lean proofs only the lemma on pairs was read."
+by = "a referee agent with a fresh context"
+date = 2026-12-28
+seal = "6b426a2e6a2ebc43"
+
+[[review]]
+result = "power"
+verdict = "holds"
+tried = "20 000 finite joint laws of ln k and ln y, and the same with two other seeds, with constant and fully tied ratios, powers from -6 to 6 with 0, 1/2 and 1 drawn on purpose, and c and T from e^-10 to e^10. 3000 more were evaluated directly as D(yT/k)/y. The covariance term mattered in 9106 of the first 20 000; without it, with its sign changed or with the two weights exchanged the tests fail. By hand, for the text below the proposition: curves that have the weight of least scatter at one time only and scatter 1.03 and 0.479 instead of 0.294, and three casts whose life and ductility are negatively correlated while their logarithms are not."
+compared = "c, T, k, y > 0 and the finite variances are hc, hT, hk, hy, hk2 and hy2; the power is any real number in both. The three terms and their factors agree, and the printed proof was followed. The weight of least scatter below the proposition is least_scatter: its positive variance of ln k - ln y is printed as 'unless it is constant', its negative covariance as a negative correlation of ln k and ln y, and the lower scatter is now claimed only for damage that grows as that power of time. The introduction and the README name the power of time and the covariance; Appendix B names the covariance and refers to the proposition."
+unchecked = "The deviation of 0.69 to 14 % from the scatter of the 18 casts was recomputed only from the rounded values in the table. The Lean proof was seen but not followed line by line."
+by = "a referee agent with a fresh context"
+date = 2026-12-28
+seal = "1a7481684a70bbfd"
+
+[[review]]
+result = "strength"
+verdict = "holds"
+tried = "6000 sets of 1 to 6 casts with n from 0.05 to 30 and m from -12 to 12, also m = 0, n and -n. Each form was decided on its own terms: (i) by solving for A, B and the strengths, (ii) by the lives at nine creep rates, (iii) by the product. About half the sets satisfy all three and half none; no set satisfies only some. 3000 more sets gave (i) from (iii) for any reference A, checked at four stresses each. A wrong sign or exponent in (iii), or in the strength, makes the tests fail."
+compared = "The conditions on a, b, n and m and the order of the quantifiers are those of H1. Lean asks for at least one cast and takes any function as the single curve: both harmless. The three steps of the printed proof were followed. The sentence on the Monkman-Grant relation now names the same exponents n and m, without which two casts with v = s^4, L = s^-2 and v = s^8, L = s^-4 lie on one curve and have no common reference material. The sentence before the table of open questions asks for a single strength only for the results after this one, which is right: here it is one of the three equivalent forms and not an assumption."
+unchecked = "Sets whose products differ by less than 1 % but not by rounding were left out. The cited sources were not read. The Lean proof was seen but not followed line by line."
+by = "a referee agent with a fresh context"
+date = 2026-12-28
+seal = "c2be06894a415a5d"
+
+[[review]]
+result = "testscatter"
+verdict = "holds"
+tried = "20 000 finite laws of ln S, some heavy-tailed or constant, with n and m from -12 to 12 and the cases n = 0, m = 0, m = n and m = -n. The ductility ratio was formed as the product of the ratios of creep rate and life. With m + n in place of m - n the test fails."
+compared = "S > 0 and the free exponents are as in H2, whose four parts are the product and the three standard deviations. The text asks for a finite variance of ln S and Lean does not, because it sets an infinite one to 0: the text is the stricter. The factors 2.1 and 0.81 for a strength 10 % above the mean now follow from the printed exponents 9.703 and 7.555. The ratio 0.779, the correlation -1 of the model, the predicted 0.30 for the ductility and the line in the figure of the tests follow from the result; the introduction gives the single strength as its condition."
+unchecked = "The exponents of the mean laws were not compared with the cited report. The paper prints no proof; the result follows from ln S^p = p ln S."
+by = "a referee agent with a fresh context"
+date = 2026-12-28
+seal = "bb17dde444ac669f"
+
+[[review]]
+result = "worst"
+verdict = "holds"
+tried = "20000 cases: n from 0.01 to 100, any real m, any strength and time, a weight of life of either sign, 0, 1 or exactly 1 - m/n, and a damage that is differentiable at the one time and jumps everywhere else. The slope on both sides and the sign of the change for a slightly higher strength agree. With m / (1.05 n) for m / n the test fails. The repeats were tried on the paper's bar at constant strain after 1000 h: the weight is 0.21, below 0.22, and yet the strongest of the 18 casts has the lowest damage, 0.89 of the reference, because it is read at an earlier time."
+compared = "n > 0, S > 0, T > 0, D differentiable and positive at the time S^(-n) T, and the weight of life at that time are the hypotheses of H4; m is free in both. More and less damage is the sign of the derivative in Lean, so it holds for small changes of the strength, as printed. The introduction, the text after the proposition and the paragraph on the least favourable cast now say slightly, small differences and a small increase. D_(k, y) is the damage of Proposition 1, so the loads are steady."
+unchecked = "The Lean proof was not read, only the statement and the definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-28
+seal = "2d003a5a75f0bdc0"
+
+[[review]]
+result = "scatter"
+verdict = "holds"
+tried = "(i) 20000 cases: any real n and m, also n = 0, laws of ln S with 1 to 39 weighted values, and any damage whose slope in logarithmic coordinates lies between 0 and 1, with corners. A limit 1 % lower fails. (ii) 20000 cases with n of either sign and any power, also the one that cancels. By hand, a damage that is no power of time: in the bar at constant strain, at the time where the weight is 1 - m/n, the scatter is not zero but 0.031 for a deviation of 0.141 of ln S, so every repeat must name the power of time."
+compared = "(i) is H3. Lean also asks for a measurable D, which follows from the printed monotony. (ii) is H6 with n not zero, c > 0 and any power; Lean says that the variance is zero where the text says the standard deviation. Both parts of the printed proof were followed. The abstract, the introduction and the README now name the power of time. The caption of the table of the scatter says that the column for one strength is the result for a power of time. D_(k, y) is the damage of Proposition 1, so the loads are steady."
+unchecked = "Continuous laws of ln S were not drawn. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-28
+seal = "1209a305c57d3ed1"
+
+[[review]]
+result = "heldbar"
+verdict = "holds"
+tried = "60 bars integrated in time, with E, A and the first stress over decades, n from 1.1 to 21 and m from 2 to 98 % of n - 1: the stress is the printed one, the damage does not fall and its mean rate does not rise, and one cast in each, with its own creep rate and life, agrees with the closed form. 300 cases with 60 digits, n from 1.001 to 317 and m down to 1e-6 and up to 1 - 1e-6 of n - 1: the slope of ln D over ln S tends to m / (n - 1) and the weight of life to 1 - m / (n - 1). With m / n for m / (n - 1), or without the factor n - 1 in the stress, the test fails."
+compared = "E A is one constant in Lean: harmless. 0 < m < n - 1 and the positive constants are printed, and the paper's numbers meet them. B only scales the damage and was not varied. Lean shows that the printed stress starts at sigma_0 and satisfies the equation, not that it is the only solution, which is standard. The weight in the sensitivity is that at S^(-n) T, as in Proposition 9. The introduction now claims the stress and the final sensitivity in closed form, and the README gives the range of m. The factor 8.7 and the numbers of the bar in the table of components were calculated again."
+unchecked = "A loading that takes time. The Lean proof was not read, only the statement and the definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-28
+seal = "8d5cc962120b7f79"
+
+[[review]]
+result = "failure"
+verdict = "holds"
+tried = "20000 cases with 30 strengths each on both sides of the two limits: n from 0.01 to 100, m/n from 0.001 to 0.999, d from 1e-14 to 0.9999, any damage whose slope in logarithmic coordinates lies between 0 and 1, and any weights of the strengths for the probability. A limit moved by 1 % of its logarithm fails, on either side. 315 pairs of parallel bars under a steady load and a steady thermal strain, each cast integrated with its own creep law: all 66 casts that fail lie at or beyond a limit, and none of the 336 casts between the limits fails. By hand, a damage in proportion to time and a constant damage reach the two limits exactly. A damage as the cube of time breaks the bound, so the condition on the mean damage rate is needed. A bar whose strain is lowered during the hold, with n = 5, m = 3, d = 0.5 and S = 0.9 between the limits 0.794 and 1.414, has the damage 12.7 at 1e5 times the time of the change, so steady loads are needed; the theorem now asks for them."
+compared = "The conditions are those of H5, which does not need d < 1 nor a measurable strength: harmless. The damage of the cast in Lean is the formula of Proposition 1, whose conditions the theorem now names. A strength equal to a limit counts in Lean and, in the new words, in the text. The printed proof was followed. The repeats in the introduction, the assessment and the table of recommendations agree. The bounds in the table of failures were calculated a second time from the normal distribution: 0.081, 0.019, 1.2 and 0.0028 %."
+unchecked = "The damage curves of the tube and the plate behind the calculated failures. The Lean proof was not read, only the statement and the definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-28
+seal = "d56fbe7e5690b50e"
+
+[[review]]
+result = "next"
+verdict = "holds"
+tried = "Every order of up to six scores, for mixtures of up to three score vectors with ties, negative values and a spread of 18 decades, for every j and for p from 0 to 3, in exact fractions. 600 cases with m and p up to 60 by counting. Independent draws from 60 finite populations, whose joint law no order changes. Without ties both limits are attained. Wrong versions of the conclusions make the tests fail: j/(m + 2), p/(m + p + 1), and 'at least' in place of 'exceeds'."
+compared = "The first sentence is A1, p = 1 is A2 with the place counted from zero, and any p is A3 with m >= 1. 'Exceeds' is strict in both. Equal scores count separately in Lean, which is the usual reading of 'j-th highest'. Measurability is printed in Appendix A for the whole paper. The printed proof is right, ties included. Three readings of the repeats: the comparison T3 calls its level nominal and gives the reason, the comparison T4 applies the last part to 10 tubes and 78 bars, 10/88, and concludes no more than an indication, and the table of open questions no longer counts this known result as an answer."
+unchecked = "Whether the scores of real casts, or of bars and tubes, are exchangeable. The Lean proofs were not reviewed, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-28
+seal = "88281c9e8150740c"
+
+[[review]]
+result = "confidence"
+verdict = "holds"
+tried = "500 finite populations with every draw of up to four casts listed, with epsilon at 0, at 1, at each share of the population and just below it. 2000 populations with a uniform part and an atom, up to 80 casts, by a formula worked out by hand. A continuous population gives equality. Each step of the printed proof was checked in 3000 finite populations: the set A contains every lower score, has a probability of at most 1 - epsilon, and the event is that all tested scores are in A. The power m + 1 in place of m makes the tests fail."
+compared = "m >= 1 is NeZero m, the independent draws are the product measure, and 'more than the share' is the strict inequality for the measure of the scores above the highest. Lean does not need epsilon >= 0, which the text asks for. The proof, added after the first reading, is right. It is short where it goes from 'contains all lower ones' to the probability 1 - epsilon. 59 casts for 5 % and 95 % are right and now refer to this limit alone. The text credits the result to Wilks, and the table of open questions no longer lists it."
+unchecked = "Draws without replacement from a small set of casts, which 'independently' excludes. Whether another method needs fewer than 59 casts, which the text does not claim. The Lean proof was not reviewed, only the statement and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-28
+seal = "e6a69e3891d4883d"
+
+[[review]]
+result = "norule"
+verdict = "holds"
+tried = "Eleven rules, among them a constant one, a negative one, one that depends on the order of the casts and one that jumps, for one to four tested casts and eta down to 1/80: a population built from the rule alone reaches the printed level in all 86 cases, with every draw listed. With the highest score as the rule, 300 random populations never exceed 1/(m + 1). The last line of the printed proof was checked in exact fractions for m up to 30 and N up to 60, and its count of the single highest score by listing the draws. The older test was read, and it fails for 1/m and for a level higher by 1/20."
+compared = "For every rule and every eta there is a population, in this order in both, and the printed proof now says that the population is constructed from the rule. Positive scores, finitely many scores and independent draws from one population are the three parts of B2, and 'exceeds' is strict. Lean takes any function as a rule and allows m = 0. The proof is right; it leaves out that the scores can be chosen positive. That the level is the best possible also needs Proposition 13. The text after it, the table of recommendations and the paragraph on the number of casts claim no more."
+unchecked = "Rules that use more than the scores of the casts, which the text no longer claims. Whether the result is known in the literature. The Lean proof was read only as far as the population that it builds from the rule."
+by = "a referee agent with a fresh context"
+date = 2026-12-28
+seal = "3f42d9e7cab5bc06"
+
+[[review]]
+result = "untested"
+verdict = "holds"
+tried = "1500 cases with up to eight tested casts and seven components, in exact fractions, for every j. The damage curves are nested maxima, minima and sums of constants and straight lines through the origin, also zero. Only the scatter factors were exchangeable, and k and y of the last cast were chosen at will for its factor. The limit j/(m + 1) was reached more than 500 times. 40 bars at constant strain with the damage by quadrature from the definitions. Two cases show that the conditions are needed: with D = c t^2, k = 0.1 and y = 1 for all casts, and with a bar whose strain is reversed during the hold, the limit is exceeded with probability 1. Wrong versions of the conclusion, and a mean rate that may rise, make the tests fail."
+compared = "k, y > 0 are hk and hy, the exchangeable factors are h, the two conditions on D_c for t > 0 are Slowing, T_c > 0 is hT, and any number of components is any type C. The place j is counted from zero. castDamage is the damage of a cast by Proposition 1, which needs constant ratios and steady loads. The theorem now names the steady loads, temperatures and thermal strains, and the ratios are an assumption of Section 2. The proof is right. The abstract, the contributions, the table of recommendations, the limitations and the README now state the condition on the mean damage rate and the exchangeable cast, and the text asks for one analysis of each component. The comparison with the tubes says what the exceedance is worth."
+unchecked = "Whether the ratios measured on one specimen are those of the cast in a component, which the limitations discuss. The study with 20 000 groups was not run again. The test test_steel.py: test_drawn_casts_have_the_asked_deviations_and_the_allowed_share was not examined. The Lean proof was not reviewed, only the statement and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-28
+seal = "fcff8040981d329e"
+
+[[review]]
+result = "component"
+verdict = "holds"
+tried = "An own program, written before Lean was read, drew 400 bodies with up to three points and six stress components, any support, loads and thermal strains that jump, trials with and without a creep strain at the start, and casts with arbitrary creep and damage histories. The band held only the histories of the casts, so that the bound is as tight as it can be, and with one cast it equals the damage plus the energy left at the end over q. Parts (ii) to (iv) were counted, not sampled, in 60 sets each: all ranks, equal and negative scores, up to three components, a different cast at each point, unequal shares of the population, and epsilon at 0, at 1 and just below each share. The limits of (ii) and (iii) are reached, and (iv) comes within 1 % of its limit. Another program followed 120 mixtures of casts with power-law creep in bars under start-ups and shut-downs, without a violation. Counterexamples were found to three earlier wordings and are now excluded by printed conditions: elastic constants that vary with time (damage 0.500, bound 0.438), a cast with creep strain at the start (0.950 and 0.701) and a cast that yields (0.506 and 0.045). Wrong limits, a missing energy at the start and a wrong sign of the gap make the tests fail."
+compared = "The volumes and the symmetric, positive definite elastic constants that do not vary with time are Part7.Solid. The sum of elastic, thermal and creep strain without yielding is compat of IsRun, the continuous creep strain with a derivative from the right is cont and rate, and the start without creep strain is IsHistory.start, which every Course carries. Band and staying in it are band and StaysIn, where Lean asks only for the times inside the interval. The trial, q > 0, the gap and the energy at the start are the fields of Trial, and the bound is the same formula. The score is hc. In C2 Lean asks it of the last cast only and in C3 of the p untested casts together, which the printed words on every combination with other casts give. C5 allows any epsilon up to 1, the text only 0 to 1. The family is arbitrary, the trials are fixed for each width, and an exceedance is strict in both. Integrable and measurable stand in Appendix A. The printed proof was followed and is right. The table for assessment, the limitations, the contributions and the README keep the conditions or refer to them."
+unchecked = "A continuous body, and the numerical error of a trial solution. Whether casts stay in the band of their score in a component, which the text assumes. The Lean proofs were not reviewed, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-28
+seal = "cccb87e9d7b24f6c"
+
+[[review]]
+result = "unpaired"
+verdict = "holds"
+tried = "An own program, written before Lean was read, drew 80 sets with one to three casts in each group, any ranks i and j, equal and negative scores, and one or two bodies with up to three points and six stress components, under loads that jump and with trials that may start with a creep strain. The band held only the histories of the casts. For each set every shift of one ranking against the other, or a random coupling in its place, was counted. The sum was never exceeded and was reached. The larger of the two terms, and the value for independent scores, were both exceeded, so that the tests can fail. The counterexamples to earlier wordings of the theorem on the band (elastic constants that vary with time, creep strain at the start, yielding) applied here as well and are now excluded by printed conditions."
+compared = "The two groups that share the untested cast are h and h' of C4, its two scores are the last ones of S and D, and hc is that it stays in every band whose widths are at least both. The ranks i and j are k + 1 and k' + 1. No hypothesis speaks of the dependence, as printed. Band, trial and bound are those of the theorem on the band, with its conditions on the elastic constants, the strains and the start. A trial for each pair of widths is explicit in Lean and implied in the text. Lean does not ask that the two groups are different casts. The printed proof is the argument of Lean: if neither score is above its tested value the cast is in the band of these widths, and part (i) excludes an exceedance. The table for assessment no longer claims that the sum is attained and names the exchangeable cast. The sentence on tests of both properties on the same casts asks for one score."
+unchecked = "Whether the sum is attained in a component with a physical creep law, which the text does not claim. Whether scores from creep tests describe the cast in the component, which the text assumes. The Lean proofs were not reviewed, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-28
+seal = "3c43ef7dc3ceaceb"
+
+[[review]]
+result = "anylink"
+verdict = "holds"
+tried = "An own test followed 60 sets of one to four bars under a steady load, in tension, compression or none, with a creep rate that depends on stress and on the creep strain so far: the strain of a cast is that of the reference at the time a T, also for T = 0. In 600 cases with discrete a and delta, ties, equalities and strain curves that rest or stay at zero, the highest failure probability of all dependences was found by linear programming. It is p*, and the last limit held for random dependences. By hand: atoms, p* = 0 and 1, each step of the proof, and a temperature step, which showed that the temperature must be steady. For a ductility that depends on stress, 40 relaxing bars gave the damage D(a T) / y. Three readings, with repairs after the first two."
+compared = "Steady loads and thermal strains are the constant Q and m of E1. The temperature has no symbol in Lean: that it is steady is the condition under which the cast creeps a times as fast in the same state. x(a T) is gathered, and its growth with a is the Monotone part. The upper limit is D1 and E1, the attainment D2 and E1, the last sentence D1 with G = gathered. Lean takes the infimum over all real levels, which gives the same number because creep strains are not negative. The same creep strain at the start, no yielding and a unique solution are printed as assumptions, integrable rates, a finite number of points and small strains in Appendix A and under Limitations. With the damage in place of the creep strain, D1 and D2 hold for any function that does not decrease, and G1 gives the damage. The table of recommendations no longer says that the sum of two probabilities is attained, and asks for exchangeable casts."
+unchecked = "That the history of a cast is the only solution: Lean shows that the scaled history is one, and the paper assumes uniqueness. The Lean proofs were not read, only the statements and definitions. The older literature on the bound was not consulted."
+by = "a referee agent with a fresh context"
+date = 2026-12-28
+seal = "47b969cff34a08a3"
+
+[[review]]
+result = "correlation"
+verdict = "holds"
+tried = "An own test built the printed dependence for 300 pairs of continuous laws with gaps, with strain curves that rest or saturate, for p* from 0 to 1 and for five values of r each, both ends of the interval among them: the marginals, Spearman's coefficient and the failure probability are as stated. By hand: the correlation of the shift, the loss 2 c^3 and the lower end. Linear programming on 100 equal shares showed what lies outside: for uniform laws with p* = 0.08 no correlation above 0.56 gives p*, with p* = 0.5 none below -0.75, and an ordinary correlation of the logarithms inside the interval can exclude p*. For the 83 tests the measured 0.74 lies above the interval in all eight rows with failures and excludes the least favourable share in seven of them. Three readings, with repairs after the first two."
+compared = "No single value with a positive probability is NullSingletonClass for both laws, p* is hp, the interval is hr and hr'. The rank correlation in Lean is 12 E(F(a) F(delta)) - 3, between the creep factor and the ductility as printed. No condition in Lean is missing in the statement. The sentences that repeat it were read against these conditions: section 6 and the README name both ends of the interval and the rank correlation, the assessment refers to the interval, the abstract keeps to low failure probabilities, the introduction speaks of a range, and the text before the table of the 83 tests says that the interval does not apply there. Appendix B uses the rank of the creep factor."
+unchecked = "Which correlations outside the interval are possible in general: only examples were computed. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-28
+seal = "6f1753198bf391c6"
+
+[[review]]
+result = "normal"
+verdict = "holds"
+tried = "An own test compared the formula with a quadrature over the ductility in 400 cases, with medians over six decades, standard deviations from 0.01 to 5, a third of them equal, and correlations up to 1e-4 from both ends. The direction in rho was checked strictly on the argument of Phi, and a median damage of exactly one gives one half. By hand: the root is positive for every rho below one, and x_0 / y_0 is the median of the damage. After the repairs the text was read again and the test run again."
+compared = "The jointly lognormal pair is written in F1 with two independent standard normal quantities, which gives every such pair with the correlation rho between -1 and 1. The signs of x_0, y_0, alpha and beta are hx, hy, hα and hβ. F2 has the strict decrease, the strict increase and the value one half, and needs no lower limit for rho. The text after the statement and the contributions in the introduction keep the lognormal variables; the median damage below one stands in the text after the statement. The formula is now said to correspond to the reliability index, which is right: it is Phi of the negative index."
+unchecked = "Whether creep strain and ductility of real casts, or those in the example of Zentuti et al., are jointly lognormal. The Lean proofs were not read, only the statements and definitions."
+by = "a referee agent with a fresh context"
+date = 2026-12-28
+seal = "16e3adcf4e82b5aa"

@@ -39,7 +39,7 @@ In the component assessments cited, the scatter is propagated by repeated analys
 1. *Analytical relation.* No published source was identified that relates the scatter of creep tests between casts analytically to the scatter of the creep damage in a component.
 2. *Validity without assumed distributions.* No published source was identified that states which part of a probabilistic creep assessment remains valid without an assumed distribution and an assumed correlation.
 
-The present work addresses both. @tbl:gaps lists the open questions, the recent work on each and the results that address it under the assumptions of @sec:model. The results on creep rate and rupture life assume in addition a single strength of each cast (@sec:strength).
+The present work addresses both. @tbl:gaps lists the open questions, the recent work on each and the results that address it under the assumptions of @sec:model. The sensitivity in Theorem 11 and the results on creep rate and rupture life after Proposition 7 assume in addition a single strength of each cast (@sec:strength).
 
 [tbl:gaps] Open questions in the literature consulted and the results of the present work that address them. Of the sources in this table, [@chavoshi2023; @fu2024; @fu2026; @tuck2021] were available only as abstracts, and [@wang2023] through the thesis [@wang2023thesis].
 
@@ -96,7 +96,7 @@ with the equivalent creep strain rate $dot(macron(c))$ and the ductility $delta$
 
 *Proof.* At a constant creep rate and ductility the life is ductility over creep rate, $y delta_0 \/ (e v_0) = k L_0$. Let $sigma(t)$, $c(t)$ and $u(t)$ be the stress, creep strain and displacement of the reference solution. The fields $sigma(e t)$, $c(e t)$ and $u(e t)$ are in equilibrium with the same steady load and satisfy the same elastic law. Their creep rate is $e dot(c) (e t)$, which is the creep rate of the cast in the state at that time. The damage is $integral_0^T e dot(macron(c)) (e t) \/ (y delta) dif t$. The substitution $s = e t$ gives the result. $square$
 
-This scaling of time under steady loads is well known and is used in [@cakstins2026] for the relaxation of a dwell. Its consequence is shown in @fig:model b: a cast that creeps faster proceeds further along the damage curve of the reference material, and its ductility divides the result. One finite element solution thus replaces the repeated solutions of a Monte Carlo analysis for this class of materials.
+The results below that contain $D_(k, y) (T)$ hold under the conditions of Proposition 1, in particular under steady loads. This scaling of time is well known and is used in [@cakstins2026] for the relaxation of a dwell. Its consequence is shown in @fig:model b: a cast that creeps faster proceeds further along the damage curve of the reference material, and its ductility divides the result. One finite element solution thus replaces the repeated solutions of a Monte Carlo analysis for this class of materials.
 
 [fig:model] Model of a cast. (a) Creep strain against time in a test at constant stress for the reference material and for a cast with the life ratio $k$ and the ductility ratio $y$, at the minimum creep rates. (b) Damage $D(t)$ at a position of a component made of the reference material. The damage of the cast at time $T$ is read at the time $y T \/ k$ and divided by $y$. The weight of life $kappa$ is the slope of the curve divided by the slope of the chord from the origin. Schematic.
 
@@ -150,7 +150,7 @@ $$ dif ln D_(k, y) (T) = kappa dif ln v / v_0 - dif ln y . $$ {#eq:rate}
 
 Where the damage rate has fallen below its mean value up to the time considered, $kappa < 1$ and the damage is more sensitive to the ductility than to the creep rate. This is the case under stress relaxation if the damage rate depends on the stress alone and increases with it. The influence of the random inputs on the damage of an AGR tubeplate, which Zentuti et al. [@zentuti2020] determined by a numerical sensitivity analysis, has the same order.
 
-### Variance of the damage
+### Variance of the logarithm of the damage
 
 > **Theorem 5 (Bound on the variance of the logarithm of the damage).** The ratios $k > 0$ and $y > 0$ of a cast are random, with any joint distribution for which $ln k$ and $ln y$ have finite variances. In the reference material the damage $D(t)$ is positive and does not decrease, and $D(t) \/ t$ does not increase, for $t > 0$. Then at every time $T > 0$
 >
@@ -461,7 +461,7 @@ Proposition 13 was applied with each cast in turn as the untested one. The numbe
 
 ### Pressurised tubes (T4)
 
-The comparison with the tubes fails. Two of 10 tubes, with factors of 4.52 and 4.61, exceed the highest scatter factor of the bars of the other casts, 4.34 (@fig:tests b). The exceedance is small, but bars of the same cast have factors of only 0.80 to 1.67, so that the tubes as a group have shorter lives than the bars. If the tubes were exchangeable with the 78 bars of the other casts, at least one tube would exceed all bars with a probability of at most 11 % (Proposition 13). The result therefore indicates a difference between tubes and bars but does not prove it. Possible reasons are the product form, with its different processing, and the evaluation with the von Mises stress at the mean diameter, which neglects any effect of the stress state on life. The data do not distinguish between them. For assessment it is concluded that scores from bars do not cover another product form or stress state of the same specification. The tested specimens must represent the product.
+The comparison with the tubes fails. Two of 10 tubes, with factors of 4.52 and 4.61, exceed the highest scatter factor of the bars of the other casts, 4.34 (@fig:tests b). The exceedance is small, but bars of the same cast have factors of only 0.80 to 1.67, so that the tubes as a group have shorter lives than the bars. If the tubes were exchangeable with the 78 bars of the other casts, at least one tube would exceed all bars with a probability of at most 11.4 % (Proposition 13). The result therefore indicates a difference between tubes and bars but does not prove it. Possible reasons are the product form, with its different processing, and the evaluation with the von Mises stress at the mean diameter, which neglects any effect of the stress state on life. The data do not distinguish between them. For assessment it is concluded that scores from bars do not cover another product form or stress state of the same specification. The tested specimens must represent the product.
 
 ### Holds at constant strain (T5)
 
@@ -514,7 +514,7 @@ The proofs concern the equations. The programs that compute the numerical result
 
 - **Constant ratios.** Proposition 1 and the results derived from it require that the life ratio and the ductility ratio of a cast do not depend on stress or strain. The tests support this only between 207 and 241 MPa for both ratios and down to 69 MPa for the creep rate of three casts. If primary creep or the stress dependence differ between casts, only Theorem 17, Corollary 18 and the results on ranks apply.
 - **Steady operation.** Loads, thermal strains and temperature are constant. Cyclic operation, in which the stress is restored at each start-up, is covered only if the material does not yield and the elastic constants do not vary with the temperature, and only by Theorem 17 and Corollary 18.
-- **Decreasing mean damage rate.** Theorem 3, Theorem 5, part (i) of Theorem 10, Theorem 12 and Theorem 16 do not hold at positions where the mean damage rate increases. The condition must be verified on the reference solution.
+- **Decreasing mean damage rate.** Theorem 3, Theorem 5, part (i) of Theorem 10, Theorem 12 and Theorem 16 need not hold at positions where the mean damage rate increases. The condition must be verified on the reference solution.
 - **Probability statements.** The bounds for untested casts apply to the joint selection of tested and untested casts and presuppose that these are exchangeable. This requires the same specification, product form and heat treatment. The comparison with the tubes indicates that a different product form or stress state violates the condition. The reference material must be fixed before the tests. In the comparison the mean laws had been fitted to data that include the casts considered.
 - **Single test per cast.** A score from a single specimen includes the scatter within the cast. Theorem 16 then applies to scores that are obtained in the same way for the untested cast.
 - **Damage model.** Damage is creep strain divided by ductility at the von Mises stress. The effects of stress triaxiality and of a strain rate dependence that differs between casts, the coupling of damage and deformation, and crack growth are not covered.

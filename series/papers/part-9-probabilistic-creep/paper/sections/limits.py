@@ -25,10 +25,10 @@ def section(paper: Context) -> list:
             "material does not yield and the elastic constants do not vary with the temperature, "
             "and only by "
             f"{n.name('component')} and {n.name('unpaired')}.",
-            f"**Decreasing mean damage rate.** {n.name('between')}, {n.name('variance')}, part (i) "
-            f"of {n.name('scatter')}, {n.name('failure')} and {n.name('untested')} do not hold at "
-            "positions where the mean damage rate increases. The condition must be verified on the "
-            "reference solution.",
+            f"**Decreasing mean damage rate.** {n.name('between')}, {n.name('variance')}, part "
+            f"(i) of {n.name('scatter')}, {n.name('failure')} and {n.name('untested')} need not "
+            "hold at positions where the mean damage rate increases. The condition must be "
+            "verified on the reference solution.",
             "**Probability statements.** The bounds for untested casts apply to the joint "
             "selection of tested and untested casts and presuppose that these are exchangeable. "
             "This requires the same specification, product form and heat treatment. The comparison "

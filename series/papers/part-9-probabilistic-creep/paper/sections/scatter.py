@@ -78,7 +78,7 @@ def section(paper: Context) -> list:
             "an AGR tubeplate, which Zentuti et al. [@zentuti2020] determined by a numerical",
             "sensitivity analysis, has the same order.",
         ),
-        "### Variance of the damage",
+        "### Variance of the logarithm of the damage",
         n.statement(
             "variance",
             """The ratios $k > 0$ and $y > 0$ of a cast are random, with any joint distribution for

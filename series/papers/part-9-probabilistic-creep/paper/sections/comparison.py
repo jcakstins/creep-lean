@@ -123,7 +123,7 @@ def section(paper: Context) -> list:
             f"to {max(own):.2f}, so that the tubes as a group have shorter lives than the bars.",
             f"If the tubes were exchangeable with the {others} bars of the other casts, at least",
             "one tube would exceed all bars with a probability of at most",
-            f"{100 * count / (count + others):.0f} % ({n.name('next')}). The result therefore",
+            f"{100 * count / (count + others):.1f} % ({n.name('next')}). The result therefore",
             "indicates a difference between tubes and bars but does not prove it.",
             "Possible reasons are the product form, with its different processing, and the",
             "evaluation with the von Mises stress at the mean diameter, which neglects any",

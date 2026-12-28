@@ -85,12 +85,13 @@ def section(paper: Context) -> list:
             )
         ),
         text(
-            "This scaling of time under steady loads is well known and is used in",
-            "[@cakstins2026] for the relaxation of a dwell. Its consequence is shown in",
-            "@fig:model b: a cast that creeps faster proceeds further along the damage curve of",
-            "the reference material, and its ductility divides the result. One finite element",
-            "solution thus replaces the repeated solutions of a Monte Carlo analysis for this",
-            "class of materials.",
+            "The results below that contain $D_(k, y) (T)$ hold under the conditions of",
+            f"{n.name('cast')}, in particular under steady loads. This scaling of time is well",
+            "known and is used in [@cakstins2026] for the relaxation of a dwell. Its consequence",
+            "is shown in @fig:model b: a cast that creeps faster proceeds further along the",
+            "damage curve of the reference material, and its ductility divides the result. One",
+            "finite element solution thus replaces the repeated solutions of a Monte Carlo",
+            "analysis for this class of materials.",
         ),
         tb.figure(
             schematic.model(),

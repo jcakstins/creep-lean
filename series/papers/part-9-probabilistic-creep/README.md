@@ -54,9 +54,10 @@ at most `1 / (m + 1)`.
 
 ### 5. Unknown dependence of creep rate and ductility
 
-The highest failure probability over all dependences follows from one solution and is attained. A
-measured rank correlation `r` does not exclude it if `2 p³ - 1 ≤ r ≤ 1 - 6 p (1 - p)`, with `p` the
-highest failure probability. This interval is wide at low failure probabilities.
+The highest failure probability over all dependences follows from one solution and is attained. For
+continuous distributions a measured rank correlation `r` does not exclude it if
+`2 p³ - 1 ≤ r ≤ 1 - 6 p (1 - p)`, with `p` the highest failure probability. This interval is
+wide at low failure probabilities.
 
 **Evidence.** Proved in Lean (E1, D1 to D3, F1, F2).
 

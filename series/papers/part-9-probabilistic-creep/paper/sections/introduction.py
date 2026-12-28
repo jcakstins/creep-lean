@@ -128,8 +128,9 @@ def section(paper: Context) -> list:
         text(
             "The present work addresses both. @tbl:gaps lists the open questions, the recent work",
             "on each and the results that address it under the assumptions of @sec:model. The",
-            "results on creep rate and rupture life assume in addition a single strength of each",
-            "cast (@sec:strength).",
+            f"sensitivity in {n.name('heldbar')} and the results on creep rate and rupture life",
+            f"after {n.name('strength')} assume in addition a single strength of each cast",
+            "(@sec:strength).",
         ),
         tables.gaps(n),
         "### Objectives and contributions",
