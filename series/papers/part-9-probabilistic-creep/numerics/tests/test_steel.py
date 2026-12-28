@@ -8,7 +8,7 @@ import pytest
 
 from part9 import steel
 from part9.component import PointDamage
-from part9.population import drawn, failures, scatter, share_above
+from part9.population import drawn, failures, scatter, share_above, share_that_fails
 
 
 def test_the_tables_hold_the_tests_that_the_plan_names():
@@ -82,26 +82,26 @@ def test_the_damage_of_a_hold_by_hand():
     assert row["damage ratio"] == pytest.approx(by_hand, rel=1e-3)
 
 
-def root_of_time() -> PointDamage:
+def power_of_time(power: float) -> PointDamage:
     times = np.geomspace(1e-6, 1e6, 4001)
-    return PointDamage(times, 0.1 * np.sqrt(times))
+    return PointDamage(times, 0.1 * times**power)
 
 
 def test_scatter_of_a_power_of_time():
-    """Four casts by hand: ln k = ±1 and ln y = ±1/2 with all signs, and damage as sqrt(t), so the
-    variance is 1/4 + 1/16."""
+    """Four casts by hand: ln k = ±1 and ln y = ±1/2 with all signs, and damage as the fourth root
+    of time, so the variance is 1/16 + (9/16) (1/4) = 13/64."""
     casts = np.exp([[a, b / 2] for a in (1, -1) for b in (1, -1)])
-    found = scatter(root_of_time(), 1.0, casts)
+    found = scatter(power_of_time(0.25), 1.0, casts)
     for name in ("deviation", "from the weights", "without the link"):
-        assert found[name] == pytest.approx(math.sqrt(5 / 16), rel=1e-4), name
+        assert found[name] == pytest.approx(math.sqrt(13 / 64), rel=1e-4), name
     assert found["limit"] == pytest.approx(math.sqrt(5 / 4))
 
 
 def test_drawn_casts_have_the_asked_deviations_and_the_allowed_share():
-    rng, covariance = np.random.default_rng(3), np.array([[1.0, -0.2], [-0.2, 0.25]])
+    rng, covariance = np.random.default_rng(3), np.array([[0.25, -0.2], [-0.2, 1.0]])
     casts = drawn(200_000, np.zeros(2), covariance, math.inf, rng)
     np.testing.assert_allclose(np.cov(np.log(casts).T), covariance, atol=0.01)
-    found = share_above({"root": (root_of_time(), 1.0)}, 19, casts)
+    found = share_above({"root": (power_of_time(0.5), 1.0)}, 19, casts)
     # ten thousand groups: a share of 0.05 has a standard error of 0.0022
     assert found["shares"]["scatter factor itself"] == pytest.approx(0.05, abs=0.01)
     assert found["shares"]["root"] <= found["shares"]["any of them"] <= 0.05 + 0.01
@@ -111,8 +111,21 @@ def test_failures_of_a_power_of_time():
     """Damage 0.1 sqrt(t) and the exponents n = 10 and m = 8: the damage of a cast is
     0.1 S^(10/2 - 8) = 0.1 S^-3, so it fails below S = 0.1^(1/3) = 0.4642."""
     strength = np.array([0.46, 0.47, 1.0, 3.0])
-    found = failures(root_of_time(), 1.0, strength, 8.0, 10.0)
+    found = failures(power_of_time(0.5), 1.0, strength, 8.0, 10.0)
     assert found["failed"] == 0.25
     assert found["low"] == pytest.approx(0.1 ** (1 / 8), rel=1e-4)
     assert found["high"] == pytest.approx(0.1**-0.5, rel=1e-4)
     assert found["bound"] == 0.5
+
+
+def test_links_by_hand():
+    """Three casts and damage as the time: the creep strain is 0.1 y / k, so 0.5, 1 and 2 here. The
+    ductilities 1.5, 0.8 and 3 are paired so that the second cast fails. Of the nine pairs three
+    fail: 1 with 0.8, and 2 with 1.5 and 0.8. The worst link has two failures, for example at the
+    level 0.8, which two strains pass and one ductility does not, or at the level 1.5: 1 + 2."""
+    strain, ductility = np.array([0.5, 1, 2]), np.array([1.5, 0.8, 3])
+    casts = np.stack([0.1 * ductility / strain, ductility], axis=1)
+    found = share_that_fails(power_of_time(1.0), 1.0, casts)
+    assert found["own link"] == pytest.approx(1 / 3)
+    assert found["no link"] == pytest.approx(3 / 9)
+    assert found["worst link"] == pytest.approx(2 / 3)

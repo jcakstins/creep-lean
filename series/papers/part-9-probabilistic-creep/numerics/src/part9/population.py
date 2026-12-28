@@ -83,3 +83,18 @@ def failures(
         "failed": float(np.mean(failed)),
         "bound": float(np.mean(outside)),
     }
+
+
+def share_that_fails(point: PointDamage, time: float, casts: np.ndarray) -> dict[str, float]:
+    """The share of the casts that fail by a time, with three links between their speeds of creep
+    and their ductilities: that of the casts, none, and the worst one (`failure_le`)."""
+    life, ductility = casts.T
+    strain = point.at(ductility / life * time)
+    levels = np.concatenate([[-np.inf], strain, ductility])[:, None]
+    risk = np.mean(strain > levels, axis=1) + np.mean(ductility <= levels, axis=1)
+    return {
+        "damage of the reference": float(point.at(time)),
+        "own link": float(np.mean(ductility <= strain)),
+        "no link": float(np.mean(ductility <= strain[:, None])),
+        "worst link": float(min(1.0, risk.min())),
+    }

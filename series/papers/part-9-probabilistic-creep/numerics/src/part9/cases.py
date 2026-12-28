@@ -9,7 +9,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from part7.one_run import OneRun, on_section
-from part7.solid import plate_with_hole
+from part7.solid import EDGES, Solid, plate_with_hole
 from part7.structure import bars, tube
 
 from . import steel
@@ -82,10 +82,37 @@ def tube_wall(steps: int, end: float, rings: int = 20, pressure: float = 75.0) -
     )
 
 
-def plate(steps: int, end: float, around: int = 8, across: int = 5, stress: float = 90.0) -> Case:
+def curved_plate(around: int, across: int) -> tuple[Solid, np.ndarray]:
+    """The plate of Part VII with quadratic tetrahedra, whose mid-side nodes at the hole lie on the
+    circle, and the load of a unit tension on its far edge. A linear triangle of this edge passes
+    its load to its three mid-side nodes in equal shares."""
+    linear, _ = plate_with_hole(around, across)
+    corners = len(linear.nodes)
+    sides = np.sort(linear.cells[:, EDGES].reshape(-1, 2), axis=1)
+    ends, number = np.unique(sides, axis=0, return_inverse=True)
+    middle = linear.nodes[ends].mean(axis=1)
+    radius = np.linalg.norm(linear.nodes[ends][..., :2], axis=-1)
+    at_hole = np.all(np.isclose(radius, 1), axis=1)
+    middle[at_hole, :2] /= np.linalg.norm(middle[at_hole, :2], axis=1, keepdims=True)
+    nodes = np.concatenate([linear.nodes, middle])
+    cells = np.concatenate([linear.cells, corners + number.reshape(-1, len(EDGES))], axis=1)
+    load, far = np.zeros(nodes.size), nodes[:, 1] > nodes[:, 1].max() - 1e-9
+    for cell in cells:
+        loaded = cell[far[cell]]
+        if len(loaded) == 6:
+            first, second, third = nodes[loaded[:3]]
+            area = np.linalg.norm(np.cross(second - first, third - first)) / 2
+            load[3 * loaded[3:] + 1] += area / 3
+    held = [3 * np.flatnonzero(nodes[:, axis] < 1e-9) + axis for axis in range(3)]
+    free = np.setdiff1d(np.arange(nodes.size), np.concatenate(held))
+    return Solid(nodes, cells, free), load[free]
+
+
+def plate(steps: int, end: float, around: int = 12, across: int = 8, stress: float = 70.0) -> Case:
     """The edge of the hole in a plate under tension, in three dimensions. Half the width of the
-    plate is three radii of the hole."""
-    solid, unit = plate_with_hole(around, across)
+    plate is three radii of the hole. The point is the integration point with the highest elastic
+    stress."""
+    solid, unit = curved_plate(around, across)
     law = metal(steel.RATE_EXPONENT, steel.mean_rate(1.0) / 100, MODULUS)
     one = solid.one_run(unit * stress / MODULUS, law, times(steps, end))
     first = np.linalg.norm(one.elastic[0] @ one.flow.projector, axis=-1)

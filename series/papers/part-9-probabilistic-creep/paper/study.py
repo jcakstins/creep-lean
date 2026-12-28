@@ -8,65 +8,93 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections.abc import Callable
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
 
 from part9 import steel
-from part9.cases import CASES, Case
+from part9.cases import CASES, START, Case, plate
 from part9.component import PointDamage
-from part9.population import drawn, failures, scatter, share_above
+from part9.population import drawn, failures, scatter, share_above, share_that_fails
 
 TARGET = Path(__file__).resolve().parent / "results.json"
 TIME = 1000.0
 """The time in h at which the damage is asked for."""
 FASTEST = 100.0
 """How much faster than the reference metal a drawn cast may creep."""
-STEPS = 240
+PER_DECADE = 30
+"""Time steps for each factor of ten in time."""
+FINER_PLATE = 16, 10
+"""Elements around the hole and across the plate, against 12 and 8 in the study."""
+LATER = (TIME, 3000.0, 10000.0)
+"""The times in h of the shares of the bars that fail."""
 TESTED = 19
 GROUPS = 20000
 STRENGTHS = 100000
 SHOWN = np.geomspace(1, TIME * FASTEST, 41)
 
 
-def components(steps: int = STEPS, end: float = TIME * FASTEST) -> dict[str, Case]:
-    return {name: make(steps, end) for name, make in CASES.items()}
+def analysis(make: Callable[..., Case], end: float, per_decade: int = PER_DECADE, *mesh) -> Case:
+    return make(1 + round(per_decade * np.log10(end / START)), end, *mesh)
 
 
-def of_components(cases: dict[str, Case], points: dict[str, PointDamage]) -> dict:
-    """The analysis of the reference metal for each component."""
-    found = {}
-    for name, case in cases.items():
-        point, stress = points[name], case.stress()
-        if not point.mean_rate_falls:
-            raise AssertionError(f"the mean damage rate rises at some time: {name}")
-        found[name] = {
-            "first stress": float(stress[0]),
-            "last stress": float(stress[-1]),
-            "damage": float(point.at(TIME)),
-            "weight of life": float(point.weight_of_life(TIME)),
-            "history": point.at(SHOWN).tolist(),
-            "weights": point.weight_of_life(SHOWN).tolist(),
-        }
-    return found
-
-
-def analysis_of_each_bar(points: dict[str, PointDamage], bars: np.ndarray) -> dict[str, float]:
-    """The largest relative difference between the damage from one analysis and from an analysis of
-    its own for each of the bars, as if each were a cast."""
-    worst = {}
-    for name, case in components(end=TIME).items():
-        own = np.array([case.damage(y / k).at(TIME) / k for k, y in bars])
-        worst[name] = float(np.max(np.abs(points[name].cast(TIME, *bars.T) / own - 1)))
-    return worst
-
-
-def finer(points: dict[str, PointDamage]) -> dict[str, float]:
-    """The relative change of the damage with twice as many time steps."""
-    again = {name: case.damage() for name, case in components(2 * STEPS).items()}
-    return {
-        name: float(point.at(TIME) / again[name].at(TIME) - 1) for name, point in points.items()
+def component(name: str) -> tuple[PointDamage, dict]:
+    """The analysis of the reference metal for a component."""
+    case = analysis(CASES[name], TIME * FASTEST)
+    point, stress = case.damage(), case.stress()
+    if not point.mean_rate_falls:
+        raise AssertionError(f"the mean damage rate rises at some time: {name}")
+    return point, {
+        "first stress": float(stress[0]),
+        "last stress": float(stress[-1]),
+        "damage": float(point.at(TIME)),
+        "weight of life": float(point.weight_of_life(TIME)),
+        "history": point.at(SHOWN).tolist(),
+        "weights": point.weight_of_life(SHOWN).tolist(),
     }
+
+
+def finer_steps(name: str) -> float:
+    """The damage with twice as many time steps."""
+    return float(analysis(CASES[name], TIME, 2 * PER_DECADE).damage().at(TIME))
+
+
+def finer_mesh() -> float:
+    """The damage in the plate with a finer mesh."""
+    return float(analysis(plate, TIME, PER_DECADE, *FINER_PLATE).damage().at(TIME))
+
+
+def of_each_bar(name: str, casts: np.ndarray) -> list[float]:
+    """The damage from an analysis of its own for each cast."""
+    case = analysis(CASES[name], TIME)
+    return [float(case.damage(y / k).at(TIME) / k) for k, y in casts]
+
+
+def analyses(bars: np.ndarray) -> tuple[dict[str, PointDamage], dict]:
+    """All analyses, several at a time. The damage from one analysis is set against that with finer
+    steps, with a finer mesh, and from an analysis of its own for every fourth bar, as if each were
+    a cast."""
+    some = bars[::4]
+    with ProcessPoolExecutor() as pool:
+        first = {name: pool.submit(component, name) for name in CASES}
+        steps = {name: pool.submit(finer_steps, name) for name in CASES}
+        mesh = pool.submit(finer_mesh)
+        parts = np.array_split(some, 4)
+        own = {name: [pool.submit(of_each_bar, name, part) for part in parts] for name in CASES}
+        points = {name: job.result()[0] for name, job in first.items()}
+        at = {name: float(point.at(TIME)) for name, point in points.items()}
+        each = {name: np.concatenate([job.result() for job in jobs]) for name, jobs in own.items()}
+        return points, {
+            "components": {name: job.result()[1] for name, job in first.items()},
+            "finer steps": {name: at[name] / job.result() - 1 for name, job in steps.items()},
+            "finer mesh": at["plate with a hole"] / mesh.result() - 1,
+            "analysis of each bar": {
+                name: float(np.max(np.abs(points[name].cast(TIME, *some.T) / damage - 1)))
+                for name, damage in each.items()
+            },
+        }
 
 
 def drawn_casts(points: dict[str, PointDamage], bars: np.ndarray, strength: dict) -> dict:
@@ -103,15 +131,12 @@ def tests() -> dict:
 
 
 def study() -> dict:
-    cases = components()
-    points = {name: case.damage() for name, case in cases.items()}
     bars = np.array([[bar.life_ratio, bar.ductility_ratio] for bar in steel.bars()])
+    points, found = analyses(bars)
     against = tests()
     return {
         "time": TIME,
-        "components": of_components(cases, points),
-        "finer steps": finer(points),
-        "analysis of each bar": analysis_of_each_bar(points, bars[::4]),
+        **found,
         "bars": {
             "number": len(bars),
             "deviation of life": float(np.std(np.log(bars[:, 0]))),
@@ -119,6 +144,10 @@ def study() -> dict:
             "correlation": float(np.corrcoef(np.log(bars).T)[0, 1]),
         },
         "scatter": {name: scatter(point, TIME, bars) for name, point in points.items()},
+        "links": {
+            name: [{"time": time, **share_that_fails(point, time, bars)} for time in LATER]
+            for name, point in points.items()
+        },
         "drawn casts": drawn_casts(points, bars, against["one strength"]),
         "tests": against,
     }

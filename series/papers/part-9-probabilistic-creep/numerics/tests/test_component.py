@@ -75,12 +75,21 @@ def test_a_time_after_the_analysis_is_refused():
         point.at(2.1)
 
 
+def test_damage_history_by_hand():
+    """The life in a test is one over the stress here. The damage rate falls evenly from 3 to 1 in
+    the first step, then stays at 1, then falls as 1 / t from the time 5 to the time 10."""
+    history = damage_history(
+        np.array([0.0, 2, 5, 10]), np.array([3.0, 1, 1, 0.5]), lambda stress: 1 / stress
+    )
+    np.testing.assert_allclose(history, [4, 7, 7 + 5 * np.log(2)])
+
+
 def deck(solid, load) -> str:
     """The input file of CalculiX for this mesh, held on its planes of symmetry."""
     held = np.setdiff1d(np.arange(solid.nodes.size), solid.free)
     lines = ["*NODE, NSET=ALL"]
     lines += [f"{i + 1}, " + ", ".join(f"{x:.12g}" for x in at) for i, at in enumerate(solid.nodes)]
-    lines.append("*ELEMENT, TYPE=C3D4, ELSET=ALL")
+    lines.append("*ELEMENT, TYPE=C3D10, ELSET=ALL")
     lines += [f"{i + 1}, " + ", ".join(map(str, cell + 1)) for i, cell in enumerate(solid.cells)]
     lines += ["*BOUNDARY", *(f"{i // 3 + 1}, {i % 3 + 1}" for i in held)]
     lines += ["*MATERIAL, NAME=STEEL", "*ELASTIC", f"{cases.MODULUS}, 0.3"]
@@ -94,11 +103,11 @@ def test_damage_at_a_hole_in_calculix():
     """The plate of the study on a coarse mesh, in a cast that creeps three times as fast. CalculiX
     makes the analysis of the cast, and the model reads it from that of the reference metal."""
     end, k, y = 300.0, 0.5, 1.5
-    solid, unit = plate_with_hole(3, 2)
-    model = Model(tuple(read_blocks(deck(solid, 90 * unit))))
+    solid, unit = cases.curved_plate(3, 2)
+    model = Model(tuple(read_blocks(deck(solid, 70 * unit))))
     grid = np.concatenate([[0], np.geomspace(0.01, end, 60)])
     law = Law(Band(steel.RATE_EXPONENT, 1.0), steel.mean_rate(100.0) / 100, 100.0)
-    elastic = solid.stress(solid.displacements(90 * unit))
+    elastic = solid.stress(solid.displacements(70 * unit))
     case = cases.plate(400, y / k * end, 3, 2)
 
     def in_calculix(parts: int) -> float:
@@ -111,3 +120,21 @@ def test_damage_at_a_hole_in_calculix():
     assert case.damage().cast(end, k, y) == pytest.approx(
         2 * in_calculix(4) - in_calculix(2), rel=1e-3
     )
+
+
+def test_the_plate_carries_its_load_and_its_mesh_converges():
+    """A quarter of the plate has the area 9 - pi / 4 and carries the tension on the width 3, both
+    times the thickness 0.4. With twice the elements in each direction the highest elastic stress
+    changes less than a third as much as with linear elements."""
+    peaks = {}
+    for around, across in ((8, 5), (16, 10)):
+        for kind, (solid, unit) in {
+            "linear": plate_with_hole(around, across),
+            "quadratic": cases.curved_plate(around, across),
+        }.items():
+            assert unit.sum() == pytest.approx(3 * 0.4)
+            stress = solid.stress(solid.displacements(unit)) @ DEVIATOR
+            peaks[kind, around] = np.sqrt(1.5) * np.linalg.norm(stress, axis=-1).max()
+    assert solid.volume.sum() == pytest.approx((9 - np.pi / 4) * 0.4, rel=1e-6)
+    change = {kind: peaks[kind, 16] / peaks[kind, 8] - 1 for kind in ("linear", "quadratic")}
+    assert 0 < change["quadratic"] < change["linear"] / 3
