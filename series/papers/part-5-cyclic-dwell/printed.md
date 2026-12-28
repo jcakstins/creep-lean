@@ -49,6 +49,39 @@ The theorems are proved in Lean 4, a proof assistant [@demoura2021], with the li
 
 ## Formulation {#sec:model}
 
+@tbl:symbols lists the symbols. Those used within a single result or proof are defined there.
+
+[tbl:symbols] Nomenclature.
+
+| Symbol | Meaning |
+| --- | --- |
+| t | Time from the start of the dwell |
+| epsilon, epsilon^p | Total strain of the section, plastic strain of a slice |
+| phi_i, E_i, sigma_i, epsilon^c_i | Area fraction, modulus, stress and creep strain of slice i |
+| phi | Area fraction of a layer, @sec:layer |
+| S, S_0, overline(E) | Mean stress, mean stress at the start of the dwell and mean modulus of the section |
+| overline(epsilon)^c | Mean creep strain of the section, weighted by area and modulus, @eq:excess |
+| f_i, overline(f) | Creep rate of slice i, mean creep rate of the section, @eq:rate |
+| Z, Z_i | Elastic follow-up factor, @eq:follow, and that of slice i, Proposition 5 |
+| L, a | Length and area of the section, @eq:follow; L also denotes a slice of the layer |
+| C, c | Higher and lower of m and k^(1 \/ n), @eq:ranges; in @eq:follow C is the compliance of the structure |
+| Delta epsilon, R | Strain range, elastic stress range of a slice, R = E Delta epsilon |
+| E | Modulus of a slice; in @eq:crossover that of the bulk |
+| sigma_y | Yield stress of a slice |
+| sigma_(y B), epsilon_(y B) | Yield stress and yield strain of the bulk |
+| sigma_0, rho, sigma_0^+ | Start-of-dwell stress, stress drop in the dwell and start-of-dwell stress of the next cycle, @eq:map |
+| sigma_0^oo | Steady start-of-dwell stress, @eq:steady |
+| sigma_L, E_L, f_L | Stress, modulus and creep law of a slice of the layer; with the subscript B those of the bulk |
+| sigma_(0 L), sigma_(0 B) | Start-of-dwell stresses of the slice and of the bulk |
+| A, n | Coefficient and exponent of Norton's law A sigma^n of the bulk |
+| m, k | Modulus of the slice over that of the bulk; creep rate of the bulk over that of the slice at equal stress |
+| s | In @sec:introduction yield stress of the slice over that of the bulk; in @sec:compare a stress |
+| q | Factor on the stress of the bulk, Proposition 6 |
+| t_r | Crossover time of the creep rates, @eq:crossover |
+| Delta epsilon_1, Delta epsilon_2 | Limiting strain ranges, @eq:ranges |
+| h | Ratio of the yield stresses and of the creep strengths, Corollary 10; in @eq:hardening saturated strength |
+| theta, g, alpha | Constants and back stress of the hardening law, @eq:hardening |
+
 ### Layered section
 
 The section is divided into *slices* that share one total strain $epsilon$, as the parallel bars of [@cakstins2026b]. Slice $i$ has area fraction $phi_i$, modulus $E_i$, stress $sigma_i$ and creep strain $epsilon^c_i$, which is continuous in time, and creeps at the rate $f_i (sigma_i)$ given by its own creep law. The mean stress is $S = sum_i phi_i sigma_i$ and the mean modulus $overline(E) = sum_i phi_i E_i$. A carburised layer is represented by slices with a higher yield stress and a lower creep rate at equal stress than the bulk (@fig:setup). The properties do not change with time, so that the layer is fully formed before the first cycle.
@@ -63,7 +96,7 @@ The section, of length $L$ and area $a$, is in series with an elastic structure 
 
 $$ epsilon (t) - epsilon (0) = (Z - 1) (S_0 - S(t)) / overline(E) $$ {#eq:follow}
 
-Here $S_0$ is the mean stress at the start of the dwell, and $Z = 1 + C a overline(E) \/ L$ is the elastic follow-up factor, which is not less than one. A rigid structure gives $Z = 1$, a strain-controlled dwell, and a large $Z$ approaches a constant load. For a homogeneous section @eq:follow is the usual definition of $Z$ [@cakstins2026].
+Here $t$ is the time from the start of the dwell, $S_0$ is the mean stress at the start of the dwell, and $Z = 1 + C a overline(E) \/ L$ is the elastic follow-up factor, which is not less than one. A rigid structure gives $Z = 1$, a strain-controlled dwell, and a large $Z$ approaches a constant load. For a homogeneous section @eq:follow is the usual definition of $Z$ [@cakstins2026].
 
 ### Strain cycle
 
@@ -73,7 +106,7 @@ With elastic follow-up the strain of the section also increases during the dwell
 
 ### Start-of-dwell stress of a single material
 
-Two results for a single material are required. Both are known, and they are proved here in Lean from the laws of perfect plasticity: the stress changes by the modulus times the change of the elastic strain, stays within the yield stress, and plastic strain develops only at yield. After a monotonic strain step the stress is then the elastic trial stress, limited to the interval from $-sigma_y$ to $sigma_y$. Unloading from the stress $sigma_0 - rho$ at the end of a dwell through $R$ under strain control gives $max(sigma_0 - rho - R, -sigma_y)$. Reloading adds $R$, with the limit $sigma_y$, so that the next dwell starts at
+Two results for a single material are required. Both are known, and they are proved here in Lean from the laws of perfect plasticity: the stress changes by the modulus times the change of the elastic strain, stays within the yield stress, and plastic strain develops only at yield. After a monotonic strain step the stress is then the elastic trial stress, limited to the interval from $-sigma_y$ to $sigma_y$. A dwell that starts at the stress $sigma_0$ and relaxes it by $rho$ ends at $sigma_0 - rho$. Unloading from there through $R$ under strain control gives $max(sigma_0 - rho - R, -sigma_y)$. Reloading adds $R$, with the limit $sigma_y$, so that the next dwell starts at
 
 $$ sigma_0^+ = cases(sigma_y & "if" 2 sigma_y <= R, max(sigma_0 - rho, R - sigma_y) & "if" 2 sigma_y >= R) $$ {#eq:map}
 
@@ -97,6 +130,8 @@ $$ epsilon^c_i (t) = (Z - 1) (S_0 - S(t)) / overline(E) + (sigma_i (0) - sigma_i
 
 *Proof.* The strain of slice $i$ is $epsilon$. In the dwell it changes only through the elastic strain $sigma_i \/ E_i$ and the creep strain of the slice, so the creep strain is the change of $epsilon$ plus the decrease of the elastic strain. The change of $epsilon$ is @eq:follow. Multiplication by $phi_i E_i$ and summation give the mean. Plastic strain enters the sum in the same place as creep strain. $square$
 
+The excess over the mean creep strain $overline(epsilon)^c$ of the section, weighted by area and modulus, is, under the conditions of Corollary 4,
+
 $$ epsilon^c_i - overline(epsilon)^c = (sigma_i (0) - sigma_i (t)) / E_i - (S_0 - S(t)) / overline(E) <= (sigma_i (0)) / E_i $$ {#eq:excess}
 
 > **Corollary 4 (Bound on the excess creep strain of a slice).** Let every slice stay in tension in the dwell, and let the creep rate of no slice be negative in tension. Then the creep strain of slice $i$ exceeds the mean creep strain $overline(epsilon)^c$ of the section, weighted by area and modulus, by @eq:excess, in which $Z$ does not appear. Relative to $overline(epsilon)^c$ the excess is at most $(sigma_i (0) \/ E_i) \/ (Z (S_0 - S(t)) \/ overline(E))$ once the mean stress has decreased. The creep strain of the slice is itself at most $(Z - 1) S_0 \/ overline(E) + sigma_i (0) \/ E_i$. If slices also yield in the dwell, @eq:excess holds with the creep strain and the plastic strain together. *[Lean: F3, F4, F5, F5a]*
@@ -107,7 +142,7 @@ The first term of @eq:identity is the same for every slice and is determined by 
 
 ### Stress rate of a slice
 
-The rate form of @eq:identity gives the relaxation of the individual slices:
+The rate form of @eq:identity gives the relaxation of the individual slices, with the mean creep rate $overline(f)$ of the section:
 
 $$ dot(sigma)_i = E_i [(1 - 1 / Z) overline(f) - f_i (sigma_i)], quad overline(f) = 1 / overline(E) sum_j phi_j E_j f_j (sigma_j) $$ {#eq:rate}
 
@@ -164,7 +199,7 @@ The initial creep rate thus governs short dwells and the initial elastic strain 
 
 ### Crossover of the creep rates
 
-For $n > 1$ and a modulus ratio below the ratio of the creep strengths, the creep rate of a slice that starts in tension with a lower creep rate than the bulk reaches that of the bulk at the time
+For $n > 1$ and a modulus ratio $m$ below the ratio $k^(1 \/ n)$ of the creep strengths, the creep rate of a slice that starts in tension with a lower creep rate than the bulk, whose modulus is $E$, reaches that of the bulk at the time
 
 $$ t_r = (k^((n - 1) / n) sigma_(0 L)^(1 - n) - sigma_(0 B)^(1 - n)) / ((n - 1) E A (1 - m k^(-1 / n))) $$ {#eq:crossover}
 

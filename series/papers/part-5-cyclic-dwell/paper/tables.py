@@ -16,6 +16,90 @@ def _table(rows: list[dict], caption: str, label: str):
     return tb.table(rows, caption=caption, label=label, markdown=True)
 
 
+def symbols(n):
+    rows = [
+        ("$t$", "Time from the start of the dwell"),
+        ("$epsilon$, $epsilon^p$", "Total strain of the section, plastic strain of a slice"),
+        (
+            "$phi_i$, $E_i$, $sigma_i$, $epsilon^c_i$",
+            "Area fraction, modulus, stress and creep strain of slice $i$",
+        ),
+        ("$phi$", "Area fraction of a layer, @sec:layer"),
+        (
+            "$S$, $S_0$, $overline(E)$",
+            "Mean stress, mean stress at the start of the dwell and mean modulus of the section",
+        ),
+        (
+            "$overline(epsilon)^c$",
+            "Mean creep strain of the section, weighted by area and modulus, @eq:excess",
+        ),
+        (
+            "$f_i$, $overline(f)$",
+            "Creep rate of slice $i$, mean creep rate of the section, @eq:rate",
+        ),
+        (
+            "$Z$, $Z_i$",
+            f"Elastic follow-up factor, @eq:follow, and that of slice $i$, {n.name('slice-rate')}",
+        ),
+        (
+            "$L$, $a$",
+            "Length and area of the section, @eq:follow; $L$ also denotes a slice of the layer",
+        ),
+        (
+            "$C$, $c$",
+            "Higher and lower of $m$ and $k^(1 \\/ n)$, @eq:ranges; in @eq:follow $C$ is the "
+            "compliance of the structure",
+        ),
+        (
+            "$Delta epsilon$, $R$",
+            "Strain range, elastic stress range of a slice, $R = E Delta epsilon$",
+        ),
+        ("$E$", "Modulus of a slice; in @eq:crossover that of the bulk"),
+        ("$sigma_y$", "Yield stress of a slice"),
+        ("$sigma_(y B)$, $epsilon_(y B)$", "Yield stress and yield strain of the bulk"),
+        (
+            "$sigma_0$, $rho$, $sigma_0^+$",
+            "Start-of-dwell stress, stress drop in the dwell and start-of-dwell stress of the next "
+            "cycle, @eq:map",
+        ),
+        ("$sigma_0^oo$", "Steady start-of-dwell stress, @eq:steady"),
+        (
+            "$sigma_L$, $E_L$, $f_L$",
+            "Stress, modulus and creep law of a slice of the layer; with the subscript $B$ those "
+            "of the bulk",
+        ),
+        ("$sigma_(0 L)$, $sigma_(0 B)$", "Start-of-dwell stresses of the slice and of the bulk"),
+        ("$A$, $n$", "Coefficient and exponent of Norton's law $A sigma^n$ of the bulk"),
+        (
+            "$m$, $k$",
+            "Modulus of the slice over that of the bulk; creep rate of the bulk over that of the "
+            "slice at equal stress",
+        ),
+        (
+            "$s$",
+            "In @sec:introduction yield stress of the slice over that of the bulk; in @sec:compare "
+            "a stress",
+        ),
+        ("$q$", f"Factor on the stress of the bulk, {n.name('more')}"),
+        ("$t_r$", "Crossover time of the creep rates, @eq:crossover"),
+        ("$Delta epsilon_1$, $Delta epsilon_2$", "Limiting strain ranges, @eq:ranges"),
+        (
+            "$h$",
+            f"Ratio of the yield stresses and of the creep strengths, {n.name('scaled')}; in "
+            "@eq:hardening saturated strength",
+        ),
+        (
+            "$theta$, $g$, $alpha$",
+            "Constants and back stress of the hardening law, @eq:hardening",
+        ),
+    ]
+    return _table(
+        [{"Symbol": symbol, "Meaning": meaning} for symbol, meaning in rows],
+        "Nomenclature.",
+        "tbl:symbols",
+    )
+
+
 def one_dwell(f: Facts):
     rows = []
     for row in f.results["one_dwell"]["rows"]:

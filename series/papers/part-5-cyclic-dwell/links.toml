@@ -389,6 +389,7 @@ what = "The dwell of a section with follow-up, in which slices also yield"
 test = [
     "test_cyclic.py: test_creep_strain_of_a_slice_in_a_dwell_with_follow_up",
     "test_cyclic.py: test_a_slice_at_its_yield_stress_also_yields_in_a_dwell_with_follow_up",
+    "test_cyclic.py: test_a_dwell_in_parts_is_the_dwell_in_one",
     "test_cyclic.py: test_a_homogeneous_section_is_the_single_point_dwell",
 ]
 

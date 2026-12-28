@@ -11,12 +11,18 @@ from paperkit import (
 )
 
 import schematic
+import tables
 
 
 def section(paper: Context) -> list:
     n = paper.numbered
     return [
         "## Formulation {#sec:model}",
+        text(
+            "@tbl:symbols lists the symbols. Those used within a single result or proof are",
+            "defined there.",
+        ),
+        tables.symbols(n),
         "### Layered section",
         text(
             "The section is divided into *slices* that share one total strain $epsilon$, as the",
@@ -46,11 +52,11 @@ def section(paper: Context) -> list:
             label="eq:follow",
         ),
         text(
-            "Here $S_0$ is the mean stress at the start of the dwell, and $Z = 1 + C a",
-            "overline(E) \\/ L$ is the elastic follow-up factor, which is not less than one. A",
-            "rigid structure gives $Z = 1$, a strain-controlled dwell, and a large $Z$ approaches",
-            "a constant load. For a homogeneous section @eq:follow is the usual definition of $Z$",
-            "[@cakstins2026].",
+            "Here $t$ is the time from the start of the dwell, $S_0$ is the mean stress at the",
+            "start of the dwell, and $Z = 1 + C a overline(E) \\/ L$ is the elastic follow-up",
+            "factor, which is not less than one. A rigid structure gives $Z = 1$, a",
+            "strain-controlled dwell, and a large $Z$ approaches a constant load. For a",
+            "homogeneous section @eq:follow is the usual definition of $Z$ [@cakstins2026].",
         ),
         "### Strain cycle",
         text(
@@ -75,10 +81,11 @@ def section(paper: Context) -> list:
             "here in Lean from the laws of perfect plasticity: the stress changes by the modulus",
             "times the change of the elastic strain, stays within the yield stress, and plastic",
             "strain develops only at yield. After a monotonic strain step the stress is then the",
-            "elastic trial stress, limited to the interval from $-sigma_y$ to $sigma_y$. Unloading",
-            "from the stress $sigma_0 - rho$ at the end of a dwell through $R$ under strain",
-            "control gives $max(sigma_0 - rho - R, -sigma_y)$. Reloading adds $R$, with the limit",
-            "$sigma_y$, so that the next dwell starts at",
+            "elastic trial stress, limited to the interval from $-sigma_y$ to $sigma_y$. A dwell",
+            "that starts at the stress $sigma_0$ and relaxes it by $rho$ ends at $sigma_0 - rho$.",
+            "Unloading from there through $R$ under strain control gives $max(sigma_0 - rho - R,",
+            "-sigma_y)$. Reloading adds $R$, with the limit $sigma_y$, so that the next dwell",
+            "starts at",
         ),
         tb.equation(
             'sigma_0^+ = cases(sigma_y & "if" 2 sigma_y <= R, '

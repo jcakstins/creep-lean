@@ -59,6 +59,10 @@ def section(paper: Context) -> list:
             "of $epsilon$ is @eq:follow. Multiplication by $phi_i E_i$ and summation give the",
             "mean. Plastic strain enters the sum in the same place as creep strain.",
         ),
+        text(
+            "The excess over the mean creep strain $overline(epsilon)^c$ of the section, weighted",
+            f"by area and modulus, is, under the conditions of {n.name('excess')},",
+        ),
         tb.equation(
             "epsilon^c_i - overline(epsilon)^c = (sigma_i (0) - sigma_i (t)) / E_i - "
             "(S_0 - S(t)) / overline(E) <= (sigma_i (0)) / E_i",
@@ -96,7 +100,8 @@ def section(paper: Context) -> list:
         ),
         "### Stress rate of a slice",
         text(
-            "The rate form of @eq:identity gives the relaxation of the individual slices:",
+            "The rate form of @eq:identity gives the relaxation of the individual slices, with",
+            "the mean creep rate $overline(f)$ of the section:",
         ),
         tb.equation(
             "dot(sigma)_i = E_i [(1 - 1 / Z) overline(f) - f_i (sigma_i)], quad "

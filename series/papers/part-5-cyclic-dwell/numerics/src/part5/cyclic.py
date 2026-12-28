@@ -20,6 +20,9 @@ import numpy as np
 from scipy.integrate import solve_ivp
 from scipy.special import lambertw
 
+ROUNDING = 1e-9
+"""The relative difference below which two stresses or two strain rates count as equal."""
+
 
 @dataclass(frozen=True)
 class Slices:
@@ -197,37 +200,79 @@ class Section:
         integrated. At every instant the strain of the section follows from the ends, whose
         distance is the strain plus the follow-up factor less one times the mean stress over the
         mean modulus. That ratio is the strain less the inelastic strain, in the mean weighted by
-        area and modulus."""
+        area and modulus.
+
+        The rates jump when a slice starts or stops to yield. The dwell is therefore divided at
+        these instants, and in each part the same slices yield."""
         start, before, feedback = self.stress(), self.creep, self.follow_up - 1.0
         ends = self.strain + feedback * float(self.fractions @ start) / self.mean_modulus
 
         def strain(creep, plastic):
             return (ends + feedback * float(self.weights @ (creep + plastic))) / self.follow_up
 
-        def rates(_, state):
+        def stresses(state):
             creep, plastic = np.split(state, 2)
-            stress = self.slices.stiffness * (strain(creep, plastic) - creep - plastic)
-            rate = creep_rate(self.slices, stress)
-            return np.concatenate([rate, self._yielding(stress, rate, feedback)])
+            return self.slices.stiffness * (strain(creep, plastic) - creep - plastic)
 
-        state = np.concatenate([self.creep, self.plastic])
-        path = solve_ivp(rates, (0.0, time), state, method="Radau", rtol=1e-10, atol=1e-13)
-        self.creep, self.plastic = np.split(path.y[:, -1], 2)
+        def surplus(state, yielding):
+            """The strain rate of the section less the creep rate of every slice."""
+            rate = creep_rate(self.slices, stresses(state))
+            return self._strain_rate(rate, yielding) - rate, rate
+
+        def rates(_, state, yielding, _level):
+            flow, rate = surplus(state, yielding)
+            return np.concatenate([rate, np.where(yielding, flow, 0.0)])
+
+        def change(slice_):
+            """Falls to zero when the slice stops to yield, or starts to."""
+
+            def distance(_, state, yielding, level):
+                if yielding[slice_]:
+                    return surplus(state, yielding)[0][slice_]
+                return level[slice_] - stresses(state)[slice_]
+
+            distance.terminal, distance.direction = True, -1
+            return distance
+
+        state, clock = np.concatenate([self.creep, self.plastic]), 0.0
+        yielding = self._yielding(start, start >= self.slices.yield_stress * (1.0 - ROUNDING))
+        while clock < time:
+            # A slice that has just stopped to yield is at its yield stress and leaves it.
+            level = np.maximum(self.slices.yield_stress, stresses(state) * (1.0 + ROUNDING))
+            path = solve_ivp(
+                rates,
+                (clock, time),
+                state,
+                method="Radau",
+                events=[change(slice_) for slice_ in range(len(self.fractions))],
+                args=(yielding, level),
+                rtol=1e-10,
+                atol=1e-13,
+            )
+            state, clock = path.y[:, -1], path.t[-1]
+            changed = np.array([len(times) > 0 for times in path.t_events])
+            yielding = self._yielding(stresses(state), yielding ^ changed)
+        self.creep, self.plastic = np.split(state, 2)
         self.strain = strain(self.creep, self.plastic)
         return start, self.stress(), self.creep - before
 
-    def _yielding(self, stress, rate, feedback):
-        """The plastic strain rate of every slice in the dwell. The structure may strain the
-        section faster than a slice at its tensile yield stress creeps. The slice then takes the
-        difference as plastic strain. Of the slices at yield, those that creep fastest are the
-        first that relax."""
-        yielding = stress >= self.slices.yield_stress * (1.0 - 1e-9)
+    def _strain_rate(self, rate, yielding):
+        """The strain rate of the section in the dwell while these slices yield. The others give it
+        through the structure."""
+        elastic, feedback = np.where(yielding, 0.0, self.weights), self.follow_up - 1.0
+        return feedback * float(elastic @ rate) / (1.0 + feedback * elastic.sum())
+
+    def _yielding(self, stress, at_yield):
+        """Which of the slices at their tensile yield stress yield in the dwell. The structure may
+        strain the section faster than such a slice creeps. The slice then takes the difference as
+        plastic strain. Of the slices at yield, those that creep fastest are the first that
+        relax."""
+        rate, yielding = creep_rate(self.slices, stress), at_yield.copy()
         for slice_ in np.argsort(-rate):
-            elastic = np.where(yielding, 0.0, self.weights)
-            strain_rate = feedback * float(elastic @ rate) / (1.0 + feedback * elastic.sum())
-            if yielding[slice_] and rate[slice_] >= strain_rate:
+            fast = rate[slice_] >= self._strain_rate(rate, yielding) * (1.0 - ROUNDING)
+            if yielding[slice_] and fast:
                 yielding[slice_] = False
-        return np.where(yielding, strain_rate - rate, 0.0)
+        return yielding
 
 
 def hardening_start(slices: Slices, strain_range, dwell, cycles, first_yield, rate):

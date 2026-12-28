@@ -130,9 +130,9 @@ def section(paper: Context) -> list:
         ),
         "### Crossover of the creep rates",
         text(
-            "For $n > 1$ and a modulus ratio below the ratio of the creep strengths, the creep",
-            "rate of a slice that starts in tension with a lower creep rate than the bulk",
-            "reaches that of the bulk at the time",
+            "For $n > 1$ and a modulus ratio $m$ below the ratio $k^(1 \\/ n)$ of the creep",
+            "strengths, the creep rate of a slice that starts in tension with a lower creep rate",
+            "than the bulk, whose modulus is $E$, reaches that of the bulk at the time",
         ),
         tb.equation(
             "t_r = (k^((n - 1) / n) sigma_(0 L)^(1 - n) - sigma_(0 B)^(1 - n)) / "

@@ -112,6 +112,21 @@ def test_a_slice_at_its_yield_stress_also_yields_in_a_dwell_with_follow_up(
     assert np.all(inelastic - float(share @ inelastic) <= start / moduli)
 
 
+@pytest.mark.parametrize("follow_up", [3.0, 8.0])
+def test_a_dwell_in_parts_is_the_dwell_in_one(follow_up: float) -> None:
+    """The ends stay where they are, so an interruption changes nothing. The slices stop to yield at
+    different times, and the plastic strains depend on when."""
+    whole, parts = graded_section(follow_up), graded_section(follow_up)
+    whole.load(3.0)
+    parts.load(3.0)
+    whole.dwell(2.0)
+    for time in (0.001, 0.05, 1.949):
+        parts.dwell(time)
+    assert whole.plastic[0] > 0.2
+    assert parts.plastic == pytest.approx(whole.plastic, abs=1e-9)
+    assert parts.creep == pytest.approx(whole.creep, abs=1e-9)
+
+
 def test_a_slow_slice_gains_stress_in_a_dwell_with_follow_up() -> None:
     slices = cyclic.Slices(np.array([1.0, 3.0]), np.array([1.0, 1.31]), np.array([1.0, 1e6]), N)
     section = cyclic.Section(slices, [0.5, 0.5], follow_up=3.0)
