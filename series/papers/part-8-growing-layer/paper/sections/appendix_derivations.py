@@ -68,8 +68,9 @@ def section(paper: Context) -> list:
             f"This derivation refers to {n.name('every-course')}. A bar under a dead load has",
             "the stress $P > 0$ irrespective of its modulus. A material of the band creeps at",
             "the stress $s$ at any rate $y$ up to $A abs(s)^n$, in the direction of the stress.",
-            "The trial field has the stress $P$ and the strain rate $dot(w) = 0$, so that its",
-            "creep rate is zero, and $k = P delta \\/ n$. For $s > 0$ the bracket of @eq:gap is",
+            "The trial field has the stress $P$ and the strain rate $epsilon(dot(hat(u))) = 0$, so",
+            "that its creep rate is zero, and $k = P delta \\/ n$. For $s > 0$ the bracket of",
+            "@eq:gap is",
         ),
         tb.equation("(P - s) y + (k y) / delta = y (P + P/n - s) .", label="eq:bar-bracket"),
         text(

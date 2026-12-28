@@ -16,8 +16,8 @@ S(t)\,\dot\sigma + \dot c + \dot m = \dot\varepsilon
 
 $S(t)$ is the compliance, the inverse of the modulus in a bar, which does not increase. $c$ is the creep and plastic
 strain, which is continuous in time, and $m$ the thermal strain or swelling. The law commonly used in finite element
-programs is the total form, $S(t)\,\sigma + c + m = \varepsilon$, in which the stress changes discontinuously with the
-modulus at constant strain.
+programs is the total form, $S(t)\,\sigma + c + m = \varepsilon$, in which the stress changes with the modulus even
+at constant strain.
 
 If the material hardens, its back stress $X$ also follows the plastic strain $p$ in rate form, with a hardening modulus
 $H(t)$ that does not decrease:
@@ -38,13 +38,15 @@ For constant $H$ this reduces to $X = H p$.
 
 Consider two solutions $\sigma$, $\hat\sigma$ for one body with the same history of the stiffness, in any finite element
 model with positive integration weights. Let $\mathcal W = \tfrac12\int x:S(t):x\,dV$ be the energy of their difference
-$x = \hat\sigma - \sigma$. Growth of the stiffness does not increase it. Three results follow:
+$x = \hat\sigma - \sigma$. Growth of the stiffness does not increase it. Three results follow for a stiffness that
+does not decrease:
 
-- Let two histories of one component have the same loads, thermal strains and swelling and a monotone creep law. Once
-  their properties are the same, $\mathcal W$ does not increase. The result concerns the energy of the whole body: the
+- Let two histories of one component have the same loads, thermal strains and swelling, and an inelastic strain
+  rate that is at each time a monotone function of the stress alone, which excludes hardening. Once their properties are the same, $\mathcal W$ does not increase. The result concerns the energy of the whole body: the
   strains, the damage and the stresses at a given position may still diverge.
 - The bounds of Part VII on displacement and creep damage remain valid while the elastic and hardening moduli increase
-  and the yield stress, the creep rate and the ductility vary arbitrarily.
+  and the yield stress, the creep rate and the ductility vary arbitrarily. The bound on displacement then
+  contains the mean of the initial and the final elastic displacement.
 - A single steady stress field bounds the damage for *arbitrary kinetics* of the property change, if the load, the
   thermal strains and the swelling are steady. The bound is exact for a bar under a dead load with a power law.
 
@@ -144,7 +146,7 @@ with $\varphi$ the area fraction of the layer. No published test of this was ide
 | [`part-8-growing-layer.pdf`](part-8-growing-layer.pdf) | The paper |
 | `lean/` | Definitions, theorems and proofs: the Lean library `Part8` |
 | `numerics/` | The Python package `part8` in `src/`, its unit tests in `tests/`, and the computer algebra in `symbolic/` |
-| `paper/` | The text in `sections/`, the study `study.py` with its `results.json`, the runs of the tube `tube.py` with `tube.json`, and `paper.py`, which typesets the paper |
+| `paper/` | The text in `sections/`, the study `study.py` with its `results.json`, the analyses of the tube `tube.py` with `tube.json`, and `paper.py`, which typesets the paper |
 | `statements.md` | Every numbered statement as Lean has it (generated) |
 | `links.toml`, `links.md` | What stands behind each result, equation and formula in the code (written, and the page generated from it) |
 | `paper.toml` | Title, subject and status |

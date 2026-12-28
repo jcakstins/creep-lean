@@ -1,4 +1,4 @@
-"""The model of Part IV as a schematic: what the model is, and what the paper asks of it."""
+"""The schematic of the model."""
 
 from __future__ import annotations
 
@@ -67,8 +67,8 @@ def _bars(ax, slices: int) -> None:
 
 
 def tube(brand, height: float = 0.4):
-    """Part IV: a pressurised tube with a layer at its outer surface, and the creep strain
-    rate through the wall that the hoop strain rate of the outer surface fixes."""
+    """A pressurised tube with a layer at its outer surface, and the creep strain rate through the
+    wall as determined by the hoop strain rate of the outer surface."""
     fig, model, sketch = _canvas(brand, height, widths=(0.9, 1.1))
     inner, layer = 0.6, 0.84
     model.set_xlim(-1.45, 1.45)
@@ -87,8 +87,8 @@ def tube(brand, height: float = 0.4):
     model.text(
         0, 1.08, "carburised layer at the outer surface", color=ACCENT, ha="center", va="bottom"
     )
-    model.text(0, -1.06, "bulk of the wall", color=MUTED, ha="center", va="top")
-    model.set_title("(a) The model (not to scale)", loc="left")
+    model.text(0, -1.06, "bulk material", color=MUTED, ha="center", va="top")
+    model.set_title("(a) Cross-section (not to scale)", loc="left")
 
     radius = np.linspace(inner, 1.0, 200)
     sketch.axvspan(layer, 1.0, color=LAYER[0], linewidth=0)
@@ -97,7 +97,8 @@ def tube(brand, height: float = 0.4):
     sketch.text(
         0.99,
         2.15,
-        "fixed by the hoop strain\nrate of the outer surface,\nwhatever the wall is made of",
+        "determined by the hoop strain\nrate of the outer surface\n"
+        r"for any strength $\kappa(r)$",
         color=MUTED,
         ha="right",
         va="center",
@@ -112,16 +113,15 @@ def tube(brand, height: float = 0.4):
         "Equivalent creep strain rate,\n"
         + r"$\dot{\bar{\varepsilon}}^c(r) \,/\, \dot{\bar{\varepsilon}}^c(b)$"
     )
-    sketch.set_title("(b) Steady creep", loc="left")
+    sketch.set_title("(b) Creep strain rate in steady creep", loc="left")
     return fig
 
 
 TUBE = (
-    "The model and the question. (a) A long tube with closed ends carries an internal "
-    "pressure. Its creep strength rises towards the outer surface, where the carburised layer "
-    "is. (b) In steady creep the equivalent creep strain rate at each radius follows from the "
-    "hoop strain rate of the outer surface, whatever the wall is made of. The curve is drawn "
-    "for a bore of 0.6 of the outer radius, chosen for illustration. The paper asks what the "
-    "stress state is at the free surface and in the layer, and what hoop strain the tube can "
-    "take before creep damage reaches through the layer."
+    "Model of the carburised tube. (a) Cross-section of a long tube with closed ends under "
+    "internal pressure. The creep strength increases towards the outer surface, where the "
+    "carburised layer is located. (b) Equivalent creep strain rate through the wall in steady "
+    "creep, determined by the hoop strain rate of the outer surface for any distribution of the "
+    "creep strength through the wall. The curve is drawn for a bore radius of 0.6 times the "
+    "outer radius, chosen for illustration."
 )

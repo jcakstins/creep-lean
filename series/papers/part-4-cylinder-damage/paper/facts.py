@@ -84,6 +84,14 @@ class Facts:
         """The factor with this key in study.py."""
         return next(factor for factor in self.factors if factor.key == key)
 
+    def hoop_strains_for(self, ductility: float) -> list[float]:
+        """The predicted hoop strains if every uniaxial strain is `ductility`, in %."""
+        return [
+            strain * ductility / uniaxial
+            for factor in self.factors
+            for strain, uniaxial in zip(factor.hoop_strain, self.uniaxial_strain, strict=True)
+        ]
+
     def hoop_strains(self) -> list[float]:
         """Every predicted hoop strain: all the factors, tubes and treatments."""
         return [strain for factor in self.factors for strain in factor.hoop_strain]

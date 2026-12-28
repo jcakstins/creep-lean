@@ -40,11 +40,11 @@ def section(paper: Context) -> list:
             f"build the {sources.tests} tests of the numerical package are run.",
         ),
         text(
-            "**Reproducibility.** The repository of @tbl:versions contains all sources, and",
-            "the README of its folder `series` gives the commands. They rebuild the Lean proofs,",
-            "confirm that no statement is left unproved, redo the computer algebra, run the tests,",
-            "and rerun the study and compare it with the stored results. The runs of the boiler",
-            "tube take hours and are started separately.",
+            "**Reproducibility.** The repository of @tbl:versions contains all sources, and the",
+            "README of its folder `series` gives the commands. They rebuild the Lean proofs,",
+            "confirm that no statement is left unproved, redo the computer algebra, run the",
+            "tests, and rerun the study and compare it with the stored results. The analyses of",
+            "the boiler tube take hours and are started separately.",
         ),
         tables.versions(sources),
         text(

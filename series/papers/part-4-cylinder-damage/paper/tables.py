@@ -21,16 +21,16 @@ def factors(f: Facts):
         {
             "Factor": factor.name,
             "Form": factor.form,
-            "At the free surface": sig(factor.value, 2),
-            "Hoop strain at damage of one (%)": span(factor.hoop_strain),
+            "Surface value": sig(factor.value, 2),
+            "Hoop creep strain (%)": span(factor.hoop_strain),
         }
         for factor in f.factors
     ]
     return _table(
         rows,
-        "Published multiaxial ductility factors at the free surface of a tube with no axial "
-        "creep, and the hoop creep strain of the outer surface at which each puts a creep "
-        "damage of one through the carburised layer, by @eq:tube. Ranges are over three "
+        "Values of the published multiaxial ductility factors at the free surface of a tube "
+        "with no axial creep, and the corresponding hoop creep strain of the outer surface at a "
+        "creep damage of one through the carburised layer, by @eq:tube. Ranges are over three "
         "tubes and three treatments.",
         "tbl:factors",
     )
@@ -56,8 +56,8 @@ def versions(sources: Sources):
         ),
         (
             "Finite-element solver",
-            "No general-purpose one. The solver for the time before the steady state is "
-            "written here: one displacement per ring edge, in the radius only",
+            "No general-purpose program. The solver for the transient before the steady state "
+            "was written for the present work: one radial displacement per ring edge",
         ),
         ("Repository", repository.url or "Not yet published"),
         ("Commit of the sources", commit),

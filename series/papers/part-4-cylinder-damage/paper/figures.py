@@ -1,9 +1,5 @@
-"""The paper's figure. It takes the paper's facts and returns a matplotlib figure in the look
-of the papers' kit.
-
-One style throughout the series: the series the text is about takes the accent colour, what it
-is compared with steps back to grey, and reference lines are thin, dashed and grey.
-"""
+"""The figure of the predicted hoop creep strain. It takes the paper's facts and returns a
+matplotlib figure in the look of the papers' kit."""
 
 from __future__ import annotations
 
@@ -30,9 +26,9 @@ def _figure(height: float):
 
 
 def prediction(f: Facts, height: float = 0.42):
-    """The hoop creep strain at which a damage of one reaches the carburised depth in a tube:
-    one row for each published multiaxial ductility factor (its range over the tubes and
-    treatments), beside the creep strain for the same in the uniaxial tests."""
+    """The hoop creep strain at which a damage of one reaches the carburised depth in a tube: one
+    row for each published multiaxial ductility factor, with its range over the tubes and
+    treatments, and the creep strain at the same damage in the uniaxial tests."""
     fig, ax = _figure(height)
     ax.axvspan(min(f.uniaxial_strain), max(f.uniaxial_strain), color=BAND, linewidth=0)
     names = []

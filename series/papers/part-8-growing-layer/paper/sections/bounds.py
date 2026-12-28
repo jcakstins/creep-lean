@@ -54,7 +54,7 @@ def section(paper: Context) -> list:
             increase.""",
         ),
         proof(
-            "Let $S$ first change continuously. The product rule gives",
+            "Let $S$ first be differentiable in time. The product rule gives",
             end=False,
         ),
         tb.equation(
@@ -78,26 +78,29 @@ def section(paper: Context) -> list:
             "$Delta x = 0$, and $k P(Delta v) = integral x : epsilon(Delta v) dif V = 0$.",
         ),
         closing(
-            "If $S$ decreases in steps, fix an instant $t$ and hold the compliance at $S(t)$. At",
-            "later times the actual energy does not exceed the energy evaluated with $S(t)$, and",
-            "at earlier times it is not less. At each instant the energy therefore grows no",
-            "faster than that for a constant compliance. A function that is bounded in this way",
-            "from every instant increases by no more than the integral of these rates, even if",
-            "it decreases discontinuously.",
+            "If $S$ decreases in any other way, for example in steps, fix an instant $t$ and",
+            "hold the compliance at $S(t)$. At later times the actual energy does not exceed the",
+            "energy evaluated with $S(t)$, and at earlier times it is not less. At each instant",
+            "the energy therefore grows no faster than that for a constant compliance. A",
+            "function that is bounded in this way from every instant increases by no more than",
+            "the integral of these rates, even if it decreases discontinuously.",
         ),
         "### Comparison of two histories",
         n.statement(
             "forget",
-            """Two solutions for one body have the same loads, thermal strains and swelling and
-            follow the same creep law, which is monotone, $(hat(sigma) - sigma) : (hat(r) - r) >=
-            0$. Their initial states are arbitrary. From the time at which their properties are the
-            same, the energy of the difference of their stresses does not increase:""",
+            """Two solutions for one body have the same loads, thermal strains and swelling. Their
+            inelastic strain rates $r$ and $hat(r)$ follow the same law, which is monotone in the
+            stress, $(hat(sigma) - sigma) : (hat(r) - r) >= 0$. Their initial states are arbitrary.
+            From the time $t = 0$ at which their properties are the same, the energy of the
+            difference of their stresses does not increase:""",
             """$display(cal(W)_T (hat(sigma) - sigma) <= cal(W)_0 (hat(sigma) - sigma) .)$""",
         ),
         proof(f"This is {n.name('growth')} with $k = 0$, where $x : d >= 0$."),
         text(
             "The rates $r$ may include plastic flow if the material does not harden, since von",
-            "Mises flow at a common yield stress satisfies the same condition. One solution may",
+            "Mises flow at a common yield stress satisfies the same condition. The condition is",
+            "in general not met by kinematic hardening or by a creep rate that depends on the",
+            "accumulated creep strain. One solution may",
             "represent a component that was carburised before loading and the other a component",
             "that was carburised in service. After both layers are complete, the energy of the",
             "difference of their stress fields does not increase.",
@@ -162,12 +165,13 @@ def section(paper: Context) -> list:
             f"{n.name('growth')} is applied with $k P = 0$ to the sum of the energies of the",
             "stress and of the hardening, the latter being an additional spring whose stiffness",
             "grows. For a material in the band, @eq:gap gives $-x : d <= Gamma_k - k w",
-            "dot(macron(c)) \\/ delta$ at each position. The plastic flow of the actual solution",
-            "does at least as much work on its own stress as any other admissible stress would",
-            "do, so that its contribution is favourable, and that of the trial solution",
-            "contributes at most $z$. The final energy is not negative, and the inequality is",
-            "solved for $D_w$. In a material that does not harden the stress does not exceed the",
-            "yield stress, so that states above $R_max$ are not attained.",
+            "dot(macron(c)) \\/ delta$ at each position, with $d$ here the difference of the",
+            "creep rates only. The plastic flow of the actual solution does at least as much",
+            "work on its own stress as any other admissible stress would do, so that its",
+            "contribution is favourable, and that of the trial solution contributes at most $z$.",
+            "The final energy is not negative, and the inequality is solved for $D_w$. In a",
+            "material that does not harden the stress does not exceed the yield stress, so that",
+            "states above $R_max$ are not attained.",
         ),
         text(
             "The bound agrees term by term with that derived in [@cakstins2026g] for constant",
@@ -177,7 +181,8 @@ def section(paper: Context) -> list:
         n.statement(
             "displacement",
             f"""The material and the trial solution are those of {n.name("damage")}. Let the trial
-            solution carry the additional load $k P$ with $k > 0$. At $t = 0$ let it have the same
+            solution carry at all times the additional load $k P$, with a fixed load $P$ and $k >
+            0$. At $t = 0$ let it have the same
             back stress as the actual solution and the same *stress-free strain*, defined as the
             strain $epsilon - m - S(0) sigma$ that remains at zero stress and zero $m$. Let $u_0$
             and $u_1$ be the elastic displacements under the load $P$ with the initial and the final
@@ -236,7 +241,7 @@ def section(paper: Context) -> list:
         text(
             "Growth of the stiffness therefore does not supply energy to the body. In the total",
             f"form it could, by {n.name('loop')}. If the layer swells while it forms, the",
-            "swelling supplies energy, and the right-hand side is not a bound.",
+            "swelling can supply energy, and the right-hand side is then in general not a bound.",
         ),
         "### Unknown kinetics of the property change {#sec:unknown}",
         text(
@@ -264,28 +269,29 @@ def section(paper: Context) -> list:
         n.statement(
             "every-course",
             f"""The load is steady, and the thermal strains and the swelling do not change. The
-            material is that of {n.name("damage")}. Let $s$ be any stress in equilibrium with the
-            load that lies at all times within the yield surface of the material before hardening.
-            Let $dot(w)$ be any kinematically admissible displacement rate. Let the gap @eq:gap of
-            the stress $s$ and the creep rate $epsilon(dot(w))$ be evaluated over all states that
+            material is that of {n.name("damage")}. Let $hat(sigma)$ be any constant
+            stress in equilibrium with the load that lies at all times within the yield surface
+            given by the current yield stress and zero back stress. Let $dot(hat(u))$ be any
+            constant kinematically admissible displacement rate. Let the gap @eq:gap of the stress
+            $hat(sigma)$ and the creep rate $epsilon(dot(hat(u)))$ be evaluated over all states that
             each position may attain at any time, with the minimum ductility over all times. Then
             for every $k > 0$, and for any growth of the stiffness and the hardening and any
             variation of the yield stress, the creep rate and the ductility,""",
-            """$display(D_w (T) <= 1/k [T integral_Omega Gamma_k dif V + cal(W)_0 (s - sigma_0) +
-            cal(H)_0] ,)$""",
+            """$display(D_w (T) <= 1/k [T integral_Omega Gamma_k dif V + cal(W)_0 (hat(sigma) -
+            sigma_0) + cal(H)_0] ,)$""",
             """where $sigma_0$ is the stress immediately after load application, and $cal(H)_0 =
             integral_Omega X : X \\/ (2 H) dif V$ is the energy of the back stress $X$ at that time,
             which is zero where the material does not harden. The bound can be exact. A bar of unit
             volume under a dead load $P > 0$ creeps in the direction of its stress $sigma$ at any
-            rate up to $A |sigma|^n$, $n >= 1$, and has the ductility $delta$. With $s = P$, $dot(w)
-            = 0$ and $k = P delta \\/ n$ the bound is $T A P^n \\/ delta$, which is the damage of
-            the fastest-creeping material in the band.""",
+            rate up to $A |sigma|^n$, $n >= 1$, and has the ductility $delta$. With $hat(sigma) =
+            P$, $dot(hat(u)) = 0$ and $k = P delta \\/ n$ the bound is $T A P^n \\/
+            delta$, which is the damage of the fastest-creeping material in the band.""",
         ),
         proof(
-            "The stress $s$ with the creep rate $epsilon(dot(w))$ is a solution for every",
-            f"compliance, by {n.name('course')} with $dot(hat(sigma)) = 0$. Its gap is the same",
-            f"at every instant, and {n.name('damage')} applies. The bar is treated in Appendix",
-            "B.",
+            "The stress $hat(sigma)$ with the creep rate $epsilon(dot(hat(u)))$ is a solution",
+            f"for every compliance, by {n.name('course')} with $dot(hat(sigma)) = 0$. Its gap is",
+            f"the same at every instant, and {n.name('damage')} applies. The bar is treated in",
+            "Appendix B.",
         ),
         text(
             "The bound does not require a solution for the material while it creeps and changes.",

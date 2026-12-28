@@ -286,10 +286,11 @@ def trial(rng: np.random.Generator, body: Body, true: Metal) -> Metal:
     leap = true.jumps[1:, :, :3].mean(axis=-1, keepdims=True)
     stress += joined(pressure) * ONE
     stress[1:, 0] += leap * ONE
-    ideal = deviator(rng.normal(size=(intervals, places, 6))) * rng.choice([0.0, 0.3, 3.0])
-    if rng.random() < 0.3:
-        ideal = np.abs(rng.normal(size=(intervals, places, 1))) * deviator(true.stress[:, 0])
-    ideal = ideal[:, None] * (1 + np.sin(9 * AT))[None, :, None, None] * ~body.hardens[:, None]
+    ideal = deviator(rng.normal(size=(intervals, 1, places, 6))) * rng.choice([0.0, 0.3, 3.0])
+    if rng.random() < 0.3:  # along the stress of the truth, where z is sharp
+        along = rng.exponential(3, size=(intervals, 1, places, 1))
+        ideal = along * deviator(lines(true.stress))
+    ideal = ideal * (1 + np.sin(9 * AT))[None, :, None, None] * ~body.hardens[:, None]
     back = joined(back)
     return Metal(stress, back, flow(body, back) + ideal, true.jumps, true.least, true.most)
 
@@ -298,6 +299,12 @@ def cost(true: Metal, guess: Metal) -> np.ndarray:
     """The cost z of the plastic flow of the trial."""
     within = lines(guess.stress) - lines(guess.back)
     return true.most * equivalent(guess.plastic) - dot(within, guess.plastic)
+
+
+def follow(true: Metal, guess: Metal) -> None:
+    """Lets both limits of the yield stress follow the least yield stress that the metal may have at
+    each instant: its own state and that of the trial lie within it."""
+    true.most = np.maximum(*(mises(lines(run.stress - run.back)) for run in (true, guess)))
 
 
 @dataclass
@@ -407,13 +414,15 @@ def energies(rng: np.random.Generator) -> list[float]:
     own = null_space(pull)
     state = rng.normal(size=6 * places)
     both = np.concatenate([state, state + own @ rng.normal(size=own.shape[1])])
-    # The law is a power of a quadratic form of the stress, plus a rate that does no work.
+    # The law is a power of a quadratic form of the stress, or of what of it lies beyond a limit, as
+    # for metal that also flows, plus a rate that does no work.
     root = rng.normal(size=(places, 6, 6))
     form = root.transpose(0, 2, 1) @ root / 6
     if rng.random() < 0.5:
         form[:] = 1.5 * (np.eye(6) - np.outer(ONE, ONE) / 3)  # von Mises
     turn = (root - root.transpose(0, 2, 1)) * rng.choice([0.0, 0.1])
     power, speed = rng.uniform(1, 9, places), over_decades(rng, 0.01, 1, places)
+    limit = rng.uniform(0, 1, places) * rng.choice([0.0, 1.0])
     load, warm = rng.normal(size=(2, 6 * places)) * 0.3
     bulk = (poisson / (1 - 2 * poisson))[:, None, None] * np.outer(ONE, ONE)
     blocks = (np.eye(6) + bulk) / (1 + poisson)[:, None, None]
@@ -422,7 +431,8 @@ def energies(rng: np.random.Generator) -> list[float]:
     def creep(stress: np.ndarray, time: float) -> np.ndarray:
         stress = stress.reshape(places, 6)
         along = np.einsum("iab,ib->ia", form, stress)
-        level = np.sqrt(dot(stress, along)) ** (power - 1)
+        size = np.sqrt(dot(stress, along))
+        level = np.maximum(size - limit, 0) ** power / np.maximum(size, 1e-12)
         law = (speed * (1.5 + math.sin(3 * time)) * level)[:, None] * along
         return (law + np.einsum("iab,ib->ia", turn, stress)).ravel()
 
@@ -457,10 +467,11 @@ def energies(rng: np.random.Generator) -> list[float]:
 
 def test_forget() -> None:
     """Draws bodies, courses of the moduli, loads and thermal strains that cycle and jump, two
-    states with the same load, and laws of any power up to 9 whose rate need not be along the
-    stress and changes with time. The runs are solved in time."""
+    states with the same load, and laws of any power up to 9, some with a limit below which nothing
+    flows, whose rate need not be along the stress and changes with time. The runs are solved in
+    time."""
     rng = np.random.default_rng(8103)
-    for _ in range(12):
+    for _ in range(16):
         seen = energies(rng)
         for before, after in pairwise(seen):
             holds(after, before, seen[0])
@@ -468,8 +479,8 @@ def test_forget() -> None:
 
 def test_damage() -> None:
     """Draws bodies that harden, do not harden or mix both, courses of all moduli with slopes and
-    jumps, a yield stress, creep rate and ductility that change, loads and thermal strains that
-    also jump, any trial within R_min, k and a band with up to four states."""
+    jumps, a yield stress, creep rate and ductility that change with their limits, loads and thermal
+    strains that also jump, any trial within R_min, k and a band with up to four states."""
     rng = np.random.default_rng(8104)
     for _ in range(2000):
         body = Body.drawn(rng)
@@ -487,7 +498,11 @@ def test_damage() -> None:
             for run in (true, guess)
         )
         region, k = Region.drawn(rng, body), over_decades(rng, 1e-3, 10)
-        price = k * region.weights / region.least
+        least = region.least
+        if rng.random() < 0.5:  # the limits change with time too
+            follow(true, guess)
+            least = region.ductility
+        price = k * region.weights / least
         limit = np.inf if body.hardens.any() else true.most
         largest = gap(rng, rng.integers(4), true, lines(guess.stress), rate, creep, price, limit)
         damage = body.integral(region.weights * equivalent(creep) / region.ductility)
@@ -505,7 +520,7 @@ def test_displacement() -> None:
     the truth and an elastic difference, which makes P and k."""
     rng = np.random.default_rng(8105)
     done = 0
-    while done < 400:
+    while done < 1500:
         body = Body.drawn(rng)
         true = truth(rng, body, jumps=True)
         guess = trial(rng, body, true)
@@ -556,6 +571,8 @@ def test_displacement() -> None:
         begun = np.zeros(count)
         begun[0] = 1.0  # B v = S : x at the start
         ahead = begun + np.einsum("k,q,kqj->j", body.lengths, SHARE, moves[1] - moves[0])
+        if rng.random() < 0.5:  # the limits of the yield stress change with time too
+            follow(true, guess)
         limit = np.inf if body.hardens.any() else true.most
         largest = gap(rng, rng.integers(4), true, lines(guess.stress), rate, creep, 0.0, limit)
         spent = [body.integral(largest) / k, body.integral(cost(true, guess)) / k]
@@ -587,19 +604,26 @@ def test_locked_in() -> None:
 
 def test_every_course() -> None:
     """Draws bodies under a steady load, metals as for the damage, any steady stress within the
-    least yield stress with any steady movement, and k. Then bars of unit volume with any P > 0,
-    A, n >= 1, ductility and time, for the exact bound."""
+    yield stress of every instant with any steady movement, and k. Then bars of unit volume with any
+    P > 0, A, n >= 1, ductility and time, for the exact bound."""
     rng = np.random.default_rng(8107)
     for case in range(2000):
         body = Body.drawn(rng)
         true = truth(rng, body)
+        # Where the metal flows its yield stress is known, and elsewhere it is as large as needed.
+        flows = (equivalent(true.plastic) > 0).any(axis=1)
+        reach = mises(true.stress - true.back).min(axis=1)
+        reach = np.where(flows, reach, np.inf).min(axis=0)
+        size = np.minimum(reach, over_decades(rng, 0.1, 100, body.shape[1]) * true.most)
         steady = deviator(rng.normal(size=(body.shape[1], 6)))
-        steady *= (true.least / mises(steady) * rng.choice([rng.random(), 1.0]))[:, None]
+        steady *= (size / mises(steady) * rng.choice([rng.random(), 1.0]))[:, None]
         steady += rng.normal(size=(body.shape[1], 1)) * ONE
         if rng.random() < 0.6:
             part = deviator(true.stress[-1, 1])
-            steady = part * np.minimum(1, true.least / np.maximum(mises(part), 1e-12))[:, None]
+            far = reach / np.maximum(mises(part), 1e-12)
+            steady = part * np.minimum(rng.choice([1.0, 3.0]), far)[:, None]
             steady += true.stress[-1, 1] - part
+        true.most = np.maximum(true.most, mises(steady))
         strains = body.movements(rng, steady - true.stress)
         count = strains.shape[2]
         still = case % 3 == 0
@@ -739,7 +763,7 @@ def between(x: float, low: float, high: float) -> float:
 def forming(rng: np.random.Generator, strip: Strip, metal_law, top: float, least=None):
     """A rate of the layer with the two printed conditions and no others: below the stress P at most
     f_B(P), above `top` at least the rate of the metal beside a layer at `top`, and anything
-    between. With `least` it is also never below that function of the stress."""
+    between. With `least` it is also never below that function of the time and the stress."""
     wild, pull = any_wave(rng, rng.choice([0.0, 0.3, 3.0])), strip.pull
     level, high, low = rng.uniform(-1, 2), metal_law(pull), metal_law(strip.beside(top))
     width = 1e-2 * (top - pull)
@@ -747,7 +771,7 @@ def forming(rng: np.random.Generator, strip: Strip, metal_law, top: float, least
     def rate(t: float, x: float) -> float:
         value = level + wild(t, x)
         if least is not None:
-            value = max(value, least(x))
+            value = max(value, least(t, x))
         if x <= pull:
             return min(value, high)
         if x >= top:
@@ -852,7 +876,7 @@ def damaged(rng: np.random.Generator) -> None:
     """The damage of a layer that forms under load."""
     strip = Strip.drawn(rng)
     law, top = any_rising(rng, strip.pull), strip.pull + over_decades(rng, 1e-3, 3)
-    inner = forming(rng, strip, law, top, least=lambda _x: 0.0)
+    inner = forming(rng, strip, law, top, least=lambda _t, _x: 0.0)
     part, wave = any_wave(rng, 2.0), any_wave(rng, rng.choice([0.0, 2.0]))
     all_creep, least = rng.random() < 0.4, over_decades(rng, 1e-2, 1)
 
@@ -967,8 +991,12 @@ def two_histories(rng: np.random.Generator, flows: bool) -> tuple[bool, bool]:
     else:
         scale, shift = 1.0, slowest - raw(top) - below
 
-    def finished(x: float) -> float:
-        return scale * raw(x) + shift
+    # With flow the stress of the metal has to rise all the time, as `second` keeps no yield stress.
+    at_top, pace = scale * raw(top) + shift, any_wave(rng, 0.0 if flows else rng.choice([0.0, 0.5]))
+
+    def finished(t: float, x: float) -> float:
+        """It changes with time, but not at the stress `top`, where the metal limits it."""
+        return at_top + math.exp(pace(t, 0.0)) * (scale * raw(x) + shift - at_top)
 
     soft = over_decades(rng, 0.2, 5)
     stiff = soft * rng.choice([1.0, over_decades(rng, 1, 20)])
@@ -988,7 +1016,7 @@ def two_histories(rng: np.random.Generator, flows: bool) -> tuple[bool, bool]:
         end = 0.0
 
     def first(t, x):
-        return unfinished(t, x) if t < end else finished(x), law(strip.beside(x))
+        return unfinished(t, x) if t < end else finished(t, x), law(strip.beside(x))
 
     start = pull + over_decades(rng, 1e-3, 5) * rng.choice([0, 1, 1, 1])
     yields, bend = rng.uniform(0.05, 1.2) * pull, rng.uniform(1, 4)
@@ -1000,8 +1028,8 @@ def two_histories(rng: np.random.Generator, flows: bool) -> tuple[bool, bool]:
         """The plastic strain that a first load up to the stress x leaves in the metal."""
         return (max(x - yields, 0) / hard) ** bend
 
-    def second(_t, x):
-        own, metal = finished(x), law(strip.beside(x))
+    def second(t, x):
+        own, metal = finished(t, x), law(strip.beside(x))
         over = strip.beside(x) - yields
         if flows and over > 0 and metal < own:  # the stress of the metal rises, so it flows
             slope = lean * bend / hard * (over / hard) ** (bend - 1)
@@ -1027,11 +1055,12 @@ def two_histories(rng: np.random.Generator, flows: bool) -> tuple[bool, bool]:
 
 
 def test_before() -> None:
-    """Draws a law of the metal, a law of the finished layer that does not fall and up to any
-    s >= P is no faster than the metal beside it, a first layer that is never slower and keeps the
-    conditions of the lag, its modulus on any course from that of the metal up, and a second layer
-    that starts at any stress from P up. In some cases the first layer is finished at some time. In
-    some the metal of the second section hardens on a curved line and flows on in tension."""
+    """Draws a law of the metal, a law of the finished layer that may change with time, does not
+    fall with stress and up to any s >= P is no faster than the metal beside it, a first layer that
+    is never slower and keeps the conditions of the lag, its modulus on any course from that of the
+    metal up, and a second layer that starts at any stress from P up. In some cases the first layer
+    is finished at some time. In some the law of the finished layer is steady, and the metal of the
+    second section hardens on a curved line and flows on in tension."""
     rng = np.random.default_rng(8112)
     seen = np.array([two_histories(rng, flows=bool(case % 2)) for case in range(400)])
     assert seen.sum(axis=0).min() > 20

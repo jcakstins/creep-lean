@@ -26,7 +26,7 @@ def section(paper: Context) -> list:
             "the numerical results. The theorems of @sec:bounds admit swelling if the actual "
             f"and the trial solution have the same swelling. {n.name('locked-in')} and "
             f"{n.name('every-course')} require a swelling that is constant in time, because a "
-            "layer that swells while it forms supplies energy. The theorems of @sec:layer and "
+            "layer that swells while it forms can supply energy. The theorems of @sec:layer and "
             "the numerical results exclude it. A swelling strain of 0.01 % would change the "
             "stress of a thin layer that is constrained in one direction by about "
             f"{f.swelling:.0f} MPa.",

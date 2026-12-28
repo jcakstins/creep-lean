@@ -81,17 +81,17 @@ def section(paper: Context) -> list:
             "(@sec:limits).",
         ),
         steps(
-            "*Constitutive formulation.* The elastic law of a material whose stiffness grows under "
-            "stress is written in rate form. With the total form, in which the current modulus "
-            "multiplies the total elastic strain, the stress changes discontinuously with the "
-            "modulus, and the material can release more energy than the external work supplied "
-            f"({n.name('loop')}).",
+            "*Constitutive formulation.* The elastic law of a material whose stiffness grows "
+            "under stress is written in rate form. With the total form, in which the current "
+            "modulus multiplies the total elastic strain, the stress changes with the modulus "
+            "even at constant strain, and the material can release more energy than the "
+            f"external work supplied ({n.name('loop')}).",
             "*Energy of the difference between two solutions.* Growth of the stiffness does not "
-            "increase this energy if it is common to both solutions "
-            f"({n.name('growth')}). For two histories of one component under the same loads and a "
-            "monotone creep law, the energy of the difference between the stress fields does not "
-            "increase from the time at which both have the same properties and the same thermal "
-            f"strains and swelling ({n.name('forget')}).",
+            f"increase this energy if it is common to both solutions ({n.name('growth')}). For "
+            "two histories of one component under the same loads and an inelastic strain rate "
+            "that is a monotone function of the stress alone, the energy of the difference "
+            "between the stress fields does not increase from the time at which both have the "
+            f"same properties and the same thermal strains and swelling ({n.name('forget')}).",
             "*Bounds for evolving properties.* A single trial solution bounds the creep damage for "
             f"all materials within a scatter band ({n.name('damage')}). The elastic and hardening "
             "moduli may increase, and the yield stress, creep rate and ductility may vary "

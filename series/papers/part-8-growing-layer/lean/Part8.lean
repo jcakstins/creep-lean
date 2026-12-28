@@ -7,7 +7,7 @@ public import Part8.Instant
 public import Part8.Layer
 
 /-!
-# Part VIII: A layer that grows under load
+# Part VIII: Creep damage in a layer carburised in service
 
 A body creeps under load while its surface hardens: the modulus, the yield stress, the creep rate
 and the ductility change with time, and the hard layer grows inwards. Which of the bounds of Part

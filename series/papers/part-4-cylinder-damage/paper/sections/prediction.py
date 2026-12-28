@@ -1,4 +1,4 @@
-"""Section 4: the prediction for a tube test, and what it rests on."""
+"""Section 4: the predicted hoop creep strain for a tube test, and its assumptions."""
 
 from __future__ import annotations
 
@@ -14,6 +14,8 @@ from paperkit import (
 import figures
 from facts import SPINDLER_HIGH, SPINDLER_LOW, facts, span
 
+ADVISED = 0.75  # %, the bounding creep ductility of the layer in the report of 2018
+
 
 def section(paper: Context) -> list:
     n = paper.numbered
@@ -26,94 +28,103 @@ def section(paper: Context) -> list:
     reading = paper.results["reading_from_loading"]
     loading = reading["rows"]
     return [
-        "## A prediction for a tube test {#sec:prediction}",
+        "## Predicted hoop creep strain for a tube test {#sec:prediction}",
+        "### Hoop creep strain at a given depth of damage",
         text(
-            "Part III read the published crack depths in pre-carburised bars",
-            "[@eatonmckay2022] as a creep strain at which the mean crack reaches the",
-            f"carburised depth: {span(f.uniaxial_strain, 3)} % in the three treatments with",
-            "six or more tests [@cakstins2026c]. Suppose that the creep damage of a slice at",
-            "depth $x$ of a tube reaches one, by ductility exhaustion, when its equivalent",
-            "creep strain reaches that uniaxial strain $d(x)$ times a multiaxial factor $F$.",
-            "The model has no crack: a damage of one is where it puts the start of one. Then",
-            f"by {n.name('surface-strain')} the hoop creep strain of the outer surface at",
-            "which a damage of one reaches the depth $x$ is",
+            "The published crack depths in pre-carburised bars [@eatonmckay2022] give a creep",
+            "strain at which the mean crack depth reaches the carburised depth:",
+            f"{span(f.uniaxial_strain, 3)} % in the three treatments with six or more tests",
+            "[@cakstins2026c]. It is assumed that the creep damage at the depth $x$ of a tube",
+            "reaches one, by ductility exhaustion, when the equivalent creep strain at that depth",
+            "reaches this uniaxial strain $d(x)$ multiplied by a multiaxial factor $F$. The model",
+            "contains no crack, and a damage of one represents crack initiation. By",
+            f"{n.name('surface-strain')} the hoop creep strain of the outer surface at which a",
+            "damage of one reaches the depth $x$, in a tube that is in its steady state from the",
+            "start, is",
         ),
         tb.equation(
             "epsilon_theta (b) = sqrt(3) / 2 ((b - x) / b)^2 F d(x)",
             label="eq:tube",
         ),
         text(
-            f"The factor of geometry is {span(f.geometry, 3)} for the tubes of @sec:damage.",
-            f"By {n.name('stress-state')}, each published $F$ is within the layer at or above",
+            f"The geometric factor is {span(f.geometry, 3)} for the tubes of @sec:damage.",
+            f"By {n.name('stress-state')}, each published $F$ within the layer is not lower than",
             "its value at the free surface, which is the same for every tube. The surface value",
-            "is used. At the carburised depth of these layers the factors are higher than that",
-            f"by at most {sig(100 * f.excess_at_depth(), 2)} %. The published factors do not",
-            "agree on the value. At the",
+            "is used. At the carburised depth of these layers the factors exceed this value by at",
+            f"most {sig(100 * f.excess_at_depth(), 2)} %.",
+        ),
+        "### Predicted range",
+        text(
+            "The published factors differ from each other. At the",
             f"2:1 stress state of the surface the {count(len(f.factors))} forms of",
             f"@tbl:factors give {span([factor.value for factor in f.factors])}, from",
             "Spindler's form with $p = 2.38$ and $q = 1.04$ to the form of [@kim2012]. The",
-            "prediction is therefore a range:",
+            "prediction is therefore given as a range (@fig:prediction):",
         ),
         text(
-            "> **Prediction.** A carburised tube of Type 316H under internal pressure reaches",
-            "a creep damage of one through its carburised layer at a hoop creep strain of the",
-            "outer surface of",
-            f"{span(f.hoop_strains())} %, against {span(f.uniaxial_strain, 3)} % creep strain",
-            "for the same in a uniaxial test.",
+            "> **Prediction.** If a published factor holds in the layer, a carburised tube of",
+            "Type 316H with closed ends under internal pressure, in its steady state from the",
+            "start, reaches a creep damage of one through its carburised layer at a hoop creep",
+            f"strain of the outer surface of {span(f.hoop_strains())} %, compared with",
+            f"{span(f.uniaxial_strain, 3)} % creep strain for the same damage in a uniaxial test.",
         ),
         tb.figure(
             figures.prediction(f),
             caption=(
-                "The prediction by published multiaxial ductility factor: the range over the "
-                "tubes and treatments, with the value of the factor at the free surface. The "
-                "pair of constants advised for a carburised layer [@chevalier2018] is in the "
-                "accent colour. The band is the creep strain for the same in the uniaxial "
-                "tests."
+                "Predicted hoop creep strain of the outer surface at a creep damage of one "
+                "through the carburised layer, for each published multiaxial ductility factor "
+                "and a tube in its steady state from the start. Bars: range over the tubes and "
+                "treatments, with the value of the factor at the free surface. Blue: constants "
+                "advised for a carburised layer [@chevalier2018]. Grey band: creep strain at the "
+                "same damage in the uniaxial tests."
             ),
             label="fig:prediction",
         ),
         text(
-            "An interrupted creep test on a pressurised carburised tube, sectioned as the",
-            "uniaxial tests were, would check it, and would tell the factors apart:",
-            f"Spindler's two pairs of constants alone give {span(low.hoop_strain)} % and",
-            f"{span(high.hoop_strain)} %. The prediction rests on the following.",
+            "An interrupted creep test on a pressurised carburised tube, sectioned in the same",
+            "way as the specimens of the uniaxial tests, would test the prediction and would",
+            "discriminate between the factors: the two pairs of constants of Spindler's form alone",
+            f"give {span(low.hoop_strain)} % and {span(high.hoop_strain)} %.",
         ),
+        "### Assumptions and uncertainty",
         bullets(
-            "*The uniaxial strain.* It is read from mean crack depths, and Part III does not "
-            "offer it as a firm number. On the deepest crack of each section the carburised "
-            f"depth was already passed in tests interrupted at {span(f.deepest_strain)} % "
-            "creep strain, and the prediction falls in proportion. The bounding creep "
-            "ductility advised for the layer at 550 °C is 0.75 % [@chevalier2018].",
-            "*The factor in the layer.* A factor fitted to uncarburised steel is taken to "
-            "hold in carburised material, and the strain of a bar read from its cracks, which "
-            "includes "
-            "whatever a growing crack does to the stress ahead of it, to transfer to a tube.",
-            "*Which factor.* [@wen2016] attribute $p = 0.15$, $q = 1.25$ to Type 316 and "
-            "$p = 2.38$, $q = 1.04$ to Type 304; [@meng2019] give the second pair as the one "
-            "used for Type 316. The original [@spindler2004] was not read. An internal "
+            "*Uniaxial strain.* The value is read from mean crack depths. It was concluded in "
+            "[@cakstins2026c] that these depths do not support a ductility profile of the layer "
+            "and that such a reading is not conservative. Its use as $d(x)$ is therefore an "
+            "assumption. The deepest crack of each section had already passed the carburised "
+            f"depth in tests interrupted at {span(f.deepest_strain)} % creep strain. With these "
+            "strains the prediction decreases in proportion. The bounding creep ductility "
+            f"advised for the layer at 550 °C is {ADVISED} % [@chevalier2018]. With this value as "
+            f"$d(x)$ the range is {span(f.hoop_strains_for(ADVISED))} %.",
+            "*Transferability to the layer.* A factor fitted to uncarburised steel is assumed to "
+            "hold in carburised material. The strain read from the cracks in a bar, which includes "
+            "any effect of a growing crack on the stress ahead of it, is assumed to apply to a "
+            "tube.",
+            "*Choice of the factor.* [@wen2016] attribute $p = 0.15$, $q = 1.25$ to Type 316 and "
+            "$p = 2.38$, $q = 1.04$ to Type 304, whereas [@meng2019] give the second pair as the "
+            "one used for Type 316. The original [@spindler2004] was not read. An internal "
             "report advises the second pair with the ductility of a carburised layer, as "
             "the pair for failures of lower ductility and the more onerous of the two, "
-            "and says that there is no direct evidence for the choice [@chevalier2018]. "
-            "On that advice the prediction is the bottom of the range, "
-            f"{span(low.hoop_strain)} %. Both pairs are kept in the range. The form of "
-            "[@kim2012] was "
-            "fitted to a fracture toughness test and is "
-            f"{sig(highest.uniaxial, 3)} in uniaxial tension; relative to that it gives "
-            f"{sig(normalised, 2)}, and the top of the range would be "
+            "and states that there is no direct evidence for the choice [@chevalier2018]. "
+            "On that advice the prediction is the lower end of the range, "
+            f"{span(low.hoop_strain)} %. Both pairs are retained in the range. The form of "
+            "[@kim2012] was fitted to a fracture toughness test and gives "
+            f"{sig(highest.uniaxial, 3)} in uniaxial tension. Relative to that value it gives "
+            f"{sig(normalised, 2)} at the surface, and the upper end of the range would be "
             f"{sig(max(highest.hoop_strain) / highest.uniaxial, 2)} %.",
-            "*The steady state.* The prediction takes the tube to be in it from the start. In "
-            "the solver runs the layer crept more slowly before it than @eq:record says: at a "
-            f"reference stress of {f.reference_stress:.0f} MPa, the von Mises stress at the "
-            "surface of the same tube without a layer in the steady state, its creep strain ended "
-            f"{span(f.lags())} % strain behind what the diameter records, whether the layer was "
-            "there at loading or hardened under load. The prediction omits this lag, which "
-            "would raise the reading. "
-            f"With a uniform layer {sig(reading['strength_ratio'], 3)} times as strong as the bulk "
-            "that is there at loading, the same reference stress, the factor at the bottom of the "
-            "range and damage added up from loading, the damage at the carburised depth reaches "
-            "one "
-            f"at a hoop creep strain of {span([r['hoop_creep_strain'] for r in loading])} % and "
-            f"a gain in diameter of {span([r['diameter'] for r in loading])} %, against "
-            f"{span([r['steady_from_the_start'] for r in loading])} % here.",
+            "*Steady state from the start.* In the computed solutions the creep rate of the layer "
+            "before the steady state was lower than that given by @eq:record. At a reference "
+            f"stress of {f.reference_stress:.0f} MPa, which is the von Mises stress at the "
+            "surface of the same tube without a layer in the steady state, the creep strain of "
+            f"the layer at the end of the analysis was lower by {span(f.lags())} % strain than "
+            "that inferred from the diameter, both for a layer present at loading and for a layer "
+            "that hardened under load. The prediction omits this lag, which would increase the "
+            "hoop strain at damage. For a uniform layer present at loading, with "
+            f"{sig(reading['strength_ratio'], 3)} times the strength of the bulk, the same "
+            "reference stress, the factor at the lower end of the range and the damage "
+            "accumulated from loading, the damage at the carburised depth reaches one at a hoop "
+            f"creep strain of {span([r['hoop_creep_strain'] for r in loading])} % and an increase "
+            f"in diameter of {span([r['diameter'] for r in loading])} %, compared with "
+            f"{span([r['steady_from_the_start'] for r in loading])} % according to @eq:tube.",
         ),
     ]

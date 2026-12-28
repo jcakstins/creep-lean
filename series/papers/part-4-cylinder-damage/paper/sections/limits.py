@@ -1,4 +1,4 @@
-"""Section 5: the limits of the model and of the evidence."""
+"""Section 5: the limitations of the model and of the evidence."""
 
 from __future__ import annotations
 
@@ -15,38 +15,44 @@ def section(paper: Context) -> list:
     n = paper.numbered
     f = facts(paper)
     return [
-        "## Limits {#sec:limits}",
+        "## Limitations {#sec:limits}",
         bullets(
-            "**Constant pressure, steady state.** The concern with carburisation in "
-            "assessment is creep-fatigue: [@hughes2019] give the open question as the creep "
-            "strain and the total strain range in the layer under cyclic loading. Nothing "
-            "here treats a cycle.",
-            "**Untested.** No creep test on a pressurised tube of carburised Type 316H was "
-            "found in the public literature. The tubular specimens that [@hughes2019] "
-            "mention are test bars bored along their axis; that paper does not describe them "
-            "as pressurised. An internal report of 2018 records that there were no "
+            "**Constant pressure and steady state.** The concern with carburisation in "
+            "assessment is creep-fatigue: [@hughes2019] identify the creep strain and the total "
+            "strain range in the layer under cyclic loading as the open question. Cyclic loading "
+            "is not considered here.",
+            "**Absence of tube tests.** No creep test on a pressurised tube of carburised Type "
+            "316H was identified in the public literature. The tubular specimens mentioned in "
+            "[@hughes2019] are test bars bored along their axis, and that paper does not describe "
+            "them as pressurised. An internal report of 2018 records that there were no "
             "multiaxial data on carburised material and lists tests on carburised notched "
             "bars or pressurised tubes as work that could be considered [@chevalier2018].",
-            "**Low triaxiality and compression.** Cavitation needs a tensile stress "
+            "**Low triaxiality and compression.** Cavitation requires a tensile stress "
             "[@hales1994], and there are few data between a triaxiality of zero and one "
             "third [@wen2016]. The observations and the prediction use the factor at the "
-            f"surface and in a thin layer, where the triaxiality is close to "
+            "surface and in a thin layer, where the triaxiality is close to "
             f"$1 \\/ sqrt(3)$. The bound on the factors in {n.name('stress-state')} also covers "
             "a positive triaxiality below one third, as towards the bore of a thick tube, but "
             "the factors themselves should not be relied on there. In a thicker tube the "
-            "triaxiality at the bore is negative. There the form of Cocks and Ashby and the "
-            "first of Manjoine are negative, which has no meaning.",
-            "**One Norton exponent.** The numbers use the exponent of the cast as received, "
-            f"{sig(f.creep_exponent, 3)}, at every stress, and the solver runs a reference "
-            f"stress of {f.reference_stress:.0f} MPa. Published exponents of the average "
-            "creep rate of Type 316H at 550 °C fall from 7.5 to 2.3 below about the 0.2 % "
-            f"proof stress [@quintero2016]. The stress state at the surface does not "
-            "depend on the exponent. The weights of the rings and the stress in the layer do, "
-            "and so do two forms of the factor.",
-            "**The layer.** Creep strength is taken as proportional to hardness, with "
-            "assumed shapes of the hardness profile, on illustrative tube sizes. The layer "
-            "is on the outer surface with the pressure inside: at a pressurised surface the "
-            "radial stress is not zero and the factor is not $F_0$. The wall has no cracks, "
-            "loading is elastic, and thermal stress is left out.",
+            "triaxiality at the bore is negative. The form of Cocks and Ashby and the "
+            "first form of Manjoine are then negative, which has no physical meaning.",
+            "**Single Norton exponent.** The numerical results use the exponent of the "
+            f"as-received cast, {sig(f.creep_exponent, 3)}, at every stress, and the solver "
+            f"applies a reference stress of {f.reference_stress:.0f} MPa. Published exponents of "
+            "the average creep rate of Type 316H at 550 °C decrease from 7.5 to 2.3 below about "
+            "the 0.2 % proof stress [@quintero2016]. The steady-state stress state at the surface "
+            "does not depend on the exponent. The weights of the rings, the stress in the layer "
+            "and two forms of the factor do.",
+            "**Layer and geometry.** Creep strength is assumed proportional to hardness, with "
+            "assumed shapes of the hardness profile, on illustrative tube sizes. The wall "
+            "contains no cracks, the loading is elastic, and thermal stress is omitted.",
+            "**External pressure.** The layer is on the outer surface, and only the bore is under "
+            "pressure. In a gas-cooled reactor the carburising gas is itself under pressure. For "
+            "the same difference of pressure an external pressure superimposes a hydrostatic "
+            "compression on the wall. The von Mises stress is unchanged, and the triaxiality at "
+            "the outer surface is lower. The factor there is then not $F_0$, but by "
+            f"{n.name('stress-state')} a factor that does not increase with the triaxiality is "
+            "not lower than $F_0$, so that the prediction with $F_0$ does not exceed that with "
+            "the actual factor.",
         ),
     ]

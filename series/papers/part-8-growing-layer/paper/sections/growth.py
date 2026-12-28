@@ -71,15 +71,15 @@ def section(paper: Context) -> list:
         ),
         text(
             "The two forms coincide for a constant modulus. For a modulus that changes they",
-            "differ: in the total form the stress changes discontinuously with the modulus",
-            "(@fig:forms a).",
+            "differ: in the total form the stress changes with the modulus even at constant",
+            "strain (@fig:forms a).",
         ),
         tb.figure(
             schematic.two_forms(),
             caption=(
                 "Loading of a bar to the strain $x$ with the modulus $E$, growth of the modulus to "
                 "$E'$ at constant strain, and unloading, drawn for $E' = 1.6 E$. (a) Total form: "
-                "the stress increases discontinuously, and the energy released exceeds the work "
+                "the stress increases at constant strain, and the energy released exceeds the work "
                 "input. (b) Rate form: the stress is unchanged, and the bar retains the strain $f "
                 "= (1 - E \\/ E') x$."
             ),
@@ -87,10 +87,10 @@ def section(paper: Context) -> list:
         ),
         n.statement(
             "loop",
-            """A bar with the modulus $E$ is loaded to the strain $x != 0$, is held at this strain
-            while the modulus grows to $E' > E$, and is unloaded. If the stress is at all times the
-            product of the current modulus and the total elastic strain, the work done on the bar
-            is""",
+            """An elastic bar of unit volume with the modulus $E$ is loaded to the strain $x != 0$,
+            is held at this strain while the modulus grows to $E' > E$, and is unloaded. If the
+            stress is at all times the product of the current modulus and the total elastic strain,
+            the work done on the bar is""",
             "$display(integral_0^x E y dif y + integral_x^0 E' y dif y = -1/2 (E' - E) x^2 < 0 .)$",
         ),
         proof(

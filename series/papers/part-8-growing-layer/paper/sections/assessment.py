@@ -49,6 +49,17 @@ def section(paper: Context) -> list:
             "of the analysis, the result is that of a pre-carburised specimen. In the present",
             "analyses this gave more damage than a layer formed in service.",
         ),
+        text(
+            "The R5 and R6 Panels report that Appendix A16 of R5 Volume 2/3, introduced in 2021,",
+            "contains a simple approach to carburisation, which is recognised as conservative",
+            "because it does not take account of the changes in the other properties of the layer",
+            "[@r5r6news56]. They also report that in cyclic creep-fatigue tests with load-",
+            "controlled dwells the carburised specimens tolerated larger effective creep strains",
+            "than this approach predicts, and attribute this to a lower creep strain in the",
+            "layer. The corollary supports the conservatism for steady tension under its stated",
+            "conditions. Cyclic loading is outside its scope, and the test data were not",
+            "available.",
+        ),
         tables.use(n, f),
         "### Transferability of tests on pre-carburised specimens",
         text(
@@ -93,7 +104,7 @@ def section(paper: Context) -> list:
         text(
             "A transient peak in the creep rate of the layer during the property change was also",
             "reported in [@cakstins2020] and was attributed to stress redistribution. A stress",
-            "that changes discontinuously with the modulus is characteristic of the total form",
+            "that changes with the modulus at constant load is characteristic of the total form",
             "(@sec:growth) and does not occur in the rate form. The peak may therefore originate",
             "from the form of the elastic law and not from the material response. The analyses",
             "were not repeated, and this explanation remains to be confirmed.",

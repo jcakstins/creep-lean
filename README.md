@@ -17,16 +17,16 @@ found in the sources read, and may already be known.
 ## The papers
 
 <!-- index: written by tools/papers.py -->
-| | Title | Question | Builds on | Status |
+| | Title | Subject | Builds on | Status |
 |---|---|---|---|---|
-| [Part I](series/papers/part-1-elastic-follow-up) | [Elastic follow-up and creep damage in a dwell](series/papers/part-1-elastic-follow-up/part-1-elastic-follow-up.pdf) | How much creep damage does one dwell do when a region relaxes with elastic follow-up? | None | Finished |
-| [Part II](series/papers/part-2-two-material-creep) | [Stress redistribution in two-material creep](series/papers/part-2-two-material-creep/part-2-two-material-creep.pdf) | How far does redistribution take the creep strain of each material from its steady state? | I | Finished |
-| [Part III](series/papers/part-3-layer-damage) | [Creep damage through a carburised layer](series/papers/part-3-layer-damage/part-3-layer-damage.pdf) | What does a graded or gradually hardening layer do to creep damage in a test bar? | I, II | Finished |
-| [Part IV](series/papers/part-4-cylinder-damage) | [Creep damage in a carburised cylinder](series/papers/part-4-cylinder-damage/part-4-cylinder-damage.pdf) | What changes when the layer is on a pressurised tube, where the stress is multiaxial? | I, II, III | Finished |
-| [Part V](series/papers/part-5-cyclic-dwell) | [A carburised layer under cyclic loading with dwells](series/papers/part-5-cyclic-dwell/part-5-cyclic-dwell.pdf) | How do the layer and the bulk share creep strain when the load is cycled with dwells? | I, II | Finished |
-| [Part VI](series/papers/part-6-crack-growth) | [Creep crack growth under varying load](series/papers/part-6-crack-growth/part-6-crack-growth.pdf) | How deep does a creep crack grow when load, material and neighbouring cracks vary? | I, II, III | Finished |
-| [Part VII](series/papers/part-7-bounding-creep-data) | [When is bounding creep data safe?](series/papers/part-7-bounding-creep-data/part-7-bounding-creep-data.pdf) | When do a run with slow creep data and a run with fast creep data bound every material in the scatter between them? | None | Finished |
-| [Part VIII](series/papers/part-8-growing-layer) | [A layer that grows under load](series/papers/part-8-growing-layer/part-8-growing-layer.pdf) | How much creep damage does a hard layer take if it forms while the part is under load? | I, III, VII | Finished |
+| [Part I](series/papers/part-1-elastic-follow-up) | [Elastic follow-up and creep damage in a dwell](series/papers/part-1-elastic-follow-up/part-1-elastic-follow-up.pdf) | Creep damage of a stress relaxation dwell with elastic follow-up, and the conservative choice of creep law and follow-up factor | None | In progress |
+| [Part II](series/papers/part-2-two-material-creep) | [Stress redistribution in two-material creep](series/papers/part-2-two-material-creep/part-2-two-material-creep.pdf) | Bounds on the transient creep strain during stress redistribution between materials in parallel | I | In progress |
+| [Part III](series/papers/part-3-layer-damage) | [Creep damage through a carburised layer](series/papers/part-3-layer-damage/part-3-layer-damage.pdf) | Creep damage of graded and progressively hardening carburised layers in uniaxial specimens | I, II | In progress |
+| [Part IV](series/papers/part-4-cylinder-damage) | [Creep damage in a carburised cylinder](series/papers/part-4-cylinder-damage/part-4-cylinder-damage.pdf) | Multiaxial creep ductility and creep damage of a carburised layer on a pressurised tube | I, II, III | In progress |
+| [Part V](series/papers/part-5-cyclic-dwell) | [A carburised layer under cyclic loading with dwells](series/papers/part-5-cyclic-dwell/part-5-cyclic-dwell.pdf) | Partition of creep strain between a carburised layer and the bulk under cyclic loading with dwells | I, II | In progress |
+| [Part VI](series/papers/part-6-crack-growth) | [Creep crack growth under varying load](series/papers/part-6-crack-growth/part-6-crack-growth.pdf) | Creep crack growth and fracture under varying load, graded material and interacting cracks | I, II, III | In progress |
+| [Part VII](series/papers/part-7-bounding-creep-data) | [When is bounding creep data safe?](series/papers/part-7-bounding-creep-data/part-7-bounding-creep-data.pdf) | Bounds on creep strain and creep damage for all materials within a scatter band, for general bodies and finite element models | None | In progress |
+| [Part VIII](series/papers/part-8-growing-layer) | [Creep damage in a layer carburised in service](series/papers/part-8-growing-layer/part-8-growing-layer.pdf) | Creep damage of a layer that forms while the component is under load, and bounds for evolving material properties | I, III, VII | In progress |
 <!-- end of index -->
 
 Each paper is a folder with its proofs, its numerical study and its text. The README in the

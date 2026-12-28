@@ -87,6 +87,10 @@ def bars(f: Facts):
     )
 
 
+def _support(row: dict) -> str:
+    return "straight" if row["support"] == STRAIGHT else "free to bend"
+
+
 def walls(f: Facts):
     rows = []
     for row in f.results["walls"]:
@@ -95,7 +99,7 @@ def walls(f: Facts):
         rows.append(
             (
                 f"{row['tension']:.0f}",
-                "straight" if row["support"] == STRAIGHT else "free to bend",
+                _support(row),
                 sig(row["plain"]["over the elastic strain"], 2),
                 _damage(row["plain"]["damage with the least ductility"]),
                 _damage(before["damage"]),
@@ -170,7 +174,7 @@ def one_at_a_time(f: Facts):
 def bounds(f: Facts):
     rows = [
         (
-            f"Wall, {row['tension']:.0f} MPa, {row['support']}",
+            f"Wall, {row['tension']:.0f} MPa, {_support(row)}",
             "Pre-carburised" if not row["formed"] else "Formed under load",
             _damage(row["middle run"]),
             _damage(row["worst material found"]),
@@ -201,7 +205,7 @@ def bounds(f: Facts):
 def every_course(f: Facts):
     rows = [
         (
-            f"{row['tension']:.0f} MPa, {row['support']}",
+            f"{row['tension']:.0f} MPa, {_support(row)}",
             _damage(row["plain and fast, least ductility"]) if row["support"] == STRAIGHT else "–",
             _damage(row["bound"]),
         )
