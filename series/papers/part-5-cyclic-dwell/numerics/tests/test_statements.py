@@ -1111,6 +1111,27 @@ def test_regions():
     assert min(seen.values()) > 100, seen
 
 
+def test_regions_needs_strain_control():
+    """A layer of a fifth of the section in five slices, graded to 2.73 times the yield stress, 1.31
+    times the modulus and 1.37 times the creep strength of the bulk, n = 9.8, at three bulk yield
+    strains. That is below the first printed range of 3.08 for the surface. From the steady starts
+    the surface stays below the creep strain of the bulk with Z = 1. With Z = 30 its creep strain
+    passes 1.5 times that of the bulk later in the same dwell."""
+    share = np.array([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    limits, moduli, strengths = 1 + 1.73 * share, 1 + 0.31 * share, 1 + 0.37 * share
+    areas = np.array([0.8, *[0.04] * 5])
+    laws = [partial(lambda s, h: math.copysign(abs(s / h) ** 9.8, s), h=h) for h in strengths]
+    starts = np.minimum(limits, 3 * moduli - limits)
+    assert 3 < (2.73 + 1.31) / 1.31
+    highest = {}
+    for z in (1, 30):
+        section = Section(areas, moduli, laws, limits, (z - 1) / (areas @ moduli))
+        dwell = section.dwell(starts, 800, 0.005)
+        highest[z] = max(creep[-1] / creep[0] for _, creep, _, _ in dwell)
+    assert highest[1] < 1
+    assert highest[30] > 1.5
+
+
 def test_regions_leaves_a_softer_slice_open_between_the_two_ranges():
     """With m = 2, k = 1 and the yield stress 1.9 of the slice, below C = 2, the strain range of 1.7
     lies between the two printed ones, 1.45 and 1.95. The length of the dwell does not decide there:

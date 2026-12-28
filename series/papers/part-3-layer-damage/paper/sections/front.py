@@ -29,9 +29,10 @@ def section(paper: Context) -> list:
         tb.note(
             "**Produced with AI.** Claude, an AI model made by Anthropic, wrote the proofs, the "
             "code and the text of this paper under the author's direction. A computer program "
-            "checked the proofs. It did not check the assumptions, which are listed under "
-            "Limitations. The author has read an earlier version of this draft but has not "
-            "compared its results with the Lean statements, and it needs review by a specialist.",
+            "checked the proofs. It did not check the assumptions. The principal ones are "
+            "listed under Limitations. The author has read an earlier version of this draft but "
+            "has not compared its results with the Lean statements, and it needs review by a "
+            "specialist.",
             kind="warning",
         ),
         "---",
@@ -49,9 +50,11 @@ def section(paper: Context) -> list:
             "same load and starting above its steady-state stress, has the higher creep strain",
             "at equal section strain, by at most the elastic strain of the excess of its initial",
             f"stress over the mean stress (at most {upper(max(f.more))}\u00a0% for the published",
-            "layers of one cast at 200 to 296 MPa). Second, if creep strength is proportional to",
+            "layers of one cast at 200 to 296 MPa). The higher modulus of carburised steel reduces",
+            "both differences. Second, if creep strength is proportional to",
             "hardness, an assumption without direct support, a uniform layer with the mean creep",
-            "strength of the graded layer is non-conservative at the surface in the steady",
+            "strength of the graded layer is non-conservative for the stress at the surface in the",
+            "steady",
             "state. For three assumed hardness profiles it underestimates the stress of the four",
             f"published layers by a factor of {span(f.surface_stress_factors)} and, for a",
             "published ductility that decreases with stress, the damage rate by",

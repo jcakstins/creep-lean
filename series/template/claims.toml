@@ -1,2 +1,0 @@
-# The one sentence that repeats each result, with every condition that Lean has. tools/claims.py
-# explains the entries and checks them; `python3 tools/claims.py __N__ --write` fills in the README.

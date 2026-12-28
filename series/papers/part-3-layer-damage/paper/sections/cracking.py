@@ -39,7 +39,8 @@ def section(paper: Context) -> list:
             "taken as the depth at which the ductility equals that strain. This gave an effective",
             "ductility that increased from about zero at the surface to",
             f"{span([row['strain_at_carburised_depth'] for row in f.full], 3)} % at the",
-            "carburised depth. The published depths do not support this profile as a result, for",
+            f"carburised depth in the {count(len(f.full))} treatments with six or more tests. The",
+            "published depths do not support this profile as a result, for",
             "the following reasons.",
         ),
         bullets(

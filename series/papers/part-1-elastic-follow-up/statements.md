@@ -455,8 +455,8 @@ Part1.nortonSmdeShelvedDamage_le {E A n Z σ₀ T C n₁ m₁ εL εU : ℝ} (hE
 **F6 (the creep clock, general form).** Take any creep law `k·φ(σ)` with `φ` monotone and
 `φ(σeq) = 0` (`φ = f` with `σeq = 0` for no primary load; `φ = f − f(σss)` with `σeq = σss`
 for primary load). Multiplying the creep rate by `k` makes the same stress history run `k`
-times faster. So for any non-negative, stress-monotone `g`, the quantity `k·∫₀ᵀ g(σ) dt`
-accumulated over the dwell can only increase with `k`.
+times faster. So for any non-negative `g` whose integral over the faster dwell exists, the quantity
+`k·∫₀ᵀ g(σ) dt` accumulated over the dwell can only increase with `k`.
 
 Applied in `Part1.Example.faster_applies`.
 
@@ -464,34 +464,35 @@ Look at: integral.
 
 Rests on: `Part1.IsDwell`.
 
-Conditions: `0 < E`; `0 < Z`; `Monotone φ`; `φ σeq = 0`; `σeq ≤ σ₀`; `0 ≤ T`; `0 < k₁`; `k₁ ≤ k₂`; `MonotoneOn g (Set.Icc σeq σ₀)`; `∀ s ∈ Set.Icc σeq σ₀, 0 ≤ g s`; `Part1.IsDwell E (fun x => Z) (fun s => k₁ * φ s) σ₀ T σ₁`; `Part1.IsDwell E (fun x => Z) (fun s => k₂ * φ s) σ₀ T σ₂`.
+Conditions: `0 < E`; `0 < Z`; `Monotone φ`; `φ σeq = 0`; `σeq ≤ σ₀`; `0 ≤ T`; `0 < k₁`; `k₁ ≤ k₂`; `∀ s ∈ Set.Icc σeq σ₀, 0 ≤ g s`; `Part1.IsDwell E (fun x => Z) (fun s => k₁ * φ s) σ₀ T σ₁`; `Part1.IsDwell E (fun x => Z) (fun s => k₂ * φ s) σ₀ T σ₂`; `IntervalIntegrable (fun t => g (σ₂ t)) MeasureTheory.volume 0 T`.
 
 ```lean
 Part1.scaled_law_integral_mono {E Z σeq σ₀ T k₁ k₂ : ℝ} {φ g σ₁ σ₂ : ℝ → ℝ} (hE : 0 < E)
   (hZ : 0 < Z) (hφ : Monotone φ) (hφeq : φ σeq = 0) (hσ₀ : σeq ≤ σ₀) (hT : 0 ≤ T) (hk₁ : 0 < k₁)
-  (hk : k₁ ≤ k₂) (hg : MonotoneOn g (Set.Icc σeq σ₀)) (hg0 : ∀ s ∈ Set.Icc σeq σ₀, 0 ≤ g s)
+  (hk : k₁ ≤ k₂) (hg0 : ∀ s ∈ Set.Icc σeq σ₀, 0 ≤ g s)
   (h₁ : Part1.IsDwell E (fun x => Z) (fun s => k₁ * φ s) σ₀ T σ₁)
-  (h₂ : Part1.IsDwell E (fun x => Z) (fun s => k₂ * φ s) σ₀ T σ₂) :
+  (h₂ : Part1.IsDwell E (fun x => Z) (fun s => k₂ * φ s) σ₀ T σ₂)
+  (hg : IntervalIntegrable (fun t => g (σ₂ t)) MeasureTheory.volume 0 T) :
   k₁ * ∫ (t : ℝ) in 0..T, g (σ₁ t) ≤ k₂ * ∫ (t : ℝ) in 0..T, g (σ₂ t)
 ```
 
 ### F7: `dwellDamage_mono_creepRate_of_stressOnly` (proved)
 
 **F7 (rate-independent ductility, no primary load: faster creep never gives less
-damage).** If the ductility is a positive function of stress only that does not rise with
-stress (a lower shelf, for example), then scaling the creep law up cannot reduce the damage
-per dwell.
+damage).** If the ductility is a positive, continuous function of stress only (a constant shelf,
+for example), then scaling the creep law up cannot reduce the damage per dwell. The ductility may
+rise or fall with stress.
 
 Applied in `Part1.Example.faster_applies`.
 
 Rests on: `Part1.IsDwell`, `Part1.damageRate`, `Part1.dwellDamage`.
 
-Conditions: `0 < E`; `0 < Z`; `Monotone f`; `f 0 = 0`; `0 ≤ σ₀`; `0 ≤ T`; `0 < k₁`; `k₁ ≤ k₂`; `AntitoneOn e (Set.Icc 0 σ₀)`; `∀ s ∈ Set.Icc 0 σ₀, 0 < e s`; `Part1.IsDwell E (fun x => Z) (fun s => k₁ * f s) σ₀ T σ₁`; `Part1.IsDwell E (fun x => Z) (fun s => k₂ * f s) σ₀ T σ₂`.
+Conditions: `0 < E`; `0 < Z`; `Monotone f`; `f 0 = 0`; `0 ≤ σ₀`; `0 ≤ T`; `0 < k₁`; `k₁ ≤ k₂`; `ContinuousOn e (Set.Icc 0 σ₀)`; `∀ s ∈ Set.Icc 0 σ₀, 0 < e s`; `Part1.IsDwell E (fun x => Z) (fun s => k₁ * f s) σ₀ T σ₁`; `Part1.IsDwell E (fun x => Z) (fun s => k₂ * f s) σ₀ T σ₂`.
 
 ```lean
 Part1.dwellDamage_mono_creepRate_of_stressOnly {E Z σ₀ T k₁ k₂ : ℝ} {f e σ₁ σ₂ : ℝ → ℝ}
   (hE : 0 < E) (hZ : 0 < Z) (hf : Monotone f) (hf0 : f 0 = 0) (hσ₀ : 0 ≤ σ₀) (hT : 0 ≤ T)
-  (hk₁ : 0 < k₁) (hk : k₁ ≤ k₂) (he : AntitoneOn e (Set.Icc 0 σ₀))
+  (hk₁ : 0 < k₁) (hk : k₁ ≤ k₂) (he : ContinuousOn e (Set.Icc 0 σ₀))
   (hepos : ∀ s ∈ Set.Icc 0 σ₀, 0 < e s)
   (h₁ : Part1.IsDwell E (fun x => Z) (fun s => k₁ * f s) σ₀ T σ₁)
   (h₂ : Part1.IsDwell E (fun x => Z) (fun s => k₂ * f s) σ₀ T σ₂) :
@@ -508,12 +509,12 @@ Applied in `Part1.Example.floor_faster_applies`.
 
 Rests on: `Part1.IsDwell`, `Part1.IsFloorDwell`, `Part1.damageRate`, `Part1.dwellDamage`.
 
-Conditions: `0 < E`; `0 < Z`; `Monotone f`; `0 ≤ f σss`; `σss ≤ σ₀`; `0 ≤ T`; `0 < k₁`; `k₁ ≤ k₂`; `AntitoneOn e (Set.Icc σss σ₀)`; `∀ s ∈ Set.Icc σss σ₀, 0 < e s`; `Part1.IsFloorDwell E Z (fun s => k₁ * f s) σss σ₀ T σ₁`; `Part1.IsFloorDwell E Z (fun s => k₂ * f s) σss σ₀ T σ₂`.
+Conditions: `0 < E`; `0 < Z`; `Monotone f`; `0 ≤ f σss`; `σss ≤ σ₀`; `0 ≤ T`; `0 < k₁`; `k₁ ≤ k₂`; `ContinuousOn e (Set.Icc σss σ₀)`; `∀ s ∈ Set.Icc σss σ₀, 0 < e s`; `Part1.IsFloorDwell E Z (fun s => k₁ * f s) σss σ₀ T σ₁`; `Part1.IsFloorDwell E Z (fun s => k₂ * f s) σss σ₀ T σ₂`.
 
 ```lean
 Part1.floor_dwellDamage_mono_creepRate_of_stressOnly {E Z σss σ₀ T k₁ k₂ : ℝ} {f e σ₁ σ₂ : ℝ → ℝ}
   (hE : 0 < E) (hZ : 0 < Z) (hf : Monotone f) (hfss : 0 ≤ f σss) (hσ : σss ≤ σ₀) (hT : 0 ≤ T)
-  (hk₁ : 0 < k₁) (hk : k₁ ≤ k₂) (he : AntitoneOn e (Set.Icc σss σ₀))
+  (hk₁ : 0 < k₁) (hk : k₁ ≤ k₂) (he : ContinuousOn e (Set.Icc σss σ₀))
   (hepos : ∀ s ∈ Set.Icc σss σ₀, 0 < e s)
   (h₁ : Part1.IsFloorDwell E Z (fun s => k₁ * f s) σss σ₀ T σ₁)
   (h₂ : Part1.IsFloorDwell E Z (fun s => k₂ * f s) σss σ₀ T σ₂) :

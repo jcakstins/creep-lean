@@ -1113,14 +1113,15 @@ theorem nortonSmdeShelvedDamage_le {E A n Z σ₀ T C n₁ m₁ εL εU : ℝ}
 /-- **F6 (the creep clock, general form).** Take any creep law `k·φ(σ)` with `φ` monotone and
 `φ(σeq) = 0` (`φ = f` with `σeq = 0` for no primary load; `φ = f − f(σss)` with `σeq = σss`
 for primary load). Multiplying the creep rate by `k` makes the same stress history run `k`
-times faster. So for any non-negative, stress-monotone `g`, the quantity `k·∫₀ᵀ g(σ) dt`
-accumulated over the dwell can only increase with `k`. -/
+times faster. So for any non-negative `g` whose integral over the faster dwell exists, the quantity
+`k·∫₀ᵀ g(σ) dt` accumulated over the dwell can only increase with `k`. -/
 theorem scaled_law_integral_mono {E Z σeq σ₀ T k₁ k₂ : ℝ} {φ g σ₁ σ₂ : ℝ → ℝ}
     (hE : 0 < E) (hZ : 0 < Z) (hφ : Monotone φ) (hφeq : φ σeq = 0) (hσ₀ : σeq ≤ σ₀)
     (hT : 0 ≤ T) (hk₁ : 0 < k₁) (hk : k₁ ≤ k₂)
-    (hg : MonotoneOn g (Icc σeq σ₀)) (hg0 : ∀ s ∈ Icc σeq σ₀, 0 ≤ g s)
+    (hg0 : ∀ s ∈ Icc σeq σ₀, 0 ≤ g s)
     (h₁ : IsDwell E (fun _ => Z) (fun s => k₁ * φ s) σ₀ T σ₁)
-    (h₂ : IsDwell E (fun _ => Z) (fun s => k₂ * φ s) σ₀ T σ₂) :
+    (h₂ : IsDwell E (fun _ => Z) (fun s => k₂ * φ s) σ₀ T σ₂)
+    (hg : IntervalIntegrable (fun t => g (σ₂ t)) MeasureTheory.volume 0 T) :
     k₁ * ∫ t in (0 : ℝ)..T, g (σ₁ t) ≤ k₂ * ∫ t in (0 : ℝ)..T, g (σ₂ t) := by
   have hk₂ : 0 < k₂ := hk₁.trans_le hk
   set c := k₁ / k₂ with hc
@@ -1131,8 +1132,8 @@ theorem scaled_law_integral_mono {E Z σeq σ₀ T k₁ k₂ : ℝ} {φ g σ₁ 
     mul_le_mul_of_nonneg_left (hφ hab) hk₁.le
   have hφ₂ : Monotone fun s => k₂ * φ s := fun _ _ hab =>
     mul_le_mul_of_nonneg_left (hφ hab) hk₂.le
-  obtain ⟨hb₂, ha₂⟩ := dwell_bounds_of_eq (f := fun s => k₂ * φ s) (σeq := σeq) hE
-    (fun _ _ => hZ) hφ₂ (by simp [hφeq]) hσ₀ h₂
+  have hb₂ := (dwell_bounds_of_eq (f := fun s => k₂ * φ s) (σeq := σeq) hE
+    (fun _ _ => hZ) hφ₂ (by simp [hφeq]) hσ₀ h₂).1
   have hmaps : ∀ t ∈ Icc 0 T, c * t ∈ Icc 0 T := fun t ht =>
     ⟨mul_nonneg hc0.le ht.1, (mul_le_of_le_one_left ht.1 hc1).trans ht.2⟩
   -- the history of dwell 2, read on a clock slowed by c = k₁/k₂, solves the equation of dwell 1
@@ -1157,7 +1158,9 @@ theorem scaled_law_integral_mono {E Z σeq σ₀ T k₁ k₂ : ℝ} {φ g σ₁ 
     dwell_unique hE (fun _ _ => hZ) hφ₁ h₁ hτ
   have hint : ∀ a b, 0 ≤ a → a ≤ b → b ≤ T →
       IntervalIntegrable (fun t => g (σ₂ t)) MeasureTheory.volume a b :=
-    fun a b ha hab hb => intervalIntegrable_comp_of_antitoneOn hg ha₂ hb₂ ha hab hb
+    fun a b ha hab hb => hg.mono_set (by
+      rw [uIcc_of_le hab, uIcc_of_le hT]
+      exact Icc_subset_Icc ha hb)
   have h1 : ∫ t in (0 : ℝ)..T, g (σ₁ t) = ∫ t in (0 : ℝ)..T, g (σ₂ (c * t)) := by
     apply intervalIntegral.integral_congr
     intro t ht
@@ -1191,24 +1194,39 @@ theorem dwellDamage_stressOnly_scaled (k T : ℝ) (f e σ : ℝ → ℝ) :
   simp only [mul_div_assoc]
   exact intervalIntegral.integral_const_mul k _
 
+/-- Along a dwell that stays between `σeq` and `σ₀`, the damage rate for a stress-only ductility
+that is positive and continuous can be integrated. -/
+theorem stressOnly_rate_intervalIntegrable {σeq σ₀ T : ℝ} {f e σ : ℝ → ℝ} (hT : 0 ≤ T)
+    (hf : Monotone f) (he : ContinuousOn e (Icc σeq σ₀)) (hepos : ∀ s ∈ Icc σeq σ₀, 0 < e s)
+    (hcont : ContinuousOn σ (Icc 0 T)) (hanti : AntitoneOn σ (Icc 0 T))
+    (hb : ∀ t ∈ Icc 0 T, σ t ∈ Icc σeq σ₀) :
+    IntervalIntegrable (fun t => f (σ t) / e (σ t)) MeasureTheory.volume 0 T := by
+  have hrate : IntervalIntegrable (fun t => f (σ t)) MeasureTheory.volume 0 T :=
+    intervalIntegrable_comp_of_antitoneOn (hf.monotoneOn _) hanti hb le_rfl hT le_rfl
+  have hinv : ContinuousOn (fun t => (e (σ t))⁻¹) (uIcc 0 T) := by
+    rw [uIcc_of_le hT]
+    exact (he.comp hcont hb).inv₀ fun t ht => (hepos _ (hb t ht)).ne'
+  simpa [div_eq_mul_inv] using hrate.mul_continuousOn hinv
+
 /-- **F7 (rate-independent ductility, no primary load: faster creep never gives less
-damage).** If the ductility is a positive function of stress only that does not rise with
-stress (a lower shelf, for example), then scaling the creep law up cannot reduce the damage
-per dwell. -/
+damage).** If the ductility is a positive, continuous function of stress only (a constant shelf,
+for example), then scaling the creep law up cannot reduce the damage per dwell. The ductility may
+rise or fall with stress. -/
 theorem dwellDamage_mono_creepRate_of_stressOnly {E Z σ₀ T k₁ k₂ : ℝ} {f e σ₁ σ₂ : ℝ → ℝ}
     (hE : 0 < E) (hZ : 0 < Z) (hf : Monotone f) (hf0 : f 0 = 0) (hσ₀ : 0 ≤ σ₀) (hT : 0 ≤ T)
     (hk₁ : 0 < k₁) (hk : k₁ ≤ k₂)
-    (he : AntitoneOn e (Icc 0 σ₀)) (hepos : ∀ s ∈ Icc 0 σ₀, 0 < e s)
+    (he : ContinuousOn e (Icc 0 σ₀)) (hepos : ∀ s ∈ Icc 0 σ₀, 0 < e s)
     (h₁ : IsDwell E (fun _ => Z) (fun s => k₁ * f s) σ₀ T σ₁)
     (h₂ : IsDwell E (fun _ => Z) (fun s => k₂ * f s) σ₀ T σ₂) :
     dwellDamage (fun _ s => e s) (fun s => k₁ * f s) σ₁ T
       ≤ dwellDamage (fun _ s => e s) (fun s => k₂ * f s) σ₂ T := by
   have hfnn : ∀ s ∈ Icc 0 σ₀, 0 ≤ f s := fun s hs => hf0 ▸ hf hs.1
-  have hgm : MonotoneOn (fun s => f s / e s) (Icc 0 σ₀) :=
-    damageRate_stressOnly_monotoneOn (hf.monotoneOn _) hfnn he hepos
+  obtain ⟨hb, ha⟩ := dwell_bounds_of_eq (f := fun s => k₂ * f s) (σeq := 0) hE (fun _ _ => hZ)
+    (fun _ _ hab => mul_le_mul_of_nonneg_left (hf hab) (hk₁.trans_le hk).le) (by simp [hf0]) hσ₀ h₂
   rw [dwellDamage_stressOnly_scaled, dwellDamage_stressOnly_scaled]
   exact scaled_law_integral_mono (φ := f) (g := fun s => f s / e s) hE hZ hf hf0 hσ₀ hT hk₁ hk
-    hgm (fun s hs => div_nonneg (hfnn s hs) (hepos s hs).le) h₁ h₂
+    (fun s hs => div_nonneg (hfnn s hs) (hepos s hs).le) h₁ h₂
+    (stressOnly_rate_intervalIntegrable hT hf he hepos h₂.cont ha hb)
 
 /-- **F8 (rate-independent ductility, with primary load).** As `F7` for the relaxation
 equation with primary load. The damage rate uses the full creep rate `k·f(σ)`. -/
@@ -1216,14 +1234,12 @@ theorem floor_dwellDamage_mono_creepRate_of_stressOnly {E Z σss σ₀ T k₁ k�
     {f e σ₁ σ₂ : ℝ → ℝ}
     (hE : 0 < E) (hZ : 0 < Z) (hf : Monotone f) (hfss : 0 ≤ f σss) (hσ : σss ≤ σ₀) (hT : 0 ≤ T)
     (hk₁ : 0 < k₁) (hk : k₁ ≤ k₂)
-    (he : AntitoneOn e (Icc σss σ₀)) (hepos : ∀ s ∈ Icc σss σ₀, 0 < e s)
+    (he : ContinuousOn e (Icc σss σ₀)) (hepos : ∀ s ∈ Icc σss σ₀, 0 < e s)
     (h₁ : IsFloorDwell E Z (fun s => k₁ * f s) σss σ₀ T σ₁)
     (h₂ : IsFloorDwell E Z (fun s => k₂ * f s) σss σ₀ T σ₂) :
     dwellDamage (fun _ s => e s) (fun s => k₁ * f s) σ₁ T
       ≤ dwellDamage (fun _ s => e s) (fun s => k₂ * f s) σ₂ T := by
   have hfnn : ∀ s ∈ Icc σss σ₀, 0 ≤ f s := fun s hs => hfss.trans (hf hs.1)
-  have hgm : MonotoneOn (fun s => f s / e s) (Icc σss σ₀) :=
-    damageRate_stressOnly_monotoneOn (hf.monotoneOn _) hfnn he hepos
   -- the relaxation law `k·f(σ) − k·f(σss)` is `k·(f(σ) − f(σss))`
   have conv : ∀ {k : ℝ} {σ : ℝ → ℝ}, IsFloorDwell E Z (fun s => k * f s) σss σ₀ T σ →
       IsDwell E (fun _ => Z) (fun s => k * (f s - f σss)) σ₀ T σ := by
@@ -1232,9 +1248,14 @@ theorem floor_dwellDamage_mono_creepRate_of_stressOnly {E Z σss σ₀ T k₁ k�
     have hval : -(E / Z) * (k * f (σ t) - k * f σss) = -(E / Z) * (k * (f (σ t) - f σss)) := by
       ring
     exact (h.deriv t ht).congr_deriv hval
+  obtain ⟨hb, ha⟩ := dwell_bounds_of_eq (f := fun s => k₂ * (f s - f σss)) (σeq := σss) hE
+    (fun _ _ => hZ)
+    (fun _ _ hab => mul_le_mul_of_nonneg_left (excess_monotone hf σss hab) (hk₁.trans_le hk).le)
+    (by simp) hσ (conv h₂)
   rw [dwellDamage_stressOnly_scaled, dwellDamage_stressOnly_scaled]
   exact scaled_law_integral_mono (φ := fun s => f s - f σss) (g := fun s => f s / e s) hE hZ
-    (excess_monotone hf σss) (sub_self _) hσ hT hk₁ hk hgm
+    (excess_monotone hf σss) (sub_self _) hσ hT hk₁ hk
     (fun s hs => div_nonneg (hfnn s hs) (hepos s hs).le) (conv h₁) (conv h₂)
+    (stressOnly_rate_intervalIntegrable hT hf he hepos h₂.cont ha hb)
 
 end Part1

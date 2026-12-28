@@ -255,3 +255,75 @@ why = "The symbol already stands for the maximum of the master curve."
 verdict = "repaired"
 severity = "minor"
 now = "Put $eta = E\\/Z$ and define the time variable"
+
+[[fault]]
+found = "2026-12-28 by referee 1a, second reading"
+was = "a ductility that is a positive function of stress only and does not increase with it, the damage does not decrease with a factor on the creep rate"
+why = "The condition on the slope is not needed: the proof holds for any positive and continuous ductility that depends on stress only. The statement was weaker than it can be."
+verdict = "repaired"
+severity = "minor"
+now = "a ductility that is a positive and continuous function of stress only"
+
+[[fault]]
+found = "2026-12-28 by referee 1a, second reading"
+was = "Norton creep, $f = A sigma^n$ with $n > 1$, and no primary load, the dwell is"
+why = "A > 0 was not said, and some results state another range of n."
+verdict = "repaired"
+severity = "minor"
+now = "Norton creep denotes $f = A sigma^n$ with $A > 0$ and $n > 1$, unless a result states another range of $n$."
+
+[[fault]]
+found = "2026-12-28 by referee 1a, second reading"
+was = "Both follow directly from @eq:e1 and the ordering of two dwells (Appendix A)."
+why = "The result with a primary load does not follow from @eq:e1, which holds without one."
+verdict = "repaired"
+severity = "minor"
+now = "Both follow directly from the ordering of two dwells (Appendix A)."
+
+[[fault]]
+found = "2026-12-28 by referee 1a, second reading"
+was = "Most of the measured relaxation is due to primary creep: with the Norton branch alone the predicted stress is 8 to 45 MPa too high in the tests at fixed strain."
+why = "The Norton branch alone predicts more than half of the measured stress drop in most of the tests at 550 °C."
+verdict = "repaired"
+severity = "substantial"
+now = "the Norton branch alone predicts 0.1 to 3 % of the measured stress drop in the five tests at 475 and 500 °C and 14 to 93 % in the 13 tests at 550 °C"
+
+[[fault]]
+found = "2026-12-28 by referee 1a, second reading"
+was = "If the ductility is on a constant shelf throughout the dwell"
+why = "The laws of the band can lie on different shelves. The shelf has to be the same one for every law of the band."
+verdict = "repaired"
+severity = "substantial"
+now = "If the ductility depends on stress only, or is on the same constant shelf throughout the dwell for every creep law of the band"
+
+[[fault]]
+found = "2026-12-28 by referee 1a, second reading"
+was = "the highest creep rate of a band is conservative only if it leaves the stress at the end of the dwell at or above $x^* sigma_0$"
+why = "The rule is proved for a band in which only the creep coefficient varies."
+verdict = "repaired"
+severity = "minor"
+now = "and if only the creep coefficient scatters, the highest creep rate of a band is conservative only if"
+
+[[fault]]
+found = "2026-12-28 by referee 1a, second reading"
+was = "The effect is small for the base curve because only 5 to 53 % of the damage accumulates on the rate-dependent part of the ductility curve."
+why = "53 % is not a small share, and the reason was not shown."
+verdict = "repaired"
+severity = "minor"
+now = "The damage on the shelves does not contribute to the last term of @eq:sens"
+
+[[fault]]
+found = "2026-12-28 by referee 1a, second reading"
+was = "| Dwell length | 500, 1500 and 10 000 h |"
+why = "The study of the follow-up factor also has dwells of 30 000 to 300 000 h and primary stresses of 100 and 150 MPa."
+verdict = "repaired"
+severity = "minor"
+now = "in the study of the follow-up factor (@sec:z) also 30 000 to 300 000"
+
+[[fault]]
+found = "2026-12-28 by referee 1a, second reading"
+was = "It did not check the assumptions, which are listed under Limitations."
+why = "Limitations does not list every assumption. The conditions of a result stand in the result."
+verdict = "repaired"
+severity = "minor"
+now = "It did not check the assumptions. The principal ones are listed under Limitations."

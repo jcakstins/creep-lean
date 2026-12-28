@@ -396,7 +396,7 @@ what = "The damage over the follow-up factor falls as the factor grows"
 lean = ["dwellDamage_div_Z_antitone", "dwellDamage_eq_stress_integral"]
 
 [[equation]]
-id = "D^+ p = r p (m/e + E/Z n/sigma)"
+id = "D^+ v = r v (m/e + E/Z n/sigma)"
 what = "The reciprocals of the primary and of the secondary creep rate along a dwell"
 lean = ["sh_twoStage_rate_mono_Z", "slowness"]
 algebra = ["bands_and_records.py: d(e^m s^(-n) / A)/dt = r p (m/e + (E/Z) n/s)"]
@@ -460,6 +460,13 @@ what = "The diffusion-controlled regime of Hales is case (iii) as a rupture time
 lean = ["inverse_stress_rupture_exponents"]
 algebra = ["bands_and_records.py: {label}: damage rate = stress / R and q = 2 - n"]
 given = "known: the regime is that of [@hales1994, Eqs 4 to 10]"
+
+[[claim]]
+what = "With a primary load the rule for the conservative creep law in the transition region does not apply: the forward creep comes on top, and a computed case has the opposite order"
+lean = ["floor_creepStrain_eq"]
+test = [
+    "test_dwell.py: test_with_a_primary_load_the_rule_for_the_transition_region_selects_the_wrong_law",
+]
 
 [[claim]]
 what = "How much the choice of the creep law matters in the band of creep rates"

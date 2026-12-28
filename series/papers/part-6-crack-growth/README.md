@@ -172,10 +172,10 @@ corresponding fraction of the logarithm of the depth.
 
 <!-- claim: wall -->
 In a homogeneous wall that is restrained against rotation and carries a uniform load stress without residual
-stress, a crack does not fracture before the ligament yields if the wall is no thicker than a limit $T^\ast$
-that is proportional to the toughness $J$. This holds at every load and for cracks up to the greatest relative
-depth for which the limit is evaluated, here 0.8 of the wall thickness. Of the toughness only a lower bound is
-then required, to establish $T^\ast$.
+or thermal stress, a crack does not fracture before the ligament yields if the wall is no thicker than a limit
+$T^\ast$ that is proportional to the toughness $J$. This holds at every load and for cracks up to the greatest
+relative depth for which the limit is evaluated, here 0.8 of the wall thickness. Of the toughness only a lower
+bound is then required, to establish $T^\ast$.
 <!-- end of claim -->
 
 The limit is
@@ -188,12 +188,12 @@ Here $f(1)$ is the assessment curve at collapse, $K_\mathrm{mat}$ the toughness,
 and $m$ a number determined by the geometry.
 
 <!-- claim: wall-size -->
-For a tube of Type 316H steel at 550 °C with a homogeneous wall without residual stress, an inner radius of
-ten times the wall thickness, cracks up to 0.8 of the wall thickness, the standard assessment curve and half
-of the lowest toughness found for crept Type 316H steel, the limit $T^\ast$ is 28 mm for a crack ten times as
-long as deep and 5.6 mm for an axial crack along the whole tube. If the proof stress has increased by half
-through hardening, the two limits are 14 and 2.8 mm. The toughness was measured at room temperature, and the
-limit load of the axial crack is taken as that of a wall that is restrained against rotation.
+For a tube of Type 316H steel at 550 °C with a homogeneous wall without residual or thermal stress, an inner
+radius of ten times the wall thickness, cracks up to 0.8 of the wall thickness, the standard assessment curve
+and half of the lowest toughness found for crept Type 316H steel, the limit $T^\ast$ is 28 mm for a crack ten
+times as long as deep and 5.6 mm for an axial crack along the whole tube. If the proof stress has increased by
+half through hardening, the two limits are 14 and 2.8 mm. The toughness was measured at room temperature, and
+the limit load of the axial crack is taken as that of a wall that is restrained against rotation.
 <!-- end of claim -->
 
 | Crack | Limit $T^\ast$ | Limit $T^\ast$ with the proof stress increased by half |
@@ -222,9 +222,10 @@ Once a crack has penetrated a layer of higher strength, the layer no longer cont
 a fracture assessment with bulk properties is conservative if $K$ is evaluated with the depth
 $a_e = (a + \delta)^2 / a$ and with the geometry factor of the actual depth $a$. For a sharp layer of the
 depth $t_L$ that carries $M$ times the stress of the bulk, $\delta = V (M - 1) t_L$, where $V$ is the factor
-for plasticity. The conditions are that the bulk stress is tensile, that the additional stress of the layer
-does not increase with depth, that the weight function of the crack does not decrease from the mouth to the
-tip, and that the proof stress is nowhere in the ligament below that of the bulk.
+for plasticity. The conditions are that the bulk stress is tensile and uniform over the depth of the crack,
+that the additional stress of the layer does not increase with depth, that the weight function of the crack
+does not decrease from the mouth to the tip, and that the proof stress is nowhere in the ligament below that
+of the bulk.
 <!-- end of claim -->
 
 <!-- claim: layer-toughness -->

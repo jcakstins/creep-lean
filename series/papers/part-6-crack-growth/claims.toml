@@ -107,7 +107,7 @@ words = ["homogeneous wall"]
 lean = []
 
 [conditions."no residual stress"]
-words = ["without residual stress"]
+words = ["without residual or thermal stress"]
 lean = []
 
 [conditions."standard assessment curve"]
@@ -127,7 +127,7 @@ words = ["layer of higher strength"]
 lean = ["∀ x ∈ Set.Icc 0 a, 0 ≤ s x"]
 
 [conditions."tensile stress"]
-words = ["the bulk stress is tensile", "under a tensile stress", "a steady tensile stress"]
+words = ["the bulk stress is tensile", "under a uniform tensile stress", "a steady tensile stress"]
 lean = ["0 < σ"]
 
 [conditions."additional stress that does not increase with depth"]
@@ -282,9 +282,9 @@ depth slows creep crack growth and does not arrest it while the growth rate per 
 a positive value. In a dwell without a primary load, in which the stress relaxes with a constant follow-up
 factor and does not become compressive, the growth load, without the transient at the crack tip, has an upper
 bound for $0 < q <= 1$ that is independent of the creep law. In a homogeneous wall that is restrained against
-rotation, carries a uniform load stress without residual stress and is no thicker than a limit set by
+rotation, carries a uniform load stress without residual or thermal stress and is no thicker than a limit set by
 toughness, proof stress and geometry factor, a crack up to 0.8 of the wall thickness does not fracture before
-the ligament yields. Once a crack has penetrated a layer of higher strength under a tensile stress, a fracture
+the ligament yields. Once a crack has penetrated a layer of higher strength under a uniform tensile stress, a fracture
 assessment with bulk properties, a defined greater depth and the geometry factor of the actual depth is
 conservative, if the additional stress of the layer does not increase with depth and the weight function of the
 crack does not decrease from the mouth to the tip.'''
@@ -397,7 +397,7 @@ advice = true
 rests = ["F10"]
 also = ["restrained against rotation", "homogeneous wall", "no residual stress"]
 text = '''In a homogeneous wall that is restrained against rotation and carries a uniform load stress without
-residual stress, a crack does not fracture before the ligament yields if the wall is no thicker than a limit
+residual or thermal stress, a crack does not fracture before the ligament yields if the wall is no thicker than a limit
 $T^*$ that is proportional to the toughness $J$. This holds at every load and for cracks up to the
 greatest relative depth for which the limit is evaluated, here 0.8 of the wall thickness. Of the toughness only a lower bound is then required, to establish
 $T^*$.'''
@@ -408,7 +408,7 @@ advice = true
 rests = ["F11"]
 source = "for the axial crack computed, `fracture` in `paper/results.json`"
 also = ["homogeneous wall", "no residual stress", "depths considered"]
-text = '''For a tube of Type 316H steel at 550 °C with a homogeneous wall without residual stress, an inner
+text = '''For a tube of Type 316H steel at 550 °C with a homogeneous wall without residual or thermal stress, an inner
 radius of ten times the wall thickness, cracks up to 0.8 of the wall thickness, the standard assessment curve
 and half of the lowest toughness found for crept Type 316H steel, the limit $T^*$ is {wall} mm for a crack ten
 times as long as deep and {along} mm for an axial crack along the whole tube. If the proof stress has
@@ -428,7 +428,7 @@ text = '''Once a crack has penetrated a layer of higher strength, the layer no l
 load, and a fracture assessment with bulk properties is conservative if $K$ is evaluated with the depth
 $a_e = (a + delta)^2 \/ a$ and with the geometry factor of the actual depth $a$. For a sharp layer of the depth
 $t_L$ that carries $M$ times the stress of the bulk, $delta = V (M - 1) t_L$, where $V$ is the factor for
-plasticity. The conditions are that the bulk stress is tensile, that the additional stress of the layer does
+plasticity. The conditions are that the bulk stress is tensile and uniform over the depth of the crack, that the additional stress of the layer does
 not increase with depth, that the weight function of the crack does not decrease from the mouth to the tip,
 and that the proof stress is nowhere in the ligament below that of the bulk.'''
 

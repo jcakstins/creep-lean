@@ -65,11 +65,12 @@ lean = ["0 ≤ n * (1 - n₁) + m₁"]
 words = ["only the creep coefficient scatters", "only this coefficient scatters", "scaling of one creep law"]
 lean = ["… (fun s => k₁ * f s) …", "… (fun s => k₂ * f s) …"]
 
+[conditions."ductility of stress only"]
+words = ["ductility that depends on stress only", "ductility depends on stress only"]
+lean = ["ContinuousOn e …"]
+
 [conditions."ductility of stress only that does not increase with it"]
-words = [
-  "ductility that depends on stress only and does not increase with it",
-  "ductility depends on stress only and does not increase with it",
-]
+words = ["ductility depends on stress only and does not increase with it"]
 lean = ["AntitoneOn e …", "MonotoneOn g …"]
 
 [conditions."damage rate of stress only that does not decrease with it"]
@@ -84,15 +85,15 @@ lean = [
 ]
 
 [conditions."primary and secondary creep with strain hardening"]
-words = ["primary and secondary creep with strain hardening"]
+words = ["with $e$ the creep strain and $m >= 0$"]
 lean = ["Part1.twoStageRate", "0 ≤ m", "Part1.FloorLaw", "Part1.FloorLaw F σss ε₀"]
 
 [conditions."secondary exponent between 1 and the primary one"]
-words = ["the secondary stress exponent is at least 1 and does not exceed the primary one"]
+words = ["$1 <= k <= n$"]
 lean = ["0 < k", "1 ≤ k", "k ≤ n"]
 
 [conditions."held part of the mean stress"]
-words = ["part of the mean stress is held constant"]
+words = ["part of the mean stress is held constant", "a tensile part of the mean stress is held constant"]
 lean = ["Part1.nortonConstrainedDamage", "0 < c", "0 ≤ c"]
 
 [conditions."exponential multiaxial factor"]
@@ -162,11 +163,11 @@ text = '''For Norton creep with elastic follow-up and no primary load, and ducti
 power-law ductility without shelves, it is proved in Lean 4 that the damage of a dwell equals a
 reference damage times a master curve of the relaxation ratio. If the ductility increases with strain
 rate less than in proportion and does not increase with stress, the curve has one maximum ({peak} for
-the published Type 316H exponents $n = 8.2$, $n_1 = 0.28$ and $m_1 = 0$), and the damage does not exceed this multiple of the reference damage for any
-creep coefficient. If only this coefficient scatters, its upper bound is conservative for a ductility
-that depends on stress only and does not increase with it, its lower bound for a damage rate that
-depends on stress only and does not decrease with it, and neither always for the rate-dependent
-ductility.'''
+the exponents $n = 8.2$, $n_1 = 0.28$ and $m_1 = 0$, taken from public Type 316H data), and the damage
+does not exceed this multiple of the reference damage for any creep coefficient. If only this
+coefficient scatters, its upper bound is conservative for a ductility that depends on stress only, its
+lower bound for a damage rate that depends on stress only and does not decrease with it, and neither
+always for the rate-dependent ductility.'''
 numbers.peak = "master_curve.peak:2"
 without."no strain hardening" = "the abstract is about Norton creep, which has none"
 
@@ -191,7 +192,7 @@ key = "conservative-law"
 rests = ["F7", "F15", "F16a"]
 text = '''For creep without strain hardening and without a primary load, and if only the creep coefficient
 scatters, the creep law that is conservative depends on the ductility model. For a ductility that
-depends on stress only and does not increase with it, the highest creep rate is conservative. For a
+depends on stress only, the highest creep rate is conservative. For a
 damage rate that depends on stress only and does not decrease with it, as in a time-fraction rule, the
 lowest creep rate is conservative. For Norton creep and a power-law ductility without shelves, with
 $0 < n_1 < 1$ and $m_1 >= 0$, neither is conservative in every case.'''
@@ -208,10 +209,9 @@ without."no shelves" = "'these cases' are those of the claim before it, which na
 key = "law-on-a-shelf"
 advice = true
 rests = ["F7", "F8"]
-text = '''If the ductility is on a constant shelf throughout the dwell, or if the ductility depends on
-stress only and does not increase with it, the highest creep rate is the conservative one in a band
-that is obtained by scaling of one creep law without strain hardening, with or without a primary
-load.'''
+text = '''If the ductility depends on stress only, or is on the same constant shelf throughout the dwell
+for every creep law of the band, the highest creep rate is the conservative one in a band that is
+obtained by scaling of one creep law without strain hardening, with or without a primary load.'''
 without."no primary load" = "F8 is the same result with a primary load"
 
 [[claim]]
@@ -219,7 +219,8 @@ key = "law-in-transition"
 advice = true
 rests = ["F5", "F15"]
 text = '''For Norton creep without a primary load and a power-law ductility without shelves, with
-$0 < n_1 < 1$ and $m_1 >= 0$, the highest creep rate of a band is conservative only if it leaves the
+$0 < n_1 < 1$ and $m_1 >= 0$, and if only the creep coefficient scatters, the highest creep rate of a
+band is conservative only if it leaves the
 stress at the end of the dwell at or above $x^* sigma_0$. Otherwise the conservative law is the one that
 relaxes the stress to $x^* sigma_0$, or, if every law of the band relaxes the stress further, the one
 with the lowest creep rate. With a primary load this rule does not apply.'''
@@ -228,7 +229,7 @@ with the lowest creep rate. With a primary load this rule does not apply.'''
 key = "mean-stress"
 advice = true
 rests = ["H2", "H3"]
-text = '''If part of the mean stress is held constant during a dwell of Norton creep without a primary
+text = '''If a tensile part of the mean stress is held constant during a dwell of Norton creep without a primary
 load, and the power-law ductility, without shelves, has a multiaxial factor that is exponential in the
 ratio of mean to equivalent stress, the damage has no bound with respect to the creep coefficient for
 $n_1 <= 1$. For $n_1 < 1$ the highest creep rate is conservative at and above a specified value of the
@@ -254,10 +255,11 @@ increases at most in proportion to the follow-up factor.'''
 key = "strain-hardening"
 advice = true
 rests = ["G11a", "G12a", "G12b"]
-text = '''For primary and secondary creep with strain hardening and no primary load, a larger follow-up
-factor is conservative if the secondary stress exponent is at least 1 and does not exceed the primary
-one, and the power-law ductility has constant shelves, $n_1 <= 1$ and $m_1 >= 0$. With a primary load it
-is conservative if the ductility depends on stress only and does not increase with it.'''
+text = '''For creep at the larger of a primary rate $A sigma^n \/ e^m$, with $e$ the creep strain and
+$m >= 0$, and a secondary rate $B sigma^k$, and no primary load, a larger follow-up factor is
+conservative if $1 <= k <= n$ and the power-law ductility has constant shelves, $n_1 <= 1$ and
+$m_1 >= 0$. With a primary load it is conservative if the ductility depends on stress only and does not
+increase with it.'''
 
 [[claim]]
 key = "counterexample"

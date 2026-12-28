@@ -90,7 +90,7 @@ Source: computed with finite elements, `cracks.single` in `paper/results.json`.
 
 ### `wall`
 
-> In a homogeneous wall that is restrained against rotation and carries a uniform load stress without residual stress, a crack does not fracture before the ligament yields if the wall is no thicker than a limit $T^*$ that is proportional to the toughness $J$. This holds at every load and for cracks up to the greatest relative depth for which the limit is evaluated, here 0.8 of the wall thickness. Of the toughness only a lower bound is then required, to establish $T^*$.
+> In a homogeneous wall that is restrained against rotation and carries a uniform load stress without residual or thermal stress, a crack does not fracture before the ligament yields if the wall is no thicker than a limit $T^*$ that is proportional to the toughness $J$. This holds at every load and for cracks up to the greatest relative depth for which the limit is evaluated, here 0.8 of the wall thickness. Of the toughness only a lower bound is then required, to establish $T^*$.
 
 Lean: F10.
 
@@ -98,26 +98,26 @@ Lean: F10.
 |---|---|---|
 | restrained against rotation | "restrained against rotation" | None |
 | homogeneous wall | "homogeneous wall" | None |
-| no residual stress | "without residual stress" | None |
+| no residual stress | "without residual or thermal stress" | None |
 | depths considered | "here 0.8 of the wall thickness" | `∀ x ∈ S, 0 ≤ x ∧ x < 1`, `IsGreatest ((fun x => Y x * ((1 - x) * √x)) '' S) m` |
 
 ### `wall-size`
 
-> For a tube of Type 316H steel at 550 °C with a homogeneous wall without residual stress, an inner radius of ten times the wall thickness, cracks up to 0.8 of the wall thickness, the standard assessment curve and half of the lowest toughness found for crept Type 316H steel, the limit $T^*$ is 28 mm for a crack ten times as long as deep and 5.6 mm for an axial crack along the whole tube. If the proof stress has increased by half through hardening, the two limits are 14 and 2.8 mm. The toughness was measured at room temperature, and the limit load of the axial crack is taken as that of a wall that is restrained against rotation.
+> For a tube of Type 316H steel at 550 °C with a homogeneous wall without residual or thermal stress, an inner radius of ten times the wall thickness, cracks up to 0.8 of the wall thickness, the standard assessment curve and half of the lowest toughness found for crept Type 316H steel, the limit $T^*$ is 28 mm for a crack ten times as long as deep and 5.6 mm for an axial crack along the whole tube. If the proof stress has increased by half through hardening, the two limits are 14 and 2.8 mm. The toughness was measured at room temperature, and the limit load of the axial crack is taken as that of a wall that is restrained against rotation.
 
 Lean: F11. Source: for the axial crack computed, `fracture` in `paper/results.json`.
 
 | Condition | Its words in the claim | In Lean |
 |---|---|---|
 | homogeneous wall | "homogeneous wall" | None |
-| no residual stress | "without residual stress" | None |
+| no residual stress | "without residual or thermal stress" | None |
 | depths considered | "up to 0.8 of the wall thickness" | None |
 | tabulated crack | "a crack ten times as long as deep" | `Part6.tubeFactor` |
 | standard assessment curve | "standard assessment curve" | `Part6.optionCurve` |
 
 ### `bulk-assessment`
 
-> Once a crack has penetrated a layer of higher strength, the layer no longer contributes to the limit load, and a fracture assessment with bulk properties is conservative if $K$ is evaluated with the depth $a_e = (a + delta)^2 \/ a$ and with the geometry factor of the actual depth $a$. For a sharp layer of the depth $t_L$ that carries $M$ times the stress of the bulk, $delta = V (M - 1) t_L$, where $V$ is the factor for plasticity. The conditions are that the bulk stress is tensile, that the additional stress of the layer does not increase with depth, that the weight function of the crack does not decrease from the mouth to the tip, and that the proof stress is nowhere in the ligament below that of the bulk.
+> Once a crack has penetrated a layer of higher strength, the layer no longer contributes to the limit load, and a fracture assessment with bulk properties is conservative if $K$ is evaluated with the depth $a_e = (a + delta)^2 \/ a$ and with the geometry factor of the actual depth $a$. For a sharp layer of the depth $t_L$ that carries $M$ times the stress of the bulk, $delta = V (M - 1) t_L$, where $V$ is the factor for plasticity. The conditions are that the bulk stress is tensile and uniform over the depth of the crack, that the additional stress of the layer does not increase with depth, that the weight function of the crack does not decrease from the mouth to the tip, and that the proof stress is nowhere in the ligament below that of the bulk.
 
 Lean: F2a, F3, F4, F12.
 
@@ -171,7 +171,7 @@ Lean: L5. Source: for the conditions of the tests computed, `layer.used_ductilit
 
 ### `abstract`
 
-> For this growth law it is proved in Lean 4 that, if the ductility and the driving length depend on depth only, the depth reached from a given initial depth depends on the load history through a single scalar, the growth load. A ductility taken as a function of depth that is at no time above the actual ductility at the tip gives, under the same load history, a depth that is at no time below the actual one. A higher ductility at depth slows creep crack growth and does not arrest it while the growth rate per unit of growth load stays above a positive value. In a dwell without a primary load, in which the stress relaxes with a constant follow-up factor and does not become compressive, the growth load, without the transient at the crack tip, has an upper bound for $0 < q <= 1$ that is independent of the creep law. In a homogeneous wall that is restrained against rotation, carries a uniform load stress without residual stress and is no thicker than a limit set by toughness, proof stress and geometry factor, a crack up to 0.8 of the wall thickness does not fracture before the ligament yields. Once a crack has penetrated a layer of higher strength under a tensile stress, a fracture assessment with bulk properties, a defined greater depth and the geometry factor of the actual depth is conservative, if the additional stress of the layer does not increase with depth and the weight function of the crack does not decrease from the mouth to the tip.
+> For this growth law it is proved in Lean 4 that, if the ductility and the driving length depend on depth only, the depth reached from a given initial depth depends on the load history through a single scalar, the growth load. A ductility taken as a function of depth that is at no time above the actual ductility at the tip gives, under the same load history, a depth that is at no time below the actual one. A higher ductility at depth slows creep crack growth and does not arrest it while the growth rate per unit of growth load stays above a positive value. In a dwell without a primary load, in which the stress relaxes with a constant follow-up factor and does not become compressive, the growth load, without the transient at the crack tip, has an upper bound for $0 < q <= 1$ that is independent of the creep law. In a homogeneous wall that is restrained against rotation, carries a uniform load stress without residual or thermal stress and is no thicker than a limit set by toughness, proof stress and geometry factor, a crack up to 0.8 of the wall thickness does not fracture before the ligament yields. Once a crack has penetrated a layer of higher strength under a uniform tensile stress, a fracture assessment with bulk properties, a defined greater depth and the geometry factor of the actual depth is conservative, if the additional stress of the layer does not increase with depth and the weight function of the crack does not decrease from the mouth to the tip.
 
 Lean: G1, G2, G2a, G6, G10, W3, F4, F10, F12.
 
@@ -180,7 +180,7 @@ Lean: G1, G2, G2a, G6, G10, W3, F4, F10, F12.
 | transient at the crack tip | "without the transient at the crack tip" | None |
 | restrained against rotation | "restrained against rotation" | None |
 | homogeneous wall | "homogeneous wall" | None |
-| no residual stress | "without residual stress" | None |
+| no residual stress | "without residual or thermal stress" | None |
 | ductility and driving length of depth only | "depend on depth only" | `Part6.IsGrowthProfile g l u`, `Part6.IsGrowthProfile`, `Part6.IsGrowthProfile (Part6.growthFunction D q R e) l u` |
 | growth law | "growth law" | `Part6.IsGrowth g p q a₀ T a`, `Part6.IsGrowth g p₁ q a₀ T₁ a₁`, `Part6.IsGrowth g p₂ q a₀ T₂ a₂`, `∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt a (D * (p t * R (a t)) ^ q / ε t) (Set.Ici t) t`, `Part6.IsGrowth (Part6.growthFunction D q R e) p q a₀ T b` |
 | the same initial depth | "from a given initial depth" | `Part6.IsGrowth g p₁ q a₀ T₁ a₁`, `Part6.IsGrowth g p₂ q a₀ T₂ a₂`, `a 0 = a₀` |
@@ -192,7 +192,7 @@ Lean: G1, G2, G2a, G6, G10, W3, F4, F10, F12.
 | exponent of the growth law up to 1 | "$0 < q <= 1$" | `q ≤ 1` |
 | no compressive stress | "does not become compressive" | `∀ t ∈ Set.Icc 0 T, 0 ≤ σ t` |
 | no primary load | "without a primary load" | `∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt σ (-(E / Z) * r t) (Set.Ici t) t` |
-| tensile stress | "under a tensile stress" | `0 < σ` |
+| tensile stress | "under a uniform tensile stress" | `0 < σ` |
 | additional stress that does not increase with depth | "additional stress of the layer does not increase with depth" | `AntitoneOn s (Set.Icc 0 a)` |
 | layer of higher strength | "layer of higher strength" | `∀ x ∈ Set.Icc 0 a, 0 ≤ s x` |
 | weight function that does not decrease towards the tip | "weight function of the crack does not decrease from the mouth to the tip" | `∀ x ∈ Set.Ioo 0 c, w x ≤ (∫ (y : ℝ) in 0..a, w y) / a`, `∀ x ∈ Set.Ioo c a, (∫ (y : ℝ) in 0..a, w y) / a ≤ w x`, `MonotoneOn w (Set.Ioo 0 a)` |

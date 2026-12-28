@@ -261,12 +261,13 @@ def _conservative_law(paper: Context) -> list:
             $sigma_"eq" <= sigma_0$, let $0 < k_1 <= k_2$, and let $sigma_i$ be the dwell from
             $sigma_0$ for the creep law $k_i phi$. Then $sigma_1 (t) = sigma_2 (k_1 t \\/ k_2)$,
             and $k_1 integral_0^T g(sigma_1) dif t <= k_2 integral_0^T g(sigma_2) dif t$ for
-            every $g$ that is non-decreasing and non-negative on $[sigma_"eq", sigma_0]$.""",
+            every $g$ that is non-negative on $[sigma_"eq", sigma_0]$ and for which the integral of
+            $g(sigma_2)$ exists.""",
             """(ii) Hence, for a non-decreasing creep law $f$ and a ductility that is a positive
-            function of stress only and does not increase with it, multiplying the creep law by a
+            and continuous function of stress only, multiplying the creep law by a
             factor of one or more cannot reduce the damage of a dwell, without a primary load
             ($f(0) = 0$, $sigma_0 >= 0$) or with one ($f(sigma_"ss") >= 0$, $sigma_"ss" <=
-            sigma_0$).""",
+            sigma_0$). The ductility may increase or decrease with stress.""",
             """(iii) For Norton creep and the ductility @eq:smde, the stress is
             $sigma(t) = S(A t)$, the damage is @eq:clock, and its derivative with respect to
             the creep coefficient is @eq:sens, where $D(sigma_T)$ is the damage rate at the
@@ -305,8 +306,8 @@ def _conservative_law(paper: Context) -> list:
             f"""(ii) *Ductility a function of stress only,* $n_1 = 0$, or any $n_1 <= 0$. The
             damage is non-decreasing in $A$, and the highest creep rate gives the greatest damage.
             On the conditions of {n.name("clock")}(ii) the same holds for a factor on any
-            non-decreasing creep law and any positive ductility that depends on stress only and
-            does not increase with it.""",
+            non-decreasing creep law and any positive and continuous ductility that depends on
+            stress only.""",
             f"""(iii) *Damage rate a function of stress only,* $n_1 = 1$ and $m_1 >= 0$, which is
             the time-fraction rule with rupture time $C sigma^(-m_1)$; or any $n_1 >= 1$ with $p >=
             0$. The damage is non-increasing in $A$, and the lowest creep rate gives the greatest
@@ -488,11 +489,11 @@ def _follow_up(paper: Context) -> list:
             "According to published guidance, a larger follow-up factor increases the creep",
             "damage, and neglect of relaxation is conservative [@ainsworth2006]. For a complete",
             "structure above shakedown, it was proved in [@ainsworth1977] that the cyclic",
-            "stationary state does not depend on the initial residual stress and that the solution",
-            "without creep bounds the creep energy dissipation in that state. The following two",
-            "statements for a single point, which hold during any dwell including the transient,",
-            "were not found in the sources consulted. Both follow directly from @eq:e1 and the",
-            "ordering of two dwells (Appendix A).",
+            "stationary state does not depend on the initial residual stress and that the",
+            "solution without creep bounds the creep energy dissipation in that state. The",
+            "following two statements for a single point, which hold during any dwell including",
+            "the transient, were not found in the sources consulted. Both follow directly from",
+            "the ordering of two dwells (Appendix A).",
         ),
         n.statement(
             "direction",

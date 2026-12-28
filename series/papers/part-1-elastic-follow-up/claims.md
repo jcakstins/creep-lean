@@ -25,13 +25,13 @@ Lean: F13.
 
 ### `law-on-a-shelf`
 
-> If the ductility is on a constant shelf throughout the dwell, or if the ductility depends on stress only and does not increase with it, the highest creep rate is the conservative one in a band that is obtained by scaling of one creep law without strain hardening, with or without a primary load.
+> If the ductility depends on stress only, or is on the same constant shelf throughout the dwell for every creep law of the band, the highest creep rate is the conservative one in a band that is obtained by scaling of one creep law without strain hardening, with or without a primary load.
 
 Lean: F7, F8.
 
 | Condition | Its words in the claim | In Lean |
 |---|---|---|
-| ductility of stress only that does not increase with it | "ductility depends on stress only and does not increase with it" | `AntitoneOn e (Set.Icc 0 σ₀)`, `AntitoneOn e (Set.Icc σss σ₀)` |
+| ductility of stress only | "ductility depends on stress only" | `ContinuousOn e (Set.Icc 0 σ₀)`, `ContinuousOn e (Set.Icc σss σ₀)` |
 | one creep law is scaled | "scaling of one creep law" | `Part1.IsDwell E (fun x => Z) (fun s => k₁ * f s) σ₀ T σ₁`, `Part1.IsDwell E (fun x => Z) (fun s => k₂ * f s) σ₀ T σ₂`, `Part1.IsFloorDwell E Z (fun s => k₁ * f s) σss σ₀ T σ₁`, `Part1.IsFloorDwell E Z (fun s => k₂ * f s) σss σ₀ T σ₂` |
 | no strain hardening | "without strain hardening" | `Part1.IsDwell E (fun x => Z) (fun s => k₁ * f s) σ₀ T σ₁`, `Part1.IsDwell E (fun x => Z) (fun s => k₂ * f s) σ₀ T σ₂`, `Part1.IsFloorDwell E Z (fun s => k₁ * f s) σss σ₀ T σ₁`, `Part1.IsFloorDwell E Z (fun s => k₂ * f s) σss σ₀ T σ₂` |
 | no primary load | None: F8 is the same result with a primary load | `Part1.IsDwell` |
@@ -39,7 +39,7 @@ Lean: F7, F8.
 
 ### `law-in-transition`
 
-> For Norton creep without a primary load and a power-law ductility without shelves, with $0 < n_1 < 1$ and $m_1 >= 0$, the highest creep rate of a band is conservative only if it leaves the stress at the end of the dwell at or above $x^* sigma_0$. Otherwise the conservative law is the one that relaxes the stress to $x^* sigma_0$, or, if every law of the band relaxes the stress further, the one with the lowest creep rate. With a primary load this rule does not apply.
+> For Norton creep without a primary load and a power-law ductility without shelves, with $0 < n_1 < 1$ and $m_1 >= 0$, and if only the creep coefficient scatters, the highest creep rate of a band is conservative only if it leaves the stress at the end of the dwell at or above $x^* sigma_0$. Otherwise the conservative law is the one that relaxes the stress to $x^* sigma_0$, or, if every law of the band relaxes the stress further, the one with the lowest creep rate. With a primary load this rule does not apply.
 
 Lean: F5, F15.
 
@@ -55,7 +55,7 @@ Lean: F5, F15.
 
 ### `mean-stress`
 
-> If part of the mean stress is held constant during a dwell of Norton creep without a primary load, and the power-law ductility, without shelves, has a multiaxial factor that is exponential in the ratio of mean to equivalent stress, the damage has no bound with respect to the creep coefficient for $n_1 <= 1$. For $n_1 < 1$ the highest creep rate is conservative at and above a specified value of the held part.
+> If a tensile part of the mean stress is held constant during a dwell of Norton creep without a primary load, and the power-law ductility, without shelves, has a multiaxial factor that is exponential in the ratio of mean to equivalent stress, the damage has no bound with respect to the creep coefficient for $n_1 <= 1$. For $n_1 < 1$ the highest creep rate is conservative at and above a specified value of the held part.
 
 Lean: H2, H3.
 
@@ -101,14 +101,14 @@ Lean: E11.
 
 ### `strain-hardening`
 
-> For primary and secondary creep with strain hardening and no primary load, a larger follow-up factor is conservative if the secondary stress exponent is at least 1 and does not exceed the primary one, and the power-law ductility has constant shelves, $n_1 <= 1$ and $m_1 >= 0$. With a primary load it is conservative if the ductility depends on stress only and does not increase with it.
+> For creep at the larger of a primary rate $A sigma^n \/ e^m$, with $e$ the creep strain and $m >= 0$, and a secondary rate $B sigma^k$, and no primary load, a larger follow-up factor is conservative if $1 <= k <= n$ and the power-law ductility has constant shelves, $n_1 <= 1$ and $m_1 >= 0$. With a primary load it is conservative if the ductility depends on stress only and does not increase with it.
 
 Lean: G11a, G12a, G12b.
 
 | Condition | Its words in the claim | In Lean |
 |---|---|---|
-| secondary exponent between 1 and the primary one | "the secondary stress exponent is at least 1 and does not exceed the primary one" | `1 ≤ k`, `k ≤ n`, `0 < k` |
-| primary and secondary creep with strain hardening | "primary and secondary creep with strain hardening" | `0 ≤ m`, `Part1.twoStageRate`, `Part1.FloorLaw F σss ε₀`, `Part1.FloorLaw` |
+| secondary exponent between 1 and the primary one | "$1 <= k <= n$" | `1 ≤ k`, `k ≤ n`, `0 < k` |
+| primary and secondary creep with strain hardening | "with $e$ the creep strain and $m >= 0$" | `0 ≤ m`, `Part1.twoStageRate`, `Part1.FloorLaw F σss ε₀`, `Part1.FloorLaw` |
 | ductility increases at most in proportion to strain rate | "$n_1 <= 1$" | `n₁ ≤ 1` |
 | ductility does not increase with stress | "$m_1 >= 0$" | `0 ≤ m₁` |
 | constant shelves | "constant shelves" | `0 < εU`, `Part1.smdeShelved` |
@@ -134,7 +134,7 @@ Lean: G10.
 
 ### `abstract`
 
-> For Norton creep with elastic follow-up and no primary load, and ductility exhaustion with a power-law ductility without shelves, it is proved in Lean 4 that the damage of a dwell equals a reference damage times a master curve of the relaxation ratio. If the ductility increases with strain rate less than in proportion and does not increase with stress, the curve has one maximum (0.49 for the published Type 316H exponents $n = 8.2$, $n_1 = 0.28$ and $m_1 = 0$), and the damage does not exceed this multiple of the reference damage for any creep coefficient. If only this coefficient scatters, its upper bound is conservative for a ductility that depends on stress only and does not increase with it, its lower bound for a damage rate that depends on stress only and does not decrease with it, and neither always for the rate-dependent ductility.
+> For Norton creep with elastic follow-up and no primary load, and ductility exhaustion with a power-law ductility without shelves, it is proved in Lean 4 that the damage of a dwell equals a reference damage times a master curve of the relaxation ratio. If the ductility increases with strain rate less than in proportion and does not increase with stress, the curve has one maximum (0.49 for the exponents $n = 8.2$, $n_1 = 0.28$ and $m_1 = 0$, taken from public Type 316H data), and the damage does not exceed this multiple of the reference damage for any creep coefficient. If only this coefficient scatters, its upper bound is conservative for a ductility that depends on stress only, its lower bound for a damage rate that depends on stress only and does not decrease with it, and neither always for the rate-dependent ductility.
 
 Lean: F5, F7, F9, F10, F15, F16a.
 
@@ -147,7 +147,7 @@ Lean: F5, F7, F9, F10, F15, F16a.
 | no primary load | "no primary load" | `Part1.nortonSmdeDamage`, `Part1.nortonRelax`, `Part1.IsDwell` |
 | power-law ductility | "power-law ductility" | `Part1.nortonSmdeDamage` |
 | no shelves | "without shelves" | `Part1.nortonSmdeDamage` |
-| ductility of stress only that does not increase with it | "ductility that depends on stress only and does not increase with it" | `AntitoneOn e (Set.Icc 0 σ₀)` |
+| ductility of stress only | "ductility that depends on stress only" | `ContinuousOn e (Set.Icc 0 σ₀)` |
 | one creep law is scaled | "only this coefficient scatters" | `Part1.IsDwell E (fun x => Z) (fun s => k₁ * f s) σ₀ T σ₁`, `Part1.IsDwell E (fun x => Z) (fun s => k₂ * f s) σ₀ T σ₂` |
 | no strain hardening | None: the abstract is about Norton creep, which has none | `Part1.IsDwell E (fun x => Z) (fun s => k₁ * f s) σ₀ T σ₁`, `Part1.IsDwell E (fun x => Z) (fun s => k₂ * f s) σ₀ T σ₂`, `Part1.IsDwell E (fun x => Z) f₁ σ₀ T σ₁`, `Part1.IsDwell E (fun x => Z) f₂ σ₀ T σ₂` |
 | damage rate of stress only that does not decrease with it | "damage rate that depends on stress only and does not decrease with it" | `MonotoneOn h (Set.Icc 0 σ₀)` |
@@ -170,13 +170,13 @@ Lean: F5, F9, F10.
 
 ### `conservative-law`
 
-> For creep without strain hardening and without a primary load, and if only the creep coefficient scatters, the creep law that is conservative depends on the ductility model. For a ductility that depends on stress only and does not increase with it, the highest creep rate is conservative. For a damage rate that depends on stress only and does not decrease with it, as in a time-fraction rule, the lowest creep rate is conservative. For Norton creep and a power-law ductility without shelves, with $0 < n_1 < 1$ and $m_1 >= 0$, neither is conservative in every case.
+> For creep without strain hardening and without a primary load, and if only the creep coefficient scatters, the creep law that is conservative depends on the ductility model. For a ductility that depends on stress only, the highest creep rate is conservative. For a damage rate that depends on stress only and does not decrease with it, as in a time-fraction rule, the lowest creep rate is conservative. For Norton creep and a power-law ductility without shelves, with $0 < n_1 < 1$ and $m_1 >= 0$, neither is conservative in every case.
 
 Lean: F7, F15, F16a.
 
 | Condition | Its words in the claim | In Lean |
 |---|---|---|
-| ductility of stress only that does not increase with it | "ductility that depends on stress only and does not increase with it" | `AntitoneOn e (Set.Icc 0 σ₀)` |
+| ductility of stress only | "ductility that depends on stress only" | `ContinuousOn e (Set.Icc 0 σ₀)` |
 | one creep law is scaled | "only the creep coefficient scatters" | `Part1.IsDwell E (fun x => Z) (fun s => k₁ * f s) σ₀ T σ₁`, `Part1.IsDwell E (fun x => Z) (fun s => k₂ * f s) σ₀ T σ₂` |
 | no strain hardening | "without strain hardening" | `Part1.IsDwell E (fun x => Z) (fun s => k₁ * f s) σ₀ T σ₁`, `Part1.IsDwell E (fun x => Z) (fun s => k₂ * f s) σ₀ T σ₂`, `Part1.IsDwell E (fun x => Z) f₁ σ₀ T σ₁`, `Part1.IsDwell E (fun x => Z) f₂ σ₀ T σ₂` |
 | no primary load | "without a primary load" | `Part1.IsDwell`, `Part1.nortonSmdeDamage`, `Part1.nortonRelax` |

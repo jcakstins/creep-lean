@@ -36,9 +36,10 @@ def section(paper: Context) -> list:
             "minimum creep rate as the steady state of an intact layer, and agrees with the "
             "hardness only under an assumption. All tests are from one published paper, and most "
             "conditions were tested once. The creep law, the tensile curve and the modulus of the "
-            "layer are not among the published values: the exponent of the bulk is assumed, the "
-            "tensile ratio is varied, and the modulus is that of the bulk except in the cases of "
-            "elastic loading.",
+            "layer are not among the values published with the tests: the exponent of the bulk is "
+            "assumed, the "
+            "tensile ratio is varied, and the ratio of the moduli is taken from [@cakstins2020], "
+            "which did not test these casts.",
             "**Results that are not machine-checked.** These are Result 2 of Boyle and Spence, "
             "which is quoted from their book, the printed proofs, and every numerical value of "
             "@sec:tests, which is computed. The existence of a solution of the model is assumed.",

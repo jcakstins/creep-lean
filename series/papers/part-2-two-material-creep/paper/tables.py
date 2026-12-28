@@ -43,6 +43,10 @@ def data(results: dict):
             f"{study['as_received_tests']} published rates",
         ),
         ("0.2 % proof stress of the layer", f"{study['layer_proof_stress']:.0f} MPa"),
+        (
+            "Ratio of the modulus of the layer to that of the bulk",
+            f"{sig(results['cases']['modulus_ratio'], 3)} [@cakstins2020]",
+        ),
         ("Carburised depth", f"{depths} µm for the two treatments"),
         ("Ratio of the peak hardness of the layer to the bulk hardness", hardness),
         (
@@ -53,11 +57,11 @@ def data(results: dict):
     ]
     return _table(
         [{"Quantity at 550 °C": name, "Published value": value} for name, value in rows],
-        "Values used, from the published tests on the High Mn cast [@eatonmckay2022]. The "
+        "Values used, from the published tests on the High Mn cast [@eatonmckay2022] unless "
+        "another source is given. The "
         "exponent is fitted, and the tensile ratio in the last row is inferred from the proof "
-        "stress of the specimens (text above). The creep strength, the tensile curve and the "
-        "modulus of the layer are not among the published values. The first two are varied, and "
-        "the modulus is that of the bulk except in the cases of elastic loading.",
+        "stress of the specimens (text above). The creep strength and the tensile curve of the "
+        "layer are not among the published values and are varied.",
         "tbl:data",
     )
 
@@ -94,7 +98,8 @@ def plastic(results: dict):
     return _table(
         rows,
         "Computed response after plastic loading to "
-        f"{load:.0f} MPa, for a layer of {100 * share:.1f} % of the section with the "
+        f"{load:.0f} MPa, for a layer of {100 * share:.1f} % of the section with "
+        f"{sig(study['modulus_ratio'], 3)} times the "
         "modulus of the bulk. The allowance has the sign of @eq:thin: positive if the initial "
         "stress of the layer exceeds its steady-state stress, so that the layer sheds stress. The "
         "thin-layer estimate is that of @eq:thin. The last column is the time at which the creep "

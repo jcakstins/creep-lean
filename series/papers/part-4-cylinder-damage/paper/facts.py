@@ -48,8 +48,8 @@ class Facts:
     radius_ratios: list[float]
     creep_exponent: float
     shapes: list[dict]  # every tube, layer and profile shape: one row of steady-state numbers
-    layered_runs: list[dict]  # solver runs with a layer
-    plain_runs: list[dict]  # solver runs without one
+    layered_runs: list[tuple[float, list[dict]]]  # solver runs with a layer: its modulus, cases
+    plain_runs: list[list[dict]]  # solver runs without one
     factors: list[Factor]  # in the order of their value at the free surface
     diffusion: list[float]  # two forms for cavity growth by diffusion, left out
     surface_triaxiality: float  # at the free surface in the steady state
@@ -70,22 +70,28 @@ class Facts:
     def over(self, key: str) -> list[float]:
         return [row[key] for row in self.shapes]
 
-    def lags(self) -> list[float]:
-        """% strain by which the surface layer ends behind what the diameter records."""
-        return [100 * case["surface_lag_end"] for run in self.layered_runs for case in run]
+    def lags(self, modulus_ratio: float) -> list[float]:
+        """% strain by which the surface layer ends behind what the diameter records, for a layer
+        with this multiple of the modulus of the bulk."""
+        return [
+            100 * case["surface_lag_end"]
+            for ratio, run in self.layered_runs
+            for case in run
+            if ratio == modulus_ratio
+        ]
 
     def elastic_shares_of_the_lags(self) -> list[float]:
         """The elastic part of each lag, as a fraction: what is left of the lag if the creep
         strain of the surface takes the place of its whole gain in strain is the creep part."""
         return [
             1.0 - case["surface_lag_end_against_creep_strain"] / case["surface_lag_end"]
-            for run in self.layered_runs
+            for _, run in self.layered_runs
             for case in run
         ]
 
     def highest_triaxiality(self) -> float:
         """The highest triaxiality the solver saw at the surface before the steady state."""
-        runs = self.layered_runs + self.plain_runs
+        runs = [run for _, run in self.layered_runs] + self.plain_runs
         return max(case["surface_triaxiality_largest"] for run in runs for case in run)
 
     def excess_at_depth(self) -> float:
@@ -185,7 +191,11 @@ def facts(paper: Context) -> Facts:
         radius_ratios=sorted({row["radius_ratio"] for row in steady["rows"]}),
         creep_exponent=results["creep_exponent"],
         shapes=[shape for row in steady["rows"] for shape in row["by_shape"].values()],
-        layered_runs=[list(r["cases"].values()) for r in runs if r["strength_ratio"] > 1.0],
+        layered_runs=[
+            (r["modulus_ratio"], list(r["cases"].values()))
+            for r in runs
+            if r["strength_ratio"] > 1.0
+        ],
         plain_runs=[list(r["cases"].values()) for r in runs if r["strength_ratio"] == 1.0],
         factors=_factors(results),
         diffusion=steady["diffusion_factor"],

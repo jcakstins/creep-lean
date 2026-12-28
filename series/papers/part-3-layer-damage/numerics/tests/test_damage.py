@@ -116,6 +116,40 @@ def test_a_layer_that_hardens_under_load_creeps_less_than_the_specimen() -> None
     assert lag[-1] == pytest.approx((steady[1] - STRESS) / moduli[1], rel=1e-3)
 
 
+def test_a_layer_that_also_gains_stiffness_lags_less() -> None:
+    """The stress of a layer that forms under load does not depend on its modulus once steady, and
+    its lag is between the stress gained over the final modulus and over the first one
+    (Theorem 10 of the paper on a growing layer). If the modulus has its final value from the
+    start of the dwell the lag is the former."""
+    shares, first, ratio = np.array([0.92, 0.08]), 150e3, 1.31
+
+    def grown(hours: float, span: float) -> float:
+        return float(hours > 0.0) if span == 0.0 else min(hours / span, 1.0)
+
+    lags = []
+    for span in (0.0, 2e4, 1e5):
+
+        def coefficients(hours: float, span=span) -> np.ndarray:
+            return steel.BULK_CREEP_COEFFICIENT * np.array([1.0, (1.0 + grown(hours, span)) ** -N])
+
+        def moduli(hours: float, span=span) -> np.ndarray:
+            return first * np.array([1.0, 1.0 + (ratio - 1.0) * grown(hours, span)])
+
+        history = harden_under_load(STRESS, shares, moduli, N, coefficients, 6e5)
+        gained = history.total_strain - history.total_strain[0]
+        lag = gained - history.creep_strain[1]
+        stress = history.stress[1] - STRESS
+        now = np.array([moduli(hours)[1] for hours in history.hours])
+        assert history.stress[:, 0] == pytest.approx([STRESS, STRESS])
+        assert shares @ history.stress == pytest.approx(np.full(len(lag), STRESS))
+        assert np.all(lag >= stress / now - 1e-9) and np.all(lag <= stress / first + 1e-9)
+        final = 2.0 * STRESS / (1.0 + shares[1])
+        assert history.stress[1, -1] == pytest.approx(final, rel=1e-3)
+        lags.append(lag[-1] * first / stress[-1])
+    assert lags[0] == pytest.approx(1.0 / ratio, rel=1e-6)
+    assert 1.0 / ratio < lags[1] < lags[2] < 1.0
+
+
 def test_a_layer_that_hardens_and_softens_again_stays_within_the_bounds() -> None:
     """Statements S1 and S2 hold for any course of the hardening, not only a steady rise."""
     shares, moduli, ratio = np.array([0.8, 0.2]), np.array([150e3, 150e3]), 2.5

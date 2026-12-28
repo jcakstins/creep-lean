@@ -32,6 +32,7 @@ def section(paper: Context) -> list:
         for r in loading
     )
     elastic = span([100 * share for share in f.elastic_shares_of_the_lags()])
+    modulus_ratio = paper.results["modulus_ratio"]
     advised = [
         strain * ADVISED / uniaxial
         for strain, uniaxial in zip(low.hoop_strain, f.uniaxial_strain, strict=True)
@@ -133,14 +134,18 @@ def section(paper: Context) -> list:
             "strain rate of the outer surface. At a reference "
             f"stress of {f.reference_stress:.0f} MPa, which is the von Mises stress at the "
             "surface of the same tube without a layer in the steady state, the creep strain of "
-            f"the layer at the end of the analysis was lower by {span(f.lags())} % strain than "
-            "that inferred from the diameter, both for a pre-carburised layer and for a layer "
-            f"formed under load. {elastic} % of this difference is elastic strain, which the "
+            f"the layer at the end of the analysis was lower by {span(f.lags(modulus_ratio))} % "
+            "strain than "
+            "that inferred from the diameter, for a pre-carburised layer and for a layer "
+            f"formed under load with {sig(modulus_ratio, 3)} times the modulus of the bulk "
+            f"[@cakstins2020], and by {span(f.lags(1.0))} % with the modulus of the bulk. "
+            f"{elastic} % of this difference is elastic strain, which the "
             "surface gains as its stress increases. The difference is proportional to the "
             "reference stress, and the elastic part has to be subtracted from a measured increase "
             "in diameter. The hoop creep strain at damage changes little. For a uniform "
             "pre-carburised layer, with "
-            f"{sig(reading['strength_ratio'], 3)} times the strength of the bulk, the same "
+            f"{sig(reading['strength_ratio'], 3)} times the strength and "
+            f"{sig(modulus_ratio, 3)} times the modulus of the bulk, the same "
             "reference stress, the factor at the lower end of the range and the damage "
             "accumulated from loading, the damage at the carburised depth reaches one at a hoop "
             f"creep strain of {span([r['hoop_creep_strain'] for r in loading])} % and an increase "

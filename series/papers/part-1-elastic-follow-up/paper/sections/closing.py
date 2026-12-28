@@ -28,8 +28,18 @@ def _tests(paper: Context) -> list:
     tests = fixed + with_follow_up
     misses = sorted(abs(row["model_end_stress"] - row["measured_end_stress"]) for row in tests)
     norton_only = [
-        row["secondary_creep_only_end_stress"] - row["measured_end_stress"] for row in fixed
+        row["secondary_creep_only_end_stress"] - row["measured_end_stress"] for row in tests
     ]
+    shares = [tables.secondary_share(row) for row in tests]
+    cooler = [
+        share for row, share in zip(tests, shares, strict=True) if row.get("temperature", 550) < 550
+    ]
+    hotter = [
+        share
+        for row, share in zip(tests, shares, strict=True)
+        if row.get("temperature", 550) == 550
+    ]
+    assert len(cooler) == 5 and len(hotter) == 13, "the counts of the two sources"
     ratios = [row["measured_end_stress"] / row["start_stress"] for row in tests]
     replot = tables.replot_summary(results)
     assert replot["recorded_above_bound"] == 0, "the text says every point is below the bound"
@@ -52,11 +62,14 @@ def _tests(paper: Context) -> list:
             measured follow-up factors from
             {min(row["follow_up"] for row in with_follow_up):g} to
             {max(row["follow_up"] for row in with_follow_up):g} [@wang2016; @wang2018]. For one
-            test with a low start stress the difference is {misses[-1]:.0f} MPa. Most of the
-            measured relaxation is due to primary creep: with the Norton branch alone the
-            predicted stress is {min(norton_only):.0f} to {max(norton_only):.0f} MPa too high in
-            the tests at fixed strain. {n.name("master-curve")} and {n.name("worst-case")}
-            therefore describe these tests in form only.""",
+            test with a low start stress the difference is {misses[-1]:.0f} MPa. Primary creep
+            contributes to the measured relaxation: the Norton branch alone predicts
+            {100 * min(cooler):.1f} to {100 * max(cooler):.0f} % of the measured stress drop in the
+            {count(len(cooler))} tests at 475 and 500 °C and {100 * min(hotter):.0f} to
+            {100 * max(hotter):.0f} % in the {count(len(hotter))} tests at 550 °C, and the end
+            stress is then {min(norton_only):.0f} to {max(norton_only):.0f} MPa too high.
+            {n.name("master-curve")} and {n.name("worst-case")} therefore describe these tests in
+            form only.""",
             f"""**Measured relaxation ratios.** The relaxation ratios measured in these tests lie
             between {min(ratios):.2f} and {max(ratios):.2f}, on both sides of the $x^*$ of
             the base exponents. The distinction made in {n.name("conservative-law")} is
@@ -149,8 +162,9 @@ def _limits(paper: Context) -> list:
             stress, for the average creep rate at 550 °C [@quintero2016, Table 2], and a creep model
             for this steel over a wide range of stress has an exponent that depends on stress
             [@esposito2016]. Recorded relaxations imply exponents of {replot["implied"][0]:.0f} to
-            {replot["implied"][1]:.0f} (@sec:tests), and primary creep accounts for most of the
-            measured relaxation. For the public creep law, {n.name("master-curve")} does not hold,
+            {replot["implied"][1]:.0f} (@sec:tests), and primary creep, which the Norton law does
+            not contain, contributes to the measured relaxation. For the public creep law,
+            {n.name("master-curve")} does not hold,
             and the bounds of {n.name("worst-case")} and {n.name("shelves")} are supported by
             observations in numerical solutions only. The relaxation model is not validated at low
             stress: in the test with a start stress of {low_stress["start_stress"]:g} MPa its stress
@@ -159,7 +173,8 @@ def _limits(paper: Context) -> list:
             input. Cyclic plasticity and the variation from cycle to cycle are therefore outside the
             model, as are compressive dwells and a start stress below the primary stress.
             {n.name("constraint")} treats only the limiting case of a mean stress of which one part
-            is held constant and the rest relaxes in proportion to the equivalent stress, with the
+            is held constant and the rest relaxes in proportion to the equivalent stress, for Norton
+            creep without a primary load, with one follow-up factor for the dwell and with the
             stress dependence of the ductility evaluated at the equivalent stress and not, as public
             notes state for R5, at the maximum principal stress [@bradford31].""",
             f"""**Primary load in combination with strain hardening.** This combination is used in

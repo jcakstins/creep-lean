@@ -31,19 +31,21 @@ def round_bar_rings(
 
 def creep_round_bar(
     edges: Sequence[float],
-    modulus: float,
+    modulus: float | Sequence[float],
     poisson: float,
     exponent: float,
     coefficients: Callable[[float], Sequence[float]] | Sequence[float],
     axial_stress: float,
     hours: float,
     plastic: np.ndarray | None = None,
+    loading_modulus: float | None = None,
 ) -> RingHistory:
     """Load a solid round bar of uniform rings in tension at time zero, to the mean stress
     `axial_stress`, and hold it while the rings creep by Norton's law. `edges` start at zero,
     the axis. Unlike bars in parallel, the rings also hold each other in the radial and hoop
     directions, so a ring that contracts more than its neighbour sets up radial and hoop
-    stress. `plastic` is what loading has left in each ring, from `load_round_bar`."""
+    stress. `plastic` is what loading has left in each ring, from `load_round_bar`. `modulus`
+    and `loading_modulus` are those of `creep_rings`."""
     edges = _solid(edges)
     return creep_rings(
         edges,
@@ -55,12 +57,13 @@ def creep_round_bar(
         0.5 * axial_stress * edges[-1] ** 2,
         hours,
         plastic,
+        loading_modulus,
     )
 
 
 def load_round_bar(
     edges: Sequence[float],
-    modulus: float,
+    modulus: float | Sequence[float],
     poisson: float,
     strengths: Sequence[float],
     exponent: float,

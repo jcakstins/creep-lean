@@ -86,11 +86,13 @@ def section(paper: Context) -> list:
             "layer starts above its steady-state stress, it has the higher creep strain at equal "
             "strain of the two sections. The difference is at most the elastic strain of the "
             "excess of its initial stress over the mean stress, which is "
-            f"{span(f.more)} % strain in the cases computed. The bounds are proved in Lean for a "
+            f"{span(f.more)} % strain in the cases computed, for the layers of one cast at 200 to "
+            "296 MPa. The bounds are proved in Lean for a "
             "layer and a bulk with one modulus and Norton creep with one exponent, and for a layer "
             "that is uniform through its depth and whose strength follows any history between that "
             "of the bulk and its final value. The magnitudes are computed from published tensile "
-            "data.",
+            "data. The influence of the higher modulus of carburised steel is given with the "
+            "general theorem of [@cakstins2026h] and by numerical solutions.",
             "*Uniform-layer approximation.* For Norton creep with one exponent, a uniform layer "
             "with the area mean of the creep strength gives the correct steady-state creep "
             "rate. In the steady state it underestimates the stress at the surface of the four "

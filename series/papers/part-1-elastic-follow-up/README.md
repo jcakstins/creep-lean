@@ -6,7 +6,7 @@ the choice of creep law within a scatter band and of follow-up factor.
 The paper is [`part-1-elastic-follow-up.pdf`](part-1-elastic-follow-up.pdf). This page summarises it.
 
 **Model.** One dwell of length $T$ is considered at one material point. The stress relaxes from $\sigma_0$ to
-$\sigma_T$ by Norton creep with the elastic follow-up factor $Z$. Creep damage is evaluated by ductility
+$\sigma_T$ by Norton creep with an exponent $n > 1$ and the elastic follow-up factor $Z$. Creep damage is evaluated by ductility
 exhaustion, with a ductility that depends on strain rate and stress:
 
 ```math
@@ -50,18 +50,18 @@ For Norton creep without a primary load, and for a power-law ductility between c
 $0 < n_1 < 1$ and $m_1 \ge 0$, the damage of a dwell is bounded before a creep coefficient is selected.
 <!-- end of claim -->
 
-**Evidence.** Proved in Lean. The published relaxation tests do not confirm the result, because most of their
-stress drop is due to primary creep, which is not included in it.
+**Evidence.** Proved in Lean. The values of $x^\ast$ and $\Phi(x^\ast)$ are computed. The published relaxation
+tests do not confirm the result, because primary creep, which is not included in it, contributes to their
+stress drop.
 
 ### 2. Conservative creep law for three types of ductility model
 
 <!-- claim: conservative-law -->
 For creep without strain hardening and without a primary load, and if only the creep coefficient scatters, the
-creep law that is conservative depends on the ductility model. For a ductility that depends on stress only and
-does not increase with it, the highest creep rate is conservative. For a damage rate that depends on stress
-only and does not decrease with it, as in a time-fraction rule, the lowest creep rate is conservative. For
-Norton creep and a power-law ductility without shelves, with $0 < n_1 < 1$ and $m_1 \ge 0$, neither is
-conservative in every case.
+creep law that is conservative depends on the ductility model. For a ductility that depends on stress only,
+the highest creep rate is conservative. For a damage rate that depends on stress only and does not decrease
+with it, as in a time-fraction rule, the lowest creep rate is conservative. For Norton creep and a power-law
+ductility without shelves, with $0 < n_1 < 1$ and $m_1 \ge 0$, neither is conservative in every case.
 <!-- end of claim -->
 
 <!-- claim: one-cast -->
@@ -71,17 +71,17 @@ Under Norton creep, tests on one cast cannot distinguish these cases.
 In an assessment:
 
 <!-- claim: law-on-a-shelf -->
-If the ductility is on a constant shelf throughout the dwell, or if the ductility depends on stress only and
-does not increase with it, the highest creep rate is the conservative one in a band that is obtained by
-scaling of one creep law without strain hardening, with or without a primary load.
+If the ductility depends on stress only, or is on the same constant shelf throughout the dwell for every creep
+law of the band, the highest creep rate is the conservative one in a band that is obtained by scaling of one
+creep law without strain hardening, with or without a primary load.
 <!-- end of claim -->
 
 <!-- claim: law-in-transition -->
 For Norton creep without a primary load and a power-law ductility without shelves, with $0 < n_1 < 1$ and
-$m_1 \ge 0$, the highest creep rate of a band is conservative only if it leaves the stress at the end of the
-dwell at or above $x^\ast \sigma_0$. Otherwise the conservative law is the one that relaxes the stress to
-$x^\ast \sigma_0$, or, if every law of the band relaxes the stress further, the one with the lowest creep
-rate. With a primary load this rule does not apply.
+$m_1 \ge 0$, and if only the creep coefficient scatters, the highest creep rate of a band is conservative only
+if it leaves the stress at the end of the dwell at or above $x^\ast \sigma_0$. Otherwise the conservative law
+is the one that relaxes the stress to $x^\ast \sigma_0$, or, if every law of the band relaxes the stress
+further, the one with the lowest creep rate. With a primary load this rule does not apply.
 <!-- end of claim -->
 
 **Evidence.** Proved in Lean, except the last sentence on a primary load, which rests on a computed case. The
@@ -91,9 +91,9 @@ unchanged.
 ### 3. Effect of a non-relaxing mean stress
 
 <!-- claim: mean-stress -->
-If part of the mean stress is held constant during a dwell of Norton creep without a primary load, and the
-power-law ductility, without shelves, has a multiaxial factor that is exponential in the ratio of mean to
-equivalent stress, the damage has no bound with respect to the creep coefficient for $n_1 \le 1$. For
+If a tensile part of the mean stress is held constant during a dwell of Norton creep without a primary load,
+and the power-law ductility, without shelves, has a multiaxial factor that is exponential in the ratio of mean
+to equivalent stress, the damage has no bound with respect to the creep coefficient for $n_1 \le 1$. For
 $n_1 < 1$ the highest creep rate is conservative at and above a specified value of the held part.
 <!-- end of claim -->
 
@@ -113,10 +113,10 @@ in proportion to the follow-up factor.
 <!-- end of claim -->
 
 <!-- claim: strain-hardening -->
-For primary and secondary creep with strain hardening and no primary load, a larger follow-up factor is
-conservative if the secondary stress exponent is at least 1 and does not exceed the primary one, and the
-power-law ductility has constant shelves, $n_1 \le 1$ and $m_1 \ge 0$. With a primary load it is conservative
-if the ductility depends on stress only and does not increase with it.
+For creep at the larger of a primary rate $A \sigma^n / e^m$, with $e$ the creep strain and $m \ge 0$, and a
+secondary rate $B \sigma^k$, and no primary load, a larger follow-up factor is conservative if $1 \le k \le n$
+and the power-law ductility has constant shelves, $n_1 \le 1$ and $m_1 \ge 0$. With a primary load it is
+conservative if the ductility depends on stress only and does not increase with it.
 <!-- end of claim -->
 
 <!-- claim: counterexample -->
@@ -126,7 +126,7 @@ follow-up factor can be non-conservative.
 
 For the public creep law of Type 316H steel this effect was below 1 % in the cases computed.
 
-**Evidence.** Proved in Lean, with a counterexample for the combination in the last claim. The magnitude of
+**Evidence.** Proved in Lean, with a counterexample for the combination in the last sentence. The magnitude of
 the effect is computed.
 
 ## Limitations
@@ -137,8 +137,9 @@ the effect is computed.
   $x^\ast$ and $\Phi(x^\ast)$ do not.
 - In [Part III](../part-3-layer-damage) the cracking of a carburised layer was found to be insensitive to
   creep rate, which is the case of a ductility on a shelf.
-- R5 and R6 were not available. The results were not found in the sources consulted, but any of them may
-  already be known.
+- R5 and R6 were not available. Two results are known: the highest creep rate is conservative for a constant
+  ductility, and the lowest one for a time-fraction rule. The others were not found in the sources consulted,
+  but any of them may already be known.
 
 ## In this folder
 

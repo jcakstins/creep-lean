@@ -30,7 +30,8 @@ instant
 ```
 
 The creep strain of the layer therefore does not exceed that of the section, and lags it by at most the elastic strain of
-the stress that the layer gains. At 240 MPa the bound is 0.11 to 0.20 % strain for the published layers of one cast.
+the stress that the layer gains. At 240 MPa the bound is 0.11 to 0.20 % strain for the published layers of one cast, with
+1.75 to 2.27 times the creep strength of the bulk.
 
 The layer of a specimen carburised before loading can start at a stress $\sigma_S(0)$ above its steady-state stress. Its
 creep strain is then higher than that of its section. It is compared with the same fully formed layer, formed under the same
@@ -41,10 +42,16 @@ load in an equal section. At equal section strain the creep strain of the pre-ca
 ```
 
 In 18 of the 24 cases computed in Part II from the published tensile data of these tests, the layer starts above its
-steady-state stress. In these cases the bound is 0.12 to 0.33 % strain, and 0.14 to 0.27 % at 240 MPa. In the other six the
-sign of the difference is not fixed during the dwell. Once both layers have reached the steady state, the creep strain of the
-pre-carburised layer is higher in these cases also, by 0.12 to 0.20 % strain. Laboratory specimens are carburised before
-loading, whereas layers in plant form under load.
+steady-state stress. In these cases the bound is 0.12 to 0.33 % strain at 200 to 296 MPa, and 0.14 to 0.27 % at 240 MPa. In
+the other six the sign of the difference is not fixed during the dwell. Once both layers have reached the steady state, the
+creep strain of the pre-carburised layer at equal section strain is higher in these cases also, by 0.12 to 0.20 % strain. At
+equal time the order can be reversed, because the section in which the layer forms creeps faster until the layer is complete.
+Laboratory specimens are carburised before loading, whereas layers in plant form under load.
+
+*Modulus of the layer.* The proposition has one modulus. Carburised steel has a modulus 1.31 times that of the bulk. For a
+layer whose modulus increases as it forms, [Part VIII](../part-8-growing-layer) proves that its creep strain does not exceed
+that of the section and that the bound above remains an upper limit. The lag may be lower than the bound by a factor of up to
+1.31: the computed lag at 240 MPa is 0.082 to 0.17 % strain.
 
 **Evidence.** The bounds are proved in Lean for a layer that is uniform through its depth, for any history of hardening within
 the limits above. The magnitudes are computed from published tensile data.
@@ -63,19 +70,21 @@ strength $\kappa_i$ has
 
 where the ductility is $C \dot\varepsilon^{n_1} \sigma^{-m_1}$. If creep strength is proportional to hardness, the
 steady-state surface stress in the published layers is 1.2 to 1.5 times that of the uniform layer. With a stress-dependent
-ductility fitted to a different cast, the steady-state damage rate at the surface is 2.5 to 5.0 times that of the uniform
+ductility fitted to a different cast, the steady-state damage rate at the surface is 2.5 to 5.1 times that of the uniform
 layer.
 
-**Evidence.** The ratios are proved in Lean. The magnitudes are computed and rest on three assumptions: a creep strength
+**Evidence.** The ratios are proved in Lean. The magnitudes are computed and rest on four assumptions: a creep strength
 proportional to hardness, for which there is no direct evidence, the shape of the hardness profile between its published peak
-and depth (three shapes were considered), and the ductility of the other cast.
+and depth (three shapes were considered), the ductility of the other cast, and one ductility law at every depth. If the
+ductility constant is lower at the surface, the factor on the damage rate is higher in proportion.
 
 ### 3. Radial and hoop stresses in a round specimen
 
 The radial and hoop stresses that a layer induces in a solid round specimen are zero in the steady state. Before the steady
-state the hoop compression at the surface reaches 2 to 54 MPa in the cases computed at 240 MPa. It is small where the plastic
-strain on loading exceeds one per cent, and can then change to a tension of at most 21 MPa in these cases. By 1.5 % creep
-strain at most 4 MPa of either remains.
+state the hoop compression at the surface reaches 0.9 to 50 MPa in the cases computed at 240 MPa, for a creep strength
+proportional to hardness, three assumed profile shapes and a modulus that rises to 1.31 times that of the bulk at the surface.
+It is small where the plastic strain on loading exceeds one per cent, and can then change to a tension of at most 25 MPa in
+these cases. By 1.5 % creep strain at most 1.3 MPa of either remains.
 
 **Evidence.** The steady state is proved in Lean. The transient is computed in `paper/study.py`.
 

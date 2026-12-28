@@ -49,9 +49,10 @@ class Facts:
     weaker_cases: int  # of Part II with that weakest value; in all of them the layer sheds load
     more: list[float]  # % strain, (start stress of the layer - load) / E, where the layer sheds
     more_at_test_stress: list[float]  # the same at 240 MPa
-    more_when_steady: list[
-        float
-    ]  # % strain, the same where the layer starts below its steady stress
+    more_when_steady: list[float]  # the same where the layer starts below its steady stress
+    modulus_ratio: float  # layer over bulk
+    formed_stiffer: dict[float, list[float]]  # % strain, by load: final lag with that ratio
+    more_when_steady_stiffer: list[float]  # % strain, limits of more_when_steady with that ratio
 
 
 def facts(paper: Context) -> Facts:
@@ -72,6 +73,29 @@ def facts(paper: Context) -> Facts:
     ]
     gains = [row for row in cases if not row["layer_sheds"]]
     lags = [100 * r["lag_bound"] for r in service if r["load"] == 240.0]
+    ratio = results["modulus_ratio"]
+    assert math.isclose(ratio, earlier["cases"]["modulus_ratio"])
+    formed_stiffer = {
+        load: [
+            100 * lag["final"]
+            for row in service
+            if row["load"] == load
+            for lag in row["lag_with_layer_modulus"].values()
+        ]
+        for load in (100.0, 240.0)
+    }
+    # with both layers steady: from (start - load) / (layer's modulus), if the lag of the layer
+    # formed under load has its least value, to the sum of @eq:difference with its largest
+    in_percent = 100 / results["modulus"]
+    steady_stiffer = [
+        in_percent * value
+        for row in gains
+        for start, steady in ((row["start_stresses"][1], row["steady_stresses"][1]),)
+        for value in (
+            (start - row["load"]) / ratio,
+            (start - steady) / ratio + steady - row["load"],
+        )
+    ]
     return Facts(
         tests=results["tests"],
         pairs=len(pairs),
@@ -110,4 +134,7 @@ def facts(paper: Context) -> Facts:
         more_when_steady=[
             100 * (row["start_stresses"][1] - row["load"]) / results["modulus"] for row in gains
         ],
+        modulus_ratio=ratio,
+        formed_stiffer=formed_stiffer,
+        more_when_steady_stiffer=steady_stiffer,
     )

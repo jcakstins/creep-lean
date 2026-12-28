@@ -17,9 +17,9 @@ def section(paper: Context) -> list:
         tb.note(
             "**Produced with AI.** Claude, an AI model made by Anthropic, wrote the proofs, the "
             "code and the text of this paper under the author's direction. A computer program "
-            "checked the proofs. It did not check the assumptions, which are listed under "
-            "Limitations. The author has not yet reviewed this draft, and it needs review by a "
-            "specialist.",
+            "checked the proofs. It did not check the assumptions. The principal ones are listed "
+            "under Limitations. The author has not yet reviewed this draft, and it needs review "
+            "by a specialist.",
             kind="warning",
         ),
         "---",

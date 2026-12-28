@@ -157,6 +157,27 @@ def test_the_solver_starts_at_lame_and_ends_in_the_steady_state() -> None:
     assert surface_rate == pytest.approx(steady.outer_hoop_rate(), rel=1e-3)
 
 
+def test_a_stiffer_layer_changes_the_transient_and_not_the_steady_state() -> None:
+    edges, ratios, _ = outer_layer_rings(INNER, OUTER, PROFILE, 20, 30)
+    moduli = MODULUS * np.where(ratios > 1.2, 1.31, 1.0)
+    steady = steady_cylinder(edges, BULK_COEFFICIENT ** (-1.0 / N) * ratios, N, PRESSURE, OUTSIDE)
+    hours = 0.05 / steady.equivalent_rate(OUTER)
+    settings = POISSON, N, BULK_COEFFICIENT * ratios**-N, PRESSURE, OUTSIDE
+    same = creep_cylinder(edges, MODULUS, *settings, hours)
+    before = creep_cylinder(edges, moduli, *settings, hours)
+    after = creep_cylinder(edges, moduli, *settings, hours, loading_modulus=MODULUS)
+    # stiffness that forms after loading is free of stress; before loading it attracts stress
+    assert after.hoop[:, 0] == pytest.approx(same.hoop[:, 0])
+    assert after.displacement[:, 0] == pytest.approx(same.displacement[:, 0])
+    assert before.hoop[-1, 0] > 1.2 * same.hoop[-1, 0]
+    middle, length = same.middle, np.diff(edges)
+    for history in (same, before, after):
+        assert history.equivalent[:, -1] == pytest.approx(steady.equivalent(middle), rel=2e-3)
+        # the hoop stress carries the pressures at every instant
+        carried = length @ history.hoop
+        assert carried == pytest.approx(np.full(len(carried), PRESSURE * INNER - OUTSIDE * OUTER))
+
+
 def test_the_steady_state_meets_the_full_equations() -> None:
     """Statements C5a, C5b and C2a: equilibrium and the flow rule, checked by differences."""
     edges, ratios, _ = outer_layer_rings(INNER, OUTER, PROFILE, 40, 10)

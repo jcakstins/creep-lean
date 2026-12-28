@@ -13,8 +13,11 @@ def section(paper: Context) -> list:
     return [
         "## Appendix C. Derivations of the preliminary results {#app:derivations}",
         text(
-            "The derivations of the five preliminary results of @sec:setting are given below. All",
-            "five are also proved in Lean (Appendix B).",
+            "The derivations of the five preliminary results of @sec:setting are given below.",
+            "All five are also proved in Lean (Appendix B), with two exceptions. The last",
+            f"sentence of {n.name('measured')} is derived here only. The last sentence of",
+            f"{n.name('order')} is not proved. It rests on constructed numerical cases, in which",
+            "the order is reversed at ductilities that differ by up to $1.96 a$.",
         ),
         text(
             f"*{n.name('slice-strain')}.* The second relation of @eq:model at time $t$ is",

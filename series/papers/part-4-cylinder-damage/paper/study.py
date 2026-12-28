@@ -273,11 +273,16 @@ def before_the_steady_state() -> dict:
     """The time before the steady state, by the solver: a uniform layer of the published depth
     on the outer surface, present at loading or hardening under the held pressure. Pressure is
     set so that the tube without a layer has the reference von Mises stress at its surface in
-    the steady state. Strains scale with that stress."""
+    the steady state. Strains scale with that stress. The layer has the modulus of the bulk, or
+    that of the carburised steel. In a layer that forms under pressure the higher modulus is there
+    just after loading, free of stress; one that rises with the strength lies between the two."""
     depth = tests.CONDITIONS[0].carburised_depth
     modulus = tests.MODULUS_AS_RECEIVED
     rows = []
-    for ratio, strength in itertools.product(RADIUS_RATIOS, (1.0, 1.75, 2.0, 2.27)):
+    for ratio, (strength, stiffness) in itertools.product(
+        RADIUS_RATIOS,
+        ((1.0, 1.0), *itertools.product((1.75, 2.0, 2.27), (1.0, earlier.MODULUS_RATIO))),
+    ):
         inner, outer = _radii(ratio)
         edges = np.concatenate(
             (np.linspace(inner, outer - depth, 31), np.linspace(outer - depth, outer, 13)[1:])
@@ -289,12 +294,13 @@ def before_the_steady_state() -> dict:
         final = np.where(layer, strength, 1.0)
         steady = steady_cylinder(edges, unit * final, N, pressure)
         surface_rate = float(steady.equivalent_rate(outer))
+        moduli = modulus * np.where(layer, stiffness, 1.0)
         cases = {}
-        modes = (
-            (("at_once", 0.0),)
-            if strength == 1.0
-            else (("at_once", 0.0), ("over_0.1_%", 1e-3), ("over_1_%", 1e-2))
-        )
+        modes = [("pre-carburised", 0.0)]  # with one modulus also the layer that forms at once
+        if stiffness > 1.0:
+            modes.append(("at_once", 0.0))
+        if strength > 1.0:
+            modes += [("over_0.1_%", 1e-3), ("over_1_%", 1e-2)]
         for label, strain in modes:
             span = strain / surface_rate
 
@@ -304,11 +310,16 @@ def before_the_steady_state() -> dict:
                 return BULK_COEFFICIENT * now**-N
 
             history = creep_cylinder(
-                edges, modulus, POISSON, N, coefficients, pressure, 0.0, span + 0.03 / surface_rate
+                edges,
+                moduli,
+                POISSON,
+                N,
+                coefficients,
+                pressure,
+                0.0,
+                span + 0.03 / surface_rate,
+                loading_modulus=None if label == "pre-carburised" else modulus,
             )
-            # Lamé's solution of the elastic tube with closed ends
-            elastic = math.sqrt(3.0) * pressure * (inner * outer / history.middle) ** 2
-            elastic /= outer**2 - inner**2
             moved = history.displacement[-1]
             hoop_gain = (moved - moved[0]) / outer
             middle = history.middle[-1]
@@ -336,10 +347,7 @@ def before_the_steady_state() -> dict:
                     np.all(np.diff(history.equivalent[-1]) >= -1e-6)
                 ),
                 "elastic_scale": float(
-                    (history.equivalent[-1, -1] - history.equivalent[-1, 0]) / modulus
-                ),
-                "elastic_stress_error": float(
-                    np.abs(history.equivalent[:, 0] / elastic - 1.0).max()
+                    (history.equivalent[-1, -1] - history.equivalent[-1, 0]) / moduli[-1]
                 ),
                 "steady_stress_error": float(
                     np.abs(
@@ -347,10 +355,18 @@ def before_the_steady_state() -> dict:
                     ).max()
                 ),
             }
+            if stiffness == 1.0 or label != "pre-carburised":  # one modulus during loading
+                # Lamé's solution of the elastic tube with closed ends
+                elastic = math.sqrt(3.0) * pressure * (inner * outer / history.middle) ** 2
+                elastic /= outer**2 - inner**2
+                cases[label]["elastic_stress_error"] = float(
+                    np.abs(history.equivalent[:, 0] / elastic - 1.0).max()
+                )
         rows.append(
             {
                 "radius_ratio": ratio,
                 "strength_ratio": strength,
+                "modulus_ratio": stiffness,
                 "pressure": pressure,
                 "surface_steady_stress": float(steady.equivalent(history.middle[-1])),
                 "cases": cases,
@@ -362,7 +378,8 @@ def before_the_steady_state() -> dict:
 def reading_from_loading() -> dict:
     """The prediction for a tube that is not in its steady state from the start: the strain of
     the outer surface at which the damage at the carburised depth, added up from loading with
-    the lowest published factor, reaches one. The layer is uniform and there at loading. The
+    the lowest published factor, reaches one. The layer is uniform and there at loading, with the
+    modulus of the carburised steel. The
     factor is that of the stress state at the depth, and for comparison the one at the free
     surface, which the prediction uses."""
     name, (p, q) = min(SPINDLER.items(), key=lambda item: spindler_free_surface(*item[1]))
@@ -381,7 +398,7 @@ def reading_from_loading() -> dict:
         hours = 0.03 / float(steady.equivalent_rate(outer))
         history = creep_cylinder(
             edges,
-            tests.MODULUS_AS_RECEIVED,
+            tests.MODULUS_AS_RECEIVED * np.where(strengths > 1.0, earlier.MODULUS_RATIO, 1.0),
             POISSON,
             N,
             BULK_COEFFICIENT * strengths**-N,
@@ -423,6 +440,7 @@ def run() -> dict:
         "wall": WALL,
         "creep_exponent": N,
         "modulus": tests.MODULUS_AS_RECEIVED,
+        "modulus_ratio": earlier.MODULUS_RATIO,
     }
 
 

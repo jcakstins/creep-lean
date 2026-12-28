@@ -186,7 +186,8 @@ def stress_modified_ductility() -> dict:
 
 def uniform_layer_damage() -> dict:
     """What a uniform layer with the mean strength understates at the surface, if the creep
-    strength follows the hardness and the ductility falls with stress (statement D5)."""
+    strength follows the hardness and the ductility falls with stress (statement D5). The strength
+    at the surface is that of the peak hardness, not that of the first slice."""
     rows = []
     for condition in tests.SECTIONED:
         peak_over_mean = []
@@ -194,7 +195,8 @@ def uniform_layer_damage() -> dict:
             (shares, strengths), _ = round_bar_parts(
                 tests.SPECIMEN_DIAMETER, _profile(condition, shape), SLICES
             )
-            peak_over_mean.append(uniform_layer(shares, strengths, N).peak_over_mean)
+            mean = uniform_layer(shares, strengths, N).mean_strength
+            peak_over_mean.append(condition.hardness_ratio / mean)
         rows.append(
             {
                 "condition": condition.name,
@@ -213,8 +215,10 @@ def carburised_in_service() -> dict:
     """A layer that hardens while the section is under load, against a specimen carburised
     first and loaded after. Loaded while alike, the layer starts at the mean stress and gains
     stress as it hardens, so by statement D1 its creep strain is below the specimen's. The
-    layers are the two of the High Mn cast."""
-    moduli = np.full(2, tests.MODULUS_AS_RECEIVED)
+    layers are the two of the High Mn cast. Each case is solved for a layer that keeps the modulus
+    of the bulk, as in statements S1 and S2, and for one whose modulus rises to that of the
+    carburised steel in step with its strength."""
+    modulus = tests.MODULUS_AS_RECEIVED
     rows = []
     curves = {}
     for condition, load, strength in itertools.product(
@@ -224,23 +228,37 @@ def carburised_in_service() -> dict:
         shares = np.array([1.0 - share, share])
         final = BULK_COEFFICIENT * np.array([1.0, strength**-N])
         steady = norton_steady(load, shares, final, N)
-        bound = (steady[1] - load) / moduli[1]
+        bound = (steady[1] - load) / modulus
         steady_rate = float(final[0] * steady[0] ** N)
-        lags = {}
-        for label, strains in (("at_once", 0.0), ("over_0.1_%", 1e-3), ("over_1_%", 1e-2)):
+        lags, stiffer = {}, {}
+        for (label, strains), (kind, ratio) in itertools.product(
+            (("at_once", 0.0), ("over_0.1_%", 1e-3), ("over_1_%", 1e-2)),
+            ((lags, 1.0), (stiffer, earlier.MODULUS_RATIO)),
+        ):
             hardening_hours = strains / steady_rate  # the specimen creeps about this far in it
 
-            def coefficients(hours: float, span=hardening_hours, target=strength) -> np.ndarray:
-                done = 1.0 if span == 0.0 else min(hours / span, 1.0)
-                return BULK_COEFFICIENT * np.array([1.0, (1.0 + (target - 1.0) * done) ** -N])
+            def formed(hours: float, span=hardening_hours) -> float:
+                """The share of the change of the layer's properties that is complete."""
+                return float(hours > 0.0) if span == 0.0 else min(hours / span, 1.0)
+
+            def coefficients(hours: float, formed=formed, target=strength) -> np.ndarray:
+                strength_now = 1.0 + (target - 1.0) * formed(hours)
+                return BULK_COEFFICIENT * np.array([1.0, strength_now**-N])
+
+            def moduli(hours: float, formed=formed, ratio=ratio) -> np.ndarray:
+                return modulus * np.array([1.0, 1.0 + (ratio - 1.0) * formed(hours)])
 
             history = harden_under_load(
                 load, shares, moduli, N, coefficients, hardening_hours + 0.03 / steady_rate
             )
             gained = history.total_strain - history.total_strain[0]
             lag = gained - history.creep_strain[1]
-            lags[label] = {"largest": float(lag.max()), "least": float(lag.min())}
-            if (condition, load, strength) == (tests.CONDITIONS[0], *SHOWN):
+            kind[label] = {
+                "largest": float(lag.max()),
+                "least": float(lag.min()),
+                "final": float(lag[-1]),
+            }
+            if ratio > 1.0 and (condition, load, strength) == (tests.CONDITIONS[0], *SHOWN):
                 # one case kept as a curve for the figure: about eighty points of it
                 kept = np.unique(np.linspace(0, len(gained) - 1, 80).round().astype(int))
                 curves[label] = {
@@ -255,6 +273,7 @@ def carburised_in_service() -> dict:
                 "layer_steady_stress": float(steady[1]),
                 "lag_bound": float(bound),
                 "lag": lags,
+                "lag_with_layer_modulus": stiffer,
             }
         )
     share = tests.layer_share(tests.CONDITIONS[0].carburised_depth)
@@ -262,7 +281,7 @@ def carburised_in_service() -> dict:
     return {"rows": rows, "shown": shown}
 
 
-def _sideways(history, load: float, steady: np.ndarray) -> dict:
+def _sideways(history, load: float, steady: np.ndarray, surface_modulus: float) -> dict:
     """What the radial and hoop stresses of one dwell amount to, at the surface and on the
     axis. Triaxialities and damage are ratios to uniaxial tension."""
     stress = np.stack((history.radial, history.hoop, history.axial))
@@ -295,9 +314,7 @@ def _sideways(history, load: float, steady: np.ndarray) -> dict:
         ),
         # the sideways term in the elastic axial strain of the surface slice, as a strain
         "sideways_strain": float(
-            POISSON
-            * np.abs(history.radial[-1] + history.hoop[-1]).max()
-            / tests.MODULUS_AS_RECEIVED
+            POISSON * np.abs(history.radial[-1] + history.hoop[-1]).max() / surface_modulus
         ),
         "factor": factors,
         "damage_over_uniaxial": damage,
@@ -316,10 +333,11 @@ def sideways_stress() -> dict:
     tensile curve of the bulk, and a harder ring carries its tensile strength times the stress
     of that curve at the same plastic strain. With the curve as published the bar flows by more
     than one per cent. Some of the published tests flowed by a few tenths of a per cent, so
-    both plastic cases are solved again with every stress of the curve `STRONGER` times as high."""
+    both plastic cases are solved again with every stress of the curve `STRONGER` times as high.
+    The modulus rises with hardness to that of the carburised steel. In the layer that forms under
+    load it has this value just after loading, free of stress."""
     load, dwell_strain, hardening_strain = 240.0, 0.015, 1e-3
     radius = 0.5 * tests.SPECIMEN_DIAMETER
-    modulus = tests.MODULUS_AS_RECEIVED
     rows = []
     for condition, shape in itertools.product(tests.SECTIONED, SHAPES):
         edges, ratios = round_bar_rings(radius, _profile(condition, shape), LAYER_RINGS, CORE_RINGS)
@@ -328,13 +346,23 @@ def sideways_stress() -> dict:
         steady = norton_steady(load, shares, final, N)
         steady_rate = float(final[0] * steady[0] ** N)
         hours = dwell_strain / steady_rate
+        hardened = (ratios - 1.0) / (condition.hardness_ratio - 1.0)  # one at the surface
+        moduli = tests.MODULUS_AS_RECEIVED * (1.0 + (earlier.MODULUS_RATIO - 1.0) * hardened)
         cases = {}
 
-        def solve(coefficients, plastic=None, hours=hours, edges=edges, steady=steady) -> dict:
+        def solve(
+            coefficients,
+            plastic=None,
+            loading_modulus=None,
+            hours=hours,
+            edges=edges,
+            steady=steady,
+            moduli=moduli,
+        ) -> dict:
             history = creep_round_bar(
-                edges, modulus, POISSON, N, coefficients, load, hours, plastic
+                edges, moduli, POISSON, N, coefficients, load, hours, plastic, loading_modulus
             )
-            return _sideways(history, load, steady)
+            return _sideways(history, load, steady, float(moduli[-1]))
 
         cases["loaded elastically"] = solve(final)
         for (name, surface), raised in itertools.product(
@@ -346,10 +374,10 @@ def sideways_stress() -> dict:
         ):
             if raised > 1.0:
                 name += ", stronger curve"
-            tensile = 1.0 + (surface - 1.0) / (condition.hardness_ratio - 1.0) * (ratios - 1.0)
+            tensile = 1.0 + (surface - 1.0) * hardened
             curve = earlier.BULK_TENSILE
             plastic = load_round_bar(
-                edges, modulus, POISSON, raised * curve.strength * tensile, curve.exponent, load
+                edges, moduli, POISSON, raised * curve.strength * tensile, curve.exponent, load
             )
             cases[name] = solve(final, plastic)
             cases[name]["surface_plastic_strain"] = -float(plastic[-1].sum())
@@ -360,7 +388,7 @@ def sideways_stress() -> dict:
             done = min(time / span, 1.0)
             return BULK_COEFFICIENT * (1.0 + (ratios - 1.0) * done) ** -N
 
-        cases["hardened under load"] = solve(hardening)
+        cases["hardened under load"] = solve(hardening, loading_modulus=tests.MODULUS_AS_RECEIVED)
         rows.append(
             {
                 "condition": condition.name,
@@ -400,6 +428,11 @@ def run() -> dict:
         },
         "creep_exponent": N,
         "modulus": tests.MODULUS_AS_RECEIVED,
+        "modulus_ratio": earlier.MODULUS_RATIO,
+        "carburised_steel": {
+            "layer_modulus": earlier.LAYER_MODULUS,
+            "bulk_modulus": earlier.BULK_MODULUS,
+        },
         "tests": sum(len(condition.tests) for condition in tests.SECTIONED),
     }
 

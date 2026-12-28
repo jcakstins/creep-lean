@@ -817,7 +817,8 @@ def _slope(damage, step=1e-4):
 
 def test_clock():
     """Draws (i), (ii) 1500 laws that are non-decreasing, with jumps and flat parts, a start at or
-    above the rest stress of either sign, 0 < k1 <= k2 and non-decreasing g >= 0; (iii), (iv) 300
+    above the rest stress of either sign, 0 < k1 <= k2 and any g >= 0, and in (ii) a ductility that
+    rises and falls with stress; (iii), (iv) 300
     Norton dwells with n1 and m1 of either sign; (v) 200 of them with shelves, and 60 dwells of a
     law that hardens or softens with strain, with and without a primary load, also with creep
     restarted from zero strain, where the rate is infinite at the start."""
@@ -835,11 +836,11 @@ def test_clock():
                 grid.stress(fast * phi, stiffness, slow * part * t / fast), abs=1e-9
             )
         spent = [grid.times(k * phi, stiffness, t) for k in (slow, fast)]
-        g = grid.values(rng, rng.uniform(0, 2) * (case % 4 > 1))
+        g = _between(rng, 1e-2, 1e2) * rng.uniform(0, 1, phi.size) * rng.integers(0, 2, phi.size)
         assert slow * (g @ spent[0]) <= fast * (g @ spent[1]) * (1 + 1e-9) + 1e-12
         # (ii): the damage counts the whole creep rate, also what the primary load sustains
         f = phi + (rng.uniform(0, 3) if primary else 0.0)
-        ductility = 1 / (0.1 + grid.values(rng, 0.0))
+        ductility = np.exp(rng.uniform(-3, 3, phi.size))
         damage = [k * ((f / ductility) @ used) for k, used in zip((slow, fast), spent, strict=True)]
         assert damage[0] <= damage[1] * (1 + 1e-9) + 1e-12
 
@@ -917,6 +918,8 @@ def test_clock():
         scale, size, floor = _between(rng, 1e-2, 1), _between(rng, 1e-2, 1e2), 0.0
         if case % 2:
             floor = rng.uniform(0.1, 1.0)
+            if m < 0:  # a softening law held by a primary load creeps by exp(size / scale)
+                scale = max(scale, 2 * size)
         before, power, first = scale, 1.0, 0.0
         if case % 4 > 1:  # restarted: with t = v^(m + 1) the strain is regular in v from the start
             m = abs(m) + 0.1

@@ -265,15 +265,15 @@ theorem clock_applies (T : ℝ) : ∀ t ∈ Icc 0 T,
   scaled_law_history one_pos one_pos one_law.1 one_pos one_le_two (scaled zero_le_one T)
     (scaled zero_le_two T)
 
-/-- `F6` and `F7`: with the ductility `1/(1 + σ)`, twice the creep rate raises the damage. -/
+/-- `F6` and `F7`: with the ductility `1 + σ`, which rises with stress, twice the creep rate raises
+the damage. -/
 theorem faster_applies :
-    dwellDamage (fun _ s => (1 + s)⁻¹) (fun s => 1 * norton 1 2 s) (fun t => (1 + 1 / 1 * t)⁻¹) 1 ≤
-      dwellDamage (fun _ s => (1 + s)⁻¹) (fun s => 2 * norton 1 2 s)
+    dwellDamage (fun _ s => 1 + s) (fun s => 1 * norton 1 2 s) (fun t => (1 + 1 / 1 * t)⁻¹) 1 ≤
+      dwellDamage (fun _ s => 1 + s) (fun s => 2 * norton 1 2 s)
         (fun t => (1 + 2 / 1 * t)⁻¹) 1 :=
   dwellDamage_mono_creepRate_of_stressOnly one_pos one_pos one_law.1 one_law.2.2 zero_le_one
-    zero_le_one one_pos one_le_two
-    (fun s hs _ _ h => inv_anti₀ (by linarith [hs.1]) (by linarith))
-    (fun s hs => inv_pos.2 (by linarith [hs.1])) (scaled zero_le_one 1) (scaled zero_le_two 1)
+    zero_le_one one_pos one_le_two (by fun_prop)
+    (fun s hs => by linarith [hs.1]) (scaled zero_le_one 1) (scaled zero_le_two 1)
 
 /-- `F16a`: the law with twice the creep rate has the lower stress, and over the time 1 the mean
 stress `log(3)/2` against `log 2`. -/
@@ -411,14 +411,13 @@ theorem floor_r5_applies :
 /-- `F8`: with a primary load too, a faster creep rate raises the damage when the ductility depends
 on stress only. -/
 theorem floor_faster_applies :
-    dwellDamage (fun _ s => (1 + s)⁻¹) (fun s => 1 * norton 1 1 s)
+    dwellDamage (fun _ s => 1 + s) (fun s => 1 * norton 1 1 s)
         (fun t => 1 + 1 * Real.exp (-(1 / 1 * t))) 1 ≤
-      dwellDamage (fun _ s => (1 + s)⁻¹) (fun s => 2 * norton 1 1 s)
+      dwellDamage (fun _ s => 1 + s) (fun s => 2 * norton 1 1 s)
         (fun t => 1 + 1 * Real.exp (-(2 / 1 * t))) 1 := by
   refine floor_dwellDamage_mono_creepRate_of_stressOnly (σss := 1) (σ₀ := 1 + 1) one_pos one_pos
     line.1 (by rw [norton_one]; norm_num) (by norm_num) zero_le_one one_pos one_le_two
-    (fun s hs _ _ h => inv_anti₀ (by linarith [hs.1]) (by linarith))
-    (fun s hs => inv_pos.2 (by linarith [hs.1])) ?_ ?_
+    (by fun_prop) (fun s hs => by linarith [hs.1]) ?_ ?_
   · rw [norton_scaled]
     exact settling 1 1 1 1 1
   · rw [norton_scaled]

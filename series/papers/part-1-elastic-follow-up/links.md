@@ -59,7 +59,7 @@ confirms them apart from Lean, and what stands behind everything else.
 | `g'(x) = x^(q-2) e^(a\/x) h(x)` | The function that decides the sign | Lean: `nortonConstrainedDamage_strictMono_A`, `critical_constraint`; computer algebra: `constrained_dwell.py: g' = x^(q-2) exp(a/x) h` |
 | `x^q (1 - x^(n-1)) - n_1 (n - 1) integral_x^1 r^(q-1) e^(-a` | The condition that the critical constraint comes from | Lean: `critical_constraint`, `constraintKernel`; computer algebra: `constrained_dwell.py: d(A^(-n1) J)/dA = A^(-n1) g / ((n - 1) A)` |
 | `(d_c (Z_2))/Z_2` | The damage over the follow-up factor falls as the factor grows | Lean: `dwellDamage_div_Z_antitone`, `dwellDamage_eq_stress_integral` |
-| `D^+ p = r p (m/e + E/Z n/sigma)` | The reciprocals of the primary and of the secondary creep rate along a dwell | Lean: `sh_twoStage_rate_mono_Z`, `slowness`; computer algebra: `bands_and_records.py: d(e^m s^(-n) / A)/dt = r p (m/e + (E/Z) n/s)` |
+| `D^+ v = r v (m/e + E/Z n/sigma)` | The reciprocals of the primary and of the secondary creep rate along a dwell | Lean: `sh_twoStage_rate_mono_Z`, `slowness`; computer algebra: `bands_and_records.py: d(e^m s^(-n) / A)/dt = r p (m/e + (E/Z) n/s)` |
 
 ## Claims in the text
 
@@ -77,6 +77,7 @@ confirms them apart from Lean, and what stands behind everything else.
 |  | If the ductility stayed at the edge of a shelf for the whole dwell, the damage could have no derivative | computer algebra: `dwell.py: n n1 = m1: the ductility C A^n1 does not change with stress`, `dwell.py: n n1 = m1 at the lower shelf: the slope in A jumps by -n1 damage / A`; test: `statements.py: check_bands_shelves_records` |
 |  | If p >= 0 the damage rate is lowest at the end of the dwell, so T D(sigma_T) <= d_c | Lean: `nortonSmdeDamage_anti_A`, `smde_damageRate_monotone_iff` |
 |  | The diffusion-controlled regime of Hales is case (iii) as a rupture time and case (i) as a ductility against strain rate | known: the regime is that of [@hales1994, Eqs 4 to 10]; Lean: `inverse_stress_rupture_exponents`; computer algebra: `bands_and_records.py: {label}: damage rate = stress / R and q = 2 - n` |
+|  | With a primary load the rule for the conservative creep law in the transition region does not apply: the forward creep comes on top, and a computed case has the opposite order | Lean: `floor_creepStrain_eq`; test: `test_dwell.py: test_with_a_primary_load_the_rule_for_the_transition_region_selects_the_wrong_law` |
 |  | How much the choice of the creep law matters in the band of creep rates | study: `creep_scatter`, `ductility_ranges`, `curves` |
 |  | A factor on the whole ductility curve divides every damage and both terms of the bound | computer algebra: `dwell.py: a ductility curve times c: damage rate and both terms of the bound are divided by c` |
 |  | A multiaxial ductility factor is a constant when the stress components relax in proportion | Lean: `smde_mul_multiaxialFactor`, `vonMises`, `multiaxialFactor`; test: `statements.py: check_bands_shelves_records` |

@@ -154,18 +154,21 @@ def surface_strain(outer_radius: float, depth: float, creep_strain: float) -> fl
 
 def creep_cylinder(
     edges: Sequence[float],
-    modulus: float,
+    modulus: float | Sequence[float],
     poisson: float,
     exponent: float,
     coefficients: Callable[[float], Sequence[float]] | Sequence[float],
     inner_pressure: float,
     outer_pressure: float,
     hours: float,
+    loading_modulus: float | None = None,
 ) -> RingHistory:
     """Load a cylinder of uniform rings elastically at time zero, with closed ends, and hold
-    the pressures while the rings creep by Norton's law. `coefficients` are the Norton
+    the pressures while the rings creep by Norton's law. `modulus` is one for all rings or one
+    for each. `coefficients` are the Norton
     coefficients of the rings, or a function of time in hours that returns them (a layer that
-    hardens under load)."""
+    hardens under load). `loading_modulus` is the modulus of every ring during loading, if the
+    rings take on `modulus` just after, with the new stiffness free of stress."""
     edges = np.asarray(edges, dtype=float)
     return creep_rings(
         edges,
@@ -176,4 +179,5 @@ def creep_cylinder(
         (inner_pressure * edges[0], -outer_pressure * edges[-1]),
         0.5 * (inner_pressure * edges[0] ** 2 - outer_pressure * edges[-1] ** 2),
         hours,
+        loading_modulus=loading_modulus,
     )

@@ -34,6 +34,7 @@ CREEP_RATE_REDUCTION_RANGE = (17.9, 30.8)
 BULK_MODULUS = 157e3
 LAYER_MODULUS = 205e3
 LAYER_MODULUS_RANGE = (176e3, 239e3)
+MODULUS_RATIO = LAYER_MODULUS / BULK_MODULUS
 
 # Creep ductility: about 1 % in the layer, with 0.75 % advised for assessments, a factor of
 # about 3.5 below the bulk (thesis Sections 2.2.4 and 3.5). Taken as constants here.

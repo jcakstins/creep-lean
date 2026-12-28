@@ -128,6 +128,31 @@ def test_plastic_flow_of_all_rings_leaves_little_sideways_stress():
     assert np.allclose(axial / axial[0], ratios, rtol=0.02)
 
 
+def test_a_stiffer_layer_carries_more_when_loaded_and_forms_free_of_stress_after():
+    # Poisson's ratio is the same, so elastic loading leaves uniaxial stress in proportion to
+    # the moduli; stiffness that forms after loading changes no stress and no shape
+    edges, coefficients, steady, rate = bar()
+    moduli = MODULUS * np.where(np.arange(len(edges) - 1) >= 15, 1.31, 1.0)
+    before = creep_round_bar(edges, moduli, POISSON, N, coefficients, LOAD, 0.2 / rate)
+    shares = np.diff(edges**2) / RADIUS**2
+    assert np.allclose(before.axial[:, 0], LOAD * moduli / (shares @ moduli), rtol=1e-9)
+    assert np.abs(before.hoop[:, 0]).max() < 1e-7 and np.abs(before.radial[:, 0]).max() < 1e-7
+    after = creep_round_bar(
+        edges, moduli, POISSON, N, coefficients, LOAD, 0.2 / rate, loading_modulus=MODULUS
+    )
+    assert np.allclose(after.axial[:, 0], LOAD, rtol=1e-9)
+    assert after.axial_strain[0] == pytest.approx(LOAD / MODULUS)
+    for history in (before, after):
+        assert np.allclose(history.axial[:, -1], steady, rtol=2e-3)
+        assert np.allclose(shares @ history.axial, LOAD, rtol=1e-6)
+    # what follows is the response of the stiffer bar: the elastic strain that each ring gains
+    # in the axial direction is that of its change of stress at its own modulus
+    change = [part[:, -1] - part[:, 0] for part in (after.axial, after.hoop, after.radial)]
+    elastic = (change[0] - POISSON * (change[1] + change[2])) / moduli
+    gained = after.axial_strain[-1] - after.axial_strain[0]
+    assert np.allclose(elastic + after.axial_creep_strain[:, -1], gained, rtol=1e-6)
+
+
 def test_the_axis_must_be_the_first_edge():
     with pytest.raises(ValueError, match="axis"):
         creep_round_bar([1.0, 2.0], MODULUS, POISSON, N, [BULK_COEFFICIENT], LOAD, 1.0)

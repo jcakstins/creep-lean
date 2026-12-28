@@ -399,3 +399,11 @@ why = "The bounds need a steady state."
 verdict = "repaired"
 severity = "minor"
 now = "| Non-decreasing in stress, with a steady state; no power law required |"
+
+[[fault]]
+found = "2026-12-28 by the author"
+was = "with inferred layer properties and the modulus of the bulk for the layer, the computed creep strain of the layer is within −0.05 to +0.19 % strain"
+why = "The condition was printed, but carburised steel has a modulus about 1.31 times that of the bulk, and the value was available. The allowance is inversely proportional to the modulus, so the printed range was wider than that of the material."
+verdict = "repaired"
+severity = "minor"
+now = "with inferred strengths of the layer and 1.31 times the modulus of the bulk, the computed creep strain of the layer is within −0.04 to +0.15 % strain"

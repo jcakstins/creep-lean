@@ -8,6 +8,7 @@ from paperkit import (
     KIT,
     Context,
     bullets,
+    sig,
     text,
 )
 
@@ -33,7 +34,7 @@ def section(paper: Context) -> list:
         for name, group in (("elastic", elastic), ("much", flowed), ("little", little))
     }
     assert max(left["much"]) < min(left["little"]) < min(left["elastic"])
-    assert max(left["little"]) > max(left["elastic"])
+    assert min(left["elastic"]) < max(left["little"]) < max(left["elastic"])
     flow = {
         name: [100 * case["axis_plastic_strain"] for case in group]
         for name, group in (("much", flowed), ("little", little))
@@ -77,9 +78,11 @@ def section(paper: Context) -> list:
         ),
         "### Preliminary results",
         text(
-            "The following five statements apply to this model. Each is known or follows in a few",
-            "lines, no novelty is claimed, and each is machine-checked (Appendix B). The",
-            "derivations are given in Appendix C.",
+            "Of the following five statements, the first three apply to this model, and the last",
+            "two concern the radial and hoop stresses that it omits. Each is known or follows in a",
+            "few lines, and no novelty is claimed. They are machine-checked (Appendix B), except",
+            "for the last sentence of the second and of the third, which are explained with the",
+            "derivations in Appendix C.",
         ),
         bullets(
             n.line(
@@ -128,11 +131,16 @@ def section(paper: Context) -> list:
             f"By {n.name('bar-steady')} the parallel-slice model is sufficient for a round",
             "specimen in the steady state. Before the steady state it omits a radial and a hoop",
             "stress. These were computed with a model of concentric rings that includes all",
-            f"three stress components, for the four published layers at {study['load']:.0f} MPa.",
+            f"three stress components, for the four published layers at {study['load']:.0f} MPa,",
+            "with a creep strength proportional to hardness, three assumed shapes of the hardness",
+            f"profile, a Poisson's ratio of {study['poisson']:g} and a modulus that increases with",
+            f"hardness to {sig(paper.results['modulus_ratio'], 3)} times that of the bulk at the",
+            "surface [@cakstins2020].",
             f"The hoop compression at the surface has a maximum of {span(hoop)} MPa in the cases",
             f"computed, is below {upper(hoop_at_end)} MPa by {100 * study['dwell_strain']:g} %",
             "creep strain, and leaves the damage at the surface, evaluated with Spindler's",
-            f"multiaxial factor [@spindler2004], at {span(damage, 3)} times the uniaxial value.",
+            "multiaxial factor [@spindler2004] and a constant uniaxial ductility, at",
+            f"{span(damage, 3)} times the uniaxial value.",
             "The finite element analyses of [@cakstins2020] also showed a minor influence on the",
             "ductility. No novelty is claimed for this result.",
         ),
@@ -147,7 +155,8 @@ def section(paper: Context) -> list:
             f"had a lower plastic strain on loading: the range is {span(published)} %. With a",
             f"tensile curve {study['stronger_curve']:g} times as high the plastic strain is",
             f"{span(flow['little'])} %, and the compression is {span(left['little'])} MPa, which",
-            "is similar to that after elastic loading. If the plastic strain on loading exceeds",
+            "is of the magnitude found after elastic loading. If the plastic strain on loading",
+            "exceeds",
             "one per cent and the layer subsequently sheds load in the dwell, the hoop stress at",
             f"the surface can become tensile, here by at most {upper(tension)} MPa.",
         ),

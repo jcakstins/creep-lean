@@ -105,6 +105,39 @@ def test_damage_on_the_lower_shelf_is_creep_strain_over_the_shelf():
     assert history.total_rate_dependent_damage == 0.0
 
 
+def test_with_a_primary_load_the_rule_for_the_transition_region_selects_the_wrong_law():
+    # Without a primary load the highest creep rate of a band is the most damaging one only if it
+    # leaves the stress at or above x* of its start. Norton creep, a ductility without shelves.
+    mean = Material(
+        type_316h.YOUNGS_MODULUS,
+        type_316h.secondary_creep_law(550),
+        type_316h.ductility().without_shelves(),
+    )
+    turning = 0.454  # x* for n = 8.2, n1 = 0.28, m1 = 0
+    band = (0.17, 0.3, 1.0, 3.0, 6.0)
+
+    def dwells(primary):
+        return [
+            simulate_dwell(
+                mean.with_creep_scaled(factor),
+                start_stress=400.0,
+                hours=10_000.0,
+                follow_up=1.0,
+                primary_stress=primary,
+            )
+            for factor in band
+        ]
+
+    # every law of the band relaxes the stress beyond x*, so that the rule selects the slowest
+    without, with_load = dwells(0.0), dwells(150.0)
+    assert all(h.end_stress < turning * 400.0 for h in without + with_load)
+    damage = [h.total_damage for h in without]
+    assert damage == sorted(damage, reverse=True)
+    damage = [h.total_damage for h in with_load]
+    assert damage == sorted(damage)
+    assert damage[-1] > 2.0 * damage[0]
+
+
 @pytest.mark.parametrize(
     "conditions",
     [

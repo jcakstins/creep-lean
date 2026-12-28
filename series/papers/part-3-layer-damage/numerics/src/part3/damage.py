@@ -58,29 +58,33 @@ def smde_steady_damage_rates(
 def harden_under_load(
     mean_stress: float,
     shares: Sequence[float],
-    moduli: Sequence[float],
+    moduli: Callable[[float], Sequence[float]] | Sequence[float],
     exponent: float,
     coefficients: Callable[[float], Sequence[float]],
     hours: float,
 ) -> BarsHistory:
-    """Bars loaded elastically while all alike, whose Norton coefficients then change with
+    """Bars loaded elastically, whose Norton coefficients then change with
     time under the held load: `coefficients(t)` gives them at `t` hours. This is a layer that
-    carburises in service, where the test specimens were carburised first and loaded after."""
-    shares, moduli = np.asarray(shares, dtype=float), np.asarray(moduli, dtype=float)
-    stiffness = shares * moduli
+    carburises in service, where the test specimens were carburised first and loaded after.
+    `moduli` are fixed, or a function of time as well, with the moduli during loading at time
+    zero. Stiffness that forms under load is free of stress: a change of stress adds elastic
+    strain at the modulus of that instant, and a change of modulus adds none."""
+    shares = np.asarray(shares, dtype=float)
+    varying = callable(moduli)
+    fixed = None if varying else np.asarray(moduli, dtype=float)
+    bars = len(shares)
 
-    def stresses(creep: np.ndarray) -> np.ndarray:
-        strain = (mean_stress + stiffness @ creep) / stiffness.sum()
-        return moduli * (strain - creep)
+    def modulus(time: float) -> np.ndarray:
+        return np.asarray(moduli(time), dtype=float) if varying else fixed
 
-    def rates(state: np.ndarray) -> list[float]:
-        creep, time = np.asarray(state[:-1]), state[-1]
-        stress = stresses(creep)
-        rate = np.asarray(coefficients(time)) * np.abs(stress) ** exponent * np.sign(stress)
-        return [*rate, 1.0]
+    def rates(state: np.ndarray) -> np.ndarray:
+        stress, time = state[bars : 2 * bars], state[-1]
+        creep = np.asarray(coefficients(time)) * np.abs(stress) ** exponent * np.sign(stress)
+        now = modulus(time)
+        strain = (shares * now) @ creep / (shares @ now)  # the load stays the same
+        return np.concatenate((creep, now * (strain - creep), [strain, 1.0]))
 
-    times, state = integrate(rates, [0.0] * len(shares) + [0.0], hours)
-    creep = state[:, :-1]
-    stress = np.array([stresses(c) for c in creep]).T
-    strain = np.array([(mean_stress + stiffness @ c) / stiffness.sum() for c in creep])
-    return BarsHistory(times, stress, creep.T, strain)
+    loading = mean_stress / float(shares @ modulus(0.0))
+    initial = np.concatenate((np.zeros(bars), loading * modulus(0.0), [loading, 0.0]))
+    times, states = integrate(rates, initial, hours)
+    return BarsHistory(times, states[:, bars : 2 * bars].T, states[:, :bars].T, states[:, -2])

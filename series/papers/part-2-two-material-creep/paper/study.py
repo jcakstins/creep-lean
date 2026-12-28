@@ -7,11 +7,12 @@ paper is typeset from that file and from nothing else.
 Every case is carburised Type 316H steel at 550 °C with the published values of
 `part2.precarburised_tests`: bar 1 is the bulk and bar 2 the carburised layer.
 The bulk creeps by Norton's law fitted to the published rates of the cast as received. What
-the published data do not give is left as a ratio and varied:
+these tests do not give is a ratio, and is varied:
 
     creep strength ratio    the layer's stress over the bulk's at one creep rate
     tensile ratio           the layer's stress over the bulk's when loading ends
-    modulus ratio           the layer's Young's modulus over the bulk's
+    modulus ratio           the layer's Young's modulus over the bulk's, from
+                            `part2.carburised_316h`
 """
 
 from __future__ import annotations
@@ -51,7 +52,15 @@ LOADS = (200.0, 240.0, 296.0)  # mean stress in MPa: the range of the published 
 TIME_CONSTANTS = 40.0  # each case is run for this many time constants of the approach
 SLICES = 400  # rings that a graded layer is cut into for sums over the section
 SLICES_SOLVED = 12  # rings when the slices are integrated in time
-MODULUS_RATIOS = (1.0, 1.3)  # the layer's modulus is not in the published sources that were read
+# The layer's modulus over that of the bulk: the values of the thesis, which every case has, and
+# with the modulus of the bulk and the limits of the range in the thesis for comparison.
+MODULUS_RATIO = earlier.MODULUS_RATIO
+MODULUS_RATIOS = (
+    1.0,
+    earlier.LAYER_MODULUS_RANGE[0] / earlier.BULK_MODULUS,
+    MODULUS_RATIO,
+    earlier.LAYER_MODULUS_RANGE[1] / earlier.BULK_MODULUS,
+)
 # Creep strain of the specimen at which the published tests report cracks as deep as the
 # carburised layer; used as the strain at which the layer stops carrying its share.
 CRACKING_STRAIN = 0.005
@@ -80,7 +89,7 @@ def coefficients(strength_ratio: float) -> tuple[float, float]:
     return (BULK_COEFFICIENT, BULK_COEFFICIENT * strength_ratio ** (-N))
 
 
-def carburised(share: float, strength_ratio: float, modulus_ratio: float = 1.0) -> TwoBar:
+def carburised(share: float, strength_ratio: float, modulus_ratio: float = MODULUS_RATIO) -> TwoBar:
     bulk = Material(BULK_MODULUS, CreepLaw.norton(BULK_COEFFICIENT, N), _NO_DAMAGE)
     layer = Material(
         BULK_MODULUS * modulus_ratio,
@@ -220,20 +229,20 @@ def _case(load: float, share: float, tensile_ratio: float, strength_ratio: float
     start, mismatch = start_of_dwell(structure, load, tensile_ratio)
     steady = norton_steady_stresses(load, shares, coefficients(strength_ratio), N)
     steady_rate = BULK_COEFFICIENT * steady[0] ** N
-    per_constant = strain_per_time_constant(
-        load, shares, (BULK_MODULUS, BULK_MODULUS), coefficients(strength_ratio), N
-    )
+    moduli = tuple(bar.material.modulus for bar in structure.bars)
+    per_constant = strain_per_time_constant(load, shares, moduli, coefficients(strength_ratio), N)
     time_constant = per_constant / steady_rate
     history = structure.simulate(load, TIME_CONSTANTS * time_constant, mismatch)
     line = steady_rate * history.hours
     sheds = 1 if start[1] >= steady[1] else 0  # the bar that starts above its steady stress
-    allowance = structure.follow_up(sheds) / BULK_MODULUS * (start[sheds] - steady[sheds])
+    allowance = structure.follow_up(sheds) / moduli[sheds] * (start[sheds] - steady[sheds])
     excess = history.creep_strain - line  # creep strain beyond the steady-state line
     # The rate of the common total strain is the stiffness-weighted mean of the two creep
     # rates (differentiate the reduction). Its lowest value is what a test would report as
     # the minimum creep rate.
     a_bulk, a_layer = coefficients(strength_ratio)
-    total_rate = shares[0] * a_bulk * history.stress[0] ** N + shares[1] * a_layer * (
+    weights = np.multiply(shares, moduli) / np.dot(shares, moduli)
+    total_rate = weights[0] * a_bulk * history.stress[0] ** N + weights[1] * a_layer * (
         history.stress[1] ** N
     )
     lowest_so_far = np.minimum.accumulate(total_rate) / steady_rate
@@ -245,7 +254,7 @@ def _case(load: float, share: float, tensile_ratio: float, strength_ratio: float
     assert np.all(shed >= steady[sheds] - slack_stress)
     assert np.all(gained <= steady[gains] + slack_stress)
     # S2: the creep strains against the follow-up strain of the stress change so far
-    so_far = structure.follow_up(sheds) / BULK_MODULUS * (start[sheds] - shed)
+    so_far = structure.follow_up(sheds) / moduli[sheds] * (start[sheds] - shed)
     assert np.all(so_far <= allowance + slack)
     assert np.all(excess[sheds] >= -slack) and np.all(excess[sheds] <= so_far + slack)
     assert np.all(excess[gains] <= slack) and np.all(excess[gains] >= -so_far - slack)
@@ -276,7 +285,7 @@ def _case(load: float, share: float, tensile_ratio: float, strength_ratio: float
         "layer_sheds": bool(sheds == 1),
         "allowance": allowance,
         "layer_over_strain": signed,  # the allowance with its sign: positive if the layer sheds
-        "thin_layer_estimate": load * (tensile_ratio - strength_ratio) / BULK_MODULUS,
+        "thin_layer_estimate": load * (tensile_ratio - strength_ratio) / moduli[1],
         "layer_excess_strain": float(excess[1, -1]),
         "lowest_strain_rate_over_steady": float(total_rate.min() / steady_rate),
         "lowest_rate_after": {  # in a test that ends after so many time constants
@@ -288,26 +297,48 @@ def _case(load: float, share: float, tensile_ratio: float, strength_ratio: float
     }
 
 
-def _over_strain(load: float, share: float, tensile_ratio: float, strength_ratio: float) -> float:
+def _over_strain(
+    load: float, share: float, tensile_ratio: float, strength_ratio: float, modulus_ratio: float
+) -> float:
     """The allowance of the layer with its sign: positive if the layer sheds stress."""
-    structure = carburised(share, strength_ratio)
+    structure = carburised(share, strength_ratio, modulus_ratio)
     start, _ = start_of_dwell(structure, load, tensile_ratio)
     steady = norton_steady_stresses(load, (1.0 - share, share), coefficients(strength_ratio), N)
-    return structure.follow_up() / BULK_MODULUS * (start[1] - steady[1])
+    return structure.follow_up() / structure.second.material.modulus * (start[1] - steady[1])
+
+
+def _over_strain_range(
+    layer_shares: tuple[float, ...], tensile_ratios: tuple[float, ...], modulus_ratio: float
+) -> list[float]:
+    """The range of the layer's allowance over the loads and the strength ratios that the tests
+    need, for the layers and tensile ratios given."""
+    over = [
+        _over_strain(load, share, tensile_ratio, ratio, modulus_ratio)
+        for share in layer_shares
+        for load in LOADS
+        for tensile_ratio in tensile_ratios
+        for ratio in strength_ratios()[1:]
+    ]
+    return [min(over), max(over)]
 
 
 def single_specimens() -> dict:
     """The tensile ratios that the single specimens with the deeper layer give, and the range of
-    the layer's allowance over them, the loads and the strength ratios that the tests need."""
-    share = CONDITION_SHARES[0]
+    the layer's allowance over them."""
     tensile = published_tests()["specimen_proof_stress"]["tensile_ratio_range"]
-    over = [
-        _over_strain(load, share, tensile_ratio, ratio)
-        for load in LOADS
-        for tensile_ratio in tensile
-        for ratio in strength_ratios()[1:]
+    over = _over_strain_range(CONDITION_SHARES[:1], tensile, MODULUS_RATIO)
+    return {"tensile_ratios": tensile, "over_strain": over}
+
+
+def other_moduli(tensile_ratios: tuple[float, ...]) -> list[dict]:
+    """The range of the layer's allowance in the cases, for each modulus of the layer."""
+    return [
+        {
+            "modulus_ratio": modulus_ratio,
+            "over_strain": _over_strain_range(CONDITION_SHARES, tensile_ratios, modulus_ratio),
+        }
+        for modulus_ratio in MODULUS_RATIOS
     ]
-    return {"tensile_ratios": tensile, "over_strain": [min(over), max(over)]}
 
 
 def cases() -> dict:
@@ -324,7 +355,9 @@ def cases() -> dict:
         "cracking_strain": CRACKING_STRAIN,
         "tensile_ratios": tensile,
         "strength_ratios": strength_ratios(),
+        "modulus_ratio": MODULUS_RATIO,
         "single_specimens": single_specimens(),
+        "other_moduli": other_moduli(tensile),
         "rows": rows,
     }
 
@@ -340,9 +373,8 @@ def history_for_figure() -> dict:
     start, mismatch = start_of_dwell(structure, load, tensile_ratio)
     steady = norton_steady_stresses(load, shares, coefficients(ratio), N)
     steady_rate = BULK_COEFFICIENT * steady[0] ** N
-    per_constant = strain_per_time_constant(
-        load, shares, (BULK_MODULUS, BULK_MODULUS), coefficients(ratio), N
-    )
+    moduli = tuple(bar.material.modulus for bar in structure.bars)
+    per_constant = strain_per_time_constant(load, shares, moduli, coefficients(ratio), N)
     hours = TIME_CONSTANTS * per_constant / steady_rate
     history = structure.simulate(load, hours, mismatch)
     single = simulate_dwell(
@@ -353,7 +385,7 @@ def history_for_figure() -> dict:
         primary_stress=steady[1],
     )
     assert np.all(history.stress[1] <= single.stress + 1e-9)  # statement S3
-    allowance = structure.follow_up() / BULK_MODULUS * (start[1] - steady[1])
+    allowance = structure.follow_up() / moduli[1] * (start[1] - steady[1])
     return {
         "load": load,
         "layer_share": share,
@@ -379,7 +411,7 @@ def displacement_control() -> dict:
     ductility = Ductility(coefficient=0.5, rate_exponent=rate_exponent)
     a_bulk, a_layer = coefficients(2.0)
     shares, hours, mismatch = (0.5, 0.5), 1e4, -1.5e-3
-    layer = Material(BULK_MODULUS, CreepLaw.norton(a_layer, N), ductility)
+    layer = Material(BULK_MODULUS * MODULUS_RATIO, CreepLaw.norton(a_layer, N), ductility)
     rows = []
     for partner_factor in (0.0, 1.0, 10.0, 100.0, 1000.0):
         creep = CreepLaw.norton(a_bulk * partner_factor, N) if partner_factor else CreepLaw(())
@@ -389,7 +421,7 @@ def displacement_control() -> dict:
         history = structure.simulate(0.0, hours, mismatch)
         effective = a_layer + a_bulk * partner_factor * (shares[1] / shares[0]) ** N
         single = simulate_dwell(
-            Material(BULK_MODULUS, CreepLaw.norton(effective, N), ductility),
+            Material(layer.modulus, CreepLaw.norton(effective, N), ductility),
             start_stress=float(history.stress[1, 0]),
             hours=hours,
             follow_up=structure.follow_up(),
@@ -503,7 +535,8 @@ def graded_loading() -> dict:
     cut into slices. The creep strength of each slice follows its hardness. Its stress when
     loading ends is a multiple of the core's that rises with hardness in the same way, up to
     `surface_tensile_ratio` at the surface: equal to the hardness ratio there if tensile
-    strength follows hardness too, or the ratio of the published proof stresses."""
+    strength follows hardness too, or the ratio of the published proof stresses. Its modulus
+    rises with hardness in the same way, up to `MODULUS_RATIO` times that of the core."""
     condition, load = tests.CONDITIONS[0], 240.0
     shares, ratios = _slices(condition, "erfc", SLICES_SOLVED)
     proof = []
@@ -519,18 +552,19 @@ def graded_loading() -> dict:
             }
         )
     creep_coefficients = BULK_COEFFICIENT * ratios ** (-N)
+    hardened = (ratios - 1.0) / (condition.hardness_ratio - 1.0)  # one at the surface
+    moduli = BULK_MODULUS * (1.0 + (MODULUS_RATIO - 1.0) * hardened)
     structure = Bars(
         tuple(
-            Bar(Material(BULK_MODULUS, CreepLaw.norton(a, N), _NO_DAMAGE), s)
-            for a, s in zip(creep_coefficients, shares, strict=True)
+            Bar(Material(modulus, CreepLaw.norton(a, N), _NO_DAMAGE), s)
+            for modulus, a, s in zip(moduli, creep_coefficients, shares, strict=True)
         )
     )
     steady = norton_steady(load, shares, creep_coefficients, N)
     steady_rate = float(creep_coefficients[-1] * steady[-1] ** N)
     rows = []
     for surface_tensile_ratio in (condition.hardness_ratio, PROOF_RATIO):
-        scale = (surface_tensile_ratio - 1.0) / (condition.hardness_ratio - 1.0)
-        tensile = 1.0 + scale * (ratios - 1.0)
+        tensile = 1.0 + (surface_tensile_ratio - 1.0) * hardened
         start = load * tensile / (shares @ tensile)
         over = over_strains(start, steady, structure.moduli)
         spread = float(over.max() - over.min())

@@ -43,8 +43,9 @@ def section(paper: Context) -> list:
         ),
         n.statement(
             "extra",
-            """Let $sigma > 0$, $V >= 0$ and $Delta sigma >= 0$, and let $Delta sigma$ not increase
-            with depth. Let the weight function, by which a force on the face of the crack
+            """Let the bulk stress $sigma > 0$ be uniform over the depth of the crack, let $V >= 0$
+            and $Delta sigma >= 0$, and let $Delta sigma$ not increase with depth. Let the weight
+            function, by which a force on the face of the crack
             contributes to $K$, be at most its mean from the mouth to some depth, and at least its
             mean from there to the tip. Then $K$ satisfies @eq:extra: it is at most that of the bulk
             stress alone on a crack of the depth $a_e$ with the geometry factor of the depth $a$.

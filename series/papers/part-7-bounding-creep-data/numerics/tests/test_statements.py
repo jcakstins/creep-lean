@@ -1999,17 +1999,22 @@ REF_LAWS = (
 )
 
 
-def ref_falls_behind(rng, body, signs, answer, i, j):
+def ref_falls_behind(rng, body, signs, answer, i, j, idle=False):
     """Loads the structure so that point `j` is pulled, lets a second material creep faster there,
-    and says whether the slower one is ahead at `i` in the chosen direction."""
+    and says whether the slower one is ahead at `i` in the chosen direction. If `idle`, the load
+    leaves point `i` without stress at the start."""
     law = REF_LAWS[int(rng.integers(len(REF_LAWS)))]
     load = rng.normal(size=body.moves)
+    if idle:
+        nothing = np.zeros((body.points, 1))
+        own = np.array([body.solve(unit, nothing)[0][i, 0] for unit in np.eye(body.moves)])
+        load -= own @ load / (own @ own) * own
     pulled = signs * body.solve(load, np.zeros((body.points, 1)))[0][:, 0]
     if pulled[j] < 0:
         load, pulled = -load, -pulled
     size = rng.uniform(0.3, 1.5) / abs(pulled).max()
     load, pulled = size * load, size * pulled
-    if min(abs(pulled[i]), pulled[j]) < 1e-2:
+    if pulled[j] < 1e-2 or (abs(pulled[i]) < 1e-2 and not idle):
         return None
     modulus = 1 / body.compliances[:, 0, 0]
     slope = max(abs(law(pulled + 1e-6) - law(pulled)).max() / 1e-6, 1.0)
@@ -2062,8 +2067,9 @@ def test_exactly_by_referee():
 
 def test_slower_by_referee():
     """Draws 80 structures with a negative entry in the chosen directions, six creep laws, factors
-    up to 11 and constant loads that pull point j; and 60 sections with fibres at three to six
-    depths, some of them twice, for every choice of directions."""
+    up to 11 and constant loads that pull point j, a third of which leave point i without stress at
+    the start; and 60 sections with fibres at three to six depths, some of them twice, for every
+    choice of directions."""
     rng = np.random.default_rng(760)
     tried = 0
     while tried < 80:
@@ -2074,7 +2080,7 @@ def test_slower_by_referee():
         pairs = np.argwhere(turned - np.diag(np.diag(turned)) < -3e-2)
         if len(pairs):
             i, j = pairs[rng.integers(len(pairs))]
-            behind = ref_falls_behind(rng, body, signs, turned, i, j)
+            behind = ref_falls_behind(rng, body, signs, turned, i, j, idle=tried % 3 == 0)
             assert behind in (True, None)
             tried += behind is True
     for _ in range(60):

@@ -5,6 +5,7 @@ from __future__ import annotations
 import tabard as tb
 from paperkit import (
     Context,
+    sig,
     text,
 )
 
@@ -30,9 +31,10 @@ def section(paper: Context) -> list:
         tb.note(
             "**Produced with AI.** Claude, an AI model made by Anthropic, wrote the proofs, the "
             "code and the text of this paper under the author's direction. A computer program "
-            "checked the proofs. It did not check the assumptions, which are listed under "
-            "Limitations. The author has read an earlier version of this draft but has not "
-            "compared its results with the Lean statements, and it needs review by a specialist.",
+            "checked the proofs. It did not check the assumptions. The principal ones are "
+            "listed under Limitations. The author has read an earlier version of this draft but "
+            "has not compared its results with the Lean statements, and it needs review by a "
+            "specialist.",
             kind="warning",
         ),
         "---",
@@ -45,8 +47,9 @@ def section(paper: Context) -> list:
             "modelled as bars, and the following is proved in Lean.",
             paper.claim("abstract"),
             "Classical energy theorems are tighter in some cases. For published tests on",
-            "pre-carburised specimens, with inferred layer properties and the modulus of the bulk",
-            "for the layer, the computed creep strain of the layer is within",
+            "pre-carburised specimens, with inferred strengths of the layer and",
+            f"{sig(paper.results['cases']['modulus_ratio'], 3)} times the",
+            "modulus of the bulk, the computed creep strain of the layer is within",
             f"{signed(min(allowances), 1)} to {signed(max(allowances), 2)} % strain of that of the",
             "steady state.",
         ),

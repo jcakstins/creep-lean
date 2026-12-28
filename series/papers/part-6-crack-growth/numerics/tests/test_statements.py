@@ -433,6 +433,33 @@ def test_worst():
                 assert load / size == pytest.approx(printed, rel=1e-5)
 
 
+def test_worst_needs_a_dwell_without_a_primary_load():
+    """A dwell of 10 000 h from 300 MPa with the secondary creep of the paper and Z = 1, and with a
+    creep rate 10 and 100 times as high. The stress relaxes by the creep rate in excess of that at
+    the primary stress. Without a primary stress a higher creep rate gives a smaller growth load
+    here. With one of 200 MPa it gives a greater one each time, without a most severe creep rate."""
+    modulus, start, n, q, length = 184615.4, 300.0, 8.2, 0.85, 1e4
+
+    def load(primary, coefficient):
+        def change(y, state):
+            time, creep = math.exp(y), coefficient * state[0] ** n
+            fall = modulus * (creep - coefficient * primary**n)
+            return [-fall * time, (state[0] * creep) ** q * time]
+
+        span = (math.log(1e-8), math.log(length))
+        found = solve_ivp(change, span, [start, 0.0], method="LSODA", rtol=1e-9, atol=1e-13)
+        return found.y[1, -1]
+
+    rates = [factor * 5.28e-26 for factor in (1, 10, 100)]
+    free = [load(0.0, rate) for rate in rates]
+    exact = [norton_load(start, modulus, 1.0, length, n, q, rate)[1] for rate in rates]
+    assert free == pytest.approx(exact, rel=1e-5)
+    assert free[0] > free[1] > free[2]
+    held = [load(200.0, rate) for rate in rates]
+    assert held[1] > 5 * held[0]
+    assert held[2] > 5 * held[1]
+
+
 # ---------------------------------------------------------------- the driving length
 
 
@@ -1110,3 +1137,32 @@ def test_any_law_needs_an_exponent_up_to_one():
     assert over[0] > 10
     assert over[1] > 50 * over[0]
     assert over[2] > 50 * over[1]
+
+
+def test_any_law_needs_a_dwell_without_a_primary_load():
+    """A dwell from 300 MPa with a primary stress of 200 MPa, the modulus and the secondary creep of
+    the paper and Z = 1. The stress relaxes by the creep rate in excess of that at the primary
+    stress. It stays above 200 MPa, so the growth load is at least that of a steady 200 MPa, which
+    increases in proportion to time and exceeds the bound. The same dwell without the primary stress
+    is below the bound."""
+    young, start, n, coefficient, q = 185e3, 300.0, 8.2, 5.28e-26, 0.85
+
+    def over_bound(primary, length):
+        def rates(y, state):
+            time, creep = math.exp(y), coefficient * state[0] ** n
+            fall = young * (creep - coefficient * primary**n)
+            return [-fall * time, (state[0] * creep) ** q * time]
+
+        span = (math.log(1e-6), math.log(length))
+        found = solve_ivp(rates, span, [start, 0.0], method="LSODA", rtol=1e-9, atol=1e-13)
+        bound = (start**2 / (2 * young)) ** q * length ** (1 - q)
+        steady = (coefficient * primary ** (n + 1)) ** q * length
+        assert found.y[0, -1] >= primary * (1 - 1e-6)
+        assert found.y[1, -1] >= steady * (1 - 1e-6)
+        return found.y[1, -1] / bound, steady / bound
+
+    assert over_bound(0.0, 1e4)[0] < 1
+    whole, steady = over_bound(200.0, 1e4)
+    assert steady > 2.5
+    assert whole == pytest.approx(3.0, abs=0.05)
+    assert over_bound(200.0, 1e5)[0] > 5 * whole

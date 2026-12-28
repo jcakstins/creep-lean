@@ -446,6 +446,27 @@ def test_service():
     assert matched > 500
 
 
+def test_service_compares_at_equal_strain():
+    """The two layers are compared at equal strain of their sections. A case of the study, in units
+    of the load: a share of 7.7 %, 2.27 times the creep strength, a pre-carburised layer that starts
+    at 2.41, and a layer that forms while the finished section would creep 1 %. Its section creeps
+    faster until the layer is finished. So at equal time the layer formed under load has crept more
+    than the other, by up to 0.42 % strain."""
+    phi, ratio, exponent, modulus, start = 0.0773, 2.266, 9.817, 146e3 / 240.0, 577.9 / 240.0
+    steady_rate = (1.0 + phi * (ratio - 1.0)) ** -exponent
+    done, end = 0.01 / steady_rate, 0.04 / steady_rate
+    growing = [
+        (0.0, done, lambda t: 1.0 + (ratio - 1.0) * min(t / done, 1.0)),
+        (done, end, lambda t: ratio),
+    ]
+    finished = [(0.0, end, lambda t: ratio)]
+    *_, first = followed(phi, 1.0, modulus, exponent, 1.0, growing)
+    *_, ((_, hard),) = followed(phi, 1.0, modulus, exponent, start, finished)
+    ahead = [formed(t)[0] - hard(t)[0] for times, formed in first for t in times]
+    assert max(ahead) == pytest.approx(0.0042, abs=1e-4)
+    assert ahead[-1] > 0.004
+
+
 def test_stress_modified():
     """2000 sections: a layer of 1 to 8 slices on a bulk of 0 to 3, strengths over two decades, any
     share, exponents of the creep law 1 to 15 and of the ductility of both signs. The balance of the

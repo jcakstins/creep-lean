@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 import tabard as tb
 from paperkit import (
     Context,
@@ -32,6 +34,31 @@ def section(paper: Context) -> list:
     assert max(f.more_at_test_stress) > min(strains), "above the smallest strain with cracks"
     in_elastic_strains = [row["lag_bound"] * results["modulus"] / row["load"] for row in rows]
     shown = results["carburised_in_service"]["shown"]
+    ratio = f.modulus_ratio
+    of_the_bound = []
+    for row in rows:
+        for lag in row["lag_with_layer_modulus"].values():
+            part = lag["final"] / row["lag_bound"]
+            assert 1.0 / ratio - 1e-6 <= part <= 1.0 and lag["least"] >= -1e-12, "theorem 10"
+            of_the_bound.append(100 * part)
+    first_cracks, stress = min(
+        (test["creep_strain"], f"{row['condition']}, {test['stress']:.0f} MPa")
+        for row in results["cracking_against_strain"]["rows"]
+        for test in row["tests"]
+    )
+    assert first_cracks == min(strains)
+    carburised = results["carburised_steel"]
+    (largest_difference,) = {
+        (row["layer_share"], row["load"])
+        for row in paper.sources.earlier(2)["cases"]["rows"]
+        if row["layer_sheds"]
+        and row["load"] == 240.0
+        and math.isclose(
+            100 * (row["start_stresses"][1] - row["load"]) / results["modulus"],
+            max(f.more_at_test_stress),
+        )
+    }
+    assert largest_difference[0] < 0.05, "the text names the thinner layer, after 8000 h"
     return [
         "## Creep strain of a layer formed under load {#sec:service}",
         text(
@@ -39,9 +66,10 @@ def section(paper: Context) -> list:
             "subsequently under the constant load. The creep strain of the layer then does not",
             "exceed that of the section, and is lower by at most the elastic strain of the stress",
             "that the layer gains. The creep strain of a pre-carburised layer that starts above",
-            "its steady-state stress is higher than that of its section. Both results hold for a",
-            "layer that is uniform through its depth and has the modulus of the bulk, on the",
-            f"conditions given in {n.name('service')}.",
+            "its steady-state stress is higher than that of its section. Both results are proved",
+            "for a layer that is uniform through its depth and has the modulus of the bulk, on the",
+            f"conditions given in {n.name('service')}. The higher modulus of carburised steel",
+            "reduces both strain differences, as shown at the end of this section.",
         ),
         text(
             f"Test specimens are carburised before loading. In {len(f.more)} of the {f.cases}",
@@ -140,21 +168,27 @@ def section(paper: Context) -> list:
             f"{signed(min(f.precarburised), 1)} and +{sig(max(f.precarburised), 1)} % strain in",
             f"{f.cases} cases (@fig:lag). In the {len(f.more)} cases in which it is positive the",
             f"right side of @eq:kinds is {span(f.more)} % strain, and",
-            f"{span(f.more_at_test_stress)} % at 240 MPa. The pre-carburised specimen is then",
-            "the more severe of the two conditions for the creep strain of the layer. In the",
+            f"{span(f.more_at_test_stress)} % at 240 MPa. At equal section strain the",
+            "pre-carburised specimen is then the more severe of the two conditions for the creep",
+            "strain of the layer. At equal time the order can be reversed, because the section in",
+            "which the layer forms has a higher creep rate until the layer is complete. In the",
             "remaining cases the layer starts below its steady-state stress, and the sign of the",
             "difference is not fixed during the dwell. Once both layers have reached the steady",
-            "state it is that of $sigma_S (0) - P$, and the creep strain of the pre-carburised",
+            "state, the difference at equal section strain has the sign of $sigma_S (0) - P$, and",
+            "the creep strain of the pre-carburised",
             f"layer is higher in these cases also, by {span(f.more_when_steady)} % strain.",
         ),
         tb.figure(
             figures.lag(results, f.precarburised),
             caption=(
                 "Difference between the creep strain of the layer and that of the specimen for a "
-                f"layer with {sig(shown['strength_ratio'], 3)} times the creep strength of the "
+                f"layer with {sig(shown['strength_ratio'], 3)} times the creep strength and "
+                f"{sig(ratio, 3)} times the modulus of the "
                 f"bulk, formed under a constant {shown['load']:.0f} MPa, instantaneously or while "
                 "the specimen accumulates a creep strain of 0.1 % or 1 % (numerical solution). The "
-                "difference approaches the bound of @eq:lag. The layer "
+                "lower dashed line is the bound of @eq:lag, which is approached if the modulus of "
+                "the layer remains that of the bulk. The upper dashed line is the bound divided "
+                "by the ratio of the moduli. The layer "
                 f"occupies {100 * shown['layer_share']:.1f} % of the section. The band is the "
                 f"range of the initial over-strain of the layer in {f.cases} cases of "
                 "pre-carburised specimens at 200 to 296 MPa [@cakstins2026b]."
@@ -163,11 +197,39 @@ def section(paper: Context) -> list:
         ),
         text(
             "The difference is bounded but not negligible at the test stresses. A difference of",
-            f"{sig(max(f.more_at_test_stress), 2)} % exceeds the smallest creep strain at which",
-            f"the sectioned tests showed cracks, {sig(min(strains), 2)} %, and is",
+            f"{sig(max(f.more_at_test_stress), 2)} %, the largest at 240 MPa, which is that of",
+            "the High Mn layer formed in 8000 h, exceeds the smallest creep strain at which",
+            f"the sectioned tests showed cracks, {sig(min(strains), 2)} % ({stress}), and is",
             f"{100 * max(f.more_at_test_stress) / max(strains):.0f} % of the largest strain",
-            f"tested, {sig(max(strains), 2)} %. At the stresses in plant the bound on the lag is",
-            "lower in proportion.",
+            f"tested, {sig(max(strains), 2)} %. At the stresses in plant the",
+            "bound on the lag is lower in proportion.",
+        ),
+        "### Influence of the modulus of the layer",
+        text(
+            "Carburised steel has a higher modulus than the bulk. The values of [@cakstins2020] at",
+            f"550 °C are {carburised['layer_modulus'] / 1e3:.0f} and",
+            f"{carburised['bulk_modulus'] / 1e3:.0f} GPa, a ratio of {sig(ratio, 3)}. For a layer",
+            "whose modulus increases from $E$ to $E_L$ as it forms, with the new stiffness free of",
+            "stress, the general result is given in [@cakstins2026h]. The stress of the layer",
+            "remains between $P$ and $sigma_L^*$, and its creep strain does not exceed that of",
+            "the section. The lag does not exceed the bound of @eq:lag. In the final steady state",
+            "it is between $(sigma_L^* - P) \\/ E_L$ and $(sigma_L^* - P) \\/ E$. In numerical",
+            "solutions with a modulus that increases in proportion to the strength the final lag",
+            f"is {span(of_the_bound)} % of the bound, that is {span(f.formed_stiffer[240.0])} %",
+            f"strain at 240 MPa and {span(f.formed_stiffer[100.0])} % at 100 MPa (@tbl:service,",
+            "@fig:lag). If an assessment takes credit for the lag, the lower limit",
+            "$(sigma_L^* - P) \\/ E_L$ is the appropriate value.",
+        ),
+        text(
+            "For a pre-carburised layer with the modulus $E_L$ the first term of @eq:difference is",
+            "$(sigma_S (0) - sigma_S (t_1)) \\/ E_L$ [@cakstins2026b]. If the layer starts at or",
+            "above its steady-state stress, the difference between the two sequences at equal",
+            "section strain therefore remains between zero and the right side of @eq:kinds, and in",
+            "the steady state it is not lower than $(sigma_S (0) - P) \\/ E_L$. The values above",
+            "are then upper limits, and the difference in the steady state is not lower than",
+            f"{span([value / ratio for value in f.more])} % strain in the {len(f.more)} cases. In",
+            "the cases in which the layer starts below its steady-state stress, the difference in",
+            f"the steady state is {span(f.more_when_steady_stiffer)} % strain.",
         ),
         text(
             "Two effects are omitted. Before the surface carburises it creeps as bulk material",

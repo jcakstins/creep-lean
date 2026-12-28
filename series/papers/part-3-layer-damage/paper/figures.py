@@ -37,8 +37,9 @@ def _figure(height: float):
 
 def lag(results: dict, precarburised: list[float], height: float = 0.4):
     """The creep strain of the layer less that of the specimen, against the creep strain of
-    the specimen, for a layer formed under constant load at three rates, with the bound of the
-    proposition and the range of the initial over-strain of a pre-carburised layer
+    the specimen, for a layer formed under constant load at three rates while its modulus rises,
+    with the bound of the proposition, the least final lag of a layer with the higher modulus, and
+    the range of the initial over-strain of a pre-carburised layer
     (`precarburised`, % strain), which its strain difference approaches."""
     shown = results["carburised_in_service"]["shown"]
     (row,) = (
@@ -51,7 +52,9 @@ def lag(results: dict, precarburised: list[float], height: float = 0.4):
     limit = 2.0  # % creep strain of the specimen shown
     ax.axhspan(min(precarburised), max(precarburised), color=BAND, linewidth=0)
     ax.axhline(0.0, color=MUTED, linewidth=0.6)
+    least = bound / results["modulus_ratio"]
     ax.axhline(-bound, **REFERENCE)
+    ax.axhline(-least, **REFERENCE)
     for key, name, colour in HARDENING:
         curve = shown["curves"][key]
         strain = 100.0 * np.array(curve["specimen_creep_strain"])
@@ -61,7 +64,7 @@ def lag(results: dict, precarburised: list[float], height: float = 0.4):
     ax.set_ylim(-bound - 0.04, max(precarburised) + 0.02)
     ax.set_xlabel("Creep strain of the specimen (%)")
     ax.set_ylabel("Strain difference (%)")
-    ax.text(limit - 0.03, -bound + 0.012, "bound", color=MUTED, ha="right", va="bottom")
+    ax.text(limit - 0.03, -bound - 0.008, "bound", color=MUTED, ha="right", va="top")
     ax.legend(
         frameon=False,
         loc="lower center",

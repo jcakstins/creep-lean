@@ -68,7 +68,7 @@ def section(paper: Context) -> list:
         "### Assumptions of the computed factors",
         text(
             "The ratios of @eq:smde are proved in Lean for the steady state of a bulk that",
-            "carries the layer. The magnitudes are computed and rest on three assumptions that",
+            "carries the layer. The magnitudes are computed and rest on four assumptions that",
             "are not established.",
         ),
         steps(
@@ -90,5 +90,8 @@ def section(paper: Context) -> list:
             "cancels between slices that creep at one rate. If the ductility does not depend on "
             "stress, $m_1 = 0$, and the uniform layer gives an incorrect stress at the surface but "
             "the correct steady-state damage rate.",
+            "*One ductility law at every depth.* The slices and the uniform layer have the same "
+            "ductility constants. If the constant $C$ is lower at the surface than in the uniform "
+            "layer, the factor on the damage rate is higher in proportion.",
         ),
     ]

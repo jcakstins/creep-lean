@@ -49,14 +49,15 @@ def material(results: dict):
         ),
         (
             "Dwell length",
-            "500, 1500 and 10 000 h",
+            "500, 1500 and 10 000 h; in the study of the follow-up factor (@sec:z) also "
+            "30 000 to 300 000 h",
             "Range includes the average dwells of 542 to 822 h reported for boiler components "
-            "[@bradford2015]",
+            "[@bradford2015]. The longest dwells are limiting cases",
         ),
         (
             "Start-of-dwell stress; primary stress",
-            "150 to 400 MPa; 60 MPa",
-            "Assumed. The upper limit is a deliberately severe case",
+            "150 to 400 MPa; 60 MPa, in the study of the follow-up factor also 100 and 150 MPa",
+            "Assumed. The upper limits are deliberately severe cases",
         ),
         (
             "Creep-rate factor",
@@ -402,6 +403,13 @@ def follow_up_tests(results: dict):
         ),
         label="tbl:followup",
         markdown=True,
+    )
+
+
+def secondary_share(row: dict) -> float:
+    """The part of the measured stress drop that the Norton branch alone predicts."""
+    return (row["start_stress"] - row["secondary_creep_only_end_stress"]) / (
+        row["start_stress"] - row["measured_end_stress"]
     )
 
 

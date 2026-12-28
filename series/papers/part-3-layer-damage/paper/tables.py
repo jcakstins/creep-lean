@@ -10,6 +10,8 @@ from paperkit import (
     sig,
 )
 
+from facts import span
+
 
 def _table(rows: list[dict], caption: str, label: str):
     return tb.table(rows, caption=caption, label=label, markdown=True)
@@ -101,6 +103,7 @@ def service(results: dict):
     for row in results["carburised_in_service"]["rows"]:
         reached = {sig(100 * lag["largest"], 2) for lag in row["lag"].values()}
         assert len(reached) == 1, "the three rates of formation give one lag"
+        stiffer = [100 * lag["final"] for lag in row["lag_with_layer_modulus"].values()]
         rows.append(
             {
                 "Area fraction of the layer (%)": f"{100 * row['layer_share']:.1f}",
@@ -109,14 +112,17 @@ def service(results: dict):
                 "Steady-state stress of the layer (MPa)": f"{row['layer_steady_stress']:.0f}",
                 "Bound on the lag (% strain)": sig(100 * row["lag_bound"], 2),
                 "Computed final lag (% strain)": reached.pop(),
+                "Computed final lag, higher modulus (% strain)": span(stiffer),
             }
         )
     return _table(
         rows,
-        "Strain lag of a layer formed under load relative to the specimen. The computed value is "
-        "the same for the three rates of formation. The layers have the area fractions of the two "
-        "treatments of the High Mn cast, and layer and bulk have the modulus of the as-received "
-        "cast.",
+        "Strain lag of a layer formed under load relative to the specimen. The layers have the "
+        "area fractions of the two treatments of the High Mn cast. In the bound and in the first "
+        "computed value, which is the same for the three rates of formation, layer and bulk have "
+        "the modulus of the as-received cast. In the last column the modulus of the layer "
+        f"increases to {sig(results['modulus_ratio'], 3)} times this value while the layer forms, "
+        "and the range covers the three rates of formation.",
         "tbl:service",
     )
 

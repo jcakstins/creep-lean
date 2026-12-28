@@ -58,6 +58,10 @@ def section(paper: Context) -> list:
     loading = results["graded_loading"]
     _, graded = loading["rows"]
     assert min(over) < 0 < max(over), "the text says the transient can have either sign"
+    ratio = results["cases"]["modulus_ratio"]
+    others = results["cases"]["other_moduli"]
+    assert others[0]["modulus_ratio"] == 1.0, "the text begins with one modulus"
+    widest = [f([o["over_strain"][i] for o in others]) for i, f in ((0, min), (1, max))]
     return [
         "## Application to published creep tests {#sec:tests}",
         "### Test data and numerical solution",
@@ -71,9 +75,11 @@ def section(paper: Context) -> list:
             f"({100 * thin['layer_share']:.1f} %) for one. The bulk is assumed to creep",
             f"according to Norton's law, fitted to the {study['as_received_tests']} as-received",
             f"rates of the same cast ($n = {sig(study['fitted_exponent'])}$). The layer is",
-            "assumed to follow Norton's law with the same exponent and to have the modulus of",
-            "the bulk, because neither its creep law nor its modulus is among the published",
-            "values. The *creep strength ratio* $rho$ is the stress of the layer divided by that",
+            "assumed to follow Norton's law with the same exponent, because its creep law is not",
+            "among the values published with the tests. Its modulus is not among them either and",
+            f"is taken as {sig(ratio, 3)} times that of the bulk, the ratio of the values given",
+            "for carburised and uncarburised Type 316H steel at 550 °C in [@cakstins2020].",
+            "The *creep strength ratio* $rho$ is the stress of the layer divided by that",
             "of the bulk at equal creep rate. Appendix C lists the values and the cases. The",
             "model of @eq:model was integrated for the two creep strains with the LSODA method",
             "[@petzold1983] of SciPy [@virtanen2020], without use of the reduction of",
@@ -107,13 +113,17 @@ def section(paper: Context) -> list:
             f"{sig(high_tensile, 2)} and, as a rounded lower value, {sig(low_tensile, 2)}. The",
             f"creep strength ratio inferred below is between {sig(min(implied), 2)} and",
             f"{sig(max(implied), 2)}, so that either sign is possible. In the cases with these",
-            "ratios of tensile and creep strength, and with the modulus of the bulk for the",
-            f"layer, the creep strain of the layer remains within {signed(min(over), 1)} to",
+            "ratios of tensile and creep strength and of the moduli",
+            f"the creep strain of the layer remains within {signed(min(over), 1)} to",
             f"{signed(max(over), 2)} % strain of the steady-state line",
             f"({n.name('strain-bound')}; evaluated, and confirmed by the numerical solution).",
+            f"For a modulus of the layer between {others[0]['modulus_ratio']:g} and",
+            f"{sig(others[-1]['modulus_ratio'], 2)} times that of the bulk, which includes the",
+            "range of the values given in [@cakstins2020], the bound is widest with equal",
+            f"moduli, {signed(widest[0], 1)} to {signed(widest[1], 2)} %.",
             f"Single specimens give $tau$ from {sig(single['tensile_ratios'][0], 2)} to",
             f"{sig(single['tensile_ratios'][1], 2)}. Over this range, for the same stresses,",
-            "creep strength ratios and modulus, the bound for the deeper layer is",
+            "creep strength ratios and moduli, the bound for the deeper layer is",
             f"{signed(single['over_strain'][0], 2)} to {signed(single['over_strain'][1], 2)} %.",
             "For given ratios and stress the allowance of a thin layer is inversely proportional",
             "to its modulus (@eq:thin). For comparison, cracks as deep as the layer were",
@@ -128,7 +138,8 @@ def section(paper: Context) -> list:
             caption=(
                 "Stress redistribution between bulk and layer after plastic loading to "
                 f"{history['load']:.0f} MPa, for a layer of {100 * history['layer_share']:.1f} % "
-                f"of the section with the modulus of the bulk, a tensile ratio of "
+                f"of the section with {sig(ratio, 3)} times the modulus of the bulk, a tensile "
+                f"ratio of "
                 f"{sig(history['tensile_ratio'])} and a creep strength ratio of "
                 f"{sig(history['strength_ratio'])} (numerical solution). (a) "
                 "Stress of each bar normalised by the mean stress, with the single-point bound of "
@@ -140,7 +151,8 @@ def section(paper: Context) -> list:
         ),
         text(
             f"@fig:redistribution shows, for the layer of {100 * history['layer_share']:.1f} %",
-            f"at {history['load']:.0f} MPa, the case with the largest transient among those with",
+            f"at {history['load']:.0f} MPa after plastic loading, the case with the largest",
+            "transient among those with",
             "the creep strength ratios inferred below. The creep strains of the two bars deviate",
             "from the steady-state line in opposite directions and remain within the allowance",
             f"of {_percent(history['allowance'])} %. The solution of @eq:single lies above the",
@@ -152,12 +164,13 @@ def section(paper: Context) -> list:
         ),
         text(
             f"For {n.name('many-bars')} the deeper layer was divided into {loading['slices']}",
-            f"rings on a core and loaded to {loading['load']:.0f} MPa, with the modulus of the",
-            "bulk throughout. The creep strength is proportional to hardness (an assumption made",
+            f"rings on a core and loaded to {loading['load']:.0f} MPa. The creep strength is",
+            "proportional to hardness (an assumption made",
             "here only to construct a test case), the hardness decreases from the published peak",
             "at the surface along an assumed profile through the published depth, and the",
-            "tensile ratio increases with the hardness to",
-            f"{sig(graded['surface_tensile_ratio'])} at the surface. The spread of the",
+            "tensile ratio and the modulus increase with the hardness, to",
+            f"{sig(graded['surface_tensile_ratio'])} and {sig(ratio, 3)} times the modulus of the",
+            "bulk at the surface. The spread of the",
             f"over-strains is {_percent(graded['spread'], 2)} % strain, and the largest",
             "deviation of a creep strain from the steady-state line in the numerical solution is",
             f"{_percent(graded['largest_departure_from_line'], 2)} %. The stress of",

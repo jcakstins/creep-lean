@@ -82,7 +82,7 @@ def section(paper: Context) -> list:
             f"""*Comparison of the wall thickness with $T^*$.* This comparison should be made first,
             for the longest crack that may be present. {paper.claim("wall", see=n.name("wall"))}
             {paper.claim("wall-size")} Both a penetrated layer of higher strength (@sec:strong) and
-            a residual stress lower $T^*$.""",
+            a tensile residual or thermal stress lower $T^*$.""",
             f"""*Fracture assessment with bulk properties.*
             {paper.claim("bulk-assessment", see=n.name("bulk"))} Deep cracks can violate the
             condition on the weight function, and so can shallower cracks where the wall can rotate,

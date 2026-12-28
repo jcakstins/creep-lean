@@ -19,7 +19,7 @@ def section(paper: Context) -> list:
     before = paper.results["before_the_steady_state"]
     cases = [case for row in before["rows"] for case in row["cases"].values()]
     start, end = (
-        max(100 * case[key] for case in cases)
+        max(100 * case[key] for case in cases if key in case)
         for key in ("elastic_stress_error", "steady_stress_error")
     )
     return [
