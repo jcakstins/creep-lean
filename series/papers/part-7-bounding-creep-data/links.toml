@@ -746,6 +746,13 @@ study = ["carburised wall"]
 test = ["test_carburised.py: test_no_layer_passes_the_bound"]
 
 [[claim]]
+what = "The damage of a thin layer follows from the total strain of the bulk, not from its creep strain"
+study = ["carburised wall"]
+test = [
+    "test_carburised.py: test_the_damage_of_a_thin_layer_follows_from_the_total_strain_of_the_bulk",
+]
+
+[[claim]]
 what = "The creep law, the moduli, the yield stresses and the ductilities of Type 316H steel and its layer"
 given = "data: the author's thesis [@cakstins2020]"
 

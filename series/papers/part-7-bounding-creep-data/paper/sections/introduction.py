@@ -7,7 +7,7 @@ from paperkit import Context, steps, text
 
 import schematic
 import tables
-from facts import facts, percent, span
+from facts import facts, span
 
 
 def section(paper: Context) -> list:
@@ -90,9 +90,10 @@ def section(paper: Context) -> list:
             "bound the creep strain of every material in the band if the structure has a single "
             "displacement, or is a set of such structures, and no curve of the band decreases with "
             f"stress ({n.name('two-runs')}). At a point in compression the fast solution takes the "
-            "slowest creep data. With the minimum ductility the two solutions also bound the "
-            "damage, if the load and the temperatures are steady, no stress is negative initially "
-            f"and there is no creep at zero stress ({n.name('two-runs-damage')}). Among structures "
+            "slowest creep data. With the minimum ductility the fast solution also gives an upper "
+            "bound on the damage, if the load and the temperatures are steady, no stress is "
+            "negative initially and there is no creep at zero stress "
+            f"({n.name('two-runs-damage')}). Among structures "
             "with one stress at each point, no others have the property that two solutions bound "
             f"the creep strain ({n.name('exactly')}). In the others a material with a lower creep "
             f"rate can accumulate more creep strain ({n.name('slower')}).",
@@ -100,8 +101,8 @@ def section(paper: Context) -> list:
             "displacement or a mean strain for every material in the band, in any structure "
             f"({n.name('one-run')}), for any mesh and any element with positive integration "
             f"weights ({n.name('any-element')}).",
-            "*Bound on creep damage from one solution.* A single trial solution also bounds the "
-            "mean creep damage of a region for every material in the band "
+            "*Bound on creep damage from one solution.* With the minimum ductility a single trial "
+            "solution also bounds the mean creep damage of a region for every material in the band "
             f"({n.name('damage')}, {n.name('exhaustion')}). The bound is derived from equilibrium "
             f"for a continuous body ({n.name('body')}, {n.name('weak-damage')}).",
             "*Variable loading, yielding and hardening.* The bounds hold for start-up and "
@@ -110,8 +111,9 @@ def section(paper: Context) -> list:
             f"({n.name('yield')}).",
             "*Self-equilibrated stress.* In a body without load the creep work of a residual or "
             "thermal stress does not exceed the energy stored initially, while the temperatures "
-            f"are steady ({n.name('locked-in')}). In the cases computed the scatter in creep rate "
-            "has a much smaller influence for thermal and residual stress than for pressure.",
+            f"are steady ({n.name('locked-in')}). Where creep relaxes most of a thermal or "
+            "residual stress, the scatter in creep rate has a much smaller influence than for "
+            "pressure.",
             "*Carburised layers.* The effect of a thin carburised layer on the steady-state creep "
             "of the flat wall below it depends on the area fraction of the layer, on a single "
             "parameter of the creep data and on the support, which either keeps the wall straight "
@@ -121,8 +123,8 @@ def section(paper: Context) -> list:
             "The sharpness of the bounds depends on the scatter. For the pipe of @sec:pipe and",
             f"data within a factor of 1.2, the bound is {span(f.pipe_excess[1.2])} % above the",
             "most adverse material found in the band. For a factor of 2 it is",
-            f"{span(f.pipe_excess[2.0])} % above. For the carburised wall of @sec:wall, free to",
-            f"bend, it is at most {percent(max(f.wall_excess))} % above.",
+            f"{span(f.pipe_excess[2.0])} % above. For the carburised wall of @sec:wall, a",
+            f"{f.wall_case}, it is {span(f.wall_excess)} % above.",
         ),
         text(
             "The theorems for two solutions are given in @sec:two and those for one solution in",

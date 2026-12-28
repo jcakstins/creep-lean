@@ -116,6 +116,7 @@ confirms them apart from Lean, and what stands behind everything else.
 |  | A steel with the past of the bars, on the edges of the band, stays within the limits | data: [@ripamonti2024], and a fit of a sum of parts to its delayed strain; test: `test_held_bar.py: test_a_slow_steel_whose_delayed_strain_comes_back_stays_below_the_upper_limit`; study: `relaxation tests` |
 |  | In the wall that stays straight everything fast is the worst case for the damage | Lean: `oneParameter_tension`, `oneParameter_damage`; study: `carburised wall` |
 |  | In the wall that can bend a material in the band does more damage than everything fast | test: `test_carburised.py: test_no_layer_passes_the_bound`; study: `carburised wall` |
+|  | The damage of a thin layer follows from the total strain of the bulk, not from its creep strain | test: `test_carburised.py: test_the_damage_of_a_thin_layer_follows_from_the_total_strain_of_the_bulk`; study: `carburised wall` |
 |  | The creep law, the moduli, the yield stresses and the ductilities of Type 316H steel and its layer | data: the author's thesis [@cakstins2020] |
 |  | n (m - 1) is at least ln s, and close to it for a large exponent | Lean: `log_le_amplification`; computer algebra: `layer.py: n (s^(1/n) - 1) tends to log s` |
 |  | The share from which a layer changes the metal by 10 %, straight and bent | computer algebra: `layer.py: straight: the rate starts to fall by n (m - 1) phi`, `layer.py: bends: the mean over the last sixth grows by 3/2 n (m - 1) phi`; study: `carburised wall`, `carburised bars` |

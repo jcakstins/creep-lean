@@ -138,9 +138,9 @@ def section(paper: Context) -> list:
         ),
         text(
             "The proof is given in Appendix B. The existence of a history is assumed, and not",
-            "proved, for a discontinuous load, for a creep rate that is discontinuous or depends",
-            "on the accumulated creep strain, and for a material that yields under a continuous",
-            "load. The bounds derived below apply to every history, whether or not it is unique.",
+            "proved, for a discontinuous load or prescribed strain, for a creep rate that is",
+            "discontinuous or depends on the accumulated creep strain, and for a material that",
+            "yields. The bounds derived below apply to every history, whether or not it is unique.",
         ),
         "### Creep damage {#sec:damage-setting}",
         text(

@@ -21,9 +21,10 @@ any variable: hardening, softening, time, the loading history, the cast.
 Any finite element model in small strain has this form (I1), including a solid in three dimensions: each point
 then has six entries, the volume change and five shears, each with one modulus.
 
-For Norton creep with an exponent of at least 1 and a load that is continuous in time, exactly one history of stress and creep
-strain exists (R1 to R3). For discontinuous loads, for creep rates that depend on the history and for materials that yield, the
-existence of a history is assumed. The bounds apply to every history that satisfies the equations.
+For Norton creep with an exponent of at least 1 and loads and prescribed strains that are continuous in time, exactly one history
+of stress and creep strain exists (R1 to R3). For discontinuous loads or prescribed strains, for creep rates that depend on the
+history and for materials that yield, the existence of a history is assumed. The bounds apply to every history that satisfies the
+equations.
 
 **Dependencies in this repository.** None. The paper uses no result of the other parts.
 
@@ -34,7 +35,7 @@ can be read and rerun, and evaluated numerically. Where published tests exist, t
 
 | Result | Lean | Derivation in `numerics/symbolic/` | Computed | Tests |
 |---|---|---|---|---|
-| Existence and uniqueness of the history for continuous loads, for Norton creep in any mesh | R | `history.py` | two integration methods | |
+| Existence and uniqueness of the history for continuous loads and prescribed strains, for Norton creep in any mesh | R | `history.py` | two integration methods | |
 | Bounds from two solutions, structures with a single displacement | A, B | `one_displacement.py` | 120 materials without a creep law | tubes of two alloys |
 | The same for a continuous body, without a mesh | G | `one_displacement.py` | none, a mesh is always used | |
 | Thick-walled tube, from equilibrium to the formula for its bore stress | H | `tube.py` | long-term solutions against the formula | the formula against NASA's tables |
@@ -114,9 +115,9 @@ creep rate. For a creep rate that is a power $n$ of the stress, the factor in th
 which is above 1 for every $n > 0$ and every $0 \le k < 1$. For $n = 5$ the increase is 10 % for $k = 1/2$ and 16 % for
 $k = 1/4$.
 
-The magnitude of the effect depends on the point. In a section of six fibres in tension with a small bending moment, with
-exponent 5 and data within a factor of 2, the most adverse material found has 1.03 times the creep strain of the fast
-solution at the most stressed fibre, and 2.0 times at the least stressed.
+The magnitude of the effect depends on the point. In the section of six fibres of result 6, with exponent 5 and data within a
+factor of 2, the most adverse material found has 1.03 times the strain of the fast solution at the most stressed face, and 1.5
+times at the least stressed.
 
 **Evidence.** Proved in Lean (D1, D2, E1) for the direction of the effect, and for the three fibres in linear
 creep (E2) and in the steady state of any power law (E3). The values for six fibres are computed.
@@ -129,8 +130,9 @@ creep ductility. Where two solutions bound the creep strain:
 - the life under that mechanism lies between the lives of the two solutions;
 - one mechanism occurs before another in every material, if the slow solution has reached the first before the fast
   solution has reached the second;
-- a strain measured outside the two solutions shows that one of the assumptions is wrong: the band, the geometry, the elastic
-  moduli, the load, the initial state or the mechanism. No refitting inside the band can explain it.
+- a strain measured outside the two solutions by more than the error of the measurement shows that one of the assumptions is
+  wrong: the band, the geometry, the elastic moduli, the load, the initial state or the mechanism. No refitting inside the band
+  can explain it.
 
 **Evidence.** Proved in Lean (F1 to F3). These follow directly from result 1.
 
@@ -147,8 +149,8 @@ the creep rates, and the scatter that includes every test of that set.
 | 18 thin tubes of N-155 | 11 thick tubes of N-155, all outside the range of the thin-tube tests | 9 | 2, by up to 10 % | 0 |
 
 - **Within the range of the tests.** Uniaxial tests with their scatter, the equations of the tube and no
-  other input gave a range that contains the bore strain of 37 of 38 tubes. The band is wide: its upper curve is 20
-  times its lower curve.
+  other input gave a range that contains the bore strain of 37 of 38 tubes. The band of Haynes 25 is wide: its upper curve is 20
+  times its lower curve. For N-155 the factor is 2.3.
 - **Extrapolation.** The extrapolated band often failed, always on the same side. The 14 tubes all
   had a low bore stress, 26 to 43 MPa. Their creep rate was higher than that of any material in the band. The extrapolation of
   a single power law to low stress is non-conservative here. The tests do not reveal the cause.
@@ -168,8 +170,9 @@ computed in `paper/study.py`.
 
 For most structures two solutions do not provide a bound. A bound of another kind follows from one solution. Let $P(u)$ be a
 displacement, for example the mean over a loaded face, or the mean strain of a small region at a notch. The model is solved
-once, with any material, under its load and a small additional load $k$ on that displacement. This is the *trial solution*. At
-each integration point and time the **gap** between the trial solution and the band is evaluated:
+once, with its own elastic moduli and prescribed strains and any creep law, under its load and a small additional load $k$ on
+that displacement. This is the *trial solution*. At each integration point and time the **gap** between the trial solution
+and the band is evaluated:
 
 ```math
 \Phi = \max_{(x,\,y)\ \text{in the band}} (\hat\sigma - x) : (y - \hat r)
@@ -231,11 +234,14 @@ found lies in the band, so that the largest value lies between the columns "Larg
 
 | Structure | Quantity | Data within a factor of | Fast solution | Largest found | Bound | Bound above largest found |
 |---|---|---|---|---|---|---|
-| section of six fibres | strain, most stressed face | 2 | 5.504 | 5.667 | 5.670 | < 0.1 % |
-| section of six fibres | strain, least stressed face | 2 | 1.234 | 1.803 | 1.909 | 6 % |
-| section of six fibres | damage, least stressed fibre | 2 | 0.488 | 0.934 | 1.128 | 21 % |
-| plate with a hole, 240 tetrahedra | extension of the loaded edge | 2 | 5.429 | 5.429 | 5.433 | < 0.1 % |
-| plate with a hole, 240 tetrahedra | mean hoop strain at the hole | 2 | 3.243 | 3.328 | 3.445 | 4 % |
+| section of six fibres | strain, most stressed face | 2 | 1.64 | 1.68 | 1.69 | < 0.1 % |
+| section of six fibres | strain, least stressed face | 2 | 1.23 | 1.79 | 1.90 | 6 % |
+| section of six fibres | damage, least stressed fibre | 2 | 1.90 | 3.64 | 4.40 | 21 % |
+| plate with a hole, 240 tetrahedra | extension of the loaded edge | 2 | 1.27 | 1.27 | 1.27 | < 0.1 % |
+| plate with a hole, 240 tetrahedra | mean hoop strain at the hole | 2 | 1.29 | 1.33 | 1.37 | 4 % |
+
+For the section the elastic stresses at the faces are 1.2 and 0.8 times the mean stress, and the time is that at which the mean
+stress, held constant, gives a creep strain equal to its elastic strain at the reference rate.
 
 **Branched steam pipe**, in three dimensions: X20Cr13 at 500 °C, 30 MPa for 5000 hours, a quarter of it in 5556
 ten-node tetrahedra. Strains in percent, as means over a region:
@@ -366,10 +372,12 @@ the rate is $\lvert\dot c\rvert$, without the factor.
 
 The weak forms of the trial solution and of the actual solution are subtracted, which eliminates the load. With $v$ equal to
 the rate of the displacement difference the unknown displacements are also eliminated. In the remaining energy balance the
-work supplied by the gap limits the damage, which gives
+work supplied by the gap limits the damage. The trial solution carries the load itself, $k > 0$ may be chosen freely, and the gap
+is $\Phi^g$ of result 6 with the damage term $g = w\sqrt{2/3}\,\lVert\dot c\rVert/\varepsilon_f^{\min}$ for a ductility that is
+nowhere below $\varepsilon_f^{\min}$. This gives
 
 ```math
-D_w(T) \le \frac{1}{k}\Big(\int_0^T\!\int_\Omega \Phi\,dV\,dt + W(\hat\rho)\Big)
+D_w(T) \le \frac{1}{k}\Big(\int_0^T\!\int_\Omega \Phi^g\,dV\,dt + W(\hat\rho)\Big)
 \quad \text{for every material in the band and every } w \ge 0
 ```
 
@@ -392,8 +400,8 @@ creep the creep rate of the bulk, compared with that of a wall without a layer, 
 
 - $(1+\varphi(m-1))^{-n}$ times as high if the wall is constrained to remain straight, so that the bulk is relieved;
 - higher by the fraction $2n(m-1)\varphi$ at the opposite face, to the first order in $\varphi$, if the wall is free to bend,
-  so that no moment acts. The third of the wall farthest from the layer creeps faster, the remainder more slowly. *No* layer in
-  tension can relieve such a wall appreciably: by equilibrium alone, the stress somewhere in the bulk is at least
+  so that no moment acts. The third of the wall farthest from the layer creeps faster, the remainder more slowly. No *thin* layer
+  in tension can relieve such a wall appreciably: by equilibrium alone, the stress somewhere in the bulk is at least
   $1-(\varphi/(1-\varphi))^2$ times the mean stress.
 
 The creep data enter through $n(m-1)$. A creep test of a bar with the area fraction $\varphi_0$ of layer, whose creep rate is
@@ -403,7 +411,11 @@ the bulk by 10 % from an area fraction of 0.5 to 1.7 % if the wall is free to be
 layer), and of 0.9 to 2.7 % if it remains straight.
 
 **Damage of the layer.** At equal creep strain it is 3.5 times that of the bulk. This effect does not vanish at any small area
-fraction.
+fraction. If the layer is omitted from the creep model, its damage can be calculated subsequently from the *total* strain of the
+bulk, with the modulus and the creep law of the layer. The creep strain of the bulk divided by the ductility of the layer is not
+sufficient, since the stiffer layer starts at a higher stress. If the layer creeps as fast as the bulk, its damage in a straight
+wall is 4.2 times this estimate after 250 000 hours at 100 MPa and 1.1 times after 100 000 hours at 160 MPa (area fraction 0.25 %,
+highest creep rate of the bulk). With the measured creep rate of the layer the estimate is conservative in both cases.
 
 **Branched boiler tube** (Ø50.8 × 5.38 mm and Ø38.1 × 4.06 mm, 12.9 MPa, 550 °C, 250 000 hours, in 12 659
 tetrahedra), with a layer of 0.25 mm on the outer surface, 5 to 7 % of the area. Mean creep damage with the reference creep
@@ -430,9 +442,9 @@ rates, for changes of individual properties of the layer:
 | layer, flank of the branch | 0.0069 | 0.045 | 0.24 |
 | bulk, edge of the bores | 0.0076 | 0.017 | 0.052 |
 
-  No material in the band therefore exhausts the mean ductility of either region in this tube model under the steady pressure,
-  although the creep rate of the layer is left open by a factor of nearly 2000. The bound is several times the largest value
-  found.
+  With the minimum ductility no material in the band therefore reaches a mean damage of 1 in either region of this tube model under
+  the steady pressure, although the creep rate of the layer is left open by a factor of nearly 2000. The bound is several times the
+  largest value found.
 - **Shut-downs.** They add plastic strain and almost no creep damage. At 1.3 times the pressure the bulk at the bores yields in
   every cycle. The plastic strain of five dwells is twice that of one, and the creep damage 1.004 times. Fatigue is not
   computed.
@@ -459,8 +471,10 @@ adds the term
 ```
 
 This term is zero where the trial solution flows at the yield stress and this is known. The bound is that of result 9 with
-$\Phi + \zeta$ in place of $\Phi$, and the energy of the difference between the two initial states in place of $W(\hat\rho)$.
-It also covers displacements (P1 to P9).
+$\Phi^g + \zeta$ in place of $\Phi^g$, and the energy of the difference between the two initial states in place of
+$W(\hat\rho)$. For a displacement it is the bound of result 6 with $\Phi + \zeta$ in place of $\Phi$, the same energy in
+place of $W(\hat\rho)$, and the difference between the initial inelastic strains (creep and plastic) of the trial solution
+and of the material in place of $\hat c(0)$ (P1 to P9).
 
 **Steady load.** While load, temperatures and band do not change, *any* stress that is in equilibrium with the load and lies
 inside the yield surface gives a bound, without a creep analysis (Q1, Q5, Q6).
@@ -484,18 +498,19 @@ a steady yield value (Q4, Q9, R4).
 
 **Numerical results.**
 
-- **Influence of the scatter.** It is much smaller for a self-equilibrated stress. For the steel of the thesis within a factor
-  of 2, in one dwell of 10 000 hours from 200 MPa, the creep strain for the highest creep rate is 4.0 times that for the lowest
-  under a dead load, 2.2 times with $Z = 3$ and 1.7 times at a fixed length. The tests of X20Cr13 show the same behaviour: the
-  highest creep rate of the band from the creep tests is 15 times the lowest, and at a fixed length, without delayed strain,
-  the band gives creep strains that differ by factors of 1.4 to 3.8.
+- **Influence of the scatter.** For a self-equilibrated stress it is much smaller once creep has relaxed most of the stress. For
+  the steel of the thesis within a factor of 2, in one dwell of 10 000 hours from 200 MPa, the creep strain for the highest creep
+  rate is 4.0 times that for the lowest under a dead load, 2.2 times with $Z = 3$ and 1.7 times at a fixed length. From 120 MPa it
+  is still 3.8 times at a fixed length. The band from the creep tests of X20Cr13 behaves in the same way: its highest creep rate is
+  15 times the lowest, and at a fixed length, without delayed strain, it gives creep strains that differ by factors of 1.4 to 3.8.
 - **Sharpness of the bound with yielding.** If the yield stress is known, the bound for a wall under cyclic heating that yields
   at each start-up is 9 to 20 % above the most adverse material found. If the yield stress is known only within limits, it is
-  less close: 48 % above for limits 5 % apart.
+  less close: 48 % above for limits 5 % apart and creep rates within a factor of 1.5.
 - **Thermal stress in a carburised wall.** Thermal tension of 50 MPa at the layer increases its damage from 0.0013 to 0.025, in
-  a wall of 3 mm under 100 MPa. In steady operation the hot gas is on the outside, the thermal stress of the layer is
+  a wall of 3 mm under 100 MPa. In steady operation the coolant is on the outside, the thermal stress of the layer is
   compressive, and the largest damage is at the opposite face.
-- **Elastic shut-downs.** They have no influence. The creep damage of 25 dwells equals that of one dwell of the same total time.
+- **Elastic shut-downs.** They have no appreciable influence in the case computed. With the reference creep rates the creep damage
+  of 25 dwells equals that of one dwell of the same total time to within 0.1 %.
 
 **Evidence.** Proved in Lean (P1 to P9, Q1 to Q9, R4). Computed in `paper/study.py`.
 
@@ -508,7 +523,7 @@ a steady yield value (Q4, Q9, R4).
 - **Quantities bounded.** Displacements, and means of strain and of damage over a region, are bounded, but not the stress or a
   value at a point. The application to plane stress and shells that yield has not been derived. The hydrostatic stress is not
   limited by the band, so the minimum ductility over the possible stress states must be used.
-- **Hardening.** It must be in proportion to the plastic strain, with a known modulus that is constant in time.
+- **Hardening.** It must be kinematic and in proportion to the plastic strain, with a known modulus that is constant in time.
   Hardening that saturates is not covered. Scatter in the yield stress makes the bound less close. Fatigue damage must be
   added separately.
 - **Pre-carburised layer.** In the boiler tube the layer is present before loading. In service it forms under load, and

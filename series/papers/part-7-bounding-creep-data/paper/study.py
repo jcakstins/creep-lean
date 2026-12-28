@@ -28,6 +28,7 @@ from part7.carburised import (
     STRESS,
     Wall,
     homogeneous_rate,
+    layer_from_bulk_strain,
 )
 from part7.carburised_bars import published_bars
 from part7.held_bar import (
@@ -368,6 +369,35 @@ def by_area_share() -> dict:
     }
 
 
+def thin_layer() -> list[dict]:
+    """The damage of a layer of 0.25 % of a straight wall: by the solution of the wall, from the
+    total strain of the bulk without a layer, and from its creep strain. The bulk creeps at the
+    highest rate of the band, and the layer at that rate or at its measured one."""
+    rows, share = [], 0.0025
+    for (tension, hours), fast in itertools.product(((100.0, 2.5e5), (160.0, 1e5)), (True, False)):
+        wall = Wall(tension, straight=True, thickness=LAYER / share, slices=(1, 1))
+        one = wall.damage(1.0 * wall.in_layer, hours * np.linspace(0, 1, 401) ** 3)
+        slower = 1.0 if fast else wall.layer_scatter
+        layer = wall.scatter if fast else 1 / wall.layer_slower
+        over_usual = np.where(wall.in_layer, wall.layer_scatter / slower, wall.scatter)
+        alone = layer_from_bulk_strain(tension, hours, wall.scatter, layer)
+        rows.append(
+            {
+                "tension": tension,
+                "hours": hours,
+                "share": share,
+                "layer": "as fast as the bulk" if fast else "measured rate",
+                "wall": one.run(over_usual).value,
+                "from the total strain": alone / LAYER_DUCTILITY,
+                "from the creep strain": hours
+                * wall.scatter
+                * homogeneous_rate(tension)
+                / LAYER_DUCTILITY,
+            }
+        )
+    return rows
+
+
 def carburised_wall(pool: Executor) -> dict:
     loads = ((160.0, 1e5), (200.0, 3e4), (240.0, 1e4))
     cases = [
@@ -392,6 +422,7 @@ def carburised_wall(pool: Executor) -> dict:
         "better data at 200 MPa": [row.result() for row in narrowed],
         "worst": worst_wall(),
         "by area share": by_area_share(),
+        "a thin layer after the bulk": thin_layer(),
         "slow layers over fast metal, far face": slow_layers(),
     }
 

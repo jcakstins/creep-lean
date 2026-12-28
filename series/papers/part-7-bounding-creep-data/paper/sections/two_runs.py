@@ -148,7 +148,8 @@ def section(paper: Context) -> list:
             "slower",
             """Let $R_(i j) < 0$ in the chosen directions, for two points $i != j$. Let a creep law
             increase with stress, have a continuous slope and be zero at zero stress, and let a
-            constant load stress $j$ in its positive direction. Let two materials follow the law
+            constant load produce a stress at $j$ in its positive direction. Let two materials
+            follow the law
             everywhere, except that the second creeps faster at $j$ by a constant factor. For some
             time after loading the material that creeps *more slowly* has the larger creep strain at
             $i$, in the positive direction. For a beam section with fibres at three or more depths

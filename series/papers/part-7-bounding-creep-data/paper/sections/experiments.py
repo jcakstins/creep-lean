@@ -117,16 +117,19 @@ def section(paper: Context) -> list:
             label="fig:tubes",
         ),
         text(
-            f"Of the {among} Haynes 25 tubes whose temperature and stress lie within the range of",
-            f"the sheet tests, {held} lie between the two solutions, and one is",
+            f"Of the {among} Haynes 25 tubes whose temperature and stress lie within the range",
+            f"of the sheet tests, {held} lie between the two solutions, and one is",
             f"{percent(worst_among - 1)} % above. Of the {outside} others only {outside_in} lie",
             f"between them; the remainder reached up to {f.worst_tube} times the strain of the",
-            f"fast solution. Of the {thick['number']} thick N-155 tubes,",
-            f"{thick['inside the two runs']} lie between the two solutions. **Within the range of",
-            "the tests from which it was derived the band is confirmed, with one exception. The",
-            "extrapolation of a single power law to lower stress is not confirmed, and the error",
-            f"is non-conservative.** The band is wide: its upper curve is {f.sheet_width} times",
-            "its lower curve.",
+            f"fast solution. All {thick['number']} thick N-155 tubes are outside the range of",
+            f"the tests of thin tubes. Of these, {thick['inside the two runs']} lie between the",
+            f"two solutions, and {thick['above the fast run']} are up to",
+            f"{percent(thick['greatest measured over fast run'] - 1)} % above. **Within the",
+            "range of the tests from which it was derived the band is confirmed, with one",
+            "exception. The extrapolation of a single power law to lower stress is not",
+            "confirmed, and the error is non-conservative.** The band of Haynes 25 is wide: its",
+            f"upper curve is {f.sheet_width} times its lower curve. For N-155 the factor is",
+            f"{f.thin_tube_width}.",
         ),
         n.statement(
             "life",
@@ -136,9 +139,9 @@ def section(paper: Context) -> list:
             with the highest. (b) If the slow solution has reached the highest limit of one
             mechanism before the fast solution reaches the lowest limit of another, the first
             mechanism occurs first in every material. (c) A strain measured outside the two
-            solutions shows that one of the assumptions is wrong: the band, the geometry, the
-            elastic moduli, the load, the initial state or the mechanism. No new fit inside the band
-            can explain it.""",
+            solutions by more than the error of the measurement shows that one of the assumptions is
+            wrong: the band, the geometry, the elastic moduli, the load, the initial state or the
+            mechanism. No new fit inside the band can explain it.""",
         ),
         proof(
             'Let $c$ be the creep strain of a material and $L$ its limit, so that $c^"slow" <= c',
@@ -151,9 +154,12 @@ def section(paper: Context) -> list:
             "solutions.",
         ),
         text(
-            "By (c) the open symbols above the line in @fig:tubes cannot be attributed to scatter.",
-            "They show that the power law is not valid at low stress, if the tubes, their moduli,",
-            "their load, their initial state and the mechanism are as assumed.",
+            "By (c) the open symbols above the line in @fig:tubes cannot be attributed to",
+            "scatter within the band, if the error of the measurement is smaller than their",
+            "distance from the line. They show that the extrapolated band is not valid there, if",
+            "the tubes, their moduli, their load, their initial state and the mechanism are as",
+            "assumed. Whether the power law or the width of the scatter is the cause is not",
+            "determined.",
         ),
         "### Stress relaxation of X20Cr13 steel {#sec:relaxation}",
         n.statement(

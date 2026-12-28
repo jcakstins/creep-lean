@@ -48,7 +48,13 @@ DECLARED = (
         ("D1", "D2", "E1"),
         standing="new",
     ),
-    Result("fibres", "Proposition", "Section of three fibres", ("E2", "E3"), standing="new"),
+    Result(
+        "fibres",
+        "Proposition",
+        "Creep rate and creep strain in a section of three fibres",
+        ("E2", "E3"),
+        standing="new",
+    ),
     Result(
         "one-run",
         "Theorem",

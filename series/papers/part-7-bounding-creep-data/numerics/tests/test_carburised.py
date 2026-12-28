@@ -6,13 +6,22 @@ import numpy as np
 import pytest
 from scipy.integrate import solve_ivp
 
-from part7.carburised import EXPONENT, LAYER, Wall, homogeneous_rate, temperature_difference
+from part7.carburised import (
+    EXPONENT,
+    LAYER,
+    Wall,
+    homogeneous_rate,
+    layer_from_bulk_strain,
+    temperature_difference,
+)
 from part7.carburised_bars import Bar, published_bars
 
 TIMES = 30000 * np.linspace(0, 1, 41) ** 3
 
 
-def damage(wall: Wall, where: np.ndarray, speed: Callable[[float], np.ndarray]) -> float:
+def damage(
+    wall: Wall, where: np.ndarray, speed: Callable[[float], np.ndarray], hours: float = TIMES[-1]
+) -> float:
     """The damage by a second method, in MPa, mm and hours: at each time the strain is a straight
     line through the wall that balances the tension. `speed` is the creep rate over the measured
     one of the metal below the layer."""
@@ -32,7 +41,7 @@ def damage(wall: Wall, where: np.ndarray, speed: Callable[[float], np.ndarray]) 
         return np.concatenate([rate, np.abs(rate)])
 
     start = np.zeros(2 * len(modulus))
-    end = solve_ivp(rates, (0, TIMES[-1]), start, method="LSODA", rtol=1e-8, atol=1e-13).y[:, -1]
+    end = solve_ivp(rates, (0, hours), start, method="LSODA", rtol=1e-8, atol=1e-13).y[:, -1]
     crept = end[len(modulus) :] / np.where(wall.in_layer, 0.0075, 0.026)
     return float((wall.share * where) @ crept / (wall.share @ where))
 
@@ -50,6 +59,23 @@ def test_the_damage_agrees_with_a_second_method(straight: bool):
 def test_a_wall_of_one_metal_creeps_at_the_rate_of_a_bar():
     # by hand, with logarithms: 10.18 * 2.380211 - 34.051783 + 3.556303 = -6.264932
     assert homogeneous_rate(240.0) == pytest.approx(10**-6.264932, rel=1e-5)
+
+
+@pytest.mark.parametrize("layer_speed", [2.0, 1 / 22], ids=["as fast as the bulk", "measured"])
+@pytest.mark.parametrize(("tension", "hours"), [(100.0, 2.5e5), (200.0, 1e3), (160.0, 1e5)])
+def test_the_damage_of_a_thin_layer_follows_from_the_total_strain_of_the_bulk(
+    tension: float, hours: float, layer_speed: float
+):
+    """Section 10.5. The creep strain of the bulk over the ductility of the layer is too low if the
+    layer creeps as fast as the bulk, and here it is not if the layer creeps as measured."""
+    wall = Wall(tension, straight=True, thickness=LAYER / 0.0025, slices=(1, 1))
+    speeds = np.where(wall.in_layer, layer_speed, 2.0)
+    found = damage(wall, 1.0 * wall.in_layer, lambda _: speeds, hours) * 0.0075
+    assert layer_from_bulk_strain(tension, hours, 2.0, layer_speed) == pytest.approx(
+        found, rel=0.02
+    )
+    bulk = 2 * 8.876e-35 * 3600 * tension**10.18 * hours
+    assert found > 1.1 * bulk if layer_speed == 2.0 else found < bulk
 
 
 def test_a_temperature_difference_gives_the_thermal_stress():

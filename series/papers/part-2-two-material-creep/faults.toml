@@ -282,7 +282,7 @@ now = "Over this range, for the same stresses, creep strength ratios and modulus
 
 [[fault]]
 found = "2026-12-28 by the author"
-was = "are not among the published values and are varied."
+was = "the tensile curve and the modulus of the layer are not among the published values and are varied."
 why = "The modulus is varied only after elastic loading, and not in the 36 cases."
 verdict = "repaired"
 severity = "minor"

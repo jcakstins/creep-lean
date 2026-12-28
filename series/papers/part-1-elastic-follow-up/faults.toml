@@ -298,7 +298,7 @@ now = "If the ductility depends on stress only, or is on the same constant shelf
 
 [[fault]]
 found = "2026-12-28 by referee 1a, second reading"
-was = "the highest creep rate of a band is conservative only if it leaves the stress at the end of the dwell at or above $x^* sigma_0$"
+was = "with $0 < n_1 < 1$ and $m_1 >= 0$, the highest creep rate of a band is conservative only if it leaves the stress at the end of the dwell at or above $x^* sigma_0$"
 why = "The rule is proved for a band in which only the creep coefficient varies."
 verdict = "repaired"
 severity = "minor"

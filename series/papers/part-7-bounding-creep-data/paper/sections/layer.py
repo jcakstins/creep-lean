@@ -66,6 +66,14 @@ def section(paper: Context) -> list:
     late = {name: f.share_row(0.05, BENDS, 3e5, name) for name in ("modulus only", "all")}
     hollow, solid, thin = f.bar_groups
     matters = f.shares_that_matter
+
+    def short(tension: float) -> float:
+        """The damage of a thin layer as fast as the bulk, over that from the creep strain."""
+        row = f.thin_layer(tension, "as fast as the bulk")
+        measured = f.thin_layer(tension, "measured rate")
+        assert measured["wall"] < measured["from the creep strain"]
+        return row["wall"] / row["from the creep strain"]
+
     usual_layer = amplification(LAYER_SLOWER)
     stronger_layers = [bar["amplification of the layer"] / usual_layer for bar in solid]
     slow = f.results["carburised wall"]["slow layers over fast metal, far face"]
@@ -182,8 +190,9 @@ def section(paper: Context) -> list:
             f"{percent(bulk[STRAIGHT])} % if the wall remains straight. *Layer.* At equal creep",
             f"strain the damage of the layer is {sig(BRITTLER, 2)} times that of the bulk, owing",
             "to its lower ductility. This effect does not vanish at any small area fraction. It is",
-            "counteracted only by the lower creep rate of the layer, and only a thick layer creeps",
-            "slowly enough: its damage is lower than that of the uncarburised material above an",
+            "counteracted only by the lower creep rate of the layer. With the measured creep rate",
+            "only a thick layer creeps slowly enough: its damage is lower than that of the",
+            "uncarburised material above an",
             f"area fraction of {percent(layer[BENDS])} % (free to bend) or",
             f"{percent(layer[STRAIGHT])} % (straight).",
         ),
@@ -194,7 +203,8 @@ def section(paper: Context) -> list:
             f"stresses in steady-state creep, $m = {LAYER_SLOWER ** (1 / EXPONENT):.2f}$. The",
             "modulus therefore causes the higher stress of the layer at loading, and the lower",
             "creep rate maintains it. The effect of the modulus alone decays: with a layer of 5 %",
-            "in a wall that is free to bend, the creep strain of the bulk is",
+            "in a wall that is free to bend, the creep strain of the sixth of the wall farthest",
+            "from it is",
             f"{percent(early['modulus only']['metal'] - 1)} % higher after 1 000 hours and",
             f"{sig(100 * (late['modulus only']['metal'] - 1), 1)} % higher after 300 000 hours.",
             f"With all property changes it is {percent(early['all']['metal'] - 1)} % and",
@@ -268,20 +278,20 @@ def section(paper: Context) -> list:
             schematic.thin_tube(f.tube_shape, centre, reach),
             caption=(
                 "Branched boiler tube with the dimensions of [@cakstins2020], in mm: tube Ø50.8 "
-                "with a wall of 5.38, branch Ø38.1 with a wall of 4.06. The layer, in blue, is on "
-                "the outer surface, which is exposed to the gas. It is drawn four times too thick "
-                "in (a) and (b). The pressure $p = 12.9$ MPa acts inside, and the end faces carry "
-                "the axial force of closed ends. (c) Flank, the location of the highest stress in "
-                f"the layer, to scale, and the region of {reach:g} mm over which the damage is "
-                "averaged."
+                "with a wall of 5.38, branch Ø38.1 with a wall of 4.06. The layer, in blue, is "
+                "on the outer surface, which is exposed to the coolant. It is drawn four times "
+                "too thick in (a) and (b). The pressure $p = 12.9$ MPa acts inside, and the end "
+                "faces carry the axial force of closed ends. (c) Flank, the location of the "
+                f"highest stress in the layer, to scale, and the region of {reach:g} mm over "
+                "which the damage is averaged."
             ),
             label="fig:tube-branch",
         ),
         tables.one_at_a_time(f),
         text("The effects of the individual property changes are given in @tbl:one-at-a-time."),
         bullets(
-            "**Ductility.** This change has the largest effect. It multiplies the damage of the "
-            f"layer by {sig(ductility, 2)} and has no other influence.",
+            "**Ductility.** This change causes the largest increase. It multiplies the damage "
+            f"of the layer by {sig(ductility, 2)} and has no other influence.",
             "**Modulus.** The higher modulus increases the damage by a factor of "
             f"{sig(f.tube_times('modulus', FLANK), 2)}. The initial stress of the stiffer layer is "
             f"{start['modulus']:.0f} MPa instead of {start['nothing']:.0f} MPa.",
@@ -300,9 +310,9 @@ def section(paper: Context) -> list:
             f"{percent(1 - f.tube_times('all four', EDGE))} % at the edge of the bores.",
         ),
         text(
-            "The *yield stress of the bulk* has a larger influence than any single property of the",
-            "layer. At the edge of the bores the elastic stress is far above it. A model without",
-            f"yielding gives {sig(no_yield, 2)} times the damage at this location. The extension",
+            "At the edge of the bores the *yield stress of the bulk* has a larger influence than",
+            "any single property of the layer. The elastic stress there is far above it. A model",
+            f"without yielding gives {sig(no_yield, 2)} times the damage. The extension",
             "of @sec:yield is therefore necessary.",
         ),
         tb.figure(
@@ -334,7 +344,7 @@ def section(paper: Context) -> list:
             "area. This is more than the rule for a straight wall predicts, because the flank is",
             "also subjected to bending, and the layer is on the outer face, where it carries most",
             "of the bending. The edge of the bores is on the inner face, and its creep strain is",
-            f"reduced by at most {percent(1 - f.tube_creep(f.depths[-1], EDGE))} %.",
+            f"reduced by at most {100 * (1 - f.tube_creep(f.depths[-1], EDGE)):.1f} %.",
         ),
         text(
             "All of these damage values are small. For the reference creep rates, steady pressure",
@@ -356,7 +366,7 @@ def section(paper: Context) -> list:
         tables.tube_bounds(f),
         text(
             "**The bound is below 1 at both locations.** Under the steady pressure, therefore, no",
-            "material in the band exhausts the mean ductility of either region in this tube model,",
+            "material in the band reaches a mean damage of 1 in either region of this tube model,",
             "even if the creep rate of the layer varies within the factor of nearly",
             f"{f.layer_width} from point to point and in time. This applies to the mean over each",
             "region, not to the most highly damaged point in it, and to the minimum ductility of",
@@ -417,9 +427,9 @@ def section(paper: Context) -> list:
             "*Compression at the layer.* The damage of the layer is reduced, and the largest",
             "damage is at the opposite face, where 50 MPa increase it from",
             f"{sig(heat['the far face', 0]['middle run'], 2)} to",
-            f"{sig(heat['the far face', -50]['middle run'], 2)}. In a boiler the hot gas is on the",
+            f"{sig(heat['the far face', -50]['middle run'], 2)}. In a boiler the coolant is on the",
             "outside. In steady operation the thermal stress is therefore compressive on the side",
-            "of the layer and tensile at the bore. Its sign reverses when the gas cools faster",
+            "of the layer and tensile at the bore. Its sign reverses when the coolant cools faster",
             "than the steel, but only for a short time.",
         ),
         text(
@@ -494,16 +504,28 @@ def section(paper: Context) -> list:
         "### Conditions for including the layer in an assessment {#sec:worry}",
         bullets(
             "**Damage of the layer.** The layer has to be assessed in all cases. Owing to its "
-            "lower ductility its damage is higher than that of uncarburised material at any small "
-            "area fraction. The only exception is a thick layer that also has a low creep rate.",
-            "**Damage of the bulk.** The layer has to be included from an area fraction of about 1 "
-            "%. The rule and the tests of bars give "
-            f"{100 * min(matters[BENDS]):.1f} to {100 * max(matters[STRAIGHT]):.1f} % for a change "
-            "of 10 %. Below this range the layer can be omitted from the creep model, and its "
-            "damage can be evaluated subsequently from the strain of the bulk.",
+            "lower ductility and with the measured creep rate its damage is higher than that of "
+            "uncarburised material at any small area fraction, and lower only for a thick layer.",
+            "**Damage of the bulk.** For a flat wall under tension in steady-state creep the layer "
+            "has to be included from an area fraction of about 1 %. The rule and the tests of bars "
+            f"give {100 * min(matters[BENDS]):.1f} to {100 * max(matters[STRAIGHT]):.1f} % for a "
+            "change of 10 %. At the flank of the boiler tube, where bending is applied, a layer of "
+            f"{100 * f.depths[0]['area share of the tube']:.1f} % reduces the creep strain of the "
+            f"bulk below it by {percent(1 - f.tube_creep(f.depths[0], BELOW))} %.",
+            "**Layer omitted from the creep model.** For a flat wall under tension and an area "
+            f"fraction below {100 * min(matters[BENDS]):.1f} % the damage of the layer can "
+            "be calculated subsequently from the *total* strain of the bulk, with the modulus and "
+            "the creep law of the layer. The creep strain of the bulk divided by the ductility of "
+            "the layer is not sufficient. The layer is stiffer, so its initial stress is higher. "
+            "If it creeps as fast as the bulk, its damage in a straight wall is "
+            f"{sig(short(100.0), 2)} times this estimate after 250 000 hours at 100 MPa, when the "
+            f"creep strain is small compared with the elastic strain, and {sig(short(160.0), 2)} "
+            "times after 100 000 hours at 160 MPa (area fraction 0.25 %, highest creep rate of the "
+            "bulk). With the measured creep rate of the layer the estimate is conservative in both "
+            "cases.",
             "**Influence of the support.** In a wall that is constrained to remain straight, as in "
             "a closed tube, the bulk is relieved. In a wall that is free to bend, as in a strip or "
-            "a flat specimen with one carburised face, the third of the wall farthest from the "
+            "a flat specimen with one carburised face, the third of the wall farthest from a thin "
             "layer creeps faster, and the remainder more slowly.",
             "**Influence of the four properties.** The ductility determines the damage of the "
             "layer. The modulus determines its initial stress, the yield stress limits this "

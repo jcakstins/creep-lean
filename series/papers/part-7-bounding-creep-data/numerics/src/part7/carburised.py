@@ -13,6 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
+from scipy.integrate import solve_ivp
 
 from .materials import Band
 from .one_run import OneRun, on_section
@@ -39,6 +40,27 @@ far below the measured value. A layer that forms during service is one of these 
 def homogeneous_rate(stress: float) -> float:
     """The creep rate per hour of the metal below the layer, by the law of the thesis."""
     return RATE * (stress / STRESS) ** EXPONENT
+
+
+def layer_from_bulk_strain(tension: float, hours: float, bulk: float, layer: float) -> float:
+    """The creep strain of a thin layer that is calculated after the bulk: the bulk creeps at the
+    steady tension in MPa as if it had no layer, and the layer follows its total strain, with its
+    own modulus and creep law. `bulk` and `layer` are the creep rates of the two over the usual one
+    of the bulk at the same stress."""
+    strain_rate = bulk * homogeneous_rate(tension)
+
+    def creep_rate(_: float, creep: np.ndarray, total: np.ndarray) -> np.ndarray:
+        return layer * homogeneous_rate(LAYER_MODULUS * (total - creep))
+
+    found = solve_ivp(
+        lambda t, creep: creep_rate(t, creep, tension / BULK_MODULUS + strain_rate * t),
+        (0, hours),
+        [0.0],
+        method="LSODA",
+        rtol=1e-9,
+        atol=1e-13,
+    )
+    return float(found.y[0, -1])
 
 
 def temperature_difference(stress: float) -> float:

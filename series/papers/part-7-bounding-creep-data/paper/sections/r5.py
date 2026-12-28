@@ -85,7 +85,8 @@ def section(paper: Context) -> list:
             f"that of the fastest bulk material down to {f.slowest_layer} of the reference rate of",
             f"the bulk, a range of nearly {f.layer_width}. It may vary with depth and time. A",
             "layer that grows and hardens in service, as considered in [@cakstins2026c], is",
-            "therefore one of the materials in the band. The wall is divided into 24 slices.",
+            "therefore one of the materials in the band, apart from its modulus. The wall is",
+            "divided into 24 slices.",
         ),
         text(
             "*Wall that remains straight.* This wall has a single displacement, its tension is",
@@ -97,7 +98,7 @@ def section(paper: Context) -> list:
         text(
             "*Wall that is free to bend.* This wall has two displacements, and the fast solution",
             "is non-conservative. A strip or a specimen with a layer on one face is close to this",
-            "case, and the wall of a component lies between the two cases. The damage is given in",
+            "case. The damage is given in",
             "@fig:damage and @tbl:wall. For the layer the most adverse material found gives a",
             f"damage of {sig(layer['worst material found'], 3)}, compared with",
             f"{sig(layer['all fast'], 3)} for the upper-bound creep rates throughout. For the bulk",
@@ -106,8 +107,8 @@ def section(paper: Context) -> list:
             "the layer on the creep of the wall and accounts for it only by the lower ductility,",
             "gives with the upper-bound creep law of the bulk",
             f"{sig(layer['no layer, fast metal'], 3)} and {sig(far['no layer, fast metal'], 3)}.",
-            f"For the loads of @tbl:wall it is {span(f.wall_missed)} % below the most adverse",
-            "material found.",
+            f"For the loads and times of @tbl:wall it is {span(f.wall_missed)} % below the most",
+            "adverse material found.",
         ),
         tb.figure(
             figures.damage(paper.results),
@@ -182,12 +183,13 @@ def section(paper: Context) -> list:
             "solution for the damage. (For a displacement it also carries the small additional "
             "load $k P$.) If the material yields, the trial solution must flow at the *lowest* "
             "possible yield stress and harden as the material does.",
-            "A number $k > 0$ is chosen. The gap with the damage term is evaluated at each "
-            "integration point and time from the stresses and creep rates of the trial solution, "
-            "and summed. If the material yields, $zeta$ of @eq:plastic-cost is added for the "
-            "plastic flow of the trial solution. The energy of the difference between the two "
-            f"initial states is added ({n.name('yield')}), and the sum is divided by $k$. The "
-            "result is a bound on the damage of the region considered.",
+            "A number $k > 0$ is chosen. The gap with the damage term for the minimum ductility "
+            "is evaluated at each integration point and time from the stresses and creep rates "
+            "of the trial solution, and summed. If the material yields, $zeta$ of "
+            "@eq:plastic-cost is added for the plastic flow of the trial solution. The energy "
+            f"of the difference between the two initial states is added ({n.name('yield')}), "
+            "and the sum is divided by $k$. The result is a bound on the damage of the region "
+            "considered.",
             "If the bound is below the limit, so is the mean damage of that region in the model, "
             "for every material in the band. If not, the trial solution is improved by one adjoint "
             "solution (@sec:recipe).",

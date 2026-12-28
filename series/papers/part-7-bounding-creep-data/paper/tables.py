@@ -92,7 +92,7 @@ def chain():
         ),
         ("Bound on the damage of a body", "The energy is never negative", "N3, N4"),
         (
-            "Bound for every mesh and element",
+            "Bound for every mesh and every element with positive integration weights",
             "The strain matrices of the elements in place of $epsilon(u)$",
             "K5, K9, M1",
         ),
@@ -132,7 +132,8 @@ def heated_plate(f: Facts):
 
 
 def excess(share: float) -> str:
-    return "< 0.1 %" if share < 0.001 else f"{sig(100 * share, 1 if share < 0.1 else 2)} %"
+    digits = 1 if share < 0.1 else 2 if share < 1 else 3
+    return "< 0.1 %" if share < 0.001 else f"{sig(100 * share, digits)} %"
 
 
 def close(results: dict):
@@ -166,7 +167,10 @@ def close(results: dict):
         "Bound from one solution for a section and a plate, normalised by the reference solution. "
         "The creep rate lies between $1 \\/ F$ and $F$ times the reference rate. The strains are "
         "at the most and the least stressed face, and the damage is that of the least stressed "
-        "fibre. The bound without optimisation is that of step 3 of @sec:recipe.",
+        "fibre. For the section the elastic stresses at these faces are 1.2 and 0.8 times the mean "
+        "stress, and the time is that at which the mean stress, held constant, gives a creep "
+        "strain equal to its elastic strain at the reference rate. The bound without optimisation "
+        "is that of step 3 of @sec:recipe.",
         "tbl:close",
     )
 

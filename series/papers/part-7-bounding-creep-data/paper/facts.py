@@ -18,9 +18,11 @@ from part7.calculix import Model
 from part7.carburised import (
     BULK_DUCTILITY,
     EXPONENT,
+    LAYER,
     LAYER_DUCTILITY,
     LAYER_SLOWER,
     OPEN,
+    Wall,
     amplification,
 )
 from part7.tube_tests import N155_THICK
@@ -285,6 +287,26 @@ class Facts:
         return [1 - r["no layer, fast metal"] / r["worst material found"] for r in self.bending]
 
     @property
+    def wall_case(self) -> str:
+        """The wall, the stresses and the times of these rows, the highest stress for the shortest
+        time."""
+        stresses = [row["tension"] for row in self.bending]
+        times = [int(row["hours"]) for row in self.bending]
+        return (
+            f"{Wall(0.0, straight=False).thickness:g} mm wall with a layer of {LAYER:g} mm, free "
+            f"to bend, at {min(stresses):.0f} to {max(stresses):.0f} MPa for "
+            f"{thousands(max(times))} to {thousands(min(times))} hours"
+        )
+
+    def thin_layer(self, tension: float, layer: str) -> dict:
+        """The damage of a thin layer by the solution of the wall and from the strain of the bulk
+        alone, for a layer that creeps "as fast as the bulk" or at the "measured rate"."""
+        case = {"tension": tension, "layer": layer}
+        rows = self.results["carburised wall"]["a thin layer after the bulk"]
+        (row,) = (r for r in rows if case.items() <= r.items())
+        return row
+
+    @property
     def far_missed(self) -> str:
         """The excess of the damage at the opposite face over the homogeneous assessment, in %, for
         the measured creep rate of the layer and the highest creep rate of the bulk."""
@@ -351,6 +373,11 @@ class Facts:
         200 MPa, by support."""
         strains = self.results["real loads"]["one dwell"]["creep strain at 200 MPa, %"]
         return {name: fast[-1] / slow[-1] for name, (slow, _, fast) in strains.items()}
+
+    def fixed_length_spread(self, stress: float) -> float:
+        """The same for a bar at a fixed length from another stress."""
+        dwell = self.results["real loads"]["one dwell"]
+        return dwell["fast over slow"]["Z = 1"][dwell["stress at the start"].index(stress)]
 
     @property
     def relaxation_spread(self) -> tuple[float, float]:
@@ -473,6 +500,12 @@ class Facts:
         """The upper curve of the band of the Haynes 25 sheet over the lower one."""
         ratios = self.tubes[0]["each tube"]["slow run over fast run"]
         return f"{1 / float(np.mean(ratios)):.0f}"
+
+    @property
+    def thin_tube_width(self) -> str:
+        """The same for the band of the thin tubes of N-155."""
+        ratios = self.tubes[2]["each tube"]["slow run over fast run"]
+        return sig(1 / float(np.mean(ratios)), 2)
 
     @property
     def relaxation(self) -> dict:

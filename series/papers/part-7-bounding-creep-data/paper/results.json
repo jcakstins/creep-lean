@@ -385,38 +385,38 @@
       {
         "factor": 1.2,
         "quantity": "stretch of the loaded edge",
-        "middle run": 4.275193965822839,
-        "fast run": 4.513097288796168,
-        "worst material found": 4.513097288796168,
-        "bound without a search": 4.519755572260766,
-        "bound": 4.513692864635269
+        "middle run": 4.275193965822824,
+        "fast run": 4.513097288796149,
+        "worst material found": 4.513097288796149,
+        "bound without a search": 4.519755572260748,
+        "bound": 4.513692864635249
       },
       {
         "factor": 1.2,
         "quantity": "hoop strain at the hole",
-        "middle run": 2.5069888098370168,
-        "fast run": 2.665034792116394,
-        "worst material found": 2.6867863619755425,
-        "bound without a search": 2.723501725933972,
-        "bound": 2.6953974008585773
+        "middle run": 2.5069888098369972,
+        "fast run": 2.665034792116372,
+        "worst material found": 2.686786361975521,
+        "bound without a search": 2.72350172593395,
+        "bound": 2.695397400858557
       },
       {
         "factor": 2.0,
         "quantity": "stretch of the loaded edge",
-        "middle run": 4.275193965822839,
-        "fast run": 5.429107966109246,
-        "worst material found": 5.429107966109246,
-        "bound without a search": 5.50241647857957,
-        "bound": 5.432661832851704
+        "middle run": 4.275193965822824,
+        "fast run": 5.429107966109216,
+        "worst material found": 5.429107966109216,
+        "bound without a search": 5.502416478579542,
+        "bound": 5.432661832851678
       },
       {
         "factor": 2.0,
         "quantity": "hoop strain at the hole",
-        "middle run": 2.5069888098370168,
-        "fast run": 3.24263873569764,
-        "worst material found": 3.3284013913999333,
-        "bound without a search": 3.711751551077537,
-        "bound": 3.445006482849574
+        "middle run": 2.5069888098369972,
+        "fast run": 3.242638735697608,
+        "worst material found": 3.3284013913999018,
+        "bound without a search": 3.711751551077505,
+        "bound": 3.4450064828495424
       }
     ]
   },
@@ -2521,6 +2521,44 @@
         "is free to bend": 0.0881380642925798
       }
     },
+    "a thin layer after the bulk": [
+      {
+        "tension": 100.0,
+        "hours": 250000.0,
+        "share": 0.0025,
+        "layer": "as fast as the bulk",
+        "wall": 0.02047239649864988,
+        "from the total strain": 0.020507387959725256,
+        "from the creep strain": 0.004880097908632013
+      },
+      {
+        "tension": 100.0,
+        "hours": 250000.0,
+        "share": 0.0025,
+        "layer": "measured rate",
+        "wall": 0.0019907606945016895,
+        "from the total strain": 0.0020100226008491016,
+        "from the creep strain": 0.004880097908632013
+      },
+      {
+        "tension": 160.0,
+        "hours": 100000.0,
+        "share": 0.0025,
+        "layer": "as fast as the bulk",
+        "wall": 0.26535140803574797,
+        "from the total strain": 0.2653929955433201,
+        "from the creep strain": 0.23357693215825312
+      },
+      {
+        "tension": 160.0,
+        "hours": 100000.0,
+        "share": 0.0025,
+        "layer": "measured rate",
+        "wall": 0.21596451487748558,
+        "from the total strain": 0.21853893602489632,
+        "from the creep strain": 0.23357693215825312
+      }
+    ],
     "slow layers over fast metal, far face": {
       "slowest of the band": 0.27984236871191226,
       "no creep": 0.2808554405125522
@@ -3380,7 +3418,7 @@
         "all fast": 1.717658567122677e-05,
         "all slow": 7.044826735461184e-10,
         "worst material found": 1.7176587743337153e-05,
-        "bound": 0.005297960565426104,
+        "bound": 0.005297947455656359,
         "stress of the layer at the start of the first and the last dwell": [
           34.83814672216076,
           51.87606110776386
@@ -3395,7 +3433,7 @@
         "all fast": 0.009458843677220687,
         "all slow": 0.003928938439502805,
         "worst material found": 0.009458844224474757,
-        "bound": 0.013343871171870957,
+        "bound": 0.013343871171907426,
         "stress of the layer at the start of the first and the last dwell": [
           34.83814672216076,
           51.87606110776386
@@ -3440,7 +3478,7 @@
         "all fast": 0.0007172645901844354,
         "all slow": 1.486121817983803e-07,
         "worst material found": 0.0007172645901866634,
-        "bound": 0.005664630502343041,
+        "bound": 0.005664630502343015,
         "stress of the layer at the start of the first and the last dwell": [
           71.38264243162043,
           82.0113762029214
@@ -3455,7 +3493,7 @@
         "all fast": 0.008194615558279624,
         "all slow": 0.0036112590474919647,
         "worst material found": 0.008194618751646903,
-        "bound": 0.010113879575588207,
+        "bound": 0.010113879575588732,
         "stress of the layer at the start of the first and the last dwell": [
           71.38264243162043,
           82.0113762029214
@@ -3500,7 +3538,7 @@
         "all fast": 0.019299645392878578,
         "all slow": 3.101658683120747e-05,
         "worst material found": 0.019299645392878578,
-        "bound": 0.02206342175901439,
+        "bound": 0.02206342175901465,
         "stress of the layer at the start of the first and the last dwell": [
           127.3291954536695,
           128.049006776646
@@ -3515,7 +3553,7 @@
         "all fast": 0.001246506377412293,
         "all slow": 0.00027084881246938443,
         "worst material found": 0.0012465063774123003,
-        "bound": 0.002678144224482439,
+        "bound": 0.0026781442244825085,
         "stress of the layer at the start of the first and the last dwell": [
           127.3291954536695,
           128.049006776646
@@ -3560,7 +3598,7 @@
         "all fast": 0.06598817267844273,
         "all slow": 0.0015066054714348307,
         "worst material found": 0.06598817267844286,
-        "bound": 0.09395711048291233,
+        "bound": 0.09395711048294672,
         "stress of the layer at the start of the first and the last dwell": [
           186.00346113222224,
           159.7658137236771
@@ -3575,7 +3613,7 @@
         "all fast": 5.0042911036450537e-05,
         "all slow": 1.7898660961292912e-06,
         "worst material found": 5.0042913192806495e-05,
-        "bound": 0.003718116751169091,
+        "bound": 0.0037181167511635155,
         "stress of the layer at the start of the first and the last dwell": [
           186.00346113222224,
           159.7658137236771
@@ -3620,7 +3658,7 @@
         "all fast": 0.12383323931287159,
         "all slow": 0.02058270531557021,
         "worst material found": 0.12383323932172743,
-        "bound": 0.19388274975044167,
+        "bound": 0.19388274975044192,
         "stress of the layer at the start of the first and the last dwell": [
           253.64564570581683,
           165.34072541785352
@@ -3635,7 +3673,7 @@
         "all fast": 6.570429565616435e-06,
         "all slow": 7.88067989827983e-09,
         "worst material found": 6.570647918163229e-06,
-        "bound": 0.014943731267270974,
+        "bound": 0.014943731268130032,
         "stress of the layer at the start of the first and the last dwell": [
           253.64564570581683,
           165.34072541785352

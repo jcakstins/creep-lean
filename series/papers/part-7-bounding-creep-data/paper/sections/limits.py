@@ -17,10 +17,12 @@ def section(paper: Context) -> list:
             "theorems apply only if the material remains in it. The Haynes 25 tubes show that a "
             "material can lie outside a band that is extrapolated beyond its tests, and that the "
             "error can be non-conservative.",
-            f"**Existence of a history.** {n.name('history')} proves this for loads that are "
-            "continuous in time and for creep rates that are a continuous function of stress and "
+            f"**Existence of a history.** {n.name('history')} proves this for loads and prescribed "
+            "strains that are continuous in time and for creep rates that are a continuous "
+            "function of stress and "
             "time, whose slope is bounded for bounded stress, and that do not decrease with "
-            "stress, such as Norton creep with an exponent of at least 1. For discontinuous loads, "
+            "stress, such as Norton creep with an exponent of at least 1. For discontinuous loads "
+            "or prescribed strains, "
             "for creep rates that depend on the history and for materials that yield it is "
             "assumed. The bounds hold for every history that satisfies the equations.",
             "**Two solutions: single stress at each point.** The condition for the structures in "
@@ -37,7 +39,7 @@ def section(paper: Context) -> list:
             "**Scatter of the yield stress.** If the yield stress is only known within limits, "
             "the bound includes the plastic flow of every material between them and increases "
             "considerably (@tbl:plate). The hardening modulus must be known and constant in time, "
-            "and the hardening must be in proportion to the plastic strain. "
+            "and the hardening must be kinematic and in proportion to the plastic strain. "
             f"{n.name('yield')} is stated for the full tensors of a solid and for bars. Its "
             "application to plane stress and to shells that yield has not been derived.",
             "**Ductility.** The scatter of the ductility enters the damage directly and cannot be "

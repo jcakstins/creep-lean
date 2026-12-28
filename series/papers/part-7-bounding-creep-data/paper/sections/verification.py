@@ -161,8 +161,9 @@ def section(paper: Context) -> list:
         ),
         text(
             "Three further observations are made. First, *the fast solution is non-conservative",
-            "for this component*: at the corner the most adverse material found exceeds it by",
-            f"{f.beyond_fast[1.2]} % for $F = 1.2$ and by {f.beyond_fast[2.0]} % for $F = 2$.",
+            "for this component*: at the corner the hoop strain of the most adverse material found",
+            f"exceeds it by {f.beyond_fast[1.2]} % for $F = 1.2$ and by {f.beyond_fast[2.0]} % for",
+            "$F = 2$.",
             "Creep in some elements relieves the corner, and a material with a low creep rate in",
             "these elements and a high creep rate in the others gives a larger strain at the",
             "corner. Second, a single CalculiX solution for the middle of the band is sufficient",

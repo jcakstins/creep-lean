@@ -329,8 +329,9 @@ def section(paper: Context) -> list:
             "and the plastic flow in each time step is the smallest that the yield stress",
             "permits. The creep strain is then varied by numerical optimisation, in which the",
             "yield condition is represented by a penalty term, and after each round the plastic",
-            f"strain is corrected. Every bound in this paper is that of {n.name('yield')} for",
-            "the corrected trial solution, irrespective of the preceding optimisation.",
+            "strain is corrected. Every bound in this paper for a material that yields is that of",
+            f"{n.name('yield')} for the corrected trial solution, irrespective of the preceding",
+            "optimisation.",
         ),
         text(
             "Leckie and Ponter bounded bodies that creep and yield for a single known law",
