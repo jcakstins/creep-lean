@@ -20,7 +20,7 @@ which the mean crack depth reaches the carburised depth).
 
 ### 1. Multiaxial ductility factor at the surface
 
-At a free surface with no axial creep the stress ratios are fixed for any variation of the creep strength
+At the free outer surface with no axial creep the stress ratios are fixed for any variation of the creep strength
 through the wall:
 
 ```math
@@ -53,9 +53,10 @@ times to a given damage of the surface is then
 
 ### 3. Predicted hoop creep strain for a tube test
 
-If a published factor holds in the layer, a carburised tube with closed ends under internal pressure, in its
-steady state from the start, is predicted to reach a creep damage of one through its layer at a hoop creep
-strain of about **0.54 to 1.0 %**. In such a tube the hoop creep strain at the outer surface, of radius $b$,
+If a published factor holds in the layer, a carburised tube of the sizes considered, with closed ends under
+internal pressure and in its steady state from the start, is predicted to reach a creep damage of one through
+its layer at a hoop creep strain of about **0.54 to 1.0 %**. With the bounding ductility of 0.75 % advised for the
+layer in 2018 the range is 0.30 to 0.54 %. In such a tube the hoop creep strain at the outer surface, of radius $b$,
 determines the equivalent creep strain at every depth $x$, for any variation of the creep strength through
 the wall. Let $d(x)$ be the strain at which the damage at that depth reaches one in a uniaxial test, and $F$
 the multiaxial ductility factor. The creep damage at the depth $x$ reaches one when the hoop creep strain of the

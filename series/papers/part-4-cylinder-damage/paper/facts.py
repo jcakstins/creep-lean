@@ -56,8 +56,16 @@ class Facts:
     geometry: list[float]  # hoop strain of the surface over equivalent strain at the depth
     uniaxial_strain: list[float]  # % creep strain at which the mean crack reaches the depth
     deepest_strain: list[float]  # % creep strain of the first test with a crack beyond it
+    extrapolated: tuple[str, float]  # the treatment whose strain is beyond its tests, and their end
     reference_stress: float
     ductility_reduction: float
+
+    @property
+    def radius_ratio_without_tension(self) -> float:
+        """The ratio of the radii at which the triaxiality at the bore of a uniform wall is zero:
+        the right-hand side of @eq:layer at r = a is minus one over the root of three."""
+        n = self.creep_exponent
+        return (1.0 - 1.0 / n) ** (-n / 2.0)
 
     def over(self, key: str) -> list[float]:
         return [row[key] for row in self.shapes]
@@ -65,6 +73,15 @@ class Facts:
     def lags(self) -> list[float]:
         """% strain by which the surface layer ends behind what the diameter records."""
         return [100 * case["surface_lag_end"] for run in self.layered_runs for case in run]
+
+    def elastic_shares_of_the_lags(self) -> list[float]:
+        """The elastic part of each lag, as a fraction: what is left of the lag if the creep
+        strain of the surface takes the place of its whole gain in strain is the creep part."""
+        return [
+            1.0 - case["surface_lag_end_against_creep_strain"] / case["surface_lag_end"]
+            for run in self.layered_runs
+            for case in run
+        ]
 
     def highest_triaxiality(self) -> float:
         """The highest triaxiality the solver saw at the surface before the steady state."""
@@ -143,11 +160,26 @@ def _deepest(earlier: dict, conditions: set[str]) -> list[float]:
     ]
 
 
+def _extrapolated(earlier: dict, conditions: set[str]) -> tuple[str, float]:
+    """The one treatment whose creep strain at the carburised depth, read from the fitted line, is
+    beyond the largest creep strain (%) of its tests, and that largest strain."""
+    beyond = [
+        (row["condition"], largest)
+        for row in earlier["cracking_against_strain"]["rows"]
+        if row["condition"] in conditions
+        and row["strain_at_carburised_depth"]
+        > (largest := max(test["creep_strain"] for test in row["tests"]))
+    ]
+    (only,) = beyond
+    return only
+
+
 def facts(paper: Context) -> Facts:
     results = paper.results
     steady = results["steady_state"]
     runs = results["before_the_steady_state"]["rows"]
     cracking = results["cracking_in_a_tube"]["rows"]
+    conditions = {row["condition"] for row in cracking}
     return Facts(
         wall=results["wall"],
         radius_ratios=sorted({row["radius_ratio"] for row in steady["rows"]}),
@@ -160,7 +192,8 @@ def facts(paper: Context) -> Facts:
         surface_triaxiality=steady["surface_triaxiality"],
         geometry=[row["strain_over_ductility"] for row in cracking],
         uniaxial_strain=[row["uniaxial_strain"] for row in cracking],
-        deepest_strain=_deepest(paper.sources.earlier(3), {row["condition"] for row in cracking}),
+        deepest_strain=_deepest(paper.sources.earlier(3), conditions),
+        extrapolated=_extrapolated(paper.sources.earlier(3), conditions),
         reference_stress=results["before_the_steady_state"]["reference_stress"],
         ductility_reduction=steady["ductility_reduction"],
     )

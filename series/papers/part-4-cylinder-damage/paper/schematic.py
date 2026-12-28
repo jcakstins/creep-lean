@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 import tabard as tb
-from matplotlib.patches import Circle, FancyArrowPatch, Rectangle
+from matplotlib.patches import Circle, FancyArrowPatch
 
 ACCENT = "#1F5FB8"
 CONTEXT = "#8E97A6"
@@ -23,47 +23,12 @@ def _canvas(brand, height: float, widths=(1.0, 1.0)):
     return fig, panels["model"], panels["sketch"]
 
 
-def _bare(ax, xlabel: str, ylabel: str) -> None:
-    """Axes for a sketch: labels, no numbers, no grid."""
-    ax.set_xticks([])
-    ax.set_yticks([])
-    ax.grid(False)
-    ax.set_xlabel(xlabel)
-    ax.set_ylabel(ylabel)
-
-
 def _arrow(ax, start, end, colour=MUTED, style="-|>") -> None:
     ax.add_patch(
         FancyArrowPatch(
             start, end, arrowstyle=style, mutation_scale=11, color=colour, linewidth=1.2
         )
     )
-
-
-def _bars(ax, slices: int) -> None:
-    """Bars joined at their ends under a constant load: a bulk and `slices` bars of layer."""
-    ax.set_xlim(0.0, 10.0)
-    ax.set_ylim(0.0, 4.4)
-    ax.axis("off")
-    left, right = 0.9, 6.2
-    ax.add_patch(Rectangle((left - 0.18, 0.75), 0.18, 3.0, facecolor=CONTEXT, edgecolor="none"))
-    ax.add_patch(Rectangle((right, 0.75), 0.18, 3.0, facecolor=MUTED, edgecolor="none"))
-    ax.add_patch(Rectangle((left, 0.85), right - left, 1.5, facecolor=BULK, edgecolor="white"))
-    colours = LAYER if slices > 1 else LAYER[2:3]
-    thickness = 1.3 / len(colours)
-    for index, colour in enumerate(colours):
-        ax.add_patch(
-            Rectangle(
-                (left, 2.4 + thickness * index),
-                right - left,
-                thickness - 0.03,
-                facecolor=colour,
-                edgecolor="white",
-            )
-        )
-    _arrow(ax, (right + 0.3, 2.25), (right + 1.9, 2.25))
-    ax.text(right + 2.05, 2.25, "constant\nload", color=MUTED, va="center")
-    ax.text((left + right) / 2, 0.62, "one strain for all", color=MUTED, ha="center", va="top")
 
 
 def tube(brand, height: float = 0.4):

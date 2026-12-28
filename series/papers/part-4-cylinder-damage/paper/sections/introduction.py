@@ -57,13 +57,14 @@ def section(paper: Context) -> list:
             "contributions are two observations and one prediction:",
         ),
         steps(
-            "*Multiaxial ductility factor at the surface.* At a free surface of a tube with no "
-            "axial creep the stress ratios are fixed for any grading of the wall, so that a layer "
-            "does not change the multiaxial ductility factor there. In the steady state a layer "
-            "whose strength increases towards the surface does not raise the triaxiality within "
-            f"itself above that of a wall of uniform strength ({n.name('stress-state')} and "
-            f"{n.name('layer-triaxiality')}, proved in Lean). The result concerns the factor. "
-            "That the layer has the multiaxial ductility given by the factor is an assumption.",
+            "*Multiaxial ductility factor at the surface.* At the free outer surface of a tube "
+            "with no axial creep the stress ratios are fixed for any grading of the wall, so "
+            "that a layer does not change the multiaxial ductility factor there. In the steady "
+            "state a layer whose strength increases towards the surface does not raise the "
+            "triaxiality within itself above that of a wall of uniform strength "
+            f"({n.name('stress-state')} and {n.name('layer-triaxiality')}, proved in Lean). The "
+            "result concerns the factor. That the layer has the multiaxial ductility given by "
+            "the factor is an assumption.",
             "*Damage rate at the surface.* In the steady state, a layer on the outer surface "
             "changes the damage rate of that surface only through the creep rate of the wall and "
             f"its uniaxial ductility ({n.name('surface-damage')}, proved in Lean).",

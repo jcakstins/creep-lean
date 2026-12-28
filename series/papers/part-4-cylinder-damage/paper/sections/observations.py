@@ -92,8 +92,9 @@ def section(paper: Context) -> list:
             "the layer, the right-hand side of @eq:layer is the value in a wall of uniform",
             "strength. A uniform layer has exactly the triaxiality of such a wall at every depth",
             "within itself, as found numerically in [@cakstins2020], and a layer whose strength",
-            "increases strictly up to the surface has a lower triaxiality at every depth below",
-            "the surface. In a thin layer both are close to the surface value: the right-hand",
+            "increases strictly up to the surface has a lower triaxiality at every depth within",
+            "itself below the surface. In a thin layer whose strength varies by a moderate factor",
+            "both are close to the surface value: the right-hand",
             "side of @eq:layer is approximately $-2 x \\/ (sqrt(3) b)$ at a depth $x$.",
         ),
         text(

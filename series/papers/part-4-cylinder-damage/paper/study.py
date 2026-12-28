@@ -314,12 +314,17 @@ def before_the_steady_state() -> dict:
             middle = history.middle[-1]
             recorded = 2.0 / math.sqrt(3.0) * hoop_gain * (outer / middle) ** 2
             lag = recorded - history.equivalent_creep_strain[-1]
+            creep_lag = (
+                2.0 / math.sqrt(3.0) * history.hoop_creep_strain[-1]
+                - history.equivalent_creep_strain[-1]
+            )
             bore = (
                 history.equivalent_creep_strain[0]
                 - 2.0 / math.sqrt(3.0) * hoop_gain * (outer / history.middle[0]) ** 2
             )
             cases[label] = {
                 "surface_lag_end": float(lag[-1]),
+                "surface_lag_end_against_creep_strain": float(creep_lag[-1]),
                 "surface_lag_least": float(lag.min()),
                 "surface_lag_largest": float(lag.max()),
                 "bore_lead_end": float(bore[-1]),
@@ -357,7 +362,9 @@ def before_the_steady_state() -> dict:
 def reading_from_loading() -> dict:
     """The prediction for a tube that is not in its steady state from the start: the strain of
     the outer surface at which the damage at the carburised depth, added up from loading with
-    the lowest published factor, reaches one. The layer is uniform and there at loading."""
+    the lowest published factor, reaches one. The layer is uniform and there at loading. The
+    factor is that of the stress state at the depth, and for comparison the one at the free
+    surface, which the prediction uses."""
     name, (p, q) = min(SPINDLER.items(), key=lambda item: spindler_free_surface(*item[1]))
     strength = 2.27
     rows = []
@@ -388,6 +395,8 @@ def reading_from_loading() -> dict:
         steps = np.diff(strain) * (1.0 / factor[1:] + 1.0 / factor[:-1]) / 2.0
         damage = np.concatenate(([0.0], np.cumsum(steps))) / (row["uniaxial_strain"] / 100.0)
         assert damage[-1] > 1.0
+        at_the_surface = 100.0 * strain / (spindler_free_surface(p, q) * row["uniaxial_strain"])
+        assert at_the_surface[-1] > 1.0
         moved = history.displacement[-1]
         rows.append(
             {
@@ -396,6 +405,8 @@ def reading_from_loading() -> dict:
                 "steady_from_the_start": row["hoop_strain"][name],
                 "hoop_creep_strain": 100.0
                 * float(np.interp(1.0, damage, history.hoop_creep_strain[-1])),
+                "hoop_creep_strain_with_the_surface_factor": 100.0
+                * float(np.interp(1.0, at_the_surface, history.hoop_creep_strain[-1])),
                 "diameter": 100.0 * float(np.interp(1.0, damage, (moved - moved[0]) / outer)),
             }
         )

@@ -33,8 +33,10 @@ def section(paper: Context) -> list:
             "surface and in a thin layer, where the triaxiality is close to "
             f"$1 \\/ sqrt(3)$. The bound on the factors in {n.name('stress-state')} also covers "
             "a positive triaxiality below one third, as towards the bore of a thick tube, but "
-            "the factors themselves should not be relied on there. In a thicker tube the "
-            "triaxiality at the bore is negative. The form of Cocks and Ashby and the "
+            "the factors themselves should not be relied on there. In the steady state of a "
+            f"uniform wall with the exponent used here, {sig(f.creep_exponent, 3)}, the "
+            "triaxiality at the bore is negative above a ratio of the outer to the inner radius of "
+            f"{sig(f.radius_ratio_without_tension, 2)}. The form of Cocks and Ashby and the "
             "first form of Manjoine are then negative, which has no physical meaning.",
             "**Single Norton exponent.** The numerical results use the exponent of the "
             f"as-received cast, {sig(f.creep_exponent, 3)}, at every stress, and the solver "
@@ -52,7 +54,10 @@ def section(paper: Context) -> list:
             "compression on the wall. The von Mises stress is unchanged, and the triaxiality at "
             "the outer surface is lower. The factor there is then not $F_0$, but by "
             f"{n.name('stress-state')} a factor that does not increase with the triaxiality is "
-            "not lower than $F_0$, so that the prediction with $F_0$ does not exceed that with "
-            "the actual factor.",
+            "not lower than $F_0$. For the published forms this holds as long as the triaxiality "
+            "is positive throughout the layer. At the surface this requires an external pressure "
+            "below $1 \\/ sqrt(3)$ of the von Mises stress, and at the carburised depth a slightly "
+            "lower one. The prediction with $F_0$ then does not exceed that with the actual "
+            "factor.",
         ),
     ]

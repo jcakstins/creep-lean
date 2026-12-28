@@ -44,29 +44,29 @@ seal = "42a6039d0c0e101f"
 [[review]]
 result = "stress-state"
 verdict = "holds"
-tried = "2000 stress states with the hoop above the radial stress, of any sign, with p and q of any sign; 200 pairs of triaxialities for each other form of Appendix A with n above 1/2; 40 graded walls at 8 radii, with Spindler's factor, three general falling factors and the forms of Appendix A. No failure. A second test shows that n > 1/2 is needed: for n = 0.3 the form of Wen and Tu is lower at the bore than at the surface."
-compared = "eq:state is C3, eq:factor is C4, the free surface is C4a, 'nowhere positive' and 'nowhere lower' are C4b, and the published factors are C4c with k > 0, which is the printed n > 1/2. C4c has Spindler's factor only for a positive triaxiality, while the print has no such limit; it is true without it. Only the form of Wen and Tu needs n > 1/2, as the proof says; that of Cocks and Ashby also falls below 1/2. The proof takes the sign of the stress difference from Appendix C, where it is proved, and the sentences on the result in Sections 3 to 5, the introduction and the README claim no more."
+tried = "By hand, in closed form with 40 digits: 6000 walls of 1 to 7 uniform rings with jumps up to 100 times, b/a from 1.0001 to 1000 and n from 0.05 to 200, at the edges and inside each ring from any interface to the surface. The radial stress was nowhere positive, and no factor (Spindler's with p + 3q/2 >= 0, and for n > 1/2 and a positive triaxiality the other forms) was below its surface value. The test draws 2000 stress states, 200 pairs of triaxialities for each form, for Spindler's now of either sign, and 40 graded walls solved from the equations of Section 2. It fails when the condition on p and q is dropped. A second test shows that n > 1/2 is needed for the form of Wen and Tu."
+compared = "eq:state is C3, with the axial stress already the mean of the other two, which is C1. eq:factor and F_0 are C4, the free surface is C4a, and 'not positive at any radius' and 'at no radius lower' are C4b, for any factor that does not increase on a set that holds both triaxialities. The published forms are C4c with k > 0, the printed n > 1/2. C4c has Spindler's factor for a positive triaxiality only, and the print has no such limit: it follows from the formula of C4. The steady state in Lean has the pressure inside and none outside, as in Section 2. The sentences that repeat the result in the abstract, the introduction, Sections 3 to 5 and the README were read one by one: they name the outer surface, the steady state and, for the published forms under an external pressure, a triaxiality that is positive through the layer."
 unchecked = "The forms and constants against the cited papers. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
-date = 2026-12-27
-seal = "2e5f664e99bb5307"
+date = 2026-12-28
+seal = "69567d85631cb487"
 
 [[review]]
 result = "layer-triaxiality"
 verdict = "holds"
-tried = "120 walls, 40 for each case, with any strength inside the radius and from there to the surface a strength that does not fall (flat parts, rises, jumps), is uniform, or is greater everywhere; 8 radii each from the start of the layer to b, solved from the equations of Section 2. The bound and the equality were checked at all radii, and at r = b both sides are zero."
-compared = "'Does not fall from r' is the hypothesis of the first conclusion of C7a, the uniform case is the second, and the strict case is the third, with r < b now printed as in Lean. C7 is the same bound for given stresses and a continuous strength. The title holds for a layer as Section 2 defines it, a rise of strength towards the surface. The short proof gives the bound only; Appendix C gives equality and the strict case."
-unchecked = "The strict case closer to the surface than 1/1000 of the wall, where the difference is too small for the solver. What the thesis saw in its numbers. The Lean proofs were not read, only the statements and definitions."
+tried = "By hand, in closed form with 40 digits: the same 6000 walls, with any strengths inside the radius and from there to the surface rings that do not decrease, are uniform or increase at every interface; no value above the bound, equality for the uniform case and strict inequality at the interfaces of the increasing one. With a strength that falls from 2 to 1 the bound fails (-0.86 against -1.03), so the condition is needed. The test does the same for graded strengths, 40 walls for each of the three cases at 8 radii, solved from the equations of Section 2. It fails when the bound is 0.1 % lower and when the strength decreases."
+compared = "'Does not decrease from r to the surface' implies the hypothesis of the first conclusion of C7a, which asks only that no strength beyond r is lower than at r. The uniform case is the second conclusion and the strict case the third, with r < b. C7 is the bound for given stresses and a continuous strength. Lean also asks that W exists and that the jumps are countable, which Section 2 implies. The printed proof gives the bound, and Appendix C the equality and the strict case; each step was followed. The approximation -2x/(sqrt(3) b) is the first term for x much less than b. The paragraph after the proof compares with a wall of uniform strength, as the bound does, and limits 'close to the surface value' to a strength that varies by a moderate factor."
+unchecked = "The strict case closer to the surface than 1/1000 of the wall in the random test; the closed form covers it for rings. What the cited thesis found numerically. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
-date = 2026-12-27
-seal = "0bcac24a0e94f31e"
+date = 2026-12-28
+seal = "324d5b9d423f1800"
 
 [[review]]
 result = "surface-damage"
 verdict = "holds"
-tried = "40 pairs of a graded tube and the same tube with a graded layer, stronger or weaker, with the ductility ratio f from 0.1 to 10 and Spindler's factor with constants of either sign; both tubes solved from the equations of Section 2 and the two times compared with eq:damage. A second test shows that the result is about the surface only: at the inner edge of a hardening layer the factor rises by more than 10 %."
-compared = "The two tubes have the same a, b, n and P in C8, their surface ductilities are d and f d, and G is any factor of the two stress ratios. The time is the damage over a constant rate, which is the printed 'in the steady state'. Lean also asks for positive d, f, damage and factor, which is harmless. The abstract, the introduction, Section 3.2 and the README now speak of the surface, as the statement does."
-unchecked = "The computed ranges in the paragraph after the proof, and the ductility ratio quoted from the thesis. The Lean proofs were not read, only the statements and definitions."
+tried = "By hand, in closed form with 40 digits: 6000 pairs of tubes with the same radii, pressure and exponent and any two sets of ring strengths over six decades, f from 0.01 to 100. The test draws 40 graded tubes with and without a graded layer, stronger or weaker, solved from the equations of Section 2, with f from 0.1 to 10 and, now, with every form of Appendix A beside Spindler's factor. It fails when the exponent is changed by 0.01 % and when the factor is made to depend on the creep rate. A second test shows that the result is for the surface only. The ranges in the paragraph after the proof (1.1 to 1.4, 1.9 to 2.3 and 3.5) were compared with results.json."
+compared = "The two tubes have the same a, b, n and P in C8; their surface ductilities are d and f d, and G is any positive factor of the two stress ratios. The time is the damage over a constant rate, which is the printed 'in the steady state', and a ductility that is a function of the depth is one number at the surface. Lean also asks for positive d, f and damage, which is harmless, and does not ask that f is above one. The abstract, the introduction, Section 3.2 and the README speak of the outer surface in the steady state, as the statement does."
+unchecked = "The ductility ratio of 3.5 against the thesis, and the published depths and hardness values. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
-date = 2026-12-27
-seal = "834cbf4a8dfdec43"
+date = 2026-12-28
+seal = "430d2aecb7f98ccc"
