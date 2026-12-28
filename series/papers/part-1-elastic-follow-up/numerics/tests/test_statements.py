@@ -819,7 +819,8 @@ def test_clock():
     """Draws (i), (ii) 1500 laws that are non-decreasing, with jumps and flat parts, a start at or
     above the rest stress of either sign, 0 < k1 <= k2 and non-decreasing g >= 0; (iii), (iv) 300
     Norton dwells with n1 and m1 of either sign; (v) 200 of them with shelves, and 60 dwells of a
-    law that hardens or softens with strain, with and without a primary load."""
+    law that hardens or softens with strain, with and without a primary load, also with creep
+    restarted from zero strain, where the rate is infinite at the start."""
     rng = np.random.default_rng(104)
     for case in range(1500):
         primary = case % 2 == 1
@@ -913,13 +914,17 @@ def test_clock():
 
     for case in range(60):
         n, m, wave = rng.uniform(1, 9), rng.uniform(-1, 3), rng.uniform(0, 0.8) * (case % 3 == 0)
-        before, size, floor = _between(rng, 1e-2, 1), _between(rng, 1e-2, 1e2), 0.0
+        scale, size, floor = _between(rng, 1e-2, 1), _between(rng, 1e-2, 1e2), 0.0
         if case % 2:
             floor = rng.uniform(0.1, 1.0)
+        before, power, first = scale, 1.0, 0.0
+        if case % 4 > 1:  # restarted: with t = v^(m + 1) the strain is regular in v from the start
+            m = abs(m) + 0.1
+            before, power, first = 0.0, m + 1, 1e-6
 
-        def law(s, crept, n=n, m=m, wave=wave, before=before, size=size):
+        def law(s, crept, n=n, m=m, wave=wave, before=before, scale=scale, size=size):
             """Positive and continuous for s > 0. With a wave it does not always rise with s."""
-            return size * s**n * (1 + wave * math.sin(9 * s)) * (before / (before + crept)) ** m
+            return size * s**n * (1 + wave * math.sin(9 * s)) * (scale / (before + crept)) ** m
 
         n1, m1 = rng.uniform(-1, 1.5), rng.uniform(-3, 3)
         stiffness = _between(rng, 1e-1, 1e1)
@@ -928,23 +933,40 @@ def test_clock():
         upper = lower * _between(rng, 1.2, 20)
 
         def run(
-            k, law=law, floor=floor, stiffness=stiffness, c=c, n1=n1, m1=m1, shelf=(lower, upper)
+            k,
+            length=1.0,
+            law=law,
+            floor=floor,
+            stiffness=stiffness,
+            c=c,
+            n1=n1,
+            m1=m1,
+            shelf=(lower, upper),
+            power=power,
+            first=first,
         ):
-            """The stress, ductility and creep rate at the end, the damage and the part of it that
-            accumulates between the shelves, for a dwell from s0 = 1 over the length 1."""
+            """The stress and the creep strain at the end, the damage and the part of it that
+            accumulates between the shelves, for a dwell from s0 = 1, and the last damage rate."""
 
-            def rates(_, state):
+            def rates(v, state):
+                pace = power * v ** (power - 1)  # dt / dv
                 s, crept = max(state[0], 1e-12), state[1]  # a rejected trial step may overshoot
                 rate = k * law(s, crept)
                 held = k * law(floor, crept) if floor else 0.0
                 free = c * rate**n1 * s**-m1
-                harm = rate / max(shelf[0], min(shelf[1], free))
-                return -stiffness * (rate - held), rate, harm, harm * (shelf[0] < free < shelf[1])
+                harm = pace * rate / max(shelf[0], min(shelf[1], free))
+                inside = harm * (shelf[0] < free < shelf[1])
+                return -stiffness * pace * (rate - held), pace * rate, harm, inside
 
-            end = solve_ivp(rates, (0, 1), (1.0, 0, 0, 0), "DOP853", rtol=1e-9, atol=1e-12)
+            crept, held = 0.0, law(floor, 1.0) / law(1.0, 1.0) if floor else 0.0
+            if first:  # strain^(m + 1) / (m + 1) = (rate at unit strain) * t while s = s0
+                crept = (power * k * law(1.0, 1.0)) ** (1 / power) * first
+            last = length ** (1 / power)
+            start = (1 - stiffness * crept * (1 - held), crept, 0, 0)
+            end = solve_ivp(rates, (first, last), start, "DOP853", rtol=1e-9, atol=1e-12)
             state = end.y[:, -1]
             assert end.success
-            return state, rates(1.0, state)[2]
+            return state, rates(last, state)[2] / (power * last ** (power - 1))
 
         step = 1e-3
         (state, harm), (up, _), (down, _) = (run(k) for k in (1.0, 1 + step, 1 - step))
@@ -952,27 +974,36 @@ def test_clock():
             continue  # the stress has relaxed into the error of the solver
         slope = (up[2] - down[2]) / (2 * step)
         assert slope == pytest.approx(harm - n1 * state[3], abs=2e-3 * (harm + state[2]))
+        # one history: the factor k at the time t is the factor 1 at the time k t
+        k, part = _between(rng, 0.2, 5), rng.uniform(0.1, 1)
+        faster, longer = run(k, part)[0], run(1.0, k * part)[0]
+        assert faster[:2] == pytest.approx(longer[:2], abs=1e-6)
 
 
 def test_conservative_law():
-    """Draws (i) 150 triples n > 1, 0 < n1 < 1, m1 >= 0 with bands on either side of the worst law
-    and across it; (ii) 150 with n1 <= 0 and m1 of either sign; (iii) 150 with n1 >= 1 and p >= 0,
-    and 500 pairs of laws with jumps, f2 <= f1; (iv) 150 pairs of ductilities with one q and one
-    C A^n1, each on three dwells."""
+    """Draws (i) 150 triples n > 1, 0 < n1 < 1, m1 >= 0 with bands on either side of the worst law,
+    across it, close to it and with an end exactly at it; (ii) 150 with n1 <= 0 and m1 of either
+    sign; (iii) 150 with n1 >= 1 and p >= 0, and 500 pairs of laws with jumps, f2 <= f1; (iv) 150
+    pairs of ductilities with one q and one C A^n1, each on three dwells."""
     rng = np.random.default_rng(105)
-    for _ in range(150):
+    for case in range(150):
         n = 1 + _between(rng, 2e-2, 20)
         n1, m1 = rng.uniform(0.02, 0.98), max(0.0, rng.uniform(-1, 6))
         q = 1 + m1 - n * n1
         place, ductility = _surroundings(rng), _transition(_between(rng, 1e-3, 1e3), n1, m1)
         worst = _worst_drop(n, n1, m1)
         limit = 250 / max(n - 1, abs(q), abs(n * (1 - n1) + m1))
-        slow = min(worst * _between(rng, 1e-2, 5), 0.5 * limit)
+        slow = min(worst * _between(rng, *((0.7, 1.4) if case % 3 else (1e-2, 5))), 0.5 * limit)
         fast = min(slow * _between(rng, 1.05, 30), limit)
+        exact = case % 5 < 2 and 1.5 * worst < limit
+        if exact:
+            slow, fast = (worst, 1.5 * worst) if case % 5 else (0.5 * worst, worst)
         slowest, fastest = (_Norton.to_ratio(y, n, *place) for y in (slow, fast))
-        factors = np.exp(np.linspace(0, fastest.log_a - slowest.log_a, 40))
+        width = fastest.log_a - slowest.log_a
+        peak = np.clip(_Norton.to_ratio(worst, n, *place).log_a - slowest.log_a, 0, width)
+        factors = np.exp(np.unique([*np.linspace(0, width, 40), peak]))
         band = np.array([slowest.scaled(k).log_damage(ductility) for k in factors])
-        if min(abs(slow - worst), abs(fast - worst)) > 0.05 * worst:
+        if exact or min(abs(slow - worst), abs(fast - worst)) > 0.05 * worst:
             assert (band[-1] >= band.max() - 1e-10) == (fast <= worst)
             assert (band[0] >= band.max() - 1e-10) == (slow >= worst)
 
@@ -1046,7 +1077,8 @@ def _critical(n, n1, m1):
 def test_constraint():
     """Draws (i) 300 dwells with n > 1, a >= 0 (zero included), n1 and m1 of either sign; (ii) 150
     with n1 < 1 and a at or above 1 + m1 - n1; (iii) 150 with n1 <= 1 (one included) and a > 0;
-    (iv) 15 triples with 0 < n1 < 1 and m1 >= 0, each with a just below and just above a_c."""
+    (iv) 15 triples with 0 < n1 < 1 and m1 >= 0, each with a = 0, a anywhere below a_c, just
+    below it, just above it and up to eleven times as large."""
     rng = np.random.default_rng(106)
 
     def draw(n, n1, m1, a, deepest=8.0):
@@ -1102,13 +1134,14 @@ def test_constraint():
             place, c = _surroundings(rng), _between(rng, 1e-3, 1e3)
             drops = np.geomspace(1e-3, min(60 / max(n - 1, abs(1 + m1 - n * n1), 1), 12), 60)
             falls = []
-            for a in (0.9 * critical, 1.02 * critical):
+            shares = (0.0, rng.uniform(0, 0.9), 0.9, 1.02, 1 + _between(rng, 0.02, 10))
+            for a in (share * critical for share in shares):
                 damages = []
                 for y in drops:
                     dwell = _Norton.to_ratio(y, n, *place)
                     damages.append(dwell.log_damage(_held(c, n1, m1, a, dwell.s0)))
                 falls.append(np.min(np.diff(damages)) < -1e-10)
-            assert falls == [True, False], (n, n1, m1, critical)
+            assert falls == [True, True, True, False, False], (n, n1, m1, critical)
 
 
 def _solved(rates, start, end, tol=1e-10):
@@ -1163,8 +1196,9 @@ def _smde_norton_damage(start, clock, n, n1, m1):
 
 
 def test_direction():
-    """With shelves: draws n > 0, any n_1 and m_1 with p >= 0, both shelf forms, a primary load
-    anywhere in [0, start stress] or none, and three follow-up factors, some a factor 1e4 apart.
+    """With shelves: draws n > 0, any n_1 and m_1 with p >= 0, both shelf forms with the two shelf
+    constants in either order, a primary load anywhere in [0, start stress] or none, and three
+    follow-up factors, some a factor 1e4 apart.
     Without shelves and primary load: draws n > 1 and p below, at and above zero, and checks both
     directions of the "if and only if". A = C = 1 fix the units."""
     rng = np.random.default_rng(1)
@@ -1174,7 +1208,7 @@ def test_direction():
         m1 = rng.uniform(-4, 6)
         p = 0.0 if case % 7 == 0 else _log(rng, 1e-2, 10)
         n1 = 1 + (m1 - p) / n
-        low, high = np.sort(_log(rng, 1e-3, 1e3, 2))
+        low, high = _log(rng, 1e-3, 1e3, 2)
         if rng.random() < 0.5:
             shelves = ("constant", low, high)
         else:
@@ -1333,10 +1367,12 @@ def _table_law(rng, start, floor, strain):
 
 def test_primary_hardening():
     """Part (i): draws n, k, m with k = 1, k = n and m = 0 among them, a strain at the start that
-    may be zero, n_1 <= 1 and m_1 >= 0. Part (ii): draws the law of part (i), separable laws and
-    laws from random monotone tables, primary stresses up to the start stress, and ductilities of
-    stress only. All of these laws are continuous in stress and strain together. Part (iii):
-    integrates the printed example."""
+    may be zero, n_1 <= 1, m_1 >= 0 and the two shelves in either order. Part (ii): draws the law of
+    part (i), separable laws and laws from random monotone tables, primary stresses up to the start
+    stress, and ductilities of stress only. All of these laws are continuous in stress and strain
+    together. The primary stress is positive in all draws. For the separable laws and the tables
+    this only fixes the zero of the stress, which nothing else depends on. Part (iii): integrates
+    the printed example."""
     rng = np.random.default_rng(3)
     times = np.concatenate([np.geomspace(1e-6, 1e-1, 8), np.linspace(0.2, 1, 8)])
     for case in range(160):
@@ -1346,7 +1382,7 @@ def test_primary_hardening():
             floor, slowness = None, _two_stage_law(rng, start)
             n1, m1 = rng.choice([1.0, rng.uniform(-1, 1)]), rng.choice([0.0, rng.uniform(0, 5)])
             c = _log(rng, 1e-2, 1e2) * start**m1
-            low, high = np.sort(_log(rng, 1e-3, 1e3, 2))
+            low, high = _log(rng, 1e-3, 1e3, 2)
 
             def ductility(slow, stress, n1=n1, m1=m1, c=c, low=low, high=high):
                 return max(low, min(high, c * max(slow, 1e-200) ** -n1 * stress**-m1))

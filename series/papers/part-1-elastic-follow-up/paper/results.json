@@ -8,12 +8,14 @@
    "primary_creep_restarted": {
     "cases": 216,
     "above_proportional": 40,
-    "largest_growth_over_proportional": 1.08581251
+    "largest_growth_over_proportional": 1.08581251,
+    "largest_growth_over_proportional_in_the_range": 1.36743978
    },
    "creep_strain_carried_in": {
     "cases": 216,
     "above_proportional": 0,
-    "largest_growth_over_proportional": 0.98177314
+    "largest_growth_over_proportional": 0.98177314,
+    "largest_growth_over_proportional_in_the_range": 0.98177314
    }
   },
   "rows": [

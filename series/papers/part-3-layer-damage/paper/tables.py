@@ -30,22 +30,22 @@ def conditions(results: dict):
         rows.append(
             {
                 "Cast and treatment": row["condition"],
-                "Depth (µm)": f"{1000 * row['carburised_depth']:.0f}",
+                "Carburised depth (µm)": f"{1000 * row['carburised_depth']:.0f}",
                 "Tests": f"{len(tests)}",
                 "Creep strain (%)": _span([t["creep_strain"] for t in tests]),
-                "Mean crack (µm)": microns(tests, "mean_crack"),
-                "Deepest crack (µm)": microns(tests, "deepest_crack"),
-                "Line, surface to depth (%)": (
+                "Mean crack depth (µm)": microns(tests, "mean_crack"),
+                "Maximum crack depth (µm)": microns(tests, "deepest_crack"),
+                "Linear fit, surface to carburised depth (%)": (
                     f"{row['strain_at_surface']:.2f} to {row['strain_at_carburised_depth']:.2f}"
                 ).replace("-", "\u2212"),
             }
         )
     return _table(
         rows,
-        "The interrupted and sectioned creep tests at 550 °C [@eatonmckay2022]. Depth: the "
-        "carburised depth. Last column: the straight line fitted here to creep strain "
-        "against mean crack depth, read at the surface and at the carburised depth, which "
-        "@sec:cracking withdraws as a finding.",
+        "Interrupted and sectioned creep tests on pre-carburised Type 316H steel at 550 °C "
+        "[@eatonmckay2022]. Last column: values at the surface and at the carburised depth of a "
+        "linear fit of the creep strain against the mean crack depth, made for the present work. "
+        "The inference drawn from this fit is withdrawn in @sec:cracking.",
         "tbl:conditions",
     )
 
@@ -66,9 +66,10 @@ def pairs(results: dict):
             )
     return _table(
         rows,
-        "Pairs of tests on the same cast and treatment that were interrupted at the same "
-        "creep strain, faster test first: the ratio of their average creep rates, faster "
-        "over slower, and of their mean crack depths, slower over faster.",
+        "Pairs of tests on the same cast and treatment interrupted at the same creep strain, "
+        "with the faster test given first. Rate ratio: average creep rate of the faster test "
+        "divided by that of the slower test. Depth ratio: mean crack depth of the slower test "
+        "divided by that of the faster test.",
         "tbl:pairs",
     )
 
@@ -78,18 +79,18 @@ def uniform(results: dict):
     rows = [
         {
             "Cast and treatment": row["condition"],
-            "Stress at the surface": _span(row["surface_over_mean_strength"], 3),
-            "Damage rate at the surface": _span(row["damage_rate_factor"]),
+            "Surface stress ratio": _span(row["surface_over_mean_strength"], 3),
+            "Surface damage rate ratio": _span(row["damage_rate_factor"]),
         }
         for row in study["rows"]
     ]
     return _table(
         rows,
-        "Stress and damage rate at the surface of the graded layer, both in the steady state, as "
-        "ratios to those of the uniform layer with the mean creep strength, if creep "
-        "strength is proportional to hardness. The ranges are over three assumed shapes of "
-        "the hardness profile between the published peak and the published depth. The "
-        "damage rate is for a ductility that falls with stress to the power "
+        "Steady-state stress and damage rate at the surface of the graded layer, divided by those "
+        "of the uniform layer with the mean creep strength, for a creep strength proportional to "
+        "hardness. The ranges cover three assumed shapes of the hardness profile between the "
+        "published peak and the published depth. The damage rate is for a ductility that decreases "
+        "with stress to the power "
         f"{sig(study['stress_exponent'], 2)} [@spindler2006].",
         "tbl:uniform",
     )
@@ -99,23 +100,23 @@ def service(results: dict):
     rows = []
     for row in results["carburised_in_service"]["rows"]:
         reached = {sig(100 * lag["largest"], 2) for lag in row["lag"].values()}
-        assert len(reached) == 1, "the three rates of hardening give one lag"
+        assert len(reached) == 1, "the three rates of formation give one lag"
         rows.append(
             {
-                "Share of the layer (%)": f"{100 * row['layer_share']:.1f}",
+                "Area fraction of the layer (%)": f"{100 * row['layer_share']:.1f}",
                 "Mean stress (MPa)": f"{row['load']:.0f}",
-                "Strength ratio of the layer": sig(row["strength_ratio"], 3),
-                "Final stress of the layer (MPa)": f"{row['layer_steady_stress']:.0f}",
+                "Creep strength ratio": sig(row["strength_ratio"], 3),
+                "Steady-state stress of the layer (MPa)": f"{row['layer_steady_stress']:.0f}",
                 "Bound on the lag (% strain)": sig(100 * row["lag_bound"], 2),
-                "Lag reached in the solver (% strain)": reached.pop(),
+                "Computed final lag (% strain)": reached.pop(),
             }
         )
     return _table(
         rows,
-        "A layer that hardens under load: the amount by which its creep strain ends below "
-        "that of the specimen, for three rates of hardening. The layers have the shares of the "
-        "two treatments of the High Mn cast, and layer and bulk have the modulus of the cast as "
-        "received.",
+        "Strain lag of a layer formed under load relative to the specimen. The computed value is "
+        "the same for the three rates of formation. The layers have the area fractions of the two "
+        "treatments of the High Mn cast, and layer and bulk have the modulus of the as-received "
+        "cast.",
         "tbl:service",
     )
 
@@ -138,7 +139,7 @@ def versions(sources: Sources):
             f"LSODA through `solve_ivp` of SciPy {v['scipy']}, with NumPy {v['numpy']} and "
             f"Python {v['python']}",
         ),
-        ("Finite-element solver", "None. No finite-element analysis is used in this paper"),
+        ("Finite element solver", "None. No finite element analysis is used in this paper"),
         ("Repository", repository.url or "Not yet published"),
         ("Commit of the sources", commit),
     ]

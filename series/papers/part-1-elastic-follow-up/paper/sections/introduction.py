@@ -93,8 +93,10 @@ def section(paper: Context) -> list:
             cases. The first case is therefore a property of the rate-assigned model and not a
             finding about the steel.""",
             f"""**Effect of a non-relaxing mean stress** ({n.name("constraint")}). If part of the
-            mean stress does not relax, the bound does not hold for $n_1 <= 1$. For $n_1 < 1$ the
-            highest creep rate is conservative at and above a specified level of constraint.""",
+            mean stress does not relax, and the multiaxial ductility factor is exponential in the
+            ratio of mean to equivalent stress, the bound does not hold for $n_1 <= 1$. For $n_1 <
+            1$ the highest creep rate is conservative at and above a specified level of
+            constraint.""",
             f"""**Effect of the follow-up factor without strain hardening**
             ({n.name("direction")}, {n.name("proportional")}). For Norton creep with $n > 1$, no
             primary load and a ductility without shelves, a larger follow-up factor is conservative
@@ -104,9 +106,10 @@ def section(paper: Context) -> list:
             f"""**Effect of the follow-up factor with primary and secondary creep and strain
             hardening** ({n.name("primary-hardening")}). Without a primary load a larger factor
             remains conservative if the secondary stress exponent is at least 1 and does not exceed
-            the primary one, $n_1 <= 1$ and $m_1 >= 0$. With a primary load it is conservative if
-            the ductility depends on stress only and does not increase with it. With a
-            primary load and a ductility that depends on strain rate it can be non-conservative.""",
+            the primary one, $n_1 <= 1$ and $m_1 >= 0$, for a ductility with constant shelves. With
+            a primary load it is conservative if the ductility depends on stress only and does not
+            increase with it. With a primary load and a ductility that depends on strain rate it can
+            be non-conservative.""",
         ),
         text(
             "A result is described as *new* if it was not found in the sources that could be",

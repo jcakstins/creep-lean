@@ -118,9 +118,8 @@ def follow_up_scan() -> dict:
     ]
     # Statement E11: without strain hardening, damage grows at most in proportion to the
     # follow-up factor. Does that survive strain hardening? Growth above 1 means it does not.
-    growth = [_growth_over_proportional(row["damage"]) for row in rows]
-    restarted = [g for g, row in zip(growth, rows, strict=True) if row["prior_creep_strain"] == 0]
-    carried = [g for g, row in zip(growth, rows, strict=True) if row["prior_creep_strain"] > 0]
+    restarted = [row["damage"] for row in rows if row["prior_creep_strain"] == 0]
+    carried = [row["damage"] for row in rows if row["prior_creep_strain"] > 0]
     return {
         "follow_ups": FOLLOW_UPS,
         "cases": len(rows),
@@ -239,18 +238,21 @@ def _falls(materials: list[Material]) -> dict:
     }
 
 
-def _growth_over_proportional(damages: list[float]) -> float:
-    """The largest of (growth in damage) / (growth in follow-up factor) between successive
-    finite follow-up factors. At most 1 when damage grows no faster than in proportion."""
-    finite = [(z, d) for z, d in zip(FOLLOW_UPS, damages, strict=True) if not math.isinf(z)]
-    return max((d2 / d1) / (z2 / z1) for (z1, d1), (z2, d2) in pairwise(finite))
-
-
-def _exceedance(growth: list[float]) -> dict:
+def _exceedance(cases: list[list[float]]) -> dict:
+    """(Growth in damage) / (growth in follow-up factor) between finite follow-up factors, at
+    most 1 when the damage grows no faster than in proportion: its largest value between
+    successive factors and between any two, and the number of `cases` in which it exceeds 1.
+    A case holds the damage for every factor."""
+    steps, ranges = [], []
+    for damages in cases:
+        finite = [(z, d) for z, d in zip(FOLLOW_UPS, damages, strict=True) if not math.isinf(z)]
+        steps.append(max((d2 / d1) / (z2 / z1) for (z1, d1), (z2, d2) in pairwise(finite)))
+        ranges.append(max((d2 / d1) / (z2 / z1) for (z1, d1), (z2, d2) in combinations(finite, 2)))
     return {
-        "cases": len(growth),
-        "above_proportional": sum(g > 1 + 1e-9 for g in growth),
-        "largest_growth_over_proportional": max(growth),
+        "cases": len(cases),
+        "above_proportional": sum(step > 1 + 1e-9 for step in steps),
+        "largest_growth_over_proportional": max(steps),
+        "largest_growth_over_proportional_in_the_range": max(ranges),
     }
 
 

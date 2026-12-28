@@ -1,5 +1,4 @@
-"""The AI Usage & Computational Verification Statement. It says who did what, what was
-verified by machine and how to repeat that, and who answers for the paper."""
+"""The AI Usage & Computational Verification Statement."""
 
 from __future__ import annotations
 
@@ -30,7 +29,7 @@ def section(paper: Context) -> list:
         ),
         text(
             "**Verification of the mathematics.** The",
-            f"{count(len(statements))} numbered statements of this part are checked by the",
+            f"{count(len(statements))} numbered statements of this paper are checked by the",
             "Lean kernel. They compile without `sorry` and depend only on the three standard",
             "axioms `propext`, `Classical.choice` and `Quot.sound`. Every statement with",
             "conditions on functions or for all times is applied to a structure that is written",
@@ -38,13 +37,13 @@ def section(paper: Context) -> list:
             "behind each result, equation and formula. The check is deterministic and does not",
             "involve the AI model. It establishes that each Lean statement follows from the Lean",
             "definitions. It does not establish that bars in parallel describe a carburised",
-            "section, which is a modelling judgement, and the short proofs printed in the text are",
-            "accounts for the reader. The",
+            "section, which is a modelling judgement. The proofs printed in the text are accounts",
+            "for the reader. The",
             f"computer-algebra derivation has {sources.steps} steps, each an exact identity in",
             "symbols, and all hold.",
         ),
         text(
-            "**Numerical results and data.** No finite-element package is used; the round bar",
+            "**Numerical results and data.** No finite element package is used; the round bar",
             "of @sec:setting is solved as rings of constant strain by a solver written for",
             f"this work and tested against {n.name('bar-steady')} and {n.name('thin-layer')}.",
             "No result of this work is typed into the text or the tables by hand. The",
@@ -53,15 +52,15 @@ def section(paper: Context) -> list:
             "in the text beside their citation. The published crack depths, strains and",
             "durations were read from the tables of the authors' accepted manuscript of",
             "[@eatonmckay2022] by the AI model and have not been checked against the journal",
-            "version by a person. The review of the literature that led to this revision was",
-            "also made by the AI model, from the text of the sources cited. On every",
+            "version by a person. The literature was also reviewed by the AI model, from the text",
+            "of the sources cited. On every",
             f"build the {sources.tests} unit tests of the numerical package are run. The Lean",
             "development [@demoura2021; @mathlib2020] and the solver",
-            "[@virtanen2020; @petzold1983] are those of Part II.",
+            "[@virtanen2020; @petzold1983] are those of [@cakstins2026b].",
         ),
         text(
-            "**How to repeat the verification.** Check out the repository of @tbl:versions and",
-            "follow the README of the folder `series`. Its commands rebuild the Lean proofs,",
+            "**Reproducibility.** The repository of @tbl:versions contains all sources, and the",
+            "README of its folder `series` gives the commands. They rebuild the Lean proofs,",
             "confirm that no statement is left unproved and that only the standard axioms are",
             "used, redo the computer algebra, run the tests, and rerun the study and compare it",
             "with the stored results.",
@@ -70,6 +69,6 @@ def section(paper: Context) -> list:
         text(
             "**Responsibility.** The author takes full responsibility for the scientific validity",
             "of this work and for the accuracy of its citations once it has been reviewed. The",
-            "author has read this draft. No one else has reviewed it.",
+            "author has read an earlier version of this draft. No one else has reviewed it.",
         ),
     ]

@@ -108,7 +108,7 @@ DECLARED = (
     Result(
         "hardening",
         "Proposition",
-        "Strain hardening without a primary load",
+        "Follow-up factor and strain hardening without a primary load",
         ("G0", "G0a", "G1", "G2", "G3", "G4", "G4a", "G5", "G5b", "G6", "G6a", "G7"),
     ),
     Result(

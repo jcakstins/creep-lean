@@ -1,92 +1,101 @@
 # Part III: Creep damage through a carburised layer
 
-**Question.** What does a graded or gradually hardening layer do to creep damage in a test bar?
+**Subject.** Type 316H stainless steel components of the UK's advanced gas-cooled reactors are carburised by the coolant.
+Assessments take the properties of the layer from specimens carburised *before* loading and, in the simplest treatment,
+assume a uniform layer. This paper quantifies the effect of both simplifications on creep strain and creep damage in a
+uniaxial specimen.
 
-**Model.** A carburised test bar of Type 316H is cut into slices that share one strain, under a
-constant mean stress $P$. The layer is stronger in creep than the bulk and takes the area fraction
-$\varphi$ of the section. Layer and bulk have one Young's modulus $E$ and creep by Norton's law with one
-exponent.
+The paper is [`part-3-layer-damage.pdf`](part-3-layer-damage.pdf). This page summarises it.
+
+**Model.** A carburised uniaxial specimen of Type 316H steel is divided into slices with a common total strain, under a
+constant mean stress $P$. The layer has a higher creep strength than the bulk and occupies the area fraction $\varphi$ of
+the section. Layer and bulk have one Young's modulus $E$ and creep by Norton's law with one exponent.
+
+**Dependencies in this repository.** [Part I](../part-1-elastic-follow-up) (comparison lemma, used in the proofs) and
+[Part II](../part-2-two-material-creep) (bars in parallel, steady state, and the initial stresses of the published
+specimens).
 
 ## Key results
 
-### 1. A layer that hardens under load ends with less creep strain than the section
+### 1. Creep strain of a layer formed under load
 
-The bar is loaded while all of it is alike, so the layer starts at the stress $P$ like the rest. It then
-hardens under load until its creep strength is $\rho$ times that of the bulk. On the way its strength stays
-between that of the bulk and this final value. Let $\sigma_L$ be its stress and $c_L$ its creep strain. At
-every instant
+The section is homogeneous when it is loaded, so that the layer starts at the stress $P$. It then hardens under load until
+its creep strength is $\rho$ times that of the bulk. During this process its strength is uniform through its depth and stays
+between that of the bulk and the final value. With the stress $\sigma_L$ and the creep strain $c_L$ of the layer, at every
+instant
 
 ```math
 0 \;\le\; \varepsilon(t) - \varepsilon(0) - c_L(t) \;=\; \frac{\sigma_L(t) - P}{E}
 \;\le\; \frac{P\,(\rho - 1)(1 - \varphi)}{E\,\left[1 + \varphi(\rho - 1)\right]}
 ```
 
-So the layer lags the section in creep strain and never leads it, by at most the elastic strain of the
-stress that it gains. At 240 MPa the bound is 0.11 to 0.20 % strain for the published layers of one cast.
+The creep strain of the layer therefore does not exceed that of the section, and lags it by at most the elastic strain of
+the stress that the layer gains. At 240 MPa the bound is 0.11 to 0.20 % strain for the published layers of one cast.
 
-A specimen that was carburised before loading is different. Its layer can start at a stress
-$\sigma_S(0)$ above its steady-state stress. It then ends with more creep strain than the section. Compare
-it with the same finished layer formed under the same load in an equal section. At equal section strain the
-layer that was hard before loading has crept more, by at most
+The layer of a specimen carburised before loading can start at a stress $\sigma_S(0)$ above its steady-state stress. Its
+creep strain is then higher than that of its section. It is compared with the same fully formed layer, formed under the same
+load in an equal section. At equal section strain the creep strain of the pre-carburised layer is higher, by at most
 
 ```math
 \frac{\sigma_S(0) - P}{E}
 ```
 
-In 18 of the 24 cases that Part II computes from the published tensile data of these tests the layer
-starts above its steady-state stress. There the bound is 0.12 to 0.33 % strain, and 0.14 to 0.27 % at
-240 MPa. In the other six the sign of the difference is not fixed during the dwell. Once both layers are
-steady the layer that was hard before loading has crept more than the layer formed under load there too,
-by 0.12 to 0.20 % strain. Laboratory specimens are carburised before loading. Plant layers form under
-load.
+In 18 of the 24 cases computed in Part II from the published tensile data of these tests, the layer starts above its
+steady-state stress. In these cases the bound is 0.12 to 0.33 % strain, and 0.14 to 0.27 % at 240 MPa. In the other six the
+sign of the difference is not fixed during the dwell. Once both layers have reached the steady state, the creep strain of the
+pre-carburised layer is higher in these cases also, by 0.12 to 0.20 % strain. Laboratory specimens are carburised before
+loading, whereas layers in plant form under load.
 
-**Evidence.** The bounds are proved in Lean for a layer that is uniform through its depth, on any course of
-hardening within the limits above. The sizes are computed from published tensile data.
+**Evidence.** The bounds are proved in Lean for a layer that is uniform through its depth, for any history of hardening within
+the limits above. The magnitudes are computed from published tensile data.
 
-### 2. In the steady state a uniform layer gives the right creep rate, but too low a stress and damage rate at the surface
+### 2. Uniform-layer approximation of a graded layer in the steady state
 
-A carburised layer is hardest at the surface. Replace it in the same section by a uniform layer whose
-creep strength $\overline\kappa$ is the mean of the strengths of the slices, weighted by area, so that both
-give the same steady creep rate. In the steady state, relative to that layer (subscript $U$), slice $i$ with
-the creep strength $\kappa_i$ has
+The hardness of a carburised layer is highest at the surface. The graded layer is replaced in the same section by a uniform
+layer whose creep strength $\overline\kappa$ is the mean of the strengths of the slices, weighted by area, so that both give
+the same steady-state creep rate. In the steady state, relative to that layer (subscript $U$), slice $i$ with the creep
+strength $\kappa_i$ has
 
 ```math
 \frac{\sigma_i^*}{\sigma_U^*} = \frac{\kappa_i}{\overline\kappa}, \qquad
 \frac{\dot D_i}{\dot D_U} = \left(\frac{\kappa_i}{\overline\kappa}\right)^{m_1}
 ```
 
-where the ductility is $C \dot\varepsilon^{n_1} \sigma^{-m_1}$. If creep strength is proportional to
-hardness, the steady surface stress in the published layers is 1.2 to 1.5 times that in the uniform layer.
-With a stress-dependent ductility fitted to a different cast, the steady damage rate at the surface is 2.5
-to 5.0 times that in the uniform layer.
+where the ductility is $C \dot\varepsilon^{n_1} \sigma^{-m_1}$. If creep strength is proportional to hardness, the
+steady-state surface stress in the published layers is 1.2 to 1.5 times that of the uniform layer. With a stress-dependent
+ductility fitted to a different cast, the steady-state damage rate at the surface is 2.5 to 5.0 times that of the uniform
+layer.
 
-**Evidence.** The ratios are proved in Lean. The sizes are computed and rest on three assumptions:
-creep strength proportional to hardness, for which there is no direct evidence, the shape of the hardness
-profile between its published peak and depth (three shapes were tried), and the ductility of the other
-cast.
+**Evidence.** The ratios are proved in Lean. The magnitudes are computed and rest on three assumptions: a creep strength
+proportional to hardness, for which there is no direct evidence, the shape of the hardness profile between its published peak
+and depth (three shapes were considered), and the ductility of the other cast.
 
-### 3. What the published cracking tests show
+### 3. Radial and hoop stresses in a round specimen
 
-The depth of cracking follows the creep strain and hardly the creep rate. This is known, and is used
-here. The radial and hoop stresses that a layer sets up in a round test bar are zero in the steady state.
-Before it the hoop compression at the surface reaches 2 to 54 MPa in the cases computed at 240 MPa. It is
-small where the bar flows by more than one per cent on loading, and can then turn to a tension of at most
-21 MPa in these cases. By 1.5 % creep strain at most 4 MPa is left of either.
+The radial and hoop stresses that a layer induces in a solid round specimen are zero in the steady state. Before the steady
+state the hoop compression at the surface reaches 2 to 54 MPa in the cases computed at 240 MPa. It is small where the plastic
+strain on loading exceeds one per cent, and can then change to a tension of at most 21 MPa in these cases. By 1.5 % creep
+strain at most 4 MPa of either remains.
 
-A ductility profile that an earlier draft read from the crack depths is withdrawn.
+**Evidence.** The steady state is proved in Lean. The transient is computed in `paper/study.py`.
 
-## Limits
+### 4. Interpretation of published crack depths
+
+In the published tests the depth of cracking follows the creep strain and depends only weakly on the creep rate. This is
+consistent with the literature, and no novelty is claimed for it. A ductility profile that was derived from the crack depths in
+an earlier draft is withdrawn.
+
+## Limitations
 
 - Constant load only.
-- Laboratory layers, 0.03 to 0.14 mm deep. Plant layers are deeper and form over years.
-- No cracks in the model. A cracked slice still carries its load.
-- Result 1 says nothing about the ductility of a layer formed under load.
-- R5 was not available. Either result may already be known.
+- Laboratory layers, 0.03 to 0.14 mm deep. Layers in plant are deeper and form over years.
+- No cracks in the model. A cracked slice continues to carry its load.
+- Result 1 does not address the ductility of a layer formed under load.
+- The R5 procedure was not available. Either of the first two results may already be known.
 
 ## In this folder
 
-This part has **16 numbered statements, all proved in Lean 4**. Each depends only on Lean's three
-standard axioms.
+The paper has **16 numbered statements, all proved in Lean 4**. Each depends only on Lean's three standard axioms.
 
 | Path | What it is |
 |---|---|
@@ -97,6 +106,6 @@ standard axioms.
 | `statements.md` | Every numbered statement as Lean has it (generated) |
 | `links.toml`, `links.md` | What stands behind each result, equation and formula, apart from Lean |
 | `reviews.toml` | The review of each result, sealed to its text and its Lean statement |
-| `paper.toml` | Title, question and status |
+| `paper.toml` | Title, subject and status |
 
 Commands are in the [README of the series](../../README.md).

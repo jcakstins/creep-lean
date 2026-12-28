@@ -1,4 +1,4 @@
-"""Appendix B: which Lean statements stand behind each numbered result."""
+"""Appendix B: the Lean statements of each numbered result."""
 
 from __future__ import annotations
 
@@ -20,18 +20,17 @@ def _entry(n: Numbered, key: str) -> str:
 def section(paper: Context) -> list:
     n = paper.numbered
     return [
-        "## Appendix B. The Lean statements behind each result {#app:lean}",
+        "## Appendix B. Lean statements of the numbered results {#app:lean}",
         text(
             "The files are in the `lean` folder of this paper in the repository, which lists",
             "its papers by title: `Damage.lean` for the slices, `Service.lean` for a layer",
-            "that hardens under load, `RoundBar.lean` for the round bar and `Example.lean` for",
-            "structures to which the statements are applied. They build on the",
-            "Lean developments of Part II [@cakstins2026b] and Part I [@cakstins2026]. The",
-            "exact Lean text of every statement, with its hypotheses and the axioms it",
-            "depends on, is in `statements.md`, generated from the Lean sources, and its",
-            f"hypotheses are the authoritative ones. {n.name('service')} and",
-            f"{n.name('stress-modified')} carry the two claims; the others are statements",
-            "of the setting.",
+            "formed under load, `RoundBar.lean` for the round bar and `Example.lean` for",
+            "structures to which the statements are applied. They extend the Lean developments",
+            "of [@cakstins2026b] and [@cakstins2026]. The Lean text of every statement, with its",
+            "hypotheses and the axioms on which it depends, is given in `statements.md`, which is",
+            "generated from the Lean sources. Those hypotheses are authoritative.",
+            f"{n.name('service')} and {n.name('stress-modified')} are the two contributions of the",
+            "paper; the others are preliminary results.",
         ),
         bullets(*(_entry(n, result.key) for result in n)),
     ]

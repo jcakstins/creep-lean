@@ -158,12 +158,12 @@ def _limits(paper: Context) -> list:
             test with a start stress of {low_stress["start_stress"]:g} MPa its stress drop was
             {tables.stress_drop_ratio(low_stress):.1f} times the measured one.""",
             f"""**Single material point, dwell and temperature.** The start-of-dwell stress is an
-            input. Cyclic plasticity and the variation from cycle to cycle are therefore outside
-            the model, as are compressive dwells and a start stress below the primary stress.
-            {n.name("constraint")} treats only the limiting case of a mean stress that is held
-            constant, with the stress dependence of the ductility evaluated at the equivalent
-            stress and not, as public notes state for R5, at the maximum principal stress
-            [@bradford31].""",
+            input. Cyclic plasticity and the variation from cycle to cycle are therefore outside the
+            model, as are compressive dwells and a start stress below the primary stress.
+            {n.name("constraint")} treats only the limiting case of a mean stress of which one part
+            is held constant and the rest relaxes in proportion to the equivalent stress, with the
+            stress dependence of the ductility evaluated at the equivalent stress and not, as public
+            notes state for R5, at the maximum principal stress [@bradford31].""",
             f"""**Primary load in combination with strain hardening.** This combination is used in
             practice. {n.name("primary-hardening")} shows that a larger follow-up factor can then
             be non-conservative if the ductility depends on strain rate. For the public creep law

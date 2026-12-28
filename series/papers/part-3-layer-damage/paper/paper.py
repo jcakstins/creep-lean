@@ -1,4 +1,4 @@
-"""Typeset the paper on creep damage through a carburised layer.
+"""Typeset the paper.
 
     python paper.py    # writes ../part-3-layer-damage.pdf and page images in pages/
 
@@ -9,7 +9,7 @@ from results.json, which study.py writes. To change a number, change its source 
 
 from pathlib import Path
 
-from paperkit import opening, typeset
+from paperkit import typeset
 
 from numbered import Numbered
 from sections import (
@@ -26,13 +26,8 @@ from sections import (
     uniform,
 )
 
-# In reading order: the two claims and what is known, the model, the two claims in turn, what
-# the published crack depths support, and the limits. The statement on AI use closes the
-# body, just before the references. Appendix A holds the published test data that the body
-# refers to; Appendix B the Lean statements.
 BODY = (
     front,
-    opening,
     introduction,
     setting,
     service,

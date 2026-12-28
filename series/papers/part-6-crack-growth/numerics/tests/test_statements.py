@@ -113,8 +113,8 @@ def _time_to_reach(end, start, speed, slowest):
 
 
 def test_used() -> None:
-    """Draws 60 cracks: a driving length through random points (it may fall with depth), q from -1
-    to 3, a steady stress and creep rate, and two ductilities for each. The growth law is
+    """Draws 60 cracks: a driving length through random points (it may fall with depth), q from just
+    above 0 to 3, a steady stress and creep rate, and two ductilities for each. The growth law is
     integrated in time until the crack arrives."""
     rng = np.random.default_rng(63)
     for case in range(60):
@@ -122,7 +122,7 @@ def test_used() -> None:
         end = start * (1 + 10 ** rng.uniform(-1, 1.5))
         places = np.linspace(start, end, 6)
         lengths = 10 ** rng.uniform(-1, 1, 6)
-        q = (0.0, 1.0, 0.81, rng.uniform(-1, 3))[case % 4]
+        q = (0.01, 1.0, 0.81, rng.uniform(0, 3))[case % 4]
         coefficient, stress = 10 ** rng.uniform(-3, 1), 10 ** rng.uniform(0, 3)
         rate = 10 ** rng.uniform(-8, -2)
         needed = sum(
@@ -248,9 +248,9 @@ def test_run() -> None:
         count, edge = 200, int(rng.integers(1, 199))  # the edge is a depth of this list
         start = int(rng.integers(0, edge))
         dynamic = rng.uniform(1, 3)
-        intensity = 10 ** rng.uniform(-1, 2, count)
+        intensity = 10 ** rng.uniform(-1, 2, count) * (rng.random(count) > 0.02)
         arrest = 10 ** rng.uniform(-3, 3, count)
-        arrest[edge:] = dynamic * intensity[edge] * (1 + 10 ** rng.uniform(-9, 1))
+        arrest[edge:] = dynamic * intensity[edge] + 10 ** rng.uniform(-9, 2)
         stops = [i for i in range(start, count) if dynamic * intensity[i] < arrest[i]]
         assert stops[0] <= edge
     for case in range(3000):
@@ -294,7 +294,7 @@ def test_transient():
     to zero or not, any q in (0, 1), and R, R_0 from zero over many decades. Then a steady stress
     and rate at any time, with n from nearly zero to 30."""
     rng = np.random.default_rng(6_01)
-    closest = 0.0
+    closest, summed = 0.0, 0
     for _ in range(400):
         q, n = rng.uniform(0.02, 0.98), decades(rng, 0.05, 30)
         start, modulus, length = decades(rng, 1, 1e3), decades(rng, 1e3, 1e6), decades(rng, 1, 1e5)
@@ -321,7 +321,14 @@ def test_transient():
         )
         assert total <= bound * (1 + 1e-7)
         closest = max(closest, total / bound if bound > 0 else 0.0)
-    assert closest > 0.99
+        # Without a transient: R^q times the growth load, a plain sum where the power has steps
+        if elastic == 0 and rate(0.25) == rate(0.26):
+            mean = follow_up * start**2 * (1 - kept**2) / (2 * modulus * length)
+            pieces = pairwise([0.0, *jumps, 1.0])
+            load = sum((mean * rate((a + b) / 2)) ** q * (b - a) * length for a, b in pieces)
+            assert total == pytest.approx(steady**q * load, rel=1e-6)
+            summed += 1
+    assert closest > 0.99 and summed > 10
 
     for _ in range(20000):
         n, stress, creep = decades(rng, 1e-2, 30), decades(rng, 1e-2, 1e3), decades(rng, 1e-12, 1)
@@ -573,9 +580,10 @@ def test_share():
 def test_wall():
     """Draws a set of depths in (0, 1), any factor Y >= 0 at each, an assessment curve that is
     anywhere above f(1) before yield, jumps and turns among it, and walls from far thinner to far
-    thicker than T*, T* itself among them. Tries every depth at loads up to yield. In a thicker wall
-    fracture is at yield at the latest."""
+    thicker than T*, T* itself among them. Tries every depth at loads from zero to yield. In a
+    thicker wall fracture is at yield at the latest for one of the depths, and not for all."""
     rng = np.random.default_rng(6_06)
+    spared = 0
     for case in range(2000):
         count = int(rng.integers(1, 30))
         depths = rng.beta(0.5, 0.5, count) * (1 - 2e-9) + 1e-9
@@ -583,7 +591,7 @@ def test_wall():
         geometry[0] += 1e-3
         proof, toughness = decades(rng, 10, 1e3), decades(rng, 0.1, 1e3)
         ends = rng.uniform(0.01, 1.5)  # f(1)
-        loads = np.append(np.sort(rng.random(20)), 1.0)
+        loads = np.concatenate([[0.0], np.sort(rng.random(19)), [1.0]])
         curve = ends + rng.exponential(0.3, 21) * (rng.random(21) < 0.7)
         curve[-1] = ends
         greatest = max(geometry * (1 - depths) * np.sqrt(depths))
@@ -596,6 +604,8 @@ def test_wall():
             assert (ratio <= curve * (1 + 1e-12)).all()
         else:
             assert (ratio > curve).any()
+            spared += (ratio <= curve).all(axis=1).any()
+    assert spared > 100
 
     x = np.linspace(0, 1, 300_001)
     product = (1 - x) * np.sqrt(x)
@@ -816,6 +826,23 @@ def test_separation():
             assert final[0] == pytest.approx(final[1], rel=1e-7)
         elif abs(shares[0] - shares[1]) > 1e-6:
             assert (final[0] <= final[1]) == (shares[0] <= shares[1])
+
+
+def test_separation_needs_a_ductility_of_depth():
+    """Two steady creep powers with one growth load. The ductility is that of a depth in one case,
+    and in the other it is halved below a certain creep power, as for a ductility that depends on
+    the creep rate. The depths are equal in the first case only, so the growth load is the single
+    variable of the load history only if the ductility is a function of depth."""
+    q, load, start = 0.85, 2.0, 1.0
+    for slow in (0.2, 0.1):  # the ductility at the lower of the two creep powers
+        depths = []
+        for power, ductility in ((2.0, 0.2), (0.5, slow)):
+            history = PowerHistory([0.0, load / power**q], [(power, 1.0, 0.0)], q)
+            depths += march(
+                [lambda _, __, x, e=ductility: x / e], [], start, history, [history.end]
+            )
+        growth = np.array(depths) - start
+        assert growth == pytest.approx([load / 0.2, load / slow], rel=1e-6)
 
 
 def test_materials():
@@ -1051,3 +1078,35 @@ def test_any_law():
         assert load <= bound * (1 + 1e-6)
         closest = max(closest, load / bound)
     assert closest > 0.999
+
+
+def test_any_law_from_an_infinite_rate():
+    """Draws dwells in which the stress falls as a power below one of the time, as in primary
+    creep, so that the creep rate is infinite at the start and its integral finite. With s = the
+    time to this power the integrand has no pole."""
+    rng = np.random.default_rng(608)
+    for _ in range(400):
+        young, follow = 10.0 ** rng.uniform(3, 6), 10.0 ** rng.uniform(-1, 2)
+        stress, length = 10.0 ** rng.uniform(-1, 3), 10.0 ** rng.uniform(-3, 6)
+        q, m, used = 1 - rng.uniform(0, 1), rng.uniform(0.02, 1), rng.uniform(0, 1)
+        # sigma = stress (1 - used s), s = (t / length)^m, rate = Z / E stress used ds/dt
+        shape, _ = quad(
+            lambda s, u=used, q=q, k=(1 / m - 1) * (1 - q): (1 - u * s) ** q * s**k, 0, 1
+        )
+        scale = (stress**2 * follow / young * used * m) ** q * length ** (1 - q) / m
+        bound = (follow * stress**2 / (2 * young)) ** q * length ** (1 - q)
+        assert scale * shape <= bound * (1 + 1e-6)
+
+
+def test_any_law_needs_an_exponent_up_to_one():
+    """For q = 2 the growth load of a dwell with Norton creep increases without limit with the creep
+    coefficient, so the bound without a creep law holds only for q up to one."""
+    young, stress, length, n, q = 150e3, 300.0, 1000.0, 5.0, 2.0
+    bound = (stress**2 / (2 * young)) ** q * length ** (1 - q)
+    over = [
+        norton_load(stress, young, 1.0, length, n, q, coefficient)[1] / bound
+        for coefficient in (1e-16, 1e-14, 1e-12)
+    ]
+    assert over[0] > 10
+    assert over[1] > 50 * over[0]
+    assert over[2] > 50 * over[1]

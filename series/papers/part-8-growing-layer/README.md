@@ -55,47 +55,50 @@ does not decrease:
 
 ### 2. Creep strain of a layer formed under load
 
-The layer has the modulus $E_L$, its properties change simultaneously over its depth, and the bulk has the modulus $E_B$.
-The section remains straight under the steady stress $P$. If the layer forms after load application, its stress starts at
-$P$ and lies between $P$ and the steady-state value $s$, and its creep strain does not exceed that of the same section
-without a layer:
+The layer has the modulus $E_L$, its properties change simultaneously over its depth, and the bulk has the
+modulus $E_B$. The section remains straight under the steady stress $P$. If the layer forms after load
+application, its stress starts at $P$ and lies between $P$ and the steady-state value $s$, and its creep
+strain does not exceed that of the same section without a layer:
 
 ```math
 c_L \le \varepsilon - \varepsilon_0 \le t\,f_B(P)
 ```
 
-The homogeneous assessment, which divides the creep strain of the uncarburised section by the minimum ductility of the
-layer, is therefore conservative. The conditions are moduli that do not decrease, a bulk whose creep rate $f_B$ depends on
-its stress alone and does not decrease with it, and a layer whose creep rate does not exceed that of the bulk at equal
-stress. If the last condition is uncertain, the assessment with the upper bound of the creep rate for both regions is
-conservative. The limit $s$ also requires that the creep rate of the layer is at no time lower than that of the fully
-formed layer, whose creep rate does not decrease with stress. For a layer that grows inwards with an arbitrary profile the
-creep strain at the surface also does not exceed that of the uncarburised section, if at every stress the creep rate is
-lowest at the surface and highest in the core, if the laws of these two do not decrease with stress and that of the core
-does not change, and if the modulus is uniform and constant.
+The homogeneous assessment, which divides the creep strain of the uncarburised section by the minimum
+ductility of the layer, is therefore conservative. The conditions are moduli that do not decrease, a bulk
+whose creep rate $f_B$ depends on its stress alone and does not decrease with it, and a layer whose creep rate
+does not exceed that of the bulk at equal stress. If the last condition is uncertain, the assessment with the
+upper bound of the creep rate for both regions is conservative. The limit $s$ also requires that the creep
+rate of the layer is at no time lower than that of the fully formed layer, whose creep rate does not decrease
+with stress. For a layer that grows inwards with an arbitrary profile the creep strain at the surface also
+does not exceed that of the uncarburised section, if at every stress the creep rate is lowest at the surface
+and highest in the core, if the laws of these two do not decrease with stress and that of the core does not
+change, and if the modulus is uniform and constant.
 
 **Evidence.** Proved in Lean (W10 to W13, W16, W24, W26).
 
 ### 3. Excess creep strain of a pre-carburised layer
 
-A pre-carburised layer is compared with a layer as in result 2 that forms under the same load, on the same bulk with a
-constant modulus and with the same area fraction. The inelastic rate of the latter is at least that of the fully formed
-layer, and its modulus does not exceed that of the fully formed layer. The inelastic rate of the fully formed layer does
-not decrease with stress, and up to the stress $s$ it does not exceed the creep rate of the adjacent bulk. The creep rate
-of the bulk depends on its stress alone, which excludes primary creep. Then the stress of the
-pre-carburised layer is at no time lower, and its excess inelastic strain is bounded by a fixed value that is independent of
-the duration of service and of the kinetics of the other layer. For elastic loading this value is
+A pre-carburised layer is compared with a layer as in result 2 that forms under the same load, on the same
+bulk with a constant modulus and with the same area fraction. The inelastic rate of the latter is at least
+that of the fully formed layer, and its modulus does not exceed that of the fully formed layer. The inelastic
+rate of the fully formed layer does not decrease with stress, and up to the stress $s$ it does not exceed the
+creep rate of the adjacent bulk. The creep rate of the bulk depends on its stress alone, which excludes
+primary creep. Then the stress of the pre-carburised layer is at no time lower, and its excess inelastic
+strain is bounded by a fixed value that is independent of the duration of service and of the kinetics of the
+other layer. For elastic loading this value is
 
 ```math
 s\left(\frac1{E_B} - \frac1{E_L}\right)
 ```
 
-The initial creep rate of a thin pre-carburised layer is $(E_L/E_B)^n$ times that of a layer formed immediately after load
-application, which is 15 for Type 316H steel at 550 °C.
+The initial creep rate of a thin pre-carburised layer is $(E_L/E_B)^n$ times that of a layer formed
+immediately after load application, which is 15 for Type 316H steel at 550 °C.
 
-In a specimen loaded above the yield stress of the bulk, the bulk adjacent to a pre-carburised layer also flows again
-while the layer relaxes. If the yield stress of the bulk increases with its plastic strain, this adds at most the plastic
-strain that remains to be accumulated after load application. This contribution can be the larger one.
+In a specimen loaded above the yield stress of the bulk, the bulk adjacent to a pre-carburised layer also
+flows again while the layer relaxes. If the yield stress of the bulk increases with its plastic strain, this
+adds at most the plastic strain that remains to be accumulated after load application. This contribution can
+be the larger one.
 
 **Evidence.** Proved in Lean (W14, W15, W25). The factor is computer algebra. The bars are computed in `paper/study.py`.
 
@@ -111,13 +114,13 @@ Creep damage of a layer of 0.25 mm after 250 000 hours at 550 °C:
 
 The formation time of the layer has a minor influence. The total form does not reproduce the difference.
 
-**Evidence.** Computed in `paper/study.py` and `paper/tube.py`. CalculiX shows the discontinuity of the stress, and none if
-the strain rate $-\dot S\,\sigma$ is added to the creep rate.
+**Evidence.** Computed in `paper/study.py` and `paper/tube.py`. CalculiX shows the discontinuity of the
+stress, and none if the strain rate $-\dot S\,\sigma$ is added to the creep rate.
 
 ### 5. Proposed experimental test
 
-After unloading, a layer formed under load is left in compression, whereas a pre-carburised layer is not. In a section that
-remains straight and whose bulk has not crept, the residual stress is
+After unloading, a layer formed under load is left in compression, whereas a pre-carburised layer is not. In a
+section that remains straight and whose bulk has not crept, the residual stress is
 
 ```math
 \sigma_{\text{res}} = -\frac{(1-\varphi)(E_L-E_B)}{\varphi E_L+(1-\varphi)E_B}\,P
@@ -130,14 +133,15 @@ with $\varphi$ the area fraction of the layer. No published test of this was ide
 - It is assumed that new stiffness forms free of stress. This has not been tested for a carburised layer.
 - The back stress of a hardening material follows $\dot X = H(t)\,\dot p$. A program that evaluates $X = H(t)\,p$ is
   outside the scope of the theorems if $H$ changes, and the bounds can be violated by it.
-- Results 2 and 3 are proved for steady tension in a section that remains straight. The creep rate of the bulk depends on
-  its stress alone. For the tube these results are computed. They are for a layer whose properties change simultaneously
-  over its depth. For a layer that grows inwards only the bound at the surface is proved, and only for a uniform and
-  constant modulus. A layer that grows inwards with an increasing modulus is computed and not proved.
+- Results 2 and 3 are proved for steady tension in a section that remains straight. The creep rate of the bulk
+  depends on its stress alone. For the tube these results are computed. They are for a layer whose properties
+  change simultaneously over its depth. For a layer that grows inwards only the bound at the surface is
+  proved, and only for a uniform and constant modulus. A layer that grows inwards with an increasing modulus
+  is computed and not proved.
 - Swelling of the layer is omitted from the numerical results. It would reduce the tension in the layer.
 - The data for the layer are few: its creep rate is based on a single test.
-- The bound for the tube is not sharp. For every creep rate within wide bands the damage of the layer formed under load is
-  at most 0.26, and the largest damage found is 0.016.
+- The bound for the tube is not sharp. For every creep rate within wide bands the damage of the layer formed
+  under load is at most 0.26, and the largest damage found is 0.016.
 - The elastic and hardening moduli do not decrease. Cracking, oxidation and damage that reduces the stiffness are not
   covered.
 

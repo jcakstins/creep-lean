@@ -1,9 +1,6 @@
 """The paper's figure. It takes results.json as loaded and returns a matplotlib figure in the
-look of the papers' kit.
-
-One style throughout the series: the series the text is about takes the accent colour, what it
-is compared with steps back to grey, and reference lines are thin, dashed and grey.
-"""
+look of the papers' kit. The curves of main interest take the accent colour, those for comparison
+are grey, and reference lines are thin, dashed and grey."""
 
 from __future__ import annotations
 
@@ -21,11 +18,11 @@ BAND = "#E6E9EE"
 
 LINE = 1.7  # width of a data line, in points
 REFERENCE = dict(color=MUTED, linewidth=0.9, linestyle=(0, (5, 3)))
-# The three rates of hardening of the study, in the order drawn, with their names on the curves.
+# The three rates at which the layer forms in the study, in the order drawn, with their labels.
 HARDENING = (
-    ("at_once", "hardened at once", ACCENT),
-    ("over_0.1_%", "while the specimen creeps 0.1 %", SECOND),
-    ("over_1_%", "while it creeps 1 %", CONTEXT),
+    ("at_once", "instantaneous", ACCENT),
+    ("over_0.1_%", "during 0.1 % creep strain", SECOND),
+    ("over_1_%", "during 1 % creep strain", CONTEXT),
 )
 
 
@@ -40,9 +37,9 @@ def _figure(height: float):
 
 def lag(results: dict, precarburised: list[float], height: float = 0.4):
     """The creep strain of the layer less that of the specimen, against the creep strain of
-    the specimen: a layer that hardens under the held load, at three rates of hardening, with
-    the bound of the corollary, and the range in which the layer of a specimen carburised
-    before loading can end (`precarburised`, % strain, from Part II)."""
+    the specimen, for a layer formed under constant load at three rates, with the bound of the
+    proposition and the range of the initial over-strain of a pre-carburised layer
+    (`precarburised`, % strain), which its strain difference approaches."""
     shown = results["carburised_in_service"]["shown"]
     (row,) = (
         r
@@ -61,15 +58,22 @@ def lag(results: dict, precarburised: list[float], height: float = 0.4):
         lagged = -100.0 * np.array(curve["lag"])
         ax.plot(strain, lagged, color=colour, linewidth=LINE, label=name)
     ax.set_xlim(0.0, limit)
-    ax.set_ylim(-bound - 0.1, max(precarburised) + 0.04)
+    ax.set_ylim(-bound - 0.04, max(precarburised) + 0.02)
     ax.set_xlabel("Creep strain of the specimen (%)")
-    ax.set_ylabel("Layer minus specimen (% strain)")
+    ax.set_ylabel("Strain difference (%)")
     ax.text(limit - 0.03, -bound + 0.012, "bound", color=MUTED, ha="right", va="bottom")
-    ax.legend(frameon=False, loc="lower center", ncols=3, columnspacing=1.6, handlelength=1.4)
+    ax.legend(
+        frameon=False,
+        loc="lower center",
+        bbox_to_anchor=(0.5, 1.0),
+        ncols=3,
+        columnspacing=1.6,
+        handlelength=1.4,
+    )
     ax.text(
         limit - 0.03,
         max(precarburised) - 0.012,
-        "carburised before loading: the layer ends in this range",
+        "pre-carburised layer: range of the final strain difference",
         color=MUTED,
         ha="right",
         va="top",

@@ -1,4 +1,4 @@
-"""The model of Part III as a schematic: what the model is, and what the paper asks of it."""
+"""The parallel-slice model and the stress distribution in the layer, as schematics."""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ def _arrow(ax, start, end, colour=MUTED, style="-|>") -> None:
 
 
 def _bars(ax, slices: int) -> None:
-    """Bars joined at their ends under a constant load: a bulk and `slices` bars of layer."""
+    """Bars joined at their ends under a constant load: the bulk and `slices` of the layer."""
     ax.set_xlim(0.0, 10.0)
     ax.set_ylim(0.0, 4.4)
     ax.axis("off")
@@ -63,17 +63,24 @@ def _bars(ax, slices: int) -> None:
         )
     _arrow(ax, (right + 0.3, 2.25), (right + 1.9, 2.25))
     ax.text(right + 2.05, 2.25, "constant\nload", color=MUTED, va="center")
-    ax.text((left + right) / 2, 0.62, "one strain for all", color=MUTED, ha="center", va="top")
+    ax.text(
+        (left + right) / 2,
+        0.62,
+        r"common total strain $\varepsilon$",
+        color=MUTED,
+        ha="center",
+        va="top",
+    )
 
 
 def graded_bar(brand, height: float = 0.36):
-    """Part III: a section cut into slices with a graded layer, and the stress through the
-    layer in steady creep against that of a uniform layer."""
+    """A section divided into slices with a graded layer, and the steady-state stress through the
+    layer compared with that of a uniform layer."""
     fig, model, sketch = _canvas(brand, height)
     _bars(model, 4)
     model.text(3.55, 1.6, "bulk", color=MUTED, ha="center", va="center")
-    model.text(0.9, 3.85, "layer: slices harder towards the surface", color=ACCENT, va="bottom")
-    model.set_title("(a) The model (not to scale)", loc="left")
+    model.text(0.9, 3.85, "layer: hardness increasing to the surface", color=ACCENT, va="bottom")
+    model.set_title("(a) Parallel-slice model", loc="left")
 
     depth = np.linspace(0.0, 1.0, 200)
     graded = 1.0 + 0.9 * (np.exp(-3.0 * depth) - np.exp(-3.0)) / (1 - np.exp(-3.0))
@@ -84,22 +91,22 @@ def graded_bar(brand, height: float = 0.36):
     sketch.plot([*depth, 1.6], [*graded, 1.0], color=ACCENT, linewidth=2.2)
     sketch.text(0.08, graded[0], "graded layer", color=ACCENT, va="center")
     sketch.text(
-        0.42, average + 0.03, "uniform layer with\nthe average properties", color=MUTED, va="bottom"
+        0.42, average + 0.03, "uniform layer with\nmean creep strength", color=MUTED, va="bottom"
     )
     sketch.text(1.3, 1.03, "bulk", color=MUTED, ha="center", va="bottom")
     sketch.set_xlim(0.0, 1.6)
     sketch.set_ylim(0.8, 2.05)
-    _bare(sketch, "Depth below the surface", r"Stress in steady creep, $\sigma_i^*$")
+    _bare(sketch, "Depth below the surface", r"Steady-state stress, $\sigma_i^*$")
     sketch.set_xticks([0.0, 1.0], ["surface", "layer depth"])
-    sketch.set_title("(b) The question (sketch)", loc="left")
+    sketch.set_title("(b) Steady-state stress", loc="left")
     return fig
 
 
 GRADED_BAR = (
-    "The model and the question. (a) The section of a test bar is cut into slices that are "
-    "joined at their ends and carry a constant load. The slices of the carburised layer are "
-    "harder towards the surface. (b) A sketch of the stress through the layer in steady "
-    "creep, with no measured numbers. An assessment that gives the layer uniform, average "
-    "properties misses the higher stress at the surface. The paper asks how much that changes "
-    "the creep damage at the surface, and what changes when the layer hardens under load."
+    "Parallel-slice model of a carburised uniaxial specimen, not to scale. (a) Slices of the "
+    "cross-section, joined at their ends and under a constant load. The hardness of the slices of "
+    "the carburised layer increases towards the surface. (b) Schematic distribution of the "
+    "steady-state stress through the depth, without measured values, for a creep strength that "
+    "increases with hardness. The stress of a uniform layer with the mean creep strength is lower "
+    "than that of the graded layer at the surface."
 )
