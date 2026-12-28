@@ -84,49 +84,49 @@ seal = "5891ea2479b57e1f"
 [[review]]
 result = "stress"
 verdict = "holds"
-tried = "150 strips solved in time, and the same with other seeds: shares from 0.001 to 0.95, a load of either sign, four kinds of law of the metal, any s >= P, moduli that grow, fall and jump, and any rate of the layer of both signs within the two printed conditions. Without either of the two conditions the test fails."
-compared = "Each hypothesis of W10 is printed: the start at P, a law of the metal that depends on its stress alone and does not fall, the condition below P and the one above s, both strict. The share and the equations are in eq:section, where the layer has one stress. The sign of P is not needed. The printed proof is complete. The README now says that the layer changes all at once over its depth and names the condition for the limit s, and the section on limits says that all of these theorems but 'inwards' are for such a layer."
-unchecked = "The comparison of Part I, which the proof cites. The Lean proofs were not read, only the statements and definitions."
+tried = "By hand: a layer that creeps more slowly while it changes than when it is fully formed rises to 2.16 P with s = 1.23 P, and a layer that yields at 1.1 P and hardens passes that stress, so the paragraph after the proposition names both conditions on s. With s = P the stress stays at P. An own search over 1500 strips with shares from 0.0001 to 0.97, P positive, zero and negative, moduli that grow by jumps, and laws of the bulk with steep steps found nothing. The test of the file draws 150 strips, also with falling moduli, and passes with four seeds. It fails if either limit on the rate of the layer is relaxed by 10 %."
+compared = "The start at P, the law of the bulk that depends on its stress alone and does not decrease, the limit on the inelastic rate below P and the one above s, both for strict inequalities, are h0, hB with hfB, hslow and hfast of W10. The equations of the section and one stress in the layer are IsLayered and stand in eq:section. Lean sets no sign for P: harmless. 'For any history of the modulus' is right, as W10 asks only for a positive one. The paragraph on the steady-state stress is the lemma steady_stress."
+unchecked = "A rate of the layer that jumps at the stress P, which was judged by argument only. The comparison lemma that the proof cites. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
-date = 2026-12-27
-seal = "4e5264554e681483"
+date = 2026-12-28
+seal = "416d05cd65b2d379"
 
 [[review]]
 result = "lag"
 verdict = "holds"
-tried = "150 strips solved in time, and the same with other seeds, with moduli that grow smoothly and in jumps and the rates of 'stress'. Checked: the lower bound, the sharper upper bound, the coarse one after it, and the two bounds on the creep strain. The test fails if the subtracted term of the sharper bound is made 2 % larger. Another test shows that the layer needs one stress: a face over a fibre that creeps later leads the section by 0.04 of the elastic strain, with every other condition kept."
-compared = "The upper bound is that of W11, term for term, and the coarse one follows because the stress is at most s. Moduli that grow are the two hypotheses Antitone, and the range of the stress comes from W10. The printed proof has a step for a jump of the modulus, and the sharper bound gives the constant of 'before'. The introduction, the assessment with the paragraph on the author's thesis, the README and the limits now give the conditions, also that the layer changes all at once over its depth. The sentence in the limits on a face that creeps more than the plain metal agrees with the counterexample in the tests."
-unchecked = "What is said of Part III and of the author's thesis. The Lean proofs were not read, only the statements and definitions."
+tried = "The integration by parts was done again by hand, with a jump of the compliance and with a load of either sign. The own search of 1500 strips compared both bounds on the lag and both on the strains with the solution and found no violation above the error of the solver. The test of the file draws 150 strips with moduli that grow smoothly and in jumps and checks all five inequalities. It passes with four seeds and fails if the subtracted term of the upper bound is made 3 % larger. By hand: with a modulus that falls from 1.4 to 0.2 the layer creeps 0.71 where the uncarburised section creeps 0.60, so the sentences that repeat the result need moduli that do not decrease."
+compared = "The two-sided bound is W11 term for term, and the coarse one follows from a stress of at most s. The two bounds on the strains are W12. Moduli that vary without a decrease are Antitone for both compliances, and constant ones are included. Lean takes the range of the stress as a hypothesis, which is the proposition before it. The abstract, the introduction, the assessment, its table and the README give the conditions, that of the moduli included. The paragraph on the earlier finite element analyses says what is proved and that a lower creep strain than that of a pre-carburised layer is not."
+unchecked = "What is said of the finite element analyses of the tube joint in the cited thesis. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
-date = 2026-12-27
-seal = "9e59f204cbe2ffb9"
+date = 2026-12-28
+seal = "f9cd99cc3478c7a2"
 
 [[review]]
 result = "usual"
 verdict = "holds"
-tried = "80 strips for each of the three cases, and the same with other seeds. A creep rate that is not negative and any part of the inelastic rate, with a ductility that changes. (a) Two rates of either sign below one law. (b) Any start from P to s, any ratio of the moduli, and any rate of the layer above s. No case passed a bound. Another test shows that the layer needs one stress: the face of a layer of two fibres creeps 1.04 times as much as the plain metal, with every other condition kept."
-compared = "The statement, its proof and the paragraph after it agree with W13, W24 and W26, and all conditions are printed. The abstract, the introduction, the assessment, its table, the table of earlier parts, the README and the limits now have the condition on the metal and that the layer changes all at once over its depth. Section 5 and tbl:every-course had it before. The README names the condition of the sentence on the fastest metal."
-unchecked = "Whether a metal that hardens by strain or time keeps the bound. The Lean proofs were not read, only the statements and definitions."
+tried = "The own search of 1500 strips was repeated for case (a), with two rates below one law and also negative, and for case (b), with moduli in ratios from 0.1 to 10. Nothing passed a bound. The test of the file draws 80 cases of each of the three parts and passes with four seeds. It fails if the layer may creep 5 % faster than the common law in (a) or than the adjacent bulk in (b). By hand: if only the creep rate of the layer is limited in (b), a layer that also flows and softens falls below its initial stress (0.9 from 1) and gains more inelastic strain than the section (0.2 against 0.1), so the statement limits the inelastic rate."
+compared = "The damage is W13, with a creep rate from zero to the inelastic rate and a ductility of at least delta. Lean asks only for the upper limit: harmless. (a) is W24, where the start at P is 'forms under load' and no stress s is needed. (b) is W26: the start between P and s, constant moduli, and an inelastic rate that does not exceed that of the adjacent bulk up to s. The paragraph after it follows from (a) and (b), and it limits the inelastic rate of a pre-carburised layer as (b) does. The abstract, the introduction, the assessment, the table for assessors, the section on the wall and the README have the conditions."
+unchecked = "Whether the simple approach of Appendix A16 of R5 is the homogeneous assessment. R5 was not available, and the newsletter that is cited does not say it. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
-date = 2026-12-27
-seal = "852087caefbd53dc"
+date = 2026-12-28
+seal = "0283206dbedd0fdb"
 
 [[review]]
 result = "before"
 verdict = "holds"
-tried = "400 pairs of sections, and the same with other seeds. The first layer has any course of the modulus and is finished at some time or never; the second starts at any stress from P up, also above s; in half of the pairs the metal of the second hardens on a curved line and flows on. No pair passed a bound, and each bound was nearly reached. By hand: a load below the yield stress, and more plastic strain at the start than the load P alone leaves."
-compared = "The statement and its proof agree with W14, W15 and W25. The same share of layer, which is the one phi of Lean, and flow only in tension (0 <= a) are printed, and the sharper lag gives the printed constant. 1/E_B stands for the compliance of the layer at the start, as the layer is then as the metal. The README, the assessment, the paragraph on the author's thesis and the table row on the test bar now give the conditions. A part is compared with a test bar only for the same share of layer or for metal that creeps as little as in service, which agrees with the numbers of the referee."
-unchecked = "Why bars that were carburised first crack at small strains. The Lean proofs were not read, only the statements and definitions."
+tried = "400 pairs of sections from the test of the file, which now also draws a law of the fully formed layer that changes with time, with four seeds. The test fails if one term of the bound is made smaller: the first by 3 %, the second by half, that of plastic flow by 20 %, and the bound from the time of full formation by 10 %. An own search over 250 pairs in which the bulk of the second section flows with a yield stress that is remembered: it flowed again in 135, and no bound was passed. By hand, for the sentences on test specimens: a bulk whose creep rate falls with time, with every other condition kept, gives the layer formed under load 1.31 P against 1.25 P for the pre-carburised one, and a fully formed layer that creeps faster than the bulk or a modulus above its final value does the same."
+compared = "The bounds are W15, and W25 with flow. The first modulus not above the final one, an inelastic rate not below that of the fully formed layer at the same stress, an inelastic rate of that layer that does not decrease with stress and up to s does not exceed the creep rate of the adjacent bulk, and a constant modulus of the bulk are all printed. The strains of both layers are inelastic strains, as in Lean, and the text says that they are the creep strains of a layer that deforms by creep only. 1/E_B stands for the compliance of the layer at load application, when it has the properties of the bulk. The two sentences on the time after both layers are fully formed are W14, started at that time, and do not speak of flow. The assessment, its table and the README name the condition that the creep rate of the bulk depends on its stress alone."
+unchecked = "Whether plastic flow explains the cracking of pre-carburised specimens. Flow of the bulk together with a law that changes with time is in the own search only, not in the test. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
-date = 2026-12-27
-seal = "cbbd2f67b728656c"
+date = 2026-12-28
+seal = "faaa2ff2e42ee087"
 
 [[review]]
 result = "inwards"
 verdict = "holds"
-tried = "150 sections of 1 to 6 fibres with any shares, solved in time, and the same with other seeds: P = 0 in some, laws that change smoothly and in steps, laws between face and core that may fall with stress, and laws in compression in any order. The test fails if the face is not the slowest."
-compared = "The slowest face, the fastest core with a law that does not change, laws of these two that do not fall, and P >= 0 are printed. One modulus that stays the same, the shares, and creep along the stress of each fibre stand in the paragraph directly before the theorem and not in it; the last is needed, as a face that shortens in tension brings the core into compression. Lean also compares the laws at zero stress, where creep along the stress makes all of them zero. The printed proof is complete. The sentence after the theorem and the README now repeat its conditions, that of the one modulus included."
-unchecked = "A section whose modulus grows, which the theorem does not cover. The Lean proofs were not read, only the statements and definitions."
+tried = "An own search over 800 sections of 1 to 7 fibres, with area fractions over four decades, P = 0, 0.01 and 1, moduli over three decades, laws of the core with steep steps and laws between surface and core that also fall with stress. The test of the file draws 150 sections with laws that change smoothly and in steps and with compression laws in any order. It passes with four seeds and fails if the surface is not the slowest fibre. By hand: with a law that has a dip at the stress P, the surface gains 2.8 times the creep strain of the uncarburised section, so the sentence after the theorem needs rates that do not decrease with stress."
+compared = "The slowest surface, the fastest core with a constant law, the monotone laws of these two and P >= 0 are hslow, hfast, hcore, hmono with hf0, and hP of W16. One constant modulus, the area fractions and creep in the direction of the stress stand in the paragraph before the theorem. Lean compares the laws also at zero stress, where creep in the direction of the stress makes all of them zero: harmless. All six conclusions of W16 are printed and no more. The printed proof is complete. The sentence after the theorem and the README repeat the conditions, and the limitations name that of the modulus."
+unchecked = "A layer that grows inwards while its modulus increases, which the theorem does not cover. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
-date = 2026-12-27
-seal = "cc72dbc5337ac73e"
+date = 2026-12-28
+seal = "f1d6e206e11743b0"

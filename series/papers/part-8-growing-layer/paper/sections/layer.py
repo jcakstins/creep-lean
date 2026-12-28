@@ -183,7 +183,8 @@ def section(paper: Context) -> list:
             "the creep rate may be used for both regions. By case (b) the assessment is also",
             "conservative for a pre-carburised layer with a higher modulus under a load that",
             "remains elastic, provided that the resulting stress does not exceed $s$ and that up",
-            "to $s$ the creep rate of the layer does not exceed that of the adjacent bulk.",
+            "to $s$ the inelastic rate of the layer does not exceed the creep rate of the",
+            "adjacent bulk.",
         ),
         "### Comparison with a pre-carburised layer {#sec:before}",
         n.statement(
@@ -201,9 +202,9 @@ def section(paper: Context) -> list:
             """$display(sigma_L <= sigma'_L)$ $quad$ and $quad$ $display(c'_L - c_L <= K
             (sigma'_L (0) - P) + (1/E_B - 1/E_L) (s - P) ,)$""",
             """with $K$ and $E_L$ of the fully formed layer. From the time at which the first layer
-            is also fully formed, its further creep strain does not exceed that of the second. From
-            that time the further creep strain of the second is larger by at most $K (sigma'_L -
-            sigma_L)$, with the two stresses at that time.""",
+            is also fully formed, its further inelastic strain does not exceed that of the second.
+            From that time the further inelastic strain of the second is larger by at most $K
+            (sigma'_L - sigma_L)$, with the two stresses at that time.""",
             """The bulk of the second section may also continue to flow plastically in tension after
             load application, if its yield stress increases with its plastic strain. Let $epsilon_p
             (sigma)$ be the plastic strain produced in the bulk material by first loading to the
@@ -229,6 +230,7 @@ def section(paper: Context) -> list:
             "highly thereafter, so that it does not flow further.",
         ),
         text(
+            "For a layer that deforms by creep only, the inelastic strain is the creep strain.",
             "If the loading of the second section is elastic, $K (sigma'_L (0) - P) = P (1 \\/",
             "E_B - 1 \\/ E_L)$ (Appendix B), and the right-hand side becomes",
         ),

@@ -83,7 +83,7 @@ constant modulus and with the same area fraction. The inelastic rate of the latt
 layer, and its modulus does not exceed that of the fully formed layer. The inelastic rate of the fully formed layer does
 not decrease with stress, and up to the stress $s$ it does not exceed the creep rate of the adjacent bulk. The creep rate
 of the bulk depends on its stress alone, which excludes primary creep. Then the stress of the
-pre-carburised layer is at no time lower, and its excess creep strain is bounded by a fixed value that is independent of
+pre-carburised layer is at no time lower, and its excess inelastic strain is bounded by a fixed value that is independent of
 the duration of service and of the kinetics of the other layer. For elastic loading this value is
 
 ```math
