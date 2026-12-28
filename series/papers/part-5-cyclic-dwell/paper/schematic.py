@@ -30,6 +30,7 @@ def _section(ax) -> None:
     """(a) The slices in parallel, in series with a spring, and the cycled displacement."""
     ax.set_xlim(0.0, 16.0)
     ax.set_ylim(0.0, 4.3)
+    ax.set(xticks=[], yticks=[])
     ax.axis("off")
     left, right = 3.3, 7.6
     ax.add_patch(Rectangle((left - 0.18, 0.55), 0.18, 3.1, facecolor=CONTEXT, edgecolor="none"))

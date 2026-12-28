@@ -32,6 +32,7 @@ def section(paper: Context) -> list:
             schematic.setup(paper.results["loops"], KIT),
             caption=schematic.caption(paper.results["loops"]),
             label="fig:setup",
+            place="top",
         ),
         "### Elastic follow-up in the dwell",
         text(

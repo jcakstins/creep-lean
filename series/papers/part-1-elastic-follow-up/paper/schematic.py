@@ -25,7 +25,7 @@ def _spring(ax, left: float, right: float, height: float, coils: int = 6) -> Non
     ax.plot([left, *across, right], [height, *up, height], color=MUTED, linewidth=1.2)
 
 
-def follow_up(brand, height: float = 0.36):
+def follow_up(brand, height: float = 0.44):
     """A creeping region restrained by an elastic structure, and the relaxation of its stress."""
     fig, _ = tb.chart(brand=brand)
     width = fig.get_size_inches()[0]
@@ -35,7 +35,8 @@ def follow_up(brand, height: float = 0.36):
     model, sketch = panels["model"], panels["sketch"]
 
     model.set_xlim(0.0, 10.0)
-    model.set_ylim(0.0, 4.6)
+    model.set_ylim(-0.3, 4.6)
+    model.set(xticks=[], yticks=[])
     model.axis("off")
     for wall in (0.6, 9.2):
         model.add_patch(Rectangle((wall, 1.4), 0.18, 1.6, facecolor=MUTED, edgecolor="none"))
@@ -43,7 +44,7 @@ def follow_up(brand, height: float = 0.36):
     _spring(model, 4.08, 9.2, 2.2)
     model.text(2.43, 2.2, "creep", color=MUTED, ha="center", va="center")
     model.text(
-        0.6, 3.25, "assessed region:\nstress $\\sigma$, modulus $E$", color=ACCENT, va="bottom"
+        0.6, 3.15, "assessed region:\nstress $\\sigma$, modulus $E$", color=ACCENT, va="bottom"
     )
     model.text(
         6.64,
@@ -53,7 +54,7 @@ def follow_up(brand, height: float = 0.36):
         ha="center",
         va="top",
     )
-    model.text(4.99, 0.55, "fixed ends during the dwell", color=MUTED, ha="center", va="top")
+    model.text(4.99, 0.4, "fixed ends during the dwell", color=MUTED, ha="center", va="top")
     model.set_title("(a) Elastic follow-up model", loc="left")
 
     exponent = 5.0

@@ -44,6 +44,7 @@ def _bars(ax, slices: int) -> None:
     """Bars joined at their ends under a constant load: the bulk and `slices` of the layer."""
     ax.set_xlim(0.0, 10.0)
     ax.set_ylim(0.0, 4.4)
+    ax.set(xticks=[], yticks=[])
     ax.axis("off")
     left, right = 0.9, 6.2
     ax.add_patch(Rectangle((left - 0.18, 0.75), 0.18, 3.0, facecolor=CONTEXT, edgecolor="none"))

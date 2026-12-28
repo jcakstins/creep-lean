@@ -39,6 +39,7 @@ def tube(brand, height: float = 0.4):
     model.set_xlim(-1.45, 1.45)
     model.set_ylim(-1.25, 1.4)
     model.set_aspect("equal")
+    model.set(xticks=[], yticks=[])
     model.axis("off")
     rings = np.linspace(1.0, layer, len(LAYER) + 1)
     for outer, colour in zip(rings[:-1], reversed(LAYER), strict=True):

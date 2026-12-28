@@ -39,6 +39,7 @@ def _arrow(ax, start, end, style="<->", colour=MUTED) -> None:
 def _section(ax) -> None:
     ax.set_xlim(-1.3, 11.3)
     ax.set_ylim(-1.2, 8.6)
+    ax.set(xticks=[], yticks=[])
     ax.axis("off")
     ax.add_patch(Rectangle((0, 0), 10, 4.4, facecolor=BULK, edgecolor="none"))
     ax.add_patch(Rectangle((0, 4.4), 10, 1.8, facecolor=ACCENT_LIGHT, edgecolor="none"))

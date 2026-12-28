@@ -30,7 +30,9 @@ def section(paper: Context) -> list:
             "[@ainsworth2006, Eq. 16]",
         ),
         tb.equation("D^+ sigma(t) = -E/Z f(sigma(t)), quad sigma(0) = sigma_0", label="eq:relax"),
-        tb.figure(schematic.follow_up(KIT), caption=schematic.FOLLOW_UP, label="fig:model"),
+        tb.figure(
+            schematic.follow_up(KIT), caption=schematic.FOLLOW_UP, label="fig:model", place="top"
+        ),
         text(
             "The case $Z = 1$ is relaxation at fixed total strain, and in the limit of large $Z$",
             "the stress remains constant. $D^+$ is the right derivative, which admits creep laws",
