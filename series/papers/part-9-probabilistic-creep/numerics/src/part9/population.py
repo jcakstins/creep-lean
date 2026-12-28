@@ -1,0 +1,85 @@
+"""Casts drawn from a population, and the scatter of the damage that they give in a component."""
+
+from __future__ import annotations
+
+import numpy as np
+
+from .component import PointDamage
+
+
+def deviation(values: np.ndarray, axis: int | None = None) -> np.ndarray:
+    """The standard deviation of the logarithm in a population that these values make up."""
+    return np.std(np.log(values), axis=axis)
+
+
+def drawn(
+    number: int,
+    mean: np.ndarray,
+    covariance: np.ndarray,
+    fastest: float,
+    rng: np.random.Generator,
+) -> np.ndarray:
+    """The life ratio and the ductility ratio of casts whose logarithms are normal. A cast that
+    creeps more than `fastest` times as fast as the reference is drawn again, so that one analysis
+    covers all of them."""
+    found = np.empty((0, 2))
+    while len(found) < number:
+        more = np.exp(rng.multivariate_normal(mean, covariance, number))
+        found = np.concatenate([found, more[more[:, 1] / more[:, 0] <= fastest]])
+    return found[:number]
+
+
+def scatter(point: PointDamage, time: float, casts: np.ndarray) -> dict[str, float]:
+    """The deviations of the logarithm of the damage: of these casts, from the weights at the time
+    alone, which is exact for a power of time (`power_variance`), of casts that have any of their
+    lives with any of their ductilities, and the limit for any link (`damage_variance`)."""
+    life, ductility = casts.T
+    weight = float(point.weight_of_life(time))
+    mixed = weight * np.log(life) + (1 - weight) * np.log(ductility)
+    every = point.cast(time, life[:, None], ductility[None, :])
+    both = deviation(life), deviation(ductility)
+    return {
+        "weight of life": weight,
+        "deviation": float(deviation(point.cast(time, life, ductility))),
+        "from the weights": float(np.std(mixed)),
+        "without the link": float(deviation(every)),
+        "limit": float(np.hypot(*both)),
+    }
+
+
+def share_above(points: dict[str, tuple[PointDamage, float]], tested: int, casts: np.ndarray):
+    """How often an untested cast has more damage in a component than the highest scatter factor of
+    the tested casts allows (`untested_cast`). The casts are taken in groups of `tested + 1`, with
+    the untested one last. Each point has the time at which its damage is asked for. The last share
+    is that of any component."""
+    groups = casts[: len(casts) // (tested + 1) * (tested + 1)].reshape(-1, tested + 1, 2)
+    factor = np.max(1 / groups[:, :-1], axis=(1, 2))
+    life, ductility = groups[:, -1].T
+    above = {
+        name: point.cast(time, life, ductility) > factor * point.at(time) * (1 + 1e-12)
+        for name, (point, time) in points.items()
+    }
+    shares = {name: float(np.mean(each)) for name, each in above.items()}
+    shares["any of them"] = float(np.mean(np.any(list(above.values()), axis=0)))
+    shares["scatter factor itself"] = float(np.mean(np.max(1 / groups[:, -1], axis=1) > factor))
+    return {"groups": len(groups), "allowed": 1 / (tested + 1), "shares": shares}
+
+
+def failures(
+    point: PointDamage, time: float, strength: np.ndarray, life: float, rate: float
+) -> dict[str, float]:
+    """The share of casts with one strength each that fail by a time, and the share outside the two
+    limits of strength (`failure_of_strength`), for the exponents of the life and the creep rate."""
+    damage = float(point.at(time))
+    low, high = damage ** (1 / life), damage ** (-1 / (rate - life))
+    failed = point.cast(time, strength**life, strength ** (life - rate)) >= 1
+    outside = (strength <= low) | (strength >= high)
+    if np.any(failed & ~outside):
+        raise AssertionError("a cast within the limits of strength fails")
+    return {
+        "damage of the reference": damage,
+        "low": low,
+        "high": high,
+        "failed": float(np.mean(failed)),
+        "bound": float(np.mean(outside)),
+    }

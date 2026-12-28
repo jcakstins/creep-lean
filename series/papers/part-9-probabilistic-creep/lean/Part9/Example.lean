@@ -547,6 +547,34 @@ theorem bar_scatter {T : ℝ} (hT : 0 < T) : √Var[fun x : ℝ => Real.log (cas
   refine h.trans (le_of_eq ?_)
   norm_num [abs_of_pos, abs_of_neg]
 
+/-- Damage that grows as the square root of time. The logarithm of the life scatters by 1, and that
+of the ductility by 1/2 in the opposite sense. The logarithm of the damage scatters by 1/4 (G7). -/
+theorem root_scatter {T : ℝ} (hT : 0 < T) : √Var[fun x : ℝ => Real.log (castDamage
+    (fun t => 0.1 * t ^ (1 / 2 : ℝ)) T (Real.exp x) (Real.exp (-(1 / 2) * x)));
+      gaussianReal 0 1] = 1 / 4 := by
+  have h := power_variance (μ := gaussianReal 0 1) (c := 0.1) (κ := 1 / 2) (by norm_num) hT
+    (k := fun x => Real.exp x) (y := fun x => Real.exp (-(1 / 2) * x)) (fun _ => Real.exp_pos _)
+    (fun _ => Real.exp_pos _) (by simpa only [Real.log_exp] using memLp_normal)
+    (by simpa only [Real.log_exp] using memLp_normal.const_mul (-(1 / 2)))
+  simp only [Real.log_exp] at h
+  rw [covariance_const_mul_right, covariance_self (by fun_prop), variance_const_mul,
+    variance_normal] at h
+  rw [h, show (1 / 2 : ℝ) ^ 2 * 1 + (1 - 1 / 2) ^ 2 * ((-(1 / 2)) ^ 2 * 1) +
+    2 * (1 / 2) * (1 - 1 / 2) * (-(1 / 2) * 1) = (1 / 4) ^ 2 by norm_num,
+    Real.sqrt_sq (by norm_num)]
+
+/-- With the stress exponents 10 and 8 and damage that grows as the power 0.2 of time, casts whose
+strengths scatter all have the same damage (H6). -/
+theorem same_damage {T : ℝ} (hT : 0 < T) : Var[fun x : ℝ => Real.log (castDamage
+    (fun t => 0.1 * t ^ (0.2 : ℝ)) T (lifeRatio 8 (Real.exp (0.1 * x)))
+      (ductilityRatio 10 8 (Real.exp (0.1 * x)))); gaussianReal 0 1] = 0 := by
+  refine ((power_strength (μ := gaussianReal 0 1) (c := 0.1) (κ := 0.2) (n := 10) (m := 8)
+    (by norm_num) hT (by norm_num) (S := fun x => Real.exp (0.1 * x)) (fun _ => Real.exp_pos _)
+    (by simpa only [Real.log_exp] using memLp_normal.const_mul 0.1)).2 ?_).2 (by norm_num)
+  simp only [Real.log_exp]
+  rw [variance_const_mul, variance_normal]
+  norm_num
+
 /-- With the stress exponents 10 and 8 a stronger cast has less damage in the bar if `κ` is above
 0.2 (H4). -/
 theorem bar_worst {T : ℝ} (hT : 0 < T) (h : 0.2 < rateRatio barDamage ((1 : ℝ) ^ (-10 : ℝ) * T)) :

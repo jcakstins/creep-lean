@@ -1,0 +1,118 @@
+"""The tables of tests, and the comparisons by a second route or by hand."""
+
+import math
+import statistics
+
+import numpy as np
+import pytest
+
+from part9 import steel
+from part9.component import PointDamage
+from part9.population import drawn, failures, scatter, share_above
+
+
+def test_the_tables_hold_the_tests_that_the_plan_names():
+    tests = steel.bars()
+    assert (len(tests), len({bar.cast for bar in tests})) == (83, 20)
+    assert {bar.stress for bar in tests} == {207, 241}
+    assert len(steel.table("tubes")) == 10
+
+
+def test_mean_laws_by_hand():
+    # ln 207 = 5.33272. Life: 45.72878 - 7.55519 * 5.33272 = 5.43907. Rate: -55.20052 + 51.74525.
+    assert steel.mean_life(207) == pytest.approx(math.exp(5.43907), rel=1e-3)
+    assert steel.mean_rate(207) == pytest.approx(math.exp(-3.45527), rel=1e-3)
+
+
+def test_the_ratios_of_a_bar_by_hand():
+    bar = next(b for b in steel.bars() if (b.cast, b.condition) == ("086", "received"))
+    assert (bar.stress, bar.life, bar.rate) == (207, 331.8, 0.014)
+    # 331.8 h over 230.2 h, and 331.8 h * 0.014 % / h = 4.645 % over 230.2 * 0.031579 = 7.270 %
+    assert bar.life_ratio == pytest.approx(1.4413, rel=1e-3)
+    assert bar.ductility_ratio == pytest.approx(0.6390, rel=1e-3)
+    assert bar.scatter_factor == pytest.approx(1.565, rel=1e-3)
+
+
+def test_repeated_tests_from_all_pairs():
+    """The sum of squares about the mean is the sum over all pairs over their number of tests."""
+    groups = [[1.0, 2.0, 4.0], [3.0, 5.0], [7.0]]
+    squares = (1 + 4 + 9) / 3 + 4 / 2
+    found = steel.Repeats.of(groups)
+    assert (found.deviation, found.freedom) == (pytest.approx(math.sqrt(squares / 3)), 3)
+
+
+def test_one_strength_by_the_standard_library():
+    rows = [row for row in steel.table("laws") if row["cast"] != "807"]
+    life = [math.log(float(row["life"])) for row in rows]
+    rate = [math.log(float(row["rate"])) for row in rows]
+    found = steel.one_strength()
+    assert found["ratio"] == pytest.approx(statistics.stdev(life) / statistics.stdev(rate))
+    assert found["correlation"] == pytest.approx(statistics.correlation(life, rate))
+    # one strength gives the ratio of the exponents: 7.55519 / 9.70335
+    assert found["ratio of exponents"] == pytest.approx(0.77862, rel=1e-4)
+
+
+@pytest.mark.parametrize("condition", ["received", "reannealed"])
+def test_untested_casts_from_their_places(condition: str):
+    """A cast is above the factor of rank j if at most j of the other casts are as high as it."""
+    tested, next_ones = steel.first_factors(condition, 241), steel.first_factors(condition, 207)
+    places = [
+        sum(factor <= x for other, x in tested.items() if other != cast)
+        for cast, factor in next_ones.items()
+    ]
+    for j, rank in enumerate(steel.untested_cast(condition)):
+        assert rank["above"] == sum(place <= j for place in places)
+
+
+def test_the_life_of_a_tube_by_hand():
+    # von Mises stress for hoop 151 and axial 75 MPa: sqrt(151^2 - 151 * 75 + 75^2) = 130.8 MPa
+    row = next(row for row in steel.table("tubes") if row["tube"] == "BWTR-2")
+    hoop, axial = float(row["hoop"]), float(row["axial"])
+    assert float(row["mises"]) == pytest.approx(
+        math.hypot(hoop - axial / 2, axial * 0.75**0.5), 0.01
+    )
+    # ln 130 = 4.86753, so the mean life is exp(45.72878 - 36.77512) = 7736 h, over 1713 h
+    assert steel.tubes()["factors"]["BWTR-2"] == pytest.approx(4.516, rel=1e-3)
+
+
+def test_the_damage_of_a_hold_by_hand():
+    row = next(r for r in steel.holds(2000) if r["cast"] == "845" and r["hold"] == 60)
+    # 796: 305 cycles with the hold, sqrt(851 * 1105) = 969.7 without; 845: 767 and 1733.8
+    by_hand = (1 / 305 - 1 / 969.7) / (1 / 767 - 1 / 1733.8)
+    assert row["damage ratio"] == pytest.approx(by_hand, rel=1e-3)
+
+
+def root_of_time() -> PointDamage:
+    times = np.geomspace(1e-6, 1e6, 4001)
+    return PointDamage(times, 0.1 * np.sqrt(times))
+
+
+def test_scatter_of_a_power_of_time():
+    """Four casts by hand: ln k = ±1 and ln y = ±1/2 with all signs, and damage as sqrt(t), so the
+    variance is 1/4 + 1/16."""
+    casts = np.exp([[a, b / 2] for a in (1, -1) for b in (1, -1)])
+    found = scatter(root_of_time(), 1.0, casts)
+    for name in ("deviation", "from the weights", "without the link"):
+        assert found[name] == pytest.approx(math.sqrt(5 / 16), rel=1e-4), name
+    assert found["limit"] == pytest.approx(math.sqrt(5 / 4))
+
+
+def test_drawn_casts_have_the_asked_deviations_and_the_allowed_share():
+    rng, covariance = np.random.default_rng(3), np.array([[1.0, -0.2], [-0.2, 0.25]])
+    casts = drawn(200_000, np.zeros(2), covariance, math.inf, rng)
+    np.testing.assert_allclose(np.cov(np.log(casts).T), covariance, atol=0.01)
+    found = share_above({"root": (root_of_time(), 1.0)}, 19, casts)
+    # ten thousand groups: a share of 0.05 has a standard error of 0.0022
+    assert found["shares"]["scatter factor itself"] == pytest.approx(0.05, abs=0.01)
+    assert found["shares"]["root"] <= found["shares"]["any of them"] <= 0.05 + 0.01
+
+
+def test_failures_of_a_power_of_time():
+    """Damage 0.1 sqrt(t) and the exponents n = 10 and m = 8: the damage of a cast is
+    0.1 S^(10/2 - 8) = 0.1 S^-3, so it fails below S = 0.1^(1/3) = 0.4642."""
+    strength = np.array([0.46, 0.47, 1.0, 3.0])
+    found = failures(root_of_time(), 1.0, strength, 8.0, 10.0)
+    assert found["failed"] == 0.25
+    assert found["low"] == pytest.approx(0.1 ** (1 / 8), rel=1e-4)
+    assert found["high"] == pytest.approx(0.1**-0.5, rel=1e-4)
+    assert found["bound"] == 0.5

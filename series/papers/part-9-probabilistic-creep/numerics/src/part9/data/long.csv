@@ -1,0 +1,15 @@
+cast,condition,stress,rate,duration
+796,received,69,1.7e-6,107540
+807,received,69,3.6e-6,94365
+845,aged,69,4.8e-7,89115
+544,unknown,69,2e-6,
+807,unknown,69,3e-6,
+845,unknown,69,2e-7,
+796,aged,69,1.25e-6,
+414,received,117,6.9e-6,117149
+845,received,110,7.0e-7,
+845,received,97,2.7e-6,
+845,received,97,2.2e-6,
+796,received,83,3.0e-6,100417
+807,received,110,4.5e-5,80704
+414,received,117,8.5e-6,93951

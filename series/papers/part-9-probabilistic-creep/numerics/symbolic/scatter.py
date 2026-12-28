@@ -114,7 +114,38 @@ step("S^m = d at S = d^(1/m)", is_zero(sp.powdenest((d ** (1 / m)) ** m, force=T
 high = sp.powdenest((d ** (-1 / (n - m))) ** (m - n), force=True)
 step("S^(m-n) = d at S = d^(-1/(n-m))", is_zero(sp.simplify(sp.log(high) / sp.log(d)) - 1))
 
-# 11. The example of two bars: the damage rate (1 + exp(-2t/3)) / 20 of the first bar.
+# 11. Damage that grows as the power K of time: the scatter.
+c0 = sp.Symbol("c0", positive=True)
+log_power = sp.expand_log(sp.log(c0 * (sp.exp(c - a) * T) ** K / sp.exp(c)), force=True)
+step(
+    "ln(damage) = ln(c0 T^kappa) - kappa ln k - (1 - kappa) ln y",
+    is_zero(log_power - (sp.log(c0) + K * sp.log(T) - K * a - (1 - K) * c)),
+)
+Z1, Z2, Z3 = sp.symbols("Z1 Z2 Z3", real=True)
+
+
+def covariance(first: tuple, second: tuple) -> sp.Expr:
+    means = [sum(p * X for p, X in zip(shares, each, strict=True)) for each in (first, second)]
+    return sum(
+        p * (X - means[0]) * (Z - means[1]) for p, X, Z in zip(shares, first, second, strict=True)
+    )
+
+
+others = (Z1, Z2, Z3)
+mixed = tuple(-K * X - (1 - K) * Z for X, Z in zip(values, others, strict=True))
+step(
+    "variance = kappa^2 V1 + (1 - kappa)^2 V2 + 2 kappa (1 - kappa) C",
+    is_zero(
+        covariance(mixed, mixed)
+        - K**2 * covariance(values, values)
+        - (1 - K) ** 2 * covariance(others, others)
+        - 2 * K * (1 - K) * covariance(values, others)
+    ),
+)
+step("with one strength: slope n (1 - kappa) - m", is_zero(total - (n * (1 - K) - m)))
+step("it is zero at kappa = 1 - m/n", is_zero(sp.solve(n * (1 - K) - m, K)[0] - (1 - m / n)))
+
+# 12. The example of two bars: the damage rate (1 + exp(-2t/3)) / 20 of the first bar.
 bar = (1 + sp.exp(-2 * t / 3)) / 20
 damage = sp.integrate(bar, (t, 0, T))
 step("damage of the bar", is_zero(damage - (T / 20 + 3 * (1 - sp.exp(-2 * T / 3)) / 40)))

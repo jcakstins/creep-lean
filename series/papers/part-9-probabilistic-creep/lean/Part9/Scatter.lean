@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Probability.Moments.Covariance
 public import Mathlib.Probability.Moments.Variance
 public import Part9.Casts
 public import Part9.Factor
@@ -353,5 +354,37 @@ theorem untested_cast [IsProbabilityMeasure μ] {m : ℕ} {k y : Fin (m + 1) →
   obtain ⟨c, hc⟩ := hω
   have h1 := hc.trans_le (castDamage_le_scatterFactor (hD c) (hT c) (hk _ ω) (hy _ ω))
   exact lt_of_mul_lt_mul_right h1 ((hD c).nonneg (hT c))
+
+/-! ## Damage that follows a power of time -/
+
+theorem log_castDamage_power {c κ T k y : ℝ} (hc : 0 < c) (hT : 0 < T) (hk : 0 < k) (hy : 0 < y) :
+    Real.log (castDamage (fun t => c * t ^ κ) T k y) =
+      (Real.log c + κ * Real.log T) + (-κ * Real.log k + -(1 - κ) * Real.log y) := by
+  have h1 : 0 < y / k * T := by positivity
+  rw [castDamage, Real.log_div (mul_pos hc (Real.rpow_pos_of_pos h1 _)).ne' hy.ne',
+    Real.log_mul hc.ne' (Real.rpow_pos_of_pos h1 _).ne', Real.log_rpow h1,
+    Real.log_mul (div_pos hy hk).ne' hT.ne', Real.log_div hy.ne' hk.ne']
+  ring
+
+/-- **G7 (the scatter of the damage).** If the damage at the point grows as the power `κ` of time in
+the reference metal, the variance of the logarithm of the damage follows exactly from the variances
+of the logarithms of the two ratios and their covariance. The life ratio counts with `κ` and the
+ductility ratio with `1 - κ`. This holds for any joint distribution of the two with finite
+variances of the logarithms, and for any power. -/
+theorem power_variance [IsProbabilityMeasure μ] {c κ T : ℝ} (hc : 0 < c) (hT : 0 < T)
+    {k y : Ω → ℝ} (hk : ∀ ω, 0 < k ω) (hy : ∀ ω, 0 < y ω)
+    (hk2 : MemLp (fun ω => Real.log (k ω)) 2 μ) (hy2 : MemLp (fun ω => Real.log (y ω)) 2 μ) :
+    Var[fun ω => Real.log (castDamage (fun t => c * t ^ κ) T (k ω) (y ω)); μ] =
+      κ ^ 2 * Var[fun ω => Real.log (k ω); μ] + (1 - κ) ^ 2 * Var[fun ω => Real.log (y ω); μ] +
+        2 * κ * (1 - κ) * cov[fun ω => Real.log (k ω), fun ω => Real.log (y ω); μ] := by
+  have h1 := hk2.const_mul (-κ)
+  have h2 := hy2.const_mul (-(1 - κ))
+  simp_rw [fun ω => log_castDamage_power (κ := κ) hc hT (hk ω) (hy ω)]
+  have h3 : AEStronglyMeasurable
+      (fun ω => -κ * Real.log (k ω) + -(1 - κ) * Real.log (y ω)) μ :=
+    (h1.add h2).aestronglyMeasurable
+  rw [variance_const_add h3, variance_fun_add h1 h2,
+    variance_const_mul, variance_const_mul, covariance_const_mul_left, covariance_const_mul_right]
+  ring
 
 end Part9

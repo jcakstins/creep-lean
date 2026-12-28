@@ -1,0 +1,113 @@
+"""The component model against closed forms and against analyses of single casts."""
+
+import numpy as np
+import pytest
+
+from part7.calculix import Law, Model, read_blocks
+from part7.materials import Band
+from part7.one_run import on_section
+from part7.solid import DEVIATOR, plate_with_hole
+from part7.structure import bars, tube
+from part9 import cases, steel
+from part9.component import PointDamage, damage_history, equivalent_stress, metal
+
+N, M = 9.0, 7.0
+LIFE = 2.0
+"""The life in a test at the stress 1."""
+
+
+def life(stress):
+    return LIFE * stress**-M
+
+
+def test_held_bar():
+    """A bar that a stiff partner holds at a fixed length: `1 / s**(n - 1)` grows evenly, and the
+    damage has a closed form."""
+    times = np.concatenate([[0], np.geomspace(1e-6, 1e2, 800)])
+    stiff = bars(np.array([1e-9, 1.0]))
+    one = on_section(
+        stiff,
+        np.zeros((len(times), 1)),
+        metal(N, 1, 1),
+        times,
+        mismatch=np.tile([-1.0, 0.0], (len(times), 1)),
+    )
+    stress = equivalent_stress(one)[:, 0]
+    exact = (1 + (N - 1) * times) ** (-1 / (N - 1))
+    assert stress == pytest.approx(exact, rel=1e-6)
+    damage = damage_history(times, stress, life)
+    rest = (N - 1 - M) / (N - 1)
+    closed = ((1 + (N - 1) * times[1:]) ** rest - 1) / (LIFE * (N - 1) * rest)
+    assert damage == pytest.approx(closed, rel=1e-4)
+
+
+def test_scaling_of_one_analysis():
+    """Ten casts, each with an analysis of its own, against the scaling (`damage_of_cast`)."""
+    radius = np.linspace(1.05, 1.95, 10)
+    times = np.concatenate([[0], np.geomspace(1e-6, 1, 600)])
+    load = np.tile([0.4], (len(times), 1))
+    one = on_section(tube(radius, np.full(10, 0.1)), load, metal(N, 1, 1), times)
+    stress = equivalent_stress(one)
+    rng = np.random.default_rng(3)
+    for k, y in np.exp(rng.normal(0, 0.8, (10, 2))):
+        own = equivalent_stress(one, speed=y / k)
+        for point in (0, 9):
+            reference = PointDamage(times[1:], damage_history(times, stress[:, point], life))
+            damage = damage_history(times, own[:, point], life) / k
+            time = 0.02
+            assert reference.cast(time, k, y) == pytest.approx(
+                PointDamage(times[1:], damage).at(time), rel=1e-3
+            )
+
+
+def test_weights_of_a_power_of_time():
+    times = np.geomspace(1, 100, 50)
+    point = PointDamage(times, 0.1 * times**0.3)
+    assert point.mean_rate_falls
+    assert point.weight_of_life(np.array([0.5, 7.0])) == pytest.approx([1, 0.3])
+    assert point.cast(5.0, 2.0, 1.5) == pytest.approx(0.1 * (0.75 * 5) ** 0.3 / 1.5)
+    assert not PointDamage(times, times**1.2).mean_rate_falls
+
+
+def test_a_time_after_the_analysis_is_refused():
+    point = PointDamage(np.array([1.0, 2.0]), np.array([0.1, 0.2]))
+    with pytest.raises(ValueError, match="ends at 2"):
+        point.at(2.1)
+
+
+def deck(solid, load) -> str:
+    """The input file of CalculiX for this mesh, held on its planes of symmetry."""
+    held = np.setdiff1d(np.arange(solid.nodes.size), solid.free)
+    lines = ["*NODE, NSET=ALL"]
+    lines += [f"{i + 1}, " + ", ".join(f"{x:.12g}" for x in at) for i, at in enumerate(solid.nodes)]
+    lines.append("*ELEMENT, TYPE=C3D4, ELSET=ALL")
+    lines += [f"{i + 1}, " + ", ".join(map(str, cell + 1)) for i, cell in enumerate(solid.cells)]
+    lines += ["*BOUNDARY", *(f"{i // 3 + 1}, {i % 3 + 1}" for i in held)]
+    lines += ["*MATERIAL, NAME=STEEL", "*ELASTIC", f"{cases.MODULUS}, 0.3"]
+    lines += ["*SOLID SECTION, ELSET=ALL, MATERIAL=STEEL", "*STEP", "*STATIC", "*CLOAD"]
+    pairs = zip(solid.free, load, strict=True)
+    lines += [f"{i // 3 + 1}, {i % 3 + 1}, {force:.12g}" for i, force in pairs if force]
+    return "\n".join([*lines, "*END STEP"])
+
+
+def test_damage_at_a_hole_in_calculix():
+    """The plate of the study on a coarse mesh, in a cast that creeps three times as fast. CalculiX
+    makes the analysis of the cast, and the model reads it from that of the reference metal."""
+    end, k, y = 300.0, 0.5, 1.5
+    solid, unit = plate_with_hole(3, 2)
+    model = Model(tuple(read_blocks(deck(solid, 90 * unit))))
+    grid = np.concatenate([[0], np.geomspace(0.01, end, 60)])
+    law = Law(Band(steel.RATE_EXPONENT, 1.0), steel.mean_rate(100.0) / 100, 100.0)
+    elastic = solid.stress(solid.displacements(90 * unit))
+    case = cases.plate(400, y / k * end, 3, 2)
+
+    def in_calculix(parts: int) -> float:
+        creep = model.creep_run(law, np.full(len(solid.cells), y / k), grid, parts).creep
+        stress = np.array([elastic + cases.MODULUS * solid.relax(strain) for strain in creep])
+        size = np.sqrt(1.5) * np.linalg.norm(stress[:, case.point] @ DEVIATOR, axis=-1)
+        return damage_history(grid, size, steel.mean_life)[-1] / k
+
+    # the error of backward Euler halves with the step, so this removes it
+    assert case.damage().cast(end, k, y) == pytest.approx(
+        2 * in_calculix(4) - in_calculix(2), rel=1e-3
+    )

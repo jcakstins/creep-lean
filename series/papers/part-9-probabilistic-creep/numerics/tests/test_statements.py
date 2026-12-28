@@ -511,6 +511,21 @@ def test_untested(seed):
         assert Fraction(misses, math.factorial(m + 1)) <= Fraction(j + 1, m + 1)
 
 
+@pytest.mark.parametrize("seed", range(200))
+def test_power(seed):
+    """Any power, also negative ones, and any link."""
+    rng = generator(25, seed)
+    kinds = int(rng.integers(1, 7))
+    share, (log_k, log_y) = rng.dirichlet(np.ones(kinds)), rng.normal(0, 1, (2, kinds))
+    power, constant, time = rng.uniform(-3, 3), *np.exp(rng.normal(0, 1, 2))
+    k, y = np.exp(log_k), np.exp(log_y)
+    damage = constant * (y / k * time) ** power / y
+    link = share @ ((log_k - share @ log_k) * (log_y - share @ log_y))
+    formula = power**2 * spread(share, log_k) + (1 - power) ** 2 * spread(share, log_y)
+    formula += 2 * power * (1 - power) * link
+    assert spread(share, np.log(damage)) == pytest.approx(formula, rel=1e-9, abs=1e-12)
+
+
 # --------------------------------------------------------------------------- one strength
 
 
@@ -592,3 +607,17 @@ def test_failure(seed):
     strength = np.concatenate([strength, high * np.exp(rng.normal(0, 0.01, 20))])
     failed = damage.cast(time, strength**m, strength ** (m - n)) >= 1 + 1e-9
     assert np.all((strength <= low)[failed] | (strength >= high)[failed])
+
+
+@pytest.mark.parametrize("seed", range(200))
+def test_cancel(seed):
+    """The exponents may have any sign. In every other case the power is the one that cancels."""
+    rng = generator(26, seed)
+    kinds, (n, m) = int(rng.integers(2, 7)), rng.uniform(-12, 12, 2)
+    share, strength = rng.dirichlet(np.ones(kinds)), np.exp(rng.normal(0, 0.3, kinds))
+    power = 1 - m / n if seed % 2 else rng.uniform(-3, 3)
+    k, y = strength**m, strength ** (m - n)
+    damage = 0.1 * (y / k * 5.0) ** power / y
+    one, size = (math.sqrt(spread(share, np.log(x))) for x in (strength, damage))
+    assert size == pytest.approx(abs(n * (1 - power) - m) * one, abs=1e-9)
+    assert (size < 1e-9) == bool(seed % 2)

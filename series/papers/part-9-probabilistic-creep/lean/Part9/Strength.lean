@@ -203,4 +203,37 @@ theorem failure_of_strength {D : ℝ → ℝ} (h : Slowing D) {T : ℝ} (hT : 0 
         show (m - n) * -(1 / (n - m)) = 1 by field_simp; ring, Real.rpow_one] at h4
   exact ⟨key, measureReal_mono key⟩
 
+/-- **H6 (scatter that cancels).** Each cast has one strength `S`, and the damage at the point grows
+as the power `κ` of time in the reference metal. The standard deviation of the logarithm of the
+damage is `|n (1 - κ) - m|` times that of the logarithm of the strength. If the strength scatters at
+all, the damage is the same in all casts exactly if `κ = 1 - m / n`. -/
+theorem power_strength [IsProbabilityMeasure μ] {c κ T n m : ℝ} (hc : 0 < c) (hT : 0 < T)
+    (hn : n ≠ 0) {S : Ω → ℝ} (hS : ∀ ω, 0 < S ω) (hS2 : MemLp (fun ω => Real.log (S ω)) 2 μ) :
+    √Var[fun ω => Real.log (castDamage (fun t => c * t ^ κ) T
+        (lifeRatio m (S ω)) (ductilityRatio n m (S ω))); μ] =
+      |n * (1 - κ) - m| * √Var[fun ω => Real.log (S ω); μ] ∧
+    (0 < Var[fun ω => Real.log (S ω); μ] →
+      (Var[fun ω => Real.log (castDamage (fun t => c * t ^ κ) T
+        (lifeRatio m (S ω)) (ductilityRatio n m (S ω))); μ] = 0 ↔ κ = 1 - m / n)) := by
+  have h1 : ∀ ω, Real.log (castDamage (fun t => c * t ^ κ) T (lifeRatio m (S ω))
+      (ductilityRatio n m (S ω))) =
+        (Real.log c + κ * Real.log T) + (n * (1 - κ) - m) * Real.log (S ω) := fun ω => by
+    have h2 : 0 < lifeRatio m (S ω) := Real.rpow_pos_of_pos (hS ω) _
+    have h3 : 0 < ductilityRatio n m (S ω) := Real.rpow_pos_of_pos (hS ω) _
+    rw [log_castDamage_power hc hT h2 h3, lifeRatio, ductilityRatio, Real.log_rpow (hS ω),
+      Real.log_rpow (hS ω)]
+    ring
+  simp_rw [h1]
+  rw [variance_const_add (hS2.const_mul _).aestronglyMeasurable, variance_const_mul,
+    Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq_eq_abs]
+  refine ⟨rfl, fun h => ?_⟩
+  rw [mul_eq_zero, or_iff_left h.ne', pow_eq_zero_iff two_ne_zero]
+  constructor
+  · intro h2
+    field_simp
+    linarith
+  · rintro rfl
+    field_simp
+    ring
+
 end Part9
