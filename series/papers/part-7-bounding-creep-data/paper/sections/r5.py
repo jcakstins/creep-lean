@@ -76,6 +76,7 @@ def section(paper: Context) -> list:
                 "symbol marks the only measured value for the layer."
             ),
             label="fig:wall",
+            place="top",
         ),
         tables.wall_data(),
         text(
