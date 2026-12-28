@@ -24,7 +24,8 @@ def section(paper: Context) -> list:
             "The theorems apply to a finite element model with its given discretisation. In this",
             "section the bounds are computed, their sharpness is assessed and the discretisation",
             "error is quantified. The creep law in the middle of each band is Norton's law,",
-            "$dot(macron(epsilon)) = A macron(sigma)^n$, and the band extends from $1 \\/ F$ to",
+            "$dot(macron(epsilon)) = A macron(sigma)^n$ with the von Mises stress $macron(sigma)$,",
+            "a factor $A$ and the exponent $n$, and the band extends from $1 \\/ F$ to",
             "$F$ times this rate. The solution for the middle of the band is referred to as the",
             "*reference solution*. The *most adverse material found* is a material in the band",
             "obtained by step 2 of @sec:recipe. The maximum over the band is therefore not less",
@@ -140,8 +141,10 @@ def section(paper: Context) -> list:
         tb.figure(
             figures.bounds(f),
             caption=(
-                "Strains in the pipe of @fig:branch after 5 000 hours at 30 MPa, for data within a "
-                "factor $F$ of 1.2 and 2. For the finite element model the value for every "
+                "Strains in the pipe of @fig:branch after 5 000 hours at 30 MPa, divided by the "
+                "strain of the reference solution, for data within a factor $F$ of 1.2 and 2. The "
+                "strains in percent are given in @tbl:pipe. For the finite element model the "
+                "value for every "
                 "material in the band is proved to lie to the left of the bound. Three "
                 "distributions of the upper and the lower creep rate over the elements were "
                 "computed with CalculiX."

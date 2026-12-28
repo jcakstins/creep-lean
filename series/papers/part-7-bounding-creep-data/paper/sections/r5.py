@@ -8,7 +8,7 @@ from paperkit import Context, bullets, sig, steps, text
 import figures
 import schematic
 import tables
-from facts import facts, percent, span
+from facts import facts, hours, percent, redistribution_time, span, thousands
 
 
 def section(paper: Context) -> list:
@@ -94,7 +94,7 @@ def section(paper: Context) -> list:
             "constant, and no part of it is initially in compression. By",
             f"{n.name('two-runs-damage')} the upper-bound creep rates therefore give the largest",
             "damage, and no search is required. The damage of the layer is",
-            f"{sig(straight['all fast'], 3)} after 30 000 hours at 200 MPa.",
+            f"{sig(straight['all fast'], 3)} after {thousands(30_000)} hours at 200 MPa.",
         ),
         text(
             "*Wall that is free to bend.* This wall has two displacements, and the fast solution",
@@ -115,7 +115,10 @@ def section(paper: Context) -> list:
             figures.damage(paper.results),
             caption=(
                 "Creep damage against time in the wall of @fig:wall (b), 3 mm thick with a layer "
-                "of 0.25 mm, free to bend under $sigma_N = 200$ MPa. The bound is proved for every "
+                "of 0.25 mm, free to bend under $sigma_N = 200$ MPa. The time $t$ is divided by "
+                "the redistribution time of @eq:redistribution for the reference creep law of "
+                f'the bulk at $sigma_N$, $t_"red" =$ {hours(redistribution_time(200.0))} hours. '
+                "The curves end at 50 000 hours. The bound is proved for every "
                 "material in the band. The most adverse material found lies in the band, so that "
                 "the largest damage lies between the two lines. (a) Mean over the layer. (b) Mean "
                 "over the outermost 0.5 mm of the bulk at the opposite face. The scales differ."

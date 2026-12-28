@@ -37,14 +37,16 @@ from facts import (
     STRAIGHT,
     Facts,
     facts,
+    redistribution_time,
     share_that_matters,
     straight_rate,
 )
 from part7.calculix import Model
-from part7.carburised import LAYER_SLOWER, amplification
+from part7.carburised import BULK_MODULUS, LAYER_SLOWER, amplification
 from pipe import CORNER, faces, on_faces
 from schematic import LAYER
 
+RELATIVE_TIME = r"$t / t_{\mathrm{red}}$"
 RING = {"markeredgecolor": "white", "markeredgewidth": 0.7}
 
 
@@ -162,22 +164,23 @@ def bounds(f: Facts) -> Figure:
     names = ("(a) Hoop strain, corner", "(b) Creep strain, corner", "(c) Hoop strain, remote")
     fig, panels = figure(0.37, (1.0, 1.0, 1.0))
     for panel, quantity, title in zip(panels, QUANTITIES, names, strict=True):
-        most = max(f.row(factor, quantity)["bound"] for factor in (1.2, 2.0))
+        found = [f.row(factor, quantity) for factor in (1.2, 2.0)]
+        most = max(row["bound"] / row["middle run"] for row in found)
         for level, factor in ((1.0, 1.2), (0.0, 2.0)):
             row = f.row(factor, quantity)
-            bad, bound = row["worst material found"], row["bound"]
+            unit = row["middle run"]
+            bad, bound = row["worst material found"] / unit, row["bound"] / unit
             panel.fill_betweenx([level - 0.26, level + 0.26], bad, bound, color=CUT, linewidth=0)
             panel.plot([bound] * 2, [level - 0.3, level + 0.3], color=INK, linewidth=2)
-            others = row["runs of CalculiX"].values()
+            others = [value / unit for value in row["runs of CalculiX"].values()]
             panel.plot(others, [level - 0.13] * len(others), "x", color=GREY, markersize=4.5)
-            panel.plot(row["middle run"], level + 0.1, "o", color=BLUE, markersize=5.5, **RING)
-            panel.plot(row["fast run"], level + 0.1, "s", color=BLUE, markersize=5.5, **RING)
+            panel.plot(1, level + 0.1, "o", color=BLUE, markersize=5.5, **RING)
+            panel.plot(row["fast run"] / unit, level + 0.1, "s", color=BLUE, markersize=5.5, **RING)
             panel.plot(bad, level + 0.1, "D", color=AMBER, markersize=5.5, **RING)
-        graph_axes(panel, title, "strain, %")
+        graph_axes(panel, title, "strain / reference solution")
         panel.set_yticks([1, 0], ["$F=1.2$", "$F=2$"] if panel is panels[0] else ["", ""])
         panel.set_ylim(-0.6, 1.6)
-        least = f.row(2.0, quantity)["middle run"]
-        panel.set_xlim(least - 0.12 * (most - least), most + 0.06 * (most - least))
+        panel.set_xlim(1 - 0.12 * (most - 1), most + 0.06 * (most - 1))
     handles = [
         Line2D([], [], marker="o", ls="", color=BLUE, label="reference"),
         Line2D([], [], marker="s", ls="", color=BLUE, label="fast solution"),
@@ -277,24 +280,31 @@ def one_dwell(f: Facts) -> Figure:
     colors = {"dead load": AMBER, "Z = 3": GREEN, "Z = 1": BLUE}
     words = {"dead load": "dead load", "Z = 3": "$Z = 3$", "Z = 1": "$Z = 1$"}
     apart = {"dead load": 0, "Z = 3": 0.12, "Z = 1": -0.08}
-    hours, stress = np.array(found["hours"]) / 1000, found["stress at the start"]
+    unit, elastic = redistribution_time(200.0), 200.0 / BULK_MODULUS
+    time, last = np.array(found["hours"]) / unit, found["hours"][-1]
+    dwell = [last / redistribution_time(stress) for stress in found["stress at the start"]]
     for name, color in colors.items():
-        slow, middle, fast = found["creep strain at 200 MPa, %"][name]
-        strain.fill_between(hours, slow, fast, color=color, alpha=0.18, linewidth=0)
-        strain.plot(hours, middle, color=color, linewidth=1.6)
-        write(strain, 10.2, middle[-1], words[name], ha="left")
+        crept = np.array(found["creep strain at 200 MPa, %"][name]) / (100 * elastic)
+        slow, middle, fast = crept
+        strain.fill_between(time, slow, fast, color=color, alpha=0.18, linewidth=0)
+        strain.plot(time, middle, color=color, linewidth=1.6)
+        write(strain, 1.02 * time[-1], middle[-1], words[name], ha="left")
         ratio = found["fast over slow"][name]
-        spread.plot(stress, ratio, color=color, linewidth=1.6)
-        write(spread, 306, ratio[-1] + apart[name], words[name], ha="left")
-    graph_axes(strain, "(b) Creep strain, %", "dwell time, 1000 h")
-    strain.set_xlim(0, 12.8)
+        spread.plot(dwell, ratio, color=color, linewidth=1.6)
+        write(spread, 1.15 * dwell[-1], ratio[-1] + apart[name], words[name], ha="left")
+    graph_axes(strain, r"(b) Creep strain, $c E / \sigma_0$", RELATIVE_TIME)
+    strain.set_xlim(0, 1.28 * time[-1])
     strain.set_ylim(0, None)
-    _plain_ticks(strain.xaxis, (0, 5, 10))
-    graph_axes(spread, "(c) Ratio of creep strains", "initial stress, MPa")
-    spread.set_xlim(100, 362)
+    graph_axes(spread, "(c) Ratio of creep strains", r"dwell time over $t_{\mathrm{red}}$")
+    spread.set_xscale("log")
+    spread.set_xlim(1e-3, 400)
     spread.set_ylim(1, 4.3)
-    _plain_ticks(spread.xaxis, (100, 200, 300))
+    _plain_ticks(spread.xaxis, (0.001, 0.01, 0.1, 1, 10))
     return fig
+
+
+TENSION = 100.0
+"""The mean stress in MPa of the wall that is heated from one side."""
 
 
 def heated_wall(f: Facts) -> Figure:
@@ -315,14 +325,14 @@ def heated_wall(f: Facts) -> Figure:
         for key, style, _ in curves:
             for dwells in (1, 25):
                 rows = [row for part, row in f.heated_rows(dwells) if part == where]
-                at = [row["thermal stress"] for row in rows]
+                at = [row["thermal stress"] / TENSION for row in rows]
                 look = style if dwells == 1 else {"color": style["color"], "ls": "", "marker": "o"}
                 panel.plot(at, [row[key] for row in rows], **look, **(RING if dwells > 1 else {}))
-        graph_axes(panel, title, "thermal stress at the layer face, MPa")
+        graph_axes(panel, title, r"thermal stress at the layer face, $\sigma_T / \sigma_N$")
         panel.set_yscale("log")
         panel.yaxis.set_minor_locator(NullLocator())
         panel.set_ylim(1e-5, 2)
-        _plain_ticks(panel.xaxis, (-100, -50, 0, 50, 100))
+        _plain_ticks(panel.xaxis, (-1, -0.5, 0, 0.5, 1))
     panels[0].set_ylabel("mean creep damage", fontsize=SMALL + 0.5)
     lines = [Line2D([], [], **style, label=label) for _, style, label in curves]
     lines.append(Line2D([], [], color=GREY, ls="", marker="o", label="25 dwells", **RING))
@@ -351,18 +361,18 @@ def damage(results: dict) -> Figure:
         panels, ("the layer", "the far face"), ("(a) Layer", "(b) Opposite face"), strict=True
     ):
         chosen = sorted((r for r in rows if r["damage of"] == where), key=lambda r: r["hours"])
-        hours = np.array([0.0] + [r["hours"] / 1000 for r in chosen])
+        time = np.array([0.0] + [r["hours"] / redistribution_time(200.0) for r in chosen])
         values = {key: np.array([0.0] + [r[key] for r in chosen]) for key, *_ in curves}
         panel.fill_between(
-            hours, values["worst material found"], values["bound"], color=CUT, linewidth=0
+            time, values["worst material found"], values["bound"], color=CUT, linewidth=0
         )
         for key, style, _name in curves:
-            panel.plot(hours, values[key], **style)
-        graph_axes(panel, title, "time, 1000 h")
-        panel.set_xlim(0, 51)
+            panel.plot(time, values[key], **style)
+        graph_axes(panel, title, RELATIVE_TIME)
+        panel.set_xlim(0, 1.02 * time[-1])
         panel.set_ylim(0, None)
     panels[0].axhline(1, color=GREY, linewidth=THIN)
-    write(panels[0], 1.0, 1.03, r"$\omega=1$, crack initiation", ha="left", va="bottom")
+    write(panels[0], 0.07, 1.03, r"$\omega=1$, crack initiation", ha="left", va="bottom")
     panels[0].set_ylabel(r"mean creep damage $\omega$", fontsize=SMALL + 0.5)
     _legend(fig, [Line2D([], [], **style, label=name) for _key, style, name in curves])
     return fig

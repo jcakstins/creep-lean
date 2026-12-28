@@ -25,6 +25,129 @@ def _table(rows: list[dict], caption: str, label: str):
     return tb.table(rows, caption=caption, label=label, markdown=True)
 
 
+def symbols(n):
+    rows = [
+        (
+            '$sigma$, $epsilon$, $op("dev") sigma$',
+            "Stress, strain and deviator of the stress; product and magnitude of tensors in "
+            "@eq:work",
+        ),
+        (
+            "$macron(sigma)$, $dot(macron(epsilon))$, $dot(epsilon)_c$",
+            "Von Mises equivalent stress, equivalent creep rate, @eq:omega, and creep rate of a "
+            "bar",
+        ),
+        ("$u$, $v$", "Displacement, and any displacement that the supports permit"),
+        (
+            "$i$, $phi_i$, $Y_i$",
+            "Integration point, its weight and its strain matrix, @sec:model",
+        ),
+        (
+            '$t$, $T$, $t_"red"$',
+            "Time, end of the time considered, redistribution time, @eq:redistribution",
+        ),
+        ("$Q$, $P$", "Load, and displacement or mean strain to be bounded, also as a unit load"),
+        (
+            "$k$",
+            "Factor of the load $P$ in a trial solution, or of the damage term in its gap, "
+            "@sec:one; in @sec:fibres a ratio of creep rates",
+        ),
+        ("$S_i$, $E$, $nu$", "Compliance, elastic modulus and Poisson's ratio"),
+        (
+            '$c$, $c^"slow"$, $c^"fast"$',
+            "Creep strain in the material, in the slow and in the fast solution, @sec:two",
+        ),
+        (
+            "$m_i$, $p$",
+            "Prescribed strain, plastic strain, @sec:yield; in @fig:gap $p$ is the magnitude of a "
+            "deviator, and for tubes and pipes the pressure",
+        ),
+        (
+            "$M$, $g$, $h$",
+            "Band, a set of pairs $(x, y)$ of stress and creep rate, @eq:band, its lower and its "
+            "upper curve; in @eq:harm-gap $g$ is the rate of a damage measure, and in @fig:mesh "
+            "$h$ is the element size",
+        ),
+        (
+            "$A$, $n$, $F$",
+            "Factor and exponent of Norton's law, and scatter factor, @sec:fe; in @sec:weak $n$ is "
+            "a normal, and in @fig:dwell $F$ is a load",
+        ),
+        (
+            "$R_(i j)$, $b_i$",
+            f"Redistribution matrix, {n.name('mesh')}, and strain for a unit of the single "
+            "displacement, @eq:one-parameter",
+        ),
+        (
+            "$omega$, $epsilon_f$, $epsilon_f^min$",
+            "Creep damage, @eq:omega, creep ductility and its lower limit",
+        ),
+        (
+            "$w$, $D_w$",
+            "Weight of a point in a mean, weighted damage, @eq:weak-damage; in @sec:two $w$ is the "
+            "single displacement",
+        ),
+        (
+            "$hat(sigma)$, $hat(c)$, $hat(r)$, $hat(u)$, $hat(rho)$",
+            "Stress, creep strain, creep rate and displacement of the trial solution, and residual "
+            "stress of its initial creep strain, @sec:one",
+        ),
+        (
+            "$Phi$, $zeta$",
+            "Gap, @eq:gap, @eq:harm-gap, and term for the plastic flow of the trial solution, "
+            "@eq:plastic-cost",
+        ),
+        (
+            "$sigma_P$, $u_P$, $f$",
+            "Elastic stress and displacement under the load $P$, and $P(u_P)$; in @sec:weak $f$ is "
+            "the body force",
+        ),
+        (
+            "$cal(W)$, $cal(H)_0$, $cal(U)_0$",
+            "Elastic energy of a stress, @sec:one, energy stored by hardening and energy of the "
+            f"initial state, {n.name('yield')} to {n.name('locked-in')}",
+        ),
+        (
+            "$a_i$, $b_i$, $H_i$",
+            "Stress and creep strain of the adjoint solution, and slope of the creep rate with "
+            "stress, @eq:backward",
+        ),
+        (
+            "$Omega$, $Gamma_u$, $Gamma_t$, $macron(t)$",
+            "Body, fixed and loaded part of its surface, and traction, @eq:strong",
+        ),
+        (
+            "$eta$, $H$, $R$",
+            "Effective stress, hardening modulus and size of the yield surface, @eq:plastic; in "
+            "@sec:bars $R$ is a ratio of creep rates",
+        ),
+        (
+            "$sigma_0$, $sigma_N$, $sigma_T$, $Z$",
+            "Initial stress, mean applied stress, thermal stress, @sec:heated, and elastic "
+            "follow-up factor, @eq:relaxation",
+        ),
+        (
+            "$sigma_theta$, $sigma_r$, $sigma_z$",
+            "Hoop, radial and axial stress of a tube, @fig:tube",
+        ),
+        (
+            "$a$, $b$, $r$",
+            "Inner and outer radius of a tube, and any radius, @sec:tubes; in @sec:relaxation $a$ "
+            "is the delayed elastic strain",
+        ),
+        (
+            "$phi$, $s$, $m$",
+            "Area fraction of a layer, ratio of the creep rate of the bulk to that of the layer, "
+            "and $s^(1\\/n)$, @sec:share",
+        ),
+    ]
+    return _table(
+        [{"Symbol": symbol, "Meaning": meaning} for symbol, meaning in rows],
+        "Nomenclature.",
+        "tbl:symbols",
+    )
+
+
 def methods():
     rows = [
         (

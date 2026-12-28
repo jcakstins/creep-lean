@@ -17,6 +17,7 @@ from paperkit import Context, sig
 from part7.calculix import Model
 from part7.carburised import (
     BULK_DUCTILITY,
+    BULK_MODULUS,
     EXPONENT,
     LAYER,
     LAYER_DUCTILITY,
@@ -24,6 +25,7 @@ from part7.carburised import (
     OPEN,
     Wall,
     amplification,
+    homogeneous_rate,
 )
 from part7.tube_tests import N155_THICK
 from pipe import CORNER, REACH
@@ -93,6 +95,16 @@ class Limit:
     limit: float
     factors: list[float]
     short: float
+
+
+def redistribution_time(stress: float) -> float:
+    """The hours in which the bulk creeps by its elastic strain at this stress."""
+    return stress / (BULK_MODULUS * homogeneous_rate(stress))
+
+
+def hours(value: float) -> str:
+    """A time in hours to two digits, with a space at each thousand that no line may break at."""
+    return f"{float(sig(value, 2)):,.0f}".replace(",", "\N{NO-BREAK SPACE}")
 
 
 @dataclass(frozen=True)

@@ -7,7 +7,7 @@ from paperkit import Context, bullets, closing, proof, sig, text
 
 import figures
 import tables
-from facts import facts, percent, span
+from facts import facts, hours, percent, redistribution_time, span
 from part7.carburised import BULK_YIELD
 
 
@@ -142,9 +142,10 @@ def section(paper: Context) -> list:
             "A *single* solution over a sufficiently long time therefore gives the result for",
             "every creep rate that differs by the same factor at all points. The slope of its",
             "damage curve gives the sensitivity, if the ductility does not depend on the creep",
-            "rate: for a creep rate that is higher by one per cent, the damage at the time $T$",
-            "increases by $T dot(D)(T) \\/ D(T)$ per cent. For a bar under a constant stress this",
-            "factor is 1. For a bar that relaxes at a fixed length it is lower and tends to zero.",
+            "rate: for a creep rate that is higher by one per cent, the damage $D(T)$ at the time",
+            "$T$ increases by $T dot(D)(T) \\/ D(T)$ per cent. For a bar under a constant stress",
+            "this factor is 1. For a bar that relaxes at a fixed length it is lower and tends to",
+            "zero.",
         ),
         "### Influence of scatter during a dwell",
         text(
@@ -153,6 +154,33 @@ def section(paper: Context) -> list:
             "the lowest, at any stress. For an initial stress of 200 MPa at a fixed length ($Z =",
             f"1$) it is only {sig(held, 3)} times as large, because the stress relaxes sooner if",
             "the creep rate is higher.",
+        ),
+        text(
+            "The axes of @fig:dwell are normalised. The creep strain $c$ is divided by the elastic",
+            "strain $sigma_0 \\/ E$ at the initial stress $sigma_0$, and the time $t$ by the",
+            "*redistribution time*",
+        ),
+        tb.equation(
+            't_"red" = sigma_0 / (E thin dot(epsilon)_c (sigma_0)) ,', label="eq:redistribution"
+        ),
+        text(
+            "where $E$ is the elastic modulus and $dot(epsilon)_c (sigma_0)$ the creep rate at the",
+            "stress $sigma_0$. It is the time in which the material creeps by its elastic strain",
+            "at this stress [@webster1994]. For a creep rate proportional to $sigma^n$ with $n >",
+            "1$,",
+            "integration of @eq:relaxation gives",
+        ),
+        tb.equation(
+            "(c E) / sigma_0 = Z [1 - (1 + (n - 1) / Z thin x)^(-1\\/(n - 1))] , quad quad "
+            'x = t / t_"red" .',
+            label="eq:dwell",
+        ),
+        text(
+            "For a dead load the ratio is $x$. One curve in @fig:dwell (c) therefore applies to",
+            "all initial stresses. For the reference creep law",
+            f'$t_"red"$ is {hours(redistribution_time(100.0))} hours at 100 MPa,',
+            f"{hours(redistribution_time(200.0))} hours at 200 MPa and",
+            f"{hours(redistribution_time(300.0))} hours at 300 MPa.",
         ),
         text(
             "*Comparison with tests.* In the creep tests of the steel X20Cr13 under constant load,",
@@ -168,11 +196,14 @@ def section(paper: Context) -> list:
             caption=(
                 "Single dwell of a bar of Type 316H steel at 550 °C with the creep law of "
                 "[@cakstins2020] and creep rates within a factor of 2 above and below it. The "
-                "stress is uniform in the bar, so the result does not depend on its size. (a) "
-                "Support conditions. With the spring the stress decreases by $E \\/ Z$ per unit of "
-                "creep strain. (b) Creep strain for an initial stress of 200 MPa. Shaded: range "
-                "from the lowest to the highest creep rate. (c) Ratio of the creep strains for the "
-                "highest and the lowest creep rate after 10 000 hours against the initial stress."
+                "stress is uniform in the bar, so the result does not depend on its size. The "
+                'redistribution time $t_"red"$ of @eq:redistribution is that of the reference '
+                "creep law. (a) Support conditions. With the spring the stress decreases by "
+                "$E \\/ Z$ per unit of creep strain. (b) Creep strain $c$ over the elastic strain "
+                "for an initial stress $sigma_0 = 200$ MPa, up to 10 000 hours. Shaded: range from "
+                "the lowest to the highest creep rate. (c) Ratio of the creep strains for the "
+                "highest and the lowest creep rate at the end of the dwell. For a dwell of 10 000 "
+                "hours the curves cover the initial stresses from 100 to 300 MPa."
             ),
             label="fig:dwell",
         ),

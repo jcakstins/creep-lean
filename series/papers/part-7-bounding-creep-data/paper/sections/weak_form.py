@@ -19,8 +19,10 @@ def section(paper: Context) -> list:
             "they are derived from the governing equations of a continuous body, without a",
             "discretisation. Equilibrium is written in its *weak form*, creep damage is written",
             "in the same form, and the bound follows in five steps. @tbl:chain lists the steps",
-            "with the Lean statements that prove them. The derivation is then extended to",
-            "materials that yield.",
+            "with the Lean statements that prove them. In the table $epsilon(u)$ is the strain",
+            "that follows from the displacement $u$, and $z$ is the difference between the",
+            "displacements of the trial solution and of the material. The derivation is then",
+            "extended to materials that yield.",
         ),
         tables.chain(),
         "### Strong form",
@@ -54,8 +56,9 @@ def section(paper: Context) -> list:
             schematic.weak(),
             caption=(
                 "Test functions of the two weak forms. (a) Equilibrium: test displacements $v$ "
-                "that are zero on the support $Gamma_u$ (dashed outline). (b) Damage: weights $w "
-                ">= 0$, shown for a weight that decreases to zero around a corner."
+                "that are zero on the support $Gamma_u$ (dashed outline). (b) Damage $omega (x, "
+                "t)$ at the position $x$ and the time $t$: weights $w >= 0$, shown for a weight "
+                "that decreases to zero around a corner."
             ),
             label="fig:weak",
         ),
@@ -221,7 +224,8 @@ def section(paper: Context) -> list:
         "### Finite element discretisation",
         text(
             "In a finite element model the displacements are restricted to those represented by",
-            "the shape functions, $u = sum_a N_a u_a$, for the solution and for the test function",
+            "the shape functions $N_a$ and the displacements $u_a$ of the nodes, $u = sum_a N_a",
+            "u_a$, for the solution and for the test function",
             "alike, and the integrals are evaluated at the integration points with the weights",
             "$phi_i$. @eq:weak becomes @eq:balance and @eq:weak-damage becomes $sum_i phi_i w_i",
             "omega_i$. No step of the derivation changes, as stated in",

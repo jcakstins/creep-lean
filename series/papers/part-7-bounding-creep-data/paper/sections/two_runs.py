@@ -211,10 +211,12 @@ def section(paper: Context) -> list:
         tb.figure(
             schematic.three_fibres(0.5),
             caption=(
-                "Three equal fibres under a tension $N$, joined by end plates that remain plane "
+                "Three equal fibres at the spacing $b$ under a tension $N$, joined by end plates "
+                "that remain plane "
                 "and are free to rotate. At equal stress fibre 3 creeps at half the rate of the "
                 "others. (a) Geometry. (b) Creep rate and (c) stress at steady state in linear "
-                "creep, normalised by the values for three fibres with equal creep rates. The "
+                "creep, normalised by the values $dot(epsilon)_N$ and $sigma_N$ for three fibres "
+                "with equal creep rates. The "
                 "creep rate of fibre 1, whose material is unchanged, is higher by 9 %."
             ),
             label="fig:fibres",

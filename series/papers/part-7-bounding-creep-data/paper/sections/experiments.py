@@ -39,6 +39,10 @@ def section(paper: Context) -> list:
             "@sec:one.",
         ),
         "### Tubes under internal pressure {#sec:tubes}",
+        text(
+            "The internal pressure is $p$, and $sigma_theta$, $sigma_r$ and $sigma_z$ are the",
+            "hoop, radial and axial stress of the tube (@fig:tube).",
+        ),
         n.statement(
             "tube",
             """Let a long tube with bore radius $a$ and outer radius $b > a$ (@fig:tube) have one

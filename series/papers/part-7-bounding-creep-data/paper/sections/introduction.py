@@ -30,7 +30,8 @@ def section(paper: Context) -> list:
             caption=(
                 "Scatter of creep data and its effect on a structure (schematic). (a) Results of "
                 "creep tests at several stresses $sigma$, which define a band of creep rates "
-                "between a lower curve $g$ and an upper curve $h$. The creep rate of the component "
+                "$dot(epsilon)^c$ between a lower curve $g$ and an upper curve $h$. The creep rate "
+                "of the component "
                 "may lie anywhere in the band. (b) Structure under the load $Q(t)$. Each point has "
                 "its own stress and its own creep rate, and $P(u)$ is the displacement to be "
                 "bounded."

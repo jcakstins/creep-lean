@@ -117,6 +117,7 @@ def section(paper: Context) -> list:
             "equations, and the bound equals $P(u)$.",
         ),
         "### Weak form of equilibrium in components {#app:weak}",
+        text("The derivative with respect to the coordinate $i$ is written $partial_i$."),
         text(
             f"*Single block ({n.name('weak-form')}).* With a sum over repeated indices, the",
             "product rule and the symmetry of $sigma$ give",

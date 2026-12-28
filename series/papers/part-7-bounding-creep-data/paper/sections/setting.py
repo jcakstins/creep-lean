@@ -6,12 +6,18 @@ import tabard as tb
 from paperkit import Context, proof, text
 
 import schematic
+import tables
 
 
 def section(paper: Context) -> list:
     n = paper.numbered
     return [
         "## Formulation {#sec:setting}",
+        text(
+            "@tbl:symbols lists the symbols. Those used within a single result or proof are",
+            "defined there.",
+        ),
+        tables.symbols(n),
         "### Stress, strain and work",
         text(
             "The stress $sigma$ at a point is a symmetric tensor. It has nine components $sigma_(a",
@@ -54,10 +60,11 @@ def section(paper: Context) -> list:
         tb.equation("(sigma_i, dot(c)_i) in M_i (t), quad quad c_i (0) = 0", label="eq:band"),
         text(
             "@eq:balance is the principle of virtual work, which expresses equilibrium of the",
-            "stresses with the load. In @eq:fit the strain is the sum of the elastic strain $S_i",
-            "sigma_i$, the creep strain $c_i$ and a prescribed strain $m_i$, such as thermal",
-            "strain. The compliance $S_i$ is that of Hooke's law, with a modulus $E$ and a",
-            "Poisson's ratio $nu$ that may vary from point to point and are constant in time.",
+            "stresses with the load. The work of the load on the displacement $v$ is $Q(t)(v)$. In",
+            "@eq:fit the strain is the sum of the elastic strain $S_i sigma_i$, the creep strain",
+            "$c_i$ and a prescribed strain $m_i$, such as thermal strain. The compliance $S_i$ is",
+            "that of Hooke's law, with a modulus $E$ and a Poisson's ratio $nu$ that may vary from",
+            "point to point and are constant in time.",
         ),
         text(
             "@eq:band replaces the creep law of a conventional model. It prescribes a *band* $M_i",
@@ -75,7 +82,8 @@ def section(paper: Context) -> list:
             label="eq:mises",
         ),
         text(
-            'Here $op("dev") x$ is the deviator, the part of the stress that causes distortion.',
+            'Here $op("dev") x = x - (tr x) I \\/ 3$ is the deviator, the part of the stress that',
+            "causes distortion, with the trace $tr x$ and the unit tensor $I$.",
             "The material creeps in the direction of the deviator without a change of volume, and",
             "only the magnitude of the rate is uncertain. Here $0 <= g <= h$ and $h(0) = 0$, so",
             "that there is no creep if the deviator is zero. A *material in the band* is any",

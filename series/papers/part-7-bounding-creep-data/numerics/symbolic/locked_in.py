@@ -64,6 +64,12 @@ step(
     "the closed form creeps at the rate A sigma^n, n = k + 1",
     is_zero(sp.expand_log(sp.log(sp.diff(creep, t)) - sp.log(rate), force=True)),
 )
+relative = sp.symbols("x", positive=True)  # t / t_red, with t_red = S_0 / (E A S_0^n)
+normalised = (creep / (start / E)).subs(t, relative * start / (E * A * start ** (power + 1)))
+step(
+    "c E / S_0 = Z (1 - (1 + k x / Z)^(-1 / k)) with x = t / t_red, without S_0",
+    is_zero(sp.powsimp(normalised) - Z * (1 - (1 + power * relative / Z) ** (-1 / power))),
+)
 now = sp.symbols("sigma", positive=True)
 work = sp.integrate(now * Z / E, (now, now, start))
 step(

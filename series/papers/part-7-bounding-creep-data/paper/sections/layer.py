@@ -198,17 +198,17 @@ def section(paper: Context) -> list:
         ),
         text(
             "*Relative effects of modulus and creep rate.* Before creep the effect of a stiffer",
-            "layer is given by the same formulas with $n = 1$ and the ratio of the moduli for $m$.",
-            f"This ratio, {LAYER_MODULUS / BULK_MODULUS:.2f}, is close to the ratio of the",
+            "layer is given by the same formulas with $n = 1$ and the ratio of the moduli for",
+            f"$m$. This ratio, {LAYER_MODULUS / BULK_MODULUS:.2f}, is close to the ratio of the",
             f"stresses in steady-state creep, $m = {LAYER_SLOWER ** (1 / EXPONENT):.2f}$. The",
             "modulus therefore causes the higher stress of the layer at loading, and the lower",
-            "creep rate maintains it. The effect of the modulus alone decays: with a layer of 5 %",
-            "in a wall that is free to bend, the creep strain of the sixth of the wall farthest",
-            "from it is",
-            f"{percent(early['modulus only']['metal'] - 1)} % higher after 1 000 hours and",
-            f"{sig(100 * (late['modulus only']['metal'] - 1), 1)} % higher after 300 000 hours.",
-            f"With all property changes it is {percent(early['all']['metal'] - 1)} % and",
-            f"{percent(late['all']['metal'] - 1)} % higher.",
+            "creep rate maintains it. The effect of the modulus alone decays: with a layer of 5",
+            "% in a wall that is free to bend, the creep strain of the sixth of the wall",
+            f"farthest from it is {percent(early['modulus only']['metal'] - 1)} % higher after 1",
+            f"000 hours and {sig(100 * (late['modulus only']['metal'] - 1), 1)} % higher after",
+            f"{thousands(300_000)} hours. With all property changes it is",
+            f"{percent(early['all']['metal'] - 1)} % and {percent(late['all']['metal'] - 1)} %",
+            "higher.",
         ),
         "### Creep tests of carburised bars {#sec:bars}",
         text(
@@ -402,9 +402,10 @@ def section(paper: Context) -> list:
             figures.heated_wall(f),
             caption=(
                 "Mean creep damage after 250 000 hours at 550 °C in a wall of 3 mm with a layer of "
-                "0.25 mm on one face, constrained to remain straight under a mean stress of 100 "
-                "MPa, against the elastic thermal stress $sigma_T$ at the face with the layer "
-                "(tension positive). Lines: one dwell. Circles: 25 dwells of 10 000 hours. (a) "
+                "0.25 mm on one face, constrained to remain straight under a mean stress "
+                "$sigma_N = 100$ MPa, against the elastic thermal stress $sigma_T$ at the face "
+                "with the layer (tension positive) divided by $sigma_N$. Lines: one dwell. "
+                "Circles: 25 dwells of 10 000 hours. (a) "
                 "Layer. (b) Outermost 0.5 mm at the opposite face. Values below the frame are not "
                 "shown."
             ),

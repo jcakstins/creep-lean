@@ -48,7 +48,8 @@ def section(paper: Context) -> list:
                 "hat(r))$. The gap $Phi$ is the area of the largest rectangle between this point "
                 "and any pair $(x, y)$ of the band between $g$ and $h$. (b) Von Mises creep. The "
                 "tensors in the gap add as vectors, so that the maximum is sought over the "
-                "magnitudes $p$ and $y$ only; $hat(s)$ is the deviator of $hat(sigma)$."
+                "magnitudes $p$ of the deviator of the stress and $y$ of the creep rate only; "
+                "$hat(s)$ is the deviator of $hat(sigma)$."
             ),
             label="fig:gap",
         ),

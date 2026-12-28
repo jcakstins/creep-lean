@@ -584,6 +584,20 @@ lean = ["flowCost", "TrialFlowsAt.work_le", "Tensor.inner_plastic_le"]
 algebra = ["yielding.py: R l - l s cos z = l (R - s) + l s (1 - cos z)"]
 
 [[equation]]
+id = "eq:redistribution"
+what = "The redistribution time"
+given = "definition: the elastic strain over the creep rate, both at the initial stress [webster1994]"
+
+[[equation]]
+id = "eq:dwell"
+what = "The creep strain of a bar in a dwell with the follow-up factor Z, without units"
+algebra = [
+    "locked_in.py: the closed form creeps at the rate A sigma^n, n = k + 1",
+    "locked_in.py: c E / S_0 = Z (1 - (1 + k x / Z)^(-1 / k)) with x = t / t_red, without S_0",
+]
+test = ["test_service.py: test_a_held_bar_creeps_as_two_bars_in_a_row"]
+
+[[equation]]
 id = "eq:relaxation"
 what = "The stress in a dwell with the follow-up factor Z"
 given = "definition: as the public descriptions of R5 give it [@ainsworth2006; @hughes2019]"
