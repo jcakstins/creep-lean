@@ -8,7 +8,7 @@ confirms them apart from Lean, and what stands behind everything else.
 
 | | What it is | Source |
 |---|---|---|
-| `cast` | One analysis of the reference material gives the damage of every cast | computer algebra: `scatter.py: read at the time e t, the creep strain grows e times as fast`, `scatter.py: stress / E + creep strain = total strain holds at the time e t if it holds at every time`, `scatter.py: damage of the cast = D(e T) / y`, `scatter.py: life ratio k = y / e`; test: `test_statements.py: test_cast`, `test_component.py: test_scaling_of_one_analysis`, `test_printed_scaling.py: test_cast`, `test_printed_scaling.py: test_cast_life`; study: `analysis of each bar` |
+| `cast` | One analysis of the reference material gives the damage of every cast | computer algebra: `scatter.py: read at the time e t, the creep strain grows e times as fast`, `scatter.py: stress / E + creep strain = total strain holds at the time e t if it holds at every time`, `scatter.py: damage of the cast = D(e T) / y`, `scatter.py: life ratio k = y / e`; test: `test_statements.py: test_cast`, `test_component.py: test_scaling_of_one_analysis`, `test_component.py: test_every_cast_in_calculix`, `test_printed_scaling.py: test_cast`, `test_printed_scaling.py: test_cast_life`; study: `analysis of each bar` |
 | `slowing` | A damage rate that does not increase | computer algebra: `scatter.py: d/dt [D/t] = (D' - D/t) / t`, `scatter.py: damage of the bar`; test: `test_statements.py: test_slowing`, `test_printed_scaling.py: test_slowing` |
 | `between` | The damage ratio of two casts lies between the inverse ratios of life and ductility | computer algebra: `scatter.py: upper: b D(x) / y2 over D(x) / y = k / k2`, `scatter.py: lower: D(x) / y2 over D(x) / y = y / y2`; test: `test_statements.py: test_between`, `test_statements.py: test_between_in_bars`, `test_printed_scaling.py: test_between`, `test_printed_scaling.py: test_between_component` |
 | `weights` | The weights of life and ductility | computer algebra: `scatter.py: d ln(damage) / d ln k = -kappa`, `scatter.py: d ln(damage) / d ln y = -(1 - kappa)`, `scatter.py: kappa goes to 1 at the start`, `scatter.py: kappa goes to 1 in the steady state`; test: `test_statements.py: test_weights`, `test_printed_scaling.py: test_weights`, `test_printed_scaling.py: test_weights_range` |
@@ -73,11 +73,11 @@ confirms them apart from Lean, and what stands behind everything else.
 
 | | What it is | Source |
 |---|---|---|
-| `component.PointDamage.cast` | The damage of a cast from the curve of the reference material | test: `test_component.py: test_scaling_of_one_analysis` |
+| `component.PointDamage.cast` | The damage of a cast from the curve of the reference material | test: `test_component.py: test_scaling_of_one_analysis`, `test_component.py: test_every_cast_in_calculix` |
 | `component.PointDamage.weight_of_life` | The weight of life at a time | test: `test_component.py: test_weights_of_a_power_of_time`, `test_component.py: test_held_bar` |
 | `component.PointDamage.at` | The damage of the reference material between two stored times | test: `test_component.py: test_weights_of_a_power_of_time`, `test_component.py: test_a_time_after_the_analysis_is_refused` |
-| `component.damage_history` | The damage from a history of the stress | test: `test_component.py: test_damage_history_by_hand`, `test_component.py: test_damage_at_a_hole_in_calculix` |
-| `cases.plate` | The plate with a hole | test: `test_component.py: test_damage_at_a_hole_in_calculix`, `test_component.py: test_the_plate_carries_its_load_and_its_mesh_converges` |
+| `component.damage_history` | The damage from a history of the stress | test: `test_component.py: test_damage_history_by_hand`, `test_component.py: test_every_cast_in_calculix` |
+| `cases.plate` | The plate with a hole | test: `test_component.py: test_every_cast_in_calculix`, `test_component.py: test_the_plate_carries_its_load_and_its_mesh_converges` |
 | `cases.redistribution_time` | The redistribution time for a stress | test: `test_component.py: test_redistribution_time_by_hand`, `test_component.py: test_scatter_at_another_load` |
 | `cases.held_bar` | The bar held at constant strain | test: `test_component.py: test_held_bar` |
 | `population.scatter` | The scatter of the damage of a group of casts, and the two formulas for it | test: `test_steel.py: test_scatter_of_a_power_of_time` |

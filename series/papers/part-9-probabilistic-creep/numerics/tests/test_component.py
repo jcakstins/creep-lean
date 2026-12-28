@@ -6,7 +6,7 @@ import pytest
 from part7.calculix import Law, Model, read_blocks
 from part7.materials import Band
 from part7.one_run import on_section
-from part7.solid import DEVIATOR, plate_with_hole
+from part7.solid import DEVIATOR, Solid, plate_with_hole
 from part7.structure import bars, tube
 from part9 import cases, steel
 from part9.component import PointDamage, damage_history, equivalent_stress, metal
@@ -122,27 +122,43 @@ def deck(solid, load) -> str:
     return "\n".join([*lines, "*END STEP"])
 
 
-def test_damage_at_a_hole_in_calculix():
-    """The plate of the study on a coarse mesh, in a cast that creeps three times as fast. CalculiX
-    makes the analysis of the cast, and the model reads it from that of the reference metal."""
-    end, k, y = 300.0, 0.5, 1.5
-    solid, unit = cases.curved_plate(3, 2)
-    model = Model(tuple(read_blocks(deck(solid, 70 * unit))))
-    grid = np.concatenate([[0], np.geomspace(0.01, end, 60)])
+def test_every_cast_in_calculix():
+    """One model with a plate for each of the 18 casts. All plates follow the same clock, and each
+    creeps with the constant of its own cast, so CalculiX knows nothing of the scaling. The model
+    reads the damage of every cast from the analysis of the reference metal (`damage_of_cast`)."""
+    life, speed = steel.cast_factors()
+    component, casts = cases.CASES["plate with a hole"], np.column_stack([life, life * speed])
+    plate, unit_load = cases.curved_plate(3, 2)
+    size, number = len(plate.nodes), len(casts)
+    several = Solid(
+        np.concatenate([plate.nodes + np.array([20.0 * i, 0, 0]) for i in range(number)]),
+        np.concatenate([plate.cells + size * i for i in range(number)]),
+        np.concatenate([plate.free + plate.nodes.size * i for i in range(number)]),
+    )
+    load = np.tile(component.load * unit_load, number)
+    model = Model(tuple(read_blocks(deck(several, load))))
+    unit, shown = component.redistribution_time(), np.array([0.1, 1.0])
     law = Law(Band(steel.RATE_EXPONENT, 1.0), steel.mean_rate(100.0) / 100, 100.0)
-    elastic = solid.stress(solid.displacements(70 * unit))
-    case = cases.plate(400, y / k * end, 70.0, 3, 2)
+    # in the fastest cast a step lasts at most 0.4 redistribution times, or CalculiX diverges
+    early, late = np.geomspace(2e-5, 0.3, 44), np.arange(0.35, 1, 0.07)
+    grid = unit * np.unique(np.concatenate([[0], early, late, shown]))
+    case = component.case(400, 20 * unit, 3, 2)
 
-    def in_calculix(parts: int) -> float:
-        creep = model.creep_run(law, np.full(len(solid.cells), y / k), grid, parts).creep
-        stress = np.array([elastic + cases.MODULUS * solid.relax(strain) for strain in creep])
-        size = np.sqrt(1.5) * np.linalg.norm(stress[:, case.point] @ DEVIATOR, axis=-1)
-        return damage_history(grid, size, steel.mean_life)[-1] / k
+    def in_calculix(parts: int) -> np.ndarray:
+        run = model.creep_run(law, np.repeat(speed, len(plate.cells)), grid, parts)
+        strains = zip(run.displacements, run.creep, strict=True)
+        stress = cases.MODULUS * np.array([several.stress(*pair) for pair in strains])
+        size = np.sqrt(1.5) * np.linalg.norm(stress @ DEVIATOR, axis=-1)
+        points = size.reshape(len(grid), number, -1)[:, :, case.point]
+        own = [damage_history(grid, point, steel.mean_life) for point in points.T]
+        return (np.array(own) / life[:, None])[:, np.searchsorted(grid, shown * unit) - 1]
 
     # the error of backward Euler halves with the step, so this removes it
-    assert case.damage().cast(end, k, y) == pytest.approx(
-        2 * in_calculix(4) - in_calculix(2), rel=1e-3
-    )
+    found = 2 * in_calculix(2) - in_calculix(1)
+    for time, damage in zip(shown * unit, found.T, strict=True):
+        ours = case.damage().cast(time, *casts.T)
+        assert ours == pytest.approx(damage, rel=1e-3)
+        assert np.std(np.log(ours)) == pytest.approx(np.std(np.log(damage)), rel=1e-3)
 
 
 def test_the_plate_carries_its_load_and_its_mesh_converges():

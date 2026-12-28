@@ -13,6 +13,7 @@ algebra = [
 test = [
     "test_statements.py: test_cast",
     "test_component.py: test_scaling_of_one_analysis",
+    "test_component.py: test_every_cast_in_calculix",
     "test_printed_scaling.py: test_cast",
     "test_printed_scaling.py: test_cast_life",
 ]
@@ -463,7 +464,10 @@ algebra = [
 [[code]]
 id = "component.PointDamage.cast"
 what = "The damage of a cast from the curve of the reference material"
-test = ["test_component.py: test_scaling_of_one_analysis"]
+test = [
+    "test_component.py: test_scaling_of_one_analysis",
+    "test_component.py: test_every_cast_in_calculix",
+]
 
 [[code]]
 id = "component.PointDamage.weight_of_life"
@@ -483,14 +487,14 @@ id = "component.damage_history"
 what = "The damage from a history of the stress"
 test = [
     "test_component.py: test_damage_history_by_hand",
-    "test_component.py: test_damage_at_a_hole_in_calculix",
+    "test_component.py: test_every_cast_in_calculix",
 ]
 
 [[code]]
 id = "cases.plate"
 what = "The plate with a hole"
 test = [
-    "test_component.py: test_damage_at_a_hole_in_calculix",
+    "test_component.py: test_every_cast_in_calculix",
     "test_component.py: test_the_plate_carries_its_load_and_its_mesh_converges",
 ]
 

@@ -590,7 +590,8 @@ In the figure: L; D; creep damage per cycle, cast 796 / other cast.
 - **Statements.** Each numbered result was tested as printed with random cases, including cases at the limits of its conditions. Probabilities were obtained by enumeration, linear programming or quadrature and not by sampling. Faults introduced deliberately into the tested conclusions were detected.
 - **Bar at constant strain.** The relaxation and the damage agree with the closed form. For Theorem 12 the relaxation of individual casts was also integrated numerically, each with its own creep law.
 - **Scaling.** Individual analyses of casts agree with Proposition 1 to within 0.014 % in the four components.
-- **Plate.** The stress and damage history at the hole agrees with an analysis in CalculiX [@calculix] with the same curved quadratic elements to within 0.1 % on a coarse mesh. The forces on every section balance the applied load.
+- **Casts in finite elements.** A single model in CalculiX [@calculix] contains one plate with a hole for each of the 18 casts. Each plate has the creep constant of its cast, and all follow the same increments of time. The mesh is coarse, with the curved quadratic elements of the study. At 0.1 and at 1 redistribution time, the damage of every cast and the standard deviation of its logarithm agree to within 0.1 % with those that Proposition 1 gives from one analysis of the reference material.
+- **Plate.** The forces on every section balance the applied load.
 - **Data.** The ratios of a bar, the life of a tube and the damage of a hold were recalculated by hand, and the statistics of repeated tests by a second formula. The tabulated values were read from images of the printed pages where the text layer of the scans was unreliable.
 
 The proofs concern the equations. The programs that compute the numerical results are tested but not proved.

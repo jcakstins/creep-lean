@@ -30,9 +30,14 @@ def section(paper: Context) -> list:
             "numerically, each with its own creep law.",
             f"**Scaling.** Individual analyses of casts agree with {n.name('cast')} to within "
             f"{sig(100 * scaling, 2)} % in the four components.",
-            "**Plate.** The stress and damage history at the hole agrees with an analysis in "
-            "CalculiX [@calculix] with the same curved quadratic elements to within 0.1 % on a "
-            "coarse mesh. The forces on every section balance the applied load.",
+            "**Casts in finite elements.** A single model in CalculiX [@calculix] contains one "
+            f"plate with a hole for each of the {f.results['casts']['number']} casts. Each plate "
+            "has the creep constant of its cast, and all follow the same increments of time. The "
+            "mesh is coarse, with the curved quadratic elements of the study. At 0.1 and at 1 "
+            "redistribution time, the damage of every cast and the standard deviation of its "
+            f"logarithm agree to within 0.1 % with those that {n.name('cast')} gives from one "
+            "analysis of the reference material.",
+            "**Plate.** The forces on every section balance the applied load.",
             "**Data.** The ratios of a bar, the life of a tube and the damage of a hold were "
             "recalculated by hand, and the statistics of repeated tests by a second formula. The "
             "tabulated values were read from images of the printed pages where the text layer of "
