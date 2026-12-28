@@ -44,7 +44,7 @@ def data(results: dict):
         ),
         ("0.2 % proof stress of the layer", f"{study['layer_proof_stress']:.0f} MPa"),
         ("Carburised depth", f"{depths} µm for the two treatments"),
-        ("Peak hardness of the layer over bulk hardness", hardness),
+        ("Ratio of the peak hardness of the layer to the bulk hardness", hardness),
         (
             "0.2 % proof stress of the carburised specimens",
             f"{deep['measured'][0]:.0f} to {deep['measured'][1]:.0f} MPa after the heavier "
@@ -53,10 +53,10 @@ def data(results: dict):
     ]
     return _table(
         [{"Quantity at 550 °C": name, "Published value": value} for name, value in rows],
-        "Values used, all from the published tests on the High Mn cast [@eatonmckay2022]. The "
-        "tensile ratio in the last row is this paper's reading of the specimens' proof stress "
-        "(text above). The creep strength, the tensile curve and the modulus of the layer are not "
-        "among the published values and are varied.",
+        "Values used, from the published tests on the High Mn cast [@eatonmckay2022]. The "
+        "exponent is fitted, and the tensile ratio in the last row is inferred from the proof "
+        "stress of the specimens (text above). The creep strength, the tensile curve and the "
+        "modulus of the layer are not among the published values and are varied.",
         "tbl:data",
     )
 
@@ -72,32 +72,32 @@ def plastic(results: dict):
         if row["load"] != load or row["layer_share"] != share:
             continue
         if row["strength_ratio"] <= earlier + 1e-9:
-            continue  # a lower ratio from an earlier source: stored, not quoted
+            continue  # a lower ratio from another source: stored, not quoted
         time_ratio = row["time_to_cracking_strain_over_steady"]
         rows.append(
             {
                 "Tensile ratio": sig(row["tensile_ratio"]),
                 "Creep strength ratio": sig(row["strength_ratio"]),
-                "Layer stress, start (MPa)": f"{row['start_stresses'][1]:.0f}",
-                "Layer stress, steady (MPa)": f"{row['steady_stresses'][1]:.0f}",
-                "Allowance with its sign (%)": f"{100 * row['layer_over_strain']:.2f}".replace(
+                "Initial layer stress (MPa)": f"{row['start_stresses'][1]:.0f}",
+                "Steady-state layer stress (MPa)": f"{row['steady_stresses'][1]:.0f}",
+                "Signed allowance (%)": f"{100 * row['layer_over_strain']:.2f}".replace(
                     "-", "\u2212"
                 ),
                 "Thin-layer estimate (%)": f"{100 * row['thin_layer_estimate']:.2f}".replace(
                     "-", "\u2212"
                 ),
                 "Time constant (h)": hours(float(sig(row["time_constant"], 2))),
-                f"Time to {cracking} in the layer": f"{time_ratio:.2f}",
+                f"Relative time to {cracking} creep strain": f"{time_ratio:.2f}",
             }
         )
     return _table(
         rows,
-        f"Plastic loading of the {100 * share:.1f} % layer to {load:.0f} MPa, from the solver. "
-        "The allowance has the sign of @eq:thin: positive when the layer starts above its "
-        "steady-state stress and sheds. The thin-layer estimate is "
-        "@eq:thin. The last column "
-        f"is the time for the layer's creep strain to reach {cracking}, as a ratio to the "
-        "steady-state estimate.",
+        "Computed response after plastic loading to "
+        f"{load:.0f} MPa, for a layer of {100 * share:.1f} % of the section. The allowance has "
+        "the sign of @eq:thin: positive if the initial stress of the layer exceeds its "
+        "steady-state stress, so that the layer sheds stress. The thin-layer estimate is that of "
+        f"@eq:thin. The last column is the time at which the creep strain of the layer reaches "
+        f"{cracking}, divided by the time given by the steady state.",
         "tbl:plastic",
     )
 
@@ -106,73 +106,74 @@ def published(results: dict):
     rows = [
         {
             "Layer depth (mm)": f"{row['carburised_depth']:g}",
-            "Layer share (%)": f"{100 * row['layer_share']:.1f}",
+            "Layer area fraction (%)": f"{100 * row['layer_share']:.1f}",
             "Stress (MPa)": f"{row['stress']:.0f}",
-            "Measured reduction": sig(row["measured_reduction"]),
-            "Creep strength ratio implied": sig(row["strength_ratio_needed"]),
-            "Layer stress implied (MPa)": f"{float(sig(row['layer_stress_needed'])):.0f}",
+            "Measured rate reduction factor": sig(row["measured_reduction"]),
+            "Inferred creep strength ratio": sig(row["strength_ratio_needed"]),
+            "Inferred layer stress (MPa)": f"{float(sig(row['layer_stress_needed'])):.0f}",
         }
         for row in results["published_tests"]["rows"]
     ]
     return _table(
         rows,
-        "Published minimum creep rates of pre-carburised specimens [@eatonmckay2022] as a "
-        "reduction on the fitted rate of the same cast as received, and the creep strength "
-        "ratio and steady-state layer stress that a uniform layer of the published depth "
-        "would need to give each. The deeper layer is from 3000 hours at 600 °C, the shallow "
-        "one from 8000 hours at 550 °C.",
+        "Reduction of the minimum creep rate of pre-carburised specimens [@eatonmckay2022] "
+        "relative to the rate fitted to the as-received condition of the same cast, with the "
+        "creep strength ratio and the steady-state layer stress that a uniform layer of the "
+        "published depth would require for each. The deeper layer results from 3000 hours at "
+        "600 °C, the shallow layer from 8000 hours at 550 °C.",
         "tbl:published",
     )
 
 
 def prior(n: Numbered):
-    """The energy theorems of Boyle and Spence (1983) beside the bounds of this paper."""
+    """The energy theorems of Boyle and Spence (1983) compared with the present bounds."""
     here = f"Theorems {n.number('strain-bound')} and {n.number('many-bars')}"
     rows = [
         (
             "Structure",
             "Any body under constant loads",
-            "Bars in parallel with one total strain",
+            "Bars in parallel with a common total strain",
         ),
         (
-            "What is bounded",
+            "Bounded quantity",
             "Result 1: the elastic energy of $sigma - sigma^*$. Result 2: the work of the "
-            "extra deflection, here $P Delta epsilon$",
+            "additional deflection, here $P Delta epsilon$",
             "The creep strain of each bar, the total strain and the stress of each bar",
         ),
         (
-            "At what time",
+            "Validity in time",
             "Result 1, and the lower bound of Result 2: every instant. The upper bound of "
             "Result 2: the limit of long time",
             "Every instant",
         ),
         (
             "Creep law",
-            "Result 1: monotone in stress, which for a bar is the class used here. Result 2: "
-            "a power law with one exponent; its coefficient may vary over the body "
+            "Result 1: monotone in stress, which for a bar is the class considered here. Result 2: "
+            "a power law with a single exponent; its coefficient may vary over the body "
             "(their Section 8.3)",
-            "Non-decreasing in stress; no power law",
+            "Non-decreasing in stress; no power law required",
         ),
         (
-            "Start of the dwell",
+            "Initial state",
             "Elastic. With a thermal strain that is constant in time, which has the form of "
-            "a mismatch strain, Result 1 is kept, the upper bound of Result 2 gains a term "
-            "and its lower bound loses its sign (their Section 8.3)",
+            "a mismatch strain, Result 1 is retained, the upper bound of Result 2 gains a "
+            "term and its lower bound loses its sign (their Section 8.3)",
             "Any: elastic, plastic, or with a residual mismatch",
         ),
         (
             "Norm",
-            "Energy, a weighted mean square over the body. For one slice of share $phi_i$ it "
-            "gives a stress bound that grows as $phi_i^(-1\\/2)$ when a layer is cut into ever "
-            f"thinner slices ({n.name('energy')}). For a layer of one bar on a bulk it gives "
+            "Energy, a weighted mean square over the body. For one slice of area fraction "
+            "$phi_i$ it gives a stress bound that increases as $phi_i^(-1\\/2)$ when a layer is "
+            f"divided into ever thinner slices ({n.name('energy')}). For a layer of one bar on a "
+            "bulk it gives "
             "$E_2 abs(q_2)$",
-            "Maximum over the bars. No factor $1 \\/ phi_i$ appears: the constant stays the same "
-            "when a bar is cut into thinner slices, and it is $Z E_2 abs(q_2)$ for the stress "
-            "of a layer of one bar",
+            "Maximum over the bars. No factor $1 \\/ phi_i$ appears: the constant is unchanged "
+            "when a bar is divided into thinner slices, and it is $Z E_2 abs(q_2)$ for the "
+            "stress of a layer of one bar",
         ),
         (
-            "Extra total strain, Norton creep, elastic start, tensile load",
-            "$Delta epsilon(t) >= 0$ at every instant; in the limit "
+            "Additional total strain (Norton creep, elastic loading, tensile load)",
+            "$Delta epsilon(t) >= 0$ at every instant; in the limit of long time "
             "$S <= Delta epsilon <= (n + 2) S$",
             '$-q_"max" <= Delta epsilon(t) <= -q_"min"$ at every instant',
         ),
@@ -182,9 +183,9 @@ def prior(n: Numbered):
             {"": aspect, "Boyle and Spence, Results 1 and 2": theirs, here: ours}
             for aspect, theirs, ours in rows
         ],
-        "The energy theorems of Boyle and Spence [@boylespence1983, Sections 8.1 to 8.3] "
-        "beside the bounds of this paper, for the bars of @eq:bars. The symbols are those of "
-        "the text. The middle column is this paper's reading of the book.",
+        "Comparison of the energy theorems of Boyle and Spence [@boylespence1983, Sections 8.1 "
+        "to 8.3] with the present bounds, for the bars of @eq:bars. The symbols are those of the "
+        "text. The middle column is an interpretation of the cited sections.",
         "tbl:prior",
     )
 

@@ -4,57 +4,61 @@ from __future__ import annotations
 
 import tabard as tb
 from paperkit import (
-    SERIES,
     Context,
     text,
 )
 
+from sections.tests import quoted_allowances, signed
+
 TITLE = "Stress redistribution in two-material creep"
-SUBTITLE = "Machine-checked bounds on the transient, for two and many bars in parallel"
-DATE = "27 December 2026"
+SUBTITLE = (
+    "Bounds on the transient creep strain of materials in parallel and application to carburised "
+    "Type 316H stainless steel"
+)
+DATE = "28 December 2026"
 
 AUTHORS = "**Janis Cakstins**"
-STATUS = (
-    f"Part II of the series *{SERIES}*. Draft of {DATE}. Not peer reviewed "
-    "and not submitted anywhere."
-)
+STATUS = f"Draft of {DATE}. Not peer reviewed and not submitted anywhere."
 
 
 def section(paper: Context) -> list:
     statements = paper.sources.statements
     proved = sum(statement.proved for statement in statements.values())
     assert proved == len(statements), "the abstract says that every statement is proved"
+    allowances = quoted_allowances(paper.results)
     return [
         tb.note(
             "**Produced with AI.** Claude, an AI model made by Anthropic, wrote the proofs, the "
             "code and the text of this paper under the author's direction. A computer program "
-            "checked the proofs. It did not check the assumptions, which are listed under Limits. "
-            "The author has read this draft but has not compared its results with the Lean "
-            "statements, and it needs review by a specialist.",
+            "checked the proofs. It did not check the assumptions, which are listed under "
+            "Limitations. The author has read an earlier version of this draft but has not "
+            "compared its results with the Lean statements, and it needs review by a specialist.",
             kind="warning",
         ),
         "---",
         text(
-            "**Abstract.** Bars in parallel that share a load and one strain, each with its own",
-            "modulus and creep law, are the simplest model of a carburised layer on its substrate,",
-            "or of a graded layer cut into slices. This paper bounds the transient before their",
-            "steady state under a constant load. At every instant the creep strain of each bar is",
-            "within one elastic follow-up strain of the steady-state line: the spread of the",
-            "elastic over-strains at the start. This holds for any creep law in which the",
-            "rate depends on stress alone and does not decrease with it, any starting stress and",
-            "any number of bars, if they have a steady state. For two bars, the single-point",
-            "relaxation equation, with the bar's own steady-state stress as the primary stress and",
-            "the elastic follow-up factor of the two bars, bounds the stress of the bar that sheds",
-            "load from above and that of the bar that gains load from below. The same holds for",
-            "the damage if its rate does not fall with stress. Both results are proved in Lean, by",
-            "ordering the stresses bar by bar and not by the classical energy theorems, whose",
-            "bounds are compared here and are the tighter ones in some cases. Neither was found in",
-            "the sources read; R5, R6 and several classical papers were not read, so both may",
-            "already be known.",
+            "**Abstract.** Type 316H stainless steel boiler components of the UK's advanced",
+            "gas-cooled reactors are carburised by the coolant. Creep redistributes stress",
+            "between the carburised layer and the bulk towards a steady state. No published",
+            "bound on the transient creep strain of each material was identified; R5, R6 and",
+            "several classical papers were not consulted. A fully formed layer and the bulk are",
+            "modelled as bars in parallel under a constant load. It is proved in Lean that the",
+            "creep strain of each bar deviates from the steady-state line by at most the spread",
+            "of the initial elastic over-strains, for any number of bars and any initial",
+            "stresses, if a steady state exists and each creep rate is a non-decreasing function",
+            "of stress alone. For two bars, the single-point relaxation equation, with the",
+            "steady-state stress of the bar as primary stress and the elastic follow-up factor",
+            "of the two bars, bounds the stress from above for the bar that sheds load and from",
+            "below for the bar that gains load. The same holds for creep damage if its rate does",
+            "not decrease with stress. Classical energy theorems are tighter in some cases. For",
+            "published tests on pre-carburised specimens, with inferred layer properties, the",
+            f"computed creep strain of the layer is within {signed(min(allowances), 1)} to",
+            f"{signed(max(allowances), 2)} % strain of this line. The steady state is",
+            "non-conservative for the bar that sheds load.",
         ),
         text(
             "**Keywords:** creep; stress redistribution; elastic follow-up; two-bar model;",
-            "carburisation; formal proof; Lean 4.",
+            "carburisation; Type 316H stainless steel; formal proof; Lean 4.",
         ),
         "---",
     ]

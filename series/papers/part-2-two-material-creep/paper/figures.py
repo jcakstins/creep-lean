@@ -1,8 +1,8 @@
 """The paper's figures. Each takes results.json as loaded and returns a matplotlib figure in
 the look of the papers' kit.
 
-One style throughout: the series the text is about takes the accent colour, what it is
-compared with steps back to grey, and reference lines are thin, dashed and grey.
+One style throughout: the quantity under discussion takes the accent colour, the quantities it is
+compared with are grey, and reference lines are thin, dashed and grey.
 """
 
 from __future__ import annotations
@@ -33,9 +33,9 @@ def _figure(height: float, rows: int = 1, columns: int = 1, **subplots):
 
 
 def redistribution(results: dict):
-    """One dwell after plastic loading: the stress of each bar over the applied stress, with
-    the single-point bound on the layer, and the creep strain of both bars about the
-    steady-state line."""
+    """One dwell after plastic loading: the stress of each bar normalised by the mean stress, with
+    the single-point bound on the layer, and the deviation of the creep strain of both bars from
+    the steady-state line."""
     history = results["history"]
     hours = np.array(history["hours"])
     stress = np.array(history["stress"])
@@ -43,7 +43,7 @@ def redistribution(results: dict):
     constant = history["time_constant"]
     shown = hours > 0.0
 
-    # Stress over the applied stress, which is the stress in a bar without a layer.
+    # Stress normalised by the mean stress, which is the stress in a bar without a layer.
     load = history["load"]
     fig, (left, right) = _figure(0.44, 1, 2)
     left.axhline(1.0, color=MUTED, linewidth=0.6)
@@ -52,7 +52,7 @@ def redistribution(results: dict):
         np.array(history["single_point_stress"])[shown] / load,
         color=CONTEXT,
         linewidth=LINE,
-        label="single point",
+        label="single-point equation",
     )
     # the bars are named on their curves; the legend holds the two comparisons
     start = 1.5e-4
@@ -65,7 +65,8 @@ def redistribution(results: dict):
     left.set_xlim(1e-4, hours[-1] / constant)
     left.set_ylim(0.5, 2.7)
     left.set_xlabel("Time / time constant")
-    left.set_ylabel(r"Stress over the mean stress, $\sigma_i / P$")
+    left.set_title("(a) Stress", loc="left")
+    left.set_ylabel(r"Normalised stress, $\sigma_i / P$")
     handles, labels = left.get_legend_handles_labels()
     left.legend(
         handles[:2],
@@ -75,8 +76,8 @@ def redistribution(results: dict):
         bbox_to_anchor=(0.0, 0.37),
     )
 
-    # Creep strain beyond the steady-state line, as a percentage, over the first eight time
-    # constants: the layer above the line, the bulk below, the allowance of the theorem.
+    # Deviation of the creep strain from the steady-state line, as a percentage, over the first
+    # eight time constants: the layer above the line, the bulk below, the allowance of the theorem.
     early = hours <= 8.0 * constant
     line = history["steady_rate"] * hours
     right.axhspan(0.0, 100.0 * history["allowance"], color=BAND, linewidth=0)
@@ -98,69 +99,8 @@ def redistribution(results: dict):
     )
     right.set_xlim(0.0, 8.0)
     right.set_xlabel("Time / time constant")
-    right.set_ylabel("Strain beyond steady line (%)")
+    right.set_title("(b) Creep strain", loc="left")
+    right.set_ylabel("Creep strain deviation (%)")
     right.legend(frameon=False, loc="center right")
-    fig.tight_layout()
-    return fig
-
-
-def strength_needed(results: dict, height: float = 0.36):
-    """The creep strength each published test needs of a uniform layer, beside the peak
-    hardness of that layer and the earlier creep-rate ratio. One row for each condition."""
-    study = results["published_tests"]
-    tests = study["rows"]
-    deep, shallow, second = results["graded_layer"]["rows"]
-    rows = (
-        (
-            f"{1000 * deep['carburised_depth']:.0f} µm layer, {deep['tests']} tests",
-            [t["strength_ratio_needed"] for t in tests if t["layer_share"] > 0.05],
-            deep["hardness_ratio"],
-        ),
-        (
-            f"{1000 * shallow['carburised_depth']:.0f} µm layer, {shallow['tests']} test",
-            [t["strength_ratio_needed"] for t in tests if t["layer_share"] <= 0.05],
-            shallow["hardness_ratio"],
-        ),
-        (
-            f"second cast, {1000 * second['carburised_depth']:.0f} µm, {second['tests']} tests",
-            second["uniform_strength_ratio_needed"],
-            second["hardness_ratio"],
-        ),
-    )
-    fig, ax = _figure(height)
-    for row, (_, needed, hardness) in enumerate(rows):
-        ax.plot(
-            needed,
-            [row] * len(needed),
-            "o",
-            color=ACCENT,
-            markersize=7,
-            markeredgecolor="white",
-            markeredgewidth=1.0,
-            label="strength the test needs" if row == 0 else None,
-            zorder=3,
-        )
-        ax.plot(
-            [hardness],
-            [row],
-            "|",
-            color=SECOND,
-            markersize=20 * min(1.0, height / 0.36) ** 2,
-            markeredgewidth=2.0,
-            label="peak hardness of the layer" if row == 0 else None,
-            zorder=2,
-        )
-    earlier = study["earlier_value"]
-    ax.axvline(
-        earlier["strength_ratio"],
-        label=f"creep-rate ratio of {earlier['creep_rate_ratio']:.0f}",
-        **REFERENCE,
-    )
-    ax.set_yticks(range(len(rows)), [name for name, _, _ in rows])
-    ax.set_ylim(len(rows) - 0.4, -0.6)
-    ax.set_xlim(1.0, 7.2)
-    ax.set_xlabel("Creep strength of the layer, as a multiple of the bulk's")
-    ax.tick_params(axis="y", length=0)
-    ax.legend(frameon=False, loc="lower right", bbox_to_anchor=(1.0, 1.0), ncols=3)
     fig.tight_layout()
     return fig

@@ -1,4 +1,4 @@
-"""Section 3: one dwell of a layered section with elastic follow-up."""
+"""Section 3: a dwell of the layered section with elastic follow-up."""
 
 from __future__ import annotations
 
@@ -33,7 +33,12 @@ def section(paper: Context) -> list:
     assert len(flow) == 2 and max(low["plastic_in_dwell"]) < 2e-4
     largest = max(run["largest_excess_over_start_strain"] for run in runs)
     return [
-        "## One dwell with elastic follow-up {#sec:dwell}",
+        "## Dwell with elastic follow-up {#sec:dwell}",
+        "### Creep strain of a slice",
+        text(
+            "The slices share the strain of the section, and the change of this strain in the",
+            "dwell is given by @eq:follow. The creep strain of each slice follows:",
+        ),
         tb.equation(
             "epsilon^c_i (t) = (Z - 1) (S_0 - S(t)) / overline(E) + "
             "(sigma_i (0) - sigma_i (t)) / E_i",
@@ -50,9 +55,9 @@ def section(paper: Context) -> list:
         proof(
             "The strain of slice $i$ is $epsilon$. In the dwell it changes only through the",
             "elastic strain $sigma_i \\/ E_i$ and the creep strain of the slice, so the creep",
-            "strain is the change of $epsilon$ plus the elastic stress drop. The change of",
-            "$epsilon$ is @eq:follow. Multiply by $phi_i E_i$ and sum for the mean. Plastic",
-            "strain enters the sum in the same place as creep strain.",
+            "strain is the change of $epsilon$ plus the decrease of the elastic strain. The change",
+            "of $epsilon$ is @eq:follow. Multiplication by $phi_i E_i$ and summation give the",
+            "mean. Plastic strain enters the sum in the same place as creep strain.",
         ),
         tb.equation(
             "epsilon^c_i - overline(epsilon)^c = (sigma_i (0) - sigma_i (t)) / E_i - "
@@ -61,32 +66,36 @@ def section(paper: Context) -> list:
         ),
         n.statement(
             "excess",
-            """Let every slice stay in tension in the dwell, and let no slice creep backwards
-            in tension. Then the creep strain of slice $i$ exceeds the mean creep strain
+            """Let every slice stay in tension in the dwell, and let the creep rate of no slice be
+            negative in tension. Then the creep strain of slice $i$ exceeds the mean creep strain
             $overline(epsilon)^c$ of the section, weighted by area and modulus, by @eq:excess, in
-            which $Z$ does not appear. As a share of $overline(epsilon)^c$ the excess is at most
+            which $Z$ does not appear. Relative to $overline(epsilon)^c$ the excess is at most
             $(sigma_i (0) \\/ E_i) \\/ (Z (S_0 - S(t)) \\/ overline(E))$ once the mean stress has
-            dropped. The creep strain of the slice is itself at
+            decreased. The creep strain of the slice is itself at
             most $(Z - 1) S_0 \\/ overline(E) + sigma_i (0) \\/ E_i$. If slices also yield in
             the dwell, @eq:excess holds with the creep strain and the plastic strain
             together.""",
         ),
         proof(
-            f"Subtract the mean of {n.name('identity')} from @eq:identity. The mean stress",
-            "does not rise, because no slice creeps backwards in tension, and the stress of",
+            f"The mean of {n.name('identity')} is subtracted from @eq:identity. The mean stress",
+            "does not increase, because no creep rate is negative in tension, and the stress of",
             "the slice is not below zero. The same holds if slices yield, because in tension the",
-            "plastic strain can only grow. For the share, divide by the mean. The last bound",
-            "is @eq:identity with $S(t) >= 0$, $sigma_i (t) >= 0$ and $Z >= 1$.",
+            "plastic strain can only increase. Division by the mean gives the relative excess. The",
+            "last bound is @eq:identity with $S(t) >= 0$, $sigma_i (t) >= 0$ and $Z >= 1$.",
         ),
         text(
-            "**What they say.** The first term of @eq:identity is the same for every slice",
-            "and is set by the mean stress, which a thin layer hardly changes. A layer",
-            "that is loaded to twice the stress of the bulk does not accumulate twice the",
-            "follow-up strain. It accumulates the follow-up strain of the section and, on",
-            "top, at most its own elastic strain. As a share of the mean creep strain the",
-            "bound on this excess falls as $1 \\/ Z$ for a given drop of the mean stress. This is",
-            "the exact form, for this model, of the standard estimate that redistribution",
-            "adds about one elastic strain [@webster1994, Section 3.4.2].",
+            "The first term of @eq:identity is the same for every slice and is determined by the",
+            "mean stress, on which a thin layer has a minor influence. A layer that is loaded to",
+            "twice the stress of the bulk does not accumulate twice the follow-up strain. Under",
+            f"the conditions of {n.name('excess')} it accumulates the follow-up strain of the",
+            "section and, in addition, at most its own elastic strain. Relative to the mean creep",
+            "strain the bound on this excess varies as $1 \\/ Z$ for a given decrease of the mean",
+            "stress. This is the exact form, for the present model, of the standard estimate that",
+            "redistribution adds about one elastic strain [@webster1994, Section 3.4.2].",
+        ),
+        "### Stress rate of a slice",
+        text(
+            "The rate form of @eq:identity gives the relaxation of the individual slices:",
         ),
         tb.equation(
             "dot(sigma)_i = E_i [(1 - 1 / Z) overline(f) - f_i (sigma_i)], quad "
@@ -97,52 +106,58 @@ def section(paper: Context) -> list:
             "slice-rate",
             """Let no slice yield in the dwell. The stress of slice $i$ then obeys @eq:rate,
             where $overline(f)$ is the mean creep rate of the section. Let $overline(f)$ not
-            be negative and the slice creep at a positive rate, and write its stress rate as
-            $-E_i f_i \\/ Z_i$. A slice that creeps at least as fast as the mean has
-            $1 <= Z_i <= Z$. A slice that creeps more slowly has $Z_i >= Z$ while its stress
-            falls, and its stress rises when
-            $f_i < (1 - 1 \\/ Z) overline(f)$. With $Z = 1$ every slice relaxes on its own,
+            be negative and the creep rate of the slice be positive, and write its stress rate as
+            $-E_i f_i \\/ Z_i$. A slice whose creep rate is at least the mean has
+            $1 <= Z_i <= Z$. A slice with a creep rate below the mean has $Z_i >= Z$ while its
+            stress decreases, and its stress increases when
+            $f_i < (1 - 1 \\/ Z) overline(f)$. With $Z = 1$ every slice relaxes independently,
             with $Z_i = 1$.""",
         ),
         proof(
-            "Differentiate the shared strain and @eq:follow, and use the mean of",
-            f"{n.name('identity')} to remove the strain rate. By @eq:rate",
+            "The common strain and @eq:follow are differentiated, and the strain rate is",
+            f"eliminated with the mean of {n.name('identity')}. By @eq:rate",
             "$Z_i = f_i \\/ (f_i - (1 - 1 \\/ Z) overline(f))$. The denominator is between",
             "$f_i \\/ Z$ and $f_i$ when $f_i >= overline(f)$, and at most $f_i \\/ Z$ when",
             "$f_i <= overline(f)$.",
         ),
         text(
             "A single follow-up factor therefore does not describe a layered section. A slice",
-            "that starts its dwell low, as the surface does at a strain range of three",
-            "(@tbl:followup),",
-            "creeps more slowly than the mean at first. It then sees a larger factor than the",
-            "structure gives, and can gain stress for a time. An internal",
-            "report advises against a default follow-up factor for a carburised component",
-            "for a related reason [@chevalier2014b].",
+            "with a low start-of-dwell stress, such as the surface slice at a strain range of",
+            "three bulk yield strains (@tbl:followup), initially creeps more slowly than the",
+            "mean. Its follow-up factor is then higher than that of the structure, for $Z > 1$,",
+            "while its stress decreases, and its stress can increase for a time. An internal",
+            "report advises against a default follow-up factor for a carburised component for a",
+            "related reason [@chevalier2014b].",
+        ),
+        "### Numerical results for a graded layer",
+        text(
+            "A section with a graded layer was cycled with $Z = 1$ and $Z = 3$ through the same",
+            "strain range of the section on loading (@tbl:followup). The yield stress, the modulus",
+            "and the creep strength of the layer increase towards the surface, to the values of",
+            "@sec:compare. The duration of the dwell is that in which the homogeneous bulk at",
+            "constant strain relaxes from its yield stress to",
+            f"{f.results['transient']['bulk_relaxed_to']:g} of it. With $Z = 3$ the strain of the",
+            "section also increases in the dwell, and the unloading reverses this increase.",
         ),
         text(
-            "**Computed.** A graded layer on a bulk was cycled with $Z = 1$ and $Z = 3$ through",
-            "the same strain range of the section on loading (@tbl:followup). The yield stress,",
-            "the modulus and the creep strength of the layer rise towards the surface, to the",
-            "values of @sec:compare. The dwell is as long as the one in which the bulk on its",
-            "own, at fixed strain, relaxes from its yield stress to",
-            f"{f.results['transient']['bulk_relaxed_to']:g} of it. With $Z = 3$ the strain of",
-            "the section also grows in the dwell, and the unloading takes that back. At a strain",
-            "range of six bulk yield strains every slice restarts at its yield stress. The",
-            f"surface slice then has {sig(strain['creep_over_bulk'][-1], 2)} times the creep",
-            "strain of the bulk per cycle with $Z = 1$ and",
+            "At a strain range of six bulk yield strains each slice starts its dwells at its yield",
+            "stress. The creep strain of the surface slice per cycle is then",
+            f"{sig(strain['creep_over_bulk'][-1], 2)} times that of the bulk with $Z = 1$ and",
             f"{sig(follow['creep_over_bulk'][-1], 2)} times with $Z = 3$. With $Z = 3$ the bulk",
-            f"and the softest slice of the layer also yield in the dwell, by {sig(flow[0], 1)}",
-            f"and {sig(flow[1], 1)} bulk yield strains, because the harder slices creep faster",
-            "at first and strain them. At a strain range of three the slices start their dwells",
-            "with $Z = 3$ at the stresses that they tend to with $Z = 1$ (@sec:cycle), and the",
-            f"surface has {sig(low['creep_over_bulk'][-1], 2)} times the creep strain of the",
-            f"bulk, against {sig(still['creep_over_bulk'][-1], 2)} times with $Z = 1$. Over that",
-            f"dwell its creep strain is {sig(low['own_follow_up'][-1], 2)} times the elastic",
-            "strain that it loses. That is its own follow-up factor for the whole dwell, about",
-            "twice the one that the structure gives. The largest excess of a slice over the mean",
-            f"in all the runs, in creep and plastic strain together, was {sig(largest, 2)} of",
-            "its start-of-dwell elastic strain, within the bound of @eq:excess.",
+            "and the slice of the layer with the lowest yield stress also yield in the dwell, by",
+            f"{sig(flow[0], 1)} and {sig(flow[1], 1)} bulk yield strains, because the slices of",
+            "higher yield stress initially creep faster and impose strain on them.",
+        ),
+        text(
+            "At a strain range of three bulk yield strains the start-of-dwell stresses with",
+            "$Z = 3$ are those approached with $Z = 1$ (@sec:cycle). The creep strain of the",
+            f"surface slice is {sig(low['creep_over_bulk'][-1], 2)} times that of the bulk,",
+            f"against {sig(still['creep_over_bulk'][-1], 2)} times with $Z = 1$. Over that dwell",
+            f"its creep strain is {sig(low['own_follow_up'][-1], 2)} times the decrease of its",
+            "elastic strain. This ratio is the follow-up factor of the slice for the whole dwell",
+            "and is about twice that of the structure. The largest excess of a slice over the mean",
+            f"in all analyses, in creep and plastic strain together, was {sig(largest, 2)} of its",
+            "start-of-dwell elastic strain, within the bound of @eq:excess.",
         ),
         tables.follow_up(f),
     ]

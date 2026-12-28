@@ -1,4 +1,4 @@
-"""Typeset the paper on a carburised layer under cyclic loading with dwells.
+"""Typeset the paper.
 
     python paper.py    # writes ../part-5-cyclic-dwell.pdf and page images in pages/
 
@@ -9,7 +9,7 @@ from results.json, which study.py writes. To change a number, change its source 
 
 from pathlib import Path
 
-from paperkit import opening, typeset
+from paperkit import typeset
 
 from numbered import Numbered
 from sections import (
@@ -24,10 +24,7 @@ from sections import (
     statement,
 )
 
-# In reading order: what is claimed and what is known, the model, one dwell with follow-up,
-# the layer against the bulk in one dwell, the cycle, and the limits. The statement on AI use
-# closes the body, just before the references. Appendix A lists the Lean statements.
-BODY = (front, opening, introduction, setting, dwell, compare, cycle, limits, statement)
+BODY = (front, introduction, setting, dwell, compare, cycle, limits, statement)
 APPENDICES = (appendix_lean,)
 
 if __name__ == "__main__":

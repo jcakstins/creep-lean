@@ -17,7 +17,7 @@ test = ["test_two_bar.py: test_creep_strains_differ_by_the_follow_up_strain"]
 
 [[result]]
 id = "one-way"
-what = "The stresses move one way, towards the steady state"
+what = "Monotonic redistribution of the stresses towards the steady state"
 test = [
     "test_two_bar.py: test_stress_moves_one_way_and_strain_stays_near_the_steady_line",
     "test_two_bar.py: test_steady_state_matches_closed_form_and_is_approached",
@@ -52,7 +52,7 @@ study = ["graded_loading"]
 
 [[result]]
 id = "upper-bound"
-what = "The single-point equation bounds either bar"
+what = "Bounds from the single-point relaxation equation for either bar"
 algebra = [
     "two_bar.py: at one stress: rate of the two bars - rate of the single point = -(E2/Z) (f* - f1)",
     "two_bar.py: mirror image: both model equations change sign and nothing else",
@@ -65,7 +65,7 @@ study = ["cases", "history"]
 
 [[result]]
 id = "partner"
-what = "A partner that creeps faster, in tension and in compression"
+what = "Effect of the creep rate of the adjacent bar, in tension and in compression"
 test = [
     "test_two_bar.py: test_faster_partner_in_tension_raises_the_stress",
     "test_two_bar.py: test_faster_partner_lowers_layer_damage_under_displacement_control",
@@ -109,7 +109,7 @@ study = ["displacement_control"]
 
 [[result]]
 id = "uniform-equivalent"
-what = "A uniform layer in place of a graded one, and the two averages that miss"
+what = "Uniform layer equivalent to a graded layer, and the two averages that are not"
 algebra = [
     "graded.py: Phi (A_eq)^(-1/n) = sum phi_i A_i^(-1/n)",
     "graded.py: A_eq (r mean k)^n = r^n",
@@ -138,7 +138,7 @@ test = [
 
 [[result]]
 id = "energy"
-what = "The energy theorems of Boyle and Spence for bars, and which bound is tighter"
+what = "The energy theorems of Boyle and Spence for bars, and the conditions for the tighter bound"
 algebra = [
     "bars.py: energy rate = -sum phi_i (s_i - s_i*) (f_i - r)",
     "bars.py: elastic start: U(s*) - U(s(0)) = sum phi_i E_i q_i^2 / 2",
@@ -198,7 +198,7 @@ lean = ["IsFloorDwell"]
 
 [[equation]]
 id = "eq:integrals"
-what = "The integral of a rate that does not fall with stress"
+what = "The integral of a rate that does not decrease with stress"
 lean = ["twoBar_integral_bounds", "twoBar_integral_bounds_gaining"]
 test = [
     "test_two_bar.py: test_single_point_equation_with_primary_load_is_an_upper_bound",
@@ -208,7 +208,7 @@ study = ["cases"]
 
 [[equation]]
 id = "eq:thin"
-what = "The start, the steady state and the allowance of a thin layer from two ratios"
+what = "The initial state, the steady state and the allowance of a thin layer from two ratios"
 lean = ["layer_allowance", "thin_layer_allowance"]
 algebra = [
     "two_bar.py: allowance = Z P phi1 (tau - rho) / (E2 (phi1 + phi2 tau) (phi1 + phi2 rho))",
@@ -225,7 +225,7 @@ what = "The largest over-strain of many bars is not negative and the smallest is
 lean = ["IsBars.exists_ge", "IsBars.exists_le"]
 
 [[claim]]
-what = "A finite family of functions whose largest member never rises stays below its largest start value (Section 3)"
+what = "A finite family of functions whose largest member does not increase remains below its largest initial value (Section 3)"
 lean = ["family_le_of_max_nonincreasing"]
 
 [[claim]]
@@ -234,7 +234,7 @@ lean = ["twoBar_spread_eq_allowance"]
 algebra = ["bars.py: two bars: spread of the over-strains = Z (s_2(0) - s_2*) / E_2"]
 
 [[claim]]
-what = "A bar cut into slices keeps its over-strains, and so the constant of the bounds (Sections 1 and 3)"
+what = "A bar divided into slices retains its over-strains, and so the constant of the bounds (Sections 1 and 3)"
 lean = ["IsBars.slices"]
 
 [[claim]]
@@ -265,11 +265,11 @@ lean = ["twoBar_norton_matched"]
 test = ["test_two_bar.py: test_matching_moduli_leave_nothing_to_redistribute"]
 
 [[claim]]
-what = "One-way movement of the stresses fails for three or more bars: one computed example (Sections 3 and 5)"
+what = "Monotonic redistribution does not extend to three or more bars: one computed example (Sections 3 and 4)"
 study = ["graded_loading"]
 
 [[claim]]
-what = "The single-point equation is almost exact for the case of the figure (Section 5)"
+what = "The single-point equation is nearly exact for the case of the figure (Section 4)"
 study = ["history"]
 
 [[claim]]
@@ -290,12 +290,12 @@ algebra = [
 ]
 
 [[claim]]
-what = "A layer sheds stress if it is stronger in tension than in creep, relative to the bulk (Section 5)"
+what = "A layer sheds stress if its strength relative to the bulk is higher in tension than in creep (Section 4)"
 lean = ["layer_allowance_pos_iff"]
 algebra = ["two_bar.py: allowance = Z P phi1 (tau - rho) / (E2 (phi1 + phi2 tau) (phi1 + phi2 rho))"]
 
 [[claim]]
-what = "The creep strength ratio that a measured reduction of the creep rate implies (Section 5)"
+what = "The creep strength ratio that a measured reduction of the creep rate implies (Section 4)"
 lean = ["strength_ratio_of_reduction", "one_lt_reduction_iff"]
 algebra = ["two_bar.py: strength ratio from the reduction: rho - 1 = (R^(1/n) - 1) / phi2"]
 test = ["test_two_bar.py: test_the_strength_ratio_inverts_the_reduction"]

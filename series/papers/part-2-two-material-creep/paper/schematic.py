@@ -1,4 +1,4 @@
-"""The model of Part II as a schematic: what the model is, and what the paper asks of it."""
+"""Schematic of the two-bar model and of the stress redistribution in it."""
 
 from __future__ import annotations
 
@@ -63,16 +63,16 @@ def _bars(ax, slices: int) -> None:
         )
     _arrow(ax, (right + 0.3, 2.25), (right + 1.9, 2.25))
     ax.text(right + 2.05, 2.25, "constant\nload", color=MUTED, va="center")
-    ax.text((left + right) / 2, 0.62, "one strain for all", color=MUTED, ha="center", va="top")
+    ax.text((left + right) / 2, 0.62, "common strain", color=MUTED, ha="center", va="top")
 
 
 def two_bars(brand, height: float = 0.36):
-    """Part II: two bars joined at their ends, and stress moving from the bulk to the layer."""
+    """Two bars connected at their ends, and the redistribution of stress to the layer."""
     fig, model, sketch = _canvas(brand, height)
     _bars(model, 1)
     model.text(3.55, 1.6, "bar 1: bulk", color=MUTED, ha="center", va="center")
-    model.text(0.9, 3.85, "bar 2: layer, creeps more slowly", color=ACCENT, va="bottom")
-    model.set_title("(a) The model", loc="left")
+    model.text(0.9, 3.85, "bar 2: layer (lower creep rate)", color=ACCENT, va="bottom")
+    model.set_title("(a) Two-bar model", loc="left")
 
     # Two Norton bars of equal modulus under a constant mean stress, integrated by small steps.
     share, slower, exponent = np.array([0.85, 0.15]), np.array([1.0, 20.0]), 5.0
@@ -94,7 +94,7 @@ def two_bars(brand, height: float = 0.36):
     sketch.text(time[-1] * 0.7, history[-1, 0] + 0.04, "bulk", color=MUTED, va="bottom")
     sketch.text(time[-1], steady[1] + 0.03, "steady state", color=MUTED, ha="right", va="bottom")
     sketch.annotate(
-        "both start at\nthe mean stress",
+        "initial stress equal\nto the mean stress",
         xy=(0.0, 1.0),
         xytext=(time[-1] * 0.3, 1.22),
         color=MUTED,
@@ -103,15 +103,14 @@ def two_bars(brand, height: float = 0.36):
     )
     sketch.set_ylim(0.75, steady[1] + 0.2)
     _bare(sketch, r"Time since loading, $t$", r"Stress, $\sigma_i$")
-    sketch.set_title("(b) What creep does (sketch)", loc="left")
+    sketch.set_title("(b) Stress redistribution (schematic)", loc="left")
     return fig
 
 
 TWO_BARS = (
-    "The model and the question. (a) Two bars are joined at their ends. They carry a constant "
-    "load between them and have the same strain. Bar 2, the layer, creeps more slowly than "
-    "bar 1, the bulk. (b) A sketch of what creep does after elastic loading with equal "
-    "moduli, with no measured numbers: stress moves "
-    "from the bulk into the layer until both creep at the same rate. The paper bounds how far "
-    "the creep strain of each bar is from its steady-state line while this happens."
+    "Two-bar model. (a) Two bars connected at their ends under a constant load, with a common "
+    "total strain. The creep rate of bar 2, the layer, is lower than that of bar 1, the bulk, at "
+    "equal stress. (b) Schematic evolution of the stresses after elastic loading with equal "
+    "moduli, not based on measured values: stress is redistributed from the bulk to the layer "
+    "until both creep at the same rate."
 )

@@ -1,7 +1,6 @@
-"""The schematic of Part V: a section cut into slices, the strain cycle, and what the cycle
-does to a hard slice. Parts (a) and (b) are drawings. Part (c) is computed: it is drawn from
-the start, the end and the bottom stress of each cycle, as the study of Part V
-stores them.
+"""The schematic: the layered section, the strain cycle, and the stress-strain response of the
+bulk and of the surface slice. Panels (a) and (b) are drawings. Panel (c) is computed: it is drawn
+from the start, the end and the bottom stress of each cycle, as the study stores them.
 """
 
 from __future__ import annotations
@@ -46,14 +45,14 @@ def _section(ax) -> None:
     ax.text(
         left - 0.4,
         2.8,
-        "layer: harder slices\nthat creep more slowly,\nhardest at the surface",
+        "layer: higher yield stress\nand lower creep rate,\ngraded to the surface",
         color=ACCENT,
         ha="right",
         va="center",
     )
-    ax.text(middle, 0.36, "every slice has the same strain", color=MUTED, ha="center", va="top")
+    ax.text(middle, 0.36, "uniform strain in all slices", color=MUTED, ha="center", va="top")
     _spring(ax, right + 0.18, 10.4, 2.1)
-    ax.text(9.1, 2.4, "spring: elastic\nfollow-up $Z$", color=MUTED, ha="center", va="bottom")
+    ax.text(9.5, 2.4, "elastic structure,\nfollow-up $Z$", color=MUTED, ha="center", va="bottom")
     ax.add_patch(
         FancyArrowPatch(
             (10.6, 2.1),
@@ -64,8 +63,8 @@ def _section(ax) -> None:
             linewidth=1.2,
         )
     )
-    ax.text(12.5, 2.1, "displacement cycled,\nwith a dwell", color=MUTED, va="center")
-    ax.set_title("(a) The section (not to scale)", loc="left")
+    ax.text(12.5, 2.1, "cyclic displacement\nwith dwell", color=MUTED, va="center")
+    ax.set_title("(a) Layered section (not to scale)", loc="left")
 
 
 def _history(ax) -> None:
@@ -84,7 +83,7 @@ def _history(ax) -> None:
     ax.set_xlabel("Time")
     ax.set_ylabel(r"Strain, $\varepsilon$")
     ax.grid(False)
-    ax.set_title("(b) The cycle", loc="left")
+    ax.set_title("(b) Strain cycle", loc="left")
 
 
 def _path(slice_: dict, strain_range: float, cycle: int, before: float):
@@ -157,9 +156,16 @@ def _loops(ax, loops: dict) -> None:
     # The labels hang at the top, the middle and the foot of the axes, so that they stay apart
     # when the layout draws the figure shorter.
     marks = (
-        (hard, 0, ACCENT_LIGHT, ACCENT, "surface slice, first dwell:\nstarts at its yield", "top"),
-        (hard, last, ACCENT, ACCENT, "surface slice, steady\ncycle: starts here", "center"),
-        (bulk, last, CONTEXT, MUTED, "bulk: every dwell\nstarts at its yield", "bottom"),
+        (
+            hard,
+            0,
+            ACCENT_LIGHT,
+            ACCENT,
+            "surface slice, first dwell:\nstart at yield stress",
+            "top",
+        ),
+        (hard, last, ACCENT, ACCENT, "surface slice, steady\ncycle: start of dwell", "center"),
+        (bulk, last, CONTEXT, MUTED, "bulk, every dwell:\nstart at yield stress", "bottom"),
     )
     for slice_, cycle, colour, ink, label, side in marks:
         stress = slice_["start"][cycle]
@@ -205,7 +211,7 @@ def _loops(ax, loops: dict) -> None:
     ax.set_ylim(-hard["yield"] - 0.3, hard["yield"] + 0.6)
     ax.set_xlabel(r"Strain, $\varepsilon / \varepsilon_{yB}$", loc="left")
     ax.set_ylabel(r"Stress, $\sigma / \sigma_{yB}$")
-    ax.set_title("(c) What the cycle does", loc="left")
+    ax.set_title("(c) Stress–strain response", loc="left")
 
 
 def setup(loops: dict, brand, height: float = 0.66):
@@ -226,19 +232,20 @@ def setup(loops: dict, brand, height: float = 0.66):
 
 
 CAPTION = (
-    "The model and the question. (a) The section is cut into slices that share one strain. "
-    "The slices of the layer are harder than the bulk and creep more slowly. A spring in series "
-    "gives elastic follow-up. (b) The strain is cycled, with a dwell at the top of each cycle. "
+    "Layered section, strain cycle and stress–strain response. (a) Section divided into slices "
+    "that share one strain. The slices of the layer have a higher yield stress and a lower creep "
+    "rate than the bulk. The structure in series, drawn as a spring, provides elastic follow-up. "
+    "(b) Cyclic strain with a dwell at the maximum strain of each cycle. "
     "(c) Computed stress against strain under strain control, for a strain range of {range:.0f} "
-    "bulk yield strains. The axes are in units of the bulk yield stress and yield strain. "
+    "bulk yield strains, normalised by the yield stress and the yield strain of the bulk. "
     "The bulk (grey) yields in both directions and starts every dwell at "
     "its yield stress. The surface slice of the layer (blue), with {hard:.1f} times the yield "
-    "stress and {stiffness:.1f} times the modulus, starts its first dwell at its own yield stress "
-    "(thin line). Its later dwells "
-    "start at {steady:.1f} (thick line). The dwell relaxes the bulk to {relaxed:g} of its yield "
-    "stress. The numbers follow the surface slice: 1, first loading, "
-    "up to its yield stress; 2, the first dwell, in which its stress relaxes; 3, unloading, "
-    "which ends in yield in compression; 4, reloading, which stops below the tensile yield "
+    "stress and {stiffness:.1f} times the modulus of the bulk, starts its first dwell at its own "
+    "yield stress (thin line). Its later dwells "
+    "start at {steady:.1f} times the yield stress of the bulk (thick line). In the dwell the bulk "
+    "relaxes to {relaxed:g} of its yield stress. The numbers refer to the surface slice: 1, first "
+    "loading up to its yield stress; 2, stress relaxation in the first dwell; 3, unloading "
+    "to yield in compression; 4, reloading to a stress below the tensile yield "
     "stress; 5, every later dwell. Steps 3 to 5 then repeat."
 )
 

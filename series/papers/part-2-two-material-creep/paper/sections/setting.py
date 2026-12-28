@@ -1,4 +1,4 @@
-"""Section 2: the model, and the three known results that carry the proofs."""
+"""Section 2: the governing equations, and the three known results used in the proofs."""
 
 from __future__ import annotations
 
@@ -15,17 +15,18 @@ import schematic
 def section(paper: Context) -> list:
     n = paper.numbered
     return [
-        "## The model and the known results used {#sec:model}",
+        "## Formulation and preliminary results {#sec:model}",
+        "### Governing equations",
         text(
-            "Two bars are joined at their ends. Bar $i$ has Young's modulus $E_i$, a share",
-            "$phi_i$ of the cross-section, stress $sigma_i$, creep law $f_i$ (creep strain",
-            "rate as a function of stress) and creep strain $c_i$ accumulated in the dwell.",
-            "In the application bar 1 is the bulk and bar 2 the layer. The bars carry the mean",
-            "stress $P$ between them and have one total strain. The moduli and the shares are",
-            "positive. The shares of a whole section add up to 1, and the statements that need",
-            "this say so:",
+            "Two bars are connected at their ends (@fig:model). Bar $i$ has Young's modulus",
+            "$E_i$, the area fraction $phi_i$ of the cross-section, the stress $sigma_i$, the",
+            "creep law $f_i$, which gives the creep strain rate as a function of stress, and the",
+            "creep strain $c_i$ accumulated during the dwell. In the application bar 1 represents",
+            "the bulk and bar 2 the layer. The two bars together carry the mean stress $P$ and",
+            "have a common total strain. The moduli and the area fractions are positive. The area",
+            "fractions of a complete section add up to 1, and this condition is stated where it",
+            "is required. The governing equations are",
         ),
-        tb.figure(schematic.two_bars(KIT), caption=schematic.TWO_BARS, label="fig:model"),
         tb.equation(
             "phi_1 sigma_1 + phi_2 sigma_2 = P, quad "
             "sigma_1 / E_1 + c_1 = sigma_2 / E_2 + c_2 + m, quad D^+ c_i = f_i (sigma_i), quad "
@@ -33,21 +34,24 @@ def section(paper: Context) -> list:
             label="eq:model",
         ),
         text(
-            "$D^+$ is the right derivative, and the creep strains are continuous in time: a creep",
-            "strain that jumps is not a solution. The *mismatch strain* $m$ is zero after elastic",
-            "loading; plastic strain on loading, a difference in thermal expansion and a",
-            "residual stress all enter through it, so the results hold for any start of the",
-            "dwell. The creep laws are assumed non-decreasing in stress and nothing more,",
-            "unless a result says otherwise. *Norton's law* is one of them. It is taken as odd",
-            "in stress: the rate is $A sigma^n$ for $sigma >= 0$ and $-A abs(sigma)^n$ for",
-            "$sigma < 0$, with $A > 0$ and $n > 0$, so that a bar in compression creeps as fast",
-            "as one in tension, the other way. A *steady-state stress* $sigma_2^*$ is one at",
-            "which both bars creep at one rate, $dot(epsilon)^* = f_2 (sigma_2^*) = f_1",
-            "(sigma_1^*)$ with $sigma_1^* = (P - phi_2 sigma_2^*) \\/ phi_1$.",
+            "$D^+$ denotes the right derivative, and the creep strains are continuous in time: a",
+            "function with a discontinuous creep strain is not a solution. The *mismatch strain*",
+            "$m$ is zero after elastic loading. Plastic strain on loading, a difference in",
+            "thermal expansion and a residual stress are all represented by $m$, so that the",
+            "results hold for any initial state of the dwell. The creep laws are assumed to be",
+            "non-decreasing in stress, and no further assumption is made unless it is stated.",
+            "*Norton's law* satisfies this condition. It is taken as odd in stress: the rate is",
+            "$A sigma^n$ for $sigma >= 0$ and $-A abs(sigma)^n$ for $sigma < 0$, with $A > 0$ and",
+            "$n > 0$, so that the creep rates in tension and compression are equal in magnitude",
+            "and opposite in sign. A *steady-state stress* $sigma_2^*$ is one at which both bars",
+            "creep at a common rate, $dot(epsilon)^* = f_2 (sigma_2^*) = f_1 (sigma_1^*)$ with",
+            "$sigma_1^* = (P - phi_2 sigma_2^*) \\/ phi_1$.",
         ),
+        tb.figure(schematic.two_bars(KIT), caption=schematic.TWO_BARS, label="fig:model"),
         text(
-            "A graded layer is cut into slices, each a bar. Bars $i = 1, ..., N$ have one",
-            "total strain $epsilon(t)$ and mismatch strains $m_i$:",
+            "A graded layer is divided into slices, each of which is represented by a bar. The",
+            "bars $i = 1, ..., N$ have a common total strain $epsilon(t)$ and the mismatch",
+            "strains $m_i$:",
         ),
         tb.equation(
             "sigma_i / E_i + c_i + m_i = epsilon, quad sum_i phi_i sigma_i = P, quad "
@@ -55,13 +59,15 @@ def section(paper: Context) -> list:
             label="eq:bars",
         ),
         text(
-            "The creep strains are again continuous in time.",
-            "Steady-state stresses $sigma_i^*$ share the load, and at them every bar creeps at",
-            "one rate $dot(epsilon)^*$. The *elastic over-strain* of bar $i$ at the start is",
-            "$q_i = (sigma_i (0) - sigma_i^*) \\/ E_i$.",
+            "The creep strains are again continuous in time. The steady-state stresses",
+            "$sigma_i^*$ carry the load $P$, and at these stresses every bar creeps at a common",
+            "rate $dot(epsilon)^*$. The *elastic over-strain* of bar $i$ at the start of the",
+            "dwell is $q_i = (sigma_i (0) - sigma_i^*) \\/ E_i$.",
         ),
+        "### Preliminary results",
         text(
-            "Three known results carry the proofs of @sec:results. The first is the one tool:",
+            "The proofs of @sec:results rest on three known results. The first is a comparison",
+            "principle for two functions of time:",
         ),
         n.statement(
             "comparison",
@@ -70,8 +76,8 @@ def section(paper: Context) -> list:
             $u(t) > v(t)$, then $u <= v$ on $[0, T]$.""",
         ),
         text(
-            "It is proved in Part I [@cakstins2026] and needs no Lipschitz condition on the",
-            "creep laws. The second is the elimination of $sigma_1$ from @eq:model:",
+            "It is proved in [@cakstins2026] and does not require a Lipschitz condition on the",
+            "creep laws. The second is obtained by elimination of $sigma_1$ from @eq:model:",
         ),
         tb.equation(
             "sigma_2 (t) = sigma_2 (0) - E_2 / Z (c_2 (t) - c_1 (t)), quad "
@@ -86,30 +92,30 @@ def section(paper: Context) -> list:
             modulus $E_2$, follow-up factor $Z$ and the creep law $h$.""",
         ),
         text(
-            "That the two equations reduce to one is noted by Boyle and Spence",
+            "The reduction of the two equations to one was noted by Boyle and Spence",
             "[@boylespence1983, Section 7.1]. $Z$ is the classical follow-up factor of bar 2",
-            "beside an *elastic* bar 1 [@robinson1955; @boylenakamura1987]. That the same",
-            "factor serves when the partner creeps, the creep entering only through the",
-            "difference $h$ of the two rates, was not found stated in the sources read. Read",
-            "the other way, the first relation says that the creep strains of the two bars",
-            "differ by exactly the elastic follow-up strain of the stress change so far.",
+            "adjacent to an *elastic* bar 1 [@robinson1955; @boylenakamura1987]. No statement was",
+            "found in the sources consulted that the same factor applies when the adjacent bar",
+            "creeps, with the creep entering only through the difference $h$ of the two rates.",
+            "Equivalently, the first relation states that the creep strains of the two bars",
+            "differ by exactly the elastic follow-up strain of the stress change up to that time.",
         ),
         n.statement(
             "one-way",
             """Let $sigma_2^*$ be a steady-state stress and $sigma_2 (0) >= sigma_2^*$. Then
-            $sigma_2$ never increases and stays in $[sigma_2^*, sigma_2 (0)]$, while $sigma_1$
-            never decreases and never exceeds $sigma_1^*$. If the dwell has no end and $f_2$ is
-            strictly increasing, $sigma_2 (t) -> sigma_2^*$. If $sigma_2 (0) < sigma_2^*$ all
-            this holds with the labels of the bars exchanged, also in the condition on
-            $f_2$.""",
+            $sigma_2$ does not increase and remains in $[sigma_2^*, sigma_2 (0)]$, while $sigma_1$
+            does not decrease and does not exceed $sigma_1^*$. If the dwell is of unlimited
+            duration and $f_2$ is strictly increasing, $sigma_2 (t) -> sigma_2^*$. If $sigma_2 (0) <
+            sigma_2^*$, all of these statements hold with the labels of the bars exchanged, also in
+            the condition on $f_2$.""",
         ),
         text(
-            "One bar *sheds* stress, the other *gains* it, and neither overshoots. For two",
-            "bars this is a case of the energy theorem of Boyle and Spence, their Result 1,",
-            "taken up in @sec:prior: the stresses that carry no load form a one-parameter",
-            "family, so an",
-            "energy of the difference that never rises is a stress difference that never",
-            "rises. Appendix A gives the proof by comparison, which is the route of the Lean",
-            "proof, and proves their Result 1 for bars in parallel.",
+            "One bar *sheds* stress, the other *gains* it, and neither stress passes its",
+            "steady-state value. For two bars this is a case of the energy theorem of Boyle and",
+            "Spence, their Result 1, which is discussed in @sec:prior: the stresses that are in",
+            "equilibrium with zero load form a one-parameter family, so that the magnitude of the",
+            "stress difference does not increase if the energy of the difference does not.",
+            "Appendix A gives the proof by comparison, which is the route of the Lean proof, and",
+            "proves Result 1 for bars in parallel.",
         ),
     ]

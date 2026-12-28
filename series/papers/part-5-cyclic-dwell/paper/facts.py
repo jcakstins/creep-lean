@@ -15,12 +15,6 @@ def signed(value: float, digits: int = 2) -> str:
     return sig(value, digits).replace("-", "\u2212")
 
 
-def span(values, digits: int = 2) -> str:
-    """The range of `values` in words: "1.4 to 2.3"."""
-    low, high = signed(min(values), digits), signed(max(values), digits)
-    return low if low == high else f"{low} to {high}"
-
-
 @dataclass(frozen=True)
 class Facts:
     results: dict

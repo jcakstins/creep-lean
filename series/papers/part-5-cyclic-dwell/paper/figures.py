@@ -1,8 +1,8 @@
 """The paper's figures. Each takes the paper's facts and returns a matplotlib figure in the
 look of the papers' kit.
 
-One style throughout the series: the series the text is about takes the accent colour, what it
-is compared with steps back to grey, and reference lines are thin, dashed and grey.
+One style throughout: the data that the text discusses take the accent colour, the data for
+comparison are grey, and reference lines are thin, dashed and grey.
 """
 
 from __future__ import annotations
@@ -50,7 +50,7 @@ def _figure(height: float, columns: int = 1):
 
 def cycle(f: Facts, height: float = 0.44):
     """Left: the steady start-of-dwell stress of a slice against its yield stress, for three
-    strain ranges. Right: its creep strain per cycle over the bulk's."""
+    strain ranges. Right: its creep strain per cycle relative to that of the bulk."""
     fig, (left, right) = _figure(height, 2)
     study = f.results["cycle"]
     yields, few = np.array(study["yields"]), np.array(study["solver_yields"])
@@ -91,7 +91,9 @@ def cycle(f: Facts, height: float = 0.44):
     left.set_ylim(0.0, 3.7)
     key = [
         Line2D([], [], color=MUTED, linewidth=2.0, label="closed form"),
-        Line2D([], [], color=MUTED, marker="o", linestyle="none", markersize=4.5, label="solver"),
+        Line2D(
+            [], [], color=MUTED, marker="o", linestyle="none", markersize=4.5, label="numerical"
+        ),
         Line2D(
             [],
             [],
@@ -109,7 +111,7 @@ def cycle(f: Facts, height: float = 0.44):
     ):
         right.text(x, y, _range(strain_range), color=colour, ha=align, va="center")
     right.axhline(1.0, color=CONTEXT, linewidth=0.8, linestyle="--")
-    right.text(1.05, 0.92, "the bulk", color=MUTED, ha="left", va="top")
+    right.text(1.05, 0.92, "bulk", color=MUTED, ha="left", va="top")
     right.set_yscale("log")
     right.set_ylim(0.2, 10.0)
     right.set_yticks([0.3, 1.0, 3.0, 10.0], ["0.3", "1", "3", "10"])
@@ -133,10 +135,10 @@ def _regions(ax, f: Facts, right: float) -> None:
 
 
 def regions(f: Facts, height: float = 0.46):
-    """The plane of strain range and slice yield stress: where the steady cycle of a slice has
-    no more creep strain than the bulk for every dwell length, where it has at least as much,
-    and between them the lines of equal creep strain for two dwell lengths. The right panel
-    enlarges the narrow band between the two at the surface of the layer."""
+    """The plane of strain range and slice yield stress: the regions in which the creep strain per
+    steady cycle of a slice is at most or at least that of the bulk for every dwell length, and
+    between them the lines of equal creep strain for two dwell lengths. The right panel enlarges
+    the narrow band between the two at the surface of the layer."""
     fig, (ax, near) = _figure(height, 2)
     left, right = 1.2, 6.0
     _regions(ax, f, right)
@@ -144,8 +146,8 @@ def regions(f: Facts, height: float = 0.46):
     ranges = np.linspace(2.0, right, 200)
     slope = (f.stiffness_ratio - 1) / (f.surface_yield - 1)
     ax.plot(ranges, (1 - slope) * ranges / (2 - slope * ranges), color=ACCENT, linewidth=1.2)
-    ax.text(1.35, 1.9, "less creep\nstrain", color=MUTED, va="center")
-    ax.text(4.6, 1.5, "more creep\nstrain", color=ACCENT, va="center")
+    ax.text(1.35, 1.9, "lower creep\nstrain", color=MUTED, va="center")
+    ax.text(4.6, 1.5, "higher creep\nstrain", color=ACCENT, va="center")
     _regions(near, f, right)
     window = (2.95, 3.3), (2.55, 2.95)
     near.set_xlim(*window[0])
@@ -171,5 +173,5 @@ def regions(f: Facts, height: float = 0.46):
         panel.set_xlabel(r"Strain range, $\Delta\varepsilon / \varepsilon_{yB}$")
         # The figure is copied by pickling, so the two scale functions cannot be lambdas.
         top = panel.secondary_xaxis("top", functions=(partial(mul, scale), partial(_over, scale)))
-        top.set_xlabel(r"$\Delta\varepsilon$ for the cast of the tests (%)")
+        top.set_xlabel(r"$\Delta\varepsilon$ for the tested cast (%)")
     return fig

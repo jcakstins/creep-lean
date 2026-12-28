@@ -1,4 +1,4 @@
-"""Appendix A: which Lean statements stand behind each numbered result."""
+"""Appendix A: the Lean statements of each numbered result."""
 
 from __future__ import annotations
 
@@ -20,21 +20,23 @@ def _entry(n: Numbered, key: str) -> str:
 def section(paper: Context) -> list:
     n = paper.numbered
     return [
-        "## Appendix A. The Lean statements behind each result {#app:lean}",
+        "## Appendix A. Lean statements of the numbered results {#app:lean}",
         text(
-            "The files are in the `lean` folder of this paper in the repository, which lists",
-            "its papers by title. `CyclicDwell.lean` holds the dwell with follow-up, the slice",
-            "against the bulk, and the rules of the cycle. `OneDwell.lean` derives @eq:follow",
-            "from a structure in series and completes the comparison in one dwell.",
-            "`PlasticCycle.lean` derives the cycle from the laws of perfect plasticity and",
-            "combines it with the dwell. `Example.lean` applies every statement that has",
-            "conditions to sections, slices and cycles that are written out in full. The",
-            "definitions of creep law and dwell, the closed form of Norton relaxation",
-            "(statement A4) and the proof that a dwell has one stress history (statement A1)",
-            "are those of Part I [@cakstins2026]. The exact Lean text of every statement is in",
-            "`statements.md`,",
-            "generated from the Lean sources with Lean's own report of the axioms each theorem",
-            "depends on. The hypotheses in the Lean file are the authoritative ones.",
+            "The files are in the folder `lean/Part5` of this paper in the repository.",
+            "`CyclicDwell.lean` contains the dwell with follow-up, the comparison of slice and",
+            "bulk, and the rules of the cycle. `OneDwell.lean` derives @eq:follow from a structure",
+            "in series and completes the comparison for one dwell. `PlasticCycle.lean` derives the",
+            "cycle from the laws of perfect plasticity and combines it with the dwell.",
+            "`Example.lean` applies every statement that has conditions on functions or for all",
+            "times to sections, slices and cycles that are written out in full.",
+        ),
+        text(
+            "The definitions of creep law and dwell, the closed form of Norton relaxation",
+            "(statement A4) and the proof that a dwell has a unique stress history (statement A1)",
+            "are those of [@cakstins2026]. The exact Lean text of every statement, with its",
+            "hypotheses, is given in `statements.md`, which is generated from the Lean sources",
+            "with Lean's own report of the axioms on which each theorem depends. Those hypotheses",
+            "are authoritative.",
         ),
         bullets(*(_entry(n, result.key) for result in n)),
     ]
