@@ -6,6 +6,8 @@ public import Part9.Component
 public import Part9.Link
 public import Part9.Factor
 public import Part9.NormalLink
+public import Part9.Scatter
+public import Part9.Strength
 public import Part9.Example
 
 /-!
@@ -17,5 +19,7 @@ public import Part9.Example
 * `Link`: the failure probability when the link between creep rate and ductility is unknown.
 * `Factor`: one analysis under steady load gives that probability.
 * `NormalLink`: when a correlation between creep rate and ductility helps.
+* `Scatter`: how a component passes on the scatter of the casts, from one analysis.
+* `Strength`: one hidden strength for each cast, and what it predicts.
 * `Example`: every statement applied to a case with numbers.
 -/

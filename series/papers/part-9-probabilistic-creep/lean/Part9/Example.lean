@@ -4,6 +4,7 @@ public import Part7.Example.TwoBars
 public import Part9.Component
 public import Part9.Factor
 public import Part9.NormalLink
+public import Part9.Strength
 
 /-!
 # Examples that meet the conditions of the theorems
@@ -17,6 +18,8 @@ applied to a case that is written out in full, so its conditions can be met toge
 * **A cast** is a pair of numbers `(z, w)`. It creeps `exp z` times as fast as the reference metal
   and its damage rate is `exp w` times its creep rate. The pairs have any distribution, so any link
   between `z` and `w`. The score of a cast is the larger of `|z|` and `|w|`.
+* **The scatter**: the reference metal has the ductility 10 in every state. A cast has the life
+  ratio `exp z` and the ductility ratio `exp w`, or a strength that is lognormal.
 * **The link**: the creep strain is spread evenly from 0 to 1 and the ductility from 0.9 to 1.9.
 
 Status: every statement here is **proved** (no `sorry`). -/
@@ -395,5 +398,171 @@ theorem normal_link_of_bars : ((gaussianReal 0 1).prod (gaussianReal 0 1)).real
   normal_link ⟨by fun_prop, measurePreserving_fst.map_eq⟩
     ⟨by fun_prop, measurePreserving_snd.map_eq⟩ (indepFun_prod measurable_id measurable_id)
     (by norm_num) one_pos one_pos (by norm_num) (by norm_num) (by norm_num)
+
+/-! ## The scatter that the bars pass on -/
+
+/-- The damage of the first bar in the reference metal, whose ductility is 10 in every state. -/
+noncomputable def barDamage (T : ℝ) : ℝ :=
+  ∫ t in 0..T, 1 * ‖Part7.Example.rate₂ 1 (1 / 2) 0 t‖ / 10
+
+/-- The creep rate of the first bar falls with time, so its mean damage rate does not rise (G2). -/
+theorem bar_slowing : Slowing barDamage := by
+  refine slowing_of_rate (fun t _ => by positivity) (fun a ha b hb hab => ?_) fun T =>
+    Continuous.intervalIntegrable (by fun_prop) _ _
+  have h1 := Part7.Example.rate₂_mem (le_of_lt ha) 0
+  have h2 := Part7.Example.rate₂_mem (le_of_lt hb) 0
+  have h3 : Part7.Example.rate₂ 1 (1 / 2) 0 b ≤ Part7.Example.rate₂ 1 (1 / 2) 0 a := by
+    have h4 : Part7.Example.fading b ≤ Part7.Example.fading a :=
+      Real.exp_le_exp.2 (by linarith)
+    change 1 / 2 + 1 / 2 * Part7.Example.fading b ≤ 1 / 2 + 1 / 2 * Part7.Example.fading a
+    linarith
+  rw [Real.norm_of_nonneg (by linarith [h1.1, h1.2.1]),
+    Real.norm_of_nonneg (by linarith [h2.1, h2.2.1])]
+  linarith
+
+theorem barDamage_deriv (T : ℝ) :
+    HasDerivAt barDamage (1 * ‖Part7.Example.rate₂ 1 (1 / 2) 0 T‖ / 10) T :=
+  intervalIntegral.integral_hasDerivAt_right (Continuous.intervalIntegrable (by fun_prop) _ _)
+    (Continuous.stronglyMeasurableAtFilter (by fun_prop) _ _) (by fun_prop)
+
+theorem barDamage_pos {T : ℝ} (hT : 0 < T) : 0 < barDamage T := by
+  refine intervalIntegral.intervalIntegral_pos_of_pos_on
+    (Continuous.intervalIntegrable (by fun_prop) _ _) (fun t _ => ?_) hT
+  have h1 : 0 < Part7.Example.rate₂ 1 (1 / 2) 0 t := by
+    change 0 < 1 / 2 + 1 / 2 * Real.exp _
+    positivity
+  have := norm_pos_iff.2 h1.ne'
+  positivity
+
+theorem barDamage_measurable : Measurable barDamage :=
+  (continuous_iff_continuousAt.2 fun T => (barDamage_deriv T).continuousAt).measurable
+
+/-- A cast that creeps twice as fast and has half the ductility: a quarter of the life in the test,
+and twice the damage that the analysis has at the double time (G1). -/
+theorem bar_of_cast (T : ℝ) :
+    ∫ t in 0..T, 1 * ‖(2 : ℝ) • Part7.Example.rate₂ 1 (1 / 2) 0 (2 * t)‖ / (1 / 2 * 10) =
+      castDamage barDamage T (1 / 2 / 2) (1 / 2) :=
+  (damage_of_cast (T := T) two_pos one_half_pos (fun T' => run T') 0 fun _ => 10).2.2
+
+/-- A cast with a third of the life of the reference metal and 0.8 of its ductility has between 1.25
+and 3 times its damage (G3). -/
+theorem bar_between {T : ℝ} (hT : 0 < T) :
+    castDamage barDamage T (1 / 3) 0.8 ∈ Icc (1.25 * barDamage T) (3 * barDamage T) := by
+  have h := between.1 bar_slowing hT one_pos one_pos (show (0 : ℝ) < 1 / 3 by norm_num)
+    (show (0 : ℝ) < 0.8 by norm_num)
+  rw [show castDamage barDamage T 1 1 = barDamage T by simp [castDamage]] at h
+  norm_num at h ⊢
+  exact h
+
+/-- The weights of life and ductility in the bar at any time (G4). -/
+theorem bar_weights {T : ℝ} (hT : 0 < T) : rateRatio barDamage (1 / 1 * T) ∈ Icc 0 1 :=
+  (weights hT one_pos one_pos (barDamage_deriv _).differentiableAt
+    (barDamage_pos (by positivity))).2 bar_slowing
+
+theorem memLp_normal : MemLp (fun x : ℝ => x) 2 (gaussianReal 0 1) :=
+  memLp_id_gaussianReal' 2 (by norm_num)
+
+theorem variance_normal : Var[fun x : ℝ => x; gaussianReal 0 1] = 1 :=
+  variance_id_gaussianReal (μ := 0) (v := 1)
+
+/-- Life ratio and ductility ratio are lognormal and independent, with the scatter 1 of their
+logarithms. The variance of the logarithm of the damage of the bar is at most 2 (G5). -/
+theorem bar_variance {T : ℝ} (hT : 0 < T) :
+    Var[fun z : ℝ × ℝ => Real.log (castDamage barDamage T (Real.exp z.1) (Real.exp z.2));
+      (gaussianReal 0 1).prod (gaussianReal 0 1)] ≤ 1 + 1 := by
+  have h1 : MeasurePreserving Prod.fst ((gaussianReal 0 1).prod (gaussianReal 0 1))
+    (gaussianReal 0 1) := measurePreserving_fst
+  have h2 : MeasurePreserving Prod.snd ((gaussianReal 0 1).prod (gaussianReal 0 1))
+    (gaussianReal 0 1) := measurePreserving_snd
+  have h := damage_variance (μ := (gaussianReal 0 1).prod (gaussianReal 0 1)) bar_slowing
+    barDamage_measurable (fun _ => barDamage_pos) hT (k := fun z => Real.exp z.1)
+    (y := fun z => Real.exp z.2) (fun _ => Real.exp_pos _) (fun _ => Real.exp_pos _)
+    (by fun_prop) (by fun_prop)
+    (by simpa only [Real.log_exp, Function.comp_def] using
+      memLp_normal.comp_measurePreserving h1)
+    (by simpa only [Real.log_exp, Function.comp_def] using
+      memLp_normal.comp_measurePreserving h2)
+  simp only [Real.log_exp] at h
+  refine h.trans (le_of_eq (congrArg₂ _ ?_ ?_))
+  · exact (h1.variance_fun_comp (f := fun x => x) (by fun_prop)).trans variance_normal
+  · exact (h2.variance_fun_comp (f := fun x => x) (by fun_prop)).trans variance_normal
+
+/-- 19 casts are tested. The chance that the bar of the next cast has more damage at any time than
+the highest scatter factor times the damage in the reference metal is at most 5 % (G6). -/
+theorem twentieth_bar : (Measure.pi fun _ : Fin (19 + 1) => P).real {z | ∃ T : {T : ℝ // 0 < T},
+    highest (fun i : Fin 19 => scatterFactor (Real.exp (z i.castSucc).1)
+      (Real.exp (z i.castSucc).2)) 0 * barDamage T < castDamage barDamage T
+        (Real.exp (z (Fin.last 19)).1) (Real.exp (z (Fin.last 19)).2)} ≤ 1 / 20 := by
+  have h := untested_cast (k := fun i (z : Fin (19 + 1) → ℝ × ℝ) => Real.exp (z i).1)
+    (y := fun i z => Real.exp (z i).2)
+    (fun _ _ => Real.exp_pos _) (fun _ _ => Real.exp_pos _) (fun i => by fun_prop)
+    (fun i => by fun_prop) (drawn P (e := (id : Fin (19 + 1) → _)) Function.injective_id
+      (f := fun z => scatterFactor (Real.exp z.1) (Real.exp z.2))
+      ((by fun_prop : Measurable fun z : ℝ × ℝ => 1 / Real.exp z.1).max (by fun_prop)))
+    (fun _ : {T : ℝ // 0 < T} => bar_slowing) (T := fun T => T) (fun T => T.property) 0
+  norm_num at h ⊢
+  exact h
+
+/-! ## One strength -/
+
+/-- Two casts with the stress exponents 4 for the creep rate and 2 for the life. The second creeps
+16 times as fast and lives a quarter of the time, so one strength for each explains both (H1). -/
+theorem two_strengths : ∃ S : Fin 2 → ℝ, (∀ i, 0 < S i) ∧ ∃ A B : ℝ, 0 < A ∧ 0 < B ∧
+    ∀ i, ∀ σ : ℝ, 0 < σ →
+      (![1, 16] : Fin 2 → ℝ) i * σ ^ (4 : ℝ) = A * (σ / S i) ^ (4 : ℝ) ∧
+      (![1, 1 / 4] : Fin 2 → ℝ) i * σ ^ (-2 : ℝ) = B * (σ / S i) ^ (-2 : ℝ) := by
+  have h := (one_strength_iff (a := ![1, 16]) (b := ![1, 1 / 4]) (n := 4) (m := 2)
+    (fun i => by fin_cases i <;> simp) (fun i => by fin_cases i <;> simp) (by norm_num)).out 1 3
+  refine h.2 ⟨1, fun i => ?_⟩
+  fin_cases i
+  · simp
+  · have h1 : (16 : ℝ) ^ (2 / 4 : ℝ) = 4 := by
+      rw [show (16 : ℝ) = 4 ^ (2 : ℝ) by norm_num, ← Real.rpow_mul (by norm_num)]
+      norm_num
+    simp [h1]
+
+theorem scatter_normal : √Var[fun x : ℝ => 0.1 * x; gaussianReal 0 1] = 0.1 := by
+  rw [variance_const_mul, variance_normal, mul_one, Real.sqrt_sq (by norm_num)]
+
+/-- A lognormal strength with the scatter 0.1: the test lives scatter by 0.8 and the ductilities by
+0.2 if the stress exponents are 10 and 8 (H2). -/
+theorem strength_scatter : √Var[fun x : ℝ => Real.log (lifeRatio 8 (Real.exp (0.1 * x)));
+      gaussianReal 0 1] = 0.8 ∧
+    √Var[fun x : ℝ => Real.log (ductilityRatio 10 8 (Real.exp (0.1 * x))); gaussianReal 0 1] =
+      0.2 := by
+  have h := test_scatter (μ := gaussianReal 0 1) (S := fun x => Real.exp (0.1 * x))
+    (fun _ => Real.exp_pos _) 10 8
+  simp only [Real.log_exp, scatter_normal] at h
+  rw [h.2.2.1, h.2.2.2]
+  norm_num [abs_of_pos, abs_of_neg]
+
+/-- The damage of the bar then scatters by at most 0.8 (H3). -/
+theorem bar_scatter {T : ℝ} (hT : 0 < T) : √Var[fun x : ℝ => Real.log (castDamage barDamage T
+    (lifeRatio 8 (Real.exp (0.1 * x))) (ductilityRatio 10 8 (Real.exp (0.1 * x))));
+      gaussianReal 0 1] ≤ 0.8 := by
+  have h := component_scatter (μ := gaussianReal 0 1) bar_slowing barDamage_measurable
+    (fun _ => barDamage_pos) hT (S := fun x => Real.exp (0.1 * x)) (fun _ => Real.exp_pos _)
+    (by fun_prop) (by simpa only [Real.log_exp] using memLp_normal.const_mul 0.1) 10 8
+  simp only [Real.log_exp, scatter_normal] at h
+  refine h.trans (le_of_eq ?_)
+  norm_num [abs_of_pos, abs_of_neg]
+
+/-- With the stress exponents 10 and 8 a stronger cast has less damage in the bar if `κ` is above
+0.2 (H4). -/
+theorem bar_worst {T : ℝ} (hT : 0 < T) (h : 0.2 < rateRatio barDamage ((1 : ℝ) ^ (-10 : ℝ) * T)) :
+    ∃ v < 0, HasDerivAt (fun x => Real.log (castDamage barDamage T (lifeRatio 8 (Real.exp x))
+      (ductilityRatio 10 8 (Real.exp x)))) v (Real.log 1) := by
+  have h1 := worst_strength (D := barDamage) (n := 10) (m := 8) hT one_pos (by norm_num)
+    (barDamage_deriv _).differentiableAt (barDamage_pos (by positivity))
+  exact ⟨_, h1.2.1.2 (by norm_num at h ⊢; exact h), h1.1⟩
+
+/-- The failure probability of the bar is at most the share of the casts with a strength outside two
+limits (H5). -/
+theorem bar_failure {T : ℝ} (hT : 0 < T) : (gaussianReal 0 1).real {x | 1 ≤ castDamage barDamage T
+    (lifeRatio 8 (Real.exp x)) (ductilityRatio 10 8 (Real.exp x))} ≤
+      (gaussianReal 0 1).real {x | Real.exp x ≤ barDamage T ^ (1 / 8 : ℝ) ∨
+        barDamage T ^ (-(1 / (10 - 8)) : ℝ) ≤ Real.exp x} :=
+  (failure_of_strength bar_slowing hT (barDamage_pos hT) (by norm_num) (by norm_num)
+    fun _ => Real.exp_pos _).2
 
 end Part9.Example

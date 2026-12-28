@@ -1,0 +1,125 @@
+"""Computer algebra for the scatter that a component passes on (`lean/Part9/Factor.lean`,
+`lean/Part9/Scatter.lean`, `lean/Part9/Strength.lean`).
+
+Model. The loads are steady. In the same state a cast creeps e times as fast as the reference metal
+and has y times its ductility. Its life in a test at a constant stress is k times that of the
+reference metal. D(t) is the damage at a point of the component of the reference metal.
+
+Each step ends in an assertion that an expression simplifies to zero.
+
+Run from numerics/:   uv run python symbolic/scatter.py
+"""
+
+import sympy as sp
+
+
+def is_zero(expression: sp.Expr) -> bool:
+    return sp.simplify(sp.expand(expression)) == 0
+
+
+def step(title: str, holds: bool) -> None:
+    print(f"{'ok  ' if holds else 'FAIL'}  {title}")
+    if not holds:
+        raise SystemExit(1)
+
+
+t, T, e, y, k, x, b = sp.symbols("t T e y k x b", positive=True)
+E, sigma = sp.symbols("E sigma", positive=True)
+
+# 1. One analysis for every cast. A law is any function of the stress and of the creep strain, here
+#    for one stress with the elastic strain s / E and the strain rate sum v (total) and r (creep).
+creep, stress, move, law = (sp.Function(name) for name in ("c", "s", "u", "f"))
+clock = sp.Symbol("w", positive=True)
+rate = sp.diff(creep(e * t), t).doit()
+step(
+    "read at the time e t, the creep strain grows e times as fast",
+    is_zero(rate - e * sp.Subs(sp.diff(creep(clock), clock), clock, e * t).doit()),
+)
+fits = stress(clock) / E + creep(clock) - move(clock)
+step(
+    "stress / E + creep strain = total strain holds at the time e t if it holds at every time",
+    is_zero((stress(e * t) / E + creep(e * t) - move(e * t)) - fits.subs(clock, e * t)),
+)
+
+# 2. The damage of the cast. Checked on damage rates with a free exponent and a free constant.
+q, d0, d1 = sp.symbols("q d0 d1", positive=True)
+reference_rate = d0 + d1 * t**q
+D = sp.integrate(reference_rate, (t, 0, T))
+cast = sp.integrate(e * reference_rate.subs(t, e * t) / y, (t, 0, T))
+step("damage of the cast = D(e T) / y", is_zero(cast - D.subs(T, e * T) / y))
+
+# 3. The test at a constant stress: creep rate v and ductility w of the reference metal.
+v, w = sp.symbols("v w", positive=True)
+step("life ratio k = y / e", is_zero((y * w / (e * v)) / (w / v) - y / e))
+step("so e = y / k", is_zero(sp.solve(sp.Eq(k, y / e), e)[0] - y / k))
+
+# 4. The two limits. If the mean damage rate D(t)/t does not rise, D(b x) <= b D(x) for b >= 1; if
+#    the damage does not fall, D(x) <= D(b x). For two casts b = (y2/k2) / (y/k).
+k2, y2, value = sp.symbols("k2 y2 D_x", positive=True)
+b12 = (y2 / k2) / (y / k)
+step("upper: b D(x) / y2 over D(x) / y = k / k2", is_zero(b12 * value / y2 / (value / y) - k / k2))
+step("lower: D(x) / y2 over D(x) / y = y / y2", is_zero(value / y2 / (value / y) - y / y2))
+
+# 5. A falling damage rate: the slope of D(t)/t is (rate now - mean rate) / t.
+G = sp.Function("D")
+step(
+    "d/dt [D/t] = (D' - D/t) / t",
+    is_zero(sp.diff(G(t) / t, t) - (sp.diff(G(t), t) - G(t) / t) / t),
+)
+
+# 6. The weights. ln(damage) as a function of a = ln k and c = ln y.
+a, c = sp.symbols("a c", real=True)
+log_damage = sp.log(G(sp.exp(c - a) * T)) - c
+place = sp.exp(c - a) * T
+slope = sp.Subs(sp.diff(G(clock), clock), clock, place)
+kappa = place * slope / G(place)
+step("d ln(damage) / d ln k = -kappa", is_zero((sp.diff(log_damage, a) + kappa).doit()))
+step("d ln(damage) / d ln y = -(1 - kappa)", is_zero((sp.diff(log_damage, c) + 1 - kappa).doit()))
+
+# 7. The variance as half the mean square of the difference of two draws, for three outcomes.
+p1, p2, X1, X2, X3 = sp.symbols("p1 p2 X1 X2 X3", real=True)
+shares, values = (p1, p2, 1 - p1 - p2), (X1, X2, X3)
+mean = sum(p * X for p, X in zip(shares, values, strict=True))
+variance = sum(p * (X - mean) ** 2 for p, X in zip(shares, values, strict=True))
+pairs = sum(
+    p * r * (X - Z) ** 2
+    for p, X in zip(shares, values, strict=True)
+    for r, Z in zip(shares, values, strict=True)
+)
+step("mean of (X - X')^2 = 2 variance", is_zero(pairs - 2 * variance))
+
+# 8. One strength S for each cast, with the exponents n of the creep rate and m of the life.
+S, n, m, A, B = sp.symbols("S n m A B", positive=True)
+creep_rate, life = A * (sigma / S) ** n, B * (sigma / S) ** (-m)
+curve = B * (creep_rate / A) ** (-m / n)
+step(
+    "life = B (rate / A)^(-m/n) for every S and stress",
+    is_zero(sp.powsimp(sp.expand_log(sp.log(curve) - sp.log(life), force=True))),
+)
+ratio_rate, ratio_life = S ** (-n), S**m
+step("ductility ratio = S^(m-n)", is_zero(sp.powsimp(ratio_rate * ratio_life) - S ** (m - n)))
+step(
+    "as a power of the creep rate ratio: 1 - m/n",
+    is_zero(sp.powsimp(sp.powdenest(ratio_rate ** (1 - m / n), force=True)) - S ** (m - n)),
+)
+
+# 9. The slope of ln(damage) with ln S, from the weights.
+K = sp.Symbol("kappa", real=True)
+total = -K * m - (1 - K) * (m - n)
+step("d ln(damage) / d ln S = n (1 - m/n - kappa)", is_zero(total - n * (1 - m / n - K)))
+
+# 10. The two limits of the strength for the damage d of the reference metal.
+d = sp.Symbol("d", positive=True)
+step("S^m = d at S = d^(1/m)", is_zero(sp.powdenest((d ** (1 / m)) ** m, force=True) - d))
+high = sp.powdenest((d ** (-1 / (n - m))) ** (m - n), force=True)
+step("S^(m-n) = d at S = d^(-1/(n-m))", is_zero(sp.simplify(sp.log(high) / sp.log(d)) - 1))
+
+# 11. The example of two bars: the damage rate (1 + exp(-2t/3)) / 20 of the first bar.
+bar = (1 + sp.exp(-2 * t / 3)) / 20
+damage = sp.integrate(bar, (t, 0, T))
+step("damage of the bar", is_zero(damage - (T / 20 + 3 * (1 - sp.exp(-2 * T / 3)) / 40)))
+now = sp.simplify(T * bar.subs(t, T) / damage)
+step("kappa goes to 1 at the start", sp.limit(now, T, 0) == 1)
+step("kappa goes to 1 in the steady state", sp.limit(now, T, sp.oo) == 1)
+
+print("all steps hold")

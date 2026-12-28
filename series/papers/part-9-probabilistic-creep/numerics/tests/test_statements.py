@@ -360,3 +360,235 @@ def test_normal(seed):
     assert failure(low) == pytest.approx(printed(low), abs=1e-6)
     assert failure(high) == pytest.approx(printed(high), abs=1e-6)
     assert (failure(high) - failure(low)) * (median - 1) >= -1e-6
+
+
+# --------------------------------------------------------------------- the scatter passed on
+
+
+@pytest.mark.parametrize("seed", range(40))
+def test_cast(seed):
+    """Steady load and thermal strains. The ductility is any function of the stress."""
+    rng = generator(13, seed)
+    body = Bars.drawn(rng, steady=True)
+    e, y, power, bar = *np.exp(rng.normal(0, 0.8, 2)), rng.uniform(-3, 3), 0
+    ductility = lambda s: 0.1 + np.abs(s) ** power / (1 + np.abs(s) ** power)  # noqa: E731
+    stress, rate = body.run(e)
+    damage = np.trapezoid(np.abs(rate[bar]) / (y * ductility(stress[bar])), body.times)
+    stress, rate = body.run(1.0, end=e)
+    read = np.trapezoid(np.abs(rate[bar]) / ductility(stress[bar]), e * body.times) / y
+    assert damage == pytest.approx(read, rel=1e-4)
+    # the test at a constant stress: the strain grows until it reaches the ductility
+    s = rng.uniform(0.1, 2)
+    test_rate, limit = body.creep[bar] * s**body.exponent, ductility(s)
+    life, life_of_cast = limit / test_rate, y * limit / (e * test_rate)
+    assert life_of_cast / life == pytest.approx(y / e)
+
+
+class Slowing:
+    """Any damage that never falls and whose mean rate never rises: in terms of the logarithms its
+    slope lies between 0 and 1."""
+
+    def __init__(self, rng: np.random.Generator):
+        self.knots = np.linspace(-12, 12, 25)
+        kind = rng.integers(3)
+        self.slopes = [
+            rng.uniform(0, 1, 24),
+            rng.integers(0, 2, 24).astype(float),
+            np.full(24, rng.choice([0.0, 1.0, 0.4])),
+        ][kind]
+        values = np.concatenate([[0], np.cumsum(self.slopes)])
+        self.values = values - values[12] + rng.normal(0, 1.5)  # the damage at the time 1
+
+    def __call__(self, t):
+        return np.exp(np.interp(np.log(t), self.knots, self.values))
+
+    def ratio(self, t) -> float:
+        return float(self.slopes[np.searchsorted(self.knots, np.log(t)) - 1])
+
+    def cast(self, time, k, y):
+        return self(y / k * time) / y
+
+
+@pytest.mark.parametrize("seed", range(200))
+def test_slowing(seed):
+    """Any damage rate that does not rise: it may jump, stand still, or start at infinity."""
+    rng = generator(14, seed)
+    n = 400
+    steps = rng.exponential(1, n) * rng.integers(0, 2, n)
+    rate = np.cumsum(steps[::-1])[::-1] * rng.integers(0, 2) + rng.uniform(0, 1)
+    times = np.cumsum(rng.uniform(0, 1, n))
+    start = 2 * rng.uniform(0, 5) * np.sqrt(times)  # from the rate c / sqrt(t)
+    damage = np.cumsum(rate * np.diff(times, prepend=0)) + start
+    assert np.all(np.diff(damage) >= 0)
+    assert np.all(np.diff(damage / times) <= 1e-12 * (damage / times)[1:])
+
+
+@pytest.mark.parametrize("seed", range(300))
+def test_between(seed):
+    rng = generator(15, seed)
+    damage, time = Slowing(rng), math.exp(rng.normal(0, 1))
+    k, y, k2, y2 = np.exp(rng.normal(0, 1, 4))
+    factor = damage.cast(time, k2, y2) / damage.cast(time, k, y)
+    low, high = sorted((k / k2, y / y2))
+    assert low * (1 - 1e-9) <= factor <= high * (1 + 1e-9)
+
+
+@pytest.mark.parametrize("seed", range(60))
+def test_between_in_bars(seed):
+    """Real components. Points whose mean damage rate rises at some time are left out."""
+    rng = generator(16, seed)
+    body = Bars.drawn(rng, steady=True)
+    (k, y), (k2, y2) = np.exp(rng.normal(0, 0.6, (2, 2)))
+    longest = max(y / k, y2 / k2)
+    _, rate = body.run(1.0, end=longest)
+    times = longest * body.times
+    for bar in range(len(body.share)):
+        size = np.abs(rate[bar])
+        damage = np.concatenate([[0], np.cumsum((size[1:] + size[:-1]) / 2 * np.diff(times))])
+        mean = damage[1:] / times[1:]
+        if np.any(np.diff(mean) > 1e-6 * mean[1:]):
+            continue
+        cast = [
+            np.trapezoid(np.abs(body.run(b / a)[1][bar]), body.times) / b
+            for a, b in ((k, y), (k2, y2))
+        ]
+        low, high = sorted((k / k2, y / y2))
+        assert low * (1 - 1e-4) <= cast[1] / cast[0] <= high * (1 + 1e-4)
+
+
+@pytest.mark.parametrize("seed", range(200))
+def test_weights(seed):
+    """The change of ln(damage) for a small change of both ratios, in any direction."""
+    rng = generator(17, seed)
+    time, (k, y) = math.exp(rng.normal(0, 1)), np.exp(rng.normal(0, 1, 2))
+    q, c = rng.uniform(-3, 4), rng.uniform(0, 2)
+    x = y / k * time
+    damage = lambda t: c + t**q  # noqa: E731
+    kappa = x * q * x ** (q - 1) / damage(x)
+    dk, dy = 1e-5 * rng.normal(0, 1, 2)
+    log = lambda k, y: math.log(damage(y / k * time) / y)  # noqa: E731
+    change = (
+        log(k * math.exp(dk), y * math.exp(dy)) - log(k * math.exp(-dk), y * math.exp(-dy))
+    ) / 2
+    assert change == pytest.approx(-kappa * dk - (1 - kappa) * dy, abs=1e-9)
+    # slowing exactly if the weight is between 0 and 1
+    slow = Slowing(rng)
+    assert 0 <= slow.ratio(x) <= 1
+
+
+def spread(share: np.ndarray, values: np.ndarray) -> float:
+    return float(share @ (values - share @ values) ** 2)
+
+
+@pytest.mark.parametrize("seed", range(400))
+def test_variance(seed):
+    """A few kinds of cast, with any shares, so with any link between life and ductility."""
+    rng = generator(18, seed)
+    kinds = int(rng.integers(1, 7))
+    share = rng.dirichlet(np.full(kinds, rng.choice([0.2, 1])))
+    log_k, log_y = rng.choice([0.0, 1.0], (2, kinds)) if seed % 2 else rng.normal(0, 1, (2, kinds))
+    damage = Slowing(rng).cast(math.exp(rng.normal(0, 1)), np.exp(log_k), np.exp(log_y))
+    limit = spread(share, log_k) + spread(share, log_y)
+    assert spread(share, np.log(damage)) <= limit * (1 + 1e-9) + 1e-12
+
+
+@pytest.mark.parametrize("seed", range(200))
+def test_untested(seed):
+    """The tested casts and the next one in every order, and four components made of it."""
+    rng = generator(19, seed)
+    m = int(rng.integers(1, 5))
+    casts = np.exp(rng.normal(0, 1, (m + 1, 2)) @ rng.uniform(-1, 1, (2, 2)))
+    factor = np.max(1 / casts, axis=1)
+    made = [(Slowing(rng), math.exp(rng.normal(0, 1))) for _ in range(4)]
+    for j in range(m):
+        misses = 0
+        for order in itertools.permutations(range(m + 1)):
+            level = sorted(factor[list(order[:-1])], reverse=True)[j]
+            misses += any(
+                damage.cast(time, *casts[order[-1]]) > level * damage(time) * (1 + 1e-9)
+                for damage, time in made
+            )
+        assert Fraction(misses, math.factorial(m + 1)) <= Fraction(j + 1, m + 1)
+
+
+# --------------------------------------------------------------------------- one strength
+
+
+@pytest.mark.parametrize("seed", range(200))
+def test_strength(seed):
+    """Each of the three statements holds or fails with the others. `m` may have any sign."""
+    rng = generator(20, seed)
+    casts = int(rng.integers(1, 5))
+    n, m = rng.uniform(0.2, 12), rng.uniform(-3, 12)
+    a = np.exp(rng.normal(0, 1, casts))
+    explained = seed % 2 == 0
+    b = 2.0 * a ** (-m / n) * (1 if explained else np.exp(rng.normal(0, 0.3, casts)))
+    number = b * a ** (m / n)
+    same = np.ptp(number) < 1e-9 * number[0]
+    assert same == (explained or casts == 1)
+    # one curve: the stresses that give one creep rate in every cast give one life or not
+    rate = math.exp(rng.normal(0, 1))
+    stress = (rate / a) ** (1 / n)
+    lives = b * stress ** (-m)
+    assert (np.ptp(lives) < 1e-9 * lives[0]) == same
+    # one strength for each cast: the creep rates fix it up to one factor, and the lives follow
+    strength = a ** (-1 / n)
+    reference = b * strength ** (-m)
+    assert (np.ptp(reference) < 1e-9 * reference[0]) == same
+
+
+@pytest.mark.parametrize("seed", range(200))
+def test_testscatter(seed):
+    rng = generator(21, seed)
+    kinds, (n, m) = int(rng.integers(1, 7)), rng.uniform(-12, 12, 2)
+    share, strength = rng.dirichlet(np.ones(kinds)), np.exp(rng.normal(0, 0.3, kinds))
+    stress = rng.uniform(1, 3)
+    rate = (stress / strength) ** n / stress**n
+    life = (stress / strength) ** (-m) / stress ** (-m)
+    size = lambda values: math.sqrt(spread(share, np.log(values)))  # noqa: E731
+    one = size(strength)
+    assert life * rate == pytest.approx(strength ** (m - n))
+    assert size(rate) == pytest.approx(abs(n) * one, abs=1e-12)
+    assert size(life) == pytest.approx(abs(m) * one, abs=1e-12)
+    assert size(life * rate) == pytest.approx(abs(m - n) * one, abs=1e-12)
+
+
+@pytest.mark.parametrize("seed", range(300))
+def test_scatter(seed):
+    rng = generator(22, seed)
+    kinds, (n, m) = int(rng.integers(1, 7)), rng.uniform(-4, 12, 2)
+    share, strength = rng.dirichlet(np.ones(kinds)), np.exp(rng.normal(0, 0.3, kinds))
+    damage = Slowing(rng).cast(math.exp(rng.normal(0, 1)), strength**m, strength ** (m - n))
+    limit = max(abs(m), abs(m - n)) * math.sqrt(spread(share, np.log(strength)))
+    assert math.sqrt(spread(share, np.log(damage))) <= limit * (1 + 1e-9) + 1e-9
+
+
+@pytest.mark.parametrize("seed", range(200))
+def test_worst(seed):
+    """A stronger cast has less damage exactly if the weight of life is above 1 - m/n."""
+    rng = generator(23, seed)
+    n, m, time = rng.uniform(1, 12), rng.uniform(-3, 12), math.exp(rng.normal(0, 1))
+    strength, q, c = math.exp(rng.normal(0, 0.2)), rng.uniform(-2, 3), rng.uniform(0, 2)
+    damage = lambda t: c + t**q  # noqa: E731
+    x = strength ** (-n) * time
+    kappa = q * x**q / damage(x)
+    log = lambda s: math.log(damage(s ** (-n) * time) / s ** (m - n))  # noqa: E731
+    h = 1e-5
+    slope = (log(strength * math.exp(h)) - log(strength * math.exp(-h))) / (2 * h)
+    assert slope == pytest.approx(n * (1 - m / n - kappa), abs=1e-5)
+    if abs(kappa - (1 - m / n)) > 1e-4:
+        assert (slope < 0) == (kappa > 1 - m / n)
+
+
+@pytest.mark.parametrize("seed", range(300))
+def test_failure(seed):
+    """The strengths near the two limits and far from them."""
+    rng = generator(24, seed)
+    damage, time = Slowing(rng), math.exp(rng.normal(0, 1))
+    d, m = damage(time), rng.uniform(0.2, 10)
+    n = m + rng.uniform(0.1, 6)
+    low, high = d ** (1 / m), d ** (-1 / (n - m))
+    strength = np.concatenate([np.exp(rng.normal(0, 1, 60)), low * np.exp(rng.normal(0, 0.01, 20))])
+    strength = np.concatenate([strength, high * np.exp(rng.normal(0, 0.01, 20))])
+    failed = damage.cast(time, strength**m, strength ** (m - n)) >= 1 + 1e-9
+    assert np.all((strength <= low)[failed] | (strength >= high)[failed])
