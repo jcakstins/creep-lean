@@ -43,7 +43,8 @@ def material(results: dict):
         ),
         (
             "Creep ductility, lower bound",
-            "As the mean curve with a lower shelf of 0.9 %",
+            "Lower shelf 0.9 % below the same strain rate, then rising with the same exponent to "
+            "the same upper shelf",
             "Same plot, lower 97.5 % line",
         ),
         (

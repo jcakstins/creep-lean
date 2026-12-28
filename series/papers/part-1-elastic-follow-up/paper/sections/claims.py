@@ -93,10 +93,11 @@ def _maximum(paper: Context) -> list:
         row["above_bound"] for row in variants
     )
     assert above == 0, "the text says that no computed case exceeded the bound"
-    closest = max(
-        [model["largest_damage_over_bound"] for model in summary.values()]
-        + [row["largest_damage_over_bound"] for row in variants]
-    )
+    closest_on_base = max(model["largest_damage_over_bound"] for model in summary.values())
+    tightest = max(variants, key=lambda row: row["largest_damage_over_bound"])
+    closest = tightest["largest_damage_over_bound"]
+    assert tightest["constant"] == "cast BQ, stress-modified", "the text names this curve"
+    assert closest > closest_on_base, "the text calls it the largest of all cases"
     rows = tables.bound_rows(
         results, model="full law, primary creep restarted", follow_up=3.0, dwell=1500.0
     )
@@ -181,9 +182,10 @@ def _maximum(paper: Context) -> list:
             "stress, the follow-up strain $Z sigma_0 \\/ E$, the dwell length, the creep exponent",
             "and a ductility curve,",
             "which may be any lower envelope of the data of this form. By @eq:useful the second",
-            "term is the smaller one only if the ductility at the reference strain rate is",
-            "sufficiently far above the lower shelf. For $n_1 > 0$ this is the case for short",
-            "dwells and large follow-up factors.",
+            "term is the smaller one exactly if @eq:smde, at the reference strain rate and the",
+            "start stress, exceeds a certain multiple of the lower shelf, which is",
+            f"{sig(base['ductility_over_shelf_needed'], 2)} for the base curve. For $n_1 > 0$",
+            "this is the case for short dwells and large follow-up factors.",
         ),
         text(
             "For the base curve with $Z = 3$ and a dwell of 1500 h, the bound is",
@@ -192,12 +194,18 @@ def _maximum(paper: Context) -> list:
             f"creep rate, it is {sig(min(over_mean), 2)} to {sig(max(over_mean), 2)} times the",
             "damage computed with the mean creep law (@tbl:bound). At 300 MPa it improves on the",
             "lower-shelf estimate for dwells shorter than about",
-            f"{hours(float(sig(base['longest_useful_dwell'], 2)))} h. For the public creep law",
-            "with primary creep, the largest damage over creep rates from 0.01 to 1000 times the",
-            f"mean remained below the bound in all {hours(cases)} cases computed, with a largest",
-            f"value of {sig(closest, 2)} times the bound (Appendix B). This is likewise an",
-            "observation and not a theorem. All values in this paragraph depend on the lower",
-            "shelf of the ductility, which has not been measured at 550 °C (@sec:limits).",
+            f"{hours(float(sig(base['longest_useful_dwell'], 2)))} h. These values depend on the",
+            "lower shelf of the ductility, which has not been measured at 550 °C (@sec:limits).",
+        ),
+        text(
+            "The bound was also compared with numerical solutions for each creep law considered",
+            "and, for the public creep law with primary creep, for each ductility curve of",
+            "Appendix B. The largest damage over creep rates from 0.01 to 1000 times the mean",
+            f"remained below the bound in all {hours(cases)} cases computed. The largest value was",
+            f"{sig(closest, 2)} times the bound, for the stress-modified ductility of one cast",
+            "without shelves, and",
+            f"{sig(closest_on_base, 2)} for the base curve. With primary creep this is an",
+            "observation and not a theorem.",
         ),
     ]
 

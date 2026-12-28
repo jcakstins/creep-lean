@@ -199,3 +199,59 @@ was = "| Stress-modified, cast BQ | 6.1 | 0.84 | 4.3 | 3.10 | 4.50 |"
 now = "| Stress-modified, cast BQ | 6.1 | 0.8366 | 4.334 | 3.10 | 4.50 |"
 why = "The proved value is 1 + m₁ - n₁, which is 4.46 from the exponents as they were printed."
 verdict = "repaired"
+
+[[fault]]
+found = "2026-12-28 by a second trial reader"
+was = "By @eq:useful the second term is the smaller one only if the ductility at the reference strain rate is sufficiently far above the lower shelf."
+why = "F14: the multiple is below 1 for every ductility curve computed. For the base curve it is 0.52, so the ductility may lie well below the lower shelf."
+verdict = "repaired"
+severity = "substantial"
+now = "By @eq:useful the second term is the smaller one exactly if @eq:smde, at the reference strain rate and the start stress, exceeds a certain multiple of the lower shelf, which is 0.52 for the base curve."
+
+[[fault]]
+found = "2026-12-28 by a second trial reader"
+was = "For the public creep law with primary creep, the largest damage over creep rates from 0.01 to 1000 times the mean remained below the bound in all 729 cases computed, with a largest value of 0.91 times the bound (Appendix B)."
+why = "The 729 cases also cover Norton creep and every ductility curve. The paragraph is about the base curve, and 0.91 belongs to another one."
+verdict = "repaired"
+severity = "minor"
+now = "The largest damage over creep rates from 0.01 to 1000 times the mean remained below the bound in all 729 cases computed. The largest value was 0.91 times the bound, for the stress-modified ductility of one cast without shelves, and 0.81 for the base curve."
+
+[[fault]]
+found = "2026-12-28 by a second trial reader"
+was = "For a constant $Z$ the change of variable $dif sigma = -(E\\/Z) f dif t$ transforms the damage into an integral over stress,"
+why = "E1 has no primary load. With one, the forward creep adds damage at a constant stress, and the integral over stress leaves it out."
+verdict = "repaired"
+severity = "minor"
+now = "Without a primary load and for a constant $Z$, the change of variable $dif sigma = -(E\\/Z) f dif t$ transforms the damage into an integral over stress,"
+
+[[fault]]
+found = "2026-12-28 by a second trial reader"
+was = "This strain accumulates at a higher strain rate, and therefore at a higher ductility if the ductility increases with strain rate."
+why = "F0 holds at each stress and not at each instant. At 300 MPa and Z = 1 the ductility after 100 h is 1.31 % for the mean creep rate and 1.17 % for 100 times this rate."
+verdict = "repaired"
+severity = "minor"
+now = "At a given stress the strain rate is then higher, and so is the ductility if it increases with strain rate."
+
+[[fault]]
+found = "2026-12-28 by a second trial reader"
+was = "| Creep ductility, lower bound | As the mean curve with a lower shelf of 0.9 % |"
+why = "The study lowers the rising part as well (largest ratio 1.13). With the shelf alone lowered the ratio is 1.18, another row of the paper."
+verdict = "repaired"
+severity = "minor"
+now = "| Creep ductility, lower bound | Lower shelf 0.9 % below the same strain rate, then rising with the same exponent to the same upper shelf |"
+
+[[fault]]
+found = "2026-12-28 by a second trial reader"
+was = "Differentiating with respect to $k$, the upper limit gives $T D(sigma_T)$,"
+why = "The two terms are those of the derivative times k, as in the equation that is derived."
+verdict = "repaired"
+severity = "minor"
+now = "In $k thin partial d_c \\/ partial k$ the upper limit gives $T D(sigma_T)$,"
+
+[[fault]]
+found = "2026-12-28 by a second trial reader"
+was = "Put $kappa = E\\/Z$ and define the time variable"
+why = "The symbol already stands for the maximum of the master curve."
+verdict = "repaired"
+severity = "minor"
+now = "Put $eta = E\\/Z$ and define the time variable"

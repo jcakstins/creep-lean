@@ -81,8 +81,8 @@ def section(paper: Context) -> list:
             "part of $C$. A mean stress that does not relax is treated in @sec:constraint.",
         ),
         text(
-            "For a constant $Z$ the change of variable $dif sigma = -(E\\/Z) f dif t$ transforms",
-            "the damage into an integral over stress,",
+            "Without a primary load and for a constant $Z$, the change of variable",
+            "$dif sigma = -(E\\/Z) f dif t$ transforms the damage into an integral over stress,",
         ),
         tb.equation(
             "d_c = Z/E integral_(sigma_T)^(sigma_0) (dif s)/(epsilon_f (f(s), s))", label="eq:e1"
