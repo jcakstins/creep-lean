@@ -8,7 +8,8 @@ checked, as Lean reads it, with every variable and every hypothesis.
 example that uses the statement on a written-out case, so its hypotheses can all hold
 at once. *Look at* names functions to which Lean gives a value where mathematics has
 none, such as a division by zero. *Rests on* names the definitions that the statement
-uses. They are at the end.
+uses. They are at the end. *Conditions* repeats every condition in the statement, and
+`tools/claims.py` reads it.
 
 ## `lean/Part2/Approach.lean`
 
@@ -19,6 +20,8 @@ uses. They are at the end.
 which `u > v`, then `u ≤ v` on `[a, b]`.
 
 Applied in `Part2.Example.comparison_applies`.
+
+Conditions: `ContinuousOn u (Set.Icc a b)`; `∀ t ∈ Set.Ico a b, HasDerivWithinAt u (u' t) (Set.Ici t) t`; `ContinuousOn v (Set.Icc a b)`; `∀ t ∈ Set.Ico a b, HasDerivWithinAt v (v' t) (Set.Ici t) t`; `u a ≤ v a`; `∀ t ∈ Set.Ico a b, v t < u t → u' t ≤ v' t`; `t ∈ Set.Icc a b`.
 
 ```lean
 Part2.comparison_principle {u v u' v' : ℝ → ℝ} {a b : ℝ} (hu : ContinuousOn u (Set.Icc a b))
@@ -38,6 +41,8 @@ Applied in `Part2.Example.allowance_applies`.
 Look at: division.
 
 Rests on: `Part2.IsTwoBar`, `Part2.followUp`, `Part2.partnerStress`, `Part2.redistLaw`, `Part2.startStress`.
+
+Conditions: `0 < E₁`; `0 < E₂`; `0 < φ₁`; `0 < φ₂`; `Monotone f₁`; `Monotone f₂`; `Part2.redistLaw φ₁ φ₂ f₁ f₂ P sstar = 0`; `sstar ≤ Part2.startStress E₁ E₂ φ₁ φ₂ P m`; `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`; `t ∈ Set.Icc 0 T`.
 
 ```lean
 Part2.twoBar_allowance {E₁ E₂ φ₁ φ₂ P m T sstar : ℝ} {f₁ f₂ σ₁ σ₂ c₁ c₂ : ℝ → ℝ} (hE₁ : 0 < E₁)
@@ -65,6 +70,8 @@ Look at: division.
 
 Rests on: `Part2.IsTwoBar`, `Part2.followUp`, `Part2.partnerStress`, `Part2.redistLaw`, `Part2.startStress`.
 
+Conditions: `0 < E₁`; `0 < E₂`; `0 < φ₁`; `0 < φ₂`; `Monotone f₁`; `Monotone f₂`; `Part2.redistLaw φ₁ φ₂ f₁ f₂ P sstar = 0`; `sstar ≤ Part2.startStress E₁ E₂ φ₁ φ₂ P m`; `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`; `t ∈ Set.Icc 0 T`; `0 < e`; `c₂ t = e`.
+
 ```lean
 Part2.twoBar_time_to_strain {E₁ E₂ φ₁ φ₂ P m T sstar : ℝ} {f₁ f₂ σ₁ σ₂ c₁ c₂ : ℝ → ℝ}
   (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hf₁ : Monotone f₁)
@@ -85,6 +92,8 @@ ratio `ρ = κ₂/κ₁`, the steady state of `N1` is `s₁ = P/(φ₁ + φ₂·
 Look at: real power, division.
 
 Rests on: `Part2.partnerStress`, `Part2.nortonSteady`.
+
+Conditions: `0 < φ₁`; `0 < φ₂`; `0 < A₁`; `0 < A₂`.
 
 ```lean
 Part2.nortonSteady_strength {φ₁ φ₂ A₁ A₂ n P : ℝ} (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hA₁ : 0 < A₁)
@@ -107,6 +116,8 @@ Applied in `Part2.Example.constant_applies`.
 Look at: division.
 
 Rests on: `Part1.norton`, `Part2.partnerStress`, `Part2.redistLaw`.
+
+Conditions: `0 < φ₁`; `0 < s₁`; `0 < s₂`; `Part2.partnerStress φ₁ φ₂ P s₂ = s₁`; `Part1.norton A₁ n s₁ = r`; `Part1.norton A₂ n s₂ = r`.
 
 ```lean
 Part2.redistLaw_norton_slope {φ₁ φ₂ A₁ A₂ n P s₁ s₂ r : ℝ} (hφ₁ : 0 < φ₁) (hs₁ : 0 < s₁)
@@ -131,6 +142,8 @@ Applied in `Part2.Example.constant_applies`.
 Look at: logarithm, division.
 
 Rests on: `Part1.norton`, `Part2.timeConstant`, `Part2.IsTwoBar`, `Part2.followUp`, `Part2.partnerStress`, `Part2.startStress`, `Part2.nortonSteady`.
+
+Conditions: `0 < E₁`; `0 < E₂`; `0 < φ₁`; `0 < φ₂`; `0 < A₁`; `0 < A₂`; `0 < n`; `0 < P`; `Part2.nortonSteady φ₁ φ₂ A₁ A₂ n P < Part2.startStress E₁ E₂ φ₁ φ₂ P m`; `∀ (T : ℝ), Part2.IsTwoBar E₁ E₂ φ₁ φ₂ (Part1.norton A₁ n) (Part1.norton A₂ n) P m T σ₁ σ₂ c₁ c₂`.
 
 ```lean
 Part2.twoBar_norton_timeConstant {E₁ E₂ φ₁ φ₂ A₁ A₂ n P m : ℝ} {σ₁ σ₂ c₁ c₂ : ℝ → ℝ}
@@ -161,6 +174,8 @@ Look at: logarithm, division.
 
 Rests on: `Part1.norton`, `Part2.timeConstant`, `Part2.IsTwoBar`, `Part2.followUp`, `Part2.partnerStress`, `Part2.startStress`, `Part2.nortonSteady`.
 
+Conditions: `0 < E₁`; `0 < E₂`; `0 < φ₁`; `0 < φ₂`; `0 < A₁`; `0 < A₂`; `0 < n`; `0 < P`; `Part2.nortonSteady φ₁ φ₂ A₁ A₂ n P ≠ Part2.startStress E₁ E₂ φ₁ φ₂ P m`; `∀ (T : ℝ), Part2.IsTwoBar E₁ E₂ φ₁ φ₂ (Part1.norton A₁ n) (Part1.norton A₂ n) P m T σ₁ σ₂ c₁ c₂`.
+
 ```lean
 Part2.twoBar_norton_timeConstant_abs {E₁ E₂ φ₁ φ₂ A₁ A₂ n P m : ℝ} {σ₁ σ₂ c₁ c₂ : ℝ → ℝ}
   (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hA₁ : 0 < A₁) (hA₂ : 0 < A₂)
@@ -189,6 +204,8 @@ Look at: division.
 
 Rests on: `Part2.timeConstant`.
 
+Conditions: `P ≠ 0`; `r ≠ 0`.
+
 ```lean
 Part2.thin_layer_timeConstant {E₁ E₂ P ρ n r : ℝ} (hP : P ≠ 0) (hr : r ≠ 0) :
   Filter.Tendsto
@@ -211,6 +228,8 @@ Applied in `Part2.Example.damage_falls`.
 
 Rests on: `Part1.norton`, `Part1.smde`, `Part1.damageRate`, `Part1.dwellDamage`, `Part2.IsTwoBar`, `Part2.followUp`, `Part2.startStress`.
 
+Conditions: `0 < E₁`; `0 < E₂`; `0 < φ₁`; `0 < φ₂`; `0 ≤ A₁`; `A₁ < B₁`; `0 < A₂`; `1 < n`; `0 < C`; `0 < n * (1 - n₁) + m₁`; `0 < T`; `0 < Part2.startStress E₁ E₂ φ₁ φ₂ 0 m`; `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ (Part1.norton A₁ n) (Part1.norton A₂ n) 0 m T σ₁ σ₂ c₁ c₂`; `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ (Part1.norton B₁ n) (Part1.norton A₂ n) 0 m T τ₁ τ₂ d₁ d₂`.
+
 ```lean
 Part2.twoBar_zero_load_damage_strictAnti {E₁ E₂ φ₁ φ₂ A₁ B₁ A₂ n m T C n₁ m₁ : ℝ}
   {σ₁ σ₂ c₁ c₂ τ₁ τ₂ d₁ d₂ : ℝ → ℝ} (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂)
@@ -232,6 +251,8 @@ Look at: real power, division.
 
 Rests on: `Part1.norton`, `Part2.nortonSteady`.
 
+Conditions: `0 < φ₁`; `0 < φ₂`; `0 < A₁`; `0 < A₂`; `0 < n`; `0 ≤ P`.
+
 ```lean
 Part2.layer_rate_reduction {φ₁ φ₂ A₁ A₂ n P : ℝ} (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hA₁ : 0 < A₁)
   (hA₂ : 0 < A₂) (hn : 0 < n) (hP : 0 ≤ P) :
@@ -248,6 +269,8 @@ that lowers the steady creep rate by the factor `R` of `L1` has the strength rat
 
 Look at: real power, division.
 
+Conditions: `0 < x`; `0 < 1 - x + x * ρ`; `0 < n`; `R = (1 - x + x * ρ) ^ n`.
+
 ```lean
 Part2.strength_ratio_of_reduction {x ρ n R : ℝ} (hx : 0 < x) (hw : 0 < 1 - x + x * ρ) (hn : 0 < n)
   (hR : R = (1 - x + x * ρ) ^ n) : ρ - 1 = (R ^ (1 / n) - 1) / x
@@ -261,6 +284,8 @@ Part2.strength_ratio_of_reduction {x ρ n R : ℝ} (hx : 0 < x) (hw : 0 < 1 - x 
 Applied in `Part2.Example.reduction_above_one`.
 
 Look at: real power.
+
+Conditions: `0 < φ₁`; `0 < φ₂`; `φ₁ + φ₂ = 1`; `0 < ρ`; `0 < n`.
 
 ```lean
 Part2.one_lt_reduction_iff {φ₁ φ₂ ρ n : ℝ} (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hφ : φ₁ + φ₂ = 1)
@@ -282,6 +307,8 @@ Look at: division.
 
 Rests on: `Part2.followUp`.
 
+Conditions: `0 < E₂`; `0 < φ₁`; `0 < φ₂`; `0 < φ₁ + φ₂ * τ`; `0 < ρ`; `φ₁ * b₀ + φ₂ * l₀ = P`; `l₀ = τ * b₀`; `φ₁ * b + φ₂ * l = P`; `l = ρ * b`.
+
 ```lean
 Part2.layer_allowance {E₁ E₂ φ₁ φ₂ P τ ρ b₀ b l₀ l : ℝ} (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁)
   (hφ₂ : 0 < φ₂) (hτ : 0 < φ₁ + φ₂ * τ) (hρ : 0 < ρ) (h₀ : φ₁ * b₀ + φ₂ * l₀ = P)
@@ -301,6 +328,8 @@ Look at: division.
 
 Rests on: `Part2.followUp`.
 
+Conditions: `0 < E₁`; `0 < E₂`; `0 < φ₁`; `0 < φ₂`; `0 < φ₁ + φ₂ * τ`; `0 < ρ`; `0 < P`.
+
 ```lean
 Part2.layer_allowance_pos_iff {E₁ E₂ φ₁ φ₂ P τ ρ : ℝ} (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁)
   (hφ₂ : 0 < φ₂) (hτ : 0 < φ₁ + φ₂ * τ) (hρ : 0 < ρ) (hP : 0 < P) :
@@ -315,6 +344,8 @@ share `1 − x` for the bulk, the allowance of `L2` tends to `P·(τ − ρ)/E�
 Look at: division.
 
 Rests on: `Part2.followUp`.
+
+Conditions: `0 < E₁`; `0 < E₂`.
 
 ```lean
 Part2.thin_layer_allowance {E₁ E₂ P τ ρ : ℝ} (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) :
@@ -344,6 +375,8 @@ Applied in `Part2.Example.many_creepStrain_applies`.
 
 Rests on: `Part2.IsBars`, `Part2.overStrain`.
 
+Conditions: `Nonempty ι`; `∀ (i : ι), 0 < E i`; `∀ (i : ι), 0 < φ i`; `∀ (i : ι), Monotone (f i)`; `∑ i, φ i * s i = P`; `∀ (i : ι), f i (s i) = r`; `∀ (j : ι), lo ≤ Part2.overStrain E s σ j`; `∀ (j : ι), Part2.overStrain E s σ j ≤ hi`; `Part2.IsBars E φ f P m T ε σ c`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part2.bars_creepStrain_bounds.{u_1} {ι : Type u_1} [Fintype ι] {E φ s m : ι → ℝ} {f : ι → ℝ → ℝ}
   {P T r lo hi : ℝ} {ε : ℝ → ℝ} {σ c : ι → ℝ → ℝ} [Nonempty ι] (hE : ∀ (i : ι), 0 < E i)
@@ -369,6 +402,8 @@ Applied in `Part2.Example.many_totalStrain_applies`.
 
 Rests on: `Part2.IsBars`, `Part2.overStrain`.
 
+Conditions: `Nonempty ι`; `∀ (i : ι), 0 < E i`; `∀ (i : ι), 0 < φ i`; `∀ (i : ι), Monotone (f i)`; `∑ i, φ i * s i = P`; `∀ (i : ι), f i (s i) = r`; `∀ (j : ι), lo ≤ Part2.overStrain E s σ j`; `∀ (j : ι), Part2.overStrain E s σ j ≤ hi`; `Part2.IsBars E φ f P m T ε σ c`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part2.bars_totalStrain_bounds.{u_1} {ι : Type u_1} [Fintype ι] {E φ s m : ι → ℝ} {f : ι → ℝ → ℝ}
   {P T r lo hi : ℝ} {ε : ℝ → ℝ} {σ c : ι → ℝ → ℝ} [Nonempty ι] (hE : ∀ (i : ι), 0 < E i)
@@ -387,6 +422,8 @@ need not move one way, but it cannot leave this band.
 Applied in `Part2.Example.many_stress_applies`.
 
 Rests on: `Part2.IsBars`, `Part2.overStrain`.
+
+Conditions: `Nonempty ι`; `∀ (i : ι), 0 < E i`; `∀ (i : ι), 0 < φ i`; `∀ (i : ι), Monotone (f i)`; `∑ i, φ i * s i = P`; `∀ (i : ι), f i (s i) = r`; `∀ (j : ι), lo ≤ Part2.overStrain E s σ j`; `∀ (j : ι), Part2.overStrain E s σ j ≤ hi`; `Part2.IsBars E φ f P m T ε σ c`; `t ∈ Set.Icc 0 T`.
 
 ```lean
 Part2.bars_stress_bounds.{u_1} {ι : Type u_1} [Fintype ι] {E φ s m : ι → ℝ} {f : ι → ℝ → ℝ}
@@ -409,6 +446,8 @@ are.
 Applied in `Part2.Example.slices_apply`.
 
 Rests on: `Part2.IsBars`, `Part2.overStrain`.
+
+Conditions: `Part2.IsBars E φ f P m T ε σ c`; `∑ i, φ i * s i = P`; `∀ (i : ι), ∑ j with π j = i, ψ j = φ i`.
 
 ```lean
 Part2.IsBars.slices.{u_1, u_2} {ι : Type u_1} {κ : Type u_2} [Fintype ι] [DecidableEq ι]
@@ -434,6 +473,8 @@ Applied in `Part2.Example.shared_applies`.
 
 Look at: division.
 
+Conditions: `∀ (i : ι), 0 < φ i`; `∑ i, φ i = 1`; `0 < w₀`; `∀ (i : ι), w₀ ≤ w i`; `0 ≤ P`.
+
 ```lean
 Part2.shared_stress_le.{u_1} {ι : Type u_1} [Fintype ι] {φ w : ι → ℝ} {P w₀ : ℝ}
   (hφ : ∀ (i : ι), 0 < φ i) (h1 : ∑ i, φ i = 1) (hw₀ : 0 < w₀) (hw : ∀ (i : ι), w₀ ≤ w i)
@@ -457,6 +498,8 @@ Look at: real power, division.
 
 Rests on: `Part1.norton`.
 
+Conditions: `Nonempty ι`; `∀ (i : ι), 0 < φ i`; `∀ (i : ι), 0 < A i`; `0 < n`; `0 ≤ P`.
+
 ```lean
 Part2.nortonBars_steady.{u_1} {ι : Type u_1} [Fintype ι] [Nonempty ι] {φ A : ι → ℝ} {n P : ℝ}
   (hφ : ∀ (i : ι), 0 < φ i) (hA : ∀ (i : ι), 0 < A i) (hn : 0 < n) (hP : 0 ≤ P) :
@@ -472,6 +515,8 @@ Part2.nortonBars_steady.{u_1} {ι : Type u_1} [Fintype ι] [Nonempty ι] {φ A :
 of stresses that carry the same load, each with one creep rate common to all bars, are the same.
 
 Applied in `Part2.Example.steady_only`.
+
+Conditions: `∀ (i : ι), 0 < φ i`; `∀ (i : ι), StrictMono (f i)`; `∑ i, φ i * s i = P`; `∀ (i : ι), f i (s i) = r`; `∑ i, φ i * s' i = P`; `∀ (i : ι), f i (s' i) = r'`.
 
 ```lean
 Part2.bars_steady_unique.{u_1} {ι : Type u_1} [Fintype ι] {φ s s' : ι → ℝ} {f : ι → ℝ → ℝ}
@@ -493,6 +538,8 @@ Look at: division.
 
 Rests on: `Part2.IsBars`, `Part2.IsTwoBar`.
 
+Conditions: `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`.
+
 ```lean
 Part2.IsTwoBar.isBars {E₁ E₂ φ₁ φ₂ P m T : ℝ} {f₁ f₂ σ₁ σ₂ c₁ c₂ : ℝ → ℝ}
   (h : Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂) :
@@ -510,6 +557,8 @@ over-strains of the two bars have opposite signs, `q₁ ≤ 0 ≤ q₂`, and
 Look at: division.
 
 Rests on: `Part2.followUp`, `Part2.partnerStress`.
+
+Conditions: `0 < E₁`; `0 < E₂`; `0 < φ₁`; `0 < φ₂`; `s ≤ s₀`.
 
 ```lean
 Part2.twoBar_spread_eq_allowance {E₁ E₂ φ₁ φ₂ P s₀ s : ℝ} (hE₁ : 0 < E₁) (hE₂ : 0 < E₂)
@@ -530,6 +579,8 @@ Result 1 of Boyle and Spence for this structure.
 Applied in `Part2.Example.energy_applies`.
 
 Rests on: `Part2.IsBars`, `Part2.differenceEnergy`.
+
+Conditions: `Nonempty ι`; `∀ (i : ι), 0 < E i`; `∀ (i : ι), 0 < φ i`; `∀ (i : ι), Monotone (f i)`; `∑ i, φ i * s i = P`; `∀ (i : ι), f i (s i) = r`; `Part2.IsBars E φ f P m T ε σ c`.
 
 ```lean
 Part2.bars_energy_antitone.{u_1} {ι : Type u_1} [Fintype ι] {E φ s m : ι → ℝ} {f : ι → ℝ → ℝ}
@@ -553,6 +604,8 @@ Look at: square root, division.
 
 Rests on: `Part2.IsBars`, `Part2.overStrain`.
 
+Conditions: `Nonempty ι`; `∀ (i : ι), 0 < E i`; `∀ (i : ι), 0 < φ i`; `∀ (i : ι), Monotone (f i)`; `∑ i, φ i * s i = P`; `∀ (i : ι), f i (s i) = r`; `Part2.IsBars E φ f P m T ε σ c`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part2.bars_stress_le_energy.{u_1} {ι : Type u_1} [Fintype ι] {E φ s m : ι → ℝ} {f : ι → ℝ → ℝ}
   {P T r : ℝ} {ε : ℝ → ℝ} {σ c : ι → ℝ → ℝ} [Nonempty ι] (hE : ∀ (i : ι), 0 < E i)
@@ -574,6 +627,8 @@ Look at: division.
 
 Rests on: `Part2.overStrain`.
 
+Conditions: `∀ (i : ι), 0 < E i`; `∀ (i : ι), σ i 0 = E i * e`; `∑ i, φ i * σ i 0 = ∑ i, φ i * s i`.
+
 ```lean
 Part2.elastic_energy_difference.{u_1} {ι : Type u_1} [Fintype ι] {E φ s : ι → ℝ} {σ : ι → ℝ → ℝ}
   {e : ℝ} (hE : ∀ (i : ι), 0 < E i) (h0 : ∀ (i : ι), σ i 0 = E i * e)
@@ -594,6 +649,8 @@ Look at: square root, division.
 
 Rests on: `Part2.followUp`.
 
+Conditions: `0 < E₁`; `0 < E₂`; `0 < φ₁`; `0 < φ₂`; `φ₁ * E₁ * q₁ + φ₂ * E₂ * q₂ = 0`.
+
 ```lean
 Part2.energy_bound_twoBar {E₁ E₂ φ₁ φ₂ q₁ q₂ : ℝ} (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁)
   (hφ₂ : 0 < φ₂) (hq : φ₁ * E₁ * q₁ + φ₂ * E₂ * q₂ = 0) :
@@ -612,6 +669,8 @@ Applied in `Part2.Example.energy_bound_start_applies`.
 
 Rests on: `Part2.IsTwoBar`.
 
+Conditions: `0 < E₁`; `0 < E₂`; `0 < φ₁`; `0 < φ₂`; `Monotone f₁`; `Monotone f₂`; `φ₁ * s₁ + φ₂ * s₂ = P`; `f₁ s₁ = r`; `f₂ s₂ = r`; `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part2.energy_bound_twoBar_start {E₁ E₂ φ₁ φ₂ P m T s₁ s₂ r : ℝ} {f₁ f₂ σ₁ σ₂ c₁ c₂ : ℝ → ℝ}
   (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hf₁ : Monotone f₁)
@@ -629,6 +688,8 @@ Part M is below the energy bound `(n + 2)·S` exactly when the layer sheds more 
 its start stress.
 
 Look at: division.
+
+Conditions: `0 < E₁`; `0 < E₂`; `0 < φ₁`; `0 < φ₂`; `0 < P`; `0 < n`; `s₀ = E₂ * P / (φ₁ * E₁ + φ₂ * E₂)`; `s < s₀`; `q₂ = (s₀ - s) / E₂`; `φ₁ * E₁ * q₁ + φ₂ * E₂ * q₂ = 0`.
 
 ```lean
 Part2.spread_lt_energy_iff {E₁ E₂ φ₁ φ₂ P n q₁ q₂ s₀ s : ℝ} (hE₁ : 0 < E₁) (hE₂ : 0 < E₂)
@@ -649,6 +710,8 @@ Look at: division.
 
 Rests on: `Part2.followUp`.
 
+Conditions: `0 < E₁`; `0 < E₂`; `0 < φ₁`; `0 < P`; `q₂ = (s₀ - s) / E₂`; `φ₁ * E₁ * q₁ + φ₂ * E₂ * q₂ = 0`.
+
 ```lean
 Part2.energy_over_spread {E₁ E₂ φ₁ φ₂ P n q₁ q₂ s₀ s : ℝ} (hE₁ : 0 < E₁) (hE₂ : 0 < E₂)
   (hφ₁ : 0 < φ₁) (hP : 0 < P) (hq₂ : q₂ = (s₀ - s) / E₂) (hq : φ₁ * E₁ * q₁ + φ₂ * E₂ * q₂ = 0) :
@@ -665,6 +728,8 @@ zero as `x` does.
 Look at: division.
 
 Rests on: `Part2.followUp`.
+
+Conditions: `0 < E₁`.
 
 ```lean
 Part2.energy_over_spread_thin {E₁ E₂ P n ρ : ℝ} (hE₁ : 0 < E₁) :
@@ -696,6 +761,8 @@ Look at: real power, division.
 
 Rests on: `Part1.norton`, `Part2.meanStrength`, `Part2.equivalentCoefficient`.
 
+Conditions: `Nonempty ι`; `∀ (i : ι), 0 < φ i`; `∀ (i : ι), 0 < A i`; `0 < n`; `0 ≤ r`.
+
 ```lean
 Part2.uniform_layer_equivalent.{u_1} {ι : Type u_1} [Fintype ι] [Nonempty ι] {φ A : ι → ℝ} {n : ℝ}
   (hφ : ∀ (i : ι), 0 < φ i) (hA : ∀ (i : ι), 0 < A i) (hn : 0 < n) :
@@ -723,6 +790,8 @@ Look at: real power, division.
 
 Rests on: `Part2.meanStrength`, `Part2.equivalentCoefficient`.
 
+Conditions: `Nonempty ι`; `∀ (i : ι), 0 < φ i`; `∀ (i : ι), 0 < A i`; `0 < n`.
+
 ```lean
 Part2.slice_stress_over_uniform.{u_1} {ι : Type u_1} [Fintype ι] [Nonempty ι] {φ A : ι → ℝ}
   {n : ℝ} (hφ : ∀ (i : ι), 0 < φ i) (hA : ∀ (i : ι), 0 < A i) (hn : 0 < n) :
@@ -746,6 +815,8 @@ Look at: real power, division.
 
 Rests on: `Part2.meanStrength`, `Part2.equivalentCoefficient`.
 
+Conditions: `Nonempty ι`; `∀ (i : ι), 0 < φ i`; `∀ (i : ι), 0 < A i`; `0 < n`.
+
 ```lean
 Part2.mean_coefficient_understates.{u_1} {ι : Type u_1} [Fintype ι] [Nonempty ι] {φ A : ι → ℝ}
   {n : ℝ} (hφ : ∀ (i : ι), 0 < φ i) (hA : ∀ (i : ι), 0 < A i) (hn : 0 < n) :
@@ -765,6 +836,8 @@ Applied in `Part2.Example.reduction_applies`.
 Look at: real power, division.
 
 Rests on: `Part2.meanStrength`.
+
+Conditions: `Nonempty ι`; `∀ (i : ι), 0 < φ i`; `∀ (i : ι), 0 < A i`; `1 ≤ n`.
 
 ```lean
 Part2.mean_reduction_overstates.{u_1} {ι : Type u_1} [Fintype ι] [Nonempty ι] {φ A : ι → ℝ}
@@ -786,6 +859,8 @@ Applied in `Part2.Example.slices`.
 Look at: real power, division.
 
 Rests on: `Part1.norton`, `Part2.meanStrength`, `Part2.equivalentCoefficient`.
+
+Conditions: `Nonempty ι`; `∀ (i : ι), 0 < φ i`; `∀ (i : ι), 0 < A i`; `∀ (k : κ), 0 < ψ k`; `∀ (k : κ), 0 < B k`; `0 < n`; `0 ≤ P`.
 
 ```lean
 Part2.uniform_layer_in_section.{u_2, u_3} {ι : Type u_2} {κ : Type u_3} [Fintype ι] [Nonempty ι]
@@ -820,6 +895,8 @@ Applied in `Part2.Example.lower_applies`.
 
 Rests on: `Part1.IsDwell`, `Part1.IsFloorDwell`, `Part2.IsTwoBar`, `Part2.followUp`, `Part2.partnerStress`, `Part2.redistLaw`, `Part2.startStress`.
 
+Conditions: `0 < E₁`; `0 < E₂`; `0 < φ₁`; `0 < φ₂`; `0 ≤ T`; `Monotone f₁`; `Monotone f₂`; `Part2.redistLaw φ₁ φ₂ f₁ f₂ P sstar = 0`; `Part2.startStress E₁ E₂ φ₁ φ₂ P m ≤ sstar`; `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`; `Part1.IsFloorDwell E₂ (Part2.followUp E₁ E₂ φ₁ φ₂) f₂ sstar (Part2.startStress E₁ E₂ φ₁ φ₂ P m) T σR`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part2.floorDwell_le_twoBar {E₁ E₂ φ₁ φ₂ P m T sstar : ℝ} {f₁ f₂ σ₁ σ₂ c₁ c₂ σR : ℝ → ℝ}
   (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hT : 0 ≤ T) (hf₁ : Monotone f₁)
@@ -849,6 +926,8 @@ Look at: integral.
 
 Rests on: `Part1.IsDwell`, `Part1.IsFloorDwell`, `Part2.IsTwoBar`, `Part2.followUp`, `Part2.partnerStress`, `Part2.redistLaw`, `Part2.startStress`.
 
+Conditions: `0 < E₁`; `0 < E₂`; `0 < φ₁`; `0 < φ₂`; `0 ≤ T`; `Monotone f₁`; `Monotone f₂`; `Part2.redistLaw φ₁ φ₂ f₁ f₂ P sstar = 0`; `Part2.startStress E₁ E₂ φ₁ φ₂ P m ≤ sstar`; `MonotoneOn g (Set.Icc (Part2.startStress E₁ E₂ φ₁ φ₂ P m) sstar)`; `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`; `Part1.IsFloorDwell E₂ (Part2.followUp E₁ E₂ φ₁ φ₂) f₂ sstar (Part2.startStress E₁ E₂ φ₁ φ₂ P m) T σR`.
+
 ```lean
 Part2.twoBar_integral_bounds_gaining {E₁ E₂ φ₁ φ₂ P m T sstar : ℝ}
   {f₁ f₂ σ₁ σ₂ c₁ c₂ g σR : ℝ → ℝ} (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂)
@@ -877,6 +956,8 @@ Look at: integral.
 
 Rests on: `Part1.IsDwell`, `Part1.IsFloorDwell`, `Part2.IsTwoBar`, `Part2.followUp`, `Part2.partnerStress`, `Part2.redistLaw`, `Part2.startStress`.
 
+Conditions: `0 < E₁`; `0 < E₂`; `0 < φ₁`; `0 < φ₂`; `0 ≤ T`; `Monotone f₁`; `Monotone f₂`; `Part2.redistLaw φ₁ φ₂ f₁ f₂ P sstar = 0`; `Part2.startStress E₁ E₂ φ₁ φ₂ P m ≤ sstar`; `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`; `Part1.IsFloorDwell E₂ (Part2.followUp E₁ E₂ φ₁ φ₂) f₂ sstar (Part2.startStress E₁ E₂ φ₁ φ₂ P m) T σR`.
+
 ```lean
 Part2.floorDwell_le_twoBar_creep {E₁ E₂ φ₁ φ₂ P m T sstar : ℝ} {f₁ f₂ σ₁ σ₂ c₁ c₂ σR : ℝ → ℝ}
   (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hT : 0 ≤ T) (hf₁ : Monotone f₁)
@@ -902,6 +983,8 @@ Look at: division.
 
 Rests on: `Part2.IsTwoBar`, `Part2.followUp`, `Part2.partnerStress`, `Part2.redistLaw`, `Part2.startStress`.
 
+Conditions: `0 < E₁`; `0 < E₂`; `0 < φ₁`; `0 < φ₂`; `Monotone f₁`; `Monotone f₂`; `Part2.redistLaw φ₁ φ₂ f₁ f₂ P sstar = 0`; `Part2.startStress E₁ E₂ φ₁ φ₂ P m ≤ sstar`; `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`; `t ∈ Set.Icc 0 T`; `0 < e`; `c₂ t = e`.
+
 ```lean
 Part2.twoBar_time_to_strain_gaining {E₁ E₂ φ₁ φ₂ P m T sstar : ℝ} {f₁ f₂ σ₁ σ₂ c₁ c₂ : ℝ → ℝ}
   (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hf₁ : Monotone f₁)
@@ -924,6 +1007,8 @@ Applied in `Part2.Example.tension_applies`.
 
 Rests on: `Part2.IsTwoBar`, `Part2.partnerStress`, `Part2.redistLaw`.
 
+Conditions: `0 < E₁`; `0 < E₂`; `0 < φ₁`; `0 < φ₂`; `0 ≤ T`; `Monotone f₁`; `Monotone f₂`; `Part2.redistLaw φ₁ φ₂ f₁ f₂ P sstar = 0`; `0 ≤ Part2.partnerStress φ₁ φ₂ P sstar`; `0 ≤ σ₁ 0`; `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part2.twoBar_partner_tension {E₁ E₂ φ₁ φ₂ P m T sstar : ℝ} {f₁ f₂ σ₁ σ₂ c₁ c₂ : ℝ → ℝ}
   (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hT : 0 ≤ T) (hf₁ : Monotone f₁)
@@ -943,6 +1028,8 @@ compression whenever bar 2 is in tension, which is the case of `N9`.
 Applied in `Part2.Example.compression_applies`.
 
 Rests on: `Part2.IsTwoBar`.
+
+Conditions: `0 < E₁`; `0 < E₂`; `0 < φ₁`; `0 < φ₂`; `0 ≤ T`; `Monotone f₁`; `Monotone f₂`; `∀ s ≤ 0, g₁ s ≤ f₁ s`; `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`; `∀ t ∈ Set.Icc 0 T, σ₁ t ≤ 0`; `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ g₁ f₂ P m T τ₁ τ₂ d₁ d₂`; `t ∈ Set.Icc 0 T`.
 
 ```lean
 Part2.twoBar_stress_anti_partner {E₁ E₂ φ₁ φ₂ P m T : ℝ}
@@ -971,6 +1058,8 @@ Look at: division.
 
 Rests on: `Part2.IsTwoBar`, `Part2.followUp`, `Part2.startStress`.
 
+Conditions: `0 < E₁`; `0 < E₂`; `0 < φ₁`; `0 < φ₂`; `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part2.twoBar_stress_eq {E₁ E₂ φ₁ φ₂ P m T : ℝ} {f₁ f₂ σ₁ σ₂ c₁ c₂ : ℝ → ℝ} (hE₁ : 0 < E₁)
   (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂)
@@ -993,6 +1082,8 @@ Applied in `Part2.Example.bounds_apply`.
 
 Rests on: `Part1.IsDwell`, `Part2.IsTwoBar`, `Part2.followUp`, `Part2.partnerStress`, `Part2.redistLaw`, `Part2.startStress`.
 
+Conditions: `0 < E₁`; `0 < E₂`; `0 < φ₁`; `0 < φ₂`; `0 ≤ T`; `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`.
+
 ```lean
 Part2.twoBar_isDwell {E₁ E₂ φ₁ φ₂ P m T : ℝ} {f₁ f₂ σ₁ σ₂ c₁ c₂ : ℝ → ℝ} (hE₁ : 0 < E₁)
   (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hT : 0 ≤ T)
@@ -1011,6 +1102,8 @@ steady-state value.
 Applied in `Part2.Example.bounds_apply`.
 
 Rests on: `Part2.IsTwoBar`, `Part2.followUp`, `Part2.partnerStress`, `Part2.redistLaw`, `Part2.startStress`.
+
+Conditions: `0 < E₁`; `0 < E₂`; `0 < φ₁`; `0 < φ₂`; `0 ≤ T`; `Monotone f₁`; `Monotone f₂`; `Part2.redistLaw φ₁ φ₂ f₁ f₂ P sstar = 0`; `sstar ≤ Part2.startStress E₁ E₂ φ₁ φ₂ P m`; `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`; `t ∈ Set.Icc 0 T`.
 
 ```lean
 Part2.twoBar_bounds {E₁ E₂ φ₁ φ₂ P m T sstar : ℝ} {f₁ f₂ σ₁ σ₂ c₁ c₂ : ℝ → ℝ} (hE₁ : 0 < E₁)
@@ -1042,6 +1135,8 @@ Applied in `Part2.Example.creepStrain_applies`.
 Look at: division.
 
 Rests on: `Part2.IsTwoBar`, `Part2.followUp`, `Part2.partnerStress`, `Part2.redistLaw`, `Part2.startStress`.
+
+Conditions: `0 < E₁`; `0 < E₂`; `0 < φ₁`; `0 < φ₂`; `Monotone f₁`; `Monotone f₂`; `Part2.redistLaw φ₁ φ₂ f₁ f₂ P sstar = 0`; `sstar ≤ Part2.startStress E₁ E₂ φ₁ φ₂ P m`; `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`; `t ∈ Set.Icc 0 T`.
 
 ```lean
 Part2.twoBar_creepStrain_bounds {E₁ E₂ φ₁ φ₂ P m T sstar : ℝ} {f₁ f₂ σ₁ σ₂ c₁ c₂ : ℝ → ℝ}
@@ -1076,6 +1171,8 @@ Applied in `Part2.Example.upper_applies`.
 
 Rests on: `Part1.IsDwell`, `Part1.IsFloorDwell`, `Part2.IsTwoBar`, `Part2.followUp`, `Part2.partnerStress`, `Part2.redistLaw`, `Part2.startStress`.
 
+Conditions: `0 < E₁`; `0 < E₂`; `0 < φ₁`; `0 < φ₂`; `0 ≤ T`; `Monotone f₁`; `Monotone f₂`; `Part2.redistLaw φ₁ φ₂ f₁ f₂ P sstar = 0`; `sstar ≤ Part2.startStress E₁ E₂ φ₁ φ₂ P m`; `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`; `Part1.IsFloorDwell E₂ (Part2.followUp E₁ E₂ φ₁ φ₂) f₂ sstar (Part2.startStress E₁ E₂ φ₁ φ₂ P m) T σR`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part2.twoBar_le_floorDwell {E₁ E₂ φ₁ φ₂ P m T sstar : ℝ} {f₁ f₂ σ₁ σ₂ c₁ c₂ σR : ℝ → ℝ}
   (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hT : 0 ≤ T) (hf₁ : Monotone f₁)
@@ -1105,6 +1202,8 @@ Look at: integral.
 
 Rests on: `Part1.IsDwell`, `Part1.IsFloorDwell`, `Part2.IsTwoBar`, `Part2.followUp`, `Part2.partnerStress`, `Part2.redistLaw`, `Part2.startStress`.
 
+Conditions: `0 < E₁`; `0 < E₂`; `0 < φ₁`; `0 < φ₂`; `0 ≤ T`; `Monotone f₁`; `Monotone f₂`; `Part2.redistLaw φ₁ φ₂ f₁ f₂ P sstar = 0`; `sstar ≤ Part2.startStress E₁ E₂ φ₁ φ₂ P m`; `MonotoneOn g (Set.Icc sstar (Part2.startStress E₁ E₂ φ₁ φ₂ P m))`; `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`; `Part1.IsFloorDwell E₂ (Part2.followUp E₁ E₂ φ₁ φ₂) f₂ sstar (Part2.startStress E₁ E₂ φ₁ φ₂ P m) T σR`.
+
 ```lean
 Part2.twoBar_integral_bounds {E₁ E₂ φ₁ φ₂ P m T sstar : ℝ} {f₁ f₂ g σ₁ σ₂ c₁ c₂ σR : ℝ → ℝ}
   (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hT : 0 ≤ T) (hf₁ : Monotone f₁)
@@ -1131,6 +1230,8 @@ Look at: integral.
 
 Rests on: `Part2.IsTwoBar`.
 
+Conditions: `0 < E₁`; `0 < E₂`; `0 < φ₁`; `0 < φ₂`; `0 ≤ T`; `Monotone f₁`; `Monotone f₂`; `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`.
+
 ```lean
 Part2.twoBar_creep_eq_integral {E₁ E₂ φ₁ φ₂ P m T : ℝ} {f₁ f₂ σ₁ σ₂ c₁ c₂ : ℝ → ℝ} (hE₁ : 0 < E₁)
   (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hT : 0 ≤ T) (hf₁ : Monotone f₁)
@@ -1150,6 +1251,8 @@ Applied in `Part2.Example.creep_bounds_apply`.
 Look at: integral.
 
 Rests on: `Part1.IsDwell`, `Part1.IsFloorDwell`, `Part2.IsTwoBar`, `Part2.followUp`, `Part2.partnerStress`, `Part2.redistLaw`, `Part2.startStress`.
+
+Conditions: `0 < E₁`; `0 < E₂`; `0 < φ₁`; `0 < φ₂`; `0 ≤ T`; `Monotone f₁`; `Monotone f₂`; `Part2.redistLaw φ₁ φ₂ f₁ f₂ P sstar = 0`; `sstar ≤ Part2.startStress E₁ E₂ φ₁ φ₂ P m`; `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`; `Part1.IsFloorDwell E₂ (Part2.followUp E₁ E₂ φ₁ φ₂) f₂ sstar (Part2.startStress E₁ E₂ φ₁ φ₂ P m) T σR`.
 
 ```lean
 Part2.twoBar_creep_le_floorDwell {E₁ E₂ φ₁ φ₂ P m T sstar : ℝ} {f₁ f₂ σ₁ σ₂ c₁ c₂ σR : ℝ → ℝ}
@@ -1178,6 +1281,8 @@ Applied in `Part2.Example.partner_applies`.
 
 Rests on: `Part2.IsTwoBar`.
 
+Conditions: `0 < E₁`; `0 < E₂`; `0 < φ₁`; `0 < φ₂`; `0 ≤ T`; `Monotone f₁`; `Monotone f₂`; `∀ (s : ℝ), 0 ≤ s → f₁ s ≤ g₁ s`; `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`; `∀ t ∈ Set.Icc 0 T, 0 ≤ σ₁ t`; `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ g₁ f₂ P m T τ₁ τ₂ d₁ d₂`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part2.twoBar_stress_mono_partner {E₁ E₂ φ₁ φ₂ P m T : ℝ}
   {f₁ g₁ f₂ σ₁ σ₂ c₁ c₂ τ₁ τ₂ d₁ d₂ : ℝ → ℝ} (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁)
@@ -1196,6 +1301,8 @@ tends to the steady-state stress.
 Applied in `Part2.Example.limit_applies`.
 
 Rests on: `Part2.IsTwoBar`, `Part2.followUp`, `Part2.partnerStress`, `Part2.redistLaw`, `Part2.startStress`.
+
+Conditions: `0 < E₁`; `0 < E₂`; `0 < φ₁`; `0 < φ₂`; `Monotone f₁`; `StrictMono f₂`; `Part2.redistLaw φ₁ φ₂ f₁ f₂ P sstar = 0`; `sstar ≤ Part2.startStress E₁ E₂ φ₁ φ₂ P m`; `∀ (T : ℝ), Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`.
 
 ```lean
 Part2.twoBar_tendsto {E₁ E₂ φ₁ φ₂ P m sstar : ℝ} {f₁ f₂ σ₁ σ₂ c₁ c₂ : ℝ → ℝ} (hE₁ : 0 < E₁)
@@ -1217,6 +1324,8 @@ Applied in `Part2.Example.tension_applies`.
 
 Rests on: `Part2.IsTwoBar`.
 
+Conditions: `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`.
+
 ```lean
 Part2.IsTwoBar.symm {E₁ E₂ φ₁ φ₂ P m T : ℝ} {f₁ f₂ σ₁ σ₂ c₁ c₂ : ℝ → ℝ}
   (h : Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂) :
@@ -1236,6 +1345,8 @@ Applied in `Part2.Example.constant_applies`.
 
 Rests on: `Part1.norton`, `Part2.partnerStress`, `Part2.redistLaw`, `Part2.nortonSteady`.
 
+Conditions: `0 < φ₁`; `0 < φ₂`; `0 < A₁`; `0 < A₂`; `0 < n`; `0 ≤ P`.
+
 ```lean
 Part2.nortonSteady_isSteady {φ₁ φ₂ A₁ A₂ n P : ℝ} (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hA₁ : 0 < A₁)
   (hA₂ : 0 < A₂) (hn : 0 < n) (hP : 0 ≤ P) :
@@ -1254,6 +1365,8 @@ Applied in `Part2.Example.constant_applies`.
 Look at: real power, division.
 
 Rests on: `Part2.partnerStress`, `Part2.nortonSteady`.
+
+Conditions: `0 < φ₁`; `0 < φ₂`; `0 < A₁`; `0 < A₂`.
 
 ```lean
 Part2.nortonSteady_partner {φ₁ φ₂ A₁ A₂ n P : ℝ} (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hA₁ : 0 < A₁)
@@ -1277,6 +1390,8 @@ Look at: real power, division.
 
 Rests on: `Part2.followUp`, `Part2.startStress`, `Part2.nortonSteady`.
 
+Conditions: `0 < E₁`; `0 < E₂`; `0 < φ₁`; `0 < φ₂`; `0 < A₁`; `0 < A₂`; `0 < P`.
+
 ```lean
 Part2.elastic_start_ge_steady_iff {E₁ E₂ φ₁ φ₂ A₁ A₂ n P : ℝ} (hE₁ : 0 < E₁) (hE₂ : 0 < E₂)
   (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hA₁ : 0 < A₁) (hA₂ : 0 < A₂) (hP : 0 < P) :
@@ -1295,6 +1410,8 @@ Applied in `Part2.Example.matched_applies`.
 Look at: real power, division.
 
 Rests on: `Part1.norton`, `Part2.IsTwoBar`, `Part2.partnerStress`, `Part2.nortonSteady`.
+
+Conditions: `0 < E₁`; `0 < E₂`; `0 < φ₁`; `0 < φ₂`; `0 < A₁`; `0 < A₂`; `0 < n`; `0 < P`; `(A₁ / A₂) ^ (1 / n) = E₂ / E₁`; `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ (Part1.norton A₁ n) (Part1.norton A₂ n) P 0 T σ₁ σ₂ c₁ c₂`; `t ∈ Set.Icc 0 T`.
 
 ```lean
 Part2.twoBar_norton_matched {E₁ E₂ φ₁ φ₂ A₁ A₂ n P T : ℝ} {σ₁ σ₂ c₁ c₂ : ℝ → ℝ} (hE₁ : 0 < E₁)
@@ -1319,6 +1436,8 @@ Applied in `Part2.Example.relaxation_applies`.
 Look at: real power, division.
 
 Rests on: `Part1.norton`, `Part1.nortonRelax`, `Part2.IsTwoBar`, `Part2.followUp`, `Part2.startStress`.
+
+Conditions: `0 < E₁`; `0 < E₂`; `0 < φ₁`; `0 < φ₂`; `0 ≤ A₁`; `0 < A₂`; `1 < n`; `0 < Part2.startStress E₁ E₂ φ₁ φ₂ 0 m`; `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ (Part1.norton A₁ n) (Part1.norton A₂ n) 0 m T σ₁ σ₂ c₁ c₂`.
 
 ```lean
 Part2.twoBar_zero_load_eq_nortonRelax {E₁ E₂ φ₁ φ₂ A₁ A₂ n m T : ℝ} {σ₁ σ₂ c₁ c₂ : ℝ → ℝ}
@@ -1348,6 +1467,8 @@ Applied in `Part2.Example.damage_applies`.
 Look at: real power, division.
 
 Rests on: `Part1.norton`, `Part1.nortonRelax`, `Part1.smde`, `Part1.damageRate`, `Part1.dwellDamage`, `Part1.nortonSmdeDamage`, `Part2.IsTwoBar`, `Part2.followUp`, `Part2.startStress`.
+
+Conditions: `0 < E₁`; `0 < E₂`; `0 < φ₁`; `0 < φ₂`; `0 ≤ A₁`; `0 < A₂`; `1 < n`; `0 < C`; `0 ≤ T`; `0 < Part2.startStress E₁ E₂ φ₁ φ₂ 0 m`; `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ (Part1.norton A₁ n) (Part1.norton A₂ n) 0 m T σ₁ σ₂ c₁ c₂`.
 
 ```lean
 Part2.twoBar_zero_load_damage {E₁ E₂ φ₁ φ₂ A₁ A₂ n m T C n₁ m₁ : ℝ} {σ₁ σ₂ c₁ c₂ : ℝ → ℝ}

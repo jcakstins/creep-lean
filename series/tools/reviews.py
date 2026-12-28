@@ -194,7 +194,7 @@ def lean_record(paper: Paper) -> tuple[dict[str, str], list[str]]:
         head = re.match(r"### (?:(\w+): )?`([^`]+)`", section)
         if head:
             key = head[1] or head[2]
-            text = re.sub(r"^Applied in .*\n\n", "", section, flags=re.M).strip()
+            text = re.sub(r"^(?:Applied in|Conditions:) .*\n\n", "", section, flags=re.M).strip()
             if key in entries:
                 shared.append(key)
             entries[key] = f"{entries[key]}\n\n{text}" if key in entries else text

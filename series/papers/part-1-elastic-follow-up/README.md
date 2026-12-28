@@ -1,7 +1,7 @@
 # Part I: Elastic follow-up and creep damage in a dwell
 
 **Subject.** Creep damage of one stress relaxation dwell for a region that relaxes with elastic follow-up, and
-the choice of creep law within a scatter band and of follow-up factor that is conservative.
+the choice of creep law within a scatter band and of follow-up factor.
 
 The paper is [`part-1-elastic-follow-up.pdf`](part-1-elastic-follow-up.pdf). This page summarises it.
 
@@ -21,6 +21,13 @@ d_c = \int_0^T \frac{\dot\varepsilon_c}{\varepsilon_f}\,dt, \qquad
 
 ### 1. Master curve and maximum of the dwell damage
 
+<!-- claim: master-curve -->
+For Norton creep without a primary load and a power-law ductility without shelves, the damage of a dwell is
+the product of a reference damage, which contains no creep coefficient, and a single curve of the relaxation
+ratio. If also $0 < n_1 < 1$ and $m_1 \ge 0$, the curve has one maximum, and for every creep coefficient the
+damage does not exceed this maximum times the reference damage.
+<!-- end of claim -->
+
 With $x = \sigma_T/\sigma_0$ and $q = 1 + m_1 - n n_1$,
 
 ```math
@@ -29,66 +36,98 @@ d_c = d_\mathrm{ref}\,\Phi(x), \qquad
 ```
 
 The reference damage $d_\mathrm{ref}$ is the follow-up strain $Z\sigma_0/E$ divided by the ductility at the
-stress $\sigma_0$ and the strain rate $Z\sigma_0/(ET)$. It does not contain the creep coefficient $A$. For
-$0 < n_1 < 1$ and $m_1 \ge 0$ the damage increases to a single maximum as $A$ increases and then decreases.
-The maximum is at the only root $x^\ast$ between 0 and 1 of the first relation below. The second relation is
-then a bound on the damage for any creep coefficient:
+stress $\sigma_0$ and the strain rate $Z\sigma_0/(ET)$. The maximum is at the only root $x^\ast$ between 0 and
+1 of
 
 ```math
-x^q\left(1 - x^{n-1}\right) = n_1 (n-1) \int_x^1 s^{q-1}\,ds, \qquad
-d_c \le \Phi(x^*)\,d_\mathrm{ref}
+x^q\left(1 - x^{n-1}\right) = n_1 (n-1) \int_x^1 s^{q-1}\,ds
 ```
 
-For $n = 8.2$, $n_1 = 0.28$ and $m_1 = 0$ the maximum is at $x^\ast = 0.45$, where $\Phi = 0.49$.
+For $n = 8.2$, $n_1 = 0.28$ and $m_1 = 0$ it is at $x^\ast = 0.45$, where $\Phi = 0.49$.
 
-**Evidence.** Proved in Lean. The result cannot be confirmed by the published relaxation tests, because most of their
+<!-- claim: bound -->
+For Norton creep without a primary load, and for a power-law ductility between constant shelves with
+$0 < n_1 < 1$ and $m_1 \ge 0$, the damage of a dwell is bounded before a creep coefficient is selected.
+<!-- end of claim -->
+
+**Evidence.** Proved in Lean. The published relaxation tests do not confirm the result, because most of their
 stress drop is due to primary creep, which is not included in it.
 
 ### 2. Conservative creep law for three types of ductility model
 
-The scatter between casts is assumed to change $A$ and to leave the ductility constants unchanged. With $D$
-the damage rate,
+<!-- claim: conservative-law -->
+For creep without strain hardening and without a primary load, and if only the creep coefficient scatters, the
+creep law that is conservative depends on the ductility model. For a ductility that depends on stress only and
+does not increase with it, the highest creep rate is conservative. For a damage rate that depends on stress
+only and does not decrease with it, as in a time-fraction rule, the lowest creep rate is conservative. For
+Norton creep and a power-law ductility without shelves, with $0 < n_1 < 1$ and $m_1 \ge 0$, neither is
+conservative in every case.
+<!-- end of claim -->
 
-```math
-A\,\frac{\partial d_c}{\partial A} = T\,D(\sigma_T) - n_1\,d_c
-```
+<!-- claim: one-cast -->
+Under Norton creep, tests on one cast cannot distinguish these cases.
+<!-- end of claim -->
 
-A higher creep rate advances the stress further along the same history, which adds the first term. It also increases a
-rate-dependent ductility, which removes the second.
+In an assessment:
 
-| Ductility model | Creep law with the greatest damage |
-|---|---|
-| Ductility depends on strain rate, $0 < n_1 < 1$ and $m_1 \ge 0$ | The law that relaxes the stress to $x^\ast \sigma_0$, which is not always that with the highest or the lowest creep rate |
-| Ductility depends on stress only and does not increase with it, $n_1 = 0$ | Highest creep rate |
-| Damage rate depends on stress only and does not decrease with it, $n_1 = 1$ | Lowest creep rate |
+<!-- claim: law-on-a-shelf -->
+If the ductility is on a constant shelf throughout the dwell, or if the ductility depends on stress only and
+does not increase with it, the highest creep rate is the conservative one in a band that is obtained by
+scaling of one creep law without strain hardening, with or without a primary load.
+<!-- end of claim -->
 
-Constant-load tests on one cast cannot distinguish the three cases. The first row is therefore a property of
-the ductility model and has not been demonstrated for the steel.
+<!-- claim: law-in-transition -->
+For Norton creep without a primary load and a power-law ductility without shelves, with $0 < n_1 < 1$ and
+$m_1 \ge 0$, the highest creep rate of a band is conservative only if it leaves the stress at the end of the
+dwell at or above $x^\ast \sigma_0$. Otherwise the conservative law is the one that relaxes the stress to
+$x^\ast \sigma_0$, or, if every law of the band relaxes the stress further, the one with the lowest creep
+rate. With a primary load this rule does not apply.
+<!-- end of claim -->
 
-**Evidence.** Proved in Lean.
+**Evidence.** Proved in Lean, except the last sentence on a primary load, which rests on a computed case. The
+scatter between casts is assumed to change the creep coefficient $A$ and to leave the ductility constants
+unchanged.
 
 ### 3. Effect of a non-relaxing mean stress
 
-If part of the mean stress is held constant while the equivalent stress relaxes, the ratio of the two
-increases, which reduces the ductility. For a multiaxial ductility factor that is exponential in this ratio,
-the bound of result 1 is then lost if $n_1 \le 1$. If $n_1 < 1$ and a sufficient part of the mean stress is
-held, the highest creep rate always gives the greatest damage. For $0 < n_1 < 1$ and $m_1 \ge 0$ this applies
-from one critical value of the constraint, which depends on the exponents only.
+<!-- claim: mean-stress -->
+If part of the mean stress is held constant during a dwell of Norton creep without a primary load, and the
+power-law ductility, without shelves, has a multiaxial factor that is exponential in the ratio of mean to
+equivalent stress, the damage has no bound with respect to the creep coefficient for $n_1 \le 1$. For
+$n_1 < 1$ the highest creep rate is conservative at and above a specified value of the held part.
+<!-- end of claim -->
 
 **Evidence.** Proved in Lean. The critical values are computed.
 
 ### 4. Conditions for a conservative follow-up factor
 
-For Norton creep with $n > 1$, no primary load and a ductility without shelves, a larger follow-up factor is
-conservative exactly when $n_1 \le 1 + m_1/n$. For a creep law without strain hardening and no primary load,
-the damage increases at most in proportion to $Z$. A larger factor is also conservative for primary and
-secondary creep with strain hardening, if there is no primary load, the secondary stress exponent is at least
-1 and does not exceed the primary one, $n_1 \le 1$ and $m_1 \ge 0$, for a ductility with constant shelves. For
-a primary load, strain hardening and a rate-dependent ductility in combination it can be non-conservative. For
-the public creep law of Type 316H steel the effect was below 1 % in the cases computed.
+<!-- claim: follow-up -->
+For Norton creep and a power-law ductility with constant shelves or of the R5 form, a larger follow-up factor
+is conservative, with or without a primary load, if $n_1 \le 1 + m_1 / n$. For a ductility without shelves and
+without a primary load it is conservative for $n > 1$ if and only if this condition holds.
+<!-- end of claim -->
 
-**Evidence.** Proved in Lean, with a counterexample for the combination in which the rule does not hold. The
-magnitude of the effect is computed.
+<!-- claim: in-proportion -->
+For a creep law without strain hardening, and without a primary load, the damage of a dwell increases at most
+in proportion to the follow-up factor.
+<!-- end of claim -->
+
+<!-- claim: strain-hardening -->
+For primary and secondary creep with strain hardening and no primary load, a larger follow-up factor is
+conservative if the secondary stress exponent is at least 1 and does not exceed the primary one, and the
+power-law ductility has constant shelves, $n_1 \le 1$ and $m_1 \ge 0$. With a primary load it is conservative
+if the ductility depends on stress only and does not increase with it.
+<!-- end of claim -->
+
+<!-- claim: counterexample -->
+With a primary load, strain hardening and a ductility that depends on strain rate in combination, a larger
+follow-up factor can be non-conservative.
+<!-- end of claim -->
+
+For the public creep law of Type 316H steel this effect was below 1 % in the cases computed.
+
+**Evidence.** Proved in Lean, with a counterexample for the combination in the last claim. The magnitude of
+the effect is computed.
 
 ## Limitations
 
@@ -97,8 +136,7 @@ magnitude of the effect is computed.
 - The lower-shelf ductility at 550 °C has not been measured. The values of damage depend on it. The values of
   $x^\ast$ and $\Phi(x^\ast)$ do not.
 - In [Part III](../part-3-layer-damage) the cracking of a carburised layer was found to be insensitive to
-  creep rate. If the ductility of the layer does not depend on strain rate and does not increase with stress,
-  the highest creep rate gives the greatest damage in the layer.
+  creep rate, which is the case of a ductility on a shelf.
 - R5 and R6 were not available. The results were not found in the sources consulted, but any of them may
   already be known.
 
@@ -116,6 +154,10 @@ The paper has **104 numbered statements, all proved in Lean 4**. Each depends on
 | `paper/` | The text in `sections/`, the numerical study `study.py` with its `results.json`, and `paper.py`, which typesets the paper |
 | `statements.md` | Every numbered statement as Lean has it (generated) |
 | `links.toml`, `links.md` | The evidence for each equation, claim and function apart from the Lean statement |
+| `claims.toml`, `claims.md` | The sentence that repeats each result, with every condition beside its Lean form. `claims.md` is generated |
+| `reviews.toml` | The review of each result, sealed to its text and its Lean statement |
+| `faults.toml` | What readers found wrong, with the old words and the new |
+| `printed.md` | The paper as plain text (generated) |
 | `paper.toml` | Title, subject and status |
 
 Commands are in the [README of the series](../../README.md).

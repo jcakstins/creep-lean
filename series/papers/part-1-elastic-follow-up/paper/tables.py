@@ -311,8 +311,8 @@ def constraint_thresholds(results: dict):
             {
                 "Ductility": names[case["name"]],
                 "n": f"{case['creep_exponent']:g}",
-                "n₁": f"{case['rate_exponent']:.2f}",
-                "m₁": f"{case['stress_exponent']:.2g}",
+                "n₁": f"{case['rate_exponent']:.4g}",
+                "m₁": f"{case['stress_exponent']:.4g}",
                 "a, computed": f"{case['critical_constraint']:.2f}",
                 "a, proved": f"{case['proved_constraint']:.2f}",
             }

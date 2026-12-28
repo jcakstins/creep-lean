@@ -23,7 +23,7 @@ paper = ["paperkit"]
 [tool.uv.sources]
 part1 = { path = "../../part-1-elastic-follow-up/numerics", editable = true }
 part2 = { path = "../../part-2-two-material-creep/numerics", editable = true }
-paperkit = { path = "../../../kit/v1", editable = true }
+paperkit = { path = "../../../kit/v3", editable = true }
 
 [build-system]
 requires = ["uv_build>=0.11.32,<0.12.0"]

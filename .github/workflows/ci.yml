@@ -1,6 +1,8 @@
 # Checks every push to any branch, as series/docs/verification.md describes. Lean checks the proofs
 # of the whole series, and two other programs check them again. Each paper's derivations, tests and
-# numerical study run on their own. The quick gate checks the rules, the links and the reviews.
+# numerical study run on their own. The quick gate checks the rules, the links, the claims, the
+# reviews and the readings. In a pull request, a change to the checks themselves or to the approved
+# advice waits for a person: the environment `author` in the settings of the repository names who.
 # Actions are pinned by commit, with the release in a comment.
 name: CI
 
@@ -69,6 +71,8 @@ jobs:
       fail-fast: false
       matrix:
         part: ${{ fromJSON(needs.list.outputs.numbers) }}
+    env:
+      PART: ${{ matrix.part }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -77,6 +81,39 @@ jobs:
       # Parts VII and VIII check their numbers against the finite element program CalculiX
       - if: matrix.part == 7 || matrix.part == 8
         run: sudo apt-get update && sudo apt-get install --yes calculix-ccx
-      # the paper group, which builds tabard from source, is not needed here
+      - name: The plain text of the paper is what the paper prints
+        run: python3 tools/papers.py text "$PART" --check
       - name: Computer algebra, tests, numerical checks, and the study against its stored results
-        run: python3 tools/papers.py verify ${{ matrix.part }}
+        run: python3 tools/papers.py verify "$PART"
+
+  guarded:
+    name: What a person has to approve
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.look.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: look
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          checks=$(git diff --name-only "$BASE"...HEAD -- tools ../.github ../.claude ../AGENTS.md)
+          advice=$(git diff "$BASE"...HEAD -- 'papers/*/readings.toml' | grep '^[+-]advice' || true)
+          {
+            echo "## Changes to the checks"; echo "${checks:-None}"
+            echo "## Changes to the approved advice"; echo "${advice:-None}"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ -n "$checks$advice" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+
+  approval:
+    name: Approval by the author
+    needs: guarded
+    if: needs.guarded.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    environment: author
+    steps:
+      - run: echo "Approved"
+        working-directory: .

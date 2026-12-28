@@ -177,8 +177,9 @@ def _maximum(paper: Context) -> list:
         text(
             "The first term of @eq:bound is the lower-shelf estimate for complete relaxation of",
             "the start stress. The second term is the result of this section. Neither requires a",
-            "creep coefficient or a relaxation calculation. The input consists of the follow-up",
-            "strain $Z sigma_0 \\/ E$, the dwell length, the creep exponent and a ductility curve,",
+            "creep coefficient or a relaxation calculation. The input consists of the start",
+            "stress, the follow-up strain $Z sigma_0 \\/ E$, the dwell length, the creep exponent",
+            "and a ductility curve,",
             "which may be any lower envelope of the data of this form. By @eq:useful the second",
             "term is the smaller one only if the ductility at the reference strain rate is",
             "sufficiently far above the lower shelf. For $n_1 > 0$ this is the case for short",
@@ -267,19 +268,20 @@ def _conservative_law(paper: Context) -> list:
             @eq:sens holds with the damage accumulated between the shelves in place of $d_c$
             in its last term. It also holds for a factor $k$ on a continuous, positive creep
             law with strain hardening (@eq:hardfloor), with or without a primary load, in place
-            of $A$. The history for the factor $k$ at the time $t$ is the history for the factor 1
-            at the time $k t$. The condition is that the stress stays positive and that @eq:smde
+            of $A$. A history for the factor 1, read at the time $k t$, is a history for the factor
+            $k$ at the time $t$. The condition is that the stress stays positive and that @eq:smde
             equals $epsilon_L$ or $epsilon_U$ only for a set of instants of measure zero.""",
         ),
         text(
             "The two terms of @eq:sens represent the two effects of a higher creep rate. First,",
             "the material advances further along the same stress history in the available time,",
             "which adds the damage rate at the end of the dwell multiplied by the dwell length.",
-            "Second, the ductility increases at every instant if $n_1 > 0$, which removes the",
-            "fraction $n_1$ of the damage. The condition $n n_1 != m_1$ in (v) ensures that the",
-            "ductility changes as the stress relaxes. If the ductility remained at the corner of",
-            "a shelf throughout the dwell, an increase and a decrease of the creep rate would",
-            "have different effects on it, and the derivative of the damage might not exist.",
+            "Second, the ductility at each stress of the history increases if $n_1 > 0$, which",
+            "removes the fraction $n_1$ of the damage. The condition $n n_1 != m_1$ in (v)",
+            "ensures that the ductility changes as the stress relaxes. If the ductility remained",
+            "at the corner of a shelf throughout the dwell, an increase and a decrease of the",
+            "creep rate would have different effects on it, and the derivative of the damage",
+            "might not exist.",
         ),
         n.statement(
             "conservative-law",
@@ -297,13 +299,13 @@ def _conservative_law(paper: Context) -> list:
             On the conditions of {n.name("clock")}(ii) the same holds for a factor on any
             non-decreasing creep law and any positive ductility that depends on stress only and
             does not increase with it.""",
-            f"""(iii) *Damage rate a function of stress only,* $n_1 = 1$ and $m_1 >= 0$, which
-            is the time-fraction rule with rupture time $C sigma^(-m_1)$; or any $n_1 >= 1$
-            with $p >= 0$. The damage is non-increasing in $A$, and the lowest creep rate gives
-            the greatest damage. For two creep laws that are non-decreasing in stress, with $f(0)
-            = 0$ and $sigma_0 >= 0$, the law with the lower creep rate leaves the higher stress at
-            every instant ({n.name("ordering")}), so it gives at least as much damage for any
-            damage rate that is a non-decreasing function of stress alone.""",
+            f"""(iii) *Damage rate a function of stress only,* $n_1 = 1$ and $m_1 >= 0$, which is
+            the time-fraction rule with rupture time $C sigma^(-m_1)$; or any $n_1 >= 1$ with $p >=
+            0$. The damage is non-increasing in $A$, and the lowest creep rate gives the greatest
+            damage. For two creep laws that are non-decreasing in stress, with $f(0) = 0$ and
+            $sigma_0 >= 0$, the law with the lower creep rate leaves a stress at least as high at
+            every instant ({n.name("ordering")}), so it gives at least as much damage for any damage
+            rate that is a non-decreasing function of stress alone.""",
             """(iv) For one creep coefficient, the damage of every dwell depends on $C$,
             $n_1$ and $m_1$ only through $q = 1 + m_1 - n n_1$ and the product
             $C A^(n_1)$.""",
@@ -394,14 +396,14 @@ def _constraint(paper: Context) -> list:
         text(
             "In the preceding results the multiaxial ductility factor is constant. Creep relaxes",
             "the equivalent stress, whereas part of the mean stress may be maintained by the",
-            "constraint of the surrounding material. Let the mean stress consist of one part",
-            "proportional to the equivalent stress $sigma$ and one part $sigma_h >= 0$ that is",
-            "held constant. A multiaxial factor of exponential form,",
-            "$exp[alpha (1 - sigma_1 \\/ sigma) + beta (1\\/2 - 3 sigma_m \\/ (2 sigma))]$",
-            "with $sigma_1$ the maximum principal and $sigma_m$ the mean stress",
-            "[@spindler2004], is then a constant times $exp(-lambda sigma_h \\/ sigma)$ with",
-            "$lambda = alpha + 3 beta \\/ 2$ (derived in A.10), and the ductility of the",
-            "dwell is",
+            "constraint of the surrounding material. Let the deviatoric stress keep its",
+            "direction as it relaxes, and let the mean stress consist of one part proportional",
+            "to the equivalent stress $sigma$ and one part $sigma_h >= 0$ that is held constant.",
+            "A multiaxial factor of exponential form, $exp[alpha (1 - sigma_1 \\/ sigma) + beta",
+            "(1\\/2 - 3 sigma_m \\/ (2 sigma))]$ with $sigma_1$ the maximum principal and",
+            "$sigma_m$ the mean stress [@spindler2004], is then a constant times $exp(-lambda",
+            "sigma_h \\/ sigma)$ with $lambda = alpha + 3 beta \\/ 2$ (derived in A.10), and the",
+            "ductility of the dwell is",
         ),
         tb.equation(
             "epsilon_f = C dot(epsilon)_c^(n_1) sigma^(-m_1) exp(-a sigma_0 / sigma), quad "

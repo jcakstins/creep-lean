@@ -8,7 +8,8 @@ checked, as Lean reads it, with every variable and every hypothesis.
 example that uses the statement on a written-out case, so its hypotheses can all hold
 at once. *Look at* names functions to which Lean gives a value where mathematics has
 none, such as a division by zero. *Rests on* names the definitions that the statement
-uses. They are at the end.
+uses. They are at the end. *Conditions* repeats every condition in the statement, and
+`tools/claims.py` reads it.
 
 ## `lean/Part1/Comparison.lean`
 
@@ -20,6 +21,8 @@ which `u` is strictly above `v`, then `u ≤ v` on the whole of `[a, b]`. No Lip
 is needed.
 
 Applied in `Part1.Example.closed_form`.
+
+Conditions: `ContinuousOn u (Set.Icc a b)`; `∀ t ∈ Set.Ico a b, HasDerivWithinAt u (u' t) (Set.Ici t) t`; `ContinuousOn v (Set.Icc a b)`; `∀ t ∈ Set.Ico a b, HasDerivWithinAt v (v' t) (Set.Ici t) t`; `u a ≤ v a`; `∀ t ∈ Set.Ico a b, v t < u t → u' t ≤ v' t`; `t ∈ Set.Icc a b`.
 
 ```lean
 Part1.comparison {u v u' v' : ℝ → ℝ} {a b : ℝ} (hu : ContinuousOn u (Set.Icc a b))
@@ -36,6 +39,8 @@ the crossing condition are only required for `a < t < b`. Nothing is assumed abo
 derivatives at the start `t = a` beyond continuity of `u` and `v` there.
 
 Applied in `Part1.Example.restarted_applies`.
+
+Conditions: `ContinuousOn u (Set.Icc a b)`; `∀ t ∈ Set.Ioo a b, HasDerivWithinAt u (u' t) (Set.Ici t) t`; `ContinuousOn v (Set.Icc a b)`; `∀ t ∈ Set.Ioo a b, HasDerivWithinAt v (v' t) (Set.Ici t) t`; `u a ≤ v a`; `∀ t ∈ Set.Ioo a b, v t < u t → u' t ≤ v' t`; `t ∈ Set.Icc a b`.
 
 ```lean
 Part1.comparison_open {u v u' v' : ℝ → ℝ} {a b : ℝ} (hu : ContinuousOn u (Set.Icc a b))
@@ -57,6 +62,8 @@ Look at: integral, real power, division.
 
 Rests on: `Part1.smdeConstrained`, `Part1.nortonConstrainedDamage`, `Part1.clockDamageRate`, `Part1.norton`, `Part1.nortonRelax`, `Part1.relaxClock`, `Part1.smde`, `Part1.damageRate`, `Part1.dwellDamage`.
 
+Conditions: `0 < E`; `0 < A`; `1 < n`; `0 < Z`; `0 < σ₀`; `0 ≤ T`; `0 < C`.
+
 ```lean
 Part1.nortonConstrainedDamage_clock {E A n Z σ₀ T C n₁ m₁ c : ℝ} (hE : 0 < E) (hA : 0 < A)
   (hn : 1 < n) (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hT : 0 ≤ T) (hC : 0 < C) :
@@ -74,6 +81,8 @@ constraint (`c = 0`) the damage has a single maximum in `A` and falls beyond it.
 
 Rests on: `Part1.smdeConstrained`, `Part1.nortonConstrainedDamage`, `Part1.norton`, `Part1.nortonRelax`, `Part1.smde`, `Part1.damageRate`, `Part1.dwellDamage`.
 
+Conditions: `0 < E`; `1 < n`; `0 < Z`; `0 < σ₀`; `0 < T`; `0 < C`; `n₁ < 1`; `0 ≤ c`; `(1 + m₁ - n₁) * σ₀ ≤ c`.
+
 ```lean
 Part1.nortonConstrainedDamage_strictMono_A {E n Z σ₀ T C n₁ m₁ c : ℝ} (hE : 0 < E) (hn : 1 < n)
   (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hT : 0 < T) (hC : 0 < C) (hn₁ : n₁ < 1) (hc : 0 ≤ c)
@@ -88,6 +97,8 @@ Part1.nortonConstrainedDamage_strictMono_A {E n Z σ₀ T C n₁ m₁ c : ℝ} (
 Compare `F10`: without constraint the damage never exceeds `κ` times the reference damage.
 
 Rests on: `Part1.smdeConstrained`, `Part1.nortonConstrainedDamage`, `Part1.norton`, `Part1.nortonRelax`, `Part1.smde`, `Part1.damageRate`, `Part1.dwellDamage`.
+
+Conditions: `0 < E`; `1 < n`; `0 < Z`; `0 < σ₀`; `0 < T`; `0 < C`; `n₁ ≤ 1`; `0 < c`.
 
 ```lean
 Part1.nortonConstrainedDamage_unbounded {E n Z σ₀ T C n₁ m₁ c : ℝ} (hE : 0 < E) (hn : 1 < n)
@@ -105,6 +116,8 @@ For `c = 0` this is `F9`.
 Look at: division.
 
 Rests on: `Part1.smdeConstrained`, `Part1.nortonConstrainedDamage`, `Part1.dwellRefDamageConstrained`, `Part1.masterCurveConstrained`, `Part1.norton`, `Part1.nortonRelax`, `Part1.smde`, `Part1.damageRate`, `Part1.dwellDamage`.
+
+Conditions: `0 < E`; `0 < A`; `1 < n`; `0 < Z`; `0 < σ₀`; `0 < T`; `0 < C`.
 
 ```lean
 Part1.nortonConstrainedDamage_eq_masterCurve {E A n Z σ₀ T C n₁ m₁ c : ℝ} (hE : 0 < E)
@@ -139,6 +152,8 @@ Look at: division.
 
 Rests on: `Part1.smdeConstrained`, `Part1.vonMises`, `Part1.multiaxialFactor`, `Part1.smde`.
 
+Conditions: `0 < σ`; `d₁ + d₂ + d₃ = 0`; `Part1.vonMises d₁ d₂ d₃ = 1`.
+
 ```lean
 Part1.smde_mul_multiaxialFactor {C n₁ m₁ α β g σh σ rate d₁ d₂ d₃ : ℝ} (hσ : 0 < σ)
   (hdev : d₁ + d₂ + d₃ = 0) (hunit : Part1.vonMises d₁ d₂ d₃ = 1) :
@@ -161,6 +176,8 @@ per dwell never falls as the creep coefficient grows exactly when the constraint
 least `a_c`. Below it, some faster creep law gives less damage than a slower one.
 
 Rests on: `Part1.smdeConstrained`, `Part1.nortonConstrainedDamage`, `Part1.norton`, `Part1.nortonRelax`, `Part1.smde`, `Part1.damageRate`, `Part1.dwellDamage`.
+
+Conditions: `1 < n`; `0 < n₁`; `n₁ < 1`; `0 ≤ m₁`; `0 < E`; `0 < Z`; `0 < σ₀`; `0 < T`; `0 < C`; `0 ≤ a`.
 
 ```lean
 Part1.critical_constraint {n n₁ m₁ : ℝ} (hn : 1 < n) (hn₁ : 0 < n₁) (hn₁1 : n₁ < 1)
@@ -203,6 +220,8 @@ Look at: integral, real power, division.
 
 Rests on: `Part1.norton`, `Part1.nortonRelax`, `Part1.relaxClock`, `Part1.smde`, `Part1.damageRate`, `Part1.dwellDamage`, `Part1.nortonSmdeDamage`.
 
+Conditions: `0 < E`; `0 < A`; `1 < n`; `0 < Z`; `0 < σ₀`; `0 ≤ T`; `0 < C`.
+
 ```lean
 Part1.nortonSmdeDamage_clock {E A n Z σ₀ T C n₁ m₁ : ℝ} (hE : 0 < E) (hA : 0 < A) (hn : 1 < n)
   (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hT : 0 ≤ T) (hC : 0 < C) :
@@ -221,6 +240,8 @@ where `ḋ_end` is the damage rate at the end of the dwell.
 Look at: division.
 
 Rests on: `Part1.norton`, `Part1.nortonRelax`, `Part1.smde`, `Part1.damageRate`, `Part1.dwellDamage`, `Part1.nortonSmdeDamage`.
+
+Conditions: `0 < E`; `0 < A`; `1 < n`; `0 < Z`; `0 < σ₀`; `0 ≤ T`; `0 < C`.
 
 ```lean
 Part1.nortonSmdeDamage_hasDerivAt_A {E A n Z σ₀ T C n₁ m₁ : ℝ} (hE : 0 < E) (hA : 0 < A)
@@ -242,6 +263,8 @@ on stress only.
 
 Rests on: `Part1.norton`, `Part1.nortonRelax`, `Part1.smde`, `Part1.damageRate`, `Part1.dwellDamage`, `Part1.nortonSmdeDamage`.
 
+Conditions: `0 < E`; `1 < n`; `0 < Z`; `0 < σ₀`; `0 ≤ T`; `0 < C`; `n₁ ≤ 0`.
+
 ```lean
 Part1.nortonSmdeDamage_mono_A {E n Z σ₀ T C n₁ m₁ : ℝ} (hE : 0 < E) (hn : 1 < n) (hZ : 0 < Z)
   (hσ₀ : 0 < σ₀) (hT : 0 ≤ T) (hC : 0 < C) (hn₁ : n₁ ≤ 0) :
@@ -259,6 +282,8 @@ Look at: deriv.
 
 Rests on: `Part1.norton`, `Part1.nortonRelax`, `Part1.smde`, `Part1.damageRate`, `Part1.dwellDamage`, `Part1.nortonSmdeDamage`.
 
+Conditions: `0 < E`; `0 < A`; `1 < n`; `0 < Z`; `0 < σ₀`; `0 < C`; `0 < n₁`; `n₁ < 1 + m₁`; `T ≥ T₀`.
+
 ```lean
 Part1.nortonSmdeDamage_deriv_A_neg_of_long_dwell {E A n Z σ₀ C n₁ m₁ : ℝ} (hE : 0 < E)
   (hA : 0 < A) (hn : 1 < n) (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hC : 0 < C) (hn₁ : 0 < n₁)
@@ -273,6 +298,8 @@ a single worst-case value `A*` and falls beyond it. Over a creep-rate scatter ba
 `[A_lo, A_hi]` the worst case is therefore `A*` whenever `A*` lies inside the band.
 
 Rests on: `Part1.norton`, `Part1.nortonRelax`, `Part1.smde`, `Part1.damageRate`, `Part1.dwellDamage`, `Part1.nortonSmdeDamage`.
+
+Conditions: `0 < E`; `1 < n`; `0 < Z`; `0 < σ₀`; `0 < T`; `0 < C`; `0 < n₁`; `n₁ < 1`; `0 ≤ m₁`.
 
 ```lean
 Part1.nortonSmdeDamage_unimodal_A {E n Z σ₀ T C n₁ m₁ : ℝ} (hE : 0 < E) (hn : 1 < n) (hZ : 0 < Z)
@@ -290,6 +317,8 @@ coefficient `A` maximises damage per dwell exactly when it relaxes the stress to
 the end of the dwell.
 
 Rests on: `Part1.norton`, `Part1.nortonRelax`, `Part1.smde`, `Part1.damageRate`, `Part1.dwellDamage`, `Part1.nortonSmdeDamage`.
+
+Conditions: `1 < n`; `0 < n₁`; `n₁ < 1`; `0 ≤ m₁`; `0 < E`; `0 < Z`; `0 < σ₀`; `0 < T`; `0 < C`; `0 < A`.
 
 ```lean
 Part1.worst_case_relaxation_ratio {n n₁ m₁ : ℝ} (hn : 1 < n) (hn₁ : 0 < n₁) (hn₁1 : n₁ < 1)
@@ -321,6 +350,8 @@ Look at: division.
 
 Rests on: `Part1.norton`, `Part1.nortonRelax`, `Part1.smde`, `Part1.damageRate`, `Part1.dwellDamage`, `Part1.nortonSmdeDamage`, `Part1.dwellRefDamage`, `Part1.masterCurve`.
 
+Conditions: `0 < E`; `0 < A`; `1 < n`; `0 < Z`; `0 < σ₀`; `0 < T`; `0 < C`.
+
 ```lean
 Part1.nortonSmdeDamage_eq_masterCurve {E A n Z σ₀ T C n₁ m₁ : ℝ} (hE : 0 < E) (hA : 0 < A)
   (hn : 1 < n) (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hT : 0 < T) (hC : 0 < C) :
@@ -344,6 +375,8 @@ This `x*` is the worst-case relaxation ratio of `F5`.
 Look at: integral, real power.
 
 Rests on: `Part1.norton`, `Part1.nortonRelax`, `Part1.smde`, `Part1.damageRate`, `Part1.dwellDamage`, `Part1.nortonSmdeDamage`, `Part1.dwellRefDamage`, `Part1.masterCurve`.
+
+Conditions: `1 < n`; `0 < n₁`; `n₁ < 1`; `0 ≤ m₁`; `x ∈ Set.Ioo 0 1`; `x ^ (1 + m₁ - n * n₁) * (1 - x ^ (n - 1)) = n₁ * (n - 1) * ∫ (s : ℝ) in x..1, s ^ (m₁ - n * n₁)`; `0 < E`; `0 < Z`; `0 < σ₀`; `0 < T`; `0 < C`; `0 < A`.
 
 ```lean
 Part1.nortonSmdeDamage_le_worst {n n₁ m₁ : ℝ} (hn : 1 < n) (hn₁ : 0 < n₁) (hn₁1 : n₁ < 1)
@@ -380,6 +413,8 @@ are upper bounds for the R5-form ductility.
 
 Rests on: `Part1.norton`, `Part1.nortonRelax`, `Part1.smde`, `Part1.smdeR5`, `Part1.damageRate`, `Part1.dwellDamage`, `Part1.nortonSmdeDamage`.
 
+Conditions: `0 < E`; `0 < A`; `1 < n`; `0 < Z`; `0 < σ₀`; `0 ≤ T`; `0 < C`.
+
 ```lean
 Part1.nortonSmdeR5Damage_le {E A n Z σ₀ T C n₁ m₁ εL C₂ m₂ : ℝ} (hE : 0 < E) (hA : 0 < A)
   (hn : 1 < n) (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hT : 0 ≤ T) (hC : 0 < C) :
@@ -399,6 +434,8 @@ coefficient.
 Look at: division.
 
 Rests on: `Part1.norton`, `Part1.nortonRelax`, `Part1.smde`, `Part1.smdeShelved`, `Part1.damageRate`, `Part1.dwellDamage`, `Part1.nortonSmdeDamage`.
+
+Conditions: `0 < E`; `0 < A`; `1 < n`; `0 < Z`; `0 < σ₀`; `0 ≤ T`; `0 < C`; `0 < εL`; `0 < εU`.
 
 ```lean
 Part1.nortonSmdeShelvedDamage_le {E A n Z σ₀ T C n₁ m₁ εL εU : ℝ} (hE : 0 < E) (hA : 0 < A)
@@ -427,6 +464,8 @@ Look at: integral.
 
 Rests on: `Part1.IsDwell`.
 
+Conditions: `0 < E`; `0 < Z`; `Monotone φ`; `φ σeq = 0`; `σeq ≤ σ₀`; `0 ≤ T`; `0 < k₁`; `k₁ ≤ k₂`; `MonotoneOn g (Set.Icc σeq σ₀)`; `∀ s ∈ Set.Icc σeq σ₀, 0 ≤ g s`; `Part1.IsDwell E (fun x => Z) (fun s => k₁ * φ s) σ₀ T σ₁`; `Part1.IsDwell E (fun x => Z) (fun s => k₂ * φ s) σ₀ T σ₂`.
+
 ```lean
 Part1.scaled_law_integral_mono {E Z σeq σ₀ T k₁ k₂ : ℝ} {φ g σ₁ σ₂ : ℝ → ℝ} (hE : 0 < E)
   (hZ : 0 < Z) (hφ : Monotone φ) (hφeq : φ σeq = 0) (hσ₀ : σeq ≤ σ₀) (hT : 0 ≤ T) (hk₁ : 0 < k₁)
@@ -447,6 +486,8 @@ Applied in `Part1.Example.faster_applies`.
 
 Rests on: `Part1.IsDwell`, `Part1.damageRate`, `Part1.dwellDamage`.
 
+Conditions: `0 < E`; `0 < Z`; `Monotone f`; `f 0 = 0`; `0 ≤ σ₀`; `0 ≤ T`; `0 < k₁`; `k₁ ≤ k₂`; `AntitoneOn e (Set.Icc 0 σ₀)`; `∀ s ∈ Set.Icc 0 σ₀, 0 < e s`; `Part1.IsDwell E (fun x => Z) (fun s => k₁ * f s) σ₀ T σ₁`; `Part1.IsDwell E (fun x => Z) (fun s => k₂ * f s) σ₀ T σ₂`.
+
 ```lean
 Part1.dwellDamage_mono_creepRate_of_stressOnly {E Z σ₀ T k₁ k₂ : ℝ} {f e σ₁ σ₂ : ℝ → ℝ}
   (hE : 0 < E) (hZ : 0 < Z) (hf : Monotone f) (hf0 : f 0 = 0) (hσ₀ : 0 ≤ σ₀) (hT : 0 ≤ T)
@@ -466,6 +507,8 @@ equation with primary load. The damage rate uses the full creep rate `k·f(σ)`.
 Applied in `Part1.Example.floor_faster_applies`.
 
 Rests on: `Part1.IsDwell`, `Part1.IsFloorDwell`, `Part1.damageRate`, `Part1.dwellDamage`.
+
+Conditions: `0 < E`; `0 < Z`; `Monotone f`; `0 ≤ f σss`; `σss ≤ σ₀`; `0 ≤ T`; `0 < k₁`; `k₁ ≤ k₂`; `AntitoneOn e (Set.Icc σss σ₀)`; `∀ s ∈ Set.Icc σss σ₀, 0 < e s`; `Part1.IsFloorDwell E Z (fun s => k₁ * f s) σss σ₀ T σ₁`; `Part1.IsFloorDwell E Z (fun s => k₂ * f s) σss σ₀ T σ₂`.
 
 ```lean
 Part1.floor_dwellDamage_mono_creepRate_of_stressOnly {E Z σss σ₀ T k₁ k₂ : ℝ} {f e σ₁ σ₂ : ℝ → ℝ}
@@ -492,6 +535,8 @@ Look at: integral, division.
 
 Rests on: `Part1.IsDwell`, `Part1.damageRate`, `Part1.dwellDamage`.
 
+Conditions: `0 < E`; `0 < Z`; `Monotone f`; `f 0 = 0`; `Continuous f`; `0 ≤ σ₀`; `0 ≤ T`; `Part1.IsDwell E (fun x => Z) f σ₀ T σ`; `ContinuousOn (fun s => 1 / εf (f s) s) (Set.Icc (σ T) σ₀)`.
+
 ```lean
 Part1.dwellDamage_eq_stress_integral {E Z σ₀ T : ℝ} {f σ : ℝ → ℝ} {εf : ℝ → ℝ → ℝ} (hE : 0 < E)
   (hZ : 0 < Z) (hf : Monotone f) (hf0 : f 0 = 0) (hfc : Continuous f) (hσ₀ : 0 ≤ σ₀) (hT : 0 ≤ T)
@@ -511,6 +556,8 @@ Look at: real power, division.
 
 Rests on: `Part1.norton`, `Part1.nortonRelax`, `Part1.smde`, `Part1.damageRate`, `Part1.dwellDamage`, `Part1.nortonSmdeDamage`.
 
+Conditions: `0 < E`; `0 < A`; `1 < n`; `0 < Z`; `0 < σ₀`; `0 ≤ T`; `0 < C`; `1 + m₁ - n * n₁ ≠ 0`.
+
 ```lean
 Part1.nortonSmdeDamage_closed_form {E A n Z σ₀ T C n₁ m₁ : ℝ} (hE : 0 < E) (hA : 0 < A)
   (hn : 1 < n) (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hT : 0 ≤ T) (hC : 0 < C) (hq : 1 + m₁ - n * n₁ ≠ 0) :
@@ -527,6 +574,8 @@ Part1.nortonSmdeDamage_closed_form {E A n Z σ₀ T C n₁ m₁ : ℝ} (hE : 0 <
 Look at: logarithm, real power, division.
 
 Rests on: `Part1.norton`, `Part1.nortonRelax`, `Part1.smde`, `Part1.damageRate`, `Part1.dwellDamage`, `Part1.nortonSmdeDamage`.
+
+Conditions: `0 < E`; `0 < A`; `1 < n`; `0 < Z`; `0 < σ₀`; `0 ≤ T`; `0 < C`; `1 + m₁ - n * n₁ = 0`.
 
 ```lean
 Part1.nortonSmdeDamage_closed_form_log {E A n Z σ₀ T C n₁ m₁ : ℝ} (hE : 0 < E) (hA : 0 < A)
@@ -545,6 +594,8 @@ Applied in `Part1.Example.damage_applies`.
 
 Rests on: `Part1.norton`, `Part1.smde`, `Part1.damageRate`.
 
+Conditions: `0 < A`; `0 < C`.
+
 ```lean
 Part1.smde_damageRate_monotone_iff {A n C n₁ m₁ : ℝ} (hA : 0 < A) (hC : 0 < C) :
   MonotoneOn (Part1.damageRate (Part1.smde C n₁ m₁) (Part1.norton A n)) (Set.Ioi 0) ↔
@@ -559,6 +610,8 @@ Applied in `Part1.Example.damage_applies`.
 
 Rests on: `Part1.damageRate`.
 
+Conditions: `MonotoneOn f S`; `0 ≤ c`.
+
 ```lean
 Part1.damageRate_const_monotoneOn {f : ℝ → ℝ} {c : ℝ} {S : Set ℝ} (hf : MonotoneOn f S)
   (hc : 0 ≤ c) : MonotoneOn (Part1.damageRate (fun x x_1 => c) f) S
@@ -572,6 +625,8 @@ damage rate, so does their maximum.
 Applied in `Part1.Example.damage_applies`.
 
 Rests on: `Part1.damageRate`.
+
+Conditions: `∀ s ∈ S, 0 ≤ f s`; `∀ s ∈ S, 0 < ε₁ (f s) s`; `∀ s ∈ S, 0 < ε₂ (f s) s`; `MonotoneOn (Part1.damageRate ε₁ f) S`; `MonotoneOn (Part1.damageRate ε₂ f) S`.
 
 ```lean
 Part1.damageRate_max_monotoneOn {f : ℝ → ℝ} {ε₁ ε₂ : ℝ → ℝ → ℝ} {S : Set ℝ}
@@ -588,6 +643,8 @@ stress-monotone damage rate, so does their minimum.
 Applied in `Part1.Example.damage_applies`.
 
 Rests on: `Part1.damageRate`.
+
+Conditions: `∀ s ∈ S, 0 ≤ f s`; `∀ s ∈ S, 0 < ε₁ (f s) s`; `∀ s ∈ S, 0 < ε₂ (f s) s`; `MonotoneOn (Part1.damageRate ε₁ f) S`; `MonotoneOn (Part1.damageRate ε₂ f) S`.
 
 ```lean
 Part1.damageRate_min_monotoneOn {f : ℝ → ℝ} {ε₁ ε₂ : ℝ → ℝ → ℝ} {S : Set ℝ}
@@ -606,6 +663,8 @@ Applied in `Part1.Example.r5_applies`.
 
 Rests on: `Part1.damageRate`.
 
+Conditions: `MonotoneOn f S`; `∀ s ∈ S, 0 ≤ f s`; `AntitoneOn e S`; `∀ s ∈ S, 0 < e s`.
+
 ```lean
 Part1.damageRate_stressOnly_monotoneOn {f e : ℝ → ℝ} {S : Set ℝ} (hf : MonotoneOn f S)
   (hf0 : ∀ s ∈ S, 0 ≤ f s) (he : AntitoneOn e S) (hepos : ∀ s ∈ S, 0 < e s) :
@@ -620,6 +679,8 @@ keeps the damage rate non-decreasing in stress, under the same exponent conditio
 Applied in `Part1.Example.damage_applies`.
 
 Rests on: `Part1.norton`, `Part1.smde`, `Part1.smdeShelved`, `Part1.damageRate`.
+
+Conditions: `0 < A`; `0 < n`; `0 < C`; `0 < εL`; `0 ≤ n * (1 - n₁) + m₁`.
 
 ```lean
 Part1.smdeShelved_damageRate_monotone {A n C n₁ m₁ εL εU : ℝ} (hA : 0 < A) (hn : 0 < n)
@@ -637,6 +698,8 @@ Applied in `Part1.Example.r5_applies`.
 
 Rests on: `Part1.norton`, `Part1.smde`, `Part1.smdeR5`, `Part1.damageRate`.
 
+Conditions: `0 < A`; `0 < n`; `0 < C`; `0 < εL`; `0 < C₂`; `0 ≤ m₂`; `0 ≤ n * (1 - n₁) + m₁`.
+
 ```lean
 Part1.smdeR5_damageRate_monotone {A n C n₁ m₁ εL C₂ m₂ : ℝ} (hA : 0 < A) (hn : 0 < n) (hC : 0 < C)
   (hL : 0 < εL) (hC₂ : 0 < C₂) (hm₂ : 0 ≤ m₂) (hp : 0 ≤ n * (1 - n₁) + m₁) :
@@ -650,6 +713,8 @@ Part1.smdeR5_damageRate_monotone {A n C n₁ m₁ εL C₂ m₂ : ℝ} (hA : 0 <
 `n(1−n₁) + m₁ ≥ 0`.
 
 Rests on: `Part1.norton`, `Part1.nortonRelax`, `Part1.smde`, `Part1.damageRate`, `Part1.dwellDamage`, `Part1.nortonSmdeDamage`.
+
+Conditions: `0 < E`; `0 < A`; `1 < n`; `0 < σ₀`; `0 < T`; `0 < C`.
 
 ```lean
 Part1.nortonSmdeDamage_mono_Z_iff {E A n σ₀ T C n₁ m₁ : ℝ} (hE : 0 < E) (hA : 0 < A) (hn : 1 < n)
@@ -673,6 +738,8 @@ Look at: integral.
 
 Rests on: `Part1.IsDwell`.
 
+Conditions: `0 < E`; `Monotone f`; `f 0 = 0`; `MonotoneOn h (Set.Icc 0 σbar)`; `∀ x ∈ Set.Icc 0 σbar, 0 ≤ h x`; `∀ (i : Fin N), 0 < Z i ∧ Z i ≤ Zbar`; `∀ (i : Fin N), 0 ≤ σ₀ i ∧ σ₀ i ≤ σbar`; `∀ (i : Fin N), 0 ≤ T i ∧ T i ≤ Tbar`; `∀ (i : Fin N), Part1.IsDwell E (fun x => Z i) f (σ₀ i) (T i) (σ i)`; `Part1.IsDwell E (fun x => Zbar) f σbar Tbar σenv`.
+
 ```lean
 Part1.bounding_cycle {N : ℕ} {E Zbar σbar Tbar : ℝ} {f h : ℝ → ℝ} {Z σ₀ T : Fin N → ℝ}
   {σ : Fin N → ℝ → ℝ} {σenv : ℝ → ℝ} (hE : 0 < E) (hf : Monotone f) (hf0 : f 0 = 0)
@@ -694,6 +761,8 @@ Applied in `Part1.Example.floor_damage_applies`.
 
 Rests on: `Part1.norton`, `Part1.IsDwell`, `Part1.IsFloorDwell`, `Part1.smde`, `Part1.smdeShelved`, `Part1.damageRate`, `Part1.dwellDamage`.
 
+Conditions: `0 < E`; `0 < A`; `0 < n`; `0 < Z₁`; `Z₁ ≤ Z₂`; `0 ≤ σss`; `σss ≤ σ₀`; `0 ≤ T`; `0 < C`; `0 < εL`; `0 ≤ n * (1 - n₁) + m₁`; `Part1.IsFloorDwell E Z₁ (Part1.norton A n) σss σ₀ T σ₁`; `Part1.IsFloorDwell E Z₂ (Part1.norton A n) σss σ₀ T σ₂`.
+
 ```lean
 Part1.norton_smdeShelved_floor_damage_mono_Z {E A n Z₁ Z₂ σss σ₀ T C n₁ m₁ εL εU : ℝ}
   {σ₁ σ₂ : ℝ → ℝ} (hE : 0 < E) (hA : 0 < A) (hn : 0 < n) (hZ₁ : 0 < Z₁) (hZ : Z₁ ≤ Z₂)
@@ -712,6 +781,8 @@ Part1.norton_smdeShelved_floor_damage_mono_Z {E A n Z₁ Z₂ σss σ₀ T C n�
 Applied in `Part1.Example.floor_r5_applies`.
 
 Rests on: `Part1.norton`, `Part1.IsDwell`, `Part1.IsFloorDwell`, `Part1.smde`, `Part1.smdeR5`, `Part1.damageRate`, `Part1.dwellDamage`.
+
+Conditions: `0 < E`; `0 < A`; `0 < n`; `0 < Z₁`; `Z₁ ≤ Z₂`; `0 ≤ σss`; `σss ≤ σ₀`; `0 ≤ T`; `0 < C`; `0 < εL`; `0 < C₂`; `0 ≤ m₂`; `0 ≤ n * (1 - n₁) + m₁`; `Part1.IsFloorDwell E Z₁ (Part1.norton A n) σss σ₀ T σ₁`; `Part1.IsFloorDwell E Z₂ (Part1.norton A n) σss σ₀ T σ₂`.
 
 ```lean
 Part1.norton_smdeR5_floor_damage_mono_Z {E A n Z₁ Z₂ σss σ₀ T C n₁ m₁ εL C₂ m₂ : ℝ}
@@ -739,6 +810,8 @@ Look at: division.
 
 Rests on: `Part1.IsDwell`, `Part1.damageRate`, `Part1.dwellDamage`.
 
+Conditions: `0 < E`; `0 < Z₁`; `Z₁ ≤ Z₂`; `Monotone f`; `f 0 = 0`; `Continuous f`; `0 ≤ σ₀`; `0 ≤ T`; `Part1.IsDwell E (fun x => Z₁) f σ₀ T σ₁`; `Part1.IsDwell E (fun x => Z₂) f σ₀ T σ₂`; `ContinuousOn (fun s => 1 / εf (f s) s) (Set.Icc (σ₁ T) σ₀)`; `∀ s ∈ Set.Icc (σ₁ T) σ₀, 0 ≤ 1 / εf (f s) s`.
+
 ```lean
 Part1.dwellDamage_div_Z_antitone {E Z₁ Z₂ σ₀ T : ℝ} {f σ₁ σ₂ : ℝ → ℝ} {εf : ℝ → ℝ → ℝ}
   (hE : 0 < E) (hZ₁ : 0 < Z₁) (hZ : Z₁ ≤ Z₂) (hf : Monotone f) (hf0 : f 0 = 0)
@@ -761,6 +834,8 @@ Look at: division.
 
 Rests on: `Part1.IsDwell`, `Part1.damageRate`, `Part1.dwellDamage`.
 
+Conditions: `0 < E`; `0 < Z`; `Monotone f`; `f 0 = 0`; `Continuous f`; `0 ≤ σ₀`; `0 ≤ T`; `0 < εL`; `Part1.IsDwell E (fun x => Z) f σ₀ T σ`; `∀ t ∈ Set.Icc 0 T, εL ≤ εf (f (σ t)) (σ t)`.
+
 ```lean
 Part1.dwellDamage_le_of_shelf {E Z σ₀ T εL : ℝ} {f σ : ℝ → ℝ} {εf : ℝ → ℝ → ℝ} (hE : 0 < E)
   (hZ : 0 < Z) (hf : Monotone f) (hf0 : f 0 = 0) (hfc : Continuous f) (hσ₀ : 0 ≤ σ₀) (hT : 0 ≤ T)
@@ -781,6 +856,8 @@ Applied in `Part1.Example.exists_applies`.
 
 Rests on: `Part1.IsDwell`.
 
+Conditions: `0 < E`; `0 ≤ T`; `∀ t ∈ Set.Icc 0 T, 0 < Z t`; `ContinuousOn Z (Set.Icc 0 T)`; `Monotone f`; `LocallyLipschitzOn (Set.Icc σeq σ₀) f`; `f σeq = 0`; `σeq ≤ σ₀`.
+
 ```lean
 Part1.exists_dwell {E σeq σ₀ T : ℝ} {Z f : ℝ → ℝ} (hE : 0 < E) (hT : 0 ≤ T)
   (hZ : ∀ t ∈ Set.Icc 0 T, 0 < Z t) (hZc : ContinuousOn Z (Set.Icc 0 T)) (hf : Monotone f)
@@ -797,6 +874,8 @@ Applied in `Part1.Example.exists_applies`.
 
 Rests on: `Part1.IsDwell`, `Part1.IsFloorDwell`.
 
+Conditions: `0 < E`; `0 < Zs`; `0 ≤ T`; `Monotone f`; `LocallyLipschitzOn (Set.Icc σss σ₀) f`; `σss ≤ σ₀`.
+
 ```lean
 Part1.exists_floorDwell {E Zs σss σ₀ T : ℝ} {f : ℝ → ℝ} (hE : 0 < E) (hZs : 0 < Zs) (hT : 0 ≤ T)
   (hf : Monotone f) (hlip : LocallyLipschitzOn (Set.Icc σss σ₀) f) (hσ : σss ≤ σ₀) :
@@ -812,6 +891,8 @@ follow-up factor and every length, and also with a primary load.
 Applied in `Part1.Example.exists_applies`.
 
 Rests on: `Part1.norton`, `Part1.IsDwell`, `Part1.IsFloorDwell`.
+
+Conditions: `0 < E`; `0 ≤ A`; `1 ≤ n`; `0 ≤ T`; `Continuous Z`; `∀ (t : ℝ), 0 < Z t`; `0 ≤ σ₀`; `0 < Zs`; `σss ≤ σ₀`.
 
 ```lean
 Part1.norton_exists_dwell {E A n T : ℝ} (hE : 0 < E) (hA : 0 ≤ A) (hn : 1 ≤ n) (hT : 0 ≤ T) :
@@ -837,6 +918,8 @@ Look at: division.
 
 Rests on: `Part1.IsSHDwell`.
 
+Conditions: `0 < E`; `0 < Z`; `0 < σ₀`; `Monotone a`; `a 0 = 0`; `∀ s ∈ Set.Icc 0 σ₀, a s ≤ L * s`; `MonotoneOn c (Set.Ici ε₀)`; `∀ (e : ℝ), ε₀ < e → 0 < c e`; `Part1.IsSHDwell E Z (fun s e => a s / c e) σ₀ ε₀ T ε`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part1.sh_stress_pos {E Z σ₀ ε₀ T L : ℝ} {a c ε : ℝ → ℝ} (hE : 0 < E) (hZ : 0 < Z) (hσ₀ : 0 < σ₀)
   (ha : Monotone a) (ha0 : a 0 = 0) (haL : ∀ s ∈ Set.Icc 0 σ₀, a s ≤ L * s)
@@ -857,6 +940,8 @@ Applied in `Part1.Example.restarted_shelved_applies`.
 Look at: integral, division.
 
 Rests on: `Part1.IsSHDwell`.
+
+Conditions: `0 < E`; `0 < Z₁`; `Z₁ ≤ Z₂`; `0 < σ₀`; `0 ≤ T`; `Monotone a`; `a 0 = 0`; `∀ (s : ℝ), 0 < s → 0 < a s`; `∀ (s : ℝ), HasDerivAt a (a' s) s`; `∀ (x y : ℝ), 0 < x → x ≤ y → a' y * a x ≤ a' x * a y`; `∀ s ∈ Set.Icc 0 σ₀, a s ≤ L * s`; `MonotoneOn c (Set.Ici ε₀)`; `∀ (e : ℝ), ε₀ < e → 0 < c e`; `ContinuousOn c (Set.Ici ε₀)`; `∀ (e : ℝ), ε₀ < e → HasDerivAt c (c' e) e`; `∀ (x y : ℝ), ε₀ < x → x ≤ y → c' y * c x ≤ c' x * c y`; `∀ (r r' s s' : ℝ), 0 < r → r ≤ r' → 0 < s → s ≤ s' → D r s ≤ D r' s'`; `ContinuousOn (fun q => D q.1 q.2) (Set.Ioi 0 ×ˢ Set.Ioi 0)`; `∀ (r s : ℝ), 0 < r → 0 < s → s ≤ σ₀ → |D r s| ≤ K * (1 + r)`; `Part1.IsSHDwell E Z₁ (fun s e => a s / c e) σ₀ ε₀ T ε₁`; `Part1.IsSHDwell E Z₂ (fun s e => a s / c e) σ₀ ε₀ T ε₂`.
 
 ```lean
 Part1.sh_damage_mono_Z_of_growth {E Z₁ Z₂ σ₀ ε₀ T L K : ℝ} {a a' c c' ε₁ ε₂ : ℝ → ℝ}
@@ -890,6 +975,8 @@ Applied in `Part1.Example.restarted_shelved_applies`.
 Look at: integral, real power, division.
 
 Rests on: `Part1.norton`, `Part1.IsSHDwell`, `Part1.smde`, `Part1.smdeShelved`.
+
+Conditions: `0 < E`; `0 < Z₁`; `Z₁ ≤ Z₂`; `0 < σ₀`; `0 ≤ ε₀`; `0 ≤ T`; `0 < A`; `1 < n`; `0 ≤ m`; `0 < C`; `n₁ ≤ 1`; `0 ≤ m₁`; `0 < εL`; `0 < εU`; `Part1.IsSHDwell E Z₁ (fun s e => Part1.norton A n s / e ^ m) σ₀ ε₀ T ε₁`; `Part1.IsSHDwell E Z₂ (fun s e => Part1.norton A n s / e ^ m) σ₀ ε₀ T ε₂`.
 
 ```lean
 Part1.sh_powerLaw_damage_mono_Z {E Z₁ Z₂ σ₀ ε₀ T A n m C n₁ m₁ εL εU : ℝ} {ε₁ ε₂ : ℝ → ℝ}
@@ -956,6 +1043,8 @@ Applied in `Part1.Example.both_clock_applies`.
 
 Rests on: `Part1.IsSHFloorDwell`.
 
+Conditions: `0 < k`; `Part1.IsSHFloorDwell E Z F σss σ₀ ε₀ (k * T) σ ε`.
+
 ```lean
 Part1.shFloor_scaled_law_history {E Z σss σ₀ ε₀ T k : ℝ} {F : ℝ → ℝ → ℝ} {σ ε : ℝ → ℝ}
   (hk : 0 < k) (h : Part1.IsSHFloorDwell E Z F σss σ₀ ε₀ (k * T) σ ε) :
@@ -975,6 +1064,8 @@ Applied in `Part1.Example.both_separable_applies`.
 Look at: division.
 
 Rests on: `Part1.IsSHFloorDwell`.
+
+Conditions: `0 < E`; `0 < Z₁`; `Z₁ ≤ Z₂`; `σss ≤ σ₀`; `Monotone a`; `Continuous a`; `∀ (s : ℝ), σss < s → a σss < a s`; `0 ≤ a σss`; `∀ (e : ℝ), ε₀ < e → 0 < c e`; `MonotoneOn c (Set.Ioi ε₀)`; `Part1.IsSHFloorDwell E Z₁ (fun s e => a s / c e) σss σ₀ ε₀ T σ₁ ε₁`; `Part1.IsSHFloorDwell E Z₂ (fun s e => a s / c e) σss σ₀ ε₀ T σ₂ ε₂`; `t ∈ Set.Icc 0 T`.
 
 ```lean
 Part1.shFloor_mono_Z {E Z₁ Z₂ σss σ₀ ε₀ T : ℝ} {a c σ₁ ε₁ σ₂ ε₂ : ℝ → ℝ} (hE : 0 < E)
@@ -998,6 +1089,8 @@ Applied in `Part1.Example.both_separable_applies`.
 Look at: integral, division.
 
 Rests on: `Part1.IsSHFloorDwell`.
+
+Conditions: `0 < E`; `0 < Z₁`; `Z₁ ≤ Z₂`; `σss ≤ σ₀`; `0 ≤ T`; `Monotone a`; `Continuous a`; `∀ (s : ℝ), σss < s → a σss < a s`; `0 ≤ a σss`; `∀ (e : ℝ), ε₀ < e → 0 < c e`; `MonotoneOn c (Set.Ioi ε₀)`; `MonotoneOn g (Set.Icc σss σ₀)`; `ContinuousOn g (Set.Icc σss σ₀)`; `0 ≤ g σss`; `Part1.IsSHFloorDwell E Z₁ (fun s e => a s / c e) σss σ₀ ε₀ T σ₁ ε₁`; `Part1.IsSHFloorDwell E Z₂ (fun s e => a s / c e) σss σ₀ ε₀ T σ₂ ε₂`.
 
 ```lean
 Part1.shFloor_damage_mono_Z_of_rate_independent {E Z₁ Z₂ σss σ₀ ε₀ T : ℝ}
@@ -1026,6 +1119,8 @@ Look at: division.
 
 Rests on: `Part1.FloorLaw`.
 
+Conditions: `Monotone a`; `Continuous a`; `0 < a σss`; `∀ (e : ℝ), ε₀ < e → 0 < c e`; `MonotoneOn c (Set.Ioi ε₀)`; `ContinuousOn c (Set.Ioi ε₀)`.
+
 ```lean
 Part1.separable_floorLaw {σss ε₀ : ℝ} {a c : ℝ → ℝ} (ha : Monotone a) (hac : Continuous a)
   (hass : 0 < a σss) (hc : ∀ (e : ℝ), ε₀ < e → 0 < c e) (hcm : MonotoneOn c (Set.Ioi ε₀))
@@ -1044,6 +1139,8 @@ The creep strain and the stress are then at every instant non-decreasing in `Z`.
 Applied in `Part1.Example.both_applies`.
 
 Rests on: `Part1.IsSHFloorDwell`, `Part1.FloorLaw`.
+
+Conditions: `0 < E`; `0 < Z₁`; `Z₁ ≤ Z₂`; `σss ≤ σ₀`; `Part1.FloorLaw F σss ε₀`; `Part1.IsSHFloorDwell E Z₁ F σss σ₀ ε₀ T σ₁ ε₁`; `Part1.IsSHFloorDwell E Z₂ F σss σ₀ ε₀ T σ₂ ε₂`; `t ∈ Set.Icc 0 T`.
 
 ```lean
 Part1.shFloor_general_mono_Z {E Z₁ Z₂ σss σ₀ ε₀ T : ℝ} {F : ℝ → ℝ → ℝ} {σ₁ σ₂ ε₁ ε₂ : ℝ → ℝ}
@@ -1066,6 +1163,8 @@ Look at: integral.
 
 Rests on: `Part1.IsSHFloorDwell`, `Part1.FloorLaw`.
 
+Conditions: `0 < E`; `0 < Z₁`; `Z₁ ≤ Z₂`; `σss ≤ σ₀`; `0 ≤ T`; `Part1.FloorLaw F σss ε₀`; `ContinuousOn (fun q => F q.1 q.2) (Set.Ici σss ×ˢ Set.Ioi ε₀)`; `MonotoneOn g (Set.Icc σss σ₀)`; `ContinuousOn g (Set.Icc σss σ₀)`; `0 ≤ g σss`; `Part1.IsSHFloorDwell E Z₁ F σss σ₀ ε₀ T σ₁ ε₁`; `Part1.IsSHFloorDwell E Z₂ F σss σ₀ ε₀ T σ₂ ε₂`.
+
 ```lean
 Part1.shFloor_general_damage_mono_Z {E Z₁ Z₂ σss σ₀ ε₀ T : ℝ} {F : ℝ → ℝ → ℝ}
   {σ₁ σ₂ ε₁ ε₂ : ℝ → ℝ} (hE : 0 < E) (hZ₁ : 0 < Z₁) (hZ : Z₁ ≤ Z₂) (hss : σss ≤ σ₀) (hT : 0 ≤ T)
@@ -1085,6 +1184,8 @@ and a secondary rate `B·σ^k`, with `0 < k ≤ n` and `m ≥ 0`, has the proper
 for, and is continuous as `G12a` asks, for every stress `σss > 0` of the primary load.
 
 Rests on: `Part1.norton`, `Part1.FloorLaw`, `Part1.twoStageRate`.
+
+Conditions: `0 < A`; `0 < B`; `0 < k`; `k ≤ n`; `0 ≤ m`; `0 < σss`; `0 ≤ ε₀`.
 
 ```lean
 Part1.twoStageRate_floorLaw {σss ε₀ A n m B k : ℝ} (hA : 0 < A) (hB : 0 < B) (hk : 0 < k)
@@ -1136,6 +1237,8 @@ Look at: division.
 
 Rests on: `Part1.norton`, `Part1.IsSHDwell`, `Part1.twoStageRate`.
 
+Conditions: `0 < E`; `0 < Z₁`; `Z₁ ≤ Z₂`; `0 < σ₀`; `0 ≤ ε₀`; `0 < A`; `0 < B`; `1 ≤ k`; `k ≤ n`; `0 ≤ m`; `Part1.IsSHDwell E Z₁ (Part1.twoStageRate A n m B k) σ₀ ε₀ T ε₁`; `Part1.IsSHDwell E Z₂ (Part1.twoStageRate A n m B k) σ₀ ε₀ T ε₂`; `t ∈ Set.Ioc 0 T`.
+
 ```lean
 Part1.sh_twoStage_rate_mono_Z {E Z₁ Z₂ σ₀ ε₀ T A n m B k : ℝ} {ε₁ ε₂ : ℝ → ℝ} (hE : 0 < E)
   (hZ₁ : 0 < Z₁) (hZ : Z₁ ≤ Z₂) (hσ₀ : 0 < σ₀) (hε₀ : 0 ≤ ε₀) (hA : 0 < A) (hB : 0 < B)
@@ -1159,6 +1262,8 @@ Applied in `Part1.Example.twoStage_applies`.
 Look at: integral, division.
 
 Rests on: `Part1.norton`, `Part1.IsSHDwell`, `Part1.smde`, `Part1.smdeShelved`, `Part1.twoStageRate`.
+
+Conditions: `0 < E`; `0 < Z₁`; `Z₁ ≤ Z₂`; `0 < σ₀`; `0 ≤ ε₀`; `0 ≤ T`; `0 < A`; `0 < B`; `1 ≤ k`; `k ≤ n`; `0 ≤ m`; `0 < C`; `n₁ ≤ 1`; `0 ≤ m₁`; `0 < εL`; `0 < εU`; `Part1.IsSHDwell E Z₁ (Part1.twoStageRate A n m B k) σ₀ ε₀ T ε₁`; `Part1.IsSHDwell E Z₂ (Part1.twoStageRate A n m B k) σ₀ ε₀ T ε₂`.
 
 ```lean
 Part1.sh_twoStage_damage_mono_Z {E Z₁ Z₂ σ₀ ε₀ T A n m B k : ℝ} {ε₁ ε₂ : ℝ → ℝ}
@@ -1188,6 +1293,8 @@ Applied in `Part1.Example.floor_applies`.
 
 Rests on: `Part1.IsDwell`, `Part1.IsFloorDwell`.
 
+Conditions: `0 < E`; `0 < Zs`; `Monotone f`; `σss ≤ σ₀`; `Part1.IsFloorDwell E Zs f σss σ₀ T σ`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part1.floor_bounds {E Zs σss σ₀ T : ℝ} {f σ : ℝ → ℝ} (hE : 0 < E) (hZs : 0 < Zs) (hf : Monotone f)
   (hσ : σss ≤ σ₀) (h : Part1.IsFloorDwell E Zs f σss σ₀ T σ) :
@@ -1203,6 +1310,8 @@ stress history calculated as if there were no primary load.
 Applied in `Part1.Example.clip_applies`.
 
 Rests on: `Part1.IsDwell`, `Part1.IsFloorDwell`.
+
+Conditions: `0 < E`; `0 < Z`; `Monotone f`; `f 0 = 0`; `0 ≤ σss`; `σss ≤ σ₀`; `Part1.IsFloorDwell E Z f σss σ₀ T σ`; `Part1.IsDwell E (fun x => Z) f σ₀ T σold`; `t ∈ Set.Icc 0 T`.
 
 ```lean
 Part1.floor_dominates_clip {E Z σss σ₀ T : ℝ} {f σ σold : ℝ → ℝ} (hE : 0 < E) (hZ : 0 < Z)
@@ -1223,6 +1332,8 @@ Look at: integral.
 
 Rests on: `Part1.IsDwell`, `Part1.IsFloorDwell`.
 
+Conditions: `0 < E`; `0 < Z`; `Monotone f`; `f 0 = 0`; `0 ≤ σss`; `σss ≤ σ₀`; `0 ≤ T`; `MonotoneOn h (Set.Icc σss σ₀)`; `Part1.IsFloorDwell E Z f σss σ₀ T σ`; `Part1.IsDwell E (fun x => Z) f σ₀ T σold`.
+
 ```lean
 Part1.floor_integral_dominates_clip {E Z σss σ₀ T : ℝ} {f h σ σold : ℝ → ℝ} (hE : 0 < E)
   (hZ : 0 < Z) (hf : Monotone f) (hf0 : f 0 = 0) (hss : 0 ≤ σss) (hσ : σss ≤ σ₀) (hT : 0 ≤ T)
@@ -1239,6 +1350,8 @@ stress, the stress tends to the primary-load stress `σss`.
 Applied in `Part1.Example.long_applies`.
 
 Rests on: `Part1.IsDwell`, `Part1.IsFloorDwell`.
+
+Conditions: `0 < E`; `0 < Zs`; `StrictMono f`; `σss ≤ σ₀`; `∀ (T : ℝ), Part1.IsFloorDwell E Zs f σss σ₀ T σ`.
 
 ```lean
 Part1.floor_tendsto {E Zs σss σ₀ : ℝ} {f σ : ℝ → ℝ} (hE : 0 < E) (hZs : 0 < Zs)
@@ -1262,6 +1375,8 @@ Look at: division.
 
 Rests on: `Part1.IsDwell`, `Part1.IsFloorDwell`, `Part1.creepStrain`.
 
+Conditions: `0 < E`; `0 < Zs`; `Continuous f`; `Part1.IsFloorDwell E Zs f σss σ₀ T σ`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part1.floor_creepStrain_eq {E Zs σss σ₀ T : ℝ} {f σ : ℝ → ℝ} (hE : 0 < E) (hZs : 0 < Zs)
   (hf : Continuous f) (h : Part1.IsFloorDwell E Zs f σss σ₀ T σ) (t : ℝ) :
@@ -1275,6 +1390,8 @@ Part1.floor_creepStrain_eq {E Zs σss σ₀ T : ℝ} {f σ : ℝ → ℝ} (hE : 
 Applied in `Part1.Example.floor_follow_up_applies`.
 
 Rests on: `Part1.IsDwell`, `Part1.IsFloorDwell`.
+
+Conditions: `0 < E`; `0 < Z₁`; `Z₁ ≤ Z₂`; `Monotone f`; `σss ≤ σ₀`; `Part1.IsFloorDwell E Z₁ f σss σ₀ T σ₁`; `Part1.IsFloorDwell E Z₂ f σss σ₀ T σ₂`; `t ∈ Set.Icc 0 T`.
 
 ```lean
 Part1.floor_stress_mono_Zs {E Z₁ Z₂ σss σ₀ T : ℝ} {f σ₁ σ₂ : ℝ → ℝ} (hE : 0 < E) (hZ₁ : 0 < Z₁)
@@ -1292,6 +1409,8 @@ Applied in `Part1.Example.floor_follow_up_applies`.
 Look at: integral.
 
 Rests on: `Part1.IsDwell`, `Part1.IsFloorDwell`.
+
+Conditions: `0 < E`; `0 < Z₁`; `Z₁ ≤ Z₂`; `Monotone f`; `σss ≤ σ₀`; `0 ≤ T`; `MonotoneOn h (Set.Icc σss σ₀)`; `Part1.IsFloorDwell E Z₁ f σss σ₀ T σ₁`; `Part1.IsFloorDwell E Z₂ f σss σ₀ T σ₂`.
 
 ```lean
 Part1.floor_integral_mono_Zs {E Z₁ Z₂ σss σ₀ T : ℝ} {f h σ₁ σ₂ : ℝ → ℝ} (hE : 0 < E)
@@ -1311,6 +1430,8 @@ Applied in `Part1.Example.floor_damage_applies`.
 
 Rests on: `Part1.IsDwell`, `Part1.IsFloorDwell`, `Part1.damageRate`, `Part1.dwellDamage`.
 
+Conditions: `0 < E`; `0 < Z₁`; `Z₁ ≤ Z₂`; `Monotone f`; `σss ≤ σ₀`; `0 ≤ T`; `MonotoneOn (Part1.damageRate εf f) (Set.Icc σss σ₀)`; `Part1.IsFloorDwell E Z₁ f σss σ₀ T σ₁`; `Part1.IsFloorDwell E Z₂ f σss σ₀ T σ₂`.
+
 ```lean
 Part1.floor_dwellDamage_mono_Zs {E Z₁ Z₂ σss σ₀ T : ℝ} {f σ₁ σ₂ : ℝ → ℝ} {εf : ℝ → ℝ → ℝ}
   (hE : 0 < E) (hZ₁ : 0 < Z₁) (hZ : Z₁ ≤ Z₂) (hf : Monotone f) (hσ : σss ≤ σ₀) (hT : 0 ≤ T)
@@ -1327,6 +1448,8 @@ So an upper bound on either is conservative for every stress-monotone integral.
 Applied in `Part1.Example.primary_applies`.
 
 Rests on: `Part1.IsDwell`, `Part1.IsFloorDwell`.
+
+Conditions: `0 < E`; `0 < Zs`; `Monotone f`; `σss₁ ≤ σss₂`; `σss₁ ≤ σ₀₁`; `σ₀₁ ≤ σ₀₂`; `Part1.IsFloorDwell E Zs f σss₁ σ₀₁ T σ₁`; `Part1.IsFloorDwell E Zs f σss₂ σ₀₂ T σ₂`; `t ∈ Set.Icc 0 T`.
 
 ```lean
 Part1.floor_stress_mono_primary {E Zs σss₁ σss₂ σ₀₁ σ₀₂ T : ℝ} {f σ₁ σ₂ : ℝ → ℝ} (hE : 0 < E)
@@ -1348,6 +1471,8 @@ Look at: division.
 
 Rests on: `Part1.IsDwell`, `Part1.IsFloorDwell`, `Part1.creepStrain`.
 
+Conditions: `0 < E`; `0 < Zs`; `Continuous f`; `Part1.IsFloorDwell E Zs f σss σ₀ T σ`; `t ∈ Set.Icc 0 T`; `σ t < σ₀`.
+
 ```lean
 Part1.follow_up_factor_convert {E Zs σss σ₀ T : ℝ} {f σ : ℝ → ℝ} (hE : 0 < E) (hZs : 0 < Zs)
   (hf : Continuous f) (h : Part1.IsFloorDwell E Zs f σss σ₀ T σ) (t : ℝ) :
@@ -1367,6 +1492,8 @@ reference damage times a function of `B` and of the relaxation ratio `x = σ(T)/
 Look at: integral, division.
 
 Rests on: `Part1.smde`, `Part1.dwellRefDamage`, `Part1.recordStress`, `Part1.recordRate`, `Part1.recordCurve`.
+
+Conditions: `0 < E`; `0 < Z`; `0 < B`; `0 < β`; `0 < σ₀`; `0 < T`; `0 < C`; `0 < Part1.recordStress B β σ₀ T`; `0 ≤ t`.
 
 ```lean
 Part1.record_damage_eq {E Z B β σ₀ T C n₁ m₁ : ℝ} (hE : 0 < E) (hZ : 0 < Z) (hB : 0 < B)
@@ -1393,6 +1520,8 @@ Look at: logarithm, real power, division.
 
 Rests on: `Part1.nortonRelax`.
 
+Conditions: `0 < E`; `0 < A`; `1 < n`; `0 < Z`; `0 < σ₀`; `0 ≤ t`.
+
 ```lean
 Part1.norton_relaxation_logarithmic {E A n Z σ₀ t : ℝ} (hE : 0 < E) (hA : 0 < A) (hn : 1 < n)
   (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (ht : 0 ≤ t) :
@@ -1413,6 +1542,8 @@ Look at: real power, division.
 
 Rests on: `Part1.norton`, `Part1.smde`, `Part1.damageRate`.
 
+Conditions: `0 < A`; `1 < n`; `0 < R`; `0 < s`.
+
 ```lean
 Part1.inverse_stress_rupture_exponents {A n R s : ℝ} (hA : 0 < A) (hn : 1 < n) (hR : 0 < R)
   (hs : 0 < s) :
@@ -1432,6 +1563,8 @@ Applied in `Part1.Example.closed_form`.
 
 Rests on: `Part1.IsDwell`.
 
+Conditions: `0 < E`; `∀ t ∈ Set.Ico 0 T, 0 < Z t`; `Monotone f`; `Part1.IsDwell E Z f σ₀ T σ`; `Part1.IsDwell E Z f σ₀ T σ'`.
+
 ```lean
 Part1.dwell_unique {E σ₀ T : ℝ} {Z f σ σ' : ℝ → ℝ} (hE : 0 < E) (hZ : ∀ t ∈ Set.Ico 0 T, 0 < Z t)
   (hf : Monotone f) (h : Part1.IsDwell E Z f σ₀ T σ) (h' : Part1.IsDwell E Z f σ₀ T σ') :
@@ -1448,6 +1581,8 @@ Applied in `Part1.Example.bounds_apply`.
 
 Rests on: `Part1.IsDwell`.
 
+Conditions: `0 < E`; `∀ t ∈ Set.Ico 0 T, 0 < Z t`; `Monotone f`; `f σeq = 0`; `σeq ≤ σ₀`; `Part1.IsDwell E Z f σ₀ T σ`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part1.dwell_bounds_of_eq {E σeq σ₀ T : ℝ} {Z f σ : ℝ → ℝ} (hE : 0 < E)
   (hZ : ∀ t ∈ Set.Ico 0 T, 0 < Z t) (hf : Monotone f) (hfeq : f σeq = 0) (hσ₀ : σeq ≤ σ₀)
@@ -1463,6 +1598,8 @@ during the dwell.
 Applied in `Part1.Example.bounds_apply`.
 
 Rests on: `Part1.IsDwell`.
+
+Conditions: `0 < E`; `∀ t ∈ Set.Ico 0 T, 0 < Z t`; `Monotone f`; `f 0 = 0`; `0 ≤ σ₀`; `Part1.IsDwell E Z f σ₀ T σ`; `t ∈ Set.Icc 0 T`.
 
 ```lean
 Part1.dwell_bounds {E σ₀ T : ℝ} {Z f σ : ℝ → ℝ} (hE : 0 < E) (hZ : ∀ t ∈ Set.Ico 0 T, 0 < Z t)
@@ -1481,6 +1618,8 @@ Look at: division.
 
 Rests on: `Part1.IsDwell`, `Part1.creepStrain`.
 
+Conditions: `0 < E`; `0 < Z`; `Continuous f`; `Part1.IsDwell E (fun x => Z) f σ₀ T σ`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part1.creepStrain_eq {E Z σ₀ T : ℝ} {f σ : ℝ → ℝ} (hE : 0 < E) (hZ : 0 < Z) (hf : Continuous f)
   (h : Part1.IsDwell E (fun x => Z) f σ₀ T σ) (t : ℝ) :
@@ -1495,6 +1634,8 @@ Part1.creepStrain_eq {E Z σ₀ T : ℝ} {f σ : ℝ → ℝ} (hE : 0 < E) (hZ :
 Applied in `Part1.Example.closed_form`.
 
 Rests on: `Part1.norton`, `Part1.nortonRelax`, `Part1.IsDwell`.
+
+Conditions: `0 < E`; `0 < A`; `1 < n`; `0 < Z`; `0 < σ₀`.
 
 ```lean
 Part1.nortonRelax_isDwell {E A n Z σ₀ T : ℝ} (hE : 0 < E) (hA : 0 < A) (hn : 1 < n) (hZ : 0 < Z)
@@ -1511,6 +1652,8 @@ Applied in `Part1.Example.two_law`.
 
 Rests on: `Part1.norton`.
 
+Conditions: `0 ≤ A`; `0 < n`.
+
 ```lean
 Part1.norton_properties {A n : ℝ} (hA : 0 ≤ A) (hn : 0 < n) :
   Monotone (Part1.norton A n) ∧ Continuous (Part1.norton A n) ∧ Part1.norton A n 0 = 0
@@ -1524,6 +1667,8 @@ increasing creep law.
 Applied in `Part1.Example.long_applies`.
 
 Rests on: `Part1.norton`.
+
+Conditions: `0 < A`; `0 < n`.
 
 ```lean
 Part1.norton_strictMono {A n : ℝ} (hA : 0 < A) (hn : 0 < n) : StrictMono (Part1.norton A n)
@@ -1542,6 +1687,8 @@ Applied in `Part1.Example.sandwich_applies`.
 
 Rests on: `Part1.IsDwell`.
 
+Conditions: `0 < E`; `∀ t ∈ Set.Ico 0 T, 0 < Z₁ t`; `∀ t ∈ Set.Ico 0 T, Z₁ t ≤ Z₂ t`; `Monotone f₁`; `f₁ σeq = 0`; `σeq ≤ σ₀₁`; `σ₀₁ ≤ σ₀₂`; `∀ t ∈ Set.Ico 0 T, f₂ (σ₂ t) ≤ f₁ (σ₂ t)`; `Part1.IsDwell E Z₁ f₁ σ₀₁ T σ₁`; `Part1.IsDwell E Z₂ f₂ σ₀₂ T σ₂`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part1.dwell_mono {E σeq σ₀₁ σ₀₂ T : ℝ} {Z₁ Z₂ f₁ f₂ σ₁ σ₂ : ℝ → ℝ} (hE : 0 < E)
   (hZ₁ : ∀ t ∈ Set.Ico 0 T, 0 < Z₁ t) (hZ : ∀ t ∈ Set.Ico 0 T, Z₁ t ≤ Z₂ t) (hf₁ : Monotone f₁)
@@ -1558,6 +1705,8 @@ high at every instant of the dwell.
 Applied in `Part1.Example.follow_up_applies`.
 
 Rests on: `Part1.IsDwell`.
+
+Conditions: `0 < E`; `0 < Z₁`; `Z₁ ≤ Z₂`; `Monotone f`; `f 0 = 0`; `0 ≤ σ₀`; `Part1.IsDwell E (fun x => Z₁) f σ₀ T σ₁`; `Part1.IsDwell E (fun x => Z₂) f σ₀ T σ₂`; `t ∈ Set.Icc 0 T`.
 
 ```lean
 Part1.stress_mono_Z {E Z₁ Z₂ σ₀ T : ℝ} {f σ₁ σ₂ : ℝ → ℝ} (hE : 0 < E) (hZ₁ : 0 < Z₁)
@@ -1577,6 +1726,8 @@ Look at: integral.
 
 Rests on: `Part1.IsDwell`.
 
+Conditions: `0 < E`; `0 < Z₁`; `Z₁ ≤ Z₂`; `Monotone f`; `f 0 = 0`; `0 ≤ σ₀`; `0 ≤ T`; `MonotoneOn h (Set.Icc 0 σ₀)`; `Part1.IsDwell E (fun x => Z₁) f σ₀ T σ₁`; `Part1.IsDwell E (fun x => Z₂) f σ₀ T σ₂`.
+
 ```lean
 Part1.integral_mono_Z {E Z₁ Z₂ σ₀ T : ℝ} {f h σ₁ σ₂ : ℝ → ℝ} (hE : 0 < E) (hZ₁ : 0 < Z₁)
   (hZ : Z₁ ≤ Z₂) (hf : Monotone f) (hf0 : f 0 = 0) (hσ₀ : 0 ≤ σ₀) (hT : 0 ≤ T)
@@ -1592,6 +1743,8 @@ Part1.integral_mono_Z {E Z₁ Z₂ σ₀ T : ℝ} {f h σ₁ σ₂ : ℝ → ℝ
 Applied in `Part1.Example.follow_up_applies`.
 
 Rests on: `Part1.IsDwell`, `Part1.creepStrain`.
+
+Conditions: `0 < E`; `0 < Z₁`; `Z₁ ≤ Z₂`; `Monotone f`; `f 0 = 0`; `0 ≤ σ₀`; `0 ≤ T`; `Part1.IsDwell E (fun x => Z₁) f σ₀ T σ₁`; `Part1.IsDwell E (fun x => Z₂) f σ₀ T σ₂`.
 
 ```lean
 Part1.creepStrain_mono_Z {E Z₁ Z₂ σ₀ T : ℝ} {f σ₁ σ₂ : ℝ → ℝ} (hE : 0 < E) (hZ₁ : 0 < Z₁)
@@ -1610,6 +1763,8 @@ Applied in `Part1.Example.damage_applies`.
 
 Rests on: `Part1.IsDwell`, `Part1.damageRate`, `Part1.dwellDamage`.
 
+Conditions: `0 < E`; `0 < Z₁`; `Z₁ ≤ Z₂`; `Monotone f`; `f 0 = 0`; `0 ≤ σ₀`; `0 ≤ T`; `MonotoneOn (Part1.damageRate εf f) (Set.Icc 0 σ₀)`; `Part1.IsDwell E (fun x => Z₁) f σ₀ T σ₁`; `Part1.IsDwell E (fun x => Z₂) f σ₀ T σ₂`.
+
 ```lean
 Part1.dwellDamage_mono_Z {E Z₁ Z₂ σ₀ T : ℝ} {f σ₁ σ₂ : ℝ → ℝ} {εf : ℝ → ℝ → ℝ} (hE : 0 < E)
   (hZ₁ : 0 < Z₁) (hZ : Z₁ ≤ Z₂) (hf : Monotone f) (hf0 : f 0 = 0) (hσ₀ : 0 ≤ σ₀) (hT : 0 ≤ T)
@@ -1626,6 +1781,8 @@ stress lies between the constant-`Zlo` and constant-`Zhi` histories at every ins
 Applied in `Part1.Example.sandwich_applies`.
 
 Rests on: `Part1.IsDwell`.
+
+Conditions: `0 < E`; `0 < Zlo`; `∀ t ∈ Set.Ico 0 T, Zlo ≤ Z t ∧ Z t ≤ Zhi`; `Monotone f`; `f 0 = 0`; `0 ≤ σ₀`; `Part1.IsDwell E Z f σ₀ T σ`; `Part1.IsDwell E (fun x => Zlo) f σ₀ T σlo`; `Part1.IsDwell E (fun x => Zhi) f σ₀ T σhi`; `t ∈ Set.Icc 0 T`.
 
 ```lean
 Part1.stress_sandwich {E Zlo Zhi σ₀ T : ℝ} {Z f σ σlo σhi : ℝ → ℝ} (hE : 0 < E) (hZlo : 0 < Zlo)
@@ -1646,6 +1803,8 @@ Applied in `Part1.Example.mean_applies`.
 Look at: integral.
 
 Rests on: `Part1.IsDwell`.
+
+Conditions: `0 < E`; `0 < Zlo`; `∀ t ∈ Set.Ico 0 T, Zlo ≤ Z t ∧ Z t ≤ Zhi`; `Monotone f`; `f 0 = 0`; `0 ≤ σ₀`; `0 ≤ T`; `MonotoneOn h (Set.Icc 0 σ₀)`; `Part1.IsDwell E Z f σ₀ T σ`; `Part1.IsDwell E (fun x => Zlo) f σ₀ T σlo`; `Part1.IsDwell E (fun x => Zhi) f σ₀ T σhi`.
 
 ```lean
 Part1.integral_sandwich {E Zlo Zhi σ₀ T : ℝ} {Z f h σ σlo σhi : ℝ → ℝ} (hE : 0 < E)
@@ -1669,6 +1828,8 @@ Look at: integral.
 
 Rests on: `Part1.IsDwell`.
 
+Conditions: `0 < E`; `∀ t ∈ Set.Ico 0 T, 0 < Z t`; `Monotone f`; `f 0 = 0`; `0 ≤ σ₀`; `0 ≤ T`; `MonotoneOn h (Set.Icc 0 σ₀)`; `Part1.IsDwell E Z f σ₀ T σ`.
+
 ```lean
 Part1.integral_le_no_relaxation {E σ₀ T : ℝ} {Z f h σ : ℝ → ℝ} (hE : 0 < E)
   (hZ : ∀ t ∈ Set.Ico 0 T, 0 < Z t) (hf : Monotone f) (hf0 : f 0 = 0) (hσ₀ : 0 ≤ σ₀) (hT : 0 ≤ T)
@@ -1691,6 +1852,8 @@ for every creep coefficient `A`.
 Look at: integral, real power, division.
 
 Rests on: `Part1.norton`, `Part1.nortonRelax`, `Part1.smde`, `Part1.smdeShelved`, `Part1.damageRate`, `Part1.dwellDamage`, `Part1.dwellRefDamage`, `Part1.masterCurve`.
+
+Conditions: `1 < n`; `0 < n₁`; `n₁ < 1`; `0 ≤ m₁`; `xstar ∈ Set.Ioo 0 1`; `xstar ^ (1 + m₁ - n * n₁) * (1 - xstar ^ (n - 1)) = n₁ * (n - 1) * ∫ (s : ℝ) in xstar..1, s ^ (m₁ - n * n₁)`; `0 < E`; `0 < Z`; `0 < σ₀`; `0 < T`; `0 < C`; `0 < A`; `0 < εL`; `0 < εU`.
 
 ```lean
 Part1.nortonSmdeShelvedDamage_le_bound {n n₁ m₁ xstar : ℝ} (hn : 1 < n) (hn₁ : 0 < n₁)
@@ -1718,6 +1881,8 @@ Look at: division.
 
 Rests on: `Part1.smde`, `Part1.dwellRefDamage`.
 
+Conditions: `0 < E`; `0 < Z`; `0 < σ₀`; `0 < T`; `0 < C`; `0 < εL`; `εL < εU`.
+
 ```lean
 Part1.bound_lt_lower_shelf_iff {E Z σ₀ T C n₁ m₁ εL εU κ : ℝ} (hE : 0 < E) (hZ : 0 < Z)
   (hσ₀ : 0 < σ₀) (hT : 0 < T) (hC : 0 < C) (hεL : 0 < εL) (hεLU : εL < εU) :
@@ -1736,6 +1901,8 @@ and let `x*` be the root of the equation of `F10`. Over the creep coefficients o
 Look at: integral, real power.
 
 Rests on: `Part1.norton`, `Part1.nortonRelax`, `Part1.smde`, `Part1.damageRate`, `Part1.dwellDamage`, `Part1.nortonSmdeDamage`.
+
+Conditions: `1 < n`; `0 < n₁`; `n₁ < 1`; `0 ≤ m₁`; `xstar ∈ Set.Ioo 0 1`; `xstar ^ (1 + m₁ - n * n₁) * (1 - xstar ^ (n - 1)) = n₁ * (n - 1) * ∫ (s : ℝ) in xstar..1, s ^ (m₁ - n * n₁)`; `0 < E`; `0 < Z`; `0 < σ₀`; `0 < T`; `0 < C`; `0 < A₁`; `A₁ < A₂`.
 
 ```lean
 Part1.band_worst_iff {n n₁ m₁ xstar : ℝ} (hn : 1 < n) (hn₁ : 0 < n₁) (hn₁1 : n₁ < 1)
@@ -1760,6 +1927,8 @@ rate at least in proportion to it (`n₁ ≥ 1`) and the damage rate does not fa
 
 Rests on: `Part1.norton`, `Part1.nortonRelax`, `Part1.smde`, `Part1.damageRate`, `Part1.dwellDamage`, `Part1.nortonSmdeDamage`.
 
+Conditions: `0 < E`; `1 < n`; `0 < Z`; `0 < σ₀`; `0 ≤ T`; `0 < C`; `1 ≤ n₁`; `0 ≤ n * (1 - n₁) + m₁`.
+
 ```lean
 Part1.nortonSmdeDamage_anti_A {E n Z σ₀ T C n₁ m₁ : ℝ} (hE : 0 < E) (hn : 1 < n) (hZ : 0 < Z)
   (hσ₀ : 0 < σ₀) (hT : 0 ≤ T) (hC : 0 < C) (hn₁ : 1 ≤ n₁) (hp : 0 ≤ n * (1 - n₁) + m₁) :
@@ -1780,6 +1949,8 @@ Look at: integral.
 
 Rests on: `Part1.IsDwell`.
 
+Conditions: `0 < E`; `0 < Z`; `Monotone f₁`; `f₁ 0 = 0`; `Monotone f₂`; `f₂ 0 = 0`; `0 ≤ σ₀`; `0 ≤ T`; `∀ t ∈ Set.Ico 0 T, f₂ (σ₂ t) ≤ f₁ (σ₂ t)`; `MonotoneOn h (Set.Icc 0 σ₀)`; `Part1.IsDwell E (fun x => Z) f₁ σ₀ T σ₁`; `Part1.IsDwell E (fun x => Z) f₂ σ₀ T σ₂`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part1.integral_mono_of_slower_law {E Z σ₀ T : ℝ} {f₁ f₂ h σ₁ σ₂ : ℝ → ℝ} (hE : 0 < E) (hZ : 0 < Z)
   (hf₁ : Monotone f₁) (hf₁0 : f₁ 0 = 0) (hf₂ : Monotone f₂) (hf₂0 : f₂ 0 = 0) (hσ₀ : 0 ≤ σ₀)
@@ -1797,6 +1968,8 @@ in every dwell of the material: for every follow-up factor, start stress and dwe
 Look at: real power.
 
 Rests on: `Part1.norton`, `Part1.nortonRelax`, `Part1.smde`, `Part1.damageRate`, `Part1.dwellDamage`, `Part1.nortonSmdeDamage`.
+
+Conditions: `0 < E`; `0 < A`; `1 < n`; `0 < Z`; `0 < σ₀`; `0 ≤ T`; `0 < C`; `0 < C'`; `1 + m₁ - n * n₁ = 1 + m₁' - n * n₁'`; `C * A ^ n₁ = C' * A ^ n₁'`.
 
 ```lean
 Part1.nortonSmdeDamage_eq_of_same_exponent {E A n Z σ₀ T C C' n₁ n₁' m₁ m₁' : ℝ} (hE : 0 < E)
@@ -1830,6 +2003,8 @@ Look at: division.
 
 Rests on: `Part1.IsDwell`.
 
+Conditions: `0 < E`; `0 < Z`; `Monotone φ`; `0 < k₁`; `k₁ ≤ k₂`; `Part1.IsDwell E (fun x => Z) (fun s => k₁ * φ s) σ₀ T σ₁`; `Part1.IsDwell E (fun x => Z) (fun s => k₂ * φ s) σ₀ T σ₂`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part1.scaled_law_history {E Z σ₀ T k₁ k₂ : ℝ} {φ σ₁ σ₂ : ℝ → ℝ} (hE : 0 < E) (hZ : 0 < Z)
   (hφ : Monotone φ) (hk₁ : 0 < k₁) (hk : k₁ ≤ k₂)
@@ -1847,6 +2022,8 @@ law `k·F`.
 Applied in `Part1.Example.restarted_clock_applies`.
 
 Rests on: `Part1.IsSHDwell`.
+
+Conditions: `0 < k`; `Part1.IsSHDwell E Z F σ₀ ε₀ (k * T) ε`.
 
 ```lean
 Part1.sh_scaled_law_history {E Z σ₀ ε₀ T k : ℝ} {F : ℝ → ℝ → ℝ} {ε : ℝ → ℝ} (hk : 0 < k)
@@ -1871,6 +2048,8 @@ Applied in `Part1.Example.restarted_sensitivity_applies`.
 Look at: integral, division.
 
 Rests on: `Part1.smde`, `Part1.smdeShelved`.
+
+Conditions: `0 < C`; `0 < εL`; `εL < εU`; `0 < T`; `0 < k`; `k * T < U`; `ContinuousOn r (Set.Ioc 0 U)`; `∀ u ∈ Set.Ioc 0 U, 0 < r u`; `ContinuousOn S (Set.Ioc 0 U)`; `∀ u ∈ Set.Ioc 0 U, 0 < S u`; `IntervalIntegrable r MeasureTheory.volume 0 U`; `MeasureTheory.volume {u | u ∈ Set.Ioc 0 U ∧ (Part1.smde C n₁ m₁ (k * r u) (S u) = εL ∨ Part1.smde C n₁ m₁ (k * r u) (S u) = εU)} = 0`.
 
 ```lean
 Part1.shelved_damage_hasDerivAt_rate {C n₁ m₁ εL εU T U k : ℝ} {r S : ℝ → ℝ} (hC : 0 < C)
@@ -1913,6 +2092,8 @@ Applied in `Part1.Example.restarted_sensitivity_applies`.
 Look at: integral, division.
 
 Rests on: `Part1.smde`, `Part1.smdeShelved`.
+
+Conditions: `0 < C`; `0 < εL`; `εL < εU`; `0 < T`; `0 < k`; `k * T < U`; `∀ (s e : ℝ), 0 < s → ε₀ < e → 0 < F s e`; `ContinuousOn (fun q => F q.1 q.2) (Set.Ioi 0 ×ˢ Set.Ioi ε₀)`; `ContinuousOn σ (Set.Icc 0 U)`; `∀ u ∈ Set.Ioc 0 U, 0 < σ u`; `ContinuousOn ε (Set.Icc 0 U)`; `∀ u ∈ Set.Ioc 0 U, 0 < ε u`; `∀ u ∈ Set.Ioo 0 U, HasDerivWithinAt ε (F (σ u) (ε₀ + ε u)) (Set.Ici u) u`; `MeasureTheory.volume {u | u ∈ Set.Ioc 0 U ∧ (Part1.smde C n₁ m₁ (k * F (σ u) (ε₀ + ε u)) (σ u) = εL ∨ Part1.smde C n₁ m₁ (k * F (σ u) (ε₀ + ε u)) (σ u) = εU)} = 0`.
 
 ```lean
 Part1.sh_shelved_damage_hasDerivAt_rate {C n₁ m₁ εL εU ε₀ T U k : ℝ} {F : ℝ → ℝ → ℝ} {σ ε : ℝ → ℝ}
@@ -1960,6 +2141,8 @@ Look at: integral, division.
 
 Rests on: `Part1.norton`, `Part1.nortonRelax`, `Part1.smde`, `Part1.smdeShelved`, `Part1.damageRate`, `Part1.dwellDamage`.
 
+Conditions: `0 < E`; `0 < A`; `1 < n`; `0 < Z`; `0 < σ₀`; `0 < T`; `0 < C`; `0 < εL`; `εL < εU`; `n * n₁ ≠ m₁`.
+
 ```lean
 Part1.nortonSmdeShelvedDamage_hasDerivAt_A {E A n Z σ₀ T C n₁ m₁ εL εU : ℝ} (hE : 0 < E)
   (hA : 0 < A) (hn : 1 < n) (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hT : 0 < T) (hC : 0 < C) (hεL : 0 < εL)
@@ -2000,6 +2183,8 @@ Look at: division.
 
 Rests on: `Part1.IsSHDwell`.
 
+Conditions: `0 < E`; `0 < Z`; `0 ≤ σ₀`; `∀ (e : ℝ), ε₀ < e → Monotone fun s => F s e`; `∀ (e : ℝ), ε₀ < e → F 0 e = 0`; `Part1.IsSHDwell E Z F σ₀ ε₀ T ε`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part1.sh_stress_nonneg {E Z σ₀ ε₀ T : ℝ} {F : ℝ → ℝ → ℝ} {ε : ℝ → ℝ} (hE : 0 < E) (hZ : 0 < Z)
   (hσ₀ : 0 ≤ σ₀) (hFσ : ∀ (e : ℝ), ε₀ < e → Monotone fun s => F s e)
@@ -2016,6 +2201,8 @@ non-decreasing in stress, zero at zero stress, and non-increasing in accumulated
 Applied in `Part1.Example.restarted_applies`.
 
 Rests on: `Part1.IsSHDwell`.
+
+Conditions: `0 < E`; `0 < Z₁`; `Z₁ ≤ Z₂`; `0 ≤ σ₀`; `∀ (e : ℝ), ε₀ < e → Monotone fun s => F s e`; `∀ (e : ℝ), ε₀ < e → F 0 e = 0`; `∀ (s : ℝ), 0 ≤ s → AntitoneOn (F s) (Set.Ioi ε₀)`; `Part1.IsSHDwell E Z₁ F σ₀ ε₀ T ε₁`; `Part1.IsSHDwell E Z₂ F σ₀ ε₀ T ε₂`; `t ∈ Set.Icc 0 T`.
 
 ```lean
 Part1.sh_strain_mono_Z {E Z₁ Z₂ σ₀ ε₀ T : ℝ} {F : ℝ → ℝ → ℝ} {ε₁ ε₂ : ℝ → ℝ} (hE : 0 < E)
@@ -2034,6 +2221,8 @@ Applied in `Part1.Example.restarted_applies`.
 Look at: division.
 
 Rests on: `Part1.IsSHDwell`.
+
+Conditions: `0 < E`; `0 < Z₁`; `Z₁ ≤ Z₂`; `0 ≤ σ₀`; `∀ (e : ℝ), ε₀ < e → Monotone fun s => F s e`; `∀ (e : ℝ), ε₀ < e → F 0 e = 0`; `∀ (s : ℝ), 0 ≤ s → AntitoneOn (F s) (Set.Ioi ε₀)`; `Part1.IsSHDwell E Z₁ F σ₀ ε₀ T ε₁`; `Part1.IsSHDwell E Z₂ F σ₀ ε₀ T ε₂`; `t ∈ Set.Icc 0 T`.
 
 ```lean
 Part1.sh_stress_mono_Z {E Z₁ Z₂ σ₀ ε₀ T : ℝ} {F : ℝ → ℝ → ℝ} {ε₁ ε₂ : ℝ → ℝ} (hE : 0 < E)
@@ -2058,6 +2247,8 @@ Applied in `Part1.Example.restarted_shelved_applies`.
 Look at: division.
 
 Rests on: `Part1.IsSHDwell`.
+
+Conditions: `0 < E`; `0 < Z₁`; `Z₁ ≤ Z₂`; `0 < σ₀`; `Monotone a`; `a 0 = 0`; `∀ (s : ℝ), 0 < s → 0 < a s`; `∀ (s : ℝ), HasDerivAt a (a' s) s`; `∀ (x y : ℝ), 0 < x → x ≤ y → a' y * a x ≤ a' x * a y`; `MonotoneOn c (Set.Ici ε₀)`; `∀ (e : ℝ), ε₀ < e → 0 < c e`; `ContinuousOn c (Set.Ici ε₀)`; `∀ (e : ℝ), ε₀ < e → HasDerivAt c (c' e) e`; `∀ (x y : ℝ), ε₀ < x → x ≤ y → c' y * c x ≤ c' x * c y`; `Part1.IsSHDwell E Z₁ (fun s e => a s / c e) σ₀ ε₀ T ε₁`; `Part1.IsSHDwell E Z₂ (fun s e => a s / c e) σ₀ ε₀ T ε₂`; `∀ t ∈ Set.Icc 0 T, 0 < σ₀ - E / Z₁ * ε₁ t`; `t ∈ Set.Ioc 0 T`.
 
 ```lean
 Part1.sh_rate_mono_Z {E Z₁ Z₂ σ₀ ε₀ T : ℝ} {a a' c c' ε₁ ε₂ : ℝ → ℝ} (hE : 0 < E) (hZ₁ : 0 < Z₁)
@@ -2088,6 +2279,8 @@ Look at: division.
 
 Rests on: `Part1.IsSHDwell`.
 
+Conditions: `0 < E`; `0 < Z₁`; `Z₁ ≤ Z₂`; `0 < σ₀`; `Monotone a`; `a 0 = 0`; `∀ (s : ℝ), 0 < s → 0 < a s`; `∀ (s : ℝ), HasDerivAt a (a' s) s`; `∀ (x y : ℝ), 0 < x → x ≤ y → a' y * a x ≤ a' x * a y`; `MonotoneOn c (Set.Ici ε₀)`; `∀ (e : ℝ), ε₀ < e → 0 < c e`; `ContinuousOn c (Set.Ici ε₀)`; `∀ (e : ℝ), ε₀ < e → HasDerivAt c (c' e) e`; `∀ (x y : ℝ), ε₀ < x → x ≤ y → c' y * c x ≤ c' x * c y`; `∀ (r r' s s' : ℝ), 0 < r → r ≤ r' → 0 < s → s ≤ s' → D r s ≤ D r' s'`; `Part1.IsSHDwell E Z₁ (fun s e => a s / c e) σ₀ ε₀ T ε₁`; `Part1.IsSHDwell E Z₂ (fun s e => a s / c e) σ₀ ε₀ T ε₂`; `∀ t ∈ Set.Icc 0 T, 0 < σ₀ - E / Z₁ * ε₁ t`; `t ∈ Set.Ioc 0 T`.
+
 ```lean
 Part1.sh_damageRate_mono_Z {E Z₁ Z₂ σ₀ ε₀ T : ℝ} {a a' c c' ε₁ ε₂ : ℝ → ℝ} {D : ℝ → ℝ → ℝ}
   (hE : 0 < E) (hZ₁ : 0 < Z₁) (hZ : Z₁ ≤ Z₂) (hσ₀ : 0 < σ₀) (ha : Monotone a) (ha0 : a 0 = 0)
@@ -2117,6 +2310,8 @@ Applied in `Part1.Example.restarted_shelved_applies`.
 Look at: integral, division.
 
 Rests on: `Part1.IsSHDwell`.
+
+Conditions: `0 < E`; `0 < Z₁`; `Z₁ ≤ Z₂`; `0 < σ₀`; `0 ≤ T`; `Monotone a`; `a 0 = 0`; `∀ (s : ℝ), 0 < s → 0 < a s`; `∀ (s : ℝ), HasDerivAt a (a' s) s`; `∀ (x y : ℝ), 0 < x → x ≤ y → a' y * a x ≤ a' x * a y`; `MonotoneOn c (Set.Ici ε₀)`; `∀ (e : ℝ), ε₀ < e → 0 < c e`; `ContinuousOn c (Set.Ici ε₀)`; `∀ (e : ℝ), ε₀ < e → HasDerivAt c (c' e) e`; `∀ (x y : ℝ), ε₀ < x → x ≤ y → c' y * c x ≤ c' x * c y`; `∀ (r r' s s' : ℝ), 0 < r → r ≤ r' → 0 < s → s ≤ s' → D r s ≤ D r' s'`; `Part1.IsSHDwell E Z₁ (fun s e => a s / c e) σ₀ ε₀ T ε₁`; `Part1.IsSHDwell E Z₂ (fun s e => a s / c e) σ₀ ε₀ T ε₂`; `∀ t ∈ Set.Icc 0 T, 0 < σ₀ - E / Z₁ * ε₁ t`; `IntervalIntegrable (fun t => D (a (σ₀ - E / Z₁ * ε₁ t) / c (ε₀ + ε₁ t)) (σ₀ - E / Z₁ * ε₁ t)) MeasureTheory.volume 0 T`; `IntervalIntegrable (fun t => D (a (σ₀ - E / Z₂ * ε₂ t) / c (ε₀ + ε₂ t)) (σ₀ - E / Z₂ * ε₂ t)) MeasureTheory.volume 0 T`.
 
 ```lean
 Part1.sh_damage_mono_Z {E Z₁ Z₂ σ₀ ε₀ T : ℝ} {a a' c c' ε₁ ε₂ : ℝ → ℝ} {D : ℝ → ℝ → ℝ}
@@ -2151,6 +2346,8 @@ Look at: integral, division.
 
 Rests on: `Part1.IsSHDwell`.
 
+Conditions: `0 < E`; `0 < Z`; `0 ≤ σ₀`; `0 ≤ T`; `∀ (e : ℝ), ε₀ < e → Monotone fun s => F s e`; `∀ (e : ℝ), ε₀ < e → F 0 e = 0`; `ContinuousOn g (Set.Icc 0 σ₀)`; `Part1.IsSHDwell E Z F σ₀ ε₀ T ε`.
+
 ```lean
 Part1.sh_damage_eq_strain_integral {E Z σ₀ ε₀ T : ℝ} {F : ℝ → ℝ → ℝ} {g ε : ℝ → ℝ} (hE : 0 < E)
   (hZ : 0 < Z) (hσ₀ : 0 ≤ σ₀) (hT : 0 ≤ T) (hFσ : ∀ (e : ℝ), ε₀ < e → Monotone fun s => F s e)
@@ -2172,6 +2369,8 @@ Applied in `Part1.Example.restarted_damage_applies`.
 Look at: integral, division.
 
 Rests on: `Part1.IsSHDwell`.
+
+Conditions: `0 < E`; `0 < Z₁`; `Z₁ ≤ Z₂`; `0 ≤ σ₀`; `0 ≤ T`; `∀ (e : ℝ), ε₀ < e → Monotone fun s => F s e`; `∀ (e : ℝ), ε₀ < e → F 0 e = 0`; `∀ (s : ℝ), 0 ≤ s → AntitoneOn (F s) (Set.Ioi ε₀)`; `MonotoneOn g (Set.Icc 0 σ₀)`; `ContinuousOn g (Set.Icc 0 σ₀)`; `∀ s ∈ Set.Icc 0 σ₀, 0 ≤ g s`; `Part1.IsSHDwell E Z₁ F σ₀ ε₀ T ε₁`; `Part1.IsSHDwell E Z₂ F σ₀ ε₀ T ε₂`.
 
 ```lean
 Part1.sh_damage_mono_Z_of_rate_independent {E Z₁ Z₂ σ₀ ε₀ T : ℝ} {F : ℝ → ℝ → ℝ} {g ε₁ ε₂ : ℝ → ℝ}

@@ -380,8 +380,8 @@ wheels = [
 
 [[package]]
 name = "paperkit"
-version = "2.0.0"
-source = { editable = "../../../kit/v2" }
+version = "3.0.0"
+source = { editable = "../../../kit/v3" }
 dependencies = [
     { name = "matplotlib" },
     { name = "tabard", extra = ["matplotlib"] },
@@ -424,7 +424,7 @@ dev = [
     { name = "pytest", specifier = ">=9.0" },
     { name = "sympy", specifier = ">=1.14" },
 ]
-paper = [{ name = "paperkit", editable = "../../../kit/v2" }]
+paper = [{ name = "paperkit", editable = "../../../kit/v3" }]
 
 [[package]]
 name = "pillow"

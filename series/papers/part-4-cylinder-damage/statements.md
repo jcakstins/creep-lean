@@ -8,7 +8,8 @@ checked, as Lean reads it, with every variable and every hypothesis.
 example that uses the statement on a written-out case, so its hypotheses can all hold
 at once. *Look at* names functions to which Lean gives a value where mathematics has
 none, such as a division by zero. *Rests on* names the definitions that the statement
-uses. They are at the end.
+uses. They are at the end. *Conditions* repeats every condition in the statement, and
+`tools/claims.py` reads it.
 
 ## `lean/Part4/Cylinder.lean`
 
@@ -28,6 +29,8 @@ interfaces.
 Applied in `Part4.Example.graded_force`.
 
 Look at: integral, division.
+
+Conditions: `0 < a`; `a ≤ b`; `D.Countable`; `∀ r ∈ Set.Icc a b, q r ≠ 0`; `∀ r ∈ Set.Icc a b, q r * (σz r - (σr r + σt r + σz r) / 3) = 0`; `ContinuousOn σr (Set.Icc a b)`; `IntervalIntegrable σt MeasureTheory.volume a b`; `∀ r ∈ Set.Ioo a b \ D, HasDerivAt σr ((σt r - σr r) / r) r`; `r ∈ Set.Icc a b`.
 
 ```lean
 Part4.cylinder_axial_force {a b : ℝ} {D : Set ℝ} {q σr σt σz : ℝ → ℝ} (ha : 0 < a) (hab : a ≤ b)
@@ -56,6 +59,8 @@ Applied in `Part4.Example.strain_between`.
 
 Look at: division.
 
+Conditions: `0 < a`; `a ≤ b`; `∀ r ∈ Set.Icc a b, HasDerivAt u (du r) r`; `∀ r ∈ Set.Icc a b, |du r + u r / r| ≤ M`; `r ∈ Set.Icc a b`.
+
 ```lean
 Part4.cylinder_strain_from_surface {a b M : ℝ} {u du : ℝ → ℝ} (ha : 0 < a) (hab : a ≤ b)
   (hderiv : ∀ r ∈ Set.Icc a b, HasDerivAt u (du r) r)
@@ -78,6 +83,8 @@ Applied in `Part4.Example.graded_factor`.
 Look at: square root, division.
 
 Rests on: `Part1.vonMises`.
+
+Conditions: `σr < σt`.
 
 ```lean
 Part4.cylinder_triaxiality {σr σt : ℝ} (h : σr < σt) :
@@ -104,6 +111,8 @@ strength of a layer. Where the radial stress is compressive, the factor is at le
 Look at: square root, division.
 
 Rests on: `Part3.spindler`.
+
+Conditions: `0 < σe`; `0 ≤ p + 3 * q / 2`; `σr ≤ 0`.
 
 ```lean
 Part4.spindler_cylinder {p q σr σe : ℝ} (hσe : 0 < σe) :
@@ -135,6 +144,8 @@ Applied in `Part4.Example.graded_given`.
 
 Look at: integral, square root, real power, division.
 
+Conditions: `0 < a`; `ContinuousOn κ (Set.Icc a b)`; `∀ r ∈ Set.Icc a b, σe r = c * κ r * r ^ (-(2 / n))`; `∀ r ∈ Set.Icc a b, HasDerivAt σr (2 / √3 * σe r / r) r`; `r ∈ Set.Icc a b`; `∫ (s : ℝ) in a..b, κ s * s ^ (-(2 / n) - 1) ≠ 0`.
+
 ```lean
 Part4.cylinder_steady_state {a b n c : ℝ} {κ σr σe : ℝ → ℝ} (ha : 0 < a)
   (hκ : ContinuousOn κ (Set.Icc a b)) (hσe : ∀ r ∈ Set.Icc a b, σe r = c * κ r * r ^ (-(2 / n)))
@@ -163,6 +174,8 @@ Applied in `Part4.Example.graded_ratio`.
 
 Look at: integral, real power, division.
 
+Conditions: `0 < a`; `a ≤ b`; `0 < n`.
+
 ```lean
 Part4.ring_weight {a b n : ℝ} (ha : 0 < a) (hab : a ≤ b) (hn : 0 < n) :
   ∫ (s : ℝ) in a..b, s ^ (-(2 / n) - 1) = n / 2 * (a ^ (-(2 / n)) - b ^ (-(2 / n)))
@@ -185,6 +198,8 @@ itself, and at the surface changes nothing.
 Applied in `Part4.Example.graded_given`.
 
 Look at: square root, real power, division.
+
+Conditions: `0 < a`; `0 < n`; `0 ≤ c`; `ContinuousOn κ (Set.Icc a b)`; `∀ r ∈ Set.Icc a b, σe r = c * κ r * r ^ (-(2 / n))`; `∀ r ∈ Set.Icc a b, HasDerivAt σr (2 / √3 * σe r / r) r`; `r ∈ Set.Icc a b`; `σr b = 0`; `∀ s ∈ Set.Icc r b, κ r ≤ κ s`.
 
 ```lean
 Part4.graded_layer_radial_le {a b n c r : ℝ} {κ σr σe : ℝ → ℝ} (ha : 0 < a) (hn : 0 < n)
@@ -209,6 +224,8 @@ Look at: real power, division.
 
 Rests on: `Part1.vonMises`, `Part4.ringShare`, `Part4.flowRate`, `Part4.wallStrength`.
 
+Conditions: `0 < n`; `0 < x 0`; `∀ j < N, x j < x (j + 1)`; `∀ j < N, ∀ r ∈ Set.Ioo (x j) (x (j + 1)), κ r = k j`.
+
 ```lean
 Part4.wallStrength_rings {n : ℝ} {x k : ℕ → ℝ} {N : ℕ} {κ : ℝ → ℝ} (hn : 0 < n) (h0 : 0 < x 0)
   (hx : ∀ j < N, x j < x (j + 1)) (hκ : ∀ j < N, ∀ r ∈ Set.Ioo (x j) (x (j + 1)), κ r = k j) :
@@ -231,6 +248,8 @@ Applied in `Part4.Example.rings`.
 Look at: real power, division.
 
 Rests on: `Part1.vonMises`, `Part4.ringShare`, `Part4.flowRate`, `Part4.IsSteadyTube`, `Part4.wallStrength`.
+
+Conditions: `0 < n`; `0 < P`; `0 < x 0`; `∀ j < N, x j < x (j + 1)`; `m < N`; `∀ j < N, 0 < k j`; `kbar = (∑ j ∈ Finset.Ico m N, Part4.ringShare n (x j) (x (j + 1)) * k j) / ∑ j ∈ Finset.Ico m N, Part4.ringShare n (x j) (x (j + 1))`; `∀ r ∈ Set.Icc (x 0) (x N), 0 < κ r`; `∀ r ∈ Set.Icc (x 0) (x N), 0 < κ' r`; `∀ j < N, ∀ r ∈ Set.Ioo (x j) (x (j + 1)), κ r = k j`; `∀ j < N, ∀ r ∈ Set.Ioo (x j) (x (j + 1)), κ' r = if j < m then k j else kbar`; `D.Countable`; `Part4.IsSteadyTube (x 0) (x N) n P κ D σr σt σz v`; `Part4.IsSteadyTube (x 0) (x N) n P κ' D σr' σt' σz' v'`; `r ∈ Set.Icc (x 0) (x N)`; `j < m`; `r ∈ Set.Ioo (x j) (x (j + 1))`; `j < N`; `m ≤ j`.
 
 ```lean
 Part4.uniform_layer_in_tube {n P : ℝ} {κ σr σt σz v : ℝ → ℝ} {D : Set ℝ} {x k : ℕ → ℝ} {N m : ℕ}
@@ -273,6 +292,8 @@ Look at: square root, real power, division.
 
 Rests on: `Part1.vonMises`, `Part4.flowRate`, `Part4.IsSteadyTube`.
 
+Conditions: `0 < a`; `a < b`; `0 < n`; `0 < P`; `∀ r ∈ Set.Icc a b, 0 < κ r`; `D.Countable`; `IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume a b`; `Part4.IsSteadyTube a b n P κ D σr σt σz v`.
+
 ```lean
 Part4.IsSteadyTube.free_surface {a b n P : ℝ} {κ σr σt σz v : ℝ → ℝ} {D : Set ℝ} (ha : 0 < a)
   (hab : a < b) (hn : 0 < n) (hP : 0 < P) (hκ : ∀ r ∈ Set.Icc a b, 0 < κ r) (hD : D.Countable)
@@ -300,6 +321,8 @@ Applied in `Part4.Example.graded_factor`.
 Look at: square root, real power, division.
 
 Rests on: `Part1.vonMises`, `Part4.flowRate`, `Part4.IsSteadyTube`.
+
+Conditions: `0 < a`; `a < b`; `0 < n`; `0 < P`; `∀ r ∈ Set.Icc a b, 0 < κ r`; `D.Countable`; `IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume a b`; `Part4.IsSteadyTube a b n P κ D σr σt σz v`; `r ∈ Set.Icc a b`; `T = (σr r + σt r + σz r) / 3 / Part1.vonMises (σr r) (σt r) (σz r)`; `AntitoneOn g S`; `T ∈ S`; `1 / √3 ∈ S`.
 
 ```lean
 Part4.IsSteadyTube.factor_ge_surface {a b n P : ℝ} {κ σr σt σz v : ℝ → ℝ} {D : Set ℝ} (ha : 0 < a)
@@ -330,6 +353,8 @@ Look at: square root, real power, division.
 
 Rests on: `Part3.spindler`.
 
+Conditions: `0 ≤ p + 3 * q / 2`; `0 < k`.
+
 ```lean
 Part4.published_factors_antitone {p q k : ℝ} (hpq : 0 ≤ p + 3 * q / 2) (hk : 0 < k) :
   AntitoneOn (fun T => Part3.spindler p q (T + 1 / √3) T 1) (Set.Ioi 0) ∧
@@ -355,6 +380,8 @@ Applied in `Part4.Example.graded_ratio`.
 Look at: square root, real power, division.
 
 Rests on: `Part1.vonMises`, `Part4.flowRate`, `Part4.IsSteadyTube`.
+
+Conditions: `0 < a`; `a < b`; `0 < n`; `0 < P`; `∀ r ∈ Set.Icc a b, 0 < κ r`; `D.Countable`; `IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume a b`; `Part4.IsSteadyTube a b n P κ D σr σt σz v`; `r ∈ Set.Icc a b`; `∀ s ∈ Set.Icc r b, κ r ≤ κ s`; `∀ s ∈ Set.Icc r b, κ s = κ r`; `r < b`; `∀ s ∈ Set.Ioo r b, κ r < κ s`.
 
 ```lean
 Part4.IsSteadyTube.layer_ratio_le {a b n P : ℝ} {κ σr σt σz v : ℝ → ℝ} {D : Set ℝ} (ha : 0 < a)
@@ -383,6 +410,8 @@ Applied in `Part4.Example.graded_time`.
 Look at: square root, real power, division.
 
 Rests on: `Part1.vonMises`, `Part4.surfaceDamageRate`, `Part4.flowRate`, `Part4.IsSteadyTube`, `Part4.wallStrength`.
+
+Conditions: `0 < a`; `a < b`; `0 < n`; `0 < P`; `0 < d`; `0 < f`; `0 < ω`; `0 < G (1 / √3) (2 / √3)`; `∀ r ∈ Set.Icc a b, 0 < κ r`; `∀ r ∈ Set.Icc a b, 0 < κ₀ r`; `D.Countable`; `IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume a b`; `IntervalIntegrable (fun s => κ₀ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume a b`; `Part4.IsSteadyTube a b n P κ D σr σt σz v`; `Part4.IsSteadyTube a b n P κ₀ D σr₀ σt₀ σz₀ v₀`.
 
 ```lean
 Part4.surface_damage_time_ratio {a b n P : ℝ} {κ σr σt σz v : ℝ → ℝ} {D : Set ℝ}
@@ -416,6 +445,8 @@ Look at: integral, square root, real power, division.
 
 Rests on: `Part1.vonMises`, `Part4.flowRate`, `Part4.IsSteadyTube`, `Part4.wallStrength`.
 
+Conditions: `0 < a`; `a < b`; `0 < n`; `0 < P`; `∀ r ∈ Set.Icc a b, 0 < κ r`; `D.Countable`; `IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume a b`; `Part4.IsSteadyTube a b n P κ D σr σt σz v`; `r ∈ Set.Icc a b`.
+
 ```lean
 Part4.IsSteadyTube.solution {a b n P : ℝ} {κ σr σt σz v : ℝ → ℝ} {D : Set ℝ} (ha : 0 < a)
   (hab : a < b) (hn : 0 < n) (hP : 0 < P) (hκ : ∀ r ∈ Set.Icc a b, 0 < κ r) (hD : D.Countable)
@@ -444,6 +475,8 @@ Applied in `Part4.Example.graded_damage`.
 Look at: square root, real power, division.
 
 Rests on: `Part1.vonMises`, `Part4.flowRate`, `Part4.IsSteadyTube`.
+
+Conditions: `0 < a`; `a < b`; `0 < n`; `0 < P`; `∀ r ∈ Set.Icc a b, 0 < κ r`; `D.Countable`; `IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume a b`; `Part4.IsSteadyTube a b n P κ D σr σt σz v`; `r ∈ Set.Icc a b`.
 
 ```lean
 Part4.IsSteadyTube.rate_from_surface {a b n P : ℝ} {κ σr σt σz v : ℝ → ℝ} {D : Set ℝ} (ha : 0 < a)
@@ -475,6 +508,8 @@ Look at: integral, square root, real power, division.
 
 Rests on: `Part1.vonMises`, `Part4.flowRate`, `Part4.IsSteadyTube`.
 
+Conditions: `0 < a`; `a < b`; `0 < n`; `0 < P`; `∀ r ∈ Set.Icc a b, 0 < κ r`; `D.Countable`; `IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume a b`; `Part4.IsSteadyTube a b n P κ D σr σt σz v`; `0 ≤ x`; `x ≤ b - a`; `∫ (x_1 : ℝ) in 0..t, (Part1.vonMises (σr (b - x)) (σt (b - x)) (σz (b - x)) / κ (b - x)) ^ n / (F * d) = 1`.
+
 ```lean
 Part4.IsSteadyTube.surface_strain_of_damage {a b n P : ℝ} {κ σr σt σz v : ℝ → ℝ} {D : Set ℝ}
   (ha : 0 < a) (hab : a < b) (hn : 0 < n) (hP : 0 < P) (hκ : ∀ r ∈ Set.Icc a b, 0 < κ r)
@@ -500,6 +535,8 @@ Look at: integral, real power, division.
 
 Rests on: `Part1.vonMises`, `Part4.flowRate`, `Part4.IsSteadyTube`.
 
+Conditions: `0 < a`; `a < b`; `0 < n`; `0 < P`; `∀ r ∈ Set.Icc a b, 0 < κ r`; `D.Countable`; `IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume a b`; `Part4.IsSteadyTube a b n P κ D σr σt σz v`; `r ∈ Set.Icc a b`.
+
 ```lean
 Part4.IsSteadyTube.axial_force {a b n P : ℝ} {κ σr σt σz v : ℝ → ℝ} {D : Set ℝ} (ha : 0 < a)
   (hab : a < b) (hn : 0 < n) (hP : 0 < P) (hκ : ∀ r ∈ Set.Icc a b, 0 < κ r) (hD : D.Countable)
@@ -519,6 +556,8 @@ Applied in `Part4.Example.rings`.
 Look at: real power, division.
 
 Rests on: `Part1.vonMises`, `Part4.flowRate`, `Part4.IsSteadyTube`.
+
+Conditions: `0 < a`; `a < b`; `0 < n`; `0 < P`; `∀ r ∈ Set.Icc a b, 0 < κ r`; `D.Countable`; `IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume a b`; `Part4.IsSteadyTube a b n P κ D σr σt σz v`; `r ∈ Set.Icc a b`; `s ∈ Set.Icc a b`.
 
 ```lean
 Part4.IsSteadyTube.reduced_stress_lt_iff {a b n P : ℝ} {κ σr σt σz v : ℝ → ℝ} {D : Set ℝ}
@@ -543,6 +582,8 @@ Applied in `Part4.Example.rings`.
 Look at: real power, division.
 
 Rests on: `Part1.vonMises`, `Part4.flowRate`, `Part4.IsSteadyTube`.
+
+Conditions: `0 < a`; `a < b`; `0 < n`; `0 < P`; `∀ r ∈ Set.Icc a b, 0 < κ r`; `∀ r ∈ Set.Ioo a b \ D, ContinuousAt κ r`; `MeasureTheory.StronglyMeasurable κ`; `IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume a b`.
 
 ```lean
 Part4.exists_isSteadyTube {a b n P : ℝ} {κ : ℝ → ℝ} {D : Set ℝ} (ha : 0 < a) (hab : a < b)

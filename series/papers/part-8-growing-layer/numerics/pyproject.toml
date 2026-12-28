@@ -23,7 +23,7 @@ paper = ["paperkit"]
 [tool.uv.sources]
 part3 = { path = "../../part-3-layer-damage/numerics", editable = true }
 part7 = { path = "../../part-7-bounding-creep-data/numerics", editable = true }
-paperkit = { path = "../../../kit/v2", editable = true }
+paperkit = { path = "../../../kit/v3", editable = true }
 
 [build-system]
 requires = ["uv_build>=0.11.32,<0.12.0"]

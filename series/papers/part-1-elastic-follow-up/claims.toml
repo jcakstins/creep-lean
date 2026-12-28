@@ -1,0 +1,270 @@
+# What this paper claims in its summaries, each claim worded once. `series/tools/claims.py` compares
+# every claim with the conditions of its Lean statements and explains the fields.
+
+[conditions."Norton creep"]
+words = ["Norton creep"]
+lean = [
+  "Part1.nortonSmdeDamage", "Part1.nortonConstrainedDamage", "Part1.nortonRelax", "Part1.norton",
+  "0 < n",
+]
+
+[conditions."no primary load"]
+words = ["without a primary load", "no primary load"]
+unless = ["with or without a primary load"]
+lean = [
+  "Part1.nortonSmdeDamage", "Part1.nortonConstrainedDamage", "Part1.nortonRelax",
+  "Part1.IsDwell", "Part1.IsSHDwell",
+]
+
+[conditions."with a primary load"]
+words = ["with a primary load", "with or without a primary load"]
+lean = ["Part1.IsFloorDwell", "Part1.IsSHFloorDwell"]
+
+[conditions."power-law ductility"]
+words = [
+  "power-law ductility", "$n_1 <= 1 + m_1 \\/ n$", "$n_1 <= 1$ and $m_1 >= 0$",
+  "$0 < n_1 < 1$ and $m_1 >= 0$",
+]
+lean = [
+  "Part1.nortonSmdeDamage", "Part1.nortonConstrainedDamage", "Part1.smdeShelved", "Part1.smdeR5",
+]
+
+[conditions."no shelves"]
+words = ["without shelves", "no shelves"]
+lean = ["Part1.nortonSmdeDamage", "Part1.nortonConstrainedDamage"]
+
+[conditions."constant shelves"]
+words = ["constant shelves"]
+lean = ["Part1.smdeShelved", "0 < εU"]
+
+[conditions."R5 form of the ductility"]
+words = ["the R5 form"]
+lean = ["Part1.smdeR5", "0 < C₂", "0 ≤ m₂"]
+
+[conditions."ductility increases with strain rate"]
+words = ["$0 < n_1 < 1$", "increases with strain rate"]
+lean = ["0 < n₁"]
+
+[conditions."ductility increases less than in proportion to strain rate"]
+words = ["$0 < n_1 < 1$", "$n_1 < 1$", "less than in proportion"]
+lean = ["n₁ < 1"]
+
+[conditions."ductility increases at most in proportion to strain rate"]
+words = ["$n_1 <= 1$"]
+lean = ["n₁ ≤ 1"]
+
+[conditions."ductility does not increase with stress"]
+words = ["$m_1 >= 0$", "does not increase with stress"]
+lean = ["0 ≤ m₁"]
+
+[conditions."exponent condition"]
+words = ["$n_1 <= 1 + m_1 \\/ n$"]
+lean = ["0 ≤ n * (1 - n₁) + m₁"]
+
+[conditions."one creep law is scaled"]
+words = ["only the creep coefficient scatters", "only this coefficient scatters", "scaling of one creep law"]
+lean = ["… (fun s => k₁ * f s) …", "… (fun s => k₂ * f s) …"]
+
+[conditions."ductility of stress only that does not increase with it"]
+words = [
+  "ductility that depends on stress only and does not increase with it",
+  "ductility depends on stress only and does not increase with it",
+]
+lean = ["AntitoneOn e …", "MonotoneOn g …"]
+
+[conditions."damage rate of stress only that does not decrease with it"]
+words = ["damage rate that depends on stress only and does not decrease with it"]
+lean = ["MonotoneOn h …"]
+
+[conditions."no strain hardening"]
+words = ["without strain hardening"]
+lean = [
+  "Part1.IsDwell E (fun x => Z…) f…", "Part1.IsDwell E (fun x => Z) (fun s => k…",
+  "Part1.IsFloorDwell E Z (fun s => k…",
+]
+
+[conditions."primary and secondary creep with strain hardening"]
+words = ["primary and secondary creep with strain hardening"]
+lean = ["Part1.twoStageRate", "0 ≤ m", "Part1.FloorLaw", "Part1.FloorLaw F σss ε₀"]
+
+[conditions."secondary exponent between 1 and the primary one"]
+words = ["the secondary stress exponent is at least 1 and does not exceed the primary one"]
+lean = ["0 < k", "1 ≤ k", "k ≤ n"]
+
+[conditions."held part of the mean stress"]
+words = ["part of the mean stress is held constant"]
+lean = ["Part1.nortonConstrainedDamage", "0 < c", "0 ≤ c"]
+
+[conditions."exponential multiaxial factor"]
+words = ["multiaxial factor that is exponential in the ratio of mean to equivalent stress"]
+lean = ["Part1.nortonConstrainedDamage"]
+
+[conditions."held part large enough"]
+words = ["at and above a specified value of the held part"]
+lean = ["(1 + m₁ - n₁) * σ₀ ≤ c"]
+
+[conditions."one creep coefficient"]
+words = ["tests on one cast"]
+lean = ["C * A ^ n₁ = C' * A ^ n₁'"]
+
+[model]
+"0 < E" = "the modulus is positive"
+"0 < Z" = "the follow-up factor is positive"
+"0 < Z₁" = "the follow-up factor is positive"
+"Z₁ ≤ Z₂" = "names the larger factor"
+"0 < σ₀" = "the dwell starts in tension"
+"0 ≤ σ₀" = "the dwell starts in tension or at zero stress"
+"σss ≤ σ₀" = "stress relaxes only from a start stress above the primary stress"
+"0 ≤ σss" = "the primary stress is not compressive"
+"0 < σss" = "the primary stress is not compressive"
+"1 < n" = "creep with a stress exponent above 1, to which the model section confines the paper"
+"0 < T" = "a dwell has a length"
+"0 ≤ T" = "a dwell has a length"
+"t ∈ Set.Icc 0 T" = "an instant of the dwell"
+"0 < C" = "the ductility is positive"
+"0 < C'" = "the ductility is positive"
+"0 < εL" = "the lower shelf is positive"
+"∀ s ∈ …, 0 < e s" = "the ductility is positive"
+"0 ≤ g σss" = "the ductility is positive"
+"0 < A" = "the creep rate is positive"
+"0 < B" = "the creep rate is positive"
+"0 < A₁" = "the creep rate is positive"
+"A₁ < A₂" = "names the two ends of a band"
+"0 < k₁" = "the creep rate is positive"
+"k₁ ≤ k₂" = "names the higher creep rate"
+"0 ≤ ε₀" = "the creep strain at the start is not negative"
+"Monotone f" = "a creep rate does not decrease with stress"
+"Monotone f₁" = "a creep rate does not decrease with stress"
+"Monotone f₂" = "a creep rate does not decrease with stress"
+"Continuous f" = "the creep rate and the ductility are continuous"
+"f 0 = 0" = "there is no creep at zero stress"
+"f₁ 0 = 0" = "there is no creep at zero stress"
+"f₂ 0 = 0" = "there is no creep at zero stress"
+"0 ≤ f σss" = "the primary stress does not creep backwards"
+"∀ t ∈ Set.Ico 0 T, f₂ (σ₂ t) ≤ f₁ (σ₂ t)" = "names the law with the lower creep rate"
+"ContinuousOn …" = "the creep rate and the ductility are continuous"
+"∀ s ∈ …, 0 ≤ 1 / εf (f s) s" = "the ductility is positive"
+"x… ∈ Set.Ioo 0 1" = "defines the relaxation ratio at the maximum"
+"x… ^ (1 + m₁ - n * n₁) * …" = "defines the relaxation ratio at the maximum"
+"1 + m₁ - n * n₁ = 1 + m₁' - n * n₁'" = "names two ductility models that agree at one creep coefficient"
+"Part1.IsDwell E (fun x => Z…) f… σ₀ T σ…" = "the equation of the dwell, with one follow-up factor"
+"Part1.IsFloorDwell E …" = "the equation of the dwell, with one follow-up factor"
+"Part1.IsSHDwell E …" = "the equation of the dwell, with one follow-up factor"
+"Part1.IsSHFloorDwell E …" = "the equation of the dwell, with one follow-up factor"
+"Part1.dwellDamage" = "the damage by ductility exhaustion, to which the paper is confined"
+"Part1.dwellRefDamage" = "the reference damage"
+"Part1.masterCurve" = "the master curve"
+
+[[claim]]
+key = "abstract"
+rests = ["F5", "F7", "F9", "F10", "F15", "F16a"]
+text = '''For Norton creep with elastic follow-up and no primary load, and ductility exhaustion with a
+power-law ductility without shelves, it is proved in Lean 4 that the damage of a dwell equals a
+reference damage times a master curve of the relaxation ratio. If the ductility increases with strain
+rate less than in proportion and does not increase with stress, the curve has one maximum ({peak} for
+the published Type 316H exponents $n = 8.2$, $n_1 = 0.28$ and $m_1 = 0$), and the damage does not exceed this multiple of the reference damage for any
+creep coefficient. If only this coefficient scatters, its upper bound is conservative for a ductility
+that depends on stress only and does not increase with it, its lower bound for a damage rate that
+depends on stress only and does not decrease with it, and neither always for the rate-dependent
+ductility.'''
+numbers.peak = "master_curve.peak:2"
+without."no strain hardening" = "the abstract is about Norton creep, which has none"
+
+[[claim]]
+key = "master-curve"
+rests = ["F5", "F9", "F10"]
+text = '''For Norton creep without a primary load and a power-law ductility without shelves, the damage of
+a dwell is the product of a reference damage, which contains no creep coefficient, and a single curve
+of the relaxation ratio. If also $0 < n_1 < 1$ and $m_1 >= 0$, the curve has one maximum, and for every
+creep coefficient the damage does not exceed this maximum times the reference damage.'''
+
+[[claim]]
+key = "bound"
+advice = true
+rests = ["F13"]
+text = '''For Norton creep without a primary load, and for a power-law ductility between constant shelves
+with $0 < n_1 < 1$ and $m_1 >= 0$, the damage of a dwell is bounded before a creep coefficient is
+selected.'''
+
+[[claim]]
+key = "conservative-law"
+rests = ["F7", "F15", "F16a"]
+text = '''For creep without strain hardening and without a primary load, and if only the creep coefficient
+scatters, the creep law that is conservative depends on the ductility model. For a ductility that
+depends on stress only and does not increase with it, the highest creep rate is conservative. For a
+damage rate that depends on stress only and does not decrease with it, as in a time-fraction rule, the
+lowest creep rate is conservative. For Norton creep and a power-law ductility without shelves, with
+$0 < n_1 < 1$ and $m_1 >= 0$, neither is conservative in every case.'''
+
+[[claim]]
+key = "one-cast"
+rests = ["F17"]
+text = '''Under Norton creep, tests on one cast cannot distinguish these cases.'''
+without."no primary load" = "with one creep coefficient the strain rate is one function of stress at any load, so the ductilities of the two models are equal (derivation in Appendix A.10)"
+without."power-law ductility" = "'these cases' are those of the claim before it, which names it"
+without."no shelves" = "'these cases' are those of the claim before it, which names it"
+
+[[claim]]
+key = "law-on-a-shelf"
+advice = true
+rests = ["F7", "F8"]
+text = '''If the ductility is on a constant shelf throughout the dwell, or if the ductility depends on
+stress only and does not increase with it, the highest creep rate is the conservative one in a band
+that is obtained by scaling of one creep law without strain hardening, with or without a primary
+load.'''
+without."no primary load" = "F8 is the same result with a primary load"
+
+[[claim]]
+key = "law-in-transition"
+advice = true
+rests = ["F5", "F15"]
+text = '''For Norton creep without a primary load and a power-law ductility without shelves, with
+$0 < n_1 < 1$ and $m_1 >= 0$, the highest creep rate of a band is conservative only if it leaves the
+stress at the end of the dwell at or above $x^* sigma_0$. Otherwise the conservative law is the one that
+relaxes the stress to $x^* sigma_0$, or, if every law of the band relaxes the stress further, the one
+with the lowest creep rate. With a primary load this rule does not apply.'''
+
+[[claim]]
+key = "mean-stress"
+advice = true
+rests = ["H2", "H3"]
+text = '''If part of the mean stress is held constant during a dwell of Norton creep without a primary
+load, and the power-law ductility, without shelves, has a multiaxial factor that is exponential in the
+ratio of mean to equivalent stress, the damage has no bound with respect to the creep coefficient for
+$n_1 <= 1$. For $n_1 < 1$ the highest creep rate is conservative at and above a specified value of the
+held part.'''
+
+[[claim]]
+key = "follow-up"
+advice = true
+rests = ["E6", "E9", "E10"]
+text = '''For Norton creep and a power-law ductility with constant shelves or of the R5 form, a larger
+follow-up factor is conservative, with or without a primary load, if $n_1 <= 1 + m_1 \/ n$. For a
+ductility without shelves and without a primary load it is conservative for $n > 1$ if and only if this
+condition holds.'''
+
+[[claim]]
+key = "in-proportion"
+advice = true
+rests = ["E11"]
+text = '''For a creep law without strain hardening, and without a primary load, the damage of a dwell
+increases at most in proportion to the follow-up factor.'''
+
+[[claim]]
+key = "strain-hardening"
+advice = true
+rests = ["G11a", "G12a", "G12b"]
+text = '''For primary and secondary creep with strain hardening and no primary load, a larger follow-up
+factor is conservative if the secondary stress exponent is at least 1 and does not exceed the primary
+one, and the power-law ductility has constant shelves, $n_1 <= 1$ and $m_1 >= 0$. With a primary load it
+is conservative if the ductility depends on stress only and does not increase with it.'''
+
+[[claim]]
+key = "counterexample"
+advice = true
+rests = ["G10"]
+text = '''With a primary load, strain hardening and a ductility that depends on strain rate in
+combination, a larger follow-up factor can be non-conservative.'''
+without."Norton creep" = "the claim is that such a case exists, and G10 is one"
+without."power-law ductility" = "the claim is that such a case exists, and G10 is one"
+without."constant shelves" = "the claim is that such a case exists, and G10 is one"

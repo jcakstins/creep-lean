@@ -1,0 +1,14 @@
+[project]
+name = "paperkit"
+version = "3.0.0"
+description = "What the papers of the series have in common: sources, claims, numbering, wording, look, drawings."
+authors = [{ name = "Janis Cakstins" }]
+requires-python = ">=3.13"
+dependencies = [
+    "matplotlib>=3.10.9",
+    "tabard[matplotlib]==0.5.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.32,<0.12.0"]
+build-backend = "uv_build"

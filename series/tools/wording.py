@@ -96,10 +96,18 @@ def _paragraph(node: ast.expr) -> str:
         case ast.Constant(value=str(text)):
             pass
         case ast.JoinedStr(values=parts):
-            text = "".join(str(p.value) if isinstance(p, ast.Constant) else "0" for p in parts)
+            text = "".join(
+                str(p.value) if isinstance(p, ast.Constant) else _put_in(p) for p in parts
+            )
         case _:
             return ""
     return "" if text.lstrip().startswith("$display") else text.strip()
+
+
+def _put_in(value: ast.expr) -> str:
+    """What stands for a value in a text: a number, or a claim, which is a whole sentence."""
+    call = getattr(value, "value", None)
+    return "0." if getattr(getattr(call, "func", None), "attr", "") == "claim" else "0"
 
 
 def _cut_sentences(name: str, text: str) -> Iterator[str]:

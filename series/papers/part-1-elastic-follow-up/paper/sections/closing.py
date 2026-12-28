@@ -41,7 +41,7 @@ def _tests(paper: Context) -> list:
         text(
             "No experiments were performed for the present work. No published test was identified",
             "that measures one of the principal results: none varies the creep rate alone and",
-            "measures the damage of a dwell. Three comparisons were possible, and the tables are",
+            "measures the damage of a dwell. Four comparisons were possible, and the tables are",
             "given in Appendix B.",
         ),
         bullets(
@@ -92,23 +92,21 @@ def _use(paper: Context) -> list:
         ),
         steps(
             f"""**Selection of the bounding creep law.** The case of {n.name("conservative-law")}
-            to which the ductility model belongs should be identified before a bounding creep law
-            is selected for a relaxation dwell. On a shelf, or for a ductility that depends on
-            stress only and does not increase with it, the bounding law is the one with the highest
-            creep rate, for a band that is obtained by scaling of one creep law. For a ductility
-            assigned to strain rate in the transition region, the highest creep rate is bounding
-            only if it leaves the stress at the end of the dwell at or above $x^* sigma_0$.
-            Otherwise the bounding law is the one that relaxes the stress to $x^* sigma_0$, or, if
-            every law of the band relaxes the stress further, the one with the lowest creep rate.
-            An assessment in which the creep rate is sampled covers these cases without
-            modification.""",
-            """**Screening bound.** For Norton creep the damage of a dwell is bounded by @eq:bound
-            before a creep coefficient is selected. The creep exponent is required. The bound is
-            not sharp, and it improves on the lower-shelf estimate only for short dwells
-            (@sec:bound).""",
+            to which the ductility model belongs should be identified before a creep law is
+            selected for a relaxation dwell.
+            {paper.claim("law-on-a-shelf", see=n.name("clock"))}
+            {paper.claim("law-in-transition", see=n.name("conservative-law"))} An assessment in
+            which the creep rate is sampled covers these cases without modification.""",
+            f"""**Screening bound.** {paper.claim("bound", see="@eq:bound")} The creep exponent is
+            required. The bound is not sharp, and it improves on the lower-shelf estimate only for
+            short dwells (@sec:bound).""",
             f"""**Constraint.** Below the surface, at a stress concentration or close to a weld,
             both the selection of the creep law and the screening bound require the history of the
-            mean stress ({n.name("constraint")}).""",
+            mean stress. {paper.claim("mean-stress", see=n.name("constraint"))}""",
+            f"""**Follow-up factor.** {paper.claim("follow-up", see=n.name("direction"))}
+            {paper.claim("strain-hardening", see=n.name("primary-hardening"))}
+            {paper.claim("counterexample")} For the public creep law of Type 316H steel this effect
+            was below 1 % in the cases computed (@sec:z).""",
         ),
     ]
 
@@ -145,18 +143,18 @@ def _limits(paper: Context) -> list:
             {sig(modified["worst_relaxation_ratio"], 2)}.""",
             f"""**Assignment of the ductility to strain rate with one constant for all casts.**
             {n.name("conservative-law")} shows that the interior maximum depends on this
-            assumption, and that it cannot be verified by tests on one cast.""",
+            assumption, and that under Norton creep tests on one cast cannot verify it.""",
             f"""**Single Norton exponent.** One exponent is assumed over the entire relaxation.
             Published exponents vary with stress: 2.3 below and 7.5 above 1.035 times the proof
-            stress, for the average creep rate at 550 °C [@quintero2016, Table 2], and a creep
-            model for this steel over a wide range of stress has an exponent that depends on
-            stress [@esposito2016]. Recorded relaxations imply exponents of
-            {replot["implied"][0]:.0f} to {replot["implied"][1]:.0f} (@sec:tests), and
-            primary creep accounts for most of the measured relaxation. For the public creep
-            law, {n.name("master-curve")} to {n.name("shelves")} are supported by observations in
-            numerical solutions only. The relaxation model is not validated at low stress: in the
-            test with a start stress of {low_stress["start_stress"]:g} MPa its stress drop was
-            {tables.stress_drop_ratio(low_stress):.1f} times the measured one.""",
+            stress, for the average creep rate at 550 °C [@quintero2016, Table 2], and a creep model
+            for this steel over a wide range of stress has an exponent that depends on stress
+            [@esposito2016]. Recorded relaxations imply exponents of {replot["implied"][0]:.0f} to
+            {replot["implied"][1]:.0f} (@sec:tests), and primary creep accounts for most of the
+            measured relaxation. For the public creep law, {n.name("master-curve")} does not hold,
+            and the bounds of {n.name("worst-case")} and {n.name("shelves")} are supported by
+            observations in numerical solutions only. The relaxation model is not validated at low
+            stress: in the test with a start stress of {low_stress["start_stress"]:g} MPa its stress
+            drop was {tables.stress_drop_ratio(low_stress):.1f} times the measured one.""",
             f"""**Single material point, dwell and temperature.** The start-of-dwell stress is an
             input. Cyclic plasticity and the variation from cycle to cycle are therefore outside the
             model, as are compressive dwells and a start stress below the primary stress.

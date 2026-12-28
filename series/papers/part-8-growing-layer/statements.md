@@ -8,7 +8,8 @@ checked, as Lean reads it, with every variable and every hypothesis.
 example that uses the statement on a written-out case, so its hypotheses can all hold
 at once. *Look at* names functions to which Lean gives a value where mathematics has
 none, such as a division by zero. *Rests on* names the definitions that the statement
-uses. They are at the end.
+uses. They are at the end. *Conditions* repeats every condition in the statement, and
+`tools/claims.py` reads it.
 
 ## `lean/Part8/GrowingMetal.lean`
 
@@ -27,6 +28,8 @@ Applied in `Part8.Example.ductility_applies`.
 Look at: integral, division.
 
 Rests on: `Part7.Solid`, `Part7.Solid.Balances`, `Part7.HarmGapLE`, `Part7.Solid.energy`, `Part8.GrowingSolid`, `Part8.GrowingSolid.now`, `Part8.GrowingSolid.rest`, `Part8.GrowingSolid.IsRun`.
+
+Conditions: `0 ≤ T`; `0 < k`; `∀ (i : ι) (t : ℝ), 0 < h i t`; `∀ (i : ι), Monotone (h i)`; `A.IsRun Q m T u σ fun i t => r i t + a i t`; `∀ (i : ι), ContinuousOn (X i) (Set.Icc 0 T)`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt (X i) (h i t • b i t) (Set.Ioi t) t`; `A.IsRun Q m T u' σ' fun i t => r' i t + a' i t`; `∀ (i : ι), ContinuousOn (X' i) (Set.Icc 0 T)`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt (X' i) (h i t • b' i t) (Set.Ioi t) t`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, (σ i t, r i t) ∈ M i t`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, inner ℝ (σ' i t - σ i t) (a i t) - inner ℝ (X' i t - X i t) (b i t) ≤ 0`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, inner ℝ (σ i t - σ' i t) (a' i t) - inner ℝ (X i t - X' i t) (b' i t) ≤ z i t`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, Part7.HarmGapLE (M i t) (fun x y => k * g i t x y) (σ' i t) (r' i t) (Φ i t)`; `MeasureTheory.IntegrableOn (fun t => ∑ i, A.φ i * (Φ i t + z i t)) (Set.Icc 0 T) MeasureTheory.volume`; `MeasureTheory.IntegrableOn (fun t => ∑ i, A.φ i * g i t (σ i t) (r i t)) (Set.Icc 0 T) MeasureTheory.volume`.
 
 ```lean
 Part8.GrowingSolid.oneRun_damage_of_internal.{u_1, u_2, u_3, u_4} {ι : Type u_1} {U : Type u_2}
@@ -80,6 +83,8 @@ Look at: integral, division.
 
 Rests on: `Part7.Solid`, `Part7.Solid.Balances`, `Part7.Solid.energy`, `Part8.GrowingSolid`, `Part8.GrowingSolid.now`, `Part8.GrowingSolid.rest`, `Part8.GrowingSolid.IsRun`.
 
+Conditions: `0 ≤ T`; `∀ (i : ι) (t : ℝ), 0 < h i t`; `∀ (i : ι), Monotone (h i)`; `A.IsRun (fun x => 0) (fun i x => m i) T u σ fun i t => r i t + a i t`; `∀ (i : ι), ContinuousOn (X i) (Set.Icc 0 T)`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt (X i) (h i t • b i t) (Set.Ioi t) t`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, inner ℝ (X i t) (b i t) ≤ inner ℝ (σ i t) (a i t)`; `MeasureTheory.IntegrableOn (fun t => ∑ i, A.φ i * inner ℝ (σ i t) (r i t)) (Set.Icc 0 T) MeasureTheory.volume`.
+
 ```lean
 Part8.GrowingSolid.creepWork_le_of_lockedIn.{u_1, u_2, u_3, u_4} {ι : Type u_1} {U : Type u_2}
   {V : Type u_3} {W : Type u_4} [Fintype ι] [AddCommGroup U] [_root_.Module ℝ U]
@@ -110,6 +115,8 @@ Applied in `Part8.Example.course_applies`.
 
 Rests on: `Part7.Solid`, `Part7.Solid.Balances`, `Part8.GrowingSolid`, `Part8.GrowingSolid.now`, `Part8.GrowingSolid.rest`, `Part8.GrowingSolid.IsRun`.
 
+Conditions: `FiniteDimensional ℝ V`; `A'.φ = A.φ`; `A'.Y = A.Y`; `A'.IsRun Q m T u' σ' r'`; `∀ (i : ι), ContinuousOn (σ' i) (Set.Icc 0 T)`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt (σ' i) (w i t) (Set.Ioi t) t`.
+
 ```lean
 Part8.GrowingSolid.IsRun.of_stiffness.{u_1, u_2, u_3} {ι : Type u_1} {U : Type u_2} {V : Type u_3}
   [Fintype ι] [AddCommGroup U] [_root_.Module ℝ U] [NormedAddCommGroup V] [InnerProductSpace ℝ V]
@@ -135,6 +142,8 @@ Applied in `Part8.Example.every_course_applies`.
 Look at: integral, division.
 
 Rests on: `Part7.Solid`, `Part7.Solid.Balances`, `Part7.HarmGapLE`, `Part7.Solid.energy`, `Part8.GrowingSolid`, `Part8.GrowingSolid.now`, `Part8.GrowingSolid.rest`, `Part8.GrowingSolid.IsRun`.
+
+Conditions: `0 ≤ T`; `0 < k`; `∀ (i : ι) (t : ℝ), 0 < h i t`; `∀ (i : ι), Monotone (h i)`; `A.IsRun (fun x => Q) (fun i x => m i) T u σ fun i t => r i t + a i t`; `∀ (i : ι), ContinuousOn (X i) (Set.Icc 0 T)`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt (X i) (h i t • b i t) (Set.Ioi t) t`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, (σ i t, r i t) ∈ M i`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, inner ℝ (σ' i - σ i t) (a i t) + inner ℝ (X i t) (b i t) ≤ 0`; `∀ (v : U), ∑ i, A.φ i * inner ℝ (σ' i) ((A.Y i) v) = Q v`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, Part7.HarmGapLE (M i) (fun x y => k * g i t x y) (σ' i) ((A.Y i) w) (Φ i)`; `MeasureTheory.IntegrableOn (fun t => ∑ i, A.φ i * g i t (σ i t) (r i t)) (Set.Icc 0 T) MeasureTheory.volume`.
 
 ```lean
 Part8.GrowingSolid.harm_le_of_steady.{u_1, u_2, u_3, u_4} {ι : Type u_1} {U : Type u_2}
@@ -180,6 +189,8 @@ Applied in `Part8.Example.ductility_applies`.
 Look at: integral, division.
 
 Rests on: `Part7.Solid`, `Part7.Solid.Balances`, `Part7.HarmGapLE`, `Part7.Solid.energy`, `Part7.Tensor`, `Part7.Tensor.one`, `Part7.Tensor.trace`, `Part7.Tensor.dev`, `Part8.IsGrowingFlow`, `Part8.GrowingSolid`, `Part8.GrowingSolid.now`, `Part8.GrowingSolid.rest`, `Part8.GrowingSolid.IsRun`.
+
+Conditions: `0 ≤ T`; `0 < k`; `0 ≤ s`; `∀ (i : ι), 0 ≤ w i`; `∀ (i : ι) (t : ℝ), 0 < δmin i t`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, δmin i t ≤ δ i t`; `∀ (i : ι), Monotone (H i)`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, R i t ∈ Set.Icc (Rmin i t) (Rmax i t)`; `A.IsRun Q m T u σ fun i t => q i t + a i t`; `∀ (i : ι), Part8.IsGrowingFlow (H i) (R i) T (σ i) (X i) (a i)`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, (σ i t, q i t) ∈ M i t`; `A.IsRun Q m T u' σ' fun i t => q' i t + a' i t`; `∀ (i : ι), (∀ (t : ℝ), 0 < H i t) ∨ X' i = 0`; `∀ (i : ι), ContinuousOn (X' i) (Set.Icc 0 T)`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt (X' i) (H i t • a' i t) (Set.Ioi t) t`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, Part7.Tensor.trace (a' i t) = 0`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, ‖(σ' i t - X' i t).dev‖ ≤ Rmin i t`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, Part7.HarmGapLE (M i t) (fun x y => k * (w i * (s * ‖y‖ / δmin i t))) (σ' i t) (q' i t) (Φ i t)`; `MeasureTheory.IntegrableOn (fun t => ∑ i, A.φ i * (Φ i t + (Rmax i t * ‖a' i t‖ - inner ℝ (σ' i t - X' i t) (a' i t)))) (Set.Icc 0 T) MeasureTheory.volume`; `MeasureTheory.IntegrableOn (fun t => ∑ i, A.φ i * (w i * (s * ‖q i t‖ / δ i t))) (Set.Icc 0 T) MeasureTheory.volume`.
 
 ```lean
 Part8.ductilityExhaustion_le.{u_1, u_2} {ι : Type u_1} {U : Type u_2} [Fintype ι] [AddCommGroup U]
@@ -232,6 +243,8 @@ Look at: integral, division.
 
 Rests on: `Part7.Solid`, `Part7.Solid.Balances`, `Part7.HarmGapLE`, `Part7.Solid.energy`, `Part7.Tensor`, `Part7.Tensor.one`, `Part7.Tensor.trace`, `Part7.Tensor.dev`, `Part8.IsGrowingFlow`, `Part8.GrowingSolid`, `Part8.GrowingSolid.now`, `Part8.GrowingSolid.rest`, `Part8.GrowingSolid.IsRun`.
 
+Conditions: `0 ≤ T`; `0 < k`; `0 ≤ s`; `∀ (i : ι), 0 ≤ w i`; `∀ (i : ι) (t : ℝ), 0 < δmin i t`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, δmin i t ≤ δ i t`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, R i t ∈ Set.Icc (Rmin i t) (Rmax i t)`; `A.IsRun Q m T u σ fun i t => q i t + a i t`; `∀ (i : ι), Part8.IsGrowingFlow 0 (R i) T (σ i) 0 (a i)`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, (σ i t, q i t) ∈ M i t`; `A.IsRun Q m T u' σ' fun i t => q' i t + a' i t`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, Part7.Tensor.trace (a' i t) = 0`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, ‖(σ' i t).dev‖ ≤ Rmin i t`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, Part7.HarmGapLE (M i t ∩ {p | ‖p.1.dev‖ ≤ Rmax i t}) (fun x y => k * (w i * (s * ‖y‖ / δmin i t))) (σ' i t) (q' i t) (Φ i t)`; `MeasureTheory.IntegrableOn (fun t => ∑ i, A.φ i * (Φ i t + (Rmax i t * ‖a' i t‖ - inner ℝ (σ' i t) (a' i t)))) (Set.Icc 0 T) MeasureTheory.volume`; `MeasureTheory.IntegrableOn (fun t => ∑ i, A.φ i * (w i * (s * ‖q i t‖ / δ i t))) (Set.Icc 0 T) MeasureTheory.volume`.
+
 ```lean
 Part8.ductilityExhaustion_le_of_perfect.{u_1, u_2} {ι : Type u_1} {U : Type u_2} [Fintype ι]
   [AddCommGroup U] [_root_.Module ℝ U] {A : Part8.GrowingSolid ι U (Part7.Tensor 3)}
@@ -279,6 +292,8 @@ Look at: integral, division.
 
 Rests on: `Part7.Solid`, `Part7.Solid.Balances`, `Part7.GapLE`, `Part7.Tensor`, `Part7.Tensor.one`, `Part7.Tensor.trace`, `Part7.Tensor.dev`, `Part8.IsGrowingFlow`, `Part8.GrowingSolid`, `Part8.GrowingSolid.now`, `Part8.GrowingSolid.rest`, `Part8.GrowingSolid.IsRun`.
 
+Conditions: `0 ≤ T`; `0 < k`; `∀ (i : ι), Monotone (H i)`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, R i t ∈ Set.Icc (Rmin i t) (Rmax i t)`; `(A.now 0).Balances σ₀ P`; `∀ (i : ι), (A.S i 0) (σ₀ i) = (A.Y i) u₀`; `(A.now T).Balances σ₁ P`; `∀ (i : ι), (A.S i T) (σ₁ i) = (A.Y i) u₁`; `A.IsRun Q m T u σ fun i t => q i t + a i t`; `∀ (i : ι), Part8.IsGrowingFlow (H i) (R i) T (σ i) (X i) (a i)`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, (σ i t, q i t) ∈ M i t`; `A.IsRun (fun t => Q t + k • P) m T u' σ' fun i t => q' i t + a' i t`; `∀ (i : ι), (∀ (t : ℝ), 0 < H i t) ∨ X' i = 0`; `∀ (i : ι), ContinuousOn (X' i) (Set.Icc 0 T)`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt (X' i) (H i t • a' i t) (Set.Ioi t) t`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, Part7.Tensor.trace (a' i t) = 0`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, ‖(σ' i t - X' i t).dev‖ ≤ Rmin i t`; `∀ (i : ι), A.rest m u' σ' 0 i 0 = A.rest m u σ 0 i 0`; `∀ (i : ι), X' i 0 = X i 0`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, Part7.GapLE (M i t) (σ' i t) (q' i t) (Φ i t)`; `MeasureTheory.IntegrableOn (fun t => ∑ i, A.φ i * (Φ i t + (Rmax i t * ‖a' i t‖ - inner ℝ (σ' i t - X' i t) (a' i t)))) (Set.Icc 0 T) MeasureTheory.volume`.
+
 ```lean
 Part8.displacement_le.{u_1, u_2} {ι : Type u_1} {U : Type u_2} [Fintype ι] [AddCommGroup U]
   [_root_.Module ℝ U] {A : Part8.GrowingSolid ι U (Part7.Tensor 3)} {Q : ℝ → U →ₗ[ℝ] ℝ}
@@ -325,6 +340,8 @@ Look at: integral, division.
 
 Rests on: `Part7.Solid`, `Part7.Solid.Balances`, `Part7.Solid.energy`, `Part7.Tensor`, `Part7.Tensor.one`, `Part7.Tensor.trace`, `Part7.Tensor.dev`, `Part8.IsGrowingFlow`, `Part8.GrowingSolid`, `Part8.GrowingSolid.now`, `Part8.GrowingSolid.rest`, `Part8.GrowingSolid.IsRun`.
 
+Conditions: `0 ≤ T`; `∀ (i : ι), Monotone (H i)`; `A.IsRun (fun x => 0) (fun i x => m i) T u σ fun i t => q i t + a i t`; `∀ (i : ι), Part8.IsGrowingFlow (H i) (R i) T (σ i) (X i) (a i)`; `MeasureTheory.IntegrableOn (fun t => ∑ i, A.φ i * inner ℝ (σ i t) (q i t)) (Set.Icc 0 T) MeasureTheory.volume`.
+
 ```lean
 Part8.creepWork_le.{u_1, u_2} {ι : Type u_1} {U : Type u_2} [Fintype ι] [AddCommGroup U]
   [_root_.Module ℝ U] {A : Part8.GrowingSolid ι U (Part7.Tensor 3)} {T : ℝ}
@@ -353,6 +370,8 @@ Applied in `Part8.Example.steady_yield_applies`.
 Look at: integral, division.
 
 Rests on: `Part7.Solid`, `Part7.Solid.Balances`, `Part7.HarmGapLE`, `Part7.Solid.energy`, `Part7.Tensor`, `Part7.Tensor.one`, `Part7.Tensor.trace`, `Part7.Tensor.dev`, `Part8.IsGrowingFlow`, `Part8.GrowingSolid`, `Part8.GrowingSolid.now`, `Part8.GrowingSolid.rest`, `Part8.GrowingSolid.IsRun`.
+
+Conditions: `0 ≤ T`; `0 < k`; `0 ≤ s`; `∀ (i : ι), 0 ≤ w i`; `∀ (i : ι), 0 < δmin i`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, δmin i ≤ δ i t`; `∀ (i : ι), Monotone (H i)`; `A.IsRun (fun x => Q) (fun i x => m i) T u σ fun i t => q i t + a i t`; `∀ (i : ι), Part8.IsGrowingFlow (H i) (R i) T (σ i) (X i) (a i)`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, (σ i t, q i t) ∈ M i`; `∀ (v : U), ∑ i, A.φ i * inner ℝ (σ' i) ((A.Y i) v) = Q v`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, ‖(σ' i).dev‖ ≤ R i t`; `∀ (i : ι), Part7.HarmGapLE (M i) (fun x y => k * (w i * (s * ‖y‖ / δmin i))) (σ' i) ((A.Y i) v) (Φ i)`; `MeasureTheory.IntegrableOn (fun t => ∑ i, A.φ i * (w i * (s * ‖q i t‖ / δ i t))) (Set.Icc 0 T) MeasureTheory.volume`.
 
 ```lean
 Part8.ductilityExhaustion_le_of_steady.{u_1, u_2} {ι : Type u_1} {U : Type u_2} [Fintype ι]
@@ -393,6 +412,8 @@ Look at: real power, division.
 
 Rests on: `Part7.HarmGapLE`.
 
+Conditions: `0 ≤ A`; `0 < P`; `1 ≤ n`; `0 < δ`; `∀ p ∈ M, 0 ≤ p.1 * p.2 ∧ |p.2| ≤ A * |p.1| ^ n`; `(P, A * P ^ n) ∈ M`.
+
 ```lean
 Part8.steady_bar {A P n δ : ℝ} (hA : 0 ≤ A) (hP : 0 < P) (hn : 1 ≤ n) (hδ : 0 < δ)
   {M : Set (ℝ × ℝ)} (hM : ∀ p ∈ M, 0 ≤ p.1 * p.2 ∧ |p.2| ≤ A * |p.1| ^ n)
@@ -413,6 +434,8 @@ Applied in `Part8.Example.hooke_applies`.
 
 Rests on: `Part7.Tensor`, `Part7.Tensor.one`, `Part7.Tensor.trace`, `Part7.Tensor.hooke`.
 
+Conditions: `∀ (t : ℝ), 0 < E t`; `Monotone E`; `-1 < ν`; `(↑d - 1) * ν < 1`.
+
 ```lean
 Part8.hooke_antitone {d : ℕ} {E : ℝ → ℝ} {ν : ℝ} (hE : ∀ (t : ℝ), 0 < E t) (hmono : Monotone E)
   (hν : -1 < ν) (hd : (↑d - 1) * ν < 1) (a : Part7.Tensor d) :
@@ -432,6 +455,8 @@ Applied in `Part8.Example.energy_applies`.
 Look at: integral.
 
 Rests on: `Part7.Solid`, `Part7.Solid.Balances`, `Part7.Solid.energy`, `Part8.GrowingSolid`, `Part8.GrowingSolid.now`, `Part8.GrowingSolid.rest`.
+
+Conditions: `0 ≤ T`; `∀ t ∈ Set.Icc 0 T, (A.now t).Balances (fun i => x i t) (k • P)`; `∀ (i : ι), ∀ t ∈ Set.Icc 0 T, ContinuousWithinAt (A.rest 0 v x t i) (Set.Icc 0 T) t`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt (A.rest 0 v x t i) (d i t) (Set.Ioi t) t`; `∀ t ∈ Set.Ioo 0 T, ∑ i, A.φ i * inner ℝ (x i t) (-d i t) ≤ G t`; `MeasureTheory.IntegrableOn G (Set.Icc 0 T) MeasureTheory.volume`.
 
 ```lean
 Part8.GrowingSolid.energy_growth_le.{u_1, u_2, u_3} {ι : Type u_1} {U : Type u_2} {V : Type u_3}
@@ -459,6 +484,8 @@ Applied in `Part8.Example.energy_applies`.
 
 Rests on: `Part7.Solid`, `Part7.Solid.Balances`, `Part7.Solid.energy`, `Part8.GrowingSolid`, `Part8.GrowingSolid.now`, `Part8.GrowingSolid.rest`, `Part8.GrowingSolid.IsRun`.
 
+Conditions: `0 ≤ T`; `A.IsRun Q m T u σ r`; `A.IsRun Q m T u' σ' r'`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, 0 ≤ inner ℝ (σ' i t - σ i t) (r' i t - r i t)`.
+
 ```lean
 Part8.GrowingSolid.IsRun.energy_le.{u_1, u_2, u_3} {ι : Type u_1} {U : Type u_2} {V : Type u_3}
   [Fintype ι] [AddCommGroup U] [_root_.Module ℝ U] [NormedAddCommGroup V] [InnerProductSpace ℝ V]
@@ -480,6 +507,8 @@ Applied in `Part8.Example.displacement_applies`.
 Look at: integral, division.
 
 Rests on: `Part7.Solid`, `Part7.Solid.Balances`, `Part7.GapLE`, `Part8.GrowingSolid`, `Part8.GrowingSolid.now`, `Part8.GrowingSolid.rest`, `Part8.GrowingSolid.IsRun`.
+
+Conditions: `0 ≤ T`; `0 < k`; `(A.now 0).Balances σ₀ P`; `∀ (i : ι), (A.S i 0) (σ₀ i) = (A.Y i) u₀`; `(A.now T).Balances σ₁ P`; `∀ (i : ι), (A.S i T) (σ₁ i) = (A.Y i) u₁`; `A.IsRun Q m T u σ r`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, (σ i t, r i t) ∈ M i t`; `A.IsRun (fun t => Q t + k • P) m T u' σ' r'`; `∀ (i : ι), A.rest m u' σ' 0 i 0 = A.rest m u σ 0 i 0`; `∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, Part7.GapLE (M i t) (σ' i t) (r' i t) (Φ i t)`; `MeasureTheory.IntegrableOn (fun t => ∑ i, A.φ i * Φ i t) (Set.Icc 0 T) MeasureTheory.volume`.
 
 ```lean
 Part8.GrowingSolid.oneRun_bounds.{u_1, u_2, u_3} {ι : Type u_1} {U : Type u_2} {V : Type u_3}
@@ -511,6 +540,8 @@ Applied in `Part8.Example.lag_applies`.
 
 Look at: integral.
 
+Conditions: `a ≤ b`; `∀ t ∈ Set.Icc a b, G t t = f t`; `∀ t ∈ Set.Icc a b, ContinuousWithinAt (G t) (Set.Icc a b) t`; `∀ t ∈ Set.Icc a b, ∀ z ∈ Set.Icc a b, t ≤ z → f z ≤ G t z`; `∀ t ∈ Set.Icc a b, ∀ z ∈ Set.Icc a b, z ≤ t → G t z ≤ f z`; `∀ t ∈ Set.Ioo a b, HasDerivWithinAt (G t) (d t) (Set.Ioi t) t`; `MeasureTheory.IntegrableOn φ (Set.Icc a b) MeasureTheory.volume`; `∀ t ∈ Set.Ioo a b, d t ≤ φ t`.
+
 ```lean
 Part8.sub_le_integral_of_companion {f φ d : ℝ → ℝ} {G : ℝ → ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
   (heq : ∀ t ∈ Set.Icc a b, G t t = f t)
@@ -539,6 +570,8 @@ Look at: division.
 
 Rests on: `Part8.IsLayered`.
 
+Conditions: `Part8.IsLayered φ P T κB κL ε e σB σL v rB rL`; `σL 0 = P`; `Monotone fB`; `∀ t ∈ Set.Ico 0 T, rB t = fB (σB t)`; `P ≤ s`; `∀ t ∈ Set.Ico 0 T, σL t < P → rL t ≤ fB P`; `∀ t ∈ Set.Ico 0 T, s < σL t → fB ((P - φ * s) / (1 - φ)) ≤ rL t`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part8.IsLayered.stress {φ P T s : ℝ} {κB κL ε e σB σL v rB rL fB : ℝ → ℝ}
   (h : Part8.IsLayered φ P T κB κL ε e σB σL v rB rL) (h₀ : σL 0 = P) (hfB : Monotone fB)
@@ -560,6 +593,8 @@ Applied in `Part8.Example.lag_applies`.
 
 Rests on: `Part8.IsLayered`.
 
+Conditions: `Part8.IsLayered φ P T κB κL ε e σB σL v rB rL`; `σL 0 = P`; `∀ t ∈ Set.Icc 0 T, σL t ∈ Set.Icc P s`; `Antitone κL`; `ContinuousOn C (Set.Icc 0 T)`; `∀ t ∈ Set.Ico 0 T, HasDerivWithinAt C (rL t) (Set.Ici t) t`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part8.IsLayered.lag {φ P T s : ℝ} {κB κL ε e σB σL v rB rL C : ℝ → ℝ}
   (h : Part8.IsLayered φ P T κB κL ε e σB σL v rB rL) (h₀ : σL 0 = P)
@@ -579,6 +614,8 @@ never more than that, nor is the strain that the section gains.
 Applied in `Part8.Example.creep_le_plain_applies`.
 
 Rests on: `Part8.IsLayered`.
+
+Conditions: `Part8.IsLayered φ P T κB κL ε e σB σL v rB rL`; `σL 0 = P`; `Monotone fB`; `∀ t ∈ Set.Ico 0 T, rB t = fB (σB t)`; `∀ t ∈ Set.Icc 0 T, σL t ∈ Set.Icc P s`; `Antitone κB`; `Antitone κL`; `ContinuousOn C (Set.Icc 0 T)`; `∀ t ∈ Set.Ico 0 T, HasDerivWithinAt C (rL t) (Set.Ici t) t`; `t ∈ Set.Icc 0 T`.
 
 ```lean
 Part8.IsLayered.creep_le_plain {φ P T s : ℝ} {κB κL ε e σB σL v rB rL fB C : ℝ → ℝ}
@@ -605,6 +642,8 @@ Look at: division.
 
 Rests on: `Part8.IsLayered`.
 
+Conditions: `Part8.IsLayered φ P T κB κL ε e σB σL v rB rL`; `σL 0 = P`; `0 ≤ T`; `Monotone fB`; `∀ t ∈ Set.Ico 0 T, rB t = fB (σB t)`; `∀ t ∈ Set.Icc 0 T, σL t ∈ Set.Icc P s`; `Antitone κB`; `Antitone κL`; `ContinuousOn C (Set.Icc 0 T)`; `∀ t ∈ Set.Ico 0 T, HasDerivWithinAt C (rL t) (Set.Ici t) t`; `∀ t ∈ Set.Ico 0 T, q t ≤ rL t`; `0 < δ`; `ContinuousOn D (Set.Icc 0 T)`; `∀ t ∈ Set.Ico 0 T, ∃ y ≤ q t / δ, HasDerivWithinAt D y (Set.Ici t) t`.
+
 ```lean
 Part8.IsLayered.damage {φ P T s : ℝ} {κB κL ε e σB σL v rB rL fB C q D : ℝ → ℝ} {δ : ℝ}
   (h : Part8.IsLayered φ P T κB κL ε e σB σL v rB rL) (h₀ : σL 0 = P) (hT : 0 ≤ T)
@@ -627,6 +666,8 @@ the fastest metal under the mean stress `P`.
 Applied in `Part8.Example.fastest_applies`.
 
 Rests on: `Part8.IsLayered`.
+
+Conditions: `Part8.IsLayered φ P T κB κL ε e σB σL v rB rL`; `σL 0 = P`; `Monotone F`; `∀ t ∈ Set.Ico 0 T, rB t ≤ F (σB t)`; `∀ t ∈ Set.Ico 0 T, rL t ≤ F (σL t)`; `Antitone κB`; `Antitone κL`; `ContinuousOn C (Set.Icc 0 T)`; `∀ t ∈ Set.Ico 0 T, HasDerivWithinAt C (rL t) (Set.Ici t) t`; `t ∈ Set.Icc 0 T`.
 
 ```lean
 Part8.IsLayered.creep_le_fastest {φ P T : ℝ} {κB κL ε e σB σL v rB rL F C : ℝ → ℝ}
@@ -651,6 +692,8 @@ Applied in `Part8.Example.excess_applies`.
 Look at: division.
 
 Rests on: `Part8.IsLayered`.
+
+Conditions: `Part8.IsLayered φ P T (fun x => kB) (fun x => kL) ε e σB σL v rB rL`; `Part8.IsLayered φ P T (fun x => kB) (fun x => kL) ε' e' σB' σL' v' rB' rL'`; `Monotone fB`; `∀ t ∈ Set.Ico 0 T, rB t = fB (σB t)`; `∀ t ∈ Set.Ico 0 T, rB' t = fB (σB' t)`; `∀ t ∈ Set.Ico 0 T, Monotone (fL t)`; `∀ t ∈ Set.Ico 0 T, rL t = fL t (σL t)`; `∀ t ∈ Set.Ico 0 T, rL' t = fL t (σL' t)`; `σL 0 ≤ σL' 0`; `ContinuousOn C (Set.Icc 0 T)`; `ContinuousOn C' (Set.Icc 0 T)`; `∀ t ∈ Set.Ico 0 T, HasDerivWithinAt C (rL t) (Set.Ici t) t`; `∀ t ∈ Set.Ico 0 T, HasDerivWithinAt C' (rL' t) (Set.Ici t) t`; `t ∈ Set.Icc 0 T`.
 
 ```lean
 Part8.IsLayered.excess {φ P T : ℝ} {ε e σB σL v rB rL fB : ℝ → ℝ} {kB kL : ℝ}
@@ -684,6 +727,8 @@ Applied in `Part8.Example.whole_life_applies`.
 Look at: division.
 
 Rests on: `Part8.IsLayered`.
+
+Conditions: `Part8.IsLayered φ P T (fun x => kB) κL ε e σB σL v rB rL`; `Part8.IsLayered φ P T (fun x => kB) (fun x => kL) ε' e' σB' σL' v' rB' rL'`; `σL 0 = P`; `P ≤ σL' 0`; `∀ t ∈ Set.Icc 0 T, σL t ∈ Set.Icc P s`; `Antitone κL`; `∀ (t : ℝ), kL ≤ κL t`; `Monotone fB`; `∀ t ∈ Set.Ico 0 T, rB t = fB (σB t)`; `∀ t ∈ Set.Ico 0 T, rB' t = fB (σB' t)`; `∀ t ∈ Set.Ico 0 T, Monotone (fL t)`; `∀ t ∈ Set.Ico 0 T, fL t (σL t) ≤ rL t`; `∀ t ∈ Set.Ico 0 T, rL' t = fL t (σL' t)`; `∀ t ∈ Set.Ico 0 T, ∀ x ≤ s, fL t x ≤ fB ((P - φ * x) / (1 - φ))`; `ContinuousOn C (Set.Icc 0 T)`; `ContinuousOn C' (Set.Icc 0 T)`; `∀ t ∈ Set.Ico 0 T, HasDerivWithinAt C (rL t) (Set.Ici t) t`; `∀ t ∈ Set.Ico 0 T, HasDerivWithinAt C' (rL' t) (Set.Ici t) t`; `t ∈ Set.Icc 0 T`.
 
 ```lean
 Part8.IsLayered.whole_life {φ P T s : ℝ} {κL ε e σB σL v rB rL fB : ℝ → ℝ} {kB kL : ℝ}
@@ -720,6 +765,8 @@ Look at: division.
 
 Rests on: `Part8.IsLayered`.
 
+Conditions: `Part8.IsLayered φ P T (fun x => kB) κL ε e σB σL v rB rL`; `Part8.IsLayered φ P T (fun x => kB) (fun x => kL) ε' e' σB' σL' v' rB' rL'`; `σL 0 = P`; `P ≤ σL' 0`; `∀ t ∈ Set.Icc 0 T, σL t ∈ Set.Icc P s`; `Antitone κL`; `∀ (t : ℝ), kL ≤ κL t`; `Monotone fB`; `∀ t ∈ Set.Ico 0 T, rB t = fB (σB t)`; `∀ t ∈ Set.Ico 0 T, rB' t = fB (σB' t) + a t`; `∀ t ∈ Set.Ico 0 T, 0 ≤ a t`; `∀ t ∈ Set.Ico 0 T, Monotone (fL t)`; `∀ t ∈ Set.Ico 0 T, fL t (σL t) ≤ rL t`; `∀ t ∈ Set.Ico 0 T, rL' t = fL t (σL' t)`; `∀ t ∈ Set.Ico 0 T, ∀ x ≤ s, fL t x ≤ fB ((P - φ * x) / (1 - φ))`; `ContinuousOn C (Set.Icc 0 T)`; `ContinuousOn C' (Set.Icc 0 T)`; `∀ t ∈ Set.Ico 0 T, HasDerivWithinAt C (rL t) (Set.Ici t) t`; `∀ t ∈ Set.Ico 0 T, HasDerivWithinAt C' (rL' t) (Set.Ici t) t`; `ContinuousOn p (Set.Icc 0 T)`; `∀ t ∈ Set.Ico 0 T, HasDerivWithinAt p (a t) (Set.Ici t) t`; `StrictMono Y`; `∀ t ∈ Set.Ico 0 T, a t = 0 ∨ Y (p t) ≤ σB' t`; `Y q = P`; `p 0 ≤ q`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part8.IsLayered.whole_life_of_yield {φ P T s : ℝ} {κL ε e σB σL v rB rL fB : ℝ → ℝ} {kB kL q : ℝ}
   {ε' e' σB' σL' v' rB' rL' C C' a p Y : ℝ → ℝ} {fL : ℝ → ℝ → ℝ}
@@ -755,6 +802,8 @@ Applied in `Part8.Example.finished_creep_applies`.
 
 Rests on: `Part8.IsLayered`.
 
+Conditions: `Part8.IsLayered φ P T (fun x => kB) (fun x => kL) ε e σB σL v rB rL`; `σL 0 ∈ Set.Icc P s`; `Monotone fB`; `∀ t ∈ Set.Ico 0 T, rB t = fB (σB t)`; `∀ t ∈ Set.Ico 0 T, σL t ≤ s → rL t ≤ rB t`; `ContinuousOn C (Set.Icc 0 T)`; `∀ t ∈ Set.Ico 0 T, HasDerivWithinAt C (rL t) (Set.Ici t) t`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part8.IsLayered.finished_creep_le_plain {φ P T s : ℝ} {ε e σB σL v rB rL fB : ℝ → ℝ} {kB kL : ℝ}
   {C : ℝ → ℝ} (h : Part8.IsLayered φ P T (fun x => kB) (fun x => kL) ε e σB σL v rB rL)
@@ -778,6 +827,8 @@ exceeds the strain that the section gains, nor the creep strain of the same sect
 layer.
 
 Applied in `Part8.Example.slowest_fibre_applies`.
+
+Conditions: `∀ (j : ι), 0 < φ j`; `∑ j, φ j = 1`; `0 < κ`; `0 ≤ P`; `∀ t ∈ Set.Icc 0 T, ∑ j, φ j * σ j t = P`; `∀ (j : ι), ∀ t ∈ Set.Icc 0 T, κ * σ j t + c j t = ε t`; `∀ (j : ι), c j 0 = 0`; `∀ (j : ι), ContinuousOn (c j) (Set.Icc 0 T)`; `∀ (j : ι), ∀ t ∈ Set.Ico 0 T, HasDerivWithinAt (c j) (f j t (σ j t)) (Set.Ici t) t`; `∀ (j : ι), ∀ t ∈ Set.Ico 0 T, ∀ (x : ℝ), 0 ≤ x → 0 ≤ f j t x`; `∀ (j : ι), ∀ t ∈ Set.Ico 0 T, ∀ x ≤ 0, f j t x ≤ 0`; `∀ t ∈ Set.Ico 0 T, Monotone (f i t)`; `Monotone f₀`; `∀ t ∈ Set.Ico 0 T, f k t = f₀`; `∀ (j : ι), ∀ t ∈ Set.Ico 0 T, ∀ (x : ℝ), 0 ≤ x → f i t x ≤ f j t x`; `∀ (j : ι), ∀ t ∈ Set.Ico 0 T, ∀ (x : ℝ), 0 ≤ x → f j t x ≤ f₀ x`; `t ∈ Set.Icc 0 T`.
 
 ```lean
 Part8.slowest_fibre.{u_1} {ι : Type u_1} [Fintype ι] {φ : ι → ℝ} {κ P T : ℝ} {ε : ℝ → ℝ}
@@ -806,6 +857,8 @@ the modulus grow to `E'`, and let the bar go. The work put in is negative: the b
 energy `(E' - E) x² / 2`, which no load has supplied.
 
 Look at: integral, division.
+
+Conditions: `E < E'`; `x ≠ 0`.
 
 ```lean
 Part8.total_form_gains {E E' x : ℝ} (hE : E < E') (hx : x ≠ 0) :

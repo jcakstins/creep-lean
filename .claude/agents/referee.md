@@ -19,11 +19,14 @@ For each key, in this order:
    others, over the whole range that the words allow, with a fixed seed, and check the printed
    conclusion. Write the formulas out yourself, from the text. Call the paper's solver only to solve
    an equation that has no closed form. Say in one line of its docstring what it draws.
-   Run it: `uv run pytest tests/test_statements.py -k KEY` in `numerics/`.
+   Run it: `uv run pytest tests/test_statements.py -k test_<key>` in `numerics/`, with the underscores.
+   pytest prints how many tests it selected; "0 selected" is not a pass.
 2. `python3 tools/reviews.py N --sheet KEY`. Answer the six questions, condition by condition.
    Follow the printed proof as an argument of its own.
-3. Read the paragraphs around the statement, its figure captions, the abstract and the README where
-   they repeat it. Do they claim more?
+3. Go through the repeats, as question 5 of the standard says. Start with the claims in `claims.md`
+   that rest on the result: do the words quoted for each condition state it, and is the conclusion
+   that of Lean? Then `printed.md`, which has the whole paper as printed: search it for the terms and
+   the number of the result.
 
 A fault that you hide is worse than a false alarm: another agent judges each one. Never weaken a test
 until it passes. If your test fails, that is a finding.

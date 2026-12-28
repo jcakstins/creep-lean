@@ -91,12 +91,12 @@ def _setting(n: Numbered) -> list:
         ),
         n.brief(
             "ordering",
-            f"""Of two dwells of the same length, the one with the smaller follow-up factor
-            at every instant, the lower start stress and the creep law with the higher rate has
-            the lower stress throughout: if $Z_1 <= Z_2$, $sigma_(0 1) <= sigma_(0 2)$, $f_1$ is
-            non-decreasing with a zero at or below $sigma_(0 1)$, and $f_2 <= f_1$ along
-            the second history, then $sigma_1 <= sigma_2$. This is
-            {n.name("comparison")} applied to the two histories.""",
+            f"""Of two dwells of the same length and with one modulus, the one with the smaller
+            follow-up factor at every instant, the lower start stress and the creep law with the
+            higher rate has the lower stress throughout: if $Z_1 <= Z_2$, $sigma_(0 1) <= sigma_(0
+            2)$, $f_1$ is non-decreasing with a zero at or below $sigma_(0 1)$, and $f_2 <= f_1$
+            along the second history, then $sigma_1 <= sigma_2$. This is {n.name("comparison")}
+            applied to the two histories.""",
         ),
         n.brief(
             "follow-up",
@@ -756,17 +756,17 @@ def _derivations(n: Numbered, creep_law: list[dict]) -> list:
         ),
         text(
             "*Diffusion-controlled regime of Hales as a pair $(n_1, m_1)$ (@sec:law).* A rupture",
-            "time $t_r = B \\/ sigma$ is a damage rate $1 \\/ t_r = sigma \\/ B$. Compared with",
+            "time $t_r = R \\/ sigma$ is a damage rate $1 \\/ t_r = sigma \\/ R$. Compared with",
             "$D = (A^(1 - n_1) \\/ C) sigma^p$ this is $n_1 = 1$ and $p = m_1 = 1$. As a",
             "ductility the same regime is $epsilon_f = dot(epsilon) t_r$ with $sigma =",
-            "(dot(epsilon)\\/A)^(1\\/n)$, so $epsilon_f = B A^(1\\/n) dot(epsilon)^((n-1)\\/n)$:",
+            "(dot(epsilon)\\/A)^(1\\/n)$, so $epsilon_f = R A^(1\\/n) dot(epsilon)^((n-1)\\/n)$:",
             "$n_1 = (n - 1)\\/n$ and $m_1 = 0$. Both give $q = 1 + m_1 - n n_1 = 2 - n$.",
         ),
         text(
             "*@eq:sens with shelves and with the full creep model (Appendix B).* Multiplying a",
             "creep law by a factor $k$ only rescales time, also with strain hardening and a",
-            "primary load: the history at factor $k$ and time $t$ is the history at factor 1 and",
-            "time $k t$. With $u = k t$ and $r(u)$ the creep rate at factor 1, $d_c =",
+            "primary load: a history at factor 1, read at time $k t$, is a history at factor $k$",
+            "and time $t$. With $u = k t$ and $r(u)$ the creep rate at factor 1, $d_c =",
             "integral_0^(k T) r(u) \\/ epsilon_f (k r(u), sigma(u)) dif u$. Differentiating with",
             "respect to $k$, the upper limit gives $T D(sigma_T)$, and the integrand gives minus",
             "the integral of the damage rate times $partial ln epsilon_f \\/ partial ln",

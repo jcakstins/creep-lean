@@ -16,9 +16,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import claims
 import gate
 import kernels
 import links
+import readings
 import reviews
 import statements
 import wording
@@ -282,6 +284,266 @@ class Links(PaperCase):
         self.assertIn("nothing but Lean confirms it", self.problems())
 
 
+CLAIMS = """
+[conditions."no primary load"]
+words = ["without a primary load"]
+unless = ["with or without a primary load"]
+lean = ["Part1.nortonRelax"]
+
+[conditions."Norton creep"]
+words = ["Norton creep"]
+lean = ["1 < n", "Part1.nortonRelax"]
+
+[model]
+"0 < E" = "the modulus is positive"
+
+[[claim]]
+key = "bound"
+rests = ["F13"]
+advice = true
+text = "For Norton creep without a primary load, the damage is bounded by {kappa} if $n_1 <= 1$."
+numbers.kappa = "curve.peak:2"
+"""
+LEAN_BOUND = """# A paper
+
+### F13: `bound` (proved)
+
+**F13.** The bound.
+
+Rests on: `Part1.nortonRelax`, `Part1.damage`.
+
+Conditions: `0 < E`; `1 < n`.
+
+```lean
+Part1.bound {E n : ℝ} (hE : 0 < E) (hn : 1 < n) : Part1.nortonRelax E n ≤ 1
+```
+"""
+PRINTED = """# A paper
+
+A subtitle
+
+**Abstract.** Stress relaxes. For Norton creep without a primary load, the damage is bounded by 0.49
+if $n_1 <= 1$ (Theorem 2(i)).
+
+**Keywords:** creep.
+
+## Introduction {#sec:intro}
+
+### Previous work
+
+The estimate is conservative.
+
+## Derivations
+
+An upper bound follows at every instant.
+"""
+README = """# A paper
+
+<!-- claim: bound -->
+<!-- end of claim -->
+"""
+
+
+class ClaimsCase(PaperCase):
+    """A paper whose one claim has every condition that Lean has."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.write("statements.md", LEAN_BOUND)
+        self.write("paper/results.json", '{"curve": {"peak": 0.4870209}}')
+        self.write("claims.toml", CLAIMS)
+        self.write("printed.md", PRINTED)
+        self.write("README.md", README)
+        claims.Claims(self.paper).write()
+
+    def problems(self) -> str:
+        return "\n".join(claims.Claims(self.paper).problems())
+
+
+class ClaimsOfAPaper(ClaimsCase):
+    """In all eight papers, sentences that repeated a result left out conditions that Lean has."""
+
+    def test_a_claim_with_every_condition_passes(self):
+        self.assertEqual(self.problems(), "")
+        readme = (self.paper.folder / "README.md").read_text(encoding="utf-8")
+        self.assertIn("bounded by 0.49 if $n_1 \\le 1$.", " ".join(readme.split()))
+
+    def test_a_claim_that_leaves_out_a_condition(self):
+        """Part I said that its bound holds "for Norton creep". With a primary load it is exceeded:
+        the load is absent from the equation that `nortonRelax` solves."""
+        self.replace("claims.toml", " without a primary load, the", ", the")
+        self.assertIn("it does not say 'no primary load', which Lean has", self.problems())
+
+    def test_words_that_only_contain_the_condition(self):
+        self.replace("claims.toml", "creep without a", "creep with or without a")
+        self.assertIn("it does not say 'no primary load'", self.problems())
+
+    def test_a_condition_left_out_with_a_reason(self):
+        self.replace("claims.toml", " without a primary load, the", ", the")
+        why = '\nwithout."no primary load" = "F14 is the same with one"\n'
+        self.write(
+            "claims.toml", (self.paper.folder / "claims.toml").read_text(encoding="utf-8") + why
+        )
+        self.assertNotIn("it does not say", self.problems())
+
+    def test_a_condition_that_nothing_puts_into_words(self):
+        """A new hypothesis in Lean has to reach the paper."""
+        self.replace("statements.md", "`1 < n`.", "`1 < n`; `m = 0`.")
+        self.assertIn("nothing says what `m = 0` is in words (claims bound)", self.problems())
+
+    def test_a_statement_that_is_not_there_or_not_proved(self):
+        self.replace("statements.md", "(proved)", "(not proved)")
+        self.assertIn("F13 is not proved", self.problems())
+        self.replace("claims.toml", '"F13"', '"F99"')
+        self.assertIn("there is no Lean statement F99", self.problems())
+
+    def test_a_claim_without_lean_names_its_source_and_conditions(self):
+        self.replace("claims.toml", 'rests = ["F13"]', 'source = "the study"')
+        self.assertIn("rests on no Lean statement", self.problems())
+        self.replace("claims.toml", '"the study"', '"the study"\nalso = ["Norton creep"]')
+        self.assertNotIn("rests on no Lean statement", self.problems())
+        self.replace("claims.toml", "For Norton creep without", "Without")
+        self.assertIn("it does not say 'Norton creep'", self.problems())
+
+    def test_a_result_in_other_words_in_a_summary(self):
+        for said in (
+            "The highest creep rate is conservative.",
+            "The damage is bounded.",
+            "It holds for any creep law.",
+            "The damage does not exceed 0.49.",
+        ):
+            with self.subTest(said=said):
+                self.write("printed.md", PRINTED.replace("Stress relaxes.", said))
+                self.assertIn("outside a claim", self.problems())
+        self.write("printed.md", PRINTED.replace("Stress relaxes.", "It is bounded [@a1977]."))
+        self.assertEqual(self.problems(), "")
+
+    def test_a_claim_that_was_reworded_in_one_place(self):
+        self.replace("README.md", "bounded by 0.49", "limited to 0.49")
+        self.assertIn("the claims in the README are old", self.problems())
+        self.replace("printed.md", "is bounded by 0.49", "is limited to 0.49")
+        claims.Claims(self.paper).write()
+        self.write("README.md", "# A paper\n")
+        self.assertIn("stands nowhere in the paper", self.problems())
+
+    def test_a_number_that_changed(self):
+        self.write("paper/results.json", '{"curve": {"peak": 0.52}}')
+        self.assertIn("claims.md is old", self.problems())
+
+
+class ReadingsOfAPaper(ClaimsCase):
+    """A reading that finds nothing counts only if the reader finds what is known to be there."""
+
+    WORDS = (
+        *("alpha", "beta", "gamma", "delta", "epsilon"),
+        *("zeta", "eta", "theta", "iota", "kappa"),
+    )
+
+    def setUp(self) -> None:
+        super().setUp()
+        body = "\n\n".join(f"The rate {word} rises\nin tension only." for word in self.WORDS)
+        self.write("printed.md", PRINTED + "\n## Rates\n\n" + body + "\n")
+        self.write("faults.toml", "\n".join(self.fault(word) for word in self.WORDS))
+        self.sheet = self.paper.folder / "sheet"
+        self.planted = readings.Readings(self.paper).sheet(self.sheet, seed=1, most=10)
+
+    def fault(self, word: str, verdict: str = "repaired") -> str:
+        return (
+            f'[[fault]]\nfound = "one"\nwhy = "x"\nverdict = "{verdict}"\n'
+            f'was = "The rate {word} rises."\nnow = "The rate {word} rises in tension only."\n'
+        )
+
+    def report(self, found: int, more: str = "", reader: str = "A") -> Path:
+        path = self.paper.folder / f"sheet.{reader}.toml"
+        quotes = "".join(
+            f'[[finding]]\nquote = "rate {word} rises."\nseverity = "minor"\nwhy = "x"\n'
+            for word in self.WORDS[:found]
+        )
+        head = f'reader = "{reader}"\neverything_read = true\n'
+        path.write_text(head + quotes + more, encoding="utf-8")
+        return path
+
+    def open(self) -> str:
+        return "\n".join(readings.Readings(self.paper).problems())
+
+    def test_the_sheet_has_the_faults_and_the_paper_does_not(self):
+        self.assertEqual(self.planted, 10)
+        sheet = (self.sheet / "printed.md").read_text(encoding="utf-8")
+        self.assertIn("The rate alpha rises.", sheet)
+        self.assertNotIn("in tension only", sheet)
+        self.assertNotIn("a repaired fault is back", self.open())
+
+    def test_two_good_readings_and_an_approval_finish_a_paper(self):
+        for reader in "AB":
+            readings.record(self.paper, self.report(9, reader=reader))
+        self.assertEqual(self.open().count("\n"), 0)
+        self.assertIn("has not approved the advice", self.open())
+        readings.approve(self.paper, "The author")
+        self.assertEqual(self.open(), "")
+
+    def test_a_reader_who_misses_too_much(self):
+        readings.record(self.paper, self.report(9, reader="A"))
+        readings.record(self.paper, self.report(7, reader="B"))
+        self.assertIn("found 7 of 10 planted faults", self.open())
+        self.assertNotIn("found 9 of 10", self.open())
+
+    def test_one_report_twice_is_one_reading(self):
+        readings.record(self.paper, self.report(9))
+        self.assertIn("two readings in a row, and has 1", self.open())
+        with self.assertRaisesRegex(SystemExit, "has been kept already"):
+            readings.record(self.paper, self.report(9))
+
+    def test_a_new_fault_stays_open_until_it_is_settled(self):
+        new = "[[finding]]\nquote = 'The estimate is conservative.'\nwhy = 'x'\n"
+        path = self.report(9, new + "severity = 'substantial'\n")
+        readings.record(self.paper, path)
+        self.assertIn("a fault is open: The estimate is conservative.", self.open())
+        self.assertIn("found 1 substantial faults", self.open())
+        self.replace("faults.toml", 'verdict = "open"', 'verdict = "rejected"')
+        self.assertIn("rejected without a reason", self.open())
+        self.assertNotIn("substantial faults", self.open())
+
+    def test_a_report_that_cannot_be_used(self):
+        for change, said in (
+            (lambda t: t.replace("rate alpha rises.", "rate alpha falls."), "does not have these"),
+            (lambda t: t.replace("everything_read = true", "everything_read = false"), "not say"),
+        ):
+            with self.subTest(said=said):
+                path = self.report(9)
+                path.write_text(change(path.read_text(encoding="utf-8")), encoding="utf-8")
+                with self.assertRaisesRegex(SystemExit, said):
+                    readings.record(self.paper, path)
+
+    def test_a_repaired_fault_that_comes_back(self):
+        self.replace("printed.md", "The rate beta rises\nin tension only.", "The rate beta rises.")
+        self.assertIn("a repaired fault is back in printed.md: The rate beta", self.open())
+
+    def test_a_passage_that_changed_after_the_reading(self):
+        readings.record(self.paper, self.report(9))
+        self.replace("printed.md", "An upper bound", "A lower bound")
+        self.assertIn("1 passages were not read as they stand: Derivations", self.open())
+        again = self.paper.folder / "again.toml"
+        now = readings.Readings(self.paper).passages()["Derivations"]
+        again.write_text(f'[passages]\nDerivations = "{now}"\n', encoding="utf-8")
+        readings.recheck(self.paper, again)
+        self.assertNotIn("not read as they stand", self.open())
+
+    def test_advice_that_changed_after_the_approval(self):
+        readings.approve(self.paper, "The author")
+        self.assertNotIn("has not approved", self.open())
+        self.replace("claims.toml", "the damage is", "the creep damage is")
+        self.assertIn("has not approved the advice", self.open())
+
+    def test_what_two_readers_leave(self):
+        """Ten faults each, five of them the same: about 20 in all, so 5 more than the 15 found."""
+        first, second = (readings.Report(self.report(0, reader=reader)) for reader in "AB")
+        for reader, found in ((first, range(10)), (second, range(5, 15))):
+            reader.findings = [{} for _ in found]
+            reader.places = [[("printed.md", 10 * i, 10 * i + 5)] for i in found]
+            reader.planted = []
+        self.assertAlmostEqual(readings.left_unfound(first, second), 11 * 11 / 6 - 1 - 15)
+
+
 class Forbidden(unittest.TestCase):
     def found(self, text: str) -> list[str]:
         return list(gate.forbidden(Path("File.lean"), text))
@@ -421,20 +683,30 @@ class Wording(unittest.TestCase):
 class Hooks(unittest.TestCase):
     """The hooks as Claude Code calls them: a line of JSON, and exit code 2 for a refusal."""
 
-    def answer(self, hook: str, **event) -> int:
+    def answer(self, hook: str, **event) -> int | str:
         command = [sys.executable, ROOT / "tools" / "gate.py", "--hook", hook]
         done = subprocess.run(command, input=json.dumps(event), text=True, capture_output=True)
         self.assertIn(done.returncode, (0, 2), done.stderr)
         self.assertEqual(done.returncode == 2, bool(done.stderr))
-        return done.returncode
+        if not done.stdout:
+            return done.returncode
+        return json.loads(done.stdout)["hookSpecificOutput"]["permissionDecision"]
 
-    def edit(self, event: str, path: Path) -> int:
+    def edit(self, event: str, path: Path) -> int | str:
         return self.answer("edit", hook_event_name=event, tool_input={"file_path": str(path)})
 
     def test_a_generated_file_is_not_written_by_hand(self):
         folder = ROOT / "papers" / "part-1-elastic-follow-up"
-        self.assertEqual(self.edit("PreToolUse", folder / "statements.md"), 2)
+        for name in gate.GENERATED:
+            self.assertEqual(self.edit("PreToolUse", folder / name), 2)
         self.assertEqual(self.edit("PreToolUse", folder / "README.md"), 0)
+
+    def test_the_checks_are_changed_with_a_persons_yes(self):
+        for name in ("series/tools/gate.py", ".github/workflows/ci.yml", ".claude/settings.json"):
+            with self.subTest(name=name):
+                self.assertEqual(self.edit("PreToolUse", ROOT.parent / name), "ask")
+        approval = {"command": "python3 tools/readings.py 1 --approve 'A name'"}
+        self.assertEqual(self.answer("command", tool_input=approval), "ask")
 
     def test_an_edited_file_is_read(self):
         lean = ROOT / "papers" / "part-1-elastic-follow-up" / "lean" / "Part1"
@@ -451,6 +723,9 @@ class Hooks(unittest.TestCase):
             ("git commit -nm x", 2),
             ("cd series && git commit -a -n -m x", 2),
             ("git -c core.hooksPath=/dev/null commit -m x", 2),
+            ("git config core.hooksPath series/tools/hooks", 0),
+            ("git config core.hooksPath series/tools/hooks-off", 2),
+            ("git config core.hooksPath series/tools/hooks && git commit --no-verify", 2),
             ("git commit -m 'fix(part-1): say why'", 0),
             ('git commit -m "head -n is not an option here"', 0),
             ("git log -n 3", 0),
@@ -462,6 +737,16 @@ class Hooks(unittest.TestCase):
 
     def test_an_agent_is_stopped_once_only(self):
         self.assertEqual(self.answer("stop", stop_hook_active=True), 0)
+
+
+class Gate(unittest.TestCase):
+    def test_what_is_open_in_a_paper_in_progress_is_shown(self):
+        said = "part-1: 18 results; 3 problems\n  one\npart-2: 2 results; 0 problems\n"
+        self.assertEqual(gate.OPEN.findall(said), ["part-1: 18 results; 3 problems"])
+
+    def test_a_cut_says_that_it_is_one(self):
+        self.assertEqual(gate._end("short"), "short")
+        self.assertTrue(gate._end("x" * (gate.LONGEST + 7)).startswith("[7 characters left out]"))
 
 
 class Kernels(PaperCase):
@@ -510,6 +795,9 @@ include hidden in
 theorem odd : (1 / 2 : ℕ) = 0 := by simp
 /-- **X7.** It is sound, and an example applies it. -/
 theorem sound (f : ℝ → ℝ) (h : ∀ x, 0 ≤ f x) : 0 ≤ f 0 := h 0
+/-- **X8.** A condition stands inside a part of the conclusion. -/
+theorem inside (a : ℝ) (h : 0 < a) : 0 < a ∧ ∀ b c : ℝ, 0 < b → b < c → 0 < c :=
+  ⟨h, fun _ _ hb hc => hb.trans hc⟩
 theorem Example.planted : (0 : ℝ) ≤ 0 ^ 2 := sound (fun x => x ^ 2) fun x => sq_nonneg x
 end Part1
 """
@@ -526,6 +814,8 @@ end Part1
         self.assertIn("(hidden : n < 0)", planted["X6"].statement)
         self.assertIn("whole-number division", planted["X6"].traps)
         self.assertEqual(record.examples["Part1.sound"], "Part1.Example.planted")
+        self.assertEqual(list(planted["X6"].needs), ["n < 0"])
+        self.assertEqual(list(planted["X8"].needs), ["0 < a", "0 < b", "b < c"])
 
     def test_a_false_declaration_that_lean_was_told_not_to_check(self):
         """`planted` claims `False` and gives `True.intro` as its proof."""

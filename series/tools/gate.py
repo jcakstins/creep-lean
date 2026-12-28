@@ -4,14 +4,17 @@
     python3 tools/gate.py --full   # everything that CI runs, about half an hour: before a merge
 
 The quick gate looks for what a proof may not contain, checks the format of the Python code, the
-rules of the series, the links between the text and its sources, and the reviews. The full one also
-has Lean check every proof, two more kernels check them again, and runs every derivation, test and
-study. `docs/verification.md` says what each check is for, and what none of them can find.
+rules of the series, the links between the text and its sources, the claims, the reviews and the
+readings. A paper in progress may have open problems. The gate then passes and counts them. The
+full one also has Lean check every proof, two more kernels check them again, and runs every
+derivation, test and study. `docs/verification.md` says what each check is for, and what none of
+them can find.
 
 The git hook in `tools/hooks` runs the quick gate at every commit. The hooks in `.claude` call this
 script as well: `--hook session` turns the git hook on, `--hook edit` looks at a file that is about
 to be written or has just been written, `--hook command` at a command, and `--hook stop` at the
-work that is left when an agent stops.
+work that is left when an agent stops. A change to the checks themselves, and the approval of
+advice, are put to the person at the keyboard.
 
 Standard library only, so it runs with any Python from 3.11.
 """
@@ -28,7 +31,16 @@ from papers import ROOT
 
 RUFF = ("uvx", "--quiet", "ruff@0.17.8")
 HOOKS = "series/tools/hooks"
-GENERATED = {"statements.md": "statements.py", "links.md": "links.py"}
+GENERATED = {
+    "statements.md": "tools/statements.py --write",
+    "links.md": "tools/links.py --write",
+    "claims.md": "tools/claims.py --write",
+    "printed.md": "tools/papers.py text",
+    "readings.toml": "tools/readings.py",
+}
+CHECKS = ("series/tools", ".github", ".claude")  # a change here needs a person's yes
+OPEN = re.compile(r"^\S.*\b[1-9]\d* (?:problems|things open)\b.*$", re.M)
+LONGEST = 6000  # characters of what a failing command said
 
 # Words that let a file compile without a proof, or that change how a statement is read or shown.
 FORBIDDEN = {
@@ -76,13 +88,16 @@ QUICK = (
     (sys.executable, "tools/papers.py", "check"),
     (sys.executable, "tools/wording.py"),
     (sys.executable, "tools/links.py"),
+    (sys.executable, "tools/claims.py"),
     (sys.executable, "tools/reviews.py"),
+    (sys.executable, "tools/readings.py"),
 )
 FULL = (
     (sys.executable, "-m", "unittest", "discover", "tools/tests"),
     ("lake", "build"),
     (sys.executable, "tools/statements.py", "--all-proved", "--all-applied", "--current"),
     (sys.executable, "tools/kernels.py"),
+    (sys.executable, "tools/papers.py", "text", "--check"),
     (sys.executable, "tools/papers.py", "verify"),
 )
 
@@ -122,7 +137,8 @@ def lean_problems() -> list[str]:
 
 
 def run(commands: tuple[tuple[str, ...], ...]) -> list[str]:
-    """Run the commands one after the other, and return what the failing ones said."""
+    """Run the commands one after the other, and return what the failing ones said. What is open in
+    a paper in progress is printed."""
     failed = []
     for command in commands:
         done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
@@ -130,8 +146,16 @@ def run(commands: tuple[tuple[str, ...], ...]) -> list[str]:
         name = " ".join(command).replace(sys.executable, "python3")
         print(f"{'ok    ' if done.returncode == 0 else 'FAILED'} {name}", flush=True)
         if done.returncode != 0:
-            failed.append(f"{name}\n{said[-6000:]}")
+            failed.append(f"{name}\n{_end(said)}")
+        else:
+            print("".join(f"         open: {line}\n" for line in OPEN.findall(said)), end="")
     return failed
+
+
+def _end(said: str) -> str:
+    """The end of a long output, with a word on what is left out."""
+    left_out = len(said) - LONGEST
+    return f"[{left_out} characters left out] ...{said[-LONGEST:]}" if left_out > 0 else said
 
 
 def gate(full: bool) -> list[str]:
@@ -139,6 +163,10 @@ def gate(full: bool) -> list[str]:
 
 
 # ------------------------------------------------------------------------- the hooks of an agent
+
+
+class Ask(str):
+    """Something for a person to decide, and not a refusal."""
 
 
 def _session(_: dict) -> str:
@@ -150,12 +178,15 @@ def _session(_: dict) -> str:
 def _edit(event: dict) -> str:
     """What is wrong with a file that is about to be written, or has just been written."""
     path = Path(event["tool_input"].get("file_path", ""))
+    before = event["hook_event_name"] == "PreToolUse"
+    if before and any(ROOT.parent / folder in path.parents for folder in CHECKS):
+        return Ask(f"{path.name} is part of the checks that every paper has to pass.")
     if ROOT not in path.parents:
         return ""
-    if event["hook_event_name"] == "PreToolUse":
-        tool = GENERATED.get(path.name)
-        if tool and "papers" in path.relative_to(ROOT).parts:
-            return f"{path.name} is generated. Change its sources and run tools/{tool} --write."
+    if before:
+        command = GENERATED.get(path.name)
+        if command and "papers" in path.relative_to(ROOT).parts:
+            return f"{path.name} is generated. Change its sources and run {command}."
         return ""
     if path.suffix == ".lean" and "papers" in path.relative_to(ROOT).parts:
         return "\n".join(forbidden(path, path.read_text(encoding="utf-8")))
@@ -166,13 +197,17 @@ def _edit(event: dict) -> str:
 
 def run_quietly(command: tuple[str, ...]) -> list[str]:
     done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
-    return [] if done.returncode == 0 else [(done.stdout + done.stderr).strip()[-4000:]]
+    return [] if done.returncode == 0 else [_end((done.stdout + done.stderr).strip())]
 
 
 def _command(event: dict) -> str:
     """Whether a command goes around the gate."""
     # what stands in quotes, such as a commit message, is not an option
     command = re.sub(r"\"(?:\\.|[^\"\\])*\"|'[^']*'", '""', event["tool_input"].get("command", ""))
+    if re.search(r"readings\.py\b.*--approve", command):
+        return Ask("Only the author of a paper approves its advice to assessors.")
+    # the one command that turns the gate on names the same setting as those that turn it off
+    command = re.sub(rf"\bgit config core\.hooksPath {re.escape(HOOKS)}(?=\s|$)", "", command)
     if re.search(r"\bgit\b", command) and re.search(
         r"--no-verify|core\.hooksPath|\bcommit\b[^|;&]*\s-[a-zA-Z]*n[a-zA-Z]*\b(?!=)", command
     ):
@@ -206,7 +241,14 @@ def main() -> None:
     if options.hook:
         # exit code 2 gives the message to the agent, and stops what it was about to do
         problem = EVENTS[options.hook](json.load(sys.stdin))
-        if problem:
+        if isinstance(problem, Ask):
+            decision = {
+                "hookEventName": "PreToolUse",
+                "permissionDecision": "ask",
+                "permissionDecisionReason": problem,
+            }
+            print(json.dumps({"hookSpecificOutput": decision}))
+        elif problem:
             print(problem, file=sys.stderr)
             sys.exit(2)
         return

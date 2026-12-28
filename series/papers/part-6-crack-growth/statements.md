@@ -8,7 +8,8 @@ checked, as Lean reads it, with every variable and every hypothesis.
 example that uses the statement on a written-out case, so its hypotheses can all hold
 at once. *Look at* names functions to which Lean gives a value where mathematics has
 none, such as a division by zero. *Rests on* names the definitions that the statement
-uses. They are at the end.
+uses. They are at the end. *Conditions* repeats every condition in the statement, and
+`tools/claims.py` reads it.
 
 ## `lean/Part6/Dwell.lean`
 
@@ -27,6 +28,8 @@ Look at: integral, real power.
 
 Rests on: `Part6.growthLoad`.
 
+Conditions: `0 < q`; `q ≤ 1`; `0 < T`; `∀ t ∈ Set.Icc 0 T, 0 ≤ p t`; `IntervalIntegrable p MeasureTheory.volume 0 T`.
+
 ```lean
 Part6.growthLoad_le_work {p : ℝ → ℝ} {q T : ℝ} (hq0 : 0 < q) (hq1 : q ≤ 1) (hT : 0 < T)
   (hp0 : ∀ t ∈ Set.Icc 0 T, 0 ≤ p t) (hp : IntervalIntegrable p MeasureTheory.volume 0 T) :
@@ -44,6 +47,8 @@ measured. Then the creep work per unit volume is
 Applied in `Part6.Example.dwell_work`.
 
 Look at: integral, division.
+
+Conditions: `0 < E`; `0 < Z`; `0 ≤ T`; `ContinuousOn σ (Set.Icc 0 T)`; `IntervalIntegrable r MeasureTheory.volume 0 T`; `∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt σ (-(E / Z) * r t) (Set.Ici t) t`.
 
 ```lean
 Part6.relaxation_work {σ r : ℝ → ℝ} {E Z T : ℝ} (hE : 0 < E) (hZ : 0 < Z) (hT : 0 ≤ T)
@@ -66,6 +71,8 @@ Applied in `Part6.Example.dwell_below_any_law`.
 Look at: real power, division.
 
 Rests on: `Part6.growthLoad`.
+
+Conditions: `0 < E`; `0 < Z`; `0 < T`; `0 < q`; `q ≤ 1`; `ContinuousOn σ (Set.Icc 0 T)`; `IntervalIntegrable r MeasureTheory.volume 0 T`; `∀ t ∈ Set.Icc 0 T, 0 ≤ σ t`; `∀ t ∈ Set.Icc 0 T, 0 ≤ r t`; `∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt σ (-(E / Z) * r t) (Set.Ici t) t`.
 
 ```lean
 Part6.dwell_growthLoad_le {σ r : ℝ → ℝ} {E Z T q : ℝ} (hE : 0 < E) (hZ : 0 < Z) (hT : 0 < T)
@@ -92,6 +99,8 @@ Look at: real power, division.
 
 Rests on: `Part6.growthLoad`.
 
+Conditions: `0 < q`; `q < 1`; `0 < T`; `0 ≤ c`; `∀ t ∈ Set.Icc 0 T, 0 ≤ p t`; `IntervalIntegrable p MeasureTheory.volume 0 T`.
+
 ```lean
 Part6.growthLoad_add_transient_le {p : ℝ → ℝ} {q T c : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (hT : 0 < T)
   (hc : 0 ≤ c) (hp0 : ∀ t ∈ Set.Icc 0 T, 0 ≤ p t)
@@ -114,6 +123,8 @@ The creep law enters only through its stress exponent `n`, in the second term.
 Applied in `Part6.Example.dwell_with_transient`.
 
 Look at: integral, real power, division.
+
+Conditions: `0 < E`; `0 < Z`; `0 < T`; `0 < q`; `q < 1`; `0 < n + 1`; `0 ≤ R`; `0 ≤ R₀`; `ContinuousOn σ (Set.Icc 0 T)`; `IntervalIntegrable r MeasureTheory.volume 0 T`; `∀ t ∈ Set.Icc 0 T, 0 ≤ σ t`; `∀ t ∈ Set.Icc 0 T, 0 ≤ r t`; `∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt σ (-(E / Z) * r t) (Set.Ici t) t`.
 
 ```lean
 Part6.dwell_growthLoad_with_transient_le {σ r : ℝ → ℝ} {E Z T q n R R₀ : ℝ} (hE : 0 < E)
@@ -138,6 +149,8 @@ The sum of the two terms, which `W5` uses, is never below it. If the two driving
 as in the reference stress estimate, `x` is the total strain over the elastic strain.
 
 Look at: real power, division.
+
+Conditions: `0 < σ`; `0 < r`; `0 < E`; `0 < R`; `0 < R₀`; `0 ≤ n`; `0 < t`.
 
 ```lean
 Part6.interpolation_le_transient {σ r E R R₀ n t : ℝ} (hσ : 0 < σ) (hr : 0 < r) (hE : 0 < E)
@@ -166,6 +179,8 @@ Look at: real power, division.
 
 Rests on: `Part1.norton`, `Part1.IsDwell`, `Part1.masterCurve`, `Part6.growthLoad`.
 
+Conditions: `1 < n`; `0 < q`; `q < 1`; `0 < E`; `0 < Z`; `0 < σ₀`; `0 < T`; `0 < A`; `Part1.IsDwell E (fun x => Z) (Part1.norton A n) σ₀ T σ`.
+
 ```lean
 Part6.norton_growthLoad_le_worst {n q : ℝ} (hn : 1 < n) (hq0 : 0 < q) (hq1 : q < 1) :
   ∃ xstar ∈ Set.Ioo 0 1,
@@ -191,6 +206,8 @@ any ratio `0 < x < 1` there is a creep coefficient `A > 0` for which the dwell r
 
 Rests on: `Part1.norton`, `Part1.IsDwell`.
 
+Conditions: `1 < n`; `0 < E`; `0 < Z`; `0 < σ₀`; `0 < T`; `0 < x`; `x < 1`.
+
 ```lean
 Part6.norton_relaxes_to {n E Z σ₀ T x : ℝ} (hn : 1 < n) (hE : 0 < E) (hZ : 0 < Z) (hσ₀ : 0 < σ₀)
   (hT : 0 < T) (hx0 : 0 < x) (hx1 : x < 1) :
@@ -212,6 +229,8 @@ Look at: real power, division.
 
 Rests on: `Part1.norton`, `Part1.IsDwell`, `Part6.growthLoad`.
 
+Conditions: `0 < E`; `0 < A`; `1 < n`; `0 < Z`; `0 < σ₀`; `0 < T`; `(n + 1) * q - n + 1 ≠ 0`; `Part1.IsDwell E (fun x => Z) (Part1.norton A n) σ₀ T σ`.
+
 ```lean
 Part6.norton_growthLoad_eq {E A n Z σ₀ T q : ℝ} {σ : ℝ → ℝ} (hE : 0 < E) (hA : 0 < A) (hn : 1 < n)
   (hZ : 0 < Z) (hσ₀ : 0 < σ₀) (hT : 0 < T) (hμ : (n + 1) * q - n + 1 ≠ 0)
@@ -232,6 +251,8 @@ Applied in `Part6.Example.cubic_load_log`.
 Look at: logarithm, real power, division.
 
 Rests on: `Part1.norton`, `Part1.IsDwell`, `Part6.growthLoad`.
+
+Conditions: `0 < E`; `0 < A`; `1 < n`; `0 < Z`; `0 < σ₀`; `0 < T`; `(n + 1) * q - n + 1 = 0`; `Part1.IsDwell E (fun x => Z) (Part1.norton A n) σ₀ T σ`.
 
 ```lean
 Part6.norton_growthLoad_eq_log {E A n Z σ₀ T q : ℝ} {σ : ℝ → ℝ} (hE : 0 < E) (hA : 0 < A)
@@ -255,6 +276,8 @@ Applied in `Part6.Example.extra_depth_bound`.
 
 Look at: integral, division.
 
+Conditions: `0 < a`; `c ∈ Set.Icc 0 a`; `IntervalIntegrable w MeasureTheory.volume 0 a`; `AntitoneOn s (Set.Icc 0 a)`; `IntervalIntegrable (fun x => w x * s x) MeasureTheory.volume 0 a`; `∀ x ∈ Set.Ioo 0 c, w x ≤ (∫ (y : ℝ) in 0..a, w y) / a`; `∀ x ∈ Set.Ioo c a, (∫ (y : ℝ) in 0..a, w y) / a ≤ w x`.
+
 ```lean
 Part6.extra_stress_le {w s : ℝ → ℝ} {a c : ℝ} (ha : 0 < a) (hc : c ∈ Set.Icc 0 a)
   (hw : IntervalIntegrable w MeasureTheory.volume 0 a) (hs : AntitoneOn s (Set.Icc 0 a))
@@ -276,6 +299,8 @@ Applied in `Part6.Example.extra_depth_bound`.
 
 Look at: integral, square root, division.
 
+Conditions: `0 < a`; `c ∈ Set.Icc 0 a`; `0 < σ`; `0 ≤ V`; `IntervalIntegrable w MeasureTheory.volume 0 a`; `AntitoneOn s (Set.Icc 0 a)`; `∀ x ∈ Set.Icc 0 a, 0 ≤ s x`; `IntervalIntegrable (fun x => w x * s x) MeasureTheory.volume 0 a`; `∀ x ∈ Set.Ioo 0 c, w x ≤ (∫ (y : ℝ) in 0..a, w y) / a`; `∀ x ∈ Set.Ioo c a, (∫ (y : ℝ) in 0..a, w y) / a ≤ w x`; `(∫ (x : ℝ) in 0..a, w x) * σ = Y * σ * √(Real.pi * a)`; `δ = (V * ∫ (x : ℝ) in 0..a, s x) / σ`.
+
 ```lean
 Part6.layer_as_extra_depth {w s : ℝ → ℝ} {a c σ V Y δ : ℝ} (ha : 0 < a) (hc : c ∈ Set.Icc 0 a)
   (hσ : 0 < σ) (hV : 0 ≤ V) (hw : IntervalIntegrable w MeasureTheory.volume 0 a)
@@ -296,6 +321,8 @@ stress `σ`, and the crack has crossed it. Then `δ = V·(M − 1)·t`, whatever
 
 Look at: integral, division.
 
+Conditions: `0 < σ`; `0 ≤ t`; `t ≤ a`.
+
 ```lean
 Part6.extra_depth_of_layer {V M σ t a : ℝ} (hσ : 0 < σ) (ht : 0 ≤ t) (hta : t ≤ a) :
   (V * ∫ (x : ℝ) in 0..a, if x < t then (M - 1) * σ else 0) / σ = V * (M - 1) * t
@@ -309,6 +336,8 @@ yields under the sum of the yield stress over the ligament `a < x < T`. The laye
 `1 + (M − 1)·max(t − a, 0)/(T − a)`. It is 1 as soon as the crack has crossed the layer.
 
 Look at: integral, division.
+
+Conditions: `0 < σ`; `a < T`; `t ≤ T`.
 
 ```lean
 Part6.limit_load_ratio {M σ a t T : ℝ} (hσ : 0 < σ) (haT : a < T) (htT : t ≤ T) :
@@ -328,6 +357,8 @@ load lies under the curve, so does the point found with the layer.
 Applied in `Part6.Example.assessment`.
 
 Look at: integral, square root, division.
+
+Conditions: `0 < a`; `a < T`; `c ∈ Set.Icc 0 a`; `0 < σ`; `0 < σy`; `0 ≤ V`; `0 ≤ P`; `0 < Kmat`; `IntervalIntegrable w MeasureTheory.volume 0 a`; `AntitoneOn s (Set.Icc 0 a)`; `∀ x ∈ Set.Icc 0 a, 0 ≤ s x`; `IntervalIntegrable (fun x => w x * s x) MeasureTheory.volume 0 a`; `∀ x ∈ Set.Ioo 0 c, w x ≤ (∫ (y : ℝ) in 0..a, w y) / a`; `∀ x ∈ Set.Ioo c a, (∫ (y : ℝ) in 0..a, w y) / a ≤ w x`; `(∫ (x : ℝ) in 0..a, w x) * σ = Y * σ * √(Real.pi * a)`; `δ = (V * ∫ (x : ℝ) in 0..a, s x) / σ`; `IntervalIntegrable Sy MeasureTheory.volume a T`; `∀ x ∈ Set.Icc a T, σy ≤ Sy x`; `AntitoneOn f (Set.Ici 0)`; `Y * σ * √(Real.pi * ((a + δ) ^ 2 / a)) / Kmat ≤ f (P / (σy * (T - a)))`.
 
 ```lean
 Part6.bulk_assessment_safe {w s Sy f : ℝ → ℝ} {a c T σ σy V Y δ P Kmat : ℝ} (ha : 0 < a)
@@ -357,6 +388,8 @@ Applied in `Part6.Example.run_stops`.
 
 Look at: infimum.
 
+Conditions: `b ≤ t`; `fs * K t < Ka t`.
+
 ```lean
 Part6.run_stops_by_edge {K Ka : ℝ → ℝ} {b t fs : ℝ} (hb : b ≤ t) (h : fs * K t < Ka t) :
   sInf {x | b ≤ x ∧ fs * K x < Ka x} ≤ t
@@ -370,6 +403,8 @@ at or below the stress intensity factor at the edge until the depth is `(M − 1
 factor `Y` is the same at both depths.
 
 Look at: square root, division.
+
+Conditions: `0 ≤ Y`; `0 ≤ σ`; `0 < t`; `t ≤ a`; `1 ≤ M`; `a ≤ (M - 1) ^ 2 * t`.
 
 ```lean
 Part6.intensity_after_edge {M Y σ a t : ℝ} (hY : 0 ≤ Y) (hσ : 0 ≤ σ) (ht : 0 < t) (hta : t ≤ a)
@@ -390,6 +425,8 @@ Look at: division.
 
 Rests on: `Part6.resistance`, `Part6.IsGrowthProfile`.
 
+Conditions: `a₀ < a₁`; `a₁ < a₂`; `Part6.IsGrowthProfile g a₀ a₂`; `MonotoneOn g (Set.Icc a₀ a₂)`.
+
 ```lean
 Part6.share_of_life_le {g : ℝ → ℝ} {a₀ a₁ a₂ : ℝ} (h01 : a₀ < a₁) (h12 : a₁ < a₂)
   (hg : Part6.IsGrowthProfile g a₀ a₂) (hmono : MonotoneOn g (Set.Icc a₀ a₂)) :
@@ -408,6 +445,8 @@ Look at: logarithm, division.
 
 Rests on: `Part6.resistance`, `Part6.IsGrowthProfile`.
 
+Conditions: `0 < a₀`; `a₀ < a₁`; `a₁ < a₂`; `Part6.IsGrowthProfile g a₀ a₂`; `AntitoneOn (fun x => g x / x) (Set.Icc a₀ a₂)`.
+
 ```lean
 Part6.share_of_life_ge {g : ℝ → ℝ} {a₀ a₁ a₂ : ℝ} (h0 : 0 < a₀) (h01 : a₀ < a₁) (h12 : a₁ < a₂)
   (hg : Part6.IsGrowthProfile g a₀ a₂) (hanti : AntitoneOn (fun x => g x / x) (Set.Icc a₀ a₂)) :
@@ -424,6 +463,8 @@ smaller of the two and a growth exponent from 0 to 1, the growth function meets 
 Look at: division.
 
 Rests on: `Part6.growthFunction`, `Part6.IsGrowthProfile`.
+
+Conditions: `0 < κ`; `0 < L`; `0 < D`; `0 < ε`; `0 ≤ q`; `q ≤ 1`; `0 < l`; `l ≤ u`.
 
 ```lean
 Part6.driving_length_meets_conditions {κ L D q ε l u : ℝ} (hκ : 0 < κ) (hL : 0 < L) (hD : 0 < D)
@@ -444,6 +485,8 @@ Applied in `Part6.Example.thin_wall`.
 
 Look at: square root, division.
 
+Conditions: `0 ≤ Y`; `0 ≤ σy`; `0 ≤ a`; `0 < T`; `a ≤ T`; `σ ≤ σy * (1 - a / T)`.
+
 ```lean
 Part6.intensity_below_collapse {Y σ σy a T : ℝ} (hY : 0 ≤ Y) (hσy : 0 ≤ σy) (ha : 0 ≤ a)
   (hT : 0 < T) (haT : a ≤ T) (h : σ ≤ σy * (1 - a / T)) :
@@ -461,6 +504,8 @@ a thicker wall a crack through a third of the wall lies above the curve when its
 Applied in `Part6.Example.thin_wall`.
 
 Look at: square root, division.
+
+Conditions: `0 < Y`; `0 < σy`; `0 < Kmat`; `0 < T`; `0 < f 1`; `∀ x ∈ Set.Icc 0 1, f 1 ≤ f x`.
 
 ```lean
 Part6.collapse_first_iff {Y σy Kmat T : ℝ} {f : ℝ → ℝ} (hY : 0 < Y) (hσy : 0 < σy) (hK : 0 < Kmat)
@@ -487,6 +532,8 @@ For a constant factor `m = 2·Y/(3·√3)`, at a third of the wall, which gives 
 Applied in `Part6.Example.tube_walls`.
 
 Look at: square root, division.
+
+Conditions: `∀ x ∈ S, 0 ≤ x ∧ x < 1`; `0 < m`; `IsGreatest ((fun x => Y x * ((1 - x) * √x)) '' S) m`; `∀ x ∈ S, 0 ≤ Y x`; `0 < σy`; `0 < Kmat`; `0 < T`; `0 < f 1`; `∀ x ∈ Set.Icc 0 1, f 1 ≤ f x`.
 
 ```lean
 Part6.collapse_first_iff_factor {Y f : ℝ → ℝ} {S : Set ℝ} {m σy Kmat T : ℝ}
@@ -516,6 +563,8 @@ Look at: square root, division.
 
 Rests on: `Part6.optionCurve`, `Part6.tubeFactor`.
 
+Conditions: `0 < J`; `0 < T`.
+
 ```lean
 Part6.tube_wall_limit :
   ∃ k,
@@ -542,6 +591,8 @@ mouth to the tip meets this, whatever the mean is.
 
 Applied in `Part6.Example.graded_layer`.
 
+Conditions: `0 < a`; `MonotoneOn w (Set.Ioo 0 a)`; `x ∈ Set.Ioo 0 c`; `x ∈ Set.Ioo c a`.
+
 ```lean
 Part6.rising_weight_crosses_mean {w : ℝ → ℝ} {a : ℝ} (m : ℝ) (ha : 0 < a)
   (hw : MonotoneOn w (Set.Ioo 0 a)) :
@@ -558,6 +609,8 @@ wall turns at the crack by its curvature there times `1/β`, as a strip of the l
 that is held straight at its far end.
 
 Look at: division.
+
+Conditions: `0 < β`.
 
 ```lean
 Part6.ring_crack_length {β : ℝ} (c : ℝ) (hβ : 0 < β) :
@@ -588,6 +641,8 @@ Applied in `Part6.Example.round_turn`.
 
 Look at: square root, real power, division.
 
+Conditions: `0 < r`; `0 < T`; `0 < E`; `ν ^ 2 < 1`; `∀ (x : ℝ), 0 < x → HasDerivAt w (w₁ x) x`; `∀ (x : ℝ), 0 < x → HasDerivAt w₁ (w₂ x) x`; `∀ (x : ℝ), 0 < x → HasDerivAt w₂ (w₃ x) x`; `∀ (x : ℝ), 0 < x → HasDerivAt w₃ (w₄ x) x`; `ContinuousOn w (Set.Ici 0)`; `ContinuousOn w₁ (Set.Ici 0)`; `ContinuousOn w₂ (Set.Ici 0)`; `ContinuousOn w₃ (Set.Ici 0)`; `∀ (x : ℝ), 0 < x → E * T ^ 3 / (12 * (1 - ν ^ 2)) * w₄ x = -(E * T * w x / r ^ 2)`; `Filter.Tendsto w Filter.atTop (nhds 0)`; `Filter.Tendsto w₁ Filter.atTop (nhds 0)`; `Filter.Tendsto w₂ Filter.atTop (nhds 0)`; `Filter.Tendsto w₃ Filter.atTop (nhds 0)`; `w₃ 0 = 0`.
+
 ```lean
 Part6.ring_crack_length_tube {r T E ν : ℝ} {w w₁ w₂ w₃ w₄ : ℝ → ℝ} (hr : 0 < r) (hT : 0 < T)
   (hE : 0 < E) (hν : ν ^ 2 < 1) (h1 : ∀ (x : ℝ), 0 < x → HasDerivAt w (w₁ x) x)
@@ -614,6 +669,8 @@ Applied in `Part6.Example.ring_turn`.
 
 Look at: integral, division.
 
+Conditions: `∫ (θ : ℝ) in 0..Real.pi, (M + N * (1 - Real.cos θ)) * (1 - Real.cos θ) = 0`.
+
 ```lean
 Part6.length_crack_ring {M N : ℝ}
   (h : ∫ (θ : ℝ) in 0..Real.pi, (M + N * (1 - Real.cos θ)) * (1 - Real.cos θ) = 0) :
@@ -629,6 +686,8 @@ turns by the curvature `M/B` at the crack times the length `π·r/3`.
 Applied in `Part6.Example.ring_turn`.
 
 Look at: integral, division.
+
+Conditions: `∫ (θ : ℝ) in 0..Real.pi, (M + N * (1 - Real.cos θ)) * (1 - Real.cos θ) = 0`.
 
 ```lean
 Part6.length_crack_ring_tube {M N B r : ℝ}
@@ -647,6 +706,8 @@ Applied in `Part6.Example.rate_at_two`.
 Look at: real power, division.
 
 Rests on: `Part6.growthFunction`.
+
+Conditions: `0 ≤ σ`; `0 ≤ r`; `0 ≤ R a`.
 
 ```lean
 Part6.growth_law_separates {D q σ r : ℝ} {R εf : ℝ → ℝ} {a : ℝ} (hσ : 0 ≤ σ) (hr : 0 ≤ r)
@@ -669,6 +730,8 @@ Look at: real power.
 
 Rests on: `Part6.growthLoad`, `Part6.resistance`, `Part6.IsGrowth`, `Part6.IsGrowthProfile`.
 
+Conditions: `Part6.IsGrowthProfile g l u`; `∀ t ∈ Set.Icc 0 T, 0 ≤ p t`; `IntervalIntegrable (fun s => p s ^ q) MeasureTheory.volume 0 T`; `Part6.IsGrowth g p q a₀ T a`; `∀ t ∈ Set.Icc 0 T, a t ∈ Set.Icc l u`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part6.resistance_eq_growthLoad {g p a : ℝ → ℝ} {q a₀ T l u : ℝ} (hg : Part6.IsGrowthProfile g l u)
   (hp0 : ∀ t ∈ Set.Icc 0 T, 0 ≤ p t)
@@ -688,6 +751,8 @@ Applied in `Part6.Example.same_material`.
 Look at: real power.
 
 Rests on: `Part6.growthLoad`, `Part6.IsGrowth`, `Part6.IsGrowthProfile`.
+
+Conditions: `Part6.IsGrowthProfile g l u`; `∀ t ∈ Set.Icc 0 T₁, 0 ≤ p₁ t`; `∀ t ∈ Set.Icc 0 T₂, 0 ≤ p₂ t`; `IntervalIntegrable (fun s => p₁ s ^ q) MeasureTheory.volume 0 T₁`; `IntervalIntegrable (fun s => p₂ s ^ q) MeasureTheory.volume 0 T₂`; `Part6.IsGrowth g p₁ q a₀ T₁ a₁`; `Part6.IsGrowth g p₂ q a₀ T₂ a₂`; `∀ t ∈ Set.Icc 0 T₁, a₁ t ∈ Set.Icc l u`; `∀ t ∈ Set.Icc 0 T₂, a₂ t ∈ Set.Icc l u`; `t₁ ∈ Set.Icc 0 T₁`; `t₂ ∈ Set.Icc 0 T₂`.
 
 ```lean
 Part6.depth_le_iff_growthLoad_le {g p₁ p₂ a₁ a₂ : ℝ → ℝ} {q a₀ T₁ T₂ l u : ℝ}
@@ -713,6 +778,8 @@ Look at: real power.
 
 Rests on: `Part6.growthLoad`, `Part6.resistance`, `Part6.IsGrowth`, `Part6.IsGrowthProfile`, `Part6.depthAt`.
 
+Conditions: `Part6.IsGrowthProfile g l u`; `∀ t ∈ Set.Icc 0 T, 0 ≤ p t`; `IntervalIntegrable (fun s => p s ^ q) MeasureTheory.volume 0 T`; `Part6.IsGrowth g p q a₀ T a`; `∀ t ∈ Set.Icc 0 T, a t ∈ Set.Icc l u`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part6.depth_eq_depthAt {g p a : ℝ → ℝ} {q a₀ T l u : ℝ} (hg : Part6.IsGrowthProfile g l u)
   (hp0 : ∀ t ∈ Set.Icc 0 T, 0 ≤ p t)
@@ -734,6 +801,8 @@ Look at: real power.
 
 Rests on: `Part6.growthLoad`, `Part6.resistance`, `Part6.IsGrowth`, `Part6.IsGrowthProfile`, `Part6.depthAt`.
 
+Conditions: `Part6.IsGrowthProfile g l u`; `a₀ ∈ Set.Icc l u`; `∀ t ∈ Set.Icc 0 T, 0 ≤ p t`; `IntervalIntegrable (fun s => p s ^ q) MeasureTheory.volume 0 T`; `∀ t ∈ Set.Ioo 0 T, ContinuousWithinAt (fun s => p s ^ q) (Set.Ici t) t`; `0 ≤ T`; `Part6.growthLoad p q T < Part6.resistance g a₀ u`.
+
 ```lean
 Part6.isGrowth_depthAt {g p : ℝ → ℝ} {q a₀ T l u : ℝ} (hg : Part6.IsGrowthProfile g l u)
   (h0 : a₀ ∈ Set.Icc l u) (hp0 : ∀ t ∈ Set.Icc 0 T, 0 ≤ p t)
@@ -754,6 +823,8 @@ Applied in `Part6.Example.below_brittle`.
 Look at: real power.
 
 Rests on: `Part6.growthLoad`, `Part6.IsGrowth`, `Part6.IsGrowthProfile`.
+
+Conditions: `Part6.IsGrowthProfile g₁ l u`; `Part6.IsGrowthProfile g₂ l u`; `∀ x ∈ Set.Icc l u, g₁ x ≤ g₂ x`; `IntervalIntegrable (fun s => p₁ s ^ q) MeasureTheory.volume 0 T₁`; `IntervalIntegrable (fun s => p₂ s ^ q) MeasureTheory.volume 0 T₂`; `∀ t ∈ Set.Icc 0 T₁, 0 ≤ p₁ t`; `∀ t ∈ Set.Icc 0 T₂, 0 ≤ p₂ t`; `Part6.IsGrowth g₁ p₁ q a₀ T₁ a₁`; `Part6.IsGrowth g₂ p₂ q a₀ T₂ a₂`; `∀ t ∈ Set.Icc 0 T₁, a₁ t ∈ Set.Icc l u`; `∀ t ∈ Set.Icc 0 T₂, a₂ t ∈ Set.Icc l u`; `t₁ ∈ Set.Icc 0 T₁`; `t₂ ∈ Set.Icc 0 T₂`; `Part6.growthLoad p₁ q t₁ ≤ Part6.growthLoad p₂ q t₂`.
 
 ```lean
 Part6.depth_mono_material {g₁ g₂ p₁ p₂ a₁ a₂ : ℝ → ℝ} {q a₀ T₁ T₂ l u : ℝ}
@@ -780,6 +851,8 @@ Applied in `Part6.Example.error_of_four`.
 Look at: real power, division.
 
 Rests on: `Part6.growthFunction`, `Part6.resistance`, `Part6.IsGrowthProfile`.
+
+Conditions: `x ≤ y`; `0 < D`; `0 ≤ q`; `0 < c`; `Part6.IsGrowthProfile (Part6.growthFunction D q R εf) x y`; `Part6.IsGrowthProfile (Part6.growthFunction D q R' εf) x y`; `∀ s ∈ Set.Icc x y, 0 < εf s`; `∀ s ∈ Set.Icc x y, 0 < R s`; `∀ s ∈ Set.Icc x y, 0 < R' s`; `∀ s ∈ Set.Icc x y, R s ≤ c * R' s`; `∀ s ∈ Set.Icc x y, R' s ≤ c * R s`.
 
 ```lean
 Part6.resistance_within {q : ℝ} {R R' εf : ℝ → ℝ} {D c x y : ℝ} (hxy : x ≤ y) (hD : 0 < D)
@@ -830,6 +903,8 @@ Look at: real power, division.
 
 Rests on: `Part6.growthFunction`, `Part6.resistance`, `Part6.meanDuctility`.
 
+Conditions: `x < y`; `∀ s ∈ Set.Icc x y, 0 < R s`; `IntervalIntegrable (fun s => (R s ^ q)⁻¹) MeasureTheory.volume x y`; `IntervalIntegrable (fun s => εf s * (R s ^ q)⁻¹) MeasureTheory.volume x y`; `∀ s ∈ Set.Icc x y, lo ≤ εf s`; `∀ s ∈ Set.Icc x y, εf s ≤ hi`.
+
 ```lean
 Part6.resistance_meanDuctility {q : ℝ} {R εf : ℝ → ℝ} {D lo hi x y : ℝ} (hxy : x < y)
   (hR : ∀ s ∈ Set.Icc x y, 0 < R s)
@@ -855,6 +930,8 @@ Look at: real power, division.
 
 Rests on: `Part6.growthFunction`, `Part6.IsGrowth`, `Part6.IsGrowthProfile`.
 
+Conditions: `0 ≤ D`; `∀ x ∈ Set.Icc l u, 0 ≤ R x`; `∀ x ∈ Set.Icc l u, 0 < e x`; `Part6.IsGrowthProfile (Part6.growthFunction D q R e) l u`; `∀ t ∈ Set.Icc 0 T, 0 ≤ p t`; `IntervalIntegrable (fun s => p s ^ q) MeasureTheory.volume 0 T`; `a 0 = a₀`; `ContinuousOn a (Set.Icc 0 T)`; `∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt a (D * (p t * R (a t)) ^ q / ε t) (Set.Ici t) t`; `∀ t ∈ Set.Ioo 0 T, e (a t) ≤ ε t`; `∀ t ∈ Set.Icc 0 T, a t ∈ Set.Icc l u`; `Part6.IsGrowth (Part6.growthFunction D q R e) p q a₀ T b`; `∀ t ∈ Set.Icc 0 T, b t ∈ Set.Icc l u`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part6.depth_le_of_ductility_ge {p a : ℝ → ℝ} {q a₀ T l u : ℝ} {R e ε b : ℝ → ℝ} {D : ℝ}
   (hD : 0 ≤ D) (hR : ∀ x ∈ Set.Icc l u, 0 ≤ R x) (he : ∀ x ∈ Set.Icc l u, 0 < e x)
@@ -879,6 +956,8 @@ Applied in `Part6.Example.shallow_convex`.
 
 Rests on: `Part6.resistance`, `Part6.IsGrowthProfile`, `Part6.depthAt`.
 
+Conditions: `Part6.IsGrowthProfile g l u`; `a₀ ∈ Set.Icc l u`; `MonotoneOn g (Set.Icc a₀ u)`.
+
 ```lean
 Part6.depth_convexOn_growthLoad {g : ℝ → ℝ} {a₀ l u : ℝ} (hg : Part6.IsGrowthProfile g l u)
   (h0 : a₀ ∈ Set.Icc l u) (hmono : MonotoneOn g (Set.Icc a₀ u)) :
@@ -894,6 +973,8 @@ function of the growth load. A layer on a more ductile material gives a step of 
 Applied in `Part6.Example.layered_concave`.
 
 Rests on: `Part6.resistance`, `Part6.IsGrowthProfile`, `Part6.depthAt`.
+
+Conditions: `Part6.IsGrowthProfile g l u`; `a₀ ∈ Set.Icc l u`; `AntitoneOn g (Set.Icc a₀ u)`.
 
 ```lean
 Part6.depth_concaveOn_growthLoad {g : ℝ → ℝ} {a₀ l u : ℝ} (hg : Part6.IsGrowthProfile g l u)
@@ -913,6 +994,8 @@ Applied in `Part6.Example.passes_the_layer`.
 Look at: real power, division.
 
 Rests on: `Part6.growthLoad`, `Part6.IsGrowth`, `Part6.IsGrowthProfile`.
+
+Conditions: `Part6.IsGrowthProfile g l u`; `IntervalIntegrable (fun s => p s ^ q) MeasureTheory.volume 0 T`; `∀ t ∈ Set.Icc 0 T, 0 ≤ p t`; `Part6.IsGrowth g p q a₀ T a`; `∀ t ∈ Set.Icc 0 T, a t ∈ Set.Icc l u`; `0 < m`; `∀ x ∈ Set.Icc a₀ b, m ≤ g x`; `t ∈ Set.Icc 0 T`; `(b - a₀) / m < Part6.growthLoad p q t`.
 
 ```lean
 Part6.depth_passes {g p a : ℝ → ℝ} {q a₀ T l u : ℝ} (hg : Part6.IsGrowthProfile g l u)
@@ -940,6 +1023,8 @@ Look at: real power.
 
 Rests on: `Part6.growthLoad`, `Part6.IsGrowth`.
 
+Conditions: `0 ≤ K`; `a₀ < b`; `∀ x < b, g x ≤ K * (b - x)`; `∀ t ∈ Set.Icc 0 T, 0 ≤ p t`; `IntervalIntegrable (fun s => p s ^ q) MeasureTheory.volume 0 T`; `Part6.IsGrowth g p q a₀ T a`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part6.depth_arrests {g p a : ℝ → ℝ} {q a₀ T b K : ℝ} (hK : 0 ≤ K) (hab : a₀ < b)
   (hgK : ∀ x < b, g x ≤ K * (b - x)) (hp0 : ∀ t ∈ Set.Icc 0 T, 0 ≤ p t)
@@ -966,6 +1051,8 @@ Look at: real power.
 
 Rests on: `Part6.growthLoad`, `Part6.IsGrowth`.
 
+Conditions: `q < 1`; `0 < c`; `0 < a₀`; `∀ t ∈ Set.Icc 0 T, 0 ≤ p t`; `IntervalIntegrable (fun s => p s ^ q) MeasureTheory.volume 0 T`; `Part6.IsGrowth (fun x => c * x ^ q) p q a₀ T a`; `∀ t ∈ Set.Icc 0 T, a t ∈ Set.Icc a₀ u`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part6.shallow_depth {p a : ℝ → ℝ} {q a₀ T c u : ℝ} (hq1 : q < 1) (hc : 0 < c) (ha₀ : 0 < a₀)
   (hp0 : ∀ t ∈ Set.Icc 0 T, 0 ≤ p t)
@@ -986,6 +1073,8 @@ Look at: real power.
 
 Rests on: `Part6.growthLoad`, `Part6.IsGrowth`.
 
+Conditions: `0 < c`; `∀ t ∈ Set.Icc 0 T, 0 ≤ p t`; `IntervalIntegrable (fun s => p s ^ q) MeasureTheory.volume 0 T`; `Part6.IsGrowth (fun x => c) p q a₀ T a`; `∀ t ∈ Set.Icc 0 T, a t ∈ Set.Icc a₀ u`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part6.crowded_depth {p a : ℝ → ℝ} {q a₀ T c u : ℝ} (hc : 0 < c) (hp0 : ∀ t ∈ Set.Icc 0 T, 0 ≤ p t)
   (hp : IntervalIntegrable (fun s => p s ^ q) MeasureTheory.volume 0 T)
@@ -1005,6 +1094,8 @@ Look at: real power, division.
 
 Rests on: `Part6.nortonStress`.
 
+Conditions: `0 < Bl`; `0 < Bb`; `0 < r`.
+
 ```lean
 Part6.layer_power_over_bulk {Bl Bb n r : ℝ} (hl : 0 < Bl) (hb : 0 < Bb) (hr : 0 < r) :
   Part6.nortonStress Bl n r * r / (Part6.nortonStress Bb n r * r) = (Bb / Bl) ^ (1 / n)
@@ -1020,6 +1111,8 @@ power of the layer, over that found by putting the bulk stress into the layer's 
 Look at: real power, division.
 
 Rests on: `Part6.nortonStress`.
+
+Conditions: `0 < Bl`; `0 < Bb`; `0 < r`; `0 < n`.
 
 ```lean
 Part6.layer_power_over_nominal {Bl Bb n r : ℝ} (hl : 0 < Bl) (hb : 0 < Bb) (hr : 0 < r)
@@ -1046,6 +1139,8 @@ Look at: integral, real power, division.
 
 Rests on: `Part6.growthFunction`, `Part6.IsGrowth`.
 
+Conditions: `0 < D`; `0 < σ`; `0 < r`; `0 < εf`; `ContinuousOn R (Set.Icc l u)`; `∀ x ∈ Set.Icc l u, 0 < R x`; `Part6.IsGrowth (Part6.growthFunction D q R fun x => εf) (fun x => σ * r) q a₀ T a`; `∀ t ∈ Set.Icc 0 T, a t ∈ Set.Icc l u`; `t ∈ Set.Icc 0 T`; `a t = b`.
+
 ```lean
 Part6.used_ductility_at_depth {R a : ℝ → ℝ} {D q σ r εf a₀ b l u T t : ℝ} (hD : 0 < D)
   (hσ : 0 < σ) (hr : 0 < r) (hε : 0 < εf) (hR : ContinuousOn R (Set.Icc l u))
@@ -1065,6 +1160,8 @@ of a row at spacing `s` grows by `da`, a strip `s·da` loses it. This gives the 
 Look at: integral, division.
 
 Rests on: `Part6.nortonStress`.
+
+Conditions: `0 < B`; `0 < n`; `0 ≤ r`.
 
 ```lean
 Part6.strip_energy {B n r : ℝ} (hB : 0 < B) (hn : 0 < n) (hr : 0 ≤ r) :

@@ -380,8 +380,8 @@ wheels = [
 
 [[package]]
 name = "paperkit"
-version = "1.0.0"
-source = { editable = "../../../kit/v1" }
+version = "3.0.0"
+source = { editable = "../../../kit/v3" }
 dependencies = [
     { name = "matplotlib" },
     { name = "tabard", extra = ["matplotlib"] },
@@ -390,7 +390,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "matplotlib", specifier = ">=3.10.9" },
-    { name = "tabard", extras = ["matplotlib"], git = "https://github.com/jcakstins/tabard?rev=3c413b461ddcb6a35ef72402e3b05d2c079ef380" },
+    { name = "tabard", extras = ["matplotlib"], specifier = "==0.5.0" },
 ]
 
 [[package]]
@@ -413,7 +413,7 @@ dev = [
     { name = "pytest", specifier = ">=9.0" },
     { name = "sympy", specifier = ">=1.14" },
 ]
-paper = [{ name = "paperkit", editable = "../../../kit/v1" }]
+paper = [{ name = "paperkit", editable = "../../../kit/v3" }]
 
 [[package]]
 name = "part2"
@@ -437,7 +437,7 @@ dev = [
     { name = "pytest", specifier = ">=9.0" },
     { name = "sympy", specifier = ">=1.14" },
 ]
-paper = [{ name = "paperkit", editable = "../../../kit/v1" }]
+paper = [{ name = "paperkit", editable = "../../../kit/v3" }]
 
 [[package]]
 name = "part5"
@@ -472,7 +472,7 @@ dev = [
     { name = "pytest", specifier = ">=9.0" },
     { name = "sympy", specifier = ">=1.14" },
 ]
-paper = [{ name = "paperkit", editable = "../../../kit/v1" }]
+paper = [{ name = "paperkit", editable = "../../../kit/v3" }]
 
 [[package]]
 name = "pillow"
@@ -666,8 +666,16 @@ wheels = [
 
 [[package]]
 name = "tabard"
-version = "0.4.0"
-source = { git = "https://github.com/jcakstins/tabard?rev=3c413b461ddcb6a35ef72402e3b05d2c079ef380#3c413b461ddcb6a35ef72402e3b05d2c079ef380" }
+version = "0.5.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/3f/13/51d1a6cbad892d3e0426bf218ed07f18c80226b9a53f01545ee1922a39fe/tabard-0.5.0.tar.gz", hash = "sha256:c97420605e278f384f93b25dc0915481be98b261aebf67bdf9dc2fdde590ec81", size = 5546291, upload-time = "2026-12-25T22:03:31.509Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/3f/88/92fee5f7e7dea2fa713e90a3bea6ab8a9ccad721568e38c641a93fcb9e09/tabard-0.5.0-cp312-abi3-macosx_10_12_x86_64.whl", hash = "sha256:6e0eda736a75ce7020fffb38267c0284ad93b8428f5885e7f83a35523d6f11cc", size = 22886237, upload-time = "2026-12-25T22:03:18.792Z" },
+    { url = "https://files.pythonhosted.org/packages/59/8b/396b97a87c9c4ece734b82c5809085178a314d96e13a57d664a5ea65f758/tabard-0.5.0-cp312-abi3-macosx_11_0_arm64.whl", hash = "sha256:33109bbb639051d83062e3843bb941593be0a0c789908f4b35caa7469a4e8ded", size = 22224517, upload-time = "2026-12-25T22:03:21.259Z" },
+    { url = "https://files.pythonhosted.org/packages/7c/2f/56f3756c44ea2e04a6c3140efbc5abe31392a56dca85ea0a8f979671b61c/tabard-0.5.0-cp312-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:ebf3b8fac1dda5cdd50f791abacde74687bbe8355c3c45e7e6896f40197d437f", size = 23029850, upload-time = "2026-12-25T22:03:24.006Z" },
+    { url = "https://files.pythonhosted.org/packages/4d/0b/6b0eadaeab59e3342447aebdb35166cb6f4a6bdd3431057b69f7f7d7da9d/tabard-0.5.0-cp312-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:90bdb4e7734f07199677353947b01b06a6e32bb62dacf90ea705af9b832eed6a", size = 23821525, upload-time = "2026-12-25T22:03:26.524Z" },
+    { url = "https://files.pythonhosted.org/packages/69/a6/2bdcb0b9ae9675f65e3a155b2dcf2df21d4967cc9268125d48e6f792a63c/tabard-0.5.0-cp312-abi3-win_amd64.whl", hash = "sha256:1818eefca209964c2c512ca261e8fc319789552bf791024e2db89ad48959471a", size = 23362352, upload-time = "2026-12-25T22:03:29.155Z" },
+]
 
 [package.optional-dependencies]
 matplotlib = [

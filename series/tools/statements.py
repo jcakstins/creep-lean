@@ -63,6 +63,7 @@ class Declaration:
     line: int = 0
     doc: str = ""
     statement: str = ""  # as Lean reads it, without a proof
+    needs: tuple[str, ...] = ()  # every condition in the statement, also those in its conclusion
     mentions: tuple[str, ...] = ()  # declarations of the series that the statement names
     traps: tuple[str, ...] = ()  # functions that have a value in Lean where mathematics has none
 
@@ -168,7 +169,8 @@ class Record:
             "example that uses the statement on a written-out case, so its hypotheses can all hold",
             "at once. *Look at* names functions to which Lean gives a value where mathematics has",
             "none, such as a division by zero. *Rests on* names the definitions that the statement",
-            "uses. They are at the end.",
+            "uses. They are at the end. *Conditions* repeats every condition in the statement, and",
+            "`tools/claims.py` reads it.",
             "",
         ]
         definitions = {}
@@ -197,6 +199,8 @@ class Record:
         lines += _look_at(statement)
         if used:
             lines += ["Rests on: " + ", ".join(f"`{d.name}`" for d in used) + ".", ""]
+        if needs := dict.fromkeys(" ".join(need.split()) for need in statement.needs):
+            lines += ["Conditions: " + "; ".join(f"`{need}`" for need in needs) + ".", ""]
         return [*lines, "```lean", statement.statement, "```"]
 
 

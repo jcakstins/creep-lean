@@ -4,6 +4,8 @@
     python3 tools/papers.py index                  # rewrite the tables in the main README
     python3 tools/papers.py check                  # the rules below, and the tables
     python3 tools/papers.py verify [NUMBER ...]    # derivations, tests, checks, study results
+    python3 tools/papers.py text [NUMBER ...]      # write printed.md: the text as it is printed
+    python3 tools/papers.py text --check ...       # fail unless printed.md is what is printed now
     python3 tools/papers.py typeset NUMBER ...     # write the PDF of each paper named
     python3 tools/papers.py typeset --all          # every paper, into build/
 
@@ -196,6 +198,20 @@ def verify(numbers: list[int]) -> None:
         _uv(paper, "python", "../paper/study.py", "--check")
 
 
+def text(numbers: list[int], check: bool) -> None:
+    """Write each paper's printed.md, or with `check` only say which ones were old."""
+    old = []
+    for paper in _chosen(numbers):
+        page = paper.folder / "printed.md"
+        before = page.read_text(encoding="utf-8") if page.exists() else ""
+        _uv(paper, "--group", "paper", "python", "../paper/paper.py", "--text")
+        if page.read_text(encoding="utf-8") != before:
+            old.append(paper.folder.name)
+    if check and old:
+        sys.exit(f"printed.md was not what is printed now: {', '.join(old)}")
+    print(f"written anew: {', '.join(old) or 'none'}")
+
+
 def raw_formula(text: str) -> str | None:
     """The first formula that was printed as its source, `$...$`, instead of being drawn."""
     found = re.search(r"\$[^$]{0,60}", text)
@@ -238,6 +254,9 @@ def main() -> None:
     commands.add_parser("check", help="check the rules and the tables")
     run = commands.add_parser("verify", help="run the derivations, tests, checks and studies")
     run.add_argument("numbers", type=int, nargs="*")
+    words = commands.add_parser("text", help="write the text of the papers as it is printed")
+    words.add_argument("numbers", type=int, nargs="*")
+    words.add_argument("--check", action="store_true", help="fail if a printed.md was old")
     pdf = commands.add_parser("typeset", help="write the PDFs")
     pdf.add_argument("numbers", type=int, nargs="*")
     pdf.add_argument("--all", action="store_true", help="every paper, into build/")
@@ -251,6 +270,8 @@ def main() -> None:
             check()
         case "verify":
             verify(options.numbers)
+        case "text":
+            text(options.numbers, options.check)
         case "typeset":
             typeset(options.numbers, options.all)
 

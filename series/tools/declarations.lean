@@ -2,8 +2,8 @@
 rest on, and then one line for every declaration of the series: which of these axioms and which
 declarations of the series it names, and whether it has a hypothesis that could contradict another
 one unseen. If it is written by hand, the line also says where it stands, its description, its
-statement as Lean reads it, what the statement names, and the functions in it to which Lean gives a
-value where mathematics has none. `statements.py` puts the import of a paper in front. -/
+statement as Lean reads it, every condition in it, what the statement names, and the functions in it
+to which Lean gives a value where mathematics has none. `statements.py` puts the import of a paper in front. -/
 open Lean Meta
 
 /-- A name of this series: `Part1.dwell`, but not Mathlib's `Part` or `PartialOrder`. -/
@@ -30,6 +30,26 @@ def hasConditions (type : Expr) : MetaM Bool :=
   forallTelescope type fun xs _ => xs.anyM fun x => do
     let t ← inferType x
     if ← isProp t then speaksOfAll t <||> speaksOfFunction t else return false
+
+/-- The parts of a proposition that are joined by "and". -/
+partial def joined (e : Expr) : List Expr :=
+  if e.isAppOfArity ``And 2 then joined (e.getArg! 0) ++ joined (e.getArg! 1) else [e]
+
+/-- Every condition that a theorem has: its hypotheses, and those inside the parts of its
+conclusion. -/
+partial def needs (type : Expr) : MetaM (Array String) :=
+  forallTelescope type fun xs conclusion => do
+    let mut found := #[]
+    for x in xs do
+      let t ← inferType x
+      if ← isProp t then
+        for part in joined t do found := found.push s!"{← ppExpr part}"
+    for part in joined conclusion do
+      if part.isForall then found := found ++ (← needs part)
+      else if part.isAppOfArity ``Exists 2 then
+        found := found ++ (← lambdaTelescope (part.getArg! 1) fun _ inside => do
+          (joined inside).toArray.filter (·.isForall) |>.flatMapM needs)
+    return found
 
 /-- Functions that Lean defines everywhere, with a value of its own where mathematics has none. -/
 def total : List (Name × String) :=
@@ -89,7 +109,8 @@ def reading (n : Name) (i : ConstantInfo) : MetaM (List (String × Json)) := do
   let signature ← PrettyPrinter.ppSignature n
   let file := (env.getModuleIdxFor? n).map fun k => env.header.moduleNames[k.toNat]!.toString
   let line := (← findDeclarationRanges? n).map (·.range.pos.line)
-  return [("kind", kind), ("module", toJson (file.getD "")), ("line", toJson (line.getD 0)),
+  let conditions ← if i.isTheorem then needs i.type else pure #[]
+  return [("kind", kind), ("needs", toJson conditions), ("module", toJson (file.getD "")), ("line", toJson (line.getD 0)),
     ("doc", toJson ((← findDocString? env n).getD "")),
     ("statement", (signature.fmt.pretty 98) ++ value),
     ("mentions", toJson ((whole.getUsedConstants.filter ours).map toString)),

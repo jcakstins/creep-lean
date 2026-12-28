@@ -8,7 +8,8 @@ checked, as Lean reads it, with every variable and every hypothesis.
 example that uses the statement on a written-out case, so its hypotheses can all hold
 at once. *Look at* names functions to which Lean gives a value where mathematics has
 none, such as a division by zero. *Rests on* names the definitions that the statement
-uses. They are at the end.
+uses. They are at the end. *Conditions* repeats every condition in the statement, and
+`tools/claims.py` reads it.
 
 ## `lean/Part5/CyclicDwell.lean`
 
@@ -27,6 +28,8 @@ Look at: division.
 
 Rests on: `Part5.IsFollowUpBars`.
 
+Conditions: `Part5.IsFollowUpBars E φ f Zs m T ε σ c`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part5.followUpBars_creepStrain_eq.{u_1} {ι : Type u_1} [Fintype ι] {E φ m : ι → ℝ} {f : ι → ℝ → ℝ}
   {Zs T : ℝ} {ε : ℝ → ℝ} {σ c : ι → ℝ → ℝ} (h : Part5.IsFollowUpBars E φ f Zs m T ε σ c) (i : ι)
@@ -44,6 +47,8 @@ stress: the section as a whole obeys the single-point relation `c̄ = Zs·ΔS/Ē
 Applied in `Part5.Example.creepStrain_applies`.
 
 Rests on: `Part5.IsFollowUpBars`.
+
+Conditions: `Nonempty ι`; `∀ (i : ι), 0 < E i`; `∀ (i : ι), 0 < φ i`; `Part5.IsFollowUpBars E φ f Zs m T ε σ c`; `t ∈ Set.Icc 0 T`.
 
 ```lean
 Part5.followUpBars_mean_creepStrain.{u_1} {ι : Type u_1} [Fintype ι] {E φ m : ι → ℝ}
@@ -67,6 +72,8 @@ Look at: division.
 
 Rests on: `Part5.IsFollowUpBars`.
 
+Conditions: `Nonempty ι`; `∀ (i : ι), 0 < E i`; `∀ (i : ι), 0 < φ i`; `Part5.IsFollowUpBars E φ f Zs m T ε σ c`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part5.followUpBars_excess.{u_1} {ι : Type u_1} [Fintype ι] {E φ m : ι → ℝ} {f : ι → ℝ → ℝ}
   {Zs T : ℝ} {ε : ℝ → ℝ} {σ c : ι → ℝ → ℝ} [Nonempty ι] (hE : ∀ (i : ι), 0 < E i)
@@ -87,6 +94,8 @@ tension, `dᵢ` exceeds the mean by at most `σ₀ᵢ/Eᵢ`, as in `F5`.
 Applied in `Part5.Example.yielding_applies`.
 
 Look at: division.
+
+Conditions: `Nonempty ι`; `∀ (i : ι), 0 < E i`; `∀ (i : ι), 0 < φ i`; `0 < Zs`; `∀ (i : ι), σ₁ i / E i + d i = σ₀ i / E i + Δε`; `Δε = (Zs - 1) * (∑ j, φ j * σ₀ j - ∑ j, φ j * σ₁ j) / ∑ j, φ j * E j`; `∀ (j : ι), 0 ≤ d j`; `0 ≤ σ₁ i`.
 
 ```lean
 Part5.inelasticStrain_of_dwell.{u_1} {ι : Type u_1} [Fintype ι] {E φ : ι → ℝ} {Zs : ℝ}
@@ -117,6 +126,8 @@ Look at: division.
 
 Rests on: `Part5.IsFollowUpBars`.
 
+Conditions: `Nonempty ι`; `∀ (i : ι), 0 < E i`; `∀ (i : ι), 0 < φ i`; `1 ≤ Zs`; `∀ (i : ι), ∀ t ∈ Set.Icc 0 T, 0 ≤ σ i t`; `Part5.IsFollowUpBars E φ f Zs m T ε σ c`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part5.followUpBars_creepStrain_le.{u_1} {ι : Type u_1} [Fintype ι] {E φ m : ι → ℝ} {f : ι → ℝ → ℝ}
   {Zs T : ℝ} {ε : ℝ → ℝ} {σ c : ι → ℝ → ℝ} [Nonempty ι] (hE : ∀ (i : ι), 0 < E i)
@@ -139,6 +150,8 @@ Applied in `Part5.Example.excess_applies`.
 Look at: division.
 
 Rests on: `Part5.IsFollowUpBars`.
+
+Conditions: `Nonempty ι`; `∀ (i : ι), 0 < E i`; `∀ (i : ι), 0 < φ i`; `0 < Zs`; `∀ (i : ι) (s : ℝ), 0 ≤ s → 0 ≤ f i s`; `∀ (i : ι), ∀ t ∈ Set.Icc 0 T, 0 ≤ σ i t`; `Part5.IsFollowUpBars E φ f Zs m T ε σ c`; `t ∈ Set.Icc 0 T`.
 
 ```lean
 Part5.followUpBars_excess_le.{u_1} {ι : Type u_1} [Fintype ι] {E φ m : ι → ℝ} {f : ι → ℝ → ℝ}
@@ -165,6 +178,8 @@ Look at: division.
 
 Rests on: `Part5.IsFollowUpBars`.
 
+Conditions: `Nonempty ι`; `∀ (i : ι), 0 < E i`; `∀ (i : ι), 0 < φ i`; `0 < Zs`; `∀ (i : ι) (s : ℝ), 0 ≤ s → 0 ≤ f i s`; `∀ (i : ι), ∀ t ∈ Set.Icc 0 T, 0 ≤ σ i t`; `Part5.IsFollowUpBars E φ f Zs m T ε σ c`; `t ∈ Set.Icc 0 T`; `∑ j, φ j * σ j t < ∑ j, φ j * σ j 0`.
+
 ```lean
 Part5.followUpBars_excess_share_le.{u_1} {ι : Type u_1} [Fintype ι] {E φ m : ι → ℝ}
   {f : ι → ℝ → ℝ} {Zs T : ℝ} {ε : ℝ → ℝ} {σ c : ι → ℝ → ℝ} [Nonempty ι] (hE : ∀ (i : ι), 0 < E i)
@@ -190,6 +205,8 @@ Look at: division.
 
 Rests on: `Part5.IsFollowUpBars`, `Part5.meanRate`.
 
+Conditions: `Nonempty ι`; `∀ (i : ι), 0 < E i`; `∀ (i : ι), 0 < φ i`; `0 < Zs`; `Part5.IsFollowUpBars E φ f Zs m T ε σ c`; `t ∈ Set.Ico 0 T`.
+
 ```lean
 Part5.followUpBars_stress_hasDeriv.{u_1} {ι : Type u_1} [Fintype ι] {E φ m : ι → ℝ}
   {f : ι → ℝ → ℝ} {Zs T : ℝ} {ε : ℝ → ℝ} {σ c : ι → ℝ → ℝ} [Nonempty ι] (hE : ∀ (i : ι), 0 < E i)
@@ -209,6 +226,8 @@ strain-controlled dwell, `−E·r`, and that of a dwell with the structural fact
 
 Look at: division.
 
+Conditions: `0 < Ei`; `1 ≤ Zs`; `0 ≤ a`; `a ≤ r`.
+
 ```lean
 Part5.sliceRate_fast {Ei Zs a r : ℝ} (hEi : 0 < Ei) (hZ : 1 ≤ Zs) (ha : 0 ≤ a) (hfast : a ≤ r) :
   -Ei * r ≤ Ei * ((1 - 1 / Zs) * a - r) ∧ Ei * ((1 - 1 / Zs) * a - r) ≤ -(Ei / Zs) * r
@@ -222,6 +241,8 @@ falls no faster than in a dwell with the structural factor. Its stress rises whe
 `r < (1 − 1/Zs)·a`.
 
 Look at: division.
+
+Conditions: `0 < Ei`; `1 ≤ Zs`; `r ≤ a`; `r < (1 - 1 / Zs) * a`.
 
 ```lean
 Part5.sliceRate_slow {Ei Zs a r : ℝ} (hEi : 0 < Ei) (hZ : 1 ≤ Zs) (hslow : r ≤ a) :
@@ -238,6 +259,8 @@ follow-up factor one, the slice's own creep law and its own start-of-dwell stres
 Applied in `Part5.Example.held_isDwell`.
 
 Rests on: `Part1.IsDwell`, `Part5.IsFollowUpBars`.
+
+Conditions: `Nonempty ι`; `∀ (i : ι), 0 < E i`; `∀ (i : ι), 0 < φ i`; `Part5.IsFollowUpBars E φ f 1 m T ε σ c`.
 
 ```lean
 Part5.followUpBars_isDwell_of_strainControl.{u_1} {ι : Type u_1} [Fintype ι] {E φ m : ι → ℝ}
@@ -264,6 +287,8 @@ Look at: division.
 
 Rests on: `Part1.IsDwell`.
 
+Conditions: `0 < EL`; `0 < EB`; `Monotone fL`; `Monotone fB`; `fB 0 = 0`; `∀ (s : ℝ), 0 ≤ s → fB s ≤ fL (q * s)`; `∀ (s : ℝ), 0 ≤ s → EL * fL (q * s) ≤ q * EB * fB s`; `0 ≤ σ0B`; `q * σ0B ≤ σ0L`; `Part1.IsDwell EL (fun x => 1) fL σ0L T σL`; `Part1.IsDwell EB (fun x => 1) fB σ0B T σB`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part5.hardSlice_creep_ge {EL EB q σ0L σ0B T : ℝ} {fL fB σL σB : ℝ → ℝ} (hEL : 0 < EL)
   (hEB : 0 < EB) (hfL : Monotone fL) (hfB : Monotone fB) (hfB0 : fB 0 = 0)
@@ -287,6 +312,8 @@ Applied in `Part5.Example.criterion_applies`.
 Look at: real power, division.
 
 Rests on: `Part1.norton`, `Part1.IsDwell`.
+
+Conditions: `0 < EL`; `0 < EB`; `EL ≤ k ^ (1 / n) * EB`; `0 < A`; `0 < n`; `0 < k`; `0 ≤ σ0B`; `k ^ (1 / n) * σ0B ≤ σ0L`; `Part1.IsDwell EL (fun x => 1) (Part1.norton (A / k) n) σ0L T σL`; `Part1.IsDwell EB (fun x => 1) (Part1.norton A n) σ0B T σB`; `t ∈ Set.Icc 0 T`.
 
 ```lean
 Part5.nortonSlice_creep_ge {EL EB A n k σ0L σ0B T : ℝ} {σL σB : ℝ → ℝ} (hEL : 0 < EL)
@@ -312,6 +339,8 @@ Look at: division.
 
 Rests on: `Part1.IsDwell`.
 
+Conditions: `0 < EB`; `EB ≤ EL`; `Monotone fL`; `Monotone fB`; `fB 0 = 0`; `∀ (s : ℝ), 0 ≤ s → fL s ≤ fB s`; `0 ≤ σ0B`; `σ0L ≤ σ0B`; `Part1.IsDwell EL (fun x => 1) fL σ0L T σL`; `Part1.IsDwell EB (fun x => 1) fB σ0B T σB`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part5.hardSlice_creep_le {EL EB σ0L σ0B T : ℝ} {fL fB σL σB : ℝ → ℝ} (hEB : 0 < EB) (hE : EB ≤ EL)
   (hfL : Monotone fL) (hfB : Monotone fB) (hfB0 : fB 0 = 0) (hle : ∀ (s : ℝ), 0 ≤ s → fL s ≤ fB s)
@@ -334,6 +363,8 @@ Look at: division.
 
 Rests on: `Part1.IsDwell`.
 
+Conditions: `0 < h`; `Part1.IsDwell E (fun x => 1) g s₀ T σ`.
+
 ```lean
 Part5.dwell_scaling {E h s₀ T : ℝ} {g σ : ℝ → ℝ} (hh : 0 < h)
   (hd : Part1.IsDwell E (fun x => 1) g s₀ T σ) :
@@ -351,6 +382,8 @@ Applied in `Part5.Example.scaled_applies`.
 Look at: division.
 
 Rests on: `Part1.IsDwell`.
+
+Conditions: `0 < E`; `1 ≤ h`; `Monotone g`; `g 0 = 0`; `0 ≤ s₀`; `Part1.IsDwell E (fun x => 1) g s₀ T σ`; `t ∈ Set.Icc 0 T`.
 
 ```lean
 Part5.dwell_scaling_bounds {E h s₀ T t : ℝ} {g σ : ℝ → ℝ} (hE : 0 < E) (hh : 1 ≤ h)
@@ -372,6 +405,8 @@ Applied in `Part5.Example.scaled_applies`.
 Look at: division.
 
 Rests on: `Part1.IsDwell`.
+
+Conditions: `0 < E`; `1 ≤ h`; `Monotone g`; `g 0 = 0`; `0 ≤ s₀`; `Part1.IsDwell E (fun x => 1) g s₀ T σB`; `Part1.IsDwell E (fun x => 1) (fun s => g (s / h)) (h * s₀) T σL`; `t ∈ Set.Icc 0 T`.
 
 ```lean
 Part5.scaledSlice_spec {E h s₀ T t : ℝ} {g σB σL : ℝ → ℝ} (hE : 0 < E) (hh : 1 ≤ h)
@@ -400,6 +435,8 @@ Look at: real power, division.
 
 Rests on: `Part1.norton`, `Part1.nortonRelax`.
 
+Conditions: `0 < E`; `0 < A`; `1 < n`; `0 < m`; `0 < k`; `m < k ^ (1 / n)`; `0 < σ0B`; `0 < σ0L`; `0 ≤ t`.
+
 ```lean
 Part5.nortonSlice_rate_crossover {E A n m k σ0L σ0B t : ℝ} (hE : 0 < E) (hA : 0 < A) (hn : 1 < n)
   (hm : 0 < m) (hk0 : 0 < k) (hmk : m < k ^ (1 / n)) (hσB : 0 < σ0B) (hσL : 0 < σ0L)
@@ -420,6 +457,8 @@ beginning, which is `H1a`.
 
 Look at: real power, division.
 
+Conditions: `0 < E`; `0 < A`; `1 < n`; `0 < k`; `m < k ^ (1 / n)`; `0 < σ0B`; `0 < σ0L`.
+
 ```lean
 Part5.crossoverTime_pos_iff {E A n m k σ0L σ0B : ℝ} (hE : 0 < E) (hA : 0 < A) (hn : 1 < n)
   (hk0 : 0 < k) (hmk : m < k ^ (1 / n)) (hσB : 0 < σ0B) (hσL : 0 < σ0L) :
@@ -439,6 +478,8 @@ Applied in `Part5.Example.repeat_applies`.
 
 Rests on: `Part5.clampY`, `Part5.nextStart`.
 
+Conditions: `0 ≤ σy`; `2 * σy ≤ R`; `s - ρ ≤ σy`.
+
 ```lean
 Part5.nextStart_reset {σy R s ρ : ℝ} (hσy : 0 ≤ σy) (hR : 2 * σy ≤ R) (hs : s - ρ ≤ σy) :
   Part5.nextStart σy R s ρ = σy
@@ -454,6 +495,8 @@ estimate of the start-of-dwell stress for a cycle inside shakedown, here derived
 Applied in `Part5.Example.repeat_applies`.
 
 Rests on: `Part5.clampY`, `Part5.nextStart`.
+
+Conditions: `0 ≤ R`; `R ≤ 2 * σy`; `s - ρ ≤ σy`.
 
 ```lean
 Part5.nextStart_shift {σy R s ρ : ℝ} (hR0 : 0 ≤ R) (hR : R ≤ 2 * σy) (hs : s - ρ ≤ σy) :
@@ -471,6 +514,8 @@ Applied in `Part5.Example.repeat_applies`.
 
 Rests on: `Part5.clampY`, `Part5.nextStart`.
 
+Conditions: `0 ≤ σy`; `0 ≤ R`; `s ≤ σy`; `0 < d`; `Part5.nextStart σy R s d = s`.
+
 ```lean
 Part5.steadyStart_of_repeat {σy R s d : ℝ} (hσy : 0 ≤ σy) (hR0 : 0 ≤ R) (hs : s ≤ σy) (hd : 0 < d)
   (hrepeat : Part5.nextStart σy R s d = s) : s = min σy (R - σy)
@@ -486,6 +531,8 @@ amount off any start stress above a positive level. Then the sequence does not r
 tends to `max (R − σy) 0`.
 
 Applied in `Part5.Example.fall_applies`.
+
+Conditions: `∀ (x : ℝ), 0 ≤ x → 0 ≤ ρ x`; `∀ (x : ℝ), 0 ≤ x → ρ x ≤ x`; `∀ (ℓ : ℝ), 0 < ℓ → ∃ δ, 0 < δ ∧ ∀ (x : ℝ), ℓ ≤ x → δ ≤ ρ x`; `0 ≤ s 0`; `R - σy ≤ s 0`; `∀ (k : ℕ), s (k + 1) = max (s k - ρ (s k)) (R - σy)`.
 
 ```lean
 Part5.startStress_tendsto {σy R : ℝ} {ρ : ℝ → ℝ} {s : ℕ → ℝ} (hρ0 : ∀ (x : ℝ), 0 ≤ x → 0 ≤ ρ x)
@@ -509,6 +556,8 @@ Applied in `Part5.Example.once_applies`.
 
 Look at: division.
 
+Conditions: `0 < E`; `∀ (k : ℕ), s (k + 1) = s k - ρ k`; `∀ (k : ℕ), 0 ≤ s k`.
+
 ```lean
 Part5.total_drop_le {E : ℝ} {s ρ : ℕ → ℝ} (hE : 0 < E) (hstep : ∀ (k : ℕ), s (k + 1) = s k - ρ k)
   (hnn : ∀ (k : ℕ), 0 ≤ s k) (N : ℕ) :
@@ -522,6 +571,8 @@ tension at `s − ρ`. On unloading its trial stress `s − ρ − R` is not bel
 yield, and its next dwell starts where this one ended. That is the condition of `K4`.
 
 Rests on: `Part5.clampY`, `Part5.nextStart`.
+
+Conditions: `0 ≤ R`; `R ≤ σy`; `s - ρ ≤ σy`; `0 ≤ s - ρ`.
 
 ```lean
 Part5.nextStart_of_hard {σy R s ρ : ℝ} (hR0 : 0 ≤ R) (hR : R ≤ σy) (hs : s - ρ ≤ σy)
@@ -538,6 +589,8 @@ compression each cycle equals the creep strain of the dwell, `ρ/E`: the stress 
 would have reached had it stayed elastic, `−σy − ρ`, lies `ρ` beyond yield.
 
 Rests on: `Part5.clampY`, `Part5.nextStart`.
+
+Conditions: `R ≤ 2 * σy`; `σy ≤ R`; `0 ≤ ρ`.
 
 ```lean
 Part5.steadyCycle {σy R ρ : ℝ} (hR : R ≤ 2 * σy) (hR' : σy ≤ R) (hρ : 0 ≤ ρ) :
@@ -562,6 +615,8 @@ Applied in `Part5.Example.followUp_applies`.
 
 Look at: division.
 
+Conditions: `0 < L`; `0 < a`; `0 < Ebar`; `0 ≤ C`; `∀ t ∈ Set.Icc 0 T, L * ε t + C * (a * S t) = L * ε 0 + C * (a * S 0)`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part5.followUp_of_series {L a Ebar C T : ℝ} {ε S : ℝ → ℝ} (hL : 0 < L) (ha : 0 < a)
   (hE : 0 < Ebar) (hC : 0 ≤ C)
@@ -583,6 +638,8 @@ Look at: division.
 
 Rests on: `Part1.IsDwell`, `Part5.IsFollowUpBars`.
 
+Conditions: `Nonempty ι`; `0 < E`; `∀ (i : ι), 0 < φ i`; `0 < Zs`; `Part1.IsDwell E (fun x => Zs) f σ₀ T σ`.
+
 ```lean
 Part5.homogeneous_isFollowUpBars.{u_1} {ι : Type u_1} [Fintype ι] [Nonempty ι] {E Zs σ₀ T : ℝ}
   {φ : ι → ℝ} {f σ : ℝ → ℝ} (hE : 0 < E) (hφ : ∀ (i : ι), 0 < φ i) (hZ : 0 < Zs)
@@ -602,6 +659,8 @@ Look at: division.
 
 Rests on: `Part5.sliceFactor`.
 
+Conditions: `1 ≤ Zs`; `0 ≤ a`; `0 < r`; `r ≠ (1 - 1 / Zs) * a`; `a ≤ r`; `r ≤ a`; `(1 - 1 / Zs) * a < r`.
+
 ```lean
 Part5.sliceFactor_spec {Ei Zs a r : ℝ} (hZ : 1 ≤ Zs) (ha : 0 ≤ a) (hr : 0 < r) :
   (r ≠ (1 - 1 / Zs) * a → Ei * ((1 - 1 / Zs) * a - r) = -(Ei * r / Part5.sliceFactor Zs a r)) ∧
@@ -615,6 +674,8 @@ Part5.sliceFactor_spec {Ei Zs a r : ℝ} (hZ : 1 ≤ Zs) (ha : 0 ≤ a) (hr : 0 
 `k^(1/n)·σ0B ≤ σ0L` of `H1a` is `(σ0L/σ0B)ⁿ ≥ k`.
 
 Look at: real power, division.
+
+Conditions: `0 < n`; `0 < k`; `0 < σ0B`; `0 < σ0L`.
 
 ```lean
 Part5.criterion_iff {n k σ0L σ0B : ℝ} (hn : 0 < n) (hk : 0 < k) (hσB : 0 < σ0B) (hσL : 0 < σ0L) :
@@ -632,6 +693,8 @@ Applied in `Part5.Example.crossover_applies`.
 Look at: real power, division.
 
 Rests on: `Part1.nortonRelax`.
+
+Conditions: `0 < E`; `0 < A`; `1 < n`; `0 < m`; `0 < k`; `m < k ^ (1 / n)`; `0 < σ0B`; `0 < σ0L`; `0 < t`; `t ≤ (k ^ ((n - 1) / n) * σ0L ^ (1 - n) - σ0B ^ (1 - n)) / ((n - 1) * E * A * (1 - m * k ^ (-1 / n)))`.
 
 ```lean
 Part5.nortonSlice_strain_behind {E A n m k σ0L σ0B t : ℝ} (hE : 0 < E) (hA : 0 < A) (hn : 1 < n)
@@ -659,6 +722,8 @@ Look at: division.
 
 Rests on: `Part1.nortonRelax`.
 
+Conditions: `0 < EL`; `0 < EB`; `0 < AL`; `0 < AB`; `1 < n`; `σ0B / EB < σ0L / EL`.
+
 ```lean
 Part5.nortonSlice_eventually_ahead {EL EB AL AB n σ0L σ0B : ℝ} (hEL : 0 < EL) (hEB : 0 < EB)
   (hAL : 0 < AL) (hAB : 0 < AB) (hn : 1 < n) (hstart : σ0B / EB < σ0L / EL) :
@@ -680,6 +745,8 @@ Applied in `Part5.Example.crossover_applies`.
 Look at: real power, division.
 
 Rests on: `Part1.norton`, `Part1.IsDwell`.
+
+Conditions: `0 < E`; `0 < A`; `1 < n`; `0 < m`; `0 < k`; `m < k ^ (1 / n)`; `0 < σ0B`; `0 < σ0L`; `Part1.IsDwell (m * E) (fun x => 1) (Part1.norton (A / k) n) σ0L T σL`; `Part1.IsDwell E (fun x => 1) (Part1.norton A n) σ0B T σB`; `t ∈ Set.Icc 0 T`; `0 < t`; `t ≤ (k ^ ((n - 1) / n) * σ0L ^ (1 - n) - σ0B ^ (1 - n)) / ((n - 1) * E * A * (1 - m * k ^ (-1 / n)))`.
 
 ```lean
 Part5.slice_crossover {E A n m k σ0L σ0B T : ℝ} {σL σB : ℝ → ℝ} (hE : 0 < E) (hA : 0 < A)
@@ -709,6 +776,8 @@ Look at: division.
 
 Rests on: `Part1.norton`, `Part1.IsDwell`.
 
+Conditions: `0 < EL`; `0 < EB`; `0 < AL`; `0 < AB`; `1 < n`; `0 < σ0L`; `0 < σ0B`; `σ0B / EB < σ0L / EL`; `T ≥ T₀`; `Part1.IsDwell EL (fun x => 1) (Part1.norton AL n) σ0L T σL`; `Part1.IsDwell EB (fun x => 1) (Part1.norton AB n) σ0B T σB`.
+
 ```lean
 Part5.slice_ahead_in_long_dwell {EL EB AL AB n σ0L σ0B : ℝ} (hEL : 0 < EL) (hEB : 0 < EB)
   (hAL : 0 < AL) (hAB : 0 < AB) (hn : 1 < n) (hσL : 0 < σ0L) (hσB : 0 < σ0B)
@@ -735,6 +804,8 @@ Look at: division.
 
 Rests on: `Part1.norton`, `Part1.IsDwell`.
 
+Conditions: `0 < EL`; `0 < EB`; `0 < AL`; `0 < AB`; `0 < n`; `0 ≤ σ0L`; `0 ≤ σ0B`; `σ0B / EB ≤ σ0L / EL`; `Part1.norton AB n σ0B ≤ Part1.norton AL n σ0L`; `Part1.IsDwell EL (fun x => 1) (Part1.norton AL n) σ0L T σL`; `Part1.IsDwell EB (fun x => 1) (Part1.norton AB n) σ0B T σB`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part5.nortonSlices_creep_le {EL EB AL AB n σ0L σ0B T : ℝ} {σL σB : ℝ → ℝ} (hEL : 0 < EL)
   (hEB : 0 < EB) (hAL : 0 < AL) (hAB : 0 < AB) (hn : 0 < n) (hσL : 0 ≤ σ0L) (hσB : 0 ≤ σ0B)
@@ -757,6 +828,8 @@ Applied in `Part5.Example.complete_applies`.
 Look at: division.
 
 Rests on: `Part1.norton`, `Part1.IsDwell`.
+
+Conditions: `0 < EL`; `0 < EB`; `0 < AL`; `0 < AB`; `1 < n`; `0 < σ0L`; `0 < σ0B`.
 
 ```lean
 Part5.nortonSlices_creep_le_iff {EL EB AL AB n σ0L σ0B : ℝ} (hEL : 0 < EL) (hEB : 0 < EB)
@@ -784,6 +857,8 @@ Look at: real power, division.
 
 Rests on: `Part1.norton`.
 
+Conditions: `0 < E`; `0 < A`; `0 < n`; `0 < m`; `0 < k`; `0 ≤ σ0L`; `0 ≤ σ0B`.
+
 ```lean
 Part5.start_criterion_iff {E A n m k σ0L σ0B : ℝ} (hE : 0 < E) (hA : 0 < A) (hn : 0 < n)
   (hm : 0 < m) (hk : 0 < k) (hσL : 0 ≤ σ0L) (hσB : 0 ≤ σ0B) :
@@ -808,6 +883,8 @@ Look at: division.
 
 Rests on: `Part5.clampY`, `Part5.IsPlasticStep`.
 
+Conditions: `0 < E`; `Part5.IsPlasticStep E σy e σ p`; `AntitoneOn e (Set.Icc 0 1) ∨ MonotoneOn e (Set.Icc 0 1)`.
+
 ```lean
 Part5.IsPlasticStep.stress_eq {E σy : ℝ} {e σ p : ℝ → ℝ} (hE : 0 < E)
   (h : Part5.IsPlasticStep E σy e σ p)
@@ -827,6 +904,8 @@ Applied in `Part5.Example.followUpCycle_applies`.
 
 Rests on: `Part5.IsPlasticStep`.
 
+Conditions: `0 < E`; `|s| ≤ σy`; `ContinuousOn e (Set.Icc 0 1)`; `AntitoneOn e (Set.Icc 0 1)`.
+
 ```lean
 Part5.exists_isPlasticStep {E σy s : ℝ} {e : ℝ → ℝ} (hE : 0 < E) (hs : |s| ≤ σy)
   (hc : ContinuousOn e (Set.Icc 0 1)) (he : AntitoneOn e (Set.Icc 0 1)) :
@@ -842,6 +921,8 @@ plasticity in both steps the next dwell starts at `nextStart σy (E·Δε) s ρ`
 Applied in `Part5.Example.cycle_applies`.
 
 Rests on: `Part5.clampY`, `Part5.nextStart`, `Part5.IsPlasticStep`.
+
+Conditions: `0 < E`; `Part5.IsPlasticStep E σy e₁ σ₁ p₁`; `Part5.IsPlasticStep E σy e₂ σ₂ p₂`; `AntitoneOn e₁ (Set.Icc 0 1)`; `MonotoneOn e₂ (Set.Icc 0 1)`; `e₁ 1 - e₁ 0 = -Δε`; `e₂ 1 - e₂ 0 = Δε`; `σ₁ 0 = s - ρ`; `σ₂ 0 = σ₁ 1`.
 
 ```lean
 Part5.nextStart_of_plasticSteps {E σy Δε s ρ : ℝ} {e₁ σ₁ p₁ e₂ σ₂ p₂ : ℝ → ℝ} (hE : 0 < E)
@@ -862,6 +943,8 @@ Applied in `Part5.Example.followUpCycle_applies`.
 
 Rests on: `Part5.clampY`, `Part5.nextStart`, `Part5.IsPlasticStep`.
 
+Conditions: `0 < E`; `Part5.IsPlasticStep E σy e₁ σ₁ p₁`; `Part5.IsPlasticStep E σy e₂ σ₂ p₂`; `AntitoneOn e₁ (Set.Icc 0 1)`; `MonotoneOn e₂ (Set.Icc 0 1)`; `e₁ 1 - e₁ 0 = -(Δε + g)`; `e₂ 1 - e₂ 0 = Δε`; `σ₁ 0 = s - ρ`; `σ₂ 0 = σ₁ 1`.
+
 ```lean
 Part5.nextStart_of_followUp {E σy Δε g s ρ : ℝ} {e₁ σ₁ p₁ e₂ σ₂ p₂ : ℝ → ℝ} (hE : 0 < E)
   (h₁ : Part5.IsPlasticStep E σy e₁ σ₁ p₁) (h₂ : Part5.IsPlasticStep E σy e₂ σ₂ p₂)
@@ -881,6 +964,8 @@ are the hypotheses of `K3`.
 Applied in `Part5.Example.steady_applies`.
 
 Rests on: `Part1.IsDwell`.
+
+Conditions: `0 < E`; `0 < T`; `Monotone f`; `f 0 = 0`; `∀ (s : ℝ), 0 < s → 0 < f s`; `∀ (x : ℝ), 0 ≤ x → Part1.IsDwell E (fun x => 1) f x T (S x)`; `0 ≤ x`; `0 < ℓ`; `ℓ ≤ x`.
 
 ```lean
 Part5.dwellDrop_spec {E T : ℝ} {f : ℝ → ℝ} {S : ℝ → ℝ → ℝ} (hE : 0 < E) (hT : 0 < T)
@@ -907,6 +992,8 @@ Applied in `Part5.Example.steady_applies`.
 
 Rests on: `Part1.IsDwell`, `Part5.clampY`, `Part5.nextStart`.
 
+Conditions: `0 < E`; `0 < T`; `Monotone f`; `f 0 = 0`; `∀ (x : ℝ), 0 < x → 0 < f x`; `∀ (x : ℝ), 0 ≤ x → Part1.IsDwell E (fun x => 1) f x T (S x)`; `0 < σy`; `0 ≤ R`; `0 ≤ s 0`; `s 0 ≤ σy`; `∀ (k : ℕ), s (k + 1) = Part5.nextStart σy R (s k) (s k - S (s k) T)`; `R ≤ 2 * σy`.
+
 ```lean
 Part5.startStress_tendsto_steady {E T σy R : ℝ} {f : ℝ → ℝ} {S : ℝ → ℝ → ℝ} {s : ℕ → ℝ}
   (hE : 0 < E) (hT : 0 < T) (hf : Monotone f) (hf0 : f 0 = 0) (hfpos : ∀ (x : ℝ), 0 < x → 0 < f x)
@@ -928,6 +1015,8 @@ Applied in `Part5.Example.nortonSteady_applies`.
 
 Rests on: `Part1.nortonRelax`, `Part5.clampY`, `Part5.nextStart`, `Part5.nortonFrom`.
 
+Conditions: `0 < E`; `0 < A`; `1 < n`; `0 < T`; `0 < σy`; `0 ≤ R`; `0 ≤ s 0`; `s 0 ≤ σy`; `∀ (k : ℕ), s (k + 1) = Part5.nextStart σy R (s k) (s k - Part5.nortonFrom E A n (s k) T)`; `R ≤ 2 * σy`.
+
 ```lean
 Part5.nortonStart_tendsto_steady {E A n T σy R : ℝ} {s : ℕ → ℝ} (hE : 0 < E) (hA : 0 < A)
   (hn : 1 < n) (hT : 0 < T) (hσy : 0 < σy) (hR : 0 ≤ R) (h0 : 0 ≤ s 0) (h0' : s 0 ≤ σy)
@@ -943,6 +1032,8 @@ Part5.nortonStart_tendsto_steady {E A n T σy R : ℝ} {s : ℕ → ℝ} (hE : 0
 stress is at most `R/2`, and it is `R/2` only for the slice with `σy = R/2`.
 
 Look at: division.
+
+Conditions: `0 < R`.
 
 ```lean
 Part5.steadyStart_le_half {σy R : ℝ} (hR : 0 < R) :
@@ -963,6 +1054,8 @@ Applied in `Part5.Example.cycle_applies`.
 Look at: division.
 
 Rests on: `Part5.IsPlasticStep`.
+
+Conditions: `0 < E`; `E * Δε ≤ 2 * σy`; `σy ≤ E * Δε`; `0 ≤ ρ`; `Part5.IsPlasticStep E σy e₁ σ₁ p₁`; `Part5.IsPlasticStep E σy e₂ σ₂ p₂`; `AntitoneOn e₁ (Set.Icc 0 1)`; `MonotoneOn e₂ (Set.Icc 0 1)`; `e₁ 1 - e₁ 0 = -Δε`; `e₂ 1 - e₂ 0 = Δε`; `σ₁ 0 = E * Δε - σy - ρ`; `σ₂ 0 = σ₁ 1`.
 
 ```lean
 Part5.steadyCycle_plastic {E σy Δε ρ : ℝ} {e₁ σ₁ p₁ e₂ σ₂ p₂ : ℝ → ℝ} (hE : 0 < E)
@@ -994,6 +1087,8 @@ Look at: real power, division.
 
 Rests on: `Part1.norton`, `Part1.IsDwell`.
 
+Conditions: `0 < E`; `0 < A`; `0 < n`; `0 < m`; `0 < k`; `0 < σB`; `0 ≤ T`; `Part1.IsDwell E (fun x => 1) (Part1.norton A n) (max 0 (min σB (R - σB))) T sB`; `Part1.IsDwell (m * E) (fun x => 1) (Part1.norton (A / k) n) (max 0 (min σy (m * R - σy))) T sL`; `(2 * m - min m (k ^ (1 / n))) * σB ≤ σy`; `m * R ≤ σy + min m (k ^ (1 / n)) * σB`; `max m (k ^ (1 / n)) * σB ≤ σy`; `σy + max m (k ^ (1 / n)) * σB ≤ m * R`.
+
 ```lean
 Part5.steadyCycle_regions {E A n m k σB σy R T : ℝ} {sB sL : ℝ → ℝ} (hE : 0 < E) (hA : 0 < A)
   (hn : 0 < n) (hm : 0 < m) (hk : 0 < k) (hσB : 0 < σB) (hT : 0 ≤ T)
@@ -1019,6 +1114,8 @@ Applied in `Part5.Example.between_ranges_apply`.
 Look at: real power, division.
 
 Rests on: `Part1.norton`, `Part1.IsDwell`.
+
+Conditions: `0 < E`; `0 < A`; `1 < n`; `0 < m`; `0 < k`; `0 < σB`; `max m (k ^ (1 / n)) * σB < σy`; `σy + min m (k ^ (1 / n)) * σB < m * R`; `m * R < σy + max m (k ^ (1 / n)) * σB`.
 
 ```lean
 Part5.steadyCycle_between {E A n m k σB σy R : ℝ} (hE : 0 < E) (hA : 0 < A) (hn : 1 < n)

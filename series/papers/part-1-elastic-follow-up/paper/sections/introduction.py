@@ -74,42 +74,21 @@ def section(paper: Context) -> list:
             "proved in Lean. The contributions are as follows.",
         ),
         bullets(
-            f"""**Master curve of dwell damage.** For Norton creep and a power-law ductility in
-            strain rate and stress, the damage of a dwell is the product of a reference damage,
-            which contains no creep coefficient, and a single curve of the relaxation ratio
-            ({n.name("master-curve")}). The curve has one maximum, which bounds the damage of the
-            dwell for every creep coefficient ({n.name("worst-case")}, {n.name("shelves")}). The
-            conditions are one Norton exponent over the entire relaxation and, for the maximum, a
-            ductility assigned to strain rate in the transition region with $0 < n_1 < 1$ and $m_1
-            >= 0$.""",
-            f"""**Dependence of the conservative creep law on the ductility model**
-            ({n.name("conservative-law")}). The scatter is assumed to affect the creep coefficient
-            and not the ductility constants. If the ductility is a function of strain rate in the
-            transition region, neither the highest nor the lowest creep rate of the band is
-            conservative in every case. If the ductility is a function of stress only and does not
-            increase with stress, the highest creep rate is conservative. If the damage rate is a
-            function of stress only and does not decrease with stress, as in a time-fraction rule,
-            the lowest creep rate is conservative. Tests on one cast cannot distinguish these
-            cases. The first case is therefore a property of the rate-assigned model and not a
-            finding about the steel.""",
-            f"""**Effect of a non-relaxing mean stress** ({n.name("constraint")}). If part of the
-            mean stress does not relax, and the multiaxial ductility factor is exponential in the
-            ratio of mean to equivalent stress, the bound does not hold for $n_1 <= 1$. For $n_1 <
-            1$ the highest creep rate is conservative at and above a specified level of
-            constraint.""",
-            f"""**Effect of the follow-up factor without strain hardening**
-            ({n.name("direction")}, {n.name("proportional")}). For Norton creep with $n > 1$, no
-            primary load and a ductility without shelves, a larger follow-up factor is conservative
-            if and only if $n_1 <= 1 + m_1 \\/ n$. With shelves it is conservative if this condition
-            holds, with or without a primary load. For a creep law without strain hardening and no
-            primary load, the damage increases at most in proportion to $Z$.""",
+            f"""**Master curve of dwell damage.**
+            {paper.claim("master-curve", see=f"{n.name('master-curve')}, {n.name('worst-case')}")}
+            {paper.claim("bound", see=n.name("shelves"))}""",
+            f"""**Dependence of the conservative creep law on the ductility model.**
+            {paper.claim("conservative-law", see=n.name("conservative-law"))}
+            {paper.claim("one-cast")} The last case is therefore a property of a ductility that is
+            assigned to strain rate and not a finding about the steel.""",
+            f"""**Effect of a non-relaxing mean stress.**
+            {paper.claim("mean-stress", see=n.name("constraint"))}""",
+            f"""**Effect of the follow-up factor without strain hardening.**
+            {paper.claim("follow-up", see=n.name("direction"))}
+            {paper.claim("in-proportion", see=n.name("proportional"))}""",
             f"""**Effect of the follow-up factor with primary and secondary creep and strain
-            hardening** ({n.name("primary-hardening")}). Without a primary load a larger factor
-            remains conservative if the secondary stress exponent is at least 1 and does not exceed
-            the primary one, $n_1 <= 1$ and $m_1 >= 0$, for a ductility with constant shelves. With
-            a primary load it is conservative if the ductility depends on stress only and does not
-            increase with it. With a primary load and a ductility that depends on strain rate it can
-            be non-conservative.""",
+            hardening.** {paper.claim("strain-hardening", see=n.name("primary-hardening"))}
+            {paper.claim("counterexample")}""",
         ),
         text(
             "A result is described as *new* if it was not found in the sources that could be",

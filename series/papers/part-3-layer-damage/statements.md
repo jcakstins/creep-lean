@@ -8,7 +8,8 @@ checked, as Lean reads it, with every variable and every hypothesis.
 example that uses the statement on a written-out case, so its hypotheses can all hold
 at once. *Look at* names functions to which Lean gives a value where mathematics has
 none, such as a division by zero. *Rests on* names the definitions that the statement
-uses. They are at the end.
+uses. They are at the end. *Conditions* repeats every condition in the statement, and
+`tools/claims.py` reads it.
 
 ## `lean/Part3/Damage.lean`
 
@@ -25,6 +26,8 @@ Applied in `Part3.Example.creepStrain_applies`.
 Look at: division.
 
 Rests on: `Part2.IsBars`.
+
+Conditions: `Part2.IsBars E φ f P m T ε σ c`; `t ∈ Set.Icc 0 T`.
 
 ```lean
 Part3.bars_creepStrain_eq.{u_1} {ι : Type u_1} [Fintype ι] {E φ m : ι → ℝ} {f : ι → ℝ → ℝ}
@@ -44,6 +47,8 @@ strain the specimen has gained since loading by the bar's start over-strain, to 
 Applied in `Part3.Example.measured_applies`.
 
 Rests on: `Part2.IsBars`, `Part2.overStrain`.
+
+Conditions: `Nonempty ι`; `∀ (i : ι), 0 < E i`; `∀ (i : ι), 0 < φ i`; `∀ (i : ι), Monotone (f i)`; `∑ i, φ i * s i = P`; `∀ (i : ι), f i (s i) = r`; `∀ (j : ι), lo ≤ Part2.overStrain E s σ j`; `∀ (j : ι), Part2.overStrain E s σ j ≤ hi`; `Part2.IsBars E φ f P m T ε σ c`; `t ∈ Set.Icc 0 T`.
 
 ```lean
 Part3.bars_creepStrain_near_measured.{u_1} {ι : Type u_1} [Fintype ι] {E φ s m : ι → ℝ}
@@ -69,6 +74,8 @@ The creep strengths of the bars enter only through the allowance.
 Applied in `Part3.Example.order_applies`.
 
 Rests on: `Part2.IsBars`, `Part2.overStrain`.
+
+Conditions: `Nonempty ι`; `∀ (i : ι), 0 < E i`; `∀ (i : ι), 0 < φ i`; `∀ (i : ι), Monotone (f i)`; `∑ i, φ i * s i = P`; `∀ (i : ι), f i (s i) = r`; `∀ (j : ι), lo ≤ Part2.overStrain E s σ j`; `∀ (j : ι), Part2.overStrain E s σ j ≤ hi`; `Part2.IsBars E φ f P m T ε σ c`; `d i + 2 * (hi - lo) ≤ d j`; `t ∈ Set.Icc 0 T`; `d j ≤ c j t`.
 
 ```lean
 Part3.bars_damage_order.{u_1} {ι : Type u_1} [Fintype ι] {E φ s m d : ι → ℝ} {f : ι → ℝ → ℝ}
@@ -97,6 +104,8 @@ Look at: real power, division.
 
 Rests on: `Part1.norton`, `Part1.smde`, `Part1.damageRate`.
 
+Conditions: `∀ (i : ι), 0 < A i`; `∀ (i : ι), 0 < C i`; `0 < n`; `0 < r`.
+
 ```lean
 Part3.norton_smde_steady_damageRate.{u_1} {ι : Type u_1} {A C : ι → ℝ} {n n₁ m₁ r : ℝ}
   (hA : ∀ (i : ι), 0 < A i) (hC : ∀ (i : ι), 0 < C i) (hn : 0 < n) (hr : 0 < r) (i : ι) :
@@ -117,6 +126,8 @@ Applied in `Part3.Example.rates`.
 Look at: real power, division.
 
 Rests on: `Part1.norton`, `Part1.smde`, `Part1.damageRate`, `Part2.meanStrength`, `Part2.equivalentCoefficient`.
+
+Conditions: `Nonempty ι`; `∀ (i : ι), 0 < φ i`; `∀ (i : ι), 0 < A i`; `0 < C`; `0 < n`; `0 < r`; `0 ≤ m₁`; `∀ (j : ι), A j ^ (-(1 / n)) ≤ A i ^ (-(1 / n))`.
 
 ```lean
 Part3.uniform_layer_damage_understates.{u_1} {ι : Type u_1} [Fintype ι] [Nonempty ι] {φ A : ι → ℝ}
@@ -153,6 +164,8 @@ Applied in `Part3.Example.rates`.
 Look at: real power, division.
 
 Rests on: `Part1.norton`, `Part1.smde`, `Part1.damageRate`, `Part2.meanStrength`, `Part2.equivalentCoefficient`.
+
+Conditions: `Nonempty ι`; `∀ (i : ι), 0 < φ i`; `∀ (i : ι), 0 < A i`; `0 < φB`; `0 < AB`; `0 < C`; `0 < n`; `0 < P`; `0 ≤ m₁`; `R = P / (φB * AB ^ (-(1 / n)) + ∑ i, φ i * A i ^ (-(1 / n)))`.
 
 ```lean
 Part3.graded_section_against_uniform.{u_1} {ι : Type u_1} [Fintype ι] [Nonempty ι] {φ A : ι → ℝ}
@@ -193,6 +206,8 @@ Applied in `Part3.Example.layered_bar_applies`.
 
 Look at: division.
 
+Conditions: `J.Countable`; `ContinuousOn u (Set.Icc 0 b)`; `∀ r ∈ Set.Ioo 0 b \ J, HasDerivAt u (du r) r`; `∀ r ∈ Set.Ioo 0 b \ J, du r + u r / r + e = 0`; `r ∈ Set.Ioc 0 b`; `r ∈ Set.Ioo 0 b \ J`.
+
 ```lean
 Part3.bar_sideways_contraction {b e : ℝ} {u du : ℝ → ℝ} {J : Set ℝ} (hJ : J.Countable)
   (hcont : ContinuousOn u (Set.Icc 0 b)) (hderiv : ∀ r ∈ Set.Ioo 0 b \ J, HasDerivAt u (du r) r)
@@ -214,6 +229,8 @@ jumps included.
 
 Applied in `Part3.Example.layered_bar_applies`.
 
+Conditions: `J.Countable`; `ContinuousOn σr (Set.Ioc 0 b)`; `∀ r ∈ Set.Ioo 0 b \ J, HasDerivAt σr (dσr r) r`; `∀ r ∈ Set.Ioo 0 b \ J, r * dσr r = σt r - σr r`; `∀ r ∈ Set.Ioc 0 b \ J, 0 < lam r`; `∀ r ∈ Set.Ioc 0 b \ J, er r - et r = lam r * (σr r - σt r)`; `∀ r ∈ Set.Ioc 0 b \ J, er r = et r`; `σr b = 0`; `r ∈ Set.Ioc 0 b`; `r ∈ Set.Ioc 0 b \ J`.
+
 ```lean
 Part3.bar_steady_uniaxial {b : ℝ} {σr σt dσr lam er et : ℝ → ℝ} {J : Set ℝ} (hJ : J.Countable)
   (hcont : ContinuousOn σr (Set.Ioc 0 b))
@@ -233,6 +250,8 @@ Spindler's factor is one for any constants: the multiaxial ductility is the unia
 Look at: division.
 
 Rests on: `Part1.vonMises`, `Part3.spindler`.
+
+Conditions: `0 < σ`.
 
 ```lean
 Part3.uniaxial_state {p q σ : ℝ} (hσ : 0 < σ) :
@@ -261,6 +280,8 @@ difference for `ν = 0.3`, and not at all for `ν = 1/2`.
 
 Look at: division.
 
+Conditions: `0 < E`; `-1 < ν`; `ν < 1`; `(σz - ν * σt) / E + eL = σB / E + eB`; `(σt - ν * σz) / E - eL / 2 = -ν * σB / E - eB / 2`.
+
 ```lean
 Part3.thin_layer_hoop {E ν σz σt σB eL eB : ℝ} (hE : 0 < E) (hν : -1 < ν) (hν' : ν < 1)
   (haxial : (σz - ν * σt) / E + eL = σB / E + eB)
@@ -282,6 +303,8 @@ continuous. The equality of the radial and hoop rates that `T2` assumes is a con
 Applied in `Part3.Example.layered_bar_applies`.
 
 Look at: division.
+
+Conditions: `J.Countable`; `ContinuousOn σr (Set.Ioc 0 b)`; `∀ r ∈ Set.Ioo 0 b \ J, HasDerivAt σr (dσr r) r`; `∀ r ∈ Set.Ioo 0 b \ J, r * dσr r = σt r - σr r`; `σr b = 0`; `∀ r ∈ Set.Ioc 0 b \ J, 0 < lam r`; `ContinuousOn u (Set.Icc 0 b)`; `∀ r ∈ Set.Ioo 0 b \ J, HasDerivAt u (lam r * (σr r - (σr r + σt r + σz r) / 3)) r`; `∀ r ∈ Set.Ioc 0 b \ J, u r / r = lam r * (σt r - (σr r + σt r + σz r) / 3)`; `∀ r ∈ Set.Ioc 0 b \ J, e = lam r * (σz r - (σr r + σt r + σz r) / 3)`; `r ∈ Set.Ioc 0 b`; `r ∈ Set.Ioc 0 b \ J`.
 
 ```lean
 Part3.bar_steady_uniaxial_full {b e : ℝ} {σr σt σz dσr lam u : ℝ → ℝ} {J : Set ℝ}
@@ -306,6 +329,8 @@ velocity `u = −e·r/2`.
 Look at: division.
 
 Rests on: `Part1.vonMises`.
+
+Conditions: `0 < r`; `0 < s`.
 
 ```lean
 Part3.uniaxial_is_steady {e r s : ℝ} (hr : 0 < r) (hs : 0 < s) :
@@ -333,6 +358,8 @@ Look at: division.
 
 Rests on: `Part3.IsHardeningLayer`.
 
+Conditions: `0 < E`; `0 < φ`; `φ < 1`; `Monotone fB`; `Monotone fEnd`; `fEnd s = fB ((P - φ * s) / (1 - φ))`; `0 ≤ P`; `P ≤ s`; `0 ≤ fB 0`; `∀ t ∈ Set.Ico 0 T, ∀ (x : ℝ), 0 ≤ x → fEnd x ≤ fL t x ∧ fL t x ≤ fB x`; `∀ t ∈ Set.Ico 0 T, ∀ x < 0, fL t x ≤ 0`; `Part3.IsHardeningLayer E φ fB fL P T ε σB σL cB cL`; `t ∈ Set.Icc 0 T`.
+
 ```lean
 Part3.hardening_layer_stress {E φ P T s : ℝ} {fB fEnd : ℝ → ℝ} {fL : ℝ → ℝ → ℝ}
   {ε σB σL cB cL : ℝ → ℝ} (hE : 0 < E) (hφ : 0 < φ) (hφ' : φ < 1) (hfB : Monotone fB)
@@ -358,6 +385,8 @@ Applied in `Part3.Example.lag_applies`.
 Look at: real power, division.
 
 Rests on: `Part1.norton`, `Part3.IsHardeningLayer`.
+
+Conditions: `0 < E`; `0 < φ`; `φ < 1`; `0 < A`; `0 < n`; `1 ≤ ρ`; `0 ≤ P`; `∀ t ∈ Set.Ico 0 T, r t ∈ Set.Icc 1 ρ`; `Part3.IsHardeningLayer E φ (Part1.norton A n) (fun t => Part1.norton (A * r t ^ (-n)) n) P T ε σB σL cB cL`; `t ∈ Set.Icc 0 T`.
 
 ```lean
 Part3.hardening_layer_lag {E φ P T : ℝ} {ε σB σL cB cL : ℝ → ℝ} {A n ρ : ℝ} (hE : 0 < E)
@@ -387,6 +416,8 @@ Look at: division.
 
 Rests on: `Part2.IsTwoBar`, `Part2.followUp`, `Part2.partnerStress`, `Part2.redistLaw`, `Part2.startStress`.
 
+Conditions: `0 < E₁`; `0 < E₂`; `0 < φ₁`; `0 < φ₂`; `Monotone f₁`; `Monotone f₂`; `Part2.redistLaw φ₁ φ₂ f₁ f₂ P s = 0`; `s ≤ Part2.startStress E₁ E₂ φ₁ φ₂ P m`; `∀ (T : ℝ), Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`.
+
 ```lean
 Part3.precarburised_layer_excess {P s E₁ E₂ φ₁ φ₂ m : ℝ} {f₁ f₂ σ₁ σ₂ c₁ c₂ : ℝ → ℝ}
   (hE₁ : 0 < E₁) (hE₂ : 0 < E₂) (hφ₁ : 0 < φ₁) (hφ₂ : 0 < φ₂) (hf₁ : Monotone f₁)
@@ -415,6 +446,8 @@ Applied in `Part3.Example.creeps_more_applies`.
 Look at: division.
 
 Rests on: `Part2.IsTwoBar`, `Part2.followUp`, `Part2.startStress`, `Part3.IsHardeningLayer`.
+
+Conditions: `0 < E`; `0 < φ`; `φ < 1`; `Monotone fB`; `Monotone fEnd`; `fEnd s = fB ((P - φ * s) / (1 - φ))`; `0 ≤ P`; `P ≤ s`; `0 ≤ fB 0`; `∀ t ∈ Set.Ico 0 T₂, ∀ (x : ℝ), 0 ≤ x → fEnd x ≤ fL t x ∧ fL t x ≤ fB x`; `∀ t ∈ Set.Ico 0 T₂, ∀ x < 0, fL t x ≤ 0`; `s ≤ Part2.startStress E E (1 - φ) φ P m`; `Part2.IsTwoBar E E (1 - φ) φ fB fEnd P m T₁ σ₁ σ₂ c₁ c₂`; `Part3.IsHardeningLayer E φ fB fL P T₂ ε σB σL cB cL`; `t₁ ∈ Set.Icc 0 T₁`; `t₂ ∈ Set.Icc 0 T₂`; `σ₁ t₁ / E + c₁ t₁ - (σ₁ 0 / E + c₁ 0) = ε t₂ - ε 0`.
 
 ```lean
 Part3.precarburised_layer_creeps_more {E φ P s : ℝ} {fB fEnd : ℝ → ℝ} {fL : ℝ → ℝ → ℝ}

@@ -5,7 +5,10 @@ tables and the words inside figures. The register is that of an engineering jour
 impersonal and dry. `tools/wording.py` enforces what a program can see. A referee reads the rest.
 
 A change of style never changes a claim. Every condition of a result stays in every sentence that
-repeats it. The words change; the set of cases that the sentence covers does not.
+repeats it. The words change; the set of cases that the sentence covers does not. A summary
+therefore takes the sentence on a result from `claims.toml` ("Claims" in
+[`verification.md`](verification.md)). What is written around it gives the context, the method and
+the limits, and no result.
 
 ## A paper stands alone
 
@@ -76,7 +79,10 @@ verification, limitations, the statement on AI, appendices.
   No contractions, no rhetorical questions, no slogans, no emphasis for effect. Italics mark a
   defined term at its first use.
 - Results are reported in the present tense, what was done in the past tense or the passive.
-- "Safe", "always" and "never" are claims. They stand only with the proof and its conditions.
+- "Conservative", "always", "never", "any", "bounded by" are claims. They stand only with the proof
+  and its conditions. "Conservative" says for what: stress, creep strain, damage or crack growth.
+- "Higher" is not "at least as high". "At every instant" is not "at each stress". "Not increased" is
+  not "reduced".
 
 ## What does not change
 

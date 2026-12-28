@@ -1,0 +1,48 @@
+# paper.toml: a paper's first page. The title, the subtitle, the authors and a status line are
+# centred over the text; the abstract opens the flow under them. Boxes are in millimetres from
+# the top-left of the paper (a negative width reaches that far from the right edge).
+format = 1
+medium = "page"
+description = "A paper's first page: title, subtitle, authors and a status line centred over the text."
+next = "paper-next"
+
+[areas.title]
+takes = "report"
+show = ["title"]
+box = [30, 27, -30, 9]
+align = "top"
+size = "title"
+font = "heading"
+weight = 700
+
+[areas.subtitle]
+takes = "report"
+show = ["subtitle"]
+box = [30, 37.5, -30, 13]
+align = "top"
+size = "heading"
+font = "heading"
+weight = 400
+
+[areas.authors]              # names and what goes with them, as Markdown: Report.place(authors=...)
+takes = "text"
+box = [30, 54, -30, 12]
+align = "top"
+size = "body"
+
+[areas.status]               # a draft's status, or a journal's received and accepted dates
+takes = "text"
+box = [30, 68, -30, 12]
+align = "top"
+size = "caption"
+color = "text-muted"
+
+[areas.page]
+takes = "report"
+show = ["page"]
+edge = "bottom"
+align = "center"
+
+[areas.body]
+takes = "flow"
+box = [30, 84, -30, -27]
