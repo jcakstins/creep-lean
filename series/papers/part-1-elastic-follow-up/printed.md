@@ -6,7 +6,7 @@ Master curve, damage bounds and conservative creep laws for ductility exhaustion
 
 Produced with AI. Claude, an AI model made by Anthropic, wrote the proofs, the code and the text of this paper under the author's direction. A computer program checked the proofs. It did not check the assumptions. The principal ones are listed under Limitations. The author has read an earlier version of this draft but has not compared its results with the Lean statements, and it needs review by a specialist.
 
-**Abstract.** Type 316H stainless steel boiler components of advanced gas-cooled reactors experience dwells in which the stress relaxes by creep. A higher creep rate adds creep strain but can raise the ductility, so it is not evident which creep law of a scatter band gives the greatest damage. For Norton creep with elastic follow-up and no primary load, and ductility exhaustion with a power-law ductility without shelves, it is proved in Lean 4 that the damage of a dwell equals a reference damage times a master curve of the relaxation ratio. If the ductility increases with strain rate less than in proportion and does not increase with stress, the curve has one maximum (0.49 for the exponents $n = 8.2$, $n_1 = 0.28$ and $m_1 = 0$, taken from public Type 316H data), and the damage does not exceed this multiple of the reference damage for any creep coefficient. If only this coefficient scatters, its upper bound is conservative for a ductility that depends on stress only, its lower bound for a damage rate that depends on stress only and does not decrease with it, and neither always for the rate-dependent ductility. Under Norton creep, tests on one cast cannot distinguish these cases. Damage values depend on a lower-shelf ductility not measured at 550 °C. R5 and R6 were not available, and any result may already be known.
+**Abstract.** Type 316H stainless steel boiler components of advanced gas-cooled reactors experience dwells in which the stress relaxes by creep. A higher creep rate adds creep strain but can raise the ductility, so it is not evident which creep law of a scatter band gives the greatest damage. For Norton creep with elastic follow-up and no primary load, and ductility exhaustion with a power-law ductility without shelves, it is proved in Lean 4 that the damage of a dwell equals a reference damage times a master curve of the relaxation ratio. If the ductility increases with strain rate less than in proportion and does not increase with stress, the curve has one maximum (0.49 for the creep exponent $n = 8.2$ and the exponents $n_1 = 0.28$ of the strain rate and $m_1 = 0$ of the stress in the ductility, taken from public Type 316H data), and the damage does not exceed this multiple of the reference damage for any creep coefficient. If only this coefficient scatters, its upper bound is conservative for a ductility that depends on stress only, its lower bound for a damage rate that depends on stress only and does not decrease with it, and neither always for the rate-dependent ductility. Under Norton creep, tests on one cast cannot distinguish these cases. Damage values depend on a lower-shelf ductility not measured at 550 °C. R5 and R6 were not available, and any result may already be known.
 
 **Keywords:** creep damage; elastic follow-up; stress relaxation; ductility exhaustion; Type 316H stainless steel; R5; formal proof; Lean 4.
 
@@ -28,7 +28,7 @@ That a larger follow-up factor increases the damage, and that neglect of relaxat
 
 ### Objectives and contributions
 
-The objectives of the present work are to determine which creep law of a scatter band gives the greatest creep damage in a dwell, and to bound this damage without the selection of a creep coefficient. The analysis concerns a single material point in one dwell at constant temperature (@sec:model). All the results listed below are proved in Lean. The contributions are as follows.
+The objectives of the present work are to determine which creep law of a scatter band gives the greatest creep damage in a dwell, and to bound this damage without the selection of a creep coefficient. The analysis concerns a single material point in one dwell at constant temperature (@sec:model). All the results listed below are proved in Lean. In the list, $n$ is the exponent of Norton creep, and $n_1$ and $m_1$ are the exponents of the power-law ductility $C dot(epsilon)_c^(n_1) sigma^(-m_1)$ at the creep strain rate $dot(epsilon)_c$ and the stress $sigma$. All symbols are given in @tbl:symbols. The contributions are as follows.
 
 - **Master curve of dwell damage.** For Norton creep without a primary load and a power-law ductility without shelves, the damage of a dwell is the product of a reference damage, which contains no creep coefficient, and a single curve of the relaxation ratio. If also $0 < n_1 < 1$ and $m_1 >= 0$, the curve has one maximum, and for every creep coefficient the damage does not exceed this maximum times the reference damage (Theorem 1, Theorem 2). For Norton creep without a primary load, and for a power-law ductility between constant shelves with $0 < n_1 < 1$ and $m_1 >= 0$, the damage of a dwell is bounded before a creep coefficient is selected (Corollary 3).
 - **Dependence of the conservative creep law on the ductility model.** For creep without strain hardening and without a primary load, and if only the creep coefficient scatters, the creep law that is conservative depends on the ductility model. For a ductility that depends on stress only, the highest creep rate is conservative. For a damage rate that depends on stress only and does not decrease with it, as in a time-fraction rule, the lowest creep rate is conservative. For Norton creep and a power-law ductility without shelves, with $0 < n_1 < 1$ and $m_1 >= 0$, neither is conservative in every case (Corollary 5). Under Norton creep, tests on one cast cannot distinguish these cases. The last case is therefore a property of a ductility that is assigned to strain rate and not a finding about the steel.
@@ -43,6 +43,39 @@ A result is described as *new* if it was not found in the sources that could be 
 The 104 statements about the model are proved in Lean 4, a proof assistant [@demoura2021], with the library Mathlib [@mathlib2020]. A statement and its proof are written in a formal language, and every step is checked by a small, fixed program. A result described as *proved* therefore holds for the model exactly as it is stated. A result described as *computed* or *observed* rests on computer algebra, a numerical solver or test data, each of which can be in error. The verification concerns the model and not the material: the validity of the model for the steel, and the novelty of a result, remain matters of judgement. The proofs, the code and the text were generated by Claude, an AI model made by Anthropic, under the direction of the author, and @sec:ai describes how each part can be verified. The proofs, the code and the data are available in one repository: https://github.com/jcakstins/creep-lean.
 
 ## Model of a relaxation dwell {#sec:model}
+
+@tbl:symbols lists the symbols. Those used within a single result or proof are defined there.
+
+[tbl:symbols] Nomenclature.
+
+| Symbol | Meaning |
+| --- | --- |
+| sigma, sigma_0, sigma_T | Stress, and its values at the start and at the end of the dwell |
+| sigma_"ss" | Stress sustained by the primary load, @eq:floor |
+| t, T, D^+ | Time in the dwell, length of the dwell, right derivative in time |
+| E, overline(E), nu | Young's modulus, its equivalent for a multiaxial stress state, Poisson's ratio |
+| Z, Z_s | Elastic follow-up factor without a primary load, @eq:relax, and with one, @eq:floor; in @eq:hardfloor Z is the factor with a primary load |
+| epsilon_c, dot(epsilon)_c | Creep strain of the dwell and its rate; in Appendix A also without the subscript |
+| f | Creep law, the creep strain rate as a function of stress |
+| A, n | Coefficient and exponent of Norton creep, f = A sigma^n |
+| d_c, D | Creep damage of the dwell and damage rate, @eq:damage |
+| epsilon_f | Creep ductility |
+| C, n_1, m_1 | Coefficient of the ductility in the transition region, and its exponents of strain rate and stress, @eq:smde |
+| epsilon_L, epsilon_U | Lower and upper shelf of the ductility |
+| C_2, m_2 | Constants of the lower limit of the ductility in the R5 form |
+| p, q | Exponents of the stress in the damage rate and in the damage, @eq:closed |
+| x | Relaxation ratio, sigma_T \/ sigma_0 |
+| dot(epsilon)_"ref", d_"ref" | Reference strain rate and reference damage, @eq:ref |
+| Phi, x^*, kappa | Master curve, @eq:master, relaxation ratio at its maximum, @eq:root, and the maximum, @eq:kappa |
+| S, u | Stress of a Norton dwell as a function of u = A t, @eq:clock |
+| sigma_1, sigma_m, sigma_h | Maximum principal stress, mean stress and its constant part, @sec:constraint; elsewhere sigma_1 and sigma_2 are the stresses of two dwells |
+| alpha, beta, lambda | Constants of the multiaxial ductility factor, @sec:constraint |
+| hat(s), I | Direction of the deviatoric stress and unit tensor, Appendix A |
+| a, a_c, Phi_a | Constraint ratio, @eq:held, its critical value, Theorem 6, and the master curve with a held mean stress, @eq:heldcurve |
+| F, e, epsilon_0 | Creep rate with strain hardening, creep strain and its value at the start of the dwell, @sec:z; in @eq:heldcurve e is the base of natural logarithms |
+| m, B, k | Exponent of the creep strain in the primary rate A sigma^n \/ e^m, and coefficient and exponent of the secondary rate B sigma^k; in Proposition 4 k is a factor on the creep law |
+| a_1 to a_5, t_p | Constants of the public creep law, and the time at which its primary and secondary rates are equal, @eq:rccmr |
+| B', beta | In Proposition 18 and Appendix B, constants of a relaxation record that is logarithmic in time |
 
 The formulation in this section is established, and no novelty is claimed for it. All quantities are scalars. For a multiaxial stress state they are von Mises equivalents, with the modulus $overline(E) = (3 E)/(2 (1 + nu))$ in place of $E$ [@ainsworth2006].
 
@@ -60,7 +93,7 @@ The case $Z = 1$ is relaxation at fixed total strain, and in the limit of large 
 
 $$ D^+ sigma(t) = -E/Z_s (f(sigma(t)) - f(sigma_"ss")) $$ {#eq:floor}
 
-and the creep strain of the dwell is the forward creep at the primary stress plus $Z_s (sigma_0 - sigma) \/ E$. Both relations have been published for a reference stress [@hughes2019, Eqs 8 to 10]. A power of the stress in a creep law is odd: for a negative stress $sigma^n$ denotes $-abs(sigma)^n$. Norton creep denotes $f = A sigma^n$ with $A > 0$ and $n > 1$, unless a result states another range of $n$. Without a primary load the dwell is then
+where $Z_s$ is the follow-up factor that refers to this excess, and the creep strain of the dwell is the forward creep at the primary stress plus $Z_s (sigma_0 - sigma) \/ E$. Both relations have been published for a reference stress [@hughes2019, Eqs 8 to 10]. A power of the stress in a creep law is odd: for a negative stress $sigma^n$ denotes $-abs(sigma)^n$. Norton creep denotes $f = A sigma^n$ with $A > 0$ and $n > 1$, unless a result states another range of $n$. Without a primary load the dwell is then
 
 $$ sigma(t) = (sigma_0^(1-n) + (n - 1) (E A)/Z t)^(-1/(n-1)) $$ {#eq:norton}
 
@@ -146,7 +179,7 @@ The bound was also compared with numerical solutions for each creep law consider
 
 ### Conservative creep law of a scatter band {#sec:law}
 
-Creep rates scatter from cast to cast. The scatter is assumed to affect the creep coefficient $A$ and to leave the ductility constants unchanged. The end of the band that gives the greatest damage then depends on the variables of the ductility model. The assumption is a simplification: material properties do not scatter independently, and casts with high creep strains tend to have high ductility [@webster1994, Section 8.1.7].
+Creep rates scatter from cast to cast. The scatter is assumed to affect the creep coefficient $A$ and to leave the ductility constants unchanged. The end of the band that gives the greatest damage then depends on the variables of the ductility model. The assumption is a simplification: material properties do not scatter independently, and casts with high creep strains tend to have high ductility [@webster1994, Section 8.1.7]. In @eq:clock, $S$ is the stress of the Norton dwell @eq:norton as a function of $u = A t$.
 
 $$ d_c = 1/(C A^(n_1)) integral_0^(A T) S(u)^p dif u, quad S(u) = (sigma_0^(1-n) + (n - 1) E/Z u)^(-1/(n-1)) $$ {#eq:clock}
 
@@ -190,7 +223,7 @@ The magnitude of the effect depends on the shelves, because case (ii) applies on
 
 ### Effect of a non-relaxing mean stress {#sec:constraint}
 
-In the preceding results the multiaxial ductility factor is constant. Creep relaxes the equivalent stress, whereas part of the mean stress may be maintained by the constraint of the surrounding material. Let the deviatoric stress keep its direction as it relaxes, and let the mean stress consist of one part proportional to the equivalent stress $sigma$ and one part $sigma_h >= 0$ that is held constant. A multiaxial factor of exponential form, $exp[alpha (1 - sigma_1 \/ sigma) + beta (1\/2 - 3 sigma_m \/ (2 sigma))]$ with $sigma_1$ the maximum principal and $sigma_m$ the mean stress [@spindler2004], is then a constant times $exp(-lambda sigma_h \/ sigma)$ with $lambda = alpha + 3 beta \/ 2$ (derived in A.10), and the ductility of the dwell is
+In the preceding results the multiaxial ductility factor is constant. Creep relaxes the equivalent stress, whereas part of the mean stress may be maintained by the constraint of the surrounding material. Let the deviatoric stress keep its direction as it relaxes, and let the mean stress consist of one part proportional to the equivalent stress $sigma$ and one part $sigma_h >= 0$ that is held constant. A multiaxial factor of exponential form, $exp[alpha (1 - sigma_1 \/ sigma) + beta (1\/2 - 3 sigma_m \/ (2 sigma))]$ with $sigma_1$ the maximum principal stress, $sigma_m$ the mean stress and $alpha$ and $beta$ constants of the material [@spindler2004], is then a constant times $exp(-lambda sigma_h \/ sigma)$ with $lambda = alpha + 3 beta \/ 2$ (derived in A.10), and the ductility of the dwell is
 
 $$ epsilon_f = C dot(epsilon)_c^(n_1) sigma^(-m_1) exp(-a sigma_0 / sigma), quad a = (lambda sigma_h)/sigma_0 $$ {#eq:held}
 

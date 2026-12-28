@@ -22,6 +22,64 @@ def _span(values, digits: int = 2) -> str:
     return low if low == high else f"{low} to {high}"
 
 
+def symbols(n):
+    rows = [
+        ("$sigma_i$, $c_i$", "Stress of slice $i$ and its creep strain since loading"),
+        ("$E_i$, $phi_i$", "Young's modulus and area fraction of slice $i$"),
+        ("$f_i$", "Creep law of slice $i$, the creep strain rate as a function of stress"),
+        ("$m_i$", "Strain of slice $i$ at the start other than elastic and creep strain"),
+        ("$P$, $epsilon$", "Mean stress on the section, total strain common to all slices"),
+        ("$t$, $D^+$", "Time since loading, right derivative in time"),
+        (
+            "$sigma_i^*$, $dot(epsilon)^*$",
+            "Steady-state stress of slice $i$ and common creep rate in the steady state",
+        ),
+        ("$A_i$, $n$", "Coefficient of slice $i$ and common exponent of Norton creep"),
+        ("$kappa_i$", "Creep strength of slice $i$, $A_i^(-1\\/n)$"),
+        (
+            '$q_i$, $q_"max"$, $q_"min"$',
+            "Elastic over-strain of slice $i$ at the start of the dwell, and the largest and the "
+            "smallest of all slices, @eq:part2",
+        ),
+        ("$a$", "Spread of the elastic over-strains, @eq:part2"),
+        (
+            "$E$, $E_L$",
+            "Modulus of the bulk, modulus of the carburised layer if it differs, @sec:service",
+        ),
+        (
+            "$phi$, $rho$",
+            "Area fraction of the layer, and creep strength of the fully formed layer divided by "
+            "that of the bulk, @eq:lag",
+        ),
+        (
+            "$sigma_L$, $c_L$, $sigma_L^*$",
+            "Stress and creep strain of a layer formed under load, and its final steady-state "
+            f"stress, {n.name('service')}",
+        ),
+        (
+            "$sigma_S$, $c_S$",
+            f"Stress and creep strain of a pre-carburised layer, {n.name('service')}",
+        ),
+        ("$t_1$, $t_2$", "Instants of equal section strain in the two sequences, @eq:kinds"),
+        (
+            "$C$, $n_1$, $m_1$",
+            "Coefficient of the ductility $C dot(epsilon)^(n_1) sigma^(-m_1)$, and its exponents "
+            "of strain rate and stress, @sec:uniform",
+        ),
+        ("$dot(D)_i$", "Damage rate of slice $i$ in the steady state, @eq:smde"),
+        (
+            "$overline(kappa)$, $sigma_U^*$, $dot(D)_U$",
+            "Creep strength, steady-state stress and damage rate of the uniform layer, @eq:smde",
+        ),
+        ("$nu$", f"Poisson's ratio, {n.name('thin-layer')}"),
+    ]
+    return _table(
+        [{"Symbol": symbol, "Meaning": meaning} for symbol, meaning in rows],
+        "Nomenclature.",
+        "tbl:symbols",
+    )
+
+
 def conditions(results: dict):
     def microns(tests: list[dict], key: str) -> str:
         return f"{1000 * min(t[key] for t in tests):.0f} to {1000 * max(t[key] for t in tests):.0f}"

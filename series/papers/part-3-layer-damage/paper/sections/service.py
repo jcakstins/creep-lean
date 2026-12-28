@@ -84,6 +84,12 @@ def section(paper: Context) -> list:
             "between the two sequences was identified in the sources consulted.",
         ),
         "### Bounds on the creep strain of the layer",
+        text(
+            "Let $c_L$ and $sigma_L$ denote the creep strain and the stress of the layer formed",
+            "under load, $phi$ its area fraction, $rho$ its final creep strength divided by that",
+            "of the bulk, and $E$ the modulus of both materials. The bounds on the lag of the",
+            f"layer, on the conditions of {n.name('service')}, are",
+        ),
         tb.equation(
             "0 <= epsilon (t) - epsilon (0) - c_L (t) = (sigma_L (t) - P) / E <= "
             "(P (rho - 1) (1 - phi)) / (E (1 + phi (rho - 1)))",

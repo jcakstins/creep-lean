@@ -11,12 +11,18 @@ from paperkit import (
 )
 
 import schematic
+import tables
 
 
 def section(paper: Context) -> list:
     n = paper.numbered
     return [
         "## Model of a relaxation dwell {#sec:model}",
+        text(
+            "@tbl:symbols lists the symbols. Those used within a single result or proof are",
+            "defined there.",
+        ),
+        tables.symbols(n),
         text(
             "The formulation in this section is established, and no novelty is claimed for it. All",
             "quantities are scalars. For a multiaxial stress state they are von Mises equivalents,",
@@ -47,7 +53,8 @@ def section(paper: Context) -> list:
             label="eq:floor",
         ),
         text(
-            "and the creep strain of the dwell is the forward creep at the primary stress plus",
+            "where $Z_s$ is the follow-up factor that refers to this excess, and the creep strain",
+            "of the dwell is the forward creep at the primary stress plus",
             "$Z_s (sigma_0 - sigma) \\/ E$. Both relations have been published for a reference",
             "stress [@hughes2019, Eqs 8 to 10]. A power of the stress in a creep law is odd: for",
             "a negative stress $sigma^n$ denotes $-abs(sigma)^n$. Norton creep denotes $f = A",

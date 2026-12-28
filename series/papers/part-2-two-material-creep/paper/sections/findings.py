@@ -127,6 +127,9 @@ def section(paper: Context) -> list:
             'steady-state stress is at most $P kappa_i \\/ kappa_"min"$ for any area fractions',
             f"({n.name('norton')}, part (i)), and the initial stress after elastic loading is at",
             'most $P E_i \\/ E_"min"$ by the same argument, so that the constant remains bounded.',
+            "Here $kappa_i = A_i^(-1\\/n)$ is the creep strength of bar $i$ with the Norton",
+            'coefficient $A_i$, and $kappa_"min"$ and $E_"min"$ are the smallest creep strength',
+            "and the smallest modulus of the bars.",
             "The bound on the total strain concerns the quantity that is recorded in a creep test.",
         ),
         "### Single-point relaxation equation as a bound for two bars {#sec:single}",
@@ -144,9 +147,10 @@ def section(paper: Context) -> list:
             label="eq:single",
         ),
         text(
-            "with $sigma_R$ continuous in time. The creep strain of this point is",
-            "$c_R (T) = integral_0^T f_2 (sigma_R) dif t$. For a rate $g$ that does not decrease",
-            "with stress, the bounds to be established, for a start at or above $sigma_2^*$, are",
+            "with $sigma_R$ continuous in time. The creep strain of this point in a dwell of",
+            "length $T$ is $c_R (T) = integral_0^T f_2 (sigma_R) dif t$. For a rate $g$ that does",
+            "not decrease with stress, the bounds to be established, for a start at or above",
+            "$sigma_2^*$, are",
         ),
         tb.equation(
             "g(sigma_2^*) thin T <= integral_0^T g(sigma_2) dif t <= integral_0^T g(sigma_R) dif t",

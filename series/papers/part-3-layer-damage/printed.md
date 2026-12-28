@@ -39,6 +39,33 @@ The theorems are proved in Lean 4, a proof assistant [@demoura2021], with the li
 
 ## Parallel-slice model of a carburised specimen {#sec:setting}
 
+@tbl:symbols lists the symbols. Those used within a single result or proof are defined there.
+
+[tbl:symbols] Nomenclature.
+
+| Symbol | Meaning |
+| --- | --- |
+| sigma_i, c_i | Stress of slice i and its creep strain since loading |
+| E_i, phi_i | Young's modulus and area fraction of slice i |
+| f_i | Creep law of slice i, the creep strain rate as a function of stress |
+| m_i | Strain of slice i at the start other than elastic and creep strain |
+| P, epsilon | Mean stress on the section, total strain common to all slices |
+| t, D^+ | Time since loading, right derivative in time |
+| sigma_i^*, dot(epsilon)^* | Steady-state stress of slice i and common creep rate in the steady state |
+| A_i, n | Coefficient of slice i and common exponent of Norton creep |
+| kappa_i | Creep strength of slice i, A_i^(-1\/n) |
+| q_i, q_"max", q_"min" | Elastic over-strain of slice i at the start of the dwell, and the largest and the smallest of all slices, @eq:part2 |
+| a | Spread of the elastic over-strains, @eq:part2 |
+| E, E_L | Modulus of the bulk, modulus of the carburised layer if it differs, @sec:service |
+| phi, rho | Area fraction of the layer, and creep strength of the fully formed layer divided by that of the bulk, @eq:lag |
+| sigma_L, c_L, sigma_L^* | Stress and creep strain of a layer formed under load, and its final steady-state stress, Proposition 6 |
+| sigma_S, c_S | Stress and creep strain of a pre-carburised layer, Proposition 6 |
+| t_1, t_2 | Instants of equal section strain in the two sequences, @eq:kinds |
+| C, n_1, m_1 | Coefficient of the ductility C dot(epsilon)^(n_1) sigma^(-m_1), and its exponents of strain rate and stress, @sec:uniform |
+| dot(D)_i | Damage rate of slice i in the steady state, @eq:smde |
+| overline(kappa), sigma_U^*, dot(D)_U | Creep strength, steady-state stress and damage rate of the uniform layer, @eq:smde |
+| nu | Poisson's ratio, Proposition 5 |
+
 ### Governing equations
 
 The cross-section is divided into slices that are joined at their ends (@fig:model). Slice $i$ has Young's modulus $E_i$, the area fraction $phi_i$, the stress $sigma_i$, a non-decreasing creep law $f_i$ and the creep strain $c_i$ accumulated since loading, which is continuous in time. The slices together carry the mean stress $P$ and have a common total strain $epsilon$:
@@ -51,7 +78,7 @@ Here $D^+$ is the right derivative, and $m_i$ is the strain that slice $i$ carri
 
 In the figure: constant load; common total strain $\varepsilon$; bulk; layer: hardness increasing to the surface; (a) Parallel-slice model; graded layer; uniform layer with mean creep strength; Depth below the surface; surface; layer depth; Steady-state stress, $\sigma_i^*$; (b) Steady-state stress.
 
-In the steady state all slices creep at one rate $dot(epsilon)^*$ under the stresses $sigma_i^*$. For Norton creep $A_i sigma^n$ these are proportional to the creep strength $kappa_i = A_i^(-1\/n)$ [@hyde1996]. The deviation from the steady state is bounded by the elastic over-strains at the start of the dwell [@cakstins2026b]:
+In the steady state all slices creep at one rate $dot(epsilon)^*$ under the stresses $sigma_i^*$. For Norton creep $A_i sigma^n$, with the coefficient $A_i$ of slice $i$ and one exponent $n$, these are proportional to the creep strength $kappa_i = A_i^(-1\/n)$ [@hyde1996]. The deviation from the steady state is bounded by the elastic over-strains $q_i$ at the start of the dwell, through the spread $a$ between the largest, $q_"max"$, and the smallest, $q_"min"$ [@cakstins2026b]:
 
 $$ q_i = (sigma_i (0) - sigma_i^*) / E_i, quad a = q_"max" - q_"min", quad abs(sigma_i (t) - sigma_i^*) <= E_i a $$ {#eq:part2}
 
@@ -78,6 +105,8 @@ The section is assumed to be homogeneous when it is loaded, and the layer to for
 Test specimens are carburised before loading. In 18 of the 24 cases computed in [@cakstins2026b] from the published tensile data of these tests, the layer starts above its steady-state stress. The same holds in all 12 further cases of [@cakstins2026b], in which the layer has a lower creep strength taken from another source. In plant the layer forms under load [@hughes2019]. An internal report of 2014 anticipates that an additional increment of creep strain in the layer, of either sign, may have to be allowed for in each cycle [@chevalier2014]. No statement of the sign or the magnitude of the difference between the two sequences was identified in the sources consulted.
 
 ### Bounds on the creep strain of the layer
+
+Let $c_L$ and $sigma_L$ denote the creep strain and the stress of the layer formed under load, $phi$ its area fraction, $rho$ its final creep strength divided by that of the bulk, and $E$ the modulus of both materials. The bounds on the lag of the layer, on the conditions of Proposition 6, are
 
 $$ 0 <= epsilon (t) - epsilon (0) - c_L (t) = (sigma_L (t) - P) / E <= (P (rho - 1) (1 - phi)) / (E (1 + phi (rho - 1))) $$ {#eq:lag}
 
@@ -140,7 +169,7 @@ Two effects are omitted. Before the surface carburises it creeps as bulk materia
 
 ### Steady-state stress and damage rate
 
-The graded layer is replaced in the same section by a uniform layer whose creep strength is the mean of the creep strengths of its slices, weighted by their areas. For Norton creep with one exponent the steady-state creep rate of the section is unchanged [@cakstins2026b], but the stress distribution within the layer is not. If creep strength is proportional to hardness, the steady-state stress at the surface of the published layers is 1.23 to 1.45 times that of the uniform layer. With a ductility that decreases with stress as published for another cast, the steady-state damage rate at the surface is 2.5 to 5.1 times that of the uniform layer (@tbl:uniform). The ranges cover three assumed shapes of the hardness profile. Before the steady state the factors are different: after elastic loading of slices with one modulus, all slices start at the same stress. That the uniform layer is a simplification is stated in the literature [@hughes2019]; the magnitudes given here were not found in the sources consulted.
+The graded layer is replaced in the same section by a uniform layer whose creep strength is the mean of the creep strengths of its slices, weighted by their areas. For Norton creep with one exponent the steady-state creep rate of the section is unchanged [@cakstins2026b], but the stress distribution within the layer is not. If creep strength is proportional to hardness, the steady-state stress at the surface of the published layers is 1.23 to 1.45 times that of the uniform layer. With a ductility that decreases with stress as published for another cast, the steady-state damage rate at the surface is 2.5 to 5.1 times that of the uniform layer (@tbl:uniform). The ranges cover three assumed shapes of the hardness profile. Before the steady state the factors are different: after elastic loading of slices with one modulus, all slices start at the same stress. That the uniform layer is a simplification is stated in the literature [@hughes2019]; the magnitudes given here were not found in the sources consulted. In @eq:smde, $dot(D)_i$ is the damage rate of slice $i$, the subscript $U$ denotes the uniform layer, $overline(kappa)$ is its creep strength, and $C$, $n_1$ and $m_1$ are the constants of the ductility.
 
 $$ sigma_i^* / sigma_U^* = kappa_i / overline(kappa), quad dot(D)_i = (dot(epsilon)^*)^(1 - n_1) (sigma_i^*)^(m_1) / C, quad dot(D)_i / dot(D)_U = (kappa_i / overline(kappa))^(m_1) $$ {#eq:smde}
 

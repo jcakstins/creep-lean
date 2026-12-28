@@ -87,7 +87,8 @@ def section(paper: Context) -> list:
             "The objective of the present work is to bound the creep strain and the stress of",
             "materials in parallel, and for two materials also the creep damage, during stress",
             "redistribution under a constant load. The results listed below are proved in Lean.",
-            "The contributions are as follows.",
+            "In the list, $phi_i$ is the area fraction and $E_i$ the Young's modulus of bar $i$.",
+            "All symbols are given in @tbl:symbols. The contributions are as follows.",
         ),
         steps(
             f"""**Bounds for each bar at every instant.**

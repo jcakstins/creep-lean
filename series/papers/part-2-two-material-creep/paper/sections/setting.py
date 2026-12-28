@@ -10,12 +10,18 @@ from paperkit import (
 )
 
 import schematic
+import tables
 
 
 def section(paper: Context) -> list:
     n = paper.numbered
     return [
         "## Formulation and preliminary results {#sec:model}",
+        text(
+            "@tbl:symbols lists the symbols. Those used within a single result or proof are",
+            "defined there.",
+        ),
+        tables.symbols(n),
         "### Governing equations",
         text(
             "Two bars are connected at their ends (@fig:model). Bar $i$ has Young's modulus",

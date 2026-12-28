@@ -71,7 +71,10 @@ def section(paper: Context) -> list:
             "band gives the greatest creep damage in a dwell, and to bound this damage without",
             "the selection of a creep coefficient. The analysis concerns a single material point",
             "in one dwell at constant temperature (@sec:model). All the results listed below are",
-            "proved in Lean. The contributions are as follows.",
+            "proved in Lean. In the list, $n$ is the exponent of Norton creep, and $n_1$ and",
+            "$m_1$ are the exponents of the power-law ductility $C dot(epsilon)_c^(n_1)",
+            "sigma^(-m_1)$ at the creep strain rate $dot(epsilon)_c$ and the stress $sigma$. All",
+            "symbols are given in @tbl:symbols. The contributions are as follows.",
         ),
         bullets(
             f"""**Master curve of dwell damage.**

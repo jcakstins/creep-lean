@@ -17,6 +17,95 @@ from paperkit import (
 # ------------------------------------------------------------------------------------- model
 
 
+def symbols(n):
+    rows = [
+        (
+            "$sigma$, $sigma_0$, $sigma_T$",
+            "Stress, and its values at the start and at the end of the dwell",
+        ),
+        ('$sigma_"ss"$', "Stress sustained by the primary load, @eq:floor"),
+        ("$t$, $T$, $D^+$", "Time in the dwell, length of the dwell, right derivative in time"),
+        (
+            "$E$, $overline(E)$, $nu$",
+            "Young's modulus, its equivalent for a multiaxial stress state, Poisson's ratio",
+        ),
+        (
+            "$Z$, $Z_s$",
+            "Elastic follow-up factor without a primary load, @eq:relax, and with one, @eq:floor; "
+            "in @eq:hardfloor $Z$ is the factor with a primary load",
+        ),
+        (
+            "$epsilon_c$, $dot(epsilon)_c$",
+            "Creep strain of the dwell and its rate; in Appendix A also without the subscript",
+        ),
+        ("$f$", "Creep law, the creep strain rate as a function of stress"),
+        ("$A$, $n$", "Coefficient and exponent of Norton creep, $f = A sigma^n$"),
+        ("$d_c$, $D$", "Creep damage of the dwell and damage rate, @eq:damage"),
+        ("$epsilon_f$", "Creep ductility"),
+        (
+            "$C$, $n_1$, $m_1$",
+            "Coefficient of the ductility in the transition region, and its exponents of strain "
+            "rate and stress, @eq:smde",
+        ),
+        ("$epsilon_L$, $epsilon_U$", "Lower and upper shelf of the ductility"),
+        ("$C_2$, $m_2$", "Constants of the lower limit of the ductility in the R5 form"),
+        ("$p$, $q$", "Exponents of the stress in the damage rate and in the damage, @eq:closed"),
+        ("$x$", "Relaxation ratio, $sigma_T \\/ sigma_0$"),
+        (
+            '$dot(epsilon)_"ref"$, $d_"ref"$',
+            "Reference strain rate and reference damage, @eq:ref",
+        ),
+        (
+            "$Phi$, $x^*$, $kappa$",
+            "Master curve, @eq:master, relaxation ratio at its maximum, @eq:root, and the maximum, "
+            "@eq:kappa",
+        ),
+        ("$S$, $u$", "Stress of a Norton dwell as a function of $u = A t$, @eq:clock"),
+        (
+            "$sigma_1$, $sigma_m$, $sigma_h$",
+            "Maximum principal stress, mean stress and its constant part, @sec:constraint; "
+            "elsewhere $sigma_1$ and $sigma_2$ are the stresses of two dwells",
+        ),
+        (
+            "$alpha$, $beta$, $lambda$",
+            "Constants of the multiaxial ductility factor, @sec:constraint",
+        ),
+        ("$hat(s)$, $I$", "Direction of the deviatoric stress and unit tensor, Appendix A"),
+        (
+            "$a$, $a_c$, $Phi_a$",
+            "Constraint ratio, @eq:held, its critical value, "
+            f"{n.name('constraint')}, and the master curve with a held mean stress, @eq:heldcurve",
+        ),
+        (
+            "$F$, $e$, $epsilon_0$",
+            "Creep rate with strain hardening, creep strain and its value at the start of the "
+            "dwell, @sec:z; in @eq:heldcurve $e$ is the base of natural logarithms",
+        ),
+        (
+            "$m$, $B$, $k$",
+            "Exponent of the creep strain in the primary rate $A sigma^n \\/ e^m$, and "
+            "coefficient and exponent of the secondary rate $B sigma^k$; in "
+            f"{n.name('clock')} $k$ is a factor on the creep law",
+        ),
+        (
+            "$a_1$ to $a_5$, $t_p$",
+            "Constants of the public creep law, and the time at which its primary and secondary "
+            "rates are equal, @eq:rccmr",
+        ),
+        (
+            "$B'$, $beta$",
+            f"In {n.name('records')} and Appendix B, constants of a relaxation record that is "
+            "logarithmic in time",
+        ),
+    ]
+    return tb.table(
+        [{"Symbol": symbol, "Meaning": meaning} for symbol, meaning in rows],
+        caption="Nomenclature.",
+        label="tbl:symbols",
+        markdown=True,
+    )
+
+
 # --------------------------------------------------------------------------- numerical study
 
 

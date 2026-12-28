@@ -13,6 +13,7 @@ from paperkit import (
 )
 
 import schematic
+import tables
 from facts import span, upper
 
 
@@ -44,6 +45,11 @@ def section(paper: Context) -> list:
     assert hoop_at_end < 0.02 * study["load"]
     return [
         "## Parallel-slice model of a carburised specimen {#sec:setting}",
+        text(
+            "@tbl:symbols lists the symbols. Those used within a single result or proof are",
+            "defined there.",
+        ),
+        tables.symbols(n),
         "### Governing equations",
         text(
             "The cross-section is divided into slices that are joined at their ends (@fig:model).",
@@ -67,9 +73,12 @@ def section(paper: Context) -> list:
         tb.figure(schematic.graded_bar(KIT), caption=schematic.GRADED_BAR, label="fig:model"),
         text(
             "In the steady state all slices creep at one rate $dot(epsilon)^*$ under the stresses",
-            "$sigma_i^*$. For Norton creep $A_i sigma^n$ these are proportional to the creep",
+            "$sigma_i^*$. For Norton creep $A_i sigma^n$, with the coefficient $A_i$ of slice $i$",
+            "and one exponent $n$, these are proportional to the creep",
             "strength $kappa_i = A_i^(-1\\/n)$ [@hyde1996]. The deviation from the steady state is",
-            "bounded by the elastic over-strains at the start of the dwell [@cakstins2026b]:",
+            "bounded by the elastic over-strains $q_i$ at the start of the dwell, through the",
+            'spread $a$ between the largest, $q_"max"$, and the smallest, $q_"min"$',
+            "[@cakstins2026b]:",
         ),
         tb.equation(
             'q_i = (sigma_i (0) - sigma_i^*) / E_i, quad a = q_"max" - q_"min", quad '

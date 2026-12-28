@@ -144,10 +144,13 @@ def section(paper: Context) -> list:
                 f"{sig(history['strength_ratio'])} (numerical solution). (a) "
                 "Stress of each bar normalised by the mean stress, with the single-point bound of "
                 "@eq:single on the stress of the layer and the steady-state stresses, "
-                "against time on a logarithmic scale. (b) Deviation of the creep strain of each "
+                "against the time divided by the time constant $tau$ of "
+                f"{n.name('norton')}, {sig(history['time_constant'], 2)} hours, on a logarithmic "
+                "scale. (b) Deviation of the creep strain of each "
                 "bar from the steady-state line, with the redistribution allowance (shaded)."
             ),
             label="fig:redistribution",
+            place="top",
         ),
         text(
             f"@fig:redistribution shows, for the layer of {100 * history['layer_share']:.1f} %",

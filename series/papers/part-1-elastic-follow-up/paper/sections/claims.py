@@ -244,7 +244,8 @@ def _conservative_law(paper: Context) -> list:
             "that gives the greatest damage then depends on the variables of the ductility model.",
             "The assumption is a simplification: material properties do not scatter",
             "independently, and casts with high creep strains tend to have high ductility",
-            "[@webster1994, Section 8.1.7].",
+            "[@webster1994, Section 8.1.7]. In @eq:clock, $S$ is the stress of the Norton dwell",
+            "@eq:norton as a function of $u = A t$.",
         ),
         tb.equation(
             "d_c = 1/(C A^(n_1)) integral_0^(A T) S(u)^p dif u, quad "
@@ -409,8 +410,9 @@ def _constraint(paper: Context) -> list:
             "direction as it relaxes, and let the mean stress consist of one part proportional",
             "to the equivalent stress $sigma$ and one part $sigma_h >= 0$ that is held constant.",
             "A multiaxial factor of exponential form, $exp[alpha (1 - sigma_1 \\/ sigma) + beta",
-            "(1\\/2 - 3 sigma_m \\/ (2 sigma))]$ with $sigma_1$ the maximum principal and",
-            "$sigma_m$ the mean stress [@spindler2004], is then a constant times $exp(-lambda",
+            "(1\\/2 - 3 sigma_m \\/ (2 sigma))]$ with $sigma_1$ the maximum principal stress,",
+            "$sigma_m$ the mean stress and $alpha$ and $beta$ constants of the material",
+            "[@spindler2004], is then a constant times $exp(-lambda",
             "sigma_h \\/ sigma)$ with $lambda = alpha + 3 beta \\/ 2$ (derived in A.10), and the",
             "ductility of the dwell is",
         ),

@@ -38,7 +38,9 @@ def section(paper: Context) -> list:
             "factors are different: after elastic loading of slices with one modulus, all slices",
             "start at the same stress. That the uniform layer is a simplification is stated in the",
             "literature [@hughes2019]; the magnitudes given here were not found in the sources",
-            "consulted.",
+            "consulted. In @eq:smde, $dot(D)_i$ is the damage rate of slice $i$, the subscript $U$",
+            "denotes the uniform layer, $overline(kappa)$ is its creep strength, and $C$, $n_1$",
+            "and $m_1$ are the constants of the ductility.",
         ),
         tb.equation(
             "sigma_i^* / sigma_U^* = kappa_i / overline(kappa), quad "

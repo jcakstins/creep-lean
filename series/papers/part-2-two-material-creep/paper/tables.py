@@ -21,6 +21,87 @@ def _table(rows: list[dict], caption: str, label: str):
     return tb.table(rows, caption=caption, label=label, markdown=True)
 
 
+def symbols(n: Numbered):
+    rows = [
+        (
+            "$sigma_i$, $c_i$",
+            "Stress and creep strain of bar $i$; in the application bar 1 is the bulk and bar 2 "
+            "the layer",
+        ),
+        ("$E_i$, $phi_i$", "Young's modulus and area fraction of bar $i$"),
+        ("$f_i$", "Creep law of bar $i$, the creep strain rate as a function of stress"),
+        ("$N$, $P$", "Number of bars, mean stress on the section"),
+        ("$m$, $m_i$", "Mismatch strain of two bars, @eq:model, and of bar $i$, @eq:bars"),
+        (
+            "$epsilon(t)$",
+            f"Total strain, common to all bars; in {n.name('strain-bound')} and Appendix C "
+            "$epsilon$ is a creep strain to be reached",
+        ),
+        (
+            "$t$, $T$, $D^+$",
+            "Time since the start of the dwell, length of the dwell, right derivative in time",
+        ),
+        (
+            "$sigma_i^*$, $dot(epsilon)^*$",
+            "Steady-state stress of bar $i$ and common creep rate in the steady state",
+        ),
+        (
+            "$A$, $A_i$, $n$",
+            "Coefficient of Norton's law, its value for bar $i$, exponent of Norton's law",
+        ),
+        (
+            '$q_i$, $q_"max"$, $q_"min"$',
+            "Elastic over-strain of bar $i$ at the start of the dwell, @sec:model, and the largest "
+            "and the smallest of all bars",
+        ),
+        (
+            "$Z$, $h$",
+            "Elastic follow-up factor of bar 2 and difference of the creep rates of two bars, "
+            f"@eq:reduction and {n.name('reduction')}",
+        ),
+        (
+            "$a$, $a^*$",
+            "Elastic strain of the stress drop of bar 2 times $Z$, @eq:bound, and redistribution "
+            f"allowance, {n.name('strain-bound')}",
+        ),
+        ("$a_2$", "Redistribution allowance with a sign, @eq:thin"),
+        (
+            "$sigma_R$, $c_R$",
+            "Stress and creep strain of the single point with a primary load, @eq:single",
+        ),
+        ("$g$", "Rate that does not decrease with stress, such as a damage rate, @eq:integrals"),
+        (
+            '$kappa_i$, $kappa_"min"$, $E_"min"$',
+            "Creep strength of bar $i$, smallest creep strength and smallest modulus of all bars, "
+            "@sec:many",
+        ),
+        (
+            "$rho$, $tau$",
+            "Creep strength ratio and tensile ratio of layer to bulk, @sec:tests; in "
+            f"{n.name('norton')} $tau$ is the time constant",
+        ),
+        ("$R$", "Factor by which the layer lowers the steady creep rate, @sec:tests"),
+        (
+            "$U$, $Q$, $Delta q$",
+            "Elastic energy, loads and additional deflection due to redistribution, @sec:prior",
+        ),
+        (
+            "$Delta epsilon$, $S$",
+            "Additional total strain due to redistribution, and the elastic energy of the "
+            "over-strains divided by $P$, @sec:prior",
+        ),
+        (
+            "$Y$, $Y_s$",
+            "Proof stress of the as-received material and of the carburised specimens, Appendix C",
+        ),
+    ]
+    return _table(
+        [{"Symbol": symbol, "Meaning": meaning} for symbol, meaning in rows],
+        "Nomenclature.",
+        "tbl:symbols",
+    )
+
+
 def data(results: dict):
     study = results["published_tests"]
     deep = study["specimen_proof_stress"]
