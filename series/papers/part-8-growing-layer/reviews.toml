@@ -4,82 +4,82 @@
 [[review]]
 result = "loop"
 verdict = "holds"
-tried = "300 bars with strains of both signs, moduli over six decades and E'/E from 1.0001 to 1000. The stress follows the total form through loading, growth in small steps while the bar is held, and unloading, and the work is summed along the path."
-compared = "The equality and '< 0' are W17, with E < E' and x not zero as printed. Lean does not ask for a positive E: harmless. The loop now has a proof of its own, and it is right for both signs of x."
+tried = "300 elastic bars with strains of both signs, moduli over six decades and E'/E from 1.0001 to 1000: the work of the total form summed along loading, growth in small steps at constant strain, and unloading. By hand: a modulus that grows linearly from 1 to 1.6 at the strain 1 gives a stress that rises continuously from 1 to 1.6, so the stress of the total form changes at constant strain and jumps only if the modulus jumps."
+compared = "The equality and '< 0' are W17, with E < E' and x not zero as printed. Lean does not ask for a positive E: harmless. That the bar is elastic and has unit volume is printed and is the integral in Lean. The text around eq:total, the caption of fig:forms, the introduction and the README say that the stress of the total form changes with the modulus at constant strain, and no longer that it always jumps."
 unchecked = "The work in the rate form, printed below the proposition, is not in Lean. It was checked by hand from Appendix B. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
-date = 2026-12-27
-seal = "4abbb84f1cdbeec7"
+date = 2026-12-28
+seal = "7bf796634105148b"
 
 [[review]]
 result = "growth"
 verdict = "holds"
-tried = "300 pairs of runs of bodies with 2 to 5 points and full stress tensors, made backwards from the rate form: any stresses, movements and thermal strains, a common jump of the load between intervals, moduli that grow by slopes and by jumps up to 50 times, k of either sign or zero. Equality is reached without growth, and with a falling stiffness the test fails. 3000 stresses for the second sentence, with Poisson's ratio from -1 to 0.5."
-compared = "Loads that differ by k P are hx, 'never jump' is hc, the rate just after an instant is hd, and a stiffness that grows in steps or smoothly is the field stiffens. Positive integration weights are phi_pos and are now printed, as is the range of Poisson's ratio, which W22 needs. Lean speaks of the differences x, v and d and not of two runs: harmless, since m and S are the same in both. The new step on jumps is right: the step of x would be elastic and balance no load, so it is zero."
-unchecked = "A body without a mesh, for which the text says that the steps read the same. The Lean proofs were not read, only the statements and definitions."
+tried = "300 pairs of solutions of bodies with 2 to 5 points and full stress tensors, built backwards from the rate form: any stresses, movements and thermal strains, common jumps of the load, moduli that grow by slopes and by jumps up to 50 times, k of either sign or zero. A right side that is smaller by 0.1 % of the size of the terms fails. 3000 stresses for the second sentence, with Poisson's ratio from -1 to 0.5. By hand: growth in one of two solutions only. Two bars with joined ends under equal stresses; one modulus grows from 1 to 3 in one solution, then the load rises from 2 to 4: the energy of the difference goes from 0 to 0.17 or 0.25, by either compliance."
+compared = "Loads that differ by k P are hx, continuous inelastic strains hc, rates from the right hd, and a stiffness that grows in steps or continuously is the field stiffens; W22 gives it for a modulus that does not decrease and a constant Poisson's ratio. The same stiffness and the same m in both solutions stand in the paragraph before the statement; that the growth is common to both is now also in the abstract, the introduction and the README. Lean speaks of the differences x, v and d: harmless. Each step of the printed proof was followed; its first part is for a differentiable compliance and its last part for any other decrease."
+unchecked = "A continuous body, for which the text says that the steps apply without change. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
-date = 2026-12-27
-seal = "0f11ca6cd7dfe85f"
+date = 2026-12-28
+seal = "0c0bc68e1dc35aa3"
 
 [[review]]
 result = "forget"
 verdict = "holds"
-tried = "12 pairs of runs solved in time, with powers of the creep law up to 9, rates that are not along the stress, moduli that grow by slopes and jumps, and loads and thermal strains that cycle and jump. The energy was compared at 12 instants of each interval and never grew. By hand: two bars of unit volume with joined ends and the same modulus E, in one history of which the first bar warms by m: the energy goes from 0 to m^2 E / 4."
-compared = "The same loads and m, the same creep law with hlaw, and any two start states are W3. The statement, the title and the paragraph on what may still move apart are right. The abstract, the introduction and the README now give all conditions, the thermal strains among them."
-unchecked = "That plastic flow without hardening meets the condition was checked by argument only. The Lean proofs were not read, only the statements and definitions."
+tried = "16 pairs of solutions integrated in time, and the same with three other seeds: laws of powers up to 9, some with a limit below which nothing flows, rates that are not along the stress, moduli that grow by slopes and jumps, loads and thermal strains that cycle and jump. The energy never grew between 12 instants of each interval. With a stiffness that falls, or a rate that falls with stress, the test fails. A million pairs of stresses that yield by von Mises at one yield stress without hardening meet the monotone condition. By hand, two bars with E = 1 under the load 2 that start with equal stresses: if they differ in back stress (yield stress 1, H = 0.5 per unit strain) the energy goes from 0 to 0.043, and if they differ in creep strain under the law s / (1 + c) from 0 to 0.017. The condition on the rates excludes both."
+compared = "The same loads and m, any two initial states and the condition on the inelastic rates (hlaw) are W3. The rates are those of the whole inelastic strain, as r is in Lean, and the statement now says so. That the stiffness does not decrease is the field stiffens and stands below eq:rate, in the abstract and in the README. The abstract, the introduction and the README now ask for an inelastic rate that is a monotone function of the stress alone, which leaves out hardening, and the text after the theorem names the two cases above."
+unchecked = "What is said of the finite element analyses in the author's thesis. Plastic flow was checked pair by pair and not in a solution. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
-date = 2026-12-27
-seal = "304fcd2805162a98"
+date = 2026-12-28
+seal = "836ce0ff5a33a9a5"
 
 [[review]]
 result = "damage"
 verdict = "holds"
-tried = "2000 bodies that harden, do not harden or mix both, with the back stress of eq:back, a yield stress, creep rate and ductility that change, loads and thermal strains that jump, trials on or inside R_min with any plastic flow that keeps its volume, and bands of one to four states. The smallest margin is 1e-5 of the size of the terms. Without z, W_0 or H_0, with R_min for R_max in z, with a trial beyond R_min or with H_0 too small by a third the test fails."
-compared = "All printed conditions are those of W5, and of W18 without hardening. The back stress is IsGrowingFlow.rate and hrate', and H_0 is the last sum with the same H. In Lean R_min, R_max and delta_min may change with time as well: harmless. That the yield stress does not fall below the stress in one step, which Lean needs because the plastic strain may not jump, is now printed below eq:rate, so 'in any way' in the summaries is within the proof. The new sentence below eq:back is right: the yield stress of a bar in tension rises by 3 H / 2 for each unit of plastic strain, by hand and by adding up the full tensors for five values of H (1.5000 H each time). The printed proof is right."
-unchecked = "Whether the bound also holds for a yield stress that falls at once. It should, as the limit of fast falls, but that is not proved. The study's own trials. The Lean proofs were not read, only the statements and definitions."
+tried = "2000 bodies that harden, do not harden or mix both, and the same with three other seeds, with the back stress of eq:back, loads and thermal strains that jump, trials on or inside R_min with any plastic flow that keeps its volume, and bands of one to four states. In half of them R_min, R_max and delta_min also change with time, down to the least values that the material and the trial allow. The test fails if R_max in z is 5 % too small, or if delta_min is 5 % too large."
+compared = "All printed conditions are those of W5, and of W18 without hardening. R_min, R_max and delta_min may change with time in Lean and in the words 'all of these'. The weight w is not negative in Lean and is a share in the text. H is positive at all times, and a position hardens at all times or never: both as printed. The printed proof was followed with the back stress added to x : d; d stands for the creep part in the step that uses the gap, and the text now says so."
+unchecked = "A yield stress that falls below the stress in one step, which the text excludes below eq:rate. The numbers of the study. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
-date = 2026-12-27
-seal = "03ca2d83ece7ce95"
+date = 2026-12-28
+seal = "f70380207f6dbf5b"
 
 [[review]]
 result = "displacement"
 verdict = "holds"
-tried = "400 bodies and trials as for the damage. The trial starts with the back stress of the truth and an elastic difference, which makes P and k; both elastic answers are solved for. A mean that is 5 % larger breaks the test, and so does R_min for R_max in z."
-compared = "The extra load is in hrun', the same strain at rest and back stress are hstart and hstartX, u_0 and u_1 are h0, hc0, h1 and hc1, and the gap has no term of harm, as printed (W19, and W6 for any creep law). The strain at rest is now explained, and it is the field rest at the start. Each step of the printed proof was followed and is right."
-unchecked = "That Part VII has one elastic answer in the place of the mean: compared only with the comment in Lean. The Lean proofs were not read, only the statements and definitions."
+tried = "1500 bodies and trials as for the damage, also with limits of the yield stress that change with time, and the same with three other seeds. The test fails if the mean is 5 % too large, if the initial elastic displacement takes the place of the mean, or if R_max in z is 5 % too small. By hand, two bars with joined ends whose second modulus grows from 1 to 3: the displacement is 0 and the bound with the mean is 0, so it can be exact; with the initial elastic displacement alone it is -1/8. A trial whose additional load comes only at the end can also give a bound that is too low, 1 against 2 for a bar."
+compared = "The additional load at all times with a fixed P is hrun', the same stress-free strain and back stress are hstart and hstartX, u_0 and u_1 are h0, hc0, h1 and hc1, and the gap has no damage term, as printed (W19, and W6 for any creep law). 'At all times' is now printed. The abstract and the README now say that the mean of the two elastic displacements takes the place of the single one. Each step of the printed proof was followed and is right."
+unchecked = "That the two elastic displacements exist, which Lean assumes; in a finite element model they do if the trial does. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
-date = 2026-12-27
-seal = "1d7a7d0d0992f1c9"
+date = 2026-12-28
+seal = "7cf02fd1df206f64"
 
 [[review]]
 result = "locked-in"
 verdict = "holds"
-tried = "500 bodies without load whose stress balances itself, that creep at any rate, yield, harden and grow stiffer. Equality is reached; a bound that is 2 % lower, one without H_0 or one with H_0 too small by a third fails. By hand: a body that starts without stress and swells in one place gets a stress that creeps, so the work passes the bound of zero, as the text below says."
-compared = "No load, a constant m, the metal of W5 and both energies at the start are W20. The metal is now named and H_0 is printed as in Lean. Lean needs no band for the creep rate: harmless. The printed proof is right: the comparison with a body at rest is a run, and (sigma - X) : a is not negative by the flow rule."
+tried = "500 bodies without load, and the same with three other seeds, whose stress is self-equilibrated and that creep at any rate, yield, harden and grow stiffer. A bound that is 5 % lower, or one without H_0, fails. By hand: two bars with the stresses 1 and -1, the first of which swells by 1, end with a quarter of the energy, so swelling can take energy out as well as supply it."
+compared = "No load, a constant m, the material of 'damage' and both energies at t = 0 are W20. Lean needs no band for the creep rate: harmless. The printed proof is right: the body free of stress is a solution, and (sigma - X) : a is not negative by the flow rule. The sentences on swelling, here and in the limitations, now say that it can supply energy."
 unchecked = "The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
-date = 2026-12-27
-seal = "60fe88940cc54668"
+date = 2026-12-28
+seal = "89122619b15960a8"
 
 [[review]]
 result = "every-course"
 verdict = "holds"
-tried = "2000 bodies under a steady load, with the metals of the damage, any steady stress inside the yield surface and any steady movement; without W_0 or H_0 the test fails. 200 bars of unit volume with n from 1 to 15 for the exact bound, over stresses of both signs up to a million times P. A body with a locked-in stress: two bars of unit volume with joined ends, E = 1, mean load 1, creep rate equal to the stress, ductility 1 and stresses 1.5 and 0.5 after loading. With s = 1 and the strain rate 1, for T = 1, the damage of the first bar is 1.316. The bound is 1.500 with this sigma_0, and 1.003 or less with the elastic answer to the load in its place."
-compared = "Steady load and m, one band and the least ductility of all times for each place, and s within the yield surface at all times are W21; the least gap of the bar is W23, which is about one dimension. That W_0 is zero for the bar, and that the bound is the damage of the fastest metal, is only in the text: true and short. The text below now says what sigma_0 and X are for a body with a locked-in stress, and that the bound can be too low without it, as the case in 'tried' shows. The table of the assessment, the abstract and the introduction name the thermal strains."
-unchecked = "That s must lie inside the yield surface was seen in the proof only; the test did not break without it. The Lean proofs were not read, only the statements and definitions."
+tried = "2000 bodies under a steady load, and the same with three other seeds, with any steady stress up to the current yield stress of every instant and any steady movement. The test fails without H_0 and if the stress may pass the yield surface by half. By hand, two bars with joined ends, E = 1 and the load 2, the first with the yield stress 1 and no creep, the second with the rate s: the trial stress (2, 0) lies outside the yield surface and gives the bound 10 for T = 100, against a damage of 100. The same happens if the first bar yields at 2 initially and at 1 later. Initial stresses of 1.5 and 0.5 in place of 1 raise the bound from 1 to 1.5, with a damage of 1.316. 200 bars with n from 1 to 15 for the exact bound, over stresses of both signs up to a million times P."
+compared = "Steady load and m, one band and the least ductility of all times for each position, and a stress within the yield surface of every instant with zero back stress (hbelow') are W21, and the text now says 'current yield stress and zero back stress'. The trial stress and the displacement rate do not change with time (sigma' and v in Lean), and may differ from place to place. They are now called as the trial solution is elsewhere, here and in Appendix B, so that s is only the variable of the gap. The least gap of the bar is W23, in one dimension. That W_0 is zero for the bar and that the bound is the damage of the fastest material is only in the text: true and short. The abstract, the introduction, the table of the assessment and the README name the steady load, thermal strains and swelling. The advice on residual stress is right, as the case above shows."
+unchecked = "The factor of W_0 is not sharp in the random test, only in the case by hand. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
-date = 2026-12-27
-seal = "3f547efdb49577f1"
+date = 2026-12-28
+seal = "58e44decdcb05491"
 
 [[review]]
 result = "course"
 verdict = "holds"
-tried = "200 bodies of 1 to 4 places with full stress tensors. Two courses of any symmetric compliance that fall smoothly and in steps, stresses without jumps, and movements and thermal strains of any sign. The creep strain of the second body was also read from the formula with the formation strain, and it is the integral of the printed rate."
-compared = "'Does not jump' is hc, and a rate just after each instant (hw) is the convention under eq:rate, as is a compliance that never rises (stiffens). Same body, loads and m are hphi, hY, Q and m in Lean; the text leaves them to the words 'for a body with the compliance S'. The new rate and the proof agree with Lean. The sentences after it, on a trial whose stress stays the same, claim no more."
-unchecked = "A trial with another course of the hardening modulus, which the statement does not claim. The Lean proofs were not read, only the statements and definitions."
+tried = "200 bodies of 1 to 4 points with full stress tensors, and the same with three other seeds. Two histories of any symmetric compliance that decrease smoothly and in steps, stresses without jumps, and movements and thermal strains of any sign. The creep strain of the second body was also obtained from the formation strain of eq:formation, and it is the integral of the printed rate."
+compared = "A continuous stress is hc and its rate from the right hw; the same body, loads and m are hphi, hY, Q and m in Lean, and the text leaves them to 'the same stresses and displacements are a solution'. Lean asks both compliances not to increase, as the text does below eq:rate. The rate and the one-line proof agree with Lean. The sentences after it, on a trial with a constant stress, claim no more than every-course proves."
+unchecked = "A trial with another history of the hardening modulus, which the statement does not claim. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
-date = 2026-12-27
-seal = "263829dafaf4d6ca"
+date = 2026-12-28
+seal = "5891ea2479b57e1f"
 
 [[review]]
 result = "stress"

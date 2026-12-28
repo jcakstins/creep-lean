@@ -269,14 +269,14 @@ def section(paper: Context) -> list:
         n.statement(
             "every-course",
             f"""The load is steady, and the thermal strains and the swelling do not change. The
-            material is that of {n.name("damage")}. Let $hat(sigma)$ be any constant
-            stress in equilibrium with the load that lies at all times within the yield surface
-            given by the current yield stress and zero back stress. Let $dot(hat(u))$ be any
-            constant kinematically admissible displacement rate. Let the gap @eq:gap of the stress
-            $hat(sigma)$ and the creep rate $epsilon(dot(hat(u)))$ be evaluated over all states that
-            each position may attain at any time, with the minimum ductility over all times. Then
-            for every $k > 0$, and for any growth of the stiffness and the hardening and any
-            variation of the yield stress, the creep rate and the ductility,""",
+            material is that of {n.name("damage")}. Let $hat(sigma)$ be any stress that is
+            constant in time, in equilibrium with the load, and at all times within the yield
+            surface given by the current yield stress and zero back stress. Let $dot(hat(u))$ be any
+            kinematically admissible displacement rate that is constant in time. Let the gap @eq:gap
+            of the stress $hat(sigma)$ and the creep rate $epsilon(dot(hat(u)))$ be evaluated over
+            all states that each position may attain at any time, with the minimum ductility over
+            all times. Then for every $k > 0$, and for any growth of the stiffness and the
+            hardening and any variation of the yield stress, the creep rate and the ductility,""",
             """$display(D_w (T) <= 1/k [T integral_Omega Gamma_k dif V + cal(W)_0 (hat(sigma) -
             sigma_0) + cal(H)_0] ,)$""",
             """where $sigma_0$ is the stress immediately after load application, and $cal(H)_0 =

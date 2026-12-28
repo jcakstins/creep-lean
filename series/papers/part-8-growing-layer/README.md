@@ -41,9 +41,10 @@ model with positive integration weights. Let $\mathcal W = \tfrac12\int x:S(t):x
 $x = \hat\sigma - \sigma$. Growth of the stiffness does not increase it. Three results follow for a stiffness that
 does not decrease:
 
-- Let two histories of one component have the same loads, thermal strains and swelling, and an inelastic strain
-  rate that is at each time a monotone function of the stress alone, which excludes hardening. Once their properties are the same, $\mathcal W$ does not increase. The result concerns the energy of the whole body: the
-  strains, the damage and the stresses at a given position may still diverge.
+- Let two histories of one component have the same loads, thermal strains and swelling, and an inelastic strain rate
+  that is at each time a monotone function of the stress alone, which excludes hardening. Once their properties are
+  the same, $\mathcal W$ does not increase. The result concerns the energy of the whole body: the strains, the damage
+  and the stresses at a given position may still diverge.
 - The bounds of Part VII on displacement and creep damage remain valid while the elastic and hardening moduli increase
   and the yield stress, the creep rate and the ductility vary arbitrarily. The bound on displacement then
   contains the mean of the initial and the final elastic displacement.

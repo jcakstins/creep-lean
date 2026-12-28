@@ -104,10 +104,11 @@ def section(paper: Context) -> list:
         text(
             "A transient peak in the creep rate of the layer during the property change was also",
             "reported in [@cakstins2020] and was attributed to stress redistribution. A stress",
-            "that changes with the modulus at constant load is characteristic of the total form",
-            "(@sec:growth) and does not occur in the rate form. The peak may therefore originate",
-            "from the form of the elastic law and not from the material response. The analyses",
-            "were not repeated, and this explanation remains to be confirmed.",
+            "that changes with the modulus in the absence of creep and of any change of load is",
+            "characteristic of the total form (@sec:growth) and does not occur in the rate form.",
+            "The peak may therefore originate from the form of the elastic law and not from the",
+            "material response. The analyses were not repeated, and this explanation remains to",
+            "be confirmed.",
         ),
         "### Proposed experimental test {#sec:test}",
         text(
