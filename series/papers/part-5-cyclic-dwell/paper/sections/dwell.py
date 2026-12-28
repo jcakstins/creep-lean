@@ -48,7 +48,7 @@ def section(paper: Context) -> list:
             "identity",
             """In a dwell with follow-up factor $Z$ the creep strain of slice $i$ is
             @eq:identity, for any creep laws. The mean creep strain, weighted by area and
-            modulus, is $Z (S_0 - S) \\/ overline(E)$. If slices also yield in the dwell, the
+            modulus, is $Z (S_0 - S(t)) \\/ overline(E)$. If slices also yield in the dwell, the
             same holds with the creep strain and the plastic strain of the dwell together in
             place of the creep strain.""",
         ),
@@ -88,10 +88,11 @@ def section(paper: Context) -> list:
             "mean stress, on which a thin layer has a minor influence. A layer that is loaded to",
             "twice the stress of the bulk does not accumulate twice the follow-up strain. Under",
             f"the conditions of {n.name('excess')} it accumulates the follow-up strain of the",
-            "section and, in addition, at most its own elastic strain. Relative to the mean creep",
-            "strain the bound on this excess varies as $1 \\/ Z$ for a given decrease of the mean",
-            "stress. This is the exact form, for the present model, of the standard estimate that",
-            "redistribution adds about one elastic strain [@webster1994, Section 3.4.2].",
+            "section and, in addition, at most its own elastic strain at the start of the dwell.",
+            "The bound on the excess over the mean creep strain, relative to that mean, varies",
+            "as $1 \\/ Z$ for a given decrease of the mean stress. This is the exact form, for",
+            "the present model, of the standard estimate that redistribution adds about one",
+            "elastic strain [@webster1994, Section 3.4.2].",
         ),
         "### Stress rate of a slice",
         text(

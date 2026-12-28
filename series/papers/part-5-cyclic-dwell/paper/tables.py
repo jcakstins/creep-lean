@@ -88,11 +88,12 @@ def stiffness(f: Facts):
         rows.append(entry)
     return _table(
         rows,
-        "Limiting strain ranges and relative creep strain of the surface of the layer for four "
-        "ratios of the moduli of layer and bulk, with the same yield stress and creep rate. The "
-        "creep strain per steady cycle is at most that of the bulk up to the first limiting strain "
-        "range and at least that of the bulk from the second. Both are those of @eq:ranges, for "
-        "the proof stress and modulus of [@eatonmckay2022], rounded to the nearest 0.01 %. "
+        "Limiting strain ranges and relative creep strain of the surface of the layer under strain "
+        "control for four ratios of the moduli of layer and bulk, with the same yield stress and "
+        "creep rate. The creep strain per steady cycle is at most that of the bulk up to the first "
+        "limiting strain range and at least that of the bulk from the second. Both are those of "
+        "@eq:ranges, for the proof stress and modulus of [@eatonmckay2022], rounded to the "
+        "nearest 0.01 %. "
         "The last columns are the creep strain per steady cycle divided by "
         "that of the bulk, at strain ranges of 3, 4 and 6 bulk yield strains, for a dwell in which "
         "the bulk relaxes to 0.7 of its yield stress. The first row is a layer with the modulus of "

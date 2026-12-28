@@ -26,12 +26,12 @@ def section(paper: Context) -> list:
             "**Absence of test data.** No data from cyclic tests with dwells on carburised "
             "specimens were available. An internal report records that such tests exist "
             "[@chevalier2018]. Every number given here is a prediction of the model.",
-            "**Perfect plasticity and yield stress.** In the results for the cycle each slice is "
-            "elastic-perfectly plastic, with the proof stress measured on first loading. "
-            "The bulk hardens under cycling. A higher yield stress of the bulk in the steady "
-            "cycle increases the strain ranges of @eq:ranges. Yield that starts below the "
-            "proof stress, as in the hardening law of @eq:hardening, decreases them: the creep "
-            "strain at the surface then equals that of the bulk at a strain range of "
+            "**Perfect plasticity and yield stress.** In the results for the cycle each slice "
+            "is elastic-perfectly plastic, with the proof stress measured on first loading. The "
+            "bulk hardens under cycling. A higher yield stress of the bulk in the steady cycle "
+            "increases the strain ranges of @eq:ranges. With the hardening law of "
+            "@eq:hardening, in which yield starts below the proof stress, they are lower: the "
+            "creep strain at the surface then equals that of the bulk at a strain range of "
             f"{lowest} to {highest} %, for the two dwell lengths of the figures.",
             "**Elastic moduli.** The ratio of the moduli is that of "
             f"[@cakstins2020], {sig(f.stiffness_ratio, 3)}. The same source gives a range for the "
@@ -52,7 +52,8 @@ def section(paper: Context) -> list:
             f"{n.name('regions')} are for "
             "$Z = 1$, except for the last two sentences of "
             f"{n.name('steady')}. With follow-up the slices are coupled. The convergence of their "
-            "start-of-dwell stresses and their creep strain per cycle were only computed. "
+            "start-of-dwell stresses and their creep strain per cycle were only computed, and the "
+            "limiting strain ranges of @eq:ranges do not apply. "
             "Load-controlled dwells are not treated.",
             "**Secondary creep with a common exponent.** Creep is represented by Norton's law "
             "with one exponent for layer and bulk. Primary creep would accelerate the initial "

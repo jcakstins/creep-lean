@@ -1,0 +1,401 @@
+# Every fault that a reader found in this paper. tools/readings.py explains the fields.
+
+[[fault]]
+found = "2026-12-28 by referee 2a"
+was = "Let two structures differ only in the creep law of bar 1"
+why = "For two bars only (S5, S5a, S5b). In three equal bars, area fractions 0.8, 0.1 and 0.1, with linear creep and coefficients 1, 1 and 0.001, ten times the bulk coefficient lowers the stress of bar 2 after a time of 20 from 0.142 to 0.011."
+verdict = "repaired"
+severity = "substantial"
+now = "Let two structures of two bars (@eq:model) differ only in the creep law of bar 1"
+
+[[fault]]
+found = "2026-12-28 by referee 2a"
+was = "Effect of the creep rate of the adjacent bar"
+why = "For two bars only (S5, S5a, S5b). In three equal bars, area fractions 0.8, 0.1 and 0.1, with linear creep and coefficients 1, 1 and 0.001, ten times the bulk coefficient lowers the stress of bar 2 after a time of 20 from 0.142 to 0.011."
+verdict = "repaired"
+severity = "substantial"
+now = "Effect of the creep rate of one of two bars on the stress of the other"
+
+[[fault]]
+found = "2026-12-28 by referee 2a"
+was = "For the bar that sheds stress the single-point equation is therefore conservative for stress and creep strain, and for creep damage if the damage rate does not decrease with stress, whereas the steady state is non-conservative. For the bar that gains stress the converse holds:"
+why = "The bounds are on signed values. For P = -1, n = 5, creep coefficients 1 and 1/32 and a start at -1, bar 2 sheds stress to -1.333 and has a creep strain of -0.276 after a time of 3, against -0.133 for the single point and -0.395 for the steady state."
+verdict = "repaired"
+severity = "substantial"
+now = "The bounds are on signed values. For a bar that is in tension throughout the dwell and sheds stress, the single-point equation is therefore conservative for stress and creep strain, and for creep damage if the damage rate depends on stress alone and does not decrease with it, whereas the steady state is non-conservative. For a bar that is in tension throughout the dwell and gains stress the converse holds:"
+
+[[fault]]
+found = "2026-12-28 by referee 2a"
+was = "The steady state is non-conservative for the bar that sheds load."
+why = "The bounds are on signed values. For P = -1, n = 5, creep coefficients 1 and 1/32 and a start at -1, bar 2 sheds stress to -1.333 and has a creep strain of -0.276 after a time of 3, against -0.133 for the single point and -0.395 for the steady state. The sentence also names no quantity."
+verdict = "repaired"
+severity = "substantial"
+now = "For a bar in tension throughout the dwell, the single-point equation is conservative and the steady state non-conservative if the bar sheds stress, and the converse holds if it gains stress."
+
+[[fault]]
+found = "2026-12-28 by referee 2a"
+was = "The deviations of the creep strain, the stress and the creep damage of each material from their steady-state values during redistribution are bounded without a solution of the transient problem."
+why = "S4 and S9 bound the damage for two bars only, for a rate that does not decrease with stress, and need the solution of the single-point equation."
+verdict = "repaired"
+severity = "substantial"
+now = "For creep rates that depend on stress alone and do not decrease with it, the deviations of the creep strain and the stress of each material from their steady-state values during redistribution are bounded without a solution of the transient problem. For two materials the creep damage is also bounded, by means of a single relaxation equation, if its rate has the same property."
+
+[[fault]]
+found = "2026-12-28 by referee 2a"
+was = "Bounds from the single-point relaxation equation with primary load"
+why = "The result is for two bars. In three equal bars with the creep rate s^3, a start at 1.5, 1 and 0.5 and a steady-state stress of 1, bar 2 rises to 1.04 while the single point stays at 1."
+verdict = "repaired"
+severity = "minor"
+now = "Bounds for each of two bars from the single-point relaxation equation with primary load"
+
+[[fault]]
+found = "2026-12-28 by referee 2a"
+was = "### Single-point relaxation equation as a bound {#sec:single}"
+why = "The result is for two bars. In three equal bars with the creep rate s^3, a start at 1.5, 1 and 0.5 and a steady-state stress of 1, bar 2 rises to 1.04 while the single point stays at 1."
+verdict = "repaired"
+severity = "minor"
+now = "### Single-point relaxation equation as a bound for two bars {#sec:single}"
+
+[[fault]]
+found = "2026-12-28 by referee 2a"
+was = "Let $sigma_2^*$ be a steady-state stress, let $sigma_R$ solve @eq:single"
+why = "The result is for two bars. In three equal bars with the creep rate s^3, a start at 1.5, 1 and 0.5 and a steady-state stress of 1, bar 2 rises to 1.04 while the single point stays at 1."
+verdict = "repaired"
+severity = "minor"
+now = "For the two bars of @eq:model let $sigma_2^*$ be a steady-state stress, let $sigma_R$ solve @eq:single"
+
+[[fault]]
+found = "2026-12-28 by referee 2a"
+was = "the elastic follow-up factor of the two bars"
+why = "Each bar has a factor of its own. With area fractions of 0.9 and 0.1 and equal moduli that of the bulk is 10 and that of the layer 1.11, and the equation for the bulk with 1.11 gives no upper bound."
+verdict = "repaired"
+severity = "minor"
+now = "its own elastic follow-up factor"
+
+[[fault]]
+found = "2026-12-28 by referee 2a"
+was = "the follow-up factor is the elastic one of the two bars"
+why = "Each bar has a factor of its own. With area fractions of 0.9 and 0.1 and equal moduli that of the bulk is 10 and that of the layer 1.11, and the equation for the bulk with 1.11 gives no upper bound."
+verdict = "repaired"
+severity = "minor"
+now = "the follow-up factor is that of the bar adjacent to an elastic one (Proposition 2)"
+
+[[fault]]
+found = "2026-12-28 by referee 2a"
+was = "The bounds on the creep strains of the two bars of @eq:model are"
+why = "The bounds hold for bar 2 only if it starts at or above its steady-state stress. Below it the first inequality is reversed."
+verdict = "repaired"
+severity = "minor"
+now = "If bar 2 starts at or above its steady-state stress, the bounds on the creep strains of the two bars of @eq:model are"
+
+[[fault]]
+found = "2026-12-28 by referee 2a"
+was = "the bounds to be established are"
+why = "The bounds hold for bar 2 only if it starts at or above its steady-state stress. Below it the first inequality is reversed."
+verdict = "repaired"
+severity = "minor"
+now = "the bounds to be established, for a start at or above $sigma_2^*$, are"
+
+[[fault]]
+found = "2026-12-28 by referee 2a"
+was = "does not increase remains below its largest initial value"
+why = "Constant functions remain at it. The conclusion drawn from the sentence is the weak inequality."
+verdict = "repaired"
+severity = "minor"
+now = "does not increase does not exceed its largest initial value"
+
+[[fault]]
+found = "2026-12-28 by referee 2a"
+was = "The deviations of the total strain and of every stress are bounded by the same spread."
+why = "The bound on a stress is the spread times the modulus of the bar (M3)."
+verdict = "repaired"
+severity = "minor"
+now = "The increase of the total strain deviates from that of the steady state by at most the same spread, and each stress from its steady-state value by at most the product of this spread and the modulus of the bar"
+
+[[fault]]
+found = "2026-12-28 by referee 2a"
+was = "@fig:redistribution shows the case with the largest transient for the layer of 7.7 % at 240 MPa."
+why = "The case with the lower creep strength ratio of 1.35 has an allowance of 0.19 %, against 0.13 % in the figure."
+verdict = "repaired"
+severity = "minor"
+now = "@fig:redistribution shows, for the layer of 7.7 % at 240 MPa, the case with the largest transient among those with the creep strength ratios inferred below."
+
+[[fault]]
+found = "2026-12-28 by referee 2a"
+was = "agrees with the closed form to within the tolerance of the solver"
+why = "The study compares with the integrated single point. No closed form of the damage is given."
+verdict = "repaired"
+severity = "minor"
+now = "agrees with that of the single point, multiplied by the factor of the proposition, to within the tolerance of the solver"
+
+[[fault]]
+found = "2026-12-28 by referee 2a"
+was = "Relaxation and creep damage without external load"
+why = "The result is for two bars and Norton creep with one exponent above 1."
+verdict = "repaired"
+severity = "minor"
+now = "Relaxation and creep damage of two Norton bars without external load"
+
+[[fault]]
+found = "2026-12-28 by referee 2a"
+was = "follows from the known results in a few steps, and for two bars this is its only addition to them"
+why = "The sentence does not say what the addition is."
+verdict = "repaired"
+severity = "minor"
+now = "follows from the known results in a few steps, and its addition to them is small"
+
+[[fault]]
+found = "2026-12-28 by referee 2a"
+was = "With the steady-state stress of the structure as its primary stress"
+why = "The primary stress is that of the bar. A structure has no single steady-state stress."
+verdict = "repaired"
+severity = "minor"
+now = "With the steady-state stress of the layer in the two-bar structure as its primary stress"
+
+[[fault]]
+found = "2026-12-28 by referee 2a"
+was = "the same equation is a lower bound and the steady state an upper bound"
+why = "The paper used two terms, sheds or gains load and sheds or gains stress. The load is constant."
+verdict = "repaired"
+severity = "minor"
+now = "it gains stress, and $\\sigma_R(t) \\le \\sigma_2(t) \\le \\sigma_2^\\ast$"
+
+[[fault]]
+found = "2026-12-28 by referee 2b"
+was = "Result 1, and the lower bound of Result 2: every instant. The upper bound of Result 2: the limit of long time"
+why = "Two equal bars with creep strengths 1 and 2, n = 5: the lower bound S is 0.056, and the additional strain after a time of 0.01 is 0.0038."
+verdict = "repaired"
+severity = "minor"
+now = "Result 1: every instant. Result 2: the limit of long time; at a finite time only Delta epsilon(t) >= 0"
+
+[[fault]]
+found = "2026-12-28 by referee 2b"
+was = "the lower bound of Result 2 shows that the total strain does not lag the steady-state line, whereas"
+why = "The lower bound of Result 2 holds in the limit of long time only."
+verdict = "repaired"
+severity = "minor"
+now = "the total strain does not lag the steady-state line at any instant (last row of @tbl:prior), whereas"
+
+[[fault]]
+found = "2026-12-28 by referee 2b"
+was = "Under a constant load the elastic energy of the difference between the stresses"
+why = "U1 needs a creep rate that does not decrease with stress. With the rate 2 - s and a start at 0.9 and 1.1 the energy is 4 times as high after a time of 0.69."
+verdict = "repaired"
+severity = "minor"
+now = "Under a constant load, and for a creep rate that is monotone in stress, the elastic energy of the difference between the stresses"
+
+[[fault]]
+found = "2026-12-28 by referee 2b"
+was = "the additional deflection due to redistribution in the limit of long time lies between two multiples of an elastic energy"
+why = "A deflection does not lie between two energies. Result 2 is on the work."
+verdict = "repaired"
+severity = "minor"
+now = "the work of the loads on the additional deflection due to redistribution lies, in the limit of long time, between two multiples of an elastic energy"
+
+[[fault]]
+found = "2026-12-28 by referee 2b"
+was = "from the bulk to the layer until both creep at the same rate"
+why = "The common rate is approached and not reached in a finite time."
+verdict = "repaired"
+severity = "minor"
+now = "from the bulk to the layer, and the two creep rates approach a common value"
+
+[[fault]]
+found = "2026-12-28 by referee 2b"
+was = "so that the results hold for any initial state of the dwell. The creep laws"
+why = "Propositions 8 (ii) and 12 (iii) to (v) hold after elastic loading only, and Propositions 9 and 11 (ii) have conditions on the start."
+verdict = "repaired"
+severity = "minor"
+now = "so that the results hold for any initial state of the dwell, except where a condition on this state is stated. The creep laws"
+
+[[fault]]
+found = "2026-12-28 by referee 2b"
+was = "The steady state (Proposition 8, Appendix A) provides the formula for this inference: a uniform layer lowers"
+why = "The factor R is in Proposition 11, and the layer lowers the rate only if rho > 1 (L1b)."
+verdict = "repaired"
+severity = "minor"
+now = "The steady state (Proposition 11, part (i), Appendix A) provides the formula for this inference: a uniform layer with $rho > 1$ lowers"
+
+[[fault]]
+found = "2026-12-28 by referee 2b"
+was = "Steady state, matching condition and time constant for Norton creep"
+why = "The paper does not define a matching condition, and the result needs a common exponent."
+verdict = "repaired"
+severity = "minor"
+now = "Steady state and time constant for Norton creep with a common exponent"
+
+[[fault]]
+found = "2026-12-28 by referee 2b"
+was = "Uniform layer equivalent to a graded layer in the steady state"
+why = "The result is for Norton creep."
+verdict = "repaired"
+severity = "minor"
+now = "Uniform layer equivalent to a graded layer in steady Norton creep"
+
+[[fault]]
+found = "2026-12-28 by referee 2b"
+was = "Each bar relaxes with the follow-up factor of a bar adjacent to an elastic one"
+why = "One of the two bars gains stress."
+verdict = "repaired"
+severity = "minor"
+now = "the stress of each bar follows a relaxation equation with the follow-up factor of a bar adjacent to an elastic one"
+
+[[fault]]
+found = "2026-12-28 by referee 2b"
+was = "(Appendix B). The derivation of every formula"
+why = "The symbol has two meanings in one appendix."
+verdict = "repaired"
+severity = "minor"
+now = "(Appendix B). The symbol $tau$ is the time constant in Proposition 8 and the tensile ratio of @sec:tests in Proposition 11. The derivation of every formula"
+
+[[fault]]
+found = "2026-12-28 by the author"
+was = "with inferred layer properties, the computed creep strain of the layer is within −0.05 to +0.19 % strain of this line."
+why = "All cases were computed with the modulus of the bulk for the layer, which the text did not say. The allowance is nearly inversely proportional to it: with 0.8 times the modulus of the bulk the range is -0.06 to +0.24 %, and with 1.3 times -0.04 to +0.15 %."
+verdict = "repaired"
+severity = "substantial"
+now = "with inferred layer properties and the modulus of the bulk for the layer, the computed creep strain of the layer is within −0.05 to +0.19 % strain of that of the steady state."
+
+[[fault]]
+found = "2026-12-28 by the author"
+was = "In these cases the creep strain of the layer remains within −0.05 to +0.19 % strain"
+why = "All cases were computed with the modulus of the bulk for the layer, which the text did not say. The allowance is nearly inversely proportional to it: with 0.8 times the modulus of the bulk the range is -0.06 to +0.24 %, and with 1.3 times -0.04 to +0.15 %."
+verdict = "repaired"
+severity = "substantial"
+now = "In the cases with these ratios of tensile and creep strength, and with the modulus of the bulk for the layer, the creep strain of the layer remains within −0.05 to +0.19 % strain"
+
+[[fault]]
+found = "2026-12-28 by the author"
+was = "with layer properties inferred from those tests, the creep strain of the layer remains within −0.05 to +0.2 % strain of its steady-state line."
+why = "All cases were computed with the modulus of the bulk for the layer, which the text did not say. The allowance is nearly inversely proportional to it: with 0.8 times the modulus of the bulk the range is -0.06 to +0.24 %, and with 1.3 times -0.04 to +0.15 %. The paper also has +0.19 % and not +0.2 %."
+verdict = "repaired"
+severity = "minor"
+now = "with layer properties inferred from those tests and the modulus of the bulk for the layer, the computed creep strain of the layer remains within −0.05 to +0.19 % strain of that of the steady state."
+
+[[fault]]
+found = "2026-12-28 by the author"
+was = "Over this range the bound for the deeper layer is"
+why = "The number is for three stresses, two creep strength ratios and the modulus of the bulk, which were not named."
+verdict = "repaired"
+severity = "minor"
+now = "Over this range, for the same stresses, creep strength ratios and modulus, the bound for the deeper layer is"
+
+[[fault]]
+found = "2026-12-28 by the author"
+was = "are not among the published values and are varied."
+why = "The modulus is varied only after elastic loading, and not in the 36 cases."
+verdict = "repaired"
+severity = "minor"
+now = "are not among the published values. The first two are varied, and the modulus is that of the bulk except in the cases of elastic loading."
+
+[[fault]]
+found = "2026-12-28 by the author"
+was = "The tensile curve and the modulus of the layer are not published and are varied as ratios."
+why = "The modulus is varied only after elastic loading, and the exponent of the layer is an assumption that was not named."
+verdict = "repaired"
+severity = "minor"
+now = "The creep law, the tensile curve and the modulus of the layer are not among the published values: the exponent of the bulk is assumed, the tensile ratio is varied, and the modulus is that of the bulk except in the cases of elastic loading."
+
+[[fault]]
+found = "2026-12-28 by the author"
+was = "The same holds for creep damage if its rate does not decrease with stress."
+why = "In S4 and S9 the damage rate is a function of stress alone."
+verdict = "repaired"
+severity = "minor"
+now = "and so does its creep damage if the damage rate depends on stress alone and does not decrease with it."
+
+[[fault]]
+found = "2026-12-28 by the author"
+was = "It also bounds the creep damage of this bar from above if the damage rate does not decrease with stress."
+why = "In S4 and S9 the damage rate is a function of stress alone."
+verdict = "repaired"
+severity = "minor"
+now = "The same holds for its creep damage if the damage rate depends on stress alone and does not decrease with it."
+
+[[fault]]
+found = "2026-12-28 by the author"
+was = "81 to 6 200 hours in these cases, does not"
+why = "The cases named last were those of the single specimens. The range is for both layers and the two inferred creep strength ratios."
+verdict = "repaired"
+severity = "minor"
+now = "81 to 6 200 hours for the same stresses and creep strength ratios and both layers, does not"
+
+[[fault]]
+found = "2026-12-28 by the author"
+was = "the layer was divided into 12 rings on a core, with a creep strength proportional to the published hardness (an assumption made here only to construct a test case) and a tensile ratio of 2.73 at the surface."
+why = "The case was not named: layer, load, modulus and hardness profile. Only the peak and the depth are published, and the profile is assumed."
+verdict = "repaired"
+severity = "minor"
+now = "the deeper layer was divided into 12 rings on a core and loaded to 240 MPa, with the modulus of the bulk throughout. The creep strength is proportional to hardness (an assumption made here only to construct a test case), the hardness decreases from the published peak at the surface along an assumed profile through the published depth, and the tensile ratio increases with the hardness to 2.73 at the surface."
+
+[[fault]]
+found = "2026-12-28 by the author"
+was = "in every case of two bars under a load, and"
+why = "The cases after elastic loading are two bars under a load as well, and they are not integrated."
+verdict = "repaired"
+severity = "minor"
+now = "in the 36 cases of Appendix C, and"
+
+[[fault]]
+found = "2026-12-28 by the author"
+was = "The creep strain of the layer reaches 0.5 % at 0.63 to 1.1 of the time"
+why = "Over all 36 cases the lowest value is 0.47."
+verdict = "repaired"
+severity = "minor"
+now = "With the two inferred creep strength ratios the creep strain of the layer reaches 0.5 % at 0.63 to 1.1 of the time"
+
+[[fault]]
+found = "2026-12-28 by the author"
+was = "is within 0.01 % strain of the exact allowance"
+why = "The largest difference is 0.0109 %."
+verdict = "repaired"
+severity = "minor"
+now = "is within 0.011 % strain of the exact allowance"
+
+[[fault]]
+found = "2026-12-28 by the author"
+was = "is within 4 % of the steady-state rate in every case"
+why = "The largest difference is 4.15 %."
+verdict = "repaired"
+severity = "minor"
+now = "is in every case lower than the steady-state rate by approximately 4 % at most"
+
+[[fault]]
+found = "2026-12-28 by the author"
+was = "In a shorter test the lowest rate is higher:"
+why = "In some cases the lowest rate after one time constant is 0.96 of the steady-state rate."
+verdict = "repaired"
+severity = "minor"
+now = "In a shorter test the lowest rate can be higher:"
+
+[[fault]]
+found = "2026-12-28 by the author"
+was = "A minimum creep rate measured on such a specimen is therefore close to"
+why = "The conclusion rests on 36 computed cases and not on measurements."
+verdict = "repaired"
+severity = "minor"
+now = "In these cases the minimum creep rate is therefore close to"
+
+[[fault]]
+found = "2026-12-28 by the author"
+was = "After elastic loading the initial stress of the layer would be 0.48 to 0.77"
+why = "The study computes the elastic cases for the deeper layer only."
+verdict = "repaired"
+severity = "minor"
+now = "After elastic loading the initial stress of the deeper layer would be 0.48 to 0.77"
+
+[[fault]]
+found = "2026-12-28 by the author"
+was = "Bars in parallel with a common total strain"
+why = "The constant load is a condition of the bounds that the table compares."
+verdict = "repaired"
+severity = "minor"
+now = "Bars in parallel under a constant load, with a common total strain"
+
+[[fault]]
+found = "2026-12-28 by the author"
+was = "| Non-decreasing in stress; no power law required |"
+why = "The bounds need a steady state."
+verdict = "repaired"
+severity = "minor"
+now = "| Non-decreasing in stress, with a steady state; no power law required |"

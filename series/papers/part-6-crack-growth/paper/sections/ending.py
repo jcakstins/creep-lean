@@ -94,7 +94,7 @@ def section(paper: Context) -> list:
             <= T^*$ of @eq:wall, @eq:diagram is met at every depth considered and every stress
             up to yield of the ligament, so fracture occurs no earlier than yield. In a thicker
             wall there is a depth among them and a stress up to yield for which @eq:diagram is
-            not met, so fracture occurs no later than yield.""",
+            not met, so fracture at this depth occurs no later than yield.""",
         ),
         proof(
             "Substitution of the stress at yield of the ligament into $K$ gives $K = Y (x) (1 - x)",
@@ -104,13 +104,15 @@ def section(paper: Context) -> list:
             "the wall and $m = 2 Y \\/ (3 sqrt(3))$.",
         ),
         text(
-            "**Interpretation.** In walls no thicker than $T^*$ the toughness has no influence on",
-            "the life. The limit is proportional to the toughness when this is expressed as $J$. A",
-            "published table [@zerbst2007, Table 5.1] gives $Y$ to 0.8 of the wall thickness for a",
-            "surface crack ten times as long as deep, in a tube with an inner radius of ten times",
-            f"the wall thickness. It gives $m = {sig(end['worst']['wall']['value'], 2)}$. For Type",
-            f"316H steel at 550 °C the limit is then {sig(cautious['wall'] / cautious['j'], 2)} mm",
-            "per kJ/m².",
+            "**Interpretation.** For growth within the depths considered, the toughness has no",
+            "influence on the life in walls no thicker than $T^*$. The stress $sigma$ is that of",
+            "the load, and the wall is homogeneous. A residual stress increases $K$ without a",
+            "contribution to $L_r$ and lowers the limit. The limit is proportional to the",
+            "toughness when this is expressed as $J$. A published table [@zerbst2007, Table 5.1]",
+            "gives $Y$ to 0.8 of the wall thickness for a surface crack ten times as long as",
+            "deep, in a tube with an inner radius of ten times the wall thickness. It gives $m =",
+            f"{sig(end['worst']['wall']['value'], 2)}$. For Type 316H steel at 550 °C the limit",
+            f"is then {sig(cautious['wall'] / cautious['j'], 2)} mm per kJ/m².",
         ),
         text(
             "**Long cracks.** The opening of a crack increases with its length. The limiting cases",
@@ -128,13 +130,13 @@ def section(paper: Context) -> list:
         ),
         n.statement(
             "held",
-            """Let a thin elastic tube have a crack over its full circumference or an axial
-            crack along its whole length. The circumferential crack loads the wall with a moment
-            and no shear, and the deflection of the wall, its slope, the moment and the shear
-            decay to zero with distance from the crack. The axial crack loads the ring with a
-            moment and with a hoop force that does no work. In both cases the rotation of the
-            wall at the crack is its curvature there times the length $ell$ of @eq:held, as in a
-            strip whose rotation is prevented at this distance.""",
+            """Let a thin elastic tube have a crack over its full circumference or an axial crack
+            along its whole length. The circumferential crack loads the wall with a moment and no
+            shear, and the deflection of the wall, its slope, the moment and the shear decay to
+            zero with distance from the crack. The axial crack loads the cross-section, a ring,
+            with a moment and with a hoop force that does no work. In both cases the rotation of
+            the wall at the crack is its curvature there times the length $ell$ of @eq:held, as in
+            a strip whose rotation is prevented at this distance.""",
         ),
         proof(
             "In the strip the moment is constant along the length, so the rotation of the wall at",
@@ -178,14 +180,16 @@ def section(paper: Context) -> list:
         ),
         text(
             "**Estimate with reduced toughness.** The lowest value was measured at room",
-            "temperature. Its reduction up to 550 °C was not found in the sources consulted. Half",
-            f"of the value gives {sig(cautious['wall'], 2)} and {sig(cautious['wall_along'], 2)}",
-            "mm. The limit also decreases approximately with the square of the proof stress. If",
-            f"the bulk hardens in service to {end['hardened']['factor']:g} times the proof stress",
-            f"of new steel, half of the lowest toughness gives {sig(end['hardened']['wall'], 2)}",
-            f"and {sig(end['hardened']['wall_along'], 2)} mm. A tube with a wall of a few",
-            "millimetres then fails by collapse if the crack is no longer than ten times its",
-            "depth. With an axial crack along the whole tube fracture may occur first.",
+            "temperature. Its reduction up to 550 °C was not found in the sources consulted.",
+            f"Half of the value gives {sig(cautious['wall'], 2)} and",
+            f"{sig(cautious['wall_along'], 2)} mm. The limit is also approximately inversely",
+            "proportional to the square of the proof stress. If the bulk hardens in service to",
+            f"{end['hardened']['factor']:g} times the proof stress of new steel, half of the",
+            f"lowest toughness gives {sig(end['hardened']['wall'], 2)} and",
+            f"{sig(end['hardened']['wall_along'], 2)} mm. A homogeneous tube with a wall of a",
+            "few millimetres then collapses before it fractures if the crack is ten times as",
+            "long as deep and no deeper than 0.8 of the wall thickness. With an axial crack",
+            "along the whole tube fracture may occur first.",
         ),
         tables.toughness(f),
         text(

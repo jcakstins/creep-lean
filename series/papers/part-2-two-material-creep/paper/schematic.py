@@ -111,6 +111,6 @@ TWO_BARS = (
     "Two-bar model. (a) Two bars connected at their ends under a constant load, with a common "
     "total strain. The creep rate of bar 2, the layer, is lower than that of bar 1, the bulk, at "
     "equal stress. (b) Schematic evolution of the stresses after elastic loading with equal "
-    "moduli, not based on measured values: stress is redistributed from the bulk to the layer "
-    "until both creep at the same rate."
+    "moduli, not based on measured values: stress is redistributed from the bulk to the layer, "
+    "and the two creep rates approach a common value."
 )

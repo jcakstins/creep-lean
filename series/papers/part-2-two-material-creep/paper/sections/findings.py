@@ -23,7 +23,10 @@ def section(paper: Context) -> list:
             "the reader and were not themselves machine-checked.",
         ),
         "### Creep strain of two bars {#sec:transient}",
-        text("The bounds on the creep strains of the two bars of @eq:model are"),
+        text(
+            "If bar 2 starts at or above its steady-state stress, the bounds on the creep strains",
+            "of the two bars of @eq:model are",
+        ),
         tb.equation(
             "dot(epsilon)^* t <= c_2 (t) <= dot(epsilon)^* t + a(t), quad "
             "dot(epsilon)^* t - a(t) <= c_1 (t) <= dot(epsilon)^* t, quad "
@@ -61,8 +64,8 @@ def section(paper: Context) -> list:
             "multiplied by its follow-up factor.",
         ),
         text(
-            f"{n.name('strain-bound')} follows from the known results in a few steps, and for two",
-            "bars this is its only addition to them. The allowance has a published counterpart:",
+            f"{n.name('strain-bound')} follows from the known results in a few steps, and its",
+            "addition to them is small. The allowance has a published counterpart:",
             "for a single point with primary load, the creep strain is exactly the steady creep",
             "strain plus $Z$ times the elastic strain of the stress drop, which corresponds to eq.",
             "(10) of [@hughes2019], given there for the total strain. In the present case the same",
@@ -102,7 +105,7 @@ def section(paper: Context) -> list:
             "because the stresses at that instant and the steady-state stresses carry the same",
             "load. The stress of that bar is at or above its steady-state value, its creep rate",
             "is at least $dot(epsilon)^*$, and its $h_i$ does not increase. A finite family of",
-            "functions whose largest member does not increase remains below its largest initial",
+            "functions whose largest member does not increase does not exceed its largest initial",
             "value. The Lean proof establishes this by comparison with a slowly increasing",
             'function. Hence $h_i <= q_"max"$, and in the same way $h_i >= q_"min"$, which is',
             "@eq:many. For the total strain, the identity is applied to a bar that is at or above",
@@ -126,7 +129,7 @@ def section(paper: Context) -> list:
             'most $P E_i \\/ E_"min"$ by the same argument, so that the constant remains bounded.',
             "The bound on the total strain concerns the quantity that is recorded in a creep test.",
         ),
-        "### Single-point relaxation equation as a bound {#sec:single}",
+        "### Single-point relaxation equation as a bound for two bars {#sec:single}",
         text(
             "The relaxation equation with primary load describes one material point whose stress",
             "relaxes, with a follow-up factor, towards the stress that is sustained by the primary",
@@ -143,7 +146,7 @@ def section(paper: Context) -> list:
         text(
             "with $sigma_R$ continuous in time. The creep strain of this point is",
             "$c_R (T) = integral_0^T f_2 (sigma_R) dif t$. For a rate $g$ that does not decrease",
-            "with stress, the bounds to be established are",
+            "with stress, the bounds to be established, for a start at or above $sigma_2^*$, are",
         ),
         tb.equation(
             "g(sigma_2^*) thin T <= integral_0^T g(sigma_2) dif t <= integral_0^T g(sigma_R) dif t",
@@ -151,14 +154,14 @@ def section(paper: Context) -> list:
         ),
         n.statement(
             "upper-bound",
-            """Let $sigma_2^*$ be a steady-state stress, let $sigma_R$ solve @eq:single, and let
-            $g$ be non-decreasing in stress between $sigma_2^*$ and $sigma_2 (0)$, such as a damage
-            rate that does not decrease with stress. If $sigma_2 (0) >= sigma_2^*$, then $sigma_2
-            (t) <= sigma_R (t)$ throughout the dwell for any creep law of bar 1, @eq:integrals
-            holds, and for $g = f_2$ it is $dot(epsilon)^* T <= c_2 (T) <= c_R (T)$. If $sigma_2
-            (0) <= sigma_2^*$, then $sigma_R (t) <= sigma_2 (t) <= sigma_2^*$ throughout,
-            @eq:integrals holds with both inequalities reversed, and $c_R (T) <= c_2 (T) <=
-            dot(epsilon)^* T$.""",
+            """For the two bars of @eq:model let $sigma_2^*$ be a steady-state stress, let
+            $sigma_R$ solve @eq:single, and let $g$ be non-decreasing in stress between $sigma_2^*$
+            and $sigma_2 (0)$, such as a damage rate that does not decrease with stress. If
+            $sigma_2 (0) >= sigma_2^*$, then $sigma_2 (t) <= sigma_R (t)$ throughout the dwell for
+            any creep law of bar 1, @eq:integrals holds, and for $g = f_2$ it is $dot(epsilon)^* T
+            <= c_2 (T) <= c_R (T)$. If $sigma_2 (0) <= sigma_2^*$, then $sigma_R (t) <= sigma_2 (t)
+            <= sigma_2^*$ throughout, @eq:integrals holds with both inequalities reversed, and $c_R
+            (T) <= c_2 (T) <= dot(epsilon)^* T$.""",
         ),
         proof(
             "At an instant with $sigma_2 > sigma_R$, $f_2 (sigma_2) >= f_2 (sigma_R)$, and $f_1",
@@ -175,14 +178,18 @@ def section(paper: Context) -> list:
             "strains change sign and $f(s)$ becomes $-f(-s)$.",
         ),
         text(
-            "For the bar that sheds stress the single-point equation is therefore conservative for",
-            "stress and creep strain, and for creep damage if the damage rate does not decrease",
-            "with stress, whereas the steady state is non-conservative. For the bar that gains",
-            "stress the converse holds: the steady state is conservative, and the single-point",
-            "equation is a lower bound. The two inputs of the equation differ from the customary",
-            "ones: the primary stress is the steady-state stress of the bar in the two-material",
-            "structure and not the stress from a homogeneous analysis, and the follow-up factor is",
-            "the elastic one of the two bars.",
+            "The bounds are on signed values. For a bar that is in tension throughout the dwell",
+            "and sheds stress, the single-point equation is therefore conservative for stress",
+            "and creep strain, and for creep damage if the damage rate depends on stress alone",
+            "and does not decrease with it, whereas the steady state is non-conservative. For a",
+            "bar that is in tension throughout the dwell and gains stress the converse holds:",
+            "the steady state is conservative, and the single-point equation is a lower bound. A",
+            "bar is in tension throughout if its initial and its steady-state stress are tensile",
+            f"({n.name('one-way')}).",
+            "The two inputs of the equation differ from the customary ones: the primary stress",
+            "is the steady-state stress of the bar in the two-material structure and not the",
+            "stress from a homogeneous analysis, and the follow-up factor is that of the bar",
+            f"adjacent to an elastic one ({n.name('reduction')}).",
         ),
         "### Comparison with classical energy theorems {#sec:prior}",
         text(
@@ -204,11 +211,12 @@ def section(paper: Context) -> list:
         tables.prior(n),
         text(
             "*Cases with tighter energy bounds.* For Norton creep after elastic loading under a",
-            "tensile load, the lower bound of Result 2 shows that the total strain does not lag",
-            f'the steady-state line, whereas {n.name("many-bars")} admits a lag of $q_"max"$. The',
-            'upper bound $(n + 2) S$ of Result 2 and the present bound $-q_"min"$ are not ordered.',
-            "For a thin layer on a bulk, $(n + 2) S$ is the smaller when the layer gains stress",
-            "and is sufficiently thin, $phi_2 Z (sigma_2^* - sigma_2 (0)) < 2 P \\/ (n + 2)$, and",
+            "tensile load, the total strain does not lag the steady-state line at any instant",
+            f'(last row of @tbl:prior), whereas {n.name("many-bars")} admits a lag of $q_"max"$.',
+            'The upper bound $(n + 2) S$ of Result 2 and the present bound $-q_"min"$ are not',
+            "ordered. For a thin layer on a bulk, $(n + 2) S$ is the smaller when the layer",
+            "gains stress and is sufficiently thin, $phi_2 Z (sigma_2^* - sigma_2 (0)) < 2 P \\/",
+            "(n + 2)$, and",
             '$-q_"min"$ is the smaller when the layer has to shed more than $2 \\/ (n + 2)$ of its',
             f"initial stress before the steady state ({n.name('energy')}, for two bars). The",
             "energy also bounds each stress. For a layer of one bar on a bulk it gives $E_2",

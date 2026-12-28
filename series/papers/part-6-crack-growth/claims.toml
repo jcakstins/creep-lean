@@ -1,0 +1,518 @@
+# What this paper claims in its summaries, each claim worded once. `series/tools/claims.py` compares
+# every claim with the conditions of its Lean statements and explains the fields.
+
+[conditions."growth law"]
+words = ["growth law"]
+lean = [
+  "Part6.IsGrowth g p…", "Part6.IsGrowth (Part6.growthFunction D q R …",
+  "∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt a (D * (p t * R (a t)) ^ q / ε t) (Set.Ici t) t",
+]
+
+[conditions."ductility and driving length of depth only"]
+words = ["depend on depth only", "taken as a function of depth", "growth function"]
+lean = [
+  "Part6.IsGrowthProfile", "Part6.IsGrowthProfile g …",
+  "Part6.IsGrowthProfile (Part6.growthFunction D q R e) l u",
+]
+
+[conditions."the same initial depth"]
+words = ["from a given initial depth", "the same initial depth"]
+lean = ["Part6.IsGrowth g p₁ q a₀ T₁ a₁", "Part6.IsGrowth g p₂ q a₀ T₂ a₂", "a 0 = a₀"]
+
+[conditions."the same creep power"]
+words = ["constants $D$ and $q$, and creep power", "under the same load history"]
+lean = ["Part6.IsGrowth (Part6.growthFunction D q R e) p q a₀ T b"]
+
+[conditions."ductility at no time above the actual one"]
+words = ["at no time above the actual ductility at the tip"]
+lean = ["∀ t ∈ Set.Ioo 0 T, e (a t) ≤ ε t"]
+
+[conditions."growth function above a positive value"]
+words = ["stays above a positive value"]
+lean = ["∀ x ∈ Set.Icc a₀ b, m ≤ g x"]
+
+[conditions."growth load large enough"]
+words = ["once the growth load is large enough"]
+lean = ["(b - a₀) / m < Part6.growthLoad p q t"]
+
+[conditions."growth function that does not decrease with depth"]
+words = ["growth function does not decrease with depth", "growth function that does not decrease with depth"]
+lean = ["MonotoneOn g (Set.Icc a₀ a₂)", "MonotoneOn g (Set.Icc a₀ u)"]
+
+[conditions."growth function that increases at most in proportion to depth"]
+words = ["in uniform material that is shallow relative to the wall"]
+lean = ["AntitoneOn (fun x => g x / x) (Set.Icc a₀ a₂)", "0 < κ", "0 < L"]
+
+[conditions."no primary load"]
+words = ["without a primary load"]
+unless = ["with or without a primary load"]
+lean = [
+  "∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt σ (-(E / Z) * r t) (Set.Ici t) t", "Part1.IsDwell",
+  "Part1.IsDwell E (fun x => Z) (Part1.norton A n) σ₀ T σ",
+]
+
+[conditions."constant follow-up factor"]
+words = ["constant follow-up factor", "follow-up factor of 1 or 3", "modulus, follow-up factor and duration"]
+lean = [
+  "0 < Z", "∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt σ (-(E / Z) * r t) (Set.Ici t) t",
+  "Part1.IsDwell E (fun x => Z) (Part1.norton A n) σ₀ T σ",
+]
+
+[conditions."given initial stress, modulus and duration"]
+words = ["of one initial stress, modulus, follow-up factor and duration"]
+lean = ["Part1.IsDwell E (fun x => Z) (Part1.norton A n) σ₀ T σ"]
+
+[conditions."no compressive stress"]
+words = ["does not become compressive"]
+lean = ["∀ t ∈ Set.Icc 0 T, 0 ≤ σ t"]
+
+[conditions."exponent of the growth law up to 1"]
+words = ["$0 < q <= 1$", "$q$ from 0 to 1"]
+lean = ["q ≤ 1"]
+
+[conditions."exponent of the growth law below 1"]
+words = ["$q < 1$", "$0 < q < 1$"]
+lean = ["q < 1"]
+
+[conditions."transient at the crack tip"]
+words = ["without the transient at the crack tip", "the transient at the crack tip adds"]
+lean = []
+
+[conditions."constant driving lengths"]
+words = ["practically constant crack depth"]
+lean = ["0 ≤ R", "0 ≤ R₀"]
+
+[conditions."sum of steady-state value and transient"]
+words = ["the sum of its steady-state value and a term that decreases as $1 \\/ t$"]
+lean = ["0 < n + 1"]
+
+[conditions."Norton creep"]
+words = ["Norton creep"]
+lean = ["Part1.norton", "0 < A"]
+
+[conditions."creep exponent above 1"]
+words = ["$n > 1$"]
+lean = ["1 < n"]
+
+[conditions."depths considered"]
+words = ["up to 0.8 of the wall thickness", "here 0.8 of the wall thickness"]
+lean = ["∀ x ∈ S, 0 ≤ x ∧ x < 1", "IsGreatest ((fun x => Y x * ((1 - x) * √x)) '' S) m"]
+
+[conditions."restrained against rotation"]
+words = ["restrained against rotation"]
+lean = []
+
+[conditions."homogeneous wall"]
+words = ["homogeneous wall"]
+lean = []
+
+[conditions."no residual stress"]
+words = ["without residual stress"]
+lean = []
+
+[conditions."standard assessment curve"]
+words = ["standard assessment curve"]
+lean = ["Part6.optionCurve"]
+
+[conditions."tabulated crack"]
+words = ["a crack ten times as long as deep"]
+lean = ["Part6.tubeFactor"]
+
+[conditions."penetrated layer"]
+words = ["Once a crack has penetrated a layer"]
+lean = ["t ≤ a"]
+
+[conditions."layer of higher strength"]
+words = ["layer of higher strength"]
+lean = ["∀ x ∈ Set.Icc 0 a, 0 ≤ s x"]
+
+[conditions."tensile stress"]
+words = ["the bulk stress is tensile", "under a tensile stress", "a steady tensile stress"]
+lean = ["0 < σ"]
+
+[conditions."additional stress that does not increase with depth"]
+words = ["additional stress of the layer does not increase with depth"]
+lean = ["AntitoneOn s (Set.Icc 0 a)"]
+
+[conditions."weight function that does not decrease towards the tip"]
+words = ["weight function of the crack does not decrease from the mouth to the tip"]
+lean = [
+  "MonotoneOn w (Set.Ioo 0 a)", "∀ x ∈ Set.Ioo 0 c, w x ≤ …", "∀ x ∈ Set.Ioo c a, …",
+]
+
+[conditions."geometry factor of the actual depth"]
+words = ["the geometry factor of the actual depth"]
+lean = ["(∫ (x : ℝ) in 0..a, w x) * σ = Y * σ * √(Real.pi * a)"]
+
+[conditions."proof stress in the ligament"]
+words = ["the proof stress is nowhere in the ligament below that of the bulk"]
+lean = ["∀ x ∈ Set.Icc a T, σy ≤ Sy x"]
+
+[conditions."assessment with the greater depth"]
+words = ["$a_e = (a + delta)^2 \\/ a$", "a defined greater depth"]
+lean = [
+  "δ = (V * ∫ (x : ℝ) in 0..a, s x) / σ",
+  "Y * σ * √(Real.pi * ((a + δ) ^ 2 / a)) / Kmat ≤ f (P / (σy * (T - a)))",
+]
+
+[conditions."arrest condition at the interface"]
+words = ["the bulk meets this condition at the interface"]
+lean = ["fs * K t < Ka t"]
+
+[conditions."power laws with one exponent at one creep rate"]
+words = ["power laws with the same exponent $n$ and at the same creep rate"]
+lean = ["Part6.nortonStress"]
+
+[conditions."crack much shallower than the layer"]
+words = ["much shallower than the layer"]
+lean = []
+
+[conditions."steady stress and creep rate"]
+words = ["At a steady tensile stress and a steady creep rate"]
+lean = ["Part6.IsGrowth (Part6.growthFunction D q R fun x => εf) (fun x => σ * r) q a₀ T a"]
+
+[conditions."uniform ductility"]
+words = ["layer of uniform ductility"]
+lean = ["Part6.IsGrowth (Part6.growthFunction D q R fun x => εf) (fun x => σ * r) q a₀ T a"]
+
+[conditions."equal cracks"]
+words = ["equal parallel cracks", "equal cracks"]
+lean = []
+
+[conditions."uniform material in plane strain"]
+words = ["in uniform material and in plane strain"]
+lean = []
+
+[conditions."steady creep in the tests"]
+words = ["steady creep"]
+lean = []
+
+[conditions."growth constants of the literature"]
+words = ["growth constants of the literature", "$D = 3$ and $q = 0.85$"]
+lean = []
+
+[conditions."cracks that start with the test"]
+words = ["start with the test"]
+lean = []
+
+[conditions."far smaller initial depth"]
+words = ["a far smaller initial depth"]
+lean = ["a₀ ∈ Set.Icc l u"]
+
+[model]
+"Part6.IsGrowth" = "the definition of a crack that grows by the growth law"
+"Part6.growthLoad" = "the definition of the growth load"
+"Part6.resistance" = "the definition of the resistance"
+"Part6.depthAt" = "the depth at a growth load"
+"Part6.growthFunction" = "the definition of the growth function"
+"Part6.meanDuctility" = "the definition of the mean ductility"
+"Part1.masterCurve" = "the growth load of a dwell in terms of the relaxation ratio"
+"∀ t ∈ Set.Icc 0 T…, 0 ≤ p… t" = "the creep power is not negative"
+"IntervalIntegrable (fun s => p… s ^ q) MeasureTheory.volume 0 T…" = "the growth load is finite"
+"∀ t ∈ Set.Icc 0 T…, a… t ∈ Set.Icc l u" = "names the range of depths"
+"∀ t ∈ Set.Icc 0 T, b t ∈ Set.Icc l u" = "names the range of depths"
+"t… ∈ Set.Icc 0 T…" = "an instant of the history"
+"x < y" = "names the two depths"
+"∀ s ∈ Set.Icc x y, 0 < R s" = "the driving length is positive"
+"∀ x ∈ Set.Icc l u, 0 ≤ R x" = "the driving length is positive"
+"∀ x ∈ Set.Icc l u, 0 < R x" = "the driving length is positive"
+"ContinuousOn R (Set.Icc l u)" = "the driving length is continuous in depth"
+"∀ x ∈ Set.Icc l u, 0 < e x" = "the ductility is positive"
+"0 < εf" = "the ductility is positive"
+"0 < ε" = "the ductility is positive"
+"IntervalIntegrable (fun s => …(R s ^ q)⁻¹) MeasureTheory.volume x y" = "the growth load to a depth is finite"
+"∀ s ∈ Set.Icc x y, lo ≤ εf s" = "names the least ductility"
+"∀ s ∈ Set.Icc x y, εf s ≤ hi" = "names the greatest ductility"
+"0 ≤ D" = "the constant of the growth law is positive"
+"0 < D" = "the constant of the growth law is positive"
+"0 < q" = "the exponent of the growth law is positive"
+"0 ≤ q" = "the exponent of the growth law is positive"
+"ContinuousOn a (Set.Icc 0 T)" = "the depth is continuous in time"
+"0 < E" = "the modulus is positive"
+"0 < T" = "a dwell has a length, and a wall a thickness"
+"ContinuousOn σ (Set.Icc 0 T)" = "the stress is continuous in time"
+"IntervalIntegrable r MeasureTheory.volume 0 T" = "the creep strain of the dwell is finite"
+"∀ t ∈ Set.Icc 0 T, 0 ≤ r t" = "a tensile stress does not creep backwards"
+"0 < σ₀" = "the dwell starts in tension"
+"0 < x" = "a relaxation ratio is between 0 and 1"
+"x < 1" = "a relaxation ratio is between 0 and 1"
+"0 < a₀" = "the initial depth is positive"
+"a₀ < a₁" = "names the order of the depths"
+"a₁ < a₂" = "names the order of the depths"
+"0 < l" = "the initial depth is positive"
+"l ≤ u" = "names the range of depths"
+"0 < m" = "the value that is named is positive"
+"∀ x ∈ S, 0 ≤ Y x" = "the geometry factor is not negative"
+"0 < f 1" = "the assessment curve is positive"
+"∀ x ∈ Set.Icc 0 1, f 1 ≤ f x" = "the assessment curve of the procedure decreases with the load ratio, as the paper defines it"
+"AntitoneOn f (Set.Ici 0)" = "the assessment curve of the procedure decreases with the load ratio, as the paper defines it"
+"0 < σy" = "the proof stress is positive"
+"0 < Kmat" = "the toughness is positive"
+"0 < J" = "the toughness is positive"
+"0 < a" = "the depth is positive"
+"a < T" = "the crack has not penetrated the wall"
+"0 ≤ t" = "the layer has a depth"
+"t ≤ T" = "the layer is no deeper than the wall"
+"0 ≤ V" = "the factor for plasticity is not negative"
+"0 ≤ P" = "the load is not negative"
+"c ∈ Set.Icc 0 a" = "names the depth at which the weight function passes its mean"
+"x ∈ Set.Ioo 0 c" = "names a depth above that one"
+"x ∈ Set.Ioo c a" = "names a depth below that one"
+"IntervalIntegrable w MeasureTheory.volume 0 a" = "the stress intensity factor is finite"
+"IntervalIntegrable (fun x => w x * s x) MeasureTheory.volume 0 a" = "the stress intensity factor is finite"
+"IntervalIntegrable Sy MeasureTheory.volume a T" = "the limit load is finite"
+"b ≤ t" = "the crack starts to run inside the layer"
+"0 < Bl" = "the creep rate is positive"
+"0 < Bb" = "the creep rate is positive"
+"0 < r" = "the creep rate is positive"
+"0 < n" = "the creep exponent is positive"
+"a t = b" = "names the instant at which the layer is penetrated"
+
+[[claim]]
+key = "abstract"
+rests = ["G1", "G2", "G2a", "G6", "G10", "W3", "F4", "F10", "F12"]
+also = [
+  "transient at the crack tip", "restrained against rotation", "homogeneous wall", "no residual stress",
+]
+text = '''For this growth law it is proved in Lean 4 that, if the ductility and the driving length depend on
+depth only, the depth reached from a given initial depth depends on the load history through a single scalar,
+the growth load. A ductility taken as a function of depth that is at no time above the actual ductility at the
+tip gives, under the same load history, a depth that is at no time below the actual one. A higher ductility at
+depth slows creep crack growth and does not arrest it while the growth rate per unit of growth load stays above
+a positive value. In a dwell without a primary load, in which the stress relaxes with a constant follow-up
+factor and does not become compressive, the growth load, without the transient at the crack tip, has an upper
+bound for $0 < q <= 1$ that is independent of the creep law. In a homogeneous wall that is restrained against
+rotation, carries a uniform load stress without residual stress and is no thicker than a limit set by
+toughness, proof stress and geometry factor, a crack up to 0.8 of the wall thickness does not fracture before
+the ligament yields. Once a crack has penetrated a layer of higher strength under a tensile stress, a fracture
+assessment with bulk properties, a defined greater depth and the geometry factor of the actual depth is
+conservative, if the additional stress of the layer does not increase with depth and the weight function of the
+crack does not decrease from the mouth to the tip.'''
+without."growth load large enough" = "the abstract says that growth is not arrested, and not which depth it reaches"
+without."proof stress in the ligament" = "once the layer is penetrated, the ligament is the bulk"
+
+[[claim]]
+key = "growth-load"
+rests = ["G1", "G2", "G2a", "G9", "G9a"]
+text = '''If the ductility and the driving length depend on depth only, the depth that a crack reaches by the
+growth law from a given initial depth depends on the load history through a single scalar, the growth load.
+Steps of the ductility with depth and jumps of the load are included. The growth load to a given depth is
+proportional to the ductility, and one weighted mean of the ductility represents its profile down to that
+depth.'''
+
+[[claim]]
+key = "lower-bound"
+advice = true
+rests = ["G10"]
+text = '''A lower bound on the ductility is conservative for the depth of a crack that grows by the growth law.
+If the ductility is taken as a function of depth that is at no time above the actual ductility at the tip,
+the calculated depth is at no time below the actual one, whatever the variables on which the actual ductility
+depends. This holds for the same initial depth, driving length, constants $D$ and $q$, and creep power.'''
+
+[[claim]]
+key = "dwell-bound"
+advice = true
+rests = ["W3", "W5"]
+also = ["transient at the crack tip"]
+text = '''In a dwell without a primary load, in which the stress relaxes with a constant follow-up factor and
+does not become compressive, the growth load has an upper bound for $0 < q <= 1$ that is independent of the
+creep law. After an elastic start the transient at the crack tip adds a second term. For $q < 1$ and a
+practically constant crack depth this term is bounded as well, and it depends on the creep law through the
+creep exponent only, if $C(t)$ is taken as the sum of its steady-state value and a term that decreases as
+$1 \/ t$.'''
+
+[[claim]]
+key = "dwell-accuracy"
+source = "computed, `dwell` in `paper/results.json`"
+also = ["no primary load", "constant follow-up factor", "transient at the crack tip"]
+text = '''For dwells of 10 to 100 000 h from 300 MPa without a primary load, with a follow-up factor of 1 or 3,
+$q = 0.85$ and a published creep law of Type 316H steel at 550 °C, the bound on the growth load is about two
+to three times the computed growth load, without the transient at the crack tip. For a shallow crack and a
+follow-up factor of 1 the term that bounds the transient is of similar magnitude.'''
+
+[[claim]]
+key = "worst-creep"
+advice = true
+rests = ["W7", "W7a"]
+also = ["transient at the crack tip"]
+text = '''For Norton creep with a given exponent $n > 1$, for $0 < q < 1$, and for dwells without a primary load
+and of one initial stress, modulus, follow-up factor and duration, the growth load, without the transient at
+the crack tip, is greatest at one relaxation ratio. Every other creep coefficient gives a smaller growth
+load, so that the highest creep rate of a scatter band is not in every case the most severe one. With a
+primary load this rule does not apply.'''
+
+[[claim]]
+key = "arrest"
+advice = true
+rests = ["G6"]
+text = '''If the ductility and the driving length depend on depth only, a step to a higher ductility at depth
+slows creep crack growth by the growth law and does not arrest it. The crack passes any depth down to which
+the growth function $g$, the growth rate per unit of growth load, stays above a positive value, once the
+growth load is large enough.'''
+
+[[claim]]
+key = "spacing"
+advice = true
+source = "computed with finite elements, `cracks.spaced` in `paper/results.json`"
+also = ["equal cracks", "uniform material in plane strain"]
+text = '''For equal parallel cracks in uniform material and in plane strain, at the creep exponent of 9.82 of
+this steel, the computed $C^*$ is governed by the crack spacing once this is less than about eight times the
+depth. Growth measured on specimens with many cracks can therefore underestimate the growth of a single crack
+in a component.'''
+
+[[claim]]
+key = "spacing-tests"
+source = "computed from the two limits of the driving length, `layer.single_over_crowded` in `paper/results.json`"
+also = ["equal cracks"]
+text = '''At the spacings of the tests, {near} and {far} mm, and for $q = 0.85$, a single crack 0.2 mm deep would
+grow {low} to {high} times as fast as one in an array of equal cracks.'''
+numbers.near = "tests.spacings.0:2"
+numbers.far = "tests.spacings.1:2"
+numbers.low = "layer.single_over_crowded.2.ratios.1:2"
+numbers.high = "layer.single_over_crowded.2.ratios.0:2"
+
+[[claim]]
+key = "elastic-length"
+advice = true
+source = "computed with finite elements, `cracks.single` in `paper/results.json`"
+also = ["uniform material in plane strain"]
+text = '''For a single shallow crack in uniform material and in plane strain, at a creep exponent of 9.82, the
+computed driving length is {creep} times the depth, against {elastic} times the depth from the elastic $K$
+with the remote stress. The estimate of $C^*$ from this elastic $K$ and the remote stress is then too low.'''
+numbers.creep = "cracks.single.4.factor:3"
+numbers.elastic = "cracks.reference_factor:3"
+
+[[claim]]
+key = "life-share"
+rests = ["F7", "F7b", "F7a"]
+text = '''If the growth function does not decrease with depth, the fraction of the life beyond a given depth,
+with the life expressed as growth load, is at most the corresponding fraction of the length. For a crack
+in uniform material that is shallow relative to the wall, with the driving length taken as the lesser of its
+limits for a single crack and for closely spaced equal cracks, and for $q$ from 0 to 1, it is also at least the
+corresponding fraction of the logarithm of the depth.'''
+
+[[claim]]
+key = "wall"
+advice = true
+rests = ["F10"]
+also = ["restrained against rotation", "homogeneous wall", "no residual stress"]
+text = '''In a homogeneous wall that is restrained against rotation and carries a uniform load stress without
+residual stress, a crack does not fracture before the ligament yields if the wall is no thicker than a limit
+$T^*$ that is proportional to the toughness $J$. This holds at every load and for cracks up to the
+greatest relative depth for which the limit is evaluated, here 0.8 of the wall thickness. Of the toughness only a lower bound is then required, to establish
+$T^*$.'''
+
+[[claim]]
+key = "wall-size"
+advice = true
+rests = ["F11"]
+source = "for the axial crack computed, `fracture` in `paper/results.json`"
+also = ["homogeneous wall", "no residual stress", "depths considered"]
+text = '''For a tube of Type 316H steel at 550 °C with a homogeneous wall without residual stress, an inner
+radius of ten times the wall thickness, cracks up to 0.8 of the wall thickness, the standard assessment curve
+and half of the lowest toughness found for crept Type 316H steel, the limit $T^*$ is {wall} mm for a crack ten
+times as long as deep and {along} mm for an axial crack along the whole tube. If the proof stress has
+increased by half through hardening, the two limits are {hard} and {hard_along} mm. The toughness was measured
+at room temperature, and the limit load of the axial crack is taken as that of a wall that is restrained
+against rotation.'''
+numbers.wall = "fracture.cautious.wall:2"
+numbers.along = "fracture.cautious.wall_along:2"
+numbers.hard = "fracture.hardened.wall:2"
+numbers.hard_along = "fracture.hardened.wall_along:2"
+
+[[claim]]
+key = "bulk-assessment"
+advice = true
+rests = ["F2a", "F3", "F4", "F12"]
+text = '''Once a crack has penetrated a layer of higher strength, the layer no longer contributes to the limit
+load, and a fracture assessment with bulk properties is conservative if $K$ is evaluated with the depth
+$a_e = (a + delta)^2 \/ a$ and with the geometry factor of the actual depth $a$. For a sharp layer of the depth
+$t_L$ that carries $M$ times the stress of the bulk, $delta = V (M - 1) t_L$, where $V$ is the factor for
+plasticity. The conditions are that the bulk stress is tensile, that the additional stress of the layer does
+not increase with depth, that the weight function of the crack does not decrease from the mouth to the tip,
+and that the proof stress is nowhere in the ligament below that of the bulk.'''
+
+[[claim]]
+key = "layer-toughness"
+advice = true
+rests = ["F5"]
+text = '''If an unstable crack arrests at the first depth at which $K$ times the dynamic factor is below the
+arrest toughness, and the bulk meets this condition at the interface, a crack that becomes unstable in the
+layer arrests at the interface or before. The toughness of the layer is then not required, and a crack in the
+layer is taken to be as deep as the layer.'''
+
+[[claim]]
+key = "layer-properties"
+advice = true
+rests = ["L3", "L4"]
+also = ["crack much shallower than the layer"]
+text = '''For a crack much shallower than the layer, and for creep of layer and bulk by power laws with the same
+exponent $n$ and at the same creep rate, the bulk stress in the creep law of the bulk gives a $C^*$ that is
+too low by the factor $k^(1 \/ n)$, and the bulk stress in the creep law of the layer gives one that is too low
+by the factor $k^(1 + 1 \/ n)$. Here $k$ is the creep rate of the bulk over that of the layer at equal stress.
+For $k = 22$ and $n = 9.82$ the two factors are {both} and {mixed}.'''
+numbers.both = "layer.bulk_properties:3"
+numbers.mixed = "layer.nominal_stress:2"
+
+[[claim]]
+key = "layer-life"
+advice = true
+rests = ["L5"]
+source = "for the conditions of the tests computed, `layer.used_ductility_at_edge` in `paper/results.json`"
+also = ["growth constants of the literature"]
+text = '''At a steady tensile stress and a steady creep rate, the fraction of its ductility that a layer of uniform
+ductility has exhausted between the start of growth by the growth law and its penetration is independent of
+the value of this ductility. For the stresses, creep rates and layers of the tests, $D = 3$ and $q = 0.85$,
+and an initial depth of 0.02 mm, this fraction is {least} to {most}. Under these conditions the life of the
+layer is practically the time to initiation of the first crack.'''
+numbers.least = "layer.used_ductility_at_edge.1.least:1"
+numbers.most = "layer.used_ductility_at_edge.0.most:1"
+
+[[claim]]
+key = "tests-line"
+rests = ["G4"]
+source = "`tests` in `paper/results.json`"
+also = ["steady creep in the tests", "growth constants of the literature"]
+text = '''In {count} published tests on carburised Type 316H steel, the depth of the deepest cracks of the 0.14 mm
+layers increases linearly with the growth load, which is taken for $q = 0.85$ and steady creep, from {start}
+mm. A crack that has a far smaller initial depth and a growth function that does not decrease with depth, such
+as a single crack in uniform material, does not follow such a line. With the ductilities and the growth
+constants of the literature, a brittle layer and closely spaced cracks together explain it, and neither does
+alone.'''
+numbers.count = "tests.count:2"
+numbers.start = "tests.line.thick.start:2"
+
+[[claim]]
+key = "tests-ductility"
+source = "`tests.implied` and `tests.against_deepest` in `paper/results.json`"
+also = [
+  "steady creep in the tests", "growth constants of the literature", "cracks that start with the test",
+  "equal cracks",
+]
+text = '''With the growth constants of the literature, steady creep in each test and equal cracks that start with
+the test, the measured depths imply a bulk ductility of at least {least} as a strain, with no trend with creep
+rate. With a measured ductility of {bulk} the predicted depths of the deepest cracks are {low} to {high}
+times the measured ones.'''
+numbers.least = "tests.implied.rows.2.least:2"
+numbers.bulk = "ductility.bulk:2"
+numbers.low = "tests.against_deepest.crowded.0.least:2"
+numbers.high = "tests.against_deepest.crowded.1.most:2"
+
+[[claim]]
+key = "abstract-tests"
+source = "`tests` in `paper/results.json`, compared with published measurements"
+also = [
+  "steady creep in the tests", "growth constants of the literature", "cracks that start with the test",
+  "equal cracks", "far smaller initial depth",
+]
+text = '''In the thicker layers of {count} published interrupted tests, the depth of the deepest cracks increases
+linearly with the growth load. A single crack in uniform material with a far smaller initial depth does not
+show this behaviour, whereas a brittle layer and closely spaced cracks together explain it. With the growth
+constants of the literature, steady creep in each test and equal cracks that start with the test, the depths
+imply a bulk ductility of at least {least} as a strain, and with a measured value of {bulk} the predicted
+depths are {low} to {high} times the measured ones.'''
+numbers.count = "tests.count:2"
+numbers.least = "tests.implied.rows.2.least:2"
+numbers.bulk = "ductility.bulk:2"
+numbers.low = "tests.against_deepest.crowded.0.least:2"
+numbers.high = "tests.against_deepest.crowded.1.most:2"

@@ -35,8 +35,10 @@ def section(paper: Context) -> list:
             "the depth assigned to the layer, refers to specimens that were not aged, takes a "
             "minimum creep rate as the steady state of an intact layer, and agrees with the "
             "hardness only under an assumption. All tests are from one published paper, and most "
-            "conditions were tested once. The tensile curve and the modulus of the layer are not "
-            "published and are varied as ratios.",
+            "conditions were tested once. The creep law, the tensile curve and the modulus of the "
+            "layer are not among the published values: the exponent of the bulk is assumed, the "
+            "tensile ratio is varied, and the modulus is that of the bulk except in the cases of "
+            "elastic loading.",
             "**Results that are not machine-checked.** These are Result 2 of Boyle and Spence, "
             "which is quoted from their book, the printed proofs, and every numerical value of "
             "@sec:tests, which is computed. The existence of a solution of the model is assumed.",

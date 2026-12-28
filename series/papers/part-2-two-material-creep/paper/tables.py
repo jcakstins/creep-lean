@@ -56,7 +56,8 @@ def data(results: dict):
         "Values used, from the published tests on the High Mn cast [@eatonmckay2022]. The "
         "exponent is fitted, and the tensile ratio in the last row is inferred from the proof "
         "stress of the specimens (text above). The creep strength, the tensile curve and the "
-        "modulus of the layer are not among the published values and are varied.",
+        "modulus of the layer are not among the published values. The first two are varied, and "
+        "the modulus is that of the bulk except in the cases of elastic loading.",
         "tbl:data",
     )
 
@@ -93,10 +94,11 @@ def plastic(results: dict):
     return _table(
         rows,
         "Computed response after plastic loading to "
-        f"{load:.0f} MPa, for a layer of {100 * share:.1f} % of the section. The allowance has "
-        "the sign of @eq:thin: positive if the initial stress of the layer exceeds its "
-        "steady-state stress, so that the layer sheds stress. The thin-layer estimate is that of "
-        f"@eq:thin. The last column is the time at which the creep strain of the layer reaches "
+        f"{load:.0f} MPa, for a layer of {100 * share:.1f} % of the section with the "
+        "modulus of the bulk. The allowance has the sign of @eq:thin: positive if the initial "
+        "stress of the layer exceeds its steady-state stress, so that the layer sheds stress. The "
+        "thin-layer estimate is that of @eq:thin. The last column is the time at which the creep "
+        "strain of the layer reaches "
         f"{cracking}, divided by the time given by the steady state.",
         "tbl:plastic",
     )
@@ -132,7 +134,7 @@ def prior(n: Numbered):
         (
             "Structure",
             "Any body under constant loads",
-            "Bars in parallel with a common total strain",
+            "Bars in parallel under a constant load, with a common total strain",
         ),
         (
             "Bounded quantity",
@@ -142,8 +144,8 @@ def prior(n: Numbered):
         ),
         (
             "Validity in time",
-            "Result 1, and the lower bound of Result 2: every instant. The upper bound of "
-            "Result 2: the limit of long time",
+            "Result 1: every instant. Result 2: the limit of long time; at a finite time only "
+            "$Delta epsilon(t) >= 0$",
             "Every instant",
         ),
         (
@@ -151,7 +153,7 @@ def prior(n: Numbered):
             "Result 1: monotone in stress, which for a bar is the class considered here. Result 2: "
             "a power law with a single exponent; its coefficient may vary over the body "
             "(their Section 8.3)",
-            "Non-decreasing in stress; no power law required",
+            "Non-decreasing in stress, with a steady state; no power law required",
         ),
         (
             "Initial state",

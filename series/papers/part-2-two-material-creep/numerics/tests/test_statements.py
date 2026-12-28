@@ -62,8 +62,8 @@ def _each(*laws):
 
 def test_partner():
     """Draws any continuous non-decreasing laws, moduli, shares and starts. The signed rate of the
-    second partner is at least as high in tension, or at most as high in compression, and is any
-    rate on the other side of zero."""
+    second partner is at least as high in tension, or at most as high in compression, zero stress
+    included, and is any rate on the other side of zero."""
     rng = np.random.default_rng(201)
     compared = {1: 0, -1: 0}
     larger = {1: 0.0, -1: 0.0}
@@ -72,7 +72,8 @@ def test_partner():
         moduli, shares = np.exp(rng.uniform(-2, 2, 2)), _shares(rng, 2)
         start = np.array([side * rng.uniform(0, 3), rng.uniform(-4, 4)])
         first, layer = _rising(rng), _rising(rng)
-        fast, free = _rising(rng, first(0.0)), _rising(rng, first(0.0))
+        at_zero = first(0.0) + side * max(rng.uniform(-1, 1), 0)  # equal to it, or already beyond
+        fast, free = _rising(rng, at_zero), _rising(rng, at_zero)
 
         def second(s, side=side, first=first, fast=fast, free=free):
             return side * max(side * first(s), side * fast(s)) if side * s > 0 else free(s)
@@ -98,6 +99,19 @@ def test_partner():
         rates = _each(first, lambda s, law=layer, shift=shift: law(s) + shift)
         history = _dwell(moduli, shares, start, rates, np.linspace(0, 30, 200))
         assert np.min(history[:, 0]) > 0
+
+
+def test_partner_needs_two_bars():
+    """A bulk and a layer in two slices, elastically loaded, rates proportional to stress. A bulk
+    that creeps ten times as fast lowers the stress of the first slice, which then follows the
+    second."""
+    shares, times = np.array([0.8, 0.1, 0.1]), np.array([0.0, 20.0])
+    ends = [
+        _dwell(np.ones(3), shares, np.ones(3), lambda s, a=a: np.array([a, 1, 1e-3]) * s, times)[-1]
+        for a in (1, 10)
+    ]
+    assert min(end[0] for end in ends) > 0  # the bulk stays in tension
+    assert ends[1][1] < 0.1 * ends[0][1]
 
 
 def _steady_rate(coefficients, shares, load, n):
@@ -234,6 +248,7 @@ def test_displacement():
         a_eff = effective(a_1)
         closed = (top ** (1 - n) + (n - 1) * moduli[1] * a_eff / z * times) ** (-1 / (n - 1))
         np.testing.assert_allclose(history[:, 1], closed, rtol=1e-5)
+        assert np.all(history[:, 0] < 0)
 
         def point(level, a=a_eff, top=top, n=n, z=z, e=moduli[1], c=ductility):
             """Damage of the single point per fall of its stress, dt = -Z ds / (E_2 A_eff s^n)."""
@@ -378,8 +393,28 @@ def _over_strains(moduli, shares, load, start, steady, n):
 
 def test_energy():
     """Draws two to six bars with any non-decreasing laws that share a steady state and any start
-    for (i) and (ii), also with one bar cut into slices; any stresses in equilibrium and a load of
-    either sign for (iii); two bars of Norton's law under any tensile load for (iv) and (v)."""
+    for (i) and (ii), also with laws that jump and with one bar cut into slices; any stresses in
+    equilibrium and a load of either sign for (iii); two bars of Norton's law under any tensile
+    load for (iv) and (v)."""
+    exact = random.Random(206)
+    for _ in range(300):  # (i), (ii), in fractions
+        dwell = _draw_dwell(exact, exact.randint(2, 6))
+        bars = list(zip(dwell.modulus, dwell.share, dwell.steady, strict=True))
+        # the stresses are straight lines between two nodes, so the energy is a parabola there
+        points = [dwell.nodes[0][1]]
+        for (_, s, _), (_, later, _) in pairwise(dwell.nodes):
+            points += [
+                [a + part * (b - a) for a, b in zip(s, later, strict=True)]
+                for part in (Fraction(1, 2), Fraction(99, 100), 1)
+            ]
+        energy = [
+            sum(p * (one - s) ** 2 / (2 * e) for (e, p, s), one in zip(bars, at, strict=True))
+            for at in points
+        ]
+        assert all(later <= before for before, later in pairwise(energy))
+        for at in points:
+            for (e, p, s), one in zip(bars, at, strict=True):
+                assert (one - s) ** 2 <= 2 * e * energy[0] / p
     rng = np.random.default_rng(206)
     for _ in range(60):  # (i), (ii)
         count = rng.integers(2, 7)
@@ -648,20 +683,31 @@ def test_comparison():
 
 
 def test_reduction():
-    """Draws two bars with any moduli, shares, load, start and non-decreasing staircase laws; the
+    """Draws two bars with any moduli, shares, load, start and non-decreasing staircase laws, each
+    pair again with the law of bar 1 raised or lowered until mostly no steady state exists; the
     solution comes from the total strain, not from the reduced equation."""
     rng = random.Random(202)
+    without = 0
     for _ in range(1500):
         dwell = _draw_dwell(rng, 2)
-        (f1, f2), (p1, p2), e2 = dwell.laws, dwell.share, dwell.modulus[1]
+        (first, f2), (p1, p2), e2 = dwell.laws, dwell.share, dwell.modulus[1]
         z = _follow_up(dwell)
         start = dwell.nodes[0][1]
         load = p1 * start[0] + p2 * start[1]
-        for (t0, s, _), (t1, later, _) in pairwise(dwell.nodes):
-            slope = (later[1] - s[1]) / (t1 - t0)
-            assert slope == -e2 / z * (f2(s[1]) - f1((load - p2 * s[1]) / p1))
-        for _, s, c in dwell.nodes:
-            assert s[1] == start[1] - e2 / z * (c[1] - c[0])
+        lift = (1 if start[0] > dwell.steady[0] else -1) * _draw_size(rng, -2, 2)
+        levels, at = (tuple(value + lift for value in part) for part in (first.levels, first.at))
+        moved = _Staircase(first.jumps, levels, at)
+        again = _march((moved, f2), start, _bars_velocity(dwell.modulus, dwell.share))
+        for f1, nodes in ((first, dwell.nodes), (moved, again)):
+            if nodes is None:
+                continue  # the moved law has no solution with a right derivative
+            without += f1.levels[-1] < f2.levels[0] or f1.levels[0] > f2.levels[-1]
+            for (t0, s, _), (t1, later, _) in pairwise(nodes):
+                slope = (later[1] - s[1]) / (t1 - t0)
+                assert slope == -e2 / z * (f2(s[1]) - f1((load - p2 * s[1]) / p1))
+            for _, s, c in nodes:
+                assert s[1] == start[1] - e2 / z * (c[1] - c[0])
+    assert without > 200
 
 
 def _draw_excess(rng, stress, *, strict):
@@ -700,7 +746,7 @@ def test_one_way():
     for _ in range(150):
         e1, e2 = (10 ** rng.uniform(0, 5) for _ in range(2))
         p2 = 10 ** rng.uniform(-4, -0.01)
-        p1 = 1 - p2
+        p1 = rng.choice((1 - p2, p2 * 10 ** rng.uniform(-0.5, 3)))  # or no whole section
         steady1, steady2 = (rng.uniform(-200, 200) for _ in range(2))
         gap = 10 ** rng.uniform(-1, 2.3) * rng.choice((-1, 1))
         f1 = _draw_excess(rng, steady1, strict=gap < 0)
@@ -899,3 +945,12 @@ def test_upper_bound():
             bar_sum += integral(*bar, t1 - t0)
             point_sum += integral(*single, t1 - t0)
             assert sign * g(steady) * t1 <= sign * bar_sum <= sign * point_sum
+
+
+def test_upper_bound_needs_two_bars():
+    """Three equal bars with the rate s^3 start at 1.5, 1 and 0.5. The steady-state stress is 1, so
+    the single-point equation keeps bar 2 at 1, but its stress rises before it returns."""
+    start, times = np.array([1.5, 1.0, 0.5]), np.linspace(0, 100, 401)
+    history = _dwell(np.ones(3), np.ones(3) / 3, start, lambda s: s**3, times)
+    assert np.max(history[:, 1]) > 1.03
+    assert history[-1] == pytest.approx(np.ones(3), abs=1e-6)

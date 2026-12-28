@@ -32,7 +32,9 @@ def section(paper: Context) -> list:
             "accompanied by three times the creep strain, because the structure around the region",
             "unloads elastically. The creep rate $dot(epsilon) (t) >= 0$ is not specified. It may",
             "be that of Norton creep, of primary creep with any hardening rule, or of a measured",
-            "curve.",
+            "curve. @eq:relax contains no primary load. A primary stress does not relax and",
+            "continues to cause creep, which the elastic energy stored at the start does not",
+            "limit. The results of this section do not apply to such a dwell.",
         ),
         tb.equation("Lambda <= ((Z sigma_0^2) / (2 E))^q T^(1 - q)", label="eq:anylaw"),
         n.statement(
@@ -52,10 +54,11 @@ def section(paper: Context) -> list:
             "history of creep power.",
         ),
         text(
-            "**Interpretation.** The creep work in a dwell, which drives the growth, cannot exceed",
-            "$Z$ times the elastic energy stored at the start. The creep law determines only the",
-            "fraction of this limit that is reached. The bound increases as $T^(1 - q)$, which for",
-            f"$q = {f.q:g}$ is a factor of {sig(10 ** (1 - f.q), 2)} for a dwell ten times longer.",
+            "**Interpretation.** The creep work in such a dwell, which drives the growth, cannot",
+            "exceed $Z$ times the elastic energy stored at the start. The creep law determines",
+            "only the fraction of this limit that is reached. The bound increases as $T^(1 -",
+            f"q)$, which for $q = {f.q:g}$ is a factor of {sig(10 ** (1 - f.q), 2)} for a dwell",
+            "ten times longer.",
         ),
         text(
             "**Transient at the crack tip.** After an elastic start the crack-tip field is",
@@ -106,11 +109,11 @@ def section(paper: Context) -> list:
             "@eq:transient.",
         ),
         text(
-            "**Interpretation.** The two terms in the brackets of @eq:total are of similar",
-            f"magnitude. For $Z = 1$ and $n = {f.dwell['exponent']:g}$ they are {sig(bound, 2)}",
-            f"$R^q$ and {sig(f.dwell['transient'], 2)} $R_0^q$. For a shallow crack $R_0$ is",
-            "smaller than $R$ (@sec:driving). The transient cannot be neglected for a dwell that",
-            "starts from an elastic state.",
+            f"**Interpretation.** For $Z = 1$ and $n = {f.dwell['exponent']:g}$ the two terms in",
+            f"the brackets of @eq:total are of similar magnitude, {sig(bound, 2)} $R^q$ and",
+            f"{sig(f.dwell['transient'], 2)} $R_0^q$. For a shallow crack $R_0$ is smaller than",
+            "$R$ (@sec:driving). The transient cannot be neglected for a dwell that starts from",
+            "an elastic state.",
         ),
         tb.equation(
             "Lambda / ((Z sigma_0^2 \\/ E)^q T^(1 - q)) = "
@@ -124,8 +127,8 @@ def section(paper: Context) -> list:
             load is @eq:master, where $x = sigma (T) \\/ sigma_0$. For $mu = 0$ the last factor is
             $-ln x$. The growth load is greatest at one relaxation ratio $x^*$ in (0, 1), set by
             $n$ and $q$ alone. For a given initial stress, modulus, follow-up factor and duration
-            of the dwell, no creep coefficient gives more growth than the one that relaxes the
-            stress to $x^* sigma_0$, and there is such a coefficient.""",
+            of the dwell, no creep coefficient gives a greater growth load than the one that relaxes
+            the stress to $x^* sigma_0$, and there is such a coefficient.""",
         ),
         proof(
             "With $dot(epsilon) = A sigma^n$, change the variable from time to stress:",
@@ -142,12 +145,13 @@ def section(paper: Context) -> list:
             "below $1 - q$ because $r > q$. So there is one maximum.",
         ),
         text(
-            f"**Interpretation.** For $n = {top:g}$ the most severe case is relaxation to",
-            f"{sig(worst['ratio'], 2)} of the initial stress, with",
+            f"**Interpretation.** For $n = {top:g}$ and $q = {f.q:g}$ the most severe case is",
+            f"relaxation to {sig(worst['ratio'], 2)} of the initial stress, with",
             f"{sig(worst['value'] / bound, 2)} of the bound for any creep law (@fig:dwell). A",
-            "creep rate higher than this gives less growth, because the stress relaxes early in",
-            "the dwell. A cast with a higher creep rate is therefore not always the more severe",
-            "one for crack growth in a dwell.",
+            "creep rate higher than this gives a smaller growth load, because the stress relaxes",
+            "early in the dwell. A cast with a higher creep rate is therefore not always the",
+            "more severe one for crack growth in a dwell. Under a primary load this argument",
+            "does not hold, because the primary stress remains.",
         ),
         tb.figure(
             figures.dwell(f),
@@ -165,11 +169,11 @@ def section(paper: Context) -> list:
         ),
         text(
             "**Accuracy of the bound.** @tbl:dwells gives the results for dwells of",
-            f"{hours(min(lengths))} to {hours(max(lengths))} h from {f.dwell['start_stress']:.0f}",
-            "MPa, computed with the creep law of @tbl:inputs, which comprises primary and",
-            f"secondary creep. The growth load is {span(strain)} of the bound under strain control",
-            f"and {span(follow)} for $Z = 3$. In these cases the bound is too high by a factor of",
-            "two to three.",
+            f"{hours(min(lengths))} to {hours(max(lengths))} h from",
+            f"{f.dwell['start_stress']:.0f} MPa, computed with the creep law of @tbl:inputs,",
+            f"which comprises primary and secondary creep. The growth load is {span(strain)} of",
+            f"the bound under strain control and {span(follow)} for $Z = 3$. In these cases the",
+            "bound is too high by a factor of about two to three.",
         ),
         tables.dwells(f),
         text(

@@ -56,7 +56,8 @@ def section(paper: Context) -> list:
             "**Interpretation.** Growth loads are additive. The growth over a service life with",
             "many types of dwell requires a single sum, and the depth is obtained from one",
             "evaluation of the resistance. The sequence of the dwells has no influence, as long as",
-            "the crack does not change them.",
+            "neither the crack nor the preceding dwells change their growth loads. With strain",
+            "hardening a dwell changes the creep rate of the next one.",
         ),
         n.statement(
             "materials",
@@ -69,8 +70,9 @@ def section(paper: Context) -> list:
             "material, so it needs at least as much growth load to reach that depth.",
         ),
         text(
-            "A graded material is therefore bounded by two uniform ones, and any upper estimate of",
-            "$R$ gives an upper estimate of the depth. This is used in @sec:driving.",
+            "The crack depth in a graded material is therefore bounded by the depths in two",
+            "uniform materials, and any upper estimate of $R$ gives an upper estimate of the",
+            "depth. This is used in @sec:driving.",
         ),
         n.statement(
             "ductility",
@@ -102,7 +104,8 @@ def section(paper: Context) -> list:
             "load to a given depth is proportional to it: half the ductility at every depth",
             "corresponds to half the growth load. An assumed value is conservative if it is a",
             "lower bound, irrespective of the variables on which the ductility depends.",
-            "Conversely, for a crack of known depth and growth load @eq:ductility provides a",
+            "Conversely, for a crack of known depth, driving length and growth load @eq:ductility",
+            "provides a",
             "measurement of $overline(epsilon)_f \\/ D$. This is applied in @sec:implied.",
         ),
         n.statement(
@@ -147,6 +150,7 @@ def section(paper: Context) -> list:
             "**Interpretation.** More ductile material below a layer divides the growth rate by a",
             "finite number. The crack grows more slowly but does not arrest. Arrest requires that",
             "the growth rate falls to zero, for example because the stress does so at depth or",
-            "because the growth law has a threshold. A step in ductility has neither effect.",
+            "because the growth law has a threshold. A step in ductility does not reduce the rate",
+            "to zero.",
         ),
     ]

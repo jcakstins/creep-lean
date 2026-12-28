@@ -16,23 +16,24 @@ def section(paper: Context) -> list:
         "## Appendix A. Further statements and proofs {#app:proofs}",
         text(
             "Six further statements of the model are proved in Lean. Each is in the literature",
-            "or follows from it in a few lines. They are stated here because the text uses",
-            "them and so that every Lean statement of the development is accounted for",
-            "(Appendix B). The derivation of every formula that is stated in the paper without",
-            "its steps is given at the end of this appendix.",
+            "or follows from it in a few lines. They are stated here because the text uses them",
+            "and so that every Lean statement of the development is accounted for (Appendix B).",
+            f"The symbol $tau$ is the time constant in {n.name('norton')} and the tensile ratio",
+            f"of @sec:tests in {n.name('layer')}. The derivation of every formula that is stated",
+            "in the paper without its steps is given at the end of this appendix.",
         ),
         n.line(
             "partner",
-            """Let two structures differ only in the creep law of bar 1, $f_1$ in the first and
-            $hat(f)_1$ in the second. (i) Let bar 1 of the first be in tension, $sigma_1 >= 0$,
-            during the dwell, and let bar 1 of the second creep at least as fast in tension:
-            $hat(f)_1 (s) >= f_1 (s)$ for every $s >= 0$. Then the stress of bar 2 is at least
-            as high in the second structure at every instant. (ii) Bar 1 is in tension
-            throughout if it is in tension at the start and in the steady state. (iii) Let bar
-            1 of the first structure be in compression, $sigma_1 <= 0$, during the dwell, and
-            let bar 1 of the second creep at least as fast in compression, where the signed
-            rate is then the lower one: $hat(f)_1 (s) <= f_1 (s)$ for every $s <= 0$. Then the
-            stress of bar 2 is at most as high in the second structure at every instant.""",
+            """Let two structures of two bars (@eq:model) differ only in the creep law of bar 1,
+            $f_1$ in the first and $hat(f)_1$ in the second. (i) Let bar 1 of the first be in
+            tension, $sigma_1 >= 0$, during the dwell, and let bar 1 of the second creep at least
+            as fast in tension: $hat(f)_1 (s) >= f_1 (s)$ for every $s >= 0$. Then the stress of
+            bar 2 is at least as high in the second structure at every instant. (ii) Bar 1 is in
+            tension throughout if it is in tension at the start and in the steady state. (iii) Let
+            bar 1 of the first structure be in compression, $sigma_1 <= 0$, during the dwell, and
+            let bar 1 of the second creep at least as fast in compression, where the signed rate is
+            then the lower one: $hat(f)_1 (s) <= f_1 (s)$ for every $s <= 0$. Then the stress of
+            bar 2 is at most as high in the second structure at every instant.""",
         ),
         n.line(
             "norton",

@@ -7,6 +7,7 @@ from paperkit import Context, bullets, steps, text
 
 def section(paper: Context) -> list:
     n = paper.numbered
+    dwell = f"{n.name('any-law')} and {n.name('transient')}"
     return [
         "## Introduction {#sec:introduction}",
         "### Background {#sec:problem}",
@@ -114,11 +115,11 @@ def section(paper: Context) -> list:
             "aspects are examined.",
         ),
         steps(
-            "*Growth in a relaxation dwell.* The growth is bounded for an uncertain creep law "
-            f"({n.name('any-law')} and {n.name('transient')}).",
-            "*Crack arrest in more ductile material.* The conditions are derived under which a "
-            "crack that reaches such material arrests or only grows more slowly "
-            f"({n.name('arrest')}).",
+            f"""*Growth in a relaxation dwell.* The growth load is estimated without a creep law.
+            {paper.claim("dwell-bound", see=dwell)}""",
+            f"""*Growth into more ductile material.* The effect of a step in ductility is
+            determined. {paper.claim("arrest", see=n.name("arrest"))} A sufficient condition for
+            arrest is also derived.""",
             "*Combined effect of a brittle layer and neighbouring cracks.* Their influence on the "
             "crack depth measured in a test is determined by comparison with published tests "
             "(@sec:tests).",

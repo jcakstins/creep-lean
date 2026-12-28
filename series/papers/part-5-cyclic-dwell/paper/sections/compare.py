@@ -24,21 +24,22 @@ def section(paper: Context) -> list:
         text(
             "For $Z = 1$ a slice $L$ of the layer and the bulk $B$ relax independently",
             f"({n.name('slice-rate')}) from the start-of-dwell stresses $sigma_(0 L)$ and",
-            "$sigma_(0 B)$. The bulk follows Norton's law $A sigma^n$, and the creep rate of the",
-            "slice is lower by a factor of $k$ at equal stress. The creep rate of the slice at the",
-            "start of the dwell is then at least that of the bulk if",
+            "$sigma_(0 B)$. The bulk follows Norton's law $A sigma^n$ with $n > 0$, and the",
+            "creep rate of the slice is lower by a factor of $k > 0$ at equal stress. For starts",
+            "in tension the creep rate of the slice at the start of the dwell is then at least",
+            "that of the bulk if",
         ),
         tb.equation("(sigma_(0 L) / sigma_(0 B))^n >= k", label="eq:criterion"),
         n.statement(
             "more",
-            """Under strain control, let the slice and the bulk start in tension, and let the
-            modulus $E_L$ of the slice be at most $k^(1 \\/ n)$ times the modulus $E_B$ of the
-            bulk. If @eq:criterion holds, the
-            creep rate of the slice is at least that of the bulk at every instant, and so is
-            its creep strain, for every dwell length. The same holds for any two creep laws
-            $f_L$ and $f_B$ that do not decrease with stress and a factor $q$, with $f_B (0) = 0$
-            and, for $s >= 0$, $f_B (s) <= f_L (q s)$ and $E_L f_L (q s) <= q E_B f_B (s)$, if the
-            start-of-dwell stress of the slice is at least $q$ times that of the bulk.""",
+            """Under strain control and with these Norton laws, let the slice and the bulk start in
+            tension, and let the modulus $E_L$ of the slice be at most $k^(1 \\/ n)$ times the
+            modulus $E_B$ of the bulk. If @eq:criterion holds, the creep rate of the slice is at
+            least that of the bulk at every instant, and so is its creep strain, for every dwell
+            length. The same holds for any two creep laws $f_L$ and $f_B$ that do not decrease with
+            stress and a factor $q$, with $f_B (0) = 0$ and, for $s >= 0$, $f_B (s) <= f_L (q s)$
+            and $E_L f_L (q s) <= q E_B f_B (s)$, if the start-of-dwell stress of the slice is at
+            least $q$ times that of the bulk.""",
         ),
         proof(
             "For Norton's law put $q = k^(1 \\/ n)$. Then $f_L (q s) = f_B (s)$, and the condition",
@@ -84,12 +85,13 @@ def section(paper: Context) -> list:
             modulus of the bulk and a creep rate lower by a factor of $k > 0$ at the same stress.
             Let neither start a strain-controlled dwell in compression. The slice has at least the
             creep strain of the bulk for every dwell length if it starts with at least the creep
-            rate and at least the elastic strain of the bulk, which is
-            $sigma_(0 L) >= max(m, k^(1 \\/ n)) sigma_(0 B)$. It has at most the creep strain of the
-            bulk for every dwell length if it starts with at most both, which is
-            $sigma_(0 L) <= min(m, k^(1 \\/ n)) sigma_(0 B)$. If $n > 1$ and both start in tension,
-            the converse of each also holds: from a start-of-dwell stress between the two limits the
-            slice has more creep strain than the bulk in some dwells and less in others.""",
+            rate and at least the elastic strain of the bulk, which is $sigma_(0 L) >= max(m, k^(1
+            \\/ n)) sigma_(0 B)$. It has at most the creep strain of the bulk for every dwell
+            length if neither its creep rate nor its elastic strain at the start exceeds that of
+            the bulk, which is $sigma_(0 L) <= min(m, k^(1 \\/ n)) sigma_(0 B)$. If $n > 1$ and
+            both start in tension, the converse of each also holds: from a start-of-dwell stress
+            between the two limits the slice has more creep strain than the bulk in some dwells and
+            less in others.""",
         ),
         proof(
             "Each stress is expressed by its elastic strain, $x = sigma \\/ E$. A dwell at",
@@ -120,16 +122,17 @@ def section(paper: Context) -> list:
             "the other.",
         ),
         text(
-            "The initial creep rate thus governs short dwells and the initial elastic strain long",
-            "ones. For a slice in which both are higher, or both are lower, the comparison is",
-            "independent of the dwell length. The two limits have a direct interpretation: $m$ is",
-            "the ratio of the elastic stresses of slice and bulk at the same strain, and",
-            "$k^(1 \\/ n)$ is the ratio of their creep strengths.",
+            "The initial creep rate thus governs short dwells and the initial elastic strain",
+            "long ones, for $n > 1$. For a slice in which both are higher, or both are lower,",
+            "the comparison is independent of the dwell length. The two limits have a direct",
+            "interpretation: $m$ is the ratio of the elastic stresses of slice and bulk at the",
+            "same strain, and $k^(1 \\/ n)$ is the ratio of their creep strengths.",
         ),
         "### Crossover of the creep rates",
         text(
-            "For a modulus ratio below the ratio of the creep strengths, the creep rates are equal",
-            "at the time",
+            "For $n > 1$ and a modulus ratio below the ratio of the creep strengths, the creep",
+            "rate of a slice that starts in tension with a lower creep rate than the bulk",
+            "reaches that of the bulk at the time",
         ),
         tb.equation(
             "t_r = (k^((n - 1) / n) sigma_(0 L)^(1 - n) - sigma_(0 B)^(1 - n)) / "
@@ -187,12 +190,12 @@ def section(paper: Context) -> list:
         ),
         n.statement(
             "scaled",
-            """Let the yield stress and the creep strength of a slice both be $h >= 1$ times
-            those of the bulk, so that it creeps at the rate $f_B (s \\/ h)$, where $f_B$ does
-            not decrease with stress and $f_B (0) = 0$. Let both have the same modulus and start a
-            strain-controlled dwell at yield. Then the stress of the slice at time $t$ is $h$
-            times that of the bulk at time $t \\/ h$, and its creep strain is between one and $h$
-            times that of the bulk.""",
+            """Let the yield stress and the creep strength of a slice both be $h >= 1$ times those
+            of the bulk, so that it creeps at the rate $f_B (s \\/ h)$, where $f_B$ does not
+            decrease with stress and $f_B (0) = 0$. Let both have the same modulus and start a
+            strain-controlled dwell at yield in tension. Then the stress of the slice at time $t$
+            is $h$ times that of the bulk at time $t \\/ h$, and its creep strain is between one
+            and $h$ times that of the bulk.""",
         ),
         proof(
             "Substitution of $h sigma_B (t \\/ h)$ into the relaxation equation of the slice shows",
@@ -213,14 +216,14 @@ def section(paper: Context) -> list:
             f"{n.name('complete')} are then close together.",
         ),
         text(
-            f"The proof stress of the layer, in contrast, is {sig(f.surface_yield, 2)} times that",
-            "of the bulk [@eatonmckay2022]. If layer and bulk both start at their yield stresses,",
-            "the ratio of the stresses is far above both limits. @tbl:dwell shows the consequence:",
-            "the creep strain of the layer is many times that of the bulk in a short dwell, and",
-            "the ratio decreases towards that of the initial elastic strains in a long one. The",
-            "yield stress of the layer exceeds its creep strength by a wide margin, so that the",
-            "comparison is governed by the start-of-dwell stress of the layer. This stress is",
-            "determined in @sec:cycle.",
+            f"The proof stress of the layer, in contrast, is {sig(f.surface_yield, 2)} times",
+            "that of the bulk [@eatonmckay2022]. If layer and bulk both start at their yield",
+            "stresses, the ratio of the stresses is far above both limits. @tbl:dwell shows the",
+            "consequence: the creep strain of the layer is many times that of the bulk in a",
+            "short dwell, and the ratio decreases towards that of the initial elastic strains in",
+            "a long one. The ratio of the yield stresses of layer and bulk exceeds that of their",
+            "creep strengths by a wide margin, so that the comparison is governed by the",
+            "start-of-dwell stress of the layer. This stress is determined in @sec:cycle.",
         ),
         tables.one_dwell(f),
     ]

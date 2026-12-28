@@ -1,0 +1,328 @@
+# What this paper claims in its summaries, each claim worded once. `series/tools/claims.py` compares
+# every claim with the conditions of its Lean statements and explains the fields.
+
+# ---------------------------------------------------------------- conditions of the section and dwell
+
+[conditions."strain control"]
+words = ["strain control", "strain-controlled"]
+lean = [
+  "Part1.IsDwell", "…Part1.IsDwell E (fun x => 1)…", "…Part1.IsDwell (m * E) (fun x => 1)…",
+  "Part5.nortonFrom",
+]
+
+[conditions."elastic follow-up from a structure in series"]
+words = ["elastic follow-up"]
+lean = ["Part5.IsFollowUpBars", "Part5.IsFollowUpBars E φ f Zs m T ε σ c", "Δε = (Zs - 1) * …"]
+
+[conditions."slices that share one strain"]
+words = ["share one strain"]
+lean = [
+  "Part5.IsFollowUpBars", "Part5.IsFollowUpBars E φ f Zs m T ε σ c", "∀ (i : ι), σ₁ i / E i + d i = …",
+]
+
+[conditions."no yield in the dwell"]
+words = ["no slice yields", "none yields"]
+lean = ["Part5.IsFollowUpBars", "Part5.IsFollowUpBars E φ f Zs m T ε σ c"]
+
+[conditions."every slice in tension"]
+words = ["every slice is in tension", "all slices of the section share one strain and are in tension"]
+lean = ["∀ (i : ι), ∀ t ∈ Set.Icc 0 T, 0 ≤ σ i t", "0 ≤ σ₁ i"]
+
+[conditions."no negative creep rate in tension"]
+words = ["no slice has a negative creep rate", "none yields or has a negative creep rate"]
+lean = ["∀ (i : ι) (s : ℝ), 0 ≤ s → 0 ≤ f i s", "∀ (j : ι), 0 ≤ d j"]
+
+[conditions."mean creep rate not negative"]
+words = ["the mean creep rate of the section is not negative"]
+lean = ["0 ≤ a"]
+
+[conditions."slice that creeps in the direction of its stress"]
+words = ["positive creep rate"]
+lean = ["0 < r"]
+
+[conditions."stress of the slice decreases"]
+words = ["while its stress decreases"]
+lean = ["r ≠ (1 - 1 / Zs) * a", "(1 - 1 / Zs) * a < r"]
+
+[conditions."creep rate at least the mean"]
+words = ["whose creep rate is at least the mean"]
+lean = ["a ≤ r"]
+
+[conditions."creep rate at most the mean"]
+words = ["that creeps more slowly"]
+lean = ["r ≤ a"]
+
+[conditions."creep rate low enough for the stress to increase"]
+words = ["creep rate below $(1 - 1 \\/ Z)$ times the mean"]
+lean = ["r < (1 - 1 / Zs) * a"]
+
+# ------------------------------------------------------------------------ conditions of the creep law
+
+[conditions."Norton creep"]
+words = ["Norton's law", "Norton creep"]
+lean = ["Part1.norton", "Part5.nortonFrom", "0 < n"]
+
+[conditions."one creep exponent for slice and bulk"]
+words = ["common exponent"]
+lean = ["Part1.norton"]
+
+[conditions."creep exponent above one"]
+words = ["$n > 1$", "exponent above one"]
+lean = ["1 < n"]
+
+[conditions."creep rate of stress only"]
+words = ["depend on stress only"]
+lean = ["… → Part1.IsDwell E (fun x => 1) f x T (S x)"]
+
+[conditions."no creep at zero stress"]
+words = ["zero at zero stress"]
+lean = ["f 0 = 0"]
+
+[conditions."creep rate positive in tension"]
+words = ["positive in tension"]
+lean = ["∀ (x : ℝ), 0 < x → 0 < f x"]
+
+[conditions."creep rate that does not decrease with stress"]
+words = ["not decrease with stress"]
+lean = ["Monotone f"]
+
+# ------------------------------------------------------------------ conditions of slice against bulk
+
+[conditions."slice and bulk start in tension"]
+words = ["in tension"]
+lean = ["0 < σ0L", "0 < σ0B"]
+
+[conditions."modulus ratio below the ratio of the creep strengths"]
+words = ["$m < k^(1 \\/ n)$"]
+lean = ["m < k ^ (1 / n)"]
+
+# ------------------------------------------------------------------------- conditions of the cycle
+
+[conditions."perfect plasticity"]
+words = ["perfectly plastic", "perfect plasticity"]
+lean = ["Part5.nextStart", "…(max 0 (min σ…"]
+
+[conditions."dwells of one length"]
+words = ["dwells of one length", "equal dwells"]
+lean = [
+  "∀ (k : ℕ), s (k + 1) = Part5.nextStart σy R (s k) (s k - …", "…(max 0 (min σ…",
+]
+
+[conditions."first dwell not in compression"]
+words = ["the first of which does not start in compression", "the first not in compression"]
+lean = ["0 ≤ s 0"]
+
+[conditions."yield stress at least half the elastic stress range"]
+words = ["$sigma_y >= R \\/ 2$"]
+lean = ["R ≤ 2 * σy"]
+
+[conditions."start-of-dwell stress that repeats"]
+words = ["repeats from cycle to cycle"]
+lean = ["Part5.nextStart σy R s d = s"]
+
+[conditions."positive inelastic strain in the dwell"]
+words = ["positive inelastic strain in each dwell"]
+lean = ["0 < d"]
+
+[conditions."same strain at the start of every dwell"]
+words = ["every dwell starts at the same strain of the section"]
+
+[conditions."steady cycle"]
+words = ["steady cycle", "steady start-of-dwell stress"]
+lean = ["…(max 0 (min σ…"]
+
+[conditions."yield stress high enough for the first strain range"]
+words = ["$s >= 2 m - c$"]
+lean = ["(2 * m - min m (k ^ (1 / n))) * σB ≤ σy"]
+
+[conditions."strain range up to the first limit"]
+words = ["up to a strain range of"]
+lean = ["m * R ≤ σy + min m (k ^ (1 / n)) * σB"]
+
+[conditions."yield stress high enough for the second strain range"]
+words = ["$s >= C$"]
+lean = ["max m (k ^ (1 / n)) * σB ≤ σy"]
+
+[conditions."strain range from the second limit on"]
+words = ["bulk yield strains on"]
+lean = ["σy + max m (k ^ (1 / n)) * σB ≤ m * R"]
+
+[conditions."yield stress high enough between the two strain ranges"]
+words = ["$s > C$"]
+lean = ["max m (k ^ (1 / n)) * σB < σy"]
+
+[conditions."strain range between the two limits"]
+words = ["Between the two strain ranges"]
+lean = ["σy + min m (k ^ (1 / n)) * σB < m * R", "m * R < σy + max m (k ^ (1 / n)) * σB"]
+
+# ----------------------------------------------------------------------------------- what is said once
+
+[model]
+"Nonempty ι" = "a section has at least one slice"
+"∀ (i : ι), 0 < E i" = "the moduli are positive"
+"∀ (i : ι), 0 < φ i" = "the area fractions are positive"
+"0 < E" = "the modulus is positive"
+"0 < Ei" = "the modulus is positive"
+"0 < EL" = "the modulus is positive"
+"0 < EB" = "the modulus is positive"
+"0 < m" = "the modulus is positive"
+"0 < A" = "the creep rate is positive in tension"
+"0 < AL" = "the creep rate is positive in tension"
+"0 < AB" = "the creep rate is positive in tension"
+"0 < k" = "the creep rate is positive in tension"
+"0 < Zs" = "the follow-up factor is not less than one, by its definition"
+"1 ≤ Zs" = "the follow-up factor is not less than one, by its definition"
+"0 < σy" = "the yield stress is positive"
+"0 ≤ σy" = "the yield stress is positive"
+"0 < σB" = "the yield stress is positive"
+"0 < R" = "the strain range is positive"
+"0 ≤ R" = "the strain range is positive"
+"s 0 ≤ σy" = "the stress stays within the yield stress"
+"s ≤ σy" = "the stress stays within the yield stress"
+"0 < T" = "a dwell has a length"
+"0 ≤ T" = "a dwell has a length"
+"0 < t" = "an instant of the dwell"
+"t ∈ Set.Icc 0 T" = "an instant of the dwell"
+"t ∈ Set.Ico 0 T" = "an instant of the dwell"
+"t ≤ (k ^ ((n - 1) / n) * …" = "an instant before the crossover time"
+"0 ≤ σ0L" = "the ratios of the starts are compared, also for a start at zero stress"
+"0 ≤ σ0B" = "the ratios of the starts are compared, also for a start at zero stress"
+"Part5.meanRate" = "the mean creep rate, weighted by area and modulus"
+"Part5.sliceFactor" = "the follow-up factor of a slice"
+
+[[claim]]
+key = "abstract"
+rests = ["F5", "H5a", "K3c"]
+text = '''In a dwell with elastic follow-up, while all slices of the section share one strain and are in
+tension, and none yields or has a negative creep rate, the creep strain of a slice exceeds the mean
+creep strain, weighted by area and modulus, by at most the elastic strain of the slice at the start of
+the dwell. If slice and bulk start a strain-controlled dwell in tension, with Norton creep of a common
+exponent above one, the creep strain of the slice is at least that of the bulk for every dwell length
+if and only if its creep rate and its elastic strain at the start are both at least those of the bulk,
+and at most that of the bulk for every dwell length if and only if neither exceeds that of the bulk.
+For the same creep law, perfect plasticity and cycles under strain control with dwells of one length,
+the first not in compression, the start-of-dwell stress of a slice tends to the lower of its yield
+stress and its elastic stress range less its yield stress, or to zero if this difference is
+negative.'''
+without."yield stress at least half the elastic stress range" = "only the second half of K3c has it, that the stress does not increase from the second dwell on, and the abstract leaves that half out"
+
+[[claim]]
+key = "excess"
+advice = true
+rests = ["F1", "F1a", "F5"]
+text = '''In a dwell with elastic follow-up of a section whose slices share one strain, and in which no
+slice yields, the creep strain of a slice is the sum of the follow-up strain of the section, which is
+the same for every slice and proportional to the decrease of the mean stress, and the decrease of the
+elastic strain of the slice. While every slice is in tension and no slice has a negative creep rate,
+the creep strain of a slice exceeds the mean creep strain of the section, weighted by area and modulus,
+by at most the elastic strain of the slice at the start of the dwell, for any follow-up factor. If
+slices also yield in the dwell, both results hold for the sum of the creep strain and the plastic
+strain of the dwell.'''
+
+[[claim]]
+key = "slice-factor"
+rests = ["F6", "F6a", "F8"]
+text = '''In a dwell with elastic follow-up in which the slices share one strain and no slice yields, a
+slice with a positive creep rate has a follow-up factor of its own while its stress decreases. If the
+mean creep rate of the section is not negative, this factor is between one and the factor $Z$ of the
+section for a slice whose creep rate is at least the mean, and at least $Z$ for a slice that creeps more
+slowly. The stress of a slice with a creep rate below $(1 - 1 \/ Z)$ times the mean increases.'''
+
+[[claim]]
+key = "criterion"
+advice = true
+rests = ["H4a", "H4d", "H5a", "H5b"]
+text = '''Let a slice and the bulk start a strain-controlled dwell in tension and follow Norton's law
+with a common exponent $n > 1$, the slice with $m$ times the modulus of the bulk and a creep rate lower
+by a factor of $k$ at equal stress. The slice has at least the creep strain of the bulk for every dwell
+length if and only if it starts with at least the creep rate and at least the elastic strain of the
+bulk, that is, with a stress of at least $m$ times and at least $k^(1 \/ n)$ times that of the bulk. It
+has at most the creep strain of the bulk for every dwell length if and only if neither its creep rate nor its
+elastic strain at the start exceeds that of the bulk, that is, if it starts with a stress of
+at most $m$ times and at most $k^(1 \/ n)$ times that of the bulk. If $m < k^(1 \/ n)$ and the slice starts below
+$k^(1 \/ n)$ times the stress of the bulk, its creep rate is lower than that of the bulk up to a time
+that is given in closed form, and at least as high from then on.'''
+
+[[claim]]
+key = "steady-start"
+advice = true
+rests = ["K3b", "K3d"]
+text = '''Let a perfectly plastic slice be cycled under strain control through the elastic stress range
+$R$ with dwells of one length, the first of which does not start in compression. Let its creep rate
+depend on stress only, be zero at zero stress and positive in tension, and not decrease with stress, as
+in Norton creep. The start-of-dwell stress of the slice then tends to the lower of its yield stress
+$sigma_y$ and $R - sigma_y$, or to zero if this difference is negative. For $sigma_y >= R \/ 2$ it does
+not increase from the second dwell on. The limit is at most $R \/ 2$, and equal to it only for
+$sigma_y = R \/ 2$.'''
+
+[[claim]]
+key = "repeated-start"
+rests = ["K3e"]
+also = [
+  "elastic follow-up from a structure in series", "same strain at the start of every dwell",
+]
+text = '''If, with elastic follow-up, every dwell starts at the same strain of the section, and the
+start-of-dwell stress of a perfectly plastic slice repeats from cycle to cycle with a positive inelastic
+strain in each dwell, this stress is the lower of the yield stress $sigma_y$ and $R - sigma_y$, where $R$
+is the elastic stress range of the slice on loading.'''
+
+[[claim]]
+key = "below-surface"
+advice = true
+rests = ["K3d"]
+source = "for the second sentence, the numerical study (`cycle` and `transient` in `results.json`)"
+also = [
+  "strain control", "perfect plasticity", "steady cycle", "Norton creep", "dwells of one length",
+]
+text = '''For Norton creep, perfect plasticity and cycles under strain control with dwells of one
+length, the highest steady start-of-dwell stress of a layer of one modulus is below the surface, if the
+yield stress increases continuously towards the surface from less than half the elastic stress range to
+more than half of it. The same can hold for the creep strain: in a graded layer of Type 316H steel, whose modulus
+and creep strength are assumed to increase linearly with the yield stress, the creep strain per steady
+cycle at a strain range of {range} bulk yield strains is {inner} times that of the bulk in the slice with
+{yield} times the yield stress of the bulk, and {surface} times at the surface, if the bulk relaxes to
+{relaxed} of its yield stress in the dwell.'''
+numbers.range = "transient.rows.1.strain_range:1"
+numbers.inner = "cycle.rows.1.solver_creep_over_bulk.3:2"
+numbers.yield = "cycle.solver_yields.3:3"
+numbers.surface = "transient.rows.1.last_creep_over_bulk:2"
+numbers.relaxed = "transient.bulk_relaxed_to:1"
+
+[[claim]]
+key = "limits"
+advice = true
+rests = ["K6", "K6a"]
+text = '''Let a slice and the bulk be perfectly plastic and follow Norton's law with a common exponent
+$n > 1$. Let the slice have $m$ times the modulus and $s$ times the yield stress of the bulk and a creep
+rate lower by a factor of $k$ at equal stress, and let $c$ be the lower and $C$ the higher of $m$ and
+$k^(1 \/ n)$. In the steady cycle under strain control with equal dwells, the creep strain per cycle of
+the slice is, for every dwell length, at most that of the bulk up to a strain range of $(s + c) \/ m$
+bulk yield strains if $s >= 2 m - c$, and at least that of the bulk from $(s + C) \/ m$ bulk yield
+strains on if $s >= C$. Between the two strain ranges the result depends on the dwell length if
+$s > C$.'''
+
+[[claim]]
+key = "limits-316h"
+advice = true
+rests = ["K6"]
+source = "for the first dwell, the numerical study (`transient` in `results.json`)"
+text = '''Let layer and bulk be perfectly plastic and follow Norton's law with the common exponent
+{n}, and let the surface of the layer have {yield} times the yield stress and {modulus} times the
+modulus of the bulk and a creep rate lower by a factor of {rate} at equal stress, as given for Type 316H
+steel by one published cast at 550 °C and by the author's thesis. In the steady cycle under strain
+control with equal dwells, the creep strain per cycle at the surface is then, for every dwell length, at
+most that of the bulk up to a strain range of {behind} bulk yield strains, and at least that of the bulk
+from {ahead} bulk yield strains on. In the first dwell it can be higher: at a strain range of {range}
+bulk yield strains, and after a first loading from zero stress through the whole range, it is {first}
+times that of the bulk if the bulk relaxes to {relaxed} of its yield stress in the dwell.'''
+numbers.n = "exponent:2"
+numbers.yield = "surface_yield:3"
+numbers.modulus = "stiffness_ratio:3"
+numbers.rate = "rate_factor:2"
+numbers.behind = "stiffness.rows.2.surface_behind_up_to:3"
+numbers.ahead = "stiffness.rows.2.surface_ahead_from:3"
+numbers.range = "transient.rows.1.strain_range:1"
+numbers.first = "transient.rows.1.first_creep_over_bulk:2"
+numbers.relaxed = "transient.bulk_relaxed_to:1"
+without."yield stress high enough for the first strain range" = "the values of the claim fulfil it: 2.73 is more than 1.31, which is 2 m - c here"
+without."yield stress high enough for the second strain range" = "the values of the claim fulfil it: 2.73 is more than 1.37, the higher of the two ratios"

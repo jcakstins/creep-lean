@@ -44,15 +44,16 @@ def section(paper: Context) -> list:
             "identified.",
         ),
         text(
-            "An internal report of 2014 [@chevalier2014b] models a bar with a graded layer in one",
-            "dwell under load control and under displacement control. It concludes that the layer",
-            "accumulates more creep strain than the bulk when the stress mismatch on loading",
-            "exceeds the mismatch that creep would leave, and less otherwise, and it finds the",
-            f"largest creep strain below the surface in its example. {n.name('complete')} is the",
-            "exact form of that conclusion for strain control and Norton's law, and it shows that",
-            "a mismatch in modulus also has an effect. The same report assumes that significant",
-            "cycling removes the residual stress of the layer, and lists the modelling of that",
-            "assumption as work to be done.",
+            "An internal report of 2014 [@chevalier2014b] models a bar with a graded layer in",
+            "one dwell under load control and under displacement control. It concludes that the",
+            "layer accumulates more creep strain than the bulk when the stress mismatch on",
+            "loading exceeds the mismatch that creep would leave, and less otherwise, and it",
+            "finds the largest creep strain below the surface in its example.",
+            f"{n.name('complete')} is the exact form of that conclusion for strain control and",
+            "Norton's law with a common exponent, and it shows that a mismatch in modulus also",
+            "has an effect. The same report assumes that significant cycling removes the",
+            "residual stress of the layer, and lists the modelling of that assumption as work to",
+            "be done.",
         ),
         text(
             "An internal report of 2018 [@chevalier2018] treats the layer in isolation under",
@@ -83,47 +84,41 @@ def section(paper: Context) -> list:
             "and the influence of elastic follow-up on it. The contributions are as follows:",
         ),
         steps(
-            "*Elastic follow-up of a layered section.* The creep strain of a slice in a dwell is "
-            "the sum of the follow-up strain of the whole section and the elastic stress drop of "
-            f"the slice divided by its modulus ({n.name('identity')}). While every slice is in "
-            "tension and none has a negative creep rate, the creep strain of a slice exceeds the "
-            "mean creep strain of the section, weighted by area and modulus, by at most its "
-            "elastic strain at the start of the dwell, for any follow-up factor "
-            f"({n.name('excess')}). If slices also yield in the dwell, both results hold for the "
-            "sum of the creep strain and the plastic strain of the dwell. Each slice relaxes with "
-            f"an individual follow-up factor ({n.name('slice-rate')}).",
-            "*Criterion for a strain-controlled dwell.* Let slice and bulk follow Norton's law "
-            "with a common exponent $n > 1$ and start in tension. The creep strain of the slice is "
-            "at least that of the bulk for every dwell length if and only if the slice starts with "
-            "at least the creep rate and at least the elastic strain of the bulk, and at most "
-            "that of the bulk for every dwell length if and only if it starts with at most both "
-            f"({n.name('complete')}). For a slice with a modulus $m$ times that of the bulk and a "
-            "creep rate lower by a factor of $k$ at equal stress, the limits are the higher and "
-            "the lower of $m$ and $k^(1 \\/ n)$ times the stress of the bulk. Propositions "
-            f"{n.number('more')} and {n.number('less')} give sufficient conditions for other "
-            "creep laws as well. If $m < k^(1 \\/ n)$ and the slice starts below $k^(1 \\/ n)$ "
-            "times the stress of the bulk, its creep rate overtakes that of the bulk at a time "
-            f"given in closed form ({n.name('crossover')}).",
-            "*Start-of-dwell stress under cyclic loading.* Under strain control, a slice with a "
-            "yield stress above half its elastic stress range is not returned to its yield stress "
-            "by the cycle. Creep shifts its cycle towards compression until its start-of-dwell "
-            "stress is the elastic stress range less the yield stress, or zero if this difference "
-            f"is negative ({n.name('steady')}). In combination with the criterion this gives the "
-            "strain ranges and yield stresses for which the creep strain of the layer is higher or "
-            f"lower than that of the bulk ({n.name('regions')}, @fig:regions).",
+            f"""*Elastic follow-up of a layered section.*
+            {paper.claim("excess", see=f"{n.name('identity')} and {n.name('excess')}")}
+            {paper.claim("slice-factor", see=n.name("slice-rate"))}""",
+            f"""*Criterion for a strain-controlled dwell.* {
+                paper.claim(
+                    "criterion",
+                    see=f"Propositions {n.number('complete')} and {n.number('crossover')}",
+                )
+            } Propositions
+            {n.number("more")} and {n.number("less")} give sufficient conditions for other creep
+            laws in which the creep rate depends on stress only.""",
+            f"""*Start-of-dwell stress under cyclic loading.*
+            {paper.claim("steady-start", see=n.name("steady"))}
+            {paper.claim("repeated-start", see=n.name("steady"))}
+            {paper.claim("below-surface", see=f"{n.name('steady')}, @sec:layer")}""",
+            f"""*Limiting strain ranges.* The criterion and the start-of-dwell stress are combined.
+            {paper.claim("limits", see=f"{n.name('regions')}, @fig:regions")}""",
         ),
         text(
-            "For the proof stresses of one published cast [@eatonmckay2022] and the ratio of the",
-            "moduli of layer and bulk in [@cakstins2020], the third result gives a creep strain",
-            "per steady cycle at the surface of the layer that is at most that of the bulk up to a",
-            f"strain range of {f.percent(f.surface['surface_behind_up_to'])} %, and at least that",
-            f"of the bulk from {f.percent(f.surface['surface_ahead_from'])} %. These numbers are",
-            "computed from the model and have not been compared with a test.",
+            "The last result is applied to the proof stresses and the creep exponent of the cast",
+            "of [@eatonmckay2022] and to the ratios of the moduli and of the creep rates in",
+            "[@cakstins2020].",
+            paper.claim("limits-316h", see="@sec:layer"),
+            f"For this cast {f.surface['surface_behind_up_to']:.2f} and",
+            f"{f.surface['surface_ahead_from']:.2f} bulk yield strains are",
+            f"{f.percent(f.surface['surface_behind_up_to'])} % and",
+            f"{f.percent(f.surface['surface_ahead_from'])} %. These numbers are computed from the",
+            "model and have not been compared with a test.",
         ),
         text(
-            "None of the three results was found in the sources that could be consulted. The R5",
-            "and R6 procedures and a methodology report of 2016 cited in [@chevalier2018] were",
-            "not available, so any of these results may already be known.",
+            "None of these results was found for a layered section in the sources that could be",
+            "consulted. For a single material the start-of-dwell stress is the simple estimate",
+            "that R5 is reported to use [@bradfordnotes]. The R5 and R6 procedures and a",
+            "methodology report of 2016 cited in [@chevalier2018] were not available, so any of",
+            "these results may already be known.",
         ),
         "### Formal verification",
         text(

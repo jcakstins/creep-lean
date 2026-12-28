@@ -65,7 +65,7 @@ study = ["cases", "history"]
 
 [[result]]
 id = "partner"
-what = "Effect of the creep rate of the adjacent bar, in tension and in compression"
+what = "Effect of the creep rate of one of two bars on the stress of the other, in tension and in compression"
 test = [
     "test_two_bar.py: test_faster_partner_in_tension_raises_the_stress",
     "test_two_bar.py: test_faster_partner_lowers_layer_damage_under_displacement_control",
@@ -73,7 +73,7 @@ test = [
 
 [[result]]
 id = "norton"
-what = "Norton creep: the steady state, the matching condition and the time constant"
+what = "Norton creep with a common exponent: the steady state and the time constant"
 algebra = [
     "bars.py: Norton steady state carries the load",
     "bars.py: Norton steady state: every bar creeps at (P / sum phi kappa)^n",
@@ -225,7 +225,7 @@ what = "The largest over-strain of many bars is not negative and the smallest is
 lean = ["IsBars.exists_ge", "IsBars.exists_le"]
 
 [[claim]]
-what = "A finite family of functions whose largest member does not increase remains below its largest initial value (Section 3)"
+what = "A finite family of functions whose largest member does not increase does not exceed its largest initial value (Section 3)"
 lean = ["family_le_of_max_nonincreasing"]
 
 [[claim]]
@@ -260,7 +260,7 @@ what = "The creep strain of a bar and of the single point is the integral of the
 lean = ["creep_eq_integral", "twoBar_creep_eq_integral"]
 
 [[claim]]
-what = "With matching ratios the stresses are those of the steady state throughout (Appendix A)"
+what = "After elastic loading with rho = E_2 / E_1 the stresses are those of the steady state throughout (Appendix A)"
 lean = ["twoBar_norton_matched"]
 test = ["test_two_bar.py: test_matching_moduli_leave_nothing_to_redistribute"]
 
@@ -320,7 +320,7 @@ test = [
 study = ["cases"]
 
 [[claim]]
-what = "The lowest rate of the total strain is close to the steady-state rate in every case (Appendix C)"
+what = "The lowest rate of the total strain is close to the steady-state rate in every computed case (Appendix C)"
 study = ["cases"]
 
 [[claim]]

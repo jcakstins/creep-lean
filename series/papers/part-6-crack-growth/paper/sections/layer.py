@@ -36,8 +36,8 @@ def section(paper: Context) -> list:
             """Let layer and bulk creep by power laws with the same exponent $n > 0$, the creep
             rate of the layer being lower by the factor $k$ at the same stress. At a common creep
             rate above zero the ratio of the creep power of the layer to that of the bulk is
-            $k^(1 \\/ n)$. Its ratio to the creep power that results from the bulk stress in the
-            creep law of the layer is $k^(1 + 1 \\/ n)$, as in @eq:powers.""",
+            $k^(1 \\/ n)$. The ratio of the creep power of the layer to that which results from the
+            bulk stress in the creep law of the layer is $k^(1 + 1 \\/ n)$, as in @eq:powers.""",
         ),
         proof(
             "At the same creep rate the stresses are in the ratio $k^(1 \\/ n)$. At the bulk",

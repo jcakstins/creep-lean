@@ -42,32 +42,32 @@ DECLARED = (
     Result(
         "upper-bound",
         "Theorem",
-        "Bounds from the single-point relaxation equation with primary load",
+        "Bounds for each of two bars from the single-point relaxation equation with primary load",
         ("S3", "S4", "S10", "S4a", "S8", "S9", "S9a"),
         standing="new",
     ),
     Result(
         "partner",
         "Proposition",
-        "Effect of the creep rate of the adjacent bar",
+        "Effect of the creep rate of one of two bars on the stress of the other",
         ("S5", "S5a", "S5b"),
     ),
     Result(
         "norton",
         "Proposition",
-        "Steady state, matching condition and time constant for Norton creep",
+        "Steady state and time constant for Norton creep with a common exponent",
         ("N1", "N2", "N6", "M4", "M4a", "M8", "N3", "N3a", "N7", "N8", "N8a", "N8b"),
     ),
     Result(
         "displacement",
         "Proposition",
-        "Relaxation and creep damage without external load",
+        "Relaxation and creep damage of two Norton bars without external load",
         ("N4", "N5", "N9"),
     ),
     Result(
         "uniform-equivalent",
         "Proposition",
-        "Uniform layer equivalent to a graded layer in the steady state",
+        "Uniform layer equivalent to a graded layer in steady Norton creep",
         ("G1", "G5", "G2", "G3", "G4"),
     ),
     Result(

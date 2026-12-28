@@ -66,7 +66,7 @@ DECLARED = (
     Result(
         "complete",
         "Proposition",
-        "Criterion for all dwell lengths under Norton creep",
+        "Criterion for the relative creep strain under strain control and Norton creep",
         ("H5", "H5a", "H5b"),
         standing="new",
     ),
@@ -80,7 +80,7 @@ DECLARED = (
     Result(
         "scaled",
         "Corollary",
-        "Proportional increase of yield stress and creep strength",
+        "Creep strain for a proportional increase of yield stress and creep strength",
         ("H3", "H3a", "H3b"),
         standing="new",
     ),

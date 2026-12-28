@@ -196,7 +196,8 @@ def test_return_map_needs_the_growth_taken_back():
 
 def test_once():
     """Draws sigma_y from R upwards, a first start within yield, and up to 60 dwells under strain
-    control, each of which ends at any stress that is not compressive."""
+    control, each of which ends at any stress from zero to yield, also above its start, as with a
+    creep rate that is negative in tension."""
     rng = np.random.default_rng(3)
     for _ in range(400):
         modulus, reach = spread(rng, 1e-1, 1e2), spread(rng, 1e-2, 1e2)
@@ -205,7 +206,8 @@ def test_once():
         drops = total_creep = 0.0
         for _ in range(int(rng.integers(1, 61))):
             start = stress
-            creep = start / modulus * rng.choice([0, 1, rng.uniform(0, 1), rng.uniform(0, 0.05)])
+            lost = start * rng.choice([0, 1, rng.uniform(0, 1), rng.uniform(0, 0.05)])
+            creep = rng.choice([lost, lost, lost, -rng.uniform(0, limit - start)]) / modulus
             end = max(start - modulus * creep, 0.0)
             low, squeezed = strained(end, modulus, limit, in_steps(rng, -reach / modulus))
             stress, _ = strained(low, modulus, limit, in_steps(rng, reach / modulus))
@@ -585,6 +587,34 @@ def slower(rng, law):
     return Pieces(law.knots, below, above)
 
 
+def test_more_for_laws_with_jumps():
+    """Draws a monotone law of the bulk of straight pieces with jumps, at zero stress too in half of
+    them, a law of the slice anywhere between its two printed bounds, q over four decades, a modulus
+    up to the printed limit and a start from q times the bulk's upwards, both with equality."""
+    rng = np.random.default_rng(58)
+    for case in range(3000):
+        q, e_bulk = spread(rng, 1e-2, 1e2), rng.lognormal()
+        room = rng.choice([1.0, 1 + rng.exponential(), 50.0])  # q E_B / E_L
+        bulk = a_law(rng, 1.5, jump=case % 2 == 0)
+        zero = len(bulk.knots) // 2
+        free = climb(rng, zero + 1, bulk.above[zero])
+        below, above = bulk.below.copy(), bulk.above.copy()
+        below[zero + 1 :] = np.clip(free[0][1:], below[zero + 1 :], room * below[zero + 1 :])
+        above[zero:] = np.clip(free[1], above[zero:], room * above[zero:])
+        slice_, e_slice = Pieces(q * bulk.knots, below, above), q * e_bulk / room
+        bulk_start = rng.choice([1.0, rng.uniform(1e-3, 1.5)])
+        slice_start = q * bulk_start * rng.choice([1.0, 1 + spread(rng, 1e-4, 10)])
+        for time in 10 ** rng.uniform(-3, 3, 5) / e_bulk:
+            on_bulk = relaxed(bulk, e_bulk, bulk_start, time)
+            on_slice = relaxed(slice_, e_slice, slice_start, time)
+            assert on_slice >= q * on_bulk - 1e-9 * slice_start
+            lost, slice_lost = bulk_start - on_bulk, slice_start - on_slice
+            assert slice_lost / e_slice >= lost / e_bulk - 1e-9 * slice_start / e_slice
+            # the rates on the side of a jump that rounding could have crossed
+            rate = slice_.sides(on_slice + 1e-9 * slice_start)[3]
+            assert rate >= bulk.sides(on_bulk - 1e-9 * bulk_start)[2] * (1 - 1e-6)
+
+
 def test_less():
     """Draws two monotone laws of straight pieces that are zero at zero stress, some with jumps,
     the slice's no faster in tension and free in compression, a slice at least as stiff, a bulk that
@@ -778,6 +808,20 @@ def test_crossover():
     assert min(seen.values()) > 200, seen
 
 
+def test_crossover_at_a_start_of_equal_creep_rates():
+    """With n = 2, k = 4 and m = 1 the slice that starts at k^(1/n) = 2 times the bulk's stress has
+    t_r = 0. By hand its stress is 2 / (1 + t / 2) and the bulk's 1 / (1 + t), so its creep rate is
+    the higher one after the start, and its creep strain t / (1 + t / 2) exceeds t / (1 + t)."""
+    assert (4 ** (1 / 2) * 2.0**-1 - 1.0**-1) / (1 - 4 ** (-1 / 2)) == 0
+    for time in np.logspace(-6, 6, 25):
+        stress, creep = norton(1.0, 1 / 4, 2.0, 2.0, time)
+        bulk, bulk_creep = norton(1.0, 1.0, 2.0, 1.0, time)
+        assert stress == pytest.approx(2 / (1 + time / 2))
+        assert bulk == pytest.approx(1 / (1 + time))
+        assert stress**2 / 4 > bulk**2
+        assert creep > bulk_creep
+
+
 def test_crossover_needs_a_slice_that_is_less_stiff_than_its_creep_strength():
     """With m = 2 and k^(1/n) = 1.5 the slice that starts at 1.6 times the bulk's stress creeps
     faster at first, relaxes faster in strain too, and in a long dwell has less creep strain."""
@@ -792,10 +836,10 @@ def test_crossover_needs_a_slice_that_is_less_stiff_than_its_creep_strength():
 
 def test_scaled():
     """Draws a monotone law of straight pieces that is zero at zero stress, or Norton's, h from 1 to
-    20, a yield stress, a modulus and dwells over six decades."""
+    10^4, a yield stress, a modulus and dwells over six decades."""
     rng = np.random.default_rng(54)
     for case in range(3000):
-        h = rng.choice([1.0, 1 + rng.exponential(), rng.uniform(1, 20)])
+        h = rng.choice([1.0, 1 + rng.exponential(), rng.uniform(1, 20), spread(rng, 1, 1e4)])
         modulus, bulk = rng.lognormal(), rng.uniform(0.01, 1.5)
         if case % 2:
             law = a_law(rng, 1.5, jump=case % 3 == 0)
@@ -841,16 +885,17 @@ def a_dwell(rng, limit):
 
 def yields_and_range(rng):
     """A yield stress and an elastic stress range up to four times it, often at R = sigma_y or
-    R = 2 sigma_y."""
+    R = 2 sigma_y, and often below sigma_y."""
     limit = 10 ** rng.uniform(-1, 2)
-    return limit, limit * rng.choice([1.0, 2.0, rng.uniform(0.01, 4), rng.uniform(1, 2)])
+    spans = [1.0, 2.0, rng.uniform(0.01, 4), rng.uniform(1, 2), rng.uniform(0.01, 1)]
+    return limit, limit * rng.choice(spans)
 
 
 def test_steady():
     """Draws a yield stress, a strain range, a creep law and a dwell length, and any first start
     that is not in compression. It cycles the slice until it has settled."""
     rng = np.random.default_rng(55)
-    settled = 0
+    settled = to_zero = 0
     for _ in range(1500):
         limit, span = yields_and_range(rng)
         after = a_dwell(rng, limit)
@@ -862,13 +907,14 @@ def test_steady():
         # the starts lose at least this much in each dwell while they are above steady + tiny
         needed = 3 + limit / max(steady + tiny - after(steady + tiny), 1e-300)
         settled += needed < 2000
+        to_zero += needed < 2000 and span < limit
         for cycle in range(2, 2 + int(min(needed, 2000))):
             last, start = start, reversed_and_reloaded(after(start), span, span, limit)[0]
             if cycle > 2 and 2 * limit >= span:
                 assert start <= last + 1e-12 * limit
         if needed < 2000:
             assert abs(start - steady) <= 1.01 * tiny
-    assert settled > 1000
+    assert settled > 1000 and to_zero > 100
 
 
 def test_steady_needs_a_first_dwell_that_is_not_in_compression():
@@ -1076,6 +1122,21 @@ def test_regions_leaves_a_softer_slice_open_between_the_two_ranges():
     for time in np.logspace(-9, 12, 100):
         slice_creep = norton(2.0, 1.0, 5.0, layer, time)[1]
         assert slice_creep > norton(1.0, 1.0, 5.0, bulk, time)[1]
+
+
+def test_regions_widens_with_the_yield_stress_only_on_its_conditions():
+    """With m = 1 and k^(1/n) = 2 a slice with the yield stress 1 of the bulk starts every dwell
+    where the bulk does and has no more creep strain at any strain range. With the yield stress 1.2,
+    still below C = 2, it starts at 1.1 at the strain range 2.3 and has more in a long dwell. The
+    higher yield stress has narrowed the range in which the slice does not exceed the bulk."""
+    n, k = 5.0, 2.0**5
+    for strain in np.linspace(1.01, 20, 200):
+        start = min(1.0, strain - 1.0)
+        for time in np.logspace(-6, 12, 10):
+            slice_creep = norton(1.0, 1 / k, n, start, time)[1]
+            assert slice_creep <= norton(1.0, 1.0, n, start, time)[1]
+    layer, bulk = min(1.2, 2.3 - 1.2), min(1.0, 2.3 - 1.0)
+    assert norton(1.0, 1 / k, n, layer, 1e12)[1] > norton(1.0, 1.0, n, bulk, 1e12)[1]
 
 
 def test_regions_needs_a_slice_that_is_hard_enough():

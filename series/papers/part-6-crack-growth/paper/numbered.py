@@ -14,7 +14,7 @@ DECLARED: tuple[Result, ...] = (
     Result(
         "separation",
         "Proposition",
-        "Equality of crack resistance and growth load",
+        "Equality of resistance and growth load",
         ("G0", "G1", "G2", "G2a", "G2b"),
     ),
     Result("materials", "Proposition", "Comparison of materials", ("G3",)),
@@ -34,14 +34,14 @@ DECLARED: tuple[Result, ...] = (
     Result(
         "arrest",
         "Proposition",
-        "Conditions for crack passage and crack arrest",
+        "Sufficient conditions for crack passage and crack arrest",
         ("G6", "G7"),
         standing="new",
     ),
     Result(
         "any-law",
         "Theorem",
-        "Bound on the growth load of a dwell for any creep law",
+        "Bound on the growth load of a relaxation dwell for any creep law",
         ("W1", "W2", "W3"),
         standing="new",
     ),
@@ -55,7 +55,7 @@ DECLARED: tuple[Result, ...] = (
     Result(
         "worst",
         "Proposition",
-        "Greatest growth load of a dwell for Norton creep",
+        "Greatest growth load of a relaxation dwell for Norton creep",
         ("W7", "W7a", "W8", "W8a"),
         standing="new",
     ),
@@ -110,7 +110,7 @@ DECLARED: tuple[Result, ...] = (
     Result(
         "extra",
         "Proposition",
-        "Equivalent crack depth for a layer of higher strength",
+        "Bound on the stress intensity factor for a penetrated layer of higher strength",
         ("F1", "F2", "F2a", "F12"),
         "By F12 every weight function that does not decrease from the mouth to the tip meets the "
         "condition. For an edge crack in a thick body the weight function itself was computed and "
@@ -128,7 +128,7 @@ DECLARED: tuple[Result, ...] = (
     Result(
         "run",
         "Proposition",
-        "Arrest of an unstable crack in the layer",
+        "Arrest of a crack that becomes unstable in the layer",
         ("F5", "F6"),
         standing="new",
     ),

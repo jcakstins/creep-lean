@@ -6,7 +6,7 @@ import tabard as tb
 from paperkit import Context, proof, sig, text
 
 import figures
-from facts import facts
+from facts import facts, span
 
 
 def section(paper: Context) -> list:
@@ -15,7 +15,7 @@ def section(paper: Context) -> list:
     end = f.results["fracture"]
     strength, layer = end["strength_ratio"], end["layer_mm"]
     lowest = min(end["measured"], key=lambda row: row["j"])
-    thinner = lowest["wall"] - lowest["wall_with_layer"]
+    thinner = [r["wall"] - r["wall_with_layer"] for r in [*end["measured"], end["cautious"]]]
     shares = [r["share"] * r["depth_over_layer"] for r in end["layer_share"][2:]]
     along, free = (end["falling_stress_when_held"][name] for name in ("along", "free"))
     half = max(v for k, row in end["falling_stress"].items() if float(k) <= 0.5 for v in row)
@@ -48,7 +48,7 @@ def section(paper: Context) -> list:
             contributes to $K$, be at most its mean from the mouth to some depth, and at least its
             mean from there to the tip. Then $K$ satisfies @eq:extra: it is at most that of the bulk
             stress alone on a crack of the depth $a_e$ with the geometry factor of the depth $a$.
-            For a sharp layer with $M$ times the stress of the bulk that has been penetrated,
+            For a sharp layer that carries $M$ times the stress of the bulk and has been penetrated,
             $a >= t_L$, $delta = V (M - 1) t_L$.""",
         ),
         proof(
@@ -61,29 +61,30 @@ def section(paper: Context) -> list:
         ),
         text(
             "**Interpretation.** Only the additional force enters the bound, and not its",
-            "distribution. The depth $a_e$ exceeds the actual depth by $2 delta + delta^2 \\/ a$.",
-            "This is slightly more than $2 delta$ for a crack much deeper than the layer, and up",
-            "to $(M^2 - 1) t_L$ for one that has just penetrated it, with $V = 1$. The effect",
-            "persists beyond the layer, and its contribution to $K$ decreases as $t_L \\/ a$",
-            "(@fig:strong). Every weight function that does not decrease from the mouth to the tip",
-            "meets the condition. The weight function of an elastic edge crack is approximately",
-            "constant to a fifth of the depth and then increases. In an elastic edge crack at",
-            f"least 5 % deeper than the layer, the exact effect is {sig(min(shares), 2)} to",
-            f"{sig(max(shares), 2)} of the bound on it. The tabulated solutions for tubes",
-            "[@zerbst2007, Table 5.1] do not give the weight function. For three stresses that",
-            f"decrease with depth they give at most {sig(half, 2)} of the bound to half the wall",
-            f"thickness. At 0.8 of the wall thickness one exceeds it by {100 * (deep - 1):.0f} %,",
-            "so that the condition can be violated for very deep cracks. It is violated at smaller",
-            "depths where the wall can rotate, as at a long axial crack in a tube. For a strip",
-            "that is restrained against rotation at the distance of @eq:held, the handbook factors",
-            "for tension and bending [@tada2000] provide an estimate. An additional stress that",
-            f"decreases linearly to zero at the tip gives {sig(along['0.3'], 2)},",
-            f"{sig(along['0.5'], 3)} and {sig(along['0.6'], 3)} of the bound at 0.3, 0.5 and 0.6",
-            "of the wall thickness for an axial crack along the tube of @tbl:toughness. In a wall",
-            f"that is free to rotate it gives {sig(free['0.5'], 3)} at half of the wall thickness.",
-            "The proof is for elastic stress. The finite element results remain below the same",
-            "bound when both materials deform inelastically, and so does the $C^*$ of @fig:layer",
-            "beyond the interface.",
+            "distribution. The depth $a_e$ exceeds the actual depth by $2 delta + delta^2 \\/",
+            "a$. This is slightly more than $2 delta$ for a crack much deeper than the layer,",
+            "and up to $(M^2 - 1) t_L$ for one that has just penetrated it, with $V = 1$. The",
+            "effect persists beyond the layer, and its contribution relative to the $K$ of the",
+            "bulk stress decreases approximately as $t_L \\/ a$ (@fig:strong). Every weight",
+            "function that does not decrease from the mouth to the tip meets the condition. The",
+            "weight function of an elastic edge crack is approximately constant to a fifth of",
+            "the depth and then increases. In an elastic edge crack at least 5 % deeper than the",
+            f"layer, the exact effect is {sig(min(shares), 2)} to {sig(max(shares), 2)} of the",
+            "bound on it. The tabulated solutions for tubes [@zerbst2007, Table 5.1] do not give",
+            "the weight function. For three stresses that decrease with depth they give at most",
+            f"{sig(half, 2)} of the bound to half the wall thickness. At 0.8 of the wall",
+            f"thickness one exceeds it by {100 * (deep - 1):.0f} %, so that the condition can be",
+            "violated for very deep cracks. It is violated at smaller depths where the wall can",
+            "rotate, as at a long axial crack in a tube. For a strip that is restrained against",
+            "rotation at the distance of @eq:held, the handbook factors for tension and bending",
+            "[@tada2000] provide an estimate. An additional stress that decreases linearly to",
+            f"zero at the tip gives {sig(along['0.3'], 2)}, {sig(along['0.5'], 3)} and",
+            f"{sig(along['0.6'], 3)} of the bound at 0.3, 0.5 and 0.6 of the wall thickness for",
+            "an axial crack along the tube of @tbl:toughness. In a wall that is free to rotate",
+            f"it gives {sig(free['0.5'], 3)} at half of the wall thickness. The proof is for",
+            "elastic stress. The finite element results remain below the same bound when both",
+            "materials deform inelastically, and so does the $C^*$ of @fig:layer beyond the",
+            "interface.",
         ),
         tb.figure(
             figures.strong(f),
@@ -153,9 +154,11 @@ def section(paper: Context) -> list:
         text(
             "No published arrest toughness was identified for this steel. The value above is",
             f"{sig(100 * end['arrest'] / lowest['toughness'], 2)} % of the lowest toughness of",
-            f"@tbl:toughness. For the tabulated crack the limit $T^*$ is {sig(thinner, 2)} mm",
-            "lower with the layer, for every toughness of the table. The layer therefore shortens",
-            "the life through early cracking and has a minor influence on the final failure of the",
-            "wall.",
+            f"@tbl:toughness. For the tabulated crack the limit $T^*$ is {span(thinner)} mm lower",
+            "with the penetrated layer, for every toughness of the table and for half of the",
+            "lowest one. The layer therefore shortens the life through early cracking, and for",
+            "this crack it has a minor influence on the final failure of the wall. The reduction",
+            "is not negligible where $T^*$ is itself a few millimetres, as for an axial crack",
+            "along the whole tube.",
         ),
     ]

@@ -115,8 +115,9 @@ def section(paper: Context) -> list:
         ),
         text(
             "**Limits of the inference.** The tests determine only the ratio of the ductility to",
-            "$D$, and only for a crack that starts with the test. A crack that starts later has",
-            "received less growth load and implies a lower ductility. At the larger spacing the",
+            "$D$, and only for steady creep and a crack that starts with the test. A crack that",
+            "starts later has received less growth load and implies a lower ductility, and so does",
+            "a test with primary creep. At the larger spacing the",
             f"median is {sig(far_implied['median'] / f.results['ductility']['bulk'], 2)} times the",
             "measured value. This indicates the smaller spacing or a smaller $D$.",
         ),

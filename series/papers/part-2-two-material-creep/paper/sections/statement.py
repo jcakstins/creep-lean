@@ -56,8 +56,9 @@ def section(paper: Context) -> list:
             f"stored results. On every build it also runs the {sources.tests} unit tests of the",
             f"numerical package. The study verifies {n.name('one-way')},",
             f"{n.name('strain-bound')}, and {n.name('upper-bound')} for stress and creep strain,",
-            f"in every case of two bars under a load, and {n.name('many-bars')} for the example",
-            f"with {results['graded_loading']['slices']} rings.",
+            f"in the {len(results['cases']['rows'])} cases of Appendix C, and",
+            f"{n.name('many-bars')} for the example with {results['graded_loading']['slices']}",
+            "rings.",
         ),
         text(
             "**Data and literature.** The published creep rates were read from the tables of the",

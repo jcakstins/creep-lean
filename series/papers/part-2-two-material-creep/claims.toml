@@ -1,0 +1,152 @@
+# What this paper claims in its summaries, each claim worded once. `series/tools/claims.py` compares
+# every claim with the conditions of its Lean statements and explains the fields.
+
+[conditions."bars in parallel under a constant load"]
+words = ["bars in parallel under a constant load", "bars in parallel under a constant tensile load"]
+lean = ["Part2.IsBars", "Part2.IsBars …", "Part2.IsTwoBar", "Part2.IsTwoBar …", "∀ (T : ℝ), Part2.IsTwoBar …"]
+
+[conditions."two bars"]
+words = ["two bars", "two such bars"]
+lean = ["Part2.IsTwoBar", "Part2.IsTwoBar …", "∀ (T : ℝ), Part2.IsTwoBar …", "Part2.partnerStress"]
+
+[conditions."creep rates that depend on stress alone"]
+words = ["creep rates that depend on stress alone", "Norton creep"]
+lean = ["Part2.IsBars", "Part2.IsBars …", "Part2.IsTwoBar", "Part2.IsTwoBar …", "∀ (T : ℝ), Part2.IsTwoBar …"]
+
+[conditions."creep rates that do not decrease with stress"]
+words = ["creep rates that depend on stress alone and do not decrease with it"]
+lean = ["∀ (i : ι), Monotone (f i)", "Monotone f₁", "Monotone f₂"]
+
+[conditions."a steady state exists"]
+words = ["that have a steady state"]
+lean = ["∀ (i : ι), f i (s i) = r", "∑ i, φ i * s i = P", "Part2.redistLaw … = 0"]
+
+[conditions."over-strains at the start of the dwell"]
+words = ["over-strains at the start of the dwell"]
+lean = ["Part2.overStrain"]
+
+[conditions."the bar sheds stress"]
+words = ["if the bar sheds stress", "the bar that sheds stress"]
+lean = ["sstar ≤ Part2.startStress …", "s ≤ s₀"]
+
+[conditions."the bar gains stress"]
+words = ["if it gains stress"]
+lean = ["Part2.startStress … ≤ sstar"]
+
+[conditions."damage rate that depends on stress alone and does not decrease with it"]
+words = ["the damage rate depends on stress alone and does not decrease with it"]
+lean = ["MonotoneOn g …"]
+
+[conditions."steady-state stress of the bar as primary stress"]
+words = ["with the steady-state stress of the bar as primary stress"]
+lean = ["Part1.IsFloorDwell", "Part1.IsFloorDwell …"]
+
+[conditions."elastic follow-up factor of the bar"]
+words = ["its own elastic follow-up factor", "the follow-up factor of a bar adjacent to an elastic one"]
+lean = ["Part2.followUp"]
+
+[conditions."tension throughout the dwell"]
+words = ["in tension throughout the dwell"]
+
+[conditions."Norton creep with a common exponent"]
+words = ["Norton creep with a common exponent"]
+lean = ["Part1.norton", "0 < n"]
+
+[conditions."tensile load"]
+words = ["constant tensile load"]
+lean = ["0 < P"]
+
+[conditions."dwell of unlimited duration"]
+words = ["dwell of unlimited duration"]
+lean = ["∀ (T : ℝ), Part2.IsTwoBar …"]
+
+[conditions."initial state other than the steady state"]
+words = ["from any initial state other than the steady state"]
+lean = ["Part2.nortonSteady … ≠ Part2.startStress …"]
+
+[model]
+"0 < E₁" = "the moduli are positive"
+"0 < E₂" = "the moduli are positive"
+"∀ (i : ι), 0 < E i" = "the moduli are positive"
+"0 < φ₁" = "the area fractions are positive"
+"0 < φ₂" = "the area fractions are positive"
+"∀ (i : ι), 0 < φ i" = "the area fractions are positive"
+"0 < A₁" = "the creep rate is positive"
+"0 < A₂" = "the creep rate is positive"
+"0 ≤ T" = "a dwell has a length"
+"t ∈ Set.Icc 0 T" = "an instant of the dwell"
+"Nonempty ι" = "there is at least one bar"
+"∀ (j : ι), lo ≤ Part2.overStrain E s σ j" = "names the smallest over-strain"
+"∀ (j : ι), Part2.overStrain E s σ j ≤ hi" = "names the largest over-strain"
+"∀ (i : ι), ∑ j with π j = i, ψ j = φ i" = "says that the slices make up the bar"
+"Part2.startStress" = "the stress at the start of the dwell"
+"Part2.redistLaw" = "the difference between the two creep rates, which is zero in the steady state"
+"Part2.nortonSteady" = "the steady-state stress"
+"Part2.timeConstant" = "the time constant of the closed form"
+"Part1.IsDwell" = "the relaxation equation of a single point"
+
+[[claim]]
+key = "abstract"
+advice = true
+rests = ["M1", "S1", "S3", "S4", "S4a", "S7", "S8", "S9", "S9a"]
+also = ["tension throughout the dwell"]
+text = '''For any number of bars in parallel under a constant load that have a steady state, with creep
+rates that depend on stress alone and do not decrease with it, the creep strain of each bar deviates
+from that of the steady state by at most the spread of the elastic over-strains at the start of the
+dwell, which are the differences between the initial and the steady-state stresses divided by the
+moduli. For two such bars, the stress and the creep strain of each bar lie between those of the steady
+state and those of the single-point relaxation equation with the steady-state stress of the bar as
+primary stress and its own elastic follow-up factor, and so does its creep damage if the damage rate
+depends on stress alone and does not decrease with it. For a bar in tension throughout the dwell, the
+single-point equation is conservative and the steady state non-conservative if the bar sheds stress,
+and the converse holds if it gains stress.'''
+
+[[claim]]
+key = "bars"
+advice = true
+rests = ["M1", "M2", "M3"]
+text = '''For any number of bars in parallel under a constant load that have a steady state, with creep
+rates that depend on stress alone and do not decrease with it, the creep strain of each bar deviates
+from that of the steady state at every instant by at most the spread of the elastic over-strains at the
+start of the dwell. The elastic over-strain of a bar is the difference between its initial and its
+steady-state stress, divided by its modulus. The increase of the total strain deviates from that of the
+steady state by at most the same spread, and each stress from its steady-state value by at most the
+product of this spread and the modulus of the bar.'''
+
+[[claim]]
+key = "spread"
+rests = ["M6", "M7"]
+text = '''For two bars in parallel under a constant load that have a steady state, the spread of the
+elastic over-strains at the start of the dwell is the difference between the initial and the
+steady-state stress of the bar that sheds stress, divided by its modulus and multiplied by its own
+elastic follow-up factor. For any number of bars the
+spread is unchanged when a bar is divided into slices with its material and its initial state.'''
+without."creep rates that depend on stress alone" = "the claim compares the stresses at the start and in the steady state"
+
+[[claim]]
+key = "single-point"
+advice = true
+rests = ["S1", "S3", "S4", "S4a", "S7", "S8", "S9", "S9a"]
+also = ["tension throughout the dwell"]
+text = '''For two bars in parallel under a constant load that have a steady state, with creep rates that
+depend on stress alone and do not decrease with it, the stress and the creep strain of each bar lie
+between those of the steady state and those of the single-point relaxation equation with the
+steady-state stress of the bar as primary stress and its own elastic follow-up factor. The same holds
+for its creep damage if the damage rate depends on stress alone and does not decrease with it. For a bar
+in tension throughout the dwell, the single-point equation is conservative and the steady state
+non-conservative if the bar sheds stress, and the converse holds if it gains stress.'''
+
+[[claim]]
+key = "follow-up"
+rests = ["R2", "S7"]
+text = '''For two bars in parallel under a constant load, with creep rates that depend on stress alone,
+the stress of each bar follows a relaxation equation with the follow-up factor of a bar adjacent to an
+elastic one, $1 + phi_2 E_2 \/ (phi_1 E_1)$ for bar 2 and $1 + phi_1 E_1 \/ (phi_2 E_2)$ for bar 1,
+although the adjacent bar creeps.'''
+
+[[claim]]
+key = "time-constant"
+rests = ["N8a"]
+text = '''For Norton creep with a common exponent, the stresses of two bars in parallel under a constant
+tensile load approach the steady state exponentially in a dwell of unlimited duration, from any initial
+state other than the steady state, with a time constant that is obtained in closed form.'''

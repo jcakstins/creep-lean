@@ -103,11 +103,12 @@ def section(paper: Context) -> list:
             "energy, the stress varies as the rate to the power $1 \\/ n$.",
         ),
         text(
-            f"**Interpretation.** The two limits differ in their character. With $q = {f.q:g}$ the",
-            f"depth of a single crack ultimately increases as the power {sig(1 / (1 - f.q), 2)} of",
-            "the growth load: growth is slow at first and then accelerates strongly. Once it is",
-            "deep relative to the spacing, a crack in an array grows linearly with the growth",
-            "load. The crack spacing therefore determines whether growth accelerates.",
+            f"**Interpretation.** The two limits differ in their character. With $q = {f.q:g}$",
+            "the depth of a single crack that is shallow relative to the wall tends to the power",
+            f"{sig(1 / (1 - f.q), 2)} of the growth load: growth is slow at first and then",
+            "accelerates strongly. Once it is deep relative to the spacing, a crack in an array",
+            "grows linearly with the growth load. The crack spacing therefore determines whether",
+            "growth accelerates.",
         ),
         text(
             "**Unequal cracks.** The shielding effect decreases when neighbouring cracks lag",

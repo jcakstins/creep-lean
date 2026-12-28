@@ -15,7 +15,7 @@ CAPTION = (
     "Crack growth model. (a) Cracks of depth a and spacing s that grow from the surface through "
     "the layer into the bulk. The stress σ and the creep rate ε̇ are those of the uncracked body "
     "at the location of the crack. (b) Load history with three dwells. The area under the curve "
-    "is the growth load Λ. (c) Material resistance. The area under 1/g from the initial depth to "
+    "is the growth load Λ. (c) Resistance. The area under 1/g from the initial depth to "
     "a is the resistance. The curve is low in a brittle layer and high in a ductile bulk. The "
     "crack is at the depth at which the two shaded areas are equal."
 )
@@ -118,7 +118,7 @@ def _material(ax, area: float) -> None:
     ax.set_xlabel("Depth")
     ax.set_ylabel(r"$1/g$")
     ax.set_xticks([0.06, 1.0, x[here]], ["$a_0$", "$t_L$", "$a$"])
-    ax.set_title("(c) Material resistance", loc="left")
+    ax.set_title("(c) Resistance", loc="left")
 
 
 def model():
