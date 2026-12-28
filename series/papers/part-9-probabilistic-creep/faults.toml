@@ -591,3 +591,83 @@ why = "In tbl:comparisons four comparisons have \"Yes\" (T2, T3, T5, T6), T4 has
 verdict = "repaired"
 severity = "minor"
 now = "Of six comparisons four agree, some of them with little power because repeated tests scatter widely."
+
+[[fault]]
+found = "2026-12-28 in reading e29b5afb65a67e55"
+was = "At low failure probabilities a measured rank correlation coefficient alone does not exclude it."
+why = "D3 needs continuous distributions and r <= 1 - 6 p (1 - p). At p* = 0.01 the limit is 0.94. A coefficient of 0.98 is not covered, and for a creep strain uniform on [0, 1] with a ductility uniform on [0.99, 1.99] it limits the failure probability to (1 - 0.98) / (6 * 0.99^2) = 0.0034, so that it does exclude p* = 0.01."
+verdict = "repaired"
+severity = "minor"
+now = "For continuous distributions it is compatible with an interval of rank correlations, which is wide at low failure probabilities."
+
+[[fault]]
+found = "2026-12-28 in reading e29b5afb65a67e55"
+was = "For assessment it is concluded that scores from bars do not cover another product form or stress state of the same specification."
+why = "This is stated as a fact, but the same paragraph says that the result \"indicates a difference between tubes and bars but does not prove it\" and that the data do not distinguish between product form and stress state. The probability under exchangeability is up to 10 / 88 = 11.4 %, 8 of the 10 tubes are covered by the bound, and only one cast, one product form and one stress were compared."
+verdict = "repaired"
+severity = "minor"
+now = "For assessment it is concluded that scores from bars cannot be assumed to cover another product form or stress state of the same specification."
+
+[[fault]]
+found = "2026-12-28 in reading e29b5afb65a67e55"
+was = "Independence is conservative for the failure probability with respect to the measured pairs in every case, but it is not the least favourable case."
+why = "In four of the twelve rows (tube at 1000 h, bar under constant strain at 1000, 3000 and 10 000 h) the shares for measured pairs, independence and least favourable pairing are all 0 (`links` in results.json: own link = no link = worst link = 0). There independence gives the same share as the least favourable pairing."
+verdict = "repaired"
+severity = "minor"
+now = "Independence gives at least the share of failures of the measured pairs in every case. Where any pairing leads to failures, the least favourable one gives a higher share than independence."
+
+[[fault]]
+found = "2026-12-28 in reading fcea05bdaf1f0603"
+was = "At low failure probabilities a measured rank correlation coefficient alone does not exclude it."
+why = "The same condition is missing in the abstract: Lean D3 needs r <= 1 - 6 p (1 - p). At p* = 0.01 the limit is 0.94 and at p* = 0.05 it is 0.715, below the 0.75 of the casts of this paper. The README states the interval."
+verdict = "repaired"
+severity = "minor"
+now = "For continuous distributions it is compatible with an interval of rank correlations, which is wide at low failure probabilities."
+
+[[fault]]
+found = "2026-12-28 in reading fcea05bdaf1f0603"
+was = "The probability does not increase with the number of components, because all components depend on the single event that the cast is less favourable than the tested ones."
+why = "Lean G6 gives a bound, (j + 1)/(m + 1), that does not depend on the number of components. The probability that at least one component exceeds does increase with their number: in the paper's own simulation (results.json, drawn casts) it is 3.485 % for the bar under constant stress alone and 3.59 % for the four components together."
+verdict = "repaired"
+severity = "minor"
+now = "The bound on the probability does not increase with the number of components, because an exceedance in any of them requires the single event that the cast is less favourable than the tested ones."
+
+[[fault]]
+found = "2026-12-28 in reading fcea05bdaf1f0603"
+was = "The cast with the lowest strength is hence not the most damaged cast in every component."
+why = "Only for m < n. Proposition 9 (Lean H4) stands for n > 0 and any real m, and the ductility ratio is S^(m - n). For m > n, for example m = 6 and n = 5, a high strength gives a high ductility, 1 - m/n = -0.2 is below every weight of life >= 0, and the weakest cast is always the most damaged one. The first sentence of the paragraph (\"hence not the most damaged cast in every component\") needs the same condition, which Theorem 12 states."
+verdict = "repaired"
+severity = "minor"
+now = "If $0 < m < n$, as for the steel considered here, the cast with the lowest strength is hence not the most damaged cast in every component. Where the stress is maintained, a low strength is adverse because the life is short. Where the stress relaxes nearly completely, a high strength is adverse because the ductility is low."
+
+[[fault]]
+found = "2026-12-28 in reading fcea05bdaf1f0603"
+was = "For assessment it is concluded that scores from bars do not cover another product form or stress state of the same specification."
+why = "The same paragraph says that the result \"indicates a difference between tubes and bars but does not prove it\" (at least one of 10 exchangeable tubes would exceed all bars with a probability of up to 11.4 %), and that the data do not separate product form from stress state. The tubes are of one cast. A general \"do not cover\" does not follow."
+verdict = "repaired"
+severity = "minor"
+now = "For assessment it is concluded that scores from bars cannot be assumed to cover another product form or stress state of the same specification."
+
+[[fault]]
+found = "2026-12-28 in reading fcea05bdaf1f0603"
+was = "a plate with a circular hole under a remote tension of 70 MPa, with half the width of the plate equal to three hole radii, evaluated at the integration point with the highest elastic stress at the hole"
+why = "The length of the plate is missing, and the result depends on it. The initial stress of 281 MPa is 4.0 times 70 MPa. An elastic plane-stress analysis (Q4 mesh, 80 by 120 elements in a quarter) gives 289 MPa at the hole if half the length is also three radii, but 244 MPa for a long plate. The tension is hence applied at three radii from the centre and is not remote. A reader who takes \"remote\" as written cannot reproduce the table."
+verdict = "repaired"
+severity = "minor"
+now = "a square plate with a circular hole under a uniform tension of 70 MPa on two opposite edges, with half the width and half the length equal to three hole radii and a thickness of 0.8 hole radii, evaluated at the integration point with the highest elastic stress at the hole"
+
+[[fault]]
+found = "2026-12-28 in reading fcea05bdaf1f0603"
+was = "The Lean text of every statement, with its hypotheses and the axioms on which it depends, is given in `statements.md`, which is generated from the Lean sources."
+why = "statements.md gives the hypotheses, the definitions and the examples of each statement, but no axioms: the words \"axiom\", \"propext\" and \"Quot\" do not occur in it."
+verdict = "repaired"
+severity = "minor"
+now = "The Lean text of every statement, with its hypotheses and the definitions on which it rests, is given in `statements.md`"
+
+[[fault]]
+found = "2026-12-28 in reading fcea05bdaf1f0603"
+was = "Let the creep rate be measured on $m$ casts and the ductility on $n$ other casts, and let the band of Theorem 17 have two widths $l$ and $l'$."
+why = "In the sections on strength and on the application m and n are the stress exponents of life and creep rate (7.56 and 9.70), here and in the sections on untested casts numbers of casts. The section on assessment uses both meanings side by side, 1/(m + 1) in the table and 1 - m/n below it, without saying which is meant."
+verdict = "rejected"
+severity = "minor"
+because = "The symbols of the results are kept. The section now says that m, n and p are numbers of casts there, and the assessment names the exponents m and n where it uses them."

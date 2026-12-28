@@ -11,8 +11,8 @@ def section(paper: Context) -> list:
         "## Appendix A. Lean statements of the numbered results {#app:lean}",
         text(
             "The files are in the folder `lean/Part9` of this paper in the repository. The Lean",
-            "text of every statement, with its hypotheses and the axioms on which it depends, is",
-            "given in `statements.md`, which is generated from the Lean sources. Those",
+            "text of every statement, with its hypotheses and the definitions on which it rests,",
+            "is given in `statements.md`, which is generated from the Lean sources. Those",
             "hypotheses are authoritative.",
         ),
         text(

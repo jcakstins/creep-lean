@@ -86,12 +86,13 @@ def section(paper: Context) -> list:
             )
         ),
         text(
-            "The cast with the lowest strength is hence not the most damaged cast in every",
-            "component. Where the stress is maintained, a low strength is adverse because the",
-            "life is short. Where the stress relaxes nearly completely, a high strength is adverse",
-            "because the ductility is low. The proposition concerns small differences in strength.",
-            "A considerably stronger cast is read at an earlier time, where the weight of life can",
-            "be higher. At the weight",
+            "If $0 < m < n$, as for the steel considered here, the cast with the lowest strength",
+            "is hence not the most damaged cast in every component. Where the stress is",
+            "maintained, a low strength is adverse because the life is short. Where the stress",
+            "relaxes nearly completely, a high strength is adverse because the ductility is low.",
+            "The proposition concerns small differences in strength. A considerably stronger",
+            "cast is read at an earlier time, where the weight of life can be higher. At the",
+            "weight",
         ),
         tb.equation("kappa_0 = 1 - m/n", label="eq:cancel"),
         text(

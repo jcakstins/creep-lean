@@ -6,3 +6,17 @@ date = "2026-12-28"
 report = "41c63b3e83aef6d7"
 planted = 11
 caught = 5
+
+[[reading]]
+by = "a reader agent with a fresh context"
+date = "2026-12-28"
+report = "e29b5afb65a67e55"
+planted = 12
+caught = 6
+
+[[reading]]
+by = "a reader agent with a fresh context"
+date = "2026-12-28"
+report = "fcea05bdaf1f0603"
+planted = 12
+caught = 5

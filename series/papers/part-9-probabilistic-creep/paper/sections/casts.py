@@ -14,11 +14,12 @@ def section(paper: Context) -> list:
         text(
             "The number of casts with creep tests is of the order of 20. The tails of a",
             "distribution fitted to so few casts are extrapolations. This section requires no",
-            "distribution. A *score* is a number assigned to each cast by a rule that is fixed",
-            "before the tests, for example the scatter factor of @eq:factor. A higher score is",
-            "less favourable. The scores of a group of casts are *exchangeable* if every",
-            "permutation of the casts has the same joint distribution, that is, if the order in",
-            "which the casts are taken carries no information.",
+            "distribution. In this section and in the probabilities quoted from it, $m$, $n$ and",
+            "$p$ are numbers of casts and not exponents. A *score* is a number assigned to each",
+            "cast by a rule that is fixed before the tests, for example the scatter factor of",
+            "@eq:factor. A higher score is less favourable. The scores of a group of casts are",
+            "*exchangeable* if every permutation of the casts has the same joint distribution,",
+            "that is, if the order in which the casts are taken carries no information.",
         ),
         n.statement(
             "next",
@@ -110,10 +111,10 @@ def section(paper: Context) -> list:
             )
         ),
         text(
-            "The probability does not increase with the number of components, because all",
-            "components depend on the single event that the cast is less favourable than the",
-            "tested ones. The assessment consists of one analysis of each component with the",
-            "reference material and one factor for all components.",
+            "The bound on the probability does not increase with the number of components,",
+            "because an exceedance in any of them requires the single event that the cast is",
+            "less favourable than the tested ones. The assessment consists of one analysis of",
+            "each component with the reference material and one factor for all components.",
         ),
         "### Band of creep laws {#sec:band}",
         text(

@@ -32,9 +32,10 @@ def section(paper: Context) -> list:
             "*Least favourable cast.* In the single-strength model the weakest cast is the least",
             f"favourable one at a constant stress. By {n.name('worst')} the damage increases",
             "with a small increase in strength where the weight of life is below $1 - m \\/ n$,",
-            f"which is {f.least_weight:.2f} for the mean laws of Type 304 steel. The combination",
-            "of a lower-bound creep strength with a lower-bound ductility describes a cast that",
-            "does not exist in the single-strength model.",
+            "with the exponents $m$ of the rupture life and $n$ of the creep rate. This is",
+            f"{f.least_weight:.2f} for the mean laws of Type 304 steel. If $m < n$, the",
+            "combination of a lower-bound creep strength with a lower-bound ductility describes",
+            "a cast that does not exist in the single-strength model.",
         ),
         text(
             "*Creep rate and rupture life.* The two must not be treated as independent. For the",
@@ -46,7 +47,7 @@ def section(paper: Context) -> list:
         text(
             "*Correlations.* A rank correlation coefficient between creep rate and ductility does",
             "not in itself justify a reduced failure probability if it lies in the interval of",
-            f"{n.name('correlation')}, as is the case at low failure probabilities. The",
+            f"{n.name('correlation')}, which is wide at low failure probabilities. The",
             "paired values of each cast do. They should be reported by test programmes and be",
             "used directly, in place of separate distributions with a correlation.",
         ),

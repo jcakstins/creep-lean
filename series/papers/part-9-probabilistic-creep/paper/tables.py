@@ -20,7 +20,7 @@ def _table(rows: list[tuple], names: tuple[str, ...], caption: str, label: str):
 LOADS = {
     CONSTANT: "120 MPa",
     TUBE: "75 MPa pressure",
-    PLATE: "70 MPa remote tension",
+    PLATE: "70 MPa tension",
     HELD: "200 MPa initial stress",
 }
 
