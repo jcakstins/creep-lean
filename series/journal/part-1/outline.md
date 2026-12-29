@@ -44,8 +44,8 @@ subtitle: "Working outline. Target journal: International Journal of Pressure Ve
 >
 > Main result with its conditions: Norton creep, no primary load, only the creep coefficient
 > scatters. The conservative end is the highest creep rate if the ductility depends on stress only,
-> the lowest for a damage rate that depends on stress only (time fraction), and neither in general if
-> the ductility increases with strain rate.
+> the lowest for a damage rate that depends on stress only and does not decrease with it (time fraction),
+> and neither in general if the ductility increases with strain rate, but less than in proportion.
 >
 > Leave out: Lean, the name of the theorem, "any result may already be known" (item 2 above settles
 > it).
@@ -99,8 +99,8 @@ stainless steel; creep scatter
 
 > **¶ 1.5 Aim and answer (170 words).** State the answer here, not only at the end. Then say plainly
 > what a referee will ask: the proofs are for secondary (Norton) creep. Primary creep matters in
-> these dwells, so Section 4 repeats each result with it, by numerical solution, and Section 5 compares
-> the relaxation with published tests.
+> these dwells, so Section 4 repeats the bound and the choice of creep law with it, by numerical
+> solution, and Section 5 compares the relaxation with published tests.
 
 > **¶ 1.6 Verification (80 words).** The results are proved in Lean 4 [@demoura2021] with
 > Mathlib [@mathlib2020]: a program checks every step of each proof. It does not check that the model
@@ -137,16 +137,16 @@ creep with exponent 5, in dimensionless time.](artwork/fig-1.png){width=15cm}
 > on. This is what lets the other sections be short.
 
 **A1.** Creep follows $\dot{\varepsilon}_c = A\sigma^n$ with one exponent $n > 1$ over the whole dwell.
-There is no primary creep. Only the coefficient $A$ differs between casts.
+There is no primary creep. Only the coefficient $A > 0$ differs between casts.
 
 **A2.** The follow-up factor $Z$ is a positive constant, and there is no primary load.
 
-**A3.** The ductility is Eq. ({{ref:smde}}) without shelves, with the same $C$, $n_1$ and $m_1$ for every
-cast.
+**A3.** The ductility is Eq. ({{ref:smde}}) without shelves, with $C > 0$ and with the same $C$, $n_1$ and
+$m_1$ for every cast.
 
 **A4.** The analysis is for one material point, one dwell of length $T > 0$ and one temperature, from a
 given start stress $\sigma_0 > 0$. The stress components relax in proportion, so that a multiaxial
-ductility factor is a constant and is part of $C$.
+ductility factor is a constant. It is included in $C$, and in the shelves where there are any.
 
 > **¶ 2.4 Three ductility models (160 words).** Table 1. Explain that the exponent $n_1$ sorts the models
 > in use. A ductility that depends on stress only has $n_1 = 0$. The time-fraction rule is
@@ -159,7 +159,7 @@ greatest damage in a dwell under A1 to A4 (Corollary 4).
 | Model | $n_1$ | $m_1$ | Greatest damage from |
 |:------------------------------|:--------|:--------|:------------------------------|
 | Ductility depends on stress only | 0 | any | the highest creep rate |
-| Ductility increases with strain rate, less than in proportion (transition region) | between 0 and 1 | 0 or more | the creep rate of the band that leaves the end stress nearest to $x^*\sigma_0$ |
+| Ductility increases with strain rate, less than in proportion (transition region) | between 0 and 1 | 0 or more | the highest creep rate, the lowest, or one between them: Corollary 4(c) |
 | Time fraction, rupture time $C\sigma^{-m_1}$ | 1 | 0 or more | the lowest creep rate |
 
 > **¶ 2.5 Judgement on A1 and A3 (300 words).** The paper stands or falls with these two. Say why each is
@@ -218,8 +218,8 @@ Eq. ({{ref:kappa}}) holds for every $A$, with equality exactly when $\sigma_T = 
 {{eq:bound}}
 
 **Corollary 3 (Bound for a ductility with shelves).** Let A1, A2 and A4 hold, and let the ductility be
-Eq. ({{ref:smde}}) between constant shelves $0 < \varepsilon_L \leq \varepsilon_U$, with $0 < n_1 < 1$ and
-$m_1 \geq 0$. Then Eq. ({{ref:bound}}) holds for every creep coefficient $A$, with $d_\mathrm{ref}$
+Eq. ({{ref:smde}}) between constant shelves $0 < \varepsilon_L \leq \varepsilon_U$, with $0 < n_1 < 1$,
+$m_1 \geq 0$ and the same constants for every cast. Then Eq. ({{ref:bound}}) holds for every creep coefficient $A$, with $d_\mathrm{ref}$
 evaluated from Eq. ({{ref:smde}}) without shelves.
 
 > **¶ 3.4 Use of the bound (180 words).** What goes in: start stress, $Z\sigma_0/E$, dwell length, creep
@@ -230,8 +230,8 @@ evaluated from Eq. ({{ref:smde}}) without shelves.
 
 ## 3.3 Conservative creep law of a scatter band
 
-**Corollary 4 (Conservative creep law).** Let A1 to A4 hold, and let the creep coefficients of a band run
-from $A_{\min}$ to $A_{\max} > A_{\min}$.
+**Corollary 4 (Conservative creep law).** Let A1 to A4 hold, and let the creep coefficients of a band take all
+values from $A_{\min} > 0$ to $A_{\max} > A_{\min}$.
 
 (a) If $n_1 \leq 0$, and in particular if the ductility depends on stress only ($n_1 = 0$), the damage
 does not decrease as $A$ increases. The highest creep rate gives the greatest damage.
@@ -247,7 +247,7 @@ the greatest damage is at the creep rate that relaxes the stress to $x^*\sigma_0
 > **¶ 3.5 Main result (300 words).** The heart of the paper. (a) and (b) are known or follow at once: say so.
 > (c) is the new one. Give the physical reason for each in one sentence. Then the rule for (c):
 > calculate the relaxation with the highest creep rate of the band and look at the end stress. If it is
-> above $x^*\sigma_0$, that law is conservative. If not, a slower one is. Proof: Corollary S5.
+> at or above $x^*\sigma_0$, that law is conservative. If not, a slower one is. Proof: Corollary S5.
 
 > **¶ 3.6 How $x^*$ depends on the exponents (170 words).** Fig. 3. For $n = 8.2$ and $m_1 = 0$ it is
 > {{x_star_2}} at $n_1 = 0.28$, {{x_star_half}} at $n_1 = 0.5$ (experiment [@hales1994]) and {{x_star_diffusion}}
@@ -270,16 +270,20 @@ edge.](artwork/fig-3.png){width=15cm}
 or without constant shelves $0 < \varepsilon_L \leq \varepsilon_U$. (a) If $n_1 \leq 1 + m_1/n$, the damage of the dwell does not decrease
 as $Z$ increases. (b) The damage increases at most in proportion to $Z$.
 
-> **¶ 3.8 Meaning (160 words).** An overestimate of $Z$ by a factor $r$ gives a damage that is between 1 and $r$
-> times too high, if the condition in (a) holds. All exponents used here satisfy it. This is the
-> published guidance [@ainsworth2006] with its condition and with a limit on how much it costs.
-> Proofs: Propositions S7 and S8.
+> **¶ 3.8 Meaning (160 words).** For Norton creep without a primary load, an overestimate of $Z$ by a
+> factor $r$ gives a damage that is between 1 and $r$ times too high, if the condition in (a) holds. All
+> exponents used here satisfy it. This is the published guidance [@ainsworth2006] with its condition and
+> with a limit on how much it costs. Say that (b) does not carry over to primary creep: with primary
+> creep restarted at each dwell the damage increased more than in proportion to $Z$ in {{z_above}} of
+> {{z_cases}} computed cases, by up to {{z_range}} % between two values of $Z$ (Section 2.5 of the
+> supplementary material). Proofs: Propositions S7 and S8.
 
 > **¶ 3.9 What is left out (100 words).** Two further results are in the supplementary material, and each limits
-> a statement above. If part of the mean stress is held constant while the equivalent stress relaxes,
-> Eq. ({{ref:kappa}}) no longer holds and the damage has no such bound (Theorem S6). With strain
-> hardening, a primary load and a rate-dependent ductility together, a larger $Z$ can give less damage
-> (Proposition S9).
+> a statement above. If a tensile part of the mean stress is held constant while the equivalent stress
+> relaxes, and the ductility has no shelves, Eq. ({{ref:kappa}}) no longer holds and the damage has no such
+> bound (Theorem S6). With a lower shelf on the multiaxial ductility, the first term of
+> Eq. ({{ref:bound}}) remains. With strain hardening, a primary load and a rate-dependent ductility
+> together, a larger $Z$ can give less damage (Proposition S9).
 
 # 4. Numerical study with primary creep
 
@@ -296,8 +300,10 @@ as $Z$ increases. (b) The damage increases at most in proportion to $Z$.
 > **¶ 4.2 Bound (270 words).** Table 3. For the base curve, $Z = 3$ and 1500 h the bound is {{below_low}} to
 > {{below_high}} % below the lower-shelf estimate, and {{over_low}} to {{over_high}} times the damage for the
 > mean creep law. Over creep rates from 0.01 to 1000 times the mean, no computed damage exceeded the
-> bound in {{cases}} cases. The closest was {{closest}} of the bound, for the stress-modified ductility
-> without shelves. Write "in the cases computed". It is not a theorem for this creep law.
+> bound in {{cases}} cases, some for Norton creep and most with primary creep, either restarted at each
+> dwell or carried in from earlier dwells. The closest was {{closest}} of the bound, for the
+> stress-modified ductility without shelves. Write "in the cases computed". It is not a theorem for this
+> creep law.
 
 : **Table 3.** Creep damage of one dwell of 1500 h for $Z = 3$, with primary creep. Third column: largest
 damage over creep rates from 0.01 to 1000 times the mean. The bound is Eq. ({{ref:bound}}). Last column:
@@ -306,20 +312,26 @@ constant stress with the mean creep law.
 {{table:bound}}
 
 > **¶ 4.3 Choice of creep law (330 words).** Fig. 4 is the answer to the main objection. Left: Norton creep,
-> where Corollary 4 applies. Right: the same dwells with primary creep. The order of the three cases is
-> the same: the worst creep rate is the highest for a constant ductility, the lowest for time fraction,
-> and in between for a ductility that increases with strain rate. Say also what the figure does not show.
-> In this dwell only the stress-modified ductility with primary creep has its maximum inside the scatter
-> band, and with primary creep the base curve is nearly flat above the mean creep rate. Then the size of the effect, which is
-> modest: over the scatter band the greatest damage exceeds that of the highest creep rate by at most
-> {{excess_z1}} % at $Z = 1$ and {{excess_z3}} % at $Z = 3$ for the base curve, and by {{excess_modified}} % for the
-> stress-modified exponents of cast BQ with shelves. A slower law was the worst in {{slower_wins}} of
+> where Corollary 4 applies to the three models without shelves. Right: the same dwells with primary
+> creep. The order of the cases is the same: the worst creep rate is the highest for a constant
+> ductility, the lowest for time fraction, and in between for a ductility that increases with strain rate.
+>
+> Say what does not carry over. With primary creep, or with shelves, the maximum is no longer at
+> $x^*\sigma_0$. In this dwell only the stress-modified ductility with primary creep has its maximum
+> inside the scatter band, and with primary creep the curve for $n_1 = 0.28$ is nearly flat above the
+> mean creep rate.
+>
+> Then the size of the effect. Over the scatter band the greatest damage exceeds that of the highest
+> creep rate by at most {{excess_z1}} % at $Z = 1$ and {{excess_z3}} % at $Z = 3$ for the base curve with
+> its shelves, and by {{excess_modified}} % for the stress-modified exponents of cast BQ with shelves. It
+> reaches a factor of {{ratio_m4}} for $m_1 = 4$ (Table 4). A slower law was the worst in {{slower_wins}} of
 > {{base_cases}} base cases. A referee will respect a paper that says the effect is small where it is.
 
 ![**Fig. 4.** Damage of one dwell against creep rate for four ductility models, each divided by its largest
 value, for a start stress of 300 MPa, $Z = 3$ and 1500 h. (a) Norton creep. Corollary 4 gives the
-maxima of the three models without shelves. (b) Creep law with primary creep, computed. Dots: maxima. Shaded: creep-rate band of two
-standard deviations.](artwork/fig-4.png){width=16cm}
+maxima of the three models without shelves. (b) Creep law with primary creep, computed. Dots: maxima.
+Shaded: creep-rate band of two standard deviations. The curve for $n_1 = 0.28$ is the base curve
+without its shelves.](artwork/fig-4.png){width=16cm}
 
 > **¶ 4.4 Sensitivity to the ductility constants (330 words).** Table 4. The constants used in assessments are
 > not public, so each one was varied. Two messages. The bound held in every row. The size of the effect
@@ -349,29 +361,33 @@ agreement.](artwork/fig-5.png){width=11cm}
 > {{tests_within}} tests is within {{miss}} MPa of the measured one. The exception is the test at the lowest
 > start stress, 125 MPa, with {{worst_miss}} MPa. With secondary creep only, the end stress is {{high_low}} to
 > {{high_high}} MPa too high. So the Norton model of Section 3 does not predict these tests, and the paper
-> says so. The material had been in service and was aged, and loading gave up to 9.7 % strain, which
-> the model leaves out [@wang2018].
+> says so. All the material had been in service. That of the {{follow_up_tests}} tests with follow-up was
+> also aged in the laboratory, and its loading gave up to 9.7 % strain, which the model leaves out
+> [@wang2018].
 
 > **¶ 5.3 What no test shows (250 words).** The measured relaxation ratios run from {{ratio_low}} to
-> {{ratio_high}}. They lie on both sides of $x^* = {{x_star_2}}$, so the question of this paper arises in real
-> dwells. But no published test was found that changes the creep rate alone and measures the damage of a
-> dwell. The main result is therefore not confirmed by experiment. Say what would test it: relaxation
-> dwells at the same stress on casts of different creep strength, taken to failure. This is a strong
-> ending for the section and an invitation to others.
+> {{ratio_high}}. Only {{tests_below}} of the {{tests}} is below $x^* = {{x_star_2}}$ of the base exponents, and
+> all are below the {{x_star_modified}} of the stress-modified exponents. So relaxation past the worst case
+> occurs in real dwells for one of these ductility models and rarely for the other. But no published test
+> was found that changes the creep rate alone and measures the damage of a dwell. The main result is
+> therefore not confirmed by experiment. Say what would test it: relaxation dwells at the same stress on
+> casts of different creep strength, taken to failure. This is a strong ending for the section and an
+> invitation to others.
 
 # 6. Discussion
 
 > **¶ 6.1 Advice for an assessor (330 words).** In the order in which the choices are made. (1) Find which case
 > of Table 1 the ductility model belongs to. (2) Only then choose the end of the scatter band. (3) If the
-> ductility increases with strain rate, compare the end stress of the highest creep law with
-> $x^*\sigma_0$. (4) Sampling the creep rate, as in a probabilistic assessment, covers all three cases.
-> With a primary load, step (3) does not apply. This is advice from a model and not a proposal to change
-> R5. Your experience decides how this section reads.
+> ductility increases with strain rate, less than in proportion, calculate the damage for several creep
+> rates over the band and take the greatest. The comparison of the end stress with $x^*\sigma_0$ replaces
+> this only for Norton creep, no primary load and no shelves. (4) Sampling the creep rate, as in a
+> probabilistic assessment, covers all three cases. This is advice from a model and not a proposal to
+> change R5. Your experience decides how this section reads.
 
 > **¶ 6.2 Limits (330 words).** One paragraph, the important ones first. Primary creep: proved without, computed
 > with. Ductility of casts: one $C$ for all is an assumption that decides case (c). Lower shelf not measured
-> at 550 °C. A mean stress that does not relax (below the surface, at welds) removes the bound. Primary
-> load with strain hardening. One point, one dwell, no plasticity, no cycle-to-cycle change.
+> at 550 °C. A tensile mean stress that does not relax (below the surface, at welds) removes the
+> bound, except for its lower-shelf term. Primary load with strain hardening. One point, one dwell, no plasticity, no cycle-to-cycle change.
 
 > **¶ 6.3 Wider use (240 words).** Optional. Where else the result matters: other steels with a rate-dependent
 > ductility, other codes that use time fraction, and the difference between codes that this could
@@ -385,15 +401,16 @@ agreement.](artwork/fig-5.png){width=11cm}
 > **1.** The conservative end of a creep scatter band depends on the ductility model: which end for
 > which model (Norton creep, no primary load, only the creep coefficient scatters).
 >
-> **2.** For a ductility that increases with strain rate, less than in proportion, the worst creep rate
-> relaxes the stress to a fixed fraction of its start value, {{x_star_2}} for the base exponents (same
-> conditions).
+> **2.** For a power-law ductility without shelves that increases with strain rate, less than in
+> proportion, and does not increase with stress, the worst creep rate relaxes the stress to a fixed
+> fraction of its start value, {{x_star_2}} for the base exponents (same conditions as 1).
 >
 > **3.** The damage can be bounded before a creep coefficient is chosen (conditions of Corollary 3).
 >
-> **4.** With primary creep the same order was found in the cases computed. In the scatter band the
-> greatest damage exceeded that of the highest creep rate by at most {{excess_z1}} % for the base curve
-> and {{excess_modified}} % for the stress-modified exponents of cast BQ with shelves.
+> **4.** With primary creep the same order was found in the dwell of Fig. 4. In the dwells of Table 4 (200 to
+> 400 MPa, 500 to 10 000 h, $Z$ from 1 to 10) the greatest damage in the scatter band exceeded that of
+> the highest creep rate by at most {{excess_z1}} % for the base curve and {{excess_modified}} % for the
+> stress-modified exponents of cast BQ with shelves.
 >
 > **5.** No published test measures this. A test on casts of different creep strength would.
 
@@ -427,14 +444,14 @@ agreement.](artwork/fig-5.png){width=11cm}
 | Claim | Conditions that have to stay | Where proved | What goes wrong without them |
 |:------------------|:----------------------|:----------|:----------------------|
 | The damage is a reference damage times a master curve | A1 to A4 | S1 | With primary creep or shelves the computed points leave the curve |
-| The damage is bounded before a creep coefficient is chosen | A1, A2, A4, constant shelves or none, $0 < n_1 < 1$, $m_1 \geq 0$ | S2, S3 | With primary creep it is an observation in {{cases}} cases. With a held mean stress there is no such bound (S6) |
-| The highest creep rate is conservative | The ductility depends on stress only, or stays on one shelf for every law of the band | S4 | False in general for a rate-dependent ductility and for time fraction |
-| The lowest creep rate is conservative | The damage rate depends on stress only and does not decrease with it | S5(iii) | False in general for every other case |
+| The damage is bounded before a creep coefficient is chosen | A1, A2, A4, constant shelves or none, $0 < n_1 < 1$, $m_1 \geq 0$ | S2, S3 | With primary creep it is an observation in the cases computed. With a held tensile mean stress and no shelves there is no such bound (S6) |
+| The highest creep rate is conservative | The ductility depends on stress only, or stays on the same shelf for every law of the band | S4 | False in general for a rate-dependent ductility and for time fraction |
+| The lowest creep rate is conservative | The damage rate depends on stress only and does not decrease with it, or $n_1 \geq 1$ and $n(1 - n_1) + m_1 \geq 0$ | S5(iii) | False in general for $0 < n_1 < 1$ and for a ductility that depends on stress only |
 | Neither end is conservative | "In general" or "not in every case", with $0 < n_1 < 1$ and $m_1 \geq 0$ | S5(i) | "Never" is false. In many dwells one of the ends is the worst |
-| The rule with $x^*\sigma_0$ | A1 to A4, $0 < n_1 < 1$, $m_1 \geq 0$ | S2, S5(i) | Not valid with a primary load. With primary creep it is not proved |
-| {{x_star}} and {{kappa}} | $n = 8.2$, $n_1 = 0.28$, $m_1 = 0$ | computed from S2 | They are values of one example and not of the steel |
-| A larger $Z$ is conservative | $n_1 \leq 1 + m_1/n$, Norton creep | S7 | Can fail with a primary load, strain hardening and a rate-dependent ductility together (S9) |
-| The damage increases at most in proportion to $Z$ | No strain hardening and no primary load | S8 | With primary creep it was exceeded in computed cases |
+| The rule with $x^*\sigma_0$ | A1 to A4, $0 < n_1 < 1$, $m_1 \geq 0$ | S2, S5(i) | Not valid with a primary load, with shelves or with primary creep. In Fig. 4 the maxima move away from $x^*\sigma_0$ |
+| $x^* = {{x_star}}$ and $\kappa = {{kappa}}$ | $n = 8.2$, $n_1 = 0.28$, $m_1 = 0$ | computed from S2 | They are values of one example and not of the steel |
+| A larger $Z$ is conservative | $n_1 \leq 1 + m_1/n$, Norton creep, constant $Z$, no primary load, no held mean stress | S7 | Can fail for some hardening laws with a rate-dependent ductility (S17), also with a primary load (S9). Not proved with a held mean stress |
+| The damage increases at most in proportion to $Z$ | No strain hardening, no primary load, no held mean stress | S8 | With primary creep it was exceeded in {{z_above}} of {{z_cases}} computed cases |
 | Tests on one cast cannot tell the models apart | Norton creep | S5(iv) | With primary creep the strain rate is not a function of stress alone |
 | The model predicts relaxation tests | "End stress", with primary creep, {{tests_within}} of {{tests}} tests within {{miss}} MPa | compared | It says nothing on damage. No test measured that |
 | New | "Not found in the sources consulted", after your own search | your reading | R5 was not available |

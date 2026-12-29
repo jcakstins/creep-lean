@@ -92,12 +92,18 @@ def numbers(results: dict) -> dict[str, str]:
     misses = sorted(abs(row["model_end_stress"] - row["measured_end_stress"]) for row in tests)
     high = [row["secondary_creep_only_end_stress"] - row["measured_end_stress"] for row in tests]
     ratios = [row["measured_end_stress"] / row["start_stress"] for row in tests]
+    modified_worst = named["cast BQ, stress-modified"]["worst_relaxation_ratio"]
+    assert max(ratios) < modified_worst, "the text says that all tests are below it"
+    steepest = next(
+        row for row in variants if (row["constant"], row["value"]) == ("stress exponent", 4)
+    )
+    growth = results["follow_up_scan"]["proportional_growth"]["primary_creep_restarted"]
     return {
         "x_star": f"{curve['worst_relaxation_ratio']:.3f}",
         "x_star_2": sig(curve["worst_relaxation_ratio"], 2),
         "x_star_half": worst_at(0.5),
         "x_star_diffusion": worst_at(0.88),
-        "x_star_modified": sig(named["cast BQ, stress-modified"]["worst_relaxation_ratio"], 2),
+        "x_star_modified": sig(modified_worst, 2),
         "kappa": f"{curve['peak']:.3f}",
         "plateau_low": f"{curve['plateau'][0]:.2f}",
         "plateau_high": f"{curve['plateau'][1]:.2f}",
@@ -115,6 +121,7 @@ def numbers(results: dict) -> dict[str, str]:
         "excess_modified": percent_more(
             named["cast BQ, stress-modified, shelved"]["largest_worst_over_fastest"]
         ),
+        "ratio_m4": f"{steepest['largest_worst_over_fastest']:.2f}",
         "slower_wins": str(sum(row["worst_over_fastest"] > 1 + 1e-9 for row in base)),
         "base_cases": str(len(base)),
         "tests": str(len(tests)),
@@ -126,6 +133,10 @@ def numbers(results: dict) -> dict[str, str]:
         "z_high": f"{max(row['follow_up'] for row in with_follow_up):g}",
         "high_low": f"{min(high):.0f}",
         "high_high": f"{max(high):.0f}",
+        "tests_below": str(sum(ratio < curve["worst_relaxation_ratio"] for ratio in ratios)),
+        "z_above": str(growth["above_proportional"]),
+        "z_cases": str(growth["cases"]),
+        "z_range": percent_more(growth["largest_growth_over_proportional_in_the_range"]),
         "ratio_low": f"{min(ratios):.2f}",
         "ratio_high": f"{max(ratios):.2f}",
     }
@@ -251,6 +262,7 @@ def creep_law_choice(results: dict):
     }
     factors = np.logspace(-2, 2, 81)
     band = results["creep_scatter"]["creep_rate_factors"]
+    worst = results["master_curve"]["worst_relaxation_ratio"]
     fig, panels = figures._figure(0.52, 1, 2, sharey=True)
     rows = []
     for ax, (title, law) in zip(panels, laws.items(), strict=True):
@@ -266,6 +278,9 @@ def creep_law_choice(results: dict):
             assert place, f"the text says where the maximum is: {title}, {name}"
             inside = band[0] < factors[top] < band[-1]
             assert inside == (title.startswith("(b)") and name.startswith("stress")), "so the text"
+            if ductility == base.without_shelves():
+                at_rule = abs(dwells[top].end_stress / CHOICE["start_stress"] - worst) < 0.01
+                assert at_rule == title.startswith("(a)"), "with primary creep the rule fails"
             relative = damage / damage[top]
             line = dict(color=colour, linestyle=style, linewidth=figures.LINE)
             ax.plot(factors, relative, label=name, **line)

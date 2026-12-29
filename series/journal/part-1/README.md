@@ -29,7 +29,9 @@ Work in a copy of `outline.docx` named `manuscript.docx`. A new build replaces `
 - The numbers come from its `results.json`. The build stops if one of them does not stand in the
   printed text of the technical paper as well.
 - The formal statements are shorter than those of the technical paper, because the assumptions A1 to
-  A4 are stated once. Their comparison with the Lean statements by a fresh reviewer is not finished.
+  A4 are stated once. A reviewer that started from nothing, an AI model, compared them with the
+  Lean statements and tried to break them with numbers. The statements held. Conditions that were
+  missing in the notes and in the checklist were added.
 - The table at the end of the outline says which conditions each claim needs. Check every sentence of
   the finished text against it.
 - Figure 4 is new. It repeats the choice of creep law with primary creep, which the proofs leave out.
