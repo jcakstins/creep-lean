@@ -1,17 +1,19 @@
-"""Build the working outline of the journal version: its figures, its tables and the Word file.
+"""Build the draft of the journal version: its figures, its tables and its two Word files.
 
     cd series/papers/part-1-elastic-follow-up/numerics
     PYTHONPATH=../paper uv run --locked --group paper --with python-docx==1.2.0 \\
         python ../../../journal/part-1/build.py
 
-It needs pandoc 3.1.3 or later. The words are in outline.md. Everything else comes from the
-technical paper in papers/part-1-elastic-follow-up: the equations from its sections, the numbers
-and the tables from its results.json, and three of the five figures from its own drawing code. The
-build stops if a number of the outline does not stand in the printed text of that paper as well.
-Figures 4 and 5 are new. The curves of Figure 4 are computed here with the numerical package of the
-paper, and Figure 5 plots results that the paper gives in a table.
+It needs pandoc 3.1.3 or later. The words are in draft.md and checklist.md. Everything else comes
+from the technical paper in papers/part-1-elastic-follow-up: the equations from its sections, the
+numbers and the tables from its results.json, and three of the five figures from its own drawing
+code. The build stops if a number does not stand in the printed text of that paper as well, except
+for the few that NEW names. Figures 4 and 5 are new. The curves of Figure 4 are computed here with
+the numerical package of the paper, and Figure 5 plots results that the paper gives in a table.
 
-The Word file is a file to start from. Write in a copy of it: a new build replaces it.
+A remark to the author stands in draft.md as {>>remark<<}. It becomes a comment in the margin.
+
+The Word file is a file to start from. Edit a copy of it: a new build replaces it.
 """
 
 from __future__ import annotations
@@ -23,12 +25,11 @@ import re
 import subprocess
 import tempfile
 from dataclasses import replace
+from itertools import count
 from pathlib import Path
 
 import docx
 import numpy as np
-from docx.enum.style import WD_STYLE_TYPE
-from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 from paperkit import KIT, Context, hours, load, percent_less, percent_more, sig
@@ -47,6 +48,8 @@ ARTWORK = HERE / "artwork"
 
 FULL_LAW = "full law, primary creep restarted"
 CHOICE = dict(start_stress=300.0, hours=1500.0, follow_up=3.0)  # the dwell of Figure 4
+# Numbers that the technical paper does not have. It counts 27 of the 729 cases twice.
+NEW = ("cases_once", "band_excess", "flat")
 MATERIAL = ("Creep law at 550 °C", "Moduli", "Creep ductility, mean", "Creep-rate factor")
 # What a table says in place of a reference to an equation that this document does not have.
 ELSEWHERE = {"@eq:rccmr": "the RCC-MR law (Supplementary Material, Appendix B)"}
@@ -63,7 +66,7 @@ PLAIN = {
 
 
 def numbers(results: dict) -> dict[str, str]:
-    """Every number that the outline prints, by the name it has there."""
+    """Every number that the draft and the checklist print, by the name it has there."""
     curve = results["master_curve"]
     bound_cases = curve["bound"]["summary"]
     variants = results["ductility_ranges"]["variants"]
@@ -103,6 +106,8 @@ def numbers(results: dict) -> dict[str, str]:
     steepest = next(
         row for row in variants if (row["constant"], row["value"]) == ("stress exponent", 4)
     )
+    ratio = "largest_worst_over_fastest"
+    rate_exponents = [row[ratio] for row in variants if row["constant"] == "rate exponent"]
     growth = results["follow_up_scan"]["proportional_growth"]["primary_creep_restarted"]
     return {
         "x_star": f"{curve['worst_relaxation_ratio']:.3f}",
@@ -120,10 +125,11 @@ def numbers(results: dict) -> dict[str, str]:
         "below_high": percent_less(min(below)),
         "over_low": sig(min(over), 2),
         "over_high": sig(max(over), 2),
-        "cases": str(cases),
         "cases_once": str(cases - repeated["cases"]),
-        "twice": str(repeated["cases"]),
         "norton_cases": str(bound_cases["Norton creep"]["cases"]),
+        "closest_base": sig(
+            max(row["largest_damage_over_bound"] for row in bound_cases.values()), 2
+        ),
         "closest": sig(max(row["largest_damage_over_bound"] for row in variants), 2),
         "excess_z1": percent_more(tables.largest_ratio(base, follow_up=1.0)),
         "excess_z3": percent_more(tables.largest_ratio(base, follow_up=3.0)),
@@ -131,9 +137,14 @@ def numbers(results: dict) -> dict[str, str]:
             named["cast BQ, stress-modified, shelved"]["largest_worst_over_fastest"]
         ),
         "ratio_m4": f"{steepest['largest_worst_over_fastest']:.2f}",
+        "ratio_base": f"{repeated['largest_worst_over_fastest']:.2f}",
+        "ratio_n085": f"{max(rate_exponents):.2f}",
+        "ratio_shelved": f"{named['cast BQ, stress-modified, shelved'][ratio]:.2f}",
+        "ratio_bare": sig(named["cast BQ, stress-modified"][ratio], 2),
         "slower_wins": str(sum(row["worst_over_fastest"] > 1 + 1e-9 for row in base)),
         "base_cases": str(len(base)),
         "tests": str(len(tests)),
+        "tests_fixed": str(len(tests) - len(with_follow_up)),
         "tests_within": str(len(tests) - 1),
         "follow_up_tests": str(len(with_follow_up)),
         "miss": str(math.ceil(misses[-2])),
@@ -165,14 +176,12 @@ def more_follow_up_can_give_less_damage() -> bool:
 
 
 def not_in_the_paper(values: dict[str, str]) -> list[str]:
-    """The numbers that the printed text of the technical paper does not have. Its count of cases
-    is corrected here for dwells that it counts twice."""
+    """The numbers that the printed text of the technical paper does not have, without NEW."""
     printed = (PAPER / "printed.md").read_text(encoding="utf-8")
     return [
         f"{name} = {value}"
         for name, value in values.items()
-        if name not in ("cases_once", "twice")
-        and not re.search(rf"(?<![\d.]){re.escape(value)}(?![\d]|\.\d)", printed)
+        if name not in NEW and not re.search(rf"(?<![\d.]){re.escape(value)}(?![\d]|\.\d)", printed)
     ]
 
 
@@ -260,9 +269,8 @@ def ductility_table(results: dict) -> str:
 # ---------------------------------------------------------------------------------- figures
 
 
-def creep_law_choice(results: dict):
-    """Damage of one dwell against the creep rate for four ductility models, for Norton creep and
-    for the creep law with primary creep, with the curves as rows for a data file."""
+def ductility_models() -> dict[str, Ductility]:
+    """The four ductility models of Figure 4."""
     base = type_316h.ductility()
     shelves = type_316h.cast_bq_rate_ductility()
     modified = replace(
@@ -270,41 +278,77 @@ def creep_law_choice(results: dict):
         lower_shelf=shelves.lower_shelf,
         upper_shelf=shelves.upper_shelf,
     )
-    models = {
-        "constant ductility": (Ductility.constant(base.lower_shelf), figures.MUTED, "--"),
-        "increases with strain rate, $n_1$ = 0.28": (base.without_shelves(), figures.ACCENT, "-"),
-        "stress-modified, cast BQ, with shelves": (modified, figures.RAMP[0], "-."),
-        r"time fraction, rupture time $\propto 1/\sigma$": (
-            Ductility(1.0, 1.0, 1.0),
-            figures.INK,
-            ":",
-        ),
+    return {
+        "constant ductility": Ductility.constant(base.lower_shelf),
+        "increases with strain rate, $n_1$ = 0.28": base.without_shelves(),
+        "stress-modified, cast BQ, with shelves": modified,
+        r"time fraction, rupture time $\propto 1/\sigma$": Ductility(1.0, 1.0, 1.0),
     }
+
+
+def dwells_of_choice(creep, ductility: Ductility, factors: np.ndarray) -> list:
+    """The dwell of Figure 4 for each creep-rate factor."""
+    material = replace(type_316h.material(550), creep=creep, ductility=ductility)
+    return [simulate_dwell(material.with_creep_scaled(f), **CHOICE) for f in factors]
+
+
+def choice_in_the_band(results: dict) -> dict[str, str]:
+    """What Section 4.3 says on the dwell of Figure 4 with primary creep: by how much the greatest
+    damage in the scatter band exceeds that for its highest creep rate, and how flat a curve is."""
+    ends = results["creep_scatter"]["creep_rate_factors"]
+    band = np.geomspace(ends[0], ends[-1], 81)
+    creep = type_316h.creep_law(550)
+    constant, rising, modified, time_fraction = (
+        np.array([dwell.total_damage for dwell in dwells_of_choice(creep, ductility, band)])
+        for ductility in ductility_models().values()
+    )
+    assert constant.argmax() == len(band) - 1 and time_fraction.argmax() == 0
+    assert 0 < modified.argmax() < len(band) - 1
+    assert rising.max() / rising[-1] < 1.001, "almost independent of the creep rate"
+    above = dwells_of_choice(
+        creep, type_316h.ductility().without_shelves(), np.geomspace(1, 100, 81)
+    )
+    damage = [dwell.total_damage for dwell in above]
+    return {
+        "band_excess": percent_more(modified.max() / modified[-1]),
+        "flat": str(math.ceil(100 * (1 - min(damage) / max(damage)))),
+    }
+
+
+def creep_law_choice(results: dict):
+    """Damage of one dwell against the creep rate for four ductility models, for Norton creep and
+    for the creep law with primary creep, with the curves as rows for a data file."""
+    looks = ((figures.MUTED, "--"), (figures.ACCENT, "-"), (figures.RAMP[0], "-."))
+    looks += ((figures.INK, ":"),)
     laws = {
         "(a) Norton creep": type_316h.secondary_creep_law(550),
         "(b) With primary creep": type_316h.creep_law(550),
     }
     factors = np.logspace(-2, 2, 81)
     band = results["creep_scatter"]["creep_rate_factors"]
-    worst = results["master_curve"]["worst_relaxation_ratio"]
+    exponents = {row["constant"]: row for row in results["ductility_ranges"]["variants"]}
+    rules = {
+        "increases": exponents["published curve"]["worst_relaxation_ratio"],
+        "stress-modified": exponents["cast BQ, stress-modified"]["worst_relaxation_ratio"],
+    }
     fig, panels = figures._figure(0.52, 1, 2, sharey=True)
     rows = []
     for ax, (title, law) in zip(panels, laws.items(), strict=True):
         ax.axvspan(band[0], band[-1], color=figures.BAND, linewidth=0)
-        for name, (ductility, colour, style) in models.items():
-            material = replace(type_316h.material(550), creep=law, ductility=ductility)
-            dwells = [simulate_dwell(material.with_creep_scaled(f), **CHOICE) for f in factors]
+        for (name, ductility), (colour, style) in zip(
+            ductility_models().items(), looks, strict=True
+        ):
+            dwells = dwells_of_choice(law, ductility, factors)
             damage = np.array([dwell.total_damage for dwell in dwells])
             top = int(damage.argmax())
             place = {"constant ductility": top == len(factors) - 1}.get(
                 name, top == 0 if name.startswith("time") else 0 < top < len(factors) - 1
             )
             assert place, f"the text says where the maximum is: {title}, {name}"
-            inside = band[0] < factors[top] < band[-1]
-            assert inside == (title.startswith("(b)") and name.startswith("stress")), "so the text"
-            if ductility == base.without_shelves():
-                at_rule = abs(dwells[top].end_stress / CHOICE["start_stress"] - worst) < 0.01
-                assert at_rule == title.startswith("(a)"), "with primary creep the rule fails"
+            if rule := rules.get(name.split()[0].rstrip(",")):
+                distance = dwells[top].end_stress / CHOICE["start_stress"] - rule
+                covered = title.startswith("(a)") and name.startswith("increases")
+                assert abs(distance) < 0.01 if covered else distance < -0.05, "so the text"
             relative = damage / damage[top]
             line = dict(color=colour, linestyle=style, linewidth=figures.LINE)
             ax.plot(factors, relative, label=name, **line)
@@ -389,15 +433,16 @@ def draw(results: dict) -> None:
 # ------------------------------------------------------------------------------- the Word file
 
 
-def fill(text: str, paper: Context) -> str:
-    """The outline with its numbers, equations and tables in place of their names."""
+def fill(texts: list[str], paper: Context) -> list[str]:
+    """The texts with their numbers, equations and tables in place of the names of these."""
     blocks = [*model.section(paper), *claims.section(paper)]
     formulas = {block.label: block.source for block in blocks if isinstance(block, Equation)}
-    order = re.findall(r"^\{\{(eq:[\w-]+)\}\}$", text, re.M)
+    together = "\n".join(texts)
+    order = re.findall(r"^\{\{(eq:[\w-]+)\}\}$", together, re.M)
     taken = [label for label in order if label not in PLAIN]
     tex = dict(zip(taken, to_tex([formulas[label] for label in taken]).values(), strict=True))
     tex |= PLAIN
-    values = numbers(paper.results)
+    values = numbers(paper.results) | choice_in_the_band(paper.results)
     if missing := not_in_the_paper(values):
         raise SystemExit("not in the technical paper: " + "; ".join(missing))
     for place, label in enumerate(order, 1):
@@ -407,25 +452,28 @@ def fill(text: str, paper: Context) -> str:
     bound = tables.bound(paper.results)
     values["table:bound"] = pipe_table(list(bound.columns), list(bound.rows), (16,) * 6)
     values["table:ductility"] = ductility_table(paper.results)
-    notes = re.findall(r"^> \*\*¶ (?!0|8)[^(]*\((\d+) words", text, re.M)
-    values["words"] = hours(sum(map(int, notes)))
-    used = set(re.findall(r"\{\{([\w:-]+)\}\}", text))
+    used = set(re.findall(r"\{\{([\w:-]+)\}\}", together))
     if used != set(values):
         raise SystemExit(f"unknown: {used - set(values)}; not used: {set(values) - used}")
-    filled = re.sub(r"\{\{([\w:-]+)\}\}", lambda name: values[name[1]], text)
+    filled = [re.sub(r"\{\{([\w:-]+)\}\}", lambda name: values[name[1]], text) for text in texts]
     # Some programs show a star alone in an exponent as an error. As text they all show it.
-    filled = re.sub(r"x\^(\{\\ast\}|\{\*\}|\\ast|\*)", r"x^{\\text{*}}", filled)
-    # After every note on a paragraph comes the place where the paragraph goes.
-    return re.sub(
-        r"^(> \*\*¶ ([\d.]+\d).*(?:\n>.*)*)",
-        r'\1\n\n::: {custom-style="To write"}\n[Paragraph \2, to be written]\n:::',
-        filled,
-        flags=re.M,
-    )
+    return [re.sub(r"x\^(\{\\ast\}|\{\*\}|\\ast|\*)", r"x^{\\text{*}}", text) for text in filled]
+
+
+def with_comments(text: str) -> str:
+    """The text with each {>>remark<<} as a comment that Word shows in the margin."""
+    places = count()
+
+    def comment(found: re.Match) -> str:
+        mark = f'id="{next(places)}"'
+        when = 'author="Claude" date="2026-12-29T00:00:00Z"'
+        return f"[{found[1]}]{{.comment-start {mark} {when}}}[]{{.comment-end {mark}}}"
+
+    return re.sub(r"\{>>(.+?)<<\}", comment, text, flags=re.S)
 
 
 def look(path: Path) -> None:
-    """Write the document whose styles pandoc takes: a plain manuscript with shaded notes."""
+    """Write the document whose styles pandoc takes: a plain manuscript."""
     path.write_bytes(
         subprocess.run(
             ["pandoc", "--print-default-data-file=reference.docx"], capture_output=True, check=True
@@ -439,15 +487,13 @@ def look(path: Path) -> None:
     )
     section.header_distance = section.footer_distance = Cm(1.25)
     section.gutter = Cm(0)
-    write = document.styles.add_style("To write", WD_STYLE_TYPE.PARAGRAPH)
     styles = {style.style_id: style for style in document.styles}
-    write.base_style = styles["BodyText"]
-    sizes = {"Normal": 12, "BodyText": 12, "FirstParagraph": 12, "Compact": 10, "BlockText": 9.5}
+    sizes = {"Normal": 12, "BodyText": 12, "FirstParagraph": 12, "Compact": 10}
     sizes |= {"Title": 18, "Subtitle": 11, "Heading1": 14, "Heading2": 12, "ImageCaption": 10}
-    sizes |= {"Bibliography": 11, write.style_id: 12}
+    sizes |= {"Bibliography": 11}
     for name, size in sizes.items():
         font = styles[name].font
-        font.name = "Arial" if name == "BlockText" else "Times New Roman"
+        font.name = "Times New Roman"
         fonts = styles[name].element.rPr.rFonts
         for theme in ("asciiTheme", "hAnsiTheme", "eastAsiaTheme", "cstheme"):
             fonts.attrib.pop(qn(f"w:{theme}"), None)
@@ -458,17 +504,6 @@ def look(path: Path) -> None:
         spacing = styles[name].paragraph_format
         spacing.space_before, spacing.space_after = Pt(18), Pt(6)
         spacing.keep_with_next = True
-    write.font.color.rgb = RGBColor(0xA0, 0x30, 0x20)
-    write.paragraph_format.space_after = Pt(14)
-    note = styles["BlockText"]
-    note.paragraph_format.left_indent = note.paragraph_format.right_indent = Cm(0.2)
-    note.paragraph_format.space_before = note.paragraph_format.space_after = Pt(9)
-    properties = note.element.get_or_add_pPr()
-    properties.insert_element_before(OxmlElement("w:contextualSpacing"), "w:jc", "w:rPr")
-    shade = OxmlElement("w:shd")
-    for key, value in (("val", "clear"), ("color", "auto"), ("fill", "E6ECF5")):
-        shade.set(qn(f"w:{key}"), value)
-    properties.insert_element_before(shade, "w:tabs", "w:spacing", "w:ind")
     document.save(path)
 
 
@@ -477,26 +512,28 @@ def main() -> None:
     paper = Context(paper_sources, Numbered(paper_sources.statements))
     assert paper.results == json.loads((PAPER / "paper" / "results.json").read_text())
     draw(paper.results)
-    text = fill((HERE / "outline.md").read_text(encoding="utf-8"), paper)
+    names = ("draft", "checklist")
+    texts = fill([(HERE / f"{name}.md").read_text(encoding="utf-8") for name in names], paper)
     with tempfile.TemporaryDirectory() as folder:
         styles = Path(folder) / "styles.docx"
         look(styles)
-        subprocess.run(
-            [
-                "pandoc",
-                "--from=markdown",
-                "--citeproc",
-                f"--bibliography={PAPER / 'paper' / 'refs.bib'}",
-                f"--reference-doc={styles}",
-                "--columns=1",
-                f"--output={HERE / 'outline.docx'}",
-            ],
-            input=text,
-            text=True,
-            cwd=HERE,
-            check=True,
-        )
-    print(f"wrote {HERE / 'outline.docx'} and five figures in {ARTWORK}")
+        for name, text in zip(names, texts, strict=True):
+            subprocess.run(
+                [
+                    "pandoc",
+                    "--from=markdown",
+                    "--citeproc",
+                    f"--bibliography={PAPER / 'paper' / 'refs.bib'}",
+                    f"--reference-doc={styles}",
+                    "--columns=1",
+                    f"--output={HERE / name}.docx",
+                ],
+                input=with_comments(text),
+                text=True,
+                cwd=HERE,
+                check=True,
+            )
+    print(f"wrote draft.docx, checklist.docx and five figures in {HERE}")
 
 
 if __name__ == "__main__":
