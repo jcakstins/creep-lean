@@ -437,6 +437,8 @@ def look(path: Path) -> None:
     section.left_margin = section.right_margin = section.top_margin = section.bottom_margin = Cm(
         2.5
     )
+    section.header_distance = section.footer_distance = Cm(1.25)
+    section.gutter = Cm(0)
     write = document.styles.add_style("To write", WD_STYLE_TYPE.PARAGRAPH)
     styles = {style.style_id: style for style in document.styles}
     write.base_style = styles["BodyText"]
