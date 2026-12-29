@@ -134,7 +134,8 @@ established, and no novelty is claimed for it.
 
 ![**Fig. 1.** Elastic follow-up model and stress relaxation in a dwell. (a) A creeping region
 restrained by an elastic structure. (b) Stress relaxation for three follow-up factors $Z$ and Norton
-creep with exponent 5, in dimensionless time.](artwork/fig-1.png){width=15cm}
+creep with exponent 5, in dimensionless time. Solid: $Z = 1$. Dashed: $Z = 3$. Dash-dotted:
+$Z = 10$.](artwork/fig-1.png){width=15cm}
 
 ## 2.2 Creep damage
 
@@ -263,7 +264,7 @@ primary creep and a ductility with shelves are not covered by the theorem. All o
 curve in Fig. 2. The proof is that of Theorem S1.
 
 ![**Fig. 2.** Master curve of dwell damage for $n = 8.2$, $n_1 = 0.28$ and $m_1 = 0$. Open circles:
-computed dwells for Norton creep, covered by Theorem 1. Grey points: computed dwells for the full
+computed dwells for Norton creep, covered by Theorem 1. Crosses: computed dwells for the full
 creep law with primary creep and a ductility with shelves, not covered. Dashed line: curve for a
 ductility that does not depend on strain rate.](artwork/fig-2.png){width=15cm}
 
@@ -358,7 +359,7 @@ damage is then caused by a creep rate that is low enough to leave the stress alm
 
 ![**Fig. 3.** Relaxation ratio at maximum damage $x^*$ (left) and maximum $\kappa$ of the master curve
 (right) against the rate exponent $n_1$ of the ductility, for three creep exponents with $m_1 = 0$ and,
-dashed, for $n = 8.2$ with $m_1 = 1$. Case (a) of Corollary 4 is the left edge and case (b) the right
+dotted, for $n = 8.2$ with $m_1 = 1$. Case (a) of Corollary 4 is the left edge and case (b) the right
 edge.](artwork/fig-3.png){width=15cm}
 
 Under Norton creep, tests on one cast cannot determine which case applies. The strain rate is then a
@@ -487,8 +488,9 @@ depends strongly on stress.
 
 ![**Fig. 4.** Damage of one dwell against creep rate for four ductility models, each divided by its largest
 value, for a start stress of 300 MPa, $Z = 3$ and 1500 h. (a) Norton creep. Corollary 4 gives the
-maxima of the three models without shelves. (b) Creep law with primary creep, computed. Dots: maxima.
-Shaded: creep-rate band of two standard deviations. The curve for $n_1 = 0.28$ is the base curve
+maxima of the three models without shelves. (b) Creep law with primary creep, computed. Markers: maxima.
+Shaded,
+between thin lines: creep-rate band of two standard deviations. The curve for $n_1 = 0.28$ is the base curve
 without its shelves.](artwork/fig-4.png){width=16cm}
 
 ## 4.4 Sensitivity to the ductility constants
@@ -534,8 +536,8 @@ material.
 
 ![**Fig. 5.** Stress at the end of the dwell divided by the start stress in published relaxation tests on
 Type 316H steel [@wang2016; @wang2018]: computed against measured. Filled: creep law with primary creep.
-Open: secondary creep only. No parameter is fitted. Line: exact
-agreement.](artwork/fig-5.png){width=11cm}
+Open: secondary creep only. No parameter is fitted. Dashed
+line: exact agreement.](artwork/fig-5.png){width=11cm}
 
 With primary creep, the computed stress at the end of the dwell is within {{miss}} MPa of the
 measured one in {{tests_within}} of the {{tests}} tests. The exception is the test with the lowest

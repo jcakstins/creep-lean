@@ -3,7 +3,7 @@ target-version = "py313"
 # The template is not Python until its __N__ is filled in.
 extend-exclude = ["template/numerics"]
 # Where first-party modules live, so that imports sort the same way wherever ruff is run from.
-src = ["tools", "template/paper", "papers/*/paper", "papers/*/numerics/src"]
+src = ["tools", "template/paper", "papers/*/paper", "papers/*/numerics/src", "journal/*"]
 
 [lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]

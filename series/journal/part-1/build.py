@@ -1,8 +1,8 @@
-"""Build the draft of the journal version: its figures, its tables and its two Word files.
+"""Build the draft of the journal version: its figures and tables, its Word files and its PDF.
 
     cd series/papers/part-1-elastic-follow-up/numerics
     PYTHONPATH=../paper uv run --locked --group paper --with python-docx==1.2.0 \\
-        python ../../../journal/part-1/build.py
+        --with typst==0.15.2 python ../../../journal/part-1/build.py
 
 It needs pandoc 3.1.3 or later. The words are in draft.md and checklist.md. Everything else comes
 from the technical paper in papers/part-1-elastic-follow-up: the equations from its sections, the
@@ -11,7 +11,8 @@ code. The build stops if a number does not stand in the printed text of that pap
 for the few that NEW names. Figures 4 and 5 are new. The curves of Figure 4 are computed here with
 the numerical package of the paper, and Figure 5 plots results that the paper gives in a table.
 
-A remark to the author stands in draft.md as {>>remark<<}. It becomes a comment in the margin.
+A remark to the author stands in draft.md as {>>remark<<}. It becomes a comment in the margin of
+the Word file, and draft.pdf leaves it out.
 
 The Word file is a file to start from. Edit a copy of it: a new build replaces it.
 """
@@ -30,13 +31,14 @@ from pathlib import Path
 
 import docx
 import numpy as np
+import typst
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
-from paperkit import KIT, Context, hours, load, percent_less, percent_more, sig
+from paperkit import Context, hours, load, percent_less, percent_more, sig
 from tabard.blocks import Equation
 
 import figures
-import schematic
+import looks
 import tables
 from numbered import Numbered
 from part1 import Ductility, simulate_dwell, type_316h
@@ -338,8 +340,6 @@ def choice_in_the_band(results: dict) -> dict[str, str]:
 def creep_law_choice(results: dict):
     """Damage of one dwell against the creep rate for four ductility models, for Norton creep and
     for the creep law with primary creep, with the curves as rows for a data file."""
-    looks = ((figures.MUTED, "--"), (figures.ACCENT, "-"), (figures.RAMP[0], "-."))
-    looks += ((figures.INK, ":"),)
     laws = {
         "(a) Norton creep": type_316h.secondary_creep_law(550),
         "(b) With primary creep": type_316h.creep_law(550),
@@ -354,10 +354,8 @@ def creep_law_choice(results: dict):
     fig, panels = figures._figure(0.52, 1, 2, sharey=True)
     rows = []
     for ax, (title, law) in zip(panels, laws.items(), strict=True):
-        ax.axvspan(band[0], band[-1], color=figures.BAND, linewidth=0)
-        for (name, ductility), (colour, style) in zip(
-            ductility_models().items(), looks, strict=True
-        ):
+        ax.axvspan(band[0], band[-1], **looks.BAND)
+        for (name, ductility), look in zip(ductility_models().items(), looks.MODELS, strict=True):
             dwells = dwells_of_choice(law, ductility, factors)
             damage = np.array([dwell.total_damage for dwell in dwells])
             top = int(damage.argmax())
@@ -370,9 +368,18 @@ def creep_law_choice(results: dict):
                 covered = title.startswith("(a)") and name.startswith("increases")
                 assert abs(distance) < 0.01 if covered else distance < -0.05, "so the text"
             relative = damage / damage[top]
-            line = dict(color=colour, linestyle=style, linewidth=figures.LINE)
-            ax.plot(factors, relative, label=name, **line)
-            ax.plot(factors[top], 1.0, "o", color=colour, markersize=5, clip_on=False, zorder=5)
+            ax.plot(
+                factors,
+                relative,
+                label=name,
+                linewidth=figures.LINE,
+                markevery=[top],
+                markersize=6,
+                markeredgecolor="white",
+                markeredgewidth=0.6,
+                clip_on=False,
+                **look,
+            )
             rows += [
                 (title, name, f"{f:.6g}", f"{d:.6g}", f"{dwell.end_stress:.6g}")
                 for f, d, dwell in zip(factors, relative, dwells, strict=True)
@@ -385,8 +392,7 @@ def creep_law_choice(results: dict):
         ax.set_xlabel("Creep rate ÷ mean creep rate")
     panels[0].set_ylabel("Damage ÷ largest damage")
     fig.get_layout_engine().set(wspace=0.08)
-    handles, labels = panels[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="outside upper center", ncols=2, frameon=False)
+    looks.legend(fig, panels[0].lines, columns=2)
     return fig, rows
 
 
@@ -400,7 +406,7 @@ def relaxation_tests(results: dict):
         (
             "secondary_creep_only_end_stress",
             "secondary creep only",
-            dict(markerfacecolor="white", markeredgecolor=figures.CONTEXT, markeredgewidth=1.0),
+            dict(markerfacecolor="white", markeredgecolor=figures.MUTED, markeredgewidth=1.0),
         ),
         (
             "model_end_stress",
@@ -433,13 +439,14 @@ def draw(results: dict) -> None:
     ARTWORK.mkdir(exist_ok=True)
     choice, rows = creep_law_choice(results)
     drawn = (
-        schematic.follow_up(KIT),
-        figures.master_curve(results),
-        figures.exponent_map(results),
+        looks.follow_up(),
+        looks.master_curve(results),
+        looks.exponent_map(results),
         choice,
         relaxation_tests(results),
     )
     for number, fig in enumerate(drawn, 1):
+        looks.check_without_colour(fig)
         fig.savefig(ARTWORK / f"fig-{number}.pdf", metadata={"CreationDate": None})
         fig.savefig(ARTWORK / f"fig-{number}.png", dpi=300)
     with (ARTWORK / "fig-4.csv").open("w", newline="", encoding="utf-8") as file:
@@ -453,7 +460,17 @@ def draw(results: dict) -> None:
 # ------------------------------------------------------------------------------- the Word file
 
 
-def fill(texts: list[str], paper: Context) -> list[str]:
+def beside_its_number(tex: str, place: int) -> str:
+    """A displayed equation for Word: a row of two cells."""
+    return f"|  |  |\n|:{'-' * 90}:|{'-' * 9}:|\n| $${tex}$$ | ({place}) |"
+
+
+def displayed(tex: str, place: int) -> str:
+    """A displayed equation for the PDF, where the page counts the equations itself."""
+    return f"$${tex}$$"
+
+
+def fill(texts: list[str], paper: Context, equation=beside_its_number) -> list[str]:
     """The texts with their numbers, equations and tables in place of the names of these."""
     blocks = [*model.section(paper), *claims.section(paper)]
     formulas = {block.label: block.source for block in blocks if isinstance(block, Equation)}
@@ -467,7 +484,7 @@ def fill(texts: list[str], paper: Context) -> list[str]:
         raise SystemExit("not in the technical paper: " + "; ".join(missing))
     for place, label in enumerate(order, 1):
         values[label.replace("eq:", "ref:")] = str(place)
-        values[label] = f"|  |  |\n|:{'-' * 90}:|{'-' * 9}:|\n| $${tex[label]}$$ | ({place}) |"
+        values[label] = equation(tex[label], place)
     values["table:material"] = material_table(paper.results)
     bound = tables.bound(paper.results)
     values["table:bound"] = pipe_table(list(bound.columns), list(bound.rows), (16,) * 6)
@@ -490,6 +507,37 @@ def with_comments(text: str) -> str:
         return f"[{found[1]}]{{.comment-start {mark} {when}}}[]{{.comment-end {mark}}}"
 
     return re.sub(r"\{>>(.+?)<<\}", comment, text, flags=re.S)
+
+
+def typeset(text: str) -> None:
+    """Write draft.pdf from the words of the Word file, without the remarks."""
+    text = re.sub(r"\{>>.+?<<\}", "", text, flags=re.S)
+    text = re.sub(r"(artwork/fig-\d)\.png", r"\1.pdf", text)
+    text = re.sub(  # pandoc would put the caption of a table below it
+        r"^: (\*\*Table \d\.\*\* .+?)\n\n",
+        "```{=typst}\n#table-caption[\n```\n\n\\1\n\n```{=typst}\n]\n```\n\n",
+        text,
+        flags=re.M | re.S,
+    )
+    source = subprocess.run(
+        [
+            "pandoc",
+            "--from=markdown",
+            "--to=typst-citations",
+            "--wrap=none",
+            f"--template={HERE / 'page.typ'}",
+            "--citeproc",
+            f"--bibliography={PAPER / 'paper' / 'refs.bib'}",
+        ],
+        input=text,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    with tempfile.NamedTemporaryFile("w", suffix=".typ", dir=HERE, encoding="utf-8") as page:
+        page.write(source)
+        page.flush()
+        typst.compile(page.name, output=HERE / "draft.pdf", ignore_system_fonts=True)
 
 
 def look(path: Path) -> None:
@@ -533,7 +581,8 @@ def main() -> None:
     assert paper.results == json.loads((PAPER / "paper" / "results.json").read_text())
     draw(paper.results)
     names = ("draft", "checklist")
-    texts = fill([(HERE / f"{name}.md").read_text(encoding="utf-8") for name in names], paper)
+    sources = [(HERE / f"{name}.md").read_text(encoding="utf-8") for name in names]
+    texts = fill(sources, paper)
     with tempfile.TemporaryDirectory() as folder:
         styles = Path(folder) / "styles.docx"
         look(styles)
@@ -553,7 +602,8 @@ def main() -> None:
                 cwd=HERE,
                 check=True,
             )
-    print(f"wrote draft.docx, checklist.docx and five figures in {HERE}")
+    typeset(fill(sources, paper, equation=displayed)[0])
+    print(f"wrote draft.docx, draft.pdf, checklist.docx and five figures in {HERE}")
 
 
 if __name__ == "__main__":

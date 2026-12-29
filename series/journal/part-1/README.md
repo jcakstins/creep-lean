@@ -9,10 +9,11 @@ Piping*. Second choice: *Materials at High Temperatures*.
 | File | What it is |
 |---|---|
 | `draft.docx` | The complete draft of the article, with equations, formal statements, figures, tables and references. Comments in the margin mark what only the author can settle |
+| `draft.pdf` | The same text for reading and printing, without the comments |
 | `checklist.docx` | The conditions that each claim needs. Check every edited sentence against it |
 | `supplement.pdf` | Supplementary material: the model, all 18 results with their conditions, the proofs and the numerical study |
 | `artwork/` | The five figures as PDF for the journal and as PNG, and the curves of Figure 4 as a data file |
-| `draft.md`, `checklist.md`, `build.py`, `supplement.py` | The sources of the files above |
+| `draft.md`, `checklist.md`, `build.py`, `looks.py`, `page.typ`, `supplement.py` | The sources of the files above |
 
 ## Who does what
 
@@ -41,6 +42,8 @@ Edit a copy of `draft.docx` named `manuscript.docx`. A new build replaces `draft
   A4 are stated once. A reviewer that started from nothing, an AI model, compared them with the
   Lean statements and tried to break them with numbers. The statements held. Conditions that were
   missing in the notes and in the checklist were added.
+- The five graphs can be read without colour. Lines differ in their dashes and markers in their shape
+  or filling, and the build stops if two series of a graph differ in colour only.
 - Figure 4 is new. It repeats the choice of creep law with primary creep, which the proofs leave out.
   The build stops if the greatest damage is not where the text says. It is a computation for one
   dwell and not a proof.
@@ -57,6 +60,6 @@ Edit a copy of `draft.docx` named `manuscript.docx`. A new build replaces `draft
 It needs [pandoc](https://pandoc.org) 3.1.3 or later. From `series/papers/part-1-elastic-follow-up/numerics`:
 
 ```
-PYTHONPATH=../paper uv run --locked --group paper --with python-docx==1.2.0 python ../../../journal/part-1/build.py
+PYTHONPATH=../paper uv run --locked --group paper --with python-docx==1.2.0 --with typst==0.15.2 python ../../../journal/part-1/build.py
 PYTHONPATH=../paper uv run --locked --group paper --with python-docx==1.2.0 python ../../../journal/part-1/supplement.py
 ```
