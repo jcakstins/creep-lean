@@ -25,7 +25,7 @@ import re
 import subprocess
 import tempfile
 from dataclasses import replace
-from itertools import count
+from itertools import combinations, count
 from pathlib import Path
 
 import docx
@@ -49,7 +49,7 @@ ARTWORK = HERE / "artwork"
 FULL_LAW = "full law, primary creep restarted"
 CHOICE = dict(start_stress=300.0, hours=1500.0, follow_up=3.0)  # the dwell of Figure 4
 # Numbers that the technical paper does not have. It counts 27 of the 729 cases twice.
-NEW = ("cases_once", "band_excess", "flat")
+NEW = ("cases_once", "band_excess", "band_lowest", "flat", "z_above", "z_cases")
 MATERIAL = ("Creep law at 550 °C", "Moduli", "Creep ductility, mean", "Creep-rate factor")
 # What a table says in place of a reference to an equation that this document does not have.
 ELSEWHERE = {"@eq:rccmr": "the RCC-MR law (Supplementary Material, Appendix B)"}
@@ -108,7 +108,8 @@ def numbers(results: dict) -> dict[str, str]:
     )
     ratio = "largest_worst_over_fastest"
     rate_exponents = [row[ratio] for row in variants if row["constant"] == "rate exponent"]
-    growth = results["follow_up_scan"]["proportional_growth"]["primary_creep_restarted"]
+    assert len(results["creep_scatter"]["creep_rate_factors"]) == 7, "the text says seven"
+    growth = growth_without_load(results["follow_up_scan"])
     return {
         "x_star": f"{curve['worst_relaxation_ratio']:.3f}",
         "x_star_2": sig(curve["worst_relaxation_ratio"], 2),
@@ -154,12 +155,28 @@ def numbers(results: dict) -> dict[str, str]:
         "high_low": f"{min(high):.0f}",
         "high_high": f"{max(high):.0f}",
         "tests_below": str(sum(ratio < curve["worst_relaxation_ratio"] for ratio in ratios)),
-        "z_above": str(growth["above_proportional"]),
-        "z_cases": str(growth["cases"]),
-        "z_range": percent_more(growth["largest_growth_over_proportional_in_the_range"]),
+        "z_above": str(sum(ratio > 1 + 1e-9 for ratio in growth)),
+        "z_cases": str(len(growth)),
+        "z_range": percent_more(max(growth)),
         "ratio_low": f"{min(ratios):.2f}",
         "ratio_high": f"{max(ratios):.2f}",
     }
+
+
+def growth_without_load(scan: dict) -> list[float]:
+    """The largest (growth in damage) / (growth in follow-up factor) between two finite factors, for
+    each dwell without a primary load in which primary creep is restarted. The technical paper
+    counts the dwells with a primary load too."""
+    factors = [factor for factor in scan["follow_ups"] if factor != "inf"]
+    pairs = list(combinations(range(len(factors)), 2))
+    return [
+        max(
+            row["damage"][later] / row["damage"][earlier] * factors[earlier] / factors[later]
+            for earlier, later in pairs
+        )
+        for row in scan["rows"]
+        if row["primary_stress"] == 0 and row["prior_creep_strain"] == 0
+    ]
 
 
 def more_follow_up_can_give_less_damage() -> bool:
@@ -200,7 +217,9 @@ def to_tex(formulas: list[str]) -> dict[str, str]:
     found = [piece.strip() for piece in re.findall(r"\$\$(.+?)\$\$", made, re.S)]
     assert len(found) == len(formulas), "pandoc read every formula"
     tidy = [
-        re.sub(r"(\\text\{[^}]*?)\s+\}", r"\1}", tex).replace(r"\overset{\cdot}", r"\dot")
+        re.sub(r"(\\text\{[^}]*?)\s+\}", r"\1}", tex)
+        .replace(r"\overset{\cdot}", r"\dot")
+        .replace(r"\underset{¯}", r"\overline")  # pandoc reads the bar of Typst as one below
         for tex in found
     ]
     return dict(zip(formulas, tidy, strict=True))
@@ -311,6 +330,7 @@ def choice_in_the_band(results: dict) -> dict[str, str]:
     damage = [dwell.total_damage for dwell in above]
     return {
         "band_excess": percent_more(modified.max() / modified[-1]),
+        "band_lowest": percent_less(rising[0] / rising.max()),
         "flat": str(math.ceil(100 * (1 - min(damage) / max(damage)))),
     }
 

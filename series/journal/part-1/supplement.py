@@ -49,7 +49,11 @@ def main() -> None:
         "numerical study and the comparison with published tests. The results are numbered",
         "S1 to S18. All other numbers, of equations, tables, figures and references, are those of",
         "this document and not of the article. *This paper* and *this manuscript* mean this",
-        "supplementary document.",
+        "supplementary document. Two counts differ from the article. The 729 cases in which the",
+        "damage bound was examined include 27 dwells of the base curve twice, so that 702 are",
+        "different. The 216 cases in which the growth of the damage with the follow-up factor was",
+        "examined include 144 with a primary load. The article gives the other 72, in 14 of which",
+        "the damage increased more than in proportion.",
     )
     assert len(list(paper.numbered)) == 18, "the opening says how many results there are"
     body = [opening, *model.section(paper), *claims.section(paper)]

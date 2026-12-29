@@ -29,9 +29,14 @@ Edit a copy of `draft.docx` named `manuscript.docx`. A new build replaces `draft
 - The equations and tables come from the technical paper, and nothing is typed again except two
   equations, which `build.py` names.
 - The computed numbers come from its `results.json`. The build stops if one of them does not stand in
-  the printed text of the technical paper as well. Three are new, and `build.py` names them. One is
-  the number of cases in which the bound was tested: 702 here and 729 there, because the technical
-  paper counts 27 dwells of the base curve twice.
+  the printed text of the technical paper as well. A few are new, and `build.py` names them. Two
+  counts differ on purpose. The bound was tested in 702 cases, and the technical paper says 729,
+  because it counts 27 dwells of the base curve twice. The damage grew more than in proportion to the
+  follow-up factor in 14 of 72 cases without a primary load, and the technical paper says 40 of 216,
+  because it includes dwells with one.
+- A second reviewer that started from nothing, an AI model, checked the text sentence by sentence
+  against the proofs, the stored results and new calculations. Ten points were wrong or incomplete.
+  Those that rest on data were computed again, and all ten were corrected.
 - The formal statements are shorter than those of the technical paper, because the assumptions A1 to
   A4 are stated once. A reviewer that started from nothing, an AI model, compared them with the
   Lean statements and tried to break them with numbers. The statements held. Conditions that were
