@@ -26,7 +26,7 @@ import re
 import subprocess
 import tempfile
 from dataclasses import replace
-from itertools import combinations, count
+from itertools import count
 from pathlib import Path
 
 import docx
@@ -34,11 +34,11 @@ import numpy as np
 import typst
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
-from paperkit import Context, hours, load, percent_less, percent_more, sig
+from paperkit import KIT, Context, hours, load, percent_less, percent_more, sig
 from tabard.blocks import Equation
 
 import figures
-import looks
+import schematic
 import tables
 from numbered import Numbered
 from part1 import Ductility, simulate_dwell, type_316h
@@ -50,8 +50,14 @@ ARTWORK = HERE / "artwork"
 
 FULL_LAW = "full law, primary creep restarted"
 CHOICE = dict(start_stress=300.0, hours=1500.0, follow_up=3.0)  # the dwell of Figure 4
-# Numbers that the technical paper does not have. It counts 27 of the 729 cases twice.
-NEW = ("cases_once", "band_excess", "band_lowest", "flat", "z_above", "z_cases")
+# The looks of the four ductility models there. Dashes and markers tell them apart without colour.
+MODELS = (
+    dict(color=figures.MUTED, linestyle="--", marker="s"),
+    dict(color=figures.ACCENT, linestyle="-", marker="o"),
+    dict(color=figures.RAMP[3], linestyle="-.", marker="D"),
+    dict(color=figures.INK, linestyle=":", marker="^"),
+)
+NEW = ("band_excess", "band_lowest", "flat")  # numbers that the technical paper does not have
 MATERIAL = ("Creep law at 550 °C", "Moduli", "Creep ductility, mean", "Creep-rate factor")
 # What a table says in place of a reference to an equation that this document does not have.
 ELSEWHERE = {"@eq:rccmr": "the RCC-MR law (Supplementary Material, Appendix B)"}
@@ -73,11 +79,8 @@ def numbers(results: dict) -> dict[str, str]:
     bound_cases = curve["bound"]["summary"]
     variants = results["ductility_ranges"]["variants"]
     named = {row["constant"]: row for row in variants}
-    cases = sum(row["cases"] for row in (*bound_cases.values(), *variants))
-    repeated = named["published curve"]  # these dwells are among those of the full law restarted
-    assert (
-        repeated["largest_damage_over_bound"] == bound_cases[FULL_LAW]["largest_damage_over_bound"]
-    )
+    base_curve = named["published curve"]  # its dwells are among those of the full law restarted
+    counted = (*bound_cases.values(), *(row for row in variants if row is not base_curve))
     assert more_follow_up_can_give_less_damage()
     rows = tables.bound_rows(results, model=FULL_LAW, follow_up=3.0, dwell=1500.0)
     below = [row["bound"] / row["lower_shelf_estimate"] for row in rows]
@@ -111,7 +114,7 @@ def numbers(results: dict) -> dict[str, str]:
     ratio = "largest_worst_over_fastest"
     rate_exponents = [row[ratio] for row in variants if row["constant"] == "rate exponent"]
     assert len(results["creep_scatter"]["creep_rate_factors"]) == 7, "the text says seven"
-    growth = growth_without_load(results["follow_up_scan"])
+    growth = results["follow_up_scan"]["proportional_growth"]["primary_creep_restarted"]
     return {
         "x_star": f"{curve['worst_relaxation_ratio']:.3f}",
         "x_star_2": sig(curve["worst_relaxation_ratio"], 2),
@@ -128,7 +131,7 @@ def numbers(results: dict) -> dict[str, str]:
         "below_high": percent_less(min(below)),
         "over_low": sig(min(over), 2),
         "over_high": sig(max(over), 2),
-        "cases_once": str(cases - repeated["cases"]),
+        "cases": str(sum(row["cases"] for row in counted)),
         "norton_cases": str(bound_cases["Norton creep"]["cases"]),
         "closest_base": sig(
             max(row["largest_damage_over_bound"] for row in bound_cases.values()), 2
@@ -140,7 +143,7 @@ def numbers(results: dict) -> dict[str, str]:
             named["cast BQ, stress-modified, shelved"]["largest_worst_over_fastest"]
         ),
         "ratio_m4": f"{steepest['largest_worst_over_fastest']:.2f}",
-        "ratio_base": f"{repeated['largest_worst_over_fastest']:.2f}",
+        "ratio_base": f"{base_curve['largest_worst_over_fastest']:.2f}",
         "ratio_n085": f"{max(rate_exponents):.2f}",
         "ratio_shelved": f"{named['cast BQ, stress-modified, shelved'][ratio]:.2f}",
         "ratio_bare": sig(named["cast BQ, stress-modified"][ratio], 2),
@@ -157,28 +160,12 @@ def numbers(results: dict) -> dict[str, str]:
         "high_low": f"{min(high):.0f}",
         "high_high": f"{max(high):.0f}",
         "tests_below": str(sum(ratio < curve["worst_relaxation_ratio"] for ratio in ratios)),
-        "z_above": str(sum(ratio > 1 + 1e-9 for ratio in growth)),
-        "z_cases": str(len(growth)),
-        "z_range": percent_more(max(growth)),
+        "z_above": str(growth["above_proportional"]),
+        "z_cases": str(growth["cases"]),
+        "z_range": percent_more(growth["largest_growth_over_proportional_in_the_range"]),
         "ratio_low": f"{min(ratios):.2f}",
         "ratio_high": f"{max(ratios):.2f}",
     }
-
-
-def growth_without_load(scan: dict) -> list[float]:
-    """The largest (growth in damage) / (growth in follow-up factor) between two finite factors, for
-    each dwell without a primary load in which primary creep is restarted. The technical paper
-    counts the dwells with a primary load too."""
-    factors = [factor for factor in scan["follow_ups"] if factor != "inf"]
-    pairs = list(combinations(range(len(factors)), 2))
-    return [
-        max(
-            row["damage"][later] / row["damage"][earlier] * factors[earlier] / factors[later]
-            for earlier, later in pairs
-        )
-        for row in scan["rows"]
-        if row["primary_stress"] == 0 and row["prior_creep_strain"] == 0
-    ]
 
 
 def more_follow_up_can_give_less_damage() -> bool:
@@ -354,8 +341,8 @@ def creep_law_choice(results: dict):
     fig, panels = figures._figure(0.52, 1, 2, sharey=True)
     rows = []
     for ax, (title, law) in zip(panels, laws.items(), strict=True):
-        ax.axvspan(band[0], band[-1], **looks.BAND)
-        for (name, ductility), look in zip(ductility_models().items(), looks.MODELS, strict=True):
+        ax.axvspan(band[0], band[-1], **figures.SHADED)
+        for (name, ductility), look in zip(ductility_models().items(), MODELS, strict=True):
             dwells = dwells_of_choice(law, ductility, factors)
             damage = np.array([dwell.total_damage for dwell in dwells])
             top = int(damage.argmax())
@@ -392,7 +379,7 @@ def creep_law_choice(results: dict):
         ax.set_xlabel("Creep rate ÷ mean creep rate")
     panels[0].set_ylabel("Damage ÷ largest damage")
     fig.get_layout_engine().set(wspace=0.08)
-    looks.legend(fig, panels[0].lines, columns=2)
+    figures.legend_above(fig, panels[0].lines, columns=2)
     return fig, rows
 
 
@@ -439,14 +426,14 @@ def draw(results: dict) -> None:
     ARTWORK.mkdir(exist_ok=True)
     choice, rows = creep_law_choice(results)
     drawn = (
-        looks.follow_up(),
-        looks.master_curve(results),
-        looks.exponent_map(results),
+        schematic.follow_up(KIT),
+        figures.master_curve(results),
+        figures.exponent_map(results),
         choice,
         relaxation_tests(results),
     )
     for number, fig in enumerate(drawn, 1):
-        looks.check_without_colour(fig)
+        figures.check_without_colour(fig)
         fig.savefig(ARTWORK / f"fig-{number}.pdf", metadata={"CreationDate": None})
         fig.savefig(ARTWORK / f"fig-{number}.png", dpi=300)
     with (ARTWORK / "fig-4.csv").open("w", newline="", encoding="utf-8") as file:

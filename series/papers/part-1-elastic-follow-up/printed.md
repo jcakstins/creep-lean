@@ -85,7 +85,7 @@ In a dwell the creep strain rate is $dot(epsilon)_c = f(sigma)$, and the total s
 
 $$ D^+ sigma(t) = -E/Z f(sigma(t)), quad sigma(0) = sigma_0 $$ {#eq:relax}
 
-[fig:model] Elastic follow-up model and stress relaxation in a dwell. (a) A creeping region is restrained by the surrounding structure, which is elastic. The elastic follow-up factor Z represents the strain that the structure transfers to the region as its stress relaxes: the creep strain is Z times the stress drop divided by the modulus. (b) Stress relaxation for three values of Z, from the closed form for Norton creep with exponent 5, in dimensionless time. Z = 1 is relaxation at fixed strain. For a larger Z the relaxation is slower, and more creep strain is accumulated for the same stress drop.
+[fig:model] Elastic follow-up model and stress relaxation in a dwell. (a) A creeping region is restrained by the surrounding structure, which is elastic. The elastic follow-up factor Z represents the strain that the structure transfers to the region as its stress relaxes: the creep strain is Z times the stress drop divided by the modulus. (b) Stress relaxation for three values of Z, from the closed form for Norton creep with exponent 5, in dimensionless time. Solid: Z = 1, which is relaxation at fixed strain. Dashed: Z = 3. Dash-dotted: Z = 10. For a larger Z the relaxation is slower, and more creep strain is accumulated for the same stress drop.
 
 In the figure: creep; assessed region: stress $\sigma$, modulus $E$; surrounding structure: elastic, follow-up $Z$; fixed ends during the dwell; (a) Elastic follow-up model; $Z = 1$; $Z = 3$; $Z = 10$; Time in the dwell, $t$; Stress, $\sigma(t)$; $\sigma_0$; (b) Stress relaxation.
 
@@ -149,7 +149,7 @@ $$ d_c <= kappa d_"ref", quad kappa = Phi(x^*) $$ {#eq:kappa}
 >
 > (iv) Now let only $n > 1$ and $0 < n_1 < 1 + m_1$. For each $A$ there is a dwell length beyond which the derivative of the damage with respect to $A$ is negative. *[Lean: F3, F4, F5, F10]*
 
-[fig:master] Master curve of dwell damage for n = 8.2, n₁ = 0.28 and m₁ = 0. Open circles: computed dwells for Norton creep, which are covered by the theorem. Grey points: computed dwells for the full creep law with primary creep and a ductility with shelves, which are not covered. Dashed line: curve for a ductility that is independent of strain rate.
+[fig:master] Master curve of dwell damage for n = 8.2, n₁ = 0.28 and m₁ = 0. Open circles: computed dwells for Norton creep, which are covered by the theorem. Crosses: computed dwells for the full creep law with primary creep and a ductility with shelves, which are not covered. Dashed line: curve for a ductility that is independent of strain rate.
 
 In the figure: ductility independent of rate: 1 − x; maximum κ = 0.487 at x* = 0.454; within 10 % of the maximum; Relaxation ratio, $x = \sigma_T / \sigma_0$; Dwell damage over reference damage, $d_c / d_{\mathrm{ref}}$; master curve Φ(x); computed, Norton creep; computed, full creep law.
 
@@ -175,7 +175,7 @@ The first term of @eq:bound is the lower-shelf estimate for complete relaxation 
 
 For the base curve with $Z = 3$ and a dwell of 1500 h, the bound is 11 to 31 % below the lower-shelf estimate for start stresses from 150 to 400 MPa. Since it covers every creep rate, it is 2.0 to 5.1 times the damage computed with the mean creep law (@tbl:bound). At 300 MPa it improves on the lower-shelf estimate for dwells shorter than about 4 800 h. These values depend on the lower shelf of the ductility, which has not been measured at 550 °C (@sec:limits).
 
-The bound was also compared with numerical solutions for each creep law considered and, for the public creep law with primary creep, for each ductility curve of Appendix B. The largest damage over creep rates from 0.01 to 1000 times the mean remained below the bound in all 729 cases computed. The largest value was 0.91 times the bound, for the stress-modified ductility of one cast without shelves, and 0.81 for the base curve. With primary creep this is an observation and not a theorem.
+The bound was also compared with numerical solutions for each creep law considered and, for the public creep law with primary creep, for each ductility curve of Appendix B. The largest damage over creep rates from 0.01 to 1000 times the mean remained below the bound in all 702 cases computed. The largest value was 0.91 times the bound, for the stress-modified ductility of one cast without shelves, and 0.81 for the base curve. With primary creep this is an observation and not a theorem.
 
 ### Conservative creep law of a scatter band {#sec:law}
 
@@ -213,7 +213,7 @@ Part (iv) explains why tests on one cast cannot determine which of the three cas
 
 The cases differ only if the creep rate changes at a given stress, either between casts, which is the subject of the present analysis, or through primary creep. Corollary 5(i), and with it the maximum of Theorem 2, is therefore a property of a model in which the ductility is assigned to strain rate with one constant $C$ for casts of high and low creep rate. It is an inference from that model and not a finding about the steel. Tests at one stress on casts of different creep strength would distinguish the cases. No such tests were identified.
 
-[fig:exponents] Relaxation ratio at maximum damage x* (left) and maximum κ of the master curve (right) against the rate exponent n₁ of the ductility, for three creep exponents with m₁ = 0 and, dashed, for n = 8.2 with m₁ = 1. Case (ii) of Corollary 5 corresponds to the left edge and case (iii) to the right edge.
+[fig:exponents] Relaxation ratio at maximum damage x* (left) and maximum κ of the master curve (right) against the rate exponent n₁ of the ductility, for three creep exponents with m₁ = 0 and, dotted, for n = 8.2 with m₁ = 1. Case (ii) of Corollary 5 corresponds to the left edge and case (iii) to the right edge.
 
 In the figure: Rate exponent of the ductility, $n_1$; Relaxation ratio, $x^*$; Maximum of the master curve, κ; n = 5; n = 8.2; n = 11; n = 8.2, m₁ = 1.
 
@@ -251,7 +251,7 @@ According to published guidance, a larger follow-up factor increases the creep d
 
 > **Proposition 8 (Upper limit on the increase of the dwell damage with the follow-up factor).** Let $f$ be continuous and non-decreasing with $f(0) = 0$, and let $1 \/ epsilon_f (f(s), s)$ be continuous and non-negative at the stresses $s$ that the dwells pass through. For constant factors $Z_1 <= Z_2$ and the same start stress $sigma_0 >= 0$ and dwell length, $d_c (Z_2) \/ Z_2 <= d_c (Z_1) \/ Z_1$. *[Lean: E11]*
 
-On the conditions of both Proposition 7 and Proposition 8, an overestimate of the follow-up factor by a factor $r$ overestimates the damage of a dwell by a factor between 1 and $r$. All ductility exponents used in the present work satisfy $p >= 0$. Proposition 8 requires a creep law without strain hardening and no primary load. For the public creep law with primary creep restarted at each dwell, the damage increased more than in proportion to $Z$ in 40 of 216 computed cases, by up to 9 % from one computed value of $Z$ to the next and by up to 37 % between any two of them.
+On the conditions of both Proposition 7 and Proposition 8, an overestimate of the follow-up factor by a factor $r$ overestimates the damage of a dwell by a factor between 1 and $r$. All ductility exponents used in the present work satisfy $p >= 0$. Proposition 8 requires a creep law without strain hardening and no primary load. For the public creep law with primary creep restarted at each dwell and no primary load, the damage increased more than in proportion to $Z$ in 14 of 72 computed cases, by up to 9 % from one computed value of $Z$ to the next and by up to 37 % between any two of them.
 
 Strain hardening is considered next. Let the creep rate $F(sigma, e)$ also depend on the creep strain $e$, which has the value $epsilon_0 >= 0$ at the start of the dwell. With a primary load the dwell is
 

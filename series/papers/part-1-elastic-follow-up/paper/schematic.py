@@ -10,11 +10,14 @@ import numpy as np
 import tabard as tb
 from matplotlib.patches import Rectangle
 
+from figures import check_without_colour
+
 ACCENT = "#1F5FB8"
 CONTEXT = "#8E97A6"
 MUTED = "#3F4650"
 REGION = "#9DBBE8"
-SHOWN = ((1.0, "#0F2C59"), (3.0, "#1F5FB8"), (10.0, "#7AADE9"))  # follow-up factor, colour
+# Follow-up factor, dashes and colour. The dashes tell the lines apart in print without colour.
+SHOWN = ((1.0, "-", "#0F2C59"), (3.0, "--", "#1F5FB8"), (10.0, "-.", "#3F4650"))
 
 
 def _spring(ax, left: float, right: float, height: float, coils: int = 6) -> None:
@@ -59,9 +62,9 @@ def follow_up(brand, height: float = 0.44):
 
     exponent = 5.0
     time = np.linspace(0.0, 4.0, 300)
-    for factor, colour in SHOWN:
+    for factor, dashes, colour in SHOWN:
         stress = (1 + (exponent - 1) * time / factor) ** (-1 / (exponent - 1))
-        sketch.plot(time, stress, color=colour, linewidth=2.0)
+        sketch.plot(time, stress, color=colour, linestyle=dashes, linewidth=2.0)
         sketch.text(4.08, stress[-1], f"$Z = {factor:.0f}$", color=MUTED, va="center")
     sketch.set_xlim(0.0, 4.9)
     sketch.set_ylim(0.0, 1.08)
@@ -71,6 +74,7 @@ def follow_up(brand, height: float = 0.44):
     sketch.set_xlabel(r"Time in the dwell, $t$")
     sketch.set_ylabel(r"Stress, $\sigma(t)$")
     sketch.set_title("(b) Stress relaxation", loc="left")
+    check_without_colour(fig)
     return fig
 
 
@@ -80,6 +84,7 @@ FOLLOW_UP = (
     "represents the strain that the structure transfers to the region as its stress relaxes: "
     "the creep strain is Z times the stress drop divided by the modulus. (b) Stress relaxation "
     "for three values of Z, from the closed form for Norton creep with exponent 5, in "
-    "dimensionless time. Z = 1 is relaxation at fixed strain. For a larger Z the relaxation is "
+    "dimensionless time. Solid: Z = 1, which is relaxation at fixed strain. Dashed: Z = 3. "
+    "Dash-dotted: Z = 10. For a larger Z the relaxation is "
     "slower, and more creep strain is accumulated for the same stress drop."
 )

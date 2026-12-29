@@ -327,3 +327,19 @@ why = "Limitations does not list every assumption. The conditions of a result st
 verdict = "repaired"
 severity = "minor"
 now = "It did not check the assumptions. The principal ones are listed under Limitations."
+
+[[fault]]
+found = "2026-12-29 while the journal version was built"
+severity = "minor"
+was = "remained below the bound in all 729 cases computed."
+now = "remained below the bound in all 702 cases computed."
+why = "The 27 dwells of the base ductility curve were counted twice, in the study of the bound and in that of the ductility curves."
+verdict = "repaired"
+
+[[fault]]
+found = "2026-12-29 by a reviewer of the journal version"
+severity = "minor"
+was = "With primary creep restarted at each dwell, the damage increased more than in proportion to $Z$ in 40 of 216 computed cases"
+now = "With primary creep restarted at each dwell and no primary load, the damage increased more than in proportion to $Z$ in 14 of 72 computed cases"
+why = "144 of the 216 cases also had a primary load, which the proposition excludes as well, so that they did not show the effect of primary creep alone. The excesses of 9 % and 37 % do not change."
+verdict = "repaired"

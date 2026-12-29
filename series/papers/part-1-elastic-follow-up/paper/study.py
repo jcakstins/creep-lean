@@ -116,10 +116,12 @@ def follow_up_scan() -> dict:
         for row in rows
         for earlier, later in zip(row["damage"], row["damage"][1:], strict=False)
     ]
-    # Statement E11: without strain hardening, damage grows at most in proportion to the
-    # follow-up factor. Does that survive strain hardening? Growth above 1 means it does not.
-    restarted = [row["damage"] for row in rows if row["prior_creep_strain"] == 0]
-    carried = [row["damage"] for row in rows if row["prior_creep_strain"] > 0]
+    # Statement E11: without strain hardening and without a primary load, damage grows at most
+    # in proportion to the follow-up factor. Does that survive strain hardening alone? Growth
+    # above 1 means it does not. The dwells with a primary load would mix the two conditions.
+    unloaded = [row for row in rows if row["primary_stress"] == 0]
+    restarted = [row["damage"] for row in unloaded if row["prior_creep_strain"] == 0]
+    carried = [row["damage"] for row in unloaded if row["prior_creep_strain"] > 0]
     return {
         "follow_ups": FOLLOW_UPS,
         "cases": len(rows),

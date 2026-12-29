@@ -86,9 +86,11 @@ def _maximum(paper: Context) -> list:
     summary = curve["bound"]["summary"]
     variants = results["ductility_ranges"]["variants"]
     base = {row["constant"]: row for row in variants}["published curve"]
-    cases = sum(model["cases"] for model in summary.values()) + sum(
-        row["cases"] for row in variants
-    )
+    # The dwells of the base curve are among those of the full creep law, so they count once.
+    restarted = summary["full law, primary creep restarted"]
+    assert base["largest_damage_over_bound"] == restarted["largest_damage_over_bound"]
+    counted = (*summary.values(), *(row for row in variants if row is not base))
+    cases = sum(study["cases"] for study in counted)
     above = sum(model["above_bound"] for model in summary.values()) + sum(
         row["above_bound"] for row in variants
     )
@@ -130,10 +132,10 @@ def _maximum(paper: Context) -> list:
             figures.master_curve(results),
             caption=(
                 "Master curve of dwell damage for n = 8.2, n₁ = 0.28 and m₁ = 0. Open circles: "
-                "computed dwells for Norton creep, which are covered by the theorem. Grey "
-                "points: computed dwells for the full creep law with primary creep and a ductility "
-                "with shelves, which are not covered. Dashed line: curve for a ductility that is "
-                "independent of strain rate."
+                "computed dwells for Norton creep, which are covered by the theorem. "
+                "Crosses: computed dwells for the full creep law with primary creep and a "
+                "ductility with shelves, which are not covered. Dashed line: curve for a "
+                "ductility that is independent of strain rate."
             ),
             label="fig:master",
         ),
@@ -356,7 +358,7 @@ def _conservative_law(paper: Context) -> list:
             caption=(
                 "Relaxation ratio at maximum damage x* (left) and maximum κ of the master curve "
                 "(right) against the rate exponent n₁ of the ductility, for three creep "
-                "exponents with m₁ = 0 and, dashed, for n = 8.2 with m₁ = 1. Case (ii) of "
+                "exponents with m₁ = 0 and, dotted, for n = 8.2 with m₁ = 1. Case (ii) of "
                 f"{n.name('conservative-law')} corresponds to the left edge and case (iii) to the "
                 "right edge."
             ),
@@ -522,7 +524,8 @@ def _follow_up(paper: Context) -> list:
             "dwell by a factor between 1 and $r$. All ductility exponents used in the present",
             f"work satisfy $p >= 0$. {n.name('proportional')} requires a creep law without",
             "strain hardening and no primary load. For the public creep law with primary creep",
-            "restarted at each dwell, the damage increased more than in proportion to $Z$ in",
+            "restarted at each dwell and no primary load, the damage increased more than in",
+            "proportion to $Z$ in",
             f"{restarted['above_proportional']} of {restarted['cases']} computed cases, by up to",
             f"{percent_more(restarted['largest_growth_over_proportional'])} % from one computed",
             "value of $Z$ to the next and by up to",

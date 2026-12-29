@@ -1,10 +1,11 @@
 """The paper's figures. Each takes results.json as loaded and returns a matplotlib figure in
 the look of the papers' kit.
 
-One style throughout. Ordered series (follow-up factors, start stresses, creep exponents)
-take one hue from light to dark. The principal series takes the accent colour and the others are
-grey. Lines are labelled at their ends, in the text colour.
-Reference lines are thin, dashed and grey. Logarithmic axes carry decade ticks only.
+The figures of the paper can be read without colour, as they are when printed in black. Lines that
+share a graph differ in their dashes, and markers in their shape or filling
+(`check_without_colour`). Colour is only a second cue, and every line is dark. A shaded band has an
+outline, because a printer can lose its pale grey. Reference lines are thin and dashed.
+Logarithmic axes carry decade ticks only.
 """
 
 from __future__ import annotations
@@ -26,6 +27,14 @@ MUTED = "#3F4650"
 BAND = "#E6E9EE"
 
 LINE = 1.7  # width of a data line, in points
+SHADED = dict(facecolor=BAND, edgecolor=MUTED, linewidth=0.6)
+CROSS = dict(marker="x", markersize=3.4, markeredgecolor=MUTED, markeredgewidth=0.9)
+EXPONENTS = (  # n = 5, 8.2 and 11, then n = 8.2 with m1 = 1
+    dict(linestyle="--", color=MUTED),
+    dict(linestyle="-", color=ACCENT),
+    dict(linestyle="-.", color=RAMP[3]),
+    dict(linestyle=":", color=INK),
+)
 REFERENCE = dict(color=MUTED, linewidth=0.9, linestyle=(0, (5, 3)))
 
 
@@ -36,6 +45,27 @@ def _figure(height: float, rows: int = 1, columns: int = 1, **subplots):
     fig.clf()
     fig.set_size_inches(width, width * height)
     return fig, fig.subplots(rows, columns, **subplots)
+
+
+def check_without_colour(fig) -> None:
+    """Stop if two series of a graph differ in nothing but colour, shade or width."""
+    for ax in fig.axes:
+        seen = [
+            (
+                line.get_linestyle() if len(line.get_xdata()) > 1 else "one point",
+                line.get_marker(),
+                line.get_markerfacecolor() == "white",
+            )
+            for line in ax.lines
+        ]
+        assert len(set(seen)) == len(seen), f"told apart by colour only: {seen}"
+
+
+def legend_above(fig, lines: list, columns: int) -> None:
+    """Name the lines above the graphs, with samples long enough to show their dashes."""
+    fig.legend(
+        handles=lines, loc="outside upper center", ncols=columns, frameon=False, handlelength=3.2
+    )
 
 
 def _decades(axis, low: float, high: float) -> None:
@@ -126,7 +156,7 @@ def master_curve(results: dict):
     curve = study["curve"]
     worst, peak = study["worst_relaxation_ratio"], study["peak"]
     fig, ax = _figure(0.6)
-    ax.axvspan(*study["plateau"], color=BAND, linewidth=0)
+    ax.axvspan(*study["plateau"], **SHADED)
     ax.plot([0, 1], [1, 0], **REFERENCE)
     ax.annotate(
         "ductility independent of rate: 1 − x",
@@ -136,18 +166,14 @@ def master_curve(results: dict):
         color=MUTED,
     )
     full = study["full_model_points"]
-    ax.plot(
+    crosses = ax.plot(
         [point["relaxation_ratio"] for point in full],
         [point["damage_over_reference"] for point in full],
         linestyle="none",
-        marker="o",
-        markersize=3.6,
-        markerfacecolor=CONTEXT,
-        markeredgecolor="white",
-        markeredgewidth=0.4,
         label="computed, full creep law",
+        **CROSS,
     )
-    ax.plot(
+    master = ax.plot(
         curve["relaxation_ratio"],
         curve["damage_over_reference"],
         color=ACCENT,
@@ -155,7 +181,7 @@ def master_curve(results: dict):
         label="master curve Φ(x)",
     )
     norton = study["norton_points"]
-    ax.plot(
+    circles = ax.plot(
         [point["relaxation_ratio"] for point in norton],
         [point["damage_over_reference"] for point in norton],
         linestyle="none",
@@ -189,16 +215,8 @@ def master_curve(results: dict):
     ax.set_ylim(0, 1)
     ax.set_xlabel(r"Relaxation ratio, $x = \sigma_T / \sigma_0$")
     ax.set_ylabel(r"Dwell damage over reference damage, $d_c / d_{\mathrm{ref}}$")
-    handles, labels = ax.get_legend_handles_labels()
-    order = [1, 2, 0]
-    fig.legend(
-        [handles[i] for i in order],
-        [labels[i] for i in order],
-        loc="outside upper center",
-        ncols=3,
-        frameon=False,
-        handlelength=1.6,
-    )
+    legend_above(fig, [*master, *circles, *crosses], columns=3)
+    check_without_colour(fig)
     return fig
 
 
@@ -209,30 +227,21 @@ def exponent_map(results: dict):
     rate_exponents = study["exponent_map"]["rate_exponent"]
     lines = study["exponent_map"]["lines"]
     fig, (ratio_ax, peak_ax) = _figure(0.5, 1, 2)
-    colours = iter((RAMP[0], RAMP[2], RAMP[3]))
     handles = []
-    for line in lines:
+    for line, look in zip(lines, EXPONENTS, strict=True):
         name = f"n = {line['creep_exponent']:g}"
-        if line["stress_exponent"] == 0.0:
-            style = dict(color=next(colours), linewidth=LINE)
-        else:  # the same creep exponent with a ductility that also falls with stress
-            style = dict(color=RAMP[2], linewidth=LINE, linestyle=(0, (4, 2)))
+        if line["stress_exponent"]:  # a ductility that also falls with stress
             name += f", m₁ = {line['stress_exponent']:g}"
-        ratio_ax.plot(rate_exponents, line["worst_relaxation_ratio"], **style)
-        handles += peak_ax.plot(rate_exponents, line["peak"], label=name, **style)
+        ratio_ax.plot(rate_exponents, line["worst_relaxation_ratio"], linewidth=LINE, **look)
+        handles += peak_ax.plot(rate_exponents, line["peak"], linewidth=LINE, label=name, **look)
     for ax in (ratio_ax, peak_ax):
         ax.set_xlim(0, 1)
         ax.set_ylim(0, 1)
         ax.set_xlabel(r"Rate exponent of the ductility, $n_1$")
     ratio_ax.set_ylabel(r"Relaxation ratio, $x^*$")
     peak_ax.set_ylabel("Maximum of the master curve, κ")
-    fig.legend(
-        handles=handles,
-        loc="outside upper center",
-        ncols=len(handles),
-        frameon=False,
-        handlelength=2.2,
-    )
+    legend_above(fig, handles, columns=4)
+    check_without_colour(fig)
     return fig
 
 

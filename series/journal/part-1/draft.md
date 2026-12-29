@@ -437,7 +437,7 @@ the mean, for dwells from 500 to 10 000 h and follow-up factors from 1 to 10. Fo
 start stresses were 150 to 400 MPa, and the creep law was Norton's or contained primary creep, which
 was either restarted at each dwell or carried in from earlier dwells. For 21 further ductility
 curves the start stresses were 200 to 400 MPa, and primary creep was restarted. The damage did not
-exceed the bound in any of the {{cases_once}} cases computed, of which {{norton_cases}} are for
+exceed the bound in any of the {{cases}} cases computed, of which {{norton_cases}} are for
 Norton creep. The largest value was {{closest}} times the bound, for the stress-modified ductility
 of cast BQ without shelves, and {{closest_base}} for the base curve. For Norton creep this agrees
 with Corollary 3. With primary creep it is an observation in the cases computed and not a theorem.
