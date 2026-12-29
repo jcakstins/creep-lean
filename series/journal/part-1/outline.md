@@ -280,7 +280,7 @@ as $Z$ increases. (b) The damage increases at most in proportion to $Z$.
 
 > **¶ 3.9 What is left out (100 words).** Two further results are in the supplementary material, and each limits
 > a statement above. If a tensile part of the mean stress is held constant while the equivalent stress
-> relaxes, and the ductility has no shelves, Eq. ({{ref:kappa}}) no longer holds and the damage has no such
+> relaxes, the ductility has an exponential multiaxial factor and there are no shelves, Eq. ({{ref:kappa}}) no longer holds and the damage has no such
 > bound (Theorem S6). With a lower shelf on the multiaxial ductility, the first term of
 > Eq. ({{ref:bound}}) remains. With strain hardening, a primary load and a rate-dependent ductility
 > together, a larger $Z$ can give less damage (Proposition S9).
@@ -300,8 +300,9 @@ as $Z$ increases. (b) The damage increases at most in proportion to $Z$.
 > **¶ 4.2 Bound (270 words).** Table 3. For the base curve, $Z = 3$ and 1500 h the bound is {{below_low}} to
 > {{below_high}} % below the lower-shelf estimate, and {{over_low}} to {{over_high}} times the damage for the
 > mean creep law. Over creep rates from 0.01 to 1000 times the mean, no computed damage exceeded the
-> bound in {{cases}} cases, some for Norton creep and most with primary creep, either restarted at each
-> dwell or carried in from earlier dwells. The closest was {{closest}} of the bound, for the
+> bound in {{cases_once}} cases, {{norton_cases}} of them for Norton creep and the others with primary
+> creep, either restarted at each dwell or carried in from earlier dwells. (The technical paper says
+> {{cases}}, because it counts {{twice}} dwells of the base curve twice.) The closest was {{closest}} of the bound, for the
 > stress-modified ductility without shelves. Write "in the cases computed". It is not a theorem for this
 > creep law.
 
@@ -367,10 +368,11 @@ agreement.](artwork/fig-5.png){width=11cm}
 
 > **¶ 5.3 What no test shows (250 words).** The measured relaxation ratios run from {{ratio_low}} to
 > {{ratio_high}}. Only {{tests_below}} of the {{tests}} is below $x^* = {{x_star_2}}$ of the base exponents, and
-> all are below the {{x_star_modified}} of the stress-modified exponents. So relaxation past the worst case
-> occurs in real dwells for one of these ductility models and rarely for the other. But no published test
-> was found that changes the creep rate alone and measures the damage of a dwell. The main result is
-> therefore not confirmed by experiment. Say what would test it: relaxation dwells at the same stress on
+> all are below the {{x_star_modified}} of the stress-modified exponents. So the tests are past the $x^*$ of
+> one of these models and rarely past that of the other. Do not say that they were past their worst case:
+> $x^*$ is the worst case only for Norton creep without shelves. No published test was found that changes
+> the creep rate alone and measures the damage of a dwell. The main result is therefore not confirmed by
+> experiment. Say what would test it: relaxation dwells at the same stress on
 > casts of different creep strength, taken to failure. This is a strong ending for the section and an
 > invitation to others.
 
@@ -444,13 +446,13 @@ agreement.](artwork/fig-5.png){width=11cm}
 | Claim | Conditions that have to stay | Where proved | What goes wrong without them |
 |:------------------|:----------------------|:----------|:----------------------|
 | The damage is a reference damage times a master curve | A1 to A4 | S1 | With primary creep or shelves the computed points leave the curve |
-| The damage is bounded before a creep coefficient is chosen | A1, A2, A4, constant shelves or none, $0 < n_1 < 1$, $m_1 \geq 0$ | S2, S3 | With primary creep it is an observation in the cases computed. With a held tensile mean stress and no shelves there is no such bound (S6) |
+| The damage is bounded before a creep coefficient is chosen | A1, A2, A4, constant shelves or none, $0 < n_1 < 1$, $m_1 \geq 0$ | S2, S3 | With primary creep it is an observation in the cases computed. With a held tensile mean stress, an exponential multiaxial factor and no shelves there is no such bound (S6) |
 | The highest creep rate is conservative | The ductility depends on stress only, or stays on the same shelf for every law of the band | S4 | False in general for a rate-dependent ductility and for time fraction |
 | The lowest creep rate is conservative | The damage rate depends on stress only and does not decrease with it, or $n_1 \geq 1$ and $n(1 - n_1) + m_1 \geq 0$ | S5(iii) | False in general for $0 < n_1 < 1$ and for a ductility that depends on stress only |
 | Neither end is conservative | "In general" or "not in every case", with $0 < n_1 < 1$ and $m_1 \geq 0$ | S5(i) | "Never" is false. In many dwells one of the ends is the worst |
 | The rule with $x^*\sigma_0$ | A1 to A4, $0 < n_1 < 1$, $m_1 \geq 0$ | S2, S5(i) | Not valid with a primary load, with shelves or with primary creep. In Fig. 4 the maxima move away from $x^*\sigma_0$ |
 | $x^* = {{x_star}}$ and $\kappa = {{kappa}}$ | $n = 8.2$, $n_1 = 0.28$, $m_1 = 0$ | computed from S2 | They are values of one example and not of the steel |
-| A larger $Z$ is conservative | $n_1 \leq 1 + m_1/n$, Norton creep, constant $Z$, no primary load, no held mean stress | S7 | Can fail for some hardening laws with a rate-dependent ductility (S17), also with a primary load (S9). Not proved with a held mean stress |
+| A larger $Z$ is conservative | $n_1 \leq 1 + m_1/n$, Norton creep, constant $Z$, no primary load, no held mean stress | S7 | Can fail for some hardening laws with a rate-dependent ductility (S17), also with a primary load (S9). It can also fail with a held tensile mean stress (computed example in `build.py`) |
 | The damage increases at most in proportion to $Z$ | No strain hardening, no primary load, no held mean stress | S8 | With primary creep it was exceeded in {{z_above}} of {{z_cases}} computed cases |
 | Tests on one cast cannot tell the models apart | Norton creep | S5(iv) | With primary creep the strain rate is not a function of stress alone |
 | The model predicts relaxation tests | "End stress", with primary creep, {{tests_within}} of {{tests}} tests within {{miss}} MPa | compared | It says nothing on damage. No test measured that |

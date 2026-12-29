@@ -65,9 +65,15 @@ PLAIN = {
 def numbers(results: dict) -> dict[str, str]:
     """Every number that the outline prints, by the name it has there."""
     curve = results["master_curve"]
-    summary = curve["bound"]["summary"].values()
+    bound_cases = curve["bound"]["summary"]
     variants = results["ductility_ranges"]["variants"]
     named = {row["constant"]: row for row in variants}
+    cases = sum(row["cases"] for row in (*bound_cases.values(), *variants))
+    repeated = named["published curve"]  # these dwells are among those of the full law restarted
+    assert (
+        repeated["largest_damage_over_bound"] == bound_cases[FULL_LAW]["largest_damage_over_bound"]
+    )
+    assert more_follow_up_can_give_less_damage()
     rows = tables.bound_rows(results, model=FULL_LAW, follow_up=3.0, dwell=1500.0)
     below = [row["bound"] / row["lower_shelf_estimate"] for row in rows]
     over = [row["bound"] / row["mean_law_damage"] for row in rows]
@@ -114,7 +120,10 @@ def numbers(results: dict) -> dict[str, str]:
         "below_high": percent_less(min(below)),
         "over_low": sig(min(over), 2),
         "over_high": sig(max(over), 2),
-        "cases": str(sum(row["cases"] for row in (*summary, *variants))),
+        "cases": str(cases),
+        "cases_once": str(cases - repeated["cases"]),
+        "twice": str(repeated["cases"]),
+        "norton_cases": str(bound_cases["Norton creep"]["cases"]),
         "closest": sig(max(row["largest_damage_over_bound"] for row in variants), 2),
         "excess_z1": percent_more(tables.largest_ratio(base, follow_up=1.0)),
         "excess_z3": percent_more(tables.largest_ratio(base, follow_up=3.0)),
@@ -142,13 +151,28 @@ def numbers(results: dict) -> dict[str, str]:
     }
 
 
+def more_follow_up_can_give_less_damage() -> bool:
+    """Whether a larger follow-up factor gives less damage in one Norton dwell with a held tensile
+    mean stress, as the checklist says. The ductility has the factor exp(-a sigma_0 / sigma)."""
+    creep, rate, held = 8.2, 0.28, 2.0
+
+    def damage(follow_up: float) -> float:
+        end = (1 + (0.15 ** (1 - creep) - 1) / follow_up) ** (-1 / (creep - 1))
+        stress = np.linspace(end, 1.0, 20001)
+        return follow_up * np.trapezoid(stress ** (-creep * rate) * np.exp(held / stress), stress)
+
+    return damage(1) > 2 * damage(3) > 2 * damage(10)
+
+
 def not_in_the_paper(values: dict[str, str]) -> list[str]:
-    """The numbers that the printed text of the technical paper does not have."""
+    """The numbers that the printed text of the technical paper does not have. Its count of cases
+    is corrected here for dwells that it counts twice."""
     printed = (PAPER / "printed.md").read_text(encoding="utf-8")
     return [
         f"{name} = {value}"
         for name, value in values.items()
-        if not re.search(rf"(?<![\d.]){re.escape(value)}(?![\d]|\.\d)", printed)
+        if name not in ("cases_once", "twice")
+        and not re.search(rf"(?<![\d.]){re.escape(value)}(?![\d]|\.\d)", printed)
     ]
 
 
