@@ -1,0 +1,649 @@
+panel,ductility,creep_rate_factor,damage_over_largest,end_stress_MPa
+(a) Norton creep,constant ductility,0.01,0.0445687,291.165
+(a) Norton creep,constant ductility,0.0112202,0.0493249,290.222
+(a) Norton creep,constant ductility,0.0125893,0.0545148,289.193
+(a) Norton creep,constant ductility,0.0141254,0.0601633,288.073
+(a) Norton creep,constant ductility,0.0158489,0.0662937,286.858
+(a) Norton creep,constant ductility,0.0177828,0.0729278,285.543
+(a) Norton creep,constant ductility,0.0199526,0.0800847,284.124
+(a) Norton creep,constant ductility,0.0223872,0.0877806,282.599
+(a) Norton creep,constant ductility,0.0251189,0.0960285,280.963
+(a) Norton creep,constant ductility,0.0281838,0.104837,279.217
+(a) Norton creep,constant ductility,0.0316228,0.114211,277.359
+(a) Norton creep,constant ductility,0.0354813,0.124149,275.389
+(a) Norton creep,constant ductility,0.0398107,0.134647,273.308
+(a) Norton creep,constant ductility,0.0446684,0.145695,271.118
+(a) Norton creep,constant ductility,0.0501187,0.157277,268.822
+(a) Norton creep,constant ductility,0.0562341,0.169374,266.424
+(a) Norton creep,constant ductility,0.0630957,0.181963,263.928
+(a) Norton creep,constant ductility,0.0707946,0.195014,261.341
+(a) Norton creep,constant ductility,0.0794328,0.208498,258.668
+(a) Norton creep,constant ductility,0.0891251,0.22238,255.916
+(a) Norton creep,constant ductility,0.1,0.236624,253.092
+(a) Norton creep,constant ductility,0.112202,0.251193,250.204
+(a) Norton creep,constant ductility,0.125893,0.266049,247.259
+(a) Norton creep,constant ductility,0.141254,0.281155,244.264
+(a) Norton creep,constant ductility,0.158489,0.296471,241.228
+(a) Norton creep,constant ductility,0.177828,0.311961,238.157
+(a) Norton creep,constant ductility,0.199526,0.32759,235.059
+(a) Norton creep,constant ductility,0.223872,0.343323,231.94
+(a) Norton creep,constant ductility,0.251189,0.359128,228.807
+(a) Norton creep,constant ductility,0.281838,0.374976,225.665
+(a) Norton creep,constant ductility,0.316228,0.390838,222.521
+(a) Norton creep,constant ductility,0.354813,0.406689,219.379
+(a) Norton creep,constant ductility,0.398107,0.422504,216.244
+(a) Norton creep,constant ductility,0.446684,0.438263,213.12
+(a) Norton creep,constant ductility,0.501187,0.453947,210.01
+(a) Norton creep,constant ductility,0.562341,0.469539,206.92
+(a) Norton creep,constant ductility,0.630957,0.485022,203.85
+(a) Norton creep,constant ductility,0.707946,0.500384,200.805
+(a) Norton creep,constant ductility,0.794328,0.515613,197.786
+(a) Norton creep,constant ductility,0.891251,0.530699,194.795
+(a) Norton creep,constant ductility,1,0.545633,191.835
+(a) Norton creep,constant ductility,1.12202,0.560407,188.906
+(a) Norton creep,constant ductility,1.25893,0.575015,186.01
+(a) Norton creep,constant ductility,1.41254,0.589452,183.148
+(a) Norton creep,constant ductility,1.58489,0.603714,180.321
+(a) Norton creep,constant ductility,1.77828,0.617796,177.529
+(a) Norton creep,constant ductility,1.99526,0.631697,174.774
+(a) Norton creep,constant ductility,2.23872,0.645414,172.054
+(a) Norton creep,constant ductility,2.51189,0.658946,169.372
+(a) Norton creep,constant ductility,2.81838,0.672292,166.726
+(a) Norton creep,constant ductility,3.16228,0.685451,164.117
+(a) Norton creep,constant ductility,3.54813,0.698424,161.546
+(a) Norton creep,constant ductility,3.98107,0.71121,159.011
+(a) Norton creep,constant ductility,4.46684,0.723811,156.513
+(a) Norton creep,constant ductility,5.01187,0.736227,154.052
+(a) Norton creep,constant ductility,5.62341,0.748459,151.627
+(a) Norton creep,constant ductility,6.30957,0.760508,149.238
+(a) Norton creep,constant ductility,7.07946,0.772377,146.886
+(a) Norton creep,constant ductility,7.94328,0.784066,144.568
+(a) Norton creep,constant ductility,8.91251,0.795578,142.286
+(a) Norton creep,constant ductility,10,0.806914,140.039
+(a) Norton creep,constant ductility,11.2202,0.818076,137.826
+(a) Norton creep,constant ductility,12.5893,0.829067,135.647
+(a) Norton creep,constant ductility,14.1254,0.839888,133.502
+(a) Norton creep,constant ductility,15.8489,0.850541,131.39
+(a) Norton creep,constant ductility,17.7828,0.861029,129.311
+(a) Norton creep,constant ductility,19.9526,0.871354,127.264
+(a) Norton creep,constant ductility,22.3872,0.881518,125.25
+(a) Norton creep,constant ductility,25.1189,0.891523,123.266
+(a) Norton creep,constant ductility,28.1838,0.901372,121.314
+(a) Norton creep,constant ductility,31.6228,0.911066,119.392
+(a) Norton creep,constant ductility,35.4813,0.920608,117.501
+(a) Norton creep,constant ductility,39.8107,0.93,115.639
+(a) Norton creep,constant ductility,44.6684,0.939244,113.806
+(a) Norton creep,constant ductility,50.1187,0.948343,112.002
+(a) Norton creep,constant ductility,56.2341,0.957298,110.227
+(a) Norton creep,constant ductility,63.0957,0.966113,108.48
+(a) Norton creep,constant ductility,70.7946,0.974788,106.76
+(a) Norton creep,constant ductility,79.4328,0.983326,105.067
+(a) Norton creep,constant ductility,89.1251,0.991729,103.401
+(a) Norton creep,constant ductility,100,1,101.762
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.01,0.162176,291.165
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.0112202,0.174439,290.222
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.0125893,0.187441,289.193
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.0141254,0.201196,288.073
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.0158489,0.215711,286.858
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.0177828,0.230988,285.543
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.0199526,0.247022,284.124
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.0223872,0.263801,282.599
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.0251189,0.281307,280.963
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.0281838,0.299512,279.217
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.0316228,0.318381,277.359
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.0354813,0.337872,275.389
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.0398107,0.357936,273.308
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.0446684,0.378514,271.118
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.0501187,0.399546,268.822
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.0562341,0.42096,266.424
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.0630957,0.442687,263.928
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.0707946,0.464648,261.341
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.0794328,0.486767,258.668
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.0891251,0.508965,255.916
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.1,0.531163,253.092
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.112202,0.553285,250.204
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.125893,0.575256,247.259
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.141254,0.597005,244.264
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.158489,0.618466,241.228
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.177828,0.639576,238.157
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.199526,0.660278,235.059
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.223872,0.680521,231.94
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.251189,0.700257,228.807
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.281838,0.719446,225.665
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.316228,0.738054,222.521
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.354813,0.756049,219.379
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.398107,0.773408,216.244
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.446684,0.79011,213.12
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.501187,0.80614,210.01
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.562341,0.821486,206.92
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.630957,0.836142,203.85
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.707946,0.850103,200.805
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.794328,0.863368,197.786
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",0.891251,0.875939,194.795
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",1,0.887821,191.835
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",1.12202,0.89902,188.906
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",1.25893,0.909545,186.01
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",1.41254,0.919407,183.148
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",1.58489,0.928616,180.321
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",1.77828,0.937186,177.529
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",1.99526,0.945129,174.774
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",2.23872,0.952462,172.054
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",2.51189,0.959198,169.372
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",2.81838,0.965355,166.726
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",3.16228,0.970947,164.117
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",3.54813,0.975991,161.546
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",3.98107,0.980503,159.011
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",4.46684,0.984501,156.513
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",5.01187,0.988,154.052
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",5.62341,0.991017,151.627
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",6.30957,0.99357,149.238
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",7.07946,0.995672,146.886
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",7.94328,0.997342,144.568
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",8.91251,0.998594,142.286
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",10,0.999445,140.039
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",11.2202,0.999908,137.826
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",12.5893,1,135.647
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",14.1254,0.999735,133.502
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",15.8489,0.999126,131.39
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",17.7828,0.998188,129.311
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",19.9526,0.996935,127.264
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",22.3872,0.995379,125.25
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",25.1189,0.993534,123.266
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",28.1838,0.991412,121.314
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",31.6228,0.989024,119.392
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",35.4813,0.986383,117.501
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",39.8107,0.9835,115.639
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",44.6684,0.980386,113.806
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",50.1187,0.977052,112.002
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",56.2341,0.973508,110.227
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",63.0957,0.969764,108.48
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",70.7946,0.96583,106.76
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",79.4328,0.961715,105.067
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",89.1251,0.957428,103.401
+(a) Norton creep,"increases with strain rate, $n_1$ = 0.28",100,0.952978,101.762
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.01,0.0570838,291.165
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.0112202,0.0631756,290.222
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.0125893,0.069823,289.193
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.0141254,0.0770575,288.073
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.0158489,0.0849094,286.858
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.0177828,0.0934064,285.543
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.0199526,0.102573,284.124
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.0223872,0.11243,282.599
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.0251189,0.122994,280.963
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.0281838,0.134276,279.217
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.0316228,0.146282,277.359
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.0354813,0.159011,275.389
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.0398107,0.172457,273.308
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.0446684,0.186607,271.118
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.0501187,0.201442,268.822
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.0562341,0.216936,266.424
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.0630957,0.233059,263.928
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.0707946,0.249776,261.341
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.0794328,0.267045,258.668
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.0891251,0.284825,255.916
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.1,0.303069,253.092
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.112202,0.32173,250.204
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.125893,0.340758,247.259
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.141254,0.360105,244.264
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.158489,0.379722,241.228
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.177828,0.399562,238.157
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.199526,0.419579,235.059
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.223872,0.43973,231.94
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.251189,0.459974,228.807
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.281838,0.480272,225.665
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.316228,0.500588,222.521
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.354813,0.520889,219.379
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.398107,0.541146,216.244
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.446684,0.561331,213.12
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.501187,0.581419,210.01
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.562341,0.601388,206.92
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.630957,0.621219,203.85
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.707946,0.640895,200.805
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.794328,0.660401,197.786
+(a) Norton creep,"stress-modified, cast BQ, with shelves",0.891251,0.679723,194.795
+(a) Norton creep,"stress-modified, cast BQ, with shelves",1,0.69885,191.835
+(a) Norton creep,"stress-modified, cast BQ, with shelves",1.12202,0.717773,188.906
+(a) Norton creep,"stress-modified, cast BQ, with shelves",1.25893,0.736483,186.01
+(a) Norton creep,"stress-modified, cast BQ, with shelves",1.41254,0.754974,183.148
+(a) Norton creep,"stress-modified, cast BQ, with shelves",1.58489,0.773241,180.321
+(a) Norton creep,"stress-modified, cast BQ, with shelves",1.77828,0.791278,177.529
+(a) Norton creep,"stress-modified, cast BQ, with shelves",1.99526,0.809082,174.774
+(a) Norton creep,"stress-modified, cast BQ, with shelves",2.23872,0.826651,172.054
+(a) Norton creep,"stress-modified, cast BQ, with shelves",2.51189,0.843983,169.372
+(a) Norton creep,"stress-modified, cast BQ, with shelves",2.81838,0.861076,166.726
+(a) Norton creep,"stress-modified, cast BQ, with shelves",3.16228,0.877931,164.117
+(a) Norton creep,"stress-modified, cast BQ, with shelves",3.54813,0.894546,161.546
+(a) Norton creep,"stress-modified, cast BQ, with shelves",3.98107,0.910923,159.011
+(a) Norton creep,"stress-modified, cast BQ, with shelves",4.46684,0.927062,156.513
+(a) Norton creep,"stress-modified, cast BQ, with shelves",5.01187,0.942964,154.052
+(a) Norton creep,"stress-modified, cast BQ, with shelves",5.62341,0.958631,151.627
+(a) Norton creep,"stress-modified, cast BQ, with shelves",6.30957,0.974064,149.238
+(a) Norton creep,"stress-modified, cast BQ, with shelves",7.07946,0.988597,146.886
+(a) Norton creep,"stress-modified, cast BQ, with shelves",7.94328,0.997338,144.568
+(a) Norton creep,"stress-modified, cast BQ, with shelves",8.91251,1,142.286
+(a) Norton creep,"stress-modified, cast BQ, with shelves",10,0.997364,140.039
+(a) Norton creep,"stress-modified, cast BQ, with shelves",11.2202,0.99013,137.826
+(a) Norton creep,"stress-modified, cast BQ, with shelves",12.5893,0.978923,135.647
+(a) Norton creep,"stress-modified, cast BQ, with shelves",14.1254,0.964307,133.502
+(a) Norton creep,"stress-modified, cast BQ, with shelves",15.8489,0.946783,131.39
+(a) Norton creep,"stress-modified, cast BQ, with shelves",17.7828,0.926799,129.311
+(a) Norton creep,"stress-modified, cast BQ, with shelves",19.9526,0.904756,127.264
+(a) Norton creep,"stress-modified, cast BQ, with shelves",22.3872,0.881011,125.25
+(a) Norton creep,"stress-modified, cast BQ, with shelves",25.1189,0.855882,123.266
+(a) Norton creep,"stress-modified, cast BQ, with shelves",28.1838,0.829649,121.314
+(a) Norton creep,"stress-modified, cast BQ, with shelves",31.6228,0.802562,119.392
+(a) Norton creep,"stress-modified, cast BQ, with shelves",35.4813,0.774844,117.501
+(a) Norton creep,"stress-modified, cast BQ, with shelves",39.8107,0.746688,115.639
+(a) Norton creep,"stress-modified, cast BQ, with shelves",44.6684,0.718267,113.806
+(a) Norton creep,"stress-modified, cast BQ, with shelves",50.1187,0.68973,112.002
+(a) Norton creep,"stress-modified, cast BQ, with shelves",56.2341,0.661211,110.227
+(a) Norton creep,"stress-modified, cast BQ, with shelves",63.0957,0.632824,108.48
+(a) Norton creep,"stress-modified, cast BQ, with shelves",70.7946,0.604669,106.76
+(a) Norton creep,"stress-modified, cast BQ, with shelves",79.4328,0.576831,105.067
+(a) Norton creep,"stress-modified, cast BQ, with shelves",89.1251,0.549487,103.401
+(a) Norton creep,"stress-modified, cast BQ, with shelves",100,0.523289,101.762
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.01,1,291.165
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.0112202,0.998266,290.222
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.0125893,0.996357,289.193
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.0141254,0.99426,288.073
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.0158489,0.991961,286.858
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.0177828,0.989447,285.543
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.0199526,0.986702,284.124
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.0223872,0.983713,282.599
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.0251189,0.980468,280.963
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.0281838,0.976952,279.217
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.0316228,0.973155,277.359
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.0354813,0.969066,275.389
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.0398107,0.964675,273.308
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.0446684,0.959976,271.118
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.0501187,0.954961,268.822
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.0562341,0.949627,266.424
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.0630957,0.943971,263.928
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.0707946,0.937995,261.341
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.0794328,0.9317,258.668
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.0891251,0.92509,255.916
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.1,0.918172,253.092
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.112202,0.910955,250.204
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.125893,0.903449,247.259
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.141254,0.895665,244.264
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.158489,0.887617,241.228
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.177828,0.87932,238.157
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.199526,0.870789,235.059
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.223872,0.862042,231.94
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.251189,0.853094,228.807
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.281838,0.843965,225.665
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.316228,0.834671,222.521
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.354813,0.82523,219.379
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.398107,0.815661,216.244
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.446684,0.80598,213.12
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.501187,0.796204,210.01
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.562341,0.78635,206.92
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.630957,0.776434,203.85
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.707946,0.766471,200.805
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.794328,0.756475,197.786
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",0.891251,0.746459,194.795
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",1,0.736438,191.835
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",1.12202,0.726423,188.906
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",1.25893,0.716424,186.01
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",1.41254,0.706453,183.148
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",1.58489,0.69652,180.321
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",1.77828,0.686632,177.529
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",1.99526,0.676799,174.774
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",2.23872,0.667028,172.054
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",2.51189,0.657324,169.372
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",2.81838,0.647696,166.726
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",3.16228,0.638148,164.117
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",3.54813,0.628684,161.546
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",3.98107,0.61931,159.011
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",4.46684,0.610029,156.513
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",5.01187,0.600845,154.052
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",5.62341,0.59176,151.627
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",6.30957,0.582777,149.238
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",7.07946,0.573899,146.886
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",7.94328,0.565126,144.568
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",8.91251,0.556461,142.286
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",10,0.547905,140.039
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",11.2202,0.539459,137.826
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",12.5893,0.531122,135.647
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",14.1254,0.522897,133.502
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",15.8489,0.514783,131.39
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",17.7828,0.506779,129.311
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",19.9526,0.498887,127.264
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",22.3872,0.491106,125.25
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",25.1189,0.483435,123.266
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",28.1838,0.475873,121.314
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",31.6228,0.468422,119.392
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",35.4813,0.461078,117.501
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",39.8107,0.453843,115.639
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",44.6684,0.446714,113.806
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",50.1187,0.439692,112.002
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",56.2341,0.432774,110.227
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",63.0957,0.425961,108.48
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",70.7946,0.41925,106.76
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",79.4328,0.412641,105.067
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",89.1251,0.406133,103.401
+(a) Norton creep,"time fraction, rupture time $\propto 1/\sigma$",100,0.399724,101.762
+(b) With primary creep,constant ductility,0.01,0.315296,237.335
+(b) With primary creep,constant ductility,0.0112202,0.323626,235.679
+(b) With primary creep,constant ductility,0.0125893,0.332036,234.007
+(b) With primary creep,constant ductility,0.0141254,0.340522,232.321
+(b) With primary creep,constant ductility,0.0158489,0.349079,230.62
+(b) With primary creep,constant ductility,0.0177828,0.357705,228.906
+(b) With primary creep,constant ductility,0.0199526,0.366393,227.179
+(b) With primary creep,constant ductility,0.0223872,0.37514,225.44
+(b) With primary creep,constant ductility,0.0251189,0.383942,223.691
+(b) With primary creep,constant ductility,0.0281838,0.392795,221.932
+(b) With primary creep,constant ductility,0.0316228,0.401694,220.163
+(b) With primary creep,constant ductility,0.0354813,0.410635,218.386
+(b) With primary creep,constant ductility,0.0398107,0.419614,216.601
+(b) With primary creep,constant ductility,0.0446684,0.428627,214.81
+(b) With primary creep,constant ductility,0.0501187,0.437671,213.012
+(b) With primary creep,constant ductility,0.0562341,0.44674,211.21
+(b) With primary creep,constant ductility,0.0630957,0.455831,209.403
+(b) With primary creep,constant ductility,0.0707946,0.46494,207.593
+(b) With primary creep,constant ductility,0.0794328,0.474064,205.779
+(b) With primary creep,constant ductility,0.0891251,0.483199,203.964
+(b) With primary creep,constant ductility,0.1,0.492341,202.147
+(b) With primary creep,constant ductility,0.112202,0.501487,200.329
+(b) With primary creep,constant ductility,0.125893,0.510633,198.511
+(b) With primary creep,constant ductility,0.141254,0.519776,196.694
+(b) With primary creep,constant ductility,0.158489,0.528913,194.878
+(b) With primary creep,constant ductility,0.177828,0.538042,193.064
+(b) With primary creep,constant ductility,0.199526,0.547158,191.252
+(b) With primary creep,constant ductility,0.223872,0.556258,189.443
+(b) With primary creep,constant ductility,0.251189,0.565342,187.638
+(b) With primary creep,constant ductility,0.281838,0.574404,185.837
+(b) With primary creep,constant ductility,0.316228,0.583443,184.04
+(b) With primary creep,constant ductility,0.354813,0.592457,182.248
+(b) With primary creep,constant ductility,0.398107,0.601443,180.463
+(b) With primary creep,constant ductility,0.446684,0.610398,178.683
+(b) With primary creep,constant ductility,0.501187,0.619321,176.909
+(b) With primary creep,constant ductility,0.562341,0.628209,175.143
+(b) With primary creep,constant ductility,0.630957,0.637061,173.383
+(b) With primary creep,constant ductility,0.707946,0.645874,171.632
+(b) With primary creep,constant ductility,0.794328,0.654646,169.888
+(b) With primary creep,constant ductility,0.891251,0.663377,168.153
+(b) With primary creep,constant ductility,1,0.672063,166.427
+(b) With primary creep,constant ductility,1.12202,0.680705,164.709
+(b) With primary creep,constant ductility,1.25893,0.689299,163.001
+(b) With primary creep,constant ductility,1.41254,0.697845,161.302
+(b) With primary creep,constant ductility,1.58489,0.706342,159.614
+(b) With primary creep,constant ductility,1.77828,0.714788,157.935
+(b) With primary creep,constant ductility,1.99526,0.723181,156.267
+(b) With primary creep,constant ductility,2.23872,0.731522,154.609
+(b) With primary creep,constant ductility,2.51189,0.739808,152.962
+(b) With primary creep,constant ductility,2.81838,0.74804,151.326
+(b) With primary creep,constant ductility,3.16228,0.756215,149.701
+(b) With primary creep,constant ductility,3.54813,0.764333,148.088
+(b) With primary creep,constant ductility,3.98107,0.772394,146.486
+(b) With primary creep,constant ductility,4.46684,0.780397,144.895
+(b) With primary creep,constant ductility,5.01187,0.78834,143.317
+(b) With primary creep,constant ductility,5.62341,0.796224,141.75
+(b) With primary creep,constant ductility,6.30957,0.804047,140.195
+(b) With primary creep,constant ductility,7.07946,0.81181,138.652
+(b) With primary creep,constant ductility,7.94328,0.819511,137.121
+(b) With primary creep,constant ductility,8.91251,0.827161,135.601
+(b) With primary creep,constant ductility,10,0.834924,134.058
+(b) With primary creep,constant ductility,11.2202,0.842842,132.484
+(b) With primary creep,constant ductility,12.5893,0.850895,130.884
+(b) With primary creep,constant ductility,14.1254,0.859063,129.26
+(b) With primary creep,constant ductility,15.8489,0.867325,127.618
+(b) With primary creep,constant ductility,17.7828,0.875662,125.961
+(b) With primary creep,constant ductility,19.9526,0.884057,124.293
+(b) With primary creep,constant ductility,22.3872,0.892492,122.616
+(b) With primary creep,constant ductility,25.1189,0.900951,120.935
+(b) With primary creep,constant ductility,28.1838,0.909419,119.252
+(b) With primary creep,constant ductility,31.6228,0.917882,117.57
+(b) With primary creep,constant ductility,35.4813,0.926328,115.891
+(b) With primary creep,constant ductility,39.8107,0.934744,114.219
+(b) With primary creep,constant ductility,44.6684,0.943121,112.554
+(b) With primary creep,constant ductility,50.1187,0.951449,110.898
+(b) With primary creep,constant ductility,56.2341,0.959721,109.254
+(b) With primary creep,constant ductility,63.0957,0.967928,107.623
+(b) With primary creep,constant ductility,70.7946,0.976064,106.006
+(b) With primary creep,constant ductility,79.4328,0.984125,104.404
+(b) With primary creep,constant ductility,89.1251,0.992105,102.818
+(b) With primary creep,constant ductility,100,1,101.249
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.01,0.688633,237.335
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.0112202,0.699242,235.679
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.0125893,0.709739,234.007
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.0141254,0.720116,232.321
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.0158489,0.730362,230.62
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.0177828,0.740472,228.906
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.0199526,0.750436,227.179
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.0223872,0.760248,225.44
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.0251189,0.769899,223.691
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.0281838,0.779384,221.932
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.0316228,0.788696,220.163
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.0354813,0.797829,218.386
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.0398107,0.806776,216.601
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.0446684,0.815533,214.81
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.0501187,0.824094,213.012
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.0562341,0.832454,211.21
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.0630957,0.84061,209.403
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.0707946,0.848557,207.593
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.0794328,0.856291,205.779
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.0891251,0.86381,203.964
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.1,0.87111,202.147
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.112202,0.878189,200.329
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.125893,0.885044,198.511
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.141254,0.891674,196.694
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.158489,0.898078,194.878
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.177828,0.904253,193.064
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.199526,0.910198,191.252
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.223872,0.915914,189.443
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.251189,0.9214,187.638
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.281838,0.926655,185.837
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.316228,0.931681,184.04
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.354813,0.936476,182.248
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.398107,0.941043,180.463
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.446684,0.945381,178.683
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.501187,0.949492,176.909
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.562341,0.953377,175.143
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.630957,0.957038,173.383
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.707946,0.960477,171.632
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.794328,0.963694,169.888
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",0.891251,0.966693,168.153
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",1,0.969476,166.427
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",1.12202,0.972044,164.709
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",1.25893,0.974401,163.001
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",1.41254,0.976549,161.302
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",1.58489,0.97849,159.614
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",1.77828,0.980228,157.935
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",1.99526,0.981766,156.267
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",2.23872,0.983105,154.609
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",2.51189,0.984251,152.962
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",2.81838,0.985204,151.326
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",3.16228,0.98597,149.701
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",3.54813,0.986551,148.088
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",3.98107,0.98695,146.486
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",4.46684,0.987171,144.895
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",5.01187,0.987218,143.317
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",5.62341,0.987093,141.75
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",6.30957,0.9868,140.195
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",7.07946,0.986343,138.652
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",7.94328,0.985725,137.121
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",8.91251,0.98498,135.601
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",10,0.984584,134.058
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",11.2202,0.984642,132.484
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",12.5893,0.985081,130.884
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",14.1254,0.98583,129.26
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",15.8489,0.986821,127.618
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",17.7828,0.987992,125.961
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",19.9526,0.989288,124.293
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",22.3872,0.990654,122.616
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",25.1189,0.992043,120.935
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",28.1838,0.993413,119.252
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",31.6228,0.994726,117.57
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",35.4813,0.995948,115.891
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",39.8107,0.99705,114.219
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",44.6684,0.998007,112.554
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",50.1187,0.998797,110.898
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",56.2341,0.999401,109.254
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",63.0957,0.999807,107.623
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",70.7946,1,106.006
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",79.4328,0.999972,104.404
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",89.1251,0.999716,102.818
+(b) With primary creep,"increases with strain rate, $n_1$ = 0.28",100,0.999227,101.249
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.01,0.60913,237.335
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.0112202,0.624075,235.679
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.0125893,0.639043,234.007
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.0141254,0.654016,232.321
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.0158489,0.668975,230.62
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.0177828,0.683898,228.906
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.0199526,0.698766,227.179
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.0223872,0.713557,225.44
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.0251189,0.728248,223.691
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.0281838,0.742817,221.932
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.0316228,0.757241,220.163
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.0354813,0.771494,218.386
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.0398107,0.785553,216.601
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.0446684,0.799392,214.81
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.0501187,0.812985,213.012
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.0562341,0.826306,211.21
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.0630957,0.839329,209.403
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.0707946,0.852026,207.593
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.0794328,0.864371,205.779
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.0891251,0.876337,203.964
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.1,0.887897,202.147
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.112202,0.899023,200.329
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.125893,0.90969,198.511
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.141254,0.919871,196.694
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.158489,0.929542,194.878
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.177828,0.938677,193.064
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.199526,0.947253,191.252
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.223872,0.955248,189.443
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.251189,0.96264,187.638
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.281838,0.96941,185.837
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.316228,0.975539,184.04
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.354813,0.981012,182.248
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.398107,0.985814,180.463
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.446684,0.989932,178.683
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.501187,0.993357,176.909
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.562341,0.996081,175.143
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.630957,0.998098,173.383
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.707946,0.999404,171.632
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.794328,1,169.888
+(b) With primary creep,"stress-modified, cast BQ, with shelves",0.891251,0.999886,168.153
+(b) With primary creep,"stress-modified, cast BQ, with shelves",1,0.999068,166.427
+(b) With primary creep,"stress-modified, cast BQ, with shelves",1.12202,0.99755,164.709
+(b) With primary creep,"stress-modified, cast BQ, with shelves",1.25893,0.995342,163.001
+(b) With primary creep,"stress-modified, cast BQ, with shelves",1.41254,0.992455,161.302
+(b) With primary creep,"stress-modified, cast BQ, with shelves",1.58489,0.988902,159.614
+(b) With primary creep,"stress-modified, cast BQ, with shelves",1.77828,0.984698,157.935
+(b) With primary creep,"stress-modified, cast BQ, with shelves",1.99526,0.97986,156.267
+(b) With primary creep,"stress-modified, cast BQ, with shelves",2.23872,0.974407,154.609
+(b) With primary creep,"stress-modified, cast BQ, with shelves",2.51189,0.968359,152.962
+(b) With primary creep,"stress-modified, cast BQ, with shelves",2.81838,0.961738,151.326
+(b) With primary creep,"stress-modified, cast BQ, with shelves",3.16228,0.954567,149.701
+(b) With primary creep,"stress-modified, cast BQ, with shelves",3.54813,0.94687,148.088
+(b) With primary creep,"stress-modified, cast BQ, with shelves",3.98107,0.938673,146.486
+(b) With primary creep,"stress-modified, cast BQ, with shelves",4.46684,0.930002,144.895
+(b) With primary creep,"stress-modified, cast BQ, with shelves",5.01187,0.920883,143.317
+(b) With primary creep,"stress-modified, cast BQ, with shelves",5.62341,0.911344,141.75
+(b) With primary creep,"stress-modified, cast BQ, with shelves",6.30957,0.901411,140.195
+(b) With primary creep,"stress-modified, cast BQ, with shelves",7.07946,0.891113,138.652
+(b) With primary creep,"stress-modified, cast BQ, with shelves",7.94328,0.880478,137.121
+(b) With primary creep,"stress-modified, cast BQ, with shelves",8.91251,0.869552,135.601
+(b) With primary creep,"stress-modified, cast BQ, with shelves",10,0.858693,134.058
+(b) With primary creep,"stress-modified, cast BQ, with shelves",11.2202,0.848011,132.484
+(b) With primary creep,"stress-modified, cast BQ, with shelves",12.5893,0.837493,130.884
+(b) With primary creep,"stress-modified, cast BQ, with shelves",14.1254,0.827125,129.26
+(b) With primary creep,"stress-modified, cast BQ, with shelves",15.8489,0.816894,127.618
+(b) With primary creep,"stress-modified, cast BQ, with shelves",17.7828,0.806787,125.961
+(b) With primary creep,"stress-modified, cast BQ, with shelves",19.9526,0.79679,124.293
+(b) With primary creep,"stress-modified, cast BQ, with shelves",22.3872,0.786894,122.616
+(b) With primary creep,"stress-modified, cast BQ, with shelves",25.1189,0.777089,120.935
+(b) With primary creep,"stress-modified, cast BQ, with shelves",28.1838,0.767366,119.252
+(b) With primary creep,"stress-modified, cast BQ, with shelves",31.6228,0.757717,117.57
+(b) With primary creep,"stress-modified, cast BQ, with shelves",35.4813,0.748139,115.891
+(b) With primary creep,"stress-modified, cast BQ, with shelves",39.8107,0.738625,114.219
+(b) With primary creep,"stress-modified, cast BQ, with shelves",44.6684,0.729174,112.554
+(b) With primary creep,"stress-modified, cast BQ, with shelves",50.1187,0.719783,110.898
+(b) With primary creep,"stress-modified, cast BQ, with shelves",56.2341,0.710452,109.254
+(b) With primary creep,"stress-modified, cast BQ, with shelves",63.0957,0.701181,107.623
+(b) With primary creep,"stress-modified, cast BQ, with shelves",70.7946,0.691971,106.006
+(b) With primary creep,"stress-modified, cast BQ, with shelves",79.4328,0.682253,104.404
+(b) With primary creep,"stress-modified, cast BQ, with shelves",89.1251,0.670535,102.818
+(b) With primary creep,"stress-modified, cast BQ, with shelves",100,0.657049,101.249
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.01,1,237.335
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.0112202,0.994122,235.679
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.0125893,0.988159,234.007
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.0141254,0.982115,232.321
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.0158489,0.975991,230.62
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.0177828,0.96979,228.906
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.0199526,0.963515,227.179
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.0223872,0.957169,225.44
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.0251189,0.950754,223.691
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.0281838,0.944273,221.932
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.0316228,0.93773,220.163
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.0354813,0.931127,218.386
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.0398107,0.924468,216.601
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.0446684,0.917754,214.81
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.0501187,0.910991,213.012
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.0562341,0.90418,211.21
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.0630957,0.897324,209.403
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.0707946,0.890427,207.593
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.0794328,0.883493,205.779
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.0891251,0.876522,203.964
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.1,0.86952,202.147
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.112202,0.862489,200.329
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.125893,0.855432,198.511
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.141254,0.848351,196.694
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.158489,0.841251,194.878
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.177828,0.834132,193.064
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.199526,0.827,191.252
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.223872,0.819855,189.443
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.251189,0.812702,187.638
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.281838,0.805542,185.837
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.316228,0.798378,184.04
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.354813,0.791213,182.248
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.398107,0.784049,180.463
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.446684,0.776888,178.683
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.501187,0.769734,176.909
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.562341,0.762587,175.143
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.630957,0.755451,173.383
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.707946,0.748328,171.632
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.794328,0.741219,169.888
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",0.891251,0.734126,168.153
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",1,0.727052,166.427
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",1.12202,0.719998,164.709
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",1.25893,0.712966,163.001
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",1.41254,0.705958,161.302
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",1.58489,0.698976,159.614
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",1.77828,0.69202,157.935
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",1.99526,0.685093,156.267
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",2.23872,0.678196,154.609
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",2.51189,0.671331,152.962
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",2.81838,0.664498,151.326
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",3.16228,0.657699,149.701
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",3.54813,0.650935,148.088
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",3.98107,0.644207,146.486
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",4.46684,0.637516,144.895
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",5.01187,0.630864,143.317
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",5.62341,0.624251,141.75
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",6.30957,0.617679,140.195
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",7.07946,0.611147,138.652
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",7.94328,0.604658,137.121
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",8.91251,0.598211,135.601
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",10,0.591799,134.058
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",11.2202,0.585407,132.484
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",12.5893,0.57902,130.884
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",14.1254,0.572626,129.26
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",15.8489,0.566216,127.618
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",17.7828,0.559786,125.961
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",19.9526,0.553332,124.293
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",22.3872,0.546852,122.616
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",25.1189,0.540346,120.935
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",28.1838,0.533816,119.252
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",31.6228,0.527264,117.57
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",35.4813,0.520694,115.891
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",39.8107,0.514109,114.219
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",44.6684,0.507514,112.554
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",50.1187,0.500915,110.898
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",56.2341,0.494315,109.254
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",63.0957,0.487721,107.623
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",70.7946,0.481138,106.006
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",79.4328,0.47457,104.404
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",89.1251,0.468023,102.818
+(b) With primary creep,"time fraction, rupture time $\propto 1/\sigma$",100,0.461502,101.249
