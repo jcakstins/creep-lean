@@ -1,0 +1,27 @@
+title = "Bounds on creep damage for every material in a scatter band"
+journal = "European Journal of Mechanics - A/Solids"
+date = "30 December 2026"
+
+[[supplement]]
+part = 7
+title = "Bounds for constant elastic moduli"
+sections = ["setting", "two_runs", "one_run", "weak_form", "loads", "appendix_derivations", "appendix_lean"]
+without = [
+    "Self-equilibrated stress",
+    "Influence of scatter during a dwell",
+    "sec:cycles",
+    "app:layer",
+    "Slices with different moduli",
+    "Stresses in a thick-walled tube",
+    "Elastic solution for the pipe",
+]
+
+[[supplement]]
+part = 8
+title = "Bounds for elastic moduli that increase during creep"
+sections = ["growth", "bounds", "appendix_derivations", "appendix_lean"]
+without = [
+    "Stress rate of the layer",
+    "Initial stress of a pre-carburised layer",
+    "Thin layer",
+]

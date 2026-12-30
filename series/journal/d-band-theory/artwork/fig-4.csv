@@ -1,0 +1,17 @@
+quantity,scatter_factor,share_of_the_depth,"bound, reference solution as trial","bound, optimised trial",largest value found,fast solution
+creep strain of the least stressed face,1.02,,1.1355,1.0773,1.0772,1.0222
+creep strain of the least stressed face,1.1,,1.6643,1.3882,1.3866,1.1111
+creep strain of the least stressed face,1.5,,4.1222,3.1007,2.9452,1.5583
+creep strain of the least stressed face,2,,6.977,5.4233,4.903,2.1198
+creep strain of the least stressed face,3.317,,14.081,11.755,10.001,3.6006
+damage of the least stressed fibre,1.02,,1.0751,1.0431,1.043,1.0182
+damage of the least stressed fibre,1.1,,1.3811,1.2328,1.2213,1.091
+damage of the least stressed fibre,1.5,,3.1433,2.5249,2.2294,1.4525
+damage of the least stressed fibre,2,,5.6424,4.3967,3.6384,1.902
+damage of the least stressed fibre,3.317,,12.825,9.5234,7.5543,3.083
+mean damage of a region,2,0.04167,11.746,6.3606,4.3413,1.8206
+mean damage of a region,2,0.08333,7.5092,4.9334,3.9236,1.8742
+mean damage of a region,2,0.1667,4.8447,3.7817,3.2593,1.9478
+mean damage of a region,2,0.3333,3.2169,2.7367,2.4207,2.0096
+mean damage of a region,2,0.5,2.6153,2.2623,2.0225,2.0218
+mean damage of a region,2,1,2.0029,2,2,2

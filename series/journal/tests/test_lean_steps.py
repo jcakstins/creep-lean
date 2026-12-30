@@ -3,6 +3,7 @@ Lean proofs in `lean/Journal`."""
 
 from __future__ import annotations
 
+import math
 import re
 from pathlib import Path
 
@@ -11,6 +12,8 @@ import pytest
 import sympy as sp
 from scipy.integrate import solve_ivp
 from scipy.optimize import brentq
+
+from part6 import growth
 
 LEAN = Path(__file__).resolve().parents[1] / "lean" / "Journal"
 
@@ -113,3 +116,25 @@ def test_the_bound_for_a_bulk_that_yields_holds_and_is_sharp() -> None:
     assert all(excess <= bound + 1e-6 for excess, bound, _ in cases)
     assert sum(again for *_, again in cases) > 20
     assert max(excess / bound for excess, bound, _ in cases if bound > 1e-3) > 0.9
+
+
+def test_steps_on_crack_growth_with_numbers() -> None:
+    """A crack that starts deeper stays deeper, and N equal dwells stay below N times one bound."""
+    law, load = growth.GrowthLaw(), 40.0
+    zones = [growth.Zone(0.14, 0.01, 1.37), growth.Zone(math.inf, 0.21)]
+    starts = np.geomspace(0.005, 0.3, 12)
+    ends = [growth.depth_after(load, start, zones, 9.82, 0.42, law) for start in starts]
+    assert np.all(np.diff(ends) >= 0) and ends[-1] > ends[0]
+
+    modulus, follow, first, hours, q = 146e3, 3.0, 300.0, 1000.0, law.exponent
+    for exponent, rate in ((3.0, 1e-6), (9.82, 1e-7), (9.82, 1e-3)):
+
+        def relax(_: float, now: np.ndarray, n: float = exponent, r: float = rate) -> list[float]:
+            creep = r * (now[0] / first) ** n
+            return [-modulus / follow * creep, (now[0] * creep) ** q]
+
+        run = solve_ivp(relax, (0, hours), [first, 0], "LSODA", rtol=1e-9, atol=1e-12)
+        last, found = run.y[:, -1]
+        bound = (follow * (first**2 - last**2) / (2 * modulus)) ** q * hours ** (1 - q)
+        whole = (follow * first**2 / (2 * modulus)) ** q * hours ** (1 - q)
+        assert found <= bound <= whole

@@ -41,6 +41,27 @@ def test_crowded_cracks_reach_the_energy_limit(n: float) -> None:
     assert solve(Crack(n, 0.5, 8)).driving_force == pytest.approx(crowded_length(1, n), rel=0.005)
 
 
+@pytest.mark.parametrize("along", [-0.5, 0.5, 1.0])
+def test_linear_material_does_not_feel_the_strain_along_the_front(along: float) -> None:
+    """By superposition C* is that of plane strain at the same stress across the crack. The strain
+    rate across it, and so the creep power, is smaller by the factor (2 + along)/2."""
+    force = solve(Crack(1.0, 40, 40, along=along)).driving_force
+    assert force == pytest.approx(EDGE_CRACK * (2 + along) / 2, rel=0.01)
+
+
+@pytest.mark.parametrize("along", [-0.5, 1.0])
+@pytest.mark.parametrize("n", [1.0, 5.0, N])
+def test_crowded_cracks_release_all_but_the_work_along_the_front(n: float, along: float) -> None:
+    """Far from the cracks both strain rates do work. Between them only that along the front does,
+    at the stress of a bar."""
+    whole = (4 / 3 * (1 + along + along**2)) ** ((1 + 1 / n) / 2)
+    strip = abs(along) ** (1 + 1 / n)
+    across = 2 / 3 * (2 + along) * (4 / 3 * (1 + along + along**2)) ** ((1 / n - 1) / 2)
+    expected = n / (n + 1) * (whole - strip) / across
+    found = solve(Crack(n, 0.5, 8, along=along)).driving_force
+    assert found == pytest.approx(expected, rel=0.005)
+
+
 @pytest.mark.parametrize("n", [1.0, 3.0, 5.0, 7.0, N, 12.0])
 def test_shallow_factor_fits_the_finite_elements(n: float) -> None:
     assert solve(Crack(n, 40, 40)).driving_force == pytest.approx(shallow_factor(n), rel=0.01)

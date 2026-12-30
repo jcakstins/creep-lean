@@ -1,14 +1,14 @@
 """Finite elements: C* of an edge crack in creeping material, with or without a surface layer.
 
-Steady-state creep is solved as its nonlinear elastic analogue: displacement stands for
-velocity, strain for strain rate, and J for C*. The body is in plane strain and nearly
-incompressible. The crack runs from the free surface `x = 0` to `x = depth` on the plane
-`y = 0`. That plane and `y = height` are planes of mirror symmetry, so the model is one cell of
-a row of equal parallel cracks spaced `2·height` apart; a large height gives a single crack.
-With a `neighbour` on `y = height`, cracks of two depths alternate, spaced `height` apart.
-The plane `x = width` is a third plane of symmetry. With `free_back` it is instead the free back
-face of a wall, which the plane `y = height` keeps from rotating. The section is stretched in `y`
-at the unit strain rate.
+Steady-state creep is solved as its nonlinear elastic analogue: displacement stands for velocity,
+strain for strain rate, and J for C*. The strain rate along the crack front is uniform. It is zero
+(plane strain) unless `along` is given. The material is nearly incompressible. The crack runs from
+the free surface `x = 0` to `x = depth` on the plane `y = 0`. That plane and `y = height` are
+planes of mirror symmetry, so the model is one cell of a row of equal parallel cracks spaced
+`2·height` apart; a large height gives a single crack. With a `neighbour` on `y = height`, cracks
+of two depths alternate, spaced `height` apart. The plane `x = width` is a third plane of
+symmetry. With `free_back` it is instead the free back face of a wall, which the plane `y =
+height` keeps from rotating. The section is stretched in `y` at the unit strain rate.
 
 Everything is normalised: the depth is 1, and the bulk material has the stress 1 at an
 equivalent strain rate of 1. A layer `0 < x < layer` creeps by the same power law and is
@@ -44,6 +44,7 @@ class Crack(NamedTuple):
     strength: float = 1.0
     neighbour: float = 0.0  # depth of a second crack, on the plane y = height
     free_back: bool = False  # the plane x = width is a free surface
+    along: float = 0.0  # strain rate along the front over that across the crack, -1/2 if uniaxial
 
 
 class Solution(NamedTuple):
@@ -121,11 +122,12 @@ def _strain_matrix(gradient: Array) -> Array:
     return b
 
 
-def _respond(strain: Array, strength: Array, n: float) -> tuple[Array, Array, Array]:
+def _respond(strain: Array, strength: Array, n: float, along: float) -> tuple[Array, Array, Array]:
     """Work rate density, stress and tangent of the power-law material at the strain rates."""
-    a = strain @ SHAPE
-    equivalent = np.sqrt(np.einsum("ei,ei->e", a, strain) + FLOOR**2)
-    volume = strain @ TRACE
+    out = 2 / 9 * along * TRACE  # half the gradient of the terms in the strain along the front
+    a = strain @ SHAPE - out
+    equivalent = np.sqrt(np.einsum("ei,ei->e", a - out, strain) + 4 / 9 * along**2 + FLOOR**2)
+    volume = strain @ TRACE + along
     flow = strength * equivalent ** (1 / n)
     density = n / (n + 1) * flow * equivalent + BULK_MODULUS / 2 * volume**2
     secant = flow / equivalent
@@ -143,7 +145,7 @@ def _solve(crack: Crack, mesh: _Mesh) -> Array:
     strength = np.where(mesh.centre < crack.layer, crack.strength, 1.0)
     u = np.zeros(size)
     u[1::2] = mesh.py
-    u[0::2] = crack.width - mesh.px  # incompressible in plane strain: equal and opposite rates
+    u[0::2] = (1 + crack.along) * (crack.width - mesh.px)  # incompressible
     fixed = np.zeros(size, dtype=bool)
     fixed[1::2] = ((mesh.py == crack.height) & (mesh.px >= crack.neighbour)) | (
         (mesh.py == 0) & (mesh.px >= 1.0)
@@ -159,7 +161,7 @@ def _solve(crack: Crack, mesh: _Mesh) -> Array:
         stiffness = np.zeros((len(mesh.nodes), 16, 16))
         for b in matrices:
             density, stress, modulus = _respond(
-                np.einsum("eij,ej->ei", b, v[mesh.dofs]), strength, n
+                np.einsum("eij,ej->ei", b, v[mesh.dofs]), strength, n, crack.along
             )
             energy += float(density @ mesh.area)
             force += np.einsum("eji,ej,e->ei", b, stress, mesh.area)
@@ -223,7 +225,7 @@ def solve(crack: Crack, finest: float = 5e-3, growth: float = 0.3) -> Solution:
         for gradient, bilinear in mesh.gradients:
             slope = np.einsum("eia,ei->ea", bilinear, nodal)
             strain = np.einsum("eij,ej->ei", _strain_matrix(gradient), u[mesh.dofs])
-            density, stress, _ = _respond(strain, strength, n)
+            density, stress, _ = _respond(strain, strength, n, crack.along)
             along = np.stack(
                 [
                     np.einsum("ei,ei->e", gradient[:, :, 0], u[2 * mesh.nodes]),
@@ -235,12 +237,15 @@ def solve(crack: Crack, finest: float = 5e-3, growth: float = 0.3) -> Solution:
             flux_y = stress[:, 2] * along[:, 0] + stress[:, 1] * along[:, 1]
             total += float(((flux_x * slope[:, 0] + flux_y * slope[:, 1]) * mesh.area).sum())
         values.append(2 * total)  # the model is half of the body
-    plain = (2 / np.sqrt(3)) ** (1 + 1 / n)  # stress of the uncracked bulk = its creep power
+    far = np.sqrt(4 / 3 * (1 + crack.along + crack.along**2))  # its equivalent strain rate
+    plain = 2 / 3 * (2 + crack.along) * far ** (1 / n - 1)  # stress across the crack = creep power
     at_tip = plain * (crack.strength if crack.layer > 1.0 else 1.0)
     load = 0.0
     for gradient, _ in mesh.gradients:
         strain = np.einsum("eij,ej->ei", _strain_matrix(gradient), u[mesh.dofs])
-        load += float(_respond(strain, strength, n)[1][:, 1] @ mesh.area) / crack.height
+        load += (
+            float(_respond(strain, strength, n, crack.along)[1][:, 1] @ mesh.area) / crack.height
+        )
     uncracked = plain * (crack.width + (crack.strength - 1) * crack.layer)
     mean = float(np.mean(values))
     return Solution(mean / at_tip, float(np.ptp(values)) / mean, load / uncracked)
