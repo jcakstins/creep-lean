@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import math
 import re
+from fractions import Fraction
+from itertools import permutations
 from pathlib import Path
 
 import numpy as np
@@ -195,3 +197,39 @@ def test_the_transient_and_the_stress_states_of_a_crack() -> None:
     free = min(np.linspace(0, 1, 20001), key=dissipation)  # no strain rate along the front
     assert free == pytest.approx(0.5, abs=1e-3)
     assert dissipation(free) == pytest.approx((math.sqrt(3) / 2) ** 10.82)
+
+
+def share_above(casts: list[tuple[float, float]], curves: list) -> Fraction:
+    """The share of all orders of the casts in which the last one exceeds, on one of the damage
+    curves at least, the highest factor of the others times the damage of their geometric mean."""
+    above = 0
+    orders = list(permutations(casts))
+    for *tested, (life, ductility) in orders:
+        mean = [math.prod(values) ** (1 / len(tested)) for values in zip(*tested, strict=True)]
+        factor = max(max(mean[0] / k, mean[1] / y) for k, y in tested)
+        damages = [
+            (curve(ductility / life) / ductility, curve(mean[1] / mean[0]) / mean[1])
+            for curve in curves
+        ]
+        above += any(cast > factor * reference * (1 + 1e-12) for cast, reference in damages)
+    return Fraction(above, len(orders))
+
+
+def test_a_reference_from_the_tests_serves_one_component_and_not_two() -> None:
+    def constant_stress(time: float) -> float:
+        return time
+
+    def relaxed(_: float) -> float:
+        return 1.0
+
+    three = [(1.0, 1.0), (4.0, 1 / 4), (16.0, 1 / 16)]
+    assert share_above(three, [constant_stress, relaxed]) == Fraction(2, 3)
+    random = np.random.default_rng(5)
+    reached = 0
+    for _ in range(40):
+        casts = [tuple(np.exp(pair)) for pair in random.normal(size=(5, 2))]
+        for curve in (constant_stress, relaxed, math.sqrt, math.log1p):
+            share = share_above(casts, [curve])
+            assert share <= Fraction(1, 5)
+            reached += share == Fraction(1, 5)
+    assert reached > 0

@@ -149,4 +149,118 @@ theorem unknown_dependence_of_damage {G : ℝ → ℝ} {T : ℝ} (hG : Monotone 
   · obtain ⟨γ, hγ, h3⟩ := Part9.exists_worst_link P D hm
     exact ⟨γ, hγ, (h1 γ hγ).trans h3⟩
 
+section OneComponent
+
+open Part9 Finset
+
+/-- If no value exceeds its factor times `d`, the value at each place of the falling order does not
+exceed the factor at the same place times `d`. -/
+theorem highest_le_mul {m : ℕ} {x f : Fin m → ℝ} {d : ℝ} (hd : 0 ≤ d) (h : ∀ i, x i ≤ f i * d)
+    (j : Fin m) : highest x j ≤ highest f j * d := by
+  have h1 := (le_highest_iff x j (highest x j)).1 le_rfl
+  by_contra hc
+  rw [not_le] at hc
+  have h2 : #{i | highest x j ≤ x i} ≤ #{i | f i > highest f j} := by
+    refine Finset.card_le_card fun i hi => ?_
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
+    exact lt_of_mul_lt_mul_right (hc.trans_le (hi.trans (h i))) hd
+  have h3 : ∃ v, highest f j < v ∧ ∀ i, highest f j < f i → v ≤ f i := by
+    classical
+    rcases (Finset.univ.filter fun i => highest f j < f i).eq_empty_or_nonempty with h0 | h0
+    · refine ⟨highest f j + 1, by linarith, fun i hi => ?_⟩
+      have : i ∈ (Finset.univ.filter fun i => highest f j < f i) := by simp [hi]
+      simp [h0] at this
+    · obtain ⟨i, hi, hle⟩ := Finset.exists_min_image _ f h0
+      exact ⟨f i, by simpa using hi, fun l hl => hle l (by simp [hl])⟩
+  obtain ⟨v, hv, hv'⟩ := h3
+  have h4 : #{i | f i > highest f j} ≤ #{i | v ≤ f i} :=
+    Finset.card_le_card fun i hi => by
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
+      exact hv' i hi
+  exact absurd ((le_highest_iff f j v).2 (h1.trans_le (h2.trans h4))) (not_le.2 hv)
+
+/-- The damage of a cast follows from the solution for a reference material and the two ratios of
+the cast relative to it, whichever cast of the model is the reference. -/
+theorem castDamage_relative {D : ℝ → ℝ} {T k y k₀ y₀ : ℝ} (hk : 0 < k) (hy : 0 < y)
+    (hk₀ : 0 < k₀) (hy₀ : 0 < y₀) :
+    castDamage (fun t => castDamage D t k₀ y₀) T (k / k₀) (y / y₀) = castDamage D T k y := by
+  have h1 : y₀ / k₀ * (y / y₀ / (k / k₀) * T) = y / k * T := by field_simp
+  simp only [castDamage, h1]
+  field_simp
+
+variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+
+/-- **One component of an untested cast.** The component, the point in it and the time `T` are
+fixed. The damages there of `m + 1` casts are exchangeable, and the first `m` casts are tested. The
+reference material, with the ratios `k₀` and `y₀`, may be any material of the model, also one that
+is chosen from the tests. The probability that the damage of the last cast exceeds the highest
+scatter factor of the tested casts, relative to this reference, times the damage of the reference
+is at most `1 / (m + 1)`, and `(j + 1) / (m + 1)` for the factor at the place `j` counted from
+zero. -/
+theorem untested_cast_one_component {m : ℕ} {k y : Fin (m + 1) → Ω → ℝ} {k₀ y₀ : Ω → ℝ}
+    {D : ℝ → ℝ} {T : ℝ} (hD : Slowing D) (hT : 0 < T) (hk : ∀ i ω, 0 < k i ω)
+    (hy : ∀ i ω, 0 < y i ω) (hk₀ : ∀ ω, 0 < k₀ ω) (hy₀ : ∀ ω, 0 < y₀ ω)
+    (hm : ∀ i, Measurable fun ω => castDamage D T (k i ω) (y i ω))
+    (h : Exchangeable μ fun i ω => castDamage D T (k i ω) (y i ω)) (j : Fin m) :
+    μ.real {ω | highest (fun i : Fin m => scatterFactor (k i.castSucc ω / k₀ ω)
+        (y i.castSucc ω / y₀ ω)) j * castDamage D T (k₀ ω) (y₀ ω) <
+      castDamage D T (k (Fin.last m) ω) (y (Fin.last m) ω)} ≤ ((j : ℝ) + 1) / (m + 1) := by
+  refine le_trans (measureReal_mono fun ω hω => ?_) (next_cast h hm j)
+  rw [mem_ofPred_eq] at hω ⊢
+  refine lt_of_le_of_lt (highest_le_mul (d := castDamage D T (k₀ ω) (y₀ ω)) (f := fun i : Fin m =>
+    scatterFactor (k i.castSucc ω / k₀ ω) (y i.castSucc ω / y₀ ω)) ?_ (fun i => ?_) j) hω
+  · exact div_nonneg (hD.nonneg (mul_pos (div_pos (hy₀ ω) (hk₀ ω)) hT)) (hy₀ ω).le
+  · have h1 := castDamage_le hD hT (hk₀ ω) (hy₀ ω) (hk i.castSucc ω) (hy i.castSucc ω)
+    rwa [scatterFactor, one_div_div, one_div_div]
+
+/-- The theorem applied: 19 of 20 casts with lognormal ratios are tested, the component is the bar
+of Part IX at the time 1, and the reference material is the first tested cast. -/
+theorem one_component_applies : (Measure.pi fun _ : Fin (19 + 1) =>
+    (gaussianReal 0 1).prod (gaussianReal 0 1)).real {z |
+    highest (fun i : Fin 19 => scatterFactor (Real.exp (z i.castSucc).1 / Real.exp (z 0).1)
+      (Real.exp (z i.castSucc).2 / Real.exp (z 0).2)) 0 *
+        castDamage Part9.Example.barDamage 1 (Real.exp (z 0).1) (Real.exp (z 0).2) <
+      castDamage Part9.Example.barDamage 1 (Real.exp (z (Fin.last 19)).1)
+        (Real.exp (z (Fin.last 19)).2)} ≤ 1 / 20 := by
+  have hf : Measurable fun z : ℝ × ℝ =>
+      castDamage Part9.Example.barDamage 1 (Real.exp z.1) (Real.exp z.2) :=
+    (Part9.Example.barDamage_measurable.comp (by fun_prop)).div (by fun_prop)
+  have h := untested_cast_one_component (k := fun i (z : Fin (19 + 1) → ℝ × ℝ) => Real.exp (z i).1)
+    (y := fun i z => Real.exp (z i).2) (k₀ := fun z => Real.exp (z 0).1)
+    (y₀ := fun z => Real.exp (z 0).2) Part9.Example.bar_slowing one_pos
+    (fun _ _ => Real.exp_pos _) (fun _ _ => Real.exp_pos _) (fun _ => Real.exp_pos _)
+    (fun _ => Real.exp_pos _) (fun i => hf.comp (measurable_pi_apply i))
+    (Part9.Example.drawn ((gaussianReal 0 1).prod (gaussianReal 0 1))
+      (e := (id : Fin (19 + 1) → _)) Function.injective_id hf) 0
+  norm_num at h ⊢
+  exact h
+
+/-- **Several components need a reference that is fixed before the tests.** Three casts with the
+life ratios 1, 4 and 16 and the inverse ductility ratios are taken in random order `π`. The first
+two are tested, and their geometric mean is the reference. In a bar under constant stress the
+damage is the time, and in a bar whose stress has relaxed completely it is constant. In one of the
+two bars the third cast exceeds the higher factor of the tested casts times the damage of the
+reference in 4 of the 6 orders, and not in 2 of them. -/
+theorem reference_from_the_tests :
+    (∀ π : Equiv.Perm (Fin 3), (∃ D ∈ ({fun t => t, fun _ => 1} : Set (ℝ → ℝ)),
+      max (scatterFactor ((4 : ℝ) ^ (π 0 : ℕ) / 2 ^ (π 0 + π 1 : ℕ))
+          ((1 / 4 : ℝ) ^ (π 0 : ℕ) / (1 / 2) ^ (π 0 + π 1 : ℕ)))
+        (scatterFactor ((4 : ℝ) ^ (π 1 : ℕ) / 2 ^ (π 0 + π 1 : ℕ))
+          ((1 / 4 : ℝ) ^ (π 1 : ℕ) / (1 / 2) ^ (π 0 + π 1 : ℕ))) *
+        castDamage D 1 (2 ^ (π 0 + π 1 : ℕ)) ((1 / 2) ^ (π 0 + π 1 : ℕ)) <
+      castDamage D 1 (4 ^ (π 2 : ℕ)) ((1 / 4) ^ (π 2 : ℕ))) ↔ π 2 ≠ 1) ∧
+    #{π : Equiv.Perm (Fin 3) | π 2 ≠ 1} = 4 ∧ Fintype.card (Equiv.Perm (Fin 3)) = 6 := by
+  refine ⟨fun π => ?_, by decide, by decide⟩
+  have h01 : π 0 ≠ π 1 := π.injective.ne (by decide)
+  have h02 : π 0 ≠ π 2 := π.injective.ne (by decide)
+  have h12 : π 1 ≠ π 2 := π.injective.ne (by decide)
+  simp only [mem_insert_iff, mem_singleton_iff, exists_eq_or_imp, exists_eq_left, castDamage,
+    scatterFactor]
+  generalize π 0 = a at *
+  generalize π 1 = b at *
+  generalize π 2 = c at *
+  fin_cases a <;> fin_cases b <;> fin_cases c <;> simp_all <;> norm_num
+
+end OneComponent
+
 end Journal
