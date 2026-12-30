@@ -138,3 +138,38 @@ def test_steps_on_crack_growth_with_numbers() -> None:
         bound = (follow * (first**2 - last**2) / (2 * modulus)) ** q * hours ** (1 - q)
         whole = (follow * first**2 / (2 * modulus)) ** q * hours ** (1 - q)
         assert found <= bound <= whole
+
+
+def test_a_creep_rate_independent_of_the_life_adds_to_the_scatter() -> None:
+    """All pairs of 40 lives and 30 creep rates, for three curves of the damage with time."""
+    rng = np.random.default_rng(6)
+    life, rate = rng.lognormal(0, 0.5, 40), rng.lognormal(0, 0.8, 30)
+    k, e = (values.ravel() for values in np.meshgrid(life, rate))
+    for curve in (np.sqrt, lambda t: 1 - np.exp(-t), lambda t: t):
+        time = 0.7
+        damage = np.log(curve(e * time) / (k * e))
+        parts = np.var(np.log(life)) + np.var(np.log(curve(rate * time) / rate))
+        assert np.var(damage) == pytest.approx(parts)
+        assert np.var(damage) >= np.var(np.log(life)) * (1 - 1e-12)
+
+
+def test_a_section_that_yields_and_creeps_faster_repeats_the_same_history() -> None:
+    """Two bars under a steady load, one of which is at its yield stress for a while."""
+    modulus, yield_stress, area, load, exponent = 1.0, 1.0, 0.5, 0.9, 3.0
+    slow = np.array([0.02, 1.0])
+
+    def history(faster: float, times: np.ndarray) -> np.ndarray:
+        def rates(_: float, now: np.ndarray) -> list[float]:
+            first = min(now[0], yield_stress)
+            stress = np.array([first, (load - area * first) / (1 - area)])
+            creep = faster * slow * stress**exponent
+            change = modulus * area * (creep[1] - creep[0])
+            return [0.0 if now[0] >= yield_stress and change > 0 else change, creep[0]]
+
+        run = solve_ivp(rates, (0, times[-1]), [0.9, 0.0], "RK45", times, rtol=1e-8, max_step=0.02)
+        return np.minimum(run.y, [[yield_stress], [np.inf]])
+
+    times = np.linspace(0, 4, 9)
+    once = history(1.0, times)
+    assert once[0, -1] == yield_stress and once[0, 0] < yield_stress
+    assert history(2.5, times / 2.5) == pytest.approx(once, rel=1e-4)

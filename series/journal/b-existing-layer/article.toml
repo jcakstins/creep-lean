@@ -1,0 +1,55 @@
+title = "Creep damage in components with a pre-existing carburised layer: limits of a homogeneous assessment with reduced ductility"
+journal = "International Journal of Pressure Vessels and Piping"
+date = "30 December 2026"
+
+[[supplement]]
+part = 2
+title = "Bounds on the creep strain during stress redistribution under constant load"
+sections = ["setting", "findings", "tests", "appendix_proofs", "appendix_tests", "appendix_lean"]
+without = ["sec:single", "sec:prior", "fig:model", "fig:redistribution"]
+
+[[supplement]]
+part = 3
+title = "Steady-state stress and damage rate in a graded layer"
+sections = ["setting", "uniform", "appendix_lean"]
+without = ["Preliminary results", "Radial and hoop stresses in a round specimen", "fig:model"]
+
+[[supplement]]
+part = 4
+title = "Stress state and creep damage at the surface of a closed tube"
+sections = ["setting", "observations", "appendix_derivations", "appendix_lean"]
+without = []
+
+[[supplement]]
+part = 5
+title = "Strain-controlled cycles with dwells"
+sections = ["setting", "dwell", "compare", "cycle", "appendix_lean"]
+without = [
+    "Stress rate of a slice",
+    "Sufficient conditions",
+    "Crossover of the creep rates",
+    "tbl:dwell",
+    "fig:regions",
+]
+
+[[supplement]]
+part = 7
+title = "Flat walls, carburised bars and a branched boiler tube"
+sections = ["layer", "appendix_derivations", "appendix_lean"]
+without = [
+    "fig:share",
+    "fig:tube-branch",
+    "fig:tube-depth",
+    "sec:tube-bounds",
+    "sec:heated",
+    "sec:shut-downs",
+    "sec:worry",
+    "Creep tests of carburised bars",
+    "Existence and uniqueness of the history",
+    "Steady state of the three-fibre section",
+    "Cases in which the bound is exact",
+    "app:weak",
+    "Slices with different moduli",
+    "Stresses in a thick-walled tube",
+    "Elastic solution for the pipe",
+]
