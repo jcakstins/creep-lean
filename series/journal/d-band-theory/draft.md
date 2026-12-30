@@ -209,7 +209,7 @@ judgement for one steel here.<<}
 
 ## 2.5 Formal proof
 
-The theorems of Sections 3 to 5 are stated and proved in Lean 4 [@demoura2021] with the library
+The theorems are stated and proved in Lean 4 [@demoura2021] with the library
 Mathlib [@mathlib2020]. A small, fixed program, the kernel, checks every step of a proof. The check establishes that each result follows from its
 assumptions, and not that the assumptions describe a material. No step is left unproved, and only
 the three standard axioms of Lean are used. The proofs in ordinary mathematics were not themselves
@@ -620,13 +620,12 @@ whereas a material in the band reaches {{7.strain_found}} times. The optimised b
 {{7.strain_above_2}} % above this value.
 
 The damage of the least stressed fibre with constant ductility behaves similarly (Fig. 4b). For $F =
-2$ the fast solution gives {{7.damage_fast}} times the reference damage, and a material in the band
-{{7.damage_found}} times. The bound is {{7.damage_reference}} times with the reference solution as
+2$ the fast solution gives {{7.damage_fast}} times the reference damage, and a material in the band,
+whose creep rate differs between the fibres, {{7.damage_found}} times. The bound is {{7.damage_reference}} times with the reference solution as
 the trial solution and {{7.damage_bound}} times with the optimised one, {{7.reference_above_2}} and
 {{7.damage_above_2}} % above the largest value found. For $F = \sqrt{11}$ these four values are
-{{7.wide_fast}}, {{7.wide_found}}, {{7.wide_reference}} and {{7.wide_bound}} times. For $F = 1.5$
-the excess is {{7.reference_above_15}} and {{7.damage_above_15}} %. The adjoint solution alone,
-without further optimisation, gives {{7.damage_adjoint}} times for $F = 2$.
+{{7.wide_fast}}, {{7.wide_found}}, {{7.wide_reference}} and {{7.wide_bound}} times. The adjoint
+solution alone gives {{7.damage_adjoint}} times for $F = 2$.
 
 ![**Fig. 4.** Bounds for a beam section in tension with a small bending moment, $n = 5$, normalised
 by the reference solution. The creep rate lies between $1/F$ and $F$ times the reference rate. (a)
@@ -679,11 +678,11 @@ is due to the time steps and not to the scatter. For a single creep law, $F = 1$
 
 If the yield stress is known only within limits, the bound increases considerably (Fig. 5b). For $F
 = 1.5$ and a highest yield stress 5 % above the lowest, it is {{7.wall_above_5}} % above the largest
-value found, and for 25 % it is {{7.wall_above_25}} % above it. This is a weakness of the method,
-since the response of the wall changes much less.
+value found, and for 25 % it is {{7.wall_above_25}} % above it. The response of the
+wall changes much less.
 
 The wall has a single displacement, but Theorem 1 does not apply because it yields. In the cases
-computed, the fast solution for the more adverse limit of the yield stress was nevertheless within
+computed, the fast solution for the more adverse yield stress was within
 {{7.wall_fast_below}} % of the largest value found.
 
 ![**Fig. 5.** Accumulated creep strain of the cold face of a wall under three heating cycles, $n = 5$, normalised by the reference solution. The elastic thermal stress is 2.5
@@ -700,7 +699,9 @@ Table 2 lists what each bound requires. For a structure with a single displaceme
 the conditions of its first two rows, two analyses with the curves of the band enclose the creep
 strain, and the fast solution with the minimum ductility is conservative for the damage. If such a structure yields, the fast solution is only an estimate,
 and a proved limit is obtained from one trial solution. In other structures the fast solution should
-not be assumed to be conservative.{>>This section is written for a reader in structural integrity,
+not be assumed to be conservative. An exception, under steady load and without yielding, is
+one cast whose creep rate is a constant multiple of the reference. The factor only rescales time,
+and the highest rate gives the largest damage [@cakstins-application].{>>This section is written for a reader in structural integrity,
 and the journal's readers are mechanicians. Please decide how much of it to keep, and check it
 against your experience of assessments.<<}
 
@@ -709,7 +710,7 @@ middle of the band can be used as the trial solution for damage. The gap is eval
 stresses and creep rates at the integration points, and the least bound over several values of $k$
 is taken. The analysis need not be repeated for another band, minimum ductility or region, since
 these enter through the gap only. If the resulting damage is not acceptable, the band can be
-narrowed or the trial solution optimised for each of these cases.
+narrowed or the trial solution optimised.
 
 If the material yields, the trial solution has to flow at the lowest yield stress and to harden as
 the material does. Otherwise the value obtained can be too low. If the component yields in every
@@ -786,7 +787,7 @@ does not yield and has no creep strain initially.
 Claude, an AI model made by Anthropic, was used in the research under the direction of the author.
 It wrote the Lean definitions, statements and proofs, the proofs in ordinary mathematics and the
 computer code, performed the computer algebra and the numerical study, and searched and read the
-literature. The Lean kernel is not an AI system. The versions of the software are listed in the
+literature. The versions of the software are listed in the
 supplementary material.{>>Elsevier asks that AI used in the research itself is described so that it
 can be repeated: the name of the tool, its version and its maker. Please add the versions of Claude
 that you used. Your account shows them.<<}

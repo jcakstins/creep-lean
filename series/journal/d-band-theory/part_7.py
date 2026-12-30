@@ -180,7 +180,6 @@ def numbers(paper: Context) -> dict[str, str]:
 def _of_the_section() -> dict[str, str]:
     strain, damage = (_row("section", factor=2.0, quantity=what) for what in (LEAST, DAMAGE))
     wide = _row("section", factor=MEASURED, quantity=DAMAGE)
-    lower = _row("section", factor=1.5, quantity=DAMAGE)
     most = [row for row in STUDY["section"] if row["quantity"] == MOST]
     assert all(row["bound, optimised"] < 1.002 * row["largest found"] for row in most), (
         "so the text"
@@ -199,9 +198,7 @@ def _of_the_section() -> dict[str, str]:
         "damage_reference": _relative(damage, reference),
         "damage_adjoint": _relative(damage, "bound, with adjoint solution"),
         "damage_bound": _relative(damage, "bound, optimised"),
-        "damage_above_15": _above(lower),
         "damage_above_2": _above(damage),
-        "reference_above_15": _above(lower, reference),
         "reference_above_2": _above(damage, reference),
         "wide_fast": _relative(wide, "highest rates"),
         "wide_found": _relative(wide, "largest found"),
