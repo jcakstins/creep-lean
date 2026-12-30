@@ -1,0 +1,280 @@
+panel,curve,x,y
+a,pre-carburised,3.82325e-06,1.26215
+a,pre-carburised,1.57704e-05,1.26215
+a,pre-carburised,9.94006e-05,1.26212
+a,pre-carburised,0.000326397,1.26206
+a,pre-carburised,0.000768442,1.26194
+a,pre-carburised,0.00149722,1.26174
+a,pre-carburised,0.00258441,1.26145
+a,pre-carburised,0.0041017,1.26104
+a,pre-carburised,0.00612077,1.26051
+a,pre-carburised,0.00871331,1.25982
+a,pre-carburised,0.011951,1.25899
+a,pre-carburised,0.0159055,1.25797
+a,pre-carburised,0.0206485,1.25678
+a,pre-carburised,0.0262517,1.2554
+a,pre-carburised,0.0327868,1.25381
+a,pre-carburised,0.0403255,1.25202
+a,pre-carburised,0.0489394,1.25002
+a,pre-carburised,0.0587002,1.24781
+a,pre-carburised,0.0696797,1.24539
+a,pre-carburised,0.0819494,1.24277
+a,pre-carburised,0.0955811,1.23994
+b,pre-carburised,0,0
+b,pre-carburised,4.77906e-07,3.78519e-18
+b,pre-carburised,9.55811e-07,5.31954e-15
+b,pre-carburised,1.43372e-06,4.50844e-13
+b,pre-carburised,1.91162e-06,1.10139e-11
+b,pre-carburised,2.38953e-06,1.32659e-10
+b,pre-carburised,2.86743e-06,1.02055e-09
+b,pre-carburised,3.34534e-06,5.86618e-09
+b,pre-carburised,3.82325e-06,2.78152e-08
+b,pre-carburised,1.57704e-05,1.17586e-06
+b,pre-carburised,9.94006e-05,9.20817e-06
+b,pre-carburised,0.000326397,3.09747e-05
+b,pre-carburised,0.000768442,7.3215e-05
+b,pre-carburised,0.00149722,0.000142437
+b,pre-carburised,0.00258441,0.000244766
+b,pre-carburised,0.0041017,0.000385777
+b,pre-carburised,0.00612077,0.000570339
+b,pre-carburised,0.00871331,0.000802505
+b,pre-carburised,0.011951,0.00108543
+b,pre-carburised,0.0159055,0.00142139
+b,pre-carburised,0.0206485,0.00181178
+b,pre-carburised,0.0262517,0.00225724
+b,pre-carburised,0.0327868,0.0027577
+b,pre-carburised,0.0403255,0.00331254
+b,pre-carburised,0.0489394,0.00392067
+b,pre-carburised,0.0587002,0.00458061
+b,pre-carburised,0.0696797,0.00529061
+b,pre-carburised,0.0819494,0.00604867
+b,pre-carburised,0.0955811,0.00685264
+a,formed in 2 000 h,3.82325e-06,1
+a,formed in 2 000 h,1.57709e-05,0.999993
+a,formed in 2 000 h,5.16138e-05,0.999982
+a,formed in 2 000 h,0.000111352,0.999978
+a,formed in 2 000 h,0.000194986,0.999983
+a,formed in 2 000 h,0.000302514,0.999997
+a,formed in 2 000 h,0.000433938,1.00003
+a,formed in 2 000 h,0.000589258,1.00009
+a,formed in 2 000 h,0.000768472,1.00016
+a,formed in 2 000 h,0.00142689,1.00043
+a,formed in 2 000 h,0.00340216,1.00123
+a,formed in 2 000 h,0.00669426,1.0025
+a,formed in 2 000 h,0.0113032,1.0042
+a,formed in 2 000 h,0.017229,1.00624
+a,formed in 2 000 h,0.0244716,1.00856
+a,formed in 2 000 h,0.0330311,1.01109
+a,formed in 2 000 h,0.0429074,1.01376
+a,formed in 2 000 h,0.0541006,1.01651
+a,formed in 2 000 h,0.0666106,1.01932
+a,formed in 2 000 h,0.0804375,1.02213
+a,formed in 2 000 h,0.0955811,1.02493
+b,formed in 2 000 h,0,0
+b,formed in 2 000 h,4.77906e-07,2.72795e-18
+b,formed in 2 000 h,9.55811e-07,3.83373e-15
+b,formed in 2 000 h,1.43372e-06,3.24919e-13
+b,formed in 2 000 h,1.91162e-06,7.93761e-12
+b,formed in 2 000 h,2.38953e-06,9.56063e-11
+b,formed in 2 000 h,2.86743e-06,7.36195e-10
+b,formed in 2 000 h,3.34534e-06,4.24613e-09
+b,formed in 2 000 h,3.82325e-06,2.02542e-08
+b,formed in 2 000 h,1.57709e-05,5.70417e-07
+b,formed in 2 000 h,5.16138e-05,1.86011e-06
+b,formed in 2 000 h,0.000111352,3.4417e-06
+b,formed in 2 000 h,0.000194986,5.19713e-06
+b,formed in 2 000 h,0.000302514,7.1518e-06
+b,formed in 2 000 h,0.000433938,8.99952e-06
+b,formed in 2 000 h,0.000589258,1.02733e-05
+b,formed in 2 000 h,0.000768472,1.15755e-05
+b,formed in 2 000 h,0.00142689,1.63678e-05
+b,formed in 2 000 h,0.00340216,3.08239e-05
+b,formed in 2 000 h,0.00669426,5.51756e-05
+b,formed in 2 000 h,0.0113032,8.9791e-05
+b,formed in 2 000 h,0.017229,0.000135151
+b,formed in 2 000 h,0.0244716,0.000191824
+b,formed in 2 000 h,0.0330311,0.000260437
+b,formed in 2 000 h,0.0429074,0.000341654
+b,formed in 2 000 h,0.0541006,0.000436153
+b,formed in 2 000 h,0.0666106,0.000544606
+b,formed in 2 000 h,0.0804375,0.000667669
+b,formed in 2 000 h,0.0955811,0.000805961
+a,formed in 20 000 h,3.82325e-06,1
+a,formed in 20 000 h,0.0001233,0.999933
+a,formed in 20 000 h,0.000481729,0.999821
+a,formed in 20 000 h,0.00107911,0.999776
+a,formed in 20 000 h,0.00191545,0.999822
+a,formed in 20 000 h,0.00299073,0.999954
+a,formed in 20 000 h,0.00430497,1.00024
+a,formed in 20 000 h,0.00585817,1.0008
+a,formed in 20 000 h,0.00765032,1.00148
+a,formed in 20 000 h,0.00826095,1.00171
+a,formed in 20 000 h,0.0100928,1.00239
+a,formed in 20 000 h,0.013146,1.00348
+a,formed in 20 000 h,0.0174204,1.00494
+a,formed in 20 000 h,0.0229161,1.00672
+a,formed in 20 000 h,0.029633,1.00876
+a,formed in 20 000 h,0.0375712,1.011
+a,formed in 20 000 h,0.0467307,1.01339
+a,formed in 20 000 h,0.0571114,1.01589
+a,formed in 20 000 h,0.0687134,1.01845
+a,formed in 20 000 h,0.0815366,1.02105
+a,formed in 20 000 h,0.0955811,1.02365
+b,formed in 20 000 h,0,0
+b,formed in 20 000 h,4.77906e-07,2.72795e-18
+b,formed in 20 000 h,9.55811e-07,3.83373e-15
+b,formed in 20 000 h,1.43372e-06,3.24919e-13
+b,formed in 20 000 h,1.91162e-06,7.93761e-12
+b,formed in 20 000 h,2.38953e-06,9.56063e-11
+b,formed in 20 000 h,2.86743e-06,7.36195e-10
+b,formed in 20 000 h,3.34534e-06,4.24613e-09
+b,formed in 20 000 h,3.82325e-06,2.02542e-08
+b,formed in 20 000 h,0.0001233,5.51863e-06
+b,formed in 20 000 h,0.000481729,1.84167e-05
+b,formed in 20 000 h,0.00107911,3.41511e-05
+b,formed in 20 000 h,0.00191545,5.15728e-05
+b,formed in 20 000 h,0.00299073,7.09307e-05
+b,formed in 20 000 h,0.00430497,8.92507e-05
+b,formed in 20 000 h,0.00585817,0.000102014
+b,formed in 20 000 h,0.00765032,0.000115171
+b,formed in 20 000 h,0.00826095,0.000119675
+b,formed in 20 000 h,0.0100928,0.00013325
+b,formed in 20 000 h,0.013146,0.000156078
+b,formed in 20 000 h,0.0174204,0.000188456
+b,formed in 20 000 h,0.0229161,0.000230771
+b,formed in 20 000 h,0.029633,0.000283488
+b,formed in 20 000 h,0.0375712,0.000347124
+b,formed in 20 000 h,0.0467307,0.000422236
+b,formed in 20 000 h,0.0571114,0.000509397
+b,formed in 20 000 h,0.0687134,0.000609185
+b,formed in 20 000 h,0.0815366,0.000722167
+b,formed in 20 000 h,0.0955811,0.000848891
+a,formed in 100 000 h,3.82325e-06,1
+a,formed in 100 000 h,0.000601205,0.999667
+a,formed in 100 000 h,0.00239335,0.999107
+a,formed in 100 000 h,0.00538026,0.998875
+a,formed in 100 000 h,0.00956194,0.99905
+a,formed in 100 000 h,0.0149384,0.999567
+a,formed in 100 000 h,0.0215096,1.00071
+a,formed in 100 000 h,0.0292755,1.00292
+a,formed in 100 000 h,0.0382363,1.00548
+a,formed in 100 000 h,0.0386345,1.00559
+a,formed in 100 000 h,0.0398292,1.00592
+a,formed in 100 000 h,0.0418203,1.00645
+a,formed in 100 000 h,0.0446079,1.00719
+a,formed in 100 000 h,0.048192,1.0081
+a,formed in 100 000 h,0.0525725,1.00919
+a,formed in 100 000 h,0.0577495,1.01042
+a,formed in 100 000 h,0.0637229,1.01179
+a,formed in 100 000 h,0.0704928,1.01327
+a,formed in 100 000 h,0.0780591,1.01484
+a,formed in 100 000 h,0.0864219,1.01649
+a,formed in 100 000 h,0.0955811,1.01819
+b,formed in 100 000 h,0,0
+b,formed in 100 000 h,4.77906e-07,2.72795e-18
+b,formed in 100 000 h,9.55811e-07,3.83373e-15
+b,formed in 100 000 h,1.43372e-06,3.24919e-13
+b,formed in 100 000 h,1.91162e-06,7.93761e-12
+b,formed in 100 000 h,2.38953e-06,9.56063e-11
+b,formed in 100 000 h,2.86743e-06,7.36195e-10
+b,formed in 100 000 h,3.34534e-06,4.24613e-09
+b,formed in 100 000 h,3.82325e-06,2.02542e-08
+b,formed in 100 000 h,0.000601205,2.74402e-05
+b,formed in 100 000 h,0.00239335,9.12536e-05
+b,formed in 100 000 h,0.00538026,0.000168075
+b,formed in 100 000 h,0.00956194,0.000252414
+b,formed in 100 000 h,0.0149384,0.000345394
+b,formed in 100 000 h,0.0215096,0.000433772
+b,formed in 100 000 h,0.0292755,0.000497896
+b,formed in 100 000 h,0.0382363,0.000565922
+b,formed in 100 000 h,0.0386345,0.000568985
+b,formed in 100 000 h,0.0398292,0.000578192
+b,formed in 100 000 h,0.0418203,0.000593604
+b,formed in 100 000 h,0.0446079,0.000615314
+b,formed in 100 000 h,0.048192,0.000643452
+b,formed in 100 000 h,0.0525725,0.000678179
+b,formed in 100 000 h,0.0577495,0.00071968
+b,formed in 100 000 h,0.0637229,0.000768165
+b,formed in 100 000 h,0.0704928,0.000823858
+b,formed in 100 000 h,0.0780591,0.000887
+b,formed in 100 000 h,0.0864219,0.000957835
+b,formed in 100 000 h,0.0955811,0.00103661
+a,"total form, 20 000 h",3.82325e-06,1
+a,"total form, 20 000 h",0.0001233,0.999933
+a,"total form, 20 000 h",0.000481729,1.02858
+a,"total form, 20 000 h",0.00107911,1.08368
+a,"total form, 20 000 h",0.00191545,1.11374
+a,"total form, 20 000 h",0.00299073,1.13348
+a,"total form, 20 000 h",0.00430497,1.16544
+a,"total form, 20 000 h",0.00585817,1.21791
+a,"total form, 20 000 h",0.00765032,1.24359
+a,"total form, 20 000 h",0.00826095,1.24353
+a,"total form, 20 000 h",0.0100928,1.24336
+a,"total form, 20 000 h",0.013146,1.24305
+a,"total form, 20 000 h",0.0174204,1.24259
+a,"total form, 20 000 h",0.0229161,1.24195
+a,"total form, 20 000 h",0.029633,1.24111
+a,"total form, 20 000 h",0.0375712,1.24006
+a,"total form, 20 000 h",0.0467307,1.23879
+a,"total form, 20 000 h",0.0571114,1.23728
+a,"total form, 20 000 h",0.0687134,1.23555
+a,"total form, 20 000 h",0.0815366,1.23361
+a,"total form, 20 000 h",0.0955811,1.23145
+b,"total form, 20 000 h",0,0
+b,"total form, 20 000 h",4.77906e-07,2.72795e-18
+b,"total form, 20 000 h",9.55811e-07,3.83373e-15
+b,"total form, 20 000 h",1.43372e-06,3.24919e-13
+b,"total form, 20 000 h",1.91162e-06,7.93761e-12
+b,"total form, 20 000 h",2.38953e-06,9.56063e-11
+b,"total form, 20 000 h",2.86743e-06,7.36195e-10
+b,"total form, 20 000 h",3.34534e-06,4.24613e-09
+b,"total form, 20 000 h",3.82325e-06,2.02542e-08
+b,"total form, 20 000 h",0.0001233,5.51863e-06
+b,"total form, 20 000 h",0.000481729,2.26452e-05
+b,"total form, 20 000 h",0.00107911,5.67696e-05
+b,"total form, 20 000 h",0.00191545,0.000107427
+b,"total form, 20 000 h",0.00299073,0.000174038
+b,"total form, 20 000 h",0.00430497,0.000256484
+b,"total form, 20 000 h",0.00585817,0.000352271
+b,"total form, 20 000 h",0.00765032,0.000463401
+b,"total form, 20 000 h",0.00826095,0.00050115
+b,"total form, 20 000 h",0.0100928,0.000614048
+b,"total form, 20 000 h",0.013146,0.000801045
+b,"total form, 20 000 h",0.0174204,0.00106041
+b,"total form, 20 000 h",0.0229161,0.00138975
+b,"total form, 20 000 h",0.029633,0.00178608
+b,"total form, 20 000 h",0.0375712,0.0022459
+b,"total form, 20 000 h",0.0467307,0.00276525
+b,"total form, 20 000 h",0.0571114,0.00333992
+b,"total form, 20 000 h",0.0687134,0.00396547
+b,"total form, 20 000 h",0.0815366,0.00463738
+b,"total form, 20 000 h",0.0955811,0.0053512
+b,homogeneous assessment,0,0
+b,homogeneous assessment,4.77906e-07,9.45688e-18
+b,homogeneous assessment,9.55811e-07,1.32903e-14
+b,homogeneous assessment,1.43372e-06,1.12638e-12
+b,homogeneous assessment,1.91162e-06,2.75171e-11
+b,homogeneous assessment,2.38953e-06,3.31435e-10
+b,homogeneous assessment,2.86743e-06,2.55214e-09
+b,homogeneous assessment,3.34534e-06,1.47199e-08
+b,homogeneous assessment,3.82325e-06,7.02144e-08
+b,homogeneous assessment,0.0001233,1.91312e-05
+b,homogeneous assessment,0.000481729,7.61645e-05
+b,homogeneous assessment,0.00107911,0.000170725
+b,homogeneous assessment,0.00191545,0.00030209
+b,homogeneous assessment,0.00299073,0.000469277
+b,homogeneous assessment,0.00430497,0.000671082
+b,homogeneous assessment,0.00585817,0.000906107
+b,homogeneous assessment,0.00765032,0.0011728
+b,homogeneous assessment,0.00826095,0.00126261
+b,homogeneous assessment,0.0100928,0.00152891
+b,homogeneous assessment,0.013146,0.00196277
+b,homogeneous assessment,0.0174204,0.00255066
+b,homogeneous assessment,0.0229161,0.00327603
+b,homogeneous assessment,0.029633,0.00412094
+b,homogeneous assessment,0.0375712,0.00506741
+b,homogeneous assessment,0.0467307,0.00609834
+b,homogeneous assessment,0.0571114,0.00719815
+b,homogeneous assessment,0.0687134,0.00835305
+b,homogeneous assessment,0.0815366,0.00955107
+b,homogeneous assessment,0.0955811,0.010782

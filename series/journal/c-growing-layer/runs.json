@@ -1,0 +1,170 @@
+{
+ "fronts": [
+  {
+   "front": 0.05,
+   "damage": 0.0008488913914277486
+  },
+  {
+   "front": 0.1,
+   "damage": 0.0008437163845996337
+  },
+  {
+   "front": 0.25,
+   "damage": 0.0008369571972464032
+  }
+ ],
+ "upper": {
+  "faster": 2.0,
+  "simplified": 0.017613442869631776
+ },
+ "walls": [
+  {
+   "modulus": 176000.0,
+   "straight": true,
+   "tension": 80.0,
+   "pre-carburised": 3.348990122988216e-05,
+   "formed under load": 1.1701142361753979e-05
+  },
+  {
+   "modulus": 176000.0,
+   "straight": true,
+   "tension": 100.0,
+   "pre-carburised": 0.0003549073182407263,
+   "formed under load": 0.00012835840271766346
+  },
+  {
+   "modulus": 176000.0,
+   "straight": true,
+   "tension": 120.0,
+   "pre-carburised": 0.0034032251622302598,
+   "formed under load": 0.001487535764911861
+  },
+  {
+   "modulus": 176000.0,
+   "straight": false,
+   "tension": 80.0,
+   "pre-carburised": 2.5287432424941094e-05,
+   "formed under load": 1.164566732520211e-05
+  },
+  {
+   "modulus": 176000.0,
+   "straight": false,
+   "tension": 100.0,
+   "pre-carburised": 0.00025688614713973107,
+   "formed under load": 0.00012343139335196682
+  },
+  {
+   "modulus": 176000.0,
+   "straight": false,
+   "tension": 120.0,
+   "pre-carburised": 0.0020015514024399493,
+   "formed under load": 0.0011581839131254539
+  },
+  {
+   "modulus": 205000.0,
+   "straight": true,
+   "tension": 80.0,
+   "pre-carburised": 0.000134401794275354,
+   "formed under load": 1.1732826949366804e-05
+  },
+  {
+   "modulus": 205000.0,
+   "straight": true,
+   "tension": 100.0,
+   "pre-carburised": 0.0013382029124847275,
+   "formed under load": 0.00013107498062800654
+  },
+  {
+   "modulus": 205000.0,
+   "straight": true,
+   "tension": 120.0,
+   "pre-carburised": 0.009461089230748518,
+   "formed under load": 0.0016451649373873229
+  },
+  {
+   "modulus": 205000.0,
+   "straight": false,
+   "tension": 80.0,
+   "pre-carburised": 6.825252056045941e-05,
+   "formed under load": 1.1662147899719506e-05
+  },
+  {
+   "modulus": 205000.0,
+   "straight": false,
+   "tension": 100.0,
+   "pre-carburised": 0.0006605896553618064,
+   "formed under load": 0.00012472696508295734
+  },
+  {
+   "modulus": 205000.0,
+   "straight": false,
+   "tension": 120.0,
+   "pre-carburised": 0.004205264331012432,
+   "formed under load": 0.001207487098504316
+  },
+  {
+   "modulus": 239000.0,
+   "straight": true,
+   "tension": 80.0,
+   "pre-carburised": 0.0005213542574803251,
+   "formed under load": 1.1768950471008229e-05
+  },
+  {
+   "modulus": 239000.0,
+   "straight": true,
+   "tension": 100.0,
+   "pre-carburised": 0.004399285941295944,
+   "formed under load": 0.00013422984066941486
+  },
+  {
+   "modulus": 239000.0,
+   "straight": true,
+   "tension": 120.0,
+   "pre-carburised": 0.01968510302007114,
+   "formed under load": 0.0018374677081164365
+  },
+  {
+   "modulus": 239000.0,
+   "straight": false,
+   "tension": 80.0,
+   "pre-carburised": 0.00017417897135393098,
+   "formed under load": 1.167939059281555e-05
+  },
+  {
+   "modulus": 239000.0,
+   "straight": false,
+   "tension": 100.0,
+   "pre-carburised": 0.001587565458313415,
+   "formed under load": 0.00012608625889439643
+  },
+  {
+   "modulus": 239000.0,
+   "straight": false,
+   "tension": 120.0,
+   "pre-carburised": 0.008166174624858063,
+   "formed under load": 0.0012588044234647666
+  }
+ ],
+ "tubes": [
+  {
+   "modulus": 176000.0,
+   "formed": 0.0,
+   "damage": 0.0026232980250602833
+  },
+  {
+   "modulus": 176000.0,
+   "formed": 20000.0,
+   "damage": 0.0008372469865032231
+  },
+  {
+   "modulus": 239000.0,
+   "formed": 0.0,
+   "damage": 0.014822971679397124
+  },
+  {
+   "modulus": 239000.0,
+   "formed": 20000.0,
+   "damage": 0.0008616519378450417
+  }
+ ]
+}

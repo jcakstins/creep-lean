@@ -1,0 +1,15 @@
+title = "Creep damage in a surface layer carburised in service"
+journal = "International Journal of Pressure Vessels and Piping"
+date = "30 December 2026"
+
+[[supplement]]
+part = 8
+title = "Layer formed under load, with increasing elastic modulus"
+sections = ["growth", "layer", "wall", "tube", "verification", "appendix_derivations", "appendix_lean"]
+without = ["tbl:symbols", "Exactness of the steady-state bound for a bar"]
+
+[[supplement]]
+part = 3
+title = "Special case of one elastic modulus"
+sections = ["setting", "service", "appendix_derivations", "appendix_lean"]
+without = ["Radial and hoop stresses in a round specimen"]
