@@ -69,15 +69,14 @@ respects from one in a standard specimen. The stress often relaxes during each d
 with the next cycle. The ductility and the creep strength change with depth. A brittle layer can
 crack at many places, and parallel cracks shield each other [@katinic2014].
 
-The consequences for assessment are not settled. Cracks have been assumed to arrest near the depth
-of the layer, which later tests put in doubt [@chevalier2018]. For fracture, the SINTAP/FITNET
-procedure regards the properties of the weaker of two materials as conservative, but does not treat
-the stress of a hard layer [@zerbst2007]. For a load that relaxes, a calculation of growth needs the
-creep rate throughout the dwell, which depends on the cast and on the hardening from previous
-dwells.
+Cracks have been assumed to arrest near the depth of the layer, which later tests put in doubt
+[@chevalier2018]. For fracture, the SINTAP/FITNET procedure regards the properties of the weaker of
+two materials as conservative, but does not treat the stress of a hard layer [@zerbst2007]. For a
+load that relaxes, a calculation of growth needs the creep rate throughout the dwell, which depends
+on the cast and on the hardening from previous dwells.
 
 The present work asks how deep a crack from a carburised layer grows by creep under loads that relax
-and return, whether the ductile steel beneath stops it, and what an assessor may assume.
+and return, and whether the ductile steel beneath stops it.
 
 Most of the means are known: the growth law, the separation of variables, the interpolation of the
 transient at the crack tip [@ehlers1981], the inequalities of Jensen and of Chebyshev, and the
@@ -459,11 +458,11 @@ times the stress of the bulk, $\delta = V(M - 1)\,t_L$.
 
 The proof ({{6.result:extra}} and {{6.result:bulk}}) uses Chebyshev's integral inequality for the
 weight function and the additional stress. The ratio $M$ is that of the stresses in the state that
-is assessed: {{6.stress_ratio}} for this steel in steady-state creep, and {{6.strength}} if layer
-and bulk are at their proof stresses of Table 1. The depth $a_c$ for growth must therefore not be
-used for fracture. For a crack of 0.25 mm, a layer of 0.2 mm and $V = 1$, $a_c$ is {{6.state_creep}}
-mm and $a_e$ at the proof stresses is {{6.state_yield}} mm, so that $K$ from $a_c$ would be too low
-by a factor of {{6.state_k}}.
+is assessed: {{6.strength}} if layer and bulk are at their proof stresses, and in steady-state creep
+{{6.stress_ratio}} (Table 1) to {{6.stronger_to}} (Section 7.2), of which the higher value should be
+used. The depth $a_c$ for growth must therefore not be used for fracture. For a crack of 0.25 mm, a
+layer of 0.2 mm and $V = 1$, $a_c$ is {{6.state_creep}} mm and $a_e$ at the proof stresses is
+{{6.state_yield}} mm, so that $K$ from $a_c$ would be too low by a factor of {{6.state_k}}.
 
 ![**Fig. 5.** Stress intensity factor of a crack that has penetrated a layer of higher strength,
 relative to the value for the stress of the bulk alone, with $V = 1$. Solid and dashed: bound of

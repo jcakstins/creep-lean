@@ -626,6 +626,10 @@ shelf of 13.6 %, for a ductility expressed as a function of stress and defined w
 rate [@quintero2016]. The base curve used here has 2.3 % and 40 %. All values of damage, and the
 extent to which the bound improves on the lower-shelf estimate, depend on the lower shelf.
 
+The delayed elastic strain is neglected. It also reduces the stress in a dwell, and without it most
+relaxation tests of another steel could not be explained by its creep tests
+[@companion-e-band-application].
+
 The stress components are assumed to relax in proportion. Triaxial stress states occur below the
 surface at stress concentrations and close to welds [@spindler2004]. If a tensile part of the mean
 stress does not relax there, the bound of Eq. ({{1.ref:kappa}}) is lost on the conditions of Theorem

@@ -24,7 +24,7 @@ creeps `l` times and another `F` times as fast as the reference `f` at every str
 `0 < l ≤ F`. The first then has at the time `t` the stress and the creep strain that the second has
 at the time `l t / F`. Its damage at each point is no higher, if the damage grows at `l` and `F`
 times one rate `d ≥ 0` that depends on the stress only. The equivalent creep rate over a ductility
-that does not depend on the creep rate is such a rate. -/
+that depends on the stress only is such a rate. -/
 theorem one_cast_le_fast [FiniteDimensional ℝ V] {f : ι → V → V} {d : ι → V → ℝ} {l F T : ℝ}
     (hl : 0 < l) (hF : l ≤ F) (hT : 0 ≤ T)
     (hmono : ∀ i x y, 0 ≤ ⟪f i x - f i y, x - y⟫_ℝ) (hd : ∀ i x, 0 ≤ d i x)

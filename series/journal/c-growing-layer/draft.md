@@ -91,8 +91,7 @@ No published source was identified that applies this rate form to a carburised l
 under which conditions the homogeneous assessment is conservative for a layer formed under load, or
 that bounds the difference between the two sequences when the modulus of the layer increases.
 Corollary 3, Theorems 4 and 5 and the computed comparison for walls and a tube were thus not found
-in the sources consulted. They are taken from a technical paper by the author [@cakstins2026h],
-which also gives the dependence of the difference on the accumulated creep for a thin layer. The
+in the sources consulted. They are taken from a technical paper by the author [@cakstins2026h]. The
 results for other moduli of the layer (Section 4.2) appear here for the first time. Theorem 2 is an
 elementary comparison argument. The works on concrete, resins and accretion and one of the test
 programmes [@bazant1979; @bazantprasannan1989; @hossain2009; @brown1963; @nasser2016] were consulted
@@ -722,13 +721,14 @@ The bulk is taken as elastic up to its 0.2 % proof stress. A smaller plastic str
 raises the stress and the damage of a pre-carburised layer, which can then exceed the homogeneous
 assessment [@companion-b-existing-layer], and raises the factors of Section 4.2. A layer that forms
 after loading is not affected. In a wall that is free to bend, a layer increases the steady-state
-creep rate of the opposite face [@companion-b-existing-layer], whose damage was not evaluated. The
-data for the layer comprise one modulus with a range, one creep test and one ductility. An error in
-the modulus of the layer is amplified by the stress exponent (Fig. 3a).{>>The modulus of 205 GPa for
-the layer comes from your thesis. Because of the exponent, it decides the factors in the abstract.
-If a second measurement exists, please add it here and in Section 4.1.<<} The modulus was varied for
-the reference creep rates only. The growth with the square root of time and the variation of the
-properties across the front were assumed.
+creep rate of the opposite face [@companion-b-existing-layer], whose damage was evaluated only for a
+pre-carburised layer [@companion-e-band-application]. The data for the layer comprise one modulus
+with a range, one creep test and one ductility. An error in the modulus of the layer is amplified by
+the stress exponent (Fig. 3a).{>>The modulus of 205 GPa for the layer comes from your thesis.
+Because of the exponent, it decides the factors in the abstract. If a second measurement exists,
+please add it here and in Section 4.1.<<} The modulus was varied for the reference creep rates only.
+The growth with the square root of time and the variation of the properties across the front were
+assumed.
 
 # 7. Conclusions
 

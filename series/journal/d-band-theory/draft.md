@@ -63,10 +63,10 @@ curve.
 
 A common treatment is to analyse the component twice, with the slowest and with the fastest creep
 data, and to assume that the actual response lies between the two solutions. The assumption is not
-evident, because the stresses redistribute and the creep strain at one point depends on the creep
-rates at all others. Probabilistic methods [@boyle2013] give a frequency for an assumed distribution
-and not a largest value. Since the number of materials in a band is infinite, the largest strain or
-damage cannot be established by separate analyses and requires a proof.
+evident, because the creep strain at one point depends on the creep rates at all others.
+Probabilistic methods [@boyle2013] give a frequency for an assumed distribution and not a largest
+value. Since the number of materials in a band is infinite, the largest strain or damage cannot be
+established by separate analyses and requires a proof.
 
 For a *single known* creep law, bounds without a complete solution are classical. Martin, Leckie and
 Ponter bounded the displacement of a creeping body by means of a small additional load that acts on
@@ -81,19 +81,20 @@ on the discretisation error from it [@ladeveze2006].
 In the present work the single law is replaced by a *set* of laws. Kirchdoerfer and Ortiz replaced
 the material law by a set of data in stress and strain, and sought the state closest to these data
 that satisfies equilibrium and compatibility [@kirchdoerfer2016]. This gives one solution and no
-bound. For elastic skeletal structures Kanno bounded the response at a specified
-confidence level by a search over a set of material laws [@kanno2024]. Lone et al. introduced a set of laws for the energy of a load step,
-without creep and without a bound [@lone2026]. No source was found that bounds creep strain or creep
-damage for every material within a band of data, and the results are new only in this sense
-(Section 7.2).{>>This paragraph carries the claim of novelty, and only you can settle it. The
-literature search was made by an AI model, and the papers of Martin, Leckie, Ponter and Ladevèze
-were read only as abstracts or in later descriptions. Please obtain them, and search for work on the
-error in the constitutive relation with uncertain laws and on bounds for interval or set-valued
-creep laws. The lack-of-knowledge theory of Louf, Enjalbert, Ladevèze and Romeuf (Comptes Rendus
-Mécanique 338, 2010, 424-433) is a place to start. A referee of this journal will know these
-fields.<<}
+bound. Hlaváček sought the largest response over uncertain stress-strain curves in plasticity
+[@hlavacek1996], and Kanno, for elastic skeletal structures, bounded the response at a specified
+confidence level by a search over a set of material laws [@kanno2024]. Lone et al. introduced a set
+of laws for the energy of a load step, without creep and without a bound [@lone2026]. No source was
+found that bounds creep strain or creep damage for every material within a band of data, and the
+results are new only in this sense (Section 7.2).{>>This paragraph carries the claim of novelty, and
+only you can settle it. The literature search was made by an AI model, and the papers of Martin,
+Leckie, Ponter and Ladevèze were read only as abstracts or in later descriptions. Please obtain
+them, and search for work on the error in the constitutive relation with uncertain laws and on
+bounds for interval or set-valued creep laws. The lack-of-knowledge theory of Louf, Enjalbert,
+Ladevèze and Romeuf (Comptes Rendus Mécanique 338, 2010, 424-433) is a place to start. A referee of
+this journal will know these fields.<<}
 
-The objective of the present work is to establish when the solutions for the two limits of a scatter
+The objective is to establish when the solutions for the two limits of a scatter
 band enclose the response of every material in the band and, where they do not, to bound the
 deformation and the damage of every such material from one solution. The first question is answered
 for structures with one stress at each point that do not yield, and for bands whose limits do not
@@ -700,19 +701,19 @@ the conditions of its first two rows, two analyses with the curves of the band e
 strain, and the fast solution with the minimum ductility is conservative for the damage. If such a
 structure yields, the fast solution is only an estimate, and a proved limit is obtained from one
 trial solution. In other structures the fast solution should not be assumed to be conservative. An
-exception, under steady load and without yielding, is one cast whose creep rate is a constant
-multiple of the reference. The factor only rescales time, and the highest rate gives the largest
-damage if the ductility does not depend on it [@companion-e-band-application]. If it does, this can
-fail [@companion-a-dwell].{>>This section is written for a reader in structural integrity, and the
+exception, under steady load and temperature and without yielding, is one cast whose creep rate is a
+constant multiple of the reference. The highest rate then gives the largest
+damage if the ductility is one function of the stress only for all casts
+[@companion-e-band-application]. If it depends on the rate, this can fail
+[@companion-a-dwell].{>>This section is written for a reader in structural integrity, and the
 journal's readers are mechanicians. Please decide how much of it to keep, and check it against your
 experience of assessments.<<}
 
 For other structures that do not yield, an existing finite element solution for a creep law in the
 middle of the band can be used as the trial solution for damage. The gap is evaluated from its
 stresses and creep rates at the integration points, and the least bound over several values of $k$
-is taken. The analysis need not be repeated for another band, minimum ductility or region, since
-these enter through the gap only. If the resulting damage is not acceptable, the band can be
-narrowed or the trial solution optimised.
+is taken. Another band, minimum ductility or region does not require another analysis. If the damage
+is not acceptable, the band can be narrowed or the trial solution optimised.
 
 If the material yields, the trial solution has to flow at the lowest yield stress and to harden as
 the material does. Otherwise the value obtained can be too low. If the component yields in every

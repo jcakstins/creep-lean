@@ -1,0 +1,30 @@
+title = "Application of creep damage bounds for a scatter band to components and tests"
+journal = "International Journal of Pressure Vessels and Piping"
+date = "30 December 2026"
+
+opening = """**Proposition 4 of the article.** This result is not in the technical paper, whose \
+Proposition 19 states the scaling of time. *Proof.* Let $sigma$ and $c$ be the stresses and creep \
+strains for the factor $lambda$, and $sigma'$ and $c'$ those for the factor $F$. Both start without \
+creep strain under the same steady load and thermal strains. The history $sigma'(lambda t\\/F)$, \
+$c'(lambda t\\/F)$ satisfies equilibrium and compatibility, because the load and the thermal strains \
+do not change, and its creep rate is $lambda\\/F$ times that for the factor $F$ at the same stress. It \
+is therefore a history for the factor $lambda$. This history is unique, because more stress never \
+means less creep, so that the elastic energy of the difference of two such histories, which is zero \
+at the start, cannot increase. Hence $sigma(t) = sigma'(lambda t\\/F)$ and $c(t) = c'(lambda t\\/F)$. \
+Let $q$ be the equivalent creep rate of the reference law divided by the ductility, a function of the \
+stress that is not negative. The damage for the factor $lambda$ is $integral_0^T lambda q(sigma) dif t \
+= integral_0^(lambda T\\/F) F q(sigma') dif t$, which is at most the integral up to $T$, the damage for \
+the factor $F$. The proposition is proved in `series/journal/lean/Journal/Band.lean` in the \
+repository. **Results.** The text below is that of the technical paper, in the same repository. Where it \
+gives the outermost 0.5 mm at the opposite face of the wall, the region used is 0.55 mm deep, four of \
+the 20 slices of the bulk."""
+
+[[supplement]]
+part = 7
+title = "Creep damage bounds for a material scatter band"
+sections = ["setting", "two_runs", "one_run", "weak_form", "verification", "experiments", "r5", "appendix_derivations", "appendix_lean"]
+without = [
+    "Carburised Type 316H steel with uncertain creep rates",
+    "Implications for creep modelling",
+    "app:layer",
+]

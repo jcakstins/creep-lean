@@ -1,0 +1,742 @@
+{
+  "section": [
+    {
+      "factor": 2.0,
+      "middle run": 0.25661348168149,
+      "middle of the band": 1.4479043761113803
+    }
+  ],
+  "wall": [
+    {
+      "tension": 160.0,
+      "hours": 100000.0,
+      "wall": "stays straight",
+      "damage of": "the layer",
+      "middle of the band": 3.7299325761917146,
+      "layer as the bulk": 0.5565703240879017
+    },
+    {
+      "tension": 160.0,
+      "hours": 100000.0,
+      "wall": "stays straight",
+      "damage of": "the far face",
+      "middle of the band": 0.1869821152625826,
+      "layer as the bulk": 0.16752211185130558
+    },
+    {
+      "tension": 160.0,
+      "hours": 100000.0,
+      "wall": "is free to bend",
+      "damage of": "the layer",
+      "middle of the band": 1.6770467970680687,
+      "layer as the bulk": 0.5379071724817632
+    },
+    {
+      "tension": 160.0,
+      "hours": 100000.0,
+      "wall": "is free to bend",
+      "damage of": "the far face",
+      "middle of the band": 0.17383539683882118,
+      "layer as the bulk": 0.16791949106255394
+    },
+    {
+      "tension": 200.0,
+      "hours": 30000.0,
+      "wall": "stays straight",
+      "damage of": "the layer",
+      "middle of the band": 11.164655278573509,
+      "layer as the bulk": 1.4425813841359585
+    },
+    {
+      "tension": 200.0,
+      "hours": 30000.0,
+      "wall": "stays straight",
+      "damage of": "the far face",
+      "middle of the band": 0.5513402678754117,
+      "layer as the bulk": 0.4652994894119349
+    },
+    {
+      "tension": 200.0,
+      "hours": 30000.0,
+      "wall": "is free to bend",
+      "damage of": "the layer",
+      "middle of the band": 4.9408044197379315,
+      "layer as the bulk": 1.4191870256998795
+    },
+    {
+      "tension": 200.0,
+      "hours": 30000.0,
+      "wall": "is free to bend",
+      "damage of": "the far face",
+      "middle of the band": 0.5072270092941192,
+      "layer as the bulk": 0.46561463049698654
+    },
+    {
+      "tension": 240.0,
+      "hours": 10000.0,
+      "wall": "stays straight",
+      "damage of": "the layer",
+      "middle of the band": 24.03475788788267,
+      "layer as the bulk": 2.9514388977412103
+    },
+    {
+      "tension": 240.0,
+      "hours": 10000.0,
+      "wall": "stays straight",
+      "damage of": "the far face",
+      "middle of the band": 1.1811373156403582,
+      "layer as the bulk": 0.976464680777673
+    },
+    {
+      "tension": 240.0,
+      "hours": 10000.0,
+      "wall": "is free to bend",
+      "damage of": "the layer",
+      "middle of the band": 10.585050357658167,
+      "layer as the bulk": 2.9233608327729455
+    },
+    {
+      "tension": 240.0,
+      "hours": 10000.0,
+      "wall": "is free to bend",
+      "damage of": "the far face",
+      "middle of the band": 1.0830579724030212,
+      "layer as the bulk": 0.9767744592848862
+    },
+    {
+      "tension": 200.0,
+      "hours": 1000.0,
+      "wall": "is free to bend",
+      "damage of": "the layer",
+      "middle of the band": 0.15610070743196283,
+      "layer as the bulk": 0.11549022491209197
+    },
+    {
+      "tension": 200.0,
+      "hours": 3000.0,
+      "wall": "is free to bend",
+      "damage of": "the layer",
+      "middle of the band": 0.4733273420714245,
+      "layer as the bulk": 0.228969197346795
+    },
+    {
+      "tension": 200.0,
+      "hours": 10000.0,
+      "wall": "is free to bend",
+      "damage of": "the layer",
+      "middle of the band": 1.6170735474493796,
+      "layer as the bulk": 0.5452303409270202
+    },
+    {
+      "tension": 200.0,
+      "hours": 20000.0,
+      "wall": "is free to bend",
+      "damage of": "the layer",
+      "middle of the band": 3.277170218594789,
+      "layer as the bulk": 0.9830394582926528
+    },
+    {
+      "tension": 200.0,
+      "hours": 40000.0,
+      "wall": "is free to bend",
+      "damage of": "the layer",
+      "middle of the band": 6.604687028384579,
+      "layer as the bulk": 1.8552811541962364
+    },
+    {
+      "tension": 200.0,
+      "hours": 50000.0,
+      "wall": "is free to bend",
+      "damage of": "the layer",
+      "middle of the band": 8.268588171427629,
+      "layer as the bulk": 2.291382906963882
+    },
+    {
+      "tension": 200.0,
+      "hours": 1000.0,
+      "wall": "is free to bend",
+      "damage of": "the far face",
+      "middle of the band": 0.016860188731581408,
+      "layer as the bulk": 0.026159172800466597
+    },
+    {
+      "tension": 200.0,
+      "hours": 3000.0,
+      "wall": "is free to bend",
+      "damage of": "the far face",
+      "middle of the band": 0.050390932336988756,
+      "layer as the bulk": 0.06051560967988338
+    },
+    {
+      "tension": 200.0,
+      "hours": 10000.0,
+      "wall": "is free to bend",
+      "damage of": "the far face",
+      "middle of the band": 0.1683274624150843,
+      "layer as the bulk": 0.16658139367981106
+    },
+    {
+      "tension": 200.0,
+      "hours": 20000.0,
+      "wall": "is free to bend",
+      "damage of": "the far face",
+      "middle of the band": 0.3377099157316846,
+      "layer as the bulk": 0.3161740331542866
+    },
+    {
+      "tension": 200.0,
+      "hours": 40000.0,
+      "wall": "is free to bend",
+      "damage of": "the far face",
+      "middle of the band": 0.6767527754316635,
+      "layer as the bulk": 0.6150144138035717
+    },
+    {
+      "tension": 200.0,
+      "hours": 50000.0,
+      "wall": "is free to bend",
+      "damage of": "the far face",
+      "middle of the band": 0.8462788153055999,
+      "layer as the bulk": 0.764397294926975
+    }
+  ],
+  "pipe": [
+    {
+      "factor": 1.2,
+      "reach": 16.0,
+      "points": 1027,
+      "middle run": 0.8067470532652012,
+      "largest at a point": 1.1423784400870778,
+      "middle of the band": 1.4662960290348024
+    },
+    {
+      "factor": 1.2,
+      "reach": 8.0,
+      "points": 228,
+      "middle run": 0.9870783363584247,
+      "largest at a point": 1.1423784400870778,
+      "middle of the band": 3.267556610112392,
+      "worst material found": 1.184088391290513,
+      "bound without a search": 1.9845700877315071,
+      "bound": 1.5967402262751043
+    },
+    {
+      "factor": 2.0,
+      "reach": 16.0,
+      "points": 1027,
+      "middle run": 0.8067470532652012,
+      "largest at a point": 1.1423784400870778,
+      "middle of the band": 4.290392260981034
+    },
+    {
+      "factor": 2.0,
+      "reach": 8.0,
+      "points": 228,
+      "middle run": 0.9870783363584247,
+      "largest at a point": 1.1423784400870778,
+      "middle of the band": 14.898814965323766,
+      "worst material found": 1.9557539790151905,
+      "bound without a search": 8.45736794690899,
+      "bound": 6.130796813468819
+    }
+  ],
+  "wide": [
+    {
+      "component": "section",
+      "middle run": 0.25661348168149,
+      "fast run": 0.7911464674780023,
+      "worst material found": 1.9385466814754078,
+      "ordinary bound": 3.2909845622026634,
+      "bound": 2.4438218309816935
+    },
+    {
+      "component": "wall, the layer",
+      "middle run": 0.103756698282989,
+      "fast run": 1.1586100168027382,
+      "worst material found": 1.573846051606884,
+      "ordinary bound": 2.6584695395066253,
+      "bound": 1.6226016845193603
+    },
+    {
+      "component": "wall, the far face",
+      "middle run": 0.1265373802176673,
+      "fast run": 0.32582987035286637,
+      "worst material found": 0.46822877788350303,
+      "ordinary bound": 0.7146138592443808,
+      "bound": 0.4798078454878152
+    }
+  ],
+  "rates": [
+    {
+      "factor": 1.2,
+      "share of the band": -1.0,
+      "bound": 1.9368475031792056
+    },
+    {
+      "factor": 1.2,
+      "share of the band": -0.5,
+      "bound": 1.6662573148373367
+    },
+    {
+      "factor": 1.2,
+      "share of the band": 0.5,
+      "bound": 1.6520744485243586
+    },
+    {
+      "factor": 1.2,
+      "share of the band": 1.0,
+      "bound": 1.971381261369267
+    },
+    {
+      "factor": 2.0,
+      "share of the band": -1.0,
+      "bound": 7.683033465807654
+    },
+    {
+      "factor": 2.0,
+      "share of the band": -0.5,
+      "bound": 5.956906417265598
+    },
+    {
+      "factor": 2.0,
+      "share of the band": 0.5,
+      "bound": 5.896075964026548
+    },
+    {
+      "factor": 2.0,
+      "share of the band": 1.0,
+      "bound": 9.315672009338744
+    }
+  ],
+  "checks": {
+    "pipe": {
+      "elastic, mean": 358.9888958056394,
+      "elastic, highest": 513.5328140164153,
+      "creep below the tests": 0.6926280597078792,
+      "creep above the tests": 0.12420338784927316
+    },
+    "tubes": {
+      "within the ranges": 64,
+      "of them in the limits": 51,
+      "largest bore strain": 0.10132204643811878
+    },
+    "relaxation": {
+      "readings": 586,
+      "below": 84,
+      "above": 95
+    }
+  },
+  "casts": {
+    "section": {
+      "middle run": 0.25661348168149,
+      "fast run": 0.48806631066306794,
+      "rows": [
+        {
+          "exponent": 0.0,
+          "crossing": 1.0847991067705927,
+          "value": 0.8841575919837837
+        },
+        {
+          "exponent": 0.4,
+          "crossing": 1.1757035218488519,
+          "value": 0.7157288429356704
+        },
+        {
+          "exponent": 0.6,
+          "crossing": 1.2363477185817566,
+          "value": 0.6339952415581418
+        },
+        {
+          "exponent": 0.8,
+          "crossing": 1.7758606443672147,
+          "value": 0.5585212573430961
+        },
+        {
+          "exponent": 1.2,
+          "crossing": 0.5,
+          "value": 0.3686637974013418
+        }
+      ]
+    },
+    "pipe": [
+      {
+        "factor": 1.2,
+        "fast run": 0.8955348665186771,
+        "rows": [
+          {
+            "exponent": 0.0,
+            "crossing": 150,
+            "value": 0.7652198335959889
+          },
+          {
+            "exponent": 0.0,
+            "crossing": 180,
+            "value": 0.838946249699453
+          },
+          {
+            "exponent": 0.0,
+            "crossing": 210,
+            "value": 0.8882702815770667
+          },
+          {
+            "exponent": 0.0,
+            "crossing": 240,
+            "value": 0.8928646493785372
+          },
+          {
+            "exponent": 0.0,
+            "crossing": 270,
+            "value": 0.8940859444858763
+          },
+          {
+            "exponent": 0.0,
+            "crossing": 300,
+            "value": 0.8946645036379511
+          },
+          {
+            "exponent": 0.0,
+            "crossing": 360,
+            "value": 0.8952470499450678
+          },
+          {
+            "exponent": 0.4,
+            "crossing": 150,
+            "value": 0.7654132318484493
+          },
+          {
+            "exponent": 0.4,
+            "crossing": 180,
+            "value": 0.8406038409091485
+          },
+          {
+            "exponent": 0.4,
+            "crossing": 210,
+            "value": 0.8884819084529408
+          },
+          {
+            "exponent": 0.4,
+            "crossing": 240,
+            "value": 0.8929063925275453
+          },
+          {
+            "exponent": 0.4,
+            "crossing": 270,
+            "value": 0.8941012293976499
+          },
+          {
+            "exponent": 0.4,
+            "crossing": 300,
+            "value": 0.894673733041879
+          },
+          {
+            "exponent": 0.4,
+            "crossing": 360,
+            "value": 0.8952501419669646
+          },
+          {
+            "exponent": 0.6,
+            "crossing": 150,
+            "value": 0.7655528031525121
+          },
+          {
+            "exponent": 0.6,
+            "crossing": 180,
+            "value": 0.8414201374719731
+          },
+          {
+            "exponent": 0.6,
+            "crossing": 210,
+            "value": 0.8884897933624571
+          },
+          {
+            "exponent": 0.6,
+            "crossing": 240,
+            "value": 0.8929226028765809
+          },
+          {
+            "exponent": 0.6,
+            "crossing": 270,
+            "value": 0.8941125046655999
+          },
+          {
+            "exponent": 0.6,
+            "crossing": 300,
+            "value": 0.8946806168539824
+          },
+          {
+            "exponent": 0.6,
+            "crossing": 360,
+            "value": 0.8952525690678554
+          },
+          {
+            "exponent": 0.8,
+            "crossing": 150,
+            "value": 0.767269368422755
+          },
+          {
+            "exponent": 0.8,
+            "crossing": 180,
+            "value": 0.8412932271846647
+          },
+          {
+            "exponent": 0.8,
+            "crossing": 210,
+            "value": 0.8871865500577402
+          },
+          {
+            "exponent": 0.8,
+            "crossing": 240,
+            "value": 0.892806724851111
+          },
+          {
+            "exponent": 0.8,
+            "crossing": 270,
+            "value": 0.8941008847456884
+          },
+          {
+            "exponent": 0.8,
+            "crossing": 300,
+            "value": 0.8946766996580572
+          },
+          {
+            "exponent": 0.8,
+            "crossing": 360,
+            "value": 0.8952461470922047
+          },
+          {
+            "exponent": 1.2,
+            "crossing": 150,
+            "value": 0.8481732346983502
+          },
+          {
+            "exponent": 1.2,
+            "crossing": 180,
+            "value": 0.7717492560804438
+          },
+          {
+            "exponent": 1.2,
+            "crossing": 210,
+            "value": 0.7369747873811213
+          },
+          {
+            "exponent": 1.2,
+            "crossing": 240,
+            "value": 0.7323652266073035
+          },
+          {
+            "exponent": 1.2,
+            "crossing": 270,
+            "value": 0.7312865088315096
+          },
+          {
+            "exponent": 1.2,
+            "crossing": 300,
+            "value": 0.7308056958072114
+          },
+          {
+            "exponent": 1.2,
+            "crossing": 360,
+            "value": 0.7303281628057027
+          }
+        ]
+      },
+      {
+        "factor": 2.0,
+        "fast run": 1.230797611870497,
+        "rows": [
+          {
+            "exponent": 0.0,
+            "crossing": 150,
+            "value": 0.6787255558693255
+          },
+          {
+            "exponent": 0.0,
+            "crossing": 180,
+            "value": 0.9133920089398948
+          },
+          {
+            "exponent": 0.0,
+            "crossing": 210,
+            "value": 1.1756315677691143
+          },
+          {
+            "exponent": 0.0,
+            "crossing": 240,
+            "value": 1.2149515180400032
+          },
+          {
+            "exponent": 0.0,
+            "crossing": 270,
+            "value": 1.2228576456077884
+          },
+          {
+            "exponent": 0.0,
+            "crossing": 300,
+            "value": 1.22614926470189
+          },
+          {
+            "exponent": 0.0,
+            "crossing": 360,
+            "value": 1.2292771030686171
+          },
+          {
+            "exponent": 0.4,
+            "crossing": 150,
+            "value": 0.6761744454361044
+          },
+          {
+            "exponent": 0.4,
+            "crossing": 180,
+            "value": 0.9158696440092319
+          },
+          {
+            "exponent": 0.4,
+            "crossing": 210,
+            "value": 1.1716404969711975
+          },
+          {
+            "exponent": 0.4,
+            "crossing": 240,
+            "value": 1.2158371007166222
+          },
+          {
+            "exponent": 0.4,
+            "crossing": 270,
+            "value": 1.2233826961530294
+          },
+          {
+            "exponent": 0.4,
+            "crossing": 300,
+            "value": 1.2264786604271125
+          },
+          {
+            "exponent": 0.4,
+            "crossing": 360,
+            "value": 1.2293523510799595
+          },
+          {
+            "exponent": 0.6,
+            "crossing": 150,
+            "value": 0.68425353543686
+          },
+          {
+            "exponent": 0.6,
+            "crossing": 180,
+            "value": 0.9133036018374723
+          },
+          {
+            "exponent": 0.6,
+            "crossing": 210,
+            "value": 1.1339638703725727
+          },
+          {
+            "exponent": 0.6,
+            "crossing": 240,
+            "value": 1.2133176304487612
+          },
+          {
+            "exponent": 0.6,
+            "crossing": 270,
+            "value": 1.223126796683327
+          },
+          {
+            "exponent": 0.6,
+            "crossing": 300,
+            "value": 1.2264860648765772
+          },
+          {
+            "exponent": 0.6,
+            "crossing": 360,
+            "value": 1.2292900432097218
+          },
+          {
+            "exponent": 0.8,
+            "crossing": 150,
+            "value": 0.7331889153972609
+          },
+          {
+            "exponent": 0.8,
+            "crossing": 180,
+            "value": 0.8726059850968174
+          },
+          {
+            "exponent": 0.8,
+            "crossing": 210,
+            "value": 1.0138979153261793
+          },
+          {
+            "exponent": 0.8,
+            "crossing": 240,
+            "value": 1.1315350448970496
+          },
+          {
+            "exponent": 0.8,
+            "crossing": 270,
+            "value": 1.2017239165887494
+          },
+          {
+            "exponent": 0.8,
+            "crossing": 300,
+            "value": 1.2229578669082664
+          },
+          {
+            "exponent": 0.8,
+            "crossing": 360,
+            "value": 1.2283916669764703
+          },
+          {
+            "exponent": 1.2,
+            "crossing": 150,
+            "value": 0.8689571067632541
+          },
+          {
+            "exponent": 1.2,
+            "crossing": 180,
+            "value": 0.7528609921524122
+          },
+          {
+            "exponent": 1.2,
+            "crossing": 210,
+            "value": 0.6731516879549597
+          },
+          {
+            "exponent": 1.2,
+            "crossing": 240,
+            "value": 0.619463343224524
+          },
+          {
+            "exponent": 1.2,
+            "crossing": 270,
+            "value": 0.5858021902635667
+          },
+          {
+            "exponent": 1.2,
+            "crossing": 300,
+            "value": 0.5714393557568699
+          },
+          {
+            "exponent": 1.2,
+            "crossing": 360,
+            "value": 0.5665910495225145
+          }
+        ]
+      }
+    ]
+  },
+  "plate": [
+    {
+      "factor": 2.0,
+      "middle run": 2.5069888098369972,
+      "middle of the band": 4.278449074790551
+    }
+  ],
+  "measured": {
+    "factor": 3.8928156557015337,
+    "middle run": 0.8067470532652011,
+    "fast run": 1.9743047315424613,
+    "worst material found": 2.4574854101432573,
+    "middle of the band": 12.292660400044186,
+    "bound without a search": 6.5858895268726565,
+    "bound": 4.536272047090498
+  }
+}

@@ -100,12 +100,12 @@ compared with the ratio in the steady state. If the first ratio is higher, the l
 the dwell, and its creep strain contains a part that the homogeneous assessment does not.
 
 The layer is fully formed before the load is applied. A companion article treats the same wall and
-tube with a layer that forms in service, under load [@companion-c-growing-layer].
+tube with a layer that forms in service [@companion-c-growing-layer].
 
 The theoretical results are proved in Lean 4 [@demoura2021] with the library Mathlib [@mathlib2020].
 Theorem 1, Corollary 4 and the solutions for the tube are collected from five technical papers
 [@cakstins2026b; @cakstins2026c; @cakstins2026d; @cakstins2026e; @cakstins2026g]. Their proofs in
-ordinary mathematics are given in the supplementary material, where the results are numbered with
+ordinary mathematics are in the supplementary material, where results are numbered with
 the prefix S. Corollary 2, Theorem 3 and the solutions for a bulk that yields were derived for this
 article. For a uniform layer, forms of Corollary 2(b) and of the plastic term of Theorem 3 are also
 in [@cakstins2026h].
@@ -462,8 +462,8 @@ $m$ and $s$ stand for $\rho$ and $k$)
 
 In the wall of Table 2 the layer reduces the creep rate by {{7.relief}} %. In a wall that is free to
 bend, which the criterion does not cover, a thin layer of higher creep resistance on one face
-increases the steady-state creep rate of the opposite face. An assessment without the layer is then
-not conservative there.
+increases the steady-state creep rate of the opposite face. An assessment with the data of the bulk
+is then not conservative there [@companion-e-band-application].
 
 Theorem 1 and Corollary 2(a) hold for a graded layer as well. The condition $\tau \leq \rho$ does
 not: in a graded layer a slice that starts below its own steady-state stress can still exceed the
