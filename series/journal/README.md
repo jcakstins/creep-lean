@@ -67,7 +67,9 @@ article writes differently from the technical paper, by label. `paper` has the s
 the `facts` of the technical paper, and its modules `figures`, `tables`, `facts` and `schematic` can be
 imported. A number that the technical paper does not print is named in `NEW` with the reason.
 
-A source that no technical paper cites goes into a `refs.bib` in the folder of the article.
+A source that no technical paper cites goes into a `refs.bib` in the folder of the article. Another
+article of this folder is cited as `[@companion-a-dwell]`, with the name of its folder. Its title is
+read from its `article.toml`.
 
 In `article.toml`, `sections` lists the modules of the technical paper that go into the supplement, and
 `without` the headings, figures and tables of them that are left out.

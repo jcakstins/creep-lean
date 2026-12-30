@@ -66,15 +66,15 @@ The simplest assessment does not represent the layer. The creep strain is calcul
 without a layer, and the damage is obtained by ductility exhaustion [@ainsworth2006], with the
 minimum creep ductility of the layer in place of that of the bulk. This is called the homogeneous
 assessment here. It is not quoted from the R5 procedure. It accounts for the lower ductility only.
-The other property changes act in both directions. The layer carries a higher stress, because it is
-stiffer and yields later, but at a given stress its creep rate is lower. Its creep strain may
-therefore be smaller or larger than in a homogeneous component [@hughes2019].
+The layer carries a higher stress, because it is stiffer and yields later, but at a given stress its
+creep rate is lower. Its creep strain may therefore be smaller or larger than in a homogeneous
+component [@hughes2019].
 
 For Norton creep with one exponent the steady state of two bars in parallel is known in closed form,
 and the more creep-resistant bar carries the higher stress [@hyde1996]. This solution was applied to
-a carburised layer, and extended to graded bars and cylinders, in [@cakstins2020]. The preceding
-redistribution adds approximately one elastic strain to the creep strain of a beam and of a thick
-cylinder [@webster1994, Section 3.4.2]. For creep-fatigue, a review of the assessment of carburised
+a carburised layer, and extended to graded bars and cylinders, in [@cakstins2020]. The
+preceding redistribution adds approximately one elastic strain to the creep strain of a beam
+[@webster1994, Section 3.4.2]. For creep-fatigue, a review of the assessment of carburised
 components expects the homogeneous treatment to be conservative at low strain ranges and not at high
 ones, and describes the criterion as the subject of current work [@hughes2019]. Two internal reports
 of the operator are not public. One, a numerical study, gives a limit of approximately 0.3 % strain
@@ -99,15 +99,16 @@ rests on one criterion: the ratio of the stresses of layer and bulk at the start
 compared with the ratio in the steady state. If the first ratio is higher, the layer sheds stress in
 the dwell, and its creep strain contains a part that the homogeneous assessment does not.
 
-The layer is fully formed before the load is applied. A layer that forms in service, under load, is
-treated separately in [@cakstins2026h].
+The layer is fully formed before the load is applied. A companion article treats the same wall and
+tube with a layer that forms in service, under load [@companion-c-growing-layer].
 
 The theoretical results are proved in Lean 4 [@demoura2021] with the library Mathlib [@mathlib2020].
 Theorem 1, Corollary 4 and the solutions for the tube are collected from five technical papers
 [@cakstins2026b; @cakstins2026c; @cakstins2026d; @cakstins2026e; @cakstins2026g]. Their proofs in
 ordinary mathematics are given in the supplementary material, where the results are numbered with
 the prefix S. Corollary 2, Theorem 3 and the solutions for a bulk that yields were derived for this
-article.
+article. For a uniform layer, forms of Corollary 2(b) and of the plastic term of Theorem 3 are also
+in [@cakstins2026h].
 
 # 2. Model and criterion
 
@@ -248,9 +249,9 @@ independently of each other, and the modulus ratio $m$ becomes a second limit be
 
 The numbered results are stated and proved in Lean 4. A small, fixed program, the kernel, checks
 every step of a proof. This establishes that each result follows from its assumptions, and not that
-the assumptions describe the steel. The relations of this article that are not in a technical paper
-were proved in the same way: Corollary 2, Theorem 3, the criterion after yielding and the condition
-on the yield stress in Corollary 4.
+the assumptions describe the steel. The proofs in ordinary mathematics were not themselves
+machine-checked. The criterion after yielding and the condition on the yield stress in Corollary 4
+were proved in the same way.
 
 Claude, an AI model made by Anthropic, was used in the research under the direction of the author.
 It wrote the Lean definitions, statements and proofs, the proofs in ordinary mathematics and the
@@ -502,24 +503,26 @@ $\rho$.](artwork/fig-5.png){width=15cm}
 For a layer of 0.25 mm, which is {{7.tube_share}} % of the area of the tube, the homogeneous
 assessment gives {{7.tube_homogeneous}} and the damage of the layer is {{7.tube_damage}}. The
 assessment is conservative for layers of {{7.tube_from}} to 1 mm, for which the damage of the layer
-is {{7.ratio_0125}} to {{7.ratio_1}} times the assessment (Fig. 5a). For the thinnest layer,
-0.0625 mm, it is {{7.thin_ratio}} times the assessment.
+is {{7.ratio_0125}} to {{7.ratio_1}} times the assessment (Fig. 5a). The layer modulus is 205 GPa.
+For 239 GPa, the highest reported, the damage of a layer of 0.25 mm exceeds the assessment
+[@companion-c-growing-layer]. For the thinnest layer, 0.0625 mm, it is {{7.thin_ratio}} times the
+assessment.
 
-In this last case the creep strength ratio does not predict the result. The mean stress of the
-layer, divided by that of the tube without a layer, is {{7.thin_start}} at the start of the dwell,
-below $\rho = {{7.rho_fine}}$ (Fig. 5b). The layer sheds stress all the same, to a ratio of
+In this case the creep strength ratio does not predict the result. The mean stress of the layer,
+divided by that of the tube without a layer, is {{7.thin_start}} at the start of the dwell, below
+$\rho = {{7.rho_fine}}$ (Fig. 5b). The layer sheds stress all the same, to a ratio of
 {{7.thin_ends}} at the end. The criterion compares $\tau$ with the ratio in the steady state. For a
 section that bends this need not be the creep strength ratio, and the steady state of the tube was
 not computed. The excess is small, a creep strain of {{7.thin_excess_strain}} % at a damage of
 {{7.thin_tube}}, and may be an error of the solution. For the layer of 0.25 mm, three meshes of
-increasing fineness give a damage of {{7.mesh_coarse}}, {{7.mesh_usual}} and {{7.mesh_fine}}. These
-values do not converge visibly, so that the error of the mesh is not known, and the thinnest layer
-was computed on one mesh only.
+increasing fineness give a damage of {{7.mesh_coarse}}, {{7.mesh_usual}} and {{7.mesh_fine}}. They
+do not converge visibly: the error of the mesh is unknown. The thinnest layer was computed on one
+mesh only.
 
 If a layer of 0.25 mm and the bulk both creep at twice the reference rate of the bulk, the damage of
 the layer is {{7.fast_layer}}. The homogeneous assessment is then at most {{7.fast_assessed}}, twice
 the value for the reference rate, because the stress of the tube without a layer decreases at the
-flank. The damage is thus more than twice the assessment.
+flank.
 
 # 5. Strain-controlled cycles with dwells
 
@@ -529,8 +532,7 @@ In creep-fatigue the surrounding structure imposes the strain range of the secti
 control the slices relax independently of each other. The bulk of a layered section then behaves as
 the section without a layer, and $c_0$ in Eq. ({{2.ref:homogeneous}}) is the creep strain of the
 bulk. The plastic term of Theorem 3 has no counterpart here: the strain of the section is
-prescribed, so that yielding of the bulk does not strain the layer, and the stress of the bulk only
-decreases in the dwell, so that it does not yield.
+prescribed, and the bulk does not yield in the dwell, because its stress decreases.
 
 For Norton creep with one exponent the comparison depends on two ratios. The slice creeps faster
 than the bulk at the start of the dwell if its stress ratio $\tau$ exceeds $\rho$, and it has the
@@ -555,9 +557,8 @@ values $\sigma_y$ and $E\Delta\varepsilon - \sigma_y$ are the known simple estim
 start-of-dwell stress outside and inside shakedown [@bradfordnotes]. A slice of low yield stress
 returns to yield in every cycle. A slice of high yield stress relaxes in tension until it yields in
 compression on unloading, and then starts its dwells at $E\Delta\varepsilon - \sigma_y$, which is
-lower for a higher yield stress. The layer therefore loses its high start-of-dwell stress at a
-moderate strain range and recovers it in every cycle at a large one. Insertion of Eq.
-({{5.ref:steady}}) for slice and bulk in Eq. ({{5.ref:criterion}}) gives the limits between the two,
+lower for a higher yield stress. Insertion of Eq. ({{5.ref:steady}}) for slice and bulk in Eq.
+({{5.ref:criterion}}) gives the limits between the two,
 
 {{5.eq:ranges}}
 
@@ -614,7 +615,11 @@ At a strain range of six bulk yield strains, or {{5.six_percent}} %, the surfac
 yield stress in every cycle. It creeps {{5.surface_short}} % in each dwell of 1000 h and
 {{5.surface_long}} % in each dwell of 10 000 h, so that {{5.used_up_short}} and {{5.used_up_long}}
 such dwells use up the ductility of {{7.ductility}} %. The bulk creeps {{5.bulk_short}} and
-{{5.bulk_long}} %, and the ratios are {{5.ratio_short}} and {{5.ratio_long}}.
+{{5.bulk_long}} %, and the ratios are {{5.ratio_short}} and {{5.ratio_long}}. These values omit
+primary creep. With that of [@companion-a-dwell], starting anew in each dwell, the bulk would creep
+{{5.primary_short}} and {{5.primary_long}} %. The ratios would be at most {{5.primary_ratio_short}}
+and {{5.primary_ratio_long}}, because the surface cannot creep more than its elastic strain at
+yield.
 
 *First dwells.* The surface can start its first dwell at its yield stress although it does not
 return to it later. At three bulk yield strains it creeps {{5.first_dwell}} % in a first dwell of
@@ -659,17 +664,17 @@ the mean stress. If the stresses of the layer are not known, the mean stress $P$
 of $\sigma_L^{\ast}$, and for a layer that does not harden its yield stress that of $\sigma_L(0)$.
 For the wall of Table 2 the correction covers the damage of the layer in every case, and at 160 MPa
 with the lowest hardening it raises the assessment from {{7.assessed_160}} to {{7.corrected}},
-against a computed damage of {{7.damage_160_high}}. If this is not acceptable, the layer has to be
-represented in the analysis.
+against a computed damage of {{7.damage_160_high}}. Otherwise the layer has to be represented in the
+analysis.
 
-*Cycles.* Up to two bulk yield strains, on the conditions of row 4, the elastic strain of the first
-dwell is added once. This is {{5.elastic_share}} % of the ductility for the test cast. Beyond that
-range the layer has to be examined slice by slice, because slices below the surface can exceed the
-bulk first. For perfect plasticity Eq. ({{5.ref:steady}}) gives the start-of-dwell stress of each
-slice.{>>This section says what an assessor may do. Please check it against your experience, in
-particular whether two bulk yield strains (0.26 % for the test cast, 0.17 % for the boiler steel,
-with proof stresses of the first loading) is a useful limit for real boiler cycles, or whether it is
-exceeded so often that the advice should begin with the range above it.<<}
+*Cycles.* The elastic strain to be added in row 4 is at most {{5.elastic_share}} % of the ductility
+for the test cast. Beyond two bulk yield strains the layer has to be examined slice by slice,
+because slices below the surface can exceed the bulk first. For perfect plasticity Eq.
+({{5.ref:steady}}) gives the start-of-dwell stress of each slice.{>>This section says what an
+assessor may do. Please check it against your experience, in particular whether two bulk yield
+strains (0.26 % for the test cast, 0.17 % for the boiler steel, with proof stresses of the first
+loading) is a useful limit for real boiler cycles, or whether it is exceeded so often that the
+advice should begin with the range above it.<<}
 
 ## 6.2 Comparison with previous work
 
@@ -751,9 +756,9 @@ homogeneous assessment. Conclusions 1 to 4 are for a section that remains straig
    exceed the bulk from just above {{5.both_ways}} %.
 
 5. The criterion does not cover bending. In a branched boiler tube with the measured creep rate of
-   the layer the assessment was conservative for layers of {{7.tube_from}} to 1 mm, but it was
-   exceeded for 0.0625 mm, although the initial stress ratio was below the creep strength ratio: the
-   layer shed stress in the dwell.
+   the layer and a layer modulus of 205 GPa the assessment was conservative for layers of
+   {{7.tube_from}} to 1 mm, but it was exceeded for 0.0625 mm, although the initial stress ratio was
+   below the creep strength ratio: the layer shed stress in the dwell.
 
 # Appendix A. Proof of Theorem 3
 

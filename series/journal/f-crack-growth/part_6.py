@@ -39,6 +39,7 @@ from part6 import dwell as bounds
 from part6.fracture import assessment_curve
 
 STUDY = json.loads(Path(__file__).with_name("study.json").read_text("utf-8"))
+SECOND = Path(__file__).parents[2] / "papers" / "part-2-two-material-creep" / "paper"
 SINGLE = {(row["state"], row["n"]): row["factor"] for row in STUDY["single"]}
 STRIP = {(row["state"], row["n"]): row["over_spacing"] for row in STUDY["strip"]}
 N, M = STUDY["exponent"], STUDY["stress_ratio"]
@@ -93,6 +94,10 @@ NEW = (
             "transient_mean",
             "transient_most",
             "yielded_mean",
+            "stronger_from",
+            "stronger_to",
+            "stronger_low",
+            "stronger_high",
             "low_least",
             "implied_near",
             "implied_far",
@@ -131,7 +136,6 @@ NEW = (
             "near_depth",
             "gap4_none",
             "gap4_half",
-            "gap4_three",
             "domains",
             "fe_share_low",
             "fe_share_high",
@@ -507,7 +511,7 @@ def length_numbers() -> dict[str, str]:
         "power_single": sig(1 / (1 - Q), 2),
     } | {
         f"gap4_{name}": sig(unequal[2.0, neighbour], 3)
-        for name, neighbour in (("none", 0.0), ("half", 0.5), ("three", 0.75))
+        for name, neighbour in (("none", 0.0), ("half", 0.5))
     }
 
 
@@ -613,6 +617,13 @@ def test_numbers(f: Facts) -> dict[str, str]:
     assert max(row["scatter"] for row in sparse) < min(others), "the text says so"
     late = against(in_tests(Crack(equivalent=True), None, with_transient()))
     yielded = Crack(ratio=STUDY["yield_ratio"], equivalent=True)
+    *deeper, _ = json.loads((SECOND / "results.json").read_text("utf-8"))["published_tests"]["rows"]
+    needed = [row["strength_ratio_needed"] for row in deeper]  # of the bars with the deeper layer
+    stronger = [min(needed), max(needed)]
+    beyond = [against(in_tests(Crack(ratio=m, equivalent=True), None))["mean"] for m in stronger]
+    for spacing, now in ((NEAR, near), (FAR, far)):  # the text says that arrays hardly change
+        then = [against(in_tests(array(spacing, ratio=m)))["mean"] for m in stronger]
+        assert max(then) < 1.02 * now["mean"] and min(then) > 0.98 * now["mean"]
     stored = [row["mean"] for row in t["against_deepest"]["crowded"]]
     ductility = [implied(crack) for crack in (array(NEAR), array(FAR), Crack())]
     past = comparison.past_layer(data)
@@ -679,6 +690,10 @@ def test_numbers(f: Facts) -> dict[str, str]:
         "transient_mean": sig(late["mean"], 2),
         "transient_most": sig(late["most"], 2),
         "yielded_mean": sig(against(in_tests(yielded, None))["mean"], 2),
+        "stronger_from": f"{stronger[0]:.2f}",
+        "stronger_to": f"{stronger[1]:.2f}",
+        "stronger_low": sig(beyond[0], 2),
+        "stronger_high": sig(beyond[1], 2),
         "low_least": sig(against(*models["single, equivalent, low"])["least"], 2),
         "rule_scatter": sig(t["baseline_scatter"]["layer_depth"], 3),
         "implied_near": sig(100 * np.median(ductility[0]), 2),

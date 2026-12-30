@@ -82,16 +82,17 @@ and return, whether the ductile steel beneath stops it, and what an assessor may
 Most of the means are known: the growth law, the separation of variables, the interpolation of the
 transient at the crack tip [@ehlers1981], the inequalities of Jensen and of Chebyshev, and the
 failure assessment diagram. One result was not found in the sources consulted and may be new, the
-bound on creep crack growth in a dwell without a creep law (Theorem 3). Some sources were consulted
-only as abstracts or through later descriptions [@nikbin1986; @he1981; @riedel1980; @katinic2014;
-@zimina2025], and of the test standard only the published scope [@astme2760].{>>This paragraph
-carries the claim of novelty, and only you can settle it. The search was made by an AI model. Please
-make your own, above all for bounds on C(t) or C* under displacement control.<<} The R5, R6 and
-RCC-MR procedures were not available, so that some of the results may be known there.{>>Please ask
-someone who has R5 Volume 4/5 and R6 whether they give a limit for the growth in a relaxation dwell,
-a rule for a crack that leaves a carburised layer, or a rule for crack arrays. If they do, this
-paragraph and Section 7.1 change.<<} The article is made from a technical paper by the author
-[@cakstins2026f]. Numbers that begin with S refer to the supplementary material.
+bound on creep crack growth in a dwell without a creep law (Theorem 3). The creep damage of a dwell
+is bounded in [@companion-a-dwell]. Some sources were consulted only as abstracts or through later
+descriptions [@nikbin1986; @he1981; @riedel1980; @katinic2014; @zimina2025], and of the test
+standard only the published scope [@astme2760].{>>This paragraph carries the claim of novelty, and
+only you can settle it. The search was made by an AI model. Please make your own, above all for
+bounds on C(t) or C* under displacement control.<<} The R5, R6 and RCC-MR procedures were not
+available, so that some of the results may be known there.{>>Please ask someone who has R5 Volume
+4/5 and R6 whether they give a limit for the growth in a relaxation dwell, a rule for a crack that
+leaves a carburised layer, or a rule for crack arrays. If they do, this paragraph and Section 7.1
+change.<<} The article is made from a technical paper by the author [@cakstins2026f]. Numbers that
+begin with S refer to the supplementary material.
 
 # 2. Model
 
@@ -133,9 +134,9 @@ crack is at the depth at which the two shaded areas are equal.](artwork/fig-1.pn
 The layer has the depth $t_L$ and a lower ductility than the bulk. At equal stress it creeps more
 slowly than the bulk by the factor $k$, with the same creep exponent $n$. Layer and bulk are bonded
 and have the same creep rate ahead of the crack. In steady-state creep the layer therefore carries
-$M = k^{1/n}$ times the stress of the bulk [@cakstins2026b]. The symbols $\sigma$ and $p$ denote the
-stress and the creep power of the bulk. While the tip is in the layer, the higher creep power of the
-layer is included as a factor $M$ in $R$.
+$M = k^{1/n}$ times the stress of the bulk [@companion-b-existing-layer]. The symbols $\sigma$ and
+$p$ denote the stress and the creep power of the bulk. While the tip is in the layer, the higher
+creep power of the layer is included as a factor $M$ in $R$.
 
 ## 2.3 Assumptions
 
@@ -196,7 +197,8 @@ The numbered results are proved in the proof assistant Lean 4, whose kernel chec
 steps that the article adds to the technical paper are proved in the same way, among them those on
 the stress state, on a wall strained in two directions and on the coefficient of the transient. The
 check establishes that a result follows from the assumptions, and not that these describe the steel.
-The printed proofs, under the numbers given with each result, are in the supplementary material.
+The printed proofs, under the numbers given with each result, are in the supplementary material and
+were not themselves machine-checked.
 
 Claude, an AI model made by Anthropic, wrote the proofs and the computer code, performed the
 numerical study, and searched and read the literature, under the direction of the author.{>>Elsevier
@@ -300,10 +302,11 @@ For Norton creep the growth load is greatest at one ratio of final to initial st
 {{6.norton_ratio}} for $n = 9.82$ and $q = 0.85$, and is then {{6.norton_share}} of the bound (Fig.
 2). A creep rate higher than that at the maximum gives less growth, because the stress relaxes early
 in the dwell ({{6.result:worst}}, for $n > 1$ and $0 < q < 1$). The highest creep rate of a scatter
-band is therefore not always the most severe one. With the primary and secondary creep of Table 1,
-for dwells of 10 to 100 000 h from 189 MPa, the bound is {{6.bound_low}} to {{6.bound_1_high}} times
-the computed value for $Z = 1$ and {{6.bound_low}} to {{6.bound_3_high}} times for $Z = 3$. It is
-least accurate for short dwells, in which little stress relaxes.
+band is therefore not always the most severe one, as for creep damage [@companion-a-dwell]. With the
+primary and secondary creep of Table 1, for dwells of 10 to 100 000 h from 189 MPa, the bound is
+{{6.bound_low}} to {{6.bound_1_high}} times the computed value for $Z = 1$ and {{6.bound_low}} to
+{{6.bound_3_high}} times for $Z = 3$. It is least accurate for short dwells, in which little stress
+relaxes.
 
 **Transient at the crack tip.** After an elastic start the field at the crack tip is at first
 stronger than in steady-state creep, and the excess decreases in inverse proportion to time
@@ -369,9 +372,7 @@ mm, a single crack 0.2 mm deep grows {{6.alone_high}} and {{6.alone_low}} times 
 in the array.
 
 The shielding requires neighbours of similar depth. For an array of deep cracks alone, $4a$ apart,
-$C^*$ is ${{6.gap4_none}}\,pa$ ($n = 9.82$). Additional cracks halfway between them lower this to
-${{6.gap4_half}}\,pa$ if they have half the depth, and to ${{6.gap4_three}}\,pa$ if they have three
-quarters of it.
+$C^*$ is ${{6.gap4_none}}\,pa$ ($n = 9.82$). Cracks of half the depth halfway between them lower this to ${{6.gap4_half}}\,pa$.
 
 ## 4.2 Creep power in the layer
 
@@ -418,7 +419,7 @@ A lower ductility thus shortens the time to penetration and the time to exhausti
 factor. For the stresses, creep rates and layer depths of the tests of Section 6, with $a_0 = 0.02$
 mm, the crack penetrates the layer when the creep strain has reached {{6.used_low}} to
 {{6.used_high}} % of the ductility. The largest value becomes {{6.used_vanishing}} % if the initial
-depth tends to zero. The ratio is inversely proportional to $D$.
+depth tends to zero.
 
 ## 4.4 Growth beyond the interface
 
@@ -572,32 +573,29 @@ not fitted.](artwork/fig-6.png){width=15cm}
 therefore needed to explain the depths.
 
 **Neighbouring cracks.** A single crack behind the brittle layer is predicted too deep in every
-test, by a factor of {{6.single_mean}} on average and of {{6.single_most}} at most. Its scatter
-factor of {{6.single_scatter}} is close to that of the arrays, so that neighbouring cracks are not
-needed to explain the scatter. Its curve is convex, in contrast to the measured line (Fig. 6b). The
-arrays give lines with slopes of {{6.slope_near}} and {{6.slope_far}} µm for each unit of growth
-load (MPa, h), against the measured {{6.line_slope}} ± {{6.line_slope_error}} µm, but these start at
-{{6.predicted_start}} mm and not at {{6.line_start}} mm. The cause of the straight line remains
-open.
+test, by factors of {{6.single_mean}} on average and {{6.single_most}} at most. Its scatter factor
+of {{6.single_scatter}} is close to that of the arrays, so that neighbouring cracks are not needed
+to explain the scatter. Its curve is convex, in contrast to the measured line (Fig. 6b). The arrays
+give lines with slopes of {{6.slope_near}} and {{6.slope_far}} µm for each unit of growth load (MPa,
+h), against the measured {{6.line_slope}} ± {{6.line_slope_error}} µm, but these start at
+{{6.predicted_start}} mm and not at {{6.line_start}} mm.
 
-Most cracks were shallow, with a mean depth of at most half the greatest in {{6.shallow_tests}} of
-the {{6.tests}} tests. The unknown spacing of the deep cracks then governs (Section 4.1). Four times
-the spacing gives the lowest scatter factors of all variants. The array at the smaller spacing is no
-upper limit: for the deepest crack of all, {{6.worst_depth}} mm, the ratio is {{6.least}}.
+In {{6.shallow_tests}} of the {{6.tests}} tests the mean depth is at most half the greatest. The
+unknown spacing of the deep cracks then governs (Section 4.1). Four times the spacing gives the
+lowest scatter factors of all variants. The array at the smaller spacing is no upper limit: for the
+deepest crack of all, {{6.worst_depth}} mm, the ratio is {{6.least}}.
 
 **Influence of the assumptions.** With the driving lengths for plane strain the mean ratios of the
 arrays were {{6.stored_near}} and {{6.stored_far}} in the technical paper. The lower values here do
-not confirm the model, because the ductility of 21 % is one measured value and the spacing is
-uncertain. Finite element values in place of Eq. ({{6.ref:limits}}) give {{6.fe_near}} and
-{{6.fe_far}}. A crack as deep as the layer from the start changes the mean ratio by at most
+not confirm the model. Finite element values in place of Eq. ({{6.ref:limits}}) give {{6.fe_near}}
+and {{6.fe_far}}. A crack as deep as the layer from the start changes the mean ratio by at most
 {{6.start_change}} %.
 
 A single crack from the interface with $a_c$, the growth step of Section 7.1, gives
 {{6.advised_least}} to {{6.advised_most}} times the measured depths, {{6.advised_mean}} times on
 average. With the transient of an elastic start the average is {{6.transient_mean}} and the largest
-value {{6.transient_most}}. Without the transient, but with a layer that carries {{6.strength}}
-times the stress of the bulk during the whole test, as at the proof stresses, the average is
-{{6.yielded_mean}}.
+value {{6.transient_most}}. With {{6.strength}} times the stress of the bulk in the layer, as at the
+proof stresses, and without the transient it is {{6.yielded_mean}}.
 
 ## 6.4 Implied ductility of the bulk
 
@@ -693,7 +691,10 @@ a comparison here would strengthen the article.<<}
 **Layer.** Carburisation is graded. Proposition 1 and Theorem 5 permit a gradual profile, but the
 numerical results are for a single step. By A2, the redistribution of stress between layer and bulk
 within a dwell [@cakstins2026e] and the elastic follow-up added by the crack are neglected. The
-ratio $M$ in creep rests on the creep rate of one hollow specimen [@chevalier2018].
+ratio $M$ in creep rests on the creep rate of one hollow specimen [@chevalier2018]. Solid bars of
+the cast of the tests indicate {{6.stronger_from}} to {{6.stronger_to}}
+[@companion-b-existing-layer]. The depths calculated with $a_c$ are then on average
+{{6.stronger_low}} to {{6.stronger_high}} times the measured ones instead of {{6.advised_mean}}, and those for arrays hardly change.
 
 # 8. Conclusions
 

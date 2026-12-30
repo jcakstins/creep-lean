@@ -196,7 +196,6 @@ def _of_the_section() -> dict[str, str]:
         "damage_fast": _relative(damage, "highest rates"),
         "damage_found": _relative(damage, "largest found"),
         "damage_reference": _relative(damage, reference),
-        "damage_adjoint": _relative(damage, "bound, with adjoint solution"),
         "damage_bound": _relative(damage, "bound, optimised"),
         "damage_above_2": _above(damage),
         "reference_above_2": _above(damage, reference),

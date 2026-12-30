@@ -1,9 +1,11 @@
 """The build stops at a faulty article. A good text passes, and each fault in it is found."""
 
+import tomllib
+
 import pytest
 import tabard as tb
 from articlekit import check_without_colour, pipe_table, word
-from articlekit.build import bibliography, fill
+from articlekit.build import JOURNAL, bibliography, fill
 from articlekit.check import counts, problems, typed_numbers
 from articlekit.tex import to_tex
 from matplotlib.figure import Figure
@@ -127,6 +129,10 @@ def test_the_bibliography_has_the_technical_papers_and_each_source_once(tmp_path
     assert listed.count("{cakstins2026b,") == 1
     assert listed.count("{cakstins2026i,") == 1
     assert listed.count("{cakstins2020,") == 1
+    companion = "@unpublished{companion-a-dwell,"
+    assert listed.count(companion) == 1
+    title = tomllib.loads((JOURNAL / "a-dwell" / "article.toml").read_text(encoding="utf-8"))
+    assert title["title"] in listed[listed.index(companion) :].split("@", 2)[1]
 
 
 def test_the_word_file_cites_from_the_whole_list_and_not_from_that_of_the_article(tmp_path):

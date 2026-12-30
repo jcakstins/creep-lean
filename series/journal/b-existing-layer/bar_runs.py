@@ -20,6 +20,8 @@ import sympy as sp
 from scipy.integrate import solve_ivp
 from scipy.optimize import brentq
 
+from part1 import dwell, type_316h
+from part1.materials import Material
 from part5 import cyclic
 from part7 import carburised as c
 from part8.bars import Bars
@@ -369,6 +371,22 @@ def cycles(cast: Cast) -> dict:
     }
 
 
+def with_primary_creep(cast: Cast) -> list[dict]:
+    """The creep strain of the bulk in a dwell that starts at its yield stress, with the mean creep
+    law of the first technical paper, whose primary creep starts anew."""
+    law = Material(cast.modulus, type_316h.creep_law(), type_316h.ductility())
+    return [
+        {
+            "hours": hours,
+            "bulk": 100
+            * dwell.simulate_dwell(
+                law, start_stress=cast.yields[0], hours=hours, follow_up=1
+            ).total_creep_strain,
+        }
+        for hours in DWELLS
+    ]
+
+
 def thin_layer() -> None:
     """The allowance of a thin layer that the article prints is the limit for a small share."""
     names = "P phi tau rho E_L E_B"
@@ -429,7 +447,7 @@ def main() -> None:
         / c.BULK_MODULUS,
         "bars": bars(cast),
         "bar": one_bar(cast),
-        "cycles": cycles(cast),
+        "cycles": cycles(cast) | {"with primary creep": with_primary_creep(cast)},
     }
     TARGET.write_text(json.dumps(found, indent=1) + "\n", encoding="utf-8")
     print(f"wrote {TARGET.name}")

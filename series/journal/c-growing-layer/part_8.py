@@ -441,8 +441,6 @@ def numbers(paper: Context) -> dict[str, str]:
         "tube_100000": sig(f.tube_course(100000.0)["damage"], 2),
         "flank_before": whole(tube_before["stress"][tube_before["hours"].index(LOADING)]),
         "flank": whole(f.tube_flank_stress),
-        "pressure_before": sig(f.tube_pressure(0.0)["damage"], 2),
-        "pressure_formed": sig(f.tube_pressure(FORMED)["damage"], 2),
         "worst_120": sig(found(f, 120.0, STRAIGHT, FORMED)["worst material found"], 2),
         "bend_over_100": sig(bend[100.0], 1),
         "bend_over_120": sig(bend[120.0], 2),

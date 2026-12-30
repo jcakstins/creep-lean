@@ -11,7 +11,7 @@ creeps, at a rate that depends on its stress alone and does not decrease with it
 strains inelastically no faster than the bulk at equal stress. Inward growth with increasing
 modulus, which no theorem covers, was computed for 250 000 h. In flat walls at 80 to 120 MPa
 pre-carburised layers had {{8.all_low}} to {{8.all_high}} times the damage of layers formed under
-load in 20 000 h, for the reported layer moduli. With uncertain creep rates the assessment was
+load in 20 000 h, if the bulk loads elastically. With uncertain creep rates the assessment was
 exceeded in walls free to bend.{>>The journal's limits for the abstract, the highlights, the number
 of words and the number of figures were not checked, because its page does not open for a program.
 Please check its guide for authors. This abstract is written for a limit of 200 words.<<}
@@ -289,7 +289,8 @@ For a pre-carburised layer the homogeneous assessment is conservative under narr
 (case (b) of {{8.result:usual}}). The section satisfies A1 and A3, the moduli are constant, the
 initial stress of the layer lies between $P$ and $s$, and up to the stress $s$ the inelastic strain
 rate of the layer does not exceed the creep rate of the adjacent bulk. If the bulk yields when the
-load is applied, the initial stress of the layer can exceed $s$, and the result does not apply.
+load is applied, the initial stress of the layer can exceed $s$, and the result does not apply
+[@companion-b-existing-layer].
 
 ## 3.3 Excess creep strain of a pre-carburised layer
 
@@ -415,14 +416,13 @@ Section {{8.app:derivations}} of the supplementary material.
 
 For given creep laws and $\phi$, the difference between the sequences in a straight section is
 governed by the ratio of the moduli and the accumulated creep $x$. Figure 3 shows this for
-$\phi = 1/12$ and a layer that forms immediately after load application, from
-Eq. ({{8.ref:layer-stress}}). Before the stresses redistribute, the damage of the two layers differs
-by the factor $(E_L/(\phi E_L + (1 - \phi)E_B))^n$. This is {{8.limit}} for the modulus of 205 GPa,
-and {{8.limit_low}} and {{8.limit_high}} for the ends of the reported range. It decreases as $x$
+$\phi = 1/12$ and a layer that forms immediately after load application, from Eq.
+({{8.ref:layer-stress}}). Before redistribution, the damage of the two layers differs by
+the factor $(E_L/(\phi E_L + (1 - \phi)E_B))^n$. This is {{8.limit}} for the modulus of 205 GPa, and
+{{8.limit_low}} and {{8.limit_high}} for the ends of the reported range. It decreases as $x$
 increases (Fig. 3a). The homogeneous assessment initially exceeds the damage of the layer formed
-under load by the ratio of the creep rates, 22. This margin also decreases, and the modulus has
-little influence on it (Fig. 3b). Both factors depend on the input data as strongly as on the
-component.
+under load by the ratio of the creep rates, 22. This margin also decreases, almost independently of
+the modulus (Fig. 3b).
 
 In the wall with inward growth the layer formed under load in 20 000 h has a lower damage than the
 pre-carburised layer by a factor of {{8.wall_low}} to {{8.wall_high}} in the six cases of Table 2,
@@ -490,8 +490,7 @@ The branched boiler tube (Fig. 4) has the dimensions given by Cakstins [-@caksti
 internal pressure is 12.9 MPa, and the end faces carry the axial load of closed ends. The layer of
 0.25 mm forms simultaneously over the whole outer surface and grows inwards as in Section 4.1. One
 quarter is modelled, with 12 659 ten-node tetrahedra. The pressure is applied in 10 h and is then
-constant. The quantity of interest is the mean damage of the layer within 4 mm of the most highly
-stressed point on the flank.
+constant. The damage is the mean in the layer within 4 mm of the most highly stressed point of the flank.
 
 ![**Fig. 4.** Cross-section of the branched boiler tube through the axis of the branch, with the
 finite element mesh. (a) Tube, outside diameter 50.8 mm and wall thickness 5.38 mm, and branch,
@@ -516,9 +515,6 @@ pressurisation are {{8.flank_before}} and {{8.flank}} MPa. The homogeneous asses
 that of the pre-carburised layer. For layer moduli of {{8.modulus_low}} and {{8.modulus_high}} GPa
 the factor between the sequences is {{8.tubes_low}} and {{8.tubes_high}}, and for {{8.modulus_high}}
 GPa the pre-carburised layer has {{8.over_239_tube}} times the damage of the homogeneous assessment.
-
-At 1.3 times the pressure, where yielding is more extensive, the damage is {{8.pressure_before}} for
-the pre-carburised layer and {{8.pressure_formed}} for the layer formed under load.
 
 ## 4.5 Uncertain creep rates and kinetics
 
@@ -546,11 +542,11 @@ below the homogeneous assessment. For the pre-carburised layer the greatest dama
 the homogeneous assessment in all five cases, by {{8.before_over_low}} to {{8.before_over_high}} %.
 
 For a layer that forms after loading, an upper bound for creep rates within the same limits and for
-arbitrary kinetics was derived by Cakstins [-@cakstins2026h]. It holds for both supports under a
-steady load with constant swelling and thermal strain. At 120 MPa it is {{8.bound_straight}} for the
-straight wall and {{8.bound_bend}} for the wall that is free to bend. For the tube and the given
-kinetics the bounds are {{8.tube_bound_formed}}, and {{8.tube_bound_before}} for the pre-carburised
-layer.
+arbitrary kinetics is given in [@cakstins2026h; @companion-d-band-theory]. It holds for both
+supports under a steady load with constant swelling and thermal strain. At 120 MPa it is
+{{8.bound_straight}} for the straight wall and {{8.bound_bend}} for the wall that is free to bend.
+For the tube and the given kinetics the bounds are {{8.tube_bound_formed}}, and
+{{8.tube_bound_before}} for the pre-carburised layer.
 
 ## 4.6 Residual stress after unloading
 
@@ -580,10 +576,11 @@ MPa, as required.
 
 Twice the number of slices changes the damage of the straight wall at 120 MPa by {{8.fine_slices}}
 %, and twice the number of time steps by {{8.fine_steps}} %, and by {{8.fine_tube}} % for the tube.
-With a finer mesh the damage of the pre-carburised layer at the flank increases by 1.9 %
-[@cakstins2026g]. The mesh was not varied for the layer formed under load. It has one element over
-the depth of the layer, which is wider than the front of 0.05 mm. A front of 0.1 mm or 0.25 mm
-lowers the damage of the layer formed under load by {{8.front_100}} % or {{8.front_250}} %.
+With two refinements of the mesh the damage of the pre-carburised layer at the flank increases by
+about 2 % each time [@companion-b-existing-layer], so that the error of the mesh is not known. The
+mesh was not varied for the layer formed under load. It has one element over the depth of the layer,
+which is wider than the front of 0.05 mm. A front of 0.1 mm or 0.25 mm lowers the damage of the
+layer formed under load by {{8.front_100}} % or {{8.front_250}} %.
 
 ## 5.2 Published finite element analyses
 
@@ -723,13 +720,15 @@ an accuracy of about 10 MPa. If you prefer hole drilling or sectioning, say so h
 Primary creep, a decrease of the modulus due to damage or cracking, and oxidation are not included.
 The bulk is taken as elastic up to its 0.2 % proof stress. A smaller plastic strain on loading
 raises the stress and the damage of a pre-carburised layer, which can then exceed the homogeneous
-assessment. A layer that forms after loading is not affected.
-The data for the layer comprise one modulus with a range, one creep test and one ductility. An error
-in the modulus of the layer is amplified by the stress exponent (Fig. 3a).{>>The modulus of 205 GPa
-for the layer comes from your thesis. Because of the exponent, it decides the factors in the
-abstract. If a second measurement exists, please add it here and in Section 4.1.<<} The modulus was
-varied for the reference creep rates only. The growth with the square root of time and the variation
-of the properties across the front were assumed.
+assessment [@companion-b-existing-layer], and raises the factors of Section 4.2. A layer that forms
+after loading is not affected. In a wall that is free to bend, a layer increases the steady-state
+creep rate of the opposite face [@companion-b-existing-layer], whose damage was not evaluated. The
+data for the layer comprise one modulus with a range, one creep test and one ductility. An error in
+the modulus of the layer is amplified by the stress exponent (Fig. 3a).{>>The modulus of 205 GPa for
+the layer comes from your thesis. Because of the exponent, it decides the factors in the abstract.
+If a second measurement exists, please add it here and in Section 4.1.<<} The modulus was varied for
+the reference creep rates only. The growth with the square root of time and the variation of the
+properties across the front were assumed.
 
 # 7. Conclusions
 
@@ -754,8 +753,8 @@ is present before loading. New stiffness was assumed to form free of stress.
    to {{8.wall_high}} in a flat wall under 80 to 120 MPa and {{8.tube_less}} at the flank of a tube
    under 12.9 MPa. For the reported range of {{8.modulus_low}} to {{8.modulus_high}} GPa it is
    {{8.all_low}} to {{8.all_high}} in the wall and {{8.tubes_low}} to {{8.tubes_high}} in the tube.
-   In a straight section it depends mainly on this modulus and on the accumulated creep. The
-   homogeneous assessment exceeded the damage of the layer formed under load by factors of
+   The factors of the wall hold for a bulk that stays elastic on loading and are higher otherwise.
+   The homogeneous assessment exceeded the damage of the layer formed under load by factors of
    {{8.over_wall_low}} to {{8.over_wall_high}} in the wall and {{8.over_tube}} in the tube, which
    rest on one creep test of the layer. Higher creep rates of both materials reduce both factors.
 4. For creep rates that are uncertain through the wall, the homogeneous assessment with the upper

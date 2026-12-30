@@ -6218,6 +6218,16 @@
     }
    ]
   },
-  "first dwell of the surface": 0.15452476490627284
+  "first dwell of the surface": 0.15452476490627284,
+  "with primary creep": [
+   {
+    "hours": 1000.0,
+    "bulk": 0.045359747282301875
+   },
+   {
+    "hours": 10000.0,
+    "bulk": 0.06057651864123771
+   }
+  ]
  }
 }

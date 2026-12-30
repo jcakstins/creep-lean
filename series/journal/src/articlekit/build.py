@@ -84,8 +84,9 @@ def read_parts(article: Article, checked: bool) -> dict[int, Taken]:
 
 def bibliography(folder: Path, parts: tuple[int, ...], target: Path) -> None:
     """One list of references for the article. Where two technical papers describe a source in
-    different words, the later one counts. The technical papers themselves are in it, and the
-    sources that the article adds in a refs.bib of its own."""
+    different words, the later one counts. The technical papers themselves are in it, the sources
+    that the article adds in a refs.bib of its own, and the articles of this folder, each under
+    `companion-` and the name of its folder."""
     entries: dict[str, str] = {}
     lists = [folder_of(part) / "paper" / "refs.bib" for part in parts] + [folder / "refs.bib"]
     for listed in filter(Path.exists, lists):
@@ -99,6 +100,13 @@ def bibliography(folder: Path, parts: tuple[int, ...], target: Path) -> None:
             f"  title = {{{front['title']}}},\n  date = {{2026}},\n"
             "  url = {https://github.com/jcakstins/creep-lean},\n"
             "  note = {Draft manuscript with machine-checked proofs},\n}",
+        )
+    for listed in JOURNAL.glob("*/article.toml"):
+        key = f"companion-{listed.parent.name}"
+        title = tomllib.loads(listed.read_text(encoding="utf-8"))["title"]
+        entries[key] = (
+            f"@unpublished{{{key},\n  author = {{Cakstins, Janis}},\n  title = {{{title}}},\n"
+            "  type = {Companion article, in preparation},\n  date = {2026},\n}"
         )
     target.write_text("\n\n".join(entries[key] for key in sorted(entries)) + "\n", encoding="utf-8")
 

@@ -75,14 +75,16 @@ No published source was identified that states which end of a creep scatter band
 a relaxation dwell for which type of ductility model. Two of the cases treated below, a ductility
 that depends on stress only and the time-fraction rule, follow directly from known results. The case
 of a ductility that increases with strain rate, and a bound on the damage that requires no creep
-coefficient, were not found in the sources consulted. The R5 and R6 procedures, the R66 materials
-data handbook, the RCC-MR code and a later paper on the stress-modified method [@spindlerpayten2011]
-were not available for the present work. In particular, the guidance of R5 on the creep law for the
-relaxation calculation could not be compared with the results.{>>This paragraph carries the claim of
-novelty, and only you can settle it. (1) Ask someone who has R5 Volume 2/3 what it says about the
-creep law to use for stress relaxation. If it already gives this advice, the paper becomes a proof
-and a measure of known advice, and this paragraph changes. (2) The literature search was made by an
-AI model. Make your own, and start with Spindler and Payten (2011), which was not available.<<}
+coefficient, were not found in the sources consulted. The integral that is bounded here also gives
+the growth of a creep crack in a dwell, for which a companion article has a bound without a creep
+law [@companion-f-crack-growth]. The R5 and R6 procedures, the R66 materials data handbook, the
+RCC-MR code and a later paper on the stress-modified method [@spindlerpayten2011] were not available
+for the present work. In particular, the guidance of R5 on the creep law for the relaxation
+calculation could not be compared with the results.{>>This paragraph carries the claim of novelty,
+and only you can settle it. (1) Ask someone who has R5 Volume 2/3 what it says about the creep law
+to use for stress relaxation. If it already gives this advice, the paper becomes a proof and a
+measure of known advice, and this paragraph changes. (2) The literature search was made by an AI
+model. Make your own, and start with Spindler and Payten (2011), which was not available.<<}
 
 The objective of the present work is to determine which creep law of a scatter band gives the
 greatest creep damage in a relaxation dwell. For Norton creep without a primary load, and if only
@@ -98,9 +100,10 @@ rate, by the end of the band that is closest to it.
 These results are proved for secondary creep. Primary creep contributes to the relaxation in dwells
 of this kind. The bound on the damage and the choice of the creep law are therefore examined with
 primary creep by numerical solution in Section 4, and the relaxation model is compared with
-published tests in Section 5. The theorems are proved in Lean 4 [@demoura2021] with the library
-Mathlib [@mathlib2020]. The proofs in ordinary mathematics and the full conditions of each result
-are given in the supplementary material, where the results are numbered with the prefix S.
+published tests in Section 5. The article is made from a technical paper by the author
+[@cakstins2026]. The theorems are proved in Lean 4 [@demoura2021] with the library Mathlib
+[@mathlib2020]. The proofs in ordinary mathematics and the full conditions of each result are given
+in the supplementary material, where the results are numbered with the prefix S.
 
 # 2. Model
 
@@ -177,15 +180,16 @@ to the measured relaxation (Section 5). The effect of primary creep is examined 
 Section 4.
 
 Assumption A3 assigns the scatter to the creep coefficient alone. Material properties do not scatter
-independently, and casts with high creep strains tend to have high ductility
-[@webster1994, Section 8.1.7]. Such a dependence is not included, and its effect on the results of
-Section 3 was not determined. The assumption also states that the ductility is a function of strain
-rate, with one coefficient $C$ for casts of low and high creep rate. This part of A3 decides which
-case of the results in Section 3.3 applies, and under Norton creep it cannot be verified by tests on
-one cast. The absence of shelves is less restrictive, because the damage bound and the effect of the
-follow-up factor are also given for a ductility with shelves.{>>The paper stands or falls with A1
-and A3. A referee will ask why they are reasonable for this steel. Please add your own engineering
-judgement here.<<}
+independently, and casts with high creep strains tend to have high ductility [@webster1994, Section
+8.1.7]. Such a dependence is not included, and it can change the result: if casts differ in a single
+strength and the stress relaxes nearly completely, a strong cast, which creeps slowly, can
+accumulate more damage than a weak one [@companion-g-cast-scatter]. The assumption also states that
+the ductility is a function of strain rate, with one coefficient $C$ for casts of low and high creep
+rate. This part of A3 decides which case of the results in Section 3.3 applies, and under Norton
+creep it cannot be verified by tests on one cast. The absence of shelves is less restrictive,
+because the damage bound and the effect of the follow-up factor are also given for a ductility with
+shelves.{>>The paper stands or falls with A1 and A3. A referee will ask why they are reasonable for
+this steel. Please add your own engineering judgement here.<<}
 
 ## 2.4 Types of ductility model
 
@@ -573,14 +577,17 @@ requires casts that differ in creep rate and not in the ductility constants.
 The results have the following implications for the deterministic assessment of a relaxation dwell.
 They are derived from a model and are not proposals to change the R5 procedure.
 
-The type of the ductility model should be identified before a creep law is selected from a scatter
-band (Table 1). If the ductility depends on stress only, or remains on the same constant shelf
-throughout the dwell for every creep law of the band, the highest creep rate is conservative for the
-creep damage of the dwell. This holds for a band that is obtained by scaling of one creep law
-without strain hardening, with or without a primary load (Proposition S4). If the damage rate
-depends on stress only and does not decrease with it, as in a time-fraction rule, the lowest creep
-rate is conservative for a creep law without strain hardening and without a primary load (Corollary
-S5).
+The implications apply to a scatter band in which only the creep rate varies, with one ductility or
+one rupture law for all casts. If these vary between casts as well, the damage has to be compared
+cast by cast [@companion-g-cast-scatter].
+
+The type of the ductility model should be identified before a creep law is selected from such a band
+(Table 1). If the ductility depends on stress only, or remains on the same constant shelf throughout
+the dwell for every creep law of the band, the highest creep rate is conservative for the creep
+damage of the dwell. This holds for a band that is obtained by scaling of one creep law without
+strain hardening, with or without a primary load (Proposition S4). If the damage rate depends on
+stress only and does not decrease with it, as in a time-fraction rule, the lowest creep rate is
+conservative for a creep law without strain hardening and without a primary load (Corollary S5).
 
 If the ductility increases with strain rate, but less than in proportion, neither end of the band
 should be assumed to be conservative. The damage should be calculated for several creep rates over

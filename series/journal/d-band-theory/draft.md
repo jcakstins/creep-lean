@@ -496,10 +496,10 @@ solution gives a bound only for the model with its mesh.
 ## 5.1 Bound on creep damage
 
 A thermal stress may exceed the yield stress, and the elastic modulus may increase during creep, for
-example where carbides precipitate in a surface that carburises in service [@cakstins2026h]. New
-stiffness that forms in a strained material is assumed to be free of stress at the instant of its
-formation, so that the elastic law relates rates [@bazant1979]. With the plastic strain $p_i$, Eq.
-({{7.ref:fit}}) becomes
+example where carbides precipitate in a surface that carburises in service
+[@companion-c-growing-layer]. New stiffness that forms in a strained material is assumed to be free
+of stress at the instant of its formation, so that the elastic law relates rates [@bazant1979]. With
+the plastic strain $p_i$, Eq. ({{7.ref:fit}}) becomes
 
 {{8.eq:rate}}
 
@@ -619,13 +619,13 @@ conservative (Fig. 4a). For $F = 2$ it gives {{7.strain_fast}} times the referen
 whereas a material in the band reaches {{7.strain_found}} times. The optimised bound is
 {{7.strain_above_2}} % above this value.
 
-The damage of the least stressed fibre with constant ductility behaves similarly (Fig. 4b). For $F =
-2$ the fast solution gives {{7.damage_fast}} times the reference damage, and a material in the band,
-whose creep rate differs between the fibres, {{7.damage_found}} times. The bound is {{7.damage_reference}} times with the reference solution as
-the trial solution and {{7.damage_bound}} times with the optimised one, {{7.reference_above_2}} and
-{{7.damage_above_2}} % above the largest value found. For $F = \sqrt{11}$ these four values are
-{{7.wide_fast}}, {{7.wide_found}}, {{7.wide_reference}} and {{7.wide_bound}} times. The adjoint
-solution alone gives {{7.damage_adjoint}} times for $F = 2$.
+The damage of the least stressed fibre with constant ductility behaves similarly (Fig. 4b). For
+$F = 2$ the fast solution gives {{7.damage_fast}} times the reference damage, and a material in the
+band, whose creep rate differs between the fibres, {{7.damage_found}} times. The bound is
+{{7.damage_reference}} times with the reference solution as the trial solution and
+{{7.damage_bound}} times with the optimised one, {{7.reference_above_2}} and {{7.damage_above_2}} %
+above the largest value found. For $F = \sqrt{11}$ these four values are {{7.wide_fast}},
+{{7.wide_found}}, {{7.wide_reference}} and {{7.wide_bound}} times.
 
 ![**Fig. 4.** Bounds for a beam section in tension with a small bending moment, $n = 5$, normalised
 by the reference solution. The creep rate lies between $1/F$ and $F$ times the reference rate. (a)
@@ -697,13 +697,15 @@ lowest and the highest yield stress, and nearly coincide.](artwork/fig-5.png){wi
 
 Table 2 lists what each bound requires. For a structure with a single displacement that satisfies
 the conditions of its first two rows, two analyses with the curves of the band enclose the creep
-strain, and the fast solution with the minimum ductility is conservative for the damage. If such a structure yields, the fast solution is only an estimate,
-and a proved limit is obtained from one trial solution. In other structures the fast solution should
-not be assumed to be conservative. An exception, under steady load and without yielding, is
-one cast whose creep rate is a constant multiple of the reference. The factor only rescales time,
-and the highest rate gives the largest damage [@cakstins-application].{>>This section is written for a reader in structural integrity,
-and the journal's readers are mechanicians. Please decide how much of it to keep, and check it
-against your experience of assessments.<<}
+strain, and the fast solution with the minimum ductility is conservative for the damage. If such a
+structure yields, the fast solution is only an estimate, and a proved limit is obtained from one
+trial solution. In other structures the fast solution should not be assumed to be conservative. An
+exception, under steady load and without yielding, is one cast whose creep rate is a constant
+multiple of the reference. The factor only rescales time, and the highest rate gives the largest
+damage if the ductility does not depend on it [@companion-e-band-application]. If it does, this can
+fail [@companion-a-dwell].{>>This section is written for a reader in structural integrity, and the
+journal's readers are mechanicians. Please decide how much of it to keep, and check it against your
+experience of assessments.<<}
 
 For other structures that do not yield, an existing finite element solution for a creep law in the
 middle of the band can be used as the trial solution for damage. The gap is evaluated from its
@@ -750,9 +752,9 @@ to extend and to bend, of a steel whose scatter was measured on bars of the same
 displacement bounded before the test. If you know of data for a beam or a frame of this kind, a
 comparison would strengthen the article more than any other addition.<<}
 
-*Sources.* The papers of Martin, Leckie and Ponter, of Ladevèze, of Kanno and the second of
-Edelstein and Reichel were consulted only as abstracts or in later descriptions, and the R5 procedure itself was
-not available. An earlier bound over a band of creep laws may exist.
+*Sources.* The papers of Martin, Leckie and Ponter, of Ladevèze, of Kanno, of Bažant and the second
+of Edelstein and Reichel were consulted only as abstracts or in later descriptions, and the R5
+procedure itself was not available. An earlier bound over a band may exist.
 
 # 8. Conclusions
 

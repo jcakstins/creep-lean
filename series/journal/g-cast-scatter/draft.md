@@ -670,7 +670,7 @@ Tests support the constant ratios of A1 between 207 and 241 MPa, and for the cre
 casts at 69 MPa. Two tests at 110 MPa and one at {{9.lowest_stress}} MPa disagree with these ratios
 or with the mean creep law (Section 5.3). If casts differ in their stress exponents or in primary
 creep, or if the loads vary with time, the theorems do not apply. The technical papers give a bound
-that uses a scatter band of creep laws instead [@cakstins2026i; @cakstins2026g].
+that uses a scatter band of creep laws instead [@cakstins2026i; @companion-d-band-theory].
 
 The ductility is the product of life and minimum creep rate. For the measured elongation the
 compensation between life and ductility, on which the lower scatter in components rests, is weaker

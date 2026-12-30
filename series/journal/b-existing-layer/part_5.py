@@ -47,6 +47,13 @@ NEW = {
         DWELL,
     ),
     "first_dwell": "creep strain of the first dwell of 10 000 h, computed by bar_runs.py",
+    **dict.fromkeys(
+        ("primary_short", "primary_long"), "a dwell with primary creep, computed by bar_runs.py"
+    ),
+    **dict.fromkeys(
+        ("primary_ratio_short", "primary_ratio_long"),
+        "the elastic strain of the surface at yield over the creep strain with primary creep",
+    ),
     "elastic_share": "the elastic strain at two yield strains over the ductility of 0.75 %",
     "second_low": "Corollary 4 with the creep strength ratio that the solid bars require",
     "second_high": "Corollary 4 with the creep strength ratio that the solid bars require",
@@ -75,7 +82,15 @@ def numbers(paper: Context) -> dict[str, str]:
     assert 2 * m < s, "at two yield strains the surface is loaded elastically"
     at = {(row["hours"], row["range"]): row for row in OWN["rows"]}
     short, long = at[1000.0, 6.0], at[10000.0, 6.0]
+    most = strain * s / m  # the elastic strain of the surface at its yield stress
+    first, second_dwell = (row["bulk"] for row in OWN["with primary creep"])
+    assert most / first < short["surface"] / short["bulk"], "primary creep lowers both ratios"
+    assert most / second_dwell < long["surface"] / long["bulk"], "primary creep lowers both ratios"
     return {
+        "primary_short": sig(first, 2),
+        "primary_long": sig(second_dwell, 2),
+        "primary_ratio_short": sig(most / first, 2),
+        "primary_ratio_long": sig(most / second_dwell, 2),
         "rho": f"{rho:.2f}",
         "first_percent": f.percent(surface["surface_behind_up_to"]),
         "second_percent": f.percent(surface["surface_ahead_from"]),
