@@ -233,3 +233,48 @@ def test_a_reference_from_the_tests_serves_one_component_and_not_two() -> None:
             assert share <= Fraction(1, 5)
             reached += share == Fraction(1, 5)
     assert reached > 0
+
+
+def section_damage(law, ductility, factor: float) -> np.ndarray:
+    """The damage of six fibres in tension with a small moment, free to extend and to bend, that
+    creep `factor` times as fast as `law`."""
+    depth = np.linspace(-1, 1, 6)
+    plane = np.column_stack([np.ones(6), depth])
+    keeps = np.eye(6) - plane @ np.linalg.pinv(plane)
+
+    def rate(_: float, state: np.ndarray) -> np.ndarray:
+        stress = 1 + 0.2 * depth - keeps @ state[:6]
+        creep = factor * law(stress)
+        return np.concatenate([creep, np.abs(creep) / ductility(stress)])
+
+    solution = solve_ivp(rate, (0, 1), np.zeros(12), "LSODA", rtol=1e-9, atol=1e-12)
+    return solution.y[6:, -1]
+
+
+def test_the_highest_creep_rate_is_the_worst_case_for_one_cast_with_a_constant_factor() -> None:
+    random = np.random.default_rng(11)
+    for _ in range(10):
+        exponent, hardest = random.uniform(1, 9), random.uniform(0.2, 0.9)
+
+        def law(x: np.ndarray, n: float = exponent) -> np.ndarray:
+            return np.abs(x) ** (n - 1) * x
+
+        def ductility(x: np.ndarray, lost: float = hardest) -> np.ndarray:
+            return 1 - lost * np.abs(x) / 1.5
+
+        rising = np.array([section_damage(law, ductility, f) for f in (0.5, 0.8, 1.3, 2.0)])
+        assert np.all(np.diff(rising, axis=0) > 0)
+
+
+def test_the_highest_creep_rate_is_not_the_worst_case_for_another_stress_dependence() -> None:
+    def law(x: np.ndarray) -> np.ndarray:
+        return x**5
+
+    def flatter(x: np.ndarray) -> np.ndarray:
+        """Within a factor of 2 of the law above, and rising with stress."""
+        return np.clip(1.78 * x**4, x**5 / 2, 2 * x**5)
+
+    def even(x: np.ndarray) -> np.ndarray:
+        return np.ones_like(x)
+
+    assert section_damage(flatter, even, 1)[0] > 1.1 * section_damage(law, even, 2)[0]
