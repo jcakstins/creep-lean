@@ -1,0 +1,27 @@
+title = "Creep crack growth through a carburised layer under varying load"
+journal = "Engineering Fracture Mechanics"
+date = "30 December 2026"
+opening = """The technical paper computes the driving length for a body in plane strain and applies it to \
+tests on bars, which are in uniaxial tension. The article corrects this. The sections of the technical \
+paper on the driving length, on growth through the interface, on crack arrays, on the implied ductility \
+and on the predictions for the tests are therefore left out here, and the article gives their \
+replacements. Where the text below still uses a driving length for plane strain, in the numerical example \
+of a dwell, in the percentages of ductility exhaustion and in the finite element results for fracture, \
+the numbers do not hold for bars. The article gives the percentages and the finite element results for \
+uniaxial tension, and a worked assessment in place of the example. The technical \
+paper also takes a modulus of 185 GPa for dwells, which relates von Mises equivalents. The article takes \
+Young's modulus, 160 GPa, for the stress and the strain of a bar. Its dwells start from the \
+proof stress of the bulk, 189 MPa, or less, and those below from 300 MPa, which requires a bulk that has \
+hardened to this stress. The steps that the article adds are stated and proved in the file \
+`series/journal/lean/Journal/Crack.lean` of the sources. Two terms of the technical paper are used below \
+without their definition. Its Eq. (16), which Theorem S17 names, is the condition of the failure assessment \
+diagram, $K_r <= f(L_r)$, and is also Eq. (16) of the article. The limit $T^*$ is the greatest wall thickness \
+for which, at every depth considered, fracture occurs no earlier than yield of the ligament. It is for a \
+homogeneous wall that is restrained against rotation and carries the stress of a load only. This document \
+prints the formal results of the technical paper, which do not depend on these choices."""
+
+[[supplement]]
+part = 6
+title = "Creep crack growth through a carburised layer: results, proofs and data"
+sections = ["model", "general", "dwell", "layer", "strong_layer", "tests", "appendix_lean"]
+without = ["tbl:symbols", "sec:through", "sec:row", "sec:implied", "sec:predicts"]
