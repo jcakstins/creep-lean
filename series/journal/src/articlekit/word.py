@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import tempfile
+import zipfile
+from datetime import datetime
 from itertools import count
 from pathlib import Path
 
@@ -12,7 +15,8 @@ import docx
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 
-WRITTEN = "2026-12-30T00:00:00Z"  # the date of the remarks: fixed, so that a build repeats
+WRITTEN = "2026-12-30T00:00:00Z"  # the date of the remarks and of the file: a build repeats
+EPOCH = str(int(datetime.fromisoformat(WRITTEN).timestamp()))
 
 
 def beside_its_number(tex: str, place: int) -> str:
@@ -21,26 +25,44 @@ def beside_its_number(tex: str, place: int) -> str:
 
 
 def write(text: str, bibliography: Path, target: Path) -> str:
-    """Write the text as a Word file. Returns what pandoc remarked on."""
+    """Write the text as a Word file. Returns what pandoc remarked on.
+
+    The names of the files that pandoc reads stand in the Word file, so that they are given without
+    their folders, of which one is new for each build. pandoc looks for them beside the bibliography
+    first, since the folder of the article can have a list of sources with the same name."""
     with tempfile.TemporaryDirectory() as folder:
         styles = Path(folder) / "styles.docx"
         _look(styles)
+        _same_times(styles)
         return subprocess.run(
             [
                 "pandoc",
                 "--from=markdown",
                 "--citeproc",
-                f"--bibliography={bibliography}",
+                f"--bibliography={bibliography.name}",
                 f"--reference-doc={styles}",
+                f"--resource-path={os.pathsep.join(('.', str(target.parent)))}",
                 "--columns=1",
                 f"--output={target}",
             ],
             input=_with_comments(text),
             text=True,
-            cwd=target.parent,
+            cwd=bibliography.parent,
             check=True,
             stderr=subprocess.PIPE,
+            env=os.environ | {"SOURCE_DATE_EPOCH": EPOCH},
         ).stderr
+
+
+def _same_times(path: Path) -> None:
+    """Give the parts of a Word file the date of the remarks, which pandoc copies."""
+    with zipfile.ZipFile(path) as made:
+        parts = {name: made.read(name) for name in made.namelist()}
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as written:
+        for name, part in parts.items():
+            written.writestr(
+                zipfile.ZipInfo(name, datetime.fromisoformat(WRITTEN).timetuple()[:6]), part
+            )
 
 
 def _with_comments(text: str) -> str:

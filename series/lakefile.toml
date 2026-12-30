@@ -3,7 +3,7 @@
 name = "Series"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["Part1", "Part2", "Part3", "Part4", "Part5", "Part6", "Part7", "Part8", "Part9"]
+defaultTargets = ["Part1", "Part2", "Part3", "Part4", "Part5", "Part6", "Part7", "Part8", "Part9", "Journal"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -52,3 +52,8 @@ srcDir = "papers/part-8-growing-layer/lean"
 [[lean_lib]]
 name = "Part9"
 srcDir = "papers/part-9-probabilistic-creep/lean"
+
+# Steps that a journal article adds to the results of the papers.
+[[lean_lib]]
+name = "Journal"
+srcDir = "journal/lean"

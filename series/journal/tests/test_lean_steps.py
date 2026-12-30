@@ -1,0 +1,115 @@
+"""The steps that the articles add to the results of the technical papers, tried apart from their
+Lean proofs in `lean/Journal`."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+import numpy as np
+import pytest
+import sympy as sp
+from scipy.integrate import solve_ivp
+from scipy.optimize import brentq
+
+LEAN = Path(__file__).resolve().parents[1] / "lean" / "Journal"
+
+
+@pytest.mark.parametrize("source", sorted(LEAN.glob("*.lean")), ids=lambda path: path.name)
+def test_no_proof_is_missing(source: Path) -> None:
+    assert not re.search(r"\b(sorry|admit|axiom|native_decide)\b", source.read_text("utf-8"))
+
+
+def test_elastic_loading_gives_the_closed_form() -> None:
+    share, layer, bulk, tension, steady = sp.symbols("phi E_L E_B P s", positive=True)
+    start = tension * layer / (share * layer + (1 - share) * bulk)
+    compliance = 1 / layer + share / ((1 - share) * bulk)
+    excess = compliance * (start - tension) + (1 / bulk - 1 / layer) * (steady - tension)
+    assert sp.simplify(excess - steady * (1 / bulk - 1 / layer)) == 0
+
+
+def test_the_allowance_of_two_bars_is_the_elastic_strain_that_the_layer_sheds() -> None:
+    share, layer, bulk, start, steady = sp.symbols("phi E_L E_B sigma_0 s", positive=True)
+    beside = -share / (1 - share) * (start - steady)
+    difference = (start - steady) / layer - beside / bulk
+    compliance = 1 / layer + share / ((1 - share) * bulk)
+    assert sp.simplify(difference - compliance * (start - steady)) == 0
+
+
+def test_unloading_leaves_the_layer_that_formed_under_load_in_compression() -> None:
+    share, layer, bulk, tension, change, beside = sp.symbols("phi E_L E_B P x y")
+    unloaded = share * (tension + change) + (1 - share) * (tension + beside)
+    found = sp.solve([unloaded, change / layer - beside / bulk], [change, beside], dict=True)[0]
+    residual = -(1 - share) * (layer - bulk) / (share * layer + (1 - share) * bulk) * tension
+    assert sp.simplify(tension + found[change] - residual) == 0
+
+
+@pytest.mark.parametrize("share", [0, 1 / 12, 0.4])
+def test_sections_with_the_same_ratios_have_the_same_normalised_history(share: float) -> None:
+    def history(modulus: float, rate: float, tension: float) -> np.ndarray:
+        n, slower, ratio = 5, 22, 1.3
+        red = tension / (modulus * rate * tension**n)
+
+        def stress_rate(_: float, stress: np.ndarray) -> np.ndarray:
+            bulk = (tension - share * stress) / (1 - share)
+            compliance = 1 / (ratio * modulus) + share / ((1 - share) * modulus)
+            return rate * (bulk**n - stress**n / slower) / compliance
+
+        times = np.linspace(0, 3 * red, 20)
+        found = solve_ivp(stress_rate, (0, 3 * red), [tension], "LSODA", times, rtol=1e-10, atol=0)
+        return found.y[0] / tension
+
+    np.testing.assert_allclose(history(157e3, 3e-19, 120), history(1, 2, 0.7), rtol=1e-7)
+
+
+def excess_and_bound(rng: np.random.Generator) -> tuple[float, float, bool] | None:
+    """The most by which a layer that is present before loading creeps more than the section without
+    a layer, its bound, and whether the bulk yields again. The bulk has the modulus 1 and the yield
+    stress 1. As the layer sheds stress, the stress of the bulk only rises, and its plastic strain
+    follows from it."""
+    n, share, modulus, tension = (
+        rng.uniform(*pair) for pair in ((1, 12), (0.01, 0.6), (0.8, 2), (0.3, 3))
+    )
+    hardening, slower, limit = 10 ** rng.uniform(-2, 1), 10 ** rng.uniform(0, 2), rng.uniform(1, 5)
+
+    def bulk(stress: float) -> float:
+        return (tension - share * stress) / (1 - share)
+
+    def plastic(stress: float) -> float:
+        return max(stress - 1, 0) / hardening
+
+    def apart(stress: float) -> float:
+        return stress / modulus - bulk(stress) - plastic(bulk(stress))
+
+    top = min(limit, 0.999 * tension / share)
+    start = top if apart(top) < 0 else brentq(apart, 0, top)
+    if start < tension:
+        return None
+    ratio = slower ** (1 / n)
+    least = min(start, ratio * tension / (1 - share + share * ratio))
+    compliance = 1 / modulus + share / (1 - share)
+    surface = max(1, bulk(start)) - 1e-12
+
+    def rates(_: float, now: np.ndarray) -> list[float]:
+        beside = bulk(now[0])
+        layer = np.sign(now[0]) * abs(now[0] / tension) ** n / slower
+        gap = np.sign(beside) * abs(beside / tension) ** n - layer
+        yields = gap < 0 and beside >= surface
+        return [gap / (compliance + share / (1 - share) / hardening * yields), layer]
+
+    end = 3 * 10 ** rng.uniform(-3, 1.5) * (tension + plastic(tension))
+    found = solve_ivp(
+        rates, (0, end), [start, 0], "BDF", np.linspace(0, end, 40), rtol=1e-8, atol=1e-11
+    )
+    assert found.y[0].min() >= least - 1e-6
+    bound = compliance * (start - least) + plastic(tension) - plastic(bulk(start))
+    again = plastic(bulk(found.y[0, -1])) > plastic(bulk(start)) + 1e-9
+    return float(np.max(found.y[1] - found.t)), bound, again
+
+
+def test_the_bound_for_a_bulk_that_yields_holds_and_is_sharp() -> None:
+    rng = np.random.default_rng(7)
+    cases = [case for case in (excess_and_bound(rng) for _ in range(150)) if case]
+    assert all(excess <= bound + 1e-6 for excess, bound, _ in cases)
+    assert sum(again for *_, again in cases) > 20
+    assert max(excess / bound for excess, bound, _ in cases if bound > 1e-3) > 0.9

@@ -82,13 +82,15 @@ def read_parts(article: Article, checked: bool) -> dict[int, Taken]:
     }
 
 
-def bibliography(parts: tuple[int, ...], target: Path) -> None:
+def bibliography(folder: Path, parts: tuple[int, ...], target: Path) -> None:
     """One list of references for the article. Where two technical papers describe a source in
-    different words, the later one counts. The technical papers themselves are in it."""
+    different words, the later one counts. The technical papers themselves are in it, and the
+    sources that the article adds in a refs.bib of its own."""
     entries: dict[str, str] = {}
-    for part in parts:
-        listed = (folder_of(part) / "paper" / "refs.bib").read_text(encoding="utf-8")
-        entries |= {found[1]: found[0] for found in ENTRY.finditer(listed)}
+    lists = [folder_of(part) / "paper" / "refs.bib" for part in parts] + [folder / "refs.bib"]
+    for listed in filter(Path.exists, lists):
+        found = ENTRY.finditer(listed.read_text(encoding="utf-8"))
+        entries |= {entry[1]: entry[0] for entry in found}
     for part in parts:
         front = tomllib.loads((folder_of(part) / "paper.toml").read_text(encoding="utf-8"))
         entries.setdefault(
@@ -201,7 +203,7 @@ def build(name: str, final: bool) -> None:
         raise SystemExit("\n".join([f"{len(found)} problems in {name}/draft.md:", *found]))
     with tempfile.TemporaryDirectory() as scratch:
         references = Path(scratch) / "refs.bib"
-        bibliography(article.parts, references)
+        bibliography(folder, article.parts, references)
         remarks = word.write(
             fill(whole, with_equations(word.beside_its_number)), references, folder / "draft.docx"
         )

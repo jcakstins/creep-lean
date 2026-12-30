@@ -27,7 +27,11 @@
 )
 #show table: set text(size: 9.5pt)
 #show table: set par(justify: false, leading: 0.55em)
-#show table: it => block(stroke: (bottom: 0.8pt), breakable: false, below: 1.6em, it)
+// A table stays on one page unless it is taller than a third of it.
+#show table: it => layout(space => {
+  let tall = measure(block(width: space.width, it)).height > 9cm
+  block(stroke: (bottom: 0.8pt), breakable: tall, below: 1.6em, it)
+})
 
 #align(center)[
   #text(size: 17pt, weight: "bold")[#par(justify: false)[$title$]]

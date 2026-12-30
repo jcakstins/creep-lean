@@ -7,8 +7,11 @@ from pathlib import Path
 
 
 def check_without_colour(fig) -> None:
-    """Stop if two series of a graph differ in nothing but colour, shade or width."""
+    """Stop if two series of a graph differ in nothing but colour, shade or width. A drawing
+    without a scale on either axis is a sketch and not a graph."""
     for ax in fig.axes:
+        if not ax.axison or not (len(ax.get_xticks()) or len(ax.get_yticks())):
+            continue
         seen = [
             (
                 line.get_linestyle() if len(line.get_xdata()) > 1 else "one point",

@@ -10,9 +10,9 @@ the lowest if the damage rate depends on stress only and does not decrease with 
 time-fraction rules. For a power-law ductility without shelves that increases with strain rate, less
 than in proportion, and does not increase with stress, neither end is conservative in every case.
 With primary creep the same order was computed for one dwell. In 27 dwells with ductility shelves
-the greatest damage in the band exceeded that for the highest creep rate by up to {{1.excess_z1}} %
-for a base curve and {{1.excess_modified}} % for stress-modified exponents of one cast. No published
-test of this effect was identified.{>>The journal's limits for the abstract, the highlights, the
+the greatest damage exceeded that for the highest creep rate by up to {{1.excess_z1}} % for a base
+curve and {{1.excess_modified}} % for stress-modified exponents of one cast. No published test of
+this effect was identified.{>>The journal's limits for the abstract, the highlights, the
 number of words and the number of figures were not checked, because its page does not open for a
 program. Please check its guide for authors. This abstract is written for a limit of 200 words.<<}
 

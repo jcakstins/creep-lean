@@ -67,8 +67,14 @@ article writes differently from the technical paper, by label. `paper` has the s
 the `facts` of the technical paper, and its modules `figures`, `tables`, `facts` and `schematic` can be
 imported. A number that the technical paper does not print is named in `NEW` with the reason.
 
+A source that no technical paper cites goes into a `refs.bib` in the folder of the article.
+
 In `article.toml`, `sections` lists the modules of the technical paper that go into the supplement, and
 `without` the headings, figures and tables of them that are left out.
+
+A step from a numbered result to a formula of an article that no technical paper has is proved in
+[`lean/Journal`](lean/Journal) and tried apart from the proof in `tests/test_lean_steps.py`. It uses
+the theorems of the technical papers and changes nothing in them.
 
 ## Rules for the text
 

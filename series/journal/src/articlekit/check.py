@@ -17,6 +17,8 @@ from wording import SERIES as OF_THE_SERIES
 KINDS = "Theorem|Proposition|Corollary|Lemma|Definition"
 IN_SUPPLEMENT = r"(?! of the [Ss]upplement| in the [Ss]upplement|\d|\.\d)"
 CITATION = re.compile(r"\[[^\[\]]*@[^\[\]]*\]")
+# What pandoc 3.1.3 writes wrongly for the PDF, without a remark.
+MISPRINTED = re.compile(r"\\(?:bar\{|[bB]igg?[lr]?\b|lVert|rVert)|(?<!left)(?<!right)\\\|")
 TYPED = re.compile(r"(?<![\w.{:^-])\d+(?:[ \u00a0]\d{3})*(?:\.\d+)?(?![\w}])")
 
 
@@ -43,6 +45,8 @@ def problems(draft: str, text: str, results: Iterable[str]) -> Iterator[str]:
     yield from _statements(body, flat, set(results))
     if typed := re.findall(r"\bEqs?\. \(\d+\)|\bEquation \(\d+\)", draft):
         yield f"equation numbers typed by hand: {typed}"
+    if wrong := sorted(set(MISPRINTED.findall(draft))):
+        yield f"the PDF shows these wrongly, use \\overline, \\left and \\right: {wrong}"
     for name, rule in (
         ("not impersonal", IMPERSONAL),
         ("a contraction", CONTRACTION),
