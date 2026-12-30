@@ -173,3 +173,25 @@ def test_a_section_that_yields_and_creeps_faster_repeats_the_same_history() -> N
     once = history(1.0, times)
     assert once[0, -1] == yield_stress and once[0, 0] < yield_stress
     assert history(2.5, times / 2.5) == pytest.approx(once, rel=1e-4)
+
+
+def test_the_transient_and_the_stress_states_of_a_crack() -> None:
+    """The transient by differences, the plane strain rate from its yield function."""
+    creep, start, stress, power, time = 0.3, 1.7, 4.18, 0.421, 5.0
+
+    def strain(at: float) -> float:
+        return brentq(lambda e: e - creep * at**power * (start / e) ** stress, 1e-6, 1e3)
+
+    rate = (strain(time * 1.0001) - strain(time * 0.9999)) / (2e-4 * time)
+    share = start / strain(time) * rate / (start / time)
+    assert share == pytest.approx(power / (stress + 1), rel=1e-5)
+
+    def dissipation(along: float) -> float:
+        """Of the stress along the front, at the unit stress across the crack."""
+        across, side = 1.0, 0.0
+        parts = (across - along) ** 2 + (along - side) ** 2 + (side - across) ** 2
+        return math.sqrt(parts / 2) ** 10.82
+
+    free = min(np.linspace(0, 1, 20001), key=dissipation)  # no strain rate along the front
+    assert free == pytest.approx(0.5, abs=1e-3)
+    assert dissipation(free) == pytest.approx((math.sqrt(3) / 2) ** 10.82)
