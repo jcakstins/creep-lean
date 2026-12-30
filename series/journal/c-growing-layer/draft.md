@@ -450,11 +450,11 @@ surface of the wall under 120 MPa after 250 000 h against the formation time; $t
 
 The homogeneous assessment exceeds the damage of the layer formed under load by a factor of
 {{8.over_wall_low}} to {{8.over_wall_high}}, and it also exceeds the damage of the pre-carburised
-layer in all six cases. The latter margin depends on the modulus. In a straight section with
+layer in all six cases. The latter margin requires loading without plastic strain (Section 6.5) and
+depends on the modulus. In a straight section with
 $\phi = 1/12$ and a layer modulus above {{8.modulus_at_s}} GPa the pre-carburised layer starts above
 $s$, so that the result of Section 3.2 does not apply. For {{8.modulus_high}} GPa its damage in the
-straight wall is {{8.over_239_low}} to {{8.over_239_high}} times the homogeneous assessment. The
-margins can also vanish if the creep rates are uncertain (Section 4.5).
+straight wall is {{8.over_239_low}} to {{8.over_239_high}} times the homogeneous assessment.
 
 The creep law has no primary stage. If the creep rates of both materials are multiplied by 5 or 10,
 $x$ increases in proportion. For the straight section at 120 MPa the factor between the sequences
@@ -463,14 +463,12 @@ homogeneous assessment and the layer formed under load from {{8.margin}} to {{8.
 {{8.margin_10}}. On this estimate the neglect of rapid early creep overstates the benefit of the
 sequence. Primary creep itself was not modelled.
 
-The formation time has a minor influence. Between 2 000 and 250 000 h the damage varies by at most
-about {{8.spread}} % for a given stress and support (Fig. 3c).
+The formation time, between 2 000 and 250 000 h, changes the damage by at most about {{8.spread}} %
+for a given stress and support (Fig. 3c).
 
 With the total form, Eq. ({{8.ref:total}}), a layer formed under load has nearly the damage of a
 pre-carburised layer in all six cases, {{8.total_120}} instead of {{8.formed_120}} for the straight
-wall at 120 MPa. The benefit of the sequence thus depends on A2. In all cases of Table 2 the
-homogeneous assessment is also above the damage in the total form, but for that form nothing is
-proved.
+wall at 120 MPa. The benefit of the sequence thus depends on A2.
 
 ## 4.3 Contribution of the individual properties
 
@@ -707,7 +705,7 @@ give the same result as the third.
 At 131 MPa the signal is {{8.signal}} MPa for 205 GPa, and {{8.signal_low}} and {{8.signal_high}}
 MPa for {{8.modulus_low}} and {{8.modulus_high}} GPa. To detect it as a difference between two kinds
 of bars at the 5 % level (two-sided) with a probability of 90 %, the standard uncertainty of one
-measurement, scatter between bars included, may be at most {{8.uncertainty}} MPa with one bar of
+measurement, with the scatter between bars, may be at most {{8.uncertainty}} MPa with one bar of
 each kind ({{8.uncertainty_low}} and {{8.uncertainty_high}} MPa for {{8.modulus_low}} and
 {{8.modulus_high}} GPa). With an uncertainty of 20 MPa, {{8.bars_needed}} bars of each kind are
 needed ({{8.bars_most}} and {{8.bars_least}} for {{8.modulus_low}} and {{8.modulus_high}} GPa). The
@@ -723,6 +721,9 @@ an accuracy of about 10 MPa. If you prefer hole drilling or sectioning, say so h
 ## 6.5 Limitations
 
 Primary creep, a decrease of the modulus due to damage or cracking, and oxidation are not included.
+The bulk is taken as elastic up to its 0.2 % proof stress. A smaller plastic strain on loading
+raises the stress and the damage of a pre-carburised layer, which can then exceed the homogeneous
+assessment. A layer that forms after loading is not affected.
 The data for the layer comprise one modulus with a range, one creep test and one ductility. An error
 in the modulus of the layer is amplified by the stress exponent (Fig. 3a).{>>The modulus of 205 GPa
 for the layer comes from your thesis. Because of the exponent, it decides the factors in the
@@ -753,8 +754,7 @@ is present before loading. New stiffness was assumed to form free of stress.
    to {{8.wall_high}} in a flat wall under 80 to 120 MPa and {{8.tube_less}} at the flank of a tube
    under 12.9 MPa. For the reported range of {{8.modulus_low}} to {{8.modulus_high}} GPa it is
    {{8.all_low}} to {{8.all_high}} in the wall and {{8.tubes_low}} to {{8.tubes_high}} in the tube.
-   In a straight section it depends mainly on this modulus and on the accumulated creep. Freedom to
-   bend about halves it at 80 MPa, from {{8.straight_80}} to {{8.bends_80}} for 205 GPa. The
+   In a straight section it depends mainly on this modulus and on the accumulated creep. The
    homogeneous assessment exceeded the damage of the layer formed under load by factors of
    {{8.over_wall_low}} to {{8.over_wall_high}} in the wall and {{8.over_tube}} in the tube, which
    rest on one creep test of the layer. Higher creep rates of both materials reduce both factors.
