@@ -190,6 +190,22 @@ theorem castDamage_relative {D : ℝ → ℝ} {T k y k₀ y₀ : ℝ} (hk : 0 < 
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
 
+omit [IsProbabilityMeasure μ] in
+/-- If the pairs of life ratio and ductility ratio of the casts are exchangeable, their damages at a
+given place and time are exchangeable. -/
+theorem exchangeable_damage {ι : Type*} {k y : ι → Ω → ℝ} {D : ℝ → ℝ} {T : ℝ} (hD : Measurable D)
+    (hk : ∀ i, Measurable (k i)) (hy : ∀ i, Measurable (y i))
+    (h : ∀ π : Equiv.Perm ι,
+      μ.map (fun ω i => (k (π i) ω, y (π i) ω)) = μ.map fun ω i => (k i ω, y i ω)) :
+    Exchangeable μ fun i ω => castDamage D T (k i ω) (y i ω) := fun π => by
+  have hG : Measurable fun z : ℝ × ℝ => castDamage D T z.1 z.2 :=
+    (hD.comp ((measurable_snd.div measurable_fst).mul_const T)).div measurable_snd
+  have hF : Measurable fun (z : ι → ℝ × ℝ) i => castDamage D T (z i).1 (z i).2 :=
+    Measurable.of_eval fun i => hG.comp (measurable_pi_apply i)
+  have h1 := congrArg (Measure.map fun (z : ι → ℝ × ℝ) i => castDamage D T (z i).1 (z i).2) (h π)
+  rwa [Measure.map_map hF (Measurable.of_eval fun i => (hk _).prodMk (hy _)),
+    Measure.map_map hF (Measurable.of_eval fun i => (hk _).prodMk (hy _))] at h1
+
 /-- **One component of an untested cast.** The component, the point in it and the time `T` are
 fixed. The damages there of `m + 1` casts are exchangeable, and the first `m` casts are tested. The
 reference material, with the ratios `k₀` and `y₀`, may be any material of the model, also one that

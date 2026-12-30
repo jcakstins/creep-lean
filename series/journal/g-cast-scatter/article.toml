@@ -1,0 +1,33 @@
+title = "Scatter of creep damage between casts and bounds for untested casts"
+journal = "Probabilistic Engineering Mechanics"
+date = "30 December 2026"
+opening = """**Yielding.** The numerical application in Section 6 is that of a material without yielding. Its initial \
+stresses of 120 to 281 MPa exceed the yield stress of 70 to 105 MPa that is reported for two casts of \
+this steel, so that the components would yield. The results of that section are therefore not \
+assessments, and the article gives the results with yielding. **Cast 807.** This cast, which is left out \
+of the scatter in Section 6 because one of its factors is misprinted, has the lowest life factor of the \
+19 casts, and the article states its effect. **Dependence.** Section 5, on an unknown dependence of \
+creep rate and ductility, and its numbers in Section 6.4 are only mentioned in the article. That a \
+correlation coefficient says little about low failure probabilities agrees with Ferson et al. \
+[@ferson2004], who found that zero correlation hardly narrows the bounds for an unknown dependence in \
+the tails of a distribution. **Comparisons.** For T5, Table 6 gives *Yes*, because the criterion was \
+met: all ratios agree within the scatter of the tests. The article calls the agreement weak, because \
+only 5 of the 9 ratios lie between the limits themselves and the cycles are not a steady load. Section \
+7.3 uses the long tests at 69 MPa alone. The article compares those at the other stresses too, and two \
+at 110 MPa disagree with the model. **Theorem 4(b) of the article.** This part is not in the technical \
+paper. *Proof.* By Theorem S3 the damage of each tested cast at the given position and time is at most \
+its scatter factor times the damage of the reference material, whichever material of the model this is. \
+The *j*-th highest scatter factor times the damage of the reference material is therefore at least the \
+*j*-th highest damage of the tested casts. The damage of the last cast exceeds the latter with a \
+probability of at most *j*/(*N* + 1), by Proposition S14 with the damage as the score. This part, the \
+other steps that the article adds and Theorem S20 for a ductility that depends on the state are proved \
+in `series/journal/lean/Journal/Scatter.lean` in the repository. **Results.** The text below is that of \
+the technical paper, of which this document states 19 results. Theorem S13, Theorem S18 and Corollary \
+S19, on two limits of strength and on a scatter band of creep laws, are left out, and Appendix A gives \
+only their Lean names. The technical paper is in the same repository."""
+
+[[supplement]]
+part = 9
+title = "Scatter of creep damage between casts"
+sections = ["model", "scatter", "strength", "casts", "dependence", "application", "comparison", "verification", "appendix_lean", "appendix_derivations"]
+without = ["sec:band", "Failure probability", "Failure probability of a population"]
