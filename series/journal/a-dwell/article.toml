@@ -1,0 +1,9 @@
+title = "Conservative choice of creep law for a relaxation dwell with elastic follow-up"
+journal = "International Journal of Pressure Vessels and Piping"
+date = "30 December 2026"
+
+[[supplement]]
+part = 1
+title = "Elastic follow-up and creep damage in a dwell"
+sections = ["model", "claims", "closing", "appendix_proofs", "appendix_study", "appendix_lean"]
+without = ["sec:use"]

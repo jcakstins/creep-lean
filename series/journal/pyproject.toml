@@ -1,0 +1,43 @@
+[project]
+name = "articlekit"
+version = "0.1.0"
+description = "Builds the journal articles and their supplements from the technical papers"
+authors = [{ name = "Janis Cakstins" }]
+requires-python = ">=3.13"
+dependencies = [
+    "paperkit",
+    "part1",
+    "part2",
+    "part3",
+    "part4",
+    "part5",
+    "part6",
+    "part7",
+    "part8",
+    "part9",
+    # the checks of the technical papers, whose counts a final supplement states
+    "pytest>=9.0",
+    "sympy>=1.14",
+    # the Word file and the PDF of an article
+    "python-docx==1.2.0",
+    "typst==0.15.2",
+]
+
+[project.scripts]
+article = "articlekit.build:main"
+
+[tool.uv.sources]
+paperkit = { path = "../kit/v3", editable = true }
+part1 = { path = "../papers/part-1-elastic-follow-up/numerics", editable = true }
+part2 = { path = "../papers/part-2-two-material-creep/numerics", editable = true }
+part3 = { path = "../papers/part-3-layer-damage/numerics", editable = true }
+part4 = { path = "../papers/part-4-cylinder-damage/numerics", editable = true }
+part5 = { path = "../papers/part-5-cyclic-dwell/numerics", editable = true }
+part6 = { path = "../papers/part-6-crack-growth/numerics", editable = true }
+part7 = { path = "../papers/part-7-bounding-creep-data/numerics", editable = true }
+part8 = { path = "../papers/part-8-growing-layer/numerics", editable = true }
+part9 = { path = "../papers/part-9-probabilistic-creep/numerics", editable = true }
+
+[build-system]
+requires = ["uv_build>=0.11.32,<0.12.0"]
+build-backend = "uv_build"

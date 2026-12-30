@@ -17,7 +17,7 @@ papers/part-N-name/
     faults.toml          every fault that a reader found, with the old words and the new
     readings.toml        who read the whole paper and how many known faults they found (generated)
     printed.md           the paper as plain text, with a claim or number in its place (generated)
-journal/part-N/          a short version of a paper for a journal, made from the paper
+journal/                 seven short articles for journals, made from the papers
 docs/                    how a result is checked, where that comes from, and what was wrong
 kit/vN/                  what the papers have in common: numbering, wording, page layout
 template/                what a new paper starts from
