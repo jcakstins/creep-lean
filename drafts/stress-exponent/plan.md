@@ -67,3 +67,13 @@ its obstacles. At a higher stress it escapes from them. The high exponent is thi
 
 **What counts.** Rates, not lives. Q at a constant stress, not at a constant stress over modulus or over strength, and not after a threshold is subtracted. If a source does not say so, the pair is left out and listed.
 Every pair of the table is used or listed with the reason why not.
+
+## Third extension, 31 December 2026, written after P1 to P7 and before this was computed for any group but one
+
+**Idea.** The passage has two ends. At the lowest stress the steel is slow, which one slow test says. At its tensile strength the obstacles hold nothing, so it should creep like iron without obstacles. The law of pure γ-iron is known:
+n = 4.5 and A = 4.3 · 10⁵ in Table 8.1 of Frost and Ashby. The exponent of the steel is then the slope between the two ends, and no exponent of a steel is put in. For Type 304 at 593 °C and 69 MPa this was worked out by hand
+before the rule was written, and gave about 9.3, where the mean law of the casts has 9.70.
+
+- **P8.** For each group of Type 316 in the database, and for each cast of Type 304 with a slow test: the straight line in ln R against ln σ from the test at the lowest stress to the rate of γ-iron at the tensile
+  strength of that temperature (ORNL-5285, equations 17 and 19, for the steel as received). It predicts the rate at the highest stress. Groups count if the highest stress is at least 1.25 times the lowest. The
+  prediction passes if the median of |log₁₀(predicted/measured)| is below 0.5, as in P2, and below that of the line with n = 10 from the same slow test.
