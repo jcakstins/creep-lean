@@ -620,7 +620,7 @@ def held_side(crack: float, free: float, unit: float = 1.0, lean: float = 0.0) -
     return (nodes + "*ELEMENT" + rest).replace("LIGAMENT, 2, 2\n", "LIGAMENT, 2, 2\n" + held)
 
 
-@pytest.mark.parametrize("unit", [1.0, 3e4, 1e6])
+@pytest.mark.parametrize("unit", [1.0, 3e4, 1e10])
 def test_a_lost_support_is_no_crack_growth_on_one_plane(tmp_path, unit):
     """The left side is held in x. When a part of it comes free, that is not hidden in the area,
     and the planes stay two in any unit of length."""
@@ -721,32 +721,95 @@ def test_a_crack_from_a_side_under_pressure_is_refused(tmp_path):
 
 def test_a_slender_body_is_compared_as_closely(tmp_path):
     """The wall is a little thicker in the later file, and the body 200 times as long as wide."""
-    long, paths = np.array([0, 0.1, 0.3, 1, 5, 20, 100, 200.0]), []
-    for wide, tip in ((1.0, 0.1), (1.0, 0.2), (1.000195, 0.2), (1.02, 0.2)):
-        paths.append(tmp_path / f"{wide}-{tip}.inp")
-        paths[-1].write_text(deck("CPS4", np.linspace(0, wide, 11), long,
-                             lambda x, a=wide * tip: x < a - 1e-9, 1, 10, 1.0))  # fmt: skip
-    main([f"{paths[0]}=0", f"{paths[1]}=0.1", *LAW])
-    with pytest.raises(ValueError, match="is not exactly that of the first file"):
-        main([f"{paths[0]}=0", f"{paths[2]}=0.100039", *LAW])
-    with pytest.raises(ValueError, match="lies elsewhere"):
-        main([f"{paths[0]}=0", f"{paths[3]}=0.104", *LAW])
+    long = np.array([0, 0.1, 0.3, 1, 5, 20, 100, 200.0])
+    first, same, *others = (
+        read(tmp_path, deck("CPS4", np.linspace(0, wide, 11), long,
+                            lambda x, a=wide * tip: x < a - 1e-9, 1, 10, 1.0))
+        for wide, tip in ((1.0, 0.1), (1.0, 0.2), (1.00001, 0.2), (1.000195, 0.2), (1.02, 0.2))
+    )  # fmt: skip
+    assert same_component([first, same], np.array([0, 0.1]), 2)[0] == pytest.approx([0, 0.1])
+    for other in others:
+        with pytest.raises(ValueError, match="lies elsewhere"):
+            same_component([first, other], np.array([0, 0.1]), 2)
 
 
-def test_fine_meshes_with_few_digits_are_accepted(tmp_path):
-    """A slanted side, places with six digits, and small elements beside the crack."""
+@pytest.mark.parametrize("how", ["pressure", "tie"])
+def test_the_edge_of_a_load_in_a_long_body_is_compared_as_closely(tmp_path, how):
+    """The load ends 0.0001 further left in the later file. The length of the body has no part in
+    the comparison that would hide this."""
     stages = []
-    for tip in (0.2, 0.4):
-        x = np.unique([*np.linspace(0, 1, 6 + round(5 * tip)), tip, tip - 1e-3, tip + 1e-3])
-        y = np.unique([*np.linspace(0, 0.5, 6 + round(5 * tip)), 1e-3])
-        text = deck("CPS4", x, y, lambda r, a=tip: r < a - 1e-9, 1, 3, 1.0)
+    for tip, end in ((0.2, 0.4), (0.3, 0.4), (0.3, 0.3999)):
+        text = patches((0.1, end, 0.6, 0.9), (1.0, 0.7), how, tip=tip)
         nodes, rest = text.split("*ELEMENT", 1)
-        nodes = re.sub(r"^(\d+), (\S+), (\S+)$", lambda m: (
-            f"{m[1]}, {float(m[2]) * (1 + float(m[3]) / 7):.6g}, {float(m[3]):.6g}"
-        ), nodes, flags=re.MULTILINE)  # fmt: skip
+        nodes = re.sub(r"^(\d+, \S+), 0.5$", r"\1, 500", nodes, flags=re.MULTILINE)
+        nodes = re.sub(r"^(\d+, \S+), 0.45$", r"\1, 250.2", nodes, flags=re.MULTILINE)
         stages.append(read(tmp_path, nodes + "*ELEMENT" + rest))
-    _, _, off = same_component(stages, np.array([0, 0.2]), 2)
-    assert off[1] < 3e-6  # six digits, on all sides of the body
+        assert np.ptp(stages[-1].body.nodes[:, 1]) == 500
+    first, same, other = stages
+    assert same_component([first, same], np.array([0, 0.1]), 2)[0] == pytest.approx([0, 0.1])
+    with pytest.raises(ValueError, match="differ in the"):
+        same_component([first, other], np.array([0, 0.1]), 2)
+
+
+def test_a_crack_that_is_a_little_shorter_is_refused(tmp_path):
+    """One of the two tips has gone back by 0.0001, in a body 500 long."""
+    long = np.array([0, 0.1, 0.3, 1, 5, 20, 100, 500.0])
+    first, later = (
+        read(tmp_path, deck("CPS4", np.unique([*np.linspace(0, 1, 11), low, high]), long,
+                            lambda x, a=low, b=high: a + 1e-9 < x < b - 1e-9, 1, 10, 1.0))
+        for low, high in ((0.2, 0.4), (0.2001, 0.5))
+    )  # fmt: skip
+    with pytest.raises(ValueError, match="differ in the supports"):
+        same_component([first, later], np.array([0, 0.1]), 2)
+
+
+def test_no_body_lies_on_both_sides_of_a_plane_of_symmetry(tmp_path):
+    """A step whose lower side is held, and lets go by a part. The rest of the body hangs below."""
+    first, later = (read(tmp_path, held_step(free)) for free in (0.0, 0.3))
+    with pytest.raises(ValueError, match="on both sides"):
+        same_component([first, later], np.array([0, 0.3]), 2)
+
+
+def held_step(free: float) -> str:
+    """A plate with 0 < y < 0.5 and, for x > 0.5, also with y below 0. It is held on the line y = 0
+    for x between `free` and 0.5."""
+    grid, nodes, elements = np.linspace(0, 1, 11), {}, []
+    for j in range(-3, 5):
+        for i in range(5 if j < 0 else 0, 10):
+            corners = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+            elements.append([nodes.setdefault(c, len(nodes) + 1) for c in corners])
+    held = [k for (i, j), k in nodes.items() if j == 0 and free - 1e-9 < grid[i] < 0.5 + 1e-9]
+    top = [k for (_, j), k in nodes.items() if j == 5]
+    lines = ["*NODE", *(f"{k}, {i / 10}, {j / 10}" for (i, j), k in nodes.items())]
+    lines += ["*ELEMENT, TYPE=CPS4, ELSET=BODY"]
+    lines += [", ".join(map(str, [k + 1, *around])) for k, around in enumerate(elements)]
+    lines += ["*EQUATION", *(f"2\n{k}, 2, 1., {top[0]}, 2, -1." for k in top[1:])]
+    lines += ["*BOUNDARY", *(f"{k}, 2, 2" for k in held), f"{held[-1]}, 1, 1"]
+    lines += ["*MATERIAL, NAME=STEEL", "*CREEP, LAW=NORTON", "1, 3, 0."]
+    lines += ["*SOLID SECTION, ELSET=BODY, MATERIAL=STEEL", "1.", "*STEP", "*STATIC", "*CLOAD"]
+    return "\n".join([*lines, f"{top[0]}, 2, 1.", "*END STEP", ""])
+
+
+def test_a_slanted_side_needs_the_same_nodes_or_many_digits(tmp_path):
+    """Small elements beside the crack do not matter."""
+
+    def stage(tip: float, digits: int, cells: int = 5) -> Model:
+        x = np.unique([*np.linspace(0, 1, 6), tip, tip - 1e-3, tip + 1e-3])
+        y = np.unique([*np.linspace(0, 0.5, cells + 1), 1e-3])
+        nodes, rest = deck("CPS4", x, y, lambda r: r < tip - 1e-9, 1, 3, 1.0).split("*ELEMENT", 1)
+        nodes = re.sub(r"^(\d+), (\S+), (\S+)$", lambda m: (
+            f"{m[1]}, {float(m[2]) * (1 + float(m[3]) / 7):.{digits}g}, {float(m[3]):.{digits}g}"
+        ), nodes, flags=re.MULTILINE)  # fmt: skip
+        return read(tmp_path, nodes + "*ELEMENT" + rest)
+
+    area = np.array([0, 0.2])
+    for first, later in (
+        (stage(0.2, 6), stage(0.4, 6)),
+        (stage(0.2, 12), stage(0.4, 12, cells=7)),
+    ):
+        assert same_component([first, later], area, 2)[0] == pytest.approx(area)
+    with pytest.raises(ValueError, match="need the same nodes in all files, or places with many"):
+        same_component([stage(0.2, 6), stage(0.4, 6, cells=7)], area, 2)
 
 
 def test_small_elements_in_a_long_body_are_accepted(tmp_path):

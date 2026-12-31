@@ -47,9 +47,8 @@ IGNORED |= {"ELEMENT OUTPUT", "TIME POINTS", "DENSITY", "ELASTIC", "END STEP", "
 READ = {"NODE", "ELEMENT", "NSET", "ELSET", "SURFACE", "MATERIAL", "CREEP", "SOLID SECTION"}
 READ |= {"BOUNDARY", "EQUATION", "CLOAD", "DLOAD", "DSLOAD", "STEP"}
 POISSON = 0.49999  # of the linear run, near constant volume
-SAME = 1e-5  # places that are nearer than this share of the size of the body are the same,
-SHORT = 1e-2  # and nearer than this share of the shortest outer side
-SLACK = 3e-3  # what this may change, as a share of the rise of the creep power
+SAME = 1e-9  # places in two files are the same if nearer than this share of the size of the body
+CLOSE = 1e-5  # a node so near to the side of an element in the same file lies on it
 SMALLEST = 1e-20
 """CalculiX 2.21 takes any creep constant below this as this, without a warning."""
 
@@ -404,7 +403,7 @@ class Model:
     def _check_surface(self, names: list[list[int]]) -> None:
         """No crack may be lost and none may appear where the elements become triangles. No node may
         lie on the side of an element that does not have it."""
-        reach = SAME * float(np.ptp(np.array([*self.nodes.values()]), axis=0).max())
+        reach = CLOSE * float(np.ptp(np.array([*self.nodes.values()]), axis=0).max())
         ends = np.array([sorted(piece) for piece in self._outer])
         some = np.unique(ends)
         place = np.array([self.nodes[i] for i in some.tolist()])
@@ -699,14 +698,12 @@ def check_reading(model: Model, path: Path) -> str:
 
 
 class Piece(NamedTuple):
-    """A part of a side, from one distance along it to another, that lies on another side, and how
-    far it is from there in the mean."""
+    """A part of a side, from one distance along it to another, that lies on another side."""
 
     side: int
     other: int
     start: float
     stop: float
-    off: float = 0.0
 
 
 class Surface(NamedTuple):
@@ -720,7 +717,6 @@ class Surface(NamedTuple):
     pressure: np.ndarray
     wide: float  # the thickness, or 0 for a body of revolution
     reach: float  # places nearer than this are the same
-    volume: float
 
     @classmethod
     def of(cls, model: Model) -> Surface:
@@ -735,14 +731,10 @@ class Surface(NamedTuple):
         third[number.ravel()] = np.repeat(middle, 3, axis=0)
         inner = third[np.bincount(number.ravel()) == 1] - ends.mean(axis=1)
         normal *= -np.sign((normal * inner).sum(axis=1))[:, None]
-        reach = min(SAME * float(np.ptp(body.nodes, axis=0).max()), SHORT * float(length.min()))
+        reach = SAME * float(np.ptp(body.nodes, axis=0).max())
         wide = 0.0 if model.kind == REVOLUTION else model.thickness
         pressure = -(body.traction * normal).sum(axis=1)
-        corners = body.nodes[body.triangles]
-        a, b = (corners[:, k] - corners[:, 0] for k in (1, 2))
-        flat = np.abs(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]) / 2
-        volume = float((flat * (wide or 2 * np.pi * middle[:, 0])).sum())
-        return cls(ends, normal, body.held, body.group, pressure, wide, reach, volume)
+        return cls(ends, normal, body.held, body.group, pressure, wide, reach)
 
     def area(self, side: int, start: float, stop: float) -> float:
         """The area of a part of a side in the model."""
@@ -779,16 +771,15 @@ class Surface(NamedTuple):
             near = turn * (other.normal @ self.normal[i]) > 0
             near &= high - low > 4 * self.reach
             slope = (h[:, 1] - h[:, 0]) / np.where(near, s[:, 1] - s[:, 0], 1)
-            off = [np.abs(h[:, 0] + slope * (x - s[:, 0])) for x in (low, high)]
-            near &= np.maximum(*off) <= self.reach
+            for x in (low, high):
+                near &= np.abs(h[:, 0] + slope * (x - s[:, 0])) <= self.reach
             end = 0.0
             for j in sorted(np.flatnonzero(near), key=lambda j: low[j]):
                 if low[j] < end - 4 * self.reach:
                     raise ValueError("two outer sides lie on each other and point the same way")
                 if low[j] > end + 4 * self.reach:
                     bare.append(Piece(i, -1, end, float(low[j])))
-                away = float(off[0][j] + off[1][j]) / 2
-                found.append(Piece(i, int(j), float(low[j]), float(high[j]), away))
+                found.append(Piece(i, int(j), float(low[j]), float(high[j])))
                 end = float(high[j])
             if size > end + 4 * self.reach:
                 bare.append(Piece(i, -1, end, size))
@@ -820,21 +811,21 @@ def open_faces(surface: Surface) -> None:
 
 def compare(
     first: Surface, later: Surface
-) -> tuple[float, dict[int, int], dict[tuple[int, float], float], float]:
+) -> tuple[float, dict[int, int], dict[tuple[int, float], float]]:
     """The area of the crack faces that the later stage has more, which group of sides that move as
-    one is which, the part of the area on each plane of symmetry, and the volume between the
-    surfaces. All other parts of the surfaces must be equal."""
+    one is which, and the part of the area on each plane of symmetry. All other parts of the
+    surfaces must be equal."""
     if first.on(later)[1]:
         raise ValueError(
             "an outer side of the first file is missing in a later file, or lies elsewhere. "
-            f"Places are the same if they are nearer than {later.reach:.2g}. The nodes need enough "
-            "digits, and curved sides need the same nodes in all files"
+            f"Places are the same if they are nearer than {later.reach:.2g}. Sides that are curved "
+            "or not parallel to an axis need the same nodes in all files, or places with many "
+            "digits"
         )
-    new, partner, planes, between = 0.0, {}, {}, 0.0
+    new, partner, planes = 0.0, {}, {}
     highest = max(np.abs(first.pressure).max(), np.abs(later.pressure).max())
     found, bare = later.on(first)
-    for side, old, start, stop, away in found:
-        between += away * later.area(side, start, stop)
+    for side, old, start, stop in found:
         if first.symmetric(old) and later.free(side):
             area, plane = later.area(side, start, stop), first.plane(old)
             plane = next((p for p in planes if same_plane(p, plane, first.reach)), plane)
@@ -855,6 +846,12 @@ def compare(
         for surface in (first, later):
             level = np.abs(surface.ends[:, :, d] - place).max(axis=1) <= 4 * surface.reach
             level = np.flatnonzero(level)
+            low, high = surface.ends[:, :, d].min(), surface.ends[:, :, d].max()
+            if low < place - 4 * surface.reach and high > place + 4 * surface.reach:
+                raise ValueError(
+                    f"supports are gone on the plane {'xy'[d]} = {place:.6g}. The body lies "
+                    "on both sides of it, so it is no plane of symmetry"
+                )
             if any(not (surface.free(k) or surface.symmetric(k)) for k in level):
                 raise ValueError(
                     f"a load or another support acts on the plane {'xy'[d]} = {place:.6g}, on "
@@ -865,7 +862,7 @@ def compare(
     fresh: dict[int, list[Piece]] = {}
     for piece in bare:
         fresh.setdefault(piece.side, []).append(piece)
-    for side, _, start, stop, _ in bare:
+    for side, _, start, stop in bare:
         covered = 0.0
         for p in (p for p in faces if p.side == side and p.stop > start and p.start < stop):
             # the opposite face must be new too
@@ -882,7 +879,7 @@ def compare(
                 "one of the two faces of a crack without load"
             )
         new += later.area(side, start, stop)
-    return new, partner, planes, between
+    return new, partner, planes
 
 
 def same_plane(one: tuple[int, float], other: tuple[int, float], reach: float) -> bool:
@@ -907,12 +904,12 @@ def single_forces(model: Model) -> np.ndarray:
 
 def same_component(
     models: list[Model], area: np.ndarray, copies: float
-) -> tuple[np.ndarray, list[str], np.ndarray]:
+) -> tuple[np.ndarray, list[str]]:
     """The stages must be one body under one load and with the same supports, but for the cracks.
     The areas must be those of the cracks in the files. They are returned, with what is taken as a
-    plane of symmetry, and with the volume between the surfaces as a share of the body."""
+    plane of symmetry."""
     first = models[0]
-    surface, grown, said, off, known = Surface.of(first), [0.0], [], [0.0], []
+    surface, grown, said, known = Surface.of(first), [0.0], [], []
     open_faces(surface)
     forces = single_forces(first)
     for model, added in zip(models[1:], area[1:], strict=True):
@@ -920,7 +917,7 @@ def same_component(
             raise ValueError("the files differ in the kind of body, the creep law or the thickness")
         later = Surface.of(model)
         open_faces(later)
-        new, partner, planes, between = compare(surface, later)
+        new, partner, planes = compare(surface, later)
         known += [p for p in planes if not any(same_plane(p, k, surface.reach) for k in known)]
         where = " and ".join(
             f"by {part * copies / 2:.6g} on the plane {'xy'[d]} = {round(place, 9):g}"
@@ -954,8 +951,7 @@ def same_component(
             )
         grown.append(found)
         said.append(where)
-        off.append(between / later.volume)
-    return np.array(grown), said, np.array(off)
+    return np.array(grown), said
 
 
 def down(value: float, digits: int = 4) -> str:
@@ -1022,7 +1018,7 @@ def main(arguments: list[str] | None = None) -> None:
         parser.error("early creep needs a redistribution time above 0 and an exponent below 1")
 
     models = [Model.read(path) for path in paths]
-    area, planes, off = same_component(models, area, given.copies)
+    area, planes = same_component(models, area, given.copies)
     if (np.diff(area) <= 0).any():
         raise ValueError("the areas of the cracks in the files do not rise")
     constant, n = models[0].creep
@@ -1067,12 +1063,6 @@ def main(arguments: list[str] | None = None) -> None:
     for k, path in enumerate(paths):
         if k and upper[k] <= lower[:k].max():
             raise ValueError(f"the creep power falls at {path.name}, so its cracks are not longer")
-        if k and n * upper[k] * off[k] > SLACK * (upper[k] - lower[0]):
-            raise ValueError(
-                f"the body in {path.name} is not exactly that of the first file. Between the outer "
-                f"sides lie {off[k]:.2g} of the volume. This can change the creep power by more "
-                f"than {SLACK:.1%} of its rise. Give the places of the nodes more digits"
-            )
         time, more = "-", "-"
         if k:
             power = np.array([lower[0], *upper[1 : k + 1]])

@@ -2,7 +2,7 @@
 
 **Draft.** Not a paper of the series and not sealed. The theorems are proved in Lean and the numbers come from
 programs. One reviewer who started from nothing could not break Theorems 1 and 2. They found nine faults in
-the printed conditions of Theorems 3 and 4, in the program and in the text. Four more reviewers tried to break
+the printed conditions of Theorems 3 and 4, in the program and in the text. Five more reviewers tried to break
 the tool for CalculiX. The bounds held in all their cases, but each of them found files for which the printed time was
 too long, at worst 40 times. All faults that were found are corrected and listed at the end.
 
@@ -323,9 +323,10 @@ to 1 part in 100 000. The tool also checks that the surface and the crack faces 
 **Are the files stages of one component?** The tool lays the surface of each later file on that of the first and compares supports, pressure and the sides
 that move as one on every piece. The forces must be the same too. Only two differences are allowed: two new faces that lie on each other without load, and a part of a plane of symmetry that
 is no longer held. No body has two parallel planes of symmetry, so they are refused. Such a part must be exactly parallel to an axis, and in a body of revolution normal to its axis. Cracks on two such planes, in one file or in different ones, need at least four `--copies`. No load may act on
-the faces of a crack or beside it on its plane of symmetry, and no crack may begin at a side under pressure. Places are the same if they are nearer than 1/100 000 of the size of the body and 1/100 of its shortest outer side.
-The volume between the outer sides of two files is measured too. Its effect on Ω is estimated as n Ω times its share of the body, and it must be below
-0.3 % of the rise of Ω. Curved sides therefore need the same nodes in all files. The area
+the faces of a crack or beside it on its plane of symmetry, and no crack may begin at a side under pressure. The body may not lie on both sides of a plane of symmetry. Places in two files are the same
+only if they are nearer than one part in 10⁹ of the size of the body. (Along a side the limit is four times this.) So the files must describe the same body in all digits.
+The mesh inside may differ, and so may the nodes on sides that are parallel to an axis. Sides that are curved or slanted need the same nodes in all files, or places with
+about ten digits. The area
 of the new faces is measured and used for the time. The area that is typed in must agree with it to 0.2 %. The tool also prints the area of the cracks inside the first
 file and the area on each plane where a support is gone, so that a crack that is there by mistake can be seen.
 
@@ -538,6 +539,19 @@ Two more reviewers looked at early creep and at the tool with the corrections ab
 30. Correct files were refused: a small error in the places of nodes, and places with six digits beside small elements.
 31. On the page `theory.html`, the theorem was said without a constant load, steady creep and the condition on the arrangement of the cracks. A drawing
     contradicted its caption.
+
+Another reviewer read corrections 20 to 31 and found that two of them, 27 and 30, had made the tool unsafe.
+
+32. For correction 30, places could differ by 1 % of the shortest side. The edge of a load could then move along a side by four times as much, unseen. In a
+    body 1000 long the time was 23 times too long. Before the correction the limit was tighter, but in one case the time was still 5 times too long. The end of a
+    support had the same fault.
+33. For correction 27, the volume between the sides was compared with the volume of the whole body. In a neck the creep power is far above the mean, and there the
+    time was 7 times too long. Both rules are gone. Places must now agree to one part in 10⁹. A thicker wall, a moved edge of a load and a
+    moved end of a support are tests now.
+34. A body on both sides of a "plane of symmetry" was accepted.
+35. The heading on early creep in `theory.html` had no condition. This is correction 20 again.
+
+No reviewer has read corrections 32 to 35.
 
 ## References
 
