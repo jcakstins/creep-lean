@@ -18,8 +18,8 @@ from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
-from scipy.optimize import brentq, least_squares
-from scipy.stats import binomtest
+from scipy.stats import binomtest, chi2
+from scipy.stats import f as fisher
 from scipy.stats import t as student
 
 HERE = Path(__file__).parent
@@ -202,21 +202,13 @@ def low_points() -> dict:
 
 
 def low_table() -> str:
-    lines = [
-        "| Cast | n between neighbouring stresses | Rise of rate/σ³ from the lowest to the highest stress | Mean n of the whole range |",
-        "|---|---|---|---|",
-    ]
+    lines = ["| Cast | n between neighbouring stresses |", "|---|---|"]
     for cast, points in low_points().items():
         slopes = "; ".join(
             f"{(rb - ra) / math.log(b / a):.1f} ({a:.0f} to {b:.0f} MPa)"
             for (a, ra), (b, rb) in pairwise(points)
         )
-        (a, ra), (b, rb) = points[0], points[-1]
-        n = (rb - ra) / math.log(b / a)
-        rise = math.exp((n - 3) * math.log(b / a))
-        lines.append(
-            f"| {cast} | {slopes} | {float(f'{rise:.2g}'):,.0f} | {n:.1f} ({a:.0f} to {b:.0f} MPa) |"
-        )
+        lines.append(f"| {cast} | {slopes.replace('-', '−')} |")
     return "\n".join(lines)
 
 
@@ -308,26 +300,28 @@ def prefactor(row: dict) -> tuple[float, float]:
 
 def pairs_table() -> str:
     lines = [
-        "| Heat | T, °C | Common stress range, MPa | n | Q, kJ/mol | θ, kJ/mol | θ_μ, kJ/mol | Q_D required if θ = θ_μ, kJ/mol | log₁₀ A |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "| Heat | T, °C | Common stress range, MPa | n | Q, kJ/mol | θ, kJ/mol | θ_μ, kJ/mol | Q_D required if θ = θ_μ, kJ/mol |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     for r in pairs()[0]:
         error = math.hypot(r["dq"], r["theta"] * r["dn"]) / (r["n"] - 3)
-        a, da = prefactor(r)
         need = r["q"] - r["modulus"] * (r["n"] - 3)
         lines.append(
             f"| {r['key'][3]}, ref. {r['key'][1]} | {r['a'] - KELVIN:.0f} and {r['b'] - KELVIN:.0f}"
             f" | {r['ends'][0]:.0f} to {r['ends'][1]:.0f} | {r['n']:.1f} ± {r['dn']:.1f} | {r['q']:.0f} ± {r['dq']:.0f}"
-            f" | {r['theta']:.0f} ± {error:.0f} | {r['modulus']:.1f} | {need:.0f} ± {math.hypot(r['dq'], r['modulus'] * r['dn']):.0f} | {a:.1f} ± {da:.1f} |"
+            f" | {r['theta']:.0f} ± {error:.0f} | {r['modulus']:.1f} | {need:.0f} ± {math.hypot(r['dq'], r['modulus'] * r['dn']):.0f} |"
         )
     return "\n".join(lines)
 
 
-def common() -> tuple[float, float, float]:
-    """One theta for all pairs with Q_D = 280 kJ/mol and k = 3: value, error, chi squared per degree."""
-    n, dn, q, dq = (np.array([r[k] for r in pairs()[0]]) for k in ("n", "dn", "q", "dq"))
-    r = least_squares(lambda p: (q - DIFFUSION - p[0] * (n - 3)) / np.hypot(dq, p[0] * dn), [30.0])
-    return r.x[0], float((r.jac.T @ r.jac)[0, 0]) ** -0.5, float(r.fun @ r.fun) / (len(n) - 1)
+def required() -> tuple[float, float, float]:
+    """One activation energy for all pairs if every strength follows the modulus: value, error, p."""
+    found = pairs()[0]
+    need = np.array([r["q"] - r["modulus"] * (r["n"] - 3) for r in found])
+    weight = np.array([math.hypot(r["dq"], r["modulus"] * r["dn"]) for r in found]) ** -2
+    mean = float(weight @ need / weight.sum())
+    square = float(weight @ (need - mean) ** 2)
+    return mean, float(weight.sum()) ** -0.5, float(chi2.sf(square, len(found) - 1))
 
 
 def prefactors_apart(heat: str) -> tuple[float, float, float]:
@@ -338,7 +332,7 @@ def prefactors_apart(heat: str) -> tuple[float, float, float]:
 
 def activated() -> str:
     """A thermally activated obstacle whose strength follows the modulus, at one stress and temperature."""
-    stress, kelvin, height, strength = 365, 621 + KELVIN, 150, 1000
+    stress, kelvin, height, strength = 300, 621 + KELVIN, 155, 850
 
     def rate(x: float, t: float) -> float:
         s = strength * modulus(t) / modulus(kelvin)
@@ -355,43 +349,36 @@ def activated() -> str:
 
 
 def choices() -> str:
-    """theta for other values of k and Q_D."""
-    lines = ["| Q_D, kJ/mol | k = 2 | k = 3 | k = 4.5 |", "|---|---|---|---|"]
-    for diffusion in (250, 280, 320):
-        cells = []
-        for k in (2, 3, 4.5):
-            theta = [((r["q"] - diffusion) / (r["n"] - k), r["modulus"]) for r in pairs()[0]]
-            over = [a / b for a, b in theta]
-            cells.append(
-                f"{min(theta)[0]:.0f} to {max(theta)[0]:.0f} ({min(over):.1f} to {max(over):.1f} θ_μ)"
-            )
-        lines.append(f"| {diffusion} | {' | '.join(cells)} |")
-    return "\n".join(lines)
-
-
-def tensile() -> tuple[str, list]:
-    """P3: theta of the tensile strength of Type 316 between the same temperatures."""
-    strength = {float(r["temperature"]): float(r["strength"]) for r in read(DATA / "tensile.csv")}
-    lines = [
-        "| Heat | T, °C | Tensile strength, MPa | θ of the tensile strength, kJ/mol | θ from creep, kJ/mol |",
-        "|---|---|---|---|---|",
+    """The third class of mechanism, and theta for other values of k and Q_D."""
+    mean, error, p = required()
+    theta = [
+        (r["q"] - diffusion) / (r["n"] - k)
+        for r in pairs()[0]
+        for diffusion in (250, 280, 320)
+        for k in (2, 3, 4.5)
     ]
+    return (
+        f"With θ = θ_μ, one activation energy of {mean:.0f} ± {error:.0f} kJ/mol is compatible with all pairs (χ² test, p = {p:.2f}). "
+        f"For k between 2 and 4.5 and Q_D between 250 and 320 kJ/mol, θ lies between {min(theta):.0f} and {max(theta):.0f} kJ/mol."
+    )
+
+
+def tensile() -> list[float]:
+    """P3: theta from creep over theta of the tensile strength of Type 316 between the same temperatures."""
+    strength = {float(r["temperature"]): float(r["strength"]) for r in read(DATA / "tensile.csv")}
     factors = []
     for r in pairs()[0]:
         a, b = (round(r[k] - KELVIN) for k in ("a", "b"))
         fall = GAS * math.log(strength[a] / strength[b]) / (1 / r["a"] - 1 / r["b"])
         factors.append(r["theta"] / fall)
-        lines.append(
-            f"| {r['key'][3]} | {a} and {b} | {strength[a]:.0f} and {strength[b]:.0f} | {fall:.0f} | {r['theta']:.0f} |"
-        )
-    return "\n".join(lines), factors
+    return factors
 
 
-# --- Theorem 11 -----------------------------------------------------------------------------------
+# --- Theorem 12 -----------------------------------------------------------------------------------
 
 
 def spread_table() -> str:
-    """Theorem 11 with k = 3 and β = 7: n at some stresses, and its mean from 0.29 s_m to s_m."""
+    """Theorem 12 with k = 3 and β = 7: n at some stresses, and its mean from 0.29 s_m to s_m."""
     ratios = (0.1, 0.2, 0.3, 0.4, 0.5, 0.7, 1.0)
     lines = [
         f"| | {' | '.join(f'σ = {r:g} s_m' for r in ratios)} | mean of n from s_m/3.5 to s_m |",
@@ -406,44 +393,74 @@ def spread_table() -> str:
     return "\n".join(lines)
 
 
-# --- one curve for each steel ---------------------------------------------------------------------
+# --- four descriptions of all tests of one heat or product ----------------------------------------
 
 
-def score(rest, constants: int) -> float:
-    """AICc of a least-squares description."""
-    size, k = len(rest), constants + 1
-    return size * math.log(np.mean(rest**2)) + 2 * k + 2 * k * (k + 1) / (size - k - 1)
+def grade91() -> dict[str, tuple]:
+    """Grade 91, read from Fig. 15 of the source: product -> temperature in K, stress in MPa, ln rate."""
+    found = {}
+    rows = read(DATA / "grade91.csv")
+    for product in ("pipe", "tube", "plate"):
+        table = [
+            [float(r[k]) for k in ("celsius", "stress", "rate")]
+            for r in rows
+            if r["product"] == product
+        ]
+        t, s, rate = np.array(table).T
+        found[product] = t + KELVIN, s, np.log(rate)
+    return found
 
 
-def descriptions(group: dict) -> tuple[list[float], float]:
-    """AICc of four descriptions of all tests of one steel, and theta of the third."""
-    x, y = np.concatenate(list(group.values())).T
-    t = np.concatenate([np.full(len(v), k) for k, v in group.items()])
-    z = y - np.log(natural(np.exp(x), t))
-
-    def curve(theta):
-        v = x - theta / GAS * (1 / t - 1 / 900) - 5
-        return fit([np.ones_like(v), v, v**2], z)[2]
-
-    one = np.ones(len(y))
-    own = min(
-        (least_squares(lambda p: curve(p[0]), [s]) for s in (0, 30, 60)), key=lambda r: r.cost
-    )
-    w, u = modulus(t) / t / 60, x - np.log(modulus(t)) + 5.5
-    found = [
-        score(fit([one, x, 1000 / t], y)[2], 3),
-        score(fit([one, u, u**2], z)[2], 3),
-        score(own.fun, 4),
-        score(fit([one, w, w * u, w * u**2], z)[2], 4),
-    ]
-    return found, own.x[0]
+def score(rest: float, size: int, constants: int) -> float:
+    """AICc of a least-squares description with the sum of squares `rest`."""
+    k = constants + 1
+    return size * math.log(rest / size) + 2 * k + 2 * k * (k + 1) / (size - k - 1)
 
 
-def curves() -> str:
-    lines = [
-        "| Heat | T, °C | Tests | n and Q constant | strength ∝ modulus | strength with its own θ | thermally activated, A constant |",
-        "|---|---|---|---|---|---|---|",
-    ]
+def describe(t, s, y, steel: str, degrees=(2, 3)) -> dict:
+    """Four descriptions, all with a free activation energy. AICc relative to the best, and theta of a
+    single strength with its 95 % range. Curves are polynomials of degree 2 or 3, the better one."""
+    middle, size = t.mean(), len(y)
+    x = np.log(s) - np.log(s).mean()
+    inverse = 1 / t - 1 / middle
+    m = np.log(modulus(t, steel) / modulus(middle, steel))
+
+    def rest(z, *columns) -> float:
+        table = np.array(columns).T
+        return float(np.sum((z - table @ np.linalg.lstsq(table, z, rcond=None)[0]) ** 2))
+
+    def curve(u, degree, first=0):
+        return [u**k for k in range(first, degree + 1)]
+
+    one, factor = np.ones(size), np.exp(m) * middle / t
+    grid = np.arange(-100, 200.25, 0.25)
+    found, best = [score(rest(y, one, x, inverse), size, 3)], None
+    fixed, bypass = [], []
+    for p in degrees:
+        fixed.append(score(rest(y, inverse, *curve(x - m, p)), size, p + 2))
+        barrier = [factor * v for v in curve(x - m, p, 1)]
+        bypass.append(score(rest(y - 3 * x, one, inverse, *barrier), size, p + 2))
+        squares = np.array([rest(y, inverse, *curve(x - g / GAS * inverse, p)) for g in grid])
+        free = size - p - 3
+        value = score(squares.min(), size, p + 3)
+        if best is None or value < best[0]:
+            inside = grid[squares < squares.min() * (1 + fisher.ppf(0.95, 1, free) / free)]
+            best = value, grid[squares.argmin()], inside[0], inside[-1]
+    found += [min(fixed), best[0], min(bypass)]
+    known = best[2] > grid[0] and best[3] < grid[-1]
+    return {
+        "scores": [v - min(found) for v in found],
+        "theta": best[1],
+        "range": best[2:] if known else None,
+        "modulus": theta_modulus(middle, steel),
+    }
+
+
+def steels() -> list[tuple]:
+    """Name, temperatures, tests and descriptions: Grade 91, then the austenitic heats."""
+    found = []
+    for product, (t, s, y) in grade91().items():
+        found.append((f"Grade 91, {product}", t, s, y, "ferrite"))
     for key, group in database().items():
         group = {t: v for t, v in group.items() if 773 < t < 1123}
         few = len(group) < 2 or sum(map(len, group.values())) < 13
@@ -455,36 +472,79 @@ def curves() -> str:
                 {t: v for t, v in group.items() if t != end} for end in (min(group), max(group))
             ]
         for part in parts:
-            values, theta = descriptions(part)
-            cells = [f"{v - min(values):.0f}" for v in values]
-            cells[2] += f" (θ = {theta:.0f})"
-            degrees = f"{min(part) - KELVIN:.0f} to {max(part) - KELVIN:.0f}"
-            count = sum(map(len, part.values()))
-            lines.append(f"| {name(key)} | {degrees} | {count} | {' | '.join(cells)} |")
+            x, y = np.concatenate(list(part.values())).T
+            t = np.concatenate([np.full(len(v), k) for k, v in part.items()])
+            found.append((name(key), t, np.exp(x), y, "austenite"))
+    return [(label, t, len(y), describe(t, s, y, steel)) for label, t, s, y, steel in found]
+
+
+def curves() -> str:
+    lines = [
+        "| Heat or product | T, °C | Tests | (i) | (ii) | (iii) | (iv) | θ in (iii) | 95 % range of θ | θ_μ |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for label, t, count, r in steels():
+        cells = " | ".join(f"{v:.0f}" for v in r["scores"])
+        theta = (
+            f"{r['theta']:.0f} | {r['range'][0]:.0f} to {r['range'][1]:.0f}"
+            if r["range"]
+            else "- | not bounded"
+        )
+        lines.append(
+            f"| {label} | {t.min() - KELVIN:.0f} to {t.max() - KELVIN:.0f} | {count} | {cells} | {theta} | {r['modulus']:.1f} |"
+        )
     return "\n".join(lines)
 
 
-# --- P4, P5 and P6: two ranges of stress in the literature -----------------------------------------
-
-
-def meeting(material: str, kelvin: float) -> tuple[float, float]:
-    """The stress at which the two fits of one product of Grade 91 give the same rate, and theta there."""
-    laws = {
-        r["regime"]: [float(r[k]) for k in ("C", "d0", "d1", "d2", "d3")]
-        for r in read(DATA / "nims.csv")
-        if r["material"] == material
+def subsets() -> str:
+    """Grade 91: theta for other choices of the temperatures."""
+    choices = {
+        "pipe": ((575, 625), (550, 600, 650), (550, 575, 600), (600, 625, 650)),
+        "tube": ((575, 625), (575, 675)),
     }
+    lines = ["| Product | T, °C | Tests | θ | 95 % range of θ |", "|---|---|---|---|---|"]
+    data = grade91()
+    for product, sets in choices.items():
+        t, s, y = data[product]
+        for chosen in sets:
+            k = np.isin(np.round(t - KELVIN), chosen)
+            r = describe(t[k], s[k], y[k], "ferrite")
+            low, high = r["range"]
+            lines.append(
+                f"| {product} | {', '.join(map(str, chosen))} | {k.sum()} | {r['theta']:.0f} | {low:.0f} to {high:.0f} |"
+            )
+    return "\n".join(lines)
 
-    def law(regime: str, stress: float) -> tuple[float, float, float]:
-        c, *d = laws[regime]
-        x = math.log10(stress)
-        p = sum(v * x**i for i, v in enumerate(d))
-        slope = sum(i * v * x ** (i - 1) for i, v in enumerate(d) if i)
-        return p / kelvin - c, slope / kelvin, -GAS * math.log(10) * p
 
-    stress = brentq(lambda s: law("high", s)[0] - law("low", s)[0], 90, 160)
-    (_, n2, q2), (_, n1, q1) = law("high", stress), law("low", stress)
-    return stress, (q2 - q1) / (n2 - n1)
+def fitted(product: str, regime: str, stress: float, kelvin: float) -> tuple[float, float, float]:
+    """log10 of the rate in %/h, n and Q from the fit of the source for Grade 91."""
+    row = next(
+        r
+        for r in read(DATA / "nims.csv")
+        if r["material"] == f"Grade 91 {product}, NIMS" and r["regime"] == regime
+    )
+    d, x = [float(row[k]) for k in ("d0", "d1", "d2", "d3")], math.log10(stress)
+    p = sum(v * x**i for i, v in enumerate(d))
+    slope = sum(i * v * x ** (i - 1) for i, v in enumerate(d) if i)
+    return p / kelvin - float(row["C"]), slope / kelvin, -GAS * math.log(10) * p
+
+
+def reading() -> str:
+    """The points read from the figure against the fits of the source, below 120 and from 140 MPa on."""
+    parts = []
+    for product, (t, s, y) in grade91().items():
+        for regime, k in (("low", s < 90), ("high", s >= 140)):
+            rest = [
+                v / math.log(10) - fitted(product, regime, a, b)[0]
+                for v, a, b in zip(y[k], s[k], t[k], strict=True)
+            ]
+            parts.append(
+                f"{product}, {regime}: mean {np.mean(rest):+.2f}, SD {np.std(rest):.2f} ({k.sum()} tests)"
+            )
+    return "; ".join(parts)
+
+
+# --- P4, P5 and P6: two ranges of stress in the literature -----------------------------------------
 
 
 def ranges() -> list[dict]:
@@ -493,24 +553,19 @@ def ranges() -> list[dict]:
         if row["counts"] != "yes":
             continue
         low, high = float(row["low_C"]) + KELVIN, float(row["high_C"]) + KELVIN
-        n1, q1, n2, q2 = (float(row[k]) for k in ("n_low", "Q_low", "n_high", "Q_high"))
+        if row["material"].endswith("NIMS"):
+            product = row["material"].split()[2].strip(",")
+            _, n1, q1 = fitted(product, "low", 70, low)
+            _, n2, q2 = fitted(product, "high", 160, low)
+        else:
+            n1, q1, n2, q2 = (float(row[k]) for k in ("n_low", "Q_low", "n_high", "Q_high"))
         matrix = row["matrix"]
         diffusion = STEELS[matrix][4] if matrix in STEELS else ALLOY
         line = diffusion + (q2 - diffusion) / (n2 - 3) * (n1 - 3)
-        kind, theta, note = row["boundary"], math.nan, "Q varies within the upper range"
-        if kind == "laws":
-            theta, note = (q2 - q1) / (n2 - n1), "two power laws of the source"
-        elif kind == "fits":
-            stress, theta = meeting(row["material"], low)
-            note = f"two fits of the source, equal at {stress:.0f} MPa"
-        elif kind == "measured":
-            a, b = float(row["s_low_C"]), float(row["s_high_C"])
-            theta = GAS * math.log(a / b) / (1 / low - 1 / high)
-            note = f"measured transition, {a:.0f} MPa at {low - KELVIN:.0f} °C and {b:.0f} MPa at {high - KELVIN:.0f} °C"
         fall = theta_modulus((low + high) / 2, matrix) if matrix in STEELS else math.nan
         found.append(
             row
-            | dict(n1=n1, q1=q1, n2=n2, q2=q2, theta=theta, modulus=fall, origin=note)
+            | dict(n1=n1, q1=q1, n2=n2, q2=q2, theta=(q2 - q1) / (n2 - n1), modulus=fall)
             | dict(line=line - q1, same=q2 - q1, diffusion=diffusion - q1)
         )
     return found
@@ -518,19 +573,19 @@ def ranges() -> list[dict]:
 
 def ranges_table() -> tuple[str, dict]:
     lines = [
-        "| Material | n and Q, lower range | n and Q, upper range | θ of the transition stress | θ_μ | Origin of θ | Error of P5 |",
+        "| Material | T, °C | n and Q, lower range | n and Q, upper range | (Q₂ − Q₁)/(n₂ − n₁) | θ_μ | Error of P5 |",
         "|---|---|---|---|---|---|---|",
     ]
     rows = ranges()
     for r in rows:
-        theta, fall = ("-" if math.isnan(r[k]) else f"{r[k]:.0f}" for k in ("theta", "modulus"))
+        fall = "-" if math.isnan(r["modulus"]) else f"{r['modulus']:.0f}"
+        span = r["low_C"] if r["low_C"] == r["high_C"] else f"{r['low_C']} to {r['high_C']}"
         lines.append(
-            f"| {r['material']} | {r['n1']:g}, {r['q1']:.0f} | {r['n2']:g}, {r['q2']:.0f} | {theta} | {fall} | {r['origin']} | {r['line']:+.0f} |"
+            f"| {r['material']} | {span} | {r['n1']:.3g}, {r['q1']:.0f} | {r['n2']:.3g}, {r['q2']:.0f} | {r['theta']:.0f} | {fall} | {r['line']:+.0f} |"
         )
     order = sum(r["q2"] > r["q1"] for r in rows)
     sources = len({r["source"] for r in rows})
     inside = [r for r in rows if r["n1"] >= 3]
-    over = [r["theta"] / r["modulus"] for r in rows if not math.isnan(r["theta"] / r["modulus"])]
     return "\n".join(lines), {
         "order": order,
         "materials": len(rows),
@@ -540,18 +595,18 @@ def ranges_table() -> tuple[str, dict]:
         **{k: float(np.median([abs(r[k]) for r in rows])) for k in ("line", "same", "diffusion")},
         "inside": float(np.median([abs(r["line"]) for r in inside])),
         "inside materials": len(inside),
-        "over": (min(over), max(over), len(over)),
     }
 
 
 def verdict(literature: dict, factors: list) -> str:
     """What came out of each rule of plan.md."""
     up = signs()
+    products = {k: describe(*v, "ferrite", (3,)) for k, v in grade91().items() if k != "pipe"}
     found, vague = pairs()
     over = [r["theta"] / r["modulus"] for r in found]
-    theta, error, _ = common()
     (_, _, one), (_, _, two) = prefactors_apart("HEDL2990"), prefactors_apart("C")
-    print("pairs", len(found), "not known well enough", vague, "common theta", theta, error)
+    print("pairs", len(found), "not known well enough", vague)
+    print("reading of the figure:", reading())
     print("literature", literature)
     print("signs", up)
     rows = [
@@ -578,7 +633,7 @@ def verdict(literature: dict, factors: list) -> str:
             "P4",
             "The stress range with the higher n has the higher Q",
             f"{literature['order']} of {literature['materials']} materials (p = {literature['p']:.3f}); {literature['sources']} of {literature['sources']} sources (p = {literature['p sources']:.2f})",
-            "passes as written, not significant with one vote for each source",
+            "passes; not significant if each source is counted once",
         ),
         (
             "P5",
@@ -595,7 +650,7 @@ def verdict(literature: dict, factors: list) -> str:
         (
             "P7",
             "Thermally activated obstacle: A independent of temperature within 3 standard errors",
-            f"The two values differ by {one:.1f} (HEDL2990) and {two:.1f} (heat C) standard errors",
+            f"The two values of each heat differ by {one:.1f} (HEDL2990) and {two:.1f} (heat C) standard errors",
             "not excluded",
         ),
         (
@@ -603,6 +658,15 @@ def verdict(literature: dict, factors: list) -> str:
             "Rate at the tensile strength equal to that of γ-iron",
             "The rule failed",
             "withdrawn: extrapolation in stress and temperature",
+        ),
+        (
+            "P9",
+            "Lower limit of the 95 % range of θ above θ_μ in Grade 91 tubes and plates, with a free activation energy",
+            "; ".join(
+                f"{k}s: {r['range'][0]:.0f} to {r['range'][1]:.0f} kJ/mol, θ_μ = {r['modulus']:.1f} kJ/mol"
+                for k, r in products.items()
+            ),
+            "passes",
         ),
     ]
     lines = ["| Rule | Criterion | Result | Verdict |", "|---|---|---|---|"]
@@ -614,18 +678,17 @@ def main() -> None:
         cut(Path(sys.argv[sys.argv.index("--cut") + 1]))
         return
     table, literature = ranges_table()
-    strength, factors = tensile()
     found = {
         "low": low_table(),
         "intervals": intervals_table(),
         "pairs": pairs_table(),
         "activated": activated(),
         "choices": choices(),
-        "tensile": strength,
         "spread": spread_table(),
         "curves": curves(),
+        "subsets": subsets(),
         "ranges": table,
-        "verdict": verdict(literature, factors),
+        "verdict": verdict(literature, tensile()),
     }
     print("\n\n".join(f"{k}\n{v}" for k, v in found.items()))
     if "--write" in sys.argv:

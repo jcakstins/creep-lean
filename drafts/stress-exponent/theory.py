@@ -25,10 +25,17 @@ def digits(v: float) -> float:
 
 
 def data() -> dict:
-    casts = {}
-    for cast, points in compare.low_points().items():
-        first = points[0][1] - 3 * math.log(points[0][0])
-        casts[cast] = [[round(s), digits(math.exp(r - 3 * math.log(s) - first))] for s, r in points]
+    products = {}
+    for product, (t, s, y) in compare.grade91().items():
+        found = compare.describe(t, s, y, "ferrite", (3,))
+        products[product] = {
+            "tests": [
+                [round(a - compare.KELVIN), round(b), digits(math.exp(c))]
+                for a, b, c in zip(t, s, y, strict=True)
+            ],
+            "range": [float(v) for v in found["range"]],
+            "modulus": digits(found["modulus"]),
+        }
     speeds: dict[str, list] = {}
     with (HERE / "data/two_speeds.csv").open(encoding="utf-8") as file:
         for row in csv.DictReader(file):
@@ -36,7 +43,8 @@ def data() -> dict:
     pairs = [
         [
             f"{r['key'][3]}, {r['a'] - compare.KELVIN:.0f}/{r['b'] - compare.KELVIN:.0f} °C",
-            round(r["theta"]),
+            round(float(r["n"]), 2),
+            round(float(r["q"]), 1),
             digits(r["modulus"]),
         ]
         for r in compare.pairs()[0]
@@ -44,13 +52,12 @@ def data() -> dict:
     ranges = [
         [
             r["material"],
-            round(r["theta"]),
+            digits(r["theta"]),
             None if math.isnan(r["modulus"]) else digits(r["modulus"]),
         ]
         for r in compare.ranges()
-        if not math.isnan(r["theta"])
     ]
-    return {"casts": casts, "speeds": speeds, "pairs": pairs, "ranges": ranges}
+    return {"products": products, "speeds": speeds, "pairs": pairs, "ranges": ranges}
 
 
 def verdicts() -> str:

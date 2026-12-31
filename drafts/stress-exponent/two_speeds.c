@@ -1,11 +1,11 @@
-/* Dislocations with two speeds. This is ../creep-exponent/dislocations.c with another speed law and
-   the time step that belongs to it. Called by two_speeds.py.
+/* Edge dislocations with an obstacle strength. This is ../creep-exponent/dislocations.c with another
+   velocity law and the corresponding time step. Called by two_speeds.py.
 
    Straight edge dislocations of both signs in a square periodic cell, with glide, climb, creation and
    annihilation. Units: mu b/(2 pi (1-nu)) = 1, glide mobility of a free dislocation times b = 1.
 
-   Speed: glide  m f_x, climb  eta m f_y, with f = applied + inner force per b. m = 1 for a free
-   dislocation. A dislocation is held, with m = 1/slow, as long as |f| is not above `strength`.
+   Speed: glide  m f_x, climb  eta m f_y, with f = applied + inner force per b. m = 1 above the
+   obstacle strength. The mobility is reduced, m = 1/slow, as long as |f| does not exceed `strength`.
    Creation: a dislocation that has glided a random distance with mean `path` makes a pair at a random
    place, `width` apart on one glide plane so that the load drives it open. An empty cell makes one too.
    Annihilation: two of opposite sign that come closer than `core`.
