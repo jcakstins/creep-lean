@@ -159,7 +159,7 @@ def solve(n, R, rmin, nx, K=1.0, tol=1e-6, itmax=600):
     shp = (NX - 1, NY - 1)
 
     def creep(ex, ey):
-        """March along y = const from ahead of the crack into the wake, backward Euler, dt = dx/v."""
+        """March along y = const from ahead of the crack into the wake by backward Euler."""
         ex, ey = ex.reshape(shp), ey.reshape(shp)
         cx = np.zeros(shp)
         cy = np.zeros(shp)
