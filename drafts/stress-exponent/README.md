@@ -1,344 +1,339 @@
-# Why the stress exponent of steel is about 10 and not 3
+# Origin of the high stress exponent in dislocation creep of steels
 
-**Draft.** Not a paper of the series and not sealed. The theorems are proved in Lean and the numbers come from programs.
-Reviewers who start from nothing are reading it now.
+**Draft.** Not a paper of the series and not sealed. Two reviewers examined an earlier version (see Corrections). The present version is under a second review.
 
-**Question.** Twice the stress makes a steel creep about a thousand times faster: its stress exponent n is about 10. Dislocations that only push each other, and move
-in proportion to the force on them, give n = 3 ([draft `creep-exponent`](../creep-exponent/README.md)). Where do the other seven powers come from?
+## Abstract
 
-**Answer, as far as it goes.** The measurements suggest that the 10 is not a constant of steel but a passage. At a low stress something in the steel holds its dislocations. Type 304 at 593 °C and 69 to 117 MPa creeps thousands of times more slowly than pure γ-iron would (Table 3).
-As the stress rises the dislocations get free, and the steel catches up. While it catches up, the exponent is high. Its mean follows from how much the steel catches up with σ³, and over how wide a range of stress. Somewhere in the range n has at least this value (Theorem 7).
+The minimum creep rate of austenitic and ferritic steels in power-law creep is commonly described by a stress exponent n of about 10. Dislocations that interact only through their elastic fields, and whose velocity is proportional to the driving force, give n = 3. The origin of the difference is examined
+by a scaling analysis of the creep rate, by published creep data for Types 304 and 316H stainless steel and Grade 91 steel, and by a discrete dislocation simulation. All theorems are proved in Lean 4. Every inference from data is restricted to the measured ranges of stress and temperature: no quantity is extrapolated.
 
-- **At low stress n is lower.** It is between 1 and 7.2 in the lower range of stress in all steels of Table 9, and 3.1 and 5.4 in the two casts of Type 304 that were tested at two low stresses under 115 MPa and gave a rising rate (Table 3).
-- **What holds the dislocations weakens quickly with temperature, if heat does not help them to pass it.** In Types 304 and 316 its strength then falls at least four times faster than the elastic modulus. This takes k = 3 and the diffusion energy of iron, 280 kJ/mol. Other choices give about three times or more (Table 7).
-  So an obstacle that is only elastic, such as a particle that does not change, needs help from heat. The simplest form of this help, with a constant prefactor, does not fit the best-measured heat of Type 316.
-- **What it is, is not known.** So the 10 of a given steel cannot be calculated here. The one attempt to do so failed (P8).
+1. **Necessary condition.** With a force-proportional velocity and the scaling conditions of Theorem 1, an exponent other than 3 requires at least one material strength or length in addition to the elastic modulus (Theorem 1). The excess n − 3 is the sensitivity of the creep rate to the ratios of the applied stress to these strengths (Theorem 2).
+2. **The exponent is not a material constant.** In Type 304 at 593 °C the exponent is 3.9 ± 2.1 between 69 and 117 MPa and 12.0 ± 0.9 between 207 and 241 MPa. The high exponent describes a transition: in four casts the ratio of creep rate to σ³ rises by a factor of 180 to 7,200 within the measured range.
+3. **Temperature dependence of the controlling strength.** If temperature acts only through diffusion and the strengths, at least one strength in two heats of Type 316H decreases with temperature 6.3 to 9.5 times faster than the elastic modulus, for k = 3 and an activation energy of diffusion of 280 kJ/mol. Athermal obstacles whose strength is proportional to the modulus are then
+   excluded: they would require a diffusion activation energy of 445 to 528 kJ/mol.
+4. **Admissible mechanisms.** Two classes remain: a strength that itself decreases with temperature, and thermally activated bypass of obstacles whose strength follows the modulus. The available data do not discriminate between them.
+
+The value 10 is not derived for a given steel. It follows from the magnitude and the width of the transition, and neither is predicted here.
 
 | File | Content |
 |---|---|
-| [`StressExponent.lean`](StressExponent.lean) | The theorems, each applied to a case with numbers |
-| [`plan.md`](plan.md) | The tests and what counts as a pass, written before each was run |
-| [`compare.py`](compare.py) | The tests: all tables but Table 11 |
-| [`two_speeds.py`](two_speeds.py), [`two_speeds.c`](two_speeds.c) | The simulation: Table 11 |
-| [`data`](data) | The measurements, with their sources |
-| [`theory.html`](theory.html) | The main results with drawings that can be changed. Open it in a browser |
+| [`StressExponent.lean`](StressExponent.lean) | Theorems 1 to 11, each applied to a numerical case |
+| [`plan.md`](plan.md) | Criteria of the comparison with data, with the state of knowledge when each was written, and their amendment |
+| [`compare.py`](compare.py) | Evaluation of the data: Tables 1 to 5 and 7 to 9 |
+| [`two_speeds.py`](two_speeds.py), [`two_speeds.c`](two_speeds.c) | Dislocation simulation: Table 6 |
+| [`data`](data) | Measured and published values with their sources |
+| [`theory.html`](theory.html) | Summary with interactive figures |
 
-## What came out of the tests
+## Definitions
 
-Eight rules were written down before the data were used for them, or it is said where not. **Table 1:**
-
-<!-- verdict -->
-| Rule | Question | Result | Verdict |
-|---|---|---|---|
-| **P1** | Does n rise or fall with the stress? | It rises in 12 of 23 groups of tests | **undecided** |
-| **P2** | Two fast tests predict a slow one. Median error below 0.5 in log₁₀ | Threshold: no creep at all. Heat: 0.9. Spread: 1.6 | **all three fail** |
-| **P3** | Type 316: Q at n = 3 within 60 of 280 kJ/mol. θ within a factor 2 of the tensile strength's | Q = 305 ± 47 at n = 3, with θ = 26 ± 8 (θ = 30.3 ± 1.5 if Q is set to 280). The strength's θ: Table 10 | **first half passes, second fails at two of three pairs** |
-| **P4** | Higher n goes with higher Q, in two ranges of stress | In 7 of 7 materials from 4 sources, p = 0.008 | **passes** |
-| **P5** | The line of Theorem 3 predicts Q at the low stress. Median error below 60 kJ/mol | 109 kJ/mol. The simple rules: 209 and 169 | **fails** |
-| **P6** | Type 316: θ above 3 times that of the modulus | 5.2 to 8.6 times | **passes: such an obstacle needs help from heat** |
-| **P7** | A barrier needs one prefactor A at all temperatures | Heat HEDL2990: log₁₀ A differs by 4.4 ± 1.0, which is 4.4 standard errors | **out for this heat, but no test, see plan.md** |
-| **P8** | At its tensile strength the steel creeps like pure iron. Median error below 0.5 | 0.87, too fast in 23 of 25 groups. n = 10 for all: 0.32 | **fails** |
-<!-- end of verdict -->
-
-Most of the ideas failed. What is left is less than was hoped for, and it is the part to build on.
-
-## Statements
-
-R is the creep rate, σ the stress, T the temperature in kelvin and R_g the gas constant. n is the exponent, ∂ ln R/∂ ln σ. Q is the apparent activation energy at a constant
-stress, R_g T² ∂ ln R/∂T. For a strength s(T), the number θ says how fast it falls with temperature:
+R is the minimum creep rate, σ the applied stress, T the absolute temperature, μ the shear modulus and R_g the gas constant. The stress exponent is n = ∂ ln R/∂ ln σ. The apparent activation energy at constant stress is Q = R_g T² ∂ ln R/∂T. The temperature dependence of a strength s(T) is expressed by
 
 ```math
 \theta = -R_g T^2\,\frac{d\ln s}{dT}
 ```
 
-At 600 °C, θ = 30 kJ/mol means that the strength falls by 0.47 % per kelvin. For the elastic modulus of these steels θ is about 5.
+A value of θ = 30 kJ/mol corresponds to a decrease of 0.47 % per kelvin at 600 °C. The value for the shear modulus is denoted θ_μ. It is 3.7 to 4.4 kJ/mol for austenitic stainless steel between 538 and 649 °C [5].
 
-**Theorem 1 (what a rate can look like).** The steel has strengths τ₁, τ₂, … and lengths l₁, l₂, …, and an elastic modulus μ. Suppose for every c > 0:
-(a) c times the stress and the strengths with 1/c of the lengths, at the same modulus, makes creep c^(m+2) times faster. This is Theorem 1 of the draft `creep-exponent`, with the conditions given there.
-(b) c times the stress, the strengths and the modulus, at the same lengths, makes it c^m times faster. This is an assumption of this draft. Then for every positive stress and modulus
+## Theoretical results
+
+**Theorem 1 (general form of the creep rate).** Let R be a function of the applied stress σ > 0, the shear modulus μ > 0, strengths τ₁, τ₂, … and lengths l₁, l₂, …. Suppose that for every c > 0
+
+- (a) multiplication of σ and all strengths by c and of all lengths by 1/c, at constant μ, multiplies R by c^(m+2);
+- (b) multiplication of σ, μ and all strengths by c, at constant lengths, multiplies R by c^m.
+
+Then
 
 ```math
 R = \frac{\sigma^{m+2}}{\mu^2}\;F\!\left(\frac{\sigma\,l_1}{\mu},\ \frac{\sigma\,l_2}{\mu},\dots,\ \frac{\sigma}{\tau_1},\ \frac{\sigma}{\tau_2},\dots\right)
 ```
 
-For a speed proportional to the force m = 1, and σ³ is left if F is constant. The Burgers vector b is fixed and not written, so a length l acts like the strength μb/l. A single mobility is a factor in front and is not written either. With two of them, for glide and for climb, F also depends
-on their ratio, and this can change with temperature. A stress that belongs to heat, kT over a volume, has to be on the list of strengths.
+Condition (a) is Theorem 1 of the draft [`creep-exponent`](../creep-exponent/README.md) for elastically interacting dislocations, under the conditions given there. Condition (b) is an assumption of the present draft. A velocity proportional to the driving force corresponds to m = 1. The Burgers vector b is constant and is not written, so that a length l is equivalent to a strength μb/l.
+A single mobility is a constant factor and is not written. With separate mobilities for glide and climb, F also depends on their ratio, which can vary with temperature. A thermal stress k_BT/V, with an activation volume V, counts as a strength.
 
-**Theorem 2.** Let R = D(T) σ^k F(σ/s₁(T), σ/s₂(T), …), where ln F has a total derivative. Let β_j be the exponent of F in σ/s_j. Then n = k + Σ β_j and Q = Q_D + Σ β_j θ_j, where Q_D is the activation energy of D(T).
+**Corollary.** Under the conditions of Theorem 1 without a strength and without a length, R = A σ^(m+2)/μ² with a constant A, so that n = m + 2.
 
-**Theorem 3 (the line).** With one strength, whatever F is,
+**Theorem 2 (sensitivities).** Let R = D(T) σ^k F(σ/s₁(T), σ/s₂(T), …), where ln F is differentiable as a function of the logarithms of its arguments, and D and all s_j are differentiable and positive. Let β_j = ∂ ln F/∂ ln(σ/s_j), let θ_j belong to s_j, and let Q_D be the activation energy of D(T). Then
+
+```math
+n = k + \sum_j \beta_j,\qquad Q = Q_D + \sum_j \beta_j\,\theta_j
+```
+
+**Theorem 3 (one strength).** Under the conditions of Theorem 2 with a single strength, for every function F,
 
 ```math
 Q - Q_D = \theta\,(n - k)
 ```
 
-**Theorem 4 (several strengths).** Let n > k, and let no β_j be negative: a higher strength never makes creep faster. Then (Q − Q_D)/(n − k) is not above the largest θ_j and not below the smallest, among those with β_j > 0.
-So at least one strength falls at least as fast as this ratio says. The theorem needs the form of Theorem 2: temperature acts only through D and the strengths. It says nothing about a barrier that heat helps to pass. That is Theorem 5.
+**Theorem 4 (several strengths).** Under the conditions of Theorem 2, let n > k and β_j ≥ 0 for all j, so that an increase of a strength never increases the creep rate. Then
 
-**Theorem 5 (a barrier).** Heat can help to pass an obstacle. Let R = A D(T) σ^k exp(−ΔG/(R_g T)) with ΔG = ŝ(T) v g(σ/ŝ(T)), where A and v are constants, and θ belongs to ŝ with R_g T + θ > 0. Then, whatever g is,
+```math
+\min_{\beta_j>0}\theta_j \;\le\; \frac{Q-Q_D}{n-k} \;\le\; \max_{\beta_j>0}\theta_j
+```
+
+Consequently at least one strength has a θ not below this ratio. Theorem 4 assumes that temperature acts only through D and the strengths. Thermally activated bypass of an obstacle is not covered and is the subject of Theorem 5.
+
+**Theorem 5 (thermally activated bypass).** Let R = A D(T) σ^k exp(−ΔG/(R_g T)) with ΔG = ŝ(T) v g(σ/ŝ(T)), where A and v are constants, g is differentiable, and θ belongs to the strength ŝ > 0 with R_g T + θ > 0. Then, for every function g,
 
 ```math
 \frac{\Delta G}{R_g T} = \frac{Q - Q_D - \theta\,(n-k)}{R_g T + \theta}
 ```
 
-So n, Q and R at one stress and temperature give A. If the values from different temperatures differ, there is no such barrier with this k, Q_D and θ.
+The values of n, Q and R at one stress and temperature therefore determine A. If the values obtained at different temperatures differ, a mechanism of this form with the assumed k, Q_D and θ is excluded.
 
-**Theorem 6 (between two laws).** Two laws of creep, with n₁, Q₁ and n₂ ≠ n₁, Q₂ where they are equally fast. The stress at which they are equally fast changes with temperature like a strength with
+**Theorem 6 (transition between two creep laws).** Let two creep laws have the exponents n₁ and n₂ ≠ n₁ and the activation energies Q₁ and Q₂ at a stress and temperature where their rates are equal. Let both ln R be differentiable in (ln σ, T), and let the stress of equal rates be differentiable in T. This stress then has
 
 ```math
 \theta = \frac{Q_2 - Q_1}{n_2 - n_1}
 ```
 
-It needs total derivatives of both, and that this stress is differentiable in T. This is the slope of the boundary between two fields in a deformation-mechanism map, and it is known.
+This is the slope of a field boundary in a deformation-mechanism map, and it is known.
 
-**Theorem 7 (the passage).** Let R/σ^k be p₁ at the stress σ₁ and p₂ at the higher stress σ₂, and let n exist from σ₁ to σ₂. Then at some stress between them
+**Theorem 7 (mean exponent of a transition).** Let R/σ^k take the positive values p₁ at σ₁ and p₂ at σ₂ > σ₁ > 0, and let n exist at every stress from σ₁ to σ₂. Then there is a stress between them at which
 
 ```math
 n = k + \frac{\ln(p_2/p_1)}{\ln(\sigma_2/\sigma_1)}
 ```
 
-This is the mean exponent of the range. The highest one can be far above it. For example, if the rate over σ³ rises 10 000 times from 69 to 241 MPa, the exponent is above 10 somewhere on the way.
+The right-hand side is the mean of n over ln σ. The maximum of n can be considerably higher. As an example, an increase of R/σ³ by a factor of 10,000 between 69 and 241 MPa implies n > 10 at some stress of this range.
 
-**Theorem 8 (places of many strengths).** Let a place of strength s creep with σ^k φ(s/σ), and let the number of places with strengths near s go as s^(β−1) for all s from 0 to ∞. Then the sum of their rates goes as σ^(k+β), whatever φ is, if ∫ u^(β−1) φ(u) du is finite and not zero.
-Places that are only slowed by a constant factor make it infinite. For them Theorem 11 takes its place.
+**Theorem 8 (unbounded distribution of strengths).** Let a region of strength s creep at the rate σ^k φ(s/σ), and let the density of regions be proportional to s^(β−1) for all s > 0. If ∫ u^(β−1) φ(u) du over u > 0 is finite and positive, the sum of the rates is proportional to σ^(k+β), for every such function φ. If creep in strong regions is slower only by a constant factor, the integral diverges, and Theorem 11 applies instead.
 
-**Theorem 9 (several ways to creep at once).** The rates add up. Then n is the mean of the single exponents, weighted by the rates, and dn/d ln σ is the mean of the single slopes plus the variance of the exponents. So power laws that act side by side
-give an exponent that never falls as the stress rises.
+**Theorem 9 (parallel mechanisms).** Let R be the sum of finitely many rates R_i with twice differentiable ln R_i. Then n is the mean of the exponents n_i weighted by the rates, and dn/d ln σ is the weighted mean of dn_i/d ln σ plus the weighted variance of the n_i. The exponent of a sum of power laws therefore never decreases with stress.
 
-**Theorem 10 (two known mechanisms).** With a threshold s, 0 < s < σ, and R ∝ (σ − s)^k, k > 0, the exponent is kσ/(σ − s) and falls as the stress rises. With R ∝ σ^k sinh(σ/s), s > 0, it is k + (σ/s) coth(σ/s) and rises.
+**Theorem 10 (threshold stress and thermal activation).** For R ∝ (σ − s)^k with k > 0 and 0 < s < σ, n = kσ/(σ − s), which decreases with stress. For R ∝ σ^k sinh(σ/s) with s > 0, n = k + (σ/s) coth(σ/s), which increases with stress.
 
-**Theorem 11 (the passage that a spread makes).** Let the strongest place have the strength s_m. At a stress σ ≤ s_m the share (σ/s_m)^β of the places is free and creeps with σ^k. The others creep S > 1 times more slowly. The mean rate is then
-σ^k times p + (1 − p)/S with p = (σ/s_m)^β, and
+**Theorem 11 (bounded distribution of strengths).** Let s_m be the highest strength. At a stress 0 < σ ≤ s_m let the volume fraction p = (σ/s_m)^β, β > 0, creep at the rate σ^k, and let the remainder creep slower by a factor S > 1. The mean rate is σ^k [p + (1 − p)/S], and
 
 ```math
 n = k + \beta\,w,\qquad w = \frac{p\,(1-1/S)}{p\,(1-1/S) + 1/S}
 ```
 
-So n lies between k and k + β. It is at least k + β/2 from the stress s_m (S − 1)^(−1/β) up to s_m, and near k far below. With β = 7 and S = 10 000 this is a range of 3.7 in stress. Above s_m all places are free and n = k.
+Hence k < n < k + β, and n ≥ k + β/2 for σ ≥ s_m (S − 1)^(−1/β). For β = 7 and S = 10,000 the latter range extends over a factor of 3.7 in stress. For σ > s_m the whole volume creeps at the rate σ^k and n = k. The stress is assumed to be uniform.
 
-**Table 2. Theorem 11 with k = 3 and β = 7.**
+**Remark.** Theorems 7 and 10 are elementary calculus. Theorems 2 and 3 are a short step from published relations (see Relation to published work). They are stated because the evaluation of the data rests on them.
+
+**Interpretation.** By the corollary of Theorem 1, n = 3 for m = 1 in the absence of a strength and a length. The high exponent of steels is therefore evidence of a further strength or length, provided that conditions (a) and (b) hold. Theorem 7 gives the mean exponent of a transition from its magnitude and its width. Theorem 11 gives one constitutive form of such a transition.
+
+**Table 1. Exponent of Theorem 11 with k = 3 and β = 7.**
 
 <!-- spread -->
-| | σ = 0.1 s_m | σ = 0.2 s_m | σ = 0.3 s_m | σ = 0.4 s_m | σ = 0.5 s_m | σ = 0.7 s_m | σ = 1 s_m | mean from 69 to 241 MPa, s_m = 241 MPa |
+| | σ = 0.1 s_m | σ = 0.2 s_m | σ = 0.3 s_m | σ = 0.4 s_m | σ = 0.5 s_m | σ = 0.7 s_m | σ = 1 s_m | mean of n from s_m/3.5 to s_m |
 |---|---|---|---|---|---|---|---|---|
 | S = 100 | 3.0 | 3.0 | 3.1 | 4.0 | 6.1 | 9.2 | 9.9 | 6.7 |
 | S = 1000 | 3.0 | 3.1 | 4.3 | 7.3 | 9.2 | 9.9 | 10.0 | 8.4 |
 | S = 10000 | 3.0 | 3.8 | 7.8 | 9.6 | 9.9 | 10.0 | 10.0 | 9.6 |
 <!-- end of spread -->
 
-Theorems 7 and 10 are school calculus, and 2 and 3 are a short step from formulas in the literature (see below). They are here because the tests use them.
+## Exponent of Type 304 at 593 °C
 
-## Low stress: the exponent is lower, and creep is slow
+**Data.** Minimum creep rates of 20 casts, with slow tests at 69 to 117 MPa of up to 117,000 h. Table 2 contains the four casts tested in the as-received condition at three or more stresses.
 
-**Table 3. Four casts of Type 304 at 593 °C, as received.** On the right the rate is divided by D μ b/(kT) · (σ/μ)³, the law of dislocations that only push each other with a constant of 1. The last column compares with the law of pure γ-iron [5], n = 4.5, measured at higher temperatures and continued to 593 °C.
+**Table 2. Local and mean exponents of four casts.** Each exponent is evaluated between two measured stresses. By Theorem 7, n attains the mean value within the range. The negative exponent of cast 845 results from scatter between specimens.
 
 <!-- low -->
-| Cast | Exponents, from low to high stress | Rate over D μb/(kT) (σ/μ)³ | γ-iron would creep faster by |
+| Cast | n between neighbouring stresses | Rise of rate/σ³ from the lowest to the highest stress | Mean n of the whole range |
 |---|---|---|---|
-| 414 | 8.9 (117 to 207 MPa); 15.1 (207 to 241 MPa) | 0.0043 (117 MPa); 0.12 (207 MPa); 0.77 (241 MPa) | 1.8e+04 times (117 MPa); 1.5e+03 times (207 MPa); 2.9e+02 times (241 MPa) |
-| 796 | 3.1 (69 to 83 MPa); 10.3 (83 to 207 MPa); 1.0 (207 to 241 MPa) | 0.0046 (69 MPa); 0.0047 (83 MPa); 3.8 (207 MPa); 2.8 (241 MPa) | 7.5e+03 times (69 MPa); 9.7e+03 times (83 MPa); 47 times (207 MPa); 80 times (241 MPa) |
-| 807 | 5.4 (69 to 110 MPa); 12.8 (110 to 207 MPa); 13.1 (207 to 241 MPa) | 0.0098 (69 MPa); 0.03 (110 MPa); 15 (207 MPa); 70 (241 MPa) | 3.5e+03 times (69 MPa); 2.3e+03 times (110 MPa); 12 times (207 MPa); 3.2 times (241 MPa) |
-| 845 | -9.9 (97 to 110 MPa); 13.2 (110 to 207 MPa); 18.5 (207 to 241 MPa) | 0.0024 (97 MPa); 0.00047 (110 MPa); 0.29 (207 MPa); 3.1 (241 MPa) | 2.4e+04 times (97 MPa); 1.5e+05 times (110 MPa); 6.2e+02 times (207 MPa); 74 times (241 MPa) |
+| 414 | 8.9 (117 to 207 MPa); 15.1 (207 to 241 MPa) | 180 | 10.2 (117 to 241 MPa) |
+| 796 | 3.1 (69 to 83 MPa); 10.3 (83 to 207 MPa); 1.0 (207 to 241 MPa) | 610 | 8.1 (69 to 241 MPa) |
+| 807 | 5.4 (69 to 110 MPa); 12.8 (110 to 207 MPa); 13.1 (207 to 241 MPa) | 7,200 | 10.1 (69 to 241 MPa) |
+| 845 | -9.9 (97 to 110 MPa); 13.2 (110 to 207 MPa); 18.5 (207 to 241 MPa) | 1,300 | 10.9 (97 to 241 MPa) |
 <!-- end of low -->
 
-For cast 845 the slower test had the higher stress. That is scatter between bars.
+**Table 3. Exponents in three intervals of stress,** with one exponent for all casts and a separate rate level for each cast and condition. The first two rows contain as-received material only. ± denotes one standard error.
 
-**Table 4. P2: two fast tests at 207 and 241 MPa predict a slow one.** The last three columns are log₁₀(predicted rate/measured rate).
+<!-- intervals -->
+| Stress, MPa | Casts and conditions | Tests | n |
+|---|---|---|---|
+| 69 to 117 | 4 | 9 | 3.9 ± 2.1 |
+| highest slow stress (83 to 117) to 207 | 3 | 7 | 11.5 ± 1.2 |
+| 207 to 241 | 33 | 77 | 12.0 ± 0.9 |
+| last minus first interval | | | 8.1 ± 2.2 (p = 0.01) |
+<!-- end of intervals -->
 
-<!-- first -->
-| Cast | Stress, MPa | n from there to 207 MPa | n from 207 to 241 MPa | threshold | heat | spread |
-|---|---|---|---|---|---|---|
-| 414 received | 117 | 8.9 | 15.1 | no creep | -0.6 | -1.6 |
-| 414 reannealed, slow test received | 117 | 10.1 | 13.0 | no creep | +0.1 | -0.7 |
-| 544 received, slow test unknown | 69 | 8.2 | 15.9 | no creep | -0.7 | -3.6 |
-| 544 reannealed, slow test unknown | 69 | 8.5 | 14.2 | no creep | -0.2 | -2.7 |
-| 796 received, slow test aged | 69 | 9.4 | 1.0 | +4.2 | - | +4.0 |
-| 796 reannealed, slow test aged | 69 | 9.8 | 11.5 | no creep | +1.2 | -0.8 |
-| 796 received | 69 | 9.1 | 1.0 | +4.0 | - | +3.9 |
-| 796 reannealed, slow test received | 69 | 9.5 | 11.5 | no creep | +1.1 | -0.9 |
-| 796 received | 83 | 10.3 | 1.0 | +3.8 | - | +3.7 |
-| 796 reannealed, slow test received | 83 | 10.9 | 11.5 | no creep | +1.2 | -0.3 |
-| 807 received | 69 | 9.7 | 13.1 | no creep | +0.7 | -1.6 |
-| 807 reannealed, slow test received | 69 | 9.7 | 10.8 | no creep | +1.3 | -0.5 |
-| 807 received | 110 | 12.8 | 13.1 | no creep | +0.9 | -0.1 |
-| 807 reannealed, slow test received | 110 | 12.9 | 10.8 | no creep | +1.3 | +0.6 |
-| 807 received, slow test unknown | 69 | 9.8 | 13.1 | no creep | +0.8 | -1.6 |
-| 807 reannealed, slow test unknown | 69 | 9.9 | 10.8 | no creep | +1.4 | -0.4 |
-| 845 received, slow test aged | 69 | 7.9 | 18.5 | no creep | -1.6 | -5.0 |
-| 845 reannealed, slow test aged | 69 | 8.3 | 13.6 | no creep | -0.1 | -2.5 |
-| 845 received | 97 | 9.3 | 18.5 | no creep | -1.1 | -3.0 |
-| 845 reannealed, slow test received | 97 | 9.9 | 13.6 | no creep | +0.1 | -1.2 |
-| 845 received | 110 | 13.2 | 18.5 | no creep | -0.0 | -1.4 |
-| 845 reannealed, slow test received | 110 | 13.8 | 13.6 | no creep | +1.1 | +0.1 |
-| 845 received, slow test unknown | 69 | 8.7 | 18.5 | no creep | -1.2 | -4.6 |
-| 845 reannealed, slow test unknown | 69 | 9.1 | 13.6 | no creep | +0.3 | -2.2 |
-| **Median size of the error** | | | | none | 0.9 | 1.6 |
-<!-- end of first -->
+The exponent below 117 MPa is lower than that above 207 MPa. This comparison was made after the data had been seen and is descriptive. The preregistered sign test (P1, Table 9) is not decisive: within groups of tests at a single temperature, which are mostly tests at high stress, the exponent rises with stress in 12 of 23 groups.
 
-**This matters in practice.** The last column is what happens when two fast tests are carried on to a low stress with a constant n. In 19 of the 24 rows the steel creeps faster than predicted, in the worst one by a factor of 10⁵. The two fast stresses are close to
-each other, so scatter also makes this n uncertain. The rows are not independent: they belong to five casts.
+**Implication for assessment.** An exponent measured at 207 to 241 MPa does not describe creep at 69 to 117 MPa in this steel. A creep law fitted at high stress is not supported by these data at the lower stress.
 
-## Temperature: what fails is the fixed obstacle
+## Temperature dependence of the controlling strength in Type 316H
 
-**Table 5. Type 316, two neighbouring temperatures.** Groups in which n and Q are known to better than 1 and 80 kJ/mol. The modulus gives θ at the same temperature.
-± is one standard error from the scatter of the tests.
+**Method.** For each heat, n and Q are evaluated at the centre of the stress range common to two neighbouring test temperatures. Each temperature is represented by a power law over its measured range. Pairs without a common stress range are excluded, and so are groups without an identified heat and pairs with a standard error above 1 in n or 80 kJ/mol in Q (two pairs).
+
+**Table 4. Exponent, activation energy and θ = (Q − Q_D)/(n − 3) with Q_D = 280 kJ/mol.** The last but one column is the activation energy of diffusion that would be required if the controlling strength were proportional to the modulus and athermal. The last column is the prefactor of Theorem 5 for a strength proportional to the modulus.
 
 <!-- pairs -->
-| Steel | °C | MPa | n | Q, kJ/mol | (Q - 280)/(n - 3) | the modulus gives | log₁₀ A of a barrier |
-|---|---|---|---|---|---|---|---|
-| 316H, ref. 16 | 593 and 649 | 207 | 7.5 ± 0.8 | 437 ± 61 | 34 ± 15 | 4.8 | 4.8 ± 2.2 |
-| 316H, heat HEDL2990, ref. 16 | 538 and 593 | 298 | 10.1 ± 0.5 | 502 ± 23 | 31 ± 4 | 4.1 | 7.9 ± 0.9 |
-| 316H, heat HEDL2990, ref. 16 | 593 and 649 | 266 | 10.3 ± 0.3 | 477 ± 16 | 27 ± 2 | 4.8 | 6.4 ± 0.6 |
-| 316H, heat HEDL2990, ref. 16 | 649 and 760 | 141 | 7.9 ± 0.2 | 436 ± 12 | 32 ± 3 | 6.1 | 3.5 ± 0.4 |
-| 316H, heat C, ref. 39 | 550 and 600 | 255 | 10.7 ± 0.9 | 557 ± 41 | 36 ± 7 | 4.2 | 9.3 ± 1.6 |
-| 316H, heat C, ref. 39 | 600 and 650 | 184 | 10.3 ± 0.6 | 515 ± 38 | 32 ± 6 | 4.9 | 6.6 ± 1.3 |
+| Heat | T, °C | Common stress range, MPa | n | Q, kJ/mol | θ, kJ/mol | θ_μ, kJ/mol | Q_D required if θ = θ_μ, kJ/mol | log₁₀ A |
+|---|---|---|---|---|---|---|---|---|
+| HEDL2990, ref. 16 | 538 and 593 | 239 to 372 | 10.1 ± 0.5 | 502 ± 23 | 31 ± 4 | 3.7 | 476 ± 23 | 8.3 ± 1.0 |
+| HEDL2990, ref. 16 | 593 and 649 | 214 to 331 | 10.3 ± 0.3 | 477 ± 16 | 27 ± 2 | 4.3 | 445 ± 16 | 6.8 ± 0.6 |
+| C, ref. 39 | 550 and 600 | 216 to 300 | 10.7 ± 0.9 | 557 ± 41 | 36 ± 7 | 3.8 | 528 ± 41 | 9.8 ± 1.6 |
+| C, ref. 39 | 600 and 650 | 157 to 216 | 10.3 ± 0.6 | 515 ± 38 | 32 ± 6 | 4.4 | 483 ± 38 | 7.1 ± 1.4 |
 <!-- end of pairs -->
 
-**Table 6. The 20 casts of Type 304,** with one n and one Q for all and a level for each.
+- **By Theorem 4, at least one strength has a θ not below the value in the table, 27 to 36 kJ/mol or 6.3 to 9.5 θ_μ.** The conditions are: temperature acts only through one diffusion coefficient and through the strengths; k = 3; Q_D = 280 kJ/mol; an increase of a strength never increases the creep rate; and the microstructure at the minimum creep rate is the same at both temperatures.
+- **Athermal obstacles with a strength proportional to the modulus are excluded under these conditions.** They would require Q_D of 445 to 528 kJ/mol. The published value for tracer diffusion of iron in Fe-17Cr-12Ni austenite is 280 kJ/mol [5].
+- **The result is insensitive to k and Q_D** within the ranges of Table 5.
+- **Thermally activated bypass of the same obstacles is not excluded.** The two values of A of each heat agree within 1.3 standard errors.
 
-<!-- casts -->
-| Type 304, 20 casts | n | Q, kJ/mol | (Q - 280)/(n - 3) |
-|---|---|---|---|
-| all °C | 12.5 ± 1.0 | 522 ± 36 | 26 ± 2 |
-| 538 and 593 °C | 12.1 ± 0.9 | 440 ± 39 | 18 ± 3 |
-| 593 and 649 °C | 11.9 ± 0.9 | 583 ± 35 | 34 ± 2 |
-<!-- end of casts -->
+<!-- activated -->
+Example: ΔG = 150 kJ/mol · (ŝ/ŝ₀)(1 − σ/ŝ), with ŝ proportional to the modulus and ŝ = ŝ₀ = 1000 MPa at 621 °C, gives n = 10.4, Q = 463 kJ/mol and (Q − 280)/(n − 3) = 25 kJ/mol at 365 MPa, although θ of this strength is only 4.3 kJ/mol.
+<!-- end of activated -->
 
-- **By Theorem 4, at least one strength in these steels has θ of at least about 30 kJ/mol,** 18 for Type 304 between 538 and 593 °C. The modulus gives 4 to 6. This needs all of the following: heat acts only through one diffusion coefficient and through the strengths,
-  Q_D is 280 kJ/mol, k = 3, a higher strength never makes creep faster, and the structure of the steel is the same at both temperatures when the rate is lowest. (Q_D belongs to D/(Tμ²), which is 1 to 4 kJ/mol more. This is included in the last column of Table 5, but not in the ratio.)
-- **Other choices of k and Q_D do not change this much.** In Table 7 the smallest value is 2.9 times that of the modulus.
-
-**Table 7. θ in kJ/mol from the pairs of Table 5 and the last two rows of Table 6, for other k and Q_D.**
+**Table 5. θ in kJ/mol of the four pairs for other values of k and Q_D.** θ/θ_μ is given in brackets.
 
 <!-- choices -->
-| | k = 2 | k = 3 | k = 4.5 |
+| Q_D, kJ/mol | k = 2 | k = 3 | k = 4.5 |
 |---|---|---|---|
-| Q_D = 250 | 19 to 35 (4.6 to 8.5 times the modulus) | 21 to 41 (5.1 to 9.6 times the modulus) | 25 to 61 (6.1 to 12.8 times the modulus) |
-| Q_D = 280 | 16 to 32 (3.9 to 7.6 times the modulus) | 18 to 36 (4.3 to 8.6 times the modulus) | 21 to 51 (5.2 to 10.7 times the modulus) |
-| Q_D = 320 | 12 to 27 (2.9 to 6.5 times the modulus) | 13 to 31 (3.2 to 7.4 times the modulus) | 16 to 38 (3.9 to 9.2 times the modulus) |
+| 250 | 27 to 35 (6.3 to 9.4 θ_μ) | 31 to 40 (7.2 to 10.6 θ_μ) | 39 to 50 (9.1 to 13.1 θ_μ) |
+| 280 | 24 to 32 (5.5 to 8.4 θ_μ) | 27 to 36 (6.3 to 9.5 θ_μ) | 34 to 45 (7.9 to 11.9 θ_μ) |
+| 320 | 19 to 27 (4.4 to 7.2 θ_μ) | 22 to 31 (5.0 to 8.2 θ_μ) | 27 to 38 (6.3 to 10.1 θ_μ) |
 <!-- end of choices -->
 
-- **An elastic obstacle that heat helps to pass can look the same at one pair of temperatures.** A barrier of 150 kJ/mol · (ŝ/ŝ₀)(1 − σ/ŝ), with an elastic ŝ of 1000 MPa, has n = 10.4 and (Q − 280)/(n − 3) = 26 at 365 MPa and 621 °C. A reviewer found this case.
-  To tell the two apart takes three temperatures or more, and the last column of Table 5 is this test.
-- Type 304 has no molybdenum added and shows about the same θ as Type 316, 26 ± 2 against 30 ± 2. So molybdenum is not needed to explain it.
-- **A barrier with a constant A is out for heat HEDL2990,** with k = 3, Q_D = 280 kJ/mol and a height proportional to the modulus. The three values of log₁₀ A in the last column fall with temperature, and the first and the last do not agree. For heat C they agree within their errors.
-
-**All tests of a steel at once.** Each column is a description with one curved line for all temperatures (the first with a straight one). The number says how much worse it is than the best one, in AICc. A difference of 10 is clear. **Table 8:**
-
-<!-- curves -->
-| Steel | Tests | Q and n constant | strength that follows the modulus | strength with a θ of its own | barrier, A constant |
-|---|---|---|---|---|---|
-| 316H, ref. 16 | 33 | 0 | 7 | 3 (θ = 40) | 0 |
-| 316H, heat 55320, ref. 16 | 13 | 2 | 0 | 4 (θ = 22) | 6 |
-| 316H, heat HEDL2990, ref. 16 | 39 | 26 | 91 | 0 (θ = 30) | 30 |
-| 316H, heat USS 373, ref. 16 | 16 | 0 | 7 | 4 (θ = 29) | 5 |
-| A709, heat 58776, ref. 2 | 22 | 0 | 21 | 4 (θ = 41) | 2 |
-| A709, ref. 35 | 25 | 3 | 0 | 3 (θ = 4) | 1 |
-| 316H, heat C, ref. 39 | 32 | 0 | 43 | 3 (θ = 34) | 4 |
-<!-- end of curves -->
-
-One strength with a θ of its own is clearly best for the heat with the most tests over the widest range, HEDL2990. For the others a constant n and a constant Q are as good. A strength that follows the modulus is clearly out in three
-of the seven.
-
-## Two ranges of stress in other materials
-
-**Table 9. n and Q at a low and at a high stress.** θ is that of the stress between the two ranges, from Theorem 6. No value of Q_D is needed for it. Q in kJ/mol. The last column is the error of rule P5 in kJ/mol.
-
-<!-- ranges -->
-| Material | Rule | n and Q at low stress | n and Q at high stress | θ of the stress between them | the modulus gives | error of P5 |
-|---|---|---|---|---|---|---|
-| 1.25Cr-0.5Mo steel | counts | 4, 420 | 10, 670 | 42 | 5 | -109 |
-| 316H, Kloc | counts | 1, 140 | 7, 420 | 47 | 6 | +70 |
-| P91, Kloc | counts | 1, 133 | 12, 537 | 37 | 7 | +54 |
-| Grade 91 tube, NIMS | counts | 5.53, 528 | 14.56, 737 | 23 | 6 | -171 |
-| Grade 91 plate, NIMS | counts | 5.62, 520 | 12.73, 642 | 17 | 6 | -164 |
-| Grade 91 pipe, NIMS | counts | 7.16, 596 | 15.22, 706 | 14 | 6 | -190 |
-| CrMnFeCoNi, Cao | counts | 5.5, 268 | 11.45, 380 | 19 | - | +57 |
-| 316H, NIMS data | seen before the rule | 4, 270 | 13, 730 | 51 | - | - |
-| 316, 600 to 800 °C | constant stress not said | 6, 377 | 9, 505 | 43 | 6 | - |
-| 2.25Cr-1.6W steel | n and Q not paired | 6, 300 | 13, 535 | 34 | 6 | - |
-| CrMnFeCoNi, Kang | second hand | 2.9, 242 | 5.85, 312 | 24 | - | - |
-| CrMnFeCoNi with oxides | second hand | 1.8, 210 | 13.2, 580 | 32 | - | - |
-| Al7.5(CrMnFeCoNi)92.5 | second hand | 1.9, 258 | 4.55, 348 | 34 | - | - |
-| HfNbTaTiZr | one Q for both | 2, 273 | 4.2, 273 | 0 | - | - |
-| TaMoTiCrAl | one Q for both | 4.3, 390 | 18.7, 390 | 0 | - | - |
-<!-- end of ranges -->
-
-In the eight materials for which the modulus is given, the stress at which the exponent rises falls faster with temperature than the modulus: θ is 14 to 47 kJ/mol against 5 to 7. In five others it is 19 to 51. For the last two the source gives one Q for both ranges.
-So the passage opens sooner when it is hot, much sooner than an elastic obstacle would allow that heat does not help to pass. This takes n and Q to be constant from the middle of each range to the stress between them.
-
-The line of Theorem 3 does not hold from one range to the other (P5). In Grade 91 (NIMS) Q stays between 520 and 600 kJ/mol in the lower range, where the line asks for 350 to 410. So the law at a low stress is not
-always that of self-diffusion with n = 3, and one strength is not the whole story. In the upper range of P91 (Kloc) Q first rises to 644 kJ/mol and then falls to 375 at 275 MPa. One strength with a constant θ gives this only if n falls as much, which was not looked at.
-
-**Table 10. P3: the tensile strength of Type 316 against the θ of heat HEDL2990.**
+**Comparison with the tensile strength.** The tensile strength of Type 316 decreases more slowly than the strength that controls creep.
 
 <!-- tensile -->
-| °C | tensile strength, MPa | its θ | θ from creep |
-|---|---|---|---|
-| 538 and 593 | 437 and 407 | 7 | 31 |
-| 593 and 649 | 407 and 366 | 13 | 27 |
-| 649 and 760 | 366 and 243 | 29 | 32 |
+| Heat | T, °C | Tensile strength, MPa | θ of the tensile strength, kJ/mol | θ from creep, kJ/mol |
+|---|---|---|---|---|
+| HEDL2990 | 538 and 593 | 437 and 407 | 7 | 31 |
+| HEDL2990 | 593 and 649 | 407 and 366 | 13 | 27 |
+| C | 550 and 600 | 431 and 403 | 8 | 36 |
+| C | 600 and 650 | 403 and 365 | 13 | 32 |
 <!-- end of tensile -->
 
-Between 649 and 760 °C the tensile strength falls as fast as the strength that controls creep. There a tensile test is itself a fast creep test. At lower temperatures it falls more slowly.
+## Dislocation simulation with an athermal strength
 
-## A model that has a passage
+**Model.** Straight edge dislocations of both signs in a periodic cell interact elastically, glide, climb and annihilate, as in the draft `creep-exponent`. The mobility of a dislocation is reduced by a factor S while the driving force per unit length does not exceed b s, and is unrestricted above. All lengths scale with 1/σ, so R/σ³ depends on σ/s and S only.
 
-The simulation of the draft `creep-exponent` has edge dislocations that push each other, glide, climb and annihilate. Here each has two speeds. While the force on it is not above b s, it is held and moves 100, 1000 or 3000
-times more slowly. Above, it is free. All lengths go as 1/σ, so nothing else is fixed, and creep rate/σ³ can only depend on σ/s.
-
-**Table 11.** n is the exponent between this line and the one above. ± is one standard error.
+**Table 6. Simulated creep rate and exponent between neighbouring stresses.** ± denotes one standard error of 32 simulations.
 
 <!-- two speeds -->
+| σ/s | S = 100: R/σ³ | n | S = 1000: R/σ³ | n | S = 3000: R/σ³ | n |
+|---|---|---|---|---|---|---|
+| 0.3 | 0.0065 ± 0.0002 |  | 0.00062 ± 1e-05 |  | 0.00022 ± 5e-06 |  |
+| 0.4 | 0.0069 ± 0.0002 | 3.2 ± 0.2 | 0.0007 ± 2e-05 | 3.4 ± 0.1 | 0.00023 ± 7e-06 | 3.1 ± 0.1 |
+| 0.5 | 0.01 ± 0.0005 | 4.9 ± 0.2 | 0.0012 ± 7e-05 | 5.3 ± 0.3 | 0.00035 ± 1e-05 | 4.9 ± 0.2 |
+| 0.55 | 0.017 ± 0.0008 | 7.9 ± 0.7 | 0.0017 ± 7e-05 | 6.8 ± 0.8 | 0.00054 ± 3e-05 | 7.6 ± 0.7 |
+| 0.6 | 0.034 ± 0.001 | 11.3 ± 0.7 | 0.0037 ± 0.0002 | 12.1 ± 0.8 | 0.0012 ± 7e-05 | 12.1 ± 0.9 |
+| 0.65 | 0.072 ± 0.003 | 12.3 ± 0.7 | 0.012 ± 0.0005 | 17.2 ± 0.8 | 0.0037 ± 0.0002 | 17.3 ± 1.1 |
+| 0.7 | 0.19 ± 0.009 | 16.1 ± 0.9 | 0.054 ± 0.002 | 23.8 ± 0.9 | 0.019 ± 0.001 | 24.9 ± 1.2 |
+| 0.75 | 0.3 ± 0.009 | 9.7 ± 0.8 | 0.17 ± 0.02 | 20.1 ± 1.8 | 0.11 ± 0.01 | 28.7 ± 1.9 |
+| 0.8 | 0.43 ± 0.006 | 8.5 ± 0.5 | 0.38 ± 0.02 | 15.0 ± 2.0 | 0.33 ± 0.03 | 19.9 ± 2.2 |
+| 0.9 | 0.52 ± 0.005 | 4.6 ± 0.1 | 0.52 ± 0.005 | 5.6 ± 0.4 | 0.51 ± 0.004 | 6.7 ± 0.7 |
+| 1 | 0.57 ± 0.006 | 3.9 ± 0.1 | 0.57 ± 0.004 | 4.0 ± 0.1 | 0.58 ± 0.004 | 4.2 ± 0.1 |
+| 1.25 | 0.65 ± 0.005 | 3.6 ± 0.1 | 0.65 ± 0.005 | 3.6 ± 0.0 | 0.65 ± 0.004 | 3.5 ± 0.0 |
+| 2 | 0.7 ± 0.004 | 3.2 ± 0.0 | 0.7 ± 0.004 | 3.2 ± 0.0 | 0.7 ± 0.005 | 3.2 ± 0.0 |
+| **mean n, σ/s from 0.5 to 0.8** |  | **10.9** |  | **15.3** |  | **17.6** |
 <!-- end of two speeds -->
 
-- The exponent is near 3 at both ends. In between it rises far above 10.
-- The passage is narrow: most of it lies between 0.5 and 0.8 of the strength. The stresses around the other dislocations differ from place to place, and one could think that they blur the passage. They do so only a little.
-- **In this model one strength gives too high an exponent, not too low.** Another law of one strength can give 10, for example σ³ sinh(σ/s) at σ = 7 s (Theorem 10).
-- **Places of many strengths make the passage wider.** With Theorem 11 and β = 7, n is near 10 just below the highest strength and falls to 3 far below it (Table 2). This is a possible explanation. The share of weak places, (s/s_m)⁷, has not been measured.
-  The three constants would have to be fitted, so the formula describes and does not predict. It also takes each place to feel the same stress.
+- The exponent approaches 3 at both ends and exceeds 20 in the transition for S = 1000 and 3000.
+- The transition is completed for the most part between σ/s = 0.5 and 0.8. The spatial variation of the internal stress broadens it only to this extent.
+- In this model a single strength therefore gives a transition that is narrower than that of the casts in Table 2, with a higher exponent. A distribution of strengths broadens it (Theorem 11, Table 1). The distribution with β = 7, for which n approaches 10, is a possibility and has not been measured. A single thermally activated strength can also give n = 10, for example R ∝ σ³ sinh(σ/s) at σ = 7 s (Theorem 10).
 
-The two speeds are put in and not derived. The slowness is of the size seen in Table 3.
+The reduced mobility is prescribed and not derived. The simulation is two-dimensional and has no units of a particular steel.
 
-## Not known, not checked
+## Transition stress in other alloys
 
-- **What the strength is.** If heat does not help, it has to fall with θ of about 30 kJ/mol, 0.3 eV for each atom. Atoms that gather at dislocations would give this if they were bound with that energy, if the strength were proportional to their number, and while few of the places are filled. Particles that are fewer
-  and larger at higher temperatures could give it too. Neither was tested.
-- **The 10 is not derived.** Theorem 7 turns its mean into two other numbers, and neither is calculated here for a steel.
-- **Q_D = 280 kJ/mol is assumed** for the rate-controlling diffusion. If chromium or molybdenum atoms control the climb, or if dislocation cores do, it is another number.
-- **The minimum creep rate is not a steady rate.** Particles grow during a test of years. A slow test is also an old steel. Part of the passage can be this and not the stress.
-- **Seven materials from four sources** are few for P4. Three of them are products of one steel from one source, and their n and Q come from its fits.
-- **Grain boundaries.** The source of the first steel in Table 9 suggests that boundaries slide at a low stress. This would be another law and not held dislocations.
-- **The units of references 39 and 48.** The data set says % per hour. Read so, 1 % of creep at 200 MPa and 625 °C would take ten million hours. In 1/s they agree with the other tests, so 1/s is taken here. n and Q do not depend on it, but A does. The two
-  original papers were not opened.
+**Table 7. Exponent and activation energy in two stress ranges.** θ refers to the stress that separates them (Theorem 6), and no value of Q_D is needed. It is evaluated where the two published laws give the same rate, or from a measured transition stress. Energies in kJ/mol.
 
-## Is this new?
+<!-- ranges -->
+| Material | n and Q, lower range | n and Q, upper range | θ of the transition stress | θ_μ | Origin of θ | Error of P5 |
+|---|---|---|---|---|---|---|
+| 1.25Cr-0.5Mo steel | 4, 420 | 10, 670 | 42 | 5 | two power laws of the source | -109 |
+| 316H, Kloc | 1, 140 | 7, 420 | 47 | 5 | two power laws of the source | +70 |
+| P91, Kloc | 1, 133 | 12, 537 | - | 7 | Q varies within the upper range | +54 |
+| Grade 91 tube, NIMS | 5.53, 528 | 14.56, 737 | 43 | 6 | two fits of the source, equal at 125 MPa | -171 |
+| Grade 91 plate, NIMS | 5.62, 520 | 12.73, 642 | 39 | 6 | two fits of the source, equal at 108 MPa | -164 |
+| Grade 91 pipe, NIMS | 7.16, 596 | 15.22, 706 | 33 | 6 | two fits of the source, equal at 127 MPa | -190 |
+| CrMnFeCoNi, Cao | 5.5, 268 | 11.45, 380 | 31 | - | measured transition, 350 MPa at 500 °C and 200 MPa at 600 °C | +57 |
+<!-- end of ranges -->
 
-About 20 searches. "Not found" does not prove that it does not exist.
+- In the six alloys for which θ can be evaluated it is 31 to 47 kJ/mol. For the five steels among them this is 5.7 to 8.6 θ_μ. The transition to the high exponent therefore occurs at a stress that decreases with temperature considerably faster than the modulus.
+- This θ is a property of the two creep laws. It is the θ of an obstacle strength only if the transition occurs at a fixed ratio of stress to that strength. Under this condition athermal obstacles proportional to the modulus are excluded here as well. If the two ranges are independent mechanisms, no conclusion on obstacles follows.
+- A single strength with k = 3 and the activation energy of self-diffusion does not describe both ranges (P5). In Grade 91 the activation energy in the lower range is 520 to 596 kJ/mol, 164 to 190 kJ/mol above the line of Theorem 3.
 
-- **Known:** the law σ³ [1]; that high n and high Q come together, and that a friction stress that falls with temperature explains most of the excess of Q in 25Cr-35Ni steels [2]; formulas for a threshold and the modulus from which a line follows in one step [3];
-  that dividing by the tensile strength removes most of the excess [4]; the slope between two fields [5]; that solute atoms, molybdenum above all, may explain Q in Type 316 [6].
-- **Not found:** Theorem 3 for any F, Theorem 4, Theorem 5 as a test of A, the comparison of θ over so many materials, and the simulation.
+**Table 8. Four descriptions of all tests of one heat.** Difference in AICc from the best description. A difference above 10 is taken as clear. Heats with at least 13 tests between 500 and 850 °C are included. The third description has one more constant than the first two. For heat HEDL2990 the lowest and the highest temperature are also omitted in turn.
 
-## Sources
+<!-- curves -->
+| Heat | T, °C | Tests | n and Q constant | strength ∝ modulus | strength with its own θ | thermally activated, A constant |
+|---|---|---|---|---|---|---|
+| 316H, heat 55320, ref. 16 | 566 to 760 | 13 | 2 | 0 | 4 (θ = 22) | 6 |
+| 316H, heat HEDL2990, ref. 16 | 538 to 760 | 39 | 25 | 91 | 0 (θ = 31) | 29 |
+| 316H, heat HEDL2990, ref. 16 | 593 to 760 | 30 | 26 | 54 | 2 (θ = 29) | 0 |
+| 316H, heat HEDL2990, ref. 16 | 538 to 649 | 32 | 2 | 75 | 0 (θ = 30) | 10 |
+| 316H, heat USS 373, ref. 16 | 593 to 816 | 16 | 0 | 7 | 4 (θ = 29) | 4 |
+| A709, heat 58776, ref. 2 | 600 to 800 | 22 | 0 | 21 | 4 (θ = 41) | 2 |
+| 316H, heat C, ref. 39 | 550 to 650 | 32 | 0 | 44 | 3 (θ = 34) | 4 |
+<!-- end of curves -->
 
-1. J. Weertman, J. Appl. Phys. 28 (1957) 362, and M. Zaiser, S. Sandfeld 2014, https://arxiv.org/abs/1404.0230
-2. Y. Kondo, T. Matsuo, R. Tanaka 1985, Tetsu-to-Hagané 71, 1002, https://doi.org/10.2355/tetsutohagane1955.71.8_1002
-3. D. C. Dunand, A. M. Jansen 1997, Acta Mater. 45, 4569, https://dunand.northwestern.edu/pdf/Dunand1997b.pdf
-4. M. Whittaker, M. Evans, B. Wilshire 2012, Mater. Sci. Eng. A 552, 145, https://doi.org/10.1016/j.msea.2012.05.023
-5. H. J. Frost, M. F. Ashby, Deformation-Mechanism Maps, 1982, https://defmech.engineering.dartmouth.edu. Table 8.1 also gives the modulus, self-diffusion and the law of γ-iron.
+A strength proportional to the modulus is excluded for three of the five heats. For the other two the tests do not discriminate. Constant n and Q describe four of the five heats as well as any other form. The preference for a strength with its own θ over thermal activation in heat HEDL2990 disappears when the tests at 538 °C are omitted.
+
+## Outcome of the preregistered criteria
+
+**Table 9. Criteria of [`plan.md`](plan.md).** P2, P3a and P8 require extrapolation and were withdrawn after the review. P2 and P8 had failed before they were withdrawn.
+
+<!-- verdict -->
+| Rule | Criterion | Result | Verdict |
+|---|---|---|---|
+| **P1** | Sign of dn/d ln σ within groups of tests at one temperature | Positive in 12 of 23 groups (p = 0.50). Weighted mean of (dn/d ln σ)/(n − 2): 0.49 ± 0.18, χ² per degree of freedom 2.6 | undecided |
+| **P2** | Rate at 69 to 117 MPa from tests at 207 and 241 MPa | All three laws failed the criterion | withdrawn: extrapolation in stress |
+| **P3a** | Q at n = 3 equal to that of self-diffusion | - | withdrawn: extrapolation in n |
+| **P3b** | θ from creep and θ of the tensile strength agree within a factor of 2 | Ratios 4.2, 2.1, 4.4, 2.5 | fails |
+| **P4** | The stress range with the higher n has the higher Q | 7 of 7 materials (p = 0.008); 4 of 4 sources (p = 0.06) | passes as written, not significant with one vote for each source |
+| **P5** | Theorem 3 predicts Q of the lower range. Median error below 60 kJ/mol | 109 kJ/mol; 164 for the 5 materials with n ≥ 3 in both ranges | fails |
+| **P6** | θ exceeds 3 θ_μ in Type 316H | 6.3 to 9.5 θ_μ. This result had been seen before the rule was written | satisfied, not an independent test |
+| **P7** | Thermally activated obstacle: A independent of temperature within 3 standard errors | The two values differ by 1.3 (HEDL2990) and 1.3 (heat C) standard errors | not excluded |
+| **P8** | Rate at the tensile strength equal to that of γ-iron | The rule failed | withdrawn: extrapolation in stress and temperature |
+<!-- end of verdict -->
+
+## Limitations
+
+- **Identity of the strength.** A binding energy of 0.3 eV (30 kJ/mol) between solute atoms and dislocations gives the measured θ if the strength is proportional to the number of bound atoms and few sites are occupied. A decrease in the number of precipitates with temperature is another possibility. Neither was tested.
+- **Value of n.** Theorem 7 expresses the mean exponent by the magnitude and the width of the transition. Neither is predicted.
+- **Diffusion data.** Q_D = 280 kJ/mol is taken from a compilation [5]. The temperature range of the original diffusion measurements was not verified. If climb is controlled by dislocation-core diffusion or by solute diffusion, Q_D differs.
+- **Microstructure.** The minimum creep rate is not a steady state of a constant microstructure. Precipitation and coarsening during tests of up to 117,000 h can contribute to the low exponent at low stress, and to θ.
+- **Other mechanisms at low stress.** The low-stress tests of the 316H steel of Kloc in Table 7 are partly primary creep, and both values n = 1 come from this author. Grain-boundary sliding is suggested by the source of the 1.25Cr-0.5Mo data.
+- **Small number of independent sources.** Table 4 contains two heats. Table 7 contains seven materials from four sources, and three of them are products of Grade 91 from one source.
+- **Units.** The data set lists the rates of references 35, 39 and 48 in % per hour. They agree with other tests at the same stress and temperature only if they are read in 1/s, which is assumed. n, Q and θ are unaffected, and A is affected. The original papers were not consulted.
+- **Errors.** Standard errors are derived from the scatter of the tests. Errors of the test temperature are not included.
+
+## Relation to published work
+
+The search comprised about 20 queries. Absence from the results does not establish novelty.
+
+- **Known.** The cubic law [1]; the association of high n with high Q, and the explanation of most of the excess Q in 25Cr-35Ni steels by a friction stress that decreases with temperature [2]; relations with a threshold stress and the modulus from which a line between Q and n follows in one step [3]; the reduction of Q by normalisation with the tensile
+  strength [4]; the slope of the boundary between two mechanisms, Theorem 6 [5]; the attribution of the excess Q in Type 316H to solutes, mainly molybdenum [6].
+- **Not found.** Theorem 3 for an arbitrary function F, Theorem 4, Theorem 5 as a test of the prefactor, the comparison of θ between Tables 4 and 7, and the simulation.
+
+## References
+
+1. J. Weertman, J. Appl. Phys. 28 (1957) 362; M. Zaiser, S. Sandfeld, 2014, https://arxiv.org/abs/1404.0230
+2. Y. Kondo, T. Matsuo, R. Tanaka, Tetsu-to-Hagané 71 (1985) 1002, https://doi.org/10.2355/tetsutohagane1955.71.8_1002
+3. D. C. Dunand, A. M. Jansen, Acta Mater. 45 (1997) 4569, https://dunand.northwestern.edu/pdf/Dunand1997b.pdf
+4. M. Whittaker, M. Evans, B. Wilshire, Mater. Sci. Eng. A 552 (2012) 145, https://doi.org/10.1016/j.msea.2012.05.023
+5. H. J. Frost, M. F. Ashby, Deformation-Mechanism Maps, 1982, Table 8.1 (modulus and self-diffusion), https://defmech.engineering.dartmouth.edu
 6. R. Sandström, Basic Modeling and Theory of Creep of Metallic Materials, 2024, https://doi.org/10.1007/978-3-031-49507-6
 
-**Data.** Type 316, 316L and A709: the data set https://doi.org/10.24435/materialscloud:99-xr (CC BY 4.0), cut to the uniaxial tests of austenitic steels with a creep rate. Tests that it has twice are taken once. Reference 16 is https://doi.org/10.2172/711239.
-Type 304: see `series/papers/part-9-probabilistic-creep/numerics/src/part9/steel.py`. Tensile strengths: ORNL-5285, equations 17 and 19. Table 9: `data/literature.csv`.
+**Data.** Types 316H and 316L and alloy A709: data set https://doi.org/10.24435/materialscloud:99-xr (CC BY 4.0), restricted to uniaxial tests of austenitic steels with a reported minimum creep rate; its reference 16 is https://doi.org/10.2172/711239. Tests listed twice are counted once. Type 304: `series/papers/part-9-probabilistic-creep/numerics/src/part9/steel.py`.
+Tensile strength: ORNL-5285, equation 19. Table 7: `data/literature.csv` and, for Grade 91, `data/nims.csv`.
 
-**Left out of Table 9,** with the reason: hardmetals (Q after dividing by the modulus), copper (no n at the high stress), aluminium with Al₂O₃ particles (n not given for each stress), Type 304 and 316 fits of ORNL (the formula has one Q), zirconium alloys, Pb, Mg, Zn and Ni
-(split by temperature or by phase), P91 of 1997 (no n; Q falls from 850 at 100 MPa to 350 at 400 MPa).
+**Published values not used in Table 7.** Types 304 and 316 fitted by ORNL (one Q by construction); 316H and 2.25Cr-1.6W steel with ranges of n and Q that the source does not pair; Type 316 at 600 to 800 °C, zirconium alloys, Pb, Mg, Zn and Ni (ranges separated by temperature or phase); P91 of 1997 (no n; Q decreases from 850 to 350 kJ/mol between 100 and 400 MPa, contrary to P4);
+five further high-entropy alloys (values from a review, two of them with one Q for both ranges); hardmetals (Q after normalisation by the modulus); copper (no n at high stress); aluminium with Al₂O₃ particles (n not given for each stress).
 
-## What was wrong on the way
+## Corrections
 
-1. The first idea was that a barrier explains the high exponent. It misses its own rule (P2), and fails for the best heat (P7).
-2. "n − 3 and Q − Q_D lie on one line from low to high stress" was expected to hold in all materials. It does not (P5).
-3. For one cast the exponent worked out from the rate of γ-iron at the tensile strength was 9.3, close to the measured one. Over 25 groups this was chance (P8).
-4. The data set has 32 tests twice. They were counted twice in the first count of P1, which was 12 of 24. No verdict changed.
-5. The data set has a test at 223.6 °C among tests at 538 °C and above, of the same group. It looks like a wrong entry. It is in `data/database.csv` but no result uses it, now or before.
+**Before the review.**
+
+1. A thermally activated obstacle was first proposed as the explanation of the high exponent. It failed criterion P2.
+2. The exponent calculated from the creep law of γ-iron and the tensile strength agreed with one cast by coincidence (P8).
+3. The data set contains 32 tests twice, which were at first counted twice.
+
+**After two independent reviews.** One reviewer examined the theorems and one the evaluation of the data. No theorem was refuted, and all numbers were reproduced. The following was corrected.
+
+4. The exclusion of obstacles proportional to the modulus had been stated without the condition that thermal activation does not contribute.
+5. Theorem 8 had been applied to regions with a constant reduction of the rate, for which its integral diverges. Theorem 11 replaces it.
+6. A pair of temperatures of heat HEDL2990 with a gap of 131 to 152 MPa between the stress ranges had been used. The exclusion of thermal activation rested on it and is withdrawn.
+7. The comparison with γ-iron, the activation energy of the Type 304 casts, the value of Q at n = 3 and the prediction of slow tests from fast tests were extrapolations. They are withdrawn, and with them a statement on the role of molybdenum.
+8. The criterion P3 had been reported as passed in part. P4 had counted three products from one source as independent. P6 had not been identified as known beforehand.
+9. θ of the Grade 91 products and of CrMnFeCoNi had been evaluated away from the transition stress. The values 14 to 23 kJ/mol are replaced by 31 to 43 kJ/mol.
+10. The modulus was normalised by the melting point of the steel and not by 1810 K as in the source. θ_μ had been about 10 % too high.
+11. The rates of reference 35 are now read in 1/s. No table is affected except through A.
+12. Several statements lacked conditions: s > 0 in Theorem 10, k in the example of Theorem 7, and the restriction of the simulation result to its own model.

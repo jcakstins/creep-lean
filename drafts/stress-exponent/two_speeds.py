@@ -88,8 +88,8 @@ def main() -> None:
     long, dlong = mean[size * len(SLOWER) :], error[size * len(SLOWER) :]
     mean, error = (v[: size * len(SLOWER)].reshape(len(SLOWER), size) for v in (mean, error))
 
-    head = " | ".join(f"{s} times slower: rate/σ³ | n" for s in SLOWER)
-    lines = [f"| Stress over strength | {head} |", "|---|" + "---|---|" * len(SLOWER)]
+    head = " | ".join(f"S = {s}: R/σ³ | n" for s in SLOWER)
+    lines = [f"| σ/s | {head} |", "|---|" + "---|---|" * len(SLOWER)]
     x = np.log(RATIOS)
     n = 3 + np.diff(np.log(mean), axis=1) / np.diff(x)
     dn = np.hypot((error / mean)[:, 1:], (error / mean)[:, :-1]) / np.diff(x)
@@ -103,7 +103,7 @@ def main() -> None:
     gain = np.log(mean[:, last] / mean[:, first])
     over = 3 + gain / (x[last] - x[first])
     lines.append(
-        "| **mean n from 0.5 to 0.8** | " + " | ".join(f" | **{v:.1f}**" for v in over) + " |"
+        "| **mean n, σ/s from 0.5 to 0.8** | " + " | ".join(f" | **{v:.1f}**" for v in over) + " |"
     )
     print("\n".join(lines))
     for ratio, a, da in zip((0.5, 0.6, 0.7), long, dlong, strict=True):

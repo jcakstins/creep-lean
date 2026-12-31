@@ -16,7 +16,6 @@ import sys
 from pathlib import Path
 
 import compare
-import numpy as np
 
 HERE = Path(__file__).parent
 
@@ -26,17 +25,22 @@ def digits(v: float) -> float:
 
 
 def data() -> dict:
-    kelvin = 593 + compare.KELVIN
-    natural = {s: compare.natural(s, kelvin) for s in np.geomspace(65, 260, 21).tolist()}
-    iron = [[digits(s), digits(compare.iron(s, kelvin) / r)] for s, r in natural.items()]
-    casts = {
-        cast: [[s, digits(math.exp(r) / 3.6e5 / compare.natural(s, kelvin))] for s, r in points]
-        for cast, points in compare.low_points().items()
-    }
+    casts = {}
+    for cast, points in compare.low_points().items():
+        first = points[0][1] - 3 * math.log(points[0][0])
+        casts[cast] = [[round(s), digits(math.exp(r - 3 * math.log(s) - first))] for s, r in points]
     speeds: dict[str, list] = {}
     with (HERE / "data/two_speeds.csv").open(encoding="utf-8") as file:
         for row in csv.DictReader(file):
             speeds.setdefault(row["slower"], []).append([float(row["ratio"]), float(row["rate"])])
+    pairs = [
+        [
+            f"{r['key'][3]}, {r['a'] - compare.KELVIN:.0f}/{r['b'] - compare.KELVIN:.0f} °C",
+            round(r["theta"]),
+            digits(r["modulus"]),
+        ]
+        for r in compare.pairs()[0]
+    ]
     ranges = [
         [
             r["material"],
@@ -44,19 +48,22 @@ def data() -> dict:
             None if math.isnan(r["modulus"]) else digits(r["modulus"]),
         ]
         for r in compare.ranges()
+        if not math.isnan(r["theta"])
     ]
-    return {"iron": iron, "casts": casts, "speeds": speeds, "ranges": ranges}
+    return {"casts": casts, "speeds": speeds, "pairs": pairs, "ranges": ranges}
 
 
 def verdicts() -> str:
-    """Table 1 of README.md in HTML."""
+    """Table 9 of README.md in HTML, without the label of each criterion."""
     page = (HERE / "README.md").read_text(encoding="utf-8")
     lines = re.search(r"<!-- verdict -->\n(.*?)\n<!--", page, re.DOTALL)[1].splitlines()
     rows = [
-        [html.escape(c.strip().replace("**", "")) for c in x.strip("|").split("|")] for x in lines
+        [
+            html.escape(c.strip().replace("**", "")).replace("θ_μ", "θ<sub>μ</sub>")
+            for c in x.strip("|").split("|")
+        ]
+        for x in lines
     ]
-    for row in rows:
-        row[2] = row[2].replace(" The strength&#x27;s θ: Table 10", "")
     head = "".join(f"<th>{c}</th>" for c in rows[0][1:])
     body = "\n".join("<tr>" + "".join(f"<td>{c}</td>" for c in r[1:]) + "</tr>" for r in rows[2:])
     return f"<table class=stack><thead><tr>{head}</tr></thead><tbody>\n{body}\n</tbody></table>"

@@ -1,16 +1,16 @@
-material,matrix,low_C,high_C,n_low,Q_low,n_high,Q_high,counts,source,note
-1.25Cr-0.5Mo steel,ferrite,510,620,4,420,10,670,yes,https://www.osti.gov/biblio/7218889,"Abstract. Both regimes fitted with A σⁿ exp(Q/RT), so Q is at a constant stress."
-"316H, Kloc",austenite,650,750,1,140,7,420,yes,https://przyrbwn.icm.edu.pl/APP/PDF/128/a128z4p17.pdf and https://doi.org/10.1007/978-3-031-49507-6,"n and Q from the text of the book, Q against stress in Fig. 1 of the article. The low-stress tests are partly primary creep."
-"P91, Kloc",ferrite,650,650,1,133,12,537,yes,https://przyrbwn.icm.edu.pl/APP/PDF/128/a128z4p17.pdf and https://doi.org/10.1007/978-3-031-49507-6,n from the text of the book. Q read from Fig. 1 of the article: means over 5 to 50 MPa and over 100 to 275 MPa. In the second range Q first rises to 644 and then falls to 375.
-"Grade 91 tube, NIMS",ferrite,600,600,5.53,528,14.56,737,yes,https://mdr.nims.go.jp/filesets/cfcc2ec3-714f-4812-b293-52aa37b176a3/download,Calculated from the fit in Table 9 at 70 and 200 MPa.
-"Grade 91 plate, NIMS",ferrite,600,600,5.62,520,12.73,642,yes,https://mdr.nims.go.jp/filesets/cfcc2ec3-714f-4812-b293-52aa37b176a3/download,Calculated from the fit in Table 9 at 70 and 200 MPa.
-"Grade 91 pipe, NIMS",ferrite,600,600,7.16,596,15.22,706,yes,https://mdr.nims.go.jp/filesets/cfcc2ec3-714f-4812-b293-52aa37b176a3/download,Calculated from the fit in Table 9 at 70 and 200 MPa.
-"CrMnFeCoNi, Cao",alloy,500,600,5.5,268,11.45,380,yes,https://doi.org/10.3390/e20120960,"n from 5 to 6 and from 8.9 to 14, middles used."
-"316H, NIMS data",austenite,,,4,270,13,730,seen before the rule,https://doi.org/10.1016/j.msea.2012.05.023,Ranges of n and Q. The source does not say that the ends belong together.
-"316, 600 to 800 °C",austenite,600,800,6,377,9,505,constant stress not said,https://doi.org/10.1590/1980-5373-MR-2016-0998,The two ranges are above and below 700 °C.
-2.25Cr-1.6W steel,ferrite,500,650,6,300,13,535,n and Q not paired,https://cronfa.swansea.ac.uk/Record/cronfa10630,Ranges of n and Q. The source does not say that the ends belong together.
-"CrMnFeCoNi, Kang",alloy,535,650,2.9,242.5,5.85,312,second hand,https://arxiv.org/abs/2512.11088,"Table 2 of the review, middles used."
-CrMnFeCoNi with oxides,alloy,800,800,1.8,210,13.2,580,second hand,https://arxiv.org/abs/2512.11088,Text of the review.
-Al7.5(CrMnFeCoNi)92.5,alloy,600,700,1.9,258,4.55,348.5,second hand,https://arxiv.org/abs/2512.11088,"Table 3 of the review, middles used."
-HfNbTaTiZr,alloy,980,1100,2,273,4.2,273,one Q for both,https://arxiv.org/abs/2512.11088,Table 5 of the review.
-TaMoTiCrAl,alloy,1030,1030,4.3,390,18.7,390,one Q for both,https://arxiv.org/abs/2512.11088,Table 6 of the review.
+material,matrix,low_C,high_C,n_low,Q_low,n_high,Q_high,counts,source,note,boundary,s_low_C,s_high_C
+1.25Cr-0.5Mo steel,ferrite,510,620,4,420,10,670,yes,https://www.osti.gov/biblio/7218889,"Abstract. Both regimes fitted with A σⁿ exp(Q/RT), so Q is at a constant stress.",laws,,
+"316H, Kloc",austenite,650,750,1,140,7,420,yes,https://przyrbwn.icm.edu.pl/APP/PDF/128/a128z4p17.pdf and https://doi.org/10.1007/978-3-031-49507-6,"n and Q from the text of the book, Q against stress in Fig. 1 of the article. The low-stress tests are partly primary creep.",laws,,
+"P91, Kloc",ferrite,650,650,1,133,12,537,yes,https://przyrbwn.icm.edu.pl/APP/PDF/128/a128z4p17.pdf and https://doi.org/10.1007/978-3-031-49507-6,n from the text of the book. Q read from Fig. 1 of the article: means over 5 to 50 MPa and over 100 to 275 MPa. In the second range Q first rises to 644 and then falls to 375.,Q varies,,
+"Grade 91 tube, NIMS",ferrite,600,600,5.53,528,14.56,737,yes,https://mdr.nims.go.jp/filesets/cfcc2ec3-714f-4812-b293-52aa37b176a3/download,Calculated from the fit in Table 9 at 70 and 200 MPa.,fits,,
+"Grade 91 plate, NIMS",ferrite,600,600,5.62,520,12.73,642,yes,https://mdr.nims.go.jp/filesets/cfcc2ec3-714f-4812-b293-52aa37b176a3/download,Calculated from the fit in Table 9 at 70 and 200 MPa.,fits,,
+"Grade 91 pipe, NIMS",ferrite,600,600,7.16,596,15.22,706,yes,https://mdr.nims.go.jp/filesets/cfcc2ec3-714f-4812-b293-52aa37b176a3/download,Calculated from the fit in Table 9 at 70 and 200 MPa.,fits,,
+"CrMnFeCoNi, Cao",alloy,500,600,5.5,268,11.45,380,yes,https://doi.org/10.3390/e20120960,"n from 5 to 6 and from 8.9 to 14, middles used.",measured,350,200
+"316H, NIMS data",austenite,,,4,270,13,730,n and Q not paired,https://doi.org/10.1016/j.msea.2012.05.023,Ranges of n and Q. The source does not say that the ends belong together.,,,
+"316, 600 to 800 °C",austenite,600,800,6,377,9,505,split by temperature,https://doi.org/10.1590/1980-5373-MR-2016-0998,The two ranges are above and below 700 °C.,,,
+2.25Cr-1.6W steel,ferrite,500,650,6,300,13,535,n and Q not paired,https://cronfa.swansea.ac.uk/Record/cronfa10630,Ranges of n and Q. The source does not say that the ends belong together.,,,
+"CrMnFeCoNi, Kang",alloy,535,650,2.9,242.5,5.85,312,second hand,https://arxiv.org/abs/2512.11088,"Table 2 of the review, middles used.",,,
+CrMnFeCoNi with oxides,alloy,800,800,1.8,210,13.2,580,second hand,https://arxiv.org/abs/2512.11088,Text of the review.,,,
+Al7.5(CrMnFeCoNi)92.5,alloy,600,700,1.9,258,4.55,348.5,second hand,https://arxiv.org/abs/2512.11088,"Table 3 of the review, middles used.",,,
+HfNbTaTiZr,alloy,980,1100,2,273,4.2,273,one Q for both,https://arxiv.org/abs/2512.11088,Table 5 of the review.,,,
+TaMoTiCrAl,alloy,1030,1030,4.3,390,18.7,390,one Q for both,https://arxiv.org/abs/2512.11088,Table 6 of the review.,,,

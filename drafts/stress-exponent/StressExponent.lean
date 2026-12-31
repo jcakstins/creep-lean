@@ -15,10 +15,11 @@ noncomputable section
 
 namespace StressExponent
 
-/-! ## The form of the rate -/
+/-! ## General form of the creep rate -/
 
-/-- **Theorem 1.** `a` multiplies the stress and all strengths and divides the lengths. `b`
-multiplies all stresses, the modulus too, at fixed lengths. Then only ratios are left. -/
+/-- **Theorem 1.** General form of the creep rate. `a`: the applied stress and all strengths are multiplied by `c`
+and all lengths by `1/c`, at constant modulus. `b`: the applied stress, the modulus and all strengths are
+multiplied by `c`, at constant lengths. -/
 theorem form {K L : Type*} {R : ℝ → ℝ → (L → ℝ) → (K → ℝ) → ℝ} {m : ℝ}
     (a : ∀ c > 0, ∀ σ > 0, ∀ μ > 0, ∀ l τ, R (c * σ) μ (fun i => l i / c) (fun j => c * τ j)
       = c ^ (m + 2) * R σ μ l τ)
@@ -40,7 +41,19 @@ theorem form {K L : Type*} {R : ℝ → ℝ → (L → ℝ) → (K → ℝ) → 
     field_simp
   rw [h1, h2, ← mul_assoc, e4]
 
-/-! ## Stress and temperature together -/
+/-- Theorem 1 without a material strength or length: the exponent is `m + 2`. -/
+theorem noScale {R : ℝ → ℝ → (Empty → ℝ) → (Empty → ℝ) → ℝ} {m : ℝ}
+    (a : ∀ c > 0, ∀ σ > 0, ∀ μ > 0, ∀ l τ, R (c * σ) μ (fun i => l i / c) (fun j => c * τ j)
+      = c ^ (m + 2) * R σ μ l τ)
+    (b : ∀ c > 0, ∀ σ > 0, ∀ μ > 0, ∀ l τ, R (c * σ) (c * μ) l (fun j => c * τ j)
+      = c ^ m * R σ μ l τ) :
+    ∃ A, ∀ σ > 0, ∀ μ > 0, ∀ l τ, R σ μ l τ = A * σ ^ (m + 2) / μ ^ 2 := by
+  refine ⟨R 1 1 Empty.elim Empty.elim, fun σ hσ μ hμ l τ => ?_⟩
+  rw [form a b hσ hμ l τ, Subsingleton.elim (fun i => σ * l i / μ) Empty.elim,
+    Subsingleton.elim (fun j => τ j / σ) Empty.elim]
+  ring
+
+/-! ## Stress exponent and activation energy -/
 
 variable {K : Type*} [Fintype K]
 
@@ -49,11 +62,11 @@ that of `D`, `s` those of the strengths, and `G` is `ln F` as a function of the 
 def lnRate (k : ℝ) (d : ℝ → ℝ) (s : K → ℝ → ℝ) (G : (K → ℝ) → ℝ) (x T : ℝ) : ℝ :=
   d T + k * x + G (fun j => x - s j T)
 
-/-- `β j` says how strongly the rate depends on `σ/s_j`. -/
+/-- `β j` is the sensitivity of the rate to `σ/s_j`, the partial derivative of `ln F`. -/
 def Shares (G : (K → ℝ) → ℝ) (β : K → ℝ) (y : K → ℝ) : Prop :=
   HasFDerivAt G (∑ j, β j • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : K => ℝ) j) y
 
-/-- **Theorem 2.** The exponent is `k` and the shares. -/
+/-- **Theorem 2.** Stress exponent: `k` plus the sum of the sensitivities. -/
 theorem exponent {k : ℝ} {d : ℝ → ℝ} {s : K → ℝ → ℝ} {G : (K → ℝ) → ℝ} {β : K → ℝ} {x T : ℝ}
     (h : Shares G β fun j => x - s j T) :
     HasDerivAt (fun x => lnRate k d s G x T) (k + ∑ j, β j) x := by
@@ -66,8 +79,8 @@ theorem exponent {k : ℝ} {d : ℝ → ℝ} {s : K → ℝ → ℝ} {G : (K →
   rw [e, mul_one] at h3
   exact h3
 
-/-- **Theorem 2.** The activation energy is that of `D` and the shares, each times the `θ` of its
-strength, `θ = - Rg T² d(ln s)/dT`. -/
+/-- **Theorem 2.** Apparent activation energy: that of `D` plus the sum of the sensitivities, each multiplied by the
+`θ` of its strength, `θ = - Rg T² d(ln s)/dT`. -/
 theorem energy {k : ℝ} {d : ℝ → ℝ} {s : K → ℝ → ℝ} {G : (K → ℝ) → ℝ} {β θ : K → ℝ}
     {x T Rg QD : ℝ} (h : Shares G β fun j => x - s j T)
     (hd : HasDerivAt d (QD / (Rg * T ^ 2)) T)
@@ -91,7 +104,7 @@ structure Apparent (f : ℝ → ℝ → ℝ) (Rg x T n Q : ℝ) : Prop where
   heat : HasDerivAt (fun T => f x T) (Q / (Rg * T ^ 2)) T
 
 /-- **Theorem 3.** One strength: the excess of the activation energy is `θ` times the excess of the
-exponent, whatever `F` is. -/
+exponent, for every `F`. -/
 theorem line {k : ℝ} {d s F : ℝ → ℝ} {x T Rg QD θ n Q : ℝ} (hR : Rg ≠ 0) (hT : T ≠ 0)
     (hF : DifferentiableAt ℝ F (x - s T)) (hd : HasDerivAt d (QD / (Rg * T ^ 2)) T)
     (hs : HasDerivAt s (-θ / (Rg * T ^ 2)) T)
@@ -115,8 +128,8 @@ theorem line {k : ℝ} {d s F : ℝ → ℝ} {x T Rg QD θ n Q : ℝ} (hR : Rg �
   rw [e1]
   linarith
 
-/-- **Theorem 4.** Several strengths, none of which makes creep faster when it rises. Then the
-measured ratio lies between the smallest and the largest `θ` of those that matter. -/
+/-- **Theorem 4.** Several strengths, none of which increases the rate when it increases. The ratio
+`(Q - QD)/(n - k)` lies between the smallest and the largest `θ` of the strengths with a positive sensitivity. -/
 theorem between {k : ℝ} {d : ℝ → ℝ} {s : K → ℝ → ℝ} {G : (K → ℝ) → ℝ} {β θ : K → ℝ}
     {x T Rg QD n Q : ℝ} (hR : Rg ≠ 0) (hT : T ≠ 0) (h : Shares G β fun j => x - s j T)
     (hd : HasDerivAt d (QD / (Rg * T ^ 2)) T)
@@ -156,9 +169,9 @@ theorem between {k : ℝ} {d : ℝ → ℝ} {s : K → ℝ → ℝ} {G : (K → 
       · exact (mul_pos h (by linarith [hc j h])).le
     · exact mul_pos hi (by linarith [hc i hi])
 
-/-- **Theorem 5.** A barrier `ŝ(T) v g(σ/ŝ(T))` that heat helps to pass, in front of a law whose rate
-is `exp (d T) σ^k` times a constant `exp a`. Its height, divided by `Rg T`, follows from the exponent and the
-activation energy, whatever `g` is. -/
+/-- **Theorem 5.** Thermally activated bypass with the activation free energy `ŝ(T) v g(σ/ŝ(T))` and the prefactor
+`exp a · exp (d T) σ^k`. The activation free energy divided by `Rg T` is determined by the exponent and the
+apparent activation energy, for every `g`. -/
 theorem barrier {k a v : ℝ} {d S g : ℝ → ℝ} {x T Rg Q₀ θ n Q : ℝ} (hR : 0 < Rg) (hT : 0 < T)
     (hS : 0 < S T) (hθ : 0 < Rg * T + θ) (hg : DifferentiableAt ℝ g (x - log (S T)))
     (hd : HasDerivAt d (Q₀ / (Rg * T ^ 2)) T) (hs : HasDerivAt S (-θ * S T / (Rg * T ^ 2)) T)
@@ -190,13 +203,13 @@ theorem barrier {k a v : ℝ} {d S g : ℝ → ℝ} {x T Rg Q₀ θ n Q : ℝ} (
   linarith
 
 /-- `f` is the logarithm of a rate as a function of the logarithm of the stress and of the temperature. It
-has the exponent `n` and the activation energy `Q` at the point `p`, now with a total derivative. -/
+is differentiable at the point `p`, with the exponent `n` and the activation energy `Q`. -/
 def Has (f : ℝ × ℝ → ℝ) (Rg n Q : ℝ) (p : ℝ × ℝ) : Prop :=
   HasFDerivAt f (n • ContinuousLinearMap.fst ℝ ℝ ℝ
     + (Q / (Rg * p.2 ^ 2)) • ContinuousLinearMap.snd ℝ ℝ ℝ) p
 
-/-- **Theorem 6.** Two laws of creep that are equally fast at the stress `exp (X T)`, at every temperature near `T`. This stress
-falls as a strength with `θ = (Q₂ - Q₁)/(n₂ - n₁)`, whatever the two laws are. -/
+/-- **Theorem 6.** Two creep laws with equal rates at the stress `exp (X T)`, for every temperature near `T`. This
+stress has `θ = (Q₂ - Q₁)/(n₂ - n₁)`. -/
 theorem crossing {f g : ℝ × ℝ → ℝ} {X : ℝ → ℝ} {T Rg n₁ n₂ Q₁ Q₂ : ℝ}
     (hf : Has f Rg n₁ Q₁ (X T, T)) (hg : Has g Rg n₂ Q₂ (X T, T)) (hn : n₁ ≠ n₂)
     (hX : DifferentiableAt ℝ X T) (h : ∀ᶠ t in 𝓝 T, f (X t, t) = g (X t, t)) :
@@ -213,11 +226,11 @@ theorem crossing {f g : ℝ × ℝ → ℝ} {X : ℝ → ℝ} {T Rg n₁ n₂ Q�
     rw [eq_comm, neg_div, div_right_comm, ← neg_div, div_eq_iff hn', e']
   rwa [← this]
 
-/-! ## Stress alone -/
+/-! ## Dependence on stress at constant temperature -/
 
-/-- **Theorem 7.** `f` is the logarithm of the rate as a function of the logarithm of the stress. If the
-rate over `σ^k` is `p₁` at one stress and `p₂` at a higher one, then somewhere between them the exponent
-is `k` and the logarithm of the gain over that of the ratio of the stresses. -/
+/-- **Theorem 7.** Mean exponent of a transition. `f` is the logarithm of the rate as a function of the logarithm of
+the stress. If the rate divided by `σ^k` is `p₁` at `σ₁` and `p₂` at `σ₂`, the exponent attains
+`k + ln(p₂/p₁)/ln(σ₂/σ₁)` between them. -/
 theorem passage {f : ℝ → ℝ} {k σ₁ σ₂ p₁ p₂ : ℝ} (h₁ : 0 < σ₁) (h : σ₁ < σ₂) (hp₁ : 0 < p₁)
     (hp₂ : 0 < p₂) (hf : ∀ x ∈ Icc (log σ₁) (log σ₂), DifferentiableAt ℝ f x)
     (e₁ : f (log σ₁) = log (p₁ * σ₁ ^ k)) (e₂ : f (log σ₂) = log (p₂ * σ₂ ^ k)) :
@@ -235,9 +248,9 @@ theorem passage {f : ℝ → ℝ} {k σ₁ σ₂ p₁ p₂ : ℝ} (h₁ : 0 < σ
   field_simp
   ring
 
-/-- **Theorem 8.** Places of many strengths, each with the rate `σ^k φ(s/σ)`, whatever `φ` is. If the number
-of places with strengths near `s` goes as `s^(β-1)` for all `s > 0`, then the sum of the rates goes as `σ^(k + β)`.
-If the integrals are infinite, Lean gives them the value 0 and nothing is said. -/
+/-- **Theorem 8.** Unbounded distribution of strengths. A region of strength `s` creeps at the rate `σ^k φ(s/σ)`, and
+the density of regions is proportional to `s^(β-1)` for all `s > 0`. The sum of the rates is proportional to
+`σ^(k + β)`. If the integral on the right diverges, both sides are 0 in Lean and the statement is void. -/
 theorem spread {k β : ℝ} (φ : ℝ → ℝ) {σ : ℝ} (hσ : 0 < σ) :
     ∫ s in Ioi (0 : ℝ), s ^ (β - 1) * (σ ^ k * φ (s / σ))
       = σ ^ (k + β) * ∫ u in Ioi (0 : ℝ), u ^ (β - 1) * φ u := by
@@ -252,10 +265,9 @@ theorem spread {k β : ℝ} (φ : ℝ → ℝ) {σ : ℝ} (hσ : 0 < σ) :
   rw [mul_rpow hσ.le hu.le, mul_div_cancel_left₀ _ hσ.ne', rpow_add hσ, rpow_sub_one hσ.ne']
   field_simp
 
-/-- **Theorem 11.** The passage that a spread of strengths makes. `σ = exp x`, and the strongest place has
-the strength `exp m`. The share `(σ/exp m)^β` of the places is free, the others creep `S` times more slowly.
-For `x ≤ m` this is a share. Then the exponent is `k + β w`, where `w` is the part of the creep that the spread adds. It lies between
-`k` and `k + β`, and it is at least `k + β/2` from the stress `exp m (S-1)^(-1/β)` on. -/
+/-- **Theorem 11.** Bounded distribution of strengths. `σ = exp x`, and `exp m` is the highest strength. The fraction
+`p = (σ/exp m)^β` of the volume, for `x ≤ m`, creeps at the rate `σ^k` and the remainder slower by the factor
+`S`. The exponent is `k + β w` with `0 < w < 1`, and at least `k + β/2` above `exp m (S-1)^(-1/β)`. -/
 theorem spreadPassage {k β S m x : ℝ} (hβ : 0 < β) (hS : 1 < S) :
     let p := fun x => exp (β * (x - m))
     let w := fun x => p x * (1 - 1 / S) / (p x * (1 - 1 / S) + 1 / S)
@@ -303,9 +315,9 @@ theorem spreadPassage {k β S m x : ℝ} (hβ : 0 < β) (hS : 1 < S) :
       linarith
     nlinarith
 
-/-- **Theorem 9.** Several ways to creep at once, with the rates `exp (f i)`. The exponent is the mean
-of their exponents, weighted by their rates, and its slope is the mean of their slopes and the
-variance of their exponents. -/
+/-- **Theorem 9.** Parallel mechanisms with the rates `exp (f i)`. The exponent is the mean of their exponents,
+weighted by the rates. Its derivative is the weighted mean of their derivatives plus the weighted variance of
+their exponents. -/
 theorem parallel {I : Type*} [Fintype I] [Nonempty I] {f n c : I → ℝ → ℝ}
     (hf : ∀ i x, HasDerivAt (f i) (n i x) x) (hn : ∀ i x, HasDerivAt (n i) (c i x) x) (x : ℝ) :
     let w := fun i x => exp (f i x) / ∑ j, exp (f j x)
@@ -353,7 +365,7 @@ theorem parallel {I : Type*} [Fintype I] [Nonempty I] {f n c : I → ℝ → ℝ
     rw [e, eN]
     exact h2
 
-/-- **Theorem 10.** A threshold `s`: the exponent falls as the stress rises. `σ = exp x`. -/
+/-- **Theorem 10.** Threshold stress `s`: the exponent decreases with stress. `σ = exp x`. -/
 theorem threshold {k s x : ℝ} (hk : 0 < k) (hs : 0 < s) (hx : s < exp x) :
     let n := fun x => k * exp x / (exp x - s)
     HasDerivAt (fun x => k * log (exp x - s)) (n x) x ∧
@@ -380,7 +392,7 @@ theorem threshold {k s x : ℝ} (hk : 0 < k) (hs : 0 < s) (hx : s < exp x) :
     have : 0 < n x * (k * s / (exp x - s)) / k := by positivity
     linarith
 
-/-- **Theorem 10.** Heat that helps against a strength `s`: the exponent rises with the stress. -/
+/-- **Theorem 10.** Thermal activation, `R ∝ σ^k sinh(σ/s)`: the exponent increases with stress. -/
 theorem heat {k s x : ℝ} (hs : 0 < s) :
     let y := fun x => exp x / s
     let n := fun x => k + y x * cosh (y x) / sinh (y x)
@@ -407,14 +419,14 @@ theorem heat {k s x : ℝ} (hs : 0 < s) :
     have : 0 < cosh (y x) * sinh (y x) - y x := by nlinarith
     positivity
 
-/-! ## Dislocations with two speeds -/
+/-! ## Velocity law of the simulation -/
 
-/-- The speed of a dislocation with the force `F` on it, the mobility `M` and the Burgers vector `b`. It
-is `S` times slower while the force is not above `b s`. -/
+/-- Velocity of a dislocation with the driving force `F`, the mobility `M` and the Burgers vector `b`. The mobility
+is reduced by the factor `S` while the driving force does not exceed `b s`. -/
 def speed (M b S s F : ℝ) : ℝ := if |F| ≤ b * s then M * F / S else M * F
 
-/-- It scales as condition 1 of the draft `creep-exponent` asks with `m = 1`. So `s` is a strength of that
-list, and `S` is a number and not on it. -/
+/-- The velocity law satisfies condition 1 of the draft `creep-exponent` with `m = 1`, with `s` as a strength. `S` is
+dimensionless. -/
 theorem speed_scales (M b S s F : ℝ) {c : ℝ} (hc : 0 < c) :
     speed M b S (c * s) (c * F) = c * speed M b S s F := by
   have : |c * F| ≤ b * (c * s) ↔ |F| ≤ b * s := by

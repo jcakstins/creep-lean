@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Steel's tenth power</title>
-<meta name="claude:search" content="An interactive explainer on creep of steel: why twice the stress makes a steel creep about a thousand times faster, although dislocations alone give eight times. Graphs in blue and red on white show measured creep rates of stainless steel, a calculator for the stress exponent, a simulation of dislocations with two speeds, and how fast the strength falls with temperature. A table says which tests passed and which failed.">
+<title>Stress exponent of steels</title>
+<meta name="claude:search" content="A technical summary, with interactive figures, of a study on the stress exponent in dislocation creep of steels. It shows measured creep rates of Type 304 steel against stress, a calculator for the mean exponent of a transition, the simulated creep rate of dislocations with an obstacle strength, the temperature dependence of the controlling strength in several alloys, and a table of test criteria with their outcome. Blue and red figures on white, serif text.">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e9ebef);--soft:light-dark(#5a6070,#a3a9b7);--line:light-dark(#c9cdd6,#3a404d);--blue:light-dark(#0b4f8a,#7db8ee);--red:light-dark(#c1121f,#ff7b7f);--wash:light-dark(#eaf1f8,#17222e)}
@@ -29,16 +29,17 @@ label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-ite
 input[type=range]{accent-color:var(--blue);grid-column:1/-1;width:100%;height:40px;margin:0}
 input:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 output{font-weight:600;font-variant-numeric:tabular-nums}
-.big{font-size:clamp(40px,6vw,60px);line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums}
+.big{margin-bottom:12px;font-size:clamp(40px,6vw,60px);line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums}
 math{font-size:1.12em}.f{overflow-x:auto;padding:10px 14px;margin:0 0 14px;background:var(--wash)}
 .f math{margin:0;text-align:left}
-#fall{display:grid;gap:7px;font-size:15px}
-#fall>div{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 2.2em;gap:10px;align-items:center}
-#fall i{position:relative;display:block;height:14px;border-bottom:1px solid var(--line)}
-#fall i b,#fall i u{position:absolute;bottom:-1px}
-#fall i b{left:0;height:9px;background:var(--blue);border-radius:0 4px 4px 0}
-#fall i u{width:3px;height:17px;background:var(--red)}
-#fall span:last-child{text-align:end;font-variant-numeric:tabular-nums}
+.fall{display:grid;gap:7px;font-size:15px}
+.fall>div{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 2.2em;gap:10px;align-items:center}
+.fall i{position:relative;display:block;height:14px;border-bottom:1px solid var(--line)}
+.fall i b,.fall i u{position:absolute;bottom:-1px}
+.fall i b{left:0;height:9px;background:var(--blue);border-radius:0 4px 4px 0}
+.fall i u{width:3px;height:17px;background:var(--red)}
+.fall span:last-child{text-align:end;font-variant-numeric:tabular-nums}
+.sub{font-weight:600;font-size:15px;margin:14px 0 6px}
 .key{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:15px;margin-bottom:12px}
 .key i{display:inline-block;vertical-align:-2px;margin-right:8px}
 table{border-collapse:collapse;width:100%;font-size:16px;margin:6px 0 16px}
@@ -47,79 +48,107 @@ th{font-weight:600;border-bottom:2px solid var(--ink)}td:last-child{font-weight:
 ul{margin:0 0 14px;padding-left:1.2em;max-width:66ch}li{margin-bottom:8px}
 a{color:var(--blue)}
 @media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}.stack td:first-child{font-weight:600}#fall>div{grid-template-columns:minmax(0,8.6em) minmax(0,1fr) 1.8em}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}.stack td:first-child{font-weight:600}.fall>div{grid-template-columns:minmax(0,8.6em) minmax(0,1fr) 1.8em}}
 </style>
 </head>
 <body>
 <header><div class="two">
 <div>
-<h1>Why steel creeps with the tenth power of stress</h1>
-<p class="lead">Hot steel under load gets slowly longer. This is creep. Twice the stress makes it about a thousand times faster, 2<sup>10</sup>. But dislocations, the line defects that carry creep, give only eight times, 2<sup>3</sup>, if they do nothing but push each other.</p>
-<p class="lead">The measurements suggest that the tenth power is not a constant of steel but a passage. At a low stress something holds the dislocations, and the steel is thousands of times slower than pure iron would be. As the stress rises, they get free.</p>
-<p class="note">Draft. The theorems are proved in Lean 4, a program that checks every step of a proof. What holds the dislocations is not known, so the number 10 is explained but not calculated.</p>
+<h1>Origin of the high stress exponent in dislocation creep of steels</h1>
+<p class="lead">The minimum creep rate of steels in power-law creep is commonly described by a stress exponent n of about 10. Dislocations that interact only through their elastic fields, with a velocity proportional to the driving force, give n = 3.</p>
+<p>A scaling analysis shows that any other exponent requires a further material strength or length. Published creep data indicate that the high exponent describes a transition between two regimes and is not a material constant. In Type 304 steel at 593 °C, n is 3.9 ± 2.1 between 69 and 117 MPa and 12.0 ± 0.9 between 207 and 241 MPa.</p>
+<p class="note">Draft. The theorems are proved in Lean 4. All inferences from data are restricted to the measured ranges of stress and temperature. The value of n is not predicted for a given steel.</p>
 </div>
-<figure><svg id="hero" role="img" aria-label="Creep rate divided by the cube law against stress. Four casts of steel start far below pure iron and climb towards it."></svg>
-<figcaption>Type 304 stainless steel at 593 °C, four casts. The rate is divided by the law of dislocations that only push each other. A level line has exponent 3, a rising line more. The law of iron was measured at higher temperatures and is continued to 593 °C.</figcaption></figure>
+<figure><svg id="hero" role="img" aria-label="Creep rate divided by the cube of the stress against stress for four casts of Type 304 steel, relative to the lowest stress. All four increase by a factor of 180 to 7200."></svg>
+<figcaption>Minimum creep rate of four casts of Type 304 steel at 593 °C, divided by σ³ and by its value at the lowest test stress of the cast. A horizontal line corresponds to n = 3.</figcaption></figure>
 </div></header>
 
 <section><div class="two">
 <div>
-<h2>Two numbers fix the mean exponent</h2>
-<p>The <b>stress exponent</b> n says how strongly the creep rate rises with the stress: the rate goes as stress to the power n. Suppose a steel catches up by a certain factor with the cube law while the stress rises by another factor. Then somewhere on the way n has this value, whatever the mechanism is:</p>
-<div class="f"><math display="block"><mi>n</mi><mo>=</mo><mn>3</mn><mo>+</mo><mfrac><mrow><mi>ln</mi><mo>(</mo><mtext>catch-up</mtext><mo>)</mo></mrow><mrow><mi>ln</mi><mo>(</mo><mtext>stress ratio</mtext><mo>)</mo></mrow></mfrac></math></div>
-<div class="ctl">
-<label for="gain">It catches up<output id="gainv"></output><input id="gain" type="range" min="0" max="6" step="0.1" value="4"></label>
-<label for="wide">while the stress rises<output id="widev"></output><input id="wide" type="range" min="1.2" max="8" step="0.1" value="3.5"></label>
+<h2>General form of the creep rate</h2>
+<p>Let the creep rate R depend on the applied stress σ, the shear modulus μ, strengths τ<sub>j</sub> and lengths l<sub>i</sub>. Two scaling conditions, which hold for elastically interacting dislocations with a velocity proportional to the driving force, determine its form (Theorem 1):</p>
+<div class="f"><math display="block"><mi>R</mi><mo>=</mo><mfrac><msup><mi>σ</mi><mn>3</mn></msup><msup><mi>μ</mi><mn>2</mn></msup></mfrac><mspace width="0.2em"/><mi>F</mi><mrow><mo>(</mo><mfrac><mrow><mi>σ</mi><msub><mi>l</mi><mi>i</mi></msub></mrow><mi>μ</mi></mfrac><mo>,</mo><mfrac><mi>σ</mi><msub><mi>τ</mi><mi>j</mi></msub></mfrac><mo>)</mo></mrow></math></div>
+<p>Without a strength or a length F is constant and n = 3. The excess n − 3 is therefore the sensitivity of the creep rate to the ratios of the applied stress to the strengths of the material (Theorem 2).</p>
 </div>
+<div>
+<h2>Apparent activation energy</h2>
+<p>The apparent activation energy Q at constant stress is likewise the sum of a diffusion term and of the temperature dependence of each strength. For a single strength s and any function F (Theorem 3):</p>
+<div class="f"><math display="block"><mi>Q</mi><mo>−</mo><msub><mi>Q</mi><mi>D</mi></msub><mo>=</mo><mi>θ</mi><mo>(</mo><mi>n</mi><mo>−</mo><mn>3</mn><mo>)</mo><mo>,</mo><mspace width="1em"/><mi>θ</mi><mo>=</mo><mo>−</mo><msub><mi>R</mi><mi>g</mi></msub><msup><mi>T</mi><mn>2</mn></msup><mfrac><mrow><mi>d</mi><mspace width="0.15em"/><mi>ln</mi><mi>s</mi></mrow><mrow><mi>d</mi><mi>T</mi></mrow></mfrac></math></div>
+<p>With several strengths, none of which increases the creep rate when it increases, at least one has a θ not below (Q − Q<sub>D</sub>)/(n − 3) (Theorem 4). Temperature is assumed to act only through diffusion and through the strengths.</p>
 </div>
-<figure><div class="big" id="n"></div><svg id="pass" role="img" aria-label="A level line, a steep climb and a level line. The steeper the climb, the higher the exponent."></svg>
-<figcaption>The red line has the exponent n. How far a given steel catches up, and over which stresses, is measured and not predicted here.</figcaption></figure>
 </div></section>
 
 <section><div class="two">
 <div>
-<h2>Held and free dislocations make such a passage</h2>
-<figure><svg id="held" viewBox="0 0 460 190" role="img" aria-label="Left: at low stress a dislocation is held at obstacles and bows between them. Right: at high stress it has left them behind."></svg></figure>
-<p style="margin-top:14px">In a simulation, dislocations push each other, glide, climb and vanish in pairs. Each has two speeds. While the force on it is below a strength it is held and moves 1000 times more slowly. Above, it is free.</p>
-<p>At both ends the exponent is close to 3. In between it is far above 10, and the passage is narrow. The stresses around the other dislocations blur it only a little.</p>
-<p><b>So in this model a single strength gives an exponent that is too high.</b> Places with many different strengths make the passage wider. If the share of places below a strength s goes as s<sup>7</sup>, the exponent comes near 3 + 7 = 10 just below the strongest places and falls back to 3 far below them. The formula is proved. The share has not been measured here.</p>
+<h2>Mean exponent of a transition</h2>
+<p>If R/σ³ increases by a given factor over a given stress range, n attains the following value at some stress within the range, irrespective of the mechanism (Theorem 7):</p>
+<div class="f"><math display="block"><mi>n</mi><mo>=</mo><mn>3</mn><mo>+</mo><mfrac><mrow><mi>ln</mi><mo>[</mo><msub><mi>p</mi><mn>2</mn></msub><mo>/</mo><msub><mi>p</mi><mn>1</mn></msub><mo>]</mo></mrow><mrow><mi>ln</mi><mo>[</mo><msub><mi>σ</mi><mn>2</mn></msub><mo>/</mo><msub><mi>σ</mi><mn>1</mn></msub><mo>]</mo></mrow></mfrac><mo>,</mo><mspace width="1em"/><mi>p</mi><mo>=</mo><mi>R</mi><mo>/</mo><msup><mi>σ</mi><mn>3</mn></msup></math></div>
+<div class="ctl">
+<label for="gain">Increase of R/σ³, p₂/p₁<output id="gainv"></output><input id="gain" type="range" min="0" max="6" step="0.1" value="4"></label>
+<label for="wide">Stress ratio, σ₂/σ₁<output id="widev"></output><input id="wide" type="range" min="1.2" max="8" step="0.1" value="3.5"></label>
+</div>
+</div>
+<figure><div class="big" id="n"></div><svg id="pass" role="img" aria-label="Schematic of a transition: R over sigma cubed is constant, increases, and is constant again."></svg>
+<figcaption>Schematic. The slope of the red segment corresponds to the mean exponent. The magnitude and the width of the transition are measured quantities and are not predicted.</figcaption></figure>
+</div></section>
+
+<section><div class="two">
+<div>
+<h2>Dislocation simulation with an obstacle strength</h2>
+<figure><svg id="held" viewBox="0 0 460 190" role="img" aria-label="Schematic. Left: a dislocation held at obstacles. Right: a dislocation that has passed them."></svg></figure>
+<p style="margin-top:14px">Edge dislocations interact elastically, glide, climb and annihilate in a periodic cell. The mobility is reduced by a factor of 1000 while the driving force does not exceed an obstacle strength s.</p>
+<p>The exponent approaches 3 at both ends and exceeds 20 in the transition. The variation of the internal stress broadens the transition only to σ/s of about 0.5 to 0.8.</p>
+<p>A distribution of strengths broadens it further. If the volume fraction with a strength below s is proportional to s<sup>7</sup> up to a highest strength, n approaches 10 below that strength and decreases to 3 at lower stress (Theorem 11). This distribution has not been measured in steel.</p>
 </div>
 <figure>
-<div class="ctl"><label for="ratio">Stress, as a part of the strength<output id="ratiov"></output><input id="ratio" type="range" min="1" max="12" step="1" value="6"></label></div>
-<svg id="sim" role="img" aria-label="Simulated creep rate divided by the cube of the stress, against stress over strength. Level, then a steep climb between 0.5 and 0.8, then level."></svg>
-<figcaption>The red piece is the exponent between two neighbouring points. <span id="simn"></span></figcaption></figure>
+<div class="ctl"><label for="ratio">Interval of σ/s<output id="ratiov"></output><input id="ratio" type="range" min="1" max="12" step="1" value="6"></label></div>
+<svg id="sim" role="img" aria-label="Simulated R over sigma cubed against stress over strength: nearly constant below 0.5, a steep increase to 0.8, nearly constant above."></svg>
+<figcaption>Simulated creep rate, mean of 32 simulations per point. <span id="simn"></span></figcaption></figure>
 </div></section>
 
 <section><div class="two">
 <div>
-<h2>What holds them fails sooner when it is hot</h2>
-<p>Steel with a high exponent also reacts strongly to temperature: at a constant stress its creep looks as if it needed 400 to 700 kJ/mol, while atoms in iron need about 280 to move. Both have one cause if the strength that holds the dislocations falls with temperature. If heat acts only through diffusion and through one strength, then for any mechanism:</p>
-<div class="f"><math display="block"><mi>Q</mi><mo>−</mo><msub><mi>Q</mi><mi>D</mi></msub><mo>=</mo><mi>θ</mi><mo>(</mo><mi>n</mi><mo>−</mo><mn>3</mn><mo>)</mo></math></div>
-<p>Q is the measured activation energy, Q<sub>D</sub> that of diffusion, and θ says how fast the strength falls. With several strengths, at least one of them falls at least as fast as this, if a higher strength never makes creep faster.</p>
-<p>An obstacle that is only elastic, such as a particle that does not change, weakens like the stiffness of the steel: θ is 4 to 7. The measurements ask for about 30 in Types 304 and 316. So the obstacle itself changes with temperature, or heat helps the dislocations to pass it. For the best-measured melt of Type 316, help from heat with a constant attempt rate does not fit either.</p>
-<p>What could it be? Atoms that gather at dislocations and leave when it gets hot, or particles that are fewer and larger. Neither was tested here. It is not molybdenum alone: Type 304 has none added and behaves about like Type 316.</p>
+<h2>Temperature dependence of the controlling strength</h2>
+<p>In two heats of Type 316H steel with n between 10.1 and 10.7, Q is 477 to 557 kJ/mol. Theorem 4 then requires a strength with θ of at least 27 to 36 kJ/mol, for Q<sub>D</sub> = 280 kJ/mol. The value for the shear modulus is 3.7 to 4.4 kJ/mol.</p>
+<p>Under these conditions, athermal obstacles whose strength is proportional to the modulus are excluded. They would require a diffusion activation energy of 445 to 528 kJ/mol.</p>
+<p>Two classes of mechanism remain. Either the strength itself decreases with temperature, for example by evaporation of solute atmospheres or dissolution of precipitates, or obstacles proportional to the modulus are bypassed with thermal activation (Theorem 5). The available data do not discriminate between them.</p>
+<p>In six further alloys, the stress that separates the regimes of low and high exponent has a θ of 31 to 47 kJ/mol. This value does not depend on Q<sub>D</sub> (Theorem 6). It characterises an obstacle only if the transition occurs at a fixed ratio of stress to its strength.</p>
 </div>
-<div><div class="key"><span><i style="width:26px;height:9px;background:var(--blue);border-radius:0 4px 4px 0"></i>θ of the stress where n rises, kJ/mol</span><span><i style="width:3px;height:17px;background:var(--red)"></i>θ of the stiffness, where known</span></div>
-<div id="fall"></div>
-<p class="note" style="margin-top:12px">Fifteen materials from the literature, each with n and Q in two ranges of stress. For the last two the source gives one Q for both ranges. Only the seven named in the draft count for its rule P4: the others were second hand, incomplete, or seen before the rule was written.</p></div>
+<div><div class="key"><span><i style="width:26px;height:9px;background:var(--blue);border-radius:0 4px 4px 0"></i>θ, kJ/mol</span><span><i style="width:3px;height:17px;background:var(--red)"></i>θ of the shear modulus</span></div>
+<p class="sub">Type 316H, from n and Q of neighbouring temperatures</p>
+<div class="fall" id="fall1"></div>
+<p class="sub">Transition stress between two regimes</p>
+<div class="fall" id="fall2"></div></div>
 </div></section>
 
 <section><div>
-<h2>Eight rules, written before the test</h2>
-<p>Most ideas failed. What is left is less than was hoped for, and it is the part to build on.</p>
+<h2>Outcome of the preregistered criteria</h2>
+<p>The criteria were written before the respective evaluation. Three were withdrawn because they require extrapolation.</p>
 <!-- verdict -->
+<table class=stack><thead><tr><th>Criterion</th><th>Result</th><th>Verdict</th></tr></thead><tbody>
+<tr><td>Sign of dn/d ln σ within groups of tests at one temperature</td><td>Positive in 12 of 23 groups (p = 0.50). Weighted mean of (dn/d ln σ)/(n − 2): 0.49 ± 0.18, χ² per degree of freedom 2.6</td><td>undecided</td></tr>
+<tr><td>Rate at 69 to 117 MPa from tests at 207 and 241 MPa</td><td>All three laws failed the criterion</td><td>withdrawn: extrapolation in stress</td></tr>
+<tr><td>Q at n = 3 equal to that of self-diffusion</td><td>-</td><td>withdrawn: extrapolation in n</td></tr>
+<tr><td>θ from creep and θ of the tensile strength agree within a factor of 2</td><td>Ratios 4.2, 2.1, 4.4, 2.5</td><td>fails</td></tr>
+<tr><td>The stress range with the higher n has the higher Q</td><td>7 of 7 materials (p = 0.008); 4 of 4 sources (p = 0.06)</td><td>passes as written, not significant with one vote for each source</td></tr>
+<tr><td>Theorem 3 predicts Q of the lower range. Median error below 60 kJ/mol</td><td>109 kJ/mol; 164 for the 5 materials with n ≥ 3 in both ranges</td><td>fails</td></tr>
+<tr><td>θ exceeds 3 θ<sub>μ</sub> in Type 316H</td><td>6.3 to 9.5 θ<sub>μ</sub>. This result had been seen before the rule was written</td><td>satisfied, not an independent test</td></tr>
+<tr><td>Thermally activated obstacle: A independent of temperature within 3 standard errors</td><td>The two values differ by 1.3 (HEDL2990) and 1.3 (heat C) standard errors</td><td>not excluded</td></tr>
+<tr><td>Rate at the tensile strength equal to that of γ-iron</td><td>The rule failed</td><td>withdrawn: extrapolation in stress and temperature</td></tr>
+</tbody></table>
 <!-- end of verdict -->
 </div></section>
 
 <footer><div class="two">
-<div><h2>What it means for design</h2>
-<p>Two fast tests, carried on to a low stress with a constant exponent, mostly predicted too little creep: in 19 of 24 comparisons for five casts of Type 304, in the worst one by a factor of 100 000. The exponent of a fast test is that of the passage, and at a low stress it is lower.</p></div>
-<div><h2>What is not known</h2>
-<ul><li>What the obstacle is, and so why the exponent is 10 and not 7 or 14 for a given steel.</li><li>Whether the wide spread of strengths exists in steel.</li><li>How much of the low exponent comes from the ageing of the steel in tests that last years, or from grain boundaries.</li></ul></div>
+<div><h2>Implication for assessment</h2>
+<p>In Type 304 at 593 °C, an exponent measured at 207 to 241 MPa does not describe creep at 69 to 117 MPa. A creep law fitted at high stress is not supported by these data at the lower stress.</p></div>
+<div><h2>Limitations</h2>
+<ul><li>The controlling strength is not identified, and the value of n is not predicted.</li><li>The microstructure at the minimum creep rate is assumed to be the same at neighbouring temperatures. Precipitation during tests of up to 117,000 h can contribute to the low exponent.</li><li>The evaluation of Type 316H comprises two heats, and that of the transition stress four sources.</li></ul></div>
 </div></footer>
 
 <script type="application/json" id="data">
 /* data */
+{"casts": {"414": [[117, 1.0], [207, 28.3], [241, 179.0]], "796": [[69, 1.0], [83, 1.01], [207, 827.0], [241, 607.0]], "807": [[69, 1.0], [110, 3.09], [207, 1540.0], [241, 7170.0]], "845": [[97, 1.0], [110, 0.197], [207, 122.0], [241, 1280.0]]}, "speeds": {"100": [[0.3, 0.0064863], [0.4, 0.006864], [0.5, 0.010378], [0.55, 0.016585], [0.6, 0.034014], [0.65, 0.071841], [0.7, 0.19021], [0.75, 0.30107], [0.8, 0.42887], [0.9, 0.51885], [1.0, 0.57159], [1.25, 0.64864], [2.0, 0.7007]], "1000": [[0.3, 0.00061548], [0.4, 0.00069978], [0.5, 0.0011659], [0.55, 0.0016733], [0.6, 0.003698], [0.65, 0.011503], [0.7, 0.053776], [0.75, 0.17491], [0.8, 0.37955], [0.9, 0.5185], [1.0, 0.5736], [1.25, 0.64857], [2.0, 0.69632]], "3000": [[0.3, 0.00021617], [0.4, 0.00022538], [0.5, 0.00034818], [0.55, 0.00053834], [0.6, 0.0011922], [0.65, 0.0037497], [0.7, 0.019012], [0.75, 0.11201], [0.8, 0.33317], [0.9, 0.51386], [1.0, 0.58217], [1.25, 0.64539], [2.0, 0.69552]]}, "pairs": [["HEDL2990, 538/593 °C", 31, 3.67], ["HEDL2990, 593/649 °C", 27, 4.32], ["C, 550/600 °C", 36, 3.77], ["C, 600/650 °C", 32, 4.37]], "ranges": [["1.25Cr-0.5Mo steel", 42, 5.2], ["316H, Kloc", 47, 5.41], ["Grade 91 tube, NIMS", 43, 5.83], ["Grade 91 plate, NIMS", 39, 5.83], ["Grade 91 pipe, NIMS", 33, 5.83], ["CrMnFeCoNi, Cao", 31, null]]}
 /* end of data */
 </script>
 <script>
@@ -142,29 +171,29 @@ const dot=(g,p,c,t,r=5)=>`<circle cx="${g.X(p[0])}" cy="${g.Y(p[1])}" r="${r}" f
 const short=v=>v>=1000?Math.round(+v.toPrecision(2)).toLocaleString('en'):+v.toPrecision(2)+'';
 
 function hero(){
-  const g=graph($('hero'),400,[62,270],[1e-4,1e3],[70,100,150,200,250],seq(-4,3),'Stress, MPa','Creep rate / cube law');
-  let s=g.s+line(g,D.iron,'var(--red)',3)+`<text class="r" x="${g.X(100)}" y="${g.Y(D.iron[6][1])-14}" text-anchor="middle">pure iron</text>`;
-  const place={796:[0,22,'start'],807:[0,-12,'start'],414:[6,-11,'end'],845:[-8,18,'end']};
+  const g=graph($('hero'),400,[62,270],[.05,3e4],[70,100,150,200,250],seq(-1,4),'Stress σ, MPa','(R/σ³) / (R/σ³) at the lowest stress');
+  let s=g.s+`<path d="M${g.X(62)} ${g.Y(1)}H${g.X(270)}" stroke="var(--red)" stroke-width="2.5"/><text class="r" x="${g.X(268)}" y="${g.Y(1)+20}" text-anchor="end">n = 3</text>`;
+  const place={796:[8,8],807:[8,4],414:[8,18],845:[8,-8]};
   for(const [k,p] of Object.entries(D.casts)){
     s+=line(g,p,'var(--blue)',2.2)+p.map(q=>dot(g,q,'var(--blue)',`Cast ${k}, ${q[0]} MPa: ${q[1]}`)).join('');
-    const a=k==='845'?p[1]:p[0],[x,y,e]=place[k];s+=`<text class="b" x="${g.X(a[0])+x}" y="${g.Y(a[1])+y}" text-anchor="${e}">cast ${k}</text>`;
+    const a=p[p.length-1],[x,y]=place[k];s+=`<text class="b" x="${g.X(a[0])+x}" y="${g.Y(a[1])+y}">${k}</text>`;
   }
   $('hero').innerHTML=s;
 }
 function pass(){
   const G=10**+$('gain').value,W=+$('wide').value,n=3+Math.log(G)/Math.log(W);
-  $('gainv').textContent=short(G)+' times';$('widev').textContent=W.toFixed(1)+' times';
+  $('gainv').textContent=short(G);$('widev').textContent=W.toFixed(1);
   $('n').textContent='n = '+(n<100?n.toFixed(1):Math.round(n));
-  const g=graph($('pass'),300,[.5,20],[.1,1e7],[.5,1,2,5,10,20],seq(0,6,2),'Stress / stress at the start','Creep rate / cube law');
+  const g=graph($('pass'),300,[.5,20],[.1,1e7],[.5,1,2,5,10,20],seq(0,6,2),'σ/σ₁','p/p₁');
   $('pass').innerHTML=g.s+line(g,[[.5,1],[1,1]],'var(--blue)',2.5)+line(g,[[1,1],[W,G]],'var(--red)',3.5)+line(g,[[W,G],[20,G]],'var(--blue)',2.5)
-    +`<text class="b" x="${g.X(.53)}" y="${g.Y(1)+20}">held</text><text class="b" x="${g.X(20)}" y="${g.Y(G)-10}" text-anchor="end">free</text>`;
+    +`<text class="b" x="${g.X(.53)}" y="${g.Y(1)+20}">obstacle-controlled</text><text class="b" x="${g.X(20)}" y="${g.Y(G)-10}" text-anchor="end">unobstructed</text>`;
 }
 function sim(){
   const p=D.speeds['1000'],i=+$('ratio').value,a=p[i-1],b=p[i],n=3+Math.log(b[1]/a[1])/Math.log(b[0]/a[0]);
-  const g=graph($('sim'),380,[.27,2.2],[1e-4,3],[.3,.5,.8,1,2],seq(-4,0),'Stress / strength','Creep rate / stress³, simulated');
-  $('ratiov').textContent=`${a[0]} to ${b[0]}`;$('simn').textContent=`Here n = ${n.toFixed(1)}.`;
+  const g=graph($('sim'),380,[.27,2.2],[1e-4,3],[.3,.5,.8,1,2],seq(-4,0),'σ/s','R/σ³, simulated');
+  $('ratiov').textContent=`${a[0]} to ${b[0]}`;$('simn').textContent=`Red segment: n = ${n.toFixed(1)}.`;
   $('sim').innerHTML=g.s+line(g,p,'var(--blue)',2.5)+line(g,[a,b],'var(--red)',5)+p.map(q=>dot(g,q,'var(--blue)',`${q[0]}: ${q[1]}`)).join('')
-    +`<text class="b" x="${g.X(.31)}" y="${g.Y(p[0][1])+24}">held, 1000 times slower</text><text class="b" x="${g.X(2.1)}" y="${g.Y(p[12][1])+24}" text-anchor="end">free</text>`;
+    +`<text class="b" x="${g.X(.31)}" y="${g.Y(p[0][1])+24}">mobility reduced by 1000</text><text class="b" x="${g.X(2.1)}" y="${g.Y(p[12][1])+24}" text-anchor="end">unobstructed</text>`;
 }
 function held(){
   const o=(x,y)=>`<circle cx="${x}" cy="${y}" r="6" fill="var(--soft)"/>`,ar=(x,y,k)=>`<path d="M${x} ${y}h${k}m-7 -5l7 5l-7 5" fill="none" stroke="var(--red)" stroke-width="2.5"/>`;
@@ -172,10 +201,10 @@ function held(){
   s+=`<path d="M70 20Q94 42 70 65Q94 87 70 110Q94 132 70 155" fill="none" stroke="var(--blue)" stroke-width="3"/>`+ar(95,42,14)+ar(95,87,14)+ar(95,132,14);
   s+=`<path d="M356 14Q366 85 356 161" fill="none" stroke="var(--blue)" stroke-width="3"/>`+ar(372,42,44)+ar(376,87,44)+ar(372,132,44);
   for(const y of [42,87,132])s+=`<path d="M314 ${y}h28" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 4"/>`;
-  $('held').innerHTML=s+`<text x="20" y="184">Low stress: held at obstacles</text><text x="260" y="184">High stress: free</text>`;
+  $('held').innerHTML=s+`<text x="20" y="184">Low stress: held at obstacles</text><text x="260" y="184">High stress: obstacles passed</text>`;
 }
-const top_=55;
-$('fall').innerHTML=D.ranges.map(([m,t,u])=>`<div><span>${m}</span><i><b style="width:${t/top_*100}%"></b>${u?`<u style="left:${u/top_*100}%"></u>`:''}</i><span>${t}</span></div>`).join('');
+const top_=50,rows=l=>l.map(([m,t,u])=>`<div><span>${m}</span><i><b style="width:${t/top_*100}%"></b>${u?`<u style="left:${u/top_*100}%"></u>`:''}</i><span>${t}</span></div>`).join('');
+$('fall1').innerHTML=rows(D.pairs);$('fall2').innerHTML=rows(D.ranges);
 const draw=()=>{hero();pass();sim()};held();draw();
 for(const i of ['gain','wide'])$(i).addEventListener('input',pass);$('ratio').addEventListener('input',sim);
 const eyes=new ResizeObserver(draw);for(const i of ['hero','pass','sim'])eyes.observe($(i).parentElement);
