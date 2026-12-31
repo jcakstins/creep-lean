@@ -1,0 +1,665 @@
+import Mathlib
+
+/-!
+# The stress exponent and the activation energy of creep
+
+`σ` is the stress, `T` the temperature, `Rg` the gas constant. The exponent `n` is the derivative of
+the logarithm of the creep rate in the logarithm of the stress. The apparent activation energy is
+`Q = Rg T² d(ln R)/dT` at a fixed stress.
+-/
+
+open Real Set Filter MeasureTheory
+open scoped Topology BigOperators
+
+noncomputable section
+
+namespace StressExponent
+
+/-! ## The form of the rate -/
+
+/-- **Theorem 1.** `a` multiplies the stress and all strengths and divides the lengths. `b`
+multiplies all stresses, the modulus too, at fixed lengths. Then only ratios are left. -/
+theorem form {K L : Type*} {R : ℝ → ℝ → (L → ℝ) → (K → ℝ) → ℝ} {m : ℝ}
+    (a : ∀ c > 0, ∀ σ > 0, ∀ μ > 0, ∀ l τ, R (c * σ) μ (fun i => l i / c) (fun j => c * τ j)
+      = c ^ (m + 2) * R σ μ l τ)
+    (b : ∀ c > 0, ∀ σ > 0, ∀ μ > 0, ∀ l τ, R (c * σ) (c * μ) l (fun j => c * τ j)
+      = c ^ m * R σ μ l τ)
+    {σ μ : ℝ} (hσ : 0 < σ) (hμ : 0 < μ) (l : L → ℝ) (τ : K → ℝ) :
+    R σ μ l τ = σ ^ (m + 2) / μ ^ 2 * R 1 1 (fun i => σ * l i / μ) (fun j => τ j / σ) := by
+  have h1 := b μ hμ (σ / μ) (div_pos hσ hμ) 1 one_pos l (fun j => τ j / μ)
+  have h2 := a (σ / μ) (div_pos hσ hμ) 1 one_pos 1 one_pos (fun i => σ * l i / μ)
+    (fun j => τ j / σ)
+  have e1 : (fun j => μ * (τ j / μ)) = τ := by funext j; field_simp
+  have e2 : (fun i => σ * l i / μ / (σ / μ)) = l := by funext i; field_simp
+  have e3 : (fun j => σ / μ * (τ j / σ)) = fun j => τ j / μ := by funext j; field_simp
+  rw [e1, mul_one, mul_div_cancel₀ _ hμ.ne'] at h1
+  rw [e2, e3, mul_one] at h2
+  have e4 : μ ^ m * (σ / μ) ^ (m + 2) = σ ^ (m + 2) / μ ^ 2 := by
+    have : (0 : ℝ) < μ ^ m := rpow_pos_of_pos hμ m
+    rw [div_rpow hσ.le hμ.le, rpow_add hμ, rpow_two]
+    field_simp
+  rw [h1, h2, ← mul_assoc, e4]
+
+/-! ## Stress and temperature together -/
+
+variable {K : Type*} [Fintype K]
+
+/-- The logarithm of the rate `D(T) σ^k F(σ/s₁(T), …)`. `x` is the logarithm of the stress, `d`
+that of `D`, `s` those of the strengths, and `G` is `ln F` as a function of the logarithms. -/
+def lnRate (k : ℝ) (d : ℝ → ℝ) (s : K → ℝ → ℝ) (G : (K → ℝ) → ℝ) (x T : ℝ) : ℝ :=
+  d T + k * x + G (fun j => x - s j T)
+
+/-- `β j` says how strongly the rate depends on `σ/s_j`. -/
+def Shares (G : (K → ℝ) → ℝ) (β : K → ℝ) (y : K → ℝ) : Prop :=
+  HasFDerivAt G (∑ j, β j • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : K => ℝ) j) y
+
+/-- **Theorem 2.** The exponent is `k` and the shares. -/
+theorem exponent {k : ℝ} {d : ℝ → ℝ} {s : K → ℝ → ℝ} {G : (K → ℝ) → ℝ} {β : K → ℝ} {x T : ℝ}
+    (h : Shares G β fun j => x - s j T) :
+    HasDerivAt (fun x => lnRate k d s G x T) (k + ∑ j, β j) x := by
+  have h1 : HasDerivAt (fun x : ℝ => fun j => x - s j T) (fun _ => (1 : ℝ)) x :=
+    hasDerivAt_pi.2 fun j => (hasDerivAt_id x).sub_const _
+  have h2 := HasFDerivAt.comp_hasDerivAt (f := fun (x : ℝ) j => x - s j T) x h h1
+  have h3 := (((hasDerivAt_id x).const_mul k).const_add (d T)).add h2
+  have e : (∑ j, β j • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : K => ℝ) j)
+      (fun _ => (1 : ℝ)) = ∑ j, β j := by simp
+  rw [e, mul_one] at h3
+  exact h3
+
+/-- **Theorem 2.** The activation energy is that of `D` and the shares, each times the `θ` of its
+strength, `θ = - Rg T² d(ln s)/dT`. -/
+theorem energy {k : ℝ} {d : ℝ → ℝ} {s : K → ℝ → ℝ} {G : (K → ℝ) → ℝ} {β θ : K → ℝ}
+    {x T Rg QD : ℝ} (h : Shares G β fun j => x - s j T)
+    (hd : HasDerivAt d (QD / (Rg * T ^ 2)) T)
+    (hs : ∀ j, HasDerivAt (s j) (-θ j / (Rg * T ^ 2)) T) :
+    HasDerivAt (fun T => lnRate k d s G x T) ((QD + ∑ j, β j * θ j) / (Rg * T ^ 2)) T := by
+  have h1 : HasDerivAt (fun T : ℝ => fun j => x - s j T) (fun j => θ j / (Rg * T ^ 2)) T := by
+    refine hasDerivAt_pi.2 fun j => ?_
+    convert (hs j).const_sub x using 1
+    ring
+  have h2 := HasFDerivAt.comp_hasDerivAt (f := fun (T : ℝ) j => x - s j T) T h h1
+  have h3 := (hd.add_const (k * x)).add h2
+  have e : (∑ j, β j • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : K => ℝ) j)
+      (fun j => θ j / (Rg * T ^ 2)) = (∑ j, β j * θ j) / (Rg * T ^ 2) := by
+    simp [Finset.sum_div, mul_div_assoc]
+  rw [e, ← add_div] at h3
+  exact h3
+
+/-- The apparent exponent and activation energy of a rate at one stress and temperature. -/
+structure Apparent (f : ℝ → ℝ → ℝ) (Rg x T n Q : ℝ) : Prop where
+  stress : HasDerivAt (fun x => f x T) n x
+  heat : HasDerivAt (fun T => f x T) (Q / (Rg * T ^ 2)) T
+
+/-- **Theorem 3.** One strength: the excess of the activation energy is `θ` times the excess of the
+exponent, whatever `F` is. -/
+theorem line {k : ℝ} {d s F : ℝ → ℝ} {x T Rg QD θ n Q : ℝ} (hR : Rg ≠ 0) (hT : T ≠ 0)
+    (hF : DifferentiableAt ℝ F (x - s T)) (hd : HasDerivAt d (QD / (Rg * T ^ 2)) T)
+    (hs : HasDerivAt s (-θ / (Rg * T ^ 2)) T)
+    (h : Apparent (fun x T => d T + k * x + F (x - s T)) Rg x T n Q) : Q - QD = θ * (n - k) := by
+  obtain ⟨b, hb⟩ : ∃ b, HasDerivAt F b (x - s T) := ⟨_, hF.hasDerivAt⟩
+  have h1 : HasDerivAt (fun x => d T + k * x + F (x - s T)) (k + b) x := by
+    have := (((hasDerivAt_id x).const_mul k).const_add (d T)).add
+      (HasDerivAt.comp (h := fun x => x - s T) x hb ((hasDerivAt_id x).sub_const (s T)))
+    simp only [mul_one] at this
+    exact this
+  have h2 : HasDerivAt (fun T => d T + k * x + F (x - s T))
+      (QD / (Rg * T ^ 2) + b * (θ / (Rg * T ^ 2))) T := by
+    have := (hd.add_const (k * x)).add
+      (HasDerivAt.comp (h := fun T => x - s T) T hb (hs.const_sub x))
+    rw [neg_div, neg_neg] at this
+    exact this
+  have e1 := h.stress.unique h1
+  have e2 := h.heat.unique h2
+  have : Rg * T ^ 2 ≠ 0 := by positivity
+  field_simp at e2
+  rw [e1]
+  linarith
+
+/-- **Theorem 4.** Several strengths, none of which makes creep faster when it rises. Then the
+measured ratio lies between the smallest and the largest `θ` of those that matter. -/
+theorem between {k : ℝ} {d : ℝ → ℝ} {s : K → ℝ → ℝ} {G : (K → ℝ) → ℝ} {β θ : K → ℝ}
+    {x T Rg QD n Q : ℝ} (hR : Rg ≠ 0) (hT : T ≠ 0) (h : Shares G β fun j => x - s j T)
+    (hd : HasDerivAt d (QD / (Rg * T ^ 2)) T)
+    (hs : ∀ j, HasDerivAt (s j) (-θ j / (Rg * T ^ 2)) T) (hβ : ∀ j, 0 ≤ β j)
+    (ha : Apparent (lnRate k d s G) Rg x T n Q) (hn : k < n) :
+    (∃ j, 0 < β j ∧ (Q - QD) / (n - k) ≤ θ j) ∧ ∃ j, 0 < β j ∧ θ j ≤ (Q - QD) / (n - k) := by
+  have e1 : n = k + ∑ j, β j := ha.stress.unique (exponent h)
+  have e2 := ha.heat.unique (energy (k := k) h hd hs)
+  have h0 : Rg * T ^ 2 ≠ 0 := by positivity
+  have e3 : Q = QD + ∑ j, β j * θ j := by field_simp at e2; exact e2
+  have hp : 0 < n - k := by linarith
+  have key : ∑ j, β j * (θ j - (Q - QD) / (n - k)) = 0 := by
+    simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul]
+    have : ∑ j, β j = n - k := by linarith
+    rw [this, mul_div_cancel₀ _ hp.ne']
+    linarith
+  have some : ∃ j, 0 < β j := by
+    by_contra hc
+    push Not at hc
+    have : ∑ j, β j ≤ 0 := Finset.sum_nonpos fun j _ => hc j
+    linarith
+  constructor
+  · by_contra hc
+    push Not at hc
+    obtain ⟨i, hi⟩ := some
+    refine absurd key (ne_of_lt (Finset.sum_neg' (fun j _ => ?_) ⟨i, Finset.mem_univ i, ?_⟩))
+    · rcases (hβ j).eq_or_lt with h | h
+      · simp [← h]
+      · exact (mul_neg_of_pos_of_neg h (by linarith [hc j h])).le
+    · exact mul_neg_of_pos_of_neg hi (by linarith [hc i hi])
+  · by_contra hc
+    push Not at hc
+    obtain ⟨i, hi⟩ := some
+    refine absurd key (ne_of_gt (Finset.sum_pos' (fun j _ => ?_) ⟨i, Finset.mem_univ i, ?_⟩))
+    · rcases (hβ j).eq_or_lt with h | h
+      · simp [← h]
+      · exact (mul_pos h (by linarith [hc j h])).le
+    · exact mul_pos hi (by linarith [hc i hi])
+
+/-- **Theorem 5.** A barrier `ŝ(T) v g(σ/ŝ(T))` that heat helps to pass, in front of a law whose rate
+is `exp (d T) σ^k` times a constant `exp a`. Its height, divided by `Rg T`, follows from the exponent and the
+activation energy, whatever `g` is. -/
+theorem barrier {k a v : ℝ} {d S g : ℝ → ℝ} {x T Rg Q₀ θ n Q : ℝ} (hR : 0 < Rg) (hT : 0 < T)
+    (hS : 0 < S T) (hθ : 0 < Rg * T + θ) (hg : DifferentiableAt ℝ g (x - log (S T)))
+    (hd : HasDerivAt d (Q₀ / (Rg * T ^ 2)) T) (hs : HasDerivAt S (-θ * S T / (Rg * T ^ 2)) T)
+    (h : Apparent (fun x T => a + (d T + k * x) - S T * v * g (x - log (S T)) / (Rg * T))
+      Rg x T n Q) :
+    S T * v * g (x - log (S T)) / (Rg * T) = (Q - Q₀ - θ * (n - k)) / (Rg * T + θ) := by
+  obtain ⟨b, hb⟩ : ∃ b, HasDerivAt g b (x - log (S T)) := ⟨_, hg.hasDerivAt⟩
+  have h1 : HasDerivAt (fun x => a + (d T + k * x) - S T * v * g (x - log (S T)) / (Rg * T))
+      (k - S T * v * b / (Rg * T)) x := by
+    have := ((((hasDerivAt_id x).const_mul k).const_add (d T)).const_add a).sub
+      (((HasDerivAt.comp (h := fun x => x - log (S T)) x hb
+        ((hasDerivAt_id x).sub_const (log (S T)))).const_mul (S T * v)).div_const (Rg * T))
+    simp only [mul_one] at this
+    exact this
+  have hl : HasDerivAt (fun T => log (S T)) (-θ / (Rg * T ^ 2)) T := by
+    convert hs.log hS.ne' using 1
+    field_simp
+  have h2 : HasDerivAt (fun T => a + (d T + k * x) - S T * v * g (x - log (S T)) / (Rg * T))
+      (Q₀ / (Rg * T ^ 2) - ((-θ * S T / (Rg * T ^ 2) * v * g (x - log (S T))
+        + S T * v * (b * -(-θ / (Rg * T ^ 2)))) * (Rg * T)
+        - S T * v * g (x - log (S T)) * (Rg * 1)) / (Rg * T) ^ 2) T :=
+    ((hd.add_const (k * x)).const_add a).sub
+      (((hs.mul_const v).mul (HasDerivAt.comp (h := fun T => x - log (S T)) T hb
+        (hl.const_sub x))).div ((hasDerivAt_id T).const_mul Rg) (by positivity))
+  have e1 := h.stress.unique h1
+  have e2 := h.heat.unique h2
+  rw [eq_div_iff hθ.ne', e1]
+  field_simp at e2 ⊢
+  linarith
+
+/-- `f` is the logarithm of a rate as a function of the logarithm of the stress and of the temperature. It
+has the exponent `n` and the activation energy `Q` at the point `p`, now with a total derivative. -/
+def Has (f : ℝ × ℝ → ℝ) (Rg n Q : ℝ) (p : ℝ × ℝ) : Prop :=
+  HasFDerivAt f (n • ContinuousLinearMap.fst ℝ ℝ ℝ
+    + (Q / (Rg * p.2 ^ 2)) • ContinuousLinearMap.snd ℝ ℝ ℝ) p
+
+/-- **Theorem 6.** Two laws of creep that are equally fast at the stress `exp (X T)`, at every temperature near `T`. This stress
+falls as a strength with `θ = (Q₂ - Q₁)/(n₂ - n₁)`, whatever the two laws are. -/
+theorem crossing {f g : ℝ × ℝ → ℝ} {X : ℝ → ℝ} {T Rg n₁ n₂ Q₁ Q₂ : ℝ}
+    (hf : Has f Rg n₁ Q₁ (X T, T)) (hg : Has g Rg n₂ Q₂ (X T, T)) (hn : n₁ ≠ n₂)
+    (hX : DifferentiableAt ℝ X T) (h : ∀ᶠ t in 𝓝 T, f (X t, t) = g (X t, t)) :
+    HasDerivAt X (-((Q₂ - Q₁) / (n₂ - n₁)) / (Rg * T ^ 2)) T := by
+  obtain ⟨v, hv⟩ : ∃ v, HasDerivAt X v T := ⟨_, hX.hasDerivAt⟩
+  have hp : HasDerivAt (fun t => (X t, t)) (v, (1 : ℝ)) T := hv.prodMk (hasDerivAt_id T)
+  have h1 := HasFDerivAt.comp_hasDerivAt (f := fun t => (X t, t)) T hf hp
+  have h2 := HasFDerivAt.comp_hasDerivAt (f := fun t => (X t, t)) T hg hp
+  have e := h1.unique (h2.congr_of_eventuallyEq h)
+  change n₁ * v + Q₁ / (Rg * T ^ 2) * 1 = n₂ * v + Q₂ / (Rg * T ^ 2) * 1 at e
+  have hn' : n₂ - n₁ ≠ 0 := sub_ne_zero.2 hn.symm
+  have : v = -((Q₂ - Q₁) / (n₂ - n₁)) / (Rg * T ^ 2) := by
+    have e' : v * (n₂ - n₁) = -((Q₂ - Q₁) / (Rg * T ^ 2)) := by rw [sub_div]; linarith
+    rw [eq_comm, neg_div, div_right_comm, ← neg_div, div_eq_iff hn', e']
+  rwa [← this]
+
+/-! ## Stress alone -/
+
+/-- **Theorem 7.** `f` is the logarithm of the rate as a function of the logarithm of the stress. If the
+rate over `σ^k` is `p₁` at one stress and `p₂` at a higher one, then somewhere between them the exponent
+is `k` and the logarithm of the gain over that of the ratio of the stresses. -/
+theorem passage {f : ℝ → ℝ} {k σ₁ σ₂ p₁ p₂ : ℝ} (h₁ : 0 < σ₁) (h : σ₁ < σ₂) (hp₁ : 0 < p₁)
+    (hp₂ : 0 < p₂) (hf : ∀ x ∈ Icc (log σ₁) (log σ₂), DifferentiableAt ℝ f x)
+    (e₁ : f (log σ₁) = log (p₁ * σ₁ ^ k)) (e₂ : f (log σ₂) = log (p₂ * σ₂ ^ k)) :
+    ∃ x ∈ Ioo (log σ₁) (log σ₂), deriv f x = k + log (p₂ / p₁) / log (σ₂ / σ₁) := by
+  have h₂ : 0 < σ₂ := h₁.trans h
+  have hl : log σ₁ < log σ₂ := log_lt_log h₁ h
+  obtain ⟨x, hx, e⟩ := exists_deriv_eq_slope f hl
+    (fun x hx => (hf x hx).continuousAt.continuousWithinAt)
+    (fun x hx => (hf x (Ioo_subset_Icc_self hx)).differentiableWithinAt)
+  refine ⟨x, hx, ?_⟩
+  rw [e, e₁, e₂, log_mul hp₂.ne' (rpow_pos_of_pos h₂ k).ne', log_mul hp₁.ne'
+    (rpow_pos_of_pos h₁ k).ne', log_rpow h₂, log_rpow h₁, log_div hp₂.ne' hp₁.ne',
+    log_div h₂.ne' h₁.ne']
+  have : log σ₂ - log σ₁ ≠ 0 := by linarith
+  field_simp
+  ring
+
+/-- **Theorem 8.** Places of many strengths, each with the rate `σ^k φ(s/σ)`, whatever `φ` is. If the number
+of places with strengths near `s` goes as `s^(β-1)` for all `s > 0`, then the sum of the rates goes as `σ^(k + β)`.
+If the integrals are infinite, Lean gives them the value 0 and nothing is said. -/
+theorem spread {k β : ℝ} (φ : ℝ → ℝ) {σ : ℝ} (hσ : 0 < σ) :
+    ∫ s in Ioi (0 : ℝ), s ^ (β - 1) * (σ ^ k * φ (s / σ))
+      = σ ^ (k + β) * ∫ u in Ioi (0 : ℝ), u ^ (β - 1) * φ u := by
+  have h := integral_comp_mul_left_Ioi (fun s => s ^ (β - 1) * (σ ^ k * φ (s / σ))) 0 hσ
+  rw [mul_zero, smul_eq_mul] at h
+  have h' : ∫ s in Ioi (0 : ℝ), s ^ (β - 1) * (σ ^ k * φ (s / σ))
+      = σ * ∫ u in Ioi (0 : ℝ), (σ * u) ^ (β - 1) * (σ ^ k * φ (σ * u / σ)) := by
+    rw [h, ← mul_assoc, mul_inv_cancel₀ hσ.ne', one_mul]
+  rw [h', ← integral_const_mul, ← integral_const_mul]
+  refine setIntegral_congr_fun measurableSet_Ioi fun u hu => ?_
+  have hu : (0 : ℝ) < u := hu
+  rw [mul_rpow hσ.le hu.le, mul_div_cancel_left₀ _ hσ.ne', rpow_add hσ, rpow_sub_one hσ.ne']
+  field_simp
+
+/-- **Theorem 11.** The passage that a spread of strengths makes. `σ = exp x`, and the strongest place has
+the strength `exp m`. The share `(σ/exp m)^β` of the places is free, the others creep `S` times more slowly.
+For `x ≤ m` this is a share. Then the exponent is `k + β w`, where `w` is the part of the creep that the spread adds. It lies between
+`k` and `k + β`, and it is at least `k + β/2` from the stress `exp m (S-1)^(-1/β)` on. -/
+theorem spreadPassage {k β S m x : ℝ} (hβ : 0 < β) (hS : 1 < S) :
+    let p := fun x => exp (β * (x - m))
+    let w := fun x => p x * (1 - 1 / S) / (p x * (1 - 1 / S) + 1 / S)
+    (∀ y, p y + (1 - p y) / S = p y * (1 - 1 / S) + 1 / S) ∧
+      HasDerivAt (fun x => k * x + log (p x + (1 - p x) / S)) (k + β * w x) x ∧
+      k < k + β * w x ∧ k + β * w x < k + β ∧
+      (m - log (S - 1) / β ≤ x → k + β / 2 ≤ k + β * w x) := by
+  intro p w
+  have hS0 : 0 < S := by linarith
+  have hi : 0 < 1 / S := by positivity
+  have hj : 0 < 1 - 1 / S := by rw [sub_pos, div_lt_one hS0]; exact hS
+  have hp : 0 < p x := exp_pos _
+  have e : ∀ y, p y + (1 - p y) / S = p y * (1 - 1 / S) + 1 / S := fun y => by ring
+  have ha : 0 < p x * (1 - 1 / S) := mul_pos hp hj
+  have hw : 0 < w x := by simp only [w]; positivity
+  have hw1 : w x < 1 := by simp only [w]; rw [div_lt_one (by linarith)]; linarith
+  refine ⟨e, ?_, by nlinarith, by nlinarith, fun h => ?_⟩
+  · have h1 : HasDerivAt p (p x * β) x := by
+      have := (((hasDerivAt_id x).sub_const m).const_mul β).exp
+      simpa [p] using this
+    have h2 := ((h1.mul_const (1 - 1 / S)).add_const (1 / S)).log (by linarith : _ ≠ (0 : ℝ))
+    have h3 := ((hasDerivAt_id x).const_mul k).add h2
+    rw [show (fun x => k * x + log (p x + (1 - p x) / S))
+      = fun x => k * x + log (p x * (1 - 1 / S) + 1 / S) from funext fun y => by rw [e y]]
+    convert h3 using 1
+    · rfl
+    · simp only [w]
+      ring
+  · have h1 : log (S - 1) * -1 ≤ β * (x - m) := by
+      have := mul_le_mul_of_nonneg_left h hβ.le
+      rw [mul_sub, mul_div_cancel₀ _ hβ.ne'] at this
+      linarith
+    have h2 : 1 / (S - 1) ≤ p x := by
+      rw [one_div, ← exp_log (show 0 < S - 1 by linarith), ← exp_neg]
+      exact exp_le_exp.2 (by linarith)
+    have h3 : 1 / S ≤ p x * (1 - 1 / S) := by
+      have := mul_le_mul_of_nonneg_right h2 hj.le
+      have q : 1 / (S - 1) * (1 - 1 / S) = 1 / S := by
+        have : S - 1 ≠ 0 := by linarith
+        field_simp
+      linarith
+    have h4 : 1 / 2 ≤ w x := by
+      simp only [w]
+      rw [div_le_div_iff₀ two_pos (by linarith)]
+      linarith
+    nlinarith
+
+/-- **Theorem 9.** Several ways to creep at once, with the rates `exp (f i)`. The exponent is the mean
+of their exponents, weighted by their rates, and its slope is the mean of their slopes and the
+variance of their exponents. -/
+theorem parallel {I : Type*} [Fintype I] [Nonempty I] {f n c : I → ℝ → ℝ}
+    (hf : ∀ i x, HasDerivAt (f i) (n i x) x) (hn : ∀ i x, HasDerivAt (n i) (c i x) x) (x : ℝ) :
+    let w := fun i x => exp (f i x) / ∑ j, exp (f j x)
+    let N := fun x => ∑ i, w i x * n i x
+    HasDerivAt (fun x => log (∑ i, exp (f i x))) (N x) x ∧
+      HasDerivAt N (∑ i, w i x * c i x + ∑ i, w i x * (n i x - N x) ^ 2) x := by
+  intro w N
+  have hZ : 0 < ∑ j, exp (f j x) := Finset.sum_pos (fun j _ => exp_pos _) Finset.univ_nonempty
+  have hZ' : HasDerivAt (fun x => ∑ j, exp (f j x)) (∑ j, exp (f j x) * n j x) x := by
+    have := HasDerivAt.fun_sum (u := Finset.univ) fun j _ => (hf j x).exp
+    exact this
+  have eN : N = fun x => (∑ i, exp (f i x) * n i x) / ∑ j, exp (f j x) := by
+    funext x
+    simp only [N, w, Finset.sum_div]
+    exact Finset.sum_congr rfl fun i _ => by ring
+  have hw : ∑ i, w i x = 1 := by
+    simp only [w, ← Finset.sum_div]
+    exact div_self hZ.ne'
+  constructor
+  · rw [eN]
+    exact hZ'.log hZ.ne'
+  · have h1 : HasDerivAt (fun x => ∑ i, exp (f i x) * n i x)
+        (∑ i, (exp (f i x) * n i x * n i x + exp (f i x) * c i x)) x := by
+      have := HasDerivAt.fun_sum (u := Finset.univ) fun j _ => ((hf j x).exp).mul (hn j x)
+      exact this
+    have h2 := h1.div hZ' hZ.ne'
+    have e1 : ∑ i, w i x * (n i x - N x) ^ 2 = ∑ i, w i x * n i x ^ 2 - N x ^ 2 := by
+      have : ∀ i, w i x * (n i x - N x) ^ 2
+          = w i x * n i x ^ 2 - 2 * N x * (w i x * n i x) + N x ^ 2 * w i x := fun i => by ring
+      simp only [this, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, hw]
+      change _ - 2 * N x * N x + _ = _
+      ring
+    have e2 : ∑ i, w i x * n i x ^ 2 = (∑ i, exp (f i x) * n i x * n i x) / ∑ j, exp (f j x) := by
+      simp only [w, Finset.sum_div]
+      exact Finset.sum_congr rfl fun i _ => by ring
+    have e3 : ∑ i, w i x * c i x = (∑ i, exp (f i x) * c i x) / ∑ j, exp (f j x) := by
+      simp only [w, Finset.sum_div]
+      exact Finset.sum_congr rfl fun i _ => by ring
+    have e : ∑ i, w i x * c i x + ∑ i, w i x * (n i x - N x) ^ 2
+        = ((∑ i, (exp (f i x) * n i x * n i x + exp (f i x) * c i x)) * ∑ j, exp (f j x)
+          - (∑ i, exp (f i x) * n i x) * ∑ j, exp (f j x) * n j x) / (∑ j, exp (f j x)) ^ 2 := by
+      rw [e1, e2, e3, congrFun eN x, Finset.sum_add_distrib]
+      field_simp
+      ring
+    rw [e, eN]
+    exact h2
+
+/-- **Theorem 10.** A threshold `s`: the exponent falls as the stress rises. `σ = exp x`. -/
+theorem threshold {k s x : ℝ} (hk : 0 < k) (hs : 0 < s) (hx : s < exp x) :
+    let n := fun x => k * exp x / (exp x - s)
+    HasDerivAt (fun x => k * log (exp x - s)) (n x) x ∧
+      HasDerivAt n (-(n x * (n x - k) / k)) x ∧ -(n x * (n x - k) / k) < 0 := by
+  intro n
+  have h0 : 0 < exp x - s := by linarith
+  have h1 : HasDerivAt (fun x => exp x - s) (exp x) x := (hasDerivAt_exp x).sub_const s
+  have e : n x - k = k * s / (exp x - s) := by
+    simp only [n]
+    field_simp
+    ring
+  refine ⟨?_, ?_, ?_⟩
+  · convert (h1.log h0.ne').const_mul k using 1
+    simp only [n]
+    ring
+  · have h2 := ((hasDerivAt_exp x).const_mul k).div h1 h0.ne'
+    convert h2 using 1
+    rw [e]
+    simp only [n]
+    field_simp
+    ring
+  · have : 0 < n x := by simp only [n]; positivity
+    rw [e]
+    have : 0 < n x * (k * s / (exp x - s)) / k := by positivity
+    linarith
+
+/-- **Theorem 10.** Heat that helps against a strength `s`: the exponent rises with the stress. -/
+theorem heat {k s x : ℝ} (hs : 0 < s) :
+    let y := fun x => exp x / s
+    let n := fun x => k + y x * cosh (y x) / sinh (y x)
+    HasDerivAt (fun x => k * x + log (sinh (y x))) (n x) x ∧
+      HasDerivAt n (y x * (cosh (y x) * sinh (y x) - y x) / sinh (y x) ^ 2) x ∧
+      0 < y x * (cosh (y x) * sinh (y x) - y x) / sinh (y x) ^ 2 := by
+  intro y n
+  have hy : 0 < y x := div_pos (exp_pos x) hs
+  have hp : 0 < sinh (y x) := sinh_pos_iff.2 hy
+  have h1 : HasDerivAt y (y x) x := (hasDerivAt_exp x).div_const s
+  refine ⟨?_, ?_, ?_⟩
+  · have h2 := ((hasDerivAt_id x).const_mul k).add (h1.sinh.log hp.ne')
+    rw [show n x = k * 1 + cosh (y x) * y x / sinh (y x) by simp only [n]; ring]
+    exact h2
+  · have h2 := ((h1.mul h1.cosh).div h1.sinh hp.ne').const_add k
+    convert h2 using 1
+    have := cosh_sq (y x)
+    congr 1
+    change _ = (y x * cosh (y x) + y x * (sinh (y x) * y x)) * sinh (y x)
+      - y x * cosh (y x) * (cosh (y x) * y x)
+    linear_combination (y x) ^ 2 * this
+  · have h3 : y x < sinh (y x) := self_lt_sinh_iff.2 hy
+    have h4 : 1 ≤ cosh (y x) := one_le_cosh _
+    have : 0 < cosh (y x) * sinh (y x) - y x := by nlinarith
+    positivity
+
+/-! ## Dislocations with two speeds -/
+
+/-- The speed of a dislocation with the force `F` on it, the mobility `M` and the Burgers vector `b`. It
+is `S` times slower while the force is not above `b s`. -/
+def speed (M b S s F : ℝ) : ℝ := if |F| ≤ b * s then M * F / S else M * F
+
+/-- It scales as condition 1 of the draft `creep-exponent` asks with `m = 1`. So `s` is a strength of that
+list, and `S` is a number and not on it. -/
+theorem speed_scales (M b S s F : ℝ) {c : ℝ} (hc : 0 < c) :
+    speed M b S (c * s) (c * F) = c * speed M b S s F := by
+  have : |c * F| ≤ b * (c * s) ↔ |F| ≤ b * s := by
+    rw [abs_mul, abs_of_pos hc, mul_left_comm]
+    exact mul_le_mul_iff_right₀ hc
+  unfold speed
+  simp only [this]
+  split_ifs <;> ring
+
+/-! ## Cases with numbers: the conditions can be met -/
+
+/-- A rate with one length and one strength. -/
+def caseRate (σ μ : ℝ) (l τ : Unit → ℝ) : ℝ :=
+  σ ^ (1 + 2 : ℝ) / μ ^ 2 * (σ * l () / μ * (σ / τ ()) ^ 2)
+
+/-- Theorem 1 for it. -/
+example : caseRate 200 60000 (fun _ => 50) (fun _ => 300) = 200 ^ (1 + 2 : ℝ) / 60000 ^ 2
+    * caseRate 1 1 (fun _ => 200 * 50 / 60000) (fun _ => 300 / 200) :=
+  form (R := caseRate) (m := 1)
+    (fun c hc σ hσ μ hμ l τ => by
+      simp only [caseRate, mul_rpow hc.le hσ.le]
+      rw [mul_div_mul_left _ _ hc.ne']
+      field_simp)
+    (fun c hc σ hσ μ hμ l τ => by
+      simp only [caseRate, mul_rpow hc.le hσ.le, rpow_add hc, rpow_one, rpow_two]
+      rw [mul_div_mul_left _ _ hc.ne']
+      field_simp)
+    (by norm_num) (by norm_num) _ _
+
+private theorem inverse (Q : ℝ) {c T : ℝ} (hc : c ≠ 0) (hT : T ≠ 0) :
+    HasDerivAt (fun T => -Q / (c * T)) (Q / (c * T ^ 2)) T := by
+  have h := ((hasDerivAt_id T).const_mul c).fun_inv (mul_ne_zero hc hT)
+  have e : Q / (c * T ^ 2) = -Q * (-(c * 1) / (c * T) ^ 2) := by field_simp
+  rw [e]
+  exact h.const_mul (-Q)
+
+/-- `-Q/(Rg T)` with `Rg = 0.008314` kJ/(mol K). -/
+theorem arrhenius (Q : ℝ) {T : ℝ} (hT : T ≠ 0) :
+    HasDerivAt (fun T => -Q / (0.008314 * T)) (Q / (0.008314 * T ^ 2)) T :=
+  inverse Q (by norm_num) hT
+
+/-- A strength with `θ = 30` kJ/mol: its logarithm is `30/(Rg T)`. -/
+theorem falling {T : ℝ} (hT : T ≠ 0) :
+    HasDerivAt (fun T => 30 / (0.008314 * T)) (-30 / (0.008314 * T ^ 2)) T := by
+  simpa using arrhenius (-30) hT
+
+/-- Theorem 3. Self-diffusion with 280 kJ/mol and seven powers of the ratio of stress and strength. The
+exponent is 10 and the activation energy 490 kJ/mol. -/
+theorem lineCase : Apparent (fun x T => -280 / (0.008314 * T) + 3 * x
+    + (fun u => 7 * u) (x - 30 / (0.008314 * T))) 0.008314 5 850 10 490 where
+  stress := by
+    have h := (((hasDerivAt_id (5 : ℝ)).const_mul 3).const_add (-280 / (0.008314 * 850))).add
+      (((hasDerivAt_id (5 : ℝ)).sub_const (30 / (0.008314 * 850))).const_mul 7)
+    rw [show (10 : ℝ) = 3 * 1 + 7 * 1 by norm_num]
+    exact h
+  heat := by
+    have h := ((arrhenius 280 (T := 850) (by norm_num)).add_const (3 * 5)).add
+      (((falling (T := 850) (by norm_num)).const_sub 5).const_mul 7)
+    rw [show (490 : ℝ) / (0.008314 * 850 ^ 2) = 280 / (0.008314 * 850 ^ 2)
+      + 7 * -(-30 / (0.008314 * 850 ^ 2)) by norm_num]
+    exact h
+
+example : (490 : ℝ) - 280 = 30 * (10 - 3) :=
+  line (by norm_num) (by norm_num) (by fun_prop) (arrhenius 280 (by norm_num))
+    (falling (by norm_num)) lineCase
+
+/-- Two strengths, one with `θ = 30` and one with `θ = 4`, with the shares 5 and 2. -/
+def twoStrengths (j : Fin 2) (T : ℝ) : ℝ := ![30, 4] j / (0.008314 * T)
+
+theorem twoStrengths_falls (j : Fin 2) {T : ℝ} (hT : T ≠ 0) :
+    HasDerivAt (twoStrengths j) (-(![30, 4] : Fin 2 → ℝ) j / (0.008314 * T ^ 2)) T := by
+  have h := arrhenius (-(![30, 4] : Fin 2 → ℝ) j) hT
+  rw [neg_neg] at h
+  exact h
+
+theorem twoShares (y : Fin 2 → ℝ) : Shares (fun y => 5 * y 0 + 2 * y 1) ![5, 2] y := by
+  unfold Shares
+  have h := ((hasFDerivAt_apply (𝕜 := ℝ) (0 : Fin 2) y).const_mul 5).add
+    ((hasFDerivAt_apply (𝕜 := ℝ) (1 : Fin 2) y).const_mul 2)
+  have e : ∑ j, (![5, 2] : Fin 2 → ℝ) j • ContinuousLinearMap.proj (R := ℝ)
+      (φ := fun _ : Fin 2 => ℝ) j = (5 : ℝ) • ContinuousLinearMap.proj (R := ℝ)
+      (φ := fun _ : Fin 2 => ℝ) 0 + (2 : ℝ) • ContinuousLinearMap.proj (R := ℝ)
+      (φ := fun _ : Fin 2 => ℝ) 1 := by simp [Fin.sum_univ_two]
+  rw [e]
+  exact h
+
+/-- Theorems 2 and 4 for it: the ratio is 158/7, between 4 and 30. -/
+example : (∃ j : Fin 2, 0 < (![5, 2] : Fin 2 → ℝ) j ∧ ((438 : ℝ) - 280) / (10 - 3) ≤ ![30, 4] j) ∧
+    ∃ j : Fin 2, 0 < (![5, 2] : Fin 2 → ℝ) j ∧ ![30, 4] j ≤ ((438 : ℝ) - 280) / (10 - 3) :=
+  between (k := 3) (d := fun T => -280 / (0.008314 * T)) (s := twoStrengths) (x := 5) (T := 850)
+    (Rg := 0.008314) (by norm_num) (by norm_num) (twoShares _) (arrhenius 280 (by norm_num))
+    (fun j => twoStrengths_falls j (by norm_num)) (fun j => by fin_cases j <;> norm_num)
+    { stress := by
+        have h := exponent (k := 3) (d := fun T => -280 / (0.008314 * T)) (s := twoStrengths)
+          (x := 5) (T := 850) (twoShares _)
+        rw [show (10 : ℝ) = 3 + ∑ j, (![5, 2] : Fin 2 → ℝ) j by simp [Fin.sum_univ_two]; norm_num]
+        exact h
+      heat := by
+        have h := energy (k := 3) (x := 5) (twoShares _) (arrhenius 280 (T := 850) (by norm_num))
+          (fun j => twoStrengths_falls j (by norm_num))
+        rw [show (438 : ℝ) = 280 + ∑ j, (![5, 2] : Fin 2 → ℝ) j * (![30, 4] : Fin 2 → ℝ) j by
+          simp [Fin.sum_univ_two]; norm_num]
+        exact h }
+    (by norm_num)
+
+/-- Theorem 5 at 850 K. The strength `exp (5/(Rg T))` has `θ = 5` kJ/mol. The barrier is proportional to it and to
+strength over stress, and it is 14 kJ/mol high at this stress. -/
+example : (14 : ℝ) / (0.008314 * 850)
+    = ((280 + 14 * (1 + 10 / (0.008314 * 850))) - 280 - 5 * ((3 + 14 / (0.008314 * 850)) - 3))
+      / (0.008314 * 850 + 5) := by
+  set y : ℝ := 10 / (0.008314 * 850) with hy
+  have hS := (arrhenius (-5) (T := 850) (by norm_num)).exp
+  have h := barrier (k := 3) (a := 2) (v := 14) (d := fun T => -280 / (0.008314 * T))
+    (S := fun T => exp (5 / (0.008314 * T))) (g := fun u => exp (-u)) (x := y) (T := 850)
+    (Rg := 0.008314) (Q₀ := 280) (θ := 5) (n := 3 + 14 / (0.008314 * 850))
+    (Q := 280 + 14 * (1 + y)) (by norm_num) (by norm_num) (exp_pos _) (by norm_num)
+    (by fun_prop) (arrhenius 280 (by norm_num))
+    (by
+      simp only [neg_neg] at hS
+      convert hS using 1
+      ring)
+    { stress := by
+        have h := (((hasDerivAt_id y).const_mul 3).const_add (-280 / (0.008314 * 850))).const_add 2
+        have h' := (((hasDerivAt_id y).const_sub y).exp.const_mul (14 / (0.008314 * 850)))
+        convert h.sub h' using 1
+        · funext x
+          simp only [log_exp, Pi.sub_apply, id]
+          rw [show y - x = 5 / (0.008314 * 850) + -(x - 5 / (0.008314 * 850)) by rw [hy]; ring,
+            exp_add]
+          ring
+        · simp
+      heat := by
+        have h := (((arrhenius 280 (T := 850) (by norm_num)).add_const (3 * y)).const_add 2)
+        have h1 := ((arrhenius (-10) (T := 850) (by norm_num)).sub_const y).exp
+        have h2 := (arrhenius (-14) (T := 850) (by norm_num)).mul h1
+        convert h.sub h2 using 1
+        · funext T
+          simp only [log_exp, Pi.sub_apply, Pi.mul_apply, neg_neg]
+          rw [show 10 / (0.008314 * T) - y
+            = 5 / (0.008314 * T) + -(y - 5 / (0.008314 * T)) by ring, exp_add]
+          ring
+        · simp only [neg_neg]
+          rw [← hy, sub_self, exp_zero, hy]
+          norm_num }
+  simp only [log_exp] at h
+  rw [← h, show -(y - 5 / (0.008314 * 850)) = -(5 / (0.008314 * 850)) by rw [hy]; ring, exp_neg]
+  field_simp
+
+/-- A power law of creep: `n` powers of the stress and the activation energy `Q`. -/
+theorem power_has (a n Q : ℝ) {p : ℝ × ℝ} (hT : p.2 ≠ 0) :
+    Has (fun p => a + n * p.1 + -Q / (0.008314 * p.2)) 0.008314 n Q p := by
+  have h := ((hasFDerivAt_fst (𝕜 := ℝ) (p := p)).const_mul n).const_add a
+  exact h.add ((arrhenius Q hT).comp_hasFDerivAt p hasFDerivAt_snd)
+
+/-- Theorem 6. Exponents 3 and 10 with 280 and 490 kJ/mol. The stress between them falls with 30 kJ/mol. -/
+example : HasDerivAt (fun T : ℝ => 30 / (0.008314 * T))
+    (-((490 - 280) / (10 - 3)) / (0.008314 * 850 ^ 2)) 850 := by
+  refine crossing (f := fun p => 0 + 3 * p.1 + -280 / (0.008314 * p.2))
+    (g := fun p => 0 + 10 * p.1 + -490 / (0.008314 * p.2)) (power_has 0 3 280 (by norm_num))
+    (power_has 0 10 490 (by norm_num)) (by norm_num) (falling (by norm_num)).differentiableAt
+    (Eventually.of_forall fun t => ?_)
+  simp only
+  ring
+
+/-- Theorem 7. From 69 to 241 MPa the rate over stress³ rises 10 000 times. Then the exponent is
+somewhere above 10. -/
+example {f : ℝ → ℝ} (hf : Differentiable ℝ f) (e₁ : f (log 69) = log (1 * 69 ^ (3 : ℝ)))
+    (e₂ : f (log 241) = log (10000 * 241 ^ (3 : ℝ))) : ∃ x, 10 < deriv f x := by
+  obtain ⟨x, -, h⟩ := passage (by norm_num) (by norm_num) one_pos (by norm_num)
+    (fun x _ => hf x) e₁ e₂
+  refine ⟨x, ?_⟩
+  have h1 : (0 : ℝ) < log (241 / 69) := log_pos (by norm_num)
+  have h2 : 7 * log (241 / 69) < log (10000 / 1) := by
+    rw [← log_rpow (by norm_num)]
+    exact log_lt_log (by positivity) (by norm_num)
+  rw [h]
+  have := (lt_div_iff₀ h1).2 h2
+  linarith
+
+/-- Theorem 8 with seven powers from the spread: places of the strength `s` creep with `σ³ exp(-s/σ)`,
+and their number goes as `s⁶`. The mean is finite, `720 σ¹⁰`. -/
+example {σ : ℝ} (hσ : 0 < σ) :
+    ∫ s in Ioi (0 : ℝ), s ^ ((7 : ℝ) - 1) * (σ ^ (3 : ℝ) * exp (-(s / σ))) = 720 * σ ^ (10 : ℝ) := by
+  have h := spread (k := 3) (β := 7) (fun u => exp (-u)) hσ
+  have g := Real.Gamma_eq_integral (s := 7) (by norm_num)
+  have f : Real.Gamma 7 = 720 := by
+    rw [show (7 : ℝ) = (6 : ℕ) + 1 by norm_num, Real.Gamma_nat_eq_factorial]
+    norm_num [Nat.factorial]
+  rw [h, show ∫ u in Ioi (0 : ℝ), u ^ ((7 : ℝ) - 1) * exp (-u) = 720 by
+    rw [← f, g]; simp only [mul_comm]]
+  norm_num
+  ring
+
+/-- Theorem 11. Seven powers from the spread, held places 129 times slower, the strongest at 200 MPa. From
+100 MPa on the exponent is at least 6.5, and it stays below 10. -/
+example : ∃ n : ℝ, HasDerivAt (fun x => 3 * x + log (exp (7 * (x - log 200))
+    + (1 - exp (7 * (x - log 200))) / 129)) n (log 100) ∧ 6.5 ≤ n ∧ n < 10 := by
+  obtain ⟨-, h, -, h1, h2⟩ := spreadPassage (k := 3) (β := 7) (S := 129) (m := log 200)
+    (x := log 100) (by norm_num) (by norm_num)
+  refine ⟨_, h, ?_, by linarith⟩
+  have : log 200 - log (129 - 1) / 7 ≤ log 100 := by
+    rw [show (129 - 1 : ℝ) = 2 ^ (7 : ℕ) by norm_num, log_pow,
+      show (200 : ℝ) = 2 * 100 by norm_num, log_mul (by norm_num) (by norm_num)]
+    push_cast
+    linarith
+  linarith [h2 this]
+
+/-- Theorem 10 at 150 MPa. A threshold of 100 MPa with `k = 3` gives `n = 9`. -/
+example : HasDerivAt (fun x => 3 * log (exp x - 100)) 9 (log 150) := by
+  have h := (threshold (k := 3) (s := 100) (x := log 150) (by norm_num) (by norm_num)
+    (by rw [exp_log] <;> norm_num)).1
+  simp only [exp_log (show (0 : ℝ) < 150 by norm_num)] at h
+  convert h using 1
+  norm_num
+
+/-- Theorem 9. Two ways to creep with the exponents 3 and 13, where they are equally fast: the exponent is 8. -/
+example : HasDerivAt (fun x => log (exp (3 * x) + exp (13 * x))) 8 0 := by
+  have h := (parallel (f := fun (i : Fin 2) x => (![3, 13] : Fin 2 → ℝ) i * x)
+    (n := fun i _ => (![3, 13] : Fin 2 → ℝ) i) (c := fun _ _ => 0)
+    (fun i x => by simpa using (hasDerivAt_id x).const_mul ((![3, 13] : Fin 2 → ℝ) i))
+    (fun i x => hasDerivAt_const x _) 0).1
+  simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at h
+  convert h using 1
+  norm_num
+
+/-- Theorem 9, the second half, for the same two ways: the exponent rises by 25, the variance of 3 and 13. -/
+example : HasDerivAt (fun x => ∑ i : Fin 2, exp ((![3, 13] : Fin 2 → ℝ) i * x)
+    / (∑ j : Fin 2, exp ((![3, 13] : Fin 2 → ℝ) j * x)) * (![3, 13] : Fin 2 → ℝ) i) 25 0 := by
+  have h := (parallel (f := fun (i : Fin 2) x => (![3, 13] : Fin 2 → ℝ) i * x)
+    (n := fun i _ => (![3, 13] : Fin 2 → ℝ) i) (c := fun _ _ => 0)
+    (fun i x => by simpa using (hasDerivAt_id x).const_mul ((![3, 13] : Fin 2 → ℝ) i))
+    (fun i x => hasDerivAt_const x _) 0).2
+  convert h using 1
+  simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
+  norm_num
+
+/-- Theorem 10 at 140 MPa. Heat that helps against a strength of 20 MPa, with `k = 3`: `n` is above 10. -/
+example : ∃ n : ℝ, HasDerivAt (fun x => 3 * x + log (sinh (exp x / 20))) n (log 140) ∧ 10 < n := by
+  refine ⟨_, (heat (k := 3) (s := 20) (x := log 140) (by norm_num)).1, ?_⟩
+  have e : exp (log 140) / 20 = 7 := by rw [exp_log (by norm_num)]; norm_num
+  simp only [e]
+  have h : 0 < sinh 7 := sinh_pos_iff.2 (by norm_num)
+  have : 7 < 7 * cosh 7 / sinh 7 := by
+    rw [lt_div_iff₀ h]
+    linarith [sinh_lt_cosh 7]
+  linarith
+
+end StressExponent

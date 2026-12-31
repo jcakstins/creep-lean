@@ -77,3 +77,22 @@ before the rule was written, and gave about 9.3, where the mean law of the casts
 - **P8.** For each group of Type 316 in the database, and for each cast of Type 304 with a slow test: the straight line in ln R against ln σ from the test at the lowest stress to the rate of γ-iron at the tensile
   strength of that temperature (ORNL-5285, equations 17 and 19, for the steel as received). It predicts the rate at the highest stress. Groups count if the highest stress is at least 1.25 times the lowest. The
   prediction passes if the median of |log₁₀(predicted/measured)| is below 0.5, as in P2, and below that of the line with n = 10 from the same slow test.
+
+## Fourth amendment, 31 December 2026, after an independent review of P1 to P8
+
+**No extrapolation.** No conclusion may use a value outside the range in which it was measured, in stress, temperature or exponent. The consequences for the rules above:
+
+- **P2 is withdrawn.** It carries tests at 207 and 241 MPa on to 69 to 117 MPa. All three laws had failed it.
+- **P3, first part, is withdrawn.** The measured exponents lie between 7.5 and 10.7, and the rule reads Q at n = 3. The second part stays.
+- **P8 is withdrawn.** It uses the creep law of γ-iron below the temperatures and above the stresses at which it was measured. It had failed.
+- **P3, P6 and P7 use only pairs of temperatures whose stress ranges overlap,** and evaluate n and Q inside the overlap. The pair 649 and 760 °C of heat HEDL2990 has a gap of 131 to 152 MPa and is left out. This was allowed by the
+  program and not by the rule. Groups without a named heat are left out as well, because P1 to P8 ask for one heat.
+- **The activation energy of the 20 casts of Type 304 is withdrawn.** No two temperatures share a stress.
+- **P4 is also counted with one vote for each source.** P5 is also given without the ranges with n below 3.
+- **θ between two ranges** is evaluated where the two laws meet, or taken from a measured transition stress.
+
+**What is added. These are descriptions and not tests, because the data had been seen.**
+
+- The mean exponent of Type 304 in three intervals of stress that are each bounded by measured rates: 69 to 117, 117 to 207 and 207 to 241 MPa.
+- For each pair: the activation energy that diffusion would need if every strength followed the modulus and heat did not help, Q − θ_μ (n − 3). It is compared with the measured energies of diffusion.
+- The sizes that P1 asks for, which the first version did not report.
