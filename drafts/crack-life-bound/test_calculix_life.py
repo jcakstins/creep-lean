@@ -620,7 +620,7 @@ def held_side(crack: float, free: float, unit: float = 1.0, lean: float = 0.0) -
     return (nodes + "*ELEMENT" + rest).replace("LIGAMENT, 2, 2\n", "LIGAMENT, 2, 2\n" + held)
 
 
-@pytest.mark.parametrize("unit", [1.0, 3e4, 1e10])
+@pytest.mark.parametrize("unit", [1.0, 3e4, 1e13])
 def test_a_lost_support_is_no_crack_growth_on_one_plane(tmp_path, unit):
     """The left side is held in x. When a part of it comes free, that is not hidden in the area,
     and the planes stay two in any unit of length."""
@@ -719,13 +719,47 @@ def test_a_crack_from_a_side_under_pressure_is_refused(tmp_path):
         same_component([read(tmp_path, text) for text in loaded], np.array([0, 0.2]), 1)
 
 
+@pytest.mark.parametrize("gap", [0, 1e-10, 1e-7, 8e-6])
+def test_a_crack_that_is_drawn_a_little_open_is_a_crack(tmp_path, gap):
+    """Its mouth is open by the gap, and its new part is closed."""
+
+    def inside(tip: float, load: str) -> Model:
+        text = double("CPS8", (-0.1, tip)).replace("*CLOAD", load + "*CLOAD")
+        return read(tmp_path, re.sub(r"^(\d+), (\S+), -0.0$", lambda m: (
+            f"{m[1]}, {m[2]}, {-gap * max(0, 1 - float(m[2]) / 0.2):.15g}"
+        ), text, flags=re.MULTILINE))  # fmt: skip
+
+    def half(tip: float, load: str) -> Model:
+        text = deck("CPS4", np.linspace(0, 1, 11), LONG, lambda x: x < tip - 1e-9, 1, 3, 1.0)
+        nodes, rest = text.replace("*CLOAD", load + "*CLOAD").split("*ELEMENT", 1)
+        nodes = re.sub(r"^(\d+), (\S+), 0$", lambda m: (
+            f"{m[1]}, {m[2]}, {gap * max(0, 1 - float(m[2]) / 0.2):.15g}"
+        ), nodes, flags=re.MULTILINE)  # fmt: skip
+        return read(tmp_path, nodes + "*ELEMENT" + rest)
+
+    for body, copies in ((inside, 1), (half, 2)):
+        stages = [body(tip, "") for tip in (0.2, 0.4)]
+        assert same_component(stages, np.array([0, 0.2]), copies)[0] == pytest.approx([0, 0.2])
+        stages = [body(tip, "*DLOAD\n1, P4, 0.5\n") for tip in (0.2, 0.4)]
+        with pytest.raises(ValueError, match="begins at a side under pressure"):
+            same_component(stages, np.array([0, 0.2]), copies)
+        stages = [body(tip, "*DLOAD\n1, P1, 0.5\n") for tip in (0.2, 0.4)]
+        with pytest.raises(ValueError, match=r"acts on the (face|plane)"):
+            same_component(stages, np.array([0, 0.2]), copies)
+    assert Surface.of(inside(0.2, "")).inner_cracks() == pytest.approx(0.2)
+    side = Surface.of(inside(0.2, "*DLOAD\n1, P4, 0.5\n"))
+    side.ends[side.pressure > 0] += gap / 2  # a tiny bevel lies between the two
+    with pytest.raises(ValueError, match="begins at a side under pressure"):
+        side.no_pressure_near({piece.side for piece in side.cracks()})
+
+
 def test_a_slender_body_is_compared_as_closely(tmp_path):
-    """The wall is a little thicker in the later file, and the body 200 times as long as wide."""
-    long = np.array([0, 0.1, 0.3, 1, 5, 20, 100, 200.0])
+    """The wall is a little thicker in the later file, and the body 2000 times as long as wide."""
+    long = np.array([0, 0.1, 0.3, 1, 5, 20, 100, 500, 2000.0])
     first, same, *others = (
         read(tmp_path, deck("CPS4", np.linspace(0, wide, 11), long,
                             lambda x, a=wide * tip: x < a - 1e-9, 1, 10, 1.0))
-        for wide, tip in ((1.0, 0.1), (1.0, 0.2), (1.00001, 0.2), (1.000195, 0.2), (1.02, 0.2))
+        for wide, tip in ((1.0, 0.1), (1.0, 0.2), (1.000001, 0.2), (1.00001, 0.2), (1.02, 0.2))
     )  # fmt: skip
     assert same_component([first, same], np.array([0, 0.1]), 2)[0] == pytest.approx([0, 0.1])
     for other in others:
@@ -805,11 +839,12 @@ def test_a_slanted_side_needs_the_same_nodes_or_many_digits(tmp_path):
     area = np.array([0, 0.2])
     for first, later in (
         (stage(0.2, 6), stage(0.4, 6)),
-        (stage(0.2, 12), stage(0.4, 12, cells=7)),
+        (stage(0.2, 15), stage(0.4, 15, cells=7)),
     ):
         assert same_component([first, later], area, 2)[0] == pytest.approx(area)
-    with pytest.raises(ValueError, match="need the same nodes in all files, or places with many"):
-        same_component([stage(0.2, 6), stage(0.4, 6, cells=7)], area, 2)
+    for digits in (6, 10):
+        with pytest.raises(ValueError, match="the same nodes or places with 14 digits"):
+            same_component([stage(0.2, digits), stage(0.4, digits, cells=7)], area, 2)
 
 
 def test_small_elements_in_a_long_body_are_accepted(tmp_path):

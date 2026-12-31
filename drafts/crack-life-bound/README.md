@@ -2,7 +2,7 @@
 
 **Draft.** Not a paper of the series and not sealed. The theorems are proved in Lean and the numbers come from
 programs. One reviewer who started from nothing could not break Theorems 1 and 2. They found nine faults in
-the printed conditions of Theorems 3 and 4, in the program and in the text. Five more reviewers tried to break
+the printed conditions of Theorems 3 and 4, in the program and in the text. Six more reviewers tried to break
 the tool for CalculiX. The bounds held in all their cases, but each of them found files for which the printed time was
 too long, at worst 40 times. All faults that were found are corrected and listed at the end.
 
@@ -324,9 +324,12 @@ to 1 part in 100 000. The tool also checks that the surface and the crack faces 
 that move as one on every piece. The forces must be the same too. Only two differences are allowed: two new faces that lie on each other without load, and a part of a plane of symmetry that
 is no longer held. No body has two parallel planes of symmetry, so they are refused. Such a part must be exactly parallel to an axis, and in a body of revolution normal to its axis. Cracks on two such planes, in one file or in different ones, need at least four `--copies`. No load may act on
 the faces of a crack or beside it on its plane of symmetry, and no crack may begin at a side under pressure. The body may not lie on both sides of a plane of symmetry. Places in two files are the same
-only if they are nearer than one part in 10⁹ of the size of the body. (Along a side the limit is four times this.) So the files must describe the same body in all digits.
-The mesh inside may differ, and so may the nodes on sides that are parallel to an axis. Sides that are curved or slanted need the same nodes in all files, or places with
-about ten digits. The area
+only if they are nearer than one part in 10¹² of the size of the body. (Along a side the limit is four times this.) So the files must describe the same body in all digits.
+The mesh inside may differ, and so may the nodes on sides that are parallel to an axis. A curved side needs the same nodes in all files. A slanted side needs the same nodes or
+places with about 14 digits.
+
+In one file, two faces are taken as a crack if they are nearer than 1/100 000 of the size of the body. A crack that is drawn wider open is taken as a notch. If pressure gets into it, the pressure must
+act on its faces in the files. The tool then refuses a crack that grows from it. The tool cannot see that such a pressure is missing. The area
 of the new faces is measured and used for the time. The area that is typed in must agree with it to 0.2 %. The tool also prints the area of the cracks inside the first
 file and the area on each plane where a support is gone, so that a crack that is there by mistake can be seen.
 
@@ -375,7 +378,8 @@ The least time holds for steady creep under this load if
   and no strip that is left breaks at once,
 - no other cracks with the same added area have a higher creep power than the upper value above,
 - the fronts together are never longer than --front, and none grows faster than the growth law,
-- the cracks stay open, and no load acts on their faces,
+- the cracks stay open, no load acts on their faces, and pressure gets into no gap where the
+  files have none,
 - the planes on which a support is gone are planes of symmetry of the component.
 The least time with early creep holds if also
 - no front grows faster than the growth law with C(t) in place of C*, and C(t) is not above that of
@@ -551,7 +555,16 @@ Another reviewer read corrections 20 to 31 and found that two of them, 27 and 30
 34. A body on both sides of a "plane of symmetry" was accepted.
 35. The heading on early creep in `theory.html` had no condition. This is correction 20 again.
 
-No reviewer has read corrections 32 to 35.
+One more reviewer read corrections 32 to 35 and found these.
+
+36. For correction 32 the strict limit was also used inside one file, where the tool looks for faces that are close together. A crack that was drawn open by a millionth of the
+    size of the body was then no crack. If it began at a side under pressure, the files were accepted, and the time was 2.1 times too long. The strict limit now holds only between
+    files.
+37. One part in 10⁹ was still too wide for very slender bodies. For a strip 2500 times as long as wide the time was 8 % too long. The limit is now one part in 10¹².
+38. The text said that places with many digits are enough for curved sides. They are not. Curved sides need the same nodes.
+
+No reviewer has read corrections 36 to 38. The author ran most of the reviewers' files for corrections 32 to 37 again. The unsafe
+ones are refused. The correct ones are accepted, except slanted sides with other nodes and fewer than 14 digits, and one typed-in area that was off by more than 0.2 %.
 
 ## References
 

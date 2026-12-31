@@ -47,8 +47,8 @@ IGNORED |= {"ELEMENT OUTPUT", "TIME POINTS", "DENSITY", "ELASTIC", "END STEP", "
 READ = {"NODE", "ELEMENT", "NSET", "ELSET", "SURFACE", "MATERIAL", "CREEP", "SOLID SECTION"}
 READ |= {"BOUNDARY", "EQUATION", "CLOAD", "DLOAD", "DSLOAD", "STEP"}
 POISSON = 0.49999  # of the linear run, near constant volume
-SAME = 1e-9  # places in two files are the same if nearer than this share of the size of the body
-CLOSE = 1e-5  # a node so near to the side of an element in the same file lies on it
+SAME = 1e-12  # places in two files are the same if nearer than this share of the size of the body
+CLOSE = 1e-5  # in one file, a node so near to a side lies on it, and two faces so near are a crack
 SMALLEST = 1e-20
 """CalculiX 2.21 takes any creep constant below this as this, without a warning."""
 
@@ -60,7 +60,8 @@ The least time holds for steady creep under this load if
   and no strip that is left breaks at once,
 - no other cracks with the same added area have a higher creep power than the upper value above,
 - the fronts together are never longer than --front, and none grows faster than the growth law,
-- the cracks stay open, and no load acts on their faces,
+- the cracks stay open, no load acts on their faces, and pressure gets into no gap where the
+  files have none,
 - the planes on which a support is gone are planes of symmetry of the component."""
 EARLY = """The least time with early creep holds if also
 - no front grows faster than the growth law with C(t) in place of C*, and C(t) is not above that of
@@ -716,7 +717,8 @@ class Surface(NamedTuple):
     group: np.ndarray
     pressure: np.ndarray
     wide: float  # the thickness, or 0 for a body of revolution
-    reach: float  # places nearer than this are the same
+    reach: float  # places in two files that are nearer than this are the same
+    close: float  # and what is nearer than this in one file touches
 
     @classmethod
     def of(cls, model: Model) -> Surface:
@@ -731,10 +733,10 @@ class Surface(NamedTuple):
         third[number.ravel()] = np.repeat(middle, 3, axis=0)
         inner = third[np.bincount(number.ravel()) == 1] - ends.mean(axis=1)
         normal *= -np.sign((normal * inner).sum(axis=1))[:, None]
-        reach = SAME * float(np.ptp(body.nodes, axis=0).max())
+        size = float(np.ptp(body.nodes, axis=0).max())
         wide = 0.0 if model.kind == REVOLUTION else model.thickness
         pressure = -(body.traction * normal).sum(axis=1)
-        return cls(ends, normal, body.held, body.group, pressure, wide, reach)
+        return cls(ends, normal, body.held, body.group, pressure, wide, SAME * size, CLOSE * size)
 
     def area(self, side: int, start: float, stop: float) -> float:
         """The area of a part of a side in the model."""
@@ -758,10 +760,17 @@ class Surface(NamedTuple):
         d = int(np.argmax(np.abs(self.normal[side])))
         return d, float(self.ends[side, :, d].mean())
 
-    def on(self, other: Surface, turn: int = 1) -> tuple[list[Piece], list[Piece]]:
+    def cracks(self) -> list[Piece]:
+        """The faces of the cracks in the model. A crack may be drawn a little open."""
+        return self.on(self, -1, self.close)[0]
+
+    def on(
+        self, other: Surface, turn: int = 1, within: float | None = None
+    ) -> tuple[list[Piece], list[Piece]]:
         """The parts of the sides here that lie on sides there with the same outward normal, or for
         turn = -1 with the opposite one, and the parts that lie on none."""
         found, bare = [], []
+        within = self.reach if within is None else within
         for i, (a, b) in enumerate(self.ends):
             size = float(np.linalg.norm(b - a))
             along = (b - a) / size
@@ -772,7 +781,7 @@ class Surface(NamedTuple):
             near &= high - low > 4 * self.reach
             slope = (h[:, 1] - h[:, 0]) / np.where(near, s[:, 1] - s[:, 0], 1)
             for x in (low, high):
-                near &= np.abs(h[:, 0] + slope * (x - s[:, 0])) <= self.reach
+                near &= np.abs(h[:, 0] + slope * (x - s[:, 0])) <= within
             end = 0.0
             for j in sorted(np.flatnonzero(near), key=lambda j: low[j]):
                 if low[j] < end - 4 * self.reach:
@@ -787,14 +796,14 @@ class Surface(NamedTuple):
 
     def inner_cracks(self) -> float:
         """The area of the cracks in the model whose two faces lie on each other."""
-        return sum(self.area(p.side, p.start, p.stop) for p in self.on(self, -1)[0]) / 2
+        return sum(self.area(p.side, p.start, p.stop) for p in self.cracks()) / 2
 
     def no_pressure_near(self, sides: Iterable[int]) -> None:
         """A pressure beside the mouth of a crack would act in the crack too."""
         loaded = self.ends[self.pressure > 0].reshape(-1, 2)
         for side in sides:
             away = np.linalg.norm(self.ends[side][:, None] - loaded, axis=2)
-            if (away <= 4 * self.reach).any():
+            if (away <= 4 * self.close).any():
                 raise ValueError(
                     "a crack begins at a side under pressure. The pressure would act on the faces "
                     "of the crack too, and this program does not know such cracks"
@@ -803,7 +812,7 @@ class Surface(NamedTuple):
 
 def open_faces(surface: Surface) -> None:
     """No load and no support may act on two sides that lie on each other."""
-    faces = {piece.side for piece in surface.on(surface, -1)[0]}
+    faces = {piece.side for piece in surface.cracks()}
     if any(not surface.free(side) for side in faces):
         raise ValueError("a load or a support acts on the face of a crack")
     surface.no_pressure_near(faces)
@@ -818,9 +827,8 @@ def compare(
     if first.on(later)[1]:
         raise ValueError(
             "an outer side of the first file is missing in a later file, or lies elsewhere. "
-            f"Places are the same if they are nearer than {later.reach:.2g}. Sides that are curved "
-            "or not parallel to an axis need the same nodes in all files, or places with many "
-            "digits"
+            f"Places are the same if they are nearer than {later.reach:.2g}. A curved side needs "
+            "the same nodes in all files, and a slanted one the same nodes or places with 14 digits"
         )
     new, partner, planes = 0.0, {}, {}
     highest = max(np.abs(first.pressure).max(), np.abs(later.pressure).max())
@@ -844,8 +852,8 @@ def compare(
         raise ValueError("the files differ in the sides that move as one")
     for d, place in planes:
         for surface in (first, later):
-            level = np.abs(surface.ends[:, :, d] - place).max(axis=1) <= 4 * surface.reach
-            level = np.flatnonzero(level)
+            level = np.abs(surface.ends[:, :, d] - place).max(axis=1) <= 4 * surface.close
+            level = np.flatnonzero(level & (np.abs(surface.normal[:, d]) > 0.5))
             low, high = surface.ends[:, :, d].min(), surface.ends[:, :, d].max()
             if low < place - 4 * surface.reach and high > place + 4 * surface.reach:
                 raise ValueError(
