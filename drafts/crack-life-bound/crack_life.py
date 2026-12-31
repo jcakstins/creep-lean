@@ -227,8 +227,9 @@ def one_step(area, rise, tips):
     return area ** (1 + Q) / (tips * rise**Q)
 
 
-def in_steps(area, power, tips):
-    """Theorem 2 for the best choice of the steps: the lower convex hull of the points."""
+def in_steps(area, power, tips, q=Q):
+    """Theorem 2 with D = 1 for the best choice of the steps: the lower convex hull of the
+    points."""
     hull = [(area[0], power[0])]
     for a, p in zip(area[1:], power[1:], strict=True):
         while len(hull) > 1 and (p - hull[-1][1]) * (hull[-1][0] - hull[-2][0]) <= (
@@ -237,7 +238,7 @@ def in_steps(area, power, tips):
             hull.pop()
         hull.append((a, p))
     d = np.diff(np.array(hull), axis=0)
-    return float((d[:, 0] * (d[:, 1] / d[:, 0]) ** -Q).sum() / tips)
+    return float((d[:, 0] * (d[:, 1] / d[:, 0]) ** -q).sum() / tips)
 
 
 def strips(n, height, cut):

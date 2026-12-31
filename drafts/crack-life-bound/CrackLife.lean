@@ -12,6 +12,9 @@ import Mathlib
 * `bar_life`: Theorem 4, the guaranteed life of that bar.
 * `steady_sharp`: Theorem 1 cannot be improved.
 * `Wires`: an example with numbers, to which Theorem 4 is applied.
+* `Early.life`: Theorem 5, Theorem 2 for a growth law that is faster at the start.
+* `Transient.life`: Theorem 6, the same for the formula of R5 for `C(t)`.
+* `Transient.sharp`: Theorem 6 cannot be improved. It is applied there.
 -/
 open MeasureTheory Set
 noncomputable section
@@ -876,5 +879,642 @@ example : ∑ i ∈ Finset.range 2, ((i + 1 : ℕ) / 5 - (i : ℕ) / 5 : ℝ)
     rw [F_univ, power_eq (by norm_num), power_eq (by norm_num)]; norm_num
 
 end Wires
+
+
+/-! ## Early creep -/
+
+/-- The factor `g` between the times `0` and `T`, and `1` outside. -/
+def factor (T : ℝ) (g : ℝ → ℝ) : ℝ → ℝ := (Ioc 0 T).piecewise g 1
+
+/-- The changed time: `∫ g` from `0` to `t`. -/
+def clock (T : ℝ) (g : ℝ → ℝ) (t : ℝ) : ℝ := ∫ s in (0 : ℝ)..t, factor T g s
+
+section Clock
+variable {T : ℝ} {g : ℝ → ℝ} (gi : IntegrableOn g (Ioc 0 T))
+
+theorem factor_eq {t : ℝ} (ht : t ∈ Ioc 0 T) : factor T g t = g t := piecewise_eq_of_mem _ _ _ ht
+
+theorem factor_out {t : ℝ} (ht : t ∉ Ioc 0 T) : factor T g t = 1 := piecewise_eq_of_notMem _ _ _ ht
+
+theorem factor_pos (gp : ∀ t ∈ Ioc 0 T, 0 < g t) (t : ℝ) : 0 < factor T g t := by
+  by_cases h : t ∈ Ioc 0 T
+  · rw [factor_eq h]; exact gp t h
+  · rw [factor_out h]; exact one_pos
+
+theorem factor_meas (gm : Measurable g) : Measurable (factor T g) :=
+  gm.piecewise measurableSet_Ioc measurable_one
+
+include gi
+
+theorem factor_int (a b : ℝ) : IntervalIntegrable (factor T g) volume a b := by
+  rw [intervalIntegrable_iff]
+  refine IntegrableOn.congr_fun_ae (f := (Ioc 0 T).indicator g + (Ioc 0 T)ᶜ.indicator 1) ?_
+    (Filter.Eventually.of_forall fun t => by
+      by_cases h : t ∈ Ioc 0 T
+      · simp only [Pi.add_apply]
+        rw [indicator_of_mem h, indicator_of_notMem (by simpa using h), factor_eq h, add_zero]
+      · simp only [Pi.add_apply]
+        rw [indicator_of_notMem h, indicator_of_mem (by simpa using h), factor_out h]; simp)
+  exact ((gi.integrable_indicator measurableSet_Ioc).integrableOn).add
+    ((integrableOn_const (by simp)).indicator measurableSet_Ioc.compl)
+
+theorem clock_sub (a b : ℝ) : clock T g b - clock T g a = ∫ t in a..b, factor T g t :=
+  intervalIntegral.integral_interval_sub_left (factor_int gi _ _) (factor_int gi _ _)
+
+omit gi in
+theorem clock_zero : clock T g 0 = 0 := intervalIntegral.integral_same
+
+omit gi in
+theorem clock_end (hT : 0 ≤ T) : clock T g T = ∫ t in (0 : ℝ)..T, g t := by
+  unfold clock
+  rw [intervalIntegral.integral_of_le hT, intervalIntegral.integral_of_le hT]
+  exact setIntegral_congr_fun measurableSet_Ioc fun t ht => factor_eq ht
+
+theorem clock_strict (gp : ∀ t ∈ Ioc 0 T, 0 < g t) : StrictMono (clock T g) := fun a b hab => by
+  have := intervalIntegral.intervalIntegral_pos_of_pos (factor_int gi a b) (factor_pos gp) hab
+  linarith [clock_sub gi a b]
+
+theorem clock_cont : Continuous (clock T g) :=
+  intervalIntegral.continuous_primitive (factor_int gi) 0
+
+theorem clock_surj : Function.Surjective (clock T g) := by
+  refine (clock_cont gi).surjective ?_ ?_
+  · have h : (fun t => clock T g T + (t - T)) =ᶠ[Filter.atTop] clock T g := by
+      filter_upwards [Filter.eventually_ge_atTop T] with t ht
+      have e : ∫ s in T..t, factor T g s = ∫ _ in T..t, (1 : ℝ) := by
+        refine intervalIntegral.integral_congr_ae (Filter.Eventually.of_forall fun s hs => ?_)
+        rw [uIoc_of_le ht] at hs
+        exact factor_out fun h => absurd h.2 (not_le.2 hs.1)
+      have := clock_sub gi T t
+      rw [e, intervalIntegral.integral_const, smul_eq_mul, mul_one] at this; linarith
+    refine Filter.Tendsto.congr' h (Filter.tendsto_atTop_add_const_left _ _ ?_)
+    exact Filter.tendsto_atTop_add_const_right _ (-T) Filter.tendsto_id
+  · have h : id =ᶠ[Filter.atBot] clock T g := by
+      filter_upwards [Filter.eventually_le_atBot 0] with t ht
+      have e : ∫ s in t..0, factor T g s = ∫ _ in t..0, (1 : ℝ) := by
+        refine intervalIntegral.integral_congr_ae (Filter.Eventually.of_forall fun s hs => ?_)
+        rw [uIoc_of_le ht] at hs
+        exact factor_out fun h => absurd h.1 (not_lt.2 hs.2)
+      have := clock_sub gi t 0
+      rw [e, intervalIntegral.integral_const, smul_eq_mul, mul_one, clock_zero] at this
+      simp only [id]; linarith
+    exact Filter.Tendsto.congr' h Filter.tendsto_id
+
+/-- The changed time as a change of variable. -/
+def change (gp : ∀ t ∈ Ioc 0 T, 0 < g t) : ℝ ≃o ℝ :=
+  (clock_strict gi gp).orderIsoOfSurjective _ (clock_surj gi)
+
+/-- An integral over the changed time as one over the time. -/
+theorem clock_int (gm : Measurable g) (gp : ∀ t ∈ Ioc 0 T, 0 < g t) (hT : 0 ≤ T) {f : ℝ → ℝ}
+    (hf : IntegrableOn f (Ioc 0 (clock T g T))) :
+    IntegrableOn (fun t => g t * f (clock T g t)) (Ioc 0 T) ∧
+      ∫ t in (0 : ℝ)..T, g t * f (clock T g t) = ∫ t in (0 : ℝ)..clock T g T, f t := by
+  set c := (change gi gp).toHomeomorph.toMeasurableEquiv with hc
+  have m := clock_strict gi gp
+  have pre (a b : ℝ) : c ⁻¹' Ioc (clock T g a) (clock T g b) = Ioc a b := by
+    ext t; exact and_congr m.lt_iff_lt m.le_iff_le
+  have pre0 := pre 0 T
+  rw [clock_zero] at pre0
+  have dm : Measurable fun t => (factor T g t).toNNReal := (factor_meas gm).real_toNNReal
+  have push : (volume.withDensity fun t => ((factor T g t).toNNReal : ENNReal)).map c = volume := by
+    refine (Measure.ext_of_Ioc volume _ fun a b hab => ?_).symm
+    obtain ⟨a, rfl⟩ := clock_surj gi a
+    obtain ⟨b, rfl⟩ := clock_surj gi b
+    rw [c.map_apply, pre, withDensity_apply _ measurableSet_Ioc, Real.volume_Ioc, clock_sub gi,
+      intervalIntegral.integral_of_le (m.lt_iff_lt.1 hab).le,
+      ofReal_integral_eq_lintegral_ofReal ((factor_int gi a b).1)
+        (Filter.Eventually.of_forall fun t => (factor_pos gp t).le)]
+    rfl
+  have same : EqOn (fun t => (factor T g t).toNNReal • f (c t)) (fun t => g t * f (clock T g t))
+      (Ioc 0 T) := fun t ht => by
+    simp only [NNReal.smul_def, smul_eq_mul]
+    rw [Real.coe_toNNReal _ (factor_pos gp _).le, factor_eq ht]; rfl
+  have h0 : 0 ≤ clock T g T := by rw [← clock_zero (T := T) (g := g)]; exact m.monotone hT
+  constructor
+  · rw [← push, c.measurableEmbedding.integrableOn_map_iff, pre0, IntegrableOn,
+      restrict_withDensity measurableSet_Ioc,
+      integrable_withDensity_iff_integrable_smul dm] at hf
+    exact IntegrableOn.congr_fun hf same measurableSet_Ioc
+  · rw [intervalIntegral.integral_of_le hT, intervalIntegral.integral_of_le h0]
+    nth_rw 2 [← push]
+    rw [c.measurableEmbedding.setIntegral_map, pre0,
+      setIntegral_withDensity_eq_setIntegral_smul dm _ measurableSet_Ioc]
+    exact (setIntegral_congr_fun measurableSet_Ioc same).symm
+
+end Clock
+
+/-- Cracks that grow from time `0` to time `T`, without a growth law. `C` is the `C*` that the body
+with its present cracks has in steady creep, and `Ω` the creep power that it has there. -/
+structure Cracks (X : Type*) [MeasurableSpace X] (S T : ℝ) where
+  /-- time × length of front -/
+  ν : Measure (ℝ × X)
+  /-- `C*` of steady creep at a time and a point of a front -/
+  C : ℝ × X → ℝ
+  /-- speed of the front there -/
+  v : ℝ × X → ℝ
+  /-- complementary creep power of the whole body in steady creep -/
+  Ω : ℝ → ℝ
+  C_nonneg : ∀ z, 0 ≤ C z
+  v_nonneg : ∀ z, 0 ≤ v z
+  /-- all fronts together are longer than `S` at almost no time -/
+  length_le : ∀ s, MeasurableSet s → s ⊆ Ioc 0 T → ν (s ×ˢ univ) ≤ ENNReal.ofReal S * volume s
+  v_int : IntegrableOn v (Ioc 0 T ×ˢ univ) ν
+  power_int : IntegrableOn (fun z => C z * v z) (Ioc 0 T ×ˢ univ) ν
+  /-- the creep power rises at least by what the fronts release: `C*` times new area -/
+  balance : ∀ a b, 0 ≤ a → a ≤ b → b ≤ T → ∫ z in Ioc a b ×ˢ univ, C z * v z ∂ν ≤ Ω b - Ω a
+
+/-- Area by which the cracks have grown at time `t`. -/
+def Cracks.area {X : Type*} [MeasurableSpace X] {S T : ℝ} (e : Cracks X S T) (t : ℝ) : ℝ :=
+  ∫ z in Ioc 0 t ×ˢ univ, e.v z ∂e.ν
+
+/-- Cracks that grow faster than in steady creep: the growth law has a factor `g` that depends on
+the time. -/
+structure Early (X : Type*) [MeasurableSpace X] (D q S T : ℝ) (g : ℝ → ℝ) extends Cracks X S T where
+  /-- the growth law of early creep, or any slower growth -/
+  law : ∀ z, z.1 ∈ Ioc 0 T → v z ≤ D * (g z.1 * C z ^ q)
+
+namespace Early
+variable {X : Type*} [MeasurableSpace X] {D q S T : ℝ} {g : ℝ → ℝ}
+
+section Slow
+variable (e : Early X D q S T g) (hD : 0 ≤ D) (gm : Measurable g)
+  (gi : IntegrableOn g (Ioc 0 T)) (gp : ∀ t ∈ Ioc 0 T, 0 < g t)
+
+/-- The change of time, at every point of the fronts. -/
+def move : ℝ × X ≃ᵐ ℝ × X :=
+  (change gi gp).toHomeomorph.toMeasurableEquiv.prodCongr (MeasurableEquiv.refl X)
+
+theorem move_apply (z : ℝ × X) : move (X := X) gi gp z = (clock T g z.1, z.2) := rfl
+
+theorem move_pre (a b : ℝ) : move (X := X) gi gp ⁻¹' (Ioc (clock T g a) (clock T g b) ×ˢ univ)
+    = Ioc a b ×ˢ univ := by
+  have m := clock_strict gi gp
+  ext z
+  simp only [mem_preimage, move_apply, mem_prod, mem_Ioc, mem_univ, and_true, m.lt_iff_lt,
+    m.le_iff_le]
+
+/-- time × length of front, in the changed time -/
+def slowν : Measure (ℝ × X) :=
+  (e.ν.withDensity fun z => ENNReal.ofReal (factor T g z.1)).map (move gi gp)
+
+include gm in
+theorem dens : Measurable fun z : ℝ × X => (factor T g z.1).toNNReal :=
+  ((factor_meas gm).comp measurable_fst).real_toNNReal
+
+include gm in
+theorem slow_int {f : ℝ × X → ℝ} {F : ℝ × X → ℝ} {a b : ℝ} (ha : 0 ≤ a) (hb : b ≤ T)
+    (h : ∀ z, z.1 ∈ Ioc 0 T → g z.1 * F (move gi gp z) = f z) :
+    ∫ z in Ioc (clock T g a) (clock T g b) ×ˢ univ, F z ∂(e.slowν gi gp)
+      = ∫ z in Ioc a b ×ˢ univ, f z ∂e.ν := by
+  have ms : MeasurableSet (Ioc a b ×ˢ (univ : Set X)) := measurableSet_Ioc.prod MeasurableSet.univ
+  rw [slowν, (move gi gp).measurableEmbedding.setIntegral_map, move_pre,
+    show (fun z : ℝ × X => ENNReal.ofReal (factor T g z.1))
+      = fun z => ((factor T g z.1).toNNReal : ENNReal) from rfl,
+    setIntegral_withDensity_eq_setIntegral_smul (dens gm) _ ms]
+  refine setIntegral_congr_fun ms fun z hz => ?_
+  have hz' : z.1 ∈ Ioc 0 T := ⟨ha.trans_lt hz.1.1, hz.1.2.trans hb⟩
+  simp only [NNReal.smul_def, smul_eq_mul]
+  rw [Real.coe_toNNReal _ (factor_pos gp _).le, factor_eq hz', h z hz']
+
+include gm in
+theorem slow_integrable {f : ℝ × X → ℝ} {F : ℝ × X → ℝ}
+    (h : ∀ z, z.1 ∈ Ioc 0 T → g z.1 * F (move gi gp z) = f z)
+    (hf : IntegrableOn f (Ioc 0 T ×ˢ univ) e.ν) :
+    IntegrableOn F (Ioc 0 (clock T g T) ×ˢ univ) (e.slowν gi gp) := by
+  have ms : MeasurableSet (Ioc 0 T ×ˢ (univ : Set X)) := measurableSet_Ioc.prod MeasurableSet.univ
+  rw [← clock_zero (T := T) (g := g), slowν,
+    (move gi gp).measurableEmbedding.integrableOn_map_iff, move_pre, IntegrableOn,
+    restrict_withDensity ms,
+    show (fun z : ℝ × X => ENNReal.ofReal (factor T g z.1))
+      = fun z => ((factor T g z.1).toNNReal : ENNReal) from rfl,
+    integrable_withDensity_iff_integrable_smul (dens gm)]
+  refine IntegrableOn.congr_fun hf (fun z hz => ?_) ms
+  simp only [NNReal.smul_def, smul_eq_mul, Function.comp]
+  rw [Real.coe_toNNReal _ (factor_pos gp _).le, factor_eq hz.1, h z hz.1]
+
+include gm in
+theorem slow_length (hS : 0 ≤ S) {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ T) :
+    e.slowν gi gp (Ioc (clock T g a) (clock T g b) ×ˢ univ)
+      ≤ ENNReal.ofReal (S * (clock T g b - clock T g a)) := by
+  have ms : MeasurableSet (Ioc a b ×ˢ (univ : Set X)) := measurableSet_Ioc.prod MeasurableSet.univ
+  have gm' : Measurable fun t => ENNReal.ofReal (factor T g t) := (factor_meas gm).ennreal_ofReal
+  have le : (e.ν.restrict (Ioc a b ×ˢ univ)).map Prod.fst
+      ≤ ENNReal.ofReal S • volume.restrict (Ioc a b) := by
+    refine Measure.le_iff.2 fun s hs => ?_
+    rw [Measure.map_apply measurable_fst hs, Measure.restrict_apply (measurable_fst hs),
+      smul_apply, smul_eq_mul, Measure.restrict_apply hs]
+    convert e.length_le (s ∩ Ioc a b) (hs.inter measurableSet_Ioc)
+      (inter_subset_right.trans (Ioc_subset_Ioc ha hb)) using 2
+    ext z; simp
+  rw [slowν, (move gi gp).map_apply, move_pre, withDensity_apply _ ms,
+    ← lintegral_map (f := fun t => ENNReal.ofReal (factor T g t)) gm' measurable_fst]
+  refine (lintegral_mono' le le_rfl).trans ?_
+  rw [lintegral_smul_measure, clock_sub gi, intervalIntegral.integral_of_le hab, ENNReal.ofReal_mul hS,
+    ofReal_integral_eq_lintegral_ofReal ((factor_int gi a b).1)
+      (Filter.Eventually.of_forall fun t => (factor_pos gp t).le)]
+  rfl
+
+/-- **Early creep is a change of time.** In the time `∫ g` the same cracks grow by the law of steady
+creep. -/
+def slow (hS : 0 ≤ S) : Growth X D q S (clock T g T) where
+  ν := e.slowν gi gp
+  C := fun z => e.C ((move gi gp).symm z)
+  v := fun z => (Ioc 0 T ×ˢ univ).indicator (fun y => e.v y / g y.1) ((move gi gp).symm z)
+  Ω := fun s => e.Ω ((change gi gp).symm s)
+  C_nonneg := fun z => e.C_nonneg _
+  v_nonneg := fun z => indicator_nonneg (fun y (hy : y ∈ Ioc 0 T ×ˢ univ) =>
+    div_nonneg (e.v_nonneg y) (gp _ hy.1).le) _
+  law := fun z => by
+    set y := (move gi gp).symm z
+    by_cases h : y ∈ Ioc 0 T ×ˢ (univ : Set X)
+    · rw [indicator_of_mem h, div_le_iff₀ (gp _ h.1)]
+      exact (e.law y h.1).trans_eq (by ring)
+    · rw [indicator_of_notMem h]
+      exact mul_nonneg hD (Real.rpow_nonneg (e.C_nonneg y) q)
+  length_le := fun a b ha hab hb => by
+    obtain ⟨a, rfl⟩ := clock_surj gi a
+    obtain ⟨b, rfl⟩ := clock_surj gi b
+    have m := clock_strict gi gp
+    rw [← clock_zero (T := T) (g := g), m.le_iff_le] at ha
+    exact e.slow_length gm gi gp hS ha (m.le_iff_le.1 hab) (m.le_iff_le.1 hb)
+  v_int := e.slow_integrable gm gi gp (fun z hz => by
+    rw [MeasurableEquiv.symm_apply_apply, indicator_of_mem (mk_mem_prod hz trivial)]
+    exact mul_div_cancel₀ _ (gp _ hz).ne') e.v_int
+  power_int := e.slow_integrable gm gi gp (fun z hz => by
+    rw [MeasurableEquiv.symm_apply_apply, indicator_of_mem (mk_mem_prod hz trivial)]
+    have := (gp _ hz).ne'; field_simp) e.power_int
+  balance := fun a b ha hab hb => by
+    obtain ⟨a, rfl⟩ := clock_surj gi a
+    obtain ⟨b, rfl⟩ := clock_surj gi b
+    have m := clock_strict gi gp
+    rw [← clock_zero (T := T) (g := g), m.le_iff_le] at ha
+    rw [e.slow_int gm gi gp (f := fun z => e.C z * e.v z) ha (m.le_iff_le.1 hb) (fun z hz => by
+      rw [MeasurableEquiv.symm_apply_apply, indicator_of_mem (mk_mem_prod hz trivial)]
+      have := (gp _ hz).ne'; field_simp)]
+    have hs : ∀ t, (change gi gp).symm (clock T g t) = t := (change gi gp).symm_apply_apply
+    rw [hs, hs]
+    exact e.balance a b ha (m.le_iff_le.1 hab) (m.le_iff_le.1 hb)
+
+theorem slow_area (hS : 0 ≤ S) {t : ℝ} (ht : t ≤ T) :
+    (e.slow hD gm gi gp hS).area (clock T g t) = e.area t := by
+  have h := e.slow_int gm gi gp (f := e.v)
+    (F := (e.slow hD gm gi gp hS).v) le_rfl ht fun z hz => by
+      change g z.1 * (Ioc 0 T ×ˢ univ).indicator (fun y => e.v y / g y.1)
+        ((move gi gp).symm (move gi gp z)) = _
+      rw [MeasurableEquiv.symm_apply_apply, indicator_of_mem (mk_mem_prod hz trivial)]
+      exact mul_div_cancel₀ _ (gp _ hz).ne'
+  rwa [clock_zero] at h
+
+end Slow
+
+/-- **Theorem 5 (early creep).** Theorem 2 with `∫ g` in place of the time. -/
+theorem life (e : Early X D q S T g) (hD : 0 < D) (hq : 0 < q) (hS : 0 ≤ S) (hT : 0 ≤ T)
+    (gm : Measurable g) (gi : IntegrableOn g (Ioc 0 T)) (gp : ∀ t ∈ Ioc 0 T, 0 < g t)
+    (k : ℕ) (α U p : ℕ → ℝ) (α0 : α 0 = 0) (αm : StrictMono α) (reached : α k ≤ e.area T)
+    (U0 : U 0 ≤ e.Ω 0) (hU : ∀ i < k, ∀ t ∈ Icc 0 T, e.area t = α (i + 1) → e.Ω t ≤ U (i + 1))
+    (hp : ∀ i < k, 0 < p i) (pm : ∀ i, i + 1 < k → p i ≤ p (i + 1))
+    (slope : ∀ i < k, p i * (α (i + 1) - α i) = U (i + 1) - U i) :
+    ∑ i ∈ Finset.range k, (α (i + 1) - α i) * p i ^ (-q) ≤ D * S * ∫ t in (0 : ℝ)..T, g t := by
+  have m := clock_strict gi gp
+  have hs : ∀ t, (change gi gp).symm (clock T g t) = t := (change gi gp).symm_apply_apply
+  have h0 : 0 ≤ clock T g T := by rw [← clock_zero (T := T) (g := g)]; exact m.monotone hT
+  rw [← clock_end hT]
+  refine (e.slow hD.le gm gi gp hS).life hD hq hS h0 k α U p α0 αm
+    (by rw [e.slow_area hD.le gm gi gp hS le_rfl]; exact reached) ?_ ?_ hp pm slope
+  · change U 0 ≤ e.Ω ((change gi gp).symm 0)
+    rw [← clock_zero (T := T) (g := g), hs]; exact U0
+  · intro i hi s hs' ha
+    obtain ⟨t, rfl⟩ := clock_surj gi s
+    rw [← clock_zero (T := T) (g := g)] at hs'
+    have ht : t ∈ Icc 0 T := ⟨m.le_iff_le.1 hs'.1, m.le_iff_le.1 hs'.2⟩
+    rw [e.slow_area hD.le gm gi gp hS ht.2] at ha
+    change e.Ω ((change gi gp).symm (clock T g t)) ≤ _
+    rw [hs]; exact hU i hi t ht ha
+
+end Early
+
+/-! ### The growth law of R5 for early creep -/
+
+/-- `C(t)/C*` when the creep strain is `r` times the elastic strain, at the reference stress. The
+exponent `m` is `1/(1-q)` in R5, and one more than the creep exponent in other sources. -/
+def tip (m r : ℝ) : ℝ := (1 + r) ^ m / ((1 + r) ^ m - 1)
+
+/-- The time in which steady creep would give as much growth as early creep gives in the time `t`. -/
+def longer (m τ t : ℝ) : ℝ := ((τ + t) ^ m - τ ^ m) ^ (1 / m)
+
+/-- The least time with early creep, when the least time in steady creep is `s`. -/
+def least (m τ s : ℝ) : ℝ := (τ ^ m + s ^ m) ^ (1 / m) - τ
+
+section Tip
+variable {m τ : ℝ} (hm : 1 < m)
+include hm
+
+theorem gap_pos {r : ℝ} (hr : 0 < r) : 0 < (1 + r) ^ m - 1 := by
+  linarith [Real.one_lt_rpow (by linarith : 1 < 1 + r) (by linarith : 0 < m)]
+
+theorem one_le_tip {r : ℝ} (hr : 0 < r) : 1 ≤ tip m r := by
+  rw [tip, one_le_div (gap_pos hm hr)]; linarith
+
+/-- More creep strain and a larger exponent both lower `C(t)`. -/
+theorem tip_anti {k r s : ℝ} (hk : m ≤ k) (hr : 0 < r) (h : r ≤ s) : tip k s ≤ tip m r := by
+  have h1 := gap_pos hm hr
+  have h2 := gap_pos (hm.trans_le hk) (hr.trans_le h)
+  have h3 : (1 + r) ^ m ≤ (1 + s) ^ k :=
+    (Real.rpow_le_rpow_of_exponent_le (by linarith) hk).trans (by gcongr; linarith)
+  rw [tip, tip, div_le_div_iff₀ h2 h1]; nlinarith
+
+variable (hτ : 0 < τ)
+include hτ
+
+theorem late_pos {t : ℝ} (ht : 0 < t) : 0 < (τ + t) ^ m - τ ^ m := by
+  linarith [Real.rpow_lt_rpow hτ.le (by linarith : τ < τ + t) (by linarith : 0 < m)]
+
+omit hm in
+theorem tip_eq {t : ℝ} (ht : 0 < t) :
+    tip m (t / τ) = (τ + t) ^ m / ((τ + t) ^ m - τ ^ m) := by
+  have e : 1 + t / τ = (τ + t) / τ := by field_simp
+  have h := Real.rpow_pos_of_pos hτ m
+  rw [tip, e, Real.div_rpow (by linarith) hτ.le, div_sub_one h.ne', div_div_div_cancel_right₀ h.ne']
+
+theorem longer_deriv {t : ℝ} (ht : 0 < t) :
+    HasDerivAt (longer m τ) (tip m (t / τ) ^ (1 - 1 / m)) t := by
+  have h := late_pos hm hτ ht
+  have hs : 0 < τ + t := by linarith
+  have hm0 : m ≠ 0 := by linarith
+  have h1 : HasDerivAt (fun t => (τ + t) ^ m - τ ^ m) (m * (τ + t) ^ (m - 1)) t := by
+    have := (((hasDerivAt_id' t).const_add τ).rpow_const (p := m) (Or.inl hs.ne')).sub_const
+      (τ ^ m)
+    convert this using 1; ring
+  refine (h1.rpow_const (p := 1 / m) (Or.inl h.ne')).congr_deriv ?_
+  rw [tip_eq hτ ht, Real.div_rpow (by positivity) h.le, ← Real.rpow_mul hs.le,
+    show m * (1 - 1 / m) = m - 1 by field_simp,
+    show 1 / m - 1 = -(1 - 1 / m) by ring, Real.rpow_neg h.le]
+  field_simp
+
+theorem longer_cont : ContinuousOn (longer m τ) (Ici 0) := by
+  refine ContinuousOn.rpow_const (ContinuousOn.sub (ContinuousOn.rpow_const (by fun_prop)
+    fun t ht => Or.inl ?_) continuousOn_const) fun t ht => Or.inr (by positivity)
+  have : (0 : ℝ) ≤ t := ht
+  linarith
+
+omit hτ in
+theorem longer_zero : longer m τ 0 = 0 := by
+  rw [longer, add_zero, sub_self, Real.zero_rpow (by positivity)]
+
+theorem least_le {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) (h : s ≤ longer m τ t) : least m τ s ≤ t := by
+  have hm0 : 0 < m := by linarith
+  have h0 : 0 ≤ (τ + t) ^ m - τ ^ m := by
+    linarith [Real.rpow_le_rpow hτ.le (by linarith : τ ≤ τ + t) hm0.le]
+  have h1 : s ^ m ≤ (τ + t) ^ m - τ ^ m := by
+    have := Real.rpow_le_rpow hs h hm0.le
+    rwa [longer, ← Real.rpow_mul h0, one_div_mul_cancel hm0.ne', Real.rpow_one] at this
+  have h2 : (τ ^ m + s ^ m) ^ (1 / m) ≤ ((τ + t) ^ m) ^ (1 / m) :=
+    Real.rpow_le_rpow (by positivity) (by linarith) (by positivity)
+  rw [← Real.rpow_mul (by linarith), mul_one_div_cancel hm0.ne', Real.rpow_one] at h2
+  rw [least]; linarith
+
+/-- Early creep costs at most the redistribution time. -/
+theorem sub_le_least {s : ℝ} (hs : 0 ≤ s) : s - τ ≤ least m τ s := by
+  have hm0 : 0 < m := by linarith
+  have h : (s ^ m) ^ (1 / m) ≤ (τ ^ m + s ^ m) ^ (1 / m) :=
+    Real.rpow_le_rpow (by positivity) (by linarith [Real.rpow_pos_of_pos hτ m]) (by positivity)
+  rw [← Real.rpow_mul hs, mul_one_div_cancel hm0.ne', Real.rpow_one] at h
+  rw [least]; linarith
+
+end Tip
+
+/-- The factor on the growth law. `h` is the creep rate over the rate of secondary creep, at the
+same stress, and `H` its integral from time `0`. `h` need not be continuous. -/
+def r5 (q τ : ℝ) (h H : ℝ → ℝ) (t : ℝ) : ℝ := h t * tip (1 / (1 - q)) (H t / τ) ^ q
+
+/-- Cracks that grow by the law of R5 from the time of loading. -/
+structure Transient (X : Type*) [MeasurableSpace X] (D q S T m τ : ℝ) (h H : ℝ → ℝ) extends
+    Cracks X S T where
+  /-- creep strain over elastic strain, both at the reference stress for the point of the front -/
+  r : ℝ × X → ℝ
+  /-- `τ` is at least the redistribution time everywhere on the fronts -/
+  ratio : ∀ z, z.1 ∈ Ioc 0 T → H z.1 / τ ≤ r z
+  /-- the growth law, with `C(t) = h C* (1+r)^m / ((1+r)^m - 1)`, or any slower growth -/
+  law : ∀ z, z.1 ∈ Ioc 0 T → v z ≤ D * (h z.1 * tip m (r z) * C z) ^ q
+
+namespace Transient
+variable {X : Type*} [MeasurableSpace X] {D q S T m τ : ℝ} {h H : ℝ → ℝ}
+
+theorem big (hq : 0 < q) (q1 : q < 1) : 1 < 1 / (1 - q) := by
+  rw [lt_div_iff₀ (by linarith)]; linarith
+
+theorem r5_pos (hq : 0 < q) (q1 : q < 1) (hτ : 0 < τ) (h1 : ∀ t ∈ Ioc 0 T, 1 ≤ h t)
+    (H0 : ∀ t ∈ Ioc 0 T, 0 < H t) : ∀ t ∈ Ioc 0 T, 0 < r5 q τ h H t := fun t ht =>
+  mul_pos (zero_lt_one.trans_le (h1 t ht)) (Real.rpow_pos_of_pos
+    (zero_lt_one.trans_le (one_le_tip (big hq q1) (div_pos (H0 t ht) hτ))) _)
+
+/-- The law of R5 is one with a factor that depends only on the time. -/
+def early (e : Transient X D q S T m τ h H) (hD : 0 ≤ D) (hq : 0 < q) (q1 : q < 1)
+    (qm : 1 / (1 - q) ≤ m) (hτ : 0 < τ) (h1 : ∀ t ∈ Ioc 0 T, 1 ≤ h t)
+    (H0 : ∀ t ∈ Ioc 0 T, 0 < H t) : Early X D q S T (r5 q τ h H) where
+  toCracks := e.toCracks
+  law := fun z hz => by
+    have a := h1 _ hz
+    have b := div_pos (H0 _ hz) hτ
+    have d := one_le_tip ((big hq q1).trans_le qm) (b.trans_le (e.ratio z hz))
+    refine (e.law z hz).trans (mul_le_mul_of_nonneg_left ?_ hD)
+    rw [Real.mul_rpow (by positivity) (e.C_nonneg z), Real.mul_rpow (by positivity) (by positivity)]
+    refine mul_le_mul_of_nonneg_right ?_ (Real.rpow_nonneg (e.C_nonneg z) q)
+    refine mul_le_mul ?_ ?_ (by positivity) (by positivity)
+    · exact (Real.rpow_le_rpow_of_exponent_le a q1.le).trans_eq (Real.rpow_one _)
+    · exact Real.rpow_le_rpow (by positivity) (tip_anti (big hq q1) qm b (e.ratio z hz)) hq.le
+
+/-- Without primary creep. -/
+theorem tip_int (hq : 0 < q) (q1 : q < 1) (hT : 0 ≤ T) (hτ : 0 < τ) :
+    IntegrableOn (fun t => tip (1 / (1 - q)) (t / τ) ^ q) (Ioc 0 T) ∧
+      ∫ t in (0 : ℝ)..T, tip (1 / (1 - q)) (t / τ) ^ q = longer (1 / (1 - q)) τ T := by
+  have hm := big hq q1
+  have hc : ContinuousOn (longer (1 / (1 - q)) τ) (Icc 0 T) :=
+    (longer_cont hm hτ).mono Icc_subset_Ici_self
+  have hd : ∀ t ∈ Ioo 0 T,
+      HasDerivAt (longer (1 / (1 - q)) τ) (tip (1 / (1 - q)) (t / τ) ^ q) t := fun t ht => by
+    simpa only [one_div_one_div, sub_sub_cancel] using longer_deriv hm hτ ht.1
+  have hi := intervalIntegral.integrableOn_deriv_of_nonneg hc hd fun t ht =>
+    Real.rpow_nonneg (zero_le_one.trans (one_le_tip hm (div_pos ht.1 hτ))) _
+  refine ⟨hi, ?_⟩
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hT hc hd
+    ((intervalIntegrable_iff_integrableOn_Ioc_of_le hT).2 hi), longer_zero hm, sub_zero]
+
+theorem r5_int (hq : 0 < q) (q1 : q < 1) (hτ : 0 < τ) (hT : 0 ≤ T) (hm : Measurable h)
+    (hi : IntegrableOn h (Ioc 0 T)) (h1 : ∀ t ∈ Ioc 0 T, 1 ≤ h t)
+    (HI : ∀ t ∈ Icc 0 T, H t = ∫ s in (0 : ℝ)..t, h s) :
+    IntegrableOn (r5 q τ h H) (Ioc 0 T) ∧
+      ∫ t in (0 : ℝ)..T, r5 q τ h H t = longer (1 / (1 - q)) τ (H T) := by
+  have hp : ∀ t ∈ Ioc 0 T, 0 < h t := fun t ht => zero_lt_one.trans_le (h1 t ht)
+  have e : ∀ t ∈ Icc 0 T, H t = clock T h t := fun t ht => by
+    rw [HI t ht, clock, intervalIntegral.integral_of_le ht.1, intervalIntegral.integral_of_le ht.1]
+    exact setIntegral_congr_fun measurableSet_Ioc fun s hs =>
+      (factor_eq ⟨hs.1, hs.2.trans ht.2⟩).symm
+  have same : EqOn (fun t => h t * tip (1 / (1 - q)) (clock T h t / τ) ^ q) (r5 q τ h H)
+      (Ioc 0 T) := fun t ht => by
+    simp only [r5]; rw [e t (Ioc_subset_Icc_self ht)]
+  have h0 : 0 ≤ clock T h T := by
+    rw [← clock_zero (T := T) (g := h)]; exact (clock_strict hi hp).monotone hT
+  have f := tip_int hq q1 h0 hτ
+  have k := clock_int hi hm hp hT f.1
+  refine ⟨k.1.congr_fun same measurableSet_Ioc, ?_⟩
+  rw [e T ⟨hT, le_rfl⟩, ← f.2, ← k.2, intervalIntegral.integral_of_le hT,
+    intervalIntegral.integral_of_le hT]
+  exact (setIntegral_congr_fun measurableSet_Ioc same).symm
+
+/-- **Theorem 6 (early creep by the law of R5).** `s` is the least time of Theorem 2, for steady
+creep from the start. With early creep the cracks need a time `T` with `H T ≥ least (1/(1-q)) τ s`,
+and so with `H T ≥ s - τ`. Without primary creep, `H T = T`. -/
+theorem life (e : Transient X D q S T m τ h H) (hD : 0 < D) (hq : 0 < q) (q1 : q < 1)
+    (qm : 1 / (1 - q) ≤ m) (hS : 0 < S) (hT : 0 ≤ T) (hτ : 0 < τ) (hm : Measurable h)
+    (hi : IntegrableOn h (Ioc 0 T)) (h1 : ∀ t ∈ Ioc 0 T, 1 ≤ h t) (Hm : Measurable H)
+    (HI : ∀ t ∈ Icc 0 T, H t = ∫ s in (0 : ℝ)..t, h s)
+    (k : ℕ) (α U p : ℕ → ℝ) (α0 : α 0 = 0) (αm : StrictMono α) (reached : α k ≤ e.area T)
+    (U0 : U 0 ≤ e.Ω 0) (hU : ∀ i < k, ∀ t ∈ Icc 0 T, e.area t = α (i + 1) → e.Ω t ≤ U (i + 1))
+    (hp : ∀ i < k, 0 < p i) (pm : ∀ i, i + 1 < k → p i ≤ p (i + 1))
+    (slope : ∀ i < k, p i * (α (i + 1) - α i) = U (i + 1) - U i) :
+    let s := (∑ i ∈ Finset.range k, (α (i + 1) - α i) * p i ^ (-q)) / (D * S)
+    least (1 / (1 - q)) τ s ≤ H T ∧ s - τ ≤ least (1 / (1 - q)) τ s := by
+  intro s
+  have low : ∀ t ∈ Icc 0 T, t ≤ H t := fun t ht => by
+    have i : IntervalIntegrable h volume 0 t :=
+      (intervalIntegrable_iff_integrableOn_Ioc_of_le ht.1).2 (hi.mono_set (Ioc_subset_Ioc_right ht.2))
+    have := intervalIntegral.integral_mono_on_of_le_Ioo ht.1
+      (intervalIntegrable_const (c := (1 : ℝ))) i fun s hs => h1 s ⟨hs.1, hs.2.le.trans ht.2⟩
+    rw [HI t ht]; simpa using this
+  have H0 : ∀ t ∈ Ioc 0 T, 0 < H t := fun t ht => ht.1.trans_le (low t (Ioc_subset_Icc_self ht))
+  have HT : 0 ≤ H T := hT.trans (low T ⟨hT, le_rfl⟩)
+  obtain ⟨gi, ge⟩ := r5_int hq q1 hτ hT hm hi h1 HI
+  have gm : Measurable (r5 q τ h H) := by unfold r5 tip; fun_prop
+  have b := (e.early hD.le hq q1 qm hτ h1 H0).life hD hq hS.le hT gm gi (r5_pos hq q1 hτ h1 H0)
+    k α U p α0 αm reached U0 hU hp pm slope
+  rw [ge] at b
+  have s0 : 0 ≤ s := div_nonneg (Finset.sum_nonneg fun i hi => by
+    have hi := Finset.mem_range.1 hi
+    exact mul_nonneg (by linarith [αm (Nat.lt_succ_self i)]) (Real.rpow_nonneg (hp i hi).le _))
+    (by positivity)
+  exact ⟨least_le (big hq q1) hτ s0 HT (by rw [div_le_iff₀ (by positivity)]; linarith),
+    sub_le_least (big hq q1) hτ s0⟩
+
+/-! ### The bound of Theorem 6 is reached -/
+
+theorem flat_int (hq : 0 < q) (q1 : q < 1) (hT : 0 ≤ T) (hτ : 0 < τ) :
+    IntegrableOn (r5 q τ (fun _ => 1) id) (Ioc 0 T) ∧
+      ∫ t in (0 : ℝ)..T, r5 q τ (fun _ => 1) id t = longer (1 / (1 - q)) τ T := by
+  have h : r5 q τ (fun _ => 1) id = fun t => tip (1 / (1 - q)) (t / τ) ^ q :=
+    funext fun t => one_mul _
+  rw [h]; exact tip_int hq q1 hT hτ
+
+/-- time × length of one front of the constant length `S` -/
+abbrev line (S : ℝ) : Measure (ℝ × Unit) := (ENNReal.ofReal S • volume).prod (Measure.dirac ())
+
+theorem line_int {S : ℝ} (hS : 0 ≤ S) (f : ℝ → ℝ) (a b : ℝ) :
+    ∫ z in Ioc a b ×ˢ univ, f z.1 ∂(line S) = S * ∫ t in Ioc a b, f t := by
+  rw [← Measure.prod_restrict, integral_fun_fst (μ := (ENNReal.ofReal S • volume).restrict (Ioc a b))
+    (ν := (Measure.dirac ()).restrict univ) f, Measure.restrict_smul, integral_smul_measure,
+    ENNReal.toReal_ofReal hS]
+  simp
+
+theorem line_integrable {S : ℝ} {f : ℝ → ℝ} {T : ℝ} (hf : IntegrableOn f (Ioc 0 T)) :
+    IntegrableOn (fun z : ℝ × Unit => f z.1) (Ioc 0 T ×ˢ univ) (line S) := by
+  rw [IntegrableOn, ← Measure.prod_restrict]
+  refine Integrable.comp_fst (f := f) ?_ _
+  rw [Measure.restrict_smul]
+  exact Integrable.smul_measure hf ENNReal.ofReal_ne_top
+
+/-- One front of the length `S` at one `C*`, which is `c`, that grows by the law of R5. -/
+def flat (D S T q τ c : ℝ) (hD : 0 ≤ D) (hS : 0 ≤ S) (hT : 0 ≤ T) (hq : 0 < q) (q1 : q < 1)
+    (hτ : 0 < τ) (hc : 0 < c) : Transient Unit D q S T (1 / (1 - q)) τ (fun _ => 1) id where
+  ν := line S
+  C := fun _ => c
+  v := fun z => (Ioc 0 T).indicator (fun t => D * c ^ q * r5 q τ (fun _ => 1) id t) z.1
+  Ω := fun t => S * (c * (D * c ^ q * longer (1 / (1 - q)) τ t))
+  C_nonneg := fun _ => hc.le
+  v_nonneg := fun z => indicator_nonneg (fun t ht => mul_nonneg (by positivity)
+    (r5_pos hq q1 hτ (fun _ _ => le_rfl) (fun _ h => h.1) t ht).le) _
+  length_le := fun s _ _ => by rw [Measure.prod_prod]; simp
+  v_int := line_integrable (((flat_int hq q1 hT hτ).1.const_mul _).indicator measurableSet_Ioc)
+  power_int := line_integrable
+    ((((flat_int hq q1 hT hτ).1.const_mul _).indicator measurableSet_Ioc).const_mul c)
+  balance := fun a b ha hab hb => by
+    have i := (flat_int hq q1 hT hτ).1
+    rw [line_int hS (fun t => c * (Ioc 0 T).indicator
+        (fun t => D * c ^ q * r5 q τ (fun _ => 1) id t) t), integral_const_mul,
+      setIntegral_indicator measurableSet_Ioc, inter_eq_left.2 (Ioc_subset_Ioc ha hb),
+      integral_const_mul, ← intervalIntegral.integral_of_le hab,
+      ← intervalIntegral.integral_interval_sub_left (a := 0)
+        ((intervalIntegrable_iff_integrableOn_Ioc_of_le (ha.trans hab)).2
+          (i.mono_set (Ioc_subset_Ioc_right hb)))
+        ((intervalIntegrable_iff_integrableOn_Ioc_of_le ha).2
+          (i.mono_set (Ioc_subset_Ioc_right (hab.trans hb)))),
+      (flat_int hq q1 (ha.trans hab) hτ).2, (flat_int hq q1 ha hτ).2]
+    exact le_of_eq (by ring)
+  r := fun z => z.1 / τ
+  ratio := fun _ _ => le_rfl
+  law := fun z hz => by
+    rw [indicator_of_mem hz, Real.mul_rpow _ hc.le, r5, one_mul, one_mul, id]
+    · exact le_of_eq (by ring)
+    · rw [one_mul]; exact zero_le_one.trans (one_le_tip (big hq q1) (div_pos hz.1 hτ))
+
+theorem flat_area {D S c : ℝ} (hD : 0 ≤ D) (hS : 0 ≤ S) (hT : 0 ≤ T) (hq : 0 < q) (q1 : q < 1)
+    (hτ : 0 < τ) (hc : 0 < c) : (flat D S T q τ c hD hS hT hq q1 hτ hc).area T
+      = S * (D * c ^ q * longer (1 / (1 - q)) τ T) := by
+  have h := line_int hS ((Ioc 0 T).indicator
+    fun t => D * c ^ q * r5 q τ (fun _ => 1) id t) 0 T
+  rw [setIntegral_indicator measurableSet_Ioc, inter_self, integral_const_mul,
+    ← intervalIntegral.integral_of_le hT, (flat_int hq q1 hT hτ).2] at h
+  exact h
+
+/-- **Theorem 6 cannot be improved**: it is applied here in one step to a front at a constant `C*`
+that grows by the law of R5, and gives exactly the time `T` that the front has needed. -/
+theorem sharp {D S c : ℝ} (hD : 0 < D) (hS : 0 < S) (hT : 0 < T) (hq : 0 < q) (q1 : q < 1)
+    (hτ : 0 < τ) (hc : 0 < c) :
+    let e := flat D S T q τ c hD.le hS.le hT.le hq q1 hτ hc
+    let s := e.area T * c ^ (-q) / (D * S)
+    least (1 / (1 - q)) τ s ≤ T ∧ least (1 / (1 - q)) τ s = T := by
+  intro e s
+  have hm := big hq q1
+  have hL : 0 < longer (1 / (1 - q)) τ T := Real.rpow_pos_of_pos (late_pos hm hτ hT) _
+  have hA : 0 < e.area T := by rw [flat_area]; positivity
+  constructor
+  · have h := (e.life hD hq q1 le_rfl hS hT.le hτ measurable_const (integrableOn_const (by simp))
+      (fun _ _ => le_rfl) measurable_id (fun t _ => by simp) 1
+      (fun i => i * e.area T) (fun i => c * (i * e.area T)) (fun _ => c) (by simp)
+      (fun a b h => mul_lt_mul_of_pos_right (by exact_mod_cast h) hA) (by simp) ?_ ?_
+      (fun _ _ => hc) (fun _ _ => le_rfl) (fun i _ => by ring)).1
+    · simpa [s] using h
+    · change _ ≤ S * (c * (D * c ^ q * longer (1 / (1 - q)) τ 0))
+      rw [longer_zero hm]; simp
+    · intro i hi t ht ha
+      obtain rfl : i = 0 := by omega
+      have : longer (1 / (1 - q)) τ t ≤ longer (1 / (1 - q)) τ T := by
+        have h1 := ht.1; have h2 := ht.2
+        have h0 : (0 : ℝ) < 1 / (1 - q) := by linarith
+        have h3 := Real.rpow_le_rpow hτ.le (show τ ≤ τ + t by linarith) h0.le
+        have h4 : (τ + t) ^ (1 / (1 - q)) ≤ (τ + T) ^ (1 / (1 - q)) := by gcongr
+        exact Real.rpow_le_rpow (by linarith) (by linarith) (by positivity)
+      change S * (c * (D * c ^ q * longer (1 / (1 - q)) τ t)) ≤ c * ((0 + 1 : ℕ) * e.area T)
+      rw [flat_area]
+      have h2 : 0 ≤ S * c * D * c ^ q := by positivity
+      push_cast
+      nlinarith [mul_le_mul_of_nonneg_left this h2]
+  · have hs : s = longer (1 / (1 - q)) τ T := by
+      simp only [s, e]
+      rw [flat_area, Real.rpow_neg hc.le]
+      have := (Real.rpow_pos_of_pos hc q).ne'
+      field_simp
+    have h1 : 1 / (1 - q) ≠ 0 := by linarith
+    rw [hs, least, longer, ← Real.rpow_mul (late_pos hm hτ hT).le, one_div_mul_cancel h1,
+      Real.rpow_one, add_sub_cancel, ← Real.rpow_mul (by linarith), mul_one_div_cancel h1,
+      Real.rpow_one, add_sub_cancel_left]
+
+/-- With numbers: `q = 1/2`, a redistribution time of 3 and a least time of 4 in steady creep leave a
+least time of 2. The simpler bound is 4 - 3 = 1. -/
+example : least (1 / (1 - 1 / 2)) 3 4 = 2 := by
+  rw [least, show (1 : ℝ) / (1 - 1 / 2) = (2 : ℕ) by norm_num, Real.rpow_natCast, Real.rpow_natCast,
+    show (3 : ℝ) ^ 2 + 4 ^ 2 = 5 ^ (2 : ℕ) by norm_num, ← Real.rpow_natCast, ← Real.rpow_mul]
+  <;> norm_num
+
+end Transient
 
 end CrackLife
