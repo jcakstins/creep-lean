@@ -96,3 +96,15 @@ before the rule was written, and gave about 9.3, where the mean law of the casts
 - The mean exponent of Type 304 in three intervals of stress that are each bounded by measured rates: 69 to 117, 117 to 207 and 207 to 241 MPa.
 - For each pair: the activation energy that diffusion would need if every strength followed the modulus and heat did not help, Q − θ_μ (n − 3). It is compared with the measured energies of diffusion.
 - The sizes that P1 asks for, which the first version did not report.
+
+## Fifth amendment, after the third review: P9, a test without an activation energy of diffusion
+
+**State of knowledge.** The third review showed that the θ of Type 316H in the first evaluation rests on Q_D = 280 kJ/mol. A strength proportional to the modulus with a rate-controlling process of about 460 kJ/mol describes the same values. The following theorem needs no Q_D: at one temperature, between two stresses, Q₂ − Q₁ = θ (n₂ − n₁) for one strength, and Q₂ − Q₁ ≤ θ (n₂ − n₁) for thermally activated bypass.
+
+The minimum creep rates of one heat of Grade 91 pipe (NIMS heat MGQ) were read from Fig. 15(c) of K. Kimura et al., Sci. Technol. Adv. Mater. Meth. 5 (2025). The evaluation of the 33 tests at 550 to 650 °C with one curve and free Q_D gave θ = 21 kJ/mol, with a 95 % range of 13 to 26, against θ_μ = 5.8 kJ/mol. This result had been seen before the rule below was written. It is exploratory.
+
+**P9.** The rule is applied to tests that have not been evaluated: the filled markers in Fig. 15(a), tubes, at 575, 625 and 675 °C, and in Fig. 15(b), plates, at 575 and 625 °C. Only filled markers are read, because they are separated from the grid lines reliably. The tests at 500 °C have no stress in common with those at 575 °C and are left out.
+
+- Fit: ln R = c − Q₀/(R_g T) + Φ(ln σ − ln s(T)), with Φ a polynomial of the third degree and s(T) of constant θ. c, Q₀, Φ and θ are free.
+- P9 passes if the lower limit of the 95 % range of θ is above θ_μ in both product forms. It fails if θ_μ is inside the range in both. Otherwise it is undecided.
+- The products consist of several heats that the figure does not distinguish. Their scatter is part of the error.
