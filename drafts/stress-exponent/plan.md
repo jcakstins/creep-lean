@@ -34,3 +34,16 @@ lie on a straight line at each temperature: Q = Q_D + θ (n − 3), with θ = �
 tensile strength with temperature within a factor of 2. This needs tests at two temperatures and the same stress, and tensile data.
 
 If all three fail, the draft says so.
+
+## Extension, written after P1 and P2 were tried on the 20 casts and before the whole database was used
+
+First result on the 20 casts: the threshold is out, because it forbids creep at 69 to 117 MPa. Heat is best but its median score is above 0.5, so it does not pass P2. There are only
+five casts with a low-stress test, too few for P1.
+
+The [database](https://doi.org/10.24435/materialscloud:99-xr) (CC BY 4.0) has more tests. Only its column names have been read. Rules:
+
+- **Groups.** One reference, one grade, one heat, one treatment, one specimen type, one temperature. Uniaxial tests, not irradiated, no notch, austenitic stainless steels. At least four
+  different stresses with a minimum creep rate, over a factor of at least 1.5 in stress.
+- **P1 for groups.** A parabola in ln R against ln σ gives n at the middle and c = dn/d ln σ. Heat asks for c = n − 2 (for n well above 3), the
+  spread for c = 0, the threshold for c = −n(n − 3)/3. For the sign: the one-sided sign test over the groups, p < 0.05. For the size: the weighted mean of c/(n − 2) with its error.
+- **P3.** Groups that differ only in temperature. Q at one stress from ln R against 1/T, by interpolation and not by extrapolation. n at the same place.
