@@ -3,7 +3,8 @@
 Units: E = A = v = K = 1. Plane strain, nu = 0.3.
 
 1. identity: the algebra that removes the rotation from the flux, derived again with sympy.
-2. solve: a crack with equilibrium, compatibility and the flow rule, by finite elements.
+2. elastic_flux: elastic fields (A = 0), which show what the conditions of T3 allow.
+3. solve: a crack with equilibrium, compatibility and the flow rule, by finite elements.
 
 `python opening_mode.py --write` puts the table into README.md. It needs numpy, scipy and sympy
 and less than two minutes on 4 cores.
@@ -51,7 +52,55 @@ def identity():
     return sy.simplify(sy.expand(flux - strains + div))
 
 
-# --- 2. the crack. Upper half of a square of half width R, symmetry ahead of the tip, no traction
+# --- 2. elastic fields without creep. Kolosov functions a z^m and b z^m, plane strain
+def elastic_flux(a, b, m, r):
+    """energy flux through the circle of radius r, after a check of the conditions of T3"""
+
+    def fields(z):
+        p, d = a * z**m, a * m * z ** (m - 1)
+        total = 4 * d.real
+        half = np.conj(z) * a * m * (m - 1) * z ** (m - 2) + b * m * z ** (m - 1)
+        u = (1 + NU) * ((3 - 4 * NU) * p - z * np.conj(d) - np.conj(b * z**m))
+        return total / 2 - half.real, total / 2 + half.real, half.imag, u
+
+    face, ahead = fields(np.array([-r + 1e-9j * r, -r - 1e-9j * r])), fields(np.array([r + 0j]))
+    size = np.abs(fields(np.array([1j * r]))[1]).max()
+    assert np.abs(face[1]).max() < 1e-6 * size, "traction on the faces"
+    assert abs(ahead[3].imag[0]) < 1e-12, "the displacement jumps ahead of the tip"
+    x, w = np.polynomial.legendre.leggauss(400)
+    z, c, s = r * np.exp(1j * np.pi * x), np.cos(np.pi * x), np.sin(np.pi * x)
+    h = 1e-5 * r
+    sx, sy_, t, _ = fields(z)
+    ux = (fields(z + h)[3] - fields(z - h)[3]) / (2 * h)
+    uy = (fields(z + 1j * h)[3] - fields(z - 1j * h)[3]) / (2 * h)
+    sz = NU * (sx + sy_)
+    strain = sx - NU * (sy_ + sz), sy_ - NU * (sx + sz), 2 * (1 + NU) * t
+    for given, found in zip(strain, (ux.real, uy.imag, ux.imag + uy.real), strict=True):
+        assert np.abs(given - found).max() < 1e-6 * size, "Hooke's law"
+    U = (sx * strain[0] + sy_ * strain[1] + t * strain[2]) / 2
+    return np.pi * r * (w @ (U * c - (sx * c + t * s) * ux.real - (t * c + sy_ * s) * ux.imag))
+
+
+def elastic_table():
+    k = 1 / np.sqrt(2 * np.pi)
+    radii = (1e-1, 1e-2, 1e-3, 1e-4)
+    lines = [
+        "**Table 5. Fields without creep**, A = 0, plane strain, Poisson's ratio 0.3. Energy flux "
+        "through a circle of radius r.",
+        "",
+        "| field | conditions 1 to 6 hold for | r = 0.1 | r = 0.01 | r = 1e-3 | r = 1e-4 |",
+        "|---|---|---|---|---|---|",
+    ]
+    for name, a, b, m in (
+        ("crack in the opening mode, K = 1, stress as r^-0.5", k, k / 2, 0.5),
+        ("no normal traction on the faces, stress as r^-0.3", 1.0, -1.7, 0.7),
+    ):
+        flux = " | ".join(f"{elastic_flux(a, b, m, r):.3g}" for r in radii)
+        lines.append(f"| {name} | n < {2 / (1 - m) - 1:.3g} | {flux} |")
+    return "\n".join(lines)
+
+
+# --- 3. the crack. Upper half of a square of half width R, symmetry ahead of the tip, no traction
 # on the face, displacement of the elastic field on the outer edges
 def mesh(R, rmin, nx):
     a = np.geomspace(rmin, R / 2, nx - 9)
@@ -90,7 +139,8 @@ def refine(field, old, xs, ys):
 
 def solve(n, R, rmin, nx, start=None, tol=1e-9, itmax=40):
     """(displacement, mesh) and rows: half width r of a square, energy flux through it,
-    dissipation inside, largest stress outside"""
+    dissipation inside, largest stress outside. Flux and dissipation are means over the cells
+    between two squares, and belong to the square in the middle."""
     G, bulk = 1 / (2 * (1 + NU)), 1 / (3 * (1 - 2 * NU))
     xs, ys = mesh(R, rmin, nx)
     NX, NY = len(xs), len(ys)
@@ -234,18 +284,18 @@ def solve(n, R, rmin, nx, start=None, tol=1e-9, itmax=40):
     far, big = dist[node].max(1), np.abs(sig).max((1, 2))
     shape = np.stack([(1 + SX * a) * (1 + SY * b) / 4 for a, b in GAUSS])
     out = []
-    for r in ys[3:-1]:
+    for r, beyond in pairwise(ys[3:]):
         q = (dist <= r * (1 + 1e-9)).astype(float)[node]  # 1 inside, 0 outside, one cell between
         g1, g2 = np.einsum("egi,ei->eg", DX, q), np.einsum("egi,ei->eg", DY, q)
         flux = -2 * ((V1 * g1 + V2 * g2) * area[:, None]).sum()
         inside = 2 * (diss * (q @ shape.T) * area[:, None]).sum()
-        out.append((r, flux, inside, big[far > r * (1 + 1e-9)].max()))
+        out.append(((r + beyond) / 2, flux, inside, big[far > r * (1 + 1e-9)].max()))
     return ((u, (xs, ys)), np.array(out))
 
 
 MESHES = (45, 90)
 EXPONENTS = (2.0, 2.5, 3.0, 4.0, 6.0, 9.82)
-CLOSER = (4.0, 1.0, 1e-9, MESHES)
+CLOSER = [(n, 1.0, 1e-9, MESHES) for n in (3.0, 4.0)]
 CASES = [(n, R, 1e-6, MESHES) for n in reversed(EXPONENTS) for R in (100.0, 1.0)]
 
 
@@ -278,7 +328,7 @@ def tables():
     zero = identity()
     assert zero == 0, zero
     with Pool(4) as pool:
-        *chains, [_, close] = pool.map(crack_case, [*CASES, CLOSER], 1)
+        *chains, (_, three), (_, four) = pool.map(crack_case, [*CASES, *CLOSER], 1)
     found = sorted((row for rows in chains for row in rows), key=lambda c: c[:3])
     lines = [
         "**Table 4. Opening mode**, plane strain, Poisson's ratio 0.3. "
@@ -299,19 +349,32 @@ def tables():
     n3 = next(c[3] for c in found if c[:3] == (3.0, 100.0, 2 * MESHES[-1] ** 2))
     grow = ", ".join(f"{1 / b - 1 / a:.2f}" for a, b in pairwise(n3))
     supply = [c[6] for c in found]
+
+    def worst(k):
+        return max(abs(rows[0][3][k] / rows[1][3][k] - 1) for rows in chains)
+
     lines += [
         "",
         f"At n = 3 and R = 100 the inverse of the flux grows by {grow} "
         "in the four decades from r = 0.1 to r = 1e-5.",
         "",
-        f"At n = 4 and R = 1, on a mesh that goes closer to the tip, the flux is "
-        f"{close[3][2]:.3g}, {close[3][3]:.3g} and {close[3][4]:.3g} at r = 1e-6, 1e-7 and 1e-8. "
-        f"From 1e-8 to 1e-6 its exponent is {close[4]:.2f} and the stress exponent {close[5]:.3f}.",
+        *(
+            f"At n = {c[0]:g} and R = 1, on a mesh that goes closer to the tip, the flux is "
+            f"{c[3][2]:.3g}, {c[3][3]:.3g} and {c[3][4]:.3g} at r = 1e-6, 1e-7 and 1e-8. "
+            f"From 1e-8 to 1e-6 its exponent is {c[4]:.2f} and the stress exponent {c[5]:.3f}."
+            for c in (three, four)
+        ),
+        "",
+        "Largest difference of the flux between the two meshes: "
+        + ", ".join(
+            f"{100 * worst(k):.1f} % at r = {r}" for k, r in ((0, "0.1"), (2, "1e-3"), (4, "1e-5"))
+        )
+        + ".",
         "",
         f"The flux through the square of half width R/2 is {min(supply):.2f} to {max(supply):.2f}. "
         f"The elastic field alone has {1 - NU**2:.2f}.",
     ]
-    return "\n".join(lines)
+    return "\n".join([*lines, "", elastic_table()])
 
 
 if __name__ == "__main__":

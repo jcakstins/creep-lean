@@ -2523,8 +2523,36 @@ theorem parallel_crack : IsPlaneCrack 1 (3 / 10) 1 1 5 1 parallel where
   measurable := by
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> (unfold parallel; fun_prop)
 
-example {G : ℝ} (hG : Tendsto (planeFlux 1 (3 / 10) parallel) (𝓝[>] 0) (𝓝 G)) : G = 0 :=
-  planeFlux_limit_eq_zero parallel_envelope parallel_crack one_pos zero_le_one one_pos (by norm_num) one_pos hG
+theorem parallel_flux (r : ℝ) : planeFlux 1 (3 / 10) parallel r = π * r ^ 2 := by
+  have h : ∀ θ, planeDensity 1 (3 / 10) parallel r θ = r ^ 2 * cos θ ^ 2 - r / 2 * cos θ := by
+    intro θ
+    have hU : parallel.energy 1 (3 / 10) (r * cos θ, r * sin θ) = 1 / 2 := by
+      norm_num [PlaneFields.energy, PlaneFields.exx, PlaneFields.eyy, PlaneFields.ezz, PlaneFields.exy, parallel]
+    rw [planeDensity, hU, (parallel_grad _).1, (parallel_grad _).2.2.1]
+    simp only [parallel]
+    ring
+  simp only [planeFlux, h]
+  rw [intervalIntegral.integral_sub (Continuous.intervalIntegrable (by fun_prop) _ _)
+    (Continuous.intervalIntegrable (by fun_prop) _ _), intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_const_mul, integral_cos_sq, integral_cos]
+  simp
+  ring
+
+/-- **T3b applied.** The flux of the example has a limit. -/
+example : ∃ G, Tendsto (planeFlux 1 (3 / 10) parallel) (𝓝[>] 0) (𝓝 G) ∧ G = 0 := by
+  have h : Tendsto (planeFlux 1 (3 / 10) parallel) (𝓝[>] 0) (𝓝 (π * 0 ^ 2)) := by
+    have : Continuous fun r : ℝ => π * r ^ 2 := by fun_prop
+    exact ((this.tendsto 0).mono_left nhdsWithin_le_nhds).congr fun r => (parallel_flux r).symm
+  exact ⟨_, h, planeFlux_limit_eq_zero parallel_envelope parallel_crack one_pos zero_le_one one_pos (by norm_num)
+    one_pos h⟩
+
+/-- **T3c applied.** The flux of the example does not increase towards the tip. -/
+example : Tendsto (planeFlux 1 (3 / 10) parallel) (𝓝[>] 0) (𝓝 0) :=
+  planeFlux_tendsto_zero parallel_envelope parallel_crack one_pos zero_le_one one_pos (by norm_num) one_pos
+    fun a ha b _ hab => by
+      rw [parallel_flux, parallel_flux]
+      have := ha.1
+      gcongr
 
 end
 

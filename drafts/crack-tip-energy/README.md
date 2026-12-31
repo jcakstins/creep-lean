@@ -1,9 +1,9 @@
 # Energy at the tip of a crack that grows in a creeping solid
 
 **Draft.** Not a paper of the series and not sealed. The theorems are proved in Lean and the numbers come
-from a program. One reviewer who started from nothing could not break T1 or T2, but found seven faults in the
-text and the numbers around them. They are corrected and listed at the end. The corrections and T3 have not been
-reviewed yet.
+from a program. Two reviewers who started from nothing, one for T1 and T2 and one for T3, could not break the
+theorems. They found seven and eight faults in the text and the numbers around them, which are corrected and listed at the
+end. The second reviewer agreed with the first corrections. Nobody has reviewed the second ones.
 
 A crack grows at a steady speed $v$ in an elastic solid that creeps. The load supplies energy. Part of it
 is lost by creep around the tip. Does anything arrive at the tip itself, where the surfaces separate? With
@@ -14,7 +14,7 @@ loading in the plane, which includes the opening mode, the energy flux cannot se
 |---|---|
 | [`CrackTipEnergy.lean`](CrackTipEnergy.lean) | Definitions, T1, T2, T3 and an example with numbers for T1 and for T3 |
 | [`tip_numbers.py`](tip_numbers.py) | Attempts to break T1 with numbers, Tables 1 to 3 |
-| [`opening_mode.py`](opening_mode.py) | The algebra of T3 derived again, and Table 4 |
+| [`opening_mode.py`](opening_mode.py) | The algebra of T3 derived again, Tables 4 and 5 |
 
 ## Anti-plane shear: statement
 
@@ -62,7 +62,7 @@ $\sigma_{xx}$, $\sigma_{yy}$, $\sigma_{xy}$ and $\sigma_{zz}$, and the displacem
 
 **Conditions**, in a disc of radius $R$ around the tip, off the line $y = 0$:
 
-1. **Elastic strain and steady power-law creep.** The strain is the elastic strain of an isotropic solid with $E > 0$ and any
+1. **Elastic strain and steady power-law creep.** The strain is the symmetric gradient of the displacement. It is the elastic strain of an isotropic solid with $E > 0$ and any
    Poisson's ratio, plus the creep strain. $\dot\varepsilon^c_{ij} = \tfrac32 A\,\sigma_e^{\,n-1} s_{ij}$ with the von Mises stress $\sigma_e$, the
    deviatoric stress $s_{ij}$ and $A \ge 0$. The field moves with the tip, so $\partial\varepsilon^c_{ij}/\partial x = -\dot\varepsilon^c_{ij}/v$, with $v > 0$.
 2. **Bounded creep strain ahead**, as before.
@@ -84,8 +84,13 @@ $$\Phi(r) = \int_{-\pi}^{\pi} \Big( U\cos\theta - t\cdot\frac{\partial u}{\parti
 - **(b)** if $\Phi(r)$ has a limit as $r \to 0$, the limit is zero;
 - **(c)** if $\Phi$ does not increase towards the tip, that is $\Phi(r_1) \le \Phi(r_2)$ for $r_1 < r_2 < R$, then $\Phi(r) \to 0$.
 
-The extra condition of (c) is what a balance of energy gives when the faces do no work, because creep only takes energy away. This
-balance is not proved here, so the condition stands in the statement.
+The extra condition of (c) does not follow from the six conditions. A balance of energy would give it, because creep only takes energy
+away, but the balance also needs horizontal equilibrium, faces without any traction, and no jump of $\sigma_{xy}$ and $u_x$ ahead of the
+tip. It is not proved here, so the condition stands in the statement.
+
+**$n \ge 3$ cannot be left out of T3.** The conditions allow $A = 0$, a crack without creep. The elastic field of a crack in the opening
+mode then meets all six conditions for every $1 < n < 3$, and its flux is $(1-\nu^2)K^2/E$ on every circle in plane strain (Table 5). This
+is a calculation, not a Lean proof. Whether $n \ge 3$ is needed when $A > 0$ is not proved. Table 4 has some computed cases.
 
 T3 is weaker than T1. T1 bounds the flux on every small circle. T3 (a) bounds a mean, and does not exclude a flux that swings
 about zero without a limit.
@@ -116,7 +121,7 @@ that T1 does not rest on this: for measurable fields the integrand of $\Phi(r)$ 
 ## Proof of T3
 
 Steps 1 and 2 carry over, with the constants of the von Mises stress. What is new is the term $t\cdot\partial u/\partial x$. It contains
-$\partial u_y/\partial x$, and with it the rotation of the material. The strains do not bound the rotation.
+$\partial u_y/\partial x$, and with it the rotation of the material. The strain at a point does not bound the rotation there.
 
 1. *Force function.* By conditions 3 to 5 there is a function $\psi$ with $\partial\psi/\partial x = \sigma_{yy}$ and $\partial\psi/\partial y = -\sigma_{xy}$. It is the
    vertical force that crosses a cut from the face of the crack to the point. It is zero on both faces, does not jump ahead of the
@@ -129,7 +134,7 @@ $\partial u_y/\partial x$, and with it the rotation of the material. The strains
 4. *Estimate.* What is left contains only the energy, stresses, strains and $\psi$. It is at most a constant times
    $r\,T^2 + M\,r\,T + r^{p}\,T$ with $T = T(r/4)$ and $p = 2/(n+1)$. As $T$ is smaller than any multiple of $r^{-p}$, the last term vanishes for every
    $n > 1$, the second because $p < 1$, and the first because $1 - 2p \ge 0$, which is $n \ge 3$.
-5. *(b) and (c)* follow from (a) with a weight of integral one, because the mean lies between the bounds of $\Phi$ on the ring.
+5. *(b) and (c)* follow from (a) with a weight that is nowhere negative and has the integral one, because the mean lies between the bounds of $\Phi$ on the ring.
 
 `planeDensity_integrable` shows that the integrand of $\Phi(r)$ is integrable on almost every small circle, and T3 (a) in Lean contains
 that the mean is a true integral. The algebra of step 3 is derived again in `opening_mode.py` with sympy, for arbitrary functions.
@@ -195,44 +200,54 @@ elements meet them. Condition 3 is looked at below. On the boundary of a square 
 
 | n | R | cells | r = 0.1 | r = 0.01 | r = 1e-3 | r = 1e-4 | r = 1e-5 | exponent of r, 1e-5 to 1e-3 | (n-3)/(n-1) | stress exponent | limit 2/(n+1) | error of the energy balance |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 2 | 1 | 4050 | 0.731 | 0.687 | 0.673 | 0.669 | 0.667 | 0.00 | none | 0.499 | 0.667 | -0.3 % |
-| 2 | 1 | 16200 | 0.729 | 0.687 | 0.674 | 0.67 | 0.669 | 0.00 | none | 0.499 | 0.667 | -0.0 % |
-| 2 | 100 | 4050 | 0.243 | 0.234 | 0.231 | 0.23 | 0.23 | 0.00 | none | 0.500 | 0.667 | -0.3 % |
-| 2 | 100 | 16200 | 0.24 | 0.232 | 0.229 | 0.228 | 0.228 | 0.00 | none | 0.499 | 0.667 | +0.0 % |
-| 2.5 | 1 | 4050 | 0.775 | 0.721 | 0.693 | 0.677 | 0.668 | 0.01 | none | 0.495 | 0.571 | -0.3 % |
-| 2.5 | 1 | 16200 | 0.773 | 0.721 | 0.693 | 0.678 | 0.67 | 0.01 | none | 0.496 | 0.571 | -0.0 % |
-| 2.5 | 100 | 4050 | 0.486 | 0.46 | 0.446 | 0.439 | 0.434 | 0.01 | none | 0.497 | 0.571 | -0.8 % |
-| 2.5 | 100 | 16200 | 0.485 | 0.461 | 0.447 | 0.44 | 0.436 | 0.01 | none | 0.497 | 0.571 | -0.2 % |
-| 3 | 1 | 4050 | 0.801 | 0.735 | 0.678 | 0.629 | 0.587 | 0.03 | 0.00 | 0.413 | 0.500 | -0.5 % |
-| 3 | 1 | 16200 | 0.799 | 0.734 | 0.678 | 0.629 | 0.587 | 0.03 | 0.00 | 0.426 | 0.500 | -0.1 % |
-| 3 | 100 | 4050 | 0.678 | 0.628 | 0.584 | 0.547 | 0.514 | 0.03 | 0.00 | 0.408 | 0.500 | -1.0 % |
-| 3 | 100 | 16200 | 0.678 | 0.629 | 0.586 | 0.549 | 0.517 | 0.03 | 0.00 | 0.426 | 0.500 | -0.2 % |
-| 4 | 1 | 4050 | 0.818 | 0.711 | 0.546 | 0.363 | 0.215 | 0.20 | 0.33 | 0.400 | 0.400 | -1.0 % |
-| 4 | 1 | 16200 | 0.817 | 0.708 | 0.54 | 0.355 | 0.207 | 0.21 | 0.33 | 0.397 | 0.400 | -0.3 % |
-| 4 | 100 | 4050 | 0.818 | 0.711 | 0.547 | 0.367 | 0.218 | 0.20 | 0.33 | 0.400 | 0.400 | -1.4 % |
-| 4 | 100 | 16200 | 0.817 | 0.708 | 0.541 | 0.357 | 0.209 | 0.21 | 0.33 | 0.398 | 0.400 | -0.4 % |
-| 6 | 1 | 4050 | 0.813 | 0.619 | 0.285 | 0.0927 | 0.0272 | 0.51 | 0.60 | 0.231 | 0.286 | -0.6 % |
-| 6 | 1 | 16200 | 0.811 | 0.607 | 0.268 | 0.0845 | 0.0243 | 0.52 | 0.60 | 0.227 | 0.286 | +0.1 % |
-| 6 | 100 | 4050 | 0.839 | 0.638 | 0.298 | 0.0986 | 0.0292 | 0.50 | 0.60 | 0.233 | 0.286 | -1.1 % |
-| 6 | 100 | 16200 | 0.839 | 0.623 | 0.275 | 0.0869 | 0.0251 | 0.52 | 0.60 | 0.227 | 0.286 | +0.1 % |
-| 9.82 | 1 | 4050 | 0.794 | 0.496 | 0.135 | 0.0297 | 0.00609 | 0.67 | 0.77 | 0.129 | 0.185 | +0.6 % |
-| 9.82 | 1 | 16200 | 0.793 | 0.471 | 0.121 | 0.0253 | 0.00503 | 0.69 | 0.77 | 0.126 | 0.185 | +1.1 % |
-| 9.82 | 100 | 4050 | 0.828 | 0.52 | 0.146 | 0.0329 | 0.00689 | 0.66 | 0.77 | 0.131 | 0.185 | -0.0 % |
-| 9.82 | 100 | 16200 | 0.829 | 0.487 | 0.125 | 0.0265 | 0.00531 | 0.69 | 0.77 | 0.126 | 0.185 | +1.2 % |
+| 2 | 1 | 4050 | 0.725 | 0.685 | 0.673 | 0.669 | 0.667 | 0.00 | none | 0.499 | 0.667 | -0.3 % |
+| 2 | 1 | 16200 | 0.726 | 0.687 | 0.674 | 0.67 | 0.669 | 0.00 | none | 0.499 | 0.667 | -0.1 % |
+| 2 | 100 | 4050 | 0.241 | 0.233 | 0.231 | 0.23 | 0.23 | 0.00 | none | 0.500 | 0.667 | -0.6 % |
+| 2 | 100 | 16200 | 0.24 | 0.232 | 0.229 | 0.228 | 0.228 | 0.00 | none | 0.499 | 0.667 | -0.1 % |
+| 2.5 | 1 | 4050 | 0.769 | 0.718 | 0.691 | 0.676 | 0.667 | 0.01 | none | 0.496 | 0.571 | -0.3 % |
+| 2.5 | 1 | 16200 | 0.77 | 0.72 | 0.692 | 0.678 | 0.669 | 0.01 | none | 0.496 | 0.571 | -0.1 % |
+| 2.5 | 100 | 4050 | 0.482 | 0.458 | 0.445 | 0.438 | 0.434 | 0.01 | none | 0.497 | 0.571 | -0.8 % |
+| 2.5 | 100 | 16200 | 0.483 | 0.46 | 0.447 | 0.44 | 0.436 | 0.01 | none | 0.497 | 0.571 | -0.2 % |
+| 3 | 1 | 4050 | 0.795 | 0.73 | 0.673 | 0.625 | 0.583 | 0.03 | 0.00 | 0.423 | 0.500 | -0.4 % |
+| 3 | 1 | 16200 | 0.797 | 0.732 | 0.676 | 0.627 | 0.586 | 0.03 | 0.00 | 0.430 | 0.500 | -0.1 % |
+| 3 | 100 | 4050 | 0.671 | 0.622 | 0.579 | 0.542 | 0.51 | 0.03 | 0.00 | 0.424 | 0.500 | -0.9 % |
+| 3 | 100 | 16200 | 0.675 | 0.626 | 0.584 | 0.547 | 0.515 | 0.03 | 0.00 | 0.433 | 0.500 | -0.3 % |
+| 4 | 1 | 4050 | 0.811 | 0.699 | 0.53 | 0.348 | 0.204 | 0.21 | 0.33 | 0.397 | 0.400 | -0.9 % |
+| 4 | 1 | 16200 | 0.814 | 0.703 | 0.533 | 0.348 | 0.203 | 0.21 | 0.33 | 0.396 | 0.400 | -0.3 % |
+| 4 | 100 | 4050 | 0.808 | 0.693 | 0.525 | 0.345 | 0.204 | 0.21 | 0.33 | 0.396 | 0.400 | -1.3 % |
+| 4 | 100 | 16200 | 0.813 | 0.701 | 0.531 | 0.348 | 0.203 | 0.21 | 0.33 | 0.396 | 0.400 | -0.4 % |
+| 6 | 1 | 4050 | 0.805 | 0.592 | 0.261 | 0.0833 | 0.0244 | 0.51 | 0.60 | 0.228 | 0.286 | -0.6 % |
+| 6 | 1 | 16200 | 0.808 | 0.595 | 0.258 | 0.0807 | 0.0232 | 0.52 | 0.60 | 0.226 | 0.286 | +0.0 % |
+| 6 | 100 | 4050 | 0.827 | 0.597 | 0.263 | 0.085 | 0.0252 | 0.51 | 0.60 | 0.228 | 0.286 | -0.9 % |
+| 6 | 100 | 16200 | 0.833 | 0.606 | 0.261 | 0.0817 | 0.0236 | 0.52 | 0.60 | 0.225 | 0.286 | +0.0 % |
+| 9.82 | 1 | 4050 | 0.786 | 0.454 | 0.119 | 0.0258 | 0.0053 | 0.68 | 0.77 | 0.128 | 0.185 | +0.6 % |
+| 9.82 | 1 | 16200 | 0.789 | 0.452 | 0.114 | 0.0238 | 0.00475 | 0.69 | 0.77 | 0.125 | 0.185 | +1.1 % |
+| 9.82 | 100 | 4050 | 0.814 | 0.458 | 0.122 | 0.0272 | 0.00568 | 0.67 | 0.77 | 0.130 | 0.185 | +0.1 % |
+| 9.82 | 100 | 16200 | 0.823 | 0.461 | 0.116 | 0.0244 | 0.0049 | 0.69 | 0.77 | 0.126 | 0.185 | +1.2 % |
 
 At n = 3 and R = 100 the inverse of the flux grows by 0.11, 0.12, 0.12, 0.11 in the four decades from r = 0.1 to r = 1e-5.
 
-At n = 4 and R = 1, on a mesh that goes closer to the tip, the flux is 0.109, 0.0542 and 0.0266 at r = 1e-6, 1e-7 and 1e-8. From 1e-8 to 1e-6 its exponent is 0.31 and the stress exponent 0.343.
+At n = 3 and R = 1, on a mesh that goes closer to the tip, the flux is 0.547, 0.514 and 0.485 at r = 1e-6, 1e-7 and 1e-8. From 1e-8 to 1e-6 its exponent is 0.03 and the stress exponent 0.434.
+At n = 4 and R = 1, on a mesh that goes closer to the tip, the flux is 0.105, 0.052 and 0.0255 at r = 1e-6, 1e-7 and 1e-8. From 1e-8 to 1e-6 its exponent is 0.31 and the stress exponent 0.343.
 
-The flux through the square of half width R/2 is 0.58 to 0.90. The elastic field alone has 0.91.
+Largest difference of the flux between the two meshes: 1.0 % at r = 0.1, 5.5 % at r = 1e-3, 15.9 % at r = 1e-5.
+
+The flux through the square of half width R/2 is 0.55 to 0.90. The elastic field alone has 0.91.
+
+**Table 5. Fields without creep**, A = 0, plane strain, Poisson's ratio 0.3. Energy flux through a circle of radius r.
+
+| field | conditions 1 to 6 hold for | r = 0.1 | r = 0.01 | r = 1e-3 | r = 1e-4 |
+|---|---|---|---|---|---|
+| crack in the opening mode, K = 1, stress as r^-0.5 | n < 3 | 0.91 | 0.91 | 0.91 | 0.91 |
+| no normal traction on the faces, stress as r^-0.3 | n < 5.67 | -3.38 | -1.34 | -0.535 | -0.213 |
 <!-- end of opening mode -->
 
 
 - **Table 1.** The stress is close to the largest that condition 3 allows, so the fall for $n \ge 3$ is slow.
 - **Table 3, $n > 3$.** The exponent of $r$ lies near $(n-3)/(n-1)$, the value that follows from the known stress $r^{-1/(n-1)}$ at
   the tip of a growing crack [1]. For $n = 4$, 6 and 9.82 the flux at $r = 10^{-5}$ is nearly the same for both values of $R$.
-- **Table 3, $n = 3$.** The flux falls like one over a logarithm and is still far from zero at $r = 10^{-5}$. Here only the proof shows
-  the limit.
+- **Table 3, $n = 3$.** The flux falls like one over a logarithm and is still far from zero at $r = 10^{-5}$. T1 gives the limit
+  if condition 3 holds down to the tip.
 - **Table 3, $n = 2$ and $2.5$.** In these cases the flux levels off, and energy is left for the tip. How much depends strongly on $R$:
   compare the rows for $n = 2$ with $R = 1$ and $R = 100$. No single value belongs to $n = 2$.
 - **Condition 3 in Table 3.** The stress exponent describes how the largest stress outside $r$ grows between $r = 10^{-3}$ and $10^{-5}$.
@@ -241,9 +256,13 @@ The flux through the square of half width R/2 is 0.58 to 0.90. The elastic field
 - **Error of the energy balance in Table 3.** Flux at $r = 10^{-5}$ plus the dissipation outside it, compared with the supply.
 - **Table 4, $n > 3$.** The flux falls more slowly than in anti-plane shear, and its exponent is still below $(n-3)/(n-1)$ at
   $r = 10^{-5}$. For $n = 4$ it comes close to it only at much smaller distances.
-- **Table 4, $n = 3$.** Between $r = 0.1$ and $10^{-5}$ the flux falls by only about a quarter. As in Table 3, only the proof shows the limit.
+- **Table 4, $n = 3$.** Between $r = 0.1$ and $10^{-5}$ the flux falls by only about a quarter. The numbers do not show that it
+  vanishes at the tip. T3 gives this if condition 3 holds down to the tip and the flux goes on falling.
 - **Table 4, $n = 2$ and $2.5$.** The flux levels off, and energy is left for the tip in these cases.
-- **Condition 3 in Table 4.** For $n = 4$ the stress exponent between $10^{-5}$ and $10^{-3}$ is almost at the limit. Closer to the tip it falls below it.
+- **Condition 3 in Table 4.** For $n = 4$ the stress exponent between $10^{-5}$ and $10^{-3}$ is almost at the limit. Closer to the tip it falls
+  below it. For $n = 3$ it is below the limit, but not by much, and the flux falls so slowly that the computed distances do not settle
+  condition 3 there.
+- **Error of the flux in Table 4.** The mesh matters most for large $n$ and small $r$, see the largest differences below the table.
 - **Error of the energy balance in Table 4.** Flux at $r = 10^{-5}$ plus the dissipation between there and the half width $R/2$, compared
   with the flux at $R/2$. Further out the balance is worse and depends on the mesh, because the given displacement does not
   fit the crept material that leaves through the edge behind the tip.
@@ -253,16 +272,22 @@ The flux through the square of half width R/2 is 0.58 to 0.90. The elastic field
 - **Condition 3 is an assumption.** Whether every crack with equilibrium, compatibility and finite dissipation meets it is not
   known here.
 - **T3 for the flux itself.** That $\Phi(r) \to 0$ without the extra condition of (c) is not proved.
-- **T3 for $n < 3$.** There is no counterpart of T2 for loading in the plane. That $n \ge 3$ is needed there is seen in the
-  computed cases of Table 4 only.
-- **A singular field for T3.** The example in Lean is a bounded field, a tension parallel to the crack. It shows that the conditions do
-  not contradict each other. That a field with infinite stress at the tip meets them is supported by Table 4 only.
+- **T3 for $n < 3$ with creep.** For $A = 0$ the condition $n \ge 3$ is needed. For $A > 0$ this is only seen in the computed cases of Table 4.
+- **A singular field for T3 with creep.** The example in Lean is a bounded field, a tension parallel to the crack. It shows that the
+  conditions of (a), (b) and (c) do not contradict each other. Fields with infinite stress at the tip meet the six conditions for $A = 0$
+  (Table 5). For $A > 0$ this is supported by Table 4 only.
+- **Conditions 4 and 5 of T3 may not be needed.** The second reviewer sketched another proof, with Korn's inequality for the strains in place of
+  the force function. It uses neither condition and would give more, that the mean of $|\Phi|$ vanishes. It is a sketch by hand. It is
+  not worked out here and not proved in Lean.
 - **Mixed mode, in-plane shear and plane stress** are covered by T3 but were not computed.
 - **Cracks in three dimensions** and curved crack fronts are not covered.
 - **Only steady growth.** A stationary crack and the start of growth are not covered.
 - **Only power-law creep up to the tip.** No primary creep, no damage, no change of law at high stress, no large strains.
-- **Novelty is not established.** The scaling and the special role of $n = 3$ have been known since [1]. Two searches found no
-  proof of T1, but papers were read as abstracts and excerpts only. No search was made for T3.
+- **The conclusion is not new, and novelty of the proofs is not established.** The scaling and the special role of $n = 3$ have been known
+  since [1]. Nilsson and Ståhle [2, p. 216] note that the known fields at the tip of a moving crack with an exponent above 3 do "not permit
+  any energy flow to the tip". This is a remark on fields of an assumed form. T1 and T3 assume no form, and they include $n = 3$. Three
+  searches found no earlier proof, but many papers were read as abstracts and excerpts only. McCartney [3] discusses the same question and
+  was not read in full.
 - **The energy balance** (supply = flux at the tip + dissipation) was checked with numbers and is not proved in Lean.
 
 ## Corrections after the first review
@@ -277,6 +302,19 @@ The flux through the square of half width R/2 is 0.58 to 0.90. The elastic field
 | Half of the random fields had jumps, which condition 1 does not allow | Smooth fields only |
 | Measurable fields, faces without traction and the square contour were not mentioned. An error of 3 % was given without its case | Stated |
 
+## Corrections after the second review
+
+| Fault in the text on T3 | Now |
+|---|---|
+| "Only the proof shows the limit" for $n = 3$ in Table 4 | T3 gives it only under conditions that the numbers do not settle there |
+| "That $n \ge 3$ is needed is seen in computed cases only" | The elastic crack, $A = 0$, shows it. Table 5 |
+| The extra condition of (c) was said to follow when the faces do no work | It needs more. Without creep, $u_x = x + x^2/2$, $u_y = 0$, $\nu = 0$, $E = 1$ has $\Phi = -\pi r^2$ |
+| "A singular field is supported by Table 4 only" | Exact fields exist for $A = 0$. Table 5 |
+| The flux in Table 4 was the mean over the cells beyond $r$, too high by several per cent for large $n$ | Given at the middle of the cells, with the difference between the meshes |
+| Step 5 of the proof did not say that the weight is nowhere negative | Stated |
+| Condition 1 did not say that the strain belongs to the displacement | Stated |
+| The conditions of (b) and (c) were not met by an example in Lean | Both are applied to the example, whose flux is $\pi r^2$ |
+
 ## Commands
 
 From `series/`: `lake env lean ../drafts/crack-tip-energy/CrackTipEnergy.lean`.
@@ -284,3 +322,8 @@ From this folder: `python3 tip_numbers.py --write` (numpy and scipy) and `python
 
 [1] C. Y. Hui, H. Riedel, "The asymptotic stress and strain field near the tip of a growing crack under creep conditions",
 International Journal of Fracture 17 (1981) 409-425.
+
+[2] F. Nilsson, P. Ståhle, "Crack growth criteria and crack tip models", Solid Mechanics Archives 13 (1988) 193-238.
+
+[3] L. N. McCartney, "On the energy balance approach to fracture in creeping materials", International Journal of Fracture 19
+(1982) 99-113.
