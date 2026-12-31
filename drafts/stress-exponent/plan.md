@@ -47,3 +47,23 @@ The [database](https://doi.org/10.24435/materialscloud:99-xr) (CC BY 4.0) has mo
 - **P1 for groups.** A parabola in ln R against ln σ gives n at the middle and c = dn/d ln σ. Heat asks for c = n − 2 (for n well above 3), the
   spread for c = 0, the threshold for c = −n(n − 3)/3. For the sign: the one-sided sign test over the groups, p < 0.05. For the size: the weighted mean of c/(n − 2) with its error.
 - **P3.** Groups that differ only in temperature. Q at one stress from ln R against 1/T, by interpolation and not by extrapolation. n at the same place.
+
+## Second extension, 31 December 2026, written after P1, P2 and the database, and before a table from the literature was read
+
+**What was known when this was written.** In the 20 casts of Type 304 and in the groups of Type 316 of the database, Q is far above 280 kJ/mol where n is about 10. P3 was looked at
+in these data, with θ of about 30 kJ/mol. Two pairs were seen in a summary of the literature: Type 316H with (n, Q) = (13, 730) and (4, 270), and Zircaloy-4 with (6.7, 201) and (10, 298).
+They do not count as a test. An assistant is collecting other pairs, and the table has not been read.
+
+**Idea.** The low exponent and the low activation energy belong together, and so do the high ones. At a low stress the steel follows the law of dislocations that only push each other, n = 3 and Q = Q_D, but slowed by
+its obstacles. At a higher stress it escapes from them. The high exponent is this passage.
+
+- **P4. Order.** A material for which one source gives n and Q in two ranges of stress. The range with the higher n has the higher Q. One-sided sign test over the materials, p < 0.05.
+- **P5. The line, without a fit.** The range with the highest n gives θ = (Q₁ − Q_D)/(n₁ − 3). Then Q₂ = Q_D + θ(n₂ − 3) is a prediction for each other range. It passes if its median error is below 60 kJ/mol and
+  below that of two simple rules: Q₂ = Q₁, and Q₂ = Q_D. Q_D is that of self-diffusion in the matrix, from a source.
+- **P6. Which strength.** θ is compared with the value that the shear modulus gives. If θ is more than three times as large, then an obstacle whose strength only follows the modulus is out.
+- **P7. A barrier with a constant prefactor.** If R = A R₀ exp(−ΔG/RT) with R₀ = D σ³/(μ²T), a constant A and ΔG = ŝ(T) g(σ/ŝ(T)) with ŝ proportional to the modulus, then for every g
+  ln(A R₀/R) = (Q − Q₀ − θ_μ (n − 3))/(RT + θ_μ), where Q₀ is the activation energy of R₀. So each pair of temperatures gives a value of A. The barrier is out for a steel if these values differ by more than three standard errors.
+  This was tried on one heat of Type 316 before it was written down, so for that heat it is a description and not a test.
+
+**What counts.** Rates, not lives. Q at a constant stress, not at a constant stress over modulus or over strength, and not after a threshold is subtracted. If a source does not say so, the pair is left out and listed.
+Every pair of the table is used or listed with the reason why not.
