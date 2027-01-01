@@ -128,10 +128,49 @@ def test_the_life_of_a_tube_by_hand():
 
 
 def test_the_damage_of_a_hold_by_hand():
-    row = next(r for r in steel.holds(2000) if r["cast"] == "845" and r["hold"] == 60)
+    row = next(r for r in steel.holds() if r["cast"] == "845" and r["hold"] == 60)
     # 796: 305 cycles with the hold, sqrt(851 * 1105) = 969.7 without; 845: 767 and 1733.8
     by_hand = (1 / 305 - 1 / 969.7) / (1 / 767 - 1 / 1733.8)
     assert row["damage ratio"] == pytest.approx(by_hand, rel=1e-3)
+
+
+def drawn_damage(hold: steel.HoldDamage, rng: np.random.Generator, n: int) -> np.ndarray:
+    return np.maximum(
+        np.exp(-rng.normal(*hold.with_hold, n)) - np.exp(-rng.normal(*hold.without, n)), 0
+    )
+
+
+@pytest.mark.parametrize(
+    "cast, fast, hold", [("807", False, 60), ("813", False, 60), ("845", True, 10)]
+)
+def test_the_interval_of_a_hold_is_that_of_drawn_lives(cast, fast, hold):
+    """The share of drawn ratios below an end of the interval is that of the end, within four
+    standard errors of 400,000 draws."""
+    damages, rng, n = steel.hold_damages(), np.random.default_rng(1), 400_000
+    ours, other = damages[steel.REFERENCE_TUBE, fast, hold], damages[cast, fast, hold]
+    mine, theirs = drawn_damage(ours, rng, n), drawn_damage(other, rng, n)
+    for share in (0.025, 0.5, 0.975):
+        end = steel.ratio_quantile(ours, other, share)
+        below = np.mean((theirs > 0) & (mine <= end * theirs))
+        assert abs(below - share) < 4 * math.sqrt(share * (1 - share) / n)
+    empty = other.share_without_damage
+    assert abs(np.mean(theirs == 0) - empty) < 4 * math.sqrt(empty * (1 - empty) / n)
+
+
+def test_an_interval_has_an_upper_end_if_the_other_cast_has_damage_often_enough():
+    for row in steel.holds():
+        assert (row["to"] is None) == (row["share without damage"] >= (1 - steel.LEVEL) / 2)
+
+
+def test_the_ends_do_not_depend_on_the_nodes(monkeypatch):
+    damages = steel.hold_damages()
+    ends = []
+    for nodes in (20, steel.NODES):
+        monkeypatch.setattr(steel, "NODES", nodes)
+        ends.append(
+            steel.ratio_quantile(damages["796", False, 60], damages["807", False, 60], 0.975)
+        )
+    assert ends[0] == pytest.approx(ends[1], rel=1e-5)
 
 
 def power_of_time(power: float) -> PointDamage:

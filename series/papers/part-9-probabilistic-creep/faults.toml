@@ -743,3 +743,11 @@ why = "The section on an unknown dependence has its own definitions of the ducti
 verdict = "repaired"
 severity = "minor"
 now = "The assumptions of steady operation, of no yielding and of a unique solution (@sec:model) apply."
+
+[[fault]]
+found = "2027-01-01 by a referee of the textbook, chapter on casts"
+was = "was varied with the scatter of repeated fatigue tests, for 20 000 drawn values."
+why = "Two upper ends of the intervals depended on the drawn numbers. For cast 807 and a hold of 60 minutes the stored end was 490. Other draws gave 285 to 898 or no upper end, and integration gives 1240. The text and the figure do not show these ends."
+verdict = "repaired"
+severity = "minor"
+now = "The distribution of the ratio of two damages follows by numerical integration."

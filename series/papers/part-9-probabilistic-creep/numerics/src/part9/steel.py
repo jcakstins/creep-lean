@@ -22,12 +22,13 @@ from dataclasses import dataclass
 from importlib.resources import files
 
 import numpy as np
-from scipy import stats
+from scipy import optimize, stats
 
 LIFE_EXPONENT = 7.55519
 RATE_EXPONENT = 9.70335
 REFERENCE_TUBE = "796"
 LEVEL = 0.95
+NODES = 40  # of the integration over one life in cycles
 
 
 def mean_life(stress):
@@ -242,35 +243,91 @@ def cycle_groups() -> dict[tuple[str, bool, float], list[float]]:
     return dict(found)
 
 
-def holds(draws: int = 20000, seed: int = 9) -> list[dict]:
+@dataclass(frozen=True)
+class HoldDamage:
+    """The damage of a hold in one cast, `1 / N - 1 / N0`. The logarithms of `N` and `N0`, the
+    lives in cycles with and without the hold, are normal with these means and deviations."""
+
+    with_hold: tuple[float, float]
+    without: tuple[float, float]
+
+    @property
+    def middle(self) -> float:
+        return math.exp(-self.with_hold[0]) - math.exp(-self.without[0])
+
+    @property
+    def share_without_damage(self) -> float:
+        """The probability that the life with the hold is not the shorter one."""
+        (life, wide), (free, apart) = self.with_hold, self.without
+        return float(stats.norm.cdf((life - free) / math.hypot(wide, apart)))
+
+    def share_below(self, damage: np.ndarray) -> np.ndarray:
+        """The probability that the damage is at most a value that is not negative: the mean over
+        the life without the hold, by the rule of Gauss and Hermite."""
+        (life, wide), (free, apart) = self.with_hold, self.without
+        places, weights = np.polynomial.hermite_e.hermegauss(NODES)
+        rate = damage[..., None] + np.exp(-free - apart * places)
+        return stats.norm.cdf((life + np.log(rate)) / wide) @ (weights / weights.sum())
+
+    def nodes(self) -> tuple[np.ndarray, np.ndarray]:
+        """Values of the damage where it is positive, with their probabilities. `apart` is the
+        logarithm of `N0 / N`, and the cube puts nodes close to the damage 0."""
+        (life, wide), (free, width) = self.with_hold, self.without
+        both, middle = math.hypot(wide, width), free - life
+        places, weights = np.polynomial.legendre.leggauss(5 * NODES)
+        unit, top = (places + 1) / 2, max(middle + 9 * both, 9 * both)
+        apart = top * unit**3
+        share = weights / 2 * 3 * top * unit**2 * stats.norm.pdf(apart, middle, both)
+        z, other = np.polynomial.hermite_e.hermegauss(NODES)
+        mean = life - (apart - middle) * wide**2 / both**2
+        lives = mean[:, None] + wide * width / both * z
+        damage = -np.exp(-lives) * np.expm1(-apart)[:, None]
+        return damage, share[:, None] * other / other.sum()
+
+
+def ratio_quantile(ours: HoldDamage, other: HoldDamage, share: float) -> float:
+    """The quantile of the ratio of two independent damages, by integration. A negative damage
+    counts as 0, and a ratio to the damage 0 is infinite."""
+    if 1 - other.share_without_damage <= share:
+        return math.inf
+    damage, weights = other.nodes()
+
+    def excess(logarithm: float) -> float:
+        return float((ours.share_below(math.exp(logarithm) * damage) * weights).sum()) - share
+
+    return math.exp(optimize.brentq(excess, math.log(1e-9), math.log(1e9), xtol=1e-12))
+
+
+def hold_damages() -> dict[tuple[str, bool, float], HoldDamage]:
+    """The damage of each hold in each cast, with the scatter of repeated fatigue tests."""
+    groups = cycle_groups()
+    scatter = Repeats.of(groups.values()).deviation
+
+    def spread(lives: list[float]) -> tuple[float, float]:
+        return float(np.mean(lives)), scatter / math.sqrt(len(lives))
+
+    return {
+        (cast, fast, hold): HoldDamage(spread(lives), spread(groups[cast, fast, 0.0]))
+        for (cast, fast, hold), lives in groups.items()
+        if hold
+    }
+
+
+def holds() -> list[dict]:
     """V5: the damage of a hold in the cast 9T2796 over that in another cast, against the ratios of
     the lives and of the ductilities in the bars. The intervals hold the scatter of repeated tests.
-    Where a cast lives as long with the hold as without, no upper end of the interval exists."""
-    groups, rng = cycle_groups(), np.random.default_rng(seed)
-    scatter = Repeats.of(groups.values()).deviation
+    An interval has no upper end if the other cast lives as long with the hold as without in more
+    than the share of the repeated tests that lies above the interval."""
+    groups, damages = cycle_groups(), hold_damages()
     of_cast = defaultdict(list)
     for bar in bars():
         of_cast[bar.cast].append(bar)
-
-    def damage(cast: str, fast: bool, hold: float) -> tuple[float, np.ndarray]:
-        lives = [groups[cast, fast, held] for held in (hold, 0.0)]
-        centre = [np.mean(life) for life in lives]
-        with_hold, without = (
-            middle + scatter / math.sqrt(len(life)) * rng.standard_normal(draws)
-            for middle, life in zip(centre, lives, strict=True)
-        )
-        drawn = np.exp(-with_hold) - np.exp(-without)
-        return math.exp(-centre[0]) - math.exp(-centre[1]), np.maximum(drawn, 0)
-
     rows = []
-    for (cast, fast, hold), lives in groups.items():
-        if cast == REFERENCE_TUBE or not hold or (REFERENCE_TUBE, fast, hold) not in groups:
+    for (cast, fast, hold), other in damages.items():
+        if cast == REFERENCE_TUBE or (REFERENCE_TUBE, fast, hold) not in damages:
             continue
-        ours, our_draws = damage(REFERENCE_TUBE, fast, hold)
-        other, other_draws = damage(cast, fast, hold)
-        with np.errstate(divide="ignore", invalid="ignore"):
-            ratios = np.where(other_draws > 0, our_draws / other_draws, np.inf)
-        low, high = np.quantile(ratios, [(1 - LEVEL) / 2, (1 + LEVEL) / 2], method="nearest")
+        ours = damages[REFERENCE_TUBE, fast, hold]
+        low, high = (ratio_quantile(ours, other, (1 + side * LEVEL) / 2) for side in (-1, 1))
         limits, wide = {}, []
         for name in ("life", "ductility"):
             mine, theirs = (
@@ -285,10 +342,11 @@ def holds(draws: int = 20000, seed: int = 9) -> list[dict]:
                 "cast": cast,
                 "hold": hold,
                 "strain rate": 4e-3 if fast else 4e-5,
-                "tests": len(lives),
-                "damage ratio": ours / other,
-                "from": float(low),
-                "to": float(high) if math.isfinite(high) else None,
+                "tests": len(groups[cast, fast, hold]),
+                "damage ratio": ours.middle / other.middle,
+                "from": low,
+                "to": high if math.isfinite(high) else None,
+                "share without damage": other.share_without_damage,
                 "ratio of lives": limits["life"],
                 "ratio of ductilities": limits["ductility"],
                 "limits with scatter": [min(wide), max(wide)],

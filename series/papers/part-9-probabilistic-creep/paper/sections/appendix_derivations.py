@@ -75,9 +75,10 @@ def section(paper: Context) -> list:
             "redistribution times for the casts of the tests.",
         ),
         text(
-            "*Intervals for the holds.* The number of cycles to failure of each cast and",
-            "condition was varied with the scatter of repeated fatigue tests, for 20 000 drawn",
-            "values. If the damage of the other cast vanishes in more than 2.5 % of them, the",
-            "interval has no upper end.",
+            "*Intervals for the holds.* The mean logarithm of the number of cycles to failure of",
+            "each cast and condition has a normal distribution with the scatter of repeated",
+            "fatigue tests. The distribution of the ratio of two damages follows by numerical",
+            "integration. If the damage of the other cast vanishes with a probability of more than",
+            "2.5 %, the interval has no upper end.",
         ),
     ]
