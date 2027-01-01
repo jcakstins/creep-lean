@@ -29,7 +29,7 @@ $s$ | position on the line, variable of integration. The stress is taken at the 
 <p>It is not claimed that a displacement of a body belongs to this creep strain. T1 does not ask for one, so the field is admitted there.</p>
 
 <h2>Statement</h2>
-<div class="statement" id="statement"><h3>T2. A positive flux for 1 &lt; n &lt; 3</h3><status kind="proved"></status>
+<div class="statement" id="statement"><h3>T2. A positive flux for 1 &lt; n &lt; 3</h3><status kind="proved" by="energyFlux_tendsto_K"></status>
 <p>Let $G\gt0$, $v\gt0$, $R\gt0$, $A\ge0$, let $K$ be any real number and $1\lt n\lt3$. Then the field [[:e1]] with the creep strain [[:e3]] satisfies conditions 1, 2 and 3 of T1, with the envelope $T(r)=|K|/\sqrt{2\pi r}$, and</p>
 <eq>\Phi(r)\;\to\;\frac{K^2}{2G}\qquad\text{for } r\to0</eq></div>
 <lean file="crack-tip-energy/CrackTipEnergy.lean" name="energyFlux_tendsto_K"></lean>
@@ -75,8 +75,8 @@ $\Phi_{\mathrm e},\ \Phi_{\mathrm c}$ | elastic part of the flux, and part with 
 <lean file="textbook/CrackTipEnergyNotes.lean" name="crack_flux"></lean>
 
 <h2>Flux at a finite distance</h2>
-<p>The creep part of the flux can be given in closed form up to one number. The material then has to arrive with the creep strain that it would have if the same field extended ahead of the disc without an end, <a href="antiplane-proof.html#eq-e13">equation [[antiplane-proof:e13]] of [[^antiplane-proof]]</a>, in place of [[:e3]]. Equation [[:e14]] of that section with $k=K/\sqrt{2\pi}$ and the power $\frac12$ of the stress gives the following.</p>
-<div class="statement"><h3>Flux of the elastic field with its creep strain</h3><status kind="proved"></status>
+<p>The creep part of the flux can be given in closed form up to one number. The material then has to arrive with the creep strain that it would have if the same field extended ahead of the disc without an end, <a href="antiplane-proof.html#eq-e13">equation [[antiplane-proof:e13]] of [[^antiplane-proof]]</a>, in place of [[:e3]]. Equation [[antiplane-proof:e14]] of that section with $k=K/\sqrt{2\pi}$ and the power $\frac12$ of the stress gives the following.</p>
+<div class="statement"><h3>Flux of the elastic field with its creep strain</h3><status kind="proved" by="crack_flux_creep"></status>
 <p>Let $K\gt0$, $G\gt0$, $v\gt0$, $A\gt0$ and $2\lt n\lt4$, $n\ne3$. Then on every circle</p>
 <eq id="e9">\frac{\Phi(r)}{K^2/(2G)}=1+\frac{C(n/2)}{\pi}\Big(\frac r\ell\Big)^{(3-n)/2}</eq>
 <eq id="e10">\ell=\Big(\frac{v}{A\,G\,k^{n-1}}\Big)^{2/(3-n)}</eq>
@@ -95,7 +95,7 @@ $C(n/2)$ | positive number, <a href="antiplane-proof.html#eq-e15">equation [[ant
 
 <h2>Creep strain and elastic strain</h2>
 <p>The same field shows which strain dominates at the tip. Near the tip the stress is high, and the material creeps fast. It also passes the tip in a shorter time. The ratio of the two strains combines both effects.</p>
-<div class="statement"><h3>Ratio of the strains in the elastic field of a crack</h3><status kind="proved"></status>
+<div class="statement"><h3>Ratio of the strains in the elastic field of a crack</h3><status kind="proved" by="strain_ratio"></status>
 <p>Let $k$, $G$, $v$, $A\gt0$ and $n\gt2$. At a point at the distance $r$ in a fixed direction $\theta$ with $\sin\theta\ne0$,</p>
 <eq id="e11">\frac{|\gamma^{\mathrm c}|}{|\tau|/G}=\frac{AG}{v}\,k^{n-1}\,|g(\theta)|\;r^{(3-n)/2}</eq>
 <p>with $|g(\theta)|\gt0$.</p>
@@ -117,7 +117,7 @@ $g(\theta)$ | creep strain at the distance 1 for $(A/v)k^n=1$, equation [[antipl
 
 <h2 id="weak">Finite dissipation without an envelope</h2>
 <p>Condition 3 of T1 speaks of an envelope: one function of the distance that lies above the stress at every angle and does not increase with the distance. A weaker condition would be that the dissipation of the field itself is finite. This is not enough, as long as equilibrium and compatibility are not used.</p>
-<div class="statement"><h3>A field with finite dissipation and an unbounded flux</h3><status kind="proved"></status>
+<div class="statement"><h3>A field with finite dissipation and an unbounded flux</h3><status kind="proved" by="finite_dissipation_not_enough"></status>
 <p>Let $n\gt1$, $G=v=A=R=1$, and let the powers $a$ and $b$ satisfy</p>
 <eq id="e12">\begin{aligned}&\frac1n\lt a\lt\frac2{n+1},\qquad b\lt\frac1{n+1}\\ &a+n\,b\gt1\end{aligned}</eq>
 <p>The stress is $\tau_{yz}=0$ and</p>
@@ -192,7 +192,7 @@ $m$ | angular function of the stress behind the tip, $m=\max(-\cos\theta,0)$ | n
 
 <div class="box"><h3>Exercises</h3>
 <p><b>1.</b> Let $n=2$ and $|\tau|=k\,r^{-0.6}$ with $k\gt0$ and the angular form of [[:e1]]. Show that conditions 1 to 3 of T1 hold, and that the flux grows without bound.</p>
-<details class="more"><summary>Solution</summary><p>The limit of condition 3 is $2/(n+1)=0.667$, and $0.6$ lies below it. Conditions 1 and 2 hold with the creep strain of equation [[antiplane-proof:e13]] of [[^antiplane-proof]], because $ns=1.2\gt1$. Equation [[:e14]] of that section gives the elastic part $(\pi k^2/G)\,r^{1-1.2}=(\pi k^2/G)\,r^{-0.2}$. It grows without bound. The creep part is positive for $A\gt0$ and has the power $2-3\cdot0.6=0.2$. In this field the energy flux has no finite limit at the tip. The same holds for every $n\gt1$ and $s$ with $\frac12\lt s$ and $\frac1n\lt s\lt\frac2{n+1}$. In the eight random fields of <a href="flux-numbers.html">[[^flux-numbers]]</a> the largest size of the flux also grows over the computed distances, for $n=2$ from $r=0.1$ and for $n=2.5$ from $r=10^{-4}$ inwards.</p></details>
+<details class="more"><summary>Solution</summary><p>The limit of condition 3 is $2/(n+1)=0.667$, and $0.6$ lies below it. Conditions 1 and 2 hold with the creep strain of equation [[antiplane-proof:e13]] of [[^antiplane-proof]], because $ns=1.2\gt1$. Equation [[antiplane-proof:e14]] of that section gives the elastic part $(\pi k^2/G)\,r^{1-1.2}=(\pi k^2/G)\,r^{-0.2}$. It grows without bound. The creep part is positive for $A\gt0$ and has the power $2-3\cdot0.6=0.2$. In this field the energy flux has no finite limit at the tip. The same holds for every $n\gt1$ and $s$ with $\frac12\lt s$ and $\frac1n\lt s\lt\frac2{n+1}$. In the eight random fields of <a href="flux-numbers.html">[[^flux-numbers]]</a> the largest size of the flux also grows over the computed distances, for $n=2$ from $r=0.1$ and for $n=2.5$ from $r=10^{-4}$ inwards.</p></details>
 <p><b>2.</b> Show that powers $a$ and $b$ with [[:e12]] exist for every $n\gt1$. Which power of $r$ in [[:e16]] is approached at the limits of [[:e12]]?</p>
 <details class="more"><summary>Solution</summary><p>Choose $a=\frac{2t}{n+1}$ and $b=\frac{t}{n+1}$ with a number $t$ just below 1. The upper limits hold. The lower limit $na\gt1$ is $t\gt\frac{n+1}{2n}$, and $a+nb\gt1$ is $t\gt\frac{n+1}{n+2}$. Both fractions are below 1 for $n\gt1$. For $t\to1$ the power $1-a-nb$ tends to $1-\frac{n+2}{n+1}=-\frac1{n+1}$. Condition 3 of T1 can therefore not be replaced by a finite dissipation of the field for any $n\gt1$, as long as equilibrium and compatibility are not required.</p></details></div>
 <symbols>

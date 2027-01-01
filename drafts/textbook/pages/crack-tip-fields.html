@@ -30,7 +30,7 @@ $f_{ij}(\theta)$ | angular functions of the elastic field. $f_{yy}$ is that of $
 $\sigma_\infty$ | tensile stress far from the crack | MPa
 $a$ | here half of the crack length | m
 </symbols>
-<div class="statement"><h3>Product of elastic stress and strain</h3><status kind="proved"></status>
+<div class="statement"><h3>Product of elastic stress and strain</h3><status kind="proved" by="elasticProduct"></status>
 <p>If the stress is that of equation [[:e1]] and the elastic strain $\varepsilon^{\mathrm{e}}_{ij}$ is a linear function of the stress components, then at every distance $r>0$</p>
 <eq>\sigma_{ij}\,\varepsilon^{\mathrm{e}}_{ij} = \frac{K^2}{2\pi r}\;f_{ij}\,g_{ij}</eq>
 <p>where $g_{ij}$ is the strain that the same linear function gives for the stress components $f_{ij}$. Here $i$ and $j$ stand for $x$, $y$ and $z$.</p></div>
@@ -89,7 +89,7 @@ $\Cstar$ | crack tip parameter of steady creep: increase of the creep power per 
 </symbols>
 <p>This page uses the units meganewton, metre and hour, because 1 MPa is 1 MN/m². No factors of conversion are then needed. The unit of $\Cstar$ is MPa m/h, which is $10^6\ \mathrm{J/(m^2\,h)}$ or 278 W/m².</p>
 <figure data-figure="creep-power-area"></figure>
-<div class="statement"><h3>Displacement rate and load</h3><status kind="proved"></status>
+<div class="statement"><h3>Displacement rate and load</h3><status kind="proved" by="displacementRate"></status>
 <p>Let the following conditions hold for a body with a given crack.</p>
 <ul>
 <li>The stress is in equilibrium with the load $P$. The equations of equilibrium are linear.</li>
@@ -131,7 +131,7 @@ $\ell$ | length along the path | m
 $J$ | integral of Rice, with strain in the place of strain rate | J/m²
 </symbols>
 <p>Two parts of this assumption are proved here for the creep law [[:e2]]. The density $W^{*}$ does not depend on the intermediate states through which the strain rate is reached, and the integral around a rectangle that does not contain the tip is zero.</p>
-<div class="statement"><h3>Density for a proportional increase</h3><status kind="proved"></status>
+<div class="statement"><h3>Density for a proportional increase</h3><status kind="proved" by="powerDensity"></status>
 <p>For the creep law [[:e2]] with $n>0$, let the strain rate grow in proportion from zero to $\rate_{ij}$. For $0\lt\tau\le1$ the stress $\tau^{1/n}\sigma_{ij}$ gives the strain rate $\tau\,\rate_{ij}$, and</p>
 <eq>\begin{aligned} W^{*} &= \int_0^1\tau^{1/n}\,\sigma_{ij}\,\rate_{ij}\,\dd\tau \\ &= \frac{n}{n+1}\,\sigma_{ij}\,\rate_{ij} \end{aligned}</eq></div>
 <symbols>
@@ -155,7 +155,7 @@ $\tau$ | fraction of the final strain rate | none
 </ol>
 <lean file="textbook/Foundations.lean" name="density"></lean>
 <lean file="textbook/Foundations.lean" name="densityOfWay"></lean>
-<div class="statement"><h3>Density and stress</h3><status kind="proved"></status>
+<div class="statement"><h3>Density and stress</h3><status kind="proved" by="densityOfLaw"></status>
 <p>Let $W^{*}=\frac{n}{n+1}\,\sigma_{ij}\,\rate_{ij}$ be the density of the creep law [[:e2]] with $n>0$. At a point at which the stress components have derivatives with respect to position and $\sigma_{\mathrm{e}}$ is not zero,</p>
 <eq id="e7">\frac{\pd W^{*}}{\pd x} = \sigma_{ij}\,\frac{\pd\rate_{ij}}{\pd x}</eq>
 <p>where $i$ and $j$ stand for $x$, $y$ and $z$.</p></div>
@@ -193,7 +193,7 @@ $\sigma_{xz},\ \sigma_{yz}$ | shear stresses that act along the crack front | MP
 <lean file="textbook/Foundations.lean" name="rectangleOfLaw"></lean>
 <h2 id="hrr">Stationary crack in steady creep</h2>
 <p>The exponent of the stress at a stationary tip follows from the creep law [[:e2]] and from the condition that $\Cstar$ has the same value on every small circle around the tip.</p>
-<div class="statement"><h3>Integral on a circle</h3><status kind="proved"></status>
+<div class="statement"><h3>Integral on a circle</h3><status kind="proved" by="circle"></status>
 <p>Let $\Gamma$ be the circle of the radius $r>0$ around the tip, from $\theta=-\pi$ to $\theta=\pi$. The integral [[:e6]] on it is</p>
 <eq id="e8">\begin{aligned} \Cstar &= r\,F(r) \\ F(r) &= \int_{-\pi}^{\pi}\left( W^{*}\cos\theta - t_i\frac{\pd\dot u_i}{\pd x}\right)\dd\theta \end{aligned}</eq></div>
 <p><b>Proof.</b> On the circle $x=r\cos\theta$ and $y=r\sin\theta$. Then $\dd y=r\cos\theta\,\dd\theta$ and $\dd\ell=\sqrt{\dd x^2+\dd y^2}=r\,\dd\theta$. The factor $r$ is the same at every angle.</p>
@@ -213,7 +213,7 @@ $\sigma_{xz},\ \sigma_{yz}$ | shear stresses that act along the crack front | MP
 </ol>
 <lean file="textbook/Foundations.lean" name="integrand"></lean>
 <lean file="textbook/Foundations.lean" name="orderOfField"></lean>
-<div class="statement"><h3>Exponent of the field at a stationary tip</h3><status kind="proved"></status>
+<div class="statement"><h3>Exponent of the field at a stationary tip</h3><status kind="proved" by="fieldExponent"></status>
 <p>Let stress and velocities near the tip be the powers of the previous statement with its conditions, and let $n>0$. If $\Cstar = r\,F(r)$ has the same value on all sufficiently small circles and is not zero, then</p>
 <eq id="e9">p = \frac{1}{n+1}</eq></div>
 <p><b>Idea.</b> The parameter $\Cstar$ is the same through every circle. A small circle has a short path. The density on it has to be higher in the same proportion, as $1/r$. The density is stress times strain rate, and this is a known power of the stress.</p>
@@ -235,7 +235,7 @@ $\lambda$ | factor on both coordinates | none
 </symbols>
 <lean file="textbook/Foundations.lean" name="fieldExponent"></lean>
 <p>The field of a body is a power of the distance only in the limit $r\to0$. The same exponent follows if only the order of $F$ in this limit is known.</p>
-<div class="statement"><h3>Exponent from the limit at the tip</h3><status kind="proved"></status>
+<div class="statement"><h3>Exponent from the limit at the tip</h3><status kind="proved" by="stationaryExponent"></status>
 <p>Let $n>0$. If $\Cstar=r\,F(r)$ has the same value on all sufficiently small circles and is not zero, and if $r^{(n+1)p}\,F(r)$ tends for $r\to0$ to a number $I$ that is finite and not zero, then $p=1/(n+1)$.</p></div>
 <details class="more"><summary>Proof</summary>
 <p>With $F(r)=\Cstar/r$ the second condition is $\Cstar\,r^{(n+1)p-1}\to I$. If $(n+1)p-1>0$, the left side tends to zero, and $I=0$, which is excluded. If $(n+1)p-1\lt0$, the left side increases without limit in magnitude, because $\Cstar\ne0$, and has no finite limit. Therefore $(n+1)p-1=0$.</p></details>
@@ -266,7 +266,7 @@ A.norton
 n
 </symbols>
 <p>The factor in brackets is equation [[:e10]] with $q=\Cstar/I_n$. For $n=1$ equation [[:e9]] gives $p=1/2$, the exponent of the elastic field. For a high exponent the stress is almost uniform. At $n=10$ it increases by the factor $10^{1/11}=1.23$ when the distance is divided by 10.</p>
-<div class="statement"><h3>Stress at a smaller distance</h3><status kind="proved"></status>
+<div class="statement"><h3>Stress at a smaller distance</h3><status kind="proved" by="nearer"></status>
 <p>If the stress is $h\,r^{-p}$ and the distance $r>0$ is divided by a number $k>0$, the stress is multiplied by $k^{\,p}$.</p></div>
 <symbols>
 $k$ | factor by which the distance is divided | none
@@ -274,7 +274,7 @@ $k$ | factor by which the distance is divided | none
 <lean file="textbook/Foundations.lean" name="nearer"></lean>
 <h2>Creep zone after loading</h2>
 <p>Directly after loading the whole body is elastic and equation [[:e1]] holds. The stress is highest at the tip, so that creep strain exceeds elastic strain there first. This region is the creep zone. Its size is estimated by the distance at which the creep strain at the stress of the elastic field equals the elastic strain. The redistribution of the stress by creep is left out of this estimate.</p>
-<div class="statement"><h3>Distance of equal strains</h3><status kind="proved"></status>
+<div class="statement"><h3>Distance of equal strains</h3><status kind="proved" by="creepZone"></status>
 <p>Let $n>1$ and let $A$, $E$, $K$, $t$ and $r_{\mathrm{c}}$ be positive. Let $\sigma=K/\sqrt{2\pi r_{\mathrm{c}}}$ be the stress $\sigma_{yy}$ of the elastic field at the distance $r_{\mathrm{c}}$ ahead of the tip. If the creep strain $A\,\sigma^n t$ at this stress equals the elastic strain $\sigma/E$, then</p>
 <eq id="e12">r_{\mathrm{c}} = \frac{K^2}{2\pi}\,\big(E\,A\,t\big)^{\frac{2}{n-1}}</eq></div>
 <ol class="proof">
@@ -297,7 +297,7 @@ $\sigma$ | stress at this distance | MPa
 <eq id="e13">C(t) = \frac{K^2}{(n+1)\,E'\,t}</eq>
 <p><status kind="assumed">Assumption: Webster and Ainsworth 1994, eqs 4.74 to 4.79, pp. 112 and 113, for t → 0, and Riedel and Rice 1980, eqs 29 to 32 of the report of 1979</status></p>
 <p>Riedel and Rice derive equation [[:e13]] with the approximation that the integral $J$ does not depend on the path. The transition time $t_{\mathrm{T}}$ is defined as the time at which the formula [[:e13]] gives $\Cstar$. Near this time and later the formula does not hold. The amplitude approaches $\Cstar$ only asymptotically (Webster and Ainsworth 1994, p. 113).</p>
-<div class="statement"><h3>Transition time</h3><status kind="proved"></status>
+<div class="statement"><h3>Transition time</h3><status kind="proved" by="transitionTime"></status>
 <p>For $K\ne0$ and positive $\Cstar$, $E'$ and $n$ the value of formula [[:e13]] equals $\Cstar$ at exactly one positive time:</p>
 <eq id="e14">t_{\mathrm{T}} = \frac{K^2}{(n+1)\,E'\,\Cstar}</eq></div>
 <symbols>
@@ -308,7 +308,7 @@ $t_{\mathrm{T}}$ | transition time | h
 </symbols>
 <lean file="textbook/Foundations.lean" name="transitionTime"></lean>
 <p>The creep zone is also defined by equal stresses of the two fields instead of equal strains (Webster and Ainsworth 1994, eq. 4.76, p. 112).</p>
-<div class="statement"><h3>Creep zone from equal stresses</h3><status kind="proved"></status>
+<div class="statement"><h3>Creep zone from equal stresses</h3><status kind="proved" by="creepZoneStress"></status>
 <p>Let $n>1$ and let $A$, $E$, $E'$, $I_n$, $K$, $t$ and $r_{\mathrm{s}}$ be positive. If the stress $K/\sqrt{2\pi r_{\mathrm{s}}}$ of the elastic field equals the stress [[:e11]] without its angular function and with the amplitude [[:e13]] in the place of $\Cstar$, then, with $r_{\mathrm{c}}$ of equation [[:e12]],</p>
 <eq>r_{\mathrm{s}} = \left(\frac{(n+1)\,I_n}{2\pi}\,\frac{E'}{E}\right)^{\frac{2}{n-1}} r_{\mathrm{c}}</eq></div>
 <p><b>Proof.</b> Raise the equation of the two stresses to the power $2(n+1)$, insert equation [[:e13]] and collect the powers of the distance:</p>
@@ -343,7 +343,7 @@ $\dot\sigma_{ij}$ | rate of change of the stress at the material point | MPa/h
 <lean file="textbook/Foundations.lean" name="slopeOfField"></lean>
 <h3>Exponent of the stress</h3>
 <p>For $\sigma_{ij}=r^{-p}h_{ij}(\theta)$ the elastic strain rate is therefore of the order $r^{-p-1}$, and by the creep law [[:e2]] the creep rate is of the order $r^{-np}$. The elastic energy per volume is of the order $\sigma^2/E$, and $(\sigma^2/E)\,r$ is used as a measure of the energy per new area that the field carries through a circle of the radius $r$.</p>
-<div class="statement"><h3>Exponent of the field at a growing tip</h3><status kind="proved"></status>
+<div class="statement"><h3>Exponent of the field at a growing tip</h3><status kind="proved" by="growingExponent"></status>
 <p>Let the following conditions hold with $n>1$ in a direction in which neither strain rate is zero.</p>
 <ul>
 <li>Near the tip the elastic strain rate is $e_1\,r^{-p-1}$, the creep rate $c_1\,r^{-np}$ and the energy $(\sigma^2/E)\,r$ is $w_1\,r^{1-2p}$, with positive numbers $e_1$, $c_1$ and $w_1$.</li>
@@ -398,7 +398,7 @@ n
 
 <h2>Distances at which the fields apply</h2>
 <p>The distance $r_2$ at which the HRR field and the field of the growing tip have equal stress estimates the size of the zone in which the growth of the crack determines the field.</p>
-<div class="statement"><h3>Distance of equal stress</h3><status kind="proved"></status>
+<div class="statement"><h3>Distance of equal stress</h3><status kind="proved" by="equalStress"></status>
 <p>Let $n>1$ and let all other quantities be positive. Let the stress of the HRR field be equation [[:e10]] with $q=\Cstar$, and that of the growing tip equation [[:e17]] times a number $k$. If both are equal at $r_2$, then</p>
 <eq id="e18">\begin{aligned} r_2 &= k^{\frac{n^2-1}{2}}\;r_0 \\ r_0 &= \frac1A\,\left(\frac{v}{E}\right)^{\frac{n+1}{2}}\,\big(\Cstar\big)^{-\frac{n-1}{2}} \end{aligned}</eq></div>
 <p><b>Proof.</b> Take the logarithm of</p>
@@ -468,7 +468,7 @@ $\Cstar$ | crack tip parameter of steady creep | MPa m/h
 <div class="box"><h3>Exercise 2</h3>
 <p>The creep power per thickness inside a circle of the radius $r_{\mathrm{a}}$ is proportional to the integral of $r^{-(n+1)p}\,r$ over $r$ from 0 to $r_{\mathrm{a}}$. For which $p$ is it finite? Apply the result to the HRR field and, for $n>1$, to the exponent $1/(n-1)$ of the growing tip.</p>
 <details class="more"><summary>Solution</summary>
-<p><status kind="proved"></status></p>
+<p><status kind="proved" by="finitePower finitePowerCases"></status></p>
 <p>The integral of $r^{1-(n+1)p}$ from 0 is finite if and only if the power is larger than $-1$, which is $(n+1)\,p\lt2$. For $p=\frac{1}{n+1}$ this is $1\lt2$. For $p=\frac{1}{n-1}$ it is</p>
 <eq>\frac{n+1}{n-1}\lt2 \quad\Leftrightarrow\quad n>3</eq>
 <lean file="textbook/Foundations.lean" name="finitePower"></lean>

@@ -128,7 +128,7 @@ $t_1$ | time of the marked point | h
 </symbols>
 
 <h2>Stress, lengths and strengths</h2>
-<div class="statement"><h3>Statement 1. Exchange of stress against lengths and strengths</h3><status kind="proved"></status>
+<div class="statement"><h3>Statement 1. Exchange of stress against lengths and strengths</h3><status kind="proved" by="trade"></status>
 <p>Let condition 1 hold with the power $m$, and let condition 2 hold for the two creep rates in the equation. Then, for every $c>0$,</p>
 <eq id="e6">\begin{aligned}&\rate(c\,\sigma;\ l_i,\ s_j)\\ &\quad= c^{\,m+2}\;\rate\!\left(\sigma;\ c\,l_i,\ \frac{s_j}{c}\right)\end{aligned}</eq></div>
 <p>In words: $c$ times the stress has the same effect as lengths that are $c$ times as long and strengths that are $c$ times as low, apart from the factor $c^{m+2}$.</p>
@@ -154,7 +154,7 @@ $l_i,\ s_j$ | characteristic lengths and strengths of the material | m, MPa
 <lean file="creep-exponent/CreepExponent.lean" name="trade"></lean>
 
 <h2>Exponent without lengths and strengths</h2>
-<div class="statement"><h3>Statement 2. Natural exponent</h3><status kind="proved"></status>
+<div class="statement"><h3>Statement 2. Natural exponent</h3><status kind="proved" by="natural"></status>
 <p>Let condition 1 hold with the power $m$. Let the creep rate [[:e4]] exist for all positive values of the stress, the lengths and the strengths, and let it not depend on the lengths and strengths, or let there be none. Then</p>
 <eq id="e7">\rate(\sigma) = B\,\sigma^{\,m+2}</eq>
 <p>with a constant $B$. If $B>0$, the stress exponent is $n=m+2$, and $n=3$ for a velocity proportional to the force.</p></div>
@@ -187,7 +187,7 @@ rho
 <p><b>Consequence.</b> If condition 1 holds with $m=1$, if the creep rate exists and is positive for all positive values, and if an exponent other than 3 is measured under these conditions, then the creep rate depends on at least one length or strength of the list. The statement does not say on which. The <a href="stress-exponent.html">chapter page</a> shows the theorem.</p>
 
 <h2>Influence of the structure at a higher exponent</h2>
-<div class="statement"><h3>Statement 3. Lengths and strengths at a given exponent</h3><status kind="proved"></status>
+<div class="statement"><h3>Statement 3. Lengths and strengths at a given exponent</h3><status kind="proved" by="structure_pays"></status>
 <p>Let condition 1 hold with the power $m$, and let condition 2 hold for the creep rates in question. If $c$ times the stress makes the creep rate $c^n$ times as high, then at the same stress <em>all</em> lengths $c$ times as long together with <em>all</em> strengths $c$ times as low make it $c^{\,n-m-2}$ times as high:</p>
 <eq id="e8">\begin{aligned}&\rate\!\left(\sigma;\ c\,l_i,\ \frac{s_j}{c}\right)\\ &\quad= c^{\,n-m-2}\;\rate(\sigma;\ l_i,\ s_j)\end{aligned}</eq></div>
 <ol class="proof">

@@ -24,7 +24,7 @@ T
 </symbols>
 
 <h2>Creep rate in an arbitrary test</h2>
-<div class="statement"><h3>Theorem 1. Equation of state</h3><status kind="proved"></status>
+<div class="statement"><h3>Theorem 1. Equation of state</h3><status kind="proved" by="chain"></status>
 <p>Let equations [[:e1]] hold in a test with changing stress and temperature. At the time $t$, let $f$ be differentiable at the values of $\ln\sigma$, $T$ and $X$, and let $\ln\sigma$ and $T$ have derivatives. Consider a creep test of the same material at the constant stress $\sigma(t)$ and temperature $T(t)$ that has the state $X(t)$ at some moment. Then</p>
 <eq id="e3">\begin{aligned}\frac{\dd\ln\rate}{\dd t} &= n_{\mathrm{i}}\,\frac{\dd\ln\sigma}{\dd t}+\frac{Q_{\mathrm{i}}}{R\,T^2}\,\frac{\dd T}{\dd t}\\ &\quad+\left(\frac{\dd\ln\rate}{\dd t}\right)_{\mathrm{c}}\end{aligned}</eq>
 <p>The last term is the rate of change of $\ln\rate$ in the creep test at that moment.</p></div>
@@ -83,7 +83,7 @@ strain
 sigma
 E
 </symbols>
-<div class="statement"><h3>Stress rate</h3><status kind="proved"></status>
+<div class="statement"><h3>Stress rate</h3><status kind="proved" by="stressRate"></status>
 <p>Let [[:e4]] hold in an interval of time around the moment considered, with constant $E\neq0$ and $\varepsilon_{\mathrm{t}}$. Let the creep strain have the derivative $\rate$ and let $\sigma>0$. Then the stress has a derivative, and</p>
 <eq id="e5">\begin{aligned}\frac{\dd\sigma}{\dd t} &= -E\,\rate\\ \frac{\dd\ln\sigma}{\dd t} &= -\frac{E}{\sigma}\,\rate\end{aligned}</eq></div>
 <ol class="proof">
@@ -97,7 +97,7 @@ E
 <h3>Elastic follow-up</h3>
 <p>In a component, the surrounding structure springs back while the stress decreases, and adds strain to the creeping part. The creep strain is then $Z$ times the decrease of the elastic strain, $Z\ge1$:</p>
 <eq>Z\,\frac{\sigma}{E}+\strain = \text{constant}</eq>
-<div class="statement"><h3>Stress rate with follow-up</h3><status kind="proved"></status>
+<div class="statement"><h3>Stress rate with follow-up</h3><status kind="proved" by="followUp"></status>
 <p>Under the conditions above, with this equation in place of [[:e4]] and a constant $Z\neq0$, equations [[:e5]] hold with $E/Z$ in place of $E$.</p></div>
 <p>The proof is that of [[:e5]], with the factor $Z$ in the first step. In all equations below, $E$ is replaced by $E/Z$ if follow-up occurs.</p>
 <lean file="textbook/StrengthNotes.lean" name="followUp"></lean>
@@ -107,7 +107,7 @@ $Z$ | elastic follow-up: creep strain divided by the decrease of elastic strain.
 
 <h3>Exponent of the relaxation curve</h3>
 <p>If $\ln\rate$ is plotted against $\ln\sigma$ during relaxation, the curve has the slope $n_{\mathrm{r}}$. It is often read as a stress exponent of the material. Theorem 2 shows what it contains.</p>
-<div class="statement"><h3>Theorem 2. Relaxation</h3><status kind="proved"></status>
+<div class="statement"><h3>Theorem 2. Relaxation</h3><status kind="proved" by="relaxation"></status>
 <p>Let equations [[:e1]] hold, let $f$ be differentiable at the state considered, and let the temperature be constant. Let the stress decrease according to [[:e5]] with $E\neq0$. Then</p>
 <eq id="e6">n_{\mathrm{r}} = n_{\mathrm{i}}-\frac{\sigma}{E}\left(\frac{\dd\ln\rate}{\dd\strain}\right)_{\mathrm{c}}</eq></div>
 <symbols>
@@ -146,7 +146,7 @@ $n_{\mathrm{i}},\ n_{\mathrm{r}}$ | exponents at constant state and along the re
 
 <h2>Constant creep rate</h2>
 <p>In a tensile test at constant creep rate, the stress rises while the material hardens.</p>
-<div class="statement"><h3>Theorem 3. Constant creep rate</h3><status kind="proved"></status>
+<div class="statement"><h3>Theorem 3. Constant creep rate</h3><status kind="proved" by="constantRate"></status>
 <p>Let equations [[:e1]] hold, let $f$ be differentiable at the state considered, and let the temperature be constant. Let the creep rate be constant in an interval of time around the moment considered, and let $\ln\sigma$ have a derivative with respect to time at this moment. Then</p>
 <eq id="e7">n_{\mathrm{i}}\,\frac{\dd\ln\sigma}{\dd\strain} = -\left(\frac{\dd\ln\rate}{\dd\strain}\right)_{\mathrm{c}}</eq></div>
 <ol class="proof">
@@ -165,7 +165,7 @@ sigma
 </symbols>
 <lean file="strength-evolution/StrengthEvolution.lean" name="constantRate"></lean>
 <p>Example: with $n_{\mathrm{i}}=10$ and $(\dd\ln\rate/\dd\strain)_{\mathrm{c}}=-600$, $\ln\sigma$ rises by 60 per unit of strain, or the stress by 6 % for 0.1 % of strain.</p>
-<div class="statement"><h3>Need for the derivative of the stress</h3><status kind="proved"></status>
+<div class="statement"><h3>Need for the derivative of the stress</h3><status kind="proved" by="slopeNeeded"></status>
 <p>Let $\ln(\rate/\rate_0)=x^3-X$ with $x=\ln(\sigma/\sigma_0)$, and let the state be $X=t/t_0$. A continuous stress exists for which the creep rate is constant, $\rate=\rate_0$ at all times. At $t=0$ it has $n_{\mathrm{i}}=0$ and $(\dd\ln\rate/\dd t)_{\mathrm{c}}=-1/t_0$. $\ln\sigma$ has no derivative there, and equation [[:e7]] holds for no value of the slope.</p></div>
 <symbols>
 $x$ | logarithm of the stress in units of $\sigma_0$ | none
@@ -184,7 +184,7 @@ $X$ | state, here a single number | depends on the quantity
 $h$ | rate of change of the state at constant stress and temperature, $h(X)=g(\ln\sigma,T,X)$. Any function, also a discontinuous one | unit of $X$ per h
 t
 </symbols>
-<div class="statement"><h3>Theorem 4. One direction of change</h3><status kind="proved"></status>
+<div class="statement"><h3>Theorem 4. One direction of change</h3><status kind="proved" by="oneDirection"></status>
 <p>At constant true stress and constant temperature, let the state be one number that satisfies [[:e8]] at every time from $t_1$ to $t_2$. Then $X$ does not decrease anywhere in this interval, or it does not increase anywhere.</p>
 <p>If the creep rate is a monotonic function of $X$, it cannot be lower at an intermediate time than at both an earlier and a later time.</p></div>
 <symbols>
@@ -223,7 +223,7 @@ $t_0,\ \dot\varepsilon_0$ | constants of the example: unit of time and unit of t
 
 <h2>Increase of the creep rate and loss of strength</h2>
 <p>A creep rate that rises after an increase of the stress does not by itself show a loss of strength. Theorem 5 gives the largest increase without one.</p>
-<div class="statement"><h3>Theorem 5. Increase without loss of strength</h3><status kind="proved"></status>
+<div class="statement"><h3>Theorem 5. Increase without loss of strength</h3><status kind="proved" by="noLoss"></status>
 <p>At constant temperature, let the creep rate depend on the true stress $\sigma$ and one strength $s$ only, and let a higher strength not increase it. The stress increases from $\sigma_1$ to $\sigma_2\ge\sigma_1$. At the strength $s_1$ before the increase, let the exponent exist and be at most $N$ for all stresses between the two. If the strength has not decreased, $s_2\ge s_1$, then</p>
 <eq id="e9">\ln\frac{\rate_2}{\rate_1}\le N\,\ln\frac{\sigma_2}{\sigma_1}</eq></div>
 <symbols>
@@ -253,7 +253,7 @@ $\sigma_1,\ \rate_1$ | stress and creep rate before the increase | MPa, 1/h
 
 <h2>Common factor of all rates</h2>
 <p>If one process controls creep and every change of the state, all rates contain the same factor $D$, for example a diffusion coefficient.</p>
-<div class="statement"><h3>Theorem 6. Common factor</h3><status kind="proved"></status>
+<div class="statement"><h3>Theorem 6. Common factor</h3><status kind="proved" by="commonFactor"></status>
 <p>Two creep tests have the same stress and the same initial state. The state includes the creep strain. The state $X$ of the first test satisfies $\dd X/\dd u=G(X)$ for all times $u$. The state $Y$ of the second satisfies $\dd Y/\dd t=D\,G(Y)$ from 0 to $t_{\mathrm{e}}$ with a constant $D$. Let $G$ be Lipschitz continuous and the same in both tests. Then, for every $t$ from 0 to $t_{\mathrm{e}}$,</p>
 <eq id="e10">Y(t) = X(D\,t)</eq>
 <p>For every rate $D\,\varrho$, where $\varrho$ is a function of the state, the product of the rate and the time is the same: $D\,\varrho(Y(t))\cdot t=\varrho(X(u))\cdot u$ with $u=D\,t$.</p></div>
@@ -293,7 +293,7 @@ t
 <p>For two temperatures, the theorem needs strengths that do not depend on temperature. If they do, equal ratios $\sigma/s$ have to be compared. <a href="rupture-time-scale.html">[[^rupture-time-scale]]</a> uses this case to test the temperature dependence of the time to rupture.</p>
 
 <h2>Strength of the initial state</h2>
-<div class="statement"><h3>Theorem 7. Strength of the initial state</h3><status kind="proved"></status>
+<div class="statement"><h3>Theorem 7. Strength of the initial state</h3><status kind="proved" by="initial"></status>
 <p>Let the creep rate depend on the stress and the strength $s_0$ of the initial state through</p>
 <eq id="e11">\rate = D\,\sigma^k\,F\!\left(\frac{\sigma}{s_0}\right)</eq>
 <p>Let $\ln F$ be differentiable at the ratio considered, and let $n$ be the stress exponent there at constant $s_0$. Then</p>

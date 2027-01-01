@@ -124,6 +124,39 @@ theorem decay {d κ h b a : ℝ} (ht : 0 ≤ t) (hh : 0 < h) (hd : 0 ≤ d) (hx 
       nlinarith
   linarith
 
+/-- **Strain that removes the excess at the start.** In the limit of `decay`, the part `a` is at most `δ` once the creep strain `ε`
+is at least `ln (a/δ) / h`. -/
+theorem removed {h a δ ε : ℝ} (hh : 0 < h) (ha : 0 < a) (hδ : 0 < δ) (hε : log (a / δ) / h ≤ ε) : a * exp (-(h * ε)) ≤ δ := by
+  have e : log (a / δ) ≤ h * ε := by rwa [div_le_iff₀' hh] at hε
+  have := (log_le_iff_le_exp (div_pos ha hδ)).1 e
+  rw [exp_neg, ← div_eq_mul_inv, div_le_iff₀ (exp_pos _)]
+  rwa [div_le_iff₀' hδ] at this
+
+/-- **Linear adaptation with a group that varies along the path.** The excess `L` changes by `d - P L` per unit of `x = ln (σ/σ₀)`, and it
+is zero at the start. If the group `P` lies between 0 and `p` on the path, the excess divided by `X` lies between `d - d p X/2` and
+`d`. The mean exponent is this value plus the exponent of the adapted rate. -/
+theorem variableGroup {L P : ℝ → ℝ} {d p X : ℝ} (hX : 0 < X) (hd : 0 ≤ d)
+    (hL : ∀ x ∈ Icc 0 X, HasDerivAt L (d - P x * L x) x) (start : L 0 = 0) (low : ∀ x ∈ Icc 0 X, 0 ≤ P x)
+    (high : ∀ x ∈ Icc 0 X, P x ≤ p) : d - d * p * X / 2 ≤ L X / X ∧ L X / X ≤ d := by
+  have sub : ∀ x ∈ Icc 0 X, Icc 0 x ⊆ Icc 0 X := fun x hx => Icc_subset_Icc le_rfl hx.2
+  have pos : ∀ x ∈ Icc 0 X, 0 ≤ L x := fun x hx =>
+    stays hx.1 (fun u hu => hL u (sub x hx hu)) start.ge fun u hu neg => by
+      nlinarith [mul_nonneg (low u (sub x hx hu)) (neg_nonneg.2 neg.le)]
+  have top : ∀ x ∈ Icc 0 X, L x ≤ d * x := fun x hx => by
+    have := stays (D := fun u => d * u - L u) (D' := fun u => d * 1 - (d - P u * L u)) hx.1
+      (fun u hu => ((hasDerivAt_id' u).const_mul d).sub (hL u (sub x hx hu))) (by simp [start]) fun u hu _ => by
+        nlinarith [mul_nonneg (low u (sub x hx hu)) (pos u (sub x hx hu))]
+    linarith
+  have bottom := stays (D := fun u => L u - (d * u - d * p * (u ^ 2 / 2)))
+    (D' := fun u => d - P u * L u - (d * 1 - d * p * (2 * u / 2))) hX.le
+    (fun u hu => (hL u hu).sub (((hasDerivAt_id' u).const_mul d).sub
+      ((((hasDerivAt_pow 2 u).div_const 2).const_mul (d * p)).congr_deriv (by norm_num)))) (by simp [start]) fun u hu _ => by
+        have a := mul_le_mul (high u hu) (top u hu) (pos u hu) ((low u hu).trans (high u hu))
+        nlinarith
+  constructor
+  · rw [le_div_iff₀ hX]; nlinarith
+  · rw [div_le_iff₀ hX]; exact top X (right_mem_Icc.2 hX.le)
+
 /-- **Theorem D (steadily moving field).** The field moves with the tip at the speed `v`. At the distance `r` ahead of the tip
 the stress is `s r ^ (-p)`. A material point at the distance `a - v t` from the tip has the creep strain `R r / (p v)` per unit
 of `ln σ`. -/
@@ -189,5 +222,25 @@ example : exp (-2 : ℝ) - 0 ≤ 0 + 1 * exp (-(1 * (2 - 0))) :=
     (fun u _ => by simpa using (hasDerivAt_neg' u).exp) (fun _ _ => hasDerivAt_const _ 0) (fun u _ => hasDerivAt_id' u)
     (fun _ _ => le_rfl) (fun _ _ => by norm_num) (fun _ _ => zero_le_one) (fun _ _ => by norm_num)
     (fun u _ _ => by norm_num) (by norm_num) le_rfl zero_le_one (by norm_num)
+
+/-- From 20 above `b`, a strain of 3 with `h = 1` leaves 1, because `ln 20` is below 3. -/
+example : (20 : ℝ) * exp (-(1 * 3)) ≤ 1 := by
+  refine removed one_pos (by norm_num) one_pos ?_
+  rw [div_one, div_one, log_le_iff_le_exp (by norm_num)]
+  have e : (2.7182818283 : ℝ) ^ 3 ≤ exp 1 ^ 3 := by gcongr; exact exp_one_gt_d9.le
+  have : exp (3 : ℝ) = exp 1 ^ 3 := by rw [← exp_natCast_mul]; norm_num
+  rw [this]
+  exact le_trans (by norm_num) e
+
+/-- A group that varies: `P = 0.05/(1 - x/40)` with `d = 1` has the excess `x - x²/40`. At `x = 1` it lies between 0.95 and 1. -/
+example : (1 : ℝ) - 1 * 0.1 * 1 / 2 ≤ (1 - 1 ^ 2 / 40) / 1 ∧ ((1 : ℝ) - 1 ^ 2 / 40) / 1 ≤ 1 :=
+  variableGroup (L := fun x => x - x ^ 2 / 40) (P := fun x => 0.05 / (1 - x / 40)) one_pos zero_le_one
+    (fun x hx => by
+      have h : 40 - x ≠ 0 := by linarith [hx.2]
+      have : 1 - x / 40 = (40 - x) / 40 := by ring
+      refine ((hasDerivAt_id' x).sub ((hasDerivAt_pow 2 x).div_const 40)).congr_deriv ?_
+      rw [this]; field_simp; norm_num; ring)
+    (by norm_num) (fun x hx => div_nonneg (by norm_num) (by linarith [hx.2]))
+    (fun x hx => by rw [div_le_iff₀ (by linarith [hx.2])]; linarith [hx.2])
 
 end CrackTipExponent

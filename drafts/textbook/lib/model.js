@@ -70,14 +70,17 @@ function statement({ lines, found }, name) {
   return { code: isProof ? code.replace(/\s*:=\s*by\b[\s\S]*$|\s*:=\s*$/, "") : code, isProof, line: at + 1 };
 }
 
-/** The theorem to which the label of each proved statement leads: the one named by `by`, or the first one below the statement. */
-function labelTargets(source) {
-  const shown = [...source.matchAll(/<lean file="[^"]+" name="([^"]+)"/g)].map((m) => m[1]);
-  return source.split(/(?=<div class="statement">)/).map((text) => {
-    const head = text.match(/^<div class="statement">\s*<h3>([\s\S]*?)<\/h3>\s*(?:<status kind="(\w+)"(?: by="([^"]+)")?\s*>)?/);
-    if (!head) return { text };
-    const target = head[3] || text.match(/<lean file="[^"]+" name="([^"]+)"/)?.[1];
-    return { text, title: head[1], kind: head[2], target: shown.includes(target) ? target : undefined };
+const PROVED = /<status kind="proved"(?: by="([^"]*)")?\s*>([\s\S]*?)<\/status>/g;
+
+/** The labels "proved" of a page with the theorems that they name: by="first second". Those without a theorem on the page are missing.
+ * In a table a row links to its statement instead. */
+function proofLabels(source, isProof = () => true) {
+  const shown = new Set([...source.matchAll(/<lean file="([^"]+)" name="([^"]+)"/g)].filter((m) => isProof(m[1], m[2])).map((m) => m[2]));
+  const tables = [...source.matchAll(/<table\b[\s\S]*?<\/table>/g)].map((m) => [m.index, m.index + m[0].length]);
+  return [...source.matchAll(PROVED)].filter((m) => !tables.some(([from, to]) => from < m.index && m.index < to)).map((m) => {
+    const theorems = (m[1] || "").split(" ").filter(Boolean);
+    const title = source.slice(0, m.index).match(/<h[1-6]\b[^>]*>(?![\s\S]*<h[1-6]\b)([\s\S]*?)<\/h/)?.[1] ?? "";
+    return { at: m.index, length: m[0].length, words: m[2].trim(), title, theorems, missing: theorems.filter((t) => !shown.has(t)) };
   });
 }
 
@@ -127,4 +130,4 @@ function open(folder) {
   return { book, symbols, pages, bySlug, written, equations, figures, faults, read, list, source, linkReferences, plainReferences, graphText };
 }
 
-module.exports = { KINDS, REFERENCE, arrange, equationNames, declarations, statement, labelTargets, open };
+module.exports = { KINDS, REFERENCE, arrange, equationNames, declarations, statement, proofLabels, open };

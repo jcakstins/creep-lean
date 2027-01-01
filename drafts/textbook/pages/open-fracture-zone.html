@@ -29,7 +29,7 @@ $r_0$ | radius of the fracture zone | m
 $r_1$ | reference radius inside the field | m
 $\varPhi(r_1)$ | energy flux at the reference radius | MJ/m²
 </symbols>
-<status kind="proved">Proved: equations [[:e1]] to [[:e3]], for the assumed field and $n\gt3$</status>
+<status kind="proved" by="fluxScaling smallestZone oneSpeed">Proved: equations [[:e1]] to [[:e3]], for the assumed field and $n\gt3$</status>
 <lean file="textbook/OpenNotes.lean" name="fluxScaling"></lean>
 <lean file="textbook/OpenNotes.lean" name="smallestZone"></lean>
 <lean file="textbook/OpenNotes.lean" name="oneSpeed"></lean>
@@ -61,7 +61,7 @@ $\delta_{\mathrm c}$ | opening at rupture | m
 $x$ | distance ahead of the tip | m
 $X$ | distance from which the opening is collected, $X\gt0$ | m
 </symbols>
-<status kind="proved">Proved: condition [[:e5]], for the traction $x^{-1/(n+1)}$ and $n\gt0$</status>
+<status kind="proved" by="stripOpening">Proved: condition [[:e5]], for the traction $x^{-1/(n+1)}$ and $n\gt0$</status>
 <lean file="textbook/OpenNotes.lean" name="stripOpening"></lean>
 
 <h2>Investigation and decision</h2>
@@ -78,7 +78,7 @@ $k$ | factor of the creep rate in the field of a stationary crack, a function of
 $L$ | distance at which the observation starts | m
 $s$ | distance from the tip, variable of integration | m
 </symbols>
-<status kind="proved">Proved: equations [[:e6]] and [[:e7]], for the assumed fields</status>
+<status kind="proved" by="growingRate stationaryStrain">Proved: equations [[:e6]] and [[:e7]], for the assumed fields</status>
 <lean file="textbook/OpenNotes.lean" name="growingRate"></lean>
 <lean file="textbook/OpenNotes.lean" name="stationaryStrain"></lean>
 <ul>

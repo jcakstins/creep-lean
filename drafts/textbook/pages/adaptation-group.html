@@ -2,7 +2,7 @@
 <p class="lead">The adaptation group compares the change of the microstructure by creep with the increase of the stress on the way to a crack tip. This page derives it, calculates the mean exponent for a simple law of adaptation, gives the group in two crack tip fields, and states the criterion for an evaluation with data, which has not been carried out.</p>
 
 <h2>Definition of the group</h2>
-<status kind="proved"></status>
+<status kind="proved" by="group"></status>
 <p>Theorem C of [[path-theorems]] compares $h/\kappa$ with the difference $d$ of the exponents. Ahead of a crack that moves at the speed $v$, Theorem D gives $\ln\sigma$ the increase $p\,v/(\rate\,r)$ per unit of creep strain. With this value for $\kappa$, $h/\kappa$ becomes</p>
 <eq id="e1">\varPi = \frac{h\,\rate\,r}{p\,v}</eq>
 <symbols>
@@ -99,12 +99,19 @@ $\omega$ | ratio of the creep rate to the elastic strain rate, of the order of 1
 <status kind="open">Not evaluated</status>
 <p>The criterion was written down before data on crack growth were searched. A row applies if its condition on the group holds at every point of the path.</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Group</th><th>Exponent</th><th>Reason</th></tr></thead><tbody>
-<tr><td>$\varPi \gt 10\,(n_{\mathrm i}-n_{\mathrm m})$</td><td>That of the minimum creep rate</td><td>Theorem C of [[path-theorems]] with $B=0.1$: if the excess is at most 0.1 at the start, it stays at most 0.1, and the rate exceeds the adapted rate by at most 11 %</td></tr>
-<tr><td>$\varPi \lt 0.1$</td><td>That at constant state</td><td>By [[:e5]], for linear adaptation and a start in the adapted state: the mean exponent is below $n_{\mathrm i}$ by at most 5 % of $n_{\mathrm i}-n_{\mathrm m}$ while $\ln\sigma$ rises by 1 at most</td></tr>
+<tr><td>$\varPi \gt 10\,(n_{\mathrm i}-n_{\mathrm m})$</td><td>That of the minimum creep rate</td><td>Theorems A and C of [[path-theorems]] with $B=0.1$, for linear adaptation: if the excess is between 0 and 0.1 at the start, it stays between 0 and 0.1. The rate is then at least the adapted rate and exceeds it by at most 11 %</td></tr>
+<tr><td>$\varPi \lt 0.1$</td><td>That at constant state</td><td>For linear adaptation and a start in the adapted state: the mean exponent is at most $n_{\mathrm i}$, and it is smaller by at most 5 % of $n_{\mathrm i}-n_{\mathrm m}$ while $\ln\sigma$ rises by 1 at most. The group may vary along the path</td></tr>
 <tr><td>Between</td><td>Neither</td><td>No single exponent is supported by the theorems</td></tr></tbody></table></div>
 <lean file="textbook/CrackTipExponentNotes.lean" name="criterionHigh"></lean>
 <lean file="textbook/CrackTipExponentNotes.lean" name="criterionLow"></lean>
-<p>The second line rests on the law [[:e2]]. Theorem B of [[path-theorems]], which holds for other laws, contains the hardening $H$ and not $h$. For linear adaptation with an excess of at most $L_{\max}$, $H = h\,L_{\max}$ satisfies its condition.</p>
+<p>For the second row let the group lie between 0 and $\varPi_{\max}$ at every point of the path, and let $L_0=0$. Then [[:e2]] gives $L\ge0$, hence $L\le (n_{\mathrm i}-n_{\mathrm m})\,x$, and with this</p>
+<eq>\begin{aligned}\frac{\dd L}{\dd x} &\ge (n_{\mathrm i}-n_{\mathrm m})\,(1-\varPi_{\max}\,x)\\[4pt] \bar n &\ge n_{\mathrm i}-(n_{\mathrm i}-n_{\mathrm m})\,\frac{\varPi_{\max}X}{2}\end{aligned}</eq>
+<p>For $\varPi_{\max}=0.1$ and $X\le1$ the last term is at most 5 % of the difference.</p>
+<symbols>
+$\varPi_{\max}$ | largest value of the group on the path | none
+</symbols>
+<lean file="crack-tip-exponent/CrackTipExponent.lean" name="variableGroup"></lean>
+<p>The second row rests on the law [[:e2]]. Theorem B of [[path-theorems]], which holds for other laws, contains the hardening $H$ and not $h$. For linear adaptation with an excess of at most $L_{\max}$, $H = h\,L_{\max}$ satisfies its condition.</p>
 <lean file="textbook/CrackTipExponentNotes.lean" name="hardening"></lean>
 <symbols>
 $B$ | limit of the excess in Theorem C | none

@@ -43,7 +43,7 @@ sigma
 </symbols>
 
 <h2>Derivation of the exponent</h2>
-<div class="statement"><h3>Natural creep law</h3><status kind="proved"></status>
+<div class="statement"><h3>Natural creep law</h3><status kind="proved" by="cubic"></status>
 <p>If relations [[:e1]] to [[:e3]] hold at every stress $\sigma>0$ with positive $M$, $G$, $\alpha$ and $b$ that do not depend on stress, and with a density $\rho\ge0$, then at every stress $\sigma>0$</p>
 <eq id="e4">\rate = \frac{M}{\alpha^2 G^2}\,\sigma^3, \qquad n = 3</eq></div>
 <ol class="proof">
@@ -91,7 +91,7 @@ $c$ | factor of the change of scale, positive | none
 <div class="box"><h3>Exercise</h3>
 <p>Let relations [[:e1]] and [[:e2]] hold, and let the velocity increase with the square of the stress, $v = M' b\,\sigma^2$ with $M'>0$. Which exponent follows? Which exponent follows from $v = M' b\,\sigma^m$?</p>
 <details class="more"><summary>Solution</summary><p>The density still contributes $\sigma^2$. The creep rate is $\frac{M'}{\alpha^2G^2}\,\sigma^4$, so that $n = 4$. In the same way the velocity $M' b\,\sigma^m$ gives $\frac{M'}{\alpha^2G^2}\,\sigma^{m+2}$ and $n = m+2$.</p>
-<p><status kind="proved"></status></p>
+<p><status kind="proved" by="quartic dislocations dislocationExponent"></status></p>
 <lean file="textbook/Foundations.lean" name="quartic"></lean>
 <lean file="textbook/Foundations.lean" name="dislocations"></lean>
 <lean file="textbook/Foundations.lean" name="dislocationExponent"></lean>

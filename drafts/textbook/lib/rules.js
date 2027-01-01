@@ -1,5 +1,5 @@
 // Rules for the sources of the pages that need no browser. Each rule returns sentences about what is wrong.
-const { labelTargets } = require("./model");
+const { proofLabels } = require("./model");
 
 const LETTERS =
   "alpha|beta|gamma|delta|epsilon|varepsilon|zeta|eta|theta|vartheta|kappa|lambda|mu|nu|xi|rho|sigma|tau|phi|varphi|chi|psi|omega|Gamma|Delta|Theta|Lambda|Sigma|Phi|Psi|Omega|ell|rate|minrate|strain|tr|Cstar";
@@ -26,13 +26,12 @@ function symbolsAreDefined(source, symbols) {
   return missing.length ? [`symbols without a definition on this page: ${missing.join(" ")}`] : [];
 }
 
-/** Every statement has a label, and the label of a proved one leads to a theorem on the page. */
-const statementsAreLabelled = (source) =>
-  labelTargets(source).flatMap(({ title, kind, target }) => {
-    if (!title) return [];
-    if (!kind) return [`statement "${title}" has no status`];
-    return kind === "proved" && !target ? [`statement "${title}" has no theorem`] : [];
-  });
+/** Every statement has a label, and every label "proved" names its theorems, which the page shows. */
+const statementsAreLabelled = (source) => [
+  ...[...source.matchAll(/<div class="statement"[^>]*>\s*<h3>((?:(?!<\/h3>)[\s\S])*)<\/h3>(?!\s*<status )/g)].map((m) => `statement "${m[1]}" has no status`),
+  ...proofLabels(source).flatMap(({ title, theorems, missing }) =>
+    theorems.length ? missing.map((t) => `label below "${title}" names ${t}, which the page does not show`) : [`label below "${title}" names no theorem: <status kind="proved" by="…">`]),
+];
 
 /** Numbers of chapters, sections and equations follow from names. Those of another work stand in <work>…</work>. */
 function numbersAreNotTyped(source) {

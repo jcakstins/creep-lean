@@ -17,7 +17,7 @@ and of Norton creep are repeated from `CrackLife.lean` without a change.
 * Early creep: `tip_limit`, `tip_one`, `covered`, `redistribution`, `least_self`, `primary_loss`,
   `double_rate`, `least_anti`, `shorter_time`, `shorter_fails`.
 * Bounds of the creep power and test of the energy balance: `power_le`, `velocity_bound`, `balance_ratio`; for the program `Mesh.balances`,
-  `corner_rule`, `ring_rule`, `quadratic_rates`, `best_multiple`, `Mesh.two_sides_plane`, `Mesh.two_sides_ring`, and the
+  `corner_rule`, `ring_rule`, `quadratic_rates`, `best_multiple`, `best_multiple_greatest`, `Mesh.two_sides_plane`, `Mesh.two_sides_ring`, and the
   cases `square_power` and `hoop_power`.
 * Exercises: `step_error` (many steps), `margin` and `flat_bar` (creep power), `early_exercise` (early creep).
 -/
@@ -2487,6 +2487,27 @@ theorem best_multiple {n L D : ℝ} (hn : 0 < n) (hL : 0 ≤ L) (hD : 0 < D) :
 example : ((1 : ℝ) * 2 / ((1 + 1) * 1)) ^ (1 : ℝ) * 2
     - (((1 : ℝ) * 2 / ((1 + 1) * 1)) ^ (1 : ℝ)) ^ (((1 : ℝ) + 1) / 1) * 1 = 1 := by
   rw [best_multiple (n := 1) (L := 2) (D := 1) one_pos zero_le_two one_pos]; norm_num
+
+/-- No multiple `k ≥ 0` gives a larger value than that of `best_multiple`. -/
+theorem best_multiple_greatest {n L D k : ℝ} (hn : 0 < n) (hL : 0 ≤ L) (hD : 0 < D) (hk : 0 ≤ k) :
+    k * L - k ^ ((n + 1) / n) * D ≤ (n * L / ((n + 1) * D)) ^ n * L / (n + 1) := by
+  have n1 : 0 < n + 1 := by linarith
+  set p := (n + 1) / n with hp
+  have p0 : 0 < p := by positivity
+  have conj : p.HolderConjugate (n + 1) := Real.holderConjugate_iff.2
+    ⟨by rw [hp, lt_div_iff₀ hn]; linarith, by rw [hp]; field_simp⟩
+  have s0 : 0 < p * D := by positivity
+  have r0 : 0 < (p * D) ^ (1 / p) := Real.rpow_pos_of_pos s0 _
+  have y := Real.young_inequality_of_nonneg (mul_nonneg hk r0.le) (div_nonneg hL r0.le) conj
+  have e0 : k * (p * D) ^ (1 / p) * (L / (p * D) ^ (1 / p)) = k * L := by field_simp
+  have e1 : (k * (p * D) ^ (1 / p)) ^ p / p = k ^ p * D := by
+    rw [Real.mul_rpow hk r0.le, ← Real.rpow_mul s0.le, one_div_mul_cancel p0.ne', Real.rpow_one]; field_simp
+  have e2 : (L / (p * D) ^ (1 / p)) ^ (n + 1) = (n * L / ((n + 1) * D)) ^ n * L := by
+    have a : 1 / p * (n + 1) = n := by rw [hp]; field_simp
+    have b : n * L / ((n + 1) * D) = L / (p * D) := by rw [hp]; field_simp
+    rw [Real.div_rpow hL r0.le, ← Real.rpow_mul s0.le, a, b, Real.div_rpow hL s0.le, Real.rpow_add_one' hL n1.ne']; ring
+  rw [e0, e1, e2] at y
+  linarith
 
 
 /-! ### The two values of the creep power -/

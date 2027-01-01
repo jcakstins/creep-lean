@@ -77,7 +77,7 @@ $\omega$ | rotation of the material element in the plane | rad
 <lean file="textbook/CrackTipEnergyNotes.lean" name="rigid_rotation"></lean>
 
 <h2>Statement</h2>
-<div class="statement" id="statement"><h3>T3. Mean flux, limit and monotone flux</h3><status kind="proved"></status>
+<div class="statement" id="statement"><h3>T3. Mean flux, limit and monotone flux</h3><status kind="proved" by="meanFlux_tendsto_zero planeFlux_limit_eq_zero no_infinite_limit planeFlux_tendsto_zero"></status>
 <p>Let $E\gt0$, any $\nu$, $v\gt0$, $A\ge0$, $R\gt0$. Suppose that in the disc of radius $R$ around the tip, off the line $y=0$:</p>
 <ol>
 <li><b>Elastic strain and steady power-law creep.</b> Equations [[:e1]] to [[:e3]] hold.</li>
@@ -277,7 +277,7 @@ $\eta$ | arbitrary positive number | J/m²
 
 <h2>Comparison with the theorem for anti-plane shear</h2>
 <p>T1 bounds the flux on every small circle. T3 (a) bounds a mean. The following two functions show what a bound of the mean says about the function itself.</p>
-<div class="statement" id="swing"><h3>Mean and limit of a function of the distance</h3><status kind="proved"></status>
+<div class="statement" id="swing"><h3>Mean and limit of a function of the distance</h3><status kind="proved" by="ringMean_swing_length ringMean_periodic"></status>
 <p>Let $\ell\gt0$.</p>
 <ul>
 <li>For every admissible weight, the mean [[:e5]] of $\sin(\ell/\rho)$ is at most $5H\,r/\ell$ in size. It tends to zero for $r\to0$. The function itself takes the values $1$ and $-1$ at radii as small as desired and has no limit.</li>
@@ -322,7 +322,7 @@ $\ell$ | unit of length | m
 
 <h2 id="exponent">Need for the condition on the exponent</h2>
 <p>The conditions of T3 allow $A=0$, a crack without creep. The elastic field of a crack in the opening mode then decides whether the condition $n\ge3$ can be left out.</p>
-<div class="statement"><h3>Elastic crack in the opening mode</h3><status kind="proved"></status>
+<div class="statement"><h3>Elastic crack in the opening mode</h3><status kind="proved" by="opening_limit"></status>
 <p>Let $1\lt n\lt3$, $E\gt0$, $R\gt0$, $K_{\mathrm I}\gt0$ and any $\nu$. The elastic crack-tip field in plane strain,</p>
 <eq id="e24">\begin{aligned}\sigma_{xx}&=\frac{K_{\mathrm I}}{\sqrt{2\pi r}}\cos\frac\theta2\Big(1-\sin\frac\theta2\sin\frac{3\theta}2\Big)\\ \sigma_{yy}&=\frac{K_{\mathrm I}}{\sqrt{2\pi r}}\cos\frac\theta2\Big(1+\sin\frac\theta2\sin\frac{3\theta}2\Big)\\ \sigma_{xy}&=\frac{K_{\mathrm I}}{\sqrt{2\pi r}}\sin\frac\theta2\cos\frac\theta2\cos\frac{3\theta}2\\ \sigma_{zz}&=\nu\,(\sigma_{xx}+\sigma_{yy})\end{aligned}</eq>
 <p>satisfies conditions 1 to 6 with $A=0$ and the envelope $T(r)=2(1+|\nu|)\,K_{\mathrm I}/\sqrt{2\pi r}$. Its flux is the same on every circle:</p>

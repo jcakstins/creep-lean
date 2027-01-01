@@ -28,7 +28,7 @@ tr
 <div class="box"><h3>Example</h3><p>For $n = 5$ the divisor is $10^{1/5} = 1.58$ and the rupture stress decreases by 37 % for each decade of life. For $n = 10$ it is $10^{1/10} = 1.26$, a decrease of 21 %.</p></div>
 
 <h2>Change of the ratio between two heats</h2>
-<div class="statement"><h3>Theorem 5</h3><status kind="proved"></status>
+<div class="statement"><h3>Theorem 5</h3><status kind="proved" by="strengthRatio"></status>
 <p>Let the rupture stresses $\sigma_{\mathrm r,A}$ and $\sigma_{\mathrm r,B}$ of two heats be continuous functions of life on an interval that both heats reach. Let their exponents $n_A$ and $n_B$ at a life $\tr$ of this interval exist and differ from zero. Then, at this life,</p>
 <eq id="e3">\frac{\dd}{\dd\ln\tr}\,\ln\frac{\sigma_{\mathrm r,B}}{\sigma_{\mathrm r,A}} = \frac1{n_A} - \frac1{n_B}</eq></div>
 <symbols>
@@ -59,7 +59,7 @@ sigma
 $S$ | characteristic strength of the heat in the first mechanism | MPa
 </symbols>
 <p>The rate is in relative units. Only $S$ differs between the heats, and it does not depend on time. The ratio of the two stresses for equal rate is nevertheless not constant.</p>
-<div class="statement"><h3>Ratio of the stresses for equal creep rate</h3><status kind="proved"></status>
+<div class="statement"><h3>Ratio of the stresses for equal creep rate</h3><status kind="proved" by="ratioOfStresses"></status>
 <p>Let heats A and B follow equation [[:e4]] with $S_B = \rho\,S_A$ and $\rho \ge 1$. At the stress $\sigma$ of heat A, let $w$ be the first term of [[:e4]] divided by the second. Let $q\,\sigma$ be the stress of heat B for the same creep rate. Then $1 \le q \le \rho$ and</p>
 <eq id="e5">q^2 \le 1 + w,\qquad \left(\frac{q}{\rho}\right)^{12} \ge 1 - \frac{\rho^2}{w}</eq>
 <p>The ratio $q$ tends to 1 where the second term governs ($w \to 0$), and to $\rho$ where the first term governs ($w \to \infty$).</p></div>

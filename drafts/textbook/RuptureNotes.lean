@@ -18,7 +18,7 @@ namespace RuptureNotes
 
 /-- **Coefficient of a regression.** The values `y` lie on a plane with the slopes `a` in `x` and `b` in `z`, apart from a curvature `g`
 and the scatter `e`. A sum with the weights `w` that gives 0 for a constant, 0 for `x` and 1 for `z` is then `b`, plus the
-same sum of the curvature and of the scatter. The coefficient of `z` in ordinary least squares is such a sum. -/
+same sum of the curvature and of the scatter. By `leastSquares` the coefficient of `z` in ordinary least squares is such a sum. -/
 theorem coefficient {ι : Type*} [Fintype ι] {w x z y g e : ι → ℝ} {c a b : ℝ} (constant : ∑ i, w i = 0)
     (first : ∑ i, w i * x i = 0) (second : ∑ i, w i * z i = 1) (plane : ∀ i, y i = c + a * x i + b * z i + g i + e i) :
     ∑ i, w i * y i = b + ∑ i, w i * g i + ∑ i, w i * e i := by
@@ -33,6 +33,64 @@ example : ∑ i, (![-1/2, -1/2, 1/2, 1/2] : Fin 4 → ℝ) i * (![0, 2, 3, 6] : 
   coefficient (x := ![0, 1, 0, 1]) (z := ![0, 0, 1, 1]) (c := 0) (a := 2) (by norm_num [Fin.sum_univ_four])
     (by norm_num [Fin.sum_univ_four]) (by norm_num [Fin.sum_univ_four])
     (fun i => by fin_cases i <;> norm_num [Matrix.cons_val_two, Matrix.cons_val_three])
+
+/-- **Weights of ordinary least squares.** The tests do not all lie on one line `z = p + s x`. Then weights that depend on `x` and `z` only
+exist, with the three properties of `coefficient`, such that the coefficient `b` of every least-squares plane is the sum `∑ w y`. -/
+theorem leastSquares {ι : Type*} [Fintype ι] {x z : ι → ℝ} (spread : ∀ p s : ℝ, ∃ i, z i ≠ p + s * x i) :
+    ∃ w : ι → ℝ, ∑ i, w i = 0 ∧ ∑ i, w i * x i = 0 ∧ ∑ i, w i * z i = 1 ∧ ∀ (y : ι → ℝ) (c a b : ℝ),
+      (∀ c' a' b' : ℝ, ∑ i, (y i - (c + a * x i + b * z i)) ^ 2 ≤ ∑ i, (y i - (c' + a' * x i + b' * z i)) ^ 2) →
+        ∑ i, w i * y i = b := by
+  let e : (ι → ℝ) → EuclideanSpace ℝ ι := WithLp.toLp 2
+  obtain ⟨v, hv, q, hq, split⟩ := (Submodule.span ℝ {e 1, e x}).exists_add_mem_mem_orthogonal (e z)
+  obtain ⟨p, s, rfl⟩ := Submodule.mem_span_pair.1 hv
+  have part : ∀ i, z i = p + s * x i + q i := fun i => by
+    have := congrArg (fun f : EuclideanSpace ℝ ι => f i) split
+    simpa [e] using this
+  have one : ∑ i, q i = 0 := by
+    have := hq (e 1) (Submodule.subset_span (by simp))
+    simpa [e, PiLp.inner_apply] using this
+  have first : ∑ i, q i * x i = 0 := by
+    have := hq (e x) (Submodule.subset_span (by simp))
+    simpa [e, PiLp.inner_apply] using this
+  have pos : 0 < ∑ i, q i ^ 2 := by
+    obtain ⟨i, hi⟩ := spread p s
+    have : q i ≠ 0 := fun h => hi (by rw [part i, h, add_zero])
+    exact Finset.sum_pos' (fun _ _ => sq_nonneg _) ⟨i, Finset.mem_univ i, by positivity⟩
+  have second : ∑ i, q i * z i = ∑ i, q i ^ 2 := by
+    have : ∀ i, q i * z i = p * q i + s * (q i * x i) + q i ^ 2 := fun i => by rw [part i]; ring
+    simp only [this, Finset.sum_add_distrib, ← Finset.mul_sum, one, first]
+    ring
+  refine ⟨fun i => (∑ j, q j ^ 2)⁻¹ * q i, by rw [← Finset.mul_sum, one, mul_zero], ?_, ?_, fun y c a b least => ?_⟩
+  · simp only [mul_assoc, ← Finset.mul_sum, first, mul_zero]
+  · simp only [mul_assoc, ← Finset.mul_sum, second, inv_mul_cancel₀ pos.ne']
+  have normal : ∑ i, q i * (y i - (c + a * x i + b * z i)) = 0 := by
+    set r := ∑ i, q i * (y i - (c + a * x i + b * z i)) with hr
+    have h := least (c - r / (∑ i, q i ^ 2) * p) (a - r / (∑ i, q i ^ 2) * s) (b + r / (∑ i, q i ^ 2))
+    have move : ∀ i, (y i - (c - r / (∑ i, q i ^ 2) * p + (a - r / (∑ i, q i ^ 2) * s) * x i +
+        (b + r / (∑ i, q i ^ 2)) * z i)) ^ 2 = (y i - (c + a * x i + b * z i)) ^ 2 -
+          2 * (r / (∑ i, q i ^ 2)) * (q i * (y i - (c + a * x i + b * z i))) + (r / (∑ i, q i ^ 2)) ^ 2 * q i ^ 2 := fun i => by
+      rw [part i]; ring
+    simp only [move, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, ← hr] at h
+    have : 2 * (r / (∑ i, q i ^ 2)) * r - (r / (∑ i, q i ^ 2)) ^ 2 * ∑ i, q i ^ 2 = r ^ 2 / ∑ i, q i ^ 2 := by
+      field_simp; ring
+    have le : r ^ 2 / ∑ i, q i ^ 2 ≤ 0 := by linarith
+    have : r ^ 2 ≤ 0 := by rwa [div_le_iff₀ pos, zero_mul] at le
+    exact pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm this (sq_nonneg r))
+  have expand : ∀ i, q i * (y i - (c + a * x i + b * z i)) = q i * y i - c * q i - a * (q i * x i) - b * (q i * z i) :=
+    fun i => by ring
+  simp only [expand, Finset.sum_sub_distrib, ← Finset.mul_sum, one, first, second] at normal
+  simp only [mul_assoc, ← Finset.mul_sum]
+  rw [inv_mul_eq_iff_eq_mul₀ pos.ne']
+  linarith
+
+/-- Four tests at two stresses and two temperatures do not lie on one line. -/
+example : ∃ w : Fin 4 → ℝ, ∑ i, w i = 0 ∧ ∑ i, w i * (![0, 1, 0, 1] : Fin 4 → ℝ) i = 0 :=
+  (leastSquares (x := ![0, 1, 0, 1]) (z := ![0, 0, 1, 1]) fun p s => by
+    by_contra! h
+    have a := h 0
+    have b := h 2
+    norm_num at a b
+    linarith).imp fun _ h => ⟨h.1, h.2.1⟩
 
 /-- **Signs of several results.** `E i` is the event that the result of the heat `i` is positive. If the results are independent and none is
 positive with a probability above one half, all `k` are positive with a probability of at most `(1/2)^k`. Nothing is assumed on the size

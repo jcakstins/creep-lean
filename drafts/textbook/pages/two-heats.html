@@ -29,7 +29,7 @@ tr
 </ul>
 
 <h2>Factor on time: equal exponents at equal stress</h2>
-<div class="statement"><h3>Theorem 1</h3><status kind="proved"></status>
+<div class="statement"><h3>Theorem 1</h3><status kind="proved" by="timeFactor"></status>
 <p>Let $f$ and $g$ be differentiable on an interval of $x$. The exponents of the two heats are equal at every equal stress of the interval, $g'(x) = f'(x)$, if and only if there is a constant $K$ with $g(x) = f(x) + \ln K$ on the interval.</p></div>
 <ol class="proof">
 <li><h4>From the factor to the exponents</h4><p>The derivative of the constant $\ln K$ is zero.</p><eq>g'(x) = \frac{\dd}{\dd x}\bigl(f(x) + \ln K\bigr) = f'(x)</eq></li>
@@ -55,7 +55,7 @@ $Y(y)$ | the same for heat B, $g(Y(y)) = y$ | none
 $e$ | base of the natural logarithm, 2.718 | none
 $n_A(y), n_B(y)$ | exponents of heats A and B at the rate $e^y$: $n_A = f'(X(y))$, $n_B = g'(Y(y))$ | none
 </symbols>
-<div class="statement"><h3>Theorem 2</h3><status kind="proved"></status>
+<div class="statement"><h3>Theorem 2</h3><status kind="proved" by="strengthFactor"></status>
 <p>Let $X$ and $Y$ be continuous on an interval of $y$ that both heats reach, and let the exponents $n_A(y)$ and $n_B(y)$ exist and differ from zero there. The exponents are equal at every equal creep rate of the interval if and only if there is a constant $S$ with $Y(y) = X(y) + \ln S$ on the interval.</p></div>
 <ol class="proof">
 <li><h4>Slope of the inverse function</h4><p>Differentiate $f(X(y)) = y$ by the chain rule. The derivative of $X$ exists, because $X$ is continuous and $n_A$ is not zero.</p>
@@ -80,7 +80,7 @@ sigma
 </symbols>
 <lean file="textbook/HeatsNotes.lean" name="nortonBoth"></lean>
 <p>A third theorem shows that a constant exponent is the only case, as long as the exponent does not decrease with stress.</p>
-<div class="statement"><h3>Theorem 3</h3><status kind="proved"></status>
+<div class="statement"><h3>Theorem 3</h3><status kind="proved" by="bothOnlyIfConstant"></status>
 <p>Let $n(x)$ not decrease on the interval from $a$ to $b$, and let $m = \ln S \gt 0$ with $a + m \le b$. If $n(x - m) = n(x)$ for all $x$ from $a + m$ to $b$, then $n(x) = n(a)$ on the whole interval.</p></div>
 <symbols>
 $a, b$ | ends of the interval of the logarithm of stress | none
@@ -97,7 +97,7 @@ n
 <lean file="exponent-statistics/HeatFactors.lean" name="periodicExponent"></lean>
 
 <h2>Exponent of the stronger heat</h2>
-<div class="statement"><h3>Theorem 4</h3><status kind="proved"></status>
+<div class="statement"><h3>Theorem 4</h3><status kind="proved" by="strongerNotLarger"></status>
 <p>Let heat B differ from heat A on the interval $a \lt x \lt b$ by a factor on strength only, $g(x) = f(x-m)$ with $m = \ln S \ge 0$. If the exponent of A does not decrease between $a - m$ and $b$, then the exponent of B at equal stress is not larger than that of A.</p></div>
 <ol class="proof">
 <li><h4>Exponent of heat B</h4><p>By the chain rule, heat B at $x$ has the exponent that heat A has at the lower stress $x - m$.</p><eq>\begin{aligned}n_B(x) &= \frac{\dd}{\dd x} f(x-m)\\ &= f'(x-m) = n_A(x-m)\end{aligned}</eq></li>

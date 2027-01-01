@@ -196,7 +196,7 @@ $\dd\mathcal V$ | element of volume, $2\pi r\,\dd F$ | m³
 <p><b>With numbers.</b> A ring with the radii 3 and 4 and the height 1 is pulled along its axis by the traction 1, with $A=n=1$. Its section is cut into two triangles. A uniform stress field and a uniform extension give $3\pi\le\Omega\le\tfrac72\pi$ by [[:e6]].</p>
 <lean file="textbook/CrackLifeNotes.lean" name="hoop_power"></lean>
 
-<h4>Best multiple of the velocity</h4><status kind="proved"></status>
+<h4>Best multiple of the velocity</h4><status kind="proved" by="best_multiple best_multiple_greatest"></status>
 <p>Every multiple of a motion is a motion. Let $G\ge0$ be the power $P\,V(\boldsymbol u)$ and $B\gt0$ the sum for $\psi$ in [[:e5]] or [[:e6]]. The multiple $\kappa\boldsymbol u$ has the power $\kappa G$ and the sum $\kappa^{(n+1)/n}B$. The program takes the following $\kappa$ and obtains the lower value on the right:</p>
 <eq id="e7">\begin{aligned}\kappa&=\left(\frac{n\,G}{(n+1)\,B}\right)^{n}\\\kappa\,G-\kappa^{(n+1)/n}B&=\frac{\kappa\,G}{n+1}\end{aligned}</eq>
 <symbols>
@@ -204,7 +204,13 @@ $G$ | power of the loads in the motion $\boldsymbol u$, in Lean <code>L</code> |
 $B$ | sum for $\psi$ in the motion $\boldsymbol u$, in Lean <code>D</code> | MJ/h
 $\kappa$ | factor on the velocity, in Lean <code>c</code> | none
 </symbols>
+<p>No other factor $\kappa'\ge0$ gives more. This is the inequality of Young for the exponents $(n+1)/n$ and $n+1$:</p>
+<eq>\kappa'\,G-\kappa'^{\,(n+1)/n}B\;\le\;\frac{\kappa\,G}{n+1}</eq>
+<symbols>
+$\kappa'$ | any factor on the velocity, in Lean <code>k</code> | none
+</symbols>
 <lean file="textbook/CrackLifeNotes.lean" name="best_multiple"></lean>
+<lean file="textbook/CrackLifeNotes.lean" name="best_multiple_greatest"></lean>
 <p>The program halves the triangles where the two fields differ most, until the two values are 1 % apart. By the statements above each value is on its side of $\Omega$ wherever this stops. The statements are about exact numbers. The rounding in the computer and the code of the program are tested and not proved.</p>
 
 <h3>Closeness of the least time</h3><status kind="computed"></status>

@@ -24,7 +24,7 @@ $g$ | function that gives the rate of change of the state | unit of $X$ per h
 T
 </symbols>
 
-<div class="statement"><h3>Theorem 8. Equal state</h3><status kind="proved"></status>
+<div class="statement"><h3>Theorem 8. Equal state</h3><status kind="proved" by="equalState"></status>
 <p>Conditions:</p>
 <ol>
 <li>The state is one number, and both tests obey equations [[:e1]] with the same functions $f$ and $g$.</li>
@@ -78,7 +78,7 @@ $Z$ | elastic follow-up: creep strain divided by the decrease of elastic strain.
 
 <h2>Test of one state variable</h2>
 <p>Two relaxation tests on the same material can show that one variable is not sufficient, because they have to agree in more than one quantity.</p>
-<div class="statement"><h3>Theorem 9. Two relaxation tests</h3><status kind="proved"></status>
+<div class="statement"><h3>Theorem 9. Two relaxation tests</h3><status kind="proved" by="sameExponent"></status>
 <p>Conditions:</p>
 <ol>
 <li>The state is one number, and both tests obey equations [[:e1]] with the same functions $f$ and $g$.</li>
@@ -119,7 +119,7 @@ sigma
 
 <h3>Measured curves that cross</h3>
 <p>Measured curves have points at different stresses. A common point follows from continuity.</p>
-<div class="statement"><h3>Common point</h3><status kind="proved"></status>
+<div class="statement"><h3>Common point</h3><status kind="proved" by="commonPoint"></status>
 <p>Let $L_1(x)$ and $L_2(x)$ be the logarithms of the creep rates in two relaxation tests against $x=\ln\sigma$, both continuous from $x_{\mathrm{a}}$ to $x_{\mathrm{b}}$. If $L_1\le L_2$ at $x_{\mathrm{a}}$ and $L_1\ge L_2$ at $x_{\mathrm{b}}$, there is a stress from one end to the other, ends included, at which both creep rates are equal.</p></div>
 <symbols>
 $L_1(x),\ L_2(x)$ | logarithms of the creep rates of the two tests | none
@@ -132,7 +132,7 @@ $x_{\mathrm{a}},\ x_{\mathrm{b}}$ | ends of the range of stress | none
 
 <h3>Curves that do not meet</h3>
 <p>If the creep rates at equal stress differ, Theorem 9 makes no statement. A comparison is still possible if the exponent does not decrease with the stress.</p>
-<div class="statement"><h3>Unequal creep rates</h3><status kind="proved"></status>
+<div class="statement"><h3>Unequal creep rates</h3><status kind="proved" by="unequalRates"></status>
 <p>Let the creep rate be $D\,\sigma^kF(\sigma/s)$ with the strength $s$ as the only state variable. Let $F$ increase with the ratio, and let $\ln F$ have a derivative with respect to $\ln(\sigma/s)$ that does not decrease with the ratio, so that the exponent at constant strength does not decrease with the stress. Two relaxation tests have the same stress, temperature and $E$ at the moments considered, and their slopes follow Theorem 2. If $\rate_1\le\rate_2$, then</p>
 <eq id="e4">n_{\mathrm{r},1}-n_{\mathrm{r},2}\le\frac{\sigma}{E}\,(b_2-b_1)</eq></div>
 <symbols>
@@ -164,7 +164,7 @@ $n_{\mathrm{i},1},\ n_{\mathrm{i},2}$ | exponents at constant state in the two t
 
 <h2>Two temperatures</h2>
 <p>Relaxation tests at two temperatures are used to determine an activation energy without many creep tests. The comparison is meaningful only if the microstructure is the same at equal stress.</p>
-<div class="statement"><h3>Theorem 10. Two temperatures</h3><status kind="proved"></status>
+<div class="statement"><h3>Theorem 10. Two temperatures</h3><status kind="proved" by="twoTemperatures"></status>
 <p>Let $u$ be the creep strain since the moment at which each of two relaxation tests, at the temperatures $T_1$ and $T_2$, passed a common stress. The state may have any number of variables. Conditions:</p>
 <ol>
 <li>At $u=0$ both tests are in the same state.</li>
@@ -199,7 +199,7 @@ $h(u,X)$ | change of the state per unit of creep strain at the stress $\sigma(u)
 <h3>Meaning of the activation energy from two tests</h3>
 <p>The activation energy that is calculated from the two creep rates at equal stress is</p>
 <eq id="e6">Q_{\mathrm{r}} = R\,\frac{\ln(\rate_2/\rate_1)}{1/T_1-1/T_2}</eq>
-<div class="statement"><h3>Mean value</h3><status kind="proved"></status>
+<div class="statement"><h3>Mean value</h3><status kind="proved" by="meanEnergy"></status>
 <p>Let both creep rates belong to the same stress and state, as in Theorem 10, and let $0\lt T_1\lt T_2$. Let $f$ be differentiable in $T$ from $T_1$ to $T_2$ at this stress and state, with an activation energy $Q_{\mathrm{i}}(T)$ that is continuous. Then $Q_{\mathrm{r}}$ is the mean value of $Q_{\mathrm{i}}$ over $1/T$ between the two temperatures:</p>
 <eq id="e7">Q_{\mathrm{r}} = \frac{\displaystyle\int_{1/T_2}^{1/T_1}Q_{\mathrm{i}}\;\dd\!\left(\frac1T\right)}{1/T_1-1/T_2}</eq></div>
 <ol class="proof">
@@ -225,7 +225,7 @@ sigma
 rate
 </symbols>
 <p>Condition 1 requires two specimens with the same strength. The next statement gives the effect of a difference.</p>
-<div class="statement"><h3>Different strength of two specimens</h3><status kind="proved"></status>
+<div class="statement"><h3>Different strength of two specimens</h3><status kind="proved" by="strengthError"></status>
 <p>Let the logarithm of the creep rate be $c(T)+n_{\mathrm{i}}\,(\ln\sigma-\ln s)$ with a constant exponent $n_{\mathrm{i}}$. Two specimens have the strengths $s_1$ at $T_1$ and $s_2$ at $T_2$. At equal stress, the activation energy [[:e6]] then differs from its value for specimens of equal strength by</p>
 <eq id="e8">\Delta Q_{\mathrm{r}} = \frac{R\,n_{\mathrm{i}}\,\ln(s_1/s_2)}{1/T_1-1/T_2}</eq></div>
 <symbols>

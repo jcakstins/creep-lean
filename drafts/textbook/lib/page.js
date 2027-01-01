@@ -1,6 +1,6 @@
 // Turns the source of a page (lib/guide.md) into HTML. No file is written here.
 const fs = require("fs"), path = require("path"), katex = require("katex");
-const { KINDS, declarations, statement, labelTargets } = require("./model");
+const { KINDS, declarations, statement, proofLabels } = require("./model");
 
 const MACROS = {
   "\\rate": "\\dot{\\varepsilon}^{\\mathrm{c}}",
@@ -25,9 +25,13 @@ function formula(tex, displayMode) {
 }
 
 const files = {};
-function leanBlock(drafts, repository, file, name) {
+function leanStatement(drafts, file, name) {
   files[file] ??= declarations(fs.readFileSync(path.join(drafts, file), "utf8"));
-  const { code, isProof, line } = statement(files[file], name);
+  return statement(files[file], name);
+}
+
+function leanBlock(drafts, repository, file, name) {
+  const { code, isProof, line } = leanStatement(drafts, file, name);
   const [what, where] = isProof ? ["Statement", "The full proof"] : ["Definition", "The definition"];
   return `<details class="more" id="lean-${escape(name)}"><summary>${what} in Lean: <code>${escape(name)}</code></summary><pre>${escape(code)}</pre><p class="note">${where} is in <a href="${repository}${file}#L${line}">${escape(file)}, line ${line}</a>.</p></details>`;
 }
@@ -68,6 +72,13 @@ const partList = (model) =>
     return `<h3>Part ${number}. ${part.title}</h3>\n<p>${part.about}</p>\n<ul class="subpages">${chapters}</ul>`;
   }).join("\n");
 
+/** The label "proved" is a link to the first theorem. Several theorems are also named. */
+function proofLink({ title, words, theorems, missing }) {
+  if (!theorems.length || missing.length) throw new Error(`no theorem ${missing.join(" ")} for the label below ${title}`);
+  const names = theorems.length > 1 ? ` <span class="by">${theorems.map((t) => `<a href="#lean-${t}"><code>${t}</code></a>`).join(" ")}</span>` : "";
+  return `<a class="status proved" href="#lean-${theorems[0]}">${words || KINDS.proved}</a>${names}`;
+}
+
 /** The inner HTML of a page. Finished pieces are kept aside, so that later steps do not change them. */
 function render(model, slug, drafts) {
   const kept = [], keep = (html) => `\u0001${kept.push(html) - 1}\u0002`;
@@ -77,11 +88,7 @@ function render(model, slug, drafts) {
   s = s.replace(/<sections>\s*<\/sections>/g, () => sectionList(page.chapter)).replace(/<parts>\s*<\/parts>/g, () => partList(model));
   s = s.replace(/<datatable file="([^"]+)" name="([^"]+)"\s*>\s*<\/datatable>/g, (_, file, name) => dataTable(model, file, name));
   s = model.linkReferences(s, slug);
-  s = labelTargets(s).map(({ text, title, kind, target }) => {
-    if (kind !== "proved") return text;
-    if (!target) throw new Error(`no theorem for the statement ${title}`);
-    return text.replace(/<status kind="proved"[^>]*>([\s\S]*?)<\/status>/, (_, words) => `<a class="status proved" href="#lean-${target}">${words.trim() || KINDS.proved}</a>`);
-  }).join("");
+  for (const label of proofLabels(s, (file, name) => leanStatement(drafts, file, name).isProof).reverse()) s = s.slice(0, label.at) + proofLink(label) + s.slice(label.at + label.length);
   s = s.replace(/<lean file="([^"]+)" name="([^"]+)"\s*>\s*<\/lean>/g, (_, file, name) => keep(leanBlock(drafts, book.repository, file, name)));
   s = s.replace(/<file path="([^"]+)"\s*>([\s\S]*?)<\/file>/g, (_, file, words) => {
     if (!fs.existsSync(path.join(drafts, file))) throw new Error(`no file ${file}`);

@@ -60,7 +60,7 @@ A page is `pages/<slug>.html`, only the contents below the title. The order of t
 | `<eq id="name">…</eq>` | displayed formula. With `id` it has a number, which is its place on the page. Break long ones with `\begin{aligned}…\end{aligned}` so that they fit a phone |
 | `<symbols>` lines `</symbols>` | one line for each symbol: a key of `symbols.json`, or `$\tau$ \| meaning \| unit` (unit `none` without dimension). Use own lines where a symbol means something else in your chapter |
 | `<status kind="proved"></status>` | status (`proved`, `computed`, `data`, `assumed`, `open`), with the standard text or your own |
-| `<status kind="proved" by="name">` | in a `div.statement` the label is a link to the theorem. Without `by` it is the first `<lean>` after the statement |
+| `<status kind="proved" by="first second">` | names **all** theorems that prove what stands below or beside it. It is a link to the first. Each must be a theorem, not a definition, and shown on the page with `<lean>`. In a table, where a row links to its statement, `by` is left out |
 | `<lean file="crack-life-bound/CrackLife.lean" name="one_step"></lean>` | statement in Lean, taken from the file, with a link. The name must exist |
 | `<figure data-figure="name"></figure>` | graph from `graphs/<chapter>.js` |
 | `<div class="box"><h3>…</h3>…</div>` | example, exercise, remark |

@@ -49,7 +49,7 @@ n
 <p>In logarithmic axes the Norton law is a straight line, $\ln\minrate = \ln A + n\ln\sigma$. Where the measured line is curved, $n$ depends on the stress. The symbol $\rate$ without the index is used in later chapters for the minimum creep rate where no other rate occurs.</p>
 
 <h2 id="two-tests">Stress exponent from two tests</h2>
-<div class="statement"><h3>Exponent from two tests</h3><status kind="proved"></status>
+<div class="statement"><h3>Exponent from two tests</h3><status kind="proved" by="twoTests"></status>
 <p>One material is tested at one temperature at the stresses $\sigma_1>0$ and $\sigma_2>0$, which are not equal. The minimum creep rates are $\minrate{}_{,1}$ and $\minrate{}_{,2}$. If the Norton law holds with the same $A>0$ and the same $n$ for both tests, then</p>
 <eq id="e4">n = \frac{\ln\big(\minrate{}_{,2}/\minrate{}_{,1}\big)}{\ln\big(\sigma_2/\sigma_1\big)}</eq></div>
 <ol class="proof">
@@ -71,7 +71,7 @@ n
 <lean file="textbook/Foundations.lean" name="twoTests"></lean>
 
 <h3>Curved line</h3>
-<div class="statement"><h3>Mean exponent</h3><status kind="proved"></status>
+<div class="statement"><h3>Mean exponent</h3><status kind="proved" by="meanExponent"></status>
 <p>Let the creep rate be any function of the stress that is positive at $\sigma_1>0$ and $\sigma_2>0$, and let these two stresses not be equal. If its logarithm has a derivative with respect to $\ln\sigma$ at and between the two stresses, which is the exponent $n(\sigma)$, and if this exponent is continuous there, then equation [[:e4]] gives the mean value of $n$ over $\ln\sigma$:</p>
 <eq>\begin{aligned} &\frac{\ln(\minrate{}_{,2}/\minrate{}_{,1})}{\ln(\sigma_2/\sigma_1)} \\ &\quad= \frac{1}{\ln\sigma_2-\ln\sigma_1}\int_{\ln\sigma_1}^{\ln\sigma_2} n\;\dd\ln\sigma \end{aligned}</eq></div>
 <p><b>Proof.</b> By definition [[:e3]] $n$ is the derivative of $\ln\minrate$ with respect to $\ln\sigma$. Its integral is the difference of the end values, $\ln\minrate{}_{,2}-\ln\minrate{}_{,1}$. Division by $\ln\sigma_2-\ln\sigma_1$ gives the statement. It says nothing about the exponent at a stress outside this range.</p>
@@ -84,7 +84,7 @@ n
 
 <h3>Error of the exponent</h3>
 <p>Tests of one heat under equal conditions scatter.</p>
-<div class="statement"><h3>Error of the exponent from two tests</h3><status kind="proved"></status>
+<div class="statement"><h3>Error of the exponent from two tests</h3><status kind="proved" by="errorOfExponent"></status>
 <p>If the logarithms of the two creep rates are independent random variables with the same finite standard deviation $s_{\mathrm{r}}$, the exponent of equation [[:e4]] has the standard deviation</p>
 <eq id="e5">\Delta n = \frac{\sqrt{2}\;s_{\mathrm{r}}}{|\ln(\sigma_2/\sigma_1)|}</eq></div>
 <p><b>Proof.</b> The variance of the difference of two independent variables is the sum of their variances, $2s_{\mathrm{r}}^2$. A division by the fixed number $\ln(\sigma_2/\sigma_1)$ divides the variance by its square. The square root gives equation [[:e5]].</p>
@@ -175,7 +175,7 @@ $A'$ | constant of the Norton law without its dependence on temperature | 1/(h M
 <lean file="textbook/Foundations.lean" name="arrhenius"></lean>
 <p>The value is called apparent, because it contains every effect of the temperature on the creep rate, also that of a strength that decreases with temperature.</p>
 
-<div class="statement"><h3>Activation energy from two temperatures</h3><status kind="proved"></status>
+<div class="statement"><h3>Activation energy from two temperatures</h3><status kind="proved" by="twoTemperatures"></status>
 <p>One material is tested at one stress at the absolute temperatures $T_1>0$ and $T_2>0$, which are not equal. If equation [[:e6]] holds with the same $B>0$ and the same $Q$ for both tests, then</p>
 <eq id="e8">Q = \frac{R\,\ln\big(\minrate{}_{,2}/\minrate{}_{,1}\big)}{1/T_1 - 1/T_2}</eq></div>
 <ol class="proof">
@@ -210,7 +210,7 @@ $m$ | exponent of the Monkman-Grant relation | none
 <p><status kind="assumed">Assumption: relation of Monkman and Grant 1956, in the form of Evans 2025, eq. 1a, p. 1</status></p>
 <p>Equation (2.17) of Webster and Ainsworth (1994, p. 24) is the case $m=1$. For the materials of Monkman and Grant, Evans (2025, p. 2) states exponents $m$ between 0.77 and 0.93.</p>
 <p>The product $\minrate\,\tr$ is the strain that creep at the minimum rate would produce up to rupture.</p>
-<div class="statement"><h3>Product of creep rate and life</h3><status kind="proved"></status>
+<div class="statement"><h3>Product of creep rate and life</h3><status kind="proved" by="strainProduct"></status>
 <p>If equation [[:e9]] holds and $\minrate>0$, then</p>
 <eq>\minrate\,\tr = C\,\big(\minrate\big)^{1-m}</eq>
 <p>For $m=1$ the product is the constant $C$. For $m\lt1$ and $C>0$ it increases with the creep rate.</p></div>
@@ -292,7 +292,7 @@ $k$ | power of the hyperbolic-sine law. Webster and Ainsworth write $n$ | none
 <figure data-figure="local-exponent"></figure>
 <p>As a rule, equation [[:e12]] is a power law for $\alpha\sigma\lt0.8$ and an exponential law for $\alpha\sigma>1.2$ (Webster and Ainsworth 1994, p. 16). Webster and Ainsworth state that no satisfactory physical model produces expressions of the form [[:e11]] or [[:e12]]. The exponent of the exponential law increases in proportion to the stress and has no single value.</p>
 
-<div class="statement"><h3>Exponents at the limits of this rule</h3><status kind="proved"></status>
+<div class="statement"><h3>Exponents at the limits of this rule</h3><status kind="proved" by="simplerLaws"></status>
 <p>Let $\alpha$, $k$ and the constant factor be positive. At the stress with $\alpha\sigma=0.8$ the exponent [[:e13]] is between 1.19 and 1.21 times $k$, the exponent of the power law. At $\alpha\sigma=1.2$ it is between 1.19 and 1.21 times $\beta\sigma$ with $\beta=k\,\alpha$, the exponent of the exponential law.</p></div>
 <p><b>Proof.</b> With $Y=e^{2\alpha\sigma}$ the hyperbolic cotangent is $\coth\alpha\sigma=(Y+1)/(Y-1)$, which decreases if $Y$ increases. For $\alpha\sigma=0.8$ the fifth power of $Y$ is $e^{8}$, which gives $4.91\lt Y\lt5.1$ and $1.19\lt0.8\,\coth0.8\lt1.21$. For $\alpha\sigma=1.2$ the fifth power is $e^{12}$, which gives $10.6\lt Y\lt11.5$ and $1.19\lt\coth1.2\lt1.21$.</p>
 <symbols>
@@ -318,7 +318,7 @@ $Y$ | number $e^{2\alpha\sigma}$ | none
 <details class="more"><summary>Solution</summary>
 <p>For $B$, $Q$, $T_1$ and $T_2$ positive, equation [[:e6]] at $T_1$ and at $T_2 = T_1+\Delta T$ gives $\ln F = \frac{Q}{R}\big(\frac{1}{T_1}-\frac{1}{T_2}\big)$. Multiply by $R\,T_1/Q$:</p>
 <eq>\begin{aligned} q &= \frac{R\,T_1}{Q}\,\ln F = 1-\frac{T_1}{T_2} \\ T_2 &= \frac{T_1}{1-q}, \quad \Delta T = \frac{T_1\,q}{1-q} \end{aligned}</eq>
-<p><status kind="proved"></status></p>
+<p><status kind="proved" by="temperatureForFactor"></status></p>
 <p>With numbers $q = 8.314\cdot866.15\cdot0.693/481\,000 = 0.0104$ and $\Delta T = 9.1$ K.</p>
 <lean file="textbook/Foundations.lean" name="temperatureForFactor"></lean></details></div>
 <symbols>

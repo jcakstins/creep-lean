@@ -52,7 +52,7 @@ $P_1,\ P_2$ | its values at the two stresses | 1/(h MPa$^k$)
 $\sigma_1,\ \sigma_2$ | the two stresses | MPa
 $k$ | exponent without an influence of a strength | none
 </symbols>
-<p>If $n$ is continuous, the right side is also the mean of $n$ over $\ln\sigma$, because $\ln\rate$ is an integral of $n$ over $\ln\sigma$. <status kind="proved"></status></p>
+<p>If $n$ is continuous, the right side is also the mean of $n$ over $\ln\sigma$, because $\ln\rate$ is an integral of $n$ over $\ln\sigma$. <status kind="proved" by="meanExponent"></status></p>
 <lean file="textbook/StressExponentNotes.lean" name="meanExponent"></lean>
 <figure data-figure="mean-exponent"></figure>
 <symbols>
@@ -167,7 +167,7 @@ $\beta$ | exponent of the distribution | none
 $w$ | weight of the regions with a strength below the stress in the change of the exponent | none
 $k$ | exponent without an influence of a strength | none
 </symbols>
-<div class="statement"><h3>Bounded distribution and two power laws</h3><status kind="proved"></status>
+<div class="statement"><h3>Bounded distribution and two power laws</h3><status kind="proved" by="boundedIncrease"></status>
 <p>Under the conditions of statement 4 the exponent increases with stress:</p>
 <eq>\frac{\dd n}{\dd\ln\sigma} = \beta^2\,w\,(1-w) > 0</eq>
 <p>The creep rate [[:e5]] is the sum of two power laws with the exponents $k$ and $k+\beta$:</p>

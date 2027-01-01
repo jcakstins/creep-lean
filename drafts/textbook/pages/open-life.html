@@ -16,9 +16,9 @@ $\sigma_{\mathrm e}$ | equivalent stress of von Mises | MPa
 $\sigma$ | tensile stress along the axis, $\sigma\ge0$ | MPa
 $x,\ y,\ z$ | directions: free transverse direction, hindered transverse direction, axis | none
 </symbols>
-<status kind="proved">Proved: equation [[:e1]]</status>
+<status kind="proved" by="hindered">Proved: equation [[:e1]]</status>
 <lean file="textbook/OpenNotes.lean" name="hindered"></lean>
-<div class="statement" id="hindered"><h3>Guaranteed life with hindered contraction</h3><status kind="proved"></status>
+<div class="statement" id="hindered"><h3>Guaranteed life with hindered contraction</h3><status kind="proved" by="walled_life partly_walled_life"></status>
 <p>Let a bar fulfil the conditions of Theorem 4 of [[creep-power-bound]], except that its contraction may be hindered along $y$. In the place of the free contraction, let the uniform extension with $\dot\varepsilon_{yy}=0$ and $\dot\varepsilon_{xx}=-\dot\varepsilon_{zz}$ be a motion that the supports allow at the start. The other transverse direction $x$ is then free. Let</p>
 <eq id="e2">\begin{aligned}&c=\Big(\frac{\sqrt3}{2}\Big)^{n+1},\\ &U(F_{\mathrm u})=\frac{A\,L\,P^{\,n+1}}{(n+1)\,F_{\mathrm u}^{\,n}}\end{aligned}</eq>
 <ul>
@@ -85,14 +85,17 @@ $\sigma_{xx},\sigma_{yy},\sigma_{zz}$ | normal stresses in the three directions 
 <lean file="crack-life-bound/CrackLife.lean" name="le_creepPower_walled"></lean>
 <lean file="crack-life-bound/CrackLife.lean" name="creepPower_walled_le"></lean>
 <lean file="crack-life-bound/CrackLife.lean" name="life_of_estimates"></lean>
-<h3>Effect on the least time</h3><status kind="proved"></status>
+<h3>Effect on the least time</h3><status kind="proved" by="wall_gain wallFactor_three"></status>
 <p>In case (a) all slopes have the factor $c$. The least time is therefore $c^{-q}=(2/\sqrt3)^{(n+1)q}$ times that for free contraction with the same constants:</p>
 <eq id="e8">\sum_i\frac{\alpha_{i+1}-\alpha_i}{(c\,p_i)^q}=c^{-q}\sum_i\frac{\alpha_{i+1}-\alpha_i}{p_i^{\,q}}</eq>
 <p>For $n=3$, $c=9/16$. With $q=0.85$ the factor on the time is then 1.63. A longer life of a real bar does not follow, because the growth law is not the same. In the laws of Webster and Ainsworth (1994) the constant $D$ is 50 times higher for plane strain than for plane stress ([[early-creep]]).</p>
 <lean file="crack-life-bound/CrackLife.lean" name="wall_gain"></lean>
 <lean file="crack-life-bound/CrackLife.lean" name="wallFactor_three"></lean>
-<h3>Example</h3><status kind="proved"></status>
-<p>Lean applies case (a) to the bundle of wires of the example in [[creep-power-bound]], now with no strain along $y$: $F=L=P=A=D=S=1$, $n=3$, $q=0.85$, cracked area 0.1 at the start, grown area 0.4 in two steps. The slopes are $9/16$ of those for free contraction, 1.347 and 3.575. The least time is $0.2\cdot1.347^{-0.85}+0.2\cdot3.575^{-0.85}=0.223$. For this bundle both estimates of the creep power are the creep power itself.</p>
+<h3>Example</h3><status kind="computed"></status>
+<p>Lean applies case (a) to the bundle of wires of the example in [[creep-power-bound]], now with no strain along $y$: $F=L=P=A=S=1$, $n=3$, $q=0.85$, cracked area 0.1 at the start, grown area 0.4 in two steps. The front moves as in that example, and its $\Cstar$ has the factor $9/16$. It therefore follows the growth law with $D=(9/16)^{-0.85}=1.631$. The slopes are $9/16$ of those for free contraction, 1.347 and 3.575. The least time is</p>
+<eq>\frac{0.2\cdot1.347^{-0.85}+0.2\cdot3.575^{-0.85}}{1.631}=0.137</eq>
+<p>It is the same as with free contraction, as [[:e8]] requires, and the front needs the time 0.8. With $D=1$ the same slopes give 0.223.</p>
+<p>The creep power of this bundle is exactly $c\,U(F_{\mathrm u})$ for the uncracked area $F_{\mathrm u}$. The estimates $U_1$ and $U_2$ are therefore its creep power at the grown areas 0.2 and 0.4. The estimate at the start takes the whole section as uncracked. It is 0.141, and the creep power at the start is 0.193.</p>
 <lean file="crack-life-bound/CrackLife.lean" name="creepPower_walled_bundle"></lean>
 
 <h2>Varying load with steady creep at each moment</h2>
@@ -115,7 +118,7 @@ $T_i$ | least time at the constant load factor $\lambda_i$ | h
 $v$ | speed of crack growth | m/h
 $D$ | constant of the growth law | m/h per (MJ/(m² h))$^q$
 </symbols>
-<status kind="proved">Proved: bound [[:e9]] and [[:e10]], without redistribution of the stress after a change of the load</status>
+<status kind="proved" by="powerOfLoad loadFactor Early.life lifeFractions">Proved: bound [[:e9]] and [[:e10]], without redistribution of the stress after a change of the load</status>
 <ol class="proof">
 <li><h4>Creep power</h4><p>The creep power of a stress field has the degree $n+1$ in the stress. The fields in equilibrium with $\lambda$ times the loads are $\lambda$ times those at the reference load. The least creep power is therefore $\lambda^{n+1}$ times that at the reference load, and so is its derivative with respect to the crack area, $\Cstar$.</p></li>
 <li><h4>Growth law</h4><p>$D\,(\lambda^{n+1}\Cstar_0)^q = \lambda^{(n+1)q}\,D\,(\Cstar_0)^q$. This is the growth law at the reference load with the factor $g=\lambda^{(n+1)q}$, which depends on the time only.</p></li>
@@ -127,7 +130,7 @@ $D$ | constant of the growth law | m/h per (MJ/(m² h))$^q$
 <lean file="textbook/OpenNotes.lean" name="lifeFractions"></lean>
 <h2>Blocks of load with redistribution</h2>
 <p>After each change of the load the stress has to redistribute by creep, and during this time the cracks grow faster. Assume that each change acts at most like a first loading: in the block number $i$ every front follows the law of [[early-creep]] without primary creep, with the time counted from the change and with the redistribution time $\tau_i$ of the load in this block.</p>
-<div class="statement"><h3>Statement (blocks of load)</h3><status kind="proved"></status>
+<div class="statement"><h3>Statement (blocks of load)</h3><status kind="proved" by="loadBlocks"></status>
 <p>Let the load factor be $\lambda_i\gt0$ in the block number $i$ of the duration $t_i$. Let the integral of the factor $g$ of the growth law over this block be $\lambda_i^{(n+1)q}$ times the value [[early-creep:e9]] of [[early-creep]] for the times $\tau_i\ge0$ and $t_i$, with $0\lt q\lt1$. Let $\int g\,\dd t\ge T_{\mathrm s}$ over all blocks. Then</p>
 <eq id="e11">\sum_i\frac{t_i+\tau_i}{T_i}\;\ge\;1</eq></div>
 <symbols>

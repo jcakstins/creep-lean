@@ -2,7 +2,7 @@
 <p class="lead">A material point ahead of a growing crack is loaded and creeps at the same time. This page sets up the equation for its creep rate and proves four theorems on the path to the tip: limits between two exponents, a limit for small and one for large creep strain, and the creep strain per increase of the stress ahead of a moving crack. They hold for any number of state variables.</p>
 
 <h2>Equation along the path</h2>
-<status kind="proved">Proved in [[state-equation]]</status>
+<status kind="proved" by="excess">Proved in [[state-equation]]</status>
 <p>Let $t$ be a parameter along the path of the material point, for example the time. The two variables are logarithms:</p>
 <eq>x(t) = \ln\frac{\sigma}{\sigma_0},\qquad y(t) = \ln\frac{\rate}{\rate_{*}}</eq>
 <p>The creep rate changes for two reasons: because the stress changes at constant state, and because creep changes the state at constant stress. The equation of state of [[state-equation]] gives at constant temperature</p>
@@ -37,7 +37,7 @@ $\sigma$ | equivalent stress at the material point | MPa
 <lean file="textbook/CrackTipExponentNotes.lean" name="excess"></lean>
 
 <h2>Lemma on a function that cannot become negative</h2>
-<div class="statement"><h3>Lemma</h3><status kind="proved"></status>
+<div class="statement"><h3>Lemma</h3><status kind="proved" by="stays"></status>
 <p>Let $F$ be differentiable on $[0,t]$ and $F(0)\ge 0$. At every $u$ in $[0,t]$ with $F(u)\lt 0$ let $F'(u)\ge 0$. Then $F(t)\ge 0$.</p></div>
 <symbols>
 $F$ | any function that satisfies the conditions of the lemma | none
@@ -55,7 +55,7 @@ $u_1$ | last point of the interval at which $F$ is not negative | h
 <p>Each theorem applies the lemma to one function $F$. The work lies in the choice of this function.</p>
 
 <h2>Limits between the two exponents</h2>
-<div class="statement"><h3>Theorem A</h3><status kind="proved"></status>
+<div class="statement"><h3>Theorem A</h3><status kind="proved" by="bounds inRates"></status>
 <p>Let equation [[:e1]] hold on $[0,t]$ with $t\ge 0$, and let $x$, $y$ and $S$ be differentiable. At every point of the path let the following hold:</p>
 <ul>
 <li>the stress does not decrease: $x'\ge 0$;</li>
@@ -85,7 +85,7 @@ $L$ | excess over the adapted rate | none
 <p>The theorem gives a range and no value. The next two theorems say when the creep rate lies near one end of it.</p>
 
 <h2>Constant state after small creep strain</h2>
-<div class="statement"><h3>Theorem B</h3><status kind="proved"></status>
+<div class="statement"><h3>Theorem B</h3><status kind="proved" by="smallStrain"></status>
 <p>Let equation [[:e1]] hold on $[0,t]$ with $t\ge 0$, and let $x$, $y$ and the creep strain $\strain$ be differentiable. At every point of the path let $x'\ge 0$, let the exponent at constant state be at least $n_1$, and let creep at constant stress decrease $y$ by at most $H$ per unit of creep strain: $c\ge -H\,(\strain)'$. Then</p>
 <eq id="e5">\begin{aligned}\rate \;\ge\;{}& \rate(0)\left(\frac{\sigma}{\sigma_0}\right)^{n_1}\\ &\times\exp\!\left[-H\left(\strain-\strain(0)\right)\right]\end{aligned}</eq></div>
 <symbols>
@@ -103,7 +103,7 @@ $H$ | largest decrease of $\ln\rate$ per unit of creep strain in creep at consta
 <p>If $H(\strain-\strain(0))$ is much smaller than 1, the last factor is close to 1, and the creep rate is not much lower than after the same increase of the stress at constant state with the exponent $n_1$. The theorem is a lower limit. An upper limit follows from Theorem A under its own conditions. Theorem B does not use the adapted rate.</p>
 
 <h2>Adapted state after large creep strain</h2>
-<div class="statement"><h3>Theorem C</h3><status kind="proved"></status>
+<div class="statement"><h3>Theorem C</h3><status kind="proved" by="largeStrain"></status>
 <p>Let equation [[:e1]] hold on $[0,t]$ with $t\ge 0$, and let $x$, $y$, $S$ and $\strain$ be differentiable. At every point of the path let the following hold, with $h\gt 0$ and $d\ge 0$:</p>
 <ul>
 <li>the stress does not decrease, and $\ln\sigma$ increases by at most $\kappa$ per unit of creep strain: $0\le x'\le\kappa\,(\strain)'$;</li>
@@ -146,7 +146,14 @@ $\strain(0)$ | creep strain at the start of the path | none
 $q$ | part of the limit that decreases with the creep strain | none
 </symbols>
 <lean file="crack-tip-exponent/CrackTipExponent.lean" name="decay"></lean>
-<p>After a creep strain of several times $1/h$ the excess is therefore not much larger than $B$, whatever it was at the start. For a value of $d\,\kappa/h$ much smaller than 1 the creep rate is then close to the adapted rate or below it.</p>
+<p>For $a\gt0$ and a small number $\delta\gt0$, the second term is at most $\delta$ once the creep strain satisfies</p>
+<eq>\strain-\strain(0) \;\ge\; \frac1h\,\ln\frac a\delta</eq>
+<p>A start at 20 above $B$, for instance, needs the strain $3/h$ to come down to 1 above $B$.</p>
+<symbols>
+$\delta$ | permitted excess over $B$ | none
+</symbols>
+<lean file="crack-tip-exponent/CrackTipExponent.lean" name="removed"></lean>
+<p>For a value of $d\,\kappa/h$ much smaller than 1 the creep rate is then close to the adapted rate or below it.</p>
 <p>Theorem A gives $L\ge 0$ under its own conditions. If the conditions of both theorems hold, the creep rate lies between $\rate_{\mathrm a}(\sigma)$ and $e^{B}\,\rate_{\mathrm a}(\sigma)$.</p>
 <lean file="textbook/CrackTipExponentNotes.lean" name="rates"></lean>
 <symbols>
@@ -154,7 +161,7 @@ $e$ | base of the natural logarithm | none
 </symbols>
 
 <h2>Creep strain ahead of a moving crack</h2>
-<div class="statement"><h3>Theorem D</h3><status kind="proved"></status>
+<div class="statement"><h3>Theorem D</h3><status kind="proved" by="perStress"></status>
 <p>Let the stress field move with the crack tip at the speed $v\gt 0$, and let the stress on the line ahead of the tip be $\sigma = s_r\,r^{-p}$ with constants $s_r\gt 0$ and $p\gt 0$. A material point has the distance $r = r_0 - v\,t\gt 0$ from the tip. Then</p>
 <eq id="e8">\frac{\dd\ln\sigma}{\dd t} = \frac{p\,v}{r},\quad \frac{\rate}{\dd\ln\sigma/\dd t} = \frac{\rate\,r}{p\,v}</eq></div>
 <symbols>

@@ -44,7 +44,7 @@ $\gamma_{xz}$ | component of the strain that belongs to the direction of growth,
 <p>If the crack faces carry no traction, this is all the energy that enters the disc. The theorem uses [[:e4]] as the definition of $\Phi$ and does not use that a displacement exists.</p>
 
 <h2>Statement</h2>
-<div class="statement" id="statement"><h3>T1. No energy at the tip</h3><status kind="proved"></status>
+<div class="statement" id="statement"><h3>T1. No energy at the tip</h3><status kind="proved" by="energyFlux_tendsto_zero fluxDensity_integrable"></status>
 <p>Let $G\gt0$, $v\gt0$, $A\ge0$, $R\gt0$, and let $\tau$ and $\gamma^{\mathrm c}$ be measurable functions of the point. Suppose that in the disc $r\le R$, off the line $y=0$:</p>
 <ol>
 <li><b>Steady power-law creep.</b> Equation [[:e3]] holds at every point.</li>
@@ -155,7 +155,7 @@ $f$ | ratio of the stress singularity to its limit, $f=s/p$ | none
 <eq id="e12">\begin{aligned}\tau &= k\,r^{-s}\Big(-\sin\frac\theta2,\;\cos\frac\theta2\Big)\\ |\tau| &= k\,r^{-s}\end{aligned}</eq>
 <p>The material arrives with the creep strain that it would have if the same field extended ahead of the disc without an end:</p>
 <eq id="e13">\begin{aligned}\gamma^{\mathrm c}(x,y)&=\frac Av\int_x^{\infty}|\tau|^{n-1}\,\tau\;\dd x'\\&=\frac Av\,k^n\,r^{1-ns}\,g(\theta)\\ g(\theta)&=\int_{\cos\theta}^{\infty}\frac{\big(-\sin\frac\varphi2,\;\cos\frac\varphi2\big)}{(u^2+\sin^2\theta)^{ns/2}}\;\dd u\end{aligned}</eq>
-<div class="statement"><h3>Flux of the field [[:e12]]</h3><status kind="proved"></status>
+<div class="statement"><h3>Flux of the field [[:e12]]</h3><status kind="proved" by="power_flux"></status>
 <p>Let $G\gt0$, $k\gt0$ and $1\lt ns\lt2$. For the field [[:e12]] with the creep strain [[:e13]], on every circle,</p>
 <eq id="e14">\begin{aligned}\Phi(r)=\;&\frac{\pi k^2}{G}\,r^{\,1-2s}\\&+\frac Av\,k^{n+1}\,C(ns)\,r^{\,2-(n+1)s}\end{aligned}</eq>
 <eq id="e15">\begin{aligned}C(q)&=\int_{-\pi}^{\pi}\sin\frac\theta2\;S(\theta)\,\dd\theta\\ S(\theta)&=\int_{\cos\theta}^{\infty}\frac{\sin\frac\varphi2}{(u^2+\sin^2\theta)^{q/2}}\;\dd u\end{aligned}</eq>

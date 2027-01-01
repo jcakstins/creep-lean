@@ -15,7 +15,7 @@ G
 
 <h2>Energy balance of a growing crack</h2>
 <p>The crack grows at the steady speed $v$. The coordinates $x$, $y$ move with the tip, and the picture that they show does not change with time. Let $\Phi(r)$ be the energy that passes through the circle of radius $r$ towards the tip, per unit area of new crack. Energy enters the circle in two ways: the material carries elastic energy with it when it passes through the circle, and the material outside does work on the material inside. Between two circles creep consumes energy.</p>
-<div class="statement"><h3>Energy balance between two circles</h3><status kind="proved"></status>
+<div class="statement"><h3>Energy balance between two circles</h3><status kind="proved" by="antiplane_balance"></status>
 <p>Let $v\gt0$, $A\ge0$ and $n\ge1$. Under the conditions listed below for the two kinds of loading, every two radii $0\lt r_1\le r_2\lt R$ satisfy</p>
 <eq id="e1">\begin{aligned}&\Phi(r_2)-\Phi(r_1)=\frac1v\int_{r_1\lt\rho\lt r_2}D\;\dd S\;\ge\;0\\ &D=A\,|\tau|^{n+1}\quad\text{(anti-plane shear)}\\ &D=A\,\sigma_{\mathrm e}^{\,n+1}\quad\text{(in the plane)}\end{aligned}</eq>
 <p>The flux does not increase towards the tip. Without creep, $A=0$, it is the same on every circle.</p>
@@ -81,7 +81,7 @@ $h$ | small angle at the crack faces and at the line ahead of the tip | rad
 
 <h2>Results</h2>
 <h3>Anti-plane shear</h3>
-<div class="statement"><h3>T1. No energy at the tip</h3><status kind="proved"></status>
+<div class="statement"><h3>T1. No energy at the tip</h3><status kind="proved" by="energyFlux_tendsto_zero"></status>
 <p>A crack grows at the steady speed $v\gt0$ in an elastic solid with the shear modulus $G\gt0$. Inertia is neglected, strains are small, and stress and strain are measurable functions. In a disc of radius $R$ around the tip, off the line $y=0$, let</p>
 <ol>
 <li>the creep law be $\dot\gamma^{\mathrm c}=A|\tau|^{n-1}\tau$ with $A\ge0$, in a field that moves with the tip,</li>
@@ -90,7 +90,7 @@ $h$ | small angle at the crack faces and at the line ahead of the tip | rad
 </ol>
 <p>If $n\ge3$, then $\Phi(r)\to0$ for $r\to0$.</p></div>
 <lean file="crack-tip-energy/CrackTipEnergy.lean" name="energyFlux_tendsto_zero"></lean>
-<div class="statement"><h3>T2. The condition on the exponent is needed in T1</h3><status kind="proved"></status>
+<div class="statement"><h3>T2. The condition on the exponent is needed in T1</h3><status kind="proved" by="energyFlux_tendsto_K"></status>
 <p>For $1\lt n\lt3$, every $K$, and all $G$, $v$, $R\gt0$, $A\ge0$, there is a field that satisfies conditions 1 to 3 of T1 and has $\Phi(r)\to K^2/(2G)$ for $r\to0$.</p></div>
 <lean file="crack-tip-energy/CrackTipEnergy.lean" name="energyFlux_tendsto_K"></lean>
 <symbols>
@@ -108,7 +108,7 @@ $K$ | stress intensity factor of the anti-plane shear mode | MPa$\,\sqrt{\mathrm
 <p>T1 does not use equilibrium or compatibility. It therefore also holds for fields that satisfy them. The field of T2 need not be compatible, so that T2 says nothing about a real crack with $n\lt3$.</p>
 
 <h3>Loading in the plane</h3>
-<div class="statement"><h3>T3. Mean flux, limit and monotone flux</h3><status kind="proved"></status>
+<div class="statement"><h3>T3. Mean flux, limit and monotone flux</h3><status kind="proved" by="meanFlux_tendsto_zero"></status>
 <p>A crack grows at the steady speed $v\gt0$. In a disc of radius $R$ around the tip, off the line $y=0$, let</p>
 <ol>
 <li>the strain belong to the displacement and be the sum of the elastic strain of an isotropic solid with $E\gt0$ and the creep strain of power-law creep with the von Mises stress and $A\ge0$, in a field that moves with the tip,</li>
@@ -137,7 +137,7 @@ E
 <p>T3 is weaker than T1. T1 bounds the flux on every small circle. T3 (a) bounds a mean, and a mean can vanish although the function has no limit (<a href="opening-mode-proof.html#swing">[[^opening-mode-proof]]</a>). The energy balance supplies the condition of (c): if $n\ge3$ and a crack satisfies conditions 1 to 6 and also the conditions of [[:e1]] in the plane, its flux vanishes at the tip.</p>
 <p class="note">This statement joins two theorems. <a href="#lean-plane_flux_monotone"><code>plane_flux_monotone</code></a> shows that the flux does not increase towards the tip, and <a href="#lean-planeFlux_tendsto_zero"><code>planeFlux_tendsto_zero</code></a> is statement (c).</p>
 <lean file="textbook/CrackTipEnergyNotes.lean" name="plane_flux_monotone"></lean>
-<div class="statement"><h3>The condition on the exponent is needed in T3</h3><status kind="proved"></status>
+<div class="statement"><h3>The condition on the exponent is needed in T3</h3><status kind="proved" by="opening_limit"></status>
 <p>Let $1\lt n\lt3$, $E\gt0$, $R\gt0$, $K_{\mathrm I}\gt0$ and any $\nu$. The elastic field of a crack in the opening mode in plane strain satisfies conditions 1 to 6 of T3 with $A=0$, and $\Phi(r)=(1-\nu^2)K_{\mathrm I}^2/E$ on every circle.</p></div>
 <symbols>
 $K_{\mathrm I}$ | stress intensity factor of the opening mode | MPa$\,\sqrt{\mathrm{m}}$

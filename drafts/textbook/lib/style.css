@@ -22,6 +22,7 @@ p,main li,main dl{max-width:72ch}p{margin:0 0 14px}main ul,main ol{padding-left:
 .symbols>p{font-weight:600;margin:0 0 4px;font-size:15px}.symbols dl{display:grid;grid-template-columns:minmax(3.2em,auto) minmax(0,1fr);gap:3px 16px;margin:0;max-width:none}@media(min-width:1100px){.symbols.wide dl{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr)}}.symbols dt{max-width:11em}.symbols dd{margin:0}
 .statement{border:2px solid var(--ink);padding:16px 20px 6px;margin:20px 0}.statement>h3{margin:0 0 8px}
 .status{display:inline-block;font-size:14px;font-weight:600;line-height:1.3;padding:3px 9px;border:2px solid currentColor;border-radius:4px;margin:0 0 10px}
+.by{font-size:14px}.by a{margin-left:8px}
 .status.proved{color:var(--bg);background:var(--blue);border-color:var(--blue)}.status.computed,.status.data{color:var(--blue)}.status.assumed{color:var(--gold)}.status.open{color:var(--violet)}
 ol.proof{list-style:none;counter-reset:s;padding:0;margin:0 0 20px}ol.proof>li{counter-increment:s;position:relative;padding:0 0 10px 52px;max-width:none;margin:0 0 10px}
 ol.proof>li::before{content:counter(s);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:600;font-size:16px}

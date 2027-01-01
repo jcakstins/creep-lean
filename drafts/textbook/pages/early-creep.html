@@ -75,7 +75,7 @@ $n$ | stress exponent of secondary creep | none
 <h3>Redistribution time</h3>
 <p>The redistribution time $\tau$ measures how long the early stage lasts. In this time secondary creep at the reference stress produces a strain equal to the elastic strain (Webster and Ainsworth 1994, eq. 4.72, p. 111). The theorem needs a $\tau$ with</p>
 <eq id="e5">\xi\ge\frac{H(t)}{\tau}\quad\text{at every front and time}</eq>
-<div class="statement"><h3>Rule for the redistribution time</h3><status kind="proved"></status>
+<div class="statement"><h3>Rule for the redistribution time</h3><status kind="proved" by="redistribution"></status>
 <p>Let the reference stress at a front stay between $\sigma_0\gt0$ and $\sigma_{\mathrm{max}}$ from the start to the time $T$. Let $A,E,n\gt0$, let $h\ge0$, and let $h$ and $h\,\sigma_{\mathrm{ref}}^{\,n}$ be integrable over the time. Let $\xi$ be the accumulated creep strain at the reference stress divided by the elastic strain at the reference stress. Then [[:e5]] holds at this front for</p>
 <eq id="e6">\tau=\frac{\sigma_{\mathrm{max}}/E}{A\,\sigma_{0}^{\,n}}</eq></div>
 <p>This $\tau$ is the largest elastic strain divided by the lowest rate of secondary creep. If one $\sigma_0$ and one $\sigma_{\mathrm{max}}$ are valid for all fronts, [[:e5]] holds at all of them.</p>
@@ -179,7 +179,7 @@ $z_{\mathrm e}$ | value of $z$ at the end | h$^\mu$
 <lean file="crack-life-bound/CrackLife.lean" name="least_le"></lean>
 <lean file="crack-life-bound/CrackLife.lean" name="sub_le_least"></lean>
 
-<h3>Case of equality</h3><status kind="proved"></status>
+<h3>Case of equality</h3><status kind="proved" by="sharp"></status>
 <p>The first bound cannot be improved. Take one front of the constant length $S\gt0$ with a constant $\Cstar\gt0$, without primary creep, that grows exactly by the formula with $m=\mu$ and $\xi=t/\tau$. Let the creep power rise exactly by $\Cstar$ per grown area, and let the estimates of Theorem 2 be exact. Every step of the proof is then an equality, and $T$ is equal to the first bound.</p>
 <lean file="crack-life-bound/CrackLife.lean" name="sharp"></lean>
 
@@ -195,7 +195,7 @@ $z_{\mathrm e}$ | value of $z$ at the end | h$^\mu$
 <h2>Warnings</h2>
 <h3>Primary creep</h3>
 <p>With primary creep [[:e7]] is a bound of $H(T)$ and not of the time. $H(T)$ is the time in which secondary creep gives as much creep strain.</p>
-<div class="statement"><h3>Loss with a constant factor of primary creep</h3><status kind="proved"></status>
+<div class="statement"><h3>Loss with a constant factor of primary creep</h3><status kind="proved" by="primary_loss"></status>
 <p>Let one front of constant length with a constant $\Cstar$ grow exactly by the formula of R5, with $m=\mu=1/(1-q)$, $0\lt q\lt1$, $\xi=H(t)/\tau$ and a constant $h\gt0$, so that $H(t)=h\,t.$ Let $T_{\mathrm s}$ be the time that the same growth takes in steady creep. Then the time $T$ of the growth fulfils</p>
 <eq id="e10">\begin{aligned}h^{q-1}\left[(\tau+hT)^{\mu}-\tau^{\mu}\right]^{1/\mu}&=T_{\mathrm s}\\T&\le\frac{T_{\mathrm s}}{h^{q}}\end{aligned}</eq></div>
 <ol class="proof">

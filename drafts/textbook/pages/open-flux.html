@@ -12,7 +12,7 @@
 <h2>Flux at the tip for a finite dissipation</h2>
 <p>With the energy balance of [[crack-tip-energy]] the flux through two circles differs by the dissipation between them, divided by the speed of the crack:</p>
 <eq id="e1">\varPhi(r_2)-\varPhi(r_1)=\frac1v\int_{r_1\lt\rho\lt r_2}D\,\dd S\;\ge0</eq>
-<div class="statement"><h3>Limit of the flux</h3><status kind="proved"></status>
+<div class="statement"><h3>Limit of the flux</h3><status kind="proved" by="fluxLimit"></status>
 <p>Let $\varPhi(r)$ for $0\lt r\lt R$ not increase towards the tip, and let the difference between any two of its values be at most $M$. Then $\varPhi(r)$ has a limit $\varPhi_0$ for $r\to0$.</p></div>
 <lean file="textbook/OpenNotes.lean" name="fluxLimit"></lean>
 <p>The reason is that $\varPhi$ falls towards the tip and stays above $\varPhi(R/2)-M$. Under the conditions of the energy balance, $M$ is the dissipation in the whole disc divided by $v$. A crack with finite dissipation therefore has a definite flux $\varPhi_0$ at its tip, with or without an envelope. Open is whether it is zero.</p>

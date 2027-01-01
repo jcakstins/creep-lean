@@ -86,7 +86,7 @@ $D(T)$ | factor of the creep rate that depends on temperature only | 1/(h MPa$^k
 $F$ | function of the ratio $\sigma/s$, form of the creep law | none
 </symbols>
 
-<div class="statement"><h3>Necessary condition for an exponent other than 3</h3><status kind="proved"></status>
+<div class="statement"><h3>Necessary condition for an exponent other than 3</h3><status kind="proved" by="necessary"></status>
 <p>Let straight, parallel dislocations move with velocities proportional to the force on them, in the sense of condition 1 of <a href="scaling-law.html">[[^scaling-law]]</a> with $m=1$. Let steady creep with a positive rate exist for all positive values of the stress and of the listed lengths and strengths. If the exponent at some stress is $n\ne3$, then the creep rate depends on at least one characteristic length or strength of the list, besides the shear modulus and the Burgers vector: at some stress it has another value for other lengths and strengths.</p></div>
 <p>This is the natural exponent, read in the other direction. By <a href="scaling-law.html#eq-e6">equation [[scaling-law:e6]] of [[^scaling-law]]</a>, $c$ times the stress is equivalent to $c$ times the lengths and $1/c$ times the strengths, apart from the factor $c^3$. If the creep rate depended on no length and no strength, it would be proportional to $\sigma^3$ at all stresses, and the exponent would be 3. The theorem below contains this equation as its hypothesis <code>a</code>, for a general power $m$. It is proved from condition 1 and steady creep in [[^scaling-law]]. The condition is necessary and not sufficient. It does not say how large the exponent is.</p>
 <lean file="textbook/StressExponentNotes.lean" name="necessary"></lean>

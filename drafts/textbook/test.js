@@ -1,6 +1,6 @@
 // Tests of the build: node --test test.js
 const test = require("node:test"), assert = require("node:assert"), fs = require("fs"), os = require("os"), path = require("path");
-const { arrange, declarations, statement, labelTargets, open } = require("./lib/model"), { render, navigation } = require("./lib/page"), rules = require("./lib/rules");
+const { arrange, declarations, statement, proofLabels, open } = require("./lib/model"), { render, navigation } = require("./lib/page"), rules = require("./lib/rules");
 
 const chapter = (slug, ...pages) => ({ slug, title: slug, short: slug, about: "about", pages: pages.map((p) => ({ slug: p, title: p, short: p, about: "about" })) });
 const part = (title, ...chapters) => ({ title, about: "about", chapters });
@@ -72,13 +72,16 @@ test("captions of graphs use the equations of the page that shows the graph", ()
   assert.match(model.graphText("g.js"), /equation \(2\) of chapter\u00a02, not \[\[1, 2\]\]/);
 });
 
-test("the label of a statement leads to its theorem", () => {
-  const box = (by) => `<div class="statement"><h3>S</h3><status kind="proved"${by}></status></div>`, lean = (n) => `<lean file="f" name="${n}"></lean>`;
-  const target = (source) => labelTargets(source).filter((s) => s.title).map((s) => s.target);
-  assert.deepEqual(target(box("") + lean("one") + lean("two")), ["one"]);
-  assert.deepEqual(target(box(' by="two"') + lean("one") + lean("two")), ["two"]);
-  assert.deepEqual(target(box("") + box("") + lean("one")), [undefined, "one"]);
-  assert.deepEqual(rules.statementsAreLabelled('<div class="statement"><h3>S</h3><p>x</p></div>'), ['statement "S" has no status']);
+test("every label of a proved statement names its theorems", () => {
+  const box = (by, id = "") => `<div class="statement"${id}><h3>S</h3><status kind="proved"${by}></status></div>`, lean = (n) => `<lean file="f" name="${n}"></lean>`;
+  const names = (source) => proofLabels(source).map((l) => [l.title, l.theorems, l.missing]);
+  assert.deepEqual(names(box(' by="two one"') + lean("one") + lean("two")), [["S", ["two", "one"], []]]);
+  assert.deepEqual(names("<h2>A</h2>" + box(' by="two"', ' id="s"') + '<h4>B</h4><status kind="proved" by="one">Proved: x</status>' + lean("one")), [["S", ["two"], ["two"]], ["B", ["one"], []]]);
+  assert.deepEqual(proofLabels(box(' by="one"') + lean("one"), () => false)[0].missing, ["one"]);
+  assert.deepEqual(names('<table><tr><td><status kind="proved"></status></td></tr></table>'), []);
+  assert.deepEqual(rules.statementsAreLabelled(box(' by="one"') + box(' by="one"') + lean("one")), []);
+  assert.deepEqual(rules.statementsAreLabelled(box("", ' id="s"') + lean("one")), ['label below "S" names no theorem: <status kind="proved" by="…">']);
+  assert.deepEqual(rules.statementsAreLabelled('<div class="statement" id="s"><h3>S</h3><p>x</p></div>'), ['statement "S" has no status']);
 });
 
 test("a Lean statement is shown with its comment and without its proof", () => {
