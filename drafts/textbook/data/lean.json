@@ -775,7 +775,7 @@
   "kind": "theorem",
   "file": "drafts/crack-life-bound/CrackLife/HinderedBar.lean",
   "line": 168,
-  "doc": "For a bundle of wires whose contraction is hindered, and of which the cracks cut some, both\nestimates are the creep power itself.",
+  "doc": "For a bundle of wires that have no strain along the second axis and are free to contract along\nthe first, of which the cracks cut some, the creep power is `(√3/2)^(n+1)` times the estimate of\nTheorem 3a for the area that is not cut.",
   "statement": "CrackLife.creepPower_walled_bundle.{u_1} {Y : Type u_1} [MeasurableSpace Y]\n  {F : MeasureTheory.Measure Y} [MeasureTheory.IsFiniteMeasure F] {H P A n : ℝ} (hA : 0 < A)\n  (hn : 0 < n) (hH : 0 < H) (hP : 0 ≤ P) {Z : Set Y} (hZ : MeasurableSet Z) (hF : 0 < F.real Zᶜ) :\n  CrackLife.creepPower (CrackLife.bar F H) (CrackLife.norton A n)\n      {m | CrackLife.IsAxial F H P Z m ∧ ∀ (x : Y × ℝ), (m.rate x).ofLp (1, 1) = 0} =\n    CrackLife.barPower H P (CrackLife.wallFactor n * A) n (F.real Zᶜ)",
   "rests": [
    "CrackLife.bar",
@@ -1121,7 +1121,7 @@
  "CrackLife.partly_walled_life": {
   "kind": "theorem",
   "file": "drafts/crack-life-bound/CrackLife/HinderedBar.lean",
-  "line": 212,
+  "line": 213,
   "doc": "**Theorem 4 with contraction that is hindered in part.** Motions may have a strain along the\nsecond axis. The uniform stretching without this strain is possible. Then Theorem 4 holds if the\nestimate at the start is multiplied by `(√3/2)^(n+1)`.",
   "statement": "CrackLife.partly_walled_life.{u_1, u_2} {Y : Type u_1} [MeasurableSpace Y]\n  {F : MeasureTheory.Measure Y} [MeasureTheory.IsFiniteMeasure F] {H P A n : ℝ} {X : Type u_2}\n  [MeasurableSpace X] {D q S T a₀ : ℝ} (g : CrackLife.Growth X D q S T) (hD : 0 < D) (hq : 0 < q)\n  (hS : 0 ≤ S) (hT : 0 ≤ T) (hA : 0 < A) (hn : 0 < n) (hH : 0 < H) (hP : 0 ≤ P) (Z : ℝ → Set Y)\n  (K : ℝ → Set (CrackLife.Motion (Y × ℝ) CrackLife.Tensor))\n  (hZ : ∀ t ∈ Set.Icc 0 T, MeasurableSet (Z t))\n  (hK : ∀ t ∈ Set.Icc 0 T, ∀ m ∈ K t, CrackLife.IsAxial F H P (Z t) m)\n  (hstretch : CrackLife.wallMotion F H P A n ∅ ∈ K 0)\n  (hΩ :\n    ∀ t ∈ Set.Icc 0 T,\n      g.Ω t = CrackLife.creepPower (CrackLife.bar F H) (CrackLife.norton A n) (K t))\n  (harea : ∀ t ∈ Set.Icc 0 T, F.real (Z t) ≤ a₀ + g.area t) (k : ℕ) (α p : ℕ → ℝ) (α0 : α 0 = 0)\n  (αm : StrictMono α) (reached : α k ≤ g.area T) (room : ∀ i ≤ k, 0 < F.real Set.univ - a₀ - α i)\n  (hp : ∀ i < k, 0 < p i) (pm : ∀ (i : ℕ), i + 1 < k → p i ≤ p (i + 1))\n  (first :\n    0 < k →\n      p 0 * (α 1 - α 0) =\n        CrackLife.barPower H P A n (F.real Set.univ - a₀ - α 1) -\n          CrackLife.barPower H P (CrackLife.wallFactor n * A) n (F.real Set.univ))\n  (slope :\n    ∀ (i : ℕ),\n      i + 1 < k →\n        p (i + 1) * (α (i + 2) - α (i + 1)) =\n          CrackLife.barPower H P A n (F.real Set.univ - a₀ - α (i + 2)) -\n            CrackLife.barPower H P A n (F.real Set.univ - a₀ - α (i + 1))) :\n  ∑ i ∈ Finset.range k, (α (i + 1) - α i) * p i ^ (-q) ≤ D * S * T",
   "rests": [
@@ -1456,7 +1456,7 @@
  "CrackLife.wall_gain": {
   "kind": "theorem",
   "file": "drafts/crack-life-bound/CrackLife/HinderedBar.lean",
-  "line": 241,
+  "line": 242,
   "doc": "**Gain of the least time.** The factor `c = (√3/2)^(n+1)` on all estimates multiplies the sum by\n`c^(-q)`.",
   "statement": "CrackLife.wall_gain {n q : ℝ} (k : ℕ) (δ p : ℕ → ℝ) (hp : ∀ i < k, 0 ≤ p i) :\n  ∑ i ∈ Finset.range k, δ i * (CrackLife.wallFactor n * p i) ^ (-q) =\n    CrackLife.wallFactor n ^ (-q) * ∑ i ∈ Finset.range k, δ i * p i ^ (-q)",
   "rests": [
@@ -1473,7 +1473,7 @@
  "CrackLife.walled_life": {
   "kind": "theorem",
   "file": "drafts/crack-life-bound/CrackLife/HinderedBar.lean",
-  "line": 182,
+  "line": 183,
   "doc": "**Theorem 4 with hindered contraction.** No motion has a strain along the second axis, and the\nuniform stretching without this strain is possible. Then Theorem 4 holds if the constant `A` of the\ncreep law is multiplied by `(√3/2)^(n+1)` in all estimates.",
   "statement": "CrackLife.walled_life.{u_1, u_2} {Y : Type u_1} [MeasurableSpace Y] {F : MeasureTheory.Measure Y}\n  [MeasureTheory.IsFiniteMeasure F] {H P A n : ℝ} {X : Type u_2} [MeasurableSpace X]\n  {D q S T a₀ : ℝ} (g : CrackLife.Growth X D q S T) (hD : 0 < D) (hq : 0 < q) (hS : 0 ≤ S)\n  (hT : 0 ≤ T) (hA : 0 < A) (hn : 0 < n) (hH : 0 < H) (hP : 0 ≤ P) (Z : ℝ → Set Y)\n  (K : ℝ → Set (CrackLife.Motion (Y × ℝ) CrackLife.Tensor))\n  (hZ : ∀ t ∈ Set.Icc 0 T, MeasurableSet (Z t))\n  (hK :\n    ∀ t ∈ Set.Icc 0 T,\n      ∀ m ∈ K t, CrackLife.IsAxial F H P (Z t) m ∧ ∀ (x : Y × ℝ), (m.rate x).ofLp (1, 1) = 0)\n  (hstretch : CrackLife.wallMotion F H P A n ∅ ∈ K 0)\n  (hΩ :\n    ∀ t ∈ Set.Icc 0 T,\n      g.Ω t = CrackLife.creepPower (CrackLife.bar F H) (CrackLife.norton A n) (K t))\n  (harea : ∀ t ∈ Set.Icc 0 T, F.real (Z t) ≤ a₀ + g.area t) (k : ℕ) (α p : ℕ → ℝ) (α0 : α 0 = 0)\n  (αm : StrictMono α) (reached : α k ≤ g.area T) (room : ∀ i ≤ k, 0 < F.real Set.univ - a₀ - α i)\n  (hp : ∀ i < k, 0 < p i) (pm : ∀ (i : ℕ), i + 1 < k → p i ≤ p (i + 1))\n  (first :\n    0 < k →\n      p 0 * (α 1 - α 0) =\n        CrackLife.barPower H P (CrackLife.wallFactor n * A) n (F.real Set.univ - a₀ - α 1) -\n          CrackLife.barPower H P (CrackLife.wallFactor n * A) n (F.real Set.univ))\n  (slope :\n    ∀ (i : ℕ),\n      i + 1 < k →\n        p (i + 1) * (α (i + 2) - α (i + 1)) =\n          CrackLife.barPower H P (CrackLife.wallFactor n * A) n\n              (F.real Set.univ - a₀ - α (i + 2)) -\n            CrackLife.barPower H P (CrackLife.wallFactor n * A) n\n              (F.real Set.univ - a₀ - α (i + 1))) :\n  ∑ i ∈ Finset.range k, (α (i + 1) - α i) * p i ^ (-q) ≤ D * S * T",
   "rests": [
@@ -1528,7 +1528,7 @@
  "CrackLife.walled_life_free": {
   "kind": "theorem",
   "file": "drafts/crack-life-bound/CrackLife/HinderedBar.lean",
-  "line": 248,
+  "line": 249,
   "doc": "**Theorem 4 with the estimates for free contraction is on the safe side if no motion has a\nstrain along the second axis.** The conditions are those of `walled_life`, and the estimates are\nthose of Theorem 4 without the factor. The factor `c ≤ 1` is missing in all slopes, which only makes\nthe sum shorter.",
   "statement": "CrackLife.walled_life_free.{u_1, u_2} {Y : Type u_1} [MeasurableSpace Y]\n  {F : MeasureTheory.Measure Y} [MeasureTheory.IsFiniteMeasure F] {H P A n : ℝ} {X : Type u_2}\n  [MeasurableSpace X] {D q S T a₀ : ℝ} (g : CrackLife.Growth X D q S T) (hD : 0 < D) (hq : 0 < q)\n  (hS : 0 ≤ S) (hT : 0 ≤ T) (hA : 0 < A) (hn : 0 < n) (hH : 0 < H) (hP : 0 ≤ P) (Z : ℝ → Set Y)\n  (K : ℝ → Set (CrackLife.Motion (Y × ℝ) CrackLife.Tensor))\n  (hZ : ∀ t ∈ Set.Icc 0 T, MeasurableSet (Z t))\n  (hK :\n    ∀ t ∈ Set.Icc 0 T,\n      ∀ m ∈ K t, CrackLife.IsAxial F H P (Z t) m ∧ ∀ (x : Y × ℝ), (m.rate x).ofLp (1, 1) = 0)\n  (hstretch : CrackLife.wallMotion F H P A n ∅ ∈ K 0)\n  (hΩ :\n    ∀ t ∈ Set.Icc 0 T,\n      g.Ω t = CrackLife.creepPower (CrackLife.bar F H) (CrackLife.norton A n) (K t))\n  (harea : ∀ t ∈ Set.Icc 0 T, F.real (Z t) ≤ a₀ + g.area t) (k : ℕ) (α p : ℕ → ℝ) (α0 : α 0 = 0)\n  (αm : StrictMono α) (reached : α k ≤ g.area T) (room : ∀ i ≤ k, 0 < F.real Set.univ - a₀ - α i)\n  (hp : ∀ i < k, 0 < p i) (pm : ∀ (i : ℕ), i + 1 < k → p i ≤ p (i + 1))\n  (first :\n    0 < k →\n      p 0 * (α 1 - α 0) =\n        CrackLife.barPower H P A n (F.real Set.univ - a₀ - α 1) -\n          CrackLife.barPower H P A n (F.real Set.univ))\n  (slope :\n    ∀ (i : ℕ),\n      i + 1 < k →\n        p (i + 1) * (α (i + 2) - α (i + 1)) =\n          CrackLife.barPower H P A n (F.real Set.univ - a₀ - α (i + 2)) -\n            CrackLife.barPower H P A n (F.real Set.univ - a₀ - α (i + 1))) :\n  ∑ i ∈ Finset.range k, (α (i + 1) - α i) * p i ^ (-q) ≤ D * S * T",
   "rests": [
@@ -10507,6 +10507,47 @@
   "traps": [
    "division"
   ],
+  "example": "GrowingCrack.Example.parallel_applied"
+ },
+ "GrowingCrack.parallel_crack": {
+  "kind": "theorem",
+  "file": "drafts/crack-tip-energy/CrackTipEnergy/Example.lean",
+  "line": 130,
+  "doc": "",
+  "statement": "GrowingCrack.parallel_crack : GrowingCrack.IsPlaneCrack 1 (3 / 10) 1 1 5 1 GrowingCrack.parallel",
+  "rests": [
+   "GrowingCrack.parallel",
+   "GrowingCrack.PlaneFields",
+   "GrowingCrack.PlaneFields.mises",
+   "GrowingCrack.PlaneFields.mean",
+   "GrowingCrack.PlaneFields.exx",
+   "GrowingCrack.PlaneFields.eyy",
+   "GrowingCrack.PlaneFields.exy",
+   "GrowingCrack.PlaneFields.uxx",
+   "GrowingCrack.PlaneFields.uxy",
+   "GrowingCrack.PlaneFields.uyx",
+   "GrowingCrack.PlaneFields.uyy",
+   "GrowingCrack.IsPlaneCrack"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": "GrowingCrack.Example.parallel_applied"
+ },
+ "GrowingCrack.parallel_envelope": {
+  "kind": "theorem",
+  "file": "drafts/crack-tip-energy/CrackTipEnergy/Example.lean",
+  "line": 125,
+  "doc": "",
+  "statement": "GrowingCrack.parallel_envelope : GrowingCrack.IsPlaneEnvelope 5 1 GrowingCrack.parallel fun x => 1",
+  "rests": [
+   "GrowingCrack.parallel",
+   "GrowingCrack.PlaneFields",
+   "GrowingCrack.IsPlaneEnvelope"
+  ],
+  "needs": [],
+  "traps": [],
   "example": "GrowingCrack.Example.parallel_applied"
  },
  "GrowingCrack.parallel_flux": {

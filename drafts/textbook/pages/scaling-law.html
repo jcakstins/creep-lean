@@ -254,7 +254,7 @@ $V$ | activation volume | m³
 <h2>Cases in which a condition fails</h2>
 <div class="scroll"><table class="stack"><thead><tr><th>Case</th><th>Condition</th><th>Consequence</th></tr></thead><tbody>
 <tr><td>A process with a fixed rate $a_0>0$ adds to the creep rate: $\rate = B\sigma^3+a_0$ with $B>0$</td><td>1 fails: for $c\ne1$ the rate at $c\sigma$ is not $c^3$ times the rate at $\sigma$</td><td>$n=3B\sigma^3/(B\sigma^3+a_0)\lt 3$ without a length or a strength. The low exponent is caused by the fixed rate</td></tr>
-<tr><td>The annihilation distance is fixed and left out of the list</td><td>1 fails: the scaled copy needs the distance $l_1/c$, which differs from $l_1$ for $c\ne1$</td><td>statements 1 to 3 do not apply with this list. With $l_1$ on the list they apply</td></tr>
+<tr><td>The annihilation distance is fixed and left out of the list</td><td>1 fails: the scaled copy needs the distance $l_1/c$, which differs from $l_1$ for $c\ne1$</td><td>statements 1 to 3 do not apply with this list. With $l_1$ on the list this process does not violate condition 1</td></tr>
 <tr><td>Minimum creep rate in service, with particles that coarsen</td><td>2 fails: no steady creep</td><td>the statements do not apply to the measured $n$ without a further argument</td></tr>
 </tbody></table></div>
 <symbols>
@@ -263,7 +263,7 @@ $B$ | constant of the cubic law | 1/(h MPa³)
 n
 $l_1$ | annihilation distance | m
 </symbols>
-<p><status kind="proved" by="StressExponentNotes.fixedRate StressExponentNotes.fixedScale">Proved: the first two rows</status></p>
+<p><status kind="proved" by="StressExponentNotes.fixedRate StressExponentNotes.fixedScale">Proved: the first row, and $l_1/c\ne l_1$ for $c\ne1$ in the second</status></p>
 <lean name="StressExponentNotes.fixedRate"></lean>
 
 <h2>Structure of the proof in Lean</h2>

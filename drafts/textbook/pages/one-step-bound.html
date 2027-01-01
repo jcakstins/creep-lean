@@ -219,11 +219,11 @@ $\lambda$ | factor, in Lean <code>r</code> | none
 <p><status kind="proved" by="CrackLifeNotes.least_scaling">Proved: both equations, for $\Delta\Omega\gt0$</status></p>
 <lean name="CrackLifeNotes.least_scaling"></lean></details></div>
 <div class="box"><h3>Exercise 2</h3>
-<p>Two separate fronts of the constant lengths $S_1$ and $S_2$ have the constant values $c_1\neq c_2$ of $\Cstar$, both positive. Both obey the growth law exactly, and each raises the creep power exactly by its $\Cstar$ per grown area. Show that [[:e2]] holds with $S=S_1+S_2$, and that it is not an equality.</p>
+<p>Two separate fronts of the constant lengths $S_1$ and $S_2$ have the constant values $c_1\neq c_2$ of $\Cstar$, both positive. Both obey the growth law exactly, and each raises the creep power exactly by its $\Cstar$ per grown area. Show that [[:e2]] holds with $S=S_1+S_2$, and that it is not an equality for $T\gt0$.</p>
 <symbols>
 $S_1,\,S_2$ | lengths of the two fronts | m
 $c_1,\,c_2$ | constant values of $\Cstar$ at the two fronts | MJ/(m² h)
 </symbols>
 <details class="more"><summary>Solution</summary><p>All four conditions hold, so that [[:e2]] holds. For equality, the inequality $E\le D$ would have to be an equality at every point, with one common $p$. By the Lemma this needs $c_1/p=1$ and $c_2/p=1$, which is impossible for $c_1\ne c_2$. Since both fronts have a positive length, the sum is strictly smaller. In Lean the grown area $D\,T\,(S_1c_1^{\,q}+S_2c_2^{\,q})$ and the rise $D\,T\,(S_1c_1^{\,1+q}+S_2c_2^{\,1+q})$ are inserted.</p>
-<p><status kind="proved" by="CrackLifeNotes.two_fronts">Proved: the strict form of [[:e2]] for the two fronts</status></p>
+<p><status kind="proved" by="CrackLifeNotes.two_fronts">Proved: the strict form of [[:e2]] for the two fronts and $T\gt0$</status></p>
 <lean name="CrackLifeNotes.two_fronts"></lean></details></div>

@@ -17,7 +17,7 @@ $Q_0$ | on this page, before class (e): constant activation energy in the exampl
 s
 $\theta$ | temperature dependence of a strength, expressed as an energy. Positive if the strength decreases with temperature | kJ/mol
 </symbols>
-<p>A value of $\theta=30$ kJ/mol corresponds to a decrease of the strength by 0.47 % per kelvin at 600 °C. For the shear modulus of the steels and temperatures considered here, $\theta_G$ is 3.7 to 7 kJ/mol (<a href="exponent-data.html#eq-e5">equation [[exponent-data:e5]] of [[^exponent-data]]</a>). A particle spacing $l$ that does not depend on temperature corresponds to the strength $Gb/l$, which has $\theta=\theta_G$.</p>
+<p>A value of $\theta=30$ kJ/mol corresponds to a decrease of the strength by 0.47 % per kelvin at 600 °C. For the shear modulus, $\theta_G$ is 3.4 kJ/mol at 538 °C and 6.4 kJ/mol at 760 °C in the austenitic steels, and 5.0 kJ/mol at 550 °C and 7.4 kJ/mol at 675 °C in Grade 91 steel (<a href="exponent-data.html#eq-e5">equation [[exponent-data:e5]] of [[^exponent-data]]</a>). A particle spacing $l$ that does not depend on temperature corresponds to the strength $Gb/l$, which has $\theta=\theta_G$.</p>
 <p><status kind="assumed">Assumption: modulus after [[@frost-1982]], Table 8.1</status></p>
 <symbols>
 $\theta_G$ | temperature dependence of the shear modulus, equation [[:e2]] with $G$ in place of $s$ | kJ/mol
@@ -376,8 +376,9 @@ $Q_D$ | activation energy of the rate-controlling process | kJ/mol
 <p>For the threshold law $\rate=D(T)\,(\sigma-s(T))^k$ with $\sigma>s$, calculate $Q$ directly and verify [[:e6]].</p>
 <details class="more"><summary>Solution</summary><p>$\ln\rate=\ln D+k\ln(\sigma-s)$. With $\dd s/\dd T=-\theta s/(RT^2)$,</p>
 <eq>\begin{aligned} Q &= Q_D+R\,T^2\,k\,\frac{\theta\,s}{R\,T^2(\sigma-s)}\\ &= Q_D+\theta\,\frac{k\,s}{\sigma-s}\end{aligned}</eq>
-<p>The exponent is $n=k\sigma/(\sigma-s)$, so that $n-k=ks/(\sigma-s)$, and $Q-Q_D=\theta(n-k)$. <status kind="proved" by="StressExponentNotes.thresholdEnergy"></status></p>
+<p>The exponent is $n=k\sigma/(\sigma-s)$, so that $n-k=ks/(\sigma-s)$, and $Q-Q_D=\theta(n-k)$. <status kind="proved" by="StressExponentNotes.thresholdEnergy StressExponent.threshold">Proved: $n$ and $Q$, for $k>0$ and $0\lt s\lt\sigma$</status></p>
 <lean name="StressExponentNotes.thresholdEnergy"></lean>
+<lean name="StressExponent.threshold"></lean>
 </details></div>
 
 <h2>References</h2>

@@ -62,3 +62,5 @@ and on the computed bounds:
 58. the value that the tool prints with primary creep, called the time in which secondary creep gives as much creep strain. It is a lower bound of the integral
     of the factor over the time, which is that time only at a constant reference stress (README, `calculix_life.py`);
 59. the descriptions of `sub_le_least` and `least_self`, which did not say that the cost of early creep has this limit only without primary creep.
+60. the description of `creepPower_walled_bundle`: both estimates are the creep power itself. For the bundle of wires without strain along the second axis the
+    estimate at the start is 0.141 and the creep power 0.193. Only the estimate for the area that is not cut, times (√3/2)^(n+1), is exact (Lean comment).

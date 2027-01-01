@@ -29,4 +29,20 @@ The second reading found three repairs incomplete: the temperature and the stres
 
 **Statements without a label.** The first page said that every mathematical statement is proved in Lean. 76 relations on 24 pages, most of them on examples, limits and exercises, had no label. 73 had a theorem, and three had none: the powers of the distance near a growing tip (`crack-tip-fields`), the regression with Young's modulus in place of the shear modulus (`rupture-data`) and the traction without a stress intensity factor (`open-life`). Two sentences had left out a condition: the exponent of a sum of power laws increases with stress only if at least two of the exponents differ (`forms-of-law`), and the consequence of statement 4 holds under the conditions of this statement (`temperature-test`). Six labels did not name all theorems that their text needs.
 
+The referees read these labels and found faults in 14 of them, none in a theorem:
+
+| Page | It said | What is true |
+|---|---|---|
+| `forms-of-law` | If two forms apply at once, the trend is not that of a single form | It can differ from it. For a thermally activated form together with a power law it is the same |
+| `path-theorems` | A start at 20 above the limit needs the creep strain 3/h | This strain is sufficient. A faster adaptation needs less |
+| `path-theorems` | The creep rate is close to the adapted rate or below it | Only under the conditions of Theorem C on the path, and once the creep strain has removed the excess at the start |
+| `adaptation-group` | The group is proportional to C*/v | At a given stress. At a given distance the stress changes with C* too |
+| `adaptation-group` | The criterion had no condition on the two exponents | It is for an exponent at constant state that is not below that of the minimum creep rate |
+| `scaling-law` | With the annihilation distance on the list the statements apply | This process does then not violate condition 1. The others have to be checked too |
+| `temperature-test` | θ of the shear modulus is 3.7 to 7 kJ/mol at the temperatures considered | 3.4 kJ/mol at 538 °C to 7.4 kJ/mol at 675 °C, by the equation of the book |
+| `one-step-bound` | The bound is not an equality for two fronts with different C* | For a time above zero |
+| `forms-of-law` | An unbounded distribution of strengths with a finite integral gives a power law | The integral has to be positive too |
+| `creep-power-bound`, `forms-of-law`, `opening-mode-proof`, `temperature-test` | A label claimed more than the named theorems contain | The label is narrower or names the other theorem too |
+| `common-factor` | Two sentences on measured stresses stood under the label "proved" | They have the label "data" |
+
 **What the checks did not see.** Labels showed a second theorem below the statement that they did not name, so that a review would not have been tied to it. The build now reports such a theorem. Sentences above a label were not part of the sealed text. They are now.

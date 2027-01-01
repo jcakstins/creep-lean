@@ -165,8 +165,9 @@ theorem creepPower_walled_le (hA : 0 ≤ A) (hn : 0 ≤ n) (hH : 0 < H) (hP : 0 
   refine ⟨(creepPower_le (norton_nonneg hA hn) b i).trans_eq ?_, _, _, b, i, rfl⟩
   rw [v, norton_walled (by positivity), barPower]
 
-/-- For a bundle of wires whose contraction is hindered, and of which the cracks cut some, both
-estimates are the creep power itself. -/
+/-- For a bundle of wires that have no strain along the second axis and are free to contract along
+the first, of which the cracks cut some, the creep power is `(√3/2)^(n+1)` times the estimate of
+Theorem 3a for the area that is not cut. -/
 theorem creepPower_walled_bundle (hA : 0 < A) (hn : 0 < n) (hH : 0 < H) (hP : 0 ≤ P) {Z : Set Y}
     (hZ : MeasurableSet Z) (hF : 0 < F.real Zᶜ) :
     creepPower (bar F H) (norton A n) {m | IsAxial F H P Z m ∧ ∀ x, m.rate x (1, 1) = 0}
