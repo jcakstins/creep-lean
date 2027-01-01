@@ -49,8 +49,8 @@ were computed ([plan.md](plan.md)). Changes to it are listed [below](#changes-to
 
 ## Definitions
 
-- **Creep exponent** n: − ∂ ln t / ∂ ln σ at constant temperature, with the time to rupture t, or ∂ ln R
-  / ∂ ln σ with the minimum creep rate R. The two are evaluated separately and not mixed.
+- **Creep exponent** n: − ∂ ln t / ∂ ln σ at constant temperature, with the time to rupture t, or
+  ∂ ln ε̇ᶜ / ∂ ln σ with the minimum creep rate ε̇ᶜ. The two are evaluated separately and not mixed.
 - **Strength of a heat**: here the ratio of the stress at which the heat has a given life to the stress
   at which the average heat of the group has the same life. It is a ratio without dimension, and it can
   depend on the life.
@@ -62,7 +62,7 @@ were computed ([plan.md](plan.md)). Changes to it are listed [below](#changes-to
 ## Theorems
 
 The theorems are proved in [`HeatFactors.lean`](HeatFactors.lean) without additional axioms. They are
-stated for the creep rate at one temperature. For the life, 1/t replaces R.
+stated for the creep rate at one temperature. For the life, 1/t replaces ε̇ᶜ.
 
 1. **Factor on time.** On an interval of stress, the exponents of two heats are equal at equal stress if
    and only if their creep rates differ by one factor. (Condition: both rates are differentiable.)
@@ -78,18 +78,18 @@ stated for the creep rate at one temperature. For the life, 1/t replaces R.
    strength S ≥ 1. If the exponent of A does not decrease with stress from the lower end of the interval
    divided by S to its upper end, the exponent of B at equal stress is not larger than that of A.
 5. **Change of the strength ratio.** Under the conditions of Theorem 2 on continuity and on the
-   exponents, the derivative of ln(s_B/s_A) with respect to ln R is 1/n_B − 1/n_A at equal rate, where
-   s_A and s_B are the stresses at which the two heats creep with the rate R.
+   exponents, the derivative of ln(s_B/s_A) with respect to ln ε̇ᶜ is 1/n_B − 1/n_A at equal rate, where
+   s_A and s_B are the stresses at which the two heats creep with the rate ε̇ᶜ.
 
 Theorem 5 states the meaning of the exponent at equal life. For one heat, 1/n is the relative decrease
 of the rupture stress per unit of ln t. With constant exponents of 5 and 10 the rupture stress decreases
 by 37 % and 21 % for each decade of life. This relation holds for every material and is no evidence of a
 change of the material with time. An example without any change is
 
-  R = (σ/S)¹² + 10⁻³ (σ/100 MPa)²
+  ε̇ᶜ = (σ/S)¹² + 10⁻³ (σ/100 MPa)²
 
-in relative units of R. For S = 150 MPa and S = 200 MPa the ratio of the stresses for equal rate is 1.33
-at R = 1 and 1.21 at R = 10⁻³, where the exponents are 5.9 and 3.2.
+in relative units of ε̇ᶜ. For S = 150 MPa and S = 200 MPa the ratio of the stresses for equal rate is 1.33
+at ε̇ᶜ = 1 and 1.21 at ε̇ᶜ = 10⁻³, where the exponents are 5.9 and 3.2.
 
 ## Data
 
@@ -461,7 +461,8 @@ Errors found in the reviews, and their correction, are listed in [`corrections.m
 | [`evaluate.py`](evaluate.py) | All groups and variants. Writes `results.json` |
 | [`report.py`](report.py) | Writes the numbers into this page and into [`theory.html`](theory.html) |
 
-Run [`../creep-data/fetch_map.py`](../creep-data/fetch_map.py), then `evaluate.py` and `report.py`.
+Run [`../creep-data/fetch_map.py`](../creep-data/fetch_map.py), then `evaluate.py`, `report.py` and
+[`draw.js`](draw.js), which writes the finished drawings into the page, so that they are visible without a script.
 NumPy and SciPy are needed.
 
 ## References
