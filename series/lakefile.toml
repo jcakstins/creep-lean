@@ -93,7 +93,7 @@ srcDir = "../drafts/stress-exponent"
 name = "Textbook"
 srcDir = "../drafts/textbook"
 leanOptions = {weak.linter.style.longLine = false}
-roots = ["CrackLifeNotes", "CrackTipEnergyNotes", "CrackTipExponentNotes", "Foundations", "HeatsNotes", "OpenNotes", "RuptureNotes", "StrengthNotes", "StressExponentNotes"]
+roots = ["CrackLifeNotes", "CrackTipEnergyNotes", "CrackTipExponentNotes", "CreepBandNotes", "Foundations", "HeatsNotes", "OpenNotes", "RuptureNotes", "StrengthNotes", "StressExponentNotes"]
 
 # what `lake test` builds
 [[lean_lib]]

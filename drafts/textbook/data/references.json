@@ -1351,5 +1351,307 @@
   "volume": "149",
   "pages": "19–28",
   "doi": "10.1016/j.actamat.2018.02.001"
+ },
+ {
+  "key": "ainsworth-2006",
+  "authors": [
+   "R. A. Ainsworth"
+  ],
+  "year": 2006,
+  "title": "R5 procedures for assessing structural integrity of components under creep and creep–fatigue conditions",
+  "journal": "International Materials Reviews",
+  "volume": "51",
+  "pages": "107–126",
+  "doi": "10.1179/174328006X79463"
+ },
+ {
+  "key": "spindler-2004",
+  "authors": [
+   "M. W. Spindler"
+  ],
+  "year": 2004,
+  "title": "The multiaxial creep ductility of austenitic stainless steels",
+  "journal": "Fatigue & Fracture of Engineering Materials & Structures",
+  "volume": "27",
+  "pages": "273–281",
+  "doi": "10.1111/j.1460-2695.2004.00732.x"
+ },
+ {
+  "key": "spindler-2006",
+  "authors": [
+   "M. W. Spindler"
+  ],
+  "year": 2006,
+  "title": "An improved method to calculate the creep-fatigue endurance of Type 316H stainless steel",
+  "journal": "Materials for Advanced Power Engineering 2006: Proceedings of the 8th Liège Conference, Part III",
+  "volume": "53",
+  "pages": "1673–1682",
+  "publisher": "Forschungszentrum Jülich",
+  "url": "https://www.osti.gov/etdeweb/biblio/20910531"
+ },
+ {
+  "key": "hughes-2019",
+  "authors": [
+   "D. G. J. Hughes",
+   "M. Chevalier",
+   "D. W. Dean"
+  ],
+  "year": 2019,
+  "title": "Recent developments in the R5 procedures for assessing the high temperature response of structures",
+  "journal": "Proceedings of the ASME 2019 Pressure Vessels & Piping Conference"
+ },
+ {
+  "key": "wang-2016",
+  "authors": [
+   "Y. Q. Wang",
+   "M. W. Spindler",
+   "C. E. Truman",
+   "D. J. Smith"
+  ],
+  "year": 2016,
+  "title": "Critical analysis of the prediction of stress relaxation from forward creep of Type 316H austenitic stainless steel",
+  "journal": "Materials & Design",
+  "volume": "95",
+  "pages": "656–668",
+  "doi": "10.1016/j.matdes.2016.01.118"
+ },
+ {
+  "key": "boyle-1983",
+  "authors": [
+   "J. T. Boyle",
+   "J. Spence"
+  ],
+  "year": 1983,
+  "title": "Stress Analysis for Creep",
+  "publisher": "Butterworths"
+ },
+ {
+  "key": "martin-1966",
+  "authors": [
+   "J. B. Martin"
+  ],
+  "year": 1966,
+  "title": "A note on the determination of an upper bound on displacement rates for steady creep problems",
+  "journal": "Journal of Applied Mechanics",
+  "volume": "33",
+  "pages": "216–217",
+  "doi": "10.1115/1.3624992"
+ },
+ {
+  "key": "leckie-1967",
+  "authors": [
+   "F. A. Leckie",
+   "J. B. Martin"
+  ],
+  "year": 1967,
+  "title": "Deformation bounds for bodies in a state of creep",
+  "journal": "Journal of Applied Mechanics",
+  "volume": "34",
+  "pages": "411–417",
+  "note": "Not read for this work"
+ },
+ {
+  "key": "leckie-1970",
+  "authors": [
+   "F. A. Leckie",
+   "A. R. S. Ponter"
+  ],
+  "year": 1970,
+  "title": "Deformation bounds for bodies which creep in the plastic range",
+  "journal": "Journal of Applied Mechanics",
+  "volume": "37",
+  "pages": "426–430",
+  "doi": "10.1115/1.3408523"
+ },
+ {
+  "key": "ponter-1974",
+  "authors": [
+   "A. R. S. Ponter"
+  ],
+  "year": 1974,
+  "title": "General bounding theorems for the quasi-static deformation of a body of inelastic material, with applications to metallic creep",
+  "journal": "Journal of Applied Mechanics",
+  "volume": "41",
+  "pages": "947–952",
+  "note": "Not read for this work"
+ },
+ {
+  "key": "boyle-2013",
+  "authors": [
+   "J. T. Boyle"
+  ],
+  "year": 2013,
+  "title": "The role of uncertainty in creep mechanics",
+  "url": "https://strathprints.strath.ac.uk/47995/"
+ },
+ {
+  "key": "walter-1998",
+  "authors": [
+   "W. Walter"
+  ],
+  "year": 1998,
+  "title": "Ordinary Differential Equations",
+  "publisher": "Springer",
+  "doi": "10.1007/978-1-4612-0601-9"
+ },
+ {
+  "key": "flor-1969",
+  "authors": [
+   "P. Flor"
+  ],
+  "year": 1969,
+  "title": "On groups of non-negative matrices",
+  "journal": "Compositio Mathematica",
+  "volume": "21",
+  "pages": "376–382",
+  "url": "https://www.numdam.org/item/CM_1969__21_4_376_0/"
+ },
+ {
+  "key": "edelstein-1980",
+  "authors": [
+   "W. S. Edelstein",
+   "P. G. Reichel"
+  ],
+  "year": 1980,
+  "title": "On bounds and approximate solutions for a class of transient creep problems",
+  "journal": "International Journal of Solids and Structures",
+  "volume": "16",
+  "pages": "107–118",
+  "doi": "10.1016/0020-7683(80)90028-1"
+ },
+ {
+  "key": "reichel-1980",
+  "authors": [
+   "P. G. Reichel",
+   "W. S. Edelstein"
+  ],
+  "year": 1980,
+  "title": "On refined creep bounds and brittle damage estimates for pressure vessels",
+  "journal": "International Journal of Solids and Structures",
+  "volume": "16",
+  "pages": "41–59",
+  "doi": "10.1016/0020-7683(80)90094-3"
+ },
+ {
+  "key": "ladeveze-2006",
+  "authors": [
+   "P. Ladevèze"
+  ],
+  "year": 2006,
+  "title": "Upper error bounds on calculated outputs of interest for linear and nonlinear structural problems",
+  "journal": "Comptes Rendus Mécanique",
+  "volume": "334",
+  "pages": "399–407",
+  "doi": "10.1016/j.crme.2006.04.004"
+ },
+ {
+  "key": "hill-1948",
+  "authors": [
+   "R. Hill"
+  ],
+  "year": 1948,
+  "title": "A variational principle of maximum plastic work in classical plasticity",
+  "journal": "Quarterly Journal of Mechanics and Applied Mathematics",
+  "volume": "1",
+  "pages": "18–28",
+  "doi": "10.1093/qjmam/1.1.18"
+ },
+ {
+  "key": "ponter-1972",
+  "authors": [
+   "A. R. S. Ponter"
+  ],
+  "year": 1972,
+  "title": "Deformation, displacement, and work bounds for structures in a state of creep and subject to variable loading",
+  "journal": "Journal of Applied Mechanics",
+  "volume": "39",
+  "pages": "953–958",
+  "doi": "10.1115/1.3422897"
+ },
+ {
+  "key": "halphen-1975",
+  "authors": [
+   "B. Halphen",
+   "Q. S. Nguyen"
+  ],
+  "year": 1975,
+  "title": "Sur les matériaux standard généralisés",
+  "journal": "Journal de Mécanique",
+  "volume": "14",
+  "pages": "39–63"
+ },
+ {
+  "key": "chen-2005",
+  "authors": [
+   "H. Chen",
+   "A. R. S. Ponter"
+  ],
+  "year": 2005,
+  "title": "Integrity assessment of a 3D tubeplate using the linear matching method. Part 2: Creep relaxation and reverse plasticity",
+  "journal": "International Journal of Pressure Vessels and Piping",
+  "volume": "82",
+  "pages": "95–104",
+  "doi": "10.1016/j.ijpvp.2004.07.016"
+ },
+ {
+  "key": "bree-1967",
+  "authors": [
+   "J. Bree"
+  ],
+  "year": 1967,
+  "title": "Elastic-plastic behaviour of thin tubes subjected to internal pressure and intermittent high-heat fluxes with application to fast-nuclear-reactor fuel elements",
+  "journal": "Journal of Strain Analysis",
+  "volume": "2",
+  "pages": "226–238",
+  "doi": "10.1243/03093247v023226"
+ },
+ {
+  "key": "bazant-1979",
+  "authors": [
+   "Z. P. Bažant"
+  ],
+  "year": 1979,
+  "title": "Thermodynamics of Solidifying or Melting Viscoelastic Material",
+  "journal": "Journal of the Engineering Mechanics Division",
+  "volume": "105",
+  "pages": "933–952",
+  "doi": "10.1061/JMCEA3.0002555"
+ },
+ {
+  "key": "bazant-1989",
+  "authors": [
+   "Z. P. Bažant",
+   "S. Prasannan"
+  ],
+  "year": 1989,
+  "title": "Solidification Theory for Concrete Creep. I: Formulation",
+  "journal": "Journal of Engineering Mechanics",
+  "volume": "115",
+  "pages": "1691–1703",
+  "doi": "10.1061/(ASCE)0733-9399(1989)115:8(1691)"
+ },
+ {
+  "key": "hossain-2009",
+  "authors": [
+   "M. Hossain",
+   "G. Possart",
+   "P. Steinmann"
+  ],
+  "year": 2009,
+  "title": "A small-strain model to simulate the curing of thermosets",
+  "journal": "Computational Mechanics",
+  "volume": "43",
+  "pages": "769–779",
+  "doi": "10.1007/s00466-008-0344-5"
+ },
+ {
+  "key": "ripamonti-2024",
+  "authors": [
+   "D. Ripamonti"
+  ],
+  "year": 2024,
+  "title": "Creep and stress relaxation data for a martensitic steel at 500 °C",
+  "url": "https://zenodo.org/records/14051050",
+  "note": "Data set, CC BY 4.0"
  }
 ]
