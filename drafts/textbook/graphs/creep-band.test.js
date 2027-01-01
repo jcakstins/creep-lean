@@ -65,6 +65,14 @@ test("the mean creep strain under a steady load lies below the bound from the un
   }
 });
 
+test("the stress of bar 1 leaves the range of the two stresses if the other bars lie at the other limit of the band", () => {
+  const times = range(0, 48).map((i) => 2 * (i / 48) ** 2), stress = (F, n, f) => M.barRun(F, n, f, times).map((c) => M.THREE.stress(M.BARS, c)[0]);
+  for (const F of [1.1, 1.5, 2, 4]) for (const n of [1, 2, 4, 8]) for (const m of ["first", "others"]) {
+    const [lo, hi, s] = [stress(F, n, (f) => 1 / f), stress(F, n, (f) => f), stress(F, n, M.MATERIAL[m])];
+    assert.ok(s.some((v, i) => v > Math.max(lo[i], hi[i]) + 1e-4 || v < Math.min(lo[i], hi[i]) - 1e-4), `F ${F} n ${n} ${m}`);
+  }
+});
+
 test("the numbers of the text on the influence of the scatter", () => {
   // creep strain over the largest one, at the time x in units of Z tred: the stress has fallen by this share
   const share = (x, n) => M.relaxing(x, n, 1), ratio = (fallen, n) => { const x = ((1 - fallen) ** (1 - n) - 1) / (n - 1); near(share(x, n), fallen, 1e-9); return share(2 * x, n) / share(x / 2, n); };
