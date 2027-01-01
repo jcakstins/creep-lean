@@ -335,7 +335,7 @@
   const BESIDE = 776; // the graph and both sketches need this width beside each other
   Book.figure("power-and-motion", {
     alt: "Creep rate against stress with the creep power per volume as the area below the line, a motion of a cracked bar and a stress field in equilibrium",
-    height: (w) => (w < BESIDE ? 800 : 400),
+    height: (w) => (w < BESIDE ? 728 : 400),
     controls: { n: { label: "Stress exponent [[$n]]", min: 1, max: 10, step: 1, value: 3 } },
     draw({ n }, g) {
       const narrow = g.width < BESIDE, box = narrow ? [54, 40, g.width - 14, 290] : [54, 40, 330, 330];

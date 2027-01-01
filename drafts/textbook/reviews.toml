@@ -1778,6 +1778,115 @@ words = "e84d5d213894878b"
 lean = "a90cc5ac29e293b5"
 
 [[review]]
+result = "growth-in-a-dwell: Theorem: creep work of a dwell"
+verdict = "holds"
+tried = "80 random dwells with four kinds of creep rate (Norton, Norton with a rate that varies in time, a rate infinite at the start, a rate that rises as the stress falls), E, Z, start stress and time over decades: work and formula agree to 3e-6, the accuracy of the integration. Tension, zero stress and Z = 1 by hand. Picture creep-work at two settings."
+compared = "E > 0, Z > 0, continuity on the closed dwell, a rate with a finite integral and the equation between start and end are hE, hZ, hσ, hr, hd. Lean needs the derivative from the right only and allows T = 0, both weaker than the page. Neither sign of the rate nor of the stress is needed. The sentence on Z > 1 and the caption follow from the formula."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "7d32fd07302cefa1"
+lean = "3a5b722715683f02"
+
+[[review]]
+result = "growth-in-a-dwell: Theorem: bound on the growth load of a dwell"
+verdict = "holds"
+tried = "The same 80 dwells with q from 0.05 to 1: largest ratio of growth load and bound 1.00000004, for q near 1. Proof repeated, with a creep power of zero and a mean of zero. Example, table of dwells and values of the picture dwell-growth calculated again with an own integration."
+compared = "0 < q <= 1, T > 0, p >= 0 and a finite integral are the hypotheses of growthLoad_le_work. The second statement names all of dwell_growthLoad_le: stress not compressive, rate not negative, conditions of the creep work. The row in load-history.html now names the rate that is not negative. The sentence on the absence of a primary stress stands before the equation and in lead, row and captions. The repeats were repaired: the limit of 0.077 mm now names its driving length, with 12.4a and 0.090 mm for n = 12 (calculated again: 12.39 and 0.0894), and exercise 1 excludes a primary stress."
+unchecked = "Creep law of coules-2020 compared with the paper only."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "0a50e3dc8ff9382f"
+lean = "c91325ba7d9eba4c"
+
+[[review]]
+result = "growth-in-a-dwell: Theorem: bound with the transient"
+verdict = "holds"
+tried = "300 random Norton dwells (relaxation in closed form) with q from 0.05 to 0.95, n from 1.05 to 12 and driving lengths over four decades, integrated in t^(1-q): largest ratio to the bound 0.9991. Algebra repeated. Example: 0.077, 0.062, 0.139 and 0.176 mm."
+compared = "q < 1, constant driving lengths not below zero and the dwell of the theorem before are the hypotheses. Lean asks for n + 1 > 0, the page for n > 0, which is stronger. At t = 0 Lean takes c/0 = 0, one point without effect on the integral. That C(t) is the sum is labelled as assumed, and row and advice in load-history.html name q < 1 and the constant depth. The lead now says that the most severe creep rate is that without the transient."
+unchecked = "riedel-1980 not read."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "9b347d34142d16a5"
+lean = "7ac52028f73a020f"
+
+[[review]]
+result = "growth-in-a-dwell: Sum and interpolation"
+verdict = "holds"
+tried = "3000 random pairs of n from 0.01 to 32 and z from 1e-6 to 1e4: the ratio never exceeds 1. Limits for short and long times and n = 0, where both sides are equal, by hand. Picture transient-sum at two settings."
+compared = "Positive stress, rate, E and both lengths, n >= 0 and t > 0 are hσ, hr, hE, hR, hR₀, hn, ht. The page says steady stress and steady rate. The bracket y is the x of Lean."
+unchecked = "That hughes-2019 gives the interpolation in this form with two different lengths."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "27b6d61265ae2e42"
+lean = "d0333b9645c3ff33"
+
+[[review]]
+result = "growth-in-a-dwell: Theorem: growth load of a dwell with Norton creep"
+verdict = "holds"
+tried = "200 random dwells, q also below 0 and above 1 for the closed form, 20 of them with mu = 0: agreement to 3e-9. Ten pairs of n and q from (1.05, 0.3) to (15, 0.98): one change of the sign of the slope each, place and height as in table and picture. Examples 0.55, 0.78, 3.9 and 0.39 calculated again. Algebra of steps 1 and 2 repeated, the power of the start stress is 2q."
+compared = "Positive constants and n > 1 are those of the four theorems. The first statement needs no range of q, in Lean neither. IsDwell adds the start value, continuity and the equation from t = 0 on. xstar stands in Lean before all other constants, as the page says with depends only on n and q. The constant of the creep law that reaches the ratio is norton_relaxes_to. No primary stress, constant Z, no transient are also in the row, in the advice and in the caption. The lead now names the missing transient as well."
+unchecked = "Step 3 rests on the theorem of damage-maximum, whose conditions are met. Its proof was not reviewed here."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "0f7c2cbcb2b0ca04"
+lean = "f7c51842038985aa"
+
+[[review]]
+result = "growth-load: Theorem: separation"
+verdict = "holds"
+tried = "20000 random cases over nine decades, a fifth of them with one or more factors zero: both sides agree to 1e-9. The sentence below the theorem on a layer that creeps more slowly was tried with the layer of the paper: the factor of the growth function is 1.37^0.85 = 1.31, as the sentence now says."
+compared = "Stress, creep rate and driving length not negative are hσ, hr and hR. Lean allows every real exponent and a ductility of zero, which is harmless. Ductility and driving length are functions of the depth in growthFunction, and the text above the theorem, the leads and the advice now say so. Second reading at commit bfceef8, after repairs of the sentence on the ratio of the creep powers and of the leads."
+unchecked = "The Lean proof was not built."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "52578baf71a2e664"
+lean = "cee8373a8709eb10"
+
+[[review]]
+result = "growth-load: Theorem: balance of resistance and growth load"
+verdict = "holds"
+tried = "250 random growth functions with up to four steps and histories with up to five jumps and pauses, integrated in time with the value ahead at each step: 738 depths agree with the balance to 1e-5 of the whole resistance. The example of the page was computed again: 0.21, 1.86, 311 h, 2745 h, 0.604, 0.453, 0.298 and 0.231 mm, and with primary creep 11.3 h and 1017 h."
+compared = "Positive, continuous but for steps, value ahead and finite resistance are the fields of IsGrowthProfile. p not negative and finite growth load are hp0 and hp, depth continuous and derivative to the right are IsGrowth, depth in the range is hmem. Continuity to the right of p^q and growth load below the resistance belong to item 3 only, in print and in Lean. Second reading at commit bfceef8: step 2 of the printed proof now needs only a finite integral, and the example names the secondary creep that it uses."
+unchecked = "The Lean proof was not built."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "ffb92b1f7a45c551"
+lean = "6f84bc8c732e1d5c"
+
+[[review]]
+result = "growth-load: Theorem: mean and lower bound of the ductility"
+verdict = "holds"
+tried = "Mean: 200 random profiles and driving lengths, always between the bounds. Lower bound: 188 cracks with a ductility that oscillates with time and depth above a stepped lower bound, none deeper than the crack of the bound within 0.2 %. A negative creep power with q = 1 reverses the conclusion, and the theorem now excludes it."
+compared = "Item 1: positive driving length, existing integrals and bounds are hR, hw, hε, hlo and hhi. Item 2: D, driving length and creep power not negative, finite growth load, φ positive with the conditions on its growth function, the ductility at the tip nowhere below φ, growth by the law with the actual ductility, both depths continuous and in the range are hD, hR, hp0, hp, he, hg, hε, ha, hc, hma, hmb and hb. Second reading at commit bfceef8, after the repair of item 2."
+unchecked = "The Lean proof was not built."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "bce2b8db6996c624"
+lean = "61b0506ba3895201"
+
+[[review]]
+result = "growth-load: Theorem: curvature of the depth"
+verdict = "holds"
+tried = "400 random stepped profiles with 40 depths each: in 74 that do not decrease the slopes of the chords do not decrease, in 65 that do not increase they do not increase. The proof was followed with the three depths. The closed form of the picture was compared for the powers -1, 0, 0.05, 0.85 and 1."
+compared = "Conditions of the balance are IsGrowthProfile, the start in the range is h0, the two cases are MonotoneOn and AntitoneOn from the start to the end of the range. Lean states convexity of depthAt over the growth loads from zero to the whole resistance, which is the printed function. Read again at commit bfceef8. Outside the sealed words, the sentence that measured depths above the line exclude a single crack in uniform material needs a ductility that does not depend on the creep rate, a minor fault in the report."
+unchecked = "The Lean proof was not built."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "94f0a7fb0c5174b1"
+lean = "299aa4885131902e"
+
+[[review]]
+result = "growth-load: Theorem: conditions for passage and for arrest"
+verdict = "holds"
+tried = "Passage: 64 random stepped cases with a growth load above the limit, all deeper than b. Arrest: 300 random growth functions below the line, powers 1 to 3 of the distance and growth loads to 10, none above the printed bound. The new example was computed: sufficient growth load 4.77, resistance to 0.30 mm 2.08, growth load of an endless dwell from 300 MPa 1.857, depth below 0.278 mm."
+compared = "Passage: conditions of the balance, lower bound of the growth function and the growth load are hg, hp, hp0, h, hmem, hgm and hload. Arrest: start depth less than b, the line with a constant not negative, p not negative and finite growth load are hab, hgK, hK, hp0 and hp. Lean needs no positive growth function there, and the page asks for none. Second reading at commit bfceef8: the proof of the arrest now needs only a finite integral, the text names the growth load that the passage needs, and C* and not the stress has to fall to zero for an arrest."
+unchecked = "The Lean proof was not built."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "77cfb276108b059d"
+lean = "bc5efad2ca3e8f78"
+
+[[review]]
 result = "layer-dwell: Theorem 1"
 verdict = "holds"
 tried = "130 random dwells of 1 to 6 slices with follow-up from 0.3 to 16: both identities to 3e-14, lead always below the elastic strain at the start. Steps repeated by hand. Graph follow-up-slices at three settings with an own integration."
@@ -1838,6 +1947,59 @@ by = "a referee agent with a fresh context"
 date = 2027-01-01
 words = "f417922ef6479bad"
 lean = "4f9f753dc0d11051"
+
+[[review]]
+result = "layer-fracture: Theorem: strong layer as additional depth"
+verdict = "holds"
+tried = "3000 random weights that pass their mean once, with random additional stresses that do not increase: K over the bound at most 1. With a weight that is greatest at the tip and high at the surface the bound fails (1.5), with a bulk stress that falls by more than 43 % over the crack as well (1.20 at 80 %). Both are excluded by the page of the theorem and now by its lead. Example values 1.63, 1.85, 1.12 and 1.17 calculated again."
+compared = "The printed statement is that of layer_as_extra_depth and extra_depth_of_layer. The uniform bulk stress is in the text before (e1) and in the constant sigma of (e1), the finite integrals are implied. The factor Y of the actual depth is in the symbols of the page. Second reading: the meanings of the additional length (factor V) and of the equivalent depth (factor Y of the actual depth) in the sealed words are those of Lean. The row in load-history.html and the lead now have the factor Y of the actual depth, the uniform tensile bulk stress and the additional stress that does not increase. One minor fault beside the theorem: N5."
+unchecked = "zerbst-2007 and tada-2000 not read."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "0aacf34b79fb5ee6"
+lean = "f64740b314ab99a3"
+
+[[review]]
+result = "layer-fracture: Condition on the weight"
+verdict = "holds"
+tried = "1000 of the random weights above were sorted so that they do not decrease. Constant weight, a step and a mean that is not reached before the tip by hand."
+compared = "MonotoneOn on the open crack is the weight that does not decrease. Lean has any number m, as the page says. The handbook weight itself falls by 1 % at first (0.738 to 0.730) and is not covered by this statement. The page does not claim it: it says nearly constant and that the weight crosses its mean once, which is right (at 0.79)."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "5f7750eb56de3331"
+lean = "63d80a687e9679c0"
+
+[[review]]
+result = "layer-fracture: Limit load of the ligament"
+verdict = "holds"
+tried = "By hand for a crack in the layer, at its edge and beyond it, for a layer as deep as the wall and for a softer layer (ratio below 1). The formula is the integral of a step."
+compared = "Positive proof stress of the bulk, a < w and a_L <= w are hσ, haT and htT. That the limit load is this integral is printed for a wall that cannot rotate at the crack only. For a plate that is free to rotate it is 0.207 against 0.5 at half of the wall, so the condition is needed wherever the result is used (S1, S3, both repaired)."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "ec32b3b465cecd53"
+lean = "67305dc06b6314a9"
+
+[[review]]
+result = "layer-fracture: Theorem: conservative assessment with the bulk"
+verdict = "holds"
+tried = "The chain of inequalities by hand. The counterexample to the words of d0f7b5b (edge crack of half of the wall in a plate that is free to rotate, P = 0.3 of the yield load of the wall: (e5) is met with a load ratio of 0.60, the actual one is 1.45) is now excluded by the words. Path and critical depths of the picture calculated again at five settings."
+compared = "Second reading: Lean divides by the integral of the proof stress over the ligament. The theorem now says that this integral is the actual limit load, and has the wall that cannot rotate at the crack and the tip in the bulk, as Theorem 17 of Part VI after commits d9e1065 and 122ffaf. Positive constants, a < w, P >= 0 and a curve that does not increase are hσy, hKmat, haT, hP and hf, the rest is in the conditions of (e2). The row in load-history.html and the lead have the same conditions. Minor faults beside the theorem: N1 (the text below it says of every wall that can rotate that it yields at a lower load), N2 and N3 (the example with the graph)."
+unchecked = "Option 1B of the procedure compared with the paper only."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "f3b9b636d08cd247"
+lean = "14641fe18a38a9bc"
+
+[[review]]
+result = "layer-fracture: Theorem: arrest at the edge of the layer"
+verdict = "holds"
+tried = "Statement 2 with 20000 random pairs of M from 2 to 8 and depths up to (M-1)^2: ratio at most 1, equal at both ends. Statement 1 by hand with K that rises, falls and is equal to the limit at the edge. Example: 14.5 and 21.7 MPa√m, 2.89 and 0.578 mm. Picture at nine settings."
+compared = "b <= t and fd K(t) < Ka(t) are the two conditions of run_stops_by_edge. Lean has the greatest lower bound of the depths, the printed proof the smallest of them. Because of < a smallest one need not exist, which does not change the statement. intensity_after_edge needs M >= 1 only, and the range is empty below 2. Row, example and advice keep the condition at the edge and say stops there or before. The lead now says at the edge at the latest. Where the bound shows no arrest the picture has a broken line. Minor faults in the repeats: N4 (picture, between the edge and the latest depth of arrest) and N7 (the row does not name the assumption that a crack stops at the first depth that meets (e6))."
+unchecked = "The criterion of arrest and the factor 1.5 in zerbst-2007."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "9b11f20f78c48b74"
+lean = "90d86d1954c1f0fb"
 
 [[review]]
 result = "layer-tube: Theorem 1"
@@ -2016,6 +2178,28 @@ by = "a referee agent with a fresh context"
 date = 2027-01-01
 words = "9ffbfc15b7002680"
 lean = "f0cf5140e6837600"
+
+[[review]]
+result = "load-history: Many parallel cracks"
+verdict = "holds"
+tried = "500 random cases with n from 0.3 to 15 and rates over nine decades: the integral agrees with n/(n+1) of the creep power to 1e-6."
+compared = "A and n positive are hB and hn. A creep rate that is not negative (hr) is not printed, which is harmless because the stress is a root of it. Second reading at commit bfceef8: the driving length s n/(n+1) now stands under a label of its own, which says that it is not proved in Lean and names the energy argument. The agreement to 0.3 % for n = 9.82 and a spacing up to twice the depth is that of the paper."
+unchecked = "The finite element comparison of the driving length was read in the paper and not repeated. The Lean proof was not built."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "540cc8f7ca951890"
+lean = "846203f497dcc485"
+
+[[review]]
+result = "load-history: Further results"
+verdict = "holds"
+tried = "Rows 1, 3, 4 and 5: 300, 114, 207 and 500 random cases without a failure. Rows 2 and 6: integrated by hand. Row 7: 198 walls with 801 depths and 401 stresses each, all states together acceptable exactly up to the limit, and a single acceptable state in a wall above the limit, which the row now allows."
+compared = "Rows 1 to 4 have the conditions of Lean. The estimate in row 1 has to meet the conditions of the balance too, which follows from the factor. Row 5 needs a positive creep rate, harmless. Row 6 needs a driving length that is positive and continuous, which is not printed and harmless, since the crack does not reach the depth otherwise. Row 7: all depths and stresses now stand inside the equivalence, as in collapse_first_iff_factor. Y not negative is not printed and holds for a geometry factor. The units of the wall, of its limit and of the constant c now agree with the formulas. The tube is the last theorem, 1.90 to 1.92 mm per kJ/m². Second reading at commit bfceef8."
+unchecked = "The table of geometry factors and the toughness values were not compared with their sources. The Lean proof was not built."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "b7c1dffc496f523c"
+lean = "fe880f474e72e0c1"
 
 [[review]]
 result = "one-step-bound: Theorem 1"
