@@ -9,7 +9,8 @@ compared = "No shear is h0, the four decaying quantities are t0 to t3, stiffness
 unchecked = "The factors m of the long cracks against a second program and the handbook estimate to 1.5 %. That a smaller radius raises the limit was computed for radii of 3.5 to 50 wall thicknesses at six depths each, and is not proved. The Lean proofs were not read, only the statements, definitions and the list of examples."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "e3c821d9880b030c"
+words = "19c7ef3a3b6bd9d1"
+lean = "b1e80934b93bf7d3"
 
 [[review]]
 result = "powers"
@@ -19,7 +20,8 @@ compared = "L3 is the first ratio and L4 the second: k is Bb / Bl, the common cr
 unchecked = "The finite elements for C* in the layer were read from the stored results and not run. Whether layer and bulk creep with one exponent, which the paper assumes. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "207e5f1af0f5acdc"
+words = "51f059e1f1820e07"
+lean = "1fb94485bb95a612"
 
 [[review]]
 result = "used"
@@ -29,7 +31,8 @@ compared = "The steady stress and creep rate above zero are the constant history
 unchecked = "The growth constants and the measured creep strains behind the fraction 0.004 to 0.06, which also rests on the assumed initial depth. The Lean proof was not read, only the statement and the definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "c2438f2fedb7d840"
+words = "4ca0eb4cc92ffc6d"
+lean = "6194ebebd75c7393"
 
 [[review]]
 result = "extra"
@@ -39,7 +42,8 @@ compared = "Sigma > 0, V >= 0 and the two conditions on the additional stress ar
 unchecked = "The weight function of an array of cracks and of tubes, for which no computation shows the condition. The handbook estimate for walls that can rotate, and the finite elements with inelastic deformation, were read from the stored results. The Lean proofs were not read, only the statements, definitions and the list of examples."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "9bb913ad18b43b9d"
+words = "980cdf2b1b4a8281"
+lean = "d015f3be7df38332"
 
 [[review]]
 result = "bulk"
@@ -49,7 +53,8 @@ compared = "The crack is that of F2 with the same hypotheses, the ligament is hS
 unchecked = "That the ligament yields as the sum of the proof stress, which the paper names as assumed, and that a factor V describes the effect of plasticity. The Lean proofs were not read, only the statements, definitions and the list of examples."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "6ac5a374657432e0"
+words = "4d998a1d7d30f3bd"
+lean = "75d095e107e66acb"
 
 [[review]]
 result = "run"
@@ -59,7 +64,8 @@ compared = "The first depth is the infimum in F5, taken from the depth where the
 unchecked = "The arrest rule and the dynamic factor of 1.5 against the workbook. No arrest toughness of the steel is known, as the paper says. The Lean proofs were not read, only the statements, definitions and the list of examples."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "cd17dc3207b931a3"
+words = "4a4a633335a382de"
+lean = "90d86d1954c1f0fb"
 
 [[review]]
 result = "transient"
@@ -69,7 +75,8 @@ compared = "The dwell is that of W5: continuous stress that is not compressive, 
 unchecked = "Whether eq:transient and eq:joined are the forms of the cited sources, and how well a sum with the initial stress describes the crack-tip field while the stress relaxes. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "b1430a2b553f4a65"
+words = "9077ca991a84991e"
+lean = "7e05771be905fe4a"
 
 [[review]]
 result = "worst"
@@ -79,7 +86,8 @@ compared = "n > 1, 0 < q < 1, A > 0 and sigma_0 > 0 are printed and are in Lean.
 unchecked = "The proof that Part I gives for its master curve. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "557c74aa7fbc44e6"
+words = "ceb78be006650d5a"
+lean = "5f5fdc43918218d7"
 
 [[review]]
 result = "error"
@@ -89,7 +97,8 @@ compared = "Within the factor c, up or down, is hle and hge of G8. The growth lo
 unchecked = "The finite element values themselves. The Lean proof was not read, only the statement and the definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "ce8ab5ef4eba4aba"
+words = "48818c0f572a07a6"
+lean = "36f659be65699bf1"
 
 [[review]]
 result = "closed"
@@ -99,7 +108,8 @@ compared = "L1 and L2 have the growth function c a^q or c on the whole path from
 unchecked = "The fit 3.95 n^0.46 and the step from the energy of the strip to C*, which the paper lists as not in Lean. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "324914422478b966"
+words = "0a73659f0b147b23"
+lean = "7d08c169223ac2c5"
 
 [[review]]
 result = "share"
@@ -109,7 +119,8 @@ compared = "The growth function of the first proposition is IsGrowthProfile, 'do
 unchecked = "The critical depths behind the figure of the life lost. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "7da20c72ac451366"
+words = "de540ebca501552a"
+lean = "fc3fe3a46028b118"
 
 [[review]]
 result = "wall"
@@ -119,7 +130,8 @@ compared = "The statement and its printed proof agree with F10, read in both dir
 unchecked = "Table 5.1 and Option 1B against the workbook, and how Y continues beyond 0.8 of the wall thickness. The finite element factors for long cracks were run again for five radii but not compared with another program. Whether the ligament beside a long crack yields as assumed. The Lean proofs were not read, only the statements, definitions and the list of examples."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "5e0711b791b3e92c"
+words = "75ef3acd17b4ba45"
+lean = "e6859b80dc443c91"
 
 [[review]]
 result = "separation"
@@ -129,7 +141,8 @@ compared = "Positive and the value of the material ahead are pos and ahead in Is
 unchecked = "Steps that accumulate at one depth, which Lean allows and the text does not mention. Histories that are not continuous between jumps were not drawn. The Lean proofs were not read, only the statements, the definitions and the written-out crack of Example.lean."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "6b1f8a9457e7da71"
+words = "d55190c1359b2a39"
+lean = "b00a5dc61b4132d7"
 
 [[review]]
 result = "materials"
@@ -139,7 +152,8 @@ compared = "g_1 <= g_2 at every depth is hle over the depths that both cracks ca
 unchecked = "The Lean proof was not read, only the statement and its definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "e85ff53d762b637e"
+words = "52730e7c7523327b"
+lean = "f4be52adb4d42032"
 
 [[review]]
 result = "ductility"
@@ -149,7 +163,8 @@ compared = "(i) is G9 for the integral and G9a for the mean and its limits; lo a
 unchecked = "q above 3, where R^q spans too many powers of ten for a float. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "1d20870da122a107"
+words = "6caae173b65f8a63"
+lean = "4adfd8c53a33cce2"
 
 [[review]]
 result = "shape"
@@ -159,7 +174,8 @@ compared = "'Does not decrease' is hmono in G4 and 'does not increase' is hanti 
 unchecked = "The published statement that loading alone left no cracks in the layer, on which the small initial depth rests. The regression of the test data was read from the stored results and not repeated. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "d0c1799e891dae55"
+words = "5aa546ba197bd622"
+lean = "299aa4885131902e"
 
 [[review]]
 result = "arrest"
@@ -169,7 +185,8 @@ compared = "The first part is G6 with hgm from a_0 to b and a strict inequality 
 unchecked = "A growth law with a threshold, which the text names as an example and the model does not contain. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "e0fb99a3a254ba11"
+words = "053a2bdba63f3bd5"
+lean = "bc5efad2ca3e8f78"
 
 [[review]]
 result = "any-law"
@@ -179,4 +196,5 @@ compared = "Continuous and never compressive is hσ and hσ0, eq:relax is hd as 
 unchecked = "The program of the study was not run. A program of my own, which adds the primary and the secondary creep rate, gives the growth loads of tbl:dwells within 0.03 and the relaxed stresses within 0.03, and the cause of the difference was not looked for. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "4dcc6c3ac1b54a60"
+words = "0bb70609be0ed0d3"
+lean = "7eca31171ae1df6b"

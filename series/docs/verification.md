@@ -173,9 +173,13 @@ dropped. A fault that no calculation settles goes to a second agent, the validat
 
 **The author repairs, the referee seals.** After a repair the referee reads the result again and
 writes its entry in `reviews.toml`: what it tried, what it compared, what it did not check, the
-verdict. Then
-`--seal KEY` fixes the entry to the text, the Lean statements and the definitions as they are.
-When any of these changes, the seal breaks and the result needs another review.
+verdict. Then `--seal KEY` fixes the entry to both sides of the comparison as they are. One seal,
+`words`, holds the printed statement and proof, the other, `lean`, the Lean statements and the
+definitions. When one side changes, its seal breaks and the result needs another review.
+
+The two sides are kept apart so that a text can be reworded without a doubt about the proof. If only
+`words` is broken, Lean is as it was reviewed, and the referee compares the new words with it. The
+comments in Lean are in neither seal. They explain the code, and no result rests on them.
 
 A repair is new text, written in a hurry and by someone who knows what it should say. Several repairs
 had a fault of their own, one of them an unsafe piece of advice. So the referee reads the new words

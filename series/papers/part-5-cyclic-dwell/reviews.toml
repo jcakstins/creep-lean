@@ -9,7 +9,8 @@ compared = "The laws in Section 2 are the fields of IsPlasticStep, the monotonic
 unchecked = "The cited notes, so what R5 calls the simple estimates, and whether they use R - sigma_y also where that is negative. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "da2bc79d7485924b"
+words = "adf8411f810eb9d3"
+lean = "0c50ba50c5c682b4"
 
 [[review]]
 result = "once"
@@ -19,7 +20,8 @@ compared = "sigma_y >= R and a tensile end of the dwell are hR and hnn in K4a, w
 unchecked = "The cited notes. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "d628ffa73787e003"
+words = "17fabde7b467cfa2"
+lean = "5eb96663d957c926"
 
 [[review]]
 result = "identity"
@@ -29,7 +31,8 @@ compared = "eq:follow is F0, derived from the structure in series, and is the fi
 unchecked = "The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "c018e46edff9e76e"
+words = "81bd6573207c323a"
+lean = "cc9945c2c00b8631"
 
 [[review]]
 result = "excess"
@@ -39,7 +42,8 @@ compared = "Tension is hsigma, taken as not below zero, the creep rate that is n
 unchecked = "The comparison with the estimate in the cited book. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "f6938dc21dc008e6"
+words = "33a75a3b43f9fc69"
+lean = "6d4c090945a80c1c"
 
 [[review]]
 result = "slice-rate"
@@ -49,7 +53,8 @@ compared = "eq:rate is F6, a derivative from the right, with meanRate as the mea
 unchecked = "The internal report cited in the paragraph after the proof. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "36ceb2fd1b6bee74"
+words = "757368bcbc898652"
+lean = "7b9ec204f0e24a00"
 
 [[review]]
 result = "more"
@@ -59,7 +64,8 @@ compared = "The modulus limit and the start are hE and hstart of H1a, which H1b 
 unchecked = "Whether a dwell exists for a law that jumps up at a stress where the slice would stay, which Lean assumes. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "14bc99cabeceb090"
+words = "771af6a12197907b"
+lean = "7167ebafbdf2f8b2"
 
 [[review]]
 result = "less"
@@ -69,7 +75,8 @@ compared = "Both monotone laws are hfL and hfB, 'does not exceed that of the bul
 unchecked = "Whether a dwell exists for a law with jumps, which Lean assumes. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "3a59e3d9be913b60"
+words = "d60f445904392024"
+lean = "c118e2574c59b5e0"
 
 [[review]]
 result = "complete"
@@ -79,7 +86,8 @@ compared = "The first two claims are H5, once with the slices exchanged, and H5b
 unchecked = "That the report of 2014 concludes what the introduction says. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "bd9f80ab787d1c16"
+words = "72d87abe0d402550"
+lean = "ce4c7d8097da307d"
 
 [[review]]
 result = "crossover"
@@ -89,7 +97,8 @@ compared = "All printed conditions are hypotheses of H4d, which holds for every 
 unchecked = "That this is the crossover that the cited report of 2018 found. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "d84313c299fb97de"
+words = "07082d8937e724b0"
+lean = "e9d3acb04ae6ee9a"
 
 [[review]]
 result = "scaled"
@@ -99,7 +108,8 @@ compared = "H3b has the three printed conclusions for every solution. Its hypoth
 unchecked = "The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "481ad98db2765d09"
+words = "d3548eb07c8fb6b3"
+lean = "5ccb965710fa1628"
 
 [[review]]
 result = "steady"
@@ -109,7 +119,8 @@ compared = "The first start is h0 in K3b, the creep law is hf, hf0 and hfpos, on
 unchecked = "Whether the starts settle with follow-up, which the paper says is only computed. The tutorial notes on R5, and what the report of 2014 means by the removal of the residual stress. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "4c0ac1425db3ed76"
+words = "b330cf555862f7de"
+lean = "4efb9cb959227d31"
 
 [[review]]
 result = "steady-cycle"
@@ -119,7 +130,8 @@ compared = "The range is hR and hR', the start at R - sigma_y is hstart and come
 unchecked = "The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "2c3f20e513d04eaf"
+words = "24a2ca3efb3713ed"
+lean = "fa347f525e86c182"
 
 [[review]]
 result = "regions"
@@ -129,4 +141,5 @@ compared = "The two conditions on the yield stress and eq:ranges, multiplied by 
 unchecked = "The limit near 0.3 % and the ductility of 0.75 % in the cited report. Whether other hardening laws also lower the strain ranges, which the text now says only for the one computed. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "1a9d76ef97f29962"
+words = "816a0fb266a96b29"
+lean = "d6baee177d8a537a"

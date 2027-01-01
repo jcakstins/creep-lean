@@ -9,7 +9,8 @@ compared = "The equality is D1. It needs the common strain and c = 0 at the star
 unchecked = "Laws that jump with stress, where a right derivative need not exist. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "4a0d988d70fc5343"
+words = "3e1ba8d9f84271be"
+lean = "cd0404484b1ea747"
 
 [[review]]
 result = "measured"
@@ -19,7 +20,8 @@ compared = "The inequality is D2, with any lo and hi around the over-strains whe
 unchecked = "The proof of eq:part2, which belongs to the cited paper. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "0a3372258835fea4"
+words = "4ad7de7a342c0b06"
+lean = "b46f40e22c0ee97e"
 
 [[review]]
 result = "order"
@@ -29,7 +31,8 @@ compared = "The condition is hd in D3, and 'no later' is its conclusion at one i
 unchecked = "Damage that counts the magnitude of the creep rate of a slice in compression. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "a9fdab81bd3c7fcb"
+words = "79cb5bd3277de401"
+lean = "45d62a517b0cdb6a"
 
 [[review]]
 result = "bar-steady"
@@ -39,7 +42,8 @@ compared = "One axial rate e, the rates u' and u/r, the Levy-Mises rule with a p
 unchecked = "That every transient tends to this state; the stored study shows it for the published layers. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "41010fd2fba5222f"
+words = "151a5dea92b135de"
+lean = "f8865358f0a3bea1"
 
 [[review]]
 result = "thin-layer"
@@ -49,7 +53,8 @@ compared = "The formula, the one modulus and Poisson's ratio, and the lateral co
 unchecked = "The solver of the rings was run again and gives the stored results, but I wrote none of my own to compare it with, and the finite element analyses in the cited paper were not read. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "9eee3449519c23ef"
+words = "8a667401da157da0"
+lean = "303bb51362324829"
 
 [[review]]
 result = "service"
@@ -59,7 +64,8 @@ compared = "Loaded while identical is IsHardeningLayer, which has one modulus an
 unchecked = "The initial stresses, which come from the cited paper, and the moduli of 205 and 157 GPa in their source. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "dee3f854e95cac50"
+words = "be469d32c17f87e3"
+lean = "be7dbaf3c24a61be"
 
 [[review]]
 result = "stress-modified"
@@ -69,4 +75,5 @@ compared = "One exponent, one load, one section, the uniform layer in place of t
 unchecked = "The hardness data, the exponent of the ductility and the proportionality of creep strength and hardness, which the paper calls unsupported. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "8d4c89c75fbea5c9"
+words = "8e28513b6c93f307"
+lean = "f51b9920e7963425"

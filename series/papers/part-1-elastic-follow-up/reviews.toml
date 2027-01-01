@@ -9,7 +9,8 @@ compared = "F9 has the same conditions, all printed: n > 1 and E, Z, A, sigma_0,
 unchecked = "The figure and the computed points on it. The Lean proofs were not read, only the statements and definitions. Lean was not run."
 by = "a referee agent, second reading after the repairs"
 date = 2026-12-27
-seal = "9783eaa0a8ae400d"
+words = "c4c287a0ae150e93"
+lean = "390a2b3e178eb09b"
 
 [[review]]
 result = "worst-case"
@@ -19,7 +20,8 @@ compared = "F10 is (i) and (iii), F4 and F5 are (ii), F3 is (iv), condition for 
 unchecked = "The cases computed with the public creep law, which the text calls an observation. The Lean proofs were not read, only the statements and definitions. Lean was not run."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "602e6838e247cac7"
+words = "5631f8d3beb8c658"
+lean = "22b6680845d3c5ff"
 
 [[review]]
 result = "shelves"
@@ -29,7 +31,8 @@ compared = "F11 is (i), F12 is (ii), F13 is (iii), F14 is (iv) with a strict ine
 unchecked = "The percentages and hours for the base curve and the table of the bound. The Lean proofs were not read, only the statements and definitions. Lean was not run."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "c64c0005c5e49557"
+words = "153283309e74feff"
+lean = "927a813fd16ed4fc"
 
 [[review]]
 result = "clock"
@@ -39,7 +42,8 @@ compared = "Condition for condition. F6a and F6 are (i): F6 asks that g is non-n
 unchecked = "Dwells of a hardening law whose stress has relaxed to less than a millionth of its start value. The Lean proofs were not read, only the statements and definitions. Lean was not run."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "7095981c2e37a802"
+words = "c0fdada9eb5bfa84"
+lean = "7403118c809920aa"
 
 [[review]]
 result = "conservative-law"
@@ -49,7 +53,8 @@ compared = "Condition for condition. F15 is (i), F2, F7 and F8 are (ii), F16 and
 unchecked = "The quotations from Hales and from Wen, and the computed magnitudes for curves with shelves. The Lean proofs were not read, only the statements and definitions. Lean was not run."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "b867c70003eb9f20"
+words = "4c2db9723108f077"
+lean = "5e59941ad8403494"
 
 [[review]]
 result = "constraint"
@@ -59,7 +64,8 @@ compared = "eq:held is H5, with the deviatoric stress in a fixed direction and t
 unchecked = "The constants of the multiaxial ductility factors against the cited papers. Parts (ii) to (iv) numerically below relaxation ratios of about 1e-5. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "124e669671416489"
+words = "968a4323fe93aa8d"
+lean = "f19b53906c26ea99"
 
 [[review]]
 result = "direction"
@@ -69,7 +75,8 @@ compared = "The damage rate without shelves is E4. The dwell with a primary load
 unchecked = "Equality of the damages at p = 0 beyond the tolerance of the quadrature. The form of the R5 ductility against the procedure, which was not available. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "497d2aed161de8c9"
+words = "ecbd426d50073754"
+lean = "d184ff6dc1a6e717"
 
 [[review]]
 result = "proportional"
@@ -79,7 +86,8 @@ compared = "E11 has the printed conditions one for one: constant factors, f cont
 unchecked = "The 40 of 216 cases were counted from results.json, and one of them was computed again. The Lean proof was not read, only the statement and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "85e1f4591868480a"
+words = "bab701a2aa74fa75"
+lean = "9791f29ad5369127"
 
 [[review]]
 result = "primary-hardening"
@@ -89,7 +97,8 @@ compared = "Part (i) is G11 for the rate and G11a for the damage. Part (ii) is G
 unchecked = "The computed ranges for the public law (23 of 324 cases, 0.8 % and 16 %) were read from results.json and not computed again. A primary stress of zero or less appears in my own draws and not in the test. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "2e027739541d6fa7"
+words = "3dbc1fa9b0fbc0d1"
+lean = "438ec47100696be8"
 
 [[review]]
 result = "comparison"
@@ -99,7 +108,8 @@ compared = "The statement is O2, one for one: continuity on [a, b], right deriva
 unchecked = "The book of Walter. Functions with infinitely many corners. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent, fourth reading after a repair"
 date = 2026-12-27
-seal = "344c0698cb0437bd"
+words = "2d96291f5c90d772"
+lean = "48ed3d952410e008"
 
 [[review]]
 result = "basics"
@@ -109,7 +119,8 @@ compared = "(i) is A1, (ii) is A2 and A2b, (iii) is A3, (iv) is A4 and (v) is A7
 unchecked = "The theorem of Picard and Lindelöf, and what R5 uses. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "53e82f645e17907b"
+words = "ff0942e00c7975e7"
+lean = "af3ba230c4b888b4"
 
 [[review]]
 result = "ordering"
@@ -119,7 +130,8 @@ compared = "The statement is B0, condition for condition: one E, Z_1 <= Z_2 at e
 unchecked = "The Lean proof was not read, only the statement and the definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "cd0c8d10447cc1be"
+words = "d527738046cf9b3f"
+lean = "d308ce58b05ddad4"
 
 [[review]]
 result = "follow-up"
@@ -129,7 +141,8 @@ compared = "The stress order is B1, the integrals are B2, with B3 for the creep 
 unchecked = "The two papers of Ainsworth against what the text says of them. A follow-up factor that varies continuously was not drawn, only one that varies in steps. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "7f1354fd08a1e2cc"
+words = "3fb3c682afdc31b6"
+lean = "a68e4d106e54facc"
 
 [[review]]
 result = "primary"
@@ -139,7 +152,8 @@ compared = "The range and the fall of the stress are D1, the limit is D3 with a 
 unchecked = "Equation 10 of the cited paper by Hughes. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "29c7f768458440be"
+words = "964735f9b9032bbc"
+lean = "2966dcd6634376f5"
 
 [[review]]
 result = "stress-integral"
@@ -149,7 +163,8 @@ compared = "eq:e1 is E1, with hf, hf0, hfc, hσ₀, which is now printed, and h�
 unchecked = "The equation of the cited paper. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent, second reading after a repair"
 date = 2026-12-27
-seal = "5636afd62e1e32f7"
+words = "eb3e7a1c194e313e"
+lean = "24994c4bbc81aafc"
 
 [[review]]
 result = "bounding-cycle"
@@ -159,7 +174,8 @@ compared = "The statement is E7. The three limits are hZ, hσ₀ and hT, the dam
 unchecked = "The Lean proof was not read, only the statement and definitions."
 by = "a referee agent, second reading after a repair"
 date = 2026-12-27
-seal = "ef3c1c14f22f9b02"
+words = "dc92ca0fd1e68725"
+lean = "5cf34a4875266ce1"
 
 [[review]]
 result = "hardening"
@@ -169,7 +185,8 @@ compared = "Part (i) is G1 and G2, part (ii) G4, part (iii) G6, the power laws G
 unchecked = "Laws for which only one of the two conditions on a'/a and c'/c fails. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "c93185b47f7ecf9d"
+words = "6abda7c344bbd844"
+lean = "d0a99d15f2d56a2b"
 
 [[review]]
 result = "records"
@@ -179,4 +196,5 @@ compared = "(i) is R1: its recordCurve contains n_1, m_1, B' and x only, 'positi
 unchecked = "The table of the cited paper and the equations quoted from Hales. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "7de8d7de2df1aab0"
+words = "23129f75e5b1826e"
+lean = "413ed5c3d7bc3c7d"

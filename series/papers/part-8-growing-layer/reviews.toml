@@ -9,7 +9,8 @@ compared = "The equality and '< 0' are W17, with E < E' and x not zero as printe
 unchecked = "The work in the rate form, printed below the proposition, is not in Lean. It was checked by hand from Appendix B. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "7bf796634105148b"
+words = "7eefce783d09bb87"
+lean = "0610a7a3608106f9"
 
 [[review]]
 result = "growth"
@@ -19,7 +20,8 @@ compared = "Loads that differ by k P are hx, continuous inelastic strains hc, ra
 unchecked = "A continuous body, for which the text says that the steps apply without change. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "0c0bc68e1dc35aa3"
+words = "414f6c828d3444e9"
+lean = "0666ba134bac8f3e"
 
 [[review]]
 result = "forget"
@@ -29,7 +31,8 @@ compared = "The same loads and m, any two initial states and the condition on th
 unchecked = "What is said of the finite element analyses in the author's thesis. Plastic flow was checked pair by pair and not in a solution. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "836ce0ff5a33a9a5"
+words = "010322c927773dcf"
+lean = "5af296edf04874d2"
 
 [[review]]
 result = "damage"
@@ -39,7 +42,8 @@ compared = "All printed conditions are those of W5, and of W18 without hardening
 unchecked = "A yield stress that falls below the stress in one step, which the text excludes below eq:rate. The numbers of the study. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "f70380207f6dbf5b"
+words = "0879cac7bc357b2e"
+lean = "180a9051be4fc8ea"
 
 [[review]]
 result = "displacement"
@@ -49,7 +53,8 @@ compared = "The additional load at all times with a fixed P is hrun', the same s
 unchecked = "That the two elastic displacements exist, which Lean assumes; in a finite element model they do if the trial does. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "7cf02fd1df206f64"
+words = "b823d9625a0e5f80"
+lean = "7cff4cbe348ab11b"
 
 [[review]]
 result = "locked-in"
@@ -59,7 +64,8 @@ compared = "No load, a constant m, the material of 'damage' and both energies at
 unchecked = "The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "89122619b15960a8"
+words = "116895b0bd7624f9"
+lean = "0af1987c755cdd1a"
 
 [[review]]
 result = "every-course"
@@ -69,7 +75,8 @@ compared = "Steady load and m, one band and the least ductility of all times for
 unchecked = "The factor of W_0 is not sharp in the random test, only in the case by hand. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "58e44decdcb05491"
+words = "43853375f9c736a0"
+lean = "e9f32d89f53d56c5"
 
 [[review]]
 result = "course"
@@ -79,7 +86,8 @@ compared = "A continuous stress is hc and its rate from the right hw; the same b
 unchecked = "A trial with another history of the hardening modulus, which the statement does not claim. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "5891ea2479b57e1f"
+words = "0887d3e6343cf39f"
+lean = "7927700fe341099b"
 
 [[review]]
 result = "stress"
@@ -89,7 +97,8 @@ compared = "The start at P, the law of the bulk that depends on its stress alone
 unchecked = "A rate of the layer that jumps at the stress P, which was judged by argument only. The comparison lemma that the proof cites. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "416d05cd65b2d379"
+words = "3b41b3bf33914555"
+lean = "73d7b38e495a56e7"
 
 [[review]]
 result = "lag"
@@ -99,7 +108,8 @@ compared = "The two-sided bound is W11 term for term, and the coarse one follows
 unchecked = "What is said of the finite element analyses of the tube joint in the cited thesis. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "f9cd99cc3478c7a2"
+words = "3a8e03cdf901aa3c"
+lean = "4257dfdf1d415f1c"
 
 [[review]]
 result = "usual"
@@ -109,7 +119,8 @@ compared = "The damage is W13, with a creep rate from zero to the inelastic rate
 unchecked = "Whether the simple approach of Appendix A16 of R5 is the homogeneous assessment. R5 was not available, and the newsletter that is cited does not say it. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "2439914164e4f000"
+words = "72c4a780c7d90066"
+lean = "b7950156a64a32ca"
 
 [[review]]
 result = "before"
@@ -119,7 +130,8 @@ compared = "The bounds are W15, and W25 with flow. The first modulus not above t
 unchecked = "Whether plastic flow explains the cracking of pre-carburised specimens. Flow of the bulk together with a law that changes with time is in the own search only, not in the test. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "faaa2ff2e42ee087"
+words = "8a23af2017eb0ccb"
+lean = "17c9df2e529e0469"
 
 [[review]]
 result = "inwards"
@@ -129,4 +141,5 @@ compared = "The slowest surface, the fastest core with a constant law, the monot
 unchecked = "A layer that grows inwards while its modulus increases, which the theorem does not cover. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "f1d6e206e11743b0"
+words = "15e62f3fada51ab2"
+lean = "9b2ef2ed2c76a663"

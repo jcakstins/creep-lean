@@ -9,7 +9,8 @@ compared = "No axial creep is haxial in C1, 'creeps at every radius' is hq (the 
 unchecked = "Section 4.3 of the cited book. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "b6032cc932c8de94"
+words = "d61615cbd3400b5a"
+lean = "92f9fbbc097088fd"
 
 [[review]]
 result = "surface-strain"
@@ -19,7 +20,8 @@ compared = "r u' constant is C2 with M = 0 and the first conclusion of C2a, eq:r
 unchecked = "The two cited books. Whether the strain read from cracks in bars is the ductility of a depth, which the text calls an assumption. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "4155483046971924"
+words = "1805c353d365f5b9"
+lean = "f19f668e903e4ec1"
 
 [[review]]
 result = "steady"
@@ -29,7 +31,8 @@ compared = "Stress and rate are C5a, existence is C5b, the weights and the sum a
 unchecked = "The sources named for the corresponding solutions. Strengths with infinitely many jumps. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "feffce4ba6f8a9f5"
+words = "ae7619ea6bc0651d"
+lean = "925e01bdd59960fe"
 
 [[review]]
 result = "uniform"
@@ -39,7 +42,8 @@ compared = "The two steady states h and h' in C6b are the printed 'in the steady
 unchecked = "The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "42a6039d0c0e101f"
+words = "aa754026240b35f6"
+lean = "5671d033b869e9ce"
 
 [[review]]
 result = "stress-state"
@@ -49,7 +53,8 @@ compared = "eq:state is C3, with the axial stress already the mean of the other 
 unchecked = "The forms and constants against the cited papers. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "69567d85631cb487"
+words = "c15a9bc8abe6bbd2"
+lean = "ffcd5889427c3238"
 
 [[review]]
 result = "layer-triaxiality"
@@ -59,7 +64,8 @@ compared = "'Does not decrease from r to the surface' implies the hypothesis of 
 unchecked = "The strict case closer to the surface than 1/1000 of the wall in the random test; the closed form covers it for rings. What the cited thesis found numerically. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "324d5b9d423f1800"
+words = "c5cf438bfbbd359f"
+lean = "af68904f867f27b6"
 
 [[review]]
 result = "surface-damage"
@@ -69,4 +75,5 @@ compared = "The two tubes have the same a, b, n and P in C8; their surface ducti
 unchecked = "The ductility ratio of 3.5 against the thesis, and the published depths and hardness values. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "430d2aecb7f98ccc"
+words = "f2df43abb214b2e0"
+lean = "05b03c5982f750b2"

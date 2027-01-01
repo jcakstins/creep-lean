@@ -21,9 +21,10 @@ the answer. A paper's `reviews.toml` has a `[[review]]` for every numbered resul
 - `untried`: only where no test can try the printed statement, why not;
 - `by` and `date`: who reviewed it, and when;
 - `person`: the date on which a person read the printed statement beside the Lean one, if one has;
-- `seal`: a fingerprint of all that was compared: the printed statement and proof, the Lean
-  statements, and every definition they rest on. When one of them changes, the seal no longer fits
-  and the result has to be reviewed again.
+- `words` and `lean`: the seals, a fingerprint of the printed statement and proof, and one of the
+  Lean statements with every definition they rest on. When one side changes, its seal no longer
+  fits, and the changed side is compared again with the other. The comments in Lean are in neither
+  seal: they explain the code and are no part of a result.
 
 Every result also needs a test `test_<key>` in `numerics/tests/test_statements.py`. It draws cases
 from the conditions as they are printed, no more and no fewer, and tries to break the conclusion.
@@ -56,11 +57,16 @@ from links import called, equations, tree
 from papers import REPOSITORY, Paper, papers
 
 VERDICTS = ("holds", "error", "gap", "omission", "incomplete")
-NEEDED = ("result", "verdict", "tried", "compared", "by", "date", "seal")
+NEEDED = ("result", "verdict", "tried", "compared", "by", "date", "words", "lean")
+SEALED = {
+    "words": "the printed words have changed since the review",
+    "lean": "the Lean statement or a definition has changed since the review",
+}
 OPTIONAL = ("unchecked", "untried", "person")
 PRINTED = ("statement", "line", "brief")
 EQUATION = re.compile(r"@(eq:[\w-]+)")
 RESTS_ON = re.compile(r"^Rests on: (.*)\.$", re.M)
+CODE = re.compile(r"^```lean\n(.*?)^```$", re.M | re.S)
 LEAD = re.compile(r"(\*+)(.+?)\1")
 # The notice of the kits up to v2 says it as well. JOINT is between two strings of one sentence.
 READ_BY_AUTHOR = re.compile(r"\bauthor\b[^.]*\bhas\s+reviewed\b|\bopening\.notice\(")
@@ -251,15 +257,20 @@ class Reviews(ABC):
 
     @abstractmethod
     def compared(self, key: str) -> str:
-        """The Lean statements of a result, and every definition that they rest on."""
+        """The Lean statements of a result, and every definition that they rest on, as `CODE`, each
+        with its comment."""
 
     def untested(self, key: str) -> Iterator[str]:
         """What is wrong with the random test of a result."""
         return iter(())
 
-    def seal(self, key: str) -> str:
-        everything = "\n".join([*self.printed[key].texts, self.compared(key)])
-        return hashlib.sha256(everything.encode()).hexdigest()[:16]
+    def seals(self, key: str) -> dict[str, str]:
+        """The fingerprints of the two sides of a comparison, by the keys of `SEALED`."""
+        sides = {"words": self.printed[key].texts, "lean": CODE.findall(self.compared(key))}
+        return {
+            name: hashlib.sha256("\n".join(side).encode()).hexdigest()[:16]
+            for name, side in sides.items()
+        }
 
     def problems(self) -> Iterator[str]:
         reviewed = [entry.get("result") for entry in self.entries]
@@ -282,22 +293,23 @@ class Reviews(ABC):
             yield f"the verdict is one of {', '.join(VERDICTS)}"
         elif entry["verdict"] != "holds":
             yield f"the referee's verdict is {entry['verdict']!r}: {entry.get('compared')}"
-        if entry.get("seal") != self.seal(key):
-            yield "the text, the Lean statement or a definition has changed since the review"
+        yield from (SEALED[name] for name, s in self.seals(key).items() if entry.get(name) != s)
         if not entry.get("untried"):
             yield from self.untested(key)
 
-    def write_seal(self, key: str) -> None:
-        """Put the seal into the review of one result."""
+    def write_seals(self, key: str) -> None:
+        """Put the seals into the review of one result."""
         if not self.printed[key].stated:
             sys.exit(f"the statement of {key!r} is not in the paper, so there is nothing to seal")
         text = self.path.read_text(encoding="utf-8")
         blocks = re.split(r"^(?=\[\[review\]\])", text, flags=re.M)
         for index, block in enumerate(blocks):
             if re.search(rf"^result = [\"']{re.escape(key)}[\"']$", block, re.M):
-                block = re.sub(r"^seal = .*\n", "", block, flags=re.M).rstrip("\n")
-                last = "\n" if index == len(blocks) - 1 else "\n\n"
-                blocks[index] = f'{block}\nseal = "{self.seal(key)}"{last}'
+                block = re.sub(rf"^(?:{'|'.join(SEALED)}) = .*\n", "", block, flags=re.M)
+                seals = [f'{name} = "{seal}"' for name, seal in self.seals(key).items()]
+                blocks[index] = "\n".join([block.rstrip("\n"), *seals, ""])
+                if index < len(blocks) - 1:
+                    blocks[index] += "\n"
                 self.path.write_text("".join(blocks), encoding="utf-8")
                 return
         sys.exit(f"write a [[review]] with result = {key!r} in {self.path} first")
@@ -387,7 +399,7 @@ class BookReviews(Reviews):
         theorems = [self.lean[name] for name in self.printed[key].lean]
         below = sorted({name for theorem in theorems for name in theorem["rests"]})
         return "\n\n".join(
-            f"{said['doc']}\n{said['statement']}"
+            f"{said['doc']}\n\n```lean\n{said['statement']}\n```"
             for said in (*theorems, *(self.lean[name] for name in below))
         )
 
@@ -418,7 +430,7 @@ def main() -> None:
             print(reviews.blind(options.blind))
         else:
             for key in options.seal:
-                reviews.write_seal(key)
+                reviews.write_seals(key)
         return
     failed = False
     for work in chosen:

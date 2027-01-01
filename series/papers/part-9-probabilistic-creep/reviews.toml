@@ -9,7 +9,8 @@ compared = "Steady loads and thermal strains are the constant Q and m of IsRun, 
 unchecked = "Full stress tensors and continuous bodies: the tests of this review used bars only. Whether the solution is unique for a given creep law. The cited use of the scaling for a dwell. The Lean proof was read only in outline."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "c24d6e0ecbd34ace"
+words = "d717ad89495c51b3"
+lean = "c55f11afd5b5bb72"
 
 [[review]]
 result = "slowing"
@@ -19,7 +20,8 @@ compared = "Not negative is h0, not increasing is AntitoneOn for t > 0, integrab
 unchecked = "That the damage rate rises away from the bore of a thick tube, which the text gives as an example. The Lean proof was not read line by line."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "bb32243cd6fc94db"
+words = "a914481b25d2fd7a"
+lean = "bbe5b16aac8cb7b3"
 
 [[review]]
 result = "between"
@@ -29,7 +31,8 @@ compared = "The two conditions on D are the fields of Slowing, and T, k, y, k', 
 unchecked = "The measured damage of the holds in T5; only the arithmetic with the stored results was repeated. The Lean proof was read only in outline."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "193dcedd33a327ed"
+words = "3bc13d18ae79497f"
+lean = "3e1a5cce3a817d67"
 
 [[review]]
 result = "weights"
@@ -39,7 +42,8 @@ compared = "T, k, y > 0, differentiable at yT/k and D(yT/k) > 0 are the five hyp
 unchecked = "The agreement with the published assessment of a tubeplate. The Lean proof was read only in part."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "fbe9ddbba34a0801"
+words = "3fda2c43151adf60"
+lean = "410ed9d9c4a93b38"
 
 [[review]]
 result = "variance"
@@ -49,7 +53,8 @@ compared = "The two monotony conditions are Slowing, and D > 0, k, y > 0, T > 0 
 unchecked = "Continuous distributions were drawn only as finite ones. Of the Lean proofs only the lemma on pairs was read."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "6b426a2e6a2ebc43"
+words = "c901779934cb8293"
+lean = "99c74d117702f760"
 
 [[review]]
 result = "power"
@@ -59,7 +64,8 @@ compared = "c, T, k, y > 0 and the finite variances are hc, hT, hk, hy, hk2 and 
 unchecked = "The deviation of 0.69 to 14 % from the scatter of the 18 casts was recomputed only from the rounded values in the table. The Lean proof was seen but not followed line by line."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "1a7481684a70bbfd"
+words = "581d5920d8f25fb8"
+lean = "fcf50c9ffd3edf52"
 
 [[review]]
 result = "strength"
@@ -69,7 +75,8 @@ compared = "The conditions on a, b, n and m and the order of the quantifiers are
 unchecked = "Sets whose products differ by less than 1 % but not by rounding were left out. The cited sources were not read. The Lean proof was seen but not followed line by line."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "c2be06894a415a5d"
+words = "866a7028c353dc43"
+lean = "8e76626d01d6af66"
 
 [[review]]
 result = "testscatter"
@@ -79,7 +86,8 @@ compared = "S > 0 and the free exponents are as in H2, whose four parts are the 
 unchecked = "The exponents of the mean laws were not compared with the cited report. The Lean proof was not read, only the statement and the definitions."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-seal = "08d2b9c42ccc47f8"
+words = "506b6a1dffdfcc1a"
+lean = "60f1a0aa3b32de46"
 
 [[review]]
 result = "worst"
@@ -89,7 +97,8 @@ compared = "n > 0, S > 0, T > 0, D differentiable and positive at the time S^(-n
 unchecked = "The Lean proof was not read, only the statement and the definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "2d003a5a75f0bdc0"
+words = "cfb5a64f725d331c"
+lean = "f3a63a10c0e969cc"
 
 [[review]]
 result = "scatter"
@@ -99,7 +108,8 @@ compared = "(i) is H3. Lean also asks for a measurable D, which follows from the
 unchecked = "Continuous laws of ln S were not drawn. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "1209a305c57d3ed1"
+words = "582207bdcf781507"
+lean = "a700405cd00d1d38"
 
 [[review]]
 result = "heldbar"
@@ -109,7 +119,8 @@ compared = "E A is one constant in Lean: harmless. 0 < m < n - 1 and the positiv
 unchecked = "A loading that takes time. The Lean proof was not read, only the statement and the definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "8d5cc962120b7f79"
+words = "113ca58a8b7e33c3"
+lean = "bb2e4fe00532a5d2"
 
 [[review]]
 result = "failure"
@@ -119,7 +130,8 @@ compared = "The conditions are those of H5, which does not need d < 1 nor a meas
 unchecked = "The damage curves of the tube and the plate behind the calculated failures. The Lean proof was not read, only the statement and the definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "d56fbe7e5690b50e"
+words = "a165bb22820ca475"
+lean = "a7e746984aa62849"
 
 [[review]]
 result = "next"
@@ -129,7 +141,8 @@ compared = "The first sentence is A1, p = 1 is A2 with the place counted from ze
 unchecked = "Whether the scores of real casts, or of bars and tubes, are exchangeable. The Lean proofs were not reviewed, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "88281c9e8150740c"
+words = "2bf34976f203ff7f"
+lean = "466b97160dec308e"
 
 [[review]]
 result = "confidence"
@@ -139,7 +152,8 @@ compared = "m >= 1 is NeZero m, the independent draws are the product measure, a
 unchecked = "Draws without replacement from a small set of casts, which 'independently' excludes. Whether another method needs fewer than 59 casts, which the text does not claim. The Lean proof was not reviewed, only the statement and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "e6a69e3891d4883d"
+words = "e0355cd9eebb3350"
+lean = "84c6d768cc4855fa"
 
 [[review]]
 result = "norule"
@@ -149,7 +163,8 @@ compared = "For every rule and every eta there is a population, in this order in
 unchecked = "Rules that use more than the scores of the casts, which the text no longer claims. Whether the result is known in the literature. The Lean proof was read only as far as the population that it builds from the rule."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "3f42d9e7cab5bc06"
+words = "fa356d201b8974e6"
+lean = "649211a4a4fd31ae"
 
 [[review]]
 result = "untested"
@@ -159,7 +174,8 @@ compared = "k, y > 0 are hk and hy, the exchangeable factors are h, the two cond
 unchecked = "Whether the ratios measured on one specimen are those of the cast in a component, which the limitations discuss. The study with 20 000 groups was not run again. The test test_steel.py: test_drawn_casts_have_the_asked_deviations_and_the_allowed_share was not examined. The Lean proof was not reviewed, only the statement and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "fcff8040981d329e"
+words = "b802c3c8ac2859f2"
+lean = "766f44a083a55753"
 
 [[review]]
 result = "component"
@@ -169,7 +185,8 @@ compared = "The volumes and the symmetric, positive definite elastic constants t
 unchecked = "A continuous body, and the numerical error of a trial solution. Whether casts stay in the band of their score in a component, which the text assumes. The Lean proofs were not reviewed, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "cccb87e9d7b24f6c"
+words = "c0d985d85fc20742"
+lean = "2b3616b3dfe66c94"
 
 [[review]]
 result = "unpaired"
@@ -179,7 +196,8 @@ compared = "The two groups that share the untested cast are h and h' of C4, its 
 unchecked = "Whether the sum is attained in a component with a physical creep law, which the text does not claim. Whether scores from creep tests describe the cast in the component, which the text assumes. The Lean proofs were not reviewed, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "3c43ef7dc3ceaceb"
+words = "d1cb56413fd9cfbf"
+lean = "22b87590dcbd5267"
 
 [[review]]
 result = "anylink"
@@ -189,7 +207,8 @@ compared = "Steady loads and thermal strains are the constant Q and m of E1. The
 unchecked = "That the history of a cast is the only solution: Lean shows that the scaled history is one, and the paper assumes uniqueness. The Lean proofs were not read, only the statements and definitions. The older literature on the bound was not consulted."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "47b969cff34a08a3"
+words = "1c720518434cc45a"
+lean = "896abb0be9840e8f"
 
 [[review]]
 result = "correlation"
@@ -199,7 +218,8 @@ compared = "No single value with a positive probability is NullSingletonClass fo
 unchecked = "Which correlations outside the interval are possible in general: only examples were computed. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "6f1753198bf391c6"
+words = "1e0fdc1bcde2e6e9"
+lean = "fa80412a0133e9f9"
 
 [[review]]
 result = "normal"
@@ -209,7 +229,8 @@ compared = "The signs of x_0, y_0, alpha and beta are hx, hy, hα and hβ, and t
 unchecked = "Whether creep strain and ductility of real casts, or those in the example of Zentuti et al., are jointly lognormal. The values and the unchanged median damage quoted from that example, whose source is not in the repository. The Lean proofs were not read line by line, only the statements, the definitions and the axioms."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-seal = "42ff9a224e3db98b"
+words = "08fb243e4bc6c577"
+lean = "5997206f1162f1fc"
 
 [[review]]
 result = "level"
@@ -219,4 +240,5 @@ compared = "The four factors are l, eta, a, b > 0, the two powers hf and hw, equ
 unchecked = "Whether the stress on the net section is the exact limit load of the plate; the proposition allows any stress proportional to the load. The cited definitions of the reference stress and the redistribution time, whose source was not available. Exponents below 1 after a layer has lost its stress. Prescribed strains were drawn in three walls only. The study at the other loads was read from its results and not repeated. The Lean proof was read, but not built by the referee."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "3e00a4d989a4df44"
+words = "4a611a9e94373e33"
+lean = "7f4c9c22fd9794bf"

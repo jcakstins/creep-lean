@@ -9,7 +9,8 @@ compared = "The conditions on E and nu are hE, hν and hd of K1. Full restraint 
 unchecked = "Elastic laws other than Hooke's. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "f2f0e89cde992822"
+words = "d33508a6706f284d"
+lean = "e7931798f9452242"
 
 [[review]]
 result = "history"
@@ -19,7 +20,8 @@ compared = "Continuous load and prescribed strains are hQ and hm of R1, the cont
 unchecked = "Whether a history exists for steps of load or temperature, which the text says is assumed. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "9b31844487f6c5fb"
+words = "1e88509df642c207"
+lean = "d6ec13a91927f150"
 
 [[review]]
 result = "two-runs"
@@ -29,7 +31,8 @@ compared = "R_ij >= 0 is hG of A1 and A2, whose numbers v_i the printed proof gi
 unchecked = "A true continuous body: only cells were computed. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "c487629137fd066b"
+words = "4e290cc5fd01b41d"
+lean = "96c2dd2960a7d772"
 
 [[review]]
 result = "two-runs-damage"
@@ -39,7 +42,8 @@ compared = "Steady load and prescribed strains, curves that are zero at zero str
 unchecked = "A tube that is not incompressible. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "29fc0c5af09df842"
+words = "4396efa312169433"
+lean = "47392a5e3f4ac4fa"
 
 [[review]]
 result = "exactly"
@@ -49,7 +53,8 @@ compared = "The first sentence is D3, and I2 for a finite element model. The sec
 unchecked = "Solids with several stresses at a point, for which the text says that no such condition is available. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "d914fbedc8d2fd94"
+words = "a0469d0d27ce5c90"
+lean = "98012cfd0d24e975"
 
 [[review]]
 result = "slower"
@@ -59,7 +64,8 @@ compared = "The law is hf, hf1 and hf0 of D2, the factor is rho > 1, and the con
 unchecked = "How long 'some time after loading' is. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "d4adcfef482ee895"
+words = "a99364d202c8c6f5"
+lean = "00f45abb3e755c8a"
 
 [[review]]
 result = "fibres"
@@ -69,7 +75,8 @@ compared = "Linear creep with its transient is E2 and the steady state of any po
 unchecked = "That the stresses tend to the steady state for n other than 1 was computed and is not proved; the statement does not claim it. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "a174895a6ac57511"
+words = "14f0f15b3e24b6e8"
+lean = "0a81fd0a6975c9f7"
 
 [[review]]
 result = "one-run"
@@ -79,7 +86,8 @@ compared = "The loads Q + k P and Q, k > 0, the elastic solution for P, the resi
 unchecked = "Bands that are not around a linear law, whose gap is another result. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "3f629507052e8614"
+words = "c0d439dd07579506"
+lean = "a1062cf8c9547c2f"
 
 [[review]]
 result = "any-element"
@@ -89,7 +97,8 @@ compared = "Positive weights are hφ, Hooke's law with the range of Poisson's ra
 unchecked = "Elements with a negative integration weight, which are excluded. The bounds of the section, the plate and the pipe were compared with the stored results and not computed again. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "72a95c955556a2da"
+words = "248c2d7d1042ce40"
+lean = "a88be9e97170862d"
 
 [[review]]
 result = "damage"
@@ -99,7 +108,8 @@ compared = "The bound is J4 and the displacement as a measure is J8. In Lean the
 unchecked = "Whether the largest value in the gap is finite; if it is not, the bound says nothing. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "1691c03295db4286"
+words = "1dd31d4c27a4d196"
+lean = "d8977afa7dbe1eea"
 
 [[review]]
 result = "exhaustion"
@@ -109,7 +119,8 @@ compared = "The damage term is that of M1 with its free factor, the root of 2/3 
 unchecked = "The analyses of the wall and the tube were not repeated. A shaft and a tube with one scaled stress were not drawn. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "12871c29f2ce26ec"
+words = "5986ee2a1684c095"
+lean = "c06039c6997d6ac1"
 
 [[review]]
 result = "gap"
@@ -119,7 +130,8 @@ compared = "(a) is K3, K6 and K7, with a trial solution that creeps without a ch
 unchecked = "The grid search in the code of the study and the rounding of its result. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "57e536baf937690f"
+words = "d9d5769996f6fead"
+lean = "ed7d351ddd59a81a"
 
 [[review]]
 result = "weak-form"
@@ -129,7 +141,8 @@ compared = "One block is N1 and two blocks are N5. The same traction for one nor
 unchecked = "Bodies of another shape, for which the text cites the divergence theorem and Lean has no statement. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "8321d6a491793e9f"
+words = "b5ee7f99b6ea7af0"
+lean = "ebc10fdb88ef24c8"
 
 [[review]]
 result = "body"
@@ -139,7 +152,8 @@ compared = "Finite energy is the space L2 of N2 and N3, the creep rate in the me
 unchecked = "Bodies of other shapes by numbers. That a load spread over a small region has a stress of finite energy is known elasticity and is not in Lean. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "b64454bd33bbacae"
+words = "7090bf725d9133ee"
+lean = "e64bfcbba4ca9c79"
 
 [[review]]
 result = "weak-damage"
@@ -149,7 +163,8 @@ compared = "The bound is N4 and the last sentence is N6. The load of the trial s
 unchecked = "The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "73b41f092da16724"
+words = "27f829c8f4844552"
+lean = "1653f416808b6757"
 
 [[review]]
 result = "yield"
@@ -159,7 +174,8 @@ compared = "The bounds are P4 and P6 to P9: a known, bounded and steady H, R bet
 unchecked = "Plane stress and shells that yield, which the limitations exclude. A yield value that decreases at once, which is excluded because the plastic strain would jump. The heated wall was not computed again. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "2329ea694e3e9f58"
+words = "42b1bd3e56d03f2d"
+lean = "2cb5c17ce27e518a"
 
 [[review]]
 result = "steady"
@@ -169,7 +185,8 @@ compared = "Q5 for the model with any harm and Q6 for the body with damage. A st
 unchecked = "A continuous body was not computed. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "d67c132d0d395471"
+words = "037c813f9ac0c357"
+lean = "c7c071ce3b3e4d80"
 
 [[review]]
 result = "locked-in"
@@ -179,7 +196,8 @@ compared = "(a) is Q2 and Q7, for any creep strain. (b) is Q3 and Q8, with creep
 unchecked = "The bound of (b) is far from reached in every case tried, so a smaller one may exist. A continuous body was not computed. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "9d9f5be1822a61c3"
+words = "0529f4055f68bf40"
+lean = "bd7d494d94396129"
 
 [[review]]
 result = "faster"
@@ -189,7 +207,8 @@ compared = "Q4 and Q9 for the history read at lambda t, R4 for its uniqueness, w
 unchecked = "No search with a program of my own for this one, only the derivation and the tests. That a history exists for a material that yields is an assumption of the paper. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "c798058a90f488fb"
+words = "1f3977fd1ef501b4"
+lean = "43cac32aa20c6dbb"
 
 [[review]]
 result = "tube"
@@ -199,7 +218,8 @@ compared = "H1 to H7: no change of volume, one modulus, no axial and no thermal 
 unchecked = "The tables of the NASA reports were not compared with their scans. The assumption that the elastic strain keeps the volume was not tried for a real tube beyond what the paper computes. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "167eaea236629b9d"
+words = "63cc5657856634dd"
+lean = "8b3b26b2f0458b2b"
 
 [[review]]
 result = "life"
@@ -209,7 +229,8 @@ compared = "(a) is F1, (b) F2, (c) F3. F3 excludes only materials inside the ban
 unchecked = "The list of assumptions in (c) is text and not Lean. The error of the published strains is not known. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "0843768dbd7d1fd0"
+words = "43227e79d2f5960d"
+lean = "e53dae144277b6f2"
 
 [[review]]
 result = "layer"
@@ -219,7 +240,8 @@ compared = "O1 to O4: tension in both for (a), the layer not in compression for 
 unchecked = "Walls that bend with 25 % and 40 % of layer did not converge in my program; the numbers of the study were used there. The solutions of the boiler tube were not repeated. The published tests of bars were not compared with their source. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "79fb0c8a399dd32e"
+words = "885650144edfbcfa"
+lean = "1188d81e31555dd6"
 
 [[review]]
 result = "held"
@@ -229,4 +251,5 @@ compared = "L1 with both conditions on the delayed strain and its rate, L2 with 
 unchecked = "That the delayed strain of this steel is a sum of parts in proportion to the stress is an assumption on the material. The published tables were not compared with their source. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "e76e9fd0687196b6"
+words = "4cec5cb8faf80baf"
+lean = "9f3f27e39cc4435b"

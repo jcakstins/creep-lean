@@ -129,7 +129,7 @@ class PaperCase(unittest.TestCase):
         self.write("numerics/tests/test_statements.py", TEST)
         self.write("links.toml", LINKS)
         self.write("reviews.toml", REVIEW)
-        reviews.PaperReviews(self.paper).write_seal("rate")
+        reviews.PaperReviews(self.paper).write_seals("rate")
 
     def write(self, name: str, text: str) -> None:
         path = self.paper.folder / name
@@ -163,7 +163,8 @@ class Reviews(PaperCase):
             with self.subTest(change=f"{old} to {new} in {name}"):
                 self.setUp()
                 self.replace(name, old, new)
-                self.assertRegex(" ".join(self.problems()), "has changed since the review")
+                side = "lean" if name == "statements.md" else "words"
+                self.assertEqual(self.problems(), [f"'rate': {reviews.SEALED[side]}"])
 
     def test_a_statement_whose_text_stands_elsewhere(self):
         for text in (
@@ -178,6 +179,7 @@ class Reviews(PaperCase):
 
     def test_what_leaves_a_review_valid(self):
         self.replace("statements.md", "Example.one", "Example.two")
+        self.replace("statements.md", "**A1.** The rate.", "**The rate.**")
         self.replace("paper/section.py", "A remark", "Another remark")
         self.assertEqual(self.problems(), [])
 
@@ -214,10 +216,10 @@ class Reviews(PaperCase):
                 self.write("paper/front.py", said)
                 self.assertRegex(" ".join(self.problems()), "says that the author has reviewed it")
         self.write("reviews.toml", REVIEW + "person = 2026-12-27\n")
-        reviews.PaperReviews(self.paper).write_seal("rate")
+        reviews.PaperReviews(self.paper).write_seals("rate")
         self.assertEqual(self.problems(), [])
         self.write("reviews.toml", REVIEW)
-        reviews.PaperReviews(self.paper).write_seal("rate")
+        reviews.PaperReviews(self.paper).write_seals("rate")
         self.write("paper/front.py", 'tb.note("The author has not yet reviewed this draft.")')
         self.assertEqual(self.problems(), [])
 
@@ -285,7 +287,7 @@ def appendix(paper):
         sheet = reviews.PaperReviews(self.paper)
         self.assertIn("is stated 0 times", " ".join(sheet.problems()))
         with self.assertRaisesRegex(SystemExit, "nothing to seal"):
-            sheet.write_seal("rate")
+            sheet.write_seals("rate")
 
 
 class TextbookLabels(unittest.TestCase):
@@ -340,11 +342,13 @@ class TextbookLabels(unittest.TestCase):
                 ):
                     return reviews.BookReviews()
 
-            read().write_seal("page: Theorem 1")
+            read().write_seals("page: Theorem 1")
             self.assertEqual(list(read().problems()), [])
             weaker = book.Label(self.LABEL.key, "Then $y = 1/x$.", self.LABEL.theorems)
-            for changed in (read(weaker), read(rests="2 / x")):
-                self.assertIn("has changed since the review", " ".join(changed.problems()))
+            for side, changed in (("words", read(weaker)), ("lean", read(rests="2 / x"))):
+                self.assertEqual(
+                    list(changed.problems()), [f"'page: Theorem 1': {reviews.SEALED[side]}"]
+                )
 
     @staticmethod
     def entry(record: statements.Record, declaration: statements.Declaration) -> dict:

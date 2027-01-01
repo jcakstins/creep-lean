@@ -9,7 +9,8 @@ compared = "Continuity on [a, b], right derivatives on [a, b), the start and the
 unchecked = "Functions with infinitely many pieces. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-seal = "e066a4a7fb8647b4"
+words = "c2c5b8e1df2ca9a2"
+lean = "f020196e2cfadba3"
 
 [[review]]
 result = "reduction"
@@ -19,7 +20,8 @@ compared = "The first relation is R1 and the second is R2: a dwell with the modu
 unchecked = "What the cited sources say about the reduction and the follow-up factor. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "d0921797f173a094"
+words = "3e1b2e786e06560f"
+lean = "681d9f86bf786834"
 
 [[review]]
 result = "one-way"
@@ -29,7 +31,8 @@ compared = "The range and the direction of both stresses are S1, the limit is S6
 unchecked = "Result 1 of Boyle and Spence in their book. A limit closer than 2 % of the start. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "17f978baec52b1d4"
+words = "59a07aa64305df7f"
+lean = "71af867306241d58"
 
 [[review]]
 result = "strain-bound"
@@ -39,7 +42,8 @@ compared = "eq:bound is S2, the allowance S2a, the time of the bar that sheds st
 unchecked = "Equation (10) of the cited paper. The stored numbers were read and not computed again. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "7c3850db68fc0c45"
+words = "1e2dd9bab2c9a894"
+lean = "8e3f01bb5d1589eb"
 
 [[review]]
 result = "many-bars"
@@ -49,7 +53,8 @@ compared = "eq:many is M1 and eq:many-total is M2 and M3, with any lo and hi aro
 unchecked = "The example with 12 rings and a core was read in the code of the study and not solved again. The energy theorems in the cited book. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "c115716e589043c8"
+words = "e367f310317f4124"
+lean = "d80f7d368b4cf346"
 
 [[review]]
 result = "upper-bound"
@@ -59,7 +64,8 @@ compared = "The stress is S3 and S8, the integrals are S4 and S9, the creep stra
 unchecked = "What the cited paper says of its equation (8). That a solution of the single-point equation exists. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "363202ebe2b5dcfa"
+words = "d1be0adaca3c8c40"
+lean = "90c1350a86c1738e"
 
 [[review]]
 result = "partner"
@@ -69,7 +75,8 @@ compared = "The two inequalities are hle in S5 and S5b, for s >= 0 and s <= 0 wi
 unchecked = "Second laws with jumps. That a solution exists, which the paper assumes. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "79654cec0b03a0a6"
+words = "2f6c41dc04d75283"
+lean = "74f974075c18305e"
 
 [[review]]
 result = "norton"
@@ -79,7 +86,8 @@ compared = "The steady state is N1, N2, N6 and M4, 'the only one' is M4a, the bo
 unchecked = "The equations cited from Hyde 1996 and from Boyle and Spence, and 'not found in the sources consulted'. Exponents below 0.3 or above 15 in (iii). The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "90098e98e480085f"
+words = "6d95f77237788392"
+lean = "9a232b23428cfebd"
 
 [[review]]
 result = "displacement"
@@ -89,7 +97,8 @@ compared = "The closed form is Part1.nortonRelax in N4, with the exponent 1/(1 -
 unchecked = "Exponents outside 1.02 to 15. The stored numbers of Appendix C were read and not computed again. The closed form in the cited paper. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "c7e653a07bc1bc3f"
+words = "9b66b43c78ed0593"
+lean = "ebe27124f29115b9"
 
 [[review]]
 result = "uniform-equivalent"
@@ -99,7 +108,8 @@ compared = "The unchanged rate, stresses and load are G5 with G1, the slice stre
 unchecked = "The substitution that the text ascribes to the thesis, to Boyle and Spence and to Hyde 1996. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "d8a848203f9a81f0"
+words = "2426c3f4f603b8dd"
+lean = "178682c36c60908d"
 
 [[review]]
 result = "layer"
@@ -109,7 +119,8 @@ compared = "(i) is L1, L1a and L1b with area fractions that add up to 1, as prin
 unchecked = "The published stresses, creep rates and moduli from which tau, rho and the range are computed. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "1c74e64e612150e7"
+words = "87fa06efdad125ff"
+lean = "ab413ea90abfdfc3"
 
 [[review]]
 result = "energy"
@@ -119,4 +130,5 @@ compared = "(i) is U1, (ii) is U2, U2a and U2b, (iii) is U3 with S written out, 
 unchecked = "That (i) is Result 1 of the cited book, and the account of Results 1 and 2 in the text and the table, beyond the 150 sections. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "35b06c323fde6f72"
+words = "2803afb46d5bc5cd"
+lean = "cbb0b66d849ee969"
