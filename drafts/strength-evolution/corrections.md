@@ -11,7 +11,7 @@ The table numbers are those of the present [README.md](README.md). The page `the
 5. the exclusion of one state variable from nearly equal rates at 72 MPa. Theorem 9 needs equal rates. For unequal rates the exponent at constant strength must not decrease with the stress. The evaluation now determines the common point. The conditions of equal material functions, temperature and stiffness and of a recorded stress without drift are stated with the result;
 6. the statement that the microstructure needs at least two variables, without these conditions;
 7. the condition of one variable for P92, which is not verified;
-8. missing conditions: constant temperature, an increase of the stress and no other state quantity in Theorem 5; the Lipschitz condition and the common path of stress against creep strain in Theorem 10; the mean value over 1/T, which was not proved. It is proved as `meanEnergy` in `StrengthNotes.lean`;
+8. missing conditions: constant temperature, an increase of the stress and no other state quantity in Theorem 5; the Lipschitz condition and the common path of stress against creep strain in Theorem 10; the mean value over 1/T, which was not proved. It is proved as `meanEnergy` in `StrengthNotes/Relaxation.lean`;
 9. the missing references for the principle of Theorems 8 and 9 (Hart, Alden, Rohde and Swearengen) and for the correction for work hardening (White and Smith).
 
 **Second review** (one further reviewer, evaluation of the data). The readings and calculations were reproduced. Corrected were:
@@ -20,7 +20,7 @@ The table numbers are those of the present [README.md](README.md). The page `the
 11. the order of evaluation and data. Theorem 9, the widths of the fits and the first times were chosen after the data had been seen;
 12. the outcome of P12a and P12b, which are not satisfied. The exponent n_r is below 10 at three of eleven points, and decreases with the stress;
 13. the published exponents of P92. All five sources are given with their standard errors, two of them with values that are not determined well enough for a comparison;
-14. the missing condition of Theorem 3, that ln σ has a derivative with respect to time. Without it the relation can fail. The counterexample is proved as `slopeNeeded` in `StrengthNotes.lean`;
+14. the missing condition of Theorem 3, that ln σ has a derivative with respect to time. Without it the relation can fail. The counterexample is proved as `slopeNeeded` in `StrengthNotes/Relaxation.lean`;
 15. the statement that the relaxation tests EFU-1 at 60 MPa and EFU-2 at 40 MPa creep more slowly than at the minimum creep rate. The creep tests at these stresses were interrupted, and their minimum creep rate is not known.
 
 **Verification of the second review** (the same reviewer). Corrected were:
