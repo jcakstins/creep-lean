@@ -37,7 +37,7 @@ test("error of the steps: between 0 and the limit, and the integral in closed fo
 });
 
 test("three bars: least creep powers, and the lines of equal creep power", () => {
-  for (const { n } of figure("three-bars")) {
+  for (const { n } of figure("cut-bars")) {
     life.STATES.forEach(({ best, cut }, i) => {
       const least = life.threeBars(best, n), free = [0, 1, 2].filter((k) => !cut.includes(k));
       near(least, (3 / (3 - i)) ** n, 1e-12, `state ${i}`);
