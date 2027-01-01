@@ -3586,6 +3586,110 @@ words = "b018499583f8fa1a"
 lean = "4c8cfd6bca0092cb"
 
 [[review]]
+result = "unknown-dependence: Theorem 1. Probability of failure for an unknown dependence"
+verdict = "holds"
+tried = "Compared the bound with a linear programme over all dependences for 150 pairs of discrete distributions with ties: equal to 3e-16, so it is the highest probability and is attained. The practical form with two characteristic values held in all of them. Then varied what the text does not fix: a held bar with a modulus of 120 in place of 150 GPa and the creep factor 1 has 1.23 times the creep strain x(T) after 1000 h."
+compared = "The formula, the strict and the weak inequality and the limit 1 are riskLimit, failure_le and exists_worst_link. Steady loads, T >= 0 and a > 0 are in one_analysis. There all casts have one structure, that is the same elastic constants, the same creep strain at the start and no plastic strain, and the history is taken as the one of the cast. Second reading: the statement now prints steady prescribed displacements, equal elastic constants, equal creep strain at the start, no yielding and a unique history, and the model names the same assumptions. That the reference material has the elastic constants of the casts is not said, harmless."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "9e0f830f7211c582"
+lean = "896abb0be9840e8f"
+
+[[review]]
+result = "unknown-dependence: Proposition 1. Rank correlations that do not exclude the bound"
+verdict = "holds"
+tried = "Repeated the integrals of the proof by hand. Built the dependence for p* = 0.01, 0.08, 0.3 and 0.7 with three lengths of the reversed part each: uniform margins, failure share p*, and rank correlation 1 - 6p*(1-p*) - 2c^3 to four digits. The ends of the interval are reached. Figures recalculated for three settings."
+compared = "The statement agrees with worst_link_with_correlation: continuous distributions are NullSingletonClass, the interval and the rank correlation are the same, and the creep strain that does not decrease with the factor is Monotone. Second reading: the paragraph before the statement now describes the dependence of the proof, and its rank correlation is positive up to p* = 0.21 for continuous distributions, as calculated. Minor: this paragraph (N1) and the first sentence of the next section (N2) do not say that the distributions are continuous. The statement does."
+unchecked = "the cited sources"
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "ac3b147404cacb1d"
+lean = "fa80412a0133e9f9"
+
+[[review]]
+result = "unknown-dependence: Proposition 2. Lognormal creep strain and ductility"
+verdict = "holds"
+tried = "200 random cases with correlations from -0.999 to 0.999, medians on both sides of 1 and 400,000 casts each: the largest difference from the formula is 0.002. The direction with the correlation was right in all of them. Median damage 1 gives one half."
+compared = "Positive medians and standard deviations and a correlation strictly between -1 and 1 are the conditions of normal_link, which builds the pair from two independent standard normal variables. The three cases of the direction are correlation_helps_iff. Failure includes equality on both sides. Second reading: the added reference to the table of the last example is correct. In three of its rows, with least favourable shares of 6.0, 11 and 19 %, the dependence of the proof also has a positive rank correlation and independence gives less."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "e85987bf57351563"
+lean = "5997206f1162f1fc"
+
+[[review]]
+result = "unknown-dependence: Theorem 2. Creep rate and ductility from two groups of casts"
+verdict = "holds"
+tried = "200,000 groups with (1,1), (3,2), (19,19) and (9,14) tested casts, two ranks, and scores of the new cast in equal order, in opposite order and independent: never above the sum. For two groups of 19 casts and opposite order the probability is 0.1002 against 0.1 (standard error 0.0007), so the sum is nearly reached."
+compared = "The two exchangeable groups, each with the untested cast, and the condition on all bands at least as wide as the two scores are the hypotheses of unpaired_tests. Ranks are counted from 0 in Lean. No condition on the dependence on either side. The conditions on the component are those of the theorem on bands, which the text names. Second reading: the table row of the chapter page now has the exchangeability with both groups."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "800a432cb6e2c47f"
+lean = "22b87590dcbd5267"
+
+[[review]]
+result = "untested-casts: Independent casts"
+verdict = "holds"
+tried = "Looked for a dependent or unequally distributed sample that the words admit: both words, independent and one common distribution, are printed. By hand: the joint distribution is then a product of equal factors, which a permutation does not change, also for equal scores and discrete populations. With unequal distributions (tested factor 1, new factor 2) the scores are not exchangeable."
+compared = "Finitely many casts, each score with the one distribution P, and independence are Finite, the equal maps and iIndepFun of exchangeable_of_independent. Lean also asks for measurable scores and a probability measure, which is harmless."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "82d98f5053ef848d"
+lean = "048b4c81482de9c1"
+
+[[review]]
+result = "untested-casts: Proposition 1. One and several untested casts"
+verdict = "holds"
+tried = "Exact enumeration over all multisets of scores with ties, up to 5 tested casts and 1 new one for all ranks, and up to 4 and 4 for several: the bound is attained and never exceeded. A new cast from another source gives probability 1, so the exchangeability is needed. It is printed. The counts of the bars and the two tubes were recalculated from the data."
+compared = "Exchangeability is the hypothesis of next_cast and several_casts. Lean counts the rank from 0, so (k+1)/(m+1) is j/(m+1). The excess is strict on both sides, m >= 1 is 0 < m for several casts. Measurability is not printed, harmless. Second reading: the repaired comparison with tests now says that the level is nominal, that the two conditions of the material were compared separately, and that 11.4 % is an upper bound."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "65dc1381e9fa0244"
+lean = "c176208db445e37e"
+
+[[review]]
+result = "untested-casts: Proposition 2. Confidence"
+verdict = "holds"
+tried = "20,000 random discrete populations with random shares: the largest excess of the exact probability over (1 - eps)^m is 0. For 19 casts the share above the limit is more than 5 % with probability 0.377 (formula 0.377), while its mean is 0.050: the page keeps the two apart. 0.95^58 = 0.0511 and 0.95^59 = 0.0485 confirm 59 casts."
+compared = "Independent draws from one population, m >= 1 and eps <= 1 are the conditions of confidence. Lean does not need eps >= 0. The random quantity is the share of the population above the highest tested score, P(Ioi(highest)), as printed, and the probability is over the tested casts."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "3db24fa4f7847445"
+lean = "84c6d768cc4855fa"
+
+[[review]]
+result = "untested-casts: Proposition 3. No rule gives a lower level for all populations"
+verdict = "holds"
+tried = "Built the population of the proof for four rules (highest score, 3 times the highest plus 7, mean plus 3 standard deviations, exponential) with (m, N) = (1,6), (2,8), (3,6): the exact probability is at least 1/(m+1) - 1/N each time. The steps of the figure were recalculated for four settings, among them (1,2) and (30,60)."
+compared = "The order of the quantifiers is the same: for each rule and each eta > 0 there is a population, which may depend on the rule. Lean takes any function of the tested scores with a finite value, also one that is not measurable, positive scores and a finite population. It allows m = 0, harmless."
+unchecked = "rules with more than 3 tested casts by numbers"
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "2d3ee54c0637ba38"
+lean = "649211a4a4fd31ae"
+
+[[review]]
+result = "untested-casts: Theorem 1. One factor for all components"
+verdict = "holds"
+tried = "300 random cases with 4000 groups each, up to 7 tested casts, ties, dependent but exchangeable casts, six components with random damage curves (also with a jump at 0) and times: the excess over j/(m+1) is at most 2.9 standard errors, as chance gives in so many comparisons, and the factor was never exceeded by a component. D = t^2 with k = 0.1 exceeds the factor ten times, so the condition on the mean damage rate is needed. It is printed. Example simulated with 60,000 groups: 3.5 % in any component."
+compared = "The statement agrees with untested_cast: positive ratios, exchangeable scatter factors, D not decreasing and D/t not increasing (Slowing), positive times, any index set of components. The damage D(y T/k)/y comes from Proposition 1 of damage-of-a-cast, whose conditions the page names. Second reading: the lead now has the exchangeability, calls the result an upper bound and points to the conditions. The example now says that casts more than 100 times as fast were excluded. It gives no share (by own calculation 2 of 10,000, without visible effect), harmless. Minor: a table row of the chapter page leaves out that prescribed displacements are steady (N3)."
+unchecked = "the analysis of the plate"
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "7cd48ed8158ada5f"
+lean = "766f44a083a55753"
+
+[[review]]
+result = "untested-casts: Theorem 2. Band with a width from tests"
+verdict = "holds"
+tried = "60 two-bar components with varying loads and thermal strains, trial solutions with and without creep strain at the start, and 20 casts each that vary in the band: the damage was never above the bound, with a smallest margin of 0.03. The probabilities of parts 2 to 4 are those of Propositions 1 and 2. Settings of the figure recalculated by hand."
+compared = "Positive shares, symmetric and positive definite compliance that is constant and equal, no yielding, no creep strain at the start, continuity, right derivatives and integrability are the fields of Solid, IsRun, IsHistory, Trial and Course. Lean has finitely many points, as the sums on the page. The page says elastic structures, which trial-solution defines as points. In part 3 Lean asks for the bands above the scores of all p casts, weaker than printed. In part 4 each component is made of one cast. All harmless. Second reading: the example of 20 casts with the rates r and 1/r, added after the statement, was simulated with 400,000 groups, independent and dependent: the last cast is the fastest at one of the two stresses with probability 0.100, as printed. The table row of the chapter page now has all conditions."
+unchecked = "solids with tensor stresses by numbers"
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "a437c3c5f9360875"
+lean = "2b3616b3dfe66c94"
+
+[[review]]
 result = "yielding-and-residual-stress: Theorem 1. Plastic work"
 verdict = "holds"
 tried = "100,000 random tensors for each part, with pressures of any sign, yield sizes over four decades and the second stress up to the yield surface: no positive excess. The cases a = 0 and a yield size of zero were looked at by hand."

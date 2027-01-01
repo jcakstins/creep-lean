@@ -169,3 +169,17 @@ One proposal of a referee was not taken over. The critical depth calculated with
 - The toughness ratio was said to decrease first at every ratio of the stresses. For a ratio of at most 2 it does not.
 - The row on the arrest in the table of results left out the assumption that a running crack stops at the first depth that meets the condition.
 - Two entries of the record above had no geometry.
+
+**First reviews of the chapter on the scatter between casts** (two referees, 24 statements in `damage-of-a-cast`, `single-strength`, `unknown-dependence` and `untested-casts`). All formulas and ranges agree with Lean, and no calculated case contradicts one. Five sentences were wrong or left out a condition without which they are false. 25 faults were minor.
+
+| Page | It said | It is true only |
+|---|---|---|
+| `damage-of-a-cast` | A component with completely relaxed stress compares the ductilities | If the ductility of a cast does not depend on the stress. Otherwise the life keeps a weight |
+| `single-strength` | The hold test shown agrees with a governing ductility | It is one of nine comparisons. Two other casts point to the life, and five of the nine ratios lie between the two limits. All nine are shown now, and the tests do not decide which property governs |
+| `unknown-dependence` | In the least favourable dependence the correlation is positive | For a probability bound below 0.21 and continuous distributions. The figure above this sentence showed a negative one |
+| `untested-casts` | The number of tested casts alone determines the probability that the limit is exceeded | It determines an upper bound on this probability, and only for a new cast that is exchangeable with the tested ones |
+| `unknown-dependence`, Theorem 1 | Steady loads, temperature and thermal strains are sufficient | The prescribed displacements are steady too. The elastic constants and the creep strain at the start are equal for all casts, there is no yielding, and the history is unique |
+
+The first and the third row have a cause in common: a sentence that explains a theorem was written without its conditions. The fault of the first row had been recorded for Part IX before. The five pages were therefore compared with all recorded faults of Parts VII to IX.
+
+**Second readings.** In `unknown-dependence`, `untested-casts` and the overview `casts` three minor faults were left. Two sentences on the correlation did not say that the distributions are continuous, and the table of the overview did not name steady prescribed displacements.
