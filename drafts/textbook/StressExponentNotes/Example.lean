@@ -215,14 +215,14 @@ theorem Example.formPositive_applied :
       rw [mul_div_mul_left _ _ hc.ne', mul_rpow hc.le hσ.le, rpow_add hc, rpow_one, rpow_two]
       field_simp)
 
-/-- `commonFactor` for one dislocation with the velocity `σ` under the strain `10⁻³` times its path,
-at twice the stress. -/
+/-- `commonFactor` for one dislocation with the velocity `σ²/s` at the strength `s = σ = 50`. The
+strain is `10⁻³` times its path, and all stresses are doubled. -/
 theorem Example.commonFactor_applied :
     Tendsto (fun t : ℝ => (fun q : ℝ => 1e-3 * q) ((fun t => 50 * t) ((2 : ℝ) ^ (1 : ℝ) * t)) / t)
       atTop (𝓝 ((2 : ℝ) ^ (1 : ℝ) * 0.05)) := by
-  refine (commonFactor (K := Empty) (v := fun σ _ _ _ => σ) (r := fun t => 50 * t) (σ := 50)
-    (G := 6e4) (s := Empty.elim) (by norm_num) (fun q => by simp)
-    (fun t _ => by simpa using (hasDerivAt_id' t).const_mul (50 : ℝ)) ?_).2
+  refine (commonFactor (K := Unit) (v := fun σ _ s _ => σ ^ 2 / s ()) (r := fun t => 50 * t)
+    (σ := 50) (G := 6e4) (s := fun _ => 50) (by norm_num) (fun q => by norm_num)
+    (fun t _ => ((hasDerivAt_id' t).const_mul (50 : ℝ)).congr_deriv (by norm_num)) ?_).2
   refine tendsto_const_nhds.congr' ?_
   filter_upwards [eventually_gt_atTop 0] with t ht
   field_simp; norm_num
