@@ -22,10 +22,10 @@ varepsilon
 <p>Both forms agree for a constant modulus. For a growing modulus the total form has a defect.</p>
 <div class="statement"><h3>Theorem 1</h3><status kind="proved" by="Part8.total_form_gains"></status>
 <p>An elastic bar with the modulus $E$ is loaded to the strain $x\ne0$. At this strain its modulus grows to $E'\gt E$, and the bar is unloaded. If the stress is at all times the present modulus times the whole strain, then the work put into a unit of volume during the cycle is negative:</p>
-<eq id="work">\begin{aligned}\int_0^{x}E\,y\,\dd y&+\int_{x}^{0}E'\,y\,\dd y\\&=-\frac{(E'-E)\,x^2}{2}\lt0\end{aligned}</eq></div>
+<eq id="work">\begin{aligned}\int_0^{x}E\,\loadingstrain\,\dd\loadingstrain&+\int_{x}^{0}E'\,\loadingstrain\,\dd\loadingstrain\\&=-\frac{(E'-E)\,x^2}{2}\lt0\end{aligned}</eq></div>
 <symbols>
 $x$ | largest strain of the cycle | none
-$y$ | strain during loading and unloading | none
+loadingstrain
 $E'$ | modulus after the growth. On this page a prime marks the second of two moduli or sections | MPa
 </symbols>
 <ol class="proof">

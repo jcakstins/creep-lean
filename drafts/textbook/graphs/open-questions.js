@@ -7,20 +7,20 @@
   };
   const GROUPS = [
     ["Creep law", [
-      ["proved", "*n* = *m* + 2 if no strength and no length of the material enters, in steady creep of parallel dislocations ([[#scaling-law]])", "scaling-law.html"],
-      ["proved", "One strength that depends on temperature only: Δ*Q* = *θ* Δ*n* ([[#temperature-test]])", "temperature-test.html"],
-      ["supported", "*n*_{i} − *n*_{m} of one T91 tube is 1.7 to 5.1 standard errors ([[#rapid-changes]])", "rapid-changes.html"],
-      ["supported", "One strength of Grade 91 tubes and plates needs *θ* of 42 to 47 kJ/mol ([[#exponent-data]])", "exponent-data.html"],
-      ["open", "[[#open-exponent]] Origin of *n*_{i} ≈ 10", "open-exponent.html"], ["open", "[[#open-states]] Number and nature of the state variables", "open-states.html"], ["open", "[[#open-low-stress]] Creep at low stress", "open-low-stress.html"], ["open", "[[#open-dislocations]] Steady state in three dimensions", "open-dislocations.html"]]],
+      ["proved", "[[$n]] = [[$velocitypower]] + 2 if no strength and no length of the material enters, in steady creep of parallel dislocations ([[#scaling-law]])", "scaling-law.html"],
+      ["proved", "One strength that depends on temperature only: Δ[[$Q]] = [[$strengthdrop]] Δ[[$n]] ([[#temperature-test]])", "temperature-test.html"],
+      ["supported", "[[$rapidexponent]] − [[$minexponent]] of one T91 tube is 1.7 to 5.1 standard errors ([[#rapid-changes]])", "rapid-changes.html"],
+      ["supported", "One strength of Grade 91 tubes and plates needs [[$strengthdrop]] of 42 to 47 kJ/mol ([[#exponent-data]])", "exponent-data.html"],
+      ["open", "[[#open-exponent]] Origin of [[$rapidexponent]] ≈ 10", "open-exponent.html"], ["open", "[[#open-states]] Number and nature of the state variables", "open-states.html"], ["open", "[[#open-low-stress]] Creep at low stress", "open-low-stress.html"], ["open", "[[#open-dislocations]] Steady state in three dimensions", "open-dislocations.html"]]],
     ["Cracks", [
-      ["proved", "*n* ≥ 3: no energy flux into the tip in anti-plane shear, no mean flux in the opening mode, under the conditions of [[#antiplane-proof]] and [[#opening-mode-proof]]", "crack-tip-energy.html"],
+      ["proved", "[[$n]] ≥ 3: no energy flux into the tip in anti-plane shear, no mean flux in the opening mode, under the conditions of [[#antiplane-proof]] and [[#opening-mode-proof]]", "crack-tip-energy.html"],
       ["proved", "Least time for a given crack growth, under the conditions of [[crack-life]]", "crack-life.html"],
-      ["supported", "*Φ* falls with the power 0.30 of *r* in the computed anti-plane field for *n* = 4. By scaling: 0.33 ([[#flux-numbers]])", "flux-numbers.html"],
+      ["supported", "[[$flux]] falls with the power 0.30 of [[$r]] in the computed anti-plane field for [[$n]] = 4. By scaling: 0.33 ([[#flux-numbers]])", "flux-numbers.html"],
       ["open", "[[#open-fracture-zone]] Energy and length of the fracture zone", "open-fracture-zone.html"], ["open", "[[#open-tip-exponent]] Exponent that applies at a crack tip", "open-tip-exponent.html"], ["open", "[[#open-flux]] Energy flux without an envelope", "open-flux.html"], ["open", "[[#open-life]] Least life beyond steady creep", "open-life.html"]]],
     ["Heats and rupture", [
       ["proved", "Two heats differ by one factor on strength only if their exponents are equal at equal creep rate ([[#two-heats]])", "two-heats.html"],
       ["supported", "One strength for each heat, constant in time, is not sufficient ([[#composition-results]])", "composition-results.html"],
-      ["supported", "*Q* of the creep rate exceeds *Q*_{t} of rupture by more than two standard errors in 11 of 15 heats ([[#rupture-data]])", "rupture-data.html"],
+      ["supported", "[[$Q]] of the creep rate exceeds [[$ruptureenergy]] of rupture by more than two standard errors in 11 of 15 heats ([[#rupture-data]])", "rupture-data.html"],
       ["open", "[[#open-rates]] One or two thermally activated rates", "open-rates.html"], ["open", "[[#open-heats]] Second quantity that differs between heats", "open-heats.html"], ["open", "[[#open-particles]] Strength from particles and solutes", "open-particles.html"]]]];
   const plan = w => { // position of each box
     const small = w < 600, gap = 22, cw = small ? w - 4 : (w - 2 * gap - 4) / 3, out = []; let low = 0;

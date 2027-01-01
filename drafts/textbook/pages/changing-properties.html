@@ -20,12 +20,12 @@ $x$ | strain at which the modulus changes | none
 </symbols>
 <ol class="proof">
 <li><h4>Total form</h4>
-<p>Loading takes the work $\int_0^xEy\,\dd y=\tfrac12Ex^2$. At constant strain no work is done. Unloading follows the line $E'y$ back to zero strain and returns $\tfrac12E'x^2$. The difference is the first expression in [[:work]].</p></li>
+<p>Loading takes the work $\int_0^xE\,\loadingstrain\,\dd\loadingstrain=\tfrac12Ex^2$. At constant strain no work is done. Unloading follows the line $E'\loadingstrain$ back to zero strain and returns $\tfrac12E'x^2$. The difference is the first expression in [[:work]].</p></li>
 <li><h4>Rate form</h4>
 <p>Unloading starts from the stress $Ex$ and has the slope $E'$. It reaches zero stress at the strain $x-Ex/E'$ and returns $\tfrac12(Ex)^2/E'$. The difference to $\tfrac12Ex^2$ is the second expression. The strain $x(1-E/E')$ remains.</p></li>
 </ol>
 <symbols>
-$y$ | strain during loading and unloading | none
+loadingstrain
 </symbols>
 <figure data-figure="band-forms"></figure>
 <p>In the total form the bar gives out more energy than it received. New solid that forms under stress is free of stress when it forms, and for it the rate form is appropriate. Bažant derived this for concrete that hardens under load ([[@bazant-1979]], [[@bazant-1989]]), and models for resins that cure under load have the same form ([[@hossain-2009]]). That it also holds for a carburised layer is an assumption. A change of the modulus with temperature is a different case. It acts on the whole elastic strain and is reversed on cooling, so that the total form is appropriate there.</p>
