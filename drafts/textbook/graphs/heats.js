@@ -38,13 +38,13 @@
     alt: "Two heats without any change of the material whose stress ratio depends on the creep rate", height: 360,
     controls: { S: { label: "Strength of heat B, *S*_{B}, MPa", min: 150, max: 260, step: 5, value: 200 }, y: { label: "Creep rate of the comparison", min: -3.5, max: 2, step: 0.1, value: -2, show: v => `10^{${num(v, 1)}}` } },
     draw({ S, y }, g) {
-      const a = g.axes({ x: { from: 40, to: 300, log: true, ticks: ticks(40, 60, 100, 150, 200, 300), label: "stress [[$sigma]], MPa" }, y: { from: 1e-4, to: 1e3, log: true, ticks: decades(-4, 3), label: "creep rate [[$rate]], relative units" } });
+      const a = g.axes({ x: { from: 40, to: 400, log: true, ticks: ticks(40, 60, 100, 150, 200, 300, 400), label: "stress [[$sigma]], MPa" }, y: { from: 1e-4, to: 1e3, log: true, ticks: decades(-4, 3), label: "creep rate [[$rate]], relative units" } });
       a.curve(x => bypass(150, x), { colour: "blue" }); a.curve(x => bypass(S, x), { colour: "red" }); a.curve(x => 1e-3 * (x / 100) ** 2, { colour: "gold", dash: true, width: 2 });
       const r = 10 ** y, p = root(x => bypass(150, x), r), q = root(x => bypass(S, x), r); a.line([[p, r], [q, r]], { colour: "ink", width: 2 }); a.point(p, r, { colour: "blue" }); a.point(q, r, { colour: "red" });
     },
     legend: () => [["line", "blue", "heat A, strength 150 MPa"], ["line", "red", "heat B, strength *S*_{B}"], ["dash", "gold", "second mechanism, equal in both heats"], ["dot", "ink", "stresses for equal creep rate"]],
     values: ({ S, y }) => { const r = 10 ** y, A = x => bypass(150, x), B = x => bypass(S, x), p = root(A, r), q = root(B, r); return [[num(q / p), "ratio of the stresses for equal rate"], [num(slope(A, p), 1), "exponent [[$n]]_{A} at this rate"], [num(slope(B, q), 1), "exponent [[$n]]_{B} at this rate"]]; },
-    caption: () => "Calculation with [[$rate]] = ([[$sigma]]/*S*)^{12} + 10^{−3}([[$sigma]]/100 MPa)^{2}. Nothing in the material changes with time, and yet the ratio of the stresses depends on the rate."
+    caption: () => "Calculation with [[$rate]] = ([[$sigma]]/*S*)^{12} + 10^{−3}([[$sigma]]/100 MPa)^{2}. Nothing in the material changes with time, and yet the ratio of the stresses depends on the rate if *S*_{B} differs from 150 MPa."
   });
 }
 {
@@ -107,7 +107,7 @@
       }
     },
     legend: () => [["area", "blue", "one factor is sufficient, proved in [[two-heats]]"], ["area", "red", "found for the lives of 2.25Cr, 9Cr and 12Cr steels and the creep rates of Type 304, under the assumptions named in [[regression]]"], ["area", "gold", "open question"]],
-    caption: () => "Line of argument of the chapter. In the 2.25Cr, 9Cr and 12Cr groups a test also rejects both factors together, under the same assumptions."
+    caption: () => "Line of argument of the chapter. If both heats have the same constant exponent, both factors describe the same difference. In the 2.25Cr, 9Cr and 12Cr groups a test also rejects both factors together, under the same assumptions."
   });
 }
 {
@@ -130,14 +130,18 @@
   const groups = [["2.25Cr, life", "2.25Cr"], ["9Cr, life", "9Cr"], ["12Cr, life", "12Cr"], ["304 at 593 °C, rate", "Type 304"]];
   const NULLS = [["equal exponents at equal life", "one factor on strength", "[[$strengthconstant]] and [[$energyconstant]]"], ["equal exponents at equal stress", "one factor on time", "[[$timeconstant]] and [[$energyconstant]]"], ["P20", "both factors", "[[$timeconstant]], [[$strengthconstant]] and [[$energyconstant]]"]];
   Book.figure("likelihood-ratios", {
-    alt: "Observed likelihood ratio of four groups of steels and the limit from simulations", height: 300,
+    alt: "Observed likelihood ratio of four groups of steels and the limit from simulations", height: 340,
     choices: { null: { label: "Description without [[$heatexponent]]", options: NULLS.map(([k, t]) => [k, t]), value: "P20" } },
     draw(v, g) {
-      const a = g.axes({ x: { from: 1, to: 400, log: true, ticks: ticks(1, 3, 10, 30, 100, 300), label: "likelihood ratio for [[$heatexponent]] (no dimension)" }, y: { from: 4.5, to: 0.5, ticks: groups.map((q, i) => [i + 1, q[1]]), label: "group of steels" }, box: [74, 34, g.width - 14, 250] });
-      groups.forEach(([k], i) => { const [r, l] = G[k].free[v.null]; a.line([[l, i + 1], [r, i + 1]], { colour: "soft", width: 1.5 }); a.point(l, i + 1, { colour: "gold", open: true }); a.point(r, i + 1, { colour: "blue" }); a.label(r, i + 1, num(r, 0), { dx: 10, dy: 5 }); });
+      const a = g.axes({ x: { from: 1, to: 400, log: true, ticks: ticks(1, 3, 10, 30, 100, 300), label: "likelihood ratio for [[$heatexponent]] (no dimension)" }, y: { from: 4.6, to: 0.6, ticks: groups.map((q, i) => [i + 1, q[1]]), label: "group of steels" }, box: [74, 34, g.width - 14, 290] });
+      const row = ([r, l], y, colour) => { // ratio with its value, and its limit
+        if (l) { a.line([[l, y], [r, y]], { colour: "soft", width: 1.5 }); a.point(l, y, { colour: colour === "blue" ? "gold" : colour, open: true }); }
+        a.point(r, y, { colour }); a.label(r, y, num(r, r < 10 ? 1 : 0), { dx: r < l ? -10 : 10, dy: 5, at: r < l ? "end" : "start" }); if (r < l) a.label(l, y, num(l, 1), { dx: 10, dy: 5 });
+      };
+      groups.forEach(([k], i) => { row(G[k].free[v.null], i + 1, "blue"); if (v.null === "P20") row(G[k].more, i + 1.35, "red"); });
     },
-    legend: () => [["dot", "blue", "observed ratio, with its value"], ["open", "gold", "limit at 1 % from data simulated with [[$heatexponent]] = 0 for all heats"]],
-    caption: v => `Model with ${NULLS.find(([k]) => k === v.null)[2]} against the same model with [[$heatexponent]], both with a general covariance of the constants of a heat. [[$energyconstant]] is left out for Type 304, which was tested at one temperature. Data: lives of 2.25Cr, 9Cr and 12Cr steels, minimum creep rates of Type 304 steel at 593 °C.`
+    legend: v => [["dot", "blue", "observed ratio, with its value"], ["open", "gold", "limit at 1 % from data simulated with [[$heatexponent]] = 0 for all heats"], ...(v.null === "P20" ? [["dot", "red", "observed ratio with a common curve of one degree more"], ["open", "red", "its limit, which was simulated for Type 304 only"]] : [])],
+    caption: v => `Model with ${NULLS.find(([k]) => k === v.null)[2]} against the same model with [[$heatexponent]], both with a general covariance of the constants of a heat and with heats that are independent of each other.${v.null === "P20" ? " For Type 304 the ratio is below its limit if the curve has one degree more." : ""} [[$energyconstant]] is left out for Type 304, which was tested at one temperature. Data: lives of 2.25Cr, 9Cr and 12Cr steels, minimum creep rates of Type 304 steel at 593 °C.`
   });
 
   Book.figure("power", {
@@ -152,7 +156,7 @@
       }
     },
     legend: ({ group }) => [["line", "blue", "one factor on strength for each heat"], ["line", "red", "one factor on time for each heat"], ["line", "gold", "both factors"], ...("heat" in G[group].power ? [["open", "ink", "open points, dashed lines: a value of each factor for each temperature. Full: one value for all temperatures"]] : []), ["dash", "soft", "50 %, below which the test is said to give no information"]],
-    caption: () => `Calculation: fraction of ${G.settings.groups} simulated groups in which the exact test rejects the description at [[$pvalue]] ≤ 0.01. The stresses, temperatures and heats are those of the data, and the scatter is that about a separate curve for each heat, or for each heat and temperature. The exponents of the heats differ at equal life, or for a factor on time at equal stress, with the standard deviation on the axis.`
+    caption: () => `Calculation: fraction of ${G.settings.groups} simulated groups in which the exact test rejects the description at [[$pvalue]] ≤ 0.01. The stresses, temperatures and heats are those of the data, and the scatter is that about a separate curve for each heat, or for each heat and temperature. The exponent of a heat is (1 + [[$heatexponent]]) times that of the average heat at equal reduced stress. 1 + [[$heatexponent]] has a log-normal distribution with the mean 1 and the standard deviation on the axis.`
   });
 
   // simulated example of the permutation test: 20 compositions, one parameter, fixed sequence of random numbers
@@ -164,10 +168,10 @@
     controls: { b: { label: "True effect per standard deviation, in units of the scatter", min: 0, max: 1.5, step: 0.1, value: 0.8 }, s: { label: "Number of the simulated set", min: 1, max: 20, step: 1, value: 1, show: v => v } },
     compute({ b, s }) { const r = random(100 + s), c = Array.from({ length: 20 }, () => normal(r)), v = c.map(x => b * x + normal(r)), t = Math.abs(tValue(c, v)), w = v.slice(), all = []; for (let k = 0; k < 999; k++) { for (let i = w.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [w[i], w[j]] = [w[j], w[i]]; } all.push(Math.abs(tValue(c, w))); } return { t, all }; },
     draw(v, g) {
-      const { t, all } = this.compute(v), bins = Array(32).fill(0); all.forEach(x => { bins[Math.min(31, Math.floor(x * 4))]++; }); const top = 220;
-      const a = g.axes({ x: { from: 0, to: 8, ticks: ticks(0, 2, 4, 6, 8), label: "size of the t value, |[[$tvalue]]| (no dimension)" }, y: { from: 0, to: top, ticks: ticks(0, 50, 100, 150, 200), label: "number of permutations" } });
+      const { t, all } = this.compute(v), bins = Array(40).fill(0); all.forEach(x => { bins[Math.min(39, Math.floor(x * 4))]++; }); const top = 240;
+      const a = g.axes({ x: { from: 0, to: 10, ticks: ticks(0, 2, 4, 6, 8, 10), label: "size of the t value, |[[$tvalue]]| (no dimension)" }, y: { from: 0, to: top, ticks: ticks(0, 50, 100, 150, 200), label: "number of permutations" } });
       bins.forEach((n, i) => { if (n) g.raw(`<rect x="${a.X(i / 4) + 1}" y="${a.Y(Math.min(n, top))}" width="${a.X(0.25) - a.X(0) - 2}" height="${a.bottom - a.Y(Math.min(n, top))}" fill="var(--${(i + 1) / 4 > t ? "red" : "blue"})" fill-opacity="0.45"/>`); });
-      a.line([[Math.min(t, 7.98), 0], [Math.min(t, 7.98), top]], { colour: "ink", width: 2 });
+      a.line([[t, 0], [t, top]], { colour: "ink", width: 2 });
     },
     legend: () => [["area", "blue", "|[[$tvalue]]| after a permutation, smaller than observed"], ["area", "red", "not smaller than observed (to the width of a bar)"], ["line", "ink", "|[[$tvalue]]| of the data as observed"]],
     values(v) { const { t, all } = this.compute(v), n = all.filter(x => x >= t).length; return [[num(t), "|[[$tvalue]]| of the data"], [n, "of 999 permutations are not smaller"], [num((n + 1) / 1000, 3), "[[$pvalue]], equation [[:e6]]"]]; },
