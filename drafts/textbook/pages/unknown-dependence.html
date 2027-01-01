@@ -1,0 +1,150 @@
+<!-- known: d i j -->
+<p class="lead">Creep rate and ductility are often measured in different test programmes. Two distributions are then known, but not which creep rate belongs to which ductility. This page derives the highest probability of failure for all possible dependences, and states what a measured correlation can and cannot change.</p>
+
+<h2>Model</h2>
+<h3>Creep factor and ductility</h3><status kind="assumed"></status>
+<p>The loads, the temperature and the thermal strains of the component are steady. A cast creeps at $\creepfactor$ times the rate of the reference material in the same state. Its ductility $\ductility$ is one number that does not depend on the state. Let $x(t)$ be the equivalent creep strain that the reference material accumulates at the point considered up to the time $t$. By the scaling of [[damage-of-a-cast]] the creep strain of the cast at the time $\finaltime$ is $x(\creepfactor\finaltime)$. <em>Failure</em> means that this strain reaches the ductility. The probability of failure is</p>
+<eq id="failure">\failureprobability=\Pr\{\ductility\le x(\creepfactor\finaltime)\}</eq>
+<symbols>
+creepfactor
+ductility | Here that of the cast
+$x(t)$ | equivalent creep strain of the reference material at the point considered up to the time $t$ | none
+t
+finaltime
+failureprobability
+$\Pr$ | probability over the population of casts | none
+</symbols>
+<p>The distributions of $\creepfactor$ and $\ductility$ are known. Their joint distribution is not. In assessments it is replaced by an assumed correlation, which has a strong effect. With correlations between −0.80 and −0.73 of creep rate and rupture strength approximately 7 times fewer failures were predicted than without them ([[@bradford-2013]]). In an example for Type 316H steel a correlation of 0.8 between creep rate and ductility reduced the probability of failure from 9.6 to 1.4 % ([[@zentuti-2018]]).</p>
+
+<h2>Bound for every dependence</h2>
+<figure data-figure="casts-tails"></figure>
+<symbols>
+worstprobability
+finaltime
+$\xi$ | any strain level | none
+</symbols>
+<div class="statement">
+<h3>Theorem 1. Probability of failure for an unknown dependence</h3>
+<status kind="proved" by="Part9.one_analysis Part9.failure_le Part9.exists_worst_link"></status>
+<p>Let the loads, the temperature and the thermal strains of a component be steady, and let $x(t)$ be known for all $t\ge0$. The creep strain of a cast with the creep factor $\creepfactor\gt0$ at the time $\finaltime\ge0$ is $x(\creepfactor\finaltime)$ and does not decrease with $\creepfactor$. Let $\creepfactor$ and $\ductility$ be random with given distributions, and let</p>
+<eq id="worst">\begin{aligned}\worstprobability=\min\Bigl(1,\ \inf_{\xi}\bigl[&\Pr\{x(\creepfactor\finaltime)\gt\xi\}\\&+\Pr\{\ductility\le\xi\}\bigr]\Bigr)\end{aligned}</eq>
+<p>with the infimum over all strain levels $\xi$. For every dependence between $\creepfactor$ and $\ductility$ the probability of failure is at most $\worstprobability$. There is a dependence for which it equals $\worstprobability$. If $\creepfactor_0\gt0$ and $\ductility^0$ satisfy $x(\creepfactor_0\finaltime)\lt\ductility^0$, then for every dependence</p>
+<eq id="practical">\failureprobability\le\Pr\{\creepfactor\gt\creepfactor_0\}+\Pr\{\ductility\lt\ductility^0\}</eq>
+</div>
+<symbols>
+$\creepfactor_0,\ \ductility^0$ | creep factor and ductility of a deterministic assessment without failure | none
+</symbols>
+<h3>Proof</h3>
+<ol class="proof">
+<li><h4>One calculation</h4>
+<p>The scaling of time in [[damage-of-a-cast]] gives the creep strain $x(\creepfactor\finaltime)$. As the equivalent creep strain accumulates, $x$ does not decrease.</p></li>
+<li><h4>Upper bound</h4>
+<p>If $\ductility\le x(\creepfactor\finaltime)$, then for every level $\xi$ either $x(\creepfactor\finaltime)\gt\xi$ or $\ductility\le\xi$. The probability that at least one of two events occurs is at most the sum of their probabilities, whatever their dependence.</p></li>
+<li><h4>Two values from an assessment</h4>
+<p>The level $\xi=x(\creepfactor_0\finaltime)$ is chosen. A creep strain above it requires $\creepfactor\gt\creepfactor_0$, and a ductility at or below it is lower than $\ductility^0$.</p></li>
+<li><h4>A dependence that reaches the bound</h4>
+<p>The casts are ordered by creep strain and, separately, by ductility. The two orders are displaced against each other by $\worstprobability$: the share $\worstprobability$ of the casts with the highest creep strains receives the lowest ductilities, in equal order. At every level $\xi$ the two shares in [[:worst]] add up to at least $\worstprobability$. Therefore no level separates the creep strain of a cast in this group from its ductility, and every cast of the group fails.</p></li>
+</ol>
+<lean name="Part9.one_analysis"></lean>
+<lean name="Part9.failure_le"></lean>
+<lean name="Part9.exists_worst_link"></lean>
+<p>The bound for a sum of two random variables with unknown dependence is classical ([[@makarov-1982]], [[@rueschendorf-1982]]), and so is its attainment by a displacement of the orders ([[@frank-1987]]). For creep in a component, one calculation with the reference material provides it for all distributions of the creep factor. Bounds on a probability of failure are also known for general models whose response is monotone in the random inputs ([[@rocquigny-2009]]).</p>
+<h3>Use with two characteristic values</h3>
+<p>Equation [[:practical]] has a practical form. A deterministic assessment uses a creep rate that is exceeded by 2 % of the casts and a ductility below which 2 % of the casts lie. If it predicts no failure, the probability of failure is at most 4 %, whatever the correlation.</p>
+
+<h2>Least favourable dependence</h2>
+<figure data-figure="casts-pairing"></figure>
+<symbols>
+worstprobability
+</symbols>
+<p>In the least favourable dependence most casts have a high ductility with a high creep rate. The correlation is positive, and the casts that fail are a small group with the opposite combination. This is the reason why a correlation does not exclude it.</p>
+<div class="statement">
+<h3>Proposition 1. Rank correlations that do not exclude the bound</h3>
+<status kind="proved" by="Part9.worst_link_with_correlation"></status>
+<p>Under the conditions of Theorem 1, let the distributions of $\creepfactor$ and $\ductility$ be continuous, so that no single value has a positive probability. For every number $r_{\mathrm s}$ with</p>
+<eq id="interval">2\,(\worstprobability)^3-1\le r_{\mathrm s}\le1-6\,\worstprobability(1-\worstprobability)</eq>
+<p>there is a dependence between $\creepfactor$ and $\ductility$ with Spearman's rank correlation $r_{\mathrm s}$ for which the probability of failure equals $\worstprobability$.</p>
+</div>
+<symbols>
+$r_{\mathrm s}$ | Spearman's rank correlation: correlation of the places of the casts in the two orders | none
+</symbols>
+<h3>Proof</h3>
+<ol class="proof">
+<li><h4>Places</h4>
+<p>The place $U$ of a cast in the order of the creep factor and its place $V$ in that of the ductility are the shares of the casts that do not exceed it. Both are uniformly distributed between 0 and 1, with the mean $\tfrac12$ and the variance $\tfrac1{12}$. Hence $r_{\mathrm s}=12\operatorname{E}(UV)-3$.</p></li>
+<li><h4>Highest correlation</h4>
+<p>In the dependence of Theorem 1, $V=U+\worstprobability$ for $U\lt1-\worstprobability$ and $V=U+\worstprobability-1$ for the group that fails. This gives</p>
+<eq>12\int_0^1u\,V(u)\,\dd u-3=1-6\,\worstprobability(1-\worstprobability)</eq></li>
+<li><h4>Lower correlations</h4>
+<p>The order of the ductilities among casts that do not fail does not matter. Among the casts with $U\lt c$, where $0\le c\le1-\worstprobability$, it is reversed. This lowers the correlation by $2c^3$. For $c=1-\worstprobability$ the value $2(\worstprobability)^3-1$ is reached, and every value between the two for some $c$.</p></li>
+</ol>
+<symbols>
+$U,\ V$ | places of a cast in the orders of creep factor and ductility | none
+$\operatorname{E}$ | mean over the casts | none
+$u$ | variable of integration for the place $U$ | none
+$c$ | share of the casts for which the order of the ductilities is reversed | none
+</symbols>
+<lean name="Part9.worst_link_with_correlation"></lean>
+<p>The interval is wide at low probabilities. Its upper limit is 0.940 at $\worstprobability=0.01$ and 0.558 at $\worstprobability=0.08$. The mean rank correlation of average creep rate and ductility in 25 sets of tests on Type 316H steel is 0.55 ([[@zentuti-2018]]) and lies in both intervals. In this range the coefficient describes mainly the casts that do not fail. For a coefficient outside the interval the proposition makes no statement.</p>
+
+<h2>Lognormal model</h2>
+<p>A probability below $\worstprobability$ needs knowledge of the form of the dependence, or an assumption on it. The usual assumption is the joint lognormal distribution.</p>
+<div class="statement">
+<h3>Proposition 2. Lognormal creep strain and ductility</h3>
+<status kind="proved" by="Part9.normal_link Part9.correlation_helps_iff"></status>
+<p>Let the creep strain and the ductility of a cast be jointly lognormal, with the medians $x_0\gt0$ and $y_0\gt0$, the standard deviations $s_x\gt0$ and $s_y\gt0$ of their logarithms, and the correlation $\rho$ of the logarithms, $-1\lt\rho\lt1$. The probability of failure is</p>
+<eq id="lognormal">\failureprobability=\Phi\!\left(\frac{\ln(x_0/y_0)}{\sqrt{s_x^2+s_y^2-2\rho\,s_xs_y}}\right)</eq>
+<p>A higher correlation reduces it if the median damage $x_0/y_0$ is below 1 and increases it if the median damage is above 1. If the median damage is 1, the probability is $\tfrac12$ for every $\rho$.</p>
+</div>
+<symbols>
+failureprobability
+$x_0,\ y_0$ | medians of the creep strain and of the ductility | none
+$s_x,\ s_y$ | standard deviations of the logarithms of creep strain and ductility | none
+$\rho$ | correlation of the two logarithms | none
+$\Phi$ | distribution function of the standard normal distribution | none
+</symbols>
+<p><b>Proof.</b> The difference of the logarithms of creep strain and ductility is normal. Its mean is $\ln(x_0/y_0)$, and its variance is $s_x^2+s_y^2-2\rho s_xs_y=(s_x-s_y)^2+2s_xs_y(1-\rho)$, which is positive for $\rho\lt1$. Failure means that the difference is not negative. The probability of this is $\Phi$ of the mean divided by the standard deviation. The variance decreases with $\rho$, so that the argument of $\Phi$ departs further from zero, downwards if $x_0\lt y_0$ and upwards if $x_0\gt y_0$.</p>
+<lean name="Part9.normal_link"></lean>
+<lean name="Part9.correlation_helps_iff"></lean>
+<figure data-figure="casts-correlation"></figure>
+<symbols>
+worstprobability
+</symbols>
+<p>Neglect of a positive correlation is described as conservative in a published procedure ([[@chavoshi-2021b]]). Within the lognormal model this is correct for a component whose median damage is below 1. It is not correct for every dependence: the value for independent quantities can be lower than $\worstprobability$.</p>
+
+<h2>Different casts for the two properties</h2>
+<div class="statement">
+<h3>Theorem 2. Creep rate and ductility from two groups of casts</h3>
+<status kind="proved" by="Part9.unpaired_tests"></status>
+<p>Let the creep rate be measured on $m$ casts and the ductility on $m'$ other casts, and let the band of creep and damage rates in [[untested-casts]] have two widths, one for each property. Let the scores in creep rate of the first group and the untested cast be exchangeable, and the scores in ductility of the second group and the untested cast likewise. Every component considered is made of the untested cast and stays in every band whose widths are at least the two scores of this cast. Under the conditions of the theorem on bands there, and whatever the dependence between its two scores, the probability that its damage exceeds the bound $\Omega_c(z_{(i)},z'_{(j)})$ in at least one component $c$ is at most</p>
+<eq id="sum">\frac{i}{m+1}+\frac{j}{m'+1}</eq>
+<p>for each $i\le m$ and $j\le m'$.</p>
+</div>
+<symbols>
+$m,\ m'$ | number of casts tested for the creep rate and for the ductility | none
+$z_{(i)}$ | $i$-th highest score in creep rate of the tested casts | none
+$z'_{(j)}$ | $j$-th highest score in ductility of the tested casts | none
+$\Omega_c$ | bound of the trial solution for the component $c$ and the two widths | none
+</symbols>
+<figure data-figure="casts-union"></figure>
+<p><b>Proof.</b> If the damage exceeds the bound in any component, it did not stay in the band of these two widths. One of its two scores is then above the tested one. The probability of each event is limited by its rank, and the probability that at least one occurs is at most the sum.</p>
+<lean name="Part9.unpaired_tests"></lean>
+<p>If both properties are measured on the same casts and combined in one score, one test programme supports the level $1/(m+1)$. With different casts the levels add: two groups of 19 casts support 10 %.</p>
+
+<h2>Example: 83 tests on Type 304 steel</h2><status kind="computed"></status>
+<p>Each of 83 creep tests on casts of Type 304 steel at 593 °C ([[@sikka-1975]], [[@lee-2026]]) is treated as one cast, with its creep rate ratio and its ductility ratio. The table gives the share that fails in three components of [[damage-of-a-cast]] for three dependences: the measured pairs, all combinations of a creep rate with a ductility, and the least favourable pairs. The ductility depends on the stress here, so that the damage takes the place of the creep strain.</p>
+<datatable file="casts" name="links"></datatable>
+<p>Independence gives at least as many failures as the measured pairs in every row, and the least favourable dependence gives more than independence wherever failures are possible. The rank correlation of the 83 pairs is 0.74. For the least favourable shares above zero in the table it lies above the interval [[:interval]], so that the proposition does not apply to these rows. In the bar at constant length no dependence leads to a failure within 10,000 hours.</p>
+
+<h2>Consequences</h2>
+<ul>
+<li>A rank correlation alone does not justify a reduced probability of failure if it lies in the interval [[:interval]].</li>
+<li>The paired values of each cast can justify it. Test programmes should report them, and an assessment can use them directly in place of two distributions and a correlation.</li>
+<li>A review of probabilistic assessments found that correlations are not reported consistently ([[@tuck-2021]]).</li>
+<li>Creep rate and rupture life are not independent either. At equal stress the correlation of their logarithms is −0.96 for 18 casts ([[single-strength]]). In an assessment of design rules the two were treated as independent for lack of paired data, and its authors describe this as a significant defect ([[@nicolas-2021b]]).</li>
+</ul>
+
+<h2>References</h2>
+<references>
+tuck-2021 | Only the abstract was read.
+</references>

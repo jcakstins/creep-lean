@@ -1,4 +1,52 @@
 {
+ "CastsNotes.least_scatter": {
+  "kind": "theorem",
+  "file": "drafts/textbook/CastsNotes.lean",
+  "line": 23,
+  "doc": "**Least scatter.** `v` and `w` are the variances of the logarithms of life and ductility and `c` is\ntheir covariance. Let the variance `v + w - 2 c` of the difference of the two logarithms be positive.\nThen the variance of the logarithm of a damage that grows as the power `κ` of time is the value at\n`(w - c) / (v + w - 2 c)` plus a square. If the covariance is negative this weight lies between 0\nand 1.",
+  "statement": "CastsNotes.least_scatter {v w c : ℝ} (h : 0 < v + w - 2 * c) :\n  (∀ (κ : ℝ),\n      κ ^ 2 * v + (1 - κ) ^ 2 * w + 2 * κ * (1 - κ) * c =\n        (v * w - c ^ 2) / (v + w - 2 * c) +\n          (v + w - 2 * c) * (κ - (w - c) / (v + w - 2 * c)) ^ 2) ∧\n    (0 ≤ v → 0 ≤ w → c < 0 → 0 < (w - c) / (v + w - 2 * c) ∧ (w - c) / (v + w - 2 * c) < 1)",
+  "rests": [],
+  "needs": [
+   "0 < v + w - 2 * c",
+   "0 ≤ v",
+   "0 ≤ w",
+   "c < 0"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "CastsNotes.life_of_rate": {
+  "kind": "theorem",
+  "file": "drafts/textbook/CastsNotes.lean",
+  "line": 38,
+  "doc": "**Life against creep rate for one strength.** The reference material creeps at the rate `A σ ^ n`\nand has the life `B σ ^ (-m)`. A cast of the strength `S` has the creep rate and the life of the\nreference material at the stress `σ / S`. At every stress its life is `B` times the power `-m / n` of\nits creep rate over `A`, whatever its strength.",
+  "statement": "CastsNotes.life_of_rate {A B n m S σ : ℝ} (hA : 0 < A) (hn : n ≠ 0) (hS : 0 < S) (hσ : 0 < σ) :\n  B * (σ / S) ^ (-m) = B * (A * (σ / S) ^ n / A) ^ (-m / n)",
+  "rests": [],
+  "needs": [
+   "0 < A",
+   "n ≠ 0",
+   "0 < S",
+   "0 < σ"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": ""
+ },
+ "CastsNotes.weights_of_rate": {
+  "kind": "theorem",
+  "file": "drafts/textbook/CastsNotes.lean",
+  "line": 17,
+  "doc": "**Weights of creep rate and ductility.** With the weight `κ` the logarithm of the damage falls by\n`κ` times the change `a` of the logarithm of the life ratio plus `1 - κ` times the change `b` of that\nof the ductility ratio. The creep rate ratio is the ductility ratio over the life ratio, so that its\nlogarithm changes by `b - a`.",
+  "statement": "CastsNotes.weights_of_rate (κ a b : ℝ) : -κ * a - (1 - κ) * b = κ * (b - a) - b",
+  "rests": [],
+  "needs": [],
+  "traps": [],
+  "example": ""
+ },
  "CrackLife.Balances": {
   "kind": "def",
   "file": "drafts/crack-life-bound/CrackLife/CreepPower.lean",
@@ -14294,6 +14342,1823 @@
    "division"
   ],
   "example": ""
+ },
+ "Part9.Component": {
+  "kind": "structure",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Component.lean",
+  "line": 29,
+  "doc": "**A component** with its loads and its data. The body is an elastic structure of points under\nthe load `load` and the mismatch strain `mismatch` for the time `time`. The mean damage of a region\nis asked for: `weight` picks the region and makes the sum its mean. `band l i t` holds the triples\nof stress, creep rate and damage rate that a band of width `l` allows at the point `i` at the time\n`t`: the temperature there is known.",
+  "statement": "Part9.Component.{u_3, u_4} (V : Type u_3) (L : Type u_4) [NormedAddCommGroup V]\n  [InnerProductSpace ℝ V] : Type (max (max 1 u_3) u_4) where\n  Point : Type\n  Move : Type\n  points : Fintype Point\n  group : AddCommGroup Move\n  module : _root_.Module ℝ Move\n  body : Part7.Solid Point Move V\n  load : ℝ → Move →ₗ[ℝ] ℝ\n  mismatch : Point → ℝ → V\n  time : ℝ\n  time_nonneg : 0 ≤ time\n  weight : Point → ℝ\n  band : L → Point → ℝ → Set (V × V × ℝ)",
+  "rests": [
+   "Part7.Solid"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": "Part9.Example.course_both"
+ },
+ "Part9.Component.Course": {
+  "kind": "structure",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Component.lean",
+  "line": 58,
+  "doc": "**What one cast does in a component**: a creep history from no creep strain, and the damage rate\nat each point and time. Nothing is said about where the creep rate and the damage rate come from.",
+  "statement": "Part9.Component.Course.{u_1, u_2} {V : Type u_1} {L : Type u_2} [NormedAddCommGroup V]\n  [InnerProductSpace ℝ V] (A : Part9.Component V L) : Type u_1 where\n  move : ℝ → A.Move\n  stress : A.Point → ℝ → V\n  creep : A.Point → ℝ → V\n  rate : A.Point → ℝ → V\n  damageRate : A.Point → ℝ → ℝ\n  history : A.body.IsHistory A.load A.mismatch A.time move stress creep rate\n  integrable : MeasureTheory.IntegrableOn (fun t => ∑ i, A.body.φ i * (A.weight i * damageRate i t)) (Set.Icc 0 A.time)\n  MeasureTheory.volume",
+  "rests": [
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.IsRun",
+   "Part7.Solid.IsHistory",
+   "Part9.Component"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": "Part9.Example.course_both"
+ },
+ "Part9.Component.Course.StaysIn": {
+  "kind": "def",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Component.lean",
+  "line": 79,
+  "doc": "The cast **stays in the band** of width `l`: at every point and time its stress, creep rate and\ndamage rate are a triple that the band allows.",
+  "statement": "Part9.Component.Course.StaysIn.{u_1, u_2} {V : Type u_1} {L : Type u_2} [NormedAddCommGroup V]\n  [InnerProductSpace ℝ V] {A : Part9.Component V L} (c : A.Course) (l : L) : Prop :=\n  ∀ (i : A.Point), ∀ t ∈ Set.Ioo 0 A.time, (c.stress i t, c.rate i t, c.damageRate i t) ∈ A.band l i t",
+  "rests": [
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.IsRun",
+   "Part7.Solid.IsHistory",
+   "Part9.Component",
+   "Part9.Component.Course"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": "Part9.Example.course_both"
+ },
+ "Part9.Component.Course.damage": {
+  "kind": "def",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Component.lean",
+  "line": 75,
+  "doc": "The mean damage of the region at the end.",
+  "statement": "Part9.Component.Course.damage.{u_1, u_2} {V : Type u_1} {L : Type u_2} [NormedAddCommGroup V]\n  [InnerProductSpace ℝ V] {A : Part9.Component V L} (c : A.Course) : ℝ :=\n  ∫ (t : ℝ) in 0..A.time, ∑ i, A.body.φ i * (A.weight i * c.damageRate i t)",
+  "rests": [
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.IsRun",
+   "Part7.Solid.IsHistory",
+   "Part9.Component",
+   "Part9.Component.Course"
+  ],
+  "needs": [],
+  "traps": [
+   "integral"
+  ],
+  "example": "Part9.Example.fast_cast"
+ },
+ "Part9.Component.Trial": {
+  "kind": "structure",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Component.lean",
+  "line": 84,
+  "doc": "**A trial analysis** for the band of width `l`: a run of any material, and at each point and\ntime a number `gap` that bounds `⟪σ' - x, y - r'⟫ + k w d` for every triple `(x, y, d)` of the\nband. `rest` is the residual stress that the creep strain at the start of the trial leaves.",
+  "statement": "Part9.Component.Trial.{u_1, u_2} {V : Type u_1} {L : Type u_2} [NormedAddCommGroup V]\n  [InnerProductSpace ℝ V] (A : Part9.Component V L) (l : L) : Type u_1 where\n  factor : ℝ\n  move : ℝ → A.Move\n  stress : A.Point → ℝ → V\n  creep : A.Point → ℝ → V\n  rate : A.Point → ℝ → V\n  rest : A.Point → V\n  gap : A.Point → ℝ → ℝ\n  factor_pos : 0 < factor\n  run : A.body.IsRun A.load A.mismatch A.time move stress creep rate\n  residual : A.body.IsResidual rest fun i => creep i 0\n  gap_le : ∀ (i : A.Point),\n  ∀ t ∈ Set.Ioo 0 A.time,\n    ∀ p ∈ A.band l i t, inner ℝ (stress i t - p.1) (p.2.1 - rate i t) + factor * (A.weight i * p.2.2) ≤ gap i t\n  integrable : MeasureTheory.IntegrableOn (fun t => ∑ i, A.body.φ i * gap i t) (Set.Icc 0 A.time) MeasureTheory.volume",
+  "rests": [
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.IsRun",
+   "Part7.Solid.IsResidual",
+   "Part9.Component"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": "Part9.Example.fast_cast"
+ },
+ "Part9.Component.Trial.bound": {
+  "kind": "def",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Component.lean",
+  "line": 109,
+  "doc": "The bound of the trial: the total gap and the energy of the residual stress, over the factor.",
+  "statement": "Part9.Component.Trial.bound.{u_1, u_2} {V : Type u_1} {L : Type u_2} [NormedAddCommGroup V]\n  [InnerProductSpace ℝ V] {A : Part9.Component V L} {l : L} (t : A.Trial l) : ℝ :=\n  ((∫ (s : ℝ) in 0..A.time, ∑ i, A.body.φ i * t.gap i s) + A.body.energy t.rest) / t.factor",
+  "rests": [
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.IsRun",
+   "Part7.Solid.IsResidual",
+   "Part7.Solid.energy",
+   "Part9.Component",
+   "Part9.Component.Trial"
+  ],
+  "needs": [],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": "Part9.Example.fast_cast"
+ },
+ "Part9.Component.Trial.damage_le": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Component.lean",
+  "line": 113,
+  "doc": "**C1 (one trial bounds the damage of every cast in the band).** Creep rate and damage rate may\nbe tied to each other in any way that the band allows.",
+  "statement": "Part9.Component.Trial.damage_le.{u_1, u_2} {V : Type u_1} {L : Type u_2} [NormedAddCommGroup V]\n  [InnerProductSpace ℝ V] {A : Part9.Component V L} {l : L} (t : A.Trial l) {c : A.Course}\n  (h : c.StaysIn l) : c.damage ≤ t.bound",
+  "rests": [
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.IsRun",
+   "Part7.Solid.IsHistory",
+   "Part7.Solid.IsResidual",
+   "Part7.Solid.energy",
+   "Part9.Component",
+   "Part9.Component.Course",
+   "Part9.Component.Course.damage",
+   "Part9.Component.Course.StaysIn",
+   "Part9.Component.Trial",
+   "Part9.Component.Trial.bound"
+  ],
+  "needs": [
+   "c.StaysIn l"
+  ],
+  "traps": [],
+  "example": "Part9.Example.fast_cast"
+ },
+ "Part9.Example.bar_between": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Example.lean",
+  "line": 448,
+  "doc": "A cast with a third of the life of the reference metal and 0.8 of its ductility has between 1.25\nand 3 times its damage (G3).",
+  "statement": "Part9.Example.bar_between {T : ℝ} (hT : 0 < T) :\n  Part9.castDamage Part9.Example.barDamage T (1 / 3) 0.8 ∈\n    Set.Icc (1.25 * Part9.Example.barDamage T) (3 * Part9.Example.barDamage T)",
+  "rests": [
+   "Part7.Example.fading",
+   "Part7.Example.rate₂",
+   "Part9.Example.barDamage",
+   "Part9.castDamage"
+  ],
+  "needs": [
+   "0 < T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part9.Example.bar_failure": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Example.lean",
+  "line": 617,
+  "doc": "The failure probability of the bar is at most the share of the casts with a strength outside two\nlimits (H5).",
+  "statement": "Part9.Example.bar_failure {T : ℝ} (hT : 0 < T) :\n  (ProbabilityTheory.gaussianReal 0 1).real\n      {x |\n        1 ≤\n          Part9.castDamage Part9.Example.barDamage T (Part9.lifeRatio 8 (Real.exp x))\n            (Part9.ductilityRatio 10 8 (Real.exp x))} ≤\n    (ProbabilityTheory.gaussianReal 0 1).real\n      {x |\n        Real.exp x ≤ Part9.Example.barDamage T ^ (1 / 8) ∨\n          Part9.Example.barDamage T ^ (-(1 / (10 - 8))) ≤ Real.exp x}",
+  "rests": [
+   "Part7.Example.fading",
+   "Part7.Example.rate₂",
+   "Part9.Example.barDamage",
+   "Part9.castDamage",
+   "Part9.lifeRatio",
+   "Part9.ductilityRatio"
+  ],
+  "needs": [
+   "0 < T"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part9.Example.bar_level": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Example.lean",
+  "line": 463,
+  "doc": "The two bars under twice the load, made of a metal with 3 times the modulus that creeps 4 times\nand is damaged 5 times as fast at the same stress. Its redistribution time is a twelfth of that of\nthe first bars. At a twelfth of the time the logarithm of the damage of casts with lognormal ratios\nhas the same variance (G8).",
+  "statement": "Part9.Example.bar_level {T : ℝ} (hT : 0 < T) :\n  ProbabilityTheory.variance\n      (fun z =>\n        Real.log\n          (Part9.castDamage\n            (fun T' => ∫ (t : ℝ) in 0..T', 5 * (‖2 • Part9.Example.σ₂ 0 (12 * t)‖ / 10)) (T / 12)\n            (Real.exp z.1) (Real.exp z.2)))\n      ((ProbabilityTheory.gaussianReal 0 1).prod (ProbabilityTheory.gaussianReal 0 1)) =\n    ProbabilityTheory.variance\n      (fun z =>\n        Real.log (Part9.castDamage Part9.Example.barDamage T (Real.exp z.1) (Real.exp z.2)))\n      ((ProbabilityTheory.gaussianReal 0 1).prod (ProbabilityTheory.gaussianReal 0 1))",
+  "rests": [
+   "Part7.Example.fading",
+   "Part7.Example.stress₂",
+   "Part7.Example.rate₂",
+   "Part9.Example.σ₂",
+   "Part9.Example.barDamage",
+   "Part9.castDamage"
+  ],
+  "needs": [
+   "0 < T"
+  ],
+  "traps": [
+   "integral",
+   "logarithm",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part9.Example.bar_of_cast": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Example.lean",
+  "line": 441,
+  "doc": "A cast that creeps twice as fast and has half the ductility: a quarter of the life in the test,\nand twice the damage that the analysis has at the double time (G1).",
+  "statement": "Part9.Example.bar_of_cast (T : ℝ) :\n  ∫ (t : ℝ) in 0..T, 1 * ‖2 • Part7.Example.rate₂ 1 (1 / 2) 0 (2 * t)‖ / (1 / 2 * 10) =\n    Part9.castDamage Part9.Example.barDamage T (1 / 2 / 2) (1 / 2)",
+  "rests": [
+   "Part7.Example.fading",
+   "Part7.Example.rate₂",
+   "Part9.Example.barDamage",
+   "Part9.castDamage"
+  ],
+  "needs": [],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part9.Example.bar_scatter": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Example.lean",
+  "line": 569,
+  "doc": "The damage of the bar then scatters by at most 0.8 (H3).",
+  "statement": "Part9.Example.bar_scatter {T : ℝ} (hT : 0 < T) :\n  √(ProbabilityTheory.variance\n        (fun x =>\n          Real.log\n            (Part9.castDamage Part9.Example.barDamage T (Part9.lifeRatio 8 (Real.exp (0.1 * x)))\n              (Part9.ductilityRatio 10 8 (Real.exp (0.1 * x)))))\n        (ProbabilityTheory.gaussianReal 0 1)) ≤\n    0.8",
+  "rests": [
+   "Part7.Example.fading",
+   "Part7.Example.rate₂",
+   "Part9.Example.barDamage",
+   "Part9.castDamage",
+   "Part9.lifeRatio",
+   "Part9.ductilityRatio"
+  ],
+  "needs": [
+   "0 < T"
+  ],
+  "traps": [
+   "square root",
+   "logarithm"
+  ],
+  "example": ""
+ },
+ "Part9.Example.bar_slowing": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Example.lean",
+  "line": 409,
+  "doc": "The creep rate of the first bar falls with time, so its mean damage rate does not rise (G2).",
+  "statement": "Part9.Example.bar_slowing : Part9.Slowing Part9.Example.barDamage",
+  "rests": [
+   "Part7.Example.fading",
+   "Part7.Example.rate₂",
+   "Part9.Example.barDamage",
+   "Part9.Slowing"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": "Part9.Example.bar_between"
+ },
+ "Part9.Example.bar_variance": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Example.lean",
+  "line": 498,
+  "doc": "Life ratio and ductility ratio are lognormal and independent, with the scatter 1 of their\nlogarithms. The variance of the logarithm of the damage of the bar is at most 2 (G5).",
+  "statement": "Part9.Example.bar_variance {T : ℝ} (hT : 0 < T) :\n  ProbabilityTheory.variance\n      (fun z =>\n        Real.log (Part9.castDamage Part9.Example.barDamage T (Real.exp z.1) (Real.exp z.2)))\n      ((ProbabilityTheory.gaussianReal 0 1).prod (ProbabilityTheory.gaussianReal 0 1)) ≤\n    1 + 1",
+  "rests": [
+   "Part7.Example.fading",
+   "Part7.Example.rate₂",
+   "Part9.Example.barDamage",
+   "Part9.castDamage"
+  ],
+  "needs": [
+   "0 < T"
+  ],
+  "traps": [
+   "logarithm"
+  ],
+  "example": ""
+ },
+ "Part9.Example.bar_weights": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Example.lean",
+  "line": 458,
+  "doc": "The weights of life and ductility in the bar at any time (G4).",
+  "statement": "Part9.Example.bar_weights {T : ℝ} (hT : 0 < T) :\n  Part9.rateRatio Part9.Example.barDamage (1 / 1 * T) ∈ Set.Icc 0 1",
+  "rests": [
+   "Part7.Example.fading",
+   "Part7.Example.rate₂",
+   "Part9.Example.barDamage",
+   "Part9.rateRatio"
+  ],
+  "needs": [
+   "0 < T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part9.Example.bar_worst": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Example.lean",
+  "line": 608,
+  "doc": "With the stress exponents 10 and 8 a stronger cast has less damage in the bar if `κ` is above\n0.2 (H4).",
+  "statement": "Part9.Example.bar_worst {T : ℝ} (hT : 0 < T)\n  (h : 0.2 < Part9.rateRatio Part9.Example.barDamage (1 ^ (-10) * T)) :\n  ∃ v < 0,\n    HasDerivAt\n      (fun x =>\n        Real.log\n          (Part9.castDamage Part9.Example.barDamage T (Part9.lifeRatio 8 (Real.exp x))\n            (Part9.ductilityRatio 10 8 (Real.exp x))))\n      v (Real.log 1)",
+  "rests": [
+   "Part7.Example.fading",
+   "Part7.Example.rate₂",
+   "Part9.Example.barDamage",
+   "Part9.castDamage",
+   "Part9.rateRatio",
+   "Part9.lifeRatio",
+   "Part9.ductilityRatio"
+  ],
+  "needs": [
+   "0 < T",
+   "0.2 < Part9.rateRatio Part9.Example.barDamage (1 ^ (-10) * T)"
+  ],
+  "traps": [
+   "logarithm",
+   "real power"
+  ],
+  "example": ""
+ },
+ "Part9.Example.correlation_no_help": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Example.lean",
+  "line": 377,
+  "doc": "Creep strain and ductility may have any rank correlation from -0.99 to 0.46, and the failure\nprobability can still be 0.1 (D3).",
+  "statement": "Part9.Example.correlation_no_help {r : ℝ} (h : r ∈ Set.Icc (-0.99) 0.46) :\n  ∃ γ,\n    Part9.IsLink γ Part9.ranks Part9.Example.ductility ∧\n      Part9.failureProbability γ id = 0.1 ∧\n        Part9.rankCorrelation γ Part9.ranks Part9.Example.ductility = r",
+  "rests": [
+   "Part9.Example.ductility",
+   "Part9.IsLink",
+   "Part9.failureProbability",
+   "Part9.rankCorrelation",
+   "Part9.ranks"
+  ],
+  "needs": [
+   "r ∈ Set.Icc (-0.99) 0.46"
+  ],
+  "traps": [],
+  "example": ""
+ },
+ "Part9.Example.fast_cast": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Example.lean",
+  "line": 254,
+  "doc": "A cast twice as fast as the reference metal, with twice its damage rate, is in a band of the\nwidth `log 2` (C1).",
+  "statement": "Part9.Example.fast_cast (T : NNReal) :\n  (Part9.Example.course Part9.Example.both T (Real.log 2, Real.log 2)).damage ≤\n    (Part9.Example.trial Part9.Example.both T (Real.log 2)).bound",
+  "rests": [
+   "Part7.Example.fading",
+   "Part7.Example.stress₂",
+   "Part7.Example.rate₂",
+   "Part7.Example.creep₂",
+   "Part7.Example.strain₂",
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.IsRun",
+   "Part7.Solid.IsHistory",
+   "Part7.Solid.IsResidual",
+   "Part7.Solid.energy",
+   "Part9.Component",
+   "Part9.Component.Course",
+   "Part9.Component.Course.damage",
+   "Part9.Component.Trial",
+   "Part9.Component.Trial.bound",
+   "Part9.Example.slowness",
+   "Part9.Example.σ₂",
+   "Part9.Example.body",
+   "Part9.Example.bars",
+   "Part9.Example.course",
+   "Part9.Example.gapBound",
+   "Part9.Example.trial",
+   "Part9.Example.both"
+  ],
+  "needs": [],
+  "traps": [
+   "logarithm"
+  ],
+  "example": ""
+ },
+ "Part9.Example.fiftynine_casts": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Example.lean",
+  "line": 233,
+  "doc": "59 casts: the chance that more than 5 % of all casts lie above the highest score is below 5 %\n(B1).",
+  "statement": "Part9.Example.fiftynine_casts (Q : MeasureTheory.Measure ℝ)\n  [MeasureTheory.IsProbabilityMeasure Q] :\n  (MeasureTheory.Measure.pi fun x => Q).real {x | 5e-2 < Q.real (Set.Ioi (Part9.highest x 0))} <\n    5e-2",
+  "rests": [
+   "Part9.highest"
+  ],
+  "needs": [
+   "MeasureTheory.IsProbabilityMeasure Q"
+  ],
+  "traps": [],
+  "example": ""
+ },
+ "Part9.Example.held_bar_of_steel": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Example.lean",
+  "line": 626,
+  "doc": "With the stress exponents 10 and 8, a bar that is held after loading to the stress 1 ends with a\ndamage that grows as the power 1/9 of time, and the logarithm of the damage changes with that of the\nstrength at the rate 8/9 (H7).",
+  "statement": "Part9.Example.held_bar_of_steel :\n  Filter.Tendsto (Part9.rateRatio (Part9.heldDamage 10 8 1 2 1)) Filter.atTop (nhds (1 / 9)) ∧\n    Filter.Tendsto\n      (fun T =>\n        10 * (1 - 8 / 10 - Part9.rateRatio (Part9.heldDamage 10 8 1 2 1) (1.1 ^ (-10) * T)))\n      Filter.atTop (nhds (8 / 9))",
+  "rests": [
+   "Part9.rateRatio",
+   "Part9.relaxed",
+   "Part9.heldDamage"
+  ],
+  "needs": [],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part9.Example.independent_link": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Example.lean",
+  "line": 367,
+  "doc": "For independent quantities the failure probability is at most 0.1 as for any other link (D1).",
+  "statement": "Part9.Example.independent_link :\n  (Part9.ranks.prod Part9.Example.ductility).real {z | z.2 ≤ z.1} ≤ 0.1",
+  "rests": [
+   "Part9.Example.ductility",
+   "Part9.ranks"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": ""
+ },
+ "Part9.Example.nineteen_casts_at_best": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Example.lean",
+  "line": 239,
+  "doc": "The highest of 19 scores as a rule: for some population the next cast is above it with a chance\nof more than 4.9 % (B2).",
+  "statement": "Part9.Example.nineteen_casts_at_best :\n  ∃ Q,\n    MeasureTheory.IsProbabilityMeasure Q ∧\n      Q (Set.Iic 0) = 0 ∧\n        (∃ F, Q (↑F)ᶜ = 0) ∧\n          49e-3 ≤\n            (MeasureTheory.Measure.pi fun x => Q).real\n              {x | Part9.highest (fun i => x i.castSucc) 0 < x (Fin.last 19)}",
+  "rests": [
+   "Part9.highest"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": ""
+ },
+ "Part9.Example.normal_link_of_bars": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Example.lean",
+  "line": 393,
+  "doc": "Two independent standard normal quantities, the median damage 1/2, the scatters 1 and 1/2 of the\nlogarithms and the correlation 1/2 (F1).",
+  "statement": "Part9.Example.normal_link_of_bars :\n  ((ProbabilityTheory.gaussianReal 0 1).prod (ProbabilityTheory.gaussianReal 0 1)).real\n      {p |\n        1 * Real.exp (1 / 2 * (1 / 2 * p.1 + √(1 - (1 / 2) ^ 2) * p.2)) ≤\n          1 / 2 * Real.exp (1 * p.1)} =\n    Part9.normalShare (Real.log (1 / 2 / 1) / Part9.damageScatter 1 (1 / 2) (1 / 2))",
+  "rests": [
+   "Part9.normalShare",
+   "Part9.damageScatter"
+  ],
+  "needs": [],
+  "traps": [
+   "square root",
+   "logarithm",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part9.Example.one_analysis_of_bars": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Example.lean",
+  "line": 384,
+  "doc": "One analysis of the bars in the reference metal, under the steady load for the time 6, gives the\nhighest failure probability of the first bar when the creep factor is spread evenly from 0 to 1 and\nthe ductility from 0.9 to 1.9, for any link (E1).",
+  "statement": "Part9.Example.one_analysis_of_bars :\n  ∃ γ,\n    Part9.IsLink γ Part9.ranks Part9.Example.ductility ∧\n      Part9.failureProbability γ (Part9.gathered 1 6 (Part7.Example.rate₂ 1 (1 / 2) 0)) =\n        Part9.riskLimit Part9.ranks Part9.Example.ductility\n          (Part9.gathered 1 6 (Part7.Example.rate₂ 1 (1 / 2) 0))",
+  "rests": [
+   "Part7.Example.fading",
+   "Part7.Example.rate₂",
+   "Part9.Example.ductility",
+   "Part9.gathered",
+   "Part9.levelRisk",
+   "Part9.riskLimit",
+   "Part9.IsLink",
+   "Part9.failureProbability",
+   "Part9.ranks"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part9.Example.root_scatter": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Example.lean",
+  "line": 580,
+  "doc": "Damage that grows as the square root of time. The logarithm of the life scatters by 1, and that\nof the ductility by 1/2 in the opposite sense. The logarithm of the damage scatters by 1/4 (G7).",
+  "statement": "Part9.Example.root_scatter {T : ℝ} (hT : 0 < T) :\n  √(ProbabilityTheory.variance\n        (fun x =>\n          Real.log\n            (Part9.castDamage (fun t => 0.1 * t ^ (1 / 2)) T (Real.exp x)\n              (Real.exp (-(1 / 2) * x))))\n        (ProbabilityTheory.gaussianReal 0 1)) =\n    1 / 4",
+  "rests": [
+   "Part9.castDamage"
+  ],
+  "needs": [
+   "0 < T"
+  ],
+  "traps": [
+   "square root",
+   "logarithm",
+   "real power",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part9.Example.same_damage": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Example.lean",
+  "line": 596,
+  "doc": "With the stress exponents 10 and 8 and damage that grows as the power 0.2 of time, casts whose\nstrengths scatter all have the same damage (H6).",
+  "statement": "Part9.Example.same_damage {T : ℝ} (hT : 0 < T) :\n  ProbabilityTheory.variance\n      (fun x =>\n        Real.log\n          (Part9.castDamage (fun t => 0.1 * t ^ 0.2) T (Part9.lifeRatio 8 (Real.exp (0.1 * x)))\n            (Part9.ductilityRatio 10 8 (Real.exp (0.1 * x)))))\n      (ProbabilityTheory.gaussianReal 0 1) =\n    0",
+  "rests": [
+   "Part9.castDamage",
+   "Part9.lifeRatio",
+   "Part9.ductilityRatio"
+  ],
+  "needs": [
+   "0 < T"
+  ],
+  "traps": [
+   "logarithm",
+   "real power"
+  ],
+  "example": ""
+ },
+ "Part9.Example.share_of_components": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Example.lean",
+  "line": 311,
+  "doc": "59 casts are tested. The chance that more than 5 % of all casts have a damage above the bound\nin the bars at some time is below 5 % (C5).",
+  "statement": "Part9.Example.share_of_components (P : MeasureTheory.Measure (ℝ × ℝ))\n  [MeasureTheory.IsProbabilityMeasure P] :\n  (MeasureTheory.Measure.pi fun x => P).real\n      {x |\n        5e-2 <\n          P.real\n            {z |\n              ∃ T,\n                (Part9.Example.trial Part9.Example.both T\n                      (Part9.highest (fun i => Part9.Example.score (x i)) 0)).bound <\n                  (Part9.Example.course Part9.Example.both T z).damage}} <\n    5e-2",
+  "rests": [
+   "Part7.Example.fading",
+   "Part7.Example.stress₂",
+   "Part7.Example.rate₂",
+   "Part7.Example.creep₂",
+   "Part7.Example.strain₂",
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.IsRun",
+   "Part7.Solid.IsHistory",
+   "Part7.Solid.IsResidual",
+   "Part7.Solid.energy",
+   "Part9.highest",
+   "Part9.Component",
+   "Part9.Component.Course",
+   "Part9.Component.Course.damage",
+   "Part9.Component.Trial",
+   "Part9.Component.Trial.bound",
+   "Part9.Example.slowness",
+   "Part9.Example.σ₂",
+   "Part9.Example.body",
+   "Part9.Example.bars",
+   "Part9.Example.course",
+   "Part9.Example.gapBound",
+   "Part9.Example.trial",
+   "Part9.Example.score",
+   "Part9.Example.both"
+  ],
+  "needs": [
+   "MeasureTheory.IsProbabilityMeasure P"
+  ],
+  "traps": [],
+  "example": ""
+ },
+ "Part9.Example.strength_scatter": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Example.lean",
+  "line": 557,
+  "doc": "A lognormal strength with the scatter 0.1: the test lives scatter by 0.8 and the ductilities by\n0.2 if the stress exponents are 10 and 8 (H2).",
+  "statement": "Part9.Example.strength_scatter :\n  √(ProbabilityTheory.variance (fun x => Real.log (Part9.lifeRatio 8 (Real.exp (0.1 * x))))\n          (ProbabilityTheory.gaussianReal 0 1)) =\n      0.8 ∧\n    √(ProbabilityTheory.variance\n          (fun x => Real.log (Part9.ductilityRatio 10 8 (Real.exp (0.1 * x))))\n          (ProbabilityTheory.gaussianReal 0 1)) =\n      0.2",
+  "rests": [
+   "Part9.lifeRatio",
+   "Part9.ductilityRatio"
+  ],
+  "needs": [],
+  "traps": [
+   "square root",
+   "logarithm"
+  ],
+  "example": ""
+ },
+ "Part9.Example.twentieth_bar": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Example.lean",
+  "line": 520,
+  "doc": "19 casts are tested. The chance that the bar of the next cast has more damage at any time than\nthe highest scatter factor times the damage in the reference metal is at most 5 % (G6).",
+  "statement": "Part9.Example.twentieth_bar (P : MeasureTheory.Measure (ℝ × ℝ))\n  [MeasureTheory.IsProbabilityMeasure P] :\n  (MeasureTheory.Measure.pi fun x => P).real\n      {z |\n        ∃ T,\n          Part9.highest\n                (fun i =>\n                  Part9.scatterFactor (Real.exp (z i.castSucc).1) (Real.exp (z i.castSucc).2))\n                0 *\n              Part9.Example.barDamage ↑T <\n            Part9.castDamage Part9.Example.barDamage (↑T) (Real.exp (z (Fin.last 19)).1)\n              (Real.exp (z (Fin.last 19)).2)} ≤\n    1 / 20",
+  "rests": [
+   "Part7.Example.fading",
+   "Part7.Example.rate₂",
+   "Part9.highest",
+   "Part9.Example.barDamage",
+   "Part9.castDamage",
+   "Part9.scatterFactor"
+  ],
+  "needs": [
+   "MeasureTheory.IsProbabilityMeasure P"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part9.Example.twentieth_cast": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Example.lean",
+  "line": 213,
+  "doc": "Of 20 casts 19 are tested. The twentieth has a score above all of them with a chance of at most\n5 % (A2).",
+  "statement": "Part9.Example.twentieth_cast (P : MeasureTheory.Measure (ℝ × ℝ))\n  [MeasureTheory.IsProbabilityMeasure P] :\n  (MeasureTheory.Measure.pi fun x => P).real\n      {z |\n        Part9.highest (fun i => Part9.Example.score (z i.castSucc)) 0 <\n          Part9.Example.score (z (Fin.last 19))} ≤\n    1 / 20",
+  "rests": [
+   "Part9.highest",
+   "Part9.Example.score"
+  ],
+  "needs": [
+   "MeasureTheory.IsProbabilityMeasure P"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part9.Example.twentieth_component": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Example.lean",
+  "line": 261,
+  "doc": "19 casts are tested. The chance that the bars of the next cast pass their bound for any time is\nat most 5 % (C2).",
+  "statement": "Part9.Example.twentieth_component (P : MeasureTheory.Measure (ℝ × ℝ))\n  [MeasureTheory.IsProbabilityMeasure P] :\n  (MeasureTheory.Measure.pi fun x => P).real\n      {z |\n        ∃ T,\n          (Part9.Example.trial Part9.Example.both T\n                (Part9.highest (fun i => Part9.Example.score (z i.castSucc)) 0)).bound <\n            (Part9.Example.course Part9.Example.both T (z (Fin.last 19))).damage} ≤\n    1 / 20",
+  "rests": [
+   "Part7.Example.fading",
+   "Part7.Example.stress₂",
+   "Part7.Example.rate₂",
+   "Part7.Example.creep₂",
+   "Part7.Example.strain₂",
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.IsRun",
+   "Part7.Solid.IsHistory",
+   "Part7.Solid.IsResidual",
+   "Part7.Solid.energy",
+   "Part9.highest",
+   "Part9.Component",
+   "Part9.Component.Course",
+   "Part9.Component.Course.damage",
+   "Part9.Component.Trial",
+   "Part9.Component.Trial.bound",
+   "Part9.Example.slowness",
+   "Part9.Example.σ₂",
+   "Part9.Example.body",
+   "Part9.Example.bars",
+   "Part9.Example.course",
+   "Part9.Example.gapBound",
+   "Part9.Example.trial",
+   "Part9.Example.score",
+   "Part9.Example.both"
+  ],
+  "needs": [
+   "MeasureTheory.IsProbabilityMeasure P"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part9.Example.two_components": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Example.lean",
+  "line": 274,
+  "doc": "38 casts are tested. Two pairs of bars are made from two other casts. The chance that either\npasses its bound is at most 5 % (C3).",
+  "statement": "Part9.Example.two_components (P : MeasureTheory.Measure (ℝ × ℝ))\n  [MeasureTheory.IsProbabilityMeasure P] (T : NNReal) :\n  (MeasureTheory.Measure.pi fun x => P).real\n      {z |\n        ∃ q,\n          (Part9.Example.trial Part9.Example.both T\n                (Part9.highest (fun i => Part9.Example.score (z (Fin.castAdd 2 i))) 0)).bound <\n            (Part9.Example.course Part9.Example.both T (z (Fin.natAdd 38 q))).damage} ≤\n    1 / 20",
+  "rests": [
+   "Part7.Example.fading",
+   "Part7.Example.stress₂",
+   "Part7.Example.rate₂",
+   "Part7.Example.creep₂",
+   "Part7.Example.strain₂",
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.IsRun",
+   "Part7.Solid.IsHistory",
+   "Part7.Solid.IsResidual",
+   "Part7.Solid.energy",
+   "Part9.highest",
+   "Part9.Component",
+   "Part9.Component.Course",
+   "Part9.Component.Course.damage",
+   "Part9.Component.Trial",
+   "Part9.Component.Trial.bound",
+   "Part9.Example.slowness",
+   "Part9.Example.σ₂",
+   "Part9.Example.body",
+   "Part9.Example.bars",
+   "Part9.Example.course",
+   "Part9.Example.gapBound",
+   "Part9.Example.trial",
+   "Part9.Example.score",
+   "Part9.Example.both"
+  ],
+  "needs": [
+   "MeasureTheory.IsProbabilityMeasure P"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part9.Example.two_groups": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Example.lean",
+  "line": 287,
+  "doc": "The creep rate of 39 casts is measured and the ductility of 39 others. The next cast has one\nnumber of each kind, and nothing is known about their link. The chance that its bars pass the bound\nis at most 5 % (C4).",
+  "statement": "Part9.Example.two_groups (P : MeasureTheory.Measure (ℝ × ℝ))\n  [MeasureTheory.IsProbabilityMeasure P] :\n  (MeasureTheory.Measure.pi fun x => P).real\n      {z |\n        ∃ T,\n          (Part9.Example.trial id T\n                (Part9.highest (fun i => |(z (some (false, i))).1|) 0,\n                  Part9.highest (fun i => |(z (some (true, i))).2|) 0)).bound <\n            (Part9.Example.course id T (z none)).damage} ≤\n    1 / 20",
+  "rests": [
+   "Part7.Example.fading",
+   "Part7.Example.stress₂",
+   "Part7.Example.rate₂",
+   "Part7.Example.creep₂",
+   "Part7.Example.strain₂",
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.IsRun",
+   "Part7.Solid.IsHistory",
+   "Part7.Solid.IsResidual",
+   "Part7.Solid.energy",
+   "Part9.highest",
+   "Part9.Component",
+   "Part9.Component.Course",
+   "Part9.Component.Course.damage",
+   "Part9.Component.Trial",
+   "Part9.Component.Trial.bound",
+   "Part9.Example.slowness",
+   "Part9.Example.σ₂",
+   "Part9.Example.body",
+   "Part9.Example.bars",
+   "Part9.Example.course",
+   "Part9.Example.gapBound",
+   "Part9.Example.trial"
+  ],
+  "needs": [
+   "MeasureTheory.IsProbabilityMeasure P"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part9.Example.two_more_casts": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Example.lean",
+  "line": 224,
+  "doc": "Two casts after 38 tested ones: at most 5 % as well (A3).",
+  "statement": "Part9.Example.two_more_casts (P : MeasureTheory.Measure (ℝ × ℝ))\n  [MeasureTheory.IsProbabilityMeasure P] :\n  (MeasureTheory.Measure.pi fun x => P).real\n      {z |\n        ∃ q,\n          ∀ (i : Fin 38),\n            Part9.Example.score (z (Fin.castAdd 2 i)) <\n              Part9.Example.score (z (Fin.natAdd 38 q))} ≤\n    1 / 20",
+  "rests": [
+   "Part9.Example.score"
+  ],
+  "needs": [
+   "MeasureTheory.IsProbabilityMeasure P"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part9.Example.two_strengths": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Example.lean",
+  "line": 538,
+  "doc": "Two casts with the stress exponents 4 for the creep rate and 2 for the life. The second creeps\n16 times as fast and lives a quarter of the time, so one strength for each explains both (H1).",
+  "statement": "Part9.Example.two_strengths :\n  ∃ S,\n    (∀ (i : Fin 2), 0 < S i) ∧\n      ∃ A B,\n        0 < A ∧\n          0 < B ∧\n            ∀ (i : Fin (Nat.succ 1)) (σ : ℝ),\n              0 < σ →\n                ![1, 16] i * σ ^ 4 = A * (σ / S i) ^ 4 ∧\n                  ![1, 1 / 4] i * σ ^ (-2) = B * (σ / S i) ^ (-2)",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part9.Example.worst_link_of_ranks": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Example.lean",
+  "line": 373,
+  "doc": "Some link has the failure probability 0.1 (D2).",
+  "statement": "Part9.Example.worst_link_of_ranks :\n  ∃ γ, Part9.IsLink γ Part9.ranks Part9.Example.ductility ∧ Part9.failureProbability γ id = 0.1",
+  "rests": [
+   "Part9.Example.ductility",
+   "Part9.IsLink",
+   "Part9.failureProbability",
+   "Part9.ranks"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": ""
+ },
+ "Part9.Exchangeable": {
+  "kind": "def",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Casts.lean",
+  "line": 35,
+  "doc": "The casts are **exchangeable** in their scores `S i`: every reordering of the casts has the same\njoint distribution.",
+  "statement": "Part9.Exchangeable.{u_1, u_2} {Ω : Type u_1} {ι : Type u_2} [MeasurableSpace Ω]\n  (μ : MeasureTheory.Measure Ω) (S : ι → Ω → ℝ) : Prop :=\n  ∀ (π : Equiv.Perm ι),\n  MeasureTheory.Measure.map (fun ω i => S (π i) ω) μ = MeasureTheory.Measure.map (fun ω i => S i ω) μ",
+  "rests": [],
+  "needs": [],
+  "traps": [],
+  "example": "Part9.Example.twentieth_cast"
+ },
+ "Part9.IsLink": {
+  "kind": "structure",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Link.lean",
+  "line": 78,
+  "doc": "A **link** between two scattered quantities with the distributions `P` and `D`: a distribution\nof the pairs that has `P` and `D` as its margins.",
+  "statement": "Part9.IsLink (γ : MeasureTheory.Measure (ℝ × ℝ)) (P D : MeasureTheory.Measure ℝ) : Prop where\n  fst : MeasureTheory.Measure.map Prod.fst γ = P\n  snd : MeasureTheory.Measure.map Prod.snd γ = D",
+  "rests": [],
+  "needs": [],
+  "traps": [],
+  "example": "Part9.Example.worst_link_of_ranks"
+ },
+ "Part9.Slowing": {
+  "kind": "structure",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Scatter.lean",
+  "line": 72,
+  "doc": "The damage `D` as a function of time never falls, and its mean rate up to a time never rises\nwith that time.",
+  "statement": "Part9.Slowing (D : ℝ → ℝ) : Prop where\n  mono : MonotoneOn D (Set.Ioi 0)\n  mean : AntitoneOn (fun t => D t / t) (Set.Ioi 0)",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": "Part9.Example.bar_slowing"
+ },
+ "Part9.between": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Scatter.lean",
+  "line": 139,
+  "doc": "**G3 (between the life ratio and the ductility ratio).** Two components differ only in their\ncasts, with the life ratios `k` and `k'` and the ductility ratios `y` and `y'`. The mean damage rate\nat the point never rises with time in the reference metal. Then the damage changes from the first\ncast to the second by a factor that lies between the inverse ratio of their lives in the test,\n`k / k'`, and the inverse ratio of their ductilities, `y / y'`. Both limits are reached: the first\nif the damage rate is constant, as in the test itself, and the second if the damage has stopped, as\nafter a full relaxation.",
+  "statement": "Part9.between :\n  (∀ {D : ℝ → ℝ},\n      Part9.Slowing D →\n        ∀ {T k y k' y' : ℝ},\n          0 < T →\n            0 < k →\n              0 < y →\n                0 < k' →\n                  0 < y' →\n                    min (k / k') (y / y') * Part9.castDamage D T k y ≤\n                        Part9.castDamage D T k' y' ∧\n                      Part9.castDamage D T k' y' ≤\n                        max (k / k') (y / y') * Part9.castDamage D T k y) ∧\n    ∀ (d T k y k' y' : ℝ),\n      0 < k →\n        0 < y →\n          0 < k' →\n            0 < y' →\n              Part9.castDamage (fun t => d * t) T k' y' =\n                  k / k' * Part9.castDamage (fun t => d * t) T k y ∧\n                Part9.castDamage (fun x => d) T k' y' =\n                  y / y' * Part9.castDamage (fun x => d) T k y",
+  "rests": [
+   "Part9.castDamage",
+   "Part9.Slowing"
+  ],
+  "needs": [
+   "Part9.Slowing D",
+   "0 < T",
+   "0 < k",
+   "0 < y",
+   "0 < k'",
+   "0 < y'"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part9.Example.bar_between"
+ },
+ "Part9.castDamage": {
+  "kind": "def",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Scatter.lean",
+  "line": 31,
+  "doc": "The damage at the time `T` at a point of a component that is made of a cast with the life ratio\n`k` and the ductility ratio `y`. `D` is the damage there as a function of time, if the component is\nmade of the reference metal.",
+  "statement": "Part9.castDamage (D : ℝ → ℝ) (T k y : ℝ) : ℝ :=\n  D (y / k * T) / y",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": "Part9.Example.bar_of_cast"
+ },
+ "Part9.component_of_several_casts": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Component.lean",
+  "line": 143,
+  "doc": "**C3 (a component of several casts).** Of `m + p` exchangeable casts the first `m` are tested.\nThe components of the family `J` are made from the other `p`, for example the parts of a weld or all\npipes of a plant. Every one of them stays in a band that is at least as wide as the score of each of\nthe `p` casts. The chance that the damage of any component exceeds the bound for the highest score\nof the tested casts is at most `p / (m + p)`.",
+  "statement": "Part9.component_of_several_casts.{u_1, u_3, u_4} {V : Type u_1} [NormedAddCommGroup V]\n  [InnerProductSpace ℝ V] {Ω : Type u_3} {J : Type u_4} [MeasurableSpace Ω]\n  {μ : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure μ] {m p : ℕ} [NeZero m]\n  {S : Fin (m + p) → Ω → ℝ} (h : Part9.Exchangeable μ S)\n  (hS : ∀ (i : Fin (m + p)), Measurable (S i)) (A : J → Part9.Component V ℝ)\n  (c : (j : J) → Ω → (A j).Course)\n  (hc : ∀ (j : J) (ω : Ω) (l : ℝ), (∀ (q : Fin p), S (Fin.natAdd m q) ω ≤ l) → (c j ω).StaysIn l)\n  (t : (j : J) → (l : ℝ) → (A j).Trial l) :\n  μ.real\n      {ω | ∃ j, (t j (Part9.highest (fun i => S (Fin.castAdd p i) ω) 0)).bound < (c j ω).damage} ≤\n    ↑p / (↑m + ↑p)",
+  "rests": [
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.IsRun",
+   "Part7.Solid.IsHistory",
+   "Part7.Solid.IsResidual",
+   "Part7.Solid.energy",
+   "Part9.Exchangeable",
+   "Part9.highest",
+   "Part9.Component",
+   "Part9.Component.Course",
+   "Part9.Component.Course.damage",
+   "Part9.Component.Course.StaysIn",
+   "Part9.Component.Trial",
+   "Part9.Component.Trial.bound"
+  ],
+  "needs": [
+   "MeasureTheory.IsProbabilityMeasure μ",
+   "NeZero m",
+   "Part9.Exchangeable μ S",
+   "∀ (i : Fin (m + p)), Measurable (S i)",
+   "∀ (j : J) (ω : Ω) (l : ℝ), (∀ (q : Fin p), S (Fin.natAdd m q) ω ≤ l) → (c j ω).StaysIn l"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part9.Example.two_components"
+ },
+ "Part9.component_scatter": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Strength.lean",
+  "line": 109,
+  "doc": "**H3 (the scatter of a component).** The strength `S` of the cast is random, with any\ndistribution whose logarithm has a finite variance. The mean damage rate at the point never rises\nwith time in the reference metal. Then the standard deviation of the logarithm of the damage is at\nmost the larger of `|m|` and `|m - n|` times that of the logarithm of the strength: the scatter of\nthe damage is no larger than that of the test lives or that of the test ductilities.",
+  "statement": "Part9.component_scatter.{u_1} {Ω : Type u_1} [MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}\n  [MeasureTheory.IsProbabilityMeasure μ] {D : ℝ → ℝ} (h : Part9.Slowing D) (hD : Measurable D)\n  (h0 : ∀ (x : ℝ), 0 < x → 0 < D x) {T : ℝ} (hT : 0 < T) {S : Ω → ℝ} (hS : ∀ (ω : Ω), 0 < S ω)\n  (hSm : Measurable S) (hS2 : MeasureTheory.MemLp (fun ω => Real.log (S ω)) 2 μ) (n m : ℝ) :\n  √(ProbabilityTheory.variance\n        (fun ω =>\n          Real.log\n            (Part9.castDamage D T (Part9.lifeRatio m (S ω)) (Part9.ductilityRatio n m (S ω))))\n        μ) ≤\n    max |m| |m - n| * √(ProbabilityTheory.variance (fun ω => Real.log (S ω)) μ)",
+  "rests": [
+   "Part9.castDamage",
+   "Part9.Slowing",
+   "Part9.lifeRatio",
+   "Part9.ductilityRatio"
+  ],
+  "needs": [
+   "MeasureTheory.IsProbabilityMeasure μ",
+   "Part9.Slowing D",
+   "Measurable D",
+   "∀ (x : ℝ), 0 < x → 0 < D x",
+   "0 < T",
+   "∀ (ω : Ω), 0 < S ω",
+   "Measurable S",
+   "MeasureTheory.MemLp (fun ω => Real.log (S ω)) 2 μ"
+  ],
+  "traps": [
+   "square root",
+   "logarithm"
+  ],
+  "example": "Part9.Example.bar_scatter"
+ },
+ "Part9.confidence": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Population.lean",
+  "line": 50,
+  "doc": "**B1 (confidence).** `m ≥ 1` independent casts are drawn from the population `P` and tested. The\nchance that more than the share `ε` of the population lies above the highest tested score is at most\n`(1 - ε) ^ m`.",
+  "statement": "Part9.confidence {m : ℕ} [NeZero m] (P : MeasureTheory.Measure ℝ)\n  [MeasureTheory.IsProbabilityMeasure P] {ε : ℝ} (hε : ε ≤ 1) :\n  (MeasureTheory.Measure.pi fun x => P).real {x | ε < P.real (Set.Ioi (Part9.highest x 0))} ≤\n    (1 - ε) ^ m",
+  "rests": [
+   "Part9.highest"
+  ],
+  "needs": [
+   "NeZero m",
+   "MeasureTheory.IsProbabilityMeasure P",
+   "ε ≤ 1"
+  ],
+  "traps": [],
+  "example": "Part9.Example.fiftynine_casts"
+ },
+ "Part9.correlation_helps_iff": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/NormalLink.lean",
+  "line": 108,
+  "doc": "**F2 (when a correlation helps).** For the lognormal creep strain and ductility of `F1`, a\nhigher correlation lowers the failure probability if the median damage is below one, raises it if\nthe median damage is above one, and leaves it at one half if the median damage is one.",
+  "statement": "Part9.correlation_helps_iff {x₀ y₀ α β ρ ρ' : ℝ} (hx : 0 < x₀) (hy : 0 < y₀) (hα : 0 < α)\n  (hβ : 0 < β) (h : ρ < ρ') (hρ' : ρ' < 1) :\n  (x₀ / y₀ < 1 →\n      Part9.normalShare (Real.log (x₀ / y₀) / Part9.damageScatter α β ρ') <\n        Part9.normalShare (Real.log (x₀ / y₀) / Part9.damageScatter α β ρ)) ∧\n    (1 < x₀ / y₀ →\n        Part9.normalShare (Real.log (x₀ / y₀) / Part9.damageScatter α β ρ) <\n          Part9.normalShare (Real.log (x₀ / y₀) / Part9.damageScatter α β ρ')) ∧\n      (x₀ / y₀ = 1 → Part9.normalShare (Real.log (x₀ / y₀) / Part9.damageScatter α β ρ) = 1 / 2)",
+  "rests": [
+   "Part9.normalShare",
+   "Part9.damageScatter"
+  ],
+  "needs": [
+   "0 < x₀",
+   "0 < y₀",
+   "0 < α",
+   "0 < β",
+   "ρ < ρ'",
+   "ρ' < 1",
+   "x₀ / y₀ < 1",
+   "1 < x₀ / y₀",
+   "x₀ / y₀ = 1"
+  ],
+  "traps": [
+   "logarithm",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part9.damageScatter": {
+  "kind": "def",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/NormalLink.lean",
+  "line": 56,
+  "doc": "The scatter of the logarithm of the damage: `α` and `β` are the standard deviations of the\nlogarithms of creep strain and ductility, `ρ` is their correlation.",
+  "statement": "Part9.damageScatter (α β ρ : ℝ) : ℝ :=\n  √(α ^ 2 + β ^ 2 - 2 * ρ * α * β)",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "square root"
+  ],
+  "example": "Part9.Example.normal_link_of_bars"
+ },
+ "Part9.damage_of_cast": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Scatter.lean",
+  "line": 41,
+  "doc": "**G1 (one analysis gives the damage for every cast).** The loads and the thermal strains are\nsteady, and the component has been analysed for the reference metal, for as long as needed. In the\nsame state of stress the cast creeps `e` times as fast as the reference metal and its ductility is\n`y` times as high. `f t` is the ductility of the reference metal in the state that the point has at\nthe time `t` of the analysis.\n\n* In a test at a constant stress, with the creep rate `v` and the ductility `w` of the reference\n  metal, the life of the cast is `y / e` times the life `w / v` of the reference metal.\n* The history of the component made of the cast is the one analysis, read at the time `e t`.\n* Its damage at the time `T` is the damage of the analysis at the time `e T`, over `y`. This is\n  `castDamage` with the life ratio `y / e`.",
+  "statement": "Part9.damage_of_cast.{u_1, u_2, u_3} {ι : Type u_1} {U : Type u_2} {V : Type u_3} [Fintype ι]\n  [AddCommGroup U] [_root_.Module ℝ U] [NormedAddCommGroup V] [InnerProductSpace ℝ V]\n  {B : Part7.Solid ι U V} {Q : U →ₗ[ℝ] ℝ} {m : ι → V} {u : ℝ → U} {σ c r : ι → ℝ → V}\n  {s e y T : ℝ} (he : 0 < e) (hy : 0 < y)\n  (h : ∀ (T' : ℝ), B.IsRun (fun x => Q) (fun i x => m i) T' u σ c r) (i : ι) (f : ℝ → ℝ) :\n  (∀ (v w : ℝ), y * w / (e * v) = y / e * (w / v)) ∧\n    (B.IsRun (fun x => Q) (fun i x => m i) T (fun t => u (e * t)) (fun i t => σ i (e * t))\n        (fun i t => c i (e * t)) fun i t => e • r i (e * t)) ∧\n      ∫ (t : ℝ) in 0..T, s * ‖e • r i (e * t)‖ / (y * f (e * t)) =\n        Part9.castDamage (fun T' => ∫ (t : ℝ) in 0..T', s * ‖r i t‖ / f t) T (y / e) y",
+  "rests": [
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.IsRun",
+   "Part9.castDamage"
+  ],
+  "needs": [
+   "0 < e",
+   "0 < y",
+   "∀ (T' : ℝ), B.IsRun (fun x => Q) (fun i x => m i) T' u σ c r"
+  ],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": "Part9.Example.bar_of_cast"
+ },
+ "Part9.damage_variance": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Scatter.lean",
+  "line": 348,
+  "doc": "**G5 (the variance of the logarithm of the damage).** The cast is random, with any joint\ndistribution of life ratio and ductility ratio whose logarithms have finite variances. The mean\ndamage rate at the point never rises with time in the reference metal. Then the variance of the\nlogarithm of the damage is at most the sum of the variances of the logarithms of the two ratios.",
+  "statement": "Part9.damage_variance.{u_1} {Ω : Type u_1} [MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}\n  [MeasureTheory.IsProbabilityMeasure μ] {D : ℝ → ℝ} (h : Part9.Slowing D) (hm : Measurable D)\n  (h0 : ∀ (x : ℝ), 0 < x → 0 < D x) {T : ℝ} (hT : 0 < T) {k y : Ω → ℝ} (hk : ∀ (ω : Ω), 0 < k ω)\n  (hy : ∀ (ω : Ω), 0 < y ω) (hkm : Measurable k) (hym : Measurable y)\n  (hk2 : MeasureTheory.MemLp (fun ω => Real.log (k ω)) 2 μ)\n  (hy2 : MeasureTheory.MemLp (fun ω => Real.log (y ω)) 2 μ) :\n  ProbabilityTheory.variance (fun ω => Real.log (Part9.castDamage D T (k ω) (y ω))) μ ≤\n    ProbabilityTheory.variance (fun ω => Real.log (k ω)) μ +\n      ProbabilityTheory.variance (fun ω => Real.log (y ω)) μ",
+  "rests": [
+   "Part9.castDamage",
+   "Part9.Slowing"
+  ],
+  "needs": [
+   "MeasureTheory.IsProbabilityMeasure μ",
+   "Part9.Slowing D",
+   "Measurable D",
+   "∀ (x : ℝ), 0 < x → 0 < D x",
+   "0 < T",
+   "∀ (ω : Ω), 0 < k ω",
+   "∀ (ω : Ω), 0 < y ω",
+   "Measurable k",
+   "Measurable y",
+   "MeasureTheory.MemLp (fun ω => Real.log (k ω)) 2 μ",
+   "MeasureTheory.MemLp (fun ω => Real.log (y ω)) 2 μ"
+  ],
+  "traps": [
+   "logarithm"
+  ],
+  "example": "Part9.Example.bar_variance"
+ },
+ "Part9.ductilityRatio": {
+  "kind": "def",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Strength.lean",
+  "line": 84,
+  "doc": "The ductility ratio of a cast with the strength `S`: its life ratio times the ratio `S ^ (-n)`\nof the creep rates.",
+  "statement": "Part9.ductilityRatio (n m S : ℝ) : ℝ :=\n  S ^ (m - n)",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "real power"
+  ],
+  "example": "Part9.Example.strength_scatter"
+ },
+ "Part9.every_component": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Component.lean",
+  "line": 125,
+  "doc": "**C2 (every component of the next cast).** Of `m + 1` exchangeable casts the first `m` are\ntested. The score `S i` of a cast is the width of the band that it needs. Let `J` be any family of\ncomponents made from the last cast, however many, each with its own shape, loads, temperature and\nregion. The last cast stays, in all of them, in every band at least as wide as its score. Each\ncomponent has a trial analysis for each width. The chance that the damage of any one of the\ncomponents exceeds the bound for the highest score of the tested casts is at most `1 / (m + 1)`,\nfor the second highest score `2 / (m + 1)`, and so on.",
+  "statement": "Part9.every_component.{u_1, u_3, u_4} {V : Type u_1} [NormedAddCommGroup V]\n  [InnerProductSpace ℝ V] {Ω : Type u_3} {J : Type u_4} [MeasurableSpace Ω]\n  {μ : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure μ] {m : ℕ}\n  {S : Fin (m + 1) → Ω → ℝ} (h : Part9.Exchangeable μ S)\n  (hS : ∀ (i : Fin (m + 1)), Measurable (S i)) (k : Fin m) (A : J → Part9.Component V ℝ)\n  (c : (j : J) → Ω → (A j).Course)\n  (hc : ∀ (j : J) (ω : Ω) (l : ℝ), S (Fin.last m) ω ≤ l → (c j ω).StaysIn l)\n  (t : (j : J) → (l : ℝ) → (A j).Trial l) :\n  μ.real {ω | ∃ j, (t j (Part9.highest (fun i => S i.castSucc ω) k)).bound < (c j ω).damage} ≤\n    (↑↑k + 1) / (↑m + 1)",
+  "rests": [
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.IsRun",
+   "Part7.Solid.IsHistory",
+   "Part7.Solid.IsResidual",
+   "Part7.Solid.energy",
+   "Part9.Exchangeable",
+   "Part9.highest",
+   "Part9.Component",
+   "Part9.Component.Course",
+   "Part9.Component.Course.damage",
+   "Part9.Component.Course.StaysIn",
+   "Part9.Component.Trial",
+   "Part9.Component.Trial.bound"
+  ],
+  "needs": [
+   "MeasureTheory.IsProbabilityMeasure μ",
+   "Part9.Exchangeable μ S",
+   "∀ (i : Fin (m + 1)), Measurable (S i)",
+   "∀ (j : J) (ω : Ω) (l : ℝ), S (Fin.last m) ω ≤ l → (c j ω).StaysIn l"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part9.Example.twentieth_component"
+ },
+ "Part9.exchangeable_of_independent": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Casts.lean",
+  "line": 40,
+  "doc": "**A1 (independent casts are exchangeable).** Casts that are drawn independently, with scores of\none distribution `P`, are exchangeable.",
+  "statement": "Part9.exchangeable_of_independent.{u_1, u_2} {Ω : Type u_1} {ι : Type u_2} [MeasurableSpace Ω]\n  {μ : MeasureTheory.Measure Ω} [Finite ι] [MeasureTheory.IsProbabilityMeasure μ] {S : ι → Ω → ℝ}\n  {P : MeasureTheory.Measure ℝ} (hS : ∀ (i : ι), Measurable (S i))\n  (hP : ∀ (i : ι), MeasureTheory.Measure.map (S i) μ = P) (h : ProbabilityTheory.iIndepFun S μ) :\n  Part9.Exchangeable μ S",
+  "rests": [
+   "Part9.Exchangeable"
+  ],
+  "needs": [
+   "Finite ι",
+   "MeasureTheory.IsProbabilityMeasure μ",
+   "∀ (i : ι), Measurable (S i)",
+   "∀ (i : ι), MeasureTheory.Measure.map (S i) μ = P",
+   "ProbabilityTheory.iIndepFun S μ"
+  ],
+  "traps": [],
+  "example": "Part9.Example.twentieth_cast"
+ },
+ "Part9.exists_worst_link": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Link.lean",
+  "line": 288,
+  "doc": "**D2 (the limit is attained).** For any two distributions there is a link for which the failure\nprobability is the limit.",
+  "statement": "Part9.exists_worst_link (P D : MeasureTheory.Measure ℝ) [MeasureTheory.IsProbabilityMeasure P]\n  [MeasureTheory.IsProbabilityMeasure D] {G : ℝ → ℝ} (hG : Monotone G) :\n  ∃ γ, Part9.IsLink γ P D ∧ Part9.failureProbability γ G = Part9.riskLimit P D G",
+  "rests": [
+   "Part9.levelRisk",
+   "Part9.riskLimit",
+   "Part9.IsLink",
+   "Part9.failureProbability"
+  ],
+  "needs": [
+   "MeasureTheory.IsProbabilityMeasure P",
+   "MeasureTheory.IsProbabilityMeasure D",
+   "Monotone G"
+  ],
+  "traps": [],
+  "example": "Part9.Example.worst_link_of_ranks"
+ },
+ "Part9.failureProbability": {
+  "kind": "def",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Link.lean",
+  "line": 84,
+  "doc": "The failure probability under the link `γ`: the creep strain `G a` reaches the ductility.",
+  "statement": "Part9.failureProbability (γ : MeasureTheory.Measure (ℝ × ℝ)) (G : ℝ → ℝ) : ℝ :=\n  γ.real {z | z.2 ≤ G z.1}",
+  "rests": [],
+  "needs": [],
+  "traps": [],
+  "example": "Part9.Example.worst_link_of_ranks"
+ },
+ "Part9.failure_le": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Link.lean",
+  "line": 50,
+  "doc": "**D1 (a limit for any link).** `a` is the creep factor of a cast, `y` its ductility and `x` the\ncreep strain at a location, at most `G a`. `G` never falls. Whatever the link between `a` and `y`:\nthe failure probability is at most the risk of any strain level, and so at most the limit. If an\nassessment with the creep factor `a₀` and the ductility `y₀` finds no failure, `G a₀ < y₀`, the\nfailure probability is at most the chance of a higher factor plus that of a lower ductility.",
+  "statement": "Part9.failure_le.{u_1} {Ω : Type u_1} [MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}\n  [MeasureTheory.IsProbabilityMeasure μ] {a y x : Ω → ℝ} (ha : Measurable a) (hy : Measurable y)\n  {G : ℝ → ℝ} (hG : Monotone G) (hx : ∀ (ω : Ω), x ω ≤ G (a ω)) :\n  (∀ (l : ℝ),\n      μ.real {ω | y ω ≤ x ω} ≤\n        Part9.levelRisk (MeasureTheory.Measure.map a μ) (MeasureTheory.Measure.map y μ) G l) ∧\n    μ.real {ω | y ω ≤ x ω} ≤\n        Part9.riskLimit (MeasureTheory.Measure.map a μ) (MeasureTheory.Measure.map y μ) G ∧\n      ∀ (a₀ y₀ : ℝ),\n        G a₀ < y₀ → μ.real {ω | y ω ≤ x ω} ≤ μ.real {ω | a₀ < a ω} + μ.real {ω | y ω < y₀}",
+  "rests": [
+   "Part9.levelRisk",
+   "Part9.riskLimit"
+  ],
+  "needs": [
+   "MeasureTheory.IsProbabilityMeasure μ",
+   "Measurable a",
+   "Measurable y",
+   "Monotone G",
+   "∀ (ω : Ω), x ω ≤ G (a ω)",
+   "G a₀ < y₀"
+  ],
+  "traps": [],
+  "example": "Part9.Example.independent_link"
+ },
+ "Part9.failure_of_strength": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Strength.lean",
+  "line": 177,
+  "doc": "**H5 (the failure probability from one analysis).** The component made of the reference metal\nhas the damage `d` below 1 at the point, and the mean damage rate there never rises with time. The\nstress exponents satisfy `0 < m < n`. Then the point fails, with a damage of 1 or more, only if the\nstrength of the cast is at most `d ^ (1 / m)` or at least `d ^ (-1 / (n - m))`. So for every\ndistribution of the strength the failure probability is at most the share of the casts outside these\ntwo limits.",
+  "statement": "Part9.failure_of_strength.{u_1} {Ω : Type u_1} [MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}\n  {D : ℝ → ℝ} (h : Part9.Slowing D) {T : ℝ} (hT : 0 < T) (h0 : 0 < D T) {n m : ℝ} (hm : 0 < m)\n  (hmn : m < n) [MeasureTheory.IsProbabilityMeasure μ] {S : Ω → ℝ} (hS : ∀ (ω : Ω), 0 < S ω) :\n  (∀ (ω : Ω),\n      1 ≤ Part9.castDamage D T (Part9.lifeRatio m (S ω)) (Part9.ductilityRatio n m (S ω)) →\n        S ω ≤ D T ^ (1 / m) ∨ D T ^ (-(1 / (n - m))) ≤ S ω) ∧\n    μ.real\n        {ω |\n          1 ≤ Part9.castDamage D T (Part9.lifeRatio m (S ω)) (Part9.ductilityRatio n m (S ω))} ≤\n      μ.real {ω | S ω ≤ D T ^ (1 / m) ∨ D T ^ (-(1 / (n - m))) ≤ S ω}",
+  "rests": [
+   "Part9.castDamage",
+   "Part9.Slowing",
+   "Part9.lifeRatio",
+   "Part9.ductilityRatio"
+  ],
+  "needs": [
+   "Part9.Slowing D",
+   "0 < T",
+   "0 < D T",
+   "0 < m",
+   "m < n",
+   "MeasureTheory.IsProbabilityMeasure μ",
+   "∀ (ω : Ω), 0 < S ω",
+   "1 ≤ Part9.castDamage D T (Part9.lifeRatio m (S ω)) (Part9.ductilityRatio n m (S ω))"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part9.Example.bar_failure"
+ },
+ "Part9.gathered": {
+  "kind": "def",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Factor.lean",
+  "line": 24,
+  "doc": "The equivalent creep strain that a point with the creep rate `r` has gathered at the time `T` in\nthe metal that creeps `a` times as fast. `s` turns the size of a creep rate into the equivalent\nrate, `√(2/3)` for tensors.",
+  "statement": "Part9.gathered.{u_3} {V : Type u_3} [NormedAddCommGroup V] (s T : ℝ) (r : ℝ → V) (a : ℝ) : ℝ :=\n  ∫ (t : ℝ) in 0..max a 0 * T, s * ‖r t‖",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "integral"
+  ],
+  "example": "Part9.Example.one_analysis_of_bars"
+ },
+ "Part9.heldDamage": {
+  "kind": "def",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Strength.lean",
+  "line": 244,
+  "doc": "The damage of the held bar at the time `T`. The life in a test at the stress `σ` is\n`B σ ^ (-m)`.",
+  "statement": "Part9.heldDamage (n m c B s₀ T : ℝ) : ℝ :=\n  ∫ (t : ℝ) in 0..T, Part9.relaxed n c s₀ t ^ m / B",
+  "rests": [
+   "Part9.relaxed"
+  ],
+  "needs": [],
+  "traps": [
+   "integral",
+   "real power",
+   "division"
+  ],
+  "example": "Part9.Example.held_bar_of_steel"
+ },
+ "Part9.held_bar": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Strength.lean",
+  "line": 317,
+  "doc": "**H7 (a held bar).** A bar is loaded to the stress `s₀` and then held at that length. The\nmodulus times the creep rate is `c σ ^ n` and the life in a test is `B σ ^ (-m)`, with\n`0 < m < n - 1`. The stress falls as `relaxed`, and the mean damage rate never rises. As time goes\non, the damage rate over the mean damage rate tends to `1 - m / (n - 1)`. So for a cast with the\nstrength `S` the logarithm of the damage changes with the logarithm of the strength at a rate that\ntends to `m / (n - 1)`, against `-m` in the test at a constant stress.",
+  "statement": "Part9.held_bar {n m c B s₀ : ℝ} (hm : 0 < m) (hmn : m < n - 1) (hc : 0 < c) (hB : 0 < B)\n  (hs : 0 < s₀) :\n  (Part9.relaxed n c s₀ 0 = s₀ ∧\n      ∀ (t : ℝ),\n        0 ≤ t → HasDerivAt (Part9.relaxed n c s₀) (-(c * Part9.relaxed n c s₀ t ^ n)) t) ∧\n    Part9.Slowing (Part9.heldDamage n m c B s₀) ∧\n      Filter.Tendsto (Part9.rateRatio (Part9.heldDamage n m c B s₀)) Filter.atTop\n          (nhds (1 - m / (n - 1))) ∧\n        ∀ (S : ℝ),\n          0 < S →\n            Filter.Tendsto\n              (fun T =>\n                n * (1 - m / n - Part9.rateRatio (Part9.heldDamage n m c B s₀) (S ^ (-n) * T)))\n              Filter.atTop (nhds (m / (n - 1)))",
+  "rests": [
+   "Part9.Slowing",
+   "Part9.rateRatio",
+   "Part9.relaxed",
+   "Part9.heldDamage"
+  ],
+  "needs": [
+   "0 < m",
+   "m < n - 1",
+   "0 < c",
+   "0 < B",
+   "0 < s₀",
+   "0 ≤ t",
+   "0 < S"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part9.Example.held_bar_of_steel"
+ },
+ "Part9.highest": {
+  "kind": "def",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Casts.lean",
+  "line": 53,
+  "doc": "The scores in falling order: `highest s 0` is the highest, `highest s 1` the second.",
+  "statement": "Part9.highest {m : ℕ} (s : Fin m → ℝ) (k : Fin m) : ℝ :=\n  s ((Tuple.sortDesc s) k)",
+  "rests": [],
+  "needs": [],
+  "traps": [],
+  "example": "Part9.Example.twentieth_cast"
+ },
+ "Part9.levelRisk": {
+  "kind": "def",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Link.lean",
+  "line": 31,
+  "doc": "What a strain level `x` is worth: the chance that the creep strain is above it, plus the chance\nthat the ductility is not.",
+  "statement": "Part9.levelRisk (P D : MeasureTheory.Measure ℝ) (G : ℝ → ℝ) (x : ℝ) : ℝ :=\n  P.real {a | x < G a} + D.real (Set.Iic x)",
+  "rests": [],
+  "needs": [],
+  "traps": [],
+  "example": "Part9.Example.limit"
+ },
+ "Part9.lifeRatio": {
+  "kind": "def",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Strength.lean",
+  "line": 81,
+  "doc": "The life ratio of a cast with the strength `S`, over the strength 1 of the reference metal.",
+  "statement": "Part9.lifeRatio (m S : ℝ) : ℝ :=\n  S ^ m",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "real power"
+  ],
+  "example": "Part9.Example.strength_scatter"
+ },
+ "Part9.next_cast": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Casts.lean",
+  "line": 113,
+  "doc": "**A2 (the next cast).** Of `m + 1` exchangeable casts the first `m` are tested. The chance that\nthe score of the last one lies above the highest score of the tested ones is at most `1 / (m + 1)`,\nabove the second highest at most `2 / (m + 1)`, and so on. The place `k` is counted from zero.",
+  "statement": "Part9.next_cast.{u_1} {Ω : Type u_1} [MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω} {m : ℕ}\n  [MeasureTheory.IsProbabilityMeasure μ] {S : Fin (m + 1) → Ω → ℝ} (h : Part9.Exchangeable μ S)\n  (hS : ∀ (i : Fin (m + 1)), Measurable (S i)) (k : Fin m) :\n  μ.real {ω | Part9.highest (fun i => S i.castSucc ω) k < S (Fin.last m) ω} ≤ (↑↑k + 1) / (↑m + 1)",
+  "rests": [
+   "Part9.Exchangeable",
+   "Part9.highest"
+  ],
+  "needs": [
+   "MeasureTheory.IsProbabilityMeasure μ",
+   "Part9.Exchangeable μ S",
+   "∀ (i : Fin (m + 1)), Measurable (S i)"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part9.Example.twentieth_cast"
+ },
+ "Part9.no_better_rule": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Population.lean",
+  "line": 159,
+  "doc": "**B2 (no rule promises more).** Take any rule `B` that turns the scores of `m` tested casts into\na limit. There is a population of casts, with finitely many positive scores, for which the next\ncast passes the limit with a chance as close to `1 / (m + 1)` as one likes, or a greater one. All\n`m + 1` casts are independent.",
+  "statement": "Part9.no_better_rule {m : ℕ} (B : (Fin m → ℝ) → ℝ) {η : ℝ} (hη : 0 < η) :\n  ∃ P,\n    MeasureTheory.IsProbabilityMeasure P ∧\n      P (Set.Iic 0) = 0 ∧\n        (∃ F, P (↑F)ᶜ = 0) ∧\n          1 / (↑m + 1) - η ≤\n            (MeasureTheory.Measure.pi fun x => P).real {x | B (Fin.init x) < x (Fin.last m)}",
+  "rests": [],
+  "needs": [
+   "0 < η"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part9.Example.nineteen_casts_at_best"
+ },
+ "Part9.normalShare": {
+  "kind": "def",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/NormalLink.lean",
+  "line": 25,
+  "doc": "The share of a standard normal quantity up to `x`.",
+  "statement": "Part9.normalShare (x : ℝ) : ℝ :=\n  (ProbabilityTheory.gaussianReal 0 1).real (Set.Iic x)",
+  "rests": [],
+  "needs": [],
+  "traps": [],
+  "example": "Part9.Example.normal_link_of_bars"
+ },
+ "Part9.normal_link": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/NormalLink.lean",
+  "line": 67,
+  "doc": "**F1 (a normal link).** `z` and `w` are independent standard normal quantities. The creep strain\nis `x₀ exp (α z)` and the ductility `y₀ exp (β (ρ z + √(1 - ρ²) w))`: both are lognormal, with the\nmedians `x₀` and `y₀`, and the correlation of their logarithms is `ρ`, between -1 and 1. The\nfailure probability is the normal share of the logarithm of the median damage `x₀ / y₀` over its\nscatter.",
+  "statement": "Part9.normal_link.{u_1} {Ω : Type u_1} [MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}\n  {z w : Ω → ℝ} (hz : ProbabilityTheory.HasLaw z (ProbabilityTheory.gaussianReal 0 1) μ)\n  (hw : ProbabilityTheory.HasLaw w (ProbabilityTheory.gaussianReal 0 1) μ)\n  (hzw : ProbabilityTheory.IndepFun z w μ) {x₀ y₀ α β ρ : ℝ} (hx : 0 < x₀) (hy : 0 < y₀)\n  (hα : 0 < α) (hβ : 0 < β) (hρ : -1 < ρ) (hρ' : ρ < 1) :\n  μ.real {ω | y₀ * Real.exp (β * (ρ * z ω + √(1 - ρ ^ 2) * w ω)) ≤ x₀ * Real.exp (α * z ω)} =\n    Part9.normalShare (Real.log (x₀ / y₀) / Part9.damageScatter α β ρ)",
+  "rests": [
+   "Part9.normalShare",
+   "Part9.damageScatter"
+  ],
+  "needs": [
+   "ProbabilityTheory.HasLaw z (ProbabilityTheory.gaussianReal 0 1) μ",
+   "ProbabilityTheory.HasLaw w (ProbabilityTheory.gaussianReal 0 1) μ",
+   "ProbabilityTheory.IndepFun z w μ",
+   "0 < x₀",
+   "0 < y₀",
+   "0 < α",
+   "0 < β",
+   "-1 < ρ",
+   "ρ < 1"
+  ],
+  "traps": [
+   "square root",
+   "logarithm",
+   "division"
+  ],
+  "example": "Part9.Example.normal_link_of_bars"
+ },
+ "Part9.one_analysis": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Factor.lean",
+  "line": 30,
+  "doc": "**E1 (one analysis for every link).** The loads and the thermal strains are steady. One analysis\nhas been carried out for the metal with the creep factor 1, for as long as needed. The metal with\nthe factor `a` creeps `a` times as fast at every stress.\n\n* Its history up to the time `T` is the one analysis, read at the time `a t`, and its equivalent\n  creep strain at a point is that of the one analysis at the time `a T`.\n* This strain never falls with `a`.\n* So for every link between the factor and the ductility, the probability that the creep strain at\n  the point reaches the ductility is at most the limit that the one analysis gives, and for one link\n  it is the limit.",
+  "statement": "Part9.one_analysis.{u_1, u_2, u_3} {ι : Type u_1} {U : Type u_2} {V : Type u_3} [Fintype ι]\n  [AddCommGroup U] [_root_.Module ℝ U] [NormedAddCommGroup V] [InnerProductSpace ℝ V]\n  {B : Part7.Solid ι U V} {Q : U →ₗ[ℝ] ℝ} {m : ι → V} {u : ℝ → U} {σ c r : ι → ℝ → V} {T s : ℝ}\n  (hT : 0 ≤ T) (hs : 0 ≤ s) (h : ∀ (T' : ℝ), B.IsRun (fun x => Q) (fun i x => m i) T' u σ c r)\n  (i : ι) (hint : ∀ (T' : ℝ), IntervalIntegrable (fun t => s * ‖r i t‖) MeasureTheory.volume 0 T')\n  (P D : MeasureTheory.Measure ℝ) [MeasureTheory.IsProbabilityMeasure P]\n  [MeasureTheory.IsProbabilityMeasure D] :\n  (∀ (a : ℝ),\n      0 < a →\n        (B.IsRun (fun x => Q) (fun i x => m i) T (fun t => u (a * t)) (fun i t => σ i (a * t))\n            (fun i t => c i (a * t)) fun i t => a • r i (a * t)) ∧\n          ∫ (t : ℝ) in 0..T, s * ‖a • r i (a * t)‖ = Part9.gathered s T (r i) a) ∧\n    Monotone (Part9.gathered s T (r i)) ∧\n      (∀ (γ : MeasureTheory.Measure (ℝ × ℝ)),\n          Part9.IsLink γ P D →\n            Part9.failureProbability γ (Part9.gathered s T (r i)) ≤\n              Part9.riskLimit P D (Part9.gathered s T (r i))) ∧\n        ∃ γ,\n          Part9.IsLink γ P D ∧\n            Part9.failureProbability γ (Part9.gathered s T (r i)) =\n              Part9.riskLimit P D (Part9.gathered s T (r i))",
+  "rests": [
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.IsRun",
+   "Part9.gathered",
+   "Part9.levelRisk",
+   "Part9.riskLimit",
+   "Part9.IsLink",
+   "Part9.failureProbability"
+  ],
+  "needs": [
+   "0 ≤ T",
+   "0 ≤ s",
+   "∀ (T' : ℝ), B.IsRun (fun x => Q) (fun i x => m i) T' u σ c r",
+   "∀ (T' : ℝ), IntervalIntegrable (fun t => s * ‖r i t‖) MeasureTheory.volume 0 T'",
+   "MeasureTheory.IsProbabilityMeasure P",
+   "MeasureTheory.IsProbabilityMeasure D",
+   "0 < a",
+   "Part9.IsLink γ P D"
+  ],
+  "traps": [
+   "integral"
+  ],
+  "example": "Part9.Example.one_analysis_of_bars"
+ },
+ "Part9.one_strength_iff": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Strength.lean",
+  "line": 25,
+  "doc": "**H1 (one strength, one curve).** The cast `i` creeps at the rate `a i σ ^ n` and ruptures at\nthe time `b i σ ^ (-m)`, with `a i`, `b i` and `n` positive. These three statements say the same:\n\n* every cast has a strength `S i` such that its creep rate and its life at the stress `σ` are those\n  of one reference metal at the stress `σ / S i`;\n* the points of all casts at all stresses lie on one curve of life against creep rate;\n* `b i (a i) ^ (m / n)` is the same number for all casts.",
+  "statement": "Part9.one_strength_iff.{u_1} {ι : Type u_1} [Nonempty ι] {a b : ι → ℝ} (ha : ∀ (i : ι), 0 < a i)\n  (hb : ∀ (i : ι), 0 < b i) {n m : ℝ} (hn : 0 < n) :\n  [∃ S,\n        (∀ (i : ι), 0 < S i) ∧\n          ∃ A B,\n            0 < A ∧\n              0 < B ∧\n                ∀ (i : ι) (σ : ℝ),\n                  0 < σ → a i * σ ^ n = A * (σ / S i) ^ n ∧ b i * σ ^ (-m) = B * (σ / S i) ^ (-m),\n      ∃ g, ∀ (i : ι) (σ : ℝ), 0 < σ → b i * σ ^ (-m) = g (a i * σ ^ n),\n      ∃ M, ∀ (i : ι), b i * a i ^ (m / n) = M].TFAE",
+  "rests": [],
+  "needs": [
+   "Nonempty ι",
+   "∀ (i : ι), 0 < a i",
+   "∀ (i : ι), 0 < b i",
+   "0 < n"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part9.Example.two_strengths"
+ },
+ "Part9.power_strength": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Strength.lean",
+  "line": 206,
+  "doc": "**H6 (scatter that cancels).** Each cast has one strength `S`, and the damage at the point grows\nas the power `κ` of time in the reference metal. The standard deviation of the logarithm of the\ndamage is `|n (1 - κ) - m|` times that of the logarithm of the strength. If the strength scatters at\nall, the damage is the same in all casts exactly if `κ = 1 - m / n`.",
+  "statement": "Part9.power_strength.{u_1} {Ω : Type u_1} [MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}\n  [MeasureTheory.IsProbabilityMeasure μ] {c κ T n m : ℝ} (hc : 0 < c) (hT : 0 < T) (hn : n ≠ 0)\n  {S : Ω → ℝ} (hS : ∀ (ω : Ω), 0 < S ω)\n  (hS2 : MeasureTheory.MemLp (fun ω => Real.log (S ω)) 2 μ) :\n  √(ProbabilityTheory.variance\n          (fun ω =>\n            Real.log\n              (Part9.castDamage (fun t => c * t ^ κ) T (Part9.lifeRatio m (S ω))\n                (Part9.ductilityRatio n m (S ω))))\n          μ) =\n      |n * (1 - κ) - m| * √(ProbabilityTheory.variance (fun ω => Real.log (S ω)) μ) ∧\n    (0 < ProbabilityTheory.variance (fun ω => Real.log (S ω)) μ →\n      (ProbabilityTheory.variance\n            (fun ω =>\n              Real.log\n                (Part9.castDamage (fun t => c * t ^ κ) T (Part9.lifeRatio m (S ω))\n                  (Part9.ductilityRatio n m (S ω))))\n            μ =\n          0 ↔\n        κ = 1 - m / n))",
+  "rests": [
+   "Part9.castDamage",
+   "Part9.lifeRatio",
+   "Part9.ductilityRatio"
+  ],
+  "needs": [
+   "MeasureTheory.IsProbabilityMeasure μ",
+   "0 < c",
+   "0 < T",
+   "n ≠ 0",
+   "∀ (ω : Ω), 0 < S ω",
+   "MeasureTheory.MemLp (fun ω => Real.log (S ω)) 2 μ",
+   "0 < ProbabilityTheory.variance (fun ω => Real.log (S ω)) μ"
+  ],
+  "traps": [
+   "square root",
+   "logarithm",
+   "real power",
+   "division"
+  ],
+  "example": "Part9.Example.same_damage"
+ },
+ "Part9.power_variance": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Scatter.lean",
+  "line": 406,
+  "doc": "**G7 (the scatter of the damage).** If the damage at the point grows as the power `κ` of time in\nthe reference metal, the variance of the logarithm of the damage follows exactly from the variances\nof the logarithms of the two ratios and their covariance. The life ratio counts with `κ` and the\nductility ratio with `1 - κ`. This holds for any joint distribution of the two with finite\nvariances of the logarithms, and for any power.",
+  "statement": "Part9.power_variance.{u_1} {Ω : Type u_1} [MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}\n  [MeasureTheory.IsProbabilityMeasure μ] {c κ T : ℝ} (hc : 0 < c) (hT : 0 < T) {k y : Ω → ℝ}\n  (hk : ∀ (ω : Ω), 0 < k ω) (hy : ∀ (ω : Ω), 0 < y ω)\n  (hk2 : MeasureTheory.MemLp (fun ω => Real.log (k ω)) 2 μ)\n  (hy2 : MeasureTheory.MemLp (fun ω => Real.log (y ω)) 2 μ) :\n  ProbabilityTheory.variance\n      (fun ω => Real.log (Part9.castDamage (fun t => c * t ^ κ) T (k ω) (y ω))) μ =\n    κ ^ 2 * ProbabilityTheory.variance (fun ω => Real.log (k ω)) μ +\n        (1 - κ) ^ 2 * ProbabilityTheory.variance (fun ω => Real.log (y ω)) μ +\n      2 * κ * (1 - κ) *\n        ProbabilityTheory.covariance (fun ω => Real.log (k ω)) (fun ω => Real.log (y ω)) μ",
+  "rests": [
+   "Part9.castDamage"
+  ],
+  "needs": [
+   "MeasureTheory.IsProbabilityMeasure μ",
+   "0 < c",
+   "0 < T",
+   "∀ (ω : Ω), 0 < k ω",
+   "∀ (ω : Ω), 0 < y ω",
+   "MeasureTheory.MemLp (fun ω => Real.log (k ω)) 2 μ",
+   "MeasureTheory.MemLp (fun ω => Real.log (y ω)) 2 μ"
+  ],
+  "traps": [
+   "logarithm",
+   "real power"
+  ],
+  "example": "Part9.Example.root_scatter"
+ },
+ "Part9.rankCorrelation": {
+  "kind": "def",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Link.lean",
+  "line": 88,
+  "doc": "**Spearman's rank correlation** of the link `γ`, for distributions `P` and `D` without steps: 12\ntimes the mean product of the ranks, less 3. The rank of a value is the share of the casts that do\nnot exceed it.",
+  "statement": "Part9.rankCorrelation (γ : MeasureTheory.Measure (ℝ × ℝ)) (P D : MeasureTheory.Measure ℝ) : ℝ :=\n  12 * ∫ (z : ℝ × ℝ), P.real (Set.Iic z.1) * D.real (Set.Iic z.2) ∂γ - 3",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "integral"
+  ],
+  "example": "Part9.Example.correlation_no_help"
+ },
+ "Part9.rateRatio": {
+  "kind": "def",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Scatter.lean",
+  "line": 172,
+  "doc": "The damage rate at the time `x` over the mean damage rate up to `x`.",
+  "statement": "Part9.rateRatio (D : ℝ → ℝ) (x : ℝ) : ℝ :=\n  x * deriv D x / D x",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "deriv",
+   "division"
+  ],
+  "example": "Part9.Example.bar_weights"
+ },
+ "Part9.redistributionTime": {
+  "kind": "def",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Time.lean",
+  "line": 26,
+  "doc": "The time in which a bar under the constant stress `s` gathers a creep strain equal to its\nelastic strain. `E` is the modulus and `A * s ^ n` the creep rate.",
+  "statement": "Part9.redistributionTime (E A n s : ℝ) : ℝ :=\n  s / E / (A * s ^ n)",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part9.Example.bar_level"
+ },
+ "Part9.relaxed": {
+  "kind": "def",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Strength.lean",
+  "line": 239,
+  "doc": "The stress of a bar that is loaded to the stress `s₀` and then held at that length, at the time\n`t`. The modulus times the creep rate at the stress `σ` is `c σ ^ n`.",
+  "statement": "Part9.relaxed (n c s₀ t : ℝ) : ℝ :=\n  s₀ * (1 + (n - 1) * c * s₀ ^ (n - 1) * t) ^ (-(1 / (n - 1)))",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part9.Example.held_bar_of_steel"
+ },
+ "Part9.riskLimit": {
+  "kind": "def",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Link.lean",
+  "line": 36,
+  "doc": "**The limit for any link**: the lowest risk of a strain level, or one if that is less.",
+  "statement": "Part9.riskLimit (P D : MeasureTheory.Measure ℝ) (G : ℝ → ℝ) : ℝ :=\n  min 1 (⨅ x, Part9.levelRisk P D G x)",
+  "rests": [
+   "Part9.levelRisk"
+  ],
+  "needs": [],
+  "traps": [
+   "infimum"
+  ],
+  "example": "Part9.Example.limit"
+ },
+ "Part9.same_scatter": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Time.lean",
+  "line": 90,
+  "doc": "**G8 (the scatter at every load).** The creep rate of the reference metal at every point grows\nas the power `n` of the stress, and the damage rate as the power `m`. A component has been analysed\nunder steady loads. `D` is the damage at the point `i`. A second component of the same shape\ncarries `l` times the load and has `η` times the modulus and the same Poisson's ratio. Its thermal\nstrains, which include any prescribed strains, and its creep strains at the time 0 are `l / η` times\nthose of the first. Its metal creeps `a` times as fast and is damaged `b` times as fast at the same\nstress.\n`T'` is a time of the second component and `T` one of the first, and both are the same multiple of\nthe redistribution time at a reference stress in proportion to the load.\n\n* The second component has the stresses of the first at the time `T`, times `l`. They belong to a\n  history that follows the creep law of its metal.\n* The weight of life is the same in both.\n* The damage of every cast in the second component is a fixed number times its damage in the first,\n  and this number is the same for all casts.\n* So the variance of the logarithm of the damage of random casts is the same in both.",
+  "statement": "Part9.same_scatter.{u_1, u_2, u_3, u_4} {ι : Type u_1} {U : Type u_2} {V : Type u_3} [Fintype ι]\n  [AddCommGroup U] [_root_.Module ℝ U] [NormedAddCommGroup V] [InnerProductSpace ℝ V]\n  {Ω : Type u_4} [MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω} {B : Part7.Solid ι U V}\n  {Q : U →ₗ[ℝ] ℝ} {θ : ι → V} {u : ℝ → U} {σ c : ι → ℝ → V} {f : ι → V → V} {w : V → ℝ}\n  {n m l η a b E A s T T' : ℝ} (hl : 0 < l) (hη : 0 < η) (ha : 0 < a) (hb : 0 < b) (hE : 0 < E)\n  (hA : 0 < A) (hs : 0 < s) (hf : ∀ (i : ι) (x : V) (q : ℝ), 0 < q → f i (q • x) = q ^ n • f i x)\n  (hw : ∀ (x : V) (q : ℝ), 0 < q → w (q • x) = q ^ m * w x)\n  (h : ∀ (T : ℝ), B.IsRun (fun x => Q) (fun i x => θ i) T u σ c fun i t => f i (σ i t)) (i : ι)\n  {D D' : ℝ → ℝ} (hD : ∀ (T : ℝ), D T = ∫ (t : ℝ) in 0..T, w (σ i t)) {g : ℝ}\n  (hg : g = l ^ (n - 1) * η * a)\n  (hD' : ∀ (T : ℝ), D' T = ∫ (t : ℝ) in 0..T, b * w (l • σ i (g * t)))\n  (hT :\n    T' / Part9.redistributionTime (η * E) (a * A) n (l * s) =\n      T / Part9.redistributionTime E A n s) :\n  (∀ (T : ℝ),\n      (Part9.stiffer B hη).IsRun (fun x => l • Q) (fun i x => (l / η) • θ i) T\n        (fun t => (l / η) • u (g * t)) (fun i t => l • σ i (g * t))\n        (fun i t => (l / η) • c i (g * t)) fun i t => a • f i (l • σ i (g * t))) ∧\n    g * T' = T ∧\n      Part9.rateRatio D' T' = Part9.rateRatio D T ∧\n        (∃ C,\n            0 < C ∧\n              D' T' = C * D T ∧\n                ∀ (k y : ℝ), Part9.castDamage D' T' k y = C * Part9.castDamage D T k y) ∧\n          ((∀ (x : ℝ), 0 < x → 0 < D x) →\n            0 < T →\n              ∀ (k y : Ω → ℝ),\n                (∀ (ω : Ω), 0 < k ω) →\n                  (∀ (ω : Ω), 0 < y ω) →\n                    Measurable k →\n                      Measurable y →\n                        MeasureTheory.IsProbabilityMeasure μ →\n                          ProbabilityTheory.variance\n                              (fun ω => Real.log (Part9.castDamage D' T' (k ω) (y ω))) μ =\n                            ProbabilityTheory.variance\n                              (fun ω => Real.log (Part9.castDamage D T (k ω) (y ω))) μ)",
+  "rests": [
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.IsRun",
+   "Part9.castDamage",
+   "Part9.rateRatio",
+   "Part9.redistributionTime",
+   "Part9.stiffer"
+  ],
+  "needs": [
+   "0 < l",
+   "0 < η",
+   "0 < a",
+   "0 < b",
+   "0 < E",
+   "0 < A",
+   "0 < s",
+   "∀ (i : ι) (x : V) (q : ℝ), 0 < q → f i (q • x) = q ^ n • f i x",
+   "∀ (x : V) (q : ℝ), 0 < q → w (q • x) = q ^ m * w x",
+   "∀ (T : ℝ), B.IsRun (fun x => Q) (fun i x => θ i) T u σ c fun i t => f i (σ i t)",
+   "∀ (T : ℝ), D T = ∫ (t : ℝ) in 0..T, w (σ i t)",
+   "g = l ^ (n - 1) * η * a",
+   "∀ (T : ℝ), D' T = ∫ (t : ℝ) in 0..T, b * w (l • σ i (g * t))",
+   "T' / Part9.redistributionTime (η * E) (a * A) n (l * s) = T / Part9.redistributionTime E A n s",
+   "∀ (x : ℝ), 0 < x → 0 < D x",
+   "0 < T",
+   "∀ (ω : Ω), 0 < k ω",
+   "∀ (ω : Ω), 0 < y ω",
+   "Measurable k",
+   "Measurable y",
+   "MeasureTheory.IsProbabilityMeasure μ"
+  ],
+  "traps": [
+   "integral",
+   "logarithm",
+   "real power",
+   "division"
+  ],
+  "example": "Part9.Example.bar_level"
+ },
+ "Part9.scatterFactor": {
+  "kind": "def",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Scatter.lean",
+  "line": 366,
+  "doc": "The **scatter factor** of a cast: the larger of the inverse life ratio and the inverse ductility\nratio.",
+  "statement": "Part9.scatterFactor (k y : ℝ) : ℝ :=\n  max (1 / k) (1 / y)",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": "Part9.Example.twentieth_bar"
+ },
+ "Part9.several_casts": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Casts.lean",
+  "line": 150,
+  "doc": "**A3 (several new casts).** Of `m + p` exchangeable casts the first `m` are tested. The chance\nthat any of the `p` new ones lies above every tested one is at most `p / (m + p)`.",
+  "statement": "Part9.several_casts.{u_1} {Ω : Type u_1} [MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω} {m : ℕ}\n  [MeasureTheory.IsProbabilityMeasure μ] {p : ℕ} (hm : 0 < m) {S : Fin (m + p) → Ω → ℝ}\n  (h : Part9.Exchangeable μ S) (hS : ∀ (i : Fin (m + p)), Measurable (S i)) :\n  μ.real {ω | ∃ j, ∀ (i : Fin m), S (Fin.castAdd p i) ω < S (Fin.natAdd m j) ω} ≤ ↑p / (↑m + ↑p)",
+  "rests": [
+   "Part9.Exchangeable"
+  ],
+  "needs": [
+   "MeasureTheory.IsProbabilityMeasure μ",
+   "0 < m",
+   "Part9.Exchangeable μ S",
+   "∀ (i : Fin (m + p)), Measurable (S i)"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part9.Example.two_more_casts"
+ },
+ "Part9.share_of_casts": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Component.lean",
+  "line": 188,
+  "doc": "**C5 (a share of all casts, with confidence).** `Q` is the population of casts and `s` the\nscore of a cast. `m ≥ 1` casts are drawn independently and tested. Each cast `z`, made into the\ncomponent `j`, stays in every band at least as wide as its score. The chance that more than the\nshare `ε` of all casts have, in some component of the family, a damage above the bound for the\nhighest tested score is at most `(1 - ε) ^ m`.",
+  "statement": "Part9.share_of_casts.{u_1, u_4, u_5} {V : Type u_1} [NormedAddCommGroup V] [InnerProductSpace ℝ V]\n  {J : Type u_4} {m : ℕ} {Z : Type u_5} [MeasurableSpace Z] [NeZero m]\n  (Q : MeasureTheory.Measure Z) [MeasureTheory.IsProbabilityMeasure Q] {s : Z → ℝ}\n  (hs : Measurable s) {ε : ℝ} (hε : ε ≤ 1) (A : J → Part9.Component V ℝ)\n  (c : (j : J) → Z → (A j).Course) (hc : ∀ (j : J) (z : Z) (l : ℝ), s z ≤ l → (c j z).StaysIn l)\n  (t : (j : J) → (l : ℝ) → (A j).Trial l) :\n  (MeasureTheory.Measure.pi fun x => Q).real\n      {x |\n        ε < Q.real {z | ∃ j, (t j (Part9.highest (fun i => s (x i)) 0)).bound < (c j z).damage}} ≤\n    (1 - ε) ^ m",
+  "rests": [
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.IsRun",
+   "Part7.Solid.IsHistory",
+   "Part7.Solid.IsResidual",
+   "Part7.Solid.energy",
+   "Part9.highest",
+   "Part9.Component",
+   "Part9.Component.Course",
+   "Part9.Component.Course.damage",
+   "Part9.Component.Course.StaysIn",
+   "Part9.Component.Trial",
+   "Part9.Component.Trial.bound"
+  ],
+  "needs": [
+   "NeZero m",
+   "MeasureTheory.IsProbabilityMeasure Q",
+   "Measurable s",
+   "ε ≤ 1",
+   "∀ (j : J) (z : Z) (l : ℝ), s z ≤ l → (c j z).StaysIn l"
+  ],
+  "traps": [],
+  "example": "Part9.Example.share_of_components"
+ },
+ "Part9.slowing_of_rate": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Scatter.lean",
+  "line": 78,
+  "doc": "**G2 (a damage rate that does not rise).** If the damage rate is never negative and does not\nrise with time, the mean damage rate does not rise either.",
+  "statement": "Part9.slowing_of_rate {δ : ℝ → ℝ} (h0 : ∀ (t : ℝ), 0 < t → 0 ≤ δ t) (h : AntitoneOn δ (Set.Ioi 0))\n  (hint : ∀ (T : ℝ), IntervalIntegrable δ MeasureTheory.volume 0 T) :\n  Part9.Slowing fun T => ∫ (t : ℝ) in 0..T, δ t",
+  "rests": [
+   "Part9.Slowing"
+  ],
+  "needs": [
+   "∀ (t : ℝ), 0 < t → 0 ≤ δ t",
+   "AntitoneOn δ (Set.Ioi 0)",
+   "∀ (T : ℝ), IntervalIntegrable δ MeasureTheory.volume 0 T"
+  ],
+  "traps": [
+   "integral"
+  ],
+  "example": "Part9.Example.bar_slowing"
+ },
+ "Part9.stiffer": {
+  "kind": "def",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Time.lean",
+  "line": 33,
+  "doc": "The component `B` made of a metal with `η` times the modulus and the same Poisson's ratio.",
+  "statement": "Part9.stiffer.{u_1, u_2, u_3} {ι : Type u_1} {U : Type u_2} {V : Type u_3} [AddCommGroup U]\n  [_root_.Module ℝ U] [NormedAddCommGroup V] [InnerProductSpace ℝ V] (B : Part7.Solid ι U V)\n  {η : ℝ} (hη : 0 < η) : Part7.Solid ι U V :=\n  { φ := B.φ, S := fun i => η⁻¹ • B.S i, Y := B.Y, s := fun i => η⁻¹ * B.s i, φ_pos := ⋯, s_pos := ⋯, symm := ⋯,\n  coercive := ⋯ }",
+  "rests": [
+   "Part7.Solid"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": "Part9.Example.bar_level"
+ },
+ "Part9.test_scatter": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Strength.lean",
+  "line": 90,
+  "doc": "**H2 (the scatter of the tests).** The strength `S` of a cast is random, with any distribution.\nIn a test at a constant stress the creep rate over that of the reference metal is `S ^ (-n)`, the\nlife ratio is `S ^ m`, and the ductility ratio is their product `S ^ (m - n)`. So the standard\ndeviations of the logarithms of life, creep rate and ductility are in the ratio `m : n : |m - n|`,\nwhatever the distribution.",
+  "statement": "Part9.test_scatter.{u_1} {Ω : Type u_1} [MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}\n  {S : Ω → ℝ} (hS : ∀ (ω : Ω), 0 < S ω) (n m : ℝ) :\n  (∀ (ω : Ω), Part9.ductilityRatio n m (S ω) = Part9.lifeRatio m (S ω) * S ω ^ (-n)) ∧\n    √(ProbabilityTheory.variance (fun ω => Real.log (S ω ^ (-n))) μ) =\n        |n| * √(ProbabilityTheory.variance (fun ω => Real.log (S ω)) μ) ∧\n      √(ProbabilityTheory.variance (fun ω => Real.log (Part9.lifeRatio m (S ω))) μ) =\n          |m| * √(ProbabilityTheory.variance (fun ω => Real.log (S ω)) μ) ∧\n        √(ProbabilityTheory.variance (fun ω => Real.log (Part9.ductilityRatio n m (S ω))) μ) =\n          |m - n| * √(ProbabilityTheory.variance (fun ω => Real.log (S ω)) μ)",
+  "rests": [
+   "Part9.lifeRatio",
+   "Part9.ductilityRatio"
+  ],
+  "needs": [
+   "∀ (ω : Ω), 0 < S ω"
+  ],
+  "traps": [
+   "square root",
+   "logarithm",
+   "real power"
+  ],
+  "example": "Part9.Example.strength_scatter"
+ },
+ "Part9.unpaired_tests": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Component.lean",
+  "line": 164,
+  "doc": "**C4 (creep rate and ductility from different casts).** The creep rate was measured on `m`\ncasts and the ductility on `n` others. `S` are the scores in creep rate of the first and of the new\ncast, `D` the scores in ductility of the second and of the new cast. Each of the two groups is\nexchangeable. Nothing is known about the link between the two scores of the new cast. The band has\ntwo widths. The chance that the damage of any component of the new cast exceeds the bound for the\nhighest scores is at most `1 / (m + 1) + 1 / (n + 1)`.",
+  "statement": "Part9.unpaired_tests.{u_1, u_3, u_4} {V : Type u_1} [NormedAddCommGroup V] [InnerProductSpace ℝ V]\n  {Ω : Type u_3} {J : Type u_4} [MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}\n  [MeasureTheory.IsProbabilityMeasure μ] {m n : ℕ} {S : Fin (m + 1) → Ω → ℝ}\n  {D : Fin (n + 1) → Ω → ℝ} (h : Part9.Exchangeable μ S) (h' : Part9.Exchangeable μ D)\n  (hS : ∀ (i : Fin (m + 1)), Measurable (S i)) (hD : ∀ (i : Fin (n + 1)), Measurable (D i))\n  (k : Fin m) (k' : Fin n) (A : J → Part9.Component V (ℝ × ℝ)) (c : (j : J) → Ω → (A j).Course)\n  (hc :\n    ∀ (j : J) (ω : Ω) (l l' : ℝ),\n      S (Fin.last m) ω ≤ l → D (Fin.last n) ω ≤ l' → (c j ω).StaysIn (l, l'))\n  (t : (j : J) → (l : ℝ × ℝ) → (A j).Trial l) :\n  μ.real\n      {ω |\n        ∃ j,\n          (t j\n                (Part9.highest (fun i => S i.castSucc ω) k,\n                  Part9.highest (fun i => D i.castSucc ω) k')).bound <\n            (c j ω).damage} ≤\n    (↑↑k + 1) / (↑m + 1) + (↑↑k' + 1) / (↑n + 1)",
+  "rests": [
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.IsRun",
+   "Part7.Solid.IsHistory",
+   "Part7.Solid.IsResidual",
+   "Part7.Solid.energy",
+   "Part9.Exchangeable",
+   "Part9.highest",
+   "Part9.Component",
+   "Part9.Component.Course",
+   "Part9.Component.Course.damage",
+   "Part9.Component.Course.StaysIn",
+   "Part9.Component.Trial",
+   "Part9.Component.Trial.bound"
+  ],
+  "needs": [
+   "MeasureTheory.IsProbabilityMeasure μ",
+   "Part9.Exchangeable μ S",
+   "Part9.Exchangeable μ D",
+   "∀ (i : Fin (m + 1)), Measurable (S i)",
+   "∀ (i : Fin (n + 1)), Measurable (D i)",
+   "∀ (j : J) (ω : Ω) (l l' : ℝ), S (Fin.last m) ω ≤ l → D (Fin.last n) ω ≤ l' → (c j ω).StaysIn (l, l')"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part9.Example.two_groups"
+ },
+ "Part9.untested_cast": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Scatter.lean",
+  "line": 375,
+  "doc": "**G6 (components made of an untested cast).** Of `m + 1` casts with exchangeable scatter factors\nthe first `m` are tested. Components of any number and shape are made of the last one. The mean\ndamage rate at the point of each never rises with time in the reference metal. The chance that one\nof them has more damage than the highest scatter factor of the tested casts, times its damage in the\nreference metal, is at most `1 / (m + 1)`; for the second highest factor it is at most\n`2 / (m + 1)`, and so on. The place `j` is counted from zero.",
+  "statement": "Part9.untested_cast.{u_1, u_2} {Ω : Type u_1} [MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}\n  [MeasureTheory.IsProbabilityMeasure μ] {m : ℕ} {k y : Fin (m + 1) → Ω → ℝ}\n  (hk : ∀ (i : Fin (m + 1)) (ω : Ω), 0 < k i ω) (hy : ∀ (i : Fin (m + 1)) (ω : Ω), 0 < y i ω)\n  (hkm : ∀ (i : Fin (m + 1)), Measurable (k i)) (hym : ∀ (i : Fin (m + 1)), Measurable (y i))\n  (h : Part9.Exchangeable μ fun i ω => Part9.scatterFactor (k i ω) (y i ω)) {C : Type u_2}\n  {D : C → ℝ → ℝ} (hD : ∀ (c : C), Part9.Slowing (D c)) {T : C → ℝ} (hT : ∀ (c : C), 0 < T c)\n  (j : Fin m) :\n  μ.real\n      {ω |\n        ∃ c,\n          Part9.highest (fun i => Part9.scatterFactor (k i.castSucc ω) (y i.castSucc ω)) j *\n              D c (T c) <\n            Part9.castDamage (D c) (T c) (k (Fin.last m) ω) (y (Fin.last m) ω)} ≤\n    (↑↑j + 1) / (↑m + 1)",
+  "rests": [
+   "Part9.Exchangeable",
+   "Part9.highest",
+   "Part9.castDamage",
+   "Part9.Slowing",
+   "Part9.scatterFactor"
+  ],
+  "needs": [
+   "MeasureTheory.IsProbabilityMeasure μ",
+   "∀ (i : Fin (m + 1)) (ω : Ω), 0 < k i ω",
+   "∀ (i : Fin (m + 1)) (ω : Ω), 0 < y i ω",
+   "∀ (i : Fin (m + 1)), Measurable (k i)",
+   "∀ (i : Fin (m + 1)), Measurable (y i)",
+   "Part9.Exchangeable μ fun i ω => Part9.scatterFactor (k i ω) (y i ω)",
+   "∀ (c : C), Part9.Slowing (D c)",
+   "∀ (c : C), 0 < T c"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part9.Example.twentieth_bar"
+ },
+ "Part9.weights": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Scatter.lean",
+  "line": 175,
+  "doc": "**G4 (the weights of life and ductility).** `κ` is the damage rate at the point over the mean\ndamage rate, in the reference metal at the time `y T / k`. To first order, the logarithm of the\ndamage falls by `κ` times the change of the logarithm of the life ratio, plus `1 - κ` times the\nchange of the logarithm of the ductility ratio. If the mean damage rate never rises, `κ` lies\nbetween 0 and 1.",
+  "statement": "Part9.weights {D : ℝ → ℝ} {T k y : ℝ} (hT : 0 < T) (hk : 0 < k) (hy : 0 < y)\n  (hD : DifferentiableAt ℝ D (y / k * T)) (h0 : 0 < D (y / k * T)) :\n  HasFDerivAt (fun p => Real.log (Part9.castDamage D T (Real.exp p.1) (Real.exp p.2)))\n      (-(Part9.rateRatio D (y / k * T) • ContinuousLinearMap.fst ℝ ℝ ℝ +\n          (1 - Part9.rateRatio D (y / k * T)) • ContinuousLinearMap.snd ℝ ℝ ℝ))\n      (Real.log k, Real.log y) ∧\n    (Part9.Slowing D → Part9.rateRatio D (y / k * T) ∈ Set.Icc 0 1)",
+  "rests": [
+   "Part9.castDamage",
+   "Part9.Slowing",
+   "Part9.rateRatio"
+  ],
+  "needs": [
+   "0 < T",
+   "0 < k",
+   "0 < y",
+   "DifferentiableAt ℝ D (y / k * T)",
+   "0 < D (y / k * T)",
+   "Part9.Slowing D"
+  ],
+  "traps": [
+   "logarithm",
+   "division"
+  ],
+  "example": "Part9.Example.bar_weights"
+ },
+ "Part9.worst_link_with_correlation": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Link.lean",
+  "line": 362,
+  "doc": "**D3 (a positive correlation need not help).** The distributions have no steps, and `p` is the\nlimit. For every number `r` from `2 p ^ 3 - 1` to `1 - 6 p (1 - p)` there is a link with the rank\ncorrelation `r` whose failure probability is the limit.",
+  "statement": "Part9.worst_link_with_correlation (P D : MeasureTheory.Measure ℝ)\n  [MeasureTheory.IsProbabilityMeasure P] [MeasureTheory.IsProbabilityMeasure D] {G : ℝ → ℝ}\n  [MeasureTheory.NullSingletonClass P] [MeasureTheory.NullSingletonClass D] (hG : Monotone G)\n  {p r : ℝ} (hp : p = Part9.riskLimit P D G) (hr : 2 * p ^ 3 - 1 ≤ r)\n  (hr' : r ≤ 1 - 6 * p * (1 - p)) :\n  ∃ γ, Part9.IsLink γ P D ∧ Part9.failureProbability γ G = p ∧ Part9.rankCorrelation γ P D = r",
+  "rests": [
+   "Part9.levelRisk",
+   "Part9.riskLimit",
+   "Part9.IsLink",
+   "Part9.failureProbability",
+   "Part9.rankCorrelation"
+  ],
+  "needs": [
+   "MeasureTheory.IsProbabilityMeasure P",
+   "MeasureTheory.IsProbabilityMeasure D",
+   "MeasureTheory.NullSingletonClass P",
+   "MeasureTheory.NullSingletonClass D",
+   "Monotone G",
+   "p = Part9.riskLimit P D G",
+   "2 * p ^ 3 - 1 ≤ r",
+   "r ≤ 1 - 6 * p * (1 - p)"
+  ],
+  "traps": [],
+  "example": "Part9.Example.correlation_no_help"
+ },
+ "Part9.worst_strength": {
+  "kind": "theorem",
+  "file": "series/papers/part-9-probabilistic-creep/lean/Part9/Strength.lean",
+  "line": 140,
+  "doc": "**H4 (which cast is worst).** `κ` is the damage rate at the point over the mean damage rate, in\nthe reference metal at the time `S ^ (-n) T`. The logarithm of the damage changes with the logarithm\nof the strength at the rate `n (1 - m / n - κ)`. So a stronger cast has less damage if `κ` is above\n`1 - m / n`, and more damage if it is below.",
+  "statement": "Part9.worst_strength {D : ℝ → ℝ} {T S n m : ℝ} (hT : 0 < T) (hS : 0 < S) (hn : 0 < n)\n  (hD : DifferentiableAt ℝ D (S ^ (-n) * T)) (h0 : 0 < D (S ^ (-n) * T)) :\n  HasDerivAt\n      (fun x =>\n        Real.log\n          (Part9.castDamage D T (Part9.lifeRatio m (Real.exp x))\n            (Part9.ductilityRatio n m (Real.exp x))))\n      (n * (1 - m / n - Part9.rateRatio D (S ^ (-n) * T))) (Real.log S) ∧\n    (n * (1 - m / n - Part9.rateRatio D (S ^ (-n) * T)) < 0 ↔\n        1 - m / n < Part9.rateRatio D (S ^ (-n) * T)) ∧\n      (0 < n * (1 - m / n - Part9.rateRatio D (S ^ (-n) * T)) ↔\n        Part9.rateRatio D (S ^ (-n) * T) < 1 - m / n)",
+  "rests": [
+   "Part9.castDamage",
+   "Part9.rateRatio",
+   "Part9.lifeRatio",
+   "Part9.ductilityRatio"
+  ],
+  "needs": [
+   "0 < T",
+   "0 < S",
+   "0 < n",
+   "DifferentiableAt ℝ D (S ^ (-n) * T)",
+   "0 < D (S ^ (-n) * T)"
+  ],
+  "traps": [
+   "logarithm",
+   "real power",
+   "division"
+  ],
+  "example": "Part9.Example.bar_worst"
  },
  "RuptureNotes.Example.allPositive_applied": {
   "kind": "theorem",
