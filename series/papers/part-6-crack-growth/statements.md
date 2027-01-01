@@ -289,8 +289,8 @@ Part6.extra_stress_le {w s : ℝ → ℝ} {a c : ℝ} (ha : 0 < a) (hc : c ∈ S
 
 ### F2: `layer_as_extra_depth` (proved)
 
-**F2 (the layer as a greater depth).** Let the stress on the crack be the bulk stress `σ` plus an
-extra stress `s` near the surface that does not rise with depth, and let `V ≥ 0` be the factor
+**F2 (the layer as a greater depth).** Let the stress on the crack be the bulk stress `σ` plus
+an extra stress `s` near the surface that does not rise with depth, and let `V ≥ 0` be the factor
 on the intensity of the extra stress. With `δ = V·∫ s / σ`, the stress intensity factor is at
 most `1 + δ/a` times that of the bulk stress alone. For a crack with `K = Y·σ·√(π·a)` this is
 `Y·σ·√(π·aₑ)` with the depth `aₑ = (a + δ)²/a` and with the geometry factor `Y` of the depth `a`.
@@ -348,11 +348,11 @@ Part6.limit_load_ratio {M σ a t T : ℝ} (hσ : 0 < σ) (haT : a < T) (htT : t 
 ### F4: `bulk_assessment_safe` (proved)
 
 **F4 (bulk properties are safe with the depth `(a + δ)²/a`).** Take the crack, the weight
-function and the extra stress of `F2`, a yield stress that is nowhere below its bulk value `σy` on
-the ligament, and any failure assessment curve `f` that does not rise. `Kmat` is the toughness of the
-material at the tip, which is the bulk once the layer is crossed. If the point found with the bulk
-stress at the depth `(a + δ)²/a`, with the geometry factor of the depth `a`, and with the bulk limit
-load lies under the curve, so does the point found with the layer.
+function and the extra stress of `F2`, a yield stress that is nowhere below its bulk value `σy`
+on the ligament, and any failure assessment curve `f` that does not rise. `Kmat` is the toughness of
+the material at the tip, which is the bulk once the layer is crossed. If the point found with the
+bulk stress at the depth `(a + δ)²/a`, with the geometry factor of the depth `a`, and with the bulk
+limit load lies under the curve, so does the point found with the layer.
 
 Applied in `Part6.Example.assessment`.
 

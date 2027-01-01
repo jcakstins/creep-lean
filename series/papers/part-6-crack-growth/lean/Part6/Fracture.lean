@@ -72,8 +72,8 @@ theorem extra_stress_le (ha : 0 < a) (hc : c ∈ Icc 0 a) (hw : IntervalIntegrab
     _ = m * (∫ x in 0..a, s x) := by rw [hint, ← hma]; ring
     _ = _ := by rw [hm]; ring
 
-/-- **F2 (the layer as a greater depth).** Let the stress on the crack be the bulk stress `σ` plus an
-extra stress `s` near the surface that does not rise with depth, and let `V ≥ 0` be the factor
+/-- **F2 (the layer as a greater depth).** Let the stress on the crack be the bulk stress `σ` plus
+an extra stress `s` near the surface that does not rise with depth, and let `V ≥ 0` be the factor
 on the intensity of the extra stress. With `δ = V·∫ s / σ`, the stress intensity factor is at
 most `1 + δ/a` times that of the bulk stress alone. For a crack with `K = Y·σ·√(π·a)` this is
 `Y·σ·√(π·aₑ)` with the depth `aₑ = (a + δ)²/a` and with the geometry factor `Y` of the depth `a`. -/
@@ -166,11 +166,11 @@ theorem limit_load_ratio {M σ a t T : ℝ} (hσ : 0 < σ) (haT : a < T) (htT : 
     ring
 
 /-- **F4 (bulk properties are safe with the depth `(a + δ)²/a`).** Take the crack, the weight
-function and the extra stress of `F2`, a yield stress that is nowhere below its bulk value `σy` on
-the ligament, and any failure assessment curve `f` that does not rise. `Kmat` is the toughness of the
-material at the tip, which is the bulk once the layer is crossed. If the point found with the bulk
-stress at the depth `(a + δ)²/a`, with the geometry factor of the depth `a`, and with the bulk limit
-load lies under the curve, so does the point found with the layer. -/
+function and the extra stress of `F2`, a yield stress that is nowhere below its bulk value `σy`
+on the ligament, and any failure assessment curve `f` that does not rise. `Kmat` is the toughness of
+the material at the tip, which is the bulk once the layer is crossed. If the point found with the
+bulk stress at the depth `(a + δ)²/a`, with the geometry factor of the depth `a`, and with the bulk
+limit load lies under the curve, so does the point found with the layer. -/
 theorem bulk_assessment_safe {w s Sy f : ℝ → ℝ} {a c T σ σy V Y δ P Kmat : ℝ} (ha : 0 < a)
     (haT : a < T) (hc : c ∈ Icc 0 a) (hσ : 0 < σ) (hσy : 0 < σy) (hV : 0 ≤ V)
     (hP : 0 ≤ P) (hKmat : 0 < Kmat) (hw : IntervalIntegrable w volume 0 a)

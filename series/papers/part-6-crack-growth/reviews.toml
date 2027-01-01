@@ -39,7 +39,7 @@ compared = "Sigma > 0, V >= 0 and the two conditions on the additional stress ar
 unchecked = "The weight function of an array of cracks and of tubes, for which no computation shows the condition. The handbook estimate for walls that can rotate, and the finite elements with inelastic deformation, were read from the stored results. The Lean proofs were not read, only the statements, definitions and the list of examples."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "840c569ed7a41ad2"
+seal = "9bb913ad18b43b9d"
 
 [[review]]
 result = "bulk"
@@ -49,7 +49,7 @@ compared = "The crack is that of F2 with the same hypotheses, the ligament is hS
 unchecked = "That the ligament yields as the sum of the proof stress, which the paper names as assumed, and that a factor V describes the effect of plasticity. The Lean proofs were not read, only the statements, definitions and the list of examples."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "dc1958627aa0b406"
+seal = "6ac5a374657432e0"
 
 [[review]]
 result = "run"

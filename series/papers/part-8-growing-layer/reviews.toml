@@ -109,7 +109,7 @@ compared = "The damage is W13, with a creep rate from zero to the inelastic rate
 unchecked = "Whether the simple approach of Appendix A16 of R5 is the homogeneous assessment. R5 was not available, and the newsletter that is cited does not say it. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "0283206dbedd0fdb"
+seal = "2439914164e4f000"
 
 [[review]]
 result = "before"

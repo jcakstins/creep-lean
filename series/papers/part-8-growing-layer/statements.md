@@ -794,9 +794,9 @@ Part8.IsLayered.whole_life_of_yield {φ P T s : ℝ} {κL ε e σB σL v rB rL f
 
 **W26 (the usual assessment covers the layer that was there before, too).** The finished layer
 is there before the load, which stays elastic or at least gives it no more than the stress `s`. It
-creeps no faster than the metal beside it as long as its stress is at most `s`. Then its stress never
-falls below the first one, and its creep strain is at most the strain that the section gains and at most that of the
-same section without a layer.
+creeps no faster than the metal beside it as long as its stress is at most `s`. Then its stress
+never falls below the first one, and its creep strain is at most the strain that the section gains
+and at most that of the same section without a layer.
 
 Applied in `Part8.Example.finished_creep_applies`.
 
