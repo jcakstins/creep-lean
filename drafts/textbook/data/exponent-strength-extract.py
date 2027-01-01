@@ -229,16 +229,6 @@ def increments():
     )
 
 
-def thin(curve, size=40):
-    """Points at nearly equal steps of ln(time), with the first and the last one."""
-    if len(curve) <= size:
-        return curve.tolist()
-    want = np.geomspace(max(curve[0, 0], 1e-3), curve[-1, 0], size)
-    return curve[
-        sorted({int(np.abs(np.log(np.maximum(curve[:, 0], 1e-3) / w)).argmin()) for w in want})
-    ].tolist()
-
-
 def relaxation():
     """Measured relaxation curves and the rates of decrease of stress near the crossings."""
     curves = evaluate.series("relaxation.csv", "hours", "stress")
@@ -249,7 +239,7 @@ def relaxation():
             int(about[k]["celsius"]),
             about[k]["strain_percent"],
             float(about[k]["follow_up"]),
-            thin(v),
+            v,
         ]
         for k, v in curves.items()
         if k.startswith(("EFU", "JAEA"))

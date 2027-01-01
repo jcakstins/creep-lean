@@ -236,6 +236,7 @@
 
   // Two isotherms of a rate D (stress/strength)^n at 600 and 650 °C. The factor D has the activation energy 300 kJ/mol.
   const STEP = ease(650, 600), CREEP = { n: 8, t: 5, energy: 300 };
+  const ISOTHERMS = { from: 0.03, to: 2000, log: true };
   Book.figure("isotherm-shift", {
     alt: "Isotherms of the minimum creep rate and of the reciprocal time to rupture, moved by the factor and by the strength", height: besideHeight(440),
     controls: { h: { label: "Decrease of the strength with temperature [[$strengthdrop]], kJ/mol", min: 0, max: 60, step: 5, value: 40 } },
@@ -243,7 +244,7 @@
       const name = ["minimum creep rate [[$minrate]], relative", "reciprocal life 1/[[$tr]], relative"], term = ["[[$strengthdrop]] [[$n]]", "[[$strengthdrop]] [[$ruptureexponent]]"];
       beside(g, 440).forEach((box, i) => {
         const n = [CREEP.n, CREEP.t][i], up = exp(CREEP.energy * STEP), all = up * exp(h * n * STEP), left = exp(-h * STEP);
-        const a = g.axes({ box, x: { from: 0.5, to: 1.3, log: true, ticks: ticks(0.5, 0.6, 0.8, 1, 1.2), label: "stress [[$sigma]]/[[$sigma]]_{0}" }, y: { from: 0.03, to: 2000, log: true, ticks: decades(-1, 3), label: name[i] } });
+        const a = g.axes({ box, x: { from: 0.5, to: 1.3, log: true, ticks: ticks(0.5, 0.6, 0.8, 1, 1.2), label: "stress [[$sigma]]/[[$sigma]]_{0}" }, y: { ...ISOTHERMS, ticks: decades(-1, 3), label: name[i] } });
         a.curve((s) => s ** n, { colour: "blue", width: 3 }); a.curve((s) => up * s ** n, { colour: "soft", dash: true, width: 2, to: 1 }); a.curve((s) => all * s ** n, { colour: "red", width: 3 });
         rise(g, a, 1, 1, up, "ink", { foot: RIM, rim: Math.max(0, RIM - Math.abs(a.Y(all) - a.Y(up))) }); rise(g, a, 1, up, all, "gold", { rim: RIM }); run(g, a, up, 1, left, "violet");
         a.label(1, up ** 0.5, "[[$QD]]", { dx: 9, dy: 5 }); if (h >= 20) a.label(1, up * (all / up) ** 0.5, term[i], { dx: 9, dy: 6 }); a.point(1, 1, { colour: "blue" }); a.point(1, all, { colour: "red" });
@@ -251,7 +252,7 @@
     },
     legend: ({ h }) => [["line", "blue", "600 °C"], ["line", "red", "650 °C"], ["dot", "blue", "rate at 600 °C and [[$sigma]]_{0}"], ["dot", "red", "rate at 650 °C and [[$sigma]]_{0}"], ["dash", "soft", "600 °C, multiplied by the ratio of the factors *D* only, drawn up to [[$sigma]]_{0}"], ["arrow", "ink", "effect of the factor, equal in both graphs"], ...only([h, ["arrow", "violet", "shift to lower stress by the lower strength, equal in both graphs"]], [h, ["arrow", "gold", "effect of this shift on the rate: the shift times the slope, [[$n]] = 8 or [[$ruptureexponent]] = 5"]])],
     values: ({ h }) => [[num(CREEP.energy + h * CREEP.n, 0), "[[$Q]] = [[$QD]] + [[$strengthdrop]] [[$n]], kJ/mol"], [num(CREEP.energy + h * CREEP.t, 0), "[[$ruptureenergy]] = [[$QD]] + [[$strengthdrop]] [[$ruptureexponent]], kJ/mol"], [num(h * (CREEP.n - CREEP.t), 0), "[[$Q]] − [[$ruptureenergy]], equation [[:e5]], kJ/mol"]],
-    caption: () => "Calculated for power laws with the assumed values [[$n]] = 8, [[$ruptureexponent]] = 5, [[$QD]] = 300 kJ/mol and a constant [[$strengthdrop]]. The vertical arrows are at the constant stress [[$sigma]]_{0}. Both rates are divided by their values at 600 °C and this stress. One factor moves both isotherms upwards by the same amount. A strength that decreases with temperature moves both to the left by the same amount, and the steeper isotherm then rises more at constant stress."
+    caption: ({ h }) => "Calculated for power laws with the assumed values [[$n]] = 8, [[$ruptureexponent]] = 5, [[$QD]] = 300 kJ/mol and a constant [[$strengthdrop]]. The vertical arrows belong to the constant stress [[$sigma]]_{0}. A short one stands beside the points. Both rates are divided by their values at 600 °C and this stress. One factor moves both isotherms upwards by the same amount. A strength that decreases with temperature moves both to the left by the same amount, and the steeper isotherm then rises more at constant stress." + short(h, risen(ISOTHERMS, 356, 1, exp(h * CREEP.t * STEP)), "the effect of the shift on the reciprocal life")
   });
 
   const LIVES = { from: 0.0006, to: 5, log: true }, apart = ({ m, e }) => risen(LIVES, 346, 1, 10 ** (e * (m - 1)));
