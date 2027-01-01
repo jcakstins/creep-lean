@@ -10,12 +10,14 @@
 n | Here that of the life, $-\dd\ln\tr/\dd\ln\sigma$
 $\sigma_{\mathrm{r}}$ | rupture stress, a function of the time to rupture | MPa
 </symbols>
-<p>Read as a function of life, the same curve has the reciprocal slope:</p>
+<div class="statement"><h3>Slope of the rupture stress</h3><status kind="proved" by="HeatsNotes.ruptureStressSlope HeatsNotes.decade"></status>
+<p>Let the rupture stress be a continuous function of the life on an interval, and let $n$ exist and differ from zero at a life of this interval. Read as a function of life, the curve has there the reciprocal slope:</p>
 <eq id="e2">-\frac{\dd\ln\sigma_{\mathrm r}}{\dd\ln\tr} = \frac1n</eq>
-<p>This holds at each life at which $n$ exists and is not zero, if the rupture stress is a continuous function of the life (step 2 of the proof below). With a constant exponent $n \gt 0$ the life is $\tr = A\,\sigma^{-n}$. Ten times the life then requires the stress $\sigma'$ with</p>
-<eq>A\,(\sigma')^{-n} = 10\,A\,\sigma^{-n}\quad\Rightarrow\quad \sigma' = \frac{\sigma}{10^{1/n}}</eq>
+<p>With a constant exponent $n \gt 0$ the life is $\tr = C\,\sigma^{-n}$. Ten times the life of the stress $\sigma$ then requires the stress $\sigma' = \sigma/10^{1/n}$.</p></div>
+<p><b>Proof.</b> The first part is step 2 of the proof of Theorem 5 below. For the second part, $\sigma'$ satisfies</p>
+<eq>\begin{aligned}C\,(\sigma')^{-n} &= 10\,C\,\sigma^{-n}\\ \left(\frac{\sigma}{\sigma'}\right)^{n}&=10\\ \sigma' &= \frac{\sigma}{10^{1/n}}\end{aligned}</eq>
 <symbols>
-$A$ | constant of the life law at a given temperature, $A > 0$ | h MPa$^n$
+$C$ | constant of the life law at a given temperature, $C > 0$ | h MPa$^n$
 $\sigma'$ | stress for ten times the life | MPa
 </symbols>
 <lean name="HeatsNotes.ruptureStressSlope"></lean>
@@ -40,21 +42,23 @@ n | Here that of the life, equation [[:e1]]. $n_A$ and $n_B$ are those of heats 
 lograte | Or minus the logarithm of the life
 </symbols>
 <lean name="HeatFactors.strengthRatio"></lean>
-<p>For positive exponents the right side of [[:e3]] is positive if and only if $n_B \gt n_A$. The heat with the higher exponent gains in relative strength with increasing life.</p>
+<div class="statement"><h3>Heat that gains in relative strength</h3><status kind="proved" by="HeatsNotes.gainIff"></status>
+<p>For positive exponents the right side of [[:e3]] is positive if and only if $n_B \gt n_A$.</p></div>
+<p>The heat with the higher exponent therefore gains in relative strength with increasing life.</p>
 <lean name="HeatsNotes.gainIff"></lean>
 
 <h2>No evidence of a change of the material</h2>
-<p>Equation [[:e3]] is often read as a loss of strength during the test. This does not follow. A material that never changes can show the same behaviour if it has a second mechanism of deformation:</p>
+<p>Equation [[:e3]] does not show a loss of strength during the test. A material that never changes can show the same behaviour if it has a second mechanism of deformation:</p>
 <eq id="e4">\rate = \left(\frac{\sigma}{S}\right)^{12} + 10^{-3}\left(\frac{\sigma}{100\ \mathrm{MPa}}\right)^{2}</eq>
 <symbols>
 rate | Here divided by a reference rate | none
 $S$ | characteristic strength of the heat in the first mechanism | MPa
 </symbols>
 <p>The rate is in relative units. Only $S$ differs between the heats, and it does not depend on time. The ratio of the two stresses for equal rate is nevertheless not constant.</p>
-<div class="statement"><h3>Ratio of the stresses for equal creep rate</h3><status kind="proved" by="HeatsNotes.ratioOfStresses"></status>
+<div class="statement"><h3>Ratio of the stresses for equal creep rate</h3><status kind="proved" by="HeatsNotes.ratioOfStresses HeatsNotes.ratioLimits"></status>
 <p>Let heats A and B follow equation [[:e4]] with $S_B = \rho\,S_A$ and $\rho \ge 1$. At the stress $\sigma$ of heat A, let $w$ be the first term of [[:e4]] divided by the second. Let $q\,\sigma$ be the stress of heat B for the same creep rate. Then $1 \le q \le \rho$ and</p>
 <eq id="e5">q^2 \le 1 + w,\qquad \left(\frac{q}{\rho}\right)^{12} \ge 1 - \frac{\rho^2}{w}</eq>
-<p>The ratio $q$ tends to 1 where the second term governs ($w \to 0$), and to $\rho$ where the first term governs ($w \to \infty$).</p></div>
+<p>For a fixed $\rho$ the ratio $q$ tends to 1 where the second term governs ($w \to 0$), and to $\rho$ where the first term governs ($w \to \infty$).</p></div>
 <symbols>
 $S_A, S_B$ | strengths of heats A and B in the first mechanism | MPa
 $\rho$ | ratio of these strengths, $S_B/S_A$ | none
@@ -66,6 +70,7 @@ $w$ | first term of [[:e4]] divided by the second, for heat A at the stress $\si
 <li><h4>Limits of $q$</h4><p>If $q \lt 1$, both terms on the left are not larger than those on the right, and the second is smaller. If $q \gt \rho$, both are not smaller, and the first is larger. Neither agrees with the equation, so that $1 \le q \le \rho$.</p></li>
 <li><h4>First bound</h4><p>The first term on the left is not negative. Thus $q^2 c_2 \le c_1 + c_2$. Division by $c_2$ gives $q^2 \le 1 + w$.</p></li>
 <li><h4>Second bound</h4><p>Solve for the first term and use $q^2 \le \rho^2$:</p><eq>\begin{aligned}\left(\frac q\rho\right)^{12} &= 1 - \frac{(q^2-1)\,c_2}{c_1}\\ &\ge 1 - \frac{\rho^2 c_2}{c_1}\\ &= 1 - \frac{\rho^2}{w}\end{aligned}</eq></li>
+<li><h4>Limits for small and large $w$</h4><p>Since $q\ge1$, $1\le q\le q^2\le1+w$, and $q\to1$ for $w\to0$. Since $q/\rho\le1$, its twelfth power is not larger than $q/\rho$. Hence</p><eq>1-\frac{\rho^2}{w}\le\left(\frac q\rho\right)^{12}\le\frac q\rho\le1</eq><p>and $q\to\rho$ for $w\to\infty$ if $\rho$ is fixed.</p></li>
 </ol>
 <symbols>
 $c_1, c_2$ | first and second term of [[:e4]] for heat A at the stress $\sigma$ | relative
@@ -73,14 +78,15 @@ $S_A$ | strength of heat A in the first mechanism | MPa
 $q,\ \rho,\ w$ | as in the statement | none
 </symbols>
 <lean name="HeatsNotes.ratioOfStresses"></lean>
+<lean name="HeatsNotes.ratioLimits"></lean>
 <figure data-figure="no-change"></figure>
 <symbols>
 n | $n_A$ and $n_B$ are those of the two heats at equal creep rate
 </symbols>
-<div class="box"><h3>What can be concluded</h3><p>Different exponents at equal life and equal temperature show that one factor on strength, equal at all lives, does not describe the difference between the heats. They do not show which further quantity differs: a decrease of strength with time, a second mechanism, a threshold stress and damage remain possible.</p></div>
+<div class="box"><h3>What can be concluded</h3><p>Different exponents at equal life and equal temperature show that one factor on strength, equal at all lives, does not describe the difference between the heats. They do not show what differs instead: a factor on time, a decrease of strength with time, a second mechanism, a threshold stress and damage remain possible.</p></div>
 
 <div class="box"><h3>Exercise</h3><p>Derive the exponent of equation [[:e4]] as a mean of 12 and 2. Which weights occur?</p>
-<details class="more"><summary>Solution</summary><p>Let $c_1$ and $c_2$ be the two terms. Then $\dd c_1/\dd\ln\sigma = 12 c_1$ and $\dd c_2/\dd\ln\sigma = 2 c_2$, so that</p><eq>n = \frac{12\,c_1 + 2\,c_2}{c_1 + c_2}</eq><p>The weights are the shares of the two mechanisms in the creep rate.</p><lean name="HeatsNotes.meanExponent"></lean><lean name="HeatsNotes.powerSlope"></lean></details></div>
+<details class="more"><summary>Solution</summary><status kind="proved" by="HeatsNotes.meanExponent HeatsNotes.powerSlope"></status><p>Let $c_1$ and $c_2$ be the two terms. Then $\dd c_1/\dd\ln\sigma = 12 c_1$ and $\dd c_2/\dd\ln\sigma = 2 c_2$, so that</p><eq>n = \frac{12\,c_1 + 2\,c_2}{c_1 + c_2}</eq><p>The weights are the shares of the two mechanisms in the creep rate.</p><lean name="HeatsNotes.meanExponent"></lean><lean name="HeatsNotes.powerSlope"></lean></details></div>
 <symbols>
 $c_1, c_2$ | first and second term of equation [[:e4]] | relative
 </symbols>

@@ -234,26 +234,38 @@ theorem equalStressSign : ∃ (P : ℝ → ℝ) (x : ℝ), ∀ d > 0,
 
 /-- **Theorem 7, strength that depends on temperature.** Here `z` is the temperature variable. There is a
 heat with one strength at each temperature, constant in time, whose lives no regression equation with one
-strength `m` and one activation energy `q` describes. The exponent depends on stress. So a rejection of
-that equation with tests at several temperatures does not show that the strength changes with time. -/
+factor on time `k`, one strength `m` and one activation energy `q` describes. The exponent depends on
+stress. So a rejection of that equation with tests at several temperatures does not show that the strength
+changes with time. -/
 theorem strengthWithTemperature : ∃ (P : ℝ → ℝ) (s : ℝ → ℝ), StrictAnti P ∧
-    ¬ ∃ m q : ℝ, ∀ x z, lnLife P 0 (s z) 0 x = lnLife P (q * z) m 0 x := by
+    ¬ ∃ k m q : ℝ, ∀ x z, lnLife P 0 (s z) 0 x = lnLife P (k + q * z) m 0 x := by
   refine ⟨fun u => -Real.exp u, fun z => z, fun x y h => neg_lt_neg (Real.exp_lt_exp.2 h), ?_⟩
-  rintro ⟨m, q, h⟩
+  rintro ⟨k, m, q, h⟩
   simp only [lnLife, add_zero, one_mul] at h
+  -- the change between the stresses 0 and 1 is free of `k` and `q`, and differs between `z = 0` and `z = 1`
   have h1 := h 0 0
-  have h2 := h 0 1
-  have h3 := h 1 1
-  have hm : m = 0 := by
-    have h4 : (1 : ℝ) = Real.exp (-m) := by simpa using h1
-    linarith [(Real.exp_eq_one_iff _).1 h4.symm]
-  subst hm
-  have e1 : Real.exp (0 - 1) * Real.exp 1 = 1 := by rw [← Real.exp_add]; simp
-  have e2 := Real.add_one_lt_exp (one_ne_zero (α := ℝ))
-  simp only [sub_self, sub_zero, Real.exp_zero] at h2 h3
-  have e3 : Real.exp (0 - 1) < 1 := by rw [Real.exp_lt_one_iff]; norm_num
-  have e4 := Real.exp_pos (0 - 1)
+  have h2 := h 1 0
+  have h3 := h 0 1
+  have h4 := h 1 1
+  simp only [sub_self, sub_zero, Real.exp_zero] at h1 h2 h3 h4
+  have e1 := Real.add_one_lt_exp (one_ne_zero (α := ℝ))
+  have e2 : Real.exp (0 - 1) < 1 := by rw [Real.exp_lt_one_iff]; norm_num
+  have e3 : Real.exp (0 - 1) * Real.exp 1 = 1 := by rw [← Real.exp_add]; simp
   nlinarith
+
+/-- **Different activation energies.** Common curve `- exp u`. A heat with the strength and the exponent
+constant zero has another constant `c = q z` than the average heat. Where both have the same life, its
+exponent is larger by `c`, and the ratio of the stresses, `1 + c exp (-y)`, depends on the life. So `d = 0`
+does not mean equal exponents at equal life, or one strength at all lives, if `c` is not the same. -/
+theorem differentEnergies {c x y : ℝ}
+    (same : lnLife (fun u => -Real.exp u) c 0 0 x = lnLife (fun u => -Real.exp u) 0 0 0 y) :
+    exponent (lnLife (fun u => -Real.exp u) c 0 0) x =
+        exponent (lnLife (fun u => -Real.exp u) 0 0 0) y + c ∧
+      Real.exp (x - y) = 1 + c * Real.exp (-y) := by
+  simp only [lnLife, add_zero, one_mul, sub_zero] at same
+  have h : Real.exp x = Real.exp y + c := by linarith
+  refine ⟨by simp [exponentOfHeat, exponentExp, h], ?_⟩
+  rw [sub_eq_add_neg, Real.exp_add, h, add_mul, ← Real.exp_add, add_neg_cancel, Real.exp_zero]
 
 /-! ## The permutation test -/
 
@@ -1465,6 +1477,18 @@ theorem Example.timeIff_applied : ¬ ∃ k, ∀ x ∈ Ioo (-1 : ℝ) 1,
   rw [timeIff (by norm_num) (by rw [exponentSquare]; norm_num)]
   norm_num
 
+/-- A heat with `c = 1/2` has the exponent 3/2 and 1.5 times the stress at the life at which the average
+heat has the exponent 1. -/
+theorem Example.differentEnergies_applied :
+    exponent (lnLife (fun u => -Real.exp u) (1 / 2) 0 0) (Real.log (3 / 2)) = 3 / 2 ∧
+      Real.exp (Real.log (3 / 2) - 0) = 3 / 2 := by
+  have h := differentEnergies (c := 1 / 2) (x := Real.log (3 / 2)) (y := 0) (by
+    simp only [lnLife, add_zero, one_mul, sub_zero, Real.exp_zero]
+    rw [Real.exp_log (by norm_num)]; norm_num)
+  refine ⟨h.1.trans ?_, h.2.trans ?_⟩
+  · simp [exponentOfHeat, exponentExp]; norm_num
+  · norm_num
+
 /-- Constant exponent 5: a factor on time with the logarithm 1 and a factor on strength with the
 logarithm 1/5 give the same life at every stress (Theorem 5). -/
 theorem Example.constantExponent_applied (x : ℝ) : lnLife (fun u => 10 - 5 * u) 1 0 0 x = lnLife (fun u => 10 - 5 * u) 0 (1 / 5) 0 x :=
@@ -1597,6 +1621,16 @@ omit [IsProbabilityMeasure P] in
 theorem Example.severalFamilies_applied_2 (E : Fin 5 × Fin 3 → Set Ω) (h : ∀ f, P.real (E f) ≤ 0.05 / 15) :
     P.real (⋃ f, E f) ≤ 0.05 :=
   (severalFamilies P h).trans (by norm_num [Fintype.card_prod])
+
+/-- Two tests, one for each parameter, with the level 5 %: one of them or both declare their parameter with a
+probability of at most 10 %. -/
+theorem Example.severalFamilies_applied_3 (B : ℕ) : (withDraws 4 B).real (⋃ k : Fin 2, {ω |
+    pValue |effect (fun _ => 1 / 5) (measured ω.1) fun h => content h k|
+      (fun b => ‖fun j => effect (fun _ => 1 / 5) (measured ω.1) fun h => content (ω.2 b h) j‖)
+      ≤ 0.05}) ≤ 0.1 := by
+  refine (severalFamilies (withDraws 4 B) (α := 0.05) fun k => ?_).trans (by norm_num)
+  refine le_trans (measureReal_mono ?_) (exampleError B)
+  exact fun ω h => ⟨k, Finset.mem_univ k, h⟩
 
 /-- Two heats and three tests, observed once and simulated `B` times: strengths, activation energies and
 scatter are independent and normal. -/

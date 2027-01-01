@@ -1,5 +1,5 @@
 <!-- known: d h -->
-<p class="lead">The regression gives a strength and an exponent for each heat of 2.25Cr, 9Cr and 12Cr steels and of Type 304, and relates both to composition and heat treatment. Under the assumptions of the regression, neither one factor on strength nor one factor on time describes the differences between the heats. In the 2.25Cr, 9Cr and 12Cr steels both together do not either. For 9Cr and 12Cr steels and Type 304, composition predicts most of the differences in strength, if other heats of the same grade are in the regression.</p>
+<p class="lead">The regression gives a strength and an exponent for each heat of 2.25Cr, 9Cr and 12Cr steels and of Type 304, and relates both to composition and heat treatment. Under the assumptions of the regression, neither one factor on strength nor one factor on time describes the differences between the heats. In the 2.25Cr, 9Cr and 12Cr steels both together do not either. For the 9Cr steels this depends on the correlation between the constants of a heat. For 9Cr and 12Cr steels and Type 304, composition and heat treatment predict most of the differences in strength, if other heats of the same grade are in the regression.</p>
 <status kind="data"></status>
 
 <h2>Measured exponents</h2>
@@ -18,16 +18,19 @@ $h$ | index of the heat | none
 <p class="note">Standard deviation between heats, without the error of the estimates. For Type 304 creep rates at 593 °C replace the lives. The strength is that at the life which the average heat has at the reference stress.</p>
 
 <h2>Factor on strength and factor on time</h2>
-<p>Heats that differ only by a factor on strength have equal exponents at equal life. Heats that differ only by a factor on time have equal exponents at equal stress ([[two-heats]]). Two tests examine these descriptions and both factors together. [[^regression]] states their conditions.</p>
+<p>Heats that differ only by a factor on strength have equal exponents at equal life. Heats that differ only by a factor on time have equal exponents at equal stress ([[two-heats]]). Two tests examine these descriptions and both factors together. Their assumptions stand in <a href="regression.html#assumptions">the table of [[regression]]</a>. The planned polynomial is the common curve of [[regression]]. The table of the exact test with other curves names the polynomials with fewer and with more terms.</p>
 <datatable file="heats-tables" name="tests"></datatable>
 <symbols></symbols>
 <p class="note">Level 1 % for each test by itself. Power: fraction of simulated groups in which the test rejects the description if the exponents of the heats differ with a standard deviation of 30 %. Each heat has an activation energy of its own where tests at several temperatures share a curve.</p>
 <ul>
 <li><strong>2.25Cr steels.</strong> Each factor alone is rejected by both tests. One factor on strength is rejected also if it can have another value at each temperature. Both factors together, with one value for all temperatures, are rejected by both tests.</li>
-<li><strong>12Cr steels.</strong> The same holds with one value of each factor for all temperatures. With the exact test, the rejection of both factors together depends on the number of terms of the polynomial. A factor on strength with a value for each temperature is not rejected, and the power of this test is low.</li>
-<li><strong>9Cr steels.</strong> The likelihood ratio rejects each factor and both together. This rests on the assumptions of the likelihood ratio. The exact test rejects one factor on strength with the planned polynomial, but not with more terms or with a t distribution of the scatter. It does not reject one factor on time.</li>
+<li><strong>12Cr steels.</strong> The same holds with one value of each factor for all temperatures. With the exact test, the rejection of both factors together depends on the number of terms of the polynomial. A factor on strength with a value for each temperature is not rejected with the planned polynomial, and the power of this test is low. A factor on time with a value for each temperature is rejected with the planned polynomial and normally distributed scatter, but not with more terms or with a t distribution of the scatter.</li>
+<li><strong>9Cr steels.</strong> The likelihood ratio rejects each factor and both together. This rests on the assumptions of the likelihood ratio. With independent constants of a heat, as planned, both factors together are not rejected ([[regression]]). The exact test rejects one factor on strength with the planned polynomial, but not with more terms or with a t distribution of the scatter. It does not reject one factor on time, except with fewer terms.</li>
 <li><strong>Type 304.</strong> The likelihood ratio rejects each factor. It rejects both together with the planned polynomial, and not with one degree more. The exact test rejects none of them. The power of the tests that do not reject is low for differences of the size found.</li>
 </ul>
+<details class="more"><summary>Exact test with other curves and other scatter</summary>
+<datatable file="heats-tables" name="forms"></datatable>
+<p class="note">p values. A description is rejected if the value is at most 0.01. With one value for all temperatures, the polynomial with fewer terms is of the third degree and linear in the temperature variable of [[regression]]. That with more terms has all products of a power of the reduced stress up to the fourth and a power of the temperature variable up to the second. Where only tests at one temperature share a curve, its highest power is changed by one. The last two columns change the distribution of the simulated scatter: a t distribution with 4 degrees of freedom, and a standard deviation that increases towards low stress.</p></details>
 <p>Two groups of minimum creep rates with fewer heats were evaluated with the likelihood ratio as well:</p>
 <datatable file="heats-tables" name="smaller"></datatable>
 <p class="note">Level and power as in the table above. Each heat has an activation energy of its own.</p>
@@ -45,7 +48,7 @@ heatexponent | $\heatexponent_h$ is that of heat $h$, at equal stress or at equa
 <p>The 9Cr and 12Cr groups consist of several grades. The mean strength of the other compositions of the same grade predicts nearly as much as the composition itself. If a whole grade is left out, the prediction is poorer. For the 2.25Cr steels no predictive value was found.</p>
 
 <h2>Single parameters</h2>
-<p>A single parameter is tested within the grades, by the permutation described in [[regression]]. An association is called established if it is found at the level of 0.05/15 in every planned variant, and if it also reduces the error of prediction.</p>
+<p>A single parameter is tested within the grades, by the permutation described in [[regression]]. A parameter is examined if at least half of its standard deviation lies within the grades. An association is called established if it is found at the level of 0.05/15 in every planned variant that can be evaluated, and if it also reduces the error of prediction by at least 5 %. For Type 304 there are two such variants: the planned degree of the common curve and one degree more.</p>
 <datatable file="heats-tables" name="associated"></datatable>
 <p class="note">All established associations. The last column is the largest p value of the variants.</p>
 <figure data-figure="associations"></figure>

@@ -19,7 +19,7 @@
       ["open", "[[#open-fracture-zone]] Energy and length of the fracture zone", "open-fracture-zone.html"], ["open", "[[#open-tip-exponent]] Exponent that applies at a crack tip", "open-tip-exponent.html"], ["open", "[[#open-flux]] Energy flux without an envelope", "open-flux.html"], ["open", "[[#open-life]] Least life beyond steady creep", "open-life.html"]]],
     ["Heats and rupture", [
       ["proved", "Two heats differ by one factor on strength only if their exponents are equal at equal creep rate ([[#two-heats]])", "two-heats.html"],
-      ["supported", "One factor on strength and one on time for each heat are not sufficient ([[#composition-results]])", "composition-results.html"],
+      ["supported", "One factor on strength and one on time for each heat are not sufficient for the lives of 2.25Cr, 9Cr and 12Cr steels, under the assumptions of [[#regression]] ([[#composition-results]])", "composition-results.html"],
       ["supported", "[[$Q]] of the creep rate exceeds [[$ruptureenergy]] of rupture by more than two standard errors in 11 of 15 heats ([[#rupture-data]])", "rupture-data.html"],
       ["open", "[[#open-rates]] One or two thermally activated rates", "open-rates.html"], ["open", "[[#open-heats]] Further quantity that differs between heats", "open-heats.html"], ["open", "[[#open-particles]] Strength from particles and solutes", "open-particles.html"]]]];
   const plan = w => { // position of each box

@@ -230,3 +230,20 @@ The first and the third row have a cause in common: a sentence that explains a t
 | `heats`, row on the ratio of the strengths | The ratio changes with ln *t*_r at the rate 1/*n*_A − 1/*n*_B | The logarithm of the ratio does. For the exponents 6 and 10 the ratio itself changes by 0.087 to 0.137 and not by 0.067 |
 | `heats` and its figure, "the four larger groups" | No page named the other two groups that were evaluated | For the creep rates of 2.25Cr-1Mo and of modified 9Cr-1Mo steel one factor on strength is not rejected (p = 0.066 and 0.056) |
 | `open-heats` | Lower-bound curves of a grade assume a constant factor on stress | Only a curve that is the mean curve with such a factor does. A curve can also be displaced in time |
+
+Minor were 17 faults. The gap between the stresses, the limits of the ratio for two mechanisms and the sentence on the heat that gains in relative strength stood without a theorem or without its conditions. Some conditions were missing in sentences that repeat a theorem: that the exponent is not zero and that it increases with stress. `open-heats` used the energy *θ* without a definition and named only a loss of strength, where a gain gives the same observation. The axis of a graph ended below the curves.
+
+**First review of the regression and the tests of heats** (one referee, 10 statements, with their repeats in six pages). No theorem of Lean is wrong. Six faults were substantial:
+
+| Place | It said | True is |
+|---|---|---|
+| `regression`, table of assumptions | The scatter has one standard deviation in a group | It is also assumed to be normally distributed. The theorem on the exact test needs its distribution except for one factor. With a t distribution with 4 degrees of freedom two rejections do not hold: a factor on strength in the 9Cr steels (p = 0.014) and a factor on time with a value for each temperature in the 12Cr steels (p = 0.018) |
+| `regression`, limit from simulations | If at least *j* of the simulated ratios do not exceed the limit, the probability is at most (*B* − *j* + 1)/(*B* + 1) | The limit has to be chosen so that this is so in every case. As a condition on one outcome the statement is false |
+| `regression`, the same limit | The level is an approximation because the constants are estimated | The degree of the curve was also chosen from the same data, and the search for the largest likelihood begins at other values in the simulated than in the observed data |
+| All repeats of the likelihood ratio | The constants of the heats are normally distributed | The heats are also independent of each other. Heats of one grade resemble each other, and two groups consist of several grades |
+| `regression`, test of both factors | The test was planned before the evaluation | Independent constants were planned, and with them both factors are not rejected in the 9Cr steels. The rejection needs constants that are correlated within a heat |
+| `regression`, `open-heats` | *d* = 0 means equal exponents at equal life | At the reference temperature, or for heats with the same activation energy. With a common curve −e^u a heat with *c* = *k* + *qz* has an exponent at equal life that is larger by *c* |
+
+The figure of the likelihood ratios showed 47 for both factors in Type 304. With one degree more the ratio is 3.9 and its limit 13.5, and this stands in the figure now.
+
+The theorem on a strength that depends on temperature excluded a description with *m* and *q*, and the page excluded one with *k* as well. The theorem covers *k* now. Minor were 20 faults: terms of the curve and a criterion that were not named, numbers of heats and parameters that did not say which of them were evaluated, an exact test with other curves and other scatter that was not shown, statements without a label, and a graph whose largest values lay outside the axis.
