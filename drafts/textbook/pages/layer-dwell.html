@@ -10,13 +10,13 @@
 <h2 id="theorem-1">One dwell with elastic follow-up</h2>
 <p>During the dwell the surrounding structure springs back as the stress relaxes, and adds strain to the section. With the follow-up factor $\followup$ this additional strain is in proportion to the decrease of the mean stress:</p>
 <eq id="follow">\varepsilon(t)-\varepsilon(0)=(\followup-1)\,\frac{\meanstress(0)-\meanstress(t)}{\bar E}</eq>
-<eq id="compat">\begin{aligned}\meanstress&=\sum_i\share_i\,\sigma_i,\qquad \bar E=\sum_i\share_i\,E_i\\ \varepsilon&=\frac{\sigma_i}{E_i}+\strain_i+m_i\end{aligned}</eq>
+<eq id="compat">\begin{aligned}\meanstress&=\sum_i\areafraction_i\,\sigma_i,\qquad \bar E=\sum_i\areafraction_i\,E_i\\ \varepsilon&=\frac{\sigma_i}{E_i}+\strain_i+m_i\end{aligned}</eq>
 <p>For $\followup=1$ the strain is constant. A very high $\followup$ approaches a constant load.</p>
 <symbols>
 followup | That of the section in its structure, constant during the dwell
 varepsilon | Equal in all slices. Here with the mismatch strain
 meanstress | Changes here during the dwell
-share | $\share_i$ is that of slice $i$
+areafraction | $\areafraction_i$ is that of slice $i$
 sigma | $\sigma_i$ is the stress of slice $i$ along the axis
 E | $E_i$ is that of slice $i$
 $\bar E$ | mean modulus of the section, weighted by area | MPa
@@ -29,7 +29,7 @@ $\Delta\varepsilon$ | strain range: increase of the strain from the lowest strai
 <div class="statement"><h3>Theorem 1</h3><status kind="proved" by="Part5.followUpBars_creepStrain_eq Part5.followUpBars_mean_creepStrain Part5.followUpBars_excess Part5.followUpBars_excess_le"></status>
 <p>Let a section of any finite number of slices with positive moduli and area fractions satisfy [[:follow]] and [[:compat]] in a dwell. Then, for any creep laws, the creep strain of slice $i$ and the mean $\bar\varepsilon^{\mathrm c}$ of the creep strains, weighted by area and modulus, are</p>
 <eq id="slice">\begin{aligned}\strain_i(t)={}&(\followup-1)\,\frac{\meanstress(0)-\meanstress(t)}{\bar E}\\&+\frac{\sigma_i(0)-\sigma_i(t)}{E_i}\end{aligned}</eq>
-<eq id="mean">\bar\varepsilon^{\mathrm c}=\frac{1}{\bar E}\sum_i\share_i\,E_i\,\strain_i=\followup\,\frac{\meanstress(0)-\meanstress(t)}{\bar E}</eq>
+<eq id="mean">\bar\varepsilon^{\mathrm c}=\frac{1}{\bar E}\sum_i\areafraction_i\,E_i\,\strain_i=\followup\,\frac{\meanstress(0)-\meanstress(t)}{\bar E}</eq>
 <p>Let in addition $\followup\gt0$, let the creep rate of each slice be a function of its stress that is not negative in tension, and let no slice be in compression during the dwell. Then</p>
 <eq id="lead">\strain_i(t)-\bar\varepsilon^{\mathrm c}(t)\le\frac{\sigma_i(0)}{E_i}</eq></div>
 <symbols>
@@ -41,7 +41,7 @@ $\bar\varepsilon^{\mathrm c}$ | mean creep strain of the section, weighted by ar
 <eq>\strain_i(t)=\varepsilon(t)-\varepsilon(0)+\frac{\sigma_i(0)-\sigma_i(t)}{E_i}</eq>
 <p>Insertion of [[:follow]] gives [[:slice]].</p></li>
 <li><h4>Mean</h4>
-<p>Multiply [[:slice]] by $\share_iE_i/\bar E$ and add. The first term is common to all slices and stays. The second gives the decrease of the mean stress over $\bar E$:</p>
+<p>Multiply [[:slice]] by $\areafraction_iE_i/\bar E$ and add. The first term is common to all slices and stays. The second gives the decrease of the mean stress over $\bar E$:</p>
 <eq>\bar\varepsilon^{\mathrm c}=(\followup-1)\,\frac{\meanstress(0)-\meanstress(t)}{\bar E}+\frac{\meanstress(0)-\meanstress(t)}{\bar E}</eq></li>
 <li><h4>Difference</h4>
 <p>The follow-up factor cancels:</p>

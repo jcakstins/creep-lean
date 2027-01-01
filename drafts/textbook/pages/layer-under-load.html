@@ -39,31 +39,31 @@ $E'$ | modulus after the growth. On this page a prime marks the second of two mo
 
 <h2>Equations of the section</h2>
 <p>Bulk and layer carry the load together and stretch equally. With [[:form]] for each of them,</p>
-<eq id="section">\begin{aligned}(1-\share)\,\sigma_{\mathrm B}+\share\,\sigma_{\mathrm L}&=\meanstress\\ \frac{1}{E_{\mathrm B}}\frac{\dd\sigma_{\mathrm B}}{\dd t}+\rate_{\mathrm B}&=\frac{\dd\varepsilon}{\dd t}\\ \frac{1}{E_{\mathrm L}}\frac{\dd\sigma_{\mathrm L}}{\dd t}+\rate_{\mathrm L}&=\frac{\dd\varepsilon}{\dd t}\end{aligned}</eq>
-<p>The first line gives $(1-\share)\,\dd\sigma_{\mathrm B}/\dd t=-\share\,\dd\sigma_{\mathrm L}/\dd t$. The difference of the other two is then</p>
-<eq id="rate">\frac{\dd\sigma_{\mathrm L}}{\dd t}=\frac{\rate_{\mathrm B}-\rate_{\mathrm L}}{k},\qquad k=\frac{1}{E_{\mathrm L}}+\frac{\share}{(1-\share)\,E_{\mathrm B}}</eq>
+<eq id="section">\begin{aligned}(1-\areafraction)\,\sigma_{\mathrm B}+\areafraction\,\sigma_{\mathrm L}&=\meanstress\\ \frac{1}{E_{\mathrm B}}\frac{\dd\sigma_{\mathrm B}}{\dd t}+\rate_{\mathrm B}&=\frac{\dd\varepsilon}{\dd t}\\ \frac{1}{E_{\mathrm L}}\frac{\dd\sigma_{\mathrm L}}{\dd t}+\rate_{\mathrm L}&=\frac{\dd\varepsilon}{\dd t}\end{aligned}</eq>
+<p>The first line gives $(1-\areafraction)\,\dd\sigma_{\mathrm B}/\dd t=-\areafraction\,\dd\sigma_{\mathrm L}/\dd t$. The difference of the other two is then</p>
+<eq id="rate">\frac{\dd\sigma_{\mathrm L}}{\dd t}=\frac{\rate_{\mathrm B}-\rate_{\mathrm L}}{k},\qquad k=\frac{1}{E_{\mathrm L}}+\frac{\areafraction}{(1-\areafraction)\,E_{\mathrm B}}</eq>
 <p>The stress of the layer rises when the layer creeps more slowly than the bulk, and only then. The speed at which the modulus grows does not appear.</p>
 <symbols>
-share | On this page that of the layer, between 0 and 1. The bulk has $1-\share$
+areafraction | On this page that of the layer, between 0 and 1. The bulk has $1-\areafraction$
 $\sigma_{\mathrm B},\,\sigma_{\mathrm L}$ | stresses of bulk and layer along the axis, continuous in time | MPa
 $E_{\mathrm B},\,E_{\mathrm L}$ | moduli of bulk and layer at the time $t$, positive | MPa
 $\rate_{\mathrm B},\,\rate_{\mathrm L}$ | rates of the strain of bulk and layer that is not elastic | 1/h
 varepsilon | Equal in bulk and layer, continuous in time
 meanstress | Constant in time
 $k$ | compliance of the layer together with the bulk beside it | 1/MPa
-finaltime | All statements hold for $0\le t\le\finaltime$. The rates are right derivatives
+holdend | All statements hold for $0\le t\le\holdend$. The rates are right derivatives
 </symbols>
 
 <h2 id="theorem-2">Limits of the stress</h2>
 <div class="statement"><h3>Theorem 2</h3><status kind="proved" by="Part8.IsLayered.stress"></status>
-<p>Let a section satisfy [[:section]] under a constant mean stress $\meanstress$, with $0\lt\share\lt1$ and positive moduli on any course in time. Let</p>
+<p>Let a section satisfy [[:section]] under a constant mean stress $\meanstress$, with $0\lt\areafraction\lt1$ and positive moduli on any course in time. Let</p>
 <ul>
 <li>the layer have the stress of the bulk after loading, $\sigma_{\mathrm L}(0)=\meanstress$,</li>
 <li>the bulk creep at the rate $\creeplaw_{\mathrm B}(\sigma_{\mathrm B})$, which depends on its stress alone and does not fall when the stress rises,</li>
 <li>the layer strain no faster than the bulk under $\meanstress$ while its stress is below $\meanstress$: $\rate_{\mathrm L}\le\creeplaw_{\mathrm B}(\meanstress)$,</li>
 <li>a stress $\sigma_{\lim}\ge\meanstress$ exist, above which the layer strains no more slowly than the bulk beside a layer at $\sigma_{\lim}$. While $\sigma_{\mathrm L}\gt\sigma_{\lim}$:</li>
 </ul>
-<eq id="fast">\rate_{\mathrm L}\ge\creeplaw_{\mathrm B}\Bigl(\frac{\meanstress-\share\,\sigma_{\lim}}{1-\share}\Bigr)</eq>
+<eq id="fast">\rate_{\mathrm L}\ge\creeplaw_{\mathrm B}\Bigl(\frac{\meanstress-\areafraction\,\sigma_{\lim}}{1-\areafraction}\Bigr)</eq>
 <p>Then at every time</p>
 <eq id="limits">\meanstress\le\sigma_{\mathrm L}(t)\le\sigma_{\lim}</eq></div>
 <symbols>
@@ -77,11 +77,11 @@ $\sigma_{\lim}$ | upper limit of the stress of the layer, usually its stress in 
 <p>By [[:rate]] the stress of the layer does not fall at such a time. The lemma of [[parallel-bars]], with the constant $\meanstress$ as the lower function, gives $\sigma_{\mathrm L}\ge\meanstress$.</p></li>
 <li><h4>Upper limit</h4>
 <p>At a time with $\sigma_{\mathrm L}\gt\sigma_{\lim}$ the bulk has a lower stress than beside a layer at $\sigma_{\lim}$. With [[:fast]]</p>
-<eq>\rate_{\mathrm B}\le\creeplaw_{\mathrm B}\Bigl(\frac{\meanstress-\share\,\sigma_{\lim}}{1-\share}\Bigr)\le\rate_{\mathrm L}</eq>
+<eq>\rate_{\mathrm B}\le\creeplaw_{\mathrm B}\Bigl(\frac{\meanstress-\areafraction\,\sigma_{\lim}}{1-\areafraction}\Bigr)\le\rate_{\mathrm L}</eq>
 <p>The stress of the layer does not rise at such a time. The same lemma gives $\sigma_{\mathrm L}\le\sigma_{\lim}$.</p></li>
 </ol>
 <p><b>Choice of $\sigma_{\lim}$.</b> Let the finished layer have a creep rate that does not fall with the stress, and let the layer creep at no time more slowly than the finished layer at the same stress. Then the stress of the finished layer in steady creep satisfies [[:fast]]. For Norton laws with one exponent it is, from [[parallel-bars:two]],</p>
-<eq id="steadylimit">\sigma_{\lim}=\frac{\strengthratio\,\meanstress}{1-\share+\share\,\strengthratio}</eq>
+<eq id="steadylimit">\sigma_{\lim}=\frac{\strengthratio\,\meanstress}{1-\areafraction+\areafraction\,\strengthratio}</eq>
 <symbols>
 strengthratio | At least 1 here, so that $\sigma_{\lim}\ge\meanstress$
 creepstrength
@@ -132,12 +132,12 @@ minductility | Here the least ductility of the layer during its formation and af
 
 <h2 id="theorem-4">Comparison with a layer formed before the load</h2>
 <div class="statement"><h3>Theorem 4</h3><status kind="proved" by="Part8.IsLayered.whole_life"></status>
-<p>Two sections satisfy [[:section]] with the same $\meanstress$, the same $\share$ and the same bulk, whose modulus $E_{\mathrm B}$ is constant. In both the bulk creeps after loading at the rate $\creeplaw_{\mathrm B}$ of its stress alone, which does not fall when the stress rises.</p>
+<p>Two sections satisfy [[:section]] with the same $\meanstress$, the same $\areafraction$ and the same bulk, whose modulus $E_{\mathrm B}$ is constant. In both the bulk creeps after loading at the rate $\creeplaw_{\mathrm B}$ of its stress alone, which does not fall when the stress rises.</p>
 <ul>
 <li>In the first section the layer forms under load, with $\sigma_{\mathrm L}(0)=\meanstress$ and with the limits [[:limits]]. Its modulus never falls and never exceeds the modulus $E_{\mathrm L}'$ of the finished layer. At its own stress it strains at no time more slowly than the finished layer would.</li>
 <li>In the second section the finished layer is present from the start, with the constant modulus $E_{\mathrm L}'$ and with $\sigma_{\mathrm L}'(0)\ge\meanstress$. Its rate $\creeplaw_{\mathrm L}$ does not fall when the stress rises. Up to the stress $\sigma_{\lim}$ it creeps no faster than the bulk beside it. For every stress $x\le\sigma_{\lim}$:</li>
 </ul>
-<eq id="slow">\creeplaw_{\mathrm L}(x)\le\creeplaw_{\mathrm B}\Bigl(\frac{\meanstress-\share\,x}{1-\share}\Bigr)</eq>
+<eq id="slow">\creeplaw_{\mathrm L}(x)\le\creeplaw_{\mathrm B}\Bigl(\frac{\meanstress-\areafraction\,x}{1-\areafraction}\Bigr)</eq>
 <p>Then at every time $\sigma_{\mathrm L}(t)\le\sigma_{\mathrm L}'(t)$ and</p>
 <eq id="excess">\begin{aligned}&\strain_{\mathrm L}{}'-\strain_{\mathrm L}\\&\;\le k'\,[\sigma_{\mathrm L}'(0)-\meanstress]\\&\quad+\Bigl(\frac{1}{E_{\mathrm L}(0)}-\frac{1}{E_{\mathrm L}'}\Bigr)(\sigma_{\lim}-\meanstress)\end{aligned}</eq></div>
 <symbols>
@@ -159,7 +159,7 @@ $x$ | in [[:slow]] any stress of the layer | MPa
 <eq>\frac{\dd\sigma_{\mathrm L}}{\dd t}=\frac{\rate_{\mathrm B}-\rate_{\mathrm L}}{k}\le\frac{\rate_{\mathrm B}{}'-\rate_{\mathrm L}{}'}{k'}=\frac{\dd\sigma_{\mathrm L}'}{\dd t}</eq>
 <p>The first stress is not the faster one while it is ahead, and it starts at $\meanstress\le\sigma_{\mathrm L}'(0)$. By the lemma of [[parallel-bars]] $\sigma_{\mathrm L}\le\sigma_{\mathrm L}'$ at every time.</p></li>
 <li><h4>Creep of the two bulks</h4>
-<p>It follows that $\sigma_{\mathrm B}'\le\sigma_{\mathrm B}$ and $\rate_{\mathrm B}{}'\le\rate_{\mathrm B}$. With [[:rate]] for the second section and [[:section]] for the first, and with $h=\share/[(1-\share)E_{\mathrm B}]$,</p>
+<p>It follows that $\sigma_{\mathrm B}'\le\sigma_{\mathrm B}$ and $\rate_{\mathrm B}{}'\le\rate_{\mathrm B}$. With [[:rate]] for the second section and [[:section]] for the first, and with $h=\areafraction/[(1-\areafraction)E_{\mathrm B}]$,</p>
 <eq>\rate_{\mathrm L}{}'+k'\,\frac{\dd\sigma_{\mathrm L}'}{\dd t}=\rate_{\mathrm B}{}'\le\rate_{\mathrm B}=\frac{\dd\varepsilon}{\dd t}+h\,\frac{\dd\sigma_{\mathrm L}}{\dd t}</eq></li>
 <li><h4>Integration</h4>
 <p>From loading to the time $t$:</p>
@@ -170,7 +170,7 @@ $x$ | in [[:slow]] any stress of the layer | MPa
 <p>The last two terms together are $-(\sigma_{\lim}-\meanstress)/E_{\mathrm L}'$. This is [[:excess]].</p></li>
 <li><h4>Elastic loading</h4>
 <p>If the second section is loaded elastically, both parts have the same elastic strain, and the first section is bulk throughout, $E_{\mathrm L}(0)=E_{\mathrm B}$. Then</p>
-<eq>\begin{aligned}\sigma_{\mathrm L}'(0)&=\frac{E_{\mathrm L}'\,\meanstress}{\share E_{\mathrm L}'+(1-\share)E_{\mathrm B}}\\ k'\,[\sigma_{\mathrm L}'(0)-\meanstress]&=\meanstress\Bigl(\frac{1}{E_{\mathrm B}}-\frac{1}{E_{\mathrm L}'}\Bigr)\end{aligned}</eq>
+<eq>\begin{aligned}\sigma_{\mathrm L}'(0)&=\frac{E_{\mathrm L}'\,\meanstress}{\areafraction E_{\mathrm L}'+(1-\areafraction)E_{\mathrm B}}\\ k'\,[\sigma_{\mathrm L}'(0)-\meanstress]&=\meanstress\Bigl(\frac{1}{E_{\mathrm B}}-\frac{1}{E_{\mathrm L}'}\Bigr)\end{aligned}</eq>
 <p>and the right side of [[:excess]] becomes</p>
 <eq id="elastic">\strain_{\mathrm L}{}'-\strain_{\mathrm L}\le\sigma_{\lim}\Bigl(\frac{1}{E_{\mathrm B}}-\frac{1}{E_{\mathrm L}'}\Bigr)</eq></li>
 </ol>
@@ -184,14 +184,14 @@ $h$ | part of the compliance that belongs to the bulk | 1/MPa
 <lean name="Part8.IsLayered.whole_life"></lean>
 
 <h2 id="theorem-5">Layer that grows from the surface into the bulk</h2>
-<p>So far the properties change over the whole depth of the layer at once. Carbon enters from the surface, and the layer grows inwards. The section is now divided into any finite number of fibres $i$ with the area fractions $\share_i$. Fibre s is at the surface, fibre c in the core.</p>
+<p>So far the properties change over the whole depth of the layer at once. Carbon enters from the surface, and the layer grows inwards. The section is now divided into any finite number of fibres $i$ with the area fractions $\areafraction_i$. Fibre s is at the surface, fibre c in the core.</p>
 <div class="statement"><h3>Theorem 5</h3><status kind="proved" by="Part8.slowest_fibre"></status>
 <p>Let the fibres have one modulus $E\gt0$, constant in time, and positive area fractions with the sum 1. Let them have equal strains and together carry the constant mean stress $\meanstress\ge0$, and let all have the stress $\meanstress$ after loading. Let each fibre creep in the direction of its stress by a law $\creeplaw_i(t,\sigma)$ of its own that may change with time. At every time and every tensile stress let the surface creep no faster than any other fibre, and the core no more slowly. For $\sigma\ge0$:</p>
 <eq id="fibres">\creeplaw_{\mathrm s}(t,\sigma)\le\creeplaw_i(t,\sigma)\le\creeplaw_{\mathrm c}(\sigma)</eq>
 <p>Let the law of the core not change with time, and let the laws of surface and core not fall when the stress rises. Then at every time no fibre is in compression, and</p>
 <eq id="surface">\begin{aligned}\sigma_i&\le\sigma_{\mathrm s},\qquad \sigma_{\mathrm c}\le\meanstress\le\sigma_{\mathrm s}\\ \strain_{\mathrm s}&\le\varepsilon(t)-\varepsilon(0)\le\creeplaw_{\mathrm c}(\meanstress)\,t\end{aligned}</eq></div>
 <symbols>
-$\share_i$ | area fraction of fibre $i$ | none
+$\areafraction_i$ | area fraction of fibre $i$ | none
 $\sigma_i,\,\sigma_{\mathrm s},\,\sigma_{\mathrm c}$ | stresses of fibre $i$, of the surface and of the core | MPa
 $\creeplaw_i,\,\creeplaw_{\mathrm s},\,\creeplaw_{\mathrm c}$ | creep laws of fibre $i$, of the surface and of the core | 1/h
 $\strain_i,\,\strain_{\mathrm s},\,\strain_{\mathrm c}$ | creep strains since loading of fibre $i$, of the surface and of the core, continuous in time | none
@@ -202,8 +202,8 @@ $\strain_i,\,\strain_{\mathrm s},\,\strain_{\mathrm c}$ | creep strains since lo
 <eq id="exchange">\sigma_i-\sigma_j=E\,(\strain_j-\strain_i)</eq>
 <p>The fibre with the smaller creep strain has the higher stress.</p></li>
 <li><h4>No compression</h4>
-<p>Let $C$ be the set of fibres in compression at some time, and $P_C=\sum_{C}\share_i$. The balance of forces gives $\dd\varepsilon/\dd t=\sum_i\share_i\creeplaw_i$. The total compressive force over the area, $-\sum_C\share_i\sigma_i$, therefore changes at the rate</p>
-<eq>E\Bigl[(1-P_C)\sum_{C}\share_i\creeplaw_i-P_C\!\!\sum_{\text{not }C}\!\!\share_i\creeplaw_i\Bigr]\le0</eq>
+<p>Let $C$ be the set of fibres in compression at some time, and $P_C=\sum_{C}\areafraction_i$. The balance of forces gives $\dd\varepsilon/\dd t=\sum_i\areafraction_i\creeplaw_i$. The total compressive force over the area, $-\sum_C\areafraction_i\sigma_i$, therefore changes at the rate</p>
+<eq>E\Bigl[(1-P_C)\sum_{C}\areafraction_i\creeplaw_i-P_C\!\!\sum_{\text{not }C}\!\!\areafraction_i\creeplaw_i\Bigr]\le0</eq>
 <p>because the creep rates are at most 0 in compression and at least 0 in tension. The force starts at 0 and never grows, so that it stays 0.</p></li>
 <li><h4>The surface creeps least</h4>
 <p>Assume $\strain_{\mathrm s}\gt\strain_i$ at some time. By [[:exchange]] $\sigma_{\mathrm s}\lt\sigma_i$, and with [[:fibres]]</p>
@@ -233,7 +233,7 @@ $C,\,P_C$ | set of the fibres in compression, and the sum of their area fraction
 <ul>
 <li>Under the conditions of Theorem 4 a specimen that was carburised before loading has at no time the lower stress in the layer. It is a severe test for a layer that forms in the same section under the same steady tension. The properties of the layer have to change over its depth at once, and the bulk must not show primary creep.</li>
 <li>A load above the yield stress of the bulk can increase the difference, because the bulk flows plastically again while the layer of the second section relaxes (table of further results).</li>
-<li>The layer is not harmless in service. If a component is later loaded above its earlier load, the additional load meets the finished layer. Without yielding of the bulk the stress of the layer then rises by $E_{\mathrm L}'/[\share E_{\mathrm L}'+(1-\share)E_{\mathrm B}]$ times the increase of the mean stress, 1.27 times in the wall of the example.</li>
+<li>The layer is not harmless in service. If a component is later loaded above its earlier load, the additional load meets the finished layer. Without yielding of the bulk the stress of the layer then rises by $E_{\mathrm L}'/[\areafraction E_{\mathrm L}'+(1-\areafraction)E_{\mathrm B}]$ times the increase of the mean stress, 1.27 times in the wall of the example.</li>
 </ul>
 
 <h2>Further results</h2><status kind="proved" by="Part8.IsLayered.creep_le_fastest Part8.IsLayered.finished_creep_le_plain Part8.IsLayered.excess Part8.IsLayered.whole_life_of_yield">Proved in Lean 4: every row, with its conditions</status>
@@ -265,7 +265,7 @@ $p_0$ | plastic strain of the bulk in the second section just after loading | no
 </ul>
 
 <div class="box"><h3>Exercise 1</h3>
-<p>A section has $\share=0.1$, $\meanstress=100$ MPa and the strength ratio 1.37. The moduli are 157 GPa for the bulk and 205 GPa for the finished layer. Calculate the upper limit of the stress of a layer that forms under load, the stress of a layer formed before elastic loading, and the limit for the difference of their creep strains.</p>
+<p>A section has $\areafraction=0.1$, $\meanstress=100$ MPa and the strength ratio 1.37. The moduli are 157 GPa for the bulk and 205 GPa for the finished layer. Calculate the upper limit of the stress of a layer that forms under load, the stress of a layer formed before elastic loading, and the limit for the difference of their creep strains.</p>
 <details class="more"><summary>Solution</summary>
 <p>With [[:steadylimit]] $\sigma_{\lim}=137/(0.9+0.137)=132$ MPa. Before loading: $205\cdot100/(0.1\cdot205+0.9\cdot157)=127$ MPa, which is below $\sigma_{\lim}$. With [[:elastic]] the difference is at most $132\,(1/157\,000-1/205\,000)=0.00020$, that is 0.020 %.</p></details></div>
 <div class="box"><h3>Exercise 2</h3>

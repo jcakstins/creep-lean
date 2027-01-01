@@ -8,12 +8,12 @@
 <h2 id="theorem-1">Steady creep with a graded and with a uniform layer</h2>
 <div class="statement"><h3>Theorem 1</h3><status kind="proved" by="Part2.uniform_layer_in_section Part2.slice_stress_over_uniform"></status>
 <p>Let a section consist of the slices $i$ of a layer and of any number of other parts. Let all of them follow the Norton law with their own constants $\norton_i\gt0$ and one exponent $n\gt0$. Let the area fractions be positive and $\meanstress\ge0$. Replace the slices by one uniform layer with the sum of their area fractions and with the mean creep strength</p>
-<eq id="mean">\bar\creepstrength=\frac{\sum_i\share_i\,\creepstrength_i}{\sum_i\share_i}</eq>
+<eq id="mean">\bar\creepstrength=\frac{\sum_i\areafraction_i\,\creepstrength_i}{\sum_i\areafraction_i}</eq>
 <p>with sums over the slices of the layer. Then the creep rate of the section in steady creep, the steady stress of every other part and the load of the layer stay the same. The steady stress of slice $i$ is related to the steady stress $\steadystress_{\mathrm U}$ of the uniform layer by</p>
 <eq id="slice">\steadystress_i=\frac{\creepstrength_i}{\bar\creepstrength}\,\steadystress_{\mathrm U}</eq>
 <p>At least one slice has $\creepstrength_i\ge\bar\creepstrength$.</p></div>
 <symbols>
-share | $\share_i$ is that of slice $i$
+areafraction | $\areafraction_i$ is that of slice $i$
 creepstrength | $\creepstrength_i$ is that of slice $i$
 $\bar\creepstrength$ | mean creep strength of the layer, weighted by area | MPa h$^{1/n}$
 norton | $\norton_i$ is that of slice $i$
@@ -28,11 +28,11 @@ meanstress | Constant in time
 <ol class="proof">
 <li><h4>How the layer enters the steady state</h4>
 <p>By [[parallel-bars:steady]] and [[parallel-bars:steadyrate]], with sums over all parts of the section,</p>
-<eq>\steadystress_i=\creepstrength_i\,(\steadyrate)^{1/n},\qquad (\steadyrate)^{1/n}=\frac{\meanstress}{\sum_j\share_j\,\creepstrength_j}</eq>
+<eq>\steadystress_i=\creepstrength_i\,(\steadyrate)^{1/n},\qquad (\steadyrate)^{1/n}=\frac{\meanstress}{\sum_j\areafraction_j\,\creepstrength_j}</eq>
 <p>The layer enters the creep rate only by its part of the sum in the denominator.</p></li>
 <li><h4>The same sum with the uniform layer</h4>
 <p>The uniform layer contributes its area fraction times its creep strength. By [[:mean]] this is</p>
-<eq>\Bigl(\sum_i\share_i\Bigr)\,\bar\creepstrength=\sum_i\share_i\,\creepstrength_i</eq>
+<eq>\Bigl(\sum_i\areafraction_i\Bigr)\,\bar\creepstrength=\sum_i\areafraction_i\,\creepstrength_i</eq>
 <p>So the denominator, the creep rate and the stresses of all other parts are unchanged. The load of the layer is unchanged, because the load of the section and of the other parts are.</p></li>
 <li><h4>Stress of a slice</h4>
 <p>The uniform layer has $\steadystress_{\mathrm U}=\bar\creepstrength\,(\steadyrate)^{1/n}$ with the same rate. Division of the two stresses gives [[:slice]].</p></li>
