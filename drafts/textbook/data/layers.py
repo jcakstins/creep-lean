@@ -198,6 +198,18 @@ def dwell(five):
     }
 
 
+def damage_ratio(five, end):
+    """Creep damage of the surface over that of the bulk in the steady cycle at 3 yield strains.
+
+    The bulk relaxes at constant strain from its yield stress to `end` times it. Stresses are
+    divided by it. Norton law with one exponent, constant ductilities of 2.6 and 0.75 %.
+    """
+    n, stiffness, strength = (five[k] for k in ("exponent", "stiffness_ratio", "strength_ratio"))
+    start = 3 * stiffness - five["surface_yield"]
+    left = start ** (1 - n) + stiffness * strength**-n * (end ** (1 - n) - 1)
+    return (start - left ** (1 / (1 - n))) / stiffness / (1 - end) * 2.6 / 0.75
+
+
 FACTORS = {  # name in the results: name and form in the table
     "ductility depends on rate": ("Spindler, $p=2.38$, $q=1.04$", None),
     "Cocks and Ashby": ("Cocks and Ashby", "$\\sinh(2k/3)/\\sinh(2k\\triaxiality)$"),
@@ -358,6 +370,10 @@ def main():
             if r["strain_range"] == 3
         ]
         == ["2.1"],
+        "equal damage at 3 yield strains if the bulk relaxes by 4 to 5 %": damage_ratio(five, 0.96)
+        < 1
+        < damage_ratio(five, 0.95)
+        and sig(damage_ratio(five, 0.7)) == "2.1",
         "unrounded ratios 2.730, 1.306 and 1.370": [
             f"{five[key]:.3f}" for key in ("surface_yield", "stiffness_ratio", "strength_ratio")
         ]
@@ -374,6 +390,10 @@ def main():
             [r["uniaxial_strain"] for r in four["cracking_in_a_tube"]["rows"]], 3
         )
         == "1.36 to 1.44",
+        "eighth factor 1.14 in tension and 0.84 at the surface": [
+            f"{1.609 * math.exp(-1.5 * x) + 0.162:.2f}" for x in (1 / 3, 1 / math.sqrt(3))
+        ]
+        == ["1.14", "0.84"],
         "tube of 12 and 15 mm: 1.027, 1.30, 1.33 and 0.37": [
             f"{wall:.3f}",
             f"{wall**STEEL_EXPONENT:.2f}",
@@ -381,9 +401,9 @@ def main():
             f"{wall**STEEL_EXPONENT / 3.5:.2f}",
         ]
         == ["1.027", "1.30", "1.33", "0.37"],
-        "hardening 2.6 to 2.8 instead of 3.1": [
-            f"{r[law]:.1f}"
-            for r in five["hardening"]["surface_overtakes_at"].values()
+        "hardening 2.6 and 2.8 for dwells to 0.9 and 0.7, instead of 3.1": [
+            f"{five['hardening']['surface_overtakes_at'][end][law]:.1f}"
+            for end in ("0.9", "0.7")
             for law in ("hardening", "perfectly_plastic")
         ]
         == ["2.6", "3.1", "2.8", "3.1"],
