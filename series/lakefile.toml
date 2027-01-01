@@ -73,7 +73,6 @@ leanOptions = {weak.linter.style.longLine = false}
 [[lean_lib]]
 name = "CreepExponent"
 srcDir = "../drafts/creep-exponent"
-leanOptions = {weak.linter.style.longLine = false}
 
 [[lean_lib]]
 name = "ExponentStatistics"
@@ -84,17 +83,14 @@ roots = ["HeatFactors", "StatisticalInference"]
 [[lean_lib]]
 name = "RuptureTimeScale"
 srcDir = "../drafts/rupture-time-scale"
-leanOptions = {weak.linter.style.longLine = false}
 
 [[lean_lib]]
 name = "StrengthEvolution"
 srcDir = "../drafts/strength-evolution"
-leanOptions = {weak.linter.style.longLine = false}
 
 [[lean_lib]]
 name = "StressExponent"
 srcDir = "../drafts/stress-exponent"
-leanOptions = {weak.linter.style.longLine = false}
 
 [[lean_lib]]
 name = "Textbook"

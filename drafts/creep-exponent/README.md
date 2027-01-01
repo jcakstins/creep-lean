@@ -15,7 +15,7 @@ is the balance as an equation, a list of conditions that is enough, and the proo
 
 | File | Content |
 |---|---|
-| [`CreepExponent.lean`](CreepExponent.lean) | Definitions, all theorems, elastic edge dislocations, a case with numbers |
+| [`CreepExponent.lean`](CreepExponent.lean) | Contents of the Lean files in `CreepExponent/`: definitions, all theorems, elastic edge dislocations, a wall of dislocations with cases with numbers |
 | [`dislocations.c`](dislocations.c) | A simulation of gliding, climbing, created and annihilated dislocations |
 | [`sum_rule.py`](sum_rule.py) | The balance in the simulation, Tables 1 to 3 |
 

@@ -18,7 +18,7 @@ The strength or process that causes the large ratio ΔQ/Δn is not identified, a
 
 | File | Content |
 |---|---|
-| [`StressExponent.lean`](StressExponent.lean) | Theorems 1 to 14, each with a numerical example |
+| [`StressExponent.lean`](StressExponent.lean) | Contents of the Lean files in `StressExponent/`: Theorems 1 to 14, each with a numerical example |
 | [`plan.md`](plan.md) | Criteria P1 to P11 of the comparison with data, with the state of knowledge when each was written, and their amendments |
 | [`compare.py`](compare.py) | Evaluation of the data: Tables 1 to 7, 9 and 10 |
 | [`changes.py`](changes.py) | Tests with changes of stress and with previous exposure: Tables 11 to 14 |
