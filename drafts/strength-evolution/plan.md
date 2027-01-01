@@ -59,3 +59,11 @@ Corollary: if the creep rate of the relaxation test is equal to a stationary cre
 - a. n_i from the method of equal state is between 8 and 16 at every intersection within both measured ranges. This is the range of the values of T91 from increments of stress (9.7 to 14.3) extended by two standard errors of about 15 %. A value of n_i equal to n_m within two standard errors, where n_m is below 8, rejects the conclusion that the microstructure follows the stress with a delay.
 - b. Intersections at the same stress and temperature with different relaxation tests give the same n_i within two standard errors. Otherwise one state variable is not sufficient.
 - c. An intersection is used only if the creep curve there has at least five measured points at shorter and five at longer times, and the relaxation test at least five points within a factor of 1.3 of the stress. Other intersections are listed and not used.
+
+## Second amendment: further sources and order of work
+
+- After P15 had been committed, three sources for Grade 91 were found and read: a plate of NML with relaxation and creep tests, seven relaxation tests of JAEA, and tests of JRC.
+- None contains an intersection that satisfies P15c. For the plate of NML at 600 °C and 100 MPa, the creep curve has only three points before the time of equal rate.
+- Theorem 9 (two relaxation tests) was derived after the curves of JAEA had been seen. The result for 550 °C is therefore not a test of a prediction.
+- The local fit of a power law within a factor of 1.3 of the stress, and the two other ranges used (1.2 and 1.35), were chosen after the data had been read. The program gives the results for factors between 1.1 and 1.5.
+- P13 does not fix how values from several sources are combined. They are given individually.

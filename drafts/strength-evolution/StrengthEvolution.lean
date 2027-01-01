@@ -184,4 +184,165 @@ theorem initial {d k n x y : ℝ} {F : ℝ → ℝ} (hF : DifferentiableAt ℝ F
     (d + k * x)
   exact b.congr_deriv (by rw [e]; ring)
 
+/-! ## Equal stress and equal creep rate -/
+
+/-- **Theorem 8 (equal state).** Let the state have one variable, and let the creep rate be different for different states at
+the same stress and temperature. A relaxation test at the time `t` and a creep test at the time `s` with the same stress and
+the same creep rate are then in the same state. With the exponent `r` of the relaxation curve and the slope `b` of the creep
+curve, the exponent at constant state is `n = r + (σ/E) b`. -/
+theorem equalState {f g : ℝ × ℝ × ℝ → ℝ} {x X Y : ℝ → ℝ} {T E t s n q b r : ℝ} (hE : E ≠ 0)
+    (one : Function.Injective fun y => f (x t, T, y)) (rates : f (x t, T, Y s) = f (x t, T, X t))
+    (hf : DifferentiableAt ℝ f (x t, T, X t))
+    (hx : HasDerivAt x (-E * exp (f (x t, T, X t)) / exp (x t)) t) (hX : HasDerivAt X (g (x t, T, X t)) t)
+    (hY : HasDerivAt Y (g (x t, T, Y s)) s)
+    (hc : HasDerivAt (fun u => f (x t, T, Y u)) (b * exp (f (x t, T, Y s))) s)
+    (hn : HasDerivAt (fun y => f (y, T, X t)) n (x t)) (hq : HasDerivAt (fun T => f (x t, T, X t)) q T)
+    (hr : HasDerivAt (fun u => f (x u, T, X u)) (r * (-E * exp (f (x t, T, X t)) / exp (x t))) t) :
+    Y s = X t ∧ n = r + exp (x t) / E * b := by
+  have same : Y s = X t := one rates
+  have e := hr.unique (relaxation hE hf hx hX same hY hc hn hq)
+  have z : -E * exp (f (x t, T, X t)) / exp (x t) ≠ 0 :=
+    div_ne_zero (mul_ne_zero (neg_ne_zero.2 hE) (exp_pos _).ne') (exp_pos _).ne'
+  have := mul_right_cancel₀ z e
+  exact ⟨same, by linarith⟩
+
+/-- Theorem 8, stationary creep. If the creep rate of the creep test is stationary at this moment, `n = r`. -/
+theorem stationary {f g : ℝ × ℝ × ℝ → ℝ} {x X Y : ℝ → ℝ} {T E t s n q r : ℝ} (hE : E ≠ 0)
+    (one : Function.Injective fun y => f (x t, T, y)) (rates : f (x t, T, Y s) = f (x t, T, X t))
+    (hf : DifferentiableAt ℝ f (x t, T, X t))
+    (hx : HasDerivAt x (-E * exp (f (x t, T, X t)) / exp (x t)) t) (hX : HasDerivAt X (g (x t, T, X t)) t)
+    (hY : HasDerivAt Y (g (x t, T, Y s)) s) (hc : HasDerivAt (fun u => f (x t, T, Y u)) 0 s)
+    (hn : HasDerivAt (fun y => f (y, T, X t)) n (x t)) (hq : HasDerivAt (fun T => f (x t, T, X t)) q T)
+    (hr : HasDerivAt (fun u => f (x u, T, X u)) (r * (-E * exp (f (x t, T, X t)) / exp (x t))) t) : n = r := by
+  have a := (equalState (b := 0) hE one rates hf hx hX hY (by simpa using hc) hn hq hr).2
+  simpa using a
+
+/-- **Theorem 9 (two relaxation tests).** Let the state have one variable as in Theorem 8. Two relaxation tests with the same
+temperature and stiffness that reach the same stress and the same creep rate have the same exponent there. -/
+theorem sameExponent {f g : ℝ × ℝ × ℝ → ℝ} {x₁ x₂ X₁ X₂ : ℝ → ℝ} {T E t₁ t₂ r₁ r₂ : ℝ} (hE : E ≠ 0)
+    (stress : x₁ t₁ = x₂ t₂) (one : Function.Injective fun y => f (x₁ t₁, T, y))
+    (rates : f (x₁ t₁, T, X₁ t₁) = f (x₁ t₁, T, X₂ t₂)) (hf : DifferentiableAt ℝ f (x₁ t₁, T, X₁ t₁))
+    (hx₁ : HasDerivAt x₁ (-E * exp (f (x₁ t₁, T, X₁ t₁)) / exp (x₁ t₁)) t₁)
+    (hx₂ : HasDerivAt x₂ (-E * exp (f (x₂ t₂, T, X₂ t₂)) / exp (x₂ t₂)) t₂)
+    (hX₁ : HasDerivAt X₁ (g (x₁ t₁, T, X₁ t₁)) t₁) (hX₂ : HasDerivAt X₂ (g (x₂ t₂, T, X₂ t₂)) t₂)
+    (h₁ : HasDerivAt (fun u => f (x₁ u, T, X₁ u)) (r₁ * (-E * exp (f (x₁ t₁, T, X₁ t₁)) / exp (x₁ t₁))) t₁)
+    (h₂ : HasDerivAt (fun u => f (x₂ u, T, X₂ u)) (r₂ * (-E * exp (f (x₂ t₂, T, X₂ t₂)) / exp (x₂ t₂))) t₂) :
+    r₁ = r₂ := by
+  have same : X₁ t₁ = X₂ t₂ := one rates
+  rw [← stress, ← same] at hx₂ hX₂ h₂
+  have d := hf.hasFDerivAt
+  have d₂ : HasFDerivAt f (fderiv ℝ f (x₁ t₁, T, X₁ t₁)) (x₂ t₂, T, X₂ t₂) := by rw [← stress, ← same]; exact d
+  have a := h₁.unique (d.comp_hasDerivAt t₁ (hx₁.prodMk ((hasDerivAt_const t₁ T).prodMk hX₁)))
+  have b := h₂.unique (d₂.comp_hasDerivAt t₂ (hx₂.prodMk ((hasDerivAt_const t₂ T).prodMk hX₂)))
+  have z : -E * exp (f (x₁ t₁, T, X₁ t₁)) / exp (x₁ t₁) ≠ 0 :=
+    div_ne_zero (mul_ne_zero (neg_ne_zero.2 hE) (exp_pos _).ne') (exp_pos _).ne'
+  exact mul_right_cancel₀ z (a.trans b.symm)
+
+/-- **Theorem 10 (two temperatures).** `X₁` and `X₂` are the states of two relaxation tests at the temperatures `T₁` and `T₂`
+as functions of the inelastic strain `u` since they passed the same stress in the same state. Let the change of the state per
+inelastic strain, `h`, depend on the stress and the state and not on the temperature. At equal stress `x u` both tests then
+have the same state, and the ratio of their creep rates is that at constant state. -/
+theorem twoTemperatures {f : ℝ × ℝ × V → ℝ} {h : ℝ → V → V} {K : NNReal} {x : ℝ → ℝ} {X₁ X₂ : ℝ → V} {U T₁ T₂ : ℝ}
+    (hh : ∀ u, LipschitzWith K (h u)) (h₁ : ∀ u ∈ Icc 0 U, HasDerivAt X₁ (h u (X₁ u)) u)
+    (h₂ : ∀ u ∈ Icc 0 U, HasDerivAt X₂ (h u (X₂ u)) u) (start : X₁ 0 = X₂ 0) :
+    ∀ u ∈ Icc 0 U, X₁ u = X₂ u ∧
+      f (x u, T₂, X₂ u) - f (x u, T₁, X₁ u) = f (x u, T₂, X₁ u) - f (x u, T₁, X₁ u) := by
+  have e : EqOn X₁ X₂ (Icc 0 U) := ODE_solution_unique hh
+    (fun u hu => (h₁ u hu).continuousAt.continuousWithinAt)
+    (fun u hu => (h₁ u (Ico_subset_Icc_self hu)).hasDerivWithinAt)
+    (fun u hu => (h₂ u hu).continuousAt.continuousWithinAt)
+    (fun u hu => (h₂ u (Ico_subset_Icc_self hu)).hasDerivWithinAt) start
+  exact fun u hu => ⟨e hu, by rw [e hu]⟩
+
+/-! ## Examples with numbers
+
+The creep rate is `exp (10 x - X)` with the exponent 10 at constant state, and `E = 1`. The state increases at the rate 3. -/
+
+private def rate : ℝ × ℝ × ℝ → ℝ := fun p => 10 * p.1 - p.2.2
+
+private lemma rateDiff (p : ℝ × ℝ × ℝ) : DifferentiableAt ℝ rate p :=
+  (differentiableAt_fst.const_mul 10).sub (differentiableAt_snd.comp p differentiableAt_snd)
+
+private lemma line (c : ℝ) : HasDerivAt (fun u : ℝ => c * u) c 0 := by simpa using (hasDerivAt_id (0 : ℝ)).const_mul c
+
+private lemma slow : HasDerivAt (fun u : ℝ => -u) (-1 * exp (rate (-(0 : ℝ), 873, 3 * 0)) / exp (-(0 : ℝ))) 0 := by
+  simpa [rate] using (hasDerivAt_id' (0 : ℝ)).fun_neg
+
+/-- Theorem 2. In this state the exponent of relaxation is `10 + 3 = 13`. -/
+example : HasDerivAt (fun u : ℝ => rate (-u, 873, 3 * u))
+    ((10 - exp (-(0 : ℝ)) / 1 * -3) * (-1 * exp (rate (-(0 : ℝ), 873, 3 * 0)) / exp (-(0 : ℝ)))) 0 :=
+  relaxation (f := rate) (g := fun _ => 3) (x := fun u => -u) (X := fun u => 3 * u) (Y := fun u => 3 * u) (s := 0) (q := 0)
+    one_ne_zero (rateDiff _) slow (line 3) rfl (line 3)
+    (by simpa [rate] using (line 3).fun_neg) (by simpa [rate] using ((hasDerivAt_id (-(0 : ℝ))).const_mul 10).sub_const (3 * 0))
+    (by simpa [rate] using hasDerivAt_const (873 : ℝ) (0 : ℝ))
+
+/-- Theorem 3. At constant creep rate the logarithm of the stress increases by 0.3 per unit of strain, `10 · 0.3 = 3`. -/
+example : (10 : ℝ) * 0.3 = -(-3) :=
+  constantRate (f := rate) (g := fun _ => 3) (x := fun u => 0.3 * u) (X := fun u => 3 * u) (Y := fun u => 3 * u) (T := 873)
+    (t := 0) (s := 0) (q := 0) (r := 0) (rateDiff _) (.of_forall fun u => by simp only [rate]; ring)
+    (by simpa using line 0.3) (line 3) rfl (line 3) (by simpa [rate] using (line 3).fun_neg)
+    (by simpa [rate] using ((hasDerivAt_id ((0.3 : ℝ) * 0)).const_mul 10).sub_const (3 * 0))
+    (by simpa [rate] using hasDerivAt_const (873 : ℝ) (0 : ℝ))
+
+/-- Theorem 8. The exponent 13 of the relaxation curve and the slope -3 of the creep curve give the exponent 10. -/
+example : (3 : ℝ) * 0 = 3 * 0 ∧ (10 : ℝ) = 13 + exp (-(0 : ℝ)) / 1 * -3 :=
+  equalState (f := rate) (g := fun _ => 3) (x := fun u => -u) (X := fun u => 3 * u) (Y := fun u => 3 * u) (T := 873) (s := 0)
+    (q := 0) one_ne_zero (fun a b h => by simpa [rate] using h) rfl (rateDiff _) slow (line 3) (line 3)
+    (by simpa [rate] using (line 3).fun_neg) (by simpa [rate] using ((hasDerivAt_id (-(0 : ℝ))).const_mul 10).sub_const (3 * 0))
+    (by simpa [rate] using hasDerivAt_const (873 : ℝ) (0 : ℝ))
+    (by
+      have a := ((line (-1)).const_mul 10).sub (line 3)
+      have e : (fun u : ℝ => 10 * (-1 * u) - 3 * u) = fun u => rate (-u, 873, 3 * u) := by
+        funext u; simp only [rate]; ring
+      have b : HasDerivAt (fun u : ℝ => rate (-u, 873, 3 * u)) (10 * -1 - 3) 0 := by rw [← e]; exact a
+      exact b.congr_deriv (by norm_num [rate]))
+
+/-- Theorem 4. The state `1 - exp (-t)` with the law `X' = 1 - X` changes in one direction. -/
+example : MonotoneOn (fun t : ℝ => 1 - exp (-t)) (Icc 0 5) ∨ AntitoneOn (fun t : ℝ => 1 - exp (-t)) (Icc 0 5) :=
+  oneDirection (h := fun y => 1 - y) fun t _ => by simpa using ((hasDerivAt_neg t).exp).const_sub 1
+
+/-- Theorem 5. With the exponent 10 and no loss of strength, an increase of `ln σ` by 0.1 gives at most 1 in `ln R`. -/
+example : (10 * 0.1 - 2) - (10 * 0 - 2) ≤ (10 : ℝ) * (0.1 - 0) :=
+  noLoss (f := fun x y => 10 * x - y) (by norm_num) le_rfl (fun x a b h => sub_le_sub_left h _) (fun x _ => by fun_prop)
+    (fun x _ => by
+      have : HasDerivAt (fun x : ℝ => 10 * x - 2) 10 x := by
+        simpa using ((hasDerivAt_id' x).const_mul (10 : ℝ)).sub_const 2
+      exact this.deriv.le)
+
+/-- Theorem 6. The state `exp (-u)` with the law `X' = -X`, at doubled rates. -/
+example : (∀ t : ℝ, HasDerivAt (fun t => exp (-(2 * t))) ((2 : ℝ) • -exp (-(2 * t))) t) ∧
+    ∀ t : ℝ, 2 * exp (-(2 * t)) * t = exp (-(2 * t)) * (2 * t) :=
+  commonFactor (G := fun y => -y) (X := fun u : ℝ => exp (-u)) (ρ := fun y => y) fun u => by
+    simpa using (hasDerivAt_neg u).exp
+
+/-- Theorem 7. With `k = 3` and the exponent 10, a strength that is lower by 1 % gives a creep rate that is higher by 7 %. -/
+example : HasDerivAt (fun y : ℝ => 0 + 3 * 1 + 7 * (1 - y)) (-(10 - 3)) 0 :=
+  initial (F := fun z => 7 * z) (by fun_prop)
+    (((((hasDerivAt_id' (1 : ℝ)).const_mul 3).const_add 0).add (((hasDerivAt_id' (1 : ℝ)).sub_const 0).const_mul 7)).congr_deriv
+      (by norm_num))
+
+/-- Theorem 9. Two tests through the same point, with the states `3 u` and `3 (u - 1)` at the times 0 and 1. -/
+example : (13 : ℝ) = 13 := by
+  have e : ∀ u : ℝ, rate (-u, 873, 3 * u) = -13 * u := fun u => by simp only [rate]; ring
+  have move : ∀ {F : ℝ → ℝ} {c : ℝ}, HasDerivAt F c 0 → HasDerivAt (fun u => F (u - 1)) c 1 := fun {F c} hF =>
+    (HasDerivAt.comp (h := fun u => u - 1) (1 : ℝ) (by simpa using hF) ((hasDerivAt_id' (1 : ℝ)).sub_const 1)).congr_deriv
+      (mul_one c)
+  exact sameExponent (f := rate) (g := fun _ => 3) (x₁ := fun u => -u) (x₂ := fun u => -(u - 1)) (X₁ := fun u => 3 * u)
+    (X₂ := fun u => 3 * (u - 1)) (T := 873) (E := 1) (t₁ := 0) (t₂ := 1) one_ne_zero (by norm_num)
+    (fun a b h => by simpa [rate] using h) (by norm_num) (rateDiff _) slow
+    (by simpa [rate] using move (F := fun u => -u) (hasDerivAt_neg 0)) (line 3) (move (line 3))
+    (by simp only [e]; exact (line (-13)).congr_deriv (by norm_num [rate]))
+    (by
+      have f : ∀ u : ℝ, rate (-(u - 1), 873, 3 * (u - 1)) = -13 * (u - 1) := fun u => e (u - 1)
+      simp only [f]; exact (move (F := fun u => -13 * u) (line (-13))).congr_deriv (by norm_num))
+
+/-- Theorem 10. The state `1 - exp (-u)` of two tests with the law `dX/du = 1 - X`, at 773 and 823 K. -/
+example : ∀ u ∈ Icc (0 : ℝ) 5, 1 - exp (-u) = 1 - exp (-u) ∧
+    rate (-u, 823, 1 - exp (-u)) - rate (-u, 773, 1 - exp (-u)) = rate (-u, 823, 1 - exp (-u)) - rate (-u, 773, 1 - exp (-u)) :=
+  twoTemperatures (f := rate) (h := fun _ y => 1 - y) (K := 1) (x := fun u => -u)
+    (fun _ => LipschitzWith.of_dist_le_mul fun a b => by
+      simp only [NNReal.coe_one, one_mul, Real.dist_eq]; rw [show 1 - a - (1 - b) = b - a by ring, abs_sub_comm])
+    (fun u _ => by simpa using ((hasDerivAt_neg u).exp).const_sub 1)
+    (fun u _ => by simpa using ((hasDerivAt_neg u).exp).const_sub 1) rfl
+
 end StrengthEvolution
