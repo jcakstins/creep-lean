@@ -8,6 +8,7 @@
 n
 sigma
 tr
+rate
 minrate
 </symbols>
 <p>Within each of the four groups the exponent varies strongly between tests. A cubic polynomial of stress and temperature accounts for most of the variance of $\ln n$, and so does one of life (or creep rate) and temperature:</p>
@@ -16,7 +17,7 @@ minrate
 
 <h2>Differences between heats</h2>
 <symbols>
-$\heatstrength_h$ | strength of heat $h$: stress at which it has a given life, divided by the stress at which the average heat of the group has the same life, at the reference temperature of the group | none
+heatstrength | $\heatstrength_h$ is that of heat $h$ at the reference temperature of the group
 heatexponent | $\heatexponent_h$ is that of heat $h$. $\heatexponent_h = 0.1$: higher by 10 %
 $h$ | index of the heat | none
 </symbols>
@@ -26,6 +27,9 @@ $h$ | index of the heat | none
 <h2>Factor on strength and factor on time</h2>
 <p>Heats that differ only by a factor on strength have equal exponents at equal life. Heats that differ only by a factor on time have equal exponents at equal stress ([[two-heats]]). Two tests examine these descriptions and both factors together. [[^regression]] states their conditions.</p>
 <datatable file="heats-tables" name="tests"></datatable>
+<symbols>
+pvalue
+</symbols>
 <p class="note">Level 1 % for each test by itself. Power: fraction of simulated groups in which the test rejects the description if the exponents of the heats differ with a standard deviation of 30 %. Each heat has an activation energy of its own where tests at several temperatures share a curve.</p>
 <ul>
 <li><strong>2.25Cr steels.</strong> Each factor alone is rejected by both tests. One factor on strength is rejected also if it can have another value at each temperature. Both factors together, with one value for all temperatures, are rejected by both tests.</li>
@@ -38,7 +42,7 @@ $h$ | index of the heat | none
 <h2>Prediction from composition</h2>
 <figure data-figure="left-out"></figure>
 <symbols>
-$\heatstrength_h$ | strength of heat $h$ relative to the average heat of the group, at the reference temperature | none
+heatstrength | $\heatstrength_h$ is that of heat $h$ at the reference temperature of the group
 heatexponent | $\heatexponent_h$ is that of heat $h$, at equal stress or at equal life
 </symbols>
 <p>The predicted fraction is one minus the ratio of two sums of squares, those of the errors of prediction and those of the departures from the mean of the other compositions:</p>

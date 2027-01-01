@@ -48,8 +48,8 @@ def chance(p):
 def verdict(p, power):
     """The outcome of a test. The power stands beside a description that is not rejected."""
     if p <= LEVEL:
-        return f"rejected, ${{p={chance(p)}}}$"
-    return f"not rejected, ${{p={chance(p)}}}$, power {percent(power[SPREAD])}"
+        return f"rejected, ${{\\pvalue={chance(p)}}}$"
+    return f"not rejected, ${{\\pvalue={chance(p)}}}$, power {percent(power[SPREAD])}"
 
 
 def tests(results, sets):
@@ -197,8 +197,8 @@ def tables(groups, sets):
             [
                 "Group",
                 "As planned",
-                "With $q$",
-                "With $q$ and correlations",
+                "With $\\energyconstant$",
+                "With $\\energyconstant$ and correlations",
                 "Both factors, independent",
                 "Both factors, correlated",
             ],

@@ -115,20 +115,20 @@
   const P = u => -(9 * u + 2.5 * u * u), nP = u => 9 + 5 * u;                          // ln of the life and exponent of the average heat
   Book.figure("heat-constants", {
     alt: "Life of the average heat and of a heat with its own strength and exponent against stress", height: 400,
-    controls: { m: { label: "Factor on strength, *m*", min: -0.3, max: 0.3, step: 0.02, value: 0.16 }, d: { label: "Departure of the exponent, [[$heatexponent]]", min: -0.3, max: 0.3, step: 0.02, value: 0.2 }, y: { label: "Stress of the average heat [[$sigma]]/[[$sigma]]_{0} at the life compared", min: 0.6, max: 1.5, step: 0.02, value: 0.8 } },
+    controls: { m: { label: "Factor on strength, [[$strengthconstant]]", min: -0.3, max: 0.3, step: 0.02, value: 0.16 }, d: { label: "Departure of the exponent, [[$heatexponent]]", min: -0.3, max: 0.3, step: 0.02, value: 0.2 }, y: { label: "Stress of the average heat [[$sigma]]/[[$sigma]]_{0} at the life compared", min: 0.6, max: 1.5, step: 0.02, value: 0.8 } },
     draw({ m, d, y }, g) {
-      const a = g.axes({ x: { from: 0.4, to: 2.2, log: true, ticks: ticks(0.5, 0.7, 1, 1.5, 2), label: "stress [[$sigma]]/[[$sigma]]_{0} (logarithmic)" }, y: { from: 1e-4, to: 1e3, log: true, ticks: decades(-4, 3), label: "life [[$tr]]/[[$tvalue]]_{0} (logarithmic)" } });
+      const a = g.axes({ x: { from: 0.4, to: 2.2, log: true, ticks: ticks(0.5, 0.7, 1, 1.5, 2), label: "stress [[$sigma]]/[[$sigma]]_{0} (logarithmic)" }, y: { from: 1e-4, to: 1e3, log: true, ticks: decades(-4, 3), label: "life [[$tr]]/[[$referencelife]] (logarithmic)" } });
       const A = s => Math.exp(P(Math.log(s))), B = s => Math.exp(P((1 + d) * (Math.log(s) - m))), t = A(y), s = Math.exp(m + Math.log(y) / (1 + d));
       a.curve(A, { colour: "blue" }); a.curve(B, { colour: "red" }); a.line([[y, t], [s, t]], { colour: "ink", width: 2 }); a.line([[y, t], [y, B(y)]], { colour: "ink", width: 1.5, dash: true });
       a.point(y, t, { colour: "blue" }); a.point(s, t, { colour: "red" }); a.point(y, B(y), { colour: "red", open: true });
     },
-    legend: () => [["line", "blue", "average heat, *m* = [[$heatexponent]] = 0"], ["line", "red", "heat with the constants *m* and [[$heatexponent]]"], ["line", "ink", "equal life, points compared: full"], ["dash", "ink", "equal stress, point compared: open"]],
+    legend: () => [["line", "blue", "average heat, [[$strengthconstant]] = [[$heatexponent]] = 0"], ["line", "red", "heat with the constants [[$strengthconstant]] and [[$heatexponent]]"], ["line", "ink", "equal life, points compared: full"], ["dash", "ink", "equal stress, point compared: open"]],
     values: ({ m, d, y }) => { const u = Math.log(y), n = nP(u), e = (1 + d) * nP((1 + d) * (u - m)); return [[num(Math.exp(m - u * d / (1 + d))), "strength at this life, equation [[:e4]]"], [`${num(n, 1)} and ${num((1 + d) * n, 1)}`, "[[$n]] of the average heat and of the heat at equal life"], [`${num(n, 1)} and ${num(e, 1)}`, "the same at equal stress"]]; },
-    caption: () => "Calculation with the example curve *P*(*u*) = −9*u* − 2.5*u*^{2} and *k* = *q* = 0. It is not fitted to a steel."
+    caption: () => "Calculation with the example curve [[$commoncurve]]([[$reducedstress]]) = −9[[$reducedstress]] − 2.5[[$reducedstress]]^{2} and [[$timeconstant]] = [[$energyconstant]] = 0. It is not fitted to a steel."
   });
 
   const groups = [["2.25Cr, life", "2.25Cr"], ["9Cr, life", "9Cr"], ["12Cr, life", "12Cr"], ["304 at 593 °C, rate", "Type 304"]];
-  const NULLS = [["equal exponents at equal life", "one factor on strength", "*m* and *q*"], ["equal exponents at equal stress", "one factor on time", "*k* and *q*"], ["P20", "both factors", "*k*, *m* and *q*"]];
+  const NULLS = [["equal exponents at equal life", "one factor on strength", "[[$strengthconstant]] and [[$energyconstant]]"], ["equal exponents at equal stress", "one factor on time", "[[$timeconstant]] and [[$energyconstant]]"], ["P20", "both factors", "[[$timeconstant]], [[$strengthconstant]] and [[$energyconstant]]"]];
   Book.figure("likelihood-ratios", {
     alt: "Observed likelihood ratio of four groups of steels and the limit from simulations", height: 300,
     choices: { null: { label: "Description without [[$heatexponent]]", options: NULLS.map(([k, t]) => [k, t]), value: "P20" } },
@@ -137,7 +137,7 @@
       groups.forEach(([k], i) => { const [r, l] = G[k].free[v.null]; a.line([[l, i + 1], [r, i + 1]], { colour: "soft", width: 1.5 }); a.point(l, i + 1, { colour: "gold", open: true }); a.point(r, i + 1, { colour: "blue" }); a.label(r, i + 1, num(r, 0), { dx: 10, dy: 5 }); });
     },
     legend: () => [["dot", "blue", "observed ratio, with its value"], ["open", "gold", "limit at 1 % from data simulated with [[$heatexponent]] = 0 for all heats"]],
-    caption: v => `Model with ${NULLS.find(([k]) => k === v.null)[2]} against the same model with [[$heatexponent]], both with a general covariance of the constants of a heat. *q* is left out for Type 304, which was tested at one temperature. Data: lives of 2.25Cr, 9Cr and 12Cr steels, minimum creep rates of Type 304 steel at 593 °C.`
+    caption: v => `Model with ${NULLS.find(([k]) => k === v.null)[2]} against the same model with [[$heatexponent]], both with a general covariance of the constants of a heat. [[$energyconstant]] is left out for Type 304, which was tested at one temperature. Data: lives of 2.25Cr, 9Cr and 12Cr steels, minimum creep rates of Type 304 steel at 593 °C.`
   });
 
   Book.figure("power", {
@@ -152,7 +152,7 @@
       }
     },
     legend: ({ group }) => [["line", "blue", "one factor on strength for each heat"], ["line", "red", "one factor on time for each heat"], ["line", "gold", "both factors"], ...("heat" in G[group].power ? [["open", "ink", "open points, dashed lines: a value of each factor for each temperature. Full: one value for all temperatures"]] : []), ["dash", "soft", "50 %, below which the test is said to give no information"]],
-    caption: () => `Calculation: fraction of ${G.settings.groups} simulated groups in which the exact test rejects the description at *p* ≤ 0.01. The stresses, temperatures and heats are those of the data, and the scatter is that about a separate curve for each heat, or for each heat and temperature. The exponents of the heats differ at equal life, or for a factor on time at equal stress, with the standard deviation on the axis.`
+    caption: () => `Calculation: fraction of ${G.settings.groups} simulated groups in which the exact test rejects the description at [[$pvalue]] ≤ 0.01. The stresses, temperatures and heats are those of the data, and the scatter is that about a separate curve for each heat, or for each heat and temperature. The exponents of the heats differ at equal life, or for a factor on time at equal stress, with the standard deviation on the axis.`
   });
 
   // simulated example of the permutation test: 20 compositions, one parameter, fixed sequence of random numbers
@@ -170,7 +170,7 @@
       a.line([[Math.min(t, 7.98), 0], [Math.min(t, 7.98), top]], { colour: "ink", width: 2 });
     },
     legend: () => [["area", "blue", "|[[$tvalue]]| after a permutation, smaller than observed"], ["area", "red", "not smaller than observed (to the width of a bar)"], ["line", "ink", "|[[$tvalue]]| of the data as observed"]],
-    values(v) { const { t, all } = this.compute(v), n = all.filter(x => x >= t).length; return [[num(t), "|[[$tvalue]]| of the data"], [n, "of 999 permutations are not smaller"], [num((n + 1) / 1000, 3), "*p*, equation [[:e6]]"]]; },
-    caption: () => "Simulation with 20 compositions and one parameter, normally distributed values and 999 permutations. These are no data of steels. With the effect 0, a set has *p* ≤ 0.05 with a probability of at most 5 %."
+    values(v) { const { t, all } = this.compute(v), n = all.filter(x => x >= t).length; return [[num(t), "|[[$tvalue]]| of the data"], [n, "of 999 permutations are not smaller"], [num((n + 1) / 1000, 3), "[[$pvalue]], equation [[:e6]]"]]; },
+    caption: () => "Simulation with 20 compositions and one parameter, normally distributed values and 999 permutations. These are no data of steels. With the effect 0, a set has [[$pvalue]] ≤ 0.05 with a probability of at most 5 %."
   });
 }

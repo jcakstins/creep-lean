@@ -269,5 +269,14 @@
   "plasticityfactor": {"symbol": "V", "meaning": "factor on the stress intensity factor of a residual stress for the effect of plasticity", "unit": "none"},
   "arresttoughness": {"symbol": "\\K_{\\mathrm{a}}", "meaning": "arrest toughness: stress intensity factor below which a running crack stops", "unit": "MPa$\\,\\sqrt{\\mathrm{m}}$"},
   "dynamicfactor": {"symbol": "f_{\\mathrm{d}}", "meaning": "dynamic factor: allowance for the inertia of a running crack", "unit": "none"},
-  "walllimit": {"symbol": "\\wall^{*}", "meaning": "limiting wall thickness: thickest wall in which the ligament yields before the crack can fracture", "unit": "mm"}
+  "walllimit": {"symbol": "\\wall^{*}", "meaning": "limiting wall thickness: thickest wall in which the ligament yields before the crack can fracture", "unit": "mm"},
+  "commoncurve": {"symbol": "P", "meaning": "common curve of a group of heats: logarithm of the life of the average heat as a function of the reduced stress $\\reducedstress$. It is a polynomial that also depends on the temperature", "unit": "none"},
+  "commonexponent": {"symbol": "n_{\\commoncurve}", "meaning": "exponent of the common curve: $-\\dd\\commoncurve/\\dd\\reducedstress$", "unit": "none"},
+  "reducedstress": {"symbol": "u", "meaning": "reduced stress of a test, a logarithm: $(1+\\heatexponent)(\\logstress-\\strengthconstant)$", "unit": "none"},
+  "timeconstant": {"symbol": "k", "meaning": "factor on time of a heat, as a logarithm", "unit": "none"},
+  "strengthconstant": {"symbol": "m", "meaning": "factor on strength of a heat, as a logarithm", "unit": "none"},
+  "energyconstant": {"symbol": "q", "meaning": "departure of the activation energy of a heat from that of the group", "unit": "kJ/mol"},
+  "temperaturevariable": {"symbol": "z", "meaning": "temperature variable: $(1/T-1/T_0)/R$, with the reference temperature $T_0$ of the group", "unit": "mol/kJ"},
+  "referencelife": {"symbol": "t_0", "meaning": "life of the average heat of a group at the reference stress", "unit": "h"},
+  "pvalue": {"symbol": "p", "meaning": "p value: fraction of the observed and the drawn or simulated values that are not smaller than the observed one", "unit": "none"}
 }
