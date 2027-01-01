@@ -86,8 +86,8 @@ WORD = re.compile(rf"\b({'|'.join(FORBIDDEN)})\b")
 LEAN_NOT_CODE = re.compile(r'--[^\n]*|"(?:\\.|[^"\\])*"')
 
 QUICK = (
-    (*RUFF, "check", "."),
-    (*RUFF, "format", "--check", "."),
+    (*RUFF, "check", ".", str(DRAFTS)),
+    (*RUFF, "format", "--check", ".", str(DRAFTS)),
     (sys.executable, "tools/papers.py", "check"),
     (sys.executable, "tools/wording.py"),
     (sys.executable, "tools/links.py"),
