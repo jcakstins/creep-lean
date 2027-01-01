@@ -19,6 +19,7 @@ $t'$ | time as variable of integration | h
 </symbols>
 
 <h2>Statement</h2>
+<figure data-figure="growth-paths"></figure>
 <div class="statement"><h3>Theorem 1</h3><status kind="proved" by="CrackLife.Growth.one_step"></status>
 <p>Let the following conditions hold for $0\le t\le \growthtime$.</p>
 <ol>
@@ -110,6 +111,11 @@ $m$ | exponent in the inequality of Bernoulli | none
 <lean name="CrackLifeNotes.core_eq_iff"></lean>
 
 <h2>Proof of Theorem 1</h2>
+<p>The graph shows the three parts of the proof for two fronts: the condition on each front, the sum over the fronts, and the choice of $p$.</p>
+<figure data-figure="front-mean"></figure>
+<symbols>
+$c_1,\,c_2$ | constant values of $\Cstar$ at the two fronts of the graph | MJ/(m² h)
+</symbols>
 <ol class="proof">
 <li><h4>One point of a front</h4>
 <p>Take any $p\gt0$ and put $x=\Cstar/p$. Consider the expression</p>

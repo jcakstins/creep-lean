@@ -120,6 +120,7 @@ $\psi$ | creep power per volume as a function of the strain rate | MJ/(m³ h)
 <li><b>Velocity field.</b> The velocity is continuous and quadratic in each triangle. It is one that the supports and the cracks allow, and it keeps the volume. In plane stress the strain rate across the plane is the one that keeps the volume.</li>
 </ul>
 <p>The integrals in [[:e2]] are replaced by sums over the corners of the triangles. Such a sum is not the exact integral. The following statement shows that each sum is nevertheless on its side of $\creeppower$.</p>
+<figure data-figure="corner-rule"></figure>
 <div class="statement"><h3>The two sums enclose the creep power</h3><status kind="proved" by="CrackLifeNotes.Mesh.two_sides_plane"></status>
 <p>Let a body of the thickness 1 in plane strain or plane stress creep by the Norton law with $\norton\gt0$ and $n\gt0$. Let it be divided into $N$ triangles of any size and shape. Let $\stresstensor$ and $\motion$ be any two fields with the properties above, not only the best ones. Then</p>
 <eq id="e5">\begin{aligned}\creeppower&\ge \load\,\extensionrate(\motion)-\sum_{j=1}^{N}\frac{F_j}{3}\sum_{c=1}^{3}\psi(\ratetensor_{jc})\\\creeppower&\le\sum_{j=1}^{N}\frac{F_j}{3}\sum_{c=1}^{3}\powerdensity(\stresstensor_{jc})\end{aligned}</eq></div>

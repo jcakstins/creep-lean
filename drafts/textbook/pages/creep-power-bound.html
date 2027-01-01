@@ -37,6 +37,7 @@ extensionrate | $\extensionrate(\motion)$ is that in the motion $\motion$
 <p>This is the principle of virtual power. It contains the local equations of equilibrium and the condition that the crack faces are free of load.</p>
 
 <h2>Minimum principle</h2>
+<figure data-figure="power-and-motion"></figure>
 <div class="statement"><h3>Theorem 3, part 1</h3><status kind="proved" by="CrackLife.creepPower_le CrackLifeNotes.real_least"></status>
 <p>Let $\norton\ge0$ and $n\gt0$. Let $\creeppower$ be the least creep power of all stress fields in equilibrium with the load, that is, of all fields that fulfil [[:e2]] and have a finite creep power:</p>
 <eq id="e3">\creeppower=\inf_{\stresstensor\text{ in equilibrium}}\;\int_{\volume}\powerdensity(\stresstensor)\,\dd\volume</eq>
@@ -93,6 +94,7 @@ $\omega(\beta)$ | creep power of the stress field divided by $\creeppower_{\math
 <figure data-figure="two-bars"></figure>
 
 <h2>Effect of a crack</h2>
+<figure data-figure="three-bars"></figure>
 <div class="statement"><h3>Theorem 3, part 2</h3><status kind="proved" by="CrackLife.creepPower_mono"></status>
 <p>A new crack, a longer crack and cracks that join never lower $\creeppower$, if the faces of the cracks carry no load and the body with the new cracks can still carry the load $\load$.</p></div>
 <ol class="proof">
@@ -141,6 +143,7 @@ $y$ | second coordinate in the cross-section, used as an index | m
 <lean name="CrackLife.IsAxial"></lean>
 
 <h2>Lower bound at the start</h2>
+<figure data-figure="mean-power"></figure>
 <div class="statement"><h3>Theorem 3, part 4</h3><status kind="proved" by="CrackLife.le_creepPower_bar"></status>
 <p>Let the bar be as in part 3, with $\norton\gt0$ and $n\gt0$, and let <b>nothing hinder its lateral contraction</b>. Then the creep power, with or without cracks, is at least that of the bar without cracks under uniform stress:</p>
 <eq id="e7">\creeppower\;\ge\;\estimate(\section)=\frac{\norton\,\barlength\,\section}{n+1}\left(\frac{\load}{\section}\right)^{n+1}</eq>

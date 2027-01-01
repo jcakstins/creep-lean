@@ -24,6 +24,10 @@ refstress | At a point of a front
 </symbols>
 
 <h2>Growth with a factor that depends on time</h2>
+<figure data-figure="growth-clock"></figure>
+<symbols>
+$\theta(t)$ | reading of a clock that runs faster by the factor $\speedfactor$: integral of $\speedfactor$ from 0 to $t$ | h
+</symbols>
 <div class="statement"><h3>Theorem 5</h3><status kind="proved" by="CrackLife.Early.life"></status>
 <p>Let the load be constant. Let $\Cstar$ and $\creeppower$ be the values that the body with its present cracks would have in steady creep. Let the energy balance (condition 3) and the limit $\frontlength\gt0$ of the front length (condition 4) of <a href="one-step-bound.html">Theorem 1</a> hold with them. Let every point of every front move at the speed</p>
 <eq id="e1">0\le \speed\le \speedfactor(t)\,\growthfactor\,(\Cstar)^{\growthexponent}</eq>
@@ -123,6 +127,7 @@ $\mu$ | abbreviation $1/(1-\growthexponent)$ | none
 <lean name="CrackLifeNotes.shorter_fails"></lean>
 
 <h2 id="theorem-6">Statement with the formula</h2>
+<figure data-figure="redistribution-loss"></figure>
 <div class="statement"><h3>Theorem 6</h3><status kind="proved" by="CrackLife.Transient.life"></status>
 <p>Let conditions 3 and 4 hold as in Theorem 5, with a constant load, $\growthfactor\gt0$, $\frontlength\gt0$ and $0\lt \growthexponent\lt1$. Let</p>
 <ul>
@@ -198,6 +203,7 @@ $z_{\mathrm e}$ | value of $z$ at the end | h$^\mu$
 <h2>Warnings</h2>
 <h3>Primary creep</h3>
 <p>With primary creep [[:e7]] is a bound of $\primarytime(\growthtime)$ and not of the time. At a constant reference stress, $\primarytime(\growthtime)$ is the time in which secondary creep alone gives the same creep strain.</p>
+<figure data-figure="primary-loss"></figure>
 <div class="statement"><h3>Loss with a constant factor of primary creep</h3><status kind="proved" by="CrackLifeNotes.primary_loss"></status>
 <p>Let one front of constant length with a constant $\Cstar$ grow exactly by the formula of R5, with $\earlyexponent=\mu=1/(1-\growthexponent)$, $0\lt \growthexponent\lt1$, $\xi=\primarytime(t)/\tred$ and a constant $\primary\gt0$, so that $\primarytime(t)=\primary\,t.$ Let $\leasttime$ be the time that the same growth takes in steady creep. Then the time $\growthtime$ of the growth fulfils</p>
 <eq id="e10">\begin{aligned}\primary^{\growthexponent-1}\left[(\tred+\primary \growthtime)^{\mu}-\tred^{\mu}\right]^{1/\mu}&=\leasttime\\\growthtime&\le\frac{\leasttime}{\primary^{\growthexponent}}\end{aligned}</eq></div>

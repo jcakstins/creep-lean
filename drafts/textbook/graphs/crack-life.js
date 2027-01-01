@@ -6,7 +6,7 @@
   const at = (x, y, v) => { let i = 1; while (i < x.length - 1 && x[i] < v) i++; return y[i - 1] + (v - x[i - 1]) / (x[i] - x[i - 1]) * (y[i] - y[i - 1]); };
   const hull = p => { const h = []; for (const r of p) { while (h.length > 1) { const [a, b] = [h[h.length - 2], h[h.length - 1]]; if ((r[1] - b[1]) * (b[0] - a[0]) <= (b[1] - a[1]) * (r[0] - b[0])) h.pop(); else break; } h.push(r); } return h; };
   const sum = (h, q) => h.slice(1).reduce((s, r, i) => s + (r[0] - h[i][0]) * ((r[1] - h[i][1]) / (r[0] - h[i][0])) ** -q, 0);   // Theorem 2 without 1/(D S)
-  const grown = plate.a.map(v => v - plate.a[0]), exponents = { label: "Stress exponent", options: [["3", "*n* = 3"], ["10", "*n* = 10"]], value: "3" };
+  const grown = plate.a.map(v => v - plate.a[0]), exponents = { label: "Stress exponent", options: [["3", "[[$n]] = 3"], ["10", "[[$n]] = 10"]], value: "3" };
   const line = (g, x1, y1, x2, y2, c = "ink", k = 1.5, dash = "") => g.raw(`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="var(--${c})" stroke-width="${k}" fill="none"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`);
   const box = (g, x, y, w, h, fill = "wash", stroke = "ink", k = 1.5) => g.raw(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="var(--${fill})" stroke="var(--${stroke})" stroke-width="${k}"/>`);
 
@@ -53,6 +53,24 @@
     legend: ({ k }) => [["line", "ink", "computed growth with the speed [[$growthfactor]] ([[$Cstar]])^{[[$growthexponent]]} at both tips"], ["line", "blue", `least time by Theorem 2 with [[$steps]] = ${k}, from the computed creep power`], ["area", "blue", "excluded region: the area [[$grownarea]] cannot be reached so early"], ["dash", "gold", "least time by Theorem 4, from load, size, creep law, growth law, crack length at the start and [[$frontlength]]"]],
     values: ({ n, k }) => { const life = clock(n)[100]; return [[floor(few(n, 0.5, k) / life), "least time over computed time [[$computedtime]], Theorem 2"], [floor(ligament(n, 0.5) / life), "least time over computed time [[$computedtime]], Theorem 4"]]; },
     caption: () => "Calculation for the plate above with [[$growthexponent]] = 0.85 and [[$frontlength]] = 2 tips, thickness 1. [[$computedtime]] is the computed time in which the crack grows from 0.1 to 0.6 of the width [[$platewidth]]. Steady creep from the start. The selected [[$steps]] is that of the blue line. The line of Theorem 4 uses one step for each 0.005 [[$platewidth]] of growth, up to 100 steps, and leaves out values after which a slope would fall. The creep power of the blue line comes from crack_life.py, with its numerical error of a few per cent. Least times are rounded down."
+  });
+
+  Book.figure("front-time", {
+    alt: "Crack plane with a front that sweeps a strip of new area, and the time per grown area as a graph. The area below the line is the time", height: w => w < 640 ? 640 : 380, choices: { n: exponents },
+    controls: { e: { label: "Grown area [[$grownarea]]/[[$platewidth]]", min: 0.01, max: 0.5, step: 0.01, value: 0.2 } },
+    draw({ n, e }, g) {
+      const w = g.width, narrow = w < 640, d = plate[n], x0 = narrow ? (w - 300) / 2 : 10, y0 = 50, wide = 300, high = 170, front = x0 + 150, strip = 34;
+      g.raw(`<rect x="${x0}" y="${y0}" width="${wide}" height="${high}" fill="var(--wash)"/><rect x="${x0}" y="${y0}" width="${front - x0}" height="${high}" fill="var(--bg)"/><rect x="${front}" y="${y0}" width="${strip}" height="${high}" fill="var(--red)" fill-opacity=".25"/>`); frame(g, x0, y0, wide, high);
+      line(g, front, y0, front, y0 + high, "red", 4); line(g, front + strip, y0, front + strip, y0 + high, "red", 1.5, "5 3"); g.arrow(front + 3, y0 + high / 2, front + strip + 34, y0 + high / 2, { width: 2 }); g.text(front + strip + 40, y0 + high / 2 + 5, "[[$speed]]");
+      g.text(x0 + 14, y0 + 30, "cracked", { halo: false }); g.text(x0 + wide - 12, y0 + 30, "uncracked", { at: "end", halo: false }); g.text(x0, y0 - 14, "crack plane, seen from above");
+      const m = front - 18; line(g, m, y0 + 2, m, y0 + high - 2, "soft"); line(g, m - 6, y0 + 2, m + 6, y0 + 2, "soft"); line(g, m - 6, y0 + high - 2, m + 6, y0 + high - 2, "soft"); g.text(m - 10, y0 + high / 2 + 5, "[[$frontlength]]", { at: "end" });
+      g.text(x0, y0 + high + 26, "new area in a short time d[[$t]]:"); g.text(x0, y0 + high + 50, "d[[$grownarea]] = [[$frontlength]] [[$speed]] d[[$t]] = [[$frontlength]] [[$growthfactor]] ([[$Cstar]])^{[[$growthexponent]]} d[[$t]]");
+      const a = g.axes({ x: { from: 0, to: 0.5, ticks: Book.ticks(0, 0.1, 0.2, 0.3, 0.4, 0.5), label: "grown area [[$grownarea]]/[[$platewidth]]" }, y: { from: 0, to: 1.05, ticks: Book.ticks(0, 0.5, 1), label: "time per area, relative to the start" }, box: narrow ? [54, 360, w - 14, 590] : [376, 40, w - 14, 322] });
+      const pace = grown.map((v, i) => [v, (d.c_star[i] / d.c_star[0]) ** -Q]), y = at(grown, pace.map(r => r[1]), e); a.area([[0, 0], ...pace.filter(r => r[0] < e), [e, y], [e, 0]], { colour: "gold", fade: 0.3 }); a.line(pace, { colour: "ink", width: 3 }); a.point(e, y, { colour: "gold" });
+    },
+    legend: () => [["line", "red", "crack front of the length [[$frontlength]]"], ["area", "red", "strip d[[$grownarea]] that the front sweeps in the time d[[$t]]"], ["line", "ink", "time per grown area, in proportion to 1/([[$Cstar]])^{[[$growthexponent]]}, for the computed [[$Cstar]]"], ["area", "gold", "integral of [[:e2]] up to the selected area: the time since the start"]],
+    values: ({ n, e }) => { const d = plate[n], t = clock(n); return [[num(at(grown, t, e) / t[100]), "time to the selected area over the time [[$computedtime]] to [[$grownarea]] = 0.5 [[$platewidth]]"], [num((at(grown, d.c_star, e) / d.c_star[0]) ** Q, 1), "speed there over the speed at the start"]]; },
+    caption: () => "Left or above: sketch, not to scale. Right or below: calculation with [[:e2]] and the values of [[$Cstar]] from crack_life.py for the plate above with one crack in the middle, [[$growthexponent]] = 0.85. Its two tips have the same [[$Cstar]], so that they count as one front of the length 2 for the thickness 1. In this plate the slow growth at the start takes most of the time. The graph needs [[$Cstar]] at every grown area."
   });
 
   // ---------- 3.1 one step ----------
@@ -206,6 +224,29 @@
     caption: () => "Calculation with the formula of R5 for one front at a constant [[$Cstar]] and *ξ* = [[$primarytime]]/[[$tred]]. Without primary creep the first bound is reached exactly. With [[$primary]] = 2 at all times the bounds hold for [[$primarytime]]([[$growthtime]]) = 2[[$growthtime]], and the dashed line is no longer a limit."
   });
 
+  const jump = 0.3, block = 0.15, factors = {                                                            // factor g(t) and its integral, in units of the least time
+    r5: [t => (1 / -Math.expm1(-Math.log1p(t / jump) / 0.3)) ** 0.7, t => made(0.7, jump, t)],
+    twice: [t => t <= jump ? 2 : 1, t => t + Math.min(t, jump)],
+    load: [t => Math.floor(t / block + 1e-9) % 2 ? 2.2 : 0.5, t => { const k = Math.floor(t / block + 1e-9), rest = t - k * block; return block * (Math.ceil(k / 2) * 0.5 + Math.floor(k / 2) * 2.2) + rest * (k % 2 ? 2.2 : 0.5); }]
+  };
+  const reading = clock => { let [x, y] = [0, 2]; for (let i = 0; i < 50; i++) { const m = (x + y) / 2; clock(m) < 1 ? x = m : y = m; } return y; };                                    // time at which the clock shows the least time
+  Book.figure("growth-clock", {
+    alt: "Factor on the speed of growth against time with the area below it, and this area as the reading of a clock against time", height: w => w < 640 ? 700 : 390,
+    choices: { f: { label: "Factor", options: [["r5", "Early creep"], ["twice", "Doubled up to [[$tred]]"], ["load", "Two values in turn"]], value: "r5" } },
+    controls: { t: { label: "Time [[$t]]/[[$leasttime]]", min: 0.05, max: 1.2, step: 0.01, value: 0.5 } },
+    draw({ f, t }, g) {
+      const w = g.width, narrow = w < 640, [factor, clock] = factors[f], x = { from: 0, to: 1.2, ticks: Book.ticks(0, 0.5, 1), label: "time [[$t]]/[[$leasttime]]" }, end = reading(clock), fine = grid(0, 1.2, 480), high = 4;
+      const a = g.axes({ x, y: { from: 0, to: high, ticks: Book.ticks(0, 1, 2, 3, 4), label: "factor on the speed [[$speedfactor]]([[$t]])" }, box: narrow ? [54, 34, w - 14, 290] : [54, 40, w / 2 - 20, 330] }), p = fine.map(s => [s, Math.min(high, factor(Math.max(s, 1e-6)))]);
+      a.area([[0, 0], ...p.filter(r => r[0] <= t), [t, p.find(r => r[0] >= t)[1]], [t, 0]], { colour: "gold", fade: 0.3 }); a.across(1, { colour: "ink" }); a.line(p.filter(r => r[1] < high), { colour: "blue", width: 3 }); a.up(t, { colour: "gold", dash: false });
+      const b = g.axes({ x, y: { from: 0, to: 1.5, ticks: Book.ticks(0, 0.5, 1, 1.5), label: "reading θ([[$t]])/[[$leasttime]]" }, box: narrow ? [54, 390, w - 14, 640] : [w / 2 + 48, 40, w - 14, 330] });
+      b.area([[0, 0], [0, 1.5], [end, 1.5], [end, 0]], { colour: "red", fade: 0.1 }); b.line([[0, 0], [1.2, 1.2]], { colour: "ink", dash: true, width: 1.5 }); b.across(1, { colour: "soft", dash: false, width: 1 }); b.line(fine.map(s => [s, clock(s)]), { colour: "blue", width: 3 });
+      b.line([[t, 0], [t, clock(t)]], { colour: "gold", width: 2.5 }); b.point(t, clock(t), { colour: "gold" }); b.point(end, 1, { colour: "red", open: true, size: 7 }); b.label(0.02, 1.5, "growth excluded", { dy: 18 });
+    },
+    legend: () => [["line", "blue", "factor [[$speedfactor]]([[$t]]), and the reading θ([[$t]]) of the clock that runs faster by this factor"], ["area", "gold", "integral of [[$speedfactor]] up to the time [[$t]]. It is the height of the gold line on the second graph"], ["dash", "ink", "steady creep: [[$speedfactor]] = 1, θ = [[$t]]"], ["open", "red", "the clock shows [[$leasttime]]: least time by [[:e2]]"], ["area", "red", "times at which the cracks cannot have grown by [[$grownarea]]_{k}"]],
+    values: ({ f, t }) => { const clock = factors[f][1], end = reading(clock); return [[num(clock(t)), "reading θ([[$t]])/[[$leasttime]]"], [floor(end), "least time [[$growthtime]]/[[$leasttime]] with this factor"], [clock(t) < 1 ? "excluded" : "not excluded", "growth by [[$grownarea]]_{k} up to the time [[$t]]"]]; },
+    caption: () => "Calculation with Theorem 5. First choice: the factor of [[:e8]] without primary creep, with [[$growthexponent]] = 0.7 and [[$tred]] = 0.3 [[$leasttime]]. It is not finite at [[$t]] = 0, but its integral is. Second choice: the rule of Exercise 2 with the same [[$tred]]. Third choice: the assumed values 0.5 and 2.2 in turn. Theorem 5 holds for each of them, because the factors are positive, integrable and the same for all fronts."
+  });
+
   Book.figure("early-bound", {
     alt: "Least time with early creep against the redistribution time", height: 380,
     controls: { q: { label: "Exponent of the growth law [[$growthexponent]]", min: 0.1, max: 0.9, step: 0.05, value: 0.85 } },
@@ -229,6 +270,34 @@
     legend: ({ q, n }) => [["line", "blue", `[[$earlyexponent]] = 1/(1 − [[$growthexponent]]) = ${num(1 / (1 - q), 1)}, taken by R5`], ["line", "red", `[[$earlyexponent]] = [[$n]] + 1 = ${n + 1}, taken by Webster and Ainsworth`], ["dash", "soft", "[[$earlyexponent]] = 1, limit for small [[$growthexponent]]: 1 + 1/*ξ*"]],
     values: ({ q, n }) => [[n + 1 >= 1 / (1 - q) - 1e-9 ? "covered" : "not covered", "case [[$earlyexponent]] = [[$n]] + 1 in Theorem 6, which needs [[$growthexponent]] ≤ [[$n]]/([[$n]] + 1) = " + num(n / (n + 1))]],
     caption: () => "Calculation with the formula of Theorem 6. *ξ* is the ratio of creep strain to elastic strain at the reference stress. A larger exponent [[$earlyexponent]] gives a lower factor."
+  });
+
+  Book.figure("redistribution-loss", {
+    alt: "Crack tip parameter in early creep and the factor on the speed against time. The area between the factor and 1 is the lost time. It is smaller than a rectangle with the width of one redistribution time", height: 420,
+    controls: { T: { label: "End of the growth [[$growthtime]]/[[$tred]]", min: 0.5, max: 4, step: 0.1, value: 2 }, q: { label: "Exponent of the growth law [[$growthexponent]]", min: 0.3, max: 0.9, step: 0.05, value: 0.7 } },
+    draw({ T, q }, g) {
+      const high = 4, a = g.axes({ x: { from: 0, to: 4, ticks: Book.ticks(0, 1, 2, 3, 4), label: "time [[$t]]/[[$tred]]" }, y: { from: 0, to: high, ticks: Book.ticks(0, 1, 2, 3, 4), label: "relative to steady creep" } }), m = 1 / (1 - q), tip = t => 1 / -Math.expm1(-m * Math.log1p(t)), fine = grid(1e-4, 4, 800), speed = fine.map(t => [t, Math.min(high, tip(t) ** q)]);
+      a.area([[0, 0], [0, 1], [T, 1], [T, 0]], { colour: "blue", fade: 0.12 }); a.area([[0, 1], [0, high], ...speed.filter(r => r[0] <= T), [T, tip(T) ** q], [T, 1]], { colour: "red", fade: 0.28 });
+      a.line([[0, 1], [0, 2], [1, 2], [1, 1]], { colour: "gold", width: 2.5 }); a.across(1, { colour: "ink" }); a.line(fine.map(t => [t, tip(t)]), { colour: "soft", width: 2 }); a.line(speed.filter(r => r[1] < high), { colour: "red", width: 3 }); a.up(T, { colour: "ink", dash: false });
+      a.label(T, 0, "[[$growthtime]]", T > 3.7 ? { dx: -8, dy: -10, at: "end" } : { dx: 8, dy: -10 });
+    },
+    legend: () => [["line", "soft", "[[$Ct]]/[[$Cstar]] by [[:e3]] without primary creep"], ["line", "red", "factor on the speed, ([[$Ct]]/[[$Cstar]])^{[[$growthexponent]]}"], ["dash", "ink", "steady creep"], ["area", "blue", "the time [[$growthtime]] itself"], ["area", "red", "steady growth that early creep adds: the lost time"], ["line", "gold", "rectangle with the width [[$tred]] and the height 1"]],
+    values: ({ T, q }) => { const s = made(q, 1, T); return [[num(s), "[[$leasttime]]/[[$tred]]: both areas together, by [[:e9]]"], [num(s - T), "lost time ([[$leasttime]] − [[$growthtime]])/[[$tred]]. By [[:e7]] it is at most 1"]]; },
+    caption: () => "Calculation with the formula of R5, [[$earlyexponent]] = 1/(1 − [[$growthexponent]]), without primary creep, for one front at a constant [[$Cstar]] with *ξ* = [[$t]]/[[$tred]]. This is the case of equality of Theorem 6. Both lines tend to infinity at [[$t]] = 0. The part of the red area above the edge of the graph is included in the numbers. By [[:e7]] the red area is never larger than the rectangle."
+  });
+
+  const withPrimary = (q, r, h) => { const s = h ** (1 - q); return s * least(q, r / s) / h; };             // time of the growth with a constant h, first line of e10, in units of the steady time
+  Book.figure("primary-loss", {
+    alt: "Time of the growth against the factor of primary creep, with its upper limit, the bound of Theorem 6 and the false bound without primary creep", height: 410,
+    controls: { r: { label: "Redistribution time [[$tred]]/[[$leasttime]]", min: 0.05, max: 0.6, step: 0.05, value: 0.1 }, q: { label: "Exponent of the growth law [[$growthexponent]]", min: 0.3, max: 0.9, step: 0.05, value: 0.85 } },
+    draw({ r, q }, g) {
+      const a = g.axes({ x: { from: 1, to: 4, ticks: Book.ticks(1, 2, 3, 4), label: "factor of primary creep [[$primary]], constant in time" }, y: { from: 0, to: 1.05, ticks: Book.ticks(0, 0.2, 0.4, 0.6, 0.8, 1), label: "time [[$growthtime]]/[[$leasttime]]" } }), fine = grid(1, 4, 120);
+      a.area([...fine.map(h => [h, Math.min(1 - r, withPrimary(q, r, h))]), [4, 1 - r], [1, 1 - r]], { colour: "red", fade: 0.14 });
+      a.across(1 - r, { colour: "red" }); a.curve(h => h ** -q, { colour: "gold", width: 2, dash: "2 4" }); a.curve(h => least(q, r) / h, { colour: "blue", width: 3 }); a.curve(h => withPrimary(q, r, h), { colour: "ink", width: 3 }); a.point(2, withPrimary(q, r, 2), { colour: "ink" }); a.label(4, 1 - r, "[[$leasttime]] − [[$tred]]", { dx: -4, dy: -8, at: "end" });
+    },
+    legend: () => [["line", "ink", "time of the growth, first line of [[:e10]]"], ["dash", "gold", "dotted: its upper limit [[$leasttime]]/[[$primary]]^{[[$growthexponent]]}, second line of [[:e10]]"], ["line", "blue", "bound of Theorem 6: [[$primary]][[$growthtime]] is at least the first bound of [[:e7]]"], ["dash", "red", "[[$leasttime]] − [[$tred]], the second bound without primary creep"], ["area", "red", "here [[$leasttime]] − [[$tred]] is longer than the time of the growth: it is no bound with primary creep"]],
+    values: ({ r, q }) => [[num(withPrimary(q, r, 2)), "time [[$growthtime]]/[[$leasttime]] for [[$primary]] = 2"], [floor(least(q, r) / 2), "bound of Theorem 6 for [[$primary]] = 2"], [num((1 - withPrimary(q, r, 2)) / r, 1), "redistribution times lost for [[$primary]] = 2"]],
+    caption: () => "Calculation for one front at a constant [[$Cstar]] that grows by the formula of R5 with [[$earlyexponent]] = 1/(1 − [[$growthexponent]]) and a factor [[$primary]] that is constant in time. The values [[$growthexponent]] = 0.85, [[$tred]] = 0.1 [[$leasttime]] and [[$primary]] = 2 are those of the example below."
   });
 
   // ---------- 3.5 tests ----------
@@ -264,4 +333,5 @@
     legend: () => [["area", "gold", "the program refuses the files if a check fails"], ["area", "blue", "calculation on the mesh of the file, refined where the two sides differ"], ["arrow", "ink", "order of the steps"]],
     caption: () => "Schematic of calculix_life.py. [[$growthfactor]] and [[$growthexponent]] are the constants of the growth law, [[$frontlength]] is the greatest length of all fronts, [[$tred]] the redistribution time, and [[$estimate]]_{0} and [[$estimate]]_{i} are the lower and upper estimates of the creep power."
   });
+  if (typeof module !== "undefined") module.exports = { clock, grown, plate, made, least, factors, reading, withPrimary };
 }
