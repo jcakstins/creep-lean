@@ -81,7 +81,7 @@ $y$ | ratio $s/\sigma$, variable of the integral | none
 $\beta$ | the density of the regions is proportional to $s^{\beta-1}$ | none
 </symbols>
 <p>The exponent $k+\beta$ is the same at all stresses, although the exponent of a single region can change with stress. Example: $\varphi(y)=e^{-y}$, $k=3$ and $\beta=7$ give $720\,\sigma^{10}$, since $\int_0^\infty y^6e^{-y}\dd y=6!=720$. A region of the strength $s$ creeps there at the rate $\sigma^3e^{-s/\sigma}$ and has the exponent $3+s/\sigma$. It is 10 only at the stress $\sigma=s/7$.</p>
-<lean name="StressExponentNotes.factorial"></lean>
+<lean name="StressExponent.factorial"></lean>
 <lean name="StressExponentNotes.regionExponent"></lean>
 <p><b>Role of the condition.</b> If weaker regions creep as $\sigma^k$ and stronger ones slower by a constant factor $S$, then $\varphi(y)$ has the constant value of $1/S$ times that of the weak regions for $y>1$, and the integral does not exist for $\beta>0$. The statement does not apply to this case. In Lean both sides are then zero by definition, and the equation has no content. A real distribution also has a highest strength. Statement 4 treats this case.</p>
 <lean name="StressExponent.spread"></lean>

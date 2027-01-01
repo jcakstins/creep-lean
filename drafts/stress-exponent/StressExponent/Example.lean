@@ -478,18 +478,24 @@ theorem Example.passage_applied : (∃ x ∈ Set.Ioo (log 69) (log 241), deriv (
   · rw [show (7 : ℝ) = (7 : ℕ) by norm_num, rpow_natCast, rpow_natCast]
     norm_num
 
+/-- **Unbounded distribution, example.** For `φ(y) = exp(-y)` and `β = 7` the integral is
+`6! = 720`. -/
+theorem factorial : ∫ y in Ioi (0 : ℝ), y ^ ((7 : ℝ) - 1) * exp (-y) = 720 := by
+  have h := Gamma_eq_integral (s := 7) (by norm_num)
+  have g : Gamma 7 = 720 := by
+    have := Gamma_nat_eq_factorial 6
+    rw [show ((6 : ℕ) : ℝ) + 1 = 7 by norm_num] at this
+    rw [this]; norm_num [Nat.factorial]
+  rw [← g, h]
+  exact setIntegral_congr_fun measurableSet_Ioi fun y _ => mul_comm _ _
+
 /-- Theorem 9 with `β = 7`: regions of strength `s` creep at the rate `σ³ exp(-s/σ)`, and their
 density is proportional to `s⁶`. The sum is finite, `720 σ¹⁰`. -/
 theorem Example.spread_applied {σ : ℝ} (hσ : 0 < σ) :
     ∫ s in Ioi (0 : ℝ), s ^ ((7 : ℝ) - 1) * (σ ^ (3 : ℝ) * exp (-(s / σ)))
       = 720 * σ ^ (10 : ℝ) := by
   have h := spread (k := 3) (β := 7) (fun u => exp (-u)) hσ
-  have g := Real.Gamma_eq_integral (s := 7) (by norm_num)
-  have f : Real.Gamma 7 = 720 := by
-    rw [show (7 : ℝ) = (6 : ℕ) + 1 by norm_num, Real.Gamma_nat_eq_factorial]
-    norm_num [Nat.factorial]
-  rw [h, show ∫ u in Ioi (0 : ℝ), u ^ ((7 : ℝ) - 1) * exp (-u) = 720 by
-    rw [← f, g]; simp only [mul_comm]]
+  rw [h, factorial]
   norm_num
   ring
 
