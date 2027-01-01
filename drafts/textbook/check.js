@@ -74,7 +74,8 @@ async function main(asked) {
   const text = Object.fromEntries(model.pages.map((p) => p.slug).filter((s) => fs.existsSync(path.join(SITE, `${s}.html`))).map((s) => [s, fs.readFileSync(path.join(SITE, `${s}.html`), "utf8")]));
   const places = Object.fromEntries(Object.entries(text).map(([s, html]) => [s, new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]))]));
   for (const file of model.list("pages", ".html")) if (!model.bySlug[file.replace(/\.html$/, "")]) faults.push(`pages/${file} is not in book.json`);
-  const others = [...model.list("graphs", ".js").map((f) => `graphs/${f}`), ...model.list(".", ".lean")];
+  const lean = model.list(".", ".lean").flatMap((f) => [f, ...model.list(f.slice(0, -5), ".lean").map((g) => `${f.slice(0, -5)}/${g}`)]); // a root and the files in its folder
+  const others = [...model.list("graphs", ".js").map((f) => `graphs/${f}`), ...lean];
   for (const file of others) faults.push(...rules.numbersAreNotTyped(model.read(file)).map((t) => `${file}: ${t}`));
   for (const file of model.list("graphs", ".js")) faults.push(...rules.citationsAreNotTyped(model.read(`graphs/${file}`), model.works).map((t) => `graphs/${file}: ${t}`));
   faults.push(...slugs.filter((s) => !text[s]).map((s) => `${s}: the page is not built`));
