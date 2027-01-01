@@ -44,6 +44,13 @@ $Q-\ruptureenergy$ | difference of the activation energies at constant $\sigma/G
 $n-\ruptureexponent$ | difference of the stress exponents of the minimum creep rate and of the reciprocal time to rupture | none
 </symbols>
 <p>Types 304 and 316 have the modulus that the source gives for these steels. Grade 91 and 2.25Cr-1Mo have that of a 1 % Cr-Mo-V steel, because the source contains no closer steel. The coefficients are those of ordinary least squares. The errors are one standard error, for independent scatter of equal size.</p>
+<figure data-figure="rupture-plane"></figure>
+<symbols>
+minrate
+tr
+ruptureenergy | In the figures of this page at constant $\sigma/G$
+Q | In the figures of this page at constant $\sigma/G$
+</symbols>
 <div class="statement"><h3>Meaning of the coefficient</h3><status kind="proved" by="RuptureNotes.coefficient RuptureNotes.leastSquares"></status>
 <p>Let the values $y_i$ of the tests $i$ lie on a plane $c+a\,x_i+b\,z_i$, apart from a curvature $g_i$ and the scatter $\scatter_i$. Let weights $w_i$ satisfy $\sum w_i=0$, $\sum w_i x_i=0$ and $\sum w_i z_i=1$. Then</p>
 <eq id="e2">\sum_i w_i\,y_i = b+\sum_i w_i\,g_i+\sum_i w_i\,\scatter_i</eq></div>
@@ -59,6 +66,14 @@ $w_i$ | weights, which depend on $x_i$ and $z_i$ only | kJ/mol
 <p>The coefficient of $z$ in ordinary least squares is such a sum, if the tests do not all lie on one line in $x$ and $z$. Its error therefore has two parts. The second sum contains the scatter and is described by the standard error, if the scatter of the tests is independent and of equal size. The first contains the curvature of the true dependence on stress. It is not described by the standard error. It is zero if the dependence is a plane. In general it is not zero. For this reason the regression is repeated below with a quadratic term.</p>
 <lean name="RuptureNotes.coefficient"></lean>
 <lean name="RuptureNotes.leastSquares"></lean>
+<h3>Example of a curved dependence on stress</h3>
+<p>The figure shows the first sum of [[:e2]] for invented tests without scatter and without an effect of the temperature.</p>
+<figure data-figure="curved-plane"></figure>
+<symbols>
+$x$ | logarithm of $\sigma/G$, divided by a reference value | none
+minrate
+tr
+</symbols>
 
 <h2>Results for the heats</h2>
 <p>The table also contains $n$, $Q$, $\ruptureexponent$ and $\ruptureenergy$ from separate regressions of $\ln\minrate$ and $\ln(1/\tr)$. The last column is explained in the section on strengths below.</p>
@@ -93,6 +108,7 @@ strength
 <li>The prediction is met by 11 of 15 heats. Three are undecided. One contradicts it: 2.25Cr-1Mo, heat 72768, with 55 ± 28 kJ/mol.</li>
 <li>Of the 10 heats whose results were not known before, 7 meet the prediction, 2 are undecided and 1 contradicts it.</li>
 <li>The difference is above zero in all 15 heats. The mean over the heats is 81 ± 10 kJ/mol, and 78 ± 15 kJ/mol for the 10 heats not known before. This error is that of the mean of equally weighted heats, so that it contains the scatter between heats.</li></ul>
+<p>The first figure of [[rupture-time-scale]] shows these differences with two standard errors.</p>
 
 <h2>Two products of one heat</h2>
 <p>Heat 796 was tested as several products. Two of them have enough tests for an evaluation of their own.</p>
@@ -109,6 +125,7 @@ strength
 $p$ | probability of a difference at least as large as the one found, if both products have the same plane and the scatter is independent, normal and of equal size | none
 $F$ | ratio of variances in the test of Fisher | none
 </symbols>
+<figure data-figure="two-products"></figure>
 <p>This weakens a count of heats that rests on the standard errors. A conclusion that does not use them is possible from the signs alone.</p>
 <div class="statement"><h3>Signs of several results</h3><status kind="proved" by="RuptureNotes.allPositive RuptureNotes.tenHeats"></status>
 <p>Let the results of $k$ heats be independent, and let none of them be positive with a probability above one half. Then all $k$ results are positive with a probability of at most</p>
