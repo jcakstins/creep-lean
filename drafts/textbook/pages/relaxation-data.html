@@ -3,8 +3,8 @@
 
 <h2>Sources</h2>
 <div class="scroll"><table class="stack"><thead><tr><th>Source</th><th>Material</th><th>Relaxation tests</th><th>Creep tests of the same material</th></tr></thead><tbody>
-<tr><td>Khayatzadeh et al. (2017)</td><td>P92 pipe</td><td>four at 650 °C with elastic follow-up, up to 770 h</td><td>six at 650 °C, 40 to 170 MPa</td></tr>
-<tr><td>JAEA (2007), Figs. 2.3.1 to 2.3.7</td><td>Grade 91</td><td>three at 500 °C and four at 550 °C, up to 2,000 h</td><td>not given for these specimens</td></tr></tbody></table></div>
+<tr><td>[[@khayatzadeh-2017()]]</td><td>P92 pipe</td><td>four at 650 °C with elastic follow-up, up to 770 h</td><td>six at 650 °C, 40 to 170 MPa</td></tr>
+<tr><td>[[@asayama-2007()]], Figs. 2.3.1 to 2.3.7</td><td>Grade 91</td><td>three at 500 °C and four at 550 °C, up to 2,000 h</td><td>not given for these specimens</td></tr></tbody></table></div>
 <p>All values were read from the figures of the sources, except for the lowest creep rates of the P92 pipe, which are tabulated there. The figure shows the points.</p>
 <figure data-figure="relaxation-measured"></figure>
 <symbols>
@@ -96,7 +96,7 @@ strain
 <p>Two further points have equal creep rates and are not used. At 120 MPa, EFU-1 gives $11.6\pm1.0$, but the creep curve has only one point at shorter times. At 40 MPa, EFU-4 gives $25\pm36$, which is not a determination. In the seven other combinations of a relaxation test and a stress, the creep rate lies outside the measured range of the creep test.</p>
 <p><status kind="data">Data: P92 pipe, 650 °C, one state variable as a condition</status> If the state of this steel has one variable, the exponent at constant state is about 10 at 60 and 80 MPa. Two relaxation tests with different slopes give the same value at 60 MPa within the error.</p>
 <div class="box"><h3>Condition that is not verified</h3>
-<p><status kind="assumed">Assumption: one state variable, Hart (1970)</status> Theorem 8 requires one state variable as defined above. The tests on this pipe do not verify it. By Theorem 4, one variable cannot describe a creep curve at constant true stress that has a minimum, if the creep rate is a monotonic function of the variable. The completed test at 120 MPa has a minimum, but it was made at constant load. The three values above belong to creep tests whose rate was still decreasing.</p></div>
+<p><status kind="assumed">Assumption: one state variable, [[@hart-1970()]]</status> Theorem 8 requires one state variable as defined above. The tests on this pipe do not verify it. By Theorem 4, one variable cannot describe a creep curve at constant true stress that has a minimum, if the creep rate is a monotonic function of the variable. The completed test at 120 MPa has a minimum, but it was made at constant load. The three values above belong to creep tests whose rate was still decreasing.</p></div>
 
 <h3>Comparison with the minimum creep rate</h3>
 <figure data-figure="p92-minimum-rates"></figure>
@@ -181,10 +181,9 @@ $f,\ g$ | functions that give the creep rate and the rate of change of the state
 <details class="more"><summary>Solution</summary>
 <p>The Lean file checks the numbers. Theorem 2 gives $n_{\mathrm{i}}=n_{\mathrm{r}}+(\sigma/E)(\dd\ln\rate/\dd\strain)_{\mathrm{c}}=12-0.001\cdot2{,}000=10$. The creep curve starts from the state of the relaxation test, because it is the same specimen without an interruption. One variable is not needed.</p></details></div>
 
-<h2>Sources</h2>
-<ul>
-<li>S. Khayatzadeh, D. W. J. Tanner, C. E. Truman, P. E. J. Flewitt, D. J. Smith, Creep deformation and stress relaxation of a martensitic P92 steel at 650 °C, Engineering Fracture Mechanics, 2017. Fig. 3, Fig. 7, Fig. 11 and Table 3. <a href="https://strathprints.strath.ac.uk/60381/">Accepted manuscript</a>.</li>
-<li>Japan Atomic Energy Agency, report on Task 5 of the DOE/ASME Generation IV Materials Project, 2007, Figs. 2.3.1 to 2.3.7. <a href="https://www.osti.gov/servlets/purl/974282">OSTI 974282</a>.</li>
-<li>E. W. Hart, A phenomenological theory for plastic deformation of polycrystalline metals, Acta Metallurgica 18 (1970) 599.</li>
-<li>Evaluation: <code>drafts/strength-evolution/evaluate.py</code>. Common points: <code>drafts/textbook/data/exponent-strength-extract.py</code>.</li>
-</ul>
+<h2>References</h2>
+<references>
+khayatzadeh-2017 | Fig. 3, Fig. 7, Fig. 11 and Table 3.
+asayama-2007 | Figs. 2.3.1 to 2.3.7.
+</references>
+<p>Evaluation: <code>drafts/strength-evolution/evaluate.py</code>. Common points: <code>drafts/textbook/data/exponent-strength-extract.py</code>.</p>

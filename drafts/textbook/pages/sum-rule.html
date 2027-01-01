@@ -111,8 +111,8 @@ $a_1,\ a_2$ | 1 for a length and $-1$ for a strength | none
 <lean file="textbook/StressExponentNotes.lean" name="thresholdCase"></lean>
 </div>
 <div class="box"><h3>Fixed density of sources</h3>
-<p>Nabarro (2004, eq. 5 and 6) discusses a creep law of Weertman with $\rate\propto\sigma^{4.5}\,N^{-1/2}$ for a fixed number $N$ of dislocation sources per volume. The length that belongs to $N$ is the distance of the sources, $l=N^{-1/3}$. Then $N=l^{-3}$ and $N^{-1/2}=l^{\,3/2}$, so that $p=1.5$. The balance is $4.5-1.5=3$. If $N$ is proportional to $\sigma^3$, the length follows the stress and is no longer on the list, and the law gives $\sigma^{4.5-1.5}=\sigma^3$.</p>
-<p><status kind="assumed">Assumption: creep law of Weertman, Nabarro 2004, eqs 5 and 6</status></p>
+<p>[[@nabarro-2004(eq. 5 and 6)]] discusses a creep law of Weertman with $\rate\propto\sigma^{4.5}\,N^{-1/2}$ for a fixed number $N$ of dislocation sources per volume. The length that belongs to $N$ is the distance of the sources, $l=N^{-1/3}$. Then $N=l^{-3}$ and $N^{-1/2}=l^{\,3/2}$, so that $p=1.5$. The balance is $4.5-1.5=3$. If $N$ is proportional to $\sigma^3$, the length follows the stress and is no longer on the list, and the law gives $\sigma^{4.5-1.5}=\sigma^3$.</p>
+<p><status kind="assumed">Assumption: creep law of Weertman, [[@nabarro-2004]], eqs 5 and 6</status></p>
 <lean file="textbook/StressExponentNotes.lean" name="sources"></lean>
 </div>
 <symbols>
@@ -147,7 +147,7 @@ sigma
 <lean file="textbook/StressExponentNotes.lean" name="thresholdTable"></lean>
 <p>The factor $2^{\,n-3}$ assumes that $n$ is the exponent between $\sigma$ and $2\sigma$, see <a href="scaling-law.html#eq-e8">equation [[scaling-law:e8]] of [[^scaling-law]]</a>. A threshold law does not meet this assumption with the $n$ of the first column, because its exponent decreases with stress. For $s/\sigma=0.70$ the exponent is 10 at $\sigma$, but 6.3 on average between $\sigma$ and $2\sigma$. Half the threshold then makes creep 10.2 times as fast, and not 128 times.</p>
 <lean file="textbook/StressExponentNotes.lean" name="thresholdHalved"></lean>
-<p>Two measured cases show how far the spacing and the size of particles go. In a 2.25Cr-1Mo steel at 650 °C and 108 MPa the minimum creep rate depends on the spacing of the carbides with the power 1.8 (Tetsu-to-Hagané 82, 1996, p. 92, abstract). The stress exponent is not given there, so that the remaining part is not known. In an Al-Mg-Sc alloy at 300 °C and high stress the exponent is about 5, and the creep rate does not depend on the radius of the particles (Marquis et al. 2003). No measurement was found in which all lengths and strengths were varied, so that none tests the sum rule. <status kind="data"></status></p>
+<p>Two measured cases show how far the spacing and the size of particles go. In a 2.25Cr-1Mo steel at 650 °C and 108 MPa the minimum creep rate depends on the spacing of the carbides with the power 1.8 ([[@sumida-1996]], abstract). The stress exponent is not given there, so that the remaining part is not known. In an Al-Mg-Sc alloy at 300 °C and high stress the exponent is about 5, and the creep rate does not depend on the radius of the particles ([[@marquis-2003]]). No measurement was found in which all lengths and strengths were varied, so that none tests the sum rule. <status kind="data"></status></p>
 
 <h2>Length and strength as equivalent entries</h2>
 <p>A length $l$ and the strength $Gb/l$ describe the same obstacle. If the creep rate depends on $s=Gb/l$, then at constant modulus $\ln s = \ln(Gb)-\ln l$, and therefore $q=-p$. Both contribute $p$ to [[:e3]]. The entry may be counted once, either as a length or as a strength. In <a href="temperature-test.html">[[^temperature-test]]</a> the creep rate is written with the ratios $\sigma/s_j$. The sensitivity to this ratio is $\beta_j=-q_j$, and [[:e3]] becomes $n = m+2+\sum_j\beta_j$ if every length is written as a strength. <status kind="proved" by="sameObstacle ratio"></status></p>
@@ -209,9 +209,7 @@ $\omega$ | fixed frequency of a process | 1/h
 $a$ | sensitivity of the creep rate to $\omega$ | none
 </symbols>
 
-<h2>Sources</h2>
-<ul>
-<li>F. R. N. Nabarro, Do we have an acceptable model of power-law creep?, Mater. Sci. Eng. A 387–389 (2004) 659. <a href="https://researchspace.csir.co.za/bitstream/10204/727/1/nabarro_2004.pdf">Full text</a>.</li>
-<li>E. A. Marquis, D. N. Seidman, D. C. Dunand, Acta Mater. 51 (2003) 4751.</li>
-<li>Tetsu-to-Hagané 82 (1996) 92.</li>
-</ul>
+<h2>References</h2>
+<references>
+sumida-1996 | Only the abstract was read.
+</references>

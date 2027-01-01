@@ -1,5 +1,5 @@
 <!-- known: d -->
-<p class="lead">Creep of a steel results from the motion of dislocations, which are line defects of the crystal, from sliding of the grain boundaries and from diffusion (Webster and Ainsworth 1994, p. 10). The simplest model of the motion of dislocations gives a creep rate in proportion to the third power of the stress. This page proves this result and states what it assumes.</p>
+<p class="lead">Creep of a steel results from the motion of dislocations, which are line defects of the crystal, from sliding of the grain boundaries and from diffusion ([[@webster-1994]], p. 10). The simplest model of the motion of dislocations gives a creep rate in proportion to the third power of the stress. This page proves this result and states what it assumes.</p>
 
 <figure data-figure="dislocation-box"></figure>
 
@@ -13,13 +13,13 @@ rho
 b
 v.disl
 </symbols>
-<p><status kind="assumed">Assumption: relation of Orowan, Frost and Ashby 1982, eq. 2.2, and Webster and Ainsworth 1994, eq. 2.4, p. 17</status></p>
+<p><status kind="assumed">Assumption: relation of Orowan, [[@frost-1982]], eq. 2.2, and [[@webster-1994]], eq. 2.4, p. 17</status></p>
 <p>The factor for the orientation of the slip planes is left out here. With $b$ in metres and $v$ in metres per second the rate results in 1/s. Multiplied by 3,600 it is in 1/h.</p>
 
 <h3>Density from stress</h3>
 <p>Each dislocation has an elastic stress field. At the distance $L$ it is of the order $Gb/L$, and the mean distance of lines with the density $\rho$ is of the order $L = 1/\sqrt{\rho}$. If the fields of neighbours balance the applied stress in the steady state,</p>
 <eq id="e2">\sigma = \alpha\, G\, b\,\sqrt{\rho}</eq>
-<p><status kind="assumed">Assumption: Frost and Ashby 1982, eq. 2.3, for the density of the moving dislocations</status></p>
+<p><status kind="assumed">Assumption: [[@frost-1982]], eq. 2.3, for the density of the moving dislocations</status></p>
 <p>Frost and Ashby call it the simplest function of the stress that is consistent with theory and experiment. It is used here for the same density as in equation [[:e1]], that of the moving dislocations.</p>
 <symbols>
 sigma
@@ -33,8 +33,8 @@ $L$ | mean distance between dislocations | nm
 <h3>Velocity from stress</h3>
 <p>The stress exerts the force $\sigma b$ on each unit of length of the line. The velocity is the mobility times this force:</p>
 <eq id="e3">v = M\, b\,\sigma</eq>
-<p><status kind="assumed">Assumption: Frost and Ashby 1982, eq. 2.4, and for climb eqs 2.17 and 2.18. The constant mobility is an assumption of the model</status></p>
-<p>Equation (2.4) of Frost and Ashby alone does not say how the mobility depends on the stress. Here $M$ is assumed to be a constant. Frost and Ashby make this assumption for climb that is controlled by lattice diffusion. Its velocity is proportional to the local normal stress (eq. 2.17), and they suppose that this stress is proportional to the applied stress. For glide that is limited by obstacles the assumption does not hold. There the velocity is an exponential function of the stress (Frost and Ashby 1982, <work>Section 2.2</work>).</p>
+<p><status kind="assumed">Assumption: [[@frost-1982]], eq. 2.4, and for climb eqs 2.17 and 2.18. The constant mobility is an assumption of the model</status></p>
+<p>Equation (2.4) of Frost and Ashby alone does not say how the mobility depends on the stress. Here $M$ is assumed to be a constant. Frost and Ashby make this assumption for climb that is controlled by lattice diffusion. Its velocity is proportional to the local normal stress (eq. 2.17), and they suppose that this stress is proportional to the applied stress. For glide that is limited by obstacles the assumption does not hold. There the velocity is an exponential function of the stress ([[@frost-1982]], <work>Section 2.2</work>).</p>
 <symbols>
 v.disl
 M.mob
@@ -86,7 +86,7 @@ $c$ | factor of the change of scale, positive | none
 
 <h2>Measured exponents</h2>
 <figure data-figure="norton-slopes"></figure>
-<p>Frost and Ashby (1982, eqs 2.18 and 2.19) state that some materials creep with the power 3, and that experiments give exponents from 3 to about 10. Models of creep by glide and climb of dislocations typically predict an exponent of 3 to 5, and much larger values are often measured (Webster and Ainsworth 1994, p. 15). The Type 304 steel of <a href="creep-curve.html">[[^creep-curve]]</a> has exponents of 6.8 to 11.3. <a href="stress-exponent.html">[[^stress-exponent]]</a> shows what has to be added to the model for a higher exponent.</p>
+<p>[[@frost-1982(eqs 2.18 and 2.19)]] state that some materials creep with the power 3, and that experiments give exponents from 3 to about 10. Models of creep by glide and climb of dislocations typically predict an exponent of 3 to 5, and much larger values are often measured ([[@webster-1994]], p. 15). The Type 304 steel of <a href="creep-curve.html">[[^creep-curve]]</a> has exponents of 6.8 to 11.3. <a href="stress-exponent.html">[[^stress-exponent]]</a> shows what has to be added to the model for a higher exponent.</p>
 
 <div class="box"><h3>Exercise</h3>
 <p>Let relations [[:e1]] and [[:e2]] hold, and let the velocity increase with the square of the stress, $v = M' b\,\sigma^2$ with $M'>0$. Which exponent follows? Which exponent follows from $v = M' b\,\sigma^m$?</p>
@@ -108,7 +108,6 @@ $m$ | power of the stress in the law of the velocity | none
 </ul>
 
 <h2>References</h2>
-<ul>
-<li>H. J. Frost and M. F. Ashby, <i>Deformation-Mechanism Maps</i>, 1982, <work>Chapter 2</work>, <a href="https://defmech.engineering.dartmouth.edu/chapter_2.htm">defmech.engineering.dartmouth.edu</a>.</li>
-<li>G. A. Webster and R. A. Ainsworth, <i>High Temperature Component Life Assessment</i>, Chapman &amp; Hall, London, 1994, <a href="https://doi.org/10.1007/978-94-017-1771-7">doi:10.1007/978-94-017-1771-7</a>.</li>
-</ul>
+<references>
+frost-1982 | <work>Chapter 2</work>.
+</references>

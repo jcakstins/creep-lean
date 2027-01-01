@@ -1,38 +1,245 @@
 [
  {
-  "key": "evans",
-  "year": 2014,
+  "key": "abe-2016",
   "authors": [
-   "M. Evans"
+   "F. Abe"
   ],
-  "title": "The importance of creep strain in linking together the Wilshire equations for minimum creep rates and times to various strains (including the rupture strain): an illustration using 1CrMoV rotor steel",
-  "journal": "Journal of Materials Science",
-  "volume": "49",
-  "pages": "329–339",
-  "doi": "10.1007/s10853-013-7709-7"
+  "year": 2016,
+  "title": "Heat-to-Heat Variation in Creep Life and Fundamental Creep Rupture Strength of 18Cr-8Ni, 18Cr-12Ni-Mo, 18Cr-10Ni-Ti, and 18Cr-12Ni-Nb Stainless Steels",
+  "journal": "Metallurgical and Materials Transactions A",
+  "volume": "47",
+  "pages": "4437–4454",
+  "doi": "10.1007/s11661-016-3587-3"
  },
  {
-  "key": "nakakuki",
-  "year": 1995,
+  "key": "ainsworth-1976",
   "authors": [
-   "H. Nakakuki",
-   "K. Maruyama",
-   "H. Oikawa",
-   "K. Yagi"
+   "R. A. Ainsworth",
+   "I. W. Goodall"
   ],
-  "title": "Collective Evaluation of Temperature and Stress Dependence of Creep Rupture Life in Austenitic Stainless Steels",
-  "journal": "Tetsu-to-Hagané",
-  "volume": "81",
-  "pages": "220–224",
-  "doi": "10.2355/tetsutohagane1955.81.3_220"
+  "year": 1976,
+  "title": "Creep life predictions for structures subject to variable loading",
+  "journal": "International Journal of Solids and Structures",
+  "volume": "12",
+  "pages": "501–515",
+  "doi": "10.1016/0020-7683(76)90033-0"
  },
  {
-  "key": "cui",
-  "year": 2013,
+  "key": "ainsworth-1978",
+  "authors": [
+   "R. A. Ainsworth",
+   "I. W. Goodall"
+  ],
+  "year": 1978,
+  "title": "Estimating the creep life of structures subjected to arbitrary cyclic loading",
+  "journal": "International Journal of Mechanical Sciences",
+  "volume": "20",
+  "pages": "177–188",
+  "doi": "10.1016/0020-7403(78)90004-8"
+ },
+ {
+  "key": "ainsworth-1989",
+  "authors": [
+   "R. A. Ainsworth"
+  ],
+  "year": 1989,
+  "title": "Stress redistribution effects on creep crack growth",
+  "journal": "Mechanics of Creep Brittle Materials 1",
+  "pages": "13–21",
+  "doi": "10.1007/978-94-009-1117-8_2"
+ },
+ {
+  "key": "ainsworth-1990",
+  "authors": [
+   "R. A. Ainsworth",
+   "P. J. Budden"
+  ],
+  "year": 1990,
+  "title": "Crack tip fields under non-steady creep conditions—II. Estimates of associated crack growth",
+  "journal": "Fatigue & Fracture of Engineering Materials & Structures",
+  "volume": "13",
+  "pages": "277–285",
+  "doi": "10.1111/j.1460-2695.1990.tb00599.x"
+ },
+ {
+  "key": "alden-1977",
+  "authors": [
+   "T. H. Alden"
+  ],
+  "year": 1977,
+  "title": "Load relaxation in aluminum: I. Theory of plastic deformation. II. Plastic equation of state",
+  "journal": "Metallurgical Transactions A",
+  "volume": "8",
+  "pages": "1675–1679",
+  "doi": "10.1007/BF02646869"
+ },
+ {
+  "key": "arzt-1988",
+  "authors": [
+   "E. Arzt",
+   "J. Rösler"
+  ],
+  "year": 1988,
+  "title": "The kinetics of dislocation climb over hard particles—II. Effects of an attractive particle-dislocation interaction",
+  "journal": "Acta Metallurgica",
+  "volume": "36",
+  "pages": "1053–1060",
+  "doi": "10.1016/0001-6160(88)90159-9"
+ },
+ {
+  "key": "asayama-2007",
+  "authors": [
+   "T. Asayama",
+   "Y. Tachibana"
+  ],
+  "year": 2007,
+  "title": "Collect Available Creep-Fatigue Data and Study Existing Creep-Fatigue Evaluation Procedures for Grade 91 and Hastelloy XR",
+  "number": "DOE/ID14712-5",
+  "doi": "10.2172/974282"
+ },
+ {
+  "key": "blum-1999",
+  "authors": [
+   "W. Blum",
+   "G. Götz"
+  ],
+  "year": 1999,
+  "title": "Evolution of dislocation structure in martensitic steels: the subgrain size as a sensor for creep strain and residual creep life",
+  "journal": "Steel Research",
+  "volume": "70",
+  "pages": "274–278",
+  "doi": "10.1002/srin.199905639"
+ },
+ {
+  "key": "blum-2018",
+  "authors": [
+   "W. Blum"
+  ],
+  "year": 2018,
+  "title": "Discussion: Activation volumes of plastic deformation of crystals",
+  "journal": "Scripta Materialia",
+  "volume": "146",
+  "pages": "27–30",
+  "doi": "10.1016/j.scriptamat.2017.10.029"
+ },
+ {
+  "key": "blum-2019",
+  "authors": [
+   "W. Blum",
+   "J. Dvořák",
+   "P. Král",
+   "P. Eisenlohr",
+   "V. Sklenička"
+  ],
+  "year": 2019,
+  "title": "Strain Rate Contribution due to Dynamic Recovery of Ultrafine-Grained Cu–Zr as Evidenced by Load Reductions during Quasi-Stationary Deformation at 0.5 Tm",
+  "journal": "Metals",
+  "volume": "9",
+  "pages": "1150",
+  "doi": "10.3390/met9111150"
+ },
+ {
+  "key": "brinkman-1984",
+  "authors": [
+   "C. R. Brinkman",
+   "V. K. Sikka",
+   "B. L. P. Booker"
+  ],
+  "year": 1984,
+  "title": "Optimized Specifications for Types 304 and 316 Stainless Steel in Long-Term High-Temperature Service Applications",
+  "number": "ORNL-6005",
+  "doi": "10.2172/707698"
+ },
+ {
+  "key": "brinkman-1986",
+  "authors": [
+   "C. R. Brinkman",
+   "M. K. Booker",
+   "V. K. Sikka",
+   "H. E. McCoy"
+  ],
+  "year": 1986,
+  "title": "Long-term creep and creep-rupture behavior of Types 304 and 316 stainless steel, Type 316 casting material (CF8M), and 2 1/4 Cr-1 Mo steel. Final report",
+  "number": "ORNL/TM-9896",
+  "doi": "10.2172/712353"
+ },
+ {
+  "key": "brinkman-1987",
+  "authors": [
+   "C. R. Brinkman"
+  ],
+  "year": 1987,
+  "title": "Long-term creep-rupture behavior of modified 9Cr-1Mo steel base and weldment behavior",
+  "number": "ORNL/TM-10504",
+  "doi": "10.2172/713976"
+ },
+ {
+  "key": "brinkman-1992",
+  "authors": [
+   "C. R. Brinkman",
+   "B. Gieseke",
+   "D. J. Alexander",
+   "P. J. Maziasz"
+  ],
+  "year": 1992,
+  "title": "The influence of long term thermal aging on the microstructure and mechanical properties of modified 9Cr-1Mo steel",
+  "number": "CONF-9211110-1",
+  "url": "https://www.osti.gov/servlets/purl/7183207"
+ },
+ {
+  "key": "brun-undated",
+  "authors": [
+   "F. Brun",
+   "T. Yoshida"
+  ],
+  "year": "undated",
+  "title": "MAP_DATA_CREEP_RUPTURE",
+  "publisher": "Materials Algorithms Project, University of Cambridge",
+  "url": "https://www.phase-trans.msm.cam.ac.uk/map/data/materials/creeprupt-b.html"
+ },
+ {
+  "key": "budden-1991",
+  "authors": [
+   "P. J. Budden",
+   "D. W. Dean",
+   "G. E. Turner"
+  ],
+  "year": 1991,
+  "title": "Creep crack growth prior to stress redistribution",
+  "journal": "Mechanics of Creep Brittle Materials 2",
+  "pages": "90–99",
+  "doi": "10.1007/978-94-011-3688-4_8"
+ },
+ {
+  "key": "cakstins-2020",
+  "authors": [
+   "J. Cakstins"
+  ],
+  "year": 2020,
+  "title": "Effect of a Pressurised CO₂ Environment on Deformation and Failure Behaviour of Type 316H Steel Under Creep Conditions",
+  "publisher": "PhD thesis, The University of Manchester"
+ },
+ {
+  "key": "chen-2026",
+  "authors": [
+   "Y. Chen",
+   "K. Kang",
+   "Y. Shen",
+   "T. Tu",
+   "Y. Liu"
+  ],
+  "year": 2026,
+  "title": "A machine-checked research foundation for cumulative fracture mechanics",
+  "publisher": "preprint",
+  "doi": "10.48550/arXiv.2612.13267"
+ },
+ {
+  "key": "cui-2013",
   "authors": [
    "Y. T. Cui",
    "M. Sauzay"
   ],
+  "year": 2013,
   "title": "Modeling and Experimental Study of Long Term Creep Damage in Austenitic Stainless Steels",
   "journal": "Key Engineering Materials",
   "volume": "592–593",
@@ -40,8 +247,7 @@
   "doi": "10.4028/www.scientific.net/kem.592-593.83"
  },
  {
-  "key": "cui",
-  "year": 2015,
+  "key": "cui-2015",
   "authors": [
    "Y. Cui",
    "M. Sauzay",
@@ -52,6 +258,7 @@
    "M. Blat-Yrieix",
    "S. Dubiez-Legoff"
   ],
+  "year": 2015,
   "title": "Modeling and experimental study of long term creep damage in austenitic stainless steels",
   "journal": "Engineering Failure Analysis",
   "volume": "58",
@@ -59,65 +266,555 @@
   "doi": "10.1016/j.engfailanal.2015.08.009"
  },
  {
-  "key": "sandström",
-  "year": 2022,
+  "key": "distefano-1986",
   "authors": [
-   "R. Sandström"
+   "J. R. DiStefano",
+   "V. K. Sikka",
+   "J. J. Blass",
+   "C. R. Brinkman",
+   "J. M. Corum",
+   "J. A. Horak",
+   "R. L. Huddleston",
+   "J. F. King",
+   "R. W. McClung",
+   "W. K. Sartory"
   ],
-  "title": "Basic Creep-Fatigue Models Considering Cavitation",
-  "journal": "Transactions of the Indian National Academy of Engineering",
-  "volume": "7",
-  "pages": "583–591",
-  "doi": "10.1007/s41403-021-00283-2"
+  "year": 1986,
+  "title": "Summary of modified 9Cr-1Mo steel development program, 1975-1985",
+  "number": "ORNL-6303",
+  "doi": "10.2172/712852"
  },
  {
-  "key": "riedel",
-  "year": 1987,
+  "key": "dunand-1997",
   "authors": [
+   "D. C. Dunand",
+   "A. M. Jansen"
+  ],
+  "year": 1997,
+  "title": "Creep of metals containing high volume fractions of unshearable dispersoids—Part I. Modeling the effect of dislocation pile-ups upon the detachment threshold stress",
+  "journal": "Acta Materialia",
+  "volume": "45",
+  "pages": "4569–4581",
+  "doi": "10.1016/S1359-6454(97)00135-3",
+  "url": "https://dunand.northwestern.edu/pdf/Dunand1997b.pdf"
+ },
+ {
+  "key": "dyson-1983",
+  "authors": [
+   "B. F. Dyson"
+  ],
+  "year": 1983,
+  "title": "Continuous cavity nucleation and creep fracture",
+  "journal": "Scripta Metallurgica",
+  "volume": "17",
+  "pages": "31–37",
+  "doi": "10.1016/0036-9748(83)90065-0"
+ },
+ {
+  "key": "elmukashfi-2017",
+  "authors": [
+   "E. Elmukashfi",
+   "A. C. F. Cocks"
+  ],
+  "year": 2017,
+  "title": "A theoretical and computational framework for studying creep crack growth",
+  "journal": "International Journal of Fracture",
+  "volume": "208",
+  "pages": "145–170",
+  "doi": "10.1007/s10704-017-0230-2"
+ },
+ {
+  "key": "elmukashfi-2021",
+  "authors": [
+   "E. Elmukashfi",
+   "A. C. F. Cocks"
+  ],
+  "year": 2021,
+  "title": "A theoretical and computational investigation of mixed mode creep crack growth along an interface",
+  "journal": "International Journal of Fracture",
+  "volume": "229",
+  "pages": "125–159",
+  "doi": "10.1007/s10704-021-00534-x"
+ },
+ {
+  "key": "evans-2014",
+  "authors": [
+   "M. Evans"
+  ],
+  "year": 2014,
+  "title": "The importance of creep strain in linking together the Wilshire equations for minimum creep rates and times to various strains (including the rupture strain): an illustration using 1CrMoV rotor steel",
+  "journal": "Journal of Materials Science",
+  "volume": "49",
+  "pages": "329–339",
+  "doi": "10.1007/s10853-013-7709-7"
+ },
+ {
+  "key": "evans-2025",
+  "authors": [
+   "M. Evans"
+  ],
+  "year": 2025,
+  "title": "The role of primary and tertiary creep in defining the form of the Monkman-Grant relation using the 4-θ methodology: An application to a 1CrMoV rotor steel",
+  "journal": "International Journal of Pressure Vessels and Piping",
+  "volume": "218",
+  "pages": "105627",
+  "doi": "10.1016/j.ijpvp.2025.105627"
+ },
+ {
+  "key": "frost-1982",
+  "authors": [
+   "H. J. Frost",
+   "M. F. Ashby"
+  ],
+  "year": 1982,
+  "title": "Deformation-Mechanism Maps",
+  "url": "https://defmech.engineering.dartmouth.edu"
+ },
+ {
+  "key": "guguloth-2014",
+  "authors": [
+   "K. Guguloth",
+   "J. Swaminathan",
+   "R. N. Ghosh"
+  ],
+  "year": 2014,
+  "title": "Creep life prediction of P91 steel from stress relaxation tests",
+  "publisher": "ECCC Conference, Rome",
+  "url": "https://eprints.nmlindia.org/id/eprint/7439/"
+ },
+ {
+  "key": "guguloth-2017",
+  "authors": [
+   "K. Guguloth",
+   "J. Swaminathan",
+   "N. Roy",
+   "R. N. Ghosh"
+  ],
+  "year": 2017,
+  "title": "Uniaxial creep and stress relaxation behavior of modified 9Cr-1Mo steel",
+  "journal": "Materials Science and Engineering: A",
+  "volume": "684",
+  "pages": "683–696",
+  "doi": "10.1016/j.msea.2016.12.090"
+ },
+ {
+  "key": "hart-1970",
+  "authors": [
+   "E. W. Hart"
+  ],
+  "year": 1970,
+  "title": "A phenomenological theory for plastic deformation of polycrystalline metals",
+  "journal": "Acta Metallurgica",
+  "volume": "18",
+  "pages": "599–610",
+  "doi": "10.1016/0001-6160(70)90089-1"
+ },
+ {
+  "key": "hart-1980",
+  "authors": [
+   "E. W. Hart"
+  ],
+  "year": 1980,
+  "title": "A theory for stable crack extension rates in ductile materials",
+  "journal": "International Journal of Solids and Structures",
+  "volume": "16",
+  "pages": "807–823",
+  "doi": "10.1016/0020-7683(80)90051-7"
+ },
+ {
+  "key": "hayakawa-2003",
+  "authors": [
+   "H. Hayakawa",
+   "D. Terada",
+   "F. Yoshida",
+   "H. Nakashima",
+   "Y. Goto"
+  ],
+  "year": 2003,
+  "title": "Evaluation of Mobile Dislocation Density of Modified 9Cr-1Mo Steel by Stress Change Test",
+  "journal": "Tetsu-to-Hagané",
+  "volume": "89",
+  "pages": "1076–1081",
+  "doi": "10.2355/tetsutohagane1955.89.10_1076",
+  "url": "https://www.jstage.jst.go.jp/article/tetsutohagane1955/89/10/89_10_1076/_pdf"
+ },
+ {
+  "key": "hayakawa-2009",
+  "authors": [
+   "H. Hayakawa",
+   "S. Nakashima",
+   "Y. Yakabe",
+   "J. Kusumoto",
+   "A. Kanaya",
+   "H. Nakashima"
+  ],
+  "year": 2009,
+  "title": "Creep Deformation Characterization of Heat Resistant Steels by Stress Change Test",
+  "journal": "Journal of the Society of Materials Science, Japan",
+  "volume": "58",
+  "pages": "128–135",
+  "doi": "10.2472/jsms.58.128",
+  "url": "https://www.jstage.jst.go.jp/article/jsms/58/2/58_2_128/_pdf"
+ },
+ {
+  "key": "he-1981",
+  "authors": [
+   "M. Y. He",
+   "J. W. Hutchinson"
+  ],
+  "year": 1981,
+  "title": "The penny-shaped crack and the plane strain crack in an infinite body of power-law material",
+  "journal": "Journal of Applied Mechanics",
+  "volume": "48",
+  "pages": "830–840",
+  "doi": "10.1115/1.3157742",
+  "url": "https://groups.seas.harvard.edu/hutchinson/papers/360.pdf"
+ },
+ {
+  "key": "holmstrom-2017",
+  "authors": [
+   "S. Holmström",
+   "F. De Haan",
+   "U. Führer",
+   "R. Pohja",
+   "J. Janousek"
+  ],
+  "year": 2017,
+  "title": "Engineering models for softening and relaxation of Gr. 91 steel in creep-fatigue conditions",
+  "journal": "International Journal of Structural Integrity",
+  "volume": "8",
+  "pages": "670–682",
+  "doi": "10.1108/IJSI-02-2017-0010",
+  "url": "http://www.fp7-matisse.eu/doc/Holmstrom_etal_IJSI_02_2017_0010_V1.pdf"
+ },
+ {
+  "key": "hui-1981",
+  "authors": [
+   "C. Y. Hui",
    "H. Riedel"
   ],
-  "title": "Fracture at High Temperatures",
-  "doi": "10.1007/978-3-642-82961-1"
+  "year": 1981,
+  "title": "The asymptotic stress and strain field near the tip of a growing crack under creep conditions",
+  "journal": "International Journal of Fracture",
+  "volume": "17",
+  "pages": "409–425",
+  "doi": "10.1007/BF00036192"
  },
  {
-  "key": "maruyama",
-  "year": 2022,
+  "key": "hull-2011",
   "authors": [
-   "K. Maruyama",
-   "D. Dewees",
-   "F. Abe",
-   "K. Yoshimi"
+   "D. Hull",
+   "D. J. Bacon"
   ],
-  "title": "Examinations of equations for creep rupture life with a large creep database on grade 91 steel",
-  "journal": "International Journal of Pressure Vessels and Piping",
-  "volume": "199",
-  "pages": "104738",
-  "doi": "10.1016/j.ijpvp.2022.104738"
+  "year": 2011,
+  "title": "Introduction to Dislocations",
+  "publisher": "5th edition, Butterworth-Heinemann"
  },
  {
-  "key": "maruyama",
-  "year": 2020,
+  "key": "hutchinson-1968",
   "authors": [
-   "K. Maruyama",
-   "N. Sekido",
-   "K. Yoshimi",
-   "Y. Yamamoto"
+   "J. W. Hutchinson"
   ],
-  "title": "A Grain Size-Dependent Equation for Creep Rupture Life of Grade 91 Steel Verified Up To 233,000 Hours",
-  "journal": "Journal of Pressure Vessel Technology",
-  "volume": "142",
-  "pages": "061505",
-  "doi": "10.1115/1.4047442"
+  "year": 1968,
+  "title": "Singular behaviour at the end of a tensile crack in a hardening material",
+  "journal": "Journal of the Mechanics and Physics of Solids",
+  "volume": "16",
+  "pages": "13–31",
+  "doi": "10.1016/0022-5096(68)90014-8"
  },
  {
-  "key": "maruyama",
+  "key": "keralavarma-2012",
+  "authors": [
+   "S. M. Keralavarma",
+   "T. Cagin",
+   "A. Arsenlis",
+   "A. A. Benzerga"
+  ],
+  "year": 2012,
+  "title": "Power-Law Creep from Discrete Dislocation Dynamics",
+  "journal": "Physical Review Letters",
+  "volume": "109",
+  "pages": "265504",
+  "doi": "10.1103/PhysRevLett.109.265504"
+ },
+ {
+  "key": "khayatzadeh-2017",
+  "authors": [
+   "S. Khayatzadeh",
+   "D. W. J. Tanner",
+   "C. E. Truman",
+   "P. E. J. Flewitt",
+   "D. J. Smith"
+  ],
   "year": 2017,
+  "title": "Creep deformation and stress relaxation of a martensitic P92 steel at 650 °C",
+  "journal": "Engineering Fracture Mechanics",
+  "volume": "175",
+  "pages": "57–71",
+  "doi": "10.1016/j.engfracmech.2017.02.008",
+  "url": "https://strathprints.strath.ac.uk/60381/"
+ },
+ {
+  "key": "kimura-2025",
+  "authors": [
+   "K. Kimura",
+   "Y. Taniuchi",
+   "K. Sekido",
+   "T. Nojima",
+   "T. Hatakeyama",
+   "K. Sawada"
+  ],
+  "year": 2025,
+  "title": "Creep data sheet for 9Cr-1Mo-V-Nb steel tubes, plates and pipe",
+  "journal": "Science and Technology of Advanced Materials: Methods",
+  "volume": "5",
+  "pages": "2588872",
+  "doi": "10.1080/27660400.2025.2588872",
+  "url": "https://mdr.nims.go.jp/filesets/cfcc2ec3-714f-4812-b293-52aa37b176a3/download"
+ },
+ {
+  "key": "kloc-2001",
+  "authors": [
+   "L. Kloc",
+   "V. Sklenička",
+   "J. Ventruba"
+  ],
+  "year": 2001,
+  "title": "Comparison of low stress creep properties of ferritic and austenitic creep resistant steels",
+  "journal": "Materials Science and Engineering: A",
+  "volume": "319–321",
+  "pages": "774–778",
+  "doi": "10.1016/S0921-5093(01)00943-1"
+ },
+ {
+  "key": "kloc-2004",
+  "authors": [
+   "L. Kloc",
+   "V. Sklenička"
+  ],
+  "year": 2004,
+  "title": "Confirmation of low stress creep regime in 9% chromium steel by stress change creep experiments",
+  "journal": "Materials Science and Engineering: A",
+  "volume": "387–389",
+  "pages": "633–638",
+  "doi": "10.1016/j.msea.2003.12.078"
+ },
+ {
+  "key": "klueh-1974",
+  "authors": [
+   "R. L. Klueh"
+  ],
+  "year": 1974,
+  "title": "Relationship between rupture life and creep properties of 2 1/4 Cr-1 Mo steel",
+  "number": "CONF-740606-9",
+  "url": "https://www.osti.gov/biblio/4330018"
+ },
+ {
+  "key": "knees-2008",
+  "authors": [
+   "D. Knees",
+   "A. Mielke",
+   "C. Zanini"
+  ],
+  "year": 2008,
+  "title": "On the inviscid limit of a model for crack propagation",
+  "journal": "Mathematical Models and Methods in Applied Sciences",
+  "volume": "18",
+  "pages": "1529–1569",
+  "doi": "10.1142/S0218202508003121",
+  "url": "https://www.wias-berlin.de/preprint/1268/wias_preprints_1268.pdf"
+ },
+ {
+  "key": "kondo-1985",
+  "authors": [
+   "Y. Kondo",
+   "T. Matsuo",
+   "R. Tanaka"
+  ],
+  "year": 1985,
+  "title": "Stress Exponent of Steady State Creep Rate and Activation Energy for Creep of Solid Solution Strengthened 25Cr-35Ni Steels",
+  "journal": "Tetsu-to-Hagané",
+  "volume": "71",
+  "pages": "1002–1008",
+  "doi": "10.2355/tetsutohagane1955.71.8_1002"
+ },
+ {
+  "key": "landes-1976",
+  "authors": [
+   "J. D. Landes",
+   "J. A. Begley"
+  ],
+  "year": 1976,
+  "title": "A fracture mechanics approach to creep crack growth",
+  "journal": "Mechanics of Crack Growth",
+  "publisher": "ASTM",
+  "pages": "128–148",
+  "doi": "10.1520/STP33943S"
+ },
+ {
+  "key": "landis-2000",
+  "authors": [
+   "C. M. Landis",
+   "T. Pardoen",
+   "J. W. Hutchinson"
+  ],
+  "year": 2000,
+  "title": "Crack velocity dependent toughness in rate dependent materials",
+  "journal": "Mechanics of Materials",
+  "volume": "32",
+  "pages": "663–678",
+  "doi": "10.1016/S0167-6636(00)00031-4"
+ },
+ {
+  "key": "lazzaroni-2011",
+  "authors": [
+   "G. Lazzaroni",
+   "R. Toader"
+  ],
+  "year": 2011,
+  "title": "A model for crack propagation based on viscous approximation",
+  "journal": "Mathematical Models and Methods in Applied Sciences",
+  "volume": "21",
+  "pages": "2019–2047",
+  "doi": "10.1142/S0218202511005647",
+  "url": "https://cvgmt.sns.it/media/doc/paper/1632/L-T-10.pdf"
+ },
+ {
+  "key": "lee-2026",
+  "authors": [
+   "I. Lee",
+   "J. W. Merickel",
+   "A. Vakanski",
+   "B. Kombaiah",
+   "Y. Tang",
+   "R. Song",
+   "F. Xu"
+  ],
+  "year": 2026,
+  "title": "Creep dataset from peer-reviewed literature of nuclear structural materials",
+  "publisher": "Materials Cloud",
+  "doi": "10.24435/materialscloud:99-xr"
+ },
+ {
+  "key": "linkens-1995",
+  "authors": [
+   "D. Linkens",
+   "E. P. Busso",
+   "D. W. Dean"
+  ],
+  "year": 1995,
+  "title": "Predictions of non-steady asymptotic crack tip fields in power law creeping materials",
+  "journal": "Nuclear Engineering and Design",
+  "volume": "158",
+  "pages": "377–385",
+  "doi": "10.1016/0029-5493(95)01044-I"
+ },
+ {
+  "key": "liu-2020",
+  "authors": [
+   "F. Liu",
+   "A. C. F. Cocks",
+   "E. Tarleton"
+  ],
+  "year": 2020,
+  "title": "A new method to model dislocation self-climb dominated by core diffusion",
+  "journal": "Journal of the Mechanics and Physics of Solids",
+  "volume": "135",
+  "pages": "103783",
+  "doi": "10.1016/j.jmps.2019.103783"
+ },
+ {
+  "key": "liu-2021",
+  "authors": [
+   "F. X. Liu",
+   "A. C. F. Cocks",
+   "E. Tarleton"
+  ],
+  "year": 2021,
+  "title": "Dislocation dynamics modelling of the creep behaviour of particle-strengthened materials",
+  "journal": "Proceedings of the Royal Society A: Mathematical, Physical and Engineering Sciences",
+  "volume": "477",
+  "pages": "20210083",
+  "doi": "10.1098/rspa.2021.0083"
+ },
+ {
+  "key": "liu-2023",
+  "authors": [
+   "F. Liu",
+   "A. C. F. Cocks",
+   "E. Tarleton"
+  ],
+  "year": 2023,
+  "title": "Dislocation climb driven by lattice diffusion and core diffusion",
+  "journal": "Journal of the Mechanics and Physics of Solids",
+  "volume": "176",
+  "pages": "105300",
+  "doi": "10.1016/j.jmps.2023.105300"
+ },
+ {
+  "key": "magnusson-2007a",
+  "authors": [
+   "H. Magnusson",
+   "R. Sandström"
+  ],
+  "year": 2007,
+  "title": "Creep Strain Modeling of 9 to 12 Pct Cr Steels Based on Microstructure Evolution",
+  "journal": "Metallurgical and Materials Transactions A",
+  "volume": "38",
+  "pages": "2033–2039",
+  "doi": "10.1007/s11661-007-9256-9"
+ },
+ {
+  "key": "magnusson-2007b",
+  "authors": [
+   "H. Magnusson",
+   "R. Sandström"
+  ],
+  "year": 2007,
+  "title": "The Role of Dislocation Climb across Particles at Creep Conditions in 9 to 12 Pct Cr Steels",
+  "journal": "Metallurgical and Materials Transactions A",
+  "volume": "38",
+  "pages": "2428–2434",
+  "doi": "10.1007/s11661-007-9280-9"
+ },
+ {
+  "key": "maleki-2013",
+  "authors": [
+   "S. Maleki",
+   "A. Mehmanparast",
+   "K. M. Nikbin"
+  ],
+  "year": 2013,
+  "title": "Creep Crack Growth Prediction of Very Long Term P91 Steel Using Extrapolated Short-Term Uniaxial Creep Data",
+  "journal": "ASME 2013 Pressure Vessels and Piping Conference, Volume 6A: Materials and Fabrication",
+  "publisher": "Paris",
+  "pages": "V06AT06A033",
+  "doi": "10.1115/PVP2013-97506"
+ },
+ {
+  "key": "marquis-2003",
+  "authors": [
+   "E. A. Marquis",
+   "D. N. Seidman",
+   "D. C. Dunand"
+  ],
+  "year": 2003,
+  "title": "Effect of Mg addition on the creep and yield behavior of an Al–Sc alloy",
+  "journal": "Acta Materialia",
+  "volume": "51",
+  "pages": "4751–4760",
+  "doi": "10.1016/S1359-6454(03)00288-X",
+  "url": "https://www.dunand.northwestern.edu/pdf/Marquis2003a.pdf"
+ },
+ {
+  "key": "maruyama-2017",
   "authors": [
    "K. Maruyama",
    "J. Nakamura",
    "N. Sekido",
    "K. Yoshimi"
   ],
+  "year": 2017,
   "title": "Causes of heat-to-heat variation of creep strength in grade 91 steel",
   "journal": "Materials Science and Engineering: A",
   "volume": "696",
@@ -125,29 +822,379 @@
   "doi": "10.1016/j.msea.2017.04.050"
  },
  {
-  "key": "abe",
-  "year": 2016,
+  "key": "maruyama-2020",
   "authors": [
-   "F. Abe"
+   "K. Maruyama",
+   "N. Sekido",
+   "K. Yoshimi",
+   "Y. Yamamoto"
   ],
-  "title": "Heat-to-Heat Variation in Creep Life and Fundamental Creep Rupture Strength of 18Cr-8Ni, 18Cr-12Ni-Mo, 18Cr-10Ni-Ti, and 18Cr-12Ni-Nb Stainless Steels",
-  "journal": "Metallurgical and Materials Transactions A",
-  "volume": "47",
-  "pages": "4437–4454",
-  "doi": "10.1007/s11661-016-3587-3"
+  "year": 2020,
+  "title": "A Grain Size-Dependent Equation for Creep Rupture Life of Grade 91 Steel Verified Up To 233,000 Hours",
+  "journal": "Journal of Pressure Vessel Technology",
+  "volume": "142",
+  "pages": "061505",
+  "doi": "10.1115/1.4047442"
  },
  {
-  "key": "sandström",
-  "year": 2024,
+  "key": "maruyama-2022",
+  "authors": [
+   "K. Maruyama",
+   "D. Dewees",
+   "F. Abe",
+   "K. Yoshimi"
+  ],
+  "year": 2022,
+  "title": "Examinations of equations for creep rupture life with a large creep database on grade 91 steel",
+  "journal": "International Journal of Pressure Vessels and Piping",
+  "volume": "199",
+  "pages": "104738",
+  "doi": "10.1016/j.ijpvp.2022.104738"
+ },
+ {
+  "key": "mccartney-1982",
+  "authors": [
+   "L. N. McCartney"
+  ],
+  "year": 1982,
+  "title": "On the energy balance approach to fracture in creeping materials",
+  "journal": "International Journal of Fracture",
+  "volume": "19",
+  "pages": "99–113",
+  "doi": "10.1007/BF00016567"
+ },
+ {
+  "key": "mccoy-1993",
+  "authors": [
+   "H. E. McCoy"
+  ],
+  "year": 1993,
+  "title": "Final Analysis of ORNL Creep-Rupture and Tensile Data on 2.25Cr-1Mo Steel in Support of HTGR Development",
+  "number": "ORNL/TM-12429",
+  "doi": "10.2172/10199692"
+ },
+ {
+  "key": "mehmanparast-2016",
+  "authors": [
+   "A. Mehmanparast",
+   "C. M. Davies",
+   "D. W. Dean",
+   "K. Nikbin"
+  ],
+  "year": 2016,
+  "title": "Effects of plastic pre-straining level on the creep deformation, crack initiation and growth behaviour of 316H stainless steel",
+  "journal": "International Journal of Pressure Vessels and Piping",
+  "volume": "141",
+  "pages": "1–10",
+  "doi": "10.1016/j.ijpvp.2016.03.013",
+  "url": "https://strathprints.strath.ac.uk/79314/"
+ },
+ {
+  "key": "messner-2020",
+  "authors": [
+   "M. C. Messner",
+   "B. Barua",
+   "A. Rovinelli",
+   "T.-L. Sham"
+  ],
+  "year": 2020,
+  "title": "Environmental creep-fatigue and weld creep cracking: a summary of design and fitness-for-service practices",
+  "publisher": "Argonne National Laboratory",
+  "number": "ANL-19/13",
+  "doi": "10.2172/1887860",
+  "url": "https://www.nrc.gov/docs/ML2009/ML20099A140.pdf"
+ },
+ {
+  "key": "milicka-1993",
+  "authors": [
+   "K. Milička"
+  ],
+  "year": 1993,
+  "title": "Constant structure creep in metals after stress reduction in steady state stage",
+  "journal": "Acta Metallurgica et Materialia",
+  "volume": "41",
+  "pages": "1163–1172",
+  "doi": "10.1016/0956-7151(93)90164-N"
+ },
+ {
+  "key": "milicka-1997",
+  "authors": [
+   "K. Milička",
+   "F. Dobeš",
+   "J. Slameníková"
+  ],
+  "year": 1997,
+  "title": "Constant structure creep experiments in aluminum, AlMg and AlZn solid solutions",
+  "journal": "Materials Science and Engineering: A",
+  "volume": "234–236",
+  "pages": "912–914",
+  "doi": "10.1016/S0921-5093(97)00368-7"
+ },
+ {
+  "key": "monkman-1956",
+  "authors": [
+   "F. C. Monkman",
+   "N. J. Grant"
+  ],
+  "year": 1956,
+  "title": "An empirical relationship between rupture life and minimum creep rate in creep-rupture tests",
+  "journal": "Proceedings of the American Society for Testing Materials",
+  "volume": "56",
+  "pages": "593–620"
+ },
+ {
+  "key": "nabarro-2004",
+  "authors": [
+   "F. R. N. Nabarro"
+  ],
+  "year": 2004,
+  "title": "Do we have an acceptable model of power-law creep?",
+  "journal": "Materials Science and Engineering: A",
+  "volume": "387–389",
+  "pages": "659–664",
+  "doi": "10.1016/j.msea.2003.09.118",
+  "url": "https://researchspace.csir.co.za/bitstream/10204/727/1/nabarro_2004.pdf"
+ },
+ {
+  "key": "nakakuki-1995",
+  "authors": [
+   "H. Nakakuki",
+   "K. Maruyama",
+   "H. Oikawa",
+   "K. Yagi"
+  ],
+  "year": 1995,
+  "title": "Collective Evaluation of Temperature and Stress Dependence of Creep Rupture Life in Austenitic Stainless Steels",
+  "journal": "Tetsu-to-Hagané",
+  "volume": "81",
+  "pages": "220–224",
+  "doi": "10.2355/tetsutohagane1955.81.3_220"
+ },
+ {
+  "key": "nilsson-1988",
+  "authors": [
+   "F. Nilsson",
+   "P. Ståhle"
+  ],
+  "year": 1988,
+  "title": "Crack growth criteria and crack tip models",
+  "journal": "Solid Mechanics Archives",
+  "volume": "13",
+  "pages": "193–238"
+ },
+ {
+  "key": "potirniche-2013",
+  "authors": [
+   "G. Potirniche",
+   "F. D. Barlow",
+   "I. Charit",
+   "K. Rink"
+  ],
+  "year": 2013,
+  "title": "Prediction and Monitoring Systems of Creep-Fracture Behavior of 9Cr-1Mo Steels for Reactor Pressure Vessels",
+  "publisher": "University of Idaho",
+  "number": "DOE/NEUP-09-835",
+  "doi": "10.2172/1110643"
+ },
+ {
+  "key": "raj-1975",
+  "authors": [
+   "R. Raj",
+   "M. F. Ashby"
+  ],
+  "year": 1975,
+  "title": "Intergranular fracture at elevated temperature",
+  "journal": "Acta Metallurgica",
+  "volume": "23",
+  "pages": "653–666",
+  "doi": "10.1016/0001-6160(75)90047-4"
+ },
+ {
+  "key": "rice-1968a",
+  "authors": [
+   "J. R. Rice"
+  ],
+  "year": 1968,
+  "title": "A path independent integral and the approximate analysis of strain concentration by notches and cracks",
+  "journal": "Journal of Applied Mechanics",
+  "volume": "35",
+  "pages": "379–386",
+  "doi": "10.1115/1.3601206"
+ },
+ {
+  "key": "rice-1968b",
+  "authors": [
+   "J. R. Rice",
+   "G. F. Rosengren"
+  ],
+  "year": 1968,
+  "title": "Plane strain deformation near a crack tip in a power-law hardening material",
+  "journal": "Journal of the Mechanics and Physics of Solids",
+  "volume": "16",
+  "pages": "1–12",
+  "doi": "10.1016/0022-5096(68)90013-6"
+ },
+ {
+  "key": "riedel-1979",
+  "authors": [
+   "H. Riedel",
+   "J. R. Rice"
+  ],
+  "year": 1979,
+  "title": "Tensile cracks in creeping solids",
+  "number": "COO-3084/64",
+  "doi": "10.2172/6139295"
+ },
+ {
+  "key": "riedel-1980",
+  "authors": [
+   "H. Riedel",
+   "J. R. Rice"
+  ],
+  "year": 1980,
+  "title": "Tensile Cracks in Creeping Solids",
+  "journal": "Fracture Mechanics",
+  "publisher": "ASTM STP 700",
+  "pages": "112–130",
+  "doi": "10.1520/STP36967S"
+ },
+ {
+  "key": "riedel-1983",
+  "authors": [
+   "H. Riedel"
+  ],
+  "year": 1983,
+  "title": "Crack-Tip Stress Fields and Crack Growth Under Creep-Fatigue Conditions",
+  "journal": "Elastic-Plastic Fracture: Second Symposium, Volume I—Inelastic Crack Analysis",
+  "pages": "I-505 to I-520",
+  "doi": "10.1520/STP37312S"
+ },
+ {
+  "key": "riedel-1987",
+  "authors": [
+   "H. Riedel"
+  ],
+  "year": 1987,
+  "title": "Fracture at High Temperatures",
+  "doi": "10.1007/978-3-642-82961-1"
+ },
+ {
+  "key": "robinson-1952",
+  "authors": [
+   "E. L. Robinson"
+  ],
+  "year": 1952,
+  "title": "Effect of Temperature Variation on the Long-Time Rupture Strength of Steels",
+  "journal": "Transactions of the ASME",
+  "volume": "74",
+  "pages": "777–780",
+  "doi": "10.1115/1.4015916"
+ },
+ {
+  "key": "rohde-1979",
+  "authors": [
+   "R. W. Rohde",
+   "J. C. Swearengen"
+  ],
+  "year": 1979,
+  "title": "Metal Deformation Modeling—Stress Relaxation of Aluminum",
+  "journal": "Stress Relaxation Testing",
+  "pages": "21–35",
+  "doi": "10.1520/STP37413S"
+ },
+ {
+  "key": "rosler-1988",
+  "authors": [
+   "J. Rösler",
+   "E. Arzt"
+  ],
+  "year": 1988,
+  "title": "The kinetics of dislocation climb over hard particles—I. Climb without attractive particle-dislocation interaction",
+  "journal": "Acta Metallurgica",
+  "volume": "36",
+  "pages": "1043–1051",
+  "doi": "10.1016/0001-6160(88)90158-7"
+ },
+ {
+  "key": "sandstrom-2022",
   "authors": [
    "R. Sandström"
   ],
+  "year": 2022,
+  "title": "Basic Creep-Fatigue Models Considering Cavitation",
+  "journal": "Transactions of the Indian National Academy of Engineering",
+  "volume": "7",
+  "pages": "583–591",
+  "doi": "10.1007/s41403-021-00283-2"
+ },
+ {
+  "key": "sandstrom-2024",
+  "authors": [
+   "R. Sandström"
+  ],
+  "year": 2024,
   "title": "Basic Modeling and Theory of Creep of Metallic Materials",
+  "publisher": "Springer",
   "doi": "10.1007/978-3-031-49507-6"
  },
  {
-  "key": "shrestha",
-  "year": 2012,
+  "key": "sawada-2020",
+  "authors": [
+   "K. Sawada",
+   "K. Sekido",
+   "K. Kimura",
+   "K. Arisue",
+   "M. Honda",
+   "N. Komai",
+   "N. Fukuzawa",
+   "T. Ueno",
+   "N. Shimohata",
+   "H. Nakatomi",
+   "K. Takagi",
+   "T. Kimura",
+   "K. Nomura",
+   "K. Kubushiro"
+  ],
+  "year": 2020,
+  "title": "Effect of initial microstructure on creep strength of ASME Grade T91 steel",
+  "journal": "ISIJ International",
+  "volume": "60",
+  "pages": "382–391",
+  "doi": "10.2355/isijinternational.ISIJINT-2019-358"
+ },
+ {
+  "key": "sawada-2025",
+  "authors": [
+   "K. Sawada",
+   "Y. Taniuchi",
+   "T. Nojima",
+   "K. Sekido",
+   "T. Hatakeyama",
+   "K. Kimura"
+  ],
+  "year": 2025,
+  "title": "Effect of Cyclic Stress Change on Creep Behavior in ASME P91 Steel",
+  "journal": "Tetsu-to-Hagané",
+  "volume": "111",
+  "pages": "51–57",
+  "doi": "10.2355/tetsutohagane.TETSU-2024-114"
+ },
+ {
+  "key": "sherby-1977",
+  "authors": [
+   "O. D. Sherby",
+   "R. H. Klundt",
+   "A. K. Miller"
+  ],
+  "year": 1977,
+  "title": "Flow stress, subgrain size, and subgrain stability at elevated temperature",
+  "journal": "Metallurgical Transactions A",
+  "volume": "8",
+  "pages": "843–850",
+  "doi": "10.1007/BF02661565"
+ },
+ {
+  "key": "shrestha-2012",
   "authors": [
    "T. Shrestha",
    "M. Basirat",
@@ -156,6 +1203,7 @@
    "K. K. Rink",
    "U. Sahaym"
   ],
+  "year": 2012,
   "title": "Creep deformation mechanisms in modified 9Cr–1Mo steel",
   "journal": "Journal of Nuclear Materials",
   "volume": "423",
@@ -163,35 +1211,158 @@
   "doi": "10.1016/j.jnucmat.2012.01.005"
  },
  {
-  "key": "kloc",
-  "year": 2001,
+  "key": "sikka-1975",
   "authors": [
-   "L. Kloc",
-   "V. Sklenička",
-   "J. Ventruba"
+   "V. K. Sikka",
+   "H. E. McCoy",
+   "M. K. Booker",
+   "C. R. Brinkman"
   ],
-  "title": "Comparison of low stress creep properties of ferritic and austenitic creep resistant steels",
-  "journal": "Materials Science and Engineering: A",
-  "volume": "319–321",
-  "pages": "774–778",
-  "doi": "10.1016/s0921-5093(01)00943-1"
+  "year": 1975,
+  "title": "Heat-to-Heat Variation in Creep Properties of Types 304 and 316 Stainless Steels",
+  "journal": "Journal of Pressure Vessel Technology",
+  "volume": "97",
+  "pages": "243–251",
+  "doi": "10.1115/1.3454303"
  },
  {
-  "key": "kloc",
-  "year": 2004,
+  "key": "sikka-1977",
   "authors": [
-   "L. Kloc",
-   "V. Sklenička"
+   "V. K. Sikka",
+   "M. K. Booker",
+   "C. R. Brinkman"
   ],
-  "title": "Confirmation of low stress creep regime in 9% chromium steel by stress change creep experiments",
-  "journal": "Materials Science and Engineering: A",
-  "volume": "387–389",
-  "pages": "633–638",
-  "doi": "10.1016/j.msea.2003.12.078"
+  "year": 1977,
+  "title": "Use of Ultimate Tensile Strength to Correlate and Estimate Creep and Creep-Rupture Behavior of Types 304 and 316 Stainless Steel",
+  "number": "ORNL-5285",
+  "doi": "10.2172/7087796"
  },
  {
-  "key": "zhao",
+  "key": "sikka-1979",
+  "authors": [
+   "V. K. Sikka",
+   "A. J. Moorhead",
+   "C. R. Brinkman"
+  ],
+  "year": 1979,
+  "title": "Influence of small amounts of niobium on mechanical and corrosion properties of Type 304 stainless steel",
+  "journal": "Properties of Austenitic Stainless Steels and Their Weld Metals (Influence of Slight Chemistry Variations)",
+  "publisher": "ASTM",
+  "pages": "69–102",
+  "doi": "10.1520/STP38354S"
+ },
+ {
+  "key": "sikka-1980",
+  "authors": [
+   "V. K. Sikka",
+   "M. K. Booker",
+   "J. W. McEnerney"
+  ],
+  "year": 1980,
+  "title": "Tensile and creep data on type 316 stainless steel",
+  "number": "ORNL/TM-7110",
+  "doi": "10.2172/711239"
+ },
+ {
+  "key": "sumida-1996",
+  "authors": [
+   "T. Sumida",
+   "T. Ikuno",
+   "T. Saburi"
+  ],
+  "year": 1996,
+  "title": "Influence of Interparticle-spacing on Creep Rate in a 2.25Cr-1Mo Steel",
+  "journal": "Tetsu-to-Hagané",
+  "volume": "82",
+  "pages": "92–97",
+  "doi": "10.2355/tetsutohagane1955.82.1_92"
+ },
+ {
+  "key": "swindeman-1979",
+  "authors": [
+   "R. W. Swindeman"
+  ],
+  "year": 1979,
+  "title": "Analysis of Creep-Rupture Data for Reference Heat of Type 304 Stainless Steel (25-mm Plate)",
+  "number": "ORNL-5565",
+  "doi": "10.2172/6016483"
+ },
+ {
+  "key": "tan-2018",
+  "authors": [
+   "L. Tan"
+  ],
   "year": 2018,
+  "title": "Assessment of the Propensity of Low Creep Ductility for Optimized Grade 92 Steel",
+  "number": "ORNL/TM-2018/972",
+  "doi": "10.2172/1484118"
+ },
+ {
+  "key": "webster-1994",
+  "authors": [
+   "G. A. Webster",
+   "R. A. Ainsworth"
+  ],
+  "year": 1994,
+  "title": "High Temperature Component Life Assessment",
+  "publisher": "Chapman & Hall, London",
+  "doi": "10.1007/978-94-017-1771-7"
+ },
+ {
+  "key": "weertman-1957",
+  "authors": [
+   "J. Weertman"
+  ],
+  "year": 1957,
+  "title": "Steady-State Creep through Dislocation Climb",
+  "journal": "Journal of Applied Physics",
+  "volume": "28",
+  "pages": "362–364",
+  "doi": "10.1063/1.1722747"
+ },
+ {
+  "key": "white-1974",
+  "authors": [
+   "M. G. White",
+   "I. O. Smith"
+  ],
+  "year": 1974,
+  "title": "A work hardening correction of stress relaxation data",
+  "journal": "Scripta Metallurgica",
+  "volume": "8",
+  "pages": "1153–1159",
+  "doi": "10.1016/0036-9748(74)90486-4"
+ },
+ {
+  "key": "whittaker-2012",
+  "authors": [
+   "M. T. Whittaker",
+   "M. Evans",
+   "B. Wilshire"
+  ],
+  "year": 2012,
+  "title": "Long-term creep data prediction for type 316H stainless steel",
+  "journal": "Materials Science and Engineering: A",
+  "volume": "552",
+  "pages": "145–150",
+  "doi": "10.1016/j.msea.2012.05.023"
+ },
+ {
+  "key": "zaiser-2014",
+  "authors": [
+   "M. Zaiser",
+   "S. Sandfeld"
+  ],
+  "year": 2014,
+  "title": "Scaling properties of dislocation simulations in the similitude regime",
+  "journal": "Modelling and Simulation in Materials Science and Engineering",
+  "volume": "22",
+  "pages": "065012",
+  "doi": "10.1088/0965-0393/22/6/065012",
+  "url": "https://arxiv.org/abs/1404.0230"
+ },
+ {
+  "key": "zhao-2018",
   "authors": [
    "J. Zhao",
    "J. Gong",
@@ -199,410 +1370,11 @@
    "D. C. Dunand",
    "G. B. Olson"
   ],
+  "year": 2018,
   "title": "Dislocation-based modeling of long-term creep behaviors of Grade 91 steels",
   "journal": "Acta Materialia",
   "volume": "149",
   "pages": "19–28",
   "doi": "10.1016/j.actamat.2018.02.001"
- },
- {
-  "key": "arzt",
-  "year": 1988,
-  "authors": [
-   "E. Arzt",
-   "J. Rösler"
-  ],
-  "title": "The kinetics of dislocation climb over hard particles—II. Effects of an attractive particle-dislocation interaction",
-  "journal": "Acta Metallurgica",
-  "volume": "36",
-  "pages": "1053–1060",
-  "doi": "10.1016/0001-6160(88)90159-9"
- },
- {
-  "key": "rösler",
-  "year": 1988,
-  "authors": [
-   "J. Rösler",
-   "E. Arzt"
-  ],
-  "title": "The kinetics of dislocation climb over hard particles—I. Climb without attractive particle-dislocation interaction",
-  "journal": "Acta Metallurgica",
-  "volume": "36",
-  "pages": "1043–1051",
-  "doi": "10.1016/0001-6160(88)90158-7"
- },
- {
-  "key": "magnusson",
-  "year": 2007,
-  "authors": [
-   "H. Magnusson",
-   "R. Sandström"
-  ],
-  "title": "Creep Strain Modeling of 9 to 12 Pct Cr Steels Based on Microstructure Evolution",
-  "journal": "Metallurgical and Materials Transactions A",
-  "volume": "38",
-  "pages": "2033–2039",
-  "doi": "10.1007/s11661-007-9256-9"
- },
- {
-  "key": "magnusson",
-  "year": 2007,
-  "authors": [
-   "H. Magnusson",
-   "R. Sandström"
-  ],
-  "title": "The Role of Dislocation Climb across Particles at Creep Conditions in 9 to 12 Pct Cr Steels",
-  "journal": "Metallurgical and Materials Transactions A",
-  "volume": "38",
-  "pages": "2428–2434",
-  "doi": "10.1007/s11661-007-9280-9"
- },
- {
-  "key": "liu",
-  "year": 2023,
-  "authors": [
-   "F. Liu",
-   "A. C. F. Cocks",
-   "E. Tarleton"
-  ],
-  "title": "Dislocation climb driven by lattice diffusion and core diffusion",
-  "journal": "Journal of the Mechanics and Physics of Solids",
-  "volume": "176",
-  "pages": "105300",
-  "doi": "10.1016/j.jmps.2023.105300"
- },
- {
-  "key": "liu",
-  "year": 2020,
-  "authors": [
-   "F. Liu",
-   "A. C. F. Cocks",
-   "E. Tarleton"
-  ],
-  "title": "A new method to model dislocation self-climb dominated by core diffusion",
-  "journal": "Journal of the Mechanics and Physics of Solids",
-  "volume": "135",
-  "pages": "103783",
-  "doi": "10.1016/j.jmps.2019.103783"
- },
- {
-  "key": "keralavarma",
-  "year": 2012,
-  "authors": [
-   "S. M. Keralavarma",
-   "T. Cagin",
-   "A. Arsenlis",
-   "A. A. Benzerga"
-  ],
-  "title": "Power-Law Creep from Discrete Dislocation Dynamics",
-  "journal": "Physical Review Letters",
-  "volume": "109",
-  "pages": "265504",
-  "doi": "10.1103/PhysRevLett.109.265504"
- },
- {
-  "key": "milička",
-  "year": 1993,
-  "authors": [
-   "K. Milička"
-  ],
-  "title": "Constant structure creep in metals after stress reduction in steady state stage",
-  "journal": "Acta Metallurgica et Materialia",
-  "volume": "41",
-  "pages": "1163–1172",
-  "doi": "10.1016/0956-7151(93)90164-n"
- },
- {
-  "key": "milička",
-  "year": 1997,
-  "authors": [
-   "K. Milička",
-   "F. Dobeš",
-   "J. Slameníková"
-  ],
-  "title": "Constant structure creep experiments in aluminum, AlMg and alzn solid solutions",
-  "journal": "Materials Science and Engineering: A",
-  "volume": "234–236",
-  "pages": "912–914",
-  "doi": "10.1016/s0921-5093(97)00368-7"
- },
- {
-  "key": "sherby",
-  "year": 1977,
-  "authors": [
-   "O. D. Sherby",
-   "R. H. Klundt",
-   "A. K. Miller"
-  ],
-  "title": "Flow stress, subgrain size, and subgrain stability at elevated temperature",
-  "journal": "Metallurgical Transactions A",
-  "volume": "8",
-  "pages": "843–850",
-  "doi": "10.1007/BF02661565"
- },
- {
-  "key": "blum",
-  "year": 2019,
-  "authors": [
-   "W. Blum",
-   "J. Dvořák",
-   "P. Král",
-   "P. Eisenlohr",
-   "V. Sklenička"
-  ],
-  "title": "Strain Rate Contribution due to Dynamic Recovery of Ultrafine-Grained Cu–Zr as Evidenced by Load Reductions during Quasi-Stationary Deformation at 0.5 Tm",
-  "journal": "Metals",
-  "volume": "9",
-  "pages": "1150",
-  "doi": "10.3390/met9111150"
- },
- {
-  "key": "blum",
-  "year": 1999,
-  "authors": [
-   "W. Blum",
-   "G. Götz"
-  ],
-  "title": "Evolution of dislocation structure in martensitic steels: the subgrain size as a sensor for creep strain and residual creep life",
-  "journal": "Steel Research",
-  "volume": "70",
-  "pages": "274–278",
-  "doi": "10.1002/srin.199905639"
- },
- {
-  "key": "alden",
-  "year": 1977,
-  "authors": [
-   "T. H. Alden"
-  ],
-  "title": "Load relaxation in aluminum: I. Theory of plastic deformation. II. Plastic equation of state",
-  "journal": "Metallurgical Transactions A",
-  "volume": "8",
-  "pages": "1675–1679",
-  "doi": "10.1007/BF02646869"
- },
- {
-  "key": "rohde",
-  "year": 1979,
-  "authors": [
-   "R. Rohde",
-   "J. Swearengen"
-  ],
-  "title": "Metal Deformation Modeling—Stress Relaxation of Aluminum",
-  "journal": "Stress Relaxation Testing",
-  "pages": "21–35",
-  "doi": "10.1520/STP37413S"
- },
- {
-  "key": "guguloth",
-  "year": 2017,
-  "authors": [
-   "K. Guguloth",
-   "J. Swaminathan",
-   "N. Roy",
-   "R. N. Ghosh"
-  ],
-  "title": "Uniaxial creep and stress relaxation behavior of modified 9Cr-1Mo steel",
-  "journal": "Materials Science and Engineering: A",
-  "volume": "684",
-  "pages": "683–696",
-  "doi": "10.1016/j.msea.2016.12.090"
- },
- {
-  "key": "hui",
-  "year": 1981,
-  "authors": [
-   "C. Y. Hui",
-   "H. Riedel"
-  ],
-  "title": "The asymptotic stress and strain field near the tip of a growing crack under creep conditions",
-  "journal": "International Journal of Fracture",
-  "volume": "17",
-  "pages": "409–425",
-  "doi": "10.1007/bf00036192"
- },
- {
-  "key": "riedel",
-  "year": 1980,
-  "authors": [
-   "H. Riedel",
-   "J. Rice"
-  ],
-  "title": "Tensile Cracks in Creeping Solids",
-  "journal": "Fracture Mechanics",
-  "pages": "112–130",
-  "doi": "10.1520/stp36967s"
- },
- {
-  "key": "riedel",
-  "year": 1983,
-  "authors": [
-   "H. Riedel"
-  ],
-  "title": "Crack-Tip Stress Fields and Crack Growth Under Creep-Fatigue Conditions",
-  "journal": "Elastic-Plastic Fracture: Second Symposium, Volume I—Inelastic Crack Analysis",
-  "pages": "I-505 to I-520",
-  "doi": "10.1520/stp37312s"
- },
- {
-  "key": "landis",
-  "year": 2000,
-  "authors": [
-   "C. M. Landis",
-   "T. Pardoen",
-   "J. W. Hutchinson"
-  ],
-  "title": "Crack velocity dependent toughness in rate dependent materials",
-  "journal": "Mechanics of Materials",
-  "volume": "32",
-  "pages": "663–678",
-  "doi": "10.1016/S0167-6636(00)00031-4"
- },
- {
-  "key": "elmukashfi",
-  "year": 2017,
-  "authors": [
-   "E. Elmukashfi",
-   "A. C. F. Cocks"
-  ],
-  "title": "A theoretical and computational framework for studying creep crack growth",
-  "journal": "International Journal of Fracture",
-  "volume": "208",
-  "pages": "145–170",
-  "doi": "10.1007/s10704-017-0230-2"
- },
- {
-  "key": "elmukashfi",
-  "year": 2021,
-  "authors": [
-   "E. Elmukashfi",
-   "A. C. F. Cocks"
-  ],
-  "title": "A theoretical and computational investigation of mixed mode creep crack growth along an interface",
-  "journal": "International Journal of Fracture",
-  "volume": "229",
-  "pages": "125–159",
-  "doi": "10.1007/s10704-021-00534-x"
- },
- {
-  "key": "hart",
-  "year": 1980,
-  "authors": [
-   "E. W. Hart"
-  ],
-  "title": "A theory for stable crack extension rates in ductile materials",
-  "journal": "International Journal of Solids and Structures",
-  "volume": "16",
-  "pages": "807–823",
-  "doi": "10.1016/0020-7683(80)90051-7"
- },
- {
-  "key": "mccartney",
-  "year": 1982,
-  "authors": [
-   "L. N. McCartney"
-  ],
-  "title": "On the energy balance approach to fracture in creeping materials",
-  "journal": "International Journal of Fracture",
-  "volume": "19",
-  "pages": "99–113",
-  "doi": "10.1007/BF00016567"
- },
- {
-  "key": "robinson",
-  "year": 1952,
-  "authors": [
-   "E. L. Robinson"
-  ],
-  "title": "Effect of Temperature Variation on the Long-Time Rupture Strength of Steels",
-  "journal": "Transactions of the ASME",
-  "volume": "74",
-  "pages": "777–780",
-  "doi": "10.1115/1.4015916"
- },
- {
-  "key": "ainsworth",
-  "year": 1976,
-  "authors": [
-   "R. A. Ainsworth",
-   "I. W. Goodall"
-  ],
-  "title": "Creep life predictions for structures subject to variable loading",
-  "journal": "International Journal of Solids and Structures",
-  "volume": "12",
-  "pages": "501–515",
-  "doi": "10.1016/0020-7683(76)90033-0"
- },
- {
-  "key": "ainsworth",
-  "year": 1978,
-  "authors": [
-   "R. A. Ainsworth",
-   "I. W. Goodall"
-  ],
-  "title": "Estimating the creep life of structures subjected to arbitrary cyclic loading",
-  "journal": "International Journal of Mechanical Sciences",
-  "volume": "20",
-  "pages": "177–188",
-  "doi": "10.1016/0020-7403(78)90004-8"
- },
- {
-  "key": "dyson",
-  "year": 1983,
-  "authors": [
-   "B. F. Dyson"
-  ],
-  "title": "Continuous cavity nucleation and creep fracture",
-  "journal": "Scripta Metallurgica",
-  "volume": "17",
-  "pages": "31–37",
-  "doi": "10.1016/0036-9748(83)90065-0"
- },
- {
-  "key": "raj",
-  "year": 1975,
-  "authors": [
-   "R. Raj",
-   "M. F. Ashby"
-  ],
-  "title": "Intergranular fracture at elevated temperature",
-  "journal": "Acta Metallurgica",
-  "volume": "23",
-  "pages": "653–666",
-  "doi": "10.1016/0001-6160(75)90047-4"
- },
- {
-  "key": "liu",
-  "year": 2021,
-  "authors": [
-   "F. X. Liu",
-   "A. C. F. Cocks",
-   "E. Tarleton"
-  ],
-  "title": "Dislocation dynamics modelling of the creep behaviour of particle-strengthened materials",
-  "journal": "Proceedings of the Royal Society A: Mathematical, Physical and Engineering Sciences",
-  "volume": "477",
-  "pages": "20210083",
-  "doi": "10.1098/rspa.2021.0083"
- },
- {
-  "key": "chen",
-  "year": 2026,
-  "text": "Chen, Kang, Shen, Tu, Liu et al., preprint on a machine-checked foundation of cumulative fracture mechanics, 2026, <a href=\"https://arxiv.org/abs/2612.13267\">arXiv:2612.13267</a>. Abstract."
- },
- {
-  "key": "frost",
-  "year": 1982,
-  "text": "H. J. Frost and M. F. Ashby, <i>Deformation-Mechanism Maps</i>, 1982, chapters 2 and 8, <a href=\"https://defmech.engineering.dartmouth.edu\">online edition</a>."
- },
- {
-  "key": "hart",
-  "year": 1970,
-  "text": "E. W. Hart, A phenomenological theory for plastic deformation of polycrystalline metals, <i>Acta Metallurgica</i> 18, 599, 1970."
- },
- {
-  "key": "maleki",
-  "year": 2013,
-  "text": "S. Maleki, A. Mehmanparast and K. Nikbin, ASME Pressure Vessels and Piping Conference, Paris, 2013. Crack growth models for P91 steel. Abstract."
  }
 ]

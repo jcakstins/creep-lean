@@ -14,13 +14,13 @@ sigma
 T
 </symbols>
 <figure data-figure="creep-curve"></figure>
-<p>The stages have the following causes (Webster and Ainsworth 1994, pp. 10 and 11).</p>
+<p>The stages have the following causes ([[@webster-1994]], pp. 10 and 11).</p>
 <ul>
 <li><b>Primary creep.</b> The rate decreases, because work hardening inhibits the motion of dislocations.</li>
 <li><b>Secondary creep.</b> Work hardening and recovery are in balance. The rate is close to its minimum $\minrate$.</li>
 <li><b>Tertiary creep.</b> The rate increases up to rupture. Causes are the increase of the stress as the section decreases, the formation of a neck, cavities and cracks, and changes of the microstructure.</li>
 </ul>
-<p>Not every material shows all stages in every test (Webster and Ainsworth 1994, p. 10). Most tests are made at constant load. The stress stated for the test is then the load divided by the initial area.</p>
+<p>Not every material shows all stages in every test ([[@webster-1994]], p. 10). Most tests are made at constant load. The stress stated for the test is then the load divided by the initial area.</p>
 
 <h3>Measured creep curve</h3>
 <figure data-figure="measured-creep-curve"></figure>
@@ -29,7 +29,7 @@ T
 <h2>Norton law</h2>
 <p>At a given temperature it is often possible to express the secondary creep rate as a power of the stress. This is the Norton law:</p>
 <eq id="e2">\minrate = A\,\sigma^{n}</eq>
-<p><status kind="assumed">Assumption: Webster and Ainsworth 1994, eq. 2.1, p. 15</status></p>
+<p><status kind="assumed">Assumption: [[@webster-1994]], eq. 2.1, p. 15</status></p>
 <symbols>
 minrate
 A.norton
@@ -150,7 +150,7 @@ n
 <h2 id="activation">Temperature and activation energy</h2>
 <p>The dependence of the secondary creep rate on temperature at constant stress is often expressed as</p>
 <eq id="e6">\minrate = B(\sigma)\,\exp\!\left(-\frac{Q}{R\,T}\right)</eq>
-<p><status kind="assumed">Assumption: Webster and Ainsworth 1994, eq. 2.1, p. 15</status></p>
+<p><status kind="assumed">Assumption: [[@webster-1994]], eq. 2.1, p. 15</status></p>
 <symbols>
 minrate
 $B(\sigma)$ | factor that depends on the stress and not on the temperature | 1/h
@@ -159,7 +159,7 @@ R.gas
 T
 </symbols>
 <p>Values of $Q$ are stated in kJ/mol. With $R$ in J/(mol K), $Q$ has to be inserted in J/mol.</p>
-<p>With $B = A'\sigma^n$ this is equation (2.1) of Webster and Ainsworth (1994, p. 15). There $n$ and $Q$ depend on the process that controls creep.</p>
+<p>With $B = A'\sigma^n$ this is equation (2.1) of [[@webster-1994(p. 15)]]. There $n$ and $Q$ depend on the process that controls creep.</p>
 <h3>Definition of the apparent activation energy</h3>
 <p>For any dependence on temperature, $Q$ is defined by the slope of $\ln\minrate$ against $1/T$ at constant stress. If $\ln\minrate$ has a derivative with respect to $T$, a second form follows:</p>
 <eq id="e7">\begin{aligned} Q &= -R\,\left(\frac{\pd \ln\minrate}{\pd (1/T)}\right)_{\sigma} \\ &= R\,T^2\left(\frac{\pd\ln\minrate}{\pd T}\right)_{\sigma} \end{aligned}</eq>
@@ -199,7 +199,7 @@ $\minrate{}_{,1},\ \minrate{}_{,2}$ | minimum creep rates at $T_1$ and $T_2$ | 1
 <p>A line of least squares through all 22 tests at 172 MPa gives $Q = 481\pm11$ kJ/mol. By equation [[:e6]] with this value, an increase of the temperature from 593 °C by 10 K increases the creep rate by the factor 2.1.</p>
 
 <h2>Time to rupture</h2>
-<p>Monkman and Grant (1956) found a relation between the time to rupture and the minimum creep rate of several materials. It is</p>
+<p>[[@monkman-1956()]] found a relation between the time to rupture and the minimum creep rate of several materials. It is</p>
 <eq id="e9">\tr = C\,\big(\minrate\big)^{-m}</eq>
 <symbols>
 tr
@@ -207,8 +207,8 @@ minrate
 $C$ | constant of the Monkman-Grant relation. For $m=1$ it is a strain | h$^{1-m}$
 $m$ | exponent of the Monkman-Grant relation | none
 </symbols>
-<p><status kind="assumed">Assumption: relation of Monkman and Grant 1956, in the form of Evans 2025, eq. 1a, p. 1</status></p>
-<p>Equation (2.17) of Webster and Ainsworth (1994, p. 24) is the case $m=1$. For the materials of Monkman and Grant, Evans (2025, p. 2) states exponents $m$ between 0.77 and 0.93.</p>
+<p><status kind="assumed">Assumption: relation of [[@monkman-1956]], in the form of [[@evans-2025]], eq. 1a, p. 1</status></p>
+<p>Equation (2.17) of [[@webster-1994(p. 24)]] is the case $m=1$. For the materials of Monkman and Grant, [[@evans-2025(p. 2)]] states exponents $m$ between 0.77 and 0.93.</p>
 <p>The product $\minrate\,\tr$ is the strain that creep at the minimum rate would produce up to rupture.</p>
 <div class="statement"><h3>Product of creep rate and life</h3><status kind="proved" by="strainProduct"></status>
 <p>If equation [[:e9]] holds and $\minrate>0$, then</p>
@@ -263,7 +263,7 @@ $\beta$ | constant of the exponential law | 1/MPa
 $\alpha$ | constant of the hyperbolic-sine law, not the constant of [[^dislocation-creep]] | 1/MPa
 $k$ | power of the hyperbolic-sine law. Webster and Ainsworth write $n$ | none
 </symbols>
-<p><status kind="assumed">Assumption: Webster and Ainsworth 1994, eqs 2.2 and 2.3, p. 15</status></p>
+<p><status kind="assumed">Assumption: [[@webster-1994]], eqs 2.2 and 2.3, p. 15</status></p>
 <p>Both are written at constant temperature. The factor $\exp(-Q/(RT))$ is left out.</p>
 <div class="statement"><h3>Local exponents of the two laws</h3><status kind="proved" by="hyperbolicSine"></status>
 <p>At every stress $\sigma>0$ and with a positive constant factor, the exponential law [[:e11]] has the stress exponent $n=\beta\sigma$. For $\alpha>0$ the law [[:e12]] has the stress exponent</p>
@@ -290,7 +290,7 @@ $k$ | power of the hyperbolic-sine law. Webster and Ainsworth write $n$ | none
 <lean file="textbook/Foundations.lean" name="highStress"></lean>
 <lean file="textbook/Foundations.lean" name="highStressRate"></lean>
 <figure data-figure="local-exponent"></figure>
-<p>As a rule, equation [[:e12]] is a power law for $\alpha\sigma\lt0.8$ and an exponential law for $\alpha\sigma>1.2$ (Webster and Ainsworth 1994, p. 16). Webster and Ainsworth state that no satisfactory physical model produces expressions of the form [[:e11]] or [[:e12]]. The exponent of the exponential law increases in proportion to the stress and has no single value.</p>
+<p>As a rule, equation [[:e12]] is a power law for $\alpha\sigma\lt0.8$ and an exponential law for $\alpha\sigma>1.2$ ([[@webster-1994]], p. 16). Webster and Ainsworth state that no satisfactory physical model produces expressions of the form [[:e11]] or [[:e12]]. The exponent of the exponential law increases in proportion to the stress and has no single value.</p>
 
 <div class="statement"><h3>Exponents at the limits of this rule</h3><status kind="proved" by="simplerLaws"></status>
 <p>Let $\alpha$, $k$ and the constant factor be positive. At the stress with $\alpha\sigma=0.8$ the exponent [[:e13]] is between 1.19 and 1.21 times $k$, the exponent of the power law. At $\alpha\sigma=1.2$ it is between 1.19 and 1.21 times $\beta\sigma$ with $\beta=k\,\alpha$, the exponent of the exponential law.</p></div>
@@ -329,10 +329,9 @@ $e$ | base of the natural logarithm | none
 </symbols>
 
 <h2>References</h2>
-<ul>
-<li>G. A. Webster and R. A. Ainsworth, <i>High Temperature Component Life Assessment</i>, Chapman &amp; Hall, London, 1994, <a href="https://doi.org/10.1007/978-94-017-1771-7">doi:10.1007/978-94-017-1771-7</a>. Equations 2.1 to 2.4 and 2.17, pp. 10 to 26.</li>
-<li>F. C. Monkman and N. J. Grant, An empirical relationship between rupture life and minimum creep rate in creep-rupture tests, <i>Proceedings of the American Society for Testing Materials</i> 56, 593–620, 1956. Cited from Webster and Ainsworth and from Evans.</li>
-<li>M. Evans, The role of primary and tertiary creep in defining the form of the Monkman-Grant relation using the 4-θ methodology: An application to a 1CrMoV rotor steel, <i>International Journal of Pressure Vessels and Piping</i> 218, 105627, 2025, <a href="https://doi.org/10.1016/j.ijpvp.2025.105627">doi:10.1016/j.ijpvp.2025.105627</a>.</li>
-<li>V. K. Sikka, M. K. Booker and C. R. Brinkman, <i>Use of Ultimate Tensile Strength to Correlate and Estimate Creep and Creep-Rupture Behavior of Types 304 and 316 Stainless Steel</i>, ORNL-5285, 1977, <a href="https://doi.org/10.2172/7087796">doi:10.2172/7087796</a>. Table A.5.</li>
-<li>H. E. McCoy, <i>Final Analysis of ORNL Creep-Rupture and Tensile Data on 2.25Cr-1Mo Steel in Support of HTGR Development</i>, ORNL/TM-12429, 1993, <a href="https://doi.org/10.2172/10199692">doi:10.2172/10199692</a>. Table 4.</li>
-</ul>
+<references>
+webster-1994 | Equations 2.1 to 2.4 and 2.17, pp. 10 to 26.
+monkman-1956 | Cited from Webster and Ainsworth and from Evans.
+sikka-1977 | Table A.5.
+mccoy-1993 | Table 4.
+</references>

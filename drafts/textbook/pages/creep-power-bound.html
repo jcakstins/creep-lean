@@ -20,7 +20,7 @@ $n$ | stress exponent, $n\gt0$ | none
 $\dot{\boldsymbol\varepsilon}$ | creep rate tensor, in Lean <code>flow</code> | 1/h
 </symbols>
 <status kind="assumed"></status>
-<p>This is the extension of the Norton law to multiaxial stress with the flow rule of von Mises (Webster and Ainsworth 1994, eqs 2.35 to 2.37, p. 32, <a href="https://doi.org/10.1007/978-94-017-1771-7">doi:10.1007/978-94-017-1771-7</a>). In uniaxial tension with $\sigma\ge0$ and $n\gt0$ it gives the rate $A\sigma^n$ along the axis and $-A\sigma^n/2$ across it (<code>flow_tension</code>).</p>
+<p>This is the extension of the Norton law to multiaxial stress with the flow rule of von Mises ([[@webster-1994]], eqs 2.35 to 2.37, p. 32). In uniaxial tension with $\sigma\ge0$ and $n\gt0$ it gives the rate $A\sigma^n$ along the axis and $-A\sigma^n/2$ across it (<code>flow_tension</code>).</p>
 <lean file="textbook/CrackLifeNotes.lean" name="flow"></lean>
 <lean file="textbook/CrackLifeNotes.lean" name="flow_tension"></lean>
 
@@ -286,11 +286,11 @@ $S$ | upper limit of the total length of all crack fronts | m
 <li>Early creep is not included (<a href="early-creep.html">[[^early-creep]]</a>).</li>
 </ul>
 
-<h2>Sources</h2>
-<ul>
-<li>G. A. Webster, R. A. Ainsworth, <a href="https://doi.org/10.1007/978-94-017-1771-7">High Temperature Component Life Assessment</a>, 1994, <work>chapters 2</work> and 5.</li>
-<li>J. Cakstins, Effect of a Pressurised CO<sub>2</sub> Environment on Deformation and Failure Behaviour of Type 316H Steel Under Creep Conditions, PhD thesis, The University of Manchester, 2020, eq. 5.1 and <work>section 3.5</work>.</li>
-</ul>
+<h2>References</h2>
+<references>
+webster-1994 | <work>Chapters 2</work> and 5.
+cakstins-2020 | Equation 5.1 and <work>section 3.5</work>.
+</references>
 
 <div class="box"><h3>Exercise 1</h3>
 <p>A bar without cracks at the start, $F_{\mathrm c}=0$, fulfils the conditions of Theorem 4 with $P\gt0$ and $S\gt0$. Cracks grow in it up to the area $\alpha_k\lt F$. Derive the limit of [[:e10]] for very many equal steps.</p>
@@ -310,7 +310,7 @@ $Z$ | factor that does not depend on the grown area | h/m$^{2m}$
 <div class="box"><h3>Exercise 2</h3>
 <p>A flat bar of 100 mm × 40 mm and the length 160 mm carries $P=360$ kN, a mean stress of 90 MPa. The bar is made up. The creep law has $n=10.18$ and $A=6.391\cdot10^{-31}$ 1/(h MPa$^{10.18}$), and the growth law for plane stress has $D=0.3252$ mm/h per (N/(mm h))$^{0.85}$ and $q=0.85$. Two straight fronts run through the thickness, so that $S=80$ mm. At the start 10 % of the section is cracked. How long does growth by 20 % of the section take at least in steady creep? Use two steps.</p>
 <status kind="assumed"></status>
-<p>The exponent $n$ is that of Type 316H steel at 550 °C. The constant $A$ is twice that of the steel, which is ${8.876\cdot10^{-35}}$ per second or ${3.195\cdot10^{-31}}$ per hour (Cakstins 2020, eq. 5.1). The doubling is a margin for the scatter of the creep rate. The size of the margin is assumed. The growth law is $D=3/\varepsilon_{\mathrm f}$ with $q=0.85$ for plane stress, in mm/h and MJ/(m² h) (Webster and Ainsworth 1994, eq. 5.19, p. 147). The ductility $\varepsilon_{\mathrm f}=0.026$ is the least one of the steel (Cakstins 2020, <work>section 3.5</work>). Division by $1000^{0.85}$ gives the value of $D$ above, in N, mm and h.</p>
+<p>The exponent $n$ is that of Type 316H steel at 550 °C. The constant $A$ is twice that of the steel, which is ${8.876\cdot10^{-35}}$ per second or ${3.195\cdot10^{-31}}$ per hour ([[@cakstins-2020]], eq. 5.1). The doubling is a margin for the scatter of the creep rate. The size of the margin is assumed. The growth law is $D=3/\varepsilon_{\mathrm f}$ with $q=0.85$ for plane stress, in mm/h and MJ/(m² h) ([[@webster-1994]], eq. 5.19, p. 147). The ductility $\varepsilon_{\mathrm f}=0.026$ is the least one of the steel ([[@cakstins-2020]], <work>section 3.5</work>). Division by $1000^{0.85}$ gives the value of $D$ above, in N, mm and h.</p>
 <symbols>
 $\varepsilon_{\mathrm f}$ | creep ductility: creep strain at fracture in a uniaxial test | none
 </symbols>

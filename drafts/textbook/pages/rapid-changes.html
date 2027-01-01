@@ -201,7 +201,7 @@ $L_1,\ L_2$ | logarithms of the two measured creep rates | none
 <p>The standard error is 0.7, from the scatter of single tests. The exponent at constant exposure is at most this value at a stress between the two. The bound counts exposure without stress and under stress equally, which is an assumption.</p></div>
 
 <h2>Increments of stress on a T91 tube</h2>
-<p>Hayakawa et al. (2003) increased the stress of constant-load creep tests on a T91 tube by 1 to 10 %, at several strains up to about 7 %. They used the creep rate after the transient that follows each increment, which lasts about 100 s. The rates are therefore not those immediately after the change. From the tangent of the creep rate against the stress, the authors define an internal stress. This is a definition:</p>
+<p>[[@hayakawa-2003()]] increased the stress of constant-load creep tests on a T91 tube by 1 to 10 %, at several strains up to about 7 %. They used the creep rate after the transient that follows each increment, which lasts about 100 s. The rates are therefore not those immediately after the change. From the tangent of the creep rate against the stress, the authors define an internal stress. This is a definition:</p>
 <eq id="e9">\sigma_{\mathrm{int}} = \sigma-\frac{\rate}{\dd\rate/\dd\sigma}</eq>
 <div class="statement"><h3>Exponent from the internal stress</h3><status kind="proved" by="internalStress"></status>
 <p>Let the creep rate after an increment be a function of the stress with a derivative $\dd\rate/\dd\sigma\neq0$ at $\sigma>0$, and let $\rate>0$. If the exponent $n_{\mathrm{i}}=\dd\ln\rate/\dd\ln\sigma$ exists, then</p>
@@ -247,7 +247,7 @@ rate
 <p class="note">Difference: $n_{\mathrm{i}}-n_{\mathrm{m}}$ in standard errors, with $n_{\mathrm{m}}=7.5\pm0.8$ at 665 °C and $5.6\pm0.7$ at 700 °C. Both: sum of the two differences divided by $\sqrt2$, for independent specimens. One value of $\ln n_{\mathrm{i}}$ has the standard deviation 0.36 within the specimens. If the scatter of each specimen is used instead, the first row gives 3.5 and 5.1.</p>
 <div class="statement"><h3>Result for the T91 tube</h3><status kind="data">Supported by data, one tube and six specimens</status>
 <p>At 665 and 700 °C the exponent after small increments of stress is larger than that of the lowest creep rates in each of the five choices. The difference is 1.7 to 5.1 standard errors at one temperature, and at least 2.8 for both temperatures together. By the first statement of this page, a microstructure that is the same at all stresses would require equal exponents. The data therefore speak against such a microstructure in this tube.</p>
-<p><status kind="assumed">Assumption: Hayakawa et al. (2003)</status> The microstructure is constant during the increment and the transient of about 100 s.</p></div>
+<p><status kind="assumed">Assumption: [[@hayakawa-2003()]]</status> The microstructure is constant during the increment and the transient of about 100 s.</p></div>
 <p>The verdict on criterion P10a depends on the choice. With the mean over all strains, the limit of two standard errors is exceeded at both temperatures. The statement on equal exponents refers to the microstructure at the minimum creep rate. For the increments at the lowest creep rate alone, the difference is about two standard errors at each temperature, because each specimen then contributes one value.</p>
 <p>The exponent at constant microstructure shows no significant trend with stress between 58 and 98 MPa at 665 °C and between 39 and 72 MPa at 700 °C. Its mean over all strains is 10 to 14 in the six specimens. It is measured and not derived.</p>
 
@@ -262,7 +262,7 @@ rate
 <p>The description with a strength that decreases with the duration, fitted to other tubes, requires $n_{\mathrm{i}}=12.5\pm0.9$. The four specimens within its range have $11.8\pm0.8$ with the mean over all strains. This agreement does not decide between the two laws. If only the velocity of the dislocations responds without delay, the description requires 10.5.</p>
 
 <h2>Previous exposure of Grade 91 steel</h2>
-<p>Oak Ridge National Laboratory exposed two heats without stress for 5,000 h or 25,000 h and then measured the minimum creep rate (ORNL-6303 and ORNL/TM-10504). The ratio of the rates with and without exposure follows from tests of one heat.</p>
+<p>Oak Ridge National Laboratory exposed two heats without stress for 5,000 h or 25,000 h and then measured the minimum creep rate ([[@distefano-1986]], [[@brinkman-1987]]). The ratio of the rates with and without exposure follows from tests of one heat.</p>
 <figure data-figure="exposure-ratio"></figure>
 <symbols>
 $\rate_{\mathrm{a}},\ \rate_0$ | minimum creep rate after exposure and without exposure, at the same stress and temperature | 1/h
@@ -304,10 +304,9 @@ $C$ | product of the minimum creep rate and the time to the minimum in descripti
 <p><b>2.</b> A specimen fails the condition of Theorem 13 (b) if exposure makes the steel stronger, for example by precipitation. What can then be said on the creep rate after the exposure?</p>
 <details class="more"><summary>Solution</summary><p>If $g$ decreases with $w$, step 3 of the proof fails, and the theorem makes no statement. The measured factor can then be below 1.</p></details></div>
 
-<h2>Sources</h2>
-<ul>
-<li>H. Hayakawa et al., Tetsu-to-Hagané 89 (2003) 1076. <a href="https://www.jstage.jst.go.jp/article/tetsutohagane1955/89/10/89_10_1076/_pdf">Full text</a>.</li>
-<li>J. R. DiStefano et al., ORNL-6303, 1986, Table 13 and Fig. 41. <a href="https://www.osti.gov/servlets/purl/712852">Full text</a>.</li>
-<li>C. R. Brinkman et al., ORNL/TM-10504, 1987, Table 5. <a href="https://info.ornl.gov/sites/publications/Files/Pub154675.pdf">Full text</a>.</li>
-</ul>
+<h2>References</h2>
+<references>
+distefano-1986 | Table 13 and Fig. 41.
+brinkman-1987 | Table 5.
+</references>
 <p>The chapter page is <a href="stress-exponent.html">Origin of the high stress exponent</a>. <a href="strength-evolution.html">[[^strength-evolution]]</a> continues with relaxation tests.</p>

@@ -18,7 +18,7 @@ s
 $\theta$ | temperature dependence of a strength, expressed as an energy. Positive if the strength decreases with temperature | kJ/mol
 </symbols>
 <p>A value of $\theta=30$ kJ/mol corresponds to a decrease of the strength by 0.47 % per kelvin at 600 °C. For the shear modulus of the steels and temperatures considered here, $\theta_G$ is 3.7 to 7 kJ/mol (<a href="exponent-data.html#eq-e5">equation [[exponent-data:e5]] of [[^exponent-data]]</a>). A particle spacing $l$ that does not depend on temperature corresponds to the strength $Gb/l$, which has $\theta=\theta_G$.</p>
-<p><status kind="assumed">Assumption: modulus after Frost and Ashby 1982, Table 8.1</status></p>
+<p><status kind="assumed">Assumption: modulus after [[@frost-1982]], Table 8.1</status></p>
 <symbols>
 $\theta_G$ | temperature dependence of the shear modulus, equation [[:e2]] with $G$ in place of $s$ | kJ/mol
 G
@@ -167,7 +167,7 @@ $\theta_j$ | temperature dependence of strength $j$ | kJ/mol
 
 <h2>Thermally activated bypass</h2>
 <p>An obstacle can also be passed with the aid of thermal activation. The creep rate then contains a factor $\exp(-\Delta G/(RT))$, in which the activation free energy $\Delta G$ decreases with stress. Statement 4 does not cover this case. In the form [[:e8]] below, the exponent of the factor is $-\hat s\,g/(RT/V_0)$. The thermal stress $RT/V_0$ is thus a further characteristic strength. For $\Delta G>0$ an increase of this strength at constant $\hat s$ increases the creep rate, whereas statement 4 requires $\beta_j\ge0$.</p>
-<p><status kind="assumed">Assumption on the form of the law: Frost and Ashby 1982, eqs 2.5 to 2.7</status></p>
+<p><status kind="assumed">Assumption on the form of the law: [[@frost-1982]], eqs 2.5 to 2.7</status></p>
 <div class="statement"><h3>Statement 5. Activation free energy of bypass</h3><status kind="proved" by="barrier"></status>
 <p>Let</p>
 <eq id="e8">\begin{aligned}\rate &= A\,D(T)\,\sigma^{k}\exp\!\left(-\frac{\Delta G}{R\,T}\right),\\ \Delta G &= \hat s(T)\,V_0\;g\!\left(\frac{\sigma}{\hat s(T)}\right)\end{aligned}</eq>
@@ -360,7 +360,7 @@ $Q_D$ | activation energy of the rate-controlling process | kJ/mol
 <li>The statements hold at one temperature. An evaluation needs tests over a range of temperature and assumes that $\theta$ and $Q_D$ are constant in this range.</li>
 <li>The test requires that $n$ changes with stress. For a constant exponent $\Delta n=0$, and no ratio can be formed.</li>
 <li>The classes are examples of mechanisms and not a complete list. Strengths in (a) to (d) depend on temperature only. <a href="rapid-changes.html">[[^rapid-changes]]</a> treats strengths that follow the stress.</li>
-<li>That high exponents are accompanied by high activation energies was known, and a friction stress that decreases with temperature had been proposed as the reason for 25Cr-35Ni steels (Kondo et al. 1985). Equation [[:e10]] is given by Frost and Ashby (1982). Equation [[:e6]] for an arbitrary $F$, statement 4 and the use of statement 7 as a test without $Q_D$ were not found in a limited search.</li></ul>
+<li>That high exponents are accompanied by high activation energies was known, and a friction stress that decreases with temperature had been proposed as the reason for 25Cr-35Ni steels ([[@kondo-1985]]). Equation [[:e10]] is given by [[@frost-1982()]]. Equation [[:e6]] for an arbitrary $F$, statement 4 and the use of statement 7 as a test without $Q_D$ were not found in a limited search.</li></ul>
 
 <div class="box"><h3>Exercise 1</h3>
 <p>At 621 °C, where $RT=7.43$ kJ/mol, a steel has $n_1=5$, $Q_1=400$ kJ/mol and $n_2=12$, $Q_2=414$ kJ/mol, with negligible errors. Which of the classes (a) and (b) are compatible with obstacles whose strength is proportional to the modulus, $\theta_G=6$ kJ/mol?</p>
@@ -375,9 +375,8 @@ $Q_D$ | activation energy of the rate-controlling process | kJ/mol
 <lean file="textbook/StressExponentNotes.lean" name="thresholdEnergy"></lean>
 </details></div>
 
-<h2>Sources</h2>
-<ul>
-<li>H. J. Frost, M. F. Ashby, Deformation-Mechanism Maps, 1982, <work>Chapter 2</work> and Table 8.1. <a href="https://defmech.engineering.dartmouth.edu">Online edition</a>.</li>
-<li>Data set for Type 316H steel, references 16 (heat HEDL2990) and 39 (heat C) in it: <a href="https://doi.org/10.24435/materialscloud:99-xr">doi:10.24435/materialscloud:99-xr</a>.</li>
-<li>Y. Kondo, T. Matsuo, R. Tanaka, Tetsu-to-Hagané 71 (1985) 1002, <a href="https://doi.org/10.2355/tetsutohagane1955.71.8_1002">doi:10.2355/tetsutohagane1955.71.8_1002</a>.</li>
-</ul>
+<h2>References</h2>
+<references>
+frost-1982 | <work>Chapter 2</work> and Table 8.1.
+lee-2026 | Data of Type 316H steel, references 16 (heat HEDL2990) and 39 (heat C) in it.
+</references>

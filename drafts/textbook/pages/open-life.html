@@ -88,7 +88,7 @@ $\sigma_{xx},\sigma_{yy},\sigma_{zz}$ | normal stresses in the three directions 
 <h3>Effect on the least time</h3><status kind="proved" by="wall_gain wallFactor_three"></status>
 <p>In case (a) all slopes have the factor $c$. The least time is therefore $c^{-q}=(2/\sqrt3)^{(n+1)q}$ times that for free contraction with the same constants:</p>
 <eq id="e8">\sum_i\frac{\alpha_{i+1}-\alpha_i}{(c\,p_i)^q}=c^{-q}\sum_i\frac{\alpha_{i+1}-\alpha_i}{p_i^{\,q}}</eq>
-<p>For $n=3$, $c=9/16$. With $q=0.85$ the factor on the time is then 1.63. A longer life of a real bar does not follow, because the growth law is not the same. In the laws of Webster and Ainsworth (1994) the constant $D$ is 50 times higher for plane strain than for plane stress ([[early-creep]]).</p>
+<p>For $n=3$, $c=9/16$. With $q=0.85$ the factor on the time is then 1.63. A longer life of a real bar does not follow, because the growth law is not the same. In the laws of [[@webster-1994()]] the constant $D$ is 50 times higher for plane strain than for plane stress ([[early-creep]]).</p>
 <lean file="crack-life-bound/CrackLife.lean" name="wall_gain"></lean>
 <lean file="crack-life-bound/CrackLife.lean" name="wallFactor_three"></lean>
 <h3>Example</h3><status kind="computed"></status>
@@ -191,4 +191,7 @@ $\lambda_1,\ \lambda_2$ | load factors before and after the increase | none
 <li><b>Proof.</b> The conjecture needs a comparison of two solutions of the creep problem that differ in the initial stress. Together with [[:e11]] it would give a guaranteed life for loads that increase in steps, if the law of [[early-creep]] is an upper limit for a first loading.</li>
 <li><b>Attempt to refute.</b> Finite element calculations of bodies with $K\gt0$ in which $C(t)$ falls after a first loading, with other shapes, exponents and increases of the load. One calculated $C(t)$ above that of the first loading refutes the conjecture. Calculations with a growing crack and blocks of the length of $\tau_i$ examine [[:e11]] itself.</li></ul>
 <h2>Literature</h2>
-<p>The sum of life fractions was introduced by Robinson (1952) as an assumption for rupture without cracks. Ainsworth and Goodall (1976, 1978) bound the life of structures without cracks under varying loads. Riedel (1983) treated cracks under varying load and left rapid unbalanced cycles open. A guaranteed life with cracks under varying load was not found.</p>
+<p>The sum of life fractions was introduced by [[@robinson-1952()]] as an assumption for rupture without cracks. [[@ainsworth-1976 ainsworth-1978()]] bound the life of structures without cracks under varying loads. [[@riedel-1983()]] treated cracks under varying load and left rapid unbalanced cycles open. A guaranteed life with cracks under varying load was not found.</p>
+
+<h2>References</h2>
+<references></references>

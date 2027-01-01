@@ -37,7 +37,7 @@
       const o = G91[p], k = { i: 0, ii: 1, iii: 2 }[d];
       return [[d === "v" ? round(NEWER[p], 0) : round(o.scores[k] - o.scores[2], 0), "AICc of this description minus that of (iii)"], d === "i" ? [`${num(o.n, 1)} and ${num(o.Q, 0)}`, "*n* and *Q* in kJ/mol of description (i)"] : [`${num(o.theta, 0)} (${num(o.range[0], 0)} to ${num(o.range[1], 0)})`, "θ of description (iii) with its 95 % range, kJ/mol"]];
     },
-    caption: ({ p }) => `Measured values of Grade 91 ${WORDS[p]}, read from Fig. 15 of Kimura et al. (2025) with an error of about 3 %. The lines are calculated and end at the lowest and the highest stress tested at each temperature.`
+    caption: ({ p }) => `Measured values of Grade 91 ${WORDS[p]}, read from Fig. 15 of [[@kimura-2025()]] with an error of about 3 %. The lines are calculated and end at the lowest and the highest stress tested at each temperature.`
   });
 
   const flat = p => Object.entries(G91[p].points).flatMap(([t, q]) => q.map(([s, r]) => [+t + K, s, r, t]));
@@ -85,7 +85,7 @@
     },
     legend: ({ k }) => [["open", "blue", "selected material, lower range of stress"], ["dot", "blue", "selected material, higher range of stress"], ...(SUM.ranges[+k][5] ? [["dash", "red", "slope θ_{G}, prediction for one strength proportional to the modulus"]] : []), ["line", "soft", "other materials"]],
     values: ({ k }) => { const r = SUM.ranges[+k]; return [[num((r[4] - r[2]) / (r[3] - r[1]), 0), "Δ*Q*/Δ*n* = (*Q*_{2} − *Q*_{1})/(*n*_{2} − *n*_{1}), kJ/mol"], [r[5] ? num(r[5], 0) : "−", r[5] ? "θ_{G} of the modulus, kJ/mol" : "θ_{G} is not evaluated for this alloy"]]; },
-    caption: () => "Published values of *n* and *Q* for a lower and a higher range of stress of the same material (Table 4 of the draft). For Grade 91 they are calculated at 600 °C and at 70 and 160 MPa from the fits of Kimura et al. (2025). Standard errors are not given by the sources."
+    caption: () => "Published values of *n* and *Q* for a lower and a higher range of stress of the same material (Table 4 of the draft). For Grade 91 they are calculated at 600 °C and at 70 and 160 MPa from the fits of [[@kimura-2025()]]. Standard errors are not given by the sources."
   });
 
   const HEATS = { label: "Heat of Type 316H steel", options: [["HEDL2990", "heat HEDL2990"], ["C", "heat C"]] };
@@ -153,7 +153,7 @@
     },
     legend: ({ t }) => [["dot", "ink", "lowest creep rate of one specimen"], ["line", "blue", "slope *n*_{i} after increments of stress, mean over all strains, with the value"], ["area", "blue", "slopes within one standard error of *n*_{i}"], ["line", "red", `line through the lowest creep rates, slope *n*_{m} = ${num(CHG.lowest[t].nm[0], 1)}`]],
     values: ({ t }) => { const o = CHG.lowest[t]; return [[`${num(o.ni[0], 1)} ± ${num(o.ni[1], 1)}`, "*n*_{i}, geometric mean of the specimens"], [`${num(o.nm[0], 1)} ± ${num(o.nm[1], 1)}`, "*n*_{m}, exponent of the lowest creep rate"], [num(o.apart, 1), "difference in standard errors"]]; },
-    caption: () => "T91 tube of Hayakawa et al. (2003). The values of *n*_{i} and the creep rates are calculated from internal stresses, dislocation densities and mobilities read from Figs. 5, 7 and 8 of the source. The blue lines show a slope and not a range of measurement: the increments were 1 to 10 % of the stress."
+    caption: () => "T91 tube of [[@hayakawa-2003()]]. The values of *n*_{i} and the creep rates are calculated from internal stresses, dislocation densities and mobilities read from Figs. 5, 7 and 8 of the source. The blue lines show a slope and not a range of measurement: the increments were 1 to 10 % of the stress."
   });
 
   Book.figure("increment-strains", {
@@ -165,7 +165,7 @@
       CHG.specimens[t].forEach(([s, , n, , q], i) => { const c = ["blue", "ink", "gold"][i]; a.line(q, { colour: c, width: 1.2, fade: 0.5 }); q.forEach(p => a.point(...p, { colour: c, size: 5, title: `${s} MPa` })); });
     },
     legend: ({ t }) => [...CHG.specimens[t].map(([s, , n], i) => ["dot", ["blue", "ink", "gold"][i], `specimen at ${s} MPa, geometric mean ${num(n, 1)}`]), ...(CHG.lowest[t] ? [["dash", "red", `*n*_{m} = ${num(CHG.lowest[t].nm[0], 1)}, exponent of the lowest creep rate`]] : [])],
-    caption: ({ t }) => `Each point is *n*_{i} = 1/(1 − *σ*_{int}/*σ*) from one internal stress *σ*_{int} read from Fig. 5 of Hayakawa et al. (2003). Measured at ${t} °C.${t === "640" ? " At 640 °C only one stress was tested, so that *n*_{m} is not known." : ""}`
+    caption: ({ t }) => `Each point is *n*_{i} = 1/(1 − *σ*_{int}/*σ*) from one internal stress *σ*_{int} read from Fig. 5 of [[@hayakawa-2003()]]. Measured at ${t} °C.${t === "640" ? " At 640 °C only one stress was tested, so that *n*_{m} is not known." : ""}`
   });
 
   const KINDS = [["a", "5,000 h"], ["b", "25,000 h at 593 °C"], ["c", "25,000 h at 649 °C"]];
@@ -185,7 +185,7 @@
       }
     },
     legend: ({ k }) => [["dot", "blue", "measured, heat 30394"], ...(k === "a" ? [] : [["dot", "red", "measured, heat 30176"]]), ...(k === "b" ? [["open", "blue", "upper bound of the measured ratio"]] : []), ["thick", "gold", "calculated with description (v), constants of the pipe, *C* from 2.3 to 0.65 %"], ["thick", "violet", "the same with the constants of the tubes"], ["dash", "ink", "ratio 1: no effect of the exposure"]],
-    caption: ({ k }) => (k === "a" ? "Heat 30394 of Grade 91 steel, exposed for 5,000 h without stress and then tested at 593 °C and 159 MPa." : k === "b" ? "Exposure for 25,000 h without stress at 593 °C and creep tests at 593 °C." : "Exposure for 25,000 h without stress at 649 °C and creep tests at 649 °C. Two points joined by a line: two published rates of the same test.") + " Index a: after exposure, 0: without. Measured values from ORNL-6303 and ORNL/TM-10504. Each ratio consists of single tests. After 25,000 h one of the two rates is interpolated between two stresses. *C* is the product of the minimum creep rate and the time to the minimum."
+    caption: ({ k }) => (k === "a" ? "Heat 30394 of Grade 91 steel, exposed for 5,000 h without stress and then tested at 593 °C and 159 MPa." : k === "b" ? "Exposure for 25,000 h without stress at 593 °C and creep tests at 593 °C." : "Exposure for 25,000 h without stress at 649 °C and creep tests at 649 °C. Two points joined by a line: two published rates of the same test.") + " Index a: after exposure, 0: without. Measured values from [[@distefano-1986()]] and [[@brinkman-1987()]]. Each ratio consists of single tests. After 25,000 h one of the two rates is interpolated between two stresses. *C* is the product of the minimum creep rate and the time to the minimum."
   });
 
   Book.figure("exposure-proof", {

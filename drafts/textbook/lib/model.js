@@ -1,6 +1,7 @@
-// The one description of the book: pages and their order, numbers, references, symbols, labels, Lean statements.
+// The one description of the book: pages and their order, numbers, references, works, symbols, labels, Lean statements.
 // build.js writes the pages from it and check.js compares the pages with it. Nothing here draws or writes a file.
 const fs = require("fs"), path = require("path");
+const { CITATION, catalogue, cite, cited, listFaults } = require("./references");
 
 const KINDS = {
   proved: "Proved in Lean 4",
@@ -13,8 +14,8 @@ const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
 // [[slug]] section 4.1   [[^slug]] Section 4.1   [[#slug]] 4.1   [[=slug]] its title
 // [[slug:name]] (3), an equation of that page   [[:name]] an equation of this page
 const REFERENCE = /\[\[([#^=]?)([a-z][a-z0-9-]*)?(?::([a-z0-9][a-z0-9-]*))?\]\]/g;
-// Parts of a page in which a reference stays plain text, because they are links, labels or headings themselves
-const PLAIN = "a|status|h\\d|eq";
+// Parts of a page in which a reference or a citation stays plain text, because they are links or headings themselves
+const PLAIN = 'a|status(?= kind="proved")|h\\d|eq';
 
 /** Places every page: number, part, chapter and neighbours follow from the order in book.json. */
 function arrange(book) {
@@ -84,11 +85,11 @@ function proofLabels(source, isProof = () => true) {
   });
 }
 
-/** Opens the book in a folder with book.json, symbols.json, pages/ and graphs/. */
+/** Opens the book in a folder with book.json, symbols.json, data/references.json, pages/ and graphs/. */
 function open(folder) {
   const read = (file) => fs.readFileSync(path.join(folder, file), "utf8");
   const list = (sub, end) => (fs.existsSync(path.join(folder, sub)) ? fs.readdirSync(path.join(folder, sub)).filter((f) => f.endsWith(end)) : []);
-  const book = JSON.parse(read("book.json")), symbols = JSON.parse(read("symbols.json"));
+  const book = JSON.parse(read("book.json")), symbols = JSON.parse(read("symbols.json")), works = catalogue(JSON.parse(read("data/references.json")));
   const pages = arrange(book), bySlug = Object.fromEntries(pages.map((p) => [p.slug, p]));
   const source = (slug) => read(`pages/${slug}.html`), written = new Set(list("pages", ".html").map((f) => f.replace(/\.html$/, "")));
   const equations = Object.fromEntries(pages.filter((p) => written.has(p.slug)).map((p) => [p.slug, equationNames(source(p.slug))]));
@@ -112,22 +113,32 @@ function open(folder) {
     const forms = { "": `${word}\u00a0${page.number}`, "^": `${word[0].toUpperCase()}${word.slice(1)}\u00a0${page.number}`, "#": page.number, "=": page.title };
     return { words: forms[how], address };
   }
-  const plainReferences = (text, here) => text.replace(REFERENCE, (_, how, slug, eq) => resolve(how, slug, eq, here).words);
-  /** References become links, except inside links, labels and headings. */
+  /** A text with the words of its references and citations. `link` joins the words with their address. */
+  const refer = (text, here, link) =>
+    text
+      .replace(REFERENCE, (_, how, slug, eq) => {
+        const { words, address } = resolve(how, slug, eq, here);
+        return link(words, address);
+      })
+      .replace(CITATION, (_, keys, place) => cite(works, keys, place, (words, key) => link(words, `#ref-${key}`)));
+  const plainReferences = (text, here) => refer(text, here, (words) => words);
+  /** References and citations become links, except inside links and headings. */
   function linkReferences(text, here) {
-    const either = new RegExp(`<(${PLAIN})\\b[^>]*>[\\s\\S]*?</\\1>|${REFERENCE.source}`, "g");
-    return text.replace(either, (all, tag, how, slug, eq) => {
-      if (tag) return plainReferences(all, here);
-      const { words, address } = resolve(how, slug, eq, here);
-      return `<a href="${address}">${words}</a>`;
-    });
+    const either = new RegExp(`<(${PLAIN})\\b[^>]*>[\\s\\S]*?</\\1>|\\[\\[[^\\]]*\\]\\]`, "g");
+    return text.replace(either, (part, tag) => (tag ? plainReferences(part, here) : refer(part, here, (words, address) => `<a href="${address}">${words}</a>`)));
   }
-  /** References in the captions of the graphs, as plain text. Each figure belongs to the page that shows it. */
-  function graphText(file) {
-    const pieces = read(`graphs/${file}`).split(/(?=Book\.figure\(")/);
-    return pieces.map((t) => plainReferences(t, figures[t.match(/^Book\.figure\("([^"]+)"/)?.[1]]?.page)).join("");
-  }
-  return { book, symbols, pages, bySlug, written, equations, figures, faults, read, list, source, linkReferences, plainReferences, graphText };
+  /** The declarations of the graphs in a file, each with the page that shows it. What stands between two belongs to the first. */
+  const graphParts = (file) => read(`graphs/${file}`).split(/(?=Book\.figure\(")/).map((text) => ({ text, page: figures[text.match(/^Book\.figure\("([^"]+)"/)?.[1]]?.page }));
+  /** References in the captions of the graphs, as plain text. */
+  const graphText = (file) => graphParts(file).map(({ text, page }) => plainReferences(text, page)).join("");
+
+  // The works that each page cites, in its text and in its graphs
+  const citedOn = Object.fromEntries(pages.filter((p) => written.has(p.slug)).map((p) => [p.slug, new Set(cited(source(p.slug)))]));
+  for (const file of list("graphs", ".js"))
+    for (const { text, page } of graphParts(file))
+      for (const key of cited(text)) page ? citedOn[page].add(key) : faults.push(`graphs/${file}: ${key} is cited outside of the graphs that a page shows`);
+  faults.push(...listFaults(works, citedOn, source));
+  return { book, symbols, works, pages, bySlug, written, equations, figures, citedOn, faults, read, list, source, linkReferences, plainReferences, graphText };
 }
 
 module.exports = { KINDS, REFERENCE, arrange, equationNames, declarations, statement, proofLabels, open };

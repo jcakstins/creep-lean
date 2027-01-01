@@ -1,5 +1,5 @@
 // Rules for the sources of the pages that need no browser. Each rule returns sentences about what is wrong.
-const { proofLabels } = require("./model");
+const { proofLabels } = require("./model"), { surname } = require("./references");
 
 const LETTERS =
   "alpha|beta|gamma|delta|epsilon|varepsilon|zeta|eta|theta|vartheta|kappa|lambda|mu|nu|xi|rho|sigma|tau|phi|varphi|chi|psi|omega|Gamma|Delta|Theta|Lambda|Sigma|Phi|Psi|Omega|ell|rate|minrate|strain|tr|Cstar";
@@ -43,4 +43,15 @@ function numbersAreNotTyped(source) {
   return wrong;
 }
 
-module.exports = { letters, symbolsAreDefined, statementsAreLabelled, numbersAreNotTyped };
+/** A work is cited by its key, so that its names, its year and its address stand in one place, data/references.json. */
+function citationsAreNotTyped(source, works) {
+  const text = source.replace(/<!--[\s\S]*?-->|<(pre|code)\b[\s\S]*?<\/\1>/g, " ");
+  return Object.values(works).flatMap(({ key, authors, year, doi }) => {
+    const name = `(?<!\\p{L})${surname(authors[0])}(?: et al\\.|(?:,| and) \\p{Lu}[\\p{L}-]+)*,? \\(?${year}`;
+    const typed = [...text.matchAll(new RegExp(name, "gu"))].map((m) => m[0]);
+    if (doi && text.toLowerCase().includes(doi.toLowerCase())) typed.push(doi);
+    return typed.map((words) => `typed citation "${words}": write [[@${key}]] or [[@${key}()]]`);
+  });
+}
+
+module.exports = { letters, symbolsAreDefined, statementsAreLabelled, numbersAreNotTyped, citationsAreNotTyped };

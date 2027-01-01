@@ -1,17 +1,18 @@
 // Tests of the build: node --test test.js
 const test = require("node:test"), assert = require("node:assert"), fs = require("fs"), os = require("os"), path = require("path");
-const { arrange, declarations, statement, proofLabels, open } = require("./lib/model"), { render, navigation } = require("./lib/page"), rules = require("./lib/rules");
+const { arrange, declarations, statement, proofLabels, open } = require("./lib/model"), { render, navigation } = require("./lib/page"), rules = require("./lib/rules"), { catalogue } = require("./lib/references");
 
 const chapter = (slug, ...pages) => ({ slug, title: slug, short: slug, about: "about", pages: pages.map((p) => ({ slug: p, title: p, short: p, about: "about" })) });
 const part = (title, ...chapters) => ({ title, about: "about", chapters });
 const BOOK = { title: "Book", about: "about", repository: "https://example.org/", front: { slug: "index", title: "Overview", short: "Overview" } };
 
 /** A small book in a temporary folder. */
-function small(parts, pages, graphs = {}) {
+function small(parts, pages, graphs = {}, works = []) {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), "book-"));
-  for (const sub of ["pages", "graphs"]) fs.mkdirSync(path.join(folder, sub));
+  for (const sub of ["pages", "graphs", "data"]) fs.mkdirSync(path.join(folder, sub));
   fs.writeFileSync(path.join(folder, "book.json"), JSON.stringify({ ...BOOK, parts }));
   fs.writeFileSync(path.join(folder, "symbols.json"), JSON.stringify({ sigma: ["\\sigma", "applied stress", "MPa"] }));
+  fs.writeFileSync(path.join(folder, "data/references.json"), JSON.stringify(works));
   for (const [slug, text] of Object.entries(pages)) fs.writeFileSync(path.join(folder, "pages", `${slug}.html`), text);
   for (const [name, text] of Object.entries(graphs)) fs.writeFileSync(path.join(folder, "graphs", name), text);
   return { model: open(folder), folder };
@@ -56,7 +57,6 @@ test("a table of numbers is taken from a file that a program wrote", () => {
   const table = '<datatable file="numbers" name="flux"></datatable>';
   const { model, folder } = small([part("One", chapter("a"))], { a: table });
   assert.throws(() => render(model, "a", folder), /numbers.json/);
-  fs.mkdirSync(path.join(folder, "data"));
   fs.writeFileSync(path.join(folder, "data/numbers.json"), JSON.stringify({ tables: { flux: { head: ["$n$"], rows: [["3"], ["4"]] } } }));
   assert.equal(render(model, "a", folder).match(/<td class="n">/g).length, 2);
 });
@@ -70,6 +70,61 @@ test("an unknown page or equation stops the build", () => {
 test("captions of graphs use the equations of the page that shows the graph", () => {
   const { model } = small([part("One", chapter("a"), chapter("b"))], { a: '<eq id="x">1</eq>', b: '<eq id="y">1</eq><eq id="x">2</eq><figure data-figure="g"></figure>' }, { "g.js": 'Book.figure("g", { caption: "equation [[:x]] of [[b]], not [[1, 2]]" })' });
   assert.match(model.graphText("g.js"), /equation \(2\) of chapter\u00a02, not \[\[1, 2\]\]/);
+});
+
+const work = (key, year, ...authors) => ({ key, authors, year, title: `Title of ${key}`, journal: "Journal", volume: "7", pages: "1–9", doi: `10.1/${key}` });
+const WORKS = [
+  work("frost-1982", 1982, "H. J. Frost", "M. F. Ashby"),
+  work("evans-2014", 2014, "M. Evans"),
+  work("evans-2025", 2025, "M. Evans"),
+  work("abe-2007a", 2007, "F. Abe", "K. Yagi", "C. Ito"),
+  work("abe-2007b", 2007, "F. Abe", "K. Yagi", "C. Ito"),
+];
+const ONE = [part("One", chapter("a"), chapter("b"))], REST = "<references>\nfrost-1982\nevans-2014\nevans-2025\nabe-2007a\nabe-2007b\n</references>";
+
+test("the words of a citation come from the data of the work, and lead to its entry", () => {
+  const { model } = small(ONE, { a: REST }, {}, WORKS), text = (source) => model.plainReferences(source, "a");
+  assert.equal(text("[[@frost-1982]], [[@frost-1982()]], [[@evans-2014(p. 3)]]"), "Frost and Ashby 1982, Frost and Ashby (1982), Evans (2014, p. 3)");
+  assert.equal(text("[[@evans-2014 evans-2025]], [[@evans-2014 evans-2025()]]"), "Evans 2014, 2025, Evans (2014, 2025)");
+  assert.equal(text("[[@abe-2007b]], [[@abe-2007a abe-2007b()]]"), "Abe et al. 2007b, Abe et al. (2007a, 2007b)");
+  assert.equal(model.linkReferences("[[@evans-2014 evans-2025(p. 3)]] <h3>[[@evans-2014]]</h3>", "a"), '<a href="#ref-evans-2014">Evans (2014</a>, <a href="#ref-evans-2025">2025</a>, p. 3) <h3>Evans 2014</h3>');
+  assert.equal(model.linkReferences('<status kind="assumed">[[@evans-2014]]</status><status kind="proved">[[@evans-2014]]</status>', "a"), '<status kind="assumed"><a href="#ref-evans-2014">Evans 2014</a></status><status kind="proved">Evans 2014</status>');
+  assert.throws(() => text("[[@evans-2013]]"), /no work evans-2013/);
+  assert.throws(() => text("[[@evans-2014 frost-1982]]"), /frost-1982 has other names/);
+  assert.throws(() => catalogue([WORKS[0], WORKS[0]]), /frost-1982 occurs twice/);
+});
+
+test("the list of a page holds the works of its text, of its graphs and of its own lines", () => {
+  const graph = 'Book.figure("g", { caption: "Data of [[@evans-2014()]]" })', page = '[[@frost-1982]] <figure data-figure="g"></figure><references>\nfrost-1982 | See [[b]].\nevans-2025\n</references>';
+  const { model, folder } = small(ONE, { a: page, b: "<bibliography></bibliography>" }, { "g.js": graph }, WORKS.slice(0, 3));
+  const entries = (slug) => render(model, slug, folder).match(/<li id="ref-.*<\/li>/g);
+  assert.deepEqual(model.faults, []);
+  assert.match(model.graphText("g.js"), /Data of Evans \(2014\)/);
+  assert.deepEqual(entries("a").map((e) => e.match(/ref-([^"]+)/)[1]), ["evans-2014", "evans-2025", "frost-1982"]);
+  assert.equal(entries("a")[2], '<li id="ref-frost-1982">H. J. Frost and M. F. Ashby, Title of frost-1982, <i>Journal</i> 7, 1–9, 1982, <a href="https://doi.org/10.1/frost-1982">doi:10.1/frost-1982</a>. See <a href="b.html">chapter\u00a02</a>.</li>');
+  assert.match(entries("b")[0], /\. Cited in <a href="a.html">1<\/a>\.<\/li>$/);
+});
+
+test("a book is printed without a journal, and an address with the name of its site", () => {
+  const book = { key: "hull-2011", authors: ["D. Hull", "D. J. Bacon"], year: 2011, title: "Dislocations", publisher: "Press", url: "https://www.example.org/file.pdf" };
+  const { model, folder } = small(ONE, { a: "[[@hull-2011]] <references></references>" }, {}, [book]);
+  assert.ok(render(model, "a", folder).includes('D. Hull and D. J. Bacon, <i>Dislocations</i>, Press, 2011, <a href="https://www.example.org/file.pdf">example.org</a>.</li>'));
+});
+
+test("faults of the lists: no list, an empty list, a work without a citation, a citation outside of the graphs", () => {
+  const faults = (pages, graphs) => small(ONE, pages, graphs, WORKS.slice(0, 1)).model.faults;
+  assert.deepEqual(faults({ a: "[[@frost-1982]]" }), ["a: the page cites works and has no <references></references>"]);
+  assert.deepEqual(faults({ a: "<references></references>" }), ["a: <references></references> is empty", "data/references.json: no page cites frost-1982"]);
+  assert.match(faults({ a: "<references>frost-1982</references>" }, { "g.js": "// [[@frost-1982]]" })[0], /g.js: frost-1982 is cited outside/);
+  const { model, folder } = small(ONE, { a: "<references>\nFrost 1982\n</references>" });
+  assert.throws(() => render(model, "a", folder), /no work Frost 1982/);
+});
+
+test("rules: a work is not cited by hand", () => {
+  const typed = (text) => rules.citationsAreNotTyped(text, catalogue(WORKS)).map((t) => t.match(/"(.*)"/)[1]);
+  assert.deepEqual(typed("Evans 2014, Evans (2025, p. 3), Frost and Ashby (1982), Abe et al. 2007"), ["Frost and Ashby (1982", "Evans 2014", "Evans (2025", "Abe et al. 2007", "Abe et al. 2007"]);
+  assert.deepEqual(typed('<a href="https://doi.org/10.1/EVANS-2014">report</a>'), ["10.1/evans-2014"]);
+  assert.deepEqual(typed("[[@evans-2014]], Evans, and McEvans 2014, in 2014 <code>Evans 2014</code>"), []);
 });
 
 test("every label of a proved statement names its theorems", () => {

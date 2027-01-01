@@ -55,7 +55,7 @@ function brokenLinks(links, slug, model, places) {
 
 /** All faults of one page. */
 async function checkPage(tab, slug, model, places) {
-  const source = model.source(slug), faults = [...rules.symbolsAreDefined(source, model.symbols), ...rules.statementsAreLabelled(source), ...rules.numbersAreNotTyped(source)];
+  const source = model.source(slug), faults = [...rules.symbolsAreDefined(source, model.symbols), ...rules.statementsAreLabelled(source), ...rules.numbersAreNotTyped(source), ...rules.citationsAreNotTyped(source, model.works)];
   const errors = await errorsDuring(tab, async () => {
     for (const width of WIDTHS) {
       await tab.setViewportSize({ width, height: 900 });
@@ -76,6 +76,7 @@ async function main(asked) {
   for (const file of model.list("pages", ".html")) if (!model.bySlug[file.replace(/\.html$/, "")]) faults.push(`pages/${file} is not in book.json`);
   const others = [...model.list("graphs", ".js").map((f) => `graphs/${f}`), ...model.list(".", ".lean")];
   for (const file of others) faults.push(...rules.numbersAreNotTyped(model.read(file)).map((t) => `${file}: ${t}`));
+  for (const file of model.list("graphs", ".js")) faults.push(...rules.citationsAreNotTyped(model.read(`graphs/${file}`), model.works).map((t) => `graphs/${file}: ${t}`));
   faults.push(...slugs.filter((s) => !text[s]).map((s) => `${s}: the page is not built`));
 
   const built = slugs.filter((s) => text[s]);

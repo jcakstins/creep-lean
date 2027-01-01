@@ -1,10 +1,10 @@
-"""Fills the tables of pages/sources.html: tests, proofs, programs, references.
+"""Fills the tables of pages/sources.html: tests, proofs, programs.
 
 python3 data/sources.py
 
-Everything is read from the drafts: the tests from creep-data, the title of a proof or program from the
-file itself, the places where a proof is shown from the pages. `references.json` holds the records of the
-DOIs (Crossref) and the works without one.
+Everything is read from the drafts: the tests from creep-data, the title of a proof or program from
+the file itself, the places where a proof is shown from the pages. A report is cited by its key in
+references.json. build.js writes the list of references.
 """
 
 import ast
@@ -26,16 +26,6 @@ def file(path: Path) -> str:
     return f'<file path="{path.relative_to(DRAFTS)}"></file>'
 
 
-def doi(number: str) -> str:
-    """Link to a DOI."""
-    return f'<a href="https://doi.org/{html.escape(number)}">doi:{html.escape(number)}</a>'
-
-
-def together(names: list[str]) -> str:
-    """A, B and C."""
-    return " and ".join(filter(None, [", ".join(names[:-1]), names[-1]]))
-
-
 def table(head: list[str], rows: list[list[str]]) -> str:
     """A table that becomes a list on a phone."""
     top = "".join(f"<th>{h}</th>" for h in head)
@@ -46,26 +36,29 @@ def table(head: list[str], rows: list[list[str]]) -> str:
     )
 
 
+def citations() -> dict[str, str]:
+    """The citation of each work by its DOI and by its address, with the number of a report."""
+    cite = {}
+    for work in json.loads((BOOK / "data/references.json").read_text()):
+        words = f"[[@{work['key']}]]" + (f", {work['number']}" if "number" in work else "")
+        cite |= {work[at]: words for at in ("doi", "url") if at in work}
+    return cite
+
+
 def tests() -> str:
     """The reports of creep-data with the number of their tests, from the counts in its README."""
     with (DRAFTS / "creep-data/references.csv").open() as f:
-        works = {r["key"]: r for r in csv.DictReader(f)}
+        address = {r["key"]: r["doi"] or r["url"] for r in csv.DictReader(f)}
     counts = (DRAFTS / "creep-data/README.md").read_text().split("<!-- counts -->")[1]
-    rows = []
+    cite, rows = citations(), []
     for line in counts.split("<!-- /counts -->")[0].splitlines():
         if not line.startswith("| `"):
             continue
         cells = [c.strip() for c in line.split("|")[1:-1]]
-        work = works[cells[0].strip("`")]
-        authors = together([a.split(",")[0] for a in work["author"].split(" and ")])
-        pages = work["pages"].replace("--", "–")
-        where = work["number"] or f"{work['journal']} {work['volume']}, {pages}"
-        link = doi(work["doi"]) if work["doi"] else f'<a href="{work["url"]}">OSTI</a>'
         steel = cells[1]
         for printed, name in STEELS.items():
             steel = steel.replace(printed, name)
-        report = f"{authors}, {work['title']}, {where}, {work['year']}, {link}"
-        rows.append([report, steel, cells[2], cells[6]])
+        rows.append([cite[address[cells[0].strip("`")]], steel, cells[2], cells[6]])
     return table(["Report", "Steel", "Tests", "Temperature, °C"], rows)
 
 
@@ -110,35 +103,10 @@ def programs() -> str:
     return table(["Folder", "Program", "Purpose"], rows)
 
 
-def reference(work: dict) -> str:
-    """One entry of the list of references."""
-    if "text" in work:
-        return f"<li>{work['text']}</li>"
-    journal = f", <i>{work['journal']}</i>" if work.get("journal") else ""
-    title = html.escape(work["title"], quote=False)
-    title = title if journal else f"<i>{title}</i>"
-    numbers = "".join(
-        f"{sign}{work[key]}" for sign, key in ((" ", "volume"), (", ", "pages")) if work.get(key)
-    )
-    authors = together(work["authors"])
-    return f"<li>{authors}, {title}{journal}{numbers}, {work['year']}, {doi(work['doi'])}.</li>"
-
-
-def references() -> str:
-    """The works cited in the later chapters. A work that no page cites is reported."""
-    works = json.loads((BOOK / "data/references.json").read_text())
-    text = "".join(PAGES.values())
-    for w in works:
-        if not re.search(rf"{w['key']}\b[^<]{{0,120}}{w['year']}", text, re.I):
-            print("not cited:", w["key"], w["year"])
-    works.sort(key=lambda w: (w["key"].lower(), w["year"]))
-    return "<ul>\n" + "\n".join(reference(w) for w in works) + "\n</ul>"
-
-
 def main() -> None:
     """Replaces the text between `<!-- name -->` and `<!-- /name -->`."""
     page = PAGE.read_text()
-    for part in (tests, proofs, programs, references):
+    for part in (tests, proofs, programs):
         name = part.__name__
         pattern = rf"(<!-- {name} -->\n).*?(\n<!-- /{name} -->)"
         assert len(re.findall(pattern, page, re.S)) == 1, name

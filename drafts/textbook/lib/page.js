@@ -1,6 +1,6 @@
 // Turns the source of a page (lib/guide.md) into HTML. No file is written here.
 const fs = require("fs"), path = require("path"), katex = require("katex");
-const { KINDS, declarations, statement, proofLabels } = require("./model");
+const { KINDS, declarations, statement, proofLabels } = require("./model"), { LIST, ALL, find, notes } = require("./references");
 
 const MACROS = {
   "\\rate": "\\dot{\\varepsilon}^{\\mathrm{c}}",
@@ -72,6 +72,41 @@ const partList = (model) =>
     return `<h3>Part ${number}. ${part.title}</h3>\n<p>${part.about}</p>\n<ul class="subpages">${chapters}</ul>`;
   }).join("\n");
 
+/** One work in a list. A book or a report has its own title in italics, an article that of the journal. */
+function workEntry(work, note) {
+  const { authors, title, journal, volume, publisher, number, pages, printedYear, doi, url } = work;
+  const people = [authors.slice(0, -1).join(", "), authors.at(-1)].filter(Boolean).join(" and ");
+  const parts = [
+    people,
+    journal ? escape(title) : `<i>${escape(title)}</i>`,
+    journal && `<i>${escape(journal)}</i>${volume ? ` ${volume}` : ""}`,
+    publisher && escape(publisher),
+    number,
+    pages,
+    printedYear,
+    doi && `<a href="https://doi.org/${escape(doi)}">doi:${escape(doi)}</a>`,
+    url && `<a href="${escape(url)}">${new URL(url).hostname.replace(/^www\./, "")}</a>`,
+  ];
+  return `<li id="ref-${work.key}">${parts.filter(Boolean).join(", ")}.${note ? ` ${note}` : ""}</li>`;
+}
+
+/** A list of works in the order of their names and years. `note` gives the words after a work. */
+function workList(model, keys, note) {
+  const order = ({ names, printedYear }) => `${names} ${printedYear}`;
+  const works = [...keys].map((key) => find(model.works, key)).sort((v, w) => order(v).localeCompare(order(w), "en"));
+  return `<ul class="works">\n${works.map((w) => workEntry(w, note(w.key))).join("\n")}\n</ul>`;
+}
+
+/** The works that a page cites, with the notes in the lines of its list. */
+function referenceList(model, slug) {
+  const note = Object.fromEntries(notes(model.source(slug)));
+  return workList(model, model.citedOn[slug], (key) => note[key]);
+}
+
+/** All works, each with the pages that cite it. */
+const bibliography = (model) =>
+  workList(model, Object.keys(model.works), (key) => `Cited in ${model.pages.filter((p) => model.citedOn[p.slug]?.has(key)).map((p) => `[[#${p.slug}]]`).join(", ")}.`);
+
 /** The label "proved" is a link to the first theorem. Several theorems are also named. */
 function proofLink({ title, words, theorems, missing }) {
   if (!theorems.length || missing.length) throw new Error(`no theorem ${missing.join(" ")} for the label below ${title}`);
@@ -87,6 +122,7 @@ function render(model, slug, drafts) {
 
   s = s.replace(/<sections>\s*<\/sections>/g, () => sectionList(page.chapter)).replace(/<parts>\s*<\/parts>/g, () => partList(model));
   s = s.replace(/<datatable file="([^"]+)" name="([^"]+)"\s*>\s*<\/datatable>/g, (_, file, name) => dataTable(model, file, name));
+  s = s.replace(LIST, () => referenceList(model, slug)).replace(ALL, () => bibliography(model));
   s = model.linkReferences(s, slug);
   for (const label of proofLabels(s, (file, name) => leanStatement(drafts, file, name).isProof).reverse()) s = s.slice(0, label.at) + proofLink(label) + s.slice(label.at + label.length);
   s = s.replace(/<lean file="([^"]+)" name="([^"]+)"\s*>\s*<\/lean>/g, (_, file, name) => keep(leanBlock(drafts, book.repository, file, name)));

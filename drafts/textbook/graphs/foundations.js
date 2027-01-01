@@ -107,9 +107,9 @@
       if (all) a.label(d.rupture_h, d.rupture_strain_percent, "rupture", { dx: -12, dy: 5, at: "end" });
     },
     legend: () => [["dot", "blue", "measured times to 1, 2 and 5 % creep strain"], ["dot", "red", "rupture after 2,655 h with 38.9 % strain"], ["line", "ink", "line through the point at 2 % with the reported minimum creep rate @^{c}_{min} = 0.0067 % per hour"], ["dash", "red", "reported start of tertiary creep, 1,050 h"]],
-    caption: () => "Measurement on annealed 2.25Cr-1Mo steel, heat X6216, in helium at 538 °C and 138 MPa (McCoy 1993, ORNL/TM-12429, Table 4). The source gives single times and not the whole curve."
+    caption: () => "Measurement on annealed 2.25Cr-1Mo steel, heat X6216, in helium at 538 °C and 138 MPa ([[@mccoy-1993]], Table 4). The source gives single times and not the whole curve."
   });
-  const colours = { 482: "soft", 538: "gold", 593: "blue", 649: "red", 704: "violet", 760: "ink" }, heat = "Measurements on Type 304 steel, heat 796 (Sikka, Booker and Brinkman 1977, ORNL-5285, Table A.5).";
+  const colours = { 482: "soft", 538: "gold", 593: "blue", 649: "red", 704: "violet", 760: "ink" }, heat = "Measurements on Type 304 steel, heat 796 ([[@sikka-1977]], Table A.5).";
   Book.figure("norton-data", {
     alt: "Measured minimum creep rate against stress of Type 304 steel at five temperatures with logarithmic axes", height: 430,
     choices: { t: { label: "Temperature", options: [["all", "All"], ["538", "538 °C"], ["593", "593 °C"], ["649", "649 °C"], ["704", "704 °C"], ["760", "760 °C"]], value: "all" } },

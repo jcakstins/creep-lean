@@ -52,7 +52,7 @@ T
 $V$ | activation volume: change of the activation energy of a dislocation step per unit of stress | m³
 rho
 </symbols>
-<p><status kind="assumed">Assumption: obstacles after Frost and Ashby 1982, <work>Chapter 2</work>, solute atmospheres after Sandström 2024, <work>Section 6.3</work>, atomic lengths after Zaiser and Sandfeld 2014, <work>Section 4</work></status></p>
+<p><status kind="assumed">Assumption: obstacles after [[@frost-1982]], <work>Chapter 2</work>, solute atmospheres after [[@sandstrom-2024]], <work>Section 6.3</work>, atomic lengths after [[@zaiser-2014]], <work>Section 4</work></status></p>
 <lean file="textbook/StressExponentNotes.lean" name="lengthAsStrength"></lean>
 
 <h2>Line of argument</h2>
@@ -124,11 +124,16 @@ rate
 <h2>Subpages</h2>
 <sections></sections>
 
-<h2>Sources</h2>
-<ul>
-<li>H. J. Frost, M. F. Ashby, Deformation-Mechanism Maps, 1982, <work>Chapter 2</work>. <a href="https://defmech.engineering.dartmouth.edu/chapter_2.htm">Online edition</a>.</li>
-<li>K. Kimura et al., Sci. Technol. Adv. Mater. Meth. 5 (2025), Table 9. <a href="https://mdr.nims.go.jp/filesets/cfcc2ec3-714f-4812-b293-52aa37b176a3/download">Full text</a>.</li>
-<li>Data set for Type 316H steel, references 16 (heat HEDL2990) and 39 (heat C) in it: <a href="https://doi.org/10.24435/materialscloud:99-xr">doi:10.24435/materialscloud:99-xr</a>.</li>
-<li>R. Sandström, Basic Modeling and Theory of Creep of Metallic Materials, Springer, 2024, <a href="https://doi.org/10.1007/978-3-031-49507-6">doi:10.1007/978-3-031-49507-6</a>.</li>
-<li>M. Zaiser, S. Sandfeld, Scaling properties of dislocation simulations in the similitude regime, 2014, <a href="https://arxiv.org/abs/1404.0230">arXiv:1404.0230</a>.</li>
-</ul>
+<h2>References</h2>
+<references>
+frost-1982 | <work>Chapter 2</work>.
+kimura-2025 | Table 9.
+lee-2026 | Data of Type 316H steel, references 16 (heat HEDL2990) and 39 (heat C) in it.
+zaiser-2014 | Equations and sections are those of the preprint.
+dunand-1997 | Relations with a threshold stress and the modulus.
+whittaker-2012 | Reduction of the activation energy by normalisation with the tensile strength.
+potirniche-2013 | Threshold stress of Grade 91 steel between 600 and 700 °C.
+sawada-2025 | Cyclic tests of Grade 91 steel. Not used in the evaluation.
+hayakawa-2009 | Further tests with changes of the stress. Not used in the evaluation.
+brinkman-1992 | Exposure of up to 75,000 h. Not used in the evaluation.
+</references>

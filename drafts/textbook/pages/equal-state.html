@@ -2,7 +2,7 @@
 <p class="lead">The exponent at constant microstructure is needed for the response of a component to a change of the stress. It cannot be read directly from a creep curve or a relaxation curve. If the microstructure has one state variable, two tests that reach the same stress with the same creep rate are in the same state, and the exponent follows from two measured slopes. This page proves the relation and shows how it fails for two variables.</p>
 
 <div class="box"><h3>Known principle</h3>
-<p>The use of relaxation tests to define and test a mechanical state of one variable is due to Hart (1970). Alden (1977), Rohde and Swearengen (1979) and Guguloth et al. (2017) applied it to relaxation tests. Theorems 8 and 9 rest on this principle. The pages here add the written conditions, the slope of the creep curve in Theorem 8, and the proofs in Lean.</p></div>
+<p>The use of relaxation tests to define and test a mechanical state of one variable is due to [[@hart-1970()]]. [[@alden-1977()]], [[@rohde-1979()]] and [[@guguloth-2017()]] applied it to relaxation tests. Theorems 8 and 9 rest on this principle. The pages here add the written conditions, the slope of the creep curve in Theorem 8, and the proofs in Lean.</p></div>
 
 <h2>Two tests at the same point</h2>
 <figure data-figure="equal-point"></figure>
@@ -238,7 +238,7 @@ R.gas
 <lean file="textbook/StrengthNotes.lean" name="strengthError"></lean>
 <p>For $n_{\mathrm{i}}=10$, $\ln(s_1/s_2)=0.05$ and the temperatures 500 and 550 °C,</p>
 <eq>\begin{aligned}\Delta Q_{\mathrm{r}} &= \frac{0.008314\cdot10\cdot0.05}{7.86\cdot10^{-5}}\\ &= 53\ \mathrm{kJ/mol}\end{aligned}</eq>
-<p>Condition 3 is also met only approximately, because Young's modulus decreases with temperature. <status kind="assumed">Assumption: Frost and Ashby (1982), Table 8.1</status> The shear modulus of ferrite decreases by 4 % between 500 and 550 °C, and Young's modulus is taken to decrease in the same ratio.</p>
+<p>Condition 3 is also met only approximately, because Young's modulus decreases with temperature. <status kind="assumed">Assumption: [[@frost-1982()]], Table 8.1</status> The shear modulus of ferrite decreases by 4 % between 500 and 550 °C, and Young's modulus is taken to decrease in the same ratio.</p>
 
 <h2>Limits</h2>
 <ul>
@@ -253,12 +253,8 @@ R.gas
 <p><b>2.</b> Two relaxation curves at the same temperature cross with $n_{\mathrm{r}}=16$ and $n_{\mathrm{r}}=6$. One test has $Z=1$ and the other $Z=3$. Is one state variable excluded?</p>
 <details class="more"><summary>Solution</summary><p>No. Condition 2 of Theorem 9 is not met. With different stiffness, equation [[:e2]] gives different $n_{\mathrm{r}}$ at the same state, unless creep is stationary there: $n_{\mathrm{r}}=n_{\mathrm{i}}-(\sigma Z/E)(\dd\ln\rate/\dd\strain)_{\mathrm{c}}$.</p></details></div>
 
-<h2>Sources</h2>
-<ul>
-<li>H. J. Frost, M. F. Ashby, Deformation-Mechanism Maps, 1982, Table 8.1. <a href="https://defmech.engineering.dartmouth.edu">Online edition</a>.</li>
-<li>E. W. Hart, Acta Metall. 18 (1970) 599.</li>
-<li>T. H. Alden, Metall. Trans. A 8 (1977) 1675, <a href="https://doi.org/10.1007/BF02646869">doi 10.1007/BF02646869</a>.</li>
-<li>R. W. Rohde, J. C. Swearengen, ASTM STP, 1979, 21, <a href="https://doi.org/10.1520/STP37413S">doi 10.1520/STP37413S</a>.</li>
-<li>K. Guguloth et al., Mater. Sci. Eng. A 684 (2017) 683, <a href="https://doi.org/10.1016/j.msea.2016.12.090">doi 10.1016/j.msea.2016.12.090</a>.</li>
-</ul>
+<h2>References</h2>
+<references>
+frost-1982 | Table 8.1.
+</references>
 <p><a href="relaxation-data.html">[[^relaxation-data]]</a> applies the theorems to tests. The chapter page is <a href="strength-evolution.html">Change of strength during creep</a>.</p>

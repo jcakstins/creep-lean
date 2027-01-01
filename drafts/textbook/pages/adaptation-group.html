@@ -64,7 +64,7 @@ $w$ | product $\varPi X$ | none
 
 <h2>Group in two crack tip fields</h2>
 <h3>Field of a stationary crack</h3>
-<status kind="assumed">Assumption: HRR field, Riedel and Rice 1980</status>
+<status kind="assumed">Assumption: HRR field, [[@riedel-1980]]</status>
 <p>In steady power-law creep the equivalent stress near the tip of a stationary crack is, by the HRR field ([[crack-tip-fields]]),</p>
 <eq>\sigma = \left(\frac{\Cstar}{A\,I_n\,r}\right)^{1/(n+1)}\tilde\sigma,\qquad p=\frac1{n+1}</eq>
 <p>Raising it to the power $n+1$ gives $A\,\sigma^{n}\,r = \Cstar\,\tilde\sigma^{\,n+1}/(I_n\,\sigma)$. With $\rate = A\,\sigma^n$, equation [[:e1]] becomes</p>
@@ -79,7 +79,7 @@ n
 </symbols>
 <lean file="textbook/CrackTipExponentNotes.lean" name="groupHRR"></lean>
 <h3>Zone at the tip of a growing crack</h3>
-<status kind="assumed">Assumption: Hui and Riedel 1981</status>
+<status kind="assumed">Assumption: [[@hui-1981]]</status>
 <p>Close to the tip of a growing crack, the elastic and the creep strain rates are of the same size if $n\gt 3$. In the field $\sigma = s_r\,r^{-p}$ the stress at the material point changes at the rate $\dot\sigma = p\,v\,\sigma/r$, and the elastic strain rate is $\dot\sigma/E$. Let the creep rate be $\omega$ times this rate. Then</p>
 <eq id="e7">\frac{\rate\,r}{p\,v} = \omega\,\frac{\sigma}{E},\qquad \varPi = \omega\,h\,\frac{\sigma}{E}</eq>
 <symbols>
@@ -146,3 +146,6 @@ $d$ | difference $n_{\mathrm i}-n_{\mathrm m}$ | none
 <p>Let $n_{\mathrm i}=10$, $n_{\mathrm m}=5$ and linear adaptation from an adapted state with constant $\varPi$. Which value of $\varPi\,$ is sufficient for a mean exponent of at most 5.5 when the stress is doubled?</p>
 <details class="more"><summary>Solution</summary><p>By [[:e5]], $\bar n\le 5+5/(\varPi \ln2)$. The right side is at most 5.5 if $\varPi \ge 10/\ln 2$. This is the case for $\varPi \ge 14.5$.</p>
 <lean file="textbook/CrackTipExponentNotes.lean" name="exerciseMean"></lean></details></div>
+
+<h2>References</h2>
+<references></references>

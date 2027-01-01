@@ -24,8 +24,8 @@ r
 theta.angle
 $f_{ij}(\theta)$ | angular functions of the elastic field. $f_{yy}$ is that of $\sigma_{yy}$ and equals 1 ahead of the crack | none
 </symbols>
-<p><status kind="assumed">Assumption: Webster and Ainsworth 1994, eq. 4.1, p. 80</status></p>
-<p>The form of the field is the same for every body and every load. Only $K$ differs. For a large plate under the tensile stress $\sigma_\infty$ with a crack of the length $2a$ it is $K = \sigma_\infty\sqrt{\pi a}$ (Webster and Ainsworth 1994, p. 81).</p>
+<p><status kind="assumed">Assumption: [[@webster-1994]], eq. 4.1, p. 80</status></p>
+<p>The form of the field is the same for every body and every load. Only $K$ differs. For a large plate under the tensile stress $\sigma_\infty$ with a crack of the length $2a$ it is $K = \sigma_\infty\sqrt{\pi a}$ ([[@webster-1994]], p. 81).</p>
 <symbols>
 $\sigma_\infty$ | tensile stress far from the crack | MPa
 $a$ | here half of the crack length | m
@@ -41,12 +41,12 @@ $g_{ij}$ | elastic strain that belongs to the stress components $f_{ij}$ | 1/MPa
 $z$ | coordinate along the crack front | m
 </symbols>
 <lean file="textbook/Foundations.lean" name="elasticProduct"></lean>
-<p>At a fixed angle the product is proportional to $1/r$ (Webster and Ainsworth 1994, eq. 4.4, p. 81). Half of it is the elastic energy per volume.</p>
+<p>At a fixed angle the product is proportional to $1/r$ ([[@webster-1994]], eq. 4.4, p. 81). Half of it is the elastic energy per volume.</p>
 
 <h2>Creep law for a general state of stress</h2>
 <p>Near a crack tip the stress acts in several directions. The Norton law is extended by the equivalent stress of von Mises:</p>
 <eq id="e2">\begin{aligned} \rate_{ij} &= \tfrac32\,A\,\sigma_{\mathrm{e}}^{\,n-1}\,s_{ij} \\ s_{ij} &= \sigma_{ij}-\tfrac13\,\sigma_{kk}\,\delta_{ij} \\ \sigma_{\mathrm{e}} &= \sqrt{\tfrac32\,s_{ij}s_{ij}} \end{aligned}</eq>
-<p><status kind="assumed">Assumption: flow rule and equivalent stress of von Mises, Webster and Ainsworth 1994, eqs 2.35 to 2.37, p. 32, with the Norton law</status></p>
+<p><status kind="assumed">Assumption: flow rule and equivalent stress of von Mises, [[@webster-1994]], eqs 2.35 to 2.37, p. 32, with the Norton law</status></p>
 <symbols>
 $\rate_{ij}$ | components of the creep rate | 1/h
 $\sigma_{\mathrm{e}}$ | equivalent stress of von Mises | MPa
@@ -72,12 +72,12 @@ $\sigma$ | stress in tension | MPa
 <lean file="textbook/Foundations.lean" name="creepRate_smul"></lean>
 <lean file="textbook/Foundations.lean" name="creepRate_tension"></lean>
 <h2>Crack tip parameter of steady creep</h2>
-<p>If a body with a crack is held under a constant load, the high stress at the tip relaxes by creep. At long times the body creeps steadily (Webster and Ainsworth 1994, p. 100). The parameter $\Cstar$ describes the strength of the field at the tip in this state. Landes and Begley (1976) proposed it for the growth of cracks in creep.</p>
+<p>If a body with a crack is held under a constant load, the high stress at the tip relaxes by creep. At long times the body creeps steadily ([[@webster-1994]], p. 100). The parameter $\Cstar$ describes the strength of the field at the tip in this state. [[@landes-1976()]] proposed it for the growth of cracks in creep.</p>
 
 <h3>Definition by the creep power</h3>
 <p>A body of the thickness $B$ is loaded by the force $P$. Its points of loading move apart at the rate $\dot u$. The creep power of the body is defined as</p>
 <eq id="e3">\Omega = \int_0^{P}\dot u(P')\,\dd P'</eq>
-<p>and $\Cstar$ is defined as the increase of this power per new area of crack at a constant load (Webster and Ainsworth 1994, eq. 4.53, p. 102):</p>
+<p>and $\Cstar$ is defined as the increase of this power per new area of crack at a constant load ([[@webster-1994]], eq. 4.53, p. 102):</p>
 <eq id="e4">\Cstar = \frac{1}{B}\left(\frac{\pd\Omega}{\pd a}\right)_{P}</eq>
 <symbols>
 $\Omega$ | creep power: area between the load axis and the curve of load against displacement rate | MN m/h
@@ -108,7 +108,7 @@ $\Cstar$ | crack tip parameter of steady creep: increase of the creep power per 
 <li><h4>Integrate</h4>
 <eq>\Omega = \int_0^P c\,P'^{\,n}\,\dd P' = \frac{c\,P^{\,n+1}}{n+1} = \frac{P\,\dot u}{n+1}</eq></li>
 <li><h4>Differentiate at constant load</h4>
-<p>$P$ and $n$ do not change with $a$. Only $\dot u$ does. Equation [[:e4]] then gives the second part of [[:e5]], which is equation (4.55) of Webster and Ainsworth (1994, p. 103).</p></li>
+<p>$P$ and $n$ do not change with $a$. Only $\dot u$ does. Equation [[:e4]] then gives the second part of [[:e5]], which is equation (4.55) of [[@webster-1994(p. 103)]].</p></li>
 </ol>
 <symbols>
 $c,\ c(a)$ | creep compliance: depends on the crack length, the body and the creep law, not on the load | $\mathrm{m/(h\,MN}^{n})$
@@ -117,12 +117,12 @@ n
 <p>The theorem <code>creepPower</code> is the first equation of [[:e5]] and <code>cStar</code> the second.</p>
 <lean file="textbook/Foundations.lean" name="creepPower"></lean>
 <lean file="textbook/Foundations.lean" name="cStar"></lean>
-<p>The curves of load against displacement rate join steady states at different loads. The area between them is a difference of powers and not an energy that is released during growth (Webster and Ainsworth 1994, p. 103). <a href="crack-life.html">[[^crack-life]]</a> uses the creep power of a component and its increase when a crack grows.</p>
+<p>The curves of load against displacement rate join steady states at different loads. The area between them is a difference of powers and not an energy that is released during growth ([[@webster-1994]], p. 103). <a href="crack-life.html">[[^crack-life]]</a> uses the creep power of a component and its increase when a crack grows.</p>
 
 <h3>Integral along a path</h3>
-<p>For steady creep $\Cstar$ is also written as an integral along a path $\Gamma$ around the tip, in analogy with the integral $J$ of Rice (1968) for plastic materials:</p>
+<p>For steady creep $\Cstar$ is also written as an integral along a path $\Gamma$ around the tip, in analogy with the integral $J$ of [[@rice-1968a()]] for plastic materials:</p>
 <eq id="e6">\begin{aligned} \Cstar &= \int_{\Gamma}\left( W^{*}\,\dd y - t_i\,\frac{\pd\dot u_i}{\pd x}\,\dd\ell\right) \\ W^{*} &= \int_0^{\rate_{ij}} \sigma_{ij}\,\dd\rate_{ij} \end{aligned}</eq>
-<p><status kind="assumed">Assumption: both definitions give the same value, and the integral does not depend on the path where the elastic strain rate is negligible. Webster and Ainsworth 1994, eqs 4.51 to 4.53, pp. 101 and 102, and Rice 1968 for the integral J</status></p>
+<p><status kind="assumed">Assumption: both definitions give the same value, and the integral does not depend on the path where the elastic strain rate is negligible. [[@webster-1994]], eqs 4.51 to 4.53, pp. 101 and 102, and [[@rice-1968a]] for the integral J</status></p>
 <symbols>
 $W^{*}$ | density of the creep power that belongs to the strain rate | MPa/h
 $t_i$ | traction: force per area on the path, $t_i=\sigma_{ij}n_j$ with the outward normal $n_j$ | MPa
@@ -240,7 +240,7 @@ $\lambda$ | factor on both coordinates | none
 <details class="more"><summary>Proof</summary>
 <p>With $F(r)=\Cstar/r$ the second condition is $\Cstar\,r^{(n+1)p-1}\to I$. If $(n+1)p-1>0$, the left side tends to zero, and $I=0$, which is excluded. If $(n+1)p-1\lt0$, the left side increases without limit in magnitude, because $\Cstar\ne0$, and has no finite limit. Therefore $(n+1)p-1=0$.</p></details>
 <lean file="textbook/Foundations.lean" name="stationaryExponent"></lean>
-<p><status kind="assumed">Assumption: the value of C* is the same on all small circles, because the elastic strain rate is negligible. Webster and Ainsworth 1994, <work>section 4.4.1</work>, pp. 101 and 102</status></p>
+<p><status kind="assumed">Assumption: the value of C* is the same on all small circles, because the elastic strain rate is negligible. [[@webster-1994]], <work>section 4.4.1</work>, pp. 101 and 102</status></p>
 <div class="statement"><h3>Product of stress and creep rate</h3><status kind="proved" by="stationaryStress"></status>
 <p>If the stress is $h\,r^{-p}$, the creep rate $g\,r^{-np}$ and $p=1/(n+1)$ with $n>0$, their product is $h\,g/r$. If a stress $\sigma>0$ and the creep rate $A\,\sigma^n$ have the product $q/r$, then</p>
 <eq id="e10">\sigma = \left(\frac{q}{A\,r}\right)^{\frac{1}{n+1}}</eq></div>
@@ -252,11 +252,11 @@ $q$ | product of stress, creep rate and distance | MPa m/h
 <p>The theorem <code>productOfPowers</code> is the first part of the statement and <code>stationaryStress</code> equation [[:e10]].</p>
 <lean file="textbook/Foundations.lean" name="productOfPowers"></lean>
 <lean file="textbook/Foundations.lean" name="stationaryStress"></lean>
-<p>Hutchinson (1968) and Rice and Rosengren (1968) calculated the field for a plastic material with the same power law. It is named after them, HRR field. In steady creep it is</p>
+<p>[[@hutchinson-1968()]] and [[@rice-1968b()]] calculated the field for a plastic material with the same power law. It is named after them, HRR field. In steady creep it is</p>
 <eq id="e11">\begin{aligned} \sigma_{ij} &= \left(\frac{\Cstar}{A\,I_n\,r}\right)^{\frac{1}{n+1}}\tilde\sigma_{ij}(\theta,n) \\ \rate_{ij} &= A\left(\frac{\Cstar}{A\,I_n\,r}\right)^{\frac{n}{n+1}}\tilde\varepsilon_{ij}(\theta,n) \end{aligned}</eq>
-<p><status kind="assumed">Assumption: Webster and Ainsworth 1994, eqs 4.49 and 4.50, p. 101, with A = ε̇₀/σ₀ⁿ</status></p>
+<p><status kind="assumed">Assumption: [[@webster-1994]], eqs 4.49 and 4.50, p. 101, with A = ε̇₀/σ₀ⁿ</status></p>
 <symbols>
-$I_n$ | number that depends on $n$ and on plane stress or plane strain. In plane strain about $10.3\,(0.13+1/n)^{1/2}-4.6/n$ (Webster and Ainsworth 1994, eq. 4.19) | none
+$I_n$ | number that depends on $n$ and on plane stress or plane strain. In plane strain about $10.3\,(0.13+1/n)^{1/2}-4.6/n$ ([[@webster-1994]], eq. 4.19) | none
 $\tilde\sigma_{ij}$ | angular functions of the stress, scaled so that the largest equivalent stress is 1 | none
 $\tilde\varepsilon_{ij}$ | angular functions of the strain rate | none
 $\dot\varepsilon_0,\ \sigma_0$ | reference creep rate and reference stress of the same law in the notation of Webster and Ainsworth | 1/h, MPa
@@ -295,8 +295,8 @@ $\sigma$ | stress at this distance | MPa
 <lean file="textbook/Foundations.lean" name="creepZone"></lean>
 <p>Inside the zone the stress has the form of equation [[:e11]] with a larger amplitude $C(t)$ in the place of $\Cstar$. For times $t$ that are short against the transition time $t_{\mathrm{T}}$ of equation [[:e14]]</p>
 <eq id="e13">C(t) = \frac{K^2}{(n+1)\,E'\,t}</eq>
-<p><status kind="assumed">Assumption: Webster and Ainsworth 1994, eqs 4.74 to 4.79, pp. 112 and 113, for t → 0, and Riedel and Rice 1980, eqs 29 to 32 of the report of 1979</status></p>
-<p>Riedel and Rice derive equation [[:e13]] with the approximation that the integral $J$ does not depend on the path. The transition time $t_{\mathrm{T}}$ is defined as the time at which the formula [[:e13]] gives $\Cstar$. Near this time and later the formula does not hold. The amplitude approaches $\Cstar$ only asymptotically (Webster and Ainsworth 1994, p. 113).</p>
+<p><status kind="assumed">Assumption: [[@webster-1994]], eqs 4.74 to 4.79, pp. 112 and 113, for t → 0, and [[@riedel-1980]], eqs 29 to 32 of the report of 1979</status></p>
+<p>Riedel and Rice derive equation [[:e13]] with the approximation that the integral $J$ does not depend on the path. The transition time $t_{\mathrm{T}}$ is defined as the time at which the formula [[:e13]] gives $\Cstar$. Near this time and later the formula does not hold. The amplitude approaches $\Cstar$ only asymptotically ([[@webster-1994]], p. 113).</p>
 <div class="statement"><h3>Transition time</h3><status kind="proved" by="transitionTime"></status>
 <p>For $K\ne0$ and positive $\Cstar$, $E'$ and $n$ the value of formula [[:e13]] equals $\Cstar$ at exactly one positive time:</p>
 <eq id="e14">t_{\mathrm{T}} = \frac{K^2}{(n+1)\,E'\,\Cstar}</eq></div>
@@ -307,7 +307,7 @@ nu
 $t_{\mathrm{T}}$ | transition time | h
 </symbols>
 <lean file="textbook/Foundations.lean" name="transitionTime"></lean>
-<p>The creep zone is also defined by equal stresses of the two fields instead of equal strains (Webster and Ainsworth 1994, eq. 4.76, p. 112).</p>
+<p>The creep zone is also defined by equal stresses of the two fields instead of equal strains ([[@webster-1994]], eq. 4.76, p. 112).</p>
 <div class="statement"><h3>Creep zone from equal stresses</h3><status kind="proved" by="creepZoneStress"></status>
 <p>Let $n>1$ and let $A$, $E$, $E'$, $I_n$, $K$, $t$ and $r_{\mathrm{s}}$ be positive. If the stress $K/\sqrt{2\pi r_{\mathrm{s}}}$ of the elastic field equals the stress [[:e11]] without its angular function and with the amplitude [[:e13]] in the place of $\Cstar$, then, with $r_{\mathrm{c}}$ of equation [[:e12]],</p>
 <eq>r_{\mathrm{s}} = \left(\frac{(n+1)\,I_n}{2\pi}\,\frac{E'}{E}\right)^{\frac{2}{n-1}} r_{\mathrm{c}}</eq></div>
@@ -353,8 +353,8 @@ $\dot\sigma_{ij}$ | rate of change of the stress at the material point | MPa/h
 </ul>
 <p>Then</p>
 <eq id="e16">p = \begin{cases} 1/(n-1) & (n>3) \\ 1/2 & (n\lt3) \end{cases}</eq></div>
-<p><status kind="assumed">Assumption: the four conditions. Hui and Riedel 1981 obtain the same exponents from the equations of the field</status></p>
-<p>The last two conditions take the exponents of equations [[:e1]] and [[:e9]] for the two limiting materials. The conditions describe the field and do not solve its equations. Hui and Riedel (1981, abstract) carried out the analysis for anti-plane shear, plane stress and plane strain. For $n\lt3$ they find a field that is dominated by the elastic strain rate, with $\sigma\propto r^{-1/2}$, and for $n>3$ a field with $\sigma\propto r^{-1/(n-1)}$. Webster and Ainsworth (1994, eq. 4.101, p. 119) give the same.</p>
+<p><status kind="assumed">Assumption: the four conditions. [[@hui-1981]] obtain the same exponents from the equations of the field</status></p>
+<p>The last two conditions take the exponents of equations [[:e1]] and [[:e9]] for the two limiting materials. The conditions describe the field and do not solve its equations. [[@hui-1981(abstract)]] carried out the analysis for anti-plane shear, plane stress and plane strain. For $n\lt3$ they find a field that is dominated by the elastic strain rate, with $\sigma\propto r^{-1/2}$, and for $n>3$ a field with $\sigma\propto r^{-1/(n-1)}$. [[@webster-1994(eq. 4.101, p. 119)]] give the same.</p>
 <p><b>Idea.</b> Close to the tip one of three cases holds: the elastic strain rate is much larger than the creep rate, much smaller, or of the same order. Each case fixes the exponent. Each exponent is then inserted in the condition of its case.</p>
 <ol class="proof">
 <li><h4>Ratio of the strain rates</h4>
@@ -393,7 +393,7 @@ n
 <p>The theorem <code>growingStress</code> is equation [[:e17]] and <code>growingEnergy</code> the last sentence of the statement.</p>
 <lean file="textbook/Foundations.lean" name="growingStress"></lean>
 <lean file="textbook/Foundations.lean" name="growingEnergy"></lean>
-<p>Equation [[:e17]] is equation (4.101) of Webster and Ainsworth without a numerical factor and the angular functions, which Hui and Riedel (1981) give. Neither the load nor $\Cstar$ stands in it. For $n>3$ the field at a growing tip in a given material is determined by the current speed of growth, and not by the load or the earlier growth (Hui and Riedel 1981, abstract). For $n\lt3$ the exponent is that of the elastic field, and equation [[:e17]] does not apply. <a href="crack-tip-energy.html">[[^crack-tip-energy]]</a> proves for $n\ge3$ and under further conditions, which are stated there, that no energy arrives at the tip. It does not assume that the field is a power of the distance.</p>
+<p>Equation [[:e17]] is equation (4.101) of Webster and Ainsworth without a numerical factor and the angular functions, which [[@hui-1981()]] give. Neither the load nor $\Cstar$ stands in it. For $n>3$ the field at a growing tip in a given material is determined by the current speed of growth, and not by the load or the earlier growth ([[@hui-1981]], abstract). For $n\lt3$ the exponent is that of the elastic field, and equation [[:e17]] does not apply. <a href="crack-tip-energy.html">[[^crack-tip-energy]]</a> proves for $n\ge3$ and under further conditions, which are stated there, that no energy arrives at the tip. It does not assume that the field is a power of the distance.</p>
 <figure data-figure="singularity-exponents"></figure>
 
 <h2>Distances at which the fields apply</h2>
@@ -412,7 +412,7 @@ $r_1$ | in the graph: boundary of the creep zone as the distance at which the el
 </symbols>
 <lean file="textbook/Foundations.lean" name="equalStress"></lean>
 <figure data-figure="three-fields"></figure>
-<p>At constant $\Cstar$ the inner zone grows with the power $(n+1)/2$ of the speed. For $n=7$ twice the speed makes it $2^4=16$ times as large. Equation [[:e18]] gives no reliable size, because $k$ enters with the power $(n^2-1)/2$, which is 24 for $n=7$. For small crack speeds the zone is negligible, and $\Cstar$ remains the relevant parameter (Webster and Ainsworth 1994, p. 119).</p>
+<p>At constant $\Cstar$ the inner zone grows with the power $(n+1)/2$ of the speed. For $n=7$ twice the speed makes it $2^4=16$ times as large. Equation [[:e18]] gives no reliable size, because $k$ enters with the power $(n^2-1)/2$, which is 24 for $n=7$. For small crack speeds the zone is negligible, and $\Cstar$ remains the relevant parameter ([[@webster-1994]], p. 119).</p>
 
 <h2>Estimate of C* by the reference stress</h2>
 <p>A reference stress $\sigma_{\mathrm{ref}}$ is a stress proportional to the load that represents the cracked section, usually the load divided by the plastic limit load and multiplied by the yield strength.</p>
@@ -426,7 +426,7 @@ $r_1$ | in the graph: boundary of the creep zone as the distance at which the el
 <lean file="textbook/Foundations.lean" name="higherLoad"></lean>
 <p>The length depends on the body, the crack and $n$. The estimate of Webster and Ainsworth is $L_n\approx(K/\sigma_{\mathrm{ref}})^2$:</p>
 <eq id="e20">\Cstar \approx \sigma_{\mathrm{ref}}\;\rate(\sigma_{\mathrm{ref}})\;\left(\frac{K}{\sigma_{\mathrm{ref}}}\right)^{2}</eq>
-<p><status kind="assumed">Assumption: Webster and Ainsworth 1994, eqs 4.63 to 4.65, p. 106</status></p>
+<p><status kind="assumed">Assumption: [[@webster-1994]], eqs 4.63 to 4.65, p. 106</status></p>
 <symbols>
 $\sigma_{\mathrm{ref}}$ | reference stress | MPa
 $\rate(\sigma_{\mathrm{ref}})$ | creep rate of a tensile test at the reference stress | 1/h
@@ -439,7 +439,7 @@ A.norton
 K.sif
 $\Cstar$ | crack tip parameter of steady creep | MPa m/h
 </symbols>
-<p>The estimate is used for every dependence on stress with the measured creep rate at the reference stress. Estimates of the length rarely differ by more than a factor of 2 or 3, and the reference stress is the more important input (Webster and Ainsworth 1994, pp. 106 and 107).</p>
+<p>The estimate is used for every dependence on stress with the measured creep rate at the reference stress. Estimates of the length rarely differ by more than a factor of 2 or 3, and the reference stress is the more important input ([[@webster-1994]], pp. 106 and 107).</p>
 
 <div class="box"><h3>Example</h3>
 <p>Type 304 steel, heat 796, at 593 °C has $n=11.27$ and $A = 5.0\cdot10^{-30}$ in MPa and hours (<a href="creep-curve.html">[[^creep-curve]]</a>, 110 to 276 MPa). Assumed are $\sigma_{\mathrm{ref}} = 120$ MPa, $K = 15\ \mathrm{MPa}\sqrt{\mathrm{m}}$, $E=150$ GPa and plane stress for the estimate of $\Cstar$.</p>
@@ -450,14 +450,14 @@ $\Cstar$ | crack tip parameter of steady creep | MPa m/h
 <li>Creep zone by equation [[:e12]]: 0.7 mm after 1 h and 1.1 mm after 10 h. The distances of equal stresses, with $E'=E$, are 1.5 times as large. Transition time by equation [[:e14]], with $E' = E$: 48 h.</li>
 <li>If the load is 5 % higher at the same crack, $\Cstar$ is $1.05^{\,n+1} = 1.8$ times as large.</li>
 </ul>
-<p>For a plate of this heat, 25 mm thick, grain sizes of 0.12 to 0.24 mm are reported (Swindeman 1979, p. 3). The distance of 0.1 mm is smaller than one grain.</p></div>
+<p>For a plate of this heat, 25 mm thick, grain sizes of 0.12 to 0.24 mm are reported ([[@swindeman-1979]], p. 3). The distance of 0.1 mm is smaller than one grain.</p></div>
 
 <h2>Limits</h2>
 <ul>
 <li>The stress of all three fields increases without limit at the tip. Blunting of the tip, plastic strain, cavities and separate grains limit it in steel. None of them is in the equations.</li>
 <li>The creep law is used at stresses far above those of the tests. The exponent there is not measured.</li>
 <li>Primary creep and damage are left out.</li>
-<li>In practice cracks often grow with stops and starts, so that the field [[:e17]] has limited relevance (Webster and Ainsworth 1994, p. 119).</li>
+<li>In practice cracks often grow with stops and starts, so that the field [[:e17]] has limited relevance ([[@webster-1994]], p. 119).</li>
 <li>Which exponent applies to material whose microstructure changes on its way to the tip is the question of <a href="crack-tip-exponent.html">[[^crack-tip-exponent]]</a>.</li>
 </ul>
 
@@ -478,14 +478,8 @@ $r_{\mathrm{a}}$ | radius of the circle | m
 </symbols>
 
 <h2>References</h2>
-<ul>
-<li>J. W. Hutchinson, Singular behaviour at the end of a tensile crack in a hardening material, <i>Journal of the Mechanics and Physics of Solids</i> 16, 13–31, 1968, <a href="https://doi.org/10.1016/0022-5096(68)90014-8">doi:10.1016/0022-5096(68)90014-8</a>.</li>
-<li>J. R. Rice and G. F. Rosengren, Plane strain deformation near a crack tip in a power-law hardening material, <i>Journal of the Mechanics and Physics of Solids</i> 16, 1–12, 1968, <a href="https://doi.org/10.1016/0022-5096(68)90013-6">doi:10.1016/0022-5096(68)90013-6</a>.</li>
-<li>J. R. Rice, A path independent integral and the approximate analysis of strain concentration by notches and cracks, <i>Journal of Applied Mechanics</i> 35, 379–386, 1968, <a href="https://doi.org/10.1115/1.3601206">doi:10.1115/1.3601206</a>.</li>
-<li>J. D. Landes and J. A. Begley, A fracture mechanics approach to creep crack growth, <i>Mechanics of Crack Growth</i>, ASTM, 128–148, 1976, <a href="https://doi.org/10.1520/stp33943s">doi:10.1520/STP33943S</a>.</li>
-<li>H. Riedel and J. R. Rice, Tensile cracks in creeping solids, <i>Fracture Mechanics</i>, ASTM STP 700, 112–130, 1980, <a href="https://doi.org/10.1520/stp36967s">doi:10.1520/STP36967S</a>. Report COO-3084/64, 1979, <a href="https://doi.org/10.2172/6139295">doi:10.2172/6139295</a>.</li>
-<li>C. Y. Hui and H. Riedel, The asymptotic stress and strain field near the tip of a growing crack under creep conditions, <i>International Journal of Fracture</i> 17, 409–425, 1981, <a href="https://doi.org/10.1007/bf00036192">doi:10.1007/BF00036192</a>.</li>
-<li>G. A. Webster and R. A. Ainsworth, <i>High Temperature Component Life Assessment</i>, Chapman &amp; Hall, London, 1994, <a href="https://doi.org/10.1007/978-94-017-1771-7">doi:10.1007/978-94-017-1771-7</a>. <work>Chapter 4</work>.</li>
-<li>R. W. Swindeman, <i>Analysis of Creep-Rupture Data for Reference Heat of Type 304 Stainless Steel (25-mm Plate)</i>, ORNL-5565, 1979, <a href="https://doi.org/10.2172/6016483">doi:10.2172/6016483</a>.</li>
-</ul>
+<references>
+riedel-1979 | Report on the same work, which was read in place of the article.
+webster-1994 | <work>Chapter 4</work>.
+</references>
 <p class="note">The equations are quoted from Webster and Ainsworth. The work of Riedel and Rice was read in the form of the report of 1979. Of the other original papers only the bibliographic data were checked here, and the abstracts of Landes and Begley and of Hui and Riedel.</p>

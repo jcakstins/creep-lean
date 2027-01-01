@@ -17,7 +17,7 @@
     },
     legend: () => [...Object.keys(TEST).map(k => ["line", TEST[k], `relaxation test ${k}`]), ["open", "ink", "lowest rate of a creep test that was interrupted"], ["dot", "ink", "minimum creep rate of a completed creep test"]],
     values: ({ s }) => { const v = Object.values(P92.relaxation).map(q => at(q, s)).filter(Boolean); return [[sci(Math.min(...v)), "lowest rate of the relaxation tests at this stress, 1/h"], [sci(Math.max(...v)), "highest rate at the same stress, 1/h"], [num(Math.max(...v) / Math.min(...v), 0), "ratio of the two"]]; },
-    caption: () => "P92 pipe at 650 °C. Relaxation tests: creep rates calculated from the decrease of the stress, which was read from Fig. 3 of Khayatzadeh et al. (2017), and the stiffness of the test. Creep tests: Table 3 of the source. The relaxation tests start at different stresses, and time increases from right to left along each line. EFU is the designation of the specimens in the source."
+    caption: () => "P92 pipe at 650 °C. Relaxation tests: creep rates calculated from the decrease of the stress, which was read from Fig. 3 of [[@khayatzadeh-2017()]], and the stiffness of the test. Creep tests: Table 3 of the source. The relaxation tests start at different stresses, and time increases from right to left along each line. EFU is the designation of the specimens in the source."
   });
 
   // --- [[state-equation]] -----------------------------------------------------------------------------------
@@ -171,7 +171,7 @@
       for (const [n, c] of SETS[k]) { const q = RLX[n][4]; a.line(q, { colour: c, width: 1.3, fade: 0.55 }); q.forEach(p => a.point(...p, { colour: c, size: 4 })); }
     },
     legend: ({ k }) => SETS[k].map(([n, c]) => ["dot", c, k === "a" ? `${n}, elastic follow-up *Z* = ${num(RLX[n][3], 2)}` : `total strain ${RLX[n][2]} %`]),
-    caption: ({ k }) => k === "a" ? "Measured on a P92 pipe, read from Fig. 3 of Khayatzadeh et al. (2017). *Z* is the ratio of the creep strain to the decrease of the elastic strain. *Z* = 1: constant total strain. The lines connect the points." : "Measured on Grade 91 steel at constant total strain, read from the relaxation curves of the JAEA report of 2007. The lines connect the points."
+    caption: ({ k }) => k === "a" ? "Measured on a P92 pipe, read from Fig. 3 of [[@khayatzadeh-2017()]]. *Z* is the ratio of the creep strain to the decrease of the elastic strain. *Z* = 1: constant total strain. The lines connect the points." : "Measured on Grade 91 steel at constant total strain, read from the relaxation curves of [[@asayama-2007()]]. The lines connect the points."
   });
 
   const span = ([a, b], d) => { const [x, y] = [num(a, d), num(b, d)]; return x === y ? x : `${x} to ${y}`; };
@@ -186,7 +186,7 @@
     },
     legend: ({ k }) => [...CRS.pairs[k].tests.map((q, i) => ["dot", i ? "gold" : "blue", `total strain ${q[0]} %. Line: slope *n*_{r} = ${num(q[3], 1)} at ${num(CRS.pairs[k].middle, 0)} MPa`]), ...(CRS.pairs[k].crossing ? [["dot", "ink", "same stress and same rate"]] : [])],
     values: ({ k }) => { const c = CRS.pairs[k]; return [[c.crossing ? span(c.stress, 0) : num(c.middle, 0), c.crossing ? "stress at the common point, MPa" : "stress of the comparison, MPa"], [span(c.n[0], 1), `*n*_{r}, total strain ${c.tests[0][0]} %`], [span(c.n[1], 1), `*n*_{r}, total strain ${c.tests[1][0]} %`], ...(c.crossing ? [[span(c.apart, 1), "difference of the two slopes in standard errors"]] : [[span(c.ratio, 2), "ratio of the rates, 0.4535 % to 0.2 %"]])]; },
-    caption: ({ k }) => { const c = CRS.pairs[k], h = i => span(c.hours[i], c.hours[i][1] < 10 ? 1 : 0).replace(/\b(\d)(\d{3})\b/g, "$1,$2"); return `Grade 91 steel, 550 °C, calculated from the curves of the JAEA report of 2007. The tests reach this stress after ${h(0)} h and ${h(1)} h. The ranges are those of evaluations with points after ${num(c.start, c.start < 1 ? 1 : 0)} h and within a factor of 1.15 to 1.5 of the stress.${c.crossing ? "" : " The common points of these curves depend on the evaluation."}`; }
+    caption: ({ k }) => { const c = CRS.pairs[k], h = i => span(c.hours[i], c.hours[i][1] < 10 ? 1 : 0).replace(/\b(\d)(\d{3})\b/g, "$1,$2"); return `Grade 91 steel, 550 °C, calculated from the curves of [[@asayama-2007()]]. The tests reach this stress after ${h(0)} h and ${h(1)} h. The ranges are those of evaluations with points after ${num(c.start, c.start < 1 ? 1 : 0)} h and within a factor of 1.15 to 1.5 of the stress.${c.crossing ? "" : " The common points of these curves depend on the evaluation."}`; }
   });
 
   const MARK = P92.states.map((s, i) => [String(i), `${s.test}, ${s.stress} MPa`]);
@@ -201,7 +201,7 @@
     },
     legend: ({ k }) => [["line", "blue", `relaxation test ${P92.states[k].test}`], ["line", "red", "creep test at constant load, from its first rates to the lowest rate"], ["dot", "ink", "same stress and same creep rate"], ["dash", "ink", "slope *n*_{i} from Theorem 8"], ["area", "gold", "one standard error of *n*_{i}"]],
     values: ({ k }) => { const s = P92.states[k]; return [[num(s.nr, 1), "*n*_{r} of the relaxation test"], [`${num(s.ni, 1)} ± ${num(s.error, 1)}`, "*n*_{i} from Theorem 8"], [`${num(s.hours[0], 0)} and ${num(s.hours[1], 0)}`, "time in the relaxation test and in the creep test, h"]]; },
-    caption: () => "P92 pipe at 650 °C, calculated from the measured curves of Khayatzadeh et al. (2017). *n*_{i} holds only if the state has one variable with a different creep rate for each value, which is not verified for this steel."
+    caption: () => "P92 pipe at 650 °C, calculated from the measured curves of [[@khayatzadeh-2017()]]. *n*_{i} holds only if the state has one variable with a different creep rate for each value, which is not verified for this steel."
   });
 
   Book.figure("p92-minimum-rates", {
@@ -213,7 +213,7 @@
       for (const [x, y] of P92.minimum) a.point(x, y, { colour: "red", open: x < 120, size: 7 });
     },
     legend: () => [["open", "red", "pipe of the relaxation tests, creep test interrupted"], ["dot", "red", "the same pipe, test completed (rupture after 807 h and 7.2 h)"], ["dot", "blue", "reference 23 of the source"], ["dot", "gold", "reference 35 of the source"], ["dot", "violet", "reference 41 of the source"], ["dot", "soft", "references 13 and 22 of the source"]],
-    caption: () => "P92 at 650 °C. Table 3 and minimum creep rates collected by Khayatzadeh et al. (2017). The values of interrupted tests are the lowest rates reached. The minimum may be lower."
+    caption: () => "P92 at 650 °C. Table 3 and minimum creep rates collected by [[@khayatzadeh-2017()]]. The values of interrupted tests are the lowest rates reached. The minimum may be lower."
   });
 
   Book.figure("predicted-stress", {
@@ -224,6 +224,6 @@
     },
     legend: () => [["dot", "ink", "measured"], ["dot", "blue", "calculated with strain hardening"], ["dot", "gold", "calculated with time hardening"]],
     values: () => P92.predicted.map(([n, m, s]) => [`${s > m ? "+" : "−"}${num(Math.abs(100 * (s / m - 1)), 0)} %`, `${n}: strain hardening minus measured`]),
-    caption: () => "P92 pipe at 650 °C, read from Fig. 11 of Khayatzadeh et al. (2017). Strain hardening: the creep rate depends on the stress and the creep strain. Time hardening: it depends on the stress and the time. The sign of the deviation differs between the tests."
+    caption: () => "P92 pipe at 650 °C, read from Fig. 11 of [[@khayatzadeh-2017()]]. Strain hardening: the creep rate depends on the stress and the creep strain. Time hardening: it depends on the stress and the time. The sign of the deviation differs between the tests."
   });
 }

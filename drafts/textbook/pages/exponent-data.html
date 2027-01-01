@@ -25,7 +25,7 @@ $Q_1,\ Q_2$ | activation energies at the same two stresses and the same temperat
 <lean file="stress-exponent/StressExponent.lean" name="twoStressesLine"></lean>
 <p>Relation [[:e2]] needs the activation energy of diffusion and the value of $k$. Relation [[:e3]] needs neither. It compares two stresses at one temperature.</p>
 <p>The shear modulus also decreases with temperature. Its value $\theta_G$ serves as the reference. Strengths such as the stress to bow a dislocation between particles are proportional to $G$ and have $\theta = \theta_G$.</p>
-<p><status kind="assumed">Assumption: Frost and Ashby (1982), Table 8.1</status> The shear modulus of ferrite decreases linearly with the temperature, with $c=1.09$ and $T_{\mathrm{M}}=1810$ K:</p>
+<p><status kind="assumed">Assumption: [[@frost-1982()]], Table 8.1</status> The shear modulus of ferrite decreases linearly with the temperature, with $c=1.09$ and $T_{\mathrm{M}}=1810$ K:</p>
 <eq id="e4">G = G_{300}\left[1 - c\,\frac{T-300\ \mathrm{K}}{T_{\mathrm{M}}}\right]</eq>
 <div class="statement"><h3>Temperature dependence of a modulus</h3><status kind="proved" by="modulus"></status>
 <p>If $G$ follows [[:e4]] with $G_{300}>0$, and the bracket is positive at the temperature $T\neq0$, then $\ln G$ has the derivative $-\theta_G/(RT^2)$ with</p>
@@ -71,10 +71,10 @@ $\theta_G$ | the same for the shear modulus | kJ/mol
 
 <h2>Data</h2>
 <div class="scroll"><table class="stack"><thead><tr><th>Steel</th><th>Tests</th><th>Source</th></tr></thead><tbody>
-<tr><td>Grade 91, tubes</td><td>77 tests at 575, 625 and 675 °C, several heats</td><td>Read from Fig. 15 of Kimura et al. (2025)</td></tr>
+<tr><td>Grade 91, tubes</td><td>77 tests at 575, 625 and 675 °C, several heats</td><td>Read from Fig. 15 of [[@kimura-2025()]]</td></tr>
 <tr><td>Grade 91, plates</td><td>29 tests at 575 and 625 °C, several heats</td><td>As above</td></tr>
 <tr><td>Grade 91, pipe</td><td>33 tests at 550 to 650 °C, one heat</td><td>As above</td></tr>
-<tr><td>Type 316H</td><td>39 tests of heat HEDL2990 at 538 to 760 °C and 32 tests of heat C at 550 to 650 °C. Two further heats in the comparison of the descriptions</td><td>Published data set (CC BY 4.0), references 16 and 39 in it</td></tr>
+<tr><td>Type 316H</td><td>39 tests of heat HEDL2990 at 538 to 760 °C and 32 tests of heat C at 550 to 650 °C. Two further heats in the comparison of the descriptions</td><td>Published data set, [[@lee-2026]] (CC BY 4.0), references 16 and 39 in it</td></tr>
 <tr><td>Type 304</td><td>20 casts at 593 °C, four of them with tests at 69 to 117 MPa</td><td>Data files of the repository for the paper on probabilistic creep</td></tr>
 </tbody></table></div>
 <p>The reading error of the figure is about 3 % of the creep rate. This is small compared with the scatter of the tests.</p>
@@ -234,7 +234,7 @@ $Q'$ | activation energy at constant ratio of stress and strength | kJ/mol
 $k$ | exponent of the law without the strength | none
 $\theta$ | temperature dependence of the strength | kJ/mol
 </symbols>
-<p><status kind="assumed">Assumption: Frost and Ashby (1982), Table 8.1</status> Self-diffusion in ferrite has 251 kJ/mol. For $k=3$ a strength that decreases rapidly with temperature therefore does not explain the whole activation energy of Grade 91. For a smaller $k$ the conclusion can differ: for the tubes, $Q'=375-3\cdot47=234$ kJ/mol, and $k\approx0.4$ gives 251 kJ/mol.</p>
+<p><status kind="assumed">Assumption: [[@frost-1982()]], Table 8.1</status> Self-diffusion in ferrite has 251 kJ/mol. For $k=3$ a strength that decreases rapidly with temperature therefore does not explain the whole activation energy of Grade 91. For a smaller $k$ the conclusion can differ: for the tubes, $Q'=375-3\cdot47=234$ kJ/mol, and $k\approx0.4$ gives 251 kJ/mol.</p>
 
 <h2>Two ranges of stress in published results</h2>
 <figure data-figure="two-ranges"></figure>
@@ -276,7 +276,7 @@ $k$ | exponent without the strength, here 3 | none
 <div class="statement"><h3>Result for Type 316H, 538 to 650 °C</h3><status kind="data">Supported by data, for the two heats evaluated</status>
 <p>The data do not separate the temperature dependence of a strength from the activation energy of the rate-controlling process. Three explanations are compatible with the pairs of temperatures:</p>
 <ol>
-<li>a strength with $\theta$ of about 30 kJ/mol, if the rate is controlled by self-diffusion with 280 kJ/mol, the value of Frost and Ashby (1982) for austenite;</li>
+<li>a strength with $\theta$ of about 30 kJ/mol, if the rate is controlled by self-diffusion with 280 kJ/mol, the value of [[@frost-1982()]] for austenite;</li>
 <li>an athermal strength proportional to the modulus, if the rate-controlling process has about 460 kJ/mol. One value of $464\pm12$ kJ/mol is compatible with the four pairs evaluated ($\chi^2$ test, $p=0.20$);</li>
 <li>thermally activated bypass of obstacles proportional to the modulus.</li>
 </ol></div>
@@ -338,11 +338,11 @@ n
 <p>A steel has $n=6$ and $Q=420$ kJ/mol at 80 MPa, and $n=12$ and $Q=450$ kJ/mol at 180 MPa, at the same temperature. Which value of $\theta$ follows for one strength, and is a strength proportional to the modulus compatible with it?</p>
 <details class="more"><summary>Solution</summary><p>The Lean file checks the numbers. Relation [[:e3]] gives $\theta=(450-420)/(12-6)=5$ kJ/mol. This is close to $\theta_G$ of ferrite, 6 kJ/mol. The values are compatible with a strength proportional to the modulus. With $k=3$, relation [[:e2]] then requires $Q_D = 420-5\cdot3=405$ kJ/mol, far above self-diffusion. The test of the strength says nothing on the origin of this activation energy.</p></details></div>
 
-<h2>Sources</h2>
-<ul>
-<li>K. Kimura et al., Sci. Technol. Adv. Mater. Meth. 5 (2025), Fig. 15 and Table 9. <a href="https://mdr.nims.go.jp/filesets/cfcc2ec3-714f-4812-b293-52aa37b176a3/download">Full text</a>.</li>
-<li>H. J. Frost, M. F. Ashby, Deformation-Mechanism Maps, 1982, Table 8.1. <a href="https://defmech.engineering.dartmouth.edu">Online edition</a>.</li>
-<li>Data set for Type 316H and alloy A709: <a href="https://doi.org/10.24435/materialscloud:99-xr">doi 10.24435/materialscloud:99-xr</a>.</li>
-<li>Sources of the two ranges of stress: file <code>literature.csv</code> of the draft <code>stress-exponent</code>.</li>
-</ul>
+<h2>References</h2>
+<references>
+kimura-2025 | Fig. 15 and Table 9.
+frost-1982 | Table 8.1.
+lee-2026 | Data of Type 316H and alloy A709.
+</references>
+<p>Sources of the two ranges of stress: file <code>literature.csv</code> of the draft <code>stress-exponent</code>.</p>
 <p>The chapter page is <a href="stress-exponent.html">Origin of the high stress exponent</a>.</p>

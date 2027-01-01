@@ -32,7 +32,7 @@ $\boldsymbol k$ | pair of integers that numbers the copies of the cell | none
 $\boldsymbol g,\ g_x,\ g_y$ | dependence of the elastic force between two edge dislocations of the same sign on their distance, with the components along the glide plane and in the direction of climb | 1/m
 $x, y$ | components of the distance of two dislocations | m
 </symbols>
-<p><status kind="assumed">Assumption: field of straight edge dislocations in an isotropic, linear elastic body, Hull and Bacon 2011, <work>Chapter 4</work></status></p>
+<p><status kind="assumed">Assumption: field of straight edge dislocations in an isotropic, linear elastic body, [[@hull-2011]], <work>Chapter 4</work></status></p>
 <p>A dislocation does not act on itself, $\boldsymbol g(0,0)=0$. The sum contains a finite number of copies of the cell.</p>
 
 <h3>Velocity, strain and creep rate</h3>
@@ -216,7 +216,7 @@ $l_i,\ s_j$ | characteristic lengths and strengths of the material | m, MPa
 <p>Simulated dislocations with a friction stress and three fixed lengths were used to try statement 1 with $c=1.5$. The ratio of the two rates in [[:e6]] is $3.39\pm0.03$ with weak and $3.35\pm0.03$ with strong friction. The value of the statement is $1.5^3=3.38$. The program was written to meet condition 1, so that this is a check of the program and of the reasoning, and not of steel. <status kind="computed"></status></p></div>
 
 <h2>Laws of the velocity that satisfy condition 1</h2>
-<p>A velocity proportional to the force is assumed by Frost and Ashby (1982, eq. 2.4), and a velocity proportional to a power of the force by Zaiser and Sandfeld (2014, eq. 3). The friction stress, the reduced mobility and the hyperbolic sine of the table are definitions of models. It is not claimed that one of them applies to a given steel. In the table $f_x$ and $f_y$ are the components of the force $\boldsymbol f_i$ of [[:e1]] along the glide plane and in the direction of climb, and $v_x$ and $v_y$ those of the velocity.</p>
+<p>A velocity proportional to the force is assumed by [[@frost-1982(eq. 2.4)]], and a velocity proportional to a power of the force by [[@zaiser-2014(eq. 3)]]. The friction stress, the reduced mobility and the hyperbolic sine of the table are definitions of models. It is not claimed that one of them applies to a given steel. In the table $f_x$ and $f_y$ are the components of the force $\boldsymbol f_i$ of [[:e1]] along the glide plane and in the direction of climb, and $v_x$ and $v_y$ those of the velocity.</p>
 <p><status kind="assumed">Assumption: laws of the velocity, sources in the text</status></p>
 <div class="scroll"><table class="stack"><thead><tr><th>Law of the velocity</th><th>Entries of the list</th><th>Power $m$</th><th>Name in Lean</th></tr></thead><tbody>
 <tr><td>Glide against friction: for $|f_x|>b s_1$ the magnitude is $|v_x|=M\,(|f_x|-b s_1)$, in the direction of $f_x$. Otherwise $v_x=0$. Climb: $v_y=M_{\mathrm c}f_y$</td><td>friction stress $s_1$</td><td>$m=1$</td><td><code>friction_power</code></td></tr>
@@ -273,17 +273,17 @@ $l_1$ | annihilation distance | m
 
 <h2>Limits</h2>
 <ul>
-<li><b>Straight dislocations.</b> A curved dislocation has a line tension that contains the logarithm of the core radius (Zaiser and Sandfeld 2014, eq. 19). The core radius would have to be on the list. Nothing in three dimensions is proved.</li>
+<li><b>Straight dislocations.</b> A curved dislocation has a line tension that contains the logarithm of the core radius ([[@zaiser-2014]], eq. 19). The core radius would have to be on the list. Nothing in three dimensions is proved.</li>
 <li><b>Steady creep is a hypothesis.</b> Its existence is proved only for one arrangement, a wall of dislocations of one sign that glides without events (<code>Wall.bulkRate</code>). The case shows that the conditions can hold together.</li>
 <li><b>Number of copies.</b> The proof has a finite number of copies of the cell. An infinite sum is not treated.</li>
 <li><b>Steel.</b> Whether a steel meets the conditions is not known.</li>
-<li><b>Known part.</b> The scaling of a history and the exponent $m+2$ are published by Zaiser and Sandfeld (2014, eq. 17), with the remark that the core and the annihilation distance do not scale. The exponent 3 is the natural law of Weertman (1957).</li></ul>
+<li><b>Known part.</b> The scaling of a history and the exponent $m+2$ are published by [[@zaiser-2014(eq. 17)]], with the remark that the core and the annihilation distance do not scale. The exponent 3 is the natural law of [[@weertman-1957()]].</li></ul>
 <lean file="creep-exponent/CreepExponent.lean" name="Wall.law"></lean>
 <lean file="creep-exponent/CreepExponent.lean" name="Wall.covariant"></lean>
 <lean file="creep-exponent/CreepExponent.lean" name="Wall.bulkRate"></lean>
 
 <div class="box"><h3>Exercise 1</h3>
-<p>Screw dislocations exert the force $Gb^2/(2\pi r)$ per unit length on each other, along the line that connects them (Hull and Bacon 2011, <work>Chapter 4</work>). Show that the velocities $v=Mf$ satisfy the first part of condition 1 with $m=1$.</p>
+<p>Screw dislocations exert the force $Gb^2/(2\pi r)$ per unit length on each other, along the line that connects them ([[@hull-2011]], <work>Chapter 4</work>). Show that the velocities $v=Mf$ satisfy the first part of condition 1 with $m=1$.</p>
 <details class="more"><summary>Solution</summary><p>At the distance $r/c$ the force is $Gb^2c/(2\pi r)$, which is $c$ times the force at $r$. Its direction does not change. The force of the applied stress, $b\sigma$, becomes $c\,b\sigma$. The total force and with it the velocity are multiplied by $c$, so that $m=1$. The other parts of condition 1, on events and starts, are required as before.</p>
 <lean file="textbook/StressExponentNotes.lean" name="screw"></lean>
 <lean file="textbook/StressExponentNotes.lean" name="screwForce"></lean>
@@ -299,11 +299,10 @@ $r$ | distance of two dislocations or defects | m
 $h$ | width of the defect | m
 </symbols>
 
-<h2>Sources</h2>
-<ul>
-<li>H. J. Frost, M. F. Ashby, Deformation-Mechanism Maps, 1982, <work>Chapter 2</work>. <a href="https://defmech.engineering.dartmouth.edu/chapter_2.htm">Online edition</a>.</li>
-<li>Data set for Type 316H steel, references 16 (heat HEDL2990) and 39 (heat C) in it: <a href="https://doi.org/10.24435/materialscloud:99-xr">doi:10.24435/materialscloud:99-xr</a>.</li>
-<li>D. Hull, D. J. Bacon, Introduction to Dislocations, 5th edition, Butterworth-Heinemann, 2011, <work>Chapter 4</work>, Elastic Properties of Dislocations.</li>
-<li>J. Weertman, J. Appl. Phys. 28 (1957) 362.</li>
-<li>M. Zaiser, S. Sandfeld, Scaling properties of dislocation simulations in the similitude regime, 2014, <a href="https://arxiv.org/abs/1404.0230">arXiv:1404.0230</a>.</li>
-</ul>
+<h2>References</h2>
+<references>
+frost-1982 | <work>Chapter 2</work>.
+lee-2026 | Data of Type 316H steel, references 16 (heat HEDL2990) and 39 (heat C) in it.
+hull-2011 | <work>Chapter 4</work>, Elastic Properties of Dislocations.
+zaiser-2014 | Equations and sections are those of the preprint.
+</references>

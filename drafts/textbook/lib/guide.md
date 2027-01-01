@@ -43,7 +43,7 @@ README of the draft are the sources. Where the order differs from Lean, say so.
 8. **No typed number of a chapter, a section or an equation.** Write its name. Numbers follow from `book.json` and from the order of the
    equations, so that a new chapter changes no page. `check.js` reports typed numbers. Parts are not mentioned by number either.
 9. A fact stands in one place: symbols of several pages in `symbols.json`, titles and the one-line descriptions in `book.json`, numbers of a graph
-   in a file that a program writes, a proof in one Lean file. Explanations may be repeated on each page where a reader needs them.
+   in a file that a program writes, a proof in one Lean file, a work of the literature in `data/references.json`. Explanations may be repeated on each page where a reader needs them.
 10. Nothing confidential, no personal data, no name of a language model.
 
 ## Form of a page
@@ -54,9 +54,13 @@ A page is `pages/<slug>.html`, only the contents below the title. The order of t
 | Form | Meaning |
 |---|---|
 | `$…$` | formula in the text, LaTeX (KaTeX). Write `\lt`, `\gt` or `&lt;` for < and > |
-| `[[slug]]`, `[[^slug]]`, `[[#slug]]`, `[[=slug]]` | reference to a page: section 4.1, Section 4.1, 4.1, its title. It becomes a link, except in a link, a label or a heading |
+| `[[slug]]`, `[[^slug]]`, `[[#slug]]`, `[[=slug]]` | reference to a page: section 4.1, Section 4.1, 4.1, its title. It becomes a link, except in a link, a heading or the label `proved` |
 | `[[:name]]`, `[[slug:name]]` | reference to an equation of this or of another page: (3). In words: equation `[[slug:name]]` of `[[slug]]` |
-| `<work>Chapter 4</work>` | number of a chapter, a section or an equation of another work, next to its author and year |
+| `[[@evans-2014]]`, `[[@evans-2014()]]`, `[[@evans-2014(p. 3)]]` | citation of a work by its key in `data/references.json`: Evans 2014, Evans (2014), Evans (2014, p. 3). It becomes a link to the entry in the list of the page |
+| `[[@evans-2014 evans-2025]]` | two works of the same authors: Evans 2014, 2025. The brackets work as above. Cite works of different authors one by one |
+| `<work>Chapter 4</work>` | number of a chapter, a section or an equation of another work, next to its author and year, also inside the brackets of a citation |
+| `<references></references>` | list of the works that the page and its graphs cite. A line `evans-2014 \| Only the abstract was read.` adds a note. A line can also name a work that the text does not cite |
+| `<bibliography></bibliography>` | list of all works with the pages that cite them, only on the page of sources |
 | `<eq id="name">…</eq>` | displayed formula. With `id` it has a number, which is its place on the page. Break long ones with `\begin{aligned}…\end{aligned}` so that they fit a phone |
 | `<symbols>` lines `</symbols>` | one line for each symbol: a key of `symbols.json`, or `$\tau$ \| meaning \| unit` (unit `none` without dimension). Use own lines where a symbol means something else in your chapter |
 | `<status kind="proved"></status>` | status (`proved`, `computed`, `data`, `assumed`, `open`), with the standard text or your own |
@@ -71,7 +75,13 @@ A page is `pages/<slug>.html`, only the contents below the title. The order of t
 | `<datatable file="flux" name="largest"></datatable>` | table of numbers from `data/flux.json`, which a program writes as `{"tables": {"largest": {"head": […], "rows": [[…]]}}}`. With `"text": true` it is a table of words. Do not copy numbers into a page |
 | `<sections></sections>`, `<parts></parts>` | list of the sections of the chapter, list of all parts and chapters, from `book.json` |
 
-References work in the captions and labels of graphs as well. An equation there is one of the page that shows the graph.
+References and citations work in the captions and labels of graphs as well, as plain text. An equation there is one of the page that
+shows the graph, and a work is listed on that page.
+
+A work in `data/references.json` has a `key` (first author and year, with a letter if two works need it), `authors` with initials,
+`year` and `title`. It has a `journal` with `volume` and `pages`, or a `publisher`, or the `number` of a report, and a `doi` or a `url` where one
+exists. Take the data from the record of the DOI. Do not type the names with the year or the DOI of a work into a page or a graph: `check.js`
+reports it. The build reports an unknown key, a work that no page cites and a page that cites works without a list.
 
 Macros: `\rate \minrate \strain \tr \Cstar \dd` (upright d) `\pd` (partial).
 

@@ -130,7 +130,7 @@ E
 <eq>\frac{\dd\ln\rate}{\dd t} = \left[n_{\mathrm{i}}-\frac{\sigma}{E}\left(\frac{\dd\ln\rate}{\dd\strain}\right)_{\mathrm{c}}\right]\frac{\dd\ln\sigma}{\dd t}</eq>
 <p>The bracket is the slope of $\ln\rate$ against $\ln\sigma$, which is $n_{\mathrm{r}}$.</p></li>
 </ol>
-<p>The Lean theorem has [[:e5]] as a condition, which is proved above from [[:e4]]. For a state that hardens with strain, equation [[:e6]] is the correction of relaxation tests for work hardening of White and Smith (1974).</p>
+<p>The Lean theorem has [[:e5]] as a condition, which is proved above from [[:e4]]. For a state that hardens with strain, equation [[:e6]] is the correction of relaxation tests for work hardening of [[@white-1974()]].</p>
 <lean file="strength-evolution/StrengthEvolution.lean" name="relaxation"></lean>
 <figure data-figure="relaxation-slope"></figure>
 <symbols>
@@ -336,9 +336,9 @@ $\beta$ | derivative of $\ln F$ with respect to $\ln(\sigma/s_0)$ | none
 <details class="more"><summary>Solution</summary><p>The right side depends on the time $t$ and not on $X$ alone. Equation [[:e8]] is not satisfied for any function $h$: $X=1$ is passed at $t=\pi/2$ upwards and at $t=3\pi/2$ downwards. The Lean statement below contains this. With $t$ as a second state variable the law has two variables.</p></details>
 <lean file="textbook/StrengthNotes.lean" name="clock"></lean></div>
 
-<h2>Sources</h2>
-<ul>
-<li>E. W. Hart, Acta Metall. 18 (1970) 599: conditions for a mechanical equation of state with one variable.</li>
-<li>C. L. White, E. Smith, Scripta Metall. 8 (1974) 1153, <a href="https://doi.org/10.1016/0036-9748(74)90486-4">doi 10.1016/0036-9748(74)90486-4</a>: correction of relaxation tests for work hardening.</li>
-</ul>
+<h2>References</h2>
+<references>
+hart-1970 | Conditions for a mechanical equation of state with one variable.
+white-1974 | Correction of relaxation tests for work hardening.
+</references>
 <p>The chapter page is <a href="strength-evolution.html">Change of strength during creep</a>.</p>
