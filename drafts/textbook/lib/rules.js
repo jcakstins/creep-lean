@@ -26,12 +26,18 @@ function symbolsAreDefined(source, symbols) {
   return missing.length ? [`symbols without a definition on this page: ${missing.join(" ")}`] : [];
 }
 
-/** Every statement has a label, and every label "proved" names its theorems, which the page shows. */
-const statementsAreLabelled = (source) => [
+/** Every statement has a label, and every label "proved" names its theorems, which the page shows. A theorem that stands beside a label
+ * is named by one: the review of a label and its seal hold for the theorems that it names. */
+const statementsAreLabelled = (source, isTheorem) => [
   ...[...source.matchAll(/<div class="statement"[^>]*>\s*<h3>((?:(?!<\/h3>)[\s\S])*)<\/h3>(?!\s*<status )/g)].map((m) => `statement "${m[1]}" has no status`),
   ...proofLabels(source).flatMap(({ title, theorems, missing }) =>
     theorems.length ? missing.map((t) => `label below "${title}" names ${t}, which the page does not show`) : [`label below "${title}" names no theorem: <status kind="proved" by="…">`]),
+  ...theoremsWithoutLabel(proofLabels(source), isTheorem),
 ];
+function theoremsWithoutLabel(labels, isTheorem) {
+  const named = new Set(labels.flatMap((l) => l.theorems));
+  return labels.filter((l) => l.theorems.length).flatMap(({ title, beside }) => beside.filter((t) => isTheorem(t) && !named.has(t)).map((t) => `label below "${title}" does not name ${t}, which stands beside it`));
+}
 
 /** Numbers of chapters, sections and equations follow from names. Those of another work stand in <work>…</work>. */
 function numbersAreNotTyped(source) {

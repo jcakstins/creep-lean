@@ -142,9 +142,18 @@ test("every label of a proved statement names its theorems", () => {
   assert.deepEqual(names(box(' by="two one"') + lean("one") + lean("two")), [["S", ["two", "one"], []]]);
   assert.deepEqual(names("<h2>A</h2>" + box(' by="two"', ' id="s"') + '<h4>B</h4><status kind="proved" by="one">Proved: x</status>' + lean("one")), [["S", ["two"], ["two"]], ["B", ["one"], []]]);
   assert.deepEqual(names('<table><tr><td><status kind="proved"></status></td></tr></table>'), []);
-  assert.deepEqual(rules.statementsAreLabelled(box(' by="one"') + box(' by="one"') + lean("one")), []);
-  assert.deepEqual(rules.statementsAreLabelled(box("", ' id="s"') + lean("one")), ['label below "S" names no theorem: <status kind="proved" by="…">']);
-  assert.deepEqual(rules.statementsAreLabelled('<div class="statement" id="s"><h3>S</h3><p>x</p></div>'), ['statement "S" has no status']);
+  const labelled = (source) => rules.statementsAreLabelled(source, (name) => name !== "definition");
+  assert.deepEqual(labelled(box(' by="one"') + box(' by="one"') + lean("one")), []);
+  assert.deepEqual(labelled(box("", ' id="s"') + lean("one")), ['label below "S" names no theorem: <status kind="proved" by="…">']);
+  assert.deepEqual(labelled('<div class="statement" id="s"><h3>S</h3><p>x</p></div>'), ['statement "S" has no status']);
+  assert.deepEqual(labelled(box(' by="one"') + lean("one") + lean("definition") + lean("two")), ['label below "S" does not name two, which stands beside it']);
+  assert.deepEqual(labelled(box(' by="one"') + lean("one") + "<h3>Proof</h3>" + lean("two")), []);
+});
+
+test("a label speaks for the text from its heading to the next one", () => {
+  const label = '<status kind="proved" by="one"></status>';
+  assert.equal(proofLabels(`<h2>A</h2><p>x</p><h3>B</h3><p>Claim.</p>${label}<p>Limit.</p><h3>C</h3><p>y</p>`)[0].text, `<p>Claim.</p>${label}<p>Limit.</p>`);
+  assert.equal(proofLabels(`<div class="statement"><h3>S</h3>${label}<p>Claim.</p></div><p>y</p>`)[0].text, `${label}<p>Claim.</p>`);
 });
 
 test("a Lean statement is shown as Lean reads it, with links to its definitions, its case and its file", () => {
@@ -157,6 +166,7 @@ test("a Lean statement is shown as Lean reads it, with links to its definitions,
   const html = show('<h2>T</h2><status kind="proved" by="N.t"></status><lean name="N.t"></lean><lean name="N.d"></lean>');
   for (const text of ["<pre>/-- Comment. -/\ntheorem N.t (h : a &lt; d) : True</pre>", '<a href="#lean-N.d"><code>N.d</code></a>', '<a href="https://example.org/f/F.lean#L2"><code>N.e</code></a>', 'A case with numbers is <a href="https://example.org/f/F.lean#L9">', '<a class="status proved" href="#lean-N.t">'])
     assert.ok(html.includes(text), text);
+  assert.equal(html.match(/<h2>T<\/h2>|class="status proved"/g).join(), '<h2>T</h2>,class="status proved"');
   assert.throws(() => show('<lean name="N.missing"></lean>'), /no N.missing in data/);
   assert.throws(() => show('<h2>T</h2><status kind="proved" by="N.d"></status><lean name="N.d"></lean>'), /no theorem N.d/);
 });

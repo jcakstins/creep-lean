@@ -48,14 +48,18 @@ const PROVED = /<status kind="proved"(?: by="([^"]*)")?\s*>([\s\S]*?)<\/status>/
 const shownLean = (source) => new Set([...source.matchAll(/<lean name="([^"]+)"/g)].map((m) => m[1]));
 
 /** The labels "proved" of a page with the theorems that they name: by="first second". Those that the page does not show are missing.
- * In a table a row links to its statement instead. */
+ * `text` is what a label speaks for: from the heading above it to the end of the frame or to the next heading. `beside` are the
+ * Lean declarations shown from the label to the next label or heading. In a table a row links to its statement instead. */
 function proofLabels(source) {
   const shown = shownLean(source);
   const tables = [...source.matchAll(/<table\b[\s\S]*?<\/table>/g)].map((m) => [m.index, m.index + m[0].length]);
   return [...source.matchAll(PROVED)].filter((m) => !tables.some(([from, to]) => from < m.index && m.index < to)).map((m) => {
     const theorems = (m[1] || "").split(" ").filter(Boolean);
-    const title = source.slice(0, m.index).match(/<h[1-6]\b[^>]*>(?![\s\S]*<h[1-6]\b)([\s\S]*?)<\/h/)?.[1] ?? "";
-    return { at: m.index, length: m[0].length, words: m[2].trim(), title, theorems, missing: theorems.filter((t) => !shown.has(t)) };
+    const heading = source.slice(0, m.index).match(/<h[1-6]\b[^>]*>(?![\s\S]*<h[1-6]\b)([\s\S]*?)<\/h[1-6]>/);
+    const below = source.slice(m.index + m[0].length), from = heading ? heading.index + heading[0].length : 0;
+    const text = source.slice(from, m.index) + m[0] + below.split(/<\/div>|<h[1-6]\b/)[0];
+    const beside = [...shownLean(below.split(/<status kind="proved" by|<h[1-6]\b/)[0])];
+    return { at: m.index, length: m[0].length, text, words: m[2].trim(), title: heading?.[1] ?? "", theorems, missing: theorems.filter((t) => !shown.has(t)), beside };
   });
 }
 

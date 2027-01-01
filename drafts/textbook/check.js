@@ -55,7 +55,7 @@ function brokenLinks(links, slug, model, places) {
 
 /** All faults of one page. */
 async function checkPage(tab, slug, model, places) {
-  const source = model.source(slug), faults = [...rules.symbolsAreDefined(source, model.symbols), ...rules.statementsAreLabelled(source), ...rules.numbersAreNotTyped(source), ...rules.citationsAreNotTyped(source, model.works)];
+  const source = model.source(slug), faults = [...rules.symbolsAreDefined(source, model.symbols), ...rules.statementsAreLabelled(source, (name) => model.declaration(name).kind === "theorem"), ...rules.numbersAreNotTyped(source), ...rules.citationsAreNotTyped(source, model.works)];
   const errors = await errorsDuring(tab, async () => {
     for (const width of WIDTHS) {
       await tab.setViewportSize({ width, height: 900 });
