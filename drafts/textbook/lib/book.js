@@ -20,7 +20,7 @@ window.Book = (() => {
       else { go(0, m[0]); last = ""; }
     }
     const turn = o.turn ? ` transform="rotate(${o.turn} ${x} ${y})"` : "";
-    return `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}"${turn} class="${o.soft ? "s " : ""}${o.halo === false ? "" : "halo"}" text-anchor="${o.at || "start"}"${o.bold ? ' font-weight="600"' : ""}${o.colour ? ` style="fill:${C(o.colour)}"` : ""}>${out}</text>`;
+    return `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}"${turn} class="${o.soft ? "s " : ""}${o.halo === false ? "" : "halo"}" text-anchor="${o.at || "start"}"${o.bold || o.colour ? ` style="${o.bold ? "font-weight:600;" : ""}${o.colour ? `fill:${C(o.colour)}` : ""}"` : ""}>${out}</text>`;
   }
   // markup to HTML
   const html = s => pieces(s).map(m => m[1] !== undefined ? `<sup>${m[1]}</sup>` : m[2] !== undefined ? `<sub>${m[2]}</sub>` : m[3] !== undefined ? `<i>${m[3]}</i>` : m[0] === "@" ? '<i class="dot">ε</i>' : m[0]).join("");
