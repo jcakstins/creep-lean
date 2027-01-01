@@ -16,7 +16,7 @@ The law by which the microstructure changes and the number of its variables are 
 
 | File | Content |
 |---|---|
-| [`StrengthEvolution.lean`](StrengthEvolution.lean) | Theorems 1 to 11 with examples |
+| [`StrengthEvolution.lean`](StrengthEvolution.lean) | Contents of the Lean files in `StrengthEvolution/`: Theorems 1 to 11 with examples |
 | [`evaluate.py`](evaluate.py) | all tables and the numbers between the marks in this text |
 | [`data/`](data) | values read from the figures of the sources |
 | [`timescales.py`](timescales.py) | minimum creep rate and time to rupture, Tables 8 to 10 |
