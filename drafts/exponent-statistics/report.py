@@ -4,6 +4,7 @@ Tables stand between <!-- name --> and <!-- /name -->, single numbers between <!
 <!-- = -->. In the page the results stand in the element with the id "data".
 """
 
+import csv
 import json
 import re
 from pathlib import Path
@@ -31,9 +32,10 @@ def level(sets, label, key):
     return 2 if all(every) else 1
 
 
-def percent(slope):
-    """Change in per cent for a change of the logarithm."""
-    return f"{100 * np.expm1(slope):+.0f}".replace("-", "−").replace("−0", "0").replace("+0", "0")
+def percent(slope, label="strength"):
+    """Effect in %. Strength: from the logarithm. Exponent: the effect is a relative change."""
+    value = 100 * (slope if "exponent" in label else np.expm1(slope))
+    return f"{value:+.0f}".replace("-", "−").replace("−0", "0").replace("+0", "0")
 
 
 def table(head, rows):
@@ -66,6 +68,7 @@ def groups(data):
                 f"{r['stress'][0]:.0f} to {r['stress'][1]:.0f}",
                 f"{e['lowest']:.1f} to {e['highest']:.1f} ({e['median']:.1f})",
                 f"{100 * e['from stress and temperature']:.0f} %",
+                f"{100 * e['from life and temperature']:.0f} %",
                 f"{r['scatter'][last]:.2f} ({same:.2f})"
                 if same
                 else f"{r['scatter'][last]:.2f} (−)",
@@ -81,6 +84,7 @@ def groups(data):
             "Stress, MPa",
             "Exponent, 5 % to 95 % (median)",
             "Variance from stress and temperature",
+            "Variance from life (or rate) and temperature",
             "Scatter of ln life or ln rate (repeated tests)",
         ],
         rows,
@@ -99,6 +103,7 @@ def factors(data):
         rows.append(
             [
                 n,
+                f"{r['aicc']['m'] - r['aicc']['k']:.0f}".replace("-", "−"),
                 f"{gap:.0f}".replace("-", "−"),
                 single,
                 *(f"{r[k]['ratio']:.0f} ({r[k]['limit']:.0f})" for k in NULLS),
@@ -109,12 +114,13 @@ def factors(data):
     return table(
         [
             "Group",
-            "AICc, strength minus time",
-            "P19: better single factor",
-            "Exponents equal at equal life?",
-            "Exponents equal at equal stress?",
-            "P20: described by both factors, independent?",
-            "Described by both factors, correlated?",
+            "AICc, strength minus time, as planned (P19)",
+            "The same with an activation energy for each heat",
+            "Better single factor in the second comparison",
+            "Free exponent at equal life",
+            "Free exponent at equal stress",
+            "Free exponent beside both factors, independent (P20)",
+            "Free exponent beside both factors, correlated",
         ],
         rows,
     )
@@ -138,6 +144,14 @@ def spreads(data):
                     f"{e['predicted']['nonlinear']:.2f}".replace("-", "−"),
                     span([p["linear"] for p in other]),
                     f"{e['most']:.2f}",
+                    *(
+                        (
+                            f"{e['grades'][k]:.2f}".replace("-", "−")
+                            for k in ("other heats of the grade", "grade left out")
+                        )
+                        if e["grades"]
+                        else ("", "")
+                    ),
                 ]
             )
     return table(
@@ -150,6 +164,8 @@ def spreads(data):
             "Predicted, nonlinear",
             "Linear, all variants",
             "Largest possible",
+            "Mean of the other heats of the grade",
+            "Grade left out, linear",
         ],
         rows,
     )
@@ -167,7 +183,7 @@ def parameters(data):
                 continue
             cells = []
             for label, grade in zip(LABELS, levels, strict=True):
-                text = percent(first["effects"][label]["parameters"][key]["slope"]) + " %"
+                text = percent(first["effects"][label]["parameters"][key]["slope"], label) + " %"
                 forms = ("({})", "{} (once)", "**{}**")
                 cells.append(forms[grade].format(text))
             low, _, high, sd = first["parameters"][key]
@@ -196,21 +212,63 @@ def grades(data):
                 [
                     n,
                     key,
-                    *(f"{percent(x['slope'])} % ({note(x)})" for x in now),
+                    *(
+                        f"{percent(x['slope'], label)} % ({note(x)})"
+                        for label, x in zip(LABELS, now, strict=True)
+                    ),
                 ]
             )
     return table(["Group", "Parameter", *LABELS], rows)
 
 
-def durations(data):
-    """Differences of strength between heats at short, middle and long life."""
+def onestep(data):
+    """Established effects when the parameter enters the regression of the tests itself."""
     rows = []
     for n in STEELS:
-        s = data[n][FIRST]["spread of strength"]
-        rows.append(
-            [n, *(f"{x['reduced stress']:.2f}: {100 * x['spread']:.0f} %" for x in s.values())]
-        )
-    return table(["Group", "Short life", "Middle", "Long life"], rows)
+        for v in (FIRST, *LATER):
+            for label in LABELS:
+                for key, x in (
+                    data[n]
+                    .get(v, {})
+                    .get("effects", {})
+                    .get(label, {})
+                    .get("parameters", {})
+                    .items()
+                ):
+                    if "one step" not in x:
+                        continue
+                    y = x["one step"]
+                    factor = 100 if "exponent" in label else 100 * np.exp(y["slope"])
+                    rows.append(
+                        [
+                            n + ("" if v == FIRST else ", " + v.removeprefix("with ")),
+                            label,
+                            key,
+                            percent(x["slope"], label) + " %",
+                            f"{percent(y['slope'], label)} ± {factor * y['error']:.0f} %",
+                            f"{max(y['ratio'], 0):.1f}",
+                        ]
+                    )
+    return table(
+        [
+            "Group",
+            "Quantity",
+            "Parameter",
+            "Effect from the values of the heats",
+            "Effect in the regression of the tests",
+            "Twice the gain in ln likelihood (5 % limit 3.8)",
+        ],
+        rows,
+    )
+
+
+def durations(data):
+    """Spread of strength between heats at two lives, in series that contain both."""
+    rows = []
+    for n in STEELS:
+        x = data[n][FIRST]["series"]
+        rows.append([n, x["series"], *(f"{v:.2f}" for v in x["spread"])])
+    return table(["Group", "Series", "Short life", "Long life"], rows)
 
 
 def outcomes(data):
@@ -235,14 +293,23 @@ def outcomes(data):
 def numbers(data):
     """Single numbers of the text."""
     first = {n: data[n][FIRST] for n in NAMES}
+    large = [first[n] for n in STEELS]
     out = {
         "heats": sum(r["heats"] for r in first.values()),
         "ratio": span(
-            [r["exponents"]["highest"] / r["exponents"]["lowest"] for r in first.values()], "{:.0f}"
+            [r["exponents"]["highest"] / r["exponents"]["lowest"] for r in large], "{:.0f}"
         ),
         "share": span(
-            [100 * r["exponents"]["from stress and temperature"] for r in first.values()], "{:.0f}"
+            [100 * r["exponents"]["from stress and temperature"] for r in large], "{:.0f}"
         ),
+        "lifeshare": span(
+            [100 * r["exponents"]["from life and temperature"] for r in large], "{:.0f}"
+        ),
+        "corV": span(list(data["correlations"][FIRST].values())),
+        "corW": span(list(data["correlations"][LATER[0]].values())).replace("-", "−"),
+        "median": span([r["exponents"]["median"] for r in large], "{:.1f}"),
+        "range": f"{min(r['exponents']['lowest'] for r in large):.1f} and "
+        f"{max(r['exponents']['highest'] for r in large):.1f}",
         "tests": f"{sum(r['tests'] for r in first.values()):,}",
     }
     for n, short in zip(STEELS, ("2", "9", "12", "304"), strict=True):
@@ -254,6 +321,11 @@ def numbers(data):
                 "{:.0f}",
             )
             out[f"d{name}{short}"] = f"{100 * e['spread']:.0f}"
+            if e["grades"]:
+                kinds = e["grades"]
+                extra = "" if name == "s" else name
+                out[f"g{extra}{short}"] = f"{100 * max(kinds['other heats of the grade'], 0):.0f}"
+                out[f"o{extra}{short}"] = f"{100 * max(kinds['grade left out'], 0):.0f}"
         for key, short_key in (
             ("V", "V"),
             ("W", "W"),
@@ -266,9 +338,11 @@ def numbers(data):
             for label, name in zip(LABELS, ("s", "a", "b"), strict=True):
                 x = first[n]["effects"][label]["parameters"].get(key)
                 if x:
-                    out[f"{name}{short}{short_key}"] = percent(x["slope"])
+                    out[f"{name}{short}{short_key}"] = percent(x["slope"], label)
                     out[f"t{name}{short}{short_key}"] = f"{x['t']:.1f}".replace("-", "−")
                     out[f"p{name}{short}{short_key}"] = f"{x['p']:.3f}"
+    steps = first["9Cr, life"]["effects"]["exponent at equal life"]["parameters"]
+    out["v1"] = percent(steps["V"]["one step"]["slope"], "exponent")
     return out
 
 
@@ -281,8 +355,18 @@ def page(data):
         later = data[n].get(LATER[0], {}).get("effects")
         out[n] = {
             "curves": r["curves"],
+            "share": round(100 * r["exponents"]["from stress and temperature"]),
             "values": {
                 x: [[round(v, 4) for v in row] for row in r["effects"][x]["values"]] for x in LABELS
+            },
+            "grades": {
+                x: [
+                    round(r["effects"][x]["grades"][k], 2)
+                    for k in ("other heats of the grade", "grade left out")
+                ]
+                if r["effects"][x]["grades"]
+                else None
+                for x in LABELS
             },
             "predicted": {x: round(r["effects"][x]["predicted"]["linear"], 2) for x in LABELS},
             "effects": {
@@ -305,7 +389,13 @@ def page(data):
             if later
             else None,
         }
-    return out
+    with (HERE / "../stress-exponent/data/two_speeds.csv").open(encoding="utf-8") as file:
+        speeds = [
+            [float(row["ratio"]), float(row["rate"])]
+            for row in csv.DictReader(file)
+            if row["slower"] == "100" and float(row["step"]) == 1 and row["cell"] == "30"
+        ]
+    return {"groups": out, "speeds": speeds}
 
 
 def main():
@@ -313,7 +403,7 @@ def main():
     data = json.loads((HERE / "results.json").read_text(encoding="utf-8"))
     blocks = {
         f.__name__: f(data)
-        for f in (groups, factors, spreads, parameters, grades, durations, outcomes)
+        for f in (groups, factors, spreads, parameters, onestep, grades, durations, outcomes)
     }
     single = numbers(data)
     packed = json.dumps(page(data), ensure_ascii=False, separators=(",", ":"))

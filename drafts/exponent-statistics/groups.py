@@ -33,6 +33,23 @@ def parameters(row):
     return out
 
 
+def grade(row):
+    """Coarse grade of a ferritic heat: with or without vanadium, content of molybdenum and W."""
+    tungsten = 0 if row["W"] < 0.5 else 1 if row["W"] < 1.4 else 2
+    vanadium = "V" if row["V"] >= 0.1 else "-"
+    return f"{vanadium} Mo{row['Mo']:.0f} W{tungsten}"
+
+
+def repeats(rows, others):
+    """Whether at least 80 % of the tests of a heat are those of a heat that is included already."""
+    tests = {(r["stress_MPa"], r["kelvin"], r["rupture_h"]) for r in rows}
+    return any(
+        len(tests & {(r["stress_MPa"], r["kelvin"], r["rupture_h"]) for r in old})
+        >= 0.8 * len(tests)
+        for _, old in others
+    )
+
+
 def usable(params, names):
     """Parameters with at least five different values and no gap."""
     keep = {}
@@ -62,7 +79,7 @@ def ferritic(shortest=0.0, fewest=8):
             continue
         cr = rows[0]["Cr"]
         name = "2.25Cr" if cr < 4 else "9Cr" if 8 <= cr <= 10.5 else "12Cr" if cr > 10.5 else None
-        if name:
+        if name and not repeats(rows, found[name]):
             found[name].append((key, rows))
     out = {}
     for name in ("2.25Cr", "9Cr", "12Cr"):
@@ -73,6 +90,7 @@ def ferritic(shortest=0.0, fewest=8):
             [r["kelvin"] for _, r in tests],
             np.log([r["rupture_h"] for _, r in tests]),
         )
+        group.grade = np.array([grade(rows[0]) for _, rows in found[name]])
         params = {i: parameters(rows[0]) for i, (_, rows) in enumerate(found[name])}
         kinds = [tuple(rows[0][e] for e in ELEMENTS) for _, rows in found[name]]
         number = {k: i for i, k in enumerate(dict.fromkeys(kinds))}
@@ -88,7 +106,9 @@ def rates(fewest=4):
     for r in table(DATA / "creep-tests.csv"):
         if r["duplicate_of"] or r["exclude"] == "rate" or not r["rate_percent_per_h"]:
             continue
-        if r["aged_h"] or not r["heat_id"]:
+        if r["aged_h"] or "aged" in r["condition"] or not r["heat_id"]:
+            continue
+        if r["steel"] == "304" and r["condition"] == "M":  # mill-annealed
             continue
         heats[r["steel"], r["heat_id"]].append(r)
     out = {}

@@ -34,6 +34,7 @@ class Group:
         self.z = (1 / self.kelvin - 1 / self.t0) / GAS
         self.single = np.ptp(self.kelvin) < 1
         self.degree = degree
+        self.grade = None  # coarse grade of each heat
         self.rows = [np.flatnonzero(self.heat == h) for h in range(len(self.names))]
 
     @property

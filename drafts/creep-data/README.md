@@ -33,8 +33,8 @@ source states them.
 | `doe-id14712-5` | mod. 9Cr-1Mo | 205 | 151 | 205 | 0 | 450 to 650 | 43,918 |
 | `ornl-tm-2018-972` | optimised Grade 92 | 25 | 18 | 22 | 0 | 550 to 650 | 39,863 |
 | `ornl-5565` | 304 | 95 | 0 | 84 | 50 | 482 to 871 | 22,222 |
-| `sikka-1975` | 304, 316 | 131 | 129 | 131 | 82 | 538 to 649 | 5,260 |
-| **Different tests** | | **1350** | **1027** | **1137** | | | |
+| `sikka-1975` | 304, 316 | 131 | 129 | 131 | 91 | 538 to 649 | 5,260 |
+| **Different tests** | | **1341** | **1018** | **1128** | | | |
 <!-- /counts -->
 
 A test that two sources give appears twice. The second row names the first in `duplicate_of`. An
@@ -109,7 +109,9 @@ creep rate multiplied by the time between 1 and 2 % strain does not exceed 1 %. 
   no composition here.
 - The sources define the strain at rupture and the onset of tertiary creep in different ways.
 - Duplicates are recognised by heat, temperature, stress, life and rate. Two tests of one heat under
-  the same conditions with equal results would be taken for one.
+  the same conditions with equal results would be taken for one. Tests of two sources whose lives agree
+  within 0.3 % are taken as one test even if the sources state different creep rates; the column `note`
+  then gives the other rate.
 - ORNL-5285, ORNL-5565 and ORNL/TM-9896 carry an old notice that restricted their distribution. In the
   files that the United States Department of Energy now offers to the public the notice is crossed
   out, in one with the remark "approved for public release".

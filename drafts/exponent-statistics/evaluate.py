@@ -51,6 +51,7 @@ def subset(group, params, cluster, keep):
     small = Group(
         group.names[group.heat][of], group.stress[of], group.kelvin[of], group.y[of], group.degree
     )
+    small.grade = group.grade[keep]
     return (
         small,
         usable({h: {k: v[h] for k, v in params.items()} for h in small.names}, small.names),
@@ -100,7 +101,7 @@ def exponents(result):
     """
     g, b = result.group, result.b[result.group.heat]
     u = (1 + b[:, 3]) * (g.x - b[:, 1])
-    whole = np.abs(g.basis(u, 1) @ result.beta) * (1 + b[:, 3])
+    whole = -(g.basis(u, 1) @ result.beta) * (1 + b[:, 3])
     y = g.parts(result.beta, result.b)[0]
     target = np.log(np.maximum(whole, 0.2))
 
@@ -113,6 +114,7 @@ def exponents(result):
         return float(1 - rest.var() / target.var())
 
     return {
+        "not positive": int((whole <= 0).sum()),
         "lowest": float(np.quantile(whole, 0.05)),
         "median": float(np.median(whole)),
         "highest": float(np.quantile(whole, 0.95)),
@@ -142,6 +144,29 @@ def curves(result):
             [[float(f"{v:.4g}") for v in row] for row in (np.exp(grid + g.x0), n, np.exp(y))]
         )
     return {"celsius": float(kelvin - 273.15), "heats": out}
+
+
+def series(group):
+    """Spread of ln strength between heats at two lives (or rates) that the same heats reach.
+
+    Only series of one heat at one temperature that contain both lives are used, with linear
+    interpolation between neighbouring tests. The mean of each temperature is subtracted.
+    """
+    short, long = (np.log(1e1), np.log(1e3)) if group.single else (np.log(300.0), np.log(1e4))
+    found = {}
+    for r in group.rows:
+        for kelvin in np.unique(group.kelvin[r].round()):
+            s = r[np.abs(group.kelvin[r] - kelvin) < 1]
+            s = s[np.argsort(group.y[s])]
+            if len(s) >= 3 and group.y[s[0]] <= short and group.y[s[-1]] >= long:
+                pair = np.interp([short, long], group.y[s], group.x[s])
+                found.setdefault(kelvin, []).append(pair)
+    found = [np.array(v) for v in found.values() if len(v) >= 4]
+    if not found:
+        return None
+    rest = np.concatenate([v - v.mean(0) for v in found])
+    free = len(rest) - len(found)
+    return {"series": len(rest), "spread": [float(x) for x in np.sqrt((rest**2).sum(0) / free)]}
 
 
 def strength_spread(result):
@@ -192,6 +217,10 @@ def effects(group, fits, params, cluster, rng):
                 "established": bool(p[i] < 0.05 and gain >= 0.05),
             }
         best = {k: hs.left_out(v, e, cols, k) for k in ("linear", "nonlinear")}
+        kinds = None
+        if group.grade is not None:
+            first = [np.flatnonzero(cluster == c)[0] for c in np.unique(cluster)]
+            kinds = group.grade[first]
         out[label] = {
             "spread": spread,
             "limit": limit,
@@ -199,6 +228,9 @@ def effects(group, fits, params, cluster, rng):
             "parameters": table,
             "predicted": {k: b[0] for k, b in best.items()},
             "most": best["linear"][1],
+            "grades": hs.between_grades(v, e, cols, kinds)
+            if kinds is not None and len(set(kinds)) > 2
+            else None,
             "values": [
                 [float(x) for x in row] for row in zip(v, e, best["linear"][2], strict=True)
             ],
@@ -249,6 +281,8 @@ def one(task):
     null, full = fits["km" + q], fits["km" + q + "d"]
     cnull, cfull = fits["km" + q + ", correlated"], fits["km" + q + "d, correlated"]
     life = fits["m" + q + "d, correlated"]
+    settled = {k: f for k, f in fits.items() if f.converged and "m" in k and "d" in k.split(",")[0]}
+    chosen = min(settled, key=lambda k: settled[k].aicc)
     ratio = cnull.minus2ll - cfull.minus2ll
     extra = len(cfull.theta) - len(cnull.theta)
     out = {
@@ -269,9 +303,11 @@ def one(task):
             k: exact(fits[k], rng) for k in ("km" + q + ", correlated", "km" + q + "d, correlated")
         },
         "converged": {k: bool(f.converged) for k, f in fits.items()},
-        "exponents": exponents(cfull),
+        "model of the exponents": chosen,
+        "exponents": exponents(settled[chosen]),
+        "series": series(group),
         "spread of strength": strength_spread(life),
-        "curves": curves(cfull) if variant == PLANNED[0] else None,
+        "curves": curves(settled[chosen]) if variant == PLANNED[0] else None,
         "correlated": {
             "ratio": float(ratio),
             "p": float(chi2.sf(ratio, extra)),
@@ -352,6 +388,22 @@ def independent(out):
     return found
 
 
+def correlations():
+    """Correlation coefficients between parameters of the 9Cr heats that vary together."""
+    groups = {v: data("9Cr, life", v)[1] for v in (PLANNED[0], *LATER)}
+    wanted = {
+        PLANNED[0]: list(combinations(("V", "N", "Nb", "normalising temperature"), 2)),
+        LATER[0]: [("W", "Si"), ("W", "Mo")],
+    }
+    out = {}
+    for variant, pairs in wanted.items():
+        params = groups[variant]
+        for a, b in pairs:
+            r = np.corrcoef(params[a], params[b])[0, 1]
+            out.setdefault(variant, {})[f"{a}, {b}"] = float(r)
+    return out
+
+
 def main():
     """Runs all groups and variants in parallel."""
     tasks = list(product(NAMES, PLANNED)) + list(product(("9Cr, life", "12Cr, life"), LATER))
@@ -361,6 +413,7 @@ def main():
             out[name][variant] = result
             print(name, variant, result["heats"], "heats", flush=True)
     out["other data"] = independent(out)
+    out["correlations"] = correlations()
     text = json.dumps(out, indent=1, ensure_ascii=False)
     (HERE / "results.json").write_text(text + "\n", encoding="utf-8")
 

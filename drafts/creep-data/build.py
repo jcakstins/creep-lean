@@ -324,8 +324,10 @@ def duplicates(rows):
     """Marks a test that an earlier source gives as well.
 
     Two rows of different sources are the same test if heat and temperature agree, the stress agrees
-    within 1.5 %, and both the life and the rate agree within 1 % where both are given; at least one
-    of the two must be given in both. Each test is used once.
+    within 1.5 %, and both the life and the rate agree within 1.2 % where both are given. At least
+    one of the two must be given in both. If the life agrees within 0.3 %, it is the same test
+    whatever the rate: the sources evaluated or rounded the rate differently, which is noted. Each
+    test is used once.
     """
 
     def same(a, b, key, limit):
@@ -344,8 +346,12 @@ def duplicates(rows):
             if row["aged_h"] != other["aged_h"] or not same(row, other, "stress_MPa", 0.015):
                 continue
             agree = [same(row, other, k, 0.012) for k in ("rupture_h", "rate_percent_per_h")]
-            if False in agree or agree == [None, None]:
+            one = same(row, other, "rupture_h", 0.003)
+            if (False in agree and not one) or agree == [None, None]:
                 continue
+            if one and agree[1] is False:
+                text = f"rate in {other['id']}: {other['rate_percent_per_h']}"
+                row["note"] = "; ".join(x for x in (row["note"], text) if x)
             row["duplicate_of"] = other["id"]
             used.add((other["id"], row["source"]))
             break

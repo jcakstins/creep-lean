@@ -59,7 +59,8 @@ def permutation(value, error, cols, rng, draws=5000):
     )
     p = ((largest[:, None] >= np.abs(t)).sum(0) + 1) / (draws + 1)
     limit = float(np.quantile(largest, 0.95))
-    power = (limit + norm.ppf(0.8)) / np.sqrt(weight.sum())
+    ratio = (limit + norm.ppf(0.8)) / np.sqrt(len(value))  # to the scatter that remains
+    power = ratio / np.sqrt(1 + ratio**2) * np.sqrt(len(value) / weight.sum())
     return t, slope, limit, p, power
 
 
@@ -129,6 +130,37 @@ def left_out(value, error, cols, method):
         bottom += weight[i] * (value[i] - mean) ** 2
         noise += weight[i] * error[i] ** 2
     return float(1 - top / bottom), float(max(1 - noise / bottom, 0.0)), guesses
+
+
+def between_grades(value, error, cols, grade):
+    """Prediction from the other heats of the same grade, and for grades left out altogether.
+
+    Both are fractions of the mean squared departure as in left_out. A heat whose grade has no other
+    heat receives the mean of all others.
+    """
+    weight = 1 / (error**2 + spread_of(value, error) ** 2)
+    n = np.arange(len(value))
+
+    def mean(keep):
+        return weight[keep] @ value[keep] / weight[keep].sum()
+
+    alone, same, base, other = (np.zeros(len(value)) for _ in range(4))
+    for i in n:
+        peers, out = (grade == grade[i]) & (n != i), grade != grade[i]
+        alone[i] = mean(n != i)
+        same[i] = mean(peers) if peers.any() else alone[i]
+        base[i] = mean(out)
+        known = (cols[out], value[out], error[out])
+        other[i] = predict(known, cols[i : i + 1], "linear")[0]
+
+    def part(guess, reference):
+        return float(1 - weight @ (value - guess) ** 2 / (weight @ (value - reference) ** 2))
+
+    return {
+        "grades": len(set(grade)),
+        "other heats of the grade": part(same, alone),
+        "grade left out": part(other, base),
+    }
 
 
 def bootstrap(null, full, rng, draws=200):
