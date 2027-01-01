@@ -54,7 +54,7 @@ theorem Example.solution_applied : (1 : ℝ) = 1 * exp (-(5 * 2)) + 5 / 5 * (1 -
 /-- `criterionHigh` applied to numbers: the constant excess 0.1 satisfies `L' = 5 - 50 L`, with the
 exponent 5 of the adapted rate and the stress that rises by `ln σ = 2`. -/
 theorem Example.criterionHigh_applied :
-    (∀ x ∈ Icc (0 : ℝ) 2, (0 : ℝ) ≤ 0.1 ∧ exp 0.1 ≤ 1.11) ∧
+    (∀ x ∈ Icc (0 : ℝ) 2, (0 : ℝ) ≤ 0.1 ∧ (0.1 : ℝ) ≤ 0.1 ∧ exp 0.1 ≤ 1.11) ∧
       |((5 : ℝ) * 2 + (0.1 - 0.1)) / 2 - 5| ≤ 0.1 / 2 :=
   criterionHigh (L := fun _ => 0.1) (P := fun _ => 50) (d := 5) two_pos (by norm_num)
     (fun x _ => (hasDerivAt_const x _).congr_deriv (by norm_num)) (by norm_num) le_rfl

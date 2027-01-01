@@ -105,7 +105,7 @@ that of the adapted rate, `m`, by at most `0.1/X`. -/
 theorem criterionHigh {L P : ℝ → ℝ} {m d X : ℝ} (hX : 0 < X) (hd : 0 ≤ d)
     (hL : ∀ x ∈ Icc 0 X, HasDerivAt L (d - P x * L x) x) (start : 0 ≤ L 0) (start' : L 0 ≤ 0.1)
     (high : ∀ x ∈ Icc 0 X, 10 * d ≤ P x) :
-    (∀ x ∈ Icc 0 X, 0 ≤ L x ∧ exp (L x) ≤ 1.11) ∧
+    (∀ x ∈ Icc 0 X, 0 ≤ L x ∧ L x ≤ 0.1 ∧ exp (L x) ≤ 1.11) ∧
       |(m * X + (L X - L 0)) / X - m| ≤ 0.1 / X := by
   have sub : ∀ x ∈ Icc 0 X, Icc 0 x ⊆ Icc 0 X := fun x hx => Icc_subset_Icc le_rfl hx.2
   have pos : ∀ x ∈ Icc 0 X, 0 ≤ L x := fun x hx =>
@@ -122,7 +122,7 @@ theorem criterionHigh {L P : ℝ → ℝ} {m d X : ℝ} (hX : 0 < X) (hd : 0 ≤
           norm_num
       _ ≤ 2.7182818286 := exp_one_lt_d9.le
       _ ≤ 1.11 ^ 10 := by norm_num
-  refine ⟨fun x hx => ⟨pos x hx, (exp_le_exp.2 (top x hx)).trans factor⟩, ?_⟩
+  refine ⟨fun x hx => ⟨pos x hx, top x hx, (exp_le_exp.2 (top x hx)).trans factor⟩, ?_⟩
   have last := right_mem_Icc.2 hX.le
   rw [show (m * X + (L X - L 0)) / X - m = (L X - L 0) / X by field_simp; ring, abs_div,
     abs_of_pos hX]

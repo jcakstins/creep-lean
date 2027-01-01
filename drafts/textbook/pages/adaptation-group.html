@@ -18,7 +18,7 @@ $v$ | speed of the crack tip | m/h
 <lean name="CrackTipExponentNotes.group"></lean>
 <h2>Linear adaptation</h2>
 <status kind="proved" by="CrackTipExponentNotes.linearLaw CrackTipExponentNotes.adaptation CrackTipExponentNotes.solution CrackTipExponentNotes.approach CrackTipExponentNotes.meanExponent"></status>
-<p>A simple law shows what happens between the limits. The excess $L$ is the logarithm of the creep rate divided by the adapted rate at the same stress. The law has constant exponents $n_{\mathrm i}$ and $n_{\mathrm m}$, and creep at constant stress changes the excess at the rate $c=-h\,L\,\rate$, in proportion to the excess. For $h\ge0$ and $\rate\ge 0$ it satisfies the conditions on $c$ in Theorems A and C. This law is a definition and not a measured property of steel. Equation [[path-theorems:e3]] of [[path-theorems]], divided by $x' = p\,v/r$, gives</p>
+<p>A simple law shows what happens between the limits. The adapted rate is the creep rate at which creep at constant stress neither hardens nor softens the material ([[path-theorems]]). The excess $L$ is the logarithm of the creep rate divided by the adapted rate at the same stress, and $L=0$ in the adapted state. The law has a constant exponent $n_{\mathrm i}$ at constant state and a constant exponent $n_{\mathrm m}$ of the adapted rate, and creep at constant stress changes the excess at the rate $c=-h\,L\,\rate$, in proportion to the excess. For $h\ge0$ and $\rate\ge 0$ it satisfies the conditions on $c$ in Theorems A and C. This law is a definition and not a measured property of steel. Equation [[path-theorems:e3]] of [[path-theorems]], divided by $x' = p\,v/r$, gives</p>
 <eq id="e2">\frac{\dd L}{\dd x} = (n_{\mathrm i}-n_{\mathrm m}) - \varPi \,L</eq>
 <p>Let $\varPi\,$ be constant and different from zero on the path. Then the only solution with the excess $L_0$ at the start is</p>
 <eq id="e3">L = L_0\,e^{-\varPi x} + \frac{n_{\mathrm i}-n_{\mathrm m}}{\varPi }\left(1-e^{-\varPi x}\right)</eq>
@@ -33,8 +33,8 @@ $S,\ y$ | logarithms of the adapted rate and of the creep rate | none
 $n_{\mathrm i},\ n_{\mathrm m}$ | exponent at constant state and exponent of the minimum creep rate | none
 $x$ | logarithm of $\sigma/\sigma_0$ | none
 $X$ | value of $x$ at the end of the path, $\ln(\sigma_1/\sigma_0)$ | none
+$\sigma_0,\ \rate_0$ | stress and creep rate at the start of the path | MPa, 1/h
 $\sigma_1,\ \rate_1$ | stress and creep rate at the end of the path | MPa, 1/h
-$\rate_0$ | creep rate at the start of the path | 1/h
 $e$ | base of the natural logarithm | none
 </symbols>
 <details class="more"><summary>Solution of [[:e2]] and derivation of [[:e4]]</summary>
@@ -102,15 +102,15 @@ $\omega$ | ratio of the creep rate to the elastic strain rate, of the order of 1
 
 <h2>Criterion for the evaluation with data</h2>
 <status kind="open">Not evaluated</status>
-<p>The criterion was written down before data on crack growth were searched. It is for linear adaptation, equation [[:e2]], with $n_{\mathrm i}\ge n_{\mathrm m}$, and for a path on which $\ln\sigma$ increases by $X\gt0$. The group may vary along the path. A row applies if its condition on the group holds at every point of the path and if the conditions in its second column are met.</p>
+<p>The limits 10 and 0.1 were written down before data on crack growth were searched. The further conditions were added with the proofs. The criterion is for linear adaptation, equation [[:e2]], with $n_{\mathrm i}\ge n_{\mathrm m}$, and for a path on which $\ln\sigma$ increases by $X\gt0$. The group may vary along the path. The mean exponent is the left side of [[:e4]]. A row applies if its condition on the group holds at every point of the path and if the conditions in its second column are met.</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Group</th><th>Further conditions</th><th>Exponent of the criterion</th><th>Result</th></tr></thead><tbody>
 <tr><td>$\varPi \gt 10\,(n_{\mathrm i}-n_{\mathrm m})$</td><td>Excess between 0 and 0.1 at the start</td><td>That of the minimum creep rate, $n_{\mathrm m}$</td><td>The excess stays between 0 and 0.1. The creep rate is at least the adapted rate and exceeds it by at most 11 %. The mean exponent differs from $n_{\mathrm m}$ by at most $0.1/X$</td></tr>
 <tr><td>$0\le\varPi \lt 0.1$</td><td>Start in the adapted state, $X\le1$</td><td>That at constant state, $n_{\mathrm i}$</td><td>The mean exponent is at most $n_{\mathrm i}$, and it is smaller by at most 5 % of $n_{\mathrm i}-n_{\mathrm m}$</td></tr>
-<tr><td>Any other path</td><td>None</td><td>None</td><td>The criterion names no exponent. For a constant positive group and a start in the adapted state the limits [[:e5]] remain valid</td></tr></tbody></table></div>
-<p><status kind="proved" by="CrackTipExponentNotes.criterionHigh CrackTipExponentNotes.criterionLow CrackTipExponent.variableGroup">Proved: the results of the first two rows</status> The choice of the limits 10, 0.1 and 1 is a convention.</p>
+<tr><td>Any other path</td><td>No further condition</td><td>No exponent</td><td>For a constant positive group and a start in the adapted state the limits [[:e5]] remain valid</td></tr></tbody></table></div>
+<p><status kind="proved" by="CrackTipExponentNotes.criterionHigh CrackTipExponentNotes.criterionLow CrackTipExponent.variableGroup">Proved: the results of the first two rows</status> The choice of the limits 10, 0.1 and 1 is a convention. If both rows apply, the two exponents differ by less than 0.01.</p>
 <lean name="CrackTipExponentNotes.criterionHigh"></lean>
 <lean name="CrackTipExponentNotes.criterionLow"></lean>
-<p>For the first row let $0\le L\le0.1$ at the start. If $L$ were to leave this range upwards, [[:e2]] would give at $L=0.1$ a change of at most $(n_{\mathrm i}-n_{\mathrm m})-10\,(n_{\mathrm i}-n_{\mathrm m})\cdot0.1=0$. At $L=0$ the change is $n_{\mathrm i}-n_{\mathrm m}\ge0$. So $L$ stays in the range. With $e^{0.1}\lt1.11$ this limits the creep rate. The logarithm of the creep rate increases by $n_{\mathrm m}X+L(X)-L_0$, and $\lvert L(X)-L_0\rvert\le0.1$. Division by $X$ gives the limit of the mean exponent. On a short path this limit is wide: for an increase of the stress by 10 % it is 1.05.</p>
+<p>For the first row let $0\le L\le0.1$ at the start. Where $L\gt0.1$, [[:e2]] gives a change of at most $(n_{\mathrm i}-n_{\mathrm m})-10\,(n_{\mathrm i}-n_{\mathrm m})\cdot0.1=0$. Where $L\lt0$, the change is at least $n_{\mathrm i}-n_{\mathrm m}\ge0$, because the group is positive. By the lemma of [[path-theorems]], applied to $L$ and to $0.1-L$, $L$ stays in the range. With $e^{0.1}\lt1.11$ this limits the creep rate. The logarithm of the creep rate increases by $n_{\mathrm m}X+L(X)-L_0$, and $\lvert L(X)-L_0\rvert\le0.1$. Division by $X$ gives the limit of the mean exponent. On a short path this limit is wide: for an increase of the stress by 10 % it is 1.05.</p>
 <p>For the second row let the group lie between 0 and $\varPi_{\max}$ at every point of the path, and let $L_0=0$. Then [[:e2]] gives $L\ge0$, hence $L\le (n_{\mathrm i}-n_{\mathrm m})\,x$, and with this</p>
 <eq>\begin{aligned}\frac{\dd L}{\dd x} &\ge (n_{\mathrm i}-n_{\mathrm m})\,(1-\varPi_{\max}\,x)\\[4pt] \bar n &\ge n_{\mathrm i}-(n_{\mathrm i}-n_{\mathrm m})\,\frac{\varPi_{\max}X}{2}\end{aligned}</eq>
 <p>For $\varPi_{\max}=0.1$ and $X\le1$ the last term is at most 5 % of the difference.</p>
@@ -119,7 +119,7 @@ $\varPi_{\max}$ | largest value of the group on the path | none
 </symbols>
 <lean name="CrackTipExponent.variableGroup"></lean>
 <h3>Hardening in Theorem B</h3>
-<p>Both rows of the criterion rest on the law [[:e2]]. Theorem B of [[path-theorems]], which holds for other laws, contains the hardening $H$ and not $h$.</p>
+<p>The first two rows of the criterion rest on the law [[:e2]]. Theorem B of [[path-theorems]], which holds for other laws, contains the hardening $H$ and not $h$.</p>
 <p><status kind="proved" by="CrackTipExponentNotes.hardening">Proved: for linear adaptation with $h\ge0$ and an excess of at most $L_{\max}$, $H = h\,L_{\max}$ satisfies the condition of Theorem B on creep at constant stress</status></p>
 <lean name="CrackTipExponentNotes.hardening"></lean>
 <symbols>
