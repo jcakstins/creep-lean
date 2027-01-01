@@ -1,6 +1,12 @@
 # Stress relaxation and the change of microstructure during creep of 9 to 12 % Cr steels
 
-**Status: draft.** The theorems are proved in Lean 4. The evaluation has not yet been reviewed independently.
+**Status: draft under correction.** The theorems are proved in Lean 4. Two independent reviewers found
+errors in the evaluation, and the text below and the page do not contain the corrections yet. Not to be
+relied on are: the conclusion on the activation energy Q_r along relaxation curves, the verdict on criterion
+P14 for Grade 91 steel, the statement that the error of the stress is small, and the factor of 1.8 to 3.3
+between n_i and the exponent of the minimum creep rate, which uses interrupted tests. The condition that
+the exponent does not decrease with stress is missing where one state variable is excluded. The programs
+and the data files are ahead of the text.
 
 ## Abstract
 

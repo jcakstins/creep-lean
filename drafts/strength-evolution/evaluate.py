@@ -13,6 +13,7 @@ from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
+import timescales
 from scipy.optimize import least_squares
 
 HERE = Path(__file__).parent
@@ -189,6 +190,20 @@ def exponents(pipe: Pipe) -> str:
     return "\n".join(lines)
 
 
+def published() -> str:
+    """Exponents of the minimum creep rate of P92 at 650 °C up to 125 MPa from other authors."""
+    groups = defaultdict(list)
+    for row in read("p92-minimum.csv"):
+        groups[row["reference"]].append([float(row["stress"]), float(row["rate"])])
+    words = []
+    for k in ("23", "35"):
+        x, y = np.log(np.array(groups[k])).T
+        words.append(
+            f"{np.polyfit(x, y, 1)[0]:.1f} from {min(groups[k])[0]:.0f} to {max(groups[k])[0]:.0f} MPa (Ref. {k} of [1])"
+        )
+    return f"Tests of other authors on other P92 products at 650 °C, plotted in Fig. 7 of [1], give exponents of {' and '.join(words)}. The fits of [1] to all sources have exponents of 3.3 from 40 to 85 MPa, 5.8 from 85 to 140 MPa and 22 above."
+
+
 def states(pipe: Pipe) -> tuple[str, list]:
     """Method of equal state."""
     lines = [
@@ -247,15 +262,9 @@ def ranges(pipe: Pipe, found: list) -> tuple[str, dict]:
     words = "; ".join(
         f"{t} at {s} MPa, {min(v):.1f} to {max(v):.1f}" for (s, t), v in values.items()
     )
-    data, apart = others(), []
-    for width in WIDTHS[1:]:
-        a, b = (local(data[k][data[k][:, 0] > 10], 72, width) for k in CROSS)
-        if a and b:
-            apart.append((a["n"], b["n"], b["rate"] / a["rate"]))
-    one, other, rate = zip(*apart, strict=True)
     return (
         f"The errors in the table contain the scatter of the points only. If the local values are formed from points within a factor of {WIDTHS[0]} to {WIDTHS[-1]} of the stress, and the creep rate is varied by factors of {SCALE[0]} and {SCALE[-1]}, n_i is: {words}.",
-        {"n_i": values, "crossing": (one, other, rate)},
+        {"n_i": values},
     )
 
 
@@ -320,38 +329,64 @@ def grade91() -> str:
 
 
 CROSS = ("JAEA 550 0.1", "JAEA 550 0.2")
+CROSSINGS = (
+    (*CROSS, 72),
+    ("JAEA 550 0.3", "JAEA 550 0.4535", 160),
+    ("JAEA 550 0.2", "JAEA 550 0.4535", 120),
+)
 
 
 def crossing() -> tuple[str, list]:
-    """Two relaxation tests at one temperature with the same stress and rate."""
-    data = others()
+    """Points at which two relaxation tests at 550 °C have nearly the same stress and rate."""
+    whole = others()
     lines = [
-        "| Stress, MPa | Time, h | Ratio of the rates, 0.2 % to 0.1 % | n_r, 0.1 % | n_r, 0.2 % | Difference in standard errors |",
+        "| Total strain, % | Stress, MPa | Time, h | Ratio of the rates | n_r, first test | n_r, second test |",
         "|---|---|---|---|---|---|",
     ]
     found = []
-    for s in (84, 80, 76, 72, 70):
-        a, b = (local(data[k][data[k][:, 0] > 10], s, 1.2) for k in CROSS)
-        if not a or not b:
-            continue
-        apart = (a["n"] - b["n"]) / math.hypot(a["error"], b["error"])
-        found.append((s, b["rate"] / a["rate"], a, b, apart))
+    for first, second, s in CROSSINGS:
+        start = 10 if s == 72 else 0.3
+        data = {k: whole[k][whole[k][:, 0] > start] for k in (first, second)}
+        pairs = [(local(data[first], s, w), local(data[second], s, w)) for w in WIDTHS[1:]]
+        pairs = [(a, b) for a, b in pairs if a and b]
+        ratio = [b["rate"] / a["rate"] for a, b in pairs]
+        one, two_ = [a["n"] for a, _ in pairs], [b["n"] for _, b in pairs]
+        a, b = pairs[len(pairs) // 2]
+        found.append((first, second, s, ratio, one, two_, a, b))
         lines.append(
-            f"| {s} | {a['hours']:,.0f} and {b['hours']:,.0f} | {b['rate'] / a['rate']:.2f} | {a['n']:.1f} ± {a['error']:.1f} | {b['n']:.1f} ± {b['error']:.1f} | {apart:.0f} |"
+            f"| {first.split()[-1]} and {second.split()[-1]} | {s} | {two(a['hours'])} and {b['hours']:,.0f} | {min(ratio):.2f} to {max(ratio):.2f} | {min(one):.1f} to {max(one):.1f} | {min(two_):.1f} to {max(two_):.1f} |"
         )
     return "\n".join(lines), found
 
 
-def steady(spread: dict) -> str:
-    one, other, rate = spread["crossing"]
-    return f"At 72 MPa, with points within a factor of {WIDTHS[1]} to {WIDTHS[-1]} of the stress, n_r is {min(one):.1f} to {max(one):.1f} in the test at 0.1 % and {min(other):.1f} to {max(other):.1f} in that at 0.2 %, and the ratio of the rates is {min(rate):.2f} to {max(rate):.2f}."
+def drift() -> tuple[float, float]:
+    """Opposite linear drift of the two recorded stresses in MPa per 1,000 h for which n_r is equal.
+
+    n_r is taken at the time at which the recorded stress is 72 MPa.
+    """
+    data = {k: v[v[:, 0] > 10] for k, v in others().items() if k in CROSS}
+    when = {k: local(v, 72, 1.2)["hours"] for k, v in data.items()}
+
+    def slopes(d: float) -> list[float]:
+        n = []
+        for k, sign in zip(CROSS, (-1, 1), strict=True):
+            t, s = data[k].T
+            here = np.column_stack([t, s + sign * d * t / 1000])
+            n.append(local(here, 72 + sign * d * when[k] / 1000, 1.2)["n"])
+        return n
+
+    low, high = 0.0, 5.0
+    for _ in range(25):
+        middle = (low + high) / 2
+        one, other = slopes(middle)
+        low, high = (middle, high) if one > other else (low, middle)
+    return middle, one
 
 
-def faster(found: list) -> str:
-    """Difference of the slopes of two creep curves that would start from the states at the crossing."""
-    s, _, a, b, _ = min(found, key=lambda c: abs(math.log(c[1])))
-    value = (a["n"] - b["n"]) * (a["rate"] + b["rate"]) / 2 / s
-    return f"At {s} MPa the two rates differ by {100 * abs(b['rate'] / a['rate'] - 1):.0f} %. If n_i is the same in both states, Theorem 2 gives a difference of (d ln R/dt)_c of {1000 * value:.1f}·10⁻³ per hour: at constant stress, the creep rate of the specimen with 0.2 % would increase relative to that of the other by a factor of e in about {round(1 / value, -1):.0f} h."
+def steady() -> str:
+    d, n = drift()
+    strain = d / 170e3
+    return f"Both exponents would be {n:.0f} if the recorded stress had drifted by +{d:.1f} MPa per 1,000 h in the test at 0.1 % and by −{d:.1f} MPa per 1,000 h in that at 0.2 %. This corresponds to an error of the strain of {strain * 1e5:.1f}·10⁻⁵ per 1,000 h, or to a change of the temperature of {strain / 1.2e-5:.1f} K per 1,000 h at constant length."
 
 
 PAIRS = [
@@ -359,54 +394,45 @@ PAIRS = [
     ("JAEA 500 0.3", "JAEA 550 0.3"),
     ("JRC 550 0.35 a", "JRC 600 0.35 a"),
     ("JRC 550 0.35 b", "JRC 600 0.35 b"),
+    ("JRC 550 0.35 a", "JRC 600 0.35 b"),
     ("NML 550 1.8", "NML 600 1.8"),
     ("NML 600 1.8", "NML 625 1.8"),
 ]
 
 
 def energies() -> tuple[str, list]:
-    """Activation energy of relaxation at equal total strain and stress."""
+    """Apparent activation energy of relaxation at equal total strain and stress."""
     data = others()
     about = {r["test"]: r for r in read("relaxation.csv")}
     lines = [
-        "| Source | Total strain, % | Temperatures, °C | Stress, MPa | Q_r, kJ/mol | n_r at the two temperatures |",
+        "| Source | Total strain, % | Temperatures, °C | Stress, MPa | Times, h | Q_r, kJ/mol |",
         "|---|---|---|---|---|---|",
     ]
     found = []
     for cold, hot in PAIRS:
-        one, two = data[cold], data[hot]
+        one, other = data[cold], data[hot]
         t1, t2 = (float(about[k]["celsius"]) for k in (cold, hot))
-        one, two = (c[c[:, 0] >= 0.09] if "JRC" in cold else c[c[:, 0] >= 0.3] for c in (one, two))
-        low, high = one[:, 1].min() * 1.01, two[:, 1].max() * 0.99
-        for s in (high * 0.98, low * 1.02) if high > 1.15 * low else ((low * high) ** 0.5,):
-            a, b = local(one, s, 1.35), local(two, s, 1.35)
-            if not a or not b:
-                continue
-            ease = (1 / (t1 + KELVIN) - 1 / (t2 + KELVIN)) / GAS * 1000
-            value = math.log(b["rate"] / young(t2) / (a["rate"] / young(t1))) / ease
-            error = value * math.sqrt(2) * DRIFT / (t2 - t1)
-            error = math.hypot(error, math.hypot(a["rate error"], b["rate error"]) / ease)
-            found.append((cold, t1, t2, s, value, error, a, b))
-            lines.append(
-                f"| {about[cold]['source']} | {about[cold]['strain_percent']} | {t1:.0f} and {t2:.0f} | {s:.0f} | {value:.0f} ± {error:.0f} | {a['n']:.1f} ± {a['error']:.1f}, {b['n']:.1f} ± {b['error']:.1f} |"
-            )
+        first = 0.09 if "JRC" in cold else 0.3
+        one, other = (c[c[:, 0] >= first] for c in (one, other))
+        low, high = one[:, 1].min() * 1.01, other[:, 1].max() * 0.99
+        s = (low * high) ** 0.5
+        values = []
+        for width in WIDTHS[2:]:
+            a, b = local(one, s, width), local(other, s, width)
+            if a and b:
+                ease = (1 / (t1 + KELVIN) - 1 / (t2 + KELVIN)) / GAS * 1000
+                values.append(math.log(b["rate"] / young(t2) / (a["rate"] / young(t1))) / ease)
+                times = a["hours"], b["hours"]
+        if not values:
+            continue
+        name = (
+            f"{about[cold]['source']}{' (a), (b)' if cold[-1] != hot[-1] and 'JRC' in cold else ''}"
+        )
+        found.append((cold, t1, t2, s, min(values), max(values)))
+        lines.append(
+            f"| {name} | {about[cold]['strain_percent']} | {t1:.0f} and {t2:.0f} | {s:.0f} | {two(times[0])} and {two(times[1])} | {min(values):.0f} to {max(values):.0f} |"
+        )
     return "\n".join(lines), found
-
-
-DIFFUSION = 251  # kJ/mol, self-diffusion in ferrite
-
-
-def proportional(pairs: list) -> tuple[float, float, float]:
-    """Theorem 7 (a) of the draft on the exponent, for a strength proportional to the modulus."""
-    top, kelvin = max(n["n"] for p in pairs for n in p[6:8]), max(p[2] for p in pairs) + KELVIN
-    theta = GAS * kelvin**2 * 1.09 / 1810 / (1 - 1.09 * (kelvin - 300) / 1810) / 1000
-    return DIFFUSION + theta * (top - 3), theta, top
-
-
-def limit(pairs: list) -> str:
-    value, theta, _ = proportional(pairs)
-    low = min(pairs, key=lambda p: p[4])
-    return f"For comparison, let the strength be proportional to the modulus, with θ of at most {theta:.1f} kJ/mol, and let the creep rate be proportional to the coefficient of self-diffusion of ferrite with {DIFFUSION} kJ/mol and to σ³ F(σ/s). Then Q = Q_D + θ(n − 3). With the largest n_r of Table 6, this is {value:.0f} kJ/mol. The lowest value of Table 6, {low[4]:.0f} ± {low[5]:.0f} kJ/mol, is higher by {(low[4] - value) / low[5]:.1f} standard errors."
 
 
 def common() -> str:
@@ -429,49 +455,68 @@ def common() -> str:
     )
 
 
-def criteria(pipe: Pipe, found: list, cross: list, pairs: list, spread: dict) -> str:
+def criteria(pipe: Pipe, found: list, pairs: list, spread: dict) -> str:
     used = [f for f in found if f[7]]
     everything = [n for v in spread["n_i"].values() for n in v]
-    above = [f for f in found if f[3] > pipe.minimum[f[0]]]
-    below = [f for f in found if f[3] < pipe.minimum[f[0]]]
+    short = [f for f in found if f[2]["n"] < 10 and f[0] < 120]
+    under = ", ".join(f"{f[1]} at {f[0]} MPa ({f[2]['n']:.1f})" for f in short)
+    values = ", ".join(f"{p[4]:.0f} to {p[5]:.0f}" for p in pairs)
     sixty = [f for f in used if f[0] == 60]
-    apart = abs(sixty[0][5] - sixty[1][5]) / math.hypot(sixty[0][6], sixty[1][6])
-    values = ", ".join(f"{p[4]:.0f} ± {p[5]:.0f}" for p in pairs)
-    under = [p for p in pairs if p[4] + 2 * p[5] < 669]
+    _, by_heat = timescales.heat_table()
+    each = {k: v[0]["product"][1] for k, v in by_heat.items() if not k.startswith("all")}
+    out = [k for k, (v, e) in each.items() if abs(v) > 2 * e]
+    fits = [f[6] for f in timescales.nims()[1]]
     return "\n".join(
         [
             "| Rule | Criterion | Result | Verdict |",
             "|---|---|---|---|",
-            f"| **P12a** | P92 below 120 MPa, where the exponent of the minimum creep rate is below 8: n_r ≥ 10, or a creep curve with an increasing rate | n_r is {min(f[2]['n'] for f in above):.1f} to {max(f[2]['n'] for f in above):.1f} while the rate is above the minimum creep rate, and {min(f[2]['n'] for f in below):.1f} to {max(f[2]['n'] for f in below):.1f} below it | n_r differs from the exponent of the minimum creep rate, 3.1 to 5.9, at every stress. n_r ≥ 10 is satisfied except for EFU-4 at 40 MPa as long as the rate exceeds the minimum. Below it the slope of the creep curve is not measured |",
-            "| **P12b** | No trend of n_r with stress | Decrease in P92 and in the test at 550 °C and 0.2 % | not satisfied |",
-            f"| **P13** | Description (v) requires Q_i of 669 to 819 kJ/mol, and is excluded by a value more than two standard errors below 669 | {values} kJ/mol | {len(under)} of {len(pairs)} values is below the limit. No uniform result |",
-            "| **P14** | A common factor of all rates is excluded if the activation energies of minimum creep rate and time to rupture differ by more than two standard errors | see the text above | not excluded |",
-            f"| **P15a** | n_i from 8 to 16 | {', '.join(f'{f[5]:.1f}' for f in used)} in P92, and {min(everything):.1f} to {max(everything):.1f} if the evaluation is varied | satisfied, not a blind test. No further steel with suitable tests was found |",
-            f"| **P15b** | Same n_i at the same stress from different relaxation tests | The values at 60 MPa differ by {apart:.1f} standard errors | satisfied in P92 |",
-            f"| **P15b**, Grade 91 at 550 °C | Theorem 9 | At {cross[3][0]} MPa the exponents differ by {cross[3][4]:.0f} standard errors at nearly equal rates | one state variable is not sufficient |",
+            f"| **P12a** | Where the exponent of the minimum creep rate is below 8: n_r ≥ 10, unless the creep rate at constant stress increases with strain | Satisfied at {len([f for f in found if f[0] < 120]) - len(short)} of {len([f for f in found if f[0] < 120])} points in P92. Below 10: {under}. An increasing creep rate is not shown there | not satisfied |",
+            "| **P12b** | No trend of n_r with stress | n_r decreases with the stress in P92 | not satisfied |",
+            f"| **P13** | Description (v) of the draft on the exponent is excluded by an activation energy at constant state more than two standard errors below 669 kJ/mol | Q_r of {values} kJ/mol, but the specimens of a pair are not in the same state (see Table 6) | not evaluable. The second part, ΔQ_i/Δn_i = θ_μ, is not evaluable either |",
+            f"| **P14** | One factor D(T) is excluded if the activation energies of minimum creep rate and time to rupture differ by more than two standard errors | [2]: {len(out)} of {len(each)} heats ({', '.join(out)}). [3]: not exceeded | excluded for {len(out)} of {len(each)} heats |",
+            f"| **P15a** | n_i from 8 to 16 at every intersection | {', '.join(f'{f[5]:.1f}' for f in used)} at three intersections. At the fourth, EFU-4 at 40 MPa, n_i is not determined. If the evaluation is varied, {min(everything):.1f} to {max(everything):.1f} | satisfied at three of four intersections by the central values |",
+            f"| **P15b** | Same n_i at the same stress from different relaxation tests | {sixty[0][5]:.1f} and {sixty[1][5]:.1f} at 60 MPa | satisfied, but the two states differ, so that the theory does not require equal values, and the error is about 2 |",
+            f"| **P17** | Independent data: the difference of P14 is positive by more than two standard errors | {min(fits):.0f} to {max(fits):.0f} kJ/mol in all six fits of NIMS [8]. Standard errors are not available | sign as predicted; not fully evaluable |",
         ]
     )
+
+
+def prediction() -> str:
+    lines = [
+        "| Test | Measured, MPa | Strain hardening, MPa | Time hardening, MPa |",
+        "|---|---|---|---|",
+    ]
+    for r in read("predicted.csv"):
+        m, a, b = (float(r[k]) for k in ("measured", "strain_hardening", "time_hardening"))
+        lines.append(
+            f"| {r['test']} | {m:.0f} | {a:.0f} ({100 * (a / m - 1):+.0f} %) | {b:.0f} ({100 * (b / m - 1):+.0f} %) |"
+        )
+    return "\n".join(lines).replace("-", "−").replace("−−−", "---").replace("EFU−", "EFU-")
 
 
 def tables() -> dict[str, str]:
     pipe = Pipe()
     state, found = states(pipe)
-    cross, points = crossing()
+    cross, _ = crossing()
     energy, pairs = energies()
     words, spread = ranges(pipe, found)
     return {
         "minimum": exponents(pipe),
+        "published": published(),
         "states": state,
         "ranges": words,
         "laws": laws(pipe)[0],
+        "prediction": prediction(),
         "grade 91": grade91(),
         "crossing": cross,
-        "steady": steady(spread),
-        "faster": faster(points),
+        "steady": steady(),
         "energies": energy,
-        "limit": limit(pairs),
+        "heats": timescales.heat_table()[0],
+        "descriptions": timescales.description_table()[0],
+        "degree": f"With polynomials of the third degree for the rate and of the second for the product, the four values are: {timescales.check()}.",
+        "nims": timescales.nims()[0],
         "common": common(),
-        "criteria": criteria(pipe, found, points, pairs, spread),
+        "criteria": criteria(pipe, found, pairs, spread),
     }
 
 
@@ -490,13 +535,12 @@ def figures() -> dict:
     """Numbers of the graphs in theory.html."""
     pipe = Pipe()
     _, found = states(pipe)
-    _, points = crossing()
-    _, pairs = energies()
     _, spread = ranges(pipe, found)
     _, ratios = laws(pipe)
     everything = [n for v in spread["n_i"].values() for n in v]
     lower = [1 / v for v in ratios if v < 1]
-    value, _, top = proportional(pairs)
+    _, crossed = crossing()
+    _, by_heat = timescales.heat_table()
     lowest = sorted(pipe.minimum.items())
     data = others()
     about = {r["test"]: r for r in read("relaxation.csv")}
@@ -532,14 +576,21 @@ def figures() -> dict:
             }
             for k in CROSS
         ],
-        "local": [
-            [s, *[[o["n"], o["error"], o["rate"], o["hours"]] for o in (a, b)]]
-            for s, _, a, b, _ in points
+        "crossings": [
+            [f[0], f[1], f[2], min(f[3]), max(f[3]), min(f[4]), max(f[4]), min(f[5]), max(f[5])]
+            for f in crossed
         ],
         "spread": [min(everything), max(everything)],
         "factors": [min(lower), max(lower)],
-        "limit": [DIFFUSION, value, top],
-        "energies": [[about[p[0]]["source"], p[1], p[2], p[3], p[4], p[5]] for p in pairs],
+        "heats": [
+            [k, *(v[0][name][1] for name in ("rate", "life", "product"))]
+            for k, v in by_heat.items()
+        ],
+        "nims": [f[:3] + f[4:7] for f in timescales.nims()[1]],
+        "predicted": [
+            [r["test"], *(float(r[k]) for k in ("measured", "strain_hardening", "time_hardening"))]
+            for r in read("predicted.csv")
+        ],
     }
 
 

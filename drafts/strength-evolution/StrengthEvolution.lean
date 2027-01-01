@@ -206,6 +206,20 @@ theorem oneScale {a s φ ψ : ℝ → ℝ} {k x v n q m p Q θ : ℝ} (ha : HasD
   rw [e₅, mul_div_cancel_right₀ _ steep, e₁, e₂]
   ring
 
+/-- Theorem 11 at two stresses `x₁` and `x₂` and one temperature. The ratio `p/m` is the same. -/
+theorem sameRatio {s ψ : ℝ → ℝ} {x₁ x₂ v m₁ m₂ p₁ p₂ θ : ℝ} (hs : HasDerivAt s (-θ) v)
+    (h₁ : DifferentiableAt ℝ ψ (x₁ - s v)) (h₂ : DifferentiableAt ℝ ψ (x₂ - s v))
+    (hm₁ : HasDerivAt (fun x => ψ (x - s v)) m₁ x₁) (hm₂ : HasDerivAt (fun x => ψ (x - s v)) m₂ x₂)
+    (hp₁ : HasDerivAt (fun v => ψ (x₁ - s v)) p₁ v) (hp₂ : HasDerivAt (fun v => ψ (x₂ - s v)) p₂ v)
+    (n₁ : m₁ ≠ 0) (n₂ : m₂ ≠ 0) : p₁ / m₁ = p₂ / m₂ := by
+  have one : ∀ {x m p : ℝ}, DifferentiableAt ℝ ψ (x - s v) → HasDerivAt (fun x => ψ (x - s v)) m x →
+      HasDerivAt (fun v => ψ (x - s v)) p v → m ≠ 0 → p / m = θ := fun {x m p} h hm hp nz => by
+    have inv : HasDerivAt (fun v => x - s v) θ v := by simpa using hs.const_sub x
+    have e₁ := hm.unique (HasDerivAt.comp (h := fun x => x - s v) x h.hasDerivAt ((hasDerivAt_id' x).sub_const _))
+    have e₂ := hp.unique (HasDerivAt.comp (h := fun v => x - s v) v h.hasDerivAt inv)
+    rw [div_eq_iff nz, e₁, e₂]; ring
+  rw [one h₁ hm₁ hp₁ n₁, one h₂ hm₂ hp₂ n₂]
+
 /-- **Theorem 7 (strength of the initial state).** If the creep rate depends on the stress `σ` and the strength `S₀` through
 `σ^k F(σ/S₀)`, its exponent is `n` in `σ` and `-(n - k)` in `S₀`. -/
 theorem initial {d k n x y : ℝ} {F : ℝ → ℝ} (hF : DifferentiableAt ℝ F (x - y))
