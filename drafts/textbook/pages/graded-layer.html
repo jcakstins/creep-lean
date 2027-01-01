@@ -1,5 +1,5 @@
 <!-- known: d i j -->
-<p class="lead">The hardness of a carburised layer falls gradually from the surface to the bulk. An assessment often replaces the layer by a uniform one. This page proves that such a replacement can keep the creep rate of a section in steady creep, and by how much it then gives too low a stress and too low a damage rate at the surface. It also proves how far the creep strain of a slice can be from the strain of the specimen, and examines what measured crack depths say about the ductility of the layer.</p>
+<p class="lead">The hardness of a carburised layer falls gradually from the surface to the bulk. An assessment often replaces the layer by a uniform one. For steady creep by the Norton law with one exponent, this page proves that a uniform layer with the mean creep strength keeps the creep rate of the section. The stress in the slice with the highest creep strength, in a carburised layer that at the surface, is then underestimated by a known factor. So is its damage rate, if one ductility law that falls with the stress holds at every depth. The page also proves how far the creep strain of a slice can be from the strain that the specimen gains under a constant load, and examines what measured crack depths say about the ductility of the layer.</p>
 
 <h2>Situation</h2>
 <p>The layer is divided into thin slices parallel to the surface. Each slice has its own creep strength. Bulk and slices stretch together and carry a constant load. This is the model of bars in parallel of [[parallel-bars]], with its equations [[parallel-bars:balance]] to [[parallel-bars:law]] and its steady state [[parallel-bars:steady]]. In a uniform layer all slices have one creep strength.</p>
@@ -70,7 +70,7 @@ ductilitystress | 4.3 in the source
 <li><h4>Strongest slice</h4>
 <p>A mean is not larger than its largest member, so that $\creepstrength_i/\bar\creepstrength\ge1$ in this slice. Because $\ductilitystress\ge0$, the power is at least 1.</p></li>
 </ol>
-<p>If the ductility does not depend on the stress, $\ductilitystress=0$ and the damage rates are equal, although the stresses are not. If the factor $\ductilityfactor$ is lower at the surface than in the uniform layer, the damage rate there is higher in proportion, and the theorem does not apply.</p>
+<p>If the ductility does not depend on the stress, $\ductilitystress=0$ and the damage rates are equal, although the stresses are not. If the factor $\ductilityfactor$ is lower at the surface than in the uniform layer, the theorem does not apply, and the ratio [[:ratio]] is multiplied by the ratio of the two factors, that of the uniform layer over that of the surface.</p>
 <figure data-figure="graded-profile"></figure>
 <lean name="Part3.graded_section_against_uniform"></lean>
 <lean name="Part3.uniform_layer_damage_understates"></lean>
@@ -113,12 +113,12 @@ allowance
 <p>By [[parallel-bars:stress]] the last term is at most $\allowance$ in magnitude at every time. Insertion in [[:gained]] gives [[:near]]. Here the conditions on the creep laws and the steady state are used.</p></li>
 </ol>
 <figure data-figure="slice-strain"></figure>
-<p>A specimen therefore records the creep strain of each slice within $\lvert\overstrain_i\rvert+\allowance$. In a computed case of [[parallel-bars]], a layer of 138 µm in 12 rings at 240 MPa with a stress at the start of up to 2.73 times that of the bulk, $\allowance$ is 0.041 % and the largest deviation of a creep strain from steady creep is 0.038 %.</p>
+<p>A specimen therefore records the creep strain of each slice within $\lvert\overstrain_i\rvert+\allowance$. A case was computed in <file path="series/papers/part-2-two-material-creep">the paper on bars in parallel</file>: a layer of 138 µm in 12 rings at 240 MPa, with a creep strength assumed in proportion to the hardness, an assumed profile, and a stress at the start of up to 2.73 times that of the bulk. There $\allowance$ is 0.041 % and the largest deviation of a creep strain from steady creep is 0.038 %.</p>
 <lean name="Part3.bars_creepStrain_eq"></lean>
 <lean name="Part3.bars_creepStrain_near_measured"></lean>
 
 <h2 id="theorem-4">Order of cracking</h2>
-<p>If the ductility of a slice is a fixed number, its damage is its creep strain divided by this number, and the slice is taken as cracked when the creep strain reaches it. Because the creep strains of the slices are nearly equal, the ductilities decide which slice cracks first.</p>
+<p>If the ductility of a slice is a fixed number, its damage is its creep strain divided by this number, and the slice is taken as cracked when the creep strain reaches it. Because the creep strains of the slices are nearly equal under a constant load, the ductilities decide which slice cracks first if they differ by enough.</p>
 <div class="statement"><h3>Theorem 4</h3><status kind="proved" by="Part3.bars_damage_order"></status>
 <p>Let all conditions of Theorem 3 hold. Let each part have a ductility $d_i$ that does not depend on stress or creep rate. Let two parts $i$ and $j$ satisfy</p>
 <eq id="order">d_i+2\allowance\;\le\; d_j</eq>
@@ -145,7 +145,7 @@ $j$ | second part, compared with part $i$ | none
 <figure data-figure="crack-depths"></figure>
 <p>In nine pairs, two tests on one cast and treatment were interrupted at the same creep strain. The ratio of the depths is that of the slower test to the faster one.</p>
 <datatable file="layers" name="pairs"></datatable>
-<p><b>What the data are consistent with.</b> The cracks become deeper with the creep strain. At equal strain the depth depends only weakly on the creep rate: the rates of a pair differ by factors of 2.8 to 49, the mean depths by 0.83 to 1.5. This agrees with the view that the formation of cavities is controlled by strain ([[@hales-1994]], [[@he-2016]]). The two tests of a pair also differ in the time at temperature and, in eight of the nine pairs, in stress, so that the effect of the creep rate is not isolated. In eight of the nine pairs the slower test has the deeper cracks. This indicates some effect of time or rate.</p>
+<p><b>What the data are consistent with.</b> The cracks become deeper with the creep strain, clearly in the three treatments with six or more tests. At equal strain the depth depends only weakly on the creep rate: the rates of a pair differ by factors of 2.8 to 49, the mean depths by 0.83 to 1.5. This agrees with the view that the formation of cavities is controlled by strain ([[@hales-1994]], [[@he-2016]]). The two tests of a pair also differ in the time at temperature and, in eight of the nine pairs, in stress, so that the effect of the creep rate is not isolated. In eight of the nine pairs the slower test has the deeper cracks. This indicates some effect of time or rate.</p>
 <p><b>What the data do not support.</b> One could take the mean depth at a given creep strain as the depth at which the ductility of the layer has this value. The ductility would then rise from about zero at the surface to 1.36 to 1.44 % at the depth of the layer, in the three treatments with six or more tests. The measured depths do not support such a profile:</p>
 <ul>
 <li>It is derived from mean depths, but an assessment is concerned with the deepest crack. In every treatment the deepest crack had passed the depth of the layer by a creep strain of 0.50 to 0.75 %. The profile is not conservative.</li>

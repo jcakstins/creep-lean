@@ -1,5 +1,5 @@
 <!-- known: d i j -->
-<p class="lead">A section of two or more steels that stretch together carries its load at first according to the stiffness of the steels, and later according to their resistance to creep. This page proves the state of steady creep, and how far the creep strain of each part can be from that of steady creep during the change. The proofs need a constant load and creep rates that depend on the stress alone and do not fall when it rises.</p>
+<p class="lead">After elastic loading, a section of two or more steels that stretch together carries its load at first according to the stiffness of the steels, and later according to their resistance to creep. This page proves the state of steady creep for the Norton law with one exponent, and how far the creep strain of each part can be from that of steady creep during the change. The second proof needs a constant load, creep rates that depend on the stress alone and do not fall when it rises, and a steady state.</p>
 
 <h2>Situation</h2>
 <p>A tube wall with a hard layer at its surface is pulled along its axis. Bulk and layer are joined, so that they stretch by the same strain. This is the model of two bars between rigid ends, a classical model of stress redistribution in creep ([[@boyle-1983]], <work>Sections 3.2 and 7.1</work>, and [[@hyde-1996]] for two materials). Sections of more than two parts are described by more bars. The model has one stress in each part, along the axis. The stresses around the circumference and through the wall are considered in [[layer-tube]].</p>
@@ -42,7 +42,7 @@ rate
 <symbols>
 steadystress | $\steadystress_i$ is that of part $i$
 steadyrate
-norton | $\norton_i$ is that of part $i$
+norton | $\norton_i$ is that of part $i$. In compression the rate is $-\norton_i\,\lvert\sigma\rvert^n$
 n | Equal for all parts
 rate
 creepstrength | $\creepstrength_i$ is that of part $i$
@@ -124,7 +124,7 @@ allowance
 overstrain | $\overstrain_i=(\sigma_i(0)-\steadystress_i)/E_i$ is that of part $i$
 followup | Here that of the layer beside a bulk that does not creep
 </symbols>
-<p>Stresses and strains count with their sign. The part that sheds stress creeps more than in steady creep, and the part that gains stress creeps less. Neither deviation exceeds $\allowance$, however long the hold is. The allowance contains no creep property except the steady stress. The time that the redistribution needs does not enter.</p>
+<p>Stresses and strains count with their sign. The part that sheds stress creeps at least as much as in steady creep, and the part that gains stress at most as much. Neither deviation exceeds $\allowance$, however long the hold is. The allowance contains no creep property except the steady stress. The time that the redistribution needs does not enter.</p>
 <figure data-figure="two-bar-creep"></figure>
 <h3>Idea of the proof</h3>
 <p>Equilibrium and equal strains leave one unknown stress. Its rate of change is governed by the difference of the two creep rates. This difference has the sign of the distance to the steady state, so that the stress approaches the steady state from one side. The rest is the addition of creep rates over time.</p>
@@ -175,7 +175,7 @@ $\overstrain_{\max},\,\overstrain_{\min}$ | largest and smallest over-strain of 
 </symbols>
 <p>The creep strain of every part is therefore within $\allowance$ of steady creep, because $\overstrain_{\min}\le\overstrain_i\le\overstrain_{\max}$. Inequality [[:total]] concerns the strain that an extensometer records.</p>
 <h3>Idea of the proof</h3>
-<p>At each time the part with the largest over-strain is considered. It creeps at least at the steady rate, so that its over-strain cannot grow relative to the others. So the largest value never increases, whichever part has it.</p>
+<p>At each time the part with the largest over-strain is considered. It creeps at least at the steady rate. Its over-strain at the start less its creep strain in excess of steady creep therefore does not rise at that time. So the largest value of this difference never increases, whichever part has it. The largest over-strain itself can rise.</p>
 <h3>Proof</h3>
 <ol class="proof">
 <li><h4>Over-strain at the time $t$</h4>
@@ -206,27 +206,27 @@ $k$ | part with the largest or smallest over-strain at the time considered | non
 <lean name="Part2.bars_stress_bounds"></lean>
 
 <h2>Example: creep tests on carburised specimens</h2><status kind="computed"></status>
-<p>Bars of 7 mm diameter of Type 316H steel were carburised before the test and then crept at 550 °C ([[@eaton-mckay-2022]]). In one condition the layer was 138 µm deep, which is an area fraction of 0.0773. The bulk steel has $E_{\mathrm B}=146$ GPa and follows a Norton law with the exponent 9.82, fitted to 12 tests on the steel without a layer. The modulus of the layer is taken as 1.31 times that of the bulk, and its stress at the start as 2.73 times that of the bulk, the ratio of the proof stresses 516 and 189 MPa. The strength ratio is taken as 1.75. The mean stress is 240 MPa.</p>
+<p>Bars of 7 mm diameter of Type 316H steel were carburised before the test and then crept at 550 °C ([[@eaton-mckay-2022]]). In one condition the layer was 138 µm deep, which is an area fraction of 0.0773. The bulk steel has $E_{\mathrm B}=146$ GPa and follows a Norton law with the exponent 9.82, fitted to 12 tests on the steel without a layer. The modulus of the layer is taken as 1.306 times that of the bulk, and its stress at the start as 2.73 times that of the bulk, the ratio of the proof stresses 516 and 189 MPa. The strength ratio is taken as 1.753. The mean stress is 240 MPa.</p>
 <ol>
 <li>Stresses at the start: $\sigma_{\mathrm B}(0)=240/(0.9227+0.0773\cdot2.73)=211.7$ MPa and $\sigma_{\mathrm L}(0)=577.9$ MPa.</li>
 <li>Steady stresses by [[:two]]: $\steadystress_{\mathrm B}=226.8$ MPa and $\steadystress_{\mathrm L}=397.6$ MPa.</li>
 <li>Over-strains: $\overstrain_{\mathrm L}=180.3/190\,637=0.0946\,\%$ and $\overstrain_{\mathrm B}=-15.1/146\,000=-0.0103\,\%$.</li>
 <li>Allowance: $\allowance=0.105\,\%$. The computed creep strain of the layer exceeds steady creep by 0.100 % at the end of the calculation.</li>
 </ol>
-<p>The elastic strain of the bulk under the mean stress is 0.164 %. The allowance is thus smaller than the strains at which cracks were observed in these tests (0.19 to 1.5 %, [[graded-layer]]), but not negligible against the smallest of them. The table gives other cases for the same layer. Limits are rounded up.</p>
+<p>The elastic strain of the bulk under the mean stress is 0.164 %. The allowance is thus smaller than the strains at which cracks were observed in these tests (0.19 to 1.5 %, [[graded-layer]]), but not negligible against the smallest of them. The table gives other cases for the same layer. The allowance is rounded up.</p>
 <datatable file="layers" name="allowances"></datatable>
 <symbols>
-modulusratio | Taken as 1.31 in the table and in the graphs of this page
+modulusratio | Taken as 1.306 in the table, and as 1.31 in the graphs of this page
 </symbols>
 
-<h2>Creep strength of a layer from a creep test</h2><status kind="data">Measured creep rates of one cast. The strength ratio follows from the model</status>
-<p>A creep test on a bar with a layer gives the creep rate of the whole bar. If the rate is steady, and if bulk and layer follow the Norton law with one exponent, [[:reduction]] is solved for the strength ratio. With $\areafraction_{\mathrm B}=1-\areafraction_{\mathrm L}$:</p>
+<h2>Creep strength of a layer from a creep test</h2><status kind="data">Measured creep rates of one cast. The strength ratios and the stresses of the layer are calculated from them with the model</status>
+<p>A creep test on a bar with a layer gives the creep rate of the whole bar. If the rate is steady, and if bulk and layer follow the Norton law with one exponent, the proved relation [[:reduction]] is solved for the strength ratio. With $\areafraction_{\mathrm B}=1-\areafraction_{\mathrm L}$ this gives</p>
 <eq id="implied">\strengthratio=1+\frac{B^{1/n}-1}{\areafraction_{\mathrm L}}</eq>
 <symbols>
 $B$ | measured reduction: creep rate of the bulk steel alone divided by that of the bar with the layer, at equal mean stress | none
 </symbols>
 <datatable file="layers" name="implied"></datatable>
-<p>For the layer of 138 µm the tests give strength ratios of 1.8 to 2.3. For the layer of 34 µm one test gives 6.8, and with it a stress of the layer of about 1500 MPa. Such a stress is not credible. The assumptions of [[:implied]] are not fulfilled there, for instance because the treatment changed the bulk as well, or because the scatter of the creep rate is large compared with the effect of a thin layer. In [[:implied]] the small area fraction stands in the denominator, so that an error of the measured rate is enlarged.</p>
+<p>The columns are calculated with unrounded values. For the layer of 138 µm the tests give strength ratios of 1.8 to 2.3. For the layer of 34 µm one test gives 6.8, and with it a stress of the layer of about 1500 MPa. Such a stress is not credible. The assumptions of [[:implied]] are not fulfilled there, for instance because the treatment changed the bulk as well, or because the scatter of the creep rate is large compared with the effect of a thin layer. In [[:implied]] the small area fraction stands in the denominator, so that an error of the measured rate is enlarged.</p>
 
 <h2>Further results</h2><status kind="proved" by="Part2.twoBar_tendsto Part2.twoBar_norton_timeConstant_abs Part2.twoBar_time_to_strain Part2.twoBar_time_to_strain_gaining Part2.elastic_start_ge_steady_iff Part2.twoBar_le_floorDwell Part2.IsBars.slices Part2.bars_energy_antitone">Proved in Lean 4: every row, with its conditions</status>
 <p>The table lists further proved results for the same model. Conditions common to all rows: constant load, positive moduli and area fractions, creep rates that depend on stress alone and do not fall when it rises.</p>
@@ -237,12 +237,13 @@ $B$ | measured reduction: creep rate of the bulk steel alone divided by that of 
 <tr><td>A bar that sheds stress reaches the creep strain $e_1$ after $1-\allowance/e_1$ to 1 times the time $e_1/\steadyrate$.</td><td>Two bars, steady state exists with $\steadyrate\gt0$, and $e_1\gt0$ is reached during the hold.</td><td><a href="#lean-Part2.twoBar_time_to_strain"><code>twoBar_time_to_strain</code></a></td></tr>
 <tr><td>A bar that gains stress reaches it after 1 to $1+\allowance/e_1$ times this time.</td><td>As above.</td><td><a href="#lean-Part2.twoBar_time_to_strain_gaining"><code>twoBar_time_to_strain_gaining</code></a></td></tr>
 <tr><td>After elastic loading the layer starts at or above its steady stress exactly if $\strengthratio\le\modulusratio$.</td><td>Two bars, Norton law with one exponent, $\meanstress\gt0$.</td><td><a href="#lean-Part2.elastic_start_ge_steady_iff"><code>elastic_start_ge_steady_iff</code></a></td></tr>
-<tr><td>The stress of the bar that sheds stress is never above that of a single bar with the same follow-up $\followup$ whose excess over the steady stress relaxes.</td><td>Two bars, steady state exists.</td><td><a href="#lean-Part2.twoBar_le_floorDwell"><code>twoBar_le_floorDwell</code></a></td></tr>
+<tr><td>The stress of the bar that sheds stress is never above the solution $\sigma_{\mathrm R}$ of $\dd\sigma_{\mathrm R}/\dd t=-(E/\followup)\,[\creeplaw(\sigma_{\mathrm R})-\steadyrate]$ with the same stress at the start, where $E$, $\creeplaw$ and $\followup$ are those of this bar.</td><td>Two bars, steady state exists. If the bulk sheds stress, $\followup$ is that of [[:allowance]] with the indices exchanged.</td><td><a href="#lean-Part2.twoBar_le_floorDwell"><code>twoBar_le_floorDwell</code></a></td></tr>
 <tr><td>Division of a part into slices of its own material and state changes neither $\overstrain_{\max}$ nor $\overstrain_{\min}$.</td><td>The slices of a part have together its area fraction.</td><td><a href="#lean-Part2.IsBars.slices"><code>slices</code></a></td></tr>
 <tr><td>The elastic energy of the difference to the steady state does not increase.</td><td>Any number of bars, steady state exists. Known for bodies in general ([[@boyle-1983]], <work>Sections 8.1 to 8.3</work>).</td><td><a href="#lean-Part2.bars_energy_antitone"><code>bars_energy_antitone</code></a></td></tr>
 </table></div>
 <symbols>
 $\tau$ | time constant of the redistribution | h
+$\sigma_{\mathrm R}$ | stress of a single bar that relaxes to the steady stress with the follow-up factor $\followup$ | MPa
 $e_1$ | creep strain that is reached, for instance the strain at which a crack is expected | none
 euler
 </symbols>
@@ -263,7 +264,7 @@ euler
 <li>Each part has one stress. Bending of the wall and the stresses in the other directions are not described.</li>
 <li>The properties do not change with time. A layer that forms during service is treated in [[layer-under-load]].</li>
 <li>Theorems 2 and 3 hold for every solution of the equations [[:balance]] to [[:law]]. That a solution exists is assumed. In Lean it is shown for examples with numbers only.</li>
-<li>In Theorems 2 and 3 steady creep is assumed to exist. For the Norton law with one exponent Theorem 1 gives it. For creep laws that approach a limit, the stronger part may be unable to carry its share at the common rate.</li>
+<li>In Theorems 2 and 3 steady creep is assumed to exist. For the Norton law with one exponent Theorem 1 gives it. For other creep laws it has to be shown.</li>
 <li>The creep rate of a carburised layer has not been measured on its own. The strength ratios of this page follow from tests on whole bars, with the assumption of one stress exponent.</li>
 </ul>
 
