@@ -20,3 +20,10 @@ date = "2026-12-28"
 report = "fcea05bdaf1f0603"
 planted = 12
 caught = 5
+
+[[reading]]
+by = "a reader agent with a fresh context"
+date = "2027-01-01"
+report = "98264cf1c590b8b1"
+planted = 11
+caught = 6

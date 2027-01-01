@@ -687,3 +687,11 @@ why = "With lognormal margins alone it is false. For two standard deviations of 
 verdict = "repaired"
 severity = "minor"
 now = "for jointly lognormal variables the condition under which it is conservative for the failure probability to neglect a positive correlation"
+
+[[fault]]
+found = "2027-01-01 in reading 98264cf1c590b8b1"
+was = "Casts that creep more than 100 times as fast as the reference material were excluded from the draws, which concerns approximately 231 of 100 000."
+why = "`results.json` has `drawn casts / excluded as too fast` = 2.795e-5, that is approximately 3 of 100 000. By hand: S^(-9.703) > 100 means ln S < -0.4746, and for the mean 0.094 and the standard deviation 0.141 of the same paragraph the probability is Phi(-4.03) = 2.8e-5. The printed number also contradicts the table below it: such casts have S < 0.62, which is below the lower limit of 0.70 for the bar under constant stress, so at least 231 of 100 000 would fail there, but the bound is 0.081 %, or 81 of 100 000."
+verdict = "repaired"
+severity = "substantial"
+now = "Casts that creep more than 100 times as fast as the reference material were excluded from the draws, which concerns approximately 3 of 100 000."

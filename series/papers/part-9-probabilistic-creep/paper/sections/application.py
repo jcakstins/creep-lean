@@ -19,7 +19,7 @@ def section(paper: Context) -> list:
     casts, bars = r["casts"], r["bars"]
     drawn = r["drawn casts"]
     untested, failed = drawn["untested cast"], drawn["failures"]
-    fast = 1e5 * drawn["excluded as too fast"]
+    excluded = 1e5 * drawn["excluded as too fast"]
     scaling = max(r["analysis of each bar"].values())
     worst = [row["worst link"] for rows in r["links"].values() for row in rows if row["worst link"]]
     rank = bars["rank correlation of speed and ductility"]
@@ -194,7 +194,7 @@ def section(paper: Context) -> list:
             "values, 100 000 strengths were drawn and their damage after 1000 hours was compared",
             f"with {n.name('failure')} (@tbl:failures). Casts that creep more than 100 times as",
             "fast as the reference material were excluded from the draws, which concerns",
-            f"approximately {fast:.0f} of 100 000. For the bar under constant stress the lower",
+            f"approximately {excluded:.0f} of 100 000. For the bar under constant stress the lower",
             "limit of strength is exact, since the weight of life is one, and the probability of",
             "a strength above the upper limit is negligible, so that the difference between the",
             "two values results from the sampling and from the excluded casts. For the plate the",

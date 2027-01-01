@@ -182,6 +182,7 @@ their `faults.toml`.
 | VIII, energy and displacement bounds (abstract, README) | Growth of the stiffness does not increase the energy of the difference, and the displacement bound remains valid | The growth has to be common to both solutions. The displacement bound contains the mean of the initial and the final elastic displacement; the initial one alone is not conservative | Two bars by hand | A referee, by comparing each summary with the theorem |
 | VIII, tests on pre-carburised specimens | Their layer carries at all times at least the stress of a layer formed under the same load | The creep rate of the bulk has to depend on its stress alone. With primary creep the order can reverse: 1.31 against 1.25 of the mean stress in one case | A strip in tension, computed | A referee, by comparing each summary with the theorem |
 | VIII, pre-carburised layer | The limit is on its creep rate | On its whole inelastic rate. A layer that softens as it flows is not covered | A strip by hand | A referee, by comparing the hypotheses |
+| IX, casts excluded from the draws | They are approximately 231 of 100 000 casts | They are 3 of 100 000. The number printed was a redistribution time of 231 hours: the program of the section had used one name for both | A reader of the whole paper, by comparing with the stored results and with the table below | `wording.py` reports a name of a section that gets a second value. No other paper had one |
 
 ## How to add an entry
 
