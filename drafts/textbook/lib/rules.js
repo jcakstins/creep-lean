@@ -34,12 +34,11 @@ const statementsAreLabelled = (source) =>
     return kind === "proved" && !target ? [`statement "${title}" has no theorem`] : [];
   });
 
-/** Numbers of chapters, sections and equations follow from names. A typed number is right only for another work, whose year stands before it. */
+/** Numbers of chapters, sections and equations follow from names. Those of another work stand in <work>…</work>. */
 function numbersAreNotTyped(source) {
-  const text = source.replace(/<!--[\s\S]*?-->|<(pre|code|eq)\b[\s\S]*?<\/\1>|\$[^$]*\$/g, " ");
+  const text = source.replace(/<!--[\s\S]*?-->|<(pre|code|eq|work)\b[\s\S]*?<\/\1>|\$[^$]*\$/g, " ");
   const typed = [...text.matchAll(/\b(sections?|chapters?)\s+\d+(\.\d+)*|\b(equations?|eqs?\.?)\s+\(\d+\)/gi)];
-  const isForeign = (m) => /\b(19|20)\d\d\b/.test(text.slice(Math.max(0, m.index - 90), m.index));
-  const wrong = typed.filter((m) => !isForeign(m)).map((m) => `typed number "${m[0]}": write [[page]] or [[page:equation]]`);
+  const wrong = typed.map((m) => `typed number "${m[0]}": write [[page]] or [[page:equation]], or <work>${m[0]}</work> for another work`);
   if (/<eq n=/.test(source)) wrong.push('<eq n="…">: give the equation a name, <eq id="…">');
   if (/class="subpages"/.test(source)) wrong.push("typed list of sections: write <sections></sections>");
   return wrong;

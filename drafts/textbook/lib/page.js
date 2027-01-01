@@ -87,6 +87,7 @@ function render(model, slug, drafts) {
     if (!fs.existsSync(path.join(drafts, file))) throw new Error(`no file ${file}`);
     return `<a href="${book.repository}${file}">${words || path.basename(file)}</a>`;
   });
+  s = s.replace(/<\/?work>/g, "");
   s = s.replace(/<(pre|code)\b[\s\S]*?<\/\1>/g, keep);
   s = s.replace(/<symbols>([\s\S]*?)<\/symbols>/g, (_, text) => symbolList(text, symbols));
   s = s.replace(/<status kind="(\w+)"\s*>([\s\S]*?)<\/status>/g, (_, kind, words) => {

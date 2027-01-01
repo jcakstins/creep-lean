@@ -56,6 +56,7 @@ A page is `pages/<slug>.html`, only the contents below the title. The order of t
 | `$…$` | formula in the text, LaTeX (KaTeX). Write `\lt`, `\gt` or `&lt;` for < and > |
 | `[[slug]]`, `[[^slug]]`, `[[#slug]]`, `[[=slug]]` | reference to a page: section 4.1, Section 4.1, 4.1, its title. It becomes a link, except in a link, a label or a heading |
 | `[[:name]]`, `[[slug:name]]` | reference to an equation of this or of another page: (3). In words: equation `[[slug:name]]` of `[[slug]]` |
+| `<work>Chapter 4</work>` | number of a chapter, a section or an equation of another work, next to its author and year |
 | `<eq id="name">…</eq>` | displayed formula. With `id` it has a number, which is its place on the page. Break long ones with `\begin{aligned}…\end{aligned}` so that they fit a phone |
 | `<symbols>` lines `</symbols>` | one line for each symbol: a key of `symbols.json`, or `$\tau$ \| meaning \| unit` (unit `none` without dimension). Use own lines where a symbol means something else in your chapter |
 | `<status kind="proved"></status>` | status (`proved`, `computed`, `data`, `assumed`, `open`), with the standard text or your own |

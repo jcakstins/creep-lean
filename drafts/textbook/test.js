@@ -92,8 +92,8 @@ test("rules: undefined symbols and typed numbers", () => {
   const symbols = { sigma: ["\\sigma"] };
   assert.deepEqual(rules.symbolsAreDefined("<symbols>\nsigma\n$n$ | exponent | none\n</symbols>$\\sigma^n$", symbols), []);
   assert.match(rules.symbolsAreDefined("$\\sigma^n$", symbols)[0], /sigma n/);
-  assert.equal(rules.numbersAreNotTyped("see section 4.1 and equation (3)").length, 2);
-  assert.deepEqual(rules.numbersAreNotTyped("Frost and Ashby 1982, chapter 2, and [[a]]"), []);
+  assert.equal(rules.numbersAreNotTyped("In 1982, see section 4.1 and equation (3)").length, 2);
+  assert.deepEqual(rules.numbersAreNotTyped("Frost and Ashby 1982, <work>chapter 2</work>, and [[a]]"), []);
 });
 
 test("the contents name each part, and open the chapter of the page", () => {

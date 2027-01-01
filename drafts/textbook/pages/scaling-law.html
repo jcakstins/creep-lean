@@ -32,7 +32,7 @@ $\boldsymbol k$ | pair of integers that numbers the copies of the cell | none
 $\boldsymbol g,\ g_x,\ g_y$ | dependence of the elastic force between two edge dislocations of the same sign on their distance, with the components along the glide plane and in the direction of climb | 1/m
 $x, y$ | components of the distance of two dislocations | m
 </symbols>
-<p><status kind="assumed">Assumption: field of straight edge dislocations in an isotropic, linear elastic body, Hull and Bacon 2011, Chapter 4</status></p>
+<p><status kind="assumed">Assumption: field of straight edge dislocations in an isotropic, linear elastic body, Hull and Bacon 2011, <work>Chapter 4</work></status></p>
 <p>A dislocation does not act on itself, $\boldsymbol g(0,0)=0$. The sum contains a finite number of copies of the cell.</p>
 
 <h3>Velocity, strain and creep rate</h3>
@@ -283,7 +283,7 @@ $l_1$ | annihilation distance | m
 <lean file="creep-exponent/CreepExponent.lean" name="Wall.bulkRate"></lean>
 
 <div class="box"><h3>Exercise 1</h3>
-<p>Screw dislocations exert the force $Gb^2/(2\pi r)$ per unit length on each other, along the line that connects them (Hull and Bacon 2011, Chapter 4). Show that the velocities $v=Mf$ satisfy the first part of condition 1 with $m=1$.</p>
+<p>Screw dislocations exert the force $Gb^2/(2\pi r)$ per unit length on each other, along the line that connects them (Hull and Bacon 2011, <work>Chapter 4</work>). Show that the velocities $v=Mf$ satisfy the first part of condition 1 with $m=1$.</p>
 <details class="more"><summary>Solution</summary><p>At the distance $r/c$ the force is $Gb^2c/(2\pi r)$, which is $c$ times the force at $r$. Its direction does not change. The force of the applied stress, $b\sigma$, becomes $c\,b\sigma$. The total force and with it the velocity are multiplied by $c$, so that $m=1$. The other parts of condition 1, on events and starts, are required as before.</p>
 <lean file="textbook/StressExponentNotes.lean" name="screw"></lean>
 <lean file="textbook/StressExponentNotes.lean" name="screwForce"></lean>
@@ -301,9 +301,9 @@ $h$ | width of the defect | m
 
 <h2>Sources</h2>
 <ul>
-<li>H. J. Frost, M. F. Ashby, Deformation-Mechanism Maps, 1982, Chapter 2. <a href="https://defmech.engineering.dartmouth.edu/chapter_2.htm">Online edition</a>.</li>
+<li>H. J. Frost, M. F. Ashby, Deformation-Mechanism Maps, 1982, <work>Chapter 2</work>. <a href="https://defmech.engineering.dartmouth.edu/chapter_2.htm">Online edition</a>.</li>
 <li>Data set for Type 316H steel, references 16 (heat HEDL2990) and 39 (heat C) in it: <a href="https://doi.org/10.24435/materialscloud:99-xr">doi:10.24435/materialscloud:99-xr</a>.</li>
-<li>D. Hull, D. J. Bacon, Introduction to Dislocations, 5th edition, Butterworth-Heinemann, 2011, Chapter 4, Elastic Properties of Dislocations.</li>
+<li>D. Hull, D. J. Bacon, Introduction to Dislocations, 5th edition, Butterworth-Heinemann, 2011, <work>Chapter 4</work>, Elastic Properties of Dislocations.</li>
 <li>J. Weertman, J. Appl. Phys. 28 (1957) 362.</li>
 <li>M. Zaiser, S. Sandfeld, Scaling properties of dislocation simulations in the similitude regime, 2014, <a href="https://arxiv.org/abs/1404.0230">arXiv:1404.0230</a>.</li>
 </ul>
