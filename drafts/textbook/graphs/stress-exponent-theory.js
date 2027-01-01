@@ -86,6 +86,7 @@
   }
   const measure = (g, x, y, side, text) => { g.raw(`<path d="M${x.toFixed(1)} ${y}h${side.toFixed(1)}M${x.toFixed(1)} ${y - 4}v8M${(x + side).toFixed(1)} ${y - 4}v8" stroke="var(--ink)" fill="none"/>`); g.text(x + side / 2, y + 20, text, { at: "middle" }); };
 
+  const LENGTH = `[[$cell]] = ${SIDE} [[$G]][[$burgers]]/[2π(1 − [[$nu]])[[$sigma]]]`; // side of the cell in the pictures
   const ONE = 4, OTHER = 3; // the dislocation i whose forces are drawn, and its neighbour j
   const neighbours = () => { // force of all others on dislocation i in units of b σ, with y upwards
     const [x, y, s] = places[ONE], f = [0, 0]; for (const [u, v, r] of places) for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { const q = [(x - u - i) * SIDE, (v + j - y) * SIDE]; f[0] += s * r * field(...q); f[1] += s * r * climb(...q); } return f;
@@ -111,14 +112,18 @@
       }
       g.raw(tee(cx, cy, 1));
     },
-    legend: () => [["tee", "blue", "edge dislocation, seen along its line. Turned by 180°: opposite sign"], ["arrow", "red", "force of the applied stress on *i*, [[$burgers]] [[$sigma]]"], ["arrow", "gold", "force of all other dislocations on *i*, the sum in equation [[:e1]]"], ["arrow", "ink", "total force on *i*. Its components drive glide (horizontal) and climb (vertical)"], ["arrow", "blue", "elastic force of one dislocation at the distance [[$separation]], equation [[:e2]]"], ["arrow", "violet", "the same at the distance 2[[$separation]]: same directions, half the magnitude"]],
-    caption: () => "Calculated from equations [[:e1]] and [[:e2]] for the example arrangement of the figure above, with seven by seven copies of the cell. The lengths of the arrows are in proportion to the forces within each picture. *x* and *y* are the components of the distance between *i* and *j*. The elastic force of one dislocation is drawn for a second one of the same sign. Its direction does not depend on the distance, and its magnitude decreases as 1/[[$separation]]. The field contains no length with which the distance could be compared."
+    legend: () => [["tee", "blue", "edge dislocation, seen along its line. Turned by 180°: opposite sign"], ["tee", "red", "dislocation *i*"], ["arrow", "red", "force of the applied stress on *i*, [[$burgers]] [[$sigma]]"], ["arrow", "gold", "force of all other dislocations on *i*, the sum in equation [[:e1]]"], ["arrow", "ink", "total force on *i*. Its components drive glide (horizontal) and climb (vertical)"], ["line", "ink", "distance between *i* and *j*, with its components *x* and *y* (dashed)"], ["arrow", "blue", "elastic force of one dislocation at the distance [[$separation]] (inner circle), equation [[:e2]]"], ["arrow", "violet", "the same at the distance 2[[$separation]] (outer circle): same directions, half the magnitude"]],
+    caption: () => `Calculated from equations [[:e1]] and [[:e2]] for the example arrangement of the figure above and a side ${LENGTH}, with seven by seven copies of the cell. The lengths of the arrows are in proportion to the forces within each picture. *x* and *y* are the components of the distance between *i* and *j*. The elastic force of one dislocation is drawn for a second one of the same sign. Its direction does not depend on the distance, and its magnitude decreases as 1/[[$separation]]. The field contains no length with which the distance could be compared.`
   });
 
+  // The upper part of the crystal is displaced by b where the glide plane has slipped. Places are parts of the side of the cell.
+  const behind = u => x => x < u - 1e-9 || u === 1; // a dislocation ⊥ that came from the side x = 0 to u
+  const EVENT = { pair: [[0.25, 1], [0.75, -1]], before: x => x < 0.25 || x > 0.75, after: () => true }; // ⊥ came from the side x = 0 and ⊤ from the side x = 1. They annihilate
   Book.figure("scaling-strain", {
     alt: "Slip of a crystal by the motion of one dislocation and by the annihilation of two", height: w => w < 600 ? 590 : 318,
     controls: { u: { label: "Displacement of the dislocation as a part of the side, Δ*x*_{i}/[[$cell]]", min: 0, max: 1, step: 0.05, value: 0.6 } },
-    draw({ u }, g) {
+    choices: { e: { label: "Event", options: [["after", "after the annihilation"], ["before", "before the annihilation"]], value: "after" } },
+    draw({ u, e }, g) {
       const small = g.width < 600, a = small ? 210 : 220, b = 9, top = 34, lines = 11;
       const block = (left, top, title, slipped, more) => { // upper part is shifted by b where the plane has slipped
         const mid = top + a / 2, X = x => left + x * a; g.text(left + a / 2, top - 18, title, { at: "middle", bold: true });
@@ -126,18 +131,20 @@
         for (let i = 0; i <= lines; i++) { const x = i / lines, d = slipped(x) ? b : 0; g.raw(`<path d="M${X(x).toFixed(1)} ${top + a}V${mid}M${(X(x) + d).toFixed(1)} ${mid}V${top}" stroke="var(--soft)" stroke-width="1.3"/>`); }
         g.raw(`<path d="M${left - 4} ${mid}h${a + b + 8}" stroke="var(--ink)" stroke-width="1"/>`); more(X, mid); measure(g, left, top + a + 14, a, "side [[$cell]]");
       };
+      const plane = (X, y, p, q, c) => g.raw(`<path d="M${X(p)} ${y}H${X(q)}" stroke="var(--${c})" stroke-width="4"/>`);
       const x1 = small ? (g.width - a) / 2 : g.width / 4 - a / 2, x2 = small ? x1 : g.width * 0.75 - a / 2, y2 = small ? top + a + 84 : top;
-      block(x1, top, "Motion of one dislocation", x => x < u - 1e-9 || u === 1, (X, y) => {
-        if (u) g.raw(`<path d="M${X(0)} ${y}H${X(u)}" stroke="var(--red)" stroke-width="4"/>`); g.raw(tee(X(u), y - 3, 1)); if (u > 0.2) { g.arrow(X(0), y + 24, X(u), y + 24, { colour: "red" }); g.text(X(u / 2), y + 44, "Δ*x*_{i}", { at: "middle" }); }
+      block(x1, top, "Motion of one dislocation", behind(u), (X, y) => {
+        if (u) plane(X, y, 0, u, "red"); g.raw(tee(X(u), y - 3, 1)); if (u > 0.2) { g.arrow(X(0), y + 24, X(u), y + 24, { colour: "red" }); g.text(X(u / 2), y + 44, "Δ*x*_{i}", { at: "middle" }); }
       });
-      block(x2, y2, "Event: two dislocations annihilate", x => x > 0.25 && x < 0.75, (X, y) => {
-        g.raw(`<path d="M${X(0.25)} ${y}H${X(0.75)}" stroke="var(--red)" stroke-width="4"/>`); g.raw(tee(X(0.25), y - 3, 1, "var(--violet)")); g.raw(tee(X(0.75), y + 3, -1, "var(--violet)"));
-        g.raw(`<path d="M${X(0.25)} ${y + 24}H${X(0.75)}M${X(0.25)} ${y + 19}v10M${X(0.75)} ${y + 19}v10" stroke="var(--red)" stroke-width="2" fill="none"/>`); g.text(X(0.5), y + 44, "*d*_{ev}", { at: "middle" });
+      const [[p], [q]] = EVENT.pair;
+      block(x2, y2, e === "after" ? "After two dislocations annihilate" : "Before two dislocations annihilate", EVENT[e], (X, y) => {
+        plane(X, y, 0, p, "gold"); plane(X, y, q, 1, "gold"); plane(X, y, p, q, "red"); for (const [x, sign] of EVENT.pair) g.raw(tee(X(x), y - 3 * sign, sign, "var(--violet)"));
+        g.raw(`<path d="M${X(p)} ${y + 24}H${X(q)}M${X(p)} ${y + 19}v10M${X(q)} ${y + 19}v10" stroke="var(--red)" stroke-width="2" fill="none"/>`); g.text(X((p + q) / 2), y + 44, "*d*_{ev}", { at: "middle" });
       });
     },
-    legend: () => [["tee", "blue", "dislocation after the displacement Δ*x*_{i} from the left side of the cell"], ["tee", "violet", "places of two dislocations of opposite sign before they annihilate"], ["line", "red", "part of the glide plane that has slipped by the Burgers vector [[$burgers]]"], ["line", "soft", "lines of the crystal that were straight before. The step at the glide plane is [[$burgers]]"]],
-    values: ({ u }) => [[`${num(u, 2)} [[$burgers]]/[[$cell]]`, "contribution [[$burgers]] Δ*x*_{i}/[[$cell]]^{2} of the motion to the creep strain"], ["0.50 [[$burgers]]/[[$cell]]", "contribution [[$burgers]] *d*_{ev}/[[$cell]]^{2} of the event, for *d*_{ev} = [[$cell]]/2"]],
-    caption: () => "Sketch of the two sums in equation [[:e3]], not to scale: in a real cell [[$burgers]] is far smaller than [[$cell]]. A dislocation that has crossed the whole cell has displaced the upper part against the lower part by [[$burgers]], and contributes the strain [[$burgers]]/[[$cell]]. On a shorter path it contributes the corresponding part."
+    legend: ({ u, e }) => [["tee", "blue", "dislocation after the displacement Δ*x*_{i} from the side of the cell where the arrow begins"], ["tee", "violet", e === "after" ? "places that the two dislocations of opposite sign had before. No dislocation is left" : "two dislocations of opposite sign"], ["line", "red", `part of the glide plane that slips by the Burgers vector [[$burgers]] ${u ? "during the displacement Δ*x*_{i}, and in the event" : "in the event"}`], ["line", "gold", "part that had slipped before, when the two dislocations moved to these places"], ["line", "soft", "lines of the crystal, straight before any slip. A step at the glide plane is [[$burgers]]"]],
+    values: ({ u }) => [[`${num(u, 2)} [[$burgers]]/[[$cell]]`, "contribution [[$burgers]] Δ*x*_{i}/[[$cell]]^{2} of the motion to the creep strain"], [`${num(EVENT.pair[1][0] - EVENT.pair[0][0], 2)} [[$burgers]]/[[$cell]]`, "contribution [[$burgers]] *d*_{ev}/[[$cell]]^{2} of the event, for *d*_{ev} = [[$cell]]/2"]],
+    caption: () => "Sketch of the two sums in equation [[:e3]], not to scale: in a real cell [[$burgers]] is far smaller than [[$cell]], and the distance *d*_{ev} of an annihilation is also far smaller than [[$cell]]. A dislocation that has crossed the whole cell has displaced the upper part against the lower part by [[$burgers]], and contributes the strain [[$burgers]]/[[$cell]]. On a shorter path it contributes the corresponding part. After the annihilation the upper part is displaced by [[$burgers]] over the whole side. The event contributes the slip between the two dislocations. The slip on the outer parts is the contribution of their motion."
   });
 
   Book.figure("scaling-density", {
@@ -149,9 +156,9 @@
       g.raw(`<path d="M${x1 + a / 2} ${next}v${a}M${x1} ${next + a / 2}h${a}" stroke="var(--ink)" stroke-dasharray="4 4"/>`);
       [["stress [[$sigma]]", x0, 1, top], ["stress 2[[$sigma]]", x1, 2, next]].forEach(([t, x, k, y]) => { g.text(x + a / 2, y - 31, t, { at: "middle" }); g.arrow(x + a / 2 - 18 * k, y - 16, x + a / 2 + 18 * k, y - 16, { colour: "red", width: 2.5 }); measure(g, x, y + a + 14, a, "side [[$cell]]"); });
     },
-    legend: () => [["tee", "blue", "edge dislocation, seen along its line"], ["arrow", "soft", "velocity *v*_{i}, in proportion to the force"], ["arrow", "red", "applied stress"], ["dash", "ink", "sides of the four reduced copies"]],
+    legend: () => [["tee", "blue", "edge dislocation, seen along its line"], ["arrow", "soft", "glide velocity *v*_{i}, in proportion to the force component along the glide plane"], ["arrow", "red", "applied stress"], ["dash", "ink", "sides of the four reduced copies"]],
     values: () => [["4 = 2^{2}", "times as many dislocations in the same area"], ["2 = 2^{[[$velocitypower]]}", "times the velocity, for [[$velocitypower]] = 1"], ["8 = 2^{[[$velocitypower]]+2}", "times the creep rate: exponent [[$n]] = [[$velocitypower]] + 2 = 3"]],
-    caption: () => "Origin of the exponent [[$velocitypower]] + 2, for the scale factor [[$scale]] = 2 and a material without a length or a strength. Calculated velocities as in the first figure of this page. The same area contains four reduced copies of the cell. In equation [[:e3]] the number of dislocations contributes the factor 2^{2} and their velocity the factor 2^{[[$velocitypower]]}."
+    caption: () => `Origin of the exponent [[$velocitypower]] + 2, for the scale factor [[$scale]] = 2 and a material without a length or a strength. Velocities calculated as in the first figure of this page, for the side ${LENGTH} with the stress [[$sigma]] of the first cell. The same area contains four reduced copies of the cell. In equation [[:e3]] the number of dislocations contributes the factor 2^{2} and their velocity the factor 2^{[[$velocitypower]]}.`
   });
 
   Book.figure("form-conditions", {
@@ -164,9 +171,9 @@
         cell(g, x, y, side, places, v, unit); g.text(mid, head - 31, name, { at: "middle", bold: true }); g.arrow(mid - 15 * k, y - 15, mid + 15 * k, y - 15, { colour: "red", width: 2.5 }); measure(g, x, y + side + 14, side, i === 1 ? "[[$cell]]/2" : "[[$cell]]");
       });
     },
-    legend: () => [["tee", "blue", "edge dislocation, seen along its line"], ["arrow", "soft", "velocity, to the same scale in the three cells"], ["arrow", "red", "applied stress: [[$sigma]] in the first cell, 2[[$sigma]] in the two others"]],
+    legend: () => [["tee", "blue", "edge dislocation, seen along its line"], ["arrow", "soft", "glide velocity, to the same scale in the three cells"], ["arrow", "red", "applied stress: [[$sigma]] in the first cell, 2[[$sigma]] in the two others"]],
     values: () => [["8 = 2^{[[$velocitypower]]+2}", "(a) creep rate / rate of the given state"], ["2 = 2^{[[$velocitypower]]}", "(b) creep rate / rate of the given state"]],
-    caption: () => "The two conditions of the next statement for [[$scale]] = 2 and [[$velocitypower]] = 1, calculated with the forces of [[scaling-law]]. (a): stress and strengths are doubled at the same modulus, and all lengths are halved. The velocities double, and four cells fit into the area of one. (b): stress, modulus and strengths are doubled, and the arrangement keeps its size. All forces and velocities double, and the number of dislocations per area does not change."
+    caption: () => "The two conditions of the next statement for [[$scale]] = 2 and [[$velocitypower]] = 1, calculated with the forces, the arrangement and the side of the cell in [[scaling-law]]. (a): stress and strengths are doubled at the same modulus, and all lengths are halved. The velocities double, and four cells fit into the area of one. (b): stress, modulus and strengths are doubled, and the arrangement keeps its size. All forces and velocities double, and the number of dislocations per area does not change."
   });
 
   Book.figure("scaling-history", {
@@ -376,5 +383,5 @@
     caption: () => "Calculation for [[$baseexponent]] = 3 with an example curve. Both curves give the same creep rates at [[$sigma]]_{1} and [[$sigma]]_{2}, and therefore the same mean exponent. Statement 1 gives at least one stress between them at which the exponent of the transition has this value."
   });
 
-  if (typeof module !== "undefined") module.exports = { places, SIDE, field, climb, speeds, neighbours };
+  if (typeof module !== "undefined") module.exports = { behind, EVENT, places, SIDE, field, climb, speeds, neighbours };
 }
