@@ -8,7 +8,7 @@ from paperkit import Context, bullets, sig, steps, text
 import figures
 import schematic
 import tables
-from facts import facts, hours, percent, redistribution_time, span, thousands
+from facts import facts, hours, percent, redistribution_time, span, thousands, upper
 
 
 def section(paper: Context) -> list:
@@ -51,19 +51,19 @@ def section(paper: Context) -> list:
             "Carburised layers on Type 316H steel were investigated in [@cakstins2020] and in",
             "[@cakstins2026; @cakstins2026b; @cakstins2026c; @cakstins2026d; @cakstins2026e;",
             "@cakstins2026f]. In the reactor coolant carbon diffuses into the surface. The",
-            "resulting layer is harder, creeps more slowly and has a lower creep ductility. In all",
-            "of these studies the creep laws of the layer and the bulk were assumed to be known.",
-            "@tbl:open lists the questions that remained open and the corresponding results of the",
-            "present work.",
+            "resulting layer is harder, creeps more slowly at equal stress and has a lower creep",
+            "ductility. In all of these studies the creep laws of the layer and the bulk were",
+            "assumed to be known. @tbl:open lists the questions that remained open and the",
+            "corresponding results of the present work.",
         ),
         tables.open_questions(n),
         "### Wall with a layer of uncertain creep rate {#sec:wall}",
         text(
             "The creep rate of the layer is the least certain parameter in [@cakstins2020]. It was",
-            "taken as 22 times lower than that of the bulk, on the basis of *one* creep test, and",
-            "it is noted there that every current estimate depends on this value. In the present",
-            "analysis the creep rate is therefore left open within a band, and the largest creep",
-            "damage of the layer and of the bulk is determined.",
+            "taken as 22 times lower than that of the bulk at equal stress, on the basis of *one*",
+            "creep test, and it is noted there that every current estimate depends on this value.",
+            "In the present analysis the creep rate is therefore left open within a band, and the",
+            "mean creep damage of the layer and of the bulk at the opposite face is bounded.",
         ),
         tb.figure(
             schematic.wall(3.0, 0.25),
@@ -135,8 +135,8 @@ def section(paper: Context) -> list:
             f"{sig(far['slow layer, fast metal'], 3)}. With the measured creep rate of the layer",
             "and the highest creep rate of the bulk the damage at the opposite face is",
             f"{sig(far['measured layer, fast metal'], 3)}, which is {f.far_missed} % above that of",
-            "a wall without a layer. For the bulk of a wall that is free to bend, the homogeneous",
-            "assessment is therefore non-conservative.",
+            "a wall without a layer. At the opposite face of the wall that is free to bend, the",
+            "homogeneous assessment is therefore non-conservative.",
         ),
         text(
             "*Layer.* The most adverse material has a high creep rate in the layer and in most of",
@@ -149,8 +149,8 @@ def section(paper: Context) -> list:
         ),
         text(
             "For the wall that is free to bend, the bound is at most",
-            f"{percent(max(f.wall_excess))} % above the most adverse material found at the times",
-            "of @tbl:wall. It is less close at short times, when the damage is small:",
+            f"{upper(100 * max(f.wall_excess))} % above the most adverse material found at the",
+            "times of @tbl:wall. It is less close at short times, when the damage is small:",
             f"{percent(f.early_excess)} % after 1 000 hours at the opposite face.",
         ),
         "### Value of further creep tests {#sec:next-test}",

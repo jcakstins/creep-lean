@@ -137,8 +137,6 @@ ductility in combination. The magnitude of the effect for Type 316H steel is com
 - One material point and one dwell are considered. The start-of-dwell stress is an input.
 - The lower-shelf ductility at 550 °C has not been measured. The values of damage depend on it. The values of
   $x^\ast$ and $\Phi(x^\ast)$ do not.
-- In [Part III](../part-3-layer-damage) the cracking of a carburised layer was found to be insensitive to
-  creep rate, which is the case of a ductility on a shelf.
 - R5 and R6 were not available. Two results are known: the highest creep rate is conservative for a constant
   ductility, and the lowest one for a time-fraction rule. The others were not found in the sources consulted,
   but any of them may already be known.

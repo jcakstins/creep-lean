@@ -17,6 +17,7 @@ from paperkit import (
 )
 
 import tables
+from tables import upper
 
 
 def section(paper: Context) -> list:
@@ -110,7 +111,8 @@ def _bound_and_scatter(paper: Context) -> list:
             "highest creep rate is given in @tbl:scatter. A creep rate below the highest one",
             f"gave the greatest damage in {len(slower_wins)} of the {len(base)} base cases. In",
             "each of these the stress relaxed under the mean creep law to at most",
-            f"{max(row['end_over_start_stress'] for row in slower_wins):.2f} of its start value.",
+            f"{upper(max(row['end_over_start_stress'] for row in slower_wins))} of its",
+            "start value.",
             f"With the base curve, {100 * min(shares):.0f} to {100 * max(shares):.0f} % of the",
             "damage accumulates on the rate-dependent part of the ductility curve. The damage on",
             "the shelves does not contribute to the last term of @eq:sens",
@@ -210,7 +212,7 @@ def _held(paper: Context) -> list:
             f"{sig(modified_third['local_maximum'], 2)} against",
             f"$kappa = {sig(modified['peak'], 2)}$, and exceeds this value again only if the",
             "stress relaxes below",
-            f"{sig(modified_third['passes_local_maximum_below'], 2)} of its start value.",
+            f"{upper(modified_third['passes_local_maximum_below'])} of its start value.",
             "These values are for Norton creep and a ductility without shelves.",
         ),
         tables.constraint_thresholds(results),
@@ -269,7 +271,7 @@ def _tests(paper: Context) -> list:
             f"For the {replot['tests']} creep-fatigue tests of [@spindler2006, Table 1], the",
             "Young's modulus is not stated in the source. With a modulus of",
             f"{cast['modulus'] / 1e3:.0f} GPa the published damage totals are reproduced to within",
-            f"{sig(100 * replot['recompute_gap'], 1)} %, which verifies the transcription of",
+            f"{upper(100 * replot['recompute_gap'], 1)} %, which verifies the transcription of",
             "the table. The tests cover start stresses of",
             f"{replot['stresses'][0]:.0f} to {replot['stresses'][1]:.0f} MPa, dwells of",
             "0.25 to 48 h and relaxation ratios of",

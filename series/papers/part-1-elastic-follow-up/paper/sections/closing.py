@@ -189,10 +189,12 @@ def _limits(paper: Context) -> list:
             without strain hardening that is non-decreasing, locally Lipschitz and zero at zero
             stress ({n.name("basics")}), and is assumed for every other law.""",
             f"""**Ductility of a carburised layer.** In the tests analysed in [@cakstins2026c]
-            the cracking of a carburised layer was insensitive to creep rate. If the ductility of
-            the layer is accordingly not a function of strain rate and does not increase with
-            stress, case (ii) of {n.name("conservative-law")} applies, and the highest creep rate
-            is the most damaging.""",
+            the cracking of a carburised layer depended only weakly on creep rate. The tests do not
+            isolate the effect of the creep rate, and they do not establish that the ductility of
+            the layer is independent of it. If this ductility is a function of stress only, and if
+            only the creep coefficient scatters, case (ii) of {n.name("conservative-law")} applies
+            for Norton creep without a primary load, and the highest creep rate is the most
+            damaging.""",
             """**Sources not consulted.** The R5 and R6 procedures, the R66 handbook and the
             RCC-MR code, the papers [@hales1983; @ainsworth1977b; @frederick1966], a later paper on
             the stress-modified method [@spindlerpayten2011] and conference proceedings with

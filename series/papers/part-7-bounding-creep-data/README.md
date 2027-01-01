@@ -292,7 +292,7 @@ proved:
 
 The hold before the reloading was not long enough in every test. According to a fit of such parts, a slow part was still
 increasing at the reloading in 10 of the 13 tests. The effect is small: for a calculated bar with this history and the highest
-creep rate of the band the stress is at most 0.002 MPa below the lower limit.
+creep rate of the band the stress is at most 0.003 MPa below the lower limit.
 
 Of each relaxation test only the initial stress and the preceding history are used.
 
@@ -304,7 +304,7 @@ Of each relaxation test only the initial stress and the preceding history are us
 
 - **Effect of the delayed strain.** With the delayed strain the band from creep tests bounded the relaxation after a reloading
   except for 2 of 586 readings. Without it the stress of the bars whose length was fixed immediately decreased faster than for
-  any material in the band, by up to 7.7 MPa, in the first 9 minutes. No parameter was fitted to the relaxation tests.
+  any material in the band, by up to 7.8 MPa, in the first 9 minutes. No parameter was fitted to the relaxation tests.
 - **Order of the analysis.** The band was fixed before the comparison. The delayed strain and the
   limits over earlier and later strains were added after the first comparison had failed for the bars whose length was fixed
   immediately.
@@ -328,11 +328,11 @@ laboratory](https://www.aimnet.it/la_metallurgia_italiana/2023/ottobre/4_Ripamon
 
 ### 8. Carburised wall with a layer of uncertain creep rate
 
-In the author's thesis the creep rate of the carburised layer on Type 316H steel is 22 times lower than that of the bulk, on
-the basis of one creep test. This value is also used in [Part III](../part-3-layer-damage) and
-[Part IV](../part-4-graded-pipe). Here the creep rate of the layer is left open by a factor of nearly 2000, and that of the
-bulk by a factor of 2 above and below its middle, which is an assumption. The wall is 3 mm thick with a layer of 0.25 mm. Mean
-creep damage after 30 000 hours at 200 MPa, where the homogeneous assessment is that of a wall without a layer:
+In the author's thesis the creep rate of the carburised layer on Type 316H steel is based on one creep test. This value is
+also used in [Part III](../part-3-layer-damage) and [Part IV](../part-4-graded-pipe). Here the creep rate of the layer is left
+open by a factor of nearly 2000, and that of the bulk by a factor of 2 above and below its middle, which is an assumption. The
+wall is 3 mm thick with a layer of 0.25 mm. Mean creep damage after 30 000 hours at 200 MPa, where the homogeneous assessment
+is that of a wall without a layer:
 
 | Wall | Region | Homogeneous assessment, upper-bound rate | Upper-bound rates | Largest found | Bound |
 |---|---|---|---|---|---|
@@ -475,9 +475,6 @@ $\Phi^g + \zeta$ in place of $\Phi^g$, and the energy of the difference between 
 $W(\hat\rho)$. For a displacement it is the bound of result 6 with $\Phi + \zeta$ in place of $\Phi$, the same energy in
 place of $W(\hat\rho)$, and the difference between the initial inelastic strains (creep and plastic) of the trial solution
 and of the material in place of $\hat c(0)$ (P1 to P9).
-
-**Steady load.** While load, temperatures and band do not change, *any* stress that is in equilibrium with the load and lies
-inside the yield surface gives a bound, without a creep analysis (Q1, Q5, Q6).
 
 **Self-equilibrated stress**, such as thermal stress or the residual stress of a weld. In a body that carries no load, and
 while the temperatures are steady, its creep work cannot exceed the energy stored initially. Heating and cooling supply

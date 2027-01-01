@@ -3,6 +3,8 @@ returns a tabard table. Nothing is computed here beyond ratios and rounding."""
 
 from __future__ import annotations
 
+import math
+
 import tabard as tb
 from paperkit import (
     Sources,
@@ -11,6 +13,12 @@ from paperkit import (
 )
 
 from numbered import Numbered
+
+
+def upper(value: float, digits: int = 2) -> str:
+    """A positive `value` to `digits` significant figures, rounded up: for "at most"."""
+    unit = 10.0 ** (math.floor(math.log10(value)) + 1 - digits)
+    return sig(math.ceil(value / unit - 1e-9) * unit, digits)
 
 
 def _percent(strain: float, digits: int = 2) -> str:

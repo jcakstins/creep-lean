@@ -6,7 +6,7 @@ import math
 
 from paperkit import Context, proof, text
 
-from facts import facts
+from facts import facts, lower
 
 # the mean rank correlation of the average creep rate and the last recorded strain: Table 1 of
 # Zentuti et al. 2018
@@ -107,9 +107,9 @@ def section(paper: Context) -> list:
         text(
             "A measured rank correlation $r$ therefore does not exclude the least favourable",
             "failure probability $p^*$ if it lies in this interval, which is wide at small",
-            f"probabilities. Its upper limit is {_limits(0.01)[1]:.2f} for $p^* = 0.01$ and",
-            f"{_limits(STILL)[1]:.2f} for $p^* = {STILL}$. The mean value reported for Type 316H",
-            "steel lies in both intervals, and the value of the casts considered here lies in",
+            f"probabilities. Its upper limit is {lower(_limits(0.01)[1], 3)} for $p^* = 0.01$ and",
+            f"{lower(_limits(STILL)[1], 3)} for $p^* = {STILL}$. The mean value reported for Type",
+            "316H steel lies in both intervals, and the value of the casts considered here lies in",
             f"the interval up to $p^* = {largest:.2f}$. In this range the correlation describes",
             "mainly the casts that do not fail, and a failure probability below $p^*$ requires",
             "that the form of the dependence is known or assumed, as in the following case. For",

@@ -7,7 +7,7 @@ from paperkit import Context, proof, sig, text
 
 import figures
 import schematic
-from facts import facts, percent
+from facts import facts, percent, upper
 
 
 def section(paper: Context) -> list:
@@ -261,7 +261,7 @@ def section(paper: Context) -> list:
             "such parts to the mean delayed strain, a slow part was still increasing at the",
             f"reloading in {growing} of the 13 tests, as a result of the first loading. Its effect",
             "is small: the calculated stress of a bar with this history and the highest creep rate",
-            f"of the band is never more than {sig(below, 1)} MPa below the lower limit. For the",
+            f"of the band is never more than {upper(below, 1)} MPa below the lower limit. For the",
             "lowest creep rate it remains below the upper limit.",
         ),
         text(

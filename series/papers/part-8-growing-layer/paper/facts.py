@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path
@@ -36,6 +37,18 @@ def whole(value: float) -> str:
 
 def percent(share: float) -> str:
     return sig(100 * share, 1) if 100 * share < 0.95 else f"{100 * share:.0f}"
+
+
+def upper(value: float, digits: int = 2) -> str:
+    """A positive `value` to `digits` significant figures, rounded up: for "at most"."""
+    unit = 10.0 ** (math.floor(math.log10(value)) + 1 - digits)
+    return sig(math.ceil(value / unit - 1e-9) * unit, digits)
+
+
+def lower(value: float, digits: int = 2) -> str:
+    """A positive `value` to `digits` significant figures, rounded down: for "at least"."""
+    unit = 10.0 ** (math.floor(math.log10(value)) + 1 - digits)
+    return sig(math.floor(value / unit + 1e-9) * unit, digits)
 
 
 def redistribution_time(stress: float) -> float:

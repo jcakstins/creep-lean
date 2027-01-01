@@ -695,3 +695,35 @@ why = "`results.json` has `drawn casts / excluded as too fast` = 2.795e-5, that 
 verdict = "repaired"
 severity = "substantial"
 now = "Casts that creep more than 100 times as fast as the reference material were excluded from the draws, which concerns approximately 3 of 100 000."
+
+[[fault]]
+found = "2027-01-01 by the author, while the rounding of limits was checked"
+was = "Its upper limit is 0.94 for $p^* = 0.01$ and 0.56 for $p^* = 0.08$."
+why = "The limit for p* = 0.08 is 0.5584. At 0.56 the proposition makes no statement."
+verdict = "repaired"
+severity = "minor"
+now = "Its upper limit is 0.940 for $p^* = 0.01$ and 0.558 for $p^* = 0.08$."
+
+[[fault]]
+found = "2027-01-01 by the author, while the rounding of limits was checked"
+was = "differed from the scaled solution by at most 0.014 %."
+why = "The largest difference is 0.01431 %. A limit has to be rounded outwards, so that the computed value lies within it."
+verdict = "repaired"
+severity = "minor"
+now = "differed from the scaled solution by at most 0.015 %."
+
+[[fault]]
+found = "2027-01-01 by the author, while the rounding of limits was checked"
+was = "by at most 13 % at one tenth of the redistribution time, 28 % at the redistribution time and 19 % at ten times this time."
+why = "The computed values are 13.19, 28.13 and 18.59 %. A limit has to be rounded outwards, so that the computed value lies within it."
+verdict = "repaired"
+severity = "minor"
+now = "by at most 14 % at one tenth of the redistribution time, 29 % at the redistribution time and 19 % at ten times this time."
+
+[[fault]]
+found = "2027-01-01 by the author, while the rounding of limits was checked"
+was = "to within 0.014 % in the four components."
+why = "The largest difference is 0.01431 %. A limit has to be rounded outwards, so that the computed value lies within it."
+verdict = "repaired"
+severity = "minor"
+now = "to within 0.015 % in the four components."

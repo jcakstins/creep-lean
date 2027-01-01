@@ -14,9 +14,9 @@ from facts import (
     STRAIGHT,
     UNDER,
     facts,
-    percent,
     redistribution_time,
     thousands,
+    upper,
     whole,
 )
 from part7.carburised import BULK_YIELD, OPEN, SCATTER
@@ -103,7 +103,7 @@ def section(paper: Context) -> list:
         ),
         bullets(
             "**Formation time.** For formation times between 2 000 and 250 000 hours the damage "
-            f"varies by at most {percent(f.spread_of_courses)} % (@fig:wall c). The governing "
+            f"varies by at most {upper(100 * f.spread_of_courses)} % (@fig:wall c). The governing "
             "factor is that the load precedes the formation of the layer.",
             "**Total form.** With the total form the damage of the layer formed under load is "
             f"{sig(total['damage'], 2)}, which is close to the value of the pre-carburised layer "
@@ -161,7 +161,7 @@ def section(paper: Context) -> list:
             f"of the creep rate, case (a) of {n.name('usual')}. It is proved for a layer and a",
             "bulk that each have a single creep law over their depth. At 120 MPa it is",
             f"{sig(usual, 2)}, and the search of @tbl:bounds found a material within",
-            f"{sig(100 * abs(worst['worst material found'] / usual - 1), 1)} % of this value.",
+            f"{upper(100 * abs(worst['worst material found'] / usual - 1))} % of this value.",
             "The second column requires no condition on the spatial distribution of the creep",
             "rate.",
         ),

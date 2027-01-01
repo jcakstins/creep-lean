@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from paperkit import Context, bullets, text
 
-from facts import facts, percent
+from facts import facts, upper
 
 
 def section(paper: Context) -> list:
@@ -30,9 +30,9 @@ def section(paper: Context) -> list:
             "a single stress at each point. For a solid with several displacements no such "
             "condition is available. The curves of the band must not decrease with stress.",
             "**Wide scatter.** For data within a factor of 2 the bound at the corner of the pipe "
-            f"is up to {percent(max(f.pipe_excess[2.0]))} % above the most adverse material found "
-            "(@sec:bounds). It is not known how much of this difference is an overestimate by the "
-            "bound.",
+            f"is up to {upper(100 * max(f.pipe_excess[2.0]), 3)} % above the most adverse "
+            "material found (@sec:bounds). It is not known how much of this difference is "
+            "an overestimate by the bound.",
             "**Small damage.** The bound is derived from an energy and is therefore not close "
             "where the damage is small. In the boiler tube it is several times the largest damage "
             "found (@sec:tube-bounds).",

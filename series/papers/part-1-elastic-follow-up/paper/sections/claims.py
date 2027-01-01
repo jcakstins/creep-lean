@@ -4,6 +4,8 @@ proofs in ordinary mathematics are in Appendix A (sections/appendix_proofs.py)."
 
 from __future__ import annotations
 
+import math
+
 import tabard as tb
 from paperkit import (
     Context,
@@ -16,6 +18,12 @@ from paperkit import (
 
 import figures
 import tables
+from tables import lower, upper
+
+
+def _percent_at_most(ratio: float) -> str:
+    """A ratio as the percentage it is above one, to one decimal and rounded up."""
+    return f"{math.ceil(1000 * (ratio - 1) - 1e-6) / 10:.1f}"
 
 
 def section(paper: Context) -> list:
@@ -72,7 +80,7 @@ def _master_curve(paper: Context) -> list:
             "element analysis, @eq:master gives the damage without an integration in time. As a",
             "verification of the algebra and of the solver used in Appendix B,",
             f"{len(curve['norton_points'])} computed Norton dwells agree with the curve to",
-            f"{sig(curve['largest_gap_from_curve'] * 1e9, 1)} parts in $10^9$ (@fig:master).",
+            f"{upper(curve['largest_gap_from_curve'] * 1e9, 1)} parts in $10^9$ (@fig:master).",
         ),
     ]
 
@@ -142,8 +150,8 @@ def _maximum(paper: Context) -> list:
         text(
             "For the base exponents adopted here, $n = 8.2$, $n_1 = 0.28$ and $m_1 = 0$,",
             f"$x^* = {sig(worst)}$ and $kappa = {sig(peak)}$. The maximum is flat: $Phi$ is",
-            f"within 10 % of $kappa$ for $x$ between {sig(low, 2)} and {sig(high, 2)}. The",
-            "theorem applies to one Norton exponent over the entire relaxation and a ductility",
+            f"within 10 % of $kappa$ for $x$ between {upper(low)} and {lower(high)}.",
+            "The theorem applies to one Norton exponent over the entire relaxation and a ductility",
             "without shelves. For the public creep law, which includes primary creep, and a",
             "ductility with shelves, all computed points of @fig:master lie below the curve,",
             f"the highest at {sig(highest_full)} times the reference damage. This is an",
@@ -381,11 +389,12 @@ def _conservative_law(paper: Context) -> list:
             "shelf. For the public creep law and a creep-rate band of",
             f"{band[0]:g} to {band[1]:g} times the mean, the damage by the most damaging law of",
             "the band exceeded that by the highest creep rate by at most",
-            f"{percent_more(tables.largest_ratio(base_scatter, follow_up=1.0))} % at $Z = 1$ and",
-            f"{percent_more(tables.largest_ratio(base_scatter, follow_up=3.0))} % at $Z = 3$",
-            f"with the base curve, {percent_more(rate_only['largest_worst_over_fastest'])} %",
-            "with the published fit against strain rate for one cast, and",
-            f"{percent_more(shelved['largest_worst_over_fastest'])} % with the stress-modified",
+            f"{_percent_at_most(tables.largest_ratio(base_scatter, follow_up=1.0))} % at $Z = 1$",
+            f"and {_percent_at_most(tables.largest_ratio(base_scatter, follow_up=3.0))} % at",
+            "$Z = 3$ with the base curve,",
+            f"{_percent_at_most(rate_only['largest_worst_over_fastest'])} % with the",
+            "published fit against strain rate for one cast, and",
+            f"{_percent_at_most(shelved['largest_worst_over_fastest'])} % with the stress-modified",
             "exponents and the shelves of that fit. The ratio of the two damages reached",
             f"{sig(steepest['largest_worst_over_fastest'], 2)} when a stress exponent",
             f"$m_1 = {steepest['value']:g}$ was added to the base curve (computed; @tbl:ductility,",

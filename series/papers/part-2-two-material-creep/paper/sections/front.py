@@ -9,7 +9,7 @@ from paperkit import (
     text,
 )
 
-from sections.tests import quoted_allowances, signed
+from sections.tests import outward, quoted_allowances
 
 TITLE = "Stress redistribution in two-material creep"
 SUBTITLE = (
@@ -52,7 +52,7 @@ def section(paper: Context) -> list:
             f"stress of the layer of {sig(low_tensile, 2)} or {sig(high_tensile, 2)} times that of",
             f"the bulk and a modulus of {sig(paper.results['cases']['modulus_ratio'], 3)} times",
             "that of the bulk, the computed creep strain of the layer is within",
-            f"{signed(min(allowances), 1)} to {signed(max(allowances), 2)} % strain of that of the",
+            f"{outward(min(allowances), 1)} to {outward(max(allowances))} % strain of that of the",
             "steady state.",
         ),
         text(

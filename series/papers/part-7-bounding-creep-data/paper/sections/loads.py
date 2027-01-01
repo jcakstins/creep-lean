@@ -62,11 +62,12 @@ def section(paper: Context) -> list:
         ),
         text(
             "No creep analysis is required, only a stress field that is in equilibrium with the",
-            "load and within yield, such as the elastic stress, the stress of steady-state creep",
-            "or that of plastic collapse. Martin, Leckie and Ponter derived bounds of this kind",
-            "for a single known creep law [@martin1966; @leckiemartin1967; @ponter1974]. Here the",
-            "law is only known to lie in a band. The first term increases with time and the others",
-            "do not, so that the contribution of the initial state is counted only once.",
+            "load and within the yield surface before hardening, such as the elastic stress, the",
+            "stress of steady-state creep or that of plastic collapse. Martin, Leckie and Ponter",
+            "derived bounds of this kind for a single known creep law [@martin1966;",
+            "@leckiemartin1967; @ponter1974]. Here the law is only known to lie in a band. The",
+            "first term increases with time and the others do not, so that the contribution of the",
+            "initial state is counted only once.",
         ),
         "### Self-equilibrated stress",
         n.statement(

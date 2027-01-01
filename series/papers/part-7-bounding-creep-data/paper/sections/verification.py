@@ -113,9 +113,10 @@ def section(paper: Context) -> list:
             f"{sig(corner.limit, 3)} % for the hoop strain and {sig(crept.limit, 3)} % for the",
             "accumulated creep strain. The results of the mesh used in the analyses are",
             f"{sig(corner.short, 1)} % and {sig(crept.short, 1)} % below these values. The bounds",
-            "change with the mesh in the same proportion: over the four meshes the ratio of the",
-            f"bound to the reference solution changes by less than {f.ratio_moves} %. Remote from",
-            f"the branch the strain differs by only {f.far_moves} % between the meshes.",
+            "change with the mesh in the same proportion: over the meshes for which the bound was",
+            "computed, its ratio to the reference solution changes by less than",
+            f"{f.ratio_moves} %. Remote from the branch the strain differs by only {f.far_moves} %",
+            "between the meshes.",
         ),
         text(
             "The theorem does not cover this error. A bound for the body itself is obtained only",

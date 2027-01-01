@@ -6,7 +6,7 @@ import tabard as tb
 from paperkit import Context, bullets, sig, text
 
 import figures
-from facts import facts
+from facts import facts, upper
 
 
 def section(paper: Context) -> list:
@@ -36,7 +36,7 @@ def section(paper: Context) -> list:
             f"For {n.name('heldbar')} the relaxation of individual casts was also integrated "
             "numerically, each with its own creep law.",
             f"**Scaling.** Individual analyses of casts agree with {n.name('cast')} to within "
-            f"{sig(100 * scaling, 2)} % in the four components.",
+            f"{upper(100 * scaling)} % in the four components.",
             "**Casts in finite elements.** In the plate, the damage of every cast agrees to within "
             f"{apart} with an analysis of that cast in CalculiX [@calculix], as described below.",
             "**Plate.** The forces on every section balance the applied load.",

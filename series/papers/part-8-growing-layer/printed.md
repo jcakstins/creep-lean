@@ -325,7 +325,7 @@ in which the uncarburised section creeps by its elastic strain [@webster1994]. T
 
 In the figure: steady state, $s/P$; pre-carburised; formed under load; $x$; $\sigma_L / P$; (a) Stress of the layer; 100 MPa; 120 MPa; $c_L / c_{\mathrm{plain}}$; (b) Relative creep strain of the layer.
 
-The creep strain of the layer formed under load is less than half that of the pre-carburised layer for $x$ below 0.49. The boiler tube of @sec:tube remains below this value: the stress of the bulk at its flank is 114 MPa after pressurisation, which corresponds to $x = 0.10$ after 250 000 hours.
+The creep strain of the layer formed under load is less than half that of the pre-carburised layer for $x$ below 0.48. The boiler tube of @sec:tube remains below this value: the stress of the bulk at its flank is 114 MPa after pressurisation, which corresponds to $x = 0.10$ after 250 000 hours.
 
 The difference can be considerably larger in a creep test, since the applied stress usually exceeds the yield stress of the bulk, which is 131 MPa. The bulk then yields during loading, and the stress of a pre-carburised layer can rise to its own yield stress of 400 MPa. As this layer relaxes, load is transferred back to the adjacent bulk, which flows again and imposes further strain on the layer. Theorem 12 bounds both effects. @tbl:bars gives results for a bar with the same area fraction of layer as the wall in @sec:wall, under 200 MPa. The initial stress of the pre-carburised layer is 400 MPa, and that of the bulk 182 MPa. The lower the hardening of the bulk, the larger the plastic strain that remains to be accumulated. For a hardening of 2 000 MPa the creep strain of the pre-carburised layer exceeds that of a layer formed immediately after loading by a strain of 0.70 %, which is close to the ductility of the layer of 0.75 %. This is a possible explanation for the cracking of pre-carburised specimens at small strains.
 
@@ -387,7 +387,7 @@ In @fig:wall the stress is divided by the mean stress $P$, the creep strain by t
 
 In the figure: pre-carburised; formed under load; $t / t_{\mathrm{red}}$; (a) Surface stress, $\sigma / P$; uncarburised; (b) Creep strain, $c E_B / P$; total form; straight; free to bend; formation time over $t_{\mathrm{red}}$; (c) Damage at $t = 0.15\,t_{\mathrm{red}}$.
 
-- **Formation time.** For formation times between 2 000 and 250 000 hours the damage varies by at most 20 % (@fig:wall c). The governing factor is that the load precedes the formation of the layer.
+- **Formation time.** For formation times between 2 000 and 250 000 hours the damage varies by at most 21 % (@fig:wall c). The governing factor is that the load precedes the formation of the layer.
 - **Total form.** With the total form the damage of the layer formed under load is 0.0095, which is close to the value of the pre-carburised layer (0.0095). The rate form gives 0.0016.
 - **Homogeneous assessment.** The homogeneous assessment with reduced ductility gives 0.016 and is conservative for both sequences. For a layer whose properties change simultaneously over its depth in a wall that remains straight this is Corollary 11. The pre-carburised layer corresponds to case (b) of that corollary, because the stress increase caused by the modulus is smaller than that attained in steady-state creep.
 - **Load cycles.** With ten dwells in place of one the damage changes by less than 0.01 %. In the absence of creep, unloading and reloading are elastic and restore the previous stress.
@@ -437,7 +437,7 @@ For a layer formed under load in the wall the bound exceeds the largest damage f
 | 120 MPa, straight | 0.031 | 0.086 |
 | 120 MPa, free to bend | – | 0.073 |
 
-@tbl:every-course gives the bounds that hold for arbitrary kinetics. For the straight wall the first column is the homogeneous assessment with the upper bound of the creep rate, case (a) of Corollary 11. It is proved for a layer and a bulk that each have a single creep law over their depth. At 120 MPa it is 0.031, and the search of @tbl:bounds found a material within 0.1 % of this value. The second column requires no condition on the spatial distribution of the creep rate.
+@tbl:every-course gives the bounds that hold for arbitrary kinetics. For the straight wall the first column is the homogeneous assessment with the upper bound of the creep rate, case (a) of Corollary 11. It is proved for a layer and a bulk that each have a single creep law over their depth. At 120 MPa it is 0.031, and the search of @tbl:bounds found a material within 0.11 % of this value. The second column requires no condition on the spatial distribution of the creep rate.
 
 ### Residual stress after unloading {#sec:left}
 

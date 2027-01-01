@@ -14,15 +14,16 @@ from paperkit import (
 )
 
 import figures
+from tables import upper
 
 
 def _percent(strain: float, digits: int = 2) -> str:
     return sig(100.0 * strain, digits)
 
 
-def signed(strain: float, digits: int) -> str:
-    """A strain as a percentage with its sign, the minus as a minus sign."""
-    return ("+" if strain > 0 else "\u2212") + _percent(abs(strain), digits)
+def outward(strain: float, digits: int = 2) -> str:
+    """A limit of the strain as a percentage with its sign, rounded away from zero."""
+    return ("+" if strain > 0 else "\u2212") + upper(100.0 * abs(strain), digits)
 
 
 def _quoted(results: dict) -> list[dict]:
@@ -125,18 +126,18 @@ def section(paper: Context) -> list:
             f"creep strength ratio inferred below is between {sig(min(implied), 2)} and",
             f"{sig(max(implied), 2)}, so that either sign is possible. In the cases with these",
             "ratios of tensile and creep strength and of the moduli",
-            f"the creep strain of the layer remains within {signed(min(over), 1)} to",
-            f"{signed(max(over), 2)} % strain of the steady-state line",
+            f"the creep strain of the layer remains within {outward(min(over), 1)} to",
+            f"{outward(max(over))} % strain of the steady-state line",
             f"({n.name('strain-bound')}; evaluated, and confirmed by the numerical solution).",
             f"For a modulus of the layer between {others[0]['modulus_ratio']:g} and",
-            f"{sig(others[-1]['modulus_ratio'], 2)} times that of the bulk, which includes the",
+            f"{sig(others[-1]['modulus_ratio'], 3)} times that of the bulk, which includes the",
             "range of the values given in [@cakstins2020], the bound is widest with equal",
-            f"moduli, {signed(widest[0], 1)} to {signed(widest[1], 2)} %.",
+            f"moduli, {outward(widest[0])} to {outward(widest[1])} %.",
             f"Single specimens give $tau$ from {sig(single['tensile_ratios'][0], 2)} to",
             f"{sig(single['tensile_ratios'][1], 2)}. Over this range, for the same stresses and",
             f"creep strength ratios and a modulus of {sig(ratio, 3)} times that of the bulk, the",
             "bound for the deeper layer is",
-            f"{signed(single['over_strain'][0], 2)} to {signed(single['over_strain'][1], 2)} %.",
+            f"{outward(single['over_strain'][0])} to {outward(single['over_strain'][1])} %.",
             "For given ratios and stress the allowance of a thin layer is inversely proportional",
             "to its modulus (@eq:thin). For comparison, cracks as deep as the layer were",
             "reported in the tests once the creep strain of the specimen had reached",
@@ -170,8 +171,8 @@ def section(paper: Context) -> list:
             "transient among those with",
             "the creep strength ratios inferred below. The creep strains of the two bars deviate",
             "from the steady-state line in opposite directions and remain within the allowance",
-            f"of {_percent(history['allowance'])} %. The solution of @eq:single lies above the",
-            "stress of the layer in the two-bar solution, as required by",
+            f"of {upper(100 * history['allowance'], 3)} %. The solution of @eq:single lies above",
+            "the stress of the layer in the two-bar solution, as required by",
             f"{n.name('upper-bound')}, by at most",
             f"{sig(history['largest_gap_to_single_point'], 2)} MPa. With the steady-state stress",
             "of the layer in the two-bar structure as its primary stress, the single-point",

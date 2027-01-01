@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from functools import cached_property
 
@@ -28,6 +29,18 @@ def thousands(value: float) -> str:
 def percent(share: float, digits: int = 2) -> str:
     """A share in per cent, "0" if it is none."""
     return "0" if share == 0 else sig(100 * share, digits)
+
+
+def upper(value: float, digits: int = 2) -> str:
+    """A positive `value` to `digits` significant figures, rounded up: for "at most"."""
+    unit = 10.0 ** (math.floor(math.log10(value)) + 1 - digits)
+    return sig(math.ceil(value / unit - 1e-9) * unit, digits)
+
+
+def lower(value: float, digits: int = 2) -> str:
+    """A positive `value` to `digits` significant figures, rounded down: for "at least"."""
+    unit = 10.0 ** (math.floor(math.log10(value)) + 1 - digits)
+    return sig(math.floor(value / unit + 1e-9) * unit, digits)
 
 
 @dataclass(frozen=True)

@@ -8,7 +8,7 @@ from paperkit import Context, bullets, closing, proof, sig, text
 import figures
 import schematic
 import tables
-from facts import facts, thousands, whole
+from facts import facts, lower, thousands, whole
 from part7.carburised import (
     BULK_MODULUS,
     BULK_YIELD,
@@ -306,7 +306,7 @@ def section(paper: Context) -> list:
         ),
         text(
             "The creep strain of the layer formed under load is less than half that of the",
-            f"pre-carburised layer for $x$ below {sig(f.least_ratio, 2)}. The boiler tube of",
+            f"pre-carburised layer for $x$ below {lower(f.least_ratio)}. The boiler tube of",
             "@sec:tube remains below this value: the stress of the bulk at its flank is",
             f"{whole(f.tube_flank_stress)} MPa after pressurisation, which corresponds to $x =",
             f"{sig(f.tube_flank_creep, 1)}$ after 250 000 hours.",

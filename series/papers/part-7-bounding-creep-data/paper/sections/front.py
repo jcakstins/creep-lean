@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import tabard as tb
-from paperkit import Context, sig, text
+from paperkit import Context, text
 
-from facts import BENDS, FLANK, STRAIGHT, facts, span
+from facts import BENDS, FLANK, STRAIGHT, facts, span, upper
 
 TITLE = "Creep damage bounds for a material scatter band"
 SUBTITLE = (
@@ -64,8 +64,8 @@ def section(paper: Context) -> list:
             "mean creep of the sixth of the wall farthest from it by 10 % once its area fraction",
             f"reaches between {low:.1f} and {high:.1f} %. For the boiler tube under steady",
             "pressure, the mean creep damage of the layer at its most highly stressed location is",
-            f"at most {sig(f.tube_bounds[FLANK]['bound'], 2)} after 250 000 hours for every creep",
-            "rate in the band.",
+            f"at most {upper(f.tube_bounds[FLANK]['bound'], 3)} after 250 000 hours for every",
+            "creep rate in the band.",
         ),
         text(
             "**Keywords:** creep; material scatter; energy bounds; finite element analysis; creep",

@@ -149,3 +149,27 @@ why = "The same condition as in the README. In a straight wall with an area frac
 verdict = "repaired"
 severity = "minor"
 now = "An experimental test of the rate formulation is proposed, based on the compressive stress that is predicted to remain after unloading in a layer formed under load if the creep strain of the bulk is small."
+
+[[fault]]
+found = "2027-01-01 by the author, while the rounding of limits was checked"
+was = "less than half that of the pre-carburised layer for $x$ below 0.49."
+why = "The ratio is 2 at x = 0.4878, so that the sentence was false between 0.4878 and 0.49."
+verdict = "repaired"
+severity = "minor"
+now = "less than half that of the pre-carburised layer for $x$ below 0.48."
+
+[[fault]]
+found = "2027-01-01 by the author, while the rounding of limits was checked"
+was = "the damage varies by at most 20 % (@fig:wall c)."
+why = "The largest variation is 20.14 %. A limit has to be rounded outwards, so that the computed value lies within it."
+verdict = "repaired"
+severity = "minor"
+now = "the damage varies by at most 21 % (@fig:wall c)."
+
+[[fault]]
+found = "2027-01-01 by the author, while the rounding of limits was checked"
+was = "found a material within 0.1 % of this value."
+why = "The difference is 0.1021 %. A limit has to be rounded outwards, so that the computed value lies within it."
+verdict = "repaired"
+severity = "minor"
+now = "found a material within 0.11 % of this value."

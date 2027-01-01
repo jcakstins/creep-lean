@@ -17,6 +17,18 @@ from paperkit import (
 # ------------------------------------------------------------------------------------- model
 
 
+def upper(value: float, digits: int = 2) -> str:
+    """A positive `value` to `digits` significant figures, rounded up: for "at most"."""
+    unit = 10.0 ** (math.floor(math.log10(value)) + 1 - digits)
+    return sig(math.ceil(value / unit - 1e-9) * unit, digits)
+
+
+def lower(value: float, digits: int = 2) -> str:
+    """A positive `value` to `digits` significant figures, rounded down: for "at least"."""
+    unit = 10.0 ** (math.floor(math.log10(value)) + 1 - digits)
+    return sig(math.floor(value / unit + 1e-9) * unit, digits)
+
+
 def symbols(n):
     rows = [
         (

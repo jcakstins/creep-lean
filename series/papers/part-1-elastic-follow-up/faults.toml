@@ -351,3 +351,67 @@ why = "Corollary 5 and its Lean statements (F15, F16, F16a, F17) do not treat a 
 verdict = "repaired"
 severity = "minor"
 now = "the one with the lowest creep rate (Corollary 5). With a primary load this rule does not apply. In a computed case of Norton creep every creep rate of a scatter band relaxes the stress below $x^* sigma_0$, and the highest one gives the greatest damage."
+
+[[fault]]
+found = "2027-01-01 by the author, while the rounding of limits was checked"
+was = "81 computed Norton dwells agree with the curve to 0.3 parts in $10^9$"
+why = "The largest deviation is 0.3058 parts in 10^9. A limit has to be rounded outwards, so that the computed value lies within it."
+verdict = "repaired"
+severity = "minor"
+now = "81 computed Norton dwells agree with the curve to 0.4 parts in $10^9$"
+
+[[fault]]
+found = "2027-01-01 by the author, while the rounding of limits was checked"
+was = "is within 10 % of $kappa$ for $x$ between 0.29 and 0.63."
+why = "The upper end of the range is 0.6288. At 0.63 the two differ by more than 10 %."
+verdict = "repaired"
+severity = "minor"
+now = "is within 10 % of $kappa$ for $x$ between 0.29 and 0.62."
+
+[[fault]]
+found = "2027-01-01 by the author, while the rounding of limits was checked"
+was = "by at most 13 % at $Z = 1$ and 1 % at $Z = 3$ with the base curve, 7 % with the published fit against strain rate for one cast, and 48 % with"
+why = "The computed values are 13.084, 0.856, 7.486 and 48.107 %. A limit has to be rounded outwards, so that the computed value lies within it."
+verdict = "repaired"
+severity = "minor"
+now = "by at most 13.1 % at $Z = 1$ and 0.9 % at $Z = 3$ with the base curve, 7.5 % with the published fit against strain rate for one cast, and 48.2 % with"
+
+[[fault]]
+found = "2027-01-01 by the author, while the rounding of limits was checked"
+was = "to at most 0.50 of its start value."
+why = "The largest value is 0.5027. A limit has to be rounded outwards, so that the computed value lies within it."
+verdict = "repaired"
+severity = "minor"
+now = "to at most 0.51 of its start value."
+
+[[fault]]
+found = "2027-01-01 by the author, while the rounding of limits was checked"
+was = "exceeds this value again only if the stress relaxes below 0.11 of its start value."
+why = "The crossing is at 0.1146, so that the value is also exceeded between 0.11 and 0.1146. A limit has to be rounded outwards, so that the computed value lies within it."
+verdict = "repaired"
+severity = "minor"
+now = "exceeds this value again only if the stress relaxes below 0.12 of its start value."
+
+[[fault]]
+found = "2027-01-01 by the author, while the rounding of limits was checked"
+was = "the published damage totals are reproduced to within 0.9 %"
+why = "The largest deviation is 0.908 %. A limit has to be rounded outwards, so that the computed value lies within it."
+verdict = "repaired"
+severity = "minor"
+now = "the published damage totals are reproduced to within 1 %"
+
+[[fault]]
+found = "2027-01-01 by the author, while the rounding of limits was checked"
+was = "the cracking of a carburised layer was insensitive to creep rate. If the ductility of the layer is accordingly not a function of strain rate and does not increase with stress, case (ii) of Corollary 5 applies, and the highest creep rate is the most damaging."
+why = "The tests show a weak dependence and were not made to isolate the creep rate. 'Accordingly' made the condition of the corollary a finding of the tests. The corollary is for Norton creep without a primary load and for a creep coefficient that alone scatters."
+verdict = "repaired"
+severity = "minor"
+now = "the cracking of a carburised layer depended only weakly on creep rate. The tests do not isolate the effect of the creep rate, and they do not establish that the ductility of the layer is independent of it. If this ductility is a function of stress only, and if only the creep coefficient scatters, case (ii) of Corollary 5 applies for Norton creep without a primary load, and the highest creep rate is the most damaging."
+
+[[fault]]
+found = "2027-01-01 by the author, while the rounding of limits was checked"
+was = "the cracking of a carburised layer was found to be insensitive to creep rate, which is the case of a ductility on a shelf."
+why = "The tests show a weak dependence, and they do not show that the ductility is on a shelf."
+verdict = "repaired"
+severity = "minor"
+now = "(taken out of the README)"

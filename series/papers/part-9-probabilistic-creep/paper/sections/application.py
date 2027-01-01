@@ -9,7 +9,7 @@ from paperkit import Context, bullets, sig, text
 
 import figures
 import tables
-from facts import CONSTANT, HELD, PLATE, TUBE, facts, percent, thousands
+from facts import CONSTANT, HELD, PLATE, TUBE, facts, percent, thousands, upper
 from part9 import cases, steel
 
 
@@ -81,7 +81,7 @@ def section(paper: Context) -> list:
             f"The damage of each cast follows from {n.name('cast')}. As a check,",
             f"{len(range(0, bars['number'], 4))} casts were also analysed individually in each",
             "component, and their damage after 1000 hours differed from the scaled solution by",
-            f"at most {sig(100 * scaling, 2)} %. @fig:history shows the stress and the weight of",
+            f"at most {upper(100 * scaling)} %. @fig:history shows the stress and the weight of",
             "life. In the tube and in the plate the stress decreases towards the steady state",
             "under the primary load. The weight of life has a minimum below one half and then",
             "returns towards one. In the bar under constant strain the stress continues to",
@@ -155,13 +155,13 @@ def section(paper: Context) -> list:
             "@tbl:scatter compares the scatter at the redistribution time with the theory.",
             f"{n.name('power')}, evaluated with the weight at the time considered, deviates from",
             "the scatter of the casts in the three components with stress redistribution by at",
-            f"most {percent(max(f.formula_errors(0.1)))} % at one tenth of the redistribution",
-            f"time, {percent(max(f.formula_errors(1)))} % at the redistribution time and",
-            f"{percent(max(f.formula_errors(10)))} % at ten times this time. The casts creep at",
-            f"rates that differ by a factor of up to {sig(f.spread['rate'], 2)}, and their damage",
-            "is read from the reference solution at times that differ by the same factor and have",
-            "different weights of life. The formula therefore shows the trend, and the scatter of",
-            f"real casts requires {n.name('cast')}.",
+            f"most {upper(100 * max(f.formula_errors(0.1)))} % at one tenth of the redistribution",
+            f"time, {upper(100 * max(f.formula_errors(1)))} % at the redistribution time and",
+            f"{upper(100 * max(f.formula_errors(10)))} % at ten times this time. The casts creep",
+            f"at rates that differ by a factor of up to {sig(f.spread['rate'], 2)}, and their",
+            "damage is read from the reference solution at times that differ by the same factor",
+            "and have different weights of life. The formula therefore shows the trend, and the",
+            f"scatter of real casts requires {n.name('cast')}.",
         ),
         text(
             "The scatter calculated from the tests has its minimum at the weight $kappa_* =",

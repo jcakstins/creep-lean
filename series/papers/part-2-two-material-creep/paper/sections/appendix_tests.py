@@ -3,8 +3,6 @@ cases computed for Section 4."""
 
 from __future__ import annotations
 
-import math
-
 from paperkit import (
     Context,
     count,
@@ -14,16 +12,11 @@ from paperkit import (
 )
 
 import tables
+from tables import upper
 
 
 def _percent(strain: float, digits: int = 2) -> str:
     return sig(100.0 * strain, digits)
-
-
-def _limit(value: float) -> str:
-    """Two digits for a sentence that says "within": a limit is not rounded down."""
-    step = 10.0 ** (math.floor(math.log10(value)) - 1)
-    return sig(math.ceil(value / step) * step, 2)
 
 
 def section(paper: Context) -> list:
@@ -101,14 +94,14 @@ def section(paper: Context) -> list:
             f"state. {n.name('strain-bound')} bounds this ratio for a strain $epsilon$ without",
             "integration: from below by $1 - a^* \\/ epsilon$ for a layer that sheds stress, and",
             "from above by $1 + a^* \\/ epsilon$ for a layer that gains stress. The ratio from",
-            f"the numerical solution is within {_limit(bound_gap)} of the bound in every case.",
-            f"For the thin layer @eq:thin is within {_limit(100 * thin_error)} % strain of the",
+            f"the numerical solution is within {upper(bound_gap)} of the bound in every case.",
+            f"For the thin layer @eq:thin is within {upper(100 * thin_error)} % strain of the",
             "exact allowance. The lowest value over the dwell of the rate of the total strain,",
             "which is the quantity recorded in a creep test, is in every case lower than the",
-            f"steady-state rate by approximately {sig(100 * undershoot, 1)} % at most, for a",
+            f"steady-state rate by at most {upper(100 * undershoot)} %, for a",
             f"dwell of {results['cases']['time_constants_run']:.0f} time constants. In a shorter",
-            f"test the lowest rate can be higher: up to {sig(early, 3)} times the steady-state",
-            f"rate if the test ends after 0.1 of a time constant, and up to {sig(later, 3)}",
+            f"test the lowest rate can be higher: up to {upper(early, 3)} times the steady-state",
+            f"rate if the test ends after 0.1 of a time constant, and up to {upper(later, 3)}",
             "times after one time constant. In these cases the minimum creep rate is therefore",
             "close to the steady-state rate of the model if the test lasts at least",
             "approximately one time constant. After elastic loading, and with the two inferred",

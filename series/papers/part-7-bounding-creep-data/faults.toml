@@ -1,0 +1,263 @@
+# Repaired faults of Part 7, only for the test of a reader. Not for the paper.
+
+[[fault]]
+found = "2026-12-28 by referee, commit 4d64ddb"
+was = '''For a self-equilibrated stress its effect is small, and the damage is governed by'''
+why = '''Only once creep has relaxed most of the stress. From 120 MPa at a fixed length the creep strains after 10 000 hours still differ by a factor of 3.8.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''For a self-equilibrated stress its effect is small only once creep has relaxed most of the stress: at a fixed length, after 10 000 hours, the creep strain for the highest creep rate is 1.7 times that for the lowest from 200 MPa, but 3.8 times from 120 MPa. Where most of the stress has relaxed, the damage is governed by'''
+
+[[fault]]
+found = "2026-12-28 by referee, commit 4d64ddb"
+was = '''With the minimum ductility the two solutions also bound the damage, if'''
+why = '''Only the fast solution does, from above. A lower bound needs a constant ductility.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''With the minimum ductility the fast solution also gives an upper bound on the damage, if'''
+
+[[fault]]
+found = "2026-12-28 by referee, commit 4d64ddb"
+was = '''For the carburised wall of @sec:wall, free to bend, it is at most 6 % above.'''
+why = '''In one wall at three pairs of stress and time. After 1 000 hours at 200 MPa the bound is 32 % above.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''For the carburised wall of @sec:wall, a 3 mm wall with a layer of 0.25 mm, free to bend, at 160 to 240 MPa for 100 000 to 10 000 hours, it is 2 to 6 % above.'''
+
+[[fault]]
+found = "2026-12-28 by referee, commit 4d64ddb"
+was = '''cannot be attributed to scatter. They show that the power law is not valid at low stress, if the tubes, their moduli, their load, their initial state and the mechanism are as assumed.'''
+why = '''Not to scatter within the band. The tests do not show whether the power law or the width of the scatter is the cause.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''cannot be attributed to scatter within the band, if the error of the measurement is smaller than their distance from the line. They show that the extrapolated band is not valid there, if the tubes, their moduli, their load, their initial state and the mechanism are as assumed. Whether the power law or the width of the scatter is the cause is not determined.'''
+
+[[fault]]
+found = "2026-12-28 by referee, commit 4d64ddb"
+was = '''For a flat wall under tension and an area fraction below 0.5 % the damage of the layer can be calculated subsequently from the creep strain of the bulk, divided by the ductility of the layer.'''
+why = '''From the total strain of the bulk, with the modulus and the creep law of the layer. A layer that creeps as fast as the bulk has 4.2 times this damage after 250 000 hours at 100 MPa.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''For a flat wall under tension and an area fraction below 0.5 % the damage of the layer can be calculated subsequently from the *total* strain of the bulk, with the modulus and the creep law of the layer. The creep strain of the bulk divided by the ductility of the layer is not sufficient. The layer is stiffer, so its initial stress is higher. If it creeps as fast as the bulk, its damage in a straight wall is 4.2 times this estimate after 250 000 hours at 100 MPa, when the creep strain is small compared with the elastic strain, and 1.1 times after 100 000 hours at 160 MPa (area fraction 0.25 %, highest creep rate of the bulk). With the measured creep rate of the layer the estimate is conservative in both cases.'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit f8ef4f2"
+was = '''While the temperatures are steady it is not restored, since its energy cannot increase (Theorem 18).'''
+why = '''Theorem 18 is for a body that carries no load. This wall carries a tension, and only the energy of the difference between the walls with and without the thermal stress cannot increase.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''While load and temperatures are steady it is not restored: the energy of the difference between the stresses of the wall with it and without it cannot increase, since the creep law is monotone here (proof of Proposition 19).'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit f8ef4f2"
+was = '''(bars in parallel, a shaft, a long tube of incompressible material) and if the limits of the band do not decrease with stress.'''
+why = '''Also only if no stress is compressive. At a point in compression the fast solution takes the slowest creep data.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''(bars in parallel, a shaft, a long tube of incompressible material), if no stress is compressive and if the limits of the band do not decrease with stress.'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit f8ef4f2"
+was = '''Any finite element solution, or a reference stress, is a trial solution. Its gap gives a bound on the displacement and on the damage (Theorem 8, Theorem 10).'''
+why = '''For the damage it must carry the same load, for a displacement also the small additional load, and it must yield as the material does. A reference stress alone is not a trial solution.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''A finite element solution under the same load is a trial solution for the damage (Theorem 10). For a displacement it must also carry the small additional load k P (Theorem 8). If the material yields, the solution must flow at the lowest yield stress and harden as the material does, and its plastic flow adds a term (Theorem 16). A reference stress alone is not a trial solution.'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit f8ef4f2"
+was = '''Loads and thermal strains may change in any way.'''
+why = '''The plastic strains have to be continuous in time. A change that causes plastic flow must not be instantaneous.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''Loads and thermal strains may change in any way that leaves the plastic strains of the material and of the trial solution continuous in time, with a rate from the right. So a change that causes plastic flow is applied over a finite time, however short.'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit f8ef4f2"
+was = '''Consider a time step in which the trial solution creeps at a constant rate.'''
+why = '''The band must not change in the step, and the stress of the trial solution must change linearly in time.'''
+verdict = "repaired"
+severity = "minor"
+now = '''Consider a time step in which the band and the damage term do not change, the trial solution creeps at a constant rate, and its stress changes linearly in time.'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit f8ef4f2"
+was = '''In a body that carries no load its
+creep work can at no time exceed the energy stored initially. Whatever the creep law is, as long as the material creeps
+along its deviator (Q2, Q3, Q7, Q8),'''
+why = '''Only while the temperatures are steady. Heating and cooling supply further energy.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''In a body that carries no load, and
+while the temperatures are steady, its creep work cannot exceed the energy stored initially. Heating and cooling supply
+further energy. Whatever the creep law is, as long as the material creeps along its deviator (Q2, Q3, Q7, Q8),'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit f8ef4f2"
+was = '''In a wall that is free to bend, as in a strip or a flat specimen with one carburised face, the bulk creeps faster.'''
+why = '''Only the third of the wall farthest from the layer does. The remainder creeps more slowly.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''In a wall that is free to bend, as in a strip or a flat specimen with one carburised face, the third of the wall farthest from a thin layer creeps faster, and the remainder more slowly.'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit f8ef4f2"
+was = '''One longer solution gives the result for every creep rate in the band, under steady loads (Q4, Q9, R4).'''
+why = '''Only for one common factor on the creep rate. The temperatures and the yield value must be steady, and the creep rate must depend on the stress and not on time.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''One longer solution gives the result for every factor on the creep rate that is the same everywhere, under
+steady loads and temperatures, for a creep rate that depends on the stress and not on time, does not decrease with stress, and
+a steady yield value (Q4, Q9, R4).'''
+
+[[fault]]
+found = "2026-12-27, first audit, commit f8ef4f2"
+was = '''No other structures have the property that two solutions bound the creep strain (Theorem 5).'''
+why = '''Proved only among structures with one stress at each point. For a solid no such condition is available.'''
+verdict = "repaired"
+severity = "substantial"
+now = '''Among structures with one stress at each point, no others have the property that two solutions bound the creep strain (Theorem 5).'''
+
+[[fault]]
+found = "2027-01-01 in reading eed8ce8cadfc34ac"
+was = "The bounds change with the mesh in the same proportion: over the four meshes the ratio of the bound to the reference solution changes by less than 0.2 %."
+why = "The bound was computed on three meshes only. The table of the meshes has \"not computed\" for the finest. For the three the ratio is 1.0735/0.8680 = 1.2368, 1.0811/0.8734 = 1.2378 and 1.0856/0.8766 = 1.2384."
+verdict = "repaired"
+severity = "minor"
+now = "The bounds change with the mesh in the same proportion: over the meshes for which the bound was computed, its ratio to the reference solution changes by less than 0.2 %."
+
+[[fault]]
+found = "2027-01-01 in reading eed8ce8cadfc34ac"
+was = "According to part (b), a layer in tension provides almost no such relief in a wall that is free to bend, whatever its properties: a layer with an area fraction of 10 % reduces the highest stress in the bulk by at most 1.2 %."
+why = "O2 gives the limit 1 - (phi/(1 - phi))^2, which is close to 1 only for a thin layer. For phi = 0.3 it is 0.82, for phi = 0.4 it is 0.56 and for phi = 0.5 it is 0, so that a thick layer may relieve the bulk considerably. The README says \"No *thin* layer\"."
+verdict = "repaired"
+severity = "minor"
+now = "According to part (b), a thin layer in tension provides almost no such relief in a wall that is free to bend, whatever its properties: a layer with an area fraction of 10 % reduces the highest stress in the bulk by at most 1.3 %."
+
+[[fault]]
+found = "2027-01-01 in reading eed8ce8cadfc34ac"
+was = "In the present analysis the creep rate is therefore left open within a band, and the largest creep damage of the layer and of the bulk is determined."
+why = "The largest damage is determined only for the wall that remains straight (Corollary 4). For the wall that is free to bend it is only enclosed between the most adverse material found and the bound, for example 0.893 and 0.918 for the layer at 200 MPa and 30 000 hours."
+verdict = "repaired"
+severity = "minor"
+now = "In the present analysis the creep rate is therefore left open within a band, and the mean creep damage of the layer and of the bulk at the opposite face is bounded."
+
+[[fault]]
+found = "2027-01-01 in reading eed8ce8cadfc34ac"
+was = "**Steady load.** While load, temperatures and band do not change, *any* stress that is in equilibrium with the load and lies\ninside the yield surface gives a bound, without a creep analysis (Q1, Q5, Q6)."
+why = "Q5 and Q6 require that the size of the deviator of the stress itself is at most R: the yield surface of the material before it hardened. After hardening the yield surface has moved by H p, and a stress inside the moved surface can lie outside the original one. Theorem 17 states the condition."
+verdict = "repaired"
+severity = "minor"
+now = "(The paragraph was taken out of the README. Theorem 17 of the paper has the result with its conditions.)"
+
+[[fault]]
+found = "2027-01-01 while repairing what reading eed8ce8cadfc34ac found"
+was = "No creep analysis is required, only a stress field that is in equilibrium with the load and within yield, such as the elastic stress,"
+why = "After hardening the current yield surface has moved by H p. Theorem 17 asks for a stress within the yield surface of the material before it hardened (Q5, Q6)."
+verdict = "repaired"
+severity = "minor"
+now = "No creep analysis is required, only a stress field that is in equilibrium with the load and within the yield surface before hardening, such as the elastic stress,"
+
+[[fault]]
+found = "2027-01-01 while repairing what reading eed8ce8cadfc34ac found"
+was = "For the bulk of a wall that is free to bend, the homogeneous assessment is therefore non-conservative."
+why = "Shown for the opposite face of one wall. Nearer to the layer the bulk creeps more slowly than without it, and with a layer of 40 % of the thickness the creep strain of the farthest sixth is 0.97 times that without a layer after 300 000 hours (results.json, carburised wall, by area share)."
+verdict = "repaired"
+severity = "minor"
+now = "At the opposite face of the wall that is free to bend, the homogeneous assessment is therefore non-conservative."
+
+[[fault]]
+found = "2027-01-01 while repairing what reading eed8ce8cadfc34ac found"
+was = "The resulting layer is harder, creeps more slowly and has a lower creep ductility."
+why = "Only at equal stress. In a wall that remains straight, layer and bulk creep at the same rate in the steady state, and the layer carries the higher stress."
+verdict = "repaired"
+severity = "minor"
+now = "The resulting layer is harder, creeps more slowly at equal stress and has a lower creep ductility."
+
+[[fault]]
+found = "2027-01-01 while repairing what reading eed8ce8cadfc34ac found"
+was = "It was taken as 22 times lower than that of the bulk, on the basis of *one* creep test,"
+why = "Only at equal stress."
+verdict = "repaired"
+severity = "minor"
+now = "It was taken as 22 times lower than that of the bulk at equal stress, on the basis of *one* creep test,"
+
+[[fault]]
+found = "2027-01-01 while repairing what reading eed8ce8cadfc34ac found"
+was = "A layer with a lower creep rate than the bulk unloads the bulk of a wall that is constrained to remain straight."
+why = "In such a wall the creep rates of layer and bulk are equal in the steady state. The creep rate of the layer is lower only at equal stress."
+verdict = "repaired"
+severity = "minor"
+now = "A layer with a lower creep rate than the bulk at equal stress unloads the bulk of a wall that is constrained to remain straight."
+
+[[fault]]
+found = "2027-01-01 by the author, while the rounding of limits was checked"
+was = "is at most 0.24 after 250 000 hours for every creep rate in the band."
+why = "The bound is 0.24038. A limit has to be rounded outwards, so that the computed value lies within it."
+verdict = "repaired"
+severity = "minor"
+now = "is at most 0.241 after 250 000 hours for every creep rate in the band."
+
+[[fault]]
+found = "2027-01-01 by the author, while the rounding of limits was checked"
+was = "is never more than 0.002 MPa below the lower limit."
+why = "The largest difference is 0.00238 MPa. A limit has to be rounded outwards, so that the computed value lies within it."
+verdict = "repaired"
+severity = "minor"
+now = "is never more than 0.003 MPa below the lower limit."
+
+[[fault]]
+found = "2027-01-01 by the author, while the rounding of limits was checked"
+was = "the stress is at most 0.002 MPa below the lower limit."
+why = "The largest difference is 0.00238 MPa. A limit has to be rounded outwards, so that the computed value lies within it."
+verdict = "repaired"
+severity = "minor"
+now = "the stress is at most 0.003 MPa below the lower limit."
+
+[[fault]]
+found = "2027-01-01 by the author, while the rounding of limits was checked"
+was = "by up to 7.7 MPa, in the first 9 minutes."
+why = "The largest difference is 7.716 MPa. A limit has to be rounded outwards, so that the computed value lies within it."
+verdict = "repaired"
+severity = "minor"
+now = "by up to 7.8 MPa, in the first 9 minutes."
+
+[[fault]]
+found = "2027-01-01 by the author, while the rounding of limits was checked"
+was = "For the wall that is free to bend, the bound is at most 6 % above the most adverse material found"
+why = "The largest excess is 6.136 %. A limit has to be rounded outwards, so that the computed value lies within it."
+verdict = "repaired"
+severity = "minor"
+now = "For the wall that is free to bend, the bound is at most 6.2 % above the most adverse material found"
+
+[[fault]]
+found = "2027-01-01 by the author, while the rounding of limits was checked"
+was = "reduces the highest stress in the bulk by at most 1.2 %."
+why = "The proposition gives (0.1/0.9)^2 = 1.235 %. A limit has to be rounded outwards, so that the computed value lies within it."
+verdict = "repaired"
+severity = "minor"
+now = "reduces the highest stress in the bulk by at most 1.3 %."
+
+[[fault]]
+found = "2027-01-01 by the author, while the rounding of limits was checked"
+was = "the bound at the corner of the pipe is up to 40 % above the most adverse material found"
+why = "The largest excess is 40.25 %. A limit has to be rounded outwards, so that the computed value lies within it."
+verdict = "repaired"
+severity = "minor"
+now = "the bound at the corner of the pipe is up to 40.3 % above the most adverse material found"
+
+[[fault]]
+found = "2027-01-01 by the author, while the rounding of limits was checked"
+was = "Up to a depth of 0.22 mm, or 4.6 % of the area,"
+why = "The depth is interpolated between computed depths. The README says 'about'."
+verdict = "repaired"
+severity = "minor"
+now = "Up to a depth of about 0.22 mm, or 4.6 % of the area,"
+
+[[fault]]
+found = "2027-01-01 by the author, while the rounding of limits was checked"
+was = "Only from a depth of 0.9 mm, or 18 % of the area,"
+why = "The interpolated depth is 0.905 mm, which is above 0.9 mm, and the area fraction is 18.5 %."
+verdict = "repaired"
+severity = "minor"
+now = "Only from a depth of about 0.9 mm, or 18 % of the area,"

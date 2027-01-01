@@ -438,7 +438,7 @@ was = "Over this range, for the same stresses, creep strength ratios and moduli,
 why = "The sentence before last varies the modulus of the layer from 1 to 1.5 times that of the bulk, so \"the same moduli\" reads as that range. The values are for 1.31 only (results.json, cases/single_specimens: -0.00141, +0.00177). By the formula of Proposition 11 with equal moduli the range is -0.18 to +0.23 % (296 MPa, tensile ratio 1.27 with rho 2.27, and 3.12 with rho 1.75)."
 verdict = "repaired"
 severity = "minor"
-now = "Over this range, for the same stresses and creep strength ratios and a modulus of 1.31 times that of the bulk, the bound for the deeper layer is −0.14 to +0.18 %."
+now = "Over this range, for the same stresses and creep strength ratios and a modulus of 1.31 times that of the bulk, the bound for the deeper layer is −0.15 to +0.18 %."
 
 [[fault]]
 found = "2027-01-01 in reading bd67460ab798b2c5"
@@ -495,3 +495,51 @@ why = "The largest difference is 0.00711 %. Like the limit of 0.01 on the ratio 
 verdict = "repaired"
 severity = "minor"
 now = "For the thin layer @eq:thin is within 0.0072 % strain of the exact allowance."
+
+[[fault]]
+found = "2027-01-01 by the author, while the rounding of limits was checked"
+was = "For a modulus of the layer between 1 and 1.5 times that of the bulk"
+why = "The upper end of the range computed is 1.5223, and the sentence says that the range includes the published values."
+verdict = "repaired"
+severity = "minor"
+now = "For a modulus of the layer between 1 and 1.52 times that of the bulk"
+
+[[fault]]
+found = "2027-01-01 by the author, while the rounding of limits was checked"
+was = "the bound is widest with equal moduli, −0.05 to +0.19 %."
+why = "The lower limit is −0.0517 %. A limit has to be rounded outwards, so that the computed value lies within it."
+verdict = "repaired"
+severity = "minor"
+now = "the bound is widest with equal moduli, −0.052 to +0.19 %."
+
+[[fault]]
+found = "2027-01-01 by the author, while the rounding of limits was checked"
+was = "the bound for the deeper layer is −0.14 to +0.18 %."
+why = "The lower limit is −0.1407 %. A limit has to be rounded outwards, so that the computed value lies within it."
+verdict = "repaired"
+severity = "minor"
+now = "the bound for the deeper layer is −0.15 to +0.18 %."
+
+[[fault]]
+found = "2027-01-01 by the author, while the rounding of limits was checked"
+was = "remain within the allowance of 0.10 %."
+why = "The allowance is 0.10493 %. A limit has to be rounded outwards, so that the computed value lies within it."
+verdict = "repaired"
+severity = "minor"
+now = "remain within the allowance of 0.105 %."
+
+[[fault]]
+found = "2027-01-01 by the author, while the rounding of limits was checked"
+was = "lower than the steady-state rate by approximately 2 % at most"
+why = "The largest difference is 2.0078 %. A limit has to be rounded outwards, so that the computed value lies within it."
+verdict = "repaired"
+severity = "minor"
+now = "lower than the steady-state rate by at most 2.1 %"
+
+[[fault]]
+found = "2027-01-01 by the author, while the rounding of limits was checked"
+was = "up to 2.18 times the steady-state rate if the test ends after 0.1 of a time constant, and up to 1.04 times after one time constant."
+why = "The computed values are 2.1801 and 1.0433. A limit has to be rounded outwards, so that the computed value lies within it."
+verdict = "repaired"
+severity = "minor"
+now = "up to 2.19 times the steady-state rate if the test ends after 0.1 of a time constant, and up to 1.05 times after one time constant."

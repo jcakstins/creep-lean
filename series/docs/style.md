@@ -76,6 +76,8 @@ verification, limitations, the statement on AI, appendices.
   No contractions, no rhetorical questions, no slogans, no emphasis for effect. Italics mark a
   defined term at its first use.
 - Results are reported in the present tense, what was done in the past tense or the passive.
+- A limit is rounded to the side on which it stays true: "at most" up, "at least" down. With a
+  computed 13.08 %, "at most 13 %" is false. A range is rounded outwards.
 - "Conservative", "always", "never", "any", "bounded by" are claims. They stand only with the proof
   and its conditions. "Conservative" says for what: stress, creep strain, damage or crack growth.
 - "Higher" is not "at least as high". "At every instant" is not "at each stress". "Not increased" is
