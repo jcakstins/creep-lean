@@ -19,8 +19,8 @@ mathematics, to see diagrams and graphs, and to know what is not known.
   supports and what it does not show.
 
 The steps of a proof must be complete enough to be checked with pencil and paper. Long algebra goes into
-`<details class="more"><summary>…</summary>…</details>` in full, not into "it can be shown". The Lean proof and the
-README of the draft are the sources. Where the order differs from Lean, say so.
+`<details class="more"><summary>…</summary>…</details>` in full, not into "it can be shown". The Lean proof is
+the source. `record.md` of the draft explains it in words. Where the order differs from Lean, say so.
 
 ## Rules
 
@@ -38,7 +38,9 @@ README of the draft are the sources. Where the order differs from Lean, say so.
    such as the stress of the second test. A name of one letter (`\sigma`, `n`, `T`) belongs to the quantity that has this letter everywhere in the
    literature, and the letter then stands for nothing else. Every other quantity has a short word as its name: `\speed`, `\grownarea`. A symbol
    stands for one quantity on a page. Translate the drafts: their `R` for a creep rate is `\rate`.
-5. Numbers come from the READMEs, result files and programs of the drafts, never from memory. Statements about the literature need a
+5. Numbers come from the result files (`drafts/<draft>/results/`) and the programs of the drafts, never from a README, a `record.md` or memory. A
+   table in a page is a `<datatable>` that `data/tables.py` makes from a result file. A caption or note names the program or the result file. Nothing
+   in the book depends on a README. Statements about the literature need a
    source with page or equation number where you have it. If you have no source, leave the statement out.
 6. Language: formal, impersonal and dry, as in an engineering journal, but explanatory. Short sentences. Headings are noun phrases. No slogans, no
    metaphors, no rhetorical questions in headings. Established terms (bulk, conservative, heat, minimum creep rate). British spelling. No em dashes.

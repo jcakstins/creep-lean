@@ -1,0 +1,16 @@
+{
+  "title": "Exponents of the creep rate of simulated dislocations, and their sum",
+  "program": "drafts/creep-exponent/sum_rule.py",
+  "command": "uv run creep-exponent/sum_rule.py --write",
+  "note": "The values are those of the run of 64 seeds that record.md prints, with the digits printed there. The run was not repeated as a whole. A repetition of the part without friction with the same seeds gave values that are up to 1.7 standard errors lower.",
+  "columns": {"exponent of": "", "weak friction, 1.25 times larger and smaller": "none", "standard error, weak friction, 1.25 times larger and smaller": "none", "strong friction, 1.25 times larger and smaller": "none", "standard error, strong friction, 1.25 times larger and smaller": "none", "weak friction, 1.5 times larger and smaller": "none", "standard error, weak friction, 1.5 times larger and smaller": "none"},
+  "rows": [
+    ["stress", 2.17, 0.02, 2.98, 0.04, 2.16, 0.01],
+    ["cell", 0.12, 0.02, 0.42, 0.09, 0.23, 0.03],
+    ["core", -0.13, 0.02, -0.13, 0.03, -0.16, 0.01],
+    ["path", -1.97, 0.02, -2.3, 0.07, -2.04, 0.01],
+    ["width", 0.92, 0.02, 0.99, 0.03, 0.87, 0.01],
+    ["friction", -0.31, 0.02, -1.13, 0.03, -0.31, 0.01],
+    ["stress + friction - lengths", 2.92, 0.05, 2.87, 0.13, 2.95, 0.04]
+  ]
+}

@@ -2,8 +2,8 @@
 and prints the numbers of the worked examples in the text.
 
 Creep tests: Type 304 steel, heat 796, and one test on 2.25Cr-1Mo steel, from
-drafts/creep-data/creep-tests.csv. Exponents at the crack tip: Tables 3 and 4 of
-drafts/crack-tip-energy/README.md.
+drafts/creep-data/creep-tests.csv. Exponents at the crack tip: the result files of
+drafts/crack-tip-energy.
 """
 
 import json
@@ -12,7 +12,8 @@ import re
 from pathlib import Path
 
 from common.constants import GAS, KELVIN
-from common.tables import creep_tests, printed
+from common.results import load, rounded
+from common.tables import creep_tests
 
 HERE = Path(__file__).parent
 STRESS = 172  # MPa, of the graph against the temperature
@@ -88,15 +89,11 @@ def value(cell):
 
 def tip():
     """Exponent of the stress at the crack tip: mode, n, size of the body, cells, exponent."""
-    found = []
-    for mode, name, title in (
-        ("shear", "numbers", "**Table 3."),
-        ("opening", "opening mode", "**Table 4."),
-    ):
-        head, rows = printed("crack-tip-energy/README.md", name, title)
-        column = head.index("stress exponent")
-        found += [[mode, float(r[0]), float(r[1]), int(r[2]), float(r[column])] for r in rows]
-    return found
+    return [
+        [mode, float(n), float(size), cells, rounded(stress, ".3f")]
+        for mode, name in (("shear", "antiplane-crack"), ("opening", "opening-crack"))
+        for n, size, cells, *_, stress, _ in load(f"crack-tip-energy/{name}").rows
+    ]
 
 
 def results():

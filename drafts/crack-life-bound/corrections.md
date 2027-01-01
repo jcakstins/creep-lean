@@ -1,6 +1,6 @@
 # Corrections to the draft on the guaranteed life of cracks
 
-Corrections 1 to 38 are in [README.md](README.md) under "Corrections after the review". This list continues them. It has the
+Corrections 1 to 38 are in [record.md](record.md) under "Corrections after the review". This list continues them. It has the
 claims that were larger than their proof.
 
 **Review of the textbook pages** (one independent reviewer). Theorems 1 to 6 and their proofs hold. The reviewer tried to break them with 6000

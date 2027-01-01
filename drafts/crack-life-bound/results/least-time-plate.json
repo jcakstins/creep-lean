@@ -1,0 +1,14 @@
+{
+  "title": "Plate of width and length 1 in plane stress with one crack in the middle that grows from 0.1 to 0.6, q = 0.85: least time from the creep powers at some crack lengths",
+  "program": "drafts/crack-life-bound/tool_tables.py",
+  "command": "uv run crack-life-bound/tool_tables.py --write",
+  "columns": {"n": "none", "crack lengths": "none", "least time": "none", "life, C* from the slope of the creep power": "none", "least time over this life": "none", "life, C* of crack_life.py": "none", "least time over that life": "none"},
+  "rows": [
+    [3.0, 2, 0.11641666731948228, 0.21366250221542496, 0.5448624167197355, 0.21879321960867867, 0.5320853522229739],
+    [3.0, 6, 0.20362551335636597, 0.21366250221542496, 0.9530240975604638, 0.21879321960867867, 0.9306756110658236],
+    [3.0, 11, 0.20826218744454109, 0.21366250221542496, 0.974725023273204, 0.21879321960867867, 0.9518676484446237],
+    [10.0, 2, 0.001833904982002996, 0.04769698548923638, 0.03844907520239088, 0.05102683565449476, 0.03594000996692129],
+    [10.0, 6, 0.041690242682130986, 0.04769698548923638, 0.8740645190572701, 0.05102683565449476, 0.8170258286133535],
+    [10.0, 11, 0.045744121999205606, 0.04769698548923638, 0.9590568781234305, 0.05102683565449476, 0.8964718547107513]
+  ]
+}

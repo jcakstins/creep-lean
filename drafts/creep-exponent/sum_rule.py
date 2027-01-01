@@ -1,17 +1,20 @@
-"""The results of README.md tried with simulated dislocations (dislocations.c).
+"""The theorems on the stress exponent tried with simulated dislocations (dislocations.c).
 
-    python sum_rule.py            print the tables, with 16 runs for each number, in about 6 minutes
-    python sum_rule.py --write    put them into README.md, with 64 runs, in 25 minutes
+    uv run sum_rule.py            16 runs for each number, in about 6 minutes on 4 cores. They are
+                                  compared with results/ and agree within the scatter
+    uv run sum_rule.py --write    write these files, with 64 runs, in 25 minutes
+
+The files hold the digits that record.md prints, as their `note` says. The runs are chaotic: the
+same random numbers give other values on another computer, within the scatter.
 
 Every run has its own random numbers, so no two runs are copies of each other. The program was
-written to meet condition 1 of README.md. So an exponent sum that is not 3, beyond the scatter and
+written to meet condition 1 of record.md. So an exponent sum that is not 3, beyond the scatter and
 the error of the finite step, means an error in the program or in the reasoning. It says nothing
 about steel."""
 
 from __future__ import annotations
 
 import ctypes
-import re
 import subprocess
 import sys
 import tempfile
@@ -19,6 +22,7 @@ from multiprocessing import Pool
 from pathlib import Path
 
 import numpy as np
+from common.results import Table, keep, load
 
 HERE = Path(__file__).parent
 SEEDS = 64 if "--write" in sys.argv else 16
@@ -34,6 +38,7 @@ MATERIALS = {
 SLOPES = [("weak friction", 1.25), ("strong friction", 1.25), ("weak friction", 1.5)]
 FREE_CELL = 15  # without friction, for a rate that hardly depends on the cell
 CLIMB = 0.05  # climb speed over glide speed at the same force
+APART = 4  # standard errors by which the means of two sets of runs may differ
 
 
 def library():
@@ -86,7 +91,58 @@ class Runs:
         return np.log(found.mean()), found.std(ddof=1) / found.mean() / SEEDS**0.5
 
 
-def tables() -> dict[str, str]:
+def sum_rule(runs: Runs, slopes: dict) -> Table:
+    """Each exponent is a difference quotient, with its standard error beside it."""
+    values = np.empty((len(NAMES), len(SLOPES), 2))
+    for (column, k), (up, down) in slopes.items():
+        (a, da), (b, db) = runs.log(up), runs.log(down)
+        width = 2 * np.log(SLOPES[column][1])
+        values[k, column] = (a - b) / width, np.hypot(da, db) / width
+    total = np.column_stack([SIGN @ values[..., 0], np.sqrt((values[..., 1] ** 2).sum(0))])
+    columns = {"exponent of": ""}
+    for name, step in SLOPES:
+        case = f"{name}, {step:g} times larger and smaller"
+        columns |= {case: "none", f"standard error, {case}": "none"}
+    names = [*NAMES, "stress + friction - lengths"]
+    rows = [[name, *row.ravel()] for name, row in zip(names, [*values, total], strict=True)]
+    return Table(
+        "Exponents of the creep rate of simulated dislocations, and their sum", columns, rows
+    )
+
+
+def no_friction(runs: Runs, free: dict) -> Table:
+    rows = []
+    for s, part in free.items():
+        (a, da), (n, dn) = runs.log(part), runs.log(part, 1)
+        rate, density = np.exp(a) / s**3, np.exp(n) / s**2
+        rows.append([s, rate, rate * da, density, density * dn])
+    return Table(
+        "Simulated dislocations without friction, with all lengths but the cell set by the stress",
+        {
+            "stress": "none",
+            "creep rate over stress^3": "none",
+            "standard error of the rate": "none",
+            "density over stress^2": "none",
+            "standard error of the density": "none",
+        },
+        rows,
+    )
+
+
+def theorem_1(runs: Runs, trades: dict) -> str:
+    """What the record of the work says about the direct test of Theorem 1."""
+    words = []
+    for name, (higher, longer) in trades.items():
+        (a, da), (b, db) = runs.log(higher), runs.log(longer)
+        found = np.exp(a - b)
+        words.append(f"{found:.2f} ± {found * np.hypot(da, db):.2f} for {name}")
+    return (
+        f"Rate at {FACTOR:g} times the stress over the rate at {FACTOR:g} times the lengths and "
+        f"1/{FACTOR:g} of the friction: {', '.join(words)}. Theorem 1 gives {FACTOR**3:.2f}."
+    )
+
+
+def simulate() -> tuple[str, dict[str, Table]]:
     runs = Runs()
     slopes = {}
     for column, (name, step) in enumerate(SLOPES):
@@ -104,37 +160,18 @@ def tables() -> dict[str, str]:
         trades[name] = runs.add(higher), runs.add(longer)
     free = {s: runs.add([s, FREE_CELL, 0.2 / s, 3 / s, 3 / s, 0]) for s in (0.8, 1, 1.25)}
     runs.do()
+    found = {"sum-rule": sum_rule(runs, slopes), "no-friction": no_friction(runs, free)}
+    return theorem_1(runs, trades), found
 
-    heads = (f"{name}, {step:g} times larger and smaller" for name, step in SLOPES)
-    rows = [f"| Exponent of | {' | '.join(heads)} |", "|---|" + "---|" * len(SLOPES)]
-    values = np.empty((len(NAMES), len(SLOPES), 2))
-    for (column, k), (up, down) in slopes.items():
-        (a, da), (b, db) = runs.log(up), runs.log(down)
-        width = 2 * np.log(SLOPES[column][1])
-        values[k, column] = (a - b) / width, np.hypot(da, db) / width
-    for k, quantity in enumerate(NAMES):
-        cells = " | ".join(f"{v:.2f} ± {e:.2f}" for v, e in values[k])
-        rows.append(f"| {quantity} | {cells} |")
-    total = SIGN @ values[..., 0], np.sqrt((values[..., 1] ** 2).sum(0))
-    cells = " | ".join(f"**{v:.2f} ± {e:.2f}**" for v, e in zip(*total, strict=True))
-    rows.append(f"| **stress + friction - lengths** | {cells} |")
 
-    other = [
-        f"| Material | Rate at {FACTOR:g} times the stress, over the rate at {FACTOR:g} times the "
-        f"lengths and 1/{FACTOR:g} of the friction | {FACTOR:g}³ |"
-    ]
-    other.append("|---|---|---|")
-    for name, (higher, longer) in trades.items():
-        (a, da), (b, db) = runs.log(higher), runs.log(longer)
-        found, error = np.exp(a - b), np.exp(a - b) * np.hypot(da, db)
-        other.append(f"| {name} | {found:.2f} ± {error:.2f} | {FACTOR**3:.2f} |")
-
-    last = ["| Stress | Creep rate over stress³ | Density over stress² |", "|---|---|---|"]
-    for s, part in free.items():
-        (a, da), (n, dn) = runs.log(part), runs.log(part, 1)
-        r, rho = np.exp(a) / s**3, np.exp(n) / s**2
-        last.append(f"| {s:g} | {r:.3f} ± {r * da:.3f} | {rho:.3f} ± {rho * dn:.3f} |")
-    return {name: "\n".join(t) for name, t in (("sum", rows), ("trade", other), ("free", last))}
+def compare(tables: dict[str, Table]) -> None:
+    """Every mean against the one in the result file. The column after a mean is its error."""
+    for name, table in tables.items():
+        print(f"{table}\n")
+        for old, new in zip(load(f"creep-exponent/{name}").rows, table.rows, strict=True):
+            (a, da), (b, db) = (np.array([row[1::2], row[2::2]], float) for row in (old, new))
+            if (np.abs(a - b) > APART * np.hypot(da, db)).any():
+                raise SystemExit(f"{name}, {new[0]}: {a} in the file, {b} now")
 
 
 def exact() -> float:
@@ -145,18 +182,16 @@ def exact() -> float:
     return rate((*base * 2.0**SIGN, 1))[0] / rate((*base, 1))[0]
 
 
-if __name__ == "__main__":
+def main() -> None:
     if exact() != 8:
-        raise SystemExit("the program does not meet condition 1 of README.md")
-    found = tables()
-    print("\n\n".join(found.values()))
+        raise SystemExit("the program does not meet condition 1 of record.md")
+    said, found = simulate()
+    print(f"{said}\n")
     if "--write" in sys.argv:
-        page = (HERE / "README.md").read_text(encoding="utf-8")
-        for name, table in found.items():
-            pattern = rf"(<!-- {name} -->\n).*?(<!-- end of {name} -->)"
-            page, count = re.subn(
-                pattern, lambda m, t=table: f"{m[1]}{t}\n{m[2]}", page, flags=re.DOTALL
-            )
-            if count != 1:
-                raise SystemExit(f"README.md has no place for the table {name}")
-        (HERE / "README.md").write_text(page, encoding="utf-8")
+        keep(__file__, found, write=True)
+    else:
+        compare(found)
+
+
+if __name__ == "__main__":
+    main()

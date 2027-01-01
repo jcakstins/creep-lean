@@ -1,8 +1,8 @@
 """Creep rate of simulated edge dislocations whose mobility is reduced below an obstacle strength (two_speeds.c).
 
-    python two_speeds.py            simulate the smallest cell with 8 runs for each value, and print
-    python two_speeds.py --write    all cells, about an hour, and write data/two_speeds.csv
-    python two_speeds.py --table    put the stored values into README.md
+    uv run two_speeds.py            simulate the smallest cell with 8 runs for each value, and print
+    uv run two_speeds.py --write    all cells, about an hour, and write data/two_speeds.csv
+    uv run two_speeds.py --table    print the table of the stored values, without a simulation
 
 All lengths scale with 1/stress, so rate/stress³ depends on stress/strength, on the reduction factor and on
 the size of the cell in units of 1/stress. The stress is therefore 1 in every run, and the strength is varied."""
@@ -13,7 +13,6 @@ from __future__ import annotations
 import csv
 import ctypes
 import math
-import re
 import subprocess
 import sys
 import tempfile
@@ -116,21 +115,9 @@ def stored() -> dict:
     return {k: np.array(v).T for k, v in found.items()}
 
 
-def page() -> None:
-    """The table of README.md from data/two_speeds.csv, without a simulation."""
-    text = (HERE / "README.md").read_text(encoding="utf-8")
-    pattern = r"(<!-- two speeds -->\n).*?(<!-- end of two speeds -->)"
-    text, count = re.subn(
-        pattern, lambda m: f"{m[1]}{table(stored())}\n{m[2]}", text, flags=re.DOTALL
-    )
-    if count != 1:
-        raise SystemExit("README.md has no place for the table")
-    (HERE / "README.md").write_text(text, encoding="utf-8")
-
-
 def main() -> None:
     if exact() != 8:
-        raise SystemExit("the program does not meet condition (a) of README.md")
+        raise SystemExit("the program does not meet condition (a) of record.md")
     write = "--write" in sys.argv
     sets = SETS if write else [(100, 15, 1, 8), (1000, 15, 1, 8)]
     found, rows = {}, []
@@ -158,4 +145,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main() if "--table" not in sys.argv else page()
+    main() if "--table" not in sys.argv else print(table(stored()))

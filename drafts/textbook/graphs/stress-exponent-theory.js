@@ -47,7 +47,7 @@
       const s = SIM().sets.find(s => s.S === +S && s.L === 15).points, n = (a, b) => 3 + log(b[1] / a[1]) / log(b[0] / a[0]);
       return [[num(n(s[i - 1], s[i]), 1), "exponent [[$n]] in the selected interval, [[$cell]] = 15"], [num(n(s[0], s[10]), 1), "mean exponent from [[$sigma]]/[[$strength]] = 0.3 to 1, [[$cell]] = 15"]];
     },
-    caption: ({ S }) => `Calculation with a two-dimensional simulation of edge dislocations, not a measurement. The creep rate is given in the units of the simulation. Below the strength [[$strength]] the mobility is smaller by the factor [[$slowdown]] = ${S === "100" ? "100" : "1,000"}. [[$cell]] is given in units of [[$G]] [[$burgers]]/[2π(1 − [[$nu]]) [[$sigma]]], and all lengths of the simulation are prescribed in proportion to 1/[[$sigma]]. The position of the steep range and the exponents in it depend on [[$cell]] and are not converged. Data: stress-exponent/data/two_speeds.csv and Table 3 of the draft creep-exponent.`
+    caption: ({ S }) => `Calculation with a two-dimensional simulation of edge dislocations, not a measurement. The creep rate is given in the units of the simulation. Below the strength [[$strength]] the mobility is smaller by the factor [[$slowdown]] = ${S === "100" ? "100" : "1,000"}. [[$cell]] is given in units of [[$G]] [[$burgers]]/[2π(1 − [[$nu]]) [[$sigma]]], and all lengths of the simulation are prescribed in proportion to 1/[[$sigma]]. The position of the steep range and the exponents in it depend on [[$cell]] and are not converged. Data: stress-exponent/data/two_speeds.csv and creep-exponent/results/no-friction.json.`
   });
 
   // ---------------------------------------------------------------- scaling law
@@ -138,7 +138,7 @@
     },
     legend: () => [...TERMS.map((t, i) => ["thick", i ? "soft" : "gold", `${t[2]}: ${t[3]}`]), ["thick", "blue", "positive term"], ["thick", "red", "negative term"], ["thick", "ink", "sum, with ± one standard error in red"], ["dash", "ink", "[[$velocitypower]] + 2 = 3, value of the sum rule"]],
     values: ({ k }) => { const [t, e] = Book.data("stress-exponent-theory-sums").rows["stress + friction - lengths"][k]; return [[`${num(t, 2)} ± ${num(e, 2)}`, "[[$n]] + [[$strengtheffect]] − [[$lengtheffect]]_{1} − [[$lengtheffect]]_{2} − [[$lengtheffect]]_{3} − [[$lengtheffect]]_{4}"]]; },
-    caption: ({ k }) => `Calculation with the dislocation simulation of the draft creep-exponent (Table 1), 64 runs for each value. Each quantity is made ${k === "2" ? "1.5" : "1.25"} times larger and smaller, with all others constant. The sums lie below 3 by 1.0 to 1.6 standard errors. The sensitivities are differences over these finite steps and not derivatives. The program was written to meet the scaling condition, so that the graph is no test of the condition for steel.`
+    caption: ({ k }) => `Calculation with the dislocation simulation of the draft creep-exponent (sum_rule.py), 64 runs for each value. Each quantity is made ${k === "2" ? "1.5" : "1.25"} times larger and smaller, with all others constant. The sums lie below 3 by 1.0 to 1.6 standard errors. The sensitivities are differences over these finite steps and not derivatives. The program was written to meet the scaling condition, so that the graph is no test of the condition for steel.`
   });
 
   // ---------------------------------------------------------------- temperature test

@@ -1,0 +1,13 @@
+{
+  "title": "Exponent of the minimum creep rate of other P92 products at 650 °C up to 125 MPa, from the tests that are plotted in Fig. 7 of Khayatzadeh et al. (2017)",
+  "program": "drafts/strength-evolution/evaluate.py",
+  "command": "uv run strength-evolution/evaluate.py --write",
+  "columns": {"reference in the source": "", "tests": "none", "lowest stress": "MPa", "highest stress": "MPa", "exponent": "none", "standard error": "none"},
+  "rows": [
+    ["13", 3, 76.0, 126.0, 4.355205488979702, 4.428261737395161],
+    ["22", 3, 100.0, 125.0, -0.12642947326183568, 0.8360259166766736],
+    ["23", 5, 75.0, 125.0, 6.1856243617048445, 0.5841262014002264],
+    ["35", 3, 95.0, 120.0, 6.367057501498237, 1.71481842129161],
+    ["41", 3, 90.0, 110.0, 8.85423093482562, 2.352608702583237]
+  ]
+}

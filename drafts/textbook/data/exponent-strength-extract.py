@@ -15,6 +15,7 @@ import compare
 import evaluate
 import numpy as np
 from common.constants import GAS, KELVIN, modulus
+from common.results import load
 from common.tables import read
 
 HERE = Path(__file__).parent
@@ -40,6 +41,10 @@ def write(name, value, digits=4):
 def grade91():
     """Measured minimum creep rates and the fitted lines of descriptions (i) to (iii) and (v)."""
     found = {}
+    newer = {
+        r["product"]: round(r["AICc of (v) minus (iii)"])
+        for r in load("stress-exponent/activation-energies").records()
+    }
     for product, (t, s, y) in compare.grade91().items():
         r = compare.describe(t, s, y, "ferrite")
         x, mean = np.log(s) - np.log(s).mean(), np.log(s).mean()
@@ -90,6 +95,7 @@ def grade91():
             "modulus": r["modulus"],
             "degree": r["degree"],
             "scores": r["scores"],
+            "newer": newer[product],
             "n": ci[1],
             "Q": -GAS * ci[2],
             "points": points,

@@ -1,7 +1,7 @@
-"""Numbers for the section on early creep in README.md.
+"""Calculations on crack growth in early creep, before the creep is steady.
 
-    python early_creep.py            print the tables, in about a minute
-    python early_creep.py --write    put them into README.md
+    uv run early_creep.py            compare the tables with results/, in about a minute on 4 cores
+    uv run early_creep.py --write    write them
 
 1. Is the formula of R5 for C(t) an upper value? A crack in a disc under antiplane shear is computed
    from the moment of loading.
@@ -11,14 +11,14 @@
 
 from __future__ import annotations
 
-import re
 import sys
 import tempfile
 from multiprocessing import Pool
 from pathlib import Path
 
 import numpy as np
-from calculix_life import Model, down, early
+from calculix_life import Model, early
+from common.results import Table, keep
 from crack_life import in_steps
 from example import MODULUS, OUTER, deck, pipe
 from scipy import sparse
@@ -26,7 +26,6 @@ from scipy.integrate import solve_ivp
 from scipy.interpolate import CubicSpline
 from scipy.sparse.linalg import splu
 
-HERE = Path(__file__).parent
 GAUSS = (-(3**-0.5), 3**-0.5)
 UNIT = np.eye(2)
 
@@ -143,17 +142,19 @@ class Disc:
         return times, np.array(found) / found[-1]
 
 
-def tip_row(case: tuple[float, float]) -> str:
+RIM = {0.5: "sin(θ/2)", 1.0: "sin θ"}  # the shear stress on the rim
+
+
+def tip_row(case: tuple[float, float]) -> list:
     n, k = case
     disc, steps = Disc(n, k, 24), 65 if n < 9 else 100
     times, coarse = disc.history(steps)
     ratio = 2 * disc.history(2 * steps - 1)[1][::2] - coarse  # twice the steps change it by 0.3 %
-    keep = (times > 1e-3) & (ratio > 1.01)
-    times, ratio = times[keep], ratio[keep]
+    used = (times > 1e-3) & (ratio > 1.01)
+    times, ratio = times[used], ratio[used]
     over = (ratio / formula(times, n + 1)).max()
     needed = (times / np.expm1(-np.log1p(-1 / ratio) / (n + 1))).max()
-    name = {0.5: "sin(θ/2)", 1.0: "sin θ"}[k]
-    return f"| {n:g} | {name} | {over:.2f} | {needed:.2f} |"
+    return [n, RIM[k], over, needed]
 
 
 def grow(q, power, speed, release, state, end, primary=(0.0, 0.5)):
@@ -256,7 +257,7 @@ LENGTHS = np.linspace(0.1, 0.6, 6)
 Q = 0.7  # below n/(n+1) for all n in the table
 
 
-def plate_rows(n: float, found: np.ndarray) -> list[str]:
+def plate_rows(n: float, found: np.ndarray) -> list[list[float]]:
     """The crack in the plate grows from 0.1 to 0.6. The reference stress is that of the limit
     load."""
     lower, upper = 2 * found[:, 0], 2 * found[:, 1]
@@ -281,9 +282,8 @@ def plate_rows(n: float, found: np.ndarray) -> list[str]:
         time, _, _, late = grow(Q, 1 / (1 - Q), np.ones(2), release, state, 0.5)
         safe = 1 / 0.4 / modulus / first**n  # elastic strain at the end, creep rate at the start
         assert late <= safe
-        cells = [least, time[-1], early(least, safe, Q), early(least, late, Q)]
-        ratios = " | ".join(f"{cell / steady:.2f}" for cell in cells)
-        rows.append(f"| {n:g} | {part:g} | {ratios} |")
+        times = [least, time[-1], early(least, safe, Q), early(least, late, Q)]
+        rows.append([n, part, *(time / steady for time in times)])
     return rows
 
 
@@ -296,40 +296,82 @@ def pipe_time(found: np.ndarray | None = None) -> float:
     return float(np.diff(elastic)[0] / np.diff(creep)[0])
 
 
-# growth in mm/h for C* in MJ/m2h, and the exponent
+# growth in mm/h for C* in MJ/m2h, and the exponent. The ductility is 0.026
 LAWS = {
-    "3 (C\\*)^0.85 / ductility, times 50 for plane strain": (50 * 3 / 0.026, 0.85),
-    "3 (C\\*)^0.85 / ductility, plane stress": (3 / 0.026, 0.85),
-    "upper line of long tests [8]": (1.83 * 9, 0.73),
+    "3 (C*)^0.85 / ductility, times 50 for plane strain": (50 * 3 / 0.026, 0.85),
+    "3 (C*)^0.85 / ductility, plane stress": (3 / 0.026, 0.85),
+    "upper line of the long tests of Mehmanparast et al. (2016)": (1.83 * 9, 0.73),
 }
 
 
-def pipe_rows(found: np.ndarray) -> list[str]:
+def pipe_rows(found: np.ndarray) -> list[list]:
     """The least times to a depth of 16 mm, for depths of 4, 6, 8, 12 and 16 mm in the files."""
-    late, keep, tip = pipe_time(found[:2]), [0, 2, 3, 4], OUTER - 4
+    late, files, tip = pipe_time(found[:2]), [0, 2, 3, 4], OUTER - 4
     area = np.pi * (tip**2 - (OUTER - np.array([4, 8, 12, 16])) ** 2)
-    power, rows = 2 * np.r_[found[0, 0], found[keep[1:], 1]], []
+    power, rows = 2 * np.r_[found[0, 0], found[files[1:], 1]], []
     for name, (growth, q) in LAWS.items():
-        least = in_steps(area, power, 2 * np.pi * tip, q) / (growth / 1000**q)
-        times = [
-            f"{float(down(t, 2)):{',.0f' if t > 1 else 'g'}}"
-            for t in (least, early(least, late, q), early(least, 2 * late, q))
-        ]
-        rows.append(f"| {name} | {' | '.join(times)} |")
+        constant = growth / 1000**q  # for C* in N/(mm h)
+        least = in_steps(area, power, 2 * np.pi * tip, q) / constant
+        times = least, early(least, late, q), early(least, 2 * late, q)
+        rows.append([name, constant, q, late, *times])
     return rows
 
 
-def write(tables: dict[str, str]) -> None:
-    """Put the tables into README.md."""
-    page = (HERE / "README.md").read_text(encoding="utf-8")
-    for name, table in tables.items():
-        pattern = rf"(<!-- {name} -->\n).*?(<!-- end of {name} -->)"
-        page, count = re.subn(
-            pattern, lambda m, t=table: f"{m[1]}{t}\n{m[2]}", page, flags=re.DOTALL
-        )
-        if count != 1:
-            raise SystemExit(f"README.md has no place for the table {name}")
-    (HERE / "README.md").write_text(page, encoding="utf-8")
+def random_components(found: np.ndarray) -> str:
+    """What the record of the work says about the random components."""
+    (many, few), (many_middle, few_middle) = found.max(0), np.median(found, 0)
+    return (
+        f"In {len(found)} random components the guaranteed time was at most {many:.4f} of the time "
+        f"that the cracks needed. The middle value was {many_middle:.3f}. With three steps these "
+        f"are {few:.2f} and {few_middle:.3f}."
+    )
+
+
+def tables(tips: list, plates: np.ndarray, pipes: np.ndarray) -> dict[str, Table]:
+    share = "over the computed time in steady creep"
+    return {
+        "formula-at-tip": Table(
+            "C(t) of a crack in a disc under antiplane shear from the moment of loading, over the "
+            "formula of R5, and the redistribution time with which the formula is not exceeded",
+            {
+                "n": "none",
+                "stress on the rim": "",
+                "highest C(t) over the formula": "none",
+                "redistribution time needed": "G/C*",
+            },
+            tips,
+        ),
+        "early-creep-plate": Table(
+            "A plate with one crack in the middle that grows from 0.1 to 0.6 of the width, with "
+            f"early creep, q = {Q}",
+            {
+                "n": "none",
+                "redistribution time at the start": "computed time in steady creep",
+                f"least time in steady creep {share}": "none",
+                f"computed time with early creep {share}": "none",
+                f"least time, redistribution time from the ends, {share}": "none",
+                f"least time, shortest redistribution time, {share}": "none",
+            },
+            [
+                row
+                for n, found in zip((3, 5, 10), plates, strict=True)
+                for row in plate_rows(n, found)
+            ],
+        ),
+        "early-creep-pipe": Table(
+            "Least time in which the ring crack in the pipe of example.py grows from 4 to 16 mm",
+            {
+                "growth law": "",
+                "D": "mm/h per (N/(mm h))^q",
+                "q": "none",
+                "redistribution time": "h",
+                "least time in steady creep": "h",
+                "least time with early creep": "h",
+                "least time with twice the redistribution time": "h",
+            },
+            pipe_rows(pipes),
+        ),
+    }
 
 
 def main() -> None:
@@ -339,36 +381,10 @@ def main() -> None:
         stages = pool.starmap_async(stage, plates, 1)
         pipes = pool.starmap_async(stage, [(pipe(d), 0.01) for d in (4, 6, 8, 12, 16)], 1)
         random = np.array(pool.map(random_case, range(CASES), 10))
-        rows = np.array(stages.get()).reshape(3, len(LENGTHS), 4)
-        tip = [
-            "| n | Stress on the rim | C(t) over the formula, at most | τ C\\*/G needed |",
-            "|---|---|---|---|",
-            *tips.get()[::-1],
-        ]
-        ring = np.array(pipes.get())
-    table = [
-        "| n | τ at the start | Steady creep: least time | With early creep: life "
-        "| least time, τ from the ends | least time, least τ |",
-        "|---|---|---|---|---|---|",
-    ]
-    for n, found in zip((3, 5, 10), rows, strict=True):
-        table += plate_rows(n, found)
-    sentence = (
-        f"In {CASES} random components the guaranteed time was at most {random[:, 0].max():.4f} of "
-        f"the time that the cracks needed. The middle value was {np.median(random[:, 0]):.3f}. "
-        f"With three steps these are {random[:, 1].max():.2f} and {np.median(random[:, 1]):.3f}."
-    )
-    late = f"{float(f'{pipe_time(ring[:2]):.3g}'):,.0f}"
-    lines = [
-        f"| Growth law | Steady creep | Early creep, τ = {late} h | twice this τ |",
-        "|---|---|---|---|",
-        *pipe_rows(ring),
-    ]
-    tables = {"tip": "\n".join(tip), "random": sentence, "early": "\n".join(table)}
-    tables["rings"] = "\n".join(lines)
-    print("\n\n".join(tables.values()))
-    if "--write" in sys.argv:
-        write(tables)
+        plates = np.array(stages.get()).reshape(3, len(LENGTHS), 4)
+        found = tables(tips.get()[::-1], plates, np.array(pipes.get()))
+    print(random_components(random), "\n")
+    keep(__file__, found, "--write" in sys.argv)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # Corrections to the draft on the stress exponent of steels
 
-The table numbers are those of the present [README.md](README.md).
+The table numbers are those of the present [record.md](record.md).
 
 **Before the first review.** A thermally activated obstacle was first proposed as the explanation of the high exponent; it failed P2. An agreement of the exponent calculated from the creep law of γ-iron with one cast was a coincidence (P8). Tests that the data set contains twice had been counted twice.
 

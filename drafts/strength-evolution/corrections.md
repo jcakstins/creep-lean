@@ -1,6 +1,6 @@
 # Corrections to the draft on stress relaxation and the change of microstructure
 
-The table numbers are those of the present [README.md](README.md). The page `theory.html` still contains the text before these corrections.
+The table numbers are those of the present [record.md](record.md). The page `theory.html` still contains the text before these corrections.
 
 **First review** (two reviewers, theorems and evaluation). No theorem was refuted. Corrected were:
 

@@ -1,0 +1,10 @@
+{
+  "title": "Energy flux of fields without creep, A = 0, plane strain, Poisson's ratio 0.3, through a circle of radius r. Conditions 1 to 6 hold for exponents n below the limit",
+  "program": "drafts/crack-tip-energy/opening_mode.py",
+  "command": "uv run crack-tip-energy/opening_mode.py --write",
+  "columns": {"field": "", "limit of n": "none", "flux at r = 1e-1": "none", "flux at r = 1e-2": "none", "flux at r = 1e-3": "none", "flux at r = 1e-4": "none"},
+  "rows": [
+    ["crack in the opening mode, K = 1, stress as r^-0.5", 3.0, 0.9100000000007943, 0.9100000000004648, 0.9100000000020344, 0.9099999999995411],
+    ["no normal traction on the faces, stress as r^-0.3", 5.666666666666666, -3.376554730306417, -1.344230649876958, -0.5351478606048509, -0.2130462006094986]
+  ]
+}

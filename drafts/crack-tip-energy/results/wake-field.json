@@ -1,0 +1,10 @@
+{
+  "title": "Energy flux of a field with finite dissipation but without an envelope of finite dissipation, n = 4, R = 1",
+  "program": "drafts/crack-tip-energy/tip_numbers.py",
+  "command": "uv run crack-tip-energy/tip_numbers.py --write",
+  "columns": {"part of the flux": "", "flux at r = 1e-3": "none", "flux at r = 1e-6": "none", "flux at r = 1e-9": "none", "flux at r = 1e-12": "none", "flux at r = 1e-15": "none"},
+  "rows": [
+    ["elastic", 0.14965453483143173, 0.028516083738635574, 0.005433627739412063, 0.0010353564213485126, 0.00019728309899705955],
+    ["creep", 3.563752790586589, 4.473824108823882, 7.604923642654324, 14.511484042178816, 28.62226392609042]
+  ]
+}

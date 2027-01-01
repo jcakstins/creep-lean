@@ -6,22 +6,22 @@ Units: E = A = v = K = 1. Plane strain, nu = 0.3.
 2. elastic_flux: elastic fields (A = 0), which show what the conditions of T3 allow.
 3. solve: a crack with equilibrium, compatibility and the flow rule, by finite elements.
 
-`python opening_mode.py --write` puts the table into README.md. It needs numpy, scipy and sympy
-and less than two minutes on 4 cores.
+`uv run opening_mode.py --write` writes the tables into results/. Without --write it compares the
+numbers with these files. It needs less than two minutes on 4 cores.
 """
 
 import os
-import re
 import sys
 
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 from itertools import pairwise
 from multiprocessing import Pool
-from pathlib import Path
 
 import numpy as np
 import scipy.linalg as la
 import sympy as sy
+from common.results import Table, keep
+from tip_numbers import crack_columns, radii
 
 NU = 0.3
 Q = 1 / np.sqrt(3)
@@ -83,21 +83,20 @@ def elastic_flux(a, b, m, r):
 
 def elastic_table():
     k = 1 / np.sqrt(2 * np.pi)
-    radii = (1e-1, 1e-2, 1e-3, 1e-4)
-    lines = [
-        "**Table 5. Fields without creep**, A = 0, plane strain, Poisson's ratio 0.3. Energy flux "
-        "through a circle of radius r.",
-        "",
-        "| field | conditions 1 to 6 hold for | r = 0.1 | r = 0.01 | r = 1e-3 | r = 1e-4 |",
-        "|---|---|---|---|---|---|",
+    powers = (1, 2, 3, 4)  # the radii are 10^-power
+    rows = [
+        [name, 2 / (1 - m) - 1, *(elastic_flux(a, b, m, 10.0**-power) for power in powers)]
+        for name, a, b, m in (
+            ("crack in the opening mode, K = 1, stress as r^-0.5", k, k / 2, 0.5),
+            ("no normal traction on the faces, stress as r^-0.3", 1.0, -1.7, 0.7),
+        )
     ]
-    for name, a, b, m in (
-        ("crack in the opening mode, K = 1, stress as r^-0.5", k, k / 2, 0.5),
-        ("no normal traction on the faces, stress as r^-0.3", 1.0, -1.7, 0.7),
-    ):
-        flux = " | ".join(f"{elastic_flux(a, b, m, r):.3g}" for r in radii)
-        lines.append(f"| {name} | n < {2 / (1 - m) - 1:.3g} | {flux} |")
-    return "\n".join(lines)
+    return Table(
+        "Energy flux of fields without creep, A = 0, plane strain, Poisson's ratio 0.3, through a "
+        "circle of radius r. Conditions 1 to 6 hold for exponents n below the limit",
+        {"field": "", "limit of n": "none", **radii(powers)},
+        rows,
+    )
 
 
 # --- 3. the crack. Upper half of a square of half width R, symmetry ahead of the tip, no traction
@@ -324,69 +323,57 @@ def crack_case(a):
     return rows
 
 
-def tables():
+def remarks(chains, closer):
+    """What the record of the work says about the cracks beside the table."""
+    found = [row for rows in chains for row in rows]
+    near = next(c[3] for c in found if c[:3] == (3.0, 100.0, 2 * MESHES[-1] ** 2))
+    rise = ", ".join(f"{1 / b - 1 / a:.2f}" for a, b in pairwise(near))
+    supply = [c[6] for c in found]
+
+    def worst(k):
+        return 100 * max(abs(rows[0][3][k] / rows[1][3][k] - 1) for rows in chains)
+
+    return "\n".join(
+        [
+            f"At n = 3 and R = 100 the inverse of the flux grows by {rise} "
+            "in the four decades from r = 0.1 to r = 1e-5.",
+            *(
+                f"At n = {c[0]:g} and R = 1, on a mesh that goes closer to the tip, the flux is "
+                f"{c[3][2]:.3g}, {c[3][3]:.3g} and {c[3][4]:.3g} at r = 1e-6, 1e-7 and 1e-8. "
+                f"From 1e-8 to 1e-6 its exponent is {c[4]:.2f} and the stress exponent {c[5]:.3f}."
+                for c in closer
+            ),
+            f"Largest difference of the flux between the two meshes: {worst(0):.1f} % at r = 0.1, "
+            f"{worst(2):.1f} % at r = 1e-3, {worst(4):.1f} % at r = 1e-5.",
+            f"The flux through the square of half width R/2 is {min(supply):.2f} to "
+            f"{max(supply):.2f}. The elastic field alone has {1 - NU**2:.2f}.",
+        ]
+    )
+
+
+def crack_table(chains):
+    return Table(
+        "Crack in the opening mode, plane strain, Poisson's ratio 0.3: energy flux through a "
+        "square of half width r around the tip",
+        crack_columns(),
+        [
+            [n, size, cells, *flux, slope, stress, gap]
+            for n, size, cells, flux, slope, stress, _, gap in sorted(
+                (row for rows in chains for row in rows), key=lambda c: c[:3]
+            )
+        ],
+    )
+
+
+def main():
     zero = identity()
     assert zero == 0, zero
     with Pool(4) as pool:
         *chains, (_, three), (_, four) = pool.map(crack_case, [*CASES, *CLOSER], 1)
-    found = sorted((row for rows in chains for row in rows), key=lambda c: c[:3])
-    lines = [
-        "**Table 4. Opening mode**, plane strain, Poisson's ratio 0.3. "
-        "Energy flux through a square of half width r around the tip.",
-        "",
-        "| n | R | cells | r = 0.1 | r = 0.01 | r = 1e-3 | r = 1e-4 | r = 1e-5 "
-        "| exponent of r, 1e-5 to 1e-3 | (n-3)/(n-1) | stress exponent | limit 2/(n+1) "
-        "| error of the energy balance |",
-        "|" + "---|" * 13,
-    ]
-    for n, R, cells, flux, slope, stress, _, gap in found:
-        known = f"{(n - 3) / (n - 1):.2f}" if n >= 3 else "none"
-        lines.append(
-            f"| {n:g} | {R:g} | {cells} | "
-            + " | ".join(f"{v:.3g}" for v in flux)
-            + f" | {slope:.2f} | {known} | {stress:.3f} | {2 / (n + 1):.3f} | {100 * gap:+.1f} % |"
-        )
-    n3 = next(c[3] for c in found if c[:3] == (3.0, 100.0, 2 * MESHES[-1] ** 2))
-    grow = ", ".join(f"{1 / b - 1 / a:.2f}" for a, b in pairwise(n3))
-    supply = [c[6] for c in found]
-
-    def worst(k):
-        return max(abs(rows[0][3][k] / rows[1][3][k] - 1) for rows in chains)
-
-    lines += [
-        "",
-        f"At n = 3 and R = 100 the inverse of the flux grows by {grow} "
-        "in the four decades from r = 0.1 to r = 1e-5.",
-        "",
-        *(
-            f"At n = {c[0]:g} and R = 1, on a mesh that goes closer to the tip, the flux is "
-            f"{c[3][2]:.3g}, {c[3][3]:.3g} and {c[3][4]:.3g} at r = 1e-6, 1e-7 and 1e-8. "
-            f"From 1e-8 to 1e-6 its exponent is {c[4]:.2f} and the stress exponent {c[5]:.3f}."
-            for c in (three, four)
-        ),
-        "",
-        "Largest difference of the flux between the two meshes: "
-        + ", ".join(
-            f"{100 * worst(k):.1f} % at r = {r}" for k, r in ((0, "0.1"), (2, "1e-3"), (4, "1e-5"))
-        )
-        + ".",
-        "",
-        f"The flux through the square of half width R/2 is {min(supply):.2f} to {max(supply):.2f}. "
-        f"The elastic field alone has {1 - NU**2:.2f}.",
-    ]
-    return "\n".join([*lines, "", elastic_table()])
+    print(remarks(chains, (three, four)), "\n")
+    found = {"opening-crack": crack_table(chains), "elastic-fields": elastic_table()}
+    keep(__file__, found, "--write" in sys.argv)
 
 
 if __name__ == "__main__":
-    text = tables()
-    print(text)
-    if "--write" in sys.argv:
-        page = Path(__file__).with_name("README.md")
-        new, count = re.subn(
-            r"(<!-- opening mode -->\n).*?(<!-- end of opening mode -->)",
-            lambda m: m[1] + text + "\n" + m[2],
-            page.read_text(),
-            flags=re.S,
-        )
-        assert count == 1, "the marks for the table are missing in README.md"
-        page.write_text(new)
+    main()

@@ -3,30 +3,50 @@
 uv run data/tables.py
 
 It writes data/tables.json, and a page shows one of them with
-<datatable file="tables" name="…"></datatable>. The numbers are those that the programs of the
-drafts have written into their READMEs, so that a page and a README cannot differ. This program
-chooses the rows and columns, and writes words and signs as the pages do.
+<datatable file="tables" name="…"></datatable>. The numbers come from the result files
+drafts/<draft>/results/<name>.json, which the programs of the drafts write. This program chooses the
+rows and columns, rounds the numbers, and writes words and signs as the pages do.
 """
 
 import json
-import re
-from itertools import accumulate, pairwise
+from fractions import Fraction
+from itertools import accumulate, groupby, pairwise
 from pathlib import Path
 
-from common.tables import marked, printed
-from early_creep import LAWS
-from evaluate import other_products
+from calculix_life import down, up
+from common.results import load, rounded
 
 HERE = Path(__file__).parent
-ENERGY = "crack-tip-energy/README.md"
-LIFE = "crack-life-bound/README.md"
-RELAXATION = "strength-evolution/README.md"
-EXPONENT = "stress-exponent/README.md"
 
 
 def minus(cell):
-    """A negative number with the sign of the text."""
-    return re.sub(r"(^|(?<= ))-(?=\d)", "−", cell)
+    """A number with the sign of the text."""
+    return cell.replace("-", "−")
+
+
+def decimals(number, digits=2):
+    return minus(f"{number:.{digits}f}")
+
+
+def significant(number, digits=3):
+    return minus(f"{number:.{digits}g}")
+
+
+def fraction(number):
+    """A limit that a theorem gives, such as 17/3. A rounded number can lie above the limit."""
+    return str(Fraction(number).limit_denominator(100))
+
+
+def between(low, high, digits=0):
+    return f"{decimals(low, digits)} to {decimals(high, digits)}"
+
+
+def with_error(number, error, digits=1):
+    return f"{decimals(number, digits)} ± {decimals(error, digits)}"
+
+
+def two_digits(number):
+    return decimals(number, 1 if abs(number) < 10 else 0)
 
 
 def thousands(number):
@@ -42,18 +62,28 @@ def power_of_ten(number, digits):
 
 
 def random_fields():
-    rows = printed(ENERGY, "numbers", "**Table 1.")[1]
     head = ["$n$", r"$\singularity$", "$r=0.1$", "$r=10^{-4}$", "$r=10^{-7}$", "$r=10^{-10}$"]
-    return head, [[f"{float(c):g}" for c in row] for row in rows]
+    return head, [
+        [f"{n:g}", decimals(s, 3), *(f"{rounded(x, '.2g'):g}" for x in flux)]
+        for n, s, *flux in load("crack-tip-energy/random-fields").rows
+    ]
 
 
-def cracks(name, title):
+def cracks(name):
+    """The estimate of the exponent of r holds from n = 3 on."""
     radii = [f"$r={r}$" for r in ("0.1", "0.01", "10^{-3}", "10^{-4}", "10^{-5}")]
     results = ["$g$", r"$\frac{n-3}{n-1}$", r"$\singularity$", r"$\frac2{n+1}$", "balance"]
-    rows = printed(ENERGY, name, title)[1]
-    return ["$n$", r"$\disc$", "cells", *radii, *results], [
-        ["" if c == "none" else minus(c) for c in row] for row in rows
-    ]
+    rows = []
+    for n, size, cells, *flux, slope, stress, error in load(f"crack-tip-energy/{name}").rows:
+        estimate = decimals((n - 3) / (n - 1)) if n >= 3 else ""
+        rows.append(
+            [
+                *(f"{n:g}", f"{size:g}", str(cells), *map(significant, flux)),
+                *(decimals(slope), estimate, decimals(stress, 3), decimals(2 / (n + 1), 3)),
+                minus(f"{100 * error:+.1f} %"),
+            ]
+        )
+    return ["$n$", r"$\disc$", "cells", *radii, *results], rows
 
 
 def elastic_fields():
@@ -65,66 +95,83 @@ def elastic_fields():
     }
     head = [r"Table 4. Field (plane strain, $\nu=0.3$)", "Conditions 1 to 6 hold for"]
     return [*head, "$r=0.1$", "$0.01$", "$10^{-3}$", "$10^{-4}$"], [
-        [words[field], limit.replace("n < ", r"$1\lt n\lt") + "$", *map(minus, flux)]
-        for field, limit, *flux in printed(ENERGY, "opening mode", "**Table 5.")[1]
+        [words[field], rf"$1\lt n\lt{fraction(limit)}$", *map(significant, flux)]
+        for field, limit, *flux in load("crack-tip-energy/elastic-fields").rows
     ]
 
 
 # --- relaxation tests: page relaxation-data
 
 
+def short_time(number):
+    """Two digits, and all digits before the point."""
+    return f"{number:.2g}" if number < 9.95 else f"{number:.0f}"
+
+
 def rate_ratios():
     """Without EFU-4, because the strain of the creep test at its stress is not resolved."""
     return ["Test", "Stress, MPa", "Time, h", "Equal strain", "Equal time"], [
-        [test, stress, time, strain, same_time]
-        for stress, test, time, _, strain, same_time, _ in printed(RELAXATION, "laws")[1]
-        if strain != "-" and test != "EFU-4"
+        [test, str(stress), short_time(time), decimals(strain), decimals(same_time)]
+        for stress, test, time, _, strain, same_time, _ in load(
+            "strength-evolution/creep-rate-ratios"
+        ).rows
+        if strain is not None and test != "EFU-4"
     ]
 
 
 def constant_state():
-    ranges = marked(RELAXATION, "ranges")
-    rows = []
-    for stress, test, slope, *_, exponent, used in printed(RELAXATION, "states")[1]:
-        if used == "yes":
-            limits = re.search(rf"{test} at {stress} MPa, ([\d.]+ to \d+\.\d)", ranges)[1]
-            rows.append([test, stress, slope.split(" ± ")[0], exponent, limits])
-    return ["Test", "Stress, MPa", "Slope of relaxation", "Constant state", "Range"], rows
+    return ["Test", "Stress, MPa", "Slope of relaxation", "Constant state", "Range"], [
+        [
+            *(r["relaxation test"], str(r["stress"]), decimals(r["n_r"], 1)),
+            with_error(r["n_i"], r["standard error of n_i"]),
+            between(*(r[f"{end} n_i, other ranges and rates"] for end in ("lowest", "highest")), 1),
+        ]
+        for r in load("strength-evolution/equal-state").records()
+        if r["used"] == "yes"
+    ]
 
 
 def products():
-    return ["Reference in the source", "Tests", "Stress, MPa", "Exponent"], other_products()
+    return ["Reference in the source", "Tests", "Stress, MPa", "Exponent"], [
+        [source, str(tests), between(low, high), with_error(n, error)]
+        for source, tests, low, high, n, error in load("strength-evolution/other-products").rows
+    ]
 
 
 def one_decimal(number):
-    return f"{number:.1f}"
+    return decimals(number, 1)
 
 
-def two_digits(number):
-    return f"{number:.1f}" if abs(number) < 10 else f"{number:.0f}"
+def joined(values, form):
+    """The range of some values."""
+    return "-" if None in values else f"{form(min(values))} to {form(max(values))}"
 
 
-def joined(ranges, form):
-    """One range for several."""
-    values = [float(v.replace("−", "-")) for r in ranges for v in r.split(" to ")]
-    return minus(f"{form(min(values))} to {form(max(values))}")
+def stress_range(low, high):
+    """A range of stress, or one value if both ends are equal in the table."""
+    return "-" if low is None else " to ".join(dict.fromkeys([decimals(low, 0), decimals(high, 0)]))
 
 
 def common_points():
     """Evaluations of one pair with the same number and stress of common points share a row."""
     order = ["0.1 and 0.2", "0.3 and 0.4535", "0.2 and 0.4535"]
     found = {}
-    for _, strains, start, count, stress, *slopes in printed(RELAXATION, "meetings")[1]:
-        found.setdefault((strains, count, stress), []).append([start, *slopes])
+    for evaluation, places in groupby(
+        load("strength-evolution/common-points").rows, key=lambda row: row[:6]
+    ):
+        _, one, other, start, met, tried = evaluation
+        stresses, slopes = zip(*((row[6:8], row[8:]) for row in places), strict=True)
+        stress = " and ".join(stress_range(*ends) for ends in stresses)
+        key = f"{one} and {other}", f"{met} of {tried}", stress
+        found.setdefault(key, []).append((f"{start:g}", slopes[0]))
     rows = []
     for (strains, count, stress), same in found.items():
-        starts, *slopes = zip(*same, strict=True)
-        *others, last = starts
+        (*others, last), slopes = zip(*same, strict=True)
         after = f"{', '.join(others)} or {last}" if others else last
-        known = " to " in slopes[0][0]
-        forms = (one_decimal, one_decimal, two_digits)
-        cells = [joined(s, f) if known else "-" for s, f in zip(slopes, forms, strict=True)]
-        rows.append([strains, after, count.removesuffix(" widths"), stress, *cells])
+        lowest, highest = (list(zip(*(s[k::2] for s in slopes), strict=True)) for k in (0, 1))
+        forms = one_decimal, one_decimal, two_digits
+        cells = [joined(a + b, f) for a, b, f in zip(lowest, highest, forms, strict=True)]
+        rows.append([strains, after, count, stress, *cells])
     rows.sort(key=lambda row: order.index(row[0]))
     head = ["Total strains, %", "Points after, h", "Widths with a point", "Stress, MPa"]
     return [*head, "First slope", "Second slope", "Difference"], rows
@@ -132,68 +179,80 @@ def common_points():
 
 # --- stress exponent: pages exponent-data, rapid-changes and forms-of-law
 
+DESCRIPTIONS = load("stress-exponent/descriptions")
+
 
 def grade91():
     words = {
-        "Grade 91, pipe": "Pipe, {} °C",
-        "Grade 91, tube": "Tubes, {} °C",
-        "Grade 91, plate": "Plates, {} °C",
+        "Grade 91, pipe": "Pipe, {:.0f} to {:.0f} °C",
+        "Grade 91, tube": "Tubes, {:.0f} to {:.0f} °C",
+        "Grade 91, plate": "Plates, {:.0f} and {:.0f} °C",
     }
-    rows = []
-    for name, celsius, _, *values in printed(EXPONENT, "curves")[1]:
-        if name in words:
-            between = celsius.replace(" to ", " and ") if name.endswith("plate") else celsius
-            rows.append([words[name].format(between), *values])
     limits = [r"$\strengthdrop$ in (iii), kJ/mol", "95 % range", r"$\modulusdrop$"]
+    rows = []
+    for name, *celsius, _, i, ii, iii, iv, theta, low, high, modulus in DESCRIPTIONS.rows:
+        if name in words:
+            scores = [decimals(score, 0) for score in (i, ii, iii, iv)]
+            values = decimals(theta, 0), between(low, high), one_decimal(modulus)
+            rows.append([words[name].format(*celsius), *scores, *values])
     return ["Product", "(i)", "(ii)", "(iii)", "(iv)", *limits], rows
 
 
 def type316():
     order = ["HEDL2990", "C", "55320", "USS 373"]
     rows = []
-    for name, celsius, tests, *values in printed(EXPONENT, "curves")[1]:
+    for name, *celsius, tests, i, ii, iii, iv, _, _, _, _ in DESCRIPTIONS.rows:
         if name.startswith("316H"):
             heat = name.split(", ")[1].removeprefix("heat ")
-            rows.append([heat, celsius, tests, *values[:4]])
+            scores = [decimals(score, 0) for score in (i, ii, iii, iv)]
+            rows.append([heat, between(*celsius), str(tests), *scores])
     rows.sort(key=lambda row: order.index(row[0]))
     return ["Heat", "Temperature, °C", "Tests", "(i)", "(ii)", "(iii)", "(iv)"], rows
 
 
 def tubes():
     """Results for the tubes with all tests, and without those at one temperature."""
-    whole = next(r for r in printed(EXPONENT, "curves")[1] if r[0] == "Grade 91, tube")
-    _, _, tests, _, two, three, _, theta, limits, _ = whole
-    rows = [["all three temperatures", tests, str(int(two) - int(three)), theta, limits]]
-    for product, kept, *values in printed(EXPONENT, "subsets")[1]:
+    _, _, _, tests, _, ii, iii, _, *theta, _ = next(
+        row for row in DESCRIPTIONS.rows if row[0] == "Grade 91, tube"
+    )
+    sets = [["all three temperatures", tests, ii - iii, *theta]]
+    for product, kept, *values in load("stress-exponent/subsets").rows:
         if product == "tube" and kept.startswith("without"):
-            rows.append([kept, *(v.removeprefix("+") for v in values)])
-    return ["Tubes", "Tests", "(ii) minus (iii)", r"$\strengthdrop$, kJ/mol", "95 % range"], rows
+            sets.append([kept, *values])
+    return ["Tubes", "Tests", "(ii) minus (iii)", r"$\strengthdrop$, kJ/mol", "95 % range"], [
+        [kept, str(tests), decimals(apart, 0), decimals(theta, 0), between(low, high)]
+        for kept, tests, apart, theta, low, high in sets
+    ]
 
 
 def activation_energies():
     words = {"pipe": "Pipe", "tube": "Tubes", "plate": "Plates"}
     return ["Product", r"$\QD$ for $\baseexponent=3$, kJ/mol", "95 % range"], [
-        [words[product], *energy.removesuffix(")").split(" (")]
-        for product, energy, *_ in printed(EXPONENT, "remaining")[1]
+        [words[product], decimals(energy, 0), between(low, high)]
+        for product, energy, low, high, *_ in load("stress-exponent/activation-energies").rows
     ]
 
 
 def strains():
-    names = {"all strains (Table 11)": "all strains", "strains of 2 % and more": "2 % and more"}
     exponents = [r"$\rapidexponent$, 665 °C", "Difference", r"$\rapidexponent$, 700 °C"]
-    return [r"Strains used for $\rapidexponent$", *exponents, "Difference", "Both"], [
-        [names.get(name, name), *values] for name, *values in printed(EXPONENT, "strains")[1]
-    ]
+    rows = []
+    for name, n, error, apart, *second, both in load("stress-exponent/strain-choices").rows:
+        words = name.removeprefix("strains of ")
+        values = with_error(n, error), one_decimal(apart)
+        rows.append([words, *values, with_error(*second[:2]), *map(one_decimal, (second[2], both))])
+    return [r"Strains used for $\rapidexponent$", *exponents, "Difference", "Both"], rows
 
 
 def two_strengths():
-    """Exponent against the stress, one column for each ratio of the strengths."""
-    head, rows = printed(EXPONENT, "spread")
-    stresses = [re.search(r"= ([\d.]+) ", cell)[1] for cell in head[1:-1]]
-    columns = [row[1:-1] for row in rows]
-    words = {"S = 100": "$S=100$", "S = 1000": "$S=10^3$", "S = 10000": "$S=10^4$"}
-    return [r"$\sigma/s_{\mathrm m}$", *(words[row[0]] for row in rows)], [
-        list(row) for row in zip(stresses, *columns, strict=True)
+    """Exponent against the stress, one column for each factor S."""
+    table = load("stress-exponent/two-strengths")
+    words = {
+        "n for S = 100": "$S=100$",
+        "n for S = 1000": "$S=10^3$",
+        "n for S = 10000": "$S=10^4$",
+    }
+    return [r"$\sigma/s_{\mathrm m}$", *(words[c] for c in list(table.columns)[1:])], [
+        [f"{stress:g}", *(decimals(n, 1) for n in exponents)] for stress, *exponents in table.rows
     ]
 
 
@@ -204,7 +263,8 @@ def formula_at_tip():
     words = {"sin(θ/2)": r"$\sin(\vartheta/2)$", "sin θ": r"$\sin\vartheta$"}
     head = ["$n$", "Stress on the rim", r"Greatest computed $\Ct$ over the formula"]
     return [*head, r"Needed $\tred\,\Cstar/\releaserate$"], [
-        [n, words[stress], *values] for n, stress, *values in printed(LIFE, "tip")[1]
+        [f"{n:g}", words[stress], *map(decimals, values)]
+        for n, stress, *values in load("crack-life-bound/formula-at-tip").rows
     ]
 
 
@@ -212,12 +272,15 @@ def early_plate():
     least = ["Least time, steady creep", "Life with early creep"]
     early = [r"Least time, $\tred$ by [[:e6]]", r"Least time, shortest $\tred$"]
     return [r"$\tred$ at the start", *least, *early], [
-        row[1:] for row in printed(LIFE, "early")[1] if row[0] == "5"
+        [f"{late:g}", *map(decimals, times)]
+        for n, late, *times in load("crack-life-bound/early-creep-plate").rows
+        if n == 5
     ]
 
 
-def hours(cell):
-    time = float(cell.replace(",", ""))
+def hours(time):
+    """Two digits, never rounded up."""
+    time = float(down(time, 2))
     return thousands(time) if time > 1 else power_of_ten(time, 1)
 
 
@@ -227,48 +290,44 @@ def early_pipe():
         "From ductility, plane stress",
         "Upper line of long tests ([[@mehmanparast-2016]])",
     ]
-    head, rows = printed(LIFE, "rings")
-    late = re.search(r"τ = ([\d,]+) h", head[2])[1].replace(",", r"\,")
-    found = []
-    for label, (law, *times), (name, (growth, q)) in zip(words, rows, LAWS.items(), strict=True):
-        assert law == name.replace("\\", "")
-        constant = growth / 1000**q  # C* in N/(mm h) in place of MJ/(m2 h)
-        found.append([label, f"{constant:.4g}", f"{q:g}", *map(hours, times)])
+    table = load("crack-life-bound/early-creep-pipe")
+    late = f"{rounded(table.records()[0]['redistribution time'], '.3g'):,.0f}".replace(",", r"\,")
     early = [rf"Early creep, $\tred={late}$" + "\u00a0h", r"Early creep, twice this $\tred$"]
-    return [
-        "Growth law",
-        r"$\growthfactor$",
-        r"$\growthexponent$",
-        "Steady creep, h",
-        *early,
-    ], found
+    head = ["Growth law", r"$\growthfactor$", r"$\growthexponent$", "Steady creep, h", *early]
+    return head, [
+        [label, f"{constant:.4g}", f"{q:g}", *map(hours, times)]
+        for label, (_, constant, q, _, *times) in zip(words, table.rows, strict=True)
+    ]
 
 
 def energy_balance():
     found = {}
-    for name, tips, n, elements, low, high, *_ in printed(LIFE, "many")[1]:
-        if elements == "100":
-            found.setdefault((name, tips), {})[n] = f"{low} to {high}"
+    for name, tips, n, elements, low, high, *_ in load("crack-life-bound/several-cracks").rows:
+        if elements == 100:
+            found.setdefault((name, str(tips)), {})[n] = between(low, high, 2)
     return ["Cracks", "Tips", "$b$ for $n=3$", "$b$ for $n=10$"], [
-        [*cracked, b["3"], b["10"]] for cracked, b in found.items()
+        [*cracked, b[3], b[10]] for cracked, b in found.items()
     ]
 
 
 def plate_files():
     head = ["$n$", "Files (crack lengths)", "Least time", "Life", "Least time/life"]
-    return head, [row[:5] for row in printed(LIFE, "plate")[1]]
+    return head, [
+        [f"{n:g}", str(lengths), down(least), decimals(life, 4), decimals(ratio)]
+        for n, lengths, least, life, ratio, *_ in load("crack-life-bound/least-time-plate").rows
+    ]
 
 
 def pipe():
-    """Input and result of the example in the README: grown areas, creep powers (the lower value of
-    the first file and the upper values of the others), D, q and the length of the fronts."""
-    text = marked(LIFE, "pipe")
-    areas = [float(a) for a in re.findall(r"\.inp=(\S+)", text)]
-    powers = re.findall(r"^pipe\S+ +[\d.]+ +([\d.]+) +([\d.]+)", text, re.MULTILINE)
-    growth, q, front = (
-        re.search(rf"--{name} (\S+)", text)[1] for name in ("growth", "exponent", "front")
-    )
-    return areas, [powers[0][0], *(high for _, high in powers[1:])], growth, q, front
+    """Input and result of the example: grown areas, creep powers (the lower value of the first file
+    and the upper values of the others), D, q and the length of the fronts. The steps are calculated
+    from the numbers that the page prints."""
+    rows = load("crack-life-bound/least-time-pipe").rows
+    (growth, q, front, *_), *_ = load("crack-life-bound/least-time-pipe-law").rows
+    areas = [rounded(area, ".6g") for _, area, *_ in rows]
+    (_, _, first, *_), *grown = rows
+    powers = [down(first, 5), *(up(power, 5) for _, _, _, power, *_ in grown)]
+    return areas, powers, f"{growth:.4g}", f"{q:g}", f"{front:.5g}"
 
 
 def pipe_input():
@@ -309,8 +368,8 @@ def pipe_steps():
 def main():
     numbers = {
         "random-fields": random_fields(),
-        "cracks-antiplane": cracks("numbers", "**Table 3."),
-        "cracks-opening": cracks("opening mode", "**Table 4."),
+        "cracks-antiplane": cracks("antiplane-crack"),
+        "cracks-opening": cracks("opening-crack"),
         "elastic-fields": elastic_fields(),
         "rate-ratios": rate_ratios(),
         "constant-state": constant_state(),

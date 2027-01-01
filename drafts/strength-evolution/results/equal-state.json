@@ -1,0 +1,20 @@
+{
+  "title": "Method of equal state for the P92 pipe at 650 °C: exponent n_r along the relaxation curve, and n_i at constant state from a relaxation test and a creep test with the same stress and creep rate",
+  "program": "drafts/strength-evolution/evaluate.py",
+  "command": "uv run strength-evolution/evaluate.py --write",
+  "columns": {"stress": "MPa", "relaxation test": "", "n_r": "none", "standard error of n_r": "none", "creep rate": "1/h", "creep rate over the minimum creep rate": "none", "time in the relaxation test": "h", "time in the creep test": "h", "d ln R/dε of the creep curve, from the fit": "none", "d ln R/dε of the creep curve, from the points nearby": "none", "n_i": "none", "standard error of n_i": "none", "used": "", "lowest n_i, other ranges and rates": "none", "highest n_i, other ranges and rates": "none"},
+  "rows": [
+    [120, "EFU-1", 13.367629036060416, 0.9512363715657215, 0.0021455965971208216, 57.52269697374857, 0.05016182130584189, 0.3051860783979355, -983.4571440227131, -985.9533152133843, 11.647867737616798, 0.9512413664221303, "no, 1 point of the creep curve at shorter times", null, null],
+    [100, "EFU-1", 14.507995551351385, 0.4092337567463323, 0.00016396286650194683, 12.910461929287152, 0.566623867069486, null, null, null, null, null, "no, rate outside the creep curve", null, null],
+    [100, "EFU-2", 13.695079160191556, 0.4618968440263317, 0.0016891463130707595, 133.003646698485, 0.04313212290502791, null, null, null, null, null, "no, rate outside the creep curve", null, null],
+    [80, "EFU-1", 10.901903969898267, 0.44654539693078854, 7.977096794740642e-06, 2.292269193890989, 13.710175953079187, 101.02126298871009, -618.9326369396325, -610.4755455752169, 10.186194486936532, 0.4465996758733421, "yes", 8.954778642971721, 12.077674635550943],
+    [80, "EFU-2", 14.142787652139036, 0.8792039667188902, 7.877842447567481e-05, 22.637478297607704, 0.8106959183673471, null, null, null, null, null, "no, rate outside the creep curve", null, null],
+    [80, "EFU-3", 20.536450061195083, 0.8229871231067243, 0.0010522959092258825, 302.3838819614605, 0.09061813443072697, null, null, null, null, null, "no, rate outside the creep curve", null, null],
+    [60, "EFU-1", 7.026045494581426, 0.22541455183373246, 7.607822124046743e-07, 0.6339851770038952, 152.8, null, null, null, null, null, "no, rate outside the creep curve", null, null],
+    [60, "EFU-2", 10.375811836802786, 0.3313893531306102, 3.1051016656960973e-06, 2.5875847214134144, 15.716289752650177, 122.2084106304422, -1241.970681487498, -1141.6432114023564, 9.710427435107569, 0.33374783154079807, "yes", 8.105463241630812, 13.681495538396105],
+    [60, "EFU-3", 12.345326443854837, 0.39565735269989916, 6.337344250814518e-06, 5.281120209012099, 12.015813953488376, 35.10804260473178, -2968.8765028275698, -2032.6135664803903, 10.171421366462736, 0.6983968862302361, "yes", 7.647310865122736, 13.282010449685863],
+    [60, "EFU-4", 11.46008573631987, 0.24987243685611887, 0.0005546466554746486, 462.20554622887386, 0.09673208074534159, null, null, null, null, null, "no, rate outside the creep curve", null, null],
+    [40, "EFU-2", 6.502613999482985, 0.5839131718383571, 1.4226308467211024e-07, 0.4171937966924054, 388.2111111111107, null, null, null, null, null, "no, rate outside the creep curve", null, null],
+    [40, "EFU-4", 6.2642737778561814, 1.3567475415158445, 1.1083801209125726e-05, 32.50381586253879, 5.2098765432098775, 2.3152396498338903, -19086.79101195204, 127037.68826767015, 24.900141198574573, 35.70057208733979, "no, not determined", null, null]
+  ]
+}

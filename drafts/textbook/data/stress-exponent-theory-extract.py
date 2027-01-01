@@ -2,17 +2,17 @@
 uv run data/stress-exponent-theory-extract.py"""
 
 import json
+from itertools import batched
 from pathlib import Path
 
-from common.tables import printed, read
+from common.results import load, rounded
+from common.tables import read
 
 HERE = Path(__file__).resolve().parent
-README = "creep-exponent/README.md"
 
 
-def pair(cell):
-    """Value and standard error."""
-    return [float(v) for v in cell.split(" ± ")]
+def brief(values, form):
+    return [rounded(v, form) for v in values]
 
 
 def write(name, value):
@@ -27,22 +27,27 @@ def simulation():
         if float(r["step"]) == 1:
             point = [float(r[k]) for k in ("ratio", "rate", "error")]
             sets.setdefault((int(r["slower"]), int(r["cell"])), []).append(point)
-    _, rows = printed(README, "free")
     return {
-        "source": "stress-exponent/data/two_speeds.csv (time step 1) and Table 3 of "
-        "creep-exponent/README.md",
+        "source": "stress-exponent/data/two_speeds.csv (time step 1) and "
+        "creep-exponent/results/no-friction.json",
         "sets": [{"S": slower, "L": cell, "points": p} for (slower, cell), p in sets.items()],
-        "free": [[float(stress), *pair(rate)] for stress, rate, _ in rows],
+        "free": [
+            [float(stress), *brief(rate, ".3f")]
+            for stress, *rate, _, _ in load("creep-exponent/no-friction").rows
+        ],
     }
 
 
 def sums():
     """The exponents of stress, lengths and friction, and their sum."""
-    head, rows = printed(README, "sum")
+    table = load("creep-exponent/sum-rule")
     return {
-        "source": "Table 1 of creep-exponent/README.md",
-        "columns": head[1:],
-        "rows": {name: [pair(cell) for cell in cells] for name, *cells in rows},
+        "source": "creep-exponent/results/sum-rule.json",
+        "columns": list(table.columns)[1::2],
+        "rows": {
+            name: [list(pair) for pair in batched(brief(values, ".2f"), 2, strict=True)]
+            for name, *values in table.rows
+        },
     }
 
 

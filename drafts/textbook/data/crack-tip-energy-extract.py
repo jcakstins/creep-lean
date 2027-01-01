@@ -3,8 +3,8 @@ sympy.
 
 uv run data/crack-tip-energy-extract.py
 
-The curves come from the finite element programs of drafts/crack-tip-energy, on the finer mesh. The
-other numbers are read from the tables of its README, so that a graph and a table cannot differ.
+The curves come from the finite element programs of drafts/crack-tip-energy, on the finer mesh, and
+the other numbers from the result files that these programs write.
 """
 
 import json
@@ -14,18 +14,17 @@ from pathlib import Path
 import numpy as np
 import opening_mode
 import tip_numbers
-from common.tables import printed
+from common.results import load, rounded
 from scipy.integrate import quad
 
 HERE = Path(__file__).resolve().parent
-README = "crack-tip-energy/README.md"
-RADII = (1e-1, 1e-2, 1e-3, 1e-4, 1e-5)  # columns of the flux in Tables 3 and 4
+RADII = [10.0**-k for k in tip_numbers.CRACK]  # columns of the flux in the results on cracks
 ANTI = 72  # cells along the radius in anti-plane shear, the finer mesh of tip_numbers.py
 FINE = {"anti": 2 * ANTI**2, "open": 2 * opening_mode.MESHES[-1] ** 2}  # all cells
 
 
-def short(x):
-    return float(f"{x:.4g}")
+def short(x, digits=4):
+    return rounded(x, f".{digits}g")
 
 
 def thin(o, top):
@@ -77,27 +76,26 @@ def family(q):
     return 2 * quad(outer, 1e-9, 1, limit=200, epsrel=1e-7)[0]
 
 
-def numbers(cells):
-    return [float(c) for c in cells]
+def numbers(values, digits):
+    return [short(v, digits) for v in values]
 
 
 def cracks():
-    """Tables 3 and 4: one entry for each exponent, size of the body and mesh."""
+    """One entry for each mode, exponent, size of the body and mesh."""
     found = []
-    for mode, name, title in (("anti", "numbers", "Table 3"), ("open", "opening mode", "Table 4")):
-        for n, size, cells, *row in printed(README, name, f"**{title}")[1]:
-            slope, _, stress, limit, gap = row[len(RADII) :]
+    for mode, name in (("anti", "antiplane-crack"), ("open", "opening-crack")):
+        for n, size, cells, *flux, slope, stress, error in load(f"crack-tip-energy/{name}").rows:
             found.append(
                 {
                     "mode": mode,
                     "n": float(n),
                     "R": float(size),
-                    "cells": int(cells),
-                    "flux": numbers(row[: len(RADII)]),
-                    "slope": float(slope),
-                    "stress": float(stress),
-                    "limit": float(limit),
-                    "gap": float(gap.rstrip(" %")),
+                    "cells": cells,
+                    "flux": numbers(flux, 3),
+                    "slope": rounded(slope, ".2f"),
+                    "stress": rounded(stress, ".3f"),
+                    "limit": rounded(2 / (n + 1), ".3f"),
+                    "gap": rounded(100 * error, ".1f"),
                 }
             )
     return found
@@ -123,11 +121,11 @@ def main():
     tables = {
         "cracks": cracks(),
         "random": [
-            {"n": float(n), "s": float(s), "flux": numbers(flux)}
-            for n, s, *flux in printed(README, "numbers", "**Table 1")[1]
+            {"n": float(n), "s": rounded(s, ".3f"), "flux": numbers(flux, 2)}
+            for n, s, *flux in load("crack-tip-energy/random-fields").rows
         ],
-        "wake": [numbers(row[1:]) for row in printed(README, "numbers", "**Table 2")[1]],
-        "elastic": [numbers(row[2:]) for row in printed(README, "opening mode", "**Table 5")[1]],
+        "wake": [numbers(row[1:], 2) for row in load("crack-tip-energy/wake-field").rows],
+        "elastic": [numbers(row[2:], 3) for row in load("crack-tip-energy/elastic-fields").rows],
     }
     compare(tables["cracks"], curves)
     powers = [[round(q, 2), short(family(q))] for q in np.arange(0.5, 1.951, 0.05)]

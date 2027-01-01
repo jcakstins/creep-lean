@@ -1,0 +1,20 @@
+{
+  "title": "Two tips that grow alike from 0.1 to 0.6 of the width: plate of width 1 in plane stress, q = 0.85",
+  "program": "drafts/crack-life-bound/crack_life.py",
+  "command": "uv run crack-life-bound/crack_life.py --write",
+  "columns": {"cracks": "", "n": "none", "length of the plate": "width", "least time over computed time, one step": "none", "least time over computed time, steps": "none", "least time over computed time, steps with the local stress field": "none", "least time over computed time, steps with the limit load": "none"},
+  "rows": [
+    ["one in the middle", 3.0, 1.0, 0.542562462416421, 0.9959275487587291, 0.5132101739978663, 0.33669378715316467],
+    ["one in the middle", 3.0, 4.0, 0.5394551468088239, 0.9962415140883936, 0.5136036861313588, 0.10285545061974652],
+    ["one in the middle", 5.0, 1.0, 0.3194611543122616, 0.9940387605780764, 0.45535067970780635, 0.3062496157757015],
+    ["one in the middle", 5.0, 4.0, 0.31568633957776315, 0.9945216895715264, 0.45680412685142285, 0.09320495859297291],
+    ["one in the middle", 10.0, 1.0, 0.04075376086771459, 0.9897211174115665, 0.32106175567642237, 0.2621899809761512],
+    ["one in the middle", 10.0, 4.0, 0.04013953095961671, 0.9909165000207907, 0.3607632240259675, 0.07975989738712762],
+    ["two at the edges", 3.0, 1.0, 0.6362952572586756, 0.998293970716245, 0.5561074466040833, 0.3539488575206602],
+    ["two at the edges", 3.0, 4.0, 0.6525878715826939, 0.9984249606127377, 0.5590475870949578, 0.10179878856304062],
+    ["two at the edges", 5.0, 1.0, 0.435125111752009, 0.9972424722280128, 0.506414843227769, 0.29474902380593254],
+    ["two at the edges", 5.0, 4.0, 0.4504946900266237, 0.9974750266064543, 0.5063901727940878, 0.08121820794726307],
+    ["two at the edges", 10.0, 1.0, 0.09713165359080629, 0.9946510777612712, 0.38887493860266575, 0.20765327016207247],
+    ["two at the edges", 10.0, 4.0, 0.09463723686653584, 0.9949840755896493, 0.4131261769509116, 0.05292952684947819]
+  ]
+}

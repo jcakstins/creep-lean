@@ -1,0 +1,14 @@
+{
+  "title": "C(t) of a crack in a disc under antiplane shear from the moment of loading, over the formula of R5, and the redistribution time with which the formula is not exceeded",
+  "program": "drafts/crack-life-bound/early_creep.py",
+  "command": "uv run crack-life-bound/early_creep.py --write",
+  "columns": {"n": "none", "stress on the rim": "", "highest C(t) over the formula": "none", "redistribution time needed": "G/C*"},
+  "rows": [
+    [3, "sin(θ/2)", 0.9822916355996696, 0.9078255328275033],
+    [3, "sin θ", 0.9925492067316747, 0.9729177337479458],
+    [5, "sin(θ/2)", 1.1250431948117192, 1.211782582338495],
+    [5, "sin θ", 1.1633615755835638, 1.3373439634426576],
+    [10, "sin(θ/2)", 1.5227937232511548, 1.792598863002511],
+    [10, "sin θ", 1.5739608855090277, 1.9331676478557145]
+  ]
+}

@@ -5,9 +5,9 @@
 ## Question
 
 The stress exponent n enters the fields at a crack tip (HRR field of a stationary crack, Hui-Riedel field of a growing crack), the
-constants of C*, and the condition n ≥ 3 of the draft [`crack-tip-energy`](../crack-tip-energy/README.md). It is taken from minimum creep
+constants of C*, and the condition n ≥ 3 of the draft [`crack-tip-energy`](../crack-tip-energy/record.md). It is taken from minimum creep
 rates, which is n_m. At constant microstructure the exponent is n_i, which is 2 to 3 times as large in P92 at 650 °C and 60 to 80 MPa under
-the conditions stated in [`strength-evolution`](../strength-evolution/README.md). Which of the two applies to a material point that
+the conditions stated in [`strength-evolution`](../strength-evolution/record.md). Which of the two applies to a material point that
 approaches the tip of a growing crack?
 
 ## Definitions

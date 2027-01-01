@@ -1,0 +1,12 @@
+{
+  "title": "Simulated dislocations without friction, with all lengths but the cell set by the stress",
+  "program": "drafts/creep-exponent/sum_rule.py",
+  "command": "uv run creep-exponent/sum_rule.py --write",
+  "note": "The values are those of the run of 64 seeds that record.md prints, with the digits printed there. The run was not repeated as a whole. A repetition of the part without friction with the same seeds gave values that are up to 1.7 standard errors lower.",
+  "columns": {"stress": "none", "creep rate over stress^3": "none", "standard error of the rate": "none", "density over stress^2": "none", "standard error of the density": "none"},
+  "rows": [
+    [0.8, 0.713, 0.004, 0.404, 0.002],
+    [1.0, 0.714, 0.003, 0.408, 0.001],
+    [1.25, 0.711, 0.002, 0.409, 0.001]
+  ]
+}

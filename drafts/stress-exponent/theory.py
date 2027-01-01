@@ -1,8 +1,6 @@
-"""Puts the numbers into theory.html. They come from compare.py, data and README.md.
+"""Puts the numbers into theory.html. They come from compare.py, changes.py and data.
 
-Run `compare.py --write`, `changes.py --write` and `two_speeds.py --write` first.
-
-    python theory.py --write
+uv run theory.py --write
 """
 
 from __future__ import annotations
@@ -95,13 +93,9 @@ def history() -> dict:
 
 
 def verdicts() -> str:
-    """Tables 10 and 14 of README.md in HTML, without the label of each criterion."""
-    page = (HERE / "README.md").read_text(encoding="utf-8").replace("[9]", "Hayakawa et al.")
-    first, second = (
-        re.search(rf"<!-- {key} -->\n(.*?)\n<!--", page, re.DOTALL)[1].splitlines()
-        for key in ("verdict", "criteria")
-    )
-    lines = first + second[2:]
+    """The results of the criteria of plan.md in HTML, without the label of each criterion."""
+    first, second = compare.tables()["verdict"], changes.tables()[0]["criteria"]
+    lines = first.splitlines() + second.splitlines()[2:]
     rows = [
         [
             html.escape(c.strip().replace("**", "")).replace("θ_μ", "θ<sub>μ</sub>")

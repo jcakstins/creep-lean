@@ -20,7 +20,6 @@
   const PRODUCTS = { label: "Product of Grade 91 steel", options: [["tube", "tubes"], ["plate", "plates"], ["pipe", "pipe"]] };
   const WORDS = { tube: "tubes, several heats", plate: "plates, several heats", pipe: "pipe, one heat" };
   const OWN = { i: "(i) constant [[$n]] and [[$Q]]", ii: "(ii) strength proportional to [[$G]]", iii: "(iii) strength with free [[$strengthdrop]]", v: "(v) strength that decreases with the duration" };
-  const NEWER = { tube: 0, plate: 4, pipe: -11 }; // AICc of (v) minus (iii), Table 3 of the draft
   Book.figure("g91-rates", {
     alt: "Minimum creep rate of Grade 91 steel against stress at several temperatures, with fitted lines", height: 440,
     choices: { p: PRODUCTS, d: { label: "Description of the creep rate", options: [["iii", "(iii) free θ"], ["ii", "(ii) θ = θ_{G}"], ["i", "(i) constant [[$n]], [[$Q]]"], ["v", "(v) duration"]] } },
@@ -35,7 +34,7 @@
     legend: ({ p, d }) => [...Object.keys(G91[p].points).map(t => ["dot", tone[t], `measured at ${t} °C`]), ["line", "soft", `lines: description ${OWN[d]}, fitted to all points together`]],
     values: ({ p, d }) => {
       const o = G91[p], k = { i: 0, ii: 1, iii: 2 }[d];
-      return [[d === "v" ? round(NEWER[p], 0) : round(o.scores[k] - o.scores[2], 0), "AICc of this description minus that of (iii)"], d === "i" ? [`${num(o.n, 1)} and ${num(o.Q, 0)}`, "[[$n]] and [[$Q]] in kJ/mol of description (i)"] : [`${num(o.theta, 0)} (${num(o.range[0], 0)} to ${num(o.range[1], 0)})`, "θ of description (iii) with its 95 % range, kJ/mol"]];
+      return [[d === "v" ? num(o.newer, 0) : round(o.scores[k] - o.scores[2], 0), "AICc of this description minus that of (iii)"], d === "i" ? [`${num(o.n, 1)} and ${num(o.Q, 0)}`, "[[$n]] and [[$Q]] in kJ/mol of description (i)"] : [`${num(o.theta, 0)} (${num(o.range[0], 0)} to ${num(o.range[1], 0)})`, "θ of description (iii) with its 95 % range, kJ/mol"]];
     },
     caption: ({ p }) => `Measured values of Grade 91 ${WORDS[p]}, read from Fig. 15 of [[@kimura-2025()]] with an error of about 3 %. The lines are calculated and end at the lowest and the highest stress tested at each temperature.`
   });
@@ -85,7 +84,7 @@
     },
     legend: ({ k }) => [["open", "blue", "selected material, lower range of stress"], ["dot", "blue", "selected material, higher range of stress"], ...(SUM.ranges[+k][5] ? [["dash", "red", "slope θ_{G}, prediction for one strength proportional to the modulus"]] : []), ["line", "soft", "other materials"]],
     values: ({ k }) => { const r = SUM.ranges[+k]; return [[num((r[4] - r[2]) / (r[3] - r[1]), 0), "Δ[[$Q]]/Δ[[$n]] = ([[$Q]]_{2} − [[$Q]]_{1})/([[$n]]_{2} − [[$n]]_{1}), kJ/mol"], [r[5] ? num(r[5], 0) : "−", r[5] ? "θ_{G} of the modulus, kJ/mol" : "θ_{G} is not evaluated for this alloy"]]; },
-    caption: () => "Published values of [[$n]] and [[$Q]] for a lower and a higher range of stress of the same material (Table 4 of the draft). For Grade 91 they are calculated at 600 °C and at 70 and 160 MPa from the fits of [[@kimura-2025()]]. Standard errors are not given by the sources."
+    caption: () => "Published values of [[$n]] and [[$Q]] for a lower and a higher range of stress of the same material (compare.py). For Grade 91 they are calculated at 600 °C and at 70 and 160 MPa from the fits of [[@kimura-2025()]]. Standard errors are not given by the sources."
   });
 
   const HEATS = { label: "Heat of Type 316H steel", options: [["HEDL2990", "heat HEDL2990"], ["C", "heat C"]] };
@@ -112,7 +111,7 @@
     },
     legend: () => [["dot", "blue", "Type 316H, two heats, pairs of temperatures from 538 to 650 °C"], ["dot", "gold", "alloy A709, 650 to 700 °C"], ["error", "ink", "one standard error of [[$n]] and [[$Q]]"], ["line", "red", "prediction [[$Q]] = [[$QD]] + θ ([[$n]] − 3)"]],
     values: ({ q, h }) => { const d = AUS.pairs.filter(r => r[0].startsWith("316H")).map(r => r[7] - q - h * (r[5] - 3)), m = Math.max(...d.map(Math.abs)); return [[num(m, 0), "largest distance of the four points of Type 316H from the line, kJ/mol"], [num(Math.max(...AUS.pairs.slice(0, 4).map(r => r[8])), 0), "largest standard error of [[$Q]] of these points, kJ/mol"]]; },
-    caption: () => "Points: [[$n]] and [[$Q]] in the range of stress common to two neighbouring temperatures (Table 5 of the draft). Line: one strength and [[$baseexponent]] = 3. Two settings to compare: [[$QD]] = 280 with θ = 31 kJ/mol, and [[$QD]] = 464 with θ = 4 kJ/mol, the value of the modulus."
+    caption: () => "Points: [[$n]] and [[$Q]] in the range of stress common to two neighbouring temperatures (compare.py). Line: one strength and [[$baseexponent]] = 3. Two settings to compare: [[$QD]] = 280 with θ = 31 kJ/mol, and [[$QD]] = 464 with θ = 4 kJ/mol, the value of the modulus."
   });
 
   const CAST = { 414: "ink", 796: "blue", 807: "red", 845: "gold" };

@@ -1,0 +1,13 @@
+{
+  "title": "Exponent n_i after increments of stress in one T91 tube, if other strains are used for it, and its difference from the exponent n_m of the lowest creep rate",
+  "program": "drafts/stress-exponent/changes.py",
+  "command": "uv run stress-exponent/changes.py --write",
+  "columns": {"strains used": "", "n_i at 665 °C": "none", "standard error at 665 °C": "none", "n_i minus n_m at 665 °C": "standard errors", "n_i at 700 °C": "none", "standard error at 700 °C": "none", "n_i minus n_m at 700 °C": "standard errors", "n_i minus n_m, both": "standard errors"},
+  "rows": [
+    ["all strains", 12.357110119068782, 1.0438460580668296, 3.7287504733744825, 10.776700699921605, 0.835900335990171, 4.8607731950718955, 6.073710433120784],
+    ["lowest creep rate only", 13.461405579721594, 2.826051922730031, 2.039064364646178, 9.795041049673836, 2.056345039729709, 1.9479209834683886, 2.8192243761432176],
+    ["lowest creep rate and the strains next to it", 16.032187612716285, 2.098917078732173, 3.814745613755204, 12.654495294285006, 1.5338183485332972, 4.228772153009793, 5.687625957474003],
+    ["from the lowest creep rate on", 11.670317600798594, 1.0648185510718575, 3.16321007076663, 9.612664821472409, 0.8329723023334615, 3.778968057317497, 4.908861230573218],
+    ["strains of 2 % and more", 9.76884187950068, 1.1336471479666723, 1.6582915796309206, 9.433277739958843, 0.9039236101931678, 3.4293830106475656, 3.597529203256407]
+  ]
+}

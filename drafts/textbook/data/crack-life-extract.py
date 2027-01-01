@@ -1,49 +1,52 @@
-"""Extracts the data on the guaranteed life of a body with cracks from the files of
-drafts/crack-life-bound.
+"""Data of the graphs on the guaranteed life of a body with cracks, from drafts/crack-life-bound.
 
     uv run data/crack-life-extract.py        writes crack-life-plate.json and crack-life-tests.json
 
-The plate comes from theory.html (finite elements of crack_life.py), its upper bounds from
-crack_life.py, the tables from README.md, and the random components from early_creep.py (1000 cases,
-some seconds).
+The plate and the tables come from the result files, the upper bounds of the plate from
+crack_life.py, and the random components from early_creep.py (1000 cases, some seconds).
 """
 
 import json
-import re
 from multiprocessing import Pool
 from pathlib import Path
 
 import numpy as np
-from common.tables import DRAFTS, printed
-from crack_life import local, strips
+from calculix_life import down
+from common.results import load, rounded
+from crack_life import growing_crack, local, strips
 from early_creep import random_case
 
 HERE = Path(__file__).resolve().parent
-DRAFT = "crack-life-bound"
 
 
-def short(values, digits=4):
-    return [float(f"{v:.{digits}g}") for v in values]
+def short(values):
+    return [rounded(v, ".4g") for v in values]
 
 
-def number(cell):
-    return None if cell == "–" else float(cell)
+def brief(name):
+    """The rows of a result with two decimals."""
+    return [
+        [c if c is None or isinstance(c, str) else rounded(c, ".2f") for c in row]
+        for row in load(f"crack-life-bound/{name}").rows
+    ]
 
 
-def table(name, words=0):
-    """Rows of a table of README.md. The first `words` columns stay words."""
-    _, rows = printed(f"{DRAFT}/README.md", name)
-    return [[*row[:words], *map(number, row[words:])] for row in rows]
+def files():
+    """Least times from the files of CalculiX, never rounded up, and two lives with their ratios."""
+    return [
+        [float(n), float(lengths), float(down(least))]
+        + [rounded(v, form) for v, form in zip(lives, (".4f", ".2f") * 2, strict=True)]
+        for n, lengths, least, *lives in load("crack-life-bound/least-time-plate").rows
+    ]
 
 
 def plate():
-    text = (DRAFTS / DRAFT / "theory.html").read_text(encoding="utf-8")
-    data = json.loads(re.search(r"/\* data \*/(.*?)/\* end of data \*/", text, re.DOTALL)[1])
+    data = growing_crack()
     for n in ("3", "10"):
         cuts = np.array(data["a"])
         data[n]["ligament"] = short(strips(float(n), 0.5, cuts))
         data[n]["local"] = short([local(float(n), 0.5, c, False) for c in cuts])
-        data[n]["whole"] = float(f"{strips(float(n), 0.5, 0.0):.5g}")
+        data[n]["whole"] = rounded(strips(float(n), 0.5, 0.0), ".5g")
     return data
 
 
@@ -52,10 +55,10 @@ def tests():
         random = np.array(pool.map(random_case, range(1000), 20))
     at = np.linspace(0, 1, 101)
     return {
-        "many": table("many", words=1),
-        "symmetric": table("symmetric", words=1),
-        "plate": table("plate"),
-        "early": table("early"),
+        "many": brief("several-cracks"),
+        "symmetric": brief("two-equal-tips"),
+        "plate": files(),
+        "early": brief("early-creep-plate"),
         "random": {
             "share": short(at),
             "many": short(np.quantile(random[:, 0], at)),

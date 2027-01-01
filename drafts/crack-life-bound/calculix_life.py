@@ -1,11 +1,11 @@
 """A least time for crack growth, from input files of CalculiX (https://www.calculix.de).
 
-    python calculix_life.py start.inp=0 longer.inp=0.5 longest.inp=1 \\
+    uv run calculix_life.py start.inp=0 longer.inp=0.5 longest.inp=1 \\
         --growth 0.01 --exponent 0.85 --front 2 --copies 2
 
 Each file is the same body under the same load with the cracks at one stage. The number after `=` is
 the cracked area that was added since the first file. For each file the program encloses the creep
-power from both sides (creep_power.py). Theorem 2 of README.md then gives the least time to reach
+power from both sides (creep_power.py). Theorem 2 of record.md then gives the least time to reach
 each area in steady creep. With `--redistribution`, Theorem 6 gives the least time from loading.
 
 Areas, `--front` (an upper value of the length of all crack fronts together) and the creep power are
@@ -1094,7 +1094,7 @@ def main(arguments: list[str] | None = None) -> None:
         print("Early creep and elastic strains are left out: cracks grow faster at the start.")
     else:
         print(EARLY)
-    print("Damage away from the cracks is left out. See README.md.")
+    print("Damage away from the cracks is left out. See record.md.")
 
 
 if __name__ == "__main__":

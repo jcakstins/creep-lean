@@ -1,6 +1,6 @@
 """Input files of CalculiX to try calculix_life.py with, and to test it.
 
-    python example.py folder
+    uv run example.py folder
 
 writes four files of a pipe with a ring crack that grows from the outside, and prints the command to
 run then. The pipe and its loads are made up. The creep law and the least ductility are those of
@@ -97,24 +97,37 @@ def pipe(depth: float) -> str:
     )  # fmt: skip
 
 
-def main(folder: Path) -> None:
-    ductility, power = 0.026, 0.85
-    growth = 50 * 3 / ductility / 1000**power  # C* in N/mm h, which is 1/1000 MJ/m2h
+DEPTHS = (4, 8, 12, 16)  # mm, of the crack in the four files
+DUCTILITY, EXPONENT = 0.026, 0.85
+LAW = {
+    "growth": 50 * 3 / DUCTILITY / 1000**EXPONENT,  # C* in N/mm h, which is 1/1000 MJ/m2h
+    "exponent": EXPONENT,
+    "front": 2 * np.pi * (OUTER - DEPTHS[0]),
+    "copies": 2,
+}
+
+
+def grown(depth: float) -> float:
+    """The cracked area that is added from the first depth on."""
+    return np.pi * ((OUTER - DEPTHS[0]) ** 2 - (OUTER - depth) ** 2)
+
+
+def write(folder: Path) -> list[Path]:
+    """Writes the input files, one for each depth."""
     folder.mkdir(parents=True, exist_ok=True)
-    stages = []
-    for depth in (4, 8, 12, 16):
-        path = folder / f"pipe_{depth:02d}.inp"
+    paths = [folder / f"pipe_{depth:02d}.inp" for depth in DEPTHS]
+    for path, depth in zip(paths, DEPTHS, strict=True):
         path.write_text(pipe(depth), encoding="utf-8")
-        area = np.pi * ((OUTER - 4) ** 2 - (OUTER - depth) ** 2)
-        stages.append(f"{path}={area:.6g}")
-    front = 2 * np.pi * (OUTER - 4)
+    return paths
+
+
+def main(folder: Path) -> None:
+    files = zip(write(folder), DEPTHS, strict=True)
     print(
-        "python calculix_life.py",
-        *stages,
-        f"--growth {growth:.4g} --exponent {power} --front {front:.5g}",
-        end=" ",
+        "uv run calculix_life.py",
+        *(f"{path}={grown(depth):.6g}" for path, depth in files),
+        *(f"--{name} {value:.5g}" for name, value in LAW.items()),
     )
-    print("--copies 2")
 
 
 if __name__ == "__main__":
