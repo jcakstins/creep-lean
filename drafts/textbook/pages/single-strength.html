@@ -1,5 +1,5 @@
 <!-- known: d i -->
-<p class="lead">Casts with a long life tend to have a low ductility. This page considers the simplest model that has this property: each cast differs from the reference material in one number, its strength. The model predicts the ratios between the scatter of life, creep rate and ductility, and it shows in which components a strong cast is the more damaged one.</p>
+<p class="lead">Casts with a long life tend to have a low ductility. This page considers a simple model that can describe this: each cast differs from the reference material in one number, its strength. The model predicts the ratios between the scatter of life, creep rate and ductility, and it shows in which components a slightly stronger cast is the more damaged one.</p>
 
 <h2>Model</h2>
 <h3>Strength of a cast</h3><status kind="assumed"></status>
@@ -18,8 +18,9 @@ caststrength
 liferatio
 ductilityratio
 </symbols>
+<p>If $0\lt\ruptureexponent\lt n$, as in the mean laws below, a strong cast has a long life and a low ductility.</p>
 <figure data-figure="casts-shift"></figure>
-<p>Normalisation of the stress by a property of the cast is an established method. Life and creep rate of Type 304 and Type 316 steel were correlated with the tensile strength of each cast at the test temperature ([[@sikka-1977]]), and the stress was normalised by the tensile strength for chromium steels ([[@wilshire-2008]]). The strength used here is not measured separately. It follows from the creep test. The chapter [[heats]] treats the same factor between two heats without a power law and compares it with tests over a range of stress.</p>
+<p>Normalisation of the stress by a property of the cast is an established method. Life and creep rate of Type 304 and Type 316 steel were correlated with the tensile strength of each cast at the test temperature ([[@sikka-1977]]), and the stress was normalised by the tensile strength for chromium steels ([[@wilshire-2008]]). The strength used here is not measured separately. It follows from the creep test. [[^heats]] treats the same factor between two heats without a power law and compares it with tests over a range of stress.</p>
 
 <h2>Equivalent forms of the model</h2>
 <div class="statement">
@@ -51,7 +52,7 @@ $\caststrength_i$ | strength of the cast $i$ | none
 $v,\ L$ | creep rate and life of any cast at any one stress | 1/h, h
 </symbols>
 <lean name="Part9.one_strength_iff"></lean>
-<h4>Monkman–Grant relation</h4><status kind="proved" by="CastsNotes.life_of_rate"></status>
+<h4>Monkman–Grant relation</h4><status kind="proved" by="Part9.one_strength_iff CastsNotes.life_of_rate"></status>
 <p>Equation [[:mg]] is the relation of Monkman and Grant ([[@monkman-1956]]) with the exponent $\ruptureexponent/n$. For casts with equal exponents $n$ and $\ruptureexponent$, one such relation for all casts is equivalent to one strength for each cast. The deviations of the casts from the relation measure the error of the model.</p>
 <lean name="CastsNotes.life_of_rate"></lean>
 
@@ -74,7 +75,7 @@ $v,\ L$ | creep rate and life of any cast at any one stress | 1/h, h
 </ul>
 
 <h2>Strong and weak casts in a component</h2>
-<p>The damage of the cast at a point of a component follows from [[damage-of-a-cast]], with the ratios [[:ratios]]:</p>
+<p>Under the conditions of one calculation for all casts ([[damage-of-a-cast]]), in particular steady loads and prescribed displacements, the damage of the cast at a point of a component follows from the ratios [[:ratios]]. These conditions apply to all results below that contain this damage:</p>
 <eq id="cast">\referencedamage_{\liferatio,\ductilityratio}(\finaltime)=\frac1{\ductilityratio}\,\referencedamage\!\left(\frac{\ductilityratio}{\liferatio}\finaltime\right)=\caststrength^{\,n-\ruptureexponent}\,\referencedamage\!\left(\caststrength^{-n}\finaltime\right)</eq>
 <symbols>
 referencedamage
@@ -184,17 +185,28 @@ tred | For the reference material at the reference stress of the component
 <lean name="Part9.failure_of_strength"></lean>
 <p>The first limit belongs to the rupture of a weak cast and the second to the exhaustion of the ductility of a strong one. The bound needs the damage of the reference material at one time and the distribution of one variable.</p>
 <h3>Example</h3><status kind="computed"></status>
-<p>For the plate with a hole of [[damage-of-a-cast]], under a tension of 70 MPa, $d=0.18$ after 1000 hours. The limits of strength are 0.80 and 2.20. With a lognormal strength that has the mean logarithm 0.094 and the standard deviation 0.141 of the 18 casts, the bound is 1.2 %. Of 100,000 casts drawn from this distribution 0.13 % fail. All of them are weak. The numbers depend on the assumed distribution, which 18 casts cannot confirm in this range.</p>
+<p>For the plate with a hole of [[damage-of-a-cast]], under a tension of 70 MPa, $d=0.18$ after 1000 hours. The limits of strength are 0.80 and 2.20. With a lognormal strength that has the mean logarithm 0.094 and the standard deviation 0.141 of the 18 casts, the bound is 1.2 %. Of 100,000 casts drawn from this distribution 0.13 % fail. All of them are weak. Casts that creep more than 100 times as fast as the reference material, about 3 in 100,000, were excluded from the draws. The numbers depend on the assumed distribution, which 18 casts cannot confirm in this range.</p>
 
 <h2>Comparison with holds at constant strain</h2><status kind="data"></status>
-<p>Cast 807 has the shortest lives in the creep tests considered, shorter than those of cast 796 by a factor of 3.1. In strain cycles with a hold of 60 minutes at the maximum strain the measured creep damage per cycle was higher in cast 796, by a factor of 5.7, with an interval from 1.9 upwards (data of [[@maiya-1978]] and [[@diercks-1976]]). The life alone would predict the opposite. The ductility of cast 796 is lower by a factor of 1.6. The direction agrees with a governing ductility. The factor is above the limits of the theorem on two casts, and the two agree only if the scatter of the creep tests is included. Strain cycles are not a steady load and include fatigue damage.</p>
+<p>Five casts were also tested in strain cycles with and without a hold at the maximum strain ([[@maiya-1978]], [[@diercks-1976]]). The creep damage per cycle was calculated as $1/N-1/N_0$. If the loads were steady, the theorem on two casts would place the ratio of this damage for two casts between the two ratios from the creep tests. The table gives the damage of cast 796 divided by that of each of the other four casts.</p>
+<symbols>
+$N,\ N_0$ | number of cycles to failure with and without the hold | none
+</symbols>
+<datatable file="casts" name="holds"></datatable>
+<ul>
+<li>Cast 796 has the higher measured damage in all nine comparisons. Five of the nine ratios lie between the two ratios from the creep tests, and four are above both.</li>
+<li>Of the five casts, cast 807 has the shortest lives in the creep tests, shorter than those of cast 796 by a factor of 3.1. The life alone would give it the higher damage, and the opposite was measured. This direction agrees with a governing ductility.</li>
+<li>For the other three casts the direction is that of a governing life. For cast 544 the ratio from the lives is close to 1.</li>
+<li>All nine comparisons agree with the theorem at the level of 95 % if the scatter of repeated fatigue and creep tests is included. The agreement is weak, because the intervals are wide and all comparisons refer to cast 796. The tests do not decide which property governs.</li>
+</ul>
+<p>Strain cycles are not a steady load and include fatigue damage.</p>
 
 <h2>Limits</h2>
 <ul>
 <li>One strength does not describe the whole scatter. The ductility of the 18 casts scatters more than predicted, and the least scatter of the damage calculated with their measured ratios is 0.29 and not zero ([[damage-of-a-cast]]).</li>
-<li>The exponents are assumed to be equal for all casts. The chapter [[heats]] compares this assumption with tests.</li>
+<li>The exponents are assumed to be equal for all casts. [[^heats]] compares this assumption with tests.</li>
 <li>A combination of a lower-bound creep strength with a lower-bound ductility describes a cast that does not exist in this model if $0\lt\ruptureexponent\lt n$.</li>
-<li>The most direct test of the model has not been made: creep tests and relaxation tests on the same set of casts.</li>
+<li>No results of the most direct test of the model were found: creep tests and relaxation tests on the same set of casts.</li>
 </ul>
 
 <h2>References</h2>

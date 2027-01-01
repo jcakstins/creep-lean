@@ -240,7 +240,7 @@
   "ductilityratio": {"symbol": "y", "meaning": "ductility ratio of a cast: its creep ductility divided by that of the reference material in the same state", "unit": "none"},
   "lifeweight": {"symbol": "\\kappa", "meaning": "weight of life: damage rate divided by the mean damage rate since the start", "unit": "none"},
   "scatterfactor": {"symbol": "f", "meaning": "scatter factor of a cast: the larger of $1/\\liferatio$ and $1/\\ductilityratio$", "unit": "none"},
-  "caststrength": {"symbol": "S", "meaning": "strength of a cast: stress at which it has the creep rate and the life that the reference material has at 1 MPa", "unit": "none"},
+  "caststrength": {"symbol": "S", "meaning": "strength of a cast: factor on the stress at which the cast has the creep rate and the life of the reference material", "unit": "none"},
   "creepfactor": {"symbol": "a", "meaning": "creep factor of a cast: its creep rate divided by that of the reference material at the same stress", "unit": "none"},
   "failureprobability": {"symbol": "p", "meaning": "probability of failure: probability that the creep strain reaches the ductility", "unit": "none"},
   "worstprobability": {"symbol": "p^{*}", "meaning": "highest probability of failure over all dependences between the creep factor and the ductility", "unit": "none"},

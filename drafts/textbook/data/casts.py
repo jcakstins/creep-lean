@@ -5,6 +5,7 @@ Run from any folder: python3 casts.py
 
 import csv
 import json
+import math
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -131,6 +132,36 @@ def links(results: dict) -> dict:
     return {"head": head, "rows": rows}
 
 
+def outwards(value: float, rounding) -> str:
+    """Limit of an interval with two figures. The printed interval is not narrower."""
+    step = 10 ** (math.floor(math.log10(value)) - 1)
+    return two(rounding(value / step) * step)
+
+
+def holds(results: dict) -> dict:
+    head = [
+        "Other cast",
+        "Hold (min)",
+        "Measured ratio",
+        "95 % interval",
+        "From the lives",
+        "From the ductilities",
+    ]
+    rows = [
+        [
+            r["cast"],
+            f"{r['hold']:g}",
+            two(r["damage ratio"]),
+            outwards(r["from"], math.floor)
+            + (f" to {outwards(r['to'], math.ceil)}" if r["to"] else ", no upper end"),
+            two(r["ratio of lives"]),
+            two(r["ratio of ductilities"]),
+        ]
+        for r in sorted(results["tests"]["holds"], key=lambda r: (r["cast"], r["hold"]))
+    ]
+    return {"head": head, "rows": rows}
+
+
 def main():
     results = json.loads((PART / "paper" / "results.json").read_text(encoding="utf-8"))
     times = results["components"]["tube wall"]["relative times"]
@@ -138,6 +169,7 @@ def main():
         "components": components(results),
         "scatter": scatter(results),
         "links": links(results),
+        "holds": holds(results),
     }
     data = {
         "times": [float(f"{t:.6g}") for t in times],

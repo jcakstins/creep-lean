@@ -145,3 +145,20 @@ test("every figure has a legend, values and a caption at the ends of its control
     assert.ok(!/NaN|undefined|Infinity|null/.test(printed), `${name} ${JSON.stringify(v)}: ${printed}`);
   }
 });
+
+test("the numbers that the pages state beside the tables hold", () => {
+  const off = Object.values(R["scatter of casts"]).flat().map((r) => Math.abs(r["from the weights"] / r.deviation - 1));
+  assert.ok(Math.max(...off) < 0.3 && Math.max(...off) > 0.28);
+  const holds = R.tests.holds, place = holds.map((h) => [Math.min(h["ratio of lives"], h["ratio of ductilities"]), h["damage ratio"], Math.max(h["ratio of lives"], h["ratio of ductilities"])]);
+  assert.deepEqual([holds.length, holds.filter((h) => h["damage ratio"] > 1).length, place.filter(([a, x, b]) => a <= x && x <= b).length, place.filter(([, x, b]) => x > b).length, holds.filter((h) => h.agrees).length], [9, 9, 5, 4, 9]);
+  for (const h of holds) assert.equal(h["ratio of lives"] > 1 && h["ratio of ductilities"] < 1, h.cast !== "807", h.cast); // a governing life gives cast 796 the higher damage except against cast 807
+  near(1 / holds.find((h) => h.cast === "807")["ratio of lives"], 3.1, 0.01);
+  near(R["drawn casts"]["excluded as too fast"], 3e-5, 0.1);
+  const correlation = (p) => 1 - 6 * p * (1 - p); // of the dependence constructed in the proof of Theorem 1
+  for (let p = 0; p <= 0.21; p += 0.01) assert.ok(correlation(p) > 0); assert.ok(correlation(0.285) < 0);
+});
+
+test("a completely relaxed bar compares the ductilities only if they do not depend on the stress", () => {
+  const h = C.held(9.703, 7.555), last = 1 - 7.555 / 8.703, [k, y] = [8.99, 0.9], ratio = (t) => C.ofCast(h.damage, t, k, y) / h.damage(t);
+  near(ratio(1e30), k ** -last * y ** (last - 1), 1e-3); assert.ok(ratio(1e30) < 0.83 && 1 / y > 1.1);
+});

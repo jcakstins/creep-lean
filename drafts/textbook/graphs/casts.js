@@ -91,7 +91,7 @@
     },
     legend: () => [["line", "blue", "component made of the reference material"], ["line", "red", "component made of the cast"], ["open", "red", "state of the reference material at the time [[$ductilityratio]][[$finaltime]]/[[$liferatio]]"], ["dot", "red", "state of the cast at the time [[$finaltime]]. In (b) the damage read is divided by [[$ductilityratio]]"]],
     values: v => { const p = placed(v); return [[num(p.s, 2), "time at which the reference solution is read, over the time considered"], [num(p.read, 2), "damage read there, over the damage at the time considered"], [num(p.cast, 2), "the same divided by [[$ductilityratio]]: damage of the cast over that of the reference material"]]; },
-    caption: ({ c }) => c === "rising" ? "Schematic: damage that grows as the square of the time, under a stress that rises. The scaling holds here too." : `Calculated on this page with [[:cast]] (${SHOWN[c]}). The time considered is ${"[[$tred]]"}. (a) Stress at the point over its value at the start of the stored calculation. The cast passes through the same states as the reference material, but at other times. (b) Damage over that of the reference material at the time considered.`
+    caption: ({ c }) => c === "rising" ? "Schematic: damage that grows as the square of the time, under a stress that rises. The scaling holds here too." : `Calculated on this page with [[:cast]] (${SHOWN[c]}). The time considered is ${"[[$tred]]"}. (a) Stress at the point over its value at the start of the stored calculation. The cast passes through the same states as the reference material, but at other times. (b) Damage over that of the reference material at the time considered.${c === "tube" || c === "plate" ? " The curve of the cast in (a) is shown where it is read within the times of the stored calculation." : ""}`
   });
 
   Book.figure("casts-mean", {
@@ -136,7 +136,7 @@
       through(0, { colour: "gold", dash: true, width: 1.5 }); through(1, { colour: "violet", dash: true, width: 1.5 }); a.line(spaced(0.01, 10, 120).map(x => [x, D(x)]), { colour: "blue" });
       a.line(spaced(max(0.01, t / 6), min(10, t * 6), 40).map(x => [x, D(t) * (x / t) ** w]), { colour: "red" }); a.point(t, D(t), { colour: "red", size: 7 });
     },
-    legend: () => [["line", "blue", "damage of the reference material"], ["line", "red", "tangent. Its slope is the weight of life [[$lifeweight]]"], ["dash", "violet", "slope 1: constant damage rate, the life governs"], ["dash", "gold", "slope 0: damage has ceased, the ductility governs"]],
+    legend: () => [["line", "blue", "damage of the reference material"], ["line", "red", "tangent. Its slope is the weight of life [[$lifeweight]]"], ["dash", "violet", "slope 1: constant damage rate since the start, the life governs"], ["dash", "gold", "slope 0: damage has ceased, the ductility governs"]],
     values: ({ u, c }) => { const w = weight[c](10 ** u); return [[num(w, 2), "weight of life [[$lifeweight]]"], [num(1 - w, 2), "weight of ductility 1 − [[$lifeweight]]"], [num(10 ** u, 2), "time over [[$tred]]"]]; },
     caption: ({ c }) => `Calculated for Type 304 steel at 593 °C (${SHOWN[c]}) with [[:weight]]. Both axes are logarithmic. A cast with a slightly higher creep rate is read slightly further to the right on the curve. How much its damage increases depends on the slope.`
   });
@@ -150,7 +150,7 @@
       for (const k of Object.keys(NAMES)) [0.1, 1, 10].forEach(t => { const i = DATA.times.indexOf(t); a.point(DATA.curves[k].weight[i], DATA.curves[k].scatter[i], { colour: COLOUR[k], size: 6, title: `${NAMES[k]}, ${t} redistribution times` }); });
     },
     legend: () => [["line", "ink", "damage as a power of time, [[:power]]"], ["dash", "violet", "upper limit, [[:variance]]"], ...Object.keys(NAMES).map(k => ["dot", COLOUR[k], NAMES[k]])],
-    values: ({ r }) => { const w = leastWeight(r); return [[num(w, 2), "weight of life with the least scatter"], [num(powerScatter(w, r), 2), "standard deviation at this weight"], [num(powerScatter(1, r), 2), "standard deviation of ln [[$liferatio]], from the tests"], [num(SD.ductility, 2), "standard deviation of ln [[$ductilityratio]], from the tests"]]; },
+    values: ({ r }) => { const w = leastWeight(r); return [[num(w, 2).replace("-", "−"), `weight of life with the least scatter${w < 0 ? ", outside the range 0 to 1, which a damage that does not decrease cannot reach" : ""}`], [num(powerScatter(w, r), 2), "standard deviation at this weight"], [num(powerScatter(1, r), 2), "standard deviation of ln [[$liferatio]], from the tests"], [num(SD.ductility, 2), "standard deviation of ln [[$ductilityratio]], from the tests"]]; },
     caption: () => `Line: the standard deviations of ln [[$liferatio]] and ln [[$ductilityratio]] are those of 18 casts of Type 304 steel at 593 °C ([[@mcafee-1980]]), with the selected correlation. The measured correlation is ${num(MEASURED, 2).replace("-", "−")}. Points: damage of these casts in four components at 0.1, 1 and 10 times [[$tred]], with the measured pairs. The points belong to the measured correlation only.`
   });
 
@@ -232,7 +232,7 @@
       const last = 1 - M / (N - 1); a.point(last, slope(last), { colour: "gold", size: 7, open: true });
       for (const k of Object.keys(NAMES)) { const w = weight[k](t); a.point(w, slope(w), { colour: COLOUR[k], size: 7, title: NAMES[k] }); }
     },
-    legend: () => [["line", "ink", "sensitivity by [[:sensitivity]]"], ["area", "gold", "the strong cast is the more damaged one"], ["area", "blue", "the weak cast is the more damaged one"], ["dash", "violet", "limits for a mean damage rate that does not increase, [[:highest]]"], ...Object.keys(NAMES).map(k => ["dot", COLOUR[k], NAMES[k]]), ["open", "gold", "final value of the bar at constant length"]],
+    legend: () => [["line", "ink", "sensitivity by [[:sensitivity]]"], ["area", "gold", "a slightly stronger cast has more damage"], ["area", "blue", "a slightly weaker cast has more damage"], ["dash", "violet", "limits for a mean damage rate that does not increase, [[:highest]]"], ...Object.keys(NAMES).map(k => ["dot", COLOUR[k], NAMES[k]]), ["open", "gold", "final value of the bar at constant length"]],
     values: ({ u }) => Object.keys(NAMES).map(k => [num(slope(weight[k](10 ** u)), 1).replace("-", "−"), `sensitivity, ${NAMES[k]}`]),
     caption: () => "Calculated for the exponents [[$n]] = 9.703 and [[$ruptureexponent]] = 7.555 of Type 304 steel at 593 °C. The points are the four components made of the reference material at the selected time. For a damage that is a power of time, the distance of the line from zero is the standard deviation of ln(damage) over that of ln [[$caststrength]], [[:single]]. The line crosses zero at [[$lifeweight]] = 0.22."
   });
