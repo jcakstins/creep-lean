@@ -156,7 +156,7 @@ $F_0$ | value of the multiaxial factor at the free surface | none
 <lean name="Part4.surface_damage_time_ratio"></lean>
 
 <h3>Example: tube of Type 316H steel</h3><status kind="computed"></status>
-<p>A tube has the inner radius 12 mm and the outer radius 15 mm. Its uniform layer is 0.25 mm deep. With the strength ratio 1.37 and the exponent 9.8 used for this steel in [[layer-dwell]], $W/W_0=1.027$ by [[:steady]]. The layer carries 1.33 times the equivalent stress of the plain surface, and the wall creeps at every radius at $1/1.30$ of the rate. In [[@cakstins-2020()]] the ductility of the layer was 3.5 times lower than that of the bulk. With $f=3.5$ the surface reaches a given damage in $1.30/3.5=0.37$ times the time without a layer.</p>
+<p>A tube has the inner radius 12 mm and the outer radius 15 mm. Its uniform layer is 0.25 mm deep. With the strength ratio 1.37 and the exponent 9.8 used for this steel in [[layer-dwell]], $W/W_0=1.027$ by [[:steady]]. The layer carries 1.33 times the equivalent stress of the plain surface, and the wall creeps at every radius at $1/1.30$ of the rate. In [[@cakstins-2020()]] the ductility of the layer was 3.5 times lower than that of the bulk. If both ductilities are constant and the tube creeps steadily from the start, the surface reaches a given damage with $f=3.5$ in $1.30/3.5=0.37$ times the time without a layer.</p>
 <p>The next table has the layers of four published heat treatments ([[@eaton-mckay-2022]]) on a wall of 3 mm. Here the creep strength is assumed in proportion to the hardness, which gives a stronger layer than the creep rates of the example. The ranges go over four layers and three shapes of the profile of hardness.</p>
 <datatable file="layers" name="tubes"></datatable>
 <symbols>
@@ -179,7 +179,7 @@ $\varepsilon_\theta(b)$ | hoop creep strain of the outer surface: relative growt
 <p>Damage one means that this strain is $F\,\ductility(x)$. Solved for the strain of the surface this is [[:hoop]].</p></li>
 </ol>
 <figure data-figure="tube-growth"></figure>
-<p>The creep strength of the layer does not enter the equivalent creep strain at a depth. In a tube that creeps steadily from the start, the growth of the diameter therefore gives this strain for any strength of the layer. The damage follows from it with the multiaxial ductility $F\,\ductility(x)$ at this depth, and this can depend on the strength. At the free surface, and within a layer of uniform strength, a factor $F$ that is a function of the two ratios of [[:state]] has one value for every strength of the layer. In a graded layer it has not, because the profile of the strength changes the triaxiality below the surface (Theorem 3). If the stresses first have to redistribute, the strains before the steady state are not covered.</p>
+<p>The creep strength of the layer does not enter the equivalent creep strain at a depth. In a tube that creeps steadily from the start, the growth of the diameter therefore gives this strain for any strength of the layer. The damage follows from it with the multiaxial ductility $F\,\ductility(x)$ at this depth, and this can depend on the strength. At the free surface, and within a layer of uniform strength, a factor $F$ that is a function of the two ratios of [[:state]] has one value for every strength of the layer. In a graded layer it can change, because the triaxiality below the surface depends on the profile of the strength (Theorem 3). If the stresses first have to redistribute, the strains before the steady state are not covered.</p>
 <lean name="Part4.IsSteadyTube.surface_strain_of_damage"></lean>
 
 <h3>Published multiaxial factors</h3><status kind="computed">Computed with an assumed ductility</status>
@@ -190,7 +190,7 @@ $p,\,q$ | constants of the factor of Spindler, fitted to steels without a layer 
 $\sigma_1$ | largest principal stress, in the tube the hoop stress | MPa
 $k$ | $(n-\frac12)/(n+\frac12)$ with $n=9.82$ | none
 </symbols>
-<p>All forms are quoted from the review [[@wen-2016()]]. The original papers were not read. At one and the same stress state the seven factors of the table range from 0.47 to 0.69. An eighth published form, which was fitted to a fracture toughness test and gives 1.14 and not 1 in uniaxial tension, gives 0.84 here. It is not included. A creep test on a carburised tube under pressure, stopped and sectioned, could distinguish those that differ most, if the depths of the cracks scatter little. No such test was identified.</p>
+<p>All forms of the table are quoted from the review [[@wen-2016()]]. The original papers were not read. At one and the same stress state the seven factors of the table range from 0.47 to 0.69. An eighth form ([[@kim-2012]]), which is not from this review, was fitted to a fracture toughness test. It gives 1.14 and not 1 in uniaxial tension, and 0.84 here. It is not included. A creep test on a carburised tube under pressure, stopped and sectioned, could distinguish those that differ most, if the depths of the cracks scatter little. No such test was identified.</p>
 
 <h2>Further results</h2><status kind="proved" by="Part4.wallStrength_rings Part4.uniform_layer_in_tube Part4.IsSteadyTube.reduced_stress_lt_iff Part4.spindler_cylinder Part4.published_factors_antitone Part4.cylinder_strain_from_surface">Proved in Lean 4: every row, with its conditions</status>
 <div class="scroll"><table class="stack">
@@ -229,7 +229,7 @@ $u$ | radial displacement | mm
 <details class="more"><summary>Solution</summary>
 <p>For a uniform strength [[:within]] holds with equality. At the bore $(a/b)^{2/5}=0.850$ and $\sigma_r/\mises=-(5/\sqrt3)\,(1-0.850)=-0.432$. By [[:state]] $\triaxiality=0.577-0.432=0.145$. A factor that does not rise with the triaxiality is at least as high at the bore as at the surface. By [[:record]] the creep rate at the bore is $1.5^2=2.25$ times that at the surface. Which place is damaged first depends on the factor.</p></details></div>
 <div class="box"><h3>Exercise 2</h3>
-<p>The ductility of a layer is 3.5 times lower than that of the bulk, and $n=10$. What $W/W_0$ does a layer need so that its surface is not damaged earlier than without it? Which weight in $W_0$ must a uniform layer with the strength ratio 1.37 have?</p>
+<p>A tube is in steady creep with $n=10$. The ductility of its layer is constant and 3.5 times lower than that of the bulk. What $W/W_0$ does a layer need so that its surface is not damaged earlier than without it? Which weight in $W_0$ must a uniform layer with the strength ratio 1.37 have?</p>
 <details class="more"><summary>Solution</summary>
 <p>By [[:time]] $(W/W_0)^{10}\ge3.5$, so that $W/W_0\ge3.5^{0.1}=1.133$. With the rings of the table above, $W/W_0=1+\phi_{\mathrm w}\,(1.37-1)$, where $\phi_{\mathrm w}$ is the weight of the layer over that of the whole wall. This gives $\phi_{\mathrm w}\ge0.133/0.37=0.36$. A layer of more than a third of the wall would be necessary. Thin layers of this strength shorten the time.</p>
 <symbols>
@@ -241,5 +241,6 @@ boyle-1983
 hyde-1996
 cakstins-2020
 wen-2016
+kim-2012
 eaton-mckay-2022
 </references>

@@ -427,7 +427,7 @@
     },
     legend: () => [["area", "gold", "mismatch strain *m*_{i}, here plastic strain of the loading"], ["area", "blue", "elastic strain [[$sigma]]_{i}/[[$E]]_{i}"], ["area", "red", "creep strain [[$strain]]_{i}"], ["dash", "ink", "total strain [[$varepsilon]], equal in both parts"]],
     values: ({ t }) => { const p = parts(t); return [[num(p.sigma[0]), "stress of the bulk over [[$meanstress]]"], [num(p.sigma[1]), "stress of the layer over [[$meanstress]]"], [num(p.total), "total strain of both over [[$meanstress]]/[[$E]]_{B}"]]; },
-    caption: () => "Calculation with [[:balance]] to [[:law]] for an assumed section: area fraction 0.2 of the layer, strength ratio 1.37, ratio of the moduli 1.31, [[$n]] = 10. The bulk has yielded during the loading and the layer not, so that the layer starts at twice the stress of the bulk. Both columns always have one height: the creep strain of the layer beyond that of the bulk is equal to the elastic strain that the layer has lost plus that which the bulk has gained."
+    caption: () => "Calculation with [[:balance]] to [[:law]] for an assumed section: area fraction 0.2 of the layer, strength ratio 1.37, ratio of the moduli 1.31, [[$n]] = 10. The bulk has yielded during the loading and the layer not, so that the layer starts at twice the stress of the bulk. After the loading no part yields. Both columns always have one height: the creep strain of the layer beyond that of the bulk is equal to the elastic strain that the layer has lost plus that which the bulk has gained."
   });
   /** Strains of a bulk that has yielded at loading and of a layer that has not, over the mean stress over the modulus of the bulk. */
   function parts(t) {

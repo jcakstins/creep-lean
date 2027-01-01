@@ -1,5 +1,5 @@
 <!-- known: d i j -->
-<p class="lead">After elastic loading, a section of two or more steels that stretch together carries its load at first according to the stiffness of the steels, and later according to their resistance to creep. This page proves the state of steady creep for the Norton law with one exponent, and how far the creep strain of each part can be from that of steady creep during the change. The second proof needs a constant load, creep rates that depend on the stress alone and do not fall when it rises, and a steady state.</p>
+<p class="lead">After elastic loading, a section of two or more steels that stretch together carries its load at first according to the stiffness of the steels, and later according to their resistance to creep. This page proves the state of steady creep for the Norton law with one exponent, and how far the creep strain of each part can be from that of steady creep during the change. The second proof needs a constant load, no yielding after loading, creep rates that depend on the stress alone and do not fall when it rises, and a steady state.</p>
 
 <h2>Situation</h2>
 <p>A tube wall with a hard layer at its surface is pulled along its axis. Bulk and layer are joined, so that they stretch by the same strain. This is the model of two bars between rigid ends, a classical model of stress redistribution in creep ([[@boyle-1983]], <work>Sections 3.2 and 7.1</work>, and [[@hyde-1996]] for two materials). Sections of more than two parts are described by more bars. The model has one stress in each part, along the axis. The stresses around the circumference and through the wall are considered in [[layer-tube]].</p>
@@ -18,7 +18,7 @@ areafraction | $\areafraction_i$ is that of part $i$, positive
 sigma | $\sigma_i$ is the stress of part $i$ along the axis, positive in tension
 E | $E_i$ is that of part $i$, positive
 strain | $\strain_i$ is that of part $i$, a continuous function of time
-$m_i$ | mismatch strain of part $i$: strain that is neither elastic strain nor creep strain of the hold, for instance plastic strain of the loading or a difference of thermal expansion | none
+$m_i$ | mismatch strain of part $i$, constant during the hold: strain that is neither elastic strain nor creep strain of the hold, for instance plastic strain of the loading or a difference of thermal expansion | none
 varepsilon | Here with the mismatch strain. Equal in all parts
 creeplaw | $\creeplaw_i$ is that of part $i$
 t | Counted from the start of the hold
@@ -210,9 +210,10 @@ $k$ | part with the largest or smallest over-strain at the time considered | non
 <ol>
 <li>Stresses at the start: $\sigma_{\mathrm B}(0)=240/(0.9227+0.0773\cdot2.73)=211.7$ MPa and $\sigma_{\mathrm L}(0)=577.9$ MPa.</li>
 <li>Steady stresses by [[:two]]: $\steadystress_{\mathrm B}=226.8$ MPa and $\steadystress_{\mathrm L}=397.6$ MPa.</li>
-<li>Over-strains: $\overstrain_{\mathrm L}=180.3/190\,637=0.0946\,\%$ and $\overstrain_{\mathrm B}=-15.1/146\,000=-0.0103\,\%$.</li>
+<li>Over-strains: $\overstrain_{\mathrm L}=180.3/190\,676=0.0946\,\%$ and $\overstrain_{\mathrm B}=-15.1/146\,000=-0.0103\,\%$.</li>
 <li>Allowance: $\allowance=0.105\,\%$. The computed creep strain of the layer exceeds steady creep by 0.100 % at the end of the calculation.</li>
 </ol>
+<p>The mismatch strains are constant in this calculation: the bulk does not yield again, although its stress rises from 211.7 to 226.8 MPa. If it does yield again, the creep strain of the layer can exceed steady creep by more than the allowance ([[layer-under-load]], further results).</p>
 <p>The elastic strain of the bulk under the mean stress is 0.164 %. The allowance is thus smaller than the strains at which cracks were observed in these tests (0.19 to 1.5 %, [[graded-layer]]), but not negligible against the smallest of them. The table gives other cases for the same layer. The allowance is rounded up.</p>
 <datatable file="layers" name="allowances"></datatable>
 <symbols>
@@ -260,6 +261,7 @@ euler
 <h2>Limits</h2>
 <ul>
 <li>Primary creep is excluded, because the rate then depends on the strain as well. The second button of the graph of Theorem 2 shows a case in which the limits are then exceeded.</li>
+<li>No part yields during the hold, because the mismatch strains are constant. A bulk that was loaded above its yield stress and then gains stress can yield again. A limit for the creep strain in this case, relative to that of a layer that forms under load, is given in the further results of [[layer-under-load]].</li>
 <li>The load is constant. A hold at constant displacement with a mean stress that falls is treated in [[layer-dwell]].</li>
 <li>Each part has one stress. Bending of the wall and the stresses in the other directions are not described.</li>
 <li>The properties do not change with time. A layer that forms during service is treated in [[layer-under-load]].</li>

@@ -1571,5 +1571,20 @@
   "year": 2016,
   "title": "Abaqus 2016 Analysis User's Guide, Section 22.2.1: Linear elastic behavior",
   "url": "https://ceae-server.colorado.edu/v2016/books/usb/pt05ch22s02abm02.html"
+ },
+ {
+  "key": "kim-2012",
+  "authors": [
+   "N. H. Kim",
+   "Y. J. Kim",
+   "C. M. Davies",
+   "K. M. Nikbin",
+   "D. W. Dean"
+  ],
+  "year": 2012,
+  "title": "Creep failure simulations for 316H at 550 °C",
+  "journal": "Proceedings of the ASME 2012 Pressure Vessels and Piping Conference, Volume 3",
+  "pages": "325–330",
+  "doi": "10.1115/PVP2012-78133"
  }
 ]
