@@ -1,4 +1,8 @@
 number = 9
 title = "Scatter of creep damage between casts"
 subject = "Analytical model for the scatter of creep damage between casts, distribution-free bounds for untested casts, and comparison with tests on Type 304 stainless steel"
+about = '''
+This paper derives the scatter of creep damage between casts of a steel in a component under
+steady loads from the scatter of creep tests. It gives bounds for untested casts without the
+assumption of a distribution, and a comparison with tests on Type 304 stainless steel.'''
 status = "in progress"  # or "finished"

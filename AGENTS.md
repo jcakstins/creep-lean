@@ -11,7 +11,7 @@ before you change a statement, a proof, a formula or a claim. The reasons and th
 2. **Statement first.** Write it in words, try to break it with numbers, then prove it. If the proof
    needs another condition, the text needs it too.
 3. **Never make a claim larger than its proof.** A sentence that repeats a result (abstract,
-   contributions, conclusions, advice, README) has every condition without which it is false.
+   contributions, conclusions, advice) has every condition without which it is false.
    "Always", "every", "conservative" and a title need a proof with the conditions beside them. Some
    cases that were computed support "in the cases computed". The wording is free otherwise, and a
    change of wording never touches Lean, the algebra or the tests.
@@ -32,6 +32,9 @@ before you change a statement, a proof, a formula or a claim. The reasons and th
 10. **What was wrong is recorded** in the paper's `faults.toml` and in
     [`series/docs/corrections.md`](series/docs/corrections.md), looked for in all other papers, and
     planted in `series/tools/tests` if a program could find it.
+
+11. **One place per fact.** A README says what a folder is about and where to look, and states no
+    result. The README of a paper is written from its `paper.toml`.
 
 A finished paper that you change becomes `in progress` in its `paper.toml` until its reviews are
 sealed again.

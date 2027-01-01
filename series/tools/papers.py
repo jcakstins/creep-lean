@@ -1,8 +1,8 @@
 """Manage the papers of the series.
 
     python3 tools/papers.py new 7 weld-relaxation "Title" --builds-on 1 2   # start a paper
-    python3 tools/papers.py index                  # rewrite the tables in the main README
-    python3 tools/papers.py check                  # the rules below, and the tables
+    python3 tools/papers.py index                  # the README of each paper and the main table
+    python3 tools/papers.py check                  # the rules below, and these pages
     python3 tools/papers.py verify [NUMBER ...]    # derivations, tests, checks, study results
     python3 tools/papers.py text [NUMBER ...]      # write printed.md: the text as it is printed
     python3 tools/papers.py text --check ...       # fail unless printed.md is what is printed now
@@ -11,7 +11,9 @@
 
 `check` enforces the rule that keeps the papers independent: a paper may build on earlier
 papers, never on later ones. There are no version numbers. A paper is corrected in place, and
-git keeps what it said before. Lean is separate: `lake build`, then tools/statements.py.
+git keeps what it said before. The README of a paper is written from its `paper.toml`. It says what
+the paper is about and where to look, and states no result: a result stands in the paper, where it
+is reviewed. Lean is separate: `lake build`, then tools/statements.py.
 
 Standard library only, so it runs with any Python from 3.11.
 """
@@ -33,6 +35,23 @@ TEMPLATE = ROOT / "template"
 REPOSITORY = ROOT.parent
 DRAFTS = REPOSITORY / "drafts"
 README = REPOSITORY / "README.md"  # the page a visitor sees first
+PAGE = """\
+# Part {part}: {title}
+
+<!-- written by tools/papers.py from paper.toml -->
+
+{about}
+
+| | |
+|---|---|
+| The paper | [`{pdf}`]({pdf}), and as plain text [`printed.md`](printed.md) |
+| Its numbered statements in Lean | [`statements.md`](statements.md) |
+| What stands behind each result, equation and formula | [`links.md`](links.md) |
+| Builds on | {earlier} |
+| Status | {status} |
+
+The [README of the series](../../README.md) explains the other files and gives the commands.
+"""
 BUILD = ROOT / "build"
 LAKEFILE = ROOT / "lakefile.toml"
 BEGIN, END = "<!-- index: written by tools/papers.py -->", "<!-- end of index -->"
@@ -46,6 +65,7 @@ class Paper:
     number: int
     title: str
     subject: str
+    about: str
     status: str
 
     @property
@@ -79,6 +99,7 @@ def papers() -> list[Paper]:
                 entry["number"],
                 entry["title"],
                 entry["subject"],
+                entry["about"].strip(),
                 entry["status"],
             )
         )
@@ -108,9 +129,29 @@ def _readme() -> str:
     return f"{before}{BEGIN}\n{_index()}\n{END}{after}"
 
 
+def _page(paper: Paper) -> str:
+    """The README of one paper."""
+    earlier = [other for other in papers() if other.number in _built_on(paper) - {paper.number}]
+    links = [f"[Part {ROMAN[other.number]}](../{other.folder.name})" for other in earlier]
+    return PAGE.format(
+        part=ROMAN[paper.number],
+        title=paper.title,
+        about=paper.about,
+        pdf=paper.pdf.name,
+        earlier=", ".join(links) or "No other paper",
+        status=paper.status.capitalize(),
+    )
+
+
+def pages() -> dict[Path, str]:
+    """The pages that are written from the `paper.toml` files, each as it has to be."""
+    return {README: _readme()} | {paper.folder / "README.md": _page(paper) for paper in papers()}
+
+
 def index() -> None:
-    README.write_text(_readme(), encoding="utf-8")
-    print("wrote the index in README.md")
+    for path, page in pages().items():
+        path.write_text(page, encoding="utf-8")
+    print("wrote the README of each paper and the index in the main README")
 
 
 # ------------------------------------------------------------------------------------------ new
@@ -150,7 +191,7 @@ def new(number: int, slug: str, title: str, builds_on: list[int]) -> None:
     LAKEFILE.write_text(lakefile + library, encoding="utf-8")
     index()
     print(f"wrote {folder.relative_to(ROOT)}")
-    print("next: write its subject in paper.toml and run the index command, then uv lock")
+    print("next: write subject and about in paper.toml and run the index command, then uv lock")
     print(f"in {folder.relative_to(ROOT)}/numerics")
 
 
@@ -176,8 +217,10 @@ def check() -> None:
         later = sorted(number for number in _built_on(paper) if number > paper.number)
         if later:
             problems.append(f"{name} builds on a later paper: {later}")
-    if README.read_text(encoding="utf-8") != _readme():
-        problems.append("the index in README.md is out of date: run tools/papers.py index")
+    for path, page in pages().items():
+        if not path.exists() or path.read_text(encoding="utf-8") != page:
+            name = path.relative_to(REPOSITORY)
+            problems.append(f"{name} is not what paper.toml says: run tools/papers.py index")
     if problems:
         sys.exit("\n".join(problems))
     print(f"{len(papers())} papers follow the rule")
@@ -264,7 +307,7 @@ def main() -> None:
     start.add_argument("slug")
     start.add_argument("title")
     start.add_argument("--builds-on", type=int, nargs="*", default=[], metavar="NUMBER")
-    commands.add_parser("index", help="rewrite the tables in the main README")
+    commands.add_parser("index", help="rewrite the README of each paper and the main table")
     commands.add_parser("check", help="check the rules and the tables")
     run = commands.add_parser("verify", help="run the derivations, tests, checks and studies")
     run.add_argument("numbers", type=int, nargs="*")

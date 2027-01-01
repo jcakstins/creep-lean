@@ -1,4 +1,9 @@
 number = 7
 title = "Creep damage bounds for a material scatter band"
 subject = "Bounds on creep strain and creep damage for all materials within a scatter band, for general bodies and finite element models"
+about = '''
+Creep rates of one steel scatter widely between tests. This scatter is commonly treated by two analyses, with the
+slowest and the fastest creep data. This paper establishes the structures for which these two solutions bound the response
+of every material within the scatter band, and derives bounds on displacement and creep damage for all other structures from
+a single solution.'''
 status = "in progress"

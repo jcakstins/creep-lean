@@ -17,7 +17,7 @@ starts.
 
 The results and their presentation are kept apart. Lean, the algebra and the tests hold the results,
 and the numbered statements, proofs and equations of the paper are sealed to them. The rest of the
-text (abstract, introduction, discussion, advice, README) is not tied to Lean by a program. It may be
+text (abstract, introduction, discussion, advice) is not tied to Lean by a program. It may be
 reworded at any time, and a reader checks what it says.
 
 ## What each check is for
@@ -96,8 +96,9 @@ The order matters. A statement that is written after its proof tends to say what
 7. **Write the proof** for the reader, from the Lean proof. Lean does not check the printed one.
    Every numbered result has a proof or a derivation in the paper that can be followed with a pencil.
    `reviews.py` reports one without.
-8. **Repeat it with its conditions** in the abstract, the contributions, the conclusions, the advice
-   and the README. A dropped condition in such a sentence is the fault that referees found most often.
+8. **Repeat it with its conditions** in the abstract, the contributions, the conclusions and the
+   advice. A dropped condition in such a sentence is the fault that referees found most often. A
+   README states no result: that of a paper is written from its `paper.toml`.
 9. **Link it** in `links.toml`, and every equation and claim around it.
 10. **Have it reviewed** as below, by an agent or a person who had no part in it.
 
@@ -121,8 +122,8 @@ summary uses the same words. No paper has to. In `claims.toml`
   reason. A claim that rests on a computed case or a test has a `source` instead;
 - `[plain]` lists a sentence of a summary that sounds like a result and is none, with the reason.
 
-`claims.py N --write` writes `claims.md`, where each condition stands beside its Lean form, and the
-blocks of the README. `claims.py N --outside` lists what the summaries say besides the claims. The tool
+`claims.py N --write` writes `claims.md`, where each condition stands beside its Lean form.
+`claims.py N --outside` lists what the summaries say besides the claims. The tool
 compares words. Three claims of Part I passed it and were false, so read `claims.md`.
 
 ## Review
@@ -155,7 +156,7 @@ The referee answers six questions, in writing:
    with time"? Then the repeats. Write down the full list of conditions of the result. Compare
    `claims.md` with it: do the words quoted for a condition state it? Then go through every other
    sentence that repeats, uses or advises from the result: the paragraphs around it, the discussion,
-   captions, tables, appendices, the README and `corrections.md`. A condition that is left out is a
+   captions, tables, appendices and `corrections.md`. A condition that is left out is a
    fault if there is a case for which the sentence is false. This is the most frequent fault, in all
    papers.
 6. **Values that exist only in Lean.** `1 / 0 = 0`, the root of a negative number is 0, the
@@ -236,7 +237,7 @@ range, the temperature.
 
 1. Reproduce it: a counterexample, or a failing test.
 2. Look for the same fault in all papers, not only where it was found.
-3. Repair the statement first, then the proof, the text, the summary, the README.
+3. Repair the statement first, then the proof, the text and the summary.
 4. Record it in the paper's `faults.toml`, with the old words and the new. If it changes what a reader
    would believe, also in [`corrections.md`](corrections.md).
 5. Plant it in `tools/tests` if a check could have found it, and write that check.

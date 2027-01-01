@@ -1,4 +1,9 @@
 number = 3
 title = "Creep damage through a carburised layer"
 subject = "Creep damage of graded and progressively hardening carburised layers in uniaxial specimens"
+about = '''
+Type 316H stainless steel components of the UK's advanced gas-cooled reactors are carburised by the coolant.
+Assessments take the properties of the layer from specimens carburised before loading and, in the simplest treatment,
+assume a uniform layer. This paper quantifies the effect of both simplifications on creep strain and creep damage in a
+uniaxial specimen.'''
 status = "in progress"

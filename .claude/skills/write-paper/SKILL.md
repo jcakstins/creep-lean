@@ -1,6 +1,6 @@
 ---
 name: write-paper
-description: Write or change the text of a paper of the series (abstract, introduction, body, captions, conclusions, advice, README) so that no sentence claims more than its proof. Use for /write-paper, for any rewording, shortening or change of style of a paper, and for a new paper once its results are proved.
+description: Write or change the text of a paper of the series (abstract, introduction, body, captions, conclusions, advice) so that no sentence claims more than its proof. Use for /write-paper, for any rewording, shortening or change of style of a paper, and for a new paper once its results are proved.
 ---
 
 # Write or change the text of a paper
@@ -14,7 +14,7 @@ and leaves a condition out. It reads better, and it is false. The rules are in
 
 Ask of every sentence: could a reader act on it, or quote it as a result? If yes, it is a claim.
 
-- **In a summary** (abstract, contributions, conclusions, advice, README) it names every condition
+- **In a summary** (abstract, contributions, conclusions, advice) it names every condition
   without which it is false. If a place needs a shorter sentence, say less about the background, not
   less about the conditions. In a paper with a `claims.toml` its words are changed there
   ("Claims" in `series/docs/verification.md`).

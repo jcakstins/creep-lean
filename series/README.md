@@ -5,8 +5,8 @@ Every paper is a project of its own in `papers/`, and all of them have the same 
 ```
 papers/part-N-name/
     part-N-name.pdf      the paper
-    README.md            the key results with their equations and limits, and what is where
-    paper.toml           title, subject, status
+    paper.toml           title, subject, status, and what the paper is about
+    README.md            what the paper is about and where to look (generated from paper.toml)
     lean/                definitions, theorems and proofs: the Lean library PartN
     numerics/            the Python package partN, its tests, and the computer algebra
     paper/               the text, the numerical study and its results

@@ -52,7 +52,7 @@ from papers import PAPERS, Paper, papers
 PASS_MARK = 0.8  # the share of the planted faults that a reader has to find
 FEWEST = 8  # planted faults, below which a score says too little
 LONGEST_QUOTE = 600  # characters: a finding names its place
-PAGES = ("printed.md", "README.md", "claims.md")
+PAGES = ("printed.md", "claims.md")
 VERDICTS = ("open", "repaired", "rejected")
 
 
