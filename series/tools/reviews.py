@@ -327,6 +327,8 @@ class PaperReviews(Reviews):
         for key, result in self.printed.items():
             if result.stated != 1:
                 yield f"{key!r} is stated {result.stated} times in the text, not once"
+            elif not result.proof:
+                yield f"{key!r} has no proof or derivation in the text"
         yield from super().problems()
         if not (self.entries and all(entry.get("person") for entry in self.entries)):
             for path in sorted((self.folder / "paper").rglob("*.py")):

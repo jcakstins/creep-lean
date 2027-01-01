@@ -71,13 +71,14 @@ jobs:
           node-version: "22.24"
           cache: npm
           cache-dependency-path: drafts/textbook/package-lock.json
-      - run: npm ci
+      - name: Packages, and the browser that draws the graphs
+        run: npm ci && npx playwright install --with-deps chromium
       - name: Tests of the programs that build the pages
         run: npm test
       - name: Every page can be built
         run: npm run build
       - name: Symbols, labels, references, links, graphs and layout of every page
-        run: npx playwright install --with-deps chromium && npm run check
+        run: npm run check
 
   list:
     name: List the papers

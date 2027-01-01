@@ -31,7 +31,7 @@ reworded at any time, and a reader checks what it says.
 | `statements.py --all-applied` | An empty theorem: a statement whose conditions speak of all values of something, or name a definition of the series, has to be used on a written-out case. The others only have ranges of numbers as conditions | A case that is possible and that nobody meets in practice |
 | `statements.md` | A hidden condition or definition: it shows every statement as Lean reads it | Nothing by itself. It is what a referee reads |
 | `book.py` | In the textbook: a label "proved" on something that is no theorem, or without a case with numbers. A page that shows an old statement | The same as `statements.py` |
-| `reviews.py` | A statement that was not reviewed, or changed since. A result that no test tries to break | A careless review |
+| `reviews.py` | A statement that was not reviewed, or changed since. A result that no test tries to break, or without a printed proof | A careless review |
 | `claims.py`, an aid that stops nothing | In a part with a `claims.toml`: a sentence that repeats a result without one of its Lean conditions | A claim with all the conditions and the wrong conclusion. A slip anywhere else |
 | `readings.py`, an aid that stops nothing | A reader who misses faults that are known to be there, a repaired fault that comes back | What every reader misses |
 | `papers.py text --check` | A `printed.md` that is not what the paper prints | |
@@ -95,7 +95,7 @@ The order matters. A statement that is written after its proof tends to say what
    test of step 2.
 7. **Write the proof** for the reader, from the Lean proof. Lean does not check the printed one.
    Every numbered result has a proof or a derivation in the paper that can be followed with a pencil.
-   `reviews.py --blind KEY` says "prints no proof" when it finds none.
+   `reviews.py` reports one without.
 8. **Repeat it with its conditions** in the abstract, the contributions, the conclusions, the advice
    and the README. A dropped condition in such a sentence is the fault that referees found most often.
 9. **Link it** in `links.toml`, and every equation and claim around it.

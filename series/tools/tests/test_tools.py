@@ -253,7 +253,9 @@ def appendix(paper):
 
     def test_a_result_without_a_printed_proof(self):
         self.replace("paper/section.py", "proof(", "remark(")
-        self.assertIn("prints no proof", reviews.PaperReviews(self.paper).blind("rate"))
+        sheet = reviews.PaperReviews(self.paper)
+        self.assertIn("prints no proof", sheet.blind("rate"))
+        self.assertIn("has no proof or derivation in the text", " ".join(sheet.problems()))
 
     def test_a_statement_that_is_not_found_cannot_be_sealed(self):
         self.replace("paper/section.py", "n.statement(", "n.announce(")
