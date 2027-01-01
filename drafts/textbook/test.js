@@ -313,6 +313,12 @@ test("rules: a quantity of two pages stands in symbols.json, and every quantity 
   assert.match(faults[1], /no page uses n/);
 });
 
+test("words before the first graph of a file are words of all its pages", () => {
+  const figure = (name) => `Book.figure("${name}", {});\n`;
+  const { model } = small([part("One", chapter("a", "a1"))], { a: '<figure data-figure="one"></figure>', a1: '<figure data-figure="two"></figure>' }, { "g.js": `const LABEL = 1;\n${figure("one")}${figure("two")}` });
+  assert.deepEqual(model.graphParts("g.js").map(({ page, pages }) => [page, pages]), [[undefined, ["a", "a1"]], ["a", ["a"]], ["a1", ["a1"]]]);
+});
+
 test("the test of a model is not a graph", () => {
   const { model } = small([part("One", chapter("a"))], { a: "" }, { "g.js": "", "g.test.js": "" });
   assert.deepEqual(model.list("graphs", ".js"), ["g.js"]);

@@ -79,7 +79,7 @@ async function main(asked) {
   const others = [...model.list("graphs", ".js").map((f) => `graphs/${f}`), ...model.libraries()];
   for (const file of others) faults.push(...rules.numbersAreNotTyped(model.read(file)).map((t) => `${file}: ${t}`));
   for (const file of model.list("graphs", ".js")) faults.push(...rules.citationsAreNotTyped(model.read(`graphs/${file}`), model.works).map((t) => `graphs/${file}: ${t}`));
-  for (const file of model.list("graphs", ".js")) for (const { text, page } of model.graphParts(file)) if (page) faults.push(...rules.graphsNameQuantities(text, model.source(page), model.symbols).map((t) => `graphs/${file}, ${page}: ${t}`));
+  for (const file of model.list("graphs", ".js")) for (const { text, pages } of model.graphParts(file)) for (const page of pages) faults.push(...rules.graphsNameQuantities(text, model.source(page), model.symbols).map((t) => `graphs/${file}, ${page}: ${t}`));
   faults.push(...rules.sharedQuantities(Object.fromEntries([...model.written].map((s) => [s, model.source(s)])), model.symbols));
   faults.push(...slugs.filter((s) => !text[s]).map((s) => `${s}: the page is not built`));
 

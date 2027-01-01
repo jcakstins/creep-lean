@@ -110,7 +110,11 @@ function open(folder) {
     return text.replace(either, (part, tag) => (tag ? plainReferences(part, here) : refer(part, here, (words, address) => `<a href="${address}">${words}</a>`)));
   }
   /** The declarations of the graphs in a file, each with the page that shows it. What stands between two belongs to the first. */
-  const graphParts = (file) => read(`graphs/${file}`).split(/(?=Book\.figure\(")/).map((text) => ({ text, page: figures[text.match(/^Book\.figure\("([^"]+)"/)?.[1]]?.page }));
+  const graphParts = (file) => {
+    const parts = read(`graphs/${file}`).split(/(?=Book\.figure\(")/).map((text) => ({ text, page: figures[text.match(/^Book\.figure\("([^"]+)"/)?.[1]]?.page }));
+    const all = [...new Set(parts.map(({ page }) => page).filter(Boolean))];
+    return parts.map((part) => ({ ...part, pages: part.page ? [part.page] : all })); // what stands before the first graph is for all of them
+  };
   /** The graphs of a file with the words of their references and the symbols of their quantities. */
   const graphText = (file) => inGraph(graphParts(file).map(({ text, page }) => plainReferences(text, page)).join(""), symbols);
 
