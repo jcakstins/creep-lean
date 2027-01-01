@@ -1,0 +1,258 @@
+<!-- known: d i -->
+<p class="lead">This page derives the damage of a component that is made of any cast from one calculation with a reference material. It then bounds the ratio of the damage of two casts, and the scatter of the damage of many casts, by the scatter of their creep tests.</p>
+
+<h2>Model</h2>
+<h3>Ratios of a cast</h3>
+<p>A <em>reference material</em> has the minimum creep rate $\referencerate(\sigma)$ and the life $\referencelife(\sigma)$ in a test at the constant stress $\sigma$. It may be the material described by the mean laws of a grade. Its creep ductility is taken as $\referencerate\referencelife$, the creep strain that accumulates at the minimum creep rate over the life. This is the quantity of Monkman and Grant ([[@monkman-1956]]). It is lower than the elongation at rupture. A cast with the minimum creep rate $v$ and the life $L$ at the same stress is described by two ratios:</p>
+<eq id="ratios">\liferatio=\frac{L}{\referencelife},\qquad \ductilityratio=\frac{v\,L}{\referencerate\,\referencelife}</eq>
+<symbols>
+sigma
+referencerate
+referencelife
+$v,\ L$ | minimum creep rate and life of the cast at the same stress | 1/h, h
+liferatio
+ductilityratio
+</symbols>
+<p>At equal stress the cast creeps $v/\referencerate=\ductilityratio/\liferatio$ times as fast as the reference material.</p>
+<figure data-figure="casts-ratios"></figure>
+<h3>Assumptions</h3><status kind="assumed"></status>
+<ul>
+<li><b>Constant ratios.</b> The two ratios of a cast are the same at every stress and creep strain.</li>
+<li><b>Steady operation.</b> Loads, prescribed displacements, thermal strains and temperature do not vary with time. All casts have the same elastic constants and the same creep strain at the start.</li>
+<li><b>Ductility exhaustion.</b> The damage is creep strain divided by ductility. It has no effect on the deformation.</li>
+<li><b>No yielding.</b> The total strain is the sum of the elastic, the thermal and the creep strain.</li>
+<li><b>Unique history.</b> The loads, the prescribed displacements, the thermal strains, the elastic law, the creep law and the creep strain at the start determine one history of stress and strain. For the law of Norton this is proved under the conditions stated in [[creep-band]].</li>
+</ul>
+<h3>Damage at a point</h3>
+<p>At a point of the component that is made of the reference material the damage at the time $\finaltime$ is the integral of the equivalent creep rate divided by the ductility:</p>
+<eq id="damage">\referencedamage(\finaltime)=\int_0^{\finaltime}\frac{\equivalentrate}{\ductility}\,\dd t</eq>
+<symbols>
+referencedamage
+equivalentrate
+pointrate
+pointstrain
+ductility | That of the reference material. It may depend on the stress and on the creep strain
+rate
+t
+finaltime
+</symbols>
+<p>If the creep rate is the minimum creep rate at the current stress and the ductility is $\referencerate\referencelife$ at this stress, the integrand is $1/\referencelife(\sigma)$. Equation [[:damage]] is then the life-fraction rule ([[@robinson-1952]]).</p>
+
+<h2>One calculation for all casts</h2>
+<div class="statement">
+<h3>Proposition 1. Damage of a cast</h3>
+<status kind="proved" by="Part9.damage_of_cast"></status>
+<p>Let loads, prescribed displacements, thermal strains and temperature be steady, and let $\referencedamage(t)$ be known for every $t\ge0$. In the same state let a cast creep at $\ductilityratio/\liferatio\gt0$ times the rate of the reference material, with $\ductilityratio\gt0$ times its ductility. The history of the component made of the cast is that of the reference material read at the time $\ductilityratio\,t/\liferatio$, and its damage is</p>
+<eq id="cast">\referencedamage_{\liferatio,\ductilityratio}(\finaltime)=\frac1{\ductilityratio}\,\referencedamage\!\left(\frac{\ductilityratio}{\liferatio}\,\finaltime\right)</eq>
+<p>In a test at constant stress, in which creep rate and ductility do not change with time, the life of the cast is $\liferatio$ times that of the reference material.</p>
+</div>
+<symbols>
+$\referencedamage_{\liferatio,\ductilityratio}$ | damage at the same point of the component if it is made of a cast with the ratios $\liferatio$ and $\ductilityratio$ | none
+</symbols>
+<figure data-figure="casts-scaling"></figure>
+<symbols>
+tred | Here the time considered in the graph
+</symbols>
+<h3>Proof</h3>
+<ol class="proof">
+<li><h4>Scaled history</h4>
+<p>Let $e=\ductilityratio/\liferatio$, and let $\sigma(t)$, $\pointstrain(t)$ and $\displacement(t)$ be the history of the reference material. The fields $\sigma(e\,t)$, $\pointstrain(e\,t)$ and $\displacement(e\,t)$ are in equilibrium with the same load, because the load is steady. They satisfy the same elastic law with the same thermal strains. They have the same state at the start.</p></li>
+<li><h4>Creep law</h4>
+<p>The creep rate of the scaled history is $e\,\pointrate(e\,t)$. This is the creep rate of the cast in the state that the scaled history has at the time $t$. As the history is unique, the scaled history is that of the cast.</p></li>
+<li><h4>Damage</h4>
+<p>The ductility of the cast is $\ductilityratio\,\ductility$. With $s=e\,t$</p>
+<eq>\int_0^{\finaltime}\frac{e\,\equivalentrate(e\,t)}{\ductilityratio\,\ductility}\,\dd t=\frac1{\ductilityratio}\int_0^{e\finaltime}\frac{\equivalentrate(s)}{\ductility}\,\dd s</eq></li>
+<li><h4>Test at constant stress</h4>
+<p>The life is ductility over creep rate. For the cast it is $\ductilityratio\,\referencerate\referencelife/(e\,\referencerate)=\liferatio\,\referencelife$.</p></li>
+</ol>
+<symbols>
+$e$ | creep rate of the cast over that of the reference material in the same state, $\ductilityratio/\liferatio$ | none
+$s$ | time of the reference solution that belongs to the time $t$ of the cast | h
+displacement
+</symbols>
+<lean name="Part9.damage_of_cast"></lean>
+<p>A cast that creeps faster has progressed further on the damage curve of the reference material. Its higher ductility then divides the result. One finite element calculation replaces the calculations for all casts, as far as the assumptions apply. This scaling of time is well known.</p>
+
+<h2>Mean damage rate</h2>
+<p>The results that follow need one property of the damage curve: the mean damage rate $\referencedamage(t)/t$ does not increase with time. It can be checked on the reference solution.</p>
+<div class="statement">
+<h3>Lemma 1. Sufficient condition</h3>
+<status kind="proved" by="Part9.slowing_of_rate"></status>
+<p>Let the damage rate at the point be integrable, not negative, and let it not increase for $t\gt0$. Then $\referencedamage(t)$ does not decrease and $\referencedamage(t)/t$ does not increase for $t\gt0$.</p>
+</div>
+<p><b>Proof.</b> The damage does not decrease because its rate is not negative. The mean of a function that does not increase, over the time from 0 to $t$, is at least the value at $t$. Later values are not higher than this mean, so that they cannot raise it.</p>
+<lean name="Part9.slowing_of_rate"></lean>
+<p>The condition is fulfilled where the stress decreases by relaxation or redistribution and the damage rate increases with the stress alone. It is not fulfilled at every point. Away from the bore of a thick tube the stress can rise during redistribution, and the damage rate with it. Part (b) of the graph shows such a case.</p>
+<figure data-figure="casts-mean"></figure>
+<symbols>
+tred
+</symbols>
+
+<h2>Two casts</h2>
+<div class="statement">
+<h3>Theorem 1. Ratio of the damage of two casts</h3>
+<status kind="proved" by="Part9.between"></status>
+<p>Let two components under the conditions of Proposition 1 differ only in their casts, with the ratios $\liferatio,\ductilityratio\gt0$ and $\liferatio',\ductilityratio'\gt0$. Let $\referencedamage(t)$ not decrease and $\referencedamage(t)/t$ not increase for $t\gt0$. Then at every time $\finaltime\gt0$</p>
+<eq id="between">\begin{aligned}&\min\!\left(\frac{\liferatio}{\liferatio'},\frac{\ductilityratio}{\ductilityratio'}\right)\referencedamage_{\liferatio,\ductilityratio}(\finaltime)\le\referencedamage_{\liferatio',\ductilityratio'}(\finaltime)\\&\quad\le\max\!\left(\frac{\liferatio}{\liferatio'},\frac{\ductilityratio}{\ductilityratio'}\right)\referencedamage_{\liferatio,\ductilityratio}(\finaltime)\end{aligned}</eq>
+<p>If $\referencedamage$ is proportional to the time, the damage of the second component over that of the first is $\liferatio/\liferatio'$. If $\referencedamage$ is constant, it is $\ductilityratio/\ductilityratio'$.</p>
+</div>
+<symbols>
+$\liferatio',\ \ductilityratio'$ | life ratio and ductility ratio of the second cast | none
+</symbols>
+<figure data-figure="casts-two"></figure>
+<symbols>
+tred
+</symbols>
+<h3>Proof</h3>
+<ol class="proof">
+<li><h4>Two times on one curve</h4>
+<p>Let $e=\ductilityratio/\liferatio$ and $e'=\ductilityratio'/\liferatio'$. By [[:cast]] the damage of the second component over that of the first is $(\ductilityratio/\ductilityratio')\,\referencedamage(e'\finaltime)/\referencedamage(e\finaltime)$, if the damage is not zero. If it is zero at one time, the two conditions make it zero at all times.</p></li>
+<li><h4>Second cast faster</h4>
+<p>Let $e'\ge e$. As $\referencedamage$ does not decrease and $\referencedamage(t)/t$ does not increase,</p>
+<eq>\referencedamage(e\finaltime)\le\referencedamage(e'\finaltime)\le\frac{e'}{e}\,\referencedamage(e\finaltime)</eq>
+<p>The same ratio thus lies between $\ductilityratio/\ductilityratio'$ and $(\ductilityratio/\ductilityratio')(e'/e)=\liferatio/\liferatio'$.</p></li>
+<li><h4>Second cast slower</h4>
+<p>If $e'\lt e$, both inequalities are reversed, and the ratio lies between the same two numbers.</p></li>
+</ol>
+<symbols>
+$e'$ | creep rate of the second cast over that of the reference material in the same state, $\ductilityratio'/\liferatio'$ | none
+</symbols>
+<lean name="Part9.between"></lean>
+<p>The two limits are two kinds of test. A bar under constant stress accumulates damage at a constant rate, if creep rate and ductility do not change with time, and compares the lives. A component in which the stress has relaxed completely has used the whole elastic strain as creep strain, and compares the ductilities. Every other component with a mean damage rate that does not increase lies between the two.</p>
+<h3>Scatter factor of a cast</h3>
+<p>If the first cast is the reference material itself, the theorem gives $\referencedamage_{\liferatio,\ductilityratio}(\finaltime)\le\scatterfactor\,\referencedamage(\finaltime)$ with the number</p>
+<eq id="factor">\scatterfactor=\max\!\left(\frac1\liferatio,\frac1\ductilityratio\right)</eq>
+<symbols>
+scatterfactor
+</symbols>
+<p>It follows from a single creep test and holds for all components that fulfil the conditions. It is the input of [[untested-casts]].</p>
+
+<h2>Weight of life</h2>
+<p>For casts that differ little the shape of the damage curve enters through one number, the damage rate divided by the mean damage rate:</p>
+<eq id="weight">\lifeweight(t)=\frac{t\,\referencerateofdamage(t)}{\referencedamage(t)}</eq>
+<symbols>
+lifeweight
+referencerateofdamage
+</symbols>
+<div class="statement">
+<h3>Proposition 2. Weights of life and ductility</h3>
+<status kind="proved" by="Part9.weights CastsNotes.weights_of_rate"></status>
+<p>Let $\finaltime$, $\liferatio$ and $\ductilityratio$ be positive, and let $\referencedamage$ be differentiable at the time $t=\ductilityratio\finaltime/\liferatio$ with $\referencedamage(t)\gt0$. With $\lifeweight$ at this time</p>
+<eq id="weights">\begin{aligned}&\dd\ln\referencedamage_{\liferatio,\ductilityratio}(\finaltime)\\&\quad=-\lifeweight\,\dd\ln\liferatio-(1-\lifeweight)\,\dd\ln\ductilityratio\\&\quad=\lifeweight\,\dd\ln\frac{\ductilityratio}{\liferatio}-\dd\ln\ductilityratio\end{aligned}</eq>
+<p>If $\referencedamage$ does not decrease and $\referencedamage(t)/t$ does not increase for $t\gt0$, then $0\le\lifeweight\le1$.</p>
+</div>
+<p><b>Proof.</b> The logarithm of [[:cast]] is $\ln\referencedamage(\finaltime\exp\xi)-\ln\ductilityratio$ with $\xi=\ln\ductilityratio-\ln\liferatio$. The derivative of the first term with respect to $\xi$ is $\lifeweight$. The last line uses $\dd\ln(\ductilityratio/\liferatio)=\dd\ln\ductilityratio-\dd\ln\liferatio$.</p>
+<symbols>
+$\xi$ | logarithm of the creep rate ratio $\ductilityratio/\liferatio$ | none
+</symbols>
+<lean name="Part9.weights"></lean>
+<lean name="CastsNotes.weights_of_rate"></lean>
+<p>The last line has the creep rate ratio in place of the life ratio. Where $\lifeweight\lt1$, the damage is more sensitive to the ductility than to the creep rate. In the assessment of a tubeplate of an advanced gas-cooled reactor the ductility had the largest influence of 13 random inputs on the creep damage, and the creep rate was second ([[@zentuti-2020]]). That was found by numerical sensitivity analysis and has the same order.</p>
+<p>The weight $\lifeweight$ is also the exponent of the power of time that touches the damage curve in logarithmic coordinates. It is 1 at a constant damage rate and 0 when the damage has ceased to increase.</p>
+<figure data-figure="casts-tangent"></figure>
+<symbols>
+t
+tred
+</symbols>
+
+<h2>Scatter of many casts</h2>
+<p>The scatter of a positive quantity is measured by the variance of its natural logarithm, $\operatorname{Var}$, or by its root, the standard deviation.</p>
+<div class="statement">
+<h3>Theorem 2. Bound on the variance of the logarithm</h3>
+<status kind="proved" by="Part9.damage_variance"></status>
+<p>Let the ratios $\liferatio\gt0$ and $\ductilityratio\gt0$ of a cast be random, with any joint distribution for which $\ln\liferatio$ and $\ln\ductilityratio$ have finite variances. Let $\referencedamage(t)$ be positive and not decrease, and let $\referencedamage(t)/t$ not increase, for $t\gt0$. Then at every time $\finaltime\gt0$</p>
+<eq id="variance">\operatorname{Var}\ln\referencedamage_{\liferatio,\ductilityratio}(\finaltime)\le\operatorname{Var}\ln\liferatio+\operatorname{Var}\ln\ductilityratio</eq>
+</div>
+<symbols>
+$\operatorname{Var}$ | variance over the casts | none
+</symbols>
+<p><b>Proof.</b> Two casts are drawn independently of each other. By Theorem 1 the difference of the logarithms of their damages is at most the larger of the differences of $\ln\liferatio$ and of $\ln\ductilityratio$, in magnitude. Its square is therefore at most the sum of their squares. The mean of the squared difference of two independent draws is twice the variance.</p>
+<lean name="Part9.damage_variance"></lean>
+<p>The bound needs no correlation of life and ductility and no property of the component except that its mean damage rate does not increase. For a damage that grows as a power of time the scatter is known exactly.</p>
+<div class="statement">
+<h3>Proposition 3. Damage as a power of time</h3>
+<status kind="proved" by="Part9.power_variance CastsNotes.least_scatter"></status>
+<p>Let $\referencedamage(t)=\gamma\,t^{\lifeweight}$ for $t\gt0$ with $\gamma\gt0$ and any real $\lifeweight$, and let $\liferatio$ and $\ductilityratio$ be as in Theorem 2. Then at every time $\finaltime\gt0$</p>
+<eq id="power">\begin{aligned}&\operatorname{Var}\ln\referencedamage_{\liferatio,\ductilityratio}(\finaltime)\\&\quad=\lifeweight^2\operatorname{Var}\ln\liferatio+(1-\lifeweight)^2\operatorname{Var}\ln\ductilityratio\\&\qquad+2\lifeweight(1-\lifeweight)\operatorname{Cov}(\ln\liferatio,\ln\ductilityratio)\end{aligned}</eq>
+<p>If $\ln\liferatio-\ln\ductilityratio$ has a positive variance, this is lowest at</p>
+<eq id="least">\lifeweight_*=\frac{\operatorname{Var}\ln\ductilityratio-\operatorname{Cov}(\ln\liferatio,\ln\ductilityratio)}{\operatorname{Var}(\ln\liferatio-\ln\ductilityratio)}</eq>
+<p>If the covariance is negative, $0\lt\lifeweight_*\lt1$.</p>
+</div>
+<symbols>
+$\gamma$ | factor of the power of time | $1/\mathrm h^{\lifeweight}$
+$\operatorname{Cov}$ | covariance over the casts | none
+$\lifeweight_*$ | weight of life with the least scatter | none
+</symbols>
+<p><b>Proof.</b> By [[:cast]] the logarithm of the damage is $\ln(\gamma\,\finaltime^{\lifeweight})-\lifeweight\ln\liferatio-(1-\lifeweight)\ln\ductilityratio$, and [[:power]] is the variance of this linear combination. It is quadratic in $\lifeweight$. Completion of the square gives a constant plus $\operatorname{Var}(\ln\liferatio-\ln\ductilityratio)\,(\lifeweight-\lifeweight_*)^2$.</p>
+<lean name="Part9.power_variance"></lean>
+<lean name="CastsNotes.least_scatter"></lean>
+<figure data-figure="casts-variance"></figure>
+<symbols>
+lifeweight
+liferatio
+ductilityratio
+tred
+</symbols>
+<p>If casts with a long life tend to have a low ductility, the two effects oppose each other, and the damage can scatter less than both the life and the ductility.</p>
+
+<h2>Time scale</h2>
+<p>The weight of life changes while the stress redistributes. The time scale is the redistribution time</p>
+<eq id="tred">\tred=\frac{\refstress}{E\,\referencerate(\refstress)}</eq>
+<symbols>
+tred | Here at the reference stress of the component, for the reference material
+refstress | Here of the component without a crack
+E
+</symbols>
+<p>In a test at the reference stress the creep strain in this time equals the elastic strain ([[@webster-1994]]). For a component that carries no load the initial stress at the point considered is used in place of $\refstress$.</p>
+<div class="statement">
+<h3>Proposition 4. Load level</h3>
+<status kind="proved" by="Part9.same_scatter"></status>
+<p>Let a component be under the conditions of Proposition 1 with small strains. Let its creep rate and damage rate depend on the stress and the position alone, and let a factor $q\gt0$ on the stress multiply them by $q^n$ and $q^{\ruptureexponent}$. Let a second component of the same shape have $\lambda_F$ times the loads, a reference material with $\lambda_E$ times Young's modulus and the same Poisson's ratio, and creep and damage rates at equal stress and position that differ from those of the first by constant factors. Let its thermal strains, its prescribed displacements and its creep strains at the start be $\lambda_F/\lambda_E$ times those of the first. All factors are positive. At the same multiple of the respective redistribution time</p>
+<ul>
+<li>the stresses of the second component are $\lambda_F$ times those of the first,</li>
+<li>the weight of life is the same,</li>
+<li>the damage of every cast is the same multiple of its damage in the first component,</li>
+<li>the variance of $\ln\referencedamage_{\liferatio,\ductilityratio}$ over the casts is the same, if the damage is positive for $t\gt0$.</li>
+</ul>
+</div>
+<symbols>
+$q$ | any positive factor on the stress | none
+n | Here the constant power of the stress in the creep rate
+ruptureexponent | Here the constant power of the stress in the damage rate
+$\lambda_F,\ \lambda_E$ | load and Young's modulus of the second component over those of the first | none
+</symbols>
+<p><b>Proof.</b> The stresses of the first component, multiplied by $\lambda_F$ and read at $g$ times the time, are in equilibrium with the load of the second, and their strains are $\lambda_F/\lambda_E$ times those of the first. They follow the creep law of the second component if $g$ is $\lambda_F^{n-1}\lambda_E$ times the factor on the creep rate. The ratio of the two redistribution times is the same number. As the history is unique, it is that of the second component. Its damage is a constant times that of the first at the corresponding time. By [[:cast]] the constant is the same for all casts, and a constant factor changes neither [[:weight]] nor the variance of the logarithm.</p>
+<symbols>
+$g$ | factor between the times of the two components | none
+</symbols>
+<lean name="Part9.same_scatter"></lean>
+<p>For a component under loads alone, the scatter of given casts is thus one curve against $t/\tred$ for all load levels. The damage itself, and with it the probability of failure, depends on the load. Thermal stresses do not usually change in proportion to the load. The curve then depends on the load level.</p>
+<figure data-figure="casts-times"></figure>
+<symbols>
+lifeweight
+t
+</symbols>
+
+<h2>Example: 18 casts of Type 304 steel</h2><status kind="computed"></status>
+<p>The reference material follows the mean laws for Type 304 steel at 593 °C of [[@mcafee-1980]] with $n=9.703$ and $\ruptureexponent=7.555$. Young's modulus is assumed to be 150 GPa. Four components were analysed once each:</p>
+<datatable file="casts" name="components"></datatable>
+<p>The tube is long and closed, its outer radius is twice the inner one, and it is evaluated in the innermost of 20 rings, whose middle is 2.5 % of the inner radius from the bore. The plate is a square with a side of six hole radii and a thickness of 0.8 hole radii. Two opposite edges carry a uniform tension, and it is evaluated at the integration point with the highest elastic stress. In none of the four components does the mean damage rate increase. As a check, 21 casts were also analysed one by one in each component. Their damage after 1000 hours differs from [[:cast]] by at most 0.015 %.</p>
+<p>The source describes each cast by a factor on the mean life and a factor on the mean creep rate. For 18 casts the standard deviation of $\ln\liferatio$ is 1.07, that of $\ln\ductilityratio$ is 0.45, and their correlation is −0.55. The standard deviation of the logarithm of the damage of these casts follows from [[:cast]]:</p>
+<datatable file="casts" name="scatter"></datatable>
+<ul>
+<li>At $\tred$ the scatter in the tube, the plate and the bar at constant length is about half that of the creep tests.</li>
+<li>Under a load the reduction is temporary. The stress approaches a steady state, $\lifeweight$ approaches 1, and the scatter approaches that of the life. The bar at constant length behaves in the opposite way.</li>
+<li>Equation [[:power]] with the weight at the time considered deviates from the calculated scatter by up to 29 %. The creep rates of the casts differ by a factor of up to 130, so that their damage is read at very different times, with different weights. The formula shows the trend, and real casts require [[:cast]].</li>
+<li>The least scatter by [[:least]] is 0.29 at $\lifeweight_*=0.25$.</li>
+</ul>
+
+<h2>Limits</h2>
+<ul>
+<li>The constant ratios are supported by tests only within limits. Between 207 and 241 MPa, 33 pairs of tests show no change of $\liferatio$ and $\ductilityratio$ beyond the scatter of repeated tests. This scatter is large, with a standard deviation of 0.58 for $\ln\liferatio$. At 69 MPa only creep rates of three casts could be compared.</li>
+<li>If casts differ in primary creep or in the stress exponent, or if the load varies, Proposition 1 does not apply. The band of [[creep-band]] covers such casts without constant ratios.</li>
+<li>Effects of multiaxial stress on the ductility and crack growth are not included.</li>
+<li>The mean laws are extrapolated below 69 MPa. Yielding is excluded in the example, although the initial stresses exceed the yield stress. The components illustrate the theory and are not assessments.</li>
+</ul>
+
+<h2>References</h2>
+<references></references>

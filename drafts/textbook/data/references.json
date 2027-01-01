@@ -2024,5 +2024,316 @@
   "journal": "Proceedings of the ASME 2012 Pressure Vessels and Piping Conference, Volume 3",
   "pages": "325–330",
   "doi": "10.1115/PVP2012-78133"
+ },
+ {
+  "key": "mcafee-1980",
+  "authors": [
+   "W. J. McAfee",
+   "W. K. Sartory"
+  ],
+  "year": 1980,
+  "title": "Materials heat-to-heat variability study. Part I. Compilation and analysis of data",
+  "number": "ORNL-5604",
+  "publisher": "Oak Ridge National Laboratory",
+  "doi": "10.2172/706232"
+ },
+ {
+  "key": "holt-2012",
+  "authors": [
+   "P. J. Holt",
+   "R. A. W. Bradford"
+  ],
+  "year": 2012,
+  "title": "Application of probabilistic modelling to the lifetime management of nuclear boilers in the creep regime: Part 1",
+  "journal": "International Journal of Pressure Vessels and Piping",
+  "volume": "95",
+  "pages": "48–55",
+  "doi": "10.1016/j.ijpvp.2012.05.007"
+ },
+ {
+  "key": "bradford-2013",
+  "authors": [
+   "R. A. W. Bradford",
+   "P. J. Holt"
+  ],
+  "year": 2013,
+  "title": "Application of probabilistic modelling to the lifetime management of nuclear boilers in the creep regime: Part 2",
+  "journal": "International Journal of Pressure Vessels and Piping",
+  "volume": "111–112",
+  "pages": "232–245",
+  "doi": "10.1016/j.ijpvp.2013.08.002"
+ },
+ {
+  "key": "zentuti-2017",
+  "authors": [
+   "N. A. Zentuti",
+   "J. D. Booker",
+   "R. A. W. Bradford",
+   "C. E. Truman"
+  ],
+  "year": 2017,
+  "title": "A review of probabilistic techniques: towards developing a probabilistic lifetime methodology in the creep regime",
+  "journal": "Materials at High Temperatures",
+  "volume": "34",
+  "pages": "333–341",
+  "doi": "10.1080/09603409.2017.1371933"
+ },
+ {
+  "key": "zentuti-2018",
+  "authors": [
+   "N. A. Zentuti",
+   "J. D. Booker",
+   "R. A. W. Bradford",
+   "C. E. Truman"
+  ],
+  "year": 2018,
+  "title": "Correlations between creep parameters and application to probabilistic damage assessments",
+  "journal": "International Journal of Pressure Vessels and Piping",
+  "volume": "165",
+  "pages": "295–305",
+  "doi": "10.1016/j.ijpvp.2018.07.004"
+ },
+ {
+  "key": "chavoshi-2021a",
+  "authors": [
+   "S. Zare Chavoshi",
+   "J. Booker",
+   "R. Bradford",
+   "M. Martin"
+  ],
+  "year": 2021,
+  "title": "A review of probabilistic structural integrity assessment in the nuclear sector and possible future directions",
+  "journal": "Fatigue & Fracture of Engineering Materials & Structures",
+  "volume": "44",
+  "pages": "3227–3257",
+  "doi": "10.1111/ffe.13572"
+ },
+ {
+  "key": "chavoshi-2021b",
+  "authors": [
+   "S. Zare Chavoshi",
+   "R. Bradford",
+   "J. Booker"
+  ],
+  "year": 2021,
+  "title": "A validated approach for probabilistic structural integrity design code implementation",
+  "journal": "Engineering Fracture Mechanics",
+  "volume": "257",
+  "pages": "108028",
+  "doi": "10.1016/j.engfracmech.2021.108028"
+ },
+ {
+  "key": "chavoshi-2023",
+  "authors": [
+   "S. Zare Chavoshi",
+   "V. L. Tagarielli"
+  ],
+  "year": 2023,
+  "title": "Data-driven prediction of the probability of creep–fatigue crack initiation in 316H stainless steel",
+  "journal": "Fatigue & Fracture of Engineering Materials & Structures",
+  "volume": "46",
+  "pages": "212–227",
+  "doi": "10.1111/ffe.13858"
+ },
+ {
+  "key": "tuck-2021",
+  "authors": [
+   "O. C. G. Tuck",
+   "C. K. Pyke",
+   "N. J. Underwood"
+  ],
+  "year": 2021,
+  "title": "A review of probabilistic creep assessment reporting relating to volume 2/3 of the R5 procedure",
+  "journal": "International Journal of Pressure Vessels and Piping",
+  "volume": "190",
+  "pages": "104295",
+  "doi": "10.1016/j.ijpvp.2020.104295"
+ },
+ {
+  "key": "nicolas-2021a",
+  "authors": [
+   "A. Nicolas",
+   "M. C. Messner",
+   "T. L. Sham"
+  ],
+  "year": 2021,
+  "title": "A method for predicting failure statistics for steady state elevated temperature structural components",
+  "journal": "International Journal of Pressure Vessels and Piping",
+  "volume": "192",
+  "pages": "104363",
+  "doi": "10.1016/j.ijpvp.2021.104363"
+ },
+ {
+  "key": "nicolas-2021b",
+  "authors": [
+   "A. Nicolas",
+   "M. C. Messner",
+   "T. L. Sham"
+  ],
+  "year": 2021,
+  "title": "Comprehensive margin assessment of the ASME Section III, Division 5, Class A primary load design rules",
+  "number": "ANL-ART-226",
+  "publisher": "Argonne National Laboratory",
+  "doi": "10.2172/1817212"
+ },
+ {
+  "key": "evans-2024",
+  "authors": [
+   "M. Evans"
+  ],
+  "year": 2024,
+  "title": "Estimating the Monkman–Grant relation in the presence of errors in measurement of times to failure and minimum creep rates: with application to some high temperature materials",
+  "journal": "Materials at High Temperatures",
+  "volume": "41",
+  "pages": "585–600",
+  "doi": "10.1080/09603409.2024.2377497"
+ },
+ {
+  "key": "wilshire-2008",
+  "authors": [
+   "B. Wilshire",
+   "P. J. Scharning"
+  ],
+  "year": 2008,
+  "title": "A new methodology for analysis of creep and creep fracture data for 9–12% chromium steels",
+  "journal": "International Materials Reviews",
+  "volume": "53",
+  "pages": "91–104",
+  "doi": "10.1179/174328008x254349"
+ },
+ {
+  "key": "broberg-1978",
+  "authors": [
+   "H. Broberg",
+   "R. Westlund"
+  ],
+  "year": 1978,
+  "title": "Creep in structures with random material properties",
+  "journal": "International Journal of Solids and Structures",
+  "volume": "14",
+  "pages": "365–374",
+  "doi": "10.1016/0020-7683(78)90018-5"
+ },
+ {
+  "key": "popov-2012",
+  "authors": [
+   "N. N. Popov",
+   "V. P. Radchenko"
+  ],
+  "year": 2012,
+  "title": "Analytical solution of the stochastic steady-state creep boundary value problem for a thick-walled tube",
+  "journal": "Journal of Applied Mathematics and Mechanics",
+  "volume": "76",
+  "pages": "738–744",
+  "doi": "10.1016/j.jappmathmech.2013.02.011"
+ },
+ {
+  "key": "rocquigny-2009",
+  "authors": [
+   "E. de Rocquigny"
+  ],
+  "year": 2009,
+  "title": "Structural reliability under monotony: properties of FORM, simulation or response surface methods and a new class of monotonous reliability methods (MRM)",
+  "journal": "Structural Safety",
+  "volume": "31",
+  "pages": "363–374",
+  "doi": "10.1016/j.strusafe.2009.02.002"
+ },
+ {
+  "key": "makarov-1982",
+  "authors": [
+   "G. D. Makarov"
+  ],
+  "year": 1982,
+  "title": "Estimates for the distribution function of a sum of two random variables when the marginal distributions are fixed",
+  "journal": "Theory of Probability & Its Applications",
+  "volume": "26",
+  "pages": "803–806",
+  "doi": "10.1137/1126086"
+ },
+ {
+  "key": "rueschendorf-1982",
+  "authors": [
+   "L. Rüschendorf"
+  ],
+  "year": 1982,
+  "title": "Random variables with maximum sums",
+  "journal": "Advances in Applied Probability",
+  "volume": "14",
+  "pages": "623–632",
+  "doi": "10.2307/1426677"
+ },
+ {
+  "key": "frank-1987",
+  "authors": [
+   "M. J. Frank",
+   "R. B. Nelsen",
+   "B. Schweizer"
+  ],
+  "year": 1987,
+  "title": "Best-possible bounds for the distribution of a sum: a problem of Kolmogorov",
+  "journal": "Probability Theory and Related Fields",
+  "volume": "74",
+  "pages": "199–211",
+  "doi": "10.1007/bf00569989"
+ },
+ {
+  "key": "wilks-1941",
+  "authors": [
+   "S. S. Wilks"
+  ],
+  "year": 1941,
+  "title": "Determination of sample sizes for setting tolerance limits",
+  "journal": "The Annals of Mathematical Statistics",
+  "volume": "12",
+  "pages": "91–96",
+  "doi": "10.1214/aoms/1177731788"
+ },
+ {
+  "key": "vovk-2022",
+  "authors": [
+   "V. Vovk",
+   "A. Gammerman",
+   "G. Shafer"
+  ],
+  "year": 2022,
+  "title": "Algorithmic Learning in a Random World",
+  "publisher": "Springer",
+  "doi": "10.1007/978-3-031-06649-8"
+ },
+ {
+  "key": "corum-1979",
+  "authors": [
+   "J. M. Corum",
+   "C. E. Pugh"
+  ],
+  "year": 1979,
+  "title": "High-temperature structural design program semiannual progress report for period ending December 31, 1978",
+  "number": "ORNL-5540",
+  "publisher": "Oak Ridge National Laboratory",
+  "doi": "10.2172/5587717"
+ },
+ {
+  "key": "maiya-1978",
+  "authors": [
+   "P. S. Maiya"
+  ],
+  "year": 1978,
+  "title": "Creep-fatigue life prediction for different heats of type 304 stainless steel by linear-damage rule, strain-range partitioning method, and damage-rate approach",
+  "number": "ANL-78-59",
+  "publisher": "Argonne National Laboratory",
+  "doi": "10.2172/6552184"
+ },
+ {
+  "key": "diercks-1976",
+  "authors": [
+   "D. R. Diercks",
+   "D. T. Raske"
+  ],
+  "year": 1976,
+  "title": "Elevated-temperature, strain-controlled fatigue data on type 304 stainless steel. A compilation, multiple linear regression model, and statistical analysis",
+  "number": "ANL-76-95",
+  "publisher": "Argonne National Laboratory",
+  "doi": "10.2172/7213461"
  }
 ]
