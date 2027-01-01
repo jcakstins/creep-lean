@@ -60,10 +60,8 @@ theorem strengthFactor {f g X Y n p : ℝ → ℝ} {a b : ℝ}
   refine forall₂_congr fun y hy => ?_
   rw [(dX y hy).deriv, (dY y hy).deriv, inv_inj]
 
-/-- **Theorem 3, both descriptions at once.** The exponent `n` does not decrease with stress on
-`[a, b]`. If a factor on strength, whose logarithm is `m > 0`, leaves the exponent unchanged at equal
-stress, as a factor on time does, then the exponent is the same at all stresses of the interval. -/
-theorem bothOnlyIfConstant {n : ℝ → ℝ} {a b m : ℝ} (hm : 0 < m) (hab : a + m ≤ b)
+/-- Theorem 3 for a factor on strength above 1. -/
+lemma bothOnlyIfConstantAbove {n : ℝ → ℝ} {a b m : ℝ} (hm : 0 < m) (hab : a + m ≤ b)
     (mono : MonotoneOn n (Icc a b)) (same : ∀ x ∈ Icc (a + m) b, n (x - m) = n x) :
     ∀ x ∈ Icc a b, n x = n a := by
   have key : ∀ i : ℕ, ∀ x ∈ Icc a b, x ≤ a + (i + 1) * m → n x = n a := by
@@ -88,6 +86,24 @@ theorem bothOnlyIfConstant {n : ℝ → ℝ} {a b m : ℝ} (hm : 0 < m) (hab : a
   refine key i x hx ?_
   rw [div_le_iff₀ hm] at hi
   linarith
+
+/-- **Theorem 3, both descriptions at once.** The exponent `n` does not decrease with stress on
+`[a, b]`. A factor on strength has the logarithm `m`, which is not zero and not larger in magnitude than
+the interval. If it leaves the exponent unchanged at equal stress, as a factor on time does, then the
+exponent is the same at all stresses of the interval. -/
+theorem bothOnlyIfConstant {n : ℝ → ℝ} {a b m : ℝ} (hm : m ≠ 0) (hab : |m| ≤ b - a)
+    (mono : MonotoneOn n (Icc a b)) (same : ∀ x ∈ Icc a b, x - m ∈ Icc a b → n (x - m) = n x) :
+    ∀ x ∈ Icc a b, n x = n a := by
+  rcases lt_or_gt_of_ne hm with h | h
+  · rw [abs_of_neg h] at hab
+    refine bothOnlyIfConstantAbove (neg_pos.2 h) (by linarith) mono fun x hx => ?_
+    have h1 := same (x + m) ⟨by linarith [hx.1], by linarith [hx.2]⟩
+      (by rw [add_sub_cancel_right]; exact ⟨by linarith [hx.1], hx.2⟩)
+    rw [add_sub_cancel_right] at h1
+    rw [sub_neg_eq_add, h1]
+  · rw [abs_of_pos h] at hab
+    exact bothOnlyIfConstantAbove h (by linarith) mono fun x hx =>
+      same x ⟨by linarith [hx.1], hx.2⟩ ⟨by linarith [hx.1], by linarith [hx.2]⟩
 
 /-- The condition of Theorem 3 is necessary: an exponent that is periodic in the logarithm of the
 stress is unchanged by a factor on strength, although it depends on stress. -/
@@ -160,10 +176,10 @@ theorem Example.strengthRatio_applied : HasDerivAt (fun y : ℝ => y / 8 - y / 4
     (by simpa using (hasDerivAt_id (1 / 4 : ℝ)).const_mul 4)
     (by simpa using (hasDerivAt_id (1 / 8 : ℝ)).const_mul 8) (by norm_num) (by norm_num)
 
-/-- A power law with exponent 5 between the logarithms of the stress 0 and 3 meets all conditions
-of Theorem 3. -/
+/-- A power law with exponent 5 between the logarithms of the stress 0 and 3, and a weaker heat with
+`m = -1`, meet all conditions of Theorem 3. -/
 theorem Example.bothOnlyIfConstant_applied : ∀ x ∈ Icc (0 : ℝ) 3, (fun _ : ℝ => (5 : ℝ)) x = 5 :=
-  bothOnlyIfConstant (n := fun _ => (5 : ℝ)) (m := 1) one_pos (by norm_num) monotoneOn_const
-    fun _ _ => rfl
+  bothOnlyIfConstant (n := fun _ => (5 : ℝ)) (m := -1) (by norm_num) (by norm_num) monotoneOn_const
+    fun _ _ _ => rfl
 
 end HeatFactors

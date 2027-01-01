@@ -245,7 +245,8 @@ def exact(result, rng, draws=4000):
 
 def fit(group, effects, extra=None, joint=False, rounds=60, origin=None):
     """Fits the model with the given heat constants. extra: columns c of covariates as a list of
-    (effect, values per heat); their constants follow those of the polynomial."""
+    (effect, values per heat); their constants follow those of the polynomial. minus2ll is infinite
+    if the steps diverge."""
     beta, shift = start(group)
     slope = np.median(group.basis(group.x, 1) @ beta)
     sd = {"k": max(shift.std(), 0.05), "m": max(shift.std() / abs(slope), 0.01)}
@@ -270,10 +271,13 @@ def fit(group, effects, extra=None, joint=False, rounds=60, origin=None):
         design = np.hstack(design)
         whole = np.concatenate([beta, gamma])
         resp = group.y - value + design @ whole + (jac * b[group.heat]).sum(1)
-        theta, now = variances(group, design, resp, jac, effects, theta, joint)
-        sigma, low = np.exp(theta[0]), root(theta, effects, joint)
-        _, xx, xy, _ = blocks(products(group, design, resp, jac, effects), low, sigma)
-        whole = np.linalg.solve(xx, xy)
+        try:
+            theta, now = variances(group, design, resp, jac, effects, theta, joint)
+            sigma, low = np.exp(theta[0]), root(theta, effects, joint)
+            _, xx, xy, _ = blocks(products(group, design, resp, jac, effects), low, sigma)
+            whole = np.linalg.solve(xx, xy)
+        except np.linalg.LinAlgError:  # the steps diverge from these first values: no fit
+            return result
         b = posterior(group, resp - design @ whole, jac, low, sigma, effects)
         if turn > 15:  # smaller steps where the full step does not settle
             b, whole = (b + before) / 2, (whole + np.concatenate([beta, gamma])) / 2

@@ -1,7 +1,9 @@
 """Tests and predictions on the level of the heats: permutation, left-out data, sums of squares."""
 
+from copy import copy
+
 import numpy as np
-from model import EFFECTS, objective, products, variances
+from model import EFFECTS, fit
 from scipy.optimize import minimize
 from scipy.stats import norm
 
@@ -198,30 +200,71 @@ def between_grades(value, error, cols, grade):
     }
 
 
+def draw(result, rng, spread=None, scatter=None):
+    """Values simulated from a fit, and the heat constants drawn for them.
+
+    The constants are normally distributed with the covariance of the fit. With a spread, the
+    exponents of the heats are 1 + d times the common one. 1 + d is then independent of the other
+    constants, log-normal with the mean 1 and this standard deviation, and the curve is continued
+    with its tangent beyond the reduced stresses of the data, where the polynomial is not known.
+    """
+    g, index = result.group, [EFFECTS.index(e) for e in result.effects]
+    b = np.zeros((len(g.names), 4))
+    b[:, index] = rng.standard_normal((len(b), len(index))) @ result.low.T
+    low, high = -np.inf, np.inf
+    if spread is not None:
+        width = np.log1p(spread**2)
+        b[:, 3] = np.exp(width**0.5 * rng.standard_normal(len(b)) - width / 2) - 1
+        known = g.x - result.b[g.heat, 1]
+        low, high = known.min(), known.max()
+    k, m, q, d = b[g.heat].T
+    u = (1 + d) * (g.x - m)
+    near = np.clip(u, low, high)
+    y = (g.basis(near) + (u - near)[:, None] * g.basis(near, 1)) @ result.beta + k + q * g.z
+    return y + (scatter or result.sigma) * rng.standard_normal(len(y)), b
+
+
+def ratio(null, full, y, b):
+    """Twice the gain of the logarithm of the likelihood by the exponents d, for the values y.
+
+    null and full give the two models and first values, b those of the heat constants. The
+    likelihood has several maxima. The larger model begins at the fit of the smaller one and at the
+    constants of full. If it gains much, the smaller one is fitted again from two other points.
+    """
+    group = copy(null.group)
+    group.y = y
+
+    def at(model, constants):
+        start = copy(model)
+        start.b = constants
+        return start
+
+    def best(model, origins):
+        fits = [fit(group, model.effects, joint=model.joint, origin=o) for o in origins]
+        found = min(fits, key=lambda f: f.minus2ll)
+        return (
+            found if np.isfinite(found.minus2ll) else fit(group, model.effects, joint=model.joint)
+        )
+
+    small = best(null, [at(null, b * (np.arange(4) < 3))])
+    large = best(full, [small, at(full, small.b)])
+    if small.minus2ll - large.minus2ll > 3:
+        again = best(null, [None, at(null, large.b)])
+        if again.minus2ll < small.minus2ll - 0.01:
+            small, other = again, best(full, [again, at(full, again.b)])
+            large = min(large, other, key=lambda f: f.minus2ll)
+    return max(small.minus2ll - large.minus2ll, 0.0)
+
+
 def bootstrap(null, full, rng, draws):
     """Likelihood ratio of a further heat constant, its limit at 1 %, and the p value.
 
-    Data are simulated from the fit without the constant, with the model linear at that fit. With
-    499 draws the limit is the fifth largest ratio, and the level is 5/500 (Theorem 12).
+    Data are simulated from the fit without the constant, and both models are fitted to them like to
+    the observed data. With 499 draws the limit is the fifth largest ratio, and the level is 5/500
+    (Theorems 12 and 25).
     """
-    group = null.group
-    design, _, jac = null.state
-    first_null, first_full = null.theta, full.theta
-    index = [EFFECTS.index(e) for e in null.effects]
-    scale = np.array([null.sd[e] for e in null.effects])
-    ratios = []
-    for _ in range(draws):
-        b = rng.standard_normal((len(group.names), len(index))) * scale
-        y = design @ np.concatenate([null.beta, null.gamma])
-        y = y + (jac[:, index] * b[group.heat]).sum(1) + null.sigma * rng.standard_normal(len(y))
-        one = variances(group, design, y, jac, null.effects, first_null)[1]
-        two = min(
-            variances(group, design, y, jac, full.effects, first_full)[1],
-            variances(group, design, y, jac, full.effects, np.append(first_null, -3.0))[1],
-        )
-        ratios.append(max(one - two, 0.0))
-    now = null.minus2ll - full.minus2ll
-    return now, *tail(now, np.array(ratios))
+    now = ratio(null, full, null.group.y, null.b)
+    return now, *tail(now, np.array([ratio(null, full, *draw(null, rng)) for _ in range(draws)]))
 
 
 def tail(observed, drawn):
@@ -232,10 +275,14 @@ def tail(observed, drawn):
 
 
 def rest(base, y):
-    """Sum of squares that the best fit with the columns leaves. base: (..., tests, columns)."""
+    """Sum of squares that the best fit with the columns leaves. base: (..., tests, columns).
+
+    y: one set of values, or several (sets, tests). The sets are then the last axis of the result.
+    """
     u, size, _ = np.linalg.svd(base, full_matrices=False)
-    found = np.einsum("...np,...n->...p", u, y) * (size > 1e-9 * size[..., :1])
-    return (y**2).sum(-1) - (found**2).sum(-1)
+    found = np.atleast_2d(y) @ u * (size > 1e-9 * size[..., :1])[..., None, :]
+    left = (np.atleast_2d(y) ** 2).sum(-1) - (found**2).sum(-1)
+    return left if y.ndim > 1 else left[..., 0]
 
 
 def columns(x, z, terms):
@@ -243,16 +290,21 @@ def columns(x, z, terms):
     return np.stack([x**i * z**j for i, j in terms], -1)
 
 
-def least(line, bound):
+def grid(bound, step):
+    """Differences of ln strength between -bound and bound."""
+    return np.linspace(-bound, bound, 2 * int(np.ceil(bound / step)) + 1)
+
+
+def least(line, bound, step=STEP):
     """Smallest value of a function of one unknown between -bound and bound: grid, then section."""
-    grid = np.linspace(-bound, bound, 2 * int(np.ceil(bound / STEP)) + 1)
-    value, step = line(grid), grid[1] - grid[0]
+    places = grid(bound, step)
+    value, step = line(places), places[1] - places[0]
     place = np.flatnonzero(
         (value <= np.append(np.inf, value[:-1])) & (value <= np.append(value[1:], np.inf))
     )
     place = place[np.argsort(value[place])[:5]]
-    low = np.maximum(grid[place] - step, -bound)
-    high = np.minimum(grid[place] + step, bound)
+    low = np.maximum(places[place] - step, -bound)
+    high = np.minimum(places[place] + step, bound)
     for _ in range(25):
         a, b = high - 0.618 * (high - low), low + 0.618 * (high - low)
         left = line(a) < line(b)
@@ -260,27 +312,40 @@ def least(line, bound):
     return float(min(value.min(), line((low + high) / 2).min()))
 
 
-def pairs(data, unit, family, form, strength, scatter, bound):
+def lowest(value):
+    """Smallest value of each column: grid, then the parabola through the three lowest points."""
+    k, n = value.argmin(0), np.arange(value.shape[1])
+    low, mid, high = (value[np.clip(k + i, 0, len(value) - 1), n] for i in (-1, 0, 1))
+    bend = low - 2 * mid + high
+    return mid - np.where(bend > 0, (high - low) ** 2 / 8 / np.where(bend > 0, bend, 1), 0)
+
+
+def pairs(data, unit, family, form, strength, scatter, bound, step=STEP, other=None):
     """Exact test (Theorem 24) of few constants for each unit beside a curve common to two units.
 
     data: y, x = ln stress, z. unit: heat, or heat and temperature. Only units of one family are
     compared. form: terms of the curve, and terms with a constant of each unit. strength: whether
     each unit has a strength of its own. scatter: data drawn from each assumed distribution. bound:
     largest difference of ln strength between two units. Returns the ratio of the sums of squares,
-    and the limit at 1 % and the p value for each distribution.
+    and the limit at 1 % and the p value for each distribution. other: sets of simulated lives for
+    each of some alternatives. The fraction of the sets that are rejected at 1 % is the power.
     """
-    (y, x, z), (curve, single) = data, form
+    (y, x, z), (curve, single), other = data, form, other or {}
     tests = [np.flatnonzero(unit == k) for k in range(unit.max() + 1)]
     free = [len(i) - np.linalg.matrix_rank(columns(x[i], z[i], curve), rtol=1e-9) for i in tests]
     used = [k for k in range(len(tests)) if free[k] > 0]  # the others do not show any scatter
     group = np.array([family[tests[k][0]] for k in used])
     used = [k for k, f in zip(used, group, strict=True) if (group == f).sum() > 1]
-    below = sum(rest(columns(x[tests[k]], z[tests[k]], curve), y[tests[k]]) for k in used)
-    lower = {
-        n: sum(rest(columns(x[tests[k]], z[tests[k]], curve)[None], e[:, tests[k]]) for k in used)
-        for n, e in scatter.items()
-    }
-    above, upper, number = 0.0, dict.fromkeys(scatter, 0.0), 0
+
+    def alone(values):
+        """What a separate curve for each unit leaves. values: (sets, tests)."""
+        parts = (rest(columns(x[i], z[i], curve), values[:, i]) for i in map(tests.get, used))
+        return sum(parts, np.zeros(len(values)))
+
+    tests = dict(enumerate(tests))
+    below = float(alone(y[None])[0])
+    above, number = 0.0, 0
+    upper, reached = ({k: np.zeros(len(v)) for k, v in s.items()} for s in (scatter, other))
     for place, a in enumerate(used):
         same = [b for b in used if family[tests[b][0]] == family[tests[a][0]]]
         for b in (b for b in used[place + 1 :] if b in same):
@@ -289,43 +354,31 @@ def pairs(data, unit, family, form, strength, scatter, bound):
             own = columns(x[i], z[i], single) if single else np.zeros((len(i), 0))
             own = np.hstack([own * (1 - second)[:, None], own * second[:, None]])
 
-            def line(d, i=i, second=second, own=own):
+            def line(d, values=y[i], i=i, second=second, own=own):
                 base = columns(x[i] - d[:, None] * second, z[i], curve)
                 both = np.broadcast_to(own, (len(d), *own.shape))
-                return rest(np.concatenate([base, both], -1), y[i])
+                return rest(np.concatenate([base, both], -1), values)
 
-            found = least(line, bound) if strength else float(line(np.zeros(1))[0])
+            found = least(line, bound, step) if strength else float(line(np.zeros(1))[0])
             above += found / (len(same) - 1)
             low = np.hstack([columns(x[i], z[i], [p for p in curve if p[0] == 0]), own])
             for n, e in scatter.items():
-                upper[n] += rest(low[None], e[:, i]) / (len(same) - 1)
+                upper[n] += rest(low, e[:, i]) / (len(same) - 1)
+            for n, e in other.items():
+                places = grid(bound, step) if strength else np.zeros(1)
+                reached[n] += lowest(line(places, e[:, i])) / (len(same) - 1)
             number += 1
     out = {"units": len(used), "pairs": number, "free": int(sum(free[k] for k in used))}
     if number == 0:
         return out
     out["ratio"] = float(above / below)
     out["scatter"] = float(np.sqrt(below / out["free"]))
-    return out | {n: tail(out["ratio"], upper[n] / lower[n]) for n in scatter}
-
-
-def interval(result, effect, points=40):
-    """Range of a standard deviation between heats with 95 % of the likelihood (profile)."""
-    sums = products(result.group, *result.state, result.effects)
-    j = result.effects.index(effect) + 1
-    theta = result.theta
-    grid, inside = np.linspace(np.log(0.003), np.log(1.5), points), []
-    free = [i for i in range(len(theta)) if i != j]
-
-    def at(part, value):
-        whole = theta.copy()
-        whole[free], whole[j] = part, value
-        return objective(whole, sums, result.effects, result.joint)
-
-    for g in grid:
-        low = minimize(at, theta[free], args=(g,), method="L-BFGS-B", bounds=[(-9, 6)] * len(free))
-        if low.fun - result.minus2ll < 3.84:
-            inside.append(np.exp(g))
-    return (min(inside), max(inside)) if inside else (np.nan, np.nan)
+    drawn = {n: upper[n] / alone(e) for n, e in scatter.items()}
+    out |= {n: tail(out["ratio"], e) for n, e in drawn.items()}
+    if other:
+        limit = tail(0.0, drawn["normal"])[0]
+        out["power"] = {n: float((reached[n] / alone(e) > limit).mean()) for n, e in other.items()}
+    return out
 
 
 def logistic(cols, outcome, penalty=1.0):

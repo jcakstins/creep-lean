@@ -113,11 +113,11 @@ earlier than that of the group?
 
 The text above is the plan as it was written. The following changes were made after the evaluation, the
 reviews and a check of every conclusion in Lean. The results were known. Earlier changes are listed in
-[README.md](README.md#changes-to-the-plan).
+[record.md](record.md#changes-to-the-plan).
 
 1. **P21, permutation within the grades.** The planned permutation between all compositions assumes that the
    compositions of a group are exchangeable. Compositions of one grade are similar, and the test then declares
-   effects that do not exist (table in README.md). The parameters are now permuted only between compositions of
+   effects that do not exist (table in record.md). The parameters are now permuted only between compositions of
    the same grade, and values and parameters are compared with the mean of the grade. The further criterion
    (b) refers to the mean of the other compositions of the grade. The permutation between all compositions is
    reported as a description.
@@ -141,3 +141,27 @@ reviews and a check of every conclusion in Lean. The results were known. Earlier
 6. **P23.** An effect is looked for in other data if it meets the criteria within the grades in every variant.
 7. **Steels with at least 0.1 % V.** The comparison among these steels had been added after the data were seen. It
    was removed.
+
+## Changes after an independent review
+
+These changes were made after a review of the whole study by a reader who had not taken part in it. The
+results were known.
+
+8. **P19 and P20, covariance.** The constants of a heat are normally distributed with a general covariance,
+   in the fits and in the simulated limits. The plan assumes them to be independent. The first fits had
+   shown strong correlations, and the estimates of the strength and of the exponents used correlated
+   constants already, but P19 and P20 did not. The ratios with independent constants are reported beside the
+   others. For the 9Cr steels the results of both criteria change.
+9. **P20, simulation.** Both models are fitted to each simulated set of data by the nonlinear regression,
+   like to the observed data. Before, the simulated ratios came from the linear form of the likelihood.
+10. **Tests of equal exponents.** The comparison of the models with m and q and with m, q and d, and that
+    with k and q and with k, q and d, are not part of this plan. They had been reported under the name P20.
+    They are now called the tests of equal exponents at equal life and at equal stress.
+11. **Power.** Added for every test that does not reject and for the exact test. The spreads of 15, 30 and
+    50 % and the limit of 50 %, below which a test is said to give no information, were chosen after the
+    results of the tests were known.
+12. **Repeated tests.** Further tests of Type 304 given by two sources were recognised, among them three
+    that enter the group with different stresses in the two sources.
+13. **P20, Type 304 with one degree more.** The ratio of P20 depends on the degree of the common curve. Among
+    the four larger groups this is the only one in which the outcome can change. The limit and the power were
+    therefore simulated for this variant too.

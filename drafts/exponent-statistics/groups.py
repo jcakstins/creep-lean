@@ -1,4 +1,8 @@
-"""Selects the tests and the measured parameters of each group, as plan.md states."""
+"""Selects the tests and the measured parameters of each group, as plan.md states.
+
+A heat of the steels with lives is one composition with one heat treatment. A heat of the steels
+with creep rates is one melt. For Type 304 it contains tests as received and after reannealing.
+"""
 
 import csv
 import sys
@@ -11,6 +15,11 @@ from model import Group
 HERE = Path(__file__).parent
 DATA = HERE.parent / "creep-data"
 ROUND = {100.0, 300.0, 500.0, 1e3, 3e3, 1e4, 3e4, 1e5, 2e5}
+OTHER = {  # tests with a value that could not be decided (creep-data/README.md): the other value
+    "ornl-5285-047": ("stress_MPa", "207"),
+    "ornl-5285-040": ("heat_id", "304-283"),
+    "sikka-1975-110": ("duplicate_of", "ornl-5285-153"),
+}
 ELEMENTS = ("C", "Si", "Mn", "P", "S", "Cr", "Mo", "W", "Ni", "Cu", "V", "Nb", "N", "Al", "B", "Co")
 
 
@@ -99,11 +108,14 @@ def ferritic(shortest=0.0, fewest=8):
     return out
 
 
-def rates(fewest=4):
-    """Creep rate of 304 at 593 °C, 2.25Cr-1Mo and modified 9Cr-1Mo."""
+def rates(fewest=4, other=False):
+    """Creep rate of 304 at 593 °C, 2.25Cr-1Mo and modified 9Cr-1Mo. other: see OTHER."""
     known = {h["heat_id"]: h for h in table(DATA / "heats.csv")}
     heats = defaultdict(list)
     for r in table(DATA / "creep-tests.csv"):
+        if other and r["id"] in OTHER:
+            key, value = OTHER[r["id"]]
+            r[key] = value
         if r["duplicate_of"] or r["exclude"] == "rate" or not r["rate_percent_per_h"]:
             continue
         if r["aged_h"] or "aged" in r["condition"] or not r["heat_id"]:
