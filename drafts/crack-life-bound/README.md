@@ -102,7 +102,7 @@ at the reference stress gives as much strain as the elastic strain there.
 
 The same name is used for the time in which the whole creep strain, with its primary part, reaches the elastic strain
 (Webster and Ainsworth [10], eq. 4.73). With h ≥ 1 and a constant reference stress this time is never longer than τ, and a shorter time gives a longer bound in Theorem 6
-(`shorter_time` and `least_anti` in `CrackLifeNotes.lean`). It must not be used as τ here: with it the bound can be false
+(`shorter_time` and `least_anti` in `CrackLifeNotes/EarlyCreep.lean`). It must not be used as τ here: with it the bound can be false
 (`shorter_fails`, an example with h = 2 and q = 3/4).
 
 **Theorem 5 (faster growth at the start).** Let conditions 3 and 4 hold, where C\* and Ω are those that the body with its
@@ -174,9 +174,10 @@ from the text. The Lean bar only restricts the motion on lines along the bar tha
 also lie at different heights. The statement that a crack never lowers Ω needs a body that can still carry the
 load. That Ω is the load times the displacement rate over n + 1 is not proved in these files.
 
-`CrackLifeNotes.lean` in the folder `drafts/textbook` proves further statements that this text uses: the cases of equality, the limit of
-many steps, the effect of a factor on the creep law (`margin`), that Ω is the load times the displacement rate over n + 1 if the stress in equilibrium
-gives the creep rates of a motion that the body can make (`real_least`), and the two values of the tool for CalculiX (see below).
+`CrackLifeNotes.lean` in the folder `drafts/textbook` lists the files of further proofs that this text uses. They stand in the folder
+`CrackLifeNotes` beside it and prove the cases of equality, the limit of many steps, the effect of a factor on the creep law (`margin`),
+that Ω is the load times the displacement rate over n + 1 if the stress in equilibrium gives the creep rates of a motion that the body can
+make (`real_least`), and the two values of the tool for CalculiX (see below).
 
 ## Attempts to break it
 
@@ -341,7 +342,7 @@ the mesh of the file, from both sides:
 
 The integrals are taken on the safe side, and the triangles are halved where the two fields differ until the two
 values are 1 % apart. Without rounding, both values are safe for every set of triangles, so the refinement may stop anywhere. This is proved for
-plane bodies (`Mesh.two_sides_plane` in `CrackLifeNotes.lean`) and for bodies of revolution that do not reach the axis (`Mesh.two_sides_ring`). The conditions are that the
+plane bodies (`Mesh.two_sides_plane` in `CrackLifeNotes/TwoValues.lean`) and for bodies of revolution that do not reach the axis (`Mesh.two_sides_ring`). The conditions are that the
 triangles cover the body, that the stresses are in balance across every side and with the loads, and that the velocities are continuous, allowed by the
 supports and, where this is required, keep the volume. That the code meets them, and its rounding, are tested and not proved. What rounding leaves of the
 balance and of the volume is checked in each run.
@@ -382,7 +383,7 @@ slope of Ω between the two values, and with the C\* of `crack_life.py`, whose m
 pipe and its loads are made up. The exponent of the creep law, n = 10.18, and the least ductility, 0.026, are those of Type 316H steel at 550 °C
 [11, eq. 5.1 and section 3.5]. **The constant A is twice that of the steel.** The steel has 8.876·10⁻³⁵ per second, or 3.195·10⁻³¹ per hour, for
 stresses in MPa. The doubling is a margin for the scatter of the creep rate. The size of the margin is assumed. It is on the safe side: Ω is proportional to A, and in steady creep a factor r on all values of Ω
-multiplies the least time by r^(−q) (`margin` in `CrackLifeNotes.lean`). With the constant of the steel itself and q = 0.85 the time would be 1.80 times as long.
+multiplies the least time by r^(−q) (`margin` in `CrackLifeNotes/BarSlopes.lean`). With the constant of the steel itself and q = 0.85 the time would be 1.80 times as long.
 
 <!-- pipe -->
 ```text
@@ -455,8 +456,8 @@ forces on a node, supports on a line inside the body, a body in several pieces, 
 **What it does not check.** That the cracks in the files are the worst ones with their area, that `--front` is never
 exceeded, that the cracks stay open, and that the growth law is an upper one. No load may act on the crack faces, so a crack
 that grows from the pressurised side of a pipe is not covered. Plane stress is a model of a thin plate, and the lower value holds for the model only.
-The minimum principle for the velocities (`velocity_bound`) and the rule for the integrals (`corner_rule`, `ring_rule`: a convex function on a
-triangle is at most the mean of its corner values) are in `CrackLifeNotes.lean`.
+The minimum principle for the velocities (`velocity_bound`) is in `CrackLifeNotes/Bounds.lean`. The rule for the integrals (`corner_rule`,
+`ring_rule`: a convex function on a triangle is at most the mean of its corner values) is in `CrackLifeNotes/CornerRules.lean`.
 
 `test_calculix_life.py` compares the tool with exact solutions (bars, a tube under pressure), with fields far from the
 best ones, with other meshes, other units and CalculiX, and tries files that it must refuse. It also plants the errors in reading

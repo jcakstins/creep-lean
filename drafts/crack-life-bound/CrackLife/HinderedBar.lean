@@ -84,18 +84,11 @@ theorem inner_squeeze_le (s : Tensor) {e : ℝ} (he : 0 ≤ e) :
     congr 1
     simp [Fintype.sum_prod_type, Fin.sum_univ_three, squeeze, Real.sqrt_sq he]
     ring
-  have h3 : √(3 / 2) * (2 / √3) = √2 := by
-    have : √3 ≠ 0 := by positivity
-    have : √2 ≠ 0 := by positivity
-    rw [Real.sqrt_div (by norm_num)]
-    field_simp
-    rw [Real.sq_sqrt (by norm_num)]
-  rw [inner_dev s _ (by simp [trace, squeeze])]
-  calc inner ℝ (dev s) (squeeze e) ≤ ‖dev s‖ * ‖squeeze e‖ := real_inner_le_norm _ _
-    _ = ‖dev s‖ * (√(3 / 2) * (2 / √3) * e) := by rw [h2, h3]
-    _ = mises s * (2 / √3 * e) := by
-        rw [mises]
-        ring
+  have h3 : √(2 / 3) * √2 = 2 / √3 := by
+    rw [← Real.sqrt_mul (by norm_num), show (2 / 3 * 2 : ℝ) = 2 ^ 2 / 3 by norm_num,
+      Real.sqrt_div (by norm_num), Real.sqrt_sq (by norm_num)]
+  refine (inner_le_mises s _ (by simp [trace, squeeze])).trans_eq ?_
+  rw [h2, ← mul_assoc √(2 / 3), h3]
 
 /-- Young's inequality for the motion `squeeze`. -/
 theorem squeeze_young {b : ℝ} (hA : 0 < A) (hn : 0 < n) (hb : 0 ≤ b) (s : Tensor) :

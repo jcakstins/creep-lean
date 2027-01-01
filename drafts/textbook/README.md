@@ -19,7 +19,7 @@ citation, the list of each page and the full list with the citing pages are comp
 | `data/` | the values of the graphs, and the programs that extract them from the drafts |
 | `data/references.json` | authors, year, title and address of each cited work |
 | `data/lean.json` | every theorem and definition that a page shows, as Lean reads it. `series/tools/book.py` writes it |
-| `*.lean` | proofs of relations that only the book uses. The main theorems stand in the folders of the drafts |
+| `*.lean`, and the folder with the name of a file | proofs of relations that only the book uses. The main theorems stand in the folders of the drafts |
 | `symbols.json` | symbols that several pages use |
 | `lib/model.js` | the description of the book: order, numbers, references, labels, Lean statements |
 | `lib/references.js` | citations and lists of works |

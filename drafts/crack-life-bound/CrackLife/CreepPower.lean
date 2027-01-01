@@ -12,6 +12,7 @@ in equilibrium, and the estimates that follow.
 * `creepPower_le`, `le_creepPower`: a stress field gives an upper bound and a motion a lower bound.
 * `creepPower_mono`: more cracks never lower the creep power.
 * `Tensor`, `mises`, `norton`: stresses in three dimensions and Norton creep.
+* `inner_le_mises`, `young_two`: the two inequalities behind every lower bound.
 * `tension`, `stretch`, `norton_young`: uniaxial tension and the lower bound that goes with it.
 -/
 
@@ -127,6 +128,20 @@ theorem inner_dev (s e : Tensor) (h : trace e = 0) : inner ℝ s e = inner ℝ (
   simp [PiLp.inner_apply, dev, trace, Fintype.sum_prod_type, Fin.sum_univ_three]
   linear_combination (s (0, 0) + s (1, 1) + s (2, 2)) / 3 * this
 
+/-- No stress does more work at the strain rate `e`, which keeps the volume, than its equivalent
+stress times the equivalent strain rate `√(2/3) ‖e‖`. -/
+theorem inner_le_mises (s e : Tensor) (h : trace e = 0) :
+    inner ℝ s e ≤ mises s * (√(2 / 3) * ‖e‖) := by
+  have k : √(3 / 2) * √(2 / 3) = (1 : ℝ) := by
+    rw [← Real.sqrt_mul (by norm_num)]
+    norm_num
+  rw [inner_dev s e h]
+  calc inner ℝ (dev s) e ≤ ‖dev s‖ * ‖e‖ := real_inner_le_norm _ _
+    _ = (√(3 / 2) * √(2 / 3)) * (‖dev s‖ * ‖e‖) := by rw [k, one_mul]
+    _ = mises s * (√(2 / 3) * ‖e‖) := by
+        rw [mises]
+        ring
+
 /-- Young's inequality for two numbers that are not negative. -/
 theorem young_two {n x y : ℝ} (hn : 0 < n) (hx : 0 ≤ x) (hy : 0 ≤ y) :
     x * y ^ n ≤ x ^ (n + 1) / (n + 1) + n / (n + 1) * y ^ (n + 1) := by
@@ -168,11 +183,9 @@ theorem inner_stretch_le (s : Tensor) {e : ℝ} (he : 0 ≤ e) :
   have t : trace (stretch e) = 0 := by
     simp [trace, stretch]
     ring
-  rw [inner_dev s _ t]
-  calc inner ℝ (dev s) (stretch e) ≤ ‖dev s‖ * ‖stretch e‖ := real_inner_le_norm _ _
-    _ = mises s * e := by
-        rw [h, mises]
-        ring
+  refine (inner_le_mises s _ t).trans_eq ?_
+  rw [h, ← mul_assoc √(2 / 3), ← Real.sqrt_mul (by norm_num)]
+  norm_num
 
 /-- `σ : ε ≤ w(σ) + (n/(n+1)) s₀ e` for a stretching at the rate `e = A s₀^n`. -/
 theorem norton_young {A n s₀ : ℝ} (hA : 0 < A) (hn : 0 < n) (hs : 0 ≤ s₀) (s : Tensor) :

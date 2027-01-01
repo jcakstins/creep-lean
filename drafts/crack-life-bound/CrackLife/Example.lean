@@ -9,10 +9,10 @@ public import CrackLife.Transient
 The conditions of Theorems 4 to 6 speak of all motions, all times and all points of the fronts.
 Here are cases that meet them.
 
-* `Wires`: a bundle of wires of the section 1 and the length 1, with `n = 3`, `A = 1` and `P = 1`.
-  One front cuts more and more of them. Theorem 4 (`Wires.Example.bar_life_applied`), Theorem 4 with
-  hindered contraction (`Wires.Example.walled_life_applied`, `walled_life_free_applied`,
-  `partly_walled_life_applied`) and the comparison of two sets of cracks
+* `Wires`: a bundle of wires with the cross-section area 1 and the length 1, for `n = 3`, `A = 1`
+  and `P = 1`. One front cuts more and more of them. Theorem 4 (`Wires.Example.bar_life_applied`),
+  Theorem 4 with hindered contraction (`Wires.Example.walled_life_applied`,
+  `walled_life_free_applied`, `partly_walled_life_applied`) and the comparison of two sets of cracks
   (`Wires.Example.creepPower_mono_applied`).
 * `Example.front`: a front at `C* = 1` with primary creep whose rate has no bound at the start.
   Theorem 5 (`Early.Example.life_applied`) and Theorem 6 (`Transient.Example.life_applied`).
