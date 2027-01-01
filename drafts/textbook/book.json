@@ -175,6 +175,146 @@
    ]
   },
   {
+   "title": "Components and damage",
+   "about": "Creep damage in components that are loaded, held and relaxed: the damage of a dwell, layers of carburised steel, bounds for a band of creep rates, and the scatter between casts.",
+   "chapters": [
+    {
+     "slug": "dwell-damage",
+     "title": "Creep damage in a relaxation dwell",
+     "short": "Damage in a dwell",
+     "about": "Which creep rate gives the most damage while a component is held and its stress relaxes?",
+     "pages": [
+      {
+       "slug": "elastic-follow-up",
+       "title": "Relaxation with elastic follow-up",
+       "short": "Elastic follow-up",
+       "about": "Equation of the dwell, the follow-up factor, and the solution for Norton creep"
+      },
+      {
+       "slug": "damage-maximum",
+       "title": "Maximum of the dwell damage with respect to the creep rate",
+       "short": "Maximum of the damage",
+       "about": "Ductility exhaustion, the master curve, and the creep rate at which the damage is greatest"
+      },
+      {
+       "slug": "conservative-law",
+       "title": "Conservative choice of the creep law",
+       "short": "Conservative creep law",
+       "about": "Three types of ductility model, and the limit of the creep strain under a non-relaxing mean stress"
+      },
+      {
+       "slug": "follow-up-factor",
+       "title": "Effect of the follow-up factor on the damage",
+       "short": "Effect of follow-up",
+       "about": "Cases in which more follow-up increases the damage, and a case in which it does not"
+      }
+     ]
+    },
+    {
+     "slug": "layers",
+     "title": "Steel with a carburised layer",
+     "short": "Carburised layer",
+     "about": "How much creep strain and damage has a surface layer that creeps more slowly than the bulk?",
+     "pages": [
+      {
+       "slug": "parallel-bars",
+       "title": "Bars in parallel with different creep rates",
+       "short": "Bars in parallel",
+       "about": "Redistribution of the stress, bounds on the creep strain of each bar, and the steady state"
+      },
+      {
+       "slug": "graded-layer",
+       "title": "Damage in a layer with a gradient of hardness",
+       "short": "Graded layer",
+       "about": "Creep strain and damage of a slice, and the uniform layer that replaces a graded one"
+      },
+      {
+       "slug": "layer-under-load",
+       "title": "Layer that forms under load",
+       "short": "Layer formed under load",
+       "about": "Stress and creep strain of a layer that grows during service, against a layer from before service"
+      },
+      {
+       "slug": "layer-dwell",
+       "title": "Layer in cycles with relaxation dwells",
+       "short": "Layer in a cycle",
+       "about": "Stress at the start of a dwell, creep strain relative to the bulk, and the time at which the creep rates are equal"
+      },
+      {
+       "slug": "layer-tube",
+       "title": "Layer at the surface of a tube",
+       "short": "Layer in a tube",
+       "about": "Steady state through the wall, stress state in the layer, and damage at the surface"
+      }
+     ]
+    },
+    {
+     "slug": "creep-band",
+     "title": "Bounds for a band of creep rates",
+     "short": "Band of creep rates",
+     "about": "The creep rate of a steel is known within a band. Which results of two or more calculations bound the damage of a component?",
+     "pages": [
+      {
+       "slug": "two-solutions",
+       "title": "Bounds from two solutions",
+       "short": "Two solutions",
+       "about": "When calculations with the lowest and the highest creep rate bound the creep strain, and when they do not"
+      },
+      {
+       "slug": "trial-solution",
+       "title": "Bound from a trial solution",
+       "short": "Trial solution",
+       "about": "Bound on displacement and damage for every creep rate in the band, and its application to finite elements"
+      },
+      {
+       "slug": "yielding-and-residual-stress",
+       "title": "Yielding, steady load and residual stress",
+       "short": "Yielding and residual stress",
+       "about": "Extension to yielding, bound from a stress field in equilibrium, and the creep work of a residual stress"
+      },
+      {
+       "slug": "changing-properties",
+       "title": "Properties that change during service",
+       "short": "Changing properties",
+       "about": "Energy of the difference between two histories and the bound on damage for evolving properties"
+      }
+     ]
+    },
+    {
+     "slug": "casts",
+     "title": "Scatter of creep damage between casts",
+     "short": "Scatter between casts",
+     "about": "How does the scatter of the creep tests carry over to the damage of a component?",
+     "pages": [
+      {
+       "slug": "damage-of-a-cast",
+       "title": "Damage of one cast from a reference solution",
+       "short": "Damage of a cast",
+       "about": "Scaling of one solution, ratio of the damage of two casts, and a bound on the variance"
+      },
+      {
+       "slug": "single-strength",
+       "title": "Scatter from one strength",
+       "short": "One strength",
+       "about": "The model with one strength for each cast, the scatter in a component, and the probability of failure"
+      },
+      {
+       "slug": "untested-casts",
+       "title": "Components of casts that were not tested",
+       "short": "Untested casts",
+       "about": "Rank of a new cast among the tested ones, share of the population, and the best possible level"
+      },
+      {
+       "slug": "unknown-dependence",
+       "title": "Unknown dependence of creep rate and ductility",
+       "short": "Unknown dependence",
+       "about": "Bound on the probability of failure if the two properties were measured on different casts"
+      }
+     ]
+    }
+   ]
+  },
+  {
    "title": "Cracks",
    "about": "Growth of cracks by creep: the energy that reaches the crack tip, the least time of growth, and the exponent that applies in the fracture zone.",
    "chapters": [
@@ -265,6 +405,32 @@
        "title": "Adaptation group: definition, limits and criterion",
        "short": "Adaptation group",
        "about": "Linear adaptation, the group in two crack tip fields, the criterion for data, and a law that violates a condition"
+      }
+     ]
+    },
+    {
+     "slug": "load-history",
+     "title": "Crack growth under varying load",
+     "short": "Crack under varying load",
+     "about": "How far does a crack grow if the load relaxes, and does it pass through a brittle layer?",
+     "pages": [
+      {
+       "slug": "growth-load",
+       "title": "Resistance and growth load",
+       "short": "Growth load",
+       "about": "Separation of material and load, curvature of the depth, and conditions for passage and arrest"
+      },
+      {
+       "slug": "growth-in-a-dwell",
+       "title": "Crack growth in a relaxation dwell",
+       "short": "Growth in a dwell",
+       "about": "Bound on the growth load for every creep law, the transient at the tip, and the greatest growth load for Norton creep"
+      },
+      {
+       "slug": "layer-fracture",
+       "title": "Fracture of a layer and of the wall behind it",
+       "short": "Fracture of a layer",
+       "about": "Stress intensity of a penetrated layer, assessment with the properties of the bulk, and arrest in the bulk"
       }
      ]
     }
