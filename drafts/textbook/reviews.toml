@@ -1051,6 +1051,83 @@ words = "26d154fde7f16897"
 lean = "a9f9be5709293aea"
 
 [[review]]
+result = "damage-of-a-cast: Proposition 1. Damage of a cast"
+verdict = "holds"
+tried = "60 random structures of 3 to 6 points with steady loads, thermal strains, creep strain at the start and strain hardening were integrated for the reference material and for a cast: stresses and damage agree with the scaled history to 1e-8. Time hardening, which breaks the formula (4a against 2a), is now excluded by the definition of the state. A displacement that changes during the time breaks it as well (0.548 against 0.338 by the formula) and is excluded by the printed conditions. The four steps of the proof were followed by hand. The random tests are those of the first reading at 3c3d36b. The formula, the ranges and the theorem are unchanged since."
+compared = "e = y/k > 0 and y > 0 are he and hy, and the run for every T' is the damage known for every time. Load, mismatch strain and compliance are constant in Lean, as the steady loads, prescribed displacements and thermal strains and the equal elastic constants of the page. The ductility f(t) belongs to the state in Lean, and the page now says that the state is the stress and the creep strain and not the time. The finite number of points and the small strains of Lean are now under Limits. That the scaled history is the one of the cast rests on the assumption of a unique history, which is printed and named through the assumptions. The two places of pages/casts.html that repeat the result now name steady prescribed displacements."
+unchecked = "The uniqueness theorem that the assumption refers to, and the proof in Lean."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "7ce8d2130445f3a1"
+lean = "c55f11afd5b5bb72"
+
+[[review]]
+result = "damage-of-a-cast: Lemma 1. Sufficient condition"
+verdict = "holds"
+tried = "5,000 random step functions that are not negative and do not increase, one fifth of the values zero: the mean never increased. A rate of zero, a constant rate and a rate that is infinite at t = 0 but integrable were considered by hand. The bore of the tube and the held bar, calculated again, fulfil the condition. The random tests are those of the first reading at 3c3d36b. The formula, the ranges and the theorem are unchanged since."
+compared = "Integrable on every interval from 0, not negative for t > 0 and not increasing for t > 0 are the three hypotheses, and the two conclusions are the two fields of Slowing. Nothing is asked at t = 0 in Lean, which is harmless. The sentence after the proof now says that the damage rate depends on the stress alone and increases with it, which makes it true."
+unchecked = "The proof in Lean."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "5ca5f18bf058169d"
+lean = "bbe5b16aac8cb7b3"
+
+[[review]]
+result = "damage-of-a-cast: Theorem 1. Ratio of the damage of two casts"
+verdict = "holds"
+tried = "20,000 random pairs of casts on random damage curves with weights between 0 and 1, including curves that are constant or proportional to the time over parts of the range: no ratio outside the two limits. The paragraph after the proof was tried on the held bar with a ductility that depends on the stress: with n = 5, k = 4 and y = 0.5 the weight of life tends to 0.5 for m = 2 and to 0 for m = 4.5. The words 'can keep a weight' are true for both. The random pairs are those of the first reading at 3c3d36b. The box and the theorem are unchanged since 14d707d."
+compared = "Slowing D, T > 0 and four positive ratios are printed, and the two inequalities are the same. The conditions of Proposition 1 are named. The two special cases are products, as in Lean. Lean has a constant function D, and the page equal values at the two times that are read, which is the same because the damage of a cast reads D at one time only. The sentence on complete relaxation after the proof now has both cases, a ductility that does not depend on the stress and one that does."
+unchecked = "The proof in Lean."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "0e7422c765ab915c"
+lean = "3e1a5cce3a817d67"
+
+[[review]]
+result = "damage-of-a-cast: Proposition 2. Weights of life and ductility"
+verdict = "holds"
+tried = "The two derivatives were compared with differences in 3,000 random cases of a sum of a power, a saturating and a logarithmic term: largest error 5e-11, and every weight was between 0 and 1. The new words on the weight 1, a damage rate that has been constant since the start, were tried on the tube, where the rate is constant from the redistribution time on only and the weight is 0.71 and not 1: the sentence does not claim it any more. The random tests are those of the first reading at 3c3d36b. The formula, the ranges and the theorem are unchanged since."
+compared = "T, k, y > 0, D differentiable at y T/k and positive there are hT, hk, hy, hD and h0. The derivative of HasFDerivAt is the first printed line, and weights_of_rate is the second. Slowing is printed for the range of the weight. The sentence and the legend of the graph now have the words since the start."
+unchecked = "The source on the tubeplate. Its result was compared with the text of the paper only."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "aa30397cf4233011"
+lean = "76631b49630ebde8"
+
+[[review]]
+result = "damage-of-a-cast: Theorem 2. Bound on the variance of the logarithm"
+verdict = "holds"
+tried = "4,000 random joint distributions with 2 to 5 casts on random damage curves: the variance was at most 0.96 of the bound. For a displacement that changes the bound fails (0.1253 against 0.1201), and the printed conditions of Proposition 1 now exclude it. The random tests are those of the first reading at 3c3d36b. The formula, the ranges and the theorem are unchanged since."
+compared = "Positive ratios, finite variances (MemLp 2 of the logarithms), D positive, Slowing and T > 0 are printed. Lean also asks for measurable D, k and y. For a monotone D and random variables this is no restriction. In Lean the damage of the cast is castDamage, which is the damage of the component only under the conditions of Proposition 1. The theorem, the sentence after it and a general sentence after the proof of Proposition 1 name them now."
+unchecked = "The proof in Lean."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "7050a40a4d1e1dad"
+lean = "99c74d117702f760"
+
+[[review]]
+result = "damage-of-a-cast: Proposition 3. Damage as a power of time"
+verdict = "holds"
+tried = "20,000 random joint distributions with weights from -3 to 4: the variance agreed with the formula to 1e-9 and was never below its value at the printed weight, which was between 0 and 1 in every case with a negative covariance. The least variance was then below those of both life and ductility. The values 0.25 and 0.29 of the 18 casts were recomputed, and so was the deviation in the table, at most 28.1 %, for the new words less than 30 %. The random tests are those of the first reading at 3c3d36b. The formula, the ranges and the theorem are unchanged since."
+compared = "c > 0, T > 0, any real weight and finite variances are those of power_variance. least_scatter has the positive variance of the difference as v + w - 2c > 0, completes the square as the proof does, and has the covariance below zero. That v, w and c are variances and a covariance is the insertion that the page makes."
+unchecked = "The proof in Lean."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "110f77b5a1012dd5"
+lean = "3e722604d126f0f9"
+
+[[review]]
+result = "damage-of-a-cast: Proposition 4. Load level"
+verdict = "holds"
+tried = "40 random structures with creep rates that differ between the points, thermal strains and creep strains at the start were integrated at two loads, moduli, creep and damage rates: stresses, and the factor on the damage of the reference material and of a cast, agree to 2e-7, with the factor b l^m/g. A creep strain at the start that does not change with the load gives the weights 0.69 and 0.74 at two loads, and the sentence on one curve now excludes it. The random tests are those of the first reading at 3c3d36b. The formula, the ranges and the theorem are unchanged since."
+compared = "hf and hw are the two powers, l, eta, a and b the positive factors on load, modulus, creep rate and damage rate, and stiffer keeps Poisson's ratio. Thermal strains and creep strains at the start have the factor l/eta. The four conclusions are printed, the last with a positive damage. Lean compares redistribution times with one creep constant A and the reference stresses s and l s. The page now prints both, as the creep rate at the same position and reference stresses in the ratio lambda_F. The paragraph after the proof now names the powers of the stress and a component without thermal strains, prescribed displacements or creep strain at the start."
+unchecked = "The proof in Lean."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "564ff729b8eb0d29"
+lean = "7f4c9c22fd9794bf"
+
+[[review]]
 result = "dislocation-creep: Natural creep law"
 verdict = "holds"
 tried = "The four steps were derived again. With a negative product alpha G relation e2 cannot hold at a positive stress. Units: M = 1e-10 m²/(N s), G = 60,000 MPa, sigma = 100 MPa and alpha = 1 give 2.8e-8 1/s by e4 and by e1 to e3."
@@ -3003,6 +3080,81 @@ by = "a referee agent that had reviewed the other labels of these pages"
 date = 2027-01-01
 words = "070e96799fd902af"
 lean = "900d4d45c7649f60"
+
+[[review]]
+result = "single-strength: Proposition 1. One strength and one curve"
+verdict = "holds"
+tried = "The three steps were followed by hand with the constants of the proof. The case of an exponent zero of the life, a negative one, and a single cast were considered: the three statements remain equivalent. The second setting of the graph, with the factors 2.2 and 0.5 on the life, breaks all three. The statement and the theorem are unchanged since the first reading."
+compared = "a, b, n > 0 and any real m are printed. The list of three statements is that of Lean in the same order. One curve of life against creep rate is a function g in Lean. Lean asks for at least one cast, which is harmless."
+unchecked = "The proof in Lean."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "3acbfeca714df1ab"
+lean = "8e76626d01d6af66"
+
+[[review]]
+result = "single-strength: Monkman–Grant relation"
+verdict = "holds"
+tried = "Equation mg was derived again by elimination of the stress. The converse was checked by hand: one constant of the relation makes b a^(m/n) equal for all casts, which is the third statement of Proposition 1, and the strengths a^(-1/n) follow. It is true for equal exponents, as printed, and false without them."
+compared = "life_of_rate has A > 0, n not zero, S > 0 and a positive stress, and proves that a cast with one strength lies on the relation. one_strength_iff, which the label names now, has a, b, n > 0, any real m and at least one cast, and its equivalence of the first two statements gives the converse: one relation is one curve. One relation in the sense of the page is a special form of the curve g in Lean, and the third statement shows that it is the only possible one."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "9fb4a74b93fdb2f3"
+lean = "8afa9d70f8d68b4d"
+
+[[review]]
+result = "single-strength: Proposition 2. Ratios of the scatter"
+verdict = "holds"
+tried = "The three logarithms and the magnitudes were checked by hand for n and m of both signs and for n = m. With the 18 casts the predicted deviations were recomputed: 0.779 for life over creep rate, 0.30 for the ductility. The statement and the theorem are unchanged since the first reading."
+compared = "The ductility ratio as the product of the two others, and the three deviations with |n|, |m| and |m - n|, are the four parts of the theorem. Lean has no condition of a finite variance, because its variance is 0 otherwise. The page prints the condition, so that it claims less than Lean."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "e5f97b71a3b9005c"
+lean = "60f1a0aa3b32de46"
+
+[[review]]
+result = "single-strength: Proposition 3. Sensitivity to strength"
+verdict = "holds"
+tried = "The derivative was compared with differences in 3,000 random cases, n from 0.1 to 12 and m from -3 to 12: largest error 3e-9. That it is a statement on small differences was tried in the held bar after 1000 hours, weight 0.213: strengths of 1.02, 1.2 and 1.416 give 1.001, 0.98 and 0.89 times the damage. The lead and the legend of the graph now say slightly stronger. The random tests are those of the first reading at 3c3d36b. The formula, the ranges and the theorem are unchanged since."
+compared = "T, S, n > 0, any real m, D differentiable at S^(-n) T and positive there are the hypotheses, and the two signs are the two equivalences. The damage of the cast is castDamage with the two powers of S, equation cast of the page, whose conditions stand before it and are now extended to all results that contain this damage."
+unchecked = "The proof in Lean."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "35492d4c8a806383"
+lean = "f3a63a10c0e969cc"
+
+[[review]]
+result = "single-strength: Theorem 1. Scatter in a component"
+verdict = "holds"
+tried = "20,000 random distributions of 2 to 5 strengths on random damage curves, n and m between -10 and 10: no deviation above the larger of |m| and |m - n| times that of the strength. The second part was derived by hand from equation cast, and the zero at 1 - m/n was inserted. The random tests are those of the first reading at 3c3d36b. The formula, the ranges and the theorem are unchanged since."
+compared = "component_scatter is the first part, with D positive and Slowing, and power_strength the second, with c > 0, n not zero, any real weight and a positive variance for the equivalence. All are printed. Measurability of D and S is asked for in Lean only and is no restriction. The conditions of Proposition 1 of the page damage-of-a-cast are now named before equation cast for all results that contain this damage."
+unchecked = "The proof in Lean."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "4ae33a47efaf158d"
+lean = "a700405cd00d1d38"
+
+[[review]]
+result = "single-strength: Theorem 2. Relaxing bar"
+verdict = "holds"
+tried = "For the values of the page the differential equation was integrated: stress 0.598 at ten redistribution times, damage and weight at 0.01 to 10 redistribution times as stored, to 0.1 %. The formula of the weight in the proof was derived again. Both limits were evaluated in 2,000 random cases with 0 < m < n - 1, with errors below 1e-14. The statement and the theorem are unchanged since the first reading."
+compared = "c is E A, and B, sigma_0 > 0 and 0 < m < n - 1 are printed. relaxed is equation relaxed, heldDamage the printed integral, and the four conclusions are those of Lean, the last for every S > 0. Lean shows that the stress solves the equation. That it is the only solution is not in the theorem and is elementary."
+unchecked = "The proof in Lean."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "f2bc115e7cd52807"
+lean = "bb2e4fe00532a5d2"
+
+[[review]]
+result = "single-strength: Theorem 3. Two limits of strength"
+verdict = "holds"
+tried = "160,000 random casts on 20,000 random damage curves, with the exponents and the damage of the reference material over their whole ranges: each of the 24,754 failures had a strength at or beyond one of the limits. Equality is reached for a damage in proportion to the time at the lower limit. For the plate the limits 0.80 and 2.20 and the bound of 1.2 % were recomputed. The random tests are those of the first reading at 3c3d36b. The formula, the ranges and the theorem are unchanged since."
+compared = "Slowing, T > 0, 0 < m < n and S > 0 are printed, and so is the reference to the conditions of Proposition 1. Lean asks for D(T) > 0 only, and the page adds d < 1, which makes the two limits lie on both sides of 1. The signs of the exponents and both inequalities with equality are the same. The probability is that of a probability measure, without a condition on the distribution. The strength in the list of symbols is now a factor on the stress without a unit, as S in the two powers."
+unchecked = "The share of 0.13 % of the drawn casts was compared with the stored results only."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "7eef26252385933f"
+lean = "a7e746984aa62849"
 
 [[review]]
 result = "state-equation: Theorem 1. Equation of state"
