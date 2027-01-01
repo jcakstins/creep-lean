@@ -14,7 +14,7 @@ wheels = [
 [[package]]
 name = "drafts"
 version = "0"
-source = { virtual = "." }
+source = { editable = "." }
 dependencies = [
     { name = "numpy" },
     { name = "openpyxl" },

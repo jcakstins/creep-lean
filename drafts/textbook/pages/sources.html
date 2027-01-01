@@ -58,6 +58,8 @@
 <h2>Programs</h2>
 <!-- programs -->
 <div class="scroll"><table class="stack"><thead><tr><th>Folder</th><th>Program</th><th>Purpose</th></tr></thead><tbody>
+<tr><td>common</td><td><file path="common/constants.py"></file></td><td>Constants that several programs of the drafts use, and the shear modulus of steels</td></tr>
+<tr><td>common</td><td><file path="common/tables.py"></file></td><td>Tables that several programs of the drafts read: the creep tests, and tables in READMEs</td></tr>
 <tr><td>crack-life-bound</td><td><file path="crack-life-bound/calculix_life.py"></file></td><td>A least time for crack growth, from input files of CalculiX (https://www.calculix.de)</td></tr>
 <tr><td>crack-life-bound</td><td><file path="crack-life-bound/crack_life.py"></file></td><td>Numbers for README.md: does the guaranteed life hold, and how close is it to the computed one?</td></tr>
 <tr><td>crack-life-bound</td><td><file path="crack-life-bound/creep_power.py"></file></td><td>The creep power of a body in steady Norton creep, enclosed from both sides</td></tr>
@@ -90,12 +92,13 @@
 <tr><td>textbook/data</td><td><file path="textbook/data/crack-tip-energy-extract.py"></file></td><td>Data of the graphs on the energy at a crack tip</td></tr>
 <tr><td>textbook/data</td><td><file path="textbook/data/crack-tip-energy-strip.py"></file></td><td>Energy flux of the field with a strip of high stress, and a check of the constant C(q)</td></tr>
 <tr><td>textbook/data</td><td><file path="textbook/data/exponent-strength-extract.py"></file></td><td>Data of the graphs in graphs/exponent-data.js and graphs/strength-evolution.js</td></tr>
-<tr><td>textbook/data</td><td><file path="textbook/data/foundations.py"></file></td><td>Data for the graphs on the foundations: python3 data/foundations.py writes data/foundations.json and prints the numbers of the worked examples in the text</td></tr>
+<tr><td>textbook/data</td><td><file path="textbook/data/foundations.py"></file></td><td>Data for the graphs on the foundations: uv run data/foundations.py writes data/foundations.json and prints the numbers of the worked examples in the text</td></tr>
 <tr><td>textbook/data</td><td><file path="textbook/data/heats-extract.py"></file></td><td>Extracts data/heats.json from the page and the results of drafts/exponent-statistics</td></tr>
 <tr><td>textbook/data</td><td><file path="textbook/data/open-energies.py"></file></td><td>Creep rate and rupture in individual tests, and exponents in one T91 tube</td></tr>
 <tr><td>textbook/data</td><td><file path="textbook/data/open-load-increase.py"></file></td><td>Does an increase of the load act on a crack tip at most like a first loading? Calculation for the page open-life</td></tr>
 <tr><td>textbook/data</td><td><file path="textbook/data/sources.py"></file></td><td>Fills the tables of pages/sources.html: tests, proofs, programs</td></tr>
-<tr><td>textbook/data</td><td><file path="textbook/data/stress-exponent-theory-extract.py"></file></td><td>Extracts the data of graphs/stress-exponent-theory.js from the drafts: python3 data/stress-exponent-theory-extract.py</td></tr>
+<tr><td>textbook/data</td><td><file path="textbook/data/stress-exponent-theory-extract.py"></file></td><td>Extracts the data of graphs/stress-exponent-theory.js from the drafts: uv run data/stress-exponent-theory-extract.py</td></tr>
+<tr><td>textbook/data</td><td><file path="textbook/data/tables.py"></file></td><td>Tables of computed numbers in the text</td></tr>
 </tbody></table></div>
 <!-- /programs -->
 

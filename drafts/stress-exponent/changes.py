@@ -8,7 +8,9 @@ import sys
 from collections import defaultdict
 
 import numpy as np
-from compare import DATA, GAS, HERE, KELVIN, grade91, modulus, read
+from common.constants import GAS, KELVIN, modulus
+from common.tables import read
+from compare import DATA, HERE, grade91
 from scipy.optimize import least_squares
 
 HOURS = (

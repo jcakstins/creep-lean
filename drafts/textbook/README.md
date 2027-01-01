@@ -36,6 +36,8 @@ citation, the list of each page and the full list with the citing pages are comp
 | `npm test` | tests of the programs |
 | `node build.js [slug ...]` | builds the pages in `site/` |
 | `node check.js [slug ...]` | checks symbols, labels, references, links, graphs and layout at two widths |
+| `uv sync` in `drafts/` | once, for the programs in `data/`. They import `drafts/common` and programs of the drafts |
+| `uv run data/tables.py` | writes the tables of computed numbers, `data/tables.json`, from the READMEs of the drafts. Run it after a change of a table there |
 | `python3 data/sources.py` | fills the tables of tests, proofs and programs of the page on sources from the drafts |
 | in `series/`: `lake build --wfail`, `lake test` | checks the proofs, and that they use only the standard axioms of Lean |
 | in `series/`: `python3 tools/book.py --write` | writes `data/lean.json`, and checks that every label "proved" has a theorem, and a case with numbers where its conditions could contradict each other |

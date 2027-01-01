@@ -17,10 +17,10 @@ from pathlib import Path
 
 import numpy as np
 import timescales
+from common.constants import GAS, KELVIN, modulus
 from scipy.optimize import least_squares
 
 HERE = Path(__file__).parent
-GAS, KELVIN = 8.314, 273.15
 WIDTH = 1.3  # a local value uses the points within this factor of the stress
 ENOUGH = 5  # points of a relaxation test in this range, and of a creep curve on either side
 KNOWN = 0.3  # largest standard error of the logarithm of a rate that is compared with another rate
@@ -39,11 +39,6 @@ def series(name: str, *keys: str) -> dict[str, np.ndarray]:
     for row in read(name):
         found[row["test"]].append([float(row[k]) for k in keys])
     return {k: np.array(v) for k, v in found.items()}
-
-
-def young(celsius: float) -> float:
-    """Ratio of the elastic modulus to that at 300 K, as for ferrite in the draft on the exponent."""
-    return 1 - 1.09 * (celsius + KELVIN - 300) / 1810
 
 
 def relaxing(curve: np.ndarray) -> np.ndarray:
@@ -196,21 +191,27 @@ def exponents(pipe: Pipe) -> str:
     return "\n".join(lines)
 
 
-def published() -> str:
-    """Exponents of the minimum creep rate of P92 at 650 °C up to 125 MPa from other authors."""
+def other_products() -> list[list[str]]:
+    """Exponents of the minimum creep rate of P92 at 650 °C up to 125 MPa from other authors:
+    reference in [1], number of tests, range of stress in MPa, exponent."""
     groups = defaultdict(list)
     for row in read("p92-minimum.csv"):
         groups[row["reference"]].append([float(row["stress"]), float(row["rate"])])
-    words = []
+    found = []
     for k in sorted(groups, key=int):
         x, y = np.log(np.array(sorted(groups[k]))).T
         n, c = np.polyfit(x, y, 1)
         error = math.sqrt(np.sum((y - n * x - c) ** 2) / (len(x) - 2) / np.sum((x - x.mean()) ** 2))
-        words.append(
-            f"{n:.1f} ± {error:.1f} (Ref. {k} of [1], {len(x)} tests, {min(groups[k])[0]:.0f} to {max(groups[k])[0]:.0f} MPa)".replace(
-                "-", "−"
-            )
-        )
+        stresses = f"{min(groups[k])[0]:.0f} to {max(groups[k])[0]:.0f}"
+        found.append([k, str(len(x)), stresses, f"{n:.1f} ± {error:.1f}".replace("-", "−")])
+    return found
+
+
+def published() -> str:
+    words = [
+        f"{n} (Ref. {k} of [1], {tests} tests, {stresses} MPa)"
+        for k, tests, stresses, n in other_products()
+    ]
     return f"Minimum creep rates of other authors on other P92 products at 650 °C, plotted in Fig. 7 of [1], give the exponents {', '.join(words)}. The errors contain the scatter of these few tests. The fits of [1] to all sources have exponents of 3.3 from 40 to 85 MPa, 5.8 from 85 to 140 MPa and 22 above."
 
 
@@ -577,6 +578,7 @@ def energies() -> tuple[str, list]:
     for cold, hot in PAIRS:
         one, other = data[cold], data[hot]
         t1, t2 = (float(about[k]["celsius"]) for k in (cold, hot))
+        stiff = [modulus(t + KELVIN, "ferrite") for t in (t1, t2)]
         first = 0.09 if "JRC" in cold else 0.3
         one, other = (c[c[:, 0] >= first] for c in (one, other))
         low, high = one[:, 1].min() * 1.01, other[:, 1].max() * 0.99
@@ -585,8 +587,8 @@ def energies() -> tuple[str, list]:
         for width in WIDTHS[2:]:
             a, b = local(one, s, width), local(other, s, width)
             if a and b:
-                ease = (1 / (t1 + KELVIN) - 1 / (t2 + KELVIN)) / GAS * 1000
-                values.append(math.log(b["rate"] / young(t2) / (a["rate"] / young(t1))) / ease)
+                ease = (1 / (t1 + KELVIN) - 1 / (t2 + KELVIN)) / GAS
+                values.append(math.log(b["rate"] / stiff[1] / (a["rate"] / stiff[0])) / ease)
                 times = a["hours"], b["hours"]
         if not values:
             continue
@@ -606,7 +608,7 @@ def common() -> str:
     t, s, rate, life = (
         np.array([float(r[k]) for r in rows]) for k in ("celsius", "stress", "rate", "rupture")
     )
-    ease = -1000 / GAS * (1 / (t + KELVIN) - np.mean(1 / (t + KELVIN)))
+    ease = -1 / GAS * (1 / (t + KELVIN) - np.mean(1 / (t + KELVIN)))
     terms = np.column_stack([np.ones(len(t)), np.log(s / s.mean()), ease])
     found = []
     for y in (np.log(rate), -np.log(life), np.log(rate * life)):

@@ -1,27 +1,27 @@
-"""Data of the graphs on the energy at a crack tip. Four minutes on 4 cores, with numpy, scipy and sympy.
+"""Data of the graphs on the energy at a crack tip. Four minutes on 4 cores, with numpy, scipy and
+sympy.
 
-python -B data/crack-tip-energy-extract.py
+uv run data/crack-tip-energy-extract.py
 
-The curves come from the finite element programs of drafts/crack-tip-energy, on the finer mesh. The other
-numbers are read from the tables of its README, so that a graph and a table cannot differ.
+The curves come from the finite element programs of drafts/crack-tip-energy, on the finer mesh. The
+other numbers are read from the tables of its README, so that a graph and a table cannot differ.
 """
 
 import json
-import re
-import sys
 from multiprocessing import Pool
 from pathlib import Path
 
 import numpy as np
+import opening_mode
+import tip_numbers
+from common.tables import printed
 from scipy.integrate import quad
 
 HERE = Path(__file__).resolve().parent
-DRAFT = HERE.parent.parent / "crack-tip-energy"
-sys.path.insert(0, str(DRAFT))
-import opening_mode
-import tip_numbers
-
-EXPONENTS = (2.0, 2.5, 3.0, 4.0, 6.0, 9.82)
+README = "crack-tip-energy/README.md"
+RADII = (1e-1, 1e-2, 1e-3, 1e-4, 1e-5)  # columns of the flux in Tables 3 and 4
+ANTI = 72  # cells along the radius in anti-plane shear, the finer mesh of tip_numbers.py
+FINE = {"anti": 2 * ANTI**2, "open": 2 * opening_mode.MESHES[-1] ** 2}  # all cells
 
 
 def short(x):
@@ -43,7 +43,7 @@ def thin(o, top):
 def curve(case):
     mode, n, size = case
     if mode == "anti":
-        o, res = tip_numbers.solve(n, size, 1e-6, 72)
+        o, res = tip_numbers.solve(n, size, 1e-6, ANTI)
         assert res < 1e-5
         supply = o[-1, 1]
     else:
@@ -77,51 +77,65 @@ def family(q):
     return 2 * quad(outer, 1e-9, 1, limit=200, epsrel=1e-7)[0]
 
 
-def rows(text, title):
-    """rows of the table that follows the title"""
-    part = text.split(f"**{title}", 1)[1]
-    lines = re.search(r"\n\n((?:\|.*\n)+)", part)[1].strip().split("\n")
-    return [[c.strip() for c in x.strip("|").split("|")] for x in lines[2:]]
+def numbers(cells):
+    return [float(c) for c in cells]
 
 
-if __name__ == "__main__":
-    text = (DRAFT / "README.md").read_text()
-    with Pool(4) as pool:
-        cases = [(m, n, s) for m in ("open", "anti") for n in EXPONENTS[::-1] for s in (1.0, 100.0)]
-        curves = dict(pool.map(curve, cases, 1))
-    table = []
-    for mode, title in (("anti", "Table 3"), ("open", "Table 4")):
-        for c in rows(text, title):
-            table.append(
+def cracks():
+    """Tables 3 and 4: one entry for each exponent, size of the body and mesh."""
+    found = []
+    for mode, name, title in (("anti", "numbers", "Table 3"), ("open", "opening mode", "Table 4")):
+        for n, size, cells, *row in printed(README, name, f"**{title}")[1]:
+            slope, _, stress, limit, gap = row[len(RADII) :]
+            found.append(
                 {
                     "mode": mode,
-                    "n": float(c[0]),
-                    "R": float(c[1]),
-                    "cells": int(c[2]),
-                    "flux": [float(x) for x in c[3:8]],
-                    "slope": float(c[8]),
-                    "stress": float(c[10]),
-                    "limit": float(c[11]),
-                    "gap": float(c[12].rstrip(" %")),
+                    "n": float(n),
+                    "R": float(size),
+                    "cells": int(cells),
+                    "flux": numbers(row[: len(RADII)]),
+                    "slope": float(slope),
+                    "stress": float(stress),
+                    "limit": float(limit),
+                    "gap": float(gap.rstrip(" %")),
                 }
             )
-    for t in table:  # the curves are those of the tables
-        if t["cells"] in (10368, 16200):
-            c = curves[f"{t['mode']}-{t['R']:g}-{t['n']:g}"]
-            for r, f in zip((1e-1, 1e-2, 1e-3, 1e-4, 1e-5), t["flux"], strict=True):
-                here = np.exp(np.interp(np.log(r), np.log(c["r"]), np.log(c["flux"])))
-                assert abs(here / f - 1) < 0.01, (t, r, here, f)
-    random = [
-        {"n": float(c[0]), "s": float(c[1]), "flux": [float(x) for x in c[2:]]}
-        for c in rows(text, "Table 1")
+    return found
+
+
+def compare(table, curves):
+    """The curves are those of the tables."""
+    for t in table:
+        if t["cells"] != FINE[t["mode"]]:
+            continue
+        c = curves[f"{t['mode']}-{t['R']:g}-{t['n']:g}"]
+        here = np.exp(np.interp(np.log(RADII), np.log(c["r"]), np.log(c["flux"])))
+        assert np.abs(here / t["flux"] - 1).max() < 0.01, (t, here)
+
+
+def main():
+    exponents = opening_mode.EXPONENTS[::-1]
+    cases = [
+        (mode, n, size) for mode in ("open", "anti") for n in exponents for size in (1.0, 100.0)
     ]
-    wake = [[float(x) for x in c[1:]] for c in rows(text, "Table 2")]
-    elastic = [[float(x) for x in c[2:]] for c in rows(text, "Table 5")]
-    for name, value in (
-        ("curves", curves),
-        ("family", [[round(q, 2), short(family(q))] for q in np.arange(0.5, 1.951, 0.05)]),
-        ("tables", {"cracks": table, "random": random, "wake": wake, "elastic": elastic}),
-    ):
+    with Pool(4) as pool:
+        curves = dict(pool.map(curve, cases, 1))
+    tables = {
+        "cracks": cracks(),
+        "random": [
+            {"n": float(n), "s": float(s), "flux": numbers(flux)}
+            for n, s, *flux in printed(README, "numbers", "**Table 1")[1]
+        ],
+        "wake": [numbers(row[1:]) for row in printed(README, "numbers", "**Table 2")[1]],
+        "elastic": [numbers(row[2:]) for row in printed(README, "opening mode", "**Table 5")[1]],
+    }
+    compare(tables["cracks"], curves)
+    powers = [[round(q, 2), short(family(q))] for q in np.arange(0.5, 1.951, 0.05)]
+    for name, value in {"curves": curves, "family": powers, "tables": tables}.items():
         path = HERE / f"crack-tip-energy-{name}.json"
         path.write_text(json.dumps(value, separators=(",", ":")) + "\n")
         print(path.name, path.stat().st_size)
+
+
+if __name__ == "__main__":
+    main()

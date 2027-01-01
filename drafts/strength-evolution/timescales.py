@@ -6,16 +6,14 @@ factor D(T) for creep and every change of the microstructure, or with two. The f
 evaluated at stresses inside their ranges.
 """
 
-import csv
 import math
 from collections import defaultdict
-from pathlib import Path
 
 import numpy as np
+from common.constants import GAS, KELVIN
+from common.tables import creep_tests, read
 
-HERE = Path(__file__).parent
-GAS = 8.314462618  # J/(mol K)
-KELVIN = 273.15
+SOURCE = "doe-id14712-5"  # source [2] in creep-data
 MODULUS = 5.5  # kJ/mol, temperature dependence of the elastic modulus of ferrite, 500 to 650 °C
 DIFFUSION = 251  # kJ/mol, self-diffusion in ferrite
 FREE = np.arange(0, 81, 1.0)  # values of theta, kJ/mol
@@ -31,11 +29,11 @@ POINTS = {"high": ((550, 180), (575, 150), (600, 140)), "low": ((600, 90), (625,
 def heats(lowest: float = 0) -> dict[str, np.ndarray]:
     """T in °C, stress in MPa, time to rupture in h and rate in 1/h of heats with at least ten tests."""
     found = defaultdict(list)
-    with open(HERE / "data" / "creep-tests.csv", encoding="utf-8") as file:
-        for r in csv.DictReader(file):
-            found[f"{r['product']} {r['heat']}"].append(
-                [float(r[k]) for k in ("celsius", "stress", "rupture", "rate")]
-            )
+    for r in creep_tests():
+        if r["source"] == SOURCE and r["rupture_h"] and r["rate_percent_per_h"]:
+            test = [float(r[k]) for k in ("celsius", "stress_MPa", "rupture_h")]
+            rate = float(r["rate_percent_per_h"]) / 100
+            found[f"{r['product']} {r['heat']}"].append([*test, rate])
     tests = {k: np.array(v) for k, v in found.items() if len(v) >= 10}
     tests = {k: v for k, v in tests.items() if len(set(v[:, 0])) > 1}
     return {k: v[v[:, 0] >= lowest] for k, v in tests.items()}
@@ -43,7 +41,7 @@ def heats(lowest: float = 0) -> dict[str, np.ndarray]:
 
 def ease(celsius: np.ndarray) -> np.ndarray:
     """-1/(R_g T), zero at 550 °C, so that coefficients are activation energies in kJ/mol."""
-    return -1000 / GAS * (1 / (celsius + KELVIN) - 1 / (550 + KELVIN))
+    return -1 / GAS * (1 / (celsius + KELVIN) - 1 / (550 + KELVIN))
 
 
 def own(sets: list[np.ndarray]) -> np.ndarray:
@@ -187,8 +185,8 @@ def check() -> str:
 
 def nims() -> tuple[str, list]:
     """Exponents and activation energies from the fits of [8]: log10 y = P(log10 σ)/T - C."""
-    with open(HERE / "data" / "nims.csv", encoding="utf-8") as file:
-        fits = {(r["product"], r["regime"], r["quantity"]): r for r in csv.DictReader(file)}
+    rows = read("stress-exponent/data/nims.csv")
+    fits = {(r["product"], r["regime"], r["quantity"]): r for r in rows}
     lines = [
         "| Product | T, °C | σ, MPa | n of R | Q of R | Q of 1/t_r | Difference ΔQ | Δn | ΔQ/Δn | ΔQ − θ_μ Δn |",
         "|---|---|---|---|---|---|---|---|---|---|",
@@ -206,7 +204,7 @@ def nims() -> tuple[str, list]:
                     out.append(
                         (
                             sign * slope / (celsius + KELVIN),
-                            -sign * value * math.log(10) * GAS / 1000,
+                            -sign * value * math.log(10) * GAS,
                         )
                     )
                 (n, q), (m, p) = out

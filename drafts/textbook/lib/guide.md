@@ -72,7 +72,7 @@ A page is `pages/<slug>.html`, only the contents below the title. The order of t
 | `<!-- known: d i j -->` | letters that need no definition (differential, indices explained in the text) |
 | `<a href="slug.html">` | link to another page, with your own words. `slug.html#eq-name` leads to an equation |
 | `<file path="creep-data/README.md"></file>` | link to a file of the repository, with its name or your own words. The path starts below `drafts/` |
-| `<datatable file="flux" name="largest"></datatable>` | table of numbers from `data/flux.json`, which a program writes as `{"tables": {"largest": {"head": […], "rows": [[…]]}}}`. With `"text": true` it is a table of words. Do not copy numbers into a page |
+| `<datatable file="flux" name="largest"></datatable>` | table of numbers from `data/flux.json`, which a program writes as `{"tables": {"largest": {"head": […], "rows": [[…]]}}}`. A column that holds numbers is set to the right. With `"text": true` it is a table of words. Do not copy numbers into a page |
 | `<sections></sections>`, `<parts></parts>` | list of the sections of the chapter, list of all parts and chapters, from `book.json` |
 
 References and citations work in the captions and labels of graphs as well, as plain text. An equation there is one of the page that

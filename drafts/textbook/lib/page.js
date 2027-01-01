@@ -53,11 +53,15 @@ function symbolList(text, symbols) {
   return `<div class="symbols${rows.length > 5 ? " wide" : ""}"><p>Symbols</p><dl>${items}</dl></div>`;
 }
 
-/** A table of data/<file>.json: {"tables": {name: {head: […], rows: [[…]], text: true}}}. A program writes it, so that no number is typed. */
+const NUMBER = /^[\s(±−+<>≤≥-]*\$?[\d.]/;
+
+/** A table of data/<file>.json: {"tables": {name: {head: […], rows: [[…]], text: true}}}. A program writes it, so that no number is typed.
+ * A column with numbers is set to the right. With `text` the rows are set below each other on a phone. */
 function dataTable(model, file, name) {
   const table = JSON.parse(model.read(`data/${file}.json`)).tables?.[name];
   if (!table) throw new Error(`no table ${name} in data/${file}.json`);
-  const row = (cells, tag) => `<tr>${cells.map((c) => `<${tag}${table.text ? "" : ' class="n"'}>${c}</${tag}>`).join("")}</tr>`;
+  const numbers = table.head.map((_, i) => !table.text && table.rows.some((r) => NUMBER.test(r[i])));
+  const row = (cells, tag) => `<tr>${cells.map((c, i) => `<${tag}${numbers[i] ? ' class="n"' : ""}>${c}</${tag}>`).join("")}</tr>`;
   return `<div class="scroll"><table${table.text ? ' class="stack"' : ""}><thead>${row(table.head, "th")}</thead><tbody>\n${table.rows.map((r) => row(r, "td")).join("\n")}\n</tbody></table></div>`;
 }
 

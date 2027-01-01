@@ -1,24 +1,51 @@
-"""Extracts the data of graphs/stress-exponent-theory.js from the drafts: python3 data/stress-exponent-theory-extract.py"""
-import csv
+"""Extracts the data of graphs/stress-exponent-theory.js from the drafts:
+uv run data/stress-exponent-theory-extract.py"""
+
 import json
-import re
 from pathlib import Path
-OUT = Path(__file__).resolve().parent
-D = OUT.parents[1]
-sets = {}
-for r in csv.DictReader((D / "stress-exponent/data/two_speeds.csv").open()):
-    if float(r["step"]) == 1:
-        sets.setdefault((int(r["slower"]), int(r["cell"])), []).append([float(r["ratio"]), float(r["rate"]), float(r["error"])])
-page = (D / "creep-exponent/README.md").read_text()
-def table(name):
-    t = re.search(rf"<!-- {name} -->\n(.*?)\n<!-- end", page, re.S)[1].splitlines()
-    return [[c.strip().strip("*") for c in l.strip("|").split("|")] for l in t]
-pair = lambda c: [float(v) for v in c.split(" ± ")]
-free = [[float(r[0]), *pair(r[1])] for r in table("free")[2:]]
-(OUT / "stress-exponent-theory-simulation.json").write_text(json.dumps({
-    "source": "stress-exponent/data/two_speeds.csv (time step 1) and Table 3 of creep-exponent/README.md",
-    "sets": [{"S": s, "L": l, "points": p} for (s, l), p in sets.items()], "free": free}, separators=(",", ":")) + "\n")
-t = table("sum")
-(OUT / "stress-exponent-theory-sums.json").write_text(json.dumps({
-    "source": "Table 1 of creep-exponent/README.md",
-    "columns": t[0][1:], "rows": {r[0]: [pair(c.strip("*")) for c in r[1:]] for r in t[2:]}}, separators=(",", ":"), ensure_ascii=False) + "\n")
+
+from common.tables import printed, read
+
+HERE = Path(__file__).resolve().parent
+README = "creep-exponent/README.md"
+
+
+def pair(cell):
+    """Value and standard error."""
+    return [float(v) for v in cell.split(" ± ")]
+
+
+def write(name, value):
+    text = json.dumps(value, separators=(",", ":"), ensure_ascii=False)
+    (HERE / f"stress-exponent-theory-{name}.json").write_text(text + "\n", encoding="utf-8")
+
+
+def simulation():
+    """Creep rates with a mobility that is reduced below a strength, and rates without friction."""
+    sets = {}
+    for r in read("stress-exponent/data/two_speeds.csv"):
+        if float(r["step"]) == 1:
+            point = [float(r[k]) for k in ("ratio", "rate", "error")]
+            sets.setdefault((int(r["slower"]), int(r["cell"])), []).append(point)
+    _, rows = printed(README, "free")
+    return {
+        "source": "stress-exponent/data/two_speeds.csv (time step 1) and Table 3 of "
+        "creep-exponent/README.md",
+        "sets": [{"S": slower, "L": cell, "points": p} for (slower, cell), p in sets.items()],
+        "free": [[float(stress), *pair(rate)] for stress, rate, _ in rows],
+    }
+
+
+def sums():
+    """The exponents of stress, lengths and friction, and their sum."""
+    head, rows = printed(README, "sum")
+    return {
+        "source": "Table 1 of creep-exponent/README.md",
+        "columns": head[1:],
+        "rows": {name: [pair(cell) for cell in cells] for name, *cells in rows},
+    }
+
+
+if __name__ == "__main__":
+    write("simulation", simulation())
+    write("sums", sums())

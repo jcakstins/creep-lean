@@ -1,6 +1,6 @@
 """Data of the graphs in graphs/exponent-data.js and graphs/strength-evolution.js.
 
-Run from any folder: python3 -B exponent-strength-extract.py
+Run: uv run data/exponent-strength-extract.py
 Reads the data files of drafts/stress-exponent and drafts/strength-evolution with the programs of
 these drafts (compare.py, changes.py, evaluate.py) and writes exponent-data-*.json and
 strength-*.json next to this file.
@@ -8,19 +8,16 @@ Creep rates are written in 1/h. Lines are given only within the range of the tes
 
 import json
 import math
-import sys
 from pathlib import Path
 
+import changes
+import compare
+import evaluate
+import numpy as np
+from common.constants import GAS, KELVIN, modulus
+from common.tables import read
+
 HERE = Path(__file__).parent
-DRAFTS = HERE.parent.parent
-sys.path[:0] = [str(DRAFTS / "stress-exponent"), str(DRAFTS / "strength-evolution")]
-
-import changes  # noqa: E402
-import compare  # noqa: E402
-import evaluate  # noqa: E402
-import numpy as np  # noqa: E402
-
-GAS, KELVIN = compare.GAS, compare.KELVIN
 
 
 def brief(x, digits=4):
@@ -48,7 +45,7 @@ def grade91():
         x, mean = np.log(s) - np.log(s).mean(), np.log(s).mean()
         middle = t.mean()
         inverse = 1 / t - 1 / middle
-        fall = np.log(compare.modulus(t, "ferrite") / compare.modulus(middle, "ferrite"))
+        fall = np.log(modulus(t, "ferrite") / modulus(middle, "ferrite"))
         one = np.ones(len(y))
 
         def solve(columns, y=y):
@@ -77,7 +74,7 @@ def grade91():
             )
             g = np.geomspace(s[here].min(), s[here].max(), 14)
             a, b = np.log(g) - mean, 1 / kelvin - 1 / middle
-            m = math.log(compare.modulus(kelvin, "ferrite") / compare.modulus(middle, "ferrite"))
+            m = math.log(modulus(kelvin, "ferrite") / modulus(middle, "ferrite"))
             w = a - theta / GAS * b
             curves = {
                 "i": ci[0] + ci[1] * a + ci[2] * b,
@@ -178,7 +175,7 @@ def increments():
     (Table 12)."""
     fits = {p: changes.Softening(*v) for p, v in compare.grade91().items()}
     groups, strains = {}, {}
-    for r in compare.read(compare.DATA / "increments.csv"):
+    for r in read(compare.DATA / "increments.csv"):
         key = f"{float(r['celsius']):.0f}", float(r["stress"])
         strains.setdefault(key, []).append(
             [100 * float(r["strain"]), 1 / (1 - float(r["internal"]))]
@@ -217,7 +214,7 @@ def increments():
             float(r["rate"]) / 100,
             "upper bound" in r["note"],
         ]
-        for r in compare.read(compare.DATA / "aged.csv")
+        for r in read(compare.DATA / "aged.csv")
     ]
     write(
         "exponent-data-changes",

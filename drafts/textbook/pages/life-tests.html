@@ -47,15 +47,7 @@ $t'$ | time as variable of integration | h
 $\Gamma(t')$ | all crack fronts together at the time $t'$ | none
 $s$ | length along the fronts | m
 </symbols>
-<div class="scroll" style="position:relative"><table><thead><tr><th>Cracks</th><th class="n">Tips</th><th class="n">$b$ for $n=3$</th><th class="n">$b$ for $n=10$</th></tr></thead><tbody>
-<tr><td>one at an edge</td><td class="n">1</td><td class="n">0.96 to 0.98</td><td class="n">0.89 to 0.94</td></tr>
-<tr><td>one in the middle</td><td class="n">2</td><td class="n">0.92 to 0.94</td><td class="n">0.79 to 0.87</td></tr>
-<tr><td>two of unequal length</td><td class="n">4</td><td class="n">0.74 to 0.92</td><td class="n">0.72 to 0.86</td></tr>
-<tr><td>one at an edge, one inside</td><td class="n">3</td><td class="n">0.86 to 0.96</td><td class="n">0.69 to 0.90</td></tr>
-<tr><td>five small</td><td class="n">10</td><td class="n">0.76 to 0.94</td><td class="n">0.42 to 0.88</td></tr>
-<tr><td>two on parallel planes</td><td class="n">4</td><td class="n">0.83 to 0.96</td><td class="n">0.15 to 0.92</td></tr>
-<tr><td>four on parallel planes</td><td class="n">8</td><td class="n">0.77 to 0.97</td><td class="n">0.50 to 0.89</td></tr>
-</tbody></table></div>
+<datatable file="tables" name="energy-balance"></datatable>
 <p class="note">Lowest and highest value during the growth, 100 elements across the width (README.md, first table).</p>
 <p>By the definition of $\Cstar$ as the rise of $\Omega$ per new crack area, $b$ is 1 in an exact calculation. In the program it is lower, because a tip keeps its speed while it crosses an element. The error is largest just before cracks join. With 200 elements $b$ rises, for one crack in the middle and $n=3$ from 0.92 to 0.96 at the lowest. A value below 1 makes the guaranteed time look shorter than it is. So the distance from the limit 1 in the graph is partly numerical.</p>
 
@@ -215,14 +207,7 @@ $\kappa'$ | any factor on the velocity, in Lean <code>k</code> | none
 
 <h3>Closeness of the least time</h3><status kind="computed"></status>
 <p>A plate of width and length 1 has one crack in the middle that grows from 0.1 to 0.6 of the width, with $q=0.85$. The life is calculated from the slope of $\Omega$ between the two bounds.</p>
-<div class="scroll" style="position:relative"><table><thead><tr><th class="n">$n$</th><th class="n">Files (crack lengths)</th><th class="n">Least time</th><th class="n">Life</th><th class="n">Least time/life</th></tr></thead><tbody>
-<tr><td class="n">3</td><td class="n">2</td><td class="n">0.1164</td><td class="n">0.2137</td><td class="n">0.54</td></tr>
-<tr><td class="n">3</td><td class="n">6</td><td class="n">0.2036</td><td class="n">0.2137</td><td class="n">0.95</td></tr>
-<tr><td class="n">3</td><td class="n">11</td><td class="n">0.2082</td><td class="n">0.2137</td><td class="n">0.97</td></tr>
-<tr><td class="n">10</td><td class="n">2</td><td class="n">0.001833</td><td class="n">0.0477</td><td class="n">0.04</td></tr>
-<tr><td class="n">10</td><td class="n">6</td><td class="n">0.04169</td><td class="n">0.0477</td><td class="n">0.87</td></tr>
-<tr><td class="n">10</td><td class="n">11</td><td class="n">0.04574</td><td class="n">0.0477</td><td class="n">0.96</td></tr>
-</tbody></table></div>
+<datatable file="tables" name="plate-files"></datatable>
 <p class="note">Times in the units of the calculation (README.md, table of the program).</p>
 
 <h3>Safeguards</h3>

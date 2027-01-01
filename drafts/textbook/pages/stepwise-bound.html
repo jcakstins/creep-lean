@@ -149,11 +149,7 @@ $\Cstar(\alpha)$ | $\Cstar$ when the grown area is $\alpha$ | MJ/(m² h)
 
 <h2 id="example">Example</h2><status kind="computed"></status>
 <p>The draft computes a pipe under internal pressure with a ring crack that grows from the outside, from 4 to 16 mm deep in a wall of 40 mm (README.md, table of the pipe). The pipe and its loads are made up. The creep law is $\rate=A\sigma^n$ with $n=10.18$ for Type 316H steel at 550 °C and with twice the constant $A$ of this steel, as a margin for scatter (sources in <a href="early-creep.html#pipe">[[^early-creep]]</a>). The growth law has $D=16.26$ mm/h per (N/(mm h))$^{0.85}$ and $q=0.85$. The greatest front length is $S=1168.7$ mm, so that $D\,S=19\,003$. The program gives a lower value of the creep power for 4 mm and upper values for the later depths. The units are N, mm and h.</p>
-<div class="scroll" style="position:relative"><table><thead><tr><th class="n">Step $i$</th><th class="n">$\alpha_{i+1}-\alpha_i$</th><th class="n">$U_i$</th><th class="n">$U_{i+1}$</th><th class="n">$p_i$</th><th class="n">$p_i^{-q}$</th><th class="n">Time of the step in h</th><th class="n">Sum in h</th></tr></thead><tbody>
-<tr><td class="n">0</td><td class="n">4624.4</td><td class="n">0.0023933</td><td class="n">0.0046561</td><td class="n">4.893·10<sup>−7</sup></td><td class="n">231 126</td><td class="n">56 245</td><td class="n">56 245</td></tr>
-<tr><td class="n">1</td><td class="n">4523.9</td><td class="n">0.0046561</td><td class="n">0.014679</td><td class="n">2.216·10<sup>−6</sup></td><td class="n">64 024</td><td class="n">15 242</td><td class="n">71 487</td></tr>
-<tr><td class="n">2</td><td class="n">4423.4</td><td class="n">0.014679</td><td class="n">0.057667</td><td class="n">9.718·10<sup>−6</sup></td><td class="n">18 220</td><td class="n">4 241</td><td class="n">75 728</td></tr>
-</tbody></table></div>
+<datatable file="tables" name="pipe-steps"></datatable>
 <ol>
 <li>The slopes rise, so that the condition on the slopes is fulfilled.</li>
 <li>The time of a step is $\Delta\alpha_i\,p_i^{-q}/(D\,S)$. For step 0: $4624.4\cdot231\,126/19\,003=56\,245$ h.</li>

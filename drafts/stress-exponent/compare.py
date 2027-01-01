@@ -18,6 +18,8 @@ from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
+from common.constants import GAS, KELVIN, modulus, theta_modulus
+from common.tables import read
 from scipy.optimize import least_squares, nnls
 from scipy.stats import binomtest, chi2
 from scipy.stats import f as fisher
@@ -26,42 +28,20 @@ from scipy.stats import t as student
 HERE = Path(__file__).parent
 DATA = HERE / "data"
 CASTS = HERE / "../../series/papers/part-9-probabilistic-creep/numerics/src/part9/data"
-GAS = 8.314462618e-3  # kJ/(mol K)
 BOLTZMANN = 1.380649e-23
-KELVIN = 273.15
-# Frost and Ashby, Deformation-Mechanism Maps, Table 8.1: shear modulus at 300 K in MPa, its slope times
-# 1810 K over itself (footnote * of the table), Burgers vector, D0 and Q of self-diffusion
-STEELS = {
-    "austenite": (8.1e4, -0.85, 2.58e-10, 3.7e-5, 280),
-    "ferrite": (8.1e4, -1.09, 2.48e-10, 2.0e-4, 251),
-}
+# Frost and Ashby, Deformation-Mechanism Maps, Table 8.1: Burgers vector, D0 and Q of self-diffusion
+STEELS = {"austenite": (2.58e-10, 3.7e-5, 280), "ferrite": (2.48e-10, 2.0e-4, 251)}
 ALLOY = 302.5  # self-diffusion in CrMnFeCoNi, the middle of 288 to 317 kJ/mol
-DIFFUSION = STEELS["austenite"][4]
-
-
-def modulus(kelvin, steel="austenite"):
-    start, slope, *_ = STEELS[steel]
-    return start * (1 + slope * (kelvin - 300) / 1810)
-
-
-def theta_modulus(kelvin, steel="austenite"):
-    """How fast the modulus falls, as a theta in kJ/mol."""
-    start, slope, *_ = STEELS[steel]
-    return -GAS * kelvin**2 * start * slope / 1810 / modulus(kelvin, steel)
+DIFFUSION = STEELS["austenite"][2]
 
 
 def natural(stress, kelvin, steel="austenite"):
     """D mu b/(k T) (stress/mu)^3 in 1/s: the size of the rate if nothing but the modulus and
     self-diffusion matters."""
-    *_, burgers, d0, heat = STEELS[steel]
+    burgers, d0, heat = STEELS[steel]
     mu = modulus(kelvin, steel)
     diffusion = d0 * np.exp(-heat / GAS / kelvin)
     return diffusion * mu * 1e6 * burgers / (BOLTZMANN * kelvin) * (stress / mu) ** 3
-
-
-def read(path: Path) -> list[dict[str, str]]:
-    with path.open(encoding="utf-8") as file:
-        return list(csv.DictReader(file))
 
 
 def number(text: str) -> float | None:
@@ -694,9 +674,9 @@ def fitted(product: str, regime: str, stress: float, kelvin: float) -> tuple[flo
     row = next(
         r
         for r in read(DATA / "nims.csv")
-        if r["material"] == f"Grade 91 {product}, NIMS" and r["regime"] == regime
+        if (r["product"], r["regime"], r["quantity"]) == (product, regime, "rate")
     )
-    d, x = [float(row[k]) for k in ("d0", "d1", "d2", "d3")], math.log10(stress)
+    d, x = [float(row[k]) for k in ("c0", "c1", "c2", "c3")], math.log10(stress)
     p = sum(v * x**i for i, v in enumerate(d))
     slope = sum(i * v * x ** (i - 1) for i, v in enumerate(d) if i)
     return p / kelvin - float(row["C"]), slope / kelvin, -GAS * math.log(10) * p
@@ -733,7 +713,7 @@ def ranges() -> list[dict]:
         else:
             n1, q1, n2, q2 = (float(row[k]) for k in ("n_low", "Q_low", "n_high", "Q_high"))
         matrix = row["matrix"]
-        diffusion = STEELS[matrix][4] if matrix in STEELS else ALLOY
+        diffusion = STEELS[matrix][2] if matrix in STEELS else ALLOY
         line = diffusion + (q2 - diffusion) / (n2 - 3) * (n1 - 3)
         fall = theta_modulus((low + high) / 2, matrix) if matrix in STEELS else math.nan
         found.append(

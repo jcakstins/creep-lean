@@ -58,8 +58,9 @@ test("a table of numbers is taken from a file that a program wrote", () => {
   const table = '<datatable file="numbers" name="flux"></datatable>';
   const { model, folder } = small([part("One", chapter("a"))], { a: table });
   assert.throws(() => render(model, "a", folder), /numbers.json/);
-  fs.writeFileSync(path.join(folder, "data/numbers.json"), JSON.stringify({ tables: { flux: { head: ["$n$"], rows: [["3"], ["4"]] } } }));
-  assert.equal(render(model, "a", folder).match(/<td class="n">/g).length, 2);
+  fs.writeFileSync(path.join(folder, "data/numbers.json"), JSON.stringify({ tables: { flux: { head: ["Test", "$n$"], rows: [["EFU-1", "−3"], ["all", ""]] } } }));
+  const html = render(model, "a", folder);
+  assert.ok(html.includes('<th>Test</th><th class="n">') && html.includes('<td>EFU-1</td><td class="n">−3</td>'));
 });
 
 test("an unknown page or equation stops the build", () => {

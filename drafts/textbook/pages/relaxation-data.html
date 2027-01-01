@@ -57,12 +57,7 @@ $f$ | function that gives the logarithm of the creep rate from stress, temperatu
 <p><status kind="data">Data: P92 pipe, 650 °C</status> At 60 MPa the four relaxation tests have creep rates from $7.6\cdot10^{-7}$ to $5.5\cdot10^{-4}$ 1/h, which differ by a factor of about 700. The graph is on the <a href="strength-evolution.html">chapter page</a>. In this pipe, the creep rate during relaxation is therefore not a function of stress and temperature alone.</p>
 <h3>Comparison with creep strain or time as the state</h3>
 <p>Two common laws take the creep strain or the time as the only state variable. At equal stress and temperature, such a law gives the same creep rate in relaxation and in creep if the creep strain or the time is the same. The table shows the measured ratio of the two rates.</p>
-<div class="scroll"><table><thead><tr><th>Test</th><th class="n">Stress, MPa</th><th class="n">Time, h</th><th class="n">Equal strain</th><th class="n">Equal time</th></tr></thead><tbody>
-<tr><td style="white-space:nowrap">EFU-1</td><td class="n">80</td><td class="n">14</td><td class="n">0.24</td><td class="n">0.35</td></tr>
-<tr><td style="white-space:nowrap">EFU-1</td><td class="n">60</td><td class="n">153</td><td class="n">0.24</td><td class="n">0.27</td></tr>
-<tr><td style="white-space:nowrap">EFU-2</td><td class="n">60</td><td class="n">16</td><td class="n">0.28</td><td class="n">0.28</td></tr>
-<tr><td style="white-space:nowrap">EFU-3</td><td class="n">60</td><td class="n">12</td><td class="n">0.53</td><td class="n">0.46</td></tr>
-<tr><td style="white-space:nowrap">EFU-2</td><td class="n">40</td><td class="n">388</td><td class="n">0.17</td><td class="n">0.16</td></tr></tbody></table></div>
+<datatable file="tables" name="rate-ratios"></datatable>
 <p>Columns 4 and 5: creep rate in the relaxation test divided by that of the creep test at the same stress, at the same creep strain and at the same time. EFU-4 at 40 MPa has the ratios 5.8 and 1.5. The strain of the creep test at 40 MPa is not resolved there, and these two values are not used.</p>
 <p><status kind="data">Data: P92 pipe, 650 °C, 40 to 80 MPa</status> In these five cases the creep rate after a decrease of the stress is 0.16 to 0.53 of the value that the two laws predict from the creep test. Neither the creep strain alone nor the time alone is the state of this steel in these tests.</p>
 
@@ -88,10 +83,7 @@ strain
 <div class="box"><h3>Example: EFU-1 at 80 MPa</h3>
 <p>The relaxation test has the creep rate $8.0\cdot10^{-6}$ 1/h after 14 h, and the creep test after 101 h. The measured values are $n_{\mathrm{r}}=10.9$, $E/Z=68{,}700$ MPa and $(\dd\ln\rate/\dd\strain)_{\mathrm{c}}=-615$. Equation [[:e3]] gives</p>
 <eq>n_{\mathrm{i}} = 10.9-\frac{80}{68{,}700}\cdot615 = 10.2</eq></div>
-<div class="scroll"><table><thead><tr><th>Test</th><th class="n">Stress, MPa</th><th class="n">Slope of relaxation</th><th class="n">Constant state</th><th class="n">Range</th></tr></thead><tbody>
-<tr><td style="white-space:nowrap">EFU-1</td><td class="n">80</td><td class="n">10.9</td><td class="n">10.2 ± 0.4</td><td class="n">9.0 to 12.1</td></tr>
-<tr><td style="white-space:nowrap">EFU-2</td><td class="n">60</td><td class="n">10.4</td><td class="n">9.7 ± 0.3</td><td class="n">8.1 to 13.7</td></tr>
-<tr><td style="white-space:nowrap">EFU-3</td><td class="n">60</td><td class="n">12.3</td><td class="n">10.2 ± 0.7</td><td class="n">7.6 to 13.3</td></tr></tbody></table></div>
+<datatable file="tables" name="constant-state"></datatable>
 <p>Column 3 is $n_{\mathrm{r}}$ and column 4 is $n_{\mathrm{i}}$. The error contains the scatter of the points only. The range contains other widths of the fit, from 1.1 to 1.5, and creep rates changed by the factors 0.65 and 1.5.</p>
 <p>Two further points have equal creep rates and are not used. At 120 MPa, EFU-1 gives $11.6\pm1.0$, but the creep curve has only one point at shorter times. At 40 MPa, EFU-4 gives $25\pm36$, which is not a determination. In the seven other combinations of a relaxation test and a stress, the creep rate lies outside the measured range of the creep test.</p>
 <p><status kind="data">Data: P92 pipe, 650 °C, one state variable as a condition</status> If the state of this steel has one variable, the exponent at constant state is about 10 at 60 and 80 MPa. Two relaxation tests with different slopes give the same value at 60 MPa within the error.</p>
@@ -105,12 +97,7 @@ rate
 sigma
 </symbols>
 <p>The creep tests of this pipe at 40 to 100 MPa were interrupted without tertiary creep. Their lowest rates are not necessarily minimum creep rates, and an exponent from them has no clear meaning. Exponents $n_{\mathrm{m}}$ of the minimum creep rate are available for other P92 products, collected in Fig. 7 of the same source:</p>
-<div class="scroll"><table><thead><tr><th>Reference in the source</th><th class="n">Tests</th><th class="n">Stress, MPa</th><th class="n">Exponent</th></tr></thead><tbody>
-<tr><td>13</td><td class="n">3</td><td class="n">76 to 126</td><td class="n">4.4 ± 4.4</td></tr>
-<tr><td>22</td><td class="n">3</td><td class="n">100 to 125</td><td class="n">−0.1 ± 0.8</td></tr>
-<tr><td>23</td><td class="n">5</td><td class="n">75 to 125</td><td class="n">6.2 ± 0.6</td></tr>
-<tr><td>35</td><td class="n">3</td><td class="n">95 to 120</td><td class="n">6.4 ± 1.7</td></tr>
-<tr><td>41</td><td class="n">3</td><td class="n">90 to 110</td><td class="n">8.9 ± 2.4</td></tr></tbody></table></div>
+<datatable file="tables" name="other-products"></datatable>
 <symbols>
 $n_{\mathrm{m}}$ | stress exponent of the minimum creep rate | none
 </symbols>
@@ -128,12 +115,7 @@ $n_{\mathrm{r}}$ | slope of a curve, equation [[:e2]] | none
 </symbols>
 <p><status kind="data">Data: Grade 91, 500 and 550 °C</status> The four tests at 550 °C and the three tests at 500 °C form nine pairs. Each pair is evaluated with points after 0.3, 1 and 10 h and with five widths of the fit from 1.15 to 1.5. Three pairs have a common point in at least one evaluation. There the order of the two rates reverses within the measured range, and the common point follows from continuity (<a href="equal-state.html">statement and proof in [[equal-state]]</a>).</p>
 <p>A rate is used if the standard error of its logarithm is below 0.3. The change of the order is significant if the ratio of the rates differs from 1 on both sides of the common point. The logarithm of this ratio reaches at least 3.1 standard errors below and 54 above 71 MPa, and at least 11 below and 3.7 above 165 MPa. For the third pair with points after 10 h it reaches 1.1 and 0.6, which is not significant.</p>
-<div class="scroll"><table><thead><tr><th>Total strains, %</th><th class="n">Points after, h</th><th class="n">Widths with a point</th><th class="n">Stress, MPa</th><th class="n">First slope</th><th class="n">Second slope</th><th class="n">Difference</th></tr></thead><tbody>
-<tr><td>0.1 and 0.2</td><td class="n">0.3, 1 or 10</td><td class="n">5 of 5</td><td class="n">71</td><td class="n">15.7 to 17.2</td><td class="n">4.8 to 6.8</td><td class="n">7 to 36</td></tr>
-<tr><td>0.3 and 0.4535</td><td class="n">0.3</td><td class="n">5 of 5</td><td class="n">164 to 167</td><td class="n">15.5 to 21.0</td><td class="n">10.1 to 10.4</td><td class="n">4.0 to 12</td></tr>
-<tr><td>0.3 and 0.4535</td><td class="n">1 or 10</td><td class="n">0 of 5</td><td class="n">-</td><td class="n">-</td><td class="n">-</td><td class="n">-</td></tr>
-<tr><td>0.2 and 0.4535</td><td class="n">0.3 or 1</td><td class="n">2 of 5</td><td class="n">113 and 118 to 119</td><td class="n">-</td><td class="n">-</td><td class="n">-</td></tr>
-<tr><td>0.2 and 0.4535</td><td class="n">10</td><td class="n">5 of 5</td><td class="n">110 to 112</td><td class="n">5.3 to 6.4</td><td class="n">12.1 to 12.9</td><td class="n">−8.4 to −3.2</td></tr></tbody></table></div>
+<datatable file="tables" name="common-points"></datatable>
 <p class="note">First and second slope: $n_{\mathrm{r}}$ of the first and of the second test at the common point. Difference: first minus second slope in standard errors. Common points that differ by less than 2 % in stress are counted as one. Where a fit gives several, the slopes are not given.</p>
 <ul>
 <li><b>0.1 and 0.2 %:</b> the common point at 71 MPa is found in every evaluation. The tests reach it after about 500 and 1,650 h. It lies near the end of the test at 0.2 %, whose last point is at 68.7 MPa.</li>

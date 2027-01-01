@@ -219,14 +219,7 @@ $z_{\mathrm e}$ | value of $z$ at the end | h$^\mu$
 <p>That $C(t)$ is at most $h\,R_m(\xi)\,\Cstar$ is an assumption. The formula is that of the procedure R5 as reported by [[@messner-2020()]].</p>
 <h4>Comparison with finite elements</h4><status kind="computed"></status>
 <p>The draft examined the formula with finite elements for a crack that does not grow, in a disc under anti-plane shear, with $m=n+1$, $\xi=t/\tau$ and $\tau=G/\Cstar$. Here $G$ is the elastic energy release rate.</p>
-<div class="scroll" style="position:relative"><table><thead><tr><th class="n">$n$</th><th>Stress on the rim</th><th class="n">Greatest computed $C(t)$ over the formula</th><th class="n">Needed $\tau\,\Cstar/G$</th></tr></thead><tbody>
-<tr><td class="n">3</td><td>$\sin(\vartheta/2)$</td><td class="n">0.98</td><td class="n">0.91</td></tr>
-<tr><td class="n">3</td><td>$\sin\vartheta$</td><td class="n">0.99</td><td class="n">0.97</td></tr>
-<tr><td class="n">5</td><td>$\sin(\vartheta/2)$</td><td class="n">1.13</td><td class="n">1.21</td></tr>
-<tr><td class="n">5</td><td>$\sin\vartheta$</td><td class="n">1.16</td><td class="n">1.34</td></tr>
-<tr><td class="n">10</td><td>$\sin(\vartheta/2)$</td><td class="n">1.52</td><td class="n">1.79</td></tr>
-<tr><td class="n">10</td><td>$\sin\vartheta$</td><td class="n">1.57</td><td class="n">1.93</td></tr>
-</tbody></table></div>
+<datatable file="tables" name="formula-at-tip"></datatable>
 <symbols>
 $G$ | elastic energy release rate per new crack area at loading | MJ/m²
 $\vartheta$ | angle around the crack tip in the disc | rad
@@ -236,12 +229,7 @@ $\vartheta$ | angle around the crack tip in the disc | rad
 
 <h2>Cost for a plate</h2><status kind="computed"></status>
 <p>The draft calculates a plate of width and length 1 with a crack in the middle that grows from 0.1 to 0.6 of the width, without primary creep, with $q=0.7$, $m=1/(1-q)$ and six crack lengths. The table has the rows for $n=5$. All times are given relative to the life in steady creep.</p>
-<div class="scroll" style="position:relative"><table><thead><tr><th class="n">$\tau$ at the start</th><th class="n">Least time, steady creep</th><th class="n">Life with early creep</th><th class="n">Least time, $\tau$ by [[:e6]]</th><th class="n">Least time, shortest $\tau$</th></tr></thead><tbody>
-<tr><td class="n">0.01</td><td class="n">0.95</td><td class="n">0.99</td><td class="n">0.93</td><td class="n">0.94</td></tr>
-<tr><td class="n">0.03</td><td class="n">0.95</td><td class="n">0.97</td><td class="n">0.88</td><td class="n">0.92</td></tr>
-<tr><td class="n">0.1</td><td class="n">0.95</td><td class="n">0.90</td><td class="n">0.73</td><td class="n">0.85</td></tr>
-<tr><td class="n">0.3</td><td class="n">0.95</td><td class="n">0.74</td><td class="n">0.36</td><td class="n">0.66</td></tr>
-</tbody></table></div>
+<datatable file="tables" name="early-plate"></datatable>
 <p class="note">Values: README.md, third table of early creep. The rule [[:e6]] uses the highest stress at the end together with the lowest rate at the start. This makes $\tau$ long.</p>
 
 <h2 id="pipe">Pipe with a ring crack</h2><status kind="computed"></status>
@@ -257,11 +245,7 @@ $\varepsilon_{\mathrm f}$ | creep ductility: creep strain at fracture in a uniax
 </symbols>
 <h3>Least times</h3><status kind="computed"></status>
 <p>$D$ is given in mm/h per (N/(mm h))$^q$. This unit follows from that above by division by $1000^q$.</p>
-<div class="scroll" style="position:relative"><table><thead><tr><th>Growth law</th><th class="n">$D$</th><th class="n">$q$</th><th class="n">Steady creep, h</th><th class="n">Early creep, $\tau=2\,850\,000$ h</th><th class="n">Early creep, twice this $\tau$</th></tr></thead><tbody>
-<tr><td>From ductility, plane strain</td><td class="n">16.26</td><td class="n">0.85</td><td class="n">75 000</td><td class="n">$1.3\cdot10^{-5}$</td><td class="n">$2.6\cdot10^{-7}$</td></tr>
-<tr><td>From ductility, plane stress</td><td class="n">0.3252</td><td class="n">0.85</td><td class="n">3 700 000</td><td class="n">1 000 000</td><td class="n">54 000</td></tr>
-<tr><td>Upper line of long tests ([[@mehmanparast-2016]])</td><td class="n">0.1063</td><td class="n">0.73</td><td class="n">2 100 000</td><td class="n">240 000</td><td class="n">41 000</td></tr>
-</tbody></table></div>
+<datatable file="tables" name="early-pipe"></datatable>
 <p class="note">Values: README.md, table of the growth laws (early_creep.py, with the files of example.py).</p>
 <p>With the first law nothing is left of the guarantee. This does not prove that the cracks are so fast. A lower bound near 0 says nothing. The result depends mostly on the growth law. In addition, R5 uses the formula only for slow growth ([[@messner-2020]]): in one redistribution time the crack may grow by at most half of $K^2/\sigma_{\mathrm{ref}}^2$. The first law breaks this condition.</p>
 <symbols>
