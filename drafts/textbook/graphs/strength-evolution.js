@@ -1,4 +1,4 @@
-// Graphs of chapter 5. Data: data/exponent-strength-extract.py
+// Graphs of [[strength-evolution]]. Data: data/exponent-strength-extract.py
 {
   const P92 = Book.data("strength-p92"), RLX = Book.data("strength-relaxation"), CRS = Book.data("strength-crossings");
   const GAS = 8.314462618e-3, { num, decades, ticks, range } = Book, TEST = { "EFU-1": "blue", "EFU-2": "gold", "EFU-3": "violet", "EFU-4": "red" };
@@ -20,7 +20,7 @@
     caption: () => "P92 pipe at 650 °C. Relaxation tests: creep rates calculated from the decrease of the stress, which was read from Fig. 3 of Khayatzadeh et al. (2017), and the stiffness of the test. Creep tests: Table 3 of the source. The relaxation tests start at different stresses, and time increases from right to left along each line. EFU is the designation of the specimens in the source."
   });
 
-  // --- section 5.1 -----------------------------------------------------------------------------------
+  // --- [[state-equation]] -----------------------------------------------------------------------------------
   const E0 = 170000, rel = t => 150 * (1 + 9 * E0 * 1e-6 * 1.5 ** 10 * t / 150) ** (-1 / 9);
   Book.figure("relaxation-strain", {
     alt: "Clamped bar and the change of elastic strain into creep strain during relaxation", height: 470,
@@ -50,7 +50,7 @@
       a.label(1, 1, "start", { dx: -8, dy: -10, at: "end" });
     },
     legend: () => [["line", "blue", "relaxation, slope *n*_{r}"], ["dash", "ink", "microstructure of the start, slope *n*_{i} = 10"]],
-    values: ({ b, z }) => [[num(10 - z * 120 / 150000 * b, 1), "*n*_{r} at the start, equation (6)"], ["10", "*n*_{i}"], [num(100 * (Math.exp(b * 1e-3) - 1), 0) + " %", "change of the creep rate in creep per 0.1 % strain"]],
+    values: ({ b, z }) => [[num(10 - z * 120 / 150000 * b, 1), "*n*_{r} at the start, equation [[:e6]]"], ["10", "*n*_{i}"], [num(100 * (Math.exp(b * 1e-3) - 1), 0) + " %", "change of the creep rate in creep per 0.1 % strain"]],
     caption: () => "Calculated for a creep rate that changes by the factor exp(*b* *ε*^{c}) with the creep strain, *σ*_{0} = 120 MPa and *E* = 150,000 MPa. Index 0: start. For *b* < 0 (hardening) the rate falls faster than at constant microstructure. Follow-up means that the surrounding structure adds elastic strain, and replaces *E* by *E*/*Z*."
   });
 
@@ -94,7 +94,7 @@
     caption: ({ k }) => `Calculated for d*X*/d*t* = *D* (1 − *X*)/*t*_{0} and @^{c} = *D* (*ε*_{0}/*t*_{0}) exp(−2*X*), with *X*(0) = 0. *t*_{0} and *ε*_{0} are constants. ${k === "t" ? "A larger *D* moves the curve to shorter times by the factor 1/*D*." : "Against *D* *t* the three curves coincide. They are drawn with different widths."}`
   });
 
-  // --- section 5.2 -----------------------------------------------------------------------------------
+  // --- [[equal-state]] -----------------------------------------------------------------------------------
   // creep rate A s^10 exp(Y - X): X = 3 (1 - exp(-30 e)) hardens with the creep strain e in %, Y = r t recovers with time; s = stress / initial stress, elastic strain 0.1 %
   const A = 0.01, X = (e, k = 30) => 3 * (1 - Math.exp(-k * e)), dX = (e, k = 30) => 3 * k * Math.exp(-k * e);
   function history(s, r, relax, last, k = 30) { // [time, stress, creep rate, creep strain]
@@ -161,7 +161,7 @@
     caption: () => "Calculated with *n*_{i} = 10 and *Q*_{i} = 500 kJ/mol, without a change of the state during the tests. *s*_{1} and *s*_{2} are the strengths of the specimens at 500 and 550 °C. ln(*s*_{1}/*s*_{2}) = 0.05, a difference of about 5 %, changes *Q*_{r} by 53 kJ/mol."
   });
 
-  // --- section 5.3 -----------------------------------------------------------------------------------
+  // --- [[relaxation-data]] -----------------------------------------------------------------------------------
   const SETS = { a: [["EFU-1", "blue"], ["EFU-2", "gold"], ["EFU-3", "violet"], ["EFU-4", "red"]], b: [["JAEA 550 0.1", "blue"], ["JAEA 550 0.2", "gold"], ["JAEA 550 0.3", "violet"], ["JAEA 550 0.4535", "red"]], c: [["JAEA 500 0.15", "blue"], ["JAEA 500 0.2", "gold"], ["JAEA 500 0.3", "violet"]] };
   Book.figure("relaxation-measured", {
     alt: "Measured stress against time in relaxation tests on P92 and Grade 91 steel", height: 420,

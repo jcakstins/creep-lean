@@ -16,8 +16,8 @@ $m$ | power of the force in the law of the velocity | none
 <h2>Model</h2>
 <h3>Force on a dislocation</h3>
 <p>The force per unit length on dislocation $i$ has a part from the applied stress and a part from the fields of all other dislocations $j$:</p>
-<eq n="1">\begin{aligned}\boldsymbol f_i ={}& \chi_i\,b\,\sigma\,\boldsymbol e_x + \frac{G b^2}{2\pi(1-\nu)}\,\chi_i\\ &\times\sum_{j,\,\boldsymbol k}\chi_j\;\boldsymbol g\!\left(\boldsymbol r_i-\boldsymbol r_j-L\boldsymbol k\right)\end{aligned}</eq>
-<eq n="2">\begin{aligned}\boldsymbol g(x,y) &= \big(g_x,\ g_y\big),\\ g_x &= \frac{x\,(x^2-y^2)}{(x^2+y^2)^2},\\ g_y &= \frac{y\,(3x^2+y^2)}{(x^2+y^2)^2}\end{aligned}</eq>
+<eq id="e1">\begin{aligned}\boldsymbol f_i ={}& \chi_i\,b\,\sigma\,\boldsymbol e_x + \frac{G b^2}{2\pi(1-\nu)}\,\chi_i\\ &\times\sum_{j,\,\boldsymbol k}\chi_j\;\boldsymbol g\!\left(\boldsymbol r_i-\boldsymbol r_j-L\boldsymbol k\right)\end{aligned}</eq>
+<eq id="e2">\begin{aligned}\boldsymbol g(x,y) &= \big(g_x,\ g_y\big),\\ g_x &= \frac{x\,(x^2-y^2)}{(x^2+y^2)^2},\\ g_y &= \frac{y\,(3x^2+y^2)}{(x^2+y^2)^2}\end{aligned}</eq>
 <symbols>
 $\boldsymbol f_i$ | force per unit length on dislocation $i$, from the applied stress and all other dislocations | N/m
 $\chi_i$ | sign of dislocation $i$, $+1$ or $-1$ | none
@@ -37,9 +37,9 @@ $x, y$ | components of the distance of two dislocations | m
 
 <h3>Velocity, strain and creep rate</h3>
 <p>The velocity of a dislocation may depend on the force, on the whole arrangement, and on lengths $l_i$ and strengths $s_j$ of the material. At separate times an event may happen: two dislocations appear or annihilate. An event also contributes strain, because the plane between the two dislocations has slipped. The creep strain at the time $t$ is defined as</p>
-<eq n="3">\begin{aligned}\strain(t) = \frac{b}{L^2}\bigg[&\sum_i \chi_i\,\Delta x_i(t)\\ &+ \sum_{\text{events}} d_{\mathrm{ev}}\bigg]\end{aligned}</eq>
+<eq id="e3">\begin{aligned}\strain(t) = \frac{b}{L^2}\bigg[&\sum_i \chi_i\,\Delta x_i(t)\\ &+ \sum_{\text{events}} d_{\mathrm{ev}}\bigg]\end{aligned}</eq>
 <p>The creep rate of the material is defined as the limit for a long time and then for a large cell:</p>
-<eq n="4">\rate(\sigma;\,l_i,\,s_j) = \lim_{L\to\infty}\ \lim_{t\to\infty}\ \frac{\strain(t)}{t}</eq>
+<eq id="e4">\rate(\sigma;\,l_i,\,s_j) = \lim_{L\to\infty}\ \lim_{t\to\infty}\ \frac{\strain(t)}{t}</eq>
 <symbols>
 strain
 t
@@ -62,7 +62,7 @@ $s_j$ | characteristic strengths $s_1, s_2, \dots$ of the material, without the 
 <li>the slipped length of an event is divided by $c$;</li>
 <li>the distribution of the arrangements at the start is that of the reduced arrangements.</li></ul>
 <h3>Condition 2: steady creep</h3>
-<p>In every sufficiently large cell a history exists for almost every start, and in every history from this start $\strain(t)/t$ tends to the same number. For large cells this number tends to the limit (4).</p></div>
+<p>In every sufficiently large cell a history exists for almost every start, and in every history from this start $\strain(t)/t$ tends to the same number. For large cells this number tends to the limit [[:e4]].</p></div>
 <symbols>
 $c$ | scale factor | none
 $m$ | power by which the velocities change when all stresses are multiplied by $c$ and all lengths divided by $c$. A velocity proportional to the force has $m=1$ | none
@@ -80,7 +80,7 @@ rho
 <h2>Scaled history</h2>
 <div class="statement"><h3>Scaled history</h3><status kind="proved" by="IsHistory.zoom"></status>
 <p>Let condition 1 hold, and let $\boldsymbol r_i(t)$ be a history at the stress $\sigma$ in a cell of the side $L$ with the lengths $l_i$ and strengths $s_j$. Then</p>
-<eq n="5">\hat{\boldsymbol r}_i(t) = \frac1c\,\boldsymbol r_i\!\left(c^{\,m+1}t\right)</eq>
+<eq id="e5">\hat{\boldsymbol r}_i(t) = \frac1c\,\boldsymbol r_i\!\left(c^{\,m+1}t\right)</eq>
 <p>is a history at the stress $c\sigma$ in a cell of the side $L/c$ with the lengths $l_i/c$ and the strengths $c\,s_j$. Its strain is $\hat{\varepsilon}^{\mathrm c}(t) = c\;\strain(c^{\,m+1}t)$.</p></div>
 <symbols>
 $\hat{\boldsymbol r}_i$ | position of dislocation $i$ in the scaled history. The hat denotes the quantities of the scaled history | m
@@ -92,22 +92,22 @@ $\boldsymbol v_i$ | velocity of dislocation $i$ in the given history | m/s
 <p><b>Idea.</b> Every force is multiplied by the same factor $c$, since the elastic field falls as the inverse of the distance. All dislocations then move in the same directions as before, and the paths have the same shape. The time has to be measured with another unit.</p>
 <ol class="proof">
 <li><h4>Elastic force at the reduced distance</h4>
-<p>Insert $x/c$ and $y/c$ in (2). The numerator has three factors of length, the denominator four:</p>
+<p>Insert $x/c$ and $y/c$ in [[:e2]]. The numerator has three factors of length, the denominator four:</p>
 <eq>\begin{aligned} \frac{\frac xc\left(\frac{x^2}{c^2}-\frac{y^2}{c^2}\right)}{\left(\frac{x^2}{c^2}+\frac{y^2}{c^2}\right)^2} &= \frac{c^{-3}\,x(x^2-y^2)}{c^{-4}\,(x^2+y^2)^2}\\ &= c\;\frac{x(x^2-y^2)}{(x^2+y^2)^2}\end{aligned}</eq>
 <p>The second component changes in the same way. Hence $\boldsymbol g(\boldsymbol r/c) = c\,\boldsymbol g(\boldsymbol r)$.</p></li>
 <li><h4>Total force</h4>
-<p>In the scaled state the stress is $c\sigma$, and the distances $\boldsymbol r_i-\boldsymbol r_j-L\boldsymbol k$ are divided by $c$, because the positions and $L$ are. In (1) the first term is multiplied by $c$ through the stress, and every term of the sum by step 1:</p>
+<p>In the scaled state the stress is $c\sigma$, and the distances $\boldsymbol r_i-\boldsymbol r_j-L\boldsymbol k$ are divided by $c$, because the positions and $L$ are. In [[:e1]] the first term is multiplied by $c$ through the stress, and every term of the sum by step 1:</p>
 <eq>\hat{\boldsymbol f}_i = c\,\boldsymbol f_i</eq></li>
 <li><h4>Velocity</h4>
 <p>By condition 1 the velocity law gives $\hat{\boldsymbol v}_i = c^m\,\boldsymbol v_i$. For a viscous motion $\boldsymbol v = M\boldsymbol f$ this is step 2 with $m=1$. With a friction stress $s_1$ the velocity $M\,(|f|-b s_1)$ also has $m=1$, because $s_1$ is multiplied by $c$ together with the force.</p></li>
 <li><h4>Equation of motion</h4>
-<p>Differentiate (5) with the chain rule and use the given equation of motion $\dd\boldsymbol r_i/\dd t=\boldsymbol v_i$ at the time $c^{m+1}t$:</p>
+<p>Differentiate [[:e5]] with the chain rule and use the given equation of motion $\dd\boldsymbol r_i/\dd t=\boldsymbol v_i$ at the time $c^{m+1}t$:</p>
 <eq>\frac{\dd\hat{\boldsymbol r}_i}{\dd t} = \frac1c\,c^{\,m+1}\,\boldsymbol v_i = c^{m}\,\boldsymbol v_i = \hat{\boldsymbol v}_i</eq>
 <p>The scaled positions follow the velocity law at the stress $c\sigma$. The factor $c^{m+1}$ in the time is the only one for which the two sides agree, if the velocity is not zero.</p></li>
 <li><h4>Events</h4>
 <p>An event of the given history at the time $t_{\mathrm{ev}}$ occurs in the scaled history at $t_{\mathrm{ev}}/c^{m+1}$. Condition 1 states that it is possible there. Between the events no event is necessary, for the same reason. For example, two dislocations that annihilate at the distance $l_1$ do so in the scaled history at $l_1/c$, which is the annihilation distance of that material.</p></li>
 <li><h4>Strain</h4>
-<p>In (3) every displacement and every slipped length is divided by $c$, and the area of the cell by $c^2$:</p>
+<p>In [[:e3]] every displacement and every slipped length is divided by $c$, and the area of the cell by $c^2$:</p>
 <eq>\hat{\varepsilon}^{\mathrm c}(t) = \frac{c^{-1}}{c^{-2}}\;\strain(c^{\,m+1}t) = c\;\strain(c^{\,m+1}t)</eq></li>
 </ol>
 <symbols>
@@ -130,7 +130,7 @@ $t_1$ | time of the marked point | h
 <h2>Stress, lengths and strengths</h2>
 <div class="statement"><h3>Statement 1. Exchange of stress against lengths and strengths</h3><status kind="proved"></status>
 <p>Let condition 1 hold with the power $m$, and let condition 2 hold for the two creep rates in the equation. Then, for every $c>0$,</p>
-<eq n="6">\begin{aligned}&\rate(c\,\sigma;\ l_i,\ s_j)\\ &\quad= c^{\,m+2}\;\rate\!\left(\sigma;\ c\,l_i,\ \frac{s_j}{c}\right)\end{aligned}</eq></div>
+<eq id="e6">\begin{aligned}&\rate(c\,\sigma;\ l_i,\ s_j)\\ &\quad= c^{\,m+2}\;\rate\!\left(\sigma;\ c\,l_i,\ \frac{s_j}{c}\right)\end{aligned}</eq></div>
 <p>In words: $c$ times the stress has the same effect as lengths that are $c$ times as long and strengths that are $c$ times as low, apart from the factor $c^{m+2}$.</p>
 <ol class="proof">
 <li><h4>Creep rate of a finite cell</h4>
@@ -138,12 +138,12 @@ $t_1$ | time of the marked point | h
 <eq>\frac{\hat{\varepsilon}^{\mathrm c}(t)}{t} = \frac{c\;\strain(c^{m+1}t)}{t} = c^{\,m+2}\;\frac{\strain(c^{m+1}t)}{c^{m+1}t}</eq>
 <p>For $t\to\infty$ also $c^{m+1}t\to\infty$, and the last fraction tends to the creep rate of the cell at $\sigma$. The limit at $c\sigma$ is $c^{m+2}$ times as high.</p></li>
 <li><h4>All histories</h4>
-<p>Condition 2 concerns every history, and not only those obtained by (5). Let any history at $c\sigma$ be given. Apply (5) to it with $1/c$ in place of $c$. The result is a history at $\sigma$, and (5) with $c$ leads back to the given one. Hence every history at $c\sigma$ is the scaled copy of a history at $\sigma$, and step 1 covers all of them. The starts are in the same relation by the last part of condition 1.</p></li>
+<p>Condition 2 concerns every history, and not only those obtained by [[:e5]]. Let any history at $c\sigma$ be given. Apply [[:e5]] to it with $1/c$ in place of $c$. The result is a history at $\sigma$, and [[:e5]] with $c$ leads back to the given one. Hence every history at $c\sigma$ is the scaled copy of a history at $\sigma$, and step 1 covers all of them. The starts are in the same relation by the last part of condition 1.</p></li>
 <li><h4>Large cells</h4>
-<p>The cell of side $L/c$ at $c\sigma$ belongs to the cell of side $L$ at $\sigma$. Both sides become large together, so that (4) gives</p>
+<p>The cell of side $L/c$ at $c\sigma$ belongs to the cell of side $L$ at $\sigma$. Both sides become large together, so that [[:e4]] gives</p>
 <eq>\rate\!\left(c\,\sigma;\ \frac{l_i}{c},\ c\,s_j\right) = c^{\,m+2}\;\rate(\sigma;\ l_i,\ s_j)</eq></li>
 <li><h4>Change of names</h4>
-<p>The last equation holds for every material. Apply it to the material with the lengths $c\,l_i$ and the strengths $s_j/c$. On the left $l_i$ and $s_j$ remain. This is (6).</p></li>
+<p>The last equation holds for every material. Apply it to the material with the lengths $c\,l_i$ and the strengths $s_j/c$. On the left $l_i$ and $s_j$ remain. This is [[:e6]].</p></li>
 </ol>
 <symbols>
 rate
@@ -155,12 +155,12 @@ $l_i,\ s_j$ | characteristic lengths and strengths of the material | m, MPa
 
 <h2>Exponent without lengths and strengths</h2>
 <div class="statement"><h3>Statement 2. Natural exponent</h3><status kind="proved"></status>
-<p>Let condition 1 hold with the power $m$. Let the creep rate (4) exist for all positive values of the stress, the lengths and the strengths, and let it not depend on the lengths and strengths, or let there be none. Then</p>
-<eq n="7">\rate(\sigma) = B\,\sigma^{\,m+2}</eq>
+<p>Let condition 1 hold with the power $m$. Let the creep rate [[:e4]] exist for all positive values of the stress, the lengths and the strengths, and let it not depend on the lengths and strengths, or let there be none. Then</p>
+<eq id="e7">\rate(\sigma) = B\,\sigma^{\,m+2}</eq>
 <p>with a constant $B$. If $B>0$, the stress exponent is $n=m+2$, and $n=3$ for a velocity proportional to the force.</p></div>
 <ol class="proof">
 <li><h4>Comparison with a reference stress</h4>
-<p>Let $\sigma_0$ be a fixed stress. Use (6) with $\sigma_0$ in place of $\sigma$ and with $c=\sigma/\sigma_0$:</p>
+<p>Let $\sigma_0$ be a fixed stress. Use [[:e6]] with $\sigma_0$ in place of $\sigma$ and with $c=\sigma/\sigma_0$:</p>
 <eq>\begin{aligned}&\rate(\sigma;\ l_i,\ s_j)\\ &\quad= \left(\frac{\sigma}{\sigma_0}\right)^{m+2}\rate\!\left(\sigma_0;\ \frac{\sigma\,l_i}{\sigma_0},\ \frac{\sigma_0\,s_j}{\sigma}\right)\end{aligned}</eq></li>
 <li><h4>No dependence on lengths and strengths</h4>
 <p>By assumption the last factor is the same for all lengths and strengths. It is the number $\rate(\sigma_0)$.</p>
@@ -174,7 +174,7 @@ $\sigma_0$ | reference stress. In Lean it is the unit of stress | MPa
 n
 $m$ | power of the force in the law of the velocity | none
 </symbols>
-<p>The relation $\sigma=\alpha Gb\sqrt\rho$ between stress and density, which <a href="dislocation-creep.html">Section 1.2</a> assumes, is not used. The density adjusts in the model. In the scaled copy it is $c^2$ times as high, because the area is $c^2$ times as small.</p>
+<p>The relation $\sigma=\alpha Gb\sqrt\rho$ between stress and density, which <a href="dislocation-creep.html">[[^dislocation-creep]]</a> assumes, is not used. The density adjusts in the model. In the scaled copy it is $c^2$ times as high, because the area is $c^2$ times as small.</p>
 <symbols>
 alpha
 G
@@ -189,7 +189,7 @@ rho
 <h2>Influence of the structure at a higher exponent</h2>
 <div class="statement"><h3>Statement 3. Lengths and strengths at a given exponent</h3><status kind="proved"></status>
 <p>Let condition 1 hold with the power $m$, and let condition 2 hold for the creep rates in question. If $c$ times the stress makes the creep rate $c^n$ times as high, then at the same stress <em>all</em> lengths $c$ times as long together with <em>all</em> strengths $c$ times as low make it $c^{\,n-m-2}$ times as high:</p>
-<eq n="8">\begin{aligned}&\rate\!\left(\sigma;\ c\,l_i,\ \frac{s_j}{c}\right)\\ &\quad= c^{\,n-m-2}\;\rate(\sigma;\ l_i,\ s_j)\end{aligned}</eq></div>
+<eq id="e8">\begin{aligned}&\rate\!\left(\sigma;\ c\,l_i,\ \frac{s_j}{c}\right)\\ &\quad= c^{\,n-m-2}\;\rate(\sigma;\ l_i,\ s_j)\end{aligned}</eq></div>
 <ol class="proof">
 <li><h4>Measured exponent</h4>
 <p>The assumption on the two stresses $\sigma$ and $c\sigma$ is</p>
@@ -197,7 +197,7 @@ rho
 <li><h4>Statement 1 for the same creep rate</h4>
 <eq>\rate(c\,\sigma;\ l_i,\ s_j) = c^{\,m+2}\;\rate\!\left(\sigma;\ c\,l_i,\ \frac{s_j}{c}\right)</eq></li>
 <li><h4>Comparison</h4>
-<p>The left sides are equal. Divide by $c^{m+2}$, which is positive. The result is (8).</p></li>
+<p>The left sides are equal. Divide by $c^{m+2}$, which is positive. The result is [[:e8]].</p></li>
 </ol>
 <symbols>
 n
@@ -207,16 +207,16 @@ $l_i,\ s_j$ | characteristic lengths and strengths of the material | m, MPa
 </symbols>
 <lean file="creep-exponent/CreepExponent.lean" name="structure_pays"></lean>
 <figure data-figure="scaling-price"></figure>
-<p>A strength of this kind acts through the ratio $\sigma/s_j$. If it is the only entry of the list and $n$ is the exponent between $\sigma$ and $2\sigma$, (8) says that half the strength makes creep $2^{\,n-m-2}$ times as fast at the same stress. Under the conditions of statement 2 and with a positive creep rate, an exponent other than $m+2$ and a creep rate that is insensitive to all lengths and strengths exclude each other.</p>
+<p>A strength of this kind acts through the ratio $\sigma/s_j$. If it is the only entry of the list and $n$ is the exponent between $\sigma$ and $2\sigma$, [[:e8]] says that half the strength makes creep $2^{\,n-m-2}$ times as fast at the same stress. Under the conditions of statement 2 and with a positive creep rate, an exponent other than $m+2$ and a creep rate that is insensitive to all lengths and strengths exclude each other.</p>
 
 <div class="box"><h3>Example with numbers</h3>
-<p>Heat C of Type 316H steel has $n=10.7\pm0.9$ between 550 and 600 °C at 216 to 300 MPa (<a href="exponent-data.html">Section 4.5</a>). <status kind="data"></status></p>
-<p>With $n=10.7$, $m=1$ and $c=2$, equation (8) gives $2^{\,10.7-3}=2^{7.7}=208$. If all listed lengths were doubled and all listed strengths halved, the steel would creep 208 times as fast at the same stress, with the same modulus, Burgers vector and mobility. This requires that the steel meets both conditions and that $n=10.7$ holds from $\sigma$ to $2\sigma$. Neither is known, and the tests cover a smaller range of stress. The list also contains atomic quantities, such as the radius of the dislocation core, which no test can double. The factor is an identity and not a prediction for a test.</p>
+<p>Heat C of Type 316H steel has $n=10.7\pm0.9$ between 550 and 600 °C at 216 to 300 MPa (<a href="exponent-data.html">[[^exponent-data]]</a>). <status kind="data"></status></p>
+<p>With $n=10.7$, $m=1$ and $c=2$, equation [[:e8]] gives $2^{\,10.7-3}=2^{7.7}=208$. If all listed lengths were doubled and all listed strengths halved, the steel would creep 208 times as fast at the same stress, with the same modulus, Burgers vector and mobility. This requires that the steel meets both conditions and that $n=10.7$ holds from $\sigma$ to $2\sigma$. Neither is known, and the tests cover a smaller range of stress. The list also contains atomic quantities, such as the radius of the dislocation core, which no test can double. The factor is an identity and not a prediction for a test.</p>
 <lean file="textbook/StressExponentNotes.lean" name="factorCase"></lean>
-<p>Simulated dislocations with a friction stress and three fixed lengths were used to try statement 1 with $c=1.5$. The ratio of the two rates in (6) is $3.39\pm0.03$ with weak and $3.35\pm0.03$ with strong friction. The value of the statement is $1.5^3=3.38$. The program was written to meet condition 1, so that this is a check of the program and of the reasoning, and not of steel. <status kind="computed"></status></p></div>
+<p>Simulated dislocations with a friction stress and three fixed lengths were used to try statement 1 with $c=1.5$. The ratio of the two rates in [[:e6]] is $3.39\pm0.03$ with weak and $3.35\pm0.03$ with strong friction. The value of the statement is $1.5^3=3.38$. The program was written to meet condition 1, so that this is a check of the program and of the reasoning, and not of steel. <status kind="computed"></status></p></div>
 
 <h2>Laws of the velocity that satisfy condition 1</h2>
-<p>A velocity proportional to the force is assumed by Frost and Ashby (1982, eq. 2.4), and a velocity proportional to a power of the force by Zaiser and Sandfeld (2014, eq. 3). The friction stress, the reduced mobility and the hyperbolic sine of the table are definitions of models. It is not claimed that one of them applies to a given steel. In the table $f_x$ and $f_y$ are the components of the force $\boldsymbol f_i$ of (1) along the glide plane and in the direction of climb, and $v_x$ and $v_y$ those of the velocity.</p>
+<p>A velocity proportional to the force is assumed by Frost and Ashby (1982, eq. 2.4), and a velocity proportional to a power of the force by Zaiser and Sandfeld (2014, eq. 3). The friction stress, the reduced mobility and the hyperbolic sine of the table are definitions of models. It is not claimed that one of them applies to a given steel. In the table $f_x$ and $f_y$ are the components of the force $\boldsymbol f_i$ of [[:e1]] along the glide plane and in the direction of climb, and $v_x$ and $v_y$ those of the velocity.</p>
 <p><status kind="assumed">Assumption: laws of the velocity, sources in the text</status></p>
 <div class="scroll"><table class="stack"><thead><tr><th>Law of the velocity</th><th>Entries of the list</th><th>Power $m$</th><th>Name in Lean</th></tr></thead><tbody>
 <tr><td>Glide against friction: for $|f_x|>b s_1$ the magnitude is $|v_x|=M\,(|f_x|-b s_1)$, in the direction of $f_x$. Otherwise $v_x=0$. Climb: $v_y=M_{\mathrm c}f_y$</td><td>friction stress $s_1$</td><td>$m=1$</td><td><code>friction_power</code></td></tr>
@@ -228,7 +228,7 @@ $l_i,\ s_j$ | characteristic lengths and strengths of the material | m, MPa
 $v_x,\ v_y$ | velocity of glide and velocity of climb | m/s
 $M,\ M_{\mathrm c}$ | mobility of a dislocation in glide and in climb | m²/(N s)
 $f_x,\ f_y$ | components of the force per unit length along the glide plane and in the direction of climb | N/m
-$d_{\mathrm{ev}}$ | slipped length of an event, with its sign, as in (3) | m
+$d_{\mathrm{ev}}$ | slipped length of an event, with its sign, as in [[:e3]] | m
 $s_1,\ s_2$ | strengths of the list | MPa
 $S$ | reduction factor of the mobility, larger than 1 | none
 $v_0$ | fixed velocity of thermally activated glide | m/s
@@ -236,7 +236,7 @@ $k_{\mathrm B}$ | Boltzmann constant | J/K
 T
 $V$ | activation volume | m³
 </symbols>
-<p>For the first three laws and the elastic forces (1) the condition on the velocities is proved. The condition on the slipped length is proved for an event in which the whole number of cell sides in $d_{\mathrm{ev}}$ is the same in the scaled copy. The conditions on the events and on the starts have to be examined for each model. They are hypotheses of the theorem <code>edges_covariant</code>, as is the whole number of cell sides (<code>ht</code>). Its hypothesis <code>hV</code> on the velocity law is the property <code>Speed.Power</code>, which is proved for each of the three laws.</p>
+<p>For the first three laws and the elastic forces [[:e1]] the condition on the velocities is proved. The condition on the slipped length is proved for an event in which the whole number of cell sides in $d_{\mathrm{ev}}$ is the same in the scaled copy. The conditions on the events and on the starts have to be examined for each model. They are hypotheses of the theorem <code>edges_covariant</code>, as is the whole number of cell sides (<code>ht</code>). Its hypothesis <code>hV</code> on the velocity law is the property <code>Speed.Power</code>, which is proved for each of the three laws.</p>
 <lean file="creep-exponent/CreepExponent.lean" name="edges_covariant"></lean>
 <lean file="creep-exponent/CreepExponent.lean" name="friction_power"></lean>
 <lean file="textbook/StressExponentNotes.lean" name="reduced"></lean>
@@ -260,7 +260,7 @@ $l_1$ | annihilation distance | m
 <lean file="textbook/StressExponentNotes.lean" name="fixedRate"></lean>
 
 <h2>Structure of the proof in Lean</h2>
-<p>In Lean a history is a function of time with separate events (<code>IsHistory</code>), and the conditions are the fields of the structure <code>Law.Covariant</code>. Statement 1 is proved there for every law with this property, not only for edge dislocations. The scaled history is the theorem <code>IsHistory.zoom</code>, its strain <code>strain_quick</code>, and the finite and the large cell are <code>CreepRate.zoom</code> and <code>BulkRate.zoom</code>. The definition <code>Setting.zoom</code> multiplies the stresses and divides the lengths, <code>shrink</code> divides the positions, and <code>quick</code> also changes the time. The order of the steps is that of this page. The elastic force (steps 1 and 2) stands separately in <code>push_smul</code> and <code>force_zoom</code>. In (3) the slip of an event is there the Burgers vector times the change of the sum of sign times place, with the side of the cell added as often as necessary.</p>
+<p>In Lean a history is a function of time with separate events (<code>IsHistory</code>), and the conditions are the fields of the structure <code>Law.Covariant</code>. Statement 1 is proved there for every law with this property, not only for edge dislocations. The scaled history is the theorem <code>IsHistory.zoom</code>, its strain <code>strain_quick</code>, and the finite and the large cell are <code>CreepRate.zoom</code> and <code>BulkRate.zoom</code>. The definition <code>Setting.zoom</code> multiplies the stresses and divides the lengths, <code>shrink</code> divides the positions, and <code>quick</code> also changes the time. The order of the steps is that of this page. The elastic force (steps 1 and 2) stands separately in <code>push_smul</code> and <code>force_zoom</code>. In [[:e3]] the slip of an event is there the Burgers vector times the change of the sum of sign times place, with the side of the cell added as often as necessary.</p>
 <lean file="creep-exponent/CreepExponent.lean" name="Setting.zoom"></lean>
 <lean file="creep-exponent/CreepExponent.lean" name="shrink"></lean>
 <lean file="creep-exponent/CreepExponent.lean" name="quick"></lean>

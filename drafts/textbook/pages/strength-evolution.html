@@ -10,7 +10,7 @@
 
 <h2>Classical description</h2>
 <p>Norton's law has no history. Two common extensions add one quantity to it. These are definitions of laws, not results:</p>
-<eq n="1">\begin{aligned}\text{Norton:}\quad &\rate = A\,\sigma^n\\ \text{strain hardening:}\quad &\rate = \varphi(\sigma,\,T,\,\strain)\\ \text{time hardening:}\quad &\rate = \psi(\sigma,\,T,\,t)\end{aligned}</eq>
+<eq id="e1">\begin{aligned}\text{Norton:}\quad &\rate = A\,\sigma^n\\ \text{strain hardening:}\quad &\rate = \varphi(\sigma,\,T,\,\strain)\\ \text{time hardening:}\quad &\rate = \psi(\sigma,\,T,\,t)\end{aligned}</eq>
 <symbols>
 rate
 A.norton
@@ -22,7 +22,7 @@ t
 $\varphi,\ \psi$ | functions that are fitted to creep curves at constant stress | 1/h
 </symbols>
 <p>In strain hardening the creep strain is the state of the material. In time hardening it is the time. A general description leaves open what the state is. It requires only that the creep rate and the rate of change of the state are functions of stress, temperature and the present state:</p>
-<eq n="2">\begin{aligned}\ln\rate &= f(\ln\sigma,\,T,\,X)\\ \frac{\dd X}{\dd t} &= g(\ln\sigma,\,T,\,X)\end{aligned}</eq>
+<eq id="e2">\begin{aligned}\ln\rate &= f(\ln\sigma,\,T,\,X)\\ \frac{\dd X}{\dd t} &= g(\ln\sigma,\,T,\,X)\end{aligned}</eq>
 <symbols>
 $X$ | state of the microstructure: one number or several | depends on the quantity
 $f$ | function that gives the logarithm of the creep rate | none
@@ -56,8 +56,8 @@ E
 
 <h2>Results</h2>
 <div class="scroll"><table class="stack"><thead><tr><th>Result</th><th>Main conditions</th><th>Status</th></tr></thead><tbody>
-<tr><td><a href="state-equation.html">Theorem 1</a>. The creep rate in any test changes with the stress, the temperature, and as in a creep test from the same state</td><td>equations (2), $f$ differentiable</td><td><status kind="proved">Proved</status></td></tr>
-<tr><td><a href="state-equation.html">Theorems 2 and 3</a>. The slopes of relaxation curves and of tests at constant creep rate, expressed by the exponent at constant state and the slope of the creep curve</td><td>equations (2), $f$ differentiable, constant temperature. Theorem 2: constant stiffness. Theorem 3: $\ln\sigma$ differentiable in time</td><td><status kind="proved">Proved</status></td></tr>
+<tr><td><a href="state-equation.html">Theorem 1</a>. The creep rate in any test changes with the stress, the temperature, and as in a creep test from the same state</td><td>equations [[:e2]], $f$ differentiable</td><td><status kind="proved">Proved</status></td></tr>
+<tr><td><a href="state-equation.html">Theorems 2 and 3</a>. The slopes of relaxation curves and of tests at constant creep rate, expressed by the exponent at constant state and the slope of the creep curve</td><td>equations [[:e2]], $f$ differentiable, constant temperature. Theorem 2: constant stiffness. Theorem 3: $\ln\sigma$ differentiable in time</td><td><status kind="proved">Proved</status></td></tr>
 <tr><td><a href="state-equation.html">Theorem 4</a>. A state of one variable changes in one direction only</td><td>constant true stress and temperature, the rate of change depends on this variable only</td><td><status kind="proved">Proved</status></td></tr>
 <tr><td><a href="state-equation.html">Theorem 5</a>. Upper bound of the creep rate after an increase of the stress without a loss of strength</td><td>one strength, constant temperature, exponent bounded at the strength before the increase</td><td><status kind="proved">Proved</status></td></tr>
 <tr><td><a href="state-equation.html">Theorem 6</a>. One factor on all rates only rescales the time</td><td>same stress and initial state, rate of change Lipschitz continuous</td><td><status kind="proved">Proved</status></td></tr>
@@ -91,12 +91,8 @@ $s_0$ | characteristic strength of the initial state | MPa
 </ul>
 
 <h2>Pages of this chapter</h2>
-<ul class="subpages">
-<li><a href="state-equation.html">Equation of state, creep and relaxation</a><br>Theorems 1 to 7 with their proofs</li>
-<li><a href="equal-state.html">Comparison of tests in the same state</a><br>Theorems 8 to 10, conditions, and cases in which a condition fails</li>
-<li><a href="relaxation-data.html">Relaxation data of 9 % Cr steels</a><br>Measured curves of P92 and Grade 91, common points, limits</li>
-</ul>
-<p>The origin of the high exponent is treated in <a href="stress-exponent.html">chapter 4</a>.</p>
+<sections></sections>
+<p>The origin of the high exponent is treated in <a href="stress-exponent.html">[[stress-exponent]]</a>.</p>
 
 <h2>Sources</h2>
 <ul>

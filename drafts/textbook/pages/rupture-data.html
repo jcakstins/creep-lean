@@ -30,7 +30,7 @@ $E,\ G$ | Young's modulus and shear modulus | MPa
 
 <h2>Regression</h2>
 <p>For each heat the logarithm of the product is described by a plane:</p>
-<eq n="1">\begin{aligned}\ln(\minrate\,\tr) ={}& c_0 + (n-n_{\mathrm t})\,\ln\frac{\sigma}{G(T)}\\ &- \frac{Q-Q_{\mathrm t}}{R}\left(\frac1T-\frac1{\bar T}\right)\end{aligned}</eq>
+<eq id="e1">\begin{aligned}\ln(\minrate\,\tr) ={}& c_0 + (n-n_{\mathrm t})\,\ln\frac{\sigma}{G(T)}\\ &- \frac{Q-Q_{\mathrm t}}{R}\left(\frac1T-\frac1{\bar T}\right)\end{aligned}</eq>
 <symbols>
 $c_0$ | constant of the heat | none
 $\bar T$ | temperature at which $1/T$ has the mean value of the tests | K
@@ -43,7 +43,7 @@ $n-n_{\mathrm t}$ | difference of the stress exponents of the minimum creep rate
 <p>Types 304 and 316 have the modulus that the source gives for these steels. Grade 91 and 2.25Cr-1Mo have that of a 1 % Cr-Mo-V steel, because the source contains no closer steel. The coefficients are those of ordinary least squares. The errors are one standard error, for independent scatter of equal size.</p>
 <div class="statement"><h3>Meaning of the coefficient</h3><status kind="proved"></status>
 <p>Let the values $y_i$ of the tests $i$ lie on a plane $c+a\,x_i+b\,z_i$, apart from a curvature $g_i$ and the scatter $e_i$. Let weights $w_i$ satisfy $\sum w_i=0$, $\sum w_i x_i=0$ and $\sum w_i z_i=1$. Then</p>
-<eq n="2">\sum_i w_i\,y_i = b+\sum_i w_i\,g_i+\sum_i w_i\,e_i</eq></div>
+<eq id="e2">\sum_i w_i\,y_i = b+\sum_i w_i\,g_i+\sum_i w_i\,e_i</eq></div>
 <symbols>
 $y_i$ | measured value of $\ln(\minrate\,\tr)$ in the test $i$ | none
 $x_i$ | $\ln(\sigma/G)$ in the test $i$ | none
@@ -98,7 +98,7 @@ $\theta$ | temperature dependence of a strength $s(T)$: $\theta=-R\,T^2\,\dd\ln 
 <tr><td>Product K796</td><td class="n">21</td><td class="n">593–704</td><td class="n">221 ± 23</td><td class="n">86 to 117</td></tr>
 <!-- end of products -->
 </tbody></table></div>
-<p>The two products differ by 4.8 standard errors, and by 4.2 standard errors if only the range of temperatures is used that both have. Equal planes (1) for both products in this range have the probability $p=3\cdot10^{-6}$ in the $F$ test. Both products belong to one heat, and their tests stand in one report. <b>The standard errors of the regression therefore do not contain the whole scatter.</b> The cause is not known. The form of the product, the grain size and the measurement of the temperature are possible causes.</p>
+<p>The two products differ by 4.8 standard errors, and by 4.2 standard errors if only the range of temperatures is used that both have. Equal planes [[:e1]] for both products in this range have the probability $p=3\cdot10^{-6}$ in the $F$ test. Both products belong to one heat, and their tests stand in one report. <b>The standard errors of the regression therefore do not contain the whole scatter.</b> The cause is not known. The form of the product, the grain size and the measurement of the temperature are possible causes.</p>
 <symbols>
 $p$ | probability of a difference at least as large as the one found, if both products have the same plane and the scatter is independent, normal and of equal size | none
 $F$ | ratio of variances in the test of Fisher | none
@@ -106,7 +106,7 @@ $F$ | ratio of variances in the test of Fisher | none
 <p>This weakens a count of heats that rests on the standard errors. A conclusion that does not use them is possible from the signs alone.</p>
 <div class="statement"><h3>Signs of several results</h3><status kind="proved"></status>
 <p>Let the results of $k$ heats be independent, and let none of them be positive with a probability above one half. Then all $k$ results are positive with a probability of at most</p>
-<eq n="3">\left(\tfrac12\right)^k</eq></div>
+<eq id="e3">\left(\tfrac12\right)^k</eq></div>
 <symbols>
 $k$ | number of the heats | none
 </symbols>
@@ -173,13 +173,13 @@ $Q_1,\ Q_2$ | activation energies of the factor of the creep rate and of the fac
 
 <h2>Limits</h2>
 <ul>
-<li>The plane (1) is an approximation. By (2), curvature acts as a temperature effect if the stresses differ between the temperatures, which they do in most test programmes.</li>
+<li>The plane [[:e1]] is an approximation. By [[:e2]], curvature acts as a temperature effect if the stresses differ between the temperatures, which they do in most test programmes.</li>
 <li>Errors of temperature and of stress are not separated from the scatter. Tests of one laboratory can share an error.</li>
 <li>The minimum creep rate and the life of a specimen are correlated. The regression of the product takes this into account. The separate errors of $Q$ and $Q_{\mathrm t}$ do not show it.</li>
 <li>The difference between the two products of heat 796 is known for one heat only. Its size in other heats is not known.</li>
 <li>A model with a random part for each product, and with the tests without rupture, has not been fitted.</li></ul>
 
 <div class="box"><h3>Exercise</h3>
-<p>Six sets of tests all give a positive difference. Which limit does (3) give, and which condition is doubtful if three of the sets are products of one heat?</p>
+<p>Six sets of tests all give a positive difference. Which limit does [[:e3]] give, and which condition is doubtful if three of the sets are products of one heat?</p>
 <details class="more"><summary>Solution</summary><p>With $k=6$ the limit is $1/64$, or 1.6 %. The condition of independence is doubtful. Products of one heat can share a cause of the difference, and then count as less than three results. If they count as one, $k=4$ and the limit is $1/16$.</p>
 <lean file="textbook/RuptureNotes.lean" name="sixSets"></lean></details></div>

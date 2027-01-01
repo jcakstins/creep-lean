@@ -17,10 +17,10 @@ n
 <h2>Definitions</h2>
 <h3>Stress, strain and creep law</h3>
 <p>In anti-plane shear two shear stresses and two shear strains are not zero. They form vectors in the plane. The strain is elastic strain plus creep strain:</p>
-<eq n="1">\begin{aligned}\gamma &= \frac{\tau}{G} + \gamma^{\mathrm c},\qquad \tau=(\tau_{xz},\tau_{yz})\\ |\tau|&=\sqrt{\tau_{xz}^2+\tau_{yz}^2}\end{aligned}</eq>
-<eq n="2">\dot\gamma^{\mathrm c} = A\,|\tau|^{n-1}\,\tau</eq>
+<eq id="e1">\begin{aligned}\gamma &= \frac{\tau}{G} + \gamma^{\mathrm c},\qquad \tau=(\tau_{xz},\tau_{yz})\\ |\tau|&=\sqrt{\tau_{xz}^2+\tau_{yz}^2}\end{aligned}</eq>
+<eq id="e2">\dot\gamma^{\mathrm c} = A\,|\tau|^{n-1}\,\tau</eq>
 <p>The field moves with the tip at the speed $v$ and keeps its form. In the time $\dd t$ a material point moves by $\dd x=-v\,\dd t$ relative to the tip. The creep law becomes a differential equation along the line $y=\text{const}$:</p>
-<eq n="3">\frac{\pd\gamma^{\mathrm c}}{\pd x} = -\frac{A}{v}\,|\tau|^{n-1}\,\tau</eq>
+<eq id="e3">\frac{\pd\gamma^{\mathrm c}}{\pd x} = -\frac{A}{v}\,|\tau|^{n-1}\,\tau</eq>
 <symbols>
 $\gamma$ | vector of the shear strains $(\gamma_{xz},\gamma_{yz})$ | none
 $\gamma^{\mathrm c}$ | vector of the creep shear strains. $\dot\gamma^{\mathrm c}$ is its rate for a material point, in 1/h | none
@@ -34,24 +34,24 @@ $t$ | time | h
 
 <h3>Energy flux</h3>
 <p>Two contributions bring energy into the disc inside the circle of radius $r$. Per unit of time and of thickness, the material carries the elastic energy $|\tau|^2/(2G)$ per volume through the circle with the speed $v$, which gives $v\,|\tau|^2/(2G)\cos\theta$ per length of the circle. The traction $\tau_{\mathrm n}$ does work at the velocity $-v\,\gamma_{xz}$ of the displacement along the crack front, because $\gamma_{xz}=\pd u_z/\pd x$. Dividing by the new crack area $v$ per time and thickness gives</p>
-<eq n="4">\begin{aligned}\Phi(r) &= \int_{-\pi}^{\pi}\Big(\frac{|\tau|^2}{2G}\cos\theta - \tau_{\mathrm n}\,\gamma_{xz}\Big)\, r\,\dd\theta\\ \tau_{\mathrm n} &= \tau_{xz}\cos\theta+\tau_{yz}\sin\theta\end{aligned}</eq>
+<eq id="e4">\begin{aligned}\Phi(r) &= \int_{-\pi}^{\pi}\Big(\frac{|\tau|^2}{2G}\cos\theta - \tau_{\mathrm n}\,\gamma_{xz}\Big)\, r\,\dd\theta\\ \tau_{\mathrm n} &= \tau_{xz}\cos\theta+\tau_{yz}\sin\theta\end{aligned}</eq>
 <symbols>
 $\Phi(r)$ | energy flux: energy that passes through the circle of radius $r$ towards the tip, per unit area of new crack | J/m²
 $\tau_{\mathrm n}$ | traction on the circle, in the direction of the crack front | MPa
 $u_z$ | displacement along the crack front | m
 $\gamma_{xz}$ | component of the strain that belongs to the direction of growth, $\gamma_{xz}=\tau_{xz}/G+\gamma^{\mathrm c}_{xz}$ | none
 </symbols>
-<p>If the crack faces carry no traction, this is all the energy that enters the disc. The theorem uses (4) as the definition of $\Phi$ and does not use that a displacement exists.</p>
+<p>If the crack faces carry no traction, this is all the energy that enters the disc. The theorem uses [[:e4]] as the definition of $\Phi$ and does not use that a displacement exists.</p>
 
 <h2>Statement</h2>
 <div class="statement" id="statement"><h3>T1. No energy at the tip</h3><status kind="proved"></status>
 <p>Let $G\gt0$, $v\gt0$, $A\ge0$, $R\gt0$, and let $\tau$ and $\gamma^{\mathrm c}$ be measurable functions of the point. Suppose that in the disc $r\le R$, off the line $y=0$:</p>
 <ol>
-<li><b>Steady power-law creep.</b> Equation (3) holds at every point.</li>
+<li><b>Steady power-law creep.</b> Equation [[:e3]] holds at every point.</li>
 <li><b>Bounded creep strain ahead.</b> There is a number $c_0$ with $|\gamma^{\mathrm c}(X,y)|\le c_0$ for all $y\ne0$, $|y|\le R$.</li>
 <li><b>Envelope of finite dissipation.</b> There is a function $T$ with $|\tau|\le T(r)$ at every point, $T$ does not increase with $r$, and $\int_0^R T(r)^{n+1}\,r\,\dd r$ is finite.</li>
 </ol>
-<p>If $n\ge3$, then $\Phi(r)\to0$ for $r\to0$. For all sufficiently small $r$ the integral (4) exists.</p></div>
+<p>If $n\ge3$, then $\Phi(r)\to0$ for $r\to0$. For all sufficiently small $r$ the integral [[:e4]] exists.</p></div>
 <lean file="crack-tip-energy/CrackTipEnergy.lean" name="energyFlux_tendsto_zero"></lean>
 <lean file="crack-tip-energy/CrackTipEnergy.lean" name="fluxDensity_integrable"></lean>
 <symbols>
@@ -65,7 +65,7 @@ $T(r)$ | envelope, upper bound of the stress at the distance $r$. Not a temperat
 
 <h2>Proof</h2>
 <p>All quantities are taken as numbers in fixed units. The unit of length is called 1, and “$r\le1$” means a distance below it. Two powers occur throughout:</p>
-<eq n="5">\begin{aligned}p&=\frac{2}{n+1}\\ q&=np=\frac{2n}{n+1}\\ q-1&=\frac{n-1}{n+1}=1-p\end{aligned}</eq>
+<eq id="e5">\begin{aligned}p&=\frac{2}{n+1}\\ q&=np=\frac{2n}{n+1}\\ q-1&=\frac{n-1}{n+1}=1-p\end{aligned}</eq>
 <symbols>
 $p$ | power of the largest stress singularity that condition 3 allows, $0\lt p\lt1$ for $n\gt1$ | none
 $q$ | power of the creep rate that belongs to it, $1\lt q\lt2$ for $n\gt1$ | none
@@ -73,49 +73,49 @@ $q$ | power of the creep rate that belongs to it, $1\lt q\lt2$ for $n\gt1$ | non
 <ol class="proof">
 <li><h4>Bound of the stress from the finite dissipation</h4>
 <p><b>Claim.</b> For every $\epsilon\gt0$ there is a radius $\delta\le R$ with</p>
-<eq n="6">T(r)\le\epsilon\,r^{-p}\qquad\text{for } 0\lt r\le\delta</eq>
+<eq id="e6">T(r)\le\epsilon\,r^{-p}\qquad\text{for } 0\lt r\le\delta</eq>
 <p>The envelope is not negative, because it is an upper bound of $|\tau|$. Let $F(r)=\int_0^rT(s)^{n+1}s\,\dd s$. The integral up to $R$ is finite, so that $F(r)\to0$ for $r\to0$. Choose $\delta$ with $F(r)\lt\epsilon^{n+1}/4$ for all $r\le\delta$. Now look only at the outer half of the interval, $r/2\le s\le r$. There $T(s)\ge T(r)$, because $T$ does not increase with the distance, and $s\ge r/2$. Therefore</p>
 <eq>F(r)\;\ge\;\int_{r/2}^{r}T(s)^{n+1}s\,\dd s\;\ge\;T(r)^{n+1}\cdot\frac r2\cdot\frac r2</eq>
-<p>It follows that $T(r)^{n+1}r^2\le4F(r)\lt\epsilon^{n+1}$. The root of order $n+1$ gives (6), since $r^{-2/(n+1)}=r^{-p}$.</p></li>
+<p>It follows that $T(r)^{n+1}r^2\le4F(r)\lt\epsilon^{n+1}$. The root of order $n+1$ gives [[:e6]], since $r^{-2/(n+1)}=r^{-p}$.</p></li>
 
 <li><h4>Bound of the creep rate in the whole disc</h4>
 <p><b>Claim.</b> For every $\epsilon_1\gt0$ there is a $\delta$ with</p>
-<eq n="7">T(r)^n\le T(\delta)^n+\epsilon_1\,r^{-q}\qquad\text{for } 0\lt r\le R</eq>
-<p>Use step 1 with $\epsilon=\epsilon_1^{1/n}$. For $r\le\delta$ it gives $T(r)^n\le\epsilon_1\,r^{-np}=\epsilon_1r^{-q}$. For $\delta\le r\le R$ the envelope is at most $T(\delta)$. In both cases (7) holds, because both terms on the right are not negative.</p></li>
+<eq id="e7">T(r)^n\le T(\delta)^n+\epsilon_1\,r^{-q}\qquad\text{for } 0\lt r\le R</eq>
+<p>Use step 1 with $\epsilon=\epsilon_1^{1/n}$. For $r\le\delta$ it gives $T(r)^n\le\epsilon_1\,r^{-np}=\epsilon_1r^{-q}$. For $\delta\le r\le R$ the envelope is at most $T(\delta)$. In both cases [[:e7]] holds, because both terms on the right are not negative.</p></li>
 
 <li><h4>Creep strain on a material line</h4>
 <p><b>Claim.</b> For every $\epsilon\gt0$ there is a number $M$ such that at every point of the disc with $y\ne0$</p>
-<eq n="8">|\gamma^{\mathrm c}(x,y)|\;\le\;M+\epsilon\,|y|^{\,p-1}</eq>
-<p>Let $\rho(s)=\sqrt{s^2+y^2}$ be the distance from the tip at the position $s$ of the line. By (3) and condition 3 the strain changes at most at the rate $(A/v)\,T(\rho)^n$ per length. A function changes by at most the integral of a bound of its derivative. From the entry at $X$ to the position $x$:</p>
+<eq id="e8">|\gamma^{\mathrm c}(x,y)|\;\le\;M+\epsilon\,|y|^{\,p-1}</eq>
+<p>Let $\rho(s)=\sqrt{s^2+y^2}$ be the distance from the tip at the position $s$ of the line. By [[:e3]] and condition 3 the strain changes at most at the rate $(A/v)\,T(\rho)^n$ per length. A function changes by at most the integral of a bound of its derivative. From the entry at $X$ to the position $x$:</p>
 <eq>|\gamma^{\mathrm c}(x,y)|\;\le\;c_0+\frac Av\int_x^{X}T(\rho(s))^n\,\dd s</eq>
-<p>Insert (7). The first term of (7) gives at most $2R\,T(\delta)^n$, because the line in the disc is not longer than $2R$. For the second term, $|s|\le\rho$ and $|y|\le\rho$ give $\rho\ge(|s|+|y|)/2$, and the negative power turns the inequality round: $\rho^{-q}\le2^q(|s|+|y|)^{-q}$. The integral over the whole line is</p>
+<p>Insert [[:e7]]. The first term of [[:e7]] gives at most $2R\,T(\delta)^n$, because the line in the disc is not longer than $2R$. For the second term, $|s|\le\rho$ and $|y|\le\rho$ give $\rho\ge(|s|+|y|)/2$, and the negative power turns the inequality round: $\rho^{-q}\le2^q(|s|+|y|)^{-q}$. The integral over the whole line is</p>
 <eq>\int_{-\infty}^{\infty}\frac{\dd s}{(|s|+|y|)^{q}}=2\int_{|y|}^{\infty}\frac{\dd w}{w^{q}}=\frac{2}{q-1}\,|y|^{1-q}</eq>
 <p>It is finite because $q\gt1$. This is the first use of $n\gt1$. Together</p>
 <eq>\begin{aligned}|\gamma^{\mathrm c}(x,y)|\le\;&\underbrace{c_0+\frac{2RA}{v}\,T(\delta)^n}_{M}\\&+\underbrace{\frac Av\,\frac{2^{q+1}}{q-1}\,\epsilon_1}_{\le\;\epsilon}\;|y|^{1-q}\end{aligned}</eq>
-<p>Choose $\epsilon_1$ so small that the second factor is at most $\epsilon$. With $1-q=p-1$ this is (8). The smaller $\epsilon$ is chosen, the smaller is $\delta$ and the larger is $M$.</p></li>
+<p>Choose $\epsilon_1$ so small that the second factor is at most $\epsilon$. With $1-q=p-1$ this is [[:e8]]. The smaller $\epsilon$ is chosen, the smaller is $\delta$ and the larger is $M$.</p></li>
 
 <li><h4>Integral over the circle</h4>
-<p>On the circle $|y|=r|\sin\theta|$. The bound (8) contains $|\sin\theta|^{p-1}$, which is infinite at $\theta=0$ and at $\theta=\pm\pi$, where the circle crosses the line $y=0$. Its integral is finite. For $0\le\varphi\le\pi/2$ the sine lies above its chord, $\sin\varphi\ge2\varphi/\pi$. The four quarters of the circle contribute equally, and $p-1\lt0$:</p>
-<eq n="9">\begin{aligned}J&=\int_{-\pi}^{\pi}|\sin\theta|^{p-1}\,\dd\theta\\&\le4\int_0^{\pi/2}\Big(\frac{2\varphi}{\pi}\Big)^{p-1}\dd\varphi\\&=4\cdot\frac{\pi}{2}\cdot\frac1p=\frac{2\pi}{p}=\pi(n+1)\end{aligned}</eq>
+<p>On the circle $|y|=r|\sin\theta|$. The bound [[:e8]] contains $|\sin\theta|^{p-1}$, which is infinite at $\theta=0$ and at $\theta=\pm\pi$, where the circle crosses the line $y=0$. Its integral is finite. For $0\le\varphi\le\pi/2$ the sine lies above its chord, $\sin\varphi\ge2\varphi/\pi$. The four quarters of the circle contribute equally, and $p-1\lt0$:</p>
+<eq id="e9">\begin{aligned}J&=\int_{-\pi}^{\pi}|\sin\theta|^{p-1}\,\dd\theta\\&\le4\int_0^{\pi/2}\Big(\frac{2\varphi}{\pi}\Big)^{p-1}\dd\varphi\\&=4\cdot\frac{\pi}{2}\cdot\frac1p=\frac{2\pi}{p}=\pi(n+1)\end{aligned}</eq>
 <p>The integral converges because the power $p-1$ lies above $-1$.</p></li>
 
 <li><h4>Part of the flux with the creep strain</h4>
-<p>Write $\Phi=\Phi_{\mathrm e}+\Phi_{\mathrm c}$, where $\Phi_{\mathrm c}$ contains $\gamma^{\mathrm c}_{xz}$ and $\Phi_{\mathrm e}$ the rest. Use (8) once and for all with $\epsilon=1$ and keep the number $M$ that belongs to it. The size of the traction is at most $|\tau|$. Let $\epsilon_2\gt0$ and take $r$ so small that (6) holds with $\epsilon_2$ and $r\le1$. Then</p>
-<eq n="10">\begin{aligned}|\Phi_{\mathrm c}(r)|&\le\int_{-\pi}^{\pi}|\tau|\,|\gamma^{\mathrm c}|\,r\,\dd\theta\\&\le\epsilon_2\,r^{-p}\big(2\pi M+r^{p-1}J\big)\,r\\&=\epsilon_2\big(2\pi M\,r^{1-p}+J\big)\\&\le\epsilon_2\,(2\pi M+J)\end{aligned}</eq>
+<p>Write $\Phi=\Phi_{\mathrm e}+\Phi_{\mathrm c}$, where $\Phi_{\mathrm c}$ contains $\gamma^{\mathrm c}_{xz}$ and $\Phi_{\mathrm e}$ the rest. Use [[:e8]] once and for all with $\epsilon=1$ and keep the number $M$ that belongs to it. The size of the traction is at most $|\tau|$. Let $\epsilon_2\gt0$ and take $r$ so small that [[:e6]] holds with $\epsilon_2$ and $r\le1$. Then</p>
+<eq id="e10">\begin{aligned}|\Phi_{\mathrm c}(r)|&\le\int_{-\pi}^{\pi}|\tau|\,|\gamma^{\mathrm c}|\,r\,\dd\theta\\&\le\epsilon_2\,r^{-p}\big(2\pi M+r^{p-1}J\big)\,r\\&=\epsilon_2\big(2\pi M\,r^{1-p}+J\big)\\&\le\epsilon_2\,(2\pi M+J)\end{aligned}</eq>
 <p>The powers of the singular part cancel exactly: $-p+(p-1)+1=0$. What makes it small is $\epsilon_2$, and not a power of $r$. In the last step $r^{1-p}\le1$ because $p\lt1$. Up to here only $n\gt1$ was used.</p></li>
 
 <li><h4>Elastic part of the flux</h4>
-<p>The elastic part of the integrand is $\frac{|\tau|^2}{2G}\cos\theta-\tau_{\mathrm n}\frac{\tau_{xz}}{G}$. Its size is at most $\frac{|\tau|^2}{2G}+\frac{|\tau|^2}{G}=\frac{3|\tau|^2}{2G}$. With (6) for a number $\epsilon_3$,</p>
-<eq n="11">\begin{aligned}|\Phi_{\mathrm e}(r)|&\le\frac{3\pi}{G}\,r\,T(r)^2\\&\le\frac{3\pi}{G}\,\epsilon_3^2\;r^{1-2p}\\ 1-2p&=\frac{n-3}{n+1}\end{aligned}</eq>
+<p>The elastic part of the integrand is $\frac{|\tau|^2}{2G}\cos\theta-\tau_{\mathrm n}\frac{\tau_{xz}}{G}$. Its size is at most $\frac{|\tau|^2}{2G}+\frac{|\tau|^2}{G}=\frac{3|\tau|^2}{2G}$. With [[:e6]] for a number $\epsilon_3$,</p>
+<eq id="e11">\begin{aligned}|\Phi_{\mathrm e}(r)|&\le\frac{3\pi}{G}\,r\,T(r)^2\\&\le\frac{3\pi}{G}\,\epsilon_3^2\;r^{1-2p}\\ 1-2p&=\frac{n-3}{n+1}\end{aligned}</eq>
 <p><b>Here the condition $n\ge3$ is used, and only here.</b> It makes the power $1-2p$ zero or positive, so that $r^{1-2p}\le1$ for $r\le1$, and $|\Phi_{\mathrm e}(r)|\le3\pi\epsilon_3^2/G$.</p></li>
 
 <li><h4>Conclusion</h4>
 <p>Let any $\eta\gt0$ be given. Choose $\epsilon_2$ with $\epsilon_2(2\pi M+J)\le\eta/2$ and $\epsilon_3$ with $3\pi\epsilon_3^2/G\lt\eta/2$. Steps 5 and 6 give a radius below which both bounds hold, so that $|\Phi(r)|\lt\eta$. As $\eta$ is arbitrary, $\Phi(r)\to0$.</p>
-<p>For these $r$ the integrand of (4) is measurable and its size is at most a function of $\theta$ with a finite integral. Therefore the integral exists.</p></li>
+<p>For these $r$ the integrand of [[:e4]] is measurable and its size is at most a function of $\theta$ with a finite integral. Therefore the integral exists.</p></li>
 </ol>
 <symbols>
 $\epsilon,\ \epsilon_1,\ \epsilon_2,\ \epsilon_3$ | positive numbers that can be chosen as small as desired. Not strains | none
-$\delta$ | radius below which the bound (6) holds. It depends on the chosen $\epsilon$ | m
+$\delta$ | radius below which the bound [[:e6]] holds. It depends on the chosen $\epsilon$ | m
 $F(r)$ | integral of $T^{n+1}s$ from the tip to the distance $r$, a measure of the dissipation in the disc of radius $r$ | MPa$^{n+1}$ m²
 $s,\ w$ | variables of integration: distance, or position on a line | m
 $\rho$ | distance of a point of the line from the tip, $\rho=\sqrt{s^2+y^2}$ | m
@@ -127,7 +127,7 @@ $\eta$ | arbitrary positive number | J/m²
 </symbols>
 
 <figure data-figure="line-strain"></figure>
-<p>The graph shows step 3 for a stress that is a power of the distance. In the cases shown, the creep strain of a material point rises while it passes the tip and hardly changes in the wake. Lines that are closer to the crack plane keep more strain. For the field of the worked example below, the creep strain in a fixed direction $\theta$ changes with the distance exactly like $r^{1-ns}$, if $ns\gt1$ (equation (13)).</p>
+<p>The graph shows step 3 for a stress that is a power of the distance. In the cases shown, the creep strain of a material point rises while it passes the tip and hardly changes in the wake. Lines that are closer to the crack plane keep more strain. For the field of the worked example below, the creep strain in a fixed direction $\theta$ changes with the distance exactly like $r^{1-ns}$, if $ns\gt1$ (equation [[:e13]]).</p>
 <symbols>
 $s$ | in the graphs and in the worked example: power of the stress singularity, $\lvert \tau\rvert\propto r^{-s}$ | none
 </symbols>
@@ -140,11 +140,11 @@ $s$ | in the graphs and in the worked example: power of the stress singularity, 
 <tr><td>Bounded creep strain at the entry</td><td>3</td><td>Start of the integration</td></tr>
 <tr><td>$n\gt1$</td><td>3, 5</td><td>$q\gt1$ and $p\lt1$</td></tr>
 <tr><td>$n\ge3$</td><td>6</td><td>The elastic part does not grow towards the tip</td></tr>
-<tr><td>$\tau$, $\gamma^{\mathrm c}$ measurable</td><td>7</td><td>The integral (4) exists</td></tr>
+<tr><td>$\tau$, $\gamma^{\mathrm c}$ measurable</td><td>7</td><td>The integral [[:e4]] exists</td></tr>
 </tbody></table>
 
 <figure data-figure="term-exponents"></figure>
-<p>The graph shows the three powers of $r$ for a stress $r^{-s}$. The elastic part has the power $1-2s$. It vanishes at the tip for $s\lt\frac12$. At the limit $s=p$ the power is zero for $n=3$ and negative for $n\lt3$. T1 covers every field that the envelope admits, and this requires $n\ge3$. The exponent 3 itself is included, because the number $\epsilon_3$ in (11) is as small as desired.</p>
+<p>The graph shows the three powers of $r$ for a stress $r^{-s}$. The elastic part has the power $1-2s$. It vanishes at the tip for $s\lt\frac12$. At the limit $s=p$ the power is zero for $n=3$ and negative for $n\lt3$. T1 covers every field that the envelope admits, and this requires $n\ge3$. The exponent 3 itself is included, because the number $\epsilon_3$ in [[:e11]] is as small as desired.</p>
 <symbols>
 $e$ | power of $r$ in a bound $r^e$ of a part of the flux | none
 $f$ | ratio of the stress singularity to its limit, $f=s/p$ | none
@@ -152,13 +152,13 @@ $f$ | ratio of the stress singularity to its limit, $f=s/p$ | none
 
 <h2 id="example">Worked example with an explicit field</h2>
 <p>The stress has the angular form of the elastic field of a crack and a free power $s$:</p>
-<eq n="12">\begin{aligned}\tau &= k\,r^{-s}\Big(-\sin\frac\theta2,\;\cos\frac\theta2\Big)\\ |\tau| &= k\,r^{-s}\end{aligned}</eq>
+<eq id="e12">\begin{aligned}\tau &= k\,r^{-s}\Big(-\sin\frac\theta2,\;\cos\frac\theta2\Big)\\ |\tau| &= k\,r^{-s}\end{aligned}</eq>
 <p>The material arrives with the creep strain that it would have if the same field extended ahead of the disc without an end:</p>
-<eq n="13">\begin{aligned}\gamma^{\mathrm c}(x,y)&=\frac Av\int_x^{\infty}|\tau|^{n-1}\,\tau\;\dd x'\\&=\frac Av\,k^n\,r^{1-ns}\,g(\theta)\\ g(\theta)&=\int_{\cos\theta}^{\infty}\frac{\big(-\sin\frac\varphi2,\;\cos\frac\varphi2\big)}{(u^2+\sin^2\theta)^{ns/2}}\;\dd u\end{aligned}</eq>
-<div class="statement"><h3>Flux of the field (12)</h3><status kind="proved"></status>
-<p>Let $G\gt0$, $k\gt0$ and $1\lt ns\lt2$. For the field (12) with the creep strain (13), on every circle,</p>
-<eq n="14">\begin{aligned}\Phi(r)=\;&\frac{\pi k^2}{G}\,r^{\,1-2s}\\&+\frac Av\,k^{n+1}\,C(ns)\,r^{\,2-(n+1)s}\end{aligned}</eq>
-<eq n="15">\begin{aligned}C(q)&=\int_{-\pi}^{\pi}\sin\frac\theta2\;S(\theta)\,\dd\theta\\ S(\theta)&=\int_{\cos\theta}^{\infty}\frac{\sin\frac\varphi2}{(u^2+\sin^2\theta)^{q/2}}\;\dd u\end{aligned}</eq>
+<eq id="e13">\begin{aligned}\gamma^{\mathrm c}(x,y)&=\frac Av\int_x^{\infty}|\tau|^{n-1}\,\tau\;\dd x'\\&=\frac Av\,k^n\,r^{1-ns}\,g(\theta)\\ g(\theta)&=\int_{\cos\theta}^{\infty}\frac{\big(-\sin\frac\varphi2,\;\cos\frac\varphi2\big)}{(u^2+\sin^2\theta)^{ns/2}}\;\dd u\end{aligned}</eq>
+<div class="statement"><h3>Flux of the field [[:e12]]</h3><status kind="proved"></status>
+<p>Let $G\gt0$, $k\gt0$ and $1\lt ns\lt2$. For the field [[:e12]] with the creep strain [[:e13]], on every circle,</p>
+<eq id="e14">\begin{aligned}\Phi(r)=\;&\frac{\pi k^2}{G}\,r^{\,1-2s}\\&+\frac Av\,k^{n+1}\,C(ns)\,r^{\,2-(n+1)s}\end{aligned}</eq>
+<eq id="e15">\begin{aligned}C(q)&=\int_{-\pi}^{\pi}\sin\frac\theta2\;S(\theta)\,\dd\theta\\ S(\theta)&=\int_{\cos\theta}^{\infty}\frac{\sin\frac\varphi2}{(u^2+\sin^2\theta)^{q/2}}\;\dd u\end{aligned}</eq>
 <p>$C(q)$ is positive for $1\lt q\lt2$. Conditions 1 and 2 of T1 hold for $ns\gt1$, $n\ge1$. Condition 3 holds with the envelope $T=k\,r^{-s}$ exactly for $s\lt2/(n+1)=p$.</p></div>
 <symbols>
 $k$ | strength of the field | MPa m$^s$
@@ -168,7 +168,7 @@ $g(\theta)$ | creep strain at the distance 1 for $(A/v)k^n=1$, a function of the
 $u$ | position on the line divided by $r$, variable of integration | none
 $\varphi$ | angle of the point $(u,\sin\theta)$ around the tip, from $-\pi$ to $\pi$ | rad
 $C(q)$ | constant of the creep part, a function of $q=ns$ | none
-$S(\theta)$ | inner integral of (15) | none
+$S(\theta)$ | inner integral of [[:e15]] | none
 </symbols>
 <lean file="textbook/CrackTipEnergyNotes.lean" name="power_flux"></lean>
 <lean file="textbook/CrackTipEnergyNotes.lean" name="creepConstant"></lean>
@@ -177,21 +177,21 @@ $S(\theta)$ | inner integral of (15) | none
 <lean file="textbook/CrackTipEnergyNotes.lean" name="frontCreep_steady"></lean>
 <lean file="textbook/CrackTipEnergyNotes.lean" name="dissipation_iff"></lean>
 <lean file="textbook/CrackTipEnergyNotes.lean" name="powerField_envelope"></lean>
-<details class="more"><summary>Proof of (13) and (14)</summary>
+<details class="more"><summary>Proof of [[:e13]] and [[:e14]]</summary>
 <p><b>Elastic part.</b> The traction is $\tau_{\mathrm n}=k r^{-s}\big(-\sin\frac\theta2\cos\theta+\cos\frac\theta2\sin\theta\big)=k r^{-s}\sin\frac\theta2$. With $\cos\theta=1-2\sin^2\frac\theta2$ the integrand does not depend on the angle:</p>
 <eq>\begin{aligned}\frac{|\tau|^2}{2G}\cos\theta-\frac{\tau_{\mathrm n}\tau_{xz}}{G}&=\frac{k^2r^{-2s}}{2G}\Big(\cos\theta+2\sin^2\frac\theta2\Big)\\&=\frac{k^2r^{-2s}}{2G}\end{aligned}</eq>
-<p>Multiplied by $r$ and integrated over $2\pi$ this is the first term of (14).</p>
-<p><b>Creep strain.</b> On the line of height $y=r\sin\theta$ set $x'=ru$. The distance from the tip is $r\sqrt{u^2+\sin^2\theta}$, and the angle of the point $(x',y)$ is that of $(u,\sin\theta)$, because both lie on one ray. The integrand is $k^n\,r^{-ns}(u^2+\sin^2\theta)^{-ns/2}$ times a unit vector, and $\dd x'=r\,\dd u$. This gives the second line of (13). The integral exists for $ns\gt1$: by step 3 its size is at most</p>
+<p>Multiplied by $r$ and integrated over $2\pi$ this is the first term of [[:e14]].</p>
+<p><b>Creep strain.</b> On the line of height $y=r\sin\theta$ set $x'=ru$. The distance from the tip is $r\sqrt{u^2+\sin^2\theta}$, and the angle of the point $(x',y)$ is that of $(u,\sin\theta)$, because both lie on one ray. The integrand is $k^n\,r^{-ns}(u^2+\sin^2\theta)^{-ns/2}$ times a unit vector, and $\dd x'=r\,\dd u$. This gives the second line of [[:e13]]. The integral exists for $ns\gt1$: by step 3 its size is at most</p>
 <eq>|g(\theta)|\le2^{q}\,\frac{2}{q-1}\,|\sin\theta|^{1-q},\qquad q=ns</eq>
 <p><b>Creep part.</b> Only the component $xz$ enters the flux:</p>
 <eq>\begin{aligned}\Phi_{\mathrm c}&=-\int_{-\pi}^{\pi}\tau_{\mathrm n}\,\gamma^{\mathrm c}_{xz}\,r\,\dd\theta\\&=\frac Av\,k^{n+1}\,r^{-s}\,r^{1-ns}\,r\;C(ns)\end{aligned}</eq>
 <p>The powers add up to $2-(n+1)s$. The integral over the angle exists, because $1-q\gt-1$ for $q\lt2$.</p>
-<p><b>Sign of $C$.</b> The points $(u,\sin\theta)$ and $(\cos\theta,\sin\theta)$ lie on the same side of the line $y=0$. Therefore $\sin\frac\theta2$ and $\sin\frac\varphi2$ have the same sign, and the integrand of (15) is positive.</p>
+<p><b>Sign of $C$.</b> The points $(u,\sin\theta)$ and $(\cos\theta,\sin\theta)$ lie on the same side of the line $y=0$. Therefore $\sin\frac\theta2$ and $\sin\frac\varphi2$ have the same sign, and the integrand of [[:e15]] is positive.</p>
 </details>
-<p>Values of the constant, calculated numerically from (15): $C(1.25)=7.361$, $C(1.5)=9.870$, $C(1.75)=17.77$.</p>
+<p>Values of the constant, calculated numerically from [[:e15]]: $C(1.25)=7.361$, $C(1.5)=9.870$, $C(1.75)=17.77$.</p>
 <status kind="computed">Computed: data/crack-tip-energy-extract.py and crack-tip-energy-strip.py</status>
 <figure data-figure="family-flux"></figure>
-<p><b>Numbers.</b> Take $n=5$, $s=\frac14$ and $G=v=A=k=R=1$. The stress is infinite at the tip. The limit is $p=\frac13$, so that $s\lt p$ and condition 3 holds, with $\int_0^1r^{-6/4}\,r\,\dd r=2$. Both powers in (14) are $\frac12$, and $ns=1.25$:</p>
+<p><b>Numbers.</b> Take $n=5$, $s=\frac14$ and $G=v=A=k=R=1$. The stress is infinite at the tip. The limit is $p=\frac13$, so that $s\lt p$ and condition 3 holds, with $\int_0^1r^{-6/4}\,r\,\dd r=2$. Both powers in [[:e14]] are $\frac12$, and $ns=1.25$:</p>
 <eq>\begin{aligned}\Phi(r)&=\big(\pi+C(1.25)\big)\,r^{1/2}\\&=10.50\,r^{1/2}\end{aligned}</eq>
 <lean file="textbook/CrackTipEnergyNotes.lean" name="worked_example"></lean>
 <div class="scroll"><table><thead><tr><th class="n">$r$</th><th class="n">$T(r)\,r^{p}=r^{1/12}$</th><th class="n">$\Phi(r)$</th></tr></thead><tbody>
@@ -210,7 +210,7 @@ $S(\theta)$ | inner integral of (15) | none
 <lean file="crack-tip-energy/CrackTipEnergy.lean" name="IsEnvelope.small"></lean>
 <lean file="crack-tip-energy/CrackTipEnergy.lean" name="line_bound"></lean>
 <lean file="crack-tip-energy/CrackTipEnergy.lean" name="creep_part"></lean>
-<p>The steps of this page, with their constants, are theorems of their own. Step 1 is <code>stress_le</code>. Step 3 is <code>line_integral</code> and <code>line_strain</code>. Step 4 is <code>sine_integral_le</code>. Steps 5 and 6 are <code>flux_le</code> and <code>flux_le_of_three_le</code>. The powers (5) are in <code>powers</code>.</p>
+<p>The steps of this page, with their constants, are theorems of their own. Step 1 is <code>stress_le</code>. Step 3 is <code>line_integral</code> and <code>line_strain</code>. Step 4 is <code>sine_integral_le</code>. Steps 5 and 6 are <code>flux_le</code> and <code>flux_le_of_three_le</code>. The powers [[:e5]] are in <code>powers</code>.</p>
 <lean file="textbook/CrackTipEnergyNotes.lean" name="stress_le"></lean>
 <lean file="textbook/CrackTipEnergyNotes.lean" name="line_integral"></lean>
 <lean file="textbook/CrackTipEnergyNotes.lean" name="rate_le"></lean>
@@ -219,7 +219,7 @@ $S(\theta)$ | inner integral of (15) | none
 <lean file="textbook/CrackTipEnergyNotes.lean" name="flux_le"></lean>
 <lean file="textbook/CrackTipEnergyNotes.lean" name="flux_le_of_three_le"></lean>
 <lean file="textbook/CrackTipEnergyNotes.lean" name="powers"></lean>
-<p><b>Differences between this page and the Lean proof of T1.</b> The order is the same. The proof of T1 itself bounds $|\sin\theta|^{p-1}$ by a sum of three powers, one for each of the angles $-\pi$, $0$ and $\pi$, in place of (9), and compares the strain with a growing bound in place of the integral of step 3. The theorems above prove the estimates in the form printed here. In them $\epsilon_2=\epsilon_3=\epsilon$.</p>
+<p><b>Differences between this page and the Lean proof of T1.</b> The order is the same. The proof of T1 itself bounds $|\sin\theta|^{p-1}$ by a sum of three powers, one for each of the angles $-\pi$, $0$ and $\pi$, in place of [[:e9]], and compares the strain with a growing bound in place of the integral of step 3. The theorems above prove the estimates in the form printed here. In them $\epsilon_2=\epsilon_3=\epsilon$.</p>
 
 <h2>Limits</h2>
 <ul>
@@ -233,9 +233,9 @@ $S(\theta)$ | inner integral of (15) | none
 <p><b>1.</b> Let $n\gt1$, $r\le1$, $\epsilon\ge0$ and $M\ge0$. On the circle of radius $r$, off the line $y=0$, let $|\tau|\le t\le\epsilon\,r^{-p}$ and $|\gamma^{\mathrm c}|\le M+|y|^{p-1}$. Show that</p>
 <eq>\begin{aligned}|\Phi(r)|\le\;&\epsilon\,\big(2\pi M+\pi(n+1)\big)\\&+\frac{3\pi}{G}\,r\,t^2\end{aligned}</eq>
 <p>Which term decides whether the flux vanishes for $n\lt3$?</p>
-<details class="more"><summary>Solution</summary><p>The creep part is step 5 with $\epsilon_2=\epsilon$ and $J\le\pi(n+1)$. The elastic part is the first inequality of (11) with $t$ in place of $T(r)$. Neither uses $n\ge3$. The second term decides: $t\le\epsilon\,r^{-p}$ only gives $r\,t^2\le\epsilon^2r^{1-2p}$, and this bound grows towards the tip for $n\lt3$. For the elastic field of a crack $r\,t^2$ is constant. The inequality is the theorem <code>flux_le</code> above.</p></details>
-<p><b>2.</b> Compare the elastic strain and the creep strain of the field (12), (13) for $ns\gt1$. Let $A\gt0$ and $n\gt1$. Show that their ratio in a fixed direction $\theta$ with $\sin\theta\ne0$ changes with the distance like $r^{1-(n-1)s}$. Give the power and the limit of the ratio for $s=p$.</p>
-<details class="more"><summary>Solution</summary><p>The elastic strain has the size $k\,r^{-s}/G$. With (13) the ratio is</p>
+<details class="more"><summary>Solution</summary><p>The creep part is step 5 with $\epsilon_2=\epsilon$ and $J\le\pi(n+1)$. The elastic part is the first inequality of [[:e11]] with $t$ in place of $T(r)$. Neither uses $n\ge3$. The second term decides: $t\le\epsilon\,r^{-p}$ only gives $r\,t^2\le\epsilon^2r^{1-2p}$, and this bound grows towards the tip for $n\lt3$. For the elastic field of a crack $r\,t^2$ is constant. The inequality is the theorem <code>flux_le</code> above.</p></details>
+<p><b>2.</b> Compare the elastic strain and the creep strain of the field [[:e12]], [[:e13]] for $ns\gt1$. Let $A\gt0$ and $n\gt1$. Show that their ratio in a fixed direction $\theta$ with $\sin\theta\ne0$ changes with the distance like $r^{1-(n-1)s}$. Give the power and the limit of the ratio for $s=p$.</p>
+<details class="more"><summary>Solution</summary><p>The elastic strain has the size $k\,r^{-s}/G$. With [[:e13]] the ratio is</p>
 <eq>\frac{|\gamma^{\mathrm c}|}{|\tau|/G}=\frac{AG}{v}\,k^{n-1}\,|g(\theta)|\;r^{\,1-(n-1)s}</eq>
 <p>The factor $|g(\theta)|$ is positive off the line $y=0$. At $s=p$ the condition $ns\gt1$ holds for every $n\gt1$, and the power is $1-\frac{2(n-1)}{n+1}=\frac{3-n}{n+1}$. For $n\gt3$ it is negative, and the ratio grows without bound towards the tip. For $1\lt n\lt3$ it is positive, and the ratio vanishes there. For $n=3$ the ratio is the same at every distance. For $A=0$ there is no creep strain, and the ratio is zero.</p></details></div>
 <symbols>

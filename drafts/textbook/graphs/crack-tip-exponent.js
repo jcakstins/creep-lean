@@ -12,7 +12,7 @@
       a.across(ni, { colour: "red" }); a.across(nm, { colour: "blue" }); a.curve(P => nm + (ni - nm) * (1 - Math.exp(-P * X)) / (P * X), { colour: "ink", width: 3 });
       a.label(0.0115, ni + 0.6, "*n*_{i}"); a.label(900, nm - 1.1, "*n*_{m}", { at: "end" });
     },
-    legend: ({ ni, nm }) => [["line", "ink", "mean exponent for linear adaptation, equation (4) of [[adaptation-group]], start in the adapted state"], ["dash", "red", `exponent at constant state, *n*_{i} = ${ni}`], ["dash", "blue", `exponent of the minimum creep rate, *n*_{m} = ${nm}`], ["area", "red", "*Π* below 0.1"], ["area", "blue", `*Π* above 10 (*n*_{i} − *n*_{m}) = ${10 * (ni - nm)}`]],
+    legend: ({ ni, nm }) => [["line", "ink", "mean exponent for linear adaptation, equation [[adaptation-group:e4]] of [[adaptation-group]], start in the adapted state"], ["dash", "red", `exponent at constant state, *n*_{i} = ${ni}`], ["dash", "blue", `exponent of the minimum creep rate, *n*_{m} = ${nm}`], ["area", "red", "*Π* below 0.1"], ["area", "blue", `*Π* above 10 (*n*_{i} − *n*_{m}) = ${10 * (ni - nm)}`]],
     values: ({ ni, nm, q }) => [0.1, 1, 10].map(P => [Book.num(nm + (ni - nm) * (1 - Math.exp(-P * Math.log(q))) / (P * Math.log(q)), 1), `mean exponent for *Π* = ${P}`]),
     caption: () => "Calculation with invented exponents and a constant *Π*. No crack in a steel has been evaluated. *h*: adaptation per unit of creep strain. @^{c}: creep rate at the distance *r* from the tip. *v*: speed of the crack tip. *p*: power of the stress field *σ* ∝ *r*^{−p}. Index 0: start of the path, index 1: end."
   });
@@ -41,9 +41,9 @@
       a.area([...s.map(q => [q, q ** nm]), ...s.slice().reverse().map(q => [q, cap(Math.exp(L0) * q ** ni)])], { colour: "gold", fade: 0.18 });
       a.curve(q => q ** nm, { colour: "blue", dash: true }); a.curve(q => Math.exp(L0) * q ** ni, { colour: "red", dash: true }); a.curve(q => q ** nm * Math.exp(L(Math.log(q))), { colour: "ink", width: 3 }); a.point(1, Math.exp(L0), { colour: "ink" });
     },
-    legend: ({ ni, nm }) => [["line", "ink", "creep rate along the path, equation (3) of [[adaptation-group]]"], ["dash", "blue", `adapted rate @^{c}_{a}(*σ*), exponent *n*_{m} = ${nm}`], ["dash", "red", `constant state, exponent *n*_{i} = ${ni}`], ["area", "gold", "range that Theorem A of [[path-theorems]] permits"], ["dot", "ink", "start of the path"]],
+    legend: ({ ni, nm }) => [["line", "ink", "creep rate along the path, equation [[:e3]] of [[adaptation-group]]"], ["dash", "blue", `adapted rate @^{c}_{a}(*σ*), exponent *n*_{m} = ${nm}`], ["dash", "red", `constant state, exponent *n*_{i} = ${ni}`], ["area", "gold", "range that Theorem A of [[path-theorems]] permits"], ["dot", "ink", "start of the path"]],
     values: ({ P, ni, nm, L0 }) => { const k = 10 ** P, d = ni - nm, L = excess(k, d, L0)(Math.log(3)); return [[Book.num(ni - k * L, 1), "exponent d ln @^{c} / d ln *σ* at *σ* = 3 *σ*_{0}"], [Book.num(L, 2), "excess *L* at *σ* = 3 *σ*_{0}"], [Book.num(Math.max(L0, d / k), 2), "upper limit of *L* in Theorem C"]]; },
-    caption: () => "Calculation for the law of linear adaptation, equation (2) of [[adaptation-group]], with a constant group *Π* and invented exponents. @^{c}_{a}: adapted creep rate. *L*: logarithm of the creep rate divided by the adapted rate at the same stress."
+    caption: () => "Calculation for the law of linear adaptation, equation [[:e2]] of [[adaptation-group]], with a constant group *Π* and invented exponents. @^{c}_{a}: adapted creep rate. *L*: logarithm of the creep rate divided by the adapted rate at the same stress."
   });
   const late = (P, d, k, L0) => { const out = [[0, L0]]; let L = L0, z = L0; for (let i = 1; i <= 800; i++) { const e = 0.0025, f = (u, v) => [d - P * v, k * (u - v)], [a, b] = f(L, z), [c, q] = f(L + a * e / 2, z + b * e / 2); L += c * e; z += q * e; out.push([i * e, L]); } return out; };
   Book.figure("exponent-overshoot", {

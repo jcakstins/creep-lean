@@ -24,11 +24,11 @@ T
 <p>Accelerated tests are converted to service with one energy. If rupture has the energy 305 kJ/mol and a conversion uses 408 kJ/mol, the life at 550 °C from a test at 650 °C and equal $\sigma/s$ is overestimated by a factor of 5 (exercise 2 of [[common-factor]]), which is not conservative. For the theory, a second rate would mean that the state or the creep strain at rupture differs from that of a test at another temperature, even at equal $\sigma/s$.</p>
 <h2>Proposal: cavities that form with creep and grow by diffusion</h2>
 <p>Let cavities form in proportion to the creep rate, and let each cover an area that grows with its age to the power $p$. In a stage of constant creep rate the area of all cavities is</p>
-<eq n="1">\begin{aligned}a(t) &= \int_0^t N\,\bigl[B\,(t-u)\bigr]^p\,\dd u\\ &= \frac{N\,B^p\,t^{1+p}}{1+p}\end{aligned}</eq>
+<eq id="e1">\begin{aligned}a(t) &= \int_0^t N\,\bigl[B\,(t-u)\bigr]^p\,\dd u\\ &= \frac{N\,B^p\,t^{1+p}}{1+p}\end{aligned}</eq>
 <p>Let $N=c_1D_1(T)$ and $B=c_2D_2(T)$ at a given $\sigma/s$, and let rupture occur at a given area. The activation energy of $1/\tr$ at constant $\sigma/s$ is then a mean value:</p>
-<eq n="2">Q_{\mathrm t} = \frac{Q_1+p\,Q_2}{1+p}</eq>
+<eq id="e2">Q_{\mathrm t} = \frac{Q_1+p\,Q_2}{1+p}</eq>
 <p>so that the energy of the growth follows from the two measured ones:</p>
-<eq n="3">Q_2 = Q_{\mathrm t}-\frac{Q_1-Q_{\mathrm t}}{p}</eq>
+<eq id="e3">Q_2 = Q_{\mathrm t}-\frac{Q_1-Q_{\mathrm t}}{p}</eq>
 <symbols>
 $a(t)$ | area of all cavities at the time $t$ | none
 t
@@ -41,12 +41,12 @@ $c_1,\ c_2$ | constants at a given $\sigma/s$ | 1/h
 $Q_1,\ Q_2$ | activation energies of $D_1$ (creep) and of $D_2$ (growth) | kJ/mol
 $Q_{\mathrm t}$ | activation energy of $1/\tr$ at constant $\sigma/s$ | kJ/mol
 </symbols>
-<status kind="proved">Proved: equations (1) to (3), for the model</status>
+<status kind="proved">Proved: equations [[:e1]] to [[:e3]], for the model</status>
 <lean file="textbook/OpenNotes.lean" name="cavityArea"></lean>
 <lean file="textbook/OpenNotes.lean" name="constantShape"></lean>
 <lean file="textbook/OpenNotes.lean" name="cavityEnergy"></lean>
 <lean file="textbook/OpenNotes.lean" name="growthEnergy"></lean>
-<p>Equation (3), applied to the four austenitic heats of [[rupture-data]] with tests at constant $\sigma/G$, gives the following energies.</p>
+<p>Equation [[:e3]], applied to the four austenitic heats of [[rupture-data]] with tests at constant $\sigma/G$, gives the following energies.</p>
 <div class="scroll"><table><thead><tr><th>Steel, heat</th><th class="n"><i>Q</i><sub>2</sub> for <i>p</i> = 2/3</th><th class="n"><i>Q</i><sub>2</sub> for <i>p</i> = 1</th></tr></thead><tbody>
 <!-- growth -->
 <tr><td>Type 304, 796</td><td class="n">111 ± 17</td><td class="n">176 ± 14</td></tr>
@@ -60,7 +60,7 @@ $Q_{\mathrm t}$ | activation energy of $1/\tr$ at constant $\sigma/s$ | kJ/mol
 <h2>Investigation and decision</h2>
 <ul>
 <li><b>Test.</b> Creep tests of one heat at two temperatures and equal $\sigma/s$, interrupted at 30, 60 and 90 % of the life. The number and the size of the cavities give $N$ and $B$ at each temperature, and so $Q_1$ and $Q_2$ without the rupture times.</li>
-<li><b>Two rates</b> if this $Q_2$ agrees with (3) and differs from $Q_1$. <b>Not this model</b> if it does not agree with (3). Cavities can still be the cause of rupture, because their formation need not follow the creep rate.</li>
+<li><b>Two rates</b> if this $Q_2$ agrees with [[:e3]] and differs from $Q_1$. <b>Not this model</b> if it does not agree with [[:e3]]. Cavities can still be the cause of rupture, because their formation need not follow the creep rate.</li>
 <li><b>One rate</b> if $\minrate\,\tr$ falls on one curve against $\sigma/s(T)$ with a strength $s(T)$ that was measured in another way, for example by rapid changes of the temperature.</li></ul>
 <h2>Literature</h2>
 <p>That the creep rate and the rupture life can have different activation energies is known (Evans 2014, Nakakuki et al. 1995). Cui and Sauzay (2013) and Cui et al. (2015) described long lives of austenitic steels between 500 and 700 °C with a model of Riedel (1987), in which cavities form continuously and grow by diffusion along grain boundaries. Cavities that form continuously are the subject of Dyson (1983), and their growth by diffusion that of Raj and Ashby (1975). Sandström (2022) reports models of cavitation for austenitic steels without adjustable parameters. Neither source, as far as it was read, compares the activation energies of both quantities with the model.</p>

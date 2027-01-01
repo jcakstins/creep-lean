@@ -19,9 +19,9 @@ G
 <p>The error of this substitute can be large. Between 650 and 550 °C, an activation energy that is too high by 103 kJ/mol gives a life that is too long by a factor of 5 (exercise 2 of [[common-factor]]). The value of 103 kJ/mol is the difference measured in one product of Type 304 steel ([[rupture-data]]).</p>
 
 <h2>Classical theory</h2>
-<p>Two relations are used side by side. The minimum creep rate follows the Norton law with a factor of Arrhenius. The time to rupture follows the expression of Orr, Sherby and Dorn, here in the form of Swindeman (1979, equation (3)):</p>
-<eq n="1">\minrate = A_0\,e^{-Q/(RT)}\,\sigma^{n}</eq>
-<eq n="2">\tr = A_{\mathrm t}\,e^{\,Q_{\mathrm t}/(RT)}\,\sigma^{-n_{\mathrm t}}</eq>
+<p>Two relations are used side by side. The minimum creep rate follows the Norton law with a factor of Arrhenius. The time to rupture follows the expression of Orr, Sherby and Dorn, here in the form of Swindeman (1979, equation [[:e3]]):</p>
+<eq id="e1">\minrate = A_0\,e^{-Q/(RT)}\,\sigma^{n}</eq>
+<eq id="e2">\tr = A_{\mathrm t}\,e^{\,Q_{\mathrm t}/(RT)}\,\sigma^{-n_{\mathrm t}}</eq>
 <symbols>
 $A_0,\ A_{\mathrm t}$ | constants of the two relations | 1/(h MPa$^n$), h MPa$^{n_{\mathrm t}}$
 $e$ | base of the natural logarithm | none
@@ -30,9 +30,9 @@ $n_{\mathrm t}$ | stress exponent of the reciprocal time to rupture | none
 R.gas
 T
 </symbols>
-<status kind="assumed">Assumed: equation (1) from [[creep-curve]], equation (2) from Swindeman 1979, equation (3)</status>
+<status kind="assumed">Assumed: equation [[:e1]] from [[creep-curve]], equation [[:e2]] from Swindeman 1979, equation [[:e3]]</status>
 <p>The two relations contain two energies. They are equal if one process controls creep and rupture. A more general form of this hypothesis does not need the two power laws: one factor $D(T)$ multiplies the creep rate and the rate of every change of the microstructure up to rupture.</p>
-<eq n="3">D(T) = D_0\,e^{-Q_D/(RT)}</eq>
+<eq id="e3">D(T) = D_0\,e^{-Q_D/(RT)}</eq>
 <symbols>
 $D(T)$ | common factor of all rates, which depends on temperature only | none
 $D_0,\ Q_D$ | constant and activation energy of this factor | none, kJ/mol
@@ -53,7 +53,7 @@ tr
 $s(T)$ | characteristic strength of a steel at the temperature $T$ | MPa
 $\theta$ | temperature dependence of this strength: $\theta=-R\,T^2\,\dd\ln s/\dd T$. Positive if the strength decreases with temperature | kJ/mol
 G
-$D$ | common factor of all rates, equation (3) | none
+$D$ | common factor of all rates, equation [[:e3]] | none
 </symbols>
 
 <h2>Evidence</h2>
@@ -75,9 +75,7 @@ $D$ | common factor of all rates, equation (3) | none
 <li>Whether the difference persists at the temperatures and times of service. Only 39 of the 453 tests lasted longer than 10,000 h, and the median of the lives is 481 h.</li></ul>
 
 <h2>Pages of this chapter</h2>
-<ul class="subpages">
-<li><a href="common-factor.html">One temperature factor for creep and rupture: statements and proofs</a><br>Model, four statements with their proofs, and cases in which a condition fails</li>
-<li><a href="rupture-data.html">Creep rate and rupture: evaluation of individual tests</a><br>Regression for 15 heats, two products of one heat, stability of the result, permitted strengths</li></ul>
+<sections></sections>
 
 <h2>References</h2>
 <p>Evans 2014, Maruyama et al. 2022, Nakakuki et al. 1995, Sandström 2024 and Swindeman 1979 (ORNL-5565) are listed with their DOI in [[sources]].</p>

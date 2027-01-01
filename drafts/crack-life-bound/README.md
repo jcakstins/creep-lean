@@ -4,7 +4,8 @@
 programs. One reviewer who started from nothing could not break Theorems 1 and 2. They found nine faults in
 the printed conditions of Theorems 3 and 4, in the program and in the text. Six more reviewers tried to break
 the tool for CalculiX. The bounds held in all their cases, but each of them found files for which the printed time was
-too long, at worst 40 times. All faults that were found are corrected and listed at the end.
+too long, at worst 40 times. All faults that were found are corrected and listed at the end. Claims of this text that were
+larger than their proof are listed in [`corrections.md`](corrections.md).
 
 **Question.** A component creeps under a constant load and contains cracks. How long do the cracks need,
 at the least, to grow by a given area? The usual answer needs C\* at every crack tip, at every moment.
@@ -31,7 +32,7 @@ grown.
 3. When the fronts sweep a new area, Ω rises by at least C\* times this area, summed over the fronts.
    This is the meaning of C\* as an energy release rate. Cracks that join or appear raise Ω further.
 4. The grown area is the one that the fronts sweep. All fronts together are at no time longer than S. For cracks through a plate of unit thickness, S is
-   the number of tips.
+   the number of tips. S > 0.
 
 **Theorem 1 (one step).** In the time T the cracks grow by the area ΔA, and Ω rises by ΔΩ. Then
 
@@ -39,7 +40,8 @@ grown.
 \Delta A^{\,1+q} \le D\,S\,T\;\Delta\Omega^{\,q}
 ```
 
-This cannot be improved: at a constant C\* it is an equality.
+This cannot be improved. It is an equality if C\* is the same at every point and time, every point of the fronts moves exactly at
+the speed D C\*^q, the fronts always have the length S, and Ω rises by exactly C\* per new area.
 
 **Theorem 2 (steps).** Let 0 = α₀ < α₁ < … < α_k be grown areas. Let U_i be at least the creep power
 whenever the grown area is α_i (i ≥ 1), and let U₀ be at most the creep power at the start. Let
@@ -57,7 +59,7 @@ C\* at any single moment. The time is a lower bound all the same.
 equilibrium with the loads.
 
 - Every such stress field gives an upper bound of Ω.
-- A new crack, a longer crack and cracks that join never lower Ω.
+- A new crack, a longer crack and cracks that join never lower Ω, if the body can still carry the load afterwards.
 - Take a bar of length 2H and section F under the tensile load P ≥ 0, with ends that stay plane and parallel,
   in Norton creep A σ^n with the equivalent stress of von Mises. The faces of the cracks carry no load. All
   cracks lie in one cross-section and leave the area a > 0 uncracked. Then, for any number, shape and place of
@@ -76,14 +78,18 @@ that hinders its lateral contraction. The cracks cover at most the area a₀ at 
 area comes from fronts that grow. Area that is cut when cracks join has to be counted in a₀. An uncracked area
 F − a₀ − α_k > 0 is left. Then the time in Theorem 2 holds with U₀ for a = F and U_i for a = F − a₀ − α_i, if
 these slopes are positive and do not fall. It needs the load, the size of the bar, the creep law, the growth
-law, a₀ and S. It does not need C\*.
+law with D and q, a₀ and S. It needs neither C\* nor a calculation of the cracked bar.
 
 ### Early creep
 
 Directly after loading, the stress at a crack tip is that of an elastic body. It relaxes until creep is steady. During
 this time the cracks grow faster than C\* says. The *redistribution time* τ measures how long this takes: in it, secondary creep
-at the reference stress gives as much strain as the elastic strain there. (R5 counts primary creep too. Its time is
-then shorter and must not be used as τ here.)
+at the reference stress gives as much strain as the elastic strain there.
+
+The same name is used for the time in which the whole creep strain, with its primary part, reaches the elastic strain
+(Webster and Ainsworth [10], eq. 4.73). With h ≥ 1 and a constant reference stress this time is never longer than τ, and a shorter time gives a longer bound in Theorem 6
+(`shorter_time` and `least_anti` in `CrackLifeNotes.lean`). It must not be used as τ here: with it the bound can be false
+(`shorter_fails`, an example with h = 2 and q = 3/4).
 
 **Theorem 5 (faster growth at the start).** Let conditions 3 and 4 hold, where C\* and Ω are those that the body with its
 present cracks would have in steady creep. Let every point of every front move at most at the speed g(t) D C\*^q, with an
@@ -117,12 +123,12 @@ cracks then need at least 90 000 h. If T_s is not longer than τ, only the first
 With primary creep the bound is one of H(T) and not of the time. Take h = 2 at all times, q = 0.85 and a constant C\*. In the same example the cracks
 then need only about 50 000 h.
 
-The first bound cannot be improved. It is an equality for one front at a constant C\* without primary creep that grows by this formula with m = 1/(1 − q) and
-ε_c/ε_e = t/τ.
+The first bound cannot be improved. It is an equality for one front of constant length at a constant C\* without primary creep that grows exactly by this formula
+with m = 1/(1 − q) and ε_c/ε_e = t/τ, if Ω rises by exactly C\* per new area.
 
 Three things to know when it is used:
 
-- **R5 takes m = 1/(1 − q).** Other sources take m = n + 1. Both are covered if q ≤ n/(n + 1).
+- **R5 takes m = 1/(1 − q)** [9]. Webster and Ainsworth [10] take m = n + 1 (eq. 4.82). Both are covered if q ≤ n/(n + 1).
 - **How to find τ.** If the reference stress only rises, the largest elastic strain at the reference stress divided by the lowest rate
   of secondary creep at the start is long enough.
 - **That C(t) is at most this value is an assumption.** The next section shows cases where τ has to be chosen longer than the usual one.
@@ -151,7 +157,11 @@ that it cannot be improved (`Transient.sharp`), without primary creep. They use 
 standard axioms of Lean. Condition 3 is an assumption there. In the example it is proved. Three things differ
 from the text. The Lean bar only restricts the motion on lines along the bar that meet no crack, so its cracks may
 also lie at different heights. The statement that a crack never lowers Ω needs a body that can still carry the
-load. That Ω is the load times the displacement rate over n + 1 is not in Lean.
+load. That Ω is the load times the displacement rate over n + 1 is not in `CrackLife.lean`.
+
+`CrackLifeNotes.lean` in the folder `drafts/textbook` proves further statements that this text uses: the cases of equality, the limit of
+many steps, the effect of a factor on the creep law (`margin`), that Ω is the load times the displacement rate over n + 1 if the stress in equilibrium
+gives the creep rates of a motion that the body can make (`real_least`), and the two values of the tool for CalculiX (see below).
 
 ## Attempts to break it
 
@@ -175,11 +185,12 @@ computed time.
   is C\* times its length. With many tips this is a large part of the rise.
 - *One step*: Theorem 1 with the computed Ω, as the highest value during growth, and at the end.
 - *Steps*: Theorem 2 with the computed Ω.
-- *Limit load only*: Theorem 4, for cracks on one plane. Length that is cut when cracks join counts as cracked
+- *Steps, limit load, end*: Theorem 4, for cracks on one plane. Ω is not computed for the cracked plate. Its estimates follow from the
+  load, the size of the plate, the creep law and the cracked length. D, q and S are used as in the other columns. Length that is cut when cracks join counts as cracked
   from the start.
 
 <!-- many -->
-| Cracks | Tips | n | Elements | Energy balance, lowest | Highest | One step, highest | One step, end | Steps, end | Limit load only, end |
+| Cracks | Tips | n | Elements | Energy balance, lowest | Highest | One step, highest | One step, end | Steps, end | Steps, limit load, end |
 |---|---|---|---|---|---|---|---|---|---|
 | one at an edge | 1 | 3 | 100 | 0.96 | 0.98 | 0.97 | 0.63 | 0.98 | 0.54 |
 | one in the middle | 2 | 3 | 100 | 0.92 | 0.94 | 0.93 | 0.60 | 0.94 | 0.32 |
@@ -230,10 +241,11 @@ What the tables show, in the cases computed:
 - The energy balance is at no time above 1, and no guaranteed time is longer than the computed one.
 - With the computed Ω and many steps, Theorem 2 gives back the computed life of tips that move alike, within
   the numerical error. For cracks that affect each other it gives more than half of the computed life.
-- One step is poor when C\* rises by orders of magnitude, as at n = 10.
-- The limit load alone gives a short time for a long plate, because it lets the whole length creep at the
+- One step is poor when C\* rises by orders of magnitude. At n = 10 and at the end of the growth it gives at most about a tenth of the
+  computed life.
+- The estimate by the limit load gives a short time for a long plate, because it lets the whole length creep at the
   higher stress. The local stress field removes this.
-- The limit load alone gives a very short time for many cracks. It does not know where they are, and allows a much
+- The estimate by the limit load gives a very short time for many cracks. It does not know where they are, and allows a much
   larger rise of Ω than they cause.
 
 ### Early creep
@@ -266,7 +278,7 @@ law, the primary creep and the redistribution time are random. τ is the shortes
 the time.
 
 <!-- random -->
-In 1000 random components the guaranteed time was at most 0.9998 of the time that the cracks needed. The middle value was 0.57. With three steps these are 0.95 and 0.46.
+In 1000 random components the guaranteed time was at most 0.9998 of the time that the cracks needed. The middle value was 0.575. With three steps these are 0.95 and 0.465.
 <!-- end of random -->
 
 **How much time does it cost?** The plate of width and length 1 with a crack in the middle that grows from 0.1 to 0.6 of the width, with q = 0.7 and six crack lengths. The cracks grow by the formula with m = 1/(1 − q), without primary creep. All
@@ -313,7 +325,10 @@ the mesh of the file, from both sides:
   lower value.
 
 The integrals are taken on the safe side, and the triangles are halved where the two fields differ until the two
-values are 1 % apart. Both values are safe wherever this stops, except for rounding. What rounding leaves of the
+values are 1 % apart. Without rounding, both values are safe for every set of triangles, so the refinement may stop anywhere. This is proved for
+plane bodies (`Mesh.two_sides_plane` in `CrackLifeNotes.lean`) and for bodies of revolution (`Mesh.two_sides_ring`). The conditions are that the
+triangles cover the body, that the stresses are in balance across every side and with the loads, and that the velocities are continuous, allowed by the
+supports and, where this is required, keep the volume. That the code meets them, and its rounding, are tested and not proved. What rounding leaves of the
 balance and of the volume is checked in each run.
 
 **Does the tool read the file as CalculiX does?** If CalculiX is installed, it computes two linear runs. One is the file itself
@@ -349,7 +364,10 @@ slope of Ω between the two values, and with the C\* of `crack_life.py`, whose m
 <!-- end of plate -->
 
 **A pipe** under internal pressure with a ring crack that grows from the outside, from 4 to 16 mm deep in a wall of 40 mm (`example.py`). The
-pipe and its loads are made up. The creep law and the ductility are those of Type 316H steel at 550 °C.
+pipe and its loads are made up. The exponent of the creep law, n = 10.18, and the least ductility, 0.026, are those of Type 316H steel at 550 °C
+[11, eq. 5.1 and section 3.5]. **The constant A is twice that of the steel.** The steel has 8.876·10⁻³⁵ per second, or 3.195·10⁻³¹ per hour, for
+stresses in MPa. The doubling is a margin for the scatter of the creep rate. The size of the margin is assumed. It is on the safe side: Ω is proportional to A, and in steady creep a factor r on all values of Ω
+multiplies the least time by r^(−q) (`margin` in `CrackLifeNotes.lean`). With the constant of the steel itself and q = 0.85 the time would be 1.80 times as long.
 
 <!-- pipe -->
 ```text
@@ -400,14 +418,16 @@ is far longer than the least time in steady creep, so with this growth law nothi
 The table has the least times in hours to a depth of 16 mm, without primary creep. The first law is that of the output above.
 
 <!-- rings -->
-| Growth law | Steady creep | Early creep, τ = 2,900,000 h | twice this τ |
+| Growth law | Steady creep | Early creep, τ = 2,850,000 h | twice this τ |
 |---|---|---|---|
 | 3 (C\*)^0.85 / ductility, times 50 for plane strain | 75,000 | 1.3e-05 | 2.6e-07 |
 | 3 (C\*)^0.85 / ductility, plane stress | 3,700,000 | 1,000,000 | 54,000 |
 | upper line of long tests [8] | 2,100,000 | 240,000 | 41,000 |
 <!-- end of rings -->
 
-The third law is the upper line of long tests on Type 316H steel at 550 °C [8]. The C\* in this pipe is far below that in the
+The laws are in mm/h for C\* in MJ/m²h. The first two are eqs. 5.20 and 5.19 of Webster and Ainsworth [10]. They have q = 0.85 and the ductility 0.026. The source
+calls the law for plane strain an approximate upper bound. The third law is the upper line of long tests on Type 316H steel at 550 °C [8]. It is 16.47 (C\*)^0.73, the mean line 9 (C\*)^0.73 times
+1.83, and has q = 0.73. The C\* in this pipe is far below that in the
 tests. By another source [9], R5 uses C\* and the formula for C(t) only for slow growth: the crack may grow by at most half of K²/σ_ref² in one redistribution
 time. The first law breaks this condition, also for steady creep.
 
@@ -419,9 +439,9 @@ forces on a node, supports on a line inside the body, a body in several pieces, 
 
 **What it does not check.** That the cracks in the files are the worst ones with their area, that `--front` is never
 exceeded, that the cracks stay open, and that the growth law is an upper one. No load may act on the crack faces, so a crack
-that grows from the pressurised side of a pipe is not covered. The minimum principle for the velocities
-and the rule for the integrals (a convex function on a triangle is at most the mean of its corner values) are textbook
-results and not in Lean. Plane stress is a model of a thin plate, and the lower value holds for the model only.
+that grows from the pressurised side of a pipe is not covered. Plane stress is a model of a thin plate, and the lower value holds for the model only.
+The minimum principle for the velocities (`velocity_bound`) and the rule for the integrals (`corner_rule`, `ring_rule`: a convex function on a
+triangle is at most the mean of its corner values) are in `CrackLifeNotes.lean`.
 
 `test_calculix_life.py` compares the tool with exact solutions (bars, a tube under pressure), with fields far from the
 best ones, with other meshes, other units and CalculiX, and tries files that it must refuse. It also plants the errors in reading
@@ -563,7 +583,7 @@ One more reviewer read corrections 32 to 35 and found these.
 37. One part in 10⁹ was still too wide for very slender bodies. For a strip 2500 times as long as wide the time was 8 % too long. The limit is now one part in 10¹².
 38. The text said that places with many digits are enough for curved sides. They are not. Curved sides need the same nodes.
 
-No reviewer has read corrections 36 to 38. The author ran most of the reviewers' files for corrections 32 to 37 again. The unsafe
+Later corrections are in [`corrections.md`](corrections.md). No reviewer has read corrections 36 to 38. The author ran most of the reviewers' files for corrections 32 to 37 again. The unsafe
 ones are refused. The correct ones are accepted, except slanted sides with other nodes and fewer than 14 digits, and one typed-in area that was off by more than 0.2 %.
 
 ## References
@@ -577,3 +597,5 @@ ones are refused. The correct ones are accepted, except slanted sides with other
 7. D. Linkens, E. P. Busso, D. W. Dean, 1995, [Predictions of non-steady asymptotic crack tip fields in power law creeping materials](https://www.osti.gov/etdeweb/biblio/235191).
 8. A. Mehmanparast et al., 2016, [Effects of plastic pre-straining level on the creep deformation, crack initiation and growth behaviour of 316H stainless steel](https://strathprints.strath.ac.uk/79314/), Table 5.
 9. Argonne National Laboratory, [ANL-19/13](https://www.nrc.gov/docs/ML2009/ML20099A140.pdf), pages 80 to 82.
+10. G. A. Webster, R. A. Ainsworth, 1994, High Temperature Component Life Assessment, eqs. 4.73 (p. 111), 4.82 (p. 113), 5.19 and 5.20 (p. 147).
+11. J. Cakstins, 2020, Effect of a Pressurised CO₂ Environment on Deformation and Failure Behaviour of Type 316H Steel Under Creep Conditions, PhD thesis, The University of Manchester.

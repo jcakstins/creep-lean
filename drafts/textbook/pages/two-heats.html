@@ -12,7 +12,7 @@ $K$ | factor on time: creep rate of heat B divided by that of heat A at the same
 
 <h2>Definitions</h2>
 <p>All statements hold at one temperature. With logarithms, both factors become displacements of a curve, and the exponent becomes a slope. Let</p>
-<eq n="1">\begin{aligned}x &= \ln\sigma\\ f(x) &= \ln\minrate\\ n(x) &= f'(x)\end{aligned}</eq>
+<eq id="e1">\begin{aligned}x &= \ln\sigma\\ f(x) &= \ln\minrate\\ n(x) &= f'(x)\end{aligned}</eq>
 <symbols>
 $x$ | logarithm of the stress in MPa | none
 $f$ | logarithm of the minimum creep rate of heat A as a function of $x$. For tests with a measured life, $f = -\ln\tr$ | none
@@ -59,7 +59,7 @@ $n_A(y), n_B(y)$ | exponents of heats A and B at the rate $e^y$: $n_A = f'(X(y))
 <p>Let $X$ and $Y$ be continuous on an interval of $y$ that both heats reach, and let the exponents $n_A(y)$ and $n_B(y)$ exist and differ from zero there. The exponents are equal at every equal creep rate of the interval if and only if there is a constant $S$ with $Y(y) = X(y) + \ln S$ on the interval.</p></div>
 <ol class="proof">
 <li><h4>Slope of the inverse function</h4><p>Differentiate $f(X(y)) = y$ by the chain rule. The derivative of $X$ exists, because $X$ is continuous and $n_A$ is not zero.</p>
-<eq n="2">\begin{aligned}f'(X(y))\;X'(y) &= 1\\ X'(y) &= \frac{1}{n_A(y)}\end{aligned}</eq>
+<eq id="e2">\begin{aligned}f'(X(y))\;X'(y) &= 1\\ X'(y) &= \frac{1}{n_A(y)}\end{aligned}</eq>
 <p>In the same way $Y'(y) = 1/n_B(y)$.</p></li>
 <li><h4>Equality of the slopes</h4><p>Since both exponents differ from zero,</p><eq>\begin{aligned}&n_B(y) = n_A(y)\\ &\iff \frac1{n_B(y)} = \frac1{n_A(y)}\\ &\iff Y'(y) = X'(y)\end{aligned}</eq></li>
 <li><h4>Application of Theorem 1</h4><p>Theorem 1 holds for any two differentiable functions, thus also for $X$ and $Y$ as functions of $y$: their derivatives are equal on the interval if and only if they differ by a constant. This constant is $\ln S$.</p></li>
@@ -115,7 +115,7 @@ $a, b$ | ends of the interval | none
 <tr><td>Equal exponents at equal stress on an interval</td><td>One factor on time describes the difference</td></tr>
 <tr><td>Equal exponents at equal creep rate on an interval</td><td>One factor on strength describes the difference</td></tr>
 <tr><td>Different exponents in both comparisons</td><td>Neither factor alone is sufficient. At least one further quantity differs between the heats</td></tr></tbody></table></div>
-<p>The theorems speak of exact curves. Measured exponents have errors, so that "equal" and "different" become statistical statements. <a href="regression.html">Section 6.3</a> treats this step.</p>
+<p>The theorems speak of exact curves. Measured exponents have errors, so that "equal" and "different" become statistical statements. <a href="regression.html">[[^regression]]</a> treats this step.</p>
 
 <div class="box"><h3>Exercise</h3><p>Heat A follows $\minrate = B\exp(\sigma/s_A)$ and heat B follows the same law with $s_B = 1.25\,s_A$. Which factor describes the difference? Compare the exponents at $\sigma = 5 s_A$.</p>
 <details class="more"><summary>Solution</summary><p>The stress enters only through $\sigma/s$. Heat B has the rate of heat A at the stress $\sigma/1.25$, which is a factor on strength $S = 1.25$. The exponent is $\dd\ln\minrate/\dd\ln\sigma = \sigma/s$: 5 for heat A and $5/1.25 = 4$ for heat B at equal stress. At equal creep rate, $\sigma/s$ is equal, and so are the exponents.</p>

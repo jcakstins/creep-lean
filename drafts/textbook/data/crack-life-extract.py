@@ -1,4 +1,4 @@
-"""Extracts the data of chapter 3 from the files of drafts/crack-life-bound.
+"""Extracts the data on the guaranteed life of a body with cracks from the files of drafts/crack-life-bound.
 
     python -B crack-life-extract.py        writes crack-life-plate.json and crack-life-tests.json
 

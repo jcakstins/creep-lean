@@ -11,7 +11,7 @@
 
 <h2>Flux at the tip for a finite dissipation</h2>
 <p>With the energy balance of [[crack-tip-energy]] the flux through two circles differs by the dissipation between them, divided by the speed of the crack:</p>
-<eq n="1">\varPhi(r_2)-\varPhi(r_1)=\frac1v\int_{r_1\lt\rho\lt r_2}D\,\dd S\;\ge0</eq>
+<eq id="e1">\varPhi(r_2)-\varPhi(r_1)=\frac1v\int_{r_1\lt\rho\lt r_2}D\,\dd S\;\ge0</eq>
 <div class="statement"><h3>Limit of the flux</h3><status kind="proved"></status>
 <p>Let $\varPhi(r)$ for $0\lt r\lt R$ not increase towards the tip, and let the difference between any two of its values be at most $M$. Then $\varPhi(r)$ has a limit $\varPhi_0$ for $r\to0$.</p></div>
 <lean file="textbook/OpenNotes.lean" name="fluxLimit"></lean>
@@ -34,10 +34,10 @@ $\sigma_{zz},\ \varepsilon_{zz}$ | normal stress and strain along the crack fron
 
 <h2>Conjectures</h2>
 <p>Both conjectures concern a crack in anti-plane shear with $n\ge3$, $v\gt0$ and $A\ge0$. In the disc of radius $R$ it fulfils the conditions of the energy balance of [[crack-tip-energy]]. The creep strain with which the material enters the disc is bounded. The dissipation is finite:</p>
-<eq n="2">\int_{\rho\lt R}|\tau|^{\,n+1}\,\dd S\;\lt\;\infty</eq>
+<eq id="e2">\int_{\rho\lt R}|\tau|^{\,n+1}\,\dd S\;\lt\;\infty</eq>
 <div class="statement"><h3>Conjecture on the envelope</h3><status kind="open">Conjecture, not proved</status>
 <p>There is a function $T(\rho)$ that does not increase with $\rho$, with $|\tau|\le T(\rho)$ at every point of the disc off the line $y=0$, and</p>
-<eq n="3">\int_0^RT(\rho)^{\,n+1}\,\rho\,\dd\rho\;\lt\;\infty</eq></div>
+<eq id="e3">\int_0^RT(\rho)^{\,n+1}\,\rho\,\dd\rho\;\lt\;\infty</eq></div>
 <div class="statement"><h3>Conjecture on the flux at the tip</h3><status kind="open">Conjecture, not proved</status>
 <p>The limit $\varPhi_0$ of the flux at the tip is zero.</p></div>
 <symbols>

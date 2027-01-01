@@ -27,7 +27,7 @@ Cstar
 <p>A label belongs to one statement with its conditions. If a condition is changed, the label no longer applies.</p>
 
 <h2>A complete example</h2>
-<p>The example is a theorem of <a href="heats.html">Chapter 6</a>. Two heats of one steel creep at the same temperature. Heat B is stronger than heat A by a factor $S$: it has at the stress $\sigma$ the creep rate that heat A has at the lower stress $\sigma/S$. Which heat has the higher stress exponent if both are tested at the same stress?</p>
+<p>The example is a theorem of <a href="heats.html">[[^heats]]</a>. Two heats of one steel creep at the same temperature. Heat B is stronger than heat A by a factor $S$: it has at the stress $\sigma$ the creep rate that heat A has at the lower stress $\sigma/S$. Which heat has the higher stress exponent if both are tested at the same stress?</p>
 
 <h3>Statement in symbols</h3>
 <p>The logarithms are used, because the exponent is a slope in logarithmic axes. Let $z$ be the logarithm of the stress, $f(z)$ the logarithm of the creep rate of heat A and $g(z)$ that of heat B. Dividing the stress by $S$ means subtracting $q = \ln S$ from $z$. The exponents are the derivatives $n_{\mathrm{A}} = f'$ and $n_{\mathrm{B}} = g'$.</p>
@@ -47,7 +47,7 @@ $n_{\mathrm{A}},\ n_{\mathrm{B}}$ | stress exponents of the two heats at the sam
 <li>the exponent $f'$ of heat A exists and does not decrease with stress between $u-q$ and $w$,</li>
 </ul>
 <p>then, for all $z$ between $u$ and $w$,</p>
-<eq n="1">\begin{aligned} &g'(z)\;\le\;f'(z) \\ &\text{that is}\quad n_{\mathrm{B}}\le n_{\mathrm{A}} \end{aligned}</eq></div>
+<eq id="e1">\begin{aligned} &g'(z)\;\le\;f'(z) \\ &\text{that is}\quad n_{\mathrm{B}}\le n_{\mathrm{A}} \end{aligned}</eq></div>
 <symbols>
 $u,\ w$ | lower and upper end of the range of $z$ that is considered | none
 </symbols>
@@ -74,12 +74,12 @@ rate
 $s$ | characteristic strength of heat A in the exponential law | MPa
 </symbols>
 <figure data-figure="stronger-heat"></figure>
-<p>The exponent of the exponential law is proved in <a href="creep-curve.html">Section 1.1</a>.</p>
+<p>The exponent of the exponential law is proved in <a href="creep-curve.html">[[^creep-curve]]</a>.</p>
 <h3>Necessity of the third condition</h3>
 <p>The second law in the graph has a threshold stress $\sigma_0 = 2s$, below which heat A does not creep: $\rate = c\,(\sigma-\sigma_0)^3$. The exponent decreases with stress, and the third condition fails.</p>
 <div class="statement"><h3>Heat with a threshold stress</h3><status kind="proved" by="thresholdReversed"></status>
 <p>For $c>0$, $\sigma_0\ge0$ and $\sigma>\sigma_0$ the law $\rate=c\,(\sigma-\sigma_0)^k$ has the stress exponent $k\,\sigma/(\sigma-\sigma_0)$. If $k>0$, $\sigma_0>0$ and $S>1$, then at every stress $\sigma>S\,\sigma_0$ the stronger heat B has the larger exponent:</p>
-<eq n="2">\begin{aligned} n_{\mathrm{B}} &= \frac{k\,\sigma/S}{\sigma/S-\sigma_0} \\ &>\; \frac{k\,\sigma}{\sigma-\sigma_0} = n_{\mathrm{A}} \end{aligned}</eq></div>
+<eq id="e2">\begin{aligned} n_{\mathrm{B}} &= \frac{k\,\sigma/S}{\sigma/S-\sigma_0} \\ &>\; \frac{k\,\sigma}{\sigma-\sigma_0} = n_{\mathrm{A}} \end{aligned}</eq></div>
 <p><b>Proof.</b> The exponent is $\sigma$ times the derivative of $\ln\rate$ with respect to $\sigma$, which is $k/(\sigma-\sigma_0)$. It can be written as $k/(1-\sigma_0/\sigma)$. Heat B has at the stress $\sigma$ the exponent of heat A at $\sigma/S$. In the formula $\sigma_0/\sigma$ is then replaced by the larger number $S\,\sigma_0/\sigma\lt1$. The denominator is smaller and the exponent larger.</p>
 <p>The conclusion of the theorem is false for these heats. The third condition cannot be left out.</p>
 <symbols>
@@ -87,7 +87,7 @@ $\sigma_0$ | threshold stress of heat A | MPa
 $c$ | constant factor of the threshold law | 1/(MPa$^k$ h)
 $k$ | power of the threshold law, 3 in the graph | none
 </symbols>
-<p>The theorem <code>threshold</code> is the exponent of the law, <code>strongerExponent</code> the relation between the two heats and <code>thresholdReversed</code> equation (2).</p>
+<p>The theorem <code>threshold</code> is the exponent of the law, <code>strongerExponent</code> the relation between the two heats and <code>thresholdReversed</code> equation [[:e2]].</p>
 <lean file="textbook/Foundations.lean" name="threshold"></lean>
 <lean file="textbook/Foundations.lean" name="strongerExponent"></lean>
 <lean file="textbook/Foundations.lean" name="thresholdReversed"></lean>
@@ -153,8 +153,8 @@ $\xi$ | any real number | none
 <p>A theorem is a statement about equations. It can fail to help an engineer in three ways.</p>
 <ol>
 <li><b>The steel does not meet a condition.</b> The theorem of this page needs an exponent that does not decrease with stress. For a steel with a threshold stress it says nothing, as the graph shows. Only tests over a range of stress can decide this.</li>
-<li><b>The equations leave out something that matters.</b> The theorems of Chapter 2 use power-law creep up to the crack tip, where the stress has no limit. In steel, damage, a cohesive zone or another creep law at high stress may act there. The theorem then shows that one of its conditions must fail if energy is to arrive at the tip. It does not show which.</li>
-<li><b>The quantity is not the one that was measured.</b> The exponent at constant microstructure and the exponent of the minimum creep rate are different quantities (<a href="strength-evolution.html">Chapter 5</a>). A theorem on the first must not be tested with values of the second.</li>
+<li><b>The equations leave out something that matters.</b> The theorems of [[^crack-tip-energy]] use power-law creep up to the crack tip, where the stress has no limit. In steel, damage, a cohesive zone or another creep law at high stress may act there. The theorem then shows that one of its conditions must fail if energy is to arrive at the tip. It does not show which.</li>
+<li><b>The quantity is not the one that was measured.</b> The exponent at constant microstructure and the exponent of the minimum creep rate are different quantities (<a href="strength-evolution.html">[[^strength-evolution]]</a>). A theorem on the first must not be tested with values of the second.</li>
 </ol>
 <p>A proof still has a use in all three cases. It names every condition. A test can then be directed at the condition that is in doubt.</p>
 

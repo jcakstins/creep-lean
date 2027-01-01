@@ -8,6 +8,7 @@ nav.contents{padding:28px 22px 40px;border-right:1px solid var(--line);font-size
 nav.contents>details{position:sticky;top:0;max-height:100vh;overflow-y:auto;padding-block:6px}
 nav.contents summary{font-weight:600;padding:8px 0;cursor:pointer}
 nav.contents ol{list-style:none;margin:0;padding:0}nav.contents li{margin:0}nav.contents a{display:block;padding:7px 8px;color:var(--ink);text-decoration:none;border-radius:4px}
+nav.contents .part{font-size:13px;color:var(--soft);padding:16px 8px 4px;border-top:1px solid var(--line);margin-top:10px}
 nav.contents a:hover{background:var(--wash)}nav.contents a[aria-current]{background:var(--blue);color:var(--bg)}nav.contents ol ol{padding-left:14px;border-left:1px solid var(--line);margin:2px 0 8px 10px}
 main{padding:36px clamp(16px,4vw,60px) 70px;max-width:940px}
 .path{font-size:15px;color:var(--soft);margin:0 0 10px}

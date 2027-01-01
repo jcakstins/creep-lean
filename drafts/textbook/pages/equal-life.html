@@ -5,7 +5,7 @@
 
 <h2>Rupture stress and exponent</h2>
 <p>At constant temperature, the rupture stress $\sigma_{\mathrm{r}}$ is the stress that leads to rupture after the time $\tr$. The stress exponent of the life is</p>
-<eq n="1">n = -\frac{\dd\ln\tr}{\dd\ln\sigma}</eq>
+<eq id="e1">n = -\frac{\dd\ln\tr}{\dd\ln\sigma}</eq>
 <symbols>
 n
 tr
@@ -13,7 +13,7 @@ sigma
 $\sigma_{\mathrm{r}}$ | rupture stress, a function of the time to rupture | MPa
 </symbols>
 <p>Read as a function of life, the same curve has the reciprocal slope:</p>
-<eq n="2">-\frac{\dd\ln\sigma_{\mathrm r}}{\dd\ln\tr} = \frac1n</eq>
+<eq id="e2">-\frac{\dd\ln\sigma_{\mathrm r}}{\dd\ln\tr} = \frac1n</eq>
 <p>This holds at each life at which $n$ exists and is not zero, if the rupture stress is a continuous function of the life (step 2 of the proof below). With a constant exponent $n \gt 0$ the life is $\tr = A\,\sigma^{-n}$. Ten times the life then requires the stress $\sigma'$ with</p>
 <eq>A\,(\sigma')^{-n} = 10\,A\,\sigma^{-n}\quad\Rightarrow\quad \sigma' = \frac{\sigma}{10^{1/n}}</eq>
 <symbols>
@@ -30,7 +30,7 @@ tr
 <h2>Change of the ratio between two heats</h2>
 <div class="statement"><h3>Theorem 5</h3><status kind="proved"></status>
 <p>Let the rupture stresses $\sigma_{\mathrm r,A}$ and $\sigma_{\mathrm r,B}$ of two heats be continuous functions of life on an interval that both heats reach. Let their exponents $n_A$ and $n_B$ at a life $\tr$ of this interval exist and differ from zero. Then, at this life,</p>
-<eq n="3">\frac{\dd}{\dd\ln\tr}\,\ln\frac{\sigma_{\mathrm r,B}}{\sigma_{\mathrm r,A}} = \frac1{n_A} - \frac1{n_B}</eq></div>
+<eq id="e3">\frac{\dd}{\dd\ln\tr}\,\ln\frac{\sigma_{\mathrm r,B}}{\sigma_{\mathrm r,A}} = \frac1{n_A} - \frac1{n_B}</eq></div>
 <symbols>
 $\sigma_{\mathrm r,A}, \sigma_{\mathrm r,B}$ | rupture stresses of heats A and B for the same life | MPa
 $n_A, n_B$ | stress exponents of heats A and B at the same life | none
@@ -38,7 +38,7 @@ tr
 </symbols>
 <ol class="proof">
 <li><h4>Logarithm of the ratio</h4><p>The logarithm of a quotient is a difference.</p><eq>\ln\frac{\sigma_{\mathrm r,B}}{\sigma_{\mathrm r,A}} = \ln\sigma_{\mathrm r,B} - \ln\sigma_{\mathrm r,A}</eq></li>
-<li><h4>Derivative of each term</h4><p>Each curve is the inverse of the function $\ln\tr(\ln\sigma)$, whose slope is $-n$. The inverse of a function with a slope different from zero has the reciprocal slope, if the inverse is continuous. This is equation (2) for each heat.</p><eq>\frac{\dd\ln\sigma_{\mathrm r,A}}{\dd\ln\tr} = -\frac1{n_A},\qquad \frac{\dd\ln\sigma_{\mathrm r,B}}{\dd\ln\tr} = -\frac1{n_B}</eq></li>
+<li><h4>Derivative of each term</h4><p>Each curve is the inverse of the function $\ln\tr(\ln\sigma)$, whose slope is $-n$. The inverse of a function with a slope different from zero has the reciprocal slope, if the inverse is continuous. This is equation [[:e2]] for each heat.</p><eq>\frac{\dd\ln\sigma_{\mathrm r,A}}{\dd\ln\tr} = -\frac1{n_A},\qquad \frac{\dd\ln\sigma_{\mathrm r,B}}{\dd\ln\tr} = -\frac1{n_B}</eq></li>
 <li><h4>Difference</h4><eq>\frac{\dd}{\dd\ln\tr}\,\ln\frac{\sigma_{\mathrm r,B}}{\sigma_{\mathrm r,A}} = -\frac1{n_B} + \frac1{n_A}</eq></li>
 </ol>
 <p>In Lean the theorem is written for the creep rate, where the variable is $y = \ln\minrate$ and the right side is $1/n_B - 1/n_A$. For the life, $y = -\ln\tr$, which changes the sign.</p>
@@ -47,12 +47,12 @@ $y$ | logarithm of the creep rate, or minus the logarithm of the life | none
 minrate
 </symbols>
 <lean file="exponent-statistics/HeatFactors.lean" name="strengthRatio"></lean>
-<p>For positive exponents the right side of (3) is positive if and only if $n_B \gt n_A$. The heat with the higher exponent gains in relative strength with increasing life.</p>
+<p>For positive exponents the right side of [[:e3]] is positive if and only if $n_B \gt n_A$. The heat with the higher exponent gains in relative strength with increasing life.</p>
 <lean file="textbook/HeatsNotes.lean" name="gainIff"></lean>
 
 <h2>No evidence of a change of the material</h2>
-<p>Equation (3) is often read as a loss of strength during the test. This does not follow. A material that never changes can show the same behaviour if it has a second mechanism of deformation:</p>
-<eq n="4">\rate = \left(\frac{\sigma}{S}\right)^{12} + 10^{-3}\left(\frac{\sigma}{100\ \mathrm{MPa}}\right)^{2}</eq>
+<p>Equation [[:e3]] is often read as a loss of strength during the test. This does not follow. A material that never changes can show the same behaviour if it has a second mechanism of deformation:</p>
+<eq id="e4">\rate = \left(\frac{\sigma}{S}\right)^{12} + 10^{-3}\left(\frac{\sigma}{100\ \mathrm{MPa}}\right)^{2}</eq>
 <symbols>
 rate
 sigma
@@ -60,14 +60,14 @@ $S$ | characteristic strength of the heat in the first mechanism | MPa
 </symbols>
 <p>The rate is in relative units. Only $S$ differs between the heats, and it does not depend on time. The ratio of the two stresses for equal rate is nevertheless not constant.</p>
 <div class="statement"><h3>Ratio of the stresses for equal creep rate</h3><status kind="proved"></status>
-<p>Let heats A and B follow equation (4) with $S_B = \rho\,S_A$ and $\rho \ge 1$. At the stress $\sigma$ of heat A, let $w$ be the first term of (4) divided by the second. Let $q\,\sigma$ be the stress of heat B for the same creep rate. Then $1 \le q \le \rho$ and</p>
-<eq n="5">q^2 \le 1 + w,\qquad \left(\frac{q}{\rho}\right)^{12} \ge 1 - \frac{\rho^2}{w}</eq>
+<p>Let heats A and B follow equation [[:e4]] with $S_B = \rho\,S_A$ and $\rho \ge 1$. At the stress $\sigma$ of heat A, let $w$ be the first term of [[:e4]] divided by the second. Let $q\,\sigma$ be the stress of heat B for the same creep rate. Then $1 \le q \le \rho$ and</p>
+<eq id="e5">q^2 \le 1 + w,\qquad \left(\frac{q}{\rho}\right)^{12} \ge 1 - \frac{\rho^2}{w}</eq>
 <p>The ratio $q$ tends to 1 where the second term governs ($w \to 0$), and to $\rho$ where the first term governs ($w \to \infty$).</p></div>
 <symbols>
 $S_A, S_B$ | strengths of heats A and B in the first mechanism | MPa
 $\rho$ | ratio of these strengths, $S_B/S_A$ | none
 $q$ | ratio of the stresses of heats B and A for the same creep rate | none
-$w$ | first term of (4) divided by the second, for heat A at the stress $\sigma$ | none
+$w$ | first term of [[:e4]] divided by the second, for heat A at the stress $\sigma$ | none
 sigma
 </symbols>
 <ol class="proof">
@@ -77,7 +77,7 @@ sigma
 <li><h4>Second bound</h4><p>Solve for the first term and use $q^2 \le \rho^2$:</p><eq>\left(\frac q\rho\right)^{12} = 1 - \frac{(q^2-1)\,r_2}{r_1} \ge 1 - \frac{\rho^2 r_2}{r_1} = 1 - \frac{\rho^2}{w}</eq></li>
 </ol>
 <symbols>
-$r_1, r_2$ | first and second term of (4) for heat A at the stress $\sigma$ | relative
+$r_1, r_2$ | first and second term of [[:e4]] for heat A at the stress $\sigma$ | relative
 $S_A$ | strength of heat A in the first mechanism | MPa
 $q,\ \rho,\ w$ | as in the statement | none
 sigma
@@ -90,8 +90,8 @@ rate
 </symbols>
 <div class="box"><h3>What can be concluded</h3><p>Different exponents at equal life and equal temperature show that one factor on strength, equal at all lives, does not describe the difference between the heats. They do not show which further quantity differs: a decrease of strength with time, a second mechanism, a threshold stress and damage remain possible.</p></div>
 
-<div class="box"><h3>Exercise</h3><p>Derive the exponent of equation (4) as a mean of 12 and 2. Which weights occur?</p>
+<div class="box"><h3>Exercise</h3><p>Derive the exponent of equation [[:e4]] as a mean of 12 and 2. Which weights occur?</p>
 <details class="more"><summary>Solution</summary><p>Let $r_1$ and $r_2$ be the two terms. Then $\dd r_1/\dd\ln\sigma = 12 r_1$ and $\dd r_2/\dd\ln\sigma = 2 r_2$, so that</p><eq>n = \frac{12\,r_1 + 2\,r_2}{r_1 + r_2}</eq><p>The weights are the shares of the two mechanisms in the creep rate.</p><lean file="textbook/HeatsNotes.lean" name="meanExponent"></lean><lean file="textbook/HeatsNotes.lean" name="powerSlope"></lean></details></div>
 <symbols>
-$r_1, r_2$ | first and second term of equation (4) | relative
+$r_1, r_2$ | first and second term of equation [[:e4]] | relative
 </symbols>

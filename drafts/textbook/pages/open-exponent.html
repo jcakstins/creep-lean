@@ -14,7 +14,7 @@ sigma
 </symbols>
 <h2>Not known</h2>
 <p>The quantity itself. Three laws give the same exponent at one stress:</p>
-<eq n="1">\begin{aligned}\text{(a)}&\quad \rate = A_1\,(\sigma-\sigma_{\mathrm{th}})^k\\ \text{(b)}&\quad \rate = A_2\,\sigma^{k+\beta}\\ \text{(c)}&\quad \rate = A_3\,\sigma^k\,e^{c\,\sigma}\end{aligned}</eq>
+<eq id="e1">\begin{aligned}\text{(a)}&\quad \rate = A_1\,(\sigma-\sigma_{\mathrm{th}})^k\\ \text{(b)}&\quad \rate = A_2\,\sigma^{k+\beta}\\ \text{(c)}&\quad \rate = A_3\,\sigma^k\,e^{c\,\sigma}\end{aligned}</eq>
 <symbols>
 rate
 $A_1,\ A_2,\ A_3$ | constants at one temperature and microstructure | depends on the exponent
@@ -25,8 +25,8 @@ $c$ | constant of thermally activated bypass of obstacles of one strength | 1/MP
 $e$ | base of the natural logarithm | none
 </symbols>
 <p>Law (b) results from a wide distribution of local strengths ([[forms-of-law]]). The laws differ in the change of the exponent with stress:</p>
-<eq n="2">\frac{\dd n_{\mathrm i}}{\dd\ln\sigma} = \begin{cases}-\,n_{\mathrm i}\,(n_{\mathrm i}-k)/k & \text{(a)}\\ 0 & \text{(b)}\\ n_{\mathrm i}-k & \text{(c)}\end{cases}</eq>
-<status kind="proved">Proved: equation (2), for the three laws</status>
+<eq id="e2">\frac{\dd n_{\mathrm i}}{\dd\ln\sigma} = \begin{cases}-\,n_{\mathrm i}\,(n_{\mathrm i}-k)/k & \text{(a)}\\ 0 & \text{(b)}\\ n_{\mathrm i}-k & \text{(c)}\end{cases}</eq>
+<status kind="proved">Proved: equation [[:e2]], for the three laws</status>
 <lean file="stress-exponent/StressExponent.lean" name="threshold"></lean>
 <lean file="stress-exponent/StressExponent.lean" name="spread"></lean>
 <lean file="textbook/OpenNotes.lean" name="bypass"></lean>

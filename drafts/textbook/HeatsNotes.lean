@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# Relations used in chapter 6 of the textbook
+# Relations between heats: factors on strength and on time
 
 The theorems on two heats are in `exponent-statistics/HeatFactors.lean`, those on the regression in
 `exponent-statistics/StatisticalInference.lean`. This file proves the remaining relations that the

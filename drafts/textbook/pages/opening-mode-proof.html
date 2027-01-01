@@ -17,10 +17,10 @@ $T(a)$ | envelope of the stress at the distance $a$, condition 3 below. Not a te
 <h2>Definitions</h2>
 <h3>Strain and creep law</h3>
 <p>The strains are the symmetric part of the displacement gradient. The derivative with respect to $x$ is written $\pd_x$. Each strain is the sum of an elastic part after Hooke and a creep part:</p>
-<eq n="1">\begin{aligned}\varepsilon_{xx}&=\pd_xu_x,\qquad \varepsilon_{yy}=\pd_yu_y\\ 2\varepsilon_{xy}&=\pd_yu_x+\pd_xu_y\\ \varepsilon_{ij}&=\varepsilon^{\mathrm e}_{ij}+\varepsilon^{\mathrm c}_{ij}\end{aligned}</eq>
-<eq n="2">\begin{aligned}\varepsilon^{\mathrm e}_{xx}&=\frac{\sigma_{xx}-\nu(\sigma_{yy}+\sigma_{zz})}{E}\\ \varepsilon^{\mathrm e}_{xy}&=\frac{1+\nu}{E}\,\sigma_{xy}\\ U&=\tfrac12\big(\sigma_{xx}\varepsilon^{\mathrm e}_{xx}+\sigma_{yy}\varepsilon^{\mathrm e}_{yy}\\&\qquad+\sigma_{zz}\varepsilon^{\mathrm e}_{zz}+2\sigma_{xy}\varepsilon^{\mathrm e}_{xy}\big)\end{aligned}</eq>
+<eq id="e1">\begin{aligned}\varepsilon_{xx}&=\pd_xu_x,\qquad \varepsilon_{yy}=\pd_yu_y\\ 2\varepsilon_{xy}&=\pd_yu_x+\pd_xu_y\\ \varepsilon_{ij}&=\varepsilon^{\mathrm e}_{ij}+\varepsilon^{\mathrm c}_{ij}\end{aligned}</eq>
+<eq id="e2">\begin{aligned}\varepsilon^{\mathrm e}_{xx}&=\frac{\sigma_{xx}-\nu(\sigma_{yy}+\sigma_{zz})}{E}\\ \varepsilon^{\mathrm e}_{xy}&=\frac{1+\nu}{E}\,\sigma_{xy}\\ U&=\tfrac12\big(\sigma_{xx}\varepsilon^{\mathrm e}_{xx}+\sigma_{yy}\varepsilon^{\mathrm e}_{yy}\\&\qquad+\sigma_{zz}\varepsilon^{\mathrm e}_{zz}+2\sigma_{xy}\varepsilon^{\mathrm e}_{xy}\big)\end{aligned}</eq>
 <p>$\varepsilon^{\mathrm e}_{yy}$ and $\varepsilon^{\mathrm e}_{zz}$ follow from the first formula by exchange of the directions. The creep law is the Norton law with the von Mises stress. In the moving coordinates it reads</p>
-<eq n="3">\begin{aligned}\pd_x\varepsilon^{\mathrm c}_{ij}&=-\frac{3A}{2v}\,\sigma_{\mathrm e}^{\,n-1}\,s_{ij}\\ s_{ij}&=\sigma_{ij}-\tfrac13(\sigma_{xx}+\sigma_{yy}+\sigma_{zz})\,\delta_{ij}\\ \sigma_{\mathrm e}^2&=\tfrac12(\sigma_{xx}-\sigma_{yy})^2+\tfrac12(\sigma_{yy}-\sigma_{zz})^2\\&\quad+\tfrac12(\sigma_{zz}-\sigma_{xx})^2+3\sigma_{xy}^2\end{aligned}</eq>
+<eq id="e3">\begin{aligned}\pd_x\varepsilon^{\mathrm c}_{ij}&=-\frac{3A}{2v}\,\sigma_{\mathrm e}^{\,n-1}\,s_{ij}\\ s_{ij}&=\sigma_{ij}-\tfrac13(\sigma_{xx}+\sigma_{yy}+\sigma_{zz})\,\delta_{ij}\\ \sigma_{\mathrm e}^2&=\tfrac12(\sigma_{xx}-\sigma_{yy})^2+\tfrac12(\sigma_{yy}-\sigma_{zz})^2\\&\quad+\tfrac12(\sigma_{zz}-\sigma_{xx})^2+3\sigma_{xy}^2\end{aligned}</eq>
 <symbols>
 $u_x,\ u_y$ | displacements in the directions $x$ and $y$ | m
 $\pd_x,\ \pd_y$ | partial derivatives with respect to $x$ and $y$ | 1/m
@@ -38,8 +38,8 @@ $\sigma,\ \rate$ | stress and creep rate in uniaxial tension | MPa, 1/h
 </symbols>
 
 <h3>Energy flux</h3>
-<p>The energy that passes through the circle of radius $r$ towards the tip, per unit area of new crack, is the elastic energy that the material carries plus the work of the tractions (<a href="crack-tip-energy.html#eq-1">chapter page</a>):</p>
-<eq n="4">\begin{aligned}\Phi(r)&=\int_{-\pi}^{\pi}\big(V_x\cos\theta+V_y\sin\theta\big)\,r\,\dd\theta\\ V_x&=U-\sigma_{xx}\,\pd_xu_x-\sigma_{xy}\,\pd_xu_y\\ V_y&=-\sigma_{xy}\,\pd_xu_x-\sigma_{yy}\,\pd_xu_y\end{aligned}</eq>
+<p>The energy that passes through the circle of radius $r$ towards the tip, per unit area of new crack, is the elastic energy that the material carries plus the work of the tractions (<a href="crack-tip-energy.html#eq-e1">chapter page</a>):</p>
+<eq id="e4">\begin{aligned}\Phi(r)&=\int_{-\pi}^{\pi}\big(V_x\cos\theta+V_y\sin\theta\big)\,r\,\dd\theta\\ V_x&=U-\sigma_{xx}\,\pd_xu_x-\sigma_{xy}\,\pd_xu_y\\ V_y&=-\sigma_{xy}\,\pd_xu_x-\sigma_{yy}\,\pd_xu_y\end{aligned}</eq>
 <symbols>
 $\Phi(r)$ | energy flux through the circle of radius $r$ towards the tip, per unit area of new crack | J/m²
 $V_x,\ V_y$ | components of the energy flux vector | MPa
@@ -47,8 +47,8 @@ $V_x,\ V_y$ | components of the energy flux vector | MPa
 
 <h3>Mean flux</h3>
 <p>The mean of the flux over the circles between $r/2$ and $r$ is taken with a smooth weight $\kappa$:</p>
-<eq n="5">\langle\Phi\rangle_r=\int_0^r\frac{2\rho}{r^2}\;\kappa\Big(\frac{\rho^2}{r^2}\Big)\,\Phi(\rho)\,\dd\rho</eq>
-<p>A weight is <b>admissible</b> if it is twice differentiable and zero outside $\frac14\lt s\lt1$. Its first derivative is then zero there as well, and both are bounded: $|\kappa|\le H$ and $|\kappa'|\le H$ for some $H$. With $s=\rho^2/r^2$ the total of the weights in (5) is $\int_0^1\kappa\,\dd s$. Statement (a) below holds for every admissible weight, also for one that changes its sign. For (b) and (c) a weight is used that is nowhere negative and has the total 1.</p>
+<eq id="e5">\langle\Phi\rangle_r=\int_0^r\frac{2\rho}{r^2}\;\kappa\Big(\frac{\rho^2}{r^2}\Big)\,\Phi(\rho)\,\dd\rho</eq>
+<p>A weight is <b>admissible</b> if it is twice differentiable and zero outside $\frac14\lt s\lt1$. Its first derivative is then zero there as well, and both are bounded: $|\kappa|\le H$ and $|\kappa'|\le H$ for some $H$. With $s=\rho^2/r^2$ the total of the weights in [[:e5]] is $\int_0^1\kappa\,\dd s$. Statement (a) below holds for every admissible weight, also for one that changes its sign. For (b) and (c) a weight is used that is nowhere negative and has the total 1.</p>
 <symbols>
 $\langle\Phi\rangle_r$ | weighted mean of the flux over the circles between $r/2$ and $r$ | J/m²
 $\rho$ | radius of a circle in the ring, and distance $\sqrt{x^2+y^2}$ of a point from the tip | m
@@ -67,8 +67,8 @@ $s$ | square of the relative radius, $s=\rho^2/r^2$ | none
 <lean file="textbook/CrackTipEnergyNotes.lean" name="cubic_moments"></lean>
 
 <h2>Obstacle</h2>
-<p>The flux (4) contains $\pd_xu_y$. This derivative is strain plus rotation:</p>
-<eq n="6">\begin{aligned}\pd_xu_y&=\varepsilon_{xy}+\omega\\ \omega&=\tfrac12\big(\pd_xu_y-\pd_yu_x\big)\end{aligned}</eq>
+<p>The flux [[:e4]] contains $\pd_xu_y$. This derivative is strain plus rotation:</p>
+<eq id="e6">\begin{aligned}\pd_xu_y&=\varepsilon_{xy}+\omega\\ \omega&=\tfrac12\big(\pd_xu_y-\pd_yu_x\big)\end{aligned}</eq>
 <symbols>
 $\omega$ | rotation of the material element in the plane | rad
 </symbols>
@@ -80,7 +80,7 @@ $\omega$ | rotation of the material element in the plane | rad
 <div class="statement" id="statement"><h3>T3. Mean flux, limit and monotone flux</h3><status kind="proved"></status>
 <p>Let $E\gt0$, any $\nu$, $v\gt0$, $A\ge0$, $R\gt0$. Suppose that in the disc of radius $R$ around the tip, off the line $y=0$:</p>
 <ol>
-<li><b>Elastic strain and steady power-law creep.</b> Equations (1) to (3) hold.</li>
+<li><b>Elastic strain and steady power-law creep.</b> Equations [[:e1]] to [[:e3]] hold.</li>
 <li><b>Bounded creep strain ahead.</b> At the front of the disc, $x=\sqrt{R^2-y^2}$, the sizes of $\varepsilon^{\mathrm c}_{xx}$, $\varepsilon^{\mathrm c}_{yy}$, $\varepsilon^{\mathrm c}_{xy}$ are at most $c_0$.</li>
 <li><b>Envelope of finite dissipation.</b> $|\sigma_{xx}|$, $|\sigma_{yy}|$, $|\sigma_{xy}|$ and $|\sigma_{zz}|$ are at most $T(\rho)$ at the distance $\rho$ from the tip. $T$ does not increase with $\rho$, and $\int_0^RT^{n+1}\rho\,\dd\rho$ is finite.</li>
 <li><b>Vertical equilibrium.</b> $\pd_x\sigma_{xy}+\pd_y\sigma_{yy}=0$.</li>
@@ -115,22 +115,22 @@ $r_1,\ r_2$ | radii of two circles | m
 <p>All quantities are numbers in fixed units. As in [[^antiplane-proof]], $p=2/(n+1)$, so that $0\lt p\lt1$ for $n\gt1$.</p>
 <ol class="proof">
 <li><h4>Bounds of stress and creep strain</h4>
-<p>Step 1 of <a href="antiplane-proof.html#eq-6">[[^antiplane-proof]]</a> uses only the properties of $T$. For every $\epsilon\gt0$ there is a radius below which</p>
-<eq n="7">T(\rho)\le\epsilon\,\rho^{-p}</eq>
+<p>Step 1 of <a href="antiplane-proof.html#eq-e6">[[^antiplane-proof]]</a> uses only the properties of $T$. For every $\epsilon\gt0$ there is a radius below which</p>
+<eq id="e7">T(\rho)\le\epsilon\,\rho^{-p}</eq>
 <p>Step 3 of that section uses only that the strain changes along a line at most at the rate of a constant times $T^n$. Here the constant is $3^nA/v$. Hence there is a number $M$ with</p>
-<eq n="8">\begin{aligned}|\varepsilon^{\mathrm c}_{xx}|,\ |\varepsilon^{\mathrm c}_{yy}|,\ |\varepsilon^{\mathrm c}_{xy}|\\ \le\;M+|y|^{\,p-1}\end{aligned}</eq>
+<eq id="e8">\begin{aligned}|\varepsilon^{\mathrm c}_{xx}|,\ |\varepsilon^{\mathrm c}_{yy}|,\ |\varepsilon^{\mathrm c}_{xy}|\\ \le\;M+|y|^{\,p-1}\end{aligned}</eq>
 <details class="more"><summary>The constant $3^nA/v$</summary>
 <p>All four stresses are at most $T$ in size. Each difference in $\sigma_{\mathrm e}^2$ is at most $2T$, so that $\sigma_{\mathrm e}^2\le\frac12\cdot3\cdot4T^2+3T^2=9T^2$ and $\sigma_{\mathrm e}\le3T$. A deviatoric normal stress such as $s_{xx}=\frac13(2\sigma_{xx}-\sigma_{yy}-\sigma_{zz})$ is at most $\frac43T$, and $|s_{xy}|=|\sigma_{xy}|\le T$. Both are at most $2T$. Then</p>
 <eq>\begin{aligned}|\pd_x\varepsilon^{\mathrm c}_{ij}|&\le\frac{3A}{2v}\,(3T)^{n-1}\,2T\\&=\frac{3^nA}{v}\,T^n\end{aligned}</eq>
-<p>The proof of [[^antiplane-proof]], step 3, with $3^nA/v$ in place of $A/v$ and with the small number 1 in front of $|y|^{p-1}$ gives (8) for each component. $M$ is the sum of the three numbers obtained.</p></details>
-<p class="note">In Lean: <a href="#lean-IsEnvelope.small"><code>IsEnvelope.small</code></a>, applied to the plane by <a href="#lean-IsPlaneEnvelope.scalar"><code>IsPlaneEnvelope.scalar</code></a>, for (7), <a href="#lean-mises_bounds"><code>mises_bounds</code></a> for the bounds of $\sigma_{\mathrm e}$ and $s_{ij}$, <a href="#lean-plane_creep_bound"><code>plane_creep_bound</code></a> for (8)</p></li>
+<p>The proof of [[^antiplane-proof]], step 3, with $3^nA/v$ in place of $A/v$ and with the small number 1 in front of $|y|^{p-1}$ gives [[:e8]] for each component. $M$ is the sum of the three numbers obtained.</p></details>
+<p class="note">In Lean: <a href="#lean-IsEnvelope.small"><code>IsEnvelope.small</code></a>, applied to the plane by <a href="#lean-IsPlaneEnvelope.scalar"><code>IsPlaneEnvelope.scalar</code></a>, for [[:e7]], <a href="#lean-mises_bounds"><code>mises_bounds</code></a> for the bounds of $\sigma_{\mathrm e}$ and $s_{ij}$, <a href="#lean-plane_creep_bound"><code>plane_creep_bound</code></a> for [[:e8]]</p></li>
 
 <li><h4>Force function</h4>
 <p><b>Claim.</b> In the disc off the line $y=0$ there is a function $\psi$ with</p>
-<eq n="9">\pd_x\psi=\sigma_{yy},\qquad \pd_y\psi=-\sigma_{xy}</eq>
+<eq id="e9">\pd_x\psi=\sigma_{yy},\qquad \pd_y\psi=-\sigma_{xy}</eq>
 <p>It tends to zero at both crack faces, its values on the two sides of the line ahead of the tip agree, and with $a=\max(|x|,|y|)$ and $2a^2\lt R^2$</p>
-<eq n="10">|\psi(x,y)|\le4\,a\,T(a)</eq>
-<p>The two equations (9) fit together because of vertical equilibrium: $\pd_y\sigma_{yy}=-\pd_x\sigma_{xy}$. Physically, $\psi$ is the vertical force that crosses a cut from the face to the point. The faces carry no normal stress, so that the starting point on the face does not matter. The bound (10) follows from the path in the first graph: its length is at most $4a$, and on it the stress is at most $T(a)$.</p>
+<eq id="e10">|\psi(x,y)|\le4\,a\,T(a)</eq>
+<p>The two equations [[:e9]] fit together because of vertical equilibrium: $\pd_y\sigma_{yy}=-\pd_x\sigma_{xy}$. Physically, $\psi$ is the vertical force that crosses a cut from the face to the point. The faces carry no normal stress, so that the starting point on the face does not matter. The bound [[:e10]] follows from the path in the first graph: its length is at most $4a$, and on it the stress is at most $T(a)$.</p>
 <details class="more"><summary>Construction of $\psi$ in full</summary>
 <p><b>Upper half of the disc.</b> The half disc $y\gt0$ is convex. The field $(\sigma_{yy},-\sigma_{xy})$ is differentiable there and $\pd_y\sigma_{yy}=\pd_x(-\sigma_{xy})$. On a convex domain such a field is the gradient of a function $\psi_0$.</p>
 <p><b>Value on the face.</b> On the line $x=-R/2$ the derivative $|\pd_y\psi_0|=|\sigma_{xy}|$ is at most $T(R/2)$. The function changes by at most $T(R/2)$ times the distance, so that it has a limit $\psi_{\mathrm f}$ for $y\to0$. For another $x$ with $-R\lt x\lt0$</p>
@@ -140,49 +140,49 @@ $r_1,\ r_2$ | radii of two circles | m
 <p><b>Lower half.</b> The fields $\sigma_{yy}(x,-y)$ and $-\sigma_{xy}(x,-y)$ satisfy the same conditions in the upper half. The construction gives a function there, and its mirror image is $\psi$ for $y\lt0$.</p>
 <p><b>No jump ahead of the tip.</b> Let $0\lt x\lt R$ and $0\lt h\lt x$, $h\le R/2$. Then</p>
 <eq>\begin{aligned}&\psi(x,y)-\psi(x,-y)\\&=\psi(h,y)-\psi(h,-y)\\&\quad+\int_h^x\big[\sigma_{yy}(s',y)-\sigma_{yy}(s',-y)\big]\dd s'\end{aligned}</eq>
-<p>For $y\to0$ the integral tends to zero by condition 5. For $|y|\lt h$ the first difference is at most $8hT(h)$ by (10). By (7), $hT(h)\le\epsilon h^{1-p}$, which is as small as desired for small $h$. So the jump is zero. This is the statement that no concentrated force acts on the tip itself. It uses the finite dissipation.</p>
+<p>For $y\to0$ the integral tends to zero by condition 5. For $|y|\lt h$ the first difference is at most $8hT(h)$ by [[:e10]]. By [[:e7]], $hT(h)\le\epsilon h^{1-p}$, which is as small as desired for small $h$. So the jump is zero. This is the statement that no concentrated force acts on the tip itself. It uses the finite dissipation.</p>
 <symbols>
 $\psi_0$ | force function before the constant is fixed | MPa m
 $\psi_{\mathrm f}$ | limit of $\psi_0$ on the crack face | MPa m
 $s'$ | position along the $x$ direction, variable of integration | m
 $h$ | position on the line ahead, close to the tip | m
 </symbols></details>
-<p class="note">In Lean: <a href="#lean-exists_force"><code>exists_force</code></a> for (9), (10), the faces and the line ahead</p></li>
+<p class="note">In Lean: <a href="#lean-exists_force"><code>exists_force</code></a> for [[:e9]], [[:e10]], the faces and the line ahead</p></li>
 
 <li><h4>Mean flux as an integral over the area</h4>
-<p>With $\dd S=\rho\,\dd\rho\,\dd\theta$, $x=\rho\cos\theta$ and $y=\rho\sin\theta$, equation (5) becomes an integral over the plane:</p>
-<eq n="11">\begin{aligned}\langle\Phi\rangle_r&=\int\big(w_xV_x+w_yV_y\big)\,\dd S\\ w_x&=\frac{2x}{r^2}\,\kappa\Big(\frac{\rho^2}{r^2}\Big)\\ w_y&=\frac{2y}{r^2}\,\kappa\Big(\frac{\rho^2}{r^2}\Big)\end{aligned}</eq>
+<p>With $\dd S=\rho\,\dd\rho\,\dd\theta$, $x=\rho\cos\theta$ and $y=\rho\sin\theta$, equation [[:e5]] becomes an integral over the plane:</p>
+<eq id="e11">\begin{aligned}\langle\Phi\rangle_r&=\int\big(w_xV_x+w_yV_y\big)\,\dd S\\ w_x&=\frac{2x}{r^2}\,\kappa\Big(\frac{\rho^2}{r^2}\Big)\\ w_y&=\frac{2y}{r^2}\,\kappa\Big(\frac{\rho^2}{r^2}\Big)\end{aligned}</eq>
 <p>The functions $w_x$, $w_y$ are zero outside the ring $r/2\lt\rho\lt r$. They form a gradient, because $w_x$ and $w_y$ are the derivatives of one function of $\rho^2/r^2$ whose derivative is $\kappa$. Their own derivatives are</p>
-<eq n="12">\begin{aligned}w_{xx}&=\frac{2}{r^2}\kappa+\frac{4x^2}{r^4}\kappa'\\ w_{xy}&=\frac{4xy}{r^4}\kappa'\\ w_{yy}&=\frac{2}{r^2}\kappa+\frac{4y^2}{r^4}\kappa'\end{aligned}</eq>
-<p>with $w_{xy}=\pd_yw_x=\pd_xw_y$. The step from (5) to (11) exchanges the order of integration. This is allowed because the integrand of (11) is integrable, which step 5 shows.</p>
-<p class="note">In Lean: <a href="#lean-polar_link"><code>polar_link</code></a> for (11), <a href="#lean-cutoff_zero"><code>cutoff_zero</code></a> for the zero outside the ring, <a href="#lean-cutoff_deriv"><code>cutoff_deriv</code></a> for (12)</p></li>
+<eq id="e12">\begin{aligned}w_{xx}&=\frac{2}{r^2}\kappa+\frac{4x^2}{r^4}\kappa'\\ w_{xy}&=\frac{4xy}{r^4}\kappa'\\ w_{yy}&=\frac{2}{r^2}\kappa+\frac{4y^2}{r^4}\kappa'\end{aligned}</eq>
+<p>with $w_{xy}=\pd_yw_x=\pd_xw_y$. The step from [[:e5]] to [[:e11]] exchanges the order of integration. This is allowed because the integrand of [[:e11]] is integrable, which step 5 shows.</p>
+<p class="note">In Lean: <a href="#lean-polar_link"><code>polar_link</code></a> for [[:e11]], <a href="#lean-cutoff_zero"><code>cutoff_zero</code></a> for the zero outside the ring, <a href="#lean-cutoff_deriv"><code>cutoff_deriv</code></a> for [[:e12]]</p></li>
 
 <li><h4>Separation of the rotation</h4>
 <p>Define two expressions. $\mathcal D$ contains all terms with the rotation, and $\mathcal S$ contains strains only:</p>
-<eq n="13">\begin{aligned}\mathcal D=\;&(w_{yy}\psi-w_y\sigma_{xy})\,\pd_xu_x\\&-(w_{xy}\psi+w_y\sigma_{yy})\,\pd_yu_x\\&-(w_{xy}\psi-w_x\sigma_{xy})\,\pd_xu_y\\&+(w_{xx}\psi+w_x\sigma_{yy})\,\pd_yu_y\end{aligned}</eq>
-<eq n="14">\begin{aligned}\mathcal S=\;&w_xU-(w_x\sigma_{xx}+w_y\sigma_{xy})\,\varepsilon_{xx}\\&-2(w_{xy}\psi+w_y\sigma_{yy})\,\varepsilon_{xy}\\&+(w_{yy}\psi-w_y\sigma_{xy})\,\varepsilon_{xx}\\&+(w_{xx}\psi+w_x\sigma_{yy})\,\varepsilon_{yy}\end{aligned}</eq>
+<eq id="e13">\begin{aligned}\mathcal D=\;&(w_{yy}\psi-w_y\sigma_{xy})\,\pd_xu_x\\&-(w_{xy}\psi+w_y\sigma_{yy})\,\pd_yu_x\\&-(w_{xy}\psi-w_x\sigma_{xy})\,\pd_xu_y\\&+(w_{xx}\psi+w_x\sigma_{yy})\,\pd_yu_y\end{aligned}</eq>
+<eq id="e14">\begin{aligned}\mathcal S=\;&w_xU-(w_x\sigma_{xx}+w_y\sigma_{xy})\,\varepsilon_{xx}\\&-2(w_{xy}\psi+w_y\sigma_{yy})\,\varepsilon_{xy}\\&+(w_{yy}\psi-w_y\sigma_{xy})\,\varepsilon_{xx}\\&+(w_{xx}\psi+w_x\sigma_{yy})\,\varepsilon_{yy}\end{aligned}</eq>
 <p><b>Claim.</b> At every point off the line $y=0$,</p>
-<eq n="15">w_xV_x+w_yV_y=\mathcal S-\mathcal D</eq>
-<eq n="16">\begin{aligned}\mathcal D&=\pd_xP_x+\pd_yP_y\\ P_x&=(w_{yy}\psi-w_y\sigma_{xy})\,u_x\\&\quad-(w_{xy}\psi-w_x\sigma_{xy})\,u_y\\ P_y&=(w_{xx}\psi+w_x\sigma_{yy})\,u_y\\&\quad-(w_{xy}\psi+w_y\sigma_{yy})\,u_x\end{aligned}</eq>
-<details class="more"><summary>Algebra of (15) and (16) in full</summary>
-<p><b>Equation (15).</b> In $\mathcal S-\mathcal D$ the terms with $\pd_xu_x$ and $\pd_yu_y$ that contain $\psi$ cancel, because $\varepsilon_{xx}=\pd_xu_x$ and $\varepsilon_{yy}=\pd_yu_y$. With $2\varepsilon_{xy}=\pd_yu_x+\pd_xu_y$ the terms with $\pd_yu_x$ cancel as well:</p>
+<eq id="e15">w_xV_x+w_yV_y=\mathcal S-\mathcal D</eq>
+<eq id="e16">\begin{aligned}\mathcal D&=\pd_xP_x+\pd_yP_y\\ P_x&=(w_{yy}\psi-w_y\sigma_{xy})\,u_x\\&\quad-(w_{xy}\psi-w_x\sigma_{xy})\,u_y\\ P_y&=(w_{xx}\psi+w_x\sigma_{yy})\,u_y\\&\quad-(w_{xy}\psi+w_y\sigma_{yy})\,u_x\end{aligned}</eq>
+<details class="more"><summary>Algebra of [[:e15]] and [[:e16]] in full</summary>
+<p><b>Equation [[:e15]].</b> In $\mathcal S-\mathcal D$ the terms with $\pd_xu_x$ and $\pd_yu_y$ that contain $\psi$ cancel, because $\varepsilon_{xx}=\pd_xu_x$ and $\varepsilon_{yy}=\pd_yu_y$. With $2\varepsilon_{xy}=\pd_yu_x+\pd_xu_y$ the terms with $\pd_yu_x$ cancel as well:</p>
 <eq>\begin{aligned}&-(w_{xy}\psi+w_y\sigma_{yy})\,\pd_yu_x\\&+(w_{xy}\psi+w_y\sigma_{yy})\,\pd_yu_x=0\end{aligned}</eq>
 <p>The terms with $\pd_xu_y$ are</p>
 <eq>\begin{aligned}&-(w_{xy}\psi+w_y\sigma_{yy})\,\pd_xu_y\\&+(w_{xy}\psi-w_x\sigma_{xy})\,\pd_xu_y\\&\qquad=-(w_y\sigma_{yy}+w_x\sigma_{xy})\,\pd_xu_y\end{aligned}</eq>
 <p>The force function has dropped out. What is left is</p>
 <eq>\begin{aligned}w_xU&-(w_x\sigma_{xx}+w_y\sigma_{xy})\,\pd_xu_x\\&-(w_x\sigma_{xy}+w_y\sigma_{yy})\,\pd_xu_y\end{aligned}</eq>
-<p>which is $w_xV_x+w_yV_y$ with (4).</p>
-<p><b>Equation (16).</b> Apply the product rule to $\pd_xP_x+\pd_yP_y$. The terms in which the displacements are differentiated are exactly the four terms of (13). The terms with $u_x$ itself have the factor</p>
+<p>which is $w_xV_x+w_yV_y$ with [[:e4]].</p>
+<p><b>Equation [[:e16]].</b> Apply the product rule to $\pd_xP_x+\pd_yP_y$. The terms in which the displacements are differentiated are exactly the four terms of [[:e13]]. The terms with $u_x$ itself have the factor</p>
 <eq>\begin{aligned}&\pd_x(w_{yy}\psi-w_y\sigma_{xy})\\&-\pd_y(w_{xy}\psi+w_y\sigma_{yy})\\&=(\pd_xw_{yy}-\pd_yw_{xy})\,\psi\\&\quad+w_{yy}\sigma_{yy}-w_{xy}\sigma_{xy}-w_y\,\pd_x\sigma_{xy}\\&\quad+w_{xy}\sigma_{xy}-w_{yy}\sigma_{yy}-w_y\,\pd_y\sigma_{yy}\\&=-w_y\,(\pd_x\sigma_{xy}+\pd_y\sigma_{yy})=0\end{aligned}</eq>
-<p>Here (9) was used for the derivatives of $\psi$, and $\pd_xw_{yy}=\pd_yw_{xy}$, because both are third derivatives of one function. This needs the second derivative of $\kappa$. The last line is vertical equilibrium, condition 4. The terms with $u_y$ have the factor</p>
+<p>Here [[:e9]] was used for the derivatives of $\psi$, and $\pd_xw_{yy}=\pd_yw_{xy}$, because both are third derivatives of one function. This needs the second derivative of $\kappa$. The last line is vertical equilibrium, condition 4. The terms with $u_y$ have the factor</p>
 <eq>\begin{aligned}&-\pd_x(w_{xy}\psi-w_x\sigma_{xy})\\&+\pd_y(w_{xx}\psi+w_x\sigma_{yy})\\&=(\pd_yw_{xx}-\pd_xw_{xy})\,\psi\\&\quad-w_{xy}\sigma_{yy}+w_{xx}\sigma_{xy}+w_x\,\pd_x\sigma_{xy}\\&\quad-w_{xx}\sigma_{xy}+w_{xy}\sigma_{yy}+w_x\,\pd_y\sigma_{yy}\\&=w_x\,(\pd_x\sigma_{xy}+\pd_y\sigma_{yy})=0\end{aligned}</eq>
 </details>
-<p class="note">In Lean: <a href="#lean-rotPart"><code>rotPart</code></a> is (13), <a href="#lean-strainPart"><code>strainPart</code></a> is (14), <a href="#lean-flux_split"><code>flux_split</code></a> for (15), <a href="#lean-hasFDerivAt_jacobian"><code>hasFDerivAt_jacobian</code></a> for (16)</p></li>
+<p class="note">In Lean: <a href="#lean-rotPart"><code>rotPart</code></a> is [[:e13]], <a href="#lean-strainPart"><code>strainPart</code></a> is [[:e14]], <a href="#lean-flux_split"><code>flux_split</code></a> for [[:e15]], <a href="#lean-hasFDerivAt_jacobian"><code>hasFDerivAt_jacobian</code></a> for [[:e16]]</p></li>
 
 <li><h4>Integral of the divergence</h4>
 <p><b>Claim.</b> $\displaystyle\int\mathcal D\,\dd S=0$.</p>
 <p>Cut the plane along $y=0$ and apply the divergence theorem to the square $|x|\le r$, $|y|\le r$ without the strip $|y|\lt h$. On the edge of the square $w_x$, $w_y$ and their derivatives are zero, and so is $P$. Only the two sides of the strip remain:</p>
-<eq n="17">\begin{aligned}&\int_{|y|\gt h}\mathcal D\,\dd S\\&=-\int_{-r}^{r}\big[P_y(x,h)-P_y(x,-h)\big]\,\dd x\end{aligned}</eq>
+<eq id="e17">\begin{aligned}&\int_{|y|\gt h}\mathcal D\,\dd S\\&=-\int_{-r}^{r}\big[P_y(x,h)-P_y(x,-h)\big]\,\dd x\end{aligned}</eq>
 <p>For $h\to0$ the bracket tends to zero at every $x\ne0$. On the faces this holds because $\psi\to0$ and $\sigma_{yy}\to0$ while the displacements are bounded. Ahead of the tip $\psi$, $\sigma_{yy}$ and $u_y$ do not jump, and the factors of $u_x$ vanish on the line. The bracket is bounded, so that the integral on the right tends to zero. The left side tends to the integral over the whole ring.</p>
 <details class="more"><summary>Bounds for the limit, and existence of the integrals</summary>
 <p>Let $b$ be the bound of $|u_x|$ and $|u_y|$ outside the circle of radius $r/2$ (condition 6), and $\hat T=T(r/4)$. By step 6 below, $|w_x|,|w_y|\le2H/r$ and $|w_{xx}|,|w_{xy}|,|w_{yy}|\le6H/r^2$.</p>
@@ -192,7 +192,7 @@ $h$ | position on the line ahead, close to the tip | m
 <p><b>Ahead.</b> $w_x$ and $w_{xx}$ have the same value at $y$ and $-y$. $w_y$ and $w_{xy}$ contain the factor $y$: $|w_y|\le2H|y|/r^2$ and $|w_{xy}|\le4H|y|/r^3$. Write $[g]$ for the difference $g(x,y)-g(x,-y)$. Then</p>
 <eq>\begin{aligned}|[P_y]|\le\;&\frac{6H}{r^2}\big(|[\psi]|\,b+4r\hat T\,|[u_y]|\big)\\&+\frac{2H}{r}\big(|[\sigma_{yy}]|\,b+\hat T\,|[u_y]|\big)\\&+2b\Big(\frac{4H|y|}{r^3}\,4r\hat T+\frac{2H|y|}{r^2}\,\hat T\Big)\end{aligned}</eq>
 <p>Each term tends to zero for $y\to0$. A jump of $u_x$ does no harm, because its factor vanishes.</p>
-<p><b>Existence.</b> $\mathcal S$ is measurable and by (18) below at most a function with a finite integral. $w_xV_x+w_yV_y$ contains strains, which are bounded in the same way, and the term $(w_x\sigma_{xy}+w_y\sigma_{yy})\,\pd_xu_y$, a bounded function times one that is integrable by condition 6. So $\mathcal D$, the difference of both, is integrable.</p>
+<p><b>Existence.</b> $\mathcal S$ is measurable and by [[:e18]] below at most a function with a finite integral. $w_xV_x+w_yV_y$ contains strains, which are bounded in the same way, and the term $(w_x\sigma_{xy}+w_y\sigma_{yy})\,\pd_xu_y$, a bounded function times one that is integrable by condition 6. So $\mathcal D$, the difference of both, is integrable.</p>
 <symbols>
 $b$ | bound of the displacements outside the circle of radius $r/2$ | m
 $[g]$ | difference of a quantity $g$ between the points $(x,y)$ and $(x,-y)$ | unit of $g$
@@ -200,13 +200,13 @@ $[g]$ | difference of a quantity $g$ between the points $(x,y)$ and $(x,-y)$ | u
 <p class="note">In Lean: <a href="#lean-integral_rotPart"><code>integral_rotPart</code></a> for the claim, <a href="#lean-potential_face"><code>potential_face</code></a> and <a href="#lean-potential_ahead"><code>potential_ahead</code></a> for the two bounds of $P_y$, <a href="#lean-mean_flux_le"><code>mean_flux_le</code></a> for the existence of the integrals</p></li>
 
 <li><h4>Bound of the remaining integrand</h4>
-<p>Let $r\lt R/2$ and $\hat T=T(r/4)$. In the ring the four stresses are at most $\hat T$. The half width $a$ of step 2 lies between $r/4$ and $r$, so that $|\psi|\le4r\hat T$. By (2) and (8) the strains $|\varepsilon_{xx}|$, $|\varepsilon_{yy}|$, $|\varepsilon_{xy}|$ are at most $C_r+|y|^{p-1}$ with $C_r=c_E\hat T+M$ and $c_E=(1+2|\nu|)/E$. The energy $U$ is at most $\frac52\hat T\,C_r$. Then</p>
-<eq n="18">|\mathcal S|\;\le\;113\,\frac{H\hat T}{r}\,\big(C_r+|y|^{\,p-1}\big)</eq>
+<p>Let $r\lt R/2$ and $\hat T=T(r/4)$. In the ring the four stresses are at most $\hat T$. The half width $a$ of step 2 lies between $r/4$ and $r$, so that $|\psi|\le4r\hat T$. By [[:e2]] and [[:e8]] the strains $|\varepsilon_{xx}|$, $|\varepsilon_{yy}|$, $|\varepsilon_{xy}|$ are at most $C_r+|y|^{p-1}$ with $C_r=c_E\hat T+M$ and $c_E=(1+2|\nu|)/E$. The energy $U$ is at most $\frac52\hat T\,C_r$. Then</p>
+<eq id="e18">|\mathcal S|\;\le\;113\,\frac{H\hat T}{r}\,\big(C_r+|y|^{\,p-1}\big)</eq>
 <details class="more"><summary>The factor 113, term by term</summary>
-<p><b>Weights.</b> In the ring $|x|,|y|\le r$. From (11), $|w_x|,|w_y|\le(2r/r^2)H=2H/r$. From (12), $|w_{xx}|,|w_{yy}|\le2H/r^2+4H/r^2=6H/r^2$ and $|w_{xy}|\le4H/r^2$.</p>
+<p><b>Weights.</b> In the ring $|x|,|y|\le r$. From [[:e11]], $|w_x|,|w_y|\le(2r/r^2)H=2H/r$. From [[:e12]], $|w_{xx}|,|w_{yy}|\le2H/r^2+4H/r^2=6H/r^2$ and $|w_{xy}|\le4H/r^2$.</p>
 <p><b>Elastic strains.</b> $|\varepsilon^{\mathrm e}_{xx}|\le(\hat T+2|\nu|\hat T)/E=c_E\hat T$, and the same for the other components. $U$ is half the sum of five products of a stress and a strain, $|U|\le\frac52\hat T\cdot c_E\hat T$.</p>
 <p><b>Force terms.</b> Each of the brackets such as $w_{xx}\psi+w_x\sigma_{yy}$ is at most $\frac{6H}{r^2}\cdot4r\hat T+\frac{2H}{r}\hat T=26\,\frac{H\hat T}{r}$.</p>
-<p><b>Sum.</b> Let $e=C_r+|y|^{p-1}$. The five terms of (14), in units of $(H\hat T/r)\,e$, are at most</p>
+<p><b>Sum.</b> Let $e=C_r+|y|^{p-1}$. The five terms of [[:e14]], in units of $(H\hat T/r)\,e$, are at most</p>
 <div class="scroll"><table><thead><tr><th>Term</th><th class="n">Bound</th></tr></thead><tbody>
 <tr><td>$w_xU$</td><td class="n">$2\cdot\frac52=5$</td></tr>
 <tr><td>$(w_x\sigma_{xx}+w_y\sigma_{xy})\,\varepsilon_{xx}$</td><td class="n">$4$</td></tr>
@@ -217,24 +217,24 @@ $[g]$ | difference of a quantity $g$ between the points $(x,y)$ and $(x,-y)$ | u
 <symbols>
 $e$ | bound of the strains in the ring, $e=C_r+\lvert y\rvert^{p-1}$ | none
 </symbols></details>
-<p class="note">In Lean: <a href="#lean-exists_ringData"><code>exists_ringData</code></a> for the bounds in the ring, <a href="#lean-cutoff_bound"><code>cutoff_bound</code></a> for the weights, <a href="#lean-hooke_bounds"><code>hooke_bounds</code></a> for the elastic strains and $U$, <a href="#lean-force_terms"><code>force_terms</code></a> for the brackets, <a href="#lean-strainPart_bound"><code>strainPart_bound</code></a> for (18)</p></li>
+<p class="note">In Lean: <a href="#lean-exists_ringData"><code>exists_ringData</code></a> for the bounds in the ring, <a href="#lean-cutoff_bound"><code>cutoff_bound</code></a> for the weights, <a href="#lean-hooke_bounds"><code>hooke_bounds</code></a> for the elastic strains and $U$, <a href="#lean-force_terms"><code>force_terms</code></a> for the brackets, <a href="#lean-strainPart_bound"><code>strainPart_bound</code></a> for [[:e18]]</p></li>
 
 <li><h4>Integration and limit</h4>
 <p>The ring lies in the square $|x|,|y|\le r$. There $\int|y|^{p-1}\dd S=2r\cdot2r^p/p$ and $\int C_r\,\dd S=4r^2C_r$. With steps 3 to 6,</p>
-<eq n="19">\begin{aligned}|\langle\Phi\rangle_r|&=\Big|\int\mathcal S\,\dd S\Big|\\&\le452\,H\,\hat T\Big(rC_r+\frac{r^p}{p}\Big)\\&=452\,H\Big(c_E\,r\hat T^2+M\,r\hat T\\&\qquad\qquad+\frac{r^p\hat T}{p}\Big)\end{aligned}</eq>
-<p>By (7), for small $r$, $\hat T=T(r/4)\le\epsilon\,(r/4)^{-p}\le4\epsilon\,r^{-p}$. For $r\le1$ and $\epsilon\le1$ the three terms are</p>
-<eq n="20">\begin{aligned}r\,\hat T^2&\le16\,\epsilon^2\,r^{1-2p}\le16\,\epsilon\\ r\,\hat T&\le4\,\epsilon\,r^{1-p}\le4\,\epsilon\\ r^p\,\hat T&\le4\,\epsilon\end{aligned}</eq>
+<eq id="e19">\begin{aligned}|\langle\Phi\rangle_r|&=\Big|\int\mathcal S\,\dd S\Big|\\&\le452\,H\,\hat T\Big(rC_r+\frac{r^p}{p}\Big)\\&=452\,H\Big(c_E\,r\hat T^2+M\,r\hat T\\&\qquad\qquad+\frac{r^p\hat T}{p}\Big)\end{aligned}</eq>
+<p>By [[:e7]], for small $r$, $\hat T=T(r/4)\le\epsilon\,(r/4)^{-p}\le4\epsilon\,r^{-p}$. For $r\le1$ and $\epsilon\le1$ the three terms are</p>
+<eq id="e20">\begin{aligned}r\,\hat T^2&\le16\,\epsilon^2\,r^{1-2p}\le16\,\epsilon\\ r\,\hat T&\le4\,\epsilon\,r^{1-p}\le4\,\epsilon\\ r^p\,\hat T&\le4\,\epsilon\end{aligned}</eq>
 <p><b>The condition $n\ge3$ is used in the first line only:</b> $1-2p=(n-3)/(n+1)\ge0$. The other two lines hold for every $n\gt1$. Hence</p>
 <eq>\begin{aligned}|\langle\Phi\rangle_r|\le452\,H\Big(&16\,c_E+4M\\&+\frac4p\Big)\,\epsilon\end{aligned}</eq>
 <p>The bracket does not depend on $\epsilon$ or $r$. As $\epsilon$ is as small as desired, $\langle\Phi\rangle_r\to0$. This is (a).</p>
-<p class="note">In Lean: <a href="#lean-mean_flux_le"><code>mean_flux_le</code></a> for (19), <a href="#lean-mean_flux_small"><code>mean_flux_small</code></a> for (20) and the limit</p></li>
+<p class="note">In Lean: <a href="#lean-mean_flux_le"><code>mean_flux_le</code></a> for [[:e19]], <a href="#lean-mean_flux_small"><code>mean_flux_small</code></a> for [[:e20]] and the limit</p></li>
 </ol>
 <symbols>
 $p$ | power of the largest stress singularity that condition 3 allows, $p=2/(n+1)$ | none
 $\epsilon$ | positive number that can be chosen as small as desired. Not a strain | none
 $M$ | bounded part of the creep strain near the tip | none
 $\dd S$ | element of area of the plane | m²
-$w_x,\ w_y$ | weight times the vector from the tip to the point, equation (11) | 1/m
+$w_x,\ w_y$ | weight times the vector from the tip to the point, equation [[:e11]] | 1/m
 $w_{xx},\ w_{xy},\ w_{yy}$ | derivatives of $w_x$ and $w_y$ | 1/m²
 $\mathcal D$ | part of the weighted flux that contains the rotation. A divergence | MPa/m
 $\mathcal S$ | part of the weighted flux that contains strains only | MPa/m
@@ -246,7 +246,7 @@ $c_E$ | elastic compliance, $c_E=(1+2\lvert \nu\rvert)/E$ | 1/MPa
 </symbols>
 
 <h2>Proof of (b) and (c)</h2>
-<p>Choose an admissible weight that is nowhere negative and has the total 1, for example the one of the graph above. Then (5) is a true mean: if $\Phi$ lies between two numbers on all circles of the ring, $\langle\Phi\rangle_r$ lies between them too.</p>
+<p>Choose an admissible weight that is nowhere negative and has the total 1, for example the one of the graph above. Then [[:e5]] is a true mean: if $\Phi$ lies between two numbers on all circles of the ring, $\langle\Phi\rangle_r$ lies between them too.</p>
 <ol class="proof">
 <li><h4>Limit of the flux, statement (b)</h4>
 <p><b>Finite limit.</b> Let $\Phi(r)\to\Phi_0$. For every $\eta\gt0$ the flux lies between $\Phi_0-\eta$ and $\Phi_0+\eta$ on all sufficiently small circles, and so does the mean. Hence $\langle\Phi\rangle_r\to\Phi_0$. By (a) the same mean tends to zero. Therefore $\Phi_0=0$.</p>
@@ -254,9 +254,9 @@ $c_E$ | elastic compliance, $c_E=(1+2\lvert \nu\rvert)/E$ | 1/MPa
 <p class="note">In Lean: <a href="#lean-meanFlux_between"><code>meanFlux_between</code></a> and <a href="#lean-planeFlux_limit_eq_zero"><code>planeFlux_limit_eq_zero</code></a> for a finite limit, <a href="#lean-ringMean_ge"><code>ringMean_ge</code></a> and <a href="#lean-no_infinite_limit"><code>no_infinite_limit</code></a> for an infinite one</p></li>
 <li><h4>Flux that does not increase towards the tip, statement (c)</h4>
 <p>On the ring between $r/2$ and $r$ the flux then lies between $\Phi(r/2)$ and $\Phi(r)$:</p>
-<eq n="21">\Phi(r/2)\le\langle\Phi\rangle_r\le\Phi(r)</eq>
+<eq id="e21">\Phi(r/2)\le\langle\Phi\rangle_r\le\Phi(r)</eq>
 <p>The right half gives $\langle\Phi\rangle_r\le\Phi(r)$. The left half, with $2r$ in place of $r$, gives $\Phi(r)\le\langle\Phi\rangle_{2r}$. So $\Phi(r)$ is enclosed between two quantities that tend to zero.</p>
-<p class="note">In Lean: <a href="#lean-meanFlux_between"><code>meanFlux_between</code></a> for (21), <a href="#lean-planeFlux_tendsto_zero"><code>planeFlux_tendsto_zero</code></a> for (c)</p></li>
+<p class="note">In Lean: <a href="#lean-meanFlux_between"><code>meanFlux_between</code></a> for [[:e21]], <a href="#lean-planeFlux_tendsto_zero"><code>planeFlux_tendsto_zero</code></a> for (c)</p></li>
 </ol>
 <symbols>
 $\Phi_0$ | assumed limit of the flux at the tip | J/m²
@@ -272,7 +272,7 @@ $\eta$ | arbitrary positive number | J/m²
 <tr><td>5. Line $y=0$</td><td>2, 5</td><td>No contribution of the cut</td></tr>
 <tr><td>6. Regular fields</td><td>2, 3, 5</td><td>Derivatives and integrals exist</td></tr>
 <tr><td>$n\gt1$</td><td>1, 2, 7</td><td>$p\lt1$</td></tr>
-<tr><td>$n\ge3$</td><td>7, first line of (20)</td><td>The elastic terms do not grow towards the tip</td></tr>
+<tr><td>$n\ge3$</td><td>7, first line of [[:e20]]</td><td>The elastic terms do not grow towards the tip</td></tr>
 </tbody></table>
 
 <h2>Comparison with the theorem for anti-plane shear</h2>
@@ -280,7 +280,7 @@ $\eta$ | arbitrary positive number | J/m²
 <div class="statement" id="swing"><h3>Mean and limit of a function of the distance</h3><status kind="proved"></status>
 <p>Let $\ell\gt0$.</p>
 <ul>
-<li>For every admissible weight, the mean (5) of $\sin(\ell/\rho)$ is at most $5H\,r/\ell$ in size. It tends to zero for $r\to0$. The function itself takes the values $1$ and $-1$ at radii as small as desired and has no limit.</li>
+<li>For every admissible weight, the mean [[:e5]] of $\sin(\ell/\rho)$ is at most $5H\,r/\ell$ in size. It tends to zero for $r\to0$. The function itself takes the values $1$ and $-1$ at radii as small as desired and has no limit.</li>
 <li>Let a function $\varphi(\rho)$ repeat itself when $\rho$ is multiplied by a fixed factor between 0 and 1. Then its mean repeats itself with the same factor. It tends to zero only if it is zero at every radius.</li>
 </ul>
 <p class="note">Theorems: <a href="#lean-ringMean_swing_length"><code>ringMean_swing_length</code></a> for the first statement, <a href="#lean-ringMean_periodic"><code>ringMean_periodic</code></a> for the second.</p></div>
@@ -296,21 +296,21 @@ $\ell$ | unit of length | m
 
 <h3 id="monotone">Energy balance and statement (c)</h3>
 <p>The condition of (c) does not follow from conditions 1 to 6. Take $n=3$, $E=v=R=1$, $\nu=A=0$ and the elastic field</p>
-<eq n="22">\begin{aligned}&u_x=x+\tfrac{x^2}2,\qquad u_y=0\\ &\sigma_{xx}=1+x\\ &\sigma_{yy}=\sigma_{xy}=\sigma_{zz}=0\end{aligned}</eq>
+<eq id="e22">\begin{aligned}&u_x=x+\tfrac{x^2}2,\qquad u_y=0\\ &\sigma_{xx}=1+x\\ &\sigma_{yy}=\sigma_{xy}=\sigma_{zz}=0\end{aligned}</eq>
 <p>It satisfies conditions 1 to 6 with the envelope $T=2$. With $U=\frac12(1+x)^2$ the flux vector is $V_x=-\frac12(1+x)^2$, $V_y=0$, and the flux is $\Phi(r)=-\pi r^2$. It increases towards the tip, from $-\pi R^2$ at the edge to zero. The field violates horizontal equilibrium: $\pd_x\sigma_{xx}+\pd_y\sigma_{xy}=1$ per unit of length.</p>
 <lean file="textbook/CrackTipEnergyNotes.lean" name="stretched_crack"></lean>
 <lean file="textbook/CrackTipEnergyNotes.lean" name="stretched_envelope"></lean>
 <lean file="textbook/CrackTipEnergyNotes.lean" name="stretched_flux"></lean>
 <lean file="textbook/CrackTipEnergyNotes.lean" name="stretched_force"></lean>
-<p>The energy balance of the <a href="crack-tip-energy.html#eq-1">chapter page</a> supplies the condition of (c). It needs equilibrium in both directions, faces on which $\sigma_{yy}$ and $\sigma_{xy}$ vanish, no jump of $\sigma_{yy}$, $\sigma_{xy}$, $\pd_xu_x$ and $\pd_xu_y$ ahead of the tip, and the further conditions listed there. If $n\ge3$ and a crack satisfies these conditions and those of T3, the flux does not increase towards the tip, and by (c) the flux itself vanishes there.</p>
+<p>The energy balance of the <a href="crack-tip-energy.html#eq-e1">chapter page</a> supplies the condition of (c). It needs equilibrium in both directions, faces on which $\sigma_{yy}$ and $\sigma_{xy}$ vanish, no jump of $\sigma_{yy}$, $\sigma_{xy}$, $\pd_xu_x$ and $\pd_xu_y$ ahead of the tip, and the further conditions listed there. If $n\ge3$ and a crack satisfies these conditions and those of T3, the flux does not increase towards the tip, and by (c) the flux itself vanishes there.</p>
 <p class="note">This statement joins two theorems. <a href="#lean-plane_flux_monotone"><code>plane_flux_monotone</code></a> shows that the flux does not increase towards the tip, and <a href="#lean-planeFlux_tendsto_zero"><code>planeFlux_tendsto_zero</code></a> is statement (c).</p>
 <lean file="textbook/CrackTipEnergyNotes.lean" name="plane_flux_monotone"></lean>
 <lean file="textbook/CrackTipEnergyNotes.lean" name="IsBalancedCrack"></lean>
 
 <h2>Worked example</h2>
 <p>A unit tension parallel to the crack satisfies all conditions. Take plane stress, $n=5$, $E=A=v=R=1$, $\nu=0.3$ and</p>
-<eq n="23">\begin{aligned}&\sigma_{xx}=1,\quad\sigma_{yy}=\sigma_{xy}=\sigma_{zz}=0\\ &\varepsilon^{\mathrm c}_{xx}=-x,\quad\varepsilon^{\mathrm c}_{yy}=\tfrac x2,\quad\varepsilon^{\mathrm c}_{xy}=0\\ &u_x=x-\tfrac{x^2}2-\tfrac{y^2}4\\ &u_y=y\big(\tfrac x2-0.3\big)\end{aligned}</eq>
-<p><b>Check of condition 1.</b> The von Mises stress is 1 and $s_{xx}=\frac23$, $s_{yy}=-\frac13$. Equation (3) gives $\pd_x\varepsilon^{\mathrm c}_{xx}=-\frac32\cdot\frac23=-1$ and $\pd_x\varepsilon^{\mathrm c}_{yy}=\frac12$. The displacements give $\pd_xu_x=1-x$, $\pd_yu_y=\frac x2-0.3$ and $\pd_yu_x+\pd_xu_y=-\frac y2+\frac y2=0$. These are the elastic strains $1$, $-0.3$, $0$ plus the creep strains.</p>
+<eq id="e23">\begin{aligned}&\sigma_{xx}=1,\quad\sigma_{yy}=\sigma_{xy}=\sigma_{zz}=0\\ &\varepsilon^{\mathrm c}_{xx}=-x,\quad\varepsilon^{\mathrm c}_{yy}=\tfrac x2,\quad\varepsilon^{\mathrm c}_{xy}=0\\ &u_x=x-\tfrac{x^2}2-\tfrac{y^2}4\\ &u_y=y\big(\tfrac x2-0.3\big)\end{aligned}</eq>
+<p><b>Check of condition 1.</b> The von Mises stress is 1 and $s_{xx}=\frac23$, $s_{yy}=-\frac13$. Equation [[:e3]] gives $\pd_x\varepsilon^{\mathrm c}_{xx}=-\frac32\cdot\frac23=-1$ and $\pd_x\varepsilon^{\mathrm c}_{yy}=\frac12$. The displacements give $\pd_xu_x=1-x$, $\pd_yu_y=\frac x2-0.3$ and $\pd_yu_x+\pd_xu_y=-\frac y2+\frac y2=0$. These are the elastic strains $1$, $-0.3$, $0$ plus the creep strains.</p>
 <p><b>Flux.</b> With $U=\frac12$, $V_x=\frac12-(1-x)=x-\frac12$ and $V_y=0$:</p>
 <eq>\begin{aligned}\Phi(r)&=\int_{-\pi}^{\pi}\big(r\cos\theta-\tfrac12\big)\cos\theta\;r\,\dd\theta\\&=\pi r^2\end{aligned}</eq>
 <p>The flux falls to zero, as (b) and (c) state. The energy balance can be read off: the dissipation per volume is $A\sigma_{\mathrm e}^{n+1}=1$, and its integral over the ring between two circles is the area of the ring, $\pi(r_2^2-r_1^2)$. For the weight of the graph the mean is $\langle\Phi\rangle_r=\pi r^2\int_{1/4}^1s\,\kappa\,\dd s=\frac58\pi r^2$. It lies between $\Phi(r/2)=\frac14\pi r^2$ and $\Phi(r)$.</p>
@@ -324,10 +324,10 @@ $\ell$ | unit of length | m
 <p>The conditions of T3 allow $A=0$, a crack without creep. The elastic field of a crack in the opening mode then decides whether the condition $n\ge3$ can be left out.</p>
 <div class="statement"><h3>Elastic crack in the opening mode</h3><status kind="proved"></status>
 <p>Let $1\lt n\lt3$, $E\gt0$, $R\gt0$, $K_{\mathrm I}\gt0$ and any $\nu$. The elastic crack-tip field in plane strain,</p>
-<eq n="24">\begin{aligned}\sigma_{xx}&=\frac{K_{\mathrm I}}{\sqrt{2\pi r}}\cos\frac\theta2\Big(1-\sin\frac\theta2\sin\frac{3\theta}2\Big)\\ \sigma_{yy}&=\frac{K_{\mathrm I}}{\sqrt{2\pi r}}\cos\frac\theta2\Big(1+\sin\frac\theta2\sin\frac{3\theta}2\Big)\\ \sigma_{xy}&=\frac{K_{\mathrm I}}{\sqrt{2\pi r}}\sin\frac\theta2\cos\frac\theta2\cos\frac{3\theta}2\\ \sigma_{zz}&=\nu\,(\sigma_{xx}+\sigma_{yy})\end{aligned}</eq>
+<eq id="e24">\begin{aligned}\sigma_{xx}&=\frac{K_{\mathrm I}}{\sqrt{2\pi r}}\cos\frac\theta2\Big(1-\sin\frac\theta2\sin\frac{3\theta}2\Big)\\ \sigma_{yy}&=\frac{K_{\mathrm I}}{\sqrt{2\pi r}}\cos\frac\theta2\Big(1+\sin\frac\theta2\sin\frac{3\theta}2\Big)\\ \sigma_{xy}&=\frac{K_{\mathrm I}}{\sqrt{2\pi r}}\sin\frac\theta2\cos\frac\theta2\cos\frac{3\theta}2\\ \sigma_{zz}&=\nu\,(\sigma_{xx}+\sigma_{yy})\end{aligned}</eq>
 <p>satisfies conditions 1 to 6 with $A=0$ and the envelope $T(r)=2(1+|\nu|)\,K_{\mathrm I}/\sqrt{2\pi r}$. Its flux is the same on every circle:</p>
-<eq n="25">\Phi(r)=\frac{(1-\nu^2)\,K_{\mathrm I}^2}{E}</eq>
-<p class="note">Theorems: <a href="#lean-opening_limit"><code>opening_limit</code></a> for the conditions and the envelope, <a href="#lean-opening_stress"><code>opening_stress</code></a> for (24), <a href="#lean-opening_flux"><code>opening_flux</code></a> for (25).</p></div>
+<eq id="e25">\Phi(r)=\frac{(1-\nu^2)\,K_{\mathrm I}^2}{E}</eq>
+<p class="note">Theorems: <a href="#lean-opening_limit"><code>opening_limit</code></a> for the conditions and the envelope, <a href="#lean-opening_stress"><code>opening_stress</code></a> for [[:e24]], <a href="#lean-opening_flux"><code>opening_flux</code></a> for [[:e25]].</p></div>
 <symbols>
 $K_{\mathrm I}$ | stress intensity factor of the opening mode | MPa$\,\sqrt{\mathrm{m}}$
 </symbols>
@@ -339,9 +339,9 @@ $K_{\mathrm I}$ | stress intensity factor of the opening mode | MPa$\,\sqrt{\mat
 <details class="more"><summary>Steps of the proof</summary>
 <p><b>Displacement.</b> Let $k=K_{\mathrm I}/\sqrt{2\pi}$, $c=\sqrt r\cos\frac\theta2$ and $d=\sqrt r\sin\frac\theta2$. Then $x=c^2-d^2$, $y=2cd$, $r=c^2+d^2$, and</p>
 <eq>\begin{aligned}u_x&=\frac{2(1+\nu)k}E\;c\,\Big(1-2\nu+\frac{d^2}r\Big)\\ u_y&=\frac{2(1+\nu)k}E\;d\,\Big(2-2\nu-\frac{c^2}r\Big)\end{aligned}</eq>
-<p>Off the crack $c$ and $d$ have the derivatives $\pd_xc=\frac{c}{2r}$, $\pd_yc=\frac{d}{2r}$, $\pd_xd=-\frac{d}{2r}$ and $\pd_yd=\frac{c}{2r}$. The displacement gradient follows with the product rule, and Hooke's law gives (24). Equilibrium in both directions follows in the same way.</p>
+<p>Off the crack $c$ and $d$ have the derivatives $\pd_xc=\frac{c}{2r}$, $\pd_yc=\frac{d}{2r}$, $\pd_xd=-\frac{d}{2r}$ and $\pd_yd=\frac{c}{2r}$. The displacement gradient follows with the product rule, and Hooke's law gives [[:e24]]. Equilibrium in both directions follows in the same way.</p>
 <p><b>Conditions.</b> On the faces $c\to0$, so that $\sigma_{yy}\to0$. Ahead of the tip $d\to0$, so that $u_y\to0$ from both sides and $\sigma_{yy}$ is continuous. The integral of condition 3 contains $r^{-(n+1)/2}\,r$. It is finite because $(1-n)/2\gt-1$ for $n\lt3$.</p>
-<p><b>Flux.</b> The integrand of (4) is free of the radius:</p>
+<p><b>Flux.</b> The integrand of [[:e4]] is free of the radius:</p>
 <eq>\big(V_x\cos\theta+V_y\sin\theta\big)\,r=\frac{2(1-\nu^2)k^2}{E}\,\sin^2\theta</eq>
 <p>The integral of $\sin^2\theta$ over the circle is $\pi$, and $2\pi k^2=K_{\mathrm I}^2$.</p>
 <symbols>
@@ -382,7 +382,7 @@ $c,\ d$ | $\sqrt r\cos\frac\theta2$ and $\sqrt r\sin\frac\theta2$ | $\sqrt{\math
 <lean file="textbook/CrackTipEnergyNotes.lean" name="ringMean_ge"></lean>
 <lean file="crack-tip-energy/CrackTipEnergy.lean" name="planeDensity_integrable"></lean>
 </details>
-<p><b>Differences between this page and Lean.</b> Lean states the weight with its two derivatives and the bound $H$ as conditions. On this page $H$ follows from the properties of the weight. Lean proves the formula (11) after the estimate and not before it. $\mathcal D$ is <code>rotPart</code>, $\mathcal S$ is <code>strainPart</code> and $P_y$ is <code>potential</code>. In place of the explicit weight of the graph, Lean takes a smooth bump from its library. The theorem <code>planeDensity_integrable</code> adds that the integral (4) exists on almost every small circle. The theorems of the sections after the proof are in a second file, <code>CrackTipEnergyNotes.lean</code>, and stand with their statements above.</p>
+<p><b>Differences between this page and Lean.</b> Lean states the weight with its two derivatives and the bound $H$ as conditions. On this page $H$ follows from the properties of the weight. Lean proves the formula [[:e11]] after the estimate and not before it. $\mathcal D$ is <code>rotPart</code>, $\mathcal S$ is <code>strainPart</code> and $P_y$ is <code>potential</code>. In place of the explicit weight of the graph, Lean takes a smooth bump from its library. The theorem <code>planeDensity_integrable</code> adds that the integral [[:e4]] exists on almost every small circle. The theorems of the sections after the proof are in a second file, <code>CrackTipEnergyNotes.lean</code>, and stand with their statements above.</p>
 
 <h2>Limits</h2>
 <ul>
@@ -393,10 +393,10 @@ $c,\ d$ | $\sqrt r\cos\frac\theta2$ and $\sqrt r\sin\frac\theta2$ | $\sqrt{\math
 </ul>
 
 <div class="box"><h3>Exercises</h3>
-<p><b>1.</b> Show that the displacement $u=(-\omega y,\,\omega x)$ with a constant $\omega$ has no strain, and that its rotation (6) is $\omega$. What follows for an estimate of $\pd_xu_y$ from the stresses?</p>
+<p><b>1.</b> Show that the displacement $u=(-\omega y,\,\omega x)$ with a constant $\omega$ has no strain, and that its rotation [[:e6]] is $\omega$. What follows for an estimate of $\pd_xu_y$ from the stresses?</p>
 <details class="more"><summary>Solution</summary><p>$\pd_xu_x=0$, $\pd_yu_y=0$ and $\pd_yu_x+\pd_xu_y=-\omega+\omega=0$. The rotation is $\frac12(\omega+\omega)=\omega$. The displacement can be added to that of any crack without a change of the strains and the stresses, and $\pd_xu_y$ then changes by $\omega$. No bound of $\pd_xu_y$ at a point can therefore follow from the stresses and strains at that point.</p></details>
-<p><b>2.</b> Let $\Phi(\rho)=\cos(\alpha\ln\rho)$ with $\alpha\gt0$, in some unit of the flux and of the distance. Show that the mean (5) repeats itself when the radius is multiplied by $e^{-2\pi/\alpha}$. What would T3 (a) require of such a flux?</p>
-<details class="more"><summary>Solution</summary><p>With $q=e^{-2\pi/\alpha}$, $\alpha\ln(q\rho)=\alpha\ln\rho-2\pi$, and $\Phi(q\rho)=\Phi(\rho)$. In (5) set $\rho=q\rho'$ for the radius $qr$. The factor $2\rho\,\dd\rho/(qr)^2$ becomes $2\rho'\dd\rho'/r^2$, and the argument of $\kappa$ becomes $\rho'^2/r^2$. Hence $\langle\Phi\rangle_{qr}=\langle\Phi\rangle_r$, and the same value appears at the radii $r$, $qr$, $q^2r$ and so on. If the mean tends to zero, it is zero at every radius. T3 (a) would require this for every admissible weight.</p></details></div>
+<p><b>2.</b> Let $\Phi(\rho)=\cos(\alpha\ln\rho)$ with $\alpha\gt0$, in some unit of the flux and of the distance. Show that the mean [[:e5]] repeats itself when the radius is multiplied by $e^{-2\pi/\alpha}$. What would T3 (a) require of such a flux?</p>
+<details class="more"><summary>Solution</summary><p>With $q=e^{-2\pi/\alpha}$, $\alpha\ln(q\rho)=\alpha\ln\rho-2\pi$, and $\Phi(q\rho)=\Phi(\rho)$. In [[:e5]] set $\rho=q\rho'$ for the radius $qr$. The factor $2\rho\,\dd\rho/(qr)^2$ becomes $2\rho'\dd\rho'/r^2$, and the argument of $\kappa$ becomes $\rho'^2/r^2$. Hence $\langle\Phi\rangle_{qr}=\langle\Phi\rangle_r$, and the same value appears at the radii $r$, $qr$, $q^2r$ and so on. If the mean tends to zero, it is zero at every radius. T3 (a) would require this for every admissible weight.</p></details></div>
 <symbols>
 $\alpha$ | frequency of the assumed swing in the logarithm of the distance | none
 $q$ | factor between 0 and 1 after which the function repeats itself | none

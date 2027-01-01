@@ -1,4 +1,4 @@
-// Graphs of chapter 1
+// Graphs of [[foundations]]
 {
   const places = Book.range(0, 80).map(i => [(i * 0.754878 + 0.5) % 1, (i * 0.56984 + 0.5) % 1]);
   Book.figure("dislocation-box", {
@@ -33,7 +33,7 @@
 
   // 1 Foundations: the chapters as a diagram, and a pipe under internal pressure
   Book.figure("chapter-map", {
-    alt: "Diagram of the chapters: crack tip fields lead to chapters 3, 2 and 7.1, creep law and dislocation creep lead to chapters 6, 4, 5 and 7.2", height: w => w < 600 ? 560 : 540,
+    alt: "Diagram of the chapters: crack tip fields lead to the chapters on cracks, creep law and dislocation creep lead to the chapters on the creep of steel", height: w => w < 600 ? 560 : 540,
     draw(v, g) {
       const w = g.width, small = w < 600, m = small ? 16 : 34, gap = small ? 22 : 60, bw = (w - 2 * m - gap) / 2, bh = small ? 66 : 62, step = small ? 106 : 102, top = 26;
       const X = [m, m + bw + gap], Y = k => top + k * step;
@@ -45,16 +45,16 @@
       };
       const down = (c, k, s) => { const x = X[c] + bw / 2; g.arrow(x, Y(k) + bh + 3, x, Y(k + 1) - 3, { colour: "soft" }); g.text(x + 9, Y(k) + bh + (step - bh) / 2 + 5, s); };
       g.text(X[0], 15, "Cracks", { soft: true }); g.text(X[1], 15, "Creep law", { soft: true });
-      box(0, 0, "crack-tip-fields", ["1.3 Fields at a", "crack tip"], "elastic field, creep zone, *C*^{∗}", "ink"); box(1, 0, "creep-curve", ["1.1, 1.2 Creep law,", "dislocation creep"], "measured *n* and *Q*, model with *n* = 3", "ink");
-      box(0, 1, "crack-life", ["3 Guaranteed life", "with cracks"], "lower bound of the time for crack growth", "blue"); box(0, 2, "crack-tip-energy", ["2 Energy at a", "growing crack tip"], "energy that arrives at the tip for *n* ≥ 3", "blue");
-      box(0, 3, "crack-tip-exponent", ["7.1 Exponent in the", "fracture zone"], "which *n* applies at a crack tip", "violet"); box(1, 1, "heats", ["6 Heats and", "composition"], "strength and exponent of single heats", "blue");
-      box(1, 2, "stress-exponent", ["4 Origin of the", "high exponent"], "why *n* is larger than 3", "blue"); box(1, 3, "strength-evolution", ["5 Change of", "strength"], "microstructure that depends on stress", "blue");
-      box(1, 4, "rupture-time-scale", ["7.2 Creep rate and", "rupture"], "temperature dependence of both", "violet"); box(0, 4, "open-questions", ["8 Open questions", "9 Sources"], "for all chapters", "ink");
+      box(0, 0, "crack-tip-fields", ["[[#crack-tip-fields]] Fields at a", "crack tip"], "elastic field, creep zone, *C*^{∗}", "ink"); box(1, 0, "creep-curve", ["[[#creep-curve]], [[#dislocation-creep]] Creep law,", "dislocation creep"], "measured *n* and *Q*, model with *n* = 3", "ink");
+      box(0, 1, "crack-life", ["[[#crack-life]] Guaranteed life", "with cracks"], "lower bound of the time for crack growth", "blue"); box(0, 2, "crack-tip-energy", ["[[#crack-tip-energy]] Energy at a", "growing crack tip"], "energy that arrives at the tip for *n* ≥ 3", "blue");
+      box(0, 3, "crack-tip-exponent", ["[[#crack-tip-exponent]] Exponent in the", "fracture zone"], "which *n* applies at a crack tip", "blue"); box(1, 1, "heats", ["[[#heats]] Heats and", "composition"], "strength and exponent of single heats", "blue");
+      box(1, 2, "stress-exponent", ["[[#stress-exponent]] Origin of the", "high exponent"], "why *n* is larger than 3", "blue"); box(1, 3, "strength-evolution", ["[[#strength-evolution]] Change of", "strength"], "microstructure that depends on stress", "blue");
+      box(1, 4, "rupture-time-scale", ["[[#rupture-time-scale]] Creep rate and", "rupture"], "temperature dependence of both", "blue"); box(0, 4, "open-questions", ["[[#open-questions]] Open questions", "[[#sources]] Sources"], "for all chapters", "ink");
       down(0, 0, "*C*^{∗}"); down(0, 2, "field for *n* > 3"); down(1, 0, "*n*, *t*_{r}"); down(1, 2, small ? "strength *s*" : "strength *s* not constant"); down(1, 3, "*Q*, *t*_{r}");
       const side = (c, s, at) => { const x = c ? X[1] + bw : X[0], d = c ? 1 : -1, e = x + d * (m - 5); g.raw(`<path d="M${x} ${Y(0) + bh / 2}H${e}V${Y(2) + bh / 2}H${x + d * 3}" fill="none" stroke="var(--soft)" stroke-width="2"/>`); g.arrow(e, Y(2) + bh / 2, x + d * 3, Y(2) + bh / 2, { colour: "soft", head: 7 }); g.text(e - d * 7, Y(1) + bh + (step - bh) / 2 + 5, s, { at }); };
       side(0, "*K*, *σ*(*r*)", "start"); side(1, "*n* = 3", "end"); g.arrow(X[1] - 3, Y(3) + bh / 2, X[0] + bw + 3, Y(3) + bh / 2, { colour: "soft" });
     },
-    legend: () => [["area", "ink", "foundations and lists"], ["area", "blue", "chapters with results"], ["area", "violet", "work in progress"], ["arrow", "soft", "quantity or result that is used in the next chapter"]],
+    legend: () => [["area", "ink", "foundations and lists"], ["area", "blue", "chapters with results"], ["arrow", "soft", "quantity or result that is used in the next chapter"]],
     caption: () => "Diagram of the chapters. Each box opens the chapter. *C*^{∗}: crack tip parameter of steady creep. *K*: stress intensity factor. *σ*(*r*): stress at the distance *r* from the crack tip. *n*: stress exponent. *Q*: apparent activation energy. *t*_{r}: time to rupture."
   });
   Book.figure("steam-pipe", {
@@ -186,7 +186,7 @@
     },
     legend: () => [["arrow", "red", "distance *r* from the tip and angle *θ*"], ["dash", "violet", "path *Γ* around the tip, here a circle"], ["area", "blue", "creep zone: the creep strain is larger than the elastic strain"], ["arrow", "ink", "stress *σ*_{yy} across the crack plane, from the elastic field"]],
     values: ({ q }) => { const h = q * Math.PI / 360, c = Math.cos(h), s = Math.sin(h), t = Math.sin(3 * h); return [[Book.num(c * (1 + s * t), 2), "*σ*_{yy} √(2π*r*) / *K*"], [Book.num(c * (1 - s * t), 2), "*σ*_{xx} √(2π*r*) / *K*"], [Book.num(c * s * Math.cos(3 * h), 2), "*σ*_{xy} √(2π*r*) / *K*"]]; },
-    caption: () => "Schematic of the crack tip. The values are those of the elastic field of equation (1) at the angle *θ*. *K*: stress intensity factor. *σ*_{xx}, *σ*_{yy}, *σ*_{xy}: stress components."
+    caption: () => "Schematic of the crack tip. The values are those of the elastic field of equation [[:e1]] at the angle *θ*. *K*: stress intensity factor. *σ*_{xx}, *σ*_{yy}, *σ*_{xy}: stress components."
   });
   Book.figure("creep-power-area", {
     alt: "Load against creep displacement rate for two crack lengths, with the area between the curves", height: 360,
@@ -208,7 +208,7 @@
       for (const [mode, n, , , p] of Book.data("foundations").tip) a.point(n, p, { colour: mode === "shear" ? "violet" : "gold", open: mode === "shear", size: 5 }); a.label(3, 0.66, "*n* = 3", { dx: 8 });
     },
     legend: () => [["line", "ink", "elastic field, *p* = 1/2. Dashed: not the field at a growing tip"], ["line", "blue", "HRR field of a stationary crack, *p* = 1/(*n* + 1)"], ["line", "red", "Hui-Riedel field of a growing crack, *p* = 1/(*n* − 1), for *n* > 3"], ["open", "violet", "computed for a growing crack in anti-plane shear"], ["dot", "gold", "computed for a growing crack in the opening mode, plane strain"]],
-    caption: () => "The lines are the exponents of the field laws on this page. That of the elastic field is an assumption, the other two are proved under the conditions of the text. The points are numerical solutions of chapter 2 (Tables 3 and 4 of the draft on crack tip energy): mean exponent of the largest stress between the distances 10⁻⁵ and 10⁻³ from the tip, in units in which *K*, the modulus, *A* and the speed are 1. At *n* = 3 and 4 the exponent still changes with the distance."
+    caption: () => "The lines are the exponents of the field laws on this page. That of the elastic field is an assumption, the other two are proved under the conditions of the text. The points are numerical solutions of [[crack-tip-energy]] (Tables 3 and 4 of the draft on crack tip energy): mean exponent of the largest stress between the distances 10⁻⁵ and 10⁻³ from the tip, in units in which *K*, the modulus, *A* and the speed are 1. At *n* = 3 and 4 the exponent still changes with the distance."
   });
   Book.figure("moving-tip", {
     alt: "Crack tip that passes below a material point, and the stress at the point against the position of the tip", height: 480,

@@ -1,4 +1,4 @@
-// Graphs of chapter 4, theory: stress-exponent, scaling-law, sum-rule, temperature-test, forms-of-law
+// Graphs of [[stress-exponent]], theory: stress-exponent, scaling-law, sum-rule, temperature-test, forms-of-law
 {
   const num = Book.num, RG = 8.314462618e-3, { log, exp, sqrt, sinh, cosh, PI } = Math;
   const slope = (f, x, h = 1e-4) => (f(x + h) - f(x - h)) / (2 * h);
@@ -75,7 +75,7 @@
     },
     legend: ({ p }) => [["tee", "blue", "edge dislocation, seen along its line. Turned by 180°: opposite sign"], ["arrow", "soft", "velocity *v*_{i} from the force of the stress and of all neighbours"], ["arrow", "red", "applied stress"], ...(p === "yes" ? [["dot", "gold", "particle: spacing *l* on the left, *l*/*c* on the right"]] : [])],
     values: ({ c }) => { const u = speeds(SIDE, 1), v = speeds(SIDE / c, c), r = v.map((x, i) => x / u[i]); return [[num(Math.min(...r), 2) + (Math.max(...r) - Math.min(...r) > 0.005 ? " to " + num(Math.max(...r), 2) : ""), "velocity on the right / velocity on the left, for every dislocation"], [num(c * c, 2), "density on the right / density on the left, *c*^{2}"], [num(c ** 3, 2), "creep rate on the right / creep rate on the left, *c*^{3}"]]; },
-    caption: ({ p }) => "Calculated velocities for a velocity proportional to the force (*m* = 1) and glide in the horizontal direction, with the elastic field of equation (2) and seven by seven copies of the cell. Example arrangement." + (p === "yes" ? " The particles of a given steel have a fixed spacing. The picture on the right therefore belongs to another material, whose spacing is smaller by the factor *c*." : "")
+    caption: ({ p }) => "Calculated velocities for a velocity proportional to the force (*m* = 1) and glide in the horizontal direction, with the elastic field of equation [[:e2]] and seven by seven copies of the cell. Example arrangement." + (p === "yes" ? " The particles of a given steel have a fixed spacing. The picture on the right therefore belongs to another material, whose spacing is smaller by the factor *c*." : "")
   });
 
   Book.figure("scaling-history", {

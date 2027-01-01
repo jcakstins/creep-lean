@@ -15,10 +15,10 @@ n
 
 <h2>Field</h2>
 <p>The stress is the elastic field at the tip of a crack in anti-plane shear:</p>
-<eq n="1">\tau=\frac{K}{\sqrt{2\pi r}}\Big(-\sin\frac\theta2,\;\cos\frac\theta2\Big)</eq>
-<eq n="2">|\tau|=\frac{|K|}{\sqrt{2\pi r}}</eq>
+<eq id="e1">\tau=\frac{K}{\sqrt{2\pi r}}\Big(-\sin\frac\theta2,\;\cos\frac\theta2\Big)</eq>
+<eq id="e2">|\tau|=\frac{|K|}{\sqrt{2\pi r}}</eq>
 <p>The creep strain is what this stress leaves in the material, counted from the front of the disc at $X=\sqrt{R^2-y^2}$:</p>
-<eq n="3">\gamma^{\mathrm c}(x,y)=\frac Av\int_x^{X}|\tau|^{n-1}\,\tau\;\dd s</eq>
+<eq id="e3">\gamma^{\mathrm c}(x,y)=\frac Av\int_x^{X}|\tau|^{n-1}\,\tau\;\dd s</eq>
 <symbols>
 $K$ | stress intensity factor of the anti-plane shear mode. Any real number | MPa$\,\sqrt{\mathrm{m}}$
 $\gamma^{\mathrm c}$ | vector of the creep shear strains $(\gamma^{\mathrm c}_{xz},\gamma^{\mathrm c}_{yz})$ | none
@@ -30,7 +30,7 @@ $s$ | position on the line, variable of integration. The stress is taken at the 
 
 <h2>Statement</h2>
 <div class="statement" id="statement"><h3>T2. A positive flux for 1 &lt; n &lt; 3</h3><status kind="proved"></status>
-<p>Let $G\gt0$, $v\gt0$, $R\gt0$, $A\ge0$, let $K$ be any real number and $1\lt n\lt3$. Then the field (1) with the creep strain (3) satisfies conditions 1, 2 and 3 of T1, with the envelope $T(r)=|K|/\sqrt{2\pi r}$, and</p>
+<p>Let $G\gt0$, $v\gt0$, $R\gt0$, $A\ge0$, let $K$ be any real number and $1\lt n\lt3$. Then the field [[:e1]] with the creep strain [[:e3]] satisfies conditions 1, 2 and 3 of T1, with the envelope $T(r)=|K|/\sqrt{2\pi r}$, and</p>
 <eq>\Phi(r)\;\to\;\frac{K^2}{2G}\qquad\text{for } r\to0</eq></div>
 <lean file="crack-tip-energy/CrackTipEnergy.lean" name="energyFlux_tendsto_K"></lean>
 <symbols>
@@ -44,22 +44,22 @@ G
 <ol class="proof">
 <li><h4>Condition 3: envelope</h4>
 <p>The envelope $T=|K|/\sqrt{2\pi r}$ decreases with $r$ and equals $|\tau|$. Its integral is</p>
-<eq n="4">\int_0^RT^{n+1}\,r\,\dd r=\Big(\frac{|K|}{\sqrt{2\pi}}\Big)^{n+1}\int_0^R r^{(1-n)/2}\,\dd r</eq>
+<eq id="e4">\int_0^RT^{n+1}\,r\,\dd r=\Big(\frac{|K|}{\sqrt{2\pi}}\Big)^{n+1}\int_0^R r^{(1-n)/2}\,\dd r</eq>
 <p>For $K\ne0$ it is finite exactly if the power $(1-n)/2$ lies above $-1$. This is $n\lt3$.</p></li>
 <li><h4>Conditions 1 and 2: creep strain</h4>
-<p>On a line with $y\ne0$ the distance from the tip is at least $|y|$, and the angle changes continuously. The stress is therefore continuous on the line, and the derivative of the integral (3) with respect to its lower limit is $-(A/v)|\tau|^{n-1}\tau$. This is the creep law in the moving field. At the entry $x=X$ the integral is zero, so that condition 2 holds with the bound zero.</p></li>
+<p>On a line with $y\ne0$ the distance from the tip is at least $|y|$, and the angle changes continuously. The stress is therefore continuous on the line, and the derivative of the integral [[:e3]] with respect to its lower limit is $-(A/v)|\tau|^{n-1}\tau$. This is the creep law in the moving field. At the entry $x=X$ the integral is zero, so that condition 2 holds with the bound zero.</p></li>
 <li><h4>Traction on the circle</h4>
 <p>The traction on the circle with the normal $(\cos\theta,\sin\theta)$ is, by the addition theorem of the sine,</p>
-<eq n="5">\begin{aligned}\tau_{\mathrm n}&=\frac{K}{\sqrt{2\pi r}}\Big(-\sin\frac\theta2\cos\theta+\cos\frac\theta2\sin\theta\Big)\\&=\frac{K}{\sqrt{2\pi r}}\,\sin\frac\theta2\end{aligned}</eq></li>
+<eq id="e5">\begin{aligned}\tau_{\mathrm n}&=\frac{K}{\sqrt{2\pi r}}\Big(-\sin\frac\theta2\cos\theta+\cos\frac\theta2\sin\theta\Big)\\&=\frac{K}{\sqrt{2\pi r}}\,\sin\frac\theta2\end{aligned}</eq></li>
 <li><h4>Elastic part of the flux</h4>
-<p>Without the creep strain, $\gamma_{xz}$ is $\tau_{xz}/G$. The flux per angle is $\varphi_{\mathrm e}=\big(\frac{|\tau|^2}{2G}\cos\theta-\tau_{\mathrm n}\frac{\tau_{xz}}{G}\big)r$. Insert (2), (5) and $\tau_{xz}=-\frac{K}{\sqrt{2\pi r}}\sin\frac\theta2$, and use $\cos\theta=1-2\sin^2\frac\theta2$:</p>
-<eq n="6">\begin{aligned}\varphi_{\mathrm e}&=\frac{K^2}{2\pi r}\cdot\frac{1}{2G}\Big(\cos\theta+2\sin^2\frac\theta2\Big)\,r\\&=\frac{K^2}{4\pi G}\end{aligned}</eq>
+<p>Without the creep strain, $\gamma_{xz}$ is $\tau_{xz}/G$. The flux per angle is $\varphi_{\mathrm e}=\big(\frac{|\tau|^2}{2G}\cos\theta-\tau_{\mathrm n}\frac{\tau_{xz}}{G}\big)r$. Insert [[:e2]], [[:e5]] and $\tau_{xz}=-\frac{K}{\sqrt{2\pi r}}\sin\frac\theta2$, and use $\cos\theta=1-2\sin^2\frac\theta2$:</p>
+<eq id="e6">\begin{aligned}\varphi_{\mathrm e}&=\frac{K^2}{2\pi r}\cdot\frac{1}{2G}\Big(\cos\theta+2\sin^2\frac\theta2\Big)\,r\\&=\frac{K^2}{4\pi G}\end{aligned}</eq>
 <p>The sum does not depend on the angle or on the radius. Integrated over the circle,</p>
-<eq n="7">\begin{aligned}\Phi_{\mathrm e}(r)&=\int_{-\pi}^{\pi}\frac{K^2}{4\pi G}\,\dd\theta\\&=\frac{K^2}{2G}\qquad\text{for every } r\le R\end{aligned}</eq></li>
+<eq id="e7">\begin{aligned}\Phi_{\mathrm e}(r)&=\int_{-\pi}^{\pi}\frac{K^2}{4\pi G}\,\dd\theta\\&=\frac{K^2}{2G}\qquad\text{for every } r\le R\end{aligned}</eq></li>
 <li><h4>Creep part of the flux</h4>
-<p>The rest of the flux is $\Phi_{\mathrm c}=-\int\tau_{\mathrm n}\gamma^{\mathrm c}_{xz}\,r\,\dd\theta$. Conditions 1 to 3 hold, and $n\gt1$. Step 5 of <a href="antiplane-proof.html#eq-10">[[^antiplane-proof]], equation (10)</a>, applies and gives</p>
-<eq n="8">\Phi_{\mathrm c}(r)\to0\qquad\text{for } r\to0</eq>
-<p>The integrand is measurable and has a bound with a finite integral, so that the flux can be split into its two parts. With (7) the statement follows.</p></li>
+<p>The rest of the flux is $\Phi_{\mathrm c}=-\int\tau_{\mathrm n}\gamma^{\mathrm c}_{xz}\,r\,\dd\theta$. Conditions 1 to 3 hold, and $n\gt1$. Step 5 of <a href="antiplane-proof.html#eq-e10">[[^antiplane-proof]], equation [[antiplane-proof:e10]]</a>, applies and gives</p>
+<eq id="e8">\Phi_{\mathrm c}(r)\to0\qquad\text{for } r\to0</eq>
+<p>The integrand is measurable and has a bound with a finite integral, so that the flux can be split into its two parts. With [[:e7]] the statement follows.</p></li>
 </ol>
 <symbols>
 $\tau_{\mathrm n}$ | traction on the circle, in the direction of the crack front | MPa
@@ -75,38 +75,38 @@ $\Phi_{\mathrm e},\ \Phi_{\mathrm c}$ | elastic part of the flux, and part with 
 <lean file="textbook/CrackTipEnergyNotes.lean" name="crack_flux"></lean>
 
 <h2>Flux at a finite distance</h2>
-<p>The creep part of the flux can be given in closed form up to one number. The material then has to arrive with the creep strain that it would have if the same field extended ahead of the disc without an end, <a href="antiplane-proof.html#eq-13">equation (13) of [[^antiplane-proof]]</a>, in place of (3). Equation (14) of that section with $k=K/\sqrt{2\pi}$ and the power $\frac12$ of the stress gives the following.</p>
+<p>The creep part of the flux can be given in closed form up to one number. The material then has to arrive with the creep strain that it would have if the same field extended ahead of the disc without an end, <a href="antiplane-proof.html#eq-e13">equation [[antiplane-proof:e13]] of [[^antiplane-proof]]</a>, in place of [[:e3]]. Equation [[:e14]] of that section with $k=K/\sqrt{2\pi}$ and the power $\frac12$ of the stress gives the following.</p>
 <div class="statement"><h3>Flux of the elastic field with its creep strain</h3><status kind="proved"></status>
 <p>Let $K\gt0$, $G\gt0$, $v\gt0$, $A\gt0$ and $2\lt n\lt4$, $n\ne3$. Then on every circle</p>
-<eq n="9">\frac{\Phi(r)}{K^2/(2G)}=1+\frac{C(n/2)}{\pi}\Big(\frac r\ell\Big)^{(3-n)/2}</eq>
-<eq n="10">\ell=\Big(\frac{v}{A\,G\,k^{n-1}}\Big)^{2/(3-n)}</eq>
+<eq id="e9">\frac{\Phi(r)}{K^2/(2G)}=1+\frac{C(n/2)}{\pi}\Big(\frac r\ell\Big)^{(3-n)/2}</eq>
+<eq id="e10">\ell=\Big(\frac{v}{A\,G\,k^{n-1}}\Big)^{2/(3-n)}</eq>
 <p>For $n=3$ the flux is the same on every circle, $\frac{K^2}{2G}\big(1+\frac{C(3/2)}\pi\,\frac{AG}{v}\,k^2\big)$. For $r\to0$ the flux tends to $K^2/(2G)$ if $2\lt n\lt3$, and it grows without bound if $3\lt n\lt4$.</p>
-<p class="note">Theorems: <a href="#lean-crack_flux_creep"><code>crack_flux_creep</code></a> and <a href="#lean-creep_length"><code>creep_length</code></a> for (9) and (10), <a href="#lean-crack_flux_cases"><code>crack_flux_cases</code></a> for the three cases.</p></div>
+<p class="note">Theorems: <a href="#lean-crack_flux_creep"><code>crack_flux_creep</code></a> and <a href="#lean-creep_length"><code>creep_length</code></a> for [[:e9]] and [[:e10]], <a href="#lean-crack_flux_cases"><code>crack_flux_cases</code></a> for the three cases.</p></div>
 <symbols>
 $k$ | strength of the field, $k=K/\sqrt{2\pi}$ | MPa$\,\sqrt{\mathrm{m}}$
 $\ell$ | unit of length of the creep part, for $n\ne3$ | m
-$C(n/2)$ | positive number, <a href="antiplane-proof.html#eq-15">equation (15) of [[^antiplane-proof]]</a>. Computed: $C(1.25)=7.361$ for $n=2.5$, $C(1.5)=9.870$ for $n=3$ | none
+$C(n/2)$ | positive number, <a href="antiplane-proof.html#eq-e15">equation [[antiplane-proof:e15]] of [[^antiplane-proof]]</a>. Computed: $C(1.25)=7.361$ for $n=2.5$, $C(1.5)=9.870$ for $n=3$ | none
 </symbols>
 <lean file="textbook/CrackTipEnergyNotes.lean" name="crack_flux_creep"></lean>
 <lean file="textbook/CrackTipEnergyNotes.lean" name="creep_length"></lean>
 <lean file="textbook/CrackTipEnergyNotes.lean" name="crack_flux_cases"></lean>
 <figure data-figure="k-flux"></figure>
-<p>The growth of the flux for $3\lt n\lt4$ does not contradict T1, because the field then violates condition 3: the integral (4) is infinite. The exponent 3 separates two kinds of behaviour.</p>
+<p>The growth of the flux for $3\lt n\lt4$ does not contradict T1, because the field then violates condition 3: the integral [[:e4]] is infinite. The exponent 3 separates two kinds of behaviour.</p>
 
 <h2>Creep strain and elastic strain</h2>
 <p>The same field shows which strain dominates at the tip. Near the tip the stress is high, and the material creeps fast. It also passes the tip in a shorter time. The ratio of the two strains combines both effects.</p>
 <div class="statement"><h3>Ratio of the strains in the elastic field of a crack</h3><status kind="proved"></status>
 <p>Let $k$, $G$, $v$, $A\gt0$ and $n\gt2$. At a point at the distance $r$ in a fixed direction $\theta$ with $\sin\theta\ne0$,</p>
-<eq n="11">\frac{|\gamma^{\mathrm c}|}{|\tau|/G}=\frac{AG}{v}\,k^{n-1}\,|g(\theta)|\;r^{(3-n)/2}</eq>
+<eq id="e11">\frac{|\gamma^{\mathrm c}|}{|\tau|/G}=\frac{AG}{v}\,k^{n-1}\,|g(\theta)|\;r^{(3-n)/2}</eq>
 <p>with $|g(\theta)|\gt0$.</p>
 <ul>
 <li>For $2\lt n\lt3$ the ratio tends to zero for $r\to0$. The elastic strain dominates at the tip.</li>
 <li>For $n=3$ the ratio is the same at every distance.</li>
 <li>For $n\gt3$ the ratio grows without bound. The creep strain dominates at the tip.</li>
 </ul>
-<p class="note">Theorems: <a href="#lean-strain_ratio"><code>strain_ratio</code></a> and <a href="#lean-ratio_power"><code>ratio_power</code></a> for (11), <a href="#lean-unitCreep_pos"><code>unitCreep_pos</code></a> for $|g(\theta)|\gt0$, <a href="#lean-strain_ratio_cases"><code>strain_ratio_cases</code></a> for the three cases.</p></div>
+<p class="note">Theorems: <a href="#lean-strain_ratio"><code>strain_ratio</code></a> and <a href="#lean-ratio_power"><code>ratio_power</code></a> for [[:e11]], <a href="#lean-unitCreep_pos"><code>unitCreep_pos</code></a> for $|g(\theta)|\gt0$, <a href="#lean-strain_ratio_cases"><code>strain_ratio_cases</code></a> for the three cases.</p></div>
 <symbols>
-$g(\theta)$ | creep strain at the distance 1 for $(A/v)k^n=1$, equation (13) of [[^antiplane-proof]] | none
+$g(\theta)$ | creep strain at the distance 1 for $(A/v)k^n=1$, equation [[antiplane-proof:e13]] of [[^antiplane-proof]] | none
 </symbols>
 <lean file="textbook/CrackTipEnergyNotes.lean" name="strain_ratio"></lean>
 <lean file="textbook/CrackTipEnergyNotes.lean" name="ratio_power"></lean>
@@ -119,10 +119,10 @@ $g(\theta)$ | creep strain at the distance 1 for $(A/v)k^n=1$, equation (13) of 
 <p>Condition 3 of T1 speaks of an envelope: one function of the distance that lies above the stress at every angle and does not increase with the distance. A weaker condition would be that the dissipation of the field itself is finite. This is not enough, as long as equilibrium and compatibility are not used.</p>
 <div class="statement"><h3>A field with finite dissipation and an unbounded flux</h3><status kind="proved"></status>
 <p>Let $n\gt1$, $G=v=A=R=1$, and let the powers $a$ and $b$ satisfy</p>
-<eq n="12">\begin{aligned}&\frac1n\lt a\lt\frac2{n+1},\qquad b\lt\frac1{n+1}\\ &a+n\,b\gt1\end{aligned}</eq>
+<eq id="e12">\begin{aligned}&\frac1n\lt a\lt\frac2{n+1},\qquad b\lt\frac1{n+1}\\ &a+n\,b\gt1\end{aligned}</eq>
 <p>The stress is $\tau_{yz}=0$ and</p>
-<eq n="13">\begin{aligned}\tau_{xz}&=r^{-a}\max(-\cos\theta,0)\\&\quad+\beta(x)\,|y|^{-b}\\ \beta(x)&=\max\big(1-|4x-2|,\,0\big)\end{aligned}</eq>
-<p>and the creep strain is the integral of the creep rate along the line, from the far front as in equation (13) of [[^antiplane-proof]]. Then:</p>
+<eq id="e13">\begin{aligned}\tau_{xz}&=r^{-a}\max(-\cos\theta,0)\\&\quad+\beta(x)\,|y|^{-b}\\ \beta(x)&=\max\big(1-|4x-2|,\,0\big)\end{aligned}</eq>
+<p>and the creep strain is the integral of the creep rate along the line, from the far front as in equation [[antiplane-proof:e13]] of [[^antiplane-proof]]. Then:</p>
 <ul>
 <li>conditions 1 and 2 of T1 hold,</li>
 <li>$\int_{r\le1}|\tau|^{n+1}\,\dd S$ is finite,</li>
@@ -144,21 +144,21 @@ $\dd S$ | element of area | m²
 <figure data-figure="strip-diagram"></figure>
 <ol class="proof">
 <li><h4>Finite dissipation</h4>
-<p>The two parts of (13) do not overlap: the first is zero for $x\ge0$, the second for $x\le\frac14$. Hence $|\tau|^{n+1}$ is at most $r^{-(n+1)a}+|y|^{-(n+1)b}$. The integral of the first term over the disc contains $r^{1-(n+1)a}$ and is finite for $(n+1)a\lt2$. The integral of the second is finite for $(n+1)b\lt1$.</p></li>
+<p>The two parts of [[:e13]] do not overlap: the first is zero for $x\ge0$, the second for $x\le\frac14$. Hence $|\tau|^{n+1}$ is at most $r^{-(n+1)a}+|y|^{-(n+1)b}$. The integral of the first term over the disc contains $r^{1-(n+1)a}$ and is finite for $(n+1)a\lt2$. The integral of the second is finite for $(n+1)b\lt1$.</p></li>
 <li><h4>Absence of an envelope</h4>
-<p>From (12), $a\lt1$ and therefore $b\gt0$. At the points $(\frac12,y)$ the stress is $|y|^{-b}$, and their distance from the tip is above $\frac12$. A function $T$ that does not increase and lies above the stress would satisfy $T(\frac12)\ge|y|^{-b}$ for every small $y\ne0$. The right side has no bound.</p></li>
+<p>From [[:e12]], $a\lt1$ and therefore $b\gt0$. At the points $(\frac12,y)$ the stress is $|y|^{-b}$, and their distance from the tip is above $\frac12$. A function $T$ that does not increase and lies above the stress would satisfy $T(\frac12)\ge|y|^{-b}$ for every small $y\ne0$. The right side has no bound.</p></li>
 <li><h4>Creep strain behind the strip</h4>
 <p>The stress $\tau_{xz}$ is not negative, so that the creep strain adds up along the line. At every position $x\le\frac14$ it contains the full contribution of the strip:</p>
-<eq n="14">\int_{1/4}^{3/4}\beta(x)^n\,|y|^{-nb}\,\dd x=\frac{|y|^{-nb}}{2(n+1)}</eq>
+<eq id="e14">\int_{1/4}^{3/4}\beta(x)^n\,|y|^{-nb}\,\dd x=\frac{|y|^{-nb}}{2(n+1)}</eq>
 <p>The profile consists of two lines of slope $\pm4$, and each contributes $\frac14\int_0^1w^n\,\dd w=\frac1{4(n+1)}$.</p></li>
 <li><h4>Flux on a small circle</h4>
-<p>On a circle with $r\lt\frac14$ only the first part of the stress is present. Write $m=\max(-\cos\theta,0)$, so that $\tau_{xz}=r^{-a}m$ and $\tau_{xz}\cos\theta=-r^{-a}m^2$. Insert this in equation (4) of [[^antiplane-proof]]:</p>
-<eq n="15">\begin{aligned}\Phi(r)=\int_{-\pi}^{\pi}\Big(&\frac{r^{-2a}m^3}{2}\\&+r^{-a}m^2\,\gamma^{\mathrm c}_{xz}\Big)\,r\,\dd\theta\end{aligned}</eq>
+<p>On a circle with $r\lt\frac14$ only the first part of the stress is present. Write $m=\max(-\cos\theta,0)$, so that $\tau_{xz}=r^{-a}m$ and $\tau_{xz}\cos\theta=-r^{-a}m^2$. Insert this in equation [[antiplane-proof:e4]] of [[^antiplane-proof]]:</p>
+<eq id="e15">\begin{aligned}\Phi(r)=\int_{-\pi}^{\pi}\Big(&\frac{r^{-2a}m^3}{2}\\&+r^{-a}m^2\,\gamma^{\mathrm c}_{xz}\Big)\,r\,\dd\theta\end{aligned}</eq>
 <p>Both terms are positive or zero.</p></li>
 <li><h4>Lower bound</h4>
-<p>Keep only the contribution (14) to the creep strain. With $|y|=r|\sin\theta|\le r$ and $b\gt0$, $|y|^{-nb}\ge r^{-nb}$. The integral of $m^2$ over the circle is $\pi/2$. Hence, for $0\lt r\lt\frac14$,</p>
-<eq n="16">\Phi(r)\;\ge\;\frac{\pi}{4(n+1)}\;r^{\,1-a-nb}</eq>
-<p>The power is negative by (12), and the flux grows without bound. The integral (15) exists, because the creep strain of the first part is at most a multiple of $|y|^{1-na}$ with $na\lt2$, and $nb\lt1$.</p></li>
+<p>Keep only the contribution [[:e14]] to the creep strain. With $|y|=r|\sin\theta|\le r$ and $b\gt0$, $|y|^{-nb}\ge r^{-nb}$. The integral of $m^2$ over the circle is $\pi/2$. Hence, for $0\lt r\lt\frac14$,</p>
+<eq id="e16">\Phi(r)\;\ge\;\frac{\pi}{4(n+1)}\;r^{\,1-a-nb}</eq>
+<p>The power is negative by [[:e12]], and the flux grows without bound. The integral [[:e15]] exists, because the creep strain of the first part is at most a multiple of $|y|^{1-na}$ with $na\lt2$, and $nb\lt1$.</p></li>
 </ol>
 <symbols>
 $w$ | variable of integration | none
@@ -176,7 +176,7 @@ $m$ | angular function of the stress behind the tip, $m=\max(-\cos\theta,0)$ | n
 <lean file="textbook/CrackTipEnergyNotes.lean" name="strip_gradient"></lean>
 
 <h2>Statement in Lean</h2>
-<p>In the file of the draft, $G$ is <code>μ</code>, the field (1) is <code>fieldK</code> and the creep strain (3) is <code>creepOf</code>. The theorem has three parts: the envelope, the creep law with the bounded strain at the entry, and the limit of the flux.</p>
+<p>In the file of the draft, $G$ is <code>μ</code>, the field [[:e1]] is <code>fieldK</code> and the creep strain [[:e3]] is <code>creepOf</code>. The theorem has three parts: the envelope, the creep law with the bounded strain at the entry, and the limit of the flux.</p>
 <lean file="crack-tip-energy/CrackTipEnergy.lean" name="fieldK"></lean>
 <lean file="crack-tip-energy/CrackTipEnergy.lean" name="creepOf"></lean>
 <lean file="crack-tip-energy/CrackTipEnergy.lean" name="fieldK_envelope"></lean>
@@ -191,9 +191,9 @@ $m$ | angular function of the stress behind the tip, $m=\max(-\cos\theta,0)$ | n
 </ul>
 
 <div class="box"><h3>Exercises</h3>
-<p><b>1.</b> Let $n=2$ and $|\tau|=k\,r^{-0.6}$ with $k\gt0$ and the angular form of (1). Show that conditions 1 to 3 of T1 hold, and that the flux grows without bound.</p>
-<details class="more"><summary>Solution</summary><p>The limit of condition 3 is $2/(n+1)=0.667$, and $0.6$ lies below it. Conditions 1 and 2 hold with the creep strain of equation (13) of [[^antiplane-proof]], because $ns=1.2\gt1$. Equation (14) of that section gives the elastic part $(\pi k^2/G)\,r^{1-1.2}=(\pi k^2/G)\,r^{-0.2}$. It grows without bound. The creep part is positive for $A\gt0$ and has the power $2-3\cdot0.6=0.2$. In this field the energy flux has no finite limit at the tip. The same holds for every $n\gt1$ and $s$ with $\frac12\lt s$ and $\frac1n\lt s\lt\frac2{n+1}$. In the eight random fields of <a href="flux-numbers.html">[[^flux-numbers]]</a> the largest size of the flux also grows over the computed distances, for $n=2$ from $r=0.1$ and for $n=2.5$ from $r=10^{-4}$ inwards.</p></details>
-<p><b>2.</b> Show that powers $a$ and $b$ with (12) exist for every $n\gt1$. Which power of $r$ in (16) is approached at the limits of (12)?</p>
+<p><b>1.</b> Let $n=2$ and $|\tau|=k\,r^{-0.6}$ with $k\gt0$ and the angular form of [[:e1]]. Show that conditions 1 to 3 of T1 hold, and that the flux grows without bound.</p>
+<details class="more"><summary>Solution</summary><p>The limit of condition 3 is $2/(n+1)=0.667$, and $0.6$ lies below it. Conditions 1 and 2 hold with the creep strain of equation [[antiplane-proof:e13]] of [[^antiplane-proof]], because $ns=1.2\gt1$. Equation [[:e14]] of that section gives the elastic part $(\pi k^2/G)\,r^{1-1.2}=(\pi k^2/G)\,r^{-0.2}$. It grows without bound. The creep part is positive for $A\gt0$ and has the power $2-3\cdot0.6=0.2$. In this field the energy flux has no finite limit at the tip. The same holds for every $n\gt1$ and $s$ with $\frac12\lt s$ and $\frac1n\lt s\lt\frac2{n+1}$. In the eight random fields of <a href="flux-numbers.html">[[^flux-numbers]]</a> the largest size of the flux also grows over the computed distances, for $n=2$ from $r=0.1$ and for $n=2.5$ from $r=10^{-4}$ inwards.</p></details>
+<p><b>2.</b> Show that powers $a$ and $b$ with [[:e12]] exist for every $n\gt1$. Which power of $r$ in [[:e16]] is approached at the limits of [[:e12]]?</p>
 <details class="more"><summary>Solution</summary><p>Choose $a=\frac{2t}{n+1}$ and $b=\frac{t}{n+1}$ with a number $t$ just below 1. The upper limits hold. The lower limit $na\gt1$ is $t\gt\frac{n+1}{2n}$, and $a+nb\gt1$ is $t\gt\frac{n+1}{n+2}$. Both fractions are below 1 for $n\gt1$. For $t\to1$ the power $1-a-nb$ tends to $1-\frac{n+2}{n+1}=-\frac1{n+1}$. Condition 3 of T1 can therefore not be replaced by a finite dissipation of the field for any $n\gt1$, as long as equilibrium and compatibility are not required.</p></details></div>
 <symbols>
 $s$ | in Exercise 1: power of the stress singularity, $\lvert \tau\rvert=k\,r^{-s}$ | none

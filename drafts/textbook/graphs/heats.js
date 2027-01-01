@@ -1,4 +1,4 @@
-// Graphs of chapter 6
+// Graphs of [[heats]]
 {
   const G = Book.data("heats"), { num, ticks, decades } = Book;
   const law = x => 1e-5 * (Math.exp(x / 28) - 1) + 4e-8 * x * x;                       // a curve whose exponent increases with stress
@@ -121,7 +121,7 @@
       a.point(y, t, { colour: "blue" }); a.point(s, t, { colour: "red" }); a.point(y, B(y), { colour: "red", open: true });
     },
     legend: () => [["line", "blue", "average heat, *m* = *d* = 0"], ["line", "red", "heat with the constants *m* and *d*"], ["line", "ink", "equal life, points compared: full"], ["dash", "ink", "equal stress, point compared: open"]],
-    values: ({ m, d, y }) => { const u = Math.log(y), n = nP(u), e = (1 + d) * nP((1 + d) * (u - m)); return [[num(Math.exp(m - u * d / (1 + d))), "strength at this life, equation (4)"], [`${num(n, 1)} and ${num((1 + d) * n, 1)}`, "*n* of the average heat and of the heat at equal life"], [`${num(n, 1)} and ${num(e, 1)}`, "the same at equal stress"]]; },
+    values: ({ m, d, y }) => { const u = Math.log(y), n = nP(u), e = (1 + d) * nP((1 + d) * (u - m)); return [[num(Math.exp(m - u * d / (1 + d))), "strength at this life, equation [[:e4]]"], [`${num(n, 1)} and ${num((1 + d) * n, 1)}`, "*n* of the average heat and of the heat at equal life"], [`${num(n, 1)} and ${num(e, 1)}`, "the same at equal stress"]]; },
     caption: () => "Calculation with the example curve *P*(*u*) = −9*u* − 2.5*u*^{2} and *k* = *q* = 0. It is not fitted to a steel."
   });
 
@@ -151,7 +151,7 @@
       a.line([[Math.min(t, 7.98), 0], [Math.min(t, 7.98), top]], { colour: "ink", width: 2 });
     },
     legend: () => [["area", "blue", "|*t*| after a permutation, smaller than observed"], ["area", "red", "not smaller than observed (to the width of a bar)"], ["line", "ink", "|*t*| of the data as observed"]],
-    values(v) { const { t, all } = this.compute(v), n = all.filter(x => x >= t).length; return [[num(t), "|*t*| of the data"], [n, "of 999 permutations are not smaller"], [num((n + 1) / 1000, 3), "*p*, equation (6)"]]; },
+    values(v) { const { t, all } = this.compute(v), n = all.filter(x => x >= t).length; return [[num(t), "|*t*| of the data"], [n, "of 999 permutations are not smaller"], [num((n + 1) / 1000, 3), "*p*, equation [[:e6]]"]]; },
     caption: () => "Simulation with 20 compositions and one parameter, normally distributed values and 999 permutations. These are no data of steels. With the effect 0, a set has *p* ≤ 0.05 with a probability of at most 5 %."
   });
 }

@@ -1,0 +1,103 @@
+// Tests of the build: node --test test.js
+const test = require("node:test"), assert = require("node:assert"), fs = require("fs"), os = require("os"), path = require("path");
+const { arrange, declarations, statement, labelTargets, open } = require("./lib/model"), { render, navigation } = require("./lib/page"), rules = require("./lib/rules");
+
+const chapter = (slug, ...pages) => ({ slug, title: slug, short: slug, about: "about", pages: pages.map((p) => ({ slug: p, title: p, short: p, about: "about" })) });
+const part = (title, ...chapters) => ({ title, about: "about", chapters });
+const BOOK = { title: "Book", about: "about", repository: "https://example.org/", front: { slug: "index", title: "Overview", short: "Overview" } };
+
+/** A small book in a temporary folder. */
+function small(parts, pages, graphs = {}) {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "book-"));
+  for (const sub of ["pages", "graphs"]) fs.mkdirSync(path.join(folder, sub));
+  fs.writeFileSync(path.join(folder, "book.json"), JSON.stringify({ ...BOOK, parts }));
+  fs.writeFileSync(path.join(folder, "symbols.json"), JSON.stringify({ sigma: ["\\sigma", "applied stress", "MPa"] }));
+  for (const [slug, text] of Object.entries(pages)) fs.writeFileSync(path.join(folder, "pages", `${slug}.html`), text);
+  for (const [name, text] of Object.entries(graphs)) fs.writeFileSync(path.join(folder, "graphs", name), text);
+  return { model: open(folder), folder };
+}
+
+test("numbers follow from the order, and a new chapter moves the later ones", () => {
+  const numbers = (...parts) => Object.fromEntries(arrange({ ...BOOK, parts }).map((p) => [p.slug, p.number]));
+  const first = part("One", chapter("a", "a1")), last = part("Two", chapter("b", "b1", "b2"));
+  assert.deepEqual(numbers(first, last), { index: "", a: "1", a1: "1.1", b: "2", b1: "2.1", b2: "2.2" });
+  assert.equal(numbers(first, part("New", chapter("c")), last).b2, "3.2");
+  assert.throws(() => numbers(first, first), /twice/);
+});
+
+test("references are words with the number, and links outside links and headings", () => {
+  const { model, folder } = small([part("One", chapter("a", "a1"), chapter("b"))], {
+    a: '<eq id="first">1</eq><eq id="second">2</eq>',
+    a1: '<h2>To [[b]]</h2>See [[a]], [[^a1]], [[#b]], [[a:second]] and <a href="b.html">all of [[b]]</a>. <eq id="own">3</eq> Use [[:own]].',
+  });
+  const html = render(model, "a1", folder);
+  for (const text of ['<h2>To chapter\u00a02</h2>', '<a href="a.html">chapter\u00a01</a>', '<a href="a1.html">Section\u00a01.1</a>', '<a href="b.html">2</a>', '<a href="a.html#eq-second">(2)</a>', '<a href="b.html">all of chapter\u00a02</a>', '<a href="#eq-own">(1)</a>', 'id="eq-own"', '<span class="no">(1)</span>'])
+    assert.ok(html.includes(text), text);
+});
+
+test("a list of symbols has symbol, meaning and unit, and a bar inside a formula separates nothing", () => {
+  const { model, folder } = small([part("One", chapter("a"))], { a: "<symbols>\nsigma\n$x$ | size of $|y|$ here | MPa\n$|z|$ | number | none\n</symbols>" });
+  const html = render(model, "a", folder);
+  assert.equal(html.match(/<dt>/g).length, 3);
+  assert.ok(html.includes("here [MPa]") && html.includes("number (no dimension)") && html.includes("applied stress [MPa]"));
+  const wrong = small([part("One", chapter("a"))], { a: "<symbols>\n$x$\n</symbols>" });
+  assert.throws(() => render(wrong.model, "a", wrong.folder), /symbol line/);
+});
+
+test("files of the repository are linked, and a missing one stops the build", () => {
+  const { model, folder } = small([part("One", chapter("a", "b"))], { a: '<h2>[[=b]]</h2><file path="A.lean"></file>', b: '<file path="none.txt"></file>' });
+  fs.writeFileSync(path.join(folder, "A.lean"), "");
+  const html = render(model, "a", folder);
+  assert.ok(html.includes(`<h2>${model.bySlug.b.title}</h2>`) && html.includes(`<a href="${model.book.repository}A.lean">A.lean</a>`));
+  assert.throws(() => render(model, "b", folder), /no file/);
+});
+
+test("a table of numbers is taken from a file that a program wrote", () => {
+  const table = '<datatable file="numbers" name="flux"></datatable>';
+  const { model, folder } = small([part("One", chapter("a"))], { a: table });
+  assert.throws(() => render(model, "a", folder), /numbers.json/);
+  fs.mkdirSync(path.join(folder, "data"));
+  fs.writeFileSync(path.join(folder, "data/numbers.json"), JSON.stringify({ tables: { flux: { head: ["$n$"], rows: [["3"], ["4"]] } } }));
+  assert.equal(render(model, "a", folder).match(/<td class="n">/g).length, 2);
+});
+
+test("an unknown page or equation stops the build", () => {
+  const { model, folder } = small([part("One", chapter("a"), chapter("b"))], { a: "[[c]]", b: "[[a:none]]" });
+  assert.throws(() => render(model, "a", folder), /no page c/);
+  assert.throws(() => render(model, "b", folder), /no equation none/);
+});
+
+test("captions of graphs use the equations of the page that shows the graph", () => {
+  const { model } = small([part("One", chapter("a"), chapter("b"))], { a: '<eq id="x">1</eq>', b: '<eq id="y">1</eq><eq id="x">2</eq><figure data-figure="g"></figure>' }, { "g.js": 'Book.figure("g", { caption: "equation [[:x]] of [[b]], not [[1, 2]]" })' });
+  assert.match(model.graphText("g.js"), /equation \(2\) of chapter\u00a02, not \[\[1, 2\]\]/);
+});
+
+test("the label of a statement leads to its theorem", () => {
+  const box = (by) => `<div class="statement"><h3>S</h3><status kind="proved"${by}></status></div>`, lean = (n) => `<lean file="f" name="${n}"></lean>`;
+  const target = (source) => labelTargets(source).filter((s) => s.title).map((s) => s.target);
+  assert.deepEqual(target(box("") + lean("one") + lean("two")), ["one"]);
+  assert.deepEqual(target(box(' by="two"') + lean("one") + lean("two")), ["two"]);
+  assert.deepEqual(target(box("") + box("") + lean("one")), [undefined, "one"]);
+  assert.deepEqual(rules.statementsAreLabelled('<div class="statement"><h3>S</h3><p>x</p></div>'), ['statement "S" has no status']);
+});
+
+test("a Lean statement is shown with its comment and without its proof", () => {
+  const file = declarations("namespace N\n/-- Comment. -/\ntheorem t (h : 1 = 1) :\n    2 = 2 := by\n  rfl\nend N\ntheorem t.u : True := trivial\ndef d : Nat := 3\n");
+  assert.deepEqual(statement(file, "N.t"), { code: "/-- Comment. -/\ntheorem t (h : 1 = 1) :\n    2 = 2", isProof: true, line: 3 });
+  assert.equal(statement(file, "d").code, "def d : Nat := 3");
+  assert.throws(() => statement(file, "missing"), /no missing/);
+});
+
+test("rules: undefined symbols and typed numbers", () => {
+  const symbols = { sigma: ["\\sigma"] };
+  assert.deepEqual(rules.symbolsAreDefined("<symbols>\nsigma\n$n$ | exponent | none\n</symbols>$\\sigma^n$", symbols), []);
+  assert.match(rules.symbolsAreDefined("$\\sigma^n$", symbols)[0], /sigma n/);
+  assert.equal(rules.numbersAreNotTyped("see section 4.1 and equation (3)").length, 2);
+  assert.deepEqual(rules.numbersAreNotTyped("Frost and Ashby 1982, chapter 2, and [[a]]"), []);
+});
+
+test("the contents name each part, and open the chapter of the page", () => {
+  const { model } = small([part("One", chapter("a", "a1")), part("Two", chapter("b", "b1"))], { a: "", a1: "", b: "", b1: "" });
+  const html = navigation(model, "a1");
+  assert.ok(html.includes("<span>Two</span>") && html.includes('aria-current="page">1.1 a1') && !html.includes("b1"));
+});

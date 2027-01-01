@@ -12,7 +12,7 @@
 <p>Lower-bound curves of a grade assume a constant factor on stress. If the exponent of a weak heat is lower, the factor changes with the life, and an extrapolation from short tests can be on the unsafe side.</p>
 <h2>Investigation and decision</h2>
 <p><b>Proposal.</b> Measure $n_{\mathrm i}$ and $n_{\mathrm m}$ of two heats with very different exponents at the same creep rate and temperature. If the creep rate at constant microstructure is $D(T)\,F(\sigma/s_{\mathrm h})$ with the same increasing $F$ for both heats, then</p>
-<eq n="1">\begin{aligned} n_{\mathrm i,1} &= n_{\mathrm i,2}\\ Q_{\mathrm i,1}-Q_{\mathrm i,2} &= (\theta_1-\theta_2)\,n_{\mathrm i,1}\end{aligned}</eq>
+<eq id="e1">\begin{aligned} n_{\mathrm i,1} &= n_{\mathrm i,2}\\ Q_{\mathrm i,1}-Q_{\mathrm i,2} &= (\theta_1-\theta_2)\,n_{\mathrm i,1}\end{aligned}</eq>
 <symbols>
 $D(T)$ | factor that depends on temperature only, the same for both heats | 1/h
 $F$ | increasing function of the ratio of stress and strength | none
@@ -23,12 +23,12 @@ $\theta_1,\ \theta_2$ | temperature dependence of the strengths of the two heats
 $n_{\mathrm m}$ | exponent of the minimum creep rate | none
 sigma
 </symbols>
-<status kind="proved">Proved: equation (1), for the law named</status>
+<status kind="proved">Proved: equation [[:e1]], for the law named</status>
 <lean file="stress-exponent/StressExponent.lean" name="line"></lean>
 <lean file="textbook/OpenNotes.lean" name="equalRate"></lean>
 <ul>
 <li><b>Different loss of strength during the test</b> if $n_{\mathrm i}$ agrees and $n_{\mathrm m}$ differs.</li>
-<li><b>Different law or different factor $D(T)$</b> if $n_{\mathrm i}$ differs at equal creep rate. The condition of (1) is then not met, but it does not follow which part of it. If only $D(T)$ differs, the curves of $n_{\mathrm i}$ against the logarithm of the creep rate have the same shape for both heats and are shifted. Measurements at several creep rates are needed for this distinction.</li>
+<li><b>Different law or different factor $D(T)$</b> if $n_{\mathrm i}$ differs at equal creep rate. The condition of [[:e1]] is then not met, but it does not follow which part of it. If only $D(T)$ differs, the curves of $n_{\mathrm i}$ against the logarithm of the creep rate have the same shape for both heats and are shifted. Measurements at several creep rates are needed for this distinction.</li>
 <li><b>Different temperature dependence of the strength</b> if $n_{\mathrm i}$ agrees and $Q_{\mathrm i}$ differs.</li></ul>
 <h2>Literature</h2>
 <p>Differences between heats of Grade 91 have been related to hardness, chromium content and grain size (Maruyama et al. 2017, 2020), and those of austenitic steels to minor elements (Abe 2016). These studies explain differences in life. A measurement of $n_{\mathrm i}$ on heats with different $n_{\mathrm m}$ was not found.</p>

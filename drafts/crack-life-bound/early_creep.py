@@ -355,10 +355,10 @@ def main() -> None:
         table += plate_rows(n, found)
     sentence = (
         f"In {CASES} random components the guaranteed time was at most {random[:, 0].max():.4f} of "
-        f"the time that the cracks needed. The middle value was {np.median(random[:, 0]):.2f}. "
-        f"With three steps these are {random[:, 1].max():.2f} and {np.median(random[:, 1]):.2f}."
+        f"the time that the cracks needed. The middle value was {np.median(random[:, 0]):.3f}. "
+        f"With three steps these are {random[:, 1].max():.2f} and {np.median(random[:, 1]):.3f}."
     )
-    late = f"{float(f'{pipe_time(ring[:2]):.2g}'):,.0f}"
+    late = f"{float(f'{pipe_time(ring[:2]):.3g}'):,.0f}"
     lines = [
         f"| Growth law | Steady creep | Early creep, τ = {late} h | twice this τ |",
         "|---|---|---|---|",

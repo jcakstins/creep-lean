@@ -26,9 +26,9 @@ minrate
 
 <h2>Classical theory</h2>
 <p>The fields at a crack tip are solutions for one creep law at all stresses and in every state of the material ([[crack-tip-fields]]):</p>
-<eq n="1">\rate = A\,\sigma^n</eq>
+<eq id="e1">\rate = A\,\sigma^n</eq>
 <p>Its exponent sets the power of the stress field. For a stationary crack in steady creep, and for the zone close to the tip of a growing crack with $n\gt3$, the power is</p>
-<eq n="2">p_{\mathrm{HRR}} = \frac1{n+1},\qquad p_{\mathrm{HR}} = \frac1{n-1}</eq>
+<eq id="e2">p_{\mathrm{HRR}} = \frac1{n+1},\qquad p_{\mathrm{HR}} = \frac1{n-1}</eq>
 <symbols>
 rate
 A.norton
@@ -36,7 +36,7 @@ n
 $p_{\mathrm{HRR}}$ | power of the field of a stationary crack (Hutchinson, Rice and Rosengren) | none
 $p_{\mathrm{HR}}$ | power of the field of a growing crack (Hui and Riedel) | none
 </symbols>
-<status kind="assumed">Assumed: equation (1) from [[creep-curve]], equation (2) from Riedel and Rice 1980 and Hui and Riedel 1981</status>
+<status kind="assumed">Assumed: equation [[:e1]] from [[creep-curve]], equation [[:e2]] from Riedel and Rice 1980 and Hui and Riedel 1981</status>
 <p>The exponent also sets the constants of $\Cstar$ and the energy flux of [[crack-tip-energy]]. The theory does not say which exponent is meant if the steel has more than one.</p>
 <symbols>
 Cstar
@@ -51,7 +51,7 @@ Cstar
 
 <h2>Group that compares adaptation and loading</h2>
 <p>The number that separates the two cases compares the adaptation of the microstructure with the increase of the stress. It is a definition:</p>
-<eq n="3">\varPi = \frac{h\,\rate\,r}{p\,v}</eq>
+<eq id="e3">\varPi = \frac{h\,\rate\,r}{p\,v}</eq>
 <symbols>
 $\varPi$ | adaptation of the microstructure while $\ln\sigma$ increases by 1, at the rates that hold at the distance $r$ | none
 $h$ | adaptation per unit of creep strain: decrease of $\ln\rate$ per creep strain at constant stress, divided by the excess of $\ln\rate$ over its adapted value | none
@@ -93,12 +93,10 @@ $e$ | base of the natural logarithm | none
 <li>Whether a steel can creep more slowly than in its adapted state while it still hardens. Theorem A excludes this by a condition.</li>
 <li>The part of damage. In the fracture zone itself, cavities change the creep rate.</li></ul>
 <p>An evaluation of existing creep curves and crack growth tests, and a further test, are proposed in [[open-tip-exponent]].</p>
-<p>The procedures for creep crack growth already distinguish exponents of the minimum rate, of the mean rate up to rupture and of the time to rupture (Maleki, Mehmanparast and Nikbin 2013). A criterion of the form (3), which decides by the history of the material point, was not found in the literature searched for this chapter.</p>
+<p>The procedures for creep crack growth already distinguish exponents of the minimum rate, of the mean rate up to rupture and of the time to rupture (Maleki, Mehmanparast and Nikbin 2013). A criterion of the form [[:e3]], which decides by the history of the material point, was not found in the literature searched for this chapter.</p>
 
 <h2>Pages of this chapter</h2>
-<ul class="subpages">
-<li><a href="path-theorems.html">Creep rate on the path to a crack tip: four theorems</a><br>Equation along the path, a lemma, Theorems A to D with their proofs, and an example with numbers</li>
-<li><a href="adaptation-group.html">Adaptation group: definition, limits and criterion</a><br>Linear adaptation, the group in two crack tip fields, the criterion for data, and a law that violates a condition</li></ul>
+<sections></sections>
 
 <h2>References</h2>
 <p>Hui and Riedel 1981, Maleki et al. 2013 and Riedel and Rice 1980 are listed with their DOI in [[sources]].</p>

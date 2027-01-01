@@ -1,4 +1,4 @@
-// Graphs of chapter 3, the guaranteed life of a body with cracks. Data: data/crack-life-extract.py
+// Graphs on the guaranteed life of a body with cracks. Data: data/crack-life-extract.py
 {
   const plate = Book.data("crack-life-plate"), tests = Book.data("crack-life-tests");
   const Q = plate.q, num = Book.num, grid = (a, b, k) => Book.range(0, k).map(i => a + (b - a) * i / k);
@@ -50,9 +50,9 @@
       a.line(grown.filter((_, i) => i % 4 === 0).map(x => [ligament(n, x) / life, x]), { colour: "gold", dash: true });
       a.line(t.map((v, i) => [v / life, grown[i]]), { colour: "ink", width: 3 });
     },
-    legend: ({ k }) => [["line", "ink", "computed growth with the speed *D* (*C*^{*})^{q} at both tips"], ["line", "blue", `least time by Theorem 2 with *k* = ${k}, from the computed creep power`], ["area", "blue", "excluded region: the area *α* cannot be reached so early"], ["dash", "gold", "least time by Theorem 4, from load, size and creep law only"]],
+    legend: ({ k }) => [["line", "ink", "computed growth with the speed *D* (*C*^{*})^{q} at both tips"], ["line", "blue", `least time by Theorem 2 with *k* = ${k}, from the computed creep power`], ["area", "blue", "excluded region: the area *α* cannot be reached so early"], ["dash", "gold", "least time by Theorem 4, from load, size, creep law, growth law, crack length at the start and *S*"]],
     values: ({ n, k }) => { const life = clock(n)[100]; return [[floor(few(n, 0.5, k) / life), "least time over computed time *T*_{c}, Theorem 2"], [floor(ligament(n, 0.5) / life), "least time over computed time *T*_{c}, Theorem 4"]]; },
-    caption: () => "Calculation for the plate above with *q* = 0.85 and *S* = 2 tips, thickness 1. *T*_{c} is the computed time in which the crack grows from 0.1 to 0.6 of the width *W*. Steady creep from the start. The creep power comes from crack_life.py, with its numerical error of a few per cent. Least times are rounded down."
+    caption: () => "Calculation for the plate above with *q* = 0.85 and *S* = 2 tips, thickness 1. *T*_{c} is the computed time in which the crack grows from 0.1 to 0.6 of the width *W*. Steady creep from the start. The selected *k* is that of the blue line. The line of Theorem 4 uses one step for each 0.005 *W* of growth, up to 100 steps, and leaves out values after which a slope would fall. The creep power of the blue line comes from crack_life.py, with its numerical error of a few per cent. Least times are rounded down."
   });
 
   // ---------- 3.1 one step ----------
@@ -144,9 +144,9 @@
       const top = Math.ceil(Math.log10(0.3 ** -n) + 0.2), a = g.axes({ x: { from: 0, to: 1, ticks: Book.ticks(0, 0.25, 0.5, 0.75, 1), label: "share of the load in bar 1, *β* = *P*_{1}/*P*" }, y: { from: 0.5, to: 10 ** top, log: true, ticks: Book.decades(0, top), label: "creep power of the stress field/Ω_{intact}" } });
       a.curve(b => f * (b / f) ** (n + 1) + (1 - f) * ((1 - b) / (1 - f)) ** (n + 1), { colour: "blue", width: 3 }); a.point(f, 1, { colour: "ink" }); a.point(1, f ** -n, { colour: "red" }); a.label(1, f ** -n, "bar 2 cut", { dx: -12, dy: 5, at: "end", colour: "red" });
     },
-    legend: () => [["line", "blue", "creep power of a stress field that carries the load with the share *β* in bar 1"], ["dot", "ink", "least value: creep power Ω of the intact pair, equal stress in both bars"], ["dot", "red", "only possible field if a crack cuts bar 2: *β* = 1"]],
+    legend: () => [["line", "blue", "creep power of a stress field that carries the load with the share *β* in bar 1"], ["dot", "ink", "least value: creep power Ω_{intact} of the intact pair, equal stress in both bars"], ["dot", "red", "only possible field if a crack cuts bar 2: *β* = 1"]],
     values: ({ n, f }) => [[f ** -n < 1000 ? num(f ** -n, 1) : num(f ** -n, 0), "creep power with bar 2 cut, relative to the intact pair: (*F*/*F*_{1})^{n}"]],
-    caption: () => "Calculation with the formulas in the text for two parallel bars of equal length whose ends move together. A crack removes stress fields, and the least value over the remaining fields cannot be lower."
+    caption: () => "Calculation with the formulas in the text for two parallel bars of equal length whose ends move together. *P*_{1} is the load in bar 1, *P* the whole load. Ω_{intact} is the creep power of the two intact bars with the stress *P*/*F* in both. A crack removes stress fields, and the least value over the remaining fields cannot be lower."
   });
 
   Book.figure("ligament-field", {
@@ -216,7 +216,7 @@
     },
     legend: ({ q }) => [["line", "blue", `first bound of Theorem 6 for *q* = ${num(q)}`], ["line", "soft", "first bound for *q* = 0.3, 0.5 and 0.7"], ["dash", "ink", "second bound: 1 − *τ*/*T*_{s}"], ["dot", "blue", "value at *τ* = *T*_{s}: 2^{1−q} − 1"]],
     values: ({ q }) => [[floor(100 * (2 ** (1 - q) - 1), 1) + " %", "of *T*_{s} is left at *τ* = *T*_{s}"]],
-    caption: () => "Calculation with Theorem 6 without primary creep, *H*(*T*) = *T*. *T*_{s} is the least time in steady creep by Theorem 2."
+    caption: () => "Calculation with Theorem 6 without primary creep, *H*(*T*) = *T*. *T*_{s} is the least time in steady creep by Theorem 2. The number above is rounded down."
   });
 
   Book.figure("early-factor", {
@@ -226,7 +226,7 @@
       const a = g.axes({ x: { from: 1e-3, to: 10, log: true, ticks: Book.decades(-3, 1), label: "creep strain over elastic strain *ξ*" }, y: { from: 1, to: 1000, log: true, ticks: Book.decades(0, 3), label: "factor *R*_{m} = *C*(*t*)/(*h* *C*^{*})" } }), f = m => x => 1 / -Math.expm1(-m * Math.log1p(x));
       a.curve(x => 1 + 1 / x, { colour: "soft", dash: true, width: 1.5 }); a.curve(f(n + 1), { colour: "red" }); a.curve(f(1 / (1 - q)), { colour: "blue", width: 3 });
     },
-    legend: ({ q, n }) => [["line", "blue", `*m* = 1/(1 − *q*) = ${num(1 / (1 - q), 1)}, taken by R5`], ["line", "red", `*m* = *n* + 1 = ${n + 1}, taken by other sources`], ["dash", "soft", "*m* = 1, limit for small *q*: 1 + 1/*ξ*"]],
+    legend: ({ q, n }) => [["line", "blue", `*m* = 1/(1 − *q*) = ${num(1 / (1 - q), 1)}, taken by R5`], ["line", "red", `*m* = *n* + 1 = ${n + 1}, taken by Webster and Ainsworth`], ["dash", "soft", "*m* = 1, limit for small *q*: 1 + 1/*ξ*"]],
     values: ({ q, n }) => [[n + 1 >= 1 / (1 - q) - 1e-9 ? "covered" : "not covered", "case *m* = *n* + 1 in Theorem 6, which needs *q* ≤ *n*/(*n* + 1) = " + num(n / (n + 1))]],
     caption: () => "Calculation with the formula of Theorem 6. *ξ* is the ratio of creep strain to elastic strain at the reference stress. A larger exponent *m* gives a lower factor."
   });
@@ -240,7 +240,7 @@
       const list = rows[set](), a = g.axes({ x: { from: 0, to: 1.1, ticks: Book.ticks(0, 0.2, 0.4, 0.6, 0.8, 1), label: "guaranteed time/computed time" }, y: { from: list.length, to: 0, ticks: [], label: set === "c" ? "cracks" : "cracks (number of tips)" }, box: [18, 42, g.width - 14, 420] });
       a.up(1, { colour: "ink" }); list.forEach(([name, one, steps, limit, near], i) => { g.raw(`<path d="M${a.left} ${a.Y(i + 0.72)}H${a.X(1)}" stroke="var(--line)"/>`); g.text(a.left + 6, a.Y(i + 0.72) - 12, name.replace("n = ", "*n* = ")); a.point(one, i + 0.72, { colour: "gold" }); a.point(steps, i + 0.72); if (limit !== null) a.point(limit, i + 0.72, { colour: "red" }); if (near) a.point(near, i + 0.72, { colour: "red", open: true }); });
     },
-    legend: ({ set }) => [["dot", "gold", "one step, Theorem 1 with the computed creep power Ω"], ["dot", "blue", "many steps, Theorem 2 with the computed creep power Ω"], ["dot", "red", "load, size and creep law only, Theorem 4. Absent for cracks on parallel planes"], ...(set === "c" ? [["open", "red", "Theorem 2 with a stress field that differs from the uniform one only near the cracks"]] : []), ["dash", "ink", "limit 1: a bound may not lie to the right of it"]],
+    legend: ({ set }) => [["dot", "gold", "one step, Theorem 1 with the computed creep power Ω"], ["dot", "blue", "many steps, Theorem 2 with the computed creep power Ω"], ["dot", "red", "Theorem 4: no computed Ω, only load, size, creep law, growth law, cracked area at the start and *S*. Absent for cracks on parallel planes"], ...(set === "c" ? [["open", "red", "Theorem 2 with a stress field that differs from the uniform one only near the cracks"]] : []), ["dash", "ink", "limit 1: a bound may not lie to the right of it"]],
     caption: ({ set }) => set === "c" ? "Calculation (README.md, second table): plates with length equal to width, growth from 0.1 to 0.6 of the width, *q* = 0.85. The time follows from *C*^{*} at eleven crack lengths." : "Calculation (README.md, first table): plate of width and length 1 in plane stress, 100 elements across the width, *q* = 0.85. All tips move with the growth law until the cracks take 0.6 of a plane. Values at the end of the growth."
   });
 

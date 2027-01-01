@@ -1,4 +1,4 @@
-// Graphs of sections 4.5 and 4.6. Data: data/exponent-strength-extract.py
+// Graphs of sections [[#exponent-data]] and [[#rapid-changes]]. Data: data/exponent-strength-extract.py
 {
   const G91 = Book.data("exponent-data-grade91"), AUS = Book.data("exponent-data-austenitic"), SUM = Book.data("exponent-data-summary"), CHG = Book.data("exponent-data-changes");
   const GAS = 8.314462618e-3, K = 273.15, { num, decades, ticks, range } = Book;
@@ -126,7 +126,7 @@
     caption: () => "Measured values of four casts of Type 304 steel as received at 593 °C, the mean of the tests at each stress. The lines connect neighbouring stresses. Their slopes are the exponents given in the legend. The negative value is within the scatter of the tests."
   });
 
-  // --- section 4.6 -----------------------------------------------------------------------------------
+  // --- [[rapid-changes]] -----------------------------------------------------------------------------------
   Book.figure("change-paths", {
     alt: "Creep rate after a rapid change of stress at constant microstructure and after adaptation of the microstructure", height: 400,
     controls: { b: { label: "Sensitivity to the ratio of stress and strength, β", min: 1, max: 12, step: 0.5, value: 7 }, g: { label: "Response of the strength: γ (or η of Theorem 13)", min: 0, max: 1, step: 0.05, value: 0.5 } },

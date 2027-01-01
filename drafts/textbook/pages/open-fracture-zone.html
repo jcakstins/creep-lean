@@ -17,11 +17,11 @@ $\rate,\ \sigma$ | creep rate and stress | 1/h, MPa
 $E$ | Young's modulus | MPa
 </symbols>
 <p>In this field the flux is a number $B_n$ multiplied by $\sigma^2r/E$. Inserting the stress gives</p>
-<eq n="1">\varPhi(r) = \frac{B_n}{E}\left(\frac{v}{A\,E}\right)^{\frac{2}{n-1}} r^{\frac{n-3}{n-1}}</eq>
+<eq id="e1">\varPhi(r) = \frac{B_n}{E}\left(\frac{v}{A\,E}\right)^{\frac{2}{n-1}} r^{\frac{n-3}{n-1}}</eq>
 <p>If separation needs the energy $\varGamma$ per area, a zone at the tip receives it only if its radius is at least</p>
-<eq n="2">r_0 = r_1\left(\frac{\varGamma}{\varPhi(r_1)}\right)^{\frac{n-1}{n-3}}</eq>
-<p>If $\varGamma$ and $r_0$ are constants of the material, (1) fixes the speed:</p>
-<eq n="3">v = A\,E\left(\frac{\varGamma\,E}{B_n}\right)^{\frac{n-1}{2}} r_0^{-\frac{n-3}{2}}</eq>
+<eq id="e2">r_0 = r_1\left(\frac{\varGamma}{\varPhi(r_1)}\right)^{\frac{n-1}{n-3}}</eq>
+<p>If $\varGamma$ and $r_0$ are constants of the material, [[:e1]] fixes the speed:</p>
+<eq id="e3">v = A\,E\left(\frac{\varGamma\,E}{B_n}\right)^{\frac{n-1}{2}} r_0^{-\frac{n-3}{2}}</eq>
 <symbols>
 $B_n$ | number that depends on $n$ and Poisson's ratio, $B_n\gt0$ | none
 $\varGamma$ | energy that the separation needs, per area of new crack | MJ/m²
@@ -29,13 +29,13 @@ $r_0$ | radius of the fracture zone | m
 $r_1$ | reference radius inside the field | m
 $\varPhi(r_1)$ | energy flux at the reference radius | MJ/m²
 </symbols>
-<status kind="proved">Proved: equations (1) to (3), for the assumed field and $n\gt3$</status>
+<status kind="proved">Proved: equations [[:e1]] to [[:e3]], for the assumed field and $n\gt3$</status>
 <lean file="textbook/OpenNotes.lean" name="fluxScaling"></lean>
 <lean file="textbook/OpenNotes.lean" name="smallestZone"></lean>
 <lean file="textbook/OpenNotes.lean" name="oneSpeed"></lean>
 <figure data-figure="zone-energy"></figure>
 <h2>Not known</h2>
-<p>Equation (3) contains no load. A crack would have one speed, whereas measured speeds are described by $v=D\,(\Cstar)^q$ ([[crack-life]]). At least one of the assumptions therefore does not hold in such tests. The zone can be larger than the assumed field, $\varGamma$ or $r_0$ can depend on the speed, or the growth is not steady. It is not known which.</p>
+<p>Equation [[:e3]] contains no load. A crack would have one speed, whereas measured speeds are described by $v=D\,(\Cstar)^q$ ([[crack-life]]). At least one of the assumptions therefore does not hold in such tests. The zone can be larger than the assumed field, $\varGamma$ or $r_0$ can depend on the speed, or the growth is not steady. It is not known which.</p>
 <symbols>
 $D,\ q$ | constants of the growth law | m/h per (MJ/(m² h))$^q$, none
 $\Cstar$ | crack tip parameter for steady creep | MJ/(m² h)
@@ -45,11 +45,11 @@ $\Cstar$ | crack tip parameter for steady creep | MJ/(m² h)
 
 <h2>Question for a strip with its own rate law</h2>
 <p>Replace the tip by a strip on the crack line that opens by $\delta$ under the traction $\sigma_y$, with the rate law</p>
-<eq n="4">\dot\delta=\delta_0\left(\frac{\sigma_y}{\sigma_0}\right)^{N}</eq>
+<eq id="e4">\dot\delta=\delta_0\left(\frac{\sigma_y}{\sigma_0}\right)^{N}</eq>
 <p>and rupture at $\delta=\delta_{\mathrm c}$. For which $n$, $N$ and $\Cstar$ does steady growth exist, and with how many speeds? No exact form is proposed, for two reasons.</p>
 <ol>
 <li><b>Existence.</b> Far ahead of the tip let the traction be that of the field of $\Cstar$, $\sigma_y\propto x^{-1/(n+1)}$. In steady growth the opening that the strip has collected up to the distance $X$ is $\frac1v\int_X^\infty\dot\delta\,\dd x$. The integral is finite only for
-<eq n="5">N\gt n+1</eq>
+<eq id="e5">N\gt n+1</eq>
 For $N\le n+1$ a strip of unlimited length would open without limit ahead of the crack, and the size of the body enters the result.</li>
 <li><b>Number of speeds.</b> Landis et al. (2000) calculate steady growth with a strip that has a strength and a rate, in a material with its own rate. The energy for growth increases or decreases with the speed, depending on which of the two rates is stronger. One load can then belong to more than one speed.</li>
 </ol>
@@ -61,7 +61,7 @@ $\delta_{\mathrm c}$ | opening at rupture | m
 $x$ | distance ahead of the tip | m
 $X$ | distance from which the opening is collected, $X\gt0$ | m
 </symbols>
-<status kind="proved">Proved: condition (5), for the traction $x^{-1/(n+1)}$ and $n\gt0$</status>
+<status kind="proved">Proved: condition [[:e5]], for the traction $x^{-1/(n+1)}$ and $n\gt0$</status>
 <lean file="textbook/OpenNotes.lean" name="stripOpening"></lean>
 
 <h2>Investigation and decision</h2>
@@ -69,20 +69,20 @@ $X$ | distance from which the opening is collected, $X\gt0$ | m
 <p>Answer the question first in anti-plane shear, where the field equations are those of [[crack-tip-energy]]. Then determine the exponent $q$ as a function of $n$ and $N$.</p>
 <h3>Creep rate near the tip of a growing crack</h3>
 <p>Two fields can surround the fracture zone. In the field of the growing crack the creep rate is, apart from a number,</p>
-<eq n="6">\rate = A\left(\frac{v}{A\,E}\right)^{\frac{n}{n-1}}r^{-\frac{n}{n-1}}</eq>
+<eq id="e6">\rate = A\left(\frac{v}{A\,E}\right)^{\frac{n}{n-1}}r^{-\frac{n}{n-1}}</eq>
 <p>In the field of a stationary crack it is $\rate=k\,r^{-n/(n+1)}$, where $k$ follows from $\Cstar$ ([[crack-tip-fields]]). The creep strain that is left on the path of a growing tip is not proportional to this rate. Between the distances $L$ and $r$ it increases by</p>
-<eq n="7">\int_r^L\frac{\rate}{v}\,\dd s=\frac{(n+1)\,k}{v}\Big(L^{\frac1{n+1}}-r^{\frac1{n+1}}\Big)</eq>
+<eq id="e7">\int_r^L\frac{\rate}{v}\,\dd s=\frac{(n+1)\,k}{v}\Big(L^{\frac1{n+1}}-r^{\frac1{n+1}}\Big)</eq>
 <p>This is finite at the tip. A strain that varies as $r^{-n/(n+1)}$ would show creep from the time before the growth.</p>
 <symbols>
 $k$ | factor of the creep rate in the field of a stationary crack, a function of $\Cstar$ | m$^{n/(n+1)}$/h
 $L$ | distance at which the observation starts | m
 $s$ | distance from the tip, variable of integration | m
 </symbols>
-<status kind="proved">Proved: equations (6) and (7), for the assumed fields</status>
+<status kind="proved">Proved: equations [[:e6]] and [[:e7]], for the assumed fields</status>
 <lean file="textbook/OpenNotes.lean" name="growingRate"></lean>
 <lean file="textbook/OpenNotes.lean" name="stationaryStrain"></lean>
 <ul>
 <li><b>Test.</b> Map the creep strain within a few grains of the tip of a growing crack in a 9 % Cr steel at two times, and calculate the creep rate from the difference, in coordinates that move with the tip. Repeat this at two loads.</li>
-<li><b>Decision.</b> For $n=10$ the two powers of the rate are $-1.11$ and $-0.91$ and are difficult to distinguish. The size differs more: by (6) the rate at a given distance depends on the speed alone, and in the field of a stationary crack on $\Cstar$. If (6) is found at distances above one grain, separation is controlled inside the field of the growing crack, and a law of the zone with a rate is necessary. If the field of $\Cstar$ extends to the grain at the tip, the field of the growing crack lies inside the fracture zone and does not control the growth in this steel.</li></ul>
+<li><b>Decision.</b> For $n=10$ the two powers of the rate are $-1.11$ and $-0.91$ and are difficult to distinguish. The size differs more: by [[:e6]] the rate at a given distance depends on the speed alone, and in the field of a stationary crack on $\Cstar$. If [[:e6]] is found at distances above one grain, separation is controlled inside the field of the growing crack, and a law of the zone with a rate is necessary. If the field of $\Cstar$ extends to the grain at the tip, the field of the growing crack lies inside the fracture zone and does not control the growth in this steel.</li></ul>
 <h2>Literature</h2>
-<p>The speed of a crack with a fracture zone in a creeping material was calculated by Landis et al. (2000) and by Elmukashfi and Cocks (2017, 2021) with zones that have their own strength and rate. Hart (1980) and McCartney (1982) treated the energy of slowly growing cracks. None of the sources read states a proof that the flux vanishes, or the consequence (3).</p>
+<p>The speed of a crack with a fracture zone in a creeping material was calculated by Landis et al. (2000) and by Elmukashfi and Cocks (2017, 2021) with zones that have their own strength and rate. Hart (1980) and McCartney (1982) treated the energy of slowly growing cracks. None of the sources read states a proof that the flux vanishes, or the consequence [[:e3]].</p>

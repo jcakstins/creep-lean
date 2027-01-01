@@ -50,7 +50,7 @@ a{color:var(--blue)}.scroll{overflow-x:auto}
 <body>
 <header><div>
 <h1>A guaranteed least life for cracks in creep</h1>
-<p class="lead">A steel component creeps under a constant load, and its cracks grow no faster than a known law. Then the time they need has a lower bound. It follows from how much faster the whole component creeps. It holds for any number of cracks, and C*, the loading parameter of each crack tip, need not be known while they grow.</p>
+<p class="lead">A steel component creeps steadily under a constant load, its cracks grow no faster than a known law, and the total length of their fronts is limited. Then the time they need for a given growth has a lower bound. It follows from how much faster the whole component creeps. It holds for any number of cracks, and C*, the loading parameter of each crack tip, need not be known while they grow. That growth speeds up the component by at least C* per new crack area is assumed. It is the usual energy meaning of C*.</p>
 <div class="pair">
 <figure><svg id="plate" viewBox="0 0 300 330" role="img" aria-label="A plate under tension with a crack in the middle. The ends part faster as the crack grows."></svg></figure>
 <figure><svg id="omega" role="img" aria-label="Creep power against crack length. Its slope is C star."></svg></figure>
@@ -70,10 +70,10 @@ a{color:var(--blue)}.scroll{overflow-x:auto}
 </div>
 <div>
 <h2>The theorem</h2>
-<p>Let the load be constant and creep steady. Let the cracks grow by the total area Σ Δα<sub>i</sub>. In each step let p<sub>i</sub> be the slope of an upper estimate of Ω that holds for every arrangement the cracks can have at this total area. For the start take a lower estimate. Let the slopes be positive and not fall. Then the time is at least</p>
+<p>Let the load be constant and creep steady. Let no point of a crack front be faster than D C*<sup>q</sup>, with D &gt; 0 and q &gt; 0, and let Ω rise by at least C* times the new area, added up over all fronts. Let the fronts sweep the total area Σ Δα<sub>i</sub>. In each step let p<sub>i</sub> be the slope of an upper estimate of Ω that holds for every arrangement the cracks can have at this total area. For the start take a lower estimate. Let the slopes be positive and not fall. Then the time is at least</p>
 <div class="f"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo>≥</mo><mfrac><mn>1</mn><mrow><mi>D</mi><mspace width="0.167em"></mspace><mi>S</mi></mrow></mfrac><munder><mo>∑</mo><mi>i</mi></munder><mfrac><mrow><mi>Δ</mi><msub><mi>α</mi><mi>i</mi></msub></mrow><msubsup><mi>p</mi><mi>i</mi><mrow><mspace width="0.167em"></mspace><mi>q</mi></mrow></msubsup></mfrac></mrow></math></div>
-<p>S is the greatest length of all crack fronts together. D and q are the constants of the growth law.</p>
-<p class="note">For a given arrangement, every stress field that balances the load gives an upper estimate of Ω. With several cracks it is not known which arrangement is the worst. For a bar with all cracks in one cross-section, one simple formula covers them all. The slope p<sub>i</sub> need not be above C* at any single moment.</p>
+<p>S &gt; 0 is the greatest length of all crack fronts together. D and q are the constants of the growth law.</p>
+<p class="note">For a given arrangement, every stress field that balances the load gives an upper estimate of Ω. With several cracks it is not known which arrangement is the worst. For a bar in tension with all cracks in one cross-section, one simple formula covers them all. The ends stay plane and parallel, the crack faces carry no load, and nothing hinders the lateral contraction. This form needs the load, the size of the bar, the creep law, D, q, S and the area that is cracked at the start, but no calculation of the cracked bar. A part of the section must stay uncracked. The slope p<sub>i</sub> need not be above C* at any single moment.</p>
 </div>
 </div></section>
 
@@ -101,14 +101,14 @@ a{color:var(--blue)}.scroll{overflow-x:auto}
 </ol>
 </div>
 <figure><svg id="young" role="img" aria-label="The left side of the inequality against x. It touches 1 at x equal to 1 and is lower elsewhere."></svg>
-<figcaption>The left side for q = 0.85. For a given new area and a given rise of Ω, the time is least if C* stays constant. Then one step is exact.</figcaption></figure>
+<figcaption>The left side for q = 0.85. For a given new area and a given rise of Ω, the time is least if C* is the same at all points and times. One step is then exact, if the fronts move exactly by the growth law, always have the length S, and Ω rises by exactly C* per new area.</figcaption></figure>
 </div></section>
 
 <section><div>
 <h2>Without primary creep, early creep costs at most one redistribution time</h2>
 <div class="two">
 <div>
-<p>Right after loading, the stress at a crack tip is still elastic and high. Until it has relaxed, cracks grow faster than C* says. The British assessment procedure R5 replaces C* by</p>
+<p>Right after loading, the stress at a crack tip is still elastic and high. Until it has relaxed, cracks grow faster than C* says. The British assessment procedure R5 replaces C* by the value below [3]. That it is an upper value is assumed.</p>
 <div class="f"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>C</mi><mo>*</mo></msup><mspace width="0.167em"></mspace><mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msub><mi>ε</mi><mi>c</mi></msub><mi>/</mi><msub><mi>ε</mi><mi>e</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>m</mi></msup><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msub><mi>ε</mi><mi>c</mi></msub><mi>/</mi><msub><mi>ε</mi><mi>e</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>m</mi></msup><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></math></div>
 <p>ε<sub>c</sub> and ε<sub>e</sub> are the creep strain and the elastic strain at the reference stress, and m = 1/(1 − q). The <b>redistribution time</b> τ is the time after which secondary creep has given as much strain as the elastic strain. It must be long enough for every crack during its whole growth: ε<sub>c</sub>/ε<sub>e</sub> ≥ t/τ.</p>
 <p>This is only a change of clock. Early creep multiplies the growth rate by a factor. On a clock that runs faster by this factor the cracks follow the steady law, and the theorem above holds. If T<sub>s</sub> is the least time without early creep, q &lt; 1, and there is no primary creep, then</p>
@@ -125,10 +125,10 @@ a{color:var(--blue)}.scroll{overflow-x:auto}
 
 <section><div>
 <h2>In use, the growth law and τ decide</h2>
-<p>A program for the finite element package CalculiX computes Ω from both sides for each crack length, checks that the files belong to one component, and prints the least time. The table is for a made-up steam pipe of Type 316H steel at 550 °C with a ring crack that grows from 4 to 16 mm. The columns give the least time in hours. In the first two laws the speed is in mm/h, C* in MJ/m²h, and the ductility is 0.026.</p>
+<p>A program for the finite element package CalculiX computes Ω from both sides for each crack length, checks that the files belong to one component, and prints the least time. The table is for a made-up steam pipe with a ring crack that grows from 4 to 16 mm. The exponent of its creep law, n = 10.18, and the ductility, 0.026, are those of Type 316H steel at 550 °C [5]. The constant A of the creep law is twice that of the steel. This is a margin for the scatter of the creep rate, and its size is assumed. With the constant of the steel itself the times in steady creep would be 1.80 times as long for q = 0.85. The columns give the least time in hours. The speed is in mm/h and C* in MJ/m²h. The first two laws are from Webster and Ainsworth [4]. The third law is 16.47 (C*)<sup>0.73</sup>.</p>
 <div class="scroll">
 <!-- rings -->
-<table><thead><tr><th>Growth law</th><th>Steady creep</th><th>Early creep, τ = 2,900,000 h</th><th>twice this τ</th></tr></thead><tbody>
+<table><thead><tr><th>Growth law</th><th>Steady creep</th><th>Early creep, τ = 2,850,000 h</th><th>twice this τ</th></tr></thead><tbody>
 <tr><td>3 (C*)<sup>0.85</sup> / ductility, times 50 for plane strain</td><td>75,000</td><td>none</td><td>none</td></tr>
 <tr><td>3 (C*)<sup>0.85</sup> / ductility, plane stress</td><td>3,700,000</td><td>1,000,000</td><td>54,000</td></tr>
 <tr><td>upper line of long tests [1]</td><td>2,100,000</td><td>240,000</td><td>41,000</td></tr>
@@ -142,11 +142,12 @@ a{color:var(--blue)}.scroll{overflow-x:auto}
 <h2>What is proved, what is assumed, what is open</h2>
 <table class="stack"><thead><tr><th>Statement</th><th>Status</th><th>In Lean</th></tr></thead><tbody>
 <tr><td>The least time in one step and in many steps</td><td>Proved</td><td><code>Growth.one_step</code>, <code>Growth.life</code></td></tr>
-<tr><td>One step cannot be improved at a constant C*</td><td>Proved</td><td><code>steady_sharp</code></td></tr>
+<tr><td>One step cannot be improved: equality at a constant C*, if the fronts have the constant length S and move exactly by the growth law, and Ω rises by exactly C* per new area</td><td>Proved</td><td><code>steady_sharp</code></td></tr>
 <tr><td>Early creep: growth that is faster by a factor g(t), the same for all cracks, and the formula of R5</td><td>Proved</td><td><code>Early.life</code>, <code>Transient.life</code>, <code>Transient.sharp</code></td></tr>
 <tr><td>Every balanced stress field gives an upper value of Ω</td><td>Proved. In Lean, Ω is the least of these values</td><td><code>creepPower_le</code></td></tr>
-<tr><td>The simple formula for a bar in tension with all cracks in one cross-section, and its life</td><td>Proved</td><td><code>creepPower_bar_le</code>, <code>bar_life</code></td></tr>
-<tr><td>Ω is the load times the speed of the ends over n&nbsp;+&nbsp;1</td><td>Textbook result, used for the drawings</td><td>not in Lean</td></tr>
+<tr><td>The simple formula for a bar in tension with all cracks in one cross-section, and its life, if nothing hinders the lateral contraction</td><td>Proved</td><td><code>creepPower_bar_le</code>, <code>bar_life</code></td></tr>
+<tr><td>The program’s values of Ω from above and from below hold for every set of triangles, in plane bodies and bodies of revolution</td><td>Proved without rounding. The code and its rounding are tested</td><td><code>Mesh.two_sides_plane</code>, <code>Mesh.two_sides_ring</code></td></tr>
+<tr><td>Ω is the load times the speed of the ends over n&nbsp;+&nbsp;1</td><td>Proved, if the balanced stress gives the creep rates of a motion that the body can make</td><td><code>real_least</code></td></tr>
 <tr><td>Speed of every crack ≤ D C*<sup>q</sup></td><td>Assumed. It comes from tests with scatter</td><td>a condition</td></tr>
 <tr><td>Ω rises by at least C* times the new area</td><td>Assumed. It is the usual meaning of C*</td><td>a condition</td></tr>
 <tr><td>C(t) is at most the formula with the chosen τ</td><td>Assumed. In our finite element runs τ had to be up to twice its usual value. They cover only cracks that do not grow, in antiplane shear</td><td>a condition</td></tr>
@@ -158,7 +159,7 @@ a{color:var(--blue)}.scroll{overflow-x:auto}
 </div></section>
 
 <footer><div>
-<p class="note">1. A. Mehmanparast et al., 2016, <a href="https://strathprints.strath.ac.uk/79314/">creep crack growth of 316H steel</a>, Table 5, upper line of the long tests. 2. R. A. Ainsworth, 1989, <a href="https://doi.org/10.1007/978-94-009-1117-8_2">Stress redistribution effects on creep crack growth</a>; only the abstract was read. 3. Argonne National Laboratory, <a href="https://www.nrc.gov/docs/ML2009/ML20099A140.pdf">ANL-19/13</a>, pages 80 to 82, on R5. R5 itself was not read. The full list of conditions, sources, tests and corrected faults is in <code>README.md</code> in the folder of this draft, and the proofs are in <code>CrackLife.lean</code>.</p>
+<p class="note">1. A. Mehmanparast et al., 2016, <a href="https://strathprints.strath.ac.uk/79314/">creep crack growth of 316H steel</a>, Table 5, upper line of the long tests. 2. R. A. Ainsworth, 1989, <a href="https://doi.org/10.1007/978-94-009-1117-8_2">Stress redistribution effects on creep crack growth</a>; only the abstract was read. 3. Argonne National Laboratory, <a href="https://www.nrc.gov/docs/ML2009/ML20099A140.pdf">ANL-19/13</a>, pages 80 to 82, on R5. R5 itself was not read. 4. G. A. Webster, R. A. Ainsworth, 1994, High Temperature Component Life Assessment, eqs. 5.19 and 5.20, p. 147. 5. J. Cakstins, 2020, Effect of a Pressurised CO<sub>2</sub> Environment on Deformation and Failure Behaviour of Type 316H Steel Under Creep Conditions, PhD thesis, The University of Manchester, eq. 5.1 and section 3.5. The full list of conditions, sources, tests and corrected faults is in <code>README.md</code> and <code>corrections.md</code> in the folder of this draft. The proofs are in <code>CrackLife.lean</code>, and those of <code>real_least</code> and of the two values of the program in <code>drafts/textbook/CrackLifeNotes.lean</code>.</p>
 </div></footer>
 
 <script type="application/json" id="data">

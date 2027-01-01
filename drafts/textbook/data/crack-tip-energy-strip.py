@@ -1,4 +1,4 @@
-"""Numbers of Section 2.2: the energy flux of the field with a strip of high stress, and a check of the constant C(q).
+"""Energy flux of the field with a strip of high stress, and a check of the constant C(q).
 
 The flux per unit angle is the one of the theorem `strip_density` in CrackTipEnergyNotes.lean. C(q) is compared with the
 definition `creepConstant` of the same file. Run: python crack-tip-energy-strip.py

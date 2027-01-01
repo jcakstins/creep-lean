@@ -3,16 +3,16 @@
 
 <h2>Prediction</h2>
 <p>A characteristic strength $s(T)$ enters the creep rate only through the ratio $\sigma/s$. Its decrease with temperature is expressed as an energy $\theta$:</p>
-<eq n="1">\theta = -R\,T^2\,\frac{\dd\ln s}{\dd T}</eq>
+<eq id="e1">\theta = -R\,T^2\,\frac{\dd\ln s}{\dd T}</eq>
 <symbols>
 $\theta$ | temperature dependence of a strength. A value of 30 kJ/mol means a decrease by 0.47 % per kelvin at 600 °C | kJ/mol
 R.gas
 T
 s
 </symbols>
-<p>Two relations follow for one strength that depends on temperature only. <a href="temperature-test.html">Section 4.3</a> gives the proofs and all conditions.</p>
-<eq n="2">Q - Q_D = \theta\,(n-k)</eq>
-<eq n="3">Q_2 - Q_1 = \theta\,(n_2-n_1)</eq>
+<p>Two relations follow for one strength that depends on temperature only. <a href="temperature-test.html">[[^temperature-test]]</a> gives the proofs and all conditions.</p>
+<eq id="e2">Q - Q_D = \theta\,(n-k)</eq>
+<eq id="e3">Q_2 - Q_1 = \theta\,(n_2-n_1)</eq>
 <symbols>
 Q
 QD
@@ -23,13 +23,13 @@ $Q_1,\ Q_2$ | activation energies at the same two stresses and the same temperat
 </symbols>
 <lean file="stress-exponent/StressExponent.lean" name="line"></lean>
 <lean file="stress-exponent/StressExponent.lean" name="twoStressesLine"></lean>
-<p>Relation (2) needs the activation energy of diffusion and the value of $k$. Relation (3) needs neither. It compares two stresses at one temperature.</p>
+<p>Relation [[:e2]] needs the activation energy of diffusion and the value of $k$. Relation [[:e3]] needs neither. It compares two stresses at one temperature.</p>
 <p>The shear modulus also decreases with temperature. Its value $\theta_G$ serves as the reference. Strengths such as the stress to bow a dislocation between particles are proportional to $G$ and have $\theta = \theta_G$.</p>
 <p><status kind="assumed">Assumption: Frost and Ashby (1982), Table 8.1</status> The shear modulus of ferrite decreases linearly with the temperature, with $c=1.09$ and $T_{\mathrm{M}}=1810$ K:</p>
-<eq n="4">G = G_{300}\left[1 - c\,\frac{T-300\ \mathrm{K}}{T_{\mathrm{M}}}\right]</eq>
+<eq id="e4">G = G_{300}\left[1 - c\,\frac{T-300\ \mathrm{K}}{T_{\mathrm{M}}}\right]</eq>
 <div class="statement"><h3>Temperature dependence of a modulus</h3><status kind="proved"></status>
-<p>If $G$ follows (4) with $G_{300}>0$, and the bracket is positive at the temperature $T\neq0$, then $\ln G$ has the derivative $-\theta_G/(RT^2)$ with</p>
-<eq n="5">\theta_G = \frac{R\,T^2\,c/T_{\mathrm{M}}}{1-c\,(T-300\ \mathrm{K})/T_{\mathrm{M}}}</eq></div>
+<p>If $G$ follows [[:e4]] with $G_{300}>0$, and the bracket is positive at the temperature $T\neq0$, then $\ln G$ has the derivative $-\theta_G/(RT^2)$ with</p>
+<eq id="e5">\theta_G = \frac{R\,T^2\,c/T_{\mathrm{M}}}{1-c\,(T-300\ \mathrm{K})/T_{\mathrm{M}}}</eq></div>
 <symbols>
 $\theta_G$ | temperature dependence of a strength that is proportional to the shear modulus | kJ/mol
 G
@@ -42,7 +42,7 @@ T
 <ol class="proof"><li><h4>Logarithm and derivative</h4>
 <p>$\ln G=\ln G_{300}+\ln[1-c\,(T-300\ \mathrm{K})/T_{\mathrm{M}}]$. The first term is constant. The chain rule gives</p>
 <eq>\frac{\dd\ln G}{\dd T} = \frac{-c/T_{\mathrm{M}}}{1-c\,(T-300\ \mathrm{K})/T_{\mathrm{M}}}</eq></li>
-<li><h4>Insert in the definition</h4><p>Multiplication by $-R\,T^2$, as in (1), gives (5).</p></li></ol>
+<li><h4>Insert in the definition</h4><p>Multiplication by $-R\,T^2$, as in [[:e1]], gives [[:e5]].</p></li></ol>
 <lean file="textbook/StrengthNotes.lean" name="modulus"></lean>
 <div class="box"><h3>Example: ferrite at 600 °C</h3>
 <eq>\begin{aligned}\theta_G &= \frac{0.008314\cdot 873^2\cdot 6.02\cdot10^{-4}}{1-0.345}\\ &= 5.8\ \mathrm{kJ/mol}\end{aligned}</eq></div>
@@ -55,7 +55,7 @@ T
 <tr><td>P3a. $Q$ at $n=3$ equals the activation energy of self-diffusion</td><td>As P1</td><td>Not evaluated. The measured exponents are 7.5 to 10.7, so that $n=3$ is outside the data</td></tr>
 <tr><td>P3b. $\theta$ from creep agrees with $\theta$ of the tensile strength within a factor of 2</td><td>As P1</td><td>Fails. The ratios are 4.2, 2.1, 4.4 and 2.5</td></tr>
 <tr><td>P4. The range of stress with the higher $n$ has the higher $Q$</td><td>Two pairs from a summary of the literature were known and do not count</td><td>Satisfied in 7 of 7 materials. Not significant if each of the 4 sources is counted once ($p=0.06$)</td></tr>
-<tr><td>P5. Relation (2) predicts $Q$ of the lower range within 60 kJ/mol</td><td>As P4</td><td>Fails. The median error is 109 kJ/mol</td></tr>
+<tr><td>P5. Relation [[:e2]] predicts $Q$ of the lower range within 60 kJ/mol</td><td>As P4</td><td>Fails. The median error is 109 kJ/mol</td></tr>
 <tr><td>P6, P7. Size of $\theta$ in Type 316H, and thermally activated obstacles</td><td>At least one result was known</td><td>Descriptions and not tests</td></tr>
 <tr><td>P8. A line in $\ln\minrate$ against $\ln\sigma$ from the slowest test to the creep rate of γ-iron at the tensile strength predicts the fast tests within a factor of 3 in the median</td><td>One case was calculated before, Type 304 at 593 °C</td><td>Fails. It uses the creep law of γ-iron outside the temperatures and stresses of its measurement, and no conclusion uses it</td></tr>
 <tr><td>P9. The 95 % range of $\theta$ of Grade 91 tubes and plates lies above $\theta_G$</td><td>Values of 43 and 39 kJ/mol from the fits of the source to the same tests were known</td><td>Satisfied, but not a blind test</td></tr>
@@ -65,7 +65,7 @@ $p$ | probability of a result at least as extreme if the sign were a matter of c
 sigma
 n
 Q
-$\theta$ | temperature dependence of a strength, equation (1) | kJ/mol
+$\theta$ | temperature dependence of a strength, equation [[:e1]] | kJ/mol
 $\theta_G$ | the same for the shear modulus | kJ/mol
 </symbols>
 
@@ -97,7 +97,7 @@ $\theta_G$ | the same for the shear modulus | kJ/mol
 <li><b>(v)</b> One strength proportional to the modulus that decreases with the duration of the test.</li>
 </ol>
 <p>Descriptions (ii) and (iii) have the form</p>
-<eq n="6">\ln\minrate = -\frac{Q'}{R\,T} + \Phi\bigl(\ln\sigma-\ln s(T)\bigr)</eq>
+<eq id="e6">\ln\minrate = -\frac{Q'}{R\,T} + \Phi\bigl(\ln\sigma-\ln s(T)\bigr)</eq>
 <symbols>
 minrate
 $Q'$ | activation energy at a constant ratio $\sigma/s$, a free constant | kJ/mol
@@ -109,9 +109,9 @@ s
 </symbols>
 <div class="statement"><h3>One curve for all temperatures</h3><status kind="proved"></status>
 <p>Let the creep rate be</p>
-<eq n="7">\rate = D(T)\,\sigma^k F\!\left(\frac{\sigma}{s(T)}\right)</eq>
+<eq id="e7">\rate = D(T)\,\sigma^k F\!\left(\frac{\sigma}{s(T)}\right)</eq>
 <p>Between two temperatures $T_{\mathrm{a}}>0$ and $T_{\mathrm{b}}$, let $D$ have a constant activation energy $Q_D$ and $s$ a constant $\theta$. Then a function $\Phi$ exists such that, for every temperature in this range and every stress,</p>
-<eq n="8">\begin{aligned}\ln\rate &= -\frac{Q_D-k\,\theta}{R\,T}\\ &\quad+\Phi(\ln\sigma-\ln s(T))\end{aligned}</eq>
+<eq id="e8">\begin{aligned}\ln\rate &= -\frac{Q_D-k\,\theta}{R\,T}\\ &\quad+\Phi(\ln\sigma-\ln s(T))\end{aligned}</eq>
 <p>The quantity $\rate\exp[Q'/(RT)]$ with $Q'=Q_D-k\,\theta$ is therefore a function of $\sigma/s(T)$ only.</p></div>
 <symbols>
 $D$ | rate factor, proportional to the coefficient of diffusion. Its activation energy is defined by $\dd\ln D/\dd T=Q_D/(RT^2)$ | depends on $k$
@@ -119,13 +119,13 @@ $F$ | any positive function of the ratio of stress and strength | none
 $k$ | exponent of the law without the strength | none
 $T_{\mathrm{a}},\ T_{\mathrm{b}}$ | ends of the range of temperature | K
 QD
-$\theta$ | temperature dependence of the strength, equation (1) | kJ/mol
+$\theta$ | temperature dependence of the strength, equation [[:e1]] | kJ/mol
 rate
 s
 </symbols>
 <ol class="proof">
 <li><h4>Integrate the definition of $\theta$</h4>
-<p>Equation (1) is $\dd\ln s/\dd T=-\theta/(RT^2)$. The function $\theta/(RT)$ has the same derivative. The difference of both has the derivative zero and is constant between $T_{\mathrm{a}}$ and $T_{\mathrm{b}}$. It is called $c_s$.</p>
+<p>Equation [[:e1]] is $\dd\ln s/\dd T=-\theta/(RT^2)$. The function $\theta/(RT)$ has the same derivative. The difference of both has the derivative zero and is constant between $T_{\mathrm{a}}$ and $T_{\mathrm{b}}$. It is called $c_s$.</p>
 <eq>\ln s = c_s+\frac{\theta}{R\,T}</eq></li>
 <li><h4>The same for the rate factor</h4>
 <eq>\ln D = c_D-\frac{Q_D}{R\,T}</eq></li>
@@ -143,8 +143,8 @@ $u$ | logarithm of the ratio of stress and strength | none
 <lean file="textbook/StrengthNotes.lean" name="oneCurve"></lean>
 <lean file="textbook/StrengthNotes.lean" name="strengthIntegral"></lean>
 <div class="statement"><h3>Two parallel power laws on one curve</h3><status kind="proved"></status>
-<p>Two power laws with the exponents $m_1\neq m_2$ and the constant activation energies $Q_{\mathrm{f}}$ and $Q_{\mathrm{g}}$ act in parallel: $\rate=\mathrm{e}^{A_1-Q_{\mathrm{f}}/(RT)}\sigma^{m_1}+\mathrm{e}^{A_2-Q_{\mathrm{g}}/(RT)}\sigma^{m_2}$. Then equation (6) holds with</p>
-<eq n="9">\begin{aligned}\theta &= \frac{Q_{\mathrm{g}}-Q_{\mathrm{f}}}{m_2-m_1}\\ Q' &= Q_{\mathrm{f}}-m_1\,\theta\end{aligned}</eq>
+<p>Two power laws with the exponents $m_1\neq m_2$ and the constant activation energies $Q_{\mathrm{f}}$ and $Q_{\mathrm{g}}$ act in parallel: $\rate=\mathrm{e}^{A_1-Q_{\mathrm{f}}/(RT)}\sigma^{m_1}+\mathrm{e}^{A_2-Q_{\mathrm{g}}/(RT)}\sigma^{m_2}$. Then equation [[:e6]] holds with</p>
+<eq id="e9">\begin{aligned}\theta &= \frac{Q_{\mathrm{g}}-Q_{\mathrm{f}}}{m_2-m_1}\\ Q' &= Q_{\mathrm{f}}-m_1\,\theta\end{aligned}</eq>
 <p>The strength $s(T)$ is the stress at which both rates are equal.</p></div>
 <symbols>
 $m_1,\ m_2$ | stress exponents of the two power laws | none
@@ -188,7 +188,7 @@ $\theta_G$ | temperature dependence of the shear modulus $G$ | kJ/mol
 $T_{\mathrm{m}}$ | mean temperature of the tests of one product, used as the reference | K
 $s(T_{\mathrm{m}})/s(T)$ | ratio of the strengths at the reference temperature and at the temperature of the test | none
 $Q'$ | activation energy at constant ratio of stress and strength | kJ/mol
-$\Phi$ | common curve of equation (6) | none
+$\Phi$ | common curve of equation [[:e6]] | none
 </symbols>
 <div class="statement"><h3>Result for tubes and plates</h3><status kind="data">Supported by data, within the forms compared</status>
 <p>For tubes from 575 to 675 °C and plates at 575 and 625 °C, a single strength that is proportional to the modulus and constant during the test does not describe the minimum creep rates. This holds for an athermal strength (ii), and for thermally activated bypass whose activation free energy does not increase with stress (iv). Each has an AICc at least 12 above that of (iii). Constant $n$ and $Q$ (i) are excluded as well, with 82 and 23.</p></div>
@@ -210,7 +210,7 @@ $\Phi$ | common curve of equation (6) | none
 
 <h3>A strength that decreases with the duration of the test</h3>
 <p>Description (v) keeps $\theta=\theta_G$, but lets the strength decrease in slow tests, as it does when particles coarsen. It describes the tubes as well as (iii), the plates slightly worse (AICc higher by 4) and the pipe better (lower by 11). In this case the ratio $(Q_2-Q_1)/(n_2-n_1)$ is not a property of one strength. If $n_0\neq0$ and $Q_0$ are the same at both stresses, and $n_1\neq n_2$, it is</p>
-<eq n="10">\frac{Q_2-Q_1}{n_2-n_1} = \frac{Q_0-Q_{\mathrm{c}}}{n_0}</eq>
+<eq id="e10">\frac{Q_2-Q_1}{n_2-n_1} = \frac{Q_0-Q_{\mathrm{c}}}{n_0}</eq>
 <symbols>
 $n_0$ | stress exponent at constant microstructure, equal at both stresses | none
 $Q_0$ | activation energy at constant stress and constant microstructure, equal at both stresses | kJ/mol
@@ -219,10 +219,10 @@ $\beta$ | sensitivity of the creep rate to the ratio of stress and strength | no
 $Q_1,\ Q_2,\ n_1,\ n_2$ | activation energies and exponents of the minimum creep rate at two stresses | kJ/mol, none
 </symbols>
 <lean file="stress-exponent/StressExponent.lean" name="twoStressesSoftening"></lean>
-<p>In Lean, $n_0$ is $k+\beta$ and $Q_0$ is $Q_D+\beta\theta$, with the sensitivity $\beta$ of <a href="rapid-changes.html">section 4.6</a>. The fits give 22, 47 and 41 kJ/mol for pipe, tubes and plates. The values of $\theta$ of description (iii) are 20.5, 47.2 and 41.8 kJ/mol, which is nearly the same. The minimum creep rates of tubes and plates therefore do not separate the two descriptions. <a href="rapid-changes.html">Section 4.6</a> uses other tests for this purpose.</p>
+<p>In Lean, $n_0$ is $k+\beta$ and $Q_0$ is $Q_D+\beta\theta$, with the sensitivity $\beta$ of <a href="rapid-changes.html">[[rapid-changes]]</a>. The fits give 22, 47 and 41 kJ/mol for pipe, tubes and plates. The values of $\theta$ of description (iii) are 20.5, 47.2 and 41.8 kJ/mol, which is nearly the same. The minimum creep rates of tubes and plates therefore do not separate the two descriptions. <a href="rapid-changes.html">[[^rapid-changes]]</a> uses other tests for this purpose.</p>
 
 <h3>Activation energy</h3>
-<p>By equation (8), $Q_D=Q'+k\,\theta$. The value depends on the exponent $k$, which these tests do not determine. For $k=3$, description (iii) requires a rate-controlling process with these activation energies:</p>
+<p>By equation [[:e8]], $Q_D=Q'+k\,\theta$. The value depends on the exponent $k$, which these tests do not determine. For $k=3$, description (iii) requires a rate-controlling process with these activation energies:</p>
 <div class="scroll"><table><thead><tr><th>Product</th><th class="n">$Q_D$ for $k=3$, kJ/mol</th><th class="n">95 % range</th></tr></thead><tbody>
 <tr><td>Pipe</td><td class="n">490</td><td class="n">440 to 560</td></tr>
 <tr><td>Tubes</td><td class="n">375</td><td class="n">335 to 410</td></tr>
@@ -245,10 +245,10 @@ $\Delta n,\ \Delta Q$ | differences of $n$ and $Q$ between the higher and the lo
 $\theta_G$ | temperature dependence of the shear modulus $G$ | kJ/mol
 </symbols>
 <div class="box"><h3>Example: tubes of Grade 91 at 600 °C</h3>
-<p>The fits of the source give $n_1=5.53$ and $Q_1=528$ kJ/mol at 70 MPa, and $n_2=13.6$ and $Q_2=760$ kJ/mol at 160 MPa. Relation (3) gives</p>
+<p>The fits of the source give $n_1=5.53$ and $Q_1=528$ kJ/mol at 70 MPa, and $n_2=13.6$ and $Q_2=760$ kJ/mol at 160 MPa. Relation [[:e3]] gives</p>
 <eq>\theta = \frac{760-528}{13.6-5.53} = 29\ \mathrm{kJ/mol}</eq>
 <p>This is about five times $\theta_G=5.8$ kJ/mol. The value from the individual tests is 47 kJ/mol. The fits of the source use a Larson-Miller form, which fixes the dependence on temperature, and are not independent of the tests.</p></div>
-<p>In all seven materials the range with the higher exponent has the higher activation energy. In the six steels the ratio exceeds $\theta_G$. The sources give no standard errors, and in three rows the values were determined over 100 to 110 K and not at one temperature, as relation (3) requires. The comparison is an indication and no separate proof.</p>
+<p>In all seven materials the range with the higher exponent has the higher activation energy. In the six steels the ratio exceeds $\theta_G$. The sources give no standard errors, and in three rows the values were determined over 100 to 110 K and not at one temperature, as relation [[:e3]] requires. The comparison is an indication and no separate proof.</p>
 
 <h2>Type 316H steel</h2>
 <figure data-figure="h316-rates"></figure>
@@ -258,7 +258,7 @@ sigma
 n
 </symbols>
 <p>For each pair of neighbouring temperatures, $n$ and $Q$ are evaluated at the centre of the range of stress that both share. $Q$ is the finite difference</p>
-<eq n="11">Q = R\,\frac{\ln\bigl[\minrate(\sigma,T_{\mathrm{b}})/\minrate(\sigma,T_{\mathrm{a}})\bigr]}{1/T_{\mathrm{a}}-1/T_{\mathrm{b}}}</eq>
+<eq id="e11">Q = R\,\frac{\ln\bigl[\minrate(\sigma,T_{\mathrm{b}})/\minrate(\sigma,T_{\mathrm{a}})\bigr]}{1/T_{\mathrm{a}}-1/T_{\mathrm{b}}}</eq>
 <symbols>
 $T_{\mathrm{a}},\ T_{\mathrm{b}}$ | lower and higher test temperature | K
 minrate
@@ -266,7 +266,7 @@ sigma
 Q
 R.gas
 </symbols>
-<p>In the present tests $n$ varies little with stress at one temperature, so that relation (3) has little to compare. Relation (2) remains, and it contains $Q_D$.</p>
+<p>In the present tests $n$ varies little with stress at one temperature, so that relation [[:e3]] has little to compare. Relation [[:e2]] remains, and it contains $Q_D$.</p>
 <figure data-figure="h316-line"></figure>
 <symbols>
 QD
@@ -320,14 +320,14 @@ n
 <tr><td>Athermal strength proportional to the modulus, constant during the test</td><td>Excluded</td><td>Possible at 538 to 650 °C with a process of about 460 kJ/mol. With all tests of heat HEDL2990 to 760 °C, AICc is 11 above (iii). Without 538 °C it is the best description</td></tr>
 <tr><td>Bypass of obstacles proportional to the modulus</td><td>Excluded if the activation free energy does not increase with stress</td><td>Possible at 538 to 650 °C. With all tests of heat HEDL2990 to 760 °C, AICc is 18 above (iii). Without 538 °C it is 5 above the best</td></tr>
 <tr><td>Strength with a larger $\theta$</td><td>Possible. For $k=3$, $Q_D$ then exceeds that of self-diffusion</td><td>Possible</td></tr>
-<tr><td>Two parallel power laws</td><td>Possible for the minimum creep rates. In one other tube, tests with changes of stress at 665 and 700 °C speak against them if the microstructure is the same at all stresses (<a href="rapid-changes.html">section 4.6</a>)</td><td>Possible</td></tr>
+<tr><td>Two parallel power laws</td><td>Possible for the minimum creep rates. In one other tube, tests with changes of stress at 665 and 700 °C speak against them if the microstructure is the same at all stresses (<a href="rapid-changes.html">[[rapid-changes]]</a>)</td><td>Possible</td></tr>
 <tr><td>Strength that decreases with the duration of the test</td><td>Possible</td><td>Not evaluated</td></tr>
 </tbody></table></div>
 <p>The strength or process that causes the large ratio is not identified. The value $n\approx10$ is measured and not derived.</p>
 
 <h2>Limits</h2>
 <ul>
-<li>Relations (2) and (3) hold at one temperature. The evaluation assumes constant $\theta$ and $Q'$ over the whole range, as equation (8) requires.</li>
+<li>Relations [[:e2]] and [[:e3]] hold at one temperature. The evaluation assumes constant $\theta$ and $Q'$ over the whole range, as equation [[:e8]] requires.</li>
 <li>Differences between heats are not separated from the scatter. If $n$ differs between the heats, the 95 % range of the tubes is too narrow, because 675 °C is represented by five tests only.</li>
 <li>The plates were evaluated at two temperatures only. All plates tested at 625 °C belong to the two stronger of four heats, which reduces rather than increases $\theta$.</li>
 <li>The data set for Type 316H lists the rates of reference 39 in % per hour. They agree with other tests only if they are read in 1/s. This is assumed. $n$, $Q$ and $\theta$ are not affected.</li>
@@ -336,7 +336,7 @@ n
 
 <div class="box"><h3>Exercise</h3>
 <p>A steel has $n=6$ and $Q=420$ kJ/mol at 80 MPa, and $n=12$ and $Q=450$ kJ/mol at 180 MPa, at the same temperature. Which value of $\theta$ follows for one strength, and is a strength proportional to the modulus compatible with it?</p>
-<details class="more"><summary>Solution</summary><p>The Lean file checks the numbers. Relation (3) gives $\theta=(450-420)/(12-6)=5$ kJ/mol. This is close to $\theta_G$ of ferrite, 6 kJ/mol. The values are compatible with a strength proportional to the modulus. With $k=3$, relation (2) then requires $Q_D = 420-5\cdot3=405$ kJ/mol, far above self-diffusion. The test of the strength says nothing on the origin of this activation energy.</p></details></div>
+<details class="more"><summary>Solution</summary><p>The Lean file checks the numbers. Relation [[:e3]] gives $\theta=(450-420)/(12-6)=5$ kJ/mol. This is close to $\theta_G$ of ferrite, 6 kJ/mol. The values are compatible with a strength proportional to the modulus. With $k=3$, relation [[:e2]] then requires $Q_D = 420-5\cdot3=405$ kJ/mol, far above self-diffusion. The test of the strength says nothing on the origin of this activation energy.</p></details></div>
 
 <h2>Sources</h2>
 <ul>

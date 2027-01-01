@@ -14,7 +14,7 @@
 <p>Every calculation with varying stress, for example of relaxation with elastic follow-up or of cyclic operation, uses such a description. If it has too few variables, it can fit all creep curves and still fail after a change of the stress.</p>
 <h2>Investigation and decision</h2>
 <p>Let the microstructure have one variable $y$ with $\dot y = f(y)$ at constant stress and temperature, and let the creep rate $g(y)$ differ for different $y$. Two specimens with different histories that reach the same creep rate at the time zero then satisfy</p>
-<eq n="1">\rate_1(0)=\rate_2(0)\;\Longrightarrow\;\rate_1(t)=\rate_2(t)\ \text{ for } t\ge0</eq>
+<eq id="e1">\rate_1(0)=\rate_2(0)\;\Longrightarrow\;\rate_1(t)=\rate_2(t)\ \text{ for } t\ge0</eq>
 <symbols>
 $y$ | state variable | none
 $\dot y$ | its rate of change | 1/h
@@ -24,7 +24,7 @@ $\rate_1,\ \rate_2$ | creep rates of the two specimens at the same stress and te
 t
 sigma
 </symbols>
-<status kind="proved">Proved: implication (1), for one variable</status>
+<status kind="proved">Proved: implication [[:e1]], for one variable</status>
 <lean file="textbook/OpenNotes.lean" name="oneVariable"></lean>
 <ul>
 <li><b>Proposal.</b> Creep one specimen at the stress $\sigma$. Let a second one relax from a higher stress to $\sigma$ and continue it at constant $\sigma$. Shift the time until both have the same creep rate, and compare the following curves.</li>

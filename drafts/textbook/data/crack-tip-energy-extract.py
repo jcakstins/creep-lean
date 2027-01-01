@@ -1,4 +1,4 @@
-"""Data of the graphs of chapter 2. Four minutes on 4 cores, with numpy, scipy and sympy.
+"""Data of the graphs on the energy at a crack tip. Four minutes on 4 cores, with numpy, scipy and sympy.
 
 python -B data/crack-tip-energy-extract.py
 

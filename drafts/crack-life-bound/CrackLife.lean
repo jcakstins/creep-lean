@@ -15,6 +15,8 @@ import Mathlib
 * `Early.life`: Theorem 5, Theorem 2 for a growth law that is faster at the start.
 * `Transient.life`: Theorem 6, the same for the formula of R5 for `C(t)`.
 * `Transient.sharp`: Theorem 6 cannot be improved. It is applied there.
+* `walled_life`, `partly_walled_life`: Theorem 4 for a bar whose contraction is hindered in one direction,
+  fully or in part. Both are applied to the wires.
 -/
 open MeasureTheory Set
 noncomputable section
@@ -1516,5 +1518,405 @@ example : least (1 / (1 - 1 / 2)) 3 4 = 2 := by
   <;> norm_num
 
 end Transient
+
+/-! ## A bar whose lateral contraction is hindered in one direction
+
+The second axis is the one along which no strain is possible. The bar is free to contract along the first axis. -/
+
+section Hindered
+variable {Y : Type*} [MeasurableSpace Y] {F : Measure Y} [IsFiniteMeasure F] {H P A n : ℝ}
+
+/-- The factor of hindered contraction on the constant `A` of the creep law. -/
+def wallFactor (n : ℝ) : ℝ := (√3 / 2) ^ (n + 1)
+
+theorem wallFactor_pos (n : ℝ) : 0 < wallFactor n := Real.rpow_pos_of_pos (by positivity) _
+
+/-- Uniform stretching at the rate `e` without strain along the second axis. -/
+def squeeze (e : ℝ) : Tensor :=
+  WithLp.toLp 2 fun i => if i = (2, 2) then e else if i = (0, 0) then -e else 0
+
+/-- Tension `s` along the third axis with the stress `s/2` along the second one. -/
+def walled (s : ℝ) : Tensor :=
+  WithLp.toLp 2 fun i => if i = (2, 2) then s else if i = (1, 1) then s / 2 else 0
+
+theorem mises_walled {s : ℝ} (hs : 0 ≤ s) : mises (walled s) = √3 / 2 * s := by
+  have h : ‖dev (walled s)‖ = √(1 / 2 * s ^ 2) := by
+    rw [EuclideanSpace.norm_eq]; congr 1
+    simp [Fintype.sum_prod_type, Fin.sum_univ_three, dev, walled, trace]; ring
+  rw [mises, h, ← Real.sqrt_mul (by norm_num), show 3 / 2 * (1 / 2 * s ^ 2) = 3 * (s / 2) ^ 2 by ring,
+    Real.sqrt_mul (by norm_num), Real.sqrt_sq (by positivity)]; ring
+
+/-- No stress does more power in the motion `squeeze e` than `2/√3 e` times its equivalent stress. -/
+theorem inner_squeeze_le (s : Tensor) {e : ℝ} (he : 0 ≤ e) :
+    inner ℝ s (squeeze e) ≤ mises s * (2 / √3 * e) := by
+  have h1 : inner ℝ s (squeeze e) = inner ℝ (dev s) (squeeze e) := by
+    simp only [PiLp.inner_apply, dev, trace]
+    simp [Fintype.sum_prod_type, Fin.sum_univ_three, squeeze]; ring
+  have h2 : ‖squeeze e‖ = √2 * e := by
+    rw [EuclideanSpace.norm_eq, ← Real.sqrt_sq he, ← Real.sqrt_mul (by norm_num)]
+    congr 1
+    simp [Fintype.sum_prod_type, Fin.sum_univ_three, squeeze, Real.sqrt_sq he]; ring
+  have h3 : √(3 / 2) * (2 / √3) = √2 := by
+    rw [Real.sqrt_div (by norm_num)]
+    have a : √3 ≠ 0 := by positivity
+    have b : √2 ≠ 0 := by positivity
+    field_simp
+    rw [Real.sq_sqrt (by norm_num)]
+  rw [h1]
+  calc _ ≤ ‖dev s‖ * ‖squeeze e‖ := real_inner_le_norm _ _
+    _ = ‖dev s‖ * (√(3 / 2) * (2 / √3) * e) := by rw [h2, h3]
+    _ = _ := by rw [mises]; ring
+
+/-- Young's inequality for the motion `squeeze`. -/
+theorem squeeze_young {b : ℝ} (hA : 0 < A) (hn : 0 < n) (hb : 0 ≤ b) (s : Tensor) :
+    inner ℝ s (squeeze (√3 / 2 * (A * b ^ n))) ≤ norton A n s + n / (n + 1) * (A * b ^ (n + 1)) := by
+  refine (inner_squeeze_le s (by positivity)).trans ?_
+  have hm := mises_nonneg s
+  have a : √3 ≠ 0 := by positivity
+  have w := Real.geom_mean_le_arith_mean2_weighted (w₁ := 1 / (n + 1)) (w₂ := n / (n + 1))
+    (p₁ := mises s ^ (n + 1)) (p₂ := b ^ (n + 1)) (by positivity) (by positivity)
+    (by positivity) (by positivity) (by field_simp; ring)
+  rw [← Real.rpow_mul hm, ← Real.rpow_mul hb, show (n + 1) * (1 / (n + 1)) = 1 by field_simp,
+    show (n + 1) * (n / (n + 1)) = n by field_simp, Real.rpow_one] at w
+  calc mises s * (2 / √3 * (√3 / 2 * (A * b ^ n))) = A * (mises s * b ^ n) := by field_simp
+    _ ≤ A * (1 / (n + 1) * mises s ^ (n + 1) + n / (n + 1) * b ^ (n + 1)) := mul_le_mul_of_nonneg_left w hA.le
+    _ = _ := by unfold norton; ring
+
+/-- The stretching rate of the lines that meet no crack, if the lines share the load equally and their contraction is
+hindered. -/
+def wallRate (F : Measure Y) (P A n : ℝ) (Z : Set Y) : ℝ := √3 / 2 * (A * (√3 / 2 * (P / F.real Zᶜ)) ^ n)
+
+/-- Motion in which only the lines that meet no crack are stretched. -/
+def wallMotion (F : Measure Y) (H P A n : ℝ) (Z : Set Y) : Motion (Y × ℝ) Tensor :=
+  ⟨(Zᶜ ×ˢ (univ : Set ℝ)).indicator fun _ => squeeze (wallRate F P A n Z), P * (2 * H * wallRate F P A n Z)⟩
+
+/-- **Hindered contraction, lower estimate.** If the lines outside `Z` can be stretched uniformly without strain along the
+second axis while the others stay at rest, the creep power is at least the estimate for the area outside `Z`. For `Z = ∅` this
+is the uniform stretching of the whole bar. -/
+theorem le_creepPower_walled (hA : 0 < A) (hn : 0 < n) (hH : 0 < H) (hP : 0 ≤ P) {Z : Set Y} (hZ : MeasurableSet Z)
+    (hF : 0 < F.real Zᶜ) {K : Set (Motion (Y × ℝ) Tensor)} (hm : wallMotion F H P A n Z ∈ K)
+    (hne : (powers (bar F H) (norton A n) K).Nonempty) :
+    barPower H P (wallFactor n * A) n (F.real Zᶜ) ≤ creepPower (bar F H) (norton A n) K := by
+  classical
+  set s := P / F.real Zᶜ with hs
+  have hs0 : 0 ≤ s := by positivity
+  have c0 : 0 < √3 / 2 := by positivity
+  set b := √3 / 2 * s with hb
+  have hb0 : 0 ≤ b := by positivity
+  set e := √3 / 2 * (A * b ^ n) with he
+  have hS : MeasurableSet (Zᶜ ×ˢ (univ : Set ℝ)) := hZ.compl.prod MeasurableSet.univ
+  let r : Y × ℝ → Tensor := (Zᶜ ×ˢ (univ : Set ℝ)).indicator fun _ => squeeze e
+  let d : Tensor → ℝ := fun t => if t = 0 then 0 else n / (n + 1) * (A * b ^ (n + 1))
+  have hdr : (fun x => d (r x)) = (Zᶜ ×ˢ (univ : Set ℝ)).indicator fun _ => d (squeeze e) := by
+    funext x; by_cases h : x.1 ∈ Z <;> simp [r, indicator, h, d]
+  have hle : d (squeeze e) ≤ n / (n + 1) * (A * b ^ (n + 1)) := by
+    simp only [d]; split_ifs
+    · positivity
+    · exact le_rfl
+  have h := le_creepPower (vol := bar F H) (w := norton A n) (d := d) hm (fun x σ => by
+      by_cases h : x.1 ∈ Z
+      · simpa [wallMotion, indicator, h, d] using norton_nonneg hA.le hn.le σ
+      · have h1 : (wallMotion F H P A n Z).rate x = squeeze e := by simp [wallMotion, wallRate, h, he, hb, hs]
+        simp only [h1, d]
+        split_ifs with h2
+        · rw [h2, inner_zero_right, add_zero]; exact norton_nonneg hA.le hn.le σ
+        · exact squeeze_young hA hn hb0 σ)
+    (by change Integrable (fun x => d (r x)) _; rw [hdr]; exact (integrable_const _).indicator hS) hne
+  refine le_trans ?_ h
+  have hv : (bar F H).real (Zᶜ ×ˢ (univ : Set ℝ)) = 2 * H * F.real Zᶜ := by
+    rw [Measure.real, bar, Measure.prod_prod, ENNReal.toReal_mul]
+    simp only [Measure.restrict_apply_univ, Real.volume_Ioc]
+    rw [ENNReal.toReal_ofReal (by linarith), Measure.real]; ring
+  change _ ≤ P * (2 * H * e) - ∫ x, d (r x) ∂bar F H
+  rw [hdr, integral_indicator hS, setIntegral_const, smul_eq_mul, hv]
+  have hpow : b ^ (n + 1) = b ^ n * b := by
+    rcases hb0.eq_or_lt with h0 | h0
+    · rw [← h0, mul_zero, Real.zero_rpow (by linarith)]
+    · rw [Real.rpow_add h0, Real.rpow_one]
+  have hp : P = s * F.real Zᶜ := by rw [hs]; field_simp
+  have e1 : wallFactor n * s ^ (n + 1) = b ^ (n + 1) := by rw [hb, Real.mul_rpow c0.le hs0, wallFactor]
+  have : 2 * H * F.real Zᶜ * d (squeeze e) ≤ 2 * H * F.real Zᶜ * (n / (n + 1) * (A * b ^ (n + 1))) := by gcongr
+  refine le_trans (le_of_eq ?_) (sub_le_sub_left this _)
+  unfold barPower
+  rw [← hs]
+  calc _ = 2 * H * F.real Zᶜ * (A * (wallFactor n * s ^ (n + 1)) / (n + 1)) := by ring
+    _ = 2 * H * F.real Zᶜ * (A * (b ^ n * b) / (n + 1)) := by rw [e1, hpow]
+    _ = s * F.real Zᶜ * (2 * H * (√3 / 2 * (A * b ^ n))) - 2 * H * F.real Zᶜ * (n / (n + 1) * (A * (b ^ n * b))) := by
+        have : b = √3 / 2 * s := hb
+        generalize b ^ n = X
+        rw [this]; field_simp; ring
+    _ = _ := by rw [← hp, hpow]
+
+/-- The stress field `strips` with half of the axial stress along the second axis. -/
+def wallStrips (F : Measure Y) (P : ℝ) (Z : Set Y) (x : Y × ℝ) : Tensor := by
+  classical exact if x.1 ∈ Z then 0 else walled (P / F.real Zᶜ)
+
+/-- **Hindered contraction, upper estimate.** With any cracks the creep power is at most `(√3/2)^(n+1)` times the estimate of
+Theorem 3a. -/
+theorem creepPower_walled_le (hA : 0 ≤ A) (hn : 0 ≤ n) (hH : 0 < H) (hP : 0 ≤ P) {Z : Set Y} (hZ : MeasurableSet Z)
+    (hF : 0 < F.real Zᶜ) {K : Set (Motion (Y × ℝ) Tensor)} (hK : ∀ m ∈ K, IsAxial F H P Z m ∧ ∀ x, m.rate x (1, 1) = 0) :
+    creepPower (bar F H) (norton A n) K ≤ barPower H P (wallFactor n * A) n (F.real Zᶜ) ∧
+      (powers (bar F H) (norton A n) K).Nonempty := by
+  classical
+  have b : Balances (bar F H) K (wallStrips F P Z) := by
+    intro m hm
+    have e : (fun x => inner ℝ (wallStrips F P Z x) (m.rate x)) = fun x => inner ℝ (strips F P Z x) (m.rate x) := by
+      funext x
+      by_cases h : x.1 ∈ Z
+      · simp [wallStrips, strips, h]
+      · have := (hK m hm).2 x
+        simp [wallStrips, strips, h, tension, PiLp.inner_apply, walled, Fintype.sum_prod_type, Fin.sum_univ_three, this]
+    rw [e]
+    exact strips_balances hH hZ hF (fun m hm => (hK m hm).1) m hm
+  set s := P / F.real Zᶜ with hs
+  have hs0 : 0 ≤ s := by positivity
+  set k := wallFactor n * A * s ^ (n + 1) / (n + 1) with hk
+  have e : (fun x : Y × ℝ => norton A n (wallStrips F P Z x)) = (Zᶜ ×ˢ (univ : Set ℝ)).indicator (fun _ => k) := by
+    funext x
+    by_cases h : x.1 ∈ Z
+    · have : mises (0 : Tensor) = 0 := by
+        have := mises_tension (le_refl (0 : ℝ))
+        rwa [show tension 0 = 0 by ext i; simp [tension]] at this
+      simp [wallStrips, h, indicator, norton, this, Real.zero_rpow (by linarith : n + 1 ≠ 0)]
+    · simp only [wallStrips, h, ite_false, indicator, mem_prod, mem_compl_iff, mem_univ, not_false_eq_true, and_true, ite_true]
+      rw [norton, mises_walled hs0, Real.mul_rpow (by positivity) hs0, hk, wallFactor]; ring
+  have hS : MeasurableSet (Zᶜ ×ˢ (univ : Set ℝ)) := hZ.compl.prod MeasurableSet.univ
+  have hi : Integrable (fun x => norton A n (wallStrips F P Z x)) (bar F H) := e ▸ (integrable_const k).indicator hS
+  refine ⟨(creepPower_le (norton_nonneg hA hn) b hi).trans (le_of_eq ?_), _, _, b, hi, rfl⟩
+  rw [e, integral_indicator hS, setIntegral_const, smul_eq_mul, Measure.real, bar, Measure.prod_prod, ENNReal.toReal_mul]
+  simp only [Measure.restrict_apply_univ, Real.volume_Ioc]
+  rw [ENNReal.toReal_ofReal (by linarith), barPower, ← hs, hk, Measure.real]; ring
+
+/-- For a bundle of wires whose contraction is hindered, and of which the cracks cut some, both estimates are the creep power
+itself. -/
+theorem creepPower_walled_bundle (hA : 0 < A) (hn : 0 < n) (hH : 0 < H) (hP : 0 ≤ P) {Z : Set Y} (hZ : MeasurableSet Z)
+    (hF : 0 < F.real Zᶜ) :
+    creepPower (bar F H) (norton A n) {m | IsAxial F H P Z m ∧ ∀ x, m.rate x (1, 1) = 0}
+      = barPower H P (wallFactor n * A) n (F.real Zᶜ) := by
+  classical
+  obtain ⟨up, ne⟩ := creepPower_walled_le (K := {m | IsAxial F H P Z m ∧ ∀ x, m.rate x (1, 1) = 0}) hA.le hn.le hH hP hZ hF fun m h => h
+  refine le_antisymm up (le_creepPower_walled hA hn hH hP hZ hF ⟨?_, fun x => ?_⟩ ne)
+  · set e := wallRate F P A n Z with he
+    have hS : MeasurableSet (Zᶜ ×ˢ (univ : Set ℝ)) := hZ.compl.prod MeasurableSet.univ
+    refine ⟨fun x => e * x.2, 2 * H * e, rfl, ?_, fun y hy => ⟨by ring, fun z _ => ?_, ?_⟩⟩
+    · have : (fun x => (wallMotion F H P A n Z).rate x (2, 2)) = (Zᶜ ×ˢ (univ : Set ℝ)).indicator fun _ => e := by
+        funext x; by_cases h : x.1 ∈ Z <;> simp [wallMotion, indicator, h, squeeze, he]
+      rw [this]; exact (integrable_const e).indicator hS
+    · have : (wallMotion F H P A n Z).rate (y, z) (2, 2) = e := by simp [wallMotion, hy, squeeze, he]
+      rw [this]
+      simpa using ((hasDerivAt_id z).const_mul e).hasDerivWithinAt
+    · have : (fun z => (wallMotion F H P A n Z).rate (y, z) (2, 2)) = fun _ => e := by
+        funext z; simp [wallMotion, hy, squeeze, he]
+      rw [this]; exact intervalIntegrable_const
+  · by_cases h : x.1 ∈ Z <;> simp [wallMotion, indicator, h, squeeze]
+
+/-- Theorem 2 for a bar whose creep power is estimated with the constant `A₀` at the start and with `A₁` later. -/
+theorem life_of_estimates {X : Type*} [MeasurableSpace X] {D q S T a₀ A₀ A₁ : ℝ} (g : Growth X D q S T)
+    (hD : 0 < D) (hq : 0 < q) (hS : 0 ≤ S) (hT : 0 ≤ T) (hA : 0 ≤ A₁) (hn : 0 ≤ n) (hH : 0 < H)
+    (hP : 0 ≤ P) (Z : ℝ → Set Y) (hZ : ∀ t ∈ Icc 0 T, MeasurableSet (Z t))
+    (low : 0 < F.real (Z 0)ᶜ → barPower H P A₀ n (F.real univ) ≤ g.Ω 0)
+    (high : ∀ t ∈ Icc 0 T, 0 < F.real (Z t)ᶜ → g.Ω t ≤ barPower H P A₁ n (F.real (Z t)ᶜ))
+    (harea : ∀ t ∈ Icc 0 T, F.real (Z t) ≤ a₀ + g.area t)
+    (k : ℕ) (α p : ℕ → ℝ) (α0 : α 0 = 0) (αm : StrictMono α) (reached : α k ≤ g.area T)
+    (room : ∀ i ≤ k, 0 < F.real univ - a₀ - α i)
+    (hp : ∀ i < k, 0 < p i) (pm : ∀ i, i + 1 < k → p i ≤ p (i + 1))
+    (first : 0 < k → p 0 * (α 1 - α 0) = barPower H P A₁ n (F.real univ - a₀ - α 1) - barPower H P A₀ n (F.real univ))
+    (slope : ∀ i, i + 1 < k → p (i + 1) * (α (i + 2) - α (i + 1))
+      = barPower H P A₁ n (F.real univ - a₀ - α (i + 2)) - barPower H P A₁ n (F.real univ - a₀ - α (i + 1))) :
+    ∑ i ∈ Finset.range k, (α (i + 1) - α i) * p i ^ (-q) ≤ D * S * T := by
+  have left : ∀ t ∈ Icc 0 T, F.real univ - a₀ - g.area t ≤ F.real (Z t)ᶜ := by
+    intro t ht
+    rw [measureReal_compl (hZ t ht)]; linarith [harea t ht]
+  have z0 : (0 : ℝ) ∈ Icc 0 T := ⟨le_rfl, hT⟩
+  refine g.life hD hq hS hT k α
+    (fun i => if i = 0 then barPower H P A₀ n (F.real univ) else barPower H P A₁ n (F.real univ - a₀ - α i)) p α0 αm reached
+    ?_ ?_ hp pm ?_
+  · have := left 0 z0; rw [g.area_zero] at this
+    have := room 0 (Nat.zero_le k); rw [α0] at this
+    simpa using low (by linarith)
+  · intro i hi t ht hat
+    have hr := room (i + 1) hi
+    have hl := left t ht
+    rw [hat] at hl
+    simpa using (high t ht (hr.trans_le hl)).trans (barPower_anti hA hn hH.le hP hr hl)
+  · intro i hi
+    rcases i with _ | i
+    · simpa using first hi
+    · simpa using slope i hi
+
+/-- **Theorem 4 with hindered contraction.** No motion has a strain along the second axis, and the uniform stretching without
+this strain is possible. Then Theorem 4 holds if the constant `A` of the creep law is multiplied by `(√3/2)^(n+1)` in all
+estimates. -/
+theorem walled_life {X : Type*} [MeasurableSpace X] {D q S T a₀ : ℝ} (g : Growth X D q S T)
+    (hD : 0 < D) (hq : 0 < q) (hS : 0 ≤ S) (hT : 0 ≤ T) (hA : 0 < A) (hn : 0 < n) (hH : 0 < H)
+    (hP : 0 ≤ P) (Z : ℝ → Set Y) (K : ℝ → Set (Motion (Y × ℝ) Tensor))
+    (hZ : ∀ t ∈ Icc 0 T, MeasurableSet (Z t))
+    (hK : ∀ t ∈ Icc 0 T, ∀ m ∈ K t, IsAxial F H P (Z t) m ∧ ∀ x, m.rate x (1, 1) = 0)
+    (hstretch : wallMotion F H P A n ∅ ∈ K 0)
+    (hΩ : ∀ t ∈ Icc 0 T, g.Ω t = creepPower (bar F H) (norton A n) (K t))
+    (harea : ∀ t ∈ Icc 0 T, F.real (Z t) ≤ a₀ + g.area t)
+    (k : ℕ) (α p : ℕ → ℝ) (α0 : α 0 = 0) (αm : StrictMono α) (reached : α k ≤ g.area T)
+    (room : ∀ i ≤ k, 0 < F.real univ - a₀ - α i)
+    (hp : ∀ i < k, 0 < p i) (pm : ∀ i, i + 1 < k → p i ≤ p (i + 1))
+    (first : 0 < k → p 0 * (α 1 - α 0)
+      = barPower H P (wallFactor n * A) n (F.real univ - a₀ - α 1) - barPower H P (wallFactor n * A) n (F.real univ))
+    (slope : ∀ i, i + 1 < k → p (i + 1) * (α (i + 2) - α (i + 1))
+      = barPower H P (wallFactor n * A) n (F.real univ - a₀ - α (i + 2))
+        - barPower H P (wallFactor n * A) n (F.real univ - a₀ - α (i + 1))) :
+    ∑ i ∈ Finset.range k, (α (i + 1) - α i) * p i ^ (-q) ≤ D * S * T := by
+  have z0 : (0 : ℝ) ∈ Icc 0 T := ⟨le_rfl, hT⟩
+  refine life_of_estimates g hD hq hS hT (mul_pos (wallFactor_pos n) hA).le hn.le hH hP Z hZ (fun h => ?_) (fun t ht h => ?_)
+    harea k α p α0 αm reached room hp pm first slope
+  · have low := le_creepPower_walled hA hn hH hP MeasurableSet.empty
+      (by rw [compl_empty]; exact h.trans_le (measureReal_mono (subset_univ _))) hstretch
+      (creepPower_walled_le hA.le hn.le hH hP (hZ 0 z0) h (hK 0 z0)).2
+    rwa [compl_empty, ← hΩ 0 z0] at low
+  · rw [hΩ t ht]; exact (creepPower_walled_le hA.le hn.le hH hP (hZ t ht) h (hK t ht)).1
+
+/-- **Theorem 4 with contraction that is hindered in part.** Motions may have a strain along the second axis. The uniform
+stretching without this strain is possible. Then Theorem 4 holds if the estimate at the start is multiplied by
+`(√3/2)^(n+1)`. -/
+theorem partly_walled_life {X : Type*} [MeasurableSpace X] {D q S T a₀ : ℝ} (g : Growth X D q S T)
+    (hD : 0 < D) (hq : 0 < q) (hS : 0 ≤ S) (hT : 0 ≤ T) (hA : 0 < A) (hn : 0 < n) (hH : 0 < H)
+    (hP : 0 ≤ P) (Z : ℝ → Set Y) (K : ℝ → Set (Motion (Y × ℝ) Tensor))
+    (hZ : ∀ t ∈ Icc 0 T, MeasurableSet (Z t))
+    (hK : ∀ t ∈ Icc 0 T, ∀ m ∈ K t, IsAxial F H P (Z t) m)
+    (hstretch : wallMotion F H P A n ∅ ∈ K 0)
+    (hΩ : ∀ t ∈ Icc 0 T, g.Ω t = creepPower (bar F H) (norton A n) (K t))
+    (harea : ∀ t ∈ Icc 0 T, F.real (Z t) ≤ a₀ + g.area t)
+    (k : ℕ) (α p : ℕ → ℝ) (α0 : α 0 = 0) (αm : StrictMono α) (reached : α k ≤ g.area T)
+    (room : ∀ i ≤ k, 0 < F.real univ - a₀ - α i)
+    (hp : ∀ i < k, 0 < p i) (pm : ∀ i, i + 1 < k → p i ≤ p (i + 1))
+    (first : 0 < k → p 0 * (α 1 - α 0)
+      = barPower H P A n (F.real univ - a₀ - α 1) - barPower H P (wallFactor n * A) n (F.real univ))
+    (slope : ∀ i, i + 1 < k → p (i + 1) * (α (i + 2) - α (i + 1))
+      = barPower H P A n (F.real univ - a₀ - α (i + 2)) - barPower H P A n (F.real univ - a₀ - α (i + 1))) :
+    ∑ i ∈ Finset.range k, (α (i + 1) - α i) * p i ^ (-q) ≤ D * S * T := by
+  have z0 : (0 : ℝ) ∈ Icc 0 T := ⟨le_rfl, hT⟩
+  refine life_of_estimates g hD hq hS hT hA.le hn.le hH hP Z hZ (fun h => ?_) (fun t ht h => ?_)
+    harea k α p α0 αm reached room hp pm first slope
+  · have low := le_creepPower_walled hA hn hH hP MeasurableSet.empty
+      (by rw [compl_empty]; exact h.trans_le (measureReal_mono (subset_univ _))) hstretch
+      (powers_bar_nonempty hH hn.le (hZ 0 z0) h (hK 0 z0))
+    rwa [compl_empty, ← hΩ 0 z0] at low
+  · rw [hΩ t ht]; exact creepPower_bar_le hA.le hn.le hH hP (hZ t ht) h (hK t ht)
+
+/-- **Gain of the least time.** The factor `c = (√3/2)^(n+1)` on all estimates multiplies the sum by `c^(-q)`. -/
+theorem wall_gain {q : ℝ} (k : ℕ) (δ p : ℕ → ℝ) (hp : ∀ i < k, 0 ≤ p i) :
+    ∑ i ∈ Finset.range k, δ i * (wallFactor n * p i) ^ (-q)
+      = wallFactor n ^ (-q) * ∑ i ∈ Finset.range k, δ i * p i ^ (-q) := by
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  rw [Real.mul_rpow (wallFactor_pos n).le (hp i (Finset.mem_range.1 hi))]; ring
+
+/-- For `n = 3` the factor is 9/16. -/
+theorem wallFactor_three : wallFactor 3 = 9 / 16 := by
+  rw [wallFactor, show (3 : ℝ) + 1 = ((4 : ℕ) : ℝ) by norm_num, Real.rpow_natCast, div_pow,
+    show √3 ^ 4 = (√3 ^ 2) ^ 2 by ring, Real.sq_sqrt (by norm_num)]; norm_num
+
+/-- A factor `c` on the creep power, with the same growth of the cracks. The constant of the growth law becomes `D c^(-q)`. -/
+def Growth.scale {X : Type*} [MeasurableSpace X] {D q S T : ℝ} (g : Growth X D q S T) {c : ℝ} (hc : 0 < c) :
+    Growth X (D * c ^ (-q)) q S T where
+  ν := g.ν
+  C := fun z => c * g.C z
+  v := g.v
+  Ω := fun t => c * g.Ω t
+  C_nonneg := fun z => mul_nonneg hc.le (g.C_nonneg z)
+  v_nonneg := g.v_nonneg
+  law := fun z => (g.law z).trans (le_of_eq (by
+    have := (Real.rpow_pos_of_pos hc q).ne'
+    rw [Real.mul_rpow hc.le (g.C_nonneg z), Real.rpow_neg hc.le]; field_simp))
+  length_le := g.length_le
+  v_int := g.v_int
+  power_int := by simpa only [mul_assoc, IntegrableOn] using g.power_int.const_mul c
+  balance := fun a b h1 h2 h3 => by
+    have := mul_le_mul_of_nonneg_left (g.balance a b h1 h2 h3) hc.le
+    simp only [mul_assoc]
+    rw [integral_const_mul]; linarith
+
+end Hindered
+
+namespace Wires
+
+/-- The uniform stretching without strain along the second axis, for any cut wires. -/
+theorem wall_axial (Z : Set ℝ) : IsAxial F (1 / 2) 1 Z (wallMotion F (1 / 2) 1 1 3 ∅) := by
+  refine ⟨fun x => wallRate F 1 1 3 ∅ * x.2, wallRate F 1 1 3 ∅, ?_, ?_, fun y _ => ⟨by ring, fun z _ => ?_, ?_⟩⟩
+  · simp [wallMotion]
+  · simp only [wallMotion, compl_empty, univ_prod_univ, indicator_univ]; exact integrable_const _
+  · simpa [wallMotion, squeeze] using ((hasDerivAt_id z).const_mul (wallRate F 1 1 3 ∅)).hasDerivWithinAt
+  · simp only [wallMotion, compl_empty, univ_prod_univ, indicator_univ]; exact intervalIntegrable_const
+
+theorem wall_power (a : ℝ) (ha : 0 < a) : barPower (1 / 2) 1 (wallFactor 3 * 1) 3 a = 9 / 16 * (1 / (4 * a ^ 3)) := by
+  rw [← power_eq ha, wallFactor_three]; unfold barPower; ring
+
+/-- `walled_life` applied to the wires of the example above, now with hindered contraction and `n = 3`: two steps of 1/5, from a
+cut share of 1/10 to 1/2. The creep power is 9/16 of the one with free contraction. -/
+example : ∑ i ∈ Finset.range 2, ((i + 1 : ℕ) / 5 - (i : ℕ) / 5 : ℝ)
+    * (9 / 16 * if i = 0 then 5 * (1 / (4 * (7 / 10) ^ 3) - 1 / 4) else
+        5 * (1 / (4 * (1 / 2) ^ 3) - 1 / (4 * (7 / 10) ^ 3)) : ℝ) ^ (-(17 / 20 : ℝ))
+      ≤ 1 * (9 / 16) ^ (-(17 / 20 : ℝ)) * 1 * (4 / 5) := by
+  have c : (0 : ℝ) < 9 / 16 := by norm_num
+  refine walled_life (F := F) (H := 1 / 2) (P := 1) (A := 1) (n := 3) (a₀ := 1 / 10) (growth.scale c) (by positivity)
+    (by norm_num) zero_le_one (by norm_num) one_pos (by norm_num) (by norm_num) zero_le_one cut
+    (fun t => {m | IsAxial F (1 / 2) 1 (cut t) m ∧ ∀ x, m.rate x (1, 1) = 0}) (fun t _ => measurableSet_Iic)
+    (fun t _ m hm => hm) ?_ ?_ ?_ 2 (fun i => (i : ℝ) / 5) _ (by simp) ?_ ?_ ?_ ?_ ?_ ?_ ?_
+  · exact ⟨wall_axial _, fun x => by simp [wallMotion, squeeze]⟩
+  · intro t ht
+    have h := F_rest ht.1 ht.2
+    have hr := rest_pos ht.2
+    rw [creepPower_walled_bundle one_pos (by norm_num) (by norm_num) zero_le_one
+      (by unfold cut; exact measurableSet_Iic) (by rw [h]; exact hr), h, wall_power _ hr]
+    rfl
+  · intro t ht; rw [F_cut ht.1 ht.2]; exact le_of_eq (by rw [← area_eq ht.1]; rfl)
+  · intro a b h; change (a : ℝ) / 5 < b / 5; gcongr
+  · change _ ≤ growth.area (4 / 5); rw [area_eq (by norm_num)]; norm_num
+  · intro i hi
+    have : (i : ℝ) ≤ 2 := by exact_mod_cast hi
+    rw [F_univ]; linarith
+  · intro i hi; interval_cases i <;> norm_num
+  · intro i hi
+    have : i = 0 := by omega
+    subst this; norm_num
+  · intro _
+    rw [F_univ, wall_power _ (by norm_num), wall_power _ (by norm_num)]; norm_num
+  · intro i hi
+    have : i = 0 := by omega
+    subst this
+    rw [F_univ, wall_power _ (by norm_num), wall_power _ (by norm_num)]; norm_num
+
+/-- `partly_walled_life` applied to the same wires with free contraction, for which the smaller estimate at the start is also
+true. -/
+example : ∑ i ∈ Finset.range 2, ((i + 1 : ℕ) / 5 - (i : ℕ) / 5 : ℝ)
+    * (if i = 0 then 5 * (1 / (4 * (7 / 10) ^ 3) - 9 / 64) else
+        5 * (1 / (4 * (1 / 2) ^ 3) - 1 / (4 * (7 / 10) ^ 3)) : ℝ) ^ (-(17 / 20 : ℝ))
+      ≤ 1 * 1 * (4 / 5) := by
+  refine partly_walled_life (F := F) (H := 1 / 2) (P := 1) (A := 1) (n := 3) (a₀ := 1 / 10) growth one_pos
+    (by norm_num) zero_le_one (by norm_num) one_pos (by norm_num) (by norm_num) zero_le_one cut
+    (fun t => {m | IsAxial F (1 / 2) 1 (cut t) m}) (fun t _ => measurableSet_Iic)
+    (fun t _ m hm => hm) (wall_axial _) ?_ ?_ 2 (fun i => (i : ℝ) / 5) _ (by simp) ?_ ?_ ?_ ?_ ?_ ?_ ?_
+  · intro t ht
+    have h := F_rest ht.1 ht.2
+    have hr := rest_pos ht.2
+    rw [creepPower_bundle one_pos (by norm_num) (by norm_num) zero_le_one
+      (by unfold cut; exact measurableSet_Iic) (by rw [h]; exact hr), h, power_eq hr]
+    rfl
+  · intro t ht; rw [F_cut ht.1 ht.2, area_eq ht.1]
+  · intro a b h; change (a : ℝ) / 5 < b / 5; gcongr
+  · rw [area_eq (by norm_num)]; norm_num
+  · intro i hi
+    have : (i : ℝ) ≤ 2 := by exact_mod_cast hi
+    rw [F_univ]; linarith
+  · intro i hi; interval_cases i <;> norm_num
+  · intro i hi
+    have : i = 0 := by omega
+    subst this; norm_num
+  · intro _
+    rw [F_univ, wall_power _ (by norm_num), power_eq (by norm_num)]; norm_num
+  · intro i hi
+    have : i = 0 := by omega
+    subst this
+    rw [F_univ, power_eq (by norm_num), power_eq (by norm_num)]; norm_num
+
+end Wires
 
 end CrackLife

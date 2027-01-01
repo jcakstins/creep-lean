@@ -2,19 +2,19 @@
 <p class="lead">Creep laws with a threshold stress, with thermal activation, with parallel mechanisms or with distributed strengths can all give an exponent above 3. They differ in the way in which the exponent changes with stress. This page derives the exponent of each form as a function of the stress at constant temperature. It also shows what a mean exponent between two stresses does not prove.</p>
 
 <h2>Forms and their trends</h2>
-<p>The exponent is $n=\dd\ln\rate/\dd\ln\sigma$ at constant temperature. In the forms with a strength, $k$ is the exponent without its influence. Under the conditions of <a href="scaling-law.html">Section 4.1</a> and without a length on the list, the creep rate is $\sigma^{m+2}$ times a function of the ratios of strengths and stress, so that $k=m+2$. A velocity proportional to the force has $m=1$ and $k=3$. The thermally activated glide of Section 4.1 has $m=0$ and $k=2$. In the graph and the examples $k=3$ is an example value for all forms.</p>
+<p>The exponent is $n=\dd\ln\rate/\dd\ln\sigma$ at constant temperature. In the forms with a strength, $k$ is the exponent without its influence. Under the conditions of <a href="scaling-law.html">[[^scaling-law]]</a> and without a length on the list, the creep rate is $\sigma^{m+2}$ times a function of the ratios of strengths and stress, so that $k=m+2$. A velocity proportional to the force has $m=1$ and $k=3$. The thermally activated glide of [[^scaling-law]] has $m=0$ and $k=2$. In the graph and the examples $k=3$ is an example value for all forms.</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Form</th><th>Creep rate, apart from a constant</th><th>Exponent $n$</th><th>Trend with increasing stress</th></tr></thead><tbody>
 <tr><td>Threshold stress $s$, $\sigma>s$</td><td>$(\sigma-s)^k$</td><td>$\dfrac{k\,\sigma}{\sigma-s}$</td><td>decreases, towards $k$</td></tr>
 <tr><td>Thermal activation</td><td>$\sigma^k\sinh(\sigma/s)$</td><td>${k+\dfrac{\sigma}{s}\coth\dfrac{\sigma}{s}}$</td><td>increases without bound, from the limit $k+1$ at low stress</td></tr>
 <tr><td>Two parallel power laws, ${n_a\lt n_b}$ and $a>0$</td><td>$\sigma^{n_a}+a\,\sigma^{n_b}$</td><td>${n_a+w\,(n_b-n_a)}$</td><td>increases from the smaller to the larger exponent</td></tr>
 <tr><td>Bounded distribution of strengths, $\sigma\lt s_{\mathrm m}$</td><td>$\sigma^k\left[f+\dfrac{1-f}{S}\right]$</td><td>$k+\beta\,w$</td><td>increases, between $k$ and $k+\beta$</td></tr>
-<tr><td>Unbounded distribution of strengths, integral (2) finite</td><td>$\sigma^{k+\beta}$</td><td>$k+\beta$</td><td>constant</td></tr></tbody></table></div>
+<tr><td>Unbounded distribution of strengths, integral [[:e2]] finite</td><td>$\sigma^{k+\beta}$</td><td>$k+\beta$</td><td>constant</td></tr></tbody></table></div>
 <symbols>
 rate
 sigma
 n
 $k$ | exponent without an influence of a strength | none
-$m$ | power of the force in the law of the velocity, see condition 1 of Section 4.1 | none
+$m$ | power of the force in the law of the velocity, see condition 1 of [[^scaling-law]] | none
 $s$ | strength of the form: threshold stress, or stress parameter of thermal activation | MPa
 $n_a,\ n_b$ | exponents of two parallel mechanisms | none
 $a$ | ratio of the constants of the two mechanisms | MPa$^{n_a-n_b}$
@@ -37,14 +37,14 @@ $S$ | factor by which a region creeps slower below its strength | none
 <p>Tests often give the creep rate at two stresses only. Let $P=\rate/\sigma^k$ be the creep rate divided by the power of stress that is expected without a strength.</p>
 <div class="statement"><h3>Statement 1. Mean exponent</h3><status kind="proved" by="passage"></status>
 <p>Let $0\lt\sigma_1\lt\sigma_2$, let $P$ have the positive values $P_1$ at $\sigma_1$ and $P_2$ at $\sigma_2$, and let $\ln\rate$ be differentiable in $\ln\sigma$ from $\sigma_1$ to $\sigma_2$, the ends included. Then at a stress between them</p>
-<eq n="1">n = k+\frac{\ln(P_2/P_1)}{\ln(\sigma_2/\sigma_1)}</eq></div>
+<eq id="e1">n = k+\frac{\ln(P_2/P_1)}{\ln(\sigma_2/\sigma_1)}</eq></div>
 <ol class="proof">
 <li><h4>Slope of the chord</h4>
 <p>From $\ln\rate=\ln P+k\ln\sigma$ at both stresses,</p>
 <eq>\begin{aligned}&\frac{\ln\rate(\sigma_2)-\ln\rate(\sigma_1)}{\ln\sigma_2-\ln\sigma_1}\\ &\quad= \frac{\ln P_2-\ln P_1+k\,(\ln\sigma_2-\ln\sigma_1)}{\ln\sigma_2-\ln\sigma_1}\end{aligned}</eq>
-<p>This is the right side of (1).</p></li>
+<p>This is the right side of [[:e1]].</p></li>
 <li><h4>Mean value theorem</h4>
-<p>A differentiable function has, at a point between the ends of an interval, the slope of the chord. Applied to $\ln\rate$ as a function of $\ln\sigma$ this gives (1).</p></li>
+<p>A differentiable function has, at a point between the ends of an interval, the slope of the chord. Applied to $\ln\rate$ as a function of $\ln\sigma$ this gives [[:e1]].</p></li>
 </ol>
 <symbols>
 $P$ | creep rate divided by $\sigma^k$ | 1/(h MPa$^k$)
@@ -66,13 +66,13 @@ $S$ | factor between the values of $P$ below and above the transition in the exa
 <p>A steel is not equally strong everywhere. Suppose that a region of the strength $s$ creeps at the rate $\sigma^k\varphi(s/\sigma)$ with any function $\varphi$, and that the creep rates of all regions add up at uniform stress.</p>
 <div class="statement"><h3>Statement 2. Power law from a power distribution</h3><status kind="proved" by="spread"></status>
 <p>Let the density of the regions be proportional to $s^{\beta-1}$ for all $s>0$, and let $\int_0^\infty y^{\beta-1}\varphi(y)\,\dd y$ be finite and positive. Then the sum of the rates is proportional to $\sigma^{k+\beta}$:</p>
-<eq n="2">\begin{aligned}&\int_0^\infty s^{\beta-1}\,\sigma^k\,\varphi\!\left(\frac s\sigma\right)\dd s\\ &\quad= \sigma^{k+\beta}\int_0^\infty y^{\beta-1}\,\varphi(y)\,\dd y\end{aligned}</eq></div>
+<eq id="e2">\begin{aligned}&\int_0^\infty s^{\beta-1}\,\sigma^k\,\varphi\!\left(\frac s\sigma\right)\dd s\\ &\quad= \sigma^{k+\beta}\int_0^\infty y^{\beta-1}\,\varphi(y)\,\dd y\end{aligned}</eq></div>
 <ol class="proof">
 <li><h4>Substitution</h4>
 <p>Let $s=\sigma y$, so that $\dd s=\sigma\,\dd y$ and the limits remain 0 and infinity:</p>
 <eq>\int_0^\infty(\sigma y)^{\beta-1}\,\sigma^k\,\varphi(y)\,\sigma\,\dd y</eq></li>
 <li><h4>Powers of the stress</h4>
-<p>The factor $\sigma^{\beta-1}\cdot\sigma^k\cdot\sigma=\sigma^{k+\beta}$ does not depend on $y$ and stands in front of the integral. This is (2).</p></li>
+<p>The factor $\sigma^{\beta-1}\cdot\sigma^k\cdot\sigma=\sigma^{k+\beta}$ does not depend on $y$ and stands in front of the integral. This is [[:e2]].</p></li>
 </ol>
 <symbols>
 $\varphi$ | creep rate of a region divided by $\sigma^k$, as a function of the ratio of its strength to the stress | 1/(h MPa$^k$)
@@ -91,8 +91,8 @@ $\beta$ | the density of the regions is proportional to $s^{\beta-1}$ | none
 <p>If several mechanisms contribute strain independently of each other, their rates add up.</p>
 <div class="statement"><h3>Statement 3. Mean and variance of the exponents</h3><status kind="proved" by="parallel"></status>
 <p>Let $\rate=\sum_i\rate_i$ with finitely many positive rates whose logarithms are twice differentiable in $\ln\sigma$. Let $n_i$ be the exponent of mechanism $i$ and $w_i=\rate_i/\rate$ its share. Then</p>
-<eq n="3">n = \sum_i w_i\,n_i</eq>
-<eq n="4">\begin{aligned}\frac{\dd n}{\dd\ln\sigma} ={}& \sum_i w_i\,\frac{\dd n_i}{\dd\ln\sigma}\\ &+\sum_i w_i\,(n_i-n)^2\end{aligned}</eq></div>
+<eq id="e3">n = \sum_i w_i\,n_i</eq>
+<eq id="e4">\begin{aligned}\frac{\dd n}{\dd\ln\sigma} ={}& \sum_i w_i\,\frac{\dd n_i}{\dd\ln\sigma}\\ &+\sum_i w_i\,(n_i-n)^2\end{aligned}</eq></div>
 <ol class="proof">
 <li><h4>Exponent of the sum</h4>
 <p>From $\dd\rate_i/\dd\ln\sigma=n_i\,\rate_i$,</p>
@@ -102,12 +102,12 @@ $\beta$ | the density of the regions is proportional to $s^{\beta-1}$ | none
 <eq>\frac{\dd w_i}{\dd\ln\sigma} = w_i\,(n_i-n)</eq>
 <p>The share of a mechanism whose exponent is above the mean increases with stress.</p></li>
 <li><h4>Derivative of the mean</h4>
-<p>Apply the product rule to (3):</p>
+<p>Apply the product rule to [[:e3]]:</p>
 <eq>\begin{aligned}\frac{\dd n}{\dd\ln\sigma} ={}& \sum_i w_i\,\frac{\dd n_i}{\dd\ln\sigma}\\ &+\sum_i w_i\,(n_i-n)\,n_i\end{aligned}</eq></li>
 <li><h4>Variance</h4>
 <p>The shares sum to 1, so that $\sum_i w_i(n_i-n)=n-n=0$. Subtract $n$ times this zero from the last sum:</p>
 <eq>\begin{aligned}&\sum_i w_i(n_i-n)\,n_i\\ &\quad= \sum_i w_i(n_i-n)(n_i-n)\\ &\quad= \sum_i w_i(n_i-n)^2\end{aligned}</eq>
-<p>This gives (4).</p></li>
+<p>This gives [[:e4]].</p></li>
 </ol>
 <symbols>
 $\rate_i$ | creep rate of mechanism $i$ alone | 1/h
@@ -115,7 +115,7 @@ $n_i$ | stress exponent of mechanism $i$ | none
 $w_i$ | share of mechanism $i$ in the creep rate. The shares sum to 1 | none
 n
 </symbols>
-<p>For power laws the $n_i$ are constant, and the first sum in (4) is zero. The second sum is the variance of the exponents, weighted by the shares. It is positive if at least two of the exponents differ, since every share is positive. The exponent of a sum of power laws therefore increases with stress. For two power laws the increase is largest where both contribute equally (exercise 2). In Lean (4) follows from the quotient rule for (3). The steps above lead to the same expression.</p>
+<p>For power laws the $n_i$ are constant, and the first sum in [[:e4]] is zero. The second sum is the variance of the exponents, weighted by the shares. It is positive if at least two of the exponents differ, since every share is positive. The exponent of a sum of power laws therefore increases with stress. For two power laws the increase is largest where both contribute equally (exercise 2). In Lean [[:e4]] follows from the quotient rule for [[:e3]]. The steps above lead to the same expression.</p>
 <figure data-figure="parallel-rates"></figure>
 <symbols>
 $\sigma_0$ | reference stress at which the three rates are equal | MPa
@@ -138,9 +138,9 @@ $n_1,\ n_2$ | exponents of the two mechanisms of the example | none
 <lean file="textbook/StressExponentNotes.lean" name="boundedRate"></lean>
 <div class="statement"><h3>Statement 4. Exponent of a bounded distribution</h3><status kind="proved" by="spreadPassage"></status>
 <p>Let $0\lt\sigma\lt s_{\mathrm m}$, $\beta>0$, $S>1$, $f=(\sigma/s_{\mathrm m})^\beta$, and let all regions have the same stress, so that</p>
-<eq n="5">\rate = B\,\sigma^k\left[f+\frac{1-f}{S}\right]</eq>
+<eq id="e5">\rate = B\,\sigma^k\left[f+\frac{1-f}{S}\right]</eq>
 <p>Then</p>
-<eq n="6">\begin{aligned} n &= k+\beta\,w,\\ w &= \frac{f\,(1-1/S)}{f\,(1-1/S)+1/S}\end{aligned}</eq>
+<eq id="e6">\begin{aligned} n &= k+\beta\,w,\\ w &= \frac{f\,(1-1/S)}{f\,(1-1/S)+1/S}\end{aligned}</eq>
 <p>so that $k\lt n\lt k+\beta$. If $\sigma\ge s_{\mathrm m}\,(S-1)^{-1/\beta}$, then $n\ge k+\beta/2$. For $\sigma\lt s_{\mathrm m}$ this range exists only if $S>2$.</p></div>
 <figure data-figure="strength-distribution"></figure>
 <ol class="proof">
@@ -151,7 +151,7 @@ $n_1,\ n_2$ | exponents of the two mechanisms of the example | none
 <p>From $\ln f=\beta\,(\ln\sigma-\ln s_{\mathrm m})$ follows $\dd f/\dd\ln\sigma=\beta f$.</p></li>
 <li><h4>Exponent</h4>
 <eq>\begin{aligned} n &= k+\frac{\dd}{\dd\ln\sigma}\ln\!\left[f\left(1-\frac1S\right)+\frac1S\right]\\ &= k+\frac{\beta f\,(1-1/S)}{f\,(1-1/S)+1/S}\end{aligned}</eq>
-<p>This is (6).</p></li>
+<p>This is [[:e6]].</p></li>
 <li><h4>Bounds</h4>
 <p>Since $f>0$ and $S>1$, both terms in the denominator of $w$ are positive, and the numerator is one of them. Hence $0\lt w\lt1$.</p></li>
 <li><h4>Range with at least half of the increase</h4>
@@ -170,13 +170,13 @@ $k$ | exponent without an influence of a strength | none
 <div class="statement"><h3>Bounded distribution and two power laws</h3><status kind="proved"></status>
 <p>Under the conditions of statement 4 the exponent increases with stress:</p>
 <eq>\frac{\dd n}{\dd\ln\sigma} = \beta^2\,w\,(1-w) > 0</eq>
-<p>The creep rate (5) is the sum of two power laws with the exponents $k$ and $k+\beta$:</p>
+<p>The creep rate [[:e5]] is the sum of two power laws with the exponents $k$ and $k+\beta$:</p>
 <eq>\rate = \frac BS\,\sigma^k+B\left(1-\frac1S\right)s_{\mathrm m}^{-\beta}\,\sigma^{k+\beta}</eq>
-<p>Conversely, for every sum $A_1\sigma^k+A_2\sigma^{k+\beta}$ with positive $A_1$, $A_2$ and $\beta$ and for every $S>1$ there are positive $B$ and $s_{\mathrm m}$ for which the right side of (5) is equal to this sum.</p></div>
-<p><b>Proof.</b> The second equation is (5) with step 1 and $f=(\sigma/s_{\mathrm m})^\beta$. For the converse choose $B=A_1S$ and $s_{\mathrm m}^\beta=A_1(S-1)/A_2$. The first equation follows from (6), since $\dd f/\dd\ln\sigma=\beta f$ gives $\dd w/\dd\ln\sigma=\beta\,w(1-w)$ by the quotient rule. The result agrees with (4) for the exponents $k$ and $k+\beta$. Creep rates at one temperature and at stresses below $s_{\mathrm m}$ can therefore not distinguish this distribution from two parallel power laws.</p>
+<p>Conversely, for every sum $A_1\sigma^k+A_2\sigma^{k+\beta}$ with positive $A_1$, $A_2$ and $\beta$ and for every $S>1$ there are positive $B$ and $s_{\mathrm m}$ for which the right side of [[:e5]] is equal to this sum.</p></div>
+<p><b>Proof.</b> The second equation is [[:e5]] with step 1 and $f=(\sigma/s_{\mathrm m})^\beta$. For the converse choose $B=A_1S$ and $s_{\mathrm m}^\beta=A_1(S-1)/A_2$. The first equation follows from [[:e6]], since $\dd f/\dd\ln\sigma=\beta f$ gives $\dd w/\dd\ln\sigma=\beta\,w(1-w)$ by the quotient rule. The result agrees with [[:e4]] for the exponents $k$ and $k+\beta$. Creep rates at one temperature and at stresses below $s_{\mathrm m}$ can therefore not distinguish this distribution from two parallel power laws.</p>
 <symbols>
 $A_1,\ A_2$ | constants of the two power laws | 1/(h MPa$^k$), 1/(h MPa$^{k+\beta}$)
-$B$ | constant of the creep rate (5) | 1/(h MPa$^k$)
+$B$ | constant of the creep rate [[:e5]] | 1/(h MPa$^k$)
 </symbols>
 <lean file="textbook/StressExponentNotes.lean" name="boundedIncrease"></lean>
 <lean file="textbook/StressExponentNotes.lean" name="boundedTwo"></lean>
@@ -200,12 +200,12 @@ $B$ | constant of the creep rate (5) | 1/(h MPa$^k$)
 <h2>Threshold stress and thermal activation</h2>
 <div class="statement"><h3>Statement 5. Trend of two known forms</h3><status kind="proved" by="threshold"></status>
 <p><b>Threshold.</b> Let $\rate=B(\sigma-s)^k$ with $k>0$ and $0\lt s\lt\sigma$. Then</p>
-<eq n="7">\begin{aligned} n &= \frac{k\,\sigma}{\sigma-s},\\ \frac{\dd n}{\dd\ln\sigma} &= -\,\frac{n\,(n-k)}{k}\lt 0\end{aligned}</eq>
+<eq id="e7">\begin{aligned} n &= \frac{k\,\sigma}{\sigma-s},\\ \frac{\dd n}{\dd\ln\sigma} &= -\,\frac{n\,(n-k)}{k}\lt 0\end{aligned}</eq>
 <p><b>Thermal activation.</b> Let $\rate=B\,\sigma^k\sinh y$ with $y=\sigma/s$ and $s>0$. Then</p>
-<eq n="8">\begin{aligned} n &= k+y\coth y,\\ \frac{\dd n}{\dd\ln\sigma} &= y\,\frac{\cosh y\,\sinh y-y}{\sinh^2 y}>0\end{aligned}</eq></div>
+<eq id="e8">\begin{aligned} n &= k+y\coth y,\\ \frac{\dd n}{\dd\ln\sigma} &= y\,\frac{\cosh y\,\sinh y-y}{\sinh^2 y}>0\end{aligned}</eq></div>
 <symbols>
-$s$ | threshold stress in (7), stress parameter of thermal activation in (8). With the activation volume $V$ it is $k_{\mathrm B}T/V$ | MPa
-$y$ | in (8): ratio $\sigma/s$ | none
+$s$ | threshold stress in [[:e7]], stress parameter of thermal activation in [[:e8]]. With the activation volume $V$ it is $k_{\mathrm B}T/V$ | MPa
+$y$ | in [[:e8]]: ratio $\sigma/s$ | none
 $B$ | constant of the creep rate | depends on the form
 $k_{\mathrm B},\ V$ | Boltzmann constant and activation volume | J/K, m³
 T
@@ -239,7 +239,7 @@ T
 <lean file="stress-exponent/StressExponent.lean" name="heat"></lean>
 
 <h2>Comparison with tests</h2>
-<p>The sign of $\dd n/\dd\ln\sigma$ at constant temperature would separate a single threshold from the forms of the table whose exponent increases. In the austenitic steels of the draft the sign is not determined: it is positive in 12 of 23 groups of tests at one temperature. In Type 304 steel at 593 °C the exponent is $3.9\pm2.1$ from 69 to 117 MPa (four casts) and $12.0\pm0.9$ from 207 to 241 MPa (33 combinations of cast and condition). In the four casts of the low range alone, the difference between the two ranges is not significant ($p=0.13$), so that an increase is indicated and not established. These data do not discriminate between a single strength and a distribution. <status kind="data"></status> <a href="exponent-data.html">Section 4.5</a> gives the evaluation.</p>
+<p>The sign of $\dd n/\dd\ln\sigma$ at constant temperature would separate a single threshold from the forms of the table whose exponent increases. In the austenitic steels of the draft the sign is not determined: it is positive in 12 of 23 groups of tests at one temperature. In Type 304 steel at 593 °C the exponent is $3.9\pm2.1$ from 69 to 117 MPa (four casts) and $12.0\pm0.9$ from 207 to 241 MPa (33 combinations of cast and condition). In the four casts of the low range alone, the difference between the two ranges is not significant ($p=0.13$), so that an increase is indicated and not established. These data do not discriminate between a single strength and a distribution. <status kind="data"></status> <a href="exponent-data.html">[[^exponent-data]]</a> gives the evaluation.</p>
 <symbols>
 $p$ | probability of a difference at least as large if there is none | none
 n
@@ -247,7 +247,7 @@ n
 
 <h2>Limits</h2>
 <ul>
-<li>The forms are derived at constant temperature and for a material that does not change with stress or time. Strengths that follow the stress are treated in <a href="rapid-changes.html">Section 4.6</a>.</li>
+<li>The forms are derived at constant temperature and for a material that does not change with stress or time. Strengths that follow the stress are treated in <a href="rapid-changes.html">[[^rapid-changes]]</a>.</li>
 <li>The statements are elementary calculus. They show which trend belongs to which form. They do not show which form applies to a steel.</li>
 <li>More than one form can apply at once, and the trend is then not that of a single form. Example: for $\rate\propto(\sigma/s-1)^3+10^{-9}(\sigma/s)^{10}$ the exponent is 6.0 at $\sigma=2s$, 3.4 at $10s$ and 9.7 at $30s$.</li>
 <li>An exponent at one stress does not identify the form. For $k=3$ every form of the table has the exponent 10 at a given stress with suitable constants. Examples are a threshold of $0.7\,\sigma$, two power laws with the exponents 3 and 17 and equal rates, a bounded distribution with $\beta=14$, $S=3$ and $f=1/2$, and an unbounded distribution with $\beta=7$.</li></ul>
@@ -263,7 +263,7 @@ n
 </details></div>
 <div class="box"><h3>Exercise 2</h3>
 <p>Show that the exponent of the sum of two power laws with $n_a\lt n_b$ increases at most by $(n_b-n_a)^2/4$ per unit of $\ln\sigma$.</p>
-<details class="more"><summary>Solution</summary><p>With the share $w$ of mechanism b, the variance in (4) is $w(1-w)(n_b-n_a)^2$. The product $w(1-w)=\tfrac14-(w-\tfrac12)^2$ has its largest value $1/4$ at $w=1/2$, and only there.</p>
+<details class="more"><summary>Solution</summary><p>With the share $w$ of mechanism b, the variance in [[:e4]] is $w(1-w)(n_b-n_a)^2$. The product $w(1-w)=\tfrac14-(w-\tfrac12)^2$ has its largest value $1/4$ at $w=1/2$, and only there.</p>
 <lean file="textbook/StressExponentNotes.lean" name="largestIncrease"></lean>
 </details></div>
 

@@ -58,7 +58,7 @@
     },
     legend: ({ n, k }) => [["line", "red", `(a) threshold stress *σ*_{th} = (1 − *k*/*n*_{i}) *σ*_{0} = ${Book.num(1 - k / n, 2)} *σ*_{0}`], ["line", "blue", "(b) wide distribution of strengths: constant exponent"], ["line", "gold", "(c) thermally activated bypass of obstacles of one strength"], ["dot", "ink", "state before the change, at the stress *σ*_{0}"], ["area", "soft", "changes of the stress by 20 % down and 25 % up"]],
     values: ({ n, k }) => { const s = 1 - k / n, x = 0.8; return [[x > s ? Book.num(((x - s) / (1 - s)) ** k / x ** n, 2) : "0", "rate of law (a) over that of (b) after a reduction by 20 %"], [Book.num(x ** k * Math.exp((n - k) * (x - 1)) / x ** n, 2), "rate of law (c) over that of (b) after a reduction by 20 %"], [Book.num(Math.max(1.5 * x ** (n / k) - 0.5, 0) ** k / 0.7 ** n, 2), "the same for (a) at 0.7 *σ*_{0}, if *σ*_{th} is fitted so that (a) and (b) agree at 0.8 *σ*_{0}"], [Book.num((x ** 1.5 / 0.7) ** (n - k), 2), "the same for (c) at 0.7 *σ*_{0}, if *c* is fitted so that (c) and (b) agree at 0.8 *σ*_{0}"]]; },
-    caption: () => "Calculation for the laws (1) with the same exponent *n*_{i} at *σ*_{0}. Small changes of the stress do not separate the laws. Large ones separate (a) from the others. Laws (b) and (c) differ little if the exponent is fitted as well. @^{c}_{0}: creep rate at *σ*_{0} before the change."
+    caption: () => "Calculation for the laws [[:e1]] with the same exponent *n*_{i} at *σ*_{0}. Small changes of the stress do not separate the laws. Large ones separate (a) from the others. Laws (b) and (c) differ little if the exponent is fitted as well. @^{c}_{0}: creep rate at *σ*_{0} before the change."
   });
   Book.figure("zone-energy", {
     alt: "Energy flux through a circle around the tip of a growing crack against its radius, for a selected exponent", height: 420,
@@ -69,6 +69,6 @@
     },
     legend: () => [["line", "blue", "energy flux through the circle, *Φ* ∝ *r*^{(n−3)/(n−1)}"], ["dash", "red", "energy per crack area that the fracture process needs, *Γ*"], ["dot", "ink", "smallest fracture zone *r*_{0} that receives *Γ*"], ["area", "red", "zones that receive less than *Γ*"]],
     values: ({ n, d }) => { const c = (n - 3) / (n - 1), z = d ** (1 / c); return [[Book.num(c, 2), "power (*n* − 3)/(*n* − 1)"], [z < 0.001 ? Book.num(z * 1e4, 2) + " · 10^{−4}" : Book.num(z, 3), "smallest zone *r*_{0}/*r*_{1}"]]; },
-    caption: () => "Calculation by scaling for the asymptotic field of a growing crack in steady power-law creep, equation (1). *r*_{1}: a reference radius inside this field. The use of a fracture zone with a fixed energy demand is a proposal, not a result."
+    caption: () => "Calculation by scaling for the asymptotic field of a growing crack in steady power-law creep, equation [[:e1]]. *r*_{1}: a reference radius inside this field. The use of a fracture zone with a fixed energy demand is a proposal, not a result."
   });
 }

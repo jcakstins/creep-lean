@@ -3,9 +3,9 @@
 
 <h2>Quantities</h2>
 <p>The creep rate is regarded as a function of the stress and the temperature, $\rate(\sigma,T)$. Its two slopes are the stress exponent and the apparent activation energy:</p>
-<eq n="1">\begin{aligned} n &= \frac{\pd\ln\rate}{\pd\ln\sigma}\bigg|_{T}, & Q &= R\,T^2\,\frac{\pd\ln\rate}{\pd T}\bigg|_{\sigma}\end{aligned}</eq>
+<eq id="e1">\begin{aligned} n &= \frac{\pd\ln\rate}{\pd\ln\sigma}\bigg|_{T}, & Q &= R\,T^2\,\frac{\pd\ln\rate}{\pd T}\bigg|_{\sigma}\end{aligned}</eq>
 <p>For a rate proportional to $\exp(-Q_0/(RT))$ with a constant $Q_0$ the definition gives $Q=Q_0$, since $\dd(-Q_0/(RT))/\dd T = Q_0/(RT^2)$. In the same way the decrease of a strength $s(T)$ with temperature is expressed as an energy. The definition is</p>
-<eq n="2">\theta = -R\,T^2\,\frac{\dd\ln s}{\dd T}</eq>
+<eq id="e2">\theta = -R\,T^2\,\frac{\dd\ln s}{\dd T}</eq>
 <symbols>
 rate
 sigma
@@ -17,10 +17,10 @@ $Q_0$ | on this page, before class (e): constant activation energy in the exampl
 s
 $\theta$ | temperature dependence of a strength, expressed as an energy. Positive if the strength decreases with temperature | kJ/mol
 </symbols>
-<p>A value of $\theta=30$ kJ/mol corresponds to a decrease of the strength by 0.47 % per kelvin at 600 °C. For the shear modulus of the steels and temperatures considered here, $\theta_G$ is 3.7 to 7 kJ/mol (<a href="exponent-data.html#eq-5">equation (5) of Section 4.5</a>). A particle spacing $l$ that does not depend on temperature corresponds to the strength $Gb/l$, which has $\theta=\theta_G$.</p>
+<p>A value of $\theta=30$ kJ/mol corresponds to a decrease of the strength by 0.47 % per kelvin at 600 °C. For the shear modulus of the steels and temperatures considered here, $\theta_G$ is 3.7 to 7 kJ/mol (<a href="exponent-data.html#eq-e5">equation [[exponent-data:e5]] of [[^exponent-data]]</a>). A particle spacing $l$ that does not depend on temperature corresponds to the strength $Gb/l$, which has $\theta=\theta_G$.</p>
 <p><status kind="assumed">Assumption: modulus after Frost and Ashby 1982, Table 8.1</status></p>
 <symbols>
-$\theta_G$ | temperature dependence of the shear modulus, equation (2) with $G$ in place of $s$ | kJ/mol
+$\theta_G$ | temperature dependence of the shear modulus, equation [[:e2]] with $G$ in place of $s$ | kJ/mol
 G
 b
 l
@@ -30,14 +30,14 @@ l
 <lean file="textbook/StressExponentNotes.lean" name="spacingTheta"></lean>
 
 <h2>General form of the creep rate</h2>
-<p>The scaling of <a href="scaling-law.html">Section 4.1</a> is now combined with a second one, in which the lengths keep their values and the modulus changes with the stress.</p>
+<p>The scaling of <a href="scaling-law.html">[[^scaling-law]]</a> is now combined with a second one, in which the lengths keep their values and the modulus changes with the stress.</p>
 <div class="statement"><h3>Statement 1. General form</h3><status kind="proved"></status>
 <p>Let the creep rate be a function of $\sigma>0$, $G>0$, positive lengths $l_i$ and positive strengths $s_j$, let $b>0$ be constant, and let $m$ be a real number. Suppose that for every $c>0$</p>
 <ul>
 <li>(a) multiplication of $\sigma$ and all $s_j$ by $c$ and of all $l_i$ by $1/c$, at constant $G$, multiplies $\rate$ by $c^{m+2}$;</li>
 <li>(b) multiplication of $\sigma$, $G$ and all $s_j$ by $c$, at constant lengths, multiplies $\rate$ by $c^{m}$.</li></ul>
 <p>Then there is a function $F$ with</p>
-<eq n="3">\begin{aligned}\rate = \frac{\sigma^{\,m+2}}{G^2}\;F\bigg(&\frac{\sigma\,l_1}{G\,b},\ \frac{\sigma\,l_2}{G\,b},\ \dots,\\ &\frac{\sigma}{s_1},\ \frac{\sigma}{s_2},\ \dots\bigg)\end{aligned}</eq>
+<eq id="e3">\begin{aligned}\rate = \frac{\sigma^{\,m+2}}{G^2}\;F\bigg(&\frac{\sigma\,l_1}{G\,b},\ \frac{\sigma\,l_2}{G\,b},\ \dots,\\ &\frac{\sigma}{s_1},\ \frac{\sigma}{s_2},\ \dots\bigg)\end{aligned}</eq>
 <p>Without a length and without a strength $F$ is a constant, and $\rate$ is equal to a constant times $\sigma^{m+2}/G^2$.</p></div>
 <symbols>
 $m$ | power of the force in the law of the velocity. A velocity proportional to the force has $m=1$ | none
@@ -46,7 +46,7 @@ $l_i,\ s_j$ | characteristic lengths and strengths of the material | m, MPa
 $F$ | function of the ratios of the applied stress to the strengths of the material. It contains the constant factors, such as the mobility | MPa$^{-m}$/h
 b
 </symbols>
-<p>Condition (a) is the scaling law of Section 4.1, with its conditions. Condition (b) is the second hypothesis of the statement. The section after the proof shows when it holds in the model of Section 4.1.</p>
+<p>Condition (a) is the scaling law of [[^scaling-law]], with its conditions. Condition (b) is the second hypothesis of the statement. The section after the proof shows when it holds in the model of [[^scaling-law]].</p>
 <ol class="proof">
 <li><h4>Reduction to a modulus of 1</h4>
 <p>All quantities are numbers in fixed units. Use (b) with $c=G$ for the point with the stress $\sigma/G$, the modulus 1, the lengths $l_i$ and the strengths $s_j/G$:</p>
@@ -65,7 +65,7 @@ b
 <p>Let $\boldsymbol r(t)$ be the positions of all dislocations, and let $\boldsymbol v(\sigma,G,s_j;\boldsymbol r)$ be their velocities at constant lengths, with $\dd\boldsymbol r/\dd t=\boldsymbol v$ for $t>0$. Let $c>0$, and let the velocities for the stress $c\sigma$, the modulus $cG$ and the strengths $c\,s_j$ be $c^m$ times those for $\sigma$, $G$ and $s_j$ in every arrangement. Then $\boldsymbol r(c^mt)$ is a motion for $c\sigma$, $cG$ and the strengths $c\,s_j$. If a strain $\strain$ that depends on the positions has the limit $\rate$ of $\strain/t$ for $t\to\infty$ in the first motion, then it has the limit $c^m\,\rate$ in the second.</p></div>
 <ol class="proof">
 <li><h4>Force</h4>
-<p>At constant positions each part of the force (1) of Section 4.1 is proportional to $\sigma$ or to $G$. If both are multiplied by $c$, the force is multiplied by $c$. For a velocity $\boldsymbol v=M\boldsymbol f$ with constant $M$ the condition on the velocities then holds with $m=1$.</p></li>
+<p>At constant positions each part of the force [[scaling-law:e1]] of [[^scaling-law]] is proportional to $\sigma$ or to $G$. If both are multiplied by $c$, the force is multiplied by $c$. For a velocity $\boldsymbol v=M\boldsymbol f$ with constant $M$ the condition on the velocities then holds with $m=1$.</p></li>
 <li><h4>Motion</h4>
 <eq>\begin{aligned}\frac{\dd}{\dd t}\,\boldsymbol r(c^mt) &= c^m\,\boldsymbol v(\sigma,G,s_j;\,\boldsymbol r(c^mt))\\ &= \boldsymbol v(c\sigma,cG,c\,s_j;\,\boldsymbol r(c^mt))\end{aligned}</eq></li>
 <li><h4>Creep rate</h4>
@@ -87,30 +87,30 @@ $m$ | power by which the velocities change | none
 <h2>Exponent and activation energy</h2>
 <div class="statement"><h3>Statement 2. Sensitivities</h3><status kind="proved"></status>
 <p>Let finitely many strengths act, and let</p>
-<eq n="4">\begin{aligned}\rate ={}& D(T)\,\sigma^{k}\\ &\times F\!\left(\frac{\sigma}{s_1(T)},\ \frac{\sigma}{s_2(T)},\ \dots\right)\end{aligned}</eq>
+<eq id="e4">\begin{aligned}\rate ={}& D(T)\,\sigma^{k}\\ &\times F\!\left(\frac{\sigma}{s_1(T)},\ \frac{\sigma}{s_2(T)},\ \dots\right)\end{aligned}</eq>
 <p>where $D$, $F$ and all $s_j$ are positive, $D$ and $s_j$ are differentiable in $T$, and $\ln F$ is totally differentiable as a function of the logarithms of its arguments. Then</p>
-<eq n="5">\begin{aligned} n &= k+\sum_j\beta_j,\\ Q &= Q_D+\sum_j\beta_j\,\theta_j\end{aligned}</eq></div>
+<eq id="e5">\begin{aligned} n &= k+\sum_j\beta_j,\\ Q &= Q_D+\sum_j\beta_j\,\theta_j\end{aligned}</eq></div>
 <symbols>
 $D$ | factor of the creep rate that depends on temperature only, for instance through the coefficient of diffusion, $1/G^2$ and $1/T$ | 1/(h MPa$^k$)
 $k$ | exponent of the creep rate without an influence of a strength, $k=m+2$ by statement 1 | none
 $s_j(T)$ | strengths of the material. A length $l$ enters as the strength $Gb/l$ | MPa
 $F$ | function of the ratios $\sigma/s_j$ | none
 $\beta_j$ | sensitivity to the ratio $\sigma/s_j$: $\beta_j=\pd\ln F/\pd\ln(\sigma/s_j)$ | none
-$\theta_j$ | temperature dependence (2) of the strength $s_j$ | kJ/mol
+$\theta_j$ | temperature dependence [[:e2]] of the strength $s_j$ | kJ/mol
 $Q_D$ | activation energy of the rate-controlling process, $Q_D=RT^2\,\dd\ln D/\dd T$. For diffusion it is the activation energy of diffusion, apart from small contributions of $G$ and $1/T$ | kJ/mol
 </symbols>
 <ol class="proof">
-<li><h4>Logarithm of (4)</h4>
+<li><h4>Logarithm of [[:e4]]</h4>
 <p>Let $x=\ln\sigma$ and $z_j=x-\ln s_j(T)$, and let $\Phi=\ln F$ as a function of the $z_j$. Then</p>
 <eq>\ln\rate = \ln D(T)+k\,x+\Phi(z_1,z_2,\dots)</eq></li>
 <li><h4>Derivative with respect to the stress</h4>
 <p>At constant temperature every $z_j$ changes as $x$: $\pd z_j/\pd x=1$. With $\beta_j=\pd\Phi/\pd z_j$ the chain rule gives</p>
 <eq>\begin{aligned} n = \frac{\pd\ln\rate}{\pd x} &= k+\sum_j\frac{\pd\Phi}{\pd z_j}\cdot1\\ &= k+\sum_j\beta_j\end{aligned}</eq></li>
 <li><h4>Derivative with respect to the temperature</h4>
-<p>At constant stress $\pd z_j/\pd T=-\dd\ln s_j/\dd T=\theta_j/(RT^2)$ by (2). Hence</p>
+<p>At constant stress $\pd z_j/\pd T=-\dd\ln s_j/\dd T=\theta_j/(RT^2)$ by [[:e2]]. Hence</p>
 <eq>\frac{\pd\ln\rate}{\pd T} = \frac{Q_D}{RT^2}+\sum_j\beta_j\,\frac{\theta_j}{RT^2}</eq></li>
 <li><h4>Activation energy</h4>
-<p>Multiply by $RT^2$. By (1) the left side is $Q$. This is the second part of (5).</p></li>
+<p>Multiply by $RT^2$. By [[:e1]] the left side is $Q$. This is the second part of [[:e5]].</p></li>
 </ol>
 <symbols>
 $x$ | logarithm of the stress, $x=\ln\sigma$ | none
@@ -123,8 +123,8 @@ $\Phi$ | logarithm of $F$ as a function of the $z_j$ | none
 <h2>One strength</h2>
 <div class="statement"><h3>Statement 3. Relation for one strength</h3><status kind="proved" by="line"></status>
 <p>Under the conditions of statement 2 with a single strength, for every function $F$,</p>
-<eq n="6">Q-Q_D = \theta\,(n-k)</eq></div>
-<p><b>Proof.</b> With one strength (5) reads $n-k=\beta$ and $Q-Q_D=\beta\,\theta$. Insert the first in the second. The sensitivity $\beta$, and with it the form of the law, cancels.</p>
+<eq id="e6">Q-Q_D = \theta\,(n-k)</eq></div>
+<p><b>Proof.</b> With one strength [[:e5]] reads $n-k=\beta$ and $Q-Q_D=\beta\,\theta$. Insert the first in the second. The sensitivity $\beta$, and with it the form of the law, cancels.</p>
 <figure data-figure="energy-line"></figure>
 <symbols>
 $\theta$ | temperature dependence of the strength | kJ/mol
@@ -136,8 +136,8 @@ $F$ | form of the creep law, function of $\sigma/s$ | none
 </symbols>
 <div class="box"><h3>Example with numbers</h3>
 <p>Let $k=3$, $F=(\sigma/s)^7$, $\theta=30$ kJ/mol and $Q_D=280$ kJ/mol. Then $n=3+7=10$ and $Q=280+30\cdot7=490$ kJ/mol. A strength that follows the modulus with $\theta_G=6$ kJ/mol would give $Q=322$ kJ/mol at the same exponent.</p>
-<p>In the reverse direction, heat HEDL2990 of Type 316H steel has $n=10.1\pm0.5$ and $Q=502\pm23$ kJ/mol between 538 and 593 °C at 239 to 372 MPa (<a href="exponent-data.html">Section 4.5</a>). <status kind="data"></status></p>
-<p>With $Q_D=280$ kJ/mol and $k=3$, (6) gives $\theta=31$ kJ/mol. With $\theta=\theta_G=3.7$ kJ/mol it requires $Q_D=476$ kJ/mol. The relation alone does not decide between the two, because $Q_D$ is not measured in the same test.</p>
+<p>In the reverse direction, heat HEDL2990 of Type 316H steel has $n=10.1\pm0.5$ and $Q=502\pm23$ kJ/mol between 538 and 593 °C at 239 to 372 MPa (<a href="exponent-data.html">[[^exponent-data]]</a>). <status kind="data"></status></p>
+<p>With $Q_D=280$ kJ/mol and $k=3$, [[:e6]] gives $\theta=31$ kJ/mol. With $\theta=\theta_G=3.7$ kJ/mol it requires $Q_D=476$ kJ/mol. The relation alone does not decide between the two, because $Q_D$ is not measured in the same test.</p>
 <lean file="textbook/StressExponentNotes.lean" name="lineCases"></lean>
 </div>
 <lean file="stress-exponent/StressExponent.lean" name="line"></lean>
@@ -145,10 +145,10 @@ $F$ | form of the creep law, function of $\sigma/s$ | none
 <h2>Several strengths</h2>
 <div class="statement"><h3>Statement 4. Bounds for several strengths</h3><status kind="proved"></status>
 <p>Under the conditions of statement 2, let $n>k$ and $\beta_j\ge0$ for all $j$, so that an increase of a strength never increases the creep rate. Then</p>
-<eq n="7">\min_{\beta_j>0}\theta_j\ \le\ \frac{Q-Q_D}{n-k}\ \le\ \max_{\beta_j>0}\theta_j</eq></div>
+<eq id="e7">\min_{\beta_j>0}\theta_j\ \le\ \frac{Q-Q_D}{n-k}\ \le\ \max_{\beta_j>0}\theta_j</eq></div>
 <ol class="proof">
 <li><h4>Weighted mean</h4>
-<p>Divide the two equations (5), after $k$ and $Q_D$ have been moved to the left. This is possible since $n-k>0$:</p>
+<p>Divide the two equations [[:e5]], after $k$ and $Q_D$ have been moved to the left. This is possible since $n-k>0$:</p>
 <eq>\begin{aligned}\frac{Q-Q_D}{n-k} &= \frac{\sum_j\beta_j\,\theta_j}{\sum_j\beta_j} = \sum_j w_j\,\theta_j,\\ w_j &= \frac{\beta_j}{\sum_i\beta_i}\end{aligned}</eq></li>
 <li><h4>Weights</h4>
 <p>The condition $\beta_j\ge0$ gives $w_j\ge0$, and the sum of the weights is 1. At least one $\beta_j$ is positive, since their sum is $n-k>0$.</p></li>
@@ -166,13 +166,13 @@ $\theta_j$ | temperature dependence of strength $j$ | kJ/mol
 <lean file="textbook/StressExponentNotes.lean" name="weightedMean"></lean>
 
 <h2>Thermally activated bypass</h2>
-<p>An obstacle can also be passed with the aid of thermal activation. The creep rate then contains a factor $\exp(-\Delta G/(RT))$, in which the activation free energy $\Delta G$ decreases with stress. Statement 4 does not cover this case. In the form (8) below, the exponent of the factor is $-\hat s\,g/(RT/V_0)$. The thermal stress $RT/V_0$ is thus a further characteristic strength. For $\Delta G>0$ an increase of this strength at constant $\hat s$ increases the creep rate, whereas statement 4 requires $\beta_j\ge0$.</p>
+<p>An obstacle can also be passed with the aid of thermal activation. The creep rate then contains a factor $\exp(-\Delta G/(RT))$, in which the activation free energy $\Delta G$ decreases with stress. Statement 4 does not cover this case. In the form [[:e8]] below, the exponent of the factor is $-\hat s\,g/(RT/V_0)$. The thermal stress $RT/V_0$ is thus a further characteristic strength. For $\Delta G>0$ an increase of this strength at constant $\hat s$ increases the creep rate, whereas statement 4 requires $\beta_j\ge0$.</p>
 <p><status kind="assumed">Assumption on the form of the law: Frost and Ashby 1982, eqs 2.5 to 2.7</status></p>
 <div class="statement"><h3>Statement 5. Activation free energy of bypass</h3><status kind="proved"></status>
 <p>Let</p>
-<eq n="8">\begin{aligned}\rate &= A\,D(T)\,\sigma^{k}\exp\!\left(-\frac{\Delta G}{R\,T}\right),\\ \Delta G &= \hat s(T)\,V_0\;g\!\left(\frac{\sigma}{\hat s(T)}\right)\end{aligned}</eq>
+<eq id="e8">\begin{aligned}\rate &= A\,D(T)\,\sigma^{k}\exp\!\left(-\frac{\Delta G}{R\,T}\right),\\ \Delta G &= \hat s(T)\,V_0\;g\!\left(\frac{\sigma}{\hat s(T)}\right)\end{aligned}</eq>
 <p>where $A$ and $V_0$ are constants, $g$ is differentiable, $\theta$ belongs to the differentiable strength $\hat s>0$, $D>0$ is differentiable, and $RT+\theta>0$. Then, for every $g$,</p>
-<eq n="9">\frac{\Delta G}{R\,T} = \frac{Q-Q_D-\theta\,(n-k)}{R\,T+\theta}</eq></div>
+<eq id="e9">\frac{\Delta G}{R\,T} = \frac{Q-Q_D-\theta\,(n-k)}{R\,T+\theta}</eq></div>
 <symbols>
 $\Delta G$ | activation free energy for passing the obstacle | kJ/mol
 $\hat s$ | obstacle strength: stress at which the obstacle is passed without thermal activation | MPa
@@ -192,7 +192,7 @@ $k$ | exponent of the factor in front of the exponential | none
 <p>At constant temperature $\pd z/\pd x=1$. Hence</p>
 <eq>\begin{aligned} n &= k-\frac{\hat s\,V_0\,g'}{R\,T}\\ \Rightarrow\quad \hat s\,V_0\,g' &= -R\,T\,(n-k)\end{aligned}</eq></li>
 <li><h4>Derivative of the activation free energy</h4>
-<p>From (2), $\dd\hat s/\dd T=-\theta\,\hat s/(RT^2)$ and $\pd z/\pd T=\theta/(RT^2)$. The product rule gives</p>
+<p>From [[:e2]], $\dd\hat s/\dd T=-\theta\,\hat s/(RT^2)$ and $\pd z/\pd T=\theta/(RT^2)$. The product rule gives</p>
 <eq>\begin{aligned}\frac{\pd\Delta G}{\pd T} &= \frac{\dd\hat s}{\dd T}V_0\,g+\hat s\,V_0\,g'\,\frac{\pd z}{\pd T}\\ &= \frac{\theta}{R\,T^2}\left(-\Delta G+\hat s\,V_0\,g'\right)\end{aligned}</eq></li>
 <li><h4>Apparent activation energy</h4>
 <p>The quotient rule for $\Delta G/(RT)$ adds a term from $1/T$:</p>
@@ -200,14 +200,14 @@ $k$ | exponent of the factor in front of the exponential | none
 <li><h4>Elimination of $g'$</h4>
 <p>Insert step 2, and write $\Delta G=(\Delta G/RT)\,RT$:</p>
 <eq>Q = Q_D+\theta\,(n-k)+\frac{\Delta G}{R\,T}\,(R\,T+\theta)</eq>
-<p>Since $RT+\theta>0$, this can be solved for $\Delta G/(RT)$. The result is (9).</p></li>
+<p>Since $RT+\theta>0$, this can be solved for $\Delta G/(RT)$. The result is [[:e9]].</p></li>
 </ol>
 <symbols>
 $x$ | logarithm of the stress | none
 $z$ | logarithm of the ratio $\sigma/\hat s$ | none
 $g'$ | derivative of $g$ with respect to $z$. It is negative if $\Delta G$ decreases with stress | none
 </symbols>
-<p>By step 5 the activation energy lies above the line (6) by $\Delta G\,(1+\theta/(RT))$, which is positive for $\Delta G>0$ and $RT+\theta>0$. Bypass of an obstacle can therefore give a high $Q$ although its strength has a small $\theta$. Example: $\Delta G=155$ kJ/mol $\cdot\,(\hat s/\hat s_0)(1-\sigma/\hat s)$ with $\hat s$ proportional to the modulus and $\hat s=\hat s_0=850$ MPa at 621 °C and $\theta=4.33$ kJ/mol gives $n=10.4$ and $Q=471$ kJ/mol at 300 MPa for $k=3$ and $Q_D=280$ kJ/mol. The ratio $(Q-Q_D)/(n-k)$ is 26 kJ/mol and thus far above $\theta$. In this example $Q$ decreases with stress.</p>
+<p>By step 5 the activation energy lies above the line [[:e6]] by $\Delta G\,(1+\theta/(RT))$, which is positive for $\Delta G>0$ and $RT+\theta>0$. Bypass of an obstacle can therefore give a high $Q$ although its strength has a small $\theta$. Example: $\Delta G=155$ kJ/mol $\cdot\,(\hat s/\hat s_0)(1-\sigma/\hat s)$ with $\hat s$ proportional to the modulus and $\hat s=\hat s_0=850$ MPa at 621 °C and $\theta=4.33$ kJ/mol gives $n=10.4$ and $Q=471$ kJ/mol at 300 MPa for $k=3$ and $Q_D=280$ kJ/mol. The ratio $(Q-Q_D)/(n-k)$ is 26 kJ/mol and thus far above $\theta$. In this example $Q$ decreases with stress.</p>
 <symbols>
 $\hat s_0$ | obstacle strength at 621 °C in the example | MPa
 </symbols>
@@ -219,8 +219,8 @@ $\hat s_0$ | obstacle strength at 621 °C in the example | MPa
 
 <h2>Stress of equal rates of two mechanisms</h2>
 <div class="statement"><h3>Statement 6. Temperature dependence of the stress of equal rates</h3><status kind="proved"></status>
-<p>Let two creep laws a and b have equal rates at the stress $\sigma_\times(T)$ for all temperatures near $T$. At this stress and temperature let them have the exponents $n_a\ne n_b$ and the activation energies $Q_a$ and $Q_b$. Let both $\ln\rate$ be totally differentiable in $(\ln\sigma,T)$ there, and $\ln\sigma_\times$ differentiable in $T$. Then $\sigma_\times$ has, in the sense of (2),</p>
-<eq n="10">\theta_\times = \frac{Q_b-Q_a}{n_b-n_a}</eq></div>
+<p>Let two creep laws a and b have equal rates at the stress $\sigma_\times(T)$ for all temperatures near $T$. At this stress and temperature let them have the exponents $n_a\ne n_b$ and the activation energies $Q_a$ and $Q_b$. Let both $\ln\rate$ be totally differentiable in $(\ln\sigma,T)$ there, and $\ln\sigma_\times$ differentiable in $T$. Then $\sigma_\times$ has, in the sense of [[:e2]],</p>
+<eq id="e10">\theta_\times = \frac{Q_b-Q_a}{n_b-n_a}</eq></div>
 <ol class="proof">
 <li><h4>Equality near $T$</h4>
 <eq>\ln\rate_a\big(\sigma_\times(T),T\big) = \ln\rate_b\big(\sigma_\times(T),T\big)</eq></li>
@@ -230,7 +230,7 @@ $\hat s_0$ | obstacle strength at 621 °C in the example | MPa
 <li><h4>Solution</h4>
 <p>Since $n_a\ne n_b$,</p>
 <eq>\frac{\dd\ln\sigma_\times}{\dd T} = -\frac{1}{R\,T^2}\;\frac{Q_b-Q_a}{n_b-n_a}</eq>
-<p>Comparison with (2) gives (10).</p></li>
+<p>Comparison with [[:e2]] gives [[:e10]].</p></li>
 </ol>
 <symbols>
 $\sigma_\times$ | stress at which the two creep laws give the same rate | MPa
@@ -249,7 +249,7 @@ $\rate_a,\ \rate_b$ | their creep rates | 1/h
 <ul>
 <li><b>(a) One strength.</b> Under the conditions of statement 3 at both stresses, with the same $F$: $\Delta Q=\theta\,\Delta n$.</li>
 <li><b>(b) Bypass.</b> Under the conditions of statement 5 at both stresses, with $\Delta G(\sigma_2)\le\Delta G(\sigma_1)$: $\Delta Q\le\theta\,\Delta n$.</li>
-<li><b>(c) Two parallel power laws.</b> The creep rate is the sum of two power laws with the exponents $n_a\ne n_b$ and the activation energies $Q_a,Q_b$: $\Delta Q=\theta_\times\,\Delta n$ with $\theta_\times$ of (10).</li>
+<li><b>(c) Two parallel power laws.</b> The creep rate is the sum of two power laws with the exponents $n_a\ne n_b$ and the activation energies $Q_a,Q_b$: $\Delta Q=\theta_\times\,\Delta n$ with $\theta_\times$ of [[:e10]].</li>
 <li><b>(d) Several strengths.</b> Under the conditions of statement 2 at both stresses, with $n_2>n_1$ and no $\beta_j$ that decreases from $\sigma_1$ to $\sigma_2$: at least one strength whose $\beta_j$ increases has $\theta_j\ge\Delta Q/\Delta n$.</li>
 <li><b>(e) Strength that decreases with the duration of the test.</b> See below: the ratio is not bounded by $\theta$.</li></ul></div>
 <symbols>
@@ -262,7 +262,7 @@ $\beta_j$ | sensitivity to the ratio $\sigma/s_j$ at the stress considered | non
 <figure data-figure="two-stress-classes"></figure>
 
 <h3>Proof of (a)</h3>
-<p>Write (6) for both stresses, $Q_1-Q_D=\theta(n_1-k)$ and $Q_2-Q_D=\theta(n_2-k)$, and subtract. The temperature is the same, so that $Q_D$ and $\theta$ have the same values in both equations.</p>
+<p>Write [[:e6]] for both stresses, $Q_1-Q_D=\theta(n_1-k)$ and $Q_2-Q_D=\theta(n_2-k)$, and subtract. The temperature is the same, so that $Q_D$ and $\theta$ have the same values in both equations.</p>
 <h3>Proof of (b)</h3>
 <p>Step 5 of statement 5 at both stresses gives</p>
 <eq>\begin{aligned}\Delta Q ={}& \theta\,\Delta n+\left(1+\frac{\theta}{R\,T}\right)\\ &\times\big[\Delta G(\sigma_2)-\Delta G(\sigma_1)\big]\end{aligned}</eq>
@@ -271,9 +271,9 @@ $\beta_j$ | sensitivity to the ratio $\sigma/s_j$ at the stress considered | non
 <eq>\begin{aligned} Q-Q_D &= (n-k)\,(R\,T+2\,\theta)\\ \Rightarrow\quad \frac{\Delta Q}{\Delta n} &= R\,T+2\,\theta > \theta\end{aligned}</eq>
 <p>for $\theta>0$. At 850 K with $\theta=5$ kJ/mol, $k=3$ and $\Delta G/(RT)=2$ at $\sigma_1$, twice the stress reduces the exponent from 5 to 4, and the ratio is 17 kJ/mol. The test with two stresses therefore uses (b) only if $n$ increases with stress.</p>
 <symbols>
-$g(y)$ | function of the activation free energy in (8), with $y=\sigma/\hat s$ | none
+$g(y)$ | function of the activation free energy in [[:e8]], with $y=\sigma/\hat s$ | none
 $\hat s$ | obstacle strength, with the temperature dependence $\theta$ | MPa
-$V_0$ | constant of the activation free energy in (8) | kJ/(mol MPa)
+$V_0$ | constant of the activation free energy in [[:e8]] | kJ/(mol MPa)
 $k$ | exponent without an influence of a strength | none
 </symbols>
 <lean file="textbook/StressExponentNotes.lean" name="bypassInverse"></lean>
@@ -292,7 +292,7 @@ $k$ | exponent without an influence of a strength | none
 </ol>
 <p>In the plane of $n$ and $Q$ all states of the sum lie on the straight line between $(n_a,Q_a)$ and $(n_b,Q_b)$.</p>
 <h3>Proof of (d)</h3>
-<p>By (5), $\Delta n=\sum_j\Delta\beta_j$ and $\Delta Q=\sum_j\Delta\beta_j\,\theta_j$ with the changes $\Delta\beta_j\ge0$ of the sensitivities. Since $\Delta n>0$, the ratio $\Delta Q/\Delta n$ is a mean of the $\theta_j$ with the weights $\Delta\beta_j/\Delta n$, as in statement 4. The largest $\theta_j$ with a positive weight is not smaller than this mean. The sign of the $\beta_j$ themselves is not used.</p>
+<p>By [[:e5]], $\Delta n=\sum_j\Delta\beta_j$ and $\Delta Q=\sum_j\Delta\beta_j\,\theta_j$ with the changes $\Delta\beta_j\ge0$ of the sensitivities. Since $\Delta n>0$, the ratio $\Delta Q/\Delta n$ is a mean of the $\theta_j$ with the weights $\Delta\beta_j/\Delta n$, as in statement 4. The largest $\theta_j$ with a positive weight is not smaller than this mean. The sign of the $\beta_j$ themselves is not used.</p>
 <symbols>
 $w,\ \Delta w$ | share of mechanism b in the creep rate, and its difference between the two stresses | none
 $\Delta\beta_j$ | change of the sensitivity $\beta_j$ from $\sigma_1$ to $\sigma_2$ | none
@@ -307,11 +307,11 @@ $\Delta\beta_j$ | change of the sensitivity $\beta_j$ from $\sigma_1$ to $\sigma
 <p>If precipitates coarsen or subgrains grow during the test, a slow test ends with a weaker material. The duration is taken as inversely proportional to the creep rate, and the change of the microstructure as accelerated by diffusion with the activation energy $Q_c$.</p>
 <div class="statement"><h3>Statement 7 (e)</h3><status kind="proved"></status>
 <p>Let the creep rate be a differentiable solution of</p>
-<eq n="11">\begin{aligned}\ln\rate ={}& \ln D(T)+k\ln\sigma\\ &+\Phi(\ln\sigma-\ln s),\\ \ln s ={}& \ln s_0(T)\\ &+H\!\left(\ln\rate+\frac{Q_c}{R\,T}\right)\end{aligned}</eq>
+<eq id="e11">\begin{aligned}\ln\rate ={}& \ln D(T)+k\ln\sigma\\ &+\Phi(\ln\sigma-\ln s),\\ \ln s ={}& \ln s_0(T)\\ &+H\!\left(\ln\rate+\frac{Q_c}{R\,T}\right)\end{aligned}</eq>
 <p>with differentiable $\Phi$, $H$, $\ln D$ and $\ln s_0$, and let $\theta$ belong to $s_0$. Let $\beta=\Phi'$ and $\eta=H'$ at the stress considered, $n_0=k+\beta$ and $Q_0=Q_D+\beta\,\theta$. Then</p>
-<eq n="12">\begin{aligned}(1+\beta\eta)\,n &= n_0,\\ (1+\beta\eta)\,(Q-Q_c) &= Q_0-Q_c\end{aligned}</eq>
+<eq id="e12">\begin{aligned}(1+\beta\eta)\,n &= n_0,\\ (1+\beta\eta)\,(Q-Q_c) &= Q_0-Q_c\end{aligned}</eq>
 <p>If $\beta$ is the same at both stresses and $n_0\ne0$, then</p>
-<eq n="13">\Delta Q = \frac{Q_0-Q_c}{n_0}\;\Delta n</eq></div>
+<eq id="e13">\Delta Q = \frac{Q_0-Q_c}{n_0}\;\Delta n</eq></div>
 <symbols>
 $s$ | strength during the test at the minimum creep rate | MPa
 $s_0$ | its part that depends on temperature only | MPa
@@ -324,7 +324,7 @@ $n_0$ | stress exponent at constant microstructure, that is, for constant $H$ | 
 $Q_0$ | activation energy at constant microstructure. It replaces the constant $Q_0$ of the first example | kJ/mol
 $Q_D$ | activation energy of the rate-controlling process | kJ/mol
 </symbols>
-<details class="more"><summary>Proof of (12) and (13)</summary>
+<details class="more"><summary>Proof of [[:e12]] and [[:e13]]</summary>
 <ol class="proof">
 <li><h4>Derivative with respect to $\ln\sigma$</h4>
 <p>At constant temperature the argument of $H$ changes by $n$ and the argument of $\Phi$ by $1-\eta n$ per unit of $\ln\sigma$:</p>
@@ -336,11 +336,11 @@ $Q_D$ | activation energy of the rate-controlling process | kJ/mol
 <p>Collect $Q$ and subtract $(1+\beta\eta)\,Q_c$ on both sides:</p>
 <eq>\begin{aligned}(1+\beta\eta)\,Q &= Q_D+\beta\,\theta+\beta\eta\,Q_c\\ (1+\beta\eta)(Q-Q_c) &= Q_0-Q_c\end{aligned}</eq></li>
 <li><h4>Elimination of $\eta$</h4>
-<p>For $n_0\ne0$ the factor $1+\beta\eta$ is not zero. Divide the second equation (12) by the first:</p>
+<p>For $n_0\ne0$ the factor $1+\beta\eta$ is not zero. Divide the second equation [[:e12]] by the first:</p>
 <eq>Q-Q_c = \frac{Q_0-Q_c}{n_0}\;n</eq>
-<p>At the same temperature and with the same $\beta$ the fraction has the same value at both stresses. Subtraction gives (13).</p></li>
+<p>At the same temperature and with the same $\beta$ the fraction has the same value at both stresses. Subtraction gives [[:e13]].</p></li>
 </ol></details>
-<p>The draft states (12) for $\beta\ge0$ and $\eta\ge0$, which is the case of a strength that decreases with time. The proof does not need these signs. For a positive ratio (13) can be far above $\theta$. In the Lean example $\theta=6$ kJ/mol, $Q_D=488$, $Q_c=230$ kJ/mol, $k=3$ and $\beta=7$ give $n_0=10$, $Q_0=530$ kJ/mol and $\Delta Q/\Delta n=(530-230)/10=30$ kJ/mol. The draft states the second equation (12) as $(1+\beta\eta)\,Q=Q_0+\beta\eta\,Q_c$, and <code>durationForm</code> leads from it to (12).</p>
+<p>The draft states [[:e12]] for $\beta\ge0$ and $\eta\ge0$, which is the case of a strength that decreases with time. The proof does not need these signs. For a positive ratio [[:e13]] can be far above $\theta$. In the Lean example $\theta=6$ kJ/mol, $Q_D=488$, $Q_c=230$ kJ/mol, $k=3$ and $\beta=7$ give $n_0=10$, $Q_0=530$ kJ/mol and $\Delta Q/\Delta n=(530-230)/10=30$ kJ/mol. The draft states the second equation [[:e12]] as $(1+\beta\eta)\,Q=Q_0+\beta\eta\,Q_c$, and <code>durationForm</code> leads from it to [[:e12]].</p>
 <lean file="stress-exponent/StressExponent.lean" name="softening"></lean>
 <lean file="stress-exponent/StressExponent.lean" name="twoStressesSoftening"></lean>
 <lean file="textbook/StressExponentNotes.lean" name="durationForm"></lean>
@@ -353,14 +353,14 @@ $Q_D$ | activation energy of the rate-controlling process | kJ/mol
 <tr><td>(c) Two parallel power laws</td><td>equal to $\theta_\times$</td><td>property of the stress of equal rates, not of a strength</td></tr>
 <tr><td>(d) Several strengths, no $\beta_j$ decreasing with stress</td><td>at most the largest $\theta_j$ among those with increasing $\beta_j$</td><td>at least one strength decreases faster than the modulus</td></tr>
 <tr><td>(e) Strength that decreases with the duration, same $\beta$ at both stresses</td><td>$(Q_0-Q_c)/n_0$</td><td>no conclusion on $\theta$</td></tr></tbody></table></div>
-<p>In Grade 91 tubes between 575 and 675 °C the evaluation of the minimum creep rates gives 47 kJ/mol with a 95 % range of 40 to 55 kJ/mol, and $\theta_G=6.0$ kJ/mol. Within the forms examined, a single athermal strength proportional to the modulus is excluded there, and so is bypass of such obstacles with an activation free energy that does not increase with stress. Class (e) describes the same tests equally well. <status kind="data"></status> <a href="exponent-data.html">Section 4.5</a> gives the data, the other products and the limits of this result.</p>
+<p>In Grade 91 tubes between 575 and 675 °C the evaluation of the minimum creep rates gives 47 kJ/mol with a 95 % range of 40 to 55 kJ/mol, and $\theta_G=6.0$ kJ/mol. Within the forms examined, a single athermal strength proportional to the modulus is excluded there, and so is bypass of such obstacles with an activation free energy that does not increase with stress. Class (e) describes the same tests equally well. <status kind="data"></status> <a href="exponent-data.html">[[^exponent-data]]</a> gives the data, the other products and the limits of this result.</p>
 
 <h2>Limits</h2>
 <ul>
 <li>The statements hold at one temperature. An evaluation needs tests over a range of temperature and assumes that $\theta$ and $Q_D$ are constant in this range.</li>
 <li>The test requires that $n$ changes with stress. For a constant exponent $\Delta n=0$, and no ratio can be formed.</li>
-<li>The classes are examples of mechanisms and not a complete list. Strengths in (a) to (d) depend on temperature only. <a href="rapid-changes.html">Section 4.6</a> treats strengths that follow the stress.</li>
-<li>That high exponents are accompanied by high activation energies was known, and a friction stress that decreases with temperature had been proposed as the reason for 25Cr-35Ni steels (Kondo et al. 1985). Equation (10) is given by Frost and Ashby (1982). Equation (6) for an arbitrary $F$, statement 4 and the use of statement 7 as a test without $Q_D$ were not found in a limited search.</li></ul>
+<li>The classes are examples of mechanisms and not a complete list. Strengths in (a) to (d) depend on temperature only. <a href="rapid-changes.html">[[^rapid-changes]]</a> treats strengths that follow the stress.</li>
+<li>That high exponents are accompanied by high activation energies was known, and a friction stress that decreases with temperature had been proposed as the reason for 25Cr-35Ni steels (Kondo et al. 1985). Equation [[:e10]] is given by Frost and Ashby (1982). Equation [[:e6]] for an arbitrary $F$, statement 4 and the use of statement 7 as a test without $Q_D$ were not found in a limited search.</li></ul>
 
 <div class="box"><h3>Exercise 1</h3>
 <p>At 621 °C, where $RT=7.43$ kJ/mol, a steel has $n_1=5$, $Q_1=400$ kJ/mol and $n_2=12$, $Q_2=414$ kJ/mol, with negligible errors. Which of the classes (a) and (b) are compatible with obstacles whose strength is proportional to the modulus, $\theta_G=6$ kJ/mol?</p>
@@ -368,7 +368,7 @@ $Q_D$ | activation energy of the rate-controlling process | kJ/mol
 <lean file="textbook/StressExponentNotes.lean" name="exerciseBypass"></lean>
 </details></div>
 <div class="box"><h3>Exercise 2</h3>
-<p>For the threshold law $\rate=D(T)\,(\sigma-s(T))^k$ with $\sigma>s$, calculate $Q$ directly and verify (6).</p>
+<p>For the threshold law $\rate=D(T)\,(\sigma-s(T))^k$ with $\sigma>s$, calculate $Q$ directly and verify [[:e6]].</p>
 <details class="more"><summary>Solution</summary><p>$\ln\rate=\ln D+k\ln(\sigma-s)$. With $\dd s/\dd T=-\theta s/(RT^2)$,</p>
 <eq>\begin{aligned} Q &= Q_D+R\,T^2\,k\,\frac{\theta\,s}{R\,T^2(\sigma-s)}\\ &= Q_D+\theta\,\frac{k\,s}{\sigma-s}\end{aligned}</eq>
 <p>The exponent is $n=k\sigma/(\sigma-s)$, so that $n-k=ks/(\sigma-s)$, and $Q-Q_D=\theta(n-k)$.</p>

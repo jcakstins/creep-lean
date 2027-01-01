@@ -4,7 +4,7 @@
 <h2>Principle</h2>
 <figure data-figure="change-paths"></figure>
 <p>A specimen creeps at the stress $\sigma_0$. Its microstructure has adapted to this stress. The stress is then increased. Immediately afterwards the microstructure is still that of $\sigma_0$, and the creep rate moves along the blue line to B. During further creep the microstructure adapts, and the creep rate moves to C on the red line. Two exponents result.</p>
-<eq n="1">\begin{aligned} n_{\mathrm{i}} &= \left.\frac{\pd\ln\rate}{\pd\ln\sigma}\right|_{\text{microstructure}}\\ n_{\mathrm{m}} &= \frac{\dd\ln\minrate}{\dd\ln\sigma}\end{aligned}</eq>
+<eq id="e1">\begin{aligned} n_{\mathrm{i}} &= \left.\frac{\pd\ln\rate}{\pd\ln\sigma}\right|_{\text{microstructure}}\\ n_{\mathrm{m}} &= \frac{\dd\ln\minrate}{\dd\ln\sigma}\end{aligned}</eq>
 <symbols>
 $n_{\mathrm{i}}$ | stress exponent at constant microstructure, from the creep rates before and after a small rapid change | none
 $n_{\mathrm{m}}$ | stress exponent of the minimum creep rate, from separate tests at several stresses | none
@@ -14,7 +14,7 @@ $\sigma,\ \sigma_0$ | applied stress, and its value before the change | MPa
 </symbols>
 <div class="statement"><h3>Same microstructure at all stresses</h3><status kind="proved"></status>
 <p>Let the logarithm of the creep rate be a function $M(x,z)$ of $x=\ln\sigma$ and of the microstructure $z$, a quantity of any kind. Let $z$ at the minimum creep rate be the same at all stresses near the stress considered. If both exponents exist there, they are equal:</p>
-<eq n="2">n_{\mathrm{i}}=n_{\mathrm{m}}</eq></div>
+<eq id="e2">n_{\mathrm{i}}=n_{\mathrm{m}}</eq></div>
 <symbols>
 $M(x,z)$ | logarithm of the creep rate as a function of stress and microstructure | none
 $x$ | logarithm of the stress, $x=\ln\sigma$ | none
@@ -32,7 +32,7 @@ $z_0$ | common value of the microstructure near the stress considered | -
 
 <h2>Strength that decreases with the duration of the test</h2>
 <p>In a slow test, particles coarsen and dislocations rearrange for a longer time. The duration of a test is taken as inversely proportional to the minimum creep rate. The change of the microstructure has its own activation energy $Q_{\mathrm{c}}$. The strength is then a function of the temperature and of the quantity $L+Q_{\mathrm{c}}/(RT)$, where $L$ is the logarithm of the creep rate. This quantity is large in fast tests and at low temperature, when little change has occurred.</p>
-<eq n="3">\begin{aligned} L &= d(T) + k\,x\\ &\quad + F\Bigl(x - \zeta(T) - H\bigl(L+\tfrac{Q_{\mathrm{c}}}{RT}\bigr)\Bigr)\end{aligned}</eq>
+<eq id="e3">\begin{aligned} L &= d(T) + k\,x\\ &\quad + F\Bigl(x - \zeta(T) - H\bigl(L+\tfrac{Q_{\mathrm{c}}}{RT}\bigr)\Bigr)\end{aligned}</eq>
 <symbols>
 $L$ | logarithm of the minimum creep rate, $L=\ln\minrate$, a function of $x$ and $T$ | none
 $x$ | logarithm of the stress, $x=\ln\sigma$ | none
@@ -49,22 +49,22 @@ $Q_{\mathrm{c}}$ | activation energy of the change of the microstructure | kJ/mo
 </symbols>
 
 <div class="statement"><h3>Theorem 13 (a). Exponent and activation energy after a rapid change</h3><status kind="proved"></status>
-<p>Let $L$ satisfy equation (3) for all stresses near $\sigma$ at the temperature $T$, and for all temperatures near $T$ at the stress $\sigma$. Let $L$ have the exponent $n_{\mathrm{m}}$ and the activation energy $Q_{\mathrm{m}}$ there. Let $F$ and $H$ have the derivatives $\beta$ and $\eta$ at this state, and let $d$ and $\zeta$ be differentiable at $T$.</p>
+<p>Let $L$ satisfy equation [[:e3]] for all stresses near $\sigma$ at the temperature $T$, and for all temperatures near $T$ at the stress $\sigma$. Let $L$ have the exponent $n_{\mathrm{m}}$ and the activation energy $Q_{\mathrm{m}}$ there. Let $F$ and $H$ have the derivatives $\beta$ and $\eta$ at this state, and let $d$ and $\zeta$ be differentiable at $T$.</p>
 <p>During a small change of the stress or the temperature, let $H$ keep the value that it had before, and let $d(T)$ and $k\,x$ respond without delay. In the limit of a small change, the creep rates before and after the change give</p>
-<eq n="4">\begin{aligned} n_{\mathrm{i}} &= (1+\beta\eta)\,n_{\mathrm{m}} = k+\beta\\ Q_{\mathrm{i}} &= (1+\beta\eta)\,Q_{\mathrm{m}} - \beta\eta\,Q_{\mathrm{c}}\\ &= Q_D+\beta\,\theta\end{aligned}</eq></div>
+<eq id="e4">\begin{aligned} n_{\mathrm{i}} &= (1+\beta\eta)\,n_{\mathrm{m}} = k+\beta\\ Q_{\mathrm{i}} &= (1+\beta\eta)\,Q_{\mathrm{m}} - \beta\eta\,Q_{\mathrm{c}}\\ &= Q_D+\beta\,\theta\end{aligned}</eq></div>
 <symbols>
 $\beta$ | derivative $F'$: increase of $L$ per unit increase of the logarithm of stress over strength | none
 $\eta$ | derivative $H'$: increase of the logarithm of the strength per unit increase of $L$. Positive if slow tests have a lower strength | none
 $n_{\mathrm{m}},\ Q_{\mathrm{m}}$ | exponent and activation energy of the minimum creep rate | none, kJ/mol
 $n_{\mathrm{i}},\ Q_{\mathrm{i}}$ | exponent and activation energy at constant microstructure | none, kJ/mol
 </symbols>
-<p><b>Idea of the proof.</b> Equation (3) contains $L$ on both sides. Differentiation gives a linear equation for each of the two derivatives of $L$. The same is then done for the function in which $H$ is frozen. Both results contain the same term, $k+\beta$ or $Q_D+\beta\theta$.</p>
+<p><b>Idea of the proof.</b> Equation [[:e3]] contains $L$ on both sides. Differentiation gives a linear equation for each of the two derivatives of $L$. The same is then done for the function in which $H$ is frozen. Both results contain the same term, $k+\beta$ or $Q_D+\beta\theta$.</p>
 <ol class="proof">
 <li><h4>Exponent of the minimum creep rate</h4>
-<p>Differentiate (3) with respect to $x$ at constant $T$. The argument of $H$ changes at the rate $n_{\mathrm{m}}$, because $\pd L/\pd x=n_{\mathrm{m}}$. The chain rule is applied twice, at $H$ and at $F$.</p>
+<p>Differentiate [[:e3]] with respect to $x$ at constant $T$. The argument of $H$ changes at the rate $n_{\mathrm{m}}$, because $\pd L/\pd x=n_{\mathrm{m}}$. The chain rule is applied twice, at $H$ and at $F$.</p>
 <eq>\begin{aligned} n_{\mathrm{m}} &= k + \beta\,(1-\eta\,n_{\mathrm{m}})\\ (1+\beta\eta)\,n_{\mathrm{m}} &= k+\beta \end{aligned}</eq></li>
 <li><h4>Activation energy of the minimum creep rate</h4>
-<p>Differentiate (3) with respect to $T$ at constant $x$. All derivatives contain the factor $1/(RT^2)$: $\pd L/\pd T = Q_{\mathrm{m}}/(RT^2)$, and $Q_{\mathrm{c}}/(RT)$ has the derivative $-Q_{\mathrm{c}}/(RT^2)$. Multiplied by $RT^2$, which is not zero, this gives</p>
+<p>Differentiate [[:e3]] with respect to $T$ at constant $x$. All derivatives contain the factor $1/(RT^2)$: $\pd L/\pd T = Q_{\mathrm{m}}/(RT^2)$, and $Q_{\mathrm{c}}/(RT)$ has the derivative $-Q_{\mathrm{c}}/(RT^2)$. Multiplied by $RT^2$, which is not zero, this gives</p>
 <eq>\begin{aligned} Q_{\mathrm{m}} &= Q_D + \beta\theta\\ &\quad-\beta\eta\,(Q_{\mathrm{m}}-Q_{\mathrm{c}})\end{aligned}</eq>
 <p>The terms with $Q_{\mathrm{m}}$ are collected on the left.</p>
 <eq>(1+\beta\eta)\,Q_{\mathrm{m}} = Q_D+\beta\theta+\beta\eta\,Q_{\mathrm{c}}</eq></li>
@@ -73,10 +73,10 @@ $n_{\mathrm{i}},\ Q_{\mathrm{i}}$ | exponent and activation energy at constant m
 <eq>\begin{aligned} M(y,T') &= d(T')+k\,y\\ &\quad+F\bigl(y-\zeta(T')-z\bigr)\end{aligned}</eq>
 <p>This is the place where the assumption of a rapid change is used. $d$ and $k\,y$ are evaluated at the new values, hence the condition that they respond without delay.</p></li>
 <li><h4>Derivatives at constant microstructure</h4>
-<p>At $y=x$ and $T'=T$ the argument of $F$ is that of (3), so that the derivative of $F$ is again $\beta$.</p>
+<p>At $y=x$ and $T'=T$ the argument of $F$ is that of [[:e3]], so that the derivative of $F$ is again $\beta$.</p>
 <eq>\begin{aligned} n_{\mathrm{i}} &= \frac{\pd M}{\pd y} = k+\beta\\ \frac{Q_{\mathrm{i}}}{RT^2} &= \frac{\pd M}{\pd T'} = \frac{Q_D+\beta\theta}{RT^2}\end{aligned}</eq></li>
 <li><h4>Comparison</h4>
-<p>Insert the results of steps 1 and 2 for $k+\beta$ and $Q_D+\beta\theta$. Equation (4) follows.</p></li>
+<p>Insert the results of steps 1 and 2 for $k+\beta$ and $Q_D+\beta\theta$. Equation [[:e4]] follows.</p></li>
 </ol>
 <symbols>
 $z$ | logarithm of the change of strength, held constant during the rapid change | none
@@ -84,7 +84,7 @@ $y$ | logarithm of the stress after the change | none
 $T'$ | temperature after the change | K
 $M$ | logarithm of the creep rate after the change at constant microstructure | none
 </symbols>
-<p>The signs of $\beta$ and $\eta$ are not used in the proof. They decide the order of the exponents. For $\beta\eta>0$ and $n_{\mathrm{m}}>0$, equation (4) gives $n_{\mathrm{i}}-n_{\mathrm{m}}=\beta\eta\,n_{\mathrm{m}}>0$.</p>
+<p>The signs of $\beta$ and $\eta$ are not used in the proof. They decide the order of the exponents. For $\beta\eta>0$ and $n_{\mathrm{m}}>0$, equation [[:e4]] gives $n_{\mathrm{i}}-n_{\mathrm{m}}=\beta\eta\,n_{\mathrm{m}}>0$.</p>
 <lean file="stress-exponent/StressExponent.lean" name="rapidChange"></lean>
 <lean file="stress-exponent/StressExponent.lean" name="softening"></lean>
 <lean file="textbook/StrengthNotes.lean" name="largerAfterChange"></lean>
@@ -98,11 +98,11 @@ $M$ | logarithm of the creep rate after the change at constant microstructure | 
 <p>A different cause is a substructure of dislocations that depends on the ratio of the stress to a reference strength, not on the duration. The logarithm of the strength is then $\zeta(T)+g(u)$ with $u=x-\zeta(T)$.</p>
 <div class="statement"><h3>Theorem 14. Strength that follows the stress</h3><status kind="proved"></status>
 <p>Let the minimum creep rate be</p>
-<eq n="5">\begin{aligned}\ln\minrate &= d(T)+k\,x\\ &\quad+F\bigl(u-g(u)\bigr)\\ u&=x-\zeta(T)\end{aligned}</eq>
-<p>Let $F$ have the derivative $\beta$ and $g$ the derivative $\gamma$ at the state considered, and let $d$ and $\zeta$ be differentiable at $T$. Let $n_{\mathrm{m}}$ and $Q_{\mathrm{m}}$ be the exponent and the activation energy of (5). Then</p>
-<eq n="6">\begin{aligned}n_{\mathrm{m}} &= k+\beta\,(1-\gamma)\\ Q_{\mathrm{m}}-Q_D&=\theta\,(n_{\mathrm{m}}-k)\end{aligned}</eq>
+<eq id="e5">\begin{aligned}\ln\minrate &= d(T)+k\,x\\ &\quad+F\bigl(u-g(u)\bigr)\\ u&=x-\zeta(T)\end{aligned}</eq>
+<p>Let $F$ have the derivative $\beta$ and $g$ the derivative $\gamma$ at the state considered, and let $d$ and $\zeta$ be differentiable at $T$. Let $n_{\mathrm{m}}$ and $Q_{\mathrm{m}}$ be the exponent and the activation energy of [[:e5]]. Then</p>
+<eq id="e6">\begin{aligned}n_{\mathrm{m}} &= k+\beta\,(1-\gamma)\\ Q_{\mathrm{m}}-Q_D&=\theta\,(n_{\mathrm{m}}-k)\end{aligned}</eq>
 <p>For a small change of the stress during which the strength keeps its value and the term $k\,x$ responds without delay,</p>
-<eq n="7">n_{\mathrm{i}} = k+\beta</eq></div>
+<eq id="e7">n_{\mathrm{i}} = k+\beta</eq></div>
 <symbols>
 $g(u)$ | logarithm of the ratio of the strength to its reference value $\mathrm{e}^{\zeta(T)}$ | none
 $\gamma$ | derivative $g'$. $\gamma=0$: constant strength. $\gamma=1$: strength proportional to the stress | none
@@ -134,13 +134,13 @@ T
 <lean file="stress-exponent/StressExponent.lean" name="substructure"></lean>
 <div class="box"><h3>Example</h3>
 <p>Let $k=3$, $\beta=7$ and $\gamma=1/2$: half of a change of the stress is followed by the strength. Then $n_{\mathrm{m}}=3+7/2=6.5$ and $n_{\mathrm{i}}=10$. With $\theta=30$ and $Q_D=280$ kJ/mol, $Q_{\mathrm{m}}=280+30\cdot3.5=385$ kJ/mol.</p></div>
-<p>The law (5) has one reference strength that depends on temperature only. As a law of the minimum creep rate it therefore obeys $\Delta Q/\Delta n=\theta$, as in <a href="exponent-data.html#eq-3">section 4.5</a>, and still gives $n_{\mathrm{i}}-n_{\mathrm{m}}=\beta\gamma>0$ for $\beta\gamma>0$. The second part of the Lean statement <code>largerAfterChange</code> above contains this.</p>
+<p>The law [[:e5]] has one reference strength that depends on temperature only. As a law of the minimum creep rate it therefore obeys $\Delta Q/\Delta n=\theta$, as in <a href="exponent-data.html#eq-e3">[[exponent-data]]</a>, and still gives $n_{\mathrm{i}}-n_{\mathrm{m}}=\beta\gamma>0$ for $\beta\gamma>0$. The second part of the Lean statement <code>largerAfterChange</code> above contains this.</p>
 <symbols>
 $\Delta Q,\ \Delta n$ | differences of $Q_{\mathrm{m}}$ and $n_{\mathrm{m}}$ between two stresses at one temperature | kJ/mol, none
 </symbols>
 
 <h3>Density of the dislocations during the change</h3>
-<p>The term $k\,x$ with $k=3$ contains the density of the mobile dislocations, which is proportional to $\sigma^2$ in the <a href="dislocation-creep.html">model of section 1.2</a>, and the velocity, which is proportional to $\sigma$ at a constant ratio of stress and strength. If the density also keeps its value during the rapid change, only the velocity responds.</p>
+<p>The term $k\,x$ with $k=3$ contains the density of the mobile dislocations, which is proportional to $\sigma^2$ in the <a href="dislocation-creep.html">model of [[dislocation-creep]]</a>, and the velocity, which is proportional to $\sigma$ at a constant ratio of stress and strength. If the density also keeps its value during the rapid change, only the velocity responds.</p>
 <div class="statement"><h3>Constant density and strength</h3><status kind="proved"></status>
 <p>Let $\ln\rate=c_0+2\,x+y+F(y-\zeta_0)$ after a change of the stress from $\mathrm{e}^x$ to $\mathrm{e}^y$, where $2\,x$ is the contribution of the density before the change and $\zeta_0$ the logarithm of the strength before the change. Let $F$ have the derivative $\beta$ at $x-\zeta_0$. The exponent after a small change is then</p>
 <eq>n_{\mathrm{i}} = 1+\beta</eq></div>
@@ -180,7 +180,7 @@ $L_0,\ L_{\mathrm{a}}$ | logarithm of the minimum creep rate without and with pr
 
 <div class="statement"><h3>Theorem 13 (c). Bound of the exponent without a fit</h3><status kind="proved"></status>
 <p>At one temperature, let $G(x,w)$ be the logarithm of the minimum creep rate at the stress $\mathrm{e}^{x}$ and the exposure $w$. Let $x_1\lt x_2$ and $w_1\le w_2$. Let $G(x_2,w)$ not decrease with $w$ from $w_1$ to $w_2$, and let $G(x,w_1)$ be differentiable in $x$ from $x_1$ to $x_2$. Let $L_1=G(x_1,w_1)$ and $L_2=G(x_2,w_2)$. Then there is a stress between the two at which</p>
-<eq n="8">\frac{\pd G}{\pd x}(x,w_1)\le\frac{L_2-L_1}{x_2-x_1}</eq></div>
+<eq id="e8">\frac{\pd G}{\pd x}(x,w_1)\le\frac{L_2-L_1}{x_2-x_1}</eq></div>
 <symbols>
 $G(x,w)$ | logarithm of the minimum creep rate. Not the shear modulus | none
 $x_1,\ x_2$ | logarithms of the lower and the higher stress | none
@@ -192,26 +192,26 @@ $L_1,\ L_2$ | logarithms of the two measured creep rates | none
 <p>$G(x,w_1)$ is differentiable in $x$. There is an $x$ between $x_1$ and $x_2$ with</p>
 <eq>\frac{\pd G}{\pd x}(x,w_1)=\frac{G(x_2,w_1)-G(x_1,w_1)}{x_2-x_1}</eq></li>
 <li><h4>Replace the unknown creep rate</h4>
-<p>$G(x_2,w_1)$ was not measured. Because $G(x_2,w)$ does not decrease with $w$, it is at most $G(x_2,w_2)=L_2$. The denominator is positive, and (8) follows.</p></li>
+<p>$G(x_2,w_1)$ was not measured. Because $G(x_2,w)$ does not decrease with $w$, it is at most $G(x_2,w_2)=L_2$. The denominator is positive, and [[:e8]] follows.</p></li>
 </ol>
 <lean file="stress-exponent/StressExponent.lean" name="bound"></lean>
 <div class="box"><h3>Example: heat 30394 of Grade 91 at 649 °C</h3>
-<p>Without exposure, the minimum creep rate at 62.1 MPa is $1.67\cdot10^{-6}$ 1/h. This test reached rupture after about 19,000 h, so that its exposure is below 25,000 h. After 25,000 h of exposure, the rate at 110.3 MPa is $1.25\cdot10^{-4}$ 1/h. Equation (8) gives</p>
+<p>Without exposure, the minimum creep rate at 62.1 MPa is $1.67\cdot10^{-6}$ 1/h. This test reached rupture after about 19,000 h, so that its exposure is below 25,000 h. After 25,000 h of exposure, the rate at 110.3 MPa is $1.25\cdot10^{-4}$ 1/h. Equation [[:e8]] gives</p>
 <eq>\begin{aligned}&\frac{\ln(1.25\cdot10^{-4}/1.67\cdot10^{-6})}{\ln(110.3/62.1)}\\ &\quad=\frac{4.32}{0.574}=7.5\end{aligned}</eq>
 <p>The standard error is 0.7, from the scatter of single tests. The exponent at constant exposure is at most this value at a stress between the two. The bound counts exposure without stress and under stress equally, which is an assumption.</p></div>
 
 <h2>Increments of stress on a T91 tube</h2>
 <p>Hayakawa et al. (2003) increased the stress of constant-load creep tests on a T91 tube by 1 to 10 %, at several strains up to about 7 %. They used the creep rate after the transient that follows each increment, which lasts about 100 s. The rates are therefore not those immediately after the change. From the tangent of the creep rate against the stress, the authors define an internal stress. This is a definition:</p>
-<eq n="9">\sigma_{\mathrm{int}} = \sigma-\frac{\rate}{\dd\rate/\dd\sigma}</eq>
+<eq id="e9">\sigma_{\mathrm{int}} = \sigma-\frac{\rate}{\dd\rate/\dd\sigma}</eq>
 <div class="statement"><h3>Exponent from the internal stress</h3><status kind="proved"></status>
 <p>Let the creep rate after an increment be a function of the stress with a derivative $\dd\rate/\dd\sigma\neq0$ at $\sigma>0$, and let $\rate>0$. If the exponent $n_{\mathrm{i}}=\dd\ln\rate/\dd\ln\sigma$ exists, then</p>
-<eq n="10">n_{\mathrm{i}}=\frac{1}{1-\sigma_{\mathrm{int}}/\sigma}</eq></div>
+<eq id="e10">n_{\mathrm{i}}=\frac{1}{1-\sigma_{\mathrm{int}}/\sigma}</eq></div>
 <ol class="proof"><li><h4>Exponent from the derivative</h4>
 <p>$\dd\ln\rate=\dd\rate/\rate$ and $\dd\ln\sigma=\dd\sigma/\sigma$.</p>
 <eq>n_{\mathrm{i}} = \frac{\sigma}{\rate}\,\frac{\dd\rate}{\dd\sigma}</eq></li>
-<li><h4>Divide (9) by the stress</h4>
+<li><h4>Divide [[:e9]] by the stress</h4>
 <eq>1-\frac{\sigma_{\mathrm{int}}}{\sigma}=\frac{\rate}{\sigma\,\dd\rate/\dd\sigma}=\frac{1}{n_{\mathrm{i}}}</eq>
-<p>The reciprocal is (10).</p></li></ol>
+<p>The reciprocal is [[:e10]].</p></li></ol>
 <lean file="textbook/StrengthNotes.lean" name="internalStress"></lean>
 <symbols>
 $\sigma_{\mathrm{int}}$ | internal stress as defined by the tangent. Published values are between 0.83 and 0.96 of the stress | MPa
@@ -223,9 +223,9 @@ $n_{\mathrm{i}}$ | exponent after an increment of stress | none
 <figure data-figure="increment-strains"></figure>
 <symbols>
 $\varepsilon^{\mathrm{c}}$ | creep strain at which the increment was made | none
-$n_{\mathrm{i}}$ | exponent after an increment of stress, equation (10) | none
+$n_{\mathrm{i}}$ | exponent after an increment of stress, equation [[:e10]] | none
 $n_{\mathrm{m}}$ | exponent of the lowest creep rate | none
-$\sigma_{\mathrm{int}}$ | internal stress, equation (9) | MPa
+$\sigma_{\mathrm{int}}$ | internal stress, equation [[:e9]] | MPa
 sigma
 rate
 </symbols>
@@ -279,7 +279,7 @@ $C$ | product of the minimum creep rate and the time to the minimum in descripti
 </ul>
 <div class="statement"><h3>Result for heat 30394</h3><status kind="data">Supported by data, single tests of one heat</status>
 <p>Exposure without stress for 5,000 h at 593 or 649 °C increased the minimum creep rate at 593 °C and 159 MPa by factors of 3.5 and 8.9. Exposure for 5,000 h at 482 or 538 °C did not increase it. The minimum creep rate of this heat under these conditions depends on the previous exposure and not on stress and temperature alone.</p></div>
-<p>The standard error of these factors depends on the scatter of single tests, which the source does not give. With the scatter of the tubes of <a href="exponent-data.html">section 4.5</a>, 0.29 in $\ln\minrate$, the logarithm of a factor has the standard error 0.42, and the factors exceed 1 by 3.0 and 5.3 standard errors. With 0.37, the standard deviation of a fit to the 20 tests of this heat alone, they exceed 1 by 2.4 and 4.2 standard errors. Both are above two in each case.</p>
+<p>The standard error of these factors depends on the scatter of single tests, which the source does not give. With the scatter of the tubes of <a href="exponent-data.html">[[exponent-data]]</a>, 0.29 in $\ln\minrate$, the logarithm of a factor has the standard error 0.42, and the factors exceed 1 by 3.0 and 5.3 standard errors. With 0.37, the standard deviation of a fit to the 20 tests of this heat alone, they exceed 1 by 2.4 and 4.2 standard errors. Both are above two in each case.</p>
 <p>The times to rupture confirm the difference: 3,405 h after exposure at 482 °C, 995 h after 593 °C and 605 to 609 h after 649 °C.</p>
 <h3>Limits of the conclusion</h3>
 <ul>
@@ -294,7 +294,7 @@ $C$ | product of the minimum creep rate and the time to the minimum in descripti
 <ul>
 <li>The values of the T91 tube were read from figures. The source gives a niobium content of 0.007 %, below the 0.06 to 0.10 % of Grade 91, which is a misprint or a deviating composition.</li>
 <li>Anelastic strain and a partial change of the microstructure during the transient are not separated. The increments were made before and after the minimum creep rate.</li>
-<li>Each factor after exposure consists of single tests, several factors share a test, and the heats differ from those of <a href="exponent-data.html">section 4.5</a>.</li>
+<li>Each factor after exposure consists of single tests, several factors share a test, and the heats differ from those of <a href="exponent-data.html">[[exponent-data]]</a>.</li>
 <li>No rate after a rapid change of temperature was found for these steels. $Q_{\mathrm{i}}$ is not measured. Changes of temperature at constant stress are the missing test.</li>
 </ul>
 
@@ -310,4 +310,4 @@ $C$ | product of the minimum creep rate and the time to the minimum in descripti
 <li>J. R. DiStefano et al., ORNL-6303, 1986, Table 13 and Fig. 41. <a href="https://www.osti.gov/servlets/purl/712852">Full text</a>.</li>
 <li>C. R. Brinkman et al., ORNL/TM-10504, 1987, Table 5. <a href="https://info.ornl.gov/sites/publications/Files/Pub154675.pdf">Full text</a>.</li>
 </ul>
-<p>The chapter page is <a href="stress-exponent.html">Origin of the high stress exponent</a>. <a href="strength-evolution.html">Chapter 5</a> continues with relaxation tests.</p>
+<p>The chapter page is <a href="stress-exponent.html">Origin of the high stress exponent</a>. <a href="strength-evolution.html">[[^strength-evolution]]</a> continues with relaxation tests.</p>

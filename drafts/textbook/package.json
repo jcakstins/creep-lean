@@ -1,1 +1,16 @@
-{ "name": "creep-textbook", "private": true, "description": "Build of the textbook pages", "scripts": { "build": "node build.js", "check": "node check.js" }, "dependencies": { "katex": "0.16.22" } }
+{
+  "name": "creep-textbook",
+  "private": true,
+  "description": "Build of the textbook pages",
+  "scripts": {
+    "build": "node build.js",
+    "check": "node check.js",
+    "test": "node --test test.js"
+  },
+  "dependencies": {
+    "katex": "0.16.22"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

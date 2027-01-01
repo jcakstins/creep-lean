@@ -336,7 +336,7 @@ def tables(pool):
     second = pool.map(shapes, [(k, values[m * i : m * i + m]) for i, k in enumerate(kinds)])
     one = (
         "| Cracks | Tips | n | Elements | Energy balance, lowest | Highest | One step, highest "
-        "| One step, end | Steps, end | Limit load only, end |\n"
+        "| One step, end | Steps, end | Steps, limit load, end |\n"
         "|---|---|---|---|---|---|---|---|---|---|\n"
     )
     two = (

@@ -1,4 +1,4 @@
-"""Data for the graphs of chapter 1: python3 data/foundations.py writes data/foundations.json
+"""Data for the graphs on the foundations: python3 data/foundations.py writes data/foundations.json
 and prints the numbers of the worked examples in the text.
 
 Creep tests: Type 304 steel, heat 796, and one test on 2.25Cr-1Mo steel, from drafts/creep-data/creep-tests.csv.

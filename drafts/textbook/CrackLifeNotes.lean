@@ -1,27 +1,31 @@
 import Mathlib
 
 /-!
-# Supplement to chapter 3 of the textbook
+# Guaranteed life of a body with cracks: supplement to Theorems 1 to 6
 
 `drafts/crack-life-bound/CrackLife.lean` proves Theorems 1 to 6. This file proves the other mathematical
-statements of the chapter: cases of equality, cases without a condition, relations between quantities,
+statements of the textbook on this subject: cases of equality, cases without a condition, relations between quantities,
 and the exercises. The file stands alone. The definitions of a growing crack, of a body in equilibrium
 and of Norton creep are repeated from `CrackLife.lean` without a change.
 
-* Section 3.1: `core_eq_iff`, `best_p`, `least_time`, `exact_time`, `mean_le`, `one_front`,
+* One step: `core_eq_iff`, `best_p`, `least_time`, `exact_time`, `mean_le`, `one_front`,
   `least_scaling`, `two_fronts`.
-* Section 3.2: `abel`, `falling_slopes`, `partition_error`, `sum_le_integral`.
-* Section 3.3: `flow_tension`, `inner_flow`, `norton_tangent`, `real_least`, `two_bars`, `plane_strain`,
-  `slopes_rise`, `first_slope_example`, `slope_closed`, `bar_limit`, `bar_sums`.
-* Section 3.4: `tip_limit`, `tip_one`, `covered`, `redistribution`, `least_self`, `primary_loss`,
-  `double_rate`.
-* Section 3.5: `power_le`, `velocity_bound`, `balance_ratio`.
+* Many steps: `abel`, `falling_slopes`, `partition_error`, `sum_le_integral`.
+* Creep power: `flow_tension`, `inner_flow`, `norton_tangent`, `real_least`, `two_bars`,
+  `two_bars_power`, `plane_strain`, `slopes_rise`, `first_slope_example`, `slope_closed`, `bar_limit`,
+  `bar_sums`.
+* Early creep: `tip_limit`, `tip_one`, `covered`, `redistribution`, `least_self`, `primary_loss`,
+  `double_rate`, `least_anti`, `shorter_time`, `shorter_fails`.
+* Bounds of the creep power and test of the energy balance: `power_le`, `velocity_bound`, `balance_ratio`; for the program `Mesh.balances`,
+  `corner_rule`, `ring_rule`, `quadratic_rates`, `best_multiple`, `Mesh.two_sides_plane`, `Mesh.two_sides_ring`, and the
+  cases `square_power` and `hoop_power`.
+* Exercises: `step_error` (many steps), `margin` and `flat_bar` (creep power), `early_exercise` (early creep).
 -/
 open MeasureTheory Set
 noncomputable section
 namespace CrackLifeNotes
 
-/-! ## Section 3.1: one step -/
+/-! ## One step -/
 
 /-- The basic inequality is strict except at `x = 1`. -/
 theorem core_lt {q x : ℝ} (hq : 0 < q) (hx : 0 ≤ x) (h1 : x ≠ 1) :
@@ -244,7 +248,7 @@ example : ∫ x in (0 : ℝ)..12, (fun _ => (2 : ℝ)) x ^ (-(1 : ℝ)) = 3 * 1 
 example : (4 : ℝ) ^ (1 + (1 : ℝ)) / (1 * (2 * 1) * 1 ^ (1 : ℝ)) = 2⁻¹ * (4 ^ (1 + (1 : ℝ)) / (1 * 1 * 1 ^ (1 : ℝ))) :=
   (least_scaling (q := 1) (α := 4) (E := 1) (D := 1) (S := 1) (r := 2) (by norm_num) one_pos).2
 
-/-! ## Section 3.2: many steps -/
+/-! ## Many steps -/
 
 /-- Cracks that grow from time `0` to time `T`. `X` labels the points of all crack fronts, and
 `ν` measures time × front length, so that fronts may lengthen, join, vanish and appear. -/
@@ -460,7 +464,7 @@ theorem sum_le_integral {q A : ℝ} {C : ℝ → ℝ} (hq : 0 < q) (hC : Continu
 example : (1 : ℝ) < ((1 + 2 * (1 / 4)) ^ (-(1 : ℝ)) + (1 - 2 * (1 / 4)) ^ (-(1 : ℝ))) / 2 :=
   uneven one_pos (by norm_num) (by norm_num)
 
-/-! ## Section 3.3: creep power -/
+/-! ## Creep power -/
 
 /-- A virtual motion of a body: its strain-rate field, and the power that the loads do in it. -/
 structure Motion (B E : Type*) where
@@ -685,6 +689,93 @@ theorem two_bars {n f b : ℝ} (hn : 0 < n) (f0 : 0 < f) (f1 : f < 1) (b0 : 0 �
   · rw [sub_self, zero_div, Real.zero_rpow (by linarith), mul_zero, add_zero,
       Real.rpow_add (by positivity), Real.rpow_one]
     field_simp
+
+/-! ### Two bars as a body -/
+
+theorem mises_tension {s : ℝ} (hs : 0 ≤ s) : mises (tension s) = s := by
+  have h : ‖dev (tension s)‖ = √(2 / 3 * s ^ 2) := by
+    rw [EuclideanSpace.norm_eq]; congr 1
+    simp [Fintype.sum_prod_type, Fin.sum_univ_three, dev, tension, trace]; ring
+  rw [mises, h, ← Real.sqrt_mul (by norm_num), show 3 / 2 * (2 / 3 * s ^ 2) = s ^ 2 by ring,
+    Real.sqrt_sq hs]
+
+theorem inner_tension (s : ℝ) (e : Tensor) : inner ℝ (tension s) e = s * e (2, 2) := by
+  simp [PiLp.inner_apply, tension]; ring
+
+/-- The volume of two bars of the length `L` with the sections `F₁` and `F₂`. -/
+def bars (L F₁ F₂ : ℝ) : Measure (Fin 2) :=
+  ENNReal.ofReal (L * F₁) • Measure.dirac 0 + ENNReal.ofReal (L * F₂) • Measure.dirac 1
+
+/-- Motions of the two bars: the ends part at the rate `δ`. If bar 2 is cut, it may stretch at any rate. -/
+def joint (L P : ℝ) (cut : Prop) : Set (Motion (Fin 2) Tensor) :=
+  {m | ∃ δ, m.load = P * δ ∧ m.rate 0 (2, 2) = δ / L ∧ (cut ∨ m.rate 1 (2, 2) = δ / L)}
+
+/-- Uniaxial stresses, if bar 1 carries the share `b` of the load. -/
+def barStress (P F₁ F₂ b : ℝ) (i : Fin 2) : Tensor := tension (if i = 0 then b * P / F₁ else (1 - b) * P / F₂)
+
+theorem integral_bars {L F₁ F₂ : ℝ} (hL : 0 < L) (h1 : 0 < F₁) (h2 : 0 < F₂) (f : Fin 2 → ℝ) :
+    Integrable f (bars L F₁ F₂) ∧ ∫ i, f i ∂bars L F₁ F₂ = L * F₁ * f 0 + L * F₂ * f 1 := by
+  have i : ∀ (c : ℝ) (k : Fin 2), Integrable f (ENNReal.ofReal c • Measure.dirac k) := fun c k =>
+    (integrable_dirac (by simp)).smul_measure ENNReal.ofReal_ne_top
+  refine ⟨(i _ _).add_measure (i _ _), ?_⟩
+  rw [bars, integral_add_measure (i _ _) (i _ _), integral_smul_measure, integral_smul_measure, integral_dirac,
+    integral_dirac, ENNReal.toReal_ofReal (by positivity), ENNReal.toReal_ofReal (by positivity), smul_eq_mul,
+    smul_eq_mul]
+
+/-- **Creep power of two bars.** Every share `b` of the load is in equilibrium if the ends move together,
+and only `b = 1` if bar 2 is cut. The creep power is that of the intact pair under equal stresses times
+the function of `two_bars`. -/
+theorem two_bars_power {A n L P F₁ F₂ b : ℝ} (hn : 0 < n) (hL : 0 < L) (hP : 0 < P) (h1 : 0 < F₁)
+    (h2 : 0 < F₂) (b0 : 0 ≤ b) (b1 : b ≤ 1) :
+    Balances (bars L F₁ F₂) (joint L P False) (barStress P F₁ F₂ b) ∧
+      (Balances (bars L F₁ F₂) (joint L P True) (barStress P F₁ F₂ b) ↔ b = 1) ∧
+      ∫ i, norton A n (barStress P F₁ F₂ b i) ∂bars L F₁ F₂
+        = L * (F₁ + F₂) * norton A n (tension (P / (F₁ + F₂)))
+          * (F₁ / (F₁ + F₂) * (b / (F₁ / (F₁ + F₂))) ^ (n + 1)
+            + (1 - F₁ / (F₁ + F₂)) * ((1 - b) / (1 - F₁ / (F₁ + F₂))) ^ (n + 1)) := by
+  have F0 : 0 < F₁ + F₂ := by positivity
+  have work : ∀ m : Motion (Fin 2) Tensor, ∫ i, inner ℝ (barStress P F₁ F₂ b i) (m.rate i) ∂bars L F₁ F₂
+      = L * P * (b * m.rate 0 (2, 2) + (1 - b) * m.rate 1 (2, 2)) := fun m => by
+    rw [(integral_bars hL h1 h2 _).2]
+    simp only [barStress, inner_tension, ite_eq_left, one_ne_zero, ite_false]
+    field_simp
+  refine ⟨?_, ⟨fun h => ?_, ?_⟩, ?_⟩
+  · rintro m ⟨δ, hl, e0, e1⟩
+    refine ⟨(integral_bars hL h1 h2 _).1, ?_⟩
+    rw [work, hl, e0, e1.resolve_left id]; field_simp; ring
+  · have := (h ⟨fun i => if i = 0 then 0 else tension 1, 0⟩ ⟨0, by simp, by simp, Or.inl trivial⟩).2
+    rw [work] at this
+    have e : L * P * (1 - b) = 0 := by simpa [tension] using this
+    have : 1 - b = 0 := by
+      rcases mul_eq_zero.1 e with h | h
+      · exact absurd h (by positivity)
+      · exact h
+    linarith
+  · rintro rfl m ⟨δ, hl, e0, -⟩
+    refine ⟨(integral_bars hL h1 h2 _).1, ?_⟩
+    rw [work, hl, e0]; field_simp; ring
+  · have f2 : 1 - F₁ / (F₁ + F₂) = F₂ / (F₁ + F₂) := by field_simp; ring
+    have s0 : 0 ≤ P / (F₁ + F₂) := by positivity
+    have p1 : b * P / F₁ = P / (F₁ + F₂) * (b / (F₁ / (F₁ + F₂))) := by field_simp
+    have p2 : (1 - b) * P / F₂ = P / (F₁ + F₂) * ((1 - b) / (F₂ / (F₁ + F₂))) := by field_simp
+    have q1 : 0 ≤ b / (F₁ / (F₁ + F₂)) := by positivity
+    have q2 : 0 ≤ (1 - b) / (F₂ / (F₁ + F₂)) := div_nonneg (by linarith) (by positivity)
+    rw [(integral_bars hL h1 h2 _).2, f2]
+    simp only [barStress, norton, ite_eq_left, one_ne_zero, ite_false]
+    rw [p1, p2, mises_tension (mul_nonneg s0 q1), mises_tension (mul_nonneg s0 q2), mises_tension s0,
+      Real.mul_rpow s0 q1, Real.mul_rpow s0 q2]
+    have g1 : F₁ = (F₁ + F₂) * (F₁ / (F₁ + F₂)) := by field_simp
+    have g2 : F₂ = (F₁ + F₂) * (F₂ / (F₁ + F₂)) := by field_simp
+    generalize (b / (F₁ / (F₁ + F₂))) ^ (n + 1) = X
+    generalize ((1 - b) / (F₂ / (F₁ + F₂))) ^ (n + 1) = Y
+    generalize (P / (F₁ + F₂)) ^ (n + 1) = Z
+    field_simp
+
+/-- With numbers: two equal bars under the load 2, of which bar 1 carries three quarters. -/
+example : ∫ i, norton 1 1 (barStress 2 1 1 (3 / 4) i) ∂bars 1 1 1 = 5 / 4 := by
+  rw [(two_bars_power (A := 1) (n := 1) one_pos one_pos two_pos one_pos one_pos (by norm_num) (by norm_num)).2.2,
+    norton, mises_tension (by norm_num)]
+  norm_num
 
 /-! ### A bar in plane strain -/
 
@@ -976,7 +1067,144 @@ theorem bar_sums {q a B : ℝ} (hq : 0 < q) (hn : 0 < n) (hP : 0 < P) (hH : 0 < 
 
 end Slopes
 
-/-! ## Section 3.4: early creep -/
+/-! ### Exercises with numbers -/
+
+/-- A root between two numbers, from whole powers. -/
+theorem root_le {x r : ℝ} (hx : 0 ≤ x) (hr : 0 ≤ r) (a b : ℕ) (hb : b ≠ 0) (h : x ^ a ≤ r ^ b) :
+    x ^ ((a : ℝ) / b) ≤ r := by
+  have hb' : (0 : ℝ) < b := by positivity
+  have := Real.rpow_le_rpow (by positivity) h (by positivity : 0 ≤ 1 / (b : ℝ))
+  rwa [← Real.rpow_natCast, ← Real.rpow_natCast, ← Real.rpow_mul hx, ← Real.rpow_mul hr,
+    mul_one_div_cancel hb'.ne', Real.rpow_one, mul_one_div] at this
+
+theorem le_root {x r : ℝ} (hx : 0 ≤ x) (hr : 0 ≤ r) (a b : ℕ) (hb : b ≠ 0) (h : r ^ b ≤ x ^ a) :
+    r ≤ x ^ ((a : ℝ) / b) := by
+  have hb' : (0 : ℝ) < b := by positivity
+  have := Real.rpow_le_rpow (by positivity) h (by positivity : 0 ≤ 1 / (b : ℝ))
+  rwa [← Real.rpow_natCast, ← Real.rpow_natCast, ← Real.rpow_mul hx, ← Real.rpow_mul hr,
+    mul_one_div_cancel hb'.ne', Real.rpow_one, mul_one_div] at this
+
+/-- **Exercise on many steps.** `C` rises from `c` to `10 c`, and the growth `A` is divided into `k` equal
+steps. With `q = 0.85` the sum is below the time by at most `0.86 T₀ / k`, where `T₀ = A / (D S c^q)`. -/
+theorem step_error {A D S c : ℝ} {C : ℝ → ℝ} (hA : 0 < A) (hD : 0 < D) (hS : 0 < S) (hc : 0 < c)
+    (hC : ContinuousOn C (Icc 0 A)) (mono : MonotoneOn C (Icc 0 A)) (c0 : C 0 = c) (c1 : C A = 10 * c) (k : ℕ)
+    (hk : 0 < k) (p : ℕ → ℝ)
+    (mean : ∀ i < k, p i * (A / k) = ∫ x in i * (A / k)..(i + 1 : ℕ) * (A / k), C x) :
+    (∫ x in (0 : ℝ)..A, C x ^ (-(0.85 : ℝ))) / (D * S)
+        - (∑ i ∈ Finset.range k, A / k * p i ^ (-(0.85 : ℝ))) / (D * S)
+      ≤ 0.86 * (A / (D * S * c ^ (0.85 : ℝ))) / k := by
+  have k0 : (0 : ℝ) < k := by exact_mod_cast hk
+  have w : ∀ i : ℕ, ((i + 1 : ℕ) : ℝ) * (A / k) - i * (A / k) = A / k := fun i => by push_cast; ring
+  have h := partition_error (q := 0.85) (δ := A / k) (by norm_num) hC mono k (fun i => i * (A / k)) p (by simp)
+    (fun i j h => mul_lt_mul_of_pos_right (by exact_mod_cast h) (by positivity)) (by field_simp) (by rw [c0]; exact hc)
+    (fun i _ => (w i).le) fun i hi => by rw [w]; exact mean i hi
+  simp only [w] at h
+  have n : (0.14 : ℝ) ≤ 10 ^ (-(0.85 : ℝ)) := by
+    have := root_le (x := 10) (r := 50 / 7) (by norm_num) (by norm_num) 17 20 (by norm_num) (by norm_num)
+    rw [Real.rpow_neg (by norm_num), show (0.14 : ℝ) = (50 / 7 : ℝ)⁻¹ by norm_num]
+    refine inv_anti₀ (by positivity) (le_trans (le_of_eq ?_) this)
+    norm_num
+  have e : C 0 ^ (-(0.85 : ℝ)) - C A ^ (-(0.85 : ℝ)) = (1 - 10 ^ (-(0.85 : ℝ))) * (c ^ (0.85 : ℝ))⁻¹ := by
+    rw [c0, c1, Real.mul_rpow (by norm_num) hc.le, ← Real.rpow_neg hc.le]; ring
+  rw [e] at h
+  have g := (abs_le.1 h).1
+  have cq : 0 < c ^ (0.85 : ℝ) := by positivity
+  rw [← sub_div, div_le_iff₀ (by positivity)]
+  calc _ ≤ A / k * ((1 - 10 ^ (-(0.85 : ℝ))) * (c ^ (0.85 : ℝ))⁻¹) := by linarith
+    _ ≤ A / k * (0.86 * (c ^ (0.85 : ℝ))⁻¹) := by gcongr; linarith
+    _ = _ := by field_simp
+
+/-- With numbers: `C` rises from 1 to 10 along a straight line, one step. -/
+example : (∫ x in (0 : ℝ)..1, (1 + 9 * x) ^ (-(0.85 : ℝ))) / (1 * 1)
+      - (∑ i ∈ Finset.range 1, 1 / ((1 : ℕ) : ℝ) * (fun _ => 11 / 2 : ℕ → ℝ) i ^ (-(0.85 : ℝ))) / (1 * 1)
+    ≤ 0.86 * (1 / (1 * 1 * 1 ^ (0.85 : ℝ))) / ((1 : ℕ) : ℝ) :=
+  step_error (C := fun x => 1 + 9 * x) one_pos one_pos one_pos one_pos (by fun_prop)
+    (fun a _ b _ h => by change 1 + 9 * a ≤ 1 + 9 * b; linarith) (by norm_num) (by norm_num) 1 one_pos _ (by
+      intro i hi
+      obtain rfl : i = 0 := by omega
+      rw [intervalIntegral.integral_add (by simp) (Continuous.intervalIntegrable (by fun_prop) _ _),
+        intervalIntegral.integral_const_mul, integral_id]
+      simp; norm_num)
+
+/-- A lower bound of `p^(-0.85)`. -/
+theorem slope_root {p u s : ℝ} (hp : 0 < p) (hu : p ≤ u) (hs : 0 < s) (h : s ^ 20 * u ^ 17 ≤ 1) :
+    s ≤ p ^ (-(0.85 : ℝ)) := by
+  have a := root_le (x := p) (r := s⁻¹) hp.le (by positivity) 17 20 (by norm_num) (by
+    rw [inv_pow, ← one_div, le_div_iff₀ (by positivity), mul_comm]
+    exact (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hp.le hu 17) (by positivity)).trans h)
+  rw [Real.rpow_neg hp.le]
+  refine (le_inv_comm₀ hs (by positivity)).2 (le_trans (le_of_eq ?_) a)
+  norm_num
+
+/-- **A factor `r` on the constant `A`** of the creep law is a factor on the bounds of the creep power and
+so on all slopes, and a factor `r^(-q)` on the guaranteed time. -/
+theorem margin {r q P H A n c : ℝ} (hr : 0 < r) (k : ℕ) (δ p : ℕ → ℝ) (hp : ∀ i < k, 0 ≤ p i) :
+    barPower H P (r * A) n c = r * barPower H P A n c ∧
+      ∑ i ∈ Finset.range k, δ i * (r * p i) ^ (-q) = r ^ (-q) * ∑ i ∈ Finset.range k, δ i * p i ^ (-q) := by
+  refine ⟨by unfold barPower; ring, ?_⟩
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  rw [Real.mul_rpow hr.le (hp i (Finset.mem_range.1 hi))]; ring
+
+/-- With numbers: twice the constant `A` and `q = 0.85` make the time shorter by a factor of at least 1.8. -/
+example : (1.8 : ℝ) ≤ 2 ^ (0.85 : ℝ) := by
+  have h := le_root (x := 2) (r := 1.8) (by norm_num) (by norm_num) 17 20 (by norm_num) (by norm_num)
+  refine h.trans (le_of_eq ?_); norm_num
+
+/-- **Exercise on the bar with cracks** in N, mm and hours: the sum of Theorem 4 for the two steps, divided by
+`D S` with `S = 80`, is at least 612 000 hours. -/
+theorem flat_bar :
+    let U := barPower 80 360000 (6.391 / 10 ^ 31) 10.18
+    612000 ≤ 1 / (0.3252 * 80) * (400 * ((U 3200 - U 4000) / 400) ^ (-(0.85 : ℝ))
+      + 400 * ((U 2800 - U 3200) / 400) ^ (-(0.85 : ℝ))) := by
+  intro U
+  have split : ∀ x : ℝ, 0 < x → x ^ (10.18 : ℝ) = x ^ 10 * x ^ (((9 : ℕ) : ℝ) / ((50 : ℕ) : ℝ)) := fun x hx => by
+    rw [← Real.rpow_natCast, ← Real.rpow_add hx]; norm_num
+  have v : ∀ a : ℝ, 0 < a → U a = 640000 * (6.391 / 10 ^ 31) * 90 / 11.18 * (90 : ℝ) ^ (10.18 : ℝ) * (4000 / a) ^ (10.18 : ℝ) := by
+    intro a ha
+    have e : (360000 : ℝ) / a = 90 * (4000 / a) := by field_simp; norm_num
+    simp only [U, barPower]
+    rw [e, show (10.18 : ℝ) + 1 = 1 + 10.18 by norm_num, Real.rpow_add (by positivity), Real.rpow_one,
+      Real.mul_rpow (by norm_num) (by positivity)]
+    field_simp; norm_num
+  have a1 := root_le (x := 90) (r := 2.247831) (by norm_num) (by norm_num) 9 50 (by norm_num) (by norm_num)
+  have a0 : (0 : ℝ) < 90 ^ (((9 : ℕ) : ℝ) / ((50 : ℕ) : ℝ)) := by positivity
+  have b1 := root_le (x := 5 / 4) (r := 1.0409834) (by norm_num) (by norm_num) 9 50 (by norm_num) (by norm_num)
+  have b0 := le_root (x := 5 / 4) (r := 1.0409833) (by norm_num) (by norm_num) 9 50 (by norm_num) (by norm_num)
+  have c1 := root_le (x := 10 / 7) (r := 1.0663073) (by norm_num) (by norm_num) 9 50 (by norm_num) (by norm_num)
+  have c0 := le_root (x := 10 / 7) (r := 1.0663072) (by norm_num) (by norm_num) 9 50 (by norm_num) (by norm_num)
+  have u1 := v 3200 (by norm_num)
+  have u0 := v 4000 (by norm_num)
+  have u2 := v 2800 (by norm_num)
+  rw [show (4000 : ℝ) / 3200 = 5 / 4 by norm_num, split 90 (by norm_num), split (5 / 4) (by norm_num)] at u1
+  rw [show (4000 : ℝ) / 4000 = 1 by norm_num, split 90 (by norm_num), Real.one_rpow, mul_one] at u0
+  rw [show (4000 : ℝ) / 2800 = 10 / 7 by norm_num, split 90 (by norm_num), split (10 / 7) (by norm_num)] at u2
+  set X := (90 : ℝ) ^ (((9 : ℕ) : ℝ) / ((50 : ℕ) : ℝ))
+  set Y := (5 / 4 : ℝ) ^ (((9 : ℕ) : ℝ) / ((50 : ℕ) : ℝ))
+  set Z := (10 / 7 : ℝ) ^ (((9 : ℕ) : ℝ) / ((50 : ℕ) : ℝ))
+  have y : 0 < (5 / 4 : ℝ) ^ 10 * Y - 1 := by nlinarith
+  have z : 0 < (10 / 7 : ℝ) ^ 10 * Z - (5 / 4) ^ 10 * Y := by nlinarith
+  have e1 : (U 3200 - U 4000) / 400 = 640000 * (6.391 / 10 ^ 31) * 90 / 11.18 * 90 ^ 10 / 400 * (X * ((5 / 4 : ℝ) ^ 10 * Y - 1)) := by
+    rw [u1, u0]; ring
+  have e2 : (U 2800 - U 3200) / 400 = 640000 * (6.391 / 10 ^ 31) * 90 / 11.18 * 90 ^ 10 / 400
+      * (X * ((10 / 7 : ℝ) ^ 10 * Z - (5 / 4) ^ 10 * Y)) := by
+    rw [u2, u1]; ring
+  have p0 := slope_root (p := (U 3200 - U 4000) / 400) (u := 5.609751 / 10 ^ 6) (s := 29066.84) (by rw [e1]; positivity) (by
+    have : X * ((5 / 4 : ℝ) ^ 10 * Y - 1) ≤ 2.247831 * ((5 / 4 : ℝ) ^ 10 * 1.0409834 - 1) := by
+      refine mul_le_mul a1 (by linarith) y.le (by norm_num)
+    rw [e1]
+    refine (mul_le_mul_of_nonneg_left this (by norm_num)).trans (by norm_num)) (by norm_num) (by norm_num)
+  have p1 := slope_root (p := (U 2800 - U 3200) / 400) (u := 18.09965 / 10 ^ 6) (s := 10739.4) (by rw [e2]; positivity) (by
+    have : X * ((10 / 7 : ℝ) ^ 10 * Z - (5 / 4) ^ 10 * Y) ≤ 2.247831 * ((10 / 7 : ℝ) ^ 10 * 1.0663073 - (5 / 4 : ℝ) ^ 10 * 1.0409833) := by
+      refine mul_le_mul a1 (by linarith) z.le (by norm_num)
+    rw [e2]
+    refine (mul_le_mul_of_nonneg_left this (by norm_num)).trans (by norm_num)) (by norm_num) (by norm_num)
+  have := add_le_add (mul_le_mul_of_nonneg_left p0 (by norm_num : (0 : ℝ) ≤ 400))
+    (mul_le_mul_of_nonneg_left p1 (by norm_num : (0 : ℝ) ≤ 400))
+  refine le_trans ?_ (mul_le_mul_of_nonneg_left this (by norm_num))
+  norm_num
+
+/-! ## Early creep -/
 
 /-- `C(t)/C*` when the creep strain is `r` times the elastic strain, at the reference stress. The
 exponent `m` is `1/(1-q)` in R5, and one more than the creep exponent in other sources. -/
@@ -1202,11 +1430,88 @@ theorem double_rate {τ T Ts : ℝ} (hτ : 0 < τ) (hT : 0 ≤ T)
   · intro _; linarith [min_le_right T τ]
   · intro _; linarith [min_le_left T τ]
 
+/-- **A shorter redistribution time gives a longer bound.** -/
+theorem least_anti {m τ τ' s : ℝ} (hm : 1 ≤ m) (hτ : 0 ≤ τ) (h : τ ≤ τ') (hs : 0 ≤ s) :
+    least m τ' s ≤ least m τ s := by
+  have m0 : m ≠ 0 := by linarith
+  have k := Real.Lp_add_le_of_nonneg (f := ![τ, s]) (g := ![τ' - τ, 0]) Finset.univ hm
+    (by intro i _; fin_cases i <;> simp <;> linarith) (by intro i _; fin_cases i <;> simp [h])
+  simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, add_zero, Real.zero_rpow m0,
+    add_sub_cancel] at k
+  rw [← Real.rpow_mul (by linarith : 0 ≤ τ' - τ), mul_one_div_cancel m0, Real.rpow_one] at k
+  unfold least; linarith
+
+/-- **Primary creep makes the redistribution time shorter.** The reference stress is constant, and
+the factor `h ≥ 1` of primary creep can be integrated. The accumulated creep strain reaches the elastic
+strain at a time `t`, at which the integral of `h` is `τ`. This is not later than `τ`, the time without
+primary creep. With `t` in place of `τ` the bound of Theorem 6 is at least as long. -/
+theorem shorter_time {m τ s : ℝ} {h : ℝ → ℝ} (hm : 1 ≤ m) (hτ : 0 < τ) (hs : 0 ≤ s)
+    (h1 : ∀ t ∈ Icc 0 τ, 1 ≤ h t) (hi : IntervalIntegrable h volume 0 τ) :
+    ∃ t ∈ Ioc 0 τ, ∫ x in (0 : ℝ)..t, h x = τ ∧ least m τ s ≤ least m t s := by
+  have c : ContinuousOn (fun t => ∫ x in (0 : ℝ)..t, h x) (Icc 0 τ) := by
+    have := intervalIntegral.continuousOn_primitive_interval (f := h) (μ := volume) (a := 0) (b := τ)
+      ((intervalIntegrable_iff_integrableOn_Icc_of_le hτ.le).1 hi |>.mono_set (by rw [uIcc_of_le hτ.le]))
+    rwa [uIcc_of_le hτ.le] at this
+  have e : τ ≤ ∫ x in (0 : ℝ)..τ, h x := by
+    have := intervalIntegral.integral_mono_on hτ.le (intervalIntegrable_const (c := (1 : ℝ))) hi h1
+    simpa using this
+  obtain ⟨t, ht, k⟩ := intermediate_value_Icc hτ.le c ⟨by simpa using hτ.le, e⟩
+  have t0 : t ≠ 0 := by rintro rfl; simp at k; exact hτ.ne k
+  exact ⟨t, ⟨lt_of_le_of_ne ht.1 (Ne.symm t0), ht.2⟩, k, least_anti hm ht.1 ht.2 hs⟩
+
+/-- With numbers: `h = 2` and `τ = 1`. The time is then 1/2. -/
+example : ∃ t ∈ Ioc (0 : ℝ) 1, t = 1 / 2 ∧ least 2 1 3 ≤ least 2 t 3 := by
+  obtain ⟨t, ht, h1, h2⟩ := shorter_time (m := 2) (τ := 1) (s := 3) (h := fun _ => 2) one_le_two one_pos (by norm_num)
+    (fun _ _ => one_le_two) intervalIntegrable_const
+  refine ⟨t, ht, ?_, h2⟩
+  simp at h1; linarith
+
+/-- **The shorter time must not be used in Theorem 6.** One front at a constant `C*` grows by the formula
+of R5 with `q = 3/4` and the constant factor `h = 2` of primary creep. The redistribution time `τ` of
+secondary creep and the time of the same growth in steady creep are 1. The time with primary creep is
+then `1/2`. The bound of Theorem 6 with `1/2` in place of `τ` is longer than the integral of `h`, `2 T`. -/
+theorem shorter_fails : ∃ T : ℝ, 0 < T ∧
+    ∫ t in (0 : ℝ)..T, (2 * tip (1 / (1 - 3 / 4)) (2 * t / 1)) ^ (3 / 4 : ℝ) = 1 ∧
+      2 * T < least (1 / (1 - 3 / 4)) (1 / 2) 1 := by
+  have m : (1 / (1 - 3 / 4) : ℝ) = ((4 : ℕ) : ℝ) := by norm_num
+  have i : ((3 : ℝ) ^ (1 / 4 : ℝ)) ^ ((4 : ℕ) : ℝ) = 3 := by rw [← Real.rpow_mul (by norm_num)]; norm_num
+  have up := root_le (x := 3) (r := 1.32) (by norm_num) (by norm_num) 1 4 (by norm_num) (by norm_num)
+  have lo := le_root (x := 3) (r := 1.3) (by norm_num) (by norm_num) 1 4 (by norm_num) (by norm_num)
+  have b := le_root (x := 17 / 16) (r := 1.01) (by norm_num) (by norm_num) 1 4 (by norm_num) (by norm_num)
+  have e : (((1 : ℕ) : ℝ) / ((4 : ℕ) : ℝ)) = 1 / 4 := by norm_num
+  rw [e] at up lo b
+  refine ⟨((3 : ℝ) ^ (1 / 4 : ℝ) - 1) / 2, by linarith, ?_, ?_⟩
+  · rw [(primary_loss (q := 3 / 4) (τ := 1) (h := 2) (by norm_num) (by norm_num) one_pos two_pos (by linarith)).1,
+      longer, m, show (1 : ℝ) + 2 * (((3 : ℝ) ^ (1 / 4 : ℝ) - 1) / 2) = 3 ^ (1 / 4 : ℝ) by ring, i, Real.one_rpow,
+      show (3 : ℝ) - 1 = 2 by norm_num, ← Real.rpow_add two_pos]
+    norm_num
+  · rw [least, m, Real.one_rpow, Real.rpow_natCast, show ((1 : ℝ) / 2) ^ 4 + 1 = 17 / 16 by norm_num,
+      show 1 / ((4 : ℕ) : ℝ) = 1 / 4 by norm_num]
+    linarith
+
+/-- **Exercise on early creep**, in hours: `q = 0.7`, the redistribution time 20 000 and the least time
+50 000 in steady creep. -/
+theorem early_exercise : 30695 ≤ least (1 / (1 - 0.7)) 20000 50000 := by
+  have b := le_root (x := 2 / 5) (r := 0.047155) (by norm_num) (by norm_num) 10 3 (by norm_num) (by norm_num)
+  have a := le_root (x := 1.047155) (r := 1.0139) (by norm_num) (by norm_num) 3 10 (by norm_num) (by norm_num)
+  have e : (1 / (1 - 0.7) : ℝ) = ((10 : ℕ) : ℝ) / ((3 : ℕ) : ℝ) := by norm_num
+  have e' : 1 / (((10 : ℕ) : ℝ) / ((3 : ℕ) : ℝ)) = ((3 : ℕ) : ℝ) / ((10 : ℕ) : ℝ) := by norm_num
+  have f : (20000 : ℝ) ^ (((10 : ℕ) : ℝ) / ((3 : ℕ) : ℝ)) + 50000 ^ (((10 : ℕ) : ℝ) / ((3 : ℕ) : ℝ))
+      = 50000 ^ (((10 : ℕ) : ℝ) / ((3 : ℕ) : ℝ)) * ((2 / 5) ^ (((10 : ℕ) : ℝ) / ((3 : ℕ) : ℝ)) + 1) := by
+    rw [show (20000 : ℝ) = 50000 * (2 / 5) by norm_num, Real.mul_rpow (by norm_num) (by norm_num)]; ring
+  have g : ((50000 : ℝ) ^ (((10 : ℕ) : ℝ) / ((3 : ℕ) : ℝ))) ^ (((3 : ℕ) : ℝ) / ((10 : ℕ) : ℝ)) = 50000 := by
+    rw [← Real.rpow_mul (by norm_num)]; norm_num
+  rw [least, e, e', f, Real.mul_rpow (by positivity) (by positivity), g]
+  have := Real.rpow_le_rpow (by norm_num) (by linarith : (1.047155 : ℝ) ≤ (2 / 5) ^ (((10 : ℕ) : ℝ) / ((3 : ℕ) : ℝ)) + 1)
+    (by positivity : 0 ≤ ((3 : ℕ) : ℝ) / ((10 : ℕ) : ℝ))
+  have := a.trans this
+  linarith
+
 /-- With numbers: `q = 1/2` leaves `√2 - 1` of a least time that is equal to the redistribution time. -/
 example : least (1 / (1 - 1 / 2)) 3 3 = (2 ^ (1 - 1 / 2 : ℝ) - 1) * 3 :=
   least_self (by norm_num) (by norm_num)
 
-/-! ## Section 3.5: bounds of the creep power and a test of the energy balance -/
+/-! ## Bounds of the creep power and a test of the energy balance -/
 
 /-- Creep power per volume as a function of the strain rate. -/
 def dissipation (A n : ℝ) (e : Tensor) : ℝ :=
@@ -1271,5 +1576,1289 @@ theorem balance_ratio {α D S T R E q r : ℝ} (hD : 0 < D) (hS : 0 < S) (hT : 0
     have := hr.trans a; rw [mul_comm] at this; exact le_of_mul_le_mul_left this hT
   have c := Real.rpow_le_rpow r0 b (by positivity : 0 ≤ 1 / q)
   rwa [← Real.rpow_mul (by positivity), mul_one_div_cancel hq.ne', Real.rpow_one] at c
+
+/-! ### The program for the two values of the creep power
+
+The program divides the body into triangles and computes a stress field and a velocity field. Here it is
+proved that its two sums lie on the two sides of the creep power, for every mesh and for every pair of
+fields that meets the conditions. Rounding and the code of the program are not part of the proof. -/
+
+
+/-- The triangle with the corners `(0,0)`, `(1,0)`, `(0,1)`. Every triangle of a mesh is its image
+under a linear map. -/
+def simplex : Set (ℝ × ℝ) := {x | 0 ≤ x.1 ∧ 0 ≤ x.2 ∧ x.1 + x.2 ≤ 1}
+
+/-- Its inner points. -/
+def inside : Set (ℝ × ℝ) := {x | 0 < x.1 ∧ 0 < x.2 ∧ x.1 + x.2 < 1}
+
+theorem simplex_closed : IsClosed simplex := by
+  have : simplex = {x : ℝ × ℝ | 0 ≤ x.1} ∩ {x | 0 ≤ x.2} ∩ {x | x.1 + x.2 ≤ 1} := by
+    ext; simp [simplex, and_assoc]
+  rw [this]
+  exact ((isClosed_le continuous_const continuous_fst).inter
+    (isClosed_le continuous_const continuous_snd)).inter
+      (isClosed_le (continuous_fst.add continuous_snd) continuous_const)
+
+theorem simplex_compact : IsCompact simplex := by
+  refine (isCompact_Icc.prod isCompact_Icc : IsCompact (Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1)).of_isClosed_subset
+    simplex_closed fun x hx => ?_
+  obtain ⟨h1, h2, h3⟩ := hx
+  exact ⟨⟨h1, by linarith⟩, h2, by linarith⟩
+
+/-- Integration along the first axis. -/
+theorem green_fst {f fu : ℝ × ℝ → ℝ} (cf : ContinuousOn f simplex)
+    (hf : ∀ x ∈ inside, HasDerivAt (fun u => f (u, x.2)) (fu x) x.1) (hi : IntegrableOn fu simplex) :
+    ∫ x in simplex, fu x = ∫ t in (0 : ℝ)..1, (f (1 - t, t) - f (0, t)) := by
+  have hi' : Integrable (simplex.indicator fu) (volume.prod volume) :=
+    (integrable_indicator_iff simplex_closed.measurableSet).2 hi
+  rw [← integral_indicator simplex_closed.measurableSet, Measure.volume_eq_prod, integral_prod_symm _ hi',
+    intervalIntegral.integral_of_le zero_le_one, ← integral_indicator measurableSet_Ioc]
+  refine integral_congr_ae ?_
+  filter_upwards [hi'.prod_left_ae, Measure.ae_ne volume (0 : ℝ), Measure.ae_ne volume (1 : ℝ)] with v iv v0 v1
+  by_cases hv : v ∈ Ioc (0 : ℝ) 1
+  · have v2 : v < 1 := lt_of_le_of_ne hv.2 v1
+    have e : (fun u => simplex.indicator fu (u, v)) = (Icc 0 (1 - v)).indicator fun u => fu (u, v) := by
+      funext u
+      have : (u, v) ∈ simplex ↔ u ∈ Icc 0 (1 - v) :=
+        ⟨fun h => ⟨h.1, by have := h.2.2; simp only at this; linarith⟩,
+          fun h => ⟨h.1, hv.1.le, by have := h.2; simp only; linarith⟩⟩
+      by_cases h : (u, v) ∈ simplex
+      · rw [indicator_of_mem h, indicator_of_mem (this.1 h)]
+      · rw [indicator_of_notMem h, indicator_of_notMem (mt this.2 h)]
+    rw [e] at iv
+    rw [e, integral_indicator measurableSet_Icc, indicator_of_mem hv, integral_Icc_eq_integral_Ioc,
+      ← intervalIntegral.integral_of_le (by linarith)]
+    refine intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le (by linarith) (f := fun u => f (u, v)) ?_ ?_ ?_
+    · exact cf.comp (by fun_prop) fun u hu => ⟨hu.1, hv.1.le, by have := hu.2; simp only; linarith⟩
+    · exact fun u hu => hf (u, v) ⟨hu.1, hv.1, by have := hu.2; simp only; linarith⟩
+    · rw [intervalIntegrable_iff_integrableOn_Icc_of_le (by linarith)]
+      exact (integrable_indicator_iff measurableSet_Icc).1 iv
+  · rw [indicator_of_notMem hv]
+    refine integral_eq_zero_of_ae (Filter.Eventually.of_forall fun u => indicator_of_notMem (fun h => hv ?_) _)
+    have h1 := h.2.1; have h2 := h.2.2; have h3 := h.1
+    simp only at h1 h2 h3
+    exact ⟨lt_of_le_of_ne h1 (Ne.symm v0), by linarith⟩
+
+theorem swap_simplex : Prod.swap ⁻¹' simplex = simplex := by
+  ext x; simp only [mem_preimage, simplex, mem_ofPred_eq, Prod.fst_swap, Prod.snd_swap]
+  constructor <;> rintro ⟨a, b, c⟩ <;> exact ⟨b, a, by linarith⟩
+
+theorem swap_measure : MeasurePreserving Prod.swap (volume.restrict simplex) (volume.restrict simplex) := by
+  have := (Measure.measurePreserving_swap (μ := (volume : Measure ℝ)) (ν := (volume : Measure ℝ))).restrict_preimage
+    simplex_closed.measurableSet
+  rwa [swap_simplex] at this
+
+/-- Integration along the second axis. -/
+theorem green_snd {f fv : ℝ × ℝ → ℝ} (cf : ContinuousOn f simplex)
+    (hf : ∀ x ∈ inside, HasDerivAt (fun v => f (x.1, v)) (fv x) x.2) (hi : IntegrableOn fv simplex) :
+    ∫ x in simplex, fv x = ∫ t in (0 : ℝ)..1, (f (1 - t, t) - f (t, 0)) := by
+  have h := green_fst (f := f ∘ Prod.swap) (fu := fv ∘ Prod.swap)
+    (cf.comp continuous_swap.continuousOn fun x hx => by
+      have : x ∈ Prod.swap ⁻¹' simplex := by rwa [swap_simplex]
+      exact this)
+    (fun x hx => hf x.swap ⟨hx.2.1, hx.1, by have := hx.2.2; simp only [Prod.fst_swap, Prod.snd_swap]; linarith⟩)
+    (swap_measure.integrable_comp_of_integrable hi)
+  have e : ∫ x in simplex, (fv ∘ Prod.swap) x = ∫ x in simplex, fv x :=
+    swap_measure.integral_comp' (f := MeasurableEquiv.prodComm) fv
+  rw [← e, h]
+  have c1 : ContinuousOn (fun t : ℝ => f (1 - t, t)) (uIcc 0 1) := by
+    rw [uIcc_of_le zero_le_one]
+    exact cf.comp (by fun_prop) fun t ht => ⟨by have := ht.2; simp only; linarith, ht.1, by simp⟩
+  have c2 : ContinuousOn (fun t : ℝ => f (t, 0)) (uIcc 0 1) := by
+    rw [uIcc_of_le zero_le_one]
+    exact cf.comp (by fun_prop) fun t ht => ⟨ht.1, le_rfl, by have := ht.2; simp only; linarith⟩
+  have c3 : ContinuousOn (fun t : ℝ => f (t, 1 - t)) (uIcc 0 1) := by
+    rw [uIcc_of_le zero_le_one]
+    exact cf.comp (by fun_prop) fun t ht => ⟨ht.1, by have := ht.2; simp only; linarith, by simp⟩
+  simp only [Function.comp, Prod.swap_prod_mk]
+  rw [intervalIntegral.integral_sub c3.intervalIntegrable c2.intervalIntegrable,
+    intervalIntegral.integral_sub c1.intervalIntegrable c2.intervalIntegrable]
+  congr 1
+  have := intervalIntegral.integral_comp_sub_left (fun t : ℝ => f (t, 1 - t)) (a := 0) (b := 1) 1
+  simp only [sub_sub_cancel, sub_self, sub_zero] at this
+  exact this.symm
+
+/-- The linear function with the values `c` at the three corners. -/
+def aff (c : Fin 3 → ℝ) (x : ℝ × ℝ) : ℝ := (1 - x.1 - x.2) * c 0 + x.1 * c 1 + x.2 * c 2
+
+theorem aff_cont (c : Fin 3 → ℝ) : Continuous (aff c) := by unfold aff; fun_prop
+
+/-- **Work in one triangle.** `W` is a velocity, `Wu` and `Wv` its derivatives, which may be unbounded
+at a corner. `aff q` and `aff r` are a linear field. The integral over the triangle is the sum of the
+integrals over its three sides. -/
+theorem triangle_work {W Wu Wv : ℝ × ℝ → ℝ} (cW : ContinuousOn W simplex)
+    (hu : ∀ x ∈ inside, HasDerivAt (fun u => W (u, x.2)) (Wu x) x.1)
+    (hv : ∀ x ∈ inside, HasDerivAt (fun v => W (x.1, v)) (Wv x) x.2)
+    (iu : IntegrableOn Wu simplex) (iv : IntegrableOn Wv simplex) (q r : Fin 3 → ℝ) :
+    IntegrableOn (fun x => aff q x * Wu x + aff r x * Wv x + ((q 1 - q 0) + (r 2 - r 0)) * W x) simplex ∧
+    ∫ x in simplex, (aff q x * Wu x + aff r x * Wv x + ((q 1 - q 0) + (r 2 - r 0)) * W x)
+      = (∫ t in (0 : ℝ)..1, (aff q (1 - t, t) + aff r (1 - t, t)) * W (1 - t, t))
+        + (∫ t in (0 : ℝ)..1, -aff q (0, 1 - t) * W (0, 1 - t)) + ∫ t in (0 : ℝ)..1, -aff r (t, 0) * W (t, 0) := by
+  have mul : ∀ (c : Fin 3 → ℝ) (g : ℝ × ℝ → ℝ), IntegrableOn g simplex →
+      IntegrableOn (fun x => aff c x * g x) simplex := fun c g hg =>
+    hg.continuousOn_mul (aff_cont c).continuousOn simplex_compact
+  have iW : IntegrableOn W simplex := cW.integrableOn_compact simplex_compact
+  have i1 : IntegrableOn (fun x => (q 1 - q 0) * W x + aff q x * Wu x) simplex := (iW.const_mul _).add (mul q _ iu)
+  have i2 : IntegrableOn (fun x => (r 2 - r 0) * W x + aff r x * Wv x) simplex := (iW.const_mul _).add (mul r _ iv)
+  have h1 := green_fst (f := fun x => aff q x * W x) ((aff_cont q).continuousOn.mul cW) (fun x hx => by
+    have a : HasDerivAt (fun u => aff q (u, x.2)) (q 1 - q 0) x.1 := by
+      have := ((((hasDerivAt_id' x.1).const_sub 1).sub_const x.2).mul_const (q 0)).add
+        ((hasDerivAt_id' x.1).mul_const (q 1)) |>.add_const (x.2 * q 2)
+      exact this.congr_deriv (by ring)
+    exact a.mul (hu x hx)) i1
+  have h2 := green_snd (f := fun x => aff r x * W x) ((aff_cont r).continuousOn.mul cW) (fun x hx => by
+    have a : HasDerivAt (fun v => aff r (x.1, v)) (r 2 - r 0) x.2 := by
+      have := (((hasDerivAt_id' x.2).const_sub (1 - x.1)).mul_const (r 0)).add_const (x.1 * r 1) |>.add
+        ((hasDerivAt_id' x.2).mul_const (r 2))
+      exact this.congr_deriv (by ring)
+    exact a.mul (hv x hx)) i2
+  have e : (fun x => aff q x * Wu x + aff r x * Wv x + ((q 1 - q 0) + (r 2 - r 0)) * W x)
+      = fun x => ((q 1 - q 0) * W x + aff q x * Wu x) + ((r 2 - r 0) * W x + aff r x * Wv x) := by
+    funext x; ring
+  rw [e]
+  refine ⟨i1.add i2, ?_⟩
+  rw [integral_add i1 i2, h1, h2]
+  have cont : ∀ (c : Fin 3 → ℝ) (s : ℝ → ℝ × ℝ), Continuous s → (∀ t ∈ Icc (0 : ℝ) 1, s t ∈ simplex) →
+      IntervalIntegrable (fun t => aff c (s t) * W (s t)) volume 0 1 := fun c s hs h => by
+    refine ContinuousOn.intervalIntegrable ?_
+    rw [uIcc_of_le zero_le_one]
+    exact ((aff_cont c).comp hs).continuousOn.mul (cW.comp hs.continuousOn h)
+  have s0 : ∀ t ∈ Icc (0 : ℝ) 1, ((1 - t, t) : ℝ × ℝ) ∈ simplex := fun t ht =>
+    ⟨by have := ht.2; simp only; linarith, ht.1, by simp⟩
+  have s1 : ∀ t ∈ Icc (0 : ℝ) 1, ((0, t) : ℝ × ℝ) ∈ simplex := fun t ht =>
+    ⟨le_rfl, ht.1, by have := ht.2; simp only; linarith⟩
+  have s2 : ∀ t ∈ Icc (0 : ℝ) 1, ((t, 0) : ℝ × ℝ) ∈ simplex := fun t ht =>
+    ⟨ht.1, le_rfl, by have := ht.2; simp only; linarith⟩
+  have q0 := cont q (fun t => (1 - t, t)) (by fun_prop) s0
+  have r0 := cont r (fun t => (1 - t, t)) (by fun_prop) s0
+  have q1 := cont q (fun t => (0, t)) (by fun_prop) s1
+  have r2 := cont r (fun t => (t, 0)) (by fun_prop) s2
+  rw [intervalIntegral.integral_sub q0 q1, intervalIntegral.integral_sub r0 r2]
+  have f := intervalIntegral.integral_comp_sub_left (fun t : ℝ => -aff q (0, t) * W (0, t)) (a := 0) (b := 1) 1
+  simp only [sub_self, sub_zero] at f
+  rw [f]
+  simp only [neg_mul, intervalIntegral.integral_neg, add_mul]
+  rw [intervalIntegral.integral_add q0 r0]
+  ring
+
+
+/-! ### A mesh of triangles -/
+
+/-- The points on the three sides of a triangle, counterclockwise. Side `k` is opposite to corner `k`. -/
+def pt : Fin 3 → ℝ → ℝ × ℝ
+  | 0, t => (1 - t, t)
+  | 1, t => (0, 1 - t)
+  | 2, t => (t, 0)
+
+theorem pt_mem (k : Fin 3) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) : pt k t ∈ simplex := by
+  obtain ⟨h0, h1⟩ := ht
+  fin_cases k <;> refine ⟨?_, ?_, ?_⟩ <;> simp [pt] <;> linarith
+
+theorem pt_cont (k : Fin 3) : Continuous (pt k) := by
+  fin_cases k
+  · exact (continuous_const.sub continuous_id).prodMk continuous_id
+  · exact continuous_const.prodMk (continuous_const.sub continuous_id)
+  · exact continuous_id.prodMk continuous_const
+
+/-- What acts on a side of the outer boundary in one of the two directions: a given traction, a support,
+or a grip that moves as one. -/
+inductive Side (G : Type*)
+  | free
+  | held
+  | tied (g : G)
+deriving DecidableEq
+
+/-- Plane strain, plane stress, or a body of revolution, whose first coordinate is the radius. -/
+inductive Kind
+  | strain
+  | stress
+  | round
+
+/-- A mesh: triangles `i`, and how their sides are joined, held and loaded. A side is a pair of a
+triangle and the number of the opposite corner. -/
+structure Mesh (I G : Type*) where
+  /-- coordinates of the corners: triangle, corner, direction -/
+  p : I → Fin 3 → Fin 2 → ℝ
+  kind : Kind
+  /-- the sides that two triangles share, and the other triangle's name for the same side -/
+  shared : Finset (I × Fin 3)
+  mate : I × Fin 3 → I × Fin 3
+  mate_shared : ∀ h ∈ shared, mate h ∈ shared
+  mate_mate : ∀ h ∈ shared, mate (mate h) = h
+  mate_ne : ∀ h ∈ shared, mate h ≠ h
+  /-- what acts on the outer sides in each direction -/
+  state : I × Fin 3 → Fin 2 → Side G
+  /-- a given traction times the length of the side, and times the circumference in a body of revolution -/
+  given : I × Fin 3 → Fin 2 → ℝ → ℝ
+  /-- the force on each grip -/
+  force : G → ℝ
+
+namespace Mesh
+variable {I G : Type*} (M : Mesh I G)
+
+/-- The outward normal of side `k` of triangle `i`, as long as the side. -/
+def normal (i : I) (k : Fin 3) : Fin 2 → ℝ :=
+  ![M.p i (k + 2) 1 - M.p i (k + 1) 1, -(M.p i (k + 2) 0 - M.p i (k + 1) 0)]
+
+/-- Twice the area of triangle `i`, positive if its corners are counterclockwise. -/
+def det (i : I) : ℝ := (M.p i 1 0 - M.p i 0 0) * (M.p i 2 1 - M.p i 0 1)
+  - (M.p i 1 1 - M.p i 0 1) * (M.p i 2 0 - M.p i 0 0)
+
+/-- The radius at a corner, and 1 in a plane body. -/
+def rad (i : I) (k : Fin 3) : ℝ := match M.kind with | .round => M.p i k 0 | _ => 1
+
+/-- The radius as a function of the place, and 1 in a plane body. -/
+def radius (i : I) (x : ℝ × ℝ) : ℝ := aff (M.rad i) x
+
+/-- The circumference for the radius 1, or the thickness 1 of a plane body. -/
+def turn : ℝ := match M.kind with | .round => 2 * Real.pi | _ => 1
+
+/-- The volume of the body. A point is a triangle and a place in it. -/
+def vol [Fintype I] [MeasurableSpace I] : Measure (I × (ℝ × ℝ)) :=
+  ∑ i, ((volume.restrict simplex).withDensity
+    fun x => ((M.det i * (M.turn * M.radius i x)).toNNReal : ENNReal)).map (Prod.mk i)
+
+/-- A stress or a strain rate with the parts `m` in the plane and the part `z` in the third direction. -/
+def flat (m : Fin 2 → Fin 2 → ℝ) (z : ℝ) : Tensor := WithLp.toLp 2 fun i =>
+  ![![m 0 0, m 0 1, 0], ![m 1 0, m 1 1, 0], ![0, 0, z]] i.1 i.2
+
+/-- Velocities of the body. They are continuous and, inside each triangle, differentiable. Their
+derivatives `u` and `v` along two sides of the triangle may be unbounded at a corner, as at a crack tip,
+if they can be integrated. -/
+structure Moves where
+  V : I → Fin 2 → ℝ × ℝ → ℝ
+  u : I → Fin 2 → ℝ × ℝ → ℝ
+  v : I → Fin 2 → ℝ × ℝ → ℝ
+  speed : G → ℝ
+  cont : ∀ i d, ContinuousOn (V i d) simplex
+  du : ∀ i d, ∀ x ∈ inside, HasDerivAt (fun s => V i d (s, x.2)) (u i d x) x.1
+  dv : ∀ i d, ∀ x ∈ inside, HasDerivAt (fun s => V i d (x.1, s)) (v i d x) x.2
+  iu : ∀ i d, IntegrableOn (u i d) simplex
+  iv : ∀ i d, IntegrableOn (v i d) simplex
+  /-- two triangles move alike on a side that they share -/
+  joined : ∀ h ∈ M.shared, ∀ d, ∀ t ∈ Icc (0 : ℝ) 1,
+    V (M.mate h).1 d (pt (M.mate h).2 (1 - t)) = V h.1 d (pt h.2 t)
+  held : ∀ h ∉ M.shared, ∀ d, M.state h d = .held → ∀ t ∈ Icc (0 : ℝ) 1, V h.1 d (pt h.2 t) = 0
+  tied : ∀ h ∉ M.shared, ∀ d g, M.state h d = .tied g → ∀ t ∈ Icc (0 : ℝ) 1, V h.1 d (pt h.2 t) = speed g
+
+variable {M}
+
+/-- The derivative of the velocity `d` along the direction `e` of space. -/
+def Moves.grad (W : M.Moves) (i : I) (x : ℝ × ℝ) (d e : Fin 2) : ℝ :=
+  -(W.u i d x * M.normal i 1 e + W.v i d x * M.normal i 2 e) / M.det i
+
+/-- The strain rate in the third direction: none in plane strain, any in plane stress, and that of
+the circumference in a body of revolution. -/
+def Moves.third (W : M.Moves) (free : I × (ℝ × ℝ) → ℝ) (x : I × (ℝ × ℝ)) : ℝ :=
+  match M.kind with
+  | .strain => 0
+  | .stress => free x
+  | .round => W.V x.1 0 x.2 / M.radius x.1 x.2
+
+/-- The power of the loads. -/
+def Moves.load [Fintype I] [Fintype G] [DecidableEq I] [DecidableEq G] (W : M.Moves) : ℝ :=
+  (∑ d, ∑ h ∈ M.sharedᶜ, if M.state h d = .free then
+    ∫ t in (0 : ℝ)..1, M.given h d t * W.V h.1 d (pt h.2 t) else 0) + ∑ g, M.force g * W.speed g
+
+/-- Strain rates and power of the loads of a velocity field. -/
+def Moves.motion [Fintype I] [Fintype G] [DecidableEq I] [DecidableEq G] (W : M.Moves) (free : I × (ℝ × ℝ) → ℝ) : Motion (I × (ℝ × ℝ)) Tensor where
+  rate x := flat (fun d e => (W.grad x.1 x.2 d e + W.grad x.1 x.2 e d) / 2) (W.third free x)
+  load := W.load
+
+variable (M) in
+/-- All motions that the supports and the cracks allow. -/
+def motions [Fintype I] [Fintype G] [DecidableEq I] [DecidableEq G] : Set (Motion (I × (ℝ × ℝ)) Tensor) :=
+  {m | ∃ (W : M.Moves) (free : I × (ℝ × ℝ) → ℝ), m = W.motion free}
+
+/-- A stress that is linear in each triangle, by its values `P i d e k` at the corners `k`. In a body of
+revolution `P` is the stress times the radius. -/
+abbrev Field (I : Type*) := I → Fin 2 → Fin 2 → Fin 3 → ℝ
+
+/-- Traction times length of the side. -/
+def traction (M : Mesh I G) (P : Field I) (h : I × Fin 3) (d : Fin 2) (t : ℝ) : ℝ :=
+  ∑ e, aff (P h.1 d e) (pt h.2 t) * M.normal h.1 h.2 e
+
+/-- The divergence of `P`, times twice the area. -/
+def source (M : Mesh I G) (P : Field I) (i : I) (d : Fin 2) : ℝ :=
+  -∑ e, (M.normal i 1 e * (P i d e 1 - P i d e 0) + M.normal i 2 e * (P i d e 2 - P i d e 0))
+
+/-- **Equilibrium as the program checks it.** No force is missing inside a triangle, tractions are
+opposite on the two sides of a shared side, and the loads are met on the outer sides. In a body of
+revolution the first equation inside a triangle gives the hoop stress instead. -/
+structure Balanced [Fintype I] [DecidableEq I] [DecidableEq G] (M : Mesh I G) (P : Field I) : Prop where
+  symm : ∀ i k, P i 0 1 k = P i 1 0 k
+  first : M.kind ≠ .round → ∀ i, M.source P i 0 = 0
+  second : ∀ i, M.source P i 1 = 0
+  across : ∀ h ∈ M.shared, ∀ d, ∀ t ∈ Icc (0 : ℝ) 1, M.traction P (M.mate h) d (1 - t) = -M.traction P h d t
+  given : ∀ h ∉ M.shared, ∀ d, M.state h d = .free → ∀ t ∈ Icc (0 : ℝ) 1, M.turn * M.traction P h d t = M.given h d t
+  force : ∀ g, ∑ d, ∑ h ∈ M.sharedᶜ with M.state h d = .tied g, ∫ t in (0 : ℝ)..1, M.turn * M.traction P h d t
+    = M.force g
+
+/-- The stress of the field `P`. In plane strain the third part is the mean of the other two, which gives
+the lowest creep power. In a body of revolution it is the hoop stress. -/
+def stressAt (M : Mesh I G) (P : Field I) (x : I × (ℝ × ℝ)) : Tensor :=
+  flat (fun d e => aff (P x.1 d e) x.2 / M.radius x.1 x.2)
+    (match M.kind with
+      | .strain => (aff (P x.1 0 0) x.2 + aff (P x.1 1 1) x.2) / 2 / M.radius x.1 x.2
+      | .stress => 0
+      | .round => M.source P x.1 0 / M.det x.1)
+
+theorem inner_flat (s e : Fin 2 → Fin 2 → ℝ) (a b : ℝ) :
+    inner ℝ (flat s a) (flat e b) = s 0 0 * e 0 0 + s 0 1 * e 0 1 + s 1 0 * e 1 0 + s 1 1 * e 1 1 + a * b := by
+  simp [PiLp.inner_apply, flat, Fintype.sum_prod_type, Fin.sum_univ_three]; ring
+
+theorem normal_sum (i : I) (e : Fin 2) : M.normal i 0 e = -(M.normal i 1 e) + -(M.normal i 2 e) := by
+  fin_cases e <;> simp [normal]
+
+theorem aff_pos {c : Fin 3 → ℝ} (hc : ∀ k, 0 < c k) {x : ℝ × ℝ} (hx : x ∈ simplex) : 0 < aff c x := by
+  obtain ⟨h1, h2, h3⟩ := hx
+  have h0 : 0 ≤ 1 - x.1 - x.2 := by linarith
+  have := hc 0; have := hc 1; have := hc 2
+  unfold aff
+  rcases h1.eq_or_lt with a | a
+  · rcases h2.eq_or_lt with b | b
+    · rw [← a, ← b]; simpa using hc 0
+    · rw [← a] at h0 ⊢; have : 0 < x.2 * c 2 := by positivity
+      have : 0 ≤ (1 - 0 - x.2) * c 0 := by positivity
+      linarith
+  · have : 0 < x.1 * c 1 := by positivity
+    have : 0 ≤ (1 - x.1 - x.2) * c 0 := by positivity
+    have : 0 ≤ x.2 * c 2 := by positivity
+    linarith
+
+theorem radius_pos (hr : ∀ i k, 0 < M.rad i k) (i : I) {x : ℝ × ℝ} (hx : x ∈ simplex) :
+    0 < M.radius i x := aff_pos (hr i) hx
+
+theorem radius_cont (i : I) : Continuous (M.radius i) := aff_cont _
+
+theorem turn_pos : 0 < M.turn := by unfold turn; split <;> positivity
+
+/-- At each point inside a triangle the power of the stress is a sum over the two directions. -/
+theorem power_point [Fintype I] [Fintype G] [DecidableEq I] [DecidableEq G] {P : Field I} (hP : M.Balanced P) (W : M.Moves) (free : I × (ℝ × ℝ) → ℝ)
+    (hd : ∀ i, 0 < M.det i) (hr : ∀ i k, 0 < M.rad i k) (i : I) {x : ℝ × ℝ} (hx : x ∈ simplex) :
+    M.det i * (M.turn * M.radius i x) * inner ℝ (M.stressAt P (i, x)) ((W.motion free).rate (i, x))
+      = ∑ d, M.turn * (aff (fun k => -∑ e, P i d e k * M.normal i 1 e) x * W.u i d x
+          + aff (fun k => -∑ e, P i d e k * M.normal i 2 e) x * W.v i d x + M.source P i d * W.V i d x) := by
+  have R := radius_pos hr i hx
+  have D := hd i
+  have s : aff (P i 0 1) x = aff (P i 1 0) x := by simp only [aff, hP.symm]
+  have h2 := hP.second i
+  rw [stressAt, Moves.motion, inner_flat]
+  simp only [Fin.sum_univ_two, Moves.grad, h2]
+  have a : ∀ d, aff (fun k => -∑ e, P i d e k * M.normal i 1 e) x
+      = -(aff (P i d 0) x * M.normal i 1 0 + aff (P i d 1) x * M.normal i 1 1) := fun d => by
+    simp only [aff, Fin.sum_univ_two]; ring
+  have b : ∀ d, aff (fun k => -∑ e, P i d e k * M.normal i 2 e) x
+      = -(aff (P i d 0) x * M.normal i 2 0 + aff (P i d 1) x * M.normal i 2 1) := fun d => by
+    simp only [aff, Fin.sum_univ_two]; ring
+  simp only [Fin.sum_univ_two] at a b
+  rw [a, a, b, b, s]
+  have third : M.det i * M.radius i x * ((match M.kind with
+      | .strain => (aff (P i 0 0) x + aff (P i 1 1) x) / 2 / M.radius i x
+      | .stress => 0
+      | .round => M.source P i 0 / M.det i) * W.third free (i, x)) = M.source P i 0 * W.V i 0 x := by
+    rcases hk : M.kind
+    · simp [Moves.third, hk, hP.first (by simp [hk]) i]
+    · simp [hP.first (by simp [hk]) i]
+    · simp only [Moves.third, hk]; field_simp
+  have e : ∀ A B C D' E z y : ℝ, M.det i * (M.turn * M.radius i x) * (A + B + C + D' + z * y)
+      = M.turn * (M.det i * M.radius i x * (A + B + C + D') + M.det i * M.radius i x * (z * y)) := by
+    intros; ring
+  rw [e _ _ _ _ 0, third]
+  field_simp
+  ring
+
+
+theorem density_cont (i : I) : Continuous fun x => M.det i * (M.turn * M.radius i x) :=
+  continuous_const.mul (continuous_const.mul (radius_cont i))
+
+/-- An integral over the body is the sum of those over the triangles. -/
+theorem integral_vol [Fintype I] [MeasurableSpace I] [MeasurableSingletonClass I]
+    (hd : ∀ i, 0 < M.det i) (hr : ∀ i k, 0 < M.rad i k) {f : I × (ℝ × ℝ) → ℝ}
+    (hf : ∀ i, IntegrableOn (fun x => M.det i * (M.turn * M.radius i x) * f (i, x)) simplex) :
+    Integrable f M.vol ∧ ∫ x, f x ∂M.vol = ∑ i, ∫ x in simplex, M.det i * (M.turn * M.radius i x) * f (i, x) := by
+  have m : ∀ i, Measurable fun x => (M.det i * (M.turn * M.radius i x)).toNNReal := fun i =>
+    (density_cont i).measurable.real_toNNReal
+  have e : ∀ i, EqOn (fun x => (M.det i * (M.turn * M.radius i x)).toNNReal • f (i, x))
+      (fun x => M.det i * (M.turn * M.radius i x) * f (i, x)) simplex := fun i x hx => by
+    have := radius_pos hr i hx
+    have := hd i
+    have := turn_pos (M := M)
+    simp only [NNReal.smul_def, smul_eq_mul]
+    rw [Real.coe_toNNReal _ (by positivity)]
+  have each : ∀ i, Integrable f (((volume.restrict simplex).withDensity
+      fun x => ((M.det i * (M.turn * M.radius i x)).toNNReal : ENNReal)).map (Prod.mk i)) := fun i => by
+    rw [(measurableEmbedding_prodMk_left i).integrable_map_iff, integrable_withDensity_iff_integrable_smul (m i)]
+    exact (hf i).congr_fun (e i).symm simplex_closed.measurableSet
+  constructor
+  · rw [vol, integrable_finsetSum_measure]; exact fun i _ => each i
+  · rw [vol, integral_finsetSum_measure fun i _ => each i]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [(measurableEmbedding_prodMk_left i).integral_map, integral_withDensity_eq_integral_smul (m i)]
+    exact setIntegral_congr_fun simplex_closed.measurableSet (e i)
+
+theorem traction_cont (P : Field I) (h : I × Fin 3) (d : Fin 2) : Continuous (M.traction P h d) := by
+  unfold traction
+  exact continuous_finsetSum _ fun e _ => ((aff_cont _).comp (pt_cont _)).mul continuous_const
+
+theorem side_cont (W : M.Moves) (h : I × Fin 3) (d : Fin 2) :
+    ContinuousOn (fun t => W.V h.1 d (pt h.2 t)) (Icc 0 1) :=
+  (W.cont h.1 d).comp (pt_cont _).continuousOn fun _ ht => pt_mem _ ht
+
+/-- The power of the stress in one triangle is that of the tractions on its three sides. -/
+theorem power_triangle [Fintype I] [Fintype G] [DecidableEq I] [DecidableEq G] {P : Field I} (hP : M.Balanced P) (W : M.Moves) (free : I × (ℝ × ℝ) → ℝ)
+    (hd : ∀ i, 0 < M.det i) (hr : ∀ i k, 0 < M.rad i k) (i : I) :
+    IntegrableOn (fun x => M.det i * (M.turn * M.radius i x)
+        * inner ℝ (M.stressAt P (i, x)) ((W.motion free).rate (i, x))) simplex ∧
+      ∫ x in simplex, M.det i * (M.turn * M.radius i x) * inner ℝ (M.stressAt P (i, x)) ((W.motion free).rate (i, x))
+        = ∑ d, ∑ k, ∫ t in (0 : ℝ)..1, M.turn * M.traction P (i, k) d t * W.V i d (pt k t) := by
+  have pw : EqOn (fun x => M.det i * (M.turn * M.radius i x)
+      * inner ℝ (M.stressAt P (i, x)) ((W.motion free).rate (i, x))) _ simplex :=
+    fun x hx => power_point hP W free hd hr i hx
+  have tri := fun d => triangle_work (W.cont i d) (W.du i d) (W.dv i d) (W.iu i d) (W.iv i d)
+    (fun k => -∑ e, P i d e k * M.normal i 1 e) (fun k => -∑ e, P i d e k * M.normal i 2 e)
+  have src : ∀ d, (-∑ e, P i d e 1 * M.normal i 1 e - -∑ e, P i d e 0 * M.normal i 1 e)
+      + (-∑ e, P i d e 2 * M.normal i 2 e - -∑ e, P i d e 0 * M.normal i 2 e) = M.source P i d := fun d => by
+    simp only [source, Fin.sum_univ_two]; ring
+  simp only [src] at tri
+  have int : ∀ d ∈ (Finset.univ : Finset (Fin 2)), IntegrableOn (fun x =>
+      M.turn * (aff (fun k => -∑ e, P i d e k * M.normal i 1 e) x * W.u i d x
+          + aff (fun k => -∑ e, P i d e k * M.normal i 2 e) x * W.v i d x + M.source P i d * W.V i d x)) simplex :=
+    fun d _ => (tri d).1.const_mul _
+  have tot : IntegrableOn _ simplex := integrable_finsetSum _ int
+  refine ⟨tot.congr_fun (fun x hx => (pw hx).symm) simplex_closed.measurableSet, ?_⟩
+  rw [setIntegral_congr_fun simplex_closed.measurableSet pw, integral_finsetSum _ int]
+  refine Finset.sum_congr rfl fun d _ => ?_
+  rw [integral_const_mul, (tri d).2, Fin.sum_univ_three]
+  have a : ∀ (k : Fin 3) (g : ℝ → ℝ), (∀ t, g t = M.traction P (i, k) d t * W.V i d (pt k t)) →
+      M.turn * ∫ t in (0 : ℝ)..1, g t = ∫ t in (0 : ℝ)..1, M.turn * M.traction P (i, k) d t * W.V i d (pt k t) := by
+    intro k g hg
+    rw [← intervalIntegral.integral_const_mul]
+    exact intervalIntegral.integral_congr fun t _ => by simp only [hg]; ring
+  rw [mul_add, mul_add]
+  congr 1
+  · congr 1
+    · refine a 0 _ fun t => ?_
+      simp only [traction, pt, aff, Fin.sum_univ_two, normal_sum]; ring
+    · refine a 1 _ fun t => ?_
+      simp only [traction, pt, aff, Fin.sum_univ_two]; ring
+  · refine a 2 _ fun t => ?_
+    simp only [traction, pt, aff, Fin.sum_univ_two]; ring
+
+/-- **The field that the program computes is in equilibrium** in the sense of Theorem 3: in every motion
+of the body its power is that of the loads. Nothing is asked of the size or the shape of the triangles. -/
+theorem balances [Fintype I] [Fintype G] [DecidableEq I] [DecidableEq G] [MeasurableSpace I] [MeasurableSingletonClass I] {P : Field I}
+    (hP : M.Balanced P) (hd : ∀ i, 0 < M.det i) (hr : ∀ i k, 0 < M.rad i k) :
+    Balances M.vol M.motions (M.stressAt P) := by
+  rintro m ⟨W, free, rfl⟩
+  have tri := power_triangle hP W free hd hr
+  have all := integral_vol hd hr (f := fun x => inner ℝ (M.stressAt P x) ((W.motion free).rate x)) fun i => (tri i).1
+  refine ⟨all.1, all.2.trans ?_⟩
+  rw [Finset.sum_congr rfl fun i _ => (tri i).2, Finset.sum_comm]
+  set F : Fin 2 → I × Fin 3 → ℝ := fun d h =>
+    ∫ t in (0 : ℝ)..1, M.turn * M.traction P h d t * W.V h.1 d (pt h.2 t) with hF
+  have e : ∀ d, ∑ i, ∑ k, ∫ t in (0 : ℝ)..1, M.turn * M.traction P (i, k) d t * W.V i d (pt k t)
+      = ∑ h ∈ M.sharedᶜ, F d h := fun d => by
+    rw [← Fintype.sum_prod_type (f := fun h : I × Fin 3 => F d h), ← Finset.sum_add_sum_compl M.shared]
+    have : ∑ h ∈ M.shared, F d h = 0 := by
+      refine Finset.sum_involution (fun h _ => M.mate h) (fun h hh => ?_) (fun h hh _ => M.mate_ne h hh)
+        (fun h hh => M.mate_shared h hh) fun h hh => M.mate_mate h hh
+      have s := intervalIntegral.integral_comp_sub_left
+        (fun t => M.turn * M.traction P (M.mate h) d t * W.V (M.mate h).1 d (pt (M.mate h).2 t)) (a := 0) (b := 1) 1
+      simp only [sub_self, sub_zero] at s
+      simp only [hF]
+      rw [← s, add_comm, ← eq_neg_iff_add_eq_zero, ← intervalIntegral.integral_neg]
+      refine intervalIntegral.integral_congr fun t ht => ?_
+      rw [uIcc_of_le zero_le_one] at ht
+      simp only [W.joined h hh d t ht, hP.across h hh d t ht]; ring
+    rw [this, zero_add]
+  rw [Finset.sum_congr rfl fun d _ => e d]
+  -- on an outer side the tractions are given, or the velocity is known
+  have side : ∀ d, ∀ h ∈ M.sharedᶜ, F d h = (if M.state h d = .free then
+      ∫ t in (0 : ℝ)..1, M.given h d t * W.V h.1 d (pt h.2 t) else 0)
+      + ∑ g, if M.state h d = .tied g then W.speed g * ∫ t in (0 : ℝ)..1, M.turn * M.traction P h d t else 0 := by
+    intro d h hh
+    have hh := Finset.mem_compl.1 hh
+    rcases hs : M.state h d with _ | _ | g
+    · have z : ∀ g : G, (Side.free : Side G) ≠ .tied g := fun g => by simp
+      simp only [hF, ite_true, z, ite_false, Finset.sum_const_zero, add_zero]
+      refine intervalIntegral.integral_congr fun t ht => ?_
+      rw [uIcc_of_le zero_le_one] at ht
+      simp only [hP.given h hh d hs t ht]
+    · simp only [hF, reduceCtorEq, ite_false, Finset.sum_const_zero, add_zero]
+      rw [intervalIntegral.integral_congr (g := fun _ => 0) fun t ht => ?_]
+      · simp
+      · rw [uIcc_of_le zero_le_one] at ht
+        simp only [W.held h hh d hs t ht, mul_zero]
+    · simp only [hF, reduceCtorEq, ite_false, zero_add, Side.tied.injEq, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+      rw [← intervalIntegral.integral_const_mul]
+      refine intervalIntegral.integral_congr fun t ht => ?_
+      rw [uIcc_of_le zero_le_one] at ht
+      simp only [W.tied h hh d g hs t ht]; ring
+  rw [Finset.sum_congr rfl fun d _ => (Finset.sum_congr rfl (side d)).trans Finset.sum_add_distrib,
+    Finset.sum_add_distrib]
+  change _ = W.load
+  unfold Moves.load
+  congr 1
+  have f : ∀ g, M.force g * W.speed g = ∑ d, ∑ h ∈ M.sharedᶜ, if M.state h d = .tied g then
+      W.speed g * ∫ t in (0 : ℝ)..1, M.turn * M.traction P h d t else 0 := fun g => by
+    rw [← hP.force g, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun d _ => ?_
+    rw [Finset.sum_filter, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun h _ => ?_
+    split <;> ring
+  rw [Finset.sum_congr rfl fun g _ => f g]
+  exact (Finset.sum_congr rfl fun (d : Fin 2) _ => Finset.sum_comm).trans Finset.sum_comm
+
+
+end Mesh
+
+/-! ### The rule for the integrals -/
+
+
+theorem dev_comb (a b : ℝ) (s t : Tensor) : dev (a • s + b • t) = a • dev s + b • dev t := by
+  ext i
+  simp only [dev, trace, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+  split <;> ring
+
+theorem dev_cont : Continuous dev := by
+  have : Continuous fun s : Tensor => (fun i => s i - if i.1 = i.2 then trace s / 3 else 0 : Fin 3 × Fin 3 → ℝ) := by
+    refine continuous_pi fun i => ?_
+    have c : ∀ j, Continuous fun s : Tensor => s j := fun j => by fun_prop
+    by_cases h : i.1 = i.2
+    · simp only [h, ite_eq_left, trace]; exact (c _).sub ((((c _).add (c _)).add (c _)).div_const 3)
+    · simp only [h, ite_eq_right, not_false_eq_true]; exact (c _).sub continuous_const
+  exact (PiLp.continuous_toLp 2 _).comp this
+
+theorem mises_comb {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (s t : Tensor) :
+    mises (a • s + b • t) ≤ a * mises s + b * mises t := by
+  unfold mises
+  rw [dev_comb]
+  have := norm_add_le (a • dev s) (b • dev t)
+  rw [norm_smul, norm_smul, Real.norm_of_nonneg ha, Real.norm_of_nonneg hb] at this
+  calc _ ≤ √(3 / 2) * (a * ‖dev s‖ + b * ‖dev t‖) := by gcongr
+    _ = _ := by ring
+
+/-- A power above 1 of a function that is convex and not negative is convex. -/
+theorem power_comb {p c : ℝ} (hp : 1 ≤ p) (hc : 0 ≤ c) {g : Tensor → ℝ} (g0 : ∀ s, 0 ≤ g s)
+    (h : ∀ (a b : ℝ), 0 ≤ a → 0 ≤ b → ∀ s t, g (a • s + b • t) ≤ a * g s + b * g t) :
+    ConvexOn ℝ univ fun s => c * g s ^ p := by
+  refine ⟨convex_univ, fun s _ t _ a b ha hb hab => ?_⟩
+  have j := (convexOn_rpow hp).2 (mem_Ici.2 (g0 s)) (mem_Ici.2 (g0 t)) ha hb hab
+  simp only [smul_eq_mul] at j ⊢
+  calc c * g (a • s + b • t) ^ p ≤ c * (a * g s + b * g t) ^ p := by
+        have := g0 (a • s + b • t); have := h a b ha hb s t; gcongr
+    _ ≤ c * (a * g s ^ p + b * g t ^ p) := by gcongr
+    _ = _ := by ring
+
+theorem norton_convex {A n : ℝ} (hA : 0 ≤ A) (hn : 0 < n) : ConvexOn ℝ univ (norton A n) := by
+  have := power_comb (p := n + 1) (c := A / (n + 1)) (by linarith) (by positivity) mises_nonneg
+    fun a b ha hb s t => mises_comb ha hb s t
+  refine this.congr fun s _ => ?_
+  simp only [norton]; ring
+
+theorem dissipation_eq {A n : ℝ} (e : Tensor) : dissipation A n e
+    = n / (n + 1) * A ^ (-(1 / n)) * (√(2 / 3) * ‖e‖) ^ ((n + 1) / n) := rfl
+
+theorem dissipation_convex {A n : ℝ} (hA : 0 < A) (hn : 0 < n) : ConvexOn ℝ univ (dissipation A n) := by
+  refine power_comb (by rw [le_div_iff₀ hn]; linarith) (by positivity) (fun s => by positivity) fun a b ha hb s t => ?_
+  have := norm_add_le (a • s) (b • t)
+  rw [norm_smul, norm_smul, Real.norm_of_nonneg ha, Real.norm_of_nonneg hb] at this
+  calc _ ≤ √(2 / 3) * (a * ‖s‖ + b * ‖t‖) := by gcongr
+    _ = _ := by ring
+
+theorem norton_cont {A n : ℝ} (hn : 0 < n) : Continuous (norton A n) := by
+  unfold norton mises
+  exact ((continuous_const.mul ((continuous_const.mul dev_cont.norm).rpow_const
+    fun _ => Or.inr (by linarith))).div_const _)
+
+theorem dissipation_cont {A n : ℝ} (hn : 0 < n) : Continuous (dissipation A n) := by
+  unfold dissipation
+  exact continuous_const.mul ((continuous_const.mul continuous_norm).rpow_const fun _ => Or.inr (by positivity))
+
+/-- The dissipation grows with the power `(n+1)/n` of the strain rate. -/
+theorem dissipation_smul {A n a : ℝ} (ha : 0 ≤ a) (e : Tensor) :
+    dissipation A n (a • e) = a ^ ((n + 1) / n) * dissipation A n e := by
+  unfold dissipation
+  rw [norm_smul, Real.norm_of_nonneg ha, show √(2 / 3) * (a * ‖e‖) = a * (√(2 / 3) * ‖e‖) by ring,
+    Real.mul_rpow ha (by positivity)]
+  ring
+
+/-- The three linear functions that are 1 at one corner and 0 at the others. -/
+def share (k : Fin 3) (x : ℝ × ℝ) : ℝ := ![1 - x.1 - x.2, x.1, x.2] k
+
+/-- The corners. -/
+def corner (k : Fin 3) : ℝ × ℝ := ![(0, 0), (1, 0), (0, 1)] k
+
+theorem share_nonneg (k : Fin 3) {x : ℝ × ℝ} (hx : x ∈ simplex) : 0 ≤ share k x := by
+  obtain ⟨h1, h2, h3⟩ := hx
+  fin_cases k <;> simp [share] <;> linarith
+
+theorem share_sum (x : ℝ × ℝ) : ∑ k, share k x = 1 := by
+  simp [share, Fin.sum_univ_three]; ring
+
+theorem share_cont (k : Fin 3) : Continuous (share k) := by
+  fin_cases k
+  · exact (continuous_const.sub continuous_fst).sub continuous_snd
+  · exact continuous_fst
+  · exact continuous_snd
+
+theorem aff_share (c : Fin 3 → ℝ) (x : ℝ × ℝ) : aff c x = ∑ k, share k x * c k := by
+  simp [share, aff, Fin.sum_univ_three]
+
+theorem corner_mem (k : Fin 3) : corner k ∈ simplex := by
+  fin_cases k <;> simp [corner, simplex]
+
+theorem aff_corner (c : Fin 3 → ℝ) (k : Fin 3) : aff c (corner k) = c k := by
+  fin_cases k <;> simp [aff, corner]
+
+
+theorem integral_poly (a b c d e : ℝ) :
+    ∫ t in (0 : ℝ)..1, (a + b * t + c * t ^ 2 + d * t ^ 3 + e * t ^ 4) = a + b / 2 + c / 3 + d / 4 + e / 5 := by
+  have h : ∀ t ∈ uIcc (0 : ℝ) 1, HasDerivAt
+      (fun t => a * t + b / 2 * t ^ 2 + c / 3 * t ^ 3 + d / 4 * t ^ 4 + e / 5 * t ^ 5)
+      (a + b * t + c * t ^ 2 + d * t ^ 3 + e * t ^ 4) t := fun t _ => by
+    have := ((((((hasDerivAt_id' t).const_mul a).add ((hasDerivAt_pow 2 t).const_mul (b / 2))).add
+      ((hasDerivAt_pow 3 t).const_mul (c / 3))).add ((hasDerivAt_pow 4 t).const_mul (d / 4))).add
+      ((hasDerivAt_pow 5 t).const_mul (e / 5)))
+    refine this.congr_deriv ?_
+    norm_num; ring
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt h (Continuous.intervalIntegrable (by fun_prop) _ _)]
+  ring
+
+/-- The integral over the triangle of a polynomial of the third degree. -/
+theorem integral_cubic (c0 cu cv cuu cuv cvv cuuu cuuv cuvv cvvv : ℝ) :
+    ∫ x in simplex, (c0 + cu * x.1 + cv * x.2 + cuu * x.1 ^ 2 + cuv * x.1 * x.2 + cvv * x.2 ^ 2
+      + cuuu * x.1 ^ 3 + cuuv * x.1 ^ 2 * x.2 + cuvv * x.1 * x.2 ^ 2 + cvvv * x.2 ^ 3)
+      = c0 / 2 + (cu + cv) / 6 + (cuu + cvv) / 12 + cuv / 24 + (cuuu + cvvv) / 20 + (cuuv + cuvv) / 60 := by
+  have h := green_fst (f := fun x => c0 * x.1 + cu / 2 * x.1 ^ 2 + cv * x.1 * x.2 + cuu / 3 * x.1 ^ 3
+      + cuv / 2 * x.1 ^ 2 * x.2 + cvv * x.1 * x.2 ^ 2 + cuuu / 4 * x.1 ^ 4 + cuuv / 3 * x.1 ^ 3 * x.2
+      + cuvv / 2 * x.1 ^ 2 * x.2 ^ 2 + cvvv * x.1 * x.2 ^ 3)
+    (fu := fun x => c0 + cu * x.1 + cv * x.2 + cuu * x.1 ^ 2 + cuv * x.1 * x.2 + cvv * x.2 ^ 2
+      + cuuu * x.1 ^ 3 + cuuv * x.1 ^ 2 * x.2 + cuvv * x.1 * x.2 ^ 2 + cvvv * x.2 ^ 3)
+    (Continuous.continuousOn (by fun_prop)) (fun x _ => by
+      have p := fun m => hasDerivAt_pow m x.1
+      have one := hasDerivAt_id' x.1
+      have := (((((((((one.const_mul c0).add ((p 2).const_mul (cu / 2))).add ((one.const_mul cv).mul_const x.2)).add
+        ((p 3).const_mul (cuu / 3))).add (((p 2).const_mul (cuv / 2)).mul_const x.2)).add
+        ((one.const_mul cvv).mul_const (x.2 ^ 2))).add ((p 4).const_mul (cuuu / 4))).add
+        (((p 3).const_mul (cuuv / 3)).mul_const x.2)).add (((p 2).const_mul (cuvv / 2)).mul_const (x.2 ^ 2))).add
+        ((one.const_mul cvvv).mul_const (x.2 ^ 3))
+      refine this.congr_deriv ?_
+      norm_num; ring)
+    ((Continuous.continuousOn (by fun_prop)).integrableOn_compact simplex_compact)
+  rw [h, intervalIntegral.integral_congr (g := fun t => (c0 + cu / 2 + cuu / 3 + cuuu / 4)
+      + (-c0 - cu + cv - cuu + cuv / 2 - cuuu + cuuv / 3) * t
+      + (cu / 2 - cv + cuu - cuv + cvv + 3 / 2 * cuuu - cuuv + cuvv / 2) * t ^ 2
+      + (-cuu / 3 + cuv / 2 - cvv - cuuu + cuuv - cuvv + cvvv) * t ^ 3
+      + (cuuu / 4 - cuuv / 3 + cuvv / 2 - cvvv) * t ^ 4) fun t _ => by simp only; ring, integral_poly]
+  ring
+
+theorem integral_share (k : Fin 3) : ∫ x in simplex, share k x = 1 / 6 := by
+  have e : share k = fun x => ![1, 0, 0] k + ![-1, 1, 0] k * x.1 + ![-1, 0, 1] k * x.2 := by
+    funext x; fin_cases k <;> simp [share]; ring
+  have h := integral_cubic (![1, 0, 0] k) (![-1, 1, 0] k) (![-1, 0, 1] k) 0 0 0 0 0 0 0
+  simp only [zero_mul, add_zero] at h
+  rw [e, h]
+  fin_cases k <;> norm_num
+
+/-- The integral of the product of three of these functions. -/
+theorem integral_shares (a b c : Fin 3) : ∫ x in simplex, share a x * share b x * share c x
+    = ![![![6, 2, 2], ![2, 2, 1], ![2, 1, 2]], ![![2, 2, 1], ![2, 6, 2], ![1, 2, 2]],
+        ![![2, 1, 2], ![1, 2, 2], ![2, 2, 6]]] a b c / 120 := by
+  set α : Fin 3 → ℝ := ![1, 0, 0] with hα
+  set β : Fin 3 → ℝ := ![-1, 1, 0] with hβ
+  set γ : Fin 3 → ℝ := ![-1, 0, 1] with hγ
+  have e : ∀ k, share k = fun x => α k + β k * x.1 + γ k * x.2 := fun k => by
+    funext x; fin_cases k <;> simp [share, α, β, γ]; ring
+  have h := integral_cubic (α a * α b * α c) (β a * α b * α c + α a * β b * α c + α a * α b * β c)
+    (γ a * α b * α c + α a * γ b * α c + α a * α b * γ c)
+    (β a * β b * α c + β a * α b * β c + α a * β b * β c)
+    (β a * γ b * α c + β a * α b * γ c + α a * β b * γ c + γ a * β b * α c + γ a * α b * β c + α a * γ b * β c)
+    (γ a * γ b * α c + γ a * α b * γ c + α a * γ b * γ c)
+    (β a * β b * β c) (β a * β b * γ c + β a * γ b * β c + γ a * β b * β c)
+    (β a * γ b * γ c + γ a * β b * γ c + γ a * γ b * β c) (γ a * γ b * γ c)
+  rw [e, e, e, show (fun x : ℝ × ℝ => _) = _ from funext fun x => ?_, h]
+  · fin_cases a <;> fin_cases b <;> fin_cases c <;> norm_num [α, β, γ]
+  · ring
+
+
+/-- **Rule for a convex function.** `F` is a field on the triangle that is linear after multiplication by
+the linear function `aff r > 0` (the radius, or 1). Then the integral of `aff r` times a convex function of
+`F` is at most a sixth of the sum over the corners. -/
+theorem corner_rule {f : Tensor → ℝ} (hf : ConvexOn ℝ univ f) (cf : Continuous f) {r : Fin 3 → ℝ}
+    (hr : ∀ k, 0 < r k) {s : Fin 3 → Tensor} {F : ℝ × ℝ → Tensor}
+    (lin : ∀ x ∈ simplex, F x = ∑ k, (share k x * r k / aff r x) • s k) :
+    IntegrableOn (fun x => aff r x * f (F x)) simplex ∧
+      ∫ x in simplex, aff r x * f (F x) ≤ ∑ k, r k * f (s k) / 6 := by
+  have cF : ContinuousOn F simplex := by
+    have g : ∀ k, ContinuousOn (fun x => share k x * r k / aff r x) simplex := fun k =>
+      ((share_cont k).mul continuous_const).continuousOn.div (aff_cont r).continuousOn
+        fun x hx => (Mesh.aff_pos hr hx).ne'
+    have h : ContinuousOn (fun x => ∑ k, (share k x * r k / aff r x) • s k) simplex :=
+      continuousOn_finsetSum _ fun k _ => (g k).smul continuousOn_const
+    exact h.congr lin
+  have i1 : IntegrableOn (fun x => aff r x * f (F x)) simplex :=
+    ((aff_cont r).continuousOn.mul (cf.comp_continuousOn cF)).integrableOn_compact simplex_compact
+  have i2 : ∀ k ∈ (Finset.univ : Finset (Fin 3)), IntegrableOn (fun x => share k x * (r k * f (s k))) simplex :=
+    fun k _ => ((share_cont k).continuousOn.integrableOn_compact simplex_compact).mul_const _
+  refine ⟨i1, ?_⟩
+  calc _ ≤ ∫ x in simplex, ∑ k, share k x * (r k * f (s k)) := by
+        refine setIntegral_mono_on i1 (integrable_finsetSum _ i2) simplex_closed.measurableSet fun x hx => ?_
+        have R := Mesh.aff_pos hr hx
+        have j := hf.map_sum_le (t := Finset.univ) (w := fun k => share k x * r k / aff r x) (p := s)
+          (fun k _ => by have := share_nonneg k hx; have := (hr k).le; positivity)
+          (by rw [← Finset.sum_div, ← aff_share]; exact div_self R.ne') fun _ _ => mem_univ _
+        rw [lin x hx]
+        refine (mul_le_mul_of_nonneg_left j R.le).trans (le_of_eq ?_)
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun k _ => ?_
+        rw [smul_eq_mul]; field_simp
+    _ = _ := by
+        rw [integral_finsetSum _ i2]
+        refine Finset.sum_congr rfl fun k _ => ?_
+        rw [integral_mul_const, integral_share]; ring
+
+/-- A falling power of a linear function is at most linear between the corners. -/
+theorem falling_power {q : ℝ} (hq : 0 < q) {r : Fin 3 → ℝ} (hr : ∀ k, 0 < r k) {x : ℝ × ℝ} (hx : x ∈ simplex) :
+    aff r x ^ (-q) ≤ ∑ k, share k x * r k ^ (-q) := by
+  have R := Mesh.aff_pos hr hx
+  have t : ∀ k, aff r x ^ (-q) * (1 + q - q * (r k / aff r x)) ≤ r k ^ (-q) := fun k => by
+    have h := tangent hq (div_pos (hr k) R)
+    rw [Real.div_rpow (hr k).le R.le, le_div_iff₀ (by positivity)] at h
+    linarith
+  calc aff r x ^ (-q) = ∑ k, share k x * (aff r x ^ (-q) * (1 + q - q * (r k / aff r x))) := by
+        have a := aff_share r x
+        have b := share_sum x
+        rw [Fin.sum_univ_three] at a b ⊢
+        have e : share 0 x * (aff r x ^ (-q) * (1 + q - q * (r 0 / aff r x)))
+            + share 1 x * (aff r x ^ (-q) * (1 + q - q * (r 1 / aff r x)))
+            + share 2 x * (aff r x ^ (-q) * (1 + q - q * (r 2 / aff r x)))
+            = aff r x ^ (-q) * ((1 + q) * (share 0 x + share 1 x + share 2 x)
+              - q * ((share 0 x * r 0 + share 1 x * r 1 + share 2 x * r 2) / aff r x)) := by ring
+        rw [e, ← a, b, div_self R.ne']; ring
+    _ ≤ _ := Finset.sum_le_sum fun k _ => mul_le_mul_of_nonneg_left (t k) (share_nonneg k hx)
+
+/-- **Rule for the dissipation in a body of revolution.** The strain rates times the square of the radius
+are quadratic in the triangle, with the control values `c a b`. The numbers 6, 2 and 1 in
+`integral_shares`, over 120, are the integrals of the products. -/
+theorem ring_rule {A n : ℝ} (hA : 0 < A) (hn : 0 < n) {r : Fin 3 → ℝ} (hr : ∀ k, 0 < r k)
+    {c : Fin 3 → Fin 3 → Tensor} {F : ℝ × ℝ → Tensor}
+    (quad : ∀ x ∈ simplex, F x = (1 / aff r x ^ 2) • ∑ a, ∑ b, (share a x * share b x) • c a b) :
+    IntegrableOn (fun x => aff r x * dissipation A n (F x)) simplex ∧
+      ∫ x in simplex, aff r x * dissipation A n (F x)
+        ≤ ∑ a, ∑ b, ∑ k, dissipation A n (c a b) * r k ^ (-((n + 2) / n))
+          * ∫ x in simplex, share a x * share b x * share k x := by
+  have cQ : Continuous fun x => ∑ a, ∑ b, (share a x * share b x) • c a b :=
+    continuous_finsetSum _ fun a _ => continuous_finsetSum _ fun b _ =>
+      ((share_cont a).mul (share_cont b)).smul continuous_const
+  have cF : ContinuousOn F simplex := by
+    have g : ContinuousOn (fun x => 1 / aff r x ^ 2) simplex :=
+      continuousOn_const.div ((aff_cont r).pow 2).continuousOn fun x hx => (pow_pos (Mesh.aff_pos hr hx) 2).ne'
+    exact (g.smul cQ.continuousOn).congr quad
+  have i1 : IntegrableOn (fun x => aff r x * dissipation A n (F x)) simplex :=
+    ((aff_cont r).continuousOn.mul ((dissipation_cont hn).comp_continuousOn cF)).integrableOn_compact simplex_compact
+  have i3 : ∀ a b k, IntegrableOn (fun x => dissipation A n (c a b) * r k ^ (-((n + 2) / n))
+      * (share a x * share b x * share k x)) simplex := fun a b k =>
+    (((((share_cont a).mul (share_cont b)).mul (share_cont k)).continuousOn.integrableOn_compact
+      simplex_compact).const_mul _)
+  have i2 : ∀ a b, IntegrableOn (fun x => ∑ k, dissipation A n (c a b) * r k ^ (-((n + 2) / n))
+      * (share a x * share b x * share k x)) simplex := fun a b => integrable_finsetSum _ fun k _ => i3 a b k
+  have i4 : ∀ a, IntegrableOn (fun x => ∑ b, ∑ k, dissipation A n (c a b) * r k ^ (-((n + 2) / n))
+      * (share a x * share b x * share k x)) simplex := fun a => integrable_finsetSum _ fun b _ => i2 a b
+  refine ⟨i1, ?_⟩
+  calc _ ≤ ∫ x in simplex, ∑ a, ∑ b, ∑ k, dissipation A n (c a b) * r k ^ (-((n + 2) / n))
+          * (share a x * share b x * share k x) := by
+        refine setIntegral_mono_on i1 (integrable_finsetSum _ fun a _ => i4 a) simplex_closed.measurableSet
+          fun x hx => ?_
+        have R := Mesh.aff_pos hr hx
+        have s0 := fun k => share_nonneg k hx
+        have j := (dissipation_convex hA hn).map_sum_le (t := Finset.univ ×ˢ Finset.univ)
+          (w := fun i : Fin 3 × Fin 3 => share i.1 x * share i.2 x) (p := fun i => c i.1 i.2)
+          (fun i _ => mul_nonneg (s0 _) (s0 _))
+          (by rw [Finset.sum_product]; simp only [← Finset.mul_sum, share_sum, mul_one]) fun _ _ => mem_univ _
+        rw [Finset.sum_product, Finset.sum_product] at j
+        have p : aff r x * (1 / aff r x ^ 2) ^ ((n + 1) / n) = aff r x ^ (-((n + 2) / n)) := by
+          rw [one_div, Real.inv_rpow (by positivity), ← Real.rpow_natCast, ← Real.rpow_mul R.le,
+            ← Real.rpow_neg R.le]
+          nth_rewrite 1 [← Real.rpow_one (aff r x)]
+          rw [← Real.rpow_add R]; congr 1; push_cast; field_simp; ring
+        have f := falling_power (q := (n + 2) / n) (by positivity) hr hx
+        have d0 : ∀ e : Tensor, 0 ≤ dissipation A n e := fun e => by unfold dissipation; positivity
+        rw [quad x hx, dissipation_smul (by positivity), ← mul_assoc, p]
+        calc _ ≤ (∑ k, share k x * r k ^ (-((n + 2) / n)))
+              * ∑ a, ∑ b, share a x * share b x * dissipation A n (c a b) := by
+              refine mul_le_mul f j (d0 _) ?_
+              exact Finset.sum_nonneg fun k _ => mul_nonneg (s0 k) (Real.rpow_nonneg (hr k).le _)
+          _ = _ := by
+              rw [Finset.mul_sum]
+              refine Finset.sum_congr rfl fun a _ => ?_
+              rw [Finset.mul_sum]
+              refine Finset.sum_congr rfl fun b _ => ?_
+              rw [Finset.sum_mul]
+              refine Finset.sum_congr rfl fun k _ => ?_
+              ring
+    _ = _ := by
+        rw [integral_finsetSum _ fun a _ => i4 a]
+        refine Finset.sum_congr rfl fun a _ => ?_
+        rw [integral_finsetSum _ fun b _ => i2 a b]
+        refine Finset.sum_congr rfl fun b _ => ?_
+        rw [integral_finsetSum _ fun k _ => i3 a b k]
+        exact Finset.sum_congr rfl fun k _ => integral_const_mul _ _
+
+/-- **Strain rates of a quadratic velocity.** `q` is quadratic in the triangle and `r` linear. The
+derivatives of `q` along the two sides of the triangle are linear, and those of `q / r`, multiplied by
+`r ^ 2`, are quadratic. `d` is the derivative of the three functions `share`. -/
+theorem quadratic_rates (Q : Fin 3 → Fin 3 → ℝ) {r : Fin 3 → ℝ} (hr : ∀ k, 0 < r k) {x : ℝ × ℝ} (hx : x ∈ simplex) :
+    let q := fun y => ∑ a, ∑ b, share a y * share b y * Q a b
+    let rate := fun (d : Fin 3 → ℝ) b => ∑ a, d a * (Q a b + Q b a)
+    let control := fun (d : Fin 3 → ℝ) a b => r a * rate d b - Q a b * ∑ k, d k * r k
+    HasDerivAt (fun s => q (s, x.2)) (∑ b, share b x * rate ![-1, 1, 0] b) x.1 ∧
+      HasDerivAt (fun s => q (x.1, s)) (∑ b, share b x * rate ![-1, 0, 1] b) x.2 ∧
+      HasDerivAt (fun s => q (s, x.2) / aff r (s, x.2))
+        ((1 / aff r x ^ 2) * ∑ a, ∑ b, share a x * share b x * control ![-1, 1, 0] a b) x.1 ∧
+      HasDerivAt (fun s => q (x.1, s) / aff r (x.1, s))
+        ((1 / aff r x ^ 2) * ∑ a, ∑ b, share a x * share b x * control ![-1, 0, 1] a b) x.2 := by
+  intro q rate control
+  have R := Mesh.aff_pos hr hx
+  have s1 : ∀ k, HasDerivAt (fun s => share k (s, x.2)) (![-1, 1, 0] k) x.1 := fun k => by
+    fin_cases k
+    · exact (((hasDerivAt_id' x.1).const_sub 1).sub_const x.2)
+    · exact hasDerivAt_id' x.1
+    · exact hasDerivAt_const x.1 x.2
+  have s2 : ∀ k, HasDerivAt (fun s => share k (x.1, s)) (![-1, 0, 1] k) x.2 := fun k => by
+    fin_cases k
+    · exact (hasDerivAt_id' x.2).const_sub (1 - x.1)
+    · exact hasDerivAt_const x.2 x.1
+    · exact hasDerivAt_id' x.2
+  have q1 : HasDerivAt (fun s => q (s, x.2)) (∑ b, share b x * rate ![-1, 1, 0] b) x.1 := by
+    have := HasDerivAt.fun_sum fun a (_ : a ∈ Finset.univ) => HasDerivAt.fun_sum fun b (_ : b ∈ Finset.univ) =>
+      ((s1 a).mul (s1 b)).mul_const (Q a b)
+    refine this.congr_deriv ?_
+    simp only [rate, Fin.sum_univ_three]; ring
+  have q2 : HasDerivAt (fun s => q (x.1, s)) (∑ b, share b x * rate ![-1, 0, 1] b) x.2 := by
+    have := HasDerivAt.fun_sum fun a (_ : a ∈ Finset.univ) => HasDerivAt.fun_sum fun b (_ : b ∈ Finset.univ) =>
+      ((s2 a).mul (s2 b)).mul_const (Q a b)
+    refine this.congr_deriv ?_
+    simp only [rate, Fin.sum_univ_three]; ring
+  have r1 : HasDerivAt (fun s => aff r (s, x.2)) (∑ k, ![-1, 1, 0] k * r k) x.1 := by
+    simp only [aff_share]
+    exact HasDerivAt.fun_sum fun k _ => (s1 k).mul_const (r k)
+  have r2 : HasDerivAt (fun s => aff r (x.1, s)) (∑ k, ![-1, 0, 1] k * r k) x.2 := by
+    simp only [aff_share]
+    exact HasDerivAt.fun_sum fun k _ => (s2 k).mul_const (r k)
+  refine ⟨q1, q2, (q1.div r1 R.ne').congr_deriv ?_, (q2.div r2 R.ne').congr_deriv ?_⟩
+  all_goals
+    change _ / aff r x ^ 2 = _
+    rw [div_eq_mul_one_div, mul_comm]
+    congr 1
+    change _ * aff r x - (∑ a, ∑ b, share a x * share b x * Q a b) * _ = _
+    simp only [control, aff_share, Fin.sum_univ_three]; ring
+
+/-- A lower bound from a motion, where the volume is kept at almost every point. -/
+theorem velocity_bound_ae {B : Type*} [MeasurableSpace B] {vol : Measure B} {K : Set (Motion B Tensor)}
+    {A n : ℝ} (hA : 0 < A) (hn : 0 < n) {m : Motion B Tensor} (hm : m ∈ K)
+    (keep : ∀ᵐ x ∂vol, trace (m.rate x) = 0) (hi : Integrable (fun x => dissipation A n (m.rate x)) vol)
+    (hne : (powers vol (norton A n) K).Nonempty) :
+    m.load - ∫ x, dissipation A n (m.rate x) ∂vol ≤ creepPower vol (norton A n) K := by
+  refine le_csInf hne ?_
+  rintro e ⟨σ, hb, h, rfl⟩
+  obtain ⟨h1, h2⟩ := hb m hm
+  rw [← h2, sub_le_iff_le_add, ← integral_add h hi]
+  refine integral_mono_ae h1 (h.add hi) ?_
+  filter_upwards [keep] with x hx using power_le hA hn (σ x) _ hx
+
+/-- **The best multiple of a motion.** `L` is the power of the loads and `D` the dissipation. The multiple
+`c` has the dissipation `c^((n+1)/n) D`. At the value of `c` below, the lower bound is that on the right. -/
+theorem best_multiple {n L D : ℝ} (hn : 0 < n) (hL : 0 ≤ L) (hD : 0 < D) :
+    let c := (n * L / ((n + 1) * D)) ^ n
+    c * L - c ^ ((n + 1) / n) * D = c * L / (n + 1) := by
+  intro c
+  have x0 : 0 ≤ n * L / ((n + 1) * D) := by positivity
+  have e : c ^ ((n + 1) / n) = c * (n * L / ((n + 1) * D)) := by
+    simp only [c]
+    rw [← Real.rpow_mul x0, show n * ((n + 1) / n) = n + 1 by field_simp]
+    rcases x0.eq_or_lt with h | h
+    · rw [← h, mul_zero, Real.zero_rpow (by linarith)]
+    · rw [Real.rpow_add h, Real.rpow_one]
+  rw [e]; field_simp; ring
+
+/-- With numbers: `n = 1`, `L = 2` and `D = 1`. The motion is the best multiple of itself, and the lower bound is 1. -/
+example : ((1 : ℝ) * 2 / ((1 + 1) * 1)) ^ (1 : ℝ) * 2
+    - (((1 : ℝ) * 2 / ((1 + 1) * 1)) ^ (1 : ℝ)) ^ (((1 : ℝ) + 1) / 1) * 1 = 1 := by
+  rw [best_multiple (n := 1) (L := 2) (D := 1) one_pos zero_le_two one_pos]; norm_num
+
+
+/-! ### The two values of the creep power -/
+
+namespace Mesh
+variable {I G : Type*} {M : Mesh I G}
+
+theorem ae_vol [Fintype I] [MeasurableSpace I] [MeasurableSingletonClass I] {p : I × (ℝ × ℝ) → Prop}
+    (h : ∀ i, ∀ x ∈ simplex, p (i, x)) : ∀ᵐ z ∂M.vol, p z := by
+  rw [vol, ae_finsetSum_measure_iff]
+  intro i _
+  rw [(measurableEmbedding_prodMk_left i).ae_map_iff]
+  exact (withDensity_absolutelyContinuous _ _).ae_le (ae_restrict_of_forall_mem simplex_closed.measurableSet (h i))
+
+theorem flat_sum (w : Fin 3 → ℝ) (m : Fin 3 → Fin 2 → Fin 2 → ℝ) (z : Fin 3 → ℝ) :
+    flat (fun d e => ∑ k, w k * m k d e) (∑ k, w k * z k) = ∑ k, w k • flat (m k) (z k) := by
+  ext ⟨a, b⟩
+  simp only [Fin.sum_univ_three, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, flat]
+  fin_cases a <;> fin_cases b <;> simp
+
+/-- **The upper value.** The corner rule for the stress of the program is not below the creep power, for
+every mesh and wherever the search for the stress stops. `det i / 6` is a third of the area. -/
+theorem upper_value [Fintype I] [Fintype G] [DecidableEq I] [DecidableEq G] [MeasurableSpace I] [MeasurableSingletonClass I] {A n : ℝ}
+    (hA : 0 ≤ A) (hn : 0 < n) {P : Field I} (hP : M.Balanced P) (hd : ∀ i, 0 < M.det i) (hr : ∀ i k, 0 < M.rad i k)
+    {K : Set (Motion (I × (ℝ × ℝ)) Tensor)} (hK : K ⊆ M.motions) :
+    Integrable (fun x => norton A n (M.stressAt P x)) M.vol ∧ creepPower M.vol (norton A n) K
+      ≤ ∑ i, M.det i * M.turn * ∑ k, M.rad i k * norton A n (M.stressAt P (i, corner k)) / 6 := by
+  have lin : ∀ i, ∀ x ∈ simplex, M.stressAt P (i, x)
+      = ∑ k, (share k x * M.rad i k / aff (M.rad i) x) • M.stressAt P (i, corner k) := by
+    intro i x hx
+    have R := aff_pos (hr i) hx
+    have rc : ∀ k, M.radius i (corner k) = M.rad i k := fun k => aff_corner _ k
+    have a : ∀ c : Fin 3 → ℝ, aff c x / aff (M.rad i) x
+        = ∑ k, share k x * M.rad i k / aff (M.rad i) x * (c k / M.rad i k) := fun c => by
+      rw [aff_share c, Finset.sum_div]
+      refine Finset.sum_congr rfl fun k _ => ?_
+      have := hr i k; field_simp
+    simp only [stressAt, rc, aff_corner]
+    rw [← flat_sum]
+    congr 1
+    · funext d e; exact a _
+    · rcases M.kind
+      · have := a fun k => (P i 0 0 k + P i 1 1 k) / 2
+        rw [← this]; simp only [radius, aff]; ring
+      · simp
+      · simp only
+        rw [← Finset.sum_mul, ← Finset.sum_div, ← aff_share, div_self R.ne', one_mul]
+  have rule := fun i => corner_rule (norton_convex hA hn) (norton_cont (A := A) hn) (hr i) (lin i)
+  have e : ∀ i x, M.det i * (M.turn * M.radius i x) * norton A n (M.stressAt P (i, x))
+      = M.det i * M.turn * (aff (M.rad i) x * norton A n (M.stressAt P (i, x))) := fun i x => by
+    simp only [radius]; ring
+  have all := integral_vol hd hr (f := fun x => norton A n (M.stressAt P x)) fun i => by
+    simp only [e]; exact (rule i).1.const_mul _
+  have b : Balances M.vol K (M.stressAt P) := fun m hm => balances hP hd hr m (hK hm)
+  refine ⟨all.1, (creepPower_le (norton_nonneg hA hn.le) b all.1).trans ?_⟩
+  rw [all.2]
+  refine Finset.sum_le_sum fun i _ => ?_
+  simp only [e]
+  rw [integral_const_mul]
+  have := (hd i).le; have := (turn_pos (M := M)).le
+  exact mul_le_mul_of_nonneg_left (rule i).2 (by positivity)
+
+/-- A lower value from any motion, if `D i` is not below the dissipation in triangle `i`. -/
+theorem lower_value [Fintype I] [Fintype G] [DecidableEq I] [DecidableEq G] [MeasurableSpace I] [MeasurableSingletonClass I] {A n : ℝ}
+    (hA : 0 < A) (hn : 0 < n) {P : Field I} (hP : M.Balanced P) (hd : ∀ i, 0 < M.det i) (hr : ∀ i k, 0 < M.rad i k)
+    {K : Set (Motion (I × (ℝ × ℝ)) Tensor)} (hK : K ⊆ M.motions) {m : Motion (I × (ℝ × ℝ)) Tensor} (hm : m ∈ K)
+    (keep : ∀ i, ∀ x ∈ simplex, trace (m.rate (i, x)) = 0) {D : I → ℝ}
+    (rule : ∀ i, IntegrableOn (fun x => aff (M.rad i) x * dissipation A n (m.rate (i, x))) simplex ∧
+      ∫ x in simplex, aff (M.rad i) x * dissipation A n (m.rate (i, x)) ≤ D i) :
+    m.load - ∑ i, M.det i * M.turn * D i ≤ creepPower M.vol (norton A n) K := by
+  have e : ∀ i x, M.det i * (M.turn * M.radius i x) * dissipation A n (m.rate (i, x))
+      = M.det i * M.turn * (aff (M.rad i) x * dissipation A n (m.rate (i, x))) := fun i x => by
+    simp only [radius]; ring
+  have all := integral_vol hd hr (f := fun x => dissipation A n (m.rate x)) fun i => by
+    simp only [e]; exact (rule i).1.const_mul _
+  have b : Balances M.vol K (M.stressAt P) := fun m hm => balances hP hd hr m (hK hm)
+  have v := velocity_bound_ae hA hn hm (ae_vol keep) all.1 ⟨_, _, b, (upper_value hA.le hn hP hd hr hK).1, rfl⟩
+  refine le_trans (sub_le_sub_left ?_ _) v
+  rw [all.2]
+  refine Finset.sum_le_sum fun i _ => ?_
+  simp only [e]
+  rw [integral_const_mul]
+  have := (hd i).le; have := (turn_pos (M := M)).le
+  exact mul_le_mul_of_nonneg_left (rule i).2 (by positivity)
+
+/-- **The two values for a plane body.** The stress is the field `P` of the program. The velocity is
+quadratic in each triangle, so that the strain rates are linear, with the values `e i k` at the corners.
+Both values hold for every mesh and for every field that meets the conditions, not only for the best one. -/
+theorem two_sides_plane [Fintype I] [Fintype G] [DecidableEq I] [DecidableEq G] [MeasurableSpace I] [MeasurableSingletonClass I] {A n : ℝ}
+    (hA : 0 < A) (hn : 0 < n) (plane : M.kind ≠ .round) {P : Field I} (hP : M.Balanced P) (hd : ∀ i, 0 < M.det i)
+    {K : Set (Motion (I × (ℝ × ℝ)) Tensor)} (hK : K ⊆ M.motions) {m : Motion (I × (ℝ × ℝ)) Tensor} (hm : m ∈ K)
+    {e : I → Fin 3 → Tensor} (lin : ∀ i, ∀ x ∈ simplex, m.rate (i, x) = ∑ k, share k x • e i k)
+    (keep : ∀ i k, trace (e i k) = 0) :
+    m.load - ∑ i, M.det i * ∑ k, dissipation A n (e i k) / 6 ≤ creepPower M.vol (norton A n) K ∧
+      creepPower M.vol (norton A n) K ≤ ∑ i, M.det i * ∑ k, norton A n (M.stressAt P (i, corner k)) / 6 := by
+  have r1 : ∀ i k, M.rad i k = 1 := fun i k => by
+    unfold rad; rcases h : M.kind <;> first | rfl | exact absurd h plane
+  have t1 : M.turn = 1 := by unfold turn; rcases h : M.kind <;> first | rfl | exact absurd h plane
+  have hr : ∀ i k, 0 < M.rad i k := fun i k => by rw [r1]; exact one_pos
+  have a1 : ∀ i x, aff (M.rad i) x = 1 := fun i x => by simp only [aff, r1]; ring
+  constructor
+  · have v := lower_value (D := fun i => ∑ k, dissipation A n (e i k) / 6) hA hn hP hd hr hK hm
+      (fun i x hx => by
+        have := keep i 0; have := keep i 1; have := keep i 2
+        rw [lin i x hx, Fin.sum_univ_three]
+        simp only [trace, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] at *
+        linear_combination share 0 x * ‹e i 0 (0, 0) + e i 0 (1, 1) + e i 0 (2, 2) = 0›
+          + share 1 x * ‹e i 1 (0, 0) + e i 1 (1, 1) + e i 1 (2, 2) = 0›
+          + share 2 x * ‹e i 2 (0, 0) + e i 2 (1, 1) + e i 2 (2, 2) = 0›)
+      fun i => by
+        have := corner_rule (dissipation_convex hA hn) (dissipation_cont (A := A) hn) (hr i) (s := e i)
+          (F := fun x => m.rate (i, x)) fun x hx => by
+            simp only [a1, r1, mul_one, div_one]; exact lin i x hx
+        simpa only [r1, one_mul] using this
+    simpa only [t1, mul_one] using v
+  · have := (upper_value hA.le hn hP hd hr hK).2
+    simpa only [t1, r1, mul_one, one_mul] using this
+
+/-- **The two values for a body of revolution** with a hole, so that the radius is above zero. The velocity
+is a quadratic function divided by the radius, so that the strain rates times the square of the radius are
+quadratic, with the control values `c i a b`. -/
+theorem two_sides_ring [Fintype I] [Fintype G] [DecidableEq I] [DecidableEq G] [MeasurableSpace I] [MeasurableSingletonClass I] {A n : ℝ}
+    (hA : 0 < A) (hn : 0 < n) {P : Field I} (hP : M.Balanced P) (hd : ∀ i, 0 < M.det i) (hr : ∀ i k, 0 < M.rad i k)
+    {K : Set (Motion (I × (ℝ × ℝ)) Tensor)} (hK : K ⊆ M.motions) {m : Motion (I × (ℝ × ℝ)) Tensor} (hm : m ∈ K)
+    {c : I → Fin 3 → Fin 3 → Tensor} (quad : ∀ i, ∀ x ∈ simplex,
+      m.rate (i, x) = (1 / aff (M.rad i) x ^ 2) • ∑ a, ∑ b, (share a x * share b x) • c i a b)
+    (keep : ∀ i, ∀ x ∈ simplex, trace (m.rate (i, x)) = 0) :
+    m.load - ∑ i, M.det i * M.turn * (∑ a, ∑ b, ∑ k, dissipation A n (c i a b)
+        * M.rad i k ^ (-((n + 2) / n)) * ∫ x in simplex, share a x * share b x * share k x)
+      ≤ creepPower M.vol (norton A n) K ∧
+      creepPower M.vol (norton A n) K
+        ≤ ∑ i, M.det i * M.turn * ∑ k, M.rad i k * norton A n (M.stressAt P (i, corner k)) / 6 :=
+  ⟨lower_value hA hn hP hd hr hK hm keep fun i => ring_rule hA hn (hr i) (quad i),
+    (upper_value hA.le hn hP hd hr hK).2⟩
+
+end Mesh
+
+
+/-! #### With numbers: a square under uniform tension -/
+
+/-- The unit square in plane stress, cut into two triangles. The lower side is held in the direction 1,
+and the traction 1 pulls on the upper side. -/
+def square : Mesh (Fin 2) Empty where
+  p := ![![![0, 0], ![1, 0], ![1, 1]], ![![0, 0], ![1, 1], ![0, 1]]]
+  kind := .stress
+  shared := {(0, 1), (1, 2)}
+  mate h := if h = (0, 1) then (1, 2) else (0, 1)
+  mate_shared := by decide
+  mate_mate := by decide
+  mate_ne := by decide
+  state h d := if h = (0, 2) ∧ d = 1 then .held else .free
+  given h d _ := if h = (1, 0) ∧ d = 1 then 1 else 0
+  force := Empty.elim
+
+/-- Uniform tension 1. -/
+def pull : Mesh.Field (Fin 2) := fun _ d e _ => if d = 1 ∧ e = 1 then 1 else 0
+
+/-- Uniform stretching at the rate 1, with the contraction that keeps the volume. -/
+def pulling : square.Moves where
+  V i d x := ![-1 / 2, 1] d * aff (fun k => square.p i k d) x
+  u i d _ := ![-1 / 2, 1] d * (square.p i 1 d - square.p i 0 d)
+  v i d _ := ![-1 / 2, 1] d * (square.p i 2 d - square.p i 0 d)
+  speed := Empty.elim
+  cont i d := (continuous_const.mul (aff_cont _)).continuousOn
+  du i d x _ := by
+    have := (((((hasDerivAt_id' x.1).const_sub 1).sub_const x.2).mul_const (square.p i 0 d)).add
+      ((hasDerivAt_id' x.1).mul_const (square.p i 1 d)) |>.add_const (x.2 * square.p i 2 d)).const_mul (![-1 / 2, 1] d)
+    exact this.congr_deriv (by ring)
+  dv i d x _ := by
+    have := ((((hasDerivAt_id' x.2).const_sub (1 - x.1)).mul_const (square.p i 0 d)).add_const
+      (x.1 * square.p i 1 d) |>.add ((hasDerivAt_id' x.2).mul_const (square.p i 2 d))).const_mul (![-1 / 2, 1] d)
+    exact this.congr_deriv (by ring)
+  iu i d := (continuousOn_const).integrableOn_compact simplex_compact
+  iv i d := (continuousOn_const).integrableOn_compact simplex_compact
+  joined h hh d t _ := by
+    simp only [square, Finset.mem_insert, Finset.mem_singleton] at hh
+    rcases hh with rfl | rfl <;> fin_cases d <;> simp [square, pt, aff]
+  held h hh d hs t _ := by
+    by_cases c : h = (0, 2) ∧ d = 1
+    · obtain ⟨rfl, rfl⟩ := c; simp [square, pt, aff]
+    · simp [square, c] at hs
+  tied _ _ _ g := g.elim
+
+theorem pull_balanced : square.Balanced pull where
+  symm _ _ := by simp [pull]
+  first _ i := by simp [Mesh.source, pull]
+  second i := by simp [Mesh.source, pull]
+  across h hh d t _ := by
+    simp only [square, Finset.mem_insert, Finset.mem_singleton] at hh
+    rcases hh with rfl | rfl <;> fin_cases d <;>
+      simp [Mesh.traction, Mesh.normal, square, pull, pt, aff, Fin.sum_univ_two]
+  given h hh d hs t _ := by
+    obtain ⟨i, k⟩ := h
+    fin_cases i <;> fin_cases k <;> fin_cases d <;>
+      simp [Mesh.traction, Mesh.normal, Mesh.turn, square, pull, pt, aff, Fin.sum_univ_two] at hh hs ⊢
+  force g := g.elim
+
+/-- For `A = 1` and `n = 3` both values of the square are `1/4`, which is the exact creep power. -/
+theorem square_power : creepPower square.vol (norton 1 3) square.motions = 1 / 4 := by
+  have det : ∀ i, square.det i = 1 := fun i => by fin_cases i <;> simp [Mesh.det, square]
+  have h := Mesh.two_sides_plane (M := square) (A := 1) (n := 3) one_pos (by norm_num) (by simp [square])
+    pull_balanced (fun i => by rw [det]; exact one_pos) (subset_refl _)
+    (m := pulling.motion fun _ => -1 / 2) ⟨pulling, _, rfl⟩
+    (e := fun _ _ => Mesh.flat (fun d e => if d = e then ![-1 / 2, 1] d else 0) (-1 / 2))
+    (fun i x _ => by
+      rw [← Finset.sum_smul, share_sum, one_smul]
+      simp only [Mesh.Moves.motion, Mesh.Moves.grad, det]
+      congr 1
+      · funext d e
+        fin_cases i <;> fin_cases d <;> fin_cases e <;>
+          simp [pulling, square, Mesh.normal])
+    (fun _ _ => by simp [trace, Mesh.flat]; norm_num)
+  have load : (pulling.motion fun _ => -1 / 2).load = 1 := by
+    change pulling.load = 1
+    unfold Mesh.Moves.load
+    rw [show square.sharedᶜ = {(0, 0), (0, 2), (1, 0), (1, 1)} by decide]
+    simp [Fin.sum_univ_two, square, pulling, pt, aff]
+  have d : dissipation 1 3 (Mesh.flat (fun d e => if d = e then ![-1 / 2, 1] d else 0) (-1 / 2)) = 3 / 4 := by
+    have n : ‖Mesh.flat (fun d e => if d = e then ![-1 / 2, 1] d else 0) (-1 / 2)‖ = √(3 / 2) := by
+      rw [EuclideanSpace.norm_eq]; congr 1
+      simp [Fintype.sum_prod_type, Fin.sum_univ_three, Mesh.flat]; norm_num
+    rw [dissipation, n, ← Real.sqrt_mul (by norm_num), show (2 : ℝ) / 3 * (3 / 2) = 1 by norm_num]
+    norm_num
+  have s : ∀ i k, norton 1 3 (square.stressAt pull (i, corner k)) = 1 / 4 := fun i k => by
+    have e : square.stressAt pull (i, corner k) = Mesh.flat (fun d e => if d = 1 ∧ e = 1 then 1 else 0) 0 := by
+      simp only [Mesh.stressAt, Mesh.radius, aff_corner]
+      congr 1
+      funext d e
+      simp [pull, Mesh.rad, square]
+    have n : ‖dev (Mesh.flat (fun d e => if d = 1 ∧ e = 1 then 1 else 0) 0)‖ = √(2 / 3) := by
+      rw [EuclideanSpace.norm_eq]; congr 1
+      simp [Fintype.sum_prod_type, Fin.sum_univ_three, Mesh.flat, dev, trace]; norm_num
+    rw [e, norton, mises, n, ← Real.sqrt_mul (by norm_num), show (3 : ℝ) / 2 * (2 / 3) = 1 by norm_num]
+    norm_num
+  simp only [load, d, s, det] at h
+  norm_num at h
+  exact le_antisymm h.2 h.1
+
+/-! #### With numbers: a ring under uniform tension -/
+
+/-- A ring with the inner radius 3, the outer radius 4 and the height 1, whose section is cut into two triangles. The
+lower face is held in the direction of the axis, and the traction 1 pulls on the upper face. -/
+def hoop : Mesh (Fin 2) Empty where
+  p := ![![![3, 0], ![4, 0], ![4, 1]], ![![3, 0], ![4, 1], ![3, 1]]]
+  kind := .round
+  shared := {(0, 1), (1, 2)}
+  mate h := if h = (0, 1) then (1, 2) else (0, 1)
+  mate_shared := by decide
+  mate_mate := by decide
+  mate_ne := by decide
+  state h d := if h = (0, 2) ∧ d = 1 then .held else .free
+  given h d t := if h = (1, 0) ∧ d = 1 then 2 * Real.pi * (4 - t) else 0
+  force := Empty.elim
+
+/-- Uniform tension 1 along the axis, times the radius. -/
+def draw : Mesh.Field (Fin 2) := fun i d e k => if d = 1 ∧ e = 1 then hoop.p i k 0 else 0
+
+/-- Uniform stretching along the axis at the rate 1, with the contraction that keeps the volume. -/
+def drawing : hoop.Moves where
+  V i d x := ![-1 / 2, 1] d * aff (fun k => hoop.p i k d) x
+  u i d _ := ![-1 / 2, 1] d * (hoop.p i 1 d - hoop.p i 0 d)
+  v i d _ := ![-1 / 2, 1] d * (hoop.p i 2 d - hoop.p i 0 d)
+  speed := Empty.elim
+  cont i d := (continuous_const.mul (aff_cont _)).continuousOn
+  du i d x _ := by
+    have := (((((hasDerivAt_id' x.1).const_sub 1).sub_const x.2).mul_const (hoop.p i 0 d)).add
+      ((hasDerivAt_id' x.1).mul_const (hoop.p i 1 d)) |>.add_const (x.2 * hoop.p i 2 d)).const_mul (![-1 / 2, 1] d)
+    exact this.congr_deriv (by ring)
+  dv i d x _ := by
+    have := ((((hasDerivAt_id' x.2).const_sub (1 - x.1)).mul_const (hoop.p i 0 d)).add_const
+      (x.1 * hoop.p i 1 d) |>.add ((hasDerivAt_id' x.2).mul_const (hoop.p i 2 d))).const_mul (![-1 / 2, 1] d)
+    exact this.congr_deriv (by ring)
+  iu i d := (continuousOn_const).integrableOn_compact simplex_compact
+  iv i d := (continuousOn_const).integrableOn_compact simplex_compact
+  joined h hh d t _ := by
+    simp only [hoop, Finset.mem_insert, Finset.mem_singleton] at hh
+    rcases hh with rfl | rfl <;> fin_cases d <;> simp [hoop, pt, aff]
+  held h hh d hs t _ := by
+    by_cases c : h = (0, 2) ∧ d = 1
+    · obtain ⟨rfl, rfl⟩ := c; simp [hoop, pt, aff]
+    · simp [hoop, c] at hs
+  tied _ _ _ g := g.elim
+
+theorem draw_balanced : hoop.Balanced draw where
+  symm _ _ := by simp [draw]
+  first h := (h rfl).elim
+  second i := by
+    fin_cases i
+    · simp [Mesh.source, Mesh.normal, draw, hoop, Fin.sum_univ_two]; norm_num
+    · simp [Mesh.source, Mesh.normal, draw, hoop, Fin.sum_univ_two]
+  across h hh d t _ := by
+    simp only [hoop, Finset.mem_insert, Finset.mem_singleton] at hh
+    rcases hh with rfl | rfl <;> fin_cases d <;>
+      simp [Mesh.traction, Mesh.normal, hoop, draw, pt, aff, Fin.sum_univ_two] <;> ring
+  given h hh d hs t _ := by
+    obtain ⟨i, k⟩ := h
+    fin_cases i <;> fin_cases k <;> fin_cases d <;>
+      simp [Mesh.traction, Mesh.normal, Mesh.turn, hoop, draw, pt, aff, Fin.sum_univ_two] at hh hs ⊢
+    ring
+  force g := g.elim
+
+/-- For `A = 1` and `n = 1` the upper value of the ring is `7π/2`, and the lower one is above `3π`. -/
+theorem hoop_power : 3 * Real.pi ≤ creepPower hoop.vol (norton 1 1) hoop.motions ∧
+    creepPower hoop.vol (norton 1 1) hoop.motions ≤ 7 / 2 * Real.pi := by
+  have det : ∀ i, hoop.det i = 1 := fun i => by fin_cases i <;> simp [Mesh.det, hoop] <;> norm_num
+  have rad : ∀ i k, hoop.rad i k = hoop.p i k 0 := fun i k => rfl
+  have pos : ∀ i k, 0 < hoop.rad i k := fun i k => by
+    rw [rad]; fin_cases i <;> fin_cases k <;> simp [hoop]
+  set e := Mesh.flat (fun d e => if d = e then ![-1 / 2, 1] d else 0) (-1 / 2) with he
+  have rate : ∀ i, ∀ x ∈ simplex, (drawing.motion fun _ => 0).rate (i, x) = e := fun i x hx => by
+    have R := Mesh.radius_pos pos i hx
+    simp only [Mesh.Moves.motion, Mesh.Moves.grad, det]
+    rw [he]; congr 1
+    · funext d e
+      fin_cases i <;> fin_cases d <;> fin_cases e <;> simp [drawing, hoop, Mesh.normal] <;> norm_num
+    · change -1 / 2 * aff (hoop.rad i) x / hoop.radius i x = -1 / 2
+      rw [← Mesh.radius]; field_simp
+  have h := Mesh.two_sides_ring (M := hoop) (A := 1) (n := 1) one_pos one_pos draw_balanced
+    (fun i => by rw [det]; exact one_pos) pos (subset_refl _) (m := drawing.motion fun _ => 0) ⟨drawing, _, rfl⟩
+    (c := fun i a b => (hoop.rad i a * hoop.rad i b) • e)
+    (fun i x hx => by
+      have R : 0 < aff (hoop.rad i) x := Mesh.radius_pos pos i hx
+      rw [rate i x hx]
+      have : ∑ a, ∑ b, (share a x * share b x) • (hoop.rad i a * hoop.rad i b) • e = aff (hoop.rad i) x ^ 2 • e := by
+        simp only [smul_smul, ← Finset.sum_smul]
+        congr 1
+        simp only [aff, share, Fin.sum_univ_three]; simp; ring
+      rw [this, smul_smul, one_div, inv_mul_cancel₀ (by positivity), one_smul])
+    (fun i x hx => by rw [rate i x hx]; simp [he, trace, Mesh.flat]; norm_num)
+  have load : (drawing.motion fun _ => 0).load = 7 * Real.pi := by
+    change drawing.load = _
+    unfold Mesh.Moves.load
+    rw [show hoop.sharedᶜ = {(0, 0), (0, 2), (1, 0), (1, 1)} by decide]
+    simp [Fin.sum_univ_two, hoop, drawing, pt, aff]
+    rw [intervalIntegral.integral_sub (by simp) (by simp)]
+    simp; ring
+  have d : ∀ s : ℝ, 0 ≤ s → dissipation 1 1 (s • e) = s ^ 2 / 2 := fun s hs => by
+    have n : ‖e‖ = √(3 / 2) := by
+      rw [he, EuclideanSpace.norm_eq]; congr 1
+      simp [Fintype.sum_prod_type, Fin.sum_univ_three, Mesh.flat]; norm_num
+    rw [dissipation, norm_smul, n, Real.norm_of_nonneg hs, mul_left_comm, ← Real.sqrt_mul (by norm_num),
+      show (2 : ℝ) / 3 * (3 / 2) = 1 by norm_num, Real.sqrt_one, mul_one,
+      show ((1 : ℝ) + 1) / 1 = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+    norm_num; ring
+  have s : ∀ i k, norton 1 1 (hoop.stressAt draw (i, corner k)) = 1 / 2 := fun i k => by
+    have p := pos i k
+    have e : hoop.stressAt draw (i, corner k) = Mesh.flat (fun d e => if d = 1 ∧ e = 1 then 1 else 0) 0 := by
+      simp only [Mesh.stressAt, Mesh.radius, aff_corner]
+      congr 1
+      · funext d e
+        by_cases c : d = 1 ∧ e = 1
+        · simp only [draw, c, and_self, ite_true]; rw [← rad]; field_simp
+        · simp [draw, c]
+      · simp [hoop, Mesh.source, draw]
+    have n : ‖dev (Mesh.flat (fun d e => if d = 1 ∧ e = 1 then 1 else 0) 0)‖ = √(2 / 3) := by
+      rw [EuclideanSpace.norm_eq]; congr 1
+      simp [Fintype.sum_prod_type, Fin.sum_univ_three, Mesh.flat, dev, trace]; norm_num
+    rw [e, norton, mises, n, ← Real.sqrt_mul (by norm_num), show (3 : ℝ) / 2 * (2 / 3) = 1 by norm_num]
+    norm_num
+  have w : ∀ i k, hoop.rad i k ^ (-(((1 : ℝ) + 2) / 1)) = (hoop.p i k 0 ^ 3)⁻¹ := fun i k => by
+    rw [Real.rpow_neg (pos i k).le, show ((1 : ℝ) + 2) / 1 = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast, rad]
+  have tu : hoop.turn = 2 * Real.pi := rfl
+  have di : ∀ i a b, dissipation 1 1 ((hoop.rad i a * hoop.rad i b) • e) = (hoop.p i a 0 * hoop.p i b 0) ^ 2 / 2 :=
+    fun i a b => by rw [d _ (mul_pos (pos i a) (pos i b)).le, rad, rad]
+  simp only [load, s, det, di, w, integral_shares, tu] at h
+  simp only [rad] at h
+  have pi := Real.pi_pos
+  constructor
+  · refine le_trans ?_ h.1
+    simp [Fin.sum_univ_three, Fin.sum_univ_two, hoop]
+    nlinarith
+  · refine h.2.trans (le_of_eq ?_)
+    simp [Fin.sum_univ_three, Fin.sum_univ_two, hoop]; ring
 
 end CrackLifeNotes

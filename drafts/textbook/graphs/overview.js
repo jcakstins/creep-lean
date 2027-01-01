@@ -10,7 +10,7 @@ Book.figure("book-map", {
     const line = (k, c, end) => g.raw(`<path d="M${Book.range(0, 100).map(i => { const t = i / 100 * end; return `${a.X(t * k).toFixed(1)} ${a.Y(Math.min(1, curve(t / end * 0.985) * 0.95)).toFixed(1)}`; }).join("L")}" fill="none" stroke="var(--${c})" stroke-width="3"/>`);
     line(1, "red", 0.45); line(1, "blue", 0.96);
     g.raw(`<path d="M${a.X(0.28)} ${a.Y(0.2)}L${a.X(0.75)} ${a.Y(0.44)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 4"/>`); g.text(a.X(0.52), a.Y(0.2), "slope: creep rate @^{c}"); g.text(a.X(0.4), a.Y(0.93), "higher *σ*", { at: "end", colour: "red" }); g.text(a.X(0.9), a.Y(0.93), "rupture at *t*_{r}", { at: "end" });
-    ["How strongly does @^{c} depend on *σ*, and why?  Chapter 4", "Does the strength change during creep?  Chapter 5", "Why do heats of one steel differ?  Chapter 6", "Do @^{c} and *t*_{r} vary alike with temperature?  [[^rupture-time-scale]]"].forEach((t, i) => g.text(0, 318 + 26 * i, t));
+    ["How strongly does @^{c} depend on *σ*, and why?  [[^stress-exponent]]", "Does the strength change during creep?  [[^strength-evolution]]", "Why do heats of one steel differ?  [[^heats]]", "Do @^{c} and *t*_{r} vary alike with temperature?  [[^rupture-time-scale]]"].forEach((t, i) => g.text(0, 318 + 26 * i, t));
     // right: cracked component
     g.text(R, D + 18, "Component with a crack: growth of the crack", { bold: true });
     const x0 = R + 30, x1 = R + W - 30, y0 = D + 62, y1 = D + 262, ym = (y0 + y1) / 2, tip = x0 + 0.42 * (x1 - x0);
@@ -19,7 +19,7 @@ Book.figure("book-map", {
     g.raw(`<path d="M${x0} ${ym - 7}L${tip} ${ym}L${x0} ${ym + 7}" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>`); g.arrow(tip + 4, ym, tip + 44, ym, { colour: "red", width: 2.5 });
     for (const q of [0.2, 0.5, 0.8]) { const x = x0 + q * (x1 - x0); g.arrow(x, y0 - 2, x, y0 - 24, { colour: "blue" }); g.arrow(x, y1 + 2, x, y1 + 24, { colour: "blue" }); }
     g.text(x1 - 8, y0 + 22, "stress *σ*", { at: "end" }); g.text(tip + 58, ym + 5, "growth");
-    ["Does energy reach the crack tip itself?  Chapter 2", "How long does the crack need at least?  Chapter 3", "Which exponent governs the tip zone?  [[^crack-tip-exponent]]"].forEach((t, i) => g.text(R, D + 318 + 26 * i, t));
+    ["Does energy reach the crack tip itself?  [[^crack-tip-energy]]", "How long does the crack need at least?  [[^crack-life]]", "Which exponent governs the tip zone?  [[^crack-tip-exponent]]"].forEach((t, i) => g.text(R, D + 318 + 26 * i, t));
   },
   legend: () => [["line", "blue", "creep curve at a lower stress *σ*"], ["line", "red", "creep curve at a higher stress *σ*"], ["area", "gold", "zone at the crack tip in which creep governs"], ["area", "red", "zone at the crack tip in which the material separates"]],
   caption: () => "Schematic. Left: creep strain of a bar at constant stress and temperature. Right: a plate with a crack that grows by creep."

@@ -9,7 +9,7 @@ mathematics, to see diagrams and graphs, and to know what is not known.
 
 - **Chapter page**: the question; the component or test it matters for; the classical theory; what was asked and why;
   the results, each with its conditions and its status; one graph or diagram that shows the main result; what
-  remains unknown; a list of the subpages (`<ul class="subpages"><li><a href="slug.html">Title</a><br>one line</li></ul>`).
+  remains unknown; the list of its sections (`<sections></sections>`).
 - **Subpage with a proof**: the situation in words with a diagram; definitions; the statement in a
   `div.statement` with all conditions and its status; the idea of the proof in two or three sentences; the proof as `ol.proof`,
   each step with a heading, the reason in words and the equation; the place where each condition is used; a worked example with
@@ -27,7 +27,7 @@ README of the draft are the sources. Where the order differs from Lean, say so.
 1. `AGENTS.md` of the repository binds you. Above all: no claim larger than its proof, and every condition
    without which a statement is false stands beside it, also in leads, captions and summaries.
 2. **Every mathematical statement is proved in Lean or is not in the book.** This is the rule of the person who commissioned the book: "if we can prove something and something is within our control, then let us eliminate any ambiguity". It covers every formula that the text derives, also simple ones, exercises and worked relations. If the drafts have no theorem for it, prove it in `drafts/textbook/<Chapter>.lean` (own namespace, comments in words, an `example` with numbers) and show it with `<lean file="textbook/<Chapter>.lean" name="…">`. If it cannot be proved, leave it out.
-   Every result carries one status: `proved` (Lean), `computed` (numerical calculation by a program, cases named), `data` (measurements, material named), `assumed` (a law or property of steel taken from the literature, **always with its source**), `open` (not known, only in chapter 7, chapter 8 and in lists of what is not known). There is no status for hand derivations or withdrawn claims. Errors of the past are not told in the book. They stand in the correction files of the drafts. A limit of a result is still stated.
+   Every result carries one status: `proved` (Lean), `computed` (numerical calculation by a program, cases named), `data` (measurements, material named), `assumed` (a law or property of steel taken from the literature, **always with its source**), `open` (not known, only in the chapter of open questions and in lists of what is not known). There is no status for hand derivations or withdrawn claims. Errors of the past are not told in the book. They stand in the correction files of the drafts. A limit of a result is still stated.
    Do not call something proved because a related statement is proved. Compare the printed statement with the Lean statement, condition by condition.
    Definitions are marked as definitions in the text. They need no proof.
 3. Every symbol is defined in a `<symbols>` block next to the equation or graph in which it stands, with its unit. Repetition
@@ -40,17 +40,23 @@ README of the draft are the sources. Where the order differs from Lean, say so.
    metaphors, no rhetorical questions in headings. Established terms (bulk, conservative, heat, minimum creep rate). British spelling. No em dashes.
 7. Graphs: each axis has a name, a symbol and a unit. Each line and point has an entry in the legend that says what it is, with symbols. The caption says
    whether it is a schematic, a calculation or a measurement, and with which values. Controls where a change teaches something.
-8. Nothing confidential, no personal data, no name of a language model.
+8. **No typed number of a chapter, a section or an equation.** Write its name. Numbers follow from `book.json` and from the order of the
+   equations, so that a new chapter changes no page. `check.js` reports typed numbers. Parts are not mentioned by number either.
+9. A fact stands in one place: symbols of several pages in `symbols.json`, titles and the one-line descriptions in `book.json`, numbers of a graph
+   in a file that a program writes, a proof in one Lean file. Explanations may be repeated on each page where a reader needs them.
+10. Nothing confidential, no personal data, no name of a language model.
 
 ## Form of a page
 
-A page is `pages/<slug>.html`, only the contents below the title. The list of pages is in `book.json`. Do not change it. Look at
+A page is `pages/<slug>.html`, only the contents below the title. The order of the pages is in `book.json`. Look at
 `pages/dislocation-creep.html` and `graphs/foundations.js` as the pattern.
 
 | Form | Meaning |
 |---|---|
 | `$…$` | formula in the text, LaTeX (KaTeX). Write `\lt`, `\gt` or `&lt;` for < and > |
-| `<eq n="3">…</eq>` | displayed formula, with a number if `n` is given (then the id is `eq-3`). Break long ones with `\begin{aligned}…\end{aligned}` so that they fit a phone |
+| `[[slug]]`, `[[^slug]]`, `[[#slug]]`, `[[=slug]]` | reference to a page: section 4.1, Section 4.1, 4.1, its title. It becomes a link, except in a link, a label or a heading |
+| `[[:name]]`, `[[slug:name]]` | reference to an equation of this or of another page: (3). In words: equation `[[slug:name]]` of `[[slug]]` |
+| `<eq id="name">…</eq>` | displayed formula. With `id` it has a number, which is its place on the page. Break long ones with `\begin{aligned}…\end{aligned}` so that they fit a phone |
 | `<symbols>` lines `</symbols>` | one line for each symbol: a key of `symbols.json`, or `$\tau$ \| meaning \| unit` (unit `none` without dimension). Use own lines where a symbol means something else in your chapter |
 | `<status kind="proved"></status>` | status (`proved`, `computed`, `data`, `assumed`, `open`), with the standard text or your own |
 | `<status kind="proved" by="name">` | in a `div.statement` the label is a link to the theorem. Without `by` it is the first `<lean>` after the statement |
@@ -59,7 +65,12 @@ A page is `pages/<slug>.html`, only the contents below the title. The list of pa
 | `<div class="box"><h3>…</h3>…</div>` | example, exercise, remark |
 | `<div class="scroll"><table>…</table></div>` | table. `<table class="stack">` for tables with text on a phone |
 | `<!-- known: d i j -->` | letters that need no definition (differential, indices explained in the text) |
-| `<a href="slug.html#eq-3">` | link to another page |
+| `<a href="slug.html">` | link to another page, with your own words. `slug.html#eq-name` leads to an equation |
+| `<file path="creep-data/README.md"></file>` | link to a file of the repository, with its name or your own words. The path starts below `drafts/` |
+| `<datatable file="flux" name="largest"></datatable>` | table of numbers from `data/flux.json`, which a program writes as `{"tables": {"largest": {"head": […], "rows": [[…]]}}}`. With `"text": true` it is a table of words. Do not copy numbers into a page |
+| `<sections></sections>`, `<parts></parts>` | list of the sections of the chapter, list of all parts and chapters, from `book.json` |
+
+References work in the captions and labels of graphs as well. An equation there is one of the page that shows the graph.
 
 Macros: `\rate \minrate \strain \tr \Cstar \dd` (upright d) `\pd` (partial).
 
@@ -74,10 +85,7 @@ command extracts from the files of the drafts (say in the caption where the data
 Labels use `*italic*`, `_{sub}`, `^{super}` and `@` for ε with a dot. Colours: blue, red, ink, soft, gold, violet, bg, wash. Ticks: `Book.ticks(1, 2, 5)`, `Book.decades(-3, 3)`.
 Width is about 820 px on a screen and 358 px on a phone: place labels so that they do not collide in either. Axis labels at most 44 characters.
 
-## Commands, from `drafts/textbook`
+## Commands
 
-`SITE=<your scratch folder>/site node build.js slug1 slug2 …` builds only these pages. `SITE=… node check.js slug1 …` checks them.
-`node /tmp/claude-0/s/675531410919/scratchpad/tb/shot.js $SITE slug 1280 out.png open` makes a picture with all details open (also 390 wide). Look at the pictures with the
-Read tool, cut into pieces of at most 2,000 px, and correct what collides, overflows or reads badly.
-
-Check Lean only with `/tmp/claude-0/s/675531410919/scratchpad/tb/lean.sh file.lean`, which lets two processes run at a time (no output means no error). No `sorry`, no added axiom, no `native_decide`.
+`README.md` lists them. `SITE=<folder> node build.js slug …` builds into another folder, for work on single pages. Look at pictures at 1280 and 390
+pixels with all details open, and correct what collides, overflows or reads badly. Check a Lean file with `lake env lean <file>` from `series/`.

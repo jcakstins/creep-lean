@@ -1,9 +1,9 @@
 <!-- known: d e i j u -->
-<p class="lead">The creep rate of a material depends on the stress, on lengths such as the spacing of particles, and on strengths such as a friction stress. The sensitivities to all these quantities are linked by one equation. It follows from the scaling of <a href="scaling-law.html">Section 4.1</a> by differentiation, in the same way as Euler's theorem for homogeneous functions, and shows how much a length or a strength has to influence the creep rate if the stress exponent is high.</p>
+<p class="lead">The creep rate of a material depends on the stress, on lengths such as the spacing of particles, and on strengths such as a friction stress. The sensitivities to all these quantities are linked by one equation. It follows from the scaling of <a href="scaling-law.html">[[^scaling-law]]</a> by differentiation, in the same way as Euler's theorem for homogeneous functions, and shows how much a length or a strength has to influence the creep rate if the stress exponent is high.</p>
 
 <h2>Sensitivities</h2>
 <p>The creep rate is regarded as a function of the stress $\sigma$, of finitely many characteristic lengths $l_1,l_2,\dots$ and of finitely many characteristic strengths $s_1,s_2,\dots$. Each sensitivity is the slope of $\ln\rate$ against the logarithm of one quantity, with all others held constant:</p>
-<eq n="1">\begin{aligned} n &= \frac{\pd\ln\rate}{\pd\ln\sigma},\quad p_i = \frac{\pd\ln\rate}{\pd\ln l_i},\\ q_j &= \frac{\pd\ln\rate}{\pd\ln s_j}\end{aligned}</eq>
+<eq id="e1">\begin{aligned} n &= \frac{\pd\ln\rate}{\pd\ln\sigma},\quad p_i = \frac{\pd\ln\rate}{\pd\ln l_i},\\ q_j &= \frac{\pd\ln\rate}{\pd\ln s_j}\end{aligned}</eq>
 <symbols>
 rate
 sigma
@@ -17,10 +17,10 @@ $q_j$ | sensitivity to the strength $s_j$. It is negative if a higher strength r
 
 <h2>Statement</h2>
 <div class="statement"><h3>Sum rule</h3><status kind="proved" by="sum_rule"></status>
-<p>Let condition 1 of Section 4.1 hold with the power $m$, so that the list of lengths and strengths is complete and no process has a fixed rate. Let the steady creep rate exist and be positive for all values near the point considered, and let $\ln\rate$ be totally differentiable there as a function of the logarithms of all quantities. Then</p>
-<eq n="2">n + \sum_j q_j - \sum_i p_i = m+2</eq>
+<p>Let condition 1 of [[^scaling-law]] hold with the power $m$, so that the list of lengths and strengths is complete and no process has a fixed rate. Let the steady creep rate exist and be positive for all values near the point considered, and let $\ln\rate$ be totally differentiable there as a function of the logarithms of all quantities. Then</p>
+<eq id="e2">n + \sum_j q_j - \sum_i p_i = m+2</eq>
 <p>or, solved for the stress exponent,</p>
-<eq n="3">n = m+2 + \sum_i p_i - \sum_j q_j</eq></div>
+<eq id="e3">n = m+2 + \sum_i p_i - \sum_j q_j</eq></div>
 <symbols>
 n
 $m$ | power of the force in the law of the velocity. A velocity proportional to the force has $m=1$ and $m+2=3$ | none
@@ -45,23 +45,23 @@ $\sigma_0,\ s_0$ | reference values of stress and strength | MPa
 <h2>Proof</h2>
 <ol class="proof">
 <li><h4>Scaling law</h4>
-<p>Section 4.1 gives for every $c>0$</p>
-<eq n="4">\begin{aligned}&\rate\!\left(c\,\sigma;\ \frac{l_i}{c},\ c\,s_j\right)\\ &\quad= c^{\,m+2}\;\rate(\sigma;\ l_i,\ s_j)\end{aligned}</eq>
+<p>[[^scaling-law]] gives for every $c>0$</p>
+<eq id="e4">\begin{aligned}&\rate\!\left(c\,\sigma;\ \frac{l_i}{c},\ c\,s_j\right)\\ &\quad= c^{\,m+2}\;\rate(\sigma;\ l_i,\ s_j)\end{aligned}</eq>
 <p>Here condition 1 and the existence of the steady creep rate are used. For $c$ close to 1 both points lie in the region in which the creep rate exists and is positive. No other $c$ is needed.</p></li>
 <li><h4>Logarithms</h4>
 <p>Write the creep rate as a function of the logarithms, with the letters $x=\ln\sigma$, $\lambda_i=\ln l_i$ and $\zeta_j=\ln s_j$, and set $c=e^{u}$:</p>
 <eq>\Lambda(x,\lambda_i,\zeta_j) = \ln\rate\!\left(e^{x};\ e^{\lambda_i},\ e^{\zeta_j}\right)</eq>
-<p>The logarithm exists because the creep rate is positive. Multiplication by $c$ becomes addition of $u$, and division subtraction. Equation (4) reads</p>
-<eq n="5">\begin{aligned}&\Lambda(x+u,\ \lambda_i-u,\ \zeta_j+u)\\ &\quad= \Lambda(x,\lambda_i,\zeta_j) + (m+2)\,u\end{aligned}</eq></li>
+<p>The logarithm exists because the creep rate is positive. Multiplication by $c$ becomes addition of $u$, and division subtraction. Equation [[:e4]] reads</p>
+<eq id="e5">\begin{aligned}&\Lambda(x+u,\ \lambda_i-u,\ \zeta_j+u)\\ &\quad= \Lambda(x,\lambda_i,\zeta_j) + (m+2)\,u\end{aligned}</eq></li>
 <li><h4>Derivative of the right side</h4>
-<p>The right side of (5) is linear in $u$. Its derivative at $u=0$ is $m+2$.</p></li>
+<p>The right side of [[:e5]] is linear in $u$. Its derivative at $u=0$ is $m+2$.</p></li>
 <li><h4>Derivative of the left side</h4>
 <p>The left side is the function $\Lambda$ along a straight line. Since $\Lambda$ is totally differentiable at $u=0$, the chain rule holds:</p>
 <eq>\begin{aligned}\frac{\dd\Lambda}{\dd u}\bigg|_{u=0} &= \frac{\pd\Lambda}{\pd x}\cdot 1 + \sum_i\frac{\pd\Lambda}{\pd\lambda_i}\cdot(-1)\\ &\quad + \sum_j\frac{\pd\Lambda}{\pd\zeta_j}\cdot 1\end{aligned}</eq></li>
 <li><h4>Names of the partial derivatives</h4>
-<p>By (1) the three derivatives are $n$, $p_i$ and $q_j$. Two functions that are equal near $u=0$ have the same derivative there. Hence</p>
+<p>By [[:e1]] the three derivatives are $n$, $p_i$ and $q_j$. Two functions that are equal near $u=0$ have the same derivative there. Hence</p>
 <eq>n - \sum_i p_i + \sum_j q_j = m+2</eq>
-<p>This is (2).</p></li>
+<p>This is [[:e2]].</p></li>
 </ol>
 <symbols>
 $\Lambda$ | natural logarithm of the creep rate as a function of the logarithms of all quantities | none
@@ -75,14 +75,14 @@ $c$ | scale factor | none
 <lean file="textbook/StressExponentNotes.lean" name="solved"></lean>
 
 <h3>Role of the total derivative</h3>
-<p>If the list has a single entry and the scaling law (4) holds for all stresses and all values of this entry, the existence of $n$ is sufficient for (2). If it has two or more entries, lengths or strengths, the existence of the partial derivatives is not sufficient. The example has two entries and an exponent that does not satisfy the rule. <status kind="proved"></status></p>
+<p>If the list has a single entry and the scaling law [[:e4]] holds for all stresses and all values of this entry, the existence of $n$ is sufficient for [[:e2]]. If it has two or more entries, lengths or strengths, the existence of the partial derivatives is not sufficient. The example has two entries and an exponent that does not satisfy the rule. <status kind="proved"></status></p>
 <lean file="textbook/StressExponentNotes.lean" name="singleEntry"></lean>
 <details class="more"><summary>Example in which only the partial derivatives exist</summary>
 <p>Let there be two entries with the logarithms $\xi_1$ and $\xi_2$, and let $a_i=1$ for a length and $a_i=-1$ for a strength. Let $m=1$ and</p>
 <eq>\begin{aligned}\ln\rate &= 3\,x + h(x+a_1\xi_1,\ x+a_2\xi_2),\\ h(y,z) &= \frac{y\,z\,(y+z)}{y^2+z^2},\quad h(0,0)=0\end{aligned}</eq>
 <p>The scaling law holds, since $x+a_1\xi_1$ and $x+a_2\xi_2$ do not change along the line of the proof. Consider the point $x=\xi_1=\xi_2=0$. If only $\xi_1$ changes, one argument of $h$ is zero and $h=0$, so that the sensitivity to this entry is 0. The same holds for $\xi_2$. If only $x$ changes, both arguments are equal to $x$ and</p>
 <eq>\begin{aligned} h(x,x) &= \frac{x\cdot x\cdot 2x}{2x^2} = x\\ \Rightarrow\quad n &= 3+1 = 4\end{aligned}</eq>
-<p>The left side of (2) is 4 and not 3. The function $\ln\rate$ is not totally differentiable at this point, so that the condition of the sum rule is not met. In Lean the arguments of <code>kinkRate</code> are $a_1$ and $a_2$, and then $x$, $\xi_1$ and $\xi_2$.</p>
+<p>The left side of [[:e2]] is 4 and not 3. The function $\ln\rate$ is not totally differentiable at this point, so that the condition of the sum rule is not met. In Lean the arguments of <code>kinkRate</code> are $a_1$ and $a_2$, and then $x$, $\xi_1$ and $\xi_2$.</p>
 <lean file="textbook/StressExponentNotes.lean" name="kink"></lean>
 <lean file="textbook/StressExponentNotes.lean" name="kinkRate"></lean>
 <lean file="textbook/StressExponentNotes.lean" name="partialOnly"></lean>
@@ -130,7 +130,7 @@ n
 </symbols>
 
 <h2>Sensitivities required for a given exponent</h2>
-<p>For $m=1$ and a single length or strength, equation (3) fixes the sensitivity. The fourth column gives the threshold stress that leads to this exponent in the law $\rate\propto(\sigma-s)^3$: from $n=3\sigma/(\sigma-s)$ follows the ratio $s/\sigma=1-3/n$ of both stresses. The last column $2^{\,n-3}$ is the factor on the creep rate if all lengths are doubled and all strengths are halved at the same stress.</p>
+<p>For $m=1$ and a single length or strength, equation [[:e3]] fixes the sensitivity. The fourth column gives the threshold stress that leads to this exponent in the law $\rate\propto(\sigma-s)^3$: from $n=3\sigma/(\sigma-s)$ follows the ratio $s/\sigma=1-3/n$ of both stresses. The last column $2^{\,n-3}$ is the factor on the creep rate if all lengths are doubled and all strengths are halved at the same stress.</p>
 <div class="scroll"><table><thead><tr><th class="n">$n$</th><th class="n">single length: $p$</th><th class="n">single strength: $q$</th><th class="n">threshold: $s/\sigma$</th><th class="n">$2^{\,n-3}$</th></tr></thead><tbody>
 <tr><td class="n">3</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">1</td></tr>
 <tr><td class="n">5</td><td class="n">2</td><td class="n">−2</td><td class="n">0.40</td><td class="n">4</td></tr>
@@ -145,12 +145,12 @@ sigma
 </symbols>
 <lean file="textbook/StressExponentNotes.lean" name="thresholdRatio"></lean>
 <lean file="textbook/StressExponentNotes.lean" name="thresholdTable"></lean>
-<p>The factor $2^{\,n-3}$ assumes that $n$ is the exponent between $\sigma$ and $2\sigma$, see <a href="scaling-law.html#eq-8">equation (8) of Section 4.1</a>. A threshold law does not meet this assumption with the $n$ of the first column, because its exponent decreases with stress. For $s/\sigma=0.70$ the exponent is 10 at $\sigma$, but 6.3 on average between $\sigma$ and $2\sigma$. Half the threshold then makes creep 10.2 times as fast, and not 128 times.</p>
+<p>The factor $2^{\,n-3}$ assumes that $n$ is the exponent between $\sigma$ and $2\sigma$, see <a href="scaling-law.html#eq-e8">equation [[scaling-law:e8]] of [[^scaling-law]]</a>. A threshold law does not meet this assumption with the $n$ of the first column, because its exponent decreases with stress. For $s/\sigma=0.70$ the exponent is 10 at $\sigma$, but 6.3 on average between $\sigma$ and $2\sigma$. Half the threshold then makes creep 10.2 times as fast, and not 128 times.</p>
 <lean file="textbook/StressExponentNotes.lean" name="thresholdHalved"></lean>
 <p>Two measured cases show how far the spacing and the size of particles go. In a 2.25Cr-1Mo steel at 650 °C and 108 MPa the minimum creep rate depends on the spacing of the carbides with the power 1.8 (Tetsu-to-Hagané 82, 1996, p. 92, abstract). The stress exponent is not given there, so that the remaining part is not known. In an Al-Mg-Sc alloy at 300 °C and high stress the exponent is about 5, and the creep rate does not depend on the radius of the particles (Marquis et al. 2003). No measurement was found in which all lengths and strengths were varied, so that none tests the sum rule. <status kind="data"></status></p>
 
 <h2>Length and strength as equivalent entries</h2>
-<p>A length $l$ and the strength $Gb/l$ describe the same obstacle. If the creep rate depends on $s=Gb/l$, then at constant modulus $\ln s = \ln(Gb)-\ln l$, and therefore $q=-p$. Both contribute $p$ to (3). The entry may be counted once, either as a length or as a strength. In <a href="temperature-test.html">Section 4.3</a> the creep rate is written with the ratios $\sigma/s_j$. The sensitivity to this ratio is $\beta_j=-q_j$, and (3) becomes $n = m+2+\sum_j\beta_j$ if every length is written as a strength. <status kind="proved"></status></p>
+<p>A length $l$ and the strength $Gb/l$ describe the same obstacle. If the creep rate depends on $s=Gb/l$, then at constant modulus $\ln s = \ln(Gb)-\ln l$, and therefore $q=-p$. Both contribute $p$ to [[:e3]]. The entry may be counted once, either as a length or as a strength. In <a href="temperature-test.html">[[^temperature-test]]</a> the creep rate is written with the ratios $\sigma/s_j$. The sensitivity to this ratio is $\beta_j=-q_j$, and [[:e3]] becomes $n = m+2+\sum_j\beta_j$ if every length is written as a strength. <status kind="proved"></status></p>
 <symbols>
 $\beta_j$ | sensitivity of the creep rate to the ratio $\sigma/s_j$ | none
 l
@@ -169,13 +169,13 @@ b
 $p_1,\ p_2,\ p_3,\ p_4$ | sensitivities to the side of the cell, the annihilation distance, the initial width of a pair, and the glide distance between two multiplications | none
 $q$ | sensitivity to the friction stress | none
 </symbols>
-<p>The four sums of the draft, one of them from a further run, give $2.92\pm0.02$ together, which is 3 standard errors below 3. The sensitivities are differences over finite steps, whereas (2) contains derivatives. Whether this explains the deviation was not examined. If all quantities are changed together, as in statement 1 of Section 4.1, the same sum is $3.01\pm0.02$ and $2.98\pm0.02$. The simulation has a finite cell and a finite time. It shows what the balance looks like and is not an application of the theorem as it is stated.</p>
+<p>The four sums of the draft, one of them from a further run, give $2.92\pm0.02$ together, which is 3 standard errors below 3. The sensitivities are differences over finite steps, whereas [[:e2]] contains derivatives. Whether this explains the deviation was not examined. If all quantities are changed together, as in statement 1 of [[^scaling-law]], the same sum is $3.01\pm0.02$ and $2.98\pm0.02$. The simulation has a finite cell and a finite time. It shows what the balance looks like and is not an application of the theorem as it is stated.</p>
 
 <h2>Use of the sum rule</h2>
 <ul>
-<li><b>Examination of a creep model.</b> List all lengths and strengths of the model, without the modulus and the Burgers vector as a factor, and determine the sensitivities. If they do not satisfy (2) for the $m$ of its velocity law, then at least one condition of the rule is not met. Examples are an incomplete list, a constant that hides a dependence on stress, and a fixed rate. A law $\rate=A\sigma^{10}$ with $m=1$ and no length or strength is such a case. For example, $A$ can contain lengths and strengths whose contributions sum to 7, or a fixed rate. The form $(\sigma/G)^{10}$ has the same exponent and no entry of the list either.</li>
+<li><b>Examination of a creep model.</b> List all lengths and strengths of the model, without the modulus and the Burgers vector as a factor, and determine the sensitivities. If they do not satisfy [[:e2]] for the $m$ of its velocity law, then at least one condition of the rule is not met. Examples are an incomplete list, a constant that hides a dependence on stress, and a fixed rate. A law $\rate=A\sigma^{10}$ with $m=1$ and no length or strength is such a case. For example, $A$ can contain lengths and strengths whose contributions sum to 7, or a fixed rate. The form $(\sigma/G)^{10}$ has the same exponent and no entry of the list either.</li>
 <li><b>Thermally activated glide.</b> With a fixed velocity $v_0$ and a drag of climb that is listed as a strength, $m=0$. The contributions then sum to $n-2$.</li>
-<li><b>Examination of data.</b> If measured sensitivities do not satisfy (2), then a condition of the rule is not met, or the measured values are not the partial derivatives (1). The list can be incomplete, $m$ can have another value, a process can have a fixed rate, the creep may not be steady, or other quantities may have changed together with the one that was varied.</li></ul>
+<li><b>Examination of data.</b> If measured sensitivities do not satisfy [[:e2]], then a condition of the rule is not met, or the measured values are not the partial derivatives [[:e1]]. The list can be incomplete, $m$ can have another value, a process can have a fixed rate, the creep may not be steady, or other quantities may have changed together with the one that was varied.</li></ul>
 <symbols>
 A.norton
 $v_0$ | fixed velocity in the law of thermally activated glide | m/s
@@ -184,12 +184,12 @@ $v_0$ | fixed velocity in the law of thermally activated glide | m/s
 <h2>Limits</h2>
 <ul>
 <li>The rule does not say which length or strength causes a high exponent.</li>
-<li>It holds under the conditions of Section 4.1, which are not verified for any steel. In service many steels have a minimum creep rate and no steady creep, and their particles coarsen.</li>
-<li>Strengths and lengths that change with the stress are not covered. Theorem 14 of the draft stress-exponent, in <a href="rapid-changes.html">Section 4.6</a>, treats one such case.</li>
+<li>It holds under the conditions of [[^scaling-law]], which are not verified for any steel. In service many steels have a minimum creep rate and no steady creep, and their particles coarsen.</li>
+<li>Strengths and lengths that change with the stress are not covered. Theorem 14 of the draft stress-exponent, in <a href="rapid-changes.html">[[^rapid-changes]]</a>, treats one such case.</li>
 <li>The rule follows from the scaling of the motion by differentiation. No earlier statement of it was found in a limited search.</li></ul>
 
 <div class="box"><h3>Exercise 1</h3>
-<p>A creep law is $\rate=B\,\sigma^3\sinh(\sigma/s)$. Calculate $n$ and $q$ and verify (2) for $m=1$.</p>
+<p>A creep law is $\rate=B\,\sigma^3\sinh(\sigma/s)$. Calculate $n$ and $q$ and verify [[:e2]] for $m=1$.</p>
 <details class="more"><summary>Solution</summary><p>With $y=\sigma/s$, $\ln\rate=\ln B+3\ln\sigma+\ln\sinh y$. Since $\pd y/\pd\ln\sigma=y$ and $\pd y/\pd\ln s=-y$,</p>
 <eq>\begin{aligned} n &= 3+y\,\frac{\cosh y}{\sinh y}, & q &= -\,y\,\frac{\cosh y}{\sinh y}\end{aligned}</eq>
 <p>The sum is $n+q=3$.</p>
@@ -197,7 +197,7 @@ $v_0$ | fixed velocity in the law of thermally activated glide | m/s
 <lean file="textbook/StressExponentNotes.lean" name="sinhStrength"></lean>
 </details></div>
 <div class="box"><h3>Exercise 2</h3>
-<p>Let a process have the fixed frequency $\omega$. All rates of the scaled history are $c^{m+1}$ times as high, so that the scaling law requires $c^{m+1}\omega$ in place of $\omega$. Derive the term that has to be added to (2).</p>
+<p>Let a process have the fixed frequency $\omega$. All rates of the scaled history are $c^{m+1}$ times as high, so that the scaling law requires $c^{m+1}\omega$ in place of $\omega$. Derive the term that has to be added to [[:e2]].</p>
 <details class="more"><summary>Solution</summary><p>The scaling law for $c$ near 1 is now $\rate(c\sigma;\,l_i/c,\,cs_j,\,c^{m+1}\omega)=c^{m+2}\,\rate(\sigma;\,l_i,\,s_j,\,\omega)$. In the logarithms $\ln\omega$ increases by $(m+1)u$. With the sensitivity $a=\pd\ln\rate/\pd\ln\omega$ the chain rule gives, if $\ln\rate$ is totally differentiable,</p>
 <eq>\begin{aligned} n+\sum_j q_j&-\sum_i p_i\\ &+(m+1)\,a = m+2\end{aligned}</eq>
 <p>If the whole creep rate is proportional to $\omega$, then $a=1$, and the remaining terms sum to 1.</p>

@@ -18,16 +18,17 @@ $D$ | constant of the growth law. Not a coefficient of diffusion | m/h per (MJ/(
 $q$ | exponent of the growth law | none
 $h(t)$ | factor of primary creep: creep rate divided by the rate of secondary creep at the same stress. Without primary creep $h=1$ | none
 $H(t)$ | integral of $h$ from 0 to $t$. Without primary creep $H(t)=t$ | h
-$R_m$ | factor of early creep in the formula of R5, see (4) | none
-$\xi$ | creep strain divided by elastic strain, both at the reference stress for this point of the front | none
+$R_m$ | factor of early creep in the formula of R5, see [[:e4]] | none
+$\xi$ | creep strain divided by elastic strain, both at the reference stress $\sigma_{\mathrm{ref}}$ for this point of the front | none
+$\sigma_{\mathrm{ref}}$ | reference stress at a point of a front: load divided by the plastic limit load of the cracked body, times the yield stress | MPa
 </symbols>
 
 <h2>Growth with a factor that depends on time</h2>
-<div class="statement"><h3>Theorem 5</h3><status kind="proved"></status>
-<p>Let the load be constant. Let $\Cstar$ and $\Omega$ be the values that the body with its present cracks would have in steady creep. Let the energy balance (condition 3) and the limit $S$ of the front length (condition 4) of <a href="one-step-bound.html">Theorem 1</a> hold with them. Let every point of every front move at the speed</p>
-<eq n="1">0\le v\le g(t)\,D\,(\Cstar)^{q}</eq>
+<div class="statement"><h3>Theorem 5</h3><status kind="proved" by="Early.life"></status>
+<p>Let the load be constant. Let $\Cstar$ and $\Omega$ be the values that the body with its present cracks would have in steady creep. Let the energy balance (condition 3) and the limit $S\gt0$ of the front length (condition 4) of <a href="one-step-bound.html">Theorem 1</a> hold with them. Let every point of every front move at the speed</p>
+<eq id="e1">0\le v\le g(t)\,D\,(\Cstar)^{q}</eq>
 <p>with $D\gt0$, $q\gt0$ and a factor $g(t)\gt0$ that is integrable over the time and the same for all fronts. Let $T_{\mathrm s}$ be the least time of <a href="stepwise-bound.html">Theorem 2</a> for the growth $\alpha_k$, under its conditions on the estimates and slopes. If the cracks have grown by at least $\alpha_k$ in the time $T$, then</p>
-<eq n="2">\int_0^{T}g(t)\,\dd t\;\ge\;T_{\mathrm s}</eq></div>
+<eq id="e2">\int_0^{T}g(t)\,\dd t\;\ge\;T_{\mathrm s}</eq></div>
 <symbols>
 $v$ | speed of the front at one point | m/h
 $g(t)$ | factor on the speed of growth at the time $t$ | none
@@ -45,39 +46,39 @@ $S$ | upper limit of the total length of all crack fronts | m
 <li><h4>The other conditions</h4>
 <p>The fronts, their lengths, the swept areas and the values of $\Omega$ are the same at corresponding times. The area swept in an interval is unchanged, because $\tilde v\,\dd\theta=v\,\dd t$. In the same way $\Cstar\tilde v\,\dd\theta=\Cstar v\,\dd t$, so that the energy balance holds on the new clock. The limit $S$ holds at every time.</p></li>
 <li><h4>Theorem 2 on the new clock</h4>
-<p>On the new clock the cracks grow by at least $\alpha_k$ up to $\theta(T)$. Theorem 2 gives $\theta(T)\ge T_{\mathrm s}$. This is (2).</p></li>
+<p>On the new clock the cracks grow by at least $\alpha_k$ up to $\theta(T)$. Theorem 2 gives $\theta(T)\ge T_{\mathrm s}$. This is [[:e2]].</p></li>
 </ol>
 <symbols>
 $\theta(t)$ | reading of the new clock at the time $t$ | h
 $\tilde v$ | speed of a front on the new clock | m/h
 $t'$ | time as variable of integration | h
 </symbols>
-<p>In Lean the theorem is <code>Early.life</code>. Its conditions are those of the structure below, with $g$ measurable. The step that needs care there is the change of the measure of time on the fronts. The law is the same as (1).</p>
+<p>In Lean the structure <code>Early</code> contains the conditions on the fronts and the speed, and <code>Early.life</code> is the theorem. There $g$ is measurable, and the inequality stands before the division by $D\,S$ (<code>least_time</code> in <a href="one-step-bound.html">[[^one-step-bound]]</a>). The step that needs care there is the change of the measure of time on the fronts. The law is the same as [[:e1]].</p>
 <lean file="crack-life-bound/CrackLife.lean" name="Early"></lean>
 <lean file="crack-life-bound/CrackLife.lean" name="Early.life"></lean>
 <lean file="crack-life-bound/CrackLife.lean" name="Cracks"></lean>
 
 <h2>Formula of R5</h2><status kind="assumed"></status>
 <p>As reported in [9], pages 80 to 82, the assessment procedure R5 uses the growth law with $C(t)$ in place of $\Cstar$ and the following value:</p>
-<eq n="3">C(t)=h(t)\,R_m(\xi)\,\Cstar</eq>
-<eq n="4">\begin{aligned}R_m(\xi)&=\frac{(1+\xi)^m}{(1+\xi)^m-1},\\m&=\frac1{1-q}\end{aligned}</eq>
+<eq id="e3">C(t)=h(t)\,R_m(\xi)\,\Cstar</eq>
+<eq id="e4">\begin{aligned}R_m(\xi)&=\frac{(1+\xi)^m}{(1+\xi)^m-1},\\m&=\frac1{1-q}\end{aligned}</eq>
 <symbols>
-$m$ | exponent of the formula. R5 takes $1/(1-q)$, other sources $n+1$ | none
+$m$ | exponent of the formula. By [9] R5 takes $1/(1-q)$. Webster and Ainsworth take $n+1$ | none
 $n$ | stress exponent of secondary creep | none
 </symbols>
-<p>For $m\gt0$ the factor exceeds every limit when $\xi$ tends to 0. For large $\xi$ it tends to 1, so that without primary creep the formula gives $C(t)\to\Cstar$. For $m=1$ it is $1+1/\xi$. These properties of the function (4) are proved in Lean, where <code>tip</code> is $R_m$ and <code>r</code> is $\xi$.</p>
+<p>For $m\gt0$ the factor exceeds every limit when $\xi$ tends to 0. For large $\xi$ it tends to 1, so that without primary creep the formula gives $C(t)\to\Cstar$. For $m=1$ it is $1+1/\xi$. These properties of the function [[:e4]] are proved in Lean, where <code>tip</code> is $R_m$ and <code>r</code> is $\xi$.</p>
 <lean file="textbook/CrackLifeNotes.lean" name="tip"></lean>
 <lean file="textbook/CrackLifeNotes.lean" name="tip_limit"></lean>
 <lean file="textbook/CrackLifeNotes.lean" name="tip_one"></lean>
 <figure data-figure="early-factor"></figure>
 
 <h3>Redistribution time</h3>
-<p>The redistribution time $\tau$ measures how long the early stage lasts. In this time secondary creep at the reference stress produces a strain equal to the elastic strain. The theorem needs a $\tau$ with</p>
-<eq n="5">\xi\ge\frac{H(t)}{\tau}\quad\text{at every front and time}</eq>
+<p>The redistribution time $\tau$ measures how long the early stage lasts. In this time secondary creep at the reference stress produces a strain equal to the elastic strain (Webster and Ainsworth 1994, eq. 4.72, p. 111). The theorem needs a $\tau$ with</p>
+<eq id="e5">\xi\ge\frac{H(t)}{\tau}\quad\text{at every front and time}</eq>
 <div class="statement"><h3>Rule for the redistribution time</h3><status kind="proved"></status>
-<p>Let the reference stress at a front stay between $\sigma_0\gt0$ and $\sigma_{\mathrm{max}}$ from the start to the time $T$. Let $A,E,n\gt0$, let $h\ge0$, and let $h$ and $h\,\sigma_{\mathrm{ref}}^{\,n}$ be integrable over the time. Let $\xi$ be the accumulated creep strain at the reference stress divided by the elastic strain at the reference stress. Then (5) holds at this front for</p>
-<eq n="6">\tau=\frac{\sigma_{\mathrm{max}}/E}{A\,\sigma_{0}^{\,n}}</eq></div>
-<p>This $\tau$ is the largest elastic strain divided by the lowest rate of secondary creep. If one $\sigma_0$ and one $\sigma_{\mathrm{max}}$ are valid for all fronts, (5) holds at all of them.</p>
+<p>Let the reference stress at a front stay between $\sigma_0\gt0$ and $\sigma_{\mathrm{max}}$ from the start to the time $T$. Let $A,E,n\gt0$, let $h\ge0$, and let $h$ and $h\,\sigma_{\mathrm{ref}}^{\,n}$ be integrable over the time. Let $\xi$ be the accumulated creep strain at the reference stress divided by the elastic strain at the reference stress. Then [[:e5]] holds at this front for</p>
+<eq id="e6">\tau=\frac{\sigma_{\mathrm{max}}/E}{A\,\sigma_{0}^{\,n}}</eq></div>
+<p>This $\tau$ is the largest elastic strain divided by the lowest rate of secondary creep. If one $\sigma_0$ and one $\sigma_{\mathrm{max}}$ are valid for all fronts, [[:e5]] holds at all of them.</p>
 <ol class="proof">
 <li><h4>Creep strain</h4>
 <p>With $h\ge0$ and $\sigma_{\mathrm{ref}}\ge\sigma_0$</p>
@@ -88,7 +89,6 @@ $n$ | stress exponent of secondary creep | none
 <eq>\xi\ge\frac{A\,\sigma_0^{\,n}\,H(t)}{\sigma_{\mathrm{max}}/E}=\frac{H(t)}{\tau}</eq></li>
 </ol>
 <symbols>
-$\sigma_{\mathrm{ref}}$ | reference stress at a point of a front: load divided by the plastic limit load of the cracked body, times the yield stress | MPa
 $\sigma_{0}$ | lower limit of the reference stress at the fronts during the growth. If it only rises, this is the lowest value at the start | MPa
 $\sigma_{\mathrm{max}}$ | upper limit of the reference stress at the fronts during the growth | MPa
 $E$ | modulus of elasticity | MPa
@@ -98,19 +98,39 @@ $\sigma$ | stress in a uniaxial test | MPa
 </symbols>
 <lean file="textbook/CrackLifeNotes.lean" name="redistribution"></lean>
 <p>That the reference stress describes the creep strain and the elastic strain at a crack is an assumption of the procedure (Webster and Ainsworth 1994, pp. 106 and 107).</p>
-<p><b>Two different times have the same name.</b> R5 also counts primary creep in its redistribution time. This time is shorter and must not be used as $\tau$ here. The bound would be too long.</p>
+<h3>Redistribution time with primary creep</h3>
+<p>Two different times have the same name. With primary creep the redistribution time is often taken as the time at which the whole creep strain, with its primary part, is equal to the elastic strain (Webster and Ainsworth 1994, eq. 4.73, p. 111). This time must not be used as $\tau$ here.</p>
+<div class="statement"><h3>A shorter redistribution time gives a longer bound</h3><status kind="proved" by="shorter_time"></status>
+<p>Let the reference stress be constant, and let $\tau\gt0$ be the time of [[:e6]]. Let $h(t)\ge1$ be integrable from 0 to $\tau$. Then there is a time $\tau_{\mathrm p}$ with $0\lt\tau_{\mathrm p}\le\tau$ at which the whole creep strain is equal to the elastic strain. The first bound of Theorem 6 in [[:e7]] is with $\tau_{\mathrm p}$ at least as long as with $\tau$.</p></div>
+<ol class="proof">
+<li><h4>Time with primary creep</h4>
+<p>At a constant reference stress the whole creep strain is $H(t)/\tau$ times the elastic strain, as in the proof of [[:e6]]. Since $h\ge1$, $H(\tau)\ge\tau$. $H$ is continuous and $H(0)=0$. So there is a time $\tau_{\mathrm p}\le\tau$ with $H(\tau_{\mathrm p})=\tau$.</p></li>
+<li><h4>Bound with the shorter time</h4>
+<p>Let $\mu=1/(1-q)\ge1$ and $\Delta=\tau-\tau_{\mathrm p}\ge0$. The inequality of Minkowski for the pairs $(\tau_{\mathrm p},T_{\mathrm s})$ and $(\Delta,0)$ is</p>
+<eq>\begin{aligned}&\left(\tau^{\mu}+T_{\mathrm s}^{\,\mu}\right)^{1/\mu}\\&\quad\le\left(\tau_{\mathrm p}^{\,\mu}+T_{\mathrm s}^{\,\mu}\right)^{1/\mu}+\Delta\end{aligned}</eq>
+<p>Subtract $\tau=\tau_{\mathrm p}+\Delta$. On the left is the first bound with $\tau$, on the right that with $\tau_{\mathrm p}$.</p></li>
+</ol>
+<symbols>
+$\tau_{\mathrm p}$ | time at which the whole creep strain is equal to the elastic strain | h
+$\Delta$ | difference $\tau-\tau_{\mathrm p}$ | h
+$\mu$ | abbreviation $1/(1-q)$ | none
+</symbols>
+<p>The bound with $\tau_{\mathrm p}$ can be false. Let one front at a constant $\Cstar$ grow by the formula with $q=\tfrac34$, a constant $h=2$ and $T_{\mathrm s}=\tau$. Then $\tau_{\mathrm p}=\tau/2$. The growth ends at $H(T)=(3^{1/4}-1)\,\tau=0.32\,\tau$ by [[:e10]] below. The first bound with $\tau_{\mathrm p}$ would be $0.52\,\tau$ (<code>shorter_fails</code>, with $\tau=1$). In Lean <code>least</code> is the first bound of [[:e7]].</p>
+<lean file="textbook/CrackLifeNotes.lean" name="shorter_time"></lean>
+<lean file="textbook/CrackLifeNotes.lean" name="least_anti"></lean>
+<lean file="textbook/CrackLifeNotes.lean" name="shorter_fails"></lean>
 
-<h2>Statement with the formula</h2>
-<div class="statement" id="theorem-6"><h3>Theorem 6</h3><status kind="proved"></status>
+<h2 id="theorem-6">Statement with the formula</h2>
+<div class="statement"><h3>Theorem 6</h3><status kind="proved" by="Transient.life"></status>
 <p>Let conditions 3 and 4 hold as in Theorem 5, with a constant load, $D\gt0$, $S\gt0$ and $0\lt q\lt1$. Let</p>
 <ul>
 <li>every point of every front move at most at the speed $D\,\bigl(h\,R_m(\xi)\,\Cstar\bigr)^q$ with $m\ge1/(1-q)$;</li>
 <li>$h(t)\ge1$ be one function for the whole body, with a finite integral $H(T)$;</li>
-<li>$\tau\gt0$ be so long that (5) holds at every front and time.</li>
+<li>$\tau\gt0$ be so long that [[:e5]] holds at every front and time.</li>
 </ul>
 <p>Let $T_{\mathrm s}$ be the least time of Theorem 2 for the growth $\alpha_k$, under its conditions. If the cracks have grown by at least $\alpha_k$ in the time $T$, then with $\mu=1/(1-q)$</p>
-<eq n="7">\begin{aligned}H(T)&\ge\left(\tau^{\,\mu}+T_{\mathrm s}^{\,\mu}\right)^{1/\mu}-\tau\\&\ge T_{\mathrm s}-\tau\end{aligned}</eq>
-<p>Without primary creep $H(T)=T$, and (7) is a bound of the time.</p></div>
+<eq id="e7">\begin{aligned}H(T)&\ge\left(\tau^{\,\mu}+T_{\mathrm s}^{\,\mu}\right)^{1/\mu}-\tau\\&\ge T_{\mathrm s}-\tau\end{aligned}</eq>
+<p>Without primary creep $H(T)=T$, and [[:e7]] is a bound of the time.</p></div>
 <symbols>
 $\mu$ | abbreviation $1/(1-q)$, the least $m$ that the theorem allows. It is greater than 1 | none
 </symbols>
@@ -118,10 +138,10 @@ $\mu$ | abbreviation $1/(1-q)$, the least $m$ that the theorem allows. It is gre
 <h3>Proof</h3>
 <ol class="proof">
 <li><h4>A factor that depends only on time</h4>
-<p>$R_m(\xi)=1/\bigl(1-(1+\xi)^{-m}\bigr)$ falls if $\xi$ rises, and it falls if $m$ rises. By (5) and $m\ge\mu$</p>
+<p>$R_m(\xi)=1/\bigl(1-(1+\xi)^{-m}\bigr)$ falls if $\xi$ rises, and it falls if $m$ rises (<code>tip_anti</code>). By [[:e5]] and $m\ge\mu$</p>
 <eq>R_m(\xi)\le R_\mu\!\left(\frac{H(t)}{\tau}\right)</eq>
 <p>Since $h\ge1$ and $q\lt1$, also $h^q\le h$. So the speed is at most $g(t)\,D(\Cstar)^q$ with</p>
-<eq n="8">g(t)=h(t)\,R_\mu\!\left(\frac{H(t)}{\tau}\right)^{q}</eq>
+<eq id="e8">g(t)=h(t)\,R_\mu\!\left(\frac{H(t)}{\tau}\right)^{q}</eq>
 <p>Theorem 5 applies: $\int_0^Tg\,\dd t\ge T_{\mathrm s}$. The integral has to be calculated.</p></li>
 <li><h4>First substitution: removal of primary creep</h4>
 <p>Put $\eta=H(t)$, so that $\dd\eta=h(t)\,\dd t$:</p>
@@ -138,7 +158,7 @@ $\mu$ | abbreviation $1/(1-q)$, the least $m$ that the theorem allows. It is gre
 <p>For $m=1/(1-q)$ the integral therefore has a closed form.</p></li>
 <li><h4>The integral</h4>
 <p>The limits are $z=0$ for $\eta=0$ and $z_{\mathrm e}=(\tau+H(T))^\mu-\tau^\mu$ for $\eta=H(T)$. Because $q\lt1$, the integral at 0 is finite. With $\mu(1-q)=1$:</p>
-<eq n="9">\begin{aligned}\int_0^{T}g\,\dd t&=\frac1\mu\int_0^{z_{\mathrm e}}z^{-q}\,\dd z\\&=\frac{z_{\mathrm e}^{\,1-q}}{\mu\,(1-q)}=z_{\mathrm e}^{\,1/\mu}\\&=\left[(\tau+H(T))^{\mu}-\tau^{\mu}\right]^{1/\mu}\end{aligned}</eq></li>
+<eq id="e9">\begin{aligned}\int_0^{T}g\,\dd t&=\frac1\mu\int_0^{z_{\mathrm e}}z^{-q}\,\dd z\\&=\frac{z_{\mathrm e}^{\,1-q}}{\mu\,(1-q)}=z_{\mathrm e}^{\,1/\mu}\\&=\left[(\tau+H(T))^{\mu}-\tau^{\mu}\right]^{1/\mu}\end{aligned}</eq></li>
 <li><h4>Solution for $H(T)$</h4>
 <p>By Theorem 5 the last line is at least $T_{\mathrm s}$. Raise both sides to the power $\mu$, add $\tau^\mu$ and take the root:</p>
 <eq>\begin{aligned}(\tau+H(T))^{\mu}&\ge\tau^{\mu}+T_{\mathrm s}^{\,\mu}\\H(T)&\ge\left(\tau^{\mu}+T_{\mathrm s}^{\,\mu}\right)^{1/\mu}-\tau\end{aligned}</eq></li>
@@ -150,52 +170,55 @@ $\eta$ | variable of integration, equal to $H(t)$ | h
 $z$ | variable of integration $(\tau+\eta)^\mu-\tau^\mu$ | h$^\mu$
 $z_{\mathrm e}$ | value of $z$ at the end | h$^\mu$
 </symbols>
-<p>Lean does not substitute. It states the result (9) as a function of its upper limit, shows that its derivative is $R_\mu^{\,q}$ (<code>longer_deriv</code>), and uses the change of time of Theorem 5 for $h$. So $h$ need not be continuous. In Lean <code>tip</code> is $R_m$, <code>longer</code> is (9), <code>least</code> is the first bound, and <code>r</code> is $\xi$. The theorem is <code>Transient.life</code>.</p>
+<p>Lean does not substitute. It states the result [[:e9]] as a function of its upper limit, shows that its derivative is $R_\mu^{\,q}$ (<code>longer_deriv</code>), and uses the change of time of Theorem 5 for $h$. So $h$ need not be continuous. In Lean <code>tip</code> is $R_m$, <code>longer</code> is [[:e9]], <code>least</code> is the first bound, and <code>r</code> is $\xi$. The structure <code>Transient</code> contains the conditions on the fronts and the speed, and <code>Transient.life</code> is the theorem. The other statements are steps of its proof.</p>
 <lean file="crack-life-bound/CrackLife.lean" name="Transient"></lean>
 <lean file="crack-life-bound/CrackLife.lean" name="Transient.life"></lean>
+<lean file="crack-life-bound/CrackLife.lean" name="tip_anti"></lean>
 <lean file="crack-life-bound/CrackLife.lean" name="longer_deriv"></lean>
 <lean file="crack-life-bound/CrackLife.lean" name="r5_int"></lean>
 <lean file="crack-life-bound/CrackLife.lean" name="least_le"></lean>
 <lean file="crack-life-bound/CrackLife.lean" name="sub_le_least"></lean>
 
 <h3>Case of equality</h3><status kind="proved"></status>
-<p>The first bound cannot be improved. Take one front of the constant length $S$ with a constant $\Cstar$, without primary creep, that grows exactly by the formula with $m=\mu$ and $\xi=t/\tau$. Every step of the proof is then an equality, and $T$ is equal to the first bound.</p>
+<p>The first bound cannot be improved. Take one front of the constant length $S\gt0$ with a constant $\Cstar\gt0$, without primary creep, that grows exactly by the formula with $m=\mu$ and $\xi=t/\tau$. Let the creep power rise exactly by $\Cstar$ per grown area, and let the estimates of Theorem 2 be exact. Every step of the proof is then an equality, and $T$ is equal to the first bound.</p>
 <lean file="crack-life-bound/CrackLife.lean" name="sharp"></lean>
 
 <h2>Size of the loss</h2>
 <figure data-figure="early-bound"></figure>
 <ol>
 <li><b>Long steady life.</b> Let $T_{\mathrm s}=100\,000$ h and $\tau=10\,000$ h, without primary creep. Then the cracks need at least $90\,000$ h.</li>
-<li><b>Steady life equal to the redistribution time.</b> For $T_{\mathrm s}=\tau$ and $q\lt1$ the second bound is 0. The first gives $T\ge(2^{1-q}-1)\,T_{\mathrm s}$ (<code>least_self</code>). This is 62 % of $T_{\mathrm s}$ for $q=0.3$, 41 % for $q=0.5$, 23 % for $q=0.7$ and 10.9 % for $q=0.85$.</li>
+<li><b>Steady life equal to the redistribution time.</b> For $T_{\mathrm s}=\tau$ and $q\lt1$ the second bound is 0. The first gives $T\ge(2^{1-q}-1)\,T_{\mathrm s}$ (<code>least_self</code>). This is 62 % of $T_{\mathrm s}$ for $q=0.3$, 41 % for $q=0.5$, 23 % for $q=0.7$ and 11 % for $q=0.85$.</li>
 <li><b>Numbers of the Lean example.</b> $q=\tfrac12$ gives $\mu=2$. With $\tau=3$ and $T_{\mathrm s}=4$ the first bound is $\sqrt{9+16}-3=2$. The second is 1.</li>
 </ol>
 <lean file="textbook/CrackLifeNotes.lean" name="least_self"></lean>
 
 <h2>Warnings</h2>
 <h3>Primary creep</h3>
-<p>With primary creep (7) is a bound of $H(T)$ and not of the time. $H(T)$ is the time in which secondary creep gives as much creep strain.</p>
+<p>With primary creep [[:e7]] is a bound of $H(T)$ and not of the time. $H(T)$ is the time in which secondary creep gives as much creep strain.</p>
 <div class="statement"><h3>Loss with a constant factor of primary creep</h3><status kind="proved"></status>
 <p>Let one front of constant length with a constant $\Cstar$ grow exactly by the formula of R5, with $m=\mu=1/(1-q)$, $0\lt q\lt1$, $\xi=H(t)/\tau$ and a constant $h\gt0$, so that $H(t)=h\,t.$ Let $T_{\mathrm s}$ be the time that the same growth takes in steady creep. Then the time $T$ of the growth fulfils</p>
-<eq n="10">\begin{aligned}h^{q-1}\left[(\tau+hT)^{\mu}-\tau^{\mu}\right]^{1/\mu}&=T_{\mathrm s}\\T&\le\frac{T_{\mathrm s}}{h^{q}}\end{aligned}</eq></div>
+<eq id="e10">\begin{aligned}h^{q-1}\left[(\tau+hT)^{\mu}-\tau^{\mu}\right]^{1/\mu}&=T_{\mathrm s}\\T&\le\frac{T_{\mathrm s}}{h^{q}}\end{aligned}</eq></div>
 <ol class="proof">
 <li><h4>Time in steady creep</h4>
 <p>At a constant $\Cstar$ the speed is $\bigl(h\,R_\mu\bigr)^q$ times that of steady creep. The same area therefore takes in steady creep the time</p>
 <eq>T_{\mathrm s}=\int_0^Th^q\,R_\mu\!\left(\frac{h\,t}{\tau}\right)^{q}\dd t</eq></li>
 <li><h4>Integral</h4>
-<p>Substitute $\eta=h\,t$, which gives the factor $h^q/h=h^{q-1}$, and use (9) without primary creep up to the limit $hT$. This is the first line of (10).</p></li>
+<p>Substitute $\eta=h\,t$, which gives the factor $h^q/h=h^{q-1}$, and use [[:e9]] without primary creep up to the limit $hT$. This is the first line of [[:e10]].</p></li>
 <li><h4>Estimate</h4>
 <p>Since $R_\mu\ge1$, the integral in step 1 is at least $h^q\,T$. This is the second line.</p></li>
 </ol>
 <lean file="textbook/CrackLifeNotes.lean" name="primary_loss"></lean>
-<p>An example: $h=2$ at all times, $q=0.85$, $\tau=10\,000$ h and $T_{\mathrm s}=100\,000$ h. Theorem 6 gives $2T\ge90\,000$ h, or $T\ge45\,000$ h. By the second line of (10) the growth takes at most $55\,500$ h. So early creep with primary creep costs at least $44\,500$ h, which is more than four redistribution times. The first line, solved numerically, gives $T\approx50\,500$ h.</p>
+<p>An example: $h=2$ at all times, $q=0.85$, $\tau=10\,000$ h and $T_{\mathrm s}=100\,000$ h. Theorem 6 gives $2T\ge90\,000$ h, or $T\ge45\,000$ h. By the second line of [[:e10]] the growth takes at most $55\,500$ h. So early creep with primary creep costs at least $44\,500$ h, which is more than four redistribution times. The first line, solved numerically, gives $T\approx50\,500$ h.</p>
 <p>The theorem also assumes one factor $h(t)$ for the whole body. This is time hardening. By [9], R5 uses strain hardening. The factor then depends on the history of the stress and differs from place to place. This case is not covered.</p>
 
 <h3>Exponent of the formula</h3>
-<p>Other sources take $m=n+1$. For $n\gt0$ and $q\lt1$ the condition $n+1\ge1/(1-q)$ of Theorem 6 is the same as $q\le n/(n+1)$. For $n=3$ and $q=0.85$ it is not fulfilled.</p>
+<p>Webster and Ainsworth take $m=n+1$ (1994, eq. 4.82, p. 113). For $n\gt0$ and $q\lt1$ the condition $n+1\ge1/(1-q)$ of Theorem 6 is the same as $q\le n/(n+1)$. For $n=3$ and $q=0.85$ it is not fulfilled.</p>
 <lean file="textbook/CrackLifeNotes.lean" name="covered"></lean>
 
 <h3>The formula as an upper value</h3><status kind="assumed"></status>
-<p>That $C(t)$ is at most $h\,R_m(\xi)\,\Cstar$ is an assumption. The formula is that of the procedure R5 as reported in [9]. The draft examined it with finite elements for a crack that does not grow, in a disc under anti-plane shear, with $m=n+1$, $\xi=t/\tau$ and $\tau=G/\Cstar$. Here $G$ is the elastic energy release rate.</p>
+<p>That $C(t)$ is at most $h\,R_m(\xi)\,\Cstar$ is an assumption. The formula is that of the procedure R5 as reported in [9].</p>
+<h4>Comparison with finite elements</h4><status kind="computed"></status>
+<p>The draft examined the formula with finite elements for a crack that does not grow, in a disc under anti-plane shear, with $m=n+1$, $\xi=t/\tau$ and $\tau=G/\Cstar$. Here $G$ is the elastic energy release rate.</p>
 <div class="scroll" style="position:relative"><table><thead><tr><th class="n">$n$</th><th>Stress on the rim</th><th class="n">Greatest computed $C(t)$ over the formula</th><th class="n">Needed $\tau\,\Cstar/G$</th></tr></thead><tbody>
 <tr><td class="n">3</td><td>$\sin(\vartheta/2)$</td><td class="n">0.98</td><td class="n">0.91</td></tr>
 <tr><td class="n">3</td><td>$\sin\vartheta$</td><td class="n">0.99</td><td class="n">0.97</td></tr>
@@ -213,22 +236,33 @@ $\vartheta$ | angle around the crack tip in the disc | rad
 
 <h2>Cost for a plate</h2><status kind="computed"></status>
 <p>The draft calculates a plate of width and length 1 with a crack in the middle that grows from 0.1 to 0.6 of the width, without primary creep, with $q=0.7$, $m=1/(1-q)$ and six crack lengths. The table has the rows for $n=5$. All times are given relative to the life in steady creep.</p>
-<div class="scroll" style="position:relative"><table><thead><tr><th class="n">$\tau$ at the start</th><th class="n">Least time, steady creep</th><th class="n">Life with early creep</th><th class="n">Least time, $\tau$ by (6)</th><th class="n">Least time, shortest $\tau$</th></tr></thead><tbody>
+<div class="scroll" style="position:relative"><table><thead><tr><th class="n">$\tau$ at the start</th><th class="n">Least time, steady creep</th><th class="n">Life with early creep</th><th class="n">Least time, $\tau$ by [[:e6]]</th><th class="n">Least time, shortest $\tau$</th></tr></thead><tbody>
 <tr><td class="n">0.01</td><td class="n">0.95</td><td class="n">0.99</td><td class="n">0.93</td><td class="n">0.94</td></tr>
 <tr><td class="n">0.03</td><td class="n">0.95</td><td class="n">0.97</td><td class="n">0.88</td><td class="n">0.92</td></tr>
 <tr><td class="n">0.1</td><td class="n">0.95</td><td class="n">0.90</td><td class="n">0.73</td><td class="n">0.85</td></tr>
 <tr><td class="n">0.3</td><td class="n">0.95</td><td class="n">0.74</td><td class="n">0.36</td><td class="n">0.66</td></tr>
 </tbody></table></div>
-<p class="note">Values: README.md, third table of early creep. The rule (6) uses the highest stress at the end together with the lowest rate at the start. This makes $\tau$ long.</p>
+<p class="note">Values: README.md, third table of early creep. The rule [[:e6]] uses the highest stress at the end together with the lowest rate at the start. This makes $\tau$ long.</p>
 
 <h2 id="pipe">Pipe with a ring crack</h2><status kind="computed"></status>
-<p>The pipe of <a href="stepwise-bound.html#example">Section 3.2</a> has a redistribution time of about $2\,900\,000$ h, estimated as $G/\Cstar$ from the first two millimetres of growth. Pipe and loads are made up. The creep law is that of Type 316H steel at 550 °C. The table shows the least time to a depth of 16 mm for three growth laws, without primary creep.</p>
-<div class="scroll" style="position:relative"><table><thead><tr><th>Growth law</th><th class="n">Steady creep, h</th><th class="n">Early creep, $\tau=2\,900\,000$ h</th><th class="n">Early creep, twice this $\tau$</th></tr></thead><tbody>
-<tr><td>From ductility, plane strain</td><td class="n">75 000</td><td class="n">$1.3\cdot10^{-5}$</td><td class="n">$2.6\cdot10^{-7}$</td></tr>
-<tr><td>From ductility, plane stress</td><td class="n">3 700 000</td><td class="n">1 000 000</td><td class="n">54 000</td></tr>
-<tr><td>Upper line of long tests [8]</td><td class="n">2 100 000</td><td class="n">240 000</td><td class="n">41 000</td></tr>
+<p>The pipe of <a href="stepwise-bound.html#example">[[^stepwise-bound]]</a> has a redistribution time of about $2\,850\,000$ h, estimated as $G/\Cstar$ from the first two millimetres of growth. Pipe and loads are made up. The least time to a depth of 16 mm is calculated for three growth laws, without primary creep.</p>
+<h3>Creep law and growth laws</h3><status kind="assumed"></status>
+<ul>
+<li><b>Creep law.</b> $\rate=A\sigma^n$ with $n=10.18$ and $A=6.391\cdot10^{-31}$ 1/(h MPa$^{10.18}$). The exponent is that of Type 316H steel at 550 °C. The constant is twice that of the steel, which is ${8.876\cdot10^{-35}}$ per second or ${3.195\cdot10^{-31}}$ per hour [10, eq. 5.1]. The doubling is a margin for the scatter of the creep rate. The size of the margin is assumed.</li>
+<li><b>Laws from ductility.</b> $v=3(\Cstar)^{0.85}/\varepsilon_{\mathrm f}$ for plane stress and $v=150(\Cstar)^{0.85}/\varepsilon_{\mathrm f}$ for plane strain, in mm/h and MJ/(m² h) (Webster and Ainsworth 1994, eqs 5.19 and 5.20, p. 147). The source calls the law for plane strain an approximate upper bound. $\varepsilon_{\mathrm f}=0.026$ is the least ductility of the steel [10, [[life-tests]]].</li>
+<li><b>Law from long tests.</b> $v=16.47(\Cstar)^{0.73}$ in the same units. This is the mean line $9(\Cstar)^{0.73}$ for long tests on Type 316H steel at 550 °C times the factor 1.83 of its upper line [8, Table 5].</li>
+</ul>
+<symbols>
+$\varepsilon_{\mathrm f}$ | creep ductility: creep strain at fracture in a uniaxial test | none
+</symbols>
+<h3>Least times</h3><status kind="computed"></status>
+<p>$D$ is given in mm/h per (N/(mm h))$^q$. This unit follows from that above by division by $1000^q$.</p>
+<div class="scroll" style="position:relative"><table><thead><tr><th>Growth law</th><th class="n">$D$</th><th class="n">$q$</th><th class="n">Steady creep, h</th><th class="n">Early creep, $\tau=2\,850\,000$ h</th><th class="n">Early creep, twice this $\tau$</th></tr></thead><tbody>
+<tr><td>From ductility, plane strain</td><td class="n">16.26</td><td class="n">0.85</td><td class="n">75 000</td><td class="n">$1.3\cdot10^{-5}$</td><td class="n">$2.6\cdot10^{-7}$</td></tr>
+<tr><td>From ductility, plane stress</td><td class="n">0.3252</td><td class="n">0.85</td><td class="n">3 700 000</td><td class="n">1 000 000</td><td class="n">54 000</td></tr>
+<tr><td>Upper line of long tests [8]</td><td class="n">0.1063</td><td class="n">0.73</td><td class="n">2 100 000</td><td class="n">240 000</td><td class="n">41 000</td></tr>
 </tbody></table></div>
-<p class="note">Values: README.md, table of the growth laws (example.py).</p>
+<p class="note">Values: README.md, table of the growth laws (early_creep.py, with the files of example.py).</p>
 <p>With the first law nothing is left of the guarantee. This does not prove that the cracks are so fast. A lower bound near 0 says nothing. The result depends mostly on the growth law. In addition, R5 uses the formula only for slow growth [9]: in one redistribution time the crack may grow by at most half of $K^2/\sigma_{\mathrm{ref}}^2$. The first law breaks this condition.</p>
 <symbols>
 $K$ | stress intensity factor of the elastic field | MPa m$^{1/2}$
@@ -236,25 +270,27 @@ $K$ | stress intensity factor of the elastic field | MPa m$^{1/2}$
 
 <h2>Limits</h2>
 <ul>
-<li>For $n\gt3$ the field at the tip of a growing crack depends on its speed (<a href="crack-tip-energy.html">Chapter 2</a>). That $C(t)$ governs the growth then is the usual assumption of the procedure.</li>
+<li>For $n\gt3$ the field at the tip of a growing crack depends on its speed (<a href="crack-tip-energy.html">[[^crack-tip-energy]]</a>). That $C(t)$ governs the growth then is the usual assumption of the procedure.</li>
 <li>Yielding at loading, thermal and residual stresses and repeated loading are not covered.</li>
 <li>The time before a crack starts to grow is not counted. This is on the safe side.</li>
-<li>That early creep costs about one redistribution time has been known since 1989 [5]. A proved bound for many cracks that affect each other was not found in the literature (<a href="life-tests.html#literature">Section 3.5</a>).</li>
+<li>That early creep costs about one redistribution time has been known since 1989 [5]. A proved bound for many cracks that affect each other was not found in the literature (<a href="life-tests.html#literature">[[^life-tests]]</a>).</li>
 </ul>
 
 <h2>Sources</h2>
 <ul>
 <li>H. Riedel, J. R. Rice, 1980, <a href="https://doi.org/10.1520/STP36967S">Tensile cracks in creeping solids</a>. Quoted from the next source.</li>
-<li>G. A. Webster, R. A. Ainsworth, 1994, <a href="https://doi.org/10.1007/978-94-017-1771-7">High Temperature Component Life Assessment</a>, chapter 4.</li>
+<li>G. A. Webster, R. A. Ainsworth, 1994, <a href="https://doi.org/10.1007/978-94-017-1771-7">High Temperature Component Life Assessment</a>, chapters [[#stress-exponent]] and [[#strength-evolution]].</li>
 <li>[5] R. A. Ainsworth, 1989, <a href="https://doi.org/10.1007/978-94-009-1117-8_2">Stress redistribution effects on creep crack growth</a>. Only the abstract was read.</li>
 <li>[8] A. Mehmanparast et al., 2016, <a href="https://strathprints.strath.ac.uk/79314/">Effects of plastic pre-straining level on the creep deformation, crack initiation and growth behaviour of 316H stainless steel</a>, Table 5.</li>
 <li>[9] Argonne National Laboratory, <a href="https://www.nrc.gov/docs/ML2009/ML20099A140.pdf">ANL-19/13</a>, pages 80 to 82.</li>
+<li>[10] J. Cakstins, 2020, Effect of a Pressurised CO<sub>2</sub> Environment on Deformation and Failure Behaviour of Type 316H Steel Under Creep Conditions, PhD thesis, The University of Manchester, eq. 5.1 and [[life-tests]].</li>
 </ul>
 
 <div class="box"><h3>Exercise 1</h3>
 <p>Without primary creep let $T_{\mathrm s}=50\,000$ h, $\tau=20\,000$ h and $q=0.7$. Calculate both bounds.</p>
-<details class="more"><summary>Solution</summary><p>$\mu=1/0.3=3.333$. With $\tau/T_{\mathrm s}=0.4$ the first bound is $T\ge T_{\mathrm s}\bigl[(1+0.4^{3.333})^{0.3}-0.4\bigr]$. Here $0.4^{3.333}=0.0472$ and $1.0472^{0.3}=1.0139$. So $T\ge0.6139\,T_{\mathrm s}=30\,695$ h. The second bound gives $30\,000$ h.</p></details></div>
+<details class="more"><summary>Solution</summary><p>$\mu=1/0.3=3.333$. With $\tau/T_{\mathrm s}=0.4$ the first bound is $T\ge T_{\mathrm s}\bigl[(1+0.4^{3.333})^{0.3}-0.4\bigr]$. Here $0.4^{3.333}=0.0472$ and $1.0472^{0.3}=1.0139$. So $T\ge0.6139\,T_{\mathrm s}=30\,695$ h. The second bound gives $30\,000$ h. Lean proves for these numbers that the first bound is at least $30\,695$ h.</p>
+<lean file="textbook/CrackLifeNotes.lean" name="early_exercise"></lean></details></div>
 <div class="box"><h3>Exercise 2</h3>
 <p>A simple rule, which R5 also contains as reported in [9], doubles the speed of growth until the redistribution time: $g=2$ for $t\le\tau$ and $g=1$ afterwards. Derive the least time from Theorem 5.</p>
-<details class="more"><summary>Solution</summary><p>The factor is positive, bounded and the same for all fronts, so that Theorem 5 applies. For $T\ge\tau$ the integral is $\int_0^Tg\,\dd t=2\tau+(T-\tau)=T+\tau$. Then (2) gives $T\ge T_{\mathrm s}-\tau$. For $T\lt\tau$ the integral is $2T$, and $T\ge T_{\mathrm s}/2$. If $T_{\mathrm s}\ge2\tau,$ the second case is impossible, and $T\ge T_{\mathrm s}-\tau$ as in Theorem 6. If $T_{\mathrm s}\lt2\tau$, both cases give $T\ge T_{\mathrm s}/2$, since $T\ge\tau\gt T_{\mathrm s}/2$ in the first one.</p>
+<details class="more"><summary>Solution</summary><p>The factor is positive, bounded and the same for all fronts, so that Theorem 5 applies. For $T\ge\tau$ the integral is $\int_0^Tg\,\dd t=2\tau+(T-\tau)=T+\tau$. Then [[:e2]] gives $T\ge T_{\mathrm s}-\tau$. For $T\lt\tau$ the integral is $2T$, and $T\ge T_{\mathrm s}/2$. If $T_{\mathrm s}\ge2\tau,$ the second case is impossible, and $T\ge T_{\mathrm s}-\tau$ as in Theorem 6. If $T_{\mathrm s}\lt2\tau$, both cases give $T\ge T_{\mathrm s}/2$, since $T\ge\tau\gt T_{\mathrm s}/2$ in the first one.</p>
 <lean file="textbook/CrackLifeNotes.lean" name="double_rate"></lean></details></div>

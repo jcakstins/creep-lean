@@ -42,7 +42,7 @@
       const [c, n, q] = d.slopes;
       ts.forEach((t, i) => { const own = d.tests.filter(u => u[0] === t), x = own.map(u => u[1]), f = s => Math.exp(c + n * Math.log(s / 1000) - q / GAS * (1 / (t + 273.15) - 1 / d.mean)); if (Math.max(...x) > Math.min(...x)) a.curve(f, { from: Math.min(...x), to: Math.max(...x), colour: warm[i], width: 2 }); for (const u of own) a.point(u[1], u[2] * u[3], { colour: warm[i], size: 5 }); });
     },
-    legend: ({ h }) => { const d = DATA().points[h], ts = [...new Set(d.tests.map(t => t[0]))].sort((a, b) => a - b); return [...ts.map((t, i) => ["dot", warm[i], `${t} °C, ${d.tests.filter(u => u[0] === t).length} tests`]), ["line", "ink", "regression, equation (1) of [[rupture-data]], one line for each temperature in its colour"]]; },
+    legend: ({ h }) => { const d = DATA().points[h], ts = [...new Set(d.tests.map(t => t[0]))].sort((a, b) => a - b); return [...ts.map((t, i) => ["dot", warm[i], `${t} °C, ${d.tests.filter(u => u[0] === t).length} tests`]), ["line", "ink", "regression, equation [[:e1]] of [[rupture-data]], one line for each temperature in its colour"]]; },
     values: ({ h }) => [[pm(DATA().heats.find(x => x.name === h).difference), "*Q* − *Q*_{t} at equal *σ*/*G*"], [Book.num(DATA().points[h].slopes[1], 2), "*n* − *n*_{t}, slope of the lines"]],
     caption: () => "Measured points, tests of [[sources]]. If one thermally activated factor governs creep and rupture and the strengths are proportional to the shear modulus *G*, the points of all temperatures lie on one curve. @^{c}_{min}: minimum creep rate. *t*_{r}: time to rupture."
   });
@@ -57,6 +57,6 @@
     },
     legend: () => [["line", "gold", "550 °C"], ["line", "blue", "600 °C"], ["line", "red", "650 °C"], ["dot", "ink", "tests at *σ*/*s* of 0.7, 1 and 1.4 times the reference value"], ["dash", "soft", "equal *σ*/*s* at three temperatures, slope −*Q*_{2}/*Q*_{1}"]],
     values: ({ q, m }) => [[Book.num(m, 2), "slope *n*_{t}/*n* along the stress"], [Book.num(q / 400, 2), "slope *Q*_{2}/*Q*_{1} along the temperature"], [q === 400 ? "one factor" : "two factors", Math.abs(q / 400 - m) < 0.013 ? "one Monkman-Grant line for all temperatures" : "one Monkman-Grant line for each temperature"]],
-    caption: () => "Calculation with invented values: *Q*_{1} = 400 kJ/mol for creep, *n* = 8, equations (7) and (8) of [[common-factor]]. *s*: characteristic strength. @^{c}_{0} and *t*_{0}: values at 600 °C and the reference value of *σ*/*s*. For *Q*_{2} = *Q*_{1} both rates have one factor."
+    caption: () => "Calculation with invented values: *Q*_{1} = 400 kJ/mol for creep, *n* = 8, equations [[:e7]] and [[:e8]] of [[common-factor]]. *s*: characteristic strength. @^{c}_{0} and *t*_{0}: values at 600 °C and the reference value of *σ*/*s*. For *Q*_{2} = *Q*_{1} both rates have one factor."
   });
 }

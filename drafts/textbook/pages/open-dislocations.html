@@ -8,7 +8,7 @@
 <li><b>Computed.</b> Simulations of parallel dislocations were compared with this exponent in [[scaling-law]]. They do not prove that the limit exists.</li></ul>
 <h2>Not known</h2>
 <p>In three dimensions dislocations are curved. Their line energy contains the logarithm of a large length divided by the size of the core. If the large length is proportional to $G/\sigma$, a creep rate can contain a power $j$ of $\ln(G/\sigma)$, and the exponent becomes</p>
-<eq n="1">n = n_0-\frac{j}{\ln(G/\sigma)}</eq>
+<eq id="e1">n = n_0-\frac{j}{\ln(G/\sigma)}</eq>
 <symbols>
 n
 $n_0$ | exponent without the logarithm | none
@@ -17,7 +17,7 @@ G
 sigma
 $m$ | power of the stress in the velocity of a dislocation, $v\propto\sigma^m$ | none
 </symbols>
-<status kind="proved">Proved: equation (1), for a rate with this factor</status>
+<status kind="proved">Proved: equation [[:e1]], for a rate with this factor</status>
 <lean file="textbook/OpenNotes.lean" name="lineEnergy"></lean>
 <lean file="textbook/OpenNotes.lean" name="lineEnergyNumber"></lean>
 <p>At $\sigma=G/1000$ the change is between 0.14 and 0.15 for $j=1$. It does not explain exponents of 5 to 12. The logarithm is a small correction, and the existence of a steady state is the main question.</p>
@@ -37,6 +37,6 @@ $b$ | Burgers vector | m
 </symbols>
 <ul>
 <li><b>Simulation.</b> Dislocation dynamics in three dimensions with climb, without particles and with sources whose length follows the stress, at $\sigma/G$ from $10^{-4}$ to $10^{-3}$.</li>
-<li><b>Supported</b> if the creep rate becomes steady and the exponent, corrected by (1), lies between 2.7 and 3.3. <b>Excluded</b> if it is clearly different, or if the rate does not become steady in cells of increasing size.</li></ul>
+<li><b>Supported</b> if the creep rate becomes steady and the exponent, corrected by [[:e1]], lies between 2.7 and 3.3. <b>Excluded</b> if it is clearly different, or if the rate does not become steady in cells of increasing size.</li></ul>
 <h2>Literature</h2>
 <p>Keralavarma et al. (2012) found in two dimensions an exponent that rises from 1 near $\sigma/G=10^{-4}$ to between 5 and 7 near $10^{-3}$, with obstacles that have a fixed distance, and name three dimensions as open. Three-dimensional calculations with climb exist (Liu et al. 2020, 2023), also with particles (Liu et al. 2021). A steady creep rate in three dimensions without any fixed length was not found.</p>

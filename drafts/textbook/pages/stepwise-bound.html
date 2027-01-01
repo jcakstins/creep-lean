@@ -1,5 +1,5 @@
 <!-- known: d i k -->
-<p class="lead">One step gives a weak bound if the crack tip parameter rises strongly during the growth. This page divides the growth into steps of area and uses an estimate of the creep power at the end of each step. Under the conditions of Theorem 1, and if the slopes of the estimates are positive and do not fall, the sum over the steps is a lower bound of the time.</p>
+<p class="lead">One step gives a weak bound if the crack tip parameter rises strongly during the growth. This page divides the growth into steps of area. It uses a lower estimate of the creep power at the start and an upper estimate at the end of each step. Under the conditions of Theorem 1, and if the slopes of the estimates are positive and do not fall, the sum over the steps is a lower bound of the time.</p>
 
 <h2>Situation</h2>
 <p>Cracks grow in a component in steady creep under a constant load. An assessor has calculated the creep power of the component for a few states with more crack area. For the later states the values are upper estimates, for the state at the start a lower one. The values are joined by straight steps.</p>
@@ -24,7 +24,7 @@ $\sigma_{\mathrm{eq}}$ | equivalent stress of von Mises | MPa
 
 <h2>Statement</h2>
 <div class="statement"><h3>Theorem 2</h3><status kind="proved"></status>
-<p>Let conditions 1 to 4 of <a href="one-step-bound.html">Theorem 1</a> hold: constant loads and steady creep, the speed $0\le v\le D(\Cstar)^q$ with $D\gt0$ and $q\gt0$, the energy balance, and fronts that are together at no time longer than $S$. Let further</p>
+<p>Let conditions 1 to 4 of <a href="one-step-bound.html">Theorem 1</a> hold: constant loads and steady creep, the speed $0\le v\le D(\Cstar)^q$ with $D\gt0$ and $q\gt0$, the energy balance, and fronts that are together at no time longer than $S\gt0$. Let further</p>
 <ul>
 <li>$0=\alpha_0\lt\alpha_1\lt\dots\lt\alpha_k$ be grown areas, and let the cracks have grown by at least $\alpha_k$ in the time $T$;</li>
 <li>$U_0\le\Omega(0)$: a lower estimate at the start;</li>
@@ -32,7 +32,7 @@ $\sigma_{\mathrm{eq}}$ | equivalent stress of von Mises | MPa
 <li>$p_i\gt0$ for $i=0,\dots,k-1$, and $p_0\le p_1\le\dots\le p_{k-1}$: slopes that do not fall.</li>
 </ul>
 <p>Then</p>
-<eq n="1">\begin{aligned}T&\ge\frac{1}{D\,S}\sum_{i=0}^{k-1}\frac{\alpha_{i+1}-\alpha_i}{p_i^{\,q}},\\p_i&=\frac{U_{i+1}-U_i}{\alpha_{i+1}-\alpha_i}\end{aligned}</eq></div>
+<eq id="e1">\begin{aligned}T&\ge\frac{1}{D\,S}\sum_{i=0}^{k-1}\frac{\alpha_{i+1}-\alpha_i}{p_i^{\,q}},\\p_i&=\frac{U_{i+1}-U_i}{\alpha_{i+1}-\alpha_i}\end{aligned}</eq></div>
 <symbols>
 $T$ | time from the start to the end of the growth considered | h
 $t$ | time since the start | h
@@ -54,32 +54,32 @@ $i$ | number of a step or of an area | none
 <li><h4>Times of the steps</h4>
 <p>$\alpha(0)=0$ and $\alpha(T)\ge\alpha_k$. By the intermediate value theorem there are times $t_i\le T$ with $\alpha(t_i)=\alpha_i$, and $t_0=0$. They are in order: if $t_{i+1}\lt t_i$, then $\alpha_{i+1}=\alpha(t_{i+1})\le\alpha(t_i)=\alpha_i$, which contradicts $\alpha_i\lt\alpha_{i+1}$.</p></li>
 <li><h4>Inequality for one step</h4>
-<p>Inequality (7) of <a href="one-step-bound.html#eq-7">Section 3.1</a> holds for every interval and every positive number. Take the interval from $t_i$ to $t_{i+1}$ and the number $p_i\gt0$. Write $\Delta\alpha_i=\alpha_{i+1}-\alpha_i$ and $\Omega_i=\Omega(t_i)$:</p>
-<eq n="2">\begin{aligned}(1+q)\,p_i^{-q}\,&\Delta\alpha_i\\-\,q\,p_i^{-(1+q)}\,&(\Omega_{i+1}-\Omega_i)\\&\le D\,S\,(t_{i+1}-t_i)\end{aligned}</eq></li>
+<p>Inequality [[one-step-bound:e7]] of <a href="one-step-bound.html#eq-e7">[[^one-step-bound]]</a> holds for every interval and every positive number. Take the interval from $t_i$ to $t_{i+1}$ and the number $p_i\gt0$. Write $\Delta\alpha_i=\alpha_{i+1}-\alpha_i$ and $\Omega_i=\Omega(t_i)$:</p>
+<eq id="e2">\begin{aligned}(1+q)\,p_i^{-q}\,&\Delta\alpha_i\\-\,q\,p_i^{-(1+q)}\,&(\Omega_{i+1}-\Omega_i)\\&\le D\,S\,(t_{i+1}-t_i)\end{aligned}</eq></li>
 <li><h4>Errors of the estimates</h4>
 <p>Let $\eta_i=U_i-\Omega_i$. By the conditions, $\eta_0\le0$ and $\eta_i\ge0$ for $i\ge1$. The definition of the slope gives $U_{i+1}-U_i=p_i\,\Delta\alpha_i$, so that</p>
 <eq>\Omega_{i+1}-\Omega_i=p_i\,\Delta\alpha_i-(\eta_{i+1}-\eta_i)</eq>
-<p>Insert this in (2). The terms with $\Delta\alpha_i$ combine: $(1+q)p_i^{-q}-q\,p_i^{-(1+q)}p_i=p_i^{-q}$. With the abbreviation $w_i=p_i^{-(1+q)}$:</p>
-<eq n="3">\begin{aligned}\frac{\Delta\alpha_i}{p_i^{\,q}}&+q\,w_i\,(\eta_{i+1}-\eta_i)\\&\le D\,S\,(t_{i+1}-t_i)\end{aligned}</eq></li>
+<p>Insert this in [[:e2]]. The terms with $\Delta\alpha_i$ combine: $(1+q)p_i^{-q}-q\,p_i^{-(1+q)}p_i=p_i^{-q}$. With the abbreviation $w_i=p_i^{-(1+q)}$:</p>
+<eq id="e3">\begin{aligned}\frac{\Delta\alpha_i}{p_i^{\,q}}&+q\,w_i\,(\eta_{i+1}-\eta_i)\\&\le D\,S\,(t_{i+1}-t_i)\end{aligned}</eq></li>
 <li><h4>Sum over the steps</h4>
 <p>On the right the times cancel in pairs, and $t_k\le T$.</p>
-<eq n="4">\begin{aligned}\sum_{i=0}^{k-1}\frac{\Delta\alpha_i}{p_i^{\,q}}&+q\sum_{i=0}^{k-1}w_i\,(\eta_{i+1}-\eta_i)\\&\le D\,S\,t_k\le D\,S\,T\end{aligned}</eq></li>
+<eq id="e4">\begin{aligned}\sum_{i=0}^{k-1}\frac{\Delta\alpha_i}{p_i^{\,q}}&+q\sum_{i=0}^{k-1}w_i\,(\eta_{i+1}-\eta_i)\\&\le D\,S\,t_k\le D\,S\,T\end{aligned}</eq></li>
 <li><h4>Summation by parts</h4>
 <p>Collect the terms with the same error. The error $\eta_i$ with $1\le i\le k-1$ stands at the end of step $i-1$ with the factor $w_{i-1}$, and at the start of step $i$ with the factor $-w_i$.</p>
-<eq n="5">\begin{aligned}&\sum_{i=0}^{k-1}w_i\,(\eta_{i+1}-\eta_i)\\&=w_{k-1}\,\eta_k-w_0\,\eta_0\\&\quad+\sum_{i=1}^{k-1}(w_{i-1}-w_i)\,\eta_i\end{aligned}</eq>
+<eq id="e5">\begin{aligned}&\sum_{i=0}^{k-1}w_i\,(\eta_{i+1}-\eta_i)\\&=w_{k-1}\,\eta_k-w_0\,\eta_0\\&\quad+\sum_{i=1}^{k-1}(w_{i-1}-w_i)\,\eta_i\end{aligned}</eq>
 <details class="more"><summary>The same for three steps, written out</summary>
 <eq>\begin{aligned}&w_0(\eta_1-\eta_0)+w_1(\eta_2-\eta_1)\\&\quad+w_2(\eta_3-\eta_2)\\&=-w_0\eta_0+(w_0-w_1)\,\eta_1\\&\quad+(w_1-w_2)\,\eta_2+w_2\eta_3\end{aligned}</eq></details></li>
 <li><h4>Signs</h4>
-<p>No term on the right of (5) is negative:</p>
+<p>No term on the right of [[:e5]] is negative:</p>
 <ul>
 <li>$w_{k-1}\,\eta_k\ge0$, because $w_{k-1}\gt0$ and $U_k$ is an upper estimate;</li>
 <li>$-w_0\,\eta_0\ge0$, because $w_0\gt0$ and $U_0$ is a lower estimate;</li>
 <li>$(w_{i-1}-w_i)\,\eta_i\ge0$, because $U_i$ is an upper estimate and $p_{i-1}\le p_i$ gives $w_{i-1}\ge w_i$. <b>Here the slopes that do not fall are needed.</b></li>
 </ul></li>
 <li><h4>Conclusion</h4>
-<p>The second sum in (4) is not negative. Without it, the left side can only become smaller.</p>
+<p>The second sum in [[:e4]] is not negative. Without it, the left side can only become smaller.</p>
 <eq>\sum_{i=0}^{k-1}\frac{\Delta\alpha_i}{p_i^{\,q}}\le D\,S\,T</eq>
-<p>Division by $D\,S$ gives (1).</p></li>
+<p>Division by $D\,S$ gives [[:e1]].</p></li>
 </ol>
 <symbols>
 $t_i$ | a time at which the grown area is $\alpha_i$ | h
@@ -89,29 +89,29 @@ $\Omega_i$ | true creep power at the time $t_i$ | MJ/h
 $\eta_i$ | error of the estimate: $U_i-\Omega_i$ | MJ/h
 $w_i$ | abbreviation for $p_i^{-(1+q)}$ | (MJ/(m² h))$^{-(1+q)}$
 </symbols>
-<p>Lean proves the statement for given times first (<code>Growth.steps</code>) and adds the times of the steps in <code>Growth.life</code>. It obtains steps 6 and 7 together by induction over the number of steps, as one inequality. The identity (5) is proved separately (<code>abel</code>, with the errors <code>η</code>, the factors <code>w</code> and $k-1$ in place of <code>m</code>). In Lean, $\alpha_i$ is a strictly increasing sequence for all $i$, of which only the members up to $k$ matter, and the conclusion is the inequality before the division by $D\,S$.</p>
+<p>Lean proves the statement for given times first (<code>Growth.steps</code>) and adds the times of the steps in <code>Growth.life</code>. It obtains steps 6 and 7 together by induction over the number of steps, as one inequality. The identity [[:e5]] is proved separately (<code>abel</code>, with the errors <code>η</code>, the factors <code>w</code> and $k-1$ in place of <code>m</code>). In Lean, $\alpha_i$ is a strictly increasing sequence for all $i$, of which only the members up to $k$ matter, and the conclusion is the inequality before the division by $D\,S$.</p>
 <lean file="crack-life-bound/CrackLife.lean" name="Growth.life"></lean>
 <lean file="textbook/CrackLifeNotes.lean" name="abel"></lean>
 <lean file="textbook/CrackLifeNotes.lean" name="least_time"></lean>
 
 <h2>Slopes that fall</h2>
-<p>If an upper estimate in the middle is too high, the slope before it is high and the slope after it is low. The sum in (1) can then be longer than the true time.</p>
+<p>If an upper estimate in the middle is too high, the slope before it is high and the slope after it is low. The sum in [[:e1]] can then be longer than the true time.</p>
 <figure data-figure="falling-slopes"></figure>
 <div class="statement"><h3>Theorem 2 needs the condition on the slopes</h3><status kind="proved"></status>
-<p>Let one front of the constant length $S$ have the constant $\Cstar=c\gt0$ and obey the growth law exactly, with $D,q,T\gt0.$ It grows by $\alpha_2=S\,D\,c^q\,T$. Take two equal steps, $\alpha_1=\alpha_2/2$, and for $0\lt e\lt\tfrac12$ the estimates</p>
+<p>Let one front of the constant length $S$ have the constant $\Cstar=c\gt0$ and obey the growth law exactly, with $D,q,S,T\gt0.$ Let the creep power rise exactly by $c$ per grown area. The front grows by $\alpha_2=S\,D\,c^q\,T$. Take two equal steps, $\alpha_1=\alpha_2/2$, and for $0\lt e\lt\tfrac12$ the estimates</p>
 <eq>\begin{aligned}U_0&=\Omega(0)\\U_1&=\Omega(0)+c\,\alpha_2\left(\tfrac12+e\right)\\U_2&=\Omega(0)+c\,\alpha_2\end{aligned}</eq>
-<p>All conditions of Theorem 2 hold, except that the slopes fall. The sum in (1) is longer than the true time $T$.</p></div>
+<p>All conditions of Theorem 2 hold, except that the slopes fall. The sum in [[:e1]] is longer than the true time $T$.</p></div>
 <ol class="proof">
 <li><h4>Estimates</h4>
-<p>The creep power rises by $c$ per area, so that $\Omega=\Omega(0)+c\,\alpha$. $U_0$ and $U_2$ are exact. $U_1$ is too high by $e\,c\,\alpha_2$. All three are permitted.</p></li>
+<p>Since the creep power rises exactly by $c$ per grown area, $\Omega=\Omega(0)+c\,\alpha$. $U_0$ and $U_2$ are exact. $U_1$ is too high by $e\,c\,\alpha_2$. All three are permitted.</p></li>
 <li><h4>Slopes</h4>
 <eq>\begin{aligned}p_0&=c\,(1+2e)\\p_1&=c\,(1-2e)\end{aligned}</eq>
 <p>Both are positive because $e\lt\tfrac12$, and $p_0\gt p_1.$</p></li>
 <li><h4>Sum</h4>
-<p>With $\alpha_2=S\,D\,c^q\,T$ the sum in (1), relative to the true time, is</p>
+<p>With $\alpha_2=S\,D\,c^q\,T$ the sum in [[:e1]], relative to the true time, is</p>
 <eq>\tfrac12\left[(1+2e)^{-q}+(1-2e)^{-q}\right]</eq></li>
 <li><h4>Comparison with 1</h4>
-<p>For $y\gt0$ and $y\ne1$ the strict form of the basic inequality of <a href="one-step-bound.html#eq-4">Section 3.1</a>, divided by $y^q$, gives $y^{-q}\gt1+q-q\,y$. Insert $y=1+2e$ and $y=1-2e$ and add. The mean of the two right sides is 1, so that the bracket is greater than 2.</p></li>
+<p>For $y\gt0$ and $y\ne1$ the strict form of the basic inequality of <a href="one-step-bound.html#eq-e4">[[^one-step-bound]]</a>, divided by $y^q$, gives $y^{-q}\gt1+q-q\,y$. Insert $y=1+2e$ and $y=1-2e$ and add. The mean of the two right sides is 1, so that the bracket is greater than 2.</p></li>
 </ol>
 <p>For $q=0.85$ and $e=0.25$ the sum is 1.26 times the true time. All estimates are correct, but the result is no lower bound.</p>
 <symbols>
@@ -123,9 +123,9 @@ $y$ | any positive number | none
 <p><b>Estimates with falling slopes.</b> An estimate after which the slope falls is left out. Theorem 2 is then applied to the remaining estimates with fewer steps, once their slopes do not fall. The program of the draft keeps those points that form the lower convex boundary of all points $(\alpha_i, U_i)$.</p>
 
 <h2>Small steps</h2>
-<div class="statement"><h3>Limit of many steps</h3><status kind="proved"></status>
-<p>Let a front of the constant length $S$ obey the growth law exactly, with the same $\Cstar$ at all its points. Let $\Cstar$ be a continuous function of the grown area that is positive at the start and does not fall. Let the estimates be exact. If no step is longer than $\delta_\alpha$, the sum in (1) is at most the true time $T$, and</p>
-<eq n="6">\begin{aligned}0&\le T-\frac{1}{D\,S}\sum_{i=0}^{k-1}\frac{\Delta\alpha_i}{p_i^{\,q}}\\&\le\frac{\delta_\alpha}{D\,S}\left[\frac{1}{\Cstar(0)^{q}}-\frac{1}{\Cstar(\alpha_k)^{q}}\right]\end{aligned}</eq>
+<div class="statement"><h3>Limit of many steps</h3><status kind="proved" by="partition_error"></status>
+<p>Let a front of the constant length $S$ obey the growth law exactly, with $D,q,S\gt0$ and the same $\Cstar$ at all its points. Let $\Cstar$ be a continuous function of the grown area that is positive at the start and does not fall. Let the creep power rise exactly by $\Cstar$ per grown area, and let the estimates be exact: $U_i=\Omega$ at the grown area $\alpha_i$. If no step is longer than $\delta_\alpha$, the sum in [[:e1]] is at most the true time $T$, and</p>
+<eq id="e6">\begin{aligned}0&\le T-\frac{1}{D\,S}\sum_{i=0}^{k-1}\frac{\Delta\alpha_i}{p_i^{\,q}}\\&\le\frac{\delta_\alpha}{D\,S}\left[\frac{1}{\Cstar(0)^{q}}-\frac{1}{\Cstar(\alpha_k)^{q}}\right]\end{aligned}</eq>
 <p>Here $T$ is the time in which the grown area reaches $\alpha_k$.</p></div>
 <symbols>
 $\delta_\alpha$ | upper limit of the length of a step, in Lean <code>δ</code> | m²
@@ -133,22 +133,22 @@ $\Cstar(\alpha)$ | $\Cstar$ when the grown area is $\alpha$ | MJ/(m² h)
 </symbols>
 <ol class="proof">
 <li><h4>True time and slopes</h4>
-<p>By (2) of the <a href="crack-life.html#eq-2">chapter page</a>, $D\,S\,T$ is the integral of $\Cstar(\alpha)^{-q}$ from 0 to $\alpha_k$. With exact estimates $p_i$ is the mean value of $\Cstar$ over step $i$.</p></li>
+<p>By [[:e2]] of the <a href="crack-life.html#eq-e2">chapter page</a>, $D\,S\,T$ is the integral of $\Cstar(\alpha)^{-q}$ from 0 to $\alpha_k$. The creep power rises exactly by $\Cstar$ per grown area and the estimates are exact. So $p_i$ is the mean value of $\Cstar$ over step $i$.</p></li>
 <li><h4>Left inequality</h4>
-<p>In each step the inequality for the mean of a convex function holds (<a href="one-step-bound.html#eq-8">Section 3.1</a>): the integral of $\Cstar(\alpha)^{-q}$ over the step is at least $\Delta\alpha_i\,p_i^{-q}$. The sum over the steps gives the left inequality.</p></li>
+<p>In each step the inequality for the mean of a convex function holds (<a href="one-step-bound.html#eq-e8">[[^one-step-bound]]</a>): the integral of $\Cstar(\alpha)^{-q}$ over the step is at least $\Delta\alpha_i\,p_i^{-q}$. The sum over the steps gives the left inequality.</p></li>
 <li><h4>Right inequality in one step</h4>
 <p>$\Cstar$ does not fall. In step $i$ the function $\Cstar(\alpha)^{-q}$ and the number $p_i^{-q}$ therefore both lie between $\Cstar(\alpha_{i+1})^{-q}$ and $\Cstar(\alpha_i)^{-q}$. The integral over the step and $\Delta\alpha_i\,p_i^{-q}$ differ by at most</p>
 <eq>\delta_\alpha\left[\Cstar(\alpha_i)^{-q}-\Cstar(\alpha_{i+1})^{-q}\right]</eq></li>
 <li><h4>Sum</h4>
-<p>In the sum over the steps the brackets cancel in pairs. The first and the last value remain. Division by $D\,S$ gives (6).</p></li>
+<p>In the sum over the steps the brackets cancel in pairs. The first and the last value remain. Division by $D\,S$ gives [[:e6]].</p></li>
 </ol>
-<p>So the sum tends to the true time if the steps become small. In Lean <code>A</code> is $\alpha_k$ and <code>C</code> is $\Cstar$. The left inequality holds also if $\Cstar$ falls in places.</p>
+<p>So the sum tends to the true time if the steps become small. In Lean <code>A</code> is $\alpha_k$, <code>C</code> is $\Cstar$ and <code>mean</code> is the condition on the slopes $p_i$. The main theorem is <code>partition_error</code>, the right inequality before the division by $D\,S$. The left inequality is <code>sum_le_integral</code>. It holds also if $\Cstar$ falls in places, as long as it is positive. That the integral is $D\,S\,T$ is <code>exact_time</code>.</p>
 <lean file="textbook/CrackLifeNotes.lean" name="sum_le_integral"></lean>
 <lean file="textbook/CrackLifeNotes.lean" name="partition_error"></lean>
 <lean file="textbook/CrackLifeNotes.lean" name="exact_time"></lean>
 
-<h2 id="example">Example</h2>
-<p>The draft computes a pipe of Type 316H steel with a ring crack that grows from the outside, from 4 to 16 mm deep in a wall of 40 mm (README.md, table of the pipe). The pipe and its loads are made up. The growth law has $D=16.26$ mm/h per (N/(mm h))$^{0.85}$ and $q=0.85$. The greatest front length is $S=1168.7$ mm, so that $D\,S=19\,003$. The program gives a lower value of the creep power for 4 mm and upper values for the later depths. The units are N, mm and h.</p>
+<h2 id="example">Example</h2><status kind="computed"></status>
+<p>The draft computes a pipe under internal pressure with a ring crack that grows from the outside, from 4 to 16 mm deep in a wall of 40 mm (README.md, table of the pipe). The pipe and its loads are made up. The creep law is $\rate=A\sigma^n$ with $n=10.18$ for Type 316H steel at 550 °C and with twice the constant $A$ of this steel, as a margin for scatter (sources in <a href="early-creep.html#pipe">[[^early-creep]]</a>). The growth law has $D=16.26$ mm/h per (N/(mm h))$^{0.85}$ and $q=0.85$. The greatest front length is $S=1168.7$ mm, so that $D\,S=19\,003$. The program gives a lower value of the creep power for 4 mm and upper values for the later depths. The units are N, mm and h.</p>
 <div class="scroll" style="position:relative"><table><thead><tr><th class="n">Step $i$</th><th class="n">$\alpha_{i+1}-\alpha_i$</th><th class="n">$U_i$</th><th class="n">$U_{i+1}$</th><th class="n">$p_i$</th><th class="n">$p_i^{-q}$</th><th class="n">Time of the step in h</th><th class="n">Sum in h</th></tr></thead><tbody>
 <tr><td class="n">0</td><td class="n">4624.4</td><td class="n">0.0023933</td><td class="n">0.0046561</td><td class="n">4.893·10<sup>−7</sup></td><td class="n">231 126</td><td class="n">56 245</td><td class="n">56 245</td></tr>
 <tr><td class="n">1</td><td class="n">4523.9</td><td class="n">0.0046561</td><td class="n">0.014679</td><td class="n">2.216·10<sup>−6</sup></td><td class="n">64 024</td><td class="n">15 242</td><td class="n">71 487</td></tr>
@@ -158,22 +158,23 @@ $\Cstar(\alpha)$ | $\Cstar$ when the grown area is $\alpha$ | MJ/(m² h)
 <li>The slopes rise, so that the condition on the slopes is fulfilled.</li>
 <li>The time of a step is $\Delta\alpha_i\,p_i^{-q}/(D\,S)$. For step 0: $4624.4\cdot231\,126/19\,003=56\,245$ h.</li>
 <li>The sum of 75 728 h agrees with the least time that the program prints (75 730 h, from values with more digits).</li>
-<li>One step over the whole growth gives 27 250 h (<a href="one-step-bound.html">Section 3.1</a>).</li>
+<li>One step over the whole growth gives 27 250 h (<a href="one-step-bound.html">[[^one-step-bound]]</a>).</li>
 </ol>
-<p>These times hold for steady creep. Early creep removes the guarantee for this pipe with this growth law (<a href="early-creep.html#pipe">Section 3.4</a>).</p>
+<p>These times hold for steady creep. Early creep removes the guarantee for this pipe with this growth law (<a href="early-creep.html#pipe">[[^early-creep]]</a>).</p>
 
 <h2>Limits</h2>
 <ul>
-<li>The displacement rate of a finite element calculation can be too low, and then the time is too long. In the cases tried in the draft it was too low by a sixth with ten elements across the plate. The estimates $U_i$ have to be true upper values (<a href="creep-power-bound.html">Section 3.3</a>).</li>
+<li>The displacement rate of a finite element calculation can be too low, and then the time is too long. In the cases tried in the draft it was too low by a sixth with ten elements across the plate. The estimates $U_i$ have to be true upper values (<a href="creep-power-bound.html">[[^creep-power-bound]]</a>).</li>
 <li>For cracks that affect each other, the highest creep power at a given grown area is not known here.</li>
-<li>In the cases computed, Theorem 2 with many steps and the computed creep power gave more than half of the computed time for interacting cracks (<a href="life-tests.html">Section 3.5</a>).</li>
+<li>In the cases computed, Theorem 2 with many steps and the computed creep power gave more than half of the computed time for interacting cracks (<a href="life-tests.html">[[^life-tests]]</a>).</li>
 </ul>
 
 <div class="box"><h3>Exercise</h3>
-<p>In a front as above $\Cstar$ rises tenfold while the cracks grow, and $q=0.85$. The growth is divided into $k$ equal steps. Estimate from (6) by how much the sum can be below the true time, relative to the time $T_0=\alpha_k/(D\,S\,\Cstar(0)^q)$ that the growth would take at the value of $\Cstar$ at the start.</p>
+<p>In a front that fulfils the conditions of [[:e6]] $\Cstar$ rises tenfold while the cracks grow, and $q=0.85$. The growth is divided into $k$ equal steps. Estimate from [[:e6]] by how much the sum can be below the true time, relative to the time $T_0=\alpha_k/(D\,S\,\Cstar(0)^q)$ that the growth would take at the value of $\Cstar$ at the start.</p>
 <symbols>
 $T_0$ | time of the same growth at the constant value $\Cstar(0)$ | h
 </symbols>
-<details class="more"><summary>Solution</summary><p>Insert $\delta_\alpha=\alpha_k/k$ and $\Cstar(\alpha_k)=10\,\Cstar(0)$ in (6). The difference is at most</p>
+<details class="more"><summary>Solution</summary><p>Insert $\delta_\alpha=\alpha_k/k$ and $\Cstar(\alpha_k)=10\,\Cstar(0)$ in [[:e6]]. The difference is at most</p>
 <eq>\frac{T_0}{k}\left(1-10^{-0.85}\right)=0.86\,\frac{T_0}{k}</eq>
-<p>With ten steps it is at most 8.6 % of $T_0$.</p></details></div>
+<p>With ten steps it is at most 8.6 % of $T_0$. In Lean <code>c</code> is $\Cstar(0)$.</p>
+<lean file="textbook/CrackLifeNotes.lean" name="step_error"></lean></details></div>

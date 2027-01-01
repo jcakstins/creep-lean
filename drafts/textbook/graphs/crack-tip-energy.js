@@ -1,4 +1,4 @@
-// Graphs of chapter 2. Data: data/crack-tip-energy-extract.py
+// Graphs of [[crack-tip-energy]]. Data: data/crack-tip-energy-extract.py
 {
   const curves = Book.data("crack-tip-energy-curves"), tables = Book.data("crack-tip-energy-tables"), family = Book.data("crack-tip-energy-family");
   const NS = [2, 2.5, 3, 4, 6, 9.82], TINT = { 2: "soft", 2.5: "gold", 3: "ink", 4: "blue", 6: "violet", 9.82: "red" }, pi = Math.PI;
@@ -133,7 +133,7 @@
     },
     legend: () => [["line", "blue", "energy flux *Φ*(*r*), sum of both parts"], ["dash", "gold", "elastic part, π *r*^{1−2s}"], ["dash", "violet", "creep part, *C*(*ns*) *r*^{2−(n+1)s}"]],
     values: ({ n, f }) => { const s = 2 * f / (+n + 1); return [[Book.num(s, 3), "power *s* of the stress *r*^{−s}"], [Book.num(n * s, 2), "power *ns* of the creep rate, between 1 and 2"], [f < 0.999 ? "yes" : "no", "condition 3, *s* &lt; 2/(*n* + 1)"], [Book.num(1 - 2 * s, 2), "power of *r* in the elastic part"], [Book.num(2 - 2 * f, 2), "power of *r* in the creep part"]]; },
-    caption: () => "Calculation from equation (14) for the field (12) with *G* = *v* = *A* = *k* = *R* = 1. Both axes are logarithmic. T1 applies for *n* ≥ 3 and *s* &lt; 2/(*n* + 1): the sum then falls towards the tip."
+    caption: () => "Calculation from equation [[:e14]] for the field [[:e12]] with *G* = *v* = *A* = *k* = *R* = 1. Both axes are logarithmic. T1 applies for *n* ≥ 3 and *s* &lt; 2/(*n* + 1): the sum then falls towards the tip."
   });
 
   // --- 2.2 limit n = 3
@@ -144,7 +144,7 @@
       a.across(0, { colour: "soft", width: 1 }); a.curve(t => k * c(t), { colour: "gold" }); a.curve(t => k * (1 - c(t)), { colour: "violet" }); a.curve(() => k, { colour: "blue", width: 4 }); a.label(0, k, "1/(4π) = 0.080", { dy: -9, at: "middle" });
     },
     legend: () => [["line", "blue", "sum *φ*_{e}: the same for every angle"], ["line", "gold", "energy carried by the material, *r* *U* cos *θ*"], ["line", "violet", "work of the traction, −*r* *τ*_{n} *τ*_{xz}/*G*"]],
-    caption: () => "Calculation from equation (6): energy flux per unit of angle in the elastic field of a crack in anti-plane shear. The value does not depend on the radius."
+    caption: () => "Calculation from equation [[:e6]]: energy flux per unit of angle in the elastic field of a crack in anti-plane shear. The value does not depend on the radius."
   });
 
   Book.figure("k-flux", {
@@ -155,9 +155,9 @@
       a.curve(r => 1 + C(1.5) / pi, { colour: "gold", width: 2 });
       a.across(1, { colour: "ink" }); a.curve(r => 1 + C(n / 2) / pi * r ** ((3 - n) / 2), { colour: "blue", width: 4 });
     },
-    legend: ({ n }) => [["line", "blue", `field (1) with the selected exponent, *n* = ${Book.num(n, 1)}`], ["line", "gold", "*n* = 3: constant, 1 + *C*(3/2)/π"], ["dash", "ink", "elastic value *K*^{2}/(2*G*)"]],
+    legend: ({ n }) => [["line", "blue", `field [[:e1]] with the selected exponent, *n* = ${Book.num(n, 1)}`], ["line", "gold", "*n* = 3: constant, 1 + *C*(3/2)/π"], ["dash", "ink", "elastic value *K*^{2}/(2*G*)"]],
     values: ({ n }) => [[Book.num((3 - n) / 2, 2), "power of *r* in the creep part, (3 − *n*)/2"], [n < 2.95 ? "yes" : "no", "condition 3 holds (*n* &lt; 3)"]],
-    caption: () => "Calculation from equation (9): elastic field of a crack with the creep strain that it produces. *ℓ* is the unit of length of equation (10), and for *n* = 3, where no such length exists, *A* *G* *k*^{2}/*v* = 1. For *n* ≥ 3 the field violates condition 3 and T1 does not apply."
+    caption: () => "Calculation from equation [[:e9]]: elastic field of a crack with the creep strain that it produces. *ℓ* is the unit of length of equation [[:e10]], and for *n* = 3, where no such length exists, *A* *G* *k*^{2}/*v* = 1. For *n* ≥ 3 the field violates condition 3 and T1 does not apply."
   });
 
   Book.figure("strip-diagram", {
@@ -171,7 +171,7 @@
       g.text(X(0), 20, "tip", { at: "middle" }); g.text(X(0.25), 20, "*x* = 1/4", { at: "middle" }); g.text(X(0.75), 20, "*x* = 3/4", { at: "middle" }); g.raw(`<path d="M${X(0.25)} 26V${226}M${X(0.75)} 26V${226}" stroke="var(--soft)" stroke-dasharray="4 4"/>`); g.text(l + 6, m + 22, "crack");
     },
     legend: () => [["area", "red", "strip with the stress *β*(*x*) |*y*|^{−0.18}, unbounded at the line *y* = 0"], ["arrow", "violet", "creep strain that the strip leaves behind, |*y*|^{−0.72}/10, larger close to the line"], ["line", "blue", "circle of radius *r* around the tip"]],
-    caption: () => "Schematic of the field (13) for *n* = 4, *a* = 0.38 and *b* = 0.18 with *G* = *v* = *A* = *R* = 1. Its dissipation is finite, and no envelope exists. The stress behind the tip is not drawn."
+    caption: () => "Schematic of the field [[:e13]] for *n* = 4, *a* = 0.38 and *b* = 0.18 with *G* = *v* = *A* = *R* = 1. Its dissipation is finite, and no envelope exists. The stress behind the tip is not drawn."
   });
 
   Book.figure("wake-flux", {
@@ -182,8 +182,8 @@
       for (const [r, e, c] of strip) { a.point(r, c, { colour: "red" }); a.point(r, e, { colour: "blue" }); }
       a.label(1e-7, 3.8, "creep part", { dy: -20, at: "middle" }); a.label(1e-5, 0.042, "elastic part", { dy: 30, dx: 10 }); a.label(1e-11, 1.98, "lower bound", { dy: 28, at: "middle" });
     },
-    legend: () => [["dot", "red", "creep part of the flux, second term of (15)"], ["dot", "blue", "elastic part, first term of (15)"], ["dash", "blue", "(2/3) *r*^{0.24}, the first term of (15) in closed form"], ["dash", "ink", "lower bound (π/20) *r*^{−0.1} of the flux, equation (16)"]],
-    caption: () => "Calculation for the field (13) with *n* = 4, *a* = 0.38, *b* = 0.18 and *G* = *v* = *A* = *R* = 1. The flux grows without bound towards the tip although *n* ≥ 3 and the dissipation of the field is finite. Both axes are logarithmic."
+    legend: () => [["dot", "red", "creep part of the flux, second term of [[:e15]]"], ["dot", "blue", "elastic part, first term of [[:e15]]"], ["dash", "blue", "(2/3) *r*^{0.24}, the first term of [[:e15]] in closed form"], ["dash", "ink", "lower bound (π/20) *r*^{−0.1} of the flux, equation [[:e16]]"]],
+    caption: () => "Calculation for the field [[:e13]] with *n* = 4, *a* = 0.38, *b* = 0.18 and *G* = *v* = *A* = *R* = 1. The flux grows without bound towards the tip although *n* ≥ 3 and the dissipation of the field is finite. Both axes are logarithmic."
   });
 
   // --- 2.3 opening mode
