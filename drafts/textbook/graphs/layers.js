@@ -299,5 +299,80 @@
     caption: () => "Calculation with [[:ranges]] for steady cycles at constant strain range. Between the two lines, above the lower end of the red one, the length of the dwell decides. In the rest of the region without colour the theorem makes no statement."
   });
 
-  if (typeof module !== "undefined") module.exports = { bars, pair, run, three, early, profile, meanOf, slices, ahead, sequence, front, areas, steel, dwell, crept, equalRates, verdict, held, after, settled, starts, limits, region };
+  // ---------- layer at the surface of a tube ----------
+  const root3 = Math.sqrt(3), power = (p, x, y) => Math.abs(p + 1) < 1e-9 ? Math.log(y / x) : (y ** (p + 1) - x ** (p + 1)) / (p + 1);   // integral of s^p from x to y
+  /** Steady creep of a closed tube with the inner radius 1, the outer radius `b` and the inner pressure 1. The layer takes the part `depth` of the wall, its
+   * strength relative to the bulk is `rho` at the surface and, if graded, falls in a straight line to that of the bulk at its depth. */
+  function tube({ b, depth, rho, n, shape = "uniform" }) {
+    const m = b - depth * (b - 1), e = -1 - 2 / n, slope = shape === "uniform" ? 0 : (rho - 1) / (b - m), base = rho - slope * b;
+    const kappa = r => r < m ? 1 : base + slope * r, part = r => r <= m ? power(e, 1, r) : power(e, 1, m) + base * power(e, m, r) + slope * power(e + 1, m, r), W = part(b), plain = power(e, 1, b);
+    const at = r => { const mises = root3 / 2 * kappa(r) * r ** (-2 / n) / W, radial = part(r) / W - 1, hoop = radial + 2 / root3 * mises; return { mises, radial, hoop, axial: (radial + hoop) / 2, h: 1 / root3 + radial / mises }; };
+    return { m, W, plain, kappa, at, slower: (W / plain) ** n };
+  }
+  Book.figure("tube-section", {
+    alt: "Cross-section of a tube under internal pressure with a layer at its outer surface, and the stresses on an element of the wall", height: w => w < 640 ? 620 : 340,
+    draw(_, g) {
+      const w = g.width, narrow = w < 640, cx = narrow ? w / 2 : 180, cy = 172, out = 140, mid = 124, bore = 86, ring = (r, fill, fade, k = 1.5) => g.raw(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--${fill})" fill-opacity="${fade}" stroke="var(--ink)" stroke-width="${k}"/>`);
+      ring(out, "bg", 1); ring(out, "red", 0.3); ring(mid, "bg", 1, 1); ring(mid, "blue", 0.2, 1); ring(bore, "bg", 1);
+      for (let i = 0; i < 12; i++) { const q = i * Math.PI / 6 + Math.PI / 12; g.arrow(cx + 56 * Math.cos(q), cy + 56 * Math.sin(q), cx + 82 * Math.cos(q), cy + 82 * Math.sin(q), { width: 1.5, head: 6 }); }
+      g.text(cx, cy - 18, "pressure *P*", { at: "middle" }); g.arrow(cx, cy, cx + bore * Math.cos(2.7), cy + bore * Math.sin(2.7), { width: 1.2, head: 6 }); g.text(cx - 34, cy + 36, "*a*"); g.arrow(cx, cy, cx + out * Math.cos(0.42), cy + out * Math.sin(0.42), { width: 1.2, head: 6 }); g.text(cx + 30, cy + 34, "*b*");
+      g.text(cx, cy + 110, "bulk", { at: "middle" }); g.text(cx + 104, cy - 124, "layer"); line(g, cx + 102, cy - 120, cx + 78, cy - 107, "soft");
+      const ex = narrow ? w / 2 : w - 200, ey = narrow ? 480 : 172, k = 44; box(g, ex - k, ey - k, 2 * k, 2 * k, "blue", 0.2);
+      g.arrow(ex - k, ey, ex - k - 46, ey, { width: 2.5 }); g.arrow(ex + k, ey, ex + k + 46, ey, { width: 2.5 }); g.text(ex + k + 50, ey + 5, "[[$sigma]]_{θ}"); g.arrow(ex, ey - k - 46, ex, ey - k, { width: 2.5 }); g.arrow(ex, ey + k + 46, ex, ey + k, { width: 2.5 }); g.text(ex + 10, ey - k - 26, "[[$sigma]]_{r}, compressive");
+      g.raw(`<circle cx="${ex}" cy="${ey}" r="8" fill="none" stroke="var(--ink)" stroke-width="2"/><circle cx="${ex}" cy="${ey}" r="2.5" fill="var(--ink)"/>`); g.text(ex + 13, ey + 5, "[[$sigma]]_{z}");
+    },
+    legend: () => [["area", "blue", "bulk"], ["area", "red", "layer"], ["arrow", "ink", "pressure on the bore, and stresses on an element of the wall"], ["dot", "ink", "[[$sigma]]_{z}, stress along the axis, out of the plane"]],
+    caption: () => "Schematic, not to scale. The circle is a section across the axis of a long tube with closed ends. The square is an element of its wall with the hoop stress, the radial stress and the axial stress. The radial direction points upwards."
+  });
+
+  const tubeShape = { label: "Layer", options: [["uniform", "Uniform layer"], ["graded", "Graded layer"]], value: "uniform" }, wallAt = b => grid(1, b, 240), place = (r, b) => (r - 1) / (b - 1);
+  /** The same values on both sides of the edge of the layer, so that a jump is drawn as one. */
+  const sides = ({ b, depth }) => { const m = b - depth * (b - 1), e = 1e-9; return [...wallAt(b).filter(r => Math.abs(r - m) > e), m - e, m + e].sort((x, y) => x - y); };
+  Book.figure("tube-stress", {
+    alt: "Steady stresses or triaxiality through the wall of a tube with a layer, and without one", height: 440,
+    choices: { view: { label: "View", options: [["mises", "Equivalent stress"], ["three", "Three stresses"], ["h", "Triaxiality"]], value: "mises" }, shape: tubeShape },
+    controls: { b: { label: "Outer over inner radius *b*/*a*", min: 1.05, max: 2, step: 0.05, value: 1.25 }, depth: { label: "Depth of the layer over the wall thickness", min: 0.02, max: 0.5, step: 0.02, value: 0.1 }, rho: { label: "Creep strength at the surface over that of the bulk", min: 1, max: 2.5, step: 0.05, value: 2 }, n: { label: "Stress exponent [[$n]]", min: 1, max: 12, step: 0.5, value: 10 } },
+    draw(v, g) {
+      const on = tube(v), off = tube({ ...v, rho: 1, shape: "uniform" }), rs = sides(v), all = rs.flatMap(r => [on.at(r), off.at(r)]), unit = 1 / off.at(v.b).mises;
+      const keys = { mises: [["mises", "red"]], h: [["h", "red"]], three: [["hoop", "red"], ["axial", "violet"], ["radial", "blue"]] }[v.view], scale = v.view === "h" ? 1 : unit, high = Math.max(...all.flatMap(x => keys.map(([k]) => x[k] * scale))), low = Math.min(0, ...all.flatMap(x => keys.map(([k]) => x[k] * scale)));
+      const top = v.view === "h" ? 0.8 : Math.ceil(2 * high + 0.1) / 2, bottom = low < 0 ? Math.floor(2 * low) / 2 : 0, a = g.axes({ x: { from: 0, to: 1, ticks: Book.ticks(0, 0.25, 0.5, 0.75, 1), label: "position in the wall, from bore to surface" }, y: { from: bottom, to: top, ticks: v.view === "h" ? Book.ticks(...[-1, -0.5, 0, 0.5].filter(x => x >= bottom)) : Book.range(Math.ceil(bottom), Math.floor(top), top - bottom > 6 ? 2 : 1).map(x => [x, String(x).replace("-", "−")]), label: v.view === "h" ? "triaxiality [[$triaxiality]]" : "stress over that of the plain surface" } });
+      a.area([[1 - v.depth, bottom], [1 - v.depth, top], [1, top], [1, bottom]], { colour: "gold" }); if (bottom < 0) a.across(0, { colour: "soft", dash: false });
+      if (v.view === "h") a.across(1 / root3, { colour: "ink" });
+      for (const [k, c] of keys) { a.line(rs.map(r => [place(r, v.b), off.at(r)[k] * scale]), { colour: c, width: 2, dash: true }); a.line(rs.map(r => [place(r, v.b), on.at(r)[k] * scale]), { colour: c, width: 3 }); }
+    },
+    legend: ({ view }) => [...(view === "three" ? [["line", "red", "hoop stress"], ["line", "violet", "axial stress"], ["line", "blue", "radial stress"]] : [["line", "red", view === "h" ? "triaxiality" : "equivalent stress [[$mises]]"]]), ["dash", view === "three" ? "soft" : "red", view === "three" ? "the same tube without a layer, in the same colours" : "the same tube without a layer"], ...(view === "h" ? [["dash", "ink", "1/√3, value at the free surface"]] : []), ["area", "gold", "layer"]],
+    values: v => { const on = tube(v), off = tube({ ...v, rho: 1, shape: "uniform" }); return [[num(on.at(v.b).mises / off.at(v.b).mises), "equivalent stress at the surface, with over without layer"], [num(on.at(1).mises / off.at(1).mises), "equivalent stress at the bore, with over without layer"], [num(1 / on.slower), "creep rate at every radius, with over without layer"], [num(on.at(v.b).h, 3), "triaxiality at the surface"]]; },
+    caption: ({ shape }) => `Calculation with [[:steady]] and [[:radial]]. ${shape === "uniform" ? "The layer has one creep strength." : "The creep strength falls in a straight line from the surface to that of the bulk at the depth of the layer."} Stresses are divided by the equivalent stress at the outer surface of the tube without a layer.`
+  });
+
+  Book.figure("surface-time", {
+    alt: "Time to a given damage at the surface of a tube with a layer over that without one, against the creep strength of the layer", height: 440,
+    choices: { shape: tubeShape },
+    controls: { f: { label: "Ductility without a layer over that of the layer *f*", min: 1, max: 5, step: 0.1, value: 3.5 }, depth: { label: "Depth of the layer over the wall thickness", min: 0.02, max: 0.5, step: 0.02, value: 0.1 }, b: { label: "Outer over inner radius *b*/*a*", min: 1.05, max: 2, step: 0.05, value: 1.25 }, n: { label: "Stress exponent [[$n]]", min: 1, max: 12, step: 0.5, value: 10 } },
+    draw(v, g) {
+      const a = g.axes({ x: { from: 1, to: 2.5, ticks: Book.ticks(1, 1.5, 2, 2.5), label: "creep strength at the surface over that of the bulk" }, y: { from: 0.1, to: 100, log: true, ticks: Book.decades(-1, 2), label: "ratio, with over without layer" } }), xs = grid(1, 2.5, 120), of = f => xs.map(rho => [rho, fit(f(tube({ ...v, rho }), tube({ ...v, rho: 1, shape: "uniform" })), 0.1, 100)]);
+      a.across(1); a.line(of((on, off) => on.at(v.b).mises / off.at(v.b).mises), { colour: "gold", width: 2.5 }); a.line(of(on => on.slower), { colour: "blue", width: 2.5 }); a.line(of(on => on.slower / v.f), { colour: "red", width: 3 });
+    },
+    legend: () => [["line", "red", "time to a given damage at the surface"], ["line", "blue", "the same for equal ductilities"], ["line", "gold", "equivalent stress at the surface"], ["dash", "ink", "no effect of the layer"]],
+    values: v => [1.37, 2].map(rho => [num(tube({ ...v, rho }).slower / v.f), `time ratio for a creep strength of ${rho} at the surface`]),
+    caption: () => "Calculation with [[:time]] for the steady state. Values above 100 are drawn at 100. The vertical axis is logarithmic."
+  });
+
+  /** Published factors on the ductility against the triaxiality h, with the largest principal stress over the equivalent stress h + 1/√3. */
+  const factors = n => { const k = (n - 0.5) / (n + 0.5), spindler = (p, q) => h => Math.exp(p * (1 - h - 1 / root3) + q * (0.5 - 1.5 * h)); return [
+    ["Spindler, *p* = 2.38, *q* = 1.04", "blue", "line", spindler(2.38, 1.04)], ["Spindler, *p* = 0.15, *q* = 1.25", "blue", "dash", spindler(0.15, 1.25)], ["Cocks and Ashby", "red", "line", h => Math.sinh(2 * k / 3) / Math.sinh(2 * k * h)], ["Wen and Tu", "red", "dash", h => Math.exp(2 * k / 3 - 2 * k * h)],
+    ["Manjoine, first form", "gold", "line", h => 1 / (3 * h)], ["Manjoine, second form", "gold", "dash", h => 2 ** (1 - 3 * h)], ["Rice and Tracey", "violet", "line", h => Math.exp(0.5 - 1.5 * h)]]; };
+  Book.figure("ductility-factors", {
+    alt: "Seven published factors on the creep ductility against the triaxiality, with the value at the free surface of a tube", height: 440,
+    controls: { n: { label: "Stress exponent [[$n]]", min: 1, max: 12, step: 0.2, value: 9.8 }, h: { label: "Triaxiality [[$triaxiality]] in the wall", min: 0.34, max: 0.57, step: 0.01, value: 0.5 } },
+    draw({ n, h }, g) {
+      const a = g.axes({ x: { from: 1 / 3, to: 0.7, ticks: Book.ticks(0.4, 0.5, 0.6, 0.7), label: "triaxiality [[$triaxiality]]" }, y: { from: 0, to: 1.4, ticks: Book.ticks(0, 0.5, 1), label: "ductility over the uniaxial ductility" } });
+      a.up(1 / root3); a.label(1 / root3, 1.4, "free surface", { dx: 6, dy: 16 }); a.up(h, { colour: "soft" }); for (const [, c, kind, f] of factors(n)) a.line(grid(1 / 3, 0.7, 120).map(x => [x, f(x)]), { colour: c, width: 2.5, dash: kind === "dash" });
+    },
+    legend: () => [...factors(10).map(([name, c, kind]) => [kind, c, name]), ["dash", "ink", "free surface of a tube, and the chosen triaxiality"]],
+    values: ({ n, h }) => { const list = factors(n).map(([, , , f]) => [f(1 / root3), f(h)]), of = i => [Math.min(...list.map(x => x[i])), Math.max(...list.map(x => x[i]))].map(x => num(x)).join(" to "); return [[of(0), "the seven factors at the free surface"], [of(1), "the seven factors at the chosen triaxiality"]]; },
+    caption: () => "Calculation with the published forms of the table below. The largest principal stress over the equivalent stress is [[$triaxiality]] + 1/√3, as in the wall of the tube. The curves are therefore not those for other stress states with the same triaxiality."
+  });
+
+  if (typeof module !== "undefined") module.exports = { bars, pair, run, three, early, profile, meanOf, slices, ahead, sequence, front, areas, steel, dwell, crept, equalRates, verdict, held, after, settled, starts, limits, region, tube, factors };
 }

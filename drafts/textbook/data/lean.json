@@ -12359,6 +12359,20 @@
   ],
   "example": "Part1.Example.damage_applies"
  },
+ "Part1.vonMises": {
+  "kind": "def",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Constraint.lean",
+  "line": 570,
+  "doc": "The von Mises equivalent stress of three principal stresses.",
+  "statement": "Part1.vonMises (s₁ s₂ s₃ : ℝ) : ℝ :=\n  √(((s₁ - s₂) ^ 2 + (s₂ - s₃) ^ 2 + (s₃ - s₁) ^ 2) / 2)",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "square root",
+   "division"
+  ],
+  "example": "Part4.Example.flowRate_two"
+ },
  "Part2.Example.bounds_apply": {
   "kind": "theorem",
   "file": "series/papers/part-2-two-material-creep/lean/Part2/Example.lean",
@@ -13631,6 +13645,19 @@
   ],
   "example": "Part3.Example.damage_applies"
  },
+ "Part3.spindler": {
+  "kind": "def",
+  "file": "series/papers/part-3-layer-damage/lean/Part3/Multiaxial.lean",
+  "line": 17,
+  "doc": "Spindler's multiaxial creep ductility over the uniaxial ductility, for largest principal\nstress `σ₁`, mean stress `σm` and von Mises stress `σe`. It is one in uniaxial tension.",
+  "statement": "Part3.spindler (p q σ₁ σm σe : ℝ) : ℝ :=\n  Real.exp (p * (1 - σ₁ / σe) + q * (1 / 2 - 3 * σm / (2 * σe)))",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": "Part4.Example.graded_factor"
+ },
  "Part3.uniform_layer_damage_understates": {
   "kind": "theorem",
   "file": "series/papers/part-3-layer-damage/lean/Part3/Damage.lean",
@@ -13659,6 +13686,672 @@
    "division"
   ],
   "example": "Part3.Example.rates"
+ },
+ "Part4.Example.graded_damage": {
+  "kind": "theorem",
+  "file": "series/papers/part-4-cylinder-damage/lean/Part4/Example.lean",
+  "line": 114,
+  "doc": "`C2b`, and with it `C2a`: the bore creeps at the rate 3/4, so with the uniaxial ductility 12 and\na factor of 1/2 its damage is one after the time 8. The surface then has the hoop strain\n3√3/4.",
+  "statement": "Part4.Example.graded_damage : ∫ (x : ℝ) in 0..8, 3 * √3 / 8 * (1 / 2) / 2 = 3 * √3 / 4",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "integral",
+   "square root",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part4.Example.graded_factor": {
+  "kind": "theorem",
+  "file": "series/papers/part-4-cylinder-damage/lean/Part4/Example.lean",
+  "line": 131,
+  "doc": "`C4b` and `C4c`: at the radius 8/5 the triaxiality is `1/(2√3)`, half of that of the surface,\nand Cocks and Ashby's factor there is at least its value at the surface.",
+  "statement": "Part4.Example.graded_factor :\n  Real.sinh (2 * 1 / 3) / Real.sinh (2 * 1 * (1 / √3)) ≤\n    Real.sinh (2 * 1 / 3) / Real.sinh (2 * 1 * (1 / (2 * √3)))",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "square root",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part4.Example.graded_force": {
+  "kind": "theorem",
+  "file": "series/papers/part-4-cylinder-damage/lean/Part4/Example.lean",
+  "line": 108,
+  "doc": "`C1a`, and with it `C1` and `C5a`: the axial force over `π` is that of the end caps.",
+  "statement": "Part4.Example.graded_force : ∫ (r : ℝ) in 1..2, 2 * r * ((3 * r - 4) / 2) = 1",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part4.Example.graded_ratio": {
+  "kind": "theorem",
+  "file": "series/papers/part-4-cylinder-damage/lean/Part4/Example.lean",
+  "line": 150,
+  "doc": "`C7a`: in a wall of one strength the ratio of radial to von Mises stress at the bore is `−1/√3`.\nHere the strength rises from the bore to the surface, and the ratio is lower.",
+  "statement": "Part4.Example.graded_ratio :\n  (1 - 2) / Part1.vonMises (1 - 2) (2 * 1 - 2) ((3 * 1 - 4) / 2) < -(1 / √3)",
+  "rests": [
+   "Part1.vonMises"
+  ],
+  "needs": [],
+  "traps": [
+   "square root",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part4.Example.graded_surface": {
+  "kind": "theorem",
+  "file": "series/papers/part-4-cylinder-damage/lean/Part4/Example.lean",
+  "line": 145,
+  "doc": "`C4a`: at the outer surface the hoop stress is `2/√3` times the von Mises stress.",
+  "statement": "Part4.Example.graded_surface :\n  (2 * 2 - 2) / Part1.vonMises (2 - 2) (2 * 2 - 2) ((3 * 2 - 4) / 2) = 2 / √3",
+  "rests": [
+   "Part1.vonMises"
+  ],
+  "needs": [],
+  "traps": [
+   "square root",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part4.Example.graded_time": {
+  "kind": "theorem",
+  "file": "series/papers/part-4-cylinder-damage/lean/Part4/Example.lean",
+  "line": 242,
+  "doc": "`C8`: the grading makes the wall creep four times as slowly. With a ductility of the surface\neight times lower it reaches a given damage in half the time of the plain tube. The factor is\nManjoine's first form.",
+  "statement": "Part4.Example.graded_time :\n  (1 /\n        Part4.surfaceDamageRate 2 2 1 (fun T x => 1 / (3 * T)) (fun r => r ^ 2) (fun r => r - 2)\n          (fun r => 2 * r - 2) fun r => (3 * r - 4) / 2) /\n      (1 /\n        Part4.surfaceDamageRate 2 2 (8 * 1) (fun T x => 1 / (3 * T)) (fun x => 1)\n          (fun r => 1 - 2 * (1 / r)) (fun x => 1) fun r => 1 - 1 / r) =\n    1 / 2",
+  "rests": [
+   "Part1.vonMises",
+   "Part4.surfaceDamageRate"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part4.Example.rings": {
+  "kind": "theorem",
+  "file": "series/papers/part-4-cylinder-damage/lean/Part4/Example.lean",
+  "line": 345,
+  "doc": "`C5b`, `C5c`, `C6a` and `C6b` for a tube of three rings and the pressure `√3`. Both tubes have a\nsteady state, and in both the von Mises stress is 1 at the bore. The shares of the two rings of the\nlayer are equal, so the uniform layer has the mean strength 3. At the radius 5 the ring carries 4/5\nand the uniform layer 3/5. The ring is four times as strong as the bore and has less stress, but its\nreduced stress is the greater.",
+  "statement": "Part4.Example.rings :\n  ∃ σr σt σz v σr' σt' σz' v',\n    Part4.IsSteadyTube 1 6 2 (√3) Part4.Example.stepped {2, 3} σr σt σz v ∧\n      Part4.IsSteadyTube 1 6 2 (√3) Part4.Example.layered {2, 3} σr' σt' σz' v' ∧\n        Part1.vonMises (σr 1) (σt 1) (σz 1) = 1 ∧\n          Part1.vonMises (σr 5) (σt 5) (σz 5) = 4 / 5 ∧\n            Part1.vonMises (σr' 5) (σt' 5) (σz' 5) = 3 / 5 ∧\n              σt (3 / 2) = σt' (3 / 2) ∧\n                Part1.vonMises (σr 1) (σt 1) (σz 1) * 1 ^ (2 / 2) <\n                  Part1.vonMises (σr 5) (σt 5) (σz 5) * 5 ^ (2 / 2)",
+  "rests": [
+   "Part1.vonMises",
+   "Part4.Example.stepped",
+   "Part4.Example.layered",
+   "Part4.flowRate",
+   "Part4.IsSteadyTube"
+  ],
+  "needs": [],
+  "traps": [
+   "square root",
+   "real power",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part4.Example.stepped_integral": {
+  "kind": "theorem",
+  "file": "series/papers/part-4-cylinder-damage/lean/Part4/Example.lean",
+  "line": 331,
+  "doc": "",
+  "statement": "Part4.Example.stepped_integral :\n  IntervalIntegrable (fun s => Part4.Example.stepped s * s ^ (-(2 / 2) - 1)) MeasureTheory.volume\n      1 6 ∧\n    Part4.wallStrength 1 6 2 Part4.Example.stepped = 3 / 2",
+  "rests": [
+   "Part4.Example.stepped",
+   "Part4.wallStrength"
+  ],
+  "needs": [],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part4.Example.rings"
+ },
+ "Part4.Example.strain_between": {
+  "kind": "theorem",
+  "file": "series/papers/part-4-cylinder-damage/lean/Part4/Example.lean",
+  "line": 185,
+  "doc": "`C2`: a displacement `1/r + r/10`, whose two strains add up to 1/5 at every radius. The bound is\nreached.",
+  "statement": "Part4.Example.strain_between :\n  |2 * (1 / 2 + 2 / 10) - 1 * (1 / 1 + 1 / 10)| ≤ 1 / 5 * (2 ^ 2 - 1 ^ 2) / 2",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part4.IsSteadyTube": {
+  "kind": "structure",
+  "file": "series/papers/part-4-cylinder-damage/lean/Part4/Tube.lean",
+  "line": 38,
+  "doc": "`IsSteadyTube a b n P κ D σr σt σz v` : the steady state of a tube with the inner pressure `P`\nand none outside. `v` is the radial velocity. The derivatives exist outside the set `D` of\ninterfaces. The axial creep rate is zero.",
+  "statement": "Part4.IsSteadyTube (a b n P : ℝ) (κ : ℝ → ℝ) (D : Set ℝ) (σr σt σz v : ℝ → ℝ) : Prop where\n  cont_stress : ContinuousOn σr (Set.Icc a b)\n  cont_velocity : ContinuousOn v (Set.Icc a b)\n  equil : ∀ r ∈ Set.Ioo a b \\ D, HasDerivAt σr ((σt r - σr r) / r) r\n  inner : σr a = -P\n  outer : σr b = 0\n  radial : ∀ r ∈ Set.Ioo a b \\ D, HasDerivAt v (Part4.flowRate (κ r) n (σr r) (σt r) (σz r) (σr r)) r\n  hoop : ∀ r ∈ Set.Icc a b, v r / r = Part4.flowRate (κ r) n (σr r) (σt r) (σz r) (σt r)\n  axial : ∀ r ∈ Set.Icc a b, Part4.flowRate (κ r) n (σr r) (σt r) (σz r) (σz r) = 0",
+  "rests": [
+   "Part1.vonMises",
+   "Part4.flowRate"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": "Part4.Example.graded"
+ },
+ "Part4.IsSteadyTube.axial_force": {
+  "kind": "theorem",
+  "file": "series/papers/part-4-cylinder-damage/lean/Part4/Tube.lean",
+  "line": 375,
+  "doc": "**C1a (closed ends in the steady state).** In the steady state of `IsSteadyTube` the axial\nstress is the mean of the other two at every radius, and the axial force over `π`, `∫ 2·r·σz dr`,\nis `a²·P`: that of the pressure on the end caps.",
+  "statement": "Part4.IsSteadyTube.axial_force {a b n P : ℝ} {κ σr σt σz v : ℝ → ℝ} {D : Set ℝ} (ha : 0 < a)\n  (hab : a < b) (hn : 0 < n) (hP : 0 < P) (hκ : ∀ r ∈ Set.Icc a b, 0 < κ r) (hD : D.Countable)\n  (hint : IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume a b)\n  (h : Part4.IsSteadyTube a b n P κ D σr σt σz v) :\n  (∀ r ∈ Set.Icc a b, σz r = (σr r + σt r) / 2) ∧ ∫ (r : ℝ) in a..b, 2 * r * σz r = a ^ 2 * P",
+  "rests": [
+   "Part1.vonMises",
+   "Part4.flowRate",
+   "Part4.IsSteadyTube"
+  ],
+  "needs": [
+   "0 < a",
+   "a < b",
+   "0 < n",
+   "0 < P",
+   "∀ r ∈ Set.Icc a b, 0 < κ r",
+   "D.Countable",
+   "IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume a b",
+   "Part4.IsSteadyTube a b n P κ D σr σt σz v",
+   "r ∈ Set.Icc a b"
+  ],
+  "traps": [
+   "integral",
+   "real power",
+   "division"
+  ],
+  "example": "Part4.Example.graded_force"
+ },
+ "Part4.IsSteadyTube.factor_ge_surface": {
+  "kind": "theorem",
+  "file": "series/papers/part-4-cylinder-damage/lean/Part4/Rings.lean",
+  "line": 203,
+  "doc": "**C4b (no such factor is lower inside the wall than at the free surface).** At every radius of\nthe steady tube the radial stress is not tensile and the hoop stress is the largest principal\nstress. The triaxiality is `T = 1/√3 + σr/σe`, at most `1/√3`, and the hoop stress over the von\nMises stress is `T + 1/√3`, so any factor of these two ratios is a function `g` of `T` alone. If `g`\ndoes not rise with the triaxiality on a set that holds `T` and `1/√3`, then `g(T)` is at least\n`g(1/√3)`, its value at the free surface.",
+  "statement": "Part4.IsSteadyTube.factor_ge_surface {a b n P : ℝ} {κ σr σt σz v : ℝ → ℝ} {D : Set ℝ} (ha : 0 < a)\n  (hab : a < b) (hn : 0 < n) (hP : 0 < P) (hκ : ∀ r ∈ Set.Icc a b, 0 < κ r) (hD : D.Countable)\n  (hint : IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume a b)\n  (h : Part4.IsSteadyTube a b n P κ D σr σt σz v) {r T : ℝ} (hr : r ∈ Set.Icc a b)\n  (hT : T = (σr r + σt r + σz r) / 3 / Part1.vonMises (σr r) (σt r) (σz r)) :\n  σr r ≤ 0 ∧\n    σr r < σt r ∧\n      σz r < σt r ∧\n        T = 1 / √3 + σr r / Part1.vonMises (σr r) (σt r) (σz r) ∧\n          T ≤ 1 / √3 ∧\n            σt r / Part1.vonMises (σr r) (σt r) (σz r) = T + 1 / √3 ∧\n              ∀ (S : Set ℝ) (g : ℝ → ℝ), AntitoneOn g S → T ∈ S → 1 / √3 ∈ S → g (1 / √3) ≤ g T",
+  "rests": [
+   "Part1.vonMises",
+   "Part4.flowRate",
+   "Part4.IsSteadyTube"
+  ],
+  "needs": [
+   "0 < a",
+   "a < b",
+   "0 < n",
+   "0 < P",
+   "∀ r ∈ Set.Icc a b, 0 < κ r",
+   "D.Countable",
+   "IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume a b",
+   "Part4.IsSteadyTube a b n P κ D σr σt σz v",
+   "r ∈ Set.Icc a b",
+   "T = (σr r + σt r + σz r) / 3 / Part1.vonMises (σr r) (σt r) (σz r)",
+   "AntitoneOn g S",
+   "T ∈ S",
+   "1 / √3 ∈ S"
+  ],
+  "traps": [
+   "square root",
+   "real power",
+   "division"
+  ],
+  "example": "Part4.Example.graded_factor"
+ },
+ "Part4.IsSteadyTube.free_surface": {
+  "kind": "theorem",
+  "file": "series/papers/part-4-cylinder-damage/lean/Part4/Rings.lean",
+  "line": 187,
+  "doc": "**C4a (every factor of the stress ratios at the free surface).** At the outer surface of the\nsteady tube the hoop stress is the largest principal stress, and any function `G` of the\ntriaxiality and of the largest principal stress over the von Mises stress has the value\n`G(1/√3, 2/√3)`: nothing about the wall enters.",
+  "statement": "Part4.IsSteadyTube.free_surface {a b n P : ℝ} {κ σr σt σz v : ℝ → ℝ} {D : Set ℝ} (ha : 0 < a)\n  (hab : a < b) (hn : 0 < n) (hP : 0 < P) (hκ : ∀ r ∈ Set.Icc a b, 0 < κ r) (hD : D.Countable)\n  (hint : IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume a b)\n  (h : Part4.IsSteadyTube a b n P κ D σr σt σz v) :\n  σr b ≤ σt b ∧\n    σz b ≤ σt b ∧\n      ∀ (G : ℝ → ℝ → ℝ),\n        G ((σr b + σt b + σz b) / 3 / Part1.vonMises (σr b) (σt b) (σz b))\n            (σt b / Part1.vonMises (σr b) (σt b) (σz b)) =\n          G (1 / √3) (2 / √3)",
+  "rests": [
+   "Part1.vonMises",
+   "Part4.flowRate",
+   "Part4.IsSteadyTube"
+  ],
+  "needs": [
+   "0 < a",
+   "a < b",
+   "0 < n",
+   "0 < P",
+   "∀ r ∈ Set.Icc a b, 0 < κ r",
+   "D.Countable",
+   "IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume a b",
+   "Part4.IsSteadyTube a b n P κ D σr σt σz v"
+  ],
+  "traps": [
+   "square root",
+   "real power",
+   "division"
+  ],
+  "example": "Part4.Example.graded_surface"
+ },
+ "Part4.IsSteadyTube.layer_ratio_le": {
+  "kind": "theorem",
+  "file": "series/papers/part-4-cylinder-damage/lean/Part4/Rings.lean",
+  "line": 271,
+  "doc": "**C7a (the stress ratio within a layer).** In the steady state let the strength not fall from\nthe radius `r` to the surface. Then\n\n    σr(r)/σe(r) ≤ −(n/√3)·(1 − (r/b)^(2/n)),\n\nwith equality if the strength is uniform from `r` to the surface, and with `<` if `r` is inside the\nwall and the strength is greater everywhere from `r` to the surface.",
+  "statement": "Part4.IsSteadyTube.layer_ratio_le {a b n P : ℝ} {κ σr σt σz v : ℝ → ℝ} {D : Set ℝ} (ha : 0 < a)\n  (hab : a < b) (hn : 0 < n) (hP : 0 < P) (hκ : ∀ r ∈ Set.Icc a b, 0 < κ r) (hD : D.Countable)\n  (hint : IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume a b)\n  (h : Part4.IsSteadyTube a b n P κ D σr σt σz v) {r : ℝ} (hr : r ∈ Set.Icc a b) :\n  ((∀ s ∈ Set.Icc r b, κ r ≤ κ s) →\n      σr r / Part1.vonMises (σr r) (σt r) (σz r) ≤ -(n / √3) * (1 - (r / b) ^ (2 / n))) ∧\n    ((∀ s ∈ Set.Icc r b, κ s = κ r) →\n        σr r / Part1.vonMises (σr r) (σt r) (σz r) = -(n / √3) * (1 - (r / b) ^ (2 / n))) ∧\n      (r < b →\n        (∀ s ∈ Set.Ioo r b, κ r < κ s) →\n          σr r / Part1.vonMises (σr r) (σt r) (σz r) < -(n / √3) * (1 - (r / b) ^ (2 / n)))",
+  "rests": [
+   "Part1.vonMises",
+   "Part4.flowRate",
+   "Part4.IsSteadyTube"
+  ],
+  "needs": [
+   "0 < a",
+   "a < b",
+   "0 < n",
+   "0 < P",
+   "∀ r ∈ Set.Icc a b, 0 < κ r",
+   "D.Countable",
+   "IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume a b",
+   "Part4.IsSteadyTube a b n P κ D σr σt σz v",
+   "r ∈ Set.Icc a b",
+   "∀ s ∈ Set.Icc r b, κ r ≤ κ s",
+   "∀ s ∈ Set.Icc r b, κ s = κ r",
+   "r < b",
+   "∀ s ∈ Set.Ioo r b, κ r < κ s"
+  ],
+  "traps": [
+   "square root",
+   "real power",
+   "division"
+  ],
+  "example": "Part4.Example.graded_ratio"
+ },
+ "Part4.IsSteadyTube.rate_from_surface": {
+  "kind": "theorem",
+  "file": "series/papers/part-4-cylinder-damage/lean/Part4/Tube.lean",
+  "line": 311,
+  "doc": "**C2a (the creep rate at every depth from the surface).** In the steady state the hoop creep\nrate at radius `r` is `(b/r)²` times that of the outer surface, the radial rate is its negative,\nand the equivalent creep rate `√(2/3·Σ ε̇ᵢ²)` is `2/√3` times it. It equals Norton's law at the\nvon Mises stress.",
+  "statement": "Part4.IsSteadyTube.rate_from_surface {a b n P : ℝ} {κ σr σt σz v : ℝ → ℝ} {D : Set ℝ} (ha : 0 < a)\n  (hab : a < b) (hn : 0 < n) (hP : 0 < P) (hκ : ∀ r ∈ Set.Icc a b, 0 < κ r) (hD : D.Countable)\n  (hint : IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume a b)\n  (h : Part4.IsSteadyTube a b n P κ D σr σt σz v) (r : ℝ) :\n  r ∈ Set.Icc a b →\n    v r / r = (b / r) ^ 2 * (v b / b) ∧\n      Part4.flowRate (κ r) n (σr r) (σt r) (σz r) (σr r) = -(v r / r) ∧\n        √(2 / 3 *\n                (Part4.flowRate (κ r) n (σr r) (σt r) (σz r) (σr r) ^ 2 + (v r / r) ^ 2 +\n                  0 ^ 2)) =\n            2 / √3 * (b / r) ^ 2 * (v b / b) ∧\n          (Part1.vonMises (σr r) (σt r) (σz r) / κ r) ^ n = 2 / √3 * (b / r) ^ 2 * (v b / b)",
+  "rests": [
+   "Part1.vonMises",
+   "Part4.flowRate",
+   "Part4.IsSteadyTube"
+  ],
+  "needs": [
+   "0 < a",
+   "a < b",
+   "0 < n",
+   "0 < P",
+   "∀ r ∈ Set.Icc a b, 0 < κ r",
+   "D.Countable",
+   "IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume a b",
+   "Part4.IsSteadyTube a b n P κ D σr σt σz v",
+   "r ∈ Set.Icc a b"
+  ],
+  "traps": [
+   "square root",
+   "real power",
+   "division"
+  ],
+  "example": "Part4.Example.graded_damage"
+ },
+ "Part4.IsSteadyTube.reduced_stress_lt_iff": {
+  "kind": "theorem",
+  "file": "series/papers/part-4-cylinder-damage/lean/Part4/Tube.lean",
+  "line": 419,
+  "doc": "**C5c (the stronger part carries the greater reduced stress).** In the steady state the reduced\nstress `σe·r^(2/n)` at two radii is in the order of the creep strengths there. The von Mises stress\nitself falls with the radius, so it need not be.",
+  "statement": "Part4.IsSteadyTube.reduced_stress_lt_iff {a b n P : ℝ} {κ σr σt σz v : ℝ → ℝ} {D : Set ℝ}\n  (ha : 0 < a) (hab : a < b) (hn : 0 < n) (hP : 0 < P) (hκ : ∀ r ∈ Set.Icc a b, 0 < κ r)\n  (hD : D.Countable)\n  (hint : IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume a b)\n  (h : Part4.IsSteadyTube a b n P κ D σr σt σz v) {r s : ℝ} (hr : r ∈ Set.Icc a b)\n  (hs : s ∈ Set.Icc a b) :\n  Part1.vonMises (σr r) (σt r) (σz r) * r ^ (2 / n) <\n      Part1.vonMises (σr s) (σt s) (σz s) * s ^ (2 / n) ↔\n    κ r < κ s",
+  "rests": [
+   "Part1.vonMises",
+   "Part4.flowRate",
+   "Part4.IsSteadyTube"
+  ],
+  "needs": [
+   "0 < a",
+   "a < b",
+   "0 < n",
+   "0 < P",
+   "∀ r ∈ Set.Icc a b, 0 < κ r",
+   "D.Countable",
+   "IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume a b",
+   "Part4.IsSteadyTube a b n P κ D σr σt σz v",
+   "r ∈ Set.Icc a b",
+   "s ∈ Set.Icc a b"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part4.Example.rings"
+ },
+ "Part4.IsSteadyTube.solution": {
+  "kind": "theorem",
+  "file": "series/papers/part-4-cylinder-damage/lean/Part4/Tube.lean",
+  "line": 237,
+  "doc": "**C5a (the steady state of a graded wall from the full equations).** Every steady state of the\ntube has `σz = (σr + σt)/2`, `σt > σr`, the von Mises stress\n\n    σe(r) = (√3/2)·P·κ(r)·r^(−2/n)/W,    W = ∫ₐᵇ κ(s)·s^(−1−2/n) ds,\n\nthe equivalent creep rate `(σe/κ)ⁿ = [√3·P/(2W)]ⁿ/r²`, and at every radius the radial stress\n`σr(r) = −P + (P/W)·∫ₐʳ κ(s)·s^(−1−2/n) ds`.",
+  "statement": "Part4.IsSteadyTube.solution {a b n P : ℝ} {κ σr σt σz v : ℝ → ℝ} {D : Set ℝ} (ha : 0 < a)\n  (hab : a < b) (hn : 0 < n) (hP : 0 < P) (hκ : ∀ r ∈ Set.Icc a b, 0 < κ r) (hD : D.Countable)\n  (hint : IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume a b)\n  (h : Part4.IsSteadyTube a b n P κ D σr σt σz v) (r : ℝ) :\n  r ∈ Set.Icc a b →\n    σz r = (σr r + σt r) / 2 ∧\n      σr r < σt r ∧\n        Part1.vonMises (σr r) (σt r) (σz r) =\n            √3 / 2 * P * (κ r * r ^ (-(2 / n))) / Part4.wallStrength a b n κ ∧\n          (Part1.vonMises (σr r) (σt r) (σz r) / κ r) ^ n =\n              (√3 * P / (2 * Part4.wallStrength a b n κ)) ^ n / r ^ 2 ∧\n            σr r =\n              -P + P / Part4.wallStrength a b n κ * ∫ (s : ℝ) in a..r, κ s * s ^ (-(2 / n) - 1)",
+  "rests": [
+   "Part1.vonMises",
+   "Part4.flowRate",
+   "Part4.IsSteadyTube",
+   "Part4.wallStrength"
+  ],
+  "needs": [
+   "0 < a",
+   "a < b",
+   "0 < n",
+   "0 < P",
+   "∀ r ∈ Set.Icc a b, 0 < κ r",
+   "D.Countable",
+   "IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume a b",
+   "Part4.IsSteadyTube a b n P κ D σr σt σz v",
+   "r ∈ Set.Icc a b"
+  ],
+  "traps": [
+   "integral",
+   "square root",
+   "real power",
+   "division"
+  ],
+  "example": "Part4.Example.graded_force"
+ },
+ "Part4.IsSteadyTube.surface_strain_of_damage": {
+  "kind": "theorem",
+  "file": "series/papers/part-4-cylinder-damage/lean/Part4/Tube.lean",
+  "line": 351,
+  "doc": "**C2b (the strain of the surface when a depth is damaged).** The tube has been in its steady\nstate for the time `t`. The creep damage at the depth `x` under the outer surface is the integral of\nthe equivalent creep rate over the multiaxial ductility `F·d`: the uniaxial ductility `d` of that\ndepth times a factor `F`. When this damage is one, the hoop creep strain of the outer surface is\n\n    ε_θ(b) = (√3/2)·((b − x)/b)²·F·d.",
+  "statement": "Part4.IsSteadyTube.surface_strain_of_damage {a b n P : ℝ} {κ σr σt σz v : ℝ → ℝ} {D : Set ℝ}\n  (ha : 0 < a) (hab : a < b) (hn : 0 < n) (hP : 0 < P) (hκ : ∀ r ∈ Set.Icc a b, 0 < κ r)\n  (hD : D.Countable)\n  (hint : IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume a b)\n  (h : Part4.IsSteadyTube a b n P κ D σr σt σz v) {x t F d : ℝ} (hx : 0 ≤ x) (hxa : x ≤ b - a)\n  (hdamage :\n    ∫ (x_1 : ℝ) in 0..t,\n        (Part1.vonMises (σr (b - x)) (σt (b - x)) (σz (b - x)) / κ (b - x)) ^ n / (F * d) =\n      1) :\n  ∫ (x : ℝ) in 0..t, v b / b = √3 / 2 * ((b - x) / b) ^ 2 * (F * d)",
+  "rests": [
+   "Part1.vonMises",
+   "Part4.flowRate",
+   "Part4.IsSteadyTube"
+  ],
+  "needs": [
+   "0 < a",
+   "a < b",
+   "0 < n",
+   "0 < P",
+   "∀ r ∈ Set.Icc a b, 0 < κ r",
+   "D.Countable",
+   "IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume a b",
+   "Part4.IsSteadyTube a b n P κ D σr σt σz v",
+   "0 ≤ x",
+   "x ≤ b - a",
+   "∫ (x_1 : ℝ) in 0..t, (Part1.vonMises (σr (b - x)) (σt (b - x)) (σz (b - x)) / κ (b - x)) ^ n / (F * d) = 1"
+  ],
+  "traps": [
+   "integral",
+   "square root",
+   "real power",
+   "division"
+  ],
+  "example": "Part4.Example.graded_damage"
+ },
+ "Part4.cylinder_strain_from_surface": {
+  "kind": "theorem",
+  "file": "series/papers/part-4-cylinder-damage/lean/Part4/Cylinder.lean",
+  "line": 86,
+  "doc": "**C2 (the strain at any radius, from the strain of the outer surface).** Let `u` be the\nradial displacement, so that the hoop strain is `u/r` and the radial strain `u'`. If their sum\nstays within `M` of zero through the wall, then\n\n    |b·u(b) − r·u(r)| ≤ M·(b² − r²)/2.\n\nCreep is incompressible, so with a fixed axial strain the sum is an elastic strain. With\n`M = 0`, the steady state, `r·u(r) = b·u(b)`: the hoop strain at radius `r` is `(b/r)²` times\nthe hoop strain of the outer surface, whatever the wall is made of. Applied to rates, a\nmeasurement of the diameter records the creep strain rate at every depth.",
+  "statement": "Part4.cylinder_strain_from_surface {a b M : ℝ} {u du : ℝ → ℝ} (ha : 0 < a) (hab : a ≤ b)\n  (hderiv : ∀ r ∈ Set.Icc a b, HasDerivAt u (du r) r)\n  (hvol : ∀ r ∈ Set.Icc a b, |du r + u r / r| ≤ M) (r : ℝ) :\n  r ∈ Set.Icc a b → |b * u b - r * u r| ≤ M * (b ^ 2 - r ^ 2) / 2",
+  "rests": [],
+  "needs": [
+   "0 < a",
+   "a ≤ b",
+   "∀ r ∈ Set.Icc a b, HasDerivAt u (du r) r",
+   "∀ r ∈ Set.Icc a b, |du r + u r / r| ≤ M",
+   "r ∈ Set.Icc a b"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part4.Example.strain_between"
+ },
+ "Part4.cylinder_triaxiality": {
+  "kind": "theorem",
+  "file": "series/papers/part-4-cylinder-damage/lean/Part4/Cylinder.lean",
+  "line": 151,
+  "doc": "**C3 (triaxiality and principal stress in the wall).** With the axial stress the mean of\nthe radial and hoop stresses and `σr < σt`, the von Mises stress is `σe = (√3/2)(σt − σr)`, and\n\n    σm/σe = 1/√3 + σr/σe,        σt/σe = 2/√3 + σr/σe.\n\nThe stress state at a point of the wall, as far as a multiaxial ductility rule sees it, is\nfixed by the one ratio `σr/σe`.",
+  "statement": "Part4.cylinder_triaxiality {σr σt : ℝ} (h : σr < σt) :\n  Part1.vonMises σr σt ((σr + σt) / 2) = √3 / 2 * (σt - σr) ∧\n    (σr + σt + (σr + σt) / 2) / 3 / Part1.vonMises σr σt ((σr + σt) / 2) =\n        1 / √3 + σr / Part1.vonMises σr σt ((σr + σt) / 2) ∧\n      σt / Part1.vonMises σr σt ((σr + σt) / 2) =\n        2 / √3 + σr / Part1.vonMises σr σt ((σr + σt) / 2)",
+  "rests": [
+   "Part1.vonMises"
+  ],
+  "needs": [
+   "σr < σt"
+  ],
+  "traps": [
+   "square root",
+   "division"
+  ],
+  "example": "Part4.Example.graded_factor"
+ },
+ "Part4.exists_isSteadyTube": {
+  "kind": "theorem",
+  "file": "series/papers/part-4-cylinder-damage/lean/Part4/Tube.lean",
+  "line": 439,
+  "doc": "**C5b (the steady state exists).** For every positive creep strength that is continuous outside\na countable set of interfaces, and for which `W` exists, the stresses of `C5a` satisfy all the\nequations of `IsSteadyTube`, with the velocity `v = (√3/2)·[√3·P/(2W)]ⁿ/r`.",
+  "statement": "Part4.exists_isSteadyTube {a b n P : ℝ} {κ : ℝ → ℝ} {D : Set ℝ} (ha : 0 < a) (hab : a < b)\n  (hn : 0 < n) (hP : 0 < P) (hκ : ∀ r ∈ Set.Icc a b, 0 < κ r)\n  (hcont : ∀ r ∈ Set.Ioo a b \\ D, ContinuousAt κ r) (hmeas : MeasureTheory.StronglyMeasurable κ)\n  (hint : IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume a b) :\n  ∃ σr σt σz v, Part4.IsSteadyTube a b n P κ D σr σt σz v",
+  "rests": [
+   "Part1.vonMises",
+   "Part4.flowRate",
+   "Part4.IsSteadyTube"
+  ],
+  "needs": [
+   "0 < a",
+   "a < b",
+   "0 < n",
+   "0 < P",
+   "∀ r ∈ Set.Icc a b, 0 < κ r",
+   "∀ r ∈ Set.Ioo a b \\ D, ContinuousAt κ r",
+   "MeasureTheory.StronglyMeasurable κ",
+   "IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume a b"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part4.Example.rings"
+ },
+ "Part4.flowRate": {
+  "kind": "def",
+  "file": "series/papers/part-4-cylinder-damage/lean/Part4/Tube.lean",
+  "line": 32,
+  "doc": "The creep rate in the direction of the principal stress `s`: the Levy-Mises rule with\nNorton's law, `(3/2)·(σe/κ)ⁿ·(s − σm)/σe` with `σe` the von Mises stress and `σm` the mean of the\nthree stresses.",
+  "statement": "Part4.flowRate (κ n σr σt σz s : ℝ) : ℝ :=\n  3 / 2 * (Part1.vonMises σr σt σz / κ) ^ n / Part1.vonMises σr σt σz * (s - (σr + σt + σz) / 3)",
+  "rests": [
+   "Part1.vonMises"
+  ],
+  "needs": [],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part4.Example.flowRate_two"
+ },
+ "Part4.published_factors_antitone": {
+  "kind": "theorem",
+  "file": "series/papers/part-4-cylinder-damage/lean/Part4/Rings.lean",
+  "line": 241,
+  "doc": "**C4c (the published factors fall with the triaxiality).** As functions of a positive\ntriaxiality `T`, with the largest principal stress over the von Mises stress `T + 1/√3` as in `C4b`,\nnone of the factors of Appendix A rises: that of Spindler for `p + 3q/2 ≥ 0`, which is that of Rice\nand Tracey for `p = 0` and `q = 1`, that of Cocks and Ashby, the two of Manjoine, that of Wen and Tu\nand that of Kim et al. Here `k > 0` is `(n − 1/2)/(n + 1/2)`.",
+  "statement": "Part4.published_factors_antitone {p q k : ℝ} (hpq : 0 ≤ p + 3 * q / 2) (hk : 0 < k) :\n  AntitoneOn (fun T => Part3.spindler p q (T + 1 / √3) T 1) (Set.Ioi 0) ∧\n    AntitoneOn (fun T => Real.sinh (2 * k / 3) / Real.sinh (2 * k * T)) (Set.Ioi 0) ∧\n      AntitoneOn (fun T => 1 / (3 * T)) (Set.Ioi 0) ∧\n        AntitoneOn (fun T => 2 ^ (1 - 3 * T)) (Set.Ioi 0) ∧\n          AntitoneOn (fun T => Real.exp (2 * k / 3 - 2 * k * T)) (Set.Ioi 0) ∧\n            AntitoneOn (fun T => 1.609 * Real.exp (-(3 / 2 * T)) + 0.162) (Set.Ioi 0)",
+  "rests": [
+   "Part3.spindler"
+  ],
+  "needs": [
+   "0 ≤ p + 3 * q / 2",
+   "0 < k"
+  ],
+  "traps": [
+   "square root",
+   "real power",
+   "division"
+  ],
+  "example": "Part4.Example.graded_factor"
+ },
+ "Part4.ringShare": {
+  "kind": "def",
+  "file": "series/papers/part-4-cylinder-damage/lean/Part4/Rings.lean",
+  "line": 29,
+  "doc": "The share of a ring from `a` to `b`: `(n/2)·(a^(−2/n) − b^(−2/n))`.",
+  "statement": "Part4.ringShare (n a b : ℝ) : ℝ :=\n  n / 2 * (a ^ (-(2 / n)) - b ^ (-(2 / n)))",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part4.Example.stepped_integral"
+ },
+ "Part4.spindler_cylinder": {
+  "kind": "theorem",
+  "file": "series/papers/part-4-cylinder-damage/lean/Part4/Cylinder.lean",
+  "line": 176,
+  "doc": "**C4 (the multiaxial ductility factor in the wall, and at a free surface).** With the\nstress state of `C3`, hoop stress `σr + (2/√3)σe` and mean stress `σr + σe/√3`, Spindler's\nfactor is\n\n    exp( −(2/√3 − 1)·p − ((√3 − 1)/2)·q − (p + 3q/2)·σr/σe ).\n\nAt a surface with no pressure on it `σr = 0` and the factor is one number, fixed by `p` and\n`q`: it does not depend on the wall thickness, the creep exponent, or the presence or the\nstrength of a layer. Where the radial stress is compressive, the factor is at least that number if\n`p + 3q/2 ≥ 0`. `C4b` shows that this holds at every radius when the pressure is inside.",
+  "statement": "Part4.spindler_cylinder {p q σr σe : ℝ} (hσe : 0 < σe) :\n  Part3.spindler p q (σr + 2 / √3 * σe) (σr + σe / √3) σe =\n      Real.exp (-(2 / √3 - 1) * p - (√3 - 1) / 2 * q - (p + 3 * q / 2) * (σr / σe)) ∧\n    (0 ≤ p + 3 * q / 2 →\n      σr ≤ 0 →\n        Real.exp (-(2 / √3 - 1) * p - (√3 - 1) / 2 * q) ≤\n          Part3.spindler p q (σr + 2 / √3 * σe) (σr + σe / √3) σe)",
+  "rests": [
+   "Part3.spindler"
+  ],
+  "needs": [
+   "0 < σe",
+   "0 ≤ p + 3 * q / 2",
+   "σr ≤ 0"
+  ],
+  "traps": [
+   "square root",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part4.surfaceDamageRate": {
+  "kind": "def",
+  "file": "series/papers/part-4-cylinder-damage/lean/Part4/Rings.lean",
+  "line": 357,
+  "doc": "The rate of creep damage at the outer surface: the equivalent creep rate over the uniaxial\nductility `d` times a factor `G` of the triaxiality and of the largest principal stress ratio.",
+  "statement": "Part4.surfaceDamageRate (b n d : ℝ) (G : ℝ → ℝ → ℝ) (κ σr σt σz : ℝ → ℝ) : ℝ :=\n  (Part1.vonMises (σr b) (σt b) (σz b) / κ b) ^ n /\n  (d * G ((σr b + σt b + σz b) / 3 / Part1.vonMises (σr b) (σt b) (σz b)) (σt b / Part1.vonMises (σr b) (σt b) (σz b)))",
+  "rests": [
+   "Part1.vonMises"
+  ],
+  "needs": [],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part4.Example.graded_time"
+ },
+ "Part4.surface_damage_time_ratio": {
+  "kind": "theorem",
+  "file": "series/papers/part-4-cylinder-damage/lean/Part4/Rings.lean",
+  "line": 364,
+  "doc": "**C8 (damage at the surface, with and without a layer).** Two tubes have the same radii and\nthe same pressure. The first has the creep strength `κ` and the surface ductility `d`; the\nsecond, without a layer, has `κ₀` and the ductility `f·d`. With any multiaxial factor `G` that is\npositive at the free surface, the times to reach the damage `ω` at the surface in the steady\nstate are in the ratio `(1/f)·(W/W₀)ⁿ`.",
+  "statement": "Part4.surface_damage_time_ratio {a b n P : ℝ} {κ σr σt σz v : ℝ → ℝ} {D : Set ℝ}\n  {κ₀ σr₀ σt₀ σz₀ v₀ : ℝ → ℝ} {d f ω : ℝ} {G : ℝ → ℝ → ℝ} (ha : 0 < a) (hab : a < b) (hn : 0 < n)\n  (hP : 0 < P) (hd : 0 < d) (hf : 0 < f) (hω : 0 < ω) (hG : 0 < G (1 / √3) (2 / √3))\n  (hκ : ∀ r ∈ Set.Icc a b, 0 < κ r) (hκ₀ : ∀ r ∈ Set.Icc a b, 0 < κ₀ r) (hD : D.Countable)\n  (hint : IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume a b)\n  (hint₀ : IntervalIntegrable (fun s => κ₀ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume a b)\n  (h : Part4.IsSteadyTube a b n P κ D σr σt σz v)\n  (h₀ : Part4.IsSteadyTube a b n P κ₀ D σr₀ σt₀ σz₀ v₀) :\n  ω / Part4.surfaceDamageRate b n d G κ σr σt σz /\n      (ω / Part4.surfaceDamageRate b n (f * d) G κ₀ σr₀ σt₀ σz₀) =\n    1 / f * (Part4.wallStrength a b n κ / Part4.wallStrength a b n κ₀) ^ n",
+  "rests": [
+   "Part1.vonMises",
+   "Part4.surfaceDamageRate",
+   "Part4.flowRate",
+   "Part4.IsSteadyTube",
+   "Part4.wallStrength"
+  ],
+  "needs": [
+   "0 < a",
+   "a < b",
+   "0 < n",
+   "0 < P",
+   "0 < d",
+   "0 < f",
+   "0 < ω",
+   "0 < G (1 / √3) (2 / √3)",
+   "∀ r ∈ Set.Icc a b, 0 < κ r",
+   "∀ r ∈ Set.Icc a b, 0 < κ₀ r",
+   "D.Countable",
+   "IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume a b",
+   "IntervalIntegrable (fun s => κ₀ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume a b",
+   "Part4.IsSteadyTube a b n P κ D σr σt σz v",
+   "Part4.IsSteadyTube a b n P κ₀ D σr₀ σt₀ σz₀ v₀"
+  ],
+  "traps": [
+   "square root",
+   "real power",
+   "division"
+  ],
+  "example": "Part4.Example.graded_time"
+ },
+ "Part4.uniform_layer_in_tube": {
+  "kind": "theorem",
+  "file": "series/papers/part-4-cylinder-damage/lean/Part4/Rings.lean",
+  "line": 107,
+  "doc": "**C6b (one uniform layer in place of a layer of rings).** Two tubes have the same edges and\ncarry the same pressure. The first has the ring strengths `k`; the second keeps the rings below\n`m` and gives the rings from `m` on, the layer, the one strength `κ̄ = Σ wⱼkⱼ/Σ wⱼ`. Then the two\nhave the same `W`, the same equivalent creep rate at every radius and the same radial, hoop, axial\nand von Mises stress in every ring below the layer. In ring `j` of the layer the first carries\n`kⱼ/κ̄` times the von Mises stress of the second.",
+  "statement": "Part4.uniform_layer_in_tube {n P : ℝ} {κ σr σt σz v : ℝ → ℝ} {D : Set ℝ} {x k : ℕ → ℝ} {N m : ℕ}\n  {κ' σr' σt' σz' v' : ℝ → ℝ} {kbar : ℝ} (hn : 0 < n) (hP : 0 < P) (h0 : 0 < x 0)\n  (hx : ∀ j < N, x j < x (j + 1)) (hm : m < N) (hk : ∀ j < N, 0 < k j)\n  (hbar :\n    kbar =\n      (∑ j ∈ Finset.Ico m N, Part4.ringShare n (x j) (x (j + 1)) * k j) /\n        ∑ j ∈ Finset.Ico m N, Part4.ringShare n (x j) (x (j + 1)))\n  (hpos : ∀ r ∈ Set.Icc (x 0) (x N), 0 < κ r) (hpos' : ∀ r ∈ Set.Icc (x 0) (x N), 0 < κ' r)\n  (hκ : ∀ j < N, ∀ r ∈ Set.Ioo (x j) (x (j + 1)), κ r = k j)\n  (hκ' : ∀ j < N, ∀ r ∈ Set.Ioo (x j) (x (j + 1)), κ' r = if j < m then k j else kbar)\n  (hD : D.Countable) (h : Part4.IsSteadyTube (x 0) (x N) n P κ D σr σt σz v)\n  (h' : Part4.IsSteadyTube (x 0) (x N) n P κ' D σr' σt' σz' v') :\n  Part4.wallStrength (x 0) (x N) n κ = Part4.wallStrength (x 0) (x N) n κ' ∧\n    (∀ r ∈ Set.Icc (x 0) (x N),\n        (Part1.vonMises (σr r) (σt r) (σz r) / κ r) ^ n =\n          (Part1.vonMises (σr' r) (σt' r) (σz' r) / κ' r) ^ n) ∧\n      (∀ j < m,\n          ∀ r ∈ Set.Ioo (x j) (x (j + 1)),\n            Part1.vonMises (σr r) (σt r) (σz r) = Part1.vonMises (σr' r) (σt' r) (σz' r) ∧\n              σr r = σr' r ∧ σt r = σt' r ∧ σz r = σz' r) ∧\n        ∀ j < N,\n          m ≤ j →\n            ∀ r ∈ Set.Ioo (x j) (x (j + 1)),\n              Part1.vonMises (σr r) (σt r) (σz r) =\n                k j / kbar * Part1.vonMises (σr' r) (σt' r) (σz' r)",
+  "rests": [
+   "Part1.vonMises",
+   "Part4.ringShare",
+   "Part4.flowRate",
+   "Part4.IsSteadyTube",
+   "Part4.wallStrength"
+  ],
+  "needs": [
+   "0 < n",
+   "0 < P",
+   "0 < x 0",
+   "∀ j < N, x j < x (j + 1)",
+   "m < N",
+   "∀ j < N, 0 < k j",
+   "kbar = (∑ j ∈ Finset.Ico m N, Part4.ringShare n (x j) (x (j + 1)) * k j) / ∑ j ∈ Finset.Ico m N, Part4.ringShare n (x j) (x (j + 1))",
+   "∀ r ∈ Set.Icc (x 0) (x N), 0 < κ r",
+   "∀ r ∈ Set.Icc (x 0) (x N), 0 < κ' r",
+   "∀ j < N, ∀ r ∈ Set.Ioo (x j) (x (j + 1)), κ r = k j",
+   "∀ j < N, ∀ r ∈ Set.Ioo (x j) (x (j + 1)), κ' r = if j < m then k j else kbar",
+   "D.Countable",
+   "Part4.IsSteadyTube (x 0) (x N) n P κ D σr σt σz v",
+   "Part4.IsSteadyTube (x 0) (x N) n P κ' D σr' σt' σz' v'",
+   "r ∈ Set.Icc (x 0) (x N)",
+   "j < m",
+   "r ∈ Set.Ioo (x j) (x (j + 1))",
+   "j < N",
+   "m ≤ j"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part4.Example.rings"
+ },
+ "Part4.wallStrength": {
+  "kind": "def",
+  "file": "series/papers/part-4-cylinder-damage/lean/Part4/Tube.lean",
+  "line": 51,
+  "doc": "The integral through which the wall enters.",
+  "statement": "Part4.wallStrength (a b n : ℝ) (κ : ℝ → ℝ) : ℝ :=\n  ∫ (s : ℝ) in a..b, κ s * s ^ (-(2 / n) - 1)",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "integral",
+   "real power",
+   "division"
+  ],
+  "example": "Part4.Example.graded_strength"
+ },
+ "Part4.wallStrength_rings": {
+  "kind": "theorem",
+  "file": "series/papers/part-4-cylinder-damage/lean/Part4/Rings.lean",
+  "line": 45,
+  "doc": "**C6a (the wall as a sum over rings).** Let the edges `x 0 < x 1 < … < x N` cut the wall into\nrings, with the strength `k j` between `x j` and `x (j+1)`; at an edge the strength may have any\nvalue. Then `W` exists and is `Σ wⱼ·kⱼ` with the shares `wⱼ = (n/2)(xⱼ^(−2/n) − xⱼ₊₁^(−2/n))`.",
+  "statement": "Part4.wallStrength_rings {n : ℝ} {x k : ℕ → ℝ} {N : ℕ} {κ : ℝ → ℝ} (hn : 0 < n) (h0 : 0 < x 0)\n  (hx : ∀ j < N, x j < x (j + 1)) (hκ : ∀ j < N, ∀ r ∈ Set.Ioo (x j) (x (j + 1)), κ r = k j) :\n  IntervalIntegrable (fun s => κ s * s ^ (-(2 / n) - 1)) MeasureTheory.volume (x 0) (x N) ∧\n    Part4.wallStrength (x 0) (x N) n κ =\n      ∑ j ∈ Finset.range N, Part4.ringShare n (x j) (x (j + 1)) * k j",
+  "rests": [
+   "Part4.ringShare",
+   "Part4.wallStrength"
+  ],
+  "needs": [
+   "0 < n",
+   "0 < x 0",
+   "∀ j < N, x j < x (j + 1)",
+   "∀ j < N, ∀ r ∈ Set.Ioo (x j) (x (j + 1)), κ r = k j"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part4.Example.stepped_integral"
  },
  "Part5.Example.between_ranges_apply": {
   "kind": "theorem",

@@ -134,3 +134,35 @@ test("cycles: the start of the dwell falls to its limit, and the two strain rang
     if (what === "at least") assert.ok(tau >= Math.max(v.mu, v.rho) * bulk - 1e-9, JSON.stringify({ ...v, range }));
   }
 });
+
+test("tube: the stored study, equilibrium, and the stress ratio within the layer", () => {
+  const four = results(4), n = four.creep_exponent;
+  for (const row of four.steady_state.rows) {
+    const s = row.by_shape.linear, b = row.radius_ratio, rho = 2 * s.mean_strength_by_thickness - 1.2, longer = (rho - 1) / (rho - 1.2); // the stored depth is that of 1.2 times the bulk
+    const v = { b, depth: (longer * row.carburised_depth) / (row.outer_radius - row.inner_radius), rho, n, shape: "graded" }, on = models.tube(v), off = models.tube({ ...v, rho: 1, shape: "uniform" });
+    near(on.slower / s.rate_reduction, 1, 1e-4, "rate");
+    near(on.at(b).mises / off.at(b).mises / s.surface_stress_over_plain, 1, 1e-3, "surface"); // the study has rings of a finite width
+    near(on.at(1).mises / off.at(1).mises / s.bore_stress_over_plain, 1, 1e-4, "bore");
+    near(on.at(1).h, s.bore_triaxiality, 1e-4, "triaxiality of the bore");
+  }
+  for (const v of all("tube-stress", { view: "mises" })) {
+    const on = models.tube(v), r = on.m + 0.3 * (v.b - on.m), e = 1e-5, slope = (on.at(r + e).radial - on.at(r - e).radial) / (2 * e), s = on.at(r), c = Math.sqrt(3);
+    near(slope * r, s.hoop - s.radial, 1e-5, "equilibrium");
+    near(on.at(1).radial, -1, 1e-12, "bore");
+    near(on.at(v.b).radial, 0, 1e-12, "surface");
+    near(on.at(v.b).h, 1 / c, 1e-9, "free surface");
+    const bound = 1 / c - (v.n / c) * (1 - (r / v.b) ** (2 / v.n));
+    if (v.shape === "uniform" || v.rho === 1) near(s.h, bound, 1e-9, "uniform layer");
+    else assert.ok(s.h < bound, JSON.stringify(v));
+  }
+});
+
+test("tube: the published factors at the free surface, and their order against the triaxiality", () => {
+  const four = results(4), stored = four.steady_state.surface_factor, h = 1 / Math.sqrt(3);
+  const names = ["ductility depends on rate", "ductility does not depend on rate", "Cocks and Ashby", "Wen and Tu", "Manjoine, first form", "Manjoine, second form", "Rice and Tracey"];
+  models.factors(four.creep_exponent).forEach(([, , , f], i) => {
+    near(f(h), stored[names[i]], 1e-9, names[i]);
+    if (i > 1) near(f(1 / 3), 1, 1e-9, `${names[i]}, uniaxial`); // that of Spindler also depends on the largest principal stress
+  });
+  for (const n of [1, 5, 12]) for (const [name, , , f] of models.factors(n)) for (let x = 0.34; x < 0.7; x += 0.02) assert.ok(f(x) > f(x + 0.02), name);
+});

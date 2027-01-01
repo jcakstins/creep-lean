@@ -1505,5 +1505,19 @@
   "year": 2024,
   "title": "R5 and R6 Newsletter, Number 56",
   "url": "https://fesi.org.uk/wp-content/uploads/2025/01/R5-R6_Newsletter56_Issue2.pdf"
+ },
+ {
+  "key": "wen-2016",
+  "authors": [
+   "J.-F. Wen",
+   "S.-T. Tu",
+   "F.-Z. Xuan",
+   "X.-W. Zhang",
+   "X.-L. Gao"
+  ],
+  "year": 2016,
+  "title": "Effects of stress level and stress state on creep ductility: evaluation of different models",
+  "journal": "Journal of Materials Science & Technology",
+  "doi": "10.1016/j.jmst.2016.02.014"
  }
 ]

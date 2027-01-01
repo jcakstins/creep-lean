@@ -210,6 +210,14 @@ FACTORS = {  # name in the results: name and form in the table
 SPINDLER = "$\\exp[p(1-\\sigma_1/\\mises)+q(1/2-3\\triaxiality/2)]$"
 
 
+STEEL_RATIO, STEEL_EXPONENT = 1.37, 9.8  # of the example on the page
+
+
+def ring(inner, outer):
+    """Weight of a ring in steady creep of a tube, less the factor n/2."""
+    return inner ** (-2 / STEEL_EXPONENT) - outer ** (-2 / STEEL_EXPONENT)
+
+
 def tube(four):
     values, rows = four["steady_state"]["surface_factor"], four["cracking_in_a_tube"]["rows"]
     factors = [
@@ -269,6 +277,8 @@ def main():
         for row in three["cracking_against_strain"]["rows"]
     ]
     ratios = tables["pairs"]["rows"]
+    wall = ring(12, 14.75) + STEEL_RATIO * ring(14.75, 15)  # layer of 0.25 mm on a tube
+    wall /= ring(12, 15)
     said = {  # what the pages say in words: the stored value
         "slower test deeper in eight of nine": sum(float(r[4]) > 1 for r in ratios) == 8,
         "nine pairs": len(ratios) == 9,
@@ -313,6 +323,17 @@ def main():
             if at["strain_range"] == 6
         ]
         == ["4.5"],
+        "tensile strains 1.36 to 1.44 %": span(
+            [r["uniaxial_strain"] for r in four["cracking_in_a_tube"]["rows"]], 3
+        )
+        == "1.36 to 1.44",
+        "tube of 12 and 15 mm: 1.027, 1.30, 1.33 and 0.37": [
+            f"{wall:.3f}",
+            f"{wall**STEEL_EXPONENT:.2f}",
+            f"{STEEL_RATIO / wall:.2f}",
+            f"{wall**STEEL_EXPONENT / 3.5:.2f}",
+        ]
+        == ["1.027", "1.30", "1.33", "0.37"],
         "hardening 2.6 to 2.8 instead of 3.1": [
             f"{r[law]:.1f}"
             for r in five["hardening"]["surface_overtakes_at"].values()
