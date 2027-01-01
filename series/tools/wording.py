@@ -2,13 +2,15 @@
 
     python3 tools/wording.py          # every paper; the quick gate runs it
 
-The text of a paper stands in Python strings, and a long sentence is made of several of them. Three
+The text of a paper stands in Python strings, and a long sentence is made of several of them. Four
 faults compile and pass every test:
 
 - two strings that follow each other without a space, so that two words run together in print;
 - a field such as `{sig(x)}` in a string without its `f`, so that the paper prints the code;
 - a comma between two halves of a sentence of a statement or of a list, so that it is printed as
-  two paragraphs or as two items.
+  two paragraphs or as two items;
+- a name that gets a second value in the same section, so that a sentence above prints the number
+  that belongs to a sentence below.
 
 `docs/style.md` says how a paper is written. Four of its rules can be seen by a program:
 
@@ -54,6 +56,17 @@ SPACED = re.compile(r"(?:\s|\\n)$")
 # from Python 3.12 on, a string with fields is several tokens
 OPENS, MIDDLE, CLOSES = (
     getattr(tokenize, f"FSTRING_{name}", None) for name in ("START", "MIDDLE", "END")
+)
+
+# what is inside these has names of its own
+OWN_NAMES = (
+    ast.FunctionDef,
+    ast.Lambda,
+    ast.ClassDef,
+    ast.ListComp,
+    ast.SetComp,
+    ast.DictComp,
+    ast.GeneratorExp,
 )
 
 
@@ -212,6 +225,31 @@ def problems(name: str, text: str) -> Iterator[str]:
             yield f"{name}:{two.line}: no space between two strings: `{words}`"
 
 
+def _given(function: ast.FunctionDef) -> Iterator[ast.Name]:
+    """The names that get a value in a function itself, not in a loop inside brackets."""
+    waiting: list[ast.AST] = [*function.body]
+    while waiting:
+        node = waiting.pop()
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+            yield node
+        elif isinstance(node, ast.AugAssign):
+            waiting.append(node.value)
+        elif not isinstance(node, OWN_NAMES):
+            waiting += ast.iter_child_nodes(node)
+
+
+def second_values(name: str, text: str) -> Iterator[str]:
+    """Names of a section that stand for two things. The text is put together after the last of them
+    has got its value, so that every sentence prints the second."""
+    for function in ast.walk(ast.parse(text)):
+        if isinstance(function, ast.FunctionDef):
+            lines: dict[str, int] = {}
+            for node in sorted(_given(function), key=lambda node: node.lineno):
+                first = lines.setdefault(node.id, node.lineno)
+                if first != node.lineno and node.id != "_":
+                    yield f"{name}:{node.lineno}: `{node.id}` has a value from line {first}"
+
+
 def _style(paper: Paper) -> Iterator[str]:
     for path in sorted((paper.folder / "paper").rglob("*.py")):
         if path.parent.name == "sections" or path.name in PRINTED:
@@ -231,6 +269,8 @@ def main() -> None:
         for problem in problems(str(path.relative_to(ROOT)), path.read_text(encoding="utf-8"))
     ]
     for paper in papers():
+        for path in sorted((paper.folder / "paper" / "sections").glob("*.py")):
+            found += second_values(str(path.relative_to(ROOT)), path.read_text(encoding="utf-8"))
         faults = list(_style(paper))
         if paper.status == "finished":
             found += faults

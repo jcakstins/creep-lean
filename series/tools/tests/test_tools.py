@@ -763,6 +763,21 @@ class Wording(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertIn("file.py:2: an item ends", "".join(self.found(text)))
 
+    def test_a_name_with_two_values(self):
+        """Part IX printed a redistribution time of 231 h as a number of casts, which is 3."""
+        section = (
+            "def section(r):\n"
+            '    fast = 1e5 * r["share"]\n'
+            '    slow, fast = (row["time"] for row in r["others"])\n'
+            '    return [f"{fast} of 100 000", f"{slow} and {fast} h"]\n'
+        )
+        self.assertEqual(
+            list(wording.second_values("file.py", section)),
+            ["file.py:3: `fast` has a value from line 2"],
+        )
+        sound = section.replace("slow, fast = (", "slow, late = (fast for fast in ", 1)
+        self.assertEqual(list(wording.second_values("file.py", sound)), [])
+
     def test_sound_strings(self):
         for text in (
             '(\n    "depends on its "\n    f"{x} alone"\n)',
