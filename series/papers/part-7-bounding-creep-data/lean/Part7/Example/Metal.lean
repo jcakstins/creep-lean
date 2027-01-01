@@ -24,10 +24,15 @@ second yields at 3 and does not. Both harden with the modulus 1 and creep at the
 which lies in the band up to the time 1. The metal of the first may yield anywhere from 3/4 to 5/4,
 and that of the second from 3/4 to 3. -/
 
+/-- The stresses of the two points. -/
 noncomputable def stressM : Fin 2 → ℝ → ℝ := ![fun t => 1 + t, fun t => 1 + 2 * t]
+/-- The plastic strains. -/
 noncomputable def plasticM : Fin 2 → ℝ → ℝ := ![fun t => t, fun _ => 0]
+/-- The rates of the plastic strain. -/
 noncomputable def flowM : Fin 2 → ℝ := ![1, 0]
+/-- The yield stresses of the metal. -/
 noncomputable def yieldM : Fin 2 → ℝ := ![1, 3]
+/-- The highest yield stresses of the band of metals. -/
 noncomputable def yieldMax : Fin 2 → ℝ := ![5 / 4, 3]
 
 /-- The strain of the metal that is not elastic: the creep strain and the plastic strain. -/

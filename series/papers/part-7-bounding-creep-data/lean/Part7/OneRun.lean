@@ -37,9 +37,13 @@ compliance `S i` and the strain `Y i u` under the displacements `u`. The complia
 no smaller than `s i > 0`. -/
 structure Solid (ι U V : Type*) [AddCommGroup U] [Module ℝ U] [NormedAddCommGroup V]
     [InnerProductSpace ℝ V] where
+  /-- The share of a point in the volume. -/
   φ : ι → ℝ
+  /-- The elastic compliance: the elastic strain that a stress causes. -/
   S : ι → V →ₗ[ℝ] V
+  /-- The strain of a point under given displacements. -/
   Y : ι → U →ₗ[ℝ] V
+  /-- A positive lower bound of the compliance. -/
   s : ι → ℝ
   φ_pos : ∀ i, 0 < φ i
   s_pos : ∀ i, 0 < s i

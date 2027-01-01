@@ -32,17 +32,25 @@ is asked for: `weight` picks the region and makes the sum its mean. `band l i t`
 of stress, creep rate and damage rate that a band of width `l` allows at the point `i` at the time
 `t`: the temperature there is known. -/
 structure Component (V L : Type*) [NormedAddCommGroup V] [InnerProductSpace ℝ V] where
+  /-- The points of the body, finitely many. -/
   Point : Type
+  /-- The displacements that the supports allow. -/
   Move : Type
   [points : Fintype Point]
   [group : AddCommGroup Move]
   [module : Module ℝ Move]
+  /-- The elastic structure. -/
   body : Part7.Solid Point Move V
+  /-- The load at a time, as its virtual work on a displacement. -/
   load : ℝ → Move →ₗ[ℝ] ℝ
+  /-- The strain that neither stress nor creep causes, such as the thermal strain. -/
   mismatch : Point → ℝ → V
+  /-- The duration of the load. -/
   time : ℝ
   time_nonneg : 0 ≤ time
+  /-- The weight of a point in the mean damage. It is zero outside the region. -/
   weight : Point → ℝ
+  /-- The triples of stress, creep rate and damage rate that a band of a given width allows. -/
   band : L → Point → ℝ → Set (V × V × ℝ)
 
 attribute [instance] Component.points Component.group Component.module
@@ -50,10 +58,15 @@ attribute [instance] Component.points Component.group Component.module
 /-- **What one cast does in a component**: a creep history from no creep strain, and the damage rate
 at each point and time. Nothing is said about where the creep rate and the damage rate come from. -/
 structure Component.Course (A : Component V L) where
+  /-- The displacements. -/
   move : ℝ → A.Move
+  /-- The stress. -/
   stress : A.Point → ℝ → V
+  /-- The creep strain. -/
   creep : A.Point → ℝ → V
+  /-- The creep rate. -/
   rate : A.Point → ℝ → V
+  /-- The damage rate. -/
   damageRate : A.Point → ℝ → ℝ
   history : A.body.IsHistory A.load A.mismatch A.time move stress creep rate
   integrable : IntegrableOn
@@ -72,12 +85,19 @@ def Component.Course.StaysIn {A : Component V L} (c : A.Course) (l : L) : Prop :
 time a number `gap` that bounds `⟪σ' - x, y - r'⟫ + k w d` for every triple `(x, y, d)` of the
 band. `rest` is the residual stress that the creep strain at the start of the trial leaves. -/
 structure Component.Trial (A : Component V L) (l : L) where
+  /-- The factor `k` of the damage rate. -/
   factor : ℝ
+  /-- The displacements of the trial. -/
   move : ℝ → A.Move
+  /-- The stress `σ'` of the trial. -/
   stress : A.Point → ℝ → V
+  /-- The creep strain of the trial. It need not start from zero. -/
   creep : A.Point → ℝ → V
+  /-- The creep rate `r'` of the trial. -/
   rate : A.Point → ℝ → V
+  /-- The residual stress that the creep strain at the start leaves. -/
   rest : A.Point → V
+  /-- The bound of the distance between the trial and the band. -/
   gap : A.Point → ℝ → ℝ
   factor_pos : 0 < factor
   run : A.body.IsRun A.load A.mismatch A.time move stress creep rate

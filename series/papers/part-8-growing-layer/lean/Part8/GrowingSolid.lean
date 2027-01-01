@@ -34,9 +34,13 @@ that a given stress stores never increases with time. Nothing else is asked of t
 differ from point to point, and it may jump. -/
 structure GrowingSolid (ι U V : Type*) [AddCommGroup U] [Module ℝ U] [NormedAddCommGroup V]
     [InnerProductSpace ℝ V] where
+  /-- The share of a point in the volume. -/
   φ : ι → ℝ
+  /-- The elastic compliance of a point at a time. -/
   S : ι → ℝ → V →ₗ[ℝ] V
+  /-- The strain of a point under given displacements. -/
   Y : ι → U →ₗ[ℝ] V
+  /-- A positive lower bound of the compliance at a time. -/
   s : ι → ℝ → ℝ
   φ_pos : ∀ i, 0 < φ i
   s_pos : ∀ i t, 0 < s i t
