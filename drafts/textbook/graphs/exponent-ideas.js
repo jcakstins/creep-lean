@@ -151,16 +151,73 @@
 
   // ---------------------------------------------------------------- [[forms-of-law]]
   const share = (b, x, s) => s ** (b - 1) * x ** 3 * exp(-s / x); // contribution of the strength s to the creep rate at the stress x
+  Book.figure("spread-integral", {
+    alt: "Contributions of regions of different strength to the creep rate at two stresses", height: 400,
+    controls: { c: { label: "Ratio of the two stresses, [[$sigma]]_{2}/[[$sigma]]_{1}", min: 1, max: 1.3, step: 0.01, value: 1.2 }, b: { label: "Exponent [[$spread]] of the distribution", min: 2, max: 7, step: 1, value: 4 } },
+    draw({ c, b }, g) {
+      const top = share(b, 1, b - 1), high = c ** (b + 2), to = 2.2 * b + 6, a = g.axes({ x: { from: 0, to, ticks: ticks(...range(0, to, 5)), label: "strength of a region *s*/[[$sigma]]_{1}" }, y: { from: 0, to: 1.12 * max(high, 1.5), ticks: ticks(...range(0, high, high > 4 ? 2 : 1)), label: "contribution to the creep rate, relative" } });
+      const curve = x => range(0, 240).map(i => to * i / 240).map(s => [s, share(b, x, s) / top]), fill = (x, colour) => { const p = curve(x); a.area([[0, 0], ...p, [to, 0]], { colour, fade: 0.2 }); a.line(p, { colour, width: 2.5 }); };
+      fill(c, "red"); fill(1, "blue"); a.curve(s => 0.9 * (s / (b - 1)) ** (b - 1), { colour: "ink", dash: true, width: 1.5, points: 400 });
+      if (c > 1.03) g.arrow(a.X(b - 1), a.Y(1), a.X(c * (b - 1)), a.Y(high) + 6, { colour: "ink", width: 1.8 }); a.point(b - 1, 1, { colour: "blue", size: 5 }).point(c * (b - 1), high, { colour: "red", size: 5 });
+    },
+    legend: () => [["area", "blue", "stress [[$sigma]]_{1}. The area is the creep rate"], ["area", "red", "stress [[$sigma]]_{2}: wider by [[$sigma]]_{2}/[[$sigma]]_{1}, higher by ([[$sigma]]_{2}/[[$sigma]]_{1})^{[[$baseexponent]]+[[$spread]]−1}"], ["dash", "ink", "density of the regions, in proportion to *s*^{[[$spread]]−1} (own scale)"], ["arrow", "ink", "displacement of the maximum"]],
+    values: ({ c, b }) => [[num(c ** (b + 3), 2), "ratio of the two areas, ([[$sigma]]_{2}/[[$sigma]]_{1})^{[[$baseexponent]]+[[$spread]]}"], [num(3 + b, 0), "stress exponent [[$baseexponent]] + [[$spread]] at every stress"]],
+    caption: () => "Calculation of the integrand of equation [[:e2]] for *φ*(*y*) = exp(−*y*) and [[$baseexponent]] = 3, relative to its maximum at [[$sigma]]_{1}. A higher stress makes stronger regions contribute. Since the distribution contains no strength that could serve as a scale, the curve keeps its shape, which is the substitution of step 1. The distribution without an upper limit is an assumption."
+  });
+
   const FORMS = [["threshold", "threshold stress 100 MPa", "red", x => max(x - 100, 0) ** 3 / 1e6, x => 3 * x / (x - 100)], ["heat", "thermal activation, 20 MPa", "gold", x => (x / 200) ** 3 * sinh(x / 20) / sinh(10), x => 3 + x / 20 * cosh(x / 20) / sinh(x / 20)]];
+  Book.figure("form-tangents", {
+    alt: "Creep rate against stress for a threshold stress and for thermal activation, with the tangents at two stresses", height: tall(2, 370),
+    controls: { s: { label: "Lower stress [[$sigma]]_{1} in MPa, with [[$sigma]]_{2} = 2[[$sigma]]_{1}", min: 110, max: 200, step: 5, value: 150 } },
+    draw({ s }, g) {
+      boxes(g, 2, 370).forEach((box, i) => {
+        const [, name, colour, rate, n] = FORMS[i], a = g.axes({ x: { from: 95, to: 480, log: true, ticks: ticks(100, 150, 200, 300, 400), label: "stress [[$sigma]], MPa" }, y: { from: 1e-4, to: 1e6, log: true, ticks: decades(-4, 6, 2), label: `[[$rate]], ${name}` }, box });
+        a.curve(x => rate(x) || NaN, { colour, width: 3, points: 400 });
+        [s, 2 * s].forEach((x, k) => { tangent(a, x, rate(x), n(x), k ? 1.25 : 1.2, { colour: "blue", width: 2.5 }); a.point(x, rate(x), { colour: "blue" }); a.label(x, rate(x), `[[$n]] = ${num(n(x), 1)}`, k ? (i ? { dx: -13, dy: -2, at: "end" } : { dy: -16, at: "middle" }) : { dx: 13, dy: 14 }); });
+      });
+    },
+    legend: () => [["line", "red", "threshold: [[$rate]] ∝ ([[$sigma]] − *s*)^{3} with *s* = 100 MPa"], ["line", "gold", "thermal activation: [[$rate]] ∝ [[$sigma]]^{3} sinh([[$sigma]]/*s*) with *s* = 20 MPa"], ["line", "blue", "tangents at [[$sigma]]_{1} and [[$sigma]]_{2}, with the slope [[$n]]"]],
+    values: ({ s }) => FORMS.map(([, , , , n], i) => [`${num(n(s), 1)} → ${num(n(2 * s), 1)}`, `exponent from [[$sigma]]_{1} to [[$sigma]]_{2}, ${i ? "thermal activation: increases" : "threshold stress: decreases"}`]),
+    caption: () => "Calculation with equations [[:e7]] and [[:e8]] for [[$baseexponent]] = 3 and the numbers of the example below. The creep rate is relative to its value at 200 MPa. At the threshold the creep rate vanishes and the curve is vertical. Far above it the slope tends to 3. With thermal activation the slope increases without bound."
+  });
+
   // ---------------------------------------------------------------- [[exponent-data]]
   const FOUND = ["Grade 91, plate", "Grade 91, tube"].map(name => Book.data("exponent-data-summary").theta.find(row => row[0] === name)[4]); // temperature dependence of the strength, table of the page
   const ABS = c => c + KELVIN, MID = ABS(600), falls = (theta, T, from = ABS(500)) => exp(theta / RG * (1 / T - 1 / from)); // strength with a constant temperature dependence, relative to its value at `from`
   const modulus = (T, c = 1.09, TM = 1810) => 1 - c * (T - 300) / TM, modulusTheta = (T, c = 1.09, TM = 1810) => RG * T * T * c / TM / modulus(T, c, TM);
+  Book.figure("strength-decrease", {
+    alt: "Decrease of a strength with temperature for several values of theta, compared with the shear modulus", height: 400,
+    controls: { h: { label: "Temperature dependence [[$strengthdrop]] of the strength in kJ/mol", min: 0, max: 60, step: 1, value: 30 } },
+    draw({ h }, g) {
+      const a = g.axes({ x: { from: 500, to: 700, ticks: ticks(500, 550, 600, 650, 700), label: "temperature, °C" }, y: { from: 0, to: 1.1, ticks: ticks(0, 0.2, 0.4, 0.6, 0.8, 1), label: "strength / strength at 500 °C" } });
+      a.area([...range(0, 40).map(i => 500 + 5 * i).map(c => [c, falls(FOUND[0], ABS(c))]), ...range(0, 40).map(i => 700 - 5 * i).map(c => [c, falls(FOUND[1], ABS(c))])], { colour: "gold", fade: 0.55 });
+      a.curve(c => modulus(ABS(c)) / modulus(ABS(500)), { colour: "ink", dash: true, width: 2 }); a.curve(c => falls(h, ABS(c)), { colour: "blue", width: 3 }); a.point(600, falls(h, MID), { colour: "blue" });
+    },
+    legend: ({ h }) => [["line", "blue", `strength with the constant [[$strengthdrop]] = ${h} kJ/mol, equation [[:e1]]`], ["dash", "ink", "shear modulus, equation [[:e4]] with *c* = 1.09, and every strength proportional to it"], ["area", "gold", `strengths with the ${FOUND.map(v => num(v, 0)).join(" and ")} kJ/mol found below for the plates and tubes of Grade 91 steel`]],
+    values: ({ h }) => [[num(100 * h / (RG * MID * MID), 2) + " %", "decrease of the strength per kelvin at 600 °C"], [num(100 * (1 - falls(h, ABS(700))), 0) + " %", "decrease of the strength from 500 to 700 °C"], [num(100 * (1 - modulus(ABS(700)) / modulus(ABS(500))), 0) + " %", "decrease of the shear modulus from 500 to 700 °C"]],
+    caption: () => "Meaning of the number [[$strengthdrop]]. The blue curve is the integral of equation [[:e1]] for a constant [[$strengthdrop]]. A strength that is proportional to the shear modulus decreases little between the temperatures of the tests. The tests of Grade 91 steel, described with one strength that depends on temperature only, require a much larger decrease."
+  });
+
   const HEATS = [[550, "blue"], [600, "ink"], [650, "red"]], LOADS = [70, 90, 115, 145, 180];
   const TWO = { m1: 5, m2: 12, Qf: 300 }, one = (x, T, th) => { const s = 100 * falls(th, T, MID); return (x / 100) ** 3 * exp(4 * (x / s - 1) - 280 / RG * (1 / T - 1 / MID)); };
   const parallel = (x, T, th) => { const { m1, m2, Qf } = TWO, D = Q => exp(-Q / RG * (1 / T - 1 / MID)); return (D(Qf) * (x / 100) ** m1 + D(Qf + (m2 - m1) * th) * (x / 100) ** m2) / 2; };
   const MODELS = { one: [one, th => 280 - 3 * th], two: [parallel, th => TWO.Qf - TWO.m1 * th] };
   const reduced = (kind, x, T, th) => [x / (100 * falls(th, T, MID)), MODELS[kind][0](x, T, th) * exp(MODELS[kind][1](th) / RG * (1 / T - 1 / MID))];
+  Book.figure("reduced-curve", {
+    alt: "Creep rates at three temperatures against the stress, and the same rates on one curve after the reduction with the strength", height: tall(2, 380),
+    controls: { h: { label: "Temperature dependence [[$strengthdrop]] of the strength in kJ/mol", min: 0, max: 60, step: 1, value: 40 } },
+    choices: { f: { label: "Creep law", options: [["one", "one strength"], ["two", "two parallel power laws"]], value: "one" } },
+    draw({ h, f }, g) {
+      const [l, r] = boxes(g, 2, 380), rate = MODELS[f][0], a = g.axes({ x: { from: 60, to: 210, log: true, ticks: ticks(70, 100, 150, 200), label: "stress [[$sigma]], MPa" }, y: { from: 1e-4, to: 1e5, log: true, ticks: decades(-4, 4, 2), label: "creep rate [[$rate]], relative" }, box: l });
+      for (const [c, colour] of HEATS) { a.curve(x => rate(x, ABS(c), h), { colour, width: 2.5 }); LOADS.forEach(x => a.point(x, rate(x, ABS(c), h), { colour, size: 5 })); }
+      const b = g.axes({ x: { from: 0.35, to: 4.5, log: true, ticks: ticks(0.5, 1, 2, 4), label: "stress / strength, [[$sigma]]/[[$strength]]([[$T]])" }, y: { from: 1e-4, to: 1e7, log: true, ticks: decades(-4, 6, 2), label: "[[$rate]] exp[[[$Q]]′/([[$R]][[$T]])], relative" }, box: r });
+      b.curve(x => reduced(f, 100 * x, MID, h)[1], { colour: "soft", width: 6 }); for (const [c, colour] of HEATS) LOADS.forEach(x => b.point(...reduced(f, x, ABS(c), h), { colour, size: 5 }));
+    },
+    legend: () => [["line", "blue", "550 °C. Dots: five stresses"], ["line", "ink", "600 °C"], ["line", "red", "650 °C"], ["thick", "soft", "second graph: common curve, the function exp Φ"]],
+    values: ({ h, f }) => [[num(MODELS[f][1](h), 0) + " kJ/mol", f === "one" ? "[[$Q]]′ = [[$QD]] − [[$baseexponent]] [[$strengthdrop]]" : "[[$Q]]′ = [[$Q]]_{f} − *m*_{1} [[$strengthdrop]]"], [[550, 650].map(c => num(100 * falls(h, ABS(c), MID), 0)).join(" and ") + " MPa", "strength [[$strength]] at 550 and 650 °C, 100 MPa at 600 °C"]],
+    caption: ({ f }) => `Calculation with ${f === "one" ? "equation [[:e7]] for the assumed function [[$form]] ∝ exp(4[[$sigma]]/[[$strength]]), [[$baseexponent]] = 3 and [[$QD]] = 280 kJ/mol" : "two power laws with the assumed values *m*_{1} = 5, *m*_{2} = 12 and [[$Q]]_{f} = 300 kJ/mol. [[$Q]]_{g} follows from [[$strengthdrop]] by equation [[:e9]]"}. No test results are shown. The stress is divided by the strength at its temperature, and the creep rate by the remaining temperature dependence. All points then lie on one curve. This is so for both laws, and the common curve does not show which of them applies.`
+  });
+
   // ---------------------------------------------------------------- [[rapid-changes]]
   const changed = (h, q) => { const B = 10 * log(1 + q / 100); return { B, C: B / (1 + h) }; }; // logarithms of the creep rates after an increase of the stress by q %, relative to A, for the product h
   const SLOWLY = (x, c, late) => { // logarithms of strength and creep rate at the time x after the stress has increased by 25 %, time in units of the adaptation time
