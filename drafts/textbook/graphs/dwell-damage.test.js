@@ -136,3 +136,13 @@ test("a variable factor: the stress is enclosed, the damage only if its rate doe
   assert.ok(low < mid && mid < high, "damage between the two");
   near(low, smooth({ ...STEEL, s0: 300, Z: 3 }, 1500), 1e-4, "closed form");
 });
+
+test("the legend names the point of the greatest damage exactly if the graph shows it", () => {
+  const drawn = (figure, v) => {
+    const points = [], axes = new Proxy({}, { get: (_, name) => name === "point" ? (x, y, s) => points.push(s.colour) : () => 0 });
+    figure.draw(v, { width: 900, axes: () => axes });
+    return points.includes("violet");
+  };
+  for (const name of ["sensitivity-terms", "damage-against-rate"]) for (const v of settings(figures[name]))
+    assert.equal(figures[name].legend(v).some(([kind, colour]) => kind === "dot" && colour === "violet"), drawn(figures[name], v), `${name} ${JSON.stringify(v)}`);
+});
