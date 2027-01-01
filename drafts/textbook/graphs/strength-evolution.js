@@ -167,7 +167,7 @@
     alt: "Measured stress against time in relaxation tests on P92 and Grade 91 steel", height: 420,
     choices: { k: { label: "Steel and temperature", options: [["a", "P92, 650 °C"], ["b", "Grade 91, 550 °C"], ["c", "Grade 91, 500 °C"]] } },
     draw({ k }, g) {
-      const top = k === "a" ? 150 : 300, a = g.axes({ x: { from: 1e-3, to: 3000, log: true, ticks: decades(-3, 3), label: "time [[$t]], h" }, y: { from: 0, to: top, ticks: ticks(...range(0, top, top / 6)), label: "stress [[$sigma]], MPa" } });
+      const top = k === "a" ? 150 : 300, a = g.axes({ x: { from: 5e-4, to: 3000, log: true, ticks: decades(-3, 3), label: "time [[$t]], h" }, y: { from: 0, to: top, ticks: ticks(...range(0, top, top / 6)), label: "stress [[$sigma]], MPa" } });
       for (const [n, c] of SETS[k]) { const q = RLX[n][4]; a.line(q, { colour: c, width: 1.3, fade: 0.55 }); q.forEach(p => a.point(...p, { colour: c, size: 4 })); }
     },
     legend: ({ k }) => SETS[k].map(([n, c]) => ["dot", c, k === "a" ? `${n}, elastic follow-up [[$followup]] = ${num(RLX[n][3], 2)}` : `total strain ${RLX[n][2]} %`]),

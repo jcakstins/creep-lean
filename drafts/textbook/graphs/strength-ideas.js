@@ -11,16 +11,19 @@
     return g.width < 560 ? [[54, 34, right, height - 50], [54, height + 54, right, 2 * height - 30]] : [[54, 34, middle - 26, height - 50], [middle + 54, 34, right, height - 50]];
   };
   const besideHeight = (height) => (width) => (width < 560 ? 2 * height + 20 : height);
-  const RIM = 9; // from the centre of a point to its rim
-  /** A vertical arrow in a pair of axes from one value to another. It ends `rim` before the second, where a point stands. Too short, it is left out. */
-  const rise = (g, a, x, from, to, colour, rim = 0) => {
-    const y1 = a.Y(from), y2 = a.Y(to) - Math.sign(a.Y(to) - y1) * rim, size = (y2 - y1) * Math.sign(a.Y(to) - y1);
-    if (size > (rim || 3)) g.arrow(a.X(x), y1, a.X(x), y2, { colour, width: 2.5, head: Math.min(8, size) });
+  const RIM = 9, LEAST = 7; // pixels: from the centre of a point to its rim, and the shortest arrow
+  /** An arrow along one axis, from `from` to `to` in pixels. `put` places it. Where a point stands at an end, it stops at the rim. Too short for that, it stands beside the points. */
+  const along = (from, to, { rim = 0, foot = 0, side = 13 }, put) => {
+    const size = Math.abs(to - from), way = Math.sign(to - from), beside = rim + foot > 0 && size - rim - foot < 10, ends = beside ? [from, to] : [from + way * foot, to - way * rim];
+    if (size >= LEAST) put(...ends, beside ? side : 0, Math.min(8, Math.abs(ends[1] - ends[0])));
   };
-  const run = (g, a, y, from, to, colour, rim = 0) => {
-    const x1 = a.X(from), x2 = a.X(to) - Math.sign(a.X(to) - x1) * rim, size = (x2 - x1) * Math.sign(a.X(to) - x1);
-    if (size > (rim || 3)) g.arrow(x1, a.Y(y), x2, a.Y(y), { colour, width: 2.5, head: Math.min(8, size) });
-  };
+  const rise = (g, a, x, from, to, colour, rims = {}) => along(a.Y(from), a.Y(to), rims, (y1, y2, side, head) => g.arrow(a.X(x) + side, y1, a.X(x) + side, y2, { colour, width: 2.5, head }));
+  const run = (g, a, y, from, to, colour, rims = {}) => along(a.X(from), a.X(to), rims, (x1, x2, side, head) => g.arrow(x1, a.Y(y) - side, x2, a.Y(y) - side, { colour, width: 2.5, head }));
+  /** Whether `rise` draws an arrow: from and to on an axis { from, to, log } of the height `tall` in pixels. The legend asks it. */
+  const risen = (axis, tall, from, to) => { const f = axis.log ? log : (v) => v; return (Math.abs(f(to) - f(from)) / (f(axis.to) - f(axis.from))) * tall >= LEAST; };
+  /** Entries of a legend for arrows that are drawn, and the words for one that is too short. */
+  const only = (...items) => items.filter(([drawn]) => drawn).map(([, item]) => item);
+  const short = (size, drawn, what) => (!drawn && Math.abs(size) > 1e-9 ? ` The arrow for ${what} is left out here, because it would be too short.` : "");
   /** A function that keeps its results, so that a page calculates only what it draws. */
   const once = (f) => { const known = new Map(); return (k) => { if (!known.has(k)) known.set(k, f(k)); return known.get(k); }; };
   const signed = (v, d) => (v > 0 ? "+" : "") + num(Math.abs(v) < 0.5 * 10 ** -d ? 0 : v, d);
@@ -67,6 +70,8 @@
 
   /** State after a step of ln(stress) from 0 to x at the time 1. Before the step the state is adapted to the stress. */
   const afterStep = (x, t) => (t < 1 ? 0 : ADAPTED * x * (1 - exp(1 - t)));
+  const OUTPUT = { from: 0.15, to: 6, log: true }, LATE = 5.2, steps = (s) => [EXPONENT * log(s), lnRate(log(s), afterStep(log(s), LATE))]; // ln of the creep rate just after the step, and later
+  const shown = (s) => { const [jump, later] = steps(s).map(exp); return [risen(OUTPUT, 128, 1, jump), risen(OUTPUT, 128, jump, later)]; };
   Book.figure("state-step", {
     alt: "A step of the stress, the slow change of the state and the creep rate that follows from both", height: 560,
     controls: { s: { label: "Stress after the step, [[$sigma]]_{2}/[[$sigma]]_{1}", min: 0.85, max: 1.15, step: 0.01, value: 1.1 } },
@@ -74,16 +79,16 @@
       const x = log(s), right = g.width - 14, time = { from: 0, to: 6, ticks: ticks(0, 1, 2, 3, 4, 5, 6) }, state = (t) => afterStep(x, t), rate = (t) => exp(lnRate(t < 1 ? 0 : x, state(t)));
       const input = g.axes({ box: [54, 34, right, 124], x: { ...time, label: SHARED }, y: { from: 0.8, to: 1.2, ticks: ticks(0.8, 1, 1.2), label: "input: stress [[$sigma]]/[[$sigma]]_{1}" } });
       const inside = g.axes({ box: [54, 198, right, 308], x: { ...time, label: SHARED }, y: { from: -1, to: 1, ticks: ticks(-1, 0, 1), label: "state [[$state]]" } });
-      const output = g.axes({ box: [54, 382, right, 510], x: { ...time, label: "time [[$t]]/[[$t]]_{0}" }, y: { from: 0.15, to: 6, log: true, ticks: ticks(0.2, 0.5, 1, 2, 5), label: "output: creep rate [[$rate]]/[[$rate]]_{1}" } });
+      const output = g.axes({ box: [54, 382, right, 510], x: { ...time, label: "time [[$t]]/[[$t]]_{0}" }, y: { ...OUTPUT, ticks: ticks(0.2, 0.5, 1, 2, 5), label: "output: creep rate [[$rate]]/[[$rate]]_{1}" } });
       input.line([[0, 1], [1, 1], [1, s], [6, s]], { colour: "blue", width: 3 });
       inside.across(ADAPTED * x, { colour: "soft" }); inside.curve(state, { colour: "gold", width: 3 }); inside.label(6, ADAPTED * x, "adapted to [[$sigma]]_{2}", { at: "end", dy: -10 });
       output.line([[0, 1], [1, 1]], { colour: "red", width: 3 }); output.curve(rate, { colour: "red", width: 3, from: 1 }); output.line([[1, exp(EXPONENT * x)], [6, exp(EXPONENT * x)]], { colour: "ink", dash: true, width: 1.5 });
       rise(g, output, 1, 1, exp(EXPONENT * x), "ink");
-      rise(g, output, 5.2, exp(EXPONENT * x), rate(5.2), "gold");
+      rise(g, output, LATE, exp(EXPONENT * x), rate(LATE), "gold");
     },
-    legend: () => [["line", "blue", "stress, chosen from outside"], ["line", "gold", "state, which follows the stress with a delay"], ["line", "red", "creep rate, a function of the present stress and the present state"], ["arrow", "ink", "jump at constant state: [[$rapidexponent]] times the change of ln [[$sigma]]"], ["arrow", "gold", "effect of the change of the state"], ["dash", "ink", "creep rate if the state did not change"], ["dash", "soft", "value at which the state no longer changes"]],
+    legend: ({ s }) => [["line", "blue", "stress, chosen from outside"], ["line", "gold", "state, which follows the stress with a delay"], ["line", "red", "creep rate, a function of the present stress and the present state"], ...only([shown(s)[0], ["arrow", "ink", "jump at constant state: [[$rapidexponent]] times the change of ln [[$sigma]]"]], [shown(s)[1], ["arrow", "gold", "effect of the change of the state"]]), ["dash", "ink", "creep rate if the state did not change"], ["dash", "soft", "value at which the state no longer changes"]],
     values: ({ s }) => [[num(s ** EXPONENT, 2), "creep rate just after the step, [[$rate]]/[[$rate]]_{1}"], [num(s ** (EXPONENT - ADAPTED), 2), "creep rate after a long time, [[$rate]]/[[$rate]]_{1}"]],
-    caption: () => "Calculated with the assumed functions [[$ratelaw]] = 10 ln([[$sigma]]/[[$sigma]]_{1}) − [[$state]] and [[$statelaw]] = [5 ln([[$sigma]]/[[$sigma]]_{1}) − [[$state]]]/[[$t]]_{0} in equations [[:e1]], at constant temperature. The stress acts on the creep rate in two ways: at once through [[$ratelaw]], and with a delay through the state. At the jump, ln [[$rate]] changes by [[$rapidexponent]] = 10 of equation [[:e2]] times the change of ln [[$sigma]]."
+    caption: ({ s }) => "Calculated with the assumed functions [[$ratelaw]] = 10 ln([[$sigma]]/[[$sigma]]_{1}) − [[$state]] and [[$statelaw]] = [5 ln([[$sigma]]/[[$sigma]]_{1}) − [[$state]]]/[[$t]]_{0} in equations [[:e1]], at constant temperature. The stress acts on the creep rate in two ways: at once through [[$ratelaw]], and with a delay through the state. At the jump, ln [[$rate]] changes by [[$rapidexponent]] = 10 of equation [[:e2]] times the change of ln [[$sigma]]." + short(s - 1, shown(s)[0], "the jump") + short(s - 1, shown(s)[1], "the effect of the change of the state")
   });
 
   // A test with a stress that decreases and increases again. The state starts at 0 and hardens towards 2 + 5 x.
@@ -94,23 +99,24 @@
     const X = STATES[Math.round(100 * t)], x = wave(t), goal = HARDEST + ADAPTED * x;
     return { X, x, y: lnRate(x, X), stress: EXPONENT * slopeOfWave(t), creep: -change(x, X, HARDEST), held: (u) => lnRate(x, goal + (X - goal) * exp(t - u)) };
   }
+  const LOW = { from: -3.5, to: 0.3 }, LENGTH = 1.2, parted = (t) => risen(LOW, 270, 0, LENGTH * branch(t).stress);
   Book.figure("state-branch", {
     alt: "A test with changing stress and the creep test that branches off from it at constant stress", height: 560,
     controls: { t: { label: "Time at which the creep test branches off, [[$t]]/[[$t]]_{0}", min: 0.2, max: 4.6, step: 0.1, value: 1.2 } },
     draw({ t }, g) {
-      const right = g.width - 14, time = { from: 0, to: 6, ticks: ticks(0, 1, 2, 3, 4, 5, 6) }, b = branch(t), end = t + 1.2, length = 1.2;
+      const right = g.width - 14, time = { from: 0, to: 6, ticks: ticks(0, 1, 2, 3, 4, 5, 6) }, b = branch(t), length = LENGTH, end = t + length;
       const top = g.axes({ box: [54, 34, right, 164], x: { ...time, label: SHARED }, y: { from: 0.86, to: 1.02, ticks: [[0.88, "0.88"], [0.92, "0.92"], [0.96, "0.96"], [1, "1.00"]], label: "stress [[$sigma]]/[[$sigma]]_{0}" } });
-      const low = g.axes({ box: [54, 240, right, 510], x: { ...time, label: "time [[$t]]/[[$t]]_{0}" }, y: { from: -3.2, to: 0.3, ticks: ticks(-3, -2, -1, 0), label: "ln([[$rate]]/[[$rate]]_{0})" } });
+      const low = g.axes({ box: [54, 240, right, 510], x: { ...time, label: "time [[$t]]/[[$t]]_{0}" }, y: { ...LOW, ticks: ticks(-3, -2, -1, 0), label: "ln([[$rate]]/[[$rate]]_{0})" } });
       top.curve((u) => exp(wave(u)), { colour: "blue", width: 3 }); top.line([[t, exp(b.x)], [6, exp(b.x)]], { colour: "red", width: 3 }); top.point(t, exp(b.x), { colour: "ink" });
       low.line(TIMES.map((u, i) => [u, lnRate(wave(u), STATES[i])]), { colour: "blue", width: 3 }); low.curve(b.held, { colour: "red", width: 3, from: t });
       const creep = b.y + b.creep * length, test = creep + b.stress * length;
       low.line([[t, b.y], [end, creep]], { colour: "red", dash: true, width: 1.6 }); low.line([[t, b.y], [end, test]], { colour: "blue", dash: true, width: 1.6 });
-      if (test > -3.2 && creep > -3.2) rise(g, low, end, creep, test, "ink");
+      rise(g, low, end, creep, test, "ink");
       low.point(t, b.y, { colour: "ink" });
     },
-    legend: () => [["line", "blue", "test with changing stress"], ["line", "red", "creep test from the same state, stress constant from there on"], ["dot", "ink", "same stress, same state, same creep rate"], ["dash", "blue", "slope of the test at this point"], ["dash", "red", "slope of the creep test at this point"], ["arrow", "ink", "difference of the two slopes times 1.2 [[$t]]_{0}: term of the stress"]],
+    legend: ({ t }) => [["line", "blue", "test with changing stress"], ["line", "red", "creep test from the same state, stress constant from there on"], ["dot", "ink", "same stress, same state, same creep rate"], ["dash", "blue", "slope of the test at this point"], ["dash", "red", "slope of the creep test at this point"], ...only([parted(t), ["arrow", "ink", `difference of the two slopes times ${LENGTH} [[$t]]_{0}: term of the stress`]])],
     values: ({ t }) => { const b = branch(t); return [[signed(b.stress, 2), "term of the stress, [[$rapidexponent]] d ln [[$sigma]]/d[[$t]]"], [signed(b.creep, 2), "(d ln [[$rate]]/d[[$t]])_{c}, slope of the creep test"], [signed(b.stress + b.creep, 2), "d ln [[$rate]]/d[[$t]], slope of the test, equation [[:e3]]"]]; },
-    caption: () => "Calculated at constant temperature, so that the second term of equation [[:e3]] is zero, with the assumed functions [[$ratelaw]] = 10 ln([[$sigma]]/[[$sigma]]_{0}) − [[$state]] and [[$statelaw]] = [2 + 5 ln([[$sigma]]/[[$sigma]]_{0}) − [[$state]]]/[[$t]]_{0}. The values are in units of 1/[[$t]]_{0}. At the branch both tests have the same state, and the state changes at the same rate in both. Their slopes differ only by the term of the stress."
+    caption: ({ t }) => "Calculated at constant temperature, so that the second term of equation [[:e3]] is zero, with the assumed functions [[$ratelaw]] = 10 ln([[$sigma]]/[[$sigma]]_{0}) − [[$state]] and [[$statelaw]] = [2 + 5 ln([[$sigma]]/[[$sigma]]_{0}) − [[$state]]]/[[$t]]_{0}. The values are in units of 1/[[$t]]_{0}. At the branch both tests have the same state, and the state changes at the same rate in both. Their slopes differ only by the term of the stress." + short(branch(t).stress, parted(t), "the term of the stress")
   });
 
   // Hardening with the creep strain: ln rate = 10 ln(stress) - X with X = 1.5 [1 - exp(-strain/0.25 %)], slope -600 at the start.
@@ -122,11 +128,12 @@
       const a = g.axes({ x: { from: 0.97, to: 1.2, log: true, ticks: ticks(1, 1.05, 1.1, 1.15, 1.2), label: "stress [[$sigma]]/[[$sigma]]_{0}" }, y: { from: 0.2, to: 1.6, log: true, ticks: ticks(0.2, 0.3, 0.5, 0.7, 1, 1.5), label: "creep rate [[$rate]]/[[$rate]]_{0}" } });
       const X = hardened(e), stress = exp(X / EXPONENT), line = (state, style) => a.curve((s) => exp(EXPONENT * log(s) - state), style);
       for (const percent of [0, 0.05, 0.1, 0.2, 0.3, 0.5]) line(hardened(percent), { colour: "soft", width: 1, fade: 0.7 });
-      a.area([[1, 1], [stress, 1], [1, exp(-X)]], { colour: "violet", fade: 0.16 }); line(X, { colour: "violet", width: 2.5 });
-      run(g, a, 1, 1, stress, "blue", RIM); rise(g, a, 1, 1, exp(-X), "red", RIM); a.point(1, 1, { colour: "ink" }); a.point(stress, 1, { colour: "blue" }); a.point(1, exp(-X), { colour: "red" });
+      if (e) a.area([[1, 1], [stress, 1], [1, exp(-X)]], { colour: "violet", fade: 0.16 });
+      line(X, { colour: "violet", width: 2.5 });
+      run(g, a, 1, 1, stress, "blue", { rim: RIM, foot: RIM }); rise(g, a, 1, 1, exp(-X), "red", { rim: RIM, foot: RIM, side: -13 }); a.point(1, 1, { colour: "ink" }); a.point(stress, 1, { colour: "blue" }); a.point(1, exp(-X), { colour: "red" });
       if (X > 0.5) { a.label(exp(X / EXPONENT / 2), 1, "Δ ln [[$sigma]]", { at: "middle", dy: -12 }); a.label(1, exp(-X / 2), "−Δ ln [[$rate]]", { dx: 9, dy: -4 }); }
     },
-    legend: () => [["dot", "ink", "common start"], ["arrow", "blue", "test at constant creep rate: the stress rises"], ["arrow", "red", "creep test at constant stress: the creep rate falls"], ["dot", "blue", "test at constant creep rate, at the chosen strain"], ["dot", "red", "creep test, at the chosen strain"], ["line", "violet", "constant state at the chosen strain, slope [[$rapidexponent]] = 10"], ["line", "soft", "constant state at 0, 0.05, 0.1, 0.2, 0.3 and 0.5 % of creep strain"]],
+    legend: ({ e }) => [["dot", "ink", "common start"], ...only([e, ["arrow", "blue", "test at constant creep rate: the stress rises"]], [e, ["arrow", "red", "creep test at constant stress: the creep rate falls"]]), ["dot", "blue", "test at constant creep rate, at the chosen strain"], ["dot", "red", "creep test, at the chosen strain"], ["line", "violet", "constant state at the chosen strain, slope [[$rapidexponent]] = 10"], ...only([e, ["area", "violet", "triangle of the two changes at equal strain"]]), ["line", "soft", "constant state at 0, 0.05, 0.1, 0.2, 0.3 and 0.5 % of creep strain"]],
     values: ({ e }) => { const X = hardened(e); return [[num(X / EXPONENT, 3), "increase of ln [[$sigma]] at constant creep rate"], [num(X, 2), "decrease of ln [[$rate]] in creep"], [X ? num(EXPONENT, 1) : "–", "second value divided by the first: [[$rapidexponent]]"]]; },
     caption: () => "Calculated for [[$rate]] proportional to [[$sigma]]^{10} exp(−[[$state]]) with a state that depends on the creep strain only, here assumed as [[$state]] = 1.5 [1 − exp(−[[$strain]]/0.25 %)]. At equal creep strain both tests are in the same state and lie on one line of constant state. The two arrows are the sides of a triangle with the slope [[$rapidexponent]]. This is equation [[:e7]], which is for small changes. It holds for the whole arrows here, because the exponent is constant and the state depends on the strain only."
   });
@@ -150,36 +157,37 @@
 
   // Creep law of Theorem 7 with k = 3 and F = exp(7 y): exponent 3 + 7 y at the ratio y of stress and strength
   const BASE = 3, FORM = 7, creepLaw = (stress, strength) => stress ** BASE * exp(FORM * (stress / strength - 1));
+  const RATES = { from: 0.1, to: 20, log: true }, moved = (p) => risen(RATES, 356, 1, creepLaw(1, 1 + p / 100));
   Book.figure("strength-shift", {
     alt: "Creep rate against stress for two strengths of the initial state", height: 440,
     controls: { p: { label: "Change of the strength [[$initialstrength]], %", min: -10, max: 10, step: 1, value: -8 } },
     draw({ p }, g) {
-      const a = g.axes({ x: { from: 0.8, to: 1.25, log: true, ticks: ticks(0.8, 0.9, 1, 1.1, 1.2), label: "stress [[$sigma]]/[[$sigma]]_{1}" }, y: { from: 0.1, to: 20, log: true, ticks: ticks(0.1, 0.3, 1, 3, 10), label: "creep rate [[$rate]]/[[$rate]]_{1}" } }), s = 1 + p / 100;
+      const a = g.axes({ x: { from: 0.8, to: 1.25, log: true, ticks: ticks(0.8, 0.9, 1, 1.1, 1.2), label: "stress [[$sigma]]/[[$sigma]]_{1}" }, y: { ...RATES, ticks: ticks(0.1, 0.3, 1, 3, 10), label: "creep rate [[$rate]]/[[$rate]]_{1}" } }), s = 1 + p / 100;
       a.curve((x) => creepLaw(x, 1), { colour: "blue", width: 3 }); a.curve((x) => creepLaw(x, s), { colour: "red", width: 3 });
       a.curve((x) => x ** BASE, { colour: "violet", dash: true, width: 1.8 });
-      rise(g, a, 1, 1, creepLaw(1, s), "ink", RIM); a.point(1, 1, { colour: "blue" }); a.point(1, creepLaw(1, s), { colour: "red" }); if (p) a.point(s, creepLaw(s, s), { colour: "red", open: true, size: 5 });
+      rise(g, a, 1, 1, creepLaw(1, s), "ink", { rim: RIM, foot: RIM }); a.point(1, 1, { colour: "blue" }); a.point(1, creepLaw(1, s), { colour: "red" }); if (p) a.point(s, creepLaw(s, s), { colour: "red", open: true, size: 5 });
     },
-    legend: () => [["line", "blue", "strength before the change"], ["line", "red", "strength after the change"], ["dot", "blue", "creep rate at the stress [[$sigma]]_{1} before the change"], ["dot", "red", "creep rate at the same stress after it"], ["arrow", "ink", "change of the creep rate at this stress"], ["open", "red", "point with the ratio [[$sigma]]/[[$initialstrength]] of the blue point"], ["dash", "violet", "slope [[$baseexponent]] = 3: points with this ratio for all strengths"]],
+    legend: ({ p }) => [["line", "blue", "strength before the change"], ["line", "red", "strength after the change"], ["dot", "blue", "creep rate at the stress [[$sigma]]_{1} before the change"], ["dot", "red", "creep rate at the same stress after it"], ...only([moved(p), ["arrow", "ink", "change of the creep rate at this stress"]], [p, ["open", "red", "point with the ratio [[$sigma]]/[[$initialstrength]] of the blue point"]]), ["dash", "violet", "slope [[$baseexponent]] = 3: points with this ratio for all strengths"]],
     values: ({ p }) => { const s = 1 + p / 100; return [[num(creepLaw(1, s), 2), "ratio of the creep rates at the stress [[$sigma]]_{1}"], [num(exp(-FORM * log(s)), 2), "the same from the slope −([[$n]] − [[$baseexponent]]) = −7 of equation [[:e12]]"]]; },
-    caption: () => "Calculated for equation [[:e11]] with [[$baseexponent]] = 3 and the assumed form [[$form]] = exp(7 [[$sigma]]/[[$initialstrength]]). At the stress [[$sigma]]_{1} the exponent is [[$n]] = 10. A change of the strength moves the whole curve along lines of the slope [[$baseexponent]]. For a small change, ln [[$rate]] at constant stress therefore changes by −([[$n]] − [[$baseexponent]]) times the change of ln [[$initialstrength]]. The second value is close to the first for small changes only."
+    caption: ({ p }) => "Calculated for equation [[:e11]] with [[$baseexponent]] = 3 and the assumed form [[$form]] = exp(7 [[$sigma]]/[[$initialstrength]]). At the stress [[$sigma]]_{1} the exponent is [[$n]] = 10. A change of the strength moves the whole curve along lines of the slope [[$baseexponent]]. For a small change, ln [[$rate]] at constant stress therefore changes by −([[$n]] − [[$baseexponent]]) times the change of ln [[$initialstrength]]. The second value is close to the first for small changes only." + short(p, moved(p), "the change of the creep rate")
   });
 
   // --- [[rupture-time-scale]] ----------------------------------------------------------------------------------
 
   /** Difference of −1/(RT) between two temperatures in °C, mol/kJ. An activation energy multiplied by it is a change of a logarithm. */
   const ease = (celsius, from) => (1 / (from + KELVIN) - 1 / (celsius + KELVIN)) / GAS;
+  const RELATIVE = { from: 1e-4, to: 10, log: true }, COLD = ease(550, 650), differ = (q) => risen(RELATIVE, 346, exp(400 * COLD), exp(q * COLD));
   Book.figure("two-energies", {
     alt: "Minimum creep rate and reciprocal time to rupture against the temperature, with two activation energies", height: 430,
     controls: { q: { label: "Activation energy of rupture [[$ruptureenergy]], kJ/mol", min: 250, max: 450, step: 10, value: 300 } },
     draw({ q }, g) {
-      const a = g.axes({ x: { from: ease(520, 650), to: ease(680, 650), ticks: [550, 575, 600, 625, 650, 675].map((c) => [ease(c, 650), String(c)]), label: "temperature in °C, on the scale of −1/([[$R]][[$T]])" }, y: { from: 1e-4, to: 10, log: true, ticks: decades(-4, 1), label: "rate divided by its value at 650 °C" } });
-      const cold = ease(550, 650);
-      a.up(cold, { colour: "soft" }); a.curve((z) => exp(400 * z), { colour: "blue", width: 3 }); a.curve((z) => exp(q * z), { colour: "red", width: 3 });
-      rise(g, a, cold, exp(400 * cold), exp(q * cold), "ink", RIM); a.point(0, 1, { colour: "ink" }); a.point(cold, exp(400 * cold), { colour: "blue" }); a.point(cold, exp(q * cold), { colour: "red" });
+      const a = g.axes({ x: { from: ease(520, 650), to: ease(680, 650), ticks: [550, 575, 600, 625, 650, 675].map((c) => [ease(c, 650), String(c)]), label: "temperature in °C, on the scale of −1/([[$R]][[$T]])" }, y: { ...RELATIVE, ticks: decades(-4, 1), label: "rate divided by its value at 650 °C" } });
+      a.up(COLD, { colour: "soft" }); a.curve((z) => exp(400 * z), { colour: "blue", width: 3 }); a.curve((z) => exp(q * z), { colour: "red", width: 3 });
+      rise(g, a, COLD, exp(400 * COLD), exp(q * COLD), "ink", { rim: RIM, foot: RIM }); a.point(0, 1, { colour: "ink" }); a.point(COLD, exp(400 * COLD), { colour: "blue" }); a.point(COLD, exp(q * COLD), { colour: "red" });
     },
-    legend: () => [["line", "blue", "minimum creep rate [[$minrate]], slope [[$Q]] = 400 kJ/mol"], ["line", "red", "reciprocal time to rupture 1/[[$tr]], slope [[$ruptureenergy]]"], ["dot", "ink", "test temperature, both quantities measured"], ["dash", "soft", "temperature of the component, 550 °C"], ["dot", "blue", "minimum creep rate there"], ["dot", "red", "reciprocal time to rupture there"], ["arrow", "ink", "error of the life at 550 °C if it is converted with [[$Q]] in place of [[$ruptureenergy]]"]],
-    values: ({ q }) => { const z = ease(550, 650); return [[num(exp(-400 * z), 0), "factor from 650 to 550 °C with [[$Q]]"], [num(exp(-q * z), 0), "factor on the life with [[$ruptureenergy]]"], [num(exp((q - 400) * z), 1), "first factor divided by the second"]]; },
-    caption: () => "Calculated with equations [[:e1]] and [[:e2]] at constant stress and assumed activation energies. Both quantities are divided by their values at 650 °C. The slope of each line is an activation energy. If the two slopes are equal, the lines coincide and one energy converts both. If they differ, the lines separate more, the further the temperature is from that of the test."
+    legend: ({ q }) => [["line", "blue", "minimum creep rate [[$minrate]], slope [[$Q]] = 400 kJ/mol"], ["line", "red", "reciprocal time to rupture 1/[[$tr]], slope [[$ruptureenergy]]"], ["dot", "ink", "test temperature, both quantities measured"], ["dash", "soft", "temperature of the component, 550 °C"], ["dot", "blue", "minimum creep rate there"], ["dot", "red", "reciprocal time to rupture there"], ...only([differ(q), ["arrow", "ink", "error of the life at 550 °C if it is converted with [[$Q]] in place of [[$ruptureenergy]]"]])],
+    values: ({ q }) => { const z = COLD; return [[num(exp(-400 * z), 0), "factor from 650 to 550 °C with [[$Q]]"], [num(exp(-q * z), 0), "factor on the life with [[$ruptureenergy]]"], [num(exp((q - 400) * z), 1), "first factor divided by the second"]]; },
+    caption: ({ q }) => "Calculated with equations [[:e1]] and [[:e2]] at constant stress and assumed activation energies. Both quantities are divided by their values at 650 °C. The slope of each line is an activation energy. If the two slopes are equal, the lines coincide and one energy converts both. If they differ, the lines separate more, the further the temperature is from that of the test." + short(q - 400, differ(q), "the error of the life")
   });
 
   // --- [[common-factor]] ---------------------------------------------------------------------------------------
@@ -201,7 +209,7 @@
       a.line(FINE.map((u) => [hardening(u), damage(u)]), { colour: "ink", width: 2 }); a.point(0, 0, { colour: "ink", open: true }); a.label(0, 0, "start", { dx: 12, dy: -12 });
       WARM.toReversed().forEach(([colour, factor], i) => { const u = Math.min(LIFE, (factor * t * LIFE) / 4); a.point(hardening(u), damage(u), { colour, size: 9 - 1.5 * i }); });
     },
-    legend: () => [["line", "ink", "path of the state at one value of [[$sigma]]/[[$strength]], the same at all temperatures"], ["open", "ink", "start of the test"], ...WARM.map(([colour, factor], i) => ["dot", colour, `state at the time [[$t]] at [[$T]]_{${i + 1}}, factor *D* = ${factor}`]), ["dash", "ink", "criterion of rupture"]],
+    legend: () => [["line", "ink", "path of the state at one value of [[$sigma]]/[[$strength]], the same at all temperatures"], ["open", "ink", "start of the test"], ...WARM.map(([colour, factor], i) => ["dot", colour, `state at the time [[$t]] at [[$T]]_{${i + 1}}, factor *D* = ${factor}`]), ["dash", "ink", "criterion of rupture"], ["area", "soft", "states after rupture, not reached"]],
     values: ({ t }) => WARM.map(([, factor], i) => [factor * t >= 4 ? "ruptured" : `${num(25 * factor * t, 0)} %`, `used part of the life at [[$T]]_{${i + 1}}`]),
     caption: () => `Calculated for equation [[:e1]] with one factor *D* and two state variables. Assumed: *z*_{1} approaches 1 at the rate *D* (1 − *z*_{1})/(1.5 [[$t]]_{0}), *z*_{2} grows at the rate ${num(SPEED, 4)} *D*/[[[$t]]_{0} (1 − *z*_{2})^{3}], and rupture occurs at *z*_{2} = ${LIMIT}, after the time ${LIFE} [[$t]]_{0}/*D*. The three tests have the same [[$sigma]]/[[$strength]] at the temperatures [[$T]]_{1} < [[$T]]_{2} < [[$T]]_{3}. The temperature changes only the speed along the path, and not the path.`
   });
@@ -237,26 +245,27 @@
         const n = [CREEP.n, CREEP.t][i], up = exp(CREEP.energy * STEP), all = up * exp(h * n * STEP), left = exp(-h * STEP);
         const a = g.axes({ box, x: { from: 0.5, to: 1.3, log: true, ticks: ticks(0.5, 0.6, 0.8, 1, 1.2), label: "stress [[$sigma]]/[[$sigma]]_{0}" }, y: { from: 0.03, to: 2000, log: true, ticks: decades(-1, 3), label: name[i] } });
         a.curve((s) => s ** n, { colour: "blue", width: 3 }); a.curve((s) => up * s ** n, { colour: "soft", dash: true, width: 2, to: 1 }); a.curve((s) => all * s ** n, { colour: "red", width: 3 });
-        rise(g, a, 1, 1, up, "ink", Math.max(0, RIM - Math.abs(a.Y(all) - a.Y(up)))); rise(g, a, 1, up, all, "gold", RIM); if (left < 0.99) run(g, a, up, 1, left, "violet");
+        rise(g, a, 1, 1, up, "ink", { foot: RIM, rim: Math.max(0, RIM - Math.abs(a.Y(all) - a.Y(up))) }); rise(g, a, 1, up, all, "gold", { rim: RIM }); run(g, a, up, 1, left, "violet");
         a.label(1, up ** 0.5, "[[$QD]]", { dx: 9, dy: 5 }); if (h >= 20) a.label(1, up * (all / up) ** 0.5, term[i], { dx: 9, dy: 6 }); a.point(1, 1, { colour: "blue" }); a.point(1, all, { colour: "red" });
       });
     },
-    legend: () => [["line", "blue", "600 °C"], ["line", "red", "650 °C"], ["dot", "blue", "rate at 600 °C and [[$sigma]]_{0}"], ["dot", "red", "rate at 650 °C and [[$sigma]]_{0}"], ["dash", "soft", "600 °C, multiplied by the ratio of the factors *D* only, drawn up to [[$sigma]]_{0}"], ["arrow", "ink", "effect of the factor, equal in both graphs"], ["arrow", "violet", "shift to lower stress by the lower strength, equal in both graphs"], ["arrow", "gold", "effect of this shift on the rate: the shift times the slope, [[$n]] = 8 or [[$ruptureexponent]] = 5"]],
+    legend: ({ h }) => [["line", "blue", "600 °C"], ["line", "red", "650 °C"], ["dot", "blue", "rate at 600 °C and [[$sigma]]_{0}"], ["dot", "red", "rate at 650 °C and [[$sigma]]_{0}"], ["dash", "soft", "600 °C, multiplied by the ratio of the factors *D* only, drawn up to [[$sigma]]_{0}"], ["arrow", "ink", "effect of the factor, equal in both graphs"], ...only([h, ["arrow", "violet", "shift to lower stress by the lower strength, equal in both graphs"]], [h, ["arrow", "gold", "effect of this shift on the rate: the shift times the slope, [[$n]] = 8 or [[$ruptureexponent]] = 5"]])],
     values: ({ h }) => [[num(CREEP.energy + h * CREEP.n, 0), "[[$Q]] = [[$QD]] + [[$strengthdrop]] [[$n]], kJ/mol"], [num(CREEP.energy + h * CREEP.t, 0), "[[$ruptureenergy]] = [[$QD]] + [[$strengthdrop]] [[$ruptureexponent]], kJ/mol"], [num(h * (CREEP.n - CREEP.t), 0), "[[$Q]] − [[$ruptureenergy]], equation [[:e5]], kJ/mol"]],
     caption: () => "Calculated for power laws with the assumed values [[$n]] = 8, [[$ruptureexponent]] = 5, [[$QD]] = 300 kJ/mol and a constant [[$strengthdrop]]. The vertical arrows are at the constant stress [[$sigma]]_{0}. Both rates are divided by their values at 600 °C and this stress. One factor moves both isotherms upwards by the same amount. A strength that decreases with temperature moves both to the left by the same amount, and the steeper isotherm then rises more at constant stress."
   });
 
+  const LIVES = { from: 0.0006, to: 5, log: true }, apart = ({ m, e }) => risen(LIVES, 346, 1, 10 ** (e * (m - 1)));
   Book.figure("one-relation", {
     alt: "Time to rupture against minimum creep rate for two tests with one factor and the Monkman-Grant line through one of them", height: 430,
     controls: { m: { label: "Exponent of the Monkman-Grant relation [[$mgexponent]]", min: 0.5, max: 1.2, step: 0.05, value: 0.75 }, e: { label: "Ratio of the factors *q* = *D*([[$T]]_{1})/*D*([[$T]]_{2})", min: 0.3, max: 2, step: 0.1, value: 1.5, show: (v) => num(10 ** v, v < 1 ? 1 : 0) } },
     draw({ m, e }, g) {
-      const q = 10 ** e, a = g.axes({ x: { from: 0.3, to: 1000, log: true, ticks: decades(0, 3), label: "minimum creep rate [[$minrate]], test 2 = 1" }, y: { from: 0.0006, to: 5, log: true, ticks: decades(-3, 0), label: "time to rupture [[$tr]], test 2 = 1" } });
-      a.curve((r) => 1 / r, { colour: "ink", dash: true, width: 2 }); a.curve((r) => r ** -m, { colour: "blue", width: 3 }); rise(g, a, q, q ** -m, 1 / q, "gold", RIM); a.point(1, 1, { colour: "ink" }); a.point(q, 1 / q, { colour: "red" });
+      const q = 10 ** e, a = g.axes({ x: { from: 0.3, to: 1000, log: true, ticks: decades(0, 3), label: "minimum creep rate [[$minrate]], test 2 = 1" }, y: { ...LIVES, ticks: decades(-3, 0), label: "time to rupture [[$tr]], test 2 = 1" } });
+      a.curve((r) => 1 / r, { colour: "ink", dash: true, width: 2 }); a.curve((r) => r ** -m, { colour: "blue", width: 3 }); rise(g, a, q, q ** -m, 1 / q, "gold", { rim: RIM }); a.point(1, 1, { colour: "ink" }); a.point(q, 1 / q, { colour: "red" });
       a.label(1, 1, "test 2, [[$T]]_{2}", { dx: 10, dy: -8 }); a.label(q, 1 / q, "test 1, [[$T]]_{1}", m < 1 ? { dx: -10, dy: 14, at: "end" } : { dx: 10, dy: -8 });
     },
-    legend: () => [["dash", "ink", "one factor, same [[$sigma]]/[[$strength]], other temperatures: slope −1"], ["line", "blue", "Monkman-Grant relation through test 2: slope −[[$mgexponent]]"], ["dot", "ink", "test 2"], ["dot", "red", "test 1"], ["arrow", "gold", "deviation of test 1 from this relation"]],
+    legend: (v) => [["dash", "ink", "one factor, same [[$sigma]]/[[$strength]], other temperatures: slope −1"], ["line", "blue", "Monkman-Grant relation through test 2: slope −[[$mgexponent]]"], ["dot", "ink", "test 2"], ["dot", "red", "test 1"], ...only([apart(v), ["arrow", "gold", "deviation of test 1 from this relation"]])],
     values: ({ m, e }) => [[num(10 ** (e * (m - 1)), 2), "[[$minrate]]^{[[$mgexponent]]} [[$tr]] of test 1 divided by that of test 2, *q*^{[[$mgexponent]]−1}"], [m === 1 ? "both tests" : "test 2 only", "on the relation"]],
-    caption: () => "Calculated from statement A for two tests with one factor and the same [[$sigma]]/[[$strength]]. Test 1 has *q* times the minimum creep rate of test 2 and 1/*q* times its life. It lies on a line of slope −1 through test 2, for every creep law of statement A. A relation with another slope contains at most one of the two tests."
+    caption: (v) => "Calculated from statement A for two tests with one factor and the same [[$sigma]]/[[$strength]]. Test 1 has *q* times the minimum creep rate of test 2 and 1/*q* times its life. It lies on a line of slope −1 through test 2, for every creep law of statement A. A relation with another slope contains at most one of the two tests." + short(v.m - 1, apart(v), "the deviation of test 1")
   });
 
   // The steel of `overlapNeeded`: minimum creep rate D y^4 and time to rupture h(y)/(D y^2), h = 2 up to y = 2, 4 - y up to 3, then 1
@@ -340,7 +349,7 @@
     caption: ({ k }) => { // the constants of the text are those of the calculation
       const M = STATE[k], end = (start, stress) => (stress ? `${start} + ${stress} ln [[$sigma]]` : start), law = `the creep rate is [[$sigma]]^{${EXPONENT}} exp(−*y*${k === "2" ? "_{1} − *y*_{2}" : ""}), with [[$sigma]] divided by the final stress`;
       const loads = `In the relaxation, which starts at ${LOADED}, the decrease of [[$sigma]] is equal to the creep strain. At the time zero`;
-      return k === "2" ? `Calculated with an assumed law: ${law}. Two variables start at zero and change with the creep strain: d*y*_{1}/d[[$strain]] = ${M.quick} (${end(M.start, M.stress)} − *y*_{1}) and d*y*_{2}/d[[$strain]] = ${M.limit} − *y*_{2}. The first is fast and approaches a value that increases with the stress. The second is slow and increases. ${loads} the specimens have equal creep rates in different states, because the relaxation left more of the first variable and less of the second. The first variable of specimen 2 then decreases, and its creep rate increases at constant stress. The following curves separate.`
+      return k === "2" ? `Calculated with an assumed law: ${law}. Two variables start at zero and change with the creep strain: d*y*_{1}/d[[$strain]] = ${M.quick} (${end(M.start, M.stress)} − *y*_{1}) and d*y*_{2}/d[[$strain]] = ${M.limit} − *y*_{2}. The first is fast and approaches a value that increases with the stress. The second is slow and increases. ${loads} the specimens have equal creep rates in different states, because the relaxation left more of the first variable and less of the second. The following curves separate. The first variable of specimen 2 decreases after the time zero, and its creep rate at first increases at constant stress. Later it decreases, because the second variable increases.`
         : `Calculated with an assumed law: ${law}. One variable starts at zero and increases with the creep strain: d*y*/d[[$strain]] = ${M.quick} (${end(M.start, M.stress)} − *y*). ${loads} both specimens are in the same state, whatever their histories were, and the following curves coincide, as in [[:e1]]. They are drawn with different widths.`;
     }
   });

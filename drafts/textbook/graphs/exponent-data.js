@@ -50,7 +50,7 @@
     alt: "Creep rates of several temperatures on one curve after scaling of the stress with a strength", height: 420,
     controls: { h: { label: "Temperature dependence of the strength, θ in kJ/mol", min: 0, max: 90, step: 1, value: 6 } }, choices: { p: PRODUCTS },
     draw({ p, h }, g) {
-      const o = scaled(p, h), x = o.points.map(q => q[0]), lo = Math.min(...x), hi = Math.max(...x), a = g.axes({ x: { from: 25, to: 400, log: true, ticks: ticks(30, 50, 100, 200, 400), label: "reduced stress [[$sigma]] [[$strength]]([[$T]]_{m}) / [[$strength]]([[$T]]), MPa" }, y: { from: 1e-9, to: 1e-1, log: true, ticks: decades(-9, -1, 2), label: "[[$minrate]] exp[([[$Q]]′/[[$R]])(1/[[$T]] − 1/[[$T]]_{m})], 1/h" } });
+      const o = scaled(p, h), x = o.points.map(q => q[0]), lo = Math.min(...x), hi = Math.max(...x), a = g.axes({ x: { from: 25, to: 400, log: true, ticks: ticks(30, 50, 100, 200, 400), label: "reduced stress [[$sigma]] [[$strength]]([[$T]]_{m}) / [[$strength]]([[$T]]), MPa" }, y: { from: 5e-10, to: 1e-1, log: true, ticks: decades(-9, -1, 2), label: "[[$minrate]] exp[([[$Q]]′/[[$R]])(1/[[$T]] − 1/[[$T]]_{m})], 1/h" } });
       a.curve(o.line, { colour: "soft", from: lo, to: hi, width: 2 });
       for (const [u, v, t] of o.points) a.point(u, v, { colour: tone[t], size: 4.5, title: `${t} °C` });
     },

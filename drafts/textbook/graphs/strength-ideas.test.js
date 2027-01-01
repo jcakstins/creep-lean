@@ -10,17 +10,19 @@ const own = (file) => Object.entries(load(file).figures).filter(([name]) => file
 const everywhere = ({ controls = {}, choices = {} }) => [...Object.entries(controls).map(([k, c]) => [k, Array.from({ length: Math.round((c.max - c.min) / c.step) + 1 }, (_, i) => +(c.min + i * c.step).toFixed(6))]), ...Object.entries(choices).map(([k, c]) => [k, c.options.map(([value]) => value)])]
   .reduce((all, [k, list]) => all.flatMap((v) => list.map((x) => ({ ...v, [k]: x }))), [{}]);
 
-/** Draws a figure on axes in pixels that look at their numbers, and returns what was drawn. The book leaves out points outside of the axes without a word. */
+/** Draws a figure on axes in pixels that look at their numbers, and returns what was drawn. The book leaves out points outside of the axes, and only its caption counts them. */
 function draw(figure, v, width) {
   const where = `${figure.alt} at ${JSON.stringify(v)}, ${width} px`, marks = [], height = typeof figure.height === "function" ? figure.height(width) : figure.height;
   const look = (what) => { for (const x of what.flat(3)) if (typeof x === "number") assert.ok(Number.isFinite(x), `a number of ${where}`); };
-  const mark = (kind, colour, more) => marks.push({ kind, colour, ...more }), stroke = ({ colour, dash } = {}) => mark(dash ? "dash" : "line", colour);
+  const mark = (kind, colour, more) => marks.push({ kind, colour, ...more }), kind = ({ dash } = {}) => (dash ? "dash" : "line");
   const pen = { width, arrow: (x1, y1, x, y, { colour } = {}) => { look([x1, y1, x, y]); mark("arrow", colour, { x, y }); }, dot: (...p) => look(p.slice(0, 2)), text: () => {}, raw: () => {} };
   pen.axes = ({ box: [l, t, r, b] = [54, 34, width - 14, height - 50], x, y }) => {
     assert.ok(x.from < x.to && y.from !== y.to);
     const scale = (q, from, to) => (q.log ? (u) => from + (log(u / q.from) / log(q.to / q.from)) * (to - from) : (u) => from + ((u - q.from) / (q.to - q.from)) * (to - from)), X = scale(x, l, r), Y = scale(y, b, t);
-    const point = (u, w, { colour = "blue", open, size = 6 } = {}) => { look([u, w]); mark(open ? "open" : "dot", colour, { x: X(u), y: Y(w), size, inside: X(u) >= l - 0.01 && X(u) <= r + 0.01 && Math.min(t, b) - 0.01 <= Y(w) && Y(w) <= Math.max(t, b) + 0.01 }); };
-    return { X, Y, point, line: (p, s) => { look(p); stroke(s); }, area: look, across: (p, { colour = "ink", dash = true } = {}) => { look([p]); stroke({ colour, dash }); }, up: (p, { colour = "ink", dash = true } = {}) => { look([p]); stroke({ colour, dash }); }, label: (...p) => look(p.slice(0, 2)), error: (...p) => look(p), curve: (f, s = {}) => { const { from = x.from, to = x.to } = s; look([from, (from + to) / 2, to].map((q) => f(q))); stroke(s); } };
+    const holds = ([u, w]) => X(u) >= l - 0.01 && X(u) <= r + 0.01 && Y(w) >= Math.min(t, b) - 0.01 && Y(w) <= Math.max(t, b) + 0.01; // as the book does, a part of a line that is outside is not drawn
+    const stroke = (p, s) => { if (p.some((q, i) => i && holds(q) && holds(p[i - 1]))) mark(kind(s), s?.colour); };
+    const point = (u, w, { colour = "blue", open, size = 6 } = {}) => { look([u, w]); mark(open ? "open" : "dot", colour, { x: X(u), y: Y(w), size, inside: holds([u, w]) }); };
+    return { X, Y, point, line: (p, s) => { look(p); stroke(p, s); }, area: (p, { colour } = {}) => { look(p); mark("area", colour); }, across: (p, { colour = "ink", dash = true } = {}) => { look([p]); mark(kind({ dash }), colour); }, up: (p, { colour = "ink", dash = true } = {}) => { look([p]); mark(kind({ dash }), colour); }, label: (...p) => look(p.slice(0, 2)), error: (...p) => look(p), curve: (f, s = {}) => { const { from = x.from, to = x.to } = s, path = Array.from({ length: 81 }, (_, i) => (x.log ? from * (to / from) ** (i / 80) : from + ((to - from) * i) / 80)).map((q) => [q, f(q)]); look(path); stroke(path, s); } };
   };
   figure.draw(v, pen);
   for (const part of ["legend", "values", "caption"]) if (figure[part]) assert.doesNotMatch(JSON.stringify(figure[part](v)), /NaN|undefined|Infinity/);
@@ -30,17 +32,25 @@ for (const file of ["strength-ideas.js", "strength-evolution.js", "rupture-time-
   for (const figure of Object.values(load(file).figures)) for (const v of settings(figure)) for (const width of [358, 820]) draw(figure, v, width);
 });
 
-test("the pictures of the ideas hide no point, no head of an arrow and no meaning", () => {
+const named = ([kind, colour], m) => (kind === m.kind || (kind === "thick" && m.kind === "line")) && (colour === m.colour || (colour === "soft" && m.colour !== "ink"));
+test("the pictures of the ideas hide no point and no head of an arrow, and every mark has an entry in the legend and every entry a mark", () => {
   for (const file of ["strength-ideas.js", ...Object.keys(IDEAS)]) for (const [name, figure] of own(file)) for (const v of everywhere(figure)) for (const width of [358, 820]) {
     const { marks, where } = draw(figure, v, width), legend = figure.legend(v);
     for (const m of marks) {
       if (m.inside !== undefined) assert.ok(m.inside, `${name}: a ${m.colour} point outside of the axes of ${where}`);
       if (m.kind === "arrow") for (const p of marks) if (p.size) assert.ok(Math.hypot(p.x - m.x, p.y - m.y) >= p.size, `${name}: a ${p.colour} point covers the head of an arrow of ${where}`);
       // "soft" in the legend stands for a mark in the colours of its curves. Ink has no curve of its own.
-      const named = ([kind, colour]) => (kind === m.kind || (kind === "thick" && m.kind === "line")) && (colour === m.colour || (colour === "soft" && m.colour !== "ink"));
-      assert.ok(legend.some(named), `${name}: no ${m.kind} in ${m.colour} in the legend of ${where}`);
+      assert.ok(legend.some((entry) => named(entry, m)), `${name}: no ${m.kind} in ${m.colour} in the legend of ${where}`);
     }
+    for (const entry of legend) assert.ok(marks.some((m) => named(entry, m)), `${name}: an entry "${entry[2]}" without a mark in ${where}`);
     for (const [value] of figure.values?.(v) ?? []) assert.doesNotMatch(value, /^[-−]0(\.0*)?( |$)/, `${name}: ${value} in ${where}`);
+  }
+});
+
+test("the figures of measured values draw every point", () => {
+  for (const [file, name] of [["strength-evolution.js", "relaxation-measured"], ["foundations.js", "monkman-grant"], ["exponent-data.js", "g91-scale"]]) {
+    const figure = load(file).figures[name];
+    for (const v of everywhere(figure)) { const { marks, where } = draw(figure, v, 820), points = marks.filter((m) => m.size); assert.ok(points.length && points.every((m) => m.inside), `${name}: a point outside of the axes of ${where}`); }
   }
 });
 
@@ -97,12 +107,13 @@ test("with one state variable equal stress and creep rate give equal curves, wit
   for (const k of [1, 2]) { const { before: [creep, relaxed], after: [one, two] } = M.specimens(k); near(creep.at(-1).rate, relaxed.at(-1).rate, 2e-3, "equal creep rates"); near(relaxed.at(-1).stress, 1, 1e-6, "equal stresses"); near(one[0].rate, two[0].rate, 2e-3, "start of the comparison"); }
   const ratio = (k, i) => M.specimens(k).after[1][i].rate / M.specimens(k).after[0][i].rate;
   for (const i of [50, 100, 300]) near(ratio(1, i), 1, 3e-3, "one variable"); assert.ok(ratio(2, 100) > 1.4 && ratio(2, 300) > 1);
-  // The words of the caption: the variable of one specimen that approaches its value from above decreases, and its creep rate increases at constant stress
+  // The words of the caption: the variable of one specimen that approaches its value from above decreases, and its creep rate at first increases at constant stress
   const falls = (list, i) => list.every((p, j) => !j || p.state[i] < list[j - 1].state[i]), grows = (list, i) => list.every((p, j) => !j || p.state[i] > list[j - 1].state[i]);
   for (const list of [...M.specimens(1).before, ...M.specimens(1).after]) assert.ok(grows(list, 1), "one variable increases");
   const { before, after: [creep, relaxed] } = M.specimens(2); for (const list of [...before, creep, relaxed]) assert.ok(grows(list, 2), "the slow variable increases");
   assert.ok(falls(relaxed, 1) && grows(creep, 1), "the fast variable after the time zero"); assert.ok(relaxed[0].state[1] > creep[0].state[1] && relaxed[0].state[2] < creep[0].state[2], "different states");
-  near(Math.max(...relaxed.map((p) => p.rate)) / relaxed[0].rate, 1.22, 0.01, "increase of the creep rate"); near(M.specimens(2).before[1][0].stress, 1.4, 1e-12, "first stress");
+  const rates = relaxed.map((p) => p.rate), top = rates.indexOf(Math.max(...rates)); near(rates[top] / rates[0], 1.22, 0.01, "increase of the creep rate"); near(relaxed[top].t, 4.9, 0.03, "its end");
+  assert.ok(rates.every((v, i) => !i || (i <= top ? v > rates[i - 1] : v < rates[i - 1])), "the creep rate increases first and decreases later"); near(rates[200] / rates[0], 0.84, 0.01, "at 20 units of time"); near(rates[300] / rates[0], 0.69, 0.01, "at the end"); near(M.specimens(2).before[1][0].stress, 1.4, 1e-12, "first stress");
   for (const k of ["1", "2"]) for (const word of [`= ${M.STATE[k].quick} (`, `starts at 1.4`]) assert.ok(M.figures["equal-rate-test"].caption({ k }).includes(word), word);
 });
 

@@ -140,7 +140,7 @@
   Book.figure("monkman-grant", {
     alt: "Measured time to rupture against the minimum creep rate of Type 304 steel", height: 410,
     draw(v, g) {
-      const d = Book.data("foundations"), p = d.tests.filter(t => t[3]), f = d.monkman, a = g.axes({ x: { from: 1e-7, to: 1, log: true, ticks: Book.decades(-7, 0), label: "minimum creep rate [[$minrate]] in 1/h" }, y: { from: 1, to: 1e5, log: true, ticks: Book.decades(0, 5), label: "time to rupture [[$tr]] in h" } });
+      const d = Book.data("foundations"), p = d.tests.filter(t => t[3]), f = d.monkman, a = g.axes({ x: { from: 1e-7, to: 1, log: true, ticks: Book.decades(-7, 0), label: "minimum creep rate [[$minrate]] in 1/h" }, y: { from: 0.5, to: 1e5, log: true, ticks: Book.decades(0, 5), label: "time to rupture [[$tr]] in h" } });
       const mx = p.reduce((s, t) => s + Math.log(t[2]), 0) / p.length, my = f.intercept + f.slope * mx;
       for (const [c, , e, t] of p) a.point(e, t, { colour: colours[c], size: 5 });
       a.curve(e => Math.exp(my - Math.log(e) + mx), { dash: true, colour: "soft", width: 2 }); a.curve(e => Math.exp(f.intercept) * e ** f.slope, { from: 2e-7, to: 0.4, colour: "ink" });
