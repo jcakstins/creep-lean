@@ -14,7 +14,7 @@ loading in the plane, which includes the opening mode, the energy flux cannot se
 
 | File | Content |
 |---|---|
-| [`CrackTipEnergy.lean`](CrackTipEnergy.lean) | Definitions, T1, T2, T3 and an example with numbers for T1 and for T3 |
+| [`CrackTipEnergy.lean`](CrackTipEnergy.lean) | What is proved, and which file of [`CrackTipEnergy`](CrackTipEnergy) has it: definitions, T1, T2, T3 and examples with numbers for T1 and for T3 |
 | [`tip_numbers.py`](tip_numbers.py) | Attempts to break T1 with numbers, Tables 1 to 3 |
 | [`opening_mode.py`](opening_mode.py) | The algebra of T3 derived again, Tables 4 and 5 |
 
