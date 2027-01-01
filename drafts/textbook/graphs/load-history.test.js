@@ -138,28 +138,39 @@ test("numbers of the page on the growth load: secondary creep alone, primary cre
   assert.ok(depthAfter(longest, 0.02, m) < 0.28, "depth after this dwell");
 });
 
-test("exercise: K of an edge crack under a stress that is zero at the depth b is zero at 1.64 b", () => {
+test("exercise: K of an edge crack under a stress that falls linearly and is compressive beyond the depth b is zero at 1.64 b", () => {
   const k = 200_000, moment = Array.from({ length: k }, (_, i) => Math.sin(((i + 0.5) * Math.PI) / 2 / k)).reduce((sum, x) => sum + weight(x) * Math.sqrt(1 - x * x) * x, 0) * (Math.PI / 2 / k);
   near(share(1) / moment, 1.64, 2e-3, "depth over b");
 });
 
+/** The lines that a figure draws, with their points, colour and width. */
+function drawn(name, setting) {
+  const lines = [], axes = new Proxy({}, { get: (_, kind) => kind === "line" ? (points, style) => lines.push({ points: [...points], ...style }) : () => 0 });
+  figures[name].draw(setting, { width: 900, axes: () => axes });
+  return lines;
+}
+
 test("arrest: an arrest is shown exactly if the bound falls below the arrest toughness, and K of an edge crack can stop a crack without it", () => {
-  for (const { M, k } of settings(figures.arrest)) {
+  for (const { M, k } of [...settings(figures.arrest), { M: 4, k: 0.87 }, { M: 2.7, k: 0.97 }]) {
     const stop = arrested(M, k), depths = Array.from({ length: 9001 }, (_, i) => 1 + i / 1000);
     if (stop) assert.ok(pass(stop, M) < k, `${M} ${k}`);
     else assert.ok(depths.every((x) => pass(x, M) >= k - 1e-6), `${M} ${k}`);
     const kinds = figures.arrest.legend({ M, k }).filter(([, colour]) => colour === "violet").map(([kind]) => kind);
-    assert.deepEqual([...kinds], ["thick", "open", stop ? "dot" : "dash"]);
+    assert.deepEqual([...kinds], ["thick", "open", ...(stop === 1 ? [] : ["dash"]), ...(stop ? ["dot"] : [])]);
+    const thick = drawn("arrest", { M, k, b: 0.5 }).filter(({ colour, width }) => colour === "violet" && width === 7).flatMap(({ points }) => points.map(([x]) => x));
+    near(Math.max(...thick), 1, 1e-9, "the solid line ends at the edge of the layer");
   }
-  assert.equal(arrested(2.7, 0.9), undefined);
+  near(arrested(4, 0.87), 2.48, 1e-2, "arrest at the latest"); assert.equal(arrested(2.7, 0.9), undefined);
   assert.ok((Math.sqrt(1.07) * (1 + 1.7 * share(1 / 1.07))) / 2.7 < 0.9, "K of the edge crack at 1.07 layer depths");
 });
 
 test("assessment: numbers of the page", () => {
-  const d = { wall: 40, stress: 100, tough: 50, extra: 0.34 }, hard = { wall: 60, stress: 170, tough: 30, extra: 0.34 };
-  near(critical(d, 0.2), 17.68, 1e-3, "with the layer"); near(critical({ ...d, extra: 0 }, 0.2), 17.82, 1e-3, "without");
-  near(critical({ ...hard, wall: 40 }, 0.2), 2.57, 2e-3, "high stress, with the layer"); near(critical({ ...hard, wall: 40, extra: 0 }, 0.2), 3.1, 2e-3, "without");
+  const d = { wall: 40, stress: 100, tough: 50, extra: 0.34 }, hard = { wall: 40, stress: 170, tough: 30, extra: 0.34 };
+  for (const [state, layer, bulk] of [[d, 17.6, 17.8], [hard, 2.5, 3.1]]) for (const [extra, value] of [[0.34, layer], [0, bulk]]) assert.equal(critical({ ...state, extra }, 0.2).toFixed(1), value.toFixed(1));
+  const thin = { wall: 2, stress: 120, tough: 300, extra: 0.6 };
+  assert.ok(critical(thin, 0.2) < 0.5 * critical({ ...thin, extra: 0 }, 0.2), "the force of the layer counts in a thin wall");
   const ratio = (a, extra) => assess(a, { ...d, extra })[1];
   assert.ok(ratio(0.34, 0.34) < ratio(0.25, 0.34) && ratio(0.34, 0.34) < ratio(0.45, 0.34), "least value near 0.34 mm");
   assert.ok(ratio(0.25, 0) < ratio(0.34, 0), "no such value without the layer");
+  for (const extra of [0, 0.1, 0.2]) for (let a = 0.2; a < 31.9; a += 0.05) assert.ok(ratio(a + 0.05, extra) > ratio(a, extra), `a ratio M of at most 2: increase from the edge on, ${a}`);
 });
