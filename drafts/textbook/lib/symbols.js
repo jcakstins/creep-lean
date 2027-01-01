@@ -1,7 +1,7 @@
 // The quantities of the book. symbols.json gives each its symbol, its meaning and its unit, once: {name: {symbol, meaning, unit}}.
 // A text refers to a quantity by its name, so that a change in symbols.json reaches every page:
 //   in a formula    \name, or the letter itself if the name is one letter
-//   in <symbols>    a line "name", or "name | further words"
+//   in <symbols>    a line "name", "name | further words", or "name | further words | unit" if the unit is another one on this page
 //   in a graph      [[$name]]
 // A symbol can contain other quantities by their names, as in \rate_{\min}, and with the backslash also if the name is one letter: \Q_D.
 const LIST = /<symbols>([\s\S]*?)<\/symbols>/g;
@@ -70,8 +70,9 @@ function inGraph(text, symbols) {
 function row(line, symbols) {
   const columns = line.match(/(?:\$[^$]*\$|[^|$])+/g).map((t) => t.trim()); // a bar inside a formula separates nothing
   if (!line.startsWith("$")) {
-    const [name, further] = columns, { meaning, unit } = find(symbols, name);
-    if (columns.length > 2) throw new Error(`symbol line ${line}: the unit of ${name} stands in symbols.json`);
+    const [name, further, unit = find(symbols, name).unit] = columns, { meaning } = find(symbols, name);
+    if (columns.length > 3) throw new Error(`symbol line ${line}`);
+    if (columns[2] === find(symbols, name).unit) throw new Error(`symbol line ${line}: this unit of ${name} stands in symbols.json`);
     return { name, further, symbol: written(name), meaning: further ? `${meaning}. ${further}` : meaning, unit };
   }
   const symbol = columns[0].match(/^\$([^$]+)\$$/);

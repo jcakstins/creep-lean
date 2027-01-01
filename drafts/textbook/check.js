@@ -16,6 +16,8 @@ function inspect() {
     const box = t.getBoundingClientRect();
     if (box.right > width + 1 || box.left < -1) out.push(`graph label outside the screen: ${t.textContent}`);
   }
+  const text = document.querySelector("main").innerText.match(/.{0,30}(?:NaN|undefined|\[object).{0,30}/);
+  if (text) out.push(`printed by mistake: ${text[0]}`);
   for (const f of document.querySelectorAll("[data-figure]")) {
     const name = f.dataset.figure;
     if (!f.querySelector(".key")) {

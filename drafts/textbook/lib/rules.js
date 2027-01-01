@@ -11,14 +11,15 @@ function formulas(source) {
   return [...text.matchAll(/<eq[^>]*>([\s\S]*?)<\/eq>|\$([^$]+)\$/g)].map((m) => (m[1] || m[2]).replace(/&lt;/g, "<"));
 }
 
-/** Every letter of a formula is defined on the page, in a list of symbols or in a comment `known: a b`. A letter in an index is a label.
+/** Every letter of a formula is defined on the page, in a list of symbols or in a comment `known: a b`. So are the letters in the meanings and
+ * units of the lists, which symbols.json brings to the page. A letter in an index is a label.
  * It is defined too if it is the symbol of a quantity of the list: \sigma_{xy} beside \ahead and \across, whose symbols are x and y. */
 function symbolsAreDefined(source, symbols) {
-  const printedHere = new Set(listed(source, symbols).flatMap((r) => [...letters(printed(r.symbol, symbols), symbols)]));
-  const withoutLabels = (tex) => tex.replace(/_\s*(?:\{[A-Za-z0-9,\s]*\}|[A-Za-z])/g, (index) => ([...index.matchAll(/[A-Za-z]/g)].every(([x]) => printedHere.has(x)) ? " " : index));
   const known = new Set([...source.matchAll(/<!-- known: (.*?) -->/g)].flatMap((m) => m[1].split(/[ ,]+/)));
-  for (const { symbol } of listed(source, symbols)) for (const x of letters(symbol, symbols)) known.add(x);
-  const missing = [...new Set(formulas(source).flatMap((tex) => [...letters(withoutLabels(tex), symbols)]))].filter((x) => !known.has(x));
+  const rows = listed(source, symbols), printedHere = new Set([...known, ...rows.flatMap((r) => [...letters(printed(r.symbol, symbols), symbols)])]);
+  const withoutLabels = (tex) => tex.replace(/_\s*(?:\{[A-Za-z0-9,\s]*\}|[A-Za-z])/g, (index) => ([...index.matchAll(/[A-Za-z]/g)].every(([x]) => printedHere.has(x)) ? " " : index));
+  for (const { symbol } of rows) for (const x of letters(symbol, symbols)) known.add(x);
+  const missing = [...new Set([...formulas(source), ...rows.flatMap((r) => formulas(`${r.meaning} ${r.unit}`))].flatMap((tex) => [...letters(withoutLabels(tex), symbols)]))].filter((x) => !known.has(x));
   return missing.length ? [`symbols without a definition on this page: ${missing.join(" ")}`] : [];
 }
 

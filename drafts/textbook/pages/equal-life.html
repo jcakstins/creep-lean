@@ -7,7 +7,7 @@
 <p>At constant temperature, the rupture stress $\sigma_{\mathrm{r}}$ is the stress that leads to rupture after the time $\tr$. The stress exponent of the life is</p>
 <eq id="e1">n = -\frac{\dd\ln\tr}{\dd\ln\sigma}</eq>
 <symbols>
-n
+n | Here that of the life, $-\dd\ln\tr/\dd\ln\sigma$
 tr
 sigma
 $\sigma_{\mathrm{r}}$ | rupture stress, a function of the time to rupture | MPa
@@ -20,7 +20,7 @@ $\sigma_{\mathrm{r}}$ | rupture stress, a function of the time to rupture | MPa
 $A$ | constant of the life law at a given temperature, $A > 0$ | h MPa$^n$
 $\sigma'$ | stress for ten times the life | MPa
 sigma
-n
+n | Here that of the life, $-\dd\ln\tr/\dd\ln\sigma$
 tr
 </symbols>
 <lean name="HeatsNotes.ruptureStressSlope"></lean>
@@ -33,7 +33,7 @@ tr
 <eq id="e3">\frac{\dd}{\dd\ln\tr}\,\ln\frac{\sigma_{\mathrm r,B}}{\sigma_{\mathrm r,A}} = \frac1{n_A} - \frac1{n_B}</eq></div>
 <symbols>
 $\sigma_{\mathrm r,A}, \sigma_{\mathrm r,B}$ | rupture stresses of heats A and B for the same life | MPa
-n | $n_A$ and $n_B$ are those of heats A and B at the same life
+n | Here that of the life, equation [[:e1]]. $n_A$ and $n_B$ are those of heats A and B at the same life
 tr
 </symbols>
 <ol class="proof">
@@ -54,7 +54,7 @@ minrate
 <p>Equation [[:e3]] is often read as a loss of strength during the test. This does not follow. A material that never changes can show the same behaviour if it has a second mechanism of deformation:</p>
 <eq id="e4">\rate = \left(\frac{\sigma}{S}\right)^{12} + 10^{-3}\left(\frac{\sigma}{100\ \mathrm{MPa}}\right)^{2}</eq>
 <symbols>
-rate
+rate | Here divided by a reference rate | none
 sigma
 $S$ | characteristic strength of the heat in the first mechanism | MPa
 </symbols>

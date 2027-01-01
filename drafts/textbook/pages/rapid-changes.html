@@ -46,6 +46,7 @@ $\zeta(T)$ | part of the logarithm of the strength that depends on temperature o
 strengthdrop | Here of this part of the strength
 durationlaw
 changeenergy
+strength
 </symbols>
 
 <div class="statement"><h3>Theorem 13 (a). Exponent and activation energy after a rapid change</h3><status kind="proved" by="StressExponent.rapidChange StressExponent.softening"></status>
@@ -192,7 +193,7 @@ $L_0,\ L_{\mathrm{a}}$ | logarithm of the minimum creep rate without and with pr
 <p>At one temperature, let $N(\logstress,w)$ be the logarithm of the minimum creep rate at the stress $\euler^{\logstress}$ and the exposure $w$. Let $\logstress_1\lt \logstress_2$ and $w_1\le w_2$. Let $N(\logstress_2,w)$ not decrease with $w$ from $w_1$ to $w_2$, and let $N(\logstress,w_1)$ be differentiable in $\logstress$ from $\logstress_1$ to $\logstress_2$. Let $L_1=N(\logstress_1,w_1)$ and $L_2=N(\logstress_2,w_2)$. Then there is a stress between the two at which</p>
 <eq id="e8">\frac{\pd N}{\pd \logstress}(\logstress,w_1)\le\frac{L_2-L_1}{\logstress_2-\logstress_1}</eq></div>
 <symbols>
-$N(\logstress,w)$ | logarithm of the minimum creep rate. Not the shear modulus | none
+$N(\logstress,w)$ | logarithm of the minimum creep rate | none
 $\logstress_1,\ \logstress_2$ | logarithms of the lower and the higher stress | none
 $w_1,\ w_2$ | exposures of the two tests | h
 $L_1,\ L_2$ | logarithms of the two measured creep rates | none
@@ -208,7 +209,7 @@ $L_1,\ L_2$ | logarithms of the two measured creep rates | none
 <div class="box"><h3>Example: heat 30394 of Grade 91 at 649 °C</h3>
 <p>Without exposure, the minimum creep rate at 62.1 MPa is $1.67\cdot10^{-6}$ 1/h. This test reached rupture after about 19,000 h, so that its exposure is below 25,000 h. After 25,000 h of exposure, the rate at 110.3 MPa is $1.25\cdot10^{-4}$ 1/h. Equation [[:e8]] gives</p>
 <eq>\begin{aligned}&\frac{\ln(1.25\cdot10^{-4}/1.67\cdot10^{-6})}{\ln(110.3/62.1)}\\ &\quad=\frac{4.32}{0.574}=7.5\end{aligned}</eq>
-<p>The standard error is 0.7, from the scatter of single tests. The exponent at constant exposure is at most this value at a stress between the two. The bound counts exposure without stress and under stress equally, which is an assumption.</p></div>
+<p>The standard error is 0.7, from the scatter of single tests. The exponent at constant exposure is at most this value at a stress between the two. The bound rests on two assumptions: exposure without stress and under stress count equally, and exposure does not decrease the minimum creep rate at 110.3 MPa.</p></div>
 
 <h2>Increments of stress on a T91 tube</h2>
 <p>[[@hayakawa-2003()]] increased the stress of constant-load creep tests on a T91 tube by 1 to 10 %, at several strains up to about 7 %. They used the creep rate after the transient that follows each increment. It lasted about 100 s in the one test that is shown in Fig. 2 of the source, at 640 °C. The rates are therefore not those immediately after the change. From the tangent of the creep rate against the stress, the authors define an internal stress. This is a definition:</p>

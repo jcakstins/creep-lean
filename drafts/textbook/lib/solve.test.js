@@ -1,6 +1,5 @@
 const test = require("node:test"), assert = require("node:assert");
-const { solve } = require("./solve");
-const near = (found, known, tol, what) => assert.ok(Math.abs(found - known) <= tol * Math.abs(known), `${what}: ${found} and not ${known}`);
+const { solve } = require("./solve"), { near } = require("./testing");
 const times = (end, k = 200) => Array.from({ length: k + 1 }, (_, i) => (end * i) / k);
 
 test("a relaxing bar with Norton creep follows its closed form", () => {

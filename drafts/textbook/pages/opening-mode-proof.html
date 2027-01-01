@@ -54,7 +54,7 @@ fluxvector | $\fluxvector_x$ and $\fluxvector_y$ are the components
 <eq id="e5">\langle\flux\rangle_r=\int_0^r\frac{2\pointdistance}{r^2}\;\kappa\Big(\frac{\pointdistance^2}{r^2}\Big)\,\flux(\pointdistance)\,\dd\pointdistance</eq>
 <p>A weight is <b>admissible</b> if it is twice differentiable and zero outside $\frac14\lt s\lt1$. Its first derivative is then zero there as well, and both are bounded: $|\kappa|\le H$ and $|\kappa'|\le H$ for some $H$. With $s=\pointdistance^2/r^2$ the total of the weights in [[:e5]] is $\int_0^1\kappa\,\dd s$. Statement (a) below holds for every admissible weight, also for one that changes its sign. For (b) and (c) a weight is used that is nowhere negative and has the total 1.</p>
 <symbols>
-$\langle\flux\rangle_r$ | weighted mean of the flux over the circles between $r/2$ and $r$ | J/m²
+$\langle\flux\rangle_r$ | weighted mean of the flux over the circles between $r/2$ and $r$ | MJ/m²
 pointdistance | Also the radius of a circle in the ring
 $\kappa(s)$ | weight, a function of $s=\pointdistance^2/r^2$. $\kappa'$ is its derivative | none
 $H$ | bound of $\lvert \kappa\rvert$ and $\lvert \kappa'\rvert$ | none
@@ -210,7 +210,7 @@ $[g]$ | difference of a quantity $g$ between the points $(\ahead,\across)$ and $
 <p><b>Weights.</b> In the ring $|\ahead|,|\across|\le r$. From [[:e11]], $|w_x|,|w_y|\le(2r/r^2)H=2H/r$. From [[:e12]], $|w_{xx}|,|w_{yy}|\le2H/r^2+4H/r^2=6H/r^2$ and $|w_{xy}|\le4H/r^2$.</p>
 <p><b>Elastic strains.</b> $|\elasticstrain_{xx}|\le(\hat \envelope+2|\nu|\hat \envelope)/E=c_E\hat \envelope$, and the same for the other components. $\energydensity$ is half the sum of five products of a stress and a strain, $|\energydensity|\le\frac52\hat \envelope\cdot c_E\hat \envelope$.</p>
 <p><b>Force terms.</b> Each of the brackets such as $w_{xx}\psi+w_x\sigma_{yy}$ is at most $\frac{6H}{r^2}\cdot4r\hat \envelope+\frac{2H}{r}\hat \envelope=26\,\frac{H\hat \envelope}{r}$.</p>
-<p><b>Sum.</b> Let $e=C_r+|\across|^{\limitpower-1}$. The five terms of [[:e14]], in units of $(H\hat \envelope/r)\,e$, are at most</p>
+<p><b>Sum.</b> Let $\varepsilon_{\mathrm b}=C_r+|\across|^{\limitpower-1}$. The five terms of [[:e14]], in units of $(H\hat \envelope/r)\,\varepsilon_{\mathrm b}$, are at most</p>
 <div class="scroll"><table><thead><tr><th>Term</th><th class="n">Bound</th></tr></thead><tbody>
 <tr><td>$w_x\energydensity$</td><td class="n">$2\cdot\frac52=5$</td></tr>
 <tr><td>$(w_x\sigma_{xx}+w_y\sigma_{xy})\,\varepsilon_{xx}$</td><td class="n">$4$</td></tr>
@@ -219,7 +219,7 @@ $[g]$ | difference of a quantity $g$ between the points $(\ahead,\across)$ and $
 <tr><td>$(w_{xx}\psi+w_x\sigma_{yy})\,\varepsilon_{yy}$</td><td class="n">$26$</td></tr>
 <tr><td>Sum</td><td class="n">$113$</td></tr></tbody></table></div>
 <symbols>
-$e$ | bound of the strains in the ring, $e=C_r+\lvert \across\rvert^{\limitpower-1}$ | none
+$\varepsilon_{\mathrm b}$ | bound of the strains in the ring, $\varepsilon_{\mathrm b}=C_r+\lvert \across\rvert^{\limitpower-1}$ | none
 </symbols></details>
 <p class="note">In Lean: <a href="#lean-GrowingCrack.exists_ringData"><code>exists_ringData</code></a> for the bounds in the ring, <a href="#lean-GrowingCrack.cutoff_bound"><code>cutoff_bound</code></a> for the weights, <a href="#lean-GrowingCrack.hooke_bounds"><code>hooke_bounds</code></a> for the elastic strains and $\energydensity$, <a href="#lean-GrowingCrack.force_terms"><code>force_terms</code></a> for the brackets, <a href="#lean-GrowingCrack.strainPart_bound"><code>strainPart_bound</code></a> for [[:e18]]</p></li>
 
@@ -263,8 +263,8 @@ $c_E$ | elastic compliance, $c_E=(1+2\lvert \nu\rvert)/E$ | 1/MPa
 <p class="note">In Lean: <a href="#lean-GrowingCrack.meanFlux_between"><code>meanFlux_between</code></a> for [[:e21]], <a href="#lean-GrowingCrack.planeFlux_tendsto_zero"><code>planeFlux_tendsto_zero</code></a> for (c)</p></li>
 </ol>
 <symbols>
-$\flux_0$ | assumed limit of the flux at the tip | J/m²
-$\eta$ | arbitrary positive number | J/m²
+$\flux_0$ | assumed limit of the flux at the tip | MJ/m²
+$\eta$ | arbitrary positive number | MJ/m²
 </symbols>
 
 <h2>Use of the conditions</h2>
@@ -406,10 +406,11 @@ $c,\ d$ | $\sqrt r\cos\frac\azimuth2$ and $\sqrt r\sin\frac\azimuth2$ | $\sqrt{\
 <div class="box"><h3>Exercises</h3>
 <p><b>1.</b> Show that the displacement $\displacement=(-\omega \across,\,\omega \ahead)$ with a constant $\omega$ has no strain, and that its rotation [[:e6]] is $\omega$. What follows for an estimate of $\pd_x\displacement_y$ from the stresses?</p>
 <details class="more"><summary>Solution</summary><p>$\pd_x\displacement_x=0$, $\pd_y\displacement_y=0$ and $\pd_y\displacement_x+\pd_x\displacement_y=-\omega+\omega=0$. The rotation is $\frac12(\omega+\omega)=\omega$. The displacement can be added to that of any crack without a change of the strains and the stresses, and $\pd_x\displacement_y$ then changes by $\omega$. No bound of $\pd_x\displacement_y$ at a point can therefore follow from the stresses and strains at that point.</p></details>
-<p><b>2.</b> Let $\flux(\pointdistance)=\cos(\alpha\ln\pointdistance)$ with $\alpha\gt0$, in some unit of the flux and of the distance. Show that the mean [[:e5]] repeats itself when the radius is multiplied by $e^{-2\pi/\alpha}$. What would T3 (a) require of such a flux?</p>
-<details class="more"><summary>Solution</summary><p>With $q=e^{-2\pi/\alpha}$, $\alpha\ln(q\pointdistance)=\alpha\ln\pointdistance-2\pi$, and $\flux(q\pointdistance)=\flux(\pointdistance)$. In [[:e5]] set $\pointdistance=q\pointdistance'$ for the radius $qr$. The factor $2\pointdistance\,\dd\pointdistance/(qr)^2$ becomes $2\pointdistance'\dd\pointdistance'/r^2$, and the argument of $\kappa$ becomes $\pointdistance'^2/r^2$. Hence $\langle\flux\rangle_{qr}=\langle\flux\rangle_r$, and the same value appears at the radii $r$, $qr$, $q^2r$ and so on. If the mean tends to zero, it is zero at every radius. T3 (a) would require this for every admissible weight.</p></details></div>
+<p><b>2.</b> Let $\flux(\pointdistance)=\cos(\alpha\ln\pointdistance)$ with $\alpha\gt0$, in some unit of the flux and of the distance. Show that the mean [[:e5]] repeats itself when the radius is multiplied by $\euler^{-2\pi/\alpha}$. What would T3 (a) require of such a flux?</p>
+<details class="more"><summary>Solution</summary><p>With $q=\euler^{-2\pi/\alpha}$, $\alpha\ln(q\pointdistance)=\alpha\ln\pointdistance-2\pi$, and $\flux(q\pointdistance)=\flux(\pointdistance)$. In [[:e5]] set $\pointdistance=q\pointdistance'$ for the radius $qr$. The factor $2\pointdistance\,\dd\pointdistance/(qr)^2$ becomes $2\pointdistance'\dd\pointdistance'/r^2$, and the argument of $\kappa$ becomes $\pointdistance'^2/r^2$. Hence $\langle\flux\rangle_{qr}=\langle\flux\rangle_r$, and the same value appears at the radii $r$, $qr$, $q^2r$ and so on. If the mean tends to zero, it is zero at every radius. T3 (a) would require this for every admissible weight.</p></details></div>
 <symbols>
 $\alpha$ | frequency of the assumed swing in the logarithm of the distance | none
+euler
 $q$ | factor between 0 and 1 after which the function repeats itself | none
 $\pointdistance'$ | variable of integration | m
 </symbols>
