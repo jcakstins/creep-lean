@@ -66,7 +66,7 @@ A page is `pages/<slug>.html`, only the contents below the title. The order of t
 | `<references></references>` | list of the works that the page and its graphs cite. A line `evans-2014 \| Only the abstract was read.` adds a note. A line can also name a work that the text does not cite |
 | `<bibliography></bibliography>` | list of all works with the pages that cite them, only on the page of sources |
 | `<eq id="name">…</eq>` | displayed formula. With `id` it has a number, which is its place on the page. Break long ones with `\begin{aligned}…\end{aligned}` so that they fit a phone |
-| `<symbols>` lines `</symbols>` | one line for each symbol: a name of `symbols.json`, alone or with further words, `load \| Constant in time`. For a quantity of this page only: `$\tau$ \| meaning \| unit` (unit `none` without dimension) |
+| `<symbols>` lines `</symbols>` | one line for each symbol: a name of `symbols.json`, alone or with further words, `load \| Constant in time`. If the quantity has another unit on this page, that unit follows: `rate \| Divided by a reference rate \| none`. For a quantity of this page only: `$\tau$ \| meaning \| unit` (unit `none` without dimension) |
 | `\name`, `[[$name]]` | a quantity of `symbols.json` in a formula and in a graph: `\minrate\propto\sigma^n`, `[[$minrate]]`. If the name is one letter, a formula has the letter alone. A letter that is a label in an index is typed: `\sigma_{xy}` |
 | `<status kind="proved"></status>` | status (`proved`, `computed`, `data`, `assumed`, `open`), with the standard text or your own |
 | `<status kind="proved" by="first second">` | names **all** theorems that prove what stands below or beside it. It is a link to the first. Each must be a theorem, not a definition, and shown on the page with `<lean>`. In a table, where a row links to its statement, `by` is left out |
@@ -101,7 +101,8 @@ command extracts from the files of the drafts (say in the caption where the data
 Labels use `[[$name]]` for a quantity, and `*italic*`, `_{sub}`, `^{super}` and `@` for ε with a dot. Colours: blue, red, ink, soft, gold, violet, bg, wash. Ticks: `Book.ticks(1, 2, 5)`, `Book.decades(-3, 3)`.
 A model that a page calculates itself uses `Book.solve(f, start, times)`, the values of the solution of y′ = f(t, y) at the given times (`lib/solve.js`).
 Use it only for models of a few equations: a new position of a slider has to be drawn within about 50 ms. Larger calculations are stored in `data/` by a
-program. `check.js` reports a page above 1.5 MB, or above 300 kB of scripts and data. The caption says what the page calculates and with which equations.
+program. `graphs/<chapter>.test.js` compares the model with stored results or closed forms, and a drawn bound with the curve at all `settings` of the
+controls; `lib/testing.js` loads the graphs for it. `check.js` reports a page above 1.5 MB, or above 300 kB of scripts and data. The caption says what the page calculates and with which equations.
 Width is about 820 px on a screen and 358 px on a phone: place labels so that they do not collide in either. Axis labels at most 44 characters.
 
 ## Commands

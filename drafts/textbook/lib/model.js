@@ -67,7 +67,7 @@ function proofLabels(source) {
 /** Opens the book in a folder with book.json, symbols.json, data/references.json, data/lean.json, pages/ and graphs/. */
 function open(folder) {
   const read = (file) => fs.readFileSync(path.join(folder, file), "utf8");
-  const list = (sub, end) => (fs.existsSync(path.join(folder, sub)) ? fs.readdirSync(path.join(folder, sub)).filter((f) => f.endsWith(end)) : []);
+  const list = (sub, end) => (fs.existsSync(path.join(folder, sub)) ? fs.readdirSync(path.join(folder, sub)).filter((f) => f.endsWith(end) && !f.endsWith(".test.js")) : []);
   // A library of Lean is a file and the files of the folder with its name.
   const libraries = () => list(".", ".lean").flatMap((file) => [file, ...list(file.slice(0, -5), ".lean").map((part) => `${file.slice(0, -5)}/${part}`)]);
   const book = JSON.parse(read("book.json")), symbols = quantities(JSON.parse(read("symbols.json"))), works = catalogue(JSON.parse(read("data/references.json")));
