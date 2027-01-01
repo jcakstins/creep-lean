@@ -1371,7 +1371,7 @@ section Curves
 
 /-- Common curve `- exp u`: the exponent increases with stress. The heat has the strength 1/2 and the
 exponent constant 1/10. At equal life its exponent is 1.1 times that of the average heat (Theorem 1). -/
-example (x y : ℝ) (same : lnLife (fun u => -Real.exp u) 0 0 0 y =
+theorem Example.exponent_applied (x y : ℝ) (same : lnLife (fun u => -Real.exp u) 0 0 0 y =
     lnLife (fun u => -Real.exp u) 0 (1 / 2) (1 / 10) x) :
     exponent (lnLife (fun u => -Real.exp u) 0 (1 / 2) (1 / 10)) x =
       11 / 10 * exponent (lnLife (fun u => -Real.exp u) 0 0 0) y := by
@@ -1381,14 +1381,14 @@ example (x y : ℝ) (same : lnLife (fun u => -Real.exp u) 0 0 0 y =
 
 /-- The same heat: at the life that the average heat has at the stress `x = 1`, the logarithm of the
 strength ratio is 1/2 - 1/11 and not 1/2 (Theorem 2). -/
-example (x : ℝ) (same : lnLife (fun u => -Real.exp u) 0 (1 / 2) (1 / 10) x = -Real.exp 1) :
+theorem Example.strengthAtLife_applied (x : ℝ) (same : lnLife (fun u => -Real.exp u) 0 (1 / 2) (1 / 10) x = -Real.exp 1) :
     x - 1 = 1 / 2 - 1 / 11 := by
   have anti : StrictAnti fun u => -Real.exp u := fun x y h => neg_lt_neg (Real.exp_lt_exp.2 h)
   rw [strengthAtLife (anti.strictAntiOn univ) (by norm_num) (mem_univ _) (mem_univ _) same]
   norm_num
 
 /-- The same heat is not described by one strength between the stresses 0 and 1 (Theorem 3). -/
-example : ¬ ∃ s, ∀ y ∈ Ioo (0 : ℝ) 1, ∀ x, (1 + 1 / 10) * (x - 1 / 2) ∈ Ioo (0 : ℝ) 1 →
+theorem Example.oneStrengthIff_applied : ¬ ∃ s, ∀ y ∈ Ioo (0 : ℝ) 1, ∀ x, (1 + 1 / 10) * (x - 1 / 2) ∈ Ioo (0 : ℝ) 1 →
     lnLife (fun u => -Real.exp u) 0 (1 / 2) (1 / 10) x = -Real.exp y → x - y = s := by
   have anti : StrictAnti fun u => -Real.exp u := fun x y h => neg_lt_neg (Real.exp_lt_exp.2 h)
   rw [oneStrengthIff (anti.strictAntiOn _) one_pos (by norm_num)]
@@ -1396,7 +1396,7 @@ example : ¬ ∃ s, ∀ y ∈ Ioo (0 : ℝ) 1, ∀ x, (1 + 1 / 10) * (x - 1 / 2)
 
 /-- Two heats with `m = ±1` and `d / (1 + d) = ±1`: their strength ratio changes with life, and the sum
 of squares of ln strength between them is the same at the two lives `y = 0` and `y = 2`. -/
-example : ((1 : ℝ) - 0 * 1) ^ 2 + (-1 - 0 * -1) ^ 2 = (1 - 2 * 1) ^ 2 + (-1 - 2 * -1) ^ 2 ∧
+theorem Example.equalFit_otherConstants : ((1 : ℝ) - 0 * 1) ^ 2 + (-1 - 0 * -1) ^ 2 = (1 - 2 * 1) ^ 2 + (-1 - 2 * -1) ^ 2 ∧
     ((1 : ℝ) - 0 * 1) - (-1 - 0 * -1) ≠ (1 - 2 * 1) - (-1 - 2 * -1) := by norm_num
 
 lemma exponentSquare (u : ℝ) : exponent (fun u => -(5 * u + u ^ 2)) u = 5 + 2 * u := by
@@ -1406,7 +1406,7 @@ lemma exponentSquare (u : ℝ) : exponent (fun u => -(5 * u + u ^ 2)) u = 5 + 2 
 
 /-- Common exponent `5 + 2 x`, `d = 1/10`. The exponent of the heat is 5.5 at the reference stress. At
 `x = 1` it differs from 1.1 times the common exponent by at most 0.22 (Theorem 4). -/
-example : exponent (lnLife (fun u => -(5 * u + u ^ 2)) 0 0 (1 / 10)) 0 = 5.5 ∧
+theorem Example.exponent_applied_2 : exponent (lnLife (fun u => -(5 * u + u ^ 2)) 0 0 (1 / 10)) 0 = 5.5 ∧
     |exponent (lnLife (fun u => -(5 * u + u ^ 2)) 0 0 (1 / 10)) 1 - (1 + 1 / 10) * 7| ≤ 0.22 := by
   have h := equalStress (P := fun u => -(5 * u + u ^ 2)) (S := univ) (c := 0) (d := 1 / 10) (x := 1)
     (L := 2) (fun y _ z _ => by
@@ -1419,7 +1419,7 @@ example : exponent (lnLife (fun u => -(5 * u + u ^ 2)) 0 0 (1 / 10)) 0 = 5.5 ∧
   exact h2
 
 /-- The same curve at `x = 1`: a small `d` changes the exponent 7 by `9 d`, which is `1.29 d` of it. -/
-example : HasDerivAt (fun d => exponent (lnLife (fun u => -(5 * u + u ^ 2)) 0 0 d) 1) 9 0 := by
+theorem Example.exponent_applied_3 : HasDerivAt (fun d => exponent (lnLife (fun u => -(5 * u + u ^ 2)) 0 0 d) 1) 9 0 := by
   have h : HasDerivAt (exponent fun u => -(5 * u + u ^ 2)) 2 1 := by
     have e : (exponent fun u => -(5 * u + u ^ 2)) = fun u => 5 + 2 * u := funext exponentSquare
     rw [e]
@@ -1428,21 +1428,21 @@ example : HasDerivAt (fun d => exponent (lnLife (fun u => -(5 * u + u ^ 2)) 0 0 
   rw [exponentSquare]; norm_num
 
 /-- The same heat is not described by one factor on time. -/
-example : ¬ ∃ k, ∀ x ∈ Ioo (-1 : ℝ) 1,
+theorem Example.timeIff_applied : ¬ ∃ k, ∀ x ∈ Ioo (-1 : ℝ) 1,
     lnLife (fun u => -(5 * u + u ^ 2)) 0 0 (1 / 10) x = -(5 * x + x ^ 2) + k := by
   rw [timeIff (by norm_num) (by rw [exponentSquare]; norm_num)]
   norm_num
 
 /-- Constant exponent 5: a factor on time with the logarithm 1 and a factor on strength with the
 logarithm 1/5 give the same life at every stress (Theorem 5). -/
-example (x : ℝ) : lnLife (fun u => 10 - 5 * u) 1 0 0 x = lnLife (fun u => 10 - 5 * u) 0 (1 / 5) 0 x :=
+theorem Example.constantExponent_applied (x : ℝ) : lnLife (fun u => 10 - 5 * u) 1 0 0 x = lnLife (fun u => 10 - 5 * u) 0 (1 / 5) 0 x :=
   constantExponent.2 (by norm_num) x
 
 end Curves
 
 section Examples
 
-local instance (n : ℕ) : MeasurableSpace (Equiv.Perm (Fin n)) := ⊤
+local instance everyOrder (n : ℕ) : MeasurableSpace (Equiv.Perm (Fin n)) := ⊤
 
 /-- Distribution of `n` independent values, each normal with mean 0 and standard deviation 1. -/
 noncomputable abbrev normal (n : ℕ) : Measure (Fin n → ℝ) := Measure.pi fun _ => gaussianReal 0 1
@@ -1485,7 +1485,7 @@ lemma drawn_perm {n B : ℕ} {G : Type} [MeasurableSpace G] [Finite G] [Nonempty
 
 /-- Four normal values, the difference between the first two and the last two, and `B` random permutations
 (Theorem 9). The program uses `B` = 5,000. -/
-example (B : ℕ) : (withDraws 4 B).real {ω | pValue |ω.1 0 + ω.1 1 - ω.1 2 - ω.1 3|
+theorem Example.permutationTest_applied (B : ℕ) : (withDraws 4 B).real {ω | pValue |ω.1 0 + ω.1 1 - ω.1 2 - ω.1 3|
     (fun b => |ω.1 ((ω.2 b)⁻¹ 0) + ω.1 ((ω.2 b)⁻¹ 1) - ω.1 ((ω.2 b)⁻¹ 2) - ω.1 ((ω.2 b)⁻¹ 3)|)
       ≤ 0.05} ≤ 0.05 :=
   permutationTest (withDraws 4 B) (X := Prod.fst) (π := Prod.snd) (act := fun σ x h => x (σ⁻¹ h))
@@ -1522,7 +1522,7 @@ local instance : MeasurableSpace (keeping twoGrades) := ⊤
 
 /-- Values that differ by 5 between the grades and do not depend on the parameters: one of the parameters
 is declared with a probability of at most 5 % (Theorem 22). -/
-example (B : ℕ) : (withDraws 4 B (keeping twoGrades)).real {ω | ∃ k ∈ (Finset.univ : Finset (Fin 2)),
+theorem Example.withinGrades_applied (B : ℕ) : (withDraws 4 B (keeping twoGrades)).real {ω | ∃ k ∈ (Finset.univ : Finset (Fin 2)),
     pValue |effectWithin twoGrades (fun _ => 1 / 5) (measured fun h => ω.1 h + 5 * (twoGrades h : ℕ))
         fun h => content h k|
       (fun b => ‖fun j => effectWithin twoGrades (fun _ => 1 / 5)
@@ -1545,7 +1545,7 @@ example (B : ℕ) : (withDraws 4 B (keeping twoGrades)).real {ω | ∃ k ∈ (Fi
 
 /-- With a second evaluation that always declares the effect, and the further criterion always met, the
 bound remains (Theorem 11). -/
-example (B : ℕ) : (withDraws 4 B).real {ω | ∃ k ∈ (Finset.univ : Finset (Fin 2)), ∀ v : Bool,
+theorem Example.everyVariant_applied (B : ℕ) : (withDraws 4 B).real {ω | ∃ k ∈ (Finset.univ : Finset (Fin 2)), ∀ v : Bool,
     (v = true → pValue |effect (fun _ => 1 / 5) (measured ω.1) fun h => content h k|
       (fun b => ‖fun j => effect (fun _ => 1 / 5) (measured ω.1) fun h => content (ω.2 b h) j‖)
       ≤ 0.05) ∧ 0.05 ≤ (fun _ => (1 : ℝ)) ω} ≤ 0.05 :=
@@ -1554,13 +1554,15 @@ example (B : ℕ) : (withDraws 4 B).real {ω | ∃ k ∈ (Finset.univ : Finset (
       fun h => content h k| (fun b => ‖fun j => effect (fun _ => 1 / 5) (measured ω.1)
         fun h => content (ω.2 b h) j‖) ≤ 0.05) (by simpa using exampleError B)
 
+omit [IsProbabilityMeasure P] in
 /-- Five groups and three quantities give 15 families. With the level 5 % for each of them the
 probability of any false declaration is at most 75 %. -/
-example (E : Fin 5 × Fin 3 → Set Ω) (h : ∀ f, P.real (E f) ≤ 0.05) : P.real (⋃ f, E f) ≤ 0.75 :=
+theorem Example.severalFamilies_applied (E : Fin 5 × Fin 3 → Set Ω) (h : ∀ f, P.real (E f) ≤ 0.05) : P.real (⋃ f, E f) ≤ 0.75 :=
   (severalFamilies P h).trans (by norm_num [Fintype.card_prod])
 
+omit [IsProbabilityMeasure P] in
 /-- With the level 0.05/15 for each family it is at most 5 %. The word "established" has this meaning. -/
-example (E : Fin 5 × Fin 3 → Set Ω) (h : ∀ f, P.real (E f) ≤ 0.05 / 15) :
+theorem Example.severalFamilies_applied_2 (E : Fin 5 × Fin 3 → Set Ω) (h : ∀ f, P.real (E f) ≤ 0.05 / 15) :
     P.real (⋃ f, E f) ≤ 0.05 :=
   (severalFamilies P h).trans (by norm_num [Fintype.card_prod])
 
@@ -1592,7 +1594,7 @@ lemma exampleLimit (B : ℕ) (heat : Fin 3 → Fin 2) (x z : Fin 3 → ℝ) :
 
 /-- With 200 simulated data sets the observed value is the largest with a probability of at most 1/201.
 This example applies Theorems 8, 12 and 13. -/
-example : (repeated 200).real {ω | ‖fun b : Fin 200 =>
+theorem Example.exampleLimit_applied : (repeated 200).real {ω | ‖fun b : Fin 200 =>
     (lives (fun _ u => -5 * u) ![0, 0, 1] ![4, 5, 5] ![0, 0, 0] (ω b.succ) 0) ^ 2‖ <
       (lives (fun _ u => -5 * u) ![0, 0, 1] ![4, 5, 5] ![0, 0, 0] (ω 0) 0) ^ 2} ≤ 1 / 201 := by
   refine (exampleLimit 200 ![0, 0, 1] ![4, 5, 5] ![0, 0, 0]).trans ?_
@@ -1640,7 +1642,7 @@ lemma exampleExact (B : ℕ) {m : Fin 2 → ℝ} (hm : m 1 - m 0 ∈ Icc (-Real.
     ring
 
 /-- The second heat has the higher strength, by a factor of e = 2.7. -/
-example : (scattered 999).real {ω | pValue
+theorem Example.exampleExact_applied : (scattered 999).real {ω | pValue
       ((∑ j ∈ onePair, 1 * ⨅ δ : Icc (-Real.log 10) (Real.log 10),
           rest (together heatOf stressOf 0 straight ∅ j δ)
             (select heatOf j (sixLives ![0, 1] (ω 0)))) /
@@ -1654,7 +1656,7 @@ example : (scattered 999).real {ω | pValue
   exact ⟨by linarith, h⟩
 
 /-- Three normal values, each predicted by the mean of the others (Theorem 16). -/
-example : ∫ x : Fin 3 → ℝ, (∑ i, (x i - (∑ j, x j - x i) / 2) ^ 2) / (Fintype.card (Fin 3) : ℝ)
+theorem Example.newComposition_applied : ∫ x : Fin 3 → ℝ, (∑ i, (x i - (∑ j, x j - x i) / 2) ^ 2) / (Fintype.card (Fin 3) : ℝ)
     ∂(normal 3) = ∫ x : Fin 3 → ℝ, (x 2 - (∑ j, x j - x 2) / 2) ^ 2 ∂(normal 3) := by
   have one : ∀ i, MemLp (fun x : Fin 3 → ℝ => x i) 2 (normal 3) := fun i =>
     (memLp_id_gaussianReal (μ := 0) (v := 1) 2).comp_measurePreserving
@@ -1671,7 +1673,7 @@ example : ∫ x : Fin 3 → ℝ, (∑ i, (x i - (∑ j, x j - x i) / 2) ^ 2) / (
   ring
 
 /-- Truth and error independent and normal, prediction 0 (Theorem 17). -/
-example : ∫ ω : ℝ × ℝ, (ω.1 + ω.2 - 0) ^ 2 ∂((gaussianReal 0 1).prod (gaussianReal 0 1)) =
+theorem Example.largestPossible_applied : ∫ ω : ℝ × ℝ, (ω.1 + ω.2 - 0) ^ 2 ∂((gaussianReal 0 1).prod (gaussianReal 0 1)) =
     ∫ ω : ℝ × ℝ, (ω.1 - 0) ^ 2 ∂((gaussianReal 0 1).prod (gaussianReal 0 1)) +
       ∫ ω : ℝ × ℝ, ω.2 ^ 2 ∂((gaussianReal 0 1).prod (gaussianReal 0 1)) := by
   refine largestPossible _ ?_ ?_ ?_
@@ -1685,7 +1687,7 @@ example : ∫ ω : ℝ × ℝ, (ω.1 + ω.2 - 0) ^ 2 ∂((gaussianReal 0 1).prod
 composition of the grade predicts every value exactly, and the fraction is 1. If the whole grade is left
 out, the prediction is the value of the other grade, and the fraction is 0. So a large fraction for
 compositions left out says nothing about a new grade. -/
-example : share 1 ![0, 0, 1, 1] ![0, 0, 1, 1] (others 1 ![0, 0, 1, 1]) = 1 ∧
+theorem Example.share_limits : share 1 ![0, 0, 1, 1] ![0, 0, 1, 1] (others 1 ![0, 0, 1, 1]) = 1 ∧
     share 1 ![0, 0, 1, 1] ![1, 1, 0, 0] ![1, 1, 0, 0] = 0 := by
   constructor
   · simp [share]
@@ -1693,7 +1695,7 @@ example : share 1 ![0, 0, 1, 1] ![0, 0, 1, 1] (others 1 ![0, 0, 1, 1]) = 1 ∧
 
 /-- Against the mean of the others, a prediction with half the error of the reference is better, and its
 error is smaller by 50 % (Theorem 14). -/
-example : 0 < share 1 ![0, 2] ![1, 1] ![2, 0] ∧
+theorem Example.shareIff_applied : 0 < share 1 ![0, 2] ![1, 1] ![2, 0] ∧
     0.5 ≤ 1 - √(1 - share 1 ![0, 2] ![1, 1] ![2, 0]) := by
   have h := shareIff (w := 1) (v := ![0, 2]) (guess := ![1, 1]) (reference := ![2, 0]) (g := 0.5)
     (by simp)
@@ -1703,7 +1705,7 @@ example : 0 < share 1 ![0, 2] ![1, 1] ![2, 0] ∧
 
 /-- Two compositions: the part that is not predicted is four times as large if it is referred to the
 variance (Theorem 15). For 43, 23 and 17 compositions the factor is 1.05, 1.09 and 1.13. -/
-example : 1 - share (fun _ : Fin 2 => 1) ![0, 1] ![0, 1 / 2] (fun _ => mean (fun _ => 1) ![0, 1]) =
+theorem Example.shareOfVariance_applied : 1 - share (fun _ : Fin 2 => 1) ![0, 1] ![0, 1 / 2] (fun _ => mean (fun _ => 1) ![0, 1]) =
     (2 / (2 - 1)) ^ 2 * (1 - share (fun _ : Fin 2 => 1) ![0, 1] ![0, 1 / 2]
       (others (fun _ => 1) ![0, 1])) := by
   simpa using shareOfVariance (w := fun _ : Fin 2 => 1) (v := ![0, 1]) (guess := ![0, 1 / 2])
@@ -1711,7 +1713,7 @@ example : 1 - share (fun _ : Fin 2 => 1) ![0, 1] ![0, 1 / 2] (fun _ => mean (fun
 
 /-- The values are equal to the second parameter. The first has no effect of its own, is correlated with the
 second, and its slope is -1/2 (Theorem 18). -/
-example : slope 1 ![-1, -1, 1, 1] ![1, 1, -1, 1] = -1 / 2 := by
+theorem Example.singleParameter_applied : slope 1 ![-1, -1, 1, 1] ![1, 1, -1, 1] = -1 / 2 := by
   have h := singleParameter (w := 1) (c₁ := ![-1, -1, 1, 1]) (c₂ := ![1, 1, -1, 1])
     (v := ![1, 1, -1, 1]) (e := 0) (a := 0) (b₁ := 0) (b₂ := 1) (by simp)
     (by simp [cov, mean, Fin.sum_univ_four]; norm_num) (by simp)
@@ -1721,7 +1723,7 @@ example : slope 1 ![-1, -1, 1, 1] ![1, 1, -1, 1] = -1 / 2 := by
 
 /-- Four tests at the stresses -1, 0, 0, 1 with the values 0, 0, 1, 1. The line through them has the smallest
 sum of squares (Theorem 19). -/
-example : share 1 ![0, 0, 1, 1] ![0, 1 / 2, 1 / 2, 1] (fun _ => mean 1 ![0, 0, 1, 1]) ∈
+theorem Example.sharesOfVariance_applied : share 1 ![0, 0, 1, 1] ![0, 1 / 2, 1 / 2, 1] (fun _ => mean 1 ![0, 0, 1, 1]) ∈
     Icc (0 : ℝ) 1 := by
   refine (sharesOfVariance (S := Submodule.span ℝ {fun _ => 1, ![-1, 0, 0, 1]})
     (Submodule.subset_span (by simp)) ?_ ?_ ?_).2.2
@@ -1736,7 +1738,7 @@ example : share 1 ![0, 0, 1, 1] ![0, 1 / 2, 1 / 2, 1] (fun _ => mean 1 ![0, 0, 1
 /-- The same four tests. Stress alone gives a share of 1/2. The first two tests are of one heat and the last
 two of another, and the heat alone gives a share of 1. So the remainder of the first share is not the share
 of the heat, if the heats were tested at different stresses. -/
-example : share 1 ![0, 0, 1, 1] ![0, 1 / 2, 1 / 2, 1] (fun _ => mean 1 ![0, 0, 1, 1]) = 1 / 2 ∧
+theorem Example.share_half : share 1 ![0, 0, 1, 1] ![0, 1 / 2, 1 / 2, 1] (fun _ => mean 1 ![0, 0, 1, 1]) = 1 / 2 ∧
     share 1 ![0, 0, 1, 1] (fun i => ![0, 1] ((![0, 0, 1, 1] : Fin 4 → Fin 2) i))
       (fun _ => mean 1 ![0, 0, 1, 1]) = 1 := by
   constructor
@@ -1745,7 +1747,7 @@ example : share 1 ![0, 0, 1, 1] ![0, 1 / 2, 1 / 2, 1] (fun _ => mean 1 ![0, 0, 1
 
 /-- A constant and a line fitted to the values 0 and 2 at the stresses 0 and 1, with the sum of squares in
 the place of the likelihood (Theorem 20). -/
-example (a : ℝ) : (0 - (0 + 0 * 2 : ℝ)) ^ 2 + (2 - (0 + 1 * 2)) ^ 2 ≤ (0 - a) ^ 2 + (2 - a) ^ 2 :=
+theorem Example.largerModel_applied (a : ℝ) : (0 - (0 + 0 * 2 : ℝ)) ^ 2 + (2 - (0 + 1 * 2)) ^ 2 ≤ (0 - a) ^ 2 + (2 - a) ^ 2 :=
   largerModel (f := fun a : ℝ => (0 - a) ^ 2 + (2 - a) ^ 2)
     (g := fun c : ℝ × ℝ => (0 - (c.1 + 0 * c.2)) ^ 2 + (2 - (c.1 + 1 * c.2)) ^ 2)
     (embed := fun a => (a, 0)) (best := (0, 2)) (fun a => by ring)
@@ -1753,7 +1755,7 @@ example (a : ℝ) : (0 - (0 + 0 * 2 : ℝ)) ^ 2 + (2 - (0 + 1 * 2)) ^ 2 ≤ (0 -
 
 /-- 709 tests and ten constants in each of two models: the difference of AICc is that of the deviances
 (Theorem 21). -/
-example : aicc 1340 709 10 - aicc 1409 709 10 = -69 :=
+theorem Example.aiccDifference_applied : aicc 1340 709 10 - aicc 1409 709 10 = -69 :=
   ((aiccDifference 1340 1409 709 10 10).2 rfl).trans (by norm_num)
 
 end Examples

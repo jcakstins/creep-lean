@@ -695,7 +695,7 @@ theorem energyFlux_tendsto_K (K : ℝ) (hμ : 0 < μ) (hA : 0 ≤ A) (hv : 0 < v
   exact ((intervalIntegral.norm_integral_le_of_norm_le hπ hdg hg).trans hgη).trans_lt (by linarith)
 
 /-- **T1 applied**: `n = 5`, all constants one, and a stress `r^(-1/4)` that is infinite at the tip. -/
-example : ∃ (τ c : ℂ → ℂ) (T : ℝ → ℝ), IsEnvelope 5 1 τ T ∧ IsSteadyCreep 1 1 5 1 τ c ∧
+theorem Example.bound_applied : ∃ (τ c : ℂ → ℂ) (T : ℝ → ℝ), IsEnvelope 5 1 τ T ∧ IsSteadyCreep 1 1 5 1 τ c ∧
     (∀ z, ‖τ z‖ = ‖z‖ ^ (-(1 / 4) : ℝ)) ∧ Tendsto (energyFlux 1 τ c) (𝓝[>] 0) (𝓝 0) := by
   have h : IsEnvelope 5 1 (fun z => ((‖z‖ ^ (-(1 / 4) : ℝ) : ℝ) : ℂ) * Complex.I) (fun r => r ^ (-(1 / 4) : ℝ)) :=
     { anti := fun x hx y _ hxy => rpow_le_rpow_of_nonpos hx.1 hxy (by norm_num)
@@ -2544,7 +2544,7 @@ theorem parallel_flux (r : ℝ) : planeFlux 1 (3 / 10) parallel r = π * r ^ 2 :
   ring
 
 /-- **T3b applied.** The flux of the example has a limit. -/
-example : ∃ G, Tendsto (planeFlux 1 (3 / 10) parallel) (𝓝[>] 0) (𝓝 G) ∧ G = 0 := by
+theorem Example.parallel_applied : ∃ G, Tendsto (planeFlux 1 (3 / 10) parallel) (𝓝[>] 0) (𝓝 G) ∧ G = 0 := by
   have h : Tendsto (planeFlux 1 (3 / 10) parallel) (𝓝[>] 0) (𝓝 (π * 0 ^ 2)) := by
     have : Continuous fun r : ℝ => π * r ^ 2 := by fun_prop
     exact ((this.tendsto 0).mono_left nhdsWithin_le_nhds).congr fun r => (parallel_flux r).symm
@@ -2552,7 +2552,7 @@ example : ∃ G, Tendsto (planeFlux 1 (3 / 10) parallel) (𝓝[>] 0) (𝓝 G) �
     one_pos h⟩
 
 /-- **T3c applied.** The flux of the example does not increase towards the tip. -/
-example : Tendsto (planeFlux 1 (3 / 10) parallel) (𝓝[>] 0) (𝓝 0) :=
+theorem Example.parallel_applied_2 : Tendsto (planeFlux 1 (3 / 10) parallel) (𝓝[>] 0) (𝓝 0) :=
   planeFlux_tendsto_zero parallel_envelope parallel_crack one_pos zero_le_one one_pos (by norm_num) one_pos
     fun a ha b _ hab => by
       rw [parallel_flux, parallel_flux]

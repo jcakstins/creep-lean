@@ -230,7 +230,7 @@ theorem meanExponent {f : ℝ → ℝ} {s₁ s₂ : ℝ} (h₁ : 0 < s₁) (h₂
 /-- **Error of the exponent from two tests.** `X` and `Y` are the logarithms of the two measured
 creep rates. They are independent and have the standard deviation `s`. The exponent, which is
 their difference divided by `L = ln (σ₂ / σ₁)`, has the standard deviation `√2 s / |L|`. -/
-theorem errorOfExponent {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+theorem errorOfExponent {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {X Y : Ω → ℝ} {s L : ℝ} (hs : 0 ≤ s) (hX : MemLp X 2 μ) (hY : MemLp Y 2 μ)
     (ind : IndepFun X Y μ) (vX : Var[X; μ] = s ^ 2) (vY : Var[Y; μ] = s ^ 2) :
     √(Var[fun ω => (Y ω - X ω) / L; μ]) = √2 * s / |L| := by
@@ -1427,12 +1427,12 @@ theorem contradiction {x : ℝ} (h₁ : 1 < x) (h₂ : x < 0) (statement : Prop)
 /-! ## Examples with numbers: the conditions of the theorems can be met together -/
 
 /-- Rates 1 and 8 at the stresses 1 and 2 give the exponent 3. -/
-example : (3 : ℝ) = log (8 / 1) / log (2 / 1) :=
+theorem Example.twoTests_applied : (3 : ℝ) = log (8 / 1) / log (2 / 1) :=
   twoTests (A := 1) one_pos one_pos two_pos (by norm_num) (by norm_num)
     (by rw [show (3 : ℝ) = (3 : ℕ) by norm_num, rpow_natCast]; norm_num)
 
 /-- A Norton law with the exponent 5 between the stresses 1 and 2: the mean exponent is 5. -/
-example : (∫ x in log 1..log 2, exponent (fun s => 3 * s ^ (5 : ℝ)) (exp x)) / (log 2 - log 1) =
+theorem Example.exponent_applied : (∫ x in log 1..log 2, exponent (fun s => 3 * s ^ (5 : ℝ)) (exp x)) / (log 2 - log 1) =
     log (3 * 2 ^ (5 : ℝ) / (3 * 1 ^ (5 : ℝ))) / log (2 / 1) := by
   have e : (fun x => log (3 * exp x ^ (5 : ℝ))) = fun x => log 3 + 5 * x := by
     funext x
@@ -1445,7 +1445,7 @@ example : (∫ x in log 1..log 2, exponent (fun s => 3 * s ^ (5 : ℝ)) (exp x))
 /-- Two independent rates whose logarithms are normally distributed with the standard deviation
 1, and stresses that differ by the factor `e`: the standard deviation of the exponent is `√2`.
 -/
-example : √(Var[fun ω : ℝ × ℝ => (ω.2 - ω.1) / 1;
+theorem Example.errorOfExponent_applied : √(Var[fun ω : ℝ × ℝ => (ω.2 - ω.1) / 1;
     (gaussianReal 0 1).prod (gaussianReal 0 1)]) = √2 * 1 / |1| := by
   have v : Var[id; gaussianReal 0 1] = 1 := by simp [variance_id_gaussianReal]
   have m : MemLp id 2 (gaussianReal 0 1) := memLp_id_gaussianReal 2
@@ -1462,7 +1462,7 @@ example : √(Var[fun ω : ℝ × ℝ => (ω.2 - ω.1) / 1;
 /-- Three tests at 0, 1 and 2 with independent, normally distributed errors of the standard
 deviation 1 meet the conditions of `slopeError`. The slope has the mean 5 and the standard
 deviation `1 / √2`. -/
-example : √(Var[fun ω : Fin 3 → ℝ => slope ![0, 1, 2] (fun i => 3 + 5 * ![0, 1, 2] i + ω i);
+theorem Example.slopeError_applied : √(Var[fun ω : Fin 3 → ℝ => slope ![0, 1, 2] (fun i => 3 + 5 * ![0, 1, 2] i + ω i);
     Measure.pi fun _ => gaussianReal 0 1]) = 1 / √2 := by
   have h : squares (![0, 1, 2] : Fin 3 → ℝ) = 2 := by
     simp [squares, mean, Fin.sum_univ_three]; norm_num
@@ -1483,14 +1483,14 @@ example : √(Var[fun ω : Fin 3 → ℝ => slope ![0, 1, 2] (fun i => 3 + 5 * !
   · exact (iIndepFun_pi (X := fun _ : Fin 3 => id) fun _ => aemeasurable_id).indepFun hij
 
 /-- Dislocations with the density `σ²` and the velocity `σ`, all constants 1. -/
-example : ∀ σ > 0, σ ^ 2 * 1 * σ = 1 / (1 ^ 2 * 1 ^ 2) * σ ^ 3 ∧
+theorem Example.exponent_applied_2 : ∀ σ > 0, σ ^ 2 * 1 * σ = 1 / (1 ^ 2 * 1 ^ 2) * σ ^ 3 ∧
     exponent (fun σ => σ ^ 2 * 1 * σ) σ = 3 :=
   cubic (ρ := fun σ => σ ^ 2) (v := fun σ => σ) one_pos one_pos one_pos one_pos
     (fun σ _ => sq_nonneg σ) (fun _ _ => rfl) (fun σ h => by rw [sqrt_sq h.le]; ring)
     (fun σ _ => by ring)
 
 /-- A bar: the stress is the load, the strain rate the fifth power of the stress. -/
-example : ∀ P : ℝ, P > 0 → |P| ^ (5 : ℝ) = |1| ^ (5 : ℝ) * P ^ (5 : ℝ) :=
+theorem Example.displacementRate_applied : ∀ P : ℝ, P > 0 → |P| ^ (5 : ℝ) = |1| ^ (5 : ℝ) * P ^ (5 : ℝ) :=
   displacementRate (w := fun P => |P| ^ (5 : ℝ)) LinearMap.id (1 : ℝ) LinearMap.id
     (fun s : ℝ => |s| ^ (5 : ℝ)) LinearMap.id
     (fun c hc s => by
@@ -1500,7 +1500,7 @@ example : ∀ P : ℝ, P > 0 → |P| ^ (5 : ℝ) = |1| ^ (5 : ℝ) * P ^ (5 : �
 
 /-- Uniform tension with the stress 1 in the direction `y`, the velocities `-x` and `y`, and a
 uniform density of the creep power meet the conditions of `rectangle`. -/
-example :
+theorem Example.rectangle_applied :
     (∫ y in (0 : ℝ)..1, ((1 : ℝ) - (0 * dx (fun p => -p.1) (1, y) + 0 * dx (fun p
     => p.2) (1, y)))) -
       (∫ x in (0 : ℝ)..1, (0 * dx (fun p => -p.1) (x, 1) + 1 * dx (fun p => p.2) (x, 1))) -
@@ -1521,7 +1521,7 @@ example :
 
 /-- Tension that grows from zero to 1, with the exponent `n = 3` and `A = 1`: the work of the
 stress on the creep rate is 3/4. -/
-example : ∫ τ in (0 : ℝ)..1, ∑ i, ∑ j, (τ • !![(1 : ℝ), 0, 0; 0, 0, 0; 0, 0, 0]) i j *
+theorem Example.densityOfWay_applied : ∫ τ in (0 : ℝ)..1, ∑ i, ∑ j, (τ • !![(1 : ℝ), 0, 0; 0, 0, 0; 0, 0, 0]) i j *
     deriv (fun τ : ℝ => creepRate 1 3 (τ • !![(1 : ℝ), 0, 0; 0, 0, 0; 0, 0, 0]) i j) τ = 3 / 4 := by
   let s : Matrix (Fin 3) (Fin 3) ℝ := !![1, 0, 0; 0, 0, 0; 0, 0, 0]
   have unit : creepRate 1 3 s 0 0 = 1 := by simpa using creepRate_tension 1 3 one_pos
@@ -1552,7 +1552,7 @@ example : ∫ τ in (0 : ℝ)..1, ∑ i, ∑ j, (τ • !![(1 : ℝ), 0, 0; 0, 0
 /-- Uniform tension 1 in the direction `y` in plane strain, with the exponent `n = 3` and `A =
 1`: the stress across the plane is 1/2, the velocities are `-9/16 x` and `9/16 y`. All
 conditions of `rectangleOfLaw` are met. -/
-example (density' : ℝ) (h : density' = density 1 3 !![0, 0, 0; 0, 1, 0; 0, 0, 1 / 2]) :
+theorem Example.rectangleOfLaw_applied (density' : ℝ) (h : density' = density 1 3 !![0, 0, 0; 0, 1, 0; 0, 0, 1 / 2]) :
     (∫ y in (0 : ℝ)..1, (density' - ((0 : ℝ) * dx (fun p => -(9 / 16) * p.1) (1, y) +
         0 * dx (fun p => 9 / 16 * p.2) (1, y)))) -
       (∫ x in (0 : ℝ)..1, ((0 : ℝ) * dx (fun p => -(9 / 16) * p.1) (x, 1) +
@@ -1591,7 +1591,7 @@ example (density' : ℝ) (h : density' = density 1 3 !![0, 0, 0; 0, 1, 0; 0, 0, 
 
 /-- A stress in the direction `x` that depends on the angle, with the exponent `n = 1` and `A
 = 1`: `C* = π / 2` on every circle, and the exponent of the stress is 1/2. -/
-example : (1 / 2 : ℝ) = 1 / (1 + 1) := by
+theorem Example.fieldExponent_applied : (1 / 2 : ℝ) = 1 / (1 + 1) := by
   let S : ℝ × ℝ → Matrix (Fin 3) (Fin 3) ℝ := fun q =>
     (√(2 * √(q.1 ^ 2 + q.2 ^ 2) + q.1) / √(q.1 ^ 2 + q.2 ^ 2)) • !![1, 0, 0; 0, 0, 0; 0, 0, 0]
   have unit : density 1 1 !![1, 0, 0; 0, 0, 0; 0, 0, 0] = 1 / 2 := by
@@ -1637,7 +1637,7 @@ example : (1 / 2 : ℝ) = 1 / (1 + 1) := by
 
 /-- Exponent 5 of the creep law, `C* = 2`: on every circle the integral over the angle is `2 /
 r`. The exponent of the stress is 1/6. -/
-example : (1 / 6 : ℝ) = 1 / (5 + 1) := by
+theorem Example.stationaryExponent_applied : (1 / 6 : ℝ) = 1 / (5 + 1) := by
   refine stationaryExponent (C := 2) (I := 2) (F := fun r => 2 / r) (by norm_num) two_ne_zero
     two_ne_zero ?_ ?_
   · filter_upwards [self_mem_nhdsWithin] with r (hr : 0 < r)
@@ -1648,7 +1648,7 @@ example : (1 / 6 : ℝ) = 1 / (5 + 1) := by
 
 /-- Exponent 5 of the creep law at a growing tip: the exponent 1/4 of the stress meets all
 conditions. -/
-example : (1 / 4 : ℝ) = 1 / (5 - 1) := by
+theorem Example.growingExponent_applied : (1 / 4 : ℝ) = 1 / (5 - 1) := by
   refine (growingExponent (c := 1) (e := 1) (w := 1) (n := 5) (p := 1 / 4) one_pos one_pos one_pos
     (by norm_num) (fun h => ?_) (fun h => ?_) ⟨1, ?_⟩).1 (by norm_num)
   · have h1 : Tendsto (fun _ : ℝ => (1 : ℝ)) (𝓝[>] 0) (𝓝 0) := by
@@ -1669,11 +1669,11 @@ example : (1 / 4 : ℝ) = 1 / (5 - 1) := by
 
 /-- A heat with a threshold stress 2 and the power 3, and a heat that is stronger by the factor
 1.25, at the stress 7: the exponents are 4.2 and 4.67. -/
-example : (3 : ℝ) * 7 / (7 - 2) < 3 * (7 / 1.25) / (7 / 1.25 - 2) :=
+theorem Example.thresholdReversed_applied : (3 : ℝ) * 7 / (7 - 2) < 3 * (7 / 1.25) / (7 / 1.25 - 2) :=
   thresholdReversed three_pos two_pos (by norm_num) (by norm_num)
 
 /-- The exponent `-x` decreases with the logarithm of the stress `x`. -/
-example : deriv (fun x : ℝ => -(x ^ 2 / 2)) 2 ≤ deriv (fun x : ℝ => -((x - 1) ^ 2 / 2)) 2 := by
+theorem Example.strongerNotSmaller_applied : deriv (fun x : ℝ => -(x ^ 2 / 2)) 2 ≤ deriv (fun x : ℝ => -((x - 1) ^ 2 / 2)) 2 := by
   have h : deriv (fun x : ℝ => -(x ^ 2 / 2)) = fun x => -x := by
     funext x
     simp

@@ -348,12 +348,11 @@ Look at: square root, logarithm, division.
 
 Rests on: `Part9.normalShare`, `Part9.damageScatter`.
 
-Conditions: `MeasureTheory.IsProbabilityMeasure μ`; `ProbabilityTheory.HasLaw z (ProbabilityTheory.gaussianReal 0 1) μ`; `ProbabilityTheory.HasLaw w (ProbabilityTheory.gaussianReal 0 1) μ`; `ProbabilityTheory.IndepFun z w μ`; `0 < x₀`; `0 < y₀`; `0 < α`; `0 < β`; `-1 < ρ`; `ρ < 1`.
+Conditions: `ProbabilityTheory.HasLaw z (ProbabilityTheory.gaussianReal 0 1) μ`; `ProbabilityTheory.HasLaw w (ProbabilityTheory.gaussianReal 0 1) μ`; `ProbabilityTheory.IndepFun z w μ`; `0 < x₀`; `0 < y₀`; `0 < α`; `0 < β`; `-1 < ρ`; `ρ < 1`.
 
 ```lean
 Part9.normal_link.{u_1} {Ω : Type u_1} [MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}
-  {z w : Ω → ℝ} [MeasureTheory.IsProbabilityMeasure μ]
-  (hz : ProbabilityTheory.HasLaw z (ProbabilityTheory.gaussianReal 0 1) μ)
+  {z w : Ω → ℝ} (hz : ProbabilityTheory.HasLaw z (ProbabilityTheory.gaussianReal 0 1) μ)
   (hw : ProbabilityTheory.HasLaw w (ProbabilityTheory.gaussianReal 0 1) μ)
   (hzw : ProbabilityTheory.IndepFun z w μ) {x₀ y₀ α β ρ : ℝ} (hx : 0 < x₀) (hy : 0 < y₀)
   (hα : 0 < α) (hβ : 0 < β) (hρ : -1 < ρ) (hρ' : ρ < 1) :

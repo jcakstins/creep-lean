@@ -69,7 +69,7 @@ is `x₀ exp (α z)` and the ductility `y₀ exp (β (ρ z + √(1 - ρ²) w))`:
 medians `x₀` and `y₀`, and the correlation of their logarithms is `ρ`, between -1 and 1. The
 failure probability is the normal share of the logarithm of the median damage `x₀ / y₀` over its
 scatter. -/
-theorem normal_link [IsProbabilityMeasure μ] (hz : HasLaw z (gaussianReal 0 1) μ)
+theorem normal_link (hz : HasLaw z (gaussianReal 0 1) μ)
     (hw : HasLaw w (gaussianReal 0 1) μ) (hzw : IndepFun z w μ) {x₀ y₀ α β ρ : ℝ} (hx : 0 < x₀)
     (hy : 0 < y₀) (hα : 0 < α) (hβ : 0 < β) (hρ : -1 < ρ) (hρ' : ρ < 1) :
     μ.real {ω | y₀ * Real.exp (β * (ρ * z ω + √(1 - ρ ^ 2) * w ω)) ≤ x₀ * Real.exp (α * z ω)} =

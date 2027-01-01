@@ -88,7 +88,7 @@ theorem necessary {ι κ : Type*} {R : ℝ → (ι → ℝ) → (κ → ℝ) →
 def caseRate (σ : ℝ) (_ s : Unit → ℝ) : ℝ := σ ^ (10 : ℝ) * s () ^ (-7 : ℝ)
 
 /-- It has the exponent 10 and depends on the strength, here at 100. -/
-example : ∃ σ > 0, ∃ l' s' : Unit → ℝ, (∀ i, 0 < l' i) ∧ (∀ j, 0 < s' j) ∧
+theorem Example.necessary_applied : ∃ σ > 0, ∃ l' s' : Unit → ℝ, (∀ i, 0 < l' i) ∧ (∀ j, 0 < s' j) ∧
     caseRate σ l' s' ≠ caseRate σ (fun _ => 1) (fun _ => 100) := by
   refine necessary (R := caseRate) (m := 1) (n := 10) (x := 5) (fun c hc σ hσ l s _ hs => ?_) (fun σ hσ l s _ hs => ?_)
     (fun _ => one_pos) (fun _ => by norm_num) ?_ (by norm_num)
@@ -277,7 +277,7 @@ theorem oneStrength {B k β x z : ℝ} (hB : 0 < B) :
     rw [mul_div_mul_left _ _ hc.ne', mul_rpow hc.le hσ.le]; ring
 
 /-- The law `σ^3 (σ/s)^7` at 1.5 times the stress and the strength. -/
-example : (fun σ s : ℝ => 1 * σ ^ (3 : ℝ) * (σ / s) ^ (7 : ℝ)) (1.5 * 100) (1.5 * 200)
+theorem Example.oneStrength_applied : (fun σ s : ℝ => 1 * σ ^ (3 : ℝ) * (σ / s) ^ (7 : ℝ)) (1.5 * 100) (1.5 * 200)
     = 1.5 ^ (3 : ℝ) * (fun σ s : ℝ => 1 * σ ^ (3 : ℝ) * (σ / s) ^ (7 : ℝ)) 100 200 :=
   ((oneStrength (B := 1) (k := 3) (β := 7) (x := 0) (z := 0) one_pos).2.2 1.5 (by norm_num) 100 (by norm_num) 200
     (by norm_num)).2.2
@@ -337,7 +337,7 @@ theorem partialOnly {a b : ℝ} (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1) 
   norm_num at d₄
 
 /-- One length and one strength: the sum `n + q - p` is 4 and not 3. -/
-example : HasDerivAt (fun x => kinkRate 1 (-1) (x, 0, 0)) 4 0 ∧ (4 : ℝ) + 0 - 0 ≠ 3 :=
+theorem Example.partialOnly_applied : HasDerivAt (fun x => kinkRate 1 (-1) (x, 0, 0)) 4 0 ∧ (4 : ℝ) + 0 - 0 ≠ 3 :=
   ⟨(partialOnly (Or.inl rfl) (Or.inr rfl)).2.1, by norm_num⟩
 
 /-- **A list with a single entry.** `a` is 1 for a length and -1 for a strength, and `f x y` is the logarithm of the rate. If the scaling law
@@ -360,7 +360,7 @@ theorem singleEntry {f : ℝ → ℝ → ℝ} {a m n x y : ℝ} (ha : a = 1 ∨ 
   exact (c.fun_add ((((hasDerivAt_id' y).sub_const y).const_mul (-a)).const_mul (m + 2))).congr_deriv (by ring)
 
 /-- The law `3 x + 7 (x - y)` of one strength with the exponent 10: its sensitivity to the strength is -7. -/
-example : HasDerivAt (fun y => (fun x y : ℝ => 3 * x + 7 * (x - y)) 5 y) (-1 * (10 - (1 + 2))) 4 :=
+theorem Example.singleEntry_applied : HasDerivAt (fun y => (fun x y : ℝ => 3 * x + 7 * (x - y)) 5 y) (-1 * (10 - (1 + 2))) 4 :=
   singleEntry (f := fun x y => 3 * x + 7 * (x - y)) (m := 1) (n := 10) (Or.inr rfl) (fun x y u => by ring)
     ((((hasDerivAt_id' (5 : ℝ)).const_mul 3).fun_add (((hasDerivAt_id' (5 : ℝ)).sub_const 4).const_mul 7)).congr_deriv (by norm_num))
 
@@ -474,7 +474,7 @@ theorem solved {I K : Type*} [Fintype I] [Fintype K] {n m : ℝ} {p : I → ℝ}
   simp only [hβ, Finset.sum_neg_distrib]; linarith
 
 /-- A case with the exponent 10, one length with 1.5 and one strength with -5.5. -/
-example : (10 : ℝ) = 1 + 2 + ∑ _ : Unit, (1.5 : ℝ) - ∑ _ : Unit, (-5.5 : ℝ) :=
+theorem Example.solved_applied : (10 : ℝ) = 1 + 2 + ∑ _ : Unit, (1.5 : ℝ) - ∑ _ : Unit, (-5.5 : ℝ) :=
   (solved (β := fun _ : Unit => 5.5) (by norm_num)).1
 
 /-- **Hyperbolic sine, sensitivity to the strength.** `ln (σ^k sinh(σ/s))` with `s = exp z` has the slope `-y coth y`, `y = σ/s`. -/
@@ -572,7 +572,7 @@ theorem formPositive {I K : Type*} {R : ℝ → ℝ → (I → ℝ) → (K → �
   rw [h1, h2, ← mul_assoc, e4]
 
 /-- It applies to the rate `σ³/G² · (σ l/(G b)) (σ/s)²` with one length and one strength. -/
-example : ∃ F : (Unit → ℝ) → (Unit → ℝ) → ℝ, ∀ σ > 0, ∀ G > 0, ∀ l s : Unit → ℝ, (∀ i, 0 < l i) → (∀ j, 0 < s j) →
+theorem Example.formPositive_applied : ∃ F : (Unit → ℝ) → (Unit → ℝ) → ℝ, ∀ σ > 0, ∀ G > 0, ∀ l s : Unit → ℝ, (∀ i, 0 < l i) → (∀ j, 0 < s j) →
     (fun (σ G : ℝ) (l s : Unit → ℝ) => σ ^ (1 + 2 : ℝ) / G ^ 2 * (σ * l () / G * (σ / s ()) ^ 2)) σ G l s
       = σ ^ (1 + 2 : ℝ) / G ^ 2 * F (fun i => σ * l i / (G * 0.25)) (fun j => σ / s j) :=
   formPositive (m := 1) (by norm_num)
@@ -629,7 +629,7 @@ theorem commonFactor {E K : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {v
     field_simp
 
 /-- It applies to one dislocation with the velocity `σ` under the strain `10⁻³` times its path, at twice the stress. -/
-example : Tendsto (fun t : ℝ => (fun q : ℝ => 1e-3 * q) ((fun t => 50 * t) ((2 : ℝ) ^ (1 : ℝ) * t)) / t) atTop
+theorem Example.commonFactor_applied : Tendsto (fun t : ℝ => (fun q : ℝ => 1e-3 * q) ((fun t => 50 * t) ((2 : ℝ) ^ (1 : ℝ) * t)) / t) atTop
     (𝓝 ((2 : ℝ) ^ (1 : ℝ) * 0.05)) := by
   refine (commonFactor (K := Empty) (v := fun σ _ _ _ => σ) (r := fun t => 50 * t) (σ := 50) (G := 6e4) (s := Empty.elim)
     (by norm_num) (fun q => by simp) (fun t _ => by simpa using (hasDerivAt_id' t).const_mul (50 : ℝ)) ?_).2
@@ -647,7 +647,7 @@ theorem weightedMean {K : Type*} [Fintype K] {k n Q QD : ℝ} {β θ : K → ℝ
   exact Finset.sum_congr rfl fun j _ => by ring
 
 /-- Two strengths with `β = 5, 2` and `θ = 30, 4` kJ/mol. -/
-example : ((438 : ℝ) - 280) / (10 - 3) = ∑ j : Fin 2, ![5, 2] j / (∑ i : Fin 2, ![5, 2] i) * ![30, 4] j :=
+theorem Example.weightedMean_applied : ((438 : ℝ) - 280) / (10 - 3) = ∑ j : Fin 2, ![5, 2] j / (∑ i : Fin 2, ![5, 2] i) * ![30, 4] j :=
   (weightedMean (k := 3) (n := 10) (Q := 438) (QD := 280) (β := ![5, 2]) (θ := ![30, 4])
     (by simp [Fin.sum_univ_two]; norm_num) (by simp [Fin.sum_univ_two]; norm_num) (by norm_num)
     (fun j => by fin_cases j <;> norm_num)).1
@@ -874,7 +874,7 @@ theorem twoPowers {A₁ A₂ a c : ℝ} (h₁ : 0 < A₁) (h₂ : 0 < A₂) (h :
     simpa [n] using (t'.mul_const (c - a)).const_add a
 
 /-- The exponents 3 and 13 with equal constants, at the stress 1. -/
-example : (fun x => (3 : ℝ) + 1 * exp x ^ (13 : ℝ) / (1 * exp x ^ (3 : ℝ) + 1 * exp x ^ (13 : ℝ)) * (13 - 3)) 0 < 13 :=
+theorem Example.twoPowers_applied : (fun x => (3 : ℝ) + 1 * exp x ^ (13 : ℝ) / (1 * exp x ^ (3 : ℝ) + 1 * exp x ^ (13 : ℝ)) * (13 - 3)) 0 < 13 :=
   ((twoPowers (A₁ := 1) (A₂ := 1) (a := 3) (c := 13) one_pos one_pos (by norm_num)).1 0).2.2.1
 
 /-- **Largest increase for two power laws.** `w (1 - w) d²` is at most `d²/4`, with equality only for equal shares. -/
@@ -1134,30 +1134,30 @@ theorem exerciseThreshold : log 512 / log (200 / 100) = 9 ∧
 /-! ## Cases with numbers: the conditions can be met -/
 
 /-- `excess` for the rate `2 σ^10` and the power 3: the slope is 7. -/
-example : HasDerivAt (fun x => log ((fun σ : ℝ => 2 * σ ^ (10 : ℝ)) (exp x) / exp x ^ (3 : ℝ))) (10 - 3) 5 :=
+theorem Example.excess_applied : HasDerivAt (fun x => log ((fun σ : ℝ => 2 * σ ^ (10 : ℝ)) (exp x) / exp x ^ (3 : ℝ))) (10 - 3) 5 :=
   excess (R := fun σ : ℝ => 2 * σ ^ (10 : ℝ)) (fun x => by positivity) (powerSlope two_pos 5)
 
 /-- `screwScaled` for two dislocations of opposite sign in one cell, at 1.5 times the stress. -/
-example : screwForce 1 1 (1, 0) (fun i => (-1) ^ i) {0, 1} {(0, 0)} (1.5 * 2) (10 / 1.5) (fun i => (1.5 : ℝ)⁻¹ • ((i : ℝ), (i : ℝ))) 0
+theorem Example.screwScaled_applied : screwForce 1 1 (1, 0) (fun i => (-1) ^ i) {0, 1} {(0, 0)} (1.5 * 2) (10 / 1.5) (fun i => (1.5 : ℝ)⁻¹ • ((i : ℝ), (i : ℝ))) 0
     = (1.5 : ℝ) • screwForce 1 1 (1, 0) (fun i => (-1) ^ i) {0, 1} {(0, 0)} 2 10 (fun i => ((i : ℝ), (i : ℝ))) 0 :=
   screwScaled (by norm_num) 0
 
 /-- `spacingTheta` for a modulus with `θ = 6` kJ/mol, whose logarithm is `11 + 6/(Rg T)`, at 900 K. -/
-example : HasDerivAt (fun T => log (exp (11 + 6 / (0.008314 * T)) * 0.25 / 100)) (-6 / (0.008314 * 900 ^ 2)) 900 := by
+theorem Example.arrhenius_applied : HasDerivAt (fun T => log (exp (11 + 6 / (0.008314 * T)) * 0.25 / 100)) (-6 / (0.008314 * 900 ^ 2)) 900 := by
   refine spacingTheta (G := fun T => exp (11 + 6 / (0.008314 * T))) (fun T => exp_pos _) (by norm_num) (by norm_num) ?_
   have h := (arrhenius (-6) (Rg := 0.008314) (T := 900) (by norm_num) (by norm_num)).const_add 11
   simp only [log_exp] at h ⊢
   simpa [neg_div] using h
 
 /-- `formConstant` for the rate `7 σ^3/G^2`. -/
-example : ∃ A, ∀ σ > 0, ∀ G > 0, (fun σ G : ℝ => 7 * σ ^ (1 + 2 : ℝ) / G ^ 2) σ G = A * σ ^ (1 + 2 : ℝ) / G ^ 2 :=
+theorem Example.formConstant_applied : ∃ A, ∀ σ > 0, ∀ G > 0, (fun σ G : ℝ => 7 * σ ^ (1 + 2 : ℝ) / G ^ 2) σ G = A * σ ^ (1 + 2 : ℝ) / G ^ 2 :=
   formConstant (R := fun σ G : ℝ => 7 * σ ^ (1 + 2 : ℝ) / G ^ 2) (m := 1)
     (fun c hc σ hσ G hG => by rw [mul_rpow hc.le hσ.le]; ring)
     (fun c hc σ hσ G hG => by
       rw [mul_rpow hc.le hσ.le, rpow_add hc, rpow_one, rpow_two]; field_simp)
 
 /-- `frequency` for the rate `σ ω`, `m = 1`, without lengths and strengths: the remaining exponent is 1. -/
-example : ∃ D : ℝ × (Empty → ℝ) × (Empty → ℝ) × ℝ →L[ℝ] ℝ,
+theorem Example.frequency_applied : ∃ D : ℝ × (Empty → ℝ) × (Empty → ℝ) × ℝ →L[ℝ] ℝ,
     HasFDerivAt (fun q : ℝ × (Empty → ℝ) × (Empty → ℝ) × ℝ => q.1 + q.2.2.2) D (5, Empty.elim, Empty.elim, 2) ∧
       D (1, 0, 0, 0) = 1 := by
   let D := ContinuousLinearMap.fst ℝ ℝ ((Empty → ℝ) × (Empty → ℝ) × ℝ) + (ContinuousLinearMap.snd ℝ (Empty → ℝ) ℝ).comp
@@ -1168,33 +1168,33 @@ example : ∃ D : ℝ × (Empty → ℝ) × (Empty → ℝ) × ℝ →L[ℝ] ℝ
   exact ⟨D, hD, by simpa using h.2⟩
 
 /-- `ratio` for the rate `(σ/s₀)^5 (σ/s₁)^2`, at the second strength. -/
-example : HasDerivAt (fun z => (fun y : Fin 2 → ℝ => 5 * y 0 + 2 * y 1) (fun i => 3 - Function.update ![1, 2] 1 z i)) (-2)
+theorem Example.ratio_applied : HasDerivAt (fun z => (fun y : Fin 2 → ℝ => 5 * y 0 + 2 * y 1) (fun i => 3 - Function.update ![1, 2] 1 z i)) (-2)
     ((![1, 2] : Fin 2 → ℝ) 1) := by
   refine ratio (Φ := fun y : Fin 2 → ℝ => 5 * y 0 + 2 * y 1) 1 ?_
   simpa using ((hasDerivAt_id' (3 - 2 : ℝ)).const_mul 2).const_add (5 * (3 - 1))
 
 /-- `meanExponent` for the exponent `3 + x` between 0 and 2: the mean is 4. -/
-example : (∫ x in (0 : ℝ)..2, (3 + x)) / (2 - 0) = 4 := by
+theorem Example.meanExponent_applied : (∫ x in (0 : ℝ)..2, (3 + x)) / (2 - 0) = 4 := by
   rw [meanExponent (f := fun x => 3 * x + x ^ 2 / 2) (by norm_num) (fun x _ => ?_) (by fun_prop)]
   · norm_num
   · exact (((hasDerivAt_id' x).const_mul 3).fun_add ((hasDerivAt_pow 2 x).div_const 2)).congr_deriv (by norm_num)
 
 /-- `notIntegrable` for a constant rate function and `β = 7`. -/
-example : ¬IntegrableOn (fun y : ℝ => y ^ ((7 : ℝ) - 1) * (fun _ => 1e-2) y) (Ioi 0) :=
+theorem Example.notIntegrable_applied : ¬IntegrableOn (fun y : ℝ => y ^ ((7 : ℝ) - 1) * (fun _ => 1e-2) y) (Ioi 0) :=
   notIntegrable (φ := fun _ => 1e-2) (y₀ := 1) (by norm_num) (by norm_num) fun _ _ => rfl
 
 /-- `variancePositive` for the exponents 3 and 13 with the shares 1/2. -/
-example : 0 < ∑ i : Fin 2, (fun _ => (1 / 2 : ℝ)) i * ((![3, 13] : Fin 2 → ℝ) i - 8) ^ 2 :=
+theorem Example.variancePositive_applied : 0 < ∑ i : Fin 2, (fun _ => (1 / 2 : ℝ)) i * ((![3, 13] : Fin 2 → ℝ) i - 8) ^ 2 :=
   variancePositive (w := fun _ => 1 / 2) 8 (fun _ => by norm_num) (i := 0) (j := 1) (by norm_num)
 
 /-- `linearBypass` for constant `d` and a strength with `θ = 0`. -/
-example : HasDerivAt (fun x => (fun _ => 0) 900 + 3 * x - 155 * ((fun _ : ℝ => (850 : ℝ)) 900 - exp x) / 850 / (0.008314 * 900))
+theorem Example.linearBypass_applied : HasDerivAt (fun x => (fun _ => 0) 900 + 3 * x - 155 * ((fun _ : ℝ => (850 : ℝ)) 900 - exp x) / 850 / (0.008314 * 900))
     (3 + 155 * exp 5 / (850 * (0.008314 * 900))) 5 :=
   (linearBypass (d := fun _ => 0) (S := fun _ => 850) (QD := 0) (θ := 0) (by norm_num) (by norm_num)
     (by simpa using hasDerivAt_const _ _) (by simpa using hasDerivAt_const _ _)).1
 
 /-- `strengthForm` for the law `σ² sinh(σ/s)` of thermally activated glide with `m = 0`, at 140 and 20 MPa. -/
-example : (fun (σ : ℝ) (s : Unit → ℝ) => σ ^ (2 : ℝ) * sinh (σ / s ())) 140 (fun _ => 20)
+theorem Example.strengthForm_applied : (fun (σ : ℝ) (s : Unit → ℝ) => σ ^ (2 : ℝ) * sinh (σ / s ())) 140 (fun _ => 20)
     = 140 ^ (0 + 2 : ℝ) * (fun (σ : ℝ) (s : Unit → ℝ) => σ ^ (2 : ℝ) * sinh (σ / s ())) 1 (fun _ => 20 / 140) :=
   strengthForm (R := fun (σ : ℝ) (s : Unit → ℝ) => σ ^ (2 : ℝ) * sinh (σ / s ())) (m := 0) (σ := 140) (s := fun _ => 20)
     (fun c hc σ hσ s _ => by

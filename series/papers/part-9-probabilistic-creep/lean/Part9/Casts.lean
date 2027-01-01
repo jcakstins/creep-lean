@@ -92,7 +92,7 @@ theorem sum_measure_le [Fintype ι] [IsProbabilityMeasure μ] {A : ι → Set Ω
     _ = n := by simp
 
 /-- An event of the scores is as probable after a reordering of the casts. -/
-theorem Exchangeable.measure_eq [Countable ι] {S : ι → Ω → ℝ} (h : Exchangeable μ S)
+theorem Exchangeable.measure_eq {S : ι → Ω → ℝ} (h : Exchangeable μ S)
     (hS : ∀ i, Measurable (S i)) (π : Equiv.Perm ι) {A : Set (ι → ℝ)} (hA : MeasurableSet A) :
     μ {ω | (fun i => S (π i) ω) ∈ A} = μ {ω | (fun i => S i ω) ∈ A} := by
   have h1 := congrArg (fun ν => ν A) (h π)

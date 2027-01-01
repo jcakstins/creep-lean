@@ -240,14 +240,14 @@ theorem two_fronts {q D T S₁ S₂ c₁ c₂ : ℝ} (hq : 0 < q) (hD : 0 < D) (
 
 /-- With numbers: a front of the length 1 with `C* = 2`, `q = 1` and `D = 3` sweeps the area 12 in the
 time 2. The integral of `1/C*` is 6, which is `D S T`. -/
-example : ∫ x in (0 : ℝ)..12, (fun _ => (2 : ℝ)) x ^ (-(1 : ℝ)) = 3 * 1 * 2 :=
+theorem Example.exact_time_applied : ∫ x in (0 : ℝ)..12, (fun _ => (2 : ℝ)) x ^ (-(1 : ℝ)) = 3 * 1 * 2 :=
   exact_time (a := fun t => 6 * t) (by norm_num) continuousOn_const (fun _ _ => by norm_num) (by simp)
     (by norm_num) (fun t ht => ⟨by linarith [ht.1], by linarith [ht.2]⟩) fun t _ => by
       have := ((hasDerivAt_id t).const_mul (6 : ℝ)).hasDerivWithinAt (s := Icc 0 2)
       refine this.congr_deriv ?_; norm_num
 
 /-- With numbers: twice the front length halves the least time. -/
-example : (4 : ℝ) ^ (1 + (1 : ℝ)) / (1 * (2 * 1) * 1 ^ (1 : ℝ)) = 2⁻¹ * (4 ^ (1 + (1 : ℝ)) / (1 * 1 * 1 ^ (1 : ℝ))) :=
+theorem Example.least_scaling_applied : (4 : ℝ) ^ (1 + (1 : ℝ)) / (1 * (2 * 1) * 1 ^ (1 : ℝ)) = 2⁻¹ * (4 ^ (1 + (1 : ℝ)) / (1 * 1 * 1 ^ (1 : ℝ))) :=
   (least_scaling (q := 1) (α := 4) (E := 1) (D := 1) (S := 1) (r := 2) (by norm_num) one_pos).2
 
 /-! ## Many steps -/
@@ -463,7 +463,7 @@ theorem sum_le_integral {q A : ℝ} {C : ℝ → ℝ} (hq : 0 < q) (hC : Continu
     rw [uIcc_of_le (αm (Nat.lt_succ_self i)).le]; exact cf.mono (sub i hi)
 
 /-- With numbers: an estimate that is too high by a quarter of the rise makes the sum longer than 1. -/
-example : (1 : ℝ) < ((1 + 2 * (1 / 4)) ^ (-(1 : ℝ)) + (1 - 2 * (1 / 4)) ^ (-(1 : ℝ))) / 2 :=
+theorem Example.uneven_applied : (1 : ℝ) < ((1 + 2 * (1 / 4)) ^ (-(1 : ℝ)) + (1 - 2 * (1 / 4)) ^ (-(1 : ℝ))) / 2 :=
   uneven one_pos (by norm_num) (by norm_num)
 
 /-! ## Creep power -/
@@ -663,7 +663,7 @@ theorem real_least {B : Type*} [MeasurableSpace B] {vol : Measure B} {K : Set (M
 
 /-- With numbers: a body of the volume 1 under uniform tension 2, with `A = 1` and `n = 3`, that can only
 make its own creep motion. Its creep power is a quarter of the power of the load. -/
-example {s : Tensor} :
+theorem Example.norton_applied {s : Tensor} :
     inner ℝ s (flow 1 3 s) = (3 + 1) * creepPower (Measure.dirac ()) (norton 1 3)
       {(⟨fun _ => flow 1 3 s, inner ℝ s (flow 1 3 s)⟩ : Motion Unit Tensor)} :=
   (real_least (A := 1) (n := 3) (vol := Measure.dirac ()) (σ := fun _ => s)
@@ -774,7 +774,7 @@ theorem two_bars_power {A n L P F₁ F₂ b : ℝ} (hn : 0 < n) (hL : 0 < L) (hP
     field_simp
 
 /-- With numbers: two equal bars under the load 2, of which bar 1 carries three quarters. -/
-example : ∫ i, norton 1 1 (barStress 2 1 1 (3 / 4) i) ∂bars 1 1 1 = 5 / 4 := by
+theorem Example.norton_applied_2 : ∫ i, norton 1 1 (barStress 2 1 1 (3 / 4) i) ∂bars 1 1 1 = 5 / 4 := by
   rw [(two_bars_power (A := 1) (n := 1) one_pos one_pos two_pos one_pos one_pos (by norm_num) (by norm_num)).2.2,
     norton, mises_tension (by norm_num)]
   norm_num
@@ -1117,7 +1117,7 @@ theorem step_error {A D S c : ℝ} {C : ℝ → ℝ} (hA : 0 < A) (hD : 0 < D) (
     _ = _ := by field_simp
 
 /-- With numbers: `C` rises from 1 to 10 along a straight line, one step. -/
-example : (∫ x in (0 : ℝ)..1, (1 + 9 * x) ^ (-(0.85 : ℝ))) / (1 * 1)
+theorem Example.step_error_applied : (∫ x in (0 : ℝ)..1, (1 + 9 * x) ^ (-(0.85 : ℝ))) / (1 * 1)
       - (∑ i ∈ Finset.range 1, 1 / ((1 : ℕ) : ℝ) * (fun _ => 11 / 2 : ℕ → ℝ) i ^ (-(0.85 : ℝ))) / (1 * 1)
     ≤ 0.86 * (1 / (1 * 1 * 1 ^ (0.85 : ℝ))) / ((1 : ℕ) : ℝ) :=
   step_error (C := fun x => 1 + 9 * x) one_pos one_pos one_pos one_pos (by fun_prop)
@@ -1149,7 +1149,7 @@ theorem margin {r q P H A n c : ℝ} (hr : 0 < r) (k : ℕ) (δ p : ℕ → ℝ)
   rw [Real.mul_rpow hr.le (hp i (Finset.mem_range.1 hi))]; ring
 
 /-- With numbers: twice the constant `A` and `q = 0.85` make the time shorter by a factor of at least 1.8. -/
-example : (1.8 : ℝ) ≤ 2 ^ (0.85 : ℝ) := by
+theorem Example.le_root_applied : (1.8 : ℝ) ≤ 2 ^ (0.85 : ℝ) := by
   have h := le_root (x := 2) (r := 1.8) (by norm_num) (by norm_num) 17 20 (by norm_num) (by norm_num)
   refine h.trans (le_of_eq ?_); norm_num
 
@@ -1462,7 +1462,7 @@ theorem shorter_time {m τ s : ℝ} {h : ℝ → ℝ} (hm : 1 ≤ m) (hτ : 0 < 
   exact ⟨t, ⟨lt_of_le_of_ne ht.1 (Ne.symm t0), ht.2⟩, k, least_anti hm ht.1 ht.2 hs⟩
 
 /-- With numbers: `h = 2` and `τ = 1`. The time is then 1/2. -/
-example : ∃ t ∈ Ioc (0 : ℝ) 1, t = 1 / 2 ∧ least 2 1 3 ≤ least 2 t 3 := by
+theorem Example.shorter_time_applied : ∃ t ∈ Ioc (0 : ℝ) 1, t = 1 / 2 ∧ least 2 1 3 ≤ least 2 t 3 := by
   obtain ⟨t, ht, h1, h2⟩ := shorter_time (m := 2) (τ := 1) (s := 3) (h := fun _ => 2) one_le_two one_pos (by norm_num)
     (fun _ _ => one_le_two) intervalIntegrable_const
   refine ⟨t, ht, ?_, h2⟩
@@ -1510,7 +1510,7 @@ theorem early_exercise : 30695 ≤ least (1 / (1 - 0.7)) 20000 50000 := by
   linarith
 
 /-- With numbers: `q = 1/2` leaves `√2 - 1` of a least time that is equal to the redistribution time. -/
-example : least (1 / (1 - 1 / 2)) 3 3 = (2 ^ (1 - 1 / 2 : ℝ) - 1) * 3 :=
+theorem Example.least_self_applied : least (1 / (1 - 1 / 2)) 3 3 = (2 ^ (1 - 1 / 2 : ℝ) - 1) * 3 :=
   least_self (by norm_num) (by norm_num)
 
 /-! ## Bounds of the creep power and a test of the energy balance -/
@@ -1556,7 +1556,7 @@ theorem velocity_bound {B : Type*} [MeasurableSpace B] {vol : Measure B} {K : Se
   le_creepPower hm (fun x s => power_le hA hn s (m.rate x) (keep x)) hi hne
 
 /-- The conditions of `velocity_bound` can be met: a body of the volume 1 with the single motion `e`. -/
-example {s e : Tensor} (h : trace e = 0) :
+theorem Example.norton_applied_3 {s e : Tensor} (h : trace e = 0) :
     inner ℝ s e - ∫ _, dissipation 1 3 e ∂(Measure.dirac ()) ≤ creepPower (Measure.dirac ()) (norton 1 3)
       {(⟨fun _ => e, inner ℝ s e⟩ : Motion Unit Tensor)} :=
   velocity_bound (m := ⟨fun _ => e, inner ℝ s e⟩) one_pos (by norm_num) (mem_singleton _) (fun _ => h)
@@ -2486,7 +2486,7 @@ theorem best_multiple {n L D : ℝ} (hn : 0 < n) (hL : 0 ≤ L) (hD : 0 < D) :
   rw [e]; field_simp; ring
 
 /-- With numbers: `n = 1`, `L = 2` and `D = 1`. The motion is the best multiple of itself, and the lower bound is 1. -/
-example : ((1 : ℝ) * 2 / ((1 + 1) * 1)) ^ (1 : ℝ) * 2
+theorem Example.best_multiple_applied : ((1 : ℝ) * 2 / ((1 + 1) * 1)) ^ (1 : ℝ) * 2
     - (((1 : ℝ) * 2 / ((1 + 1) * 1)) ^ (1 : ℝ)) ^ (((1 : ℝ) + 1) / 1) * 1 = 1 := by
   rw [best_multiple (n := 1) (L := 2) (D := 1) one_pos zero_le_two one_pos]; norm_num
 

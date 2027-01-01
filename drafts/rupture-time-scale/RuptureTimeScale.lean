@@ -347,7 +347,7 @@ theorem givenStrain {L : Steel V} {Dc Ds y g ε tr : ℝ} {x : ℝ → V} {e : �
   exact absurd m (not_le.2 l)
 
 /-- The same with numbers: `ε = 0.02` and `Dc g = 2 · 10⁻⁶` per hour give 10,000 h, for a state that grows with the factor 7. -/
-example : ∃ tr x e, Test (⟨univ, fun _ _ => 1, fun _ _ => 1e-6, fun _ _ e => 0.02 ≤ e, 0⟩ : Steel ℝ) 2 7 1 x e tr ∧ tr = 10000 := by
+theorem Example.givenStrain_applied : ∃ tr x e, Test (⟨univ, fun _ _ => 1, fun _ _ => 1e-6, fun _ _ e => 0.02 ≤ e, 0⟩ : Steel ℝ) 2 7 1 x e tr ∧ tr = 10000 := by
   have t : Test (⟨univ, fun _ _ => 1, fun _ _ => 1e-6, fun _ _ e => 0.02 ≤ e, 0⟩ : Steel ℝ) 2 7 1 (fun t => 7 * t)
       (fun t => 2e-6 * t) 10000 :=
     { state := fun t _ => by simpa using ((hasDerivAt_id' t).const_mul (7 : ℝ)).hasDerivWithinAt
@@ -836,19 +836,19 @@ theorem damaging_rate {Dc Ds y : ℝ} (hc : 0 < Dc) (hD : 0 < Ds) (hy : 0 < y) :
       (mul_le_of_le_one_right (by positivity) l)) hc.le
 
 /-- Theorem A1. The test with the factors 1 gives that with the factors 4. -/
-example : Test damaging (4 * 1) (4 * 1) 1 (fun t => damage 1 1 (4 * t)) (fun t => 0.1 * 1 * (1 / 1) * damage 1 1 (4 * t))
+theorem Example.timeScale_applied : Test damaging (4 * 1) (4 * 1) 1 (fun t => damage 1 1 (4 * t)) (fun t => 0.1 * 1 * (1 / 1) * damage 1 1 (4 * t))
     (1 / (2 * 1 * 1 ^ 4) / 4) :=
   timeScale (by norm_num) (damaging_test 1 one_pos one_pos)
 
 /-- Theorem A2. The factors 1 and 4 at `σ/s = 1` give the times to rupture 1/2 and 1/8. -/
-example : (1 : ℝ) * (1 / 2) = 4 * (1 / 8) := by
+theorem Example.commonFactor_applied : (1 : ℝ) * (1 / 2) = 4 * (1 / 8) := by
   have a := (commonFactor one_pos (by norm_num : (0 : ℝ) < 4) (damaging_regular 1) (damaging_test 1 one_pos one_pos)
     (damaging_test 4 (by norm_num) one_pos)).1
   norm_num at a ⊢
 
 /-- Theorem A3. All stresses and temperatures, the factor `10¹⁴ exp (-300/(R T))` and the strength `10 exp (20/(R T))`, with `R T` in
 kJ/mol. -/
-example : ∃ τ ρ : ℝ → ℝ, ∀ p ∈ Ioi (0 : ℝ) ×ˢ Ioi (0 : ℝ),
+theorem Example.oneFactor_applied : ∃ τ ρ : ℝ → ℝ, ∀ p ∈ Ioi (0 : ℝ) ×ˢ Ioi (0 : ℝ),
     10 ^ 14 * exp (-300 / (0.0083145 * p.2)) *
         (1 / (2 * (10 ^ 14 * exp (-300 / (0.0083145 * p.2))) * (p.1 / (10 * exp (20 / (0.0083145 * p.2)))) ^ 4)) =
       τ (p.1 / (10 * exp (20 / (0.0083145 * p.2)))) ∧
@@ -863,7 +863,7 @@ example : ∃ τ ρ : ℝ → ℝ, ∀ p ∈ Ioi (0 : ℝ) ×ˢ Ioi (0 : ℝ),
     (fun p hp => damaging_rate (by positivity) (by positivity) (div_pos hp.1 (by positivity)))
 
 /-- Theorem D1. The creep rate has the factors 1 and 3, the damage the factors 1 and 2. The times to rupture are 1/2 and 1/4. -/
-example : (1 : ℝ) * (1 / 2) = 2 * (1 / 4) := by
+theorem Example.twoFactors_applied : (1 : ℝ) * (1 / 2) = 2 * (1 / 4) := by
   have a := (twoFactors damaging_strainless one_pos two_pos (damaging_regular 1) (damaging_test 1 one_pos one_pos)
     (damaging_test 3 two_pos one_pos)).1
   norm_num at a ⊢
@@ -905,7 +905,7 @@ theorem life_apparent (Q : ℝ) {A σ : ℝ} (k : ℕ) (v : ℝ) (hA : 0 < A) (h
 theorem smooth (A : ℝ) (k : ℕ) (y : ℝ) : DifferentiableAt ℝ (fun y : ℝ => A * y ^ k) y := by fun_prop
 
 /-- Theorem A5. All tests on the steel of the examples at positive stresses, with two factors, near 100 MPa and 873 K. -/
-example : ∃ Φ Θ : ℝ → ℝ,
+theorem Example.fromTests_applied : ∃ Φ Θ : ℝ → ℝ,
     Scaled (fun w => exp (-300 * w)) (fun w => exp (20 * w)) Φ
       (fun σ v => 0.1 * exp (-300 * v) * (σ / exp (20 * v)) ^ 5) 100 (1 / (0.0083145 * 873)) ∧
     Scaled (fun w => exp (-240 * w)) (fun w => exp (20 * w)) Θ
@@ -922,11 +922,11 @@ example : ∃ Φ Θ : ℝ → ℝ,
     (fun p hp => by have := div_pos hp.1 (exp_pos (20 * p.2)); positivity)
 
 /-- An activation energy of 400 kJ/mol in `v` is that in `T`, at 873 K. -/
-example : HasDerivAt (fun T : ℝ => (fun w => -400 * w) (1 / (0.0083145 * T))) (400 / (0.0083145 * 873 ^ 2)) 873 :=
+theorem Example.inTemperature_applied : HasDerivAt (fun T : ℝ => (fun w => -400 * w) (1 / (0.0083145 * T))) (400 / (0.0083145 * 873 ^ 2)) 873 :=
   (inTemperature (by norm_num) (by norm_num)).1 (((hasDerivAt_id' _).const_mul (-400 : ℝ)).congr_deriv (mul_one _))
 
 /-- Theorem B2. One factor with 300 kJ/mol: the apparent activation energies are 400 and 380 kJ/mol, and `20 = 20 (5 - 4)`. -/
-example : (400 : ℝ) - 380 = 20 * (5 - 4) ∧ ((20 : ℝ) ≠ 0 → ((400 : ℝ) = 380 ↔ (5 : ℝ) = 4)) := by
+theorem Example.difference_applied : (400 : ℝ) - 380 = 20 * (5 - 4) ∧ ((20 : ℝ) ≠ 0 → ((400 : ℝ) = 380 ↔ (5 : ℝ) = 4)) := by
   have a := power_apparent 300 (A := 0.1) (σ := 100) 5 0.1378 (by norm_num) (by norm_num)
   have b := life_apparent 300 (A := 2) (σ := 100) 4 0.1378 (by norm_num) (by norm_num)
   have c := difference (power_scaled 300 5 _ (by norm_num) (by norm_num)) (life_scaled 300 4 _ (by norm_num) (by norm_num))
@@ -934,7 +934,7 @@ example : (400 : ℝ) - 380 = 20 * (5 - 4) ∧ ((20 : ℝ) ≠ 0 → ((400 : ℝ
   norm_num at c ⊢
 
 /-- Theorem B3. The same steel at 100 and 200 MPa. -/
-example : ((400 : ℝ) - 380) / (5 - 4) = 20 ∧ ((400 : ℝ) - 380) / (5 - 4) = 20 := by
+theorem Example.power_apparent_applied : ((400 : ℝ) - 380) / (5 - 4) = 20 ∧ ((400 : ℝ) - 380) / (5 - 4) = 20 := by
   have a := fun (σ : ℝ) (h : 0 < σ) => power_apparent 300 (A := 0.1) 5 0.1378 (by norm_num) h
   have b := fun (σ : ℝ) (h : 0 < σ) => life_apparent 300 (A := 2) 4 0.1378 (by norm_num) h
   have c := sameRatio (power_scaled 300 5 _ (by norm_num) (by norm_num)) (life_scaled 300 4 _ (by norm_num) (by norm_num))
@@ -944,43 +944,46 @@ example : ((400 : ℝ) - 380) / (5 - 4) = 20 ∧ ((400 : ℝ) - 380) / (5 - 4) =
   norm_num at c ⊢
 
 /-- Theorem B4. Along constant `σ/s` the activation energies of the creep rate and of `1/tr` are both 300 kJ/mol. -/
-example : HasDerivAt (fun w => log (power 300 0.1 5 (100 / exp (20 * 0.1378) * exp (20 * w)) w)) (-300) 0.1378 ∧
+theorem Example.constantRatio_applied : HasDerivAt (fun w => log (power 300 0.1 5 (100 / exp (20 * 0.1378) * exp (20 * w)) w)) (-300) 0.1378 ∧
     HasDerivAt (fun w => log (1 / (1 / power 300 2 4 (100 / exp (20 * 0.1378) * exp (20 * w)) w))) (-300) 0.1378 :=
   ⟨constantRatio (power_scaled (σ := 100) 300 5 _ (by norm_num) (by norm_num)) (by fun_prop) (linear _ _),
     constantRatio (life_scaled (σ := 100) 300 4 _ (by norm_num) (by norm_num)) (by fun_prop) (linear _ _)⟩
 
 /-- Theorem B4 with a modulus that is 500 times the strength. -/
-example : HasDerivAt (fun w => log (power 300 0.1 5 (100 / (500 * exp (20 * 0.1378)) * (500 * exp (20 * w))) w)) (-300) 0.1378 :=
+theorem Example.constantModulusRatio_applied : HasDerivAt (fun w => log (power 300 0.1 5 (100 / (500 * exp (20 * 0.1378)) * (500 * exp (20 * w))) w)) (-300) 0.1378 :=
   constantModulusRatio (E := fun w => 500 * exp (20 * w)) (c := 1 / 500) (power_scaled (σ := 100) 300 5 _ (by norm_num) (by norm_num))
     (.of_forall fun w => by ring) (by fun_prop) (linear _ _)
 
 /-- Theorem C1. The steel of the examples at `σ/s = 1` with the factors 16 and 1: minimum creep rates 1.6 and 0.1, times to rupture
 1/32 and 1/2. For `m = 3/4` the two values of `r^m tr` have the ratio `16^(-1/4) = 1/2`. -/
-example : (1.6 : ℝ) ^ (3 / 4 : ℝ) * (1 / 32) / (0.1 ^ (3 / 4 : ℝ) * (1 / 2)) = (16 / 1) ^ (3 / 4 - 1 : ℝ) :=
+theorem Example.shift_applied : (1.6 : ℝ) ^ (3 / 4 : ℝ) * (1 / 32) / (0.1 ^ (3 / 4 : ℝ) * (1 / 2)) = (16 / 1) ^ (3 / 4 - 1 : ℝ) :=
   shift _ (by norm_num) one_pos (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
-example : ((16 : ℝ) / 1) ^ (3 / 4 - 1 : ℝ) = 1 / 2 := by
+theorem Example.power_value : ((16 : ℝ) / 1) ^ (3 / 4 - 1 : ℝ) = 1 / 2 := by
   rw [show (16 : ℝ) / 1 = 2 ^ (4 : ℝ) by norm_num, ← rpow_mul two_pos.le]
   norm_num [rpow_neg_one]
 
-/-- Theorem C2. Its conditions can be met together only with equal factors. Two tests with the factor 2. -/
-example : (2 : ℝ) = 2 :=
-  equalFactors (r₁ := 0.2) (r₂ := 0.2) (t₁ := 1 / 4) (t₂ := 1 / 4) (m := 4 / 5) two_pos two_pos (by norm_num) (by norm_num) rfl rfl
-    (by norm_num) rfl rfl
+/-- Theorem C2. A test with the factor 2 has the creep rate 0.2 and the life 1/4. A second test at the same `σ/s` has the factor `D`,
+the creep rate `0.1 D` and the life `1/(2 D)`. One relation with `m = 4/5` contains both only for `D = 2`. -/
+theorem Example.equalFactors_applied :
+    ∃! D : ℝ, 0 < D ∧ (0.1 * D) ^ (4 / 5 : ℝ) * (1 / (2 * D)) = 0.2 ^ (4 / 5 : ℝ) * (1 / 4) := by
+  refine ⟨2, ⟨two_pos, by norm_num⟩, fun D ⟨hD, same⟩ => ?_⟩
+  exact equalFactors (r₁ := 0.1 * D) (r₂ := 0.2) (t₁ := 1 / (2 * D)) (t₂ := 1 / 4) hD two_pos (by positivity) (by positivity)
+    (by field_simp; norm_num) (by field_simp; norm_num) (by norm_num) same rfl
 
 /-- Theorem C3. Damage and creep with the factors 16 and 1 at two temperatures. -/
-example : ¬ ∃ C, (0.1 * 16 * 1 ^ 5 : ℝ) ^ (4 / 5 : ℝ) * (1 / (2 * 16 * 1 ^ 4)) = C ∧
+theorem Example.excluded_applied : ¬ ∃ C, (0.1 * 16 * 1 ^ 5 : ℝ) ^ (4 / 5 : ℝ) * (1 / (2 * 16 * 1 ^ 4)) = C ∧
     (0.1 * 1 * 1 ^ 5 : ℝ) ^ (4 / 5 : ℝ) * (1 / (2 * 1 * 1 ^ 4)) = C :=
   excluded (by norm_num) one_pos (damaging_regular 1) (damaging_test 16 (by norm_num) one_pos) (damaging_test 1 one_pos one_pos)
     (damaging_rate (by norm_num) (by norm_num) one_pos) (damaging_rate one_pos one_pos one_pos) (by norm_num) (by norm_num)
     (by norm_num)
 
 /-- 300 kJ/mol at 873 and 923 K. -/
-example : 10 ^ 14 * exp (-300 / (0.0083145 * 873)) ≠ 10 ^ 14 * exp (-300 / (0.0083145 * 923)) :=
+theorem Example.activated_applied : 10 ^ 14 * exp (-300 / (0.0083145 * 873)) ≠ 10 ^ 14 * exp (-300 / (0.0083145 * 923)) :=
   activated (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
 /-- Theorem D2. Creep with 300 and damage with 240 kJ/mol: the apparent activation energies are 400 and 320 kJ/mol. -/
-example : (400 : ℝ) = 300 + 20 * 5 ∧ (320 : ℝ) = 240 + 20 * 4 ∧ (400 : ℝ) - 320 = 300 - 240 + 20 * (5 - 4) := by
+theorem Example.power_apparent_applied_2 : (400 : ℝ) = 300 + 20 * 5 ∧ (320 : ℝ) = 240 + 20 * 4 ∧ (400 : ℝ) - 320 = 300 - 240 + 20 * (5 - 4) := by
   have a := power_apparent 300 (A := 0.1) (σ := 100) 5 0.1378 (by norm_num) (by norm_num)
   have b := life_apparent 240 (A := 2) (σ := 100) 4 0.1378 (by norm_num) (by norm_num)
   have c := twoEnergies (power_scaled 300 5 _ (by norm_num) (by norm_num)) (life_scaled 240 4 _ (by norm_num) (by norm_num))
@@ -988,7 +991,7 @@ example : (400 : ℝ) = 300 + 20 * 5 ∧ (320 : ℝ) = 240 + 20 * 4 ∧ (400 : �
   norm_num at c ⊢
 
 /-- Theorem D3. The slope along temperature at constant `σ/s` is `-240/300`. -/
-example : Tendsto (fun w => (log (1 / power 240 2 4 (100 / exp (20 * 0.1378) * exp (20 * w)) w) - log (1 / power 240 2 4 100 0.1378)) /
+theorem Example.slopeTemperature_applied : Tendsto (fun w => (log (1 / power 240 2 4 (100 / exp (20 * 0.1378) * exp (20 * w)) w) - log (1 / power 240 2 4 100 0.1378)) /
       (log (power 300 0.1 5 (100 / exp (20 * 0.1378) * exp (20 * w)) w) - log (power 300 0.1 5 100 0.1378)))
     (𝓝[≠] 0.1378) (𝓝 (-(240 / 300))) :=
   slopeTemperature (v := 0.1378) (s := fun w => exp (20 * w)) (r := power 300 0.1 5)
@@ -996,13 +999,13 @@ example : Tendsto (fun w => (log (1 / power 240 2 4 (100 / exp (20 * 0.1378) * e
     (life_scaled (σ := 100) 240 4 _ (by norm_num) (by norm_num)) (by fun_prop) (linear _ _) (linear _ _) (by norm_num)
 
 /-- Theorem D4. The slope along stress is `-4/5`. -/
-example : Tendsto (fun x => (log (1 / power 240 2 4 (exp x) 0.1378) - log (1 / power 240 2 4 100 0.1378)) /
+theorem Example.slopeStress_applied : Tendsto (fun x => (log (1 / power 240 2 4 (exp x) 0.1378) - log (1 / power 240 2 4 100 0.1378)) /
       (log (power 300 0.1 5 (exp x) 0.1378) - log (power 300 0.1 5 100 0.1378))) (𝓝[≠] (log 100)) (𝓝 (-((4 : ℕ) / (5 : ℕ)))) :=
   slopeStress (tr := fun σ v => 1 / power 240 2 4 σ v) (by norm_num) (power_apparent 300 5 _ (by norm_num) (by norm_num)).stress
     (life_apparent 240 4 _ (by norm_num) (by norm_num)).stress (by norm_num)
 
 /-- Theorem D4, constant stress. The slope along temperature at 100 MPa is `-(240 + 20 · 4)/(300 + 20 · 5) = -320/400`. -/
-example : Tendsto (fun w => (log (1 / power 240 2 4 100 w) - log (1 / power 240 2 4 100 0.1378)) /
+theorem Example.slopeConstantStress_applied : Tendsto (fun w => (log (1 / power 240 2 4 100 w) - log (1 / power 240 2 4 100 0.1378)) /
       (log (power 300 0.1 5 100 w) - log (power 300 0.1 5 100 0.1378))) (𝓝[≠] 0.1378)
     (𝓝 (-((240 + 20 * (4 : ℕ)) / (300 + 20 * (5 : ℕ))))) :=
   slopeConstantStress (tr := fun σ v => 1 / power 240 2 4 σ v) (power_apparent 300 5 _ (by norm_num) (by norm_num))
@@ -1022,7 +1025,7 @@ theorem onOneLine {σ : ℝ} (hσ : 0 < σ) (Q₁ Q₂ m v : ℝ) (k j : ℕ) (h
   field_simp
 
 /-- Theorem D5. Creep with 300 and damage with 240 kJ/mol, the exponents 5 and 4, and one relation with `m = 4/5`. -/
-example : (240 : ℝ) / 300 = 4 / 5 ∧ (4 : ℝ) / 5 = 4 / 5 := by
+theorem Example.oneExponent_applied : (240 : ℝ) / 300 = 4 / 5 ∧ (4 : ℝ) / 5 = 4 / 5 := by
   have a := (oneExponent (tr := fun σ v => 1 / power 240 2 4 σ v) (m := 4 / 5) (C := 0.1 ^ (4 / 5 : ℝ) / 2) (σ := 100)
     (power_scaled 300 (A := 0.1) 5 0.1378 (by norm_num) (by norm_num)) (life_scaled 240 4 _ (by norm_num) (by norm_num))
     (by fun_prop) (linear _ _) (linear _ _) (power_apparent 300 5 _ (by norm_num) (by norm_num)).stress
@@ -1032,7 +1035,7 @@ example : (240 : ℝ) / 300 = 4 / 5 ∧ (4 : ℝ) / 5 = 4 / 5 := by
   norm_num at a ⊢
 
 /-- Theorem D6. One factor with 300 kJ/mol, the exponent 5 for both rates, and `r tr` constant. -/
-example : (1 : ℝ) = 1 ∧ ((5 : ℕ) : ℝ) = (5 : ℕ) :=
+theorem Example.oneFactorExponent_applied : (1 : ℝ) = 1 ∧ ((5 : ℕ) : ℝ) = (5 : ℕ) :=
   oneFactorExponent (tr := fun σ v => 1 / power 300 2 5 σ v) (m := 1) (C := 0.1 ^ (1 : ℝ) / 2) (σ := 100)
     (power_scaled 300 (A := 0.1) 5 0.1378 (by norm_num) (by norm_num)) (life_scaled 300 5 _ (by norm_num) (by norm_num))
     (by fun_prop) (linear _ _) (by norm_num) (power_apparent 300 5 _ (by norm_num) (by norm_num)).stress

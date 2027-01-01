@@ -833,7 +833,7 @@ theorem unbounded_flux {k s : ℝ} (hk : 0 < k) (hG : 0 < G) (hA : 0 ≤ A) (hv 
   linarith
 
 /-- `n = 2` and the stress `r^(-3/5)`: conditions 1 to 3 hold, and the flux grows without bound. -/
-example : IsEnvelope 2 1 (powerField 1 (3 / 5)) (fun r => 1 * r ^ (-(3 / 5) : ℝ)) ∧
+theorem Example.unbounded_flux_applied : IsEnvelope 2 1 (powerField 1 (3 / 5)) (fun r => 1 * r ^ (-(3 / 5) : ℝ)) ∧
     Tendsto (energyFlux 1 (powerField 1 (3 / 5)) (frontCreep 1 1 2 (powerField 1 (3 / 5)))) (𝓝[>] 0) atTop :=
   have h := unbounded_flux (k := 1) (s := 3 / 5) (G := 1) (A := 1) (v := 1) (R := 1) (n := 2) one_pos one_pos
     zero_le_one one_pos one_pos (by norm_num) (by norm_num) (by norm_num) (by norm_num)
@@ -1379,7 +1379,7 @@ theorem exists_strip (hn : 1 < n) : ∃ a b : ℝ, 1 < n * a ∧ (n + 1) * a < 2
   · rw [← mul_div_assoc, ← add_div, lt_div_iff₀ h1]; linarith
 
 /-- The case drawn in the book: `n = 4`, `a = 0.38`, `b = 0.18`. -/
-example : Tendsto (energyFlux 1 (stripField 0.38 0.18) (frontCreep 1 1 4 (stripField 0.38 0.18))) (𝓝[>] 0) atTop :=
+theorem Example.finite_dissipation_not_enough_applied : Tendsto (energyFlux 1 (stripField 0.38 0.18) (frontCreep 1 1 4 (stripField 0.38 0.18))) (𝓝[>] 0) atTop :=
   (finite_dissipation_not_enough (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2.2.2
 
 /-- The field is not in equilibrium: with `τ_yz = 0` the stress `τ_xz` would have to be constant along `x`, and at
@@ -2358,7 +2358,7 @@ theorem parallel_balanced : IsBalancedCrack 1 (3 / 10) 1 1 5 2 parallel (fun p =
     · rw [h1]; exact hc _ (by unfold pol; fun_prop) (by simp)
     · rw [h2]; exact hc _ (by unfold pol; fun_prop) (by simp)
 
-example : planeFlux 1 (3 / 10) parallel (1 / 2) ≤ planeFlux 1 (3 / 10) parallel 1 :=
+theorem Example.parallel_applied : planeFlux 1 (3 / 10) parallel (1 / 2) ≤ planeFlux 1 (3 / 10) parallel 1 :=
   (plane_balance parallel_balanced one_pos zero_le_one one_pos (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2
 
 /-- **The balance in anti-plane shear applied**: the uniform stress `τ_xz = 1`, parallel to the crack front. -/
@@ -2381,7 +2381,7 @@ theorem uniform_shear : IsAntiplaneCrack 1 1 1 4 2 (fun _ => 1) (fun _ => 0) (fu
     simp only [neg_zero, sub_self] at this
     exact this.mono_left nhdsWithin_le_nhds
 
-example : antiplaneFlux 1 (fun _ => 1) (fun _ => 0) (fun p => -p.1) (1 / 2)
+theorem Example.antiplane_balance_applied : antiplaneFlux 1 (fun _ => 1) (fun _ => 0) (fun p => -p.1) (1 / 2)
     ≤ antiplaneFlux 1 (fun _ => 1) (fun _ => 0) (fun p => -p.1) 1 :=
   (antiplane_balance uniform_shear one_pos zero_le_one one_pos (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2
 
@@ -2844,7 +2844,7 @@ theorem no_infinite_limit {Φ : ℝ → ℝ}
     linarith
 
 /-- The conditions of `no_infinite_limit` hold for `sin(1/ρ)`, a function without a limit. -/
-example : ¬ Tendsto (fun ρ : ℝ => sin (1 / ρ)) (𝓝[>] 0) atTop ∧ ¬ Tendsto (fun ρ : ℝ => sin (1 / ρ)) (𝓝[>] 0) atBot := by
+theorem Example.no_infinite_limit_applied : ¬ Tendsto (fun ρ : ℝ => sin (1 / ρ)) (𝓝[>] 0) atTop ∧ ¬ Tendsto (fun ρ : ℝ => sin (1 / ρ)) (𝓝[>] 0) atBot := by
   refine no_infinite_limit fun κ κ₁ κ₂ H hκ => ⟨?_, ?_⟩
   · filter_upwards [self_mem_nhdsWithin] with r hr
     have cκ : Continuous κ := continuous_iff_continuousAt.2 fun s => (hκ.d₁ s).continuousAt
@@ -3379,7 +3379,7 @@ theorem opening_limit {K : ℝ} (hK : 0 < K) (hE : 0 < E) (hn : 1 < n) (hn3 : n 
   filter_upwards [self_mem_nhdsWithin] with r hr using (opening_flux hE hr).symm
 
 /-- `n = 2`, `ν = 0.3`, `E = K = R = 1`: the limit is 0.91. -/
-example : Tendsto (planeFlux 1 0.3 (openingField 1 0.3 (1 / √(2 * π)))) (𝓝[>] 0) (𝓝 0.91) := by
+theorem Example.opening_limit_applied : Tendsto (planeFlux 1 0.3 (openingField 1 0.3 (1 / √(2 * π)))) (𝓝[>] 0) (𝓝 0.91) := by
   have := (opening_limit (E := 1) (ν := 0.3) (v := 1) (n := 2) one_pos one_pos one_lt_two (by norm_num) one_pos).2.2
   norm_num at this ⊢; exact this
 

@@ -43,7 +43,7 @@ theorem constantShape {k₂ k₃ c L w : ℝ} (h₃ : 0 < k₃) (hc : 0 ≤ c) (
   rw [mul_assoc, ← mul_rpow (by positivity) hw, h, ← rpow_natCast L 3, ← rpow_mul hL, ← rpow_natCast L 2]
   norm_num
 
-example : (5 : ℝ) * 2 ^ 2 = 5 * (1 / 1) ^ (2 / 3 : ℝ) * 8 ^ (2 / 3 : ℝ) :=
+theorem Example.constantShape_applied : (5 : ℝ) * 2 ^ 2 = 5 * (1 / 1) ^ (2 / 3 : ℝ) * 8 ^ (2 / 3 : ℝ) :=
   constantShape one_pos zero_le_one (by norm_num) (by norm_num) (by norm_num)
 
 /-- **Activation energy of rupture by cavities.** At one ratio of stress to strength, cavities form at the rate `c₁ D₁(T)` and
@@ -74,7 +74,7 @@ theorem cavityEnergy {D₁ D₂ tr : ℝ → ℝ} {c₁ c₂ a p Rg T Q₁ Q₂ 
 theorem growthEnergy {Q₁ Q₂ Qt p : ℝ} (hp : 0 < p) (h : Qt = (Q₁ + p * Q₂) / (1 + p)) : Q₂ = Qt - (Q₁ - Qt) / p := by
   rw [h]; field_simp; ring
 
-example : (202 : ℝ) = 305 - (408 - 305) / 1 := growthEnergy one_pos (by norm_num)
+theorem Example.growthEnergy_applied : (202 : ℝ) = 305 - (408 - 305) / 1 := growthEnergy one_pos (by norm_num)
 
 private theorem inverse (Q : ℝ) {T : ℝ} (hT : T ≠ 0) : HasDerivAt (fun T => log (exp (-Q / T))) (Q / (1 * T ^ 2)) T := by
   simp only [log_exp]
@@ -83,7 +83,7 @@ private theorem inverse (Q : ℝ) {T : ℝ} (hT : T ≠ 0) : HasDerivAt (fun T =
   · simp [div_eq_mul_inv]
 
 /-- `cavityEnergy` applied to numbers: `Q₁ = 2`, `Q₂ = 4` and `p = 1` give the activation energy 3. -/
-example : HasDerivAt (fun T => log (1 / exp (3 / T))) ((2 + 1 * 4) / (1 + 1) / (1 * 5 ^ 2)) 5 :=
+theorem Example.cavityEnergy_applied : HasDerivAt (fun T => log (1 / exp (3 / T))) ((2 + 1 * 4) / (1 + 1) / (1 * 5 ^ 2)) 5 :=
   cavityEnergy (D₁ := fun T => exp (-2 / T)) (D₂ := fun T => exp (-4 / T)) (a := 1 / 2) one_pos one_pos zero_le_one
     (fun _ => exp_pos _) (fun _ => exp_pos _) (fun _ => exp_pos _)
     (fun T => by
@@ -204,7 +204,7 @@ theorem oneSpeed {β v A E r₀ n Γ : ℝ} (hβ : 0 < β) (hA : 0 < A) (hE : 0 
   have : r₀ ^ ((n - 3) / 2) ≠ 0 := by positivity
   field_simp
 
-example : (4 : ℝ) * (1 / 4 / 1) ^ ((5 - 3) / (5 - 1) : ℝ) = 2 :=
+theorem Example.smallestZone_applied : (4 : ℝ) * (1 / 4 / 1) ^ ((5 - 3) / (5 - 1) : ℝ) = 2 :=
   (smallestZone (by norm_num) (by norm_num) (by norm_num) one_pos (by norm_num)).2 (by norm_num)
 
 /-- **Creep rate in the field of a growing crack.** For the stress `[v/(A E r)]^(1/(n-1))` the creep rate `A σ^n` varies as
@@ -234,10 +234,10 @@ theorem stripOpening {n N X : ℝ} (hn : 0 < n) (hX : 0 < X) :
   rw [integrableOn_Ioi_rpow_iff hX, neg_lt_neg_iff, one_lt_div (by positivity)]
 
 /-- `growingRate` and `stationaryStrain` with `n = 3` and all constants equal to 1, at the distance 1. -/
-example : (1 : ℝ) * ((1 / (1 * 1 * 1)) ^ (1 / (3 - 1) : ℝ)) ^ (3 : ℝ) = 1 * (1 / (1 * 1)) ^ (3 / (3 - 1) : ℝ) * 1 ^ (-(3 / (3 - 1) : ℝ)) :=
+theorem Example.growingRate_applied : (1 : ℝ) * ((1 / (1 * 1 * 1)) ^ (1 / (3 - 1) : ℝ)) ^ (3 : ℝ) = 1 * (1 / (1 * 1)) ^ (3 / (3 - 1) : ℝ) * 1 ^ (-(3 / (3 - 1) : ℝ)) :=
   growingRate one_pos one_pos one_pos one_pos
 
-example : ∫ s in (0 : ℝ)..1, 1 * s ^ (-(3 / (3 + 1) : ℝ)) / 1 = 4 := by
+theorem Example.stationaryStrain_applied : ∫ s in (0 : ℝ)..1, 1 * s ^ (-(3 / (3 + 1) : ℝ)) / 1 = 4 := by
   rw [stationaryStrain (by norm_num), zero_rpow (by norm_num), one_rpow]; norm_num
 
 /-! ## Adaptation in the zone at the tip -/
@@ -266,7 +266,7 @@ theorem equalRate {F N : ℝ → ℝ} {D y₁ y₂ QD θ₁ θ₂ n₁ n₂ Q₁
   exact ⟨n, by rw [e₁, e₂, ← n]; ring⟩
 
 /-- `equalRate` applied to `F y = y`, the exponent 10 and strengths with `θ` of 45 and 30. -/
-example : (10 : ℝ) = 10 ∧ (730 : ℝ) - 580 = (45 - 30) * 10 :=
+theorem Example.equalRate_applied : (10 : ℝ) = 10 ∧ (730 : ℝ) - 580 = (45 - 30) * 10 :=
   equalRate (F := id) (N := fun _ => 10) (D := 1) (y₁ := 2) (y₂ := 2) (QD := 280) one_ne_zero Function.injective_id rfl rfl rfl
     (by norm_num) (by norm_num)
 
@@ -282,13 +282,18 @@ theorem oneVariable {f g y₁ y₂ : ℝ → ℝ} {K : NNReal} {t : ℝ} (hf : L
   intro _ hu
   exact congrArg g (ODE_solution_unique (v := fun _ => f) (fun _ => hf) c₁ h₁ c₂ h₂ (hg same) hu)
 
-/-- `oneVariable` applied to `f y = -y` and two specimens in the same state. -/
-example : ∀ u ∈ Icc (0 : ℝ) 1, 2 * exp (-u) = 2 * exp (-u) :=
+/-- `oneVariable` applied to `f y = -y` and the creep rate `2 y`. Before the time 0 the state of one specimen decreases as `exp (-u)`,
+and that of the other increases as `exp u`. -/
+theorem Example.oneVariable_applied : ∀ u ∈ Icc (0 : ℝ) 1, 2 * exp (-u) = 2 * exp (-|u|) :=
   have d : ∀ u : ℝ, HasDerivAt (fun u => exp (-u)) (-exp (-u)) u := fun u => by simpa using (hasDerivAt_neg' u).exp
-  have c : Continuous fun u : ℝ => exp (-u) := by fun_prop
-  oneVariable (f := fun y => -y) (g := fun y => 2 * y) (y₁ := fun u => exp (-u)) (y₂ := fun u => exp (-u)) (K := 1)
-    (LipschitzWith.id.neg) (fun _ _ h => by simpa using h) (fun u _ => (d u).hasDerivWithinAt) c.continuousOn
-    (fun u _ => (d u).hasDerivWithinAt) c.continuousOn rfl
+  oneVariable (f := fun y => -y) (g := fun y => 2 * y) (y₁ := fun u => exp (-u)) (y₂ := fun u => exp (-|u|)) (K := 1)
+    (LipschitzWith.id.neg) (fun _ _ h => by simpa using h) (fun u _ => (d u).hasDerivWithinAt) (by fun_prop)
+    (fun u hu => by
+      rw [abs_of_nonneg hu.1]
+      refine (d u).hasDerivWithinAt.congr (fun v hv => ?_) ?_
+      · rw [abs_of_nonneg (hu.1.trans hv)]
+      · rw [abs_of_nonneg hu.1])
+    (by fun_prop) (by simp)
 
 /-! ## Strength from particles -/
 
@@ -321,7 +326,7 @@ theorem dissolution {G w : ℝ → ℝ} {Rg T θG H f₀ c : ℝ} (hG : 0 < G T)
   rfl
 
 /-- `dissolution` applied to a constant modulus, `w = exp (-3/T)` and `f₀ = 1`. -/
-example : HasDerivAt (fun T => log (1 * 1 * (1 - exp (-3 / T)) ^ (1 / 2 : ℝ)))
+theorem Example.dissolution_applied : HasDerivAt (fun T => log (1 * 1 * (1 - exp (-3 / T)) ^ (1 / 2 : ℝ)))
     (-(0 + 3 / 2 * (exp (-3 / 5) / (1 - exp (-3 / 5)))) / (1 * 5 ^ 2)) 5 :=
   dissolution (G := fun _ => 1) (w := fun T => exp (-3 / T)) one_pos (by rw [exp_lt_one_iff]; norm_num) one_pos
     continuousAt_const ((hasDerivAt_const (5 : ℝ) (log 1)).congr_deriv (by norm_num))
@@ -355,7 +360,7 @@ theorem fluxLimit {Φ : ℝ → ℝ} {R M : ℝ} (hR : 0 < R) (mono : MonotoneOn
   exact ⟨_, mono.tendsto_nhdsWithin_Ioo_right (nonempty_Ioo.2 hR) h⟩
 
 /-- `fluxLimit` applied to `Φ = 1 + r^2`, whose limit is not zero. -/
-example : ∃ L, Tendsto (fun r : ℝ => 1 + r ^ 2) (𝓝[>] 0) (𝓝 L) := by
+theorem Example.fluxLimit_applied : ∃ L, Tendsto (fun r : ℝ => 1 + r ^ 2) (𝓝[>] 0) (𝓝 L) := by
   refine fluxLimit one_pos (M := 1) (fun a ha b _ hab => ?_) fun a ha b hb => ?_
   · have := ha.1.le; change 1 + a ^ 2 ≤ 1 + b ^ 2; gcongr
   · have := hb.1; have := hb.2; nlinarith [sq_nonneg a]
@@ -373,7 +378,7 @@ theorem powerOfLoad {V : Type*} [AddCommGroup V] [Module ℝ V] {W : V → ℝ} 
   simp only [mem_image, mem_smul_set, exists_exists_and_eq_and, hom, smul_eq_mul]
 
 /-- `powerOfLoad` applied to `W σ = |σ|^4`, the load factor 2 and the fields not below 1. -/
-example : sInf ((fun σ : ℝ => |σ| ^ (3 + 1 : ℝ)) '' ((fun σ => (2 : ℝ) • σ) '' Ici 1))
+theorem Example.powerOfLoad_applied : sInf ((fun σ : ℝ => |σ| ^ (3 + 1 : ℝ)) '' ((fun σ => (2 : ℝ) • σ) '' Ici 1))
     = 2 ^ (3 + 1 : ℝ) * sInf ((fun σ : ℝ => |σ| ^ (3 + 1 : ℝ)) '' Ici 1) :=
   powerOfLoad two_pos (fun σ => by rw [smul_eq_mul, abs_mul, mul_rpow (abs_nonneg _) (abs_nonneg _), abs_two]) _
 
@@ -426,7 +431,7 @@ theorem loadBlocks {k : ℕ} {a l τ : ℕ → ℝ} {g : ℝ → ℝ} {s j μ : 
   exact mul_le_mul_of_nonneg_left (blockTime hμ (hτ i) (by linarith [order i hi])) (rpow_pos_of_pos (hl i) j).le
 
 /-- `loadBlocks` applied to two blocks of the length 1 with the load factor 1, without redistribution, and the least time 2. -/
-example : (1 : ℝ) ≤ ∑ i ∈ Finset.range 2, (((i + 1 : ℕ) : ℝ) - (i : ℝ) + 0) / (2 / 1 ^ (1 : ℝ)) :=
+theorem Example.loadBlocks_applied : (1 : ℝ) ≤ ∑ i ∈ Finset.range 2, (((i + 1 : ℕ) : ℝ) - (i : ℝ) + 0) / (2 / 1 ^ (1 : ℝ)) :=
   loadBlocks (a := fun i => (i : ℝ)) (l := fun _ => 1) (τ := fun _ => 0) (g := fun _ => 1) (μ := 2) two_pos two_pos
     (fun _ => one_pos) (fun _ => le_rfl) (by simp) (fun i _ => by push_cast; linarith)
     (fun _ _ => intervalIntegrable_const) (fun i _ => by norm_num) (by norm_num)

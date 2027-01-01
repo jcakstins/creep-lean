@@ -29,7 +29,7 @@ theorem coefficient {ι : Type*} [Fintype ι] {w x z y g e : ι → ℝ} {c a b 
   ring
 
 /-- Four tests at two stresses and two temperatures with the slopes 2 and 3, and a scatter of 1 in one of them. -/
-example : ∑ i, (![-1/2, -1/2, 1/2, 1/2] : Fin 4 → ℝ) i * (![0, 2, 3, 6] : Fin 4 → ℝ) i =
+theorem Example.coefficient_applied : ∑ i, (![-1/2, -1/2, 1/2, 1/2] : Fin 4 → ℝ) i * (![0, 2, 3, 6] : Fin 4 → ℝ) i =
     3 + ∑ i, (![-1/2, -1/2, 1/2, 1/2] : Fin 4 → ℝ) i * (![0, 0, 0, 0] : Fin 4 → ℝ) i +
       ∑ i, (![-1/2, -1/2, 1/2, 1/2] : Fin 4 → ℝ) i * (![0, 0, 0, 1] : Fin 4 → ℝ) i :=
   coefficient (x := ![0, 1, 0, 1]) (z := ![0, 0, 1, 1]) (c := 0) (a := 2) (by norm_num [Fin.sum_univ_four])
@@ -86,7 +86,7 @@ theorem leastSquares {ι : Type*} [Fintype ι] {x z : ι → ℝ} (spread : ∀ 
   linarith
 
 /-- Four tests at two stresses and two temperatures do not lie on one line. -/
-example : ∃ w : Fin 4 → ℝ, ∑ i, w i = 0 ∧ ∑ i, w i * (![0, 1, 0, 1] : Fin 4 → ℝ) i = 0 :=
+theorem Example.residuals_value : ∃ w : Fin 4 → ℝ, ∑ i, w i = 0 ∧ ∑ i, w i * (![0, 1, 0, 1] : Fin 4 → ℝ) i = 0 :=
   (leastSquares (x := ![0, 1, 0, 1]) (z := ![0, 0, 1, 1]) fun p s => by
     by_contra! h
     have a := h 0
@@ -105,7 +105,7 @@ theorem allPositive {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {k : ℕ}
   simpa using Finset.prod_le_pow_card Finset.univ (fun i => P (E i)) (1 / 2) fun i _ => half i
 
 /-- Ten throws of a coin, each on one side with the probability one half, meet the conditions. -/
-example : (Measure.pi fun _ : Fin 10 => Measure.uniformOfFinset (Finset.univ : Finset Bool)) (⋂ i, {ω | ω i = true}) ≤
+theorem Example.allPositive_applied : (Measure.pi fun _ : Fin 10 => Measure.uniformOfFinset (Finset.univ : Finset Bool)) (⋂ i, {ω | ω i = true}) ≤
     (1 / 2) ^ 10 := by
   have one : IsProbabilityMeasure (Measure.uniformOfFinset (Finset.univ : Finset Bool)) := ⟨by
     rw [← Finset.coe_univ, ← Finset.insert_erase (Finset.mem_univ true)]

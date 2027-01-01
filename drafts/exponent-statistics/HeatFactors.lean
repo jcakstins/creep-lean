@@ -123,7 +123,7 @@ theorem strengthRatio {f g X Y : ℝ → ℝ} {a b y n p : ℝ} (hy : y ∈ Ioo 
 
 /-- Two heats with the rate `exp (σ / s)`, `s = 1` and `s = e`, between the logarithms of the rate
 1 and 2. Their exponent is the logarithm of the rate, and the stresses differ by the factor `e`. -/
-example : ∃ m, ∀ y ∈ Ioo (1 : ℝ) 2, Real.log y + 1 = Real.log y + m := by
+theorem Example.strengthFactor_applied : ∃ m, ∀ y ∈ Ioo (1 : ℝ) 2, Real.log y + 1 = Real.log y + m := by
   have pos : ∀ y ∈ Ioo (1 : ℝ) 2, 0 < y := fun y hy => by linarith [hy.1]
   have hX : ContinuousOn Real.log (Ioo 1 2) :=
     Real.continuousOn_log.mono fun y hy => (pos y hy).ne'
@@ -143,18 +143,18 @@ example : ∃ m, ∀ y ∈ Ioo (1 : ℝ) 2, Real.log y + 1 = Real.log y + m := b
 
 /-- The same two heats at the stress whose logarithm is 2: the exponent of the stronger heat is
 smaller. -/
-example : deriv (fun x => Real.exp (x - 1)) 2 ≤ deriv Real.exp 2 :=
+theorem Example.strongerNotLarger_applied : deriv (fun x => Real.exp (x - 1)) 2 ≤ deriv Real.exp 2 :=
   strongerNotLarger (a := 1) (b := 3) zero_le_one (fun _ _ => rfl)
     (by simpa using Real.exp_monotone.monotoneOn _) ⟨by norm_num, by norm_num⟩
 
 /-- The same heat with a factor on time of `e`: equal exponents at equal stress. -/
-example : ∀ x ∈ Ioo (1 : ℝ) 2, deriv (fun x => Real.exp x + 1) x = deriv Real.exp x :=
+theorem Example.timeFactor_applied : ∀ x ∈ Ioo (1 : ℝ) 2, deriv (fun x => Real.exp x + 1) x = deriv Real.exp x :=
   (timeFactor Real.differentiable_exp.differentiableOn
     (Real.differentiable_exp.add_const 1).differentiableOn).2 ⟨1, fun _ _ => rfl⟩
 
 /-- Two power laws with exponents 4 and 8: the logarithm of the stress ratio changes by 1/8 for a
 change of 1 in the logarithm of the rate. -/
-example : HasDerivAt (fun y : ℝ => y / 8 - y / 4) ((8 : ℝ)⁻¹ - 4⁻¹) 1 :=
+theorem Example.strengthRatio_applied : HasDerivAt (fun y : ℝ => y / 8 - y / 4) ((8 : ℝ)⁻¹ - 4⁻¹) 1 :=
   strengthRatio (f := fun x => 4 * x) (g := fun x => 8 * x) (a := 0) (b := 2) ⟨one_pos, one_lt_two⟩
     (by fun_prop) (by fun_prop) (fun y _ => by ring) (fun y _ => by ring)
     (by simpa using (hasDerivAt_id (1 / 4 : ℝ)).const_mul 4)
@@ -162,7 +162,7 @@ example : HasDerivAt (fun y : ℝ => y / 8 - y / 4) ((8 : ℝ)⁻¹ - 4⁻¹) 1 
 
 /-- A power law with exponent 5 between the logarithms of the stress 0 and 3 meets all conditions
 of Theorem 3. -/
-example : ∀ x ∈ Icc (0 : ℝ) 3, (fun _ : ℝ => (5 : ℝ)) x = 5 :=
+theorem Example.bothOnlyIfConstant_applied : ∀ x ∈ Icc (0 : ℝ) 3, (fun _ : ℝ => (5 : ℝ)) x = 5 :=
   bothOnlyIfConstant (n := fun _ => (5 : ℝ)) (m := 1) one_pos (by norm_num) monotoneOn_const
     fun _ _ => rfl
 

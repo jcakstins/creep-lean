@@ -847,7 +847,7 @@ theorem F_rest {t : ℝ} (h0 : 0 ≤ t) (h : t ≤ 4 / 5) : F.real (cut t)ᶜ = 
   unfold rest; ring
 
 /-- Theorem 4 applied: two steps of 1/5, from a cut share of 1/10 to 1/2. -/
-example : ∑ i ∈ Finset.range 2, ((i + 1 : ℕ) / 5 - (i : ℕ) / 5 : ℝ)
+theorem Example.bar_life_applied : ∑ i ∈ Finset.range 2, ((i + 1 : ℕ) / 5 - (i : ℕ) / 5 : ℝ)
     * (if i = 0 then 5 * (1 / (4 * (7 / 10) ^ 3) - 1 / 4) else
         5 * (1 / (4 * (1 / 2) ^ 3) - 1 / (4 * (7 / 10) ^ 3)) : ℝ) ^ (-(17 / 20 : ℝ))
       ≤ 1 * 1 * (4 / 5) := by
@@ -1515,7 +1515,7 @@ theorem sharp {D S c : ℝ} (hD : 0 < D) (hS : 0 < S) (hT : 0 < T) (hq : 0 < q) 
 
 /-- With numbers: `q = 1/2`, a redistribution time of 3 and a least time of 4 in steady creep leave a
 least time of 2. The simpler bound is 4 - 3 = 1. -/
-example : least (1 / (1 - 1 / 2)) 3 4 = 2 := by
+theorem Example.least_value : least (1 / (1 - 1 / 2)) 3 4 = 2 := by
   rw [least, show (1 : ℝ) / (1 - 1 / 2) = (2 : ℕ) by norm_num, Real.rpow_natCast, Real.rpow_natCast,
     show (3 : ℝ) ^ 2 + 4 ^ 2 = 5 ^ (2 : ℕ) by norm_num, ← Real.rpow_natCast, ← Real.rpow_mul]
   <;> norm_num
@@ -1888,7 +1888,7 @@ theorem wall_power (a : ℝ) (ha : 0 < a) : barPower (1 / 2) 1 (wallFactor 3 * 1
 
 /-- `walled_life` applied to the wires of the example above, now with hindered contraction and `n = 3`: two steps of 1/5, from a
 cut share of 1/10 to 1/2. The creep power is 9/16 of the one with free contraction. -/
-example : ∑ i ∈ Finset.range 2, ((i + 1 : ℕ) / 5 - (i : ℕ) / 5 : ℝ)
+theorem Example.walled_life_applied : ∑ i ∈ Finset.range 2, ((i + 1 : ℕ) / 5 - (i : ℕ) / 5 : ℝ)
     * (9 / 16 * if i = 0 then 5 * (1 / (4 * (7 / 10) ^ 3) - 1 / 4) else
         5 * (1 / (4 * (1 / 2) ^ 3) - 1 / (4 * (7 / 10) ^ 3)) : ℝ) ^ (-(17 / 20 : ℝ))
       ≤ 1 * (9 / 16) ^ (-(17 / 20 : ℝ)) * 1 * (4 / 5) := by
@@ -1922,7 +1922,7 @@ example : ∑ i ∈ Finset.range 2, ((i + 1 : ℕ) / 5 - (i : ℕ) / 5 : ℝ)
     rw [F_univ, wall_power _ (by norm_num), wall_power _ (by norm_num)]; norm_num
 
 /-- `walled_life_free` applied to the same wires with hindered contraction. -/
-example : ∑ i ∈ Finset.range 2, ((i + 1 : ℕ) / 5 - (i : ℕ) / 5 : ℝ)
+theorem Example.walled_life_free_applied : ∑ i ∈ Finset.range 2, ((i + 1 : ℕ) / 5 - (i : ℕ) / 5 : ℝ)
     * (if i = 0 then 5 * (1 / (4 * (7 / 10) ^ 3) - 1 / 4) else
         5 * (1 / (4 * (1 / 2) ^ 3) - 1 / (4 * (7 / 10) ^ 3)) : ℝ) ^ (-(17 / 20 : ℝ))
       ≤ 1 * (9 / 16) ^ (-(17 / 20 : ℝ)) * 1 * (4 / 5) := by
@@ -1957,7 +1957,7 @@ example : ∑ i ∈ Finset.range 2, ((i + 1 : ℕ) / 5 - (i : ℕ) / 5 : ℝ)
 
 /-- `partly_walled_life` applied to the same wires with free contraction, for which the smaller estimate at the start is also
 true. -/
-example : ∑ i ∈ Finset.range 2, ((i + 1 : ℕ) / 5 - (i : ℕ) / 5 : ℝ)
+theorem Example.partly_walled_life_applied : ∑ i ∈ Finset.range 2, ((i + 1 : ℕ) / 5 - (i : ℕ) / 5 : ℝ)
     * (if i = 0 then 5 * (1 / (4 * (7 / 10) ^ 3) - 9 / 64) else
         5 * (1 / (4 * (1 / 2) ^ 3) - 1 / (4 * (7 / 10) ^ 3)) : ℝ) ^ (-(17 / 20 : ℝ))
       ≤ 1 * 1 * (4 / 5) := by

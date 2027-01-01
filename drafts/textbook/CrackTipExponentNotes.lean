@@ -218,15 +218,15 @@ theorem exerciseMean {P : ℝ} (hP : 14.5 ≤ P) : 5 + 5 * ((1 - exp (-(P * log 
   linarith
 
 /-- The group of the example: `h = 100`, 300 MPa, 150,000 MPa and `ω = 1`. -/
-example : (1 : ℝ) * 100 * 300 / 150000 = 0.2 := by norm_num
+theorem Example.elasticStrain_value : (1 : ℝ) * 100 * 300 / 150000 = 0.2 := by norm_num
 
 /-- `solution` applied to numbers: the constant excess 1 satisfies `L' = 5 - 5 L`. -/
-example : (1 : ℝ) = 1 * exp (-(5 * 2)) + 5 / 5 * (1 - exp (-(5 * 2))) :=
+theorem Example.solution_applied : (1 : ℝ) = 1 * exp (-(5 * 2)) + 5 / 5 * (1 - exp (-(5 * 2))) :=
   solution (L := fun _ => 1) (d := 5) (P := 5) (X := 2) (by norm_num) (by norm_num) fun x _ =>
     (hasDerivAt_const x 1).congr_deriv (by norm_num)
 
 /-- `delay` applied to numbers: `L = -x` with `d = 2`, `P = 8` and `z = 3/8` at `x = 0`. -/
-example : ∀ᶠ u in nhdsWithin (0 : ℝ) (Ioi 0), -u < 0 :=
+theorem Example.delay_applied : ∀ᶠ u in nhdsWithin (0 : ℝ) (Ioi 0), -u < 0 :=
   delay (L := fun u => -u) (z := fun _ => 3 / 8) (d := 2) (P := 8) (by simp)
     ((hasDerivAt_neg' 0).congr_deriv (by norm_num)) (by norm_num)
 

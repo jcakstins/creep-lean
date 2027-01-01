@@ -187,7 +187,7 @@ private lemma grows (k b : ℝ) (u : ℝ) : HasDerivAt (fun u : ℝ => k * u + b
   simpa using ((hasDerivAt_id u).const_mul k).add_const b
 
 /-- Theorem A. -/
-example : (5 : ℝ) * 2 ≤ 5 * 2 + 1 ∧ (5 : ℝ) * 2 + 1 ≤ 5 * 0 + 1 + 10 * (2 - 0) :=
+theorem Example.bounds_applied : (5 : ℝ) * 2 ≤ 5 * 2 + 1 ∧ (5 : ℝ) * 2 + 1 ≤ 5 * 0 + 1 + 10 * (2 - 0) :=
   bounds (x := fun u => u) (x' := fun _ => 1) (y := fun u => 5 * u + 1) (n := fun _ => 10) (c := fun _ => -5)
     (S := fun x => 5 * x) (S' := fun _ => 5) (t := 2) (by norm_num) (fun u _ => hasDerivAt_id' u)
     (fun u _ => (grows 5 1 u).congr_deriv (by norm_num)) (fun u _ => by simpa using grows 5 0 u) (fun _ _ => by norm_num)
@@ -195,14 +195,14 @@ example : (5 : ℝ) * 2 ≤ 5 * 2 + 1 ∧ (5 : ℝ) * 2 + 1 ≤ 5 * 0 + 1 + 10 *
     (by norm_num)
 
 /-- Theorem B with the strain 0.1. -/
-example : exp (5 * 0 + 1) * exp (0.1 - 0) ^ (10 : ℝ) * exp (-(5 * (0.1 - 0))) ≤ exp (5 * 0.1 + 1) :=
+theorem Example.smallStrain_applied : exp (5 * 0 + 1) * exp (0.1 - 0) ^ (10 : ℝ) * exp (-(5 * (0.1 - 0))) ≤ exp (5 * 0.1 + 1) :=
   smallStrain (x := fun u => u) (x' := fun _ => 1) (y := fun u => 5 * u + 1) (n := fun _ => 10) (c := fun _ => -5)
     (e := fun u => u) (e' := fun _ => 1) (t := 0.1) (by norm_num) (fun u _ => hasDerivAt_id' u)
     (fun u _ => (grows 5 1 u).congr_deriv (by norm_num)) (fun u _ => hasDerivAt_id' u) (fun _ _ => by norm_num)
     (fun _ _ => le_rfl) fun _ _ => by norm_num
 
 /-- Theorem C. The excess stays at most 1. -/
-example : (5 : ℝ) * 2 + 1 - 5 * 2 ≤ 1 :=
+theorem Example.largeStrain_applied : (5 : ℝ) * 2 + 1 - 5 * 2 ≤ 1 :=
   largeStrain (x := fun u => u) (x' := fun _ => 1) (y := fun u => 5 * u + 1) (n := fun _ => 10) (c := fun _ => -5)
     (S := fun x => 5 * x) (S' := fun _ => 5) (e' := fun _ => 1) (d := 5) (κ := 1) (h := 5) (t := 2) (by norm_num)
     (by norm_num) (by norm_num) (fun u _ => hasDerivAt_id' u) (fun u _ => (grows 5 1 u).congr_deriv (by norm_num))
@@ -210,7 +210,7 @@ example : (5 : ℝ) * 2 + 1 - 5 * 2 ≤ 1 :=
     (fun _ _ => by norm_num) (fun u _ _ => by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
 /-- Theorem C, excess at the start. With the constant excess 1 and `b = 1`, `a = 0`, the limit is reached. -/
-example : (5 : ℝ) * 2 + 1 - 5 * 2 ≤ 1 + 0 * exp (-(5 * (2 - 0))) :=
+theorem Example.decay_applied : (5 : ℝ) * 2 + 1 - 5 * 2 ≤ 1 + 0 * exp (-(5 * (2 - 0))) :=
   decay (x := fun u => u) (x' := fun _ => 1) (y := fun u => 5 * u + 1) (n := fun _ => 10) (c := fun _ => -5)
     (S := fun x => 5 * x) (S' := fun _ => 5) (e := fun u => u) (e' := fun _ => 1) (d := 5) (κ := 1) (h := 5) (t := 2)
     (by norm_num) (by norm_num) (by norm_num) (fun u _ => hasDerivAt_id' u)
@@ -219,7 +219,7 @@ example : (5 : ℝ) * 2 + 1 - 5 * 2 ≤ 1 + 0 * exp (-(5 * (2 - 0))) :=
     (fun _ _ => by norm_num) (fun u _ _ => by norm_num) (by norm_num) (by norm_num) le_rfl (by norm_num)
 
 /-- The same at constant stress, where the excess `exp (-u)` decreases with `h = 1` from 1, with `b = 0` and `a = 1`. -/
-example : exp (-2 : ℝ) - 0 ≤ 0 + 1 * exp (-(1 * (2 - 0))) :=
+theorem Example.decay_applied_2 : exp (-2 : ℝ) - 0 ≤ 0 + 1 * exp (-(1 * (2 - 0))) :=
   decay (x := fun _ => 0) (x' := fun _ => 0) (y := fun u => exp (-u)) (n := fun _ => 10) (c := fun u => -exp (-u))
     (S := fun _ => 0) (S' := fun _ => 0) (e := fun u => u) (e' := fun _ => 1) (d := 10) (κ := 0) (h := 1) (t := 2)
     (by norm_num) one_pos (by norm_num) (fun u _ => hasDerivAt_const u 0)
@@ -228,7 +228,7 @@ example : exp (-2 : ℝ) - 0 ≤ 0 + 1 * exp (-(1 * (2 - 0))) :=
     (fun u _ _ => by norm_num) (by norm_num) le_rfl zero_le_one (by norm_num)
 
 /-- From 20 above `b`, a strain of 3 with `h = 1` leaves 1, because `ln 20` is below 3. -/
-example : (20 : ℝ) * exp (-(1 * 3)) ≤ 1 := by
+theorem Example.removed_applied : (20 : ℝ) * exp (-(1 * 3)) ≤ 1 := by
   refine removed one_pos (by norm_num) one_pos ?_
   rw [div_one, div_one, log_le_iff_le_exp (by norm_num)]
   have e : (2.7182818283 : ℝ) ^ 3 ≤ exp 1 ^ 3 := by gcongr; exact exp_one_gt_d9.le
@@ -237,7 +237,7 @@ example : (20 : ℝ) * exp (-(1 * 3)) ≤ 1 := by
   exact le_trans (by norm_num) e
 
 /-- A group that varies: `P = 0.05/(1 - x/40)` with `d = 1` has the excess `x - x²/40`. At `x = 1` it lies between 0.95 and 1. -/
-example : (1 : ℝ) - 1 * 0.1 * 1 / 2 ≤ (1 - 1 ^ 2 / 40) / 1 ∧ ((1 : ℝ) - 1 ^ 2 / 40) / 1 ≤ 1 :=
+theorem Example.variableGroup_applied : (1 : ℝ) - 1 * 0.1 * 1 / 2 ≤ (1 - 1 ^ 2 / 40) / 1 ∧ ((1 : ℝ) - 1 ^ 2 / 40) / 1 ≤ 1 :=
   variableGroup (L := fun x => x - x ^ 2 / 40) (P := fun x => 0.05 / (1 - x / 40)) one_pos zero_le_one
     (fun x hx => by
       have h : 40 - x ≠ 0 := by linarith [hx.2]

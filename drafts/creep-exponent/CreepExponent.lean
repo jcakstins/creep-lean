@@ -705,7 +705,7 @@ theorem bulkRate {b B M a p σ : ℝ} (N : ℕ) {l : Unit → ℝ} (q : Empty �
 
 /-- Theorem 4, applied to a wall whose number of dislocations is made such that the stress exponent is
 10.18. The exponent of the length is then 7.18, and their difference is 3. -/
-example : ∃ D : ℝ × (Unit → ℝ) × (Empty → ℝ) →L[ℝ] ℝ,
+theorem Example.sum_rule_applied : ∃ D : ℝ × (Unit → ℝ) × (Empty → ℝ) →L[ℝ] ℝ,
     D (1, 0, 0) = 10.18 ∧ D (0, Pi.single () 1, 0) = 7.18 ∧
     D (1, 0, 0) + ∑ k, D (0, 0, Pi.single k 1) - ∑ i, D (0, Pi.single i 1, 0) = 1 + 2 := by
   let R : ℝ → (Unit → ℝ) → (Empty → ℝ) → ℝ := fun σ l _ =>

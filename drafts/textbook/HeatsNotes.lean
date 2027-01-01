@@ -141,23 +141,23 @@ theorem gainIff {nA nB : ℝ} (hA : 0 < nA) (hB : 0 < nB) : 0 < 1 / nA - 1 / nB 
 
 /-! ## Examples with numbers -/
 
-/-- The life `exp (-5 x)`: at ten times the life the stress 100 becomes `100 / 10^(1/5)`. -/
-example : (100 : ℝ) / 10 ^ (1 / (5 : ℝ)) = 100 / 10 ^ (1 / (5 : ℝ)) :=
-  decade (A := 1) one_pos (by norm_num) (by norm_num) (by positivity) (by
-    rw [div_rpow (by norm_num) (by positivity), ← rpow_mul (by norm_num), one_mul, one_mul]
-    rw [show 1 / (5 : ℝ) * -5 = -1 by norm_num, rpow_neg_one]
-    field_simp)
+/-- The life `σ^(-5)`: exactly one stress gives ten times the life of the stress 100. By `decade` it is `100 / 10^(1/5)`. -/
+theorem Example.decade_applied : ∃! σ : ℝ, 0 < σ ∧ 1 * σ ^ (-5 : ℝ) = 10 * (1 * 100 ^ (-5 : ℝ)) := by
+  refine ⟨100 / 10 ^ (1 / (5 : ℝ)), ⟨by positivity, ?_⟩, fun σ ⟨hσ, ten⟩ => decade one_pos (by norm_num) (by norm_num) hσ ten⟩
+  rw [div_rpow (by norm_num) (by positivity), ← rpow_mul (by norm_num), one_mul, one_mul]
+  rw [show 1 / (5 : ℝ) * -5 = -1 by norm_num, rpow_neg_one]
+  field_simp
 
 /-- The logarithm of the life `-5 x` has the inverse `-y/5`, with the slope `-1/5`. -/
-example : HasDerivAt (fun y : ℝ => -y / 5) (-(1 / 5)) 1 :=
+theorem Example.ruptureStressSlope_applied : HasDerivAt (fun y : ℝ => -y / 5) (-(1 / 5)) 1 :=
   ruptureStressSlope (f := fun x => -5 * x) (a := 0) (b := 2) ⟨one_pos, one_lt_two⟩ (by fun_prop)
     (fun y _ => by ring) (by simpa using (hasDerivAt_id (-1 / 5 : ℝ)).const_mul (-5)) (by norm_num)
 
 /-- Exercise of the page: `s = 1`, `S = 1.25`, stress 5. The exponents at equal stress are 5 and 4. -/
-example : (5 : ℝ) / 1 = 5 ∧ (5 : ℝ) / (1.25 * 1) = 4 := by norm_num
+theorem Example.factors_value : (5 : ℝ) / 1 = 5 ∧ (5 : ℝ) / (1.25 * 1) = 4 := by norm_num
 
 /-- Equal shares of the exponents 12 and 2 give the exponent 7. -/
-example : HasDerivAt (fun x : ℝ => log (1 * (exp x / 1) ^ 12 + 1 * (exp x / 1) ^ 2)) 7 0 := by
+theorem Example.meanExponent_applied : HasDerivAt (fun x : ℝ => log (1 * (exp x / 1) ^ 12 + 1 * (exp x / 1) ^ 2)) 7 0 := by
   have h := meanExponent (p := (12 : ℕ)) (q := (2 : ℕ)) (powerSlope 1 1 12 0) (powerSlope 1 1 2 0)
     (by norm_num)
   convert h using 1
@@ -165,7 +165,7 @@ example : HasDerivAt (fun x : ℝ => log (1 * (exp x / 1) ^ 12 + 1 * (exp x / 1)
 
 /-- Heat B has four times the strength of heat A. With `c = 4095/12288` and the stress 1 of heat A, the
 stress of heat B for the same creep rate is 2, between 1 and 4. -/
-example : (1 : ℝ) ≤ 2 ∧ (2 : ℝ) ≤ 4 :=
+theorem Example.ratioOfStresses_applied : (1 : ℝ) ≤ 2 ∧ (2 : ℝ) ≤ 4 :=
   (ratioOfStresses (S := 1) (ρ := 4) (c := 4095 / 12288) (σ := 1) (q := 2) one_pos (by norm_num)
     (by norm_num) one_pos (by norm_num) (by norm_num)).1
 
