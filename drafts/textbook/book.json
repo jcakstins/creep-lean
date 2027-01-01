@@ -430,7 +430,7 @@
        "slug": "layer-fracture",
        "title": "Fracture of a layer and of the wall behind it",
        "short": "Fracture of a layer",
-       "about": "Stress intensity of a penetrated layer, assessment with the properties of the bulk, and arrest in the bulk"
+       "about": "Stress intensity of a penetrated layer, assessment with the properties of the bulk, and arrest at the edge of the layer"
       }
      ]
     }

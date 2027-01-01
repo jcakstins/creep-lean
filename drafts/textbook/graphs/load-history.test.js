@@ -1,7 +1,7 @@
 // The models of graphs/load-history.js against the stored results of the study, closed forms and the bounds that the graphs draw.
 const test = require("node:test"), assert = require("node:assert");
 const { load, results, settings, near } = require("../lib/testing");
-const { graded, loads, speed, STEEL, D, Q, driving, master, worst, relaxed, dwellLoad, bound, growth, resistance, depthAfter, grown, sequence, history, rates, added, between, weight, share, curve, assess, critical, pass, length, figures } = load("load-history.js");
+const { graded, loads, speed, STEEL, D, Q, driving, master, worst, relaxed, dwellLoad, bound, growth, resistance, depthAfter, grown, sequence, history, rates, added, between, weight, share, curve, assess, critical, pass, arrested, length, figures } = load("load-history.js");
 const study = results(6), powers = (a, b, k) => Array.from({ length: k + 1 }, (_, i) => 10 ** (a + ((b - a) * i) / k));
 
 test("greatest growth load with Norton creep is that of the study", () => {
@@ -62,7 +62,7 @@ test("weight of an edge crack: mean 1, share of the layer as in the study and be
   near(share(1), 1, 2e-3, "whole crack");
   for (const { depth_over_layer: x, share: value } of study.fracture.layer_share) near(share(1 / x), value, 0.02, `share at ${x}`);
   for (const u of powers(-3, -0.01, 60)) assert.ok(share(u) <= u, `share at ${u}`);
-  assert.ok(weight(0.7) < 1 && weight(0.85) > 1, "passes its mean once");
+  for (let x = 0; x < 0.999; x += 0.001) assert.ok(x < 0.79 ? weight(x) < 1 : x < 0.795 || weight(x) > 1, `passes its mean once, between 0.79 and 0.795: ${x}`);
 });
 
 test("assessment: a layer never raises the critical depth, and the curve falls", () => {
@@ -104,4 +104,62 @@ test("the greatest growth load with Norton creep lies inside the range of the re
     assert.ok(x > 1e-12 && x < 1 - 1e-6, `ratio ${x} for ${[n, q]}`);
     assert.ok(master(x, n, q) >= most * (1 - 1e-9) && most >= master(x, n, q) * (1 - 1e-2), "greatest value");
   }
+});
+
+test("equal areas: the growth load is finite and does not decrease at any time of the control, and the depth belongs to it", () => {
+  const { controls: { t: time }, values } = figures["equal-areas"], at = (v) => values(v).map(([number]) => +number);
+  for (const setting of settings({ ...figures["equal-areas"], controls: { ...figures["equal-areas"].controls, t: { min: 0 } } })) {
+    const m = { length: driving(STEEL.n), layer: setting.layer, top: setting.top / 100, bulk: 0.21 };
+    let [load, depth] = [0, 0.02];
+    for (let t = time.min; t <= time.max; t += time.step) {
+      const [l, x] = at({ ...setting, t });
+      assert.ok(Number.isFinite(l) && Number.isFinite(x), `${JSON.stringify(setting)} at ${t}: ${l} ${x}`);
+      assert.ok(l >= load && x >= depth, `no decrease, ${JSON.stringify(setting)} at ${t}`);
+      assert.ok(resistance(0.02, Math.max(0.02, x - 0.0051), m) <= l + 0.0051 && resistance(0.02, x + 0.0051, m) >= l - 0.0051, `areas, ${JSON.stringify(setting)} at ${t}`);
+      [load, depth] = [l, x];
+    }
+  }
+  const first = { top: 1, layer: 0.15 };
+  for (const [order, t, load] of [["falling", 1000, 0.6], ["falling", 2000, 1.06], ["rising", 1000, 0.3], ["rising", 2000, 0.75], ["falling", 3000, 1.35], ["rising", 3000, 1.35]]) assert.equal(at({ ...first, order, t })[0], load);
+});
+
+test("numbers of the page on the growth load: secondary creep alone, primary creep, and a dwell without an end", () => {
+  const m = { length: 10.4, layer: 0.15, top: 0.01, bulk: 0.21 }, rate = rates.primary(1), s = 220, p = STEEL.A * s ** (STEEL.n + 1);
+  for (const [depth, secondary, primary] of [[0.15, 310, 11], [0.3, 3060, 1000]]) {
+    const load = resistance(0.02, depth, m), e = Array.from({ length: 4001 }, (_, i) => 1e-10 * 10 ** ((i * 8.5) / 4000));
+    near(load / p ** Q, secondary, 5e-3, `secondary creep to ${depth}`);
+    let [time, sum] = [e[0] / rate(s, e[0]), 0];
+    for (let i = 1; i < e.length && sum < load; i++) { const middle = (e[i] + e[i - 1]) / 2, r = rate(s, middle); time += (e[i] - e[i - 1]) / r; sum += ((e[i] - e[i - 1]) / r) * (s * r) ** Q; }
+    near(time, primary, 5e-2, `with primary creep to ${depth}`);
+  }
+  const longest = dwellLoad({ ...STEEL, s0: 300, Z: 1 }, 1e80);
+  assert.ok(longest > 1.85 && longest < 1.86, `growth load of a dwell without an end: ${longest}`);
+  near(resistance(0.02, 0.3, m), 2.08, 2e-3, "resistance to 0.30 mm");
+  assert.ok(depthAfter(longest, 0.02, m) < 0.28, "depth after this dwell");
+});
+
+test("exercise: K of an edge crack under a stress that is zero at the depth b is zero at 1.64 b", () => {
+  const k = 200_000, moment = Array.from({ length: k }, (_, i) => Math.sin(((i + 0.5) * Math.PI) / 2 / k)).reduce((sum, x) => sum + weight(x) * Math.sqrt(1 - x * x) * x, 0) * (Math.PI / 2 / k);
+  near(share(1) / moment, 1.64, 2e-3, "depth over b");
+});
+
+test("arrest: an arrest is shown exactly if the bound falls below the arrest toughness, and K of an edge crack can stop a crack without it", () => {
+  for (const { M, k } of settings(figures.arrest)) {
+    const stop = arrested(M, k), depths = Array.from({ length: 9001 }, (_, i) => 1 + i / 1000);
+    if (stop) assert.ok(pass(stop, M) < k, `${M} ${k}`);
+    else assert.ok(depths.every((x) => pass(x, M) >= k - 1e-6), `${M} ${k}`);
+    const kinds = figures.arrest.legend({ M, k }).filter(([, colour]) => colour === "violet").map(([kind]) => kind);
+    assert.deepEqual([...kinds], ["thick", "open", stop ? "dot" : "dash"]);
+  }
+  assert.equal(arrested(2.7, 0.9), undefined);
+  assert.ok((Math.sqrt(1.07) * (1 + 1.7 * share(1 / 1.07))) / 2.7 < 0.9, "K of the edge crack at 1.07 layer depths");
+});
+
+test("assessment: numbers of the page", () => {
+  const d = { wall: 40, stress: 100, tough: 50, extra: 0.34 }, hard = { wall: 60, stress: 170, tough: 30, extra: 0.34 };
+  near(critical(d, 0.2), 17.68, 1e-3, "with the layer"); near(critical({ ...d, extra: 0 }, 0.2), 17.82, 1e-3, "without");
+  near(critical({ ...hard, wall: 40 }, 0.2), 2.57, 2e-3, "high stress, with the layer"); near(critical({ ...hard, wall: 40, extra: 0 }, 0.2), 3.1, 2e-3, "without");
+  const ratio = (a, extra) => assess(a, { ...d, extra })[1];
+  assert.ok(ratio(0.34, 0.34) < ratio(0.25, 0.34) && ratio(0.34, 0.34) < ratio(0.45, 0.34), "least value near 0.34 mm");
+  assert.ok(ratio(0.25, 0) < ratio(0.34, 0), "no such value without the layer");
 });

@@ -36,7 +36,7 @@
   };
   /** Dwells of 1000 h one after the other, each from its own stress with Norton creep. */
   const LONG = 1000, sequence = (starts, Z = 1) => {
-    const all = starts.map(s0 => ({ ...STEEL, s0, Z })), at = t => Math.min(all.length - 1, Math.floor(t / LONG + 1e-12)), full = all.map(d => dwellLoad(d, LONG));
+    const all = starts.map(s0 => ({ ...STEEL, s0, Z })), at = t => Math.min(all.length - 1, Math.floor(t / LONG)), full = all.map(d => dwellLoad(d, LONG));
     return { power: t => { const d = all[at(t)], s = d.s0 * relaxed(d, t - at(t) * LONG); return d.A * s ** (d.n + 1); }, load: t => full.slice(0, at(t)).reduce((a, b) => a + b, 0) + dwellLoad(all[at(t)], t - at(t) * LONG), stops: Book.range(0, all.length).map(i => i * LONG) };
   };
   /** One dwell for a creep rate that may depend on the creep strain. The creep strain is the variable of the integration, so that an infinite rate
@@ -63,15 +63,20 @@
   const critical = (d, from) => { const bad = a => { const [l, k] = assess(a, d); return l > 1 || k > curve(l); }; const i = grid(from, 0.8 * d.wall, 400).findIndex(bad); if (i < 0) return NaN; if (!i) return from; let [a, b] = [i - 1, i].map(j => from + (0.8 * d.wall - from) * j / 400); for (let j = 0; j < 40; j++) { const c = (a + b) / 2; bad(c) ? b = c : a = c; } return a; };
   /** K of a crack at the relative depth x = a over the depth of the layer, over K at the edge of the layer: inside the layer, and the bound beyond it. */
   const pass = (x, M) => x < 1 ? Math.sqrt(x) : (Math.sqrt(x) + (M - 1) / Math.sqrt(x)) / M;
+  /** First depth, over the depth of the layer, at which the bound shows an arrest. Not defined if it shows none up to 10 layer depths. */
+  const arrested = (M, k) => [1, ...grid(1, 10, 900)].find(x => pass(x, M) < k);
   /** Ductility of a layer that changes gradually into the bulk, at the depth x in mm: an assumed curve from 1 % to 21 %. */
   const graded = x => 0.01 + 0.2 / (1 + Math.exp((0.15 - x) / 0.025));
   /** Growth load to each of the depths (mm) for a ductility that depends on the depth: the integral of ductility/(D ℓ^q) by the trapezoidal rule in x^(1−q). */
   const loads = (ductility, depths) => { const c = D * (driving(STEEL.n) * 1e-3) ** Q * (1 - Q), v = depths.map(x => x ** (1 - Q)); let sum = 0; return depths.map((x, i) => i ? sum += (ductility(x) + ductility(depths[i - 1])) / 2 * (v[i] - v[i - 1]) / c : 0); };
   /** Speed of a crack in mm/h by the growth law with the constant k, for C* in MJ/(m² h). */
   const speed = (c, k, ductility) => k * c ** Q / ductility;
-  if (typeof module !== "undefined") module.exports = { graded, loads, speed, STEEL, D, Q, driving, master, worst, relaxed, dwellLoad, bound, growth, resistance, depthAfter, grown, sequence, history, rates, added, between, weight, share, factor, curve, assess, critical, pass, length };
+  if (typeof module !== "undefined") module.exports = { graded, loads, speed, STEEL, D, Q, driving, master, worst, relaxed, dwellLoad, bound, growth, resistance, depthAfter, grown, sequence, history, rates, added, between, weight, share, factor, curve, assess, critical, pass, arrested, length };
 
   const layerControl = { label: "Ductility of the layer in %", min: 0.5, max: 21, step: 0.5, value: 1 }, followControl = { label: "Follow-up factor [[$followup]]", min: 1, max: 10, step: 0.5, value: 1 }, ORDERS = { falling: [320, 280, 240], rising: [240, 280, 320] };
+
+  /** Growth load of the three dwells up to the time t. The dwell that ends at t is the last one counted. */
+  const loadAt = (order, t) => sequence(ORDERS[order]).load(t - 1e-9);
 
   const pair = w => w < 640 ? 660 : 390, left = g => g.width < 640 ? [54, 34, g.width - 14, 280] : [54, 34, g.width * 0.5 - 14, 340], right = g => g.width < 640 ? [54, 368, g.width - 14, 610] : [g.width * 0.5 + 52, 34, g.width - 14, 340];
 
@@ -90,7 +95,7 @@
       line(g, x, y + h - 12, x + layer, y + h - 12, "ink", 1.2); g.text(x + layer + 8, y + h - 8, "[[$layerdepth]]", { halo: false }); g.text(x - 12, mid + 4, "surface", { at: "end", soft: true, halo: false });
     },
     legend: () => [["arrow", "blue", "stress [[$sigma]] of the wall without the crack, parallel to the surface"], ["area", "gold", "surface layer with a lower ductility, to the depth [[$layerdepth]]"], ["dot", "red", "crack tip at the depth [[$cracklength]]"]],
-    caption: () => "Sketch, not to scale. A crack of the depth [[$cracklength]] grows from the surface of a wall. The layer is present in carburised or otherwise altered surfaces. In the general statements the properties can change with depth in any way."
+    caption: () => "Sketch, not to scale. A crack of the depth [[$cracklength]] grows from the surface of a wall. The layer is present in carburised or otherwise altered surfaces. In the general statements the properties can change with depth gradually or in steps."
   });
 
   Book.figure("growth-law", {
@@ -102,8 +107,8 @@
       for (const [k, c] of [[150, "red"], [D, "blue"]]) { a.line(of(x, k), { colour: c, width: 3 }); a.line(of(low, k), { colour: c, dash: true, width: 1.5 }); }
       for (const [s, depth] of [[220, 0.15], [300, 0.25]]) { const c = STEEL.A * s ** (STEEL.n + 1) * driving(STEEL.n) * depth * 1e-3; a.point(c, speed(c, D, e / 100), { colour: "ink", open: true }); }
     },
-    legend: () => [["line", "red", "plane strain, [[$ductilegrowth]] = 150"], ["line", "blue", "plane stress, [[$ductilegrowth]] = 3"], ["area", "gold", "range between the two, which covers most of the published tests"], ["open", "ink", "cracks of 0.15 mm at 220 MPa and of 0.25 mm at 300 MPa in Type 316H steel at 550 °C"]],
-    caption: () => `Growth law with [[$growthexponent]] = 0.85 ([[@webster-1994]], Eqs 5.19 and 5.20). The tests in the source reach from [[$Cstar]] = 10^{−6} to 10^{−1} MJ/(m² h). Below this range the lines are dashed. A lower ductility moves both lines up in inverse proportion. The two examples use steady Norton creep with [[$n]] = 8.2 and the mean creep coefficient of Type 316H steel at 550 °C, and [[$drivinglength]] = ${num(driving(8.2), 1)} [[$cracklength]].`
+    legend: () => [["line", "red", "plane strain, [[$ductilegrowth]] = 150"], ["line", "blue", "plane stress, [[$ductilegrowth]] = 3"], ["area", "gold", "range between the two laws at this ductility"], ["open", "ink", "cracks of 0.15 mm at 220 MPa and of 0.25 mm at 300 MPa in Type 316H steel at 550 °C"]],
+    caption: () => `Growth law with [[$growthexponent]] = 0.85 ([[@webster-1994]], Eqs 5.19 and 5.20). The source plots the speed times the ductility. The two lines then approximately span its tests, which reach from [[$Cstar]] = 10^{−6} to 10^{−1} MJ/(m² h) (Fig. 5.18). Below this range the lines are dashed. A lower ductility moves both lines up in inverse proportion. The two examples use steady Norton creep with [[$n]] = 8.2 and the mean coefficient of secondary creep of Type 316H steel at 550 °C, without primary creep, and [[$drivinglength]] = ${num(driving(8.2), 1)} [[$cracklength]].`
   });
 
   Book.figure("equal-areas", {
@@ -111,18 +116,18 @@
     choices: { order: { label: "Order of the dwells", options: [["falling", "High stress first"], ["rising", "High stress last"]], value: "falling" } },
     controls: { t: { label: "Time [[$t]] in h", min: 50, max: 3000, step: 50, value: 2300 }, top: layerControl, layer: { label: "Depth of the layer [[$layerdepth]] in mm", min: 0.05, max: 0.3, step: 0.01, value: 0.15 } },
     draw({ t, top, layer, order }, g) {
-      const w = g.width, narrow = w < 640, m = { length: driving(STEEL.n), layer, top: top / 100, bulk: 0.21 }, s = sequence(ORDERS[order]), load = s.load(t - 1e-9), depth = depthAfter(load, 0.02, m), high = 1000 * s.power(order === "falling" ? 0 : 2000) ** Q * 1.1;
-      const a = g.axes({ x: { from: 0, to: 3000, ticks: Book.ticks(0, 1000, 2000, 3000), label: "time [[$t]] in h" }, y: { from: 0, to: high, ticks: marks(high), label: "[[$pointpower]]^{[[$growthexponent]]} in 10^{−3}" }, box: narrow ? [54, 34, w - 14, 290] : [54, 34, w * 0.5 - 14, 346] });
+      const w = g.width, narrow = w < 640, m = { length: driving(STEEL.n), layer, top: top / 100, bulk: 0.21 }, s = sequence(ORDERS[order]), load = loadAt(order, t), depth = depthAfter(load, 0.02, m), high = 1000 * s.power(order === "falling" ? 0 : 2000) ** Q * 1.1;
+      const a = g.axes({ x: { from: 0, to: 3000, ticks: Book.ticks(0, 1000, 2000, 3000), label: "time [[$t]] in h" }, y: { from: 0, to: high, ticks: marks(high), label: "[[$pointpower]]^{[[$growthexponent]]} in 10^{−3} (MJ/(m³ h))^{0.85}" }, box: narrow ? [54, 34, w - 20, 290] : [54, 34, w * 0.5 - 14, 346] });
       const times = [0, 1, 2].flatMap(i => grid(0, 1, 50).map(u => i * 1000 + Math.min(999.999, 1000 * u ** 3))), rows = times.map(v => [v, 1000 * s.power(v) ** Q]), past = rows.filter(r => r[0] <= t);
       a.area([[0, 0], ...past, [t, past.at(-1)[1]], [t, 0]], { colour: "blue", fade: 0.3 }); a.line(rows, { colour: "blue" });
       const stop = Math.max(0.5, 1.15 * depth), inverse = x => 1 / growth(x, m), first = 0.02, x0 = grid(first, Math.min(layer, stop), 40), x1 = stop > layer ? grid(layer, stop, 60) : [], peak = 1.12 * Math.max(...[...x0.map(x => Math.min(x, layer - 1e-9)), ...x1].map(inverse));
-      const b = g.axes({ x: { from: 0, to: stop, ticks: marks(stop, 5), label: "depth of the crack [[$cracklength]] in mm" }, y: { from: 0, to: peak, ticks: marks(peak), label: "1/[[$growthfunction]] in 1/mm" }, box: narrow ? [54, 380, w - 14, 636] : [w * 0.5 + 52, 34, w - 14, 346] });
+      const b = g.axes({ x: { from: 0, to: stop, ticks: marks(stop, 5), label: "depth of the crack [[$cracklength]] in mm" }, y: { from: 0, to: peak, ticks: marks(peak), label: "1/[[$growthfunction]] in h (MJ/(m³ h))^{0.85} per mm" }, box: narrow ? [54, 380, w - 20, 636] : [w * 0.5 + 52, 34, w - 20, 346] });
       const curve = [...x0.map(x => [x, inverse(Math.min(x, layer - 1e-9))]), ...x1.map(x => [x, inverse(x)])], inside = curve.filter(p => p[0] <= depth);
       b.area([[first, 0], ...inside, [depth, inverse(depth)], [depth, 0]], { colour: "blue", fade: 0.3 }); b.line(curve, { colour: "red" }); if (stop > layer) b.up(layer, { colour: "gold" }); b.line([[depth, 0], [depth, inverse(depth)]], { colour: "ink", width: 2 });
     },
     legend: () => [["line", "blue", "creep power to the power [[$growthexponent]]. Shaded: growth load [[$growthload]] up to the time [[$t]]"], ["line", "red", "reciprocal growth function. Shaded: resistance up to the depth of the crack"], ["dash", "gold", "lower edge of the layer"], ["line", "ink", "depth of the crack at the time [[$t]]"]],
-    values({ t, top, layer, order }) { const m = { length: driving(STEEL.n), layer, top: top / 100, bulk: 0.21 }, load = sequence(ORDERS[order]).load(t - 1e-9); return [[num(load, 2), "growth load [[$growthload]], which is each of the two shaded areas"], [num(depthAfter(load, 0.02, m), 2), "mm, depth of the crack"]]; },
-    caption: () => `The page calculates three dwells of 1000 h from 320, 280 and 240 MPa or in the opposite order: Norton creep with [[$n]] = 8.2, [[$followup]] = 1, mean creep coefficient of Type 316H steel at 550 °C, modulus 184.6 GPa, no primary stress. Growth law with [[$ductilegrowth]] = 3 and [[$growthexponent]] = 0.85 (mm/h, MJ/(m² h)), [[$drivinglength]] = ${num(driving(8.2), 1)} [[$cracklength]], ductility of the bulk 21 %, depth at the start 0.02 mm. The unit of [[$pointpower]] is MJ/(m³ h), that of the growth load h (MJ/(m³ h))^{0.85}. The transient at the crack tip after each loading is not included.`
+    values({ t, top, layer, order }) { const m = { length: driving(STEEL.n), layer, top: top / 100, bulk: 0.21 }, load = loadAt(order, t); return [[num(load, 2), "growth load [[$growthload]], which is each of the two shaded areas"], [num(depthAfter(load, 0.02, m), 2), "mm, depth of the crack"]]; },
+    caption: () => `The two shaded areas are equal if each is measured in the units of its axes. The scales differ, so they do not look equal. The page calculates three dwells of 1000 h from 320, 280 and 240 MPa or in the opposite order: Norton creep with [[$n]] = 8.2 and the mean coefficient of secondary creep of Type 316H steel at 550 °C, without primary creep, [[$followup]] = 1, modulus 184.6 GPa, no primary stress. Growth law with [[$ductilegrowth]] = 3 and [[$growthexponent]] = 0.85 (mm/h, MJ/(m² h)), [[$drivinglength]] = ${num(driving(8.2), 1)} [[$cracklength]], ductility of the bulk 21 %, depth at the start 0.02 mm. The unit of the growth load is h (MJ/(m³ h))^{0.85}. The transient at the crack tip after each loading is not included.`
   });
 
   // ---------- growth load and resistance ----------
@@ -138,7 +143,7 @@
     },
     legend: ({ s }) => [["line", "blue", "crack at 220 MPa"], ["line", "red", `crack at ${s} MPa`], ["arrow", "ink", "ratio of the speeds, the same at every depth"], ["area", "gold", "layer"]],
     values: ({ s }) => [[num((s / 220) ** ((STEEL.n + 1) * Q), 2), "ratio of the speeds: ratio of the values of [[$pointpower]]^{[[$growthexponent]]}"]],
-    caption: () => `Calculation with the separated growth law. The shape of a curve is that of the growth function [[$growthfunction]] and contains the material. Another stress moves the curve without a change of its shape. Layer of 0.15 mm that creeps like the bulk, ductility of the bulk 21 %, steady Norton creep with [[$n]] = 8.2 and the mean creep coefficient of Type 316H steel at 550 °C, [[$growthexponent]] = 0.85, [[$ductilegrowth]] = 3, [[$drivinglength]] = ${num(driving(8.2), 1)} [[$cracklength]].`
+    caption: () => `Calculation with the separated growth law. The shape of a curve is that of the growth function [[$growthfunction]] and contains the material. Another stress moves the curve without a change of its shape. Layer of 0.15 mm that creeps like the bulk, ductility of the bulk 21 %, steady Norton creep with [[$n]] = 8.2 and the mean coefficient of secondary creep of Type 316H steel at 550 °C, without primary creep, [[$growthexponent]] = 0.85, [[$ductilegrowth]] = 3, [[$drivinglength]] = ${num(driving(8.2), 1)} [[$cracklength]].`
   });
 
   Book.figure("unknown-ductility", {
@@ -153,7 +158,7 @@
     },
     legend: () => [["line", "blue", "actual ductility, assumed here as a function of the depth"], ["line", "red", "lower bound of the ductility: the crack is at no time less deep"], ["dash", "gold", "uniform ductility equal to the mean [[$meanductility]] between 0.02 mm and [[$cracklength]]_{2}"], ["dot", "ink", "actual ductility and mean ductility give the same growth load to [[$cracklength]]_{2}"], ["dash", "soft", "depth [[$cracklength]]_{2}"]],
     values: ({ b }) => { const path = logGrid(0.02, b, 160); return [[`${num(100 * loads(graded, path).at(-1) / loads(() => 1, path).at(-1), 1)} %`, "mean ductility [[$meanductility]] up to the depth [[$cracklength]]_{2}"]]; },
-    caption: () => `Calculation of the resistance as an integral over the depth. The actual ductility is an assumed curve that rises from 1 % at the surface to 21 % in the bulk. [[$drivinglength]] = ${num(driving(8.2), 1)} [[$cracklength]], [[$growthexponent]] = 0.85, [[$ductilegrowth]] = 3, depth at the start 0.02 mm.`
+    caption: () => `Calculation of the resistance as an integral over the depth. The actual ductility is an assumed curve that rises from 1 % at the surface to 21 % in the bulk. [[$drivinglength]] = ${num(driving(8.2), 1)} [[$cracklength]], [[$growthexponent]] = 0.85, [[$ductilegrowth]] = 3, depth at the start 0.02 mm. The unit of the growth load is h (MJ/(m³ h))^{0.85}.`
   });
 
   Book.figure("two-histories", {
@@ -161,14 +166,14 @@
     controls: { s: { label: "Steady stress of the first crack in MPa", min: 160, max: 240, step: 5, value: 220 }, top: layerControl, bulk: { label: "Ductility of the bulk in %", min: 15, max: 30, step: 1, value: 21 } },
     draw({ s, top, bulk }, g) {
       const w = g.width, narrow = w < 640, m = { length: driving(STEEL.n), layer: 0.15, top: top / 100, bulk: bulk / 100 }, power = STEEL.A * s ** (STEEL.n + 1), steady = grown(() => power, 0.02, m, [0, 3000], 40), q = sequence(ORDERS.falling), dwells = grown(q.power, 0.02, m, q.stops), high = 1.1 * Math.max(steady.at(-1)[1], dwells.at(-1)[1]), loads = [3000 * power ** Q, q.load(3000 - 1e-9)], far = 1.05 * Math.max(...loads), y = { from: 0, to: high, ticks: marks(high), label: "depth [[$cracklength]] in mm" };
-      const a = g.axes({ x: { from: 0, to: 3000, ticks: Book.ticks(0, 1000, 2000, 3000), label: "time [[$t]] in h" }, y, box: narrow ? [54, 34, w - 14, 280] : [54, 34, w * 0.5 - 14, 340] }), b = g.axes({ x: { from: 0, to: far, ticks: marks(far), label: "growth load [[$growthload]]" }, y, box: narrow ? [54, 368, w - 14, 610] : [w * 0.5 + 52, 34, w - 14, 340] });
+      const a = g.axes({ x: { from: 0, to: 3000, ticks: Book.ticks(0, 1000, 2000, 3000), label: "time [[$t]] in h" }, y, box: narrow ? [54, 34, w - 20, 280] : [54, 34, w * 0.5 - 14, 340] }), b = g.axes({ x: { from: 0, to: far, ticks: marks(far), label: "growth load [[$growthload]]" }, y, box: narrow ? [54, 368, w - 14, 610] : [w * 0.5 + 52, 34, w - 14, 340] });
       for (const q of [a, b]) q.across(0.15, { colour: "gold" });
       a.line(steady, { colour: "blue", width: 3 }); a.line(dwells, { colour: "red", width: 3 });
       b.line(steady.map(([t, x]) => [t * power ** Q, x]), { colour: "blue", width: 7, fade: 0.4 }); b.line(dwells.map(([t, x]) => [Math.min(q.load(t >= 3000 ? t - 1e-9 : t), far), x]), { colour: "red", width: 2.5 });
       for (const k of [0.1, 0.3, 0.5, 0.7, 0.9]) { const l = k * Math.max(...loads); b.point(l, depthAfter(l, 0.02, m), { colour: "ink", open: true, size: 5 }); }
     },
-    legend: () => [["line", "blue", "crack under a steady stress"], ["line", "red", "crack under three dwells from 320, 280 and 240 MPa"], ["open", "ink", "depth at which the resistance is equal to the growth load"], ["dash", "gold", "lower edge of the layer at 0.15 mm"]],
-    caption: () => `The page integrates the rate of growth in time for both histories and then calculates their growth loads. The open circles come from the theorem, without an integration in time. Norton creep with [[$n]] = 8.2 and the mean creep coefficient of Type 316H steel at 550 °C, in the dwells [[$followup]] = 1, no primary stress and the modulus 184.6 GPa. The layer creeps like the bulk. [[$ductilegrowth]] = 3, [[$growthexponent]] = 0.85, [[$drivinglength]] = ${num(driving(8.2), 1)} [[$cracklength]], depth at the start 0.02 mm. This driving length is that of a crack which is shallow compared with the wall. No transient at the crack tip. The unit of the growth load is h (MJ/(m³ h))^{0.85}.`
+    legend: ({ s, top, bulk }) => [["line", "blue", "crack under a steady stress"], ["line", "red", "crack under three dwells from 320, 280 and 240 MPa"], ["open", "ink", "depth at which the resistance is equal to the growth load"], ...(1.1 * depthAfter(Math.max(3000 * (STEEL.A * s ** (STEEL.n + 1)) ** Q, loadAt("falling", 3000)), 0.02, { length: driving(STEEL.n), layer: 0.15, top: top / 100, bulk: bulk / 100 }) >= 0.15 ? [["dash", "gold", "lower edge of the layer at 0.15 mm"]] : [])],
+    caption: () => `The page integrates the rate of growth in time for both histories and then calculates their growth loads. The open circles come from the theorem, without an integration in time. Norton creep with [[$n]] = 8.2 and the mean coefficient of secondary creep of Type 316H steel at 550 °C, without primary creep, in the dwells [[$followup]] = 1, no primary stress and the modulus 184.6 GPa. The layer creeps like the bulk. [[$ductilegrowth]] = 3, [[$growthexponent]] = 0.85, [[$drivinglength]] = ${num(driving(8.2), 1)} [[$cracklength]], depth at the start 0.02 mm. This driving length is that of a crack which is shallow compared with the wall. No transient at the crack tip. The unit of the growth load is h (MJ/(m³ h))^{0.85}.`
   });
 
   Book.figure("curvature", {
@@ -187,11 +192,11 @@
     controls: { m: { label: "Growth function at the depth [[$stopdepth]], relative to the start", min: 0, max: 0.5, step: 0.01, value: 0.1 } },
     draw({ m }, g) {
       const k = 1 - m, f = l => (1 - Math.exp(-k * l)) / k, a = g.axes({ x: { from: 0, to: 12, ticks: Book.ticks(0, 2, 4, 6, 8, 10, 12), label: "growth load [[$growthload]] [[$growthfunction]]([[$initialcrack]])/([[$stopdepth]] − [[$initialcrack]])" }, y: { from: 0, to: 1.5, ticks: [[0, "0"], [0.5, "0.5"], [1, "1"], [1.5, "1.5"]], label: "([[$cracklength]] − [[$initialcrack]])/([[$stopdepth]] − [[$initialcrack]])" } });
-      a.across(1, { colour: "gold", dash: false, width: 2 }); if (m) a.curve(l => 1 - Math.exp(-l), { colour: "soft", dash: true }); a.line(grid(0, 12, 200).map(l => [l, f(l)]).filter(p => p[1] <= 1.5), { colour: "blue", width: 3 }); if (m * 12 >= 1) { a.up(1 / m, { colour: "red" }); a.point(1 / m, Math.min(1.5, f(1 / m)), { colour: "red", open: true }); }
+      a.across(1, { colour: "gold", dash: false, width: 2 }); if (m && 1 / k <= 1.5) a.across(1 / k, { colour: "violet" }); if (m) a.curve(l => 1 - Math.exp(-l), { colour: "soft", dash: true }); a.line(grid(0, 12, 200).map(l => [l, f(l)]).filter(p => p[1] <= 1.5), { colour: "blue", width: 3 }); if (m * 12 >= 1) { a.up(1 / m, { colour: "red" }); a.point(1 / m, Math.min(1.5, f(1 / m)), { colour: "red", open: true }); }
     },
-    legend: ({ m }) => [["line", "blue", "depth of the crack"], ["line", "gold", "depth [[$stopdepth]]"], ...(m ? [["dash", "soft", "the same with the value 0 at [[$stopdepth]]: arrest"]] : []), ...(m * 12 >= 1 ? [["dash", "red", "growth load at which the crack is certainly beyond [[$stopdepth]]"], ["open", "red", "depth of the crack at this growth load"]] : [])],
+    legend: ({ m }) => [["line", "blue", "depth of the crack"], ["line", "gold", "depth [[$stopdepth]]"], ...(m && 1 / (1 - m) <= 1.5 ? [["dash", "violet", "depth at which the growth function is zero"]] : []), ...(m ? [["dash", "soft", "the same with the value 0 at [[$stopdepth]]: arrest"]] : []), ...(m * 12 >= 1 ? [["dash", "red", "growth load at which the crack is certainly beyond [[$stopdepth]]"], ["open", "red", "depth of the crack at this growth load"]] : [])],
     values: ({ m }) => [[m ? "yes" : "no", "the crack passes the depth [[$stopdepth]]"]],
-    caption: () => "Calculation for a growth function that decreases in proportion to the depth between [[$initialcrack]] and [[$stopdepth]] and further beyond. With the value 0 at [[$stopdepth]] the crack approaches this depth and never reaches it. With any remaining value it passes."
+    caption: ({ m }) => `Calculation for a growth function that decreases linearly with the depth between [[$initialcrack]] and [[$stopdepth]], and at the same slope beyond. ${m ? `At the setting shown it is zero at ${num(1 / (1 - m), 2)} in the units of the vertical axis. The crack passes [[$stopdepth]] once the growth load is large enough, and approaches the depth at which the growth function is zero.` : "It is zero at [[$stopdepth]]. The crack approaches this depth and never reaches it."}`
   });
 
   // ---------- growth in a dwell ----------
@@ -214,13 +219,13 @@
     controls: { k: { label: "Creep rate relative to the mean", min: -2, max: 2, step: 0.1, value: 0, show: v => num(10 ** v, 2) }, t: { label: "Length of the dwell [[$dwelltime]]", min: 1, max: 5, step: 0.1, value: 3, show: hours }, Z: followControl },
     draw({ law, k, t, Z }, g) {
       const w = g.width, narrow = w < 640, T = length(t), d = { ...STEEL, s0: 300, Z }, rows = history(d, rates[law](10 ** k), T, Q, 500), x = { from: 0, to: T, ticks: [[0, "0"], [T / 2, `${T / 2}`], [T, `${T}`]], label: "time [[$t]] in h" }, top = 1.12 * bound(d, T);
-      const a = g.axes({ x, y: { from: 0, to: 320, ticks: Book.ticks(0, 100, 200, 300), label: "stress [[$sigma]] in MPa" }, box: narrow ? [54, 34, w - 14, 280] : [54, 34, w * 0.5 - 14, 340] }), b = g.axes({ x, y: { from: 0, to: top, ticks: marks(top), label: "growth load [[$growthload]]" }, box: narrow ? [54, 368, w - 14, 610] : [w * 0.5 + 52, 34, w - 14, 340] });
+      const a = g.axes({ x, y: { from: 0, to: 320, ticks: Book.ticks(0, 100, 200, 300), label: "stress [[$sigma]] in MPa" }, box: narrow ? [54, 34, w - 28, 280] : [54, 34, w * 0.5 - 14, 340] }), b = g.axes({ x, y: { from: 0, to: top, ticks: marks(top), label: "growth load [[$growthload]]" }, box: narrow ? [54, 368, w - 28, 610] : [w * 0.5 + 52, 34, w - 28, 340] });
       a.line(rows.map(r => [r[0], r[1]]), { colour: "blue", width: 3 }); b.line(grid(0, 1, 80).map(u => [T * u ** 3, bound(d, T * u ** 3)]), { colour: "red", width: 2.5 });
       b.line(rows.map(r => [r[0], bound(d, r[0]) * (1 - (r[1] / 300) ** 2) ** Q]), { colour: "gold", dash: true }); b.line(rows.map(r => [r[0], r[2]]), { colour: "blue", width: 3 });
     },
     legend: () => [["line", "blue", "integration of the creep rate in the page"], ["line", "red", "bound for every creep law, for the time passed"], ["dash", "gold", "sharper bound with the present stress"]],
     values({ law, k, t, Z }) { const T = length(t), d = { ...STEEL, s0: 300, Z }, end = history(d, rates[law](10 ** k), T).at(-1); return [[num(end[1] / 300, 2), "relaxation ratio [[$relaxationratio]]"], [end[2] < 0.01 ? "below 0.01" : num(end[2], 2), "growth load of the dwell"], [upper(bound(d, T), 2), "bound, rounded up"]]; },
-    caption: ({ law }) => `The page integrates time and growth load over the creep strain, with [[$sigma]] = [[$startstress]] − [[$E]] [[$strain]]/[[$followup]]. ${law === "norton" ? "Norton creep with [[$n]] = 8.2 and the mean creep coefficient of Type 316H steel at 550 °C." : "Creep rate: the larger one of primary creep and secondary creep of a published mean law ([[@coules-2020]])."} [[$startstress]] = 300 MPa, no primary stress, modulus 184.6 GPa, [[$growthexponent]] = 0.85. The unit of the growth load is h (MJ/(m³ h))^{0.85}.`
+    caption: ({ law }) => `The page integrates time and growth load over the creep strain, with [[$sigma]] = [[$startstress]] − [[$E]] [[$strain]]/[[$followup]]. ${law === "norton" ? "Norton creep with [[$n]] = 8.2. The mean is the secondary creep of a published law for Type 316H steel at 550 °C ([[@coules-2020]])." : "Creep rate: the larger one of primary creep and secondary creep of a published mean law for Type 316H steel at 550 °C ([[@coules-2020]])."} [[$startstress]] = 300 MPa, no primary stress, modulus 184.6 GPa, [[$growthexponent]] = 0.85. The unit of the growth load is h (MJ/(m³ h))^{0.85}.`
   });
 
   Book.figure("growth-relaxation", {
@@ -258,7 +263,7 @@
       const shown = v => Math.min(3.2, weight(Math.min(v, 0.9999))); b.area([[0, 0], ...grid(0, 1, 120).map(v => [u * (1 - (1 - v) ** 2), shown(u * (1 - (1 - v) ** 2))]), [u, 0]], { colour: "gold", fade: 0.25 }); b.across(1, { colour: "soft" }); b.line(grid(0, 1, 120).map(v => 1 - (1 - v) ** 2).filter(v => weight(Math.min(v, 0.9999)) < 3.2).map(v => [v, shown(v)]), { colour: "red", width: 3 });
     },
     legend: () => [["line", "gold", "additional stress of the layer, divided by the bulk stress"], ["dash", "blue", "its mean over the crack, [[$extralength]]/[[$cracklength]] for [[$plasticityfactor]] = 1"], ["line", "red", "weight of the stress at each depth, edge crack in a thick wall"], ["dash", "soft", "mean of the weight"], ["area", "gold", "layer"]],
-    caption: () => "Calculation for a bulk stress that is uniform over the depth of the crack. The additional stress does not increase with the depth, and the weight is greatest at the tip. The effect of the layer is therefore at most that of its mean stress over the whole crack. The weight is a handbook formula for an elastic edge crack in a wall much thicker than the crack is deep ([[@tada-2000]])."
+    caption: () => "Calculation for a bulk stress that is uniform over the depth of the crack. The additional stress does not increase with the depth. The weight is below its mean down to 0.79 of the depth of the crack, and above it from there to the tip. The effect of the layer is therefore at most that of its mean stress over the whole crack. The weight is a handbook formula for an elastic edge crack in a wall much thicker than the crack is deep ([[@tada-2000]])."
   });
 
   Book.figure("equivalent-depth", {
@@ -282,9 +287,9 @@
       const path = q => grid(0.2, 0.8 * wall, 160).map(x => assess(x, q)).filter(p => p[0] <= 1.2 && p[1] <= 1.2), far = critical(e, 0.2), own = critical(d, 0.2);
       a.line(path(d), { colour: "blue", dash: true }); a.line(path(e), { colour: "red", width: 3 }); for (const [x, q, c] of [[own, d, "blue"], [far, e, "red"]]) if (x > 0.2) { const p = assess(x, q); a.point(Math.min(1, p[0]), p[1], { colour: c, open: c === "blue" }); }
     },
-    legend: ({ stress, wall, j, M }) => [["line", "ink", "assessment curve, ended at [[$loadratio]] = 1"], ["line", "red", "crack from 0.2 mm to 0.8 of the wall, with the depth [[$equivalentdepth]] for the layer"], ["dash", "blue", "the same crack without a layer"], ...(critical({ wall, stress, tough: j, extra: (M - 1) * 0.2 }, 0.2) > 0.2 ? [["dot", "red", "critical depth with the layer"]] : []), ...(critical({ wall, stress, tough: j, extra: 0 }, 0.2) > 0.2 ? [["open", "blue", "critical depth without a layer"]] : []), ["area", "gold", "acceptable states"]],
-    values({ stress, wall, j, M }) { const show = extra => { const x = critical({ wall, stress, tough: j, extra }, 0.2); return Number.isNaN(x) ? `over ${num(0.8 * wall, 1)} mm` : x <= 0.2 ? "0.2 mm or less" : `${num(Math.floor(x * 100) / 100, 2)} mm`; }; return [[show((M - 1) * 0.2), "critical depth with the layer"], [show(0), "critical depth without a layer"]]; },
-    caption: () => "Calculation in the page: tube with an inner radius of ten times the wall, crack ten times as long as deep with the factor [[$geometryfactor]] of a published table ([[@zerbst-2007]], Table 5.1), sharp layer of 0.2 mm, [[$plasticityfactor]] = 1, proof stress of the bulk 189 MPa, uniform stress, no residual or thermal stress. Limit load of a wall that is restrained against rotation. The curve is the standard one of the procedure, Option 1B."
+    legend: ({ stress, wall, j, M }) => [["line", "ink", "assessment curve, ended at [[$loadratio]] = 1"], ["line", "red", "crack from 0.2 mm to 0.8 of the wall, with the depth [[$equivalentdepth]] for the layer"], ["dash", "blue", "the same crack without a layer"], ...(critical({ wall, stress, tough: j, extra: (M - 1) * 0.2 }, 0.2) > 0.2 ? [["dot", "red", "critical depth calculated with [[$equivalentdepth]]"]] : []), ...(critical({ wall, stress, tough: j, extra: 0 }, 0.2) > 0.2 ? [["open", "blue", "critical depth without a layer"]] : []), ["area", "gold", "acceptable states"]],
+    values({ stress, wall, j, M }) { const show = extra => { const x = critical({ wall, stress, tough: j, extra }, 0.2); return Number.isNaN(x) ? `over ${num(0.8 * wall, 1)} mm` : x <= 0.2 ? "0.2 mm or less" : `${num(Math.floor(x * 100) / 100, 2)} mm`; }; return [[show((M - 1) * 0.2), "critical depth with the layer, calculated with [[$equivalentdepth]]"], [show(0), "critical depth without a layer"]]; },
+    caption: ({ M, wall }) => `Calculation in the page: tube with an inner radius of ten times the wall, crack ten times as long as deep with the factor [[$geometryfactor]] of a published table ([[@zerbst-2007]], Table 5.1), sharp layer of 0.2 mm, [[$plasticityfactor]] = 1, proof stress of the bulk 189 MPa, uniform stress, no residual or thermal stress. Limit load of a wall that cannot rotate at the crack. The load is the bulk stress times the thickness of the wall. The force of the additional stress is not included in the load ratio. It is ${num(Math.ceil(1000 * (M - 1) * 0.2 / wall - 1e-9) / 10, 1)} % of this load at the setting shown. The curve is the standard one of the procedure, Option 1B.`
   });
 
   Book.figure("arrest", {
@@ -293,10 +298,10 @@
     draw({ M, k, b }, g) {
       const a = g.axes({ x: { from: 0, to: 10, ticks: Book.ticks(0, 1, 2, 4, 6, 8, 10), label: "depth of the crack [[$cracklength]]/[[$layerdepth]]" }, y: { from: 0, to: 1.8, ticks: Book.ticks(0, 0.5, 1, 1.5), label: "[[$K]], relative to the edge of the layer" } });
       a.area([[0, 0], [1, 0], [1, 1.8], [0, 1.8]], { colour: "gold", fade: 0.25 }); a.line([[1, k], [10, k]], { colour: "red", dash: true, width: 2.5 }); const path = (from, to) => grid(Math.sqrt(from), Math.sqrt(to), 150).map(y => [y * y, pass(y * y, M)]).filter(p => p[1] <= 1.8); a.line(path(0, 10), { colour: "blue", width: 3 });
-      const stop = [1, ...grid(1, 10, 900)].find(x => pass(x, M) < k); a.line(path(b, stop || 10), { colour: "violet", width: 7, fade: 0.45 }); if (stop) a.point(stop, pass(stop, M), { colour: "violet" }); a.point(b, pass(b, M), { colour: "violet", open: true });
+      const stop = arrested(M, k); a.line(path(b, stop || 1), { colour: "violet", width: 7, fade: 0.45 }); if (stop) a.point(stop, pass(stop, M), { colour: "violet" }); else a.line(path(1, 10), { colour: "violet", width: 5, dash: "9 7" }); a.point(b, pass(b, M), { colour: "violet", open: true });
     },
-    legend: ({ M, k }) => [["line", "blue", "[[$K]] within the layer, and its bound beyond the layer"], ["dash", "red", "arrest toughness of the bulk divided by [[$dynamicfactor]]"], ["thick", "violet", "unstable growth"], ["open", "violet", "start of the unstable growth"], ...([1, ...grid(1, 10, 900)].some(x => pass(x, M) < k) ? [["dot", "violet", "arrest at this depth at the latest"]] : []), ["area", "gold", "layer"]],
-    values({ M, k }) { const stop = [1, ...grid(1, 10, 900)].find(x => pass(x, M) < k); return [[stop === 1 ? "at the edge of the layer" : stop ? `${num(stop, 2)} layer depths` : "no arrest shown", "depth of the arrest at the latest"], ...(M >= 2 ? [[num((M - 1) ** 2, 1), "layer depths up to which [[$K]] is at most its value at the edge"]] : [])]; },
-    caption: () => "Calculation for a sharp layer, a uniform bulk stress, a constant geometry factor [[$geometryfactor]] and [[$plasticityfactor]] = 1. No arrest toughness of the layer is assumed: the crack is taken to run through it."
+    legend: ({ M, k }) => [["line", "blue", "[[$K]] within the layer, and its bound beyond the layer"], ["dash", "red", "arrest toughness of the bulk divided by [[$dynamicfactor]]"], ["thick", "violet", "unstable growth"], ["open", "violet", "start of the unstable growth"], arrested(M, k) ? ["dot", "violet", "arrest at this depth at the latest"] : ["dash", "violet", "unstable growth not excluded"], ["area", "gold", "layer"]],
+    values({ M, k }) { const stop = arrested(M, k); return [[stop === 1 ? "at the edge of the layer" : stop ? `${num(stop, 2)} layer depths` : "no arrest shown", "depth of the arrest at the latest"], ...(M >= 2 ? [[num((M - 1) ** 2, 2), "layer depths up to which [[$K]] is at most its value at the edge"]] : [])]; },
+    caption: () => "Calculation for a sharp layer, a uniform bulk stress, a constant geometry factor [[$geometryfactor]] and [[$plasticityfactor]] = 1. No arrest toughness of the layer is assumed: the crack is taken to run through it. Beyond the layer the line is the bound, which holds if the weight meets the condition of the theorem. The actual [[$K]] can be lower, and a crack for which no arrest is shown may stop all the same."
   });
 }
