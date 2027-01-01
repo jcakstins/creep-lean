@@ -202,6 +202,8 @@ In five of the seven rows the paper behind the chapter has the condition, the ad
 
 **Later readings.** The repairs of the statements hold. Five further substantial faults were found in the text around them. The third of the three steps was described for the most adverse material and not for the middle creep rate, which the tables use. It gives 45 % in place of 23 % for the strain above. The advice for a material that yields left out the term for the plastic flow of the trial solution. The advice and the row on yielding admitted any initial state without the term for it: two bars with a residual stress have the damage 0.950, and the bound without this term would be 0.075. The heated wall was said to yield at each start-up. It yields at the first one only. This was missed in the first reading, and Part VII had the same sentence. For a displacement the work of the unit stress on the difference of the initial inelastic strains was missing. Several of the faulty sentences were in words that a referee had proposed. All 24 statements, one of them new, hold after the fourth and the third reading. The last repairs, on the displacement of a material that yields, were made after these readings.
 
+**Review of the pictures of this chapter.** The formulas of all eleven are right. Two captions left out a condition without which they are false. `changing-properties`: the bound covers all times of the change only if the stiffness increases and the elastic law is in rate form. `two-solutions`: that no single creep curve describes the material that hardens is so at constant stress, and the same words stood beside a test at constant length. Six faults in legends, in an axis and in a line break were minor.
+
 **First reviews of the chapter on the scatter between casts** (two referees, 24 statements in `damage-of-a-cast`, `single-strength`, `unknown-dependence` and `untested-casts`). All formulas and ranges agree with Lean, and no calculated case contradicts one. Five sentences were wrong or left out a condition without which they are false. 25 faults were minor.
 
 | Page | It said | It is true only |
@@ -220,3 +222,11 @@ The first and the third row have a cause in common: a sentence that explains a t
 - `casts`: the model and the table did not name steady prescribed displacements.
 - `damage-of-a-cast`: with a ductility that depends on the stress the life was said to keep a weight. It can keep one. With an exponent of the life between *n* − 1 and *n* its weight tends to zero.
 - `single-strength`: the conditions of the theorem that the hold tests are compared with were named in part. Two upper ends in the table depended on 20,000 drawn numbers: 490 and 93 in place of 1,240 and 104. Part IX calculates all ends by integration now.
+
+**First review of two heats, of equal life and of the overview of the heats** (one referee, 8 statements). No calculated case contradicts a statement. Substantial were three sentences that repeat or add to the results:
+
+| Place | It said | True is |
+|---|---|---|
+| `heats`, row on the ratio of the strengths | The ratio changes with ln *t*_r at the rate 1/*n*_A − 1/*n*_B | The logarithm of the ratio does. For the exponents 6 and 10 the ratio itself changes by 0.087 to 0.137 and not by 0.067 |
+| `heats` and its figure, "the four larger groups" | No page named the other two groups that were evaluated | For the creep rates of 2.25Cr-1Mo and of modified 9Cr-1Mo steel one factor on strength is not rejected (p = 0.066 and 0.056) |
+| `open-heats` | Lower-bound curves of a grade assume a constant factor on stress | Only a curve that is the mean curve with such a factor does. A curve can also be displaced in time |
