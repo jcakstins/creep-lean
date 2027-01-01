@@ -58,7 +58,6 @@ srcDir = "papers/part-9-probabilistic-creep/lean"
 [[lean_lib]]
 name = "CrackLife"
 srcDir = "../drafts/crack-life-bound"
-leanOptions = {weak.linter.style.longLine = false}
 
 [[lean_lib]]
 name = "CrackTipEnergy"

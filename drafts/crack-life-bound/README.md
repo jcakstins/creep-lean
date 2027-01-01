@@ -166,12 +166,13 @@ the law of steady creep, so Theorem 2 holds for the time on the clock, which is 
 is highest if ε_c/ε_e is only H/τ and if m is only 1/(1 − q). Also h^q ≤ h. With h, H/τ and this m, the integral of g over the time is exactly
 ((τ + H)^m − τ^m)^{1/m}. Setting this to at least T_s gives the first bound.
 
-`CrackLife.lean` contains the proofs, with an example with numbers for Theorem 4 (`Wires`). Theorem 6 is applied in the proof
-that it cannot be improved (`Transient.sharp`), without primary creep. They use only the
+`CrackLife.lean` lists the files of the proofs, which stand in the folder `CrackLife`. `CrackLife/Example.lean` contains cases
+with numbers for Theorem 4 (`Wires`) and for Theorems 5 and 6. Theorem 6 is also applied in the proof that it cannot be
+improved (`Transient.sharp`), without primary creep. The proofs use only the
 standard axioms of Lean. The three theorems on hindered contraction are applied to the same wires, without strain along y or with it. Condition 3 is an assumption there. In the example it is proved. Three things differ
 from the text. The Lean bar only restricts the motion on lines along the bar that meet no crack, so its cracks may
 also lie at different heights. The statement that a crack never lowers Ω needs a body that can still carry the
-load. That Ω is the load times the displacement rate over n + 1 is not in `CrackLife.lean`.
+load. That Ω is the load times the displacement rate over n + 1 is not proved in these files.
 
 `CrackLifeNotes.lean` in the folder `drafts/textbook` proves further statements that this text uses: the cases of equality, the limit of
 many steps, the effect of a factor on the creep law (`margin`), that Ω is the load times the displacement rate over n + 1 if the stress in equilibrium
