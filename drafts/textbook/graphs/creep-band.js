@@ -7,6 +7,8 @@
   const sum = (v, f = x => x) => v.reduce((s, x, i) => s + f(x, i), 0);
 
   /** Two panels beside each other on a screen and one above the other on a phone. */
+  /** Marks at a distance of 1, 2 or 5 times a power of ten, from zero. */
+  const even = top => { const d = 10 ** Math.floor(Math.log10(top / 2.5)), step = d * [1, 2, 5, 10].find(m => top / (d * m) <= 5.01), k = Math.max(0, -Math.floor(Math.log10(step) + 1e-9)); return range(0, Math.floor(top / step + 1e-9)).map(i => [i * step, num(i * step, k)]); };
   const HIGH = w => w > 560 ? 372 : 660;
   const box = (g, i) => { const w = g.width, h = g.height; return w > 560 ? [i ? w / 2 + 52 : 54, 34, i ? w - 12 : w / 2 - 14, h - 50] : [54, i ? h / 2 + 34 : 34, w - 12, i ? h - 50 : h / 2 - 50]; };
 
@@ -78,12 +80,12 @@
       const run = f => creep(PAIR, [1 + s, 1 - s], (i, x) => f * power(x, n), times);
       const a = g.axes({ x: { from: -2 * r, to: h + 3 * r, ticks: [[0, "0"], [h, num(h, 1)]], label: "time, [[$t]]/[[$tred]]" }, y: { from: -1.6, to: 2.6, ticks: ticks(-1, 0, 1, 2), label: "(a) stress of bar 1" }, box: box(g, 0) });
       a.across(1, { colour: "ink" }); a.across(0, { colour: "soft", width: 1 });
-      const runs = [[1 / F, "gold"], [1, "blue"], [F, "red"]].map(([f, c]) => [run(f), c]), top = Math.ceil(max(0.5, runs[2][0][60][0]) * 2.2) / 2;
-      const b = g.axes({ x: { from: -2 * r, to: h + 3 * r, ticks: [[0, "0"], [h, num(h, 1)]], label: "time, [[$t]]/[[$tred]]" }, y: { from: 0, to: top, ticks: range(0, 4).map(i => [top * i / 4, num(top * i / 4, top > 4 ? 1 : 2)]), label: "(b) creep strain of bar 1" }, box: box(g, 1) });
+      const runs = [[1 / F, "gold"], [1, "blue"], [F, "red"]].map(([f, c]) => [run(f), c]), top = Math.ceil(max(0.5, runs[2][0].at(-1)[0]) * 2.2) / 2;
+      const b = g.axes({ x: { from: -2 * r, to: h + 3 * r, ticks: [[0, "0"], [h, num(h, 1)]], label: "time, [[$t]]/[[$tred]]" }, y: { from: 0, to: top, ticks: even(top), label: "(b) creep strain of bar 1" }, box: box(g, 1) });
       for (const [c, colour] of runs) {
         const stress = c.map(x => PAIR.stress([1 + s, 1 - s], x)[0]);
-        a.line([[-r, 0], [0, 1 + s], ...times.map((t, i) => [t, stress[i]]), [h + r, stress[60] - 1 - s], [h + 3 * r, stress[60] - 1 - s]], { colour });
-        b.line([[-r, 0], ...times.map((t, i) => [t, c[i][0]]), [h + 3 * r, c[60][0]]], { colour });
+        a.line([[-r, 0], [0, 1 + s], ...times.map((t, i) => [t, stress[i]]), [h + r, stress.at(-1) - 1 - s], [h + 3 * r, stress.at(-1) - 1 - s]], { colour });
+        b.line([[-r, 0], ...times.map((t, i) => [t, c[i][0]]), [h + 3 * r, c.at(-1)[0]]], { colour });
       }
       a.label(h * 0.97, 1, "from the load", { dy: 18, at: "end" });
     },
@@ -92,7 +94,7 @@
       const at = f => creep(PAIR, [1 + s, 1 - s], (i, x) => f * power(x, 5), [0, h])[1], hi = at(F), lo = at(1 / F), stress = c => PAIR.stress([1 + s, 1 - s], c)[0];
       return [[num(hi[0] / lo[0], 2), "creep strain of bar 1 with the highest rate over that with the lowest"], [num(F * F, 2), "highest creep rate over the lowest at equal stress"], [num(stress(hi), 2), "stress at the end of the hold, highest rate"], [num(stress(hi) - 1 - s, 2), "residual stress after shut-down, highest rate"]];
     },
-    caption: () => "Calculated on this page. Two equal bars between rigid plates carry a load. In operation bar 1 is cooler than bar 2 and is stretched by it. Load and temperatures are applied at the start and removed at the shut-down without yielding. During the hold both bars creep at the rate *f* [[$norton]] [[$sigma]]^{5}, *f* = 1/[[$bandfactor]], 1 or [[$bandfactor]]. Stresses are divided by the stress of the load, creep strains by the elastic strain at this stress, and times by the redistribution time [[$tred]] at this stress and the middle rate. Creep removes the thermal stress and not the stress of the load. After the shut-down the removed part remains as a residual stress of the opposite sign."
+    caption: () => "Calculated on this page. Two equal bars between rigid plates carry a load. In operation bar 1 is cooler than bar 2 and is stretched by it. Load and temperatures are applied at the start and removed at the shut-down without yielding. During the hold both bars creep at the rate *f*·[[$norton]][[$sigma]]^{5} with *f* = 1/[[$bandfactor]], 1 or [[$bandfactor]]. Stresses are divided by the stress of the load, creep strains by the elastic strain at this stress, and times by the redistribution time [[$tred]] at this stress and the middle rate. Creep removes the thermal stress and not the stress of the load. After the shut-down the removed part remains as a residual stress of the opposite sign."
   });
 
   const PIPE = { hoop: "hoop strain at the corner at which the bores intersect", creep: "accumulated creep strain at the same corner", remote: "hoop strain of the pipe remote from the branch" };
@@ -135,7 +137,7 @@
     draw({ F, n, m }, g) {
       const times = range(0, 48).map(i => 2 * (i / 48) ** 2), lo = barRun(F, n, f => 1 / f, times), hi = barRun(F, n, f => f, times), c = barRun(F, n, MATERIAL[m], times);
       const top = hi[48][0], up = top > 6 ? 10 : top > 4 ? 6 : 4;
-      const a = g.axes({ x: { from: 0, to: 2, ticks: ticks(0, 0.5, 1, 1.5, 2), label: "time, [[$t]]/[[$tred]]" }, y: { from: 0, to: max(up, Math.ceil(top)), ticks: range(0, 4).map(i => [max(up, Math.ceil(top)) * i / 4, num(max(up, Math.ceil(top)) * i / 4, 1)]), label: "(a) creep strain of bar 1" }, box: box(g, 0) });
+      const a = g.axes({ x: { from: 0, to: 2, ticks: ticks(0, 0.5, 1, 1.5, 2), label: "time, [[$t]]/[[$tred]]" }, y: { from: 0, to: max(up, Math.ceil(top)), ticks: even(max(up, Math.ceil(top))), label: "(a) creep strain of bar 1" }, box: box(g, 0) });
       const P = k => times.map((t, i) => [t, k[i][0]]), stress = k => times.map((t, i) => [t, THREE.stress(BARS, k[i])[0]]);
       a.area([...P(lo), ...P(hi).reverse()], { colour: "blue" });
       a.line(P(lo), { colour: "gold" }); a.line(P(hi), { colour: "red" }); a.line(P(c), { colour: "ink", dash: true });
@@ -176,7 +178,7 @@
   }
   Book.figure("band-gap", {
     alt: "Band of creep rates in linear axes, a trial solution as a point, and the largest rectangle between the point and a pair of the band", height: 400,
-    controls: { s: { label: "Stress [[$trialstress]] of the trial solution", min: 0.3, max: 1.5, step: 0.01, value: 1.2 }, r: { label: "Creep rate [[$trialrate]] of the trial solution", min: 0, max: 2.5, step: 0.02, value: 0.7 }, F: { label: "Scatter factor [[$bandfactor]] of the band", min: 1, max: 3, step: 0.05, value: 1.5 }, n: { label: "Stress exponent [[$n]]", min: 1, max: 6, step: 1, value: 3 } },
+    controls: { s: { label: "Stress of the trial solution", min: 0.3, max: 1.5, step: 0.01, value: 1.2 }, r: { label: "Creep rate of the trial solution", min: 0, max: 2.5, step: 0.02, value: 0.7 }, F: { label: "Scatter factor [[$bandfactor]] of the band", min: 1, max: 3, step: 0.05, value: 1.5 }, n: { label: "Stress exponent [[$n]]", min: 1, max: 6, step: 1, value: 3 } },
     draw({ s, r, F, n }, g) {
       const a = g.axes({ x: { from: 0, to: 1.6, ticks: ticks(0, 0.5, 1, 1.5), label: "stress" }, y: { from: 0, to: 3, ticks: ticks(0, 1, 2, 3), label: "creep rate" } });
       const clip = f => range(0, 200).map(i => 1.6 * i / 200).map(x => [x, min(3, law(x, f, n))]);
@@ -187,7 +189,7 @@
       a.point(s, r, { colour: "ink", size: 8 });
       a.label(s, r, "trial", { dx: s > 1.3 ? -12 : 12, dy: 20, at: s > 1.3 ? "end" : "start", bold: true });
     },
-    legend: () => [["line", "red", "upper curve [[$uppercurve]]"], ["line", "gold", "lower curve [[$lowercurve]]"], ["area", "blue", "band"], ["dot", "ink", "trial solution ([[$trialstress]], [[$trialrate]])"], ["full", "violet", "gap [[$gap]]: largest rectangle to a pair of the band"]],
+    legend: () => [["line", "red", "upper curve [[$uppercurve]]"], ["line", "gold", "lower curve [[$lowercurve]]"], ["area", "blue", "band"], ["dot", "ink", "trial solution: its stress and creep rate"], ["full", "violet", "gap [[$gap]]: largest rectangle to a pair of the band"]],
     values: ({ s, r, F, n }) => { const [v, x, y] = widest(s, r, n, F); return [[num(v, 3), "gap [[$gap]]"], [`${num(x, 2)}, ${num(y, 2)}`, "stress and creep rate of the pair with the largest rectangle"]]; },
     caption: () => "Calculated on this page for one stress. The band lies between 1/[[$bandfactor]] and [[$bandfactor]] times the curve *x*^{[[$n]]}, in arbitrary units of stress and creep rate. A pair of the band contributes only if it has a lower stress and a higher creep rate than the trial solution, or a higher stress and a lower creep rate. For [[$bandfactor]] = 1 and a trial solution on the curve the gap is zero."
   });
@@ -208,26 +210,26 @@
   function bounds(F, n, T, damage) {
     const key = [F, n, T, damage].join();
     if (CURVES.key === key) return CURVES.value;
-    const f = found(F, n, T, damage), times = range(0, 8).map(i => T * (i / 8) ** 2), ks = spaced(0.02, 2, 20);
+    const f = found(F, n, T, damage), times = range(0, 8).map(i => T * (i / 8) ** 2), ks = spaced(0.02, 2, 28);
     const curve = (factor, shifted) => ks.map(k => [k, trialBound(FREE, LOAD, MODES, AT, k, n, F, factor, times, { damage, shifted }) / f.middle]);
     CURVES.key = key;
     return CURVES.value = { ...f, chosen: curve(damage ? [1, 1, 1] : f.factor, true), plain: curve([1, 1, 1], false) };
   }
   const least = curve => curve.reduce((b, p) => p[1] < b[1] ? p : b);
   Book.figure("band-factor", {
-    alt: "Bound on the strain or the creep strain of fibre 3 against the factor k of the trial solution, for two trial solutions", height: 400,
-    controls: { F: { label: "Scatter factor [[$bandfactor]] of the band", min: 1, max: 2, step: 0.05, value: 1.5 }, T: { label: "Time [[$endtime]]/[[$tred]]", min: 0.2, max: 3, step: 0.1, value: 1 } },
+    alt: "Bound on the strain or the creep strain of fibre 3 against the chosen number k, for two trial solutions", height: 400,
+    controls: { F: { label: "Scatter factor [[$bandfactor]] of the band", min: 1, max: 2, step: 0.05, value: 1.5 }, T: { label: "Time [[$finaltime]]/[[$tred]]", min: 0.2, max: 3, step: 0.1, value: 1 } },
     choices: { q: { label: "Quantity", options: [["strain", "strain of fibre 3"], ["damage", "damage of fibre 3"]], value: "strain" }, n: { label: "Stress exponent", options: [["1", "[[$n]] = 1"], ["3", "[[$n]] = 3"], ["5", "[[$n]] = 5"]], value: "5" } },
     draw({ F, T, q, n }, g) {
       const b = bounds(F, +n, T, q === "damage"), top = max(2, Math.ceil(2 * max(1.25 * b.largest / b.middle, 1.15 * least(b.chosen)[1])) / 2);
-      const a = g.axes({ x: { from: 0.02, to: 2, log: true, ticks: ticks(0.02, 0.05, 0.1, 0.2, 0.5, 1, 2), label: "factor [[$trialfactor]] of the trial solution" }, y: { from: 0.8, to: top, ticks: range(1, top, 0.5).map(v => [v, num(v, 1)]), label: `${q === "damage" ? "damage" : "strain"} / middle creep rate` } });
+      const a = g.axes({ x: { from: 0.02, to: 2, log: true, ticks: ticks(0.02, 0.05, 0.1, 0.2, 0.5, 1, 2), label: "chosen number over the mean stress, [[$trialfactor]]/[[$sigma]]" }, y: { from: 0.8, to: top, ticks: range(1, top, 0.5).map(v => [v, num(v, 1)]), label: `${q === "damage" ? "damage" : "strain"} / middle creep rate` } });
       a.across(b.fast / b.middle, { colour: "red", width: 2 }); a.across(b.largest / b.middle, { colour: "gold", width: 2.5, dash: false });
       a.line(b.plain, { colour: "soft" }); a.line(b.chosen, { colour: "blue" });
       const p = least(b.chosen), m = least(b.plain); a.point(...p, { colour: "blue", size: 7 }); a.point(...m, { colour: "soft", size: 7 });
     },
     legend: ({ q }) => [["line", "blue", q === "damage" ? "bound, trial solution with the middle rate at a reduced stress" : "bound, trial solution with the rates of the most adverse material at a reduced stress"], ["line", "soft", "bound, trial solution with the middle creep rate"], ["line", "gold", "largest value of the eight materials"], ["dash", "red", "highest creep rate in all fibres"]],
-    values: ({ F, T, q, n }) => { const b = bounds(F, +n, T, q === "damage"), p = least(b.chosen); return [[num(p[1], 2), "least bound"], [num(b.largest / b.middle, 2), "largest value of the eight materials"], [num(b.fast / b.middle, 2), "highest creep rate in all fibres"], [num(p[0], 2), "factor [[$trialfactor]] of the least bound"]]; },
-    caption: ({ q }) => `Calculated on this page. Section of three equal fibres under tension with a small bending moment, free to extend and to rotate. Without creep the stresses are 1.2, 1 and 0.8 times the mean stress. The creep rate of each fibre lies between 1/[[$bandfactor]] and [[$bandfactor]] times [[$norton]] [[$sigma]]^{[[$n]]}. ${q === "damage" ? "The damage of fibre 3, the least stressed, is bounded by Theorem 2 with [[$trialfactor]] as the factor of the damage over the ductility." : "The strain of fibre 3, the least stressed, is bounded by Theorem 1."} All values are divided by that of the middle creep rate. The eight materials have the highest or the lowest creep rate in each fibre. Every [[$trialfactor]] and every trial solution gives a bound for all materials in the band.`
+    values: ({ F, T, q, n }) => { const b = bounds(F, +n, T, q === "damage"), p = least(b.chosen); return [[num(p[1], 2), "least bound"], [num(b.largest / b.middle, 2), "largest value of the eight materials"], [num(b.fast / b.middle, 2), "highest creep rate in all fibres"], [num(p[0], 2), "[[$trialfactor]]/[[$sigma]] of the least bound"]]; },
+    caption: ({ q }) => `Calculated on this page. Section of three equal fibres under tension with a small bending moment, free to extend and to rotate. Without creep the stresses are 1.2, 1 and 0.8 times the mean stress. The creep rate of each fibre lies between 1/[[$bandfactor]] and [[$bandfactor]] times [[$norton]] [[$sigma]]^{[[$n]]}. ${q === "damage" ? "The damage of fibre 3, the least stressed, is bounded by Theorem 2." : "The strain of fibre 3, the least stressed, is bounded by Theorem 1."} All values are divided by that of the middle creep rate. The eight materials have the highest or the lowest creep rate in each fibre. Every [[$trialfactor]] and every trial solution gives a bound for all materials in the band.`
   });
 
   // ================================================================ yielding and residual stress
@@ -244,7 +246,7 @@
       g.raw(`<path d="M${(X + d * px).toFixed(1)} ${(Y + d * py).toFixed(1)}L${u.toFixed(1)} ${v.toFixed(1)}" stroke="var(--violet)" stroke-width="1.5" stroke-dasharray="3 3"/>`);
       g.arrow(X, Y, X + px * 62, Y + py * 62, { colour: "red", width: 3 });
       g.dot(x, y, { colour: "soft", size: 3 }); g.dot(X, Y, { colour: "red", size: 7 }); g.dot(u, v, { colour: "blue", size: 7 });
-      g.text(X + px * 62 + 6, Y + py * 62, "plastic flow"); g.text(X + 10, Y + 20, "[[$effectivestress]]"); g.text(x, y + R + 22, "yield surface", { at: "middle" });
+      g.text(X + px * 62 + 6, Y + py * 62 - 4, g.width > 560 ? "plastic flow" : "flow"); g.text(X + 10, Y + 20, "[[$effectivestress]]"); g.text(x, y + R + 22, "yield surface", { at: "middle" });
     },
     legend: () => [["dot", "red", "effective stress of the material that flows"], ["arrow", "red", "direction of its plastic flow"], ["dot", "blue", "effective stress of the trial solution, inside the surface"], ["thick", "violet", "component of the difference along the flow"]],
     values: ({ q, a }) => [[num(q * cos(a * PI / 180) - 1, 2), "work of the difference of the two stresses on the plastic flow, over [[$yieldsize]] times the size of the flow"]],
@@ -276,9 +278,9 @@
       a.curve(x => relaxing(F * x, n, Z), { colour: "red" }); a.curve(x => relaxing(x / F, n, Z), { colour: "gold" }); a.curve(x => energyBound(F * x, n, Z), { colour: "blue", width: 3 });
       a.curve(x => F * x, { colour: "soft", dash: true, width: 2, to: 8 / F }); a.curve(x => x / F, { colour: "soft", dash: true, width: 2, to: min(1e4, 8 * F) });
     },
-    legend: () => [["line", "blue", "bound of Theorem 3 (b) for the highest creep rate"], ["line", "red", "highest creep rate, stress relaxes"], ["line", "gold", "lowest creep rate, stress relaxes"], ["dash", "soft", "the same two creep rates under a dead load"], ["dash", "ink", "limit [[$followup]] at complete relaxation"]],
+    legend: () => [["line", "blue", "bound of Theorem 4 (b) for the highest creep rate"], ["line", "red", "highest creep rate, stress relaxes"], ["line", "gold", "lowest creep rate, stress relaxes"], ["dash", "soft", "the same two creep rates under a dead load"], ["dash", "ink", "limit [[$followup]] at complete relaxation"]],
     values: ({ Z, n, F }) => [[num(relaxing(F, n, Z) / relaxing(1 / F, n, Z), 2), "creep strain with the highest over that with the lowest rate at [[$t]] = [[$tred]]"], [num(relaxing(F * 100, n, Z) / relaxing(100 / F, n, Z), 2), "the same at 100 [[$tred]]"], [num(F * F, 2), "the same under a dead load"], [num(energyBound(F * 100, n, Z) / relaxing(F * 100, n, Z), 2), "bound over the creep strain at 100 [[$tred]]"]],
-    caption: () => "Calculated on this page from [[:followupstrain]] and [[:energybound]]. A bar is held at its ends. A short region with a reduced section creeps at a rate between 1/[[$bandfactor]] and [[$bandfactor]] times [[$norton]] [[$sigma]]^{[[$n]]}, and the remainder of the bar stays elastic and stores energy. [[$followup]] is the elastic shortening of the whole bar during unloading divided by that of the region alone. The unit of time is the redistribution time at the initial stress of the region."
+    caption: () => "Calculated on this page from [[:followupstrain]] and [[:energybound]]. A bar is held at its ends. A short region with a reduced section creeps at a rate between 1/[[$bandfactor]] and [[$bandfactor]] times [[$norton]] [[$sigma]]^{[[$n]]}, and the remainder of the bar stays elastic and stores energy. [[$followup]] is the creep strain of the region divided by the decrease of its elastic strain. The unit of time is the redistribution time at the initial stress of the region."
   });
 
   // ================================================================ changing properties
@@ -317,12 +319,12 @@
       const { times, A, B } = pairOf(E, n, m), a = g.axes({ x: { from: 0, to: 3, ticks: ticks(0, 1, 2, 3), label: "time, [[$t]]/[[$tred]]" }, y: { from: 0.6, to: 1.8, ticks: ticks(0.8, 1, 1.2, 1.4, 1.6, 1.8), label: "(a) stress of bar 1" }, box: box(g, 0) });
       a.line(times.map((t, i) => [t, A[i][0]]), { colour: "blue" }); a.line(times.map((t, i) => [t, B[i][0]]), { colour: "red" });
       const energy = times.map((t, i) => [t, difference(E, t, B[i][0] - A[i][0])]), top = m === "stress" ? 0.25 : 0.04;
-      const b = g.axes({ x: { from: 0, to: 3, ticks: ticks(0, 1, 2, 3), label: "time, [[$t]]/[[$tred]]" }, y: { from: 0, to: top, ticks: range(0, 4).map(i => [top * i / 4, num(top * i / 4, top < 0.1 ? 2 : 2)]), label: "(b) elastic energy of the difference" }, box: box(g, 1) });
+      const b = g.axes({ x: { from: 0, to: 3, ticks: ticks(0, 1, 2, 3), label: "time, [[$t]]/[[$tred]]" }, y: { from: 0, to: top, ticks: even(top), label: "(b) elastic energy of the difference" }, box: box(g, 1) });
       b.line(energy, { colour: "violet" });
     },
     legend: ({ m }) => [["line", "blue", "first history: starts without residual stress"], ["line", "red", m === "stress" ? "second history: starts with a residual stress" : "second history: bar 1 has crept before"], ["line", "violet", "energy of the difference of the stresses"]],
     values: ({ E, n, m }) => { const { A, B, times } = pairOf(E, n, m), e = times.map((t, i) => difference(E, t, B[i][0] - A[i][0])); return [[num(e[0], 3), "energy of the difference at the start"], [num(max(...e), 3), "highest value"], [num(e[e.length - 1], 3), "at 3 [[$tred]]"]]; },
-    caption: ({ m }) => `Calculated on this page. Two equal bars in parallel carry a steady load. Until the time [[$tred]] the modulus of bar 1 increases, in the rate form of the elastic law and equally in both histories. ${m === "stress" ? "The creep rate is [[$norton]] [[$sigma]]^{[[$n]]}. By Theorem 1 the energy of the difference never increases." : "The creep rate is [[$norton]] [[$sigma]]^{[[$n]]}/(1 + 4 *c*), where *c* is the creep strain over the elastic strain at the mean stress. Bar 1 of the second history starts with *c* = 1.5. Theorem 1 does not apply, and the energy of the difference increases at first."} Stresses are divided by the mean stress [[$sigma]], and energies by [[$sigma]]^{2}/[[$E]].`
+    caption: ({ m }) => `Calculated on this page. Two equal bars in parallel carry a steady load. Until the time [[$tred]] the modulus of bar 1 increases, in the rate form of the elastic law and equally in both histories. ${m === "stress" ? "The creep rate is [[$norton]] [[$sigma]]^{[[$n]]}. By Theorem 2 the energy of the difference never increases." : "The creep rate is [[$norton]] [[$sigma]]^{[[$n]]}/(1 + 4 [[$pointstrain]]), with the creep strain [[$pointstrain]] divided by the elastic strain at the mean stress. Bar 1 of the second history starts with [[$pointstrain]] = 1.5. Theorem 2 does not apply, and the energy of the difference increases at first."} Stresses are divided by the mean stress [[$sigma]], and energies by [[$sigma]]^{2}/[[$E]].`
   });
 
   if (typeof module !== "undefined") module.exports = { structure, creep, gap, trialBound, relaxing, energyBound, steadyExtra, power, spaced, found, bounds, growing, difference, pairOf, PAIR, THREE, BARS, MATERIAL, barRun, FREE, LOAD, MODES };

@@ -1365,31 +1365,6 @@
   "doi": "10.1179/174328006X79463"
  },
  {
-  "key": "spindler-2004",
-  "authors": [
-   "M. W. Spindler"
-  ],
-  "year": 2004,
-  "title": "The multiaxial creep ductility of austenitic stainless steels",
-  "journal": "Fatigue & Fracture of Engineering Materials & Structures",
-  "volume": "27",
-  "pages": "273–281",
-  "doi": "10.1111/j.1460-2695.2004.00732.x"
- },
- {
-  "key": "spindler-2006",
-  "authors": [
-   "M. W. Spindler"
-  ],
-  "year": 2006,
-  "title": "An improved method to calculate the creep-fatigue endurance of Type 316H stainless steel",
-  "journal": "Materials for Advanced Power Engineering 2006: Proceedings of the 8th Liège Conference, Part III",
-  "volume": "53",
-  "pages": "1673–1682",
-  "publisher": "Forschungszentrum Jülich",
-  "url": "https://www.osti.gov/etdeweb/biblio/20910531"
- },
- {
   "key": "hughes-2019",
   "authors": [
    "D. G. J. Hughes",
@@ -1643,15 +1618,5 @@
   "volume": "43",
   "pages": "769–779",
   "doi": "10.1007/s00466-008-0344-5"
- },
- {
-  "key": "ripamonti-2024",
-  "authors": [
-   "D. Ripamonti"
-  ],
-  "year": 2024,
-  "title": "Creep and stress relaxation data for a martensitic steel at 500 °C",
-  "url": "https://zenodo.org/records/14051050",
-  "note": "Data set, CC BY 4.0"
  }
 ]

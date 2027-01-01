@@ -1,0 +1,226 @@
+<!-- known: d i j k -->
+<p class="lead">The creep rate of a material lies between a lower and an upper curve. A component is calculated twice: with the lower curve at every point, and with the upper curve at every point. This page proves for which structures the creep strain of every material between the curves lies between the two solutions. It also shows a section of three fibres for which it does not.</p>
+
+<h2>Model</h2>
+<p>The structure consists of points that carry one stress each, such as bars, fibres of a beam or rings of a shaft. All strains follow from a single displacement $\displacement$. At each point the direction in which the strain grows with $\displacement$ is called positive. Examples are bars in parallel, which all have the same strain, a shaft in torsion, in which the strain is proportional to the radius, and a beam that bends about a fixed axis. Equilibrium, compatibility and the band of creep rates are</p>
+<eq id="balance">\sum_i \share_i\,b_i\,\sigma_i = \bandload(t)</eq>
+<eq id="fit">\frac{\sigma_i}{E_i} + \pointstrain_i + \prescribed_i(t) = b_i\,\displacement</eq>
+<eq id="curves">\lowercurve_i(\sigma_i,t) \le \pointrate_i \le \uppercurve_i(\sigma_i,t)</eq>
+<symbols>
+share | $\share_i$ belongs to the point $i$
+$b_i$ | strain at the point $i$ for $\displacement=1$ | none
+sigma | $\sigma_i$ is the stress at the point $i$
+bandload | Here its work for $\displacement=1$. It may vary with time
+E | $E_i$ belongs to the point $i$
+pointstrain | $\pointstrain_i$ belongs to the point $i$
+prescribed | It may vary with time
+displacement | Divided by a length of the structure, for example the elongation over the length of the bars | none
+lowercurve | $\lowercurve_i(\sigma_i,t)$ at the point $i$ and the time $t$
+uppercurve | $\uppercurve_i(\sigma_i,t)$ at the point $i$ and the time $t$
+pointrate
+t
+</symbols>
+<p>Creep strains are continuous in time, and creep rates may jump. A <em>material in the band</em> is any history that satisfies the three equations. It may harden or soften, and it may differ from point to point. The <em>slow solution</em> has $\pointrate_i=\lowercurve_i(\sigma_i,t)$ at every point, and the <em>fast solution</em> $\pointrate_i=\uppercurve_i(\sigma_i,t)$. Their quantities have the superscripts $-$ and $+$. Each solution has its own stresses, because the faster material relaxes more.</p>
+
+<h2>Bounds on the creep strain</h2>
+<div class="statement">
+<h3>Theorem 1. Creep strain between two solutions</h3>
+<status kind="proved" by="Part7.oneParameter_creepStrain Part7.oneParameter_displacement_le"></status>
+<p>Let a structure with one displacement satisfy [[:balance]] and [[:fit]] for $0\le t\le\finaltime$, with $E_i\gt0$, $\share_i\gt0$ and $b_i\ge0$ at all points and $b_i\gt0$ at one point at least. At every time the curves $\lowercurve_i$ and $\uppercurve_i$ do not decrease with the stress. A material in the band and the two solutions have the same load, the same prescribed strains and the same creep strains at the time 0. Then at every point and every time</p>
+<eq id="e1">\begin{aligned}\pointstrain_i^{-}(t)&\le \pointstrain_i(t)\le \pointstrain_i^{+}(t)\\ \displacement^{-}(t)&\le\displacement(t)\le\displacement^{+}(t)\end{aligned}</eq>
+</div>
+<symbols>
+$\pointstrain_i^{-},\ \pointstrain_i^{+}$ | creep strain at the point $i$ in the slow and in the fast solution | none
+$\displacement^{-},\ \displacement^{+}$ | displacement in the slow and in the fast solution, divided by the same length as $\displacement$ | none
+finaltime
+</symbols>
+<p>The load and the prescribed strains may vary and reverse. The stress is allowed to be negative. At a point in compression the upper curve then belongs to the creep rate of the smallest magnitude.</p>
+
+<h3>Proof</h3>
+<p>The material is compared with the fast solution. The idea is a maximum principle: at the point where the material is ahead of the fast solution by the largest amount, it has a lower stress than the fast solution, so that it cannot get further ahead.</p>
+<ol class="proof">
+<li><h4>Difference of the displacements</h4>
+<p>Let $\Delta$ denote a quantity of the material less that of the fast solution. Load and prescribed strains are equal, so that they cancel. Equation [[:fit]] gives $\Delta\sigma_i=E_i(b_i\,\Delta\displacement-\Delta\pointstrain_i)$. This is inserted into [[:balance]], where the right side of the difference is zero:</p>
+<eq id="move">\Delta\displacement=\frac{1}{W}\sum_iW_i\,b_i\,\Delta\pointstrain_i,\quad W=\sum_iW_i\,b_i^2</eq>
+<p>Here $W_i=\share_iE_i$. $W$ is positive because $E_i$ and $\share_i$ are positive and one $b_i$ is not zero.</p></li>
+<li><h4>Point with the largest lead</h4>
+<p>Let $v_i=b_i$ where $b_i\gt0$, and $v_i=1$ where $b_i=0$. Let $d_i=\Delta\pointstrain_i/v_i$. Consider a time at which the largest of these numbers is positive, and a point $i$ that has it. Then $\Delta\pointstrain_j\le v_j\,d_i$ for all $j$. Because $b_j\ge0$, the sum in [[:move]] is at most $d_i\sum_jW_jb_j^2=W\,d_i$, so that $\Delta\displacement\le d_i$.</p></li>
+<li><h4>Its stress is not higher</h4>
+<p>At this point</p>
+<eq>\Delta\sigma_i=E_i\,(b_i\,\Delta\displacement-v_i\,d_i)\le E_i\,d_i\,(b_i-v_i)\le0</eq>
+<p>The stress of the material is at most that of the fast solution.</p></li>
+<li><h4>Its lead does not grow</h4>
+<p>The band and the upper curve, which does not decrease with the stress, give</p>
+<eq>\pointrate_i\le\uppercurve_i(\sigma_i,t)\le\uppercurve_i(\sigma_i^{+},t)=\pointrate_i^{+}</eq>
+<p>so that the derivative of $d_i$ from the right is not positive. This holds for every point that has the largest lead at this time.</p></li>
+<li><h4>No lead develops</h4>
+<p>The largest $d_i$ is a continuous function of time and zero at the time 0. Suppose that it is positive at some time. Since the last time at which it was zero it has been positive, and by step 4 it has not increased. So it is still zero, which is a contradiction. Hence $\pointstrain_i\le\pointstrain_i^{+}$ at every point and time.</p></li>
+<li><h4>Slow solution and displacement</h4>
+<p>The comparison of the slow solution with the material is the same, with the lower curve in step 4: $\pointrate_i^{-}=\lowercurve_i(\sigma_i^{-},t)\le\lowercurve_i(\sigma_i,t)\le\pointrate_i$. The displacements follow from [[:move]], in which no factor is negative.</p></li>
+</ol>
+<symbols>
+$\Delta$ | quantity of the material less that of the fast solution | that of the quantity
+$W_i$ | stiffness of the point $i$: $\share_iE_i$ | MPa
+$W$ | stiffness of the structure: $\sum_iW_ib_i^2$ | MPa
+$v_i$ | $b_i$ where it is positive, otherwise 1 | none
+$d_i$ | lead of the material at the point $i$ over the fast solution: $(\pointstrain_i-\pointstrain_i^{+})/v_i$ | none
+$\sigma_i^{-},\ \sigma_i^{+}$ | stress at the point $i$ in the slow and in the fast solution | MPa
+$\pointrate_i^{-},\ \pointrate_i^{+}$ | creep rate at the point $i$ in the slow and in the fast solution | 1/h
+</symbols>
+<p>In Lean <code>lo</code> and <code>hi</code> are the two curves, <code>b</code> and <code>φ</code> are $b_i$ and $\share_i$, <code>w</code> is the displacement and <code>c</code>, <code>cLo</code>, <code>cHi</code> are the creep strains. The second theorem compares two histories of which the first has nowhere more creep strain.</p>
+<lean name="Part7.oneParameter_creepStrain"></lean>
+<lean name="Part7.oneParameter_displacement_le"></lean>
+
+<h3>Range of the stress</h3><status kind="proved" by="Part7.oneParameter_stress_mem"></status>
+<p>The stresses of the two solutions do not enclose the stress of the material. By [[:fit]] and [[:e1]], under the conditions of Theorem 1,</p>
+<eq id="range">\begin{aligned}\sigma_i&\le\sigma_i^{+}+E_i\,(\pointstrain_i^{+}-\pointstrain_i^{-})\\ \sigma_i&\ge\sigma_i^{-}-E_i\,(\pointstrain_i^{+}-\pointstrain_i^{-})\end{aligned}</eq>
+<p>For the upper limit, $\sigma_i=E_i(b_i\displacement-\pointstrain_i-\prescribed_i)$ is at most $E_i(b_i\displacement^{+}-\pointstrain_i^{-}-\prescribed_i)$, and this is the right side. The range is wide if the two solutions differ by a large creep strain. In the graph the stress of the selected material leaves the range between the two stresses, and its creep strain remains between the two creep strains.</p>
+<figure data-figure="band-bars"></figure>
+<symbols>
+bandfactor
+n | Here the power of the stress in the creep law
+norton
+rate
+tred | Here at the mean stress, for the middle creep rate
+</symbols>
+<lean name="Part7.oneParameter_stress_mem"></lean>
+
+<h2>Bound on the damage</h2>
+<p>Creep damage is the integral of the magnitude of the creep rate divided by the ductility. It increases also while the creep strain at a point decreases. Therefore a bound on the creep strain is a bound on the damage only if the creep rate does not change its sign.</p>
+<div class="statement">
+<h3>Theorem 2. Damage under a steady load in tension</h3>
+<status kind="proved" by="Part7.oneParameter_tension Part7.oneParameter_damage"></status>
+<p>Let the conditions of Theorem 1 hold. In addition let the load and the prescribed strains be constant in time, let both curves be zero at zero stress, and let no stress be negative at the time 0. Then no stress of a material in the band is negative at any time. If the ductility at the point $i$ is never below $\minductility\gt0$, its damage at the time $\finaltime$ is at most that of the fast solution with this ductility:</p>
+<eq id="e2">\int_0^{\finaltime}\frac{|\pointrate_i|}{\ductility}\,\dd t\;\le\;\int_0^{\finaltime}\frac{|\pointrate_i^{+}|}{\minductility}\,\dd t</eq>
+</div>
+<symbols>
+ductility | It may vary with time and from point to point
+minductility | At the point $i$
+</symbols>
+<ol class="proof">
+<li><h4>Rates of the stresses</h4>
+<p>Load and prescribed strains are constant. The derivatives of [[:fit]] and [[:balance]] from the right give, as in step 1 above,</p>
+<eq>\dot\sigma_i=E_i\,(b_i\,\dot\displacement-\pointrate_i),\quad \dot\displacement=\frac1W\sum_jW_j\,b_j\,\pointrate_j</eq></li>
+<li><h4>Total compression</h4>
+<p>Consider first the points with $b_i\gt0$. Let $N=\sum\share_i\,b_i\,|\sigma_i|$ over the points with a negative stress. It is zero at the time 0. Let $C$ be the points with $\sigma_i\lt0$, and those with $\sigma_i=0$ and $\dot\sigma_i\lt0$. Only they change $N$:</p>
+<eq>\begin{aligned}&\dot N=-\sum_{i\in C}\share_i\,b_i\,\dot\sigma_i=a-W_C\,\dot\displacement\\&a=\sum_{i\in C}W_ib_i\,\pointrate_i,\quad W_C=\sum_{i\in C}W_ib_i^2\end{aligned}</eq></li>
+<li><h4>It cannot increase</h4>
+<p>Both curves do not decrease and are zero at zero stress, so that the creep rate has the sign of the stress. Hence $a\le0$, and the other points contribute nothing negative to $\dot\displacement$, so that $W\dot\displacement\ge a$. With $0\le W_C\le W$</p>
+<eq>\dot N\le a-\frac{W_C}{W}\,a=a\left(1-\frac{W_C}{W}\right)\le0</eq>
+<p>So $N$ remains zero. At a point with $b_i=0$ the stress rate is $-E_i\pointrate_i$. It is not negative while the stress is negative, so that the stress cannot fall below zero there either.</p></li>
+<li><h4>Damage</h4>
+<p>No stress is negative, and so no creep rate is. The damage is at most $\int\pointrate_i\,\dd t/\minductility=(\pointstrain_i(\finaltime)-\pointstrain_i(0))/\minductility$. By Theorem 1 this is at most $(\pointstrain_i^{+}(\finaltime)-\pointstrain_i(0))/\minductility$, which is the right side of [[:e2]].</p></li>
+</ol>
+<symbols>
+$\dot\sigma_i$ | rate of the stress at the point $i$ | MPa/h
+$\dot\displacement$ | rate of the displacement, divided by the same length | 1/h
+$N$ | total compression $\sum\share_ib_i|\sigma_i|$ over the points with negative stress, and $\dot N$ its rate | MPa, MPa/h
+$C$ | set of the points that are in compression or are entering it | none
+$a$ | part of the sum $\sum W_ib_i\pointrate_i$ from the points of $C$ | MPa/h
+$W_C$ | part of the stiffness $W$ from the points of $C$ | MPa
+</symbols>
+<p>The condition on the initial stress is needed. Let two bars carry no load, and let a prescribed strain place the first in tension and the second in compression. Both stresses relax. If the second bar creeps slowly, the first bar has to remove the whole difference of their lengths, and its damage is larger than with the highest creep rate in both bars. Thermal stress and residual stress are treated in [[yielding-and-residual-stress]].</p>
+<p>In Lean <code>P</code> is the constant load, <code>e</code> are the prescribed strains and <code>δ</code>, <code>δmin</code> the ductility and its lower limit. That the integral of the damage exists is a condition there.</p>
+<lean name="Part7.oneParameter_tension"></lean>
+<lean name="Part7.oneParameter_damage"></lean>
+
+<h2>Condition for two solutions</h2>
+<p>The next question is which structures other than those with one displacement allow the use of two solutions. In an elastic structure the creep strain $\pointstrain_j$ at the point $j$ causes the total strain $R_{ij}\,\pointstrain_j$ at the point $i$. The stresses are</p>
+<eq id="coupling">\sigma_i=\sigma_i^{\mathrm{el}}(t)+E_i\Bigl(\sum_j R_{ij}\,\pointstrain_j-\pointstrain_i\Bigr)</eq>
+<symbols>
+$\sigma_i^{\mathrm{el}}$ | stress at the point $i$ without creep | MPa
+$R_{ij}$ | redistribution matrix: total strain at the point $i$ for a unit creep strain at the point $j$ | none
+</symbols>
+<p>$R$ depends on the elastic stiffness and the geometry alone. It is a projection, $\sum_k R_{ik}R_{kj}=R_{ij}$, and symmetric in the elastic energy, $W_iR_{ij}=W_jR_{ji}$. If $R_{ij}$ is positive, creep at $j$ transfers stress to $i$. If it is negative, creep at $j$ unloads $i$. For a structure with one displacement, equation [[:move]] gives</p>
+<eq id="single">R_{ij}=\frac{b_i\,W_j\,b_j}{\sum_k W_k\,b_k^2}</eq>
+<p>which is not negative if no $b_i$ is negative.</p>
+<div class="statement">
+<h3>Theorem 3. Necessary and sufficient condition</h3>
+<status kind="proved" by="Part7.twoRunsBound_iff Part7.exists_twoRunsBound_iff_splits"></status>
+<p>Let all $E_i$ and $W_i$ be positive, and let $R$ be a projection that is symmetric in the elastic energy. Let a positive direction $s_i=\pm1$ be chosen at each point.</p>
+<ol>
+<li>In these directions the slow and the fast solution bound the creep strain of every material in the band, for every stress history $\sigma^{\mathrm{el}}_i$ and every pair of curves that do not decrease with the stress, if and only if $s_is_jR_{ij}\ge0$ for all $i\ne j$.</li>
+<li>Directions with this property exist if and only if the points fall into groups, with $R_{ij}=b_iW_jb_j$ within a group for some numbers $b_i$, and $R_{ij}=0$ between groups. Each group then behaves as a structure with one displacement, independent of the others.</li>
+</ol>
+<p>All histories start without creep strain.</p>
+</div>
+<symbols>
+$s_i$ | chosen positive direction at the point $i$: 1 or $-1$ | none
+</symbols>
+<ol class="proof">
+<li><h4>The condition is sufficient</h4>
+<p>By part 2, the structure is then a set of structures with one displacement. The proof of Theorem 1 applies to each of them, with stresses and strains counted in the directions $s_i$.</p></li>
+<li><h4>The condition is necessary</h4>
+<p>Let $s_is_jR_{ij}\lt0$ for two points. Take one creep law that increases with the stress at all points, and a second material that differs from it only at $j$, where it creeps faster by a constant factor. Let a constant load give a stress at $j$ in the direction $s_j$. Both materials start with equal stresses. By [[:coupling]] the rates of the stress at $i$ differ at the start by $E_iR_{ij}$ times the difference of the creep rates at $j$, and in the direction $s_i$ this is negative. So just after loading the faster material has the lower stress and the lower creep strain at $i$. Its creep strain is that of the fast solution of a band that contains both materials, and the slower one exceeds it.</p></li>
+<li><h4>Groups</h4>
+<p>Let the directions be chosen so that no $R_{ij}$ is negative. Two points belong to one group if $R_{ij}\gt0$. This relation is symmetric by the symmetry of $R$, and it is transitive because $R_{ik}=\sum_eR_{ie}R_{ek}\ge R_{ij}R_{jk}$.</p></li>
+<li><h4>One displacement in each group</h4>
+<p>Every column $x$ of $R$ satisfies $Rx=x$. Let $x$ and $y$ be two columns of one group. They are positive within the group and zero outside. Let $\lambda$ be the smallest ratio $x_k/y_k$ in the group. Then $z=x-\lambda y$ is not negative, and it is zero at one point $k$ of the group. From $0=z_k=\sum_eR_{ke}z_e$ and $R_{ke}\gt0$ it follows that $z=0$ in the whole group. So all columns of a group are multiples of one column $b$, and with the symmetry $R_{ij}=b_iW_jb_j$ up to a constant that is included in $b$. This is a known property of projections without negative entries ([[@flor-1969]]). Conversely, a matrix of this form satisfies the condition with $s_i$ equal to the sign of $b_i$.</p></li>
+</ol>
+<symbols>
+$x,\ y$ | two columns of $R$ in one group, with the entries $x_k$ and $y_k$ | none
+$\lambda$ | smallest ratio $x_k/y_k$ in the group | none
+$z$ | $x-\lambda y$ | none
+$e$ | index of a point | none
+</symbols>
+<p>The condition contains the elastic stiffness only, so that it can be tested before any creep calculation. A section of fibres at three or more depths that is free to extend and to bend does not satisfy it for any choice of directions (<code>Part7.section_not_twoRunsBound</code>). In a solid with several stress components at each point there is no such test. In Lean <code>TwoRunsBound</code> is the property in part 1, and <code>couplingOf</code> is the matrix $E_i(R_{ij}-\delta_{ij})$ of [[:coupling]], where $\delta_{ij}$ is 1 for $i=j$ and 0 otherwise.</p>
+<symbols>
+$\delta_{ij}$ | 1 for $i=j$ and 0 otherwise | none
+</symbols>
+<lean name="Part7.twoRunsBound_iff"></lean>
+<lean name="Part7.exists_twoRunsBound_iff_splits"></lean>
+<lean name="Part7.section_not_twoRunsBound"></lean>
+
+<h2>Section of three fibres</h2>
+<p>Three equal fibres at equal distances carry a steady tension with the mean stress $\sigma$ and no moment. The end plates remain plane and can rotate, so that the structure has two displacements. Fibres 1 and 2 creep at the rate $\norton\sigma_i^n$. Fibre 3 is slower and creeps at $q$ times this rate, $0\le q\lt1$.</p>
+<div class="statement">
+<h3>Theorem 4. Creep rate above the fast solution</h3>
+<status kind="proved" by="Part7.three_fibres_steady Part7.three_fibres"></status>
+<p>Let $n\gt0$ and $0\le q\lt1$. The stresses $(1+x)\sigma$, $(1-2x)\sigma$, $(1+x)\sigma$ with</p>
+<eq id="steadyfibres">x=\frac{\gamma-1}{1+2\gamma},\qquad \gamma=\left(\frac{2}{1+q}\right)^{1/n}</eq>
+<p>are in equilibrium with the load, and the three creep rates lie on a straight line over the depth. In this steady state $0\lt x\lt\tfrac12$, and fibre 1 creeps $(1+x)^n\gt1$ times as fast as it does if all three fibres follow the higher creep rate. For $n=1$ and equal moduli, and with the same stress $\sigma$ in all fibres at the start, its creep strain is larger than in that case at every time after the start, and its stress tends to $6\,\sigma/(5+q)$.</p>
+</div>
+<symbols>
+$q$ | creep rate of fibre 3 divided by that of the others at equal stress | none
+$x$ | in this section: additional stress of fibres 1 and 3, divided by $\sigma$ | none
+$\gamma$ | $(2/(1+q))^{1/n}$ | none
+</symbols>
+<ol class="proof">
+<li><h4>Equilibrium</h4>
+<p>The sum of the three stresses is $3\sigma$, and the moments of the two outer fibres about the middle one cancel. So the stresses have the stated form for some $x$.</p></li>
+<li><h4>Plane section</h4>
+<p>In the steady state the stresses are constant, and the creep rate is the rate of the total strain. It is linear over the depth if the rates of the outer fibres add up to twice that of the middle one:</p>
+<eq>(1+x)^n+q\,(1+x)^n=2\,(1-2x)^n</eq>
+<p>The root of order $n$ of both sides gives $1+x=\gamma\,(1-2x)$, and hence [[:steadyfibres]]. Since $q\lt1$ and $n\gt0$, $\gamma\gt1$. So $x$ is positive, and $x\lt\tfrac12$ because $2(\gamma-1)\lt1+2\gamma$.</p></li>
+<li><h4>Time before the steady state for $n=1$</h4>
+<p>With the redistribution matrix of three equal fibres</p>
+<eq>R=\frac16\begin{pmatrix}5&2&-1\\2&2&2\\-1&2&5\end{pmatrix}</eq>
+<p>equation [[:coupling]] gives one equation for $x$, which starts from zero. In the unit $\tred$ of time it is $6\,\dot x=(1-q)-(5+q)\,x$. Hence $x$ increases from 0 to $(1-q)/(5+q)$, and $1+x$ tends to $6/(5+q)$. The creep strain of fibre 1 is the integral of $1+x$, which is larger than that of 1.</p></li>
+</ol>
+<p>The entry $-\tfrac16$ of $R$ is the cause. Creep of fibre 3 unloads fibre 1, because the section rotates. A slow fibre 3 therefore restrains its side, and fibre 1 creeps faster.</p>
+<figure data-figure="band-fibres"></figure>
+<p>In Lean the mean stress and the factor $\norton$ are 1, <code>k</code> is $q$, <code>steadyExtra</code> is $x$ of [[:steadyfibres]], and <code>extraStrain</code> is the additional creep strain of fibre 1 for $n=1$.</p>
+<lean name="Part7.three_fibres_steady"></lean>
+<lean name="Part7.three_fibres"></lean>
+
+<h2>Limits</h2>
+<ul>
+<li>Theorems 1 and 2 need one stress at each point and one displacement. A thick tube under internal pressure is of this kind if its material is incompressible and the tube is long.</li>
+<li>Both curves must not decrease with the stress.</li>
+<li>Theorem 1 bounds the creep strain, not the magnitude of the creep rate at each moment.</li>
+<li>Theorem 2 is not valid for loads that vary or for points in compression at the start.</li>
+<li>For all other structures the two solutions are examples of materials in the band. [[^trial-solution]] gives a bound for them.</li>
+</ul>
+
+<h2>Exercises</h2>
+<div class="box"><h3>Exercise 1</h3>
+<p>Three fibres as in Theorem 4 have the exponent $n=1$. Fibre 3 does not creep at all. By how much does fibre 1 creep faster in the steady state than with equal creep rates, and what are the stresses?</p>
+<details class="more"><summary>Solution</summary>
+<p>With $q=0$ and $n=1$, $\gamma=2$ and $x=(2-1)/(1+4)=1/5$. Fibre 1 creeps 1.2 times as fast, so by 20 % faster. The stresses are 1.2, 0.6 and 1.2 times the mean stress. The creep rates are 1.2, 0.6 and 0 in the same unit, and lie on a straight line.</p></details></div>
+<div class="box"><h3>Exercise 2</h3>
+<p>Two parallel bars have equal moduli and equal areas. Write down $R$. Then show with [[:coupling]] that the stress of bar 1 increases if bar 2 creeps and bar 1 does not.</p>
+<details class="more"><summary>Solution</summary>
+<p>With $b_1=b_2=1$ and $W_1=W_2$, equation [[:single]] gives $R_{ij}=\tfrac12$ for all $i$ and $j$. With $\pointstrain_1=0$ the stress of bar 1 is $\sigma_1=\sigma_1^{\mathrm{el}}+\tfrac12E\,\pointstrain_2$. It increases with $\pointstrain_2$. No entry of $R$ is negative, so that the two solutions bound the creep strain of every material in the band.</p></details></div>
+
+<h2>References</h2>
+<references></references>
