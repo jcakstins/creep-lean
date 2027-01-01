@@ -1622,6 +1622,16 @@ theorem Example.severalFamilies_applied_2 (E : Fin 5 × Fin 3 → Set Ω) (h : �
     P.real (⋃ f, E f) ≤ 0.05 :=
   (severalFamilies P h).trans (by norm_num [Fintype.card_prod])
 
+/-- Two tests, one for each parameter, with the level 5 %: one of them or both declare their parameter with a
+probability of at most 10 %. -/
+theorem Example.severalFamilies_applied_3 (B : ℕ) : (withDraws 4 B).real (⋃ k : Fin 2, {ω |
+    pValue |effect (fun _ => 1 / 5) (measured ω.1) fun h => content h k|
+      (fun b => ‖fun j => effect (fun _ => 1 / 5) (measured ω.1) fun h => content (ω.2 b h) j‖)
+      ≤ 0.05}) ≤ 0.1 := by
+  refine (severalFamilies (withDraws 4 B) (α := 0.05) fun k => ?_).trans (by norm_num)
+  refine le_trans (measureReal_mono ?_) (exampleError B)
+  exact fun ω h => ⟨k, Finset.mem_univ k, h⟩
+
 /-- Two heats and three tests, observed once and simulated `B` times: strengths, activation energies and
 scatter are independent and normal. -/
 noncomputable abbrev repeated (B : ℕ) :

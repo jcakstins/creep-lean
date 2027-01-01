@@ -11659,7 +11659,7 @@
  "HeatsNotes.Example.decade_applied": {
   "kind": "theorem",
   "file": "drafts/textbook/HeatsNotes.lean",
-  "line": 144,
+  "line": 195,
   "doc": "The life `σ^(-5)`: exactly one stress gives ten times the life of the stress 100. By `decade` it is `100 / 10^(1/5)`.",
   "statement": "HeatsNotes.Example.decade_applied : ∃! σ, 0 < σ ∧ 1 * σ ^ (-5) = 10 * (1 * 100 ^ (-5))",
   "rests": [],
@@ -11669,10 +11669,50 @@
   ],
   "example": ""
  },
+ "HeatsNotes.Example.exponentialExponent_applied": {
+  "kind": "theorem",
+  "file": "drafts/textbook/HeatsNotes.lean",
+  "line": 216,
+  "doc": "The heat of the exercise with the stress 5 has the exponent 5.",
+  "statement": "HeatsNotes.Example.exponentialExponent_applied :\n  HasDerivAt (fun x => Real.log (1 * Real.exp (Real.exp x / 1))) 5 (Real.log 5)",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "logarithm",
+   "division"
+  ],
+  "example": ""
+ },
+ "HeatsNotes.Example.exponentialStrength_applied": {
+  "kind": "theorem",
+  "file": "drafts/textbook/HeatsNotes.lean",
+  "line": 222,
+  "doc": "The second heat of the exercise needs the stress 6.25 for the rate that the first has at 5.",
+  "statement": "HeatsNotes.Example.exponentialStrength_applied :\n  1 * Real.exp (6.25 / (1.25 * 1)) = 1 * Real.exp (5 / 1)",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "HeatsNotes.Example.gainIff_applied": {
+  "kind": "theorem",
+  "file": "drafts/textbook/HeatsNotes.lean",
+  "line": 227,
+  "doc": "The heat with the exponent 10 gains on the heat with the exponent 6.",
+  "statement": "HeatsNotes.Example.gainIff_applied : 0 < 1 / 6 - 1 / 10",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
  "HeatsNotes.Example.meanExponent_applied": {
   "kind": "theorem",
   "file": "drafts/textbook/HeatsNotes.lean",
-  "line": 159,
+  "line": 231,
   "doc": "Equal shares of the exponents 12 and 2 give the exponent 7.",
   "statement": "HeatsNotes.Example.meanExponent_applied :\n  HasDerivAt (fun x => Real.log (1 * (Real.exp x / 1) ^ 12 + 1 * (Real.exp x / 1) ^ 2)) 7 0",
   "rests": [],
@@ -11683,10 +11723,35 @@
   ],
   "example": ""
  },
+ "HeatsNotes.Example.nortonBoth_applied": {
+  "kind": "theorem",
+  "file": "drafts/textbook/HeatsNotes.lean",
+  "line": 210,
+  "doc": "A heat with twice the strength and the exponent 5 has 1/32 of the creep rate at every stress.",
+  "statement": "HeatsNotes.Example.nortonBoth_applied : (100 / (2 * 100)) ^ 5 = 1 / 32 * (100 / 100) ^ 5",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": ""
+ },
+ "HeatsNotes.Example.ratioLimits_applied": {
+  "kind": "theorem",
+  "file": "drafts/textbook/HeatsNotes.lean",
+  "line": 244,
+  "doc": "The same two heats: `w = 3.0007` is below 4, and `q = 2` differs from 1 by less than 4.",
+  "statement": "HeatsNotes.Example.ratioLimits_applied : |2 - 1| < 4",
+  "rests": [],
+  "needs": [],
+  "traps": [],
+  "example": ""
+ },
  "HeatsNotes.Example.ratioOfStresses_applied": {
   "kind": "theorem",
   "file": "drafts/textbook/HeatsNotes.lean",
-  "line": 166,
+  "line": 238,
   "doc": "Heat B has four times the strength of heat A. With `c = 4095/12288` and the stress 1 of heat A, the\nstress of heat B for the same creep rate is 2, between 1 and 4.",
   "statement": "HeatsNotes.Example.ratioOfStresses_applied : 1 ≤ 2 ∧ 2 ≤ 4",
   "rests": [],
@@ -11697,7 +11762,7 @@
  "HeatsNotes.Example.ruptureStressSlope_applied": {
   "kind": "theorem",
   "file": "drafts/textbook/HeatsNotes.lean",
-  "line": 151,
+  "line": 202,
   "doc": "The logarithm of the life `-5 x` has the inverse `-y/5`, with the slope `-1/5`.",
   "statement": "HeatsNotes.Example.ruptureStressSlope_applied : HasDerivAt (fun y => -y / 5) (-(1 / 5)) 1",
   "rests": [],
@@ -11710,7 +11775,7 @@
  "HeatsNotes.decade": {
   "kind": "theorem",
   "file": "drafts/textbook/HeatsNotes.lean",
-  "line": 32,
+  "line": 33,
   "doc": "**Ten times the life.** With a constant exponent `n > 0` the life is `A σ^(-n)`. If the stress `σ'`\ngives ten times the life of the stress `σ`, then `σ' = σ / 10^(1/n)`.",
   "statement": "HeatsNotes.decade {A n σ σ' : ℝ} (hA : 0 < A) (hn : 0 < n) (hσ : 0 < σ) (hσ' : 0 < σ')\n  (ten : A * σ' ^ (-n) = 10 * (A * σ ^ (-n))) : σ' = σ / 10 ^ (1 / n)",
   "rests": [],
@@ -11730,7 +11795,7 @@
  "HeatsNotes.exponentialExponent": {
   "kind": "theorem",
   "file": "drafts/textbook/HeatsNotes.lean",
-  "line": 52,
+  "line": 76,
   "doc": "**Exponential law, exponent.** For the creep rate `B exp(σ/s)` the stress exponent is `σ/s`. The\nvariable is the logarithm `x` of the stress.",
   "statement": "HeatsNotes.exponentialExponent {B s x : ℝ} (hB : B ≠ 0) :\n  HasDerivAt (fun x => Real.log (B * Real.exp (Real.exp x / s))) (Real.exp x / s) x",
   "rests": [],
@@ -11741,12 +11806,12 @@
    "logarithm",
    "division"
   ],
-  "example": ""
+  "example": "HeatsNotes.Example.exponentialExponent_applied"
  },
  "HeatsNotes.exponentialStrength": {
   "kind": "theorem",
   "file": "drafts/textbook/HeatsNotes.lean",
-  "line": 61,
+  "line": 85,
   "doc": "**Exponential law, two heats.** Two heats with the same constant `B` and the strengths `s` and `S s`\nhave the same creep rate if and only if the second has `S` times the stress of the first. The exponents\n`σ/s` are then equal.",
   "statement": "HeatsNotes.exponentialStrength {B s S σA σB : ℝ} (hB : B ≠ 0) (hs : 0 < s) (hS : 0 < S) :\n  (B * Real.exp (σB / (S * s)) = B * Real.exp (σA / s) ↔ σB = S * σA) ∧\n    (σB = S * σA → σB / (S * s) = σA / s)",
   "rests": [],
@@ -11759,12 +11824,12 @@
   "traps": [
    "division"
   ],
-  "example": ""
+  "example": "HeatsNotes.Example.exponentialStrength_applied"
  },
  "HeatsNotes.gainIff": {
   "kind": "theorem",
   "file": "drafts/textbook/HeatsNotes.lean",
-  "line": 136,
+  "line": 187,
   "doc": "**Change of the ratio and exponents.** For positive exponents at equal life, the relative strength of\nheat B increases with the logarithm of the life, `1/nA - 1/nB > 0`, if and only if B has the higher\nexponent.",
   "statement": "HeatsNotes.gainIff {nA nB : ℝ} (hA : 0 < nA) (hB : 0 < nB) : 0 < 1 / nA - 1 / nB ↔ nA < nB",
   "rests": [],
@@ -11775,12 +11840,23 @@
   "traps": [
    "division"
   ],
+  "example": "HeatsNotes.Example.gainIff_applied"
+ },
+ "HeatsNotes.gapInStress": {
+  "kind": "theorem",
+  "file": "drafts/textbook/HeatsNotes.lean",
+  "line": 47,
+  "doc": "**Gap in the stresses.** The exponents of two heats can be equal at every stress of two separate\nintervals without one factor on time for both: each interval can have its own constant. The functions are\nthe logarithms of the two creep rates, with the exponent 5 in both heats.",
+  "statement": "HeatsNotes.gapInStress :\n  ∃ f g,\n    (∀ x ∈ Set.Ioo 0 1 ∪ Set.Ioo 2 3, HasDerivAt f 5 x ∧ HasDerivAt g 5 x) ∧\n      ¬∃ k, ∀ x ∈ Set.Ioo 0 1 ∪ Set.Ioo 2 3, g x = f x + k",
+  "rests": [],
+  "needs": [],
+  "traps": [],
   "example": ""
  },
  "HeatsNotes.meanExponent": {
   "kind": "theorem",
   "file": "drafts/textbook/HeatsNotes.lean",
-  "line": 81,
+  "line": 105,
   "doc": "**Exponent of two mechanisms.** The exponent is the mean of `p` and `q`, weighted with the shares of\nthe two terms in the creep rate. The variable is the logarithm of the stress.",
   "statement": "HeatsNotes.meanExponent {r₁ r₂ : ℝ → ℝ} {p q x : ℝ} (h₁ : HasDerivAt r₁ (p * r₁ x) x)\n  (h₂ : HasDerivAt r₂ (q * r₂ x) x) (pos : r₁ x + r₂ x ≠ 0) :\n  HasDerivAt (fun x => Real.log (r₁ x + r₂ x)) ((p * r₁ x + q * r₂ x) / (r₁ x + r₂ x)) x",
   "rests": [],
@@ -11798,7 +11874,7 @@
  "HeatsNotes.nortonBoth": {
   "kind": "theorem",
   "file": "drafts/textbook/HeatsNotes.lean",
-  "line": 46,
+  "line": 70,
   "doc": "**Norton law.** A factor on strength `S` is the same as a factor on time `S^(-n)`.",
   "statement": "HeatsNotes.nortonBoth {σ σ₀ S n : ℝ} (hσ : 0 < σ) (h₀ : 0 < σ₀) (hS : 0 < S) :\n  (σ / (S * σ₀)) ^ n = S ^ (-n) * (σ / σ₀) ^ n",
   "rests": [],
@@ -11811,12 +11887,12 @@
    "real power",
    "division"
   ],
-  "example": ""
+  "example": "HeatsNotes.Example.nortonBoth_applied"
  },
  "HeatsNotes.powerSlope": {
   "kind": "theorem",
   "file": "drafts/textbook/HeatsNotes.lean",
-  "line": 88,
+  "line": 112,
   "doc": "A power of the stress meets the condition of `meanExponent`.",
   "statement": "HeatsNotes.powerSlope (a k : ℝ) (p : ℕ) (x : ℝ) :\n  HasDerivAt (fun x => a * (Real.exp x / k) ^ p) (↑p * (a * (Real.exp x / k) ^ p)) x",
   "rests": [],
@@ -11826,11 +11902,34 @@
   ],
   "example": "HeatsNotes.Example.meanExponent_applied"
  },
+ "HeatsNotes.ratioLimits": {
+  "kind": "theorem",
+  "file": "drafts/textbook/HeatsNotes.lean",
+  "line": 159,
+  "doc": "**Limits of this ratio.** For a fixed `ρ` the ratio `q` tends to 1 if the second term governs\n(`w → 0`), and to `ρ` if the first one governs (`w → ∞`): for every `ε > 0` it differs from 1 by less than\n`ε` if `w < ε`, and from `ρ` by less than `ε` if `w > ρ³/ε`.",
+  "statement": "HeatsNotes.ratioLimits {S ρ c σ q ε : ℝ} (hS : 0 < S) (hρ : 1 ≤ ρ) (hc : 0 < c) (hσ : 0 < σ)\n  (hq : 0 < q) (equal : (q * σ / (ρ * S)) ^ 12 + c * (q * σ) ^ 2 = (σ / S) ^ 12 + c * σ ^ 2)\n  (hε : 0 < ε) :\n  ((σ / S) ^ 12 / (c * σ ^ 2) < ε → |q - 1| < ε) ∧\n    (ρ ^ 3 / ε < (σ / S) ^ 12 / (c * σ ^ 2) → |q - ρ| < ε)",
+  "rests": [],
+  "needs": [
+   "0 < S",
+   "1 ≤ ρ",
+   "0 < c",
+   "0 < σ",
+   "0 < q",
+   "(q * σ / (ρ * S)) ^ 12 + c * (q * σ) ^ 2 = (σ / S) ^ 12 + c * σ ^ 2",
+   "0 < ε",
+   "(σ / S) ^ 12 / (c * σ ^ 2) < ε",
+   "ρ ^ 3 / ε < (σ / S) ^ 12 / (c * σ ^ 2)"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "HeatsNotes.Example.ratioLimits_applied"
+ },
  "HeatsNotes.ratioOfStresses": {
   "kind": "theorem",
   "file": "drafts/textbook/HeatsNotes.lean",
-  "line": 98,
-  "doc": "**Ratio of the stresses for equal creep rate.** Heat A has the strength `S` and heat B the strength\n`ρ S` with `ρ ≥ 1`. The stresses `σ` of A and `q σ` of B give the same creep rate\n`(σ/S)^12 + c σ²`. Then `q` lies between 1 and `ρ`. With `w = (σ/S)^12 / (c σ²)`, the ratio of the two\nterms of heat A, `q² ≤ 1 + w` and `(q/ρ)^12 ≥ 1 - ρ²/w`. The ratio `q` therefore tends to 1 if the second\nterm governs (`w` small), and to `ρ` if the first one governs (`w` large).",
+  "line": 122,
+  "doc": "**Ratio of the stresses for equal creep rate.** Heat A has the strength `S` and heat B the strength\n`ρ S` with `ρ ≥ 1`. The stresses `σ` of A and `q σ` of B give the same creep rate\n`(σ/S)^12 + c σ²`. Then `q` lies between 1 and `ρ`. With `w = (σ/S)^12 / (c σ²)`, the ratio of the two\nterms of heat A, `q² ≤ 1 + w` and `(q/ρ)^12 ≥ 1 - ρ²/w`.",
   "statement": "HeatsNotes.ratioOfStresses {S ρ c σ q : ℝ} (hS : 0 < S) (hρ : 1 ≤ ρ) (hc : 0 < c) (hσ : 0 < σ)\n  (hq : 0 < q) (equal : (q * σ / (ρ * S)) ^ 12 + c * (q * σ) ^ 2 = (σ / S) ^ 12 + c * σ ^ 2) :\n  (1 ≤ q ∧ q ≤ ρ) ∧\n    q ^ 2 ≤ 1 + (σ / S) ^ 12 / (c * σ ^ 2) ∧\n      1 - ρ ^ 2 / ((σ / S) ^ 12 / (c * σ ^ 2)) ≤ (q / ρ) ^ 12",
   "rests": [],
   "needs": [
@@ -11849,7 +11948,7 @@
  "HeatsNotes.ruptureStressSlope": {
   "kind": "theorem",
   "file": "drafts/textbook/HeatsNotes.lean",
-  "line": 20,
+  "line": 21,
   "doc": "**Slope of the rupture stress.** `f` is the logarithm of the life as a function of the logarithm of\nthe stress. Its slope at the stress considered is `-n`, with `n ≠ 0`. `X` is the logarithm of the\nrupture stress as a function of the logarithm `y` of the life, continuous on an interval. Then the slope\nof `X` is `-1/n`.",
   "statement": "HeatsNotes.ruptureStressSlope {f X : ℝ → ℝ} {a b y n : ℝ} (hy : y ∈ Set.Ioo a b)\n  (hX : ContinuousOn X (Set.Ioo a b)) (inv : ∀ y ∈ Set.Ioo a b, f (X y) = y)\n  (hf : HasDerivAt f (-n) (X y)) (hn : n ≠ 0) : HasDerivAt X (-(1 / n)) y",
   "rests": [],
@@ -24423,7 +24522,7 @@
  "StatisticalInference.DrawnAtRandom": {
   "kind": "def",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 396,
+  "line": 408,
   "doc": "The draws are random: each list of draws is equally probable, whatever the data are. The generator\nof random numbers is assumed to do this.",
   "statement": "StatisticalInference.DrawnAtRandom.{u_1, u_2, u_3} {Ω : Type u_1} [MeasurableSpace Ω]\n  (P : MeasureTheory.Measure Ω) {𝒳 : Type u_2} {D : Type u_3} [MeasurableSpace 𝒳] [Fintype D]\n  (X : Ω → 𝒳) (π : Ω → D) : Prop :=\n  ∀ (d : D) (A : Set 𝒳), MeasurableSet A → P.real {ω | X ω ∈ A ∧ π ω = d} = P.real {ω | X ω ∈ A} / ↑(Fintype.card D)",
   "rests": [],
@@ -24436,7 +24535,7 @@
  "StatisticalInference.Example.constantExponent_applied": {
   "kind": "theorem",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 1468,
+  "line": 1492,
   "doc": "Constant exponent 5: a factor on time with the logarithm 1 and a factor on strength with the\nlogarithm 1/5 give the same life at every stress (Theorem 5).",
   "statement": "StatisticalInference.Example.constantExponent_applied (x : ℝ) :\n  StatisticalInference.lnLife (fun u => 10 - 5 * u) 1 0 0 x =\n    StatisticalInference.lnLife (fun u => 10 - 5 * u) 0 (1 / 5) 0 x",
   "rests": [
@@ -24448,10 +24547,27 @@
   ],
   "example": ""
  },
+ "StatisticalInference.Example.differentEnergies_applied": {
+  "kind": "theorem",
+  "file": "drafts/exponent-statistics/StatisticalInference.lean",
+  "line": 1480,
+  "doc": "A heat with `c = 1/2` has the exponent 3/2 and 1.5 times the stress at the life at which the average\nheat has the exponent 1.",
+  "statement": "StatisticalInference.Example.differentEnergies_applied :\n  StatisticalInference.exponent (StatisticalInference.lnLife (fun u => -Real.exp u) (1 / 2) 0 0)\n        (Real.log (3 / 2)) =\n      3 / 2 ∧\n    Real.exp (Real.log (3 / 2) - 0) = 3 / 2",
+  "rests": [
+   "StatisticalInference.lnLife",
+   "StatisticalInference.exponent"
+  ],
+  "needs": [],
+  "traps": [
+   "logarithm",
+   "division"
+  ],
+  "example": ""
+ },
  "StatisticalInference.Example.equalExponents_applied": {
   "kind": "theorem",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 1641,
+  "line": 1675,
   "doc": "Theorem 25 for these constants and the curve `ln t = -5 u`, with 200 simulated data sets and the\nlargest simulated value as the limit: probability at most 1/201.",
   "statement": "StatisticalInference.Example.equalExponents_applied :\n  (StatisticalInference.repeated 200).real\n      {ω |\n        ‖fun b =>\n            StatisticalInference.livesEqual (fun x u => -5 * u) ![0, 0, 1] ![4, 5, 5] ![0, 1, 0]\n                (StatisticalInference.correlated (ω b.succ)) 0 ^\n              2‖ <\n          StatisticalInference.livesEqual (fun x u => -5 * u) ![0, 0, 1] ![4, 5, 5] ![0, 1, 0]\n              (StatisticalInference.correlated (ω 0)) 0 ^\n            2} ≤\n    1 / 201",
   "rests": [
@@ -24470,7 +24586,7 @@
  "StatisticalInference.Example.everyVariant_applied": {
   "kind": "theorem",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 1578,
+  "line": 1602,
   "doc": "With a second evaluation that always declares the effect, and the further criterion always met, the\nbound remains (Theorem 11).",
   "statement": "StatisticalInference.Example.everyVariant_applied (B : ℕ) :\n  (StatisticalInference.withDraws 4 B (Equiv.Perm (Fin 4))).real\n      {ω |\n        ∃ k ∈ Finset.univ,\n          ∀ (v : Bool),\n            (v = true →\n                (StatisticalInference.pValue\n                    |StatisticalInference.effect (fun x => 1 / 5)\n                        (StatisticalInference.measured ω.1) fun h =>\n                        StatisticalInference.content h k|\n                    fun b =>\n                    ‖fun j =>\n                      StatisticalInference.effect (fun x => 1 / 5)\n                        (StatisticalInference.measured ω.1) fun h =>\n                        StatisticalInference.content ((ω.2 b) h) j‖) ≤\n                  5e-2) ∧\n              5e-2 ≤ (fun x => 1) ω} ≤\n    5e-2",
   "rests": [
@@ -24496,7 +24612,7 @@
  "StatisticalInference.Example.exampleExact_applied": {
   "kind": "theorem",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 1711,
+  "line": 1745,
   "doc": "The second heat has the higher strength, by a factor of e = 2.7.",
   "statement": "StatisticalInference.Example.exampleExact_applied :\n  (StatisticalInference.scattered 999).real\n      {ω |\n        (StatisticalInference.pValue\n            ((∑ j ∈ StatisticalInference.onePair,\n                1 *\n                  ⨅ δ,\n                    StatisticalInference.rest\n                      (StatisticalInference.together StatisticalInference.heatOf\n                        StatisticalInference.stressOf 0 StatisticalInference.straight ∅ j ↑δ)\n                      ((StatisticalInference.select StatisticalInference.heatOf j)\n                        (StatisticalInference.sixLives ![0, 1] (ω 0)))) /\n              StatisticalInference.rest\n                (StatisticalInference.own StatisticalInference.heatOf\n                  StatisticalInference.stressOf 0 StatisticalInference.straight)\n                (StatisticalInference.sixLives ![0, 1] (ω 0)))\n            fun b =>\n            StatisticalInference.partsRatio StatisticalInference.onePair (fun x => 1)\n              (StatisticalInference.select StatisticalInference.heatOf)\n              (StatisticalInference.leastOf StatisticalInference.heatOf\n                StatisticalInference.stressOf 0 StatisticalInference.straight ∅)\n              (StatisticalInference.own StatisticalInference.heatOf StatisticalInference.stressOf\n                0 StatisticalInference.straight)\n              (ω b.succ)) ≤\n          1e-2} ≤\n    1e-2",
   "rests": [
@@ -24526,7 +24642,7 @@
  "StatisticalInference.Example.exampleLimit_applied": {
   "kind": "theorem",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 1627,
+  "line": 1661,
   "doc": "With 200 simulated data sets the observed value is the largest with a probability of at most 1/201.\nThis example applies Theorems 8, 12 and 13.",
   "statement": "StatisticalInference.Example.exampleLimit_applied :\n  (StatisticalInference.repeated 200).real\n      {ω |\n        ‖fun b =>\n            StatisticalInference.lives (fun x u => -5 * u) ![0, 0, 1] ![4, 5, 5] ![0, 0, 0]\n                (ω b.succ) 0 ^\n              2‖ <\n          StatisticalInference.lives (fun x u => -5 * u) ![0, 0, 1] ![4, 5, 5] ![0, 0, 0] (ω 0)\n              0 ^\n            2} ≤\n    1 / 201",
   "rests": [
@@ -24544,7 +24660,7 @@
  "StatisticalInference.Example.exponent_applied": {
   "kind": "theorem",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 1404,
+  "line": 1416,
   "doc": "Common curve `- exp u`: the exponent increases with stress. The heat has the strength 1/2 and the\nexponent constant 1/10. At equal life its exponent is 1.1 times that of the average heat (Theorem 1).",
   "statement": "StatisticalInference.Example.exponent_applied (x y : ℝ)\n  (same :\n    StatisticalInference.lnLife (fun u => -Real.exp u) 0 0 0 y =\n      StatisticalInference.lnLife (fun u => -Real.exp u) 0 (1 / 2) (1 / 10) x) :\n  StatisticalInference.exponent\n      (StatisticalInference.lnLife (fun u => -Real.exp u) 0 (1 / 2) (1 / 10)) x =\n    11 / 10 *\n      StatisticalInference.exponent (StatisticalInference.lnLife (fun u => -Real.exp u) 0 0 0) y",
   "rests": [
@@ -24562,7 +24678,7 @@
  "StatisticalInference.Example.exponent_applied_3": {
   "kind": "theorem",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 1453,
+  "line": 1465,
   "doc": "The same curve at `x = 1`: a small `d` changes the exponent 7 by `9 d`, which is `1.29 d` of it.",
   "statement": "StatisticalInference.Example.exponent_applied_3 :\n  HasDerivAt\n    (fun d =>\n      StatisticalInference.exponent\n        (StatisticalInference.lnLife (fun u => -(5 * u + u ^ 2)) 0 0 d) 1)\n    9 0",
   "rests": [
@@ -24576,7 +24692,7 @@
  "StatisticalInference.Example.newComposition_applied": {
   "kind": "theorem",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 1725,
+  "line": 1759,
   "doc": "Three normal values, each predicted by the mean of the others (Theorem 16).",
   "statement": "StatisticalInference.Example.newComposition_applied :\n  ∫ (x : Fin 3 → ℝ),\n      (∑ i, (x i - (∑ j, x j - x i) / 2) ^ 2) /\n        ↑(Fintype.card (Fin 3)) ∂StatisticalInference.normal 3 =\n    ∫ (x : Fin 3 → ℝ), (x 2 - (∑ j, x j - x 2) / 2) ^ 2 ∂StatisticalInference.normal 3",
   "rests": [
@@ -24592,7 +24708,7 @@
  "StatisticalInference.Example.oneStrengthIff_applied": {
   "kind": "theorem",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 1422,
+  "line": 1434,
   "doc": "The same heat is not described by one strength between the stresses 0 and 1 (Theorem 3).",
   "statement": "StatisticalInference.Example.oneStrengthIff_applied :\n  ¬∃ s,\n      ∀ y ∈ Set.Ioo 0 1,\n        ∀ (x : ℝ),\n          (1 + 1 / 10) * (x - 1 / 2) ∈ Set.Ioo 0 1 →\n            StatisticalInference.lnLife (fun u => -Real.exp u) 0 (1 / 2) (1 / 10) x =\n                -Real.exp y →\n              x - y = s",
   "rests": [
@@ -24607,7 +24723,7 @@
  "StatisticalInference.Example.permutationTest_applied": {
   "kind": "theorem",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 1518,
+  "line": 1542,
   "doc": "Four normal values, the difference between the first two and the last two, and `B` random permutations\n(Theorem 9). The program uses `B` = 5,000.",
   "statement": "StatisticalInference.Example.permutationTest_applied (B : ℕ) :\n  (StatisticalInference.withDraws 4 B (Equiv.Perm (Fin 4))).real\n      {ω |\n        (StatisticalInference.pValue |ω.1 0 + ω.1 1 - ω.1 2 - ω.1 3| fun b =>\n            |ω.1 ((ω.2 b)⁻¹ 0) + ω.1 ((ω.2 b)⁻¹ 1) - ω.1 ((ω.2 b)⁻¹ 2) - ω.1 ((ω.2 b)⁻¹ 3)|) ≤\n          5e-2} ≤\n    5e-2",
   "rests": [
@@ -24622,10 +24738,36 @@
   ],
   "example": ""
  },
+ "StatisticalInference.Example.severalFamilies_applied_3": {
+  "kind": "theorem",
+  "file": "drafts/exponent-statistics/StatisticalInference.lean",
+  "line": 1625,
+  "doc": "Two tests, one for each parameter, with the level 5 %: one of them or both declare their parameter with a\nprobability of at most 10 %.",
+  "statement": "StatisticalInference.Example.severalFamilies_applied_3 (B : ℕ) :\n  (StatisticalInference.withDraws 4 B (Equiv.Perm (Fin 4))).real\n      (⋃ k,\n        {ω |\n          (StatisticalInference.pValue\n              |StatisticalInference.effect (fun x => 1 / 5) (StatisticalInference.measured ω.1)\n                  fun h => StatisticalInference.content h k|\n              fun b =>\n              ‖fun j =>\n                StatisticalInference.effect (fun x => 1 / 5) (StatisticalInference.measured ω.1)\n                  fun h => StatisticalInference.content ((ω.2 b) h) j‖) ≤\n            5e-2}) ≤\n    0.1",
+  "rests": [
+   "StatisticalInference.pValue",
+   "StatisticalInference.mean",
+   "StatisticalInference.cov",
+   "StatisticalInference.slope",
+   "StatisticalInference.tValue",
+   "StatisticalInference.weight",
+   "StatisticalInference.effect",
+   "StatisticalInference.everyOrder",
+   "StatisticalInference.normal",
+   "StatisticalInference.withDraws",
+   "StatisticalInference.content",
+   "StatisticalInference.measured"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
  "StatisticalInference.Example.shareIff_applied": {
   "kind": "theorem",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 1763,
+  "line": 1797,
   "doc": "Against the mean of the others, a prediction with half the error of the reference is better, and its\nerror is smaller by 50 % (Theorem 14).",
   "statement": "StatisticalInference.Example.shareIff_applied :\n  0 < StatisticalInference.share 1 ![0, 2] ![1, 1] ![2, 0] ∧\n    0.5 ≤ 1 - √(1 - StatisticalInference.share 1 ![0, 2] ![1, 1] ![2, 0])",
   "rests": [
@@ -24640,7 +24782,7 @@
  "StatisticalInference.Example.shareOfVariance_applied": {
   "kind": "theorem",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 1773,
+  "line": 1807,
   "doc": "Two compositions: the part that is not predicted is four times as large if it is referred to the\nvariance (Theorem 15). For 43, 23 and 17 compositions the factor is 1.05, 1.09 and 1.13.",
   "statement": "StatisticalInference.Example.shareOfVariance_applied :\n  (1 -\n      StatisticalInference.share (fun x => 1) ![0, 1] ![0, 1 / 2] fun x =>\n        StatisticalInference.mean (fun x => 1) ![0, 1]) =\n    (2 / (2 - 1)) ^ 2 *\n      (1 -\n        StatisticalInference.share (fun x => 1) ![0, 1] ![0, 1 / 2]\n          (StatisticalInference.others (fun x => 1) ![0, 1]))",
   "rests": [
@@ -24657,7 +24799,7 @@
  "StatisticalInference.Example.singleParameter_applied": {
   "kind": "theorem",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 1781,
+  "line": 1815,
   "doc": "The values are equal to the second parameter. The first has no effect of its own, is correlated with the\nsecond, and its slope is -1/2 (Theorem 18).",
   "statement": "StatisticalInference.Example.singleParameter_applied :\n  StatisticalInference.slope 1 ![-1, -1, 1, 1] ![1, 1, -1, 1] = -1 / 2",
   "rests": [
@@ -24674,7 +24816,7 @@
  "StatisticalInference.Example.strengthAtLife_applied": {
   "kind": "theorem",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 1414,
+  "line": 1426,
   "doc": "The same heat: at the life that the average heat has at the stress `x = 1`, the logarithm of the\nstrength ratio is 1/2 - 1/11 and not 1/2 (Theorem 2).",
   "statement": "StatisticalInference.Example.strengthAtLife_applied (x : ℝ)\n  (same : StatisticalInference.lnLife (fun u => -Real.exp u) 0 (1 / 2) (1 / 10) x = -Real.exp 1) :\n  x - 1 = 1 / 2 - 1 / 11",
   "rests": [
@@ -24691,7 +24833,7 @@
  "StatisticalInference.Example.withinGrades_applied": {
   "kind": "theorem",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 1555,
+  "line": 1579,
   "doc": "Values that differ by 5 between the grades and do not depend on the parameters: one of the parameters\nis declared with a probability of at most 5 % (Theorem 22).",
   "statement": "StatisticalInference.Example.withinGrades_applied (B : ℕ) :\n  (StatisticalInference.withDraws 4 B\n          ↥(StatisticalInference.keeping StatisticalInference.twoGrades)).real\n      {ω |\n        ∃ k ∈ Finset.univ,\n          (StatisticalInference.pValue\n              |StatisticalInference.effectWithin StatisticalInference.twoGrades (fun x => 1 / 5)\n                  (StatisticalInference.measured fun h =>\n                    ω.1 h + 5 * ↑↑(StatisticalInference.twoGrades h))\n                  fun h => StatisticalInference.content h k|\n              fun b =>\n              ‖fun j =>\n                StatisticalInference.effectWithin StatisticalInference.twoGrades (fun x => 1 / 5)\n                  (StatisticalInference.measured fun h =>\n                    ω.1 h + 5 * ↑↑(StatisticalInference.twoGrades h))\n                  fun h => StatisticalInference.content (↑(ω.2 b) h) j‖) ≤\n            5e-2} ≤\n    5e-2",
   "rests": [
@@ -24731,7 +24873,7 @@
  "StatisticalInference.cov": {
   "kind": "def",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 508,
+  "line": 520,
   "doc": "Weighted covariance.",
   "statement": "StatisticalInference.cov.{u_2} {ι : Type u_2} [Fintype ι] (w u v : ι → ℝ) : ℝ :=\n  (∑ h, w h * ((u h - StatisticalInference.mean w u) * (v h - StatisticalInference.mean w v))) / ∑ h, w h",
   "rests": [
@@ -24743,27 +24885,26 @@
   ],
   "example": "StatisticalInference.Example.everyVariant_applied"
  },
- "StatisticalInference.effect": {
-  "kind": "def",
+ "StatisticalInference.differentEnergies": {
+  "kind": "theorem",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 525,
-  "doc": "t value of one parameter from the values, their errors and the parameter.",
-  "statement": "StatisticalInference.effect.{u_2} {ι : Type u_2} [Fintype ι] (s : (ι → ℝ × ℝ) → ℝ) (y : ι → ℝ × ℝ)\n  (c : ι → ℝ) : ℝ :=\n  StatisticalInference.tValue (StatisticalInference.weight s y) c fun h => (y h).1",
+  "line": 256,
+  "doc": "**Different activation energies.** Common curve `- exp u`. A heat with the strength and the exponent\nconstant zero has another constant `c = q z` than the average heat. Where both have the same life, its\nexponent is larger by `c`, and the ratio of the stresses, `1 + c exp (-y)`, depends on the life. So `d = 0`\ndoes not mean equal exponents at equal life, or one strength at all lives, if `c` is not the same.",
+  "statement": "StatisticalInference.differentEnergies {c x y : ℝ}\n  (same :\n    StatisticalInference.lnLife (fun u => -Real.exp u) c 0 0 x =\n      StatisticalInference.lnLife (fun u => -Real.exp u) 0 0 0 y) :\n  StatisticalInference.exponent (StatisticalInference.lnLife (fun u => -Real.exp u) c 0 0) x =\n      StatisticalInference.exponent (StatisticalInference.lnLife (fun u => -Real.exp u) 0 0 0) y +\n        c ∧\n    Real.exp (x - y) = 1 + c * Real.exp (-y)",
   "rests": [
-   "StatisticalInference.mean",
-   "StatisticalInference.cov",
-   "StatisticalInference.slope",
-   "StatisticalInference.tValue",
-   "StatisticalInference.weight"
+   "StatisticalInference.lnLife",
+   "StatisticalInference.exponent"
   ],
-  "needs": [],
+  "needs": [
+   "StatisticalInference.lnLife (fun u => -Real.exp u) c 0 0 x = StatisticalInference.lnLife (fun u => -Real.exp u) 0 0 0 y"
+  ],
   "traps": [],
-  "example": "StatisticalInference.Example.everyVariant_applied"
+  "example": "StatisticalInference.Example.differentEnergies_applied"
  },
  "StatisticalInference.effectWithin": {
   "kind": "def",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 665,
+  "line": 677,
   "doc": "t value within the grades from the values, their errors and one parameter.",
   "statement": "StatisticalInference.effectWithin.{u_2, u_3} {ι : Type u_2} {J : Type u_3} [Fintype ι]\n  [DecidableEq J] (g : ι → J) (s : (ι → ℝ × ℝ) → ℝ) (y : ι → ℝ × ℝ) (c : ι → ℝ) : ℝ :=\n  StatisticalInference.tWithin g (StatisticalInference.weight s y) c fun h => (y h).1",
   "rests": [
@@ -24779,7 +24920,7 @@
  "StatisticalInference.equalExponents": {
   "kind": "theorem",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 890,
+  "line": 902,
   "doc": "**Theorem 25, no exponent of its own.** The factors on time, the strengths, the activation energies\nand the scatter of the observed tests, `R 0`, have the joint distribution from which the simulated\nones, `R 1` to `R B`, are drawn, and the `B + 1` sets are independent of each other. Within a set nothing\nis assumed: the constants of a heat can be correlated in any way, and one of them can be zero in all\nheats. Then the ratio of the observed data exceeds the limit with a probability of at most\n`(B - m + 1) / (B + 1)`. Theorem 13 is the case without a factor on time. A ratio above the limit does not\nshow which of the conditions is wrong: the description, the curve `F` or the distributions.",
   "statement": "StatisticalInference.equalExponents.{u_1, u_2, u_3} {Ω : Type u_1} [MeasurableSpace Ω]\n  (P : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure P] {I : Type u_2}\n  {H : Type u_3} {B m : ℕ} {F : ℝ → ℝ → ℝ} {heat : I → H} {x z : I → ℝ}\n  {R : Fin (B + 1) → Ω → (H → ℝ) × (H → ℝ) × (H → ℝ) × (I → ℝ)} {ratio : (I → ℝ) → ℝ}\n  {limit : Ω → ℝ} (hF : ∀ (z : ℝ), Measurable (F z)) (hR : ∀ (i : Fin (B + 1)), Measurable (R i))\n  (hr : Measurable ratio) (independent : ProbabilityTheory.iIndepFun R P)\n  (sameLaw :\n    ∀ (i : Fin (B + 1)), MeasureTheory.Measure.map (R i) P = MeasureTheory.Measure.map (R 0) P)\n  (hm : m ≤ B)\n  (below :\n    ∀ (ω : Ω),\n      m ≤ {b | ratio (StatisticalInference.livesEqual F heat x z (R b.succ ω)) ≤ limit ω}.card) :\n  P.real {ω | limit ω < ratio (StatisticalInference.livesEqual F heat x z (R 0 ω))} ≤\n    (↑B - ↑m + 1) / (↑B + 1)",
   "rests": [
@@ -24853,7 +24994,7 @@
  "StatisticalInference.everyVariant": {
   "kind": "theorem",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 785,
+  "line": 797,
   "doc": "**Theorem 11, every variant and the further criterion.** An effect that has to be declared in every\nvariant, and has to reduce the error of prediction by 5 % as well, is not declared more often than in the\nplanned evaluation alone.",
   "statement": "StatisticalInference.everyVariant.{u_1, u_2, u_3} {Ω : Type u_1} [MeasurableSpace Ω]\n  (P : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure P] {V : Type u_2}\n  {K : Type u_3} {declared : V → K → Ω → Prop} {gain : V → K → Ω → ℝ} {N : Finset K} {planned : V}\n  {α : ℝ} (h : P.real {ω | ∃ k ∈ N, declared planned k ω} ≤ α) :\n  P.real {ω | ∃ k ∈ N, ∀ (v : V), declared v k ω ∧ 5e-2 ≤ gain v k ω} ≤ α",
   "rests": [],
@@ -24891,39 +25032,10 @@
   "traps": [],
   "example": "StatisticalInference.Example.exponent_applied"
  },
- "StatisticalInference.familyError": {
-  "kind": "theorem",
-  "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 578,
-  "doc": "**Theorem 10, several parameters.** `Y` are the values of the compositions with their errors, `C` the\nparameters, and `π` the drawn permutations. The program compares each `|t|` with the largest `|t|` of all\nparameters after each permutation (`‖·‖` is the largest absolute value).\n\n`N` is a set of parameters. Condition `noRelation`: a permutation of the values, each with its error,\nbetween the compositions does not change their joint distribution with the parameters of `N`. Then the\nprobability that the program declares an effect of any parameter of `N` is at most `α`, whatever the other\nparameters do.\n\nWith `N` = all parameters this is the case without any effect. In general the condition is not met by a\nparameter that has no effect of its own but is correlated with one that has an effect (Theorem 18). It is\nnot met either if the compositions of one grade have similar values for a reason that is not among the\nparameters, because the parameters differ between the grades. Theorem 22 covers this case. The text uses the\ntest of this theorem as a description only.",
-  "statement": "StatisticalInference.familyError.{u_1, u_2, u_3} {Ω : Type u_1} [MeasurableSpace Ω]\n  (P : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure P] {ι : Type u_2}\n  {K : Type u_3} [Fintype ι] [DecidableEq ι] [Fintype K] {B : ℕ} {Y : Ω → ι → ℝ × ℝ}\n  {C : Ω → ι → K → ℝ} {π : Ω → Fin B → Equiv.Perm ι} {s : (ι → ℝ × ℝ) → ℝ} {N : Finset K}\n  (hY : Measurable Y) (hC : Measurable C) (hs : Measurable s)\n  (symmetric : ∀ (y : ι → ℝ × ℝ) (σ : Equiv.Perm ι), (s fun h => y (σ h)) = s y)\n  (noRelation :\n    ∀ (σ : Equiv.Perm ι),\n      MeasureTheory.Measure.map (fun ω => (fun h => Y ω (σ h), fun h k => C ω h ↑k)) P =\n        MeasureTheory.Measure.map (fun ω => (Y ω, fun h k => C ω h ↑k)) P)\n  (draws : StatisticalInference.DrawnAtRandom P (fun ω => (Y ω, C ω)) π) {α : ℝ} (hα : 0 ≤ α) :\n  P.real\n      {ω |\n        ∃ k ∈ N,\n          (StatisticalInference.pValue |StatisticalInference.effect s (Y ω) fun h => C ω h k|\n              fun b =>\n              ‖fun j => StatisticalInference.effect s (Y ω) fun h => C ω ((π ω b) h) j‖) ≤\n            α} ≤\n    α",
-  "rests": [
-   "StatisticalInference.pValue",
-   "StatisticalInference.DrawnAtRandom",
-   "StatisticalInference.mean",
-   "StatisticalInference.cov",
-   "StatisticalInference.slope",
-   "StatisticalInference.tValue",
-   "StatisticalInference.weight",
-   "StatisticalInference.effect"
-  ],
-  "needs": [
-   "MeasureTheory.IsProbabilityMeasure P",
-   "Measurable Y",
-   "Measurable C",
-   "Measurable s",
-   "∀ (y : ι → ℝ × ℝ) (σ : Equiv.Perm ι), (s fun h => y (σ h)) = s y",
-   "∀ (σ : Equiv.Perm ι), MeasureTheory.Measure.map (fun ω => (fun h => Y ω (σ h), fun h k => C ω h ↑k)) P = MeasureTheory.Measure.map (fun ω => (Y ω, fun h k => C ω h ↑k)) P",
-   "StatisticalInference.DrawnAtRandom P (fun ω => (Y ω, C ω)) π",
-   "0 ≤ α"
-  ],
-  "traps": [],
-  "example": "StatisticalInference.Example.everyVariant_applied"
- },
  "StatisticalInference.inGrade": {
   "kind": "def",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 651,
+  "line": 663,
   "doc": "Departure from the weighted mean of the grade (`centre`).",
   "statement": "StatisticalInference.inGrade.{u_2, u_3} {ι : Type u_2} {J : Type u_3} [Fintype ι] [DecidableEq J]\n  (g : ι → J) (w v : ι → ℝ) (h : ι) : ℝ :=\n  v h - (∑ i, if g i = g h then w i * v i else 0) / ∑ i, if g i = g h then w i else 0",
   "rests": [],
@@ -24936,7 +25048,7 @@
  "StatisticalInference.instDecidablePredPermMemSubgroupKeeping": {
   "kind": "def",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 648,
+  "line": 660,
   "doc": "",
   "statement": "StatisticalInference.instDecidablePredPermMemSubgroupKeeping.{u_2, u_3} {ι : Type u_2}\n  {J : Type u_3} [Fintype ι] [DecidableEq J] (g : ι → J) :\n  DecidablePred fun x => x ∈ StatisticalInference.keeping g :=\n  decidable_of_iff (∀ (h : ι), g (σ h) = g h) ⋯",
   "rests": [
@@ -24949,7 +25061,7 @@
  "StatisticalInference.keeping": {
   "kind": "def",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 641,
+  "line": 653,
   "doc": "The permutations that leave every composition in its grade.",
   "statement": "StatisticalInference.keeping.{u_2, u_3} {ι : Type u_2} {J : Type u_3} (g : ι → J) :\n  Subgroup (Equiv.Perm ι) :=\n  { carrier := {σ | ∀ (h : ι), g (σ h) = g h}, mul_mem' := ⋯, one_mem' := ⋯, inv_mem' := ⋯ }",
   "rests": [],
@@ -24960,7 +25072,7 @@
  "StatisticalInference.leastOf": {
   "kind": "def",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 1041,
+  "line": 1053,
   "doc": "The part of `together` that does not depend on `δ` and serves for the limit: the terms of the curve\nwithout the stress, and the terms with constants of each heat.",
   "statement": "StatisticalInference.leastOf.{u_3, u_4} {I : Type u_3} {S : Type u_4} [DecidableEq S] (s : I → S)\n  (x z : I → ℝ) (curve single : Finset (ℕ × ℕ)) (j : S × S) : Submodule ℝ (EuclideanSpace ℝ I) :=\n  StatisticalInference.together s x z ({p ∈ curve | p.1 = 0}) single j 0",
   "rests": [
@@ -24973,7 +25085,7 @@
  "StatisticalInference.livesEqual": {
   "kind": "def",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 883,
+  "line": 895,
   "doc": "Logarithms of the lives of all tests if the heats have no exponent of their own. `F z` is the common\ncurve at the temperature variable `z`. `r` contains the factors on time of the heats, their strengths,\ntheir activation energies and the scatter of the tests.",
   "statement": "StatisticalInference.livesEqual.{u_2, u_3} {I : Type u_2} {H : Type u_3} (F : ℝ → ℝ → ℝ)\n  (heat : I → H) (x z : I → ℝ) (r : (H → ℝ) × (H → ℝ) × (H → ℝ) × (I → ℝ)) (i : I) : ℝ :=\n  StatisticalInference.lnLife (F (z i)) (r.1 (heat i) + r.2.2.1 (heat i) * z i) (r.2.1 (heat i)) 0 (x i) + r.2.2.2 i",
   "rests": [
@@ -24997,7 +25109,7 @@
  "StatisticalInference.mean": {
   "kind": "def",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 505,
+  "line": 517,
   "doc": "Weighted mean.",
   "statement": "StatisticalInference.mean.{u_2} {ι : Type u_2} [Fintype ι] (w v : ι → ℝ) : ℝ :=\n  (∑ h, w h * v h) / ∑ h, w h",
   "rests": [],
@@ -25010,7 +25122,7 @@
  "StatisticalInference.newComposition": {
   "kind": "theorem",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 1246,
+  "line": 1258,
   "doc": "**Theorem 16, new composition.** `Z` are the values, errors and parameters of the compositions, and\n`loss z i` is the error of the prediction for the composition `i` from the others. Conditions: the order of\nthe compositions does not change their joint distribution, and the loss does not depend on the order in\nwhich they are listed. Then the mean loss of the left-out predictions has the same expected value as the\nloss for a new composition that is predicted from `n - 1` others, if it belongs to the same population. A\ncomposition of a grade that is not represented does not. For such a composition the units are the grades.",
   "statement": "StatisticalInference.newComposition.{u_1, u_2, u_3} {Ω : Type u_1} [MeasurableSpace Ω]\n  (P : MeasureTheory.Measure Ω) {ι : Type u_2} [Fintype ι] {𝒵 : Type u_3} [MeasurableSpace 𝒵]\n  {Z : Ω → ι → 𝒵} {loss : (ι → 𝒵) → ι → ℝ} (hZ : Measurable Z)\n  (hl : ∀ (i : ι), Measurable fun z => loss z i)\n  (exchangeable :\n    ∀ (σ : Equiv.Perm ι),\n      MeasureTheory.Measure.map (fun ω i => Z ω (σ i)) P = MeasureTheory.Measure.map Z P)\n  (noOrder : ∀ (σ : Equiv.Perm ι) (z : ι → 𝒵) (i : ι), loss (fun j => z (σ j)) i = loss z (σ i))\n  (finite : ∀ (i : ι), MeasureTheory.Integrable (fun ω => loss (Z ω) i) P) (new : ι) :\n  ∫ (ω : Ω), (∑ i, loss (Z ω) i) / ↑(Fintype.card ι) ∂P = ∫ (ω : Ω), loss (Z ω) new ∂P",
   "rests": [],
@@ -25030,7 +25142,7 @@
  "StatisticalInference.oneStrengthExact": {
   "kind": "theorem",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 1124,
+  "line": 1136,
   "doc": "**Theorem 24, one strength is sufficient.** Every test `i` has the life of a heat with `d = 0`: a\npolynomial of the reduced stress and the temperature with the terms `curve`, and the terms `single` with\nconstants of the heat. The polynomial is the same for all heats of a family `c`. The program compares\nheats in pairs, and only within a family (`family`). The difference of the ln strengths of the two heats\nof a pair belongs to the set `D`. All constants may have any values (`β`, `κ`, `m`, `σ`, also random ones).\nThe scatter `σ ε₀` has independent simulated counterparts `ε₁` to `ε_B` with the same distribution.\n`found` is the smallest sum of squares of a pair over all differences in `D`.\n\nThen the p value of the program is at most `α` with a probability of at most `α`.\n\nUses:\n* `s` = heat, one family: one strength for each heat at all temperatures. `single` contains `(0, 1)`, an\n  activation energy for each heat;\n* `s` = heat and temperature, `c` = temperature: each heat has its own strength at each temperature, and\n  the curve may depend on the temperature in any way;\n* factor on time: `D = {0}` and `single` contains `(0, 0)`. Factor on strength: `single` does not contain\n  it. Both factors: it does, and `D` is an interval.",
   "statement": "StatisticalInference.oneStrengthExact.{u_1, u_3, u_4, u_5} {Ω : Type u_1} [MeasurableSpace Ω]\n  (P : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure P] {I : Type u_3}\n  {S : Type u_4} [Fintype I] [DecidableEq S] [Finite S] {F : Type u_5} {B : ℕ} {s : I → S}\n  {c : S → F} {x z : I → ℝ} {curve single : Finset (ℕ × ℕ)} {pairs : Finset (S × S)}\n  {w : S × S → ℝ} {D : Set ℝ} {ε : Fin (B + 1) → Ω → EuclideanSpace ℝ I}\n  {y : Ω → EuclideanSpace ℝ I} {found : Ω → S × S → ℝ} {β : Ω → F → ℕ × ℕ → ℝ}\n  {κ : Ω → S → ℕ × ℕ → ℝ} {m : Ω → S → ℝ} {σ : Ω → ℝ}\n  (lower : ∀ p ∈ curve, ∀ a ≤ p.1, (a, p.2) ∈ curve) (part : single ⊆ curve)\n  (family : ∀ j ∈ pairs, c j.1 = c j.2) (hw : ∀ j ∈ pairs, 0 ≤ w j)\n  (hε : ∀ (i : Fin (B + 1)), Measurable (ε i)) (independent : ProbabilityTheory.iIndepFun ε P)\n  (sameLaw :\n    ∀ (i : Fin (B + 1)), MeasureTheory.Measure.map (ε i) P = MeasureTheory.Measure.map (ε 0) P)\n  (hm : ∀ (ω : Ω), ∀ j ∈ pairs, m ω j.2 - m ω j.1 ∈ D) (hσ : ∀ (ω : Ω), σ ω ≠ 0)\n  (life :\n    ∀ (ω : Ω) (i : I),\n      (y ω).ofLp i =\n        StatisticalInference.lnLife\n            (fun u => ∑ p ∈ curve, β ω (c (s i)) p * (u ^ p.1 * z i ^ p.2))\n            (∑ p ∈ single, κ ω (s i) p * (x i ^ p.1 * z i ^ p.2)) (m ω (s i)) 0 (x i) +\n          σ ω * (ε 0 ω).ofLp i)\n  (smallest :\n    ∀ (ω : Ω),\n      ∀ j ∈ pairs,\n        ∀ δ ∈ D,\n          found ω j ≤\n            StatisticalInference.rest (StatisticalInference.together s x z curve single j δ)\n              ((StatisticalInference.select s j) (y ω)))\n  {α : ℝ} (hα : 0 ≤ α) :\n  P.real\n      {ω |\n        (StatisticalInference.pValue\n            ((∑ j ∈ pairs, w j * found ω j) /\n              StatisticalInference.rest (StatisticalInference.own s x z curve) (y ω))\n            fun b =>\n            StatisticalInference.partsRatio pairs w (StatisticalInference.select s)\n              (StatisticalInference.leastOf s x z curve single)\n              (StatisticalInference.own s x z curve) (ε b.succ ω)) ≤\n          α} ≤\n    α",
   "rests": [
@@ -25084,7 +25196,7 @@
  "StatisticalInference.others": {
   "kind": "def",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 1205,
+  "line": 1217,
   "doc": "Weighted mean of the other compositions: the reference of the program.",
   "statement": "StatisticalInference.others.{u_2} {ι : Type u_2} [Fintype ι] [DecidableEq ι] (w v : ι → ℝ)\n  (i : ι) : ℝ :=\n  (∑ h ∈ Finset.univ.erase i, w h * v h) / ∑ h ∈ Finset.univ.erase i, w h",
   "rests": [],
@@ -25097,7 +25209,7 @@
  "StatisticalInference.own": {
   "kind": "def",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 1018,
+  "line": 1030,
   "doc": "Terms with a constant for each heat.",
   "statement": "StatisticalInference.own.{u_3, u_4} {I : Type u_3} {S : Type u_4} [DecidableEq S] (s : I → S)\n  (x z : I → ℝ) (terms : Finset (ℕ × ℕ)) : Submodule ℝ (EuclideanSpace ℝ I) :=\n  Submodule.span ℝ {f | ∃ k, ∃ p ∈ terms, f = WithLp.toLp 2 fun i => if s i = k then x i ^ p.1 * z i ^ p.2 else 0}",
   "rests": [],
@@ -25108,7 +25220,7 @@
  "StatisticalInference.pValue": {
   "kind": "def",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 260,
+  "line": 272,
   "doc": "p value as the program computes it: the number of drawn values that are at least as large as the\nobserved one, plus one, divided by the number of draws plus one.",
   "statement": "StatisticalInference.pValue {B : ℕ} (observed : ℝ) (drawn : Fin B → ℝ) : ℝ :=\n  (↑{b | observed ≤ drawn b}.card + 1) / (↑B + 1)",
   "rests": [],
@@ -25121,7 +25233,7 @@
  "StatisticalInference.partsRatio": {
   "kind": "def",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 958,
+  "line": 970,
   "doc": "The ratio of the test: a weighted sum over the parts `r j`, divided by what `W` leaves of all.",
   "statement": "StatisticalInference.partsRatio.{u_2, u_3} {V : Type u_2} [NormedAddCommGroup V] [NormedSpace ℝ V]\n  {J : Type u_3} (parts : Finset J) (w : J → ℝ) (r : J → V →L[ℝ] V) (C : J → Submodule ℝ V)\n  (W : Submodule ℝ V) (e : V) : ℝ :=\n  (∑ j ∈ parts, w j * StatisticalInference.rest (C j) ((r j) e)) / StatisticalInference.rest W e",
   "rests": [
@@ -25136,7 +25248,7 @@
  "StatisticalInference.permutationTest": {
   "kind": "theorem",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 406,
+  "line": 418,
   "doc": "**Theorem 9, random permutations.** `act g` permutes the data `X`. If no permutation changes the\ndistribution of the data, and the permutations are drawn at random, the p value of any statistic `T` is at\nmost `α` with a probability of at most `α`. The proof uses no property of the steels but this one. It\nalso covers the test of the yes-or-no outcome in `classification`.",
   "statement": "StatisticalInference.permutationTest.{u_1, u_2, u_3} {Ω : Type u_1} [MeasurableSpace Ω]\n  (P : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure P] {𝒳 : Type u_2}\n  {G : Type u_3} [MeasurableSpace 𝒳] [Group G] [Fintype G] {B : ℕ} {X : Ω → 𝒳} {π : Ω → Fin B → G}\n  {act : G → 𝒳 → 𝒳} {T : 𝒳 → ℝ} (hX : Measurable X) (hT : Measurable T)\n  (hact : ∀ (g : G), Measurable (act g))\n  (act_mul : ∀ (g h : G) (x : 𝒳), act (g * h) x = act g (act h x))\n  (invariant :\n    ∀ (g : G), MeasureTheory.Measure.map (fun ω => act g (X ω)) P = MeasureTheory.Measure.map X P)\n  (draws : StatisticalInference.DrawnAtRandom P X π) {α : ℝ} (hα : 0 ≤ α) :\n  P.real {ω | (StatisticalInference.pValue (T (X ω)) fun b => T (act (π ω b) (X ω))) ≤ α} ≤ α",
   "rests": [
@@ -25159,7 +25271,7 @@
  "StatisticalInference.rankTest": {
   "kind": "theorem",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 363,
+  "line": 375,
   "doc": "**Theorem 8, place among equals.** `T 0` is the observed value and the others are drawn. If the order\nof all of them can be exchanged without a change of their joint distribution, the p value is at most `α`\nwith a probability of at most `α`. This holds for every number of draws.",
   "statement": "StatisticalInference.rankTest.{u_1} {Ω : Type u_1} [MeasurableSpace Ω]\n  (P : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure P] {B : ℕ}\n  {T : Fin (B + 1) → Ω → ℝ} (hT : ∀ (i : Fin (B + 1)), Measurable (T i))\n  (exchangeable :\n    ∀ (σ : Equiv.Perm (Fin (B + 1))),\n      MeasureTheory.Measure.map (fun ω i => T (σ i) ω) P =\n        MeasureTheory.Measure.map (fun ω i => T i ω) P)\n  {α : ℝ} (hα : 0 ≤ α) :\n  P.real {ω | (StatisticalInference.pValue (T 0 ω) fun b => T b.succ ω) ≤ α} ≤ α",
   "rests": [
@@ -25177,7 +25289,7 @@
  "StatisticalInference.rest": {
   "kind": "def",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 922,
+  "line": 934,
   "doc": "Sum of squares that remains after the best fit of `y` with a function of the space `L`: the square of\nthe smallest distance.",
   "statement": "StatisticalInference.rest.{u_2} {V : Type u_2} [NormedAddCommGroup V] [NormedSpace ℝ V]\n  (L : Submodule ℝ V) (y : V) : ℝ :=\n  Metric.infDist y ↑L ^ 2",
   "rests": [],
@@ -25188,7 +25300,7 @@
  "StatisticalInference.select": {
   "kind": "def",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 1024,
+  "line": 1036,
   "doc": "The tests of the two heats of a pair. The values of all other tests are replaced by zero.",
   "statement": "StatisticalInference.select.{u_3, u_4} {I : Type u_3} {S : Type u_4} [DecidableEq S] [Fintype I]\n  (s : I → S) (j : S × S) : EuclideanSpace ℝ I →L[ℝ] EuclideanSpace ℝ I :=\n  LinearMap.toContinuousLinearMap\n  { toFun := fun y => WithLp.toLp 2 fun i => if s i = j.1 ∨ s i = j.2 then y.ofLp i else 0, map_add' := ⋯,\n    map_smul' := ⋯ }",
   "rests": [],
@@ -25199,7 +25311,7 @@
  "StatisticalInference.severalFamilies": {
   "kind": "theorem",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 794,
+  "line": 806,
   "doc": "**Theorem 11, several families.** The level `α` holds for one group and one quantity. For several of\nthem the probability of any false declaration is at most the sum.",
   "statement": "StatisticalInference.severalFamilies.{u_1, u_2} {Ω : Type u_1} [MeasurableSpace Ω]\n  (P : MeasureTheory.Measure Ω) {F : Type u_2} [Fintype F] {E : F → Set Ω} {α : ℝ}\n  (h : ∀ (f : F), P.real (E f) ≤ α) : P.real (⋃ f, E f) ≤ ↑(Fintype.card F) * α",
   "rests": [],
@@ -25207,12 +25319,12 @@
    "∀ (f : F), P.real (E f) ≤ α"
   ],
   "traps": [],
-  "example": ""
+  "example": "StatisticalInference.Example.severalFamilies_applied_3"
  },
  "StatisticalInference.share": {
   "kind": "def",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 1185,
+  "line": 1197,
   "doc": "Predicted fraction as in `left_out`: one minus the weighted sum of the squared errors divided by that\nof the squared departures from a reference.",
   "statement": "StatisticalInference.share.{u_2} {ι : Type u_2} [Fintype ι] (w v guess reference : ι → ℝ) : ℝ :=\n  1 - (∑ h, w h * (v h - guess h) ^ 2) / ∑ h, w h * (v h - reference h) ^ 2",
   "rests": [],
@@ -25225,7 +25337,7 @@
  "StatisticalInference.shareIff": {
   "kind": "theorem",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 1190,
+  "line": 1202,
   "doc": "**Theorem 14, predicted fraction.** It is positive if and only if the prediction has a smaller mean\nsquared error than the reference. The root of the mean squared error is smaller by at least the fraction\n`g` if and only if the quantity `smaller error` of the program is at least `g`.",
   "statement": "StatisticalInference.shareIff.{u_2} {ι : Type u_2} [Fintype ι] {w v guess reference : ι → ℝ}\n  {g : ℝ} (positive : 0 < ∑ h, w h * (v h - reference h) ^ 2) :\n  (0 < StatisticalInference.share w v guess reference ↔\n      ∑ h, w h * (v h - guess h) ^ 2 < ∑ h, w h * (v h - reference h) ^ 2) ∧\n    (g ≤ 1 - √(1 - StatisticalInference.share w v guess reference) ↔\n      √(∑ h, w h * (v h - guess h) ^ 2) ≤ (1 - g) * √(∑ h, w h * (v h - reference h) ^ 2))",
   "rests": [
@@ -25242,7 +25354,7 @@
  "StatisticalInference.shareOfVariance": {
   "kind": "theorem",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 1219,
+  "line": 1231,
   "doc": "**Theorem 15, fraction of the variance.** For equal weights and `n` compositions, the part that is not\npredicted is larger by the factor `(n / (n - 1))²` if it is referred to the variance between all\ncompositions and not to the mean of the others.",
   "statement": "StatisticalInference.shareOfVariance.{u_2} {ι : Type u_2} [Fintype ι] [DecidableEq ι]\n  {w v guess : ι → ℝ} {c : ℝ} (hc : c ≠ 0) (equal : ∀ (h : ι), w h = c)\n  (two : 1 < Fintype.card ι) :\n  (1 - StatisticalInference.share w v guess fun x => StatisticalInference.mean w v) =\n    (↑(Fintype.card ι) / (↑(Fintype.card ι) - 1)) ^ 2 *\n      (1 - StatisticalInference.share w v guess (StatisticalInference.others w v))",
   "rests": [
@@ -25277,7 +25389,7 @@
  "StatisticalInference.simulatedLimit": {
   "kind": "theorem",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 820,
+  "line": 832,
   "doc": "**Theorem 12, simulated limit.** `Y 0` are the observed data and `Y 1` to `Y B` the simulated data.\nAll are independent and have the same distribution. At least `m` of the `B` simulated ratios are not above\nthe limit. Then the observed ratio exceeds the limit with a probability of at most\n`(B - m + 1) / (B + 1)`. The program takes the fifth largest of 499 values, which has `m = 495`. The bound\nis 5/500 = 1 %. The 99 % quantile of 200 values, which was used before, has `m = 198` and the bound\n3/201 = 1.5 %.",
   "statement": "StatisticalInference.simulatedLimit.{u_1, u_2} {Ω : Type u_1} [MeasurableSpace Ω]\n  (P : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure P] {𝒴 : Type u_2}\n  [MeasurableSpace 𝒴] {B m : ℕ} {Y : Fin (B + 1) → Ω → 𝒴} {ratio : 𝒴 → ℝ} {limit : Ω → ℝ}\n  (hY : ∀ (i : Fin (B + 1)), Measurable (Y i)) (hr : Measurable ratio)\n  (independent : ProbabilityTheory.iIndepFun Y P)\n  (sameLaw :\n    ∀ (i : Fin (B + 1)), MeasureTheory.Measure.map (Y i) P = MeasureTheory.Measure.map (Y 0) P)\n  (hm : m ≤ B) (below : ∀ (ω : Ω), m ≤ {b | ratio (Y b.succ ω) ≤ limit ω}.card) :\n  P.real {ω | limit ω < ratio (Y 0 ω)} ≤ (↑B - ↑m + 1) / (↑B + 1)",
   "rests": [],
@@ -25298,7 +25410,7 @@
  "StatisticalInference.singleParameter": {
   "kind": "theorem",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 1298,
+  "line": 1310,
   "doc": "**Theorem 18, one parameter at a time.** The values depend on two parameters with the effects `b₁` and\n`b₂`. The slope of the regression on the first parameter alone is its own effect, plus the other effect\ntimes the slope of the second parameter on the first, plus a part from the scatter `e`.",
   "statement": "StatisticalInference.singleParameter.{u_2} {ι : Type u_2} [Fintype ι] {w c₁ c₂ v e : ι → ℝ}\n  {a b₁ b₂ : ℝ} (all : ∑ h, w h ≠ 0) (varies : StatisticalInference.cov w c₁ c₁ ≠ 0)\n  (model : ∀ (h : ι), v h = a + b₁ * c₁ h + b₂ * c₂ h + e h) :\n  StatisticalInference.slope w c₁ v =\n    b₁ + b₂ * (StatisticalInference.cov w c₁ c₂ / StatisticalInference.cov w c₁ c₁) +\n      StatisticalInference.cov w c₁ e / StatisticalInference.cov w c₁ c₁",
   "rests": [
@@ -25319,7 +25431,7 @@
  "StatisticalInference.slope": {
   "kind": "def",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 512,
+  "line": 524,
   "doc": "Slope of the regression of `v` on the one parameter `c`, with an intercept.",
   "statement": "StatisticalInference.slope.{u_2} {ι : Type u_2} [Fintype ι] (w c v : ι → ℝ) : ℝ :=\n  StatisticalInference.cov w c v / StatisticalInference.cov w c c",
   "rests": [
@@ -25335,7 +25447,7 @@
  "StatisticalInference.slopeWithin": {
   "kind": "def",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 655,
+  "line": 667,
   "doc": "Slope within the grades.",
   "statement": "StatisticalInference.slopeWithin.{u_2, u_3} {ι : Type u_2} {J : Type u_3} [Fintype ι]\n  [DecidableEq J] (g : ι → J) (w c v : ι → ℝ) : ℝ :=\n  (∑ h, w h * StatisticalInference.inGrade g w c h * StatisticalInference.inGrade g w v h) /\n  ∑ h, w h * StatisticalInference.inGrade g w c h ^ 2",
   "rests": [
@@ -25372,8 +25484,8 @@
   "kind": "theorem",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
   "line": 235,
-  "doc": "**Theorem 7, strength that depends on temperature.** Here `z` is the temperature variable. There is a\nheat with one strength at each temperature, constant in time, whose lives no regression equation with one\nstrength `m` and one activation energy `q` describes. The exponent depends on stress. So a rejection of\nthat equation with tests at several temperatures does not show that the strength changes with time.",
-  "statement": "StatisticalInference.strengthWithTemperature :\n  ∃ P s,\n    StrictAnti P ∧\n      ¬∃ m q,\n          ∀ (x z : ℝ),\n            StatisticalInference.lnLife P 0 (s z) 0 x =\n              StatisticalInference.lnLife P (q * z) m 0 x",
+  "doc": "**Theorem 7, strength that depends on temperature.** Here `z` is the temperature variable. There is a\nheat with one strength at each temperature, constant in time, whose lives no regression equation with one\nfactor on time `k`, one strength `m` and one activation energy `q` describes. The exponent depends on\nstress. So a rejection of that equation with tests at several temperatures does not show that the strength\nchanges with time.",
+  "statement": "StatisticalInference.strengthWithTemperature :\n  ∃ P s,\n    StrictAnti P ∧\n      ¬∃ k m q,\n          ∀ (x z : ℝ),\n            StatisticalInference.lnLife P 0 (s z) 0 x =\n              StatisticalInference.lnLife P (k + q * z) m 0 x",
   "rests": [
    "StatisticalInference.lnLife"
   ],
@@ -25381,28 +25493,10 @@
   "traps": [],
   "example": ""
  },
- "StatisticalInference.tValue": {
-  "kind": "def",
-  "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 515,
-  "doc": "t value of this slope, as in `tvalues`.",
-  "statement": "StatisticalInference.tValue.{u_2} {ι : Type u_2} [Fintype ι] (w c v : ι → ℝ) : ℝ :=\n  StatisticalInference.slope w c v /\n  √((∑ h,\n          w h *\n            (v h - StatisticalInference.mean w v -\n                StatisticalInference.slope w c v * (c h - StatisticalInference.mean w c)) ^\n              2) /\n        (↑(Fintype.card ι) - 2) /\n      ∑ h, w h * (c h - StatisticalInference.mean w c) ^ 2)",
-  "rests": [
-   "StatisticalInference.mean",
-   "StatisticalInference.cov",
-   "StatisticalInference.slope"
-  ],
-  "needs": [],
-  "traps": [
-   "square root",
-   "division"
-  ],
-  "example": "StatisticalInference.Example.everyVariant_applied"
- },
  "StatisticalInference.tWithin": {
   "kind": "def",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 659,
+  "line": 671,
   "doc": "t value of this slope, as in `tvalues` with the grades. Each grade and the slope take one degree of\nfreedom.",
   "statement": "StatisticalInference.tWithin.{u_2, u_3} {ι : Type u_2} {J : Type u_3} [Fintype ι] [DecidableEq J]\n  (g : ι → J) (w c v : ι → ℝ) : ℝ :=\n  StatisticalInference.slopeWithin g w c v /\n  √((∑ h,\n          w h *\n            (StatisticalInference.inGrade g w v h -\n                StatisticalInference.slopeWithin g w c v * StatisticalInference.inGrade g w c h) ^\n              2) /\n        (↑(Fintype.card ι) - ↑(Finset.image g Finset.univ).card - 1) /\n      ∑ h, w h * StatisticalInference.inGrade g w c h ^ 2)",
   "rests": [
@@ -25419,7 +25513,7 @@
  "StatisticalInference.together": {
   "kind": "def",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 1032,
+  "line": 1044,
   "doc": "One curve for the two heats of a pair, where the ln strength of the second heat is higher by `δ`, and\nthe terms `single` with constants of each of the two heats.",
   "statement": "StatisticalInference.together.{u_3, u_4} {I : Type u_3} {S : Type u_4} [DecidableEq S] (s : I → S)\n  (x z : I → ℝ) (curve single : Finset (ℕ × ℕ)) (j : S × S) (δ : ℝ) :\n  Submodule ℝ (EuclideanSpace ℝ I) :=\n  Submodule.span ℝ\n    {f |\n      ∃ p ∈ curve,\n        f =\n          WithLp.toLp 2 fun i =>\n            if s i = j.1 ∨ s i = j.2 then (x i - if s i = j.1 then 0 else δ) ^ p.1 * z i ^ p.2 else 0} ⊔\n  Submodule.span ℝ\n    {f |\n      ∃ k, (k = j.1 ∨ k = j.2) ∧ ∃ p ∈ single, f = WithLp.toLp 2 fun i => if s i = k then x i ^ p.1 * z i ^ p.2 else 0}",
   "rests": [],
@@ -25430,7 +25524,7 @@
  "StatisticalInference.weight": {
   "kind": "def",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 520,
+  "line": 532,
   "doc": "Weight of a composition. `y h` is its value and the error of the value. `s y` is the standard\ndeviation between the compositions, estimated from all values and errors (`spread_of`).",
   "statement": "StatisticalInference.weight.{u_2} {ι : Type u_2} (s : (ι → ℝ × ℝ) → ℝ) (y : ι → ℝ × ℝ) (h : ι) : ℝ :=\n  1 / ((y h).2 ^ 2 + s y ^ 2)",
   "rests": [],
@@ -25443,7 +25537,7 @@
  "StatisticalInference.withinGrades": {
   "kind": "theorem",
   "file": "drafts/exponent-statistics/StatisticalInference.lean",
-  "line": 728,
+  "line": 740,
   "doc": "**Theorem 22, effects within the grades.** `D` are the tests of the compositions, `C` the parameters\nand `π` the drawn permutations, each of which leaves every composition in its grade. `E` is the estimate:\nit turns the tests of all compositions into a value with its error for each of them. The estimates may\ndepend on all compositions, because they share the common curve, but not on the order in which the\ncompositions are numbered (condition `estimate`).\n\n`N` is a set of parameters. Condition `noRelation`: if the tests are exchanged between compositions of one\ngrade, their joint distribution with the parameters of `N` does not change. The grades themselves may\ndiffer in any way. Then the probability that the program declares an effect of any parameter of `N` is at\nmost `α`, for every number of draws. Theorem 10 has the same statement for one grade only.\n\nA declared parameter is therefore related with the values within the grades, or the compositions of a\ngrade fall into groups that differ for a reason that is not among the parameters. It need not be the cause\n(Theorem 18).",
   "statement": "StatisticalInference.withinGrades.{u_1, u_2, u_3, u_4, u_5} {Ω : Type u_1} [MeasurableSpace Ω]\n  (P : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure P] {ι : Type u_2}\n  {J : Type u_3} {K : Type u_4} [Fintype ι] [DecidableEq J] [DecidableEq ι] [Fintype K]\n  {𝒟 : Type u_5} [MeasurableSpace 𝒟] {B : ℕ} {D : Ω → ι → 𝒟} {C : Ω → ι → K → ℝ} {g : ι → J}\n  {π : Ω → Fin B → ↥(StatisticalInference.keeping g)} {E : (ι → 𝒟) → ι → ℝ × ℝ}\n  {s : (ι → ℝ × ℝ) → ℝ} {N : Finset K} (hD : Measurable D) (hC : Measurable C) (hE : Measurable E)\n  (hs : Measurable s)\n  (estimate :\n    ∀ (d : ι → 𝒟),\n      ∀ σ ∈ StatisticalInference.keeping g, (E fun h => d (σ h)) = fun h => E d (σ h))\n  (symmetric :\n    ∀ (y : ι → ℝ × ℝ), ∀ σ ∈ StatisticalInference.keeping g, (s fun h => y (σ h)) = s y)\n  (noRelation :\n    ∀ σ ∈ StatisticalInference.keeping g,\n      MeasureTheory.Measure.map (fun ω => (fun h => D ω (σ h), fun h k => C ω h ↑k)) P =\n        MeasureTheory.Measure.map (fun ω => (D ω, fun h k => C ω h ↑k)) P)\n  (draws : StatisticalInference.DrawnAtRandom P (fun ω => (D ω, C ω)) π) {α : ℝ} (hα : 0 ≤ α) :\n  P.real\n      {ω |\n        ∃ k ∈ N,\n          (StatisticalInference.pValue\n              |StatisticalInference.effectWithin g s (E (D ω)) fun h => C ω h k| fun b =>\n              ‖fun j =>\n                StatisticalInference.effectWithin g s (E (D ω)) fun h => C ω (↑(π ω b) h) j‖) ≤\n            α} ≤\n    α",
   "rests": [
