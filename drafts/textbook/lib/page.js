@@ -7,6 +7,8 @@ const MACROS = {
   "\\minrate": "\\dot{\\varepsilon}^{\\mathrm{c}}_{\\min}",
   "\\strain": "\\varepsilon^{\\mathrm{c}}",
   "\\tr": "t_{\\mathrm{r}}",
+  "\\tred": "t_{\\mathrm{red}}",
+  "\\tredp": "t_{\\mathrm{red,p}}",
   "\\Cstar": "C^{*}",
   "\\dd": "\\mathrm{d}",
   "\\pd": "\\partial",

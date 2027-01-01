@@ -130,14 +130,14 @@ $D$ | constant of the growth law | m/h per (MJ/(m² h))$^q$
 <lean name="CrackLife.Early.life"></lean>
 <lean name="OpenNotes.lifeFractions"></lean>
 <h2>Blocks of load with redistribution</h2>
-<p>After each change of the load the stress has to redistribute by creep, and during this time the cracks grow faster. Assume that each change acts at most like a first loading: in the block number $i$ every front follows the law of [[early-creep]] without primary creep, with the time counted from the change and with the redistribution time $\tau_i$ of the load in this block.</p>
+<p>After each change of the load the stress has to redistribute by creep, and during this time the cracks grow faster. Assume that each change acts at most like a first loading: in the block number $i$ every front follows the law of [[early-creep]] without primary creep, with the time counted from the change and with the redistribution time $t_{\mathrm{red},i}$ of the load in this block.</p>
 <div class="statement"><h3>Statement (blocks of load)</h3><status kind="proved" by="OpenNotes.loadBlocks OpenNotes.blockTime"></status>
-<p>Let the load factor be $\lambda_i\gt0$ in the block number $i$ of the duration $t_i$. Let the integral of the factor $g$ of the growth law over this block be $\lambda_i^{(n+1)q}$ times the value [[early-creep:e9]] of [[early-creep]] for the times $\tau_i\ge0$ and $t_i$, with $0\lt q\lt1$. Let $\int g\,\dd t\ge T_{\mathrm s}$ over all blocks. Then</p>
-<eq id="e11">\sum_i\frac{t_i+\tau_i}{T_i}\;\ge\;1</eq></div>
+<p>Let the load factor be $\lambda_i\gt0$ in the block number $i$ of the duration $t_i$. Let the integral of the factor $g$ of the growth law over this block be $\lambda_i^{(n+1)q}$ times the value [[early-creep:e9]] of [[early-creep]] for the times $t_{\mathrm{red},i}\ge0$ and $t_i$, with $0\lt q\lt1$. Let $\int g\,\dd t\ge T_{\mathrm s}$ over all blocks. Then</p>
+<eq id="e11">\sum_i\frac{t_i+t_{\mathrm{red},i}}{T_i}\;\ge\;1</eq></div>
 <symbols>
-$\tau_i$ | redistribution time of the chapter on early creep after the change to the load $\lambda_i$ | h
+$t_{\mathrm{red},i}$ | redistribution time of the chapter on early creep after the change to the load $\lambda_i$ | h
 </symbols>
-<p>The reason is that [[early-creep:e9]] of [[early-creep]] is at most $t_i+\tau_i$. Each change of the load costs at most the life fraction $\tau_i/T_i$.</p>
+<p>The reason is that [[early-creep:e9]] of [[early-creep]] is at most $t_i+t_{\mathrm{red},i}$. Each change of the load costs at most the life fraction $t_{\mathrm{red},i}/T_i$.</p>
 <lean name="OpenNotes.blockTime"></lean>
 <lean name="OpenNotes.loadBlocks"></lean>
 <h2>Increase of the load before steady creep</h2>
@@ -191,7 +191,7 @@ $\lambda_1,\ \lambda_2$ | load factors before and after the increase | none
 <h2>Investigation and decision</h2>
 <ul>
 <li><b>Proof.</b> The conjecture needs a comparison of two solutions of the creep problem that differ in the initial stress. Together with [[:e11]] it would give a guaranteed life for loads that increase in steps, if the law of [[early-creep]] is an upper limit for a first loading.</li>
-<li><b>Attempt to refute.</b> Finite element calculations of bodies with $K\gt0$ in which $C(t)$ falls after a first loading, with other shapes, exponents and increases of the load. One calculated $C(t)$ above that of the first loading refutes the conjecture. Calculations with a growing crack and blocks of the length of $\tau_i$ examine [[:e11]] itself.</li></ul>
+<li><b>Attempt to refute.</b> Finite element calculations of bodies with $K\gt0$ in which $C(t)$ falls after a first loading, with other shapes, exponents and increases of the load. One calculated $C(t)$ above that of the first loading refutes the conjecture. Calculations with a growing crack and blocks of the length of $t_{\mathrm{red},i}$ examine [[:e11]] itself.</li></ul>
 <h2>Literature</h2>
 <p>[[@robinson-1952()]] uses the sum of life fractions as an assumption for rupture without cracks. [[@ainsworth-1976 ainsworth-1978()]] bound the life of structures without cracks under varying loads. [[@riedel-1983()]] treated cracks under varying load and left rapid unbalanced cycles open. A guaranteed life with cracks under varying load was not found.</p>
 

@@ -908,7 +908,7 @@ compared = "σ_0 > 0, both limits of the stress, A, E, n > 0, h ≥ 0 and both i
 unchecked = "That the reference stress describes the strains at a crack. The page calls it an assumption."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "f17ef11aba749073"
+words = "69183340da6090ea"
 lean = "00c80bcec8ed82e0"
 
 [[review]]
@@ -918,7 +918,7 @@ tried = "200000 random triples of τ, τ_p and T_s with m from 1 upwards: the bo
 compared = "Constant stress, τ > 0, h ≥ 1 and integrable on [0, τ] are in shorter_time. Lean has any m ≥ 1, the page the μ of Theorem 6 with 0 < q < 1. The existence of τ_p uses the continuity of H, as printed."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "53a07a1be9efc13b"
+words = "6f6367baed1d0b0c"
 lean = "f31828f3c148b6b6"
 
 [[review]]
@@ -928,7 +928,7 @@ tried = "Integrated the law for T = 0.158 τ: the growth is that of steady creep
 compared = "shorter_fails has q = 3/4, h = 2 and τ = T_s = 1, as printed, and proves that 2T is below the bound with 1/2. It does not give the values 0.32 and 0.52. They follow from (10) and (7). Other values of τ only change the unit of time."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "f0eeb8fda5f8d196"
+words = "a8748e5979dc58ac"
 lean = "e9590a03b7201251"
 
 [[review]]
@@ -939,7 +939,7 @@ compared = "D, S, τ > 0, 0 < q < 1, m ≥ 1/(1-q), h ≥ 1 with a finite integr
 unchecked = "That C(t) is at most the formula. The page calls it an assumption."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "1c0d125647aa1844"
+words = "68d1f2c2a69a306b"
 lean = "c76db28a40f0092e"
 
 [[review]]
@@ -949,7 +949,7 @@ tried = "Solved the growth of one front for up to 500 random sets of q, τ and T
 compared = "One front of constant length, constant C*, no primary creep, m = μ, ξ = t/τ and exact estimates are printed and are in Transient.sharp. Lean takes one step, the page any number of exact estimates. With a constant C* all sums are equal."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "feb0b1b2260b5cec"
+words = "6bf368bc7cd0f736"
 lean = "1e498d4a5ef0ff98"
 
 [[review]]
@@ -959,7 +959,7 @@ tried = "Calculated the shares for q = 0.3, 0.5, 0.7 and 0.85: 62, 41, 23 and 11
 compared = "The label claims the first bound for T_s = τ. least_self is this value for q < 1 and τ > 0. That it is a bound of the time without primary creep is Theorem 6. The first item is the second bound of Theorem 6."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "82f0c4041315c914"
+words = "e45e8fcebe2743af"
 lean = "911d03d7d1611251"
 
 [[review]]
@@ -969,7 +969,7 @@ tried = "Integrated h^q R^q over the time for 600 random sets with h from 0.1 to
 compared = "h, τ > 0, 0 < q < 1 and m = μ are in primary_loss. T ≥ 0 is a hypothesis in Lean. Lean proves the value and the limit of the integral. That the integral is the time in steady creep is step 1 of the page and not in Lean. The sentence before the statement, on the meaning of H(T), holds at a constant reference stress, as printed."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "890c971e784ea74a"
+words = "275537ab28690659"
 lean = "bb3b1e5ad6bff711"
 
 [[review]]
@@ -991,7 +991,7 @@ compared = "double_rate has both cases, T_s ≥ 2τ and T_s < 2τ, with τ > 0 a
 unchecked = "The rule of R5 in the source."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "181080816194790d"
+words = "a3b3e7baf2b69edc"
 lean = "7c7e8d1a423aa6f0"
 
 [[review]]
@@ -1600,7 +1600,7 @@ compared = "λ_i > 0, τ_i ≥ 0, 0 < q < 1 and ∫g ≥ T_s are printed. loadBl
 unchecked = "Whether a crack follows this law after a change of the load. The page says that this is not known."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "e2bc82fcb9412ae1"
+words = "aa9f18ede25684b7"
 lean = "247fc570582e9e63"
 
 [[review]]

@@ -48,7 +48,7 @@ $\Gamma(t')$ | all crack fronts together at the time $t'$ | none
 $s$ | length along the fronts | m
 </symbols>
 <datatable file="tables" name="energy-balance"></datatable>
-<p class="note">Lowest and highest value during the growth, 100 elements across the width (README.md, first table).</p>
+<p class="note">Lowest and highest value during the growth, 100 elements across the width (crack_life.py, results/several-cracks.json).</p>
 <p>By the definition of $\Cstar$ as the rise of $\Omega$ per new crack area, $b$ is 1 in an exact calculation. In the program it is lower, because a tip keeps its speed while it crosses an element. The error is largest just before cracks join. With 200 elements $b$ rises, for one crack in the middle and $n=3$ from 0.92 to 0.96 at the lowest. A value below 1 makes the guaranteed time look shorter than it is. So the distance from the limit 1 in the graph is partly numerical.</p>
 
 <h3>Random components for early creep</h3>
@@ -58,7 +58,7 @@ $s$ | length along the fronts | m
 $m$ | exponent in the formula of R5 for early creep (<a href="early-creep.html">[[^early-creep]]</a>) | none
 $T$ | time of the growth considered. Not the temperature | h
 $H(T)$ | integral of the factor of primary creep up to $T$. Without primary creep it is $T$ | h
-$\tau$ | redistribution time | h
+$\tred$ | redistribution time | h
 </symbols>
 <p>The greatest value is 0.9998. The first bound of Theorem 6 is reached exactly in the case of equality of <a href="early-creep.html">[[^early-creep]]</a>, so that values close to 1 are expected. In half of the components the guarantee is below 0.575 of the true value.</p>
 
@@ -77,9 +77,9 @@ $i$ | number of the file, 0 for the first | none
 <tr><td>$D$ and $q$</td><td>Growth law, as an upper value of the tests</td></tr>
 <tr><td>$S$</td><td>Greatest length of all fronts together</td></tr>
 <tr><td>Number of copies</td><td>How many equal parts the component has, if the model uses symmetry</td></tr>
-<tr><td>$\tau$, if wanted</td><td>Redistribution time, for Theorem 6</td></tr>
+<tr><td>$\tred$, if wanted</td><td>Redistribution time, for Theorem 6</td></tr>
 </tbody></table></div>
-<p>The output is, for each stage, the added area, the lower and the upper value of $\Omega$, the least time in steady creep and, if $\tau$ is given, the least time with early creep. Below the table the program prints the conditions under which the times hold. The pipe of <a href="stepwise-bound.html#example">[[^stepwise-bound]]</a> is an example.</p>
+<p>The output is, for each stage, the added area, the lower and the upper value of $\Omega$, the least time in steady creep and, if $\tred$ is given, the least time with early creep. Below the table the program prints the conditions under which the times hold. The pipe of <a href="stepwise-bound.html#example">[[^stepwise-bound]]</a> is an example.</p>
 
 <h3>Creep power from both sides</h3>
 <p>Theorem 2 needs an upper value of $\Omega$ later and a lower one at the start. The displacement rate of a finite element calculation is only an estimate. In the cases tried it was too low, by a sixth with ten elements across the plate. The time would then be too long. The program therefore computes two bounds.</p>
@@ -208,7 +208,7 @@ $\kappa'$ | any factor on the velocity, in Lean <code>k</code> | none
 <h3>Closeness of the least time</h3><status kind="computed"></status>
 <p>A plate of width and length 1 has one crack in the middle that grows from 0.1 to 0.6 of the width, with $q=0.85$. The life is calculated from the slope of $\Omega$ between the two bounds.</p>
 <datatable file="tables" name="plate-files"></datatable>
-<p class="note">Times in the units of the calculation (README.md, table of the program).</p>
+<p class="note">Times in the units of the calculation (tool_tables.py, results/least-time-plate.json).</p>
 
 <h3>Safeguards</h3>
 <ul>
@@ -223,7 +223,7 @@ $\kappa'$ | any factor on the velocity, in Lean <code>k</code> | none
 <li>that the cracks in the files have the highest creep power of all cracks with the same area;</li>
 <li>that the fronts are never longer than $S$, and that no new crack appears;</li>
 <li>that the cracks stay open, and that no pressure gets into a gap where the files have none;</li>
-<li>that the growth law is an upper one, and for early creep that $C(t)$ is not above the formula of R5 for the given $\tau$;</li>
+<li>that the growth law is an upper one, and for early creep that $C(t)$ is not above the formula of R5 for the given $\tred$;</li>
 <li>for early creep that there is no primary creep. With primary creep the value that the program prints is a bound of $H(T)$ and not of the time, and only if one factor $h(t)\ge1$ holds for the whole body;</li>
 <li>for early creep that the body does not yield when it is loaded, and that the load is constant from then on;</li>
 <li>that damage away from the cracks is small enough to be left out.</li>

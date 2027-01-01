@@ -79,7 +79,7 @@ $s$ | length along the fronts | m
 <tr><td>3. <a href="creep-power-bound.html">Creep power</a></td><td>Every stress field in equilibrium gives an upper bound of $\Omega$, and the real one gives $\Omega$ itself. A crack never lowers $\Omega$, if the body can still carry the load. For a bar: a formula with the uncracked area</td><td>Crack faces without load. For the real field: steady Norton creep. For the formula: Norton creep, tensile load $P\ge0$, ends that stay plane and parallel, cracks in one cross-section. For the lower bound at the start: free lateral contraction</td><td>Proved in Lean</td></tr>
 <tr><td>4. <a href="creep-power-bound.html#theorem-4">Life of a bar</a></td><td>Theorem 2 with the formula of Theorem 3. Needs load, size, creep law, growth law, cracked area at the start and $S$</td><td>Those of Theorem 3 for the bar, with free lateral contraction. Area cut when cracks join counts as cracked from the start ($F_{\mathrm c}$). An uncracked area is left at the end: $F-F_{\mathrm c}-\alpha_k\gt0$. Slopes as in Theorem 2</td><td>Proved in Lean</td></tr>
 <tr><td>5. <a href="early-creep.html">Faster growth</a></td><td>$\int_0^T g\,\dd t\ge T_{\mathrm s}$, if the speed is at most $g(t)\,D(\Cstar)^q$</td><td>$g\gt0$, integrable, the same for all fronts</td><td>Proved in Lean</td></tr>
-<tr><td>6. <a href="early-creep.html#theorem-6">Early creep</a></td><td>Without primary creep: $T\ge T_{\mathrm s}-\tau$</td><td>$0\lt q\lt1$. The crack tip parameter $C(t)$ is at most the formula of R5. The redistribution time $\tau$ is so long that the ratio of creep strain to elastic strain is at least $t/\tau$ at every front and time</td><td>Proved in Lean. That the formula is an upper value is an assumption with the source in [[^early-creep]]</td></tr>
+<tr><td>6. <a href="early-creep.html#theorem-6">Early creep</a></td><td>Without primary creep: $T\ge T_{\mathrm s}-\tred$</td><td>$0\lt q\lt1$. The crack tip parameter $C(t)$ is at most the formula of R5. The redistribution time $\tred$ is so long that the ratio of creep strain to elastic strain is at least $t/\tred$ at every front and time</td><td>Proved in Lean. That the formula is an upper value is an assumption with the source in [[^early-creep]]</td></tr>
 </tbody></table></div>
 <symbols>
 $\alpha_i$ | chosen grown areas, $0=\alpha_0\lt\alpha_1\lt\dots\lt\alpha_k$ | m²
@@ -89,7 +89,7 @@ $F$ | section of the bar without cracks | m²
 $F_{\mathrm c}$ | upper limit of the cracked area at the start, with all area that is cut later when cracks join | m²
 $g(t)$ | factor on the speed of growth before steady creep | none
 $T_{\mathrm s}$ | least time of Theorem 2 in steady creep | h
-$\tau$ | redistribution time: time in which secondary creep gives as much strain as the elastic strain, at the reference stress. The reference stress is the load divided by the plastic limit load of the cracked body, times the yield stress (<a href="early-creep.html">[[^early-creep]]</a>) | h
+$\tred$ | redistribution time: time in which secondary creep gives as much strain as the elastic strain, at the reference stress. The reference stress is the load divided by the plastic limit load of the cracked body, times the yield stress (<a href="early-creep.html">[[^early-creep]]</a>) | h
 $C(t)$ | crack tip parameter before steady creep | MJ/(m² h)
 </symbols>
 
@@ -113,7 +113,7 @@ $k$ | number of steps in Theorem 2 | none
 <h3>Limits of use</h3>
 <ul>
 <li>None of the uses was tried on a real component or on test data.</li>
-<li>A small relative rise of the rate of displacement does not exclude a large crack. In a plate 40 widths long, with $n=3$, a crack in the middle that grows from 0.1 to 0.6 of the width raises the rate by only 12 % (README.md of the draft).</li>
+<li>A small relative rise of the rate of displacement does not exclude a large crack. In a plate 40 widths long, with $n=3$, a crack in the middle that grows from 0.1 to 0.6 of the width raises the rate by only 12 % (record.md of the draft).</li>
 <li>In primary creep the rate of displacement can fall while a crack grows. Then it gives no bound.</li>
 <li>The bound is as good as the growth law. $D$ has to be an upper value of the scatter of the tests.</li>
 </ul>
@@ -124,7 +124,7 @@ $k$ | number of steps in Theorem 2 | none
 <li>Which arrangement of several cracks with the same grown area has the highest creep power is not known here. Theorem 2 needs an upper estimate for all of them.</li>
 <li>Condition 3, the energy balance, is assumed. A proof for crack fronts of any shape in steady creep is not known here.</li>
 <li>Theorem 4 needs free lateral contraction. A bar whose contraction is hindered in one transverse direction and free in the other, as in plane strain, is covered by further theorems with a smaller value at the start ([[creep-power-bound]], [[open-life]]). Contraction hindered in both transverse directions, and clamped ends, are not covered.</li>
-<li>That the formula for $C(t)$ with the chosen $\tau$ is an upper value was examined only for cracks that do not grow, in anti-plane shear.</li>
+<li>That the formula for $C(t)$ with the chosen $\tred$ is an upper value was examined only for cracks that do not grow, in anti-plane shear.</li>
 <li>Changing loads, imposed displacements, yielding at loading, thermal and residual stresses, large deformation and damage away from the cracks are not covered.</li>
 <li>No crack in three dimensions was computed. The theorems cover three dimensions.</li>
 <li>The search for earlier work was limited (<a href="life-tests.html#literature">[[^life-tests]]</a>).</li>

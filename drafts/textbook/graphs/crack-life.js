@@ -173,7 +173,7 @@
     },
     legend: () => [["line", "red", "upper bound of Theorem 3: stress *P*/*F*_{u} along the whole length"], ["line", "gold", "upper bound from a stress field that differs from the uniform one only near the crack"], ["line", "blue", "creep power Ω, computed with finite elements"], ["dash", "ink", "plate without a crack, lower estimate *U*_{0} for the start"]],
     values: ({ n }) => { const r = tests.symmetric.find(r => r[0] === "one in the middle" && r[1] === +n && r[2] === 1); return [[num(r[6]), "least time over computed time with the bound of Theorem 3"], [num(r[5]), "the same with the field near the crack"], [num(r[4]), "the same with the computed Ω"]]; },
-    caption: () => "Calculation (crack_life.py): plate in plane stress with length equal to width *W* and a crack in the middle, *q* = 0.85, growth from 0.1 to 0.6 of the width. Ω_{intact} is the creep power without a crack. The values are those of README.md. The field near the crack is integrated over a grid and is not in Lean."
+    caption: () => "Calculation (crack_life.py): plate in plane stress with length equal to width *W* and a crack in the middle, *q* = 0.85, growth from 0.1 to 0.6 of the width. Ω_{intact} is the creep power without a crack. The values are those of results/two-equal-tips.json. The field near the crack is integrated over a grid and is not in Lean."
   });
 
   const bar = ({ n, c, e, k }) => { const end = Math.min(e, 0.95 - c), u = x => (1 - c - x) ** -n, p = grid(0, end, k).map((x, i) => [x, i ? u(x) : 1]), h = hull(p); return { end, u, p, h, time: sum(h, Q) }; };
@@ -195,27 +195,27 @@
   Book.figure("early-growth", {
     alt: "Grown area against time with and without early creep", height: 410,
     choices: { h: { label: "Primary creep", options: [["1", "No primary creep, *h* = 1"], ["2", "Primary creep, *h* = 2"]], value: "1" } },
-    controls: { r: { label: "Redistribution time *τ*/*T*_{s}", min: 0.05, max: 2, step: 0.05, value: 0.3 }, q: { label: "Exponent of the growth law *q*", min: 0.3, max: 0.9, step: 0.05, value: 0.7 } },
+    controls: { r: { label: "Redistribution time *t*_{red}/*T*_{s}", min: 0.05, max: 2, step: 0.05, value: 0.3 }, q: { label: "Exponent of the growth law *q*", min: 0.3, max: 0.9, step: 0.05, value: 0.7 } },
     draw({ h, r, q }, g) {
       const a = g.axes({ x: { from: 0, to: 1.1, ticks: Book.ticks(0, 0.2, 0.4, 0.6, 0.8, 1), label: "time *t*/*T*_{s}" }, y: { from: 0, to: 1.15, ticks: Book.ticks(0, 0.5, 1), label: "grown area *α*/*α*_{k}" } }), k = +h, grow = t => k ** (q - 1) * made(q, r, k * t), low = least(q, r) / k, end = (() => { let [x, y] = [0, 1.2]; for (let i = 0; i < 60; i++) { const m = (x + y) / 2; grow(m) < 1 ? x = m : y = m; } return x; })();
       a.across(1, { colour: "soft", width: 1 }); a.line([[0, 0], [1, 1]], { colour: "ink", width: 2.5 }); if (r < 1) a.line([[0, r], [1 - r, 1]], { colour: "soft", dash: true, width: 2 });
       a.line(grid(0, 1, 240).map(s => [end * s ** 4, grow(end * s ** 4)]), { colour: "red", width: 3 }); a.point(end, 1, { colour: "red" }); a.point(1, 1, { colour: "ink" }); a.point(low, 1, { colour: "blue", open: true, size: 8 });
     },
-    legend: ({ h }) => [["line", "ink", "steady creep: the area *α*_{k} is reached at *T*_{s}"], ["line", "red", "early creep: speed *D* (*h* *R* *C*^{*})^{q} at a constant *C*^{*}"], ["open", "blue", h === "1" ? "least time *T* by the first bound of Theorem 6" : "least time *T* from *H*(*T*) = 2*T* and the first bound of Theorem 6"], ["dash", "soft", "line of steady creep, shifted by one redistribution time *τ*"]],
+    legend: ({ h }) => [["line", "ink", "steady creep: the area *α*_{k} is reached at *T*_{s}"], ["line", "red", "early creep: speed *D* (*h* *R* *C*^{*})^{q} at a constant *C*^{*}"], ["open", "blue", h === "1" ? "least time *T* by the first bound of Theorem 6" : "least time *T* from *H*(*T*) = 2*T* and the first bound of Theorem 6"], ["dash", "soft", "line of steady creep, shifted by one redistribution time *t*_{red}"]],
     values: ({ h, r, q }) => [[least(q, r) / h < 0.01 ? (least(q, r) / h).toExponential(0).replace(/e-(\d+)/, (_, e) => " × 10^{−" + e + "}") : floor(least(q, r) / h), "least time *T*/*T*_{s} by the first bound"], [r < 1 ? floor((1 - r) / h) : "none", "least time *T*/*T*_{s} by the second bound"]],
-    caption: () => "Calculation with the formula of R5 for one front at a constant *C*^{*} and *ξ* = *H*/*τ*. Without primary creep the first bound is reached exactly. With *h* = 2 at all times the bounds hold for *H*(*T*) = 2*T*, and the dashed line is no longer a limit."
+    caption: () => "Calculation with the formula of R5 for one front at a constant *C*^{*} and *ξ* = *H*/*t*_{red}. Without primary creep the first bound is reached exactly. With *h* = 2 at all times the bounds hold for *H*(*T*) = 2*T*, and the dashed line is no longer a limit."
   });
 
   Book.figure("early-bound", {
     alt: "Least time with early creep against the redistribution time", height: 380,
     controls: { q: { label: "Exponent of the growth law *q*", min: 0.1, max: 0.9, step: 0.05, value: 0.85 } },
     draw({ q }, g) {
-      const a = g.axes({ x: { from: 0, to: 2, ticks: Book.ticks(0, 0.5, 1, 1.5, 2), label: "redistribution time *τ*/*T*_{s}" }, y: { from: 0, to: 1, ticks: Book.ticks(0, 0.2, 0.4, 0.6, 0.8, 1), label: "least time *T*/*T*_{s}" } });
+      const a = g.axes({ x: { from: 0, to: 2, ticks: Book.ticks(0, 0.5, 1, 1.5, 2), label: "redistribution time *t*_{red}/*T*_{s}" }, y: { from: 0, to: 1, ticks: Book.ticks(0, 0.2, 0.4, 0.6, 0.8, 1), label: "least time *T*/*T*_{s}" } });
       for (const k of [0.3, 0.5, 0.7]) a.curve(r => r ? least(k, r) : 1, { colour: "soft", width: 1.5 }); a.line([[0, 1], [1, 0], [2, 0]], { colour: "ink", dash: true }); a.curve(r => r ? least(q, r) : 1, { colour: "blue", width: 3 }); a.point(1, 2 ** (1 - q) - 1, { colour: "blue" });
       for (const k of [0.3, 0.5, 0.7]) a.label(2, least(k, 2), `*q* = ${k}`, { dx: -2, dy: -6, at: "end", soft: true });
     },
-    legend: ({ q }) => [["line", "blue", `first bound of Theorem 6 for *q* = ${num(q)}`], ["line", "soft", "first bound for *q* = 0.3, 0.5 and 0.7"], ["dash", "ink", "second bound: 1 − *τ*/*T*_{s}"], ["dot", "blue", "value at *τ* = *T*_{s}: 2^{1−q} − 1"]],
-    values: ({ q }) => [[floor(100 * (2 ** (1 - q) - 1), 1) + " %", "of *T*_{s} is left at *τ* = *T*_{s}"]],
+    legend: ({ q }) => [["line", "blue", `first bound of Theorem 6 for *q* = ${num(q)}`], ["line", "soft", "first bound for *q* = 0.3, 0.5 and 0.7"], ["dash", "ink", "second bound: 1 − *t*_{red}/*T*_{s}"], ["dot", "blue", "value at *t*_{red} = *T*_{s}: 2^{1−q} − 1"]],
+    values: ({ q }) => [[floor(100 * (2 ** (1 - q) - 1), 1) + " %", "of *T*_{s} is left at *t*_{red} = *T*_{s}"]],
     caption: () => "Calculation with Theorem 6 without primary creep, *H*(*T*) = *T*. *T*_{s} is the least time in steady creep by Theorem 2. The number above is rounded down."
   });
 
@@ -241,7 +241,7 @@
       a.up(1, { colour: "ink" }); list.forEach(([name, one, steps, limit, near], i) => { g.raw(`<path d="M${a.left} ${a.Y(i + 0.72)}H${a.X(1)}" stroke="var(--line)"/>`); g.text(a.left + 6, a.Y(i + 0.72) - 12, name.replace("n = ", "*n* = ")); a.point(one, i + 0.72, { colour: "gold" }); a.point(steps, i + 0.72); if (limit !== null) a.point(limit, i + 0.72, { colour: "red" }); if (near) a.point(near, i + 0.72, { colour: "red", open: true }); });
     },
     legend: ({ set }) => [["dot", "gold", "one step, Theorem 1 with the computed creep power Ω"], ["dot", "blue", "many steps, Theorem 2 with the computed creep power Ω"], ["dot", "red", "Theorem 4: no computed Ω, only load, size, creep law, growth law, cracked area at the start and *S*. Absent for cracks on parallel planes"], ...(set === "c" ? [["open", "red", "Theorem 2 with a stress field that differs from the uniform one only near the cracks"]] : []), ["dash", "ink", "limit 1: a bound may not lie to the right of it"]],
-    caption: ({ set }) => set === "c" ? "Calculation (README.md, second table): plates with length equal to width, growth from 0.1 to 0.6 of the width, *q* = 0.85. The time follows from *C*^{*} at eleven crack lengths." : "Calculation (README.md, first table): plate of width and length 1 in plane stress, 100 elements across the width, *q* = 0.85. All tips move with the growth law until the cracks take 0.6 of a plane. Values at the end of the growth."
+    caption: ({ set }) => set === "c" ? "Calculation (crack_life.py, results/two-equal-tips.json): plates with length equal to width, growth from 0.1 to 0.6 of the width, *q* = 0.85. The time follows from *C*^{*} at eleven crack lengths." : "Calculation (crack_life.py, results/several-cracks.json): plate of width and length 1 in plane stress, 100 elements across the width, *q* = 0.85. All tips move with the growth law until the cracks take 0.6 of a plane. Values at the end of the growth."
   });
 
   Book.figure("random-tests", {
@@ -252,16 +252,16 @@
     },
     legend: () => [["line", "blue", "many steps in Theorem 6"], ["line", "gold", "three steps in Theorem 6"], ["dash", "ink", "limit 1: a bound may not lie to the right of it"]],
     values: () => { const r = tests.random; return [[num(r.many[100], 4), "greatest value, many steps"], [num(r.many[50]), "middle value, many steps"], [num(r.three[50]), "middle value, three steps"]]; },
-    caption: () => "Calculation (early_creep.py, 1000 random components with up to five fronts). The line gives the share of the components with at most the value on the horizontal axis. Without primary creep, *H*(*T*) is the time. The cracks grow by the formula of R5, and *τ* is the shortest one that Theorem 6 allows."
+    caption: () => "Calculation (early_creep.py, 1000 random components with up to five fronts). The line gives the share of the components with at most the value on the horizontal axis. Without primary creep, *H*(*T*) is the time. The cracks grow by the formula of R5, and *t*_{red} is the shortest one that Theorem 6 allows."
   });
 
   Book.figure("tool-flow", {
     alt: "Steps of the tool: read files, compare them, enclose the creep power, apply Theorems 2 and 6", height: 520,
     draw(_, g) {
-      const w = Math.min(g.width - 20, 560), x = (g.width - w) / 2, parts = [["ink", "Input files of CalculiX", "same component and load, one file per", "crack length. *D*, *q*, *S*, and *τ* if wanted"], ["gold", "Checks", "files read as CalculiX reads them,", "same body, load and supports in all files"], ["blue", "Creep power from both sides", "below: velocity fields, for the start (*U*_{0})", "above: balanced stresses, for later (*U*_{i})"], ["ink", "Theorem 2", "least time to each crack length,", "steady creep"], ["ink", "Theorem 6", "least time with early creep,", "if *τ* is given"]];
+      const w = Math.min(g.width - 20, 560), x = (g.width - w) / 2, parts = [["ink", "Input files of CalculiX", "same component and load, one file per", "crack length. *D*, *q*, *S*, and *t*_{red} if wanted"], ["gold", "Checks", "files read as CalculiX reads them,", "same body, load and supports in all files"], ["blue", "Creep power from both sides", "below: velocity fields, for the start (*U*_{0})", "above: balanced stresses, for later (*U*_{i})"], ["ink", "Theorem 2", "least time to each crack length,", "steady creep"], ["ink", "Theorem 6", "least time with early creep,", "if *t*_{red} is given"]];
       parts.forEach(([c, a, b, d], i) => { const y = 8 + i * 102; box(g, x, y, w, 78, c === "ink" ? "bg" : "wash", c, 2); g.text(x + 16, y + 23, a, { bold: true, halo: false }); g.text(x + 16, y + 44, b, { halo: false }); g.text(x + 16, y + 64, d, { halo: false }); if (i) g.arrow(g.width / 2, y - 23, g.width / 2, y - 2, { width: 2 }); });
     },
     legend: () => [["area", "gold", "the program refuses the files if a check fails"], ["area", "blue", "calculation on the mesh of the file, refined where the two sides differ"], ["arrow", "ink", "order of the steps"]],
-    caption: () => "Schematic of calculix_life.py. *D* and *q* are the constants of the growth law, *S* is the greatest length of all fronts, *τ* the redistribution time, and *U*_{0} and *U*_{i} are the lower and upper estimates of the creep power."
+    caption: () => "Schematic of calculix_life.py. *D* and *q* are the constants of the growth law, *S* is the greatest length of all fronts, *t*_{red} the redistribution time, and *U*_{0} and *U*_{i} are the lower and upper estimates of the creep power."
   });
 }
