@@ -32,8 +32,12 @@ README of the draft are the sources. Where the order differs from Lean, say so.
    Definitions are marked as definitions in the text. They need no proof. The steps of a printed proof belong to the label above them. The numbers of an example or an exercise are calculated with a relation that has a label. They need a theorem of their own only if they are claimed as a result.
 3. Every symbol is defined in a `<symbols>` block next to the equation or graph in which it stands, with its unit. Repetition
    is wanted. A page defines every symbol it uses, also those of its graphs. `check.js` looks for letters without a definition.
-4. Notation: creep rate `\rate`, minimum creep rate `\minrate`, creep strain `\strain`, time to rupture `\tr`, stress `\sigma`,
-   stress exponent `n`, shear modulus `G`, gas constant `R`. Never `R` for a creep rate, although the drafts do so. Translate the drafts.
+4. **The symbol, the meaning and the unit of a quantity stand once, in `symbols.json`, under a name.** The pages use the name, so that a change
+   there reaches all of them. A quantity gets an entry as soon as a second page uses it. Its meaning is true on every page. What holds on one page
+   only ("constant in time", "in Lean `b`") stands on that page. Variables of one proof stay on the page, and so do single values of a quantity,
+   such as the stress of the second test. A name of one letter (`\sigma`, `n`, `T`) belongs to the quantity that has this letter everywhere in the
+   literature, and the letter then stands for nothing else. Every other quantity has a short word as its name: `\speed`, `\grownarea`. A symbol
+   stands for one quantity on a page. Translate the drafts: their `R` for a creep rate is `\rate`.
 5. Numbers come from the READMEs, result files and programs of the drafts, never from memory. Statements about the literature need a
    source with page or equation number where you have it. If you have no source, leave the statement out.
 6. Language: formal, impersonal and dry, as in an engineering journal, but explanatory. Short sentences. Headings are noun phrases. No slogans, no
@@ -42,7 +46,7 @@ README of the draft are the sources. Where the order differs from Lean, say so.
    whether it is a schematic, a calculation or a measurement, and with which values. Controls where a change teaches something.
 8. **No typed number of a chapter, a section or an equation.** Write its name. Numbers follow from `book.json` and from the order of the
    equations, so that a new chapter changes no page. `check.js` reports typed numbers. Parts are not mentioned by number either.
-9. A fact stands in one place: symbols of several pages in `symbols.json`, titles and the one-line descriptions in `book.json`, numbers of a graph
+9. A fact stands in one place: a quantity in `symbols.json`, titles and the one-line descriptions in `book.json`, numbers of a graph
    in a file that a program writes, a proof in one Lean file, a work of the literature in `data/references.json`. Explanations may be repeated on each page where a reader needs them.
 10. Nothing confidential, no personal data, no name of a language model.
 
@@ -62,7 +66,8 @@ A page is `pages/<slug>.html`, only the contents below the title. The order of t
 | `<references></references>` | list of the works that the page and its graphs cite. A line `evans-2014 \| Only the abstract was read.` adds a note. A line can also name a work that the text does not cite |
 | `<bibliography></bibliography>` | list of all works with the pages that cite them, only on the page of sources |
 | `<eq id="name">…</eq>` | displayed formula. With `id` it has a number, which is its place on the page. Break long ones with `\begin{aligned}…\end{aligned}` so that they fit a phone |
-| `<symbols>` lines `</symbols>` | one line for each symbol: a key of `symbols.json`, or `$\tau$ \| meaning \| unit` (unit `none` without dimension). Use own lines where a symbol means something else in your chapter |
+| `<symbols>` lines `</symbols>` | one line for each symbol: a name of `symbols.json`, alone or with further words, `load \| Constant in time`. For a quantity of this page only: `$\tau$ \| meaning \| unit` (unit `none` without dimension) |
+| `\name`, `[[$name]]` | a quantity of `symbols.json` in a formula and in a graph: `\minrate\propto\sigma^n`, `[[$minrate]]`. If the name is one letter, a formula has the letter alone. A letter that is a label in an index is typed: `\sigma_{xy}` |
 | `<status kind="proved"></status>` | status (`proved`, `computed`, `data`, `assumed`, `open`), with the standard text or your own |
 | `<status kind="proved" by="first second">` | names **all** theorems that prove what stands below or beside it. It is a link to the first. Each must be a theorem, not a definition, and shown on the page with `<lean>`. In a table, where a row links to its statement, `by` is left out |
 | `<lean name="Growth.one_step"></lean>` | a statement or definition as Lean reads it, with links to its definitions, its case with numbers and its file. The full name. Run `python3 tools/book.py --write` in `series/` after a new name or a change of a Lean file |
@@ -83,7 +88,7 @@ A work in `data/references.json` has a `key` (first author and year, with a lett
 exists. Take the data from the record of the DOI. Do not type the names with the year or the DOI of a work into a page or a graph: `check.js`
 reports it. The build reports an unknown key, a work that no page cites and a page that cites works without a list.
 
-Macros: `\rate \minrate \strain \tr \Cstar \dd` (upright d) `\pd` (partial).
+Signs of operators: `\dd` (upright d), `\pd` (partial).
 
 ## Graphs
 
@@ -93,7 +98,7 @@ command extracts from the files of the drafts (say in the caption where the data
 `Book.figure(name, {alt, height, controls, choices, draw(v, g), legend(v), values(v), caption(v)})`. In `draw`: `const a = g.axes({x: {from, to, log, ticks, label}, y: {…}})`, then
 `a.curve(f, {colour, dash, width, from, to})`, `a.line(points, …)`, `a.area(points, …)`, `a.point(x, y, {colour, open, size, title})`, `a.error(x, y, e)`, `a.across(y)`, `a.up(x)`,
 `a.label(x, y, text, {dx, dy, at, bold})`; for diagrams `g.raw(svg)`, `g.arrow(x1, y1, x2, y2, {colour})`, `g.dot`, `g.text(x, y, text)`, `g.width`, `g.height`.
-Labels use `*italic*`, `_{sub}`, `^{super}` and `@` for ε with a dot. Colours: blue, red, ink, soft, gold, violet, bg, wash. Ticks: `Book.ticks(1, 2, 5)`, `Book.decades(-3, 3)`.
+Labels use `[[$name]]` for a quantity, and `*italic*`, `_{sub}`, `^{super}` and `@` for ε with a dot. Colours: blue, red, ink, soft, gold, violet, bg, wash. Ticks: `Book.ticks(1, 2, 5)`, `Book.decades(-3, 3)`.
 Width is about 820 px on a screen and 358 px on a phone: place labels so that they do not collide in either. Axis labels at most 44 characters.
 
 ## Commands
