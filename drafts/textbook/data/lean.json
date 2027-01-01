@@ -14692,12 +14692,10 @@
   "kind": "theorem",
   "file": "drafts/textbook/StrengthNotes/Example.lean",
   "line": 142,
-  "doc": "Stationary creep with `ln ε' = 10 ln σ + ln ρ`. In the relaxation test `ln σ = -u`, and the state\n`ln ρ = u ^ 2` has the rate zero at `u = 0`. Every exponent `r` of the creep rate along this path at\n`u = 0` is the exponent 10 at constant state.",
-  "statement": "StrengthNotes.Example.stationary_applied (r : ℝ)\n  (path : HasDerivAt (fun u => 10 * -u + u ^ 2) (r * -1) 0) : 10 = r",
+  "doc": "Stationary creep with `ln ε' = 10 ln σ + ln ρ`. In the relaxation test `ln σ = -u`, and the state\n`ln ρ = u ^ 2` has the rate zero at `u = 0`. The creep rate along this path has an exponent at\n`u = 0`, and it is the exponent 10 at constant state.",
+  "statement": "StrengthNotes.Example.stationary_applied (r : ℝ) :\n  HasDerivAt (fun u => 10 * -u + u ^ 2) (r * -1) 0 ↔ 10 = r",
   "rests": [],
-  "needs": [
-   "HasDerivAt (fun u => 10 * -u + u ^ 2) (r * -1) 0"
-  ],
+  "needs": [],
   "traps": [],
   "example": ""
  },

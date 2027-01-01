@@ -140,10 +140,12 @@ theorem Example.energyPerShift_value : (52 : ℝ) < 0.008314 * 10 * 0.05 / (1 / 
   constructor <;> norm_num
 
 /-- Stationary creep with `ln ε' = 10 ln σ + ln ρ`. In the relaxation test `ln σ = -u`, and the state
-`ln ρ = u ^ 2` has the rate zero at `u = 0`. Every exponent `r` of the creep rate along this path at
-`u = 0` is the exponent 10 at constant state. -/
-theorem Example.stationary_applied (r : ℝ)
-    (path : HasDerivAt (fun u : ℝ => 10 * -u + u ^ 2) (r * -1) 0) : 10 = r := by
+`ln ρ = u ^ 2` has the rate zero at `u = 0`. The creep rate along this path has an exponent at
+`u = 0`, and it is the exponent 10 at constant state. -/
+theorem Example.stationary_applied (r : ℝ) :
+    HasDerivAt (fun u : ℝ => 10 * -u + u ^ 2) (r * -1) 0 ↔ 10 = r := by
+  refine ⟨fun path => ?_, fun h => h ▸ (((hasDerivAt_neg (0 : ℝ)).const_mul 10).add
+    (hasDerivAt_pow 2 (0 : ℝ))).congr_deriv (by norm_num)⟩
   have hX : HasDerivAt (fun u : ℝ => u ^ 2) 0 0 := (hasDerivAt_pow 2 (0 : ℝ)).congr_deriv (by simp)
   refine StrengthEvolution.stationary (f := fun p => 10 * p.1 + p.2.2) (g := fun p => -p.2.2)
     (x := fun u => -u) (X := fun u => u ^ 2) (Y := fun u => u ^ 2) (T := 900) (E := 1) (t := 0)

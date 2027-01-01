@@ -46,7 +46,10 @@ The referees read these labels and found faults in 14 of them, none in a theorem
 | `common-factor` | Two sentences on measured stresses stood under the label "proved" | They have the label "data" |
 | `open-tip-exponent` | The criterion for the exponent of the adapted state had no condition on the two exponents | As in `adaptation-group` |
 | `exponent-data`, `temperature-test` | θ of the austenitic steels was given without the constant of their modulus | The constant is 0.85, from the same table |
+| `adaptation-group` | A row of the criterion applies if its condition on the group holds on the path | The conditions in the last column have to be met too: linear adaptation, the excess at the start, and ln σ rising by at most 1 |
+| `path-theorems` | The label of the limits of the creep rate named the theorem for the rate only | It names the theorems for the excess too, and the text says where the limit comes from |
+| `opening-mode-proof`, `flux-numbers` | The second field meets the conditions for n < 5.67 | For n < 17/3. The decimal number was rounded upwards |
 
-The case of Theorem 8 for stationary creep had the statement 10 = 10. `lake test` refused it. The case has a path of relaxation now.
+The case of Theorem 8 for stationary creep had the statement 10 = 10. `lake test` refused it. The case has a path of relaxation now. Its slope was at first a condition and not shown to exist. The case now states that the path has the exponent r exactly if r = 10.
 
 **What the checks did not see.** Labels showed a second theorem below the statement that they did not name, so that a review would not have been tied to it. The build now reports such a theorem. Sentences above a label were not part of the sealed text. They are now.
