@@ -1,5 +1,5 @@
 <!-- known: d -->
-<p class="lead">According to common guidance a larger elastic follow-up factor gives more creep damage, so that an overestimate of the factor is conservative. This page states when this is proved, limits the error of an overestimate, and shows a case with strain hardening and a primary stress in which the rule is false.</p>
+<p class="lead">According to published guidance a larger elastic follow-up factor gives more creep damage ([[@ainsworth-2006]]), so that an overestimate of the factor is conservative. This page states conditions under which this is proved. It limits the error of an overestimate for a creep law without strain hardening and without a primary stress. Two examples with strain hardening show that the rule is not true for every creep law.</p>
 
 <h2>Stress and creep strain</h2>
 <p>Two dwells of the same material have the same length $\dwelltime$, the same stress $\startstress$ at the start and the constant follow-up factors $\followup_1\le\followup_2$. The stress of each follows</p>
@@ -80,7 +80,7 @@ uppershelf
 <lean name="Part1.norton"></lean>
 <lean name="Part1.nortonSmdeDamage"></lean>
 </details>
-<p>For $\ductilityrate\le1$ and $\ductilitystress\ge0$ the exponent $\damagerateexponent$ is not negative for every $n\gt0$. Published values are in this range: $\ductilityrate=0.28$ and $\ductilitystress=0$ give $\damagerateexponent=5.9$ for $n=8.2$. For such data the rule "a larger factor is conservative" is proved for Norton creep.</p>
+<p>For $\ductilityrate\le1$ and $\ductilitystress\ge0$ the exponent $\damagerateexponent$ is not negative for every $n\gt0$. The values read from a published plot for Type 316H steel, $\ductilityrate=0.28$ and $\ductilitystress=0$ ([[@bradford-2014]]), are in this range and give $\damagerateexponent=5.9$ for $n=8.2$. For such data the rule "a larger factor is conservative" is proved for Norton creep and constant factors.</p>
 
 <h2>Error of an overestimate</h2>
 <div class="statement" id="proportion"><h3>Theorem: increase at most in proportion</h3><status kind="proved" by="Part1.dwellDamage_div_Z_antitone"></status>
@@ -96,28 +96,33 @@ uppershelf
 finalstress
 </symbols>
 <lean name="Part1.dwellDamage_div_Z_antitone"></lean>
-<p>If the conditions of both theorems hold, an estimate of $\followup$ that is too high by the factor $\lambda\ge1$ gives a damage that is too high by a factor between 1 and $\lambda$.</p>
+<h3>Range of the error</h3><status kind="proved" by="Part1.dwellDamage_mono_Z Part1.dwellDamage_div_Z_antitone"></status>
+<p>Let the conditions of the increase at most in proportion hold, and let the damage rate not decrease with the stress between 0 and $\startstress$. An estimate of the follow-up factor that is too high by the factor $\lambda\ge1$ then gives a damage that is too high by a factor between 1 and $\lambda$:</p>
+<eq>\dwelldamage(\followup)\;\le\;\dwelldamage(\lambda\followup)\;\le\;\lambda\,\dwelldamage(\followup)</eq>
+<p>The first inequality is the order of two dwells. The second is [[:e3]] with $\followup_2=\lambda\followup_1$.</p>
 <symbols>
 $\lambda$ | factor of the overestimate | none
 </symbols>
 <figure data-figure="damage-wedge"></figure>
-<h3>Example with numbers</h3>
-<p>A dwell has the damage 0.02 for $\followup=3$. The true factor is not known, but it is between 2 and 5, and the conditions of both theorems hold. For $\followup=5$ the damage is between 0.02 and $0.02\times5/3=0.033$, for $\followup=2$ between $0.02\times2/3=0.013$ and 0.02. Without a new calculation the damage is thus known to be between 0.013 and 0.033.</p>
+<h3>Example with numbers</h3><status kind="computed"></status>
+<p>A dwell has the damage 0.02 for $\followup=3$. The true factor is not known, but it is between 2 and 5, and the conditions of the range of the error hold. For $\followup=5$ the damage is between 0.02 and $0.02\times5/3=0.0333$, for $\followup=2$ between $0.02\times2/3=0.0133$ and 0.02. Without a new calculation the damage is thus known to be between 0.013 and 0.034.</p>
 
 <h2>Strain hardening</h2>
 <p>In primary creep the creep rate at a given stress decreases while creep strain accumulates. With strain hardening it is a function $F(\sigma,\strain)$ of the stress and the creep strain. The equations of a dwell are</p>
 <eq id="e4">\begin{aligned}\rate&=F(\sigma,\strain),\\ \frac{\dd\sigma}{\dd t}&=-\frac{E}{\followup}\bigl(F(\sigma,\strain)-F(\primarystress,\strain)\bigr)\end{aligned}</eq>
-<p>The creep strain $\strain$ starts at a value $\strain_0\ge0$. The value 0 means that primary creep starts again in each dwell. The order of two dwells is now less evident, because the dwell with the larger factor has more creep strain and is harder.</p>
+<status kind="assumed">Assumption, with source: strain hardening</status>
+<p>Strain hardening is the rule of the R5 procedure according to [[@messner-2020()]]. That the creep rate of the primary stress is taken at the same creep strain is an assumption of this page. Without a primary load the second term is absent.</p>
+<p>The creep strain $\strain$ starts at a value $\strain_0\ge0$. The value 0 means that primary creep starts again in each dwell. The equations hold at every time after the start, and the creep strain is then greater than $\strain_0$. At the start itself the creep rate can be infinite. That such a dwell exists is proved here only for the examples below. For the laws of the following theorem it is assumed. The order of two dwells is now less evident, because the dwell with the larger factor has more creep strain and is harder.</p>
 <symbols>
 $F(\sigma,\strain)$ | creep rate at the given stress and creep strain | 1/h
 strain | Here the total one, with the strain $\strain_0$ from earlier dwells
 $g$ | reciprocal ductility as a function of the stress | none
 </symbols>
 <div class="statement" id="hardening"><h3>Theorem: larger factor with strain hardening</h3><status kind="proved" by="Part1.sh_twoStage_damage_mono_Z Part1.shFloor_general_damage_mono_Z Part1.twoStageRate_floorLaw"></status>
-<p>Let $E\gt0$, $0\lt\followup_1\le\followup_2$, $\strain_0\ge0$ and $\dwelltime\ge0$. A larger factor never gives less damage in each of these two cases.</p>
+<p>Let $E\gt0$, $0\lt\followup_1\le\followup_2$, $\strain_0\ge0$ and $\dwelltime\ge0$. Let both dwells satisfy [[:e4]] at every time between the start and the end, and let their creep strain be greater than $\strain_0$ at every time after the start. A larger factor never gives less damage in each of these two cases.</p>
 <ol>
 <li><b>No primary stress, ductility that depends on the creep rate.</b> The creep rate is the larger one of a primary rate $\norton_1\sigma^n/(\strain)^m$ and a secondary rate $\norton_2\sigma^k$ with $\norton_1,\norton_2\gt0$, $1\le k\le n$ and $m\ge0$, and $\startstress\gt0$. The ductility is the power law with $\ductilityfactor\gt0$, $\ductilityrate\le1$ and $\ductilitystress\ge0$ between positive constant shelves.</li>
-<li><b>Primary stress, ductility that depends on the stress only.</b> $\primarystress\le\startstress$. The creep rate is continuous for $\sigma\ge\primarystress$ and $\strain\gt\strain_0$, does not decrease with the stress, is positive at $\primarystress$, and both the creep rate and its excess over the rate at $\primarystress$ do not increase with the creep strain. The reciprocal ductility $g(\sigma)$ is continuous, not negative and does not decrease with the stress between $\primarystress$ and $\startstress$.</li>
+<li><b>Primary stress, ductility that depends on the stress only.</b> $\primarystress\le\startstress$. For creep strains $\strain\gt\strain_0$ the creep rate does not decrease with the stress at any stress. For $\sigma\ge\primarystress$ and $\strain\gt\strain_0$ it is positive and a continuous function of the stress and the creep strain together, and neither the creep rate nor its excess over the rate at $\primarystress$ increases with the creep strain. The reciprocal ductility $g(\sigma)$ is continuous, not negative and does not decrease with the stress between $\primarystress$ and $\startstress$.</li>
 </ol>
 <p>The creep rate of the first case with $\primarystress\gt0$ and $0\lt k\le n$ satisfies the conditions of the second.</p></div>
 <symbols>
@@ -163,15 +168,31 @@ $\eta$ | ratio $E/\followup$ | none
 </symbols>
 <lean name="Part1.shFloor_damage_not_mono_Z"></lean>
 <figure data-figure="hardening-primary"></figure>
+<h3 id="stepped">Case without a primary stress in which the rule is false</h3><status kind="proved" by="Part1.sh_damage_not_mono_Z"></status>
+<p>The first case of the theorem is for one form of the creep rate. It does not hold for every law with strain hardening. The quantities of the following example have no units: $E=\startstress=\dwelltime=1$, $\strain_0=0$, and there is no primary stress. The creep rate is 1 above the stress $4/5$, $1/2$ at a lower positive stress and 0 at zero stress. No creep occurs once the creep strain has reached $1/2$. This creep rate does not decrease with the stress and does not increase with the creep strain. The ductility is the larger one of 1 and twice the creep rate. The damage is $2/5$ for $\followup=1$, $3/10$ for $\followup=2$ and $1/4$ without relaxation.</p>
+<p><b>Explanation.</b> While the material creeps, the damage rate is $1/2$ at both creep rates. The damage is therefore half the time in which the material creeps. A larger factor keeps the stress high for longer, and the creep strain $1/2$ is reached earlier.</p>
+<ol class="proof">
+<li><h4>Damage rate</h4><p>At the creep rate 1 the ductility is 2, at the creep rate $1/2$ it is 1. Both give the damage rate $1/2$.</p></li>
+<li><h4>Time at the higher creep rate</h4><p>The stress is $1-\strain/\followup$. It falls to $4/5$ at the creep strain $\followup/5$, which is reached at the time $\followup/5$, for $\followup=1$ and $\followup=2$.</p></li>
+<li><h4>Time at the lower creep rate</h4><p>The remaining creep strain $1/2-\followup/5$ takes the time $1-2\followup/5$. Creep ends at the time $1-\followup/5$, which is $4/5$ and $3/5$. Half of it is $2/5$ and $3/10$.</p></li>
+<li><h4>No relaxation</h4><p>The creep rate stays at 1. Creep ends at the time $1/2$, and the damage is $1/4$.</p></li>
+</ol>
+<lean name="Part1.sh_damage_not_mono_Z"></lean>
+<details class="more"><summary>Definition in Lean: creep rate of the example</summary>
+<p><code>s</code> is the stress and <code>e</code> the creep strain.</p>
+<lean name="Part1.steppedRate"></lean>
+</details>
+
 <h3>Size of the effect for a steel</h3><status kind="computed"></status>
-<p>The numbers of the example do not describe a steel. With a published creep law for Type 316H steel ([[@coules-2020]]), primary stresses of 60 to 150 MPa and dwells of 30 000 to 300 000 h, the damage decreased with a larger factor in 23 of 324 computed cases, by at most 0.8 %. In 432 cases with dwells of up to 10 000 h no decrease was found.</p>
-<p>The limit [[:e3]] also requires a creep law without strain hardening. With primary creep that starts again in each dwell, the damage increased more than in proportion to $\followup$ in 14 of 72 computed cases, by up to 37 % between two values of $\followup$.</p>
+<p>The numbers of the two examples do not describe a steel. With a published creep law for Type 316H steel ([[@coules-2020]]), primary stresses of 60 to 150 MPa and dwells of 30 000 to 300 000 h, the damage decreased with a larger factor in 23 of 324 computed cases, by at most 0.8 %. With the primary creep of this law alone and a ductility without shelves, the decrease was up to 16 %. In 432 cases with dwells of 500 and 10 000 h no decrease was found. Of these, 288 had a primary stress, of 60 or 100 MPa.</p>
+<p>The limit [[:e3]] also requires a creep law without strain hardening. With primary creep that starts again in each dwell, the damage increased more than in proportion to $\followup$ in 14 of 72 computed cases, by up to 37 % between two of the values of $\followup$ considered. These cases had no primary stress.</p>
 
 <h2>Limits</h2>
 <ul>
 <li>The follow-up factors are constant during the dwell, and the two dwells have the same stress at the start. In a component a larger follow-up factor can go together with another stress at the start.</li>
 <li>The statements concern one dwell. Hardening from earlier dwells enters only as $\strain_0$, the same in both.</li>
 <li>For a primary stress, strain hardening and a ductility that depends on the creep rate, no condition is known here under which the rule holds.</li>
+<li>Without a primary stress the rule is proved for the creep rate of the first case of the theorem. It does not hold for every creep law with strain hardening.</li>
 </ul>
 
 <h2>Exercises</h2>

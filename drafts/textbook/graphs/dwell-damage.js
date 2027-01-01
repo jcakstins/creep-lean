@@ -106,7 +106,7 @@
     controls: { s0: stressControl, t: lengthControl, Z: followControl },
     draw({ s0, t, Z, shelf }, g) {
       const d = { ...STEEL, s0, Z }, h = length(t), shelves = shelf === "yes", limit = bound(d, h, shelves), flat = Z * s0 / (d.E * d.low), f = shelves ? shelved : smooth, top = 1.15 * (shelves ? flat : limit);
-      const a = g.axes({ x: { from: 1e-3, to: 1e3, log: true, ticks: Book.decades(-3, 3), label: "creep coefficient [[$norton]]/[[$norton]]_{m}" }, y: { from: 0, to: top, ticks: marks(top), label: "damage of the dwell [[$dwelldamage]]" } });
+      const a = g.axes({ x: { from: 1e-3, to: 1e3, log: true, ticks: Book.decades(-3, 3), label: "creep coefficient [[$norton]]/[[$meannorton]]" }, y: { from: 0, to: top, ticks: marks(top), label: "damage of the dwell [[$dwelldamage]]" } });
       a.area([[0.17, 0], [6, 0], [6, top], [0.17, top]], { colour: "gold", fade: 0.13 });
       a.curve(k => f({ ...d, A: k * STEEL.A }, h), { colour: "blue", width: 3 });
       if (shelves) a.across(flat, { colour: "gold", dash: "2 4", width: 2.5 }); a.across(limit, { colour: "red", width: 2.5 });
@@ -114,9 +114,9 @@
       if (!shelves && k > 1e-3 && k < 1e3) { a.line([[k, 0], [k, limit]], { colour: "violet", dash: true, width: 1.5 }); a.point(k, limit, { colour: "violet" }); a.label(k, 0, "[[$finalstress]] = [[$worstratio]] [[$startstress]]", { dx: k > 1 ? -8 : 8, dy: -10, at: k > 1 ? "end" : "start" }); }
       a.point(1, f(d, h), { colour: "ink", size: 5 });
     },
-    legend: ({ shelf }) => [["line", "blue", "damage [[$dwelldamage]] of the dwell"], ["dash", "red", shelf === "no" ? "bound [[$mastermaximum]] [[$refdamage]], for every creep coefficient" : "bound for every creep coefficient"], ...(shelf === "no" ? [["dot", "violet", "creep coefficient that gives the greatest damage"]] : [["dash", "gold", "lower-shelf estimate [[$followup]] [[$startstress]]/([[$E]] [[$lowershelf]])"]]), ["dot", "ink", "mean creep coefficient [[$norton]]_{m}"], ["area", "gold", "0.17 to 6 times the mean: two standard deviations of published creep rates"]],
+    legend: ({ shelf }) => [["line", "blue", "damage [[$dwelldamage]] of the dwell"], ["dash", "red", shelf === "no" ? "bound [[$mastermaximum]] [[$refdamage]], for every creep coefficient" : "bound for every creep coefficient"], ...(shelf === "no" ? [["dot", "violet", "creep coefficient that gives the greatest damage"]] : [["dash", "gold", "lower-shelf estimate [[$followup]] [[$startstress]]/([[$E]] [[$lowershelf]])"]]), ["dot", "ink", "mean creep coefficient [[$meannorton]]"], ["area", "gold", "0.17 to 6 times the mean: two standard deviations of published creep rates"]],
     values({ s0, t, Z, shelf }) { const d = { ...STEEL, s0, Z }, h = length(t), shelves = shelf === "yes"; return [[num(s0 * relaxed(d, h), 0), "MPa, stress [[$finalstress]] at the end, mean creep coefficient"], [num((shelves ? shelved : smooth)(d, h), 3), "damage with the mean creep coefficient"], [upper(bound(d, h, shelves), 3), "bound, rounded up"]]; },
-    caption: ({ shelf }) => `The page calculates the damage from the closed form of the relaxation and the integral of the reciprocal ductility over the stress. Norton creep with [[$n]] = 8.2, no primary load, ductility with [[$ductilityrate]] = 0.28 and [[$ductilitystress]] = 0${shelf === "yes" ? ", shelves 0.023 and 0.40" : ""}, modulus 184.6 GPa for a multiaxial stress. Mean values for Type 316H steel at 550 °C from public documents, not assessment data.`
+    caption: ({ shelf }) => `The page calculates the damage from the closed form of the relaxation and the integral of the reciprocal ductility over the stress. Norton creep with [[$n]] = 8.2, no primary load, ductility with [[$ductilityrate]] = 0.28 and [[$ductilitystress]] = 0${shelf === "yes" ? ", shelves 0.023 and 0.40" : ""}, modulus 184.6 GPa for a multiaxial stress, an assumed value. Published mean creep law of Type 316H steel at 550 °C ([[@coules-2020]]). The ductility was read from a plot for 525 to 575 °C ([[@bradford-2014]]). No assessment data.`
   });
 
   // ---------- relaxation with elastic follow-up ----------
@@ -173,7 +173,7 @@
   // ---------- maximum of the damage ----------
   Book.figure("stress-integral", {
     alt: "Reciprocal ductility against stress. The damage is the area between the stress at the end and at the start of the dwell", height: 410,
-    controls: { k: { label: "Creep coefficient relative to the mean [[$norton]]/[[$norton]]_{m}", min: -2, max: 2, step: 0.05, value: 0, show: v => num(10 ** v, 2) }, s0: stressControl, Z: followControl },
+    controls: { k: { label: "Creep coefficient relative to the mean [[$norton]]/[[$meannorton]]", min: -2, max: 2, step: 0.05, value: 0, show: v => num(10 ** v, 2) }, s0: stressControl, Z: followControl },
     draw({ k, s0, Z }, g) {
       const mean = { ...STEEL, s0, Z }, d = { ...mean, A: mean.A * 10 ** k }, inverse = q => s => 1 / (q.B * (q.A * s ** q.n) ** q.n1), end = s0 * relaxed(d, 1500), end0 = s0 * relaxed(mean, 1500), top = 150, cut = v => Math.min(v, top), q = inverse(d), q0 = inverse(mean);
       const a = g.axes({ x: { from: 0, to: 420, ticks: Book.ticks(0, 100, 200, 300, 400), label: "stress [[$sigma]] in MPa" }, y: { from: 0, to: top, ticks: Book.ticks(0, 50, 100, 150), label: "reciprocal ductility 1/[[$ductility]]" } });
@@ -182,7 +182,7 @@
     },
     legend: () => [["line", "blue", "1/[[$ductility]] as a function of the stress in the dwell"], ["area", "blue", "area. Multiplied by [[$followup]]/[[$E]] it is the damage [[$dwelldamage]]"], ["dash", "soft", "the same for the mean creep coefficient, with the stress at its end"]],
     values({ k, s0, Z }) { const mean = { ...STEEL, s0, Z }, d = { ...mean, A: mean.A * 10 ** k }; return [[num(smooth(d, 1500), 3), "damage [[$dwelldamage]] of the dwell"], [num(smooth(mean, 1500), 3), "with the mean creep coefficient"], [num(relaxed(d, 1500), 2), `relaxation ratio [[$relaxationratio]]. The damage is greatest at [[$worstratio]] = ${num(worst(d.n, d.n1, 0), 2)}`]]; },
-    caption: () => "Calculation with the closed form: Norton creep with [[$n]] = 8.2, 1500 h, no primary load, [[$ductilityrate]] = 0.28, [[$ductilitystress]] = 0, no shelves, modulus 184.6 GPa. A higher creep coefficient widens the area to the left and lowers its upper edge."
+    caption: () => "Calculation with the closed form: Norton creep with [[$n]] = 8.2, 1500 h, no primary load, [[$ductilityrate]] = 0.28, [[$ductilitystress]] = 0, no shelves, modulus 184.6 GPa. A higher creep coefficient widens the area to the left and lowers its upper edge. The graph is cut at 150. The damage below it is calculated from the whole area."
   });
 
   Book.figure("master-curve", {
@@ -219,7 +219,7 @@
     controls: { n1: { label: "Rate exponent of the ductility [[$ductilityrate]]", min: 0, max: 1, step: 0.02, value: 0.28 }, s0: stressControl, t: lengthControl },
     draw({ n1, s0, t }, g) {
       const w = g.width, narrow = w < 640, h = length(t), d = { ...STEEL, s0, Z: 3, n1, B: STEEL.low / 1.08e-5 ** n1 }, k = logGrid(1e-3, 1e3, 120), at = c => ({ ...d, A: c * d.A }), damage = k.map(c => smooth(at(c), h)), gain = k.map(c => { const e = at(c), r = e.A * (s0 * relaxed(e, h)) ** e.n; return h * r / (e.B * r ** n1); }), loss = damage.map(v => n1 * v);
-      const top1 = 1.1 * Math.max(...damage), top2 = 1.1 * Math.max(...gain, ...loss), x = { from: 1e-3, to: 1e3, log: true, ticks: Book.decades(-3, 3), label: "creep coefficient [[$norton]]/[[$norton]]_{m}" };
+      const top1 = 1.1 * Math.max(...damage), top2 = 1.1 * Math.max(...gain, ...loss), x = { from: 1e-3, to: 1e3, log: true, ticks: Book.decades(-3, 3), label: "creep coefficient [[$norton]]/[[$meannorton]]" };
       const a = g.axes({ x, y: { from: 0, to: top1, ticks: marks(top1), label: "damage [[$dwelldamage]]" }, box: narrow ? [54, 34, w - 14, 270] : [54, 34, w * 0.5 - 14, 330] }), b = g.axes({ x, y: { from: 0, to: top2, ticks: marks(top2), label: "gain and loss" }, box: narrow ? [54, 354, w - 14, 590] : [w * 0.5 + 52, 34, w - 14, 330] });
       a.line(k.map((c, i) => [c, damage[i]]), { colour: "blue", width: 3 }); b.line(k.map((c, i) => [c, gain[i]]), { colour: "red", width: 3 }); b.line(k.map((c, i) => [c, loss[i]]), { colour: "gold", width: 3 });
       const c = n1 > 0 && n1 < 1 ? coefficient(d, worst(d.n, n1, 0), h) / d.A : 0;
@@ -234,12 +234,12 @@
     controls: { s0: stressControl, t: lengthControl, F: { label: "Scatter of the creep coefficient: factor on each side", min: 1.5, max: 20, step: 0.5, value: 5 } },
     draw({ s0, t, F }, g) {
       const h = length(t), all = models({ s0 }), at = (m, k) => smooth({ ...m, A: k * STEEL.A }, h), top = 1.12 * Math.max(...all.flatMap(([, m]) => logGrid(1 / F, F, 20).map(k => at(m, k))));
-      const a = g.axes({ x: { from: 0.02, to: 50, log: true, ticks: [[0.1, "0.1"], [1, "1"], [10, "10"]], label: "creep coefficient [[$norton]]/[[$norton]]_{m}" }, y: { from: 0, to: top, ticks: marks(top), label: "damage of the dwell [[$dwelldamage]]" } });
+      const a = g.axes({ x: { from: 0.02, to: 50, log: true, ticks: [[0.1, "0.1"], [1, "1"], [10, "10"]], label: "creep coefficient [[$norton]]/[[$meannorton]]" }, y: { from: 0, to: top, ticks: marks(top), label: "damage of the dwell [[$dwelldamage]]" } });
       a.area([[1 / F, 0], [F, 0], [F, top], [1 / F, top]], { colour: "gold", fade: 0.15 });
       for (const [c, m] of all) { const inner = c === "violet" ? Math.min(F, Math.max(1 / F, coefficient(m, worst(m.n, m.n1, m.m1), h) / STEEL.A)) : c === "blue" ? F : 1 / F; a.line(logGrid(0.02, 50, 160).map(k => [k, at(m, k)]), { colour: c, width: 3 }); a.point(inner, at(m, inner), { colour: c }); }
       a.point(1, at(all[1][1], 1), { colour: "ink", size: 5 });
     },
-    legend: () => [["line", "blue", "ductility as a function of the stress, [[$ductilityrate]] = 0"], ["line", "violet", "ductility as a function of the creep rate, [[$ductilityrate]] = 0.28"], ["line", "red", "damage rate as a function of the stress, [[$ductilityrate]] = 1"], ["dot", "soft", "in the colour of each model: greatest damage within the scatter"], ["area", "gold", "scatter of the creep coefficient"], ["dot", "ink", "tested cast, [[$norton]] = [[$norton]]_{m}"]],
+    legend: () => [["line", "blue", "ductility as a function of the stress, [[$ductilityrate]] = 0"], ["line", "violet", "ductility as a function of the creep rate, [[$ductilityrate]] = 0.28"], ["line", "red", "damage rate as a function of the stress, [[$ductilityrate]] = 1"], ["dot", "soft", "in the colour of each model: greatest damage within the scatter"], ["area", "gold", "scatter of the creep coefficient"], ["dot", "ink", "tested cast, [[$norton]] = [[$meannorton]]"]],
     caption: () => "Calculation with the closed form: Norton creep with [[$n]] = 8.2, [[$followup]] = 3, no primary load, no shelves. The three models have the same [[$damagepower]] = −1.296 and, for the tested cast, the same ductility at each stress, so that they give the same damage for every dwell of the tested cast. Their stress exponents [[$ductilitystress]] are −2.296, 0 and 5.904."
   });
 

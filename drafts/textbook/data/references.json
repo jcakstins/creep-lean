@@ -1559,5 +1559,34 @@
   "year": 2014,
   "title": "Tutorial Session 23: T73S06 (Creep Rupture / R5V6): Creep Mechanisms",
   "url": "http://rickbradford.co.uk/T73S06TutorialNotes23.pdf"
+ },
+ {
+  "key": "zentuti-2020",
+  "authors": [
+   "N. A. Zentuti",
+   "J. D. Booker",
+   "R. A. W. Bradford",
+   "C. E. Truman"
+  ],
+  "year": 2020,
+  "title": "Probabilistic structural integrity: methodology and case-study in the creep regime",
+  "journal": "Materials at High Temperatures",
+  "volume": "37",
+  "pages": "101–113",
+  "doi": "10.1080/09603409.2019.1709731"
+ },
+ {
+  "key": "chavoshi-2021",
+  "authors": [
+   "S. Zare Chavoshi",
+   "R. Bradford",
+   "J. Booker"
+  ],
+  "year": 2021,
+  "title": "A validated approach for probabilistic structural integrity design code implementation",
+  "journal": "Engineering Fracture Mechanics",
+  "volume": "257",
+  "pages": "108028",
+  "doi": "10.1016/j.engfracmech.2021.108028"
  }
 ]

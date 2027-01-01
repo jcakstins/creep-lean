@@ -3,16 +3,22 @@ results of series/papers/part-1-elastic-follow-up.
 
 From drafts/textbook: python3 data/dwell-damage.py
 
-It writes data/dwell-damage.json (tables) and data/dwell-damage-tests.json (points of a graph) and
-calculates nothing new. A bound is rounded up, and every other number to the nearest digit.
+It writes data/dwell-damage.json (tables) and data/dwell-damage-tests.json (points of a graph). Two
+tables are calculated here: a follow-up factor that varies, and a dwell with a primary stress. All
+other numbers are stored results. A bound is rounded up, every other number to the nearest digit.
 """
 
 import json
 import math
+from itertools import pairwise
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PAPERS = HERE.parents[2] / "series" / "papers"
+
+
+# the example of the chapter: Type 316H steel at 550 °C, in MPa and h
+MODULUS, NORTON, EXPONENT, START, HOURS = 184.6e3, 5.28e-26, 8.2, 300.0, 1500.0
 
 
 def fixed(value, digits, way=round):
@@ -107,6 +113,64 @@ def difference(study):
     return table(head, rows)
 
 
+def dwell(factor, ductility, primary=0.0, scale=1.0, steps=20_000):
+    """Stress at the end and damage of a dwell, by the Runge-Kutta method in steps of equal ratio.
+    `factor(t)` is the follow-up factor and `ductility(rate)` a function of the creep rate."""
+
+    def creep(stress):
+        return scale * NORTON * stress**EXPONENT
+
+    def slopes(t, stress):
+        rate = creep(stress)
+        return -MODULUS / factor(t) * (rate - creep(primary)), rate / ductility(rate)
+
+    first = 1e-6
+    times = [0.0] + [first * (HOURS / first) ** (i / steps) for i in range(steps + 1)]
+    stress, damage = START, 0.0
+    for t, after in pairwise(times):
+        h = after - t
+        a = slopes(t, stress)
+        b = slopes(t + h / 2, stress + h / 2 * a[0])
+        c = slopes(t + h / 2, stress + h / 2 * b[0])
+        d = slopes(after, stress + h * c[0])
+        stress += h / 6 * (a[0] + 2 * b[0] + 2 * c[0] + d[0])
+        damage += h / 6 * (a[1] + 2 * b[1] + 2 * c[1] + d[1])
+    return stress, damage
+
+
+def variable():
+    """A damage rate that decreases with the stress between the shelves."""
+    factors = (
+        ("3", lambda t: 3.0),
+        ("20", lambda t: 20.0),
+        ("$6+2\\sin(t/100\\,\\mathrm{h})$", lambda t: 6 + 2 * math.sin(t / 100)),
+    )
+    rows = []
+    for name, factor in factors:
+        stress, damage = dwell(
+            factor, lambda rate: min(0.40, max(0.023, 0.023 * (rate / 1e-6) ** 2))
+        )
+        rows.append([name, fixed(stress, 0), fixed(damage, 4)])
+    return table(["Follow-up factor", "Stress at the end in MPa", "Damage"], rows)
+
+
+def primary():
+    """The dwell of the example, with and without a primary stress of 150 MPa."""
+    rows = []
+    for scale in (1, 6, 100):
+        found = [
+            dwell(lambda t: 3.0, lambda rate: 0.023 * (rate / 1.08e-5) ** 0.28, held, scale)[1]
+            for held in (0.0, 150.0)
+        ]
+        rows.append([f"{scale}"] + [fixed(damage, 3) for damage in found])
+    head = [
+        "Creep coefficient relative to the mean",
+        "Damage without a primary stress",
+        "Damage with a primary stress of 150 MPa",
+    ]
+    return table(head, rows)
+
+
 def main():
     (path,) = PAPERS.glob("part-1-*/paper/results.json")
     study = json.loads(path.read_text())
@@ -114,6 +178,8 @@ def main():
         "bound": bounds(study),
         "exponents": exponents(study),
         "difference": difference(study),
+        "variable": variable(),
+        "primary": primary(),
     }
     for name, content in (
         ("dwell-damage", {"tables": tables}),

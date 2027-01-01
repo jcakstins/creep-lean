@@ -38,7 +38,7 @@ varepsilon
 <h2>Equation for the stress</h2>
 <p>Differentiation of [[:e2]] with respect to time and the creep law $\rate=\creeplaw(\sigma)$ give</p>
 <eq id="e4">\frac{\dd\sigma}{\dd t}=-\frac{E}{\followup}\,\creeplaw(\sigma),\qquad \sigma(0)=\startstress</eq>
-<p>for $0\le t\le\dwelltime$.</p>
+<p>for $0\le t\lt\dwelltime$.</p>
 <p>A <em>dwell</em> is a continuous function $\sigma(t)$ that satisfies [[:e4]], where the derivative is taken to the right. $\creeplaw$ is the creep rate as a function of the stress only. The creep law then has no strain hardening. For a multiaxial stress state $\sigma$ is the equivalent stress $\mises$, $\strain$ the equivalent creep strain and $E$ is replaced by $\equivalentmodulus=3E/(2(1+\nu))$, if the directions of the stress do not change ([[@ainsworth-2006]]).</p>
 <symbols>
 creeplaw
@@ -76,13 +76,23 @@ $s$ | time as the variable of integration | h
 <lean name="Part1.IsDwell"></lean>
 <lean name="Part1.creepStrain"></lean>
 </details>
-<h3>Variable follow-up factor</h3><status kind="proved" by="Part1.stress_sandwich"></status>
-<p>Let $E$ be positive, let the creep law not decrease with the stress, $\creeplaw(0)=0$ and $\startstress\ge0$. If $\followup(t)$ stays between two positive numbers during the dwell, the stress at every time lies between the stresses of two dwells with these two numbers as constant factors. The lower number gives the lower stress. An assessment with two constant factors therefore encloses a factor that varies.</p>
+<h3>Variable follow-up factor</h3><status kind="proved" by="Part1.stress_sandwich Part1.integral_sandwich"></status>
+<p>Let $E$ be positive, let the creep law not decrease with the stress, $\creeplaw(0)=0$ and $\startstress\ge0$. Let $\followup(t)$ stay between two positive numbers during the dwell, and compare the dwell with two dwells that have these two numbers as constant factors.</p>
+<ol>
+<li>At every time the stress lies between the stresses of these two dwells. The lower number gives the lower stress.</li>
+<li>The integral over the dwell of a quantity that is a function of the stress and does not decrease with it between 0 and $\startstress$ lies between the two integrals for the constant factors.</li>
+</ol>
+<p>The creep rate is such a quantity. Two calculations with constant factors therefore enclose the stress and the creep strain of a dwell with a variable factor. They enclose its damage if the damage rate does not decrease with the stress.</p>
 <lean name="Part1.stress_sandwich"></lean>
+<lean name="Part1.integral_sandwich"></lean>
+<h3>Damage that is not enclosed</h3><status kind="computed"></status>
+<p>If the damage rate decreases with the stress in a part of the range, the damage for a variable factor can lie outside of the two values. In the following example the ductility increases with the square of the creep rate, from 0.023 at $10^{-6}$ per hour and below to 0.40. This ductility is assumed for the example and does not describe a steel. The creep law is that of the example with numbers below, $\startstress=300$ MPa and $\dwelltime=1500$ h. The variable factor stays between 4 and 8, hence also between 3 and 20.</p>
+<div class="scroll"><datatable file="dwell-damage" name="variable"></datatable></div>
+<p>The stress at the end of the dwell with the variable factor lies between the other two. Its damage is larger than both.</p>
 
 <h2>Solution for Norton creep</h2>
-<div class="statement"><h3>Theorem: relaxation with Norton creep</h3><status kind="proved" by="Part1.nortonRelax_isDwell DwellNotes.relax_iff"></status>
-<p>Let $\creeplaw(\sigma)=\norton\sigma^n$ with $n\gt1$, and let $E$, $\norton$, $\startstress$ and the constant $\followup$ be positive. Then the dwell is</p>
+<div class="statement"><h3>Theorem: relaxation with Norton creep</h3><status kind="proved" by="Part1.nortonRelax_isDwell Part1.dwell_unique DwellNotes.relax_iff"></status>
+<p>Let $\creeplaw(\sigma)=\norton\sigma^n$ with $n\gt1$. For a negative stress $\sigma^n$ denotes $-|\sigma|^n$, so that the creep rate has the sign of the stress. Let $E$, $\norton$, $\startstress$ and the constant $\followup$ be positive. Then the dwell is</p>
 <eq id="e5">\begin{aligned}\frac{\sigma(t)}{\startstress}&=\Bigl(1+\frac{t}{t_0}\Bigr)^{-1/(n-1)},\\ t_0&=\frac{\followup}{(n-1)\,E\,\norton\,\startstress^{\,n-1}}\end{aligned}</eq>
 <p>The stress has fallen to the part $\relaxationratio\gt0$ of its initial value at the time $t\ge0$ exactly if</p>
 <eq id="e6">\frac{t}{t_0}=\relaxationratio^{\,1-n}-1</eq></div>
@@ -107,7 +117,7 @@ $t_0$ | characteristic time of the relaxation | h
 <lean name="Part1.nortonRelax"></lean>
 </details>
 <h3>Example with numbers</h3><status kind="computed"></status>
-<p>Type 316H steel at 550 °C with $\norton=5.28\times10^{-26}$ (MPa, h), $n=8.2$, the modulus 184.6 GPa of a multiaxial stress, $\startstress=300$ MPa and $\followup=3$. The characteristic time is $t_0=62.5$ h. The stress is 294 MPa after 10 h, 263 MPa after 100 h and 192 MPa after 1500 h. The creep rate has then fallen by a factor of 39, and the creep strain is $1.76\times10^{-3}$. The time for a further decrease becomes longer and longer. To half of the initial stress it takes 9100 h. In the graph the creep rate at 300 MPa is set in steps. At the start it is $1.0\times10^{-5}$ per hour instead of $1.08\times10^{-5}$, so that the values differ slightly.</p>
+<p>Type 316H steel at 550 °C with $\norton=5.28\times10^{-26}$ (MPa, h) and $n=8.2$, the secondary creep of a published mean law ([[@coules-2020]]), $\startstress=300$ MPa and $\followup=3$. The modulus is $\equivalentmodulus=184.6$ GPa. It belongs to $E=160$ GPa and $\nu=0.3$, which are assumed round values. The characteristic time is $t_0=62.5$ h. The stress is 294 MPa after 10 h, 263 MPa after 100 h and 192 MPa after 1500 h. The creep rate has then fallen by a factor of 39, and the creep strain is $1.76\times10^{-3}$. The time for a further decrease becomes longer and longer. To half of the initial stress it takes 9100 h. In the graph the creep rate at 300 MPa is set in steps. At the start it is $1.0\times10^{-5}$ per hour instead of $1.08\times10^{-5}$, so that the values differ slightly.</p>
 <figure data-figure="relaxation-solution"></figure>
 
 <h2>Primary stress</h2>
@@ -139,16 +149,16 @@ primarystress
 <lean name="Part1.IsFloorDwell"></lean>
 </details>
 <h3>Existence</h3><status kind="proved" by="Part1.norton_exists_dwell"></status>
-<p>The theorems speak of a dwell and would be empty if there were none. For Norton creep with $\norton\ge0$ and $n\ge1$ and a positive modulus, a dwell of every length exists for every positive and continuous $\followup(t)$ and every $\startstress\ge0$, and with a primary stress for every constant $\followup\gt0$ and every $\primarystress\le\startstress$.</p>
+<p>The theorems speak of a dwell and would be empty if there were none. For Norton creep with $\norton\ge0$ and $n\ge1$, with the same meaning of $\sigma^n$ for a negative stress, and a positive modulus, a dwell of every length exists for every positive and continuous $\followup(t)$ and every $\startstress\ge0$, and with a primary stress for every constant $\followup\gt0$ and every $\primarystress\le\startstress$.</p>
 <lean name="Part1.norton_exists_dwell"></lean>
 
 <h2>Comparison with relaxation tests</h2><status kind="data"></status>
 <p>Relaxation tests on Type 316H steel have been published with a fixed strain, $\followup=1$ ([[@wang-2016]]), and with springs in series with the specimen ([[@wang-2018]]). The springs take the place of the elastic bar. The graph compares the measured stress at the end of 18 tests with the integration of the equation for the stress and a published mean creep law ([[@coules-2020]]). No parameter was fitted.</p>
 <figure data-figure="relaxation-tests"></figure>
 <p>With primary and secondary creep, 17 of the 18 values differ by at most 16 MPa and one by 22 MPa. With secondary creep alone the calculated stress is too high in all 18 tests, by up to 45 MPa, as the second choice of the graph shows. Norton creep, for which the closed results of the following sections hold, is therefore a simplification of the creep law.</p>
-<p>The tests also show the effect of $\followup$ itself. The table gives the difference of the stress after 1000 h between tests with $\followup=21$ and $\followup=1.2$ from the same start.</p>
+<p>The tests also show the effect of $\followup$ itself. The table gives the difference of the stress after 1000 h between tests with follow-up factors of about 21 and about 1.2 from nearly the same start, in the round numbers of the source ([[@wang-2018]]).</p>
 <div class="scroll"><datatable file="dwell-damage" name="difference"></datatable></div>
-<p>A larger follow-up factor gives a higher stress after 1000 h in all three pairs. This agrees with the statement on a variable factor. The calculated differences are larger than the measured ones by about a fifth to a quarter.</p>
+<p>A larger follow-up factor gives a higher stress after 1000 h in all three pairs. This agrees with the order of two dwells in [[follow-up-factor]]. The calculated differences are larger than the measured ones by about a fifth to a quarter.</p>
 
 <h2>Limits</h2>
 <ul>

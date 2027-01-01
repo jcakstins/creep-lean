@@ -110,33 +110,35 @@ primarystress
 <tr><td><a href="conservative-law.html#held">Mean stress that does not relax</a></td><td>The damage has no upper limit when $\norton$ increases. From a critical held ratio $\criticalheld$ on, the damage never decreases with an increasing $\norton$</td><td>Norton creep without a primary stress. Ductility [[:e3]] without shelves, times an exponential multiaxial factor. A constant part of the mean stress, $\heldratio\gt0$. First statement: $\ductilityrate\le1$. Second: $0\lt\ductilityrate\lt1$, $\ductilitystress\ge0$</td><td>Proved in Lean</td></tr>
 <tr><td><a href="follow-up-factor.html#norton">Follow-up factor, Norton creep</a></td><td>A larger $\followup$ never reduces the damage if $\damagerateexponent\ge0$. Without shelves and primary stress, only then</td><td>Norton creep. Ductility [[:e3]], with constant shelves also with a primary stress $\primarystress\ge0$ that is not above $\startstress$</td><td>Proved in Lean</td></tr>
 <tr><td><a href="follow-up-factor.html#proportion">Follow-up factor, upper limit</a></td><td>The damage increases at most in proportion to $\followup$</td><td>Creep law without strain hardening, continuous, not decreasing, zero at zero stress. No primary stress. $1/\ductility$ continuous and not negative along the dwell</td><td>Proved in Lean</td></tr>
-<tr><td><a href="follow-up-factor.html#counterexample">Follow-up factor, strain hardening</a></td><td>With a primary stress, strain hardening and a ductility that depends on the creep rate, a larger $\followup$ can reduce the damage</td><td>One example with numbers that do not describe a steel</td><td>Proved in Lean</td></tr>
+<tr><td><a href="follow-up-factor.html#hardening">Follow-up factor, strain hardening</a></td><td>A larger $\followup$ never reduces the damage in two cases</td><td>First case: no primary stress, creep at the larger one of a primary and a secondary rate, both powers of the stress, and a ductility [[:e3]] with constant shelves, $\ductilityrate\le1$ and $\ductilitystress\ge0$. Second case: a primary stress and a ductility that depends on the stress only and does not increase with it. The further conditions are at the theorem</td><td>Proved in Lean</td></tr>
+<tr><td><a href="follow-up-factor.html#counterexample">Counterexamples with strain hardening</a></td><td>A larger $\followup$ can reduce the damage</td><td>Two examples with numbers that do not describe a steel: one with a primary stress and a ductility that depends on the creep rate, one without a primary stress and with a creep rate that has a step</td><td>Proved in Lean</td></tr>
 </tbody></table></div>
 
 <h3>Example: one dwell and every creep coefficient</h3><status kind="computed"></status>
 <figure data-figure="damage-against-rate"></figure>
 <symbols>
-$\norton_{\mathrm{m}}$ | mean creep coefficient, $5.28\times10^{-26}$ for Type 316H steel at 550 °C | 1/(h MPa$^n$)
+meannorton | For Type 316H steel at 550 °C it is $5.28\times10^{-26}$
 </symbols>
-<p>For the values at the start, the damage of the mean creep coefficient is below the greatest possible one, and a creep coefficient about 11 times the mean gives the greatest damage without shelves. This is outside the scatter of published creep rates. In a dwell of 10 000 h the greatest damage belongs to about twice the mean, which is inside the scatter. An increase beyond this value reduces the damage again. The bound does not need a creep coefficient, but it needs the creep exponent $n$. The published creep law is that in [[@coules-2020()]]. The scatter of two standard deviations, a factor of 0.17 to 6, is that of published creep rates.</p>
-<p>The table gives the same comparison for five stresses at the start, with shelves, $\followup=3$ and a dwell of 1500 h. Both bounds are rounded up.</p>
+<p>For the values at the start, the damage of the mean creep coefficient is below the greatest possible one, and a creep coefficient about 11 times the mean gives the greatest damage without shelves. This is outside the scatter of published creep rates. In a dwell of 10 000 h the greatest damage belongs to about twice the mean, which is inside the scatter. An increase beyond this value reduces the damage again. The bound does not need a creep coefficient, but it needs the creep exponent $n$. The published creep law is that in [[@coules-2020()]]. A published scatter of 0.38 in the decimal logarithm of the creep rate ([[@zentuti-2020]], [[@chavoshi-2021]]) is read here as one standard deviation. Two standard deviations are then the factors 0.17 to 6.</p>
+<p>The table gives the same comparison for five stresses at the start, with shelves, $\followup=3$ and a dwell of 1500 h. The 21 creep coefficients are 0.01 to 1000 times the mean. Both bounds are rounded up.</p>
 <div class="scroll"><datatable file="dwell-damage" name="bound"></datatable></div>
 <p>For these cases the bound is 11 to 31 % below the lower-shelf estimate. All values of the damage depend on the lower shelf of the ductility, which has not been measured at 550 °C for this steel: ductility data at this temperature exist only at high stress, and the three regimes are assumed by analogy with higher temperatures ([[@wen-2016]]).</p>
 
 <h2>Use in an assessment</h2>
-<p>The statements below follow from the theorems. They do not replace a procedure.</p>
+<p>Each statement below repeats a theorem for a user and links to it. They do not replace a procedure.</p>
 <ul>
-<li><b>Before the creep law is chosen</b>, the dependence of the ductility has to be identified. If the ductility depends on the stress only, or is on one constant shelf for every creep law of the band, the highest creep rate is conservative for a creep law without strain hardening whose scatter is a factor.</li>
-<li><b>Screening.</b> If the stress at the start, $\followup$, the length of the dwell, $n$ and a power law of the ductility with constant shelves are known, the bound of the table limits the damage without a creep coefficient and without a relaxation calculation. It holds for Norton creep without a primary stress. It is lower than the classical estimate only for short dwells.</li>
-<li><b>Constraint.</b> Below a surface or near a weld, part of the mean stress may not relax. Then the screening bound does not hold.</li>
+<li><b>Before the creep law is chosen</b>, the dependence of the ductility has to be identified. Let the creep rate have no strain hardening, not decrease with the stress and be zero at zero stress, and let it scatter by one factor that is the same at all stresses, while all other quantities are fixed. The highest creep rate is then conservative if the ductility is a continuous function of the stress only, for example one constant shelf for every creep law of the band (<a href="conservative-law.html#types">proof and general creep laws</a>). For Norton creep without a primary stress and a ductility [[:e3]] without shelves with $0\lt\ductilityrate\lt1$ and $\ductilitystress\ge0$, neither end of the band is conservative in every case.</li>
+<li><b>Screening.</b> If the stress at the start, $\followup$, the length of the dwell, $n$ and a power law of the ductility with constant shelves are known, the bound of the table limits the damage without a creep coefficient and without a relaxation calculation (<a href="damage-maximum.html#shelves">proof</a>). It holds for Norton creep without a primary stress, a constant follow-up factor, $0\lt\ductilityrate\lt1$ and $\ductilitystress\ge0$. It is lower than the classical estimate only for short dwells.</li>
+<li><b>Constraint.</b> Below a surface or near a weld, part of the mean stress may not relax. The value $\mastermaximum\refdamage+\followup\startstress/(E\uppershelf)$ is then not proved to be a bound, and without shelves there is none for an exponential multiaxial factor, a constant tensile part of the mean stress and $\ductilityrate\le1$ (<a href="conservative-law.html#held">proof</a>). The lower-shelf estimate [[:e4]] remains valid if the ductility, with the effect of the mean stress, is at least $\lowershelf$ during the whole dwell.</li>
 </ul>
 
 <h2>Comparison with tests</h2>
 <status kind="data">Supported by data: the relaxation equation</status>
-<p>The relaxation equation was compared with 18 published tests on Type 316H steel ([[^elastic-follow-up]]). With primary and secondary creep from a published mean law, the calculated stress at the end is within 16 MPa of the measured one in 17 tests. The measured ratios of the stress at the end to that at the start lie between 0.41 and 0.89, on both sides of $\worstratio=0.454$, the value for $n=8.2$, $\ductilityrate=0.28$ and $\ductilitystress=0$. Dwells of this kind therefore lie on both sides of the maximum in this model. No published test was found that varies only the creep rate and measures the damage of a dwell. The main results are statements about the model and have not been tested on a steel.</p>
+<p>The relaxation equation was compared with 18 published tests on Type 316H steel ([[^elastic-follow-up]]). With primary and secondary creep from a published mean law, the calculated stress at the end is within 16 MPa of the measured one in 17 tests. The measured ratios of the stress at the end to that at the start lie between 0.41 and 0.89. One of the 18 is below $\worstratio=0.454$, the value for $n=8.2$, $\ductilityrate=0.28$ and $\ductilitystress=0$. Primary creep contributes to the relaxation in these tests. With the secondary creep of the same law alone, the calculated ratio is above $\worstratio$ in all 18. The theorem on the greatest damage therefore describes these tests in form only. No published test was found that varies only the creep rate and measures the damage of a dwell. The main results are statements about the model and have not been tested on a steel.</p>
 
 <h2>Further results</h2>
-<p>These statements are also proved in Lean. Their proofs are in the folder at the end of the page.</p>
+<status kind="proved" by="Part1.exists_dwell Part1.norton_exists_dwell Part1.stress_sandwich Part1.integral_le_no_relaxation Part1.floor_dominates_clip Part1.floor_stress_mono_primary Part1.bounding_cycle Part1.nortonSmdeDamage_deriv_A_neg_of_long_dwell Part1.nortonSmdeR5Damage_le Part1.nortonSmdeShelvedDamage_hasDerivAt_A Part1.inverse_stress_rupture_exponents Part1.record_damage_eq"></status>
+<p>The modulus $E$ and the follow-up factor are positive where they occur. The statements in Lean follow in the order of the rows.</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Statement</th><th>Conditions</th></tr></thead><tbody>
 <tr><td>A dwell has a stress history</td><td>Creep law that does not decrease, is zero at some stress not above $\startstress$ and is locally Lipschitz between the two; $\followup(t)$ positive and continuous. Norton creep with $n\ge1$ is an example</td></tr>
 <tr><td>If $\followup(t)$ varies between two values, the stress lies between the stresses for these two constants</td><td>Creep law that does not decrease and is zero at zero stress; $\startstress\ge0$</td></tr>
@@ -144,12 +146,26 @@ $\norton_{\mathrm{m}}$ | mean creep coefficient, $5.28\times10^{-26}$ for Type 3
 <tr><td>Relaxation without regard to the primary stress, and then a hold at $\primarystress$, does not overestimate the stress</td><td>As above, $0\le\primarystress\le\startstress$, the same $\followup$</td></tr>
 <tr><td>The stress with a primary load does not decrease if the primary stress or the stress at the start is increased</td><td>Creep law that does not decrease; primary stresses not above the stresses at the start</td></tr>
 <tr><td>Many dwells accumulate at most their number times the damage of one bounding dwell with the largest $\followup$, $\startstress$ and $\dwelltime$</td><td>One modulus, one creep law that does not decrease and is zero at zero stress, one damage rate that is not negative and does not decrease with the stress; no primary stress</td></tr>
-<tr><td>In a long dwell a higher $\norton$ reduces the damage</td><td>Norton creep without a primary stress, ductility [[:e3]] without shelves, $0\lt\ductilityrate\lt1+\ductilitystress$</td></tr>
+<tr><td>For each $\norton$ a length of the dwell exists from which on the derivative of the damage with respect to $\norton$ is negative</td><td>Norton creep without a primary stress, ductility [[:e3]] without shelves, $0\lt\ductilityrate\lt1+\ductilitystress$</td></tr>
 <tr><td>For a ductility whose lower branch is the smaller one of a shelf and a power law of the stress, the damage is at most that for [[:e3]] alone</td><td>Norton creep without a primary stress. This is the form that public notes quote from R5 ([[@bradford-2015b]])</td></tr>
 <tr><td>With shelves, the derivative of the damage with respect to $\norton$ has the form of [[^conservative-law]], with only the damage between the shelves in its second term</td><td>Norton creep without a primary stress, $0\lt\lowershelf\lt\uppershelf$, $n\,\ductilityrate\ne\ductilitystress$</td></tr>
 <tr><td>A rupture time proportional to $1/\sigma$ is described both by $\ductilityrate=\ductilitystress=1$ and by $\ductilityrate=(n-1)/n$, $\ductilitystress=0$</td><td>Norton creep with $n\gt1$, one creep coefficient</td></tr>
 <tr><td>For a stress that falls with the logarithm of time, the damage divided by $\refdamage$ depends only on the slope of the record, the relaxation ratio, $\ductilityrate$ and $\ductilitystress$</td><td>Constant $\followup$, positive stress to the end, ductility [[:e3]] without shelves</td></tr>
 </tbody></table></div>
+<details class="more"><summary>The statements as Lean reads them, in the order of the rows</summary>
+<lean name="Part1.exists_dwell"></lean>
+<lean name="Part1.norton_exists_dwell"></lean>
+<lean name="Part1.stress_sandwich"></lean>
+<lean name="Part1.integral_le_no_relaxation"></lean>
+<lean name="Part1.floor_dominates_clip"></lean>
+<lean name="Part1.floor_stress_mono_primary"></lean>
+<lean name="Part1.bounding_cycle"></lean>
+<lean name="Part1.nortonSmdeDamage_deriv_A_neg_of_long_dwell"></lean>
+<lean name="Part1.nortonSmdeR5Damage_le"></lean>
+<lean name="Part1.nortonSmdeShelvedDamage_hasDerivAt_A"></lean>
+<lean name="Part1.inverse_stress_rupture_exponents"></lean>
+<lean name="Part1.record_damage_eq"></lean>
+</details>
 
 <h2>Open points</h2>
 <status kind="open"></status>

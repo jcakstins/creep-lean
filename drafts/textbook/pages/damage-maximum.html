@@ -1,5 +1,5 @@
 <!-- known: d -->
-<p class="lead">A higher creep rate gives more creep strain in a dwell and, where the ductility increases with the creep rate, also a higher ductility. This page proves that the damage of a dwell with Norton creep therefore has a maximum with respect to the creep coefficient, and gives its value. The maximum is an upper bound that needs no creep coefficient.</p>
+<p class="lead">A higher creep rate gives more creep strain in a dwell. Where the ductility increases with the creep rate, it also gives a higher ductility at each stress. This page treats Norton creep without a primary stress and a ductility that is a power law without shelves. If the ductility increases less than in proportion to the creep rate and does not increase with the stress at a given creep rate, the damage of a dwell is proved to have a maximum with respect to the creep coefficient. The maximum is an upper bound that needs no creep coefficient.</p>
 
 <h2>Damage as an integral over the stress</h2>
 <p>The point considered has the stress $\startstress$ at the start of the dwell. The stress follows $\dd\sigma/\dd t=-(E/\followup)\,\creeplaw(\sigma)$ until the time $\dwelltime$, when it is $\finalstress$ ([[^elastic-follow-up]]). The ductility $\ductility$ is a function of the creep rate and the stress. The damage is</p>
@@ -31,7 +31,7 @@ dwelldamage
 $H$ | integral of the reciprocal ductility over the stress | MPa
 $s$ | stress as the variable of integration | MPa
 </symbols>
-<p>The differential form of this relation is Eq. 28 in [[@hales-1994()]]. In Lean <code>εf</code> is the ductility, a function of the creep rate <code>f s</code> and the stress <code>s</code>.</p>
+<p>In Eq. 28 of [[@hales-1994()]] the increment of the damage is the increment of the creep strain divided by the ductility. Equation [[:e2]] is the integral of this increment along the relaxation. In Lean <code>εf</code> is the ductility, a function of the creep rate <code>f s</code> and the stress <code>s</code>.</p>
 <lean name="Part1.dwellDamage_eq_stress_integral"></lean>
 <details class="more"><summary>Definitions in Lean: dwell and damage</summary>
 <lean name="Part1.IsDwell"></lean>
@@ -83,8 +83,9 @@ $z$ | stress divided by the stress at the start, as the variable of integration 
 <lean name="Part1.masterCurve"></lean>
 </details>
 <h3>Constant ductility</h3><status kind="proved" by="Part1.masterCurve_constant_ductility"></status>
-<p>For $\ductilityrate=\ductilitystress=0$ the master curve is $\mastercurve(\relaxationratio)=1-\relaxationratio$. The damage is then proportional to the decrease of the stress and has no maximum for $0\lt\relaxationratio\lt1$: every higher creep coefficient gives more damage.</p>
+<p>For $\ductilityrate=\ductilitystress=0$ and $n\gt1$ the master curve is $\mastercurve(\relaxationratio)=1-\relaxationratio$ for $0\lt\relaxationratio\lt1$.</p>
 <lean name="Part1.masterCurve_constant_ductility"></lean>
+<p>By [[:e5]] the damage is then $\refdamage(1-\relaxationratio)$, in proportion to the decrease of the stress. By the solution for Norton creep $\relaxationratio$ decreases when $\norton$ increases ([[^elastic-follow-up]]). Every higher creep coefficient gives more damage, and there is no maximum.</p>
 
 <h2>Greatest damage</h2>
 <div class="statement" id="maximum"><h3>Theorem: greatest damage of a dwell</h3><status kind="proved" by="Part1.nortonSmdeDamage_unimodal_A Part1.worst_case_relaxation_ratio Part1.nortonSmdeDamage_le_worst"></status>
@@ -119,7 +120,7 @@ $y_{\mathrm{m}}$ | value of $y$ at which $g$ is greatest | none
 <li><h4>Bound</h4><p>$\mastercurve(\relaxationratio)\le\mastercurve(\worstratio)$ with equality only at $\worstratio$. The factor $\refdamage$ does not contain $\norton$. The master curve [[:e5]] gives [[:e8]].</p></li>
 </ol>
 <figure data-figure="master-curve"></figure>
-<p>The value of $\worstratio$ says how a dwell has to be judged. If the stress at the end is above $\worstratio\startstress$, a higher creep coefficient increases the damage. If it is below, a higher creep coefficient reduces it. The table gives $\worstratio$ and $\mastermaximum$ for some exponents. $\mastermaximum$ is rounded up.</p>
+<p>The value of $\worstratio$ says how a dwell has to be judged. If the stress at the end is above $\worstratio\startstress$, the damage increases with the creep coefficient until the stress at the end is $\worstratio\startstress$. Beyond this value it decreases. If the stress at the end is already below $\worstratio\startstress$, every increase of the creep coefficient reduces the damage. This holds under the conditions of the theorem. The table gives $\worstratio$ and $\mastermaximum$ for some exponents. $\mastermaximum$ is rounded up.</p>
 <status kind="computed"></status>
 <div class="scroll"><datatable file="dwell-damage" name="exponents"></datatable></div>
 <p>In Lean the statement gives the solution <code>xstar</code> first, then that there is no other, and then the bound for all values of the other quantities. <code>StrictMonoOn … (Set.Ioc 0 Astar)</code> says that the function increases up to <code>Astar</code>, <code>StrictAntiOn … (Set.Ici Astar)</code> that it decreases from there on.</p>
@@ -128,11 +129,11 @@ $y_{\mathrm{m}}$ | value of $y$ at which $g$ is greatest | none
 <lean name="Part1.nortonSmdeDamage_le_worst"></lean>
 
 <h3>Example with numbers</h3><status kind="computed"></status>
-<p>Type 316H steel at 550 °C: $\startstress=300$ MPa, $\followup=3$, $\dwelltime=1500$ h, $E=184.6$ GPa, $n=8.2$, $\ductilityrate=0.28$, $\ductilitystress=0$, and $\ductilityfactor$ from the ductility 0.023 at $1.08\times10^{-5}$ per hour.</p>
+<p>Type 316H steel at 550 °C with $\startstress=300$ MPa, $\followup=3$ and $\dwelltime=1500$ h. The mean creep coefficient is $\norton=5.28\times10^{-26}$ (MPa, h) and $n=8.2$ ([[@coules-2020]]). The modulus is 184.6 GPa, an assumed value. The ductility has $\ductilityrate=0.28$ and $\ductilitystress=0$, and $\ductilityfactor$ follows from the ductility 0.023 at $1.08\times10^{-5}$ per hour. These values were read from a plot for 525 to 575 °C ([[@bradford-2014]]).</p>
 <ol>
 <li>A complete relaxation gives the creep strain $3\times300/184\,600=4.9\times10^{-3}$. The reference rate is $\refrate=3.25\times10^{-6}$ per hour.</li>
 <li>The ductility at this rate is 0.0164, and $\refdamage=0.297$.</li>
-<li>With $\mastermaximum=0.488$ the damage is at most 0.145, whatever the creep coefficient.</li>
+<li>With $\mastermaximum=0.488$ the damage is at most 0.145 for every creep coefficient, if the other quantities are unchanged.</li>
 <li>With the mean creep coefficient the stress falls to 192 MPa, $\relaxationratio=0.64$. The damage is 0.128.</li>
 </ol>
 
@@ -167,13 +168,20 @@ uppershelf
 <figure data-figure="bound-length"></figure>
 <p>A long dwell has a low reference rate and a low ductility at this rate. The bound [[:e10]] then exceeds the classical estimate [[:e9]] and is of no use. In the example above the right side of [[:e11]] is 0.517 with $\lowershelf=0.023$ and $\uppershelf=0.40$, and the left side is 0.71. The bound is 0.157 and the classical estimate 0.212. At the same stress and follow-up factor the bound is the smaller one up to dwells of about 4800 h. <status kind="computed"></status></p>
 
+<h2>Primary stress</h2><status kind="computed"></status>
+<p>With a primary stress $\primarystress$ the creep strain of a dwell has no upper limit when $\norton$ increases, and the damage can exceed [[:e8]]. The table gives the damage of the dwell of the example with numbers for three creep coefficients, without shelves. The stress follows the equation with a primary stress in [[elastic-follow-up]]. The bound [[:e8]] is 0.145.</p>
+<symbols>
+primarystress
+</symbols>
+<div class="scroll"><datatable file="dwell-damage" name="primary"></datatable></div>
+
 <h2>Limits</h2>
 <ul>
-<li><b>Primary stress.</b> With a primary stress the creep strain grows without limit, and [[:e8]] is not valid.</li>
+<li><b>Primary stress.</b> The bound [[:e8]] is proved without a primary stress. With one the damage can be larger, as the table shows.</li>
 <li><b>Creep law.</b> The proof uses Norton creep with one exponent. Primary creep is not covered.</li>
 <li><b>What scatters.</b> The bound covers the scatter of $\norton$ only. The values of $n$, $\ductilityfactor$, $\ductilityrate$ and $\ductilitystress$ have to be known, and $\ductilityfactor$ must not change with $\norton$ from cast to cast.</li>
 <li><b>Exponents.</b> For $\ductilityrate\le0$ or $\ductilityrate\ge1$ there is no such maximum in the cases treated in [[conservative-law]].</li>
-<li><b>Constraint.</b> If a part of the mean stress does not relax, the damage has no bound of this kind ([[conservative-law]]).</li>
+<li><b>Constraint.</b> The bound is for a ductility without an effect of the mean stress. If a tensile part of the mean stress does not relax and the multiaxial factor of the ductility is exponential in the ratio of the mean stress to the equivalent stress, the damage for a power law without shelves has no bound with respect to the creep coefficient ([[conservative-law]]).</li>
 </ul>
 
 <h2>Exercises</h2>

@@ -188,5 +188,6 @@
   "damagerateexponent": {"symbol": "\\n_{\\mathrm{d}}", "meaning": "stress exponent of the damage rate: $n\\,(1-\\ductilityrate)+\\ductilitystress$", "unit": "none"},
   "heldratio": {"symbol": "\\chi", "meaning": "held ratio: part of the mean stress that does not relax, multiplied by the constant of the multiaxial factor and divided by the stress at the start", "unit": "none"},
   "criticalheld": {"symbol": "\\heldratio_{\\mathrm{c}}", "meaning": "critical held ratio: smallest held ratio at which the damage never decreases when the creep coefficient increases", "unit": "none"},
-  "equivalentmodulus": {"symbol": "\\bar\\E", "meaning": "modulus between the elastic part of the equivalent strain and the equivalent stress: $3E/(2(1+\\nu))$", "unit": "MPa"}
+  "equivalentmodulus": {"symbol": "\\bar\\E", "meaning": "modulus between the elastic part of the equivalent strain and the equivalent stress: $3E/(2(1+\\nu))$", "unit": "MPa"},
+  "meannorton": {"symbol": "\\norton_{\\mathrm{m}}", "meaning": "creep coefficient of a published mean creep law", "unit": "1/(h MPa$^n$)"}
 }
