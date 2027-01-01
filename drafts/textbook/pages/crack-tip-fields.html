@@ -281,7 +281,7 @@ $k$ | factor by which the distance is divided | none
 </symbols>
 <lean name="Foundations.nearer"></lean>
 <h2>Creep zone after loading</h2>
-<p>Directly after loading the whole body is elastic and equation [[:e1]] holds. The stress is highest at the tip, so that creep strain exceeds elastic strain there first. This region is the creep zone. Its size is estimated by the distance at which the creep strain at the stress of the elastic field equals the elastic strain. The redistribution of the stress by creep is left out of this estimate.</p>
+<p>Directly after loading the whole body is elastic and equation [[:e1]] holds. The stress is highest at the tip, so that creep strain exceeds elastic strain there first. This region is the creep zone. Its size is estimated by the distance at which the creep strain at the stress of the elastic field equals the elastic strain. The redistribution of the stress by creep is left out of this estimate. It inserts the stress $\sigma_{yy}$ ahead of the tip in the laws of uniaxial tension. The creep law [[:e2]] contains the equivalent stress instead. In plane strain the equivalent stress ahead of the tip is lower than $\sigma_{yy}$, and the same estimate with it gives a smaller distance.</p>
 <figure data-figure="creep-zone-growth"></figure>
 <div class="statement"><h3>Distance of equal strains</h3><status kind="proved" by="Foundations.creepZone"></status>
 <p>Let $n>1$ and let $\norton$, $E$, $K$, $t$ and $r_{\mathrm{c}}$ be positive. Let $\sigma=K/\sqrt{2\pi r_{\mathrm{c}}}$ be the stress $\sigma_{yy}$ of the elastic field at the distance $r_{\mathrm{c}}$ ahead of the tip. If the creep strain $\norton\,\sigma^n t$ at this stress equals the elastic strain $\sigma/E$, then</p>

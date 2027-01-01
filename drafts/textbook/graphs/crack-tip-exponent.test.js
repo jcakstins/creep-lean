@@ -85,5 +85,13 @@ test("the sketch of the conjecture has the two powers and no jump", () => {
   for (const { q } of settings(figures["conjectured-field"])) {
     const f = model.conjecture(10 ** q, 10, 5), edge = 10 ** -q, slope = (x) => Math.log(f(x * 1.001) / f(x)) / Math.log(1.001);
     near(slope(edge * 2), -1 / 9, 1e-6, "outside"); near(slope(edge / 2), -1 / 4, 1e-6, "inside"); near(f(edge * 1.000001), f(edge), 1e-5, "joined");
+    assert.ok((10 * f(1e-3)) / f(1e3) < model.HIGH(5) / model.LOW, "the stress of the sketch increases far less than the limits of the criterion need");
+  }
+});
+
+test("the area of a step below the red line is the creep strain that is printed", () => {
+  for (const { n, f } of settings(figures["equal-stress-steps"])) {
+    const N = 4000, area = (from) => Array.from({ length: N }, (_, i) => model.perStress(n, f)(from * 2 ** -((i + 0.5) / N))).reduce((a, b) => a + b) / N;
+    near(area(1 / 16) / area(1), model.perStress(n, f)(1 / 16), 1e-9, "ratio of the last and the first step");
   }
 });

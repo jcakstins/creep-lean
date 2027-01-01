@@ -42,5 +42,14 @@ test("creep zone and transition time against the example of the page", () => {
   for (const t of [0.01, 0.3, 1, 10]) near(model.creepPart(t)(model.zone(t)), model.elasticPart(model.zone(t)), 1e-9, `equal strains at ${t} h`);
   near(model.STEEL.n, 11.27, 1e-3, "exponent"); near(model.STEEL.A, 5.0e-30, 0.02, "constant"); near(model.zone(1), 0.7, 0.05, "1 h"); near(model.zone(10), 1.1, 0.05, "10 h");
   assert.ok(model.creepPart(1)(0.5 * model.zone(1)) > model.elasticPart(0.5 * model.zone(1)) && model.creepPart(1)(2 * model.zone(1)) < model.elasticPart(2 * model.zone(1)), "creep strain is the larger one inside");
-  for (const C of [1e-7, 2.6e-6, 3e-5]) near(model.amplitude(model.transition(C)), C, 1e-12, "transition"); near(model.transition(2.6e-6), 48, 0.03, "example");
+  for (const C of [1e-7, 2.6e-6, 3e-5]) near(model.amplitude(model.transition(C)), C, 1e-12, "transition"); near(model.transition(model.EXAMPLE), 48, 0.03, "example");
+  assert.ok(10 ** model.LAST < model.transition(model.EXAMPLE) / 10, "all times of the creep zone are short against the transition time");
+});
+
+test("equivalent stress ahead of the tip of the elastic field, and the distance of equal strains with it", () => {
+  for (const v of [0, 0.3, 0.5]) { assert.ok(Math.abs(model.equivalent(1, 1, 2 * v) - (1 - 2 * v)) < 1e-12, "plane strain"); } near(model.equivalent(1, 1, 0), 1, 1e-12, "plane stress");
+  near(model.equivalent(...model.onEllipse(0.4, 1.3), 0), 1.3, 1e-12, "the same definition as in the graph of equal equivalent stress");
+  // both laws with the equivalent stress, at the distance that the figure prints
+  const r = model.zone(1) * model.strained ** 2, s = (model.strained * model.STEEL.K) / Math.sqrt((2 * Math.PI * r) / 1000);
+  near(model.STEEL.A * s ** model.STEEL.n, s / model.STEEL.E, 1e-9, "equal strains"); near(model.strained ** 2, 0.16, 1e-9, "factor");
 });
