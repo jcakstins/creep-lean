@@ -108,3 +108,36 @@ continuous quantity, so that the models above are linear or nonlinear regression
 is applied to one question with two outcomes: does the life exponent of a heat decrease towards long
 life by more than the polynomial of its group, that is, does the strength of the heat break down
 earlier than that of the group?
+
+## Changes after the review of the statistics
+
+The text above is the plan as it was written. The following changes were made after the evaluation, the
+reviews and a check of every conclusion in Lean. The results were known. Earlier changes are listed in
+[README.md](README.md#changes-to-the-plan).
+
+1. **P21, permutation within the grades.** The planned permutation between all compositions assumes that the
+   compositions of a group are exchangeable. Compositions of one grade are similar, and the test then declares
+   effects that do not exist (table in README.md). The parameters are now permuted only between compositions of
+   the same grade, and values and parameters are compared with the mean of the grade. The further criterion
+   (b) refers to the mean of the other compositions of the grade. The permutation between all compositions is
+   reported as a description.
+2. **P21, parameters that cannot be examined.** A parameter is examined only if its standard deviation within the
+   grades is at least half of that in the group. The rule was set after the results of the planned test were
+   known. The result with a quarter instead of a half is reported beside it.
+3. **P21, level.** An effect is called established if the criteria are met with p ≤ 0.05/15 as planned and in every
+   variant. 15 is the number of pairs of group and quantity. The plan did not state for which set of tests the
+   level of 5 % holds.
+4. **P20, limit.** The limit is the fifth largest of 499 simulated ratios instead of the 99 % quantile of 200. The
+   level under the conditions of the theorem is 1 % and not 1.5 %.
+5. **Exact test of one strength.** Added. It compares the heats in pairs and needs neither a distribution of the
+   constants of the heats nor known constants (T24 in `StatisticalInference.lean`). It is evaluated with one
+   strength for all temperatures and with a strength for each temperature. The form in pairs was chosen after
+   a test with one curve for all heats had shown several minima of the sum of squares. The latter rejected one
+   strength also for Type 304. It is not reported as a result, because the smallest sum of squares is not
+   certain. The largest permitted ratio of two strengths was 5 in a first evaluation of the pairs. It was
+   set to 10 because two strengths of the 12Cr group differ by an estimated factor of 5.3. With 5, one
+   strength with a ratio that depends on temperature was rejected for the 12Cr steels (p = 0.005). With 10 it
+   is not.
+6. **P23.** An effect is looked for in other data if it meets the criteria within the grades in every variant.
+7. **Steels with at least 0.1 % V.** The comparison among these steels had been added after the data were seen. It
+   was removed.

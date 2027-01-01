@@ -1,27 +1,39 @@
-"""Evaluates criteria P19 to P23 of plan.md and writes results.json.
+"""Evaluates criteria P19 to P23 of plan.md and the exact test, and writes results.json.
 
-python3 evaluate.py           all groups and variants (about twenty minutes on four processors)
-python3 evaluate.py --quick   few random draws, to test the program
+python3 evaluate.py             all parts, in two processes, about half an hour
+python3 evaluate.py limits      one or more parts: fits, limits, exact, checks
+python3 evaluate.py --quick     few random draws, to test the program
+
+fits     regression of each group and variant, effects of the parameters, prediction
+limits   simulated limits of the likelihood ratios (P20)
+exact    exact test of one strength (Theorem 24 of StatisticalInference.lean)
+checks   how often the permutation tests declare an effect if the values depend on the grade only
+
+results.json contains one entry for each group and variant. A part replaces its own results there.
+Every task has a fixed seed and one thread, so that a second run gives the same file.
 """
 
 import json
+import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
-from itertools import combinations, product
+from itertools import combinations
+from multiprocessing import get_context
 from pathlib import Path
 
 import heatstats as hs
 import numpy as np
-from groups import ferritic, rates, usable
-from model import GAS, Group, degree, exact, fit, free
-from scipy.stats import chi2
+from groups import ferritic, rates
+from model import GAS, POWERS, degree, exact, fit, free
 
 HERE = Path(__file__).parent
 QUICK = "--quick" in sys.argv
-DRAWS = 200 if QUICK else 5000
-SAMPLES = 10 if QUICK else 200
+DRAWS = 200 if QUICK else 5000  # permutations
+SAMPLES = 9 if QUICK else 499  # simulated likelihood ratios
+SCATTER = 99 if QUICK else 999  # simulated data of the exact test
+REPEATS = 20 if QUICK else 400  # simulated groups of the checks
+SEED = 20270101
 PLANNED = ("as planned", "lives from 100 h", "one degree more", "from 12 tests")
-LATER = ("with at least 0.1 % V",)  # added after the data were seen
 LABELS = ("strength", "exponent at equal stress", "exponent at equal life")
 NAMES = (
     "2.25Cr, life",
@@ -31,32 +43,33 @@ NAMES = (
     "2.25Cr-1Mo, rate",
     "modified 9Cr-1Mo, rate",
 )
+# a parameter is examined if at least this part of its standard deviation lies within the grades
+WITHIN = 0.5
+WIDER = 0.25  # the same, for comparison
+LEVEL = 0.05  # of the permutation tests
+FAMILIES = 15  # five groups with effects, three quantities
+GAIN = 0.05  # smallest decrease of the error of prediction
+STRONGEST = 10.0  # largest ratio of the strengths of two heats in the exact test
+FULL = [(i, j) for i in range(5) for j in range(3)]  # richest curve of the exact test
+FACTORS = {  # has each unit a strength of its own, and a factor on time?
+    "factor on time": (False, True),
+    "factor on strength": (True, False),
+    "both factors": (True, True),
+}
+
+
+def variants(name):
+    """Variants of a group. The selection by life does not apply to creep rates."""
+    return [v for v in PLANNED if "life" in name or v != "lives from 100 h"]
 
 
 def data(name, variant):
     """Group, parameters and number of the composition."""
     fewest = 12 if variant == "from 12 tests" else None
-    if variant in LATER:
-        group, params, cluster = ferritic()[name]
-        return subset(group, params, cluster, params["V"] >= 0.1)
     if "life" in name:
         kept = ferritic(100.0 if variant == "lives from 100 h" else 0.0, fewest or 8)
         return kept[name]
     return rates(fewest or 4)[name]
-
-
-def subset(group, params, cluster, keep):
-    """The same group with some of its heats."""
-    of = keep[group.heat]
-    small = Group(
-        group.names[group.heat][of], group.stress[of], group.kelvin[of], group.y[of], group.degree
-    )
-    small.grade = group.grade[keep]
-    return (
-        small,
-        usable({h: {k: v[h] for k, v in params.items()} for h in small.names}, small.names),
-        cluster[keep],
-    )
 
 
 def models(group):
@@ -102,6 +115,7 @@ def exponents(result):
     g, b = result.group, result.b[result.group.heat]
     u = (1 + b[:, 3]) * (g.x - b[:, 1])
     whole = -(g.basis(u, 1) @ result.beta) * (1 + b[:, 3])
+    falling = g.basis(u, 2) @ result.beta > 0
     y = g.parts(result.beta, result.b)[0]
     target = np.log(np.maximum(whole, 0.2))
 
@@ -115,6 +129,7 @@ def exponents(result):
 
     return {
         "not positive": int((whole <= 0).sum()),
+        "decreasing": [int(falling.sum()), len(set(g.heat[falling]))],
         "lowest": float(np.quantile(whole, 0.05)),
         "median": float(np.median(whole)),
         "highest": float(np.quantile(whole, 0.95)),
@@ -190,51 +205,83 @@ def strength_spread(result):
     return out
 
 
-def effects(group, fits, params, cluster, rng):
-    """P21 and P22 for strength and exponents."""
-    q = "" if group.single else "q"
-    wanted = {
+def stresses(result):
+    """Relative difference of the exponent divided by d, at equal stress, for each test.
+
+    For a small d it is 1 + ln(σ/σ₀) n'/n, with the common exponent n and its slope n' (Theorem 4).
+    """
+    g = result.group
+    n, slope = (g.basis(g.x, i) @ result.beta for i in (1, 2))
+    factor = 1 + g.x * slope / n
+    return [float(x) for x in np.quantile(factor, (0.05, 0.5, 0.95))] + [float((factor < 0).mean())]
+
+
+def wanted(q):
+    """Models and constants from which the strength and the exponents of the heats are taken."""
+    return {
         "strength": ("m" + q + "d, correlated", "m"),
         "exponent at equal stress": ("k" + q + "d, correlated", "d"),
         "exponent at equal life": ("m" + q + "d, correlated", "d"),
-        "strength, both factors": ("km" + q + "d", "m"),
-        "exponent, both factors": ("km" + q + "d", "d"),
     }
+
+
+def effects(group, fits, params, cluster, rng):
+    """P21 and P22 for strength and exponents."""
     out, names = {}, list(params)
-    for label, (model, effect) in wanted.items():
+    first = [np.flatnonzero(cluster == c)[0] for c in np.unique(cluster)]
+    grade = np.zeros(len(first), int)
+    if group.grade is not None:
+        grade = np.unique(group.grade[first], return_inverse=True)[1]
+    for label, (model, effect) in wanted("" if group.single else "q").items():
         value, error = free(fits[model], effect)
         spread = hs.spread_of(value, error)
         v, e, cols = hs.collapse(value, error, spread, params, cluster)
-        t, slope, limit, p, power = hs.permutation(v, e, cols, rng, DRAWS)
-        table = {}
-        for i in np.argsort(-np.abs(t)):
-            gain = 1 - np.sqrt(1 - hs.left_out(v, e, cols, int(i))[0])
-            table[names[i]] = {
-                "t": float(t[i]),
-                "slope": float(slope[i]),
-                "p": float(p[i]),
-                "smaller error": float(gain),
-                "established": bool(p[i] < 0.05 and gain >= 0.05),
-            }
+        t, slope, limit, p, _ = hs.permutation(v, e, cols, rng, DRAWS)
         best = {k: hs.left_out(v, e, cols, k) for k in ("linear", "nonlinear")}
-        kinds = None
-        if group.grade is not None:
-            first = [np.flatnonzero(cluster == c)[0] for c in np.unique(cluster)]
-            kinds = group.grade[first]
         out[label] = {
             "spread": spread,
             "limit": limit,
-            "detectable": float(power),
-            "parameters": table,
+            "parameters": {
+                names[i]: {"t": float(t[i]), "slope": float(slope[i]), "p": float(p[i])}
+                for i in np.argsort(-np.abs(t))
+            },
+            "within": within(v, e, cols, grade, names, rng),
             "predicted": {k: b[0] for k, b in best.items()},
             "most": best["linear"][1],
-            "grades": hs.between_grades(v, e, cols, kinds)
-            if kinds is not None and len(set(kinds)) > 2
-            else None,
+            "grades": hs.between_grades(v, e, cols, grade) if len(set(grade)) > 2 else None,
             "values": [
                 [float(x) for x in row] for row in zip(v, e, best["linear"][2], strict=True)
             ],
         }
+    return out
+
+
+def within(value, error, cols, grade, names, rng):
+    """Effects within the grades (Theorem 22), for one standard deviation within the grades."""
+    part = (hs.centre(np.ones(len(grade)), grade) @ cols).std(0)
+    out = {"grades": len(set(grade)), "spread": hs.spread_of(value, error, grade)}
+    out["compositions"] = sum(int((grade == g).sum()) for g in set(grade) if (grade == g).sum() > 1)
+    for least in (WITHIN, WIDER):
+        kept = np.flatnonzero(part >= least)
+        own = cols[:, kept] / part[kept]
+        t, slope, limit, p, power = hs.permutation(value, error, own, rng, DRAWS, grade)
+        gain = [hs.gain(value, error, c, grade) for c in own.T]
+        found = {
+            names[k]: {
+                "t": float(t[i]),
+                "slope": float(slope[i]),
+                "p": float(p[i]),
+                "smaller error": gain[i],
+                "met": bool(p[i] <= LEVEL and gain[i] >= GAIN),
+                "established": bool(p[i] <= LEVEL / FAMILIES and gain[i] >= GAIN),
+            }
+            for i, k in enumerate(kept)
+        }
+        if least == WITHIN:
+            out |= {"limit": limit, "detectable": float(power), "parameters": found}
+            out["part"] = {n: float(x) for n, x in zip(names, part, strict=True)}
+        else:
+            out["wider"] = {k: x["p"] for k, x in found.items()}
     return out
 
 
@@ -268,23 +315,18 @@ def breakdown(result, params, cluster, rng):
     }
 
 
-def one(task):
+def one(name, variant):
     """All results of one group and variant."""
-    name, variant = task
-    rng = np.random.default_rng(20270101)
+    rng = np.random.default_rng(SEED)
     group, params, cluster = data(name, variant)
     degree(group)
     if variant == "one degree more":
         group.degree += 1
     q = "" if group.single else "q"
     fits = models(group)
-    null, full = fits["km" + q], fits["km" + q + "d"]
-    cnull, cfull = fits["km" + q + ", correlated"], fits["km" + q + "d, correlated"]
-    life = fits["m" + q + "d, correlated"]
+    life, stress = (fits[x + q + "d, correlated"] for x in "mk")
     settled = {k: f for k, f in fits.items() if f.converged and "m" in k and "d" in k.split(",")[0]}
     chosen = min(settled, key=lambda k: settled[k].aicc)
-    ratio = cnull.minus2ll - cfull.minus2ll
-    extra = len(cfull.theta) - len(cnull.theta)
     out = {
         "heats": len(group.names),
         "compositions": len(set(cluster)),
@@ -305,31 +347,21 @@ def one(task):
         "converged": {k: bool(f.converged) for k, f in fits.items()},
         "model of the exponents": chosen,
         "exponents": exponents(settled[chosen]),
+        "at other stresses": stresses(stress),
         "series": series(group),
         "spread of strength": strength_spread(life),
         "curves": curves(settled[chosen]) if variant == PLANNED[0] else None,
-        "correlated": {
-            "ratio": float(ratio),
-            "p": float(chi2.sf(ratio, extra)),
-            "constants": extra,
-        },
     }
-    if variant == "as planned":
-        for key, a, b in (
-            ("P20", null, full),
-            ("no d at equal life", fits["m" + q], fits["m" + q + "d"]),
-            ("no d at equal stress", fits["k" + q], fits["k" + q + "d"]),
-        ):
-            out[key] = dict(
-                zip(("ratio", "limit", "p"), hs.bootstrap(a, b, rng, SAMPLES), strict=True)
-            )
-        out["range of d"] = [float(x) for x in hs.interval(full, "d")]
     if len(params) >= 2:
         out["effects"] = effects(group, fits, params, cluster, rng)
-        out["parameters"] = {
-            k: [float(v.min()), float(v.mean()), float(v.max()), float(v.std())]
-            for k, v in params.items()
-        }
+        strong, steep = (np.array(out["effects"][x]["values"])[:, 0] for x in LABELS[:2])
+        out["largest ratio of strengths"] = float(np.exp(np.ptp(strong)))
+        out["strength and exponent at equal stress"] = float(np.corrcoef(strong, steep)[0, 1])
+        out["parameters"] = {}  # range and mean of the heats, standard deviation of compositions
+        for k, v in params.items():
+            means = np.array([v[cluster == c].mean() for c in np.unique(cluster)])
+            numbers = (v.min(), v.mean(), v.max(), means.std())
+            out["parameters"][k] = [float(x) for x in numbers]
         out["breakdown"] = breakdown(life, params, cluster, rng)
         table = np.corrcoef(np.array(list(params.values())))
         out["related"] = {
@@ -341,81 +373,226 @@ def one(task):
             for i, a in enumerate(params)
         }
         confirm(out, group, fits, params, q)
-    return name, variant, out
+    return out
 
 
 def confirm(out, group, fits, params, q):
-    """Enters each established parameter into the regression of the tests itself."""
-    for label, effect, base in (
-        ("strength", "m", "m" + q + "d"),
-        ("exponent at equal stress", "d", "k" + q + "d"),
-        ("exponent at equal life", "d", "m" + q + "d"),
-    ):
-        plain = fits[base + ", correlated"]
-        for key, row in out["effects"][label]["parameters"].items():
-            if not row["established"]:
-                continue
-            c = (params[key] - params[key].mean()) / params[key].std()
-            tries = [
-                fit(group, base, extra=[(effect, c)], joint=True, origin=o) for o in (None, plain)
-            ]
-            with_it = min(tries, key=lambda f: f.minus2ll)
-            row["one step"] = {
-                "slope": float(with_it.gamma[0]),
-                "error": float(np.sqrt(with_it.covariance[-1, -1])),
-                "ratio": float(plain.minus2ll - with_it.minus2ll),
+    """Enters each parameter that meets the criteria into the regression of the tests itself.
+
+    Each grade but one has a constant beside the parameter.
+    """
+    kinds = [] if group.grade is None else np.unique(group.grade)[1:]
+    for label, (model, effect) in wanted(q).items():
+        base = model.split(",")[0]
+        found = out["effects"][label]["within"]
+        chosen = [k for k, row in found["parameters"].items() if row["met"]]
+        between = [(effect, (group.grade == k) * 1.0) for k in kinds]
+        for key in chosen:
+            sd = out["parameters"][key][3] * found["part"][key]
+            extra = [*between, (effect, (params[key] - params[key].mean()) / sd)]
+            less, more = (
+                min(
+                    (fit(group, base, extra=x, joint=True, origin=o) for o in (None, fits[model])),
+                    key=lambda f: f.minus2ll,
+                )
+                for x in (between, extra)
+            )
+            found["parameters"][key]["one step"] = {
+                "slope": float(more.gamma[-1]),
+                "error": float(np.sqrt(more.covariance[-1, -1])),
+                "ratio": float(less.minus2ll - more.minus2ll),
             }
 
 
+def simulated(name, _):
+    """P20: likelihood ratios of a free exponent and their simulated limits."""
+    rng = np.random.default_rng(SEED)
+    group = data(name, PLANNED[0])[0]
+    degree(group)
+    q = "" if group.single else "q"
+    fits = models(group)
+    out = {}
+    for key, base in (("P20", "km"), ("no d at equal life", "m"), ("no d at equal stress", "k")):
+        found = hs.bootstrap(fits[base + q], fits[base + q + "d"], rng, SAMPLES)
+        out[key] = dict(zip(("ratio", "limit", "p"), map(float, found), strict=True))
+    out["range of d"] = [float(x) for x in hs.interval(fits["km" + q + "d"], "d")]
+    return out
+
+
+def strict(name, variant):
+    """Exact test of one strength: see exact_tests."""
+    return {"one strength": exact_tests(name, variant)}
+
+
+def exact_tests(name, variant):
+    """Exact tests of one factor on time, one factor on strength, and both (Theorem 24).
+
+    heat: one strength for each heat at all temperatures, and its own activation energy.
+    heat and temperature: each heat has its own strength at each temperature, and the curve depends
+    on the temperature in any way. The number of terms of the curve is that of the plan. Other forms
+    are evaluated with the planned data, and so are the three temperatures with most tests.
+    """
+    rng = np.random.default_rng(SEED)
+    group = data(name, variant)[0]
+    degree(group)
+    kelvin, heat = group.kelvin.round(), group.heat
+    data_ = (group.y, group.x, (1 / group.kelvin - (1 / group.kelvin).mean()) * 1e4)
+    noise = rng.standard_normal((SCATTER, len(group.y)))
+    scatter = {
+        "normal": noise,
+        "t": rng.standard_t(4, noise.shape),
+        "larger at low stress": noise * 2 ** (1 - np.argsort(np.argsort(group.x)) / len(group.x)),
+    }
+    high = max(i for i, _ in POWERS[group.degree])
+    line = [[(i, 0) for i in range(n + 1)] for n in (high - 1, high, high + 1)]
+    wide = {"planned": POWERS[group.degree], "fewer terms": POWERS[3], "more terms": FULL}
+    narrow = dict(zip(("fewer terms", "planned", "more terms"), line, strict=True))
+    out = {"degree": group.degree, "highest power": high}
+    both = np.unique(heat * 10000.0 + kelvin, return_inverse=True)[1]
+    kinds = {"heat and temperature": (both, kelvin, narrow)}
+    if not group.single:
+        kinds["heat"] = (heat, 0 * heat, wide)
+    for kind, (unit, family, forms) in kinds.items():
+        energy = [(0, 1)] * (kind == "heat")
+        for form, curve in forms.items():
+            if variant != PLANNED[0] and form != "planned":
+                continue
+            sets = {form: np.full(len(heat), True)}
+            if kind != "heat" and form == "planned" and "life" in name:
+                values, count = np.unique(kelvin, return_counts=True)
+                chosen = values[np.argsort(-count)[:3]] if variant == PLANNED[0] else []
+                sets |= {f"{c - 273.15:.0f} °C": kelvin == c for c in sorted(chosen)}
+            for place, keep in sets.items():
+                found = out.setdefault(kind, {}).setdefault(place, {})
+                part = [v[keep] for v in data_]
+                number = np.unique(unit[keep], return_inverse=True)[1]
+                drawn = {k: e[:, keep] for k, e in scatter.items()}
+                for factor, (strength, time) in FACTORS.items():
+                    terms = (curve, [(0, 0)] * time + energy)
+                    found[factor] = hs.pairs(
+                        part, number, family[keep], terms, strength, drawn, np.log(STRONGEST)
+                    )
+    return out
+
+
+def false(name, _):
+    """How often the two permutation tests declare an effect if the values depend on the grade only.
+
+    part: part of the variance of the values that lies between the grades.
+    """
+    rng = np.random.default_rng(SEED)
+    group, params, cluster = data(name, PLANNED[0])
+    first = [np.flatnonzero(cluster == c)[0] for c in np.unique(cluster)]
+    grade = np.unique(group.grade[first], return_inverse=True)[1]
+    zero = np.zeros(len(group.names))
+    _, error, cols = hs.collapse(zero, zero + 0.1, 0.0, params, cluster)
+    part = (hs.centre(np.ones(len(grade)), grade) @ cols).std(0)
+    out = {}
+    for between in (0.0, 0.3, 0.5, 0.7):
+        count = np.zeros(2)
+        for _ in range(REPEATS):
+            value = between**0.5 * rng.standard_normal(grade.max() + 1)[grade]
+            value = value + (1 - between) ** 0.5 * rng.standard_normal(len(grade))
+            tests = ((cols, None), (cols[:, part >= WITHIN], grade))
+            p = [hs.permutation(value, error, c, rng, 499, g)[3].min() for c, g in tests]
+            count += np.array(p) <= LEVEL
+        out[f"{between:.1f}"] = [float(x) for x in count / REPEATS]
+    return {"false declarations": out}
+
+
 def independent(out):
-    """P23: effects on the life that hold in all planned variants, in the data on the creep rate."""
+    """P23: effects on the life that hold in all variants, in the data on the creep rate."""
     found = {}
     for group in ("2.25Cr, life", "9Cr, life"):
         other = "2.25Cr-1Mo, rate" if group[0] == "2" else "modified 9Cr-1Mo, rate"
         for label in LABELS:
-            sets = [out[group][v]["effects"][label]["parameters"] for v in PLANNED]
+            sets = [out[group][v]["effects"][label]["within"]["parameters"] for v in PLANNED]
             for key in sets[0]:
-                if not all(key in s and s[key]["established"] for s in sets):
+                if not all(s.get(key, {}).get("met") for s in sets):
                     continue
-                known = (
-                    out[other][PLANNED[0]].get("effects", {}).get(label, {}).get("parameters", {})
-                )
-                name = {"Mo + W/2": "Mo"}.get(key, key)  # no W in the other data
-                found.setdefault(group, {}).setdefault(label, {})[key] = {
-                    "t of the life": sets[0][key]["t"],
-                    "t of the rate": known[name]["t"] if name in known else None,
-                }
+                known = out[other][PLANNED[0]].get("effects", {}).get(label, {})
+                rate = known.get("parameters", {}).get(key)
+                found[f"{group}, {label}, {key}"] = [sets[0][key]["t"], rate and rate["t"]]
     return found
 
 
 def correlations():
-    """Correlation coefficients between parameters of the 9Cr heats that vary together."""
-    groups = {v: data("9Cr, life", v)[1] for v in (PLANNED[0], *LATER)}
-    wanted = {
-        PLANNED[0]: list(combinations(("V", "N", "Nb", "normalising temperature"), 2)),
-        LATER[0]: [("W", "Si"), ("W", "Mo")],
+    """Correlation coefficients between parameters that vary together."""
+    wanted_ = {
+        "9Cr, life": combinations(("V", "N", "Nb", "normalising temperature"), 2),
+        "304 at 593 °C, rate": [("Nb", "tensile strength")],
     }
     out = {}
-    for variant, pairs in wanted.items():
-        params = groups[variant]
-        for a, b in pairs:
-            r = np.corrcoef(params[a], params[b])[0, 1]
-            out.setdefault(variant, {})[f"{a}, {b}"] = float(r)
+    for name, pairs in wanted_.items():
+        params = data(name, PLANNED[0])[1]
+        out[name] = {f"{a}, {b}": float(np.corrcoef(params[a], params[b])[0, 1]) for a, b in pairs}
     return out
 
 
+def example():
+    """Numbers of two illustrations in README.md, without any data.
+
+    Two heats creep with the rate (stress/S)^12 + 10^-3 (stress/100 MPa)^2. S is constant. And: the
+    decrease of the rupture stress for each decade of life with a constant exponent.
+    """
+    out = {"strengths": [150.0, 200.0], "high power": 12, "low power": 2, "rates": [1.0, 1e-3]}
+    out["stress ratio"], out["exponents"] = [], []
+    for rate in out["rates"]:
+        stress, exponent = [], []
+        for s in out["strengths"]:
+            low, high = 1.0, 1000.0
+            for _ in range(100):
+                x = (low * high) ** 0.5
+                parts = np.array([(x / s) ** 12, 1e-3 * (x / 100) ** 2])
+                low, high = (x, high) if parts.sum() < rate else (low, x)
+            stress.append(x)
+            exponent.append(float(parts @ [12, 2] / parts.sum()))
+        out["stress ratio"].append(stress[1] / stress[0])
+        out["exponents"].append(exponent)
+    out["constant exponents"] = [5, 10]
+    out["decrease for each decade"] = [1 - 10 ** (-1 / n) for n in out["constant exponents"]]
+    return out
+
+
+SETTINGS = {  # of the evaluation, for the text
+    "permutations": DRAWS,
+    "simulated ratios": SAMPLES,
+    "rank of the limit": max((SAMPLES + 1) // 100, 1),
+    "simulated scatter": SCATTER,
+    "simulated groups": REPEATS,
+    "part within the grades": WITHIN,
+    "wider part": WIDER,
+    "level": LEVEL,
+    "families": FAMILIES,
+    "gain": GAIN,
+    "largest ratio of strengths": STRONGEST,
+    "terms": {"fewer terms": POWERS[3], "planned": POWERS[4], "more terms": FULL},
+}
+PARTS = {
+    "fits": (one, [(n, v) for n in NAMES for v in variants(n)]),
+    "limits": (simulated, [(n, PLANNED[0]) for n in NAMES]),
+    "exact": (strict, [(n, v) for n in NAMES for v in variants(n) if v != PLANNED[2]]),
+    "checks": (false, [(n, PLANNED[0]) for n in ("9Cr, life", "12Cr, life")]),
+}
+
+
 def main():
-    """Runs all groups and variants in parallel."""
-    tasks = list(product(NAMES, PLANNED)) + list(product(("9Cr, life", "12Cr, life"), LATER))
-    out = {n: {} for n in NAMES}
-    with ProcessPoolExecutor(4) as pool:
-        for name, variant, result in pool.map(one, tasks):
-            out[name][variant] = result
-            print(name, variant, result["heats"], "heats", flush=True)
-    out["other data"] = independent(out)
-    out["correlations"] = correlations()
+    """Runs the chosen parts in two processes and replaces their results."""
+    for key in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+        os.environ[key] = "1"  # read by NumPy when a new process starts
+    path = HERE / "results.json"
+    chosen = [p for p in PARTS if p in sys.argv[1:]] or list(PARTS)
+    old = json.loads(path.read_text(encoding="utf-8")) if len(chosen) < len(PARTS) else {}
+    out = {n: {v: old.get(n, {}).get(v, {}) for v in variants(n)} for n in NAMES}
+    with ProcessPoolExecutor(2, mp_context=get_context("spawn")) as pool:
+        running = [(p, t, pool.submit(PARTS[p][0], *t)) for p in chosen for t in PARTS[p][1]]
+        for part, (name, variant), task in running:
+            out[name][variant] |= task.result()
+            print(part, name, variant, flush=True)
+    out |= {"other data": independent(out), "correlations": correlations()}
+    out |= {"example": example(), "settings": SETTINGS}
     text = json.dumps(out, indent=1, ensure_ascii=False)
-    (HERE / "results.json").write_text(text + "\n", encoding="utf-8")
+    path.write_text(text + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
