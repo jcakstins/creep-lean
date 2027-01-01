@@ -31,6 +31,8 @@ $\dot{\plasticstrain}$ | rate of the plastic strain | 1/h
 </symbols>
 <p>Plastic strains are continuous in time. A change of load that causes plastic flow is therefore applied over a finite time, however short. The creep rate lies in the band of [[trial-solution]].</p>
 
+<figure data-figure="band-loop"></figure>
+
 <h2>Work of other stresses on the plastic flow</h2>
 <div class="statement">
 <h3>Theorem 1. Plastic work</h3>
@@ -104,6 +106,7 @@ $\hat\rho$ | residual stress caused in the structure without load by the inelast
 <p>In Lean <code>q</code> and <code>a</code> are the rates of creep and of plastic flow, <code>c</code> is the sum of both strains, and <code>H • p</code> is the back stress. In the second theorem <code>D</code> is the deviator for a solid and the identity for a single stress, and <code>g</code> is the rate of the damage.</p>
 <lean name="Part7.ductilityExhaustion_le_of_yielding"></lean>
 <lean name="Part7.oneRun_damage_of_yielding"></lean>
+<figure data-figure="band-flowcost"></figure>
 <h3>Example: a wall heated in cycles</h3><status kind="computed"></status>
 <p>A wall of a single material is divided into six slices. It is free to extend and not to bend. One side is heated and cooled three times. The thermal stress is 1.6 times the lowest yield stress. The faces yield at the first start-up, and they creep in each dwell with $n=5$. The later start-ups cause no plastic flow, because the stress of a face changes by less than twice the yield stress. The table gives the creep strain of the cold face, which is in tension, divided by that for the middle creep rate and the lowest yield stress. The most adverse material was sought at the lowest and at the highest yield stress only. The bound is that after the numerical optimisation of the trial solution ([[trial-solution]], step 4). The value without it was not recorded.</p>
 <datatable file="creep-band" name="yielding"></datatable>

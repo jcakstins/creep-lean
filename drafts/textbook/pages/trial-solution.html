@@ -29,6 +29,8 @@ rate
 n | Here the constant power of the stress
 </symbols>
 
+<figure data-figure="band-structure"></figure>
+
 <h2>Gap of a trial solution</h2>
 <p>A <em>trial solution</em> satisfies [[:balance]] and [[:fit]] with a load that is stated in each theorem, with the elastic compliance and the prescribed strains of the component. Its creep rate $\trialrate_i(t)$ may be chosen freely, and its creep strain is continuous in time as well. The <em>gap</em> at a point is the largest value, over all pairs of stress and creep rate in the band, of a product of two differences:</p>
 <eq id="gap">\gap_i(t)=\max_{(x,y)\,\in\,\band_i(t)}\;(\trialstress_i-x):(y-\trialrate_i)</eq>
@@ -95,6 +97,11 @@ $\psi$ | $\storedenergy(x)-\trialfactor\,\boundload(z)$ | MPa
 </symbols>
 <p>In Lean the structure is <code>B</code> with the shares <code>φ</code>, the compliance <code>S</code> and the strains <code>Y</code>. The trial solution has primes, <code>σP</code> and <code>uP</code> belong to the unit load, and <code>GapLE</code> states that <code>Φ</code> is not smaller than the gap.</p>
 <lean name="Part7.oneRun_bounds"></lean>
+<figure data-figure="band-cost"></figure>
+<symbols>
+sigma | Here the mean stress
+tred | Here at the mean stress, for the middle creep rate
+</symbols>
 <h3>Continuous body</h3><status kind="proved" by="Part7.Body.oneRun_bounds"></status>
 <p>Theorem 1 also holds for a continuous body, with integrals over its volume in place of the sums. The squares of the stresses, creep strains and prescribed strains have a finite integral over the body, and in this mean sense the creep strains are continuous in time and have a rate from the right. The compliance is symmetric and limited in the body, and the energy of a stress is at least a fixed positive multiple of its square. The unit load $\boundload$ causes an elastic stress with a finite energy. The gap has an integral over the body at each time, and this integral has one over the time. The trial solution must be in equilibrium for every displacement of the body that the supports admit. A finite element solution is so only for the displacements of its mesh.</p>
 <lean name="Part7.Body.oneRun_bounds"></lean>
@@ -140,6 +147,12 @@ regionweight | $\regionweight_i$ belongs to the point $i$
 <p>The trial solution needs no additional load. In Lean <code>s</code> is the factor $\sqrt{2/3}$ or 1, <code>w</code> is $\regionweight$, and <code>HarmGapLE</code> states that <code>Φ</code> is not smaller than the gap with the rate of the damage. In the general theorem this rate is the function <code>g</code>.</p>
 <lean name="Part7.ductilityExhaustion_le"></lean>
 <lean name="Part7.oneRun_damage"></lean>
+
+<figure data-figure="band-balance"></figure>
+<symbols>
+sigma | Here the mean stress
+tred | Here at the mean stress, for the middle creep rate
+</symbols>
 
 <h2>Calculation of the gap</h2>
 <h3>Von Mises creep</h3><status kind="proved" by="Part7.Tensor.gapLE_mises"></status>
