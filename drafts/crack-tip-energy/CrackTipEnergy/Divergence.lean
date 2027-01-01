@@ -16,12 +16,8 @@ open Real Set Filter Topology MeasureTheory
 
 namespace GrowingCrack
 
-theorem ae_line : ∀ᵐ p : ℝ × ℝ, p.2 ≠ 0 := by
-  have : (volume : Measure (ℝ × ℝ)) (univ ×ˢ {0}) = 0 := by simp [Measure.volume_eq_prod]
-  rw [ae_iff]
-  convert this using 2
-  ext p
-  simp
+theorem ae_line : ∀ᵐ p : ℝ × ℝ, p.2 ≠ 0 :=
+  Measure.quasiMeasurePreserving_snd.ae (Measure.ae_ne volume (0 : ℝ))
 
 theorem continuousAt_line {f : ℝ × ℝ → ℝ} {x y : ℝ} (h : ContinuousAt f (x, y)) :
     ContinuousAt (fun s => f (s, y)) x :=

@@ -86,7 +86,8 @@ $$\Phi(r) = \int_{-\pi}^{\pi} \Big( U\cos\theta - t\cdot\frac{\partial u}{\parti
 - **(b)** if $\Phi(r)$ has a finite limit as $r \to 0$, the limit is zero;
 - **(c)** if $\Phi$ does not increase towards the tip, that is $\Phi(r_1) \le \Phi(r_2)$ for $r_1 < r_2 < R$, then $\Phi(r) \to 0$.
 
-An infinite limit is excluded as well. `no_infinite_limit` in [`CrackTipEnergyNotes.lean`](../textbook/CrackTipEnergyNotes.lean) shows
+An infinite limit is excluded as well. `no_infinite_limit` in
+[`CrackTipEnergyNotes/WeightedMean.lean`](../textbook/CrackTipEnergyNotes/WeightedMean.lean) shows
 that a function whose means tend to zero as in (a) tends neither to $+\infty$ nor to $-\infty$.
 
 The extra condition of (c) does not follow from the six conditions. A balance of energy would give it, because creep only takes energy
@@ -296,8 +297,9 @@ The flux through the square of half width R/2 is 0.55 to 0.90. The elastic field
   any energy flow to the tip". This is a remark on fields of an assumed form. T1 and T3 assume no form, and they include $n = 3$. Three
   searches found no earlier proof, but many papers were read as abstracts and excerpts only. McCartney [3] discusses the same question and
   was not read in full.
-- **The energy balance** (supply = flux at the tip + dissipation) is not in `CrackTipEnergy.lean`. It is proved in
-  `textbook/CrackTipEnergyNotes.lean` as `antiplane_balance` and `plane_balance`, and was checked with numbers.
+- **The energy balance** (supply = flux at the tip + dissipation) is not in `CrackTipEnergy.lean`. It is proved as
+  `antiplane_balance` and `plane_balance` in `AntiplaneBalance.lean` and `PlaneBalance.lean` of the folder
+  `textbook/CrackTipEnergyNotes`, and was checked with numbers.
 
 ## Corrections after the first review
 
