@@ -277,14 +277,134 @@
 
   // ---------------------------------------------------------------- open questions
   const ORDER = [1.17, 0.89, 1.41, 1.02, 1.33, 0.75, 1.25, 0.96, 1.49, 1.09], after = { threshold: (x, n = 11) => max((x - (1 - 3 / n)) / (3 / n), 0) ** 3, spread: (x, n = 11) => x ** n, bypass: (x, n = 11) => x ** 3 * exp((n - 3) * (x - 1)) };
+  Book.figure("exponent-origins", {
+    alt: "Three origins of a high exponent: a threshold stress, a wide distribution of strengths, and thermally activated bypass", height: tall(3, 262),
+    controls: { x: { label: "Stress after the change, [[$sigma]]/[[$sigma]]_{0}", min: 0.6, max: 1, step: 0.05, value: 0.9 } },
+    draw({ x }, g) {
+      const names = ["(a) threshold stress", "(b) distributed strengths", "(c) thermal bypass"];
+      boxes(g, 3, 262).forEach((box, k) => {
+        const a = g.axes({ x: { from: 0, to: 10, ticks: [], label: "position in the glide plane" }, y: { from: 0, to: 1.75, ticks: [[1, "1"]], label: names[k] }, box }), post = (i, h, c, fade) => g.raw(`<rect x="${a.X(i + 0.22).toFixed(1)}" width="${(a.X(0.56) - a.X(0)).toFixed(1)}" y="${a.Y(h).toFixed(1)}" height="${(a.Y(0) - a.Y(h)).toFixed(1)}" fill="var(--${c})" fill-opacity="${fade}"/>`);
+        if (k === 0) { a.area([[0, 0], [0, 8 / 11], [10, 8 / 11], [10, 0]], { colour: "soft", fade: 0.35 }); if (x > 0.76) g.arrow(a.X(5), a.Y(8 / 11), a.X(5), a.Y(x) + 2, { colour: "blue", width: 2.5 }); a.label(5, 0.3, "[[$sigma]]_{th}", { at: "middle" }); }
+        if (k === 1) ORDER.forEach((h, i) => { post(i, h, h <= x ? "blue" : "soft", h <= x ? 0.9 : 0.45); });
+        if (k === 2) { for (const i of [1, 4, 7]) { post(i + 0.5, 1.45, "soft", 0.45); g.raw(`<path d="M${a.X(i + 0.4).toFixed(1)} ${a.Y(x).toFixed(1)}C${a.X(i + 0.5).toFixed(1)} ${a.Y(1.87).toFixed(1)} ${a.X(i + 1.5).toFixed(1)} ${a.Y(1.87).toFixed(1)} ${a.X(i + 1.6).toFixed(1)} ${a.Y(x).toFixed(1)}" fill="none" stroke="var(--blue)" stroke-width="2"/>`); g.arrow(a.X(i + 1.56), a.Y(x) - 8, a.X(i + 1.6), a.Y(x) - 1, { colour: "blue", width: 2, head: 7 }); } }
+        a.line([[0, x], [10, x]], { colour: "red", width: 2.5 });
+      });
+    },
+    legend: () => [["line", "red", "stress [[$sigma]], relative to [[$sigma]]_{0}"], ["area", "soft", "resistance against glide. (a): equal everywhere. (b): different from place to place. (c): equal obstacles above the stress"], ["full", "blue", "(a): excess over the threshold, which drives creep. (b): regions that the stress overcomes. (c): passage with thermal activation"]],
+    values: ({ x }) => [[num(after.threshold(x), 2), "(a) creep rate relative to that at [[$sigma]]_{0}"], [tiny(after.spread(x)), "(b) the same"], [tiny(after.bypass(x)), "(c) the same"]],
+    caption: () => "Sketch of three origins, not to scale. The creep rates are calculated from equation [[:e1]] with [[$baseexponent]] = 3 and the exponent 11 at [[$sigma]]_{0}. If the stress decreases, creep stops in (a) at the threshold stress [[$sigma]]_{th} = 0.73 [[$sigma]]_{0}. In (b) fewer regions are overcome. In (c) a passage becomes less frequent, because the barrier is higher. The power distribution of the strengths in (b) is an assumption."
+  });
+
   const THREE = ["boundary", "inside", "primary"];
   const arrow = (g, d, c, tip) => { g.raw(`<path d="${d}" fill="none" stroke="var(--${c})" stroke-width="2"/>`); g.arrow(...tip, { colour: c, width: 2, head: 7 }); };
+  Book.figure("low-stress-origins", {
+    alt: "Three possible mechanisms of a creep rate proportional to the stress: diffusion, dislocations at constant density, and primary creep", height: tall(3, 250),
+    draw(_, g) {
+      const small = g.width < NARROW, w = small ? g.width : g.width / 3;
+      THREE.forEach((kind, k) => {
+        const cx = small ? w / 2 : w * (k + 0.5), cy = (small ? 250 * k : 0) + 142, R = 74, hex = range(0, 5).map(i => [cx + R * Math.cos(Math.PI * i / 3), cy + R * 0.95 * Math.sin(Math.PI * i / 3)]), title = ["Diffusion", "Dislocations, constant density", "Primary creep"][k];
+        g.text(cx, cy - 122, title, { at: "middle", bold: true });
+        if (kind === "primary") {
+          const a = g.axes({ x: { from: 0, to: 10, ticks: [], label: "time [[$t]]" }, y: { from: 0, to: 1, ticks: [], label: "creep rate [[$rate]]" }, box: [cx - 84, cy - 66, cx + 90, cy + 66] });
+          a.curve(t => 0.9 * (1 + 4 * t) ** (-2 / 3), { colour: "blue", width: 3 }); a.point(7.5, 0.9 * 31 ** (-2 / 3), { colour: "red" }); a.label(7.5, 0.9 * 31 ** (-2 / 3), "end of the test", { at: "middle", dy: -14 }); return;
+        }
+        g.raw(`<path d="M${hex.map(p => p.map(v => v.toFixed(1)).join(" ")).join("L")}Z" fill="var(--wash)" stroke="var(--ink)" stroke-width="2"/>`);
+        for (const s of [-1, 1]) g.arrow(cx, cy + s * (R * 0.82 + 8), cx, cy + s * (R * 0.82 + 34), { colour: "red", width: 3 });
+        if (kind === "boundary") for (const s of [-1, 1]) for (const v of [-1, 1]) {
+          arrow(g, `M${cx + s * 46} ${cy + v * 6}Q${cx + s * 14} ${cy + v * 10} ${cx + s * 12} ${cy + v * 46}`, "blue", [cx + s * 12.3, cy + v * 40, cx + s * 12, cy + v * 50]);
+          g.arrow(cx + s * (R + 7), cy + v * 12, cx + s * (R * 0.5 + 15), cy + v * (R * 0.82 - 4), { colour: "gold", width: 2, head: 7 });
+        }
+        else [[-34, -32, 1], [14, -42, -1], [38, -8, 1], [-10, -6, -1], [-44, 14, 1], [22, 28, -1], [-16, 42, 1]].forEach(([x, y, s]) => { const X = cx + x, Y = cy + y; g.raw(`<path d="M${X - 7} ${Y + 5}h14M${X} ${Y + 5}v-13"${s < 0 ? ` transform="rotate(180 ${X} ${Y})"` : ""} stroke="var(--blue)" stroke-width="2.5" fill="none"/>`); g.arrow(X + s * 9, Y, X + s * 24, Y, { colour: "soft", width: 1.8, head: 5 }); });
+      });
+    },
+    legend: () => [["arrow", "red", "stress on the grain"], ["arrow", "blue", "diffusion of atoms through the grain to the boundaries under tension"], ["arrow", "gold", "diffusion of atoms along the grain boundaries"], ["tee", "blue", "dislocations whose number does not change with the stress"], ["line", "blue", "primary creep: the rate still decreases when the test ends"]],
+    caption: () => "Sketches of the three explanations, not to scale. Diffusion: the grain becomes longer, and a larger grain creeps more slowly. Dislocations at constant density: the velocity is proportional to the stress, and the size of the grains has no influence. Primary creep: the rate at the end of the test is no minimum creep rate. Which of them applies to ferritic steels is the open question."
+  });
+
   const pair = (x, n = 10) => x + x ** n, extrapolated = (x, n = 10, at = 2) => pair(at, n) * (x / at) ** ((at + n * at ** n) / pair(at, n));
+  Book.figure("low-stress-rates", {
+    alt: "Creep rate against stress for two parallel mechanisms, with the extrapolation from tests at high stress", height: 420,
+    controls: { x: { label: "Stress in service / stress of equal rates, [[$sigma]]/[[$sigma]]_{×}", min: 0.3, max: 1.2, step: 0.05, value: 0.6 } },
+    draw({ x }, g) {
+      const a = g.axes({ x: { from: 0.25, to: 3, log: true, ticks: ticks(0.3, 0.5, 1, 1.5, 2, 3), label: "stress [[$sigma]] / [[$sigma]]_{×}" }, y: { from: 1e-6, to: 1e5, log: true, ticks: decades(-6, 4, 2), label: "creep rate [[$rate]], relative" } });
+      a.area([[1.5, 1e-6], [1.5, 1e5], [2.6, 1e5], [2.6, 1e-6]], { colour: "soft", fade: 0.14 }); a.label(1.98, 1e-6, "tests", { at: "middle", dy: -10, soft: true });
+      a.curve(v => v, { colour: "gold", width: 1.8 }); a.curve(v => extrapolated(v), { colour: "red", dash: true, width: 2 }); a.curve(v => pair(v), { colour: "blue", width: 3.5 });
+      if (pair(x) / extrapolated(x) > 1.6 && extrapolated(x) > 1e-6) g.arrow(a.X(x), a.Y(extrapolated(x)) - 7, a.X(x), a.Y(pair(x)) + 8, { colour: "ink" }); a.point(x, extrapolated(x), { colour: "red" }); a.point(x, pair(x), { colour: "blue" });
+    },
+    legend: () => [["line", "blue", "sum of two parallel mechanisms with the exponents 1 and 10"], ["line", "gold", "mechanism with the exponent 1 alone"], ["dash", "red", "power law extrapolated from the tests"], ["area", "soft", "range of stress of the tests"], ["dot", "blue", "creep rate at the stress in service"], ["dot", "red", "creep rate at this stress from the extrapolation"]],
+    values: ({ x }) => [[num((x + 10 * x ** 10) / pair(x), 1), "stress exponent [[$n]] at the stress in service"], [count(pair(x) / extrapolated(x)), "creep rate / extrapolated creep rate"]],
+    caption: () => "Calculation for two parallel power laws with assumed exponents 1 and 10. [[$sigma]]_{×}: stress at which their rates are equal. If a mechanism with the exponent 1 exists, the extrapolation from high stress underestimates the creep rate at low stress. Whether it exists in ferritic steels, and at which stress, is not known."
+  });
+
   const dissolved = (w, H) => 6 + H / 2 * w / (1 - w);
+  Book.figure("particle-theta", {
+    alt: "Temperature dependence of a strength against the dissolved part of the particles", height: 400,
+    controls: { H: { label: "Heat of solution *H* in kJ/mol", min: 20, max: 200, step: 2, value: 78 } },
+    draw({ H }, g) {
+      const a = g.axes({ x: { from: 0, to: 0.9, ticks: ticks(0, 0.2, 0.4, 0.6, 0.8), label: "dissolved part of the particles, *w*/*f*_{0}" }, y: { from: 0, to: 100, ticks: ticks(0, 20, 40, 60, 80, 100), label: "temperature dependence [[$strengthdrop]], kJ/mol" } }), x = v => (v - 6) / (v - 6 + H / 2);
+      a.area([[0, 40], [0, 55], [0.9, 55], [0.9, 40]], { colour: "gold", fade: 0.22 }); a.across(6, { colour: "ink" }); a.curve(w => dissolved(w, H), { colour: "blue", width: 3, points: 400 }); a.curve(w => dissolved(w, H), { colour: "red", width: 4, from: x(40), to: x(55) });
+      for (const v of [40, 55]) { a.line([[x(v), 0], [x(v), v]], { colour: "red", width: 1.5, dash: true }); a.point(x(v), v, { colour: "red" }); }
+    },
+    legend: ({ H }) => [["line", "blue", `equation [[:e2]] with *H* = ${H} kJ/mol`], ["area", "gold", "values of 40 to 55 kJ/mol, which would support the proposal"], ["dash", "ink", "[[$modulusdrop]] = 6 kJ/mol: no particle dissolves"], ["dot", "red", "limits of the dissolved part for which the curve lies in this range"]],
+    values: ({ H }) => { const x = v => (v - 6) / (v - 6 + H / 2); return [[`${num(100 * x(40), 0)} to ${num(100 * x(55), 0)} %`, "of the particles dissolved for [[$strengthdrop]] = 40 to 55 kJ/mol"], [num(dissolved(0.5, H), 0) + " kJ/mol", "[[$strengthdrop]] if half of the particles are dissolved"]]; },
+    caption: () => "Calculation with equation [[:e2]] for [[$modulusdrop]] = 6 kJ/mol. *w*: dissolved volume fraction at the temperature considered, *f*_{0}: volume fraction if nothing is dissolved. The strength law is a proposal. *H* and *w* of the particles in Grade 91 steel have to be taken from an equilibrium calculation, which has not been made here."
+  });
+
   const GRID = range(0, 15).map(i => [(i % 4 + 0.5) / 4, (Math.floor(i / 4) + 0.5) / 4]), LEFT = new Set([0, 2, 5, 7, 8, 10, 13, 15]);
   const held = (g, x, y, w, pins, r) => { // a dislocation that is held at its pins and bows out between them
     const all = [0, ...pins, 1].map(p => x + p * w), out = all.slice(1).map((b, i) => { const k = b - all[i], R = k / 2 * 1.25; return `A${R.toFixed(1)} ${R.toFixed(1)} 0 0 0 ${b.toFixed(1)} ${y}`; });
     g.raw(`<path d="M${all[0].toFixed(1)} ${y}${out.join("")}" fill="none" stroke="var(--red)" stroke-width="2.5"/>`); pins.forEach(p => g.raw(`<circle cx="${(x + p * w).toFixed(1)}" cy="${y}" r="${r}" fill="var(--blue)"/>`));
   };
+  Book.figure("particle-origins", {
+    alt: "Two origins of a strength that decreases: particles that dissolve at a higher temperature, and particles that coarsen during a longer test", height: w => w < NARROW ? 486 : 268,
+    draw(_, g) {
+      const small = g.width < NARROW, a = small ? min((g.width - 62) / 2, 150) : min((g.width - 170) / 4, 160), gap = small ? 58 : 46, block = 2 * a + gap;
+      const fine = (x, y, gone) => { GRID.forEach(([u, v], i) => g.raw(gone && !LEFT.has(i) ? `<circle cx="${(x + u * a).toFixed(1)}" cy="${(y + v * a).toFixed(1)}" r="5" fill="none" stroke="var(--soft)" stroke-dasharray="2 2"/>` : `<circle cx="${(x + u * a).toFixed(1)}" cy="${(y + v * a).toFixed(1)}" r="5" fill="var(--blue)"/>`)); held(g, x, y + a * 0.375, a, [0, 1, 2, 3].filter(i => !gone || LEFT.has(4 + i)).map(i => (i + 0.5) / 4), 5); };
+      const coarse = (x, y) => { [[0.27, 0.375], [0.78, 0.375], [0.24, 0.82], [0.72, 0.82]].forEach(([u, v]) => g.raw(`<circle cx="${(x + u * a).toFixed(1)}" cy="${(y + v * a).toFixed(1)}" r="10" fill="var(--blue)"/>`)); held(g, x, y + a * 0.375, a, [0.27, 0.78], 10); };
+      [["Dissolution", "low temperature", "high temperature", x => x], ["Coarsening", "short test", "long test"]].forEach(([title, from, to], k) => {
+        const x = small ? (g.width - block) / 2 : k ? g.width - block - 4 : 4, y = (small ? k * 246 : 0) + 44, x2 = x + a + gap;
+        g.text(x + block / 2, y - 26, title, { at: "middle", bold: true }); for (const u of [x, x2]) g.raw(`<rect x="${u}" y="${y}" width="${a}" height="${a}" fill="var(--wash)" stroke="var(--ink)"/>`);
+        fine(x, y, false); k ? coarse(x2, y) : fine(x2, y, true); g.arrow(x + a + 8, y + a / 2, x2 - 8, y + a / 2, { colour: "ink" });
+        g.text(x + a / 2, y + a + 20, from, { at: "middle" }); g.text(x2 + a / 2, y + a + 20, to, { at: "middle" });
+      });
+    },
+    legend: () => [["dot", "blue", "particle"], ["open", "soft", "particle that has dissolved"], ["line", "red", "dislocation, held at the particles and bowed between them"]],
+    caption: () => "Sketch of two origins of a low strength in slow tests at high temperature, not to scale. Dissolution: the volume fraction decreases with the temperature at a constant radius of the particles. The strength then has a [[$strengthdrop]] above [[$modulusdrop]], equation [[:e2]]. Coarsening: the volume fraction is constant, and fewer and larger particles remain after a longer time. The strength before softening can then be proportional to the modulus. In both cases the spacing increases. In a rapid change of the temperature the microstructure has no time to change, which separates the two origins."
+  });
+
+  Book.figure("line-shapes", {
+    alt: "Straight parallel dislocations in a plane model and curved dislocations in three dimensions", height: w => w < NARROW ? 556 : 292,
+    draw(_, g) {
+      const small = g.width < NARROW, a = 176, dx = 62, dy = -40, P = (x0, y0) => (x, y, z) => [x0 + x * a + z * dx, y0 - y * a + z * dy]; // cube in oblique projection
+      const path = (p, points, colour, width, dash) => g.raw(`<path d="M${points.map(q => p(...q).map(v => v.toFixed(1)).join(" ")).join("L")}" fill="none" stroke="var(--${colour})" stroke-width="${width}"${dash ? ` stroke-dasharray="${dash}"` : ""} stroke-linejoin="round"/>`);
+      const smooth = (p, f, colour) => path(p, range(0, 60).map(i => f(i / 60)), colour, 2.8);
+      ["Model of parallel dislocations", "Dislocations in three dimensions"].forEach((title, k) => {
+        const x0 = small ? (g.width - a - dx) / 2 : (k + 0.5) * g.width / 2 - (a + dx) / 2, y0 = (small ? 278 * k : 0) + 256, p = P(x0, y0), { sin, cos, PI } = Math;
+        g.text(x0 + (a + dx) / 2, y0 - 234, title, { at: "middle", bold: true });
+        for (const q of [[[0, 0, 0], [0, 0, 1], [1, 0, 1]], [[0, 0, 1], [0, 1, 1]]]) path(p, q, "soft", 1, "3 4");
+        if (!k) [[0.14, 0.82, 1], [0.5, 0.9, -1], [0.82, 0.7, 1], [0.34, 0.54, -1], [0.66, 0.42, 1], [0.12, 0.3, 1], [0.46, 0.16, -1], [0.86, 0.14, -1]].forEach(([x, y, s]) => { path(p, [[x, y, 0], [x, y, 1]], "blue", 2.8); const [X, Y] = p(x, y, 0); g.raw(`<path d="M${X - 7} ${Y + 5 * s}h14M${X} ${Y + 5 * s}v${-12 * s}" stroke="var(--blue)" stroke-width="2.4" fill="none"/>`); });
+        else {
+          smooth(p, t => [0.15 + 0.5 * sin(PI * t) * 0.5, 0.82, t], "blue"); smooth(p, t => [t, 0.3 + 0.16 * sin(2 * PI * t), 0.25], "blue"); smooth(p, t => [0.72 - 0.34 * sin(PI * t), 0.1, t], "blue"); smooth(p, t => [1, 0.55, 0].map((v, i) => [1 - 0.55 * sin(PI * t) * 0.9, 0.62, t][i]), "blue");
+          smooth(p, t => [0.6 + 0.24 * cos(2 * PI * t), 0.84, 0.5 + 0.36 * sin(2 * PI * t)], "gold");
+        }
+        path(p, [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 0]], "ink", 1.5); path(p, [[0, 1, 0], [0, 1, 1], [1, 1, 1], [1, 1, 0]], "ink", 1.5); path(p, [[1, 0, 0], [1, 0, 1], [1, 1, 1]], "ink", 1.5);
+      });
+    },
+    legend: () => [["line", "blue", "dislocation line. In the model of parallel dislocations all lines are straight and perpendicular to the plane of the calculation"], ["line", "gold", "closed loop, which is only possible in three dimensions"]],
+    caption: () => "Sketch, not to scale. A straight dislocation keeps its length while it moves. A curved one changes its length, and its line energy per unit length contains the logarithm in equation [[:e1]]. The theorem for the exponent [[$velocitypower]] + 2 covers only the first case. Whether the second has a steady creep rate with an exponent near 3 is the open question."
+  });
+
+  Book.figure("line-energy", {
+    alt: "Stress exponent with the logarithmic correction against the ratio of stress and shear modulus", height: 380,
+    controls: { j: { label: "Power of the logarithm in the creep rate, *j*", min: -2, max: 3, step: 0.5, value: 1 } },
+    draw({ j }, g) {
+      const a = g.axes({ x: { from: 1e-5, to: 1e-2, log: true, ticks: decades(-5, -2), label: "stress / shear modulus, [[$sigma]]/[[$G]]" }, y: { from: 2, to: 4, ticks: ticks(2, 2.5, 3, 3.5, 4), label: "stress exponent [[$n]]" } });
+      a.area([[1e-4, 2], [1e-4, 4], [1e-3, 4], [1e-3, 2]], { colour: "soft", fade: 0.14 }); a.across(3, { colour: "ink" }); a.curve(x => 3 - j / log(1 / x), { colour: "blue", width: 3 }); a.point(1e-3, 3 - j / log(1000), { colour: "blue" });
+    },
+    legend: ({ j }) => [["line", "blue", `equation [[:e1]] with [[$n]]_{0} = 3 and *j* = ${num(j, 1)}`], ["dash", "ink", "[[$n]]_{0} = 3, exponent without the logarithm"], ["area", "soft", "range of stress of the proposed simulation"], ["dot", "blue", "[[$sigma]] = [[$G]]/1000"]],
+    values: ({ j }) => [[num(3 - j / log(1000), 2), "exponent [[$n]] at [[$sigma]] = [[$G]]/1000"], [num(3 - j / log(10000), 2), "exponent [[$n]] at [[$sigma]] = [[$G]]/10,000"]],
+    caption: () => "Calculation with equation [[:e1]]. For the values of *j* shown, the logarithm of the line energy changes the exponent by less than 0.5 in the range of the proposed simulation, and the change varies slowly with the stress. It does not explain exponents of 5 to 12. The value of *j* is not known."
+  });
+
   if (typeof module !== "undefined") module.exports = { changed, exposed, HIGHER, steady, ORDER, FOUND, falls, modulus, modulusTheta, MODELS, reduced, TWO, SHAPES, cubic, along, reached, START, THETA, BYPASS, barrier, path, slow, share, FORMS, SLOWLY, after, pair, extrapolated, dissolved };
 }
