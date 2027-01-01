@@ -43,6 +43,7 @@ sealed again.
 | `python3 tools/gate.py` | The quick gate, in seconds. git runs it at every commit |
 | `python3 tools/gate.py --full` | Everything that CI runs, before a merge |
 | `lake build Part3`, then `python3 tools/statements.py 3 --write` | Check the proofs of one part, and write down what they say |
+| `lake build Textbook`, then `python3 tools/book.py --write` | The same for the textbook in `drafts/textbook`, which shows the theorems of all drafts |
 | `python3 tools/links.py 3 --write` | Check the links of one part |
 | `python3 tools/papers.py text 3` | Write the paper as plain text, `printed.md`, in seconds and without typesetting |
 | `python3 tools/claims.py 3 --write` | An aid for the text of a part that has a `claims.toml`: which conditions a claim leaves out |

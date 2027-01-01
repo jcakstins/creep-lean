@@ -25,13 +25,13 @@ G
 b
 l
 </symbols>
-<lean file="textbook/StressExponentNotes.lean" name="arrhenius"></lean>
-<lean file="textbook/StressExponentNotes.lean" name="decreaseCase"></lean>
-<lean file="textbook/StressExponentNotes.lean" name="spacingTheta"></lean>
+<lean name="StressExponentNotes.arrhenius"></lean>
+<lean name="StressExponentNotes.decreaseCase"></lean>
+<lean name="StressExponentNotes.spacingTheta"></lean>
 
 <h2>General form of the creep rate</h2>
 <p>The scaling of <a href="scaling-law.html">[[^scaling-law]]</a> is now combined with a second one, in which the lengths keep their values and the modulus changes with the stress.</p>
-<div class="statement"><h3>Statement 1. General form</h3><status kind="proved" by="formPositive"></status>
+<div class="statement"><h3>Statement 1. General form</h3><status kind="proved" by="StressExponentNotes.formPositive"></status>
 <p>Let the creep rate be a function of $\sigma>0$, $G>0$, positive lengths $l_i$ and positive strengths $s_j$, let $b>0$ be constant, and let $m$ be a real number. Suppose that for every $c>0$</p>
 <ul>
 <li>(a) multiplication of $\sigma$ and all $s_j$ by $c$ and of all $l_i$ by $1/c$, at constant $G$, multiplies $\rate$ by $c^{m+2}$;</li>
@@ -58,10 +58,10 @@ b
 <eq>G^m\left(\frac{\sigma}{G}\right)^{m+2} = \frac{\sigma^{\,m+2}}{G^2}</eq>
 <p>The remaining factor depends only on the ratios $\sigma l_i/G$ and $s_j/\sigma$. It is called $F$. Since $b$ is constant, $\sigma l_i/G$ is a function of $\sigma l_i/(Gb)$, and $s_j/\sigma$ is a function of its inverse.</p></li>
 </ol>
-<lean file="textbook/StressExponentNotes.lean" name="formPositive"></lean>
-<lean file="textbook/StressExponentNotes.lean" name="formConstant"></lean>
+<lean name="StressExponentNotes.formPositive"></lean>
+<lean name="StressExponentNotes.formConstant"></lean>
 <h3>Common factor of the applied stress, the modulus and the strengths</h3>
-<div class="statement"><h3>Condition (b) for a motion without events</h3><status kind="proved" by="commonFactor"></status>
+<div class="statement"><h3>Condition (b) for a motion without events</h3><status kind="proved" by="StressExponentNotes.commonFactor"></status>
 <p>Let $\boldsymbol r(t)$ be the positions of all dislocations, and let $\boldsymbol v(\sigma,G,s_j;\boldsymbol r)$ be their velocities at constant lengths, with $\dd\boldsymbol r/\dd t=\boldsymbol v$ for $t>0$. Let $c>0$, and let the velocities for the stress $c\sigma$, the modulus $cG$ and the strengths $c\,s_j$ be $c^m$ times those for $\sigma$, $G$ and $s_j$ in every arrangement. Then $\boldsymbol r(c^mt)$ is a motion for $c\sigma$, $cG$ and the strengths $c\,s_j$. If a strain $\strain$ that depends on the positions has the limit $\rate$ of $\strain/t$ for $t\to\infty$ in the first motion, then it has the limit $c^m\,\rate$ in the second.</p></div>
 <ol class="proof">
 <li><h4>Force</h4>
@@ -81,11 +81,11 @@ $c$ | common factor of all stresses | none
 $m$ | power by which the velocities change | none
 </symbols>
 <p>For a model in which dislocations appear or annihilate, condition (b) remains a hypothesis. It then also requires that the rules of the events do not change if all stresses and the modulus are multiplied by $c$.</p>
-<lean file="textbook/StressExponentNotes.lean" name="forceLinear"></lean>
-<lean file="textbook/StressExponentNotes.lean" name="commonFactor"></lean>
+<lean name="StressExponentNotes.forceLinear"></lean>
+<lean name="StressExponentNotes.commonFactor"></lean>
 
 <h2>Exponent and activation energy</h2>
-<div class="statement"><h3>Statement 2. Sensitivities</h3><status kind="proved" by="exponent"></status>
+<div class="statement"><h3>Statement 2. Sensitivities</h3><status kind="proved" by="StressExponent.exponent"></status>
 <p>Let finitely many strengths act, and let</p>
 <eq id="e4">\begin{aligned}\rate ={}& D(T)\,\sigma^{k}\\ &\times F\!\left(\frac{\sigma}{s_1(T)},\ \frac{\sigma}{s_2(T)},\ \dots\right)\end{aligned}</eq>
 <p>where $D$, $F$ and all $s_j$ are positive, $D$ and $s_j$ are differentiable in $T$, and $\ln F$ is totally differentiable as a function of the logarithms of its arguments. Then</p>
@@ -117,11 +117,11 @@ $x$ | logarithm of the stress, $x=\ln\sigma$ | none
 $z_j$ | logarithm of the ratio $\sigma/s_j$ | none
 $\Phi$ | logarithm of $F$ as a function of the $z_j$ | none
 </symbols>
-<lean file="stress-exponent/StressExponent.lean" name="exponent"></lean>
-<lean file="stress-exponent/StressExponent.lean" name="energy"></lean>
+<lean name="StressExponent.exponent"></lean>
+<lean name="StressExponent.energy"></lean>
 
 <h2>One strength</h2>
-<div class="statement"><h3>Statement 3. Relation for one strength</h3><status kind="proved" by="line"></status>
+<div class="statement"><h3>Statement 3. Relation for one strength</h3><status kind="proved" by="StressExponent.line"></status>
 <p>Under the conditions of statement 2 with a single strength, for every function $F$,</p>
 <eq id="e6">Q-Q_D = \theta\,(n-k)</eq></div>
 <p><b>Proof.</b> With one strength [[:e5]] reads $n-k=\beta$ and $Q-Q_D=\beta\,\theta$. Insert the first in the second. The sensitivity $\beta$, and with it the form of the law, cancels.</p>
@@ -138,12 +138,12 @@ $F$ | form of the creep law, function of $\sigma/s$ | none
 <p>Let $k=3$, $F=(\sigma/s)^7$, $\theta=30$ kJ/mol and $Q_D=280$ kJ/mol. Then $n=3+7=10$ and $Q=280+30\cdot7=490$ kJ/mol. A strength that follows the modulus with $\theta_G=6$ kJ/mol would give $Q=322$ kJ/mol at the same exponent.</p>
 <p>In the reverse direction, heat HEDL2990 of Type 316H steel has $n=10.1\pm0.5$ and $Q=502\pm23$ kJ/mol between 538 and 593 °C at 239 to 372 MPa (<a href="exponent-data.html">[[^exponent-data]]</a>). <status kind="data"></status></p>
 <p>With $Q_D=280$ kJ/mol and $k=3$, [[:e6]] gives $\theta=31$ kJ/mol. With $\theta=\theta_G=3.7$ kJ/mol it requires $Q_D=476$ kJ/mol. The relation alone does not decide between the two, because $Q_D$ is not measured in the same test.</p>
-<lean file="textbook/StressExponentNotes.lean" name="lineCases"></lean>
+<lean name="StressExponentNotes.lineCases"></lean>
 </div>
-<lean file="stress-exponent/StressExponent.lean" name="line"></lean>
+<lean name="StressExponent.line"></lean>
 
 <h2>Several strengths</h2>
-<div class="statement"><h3>Statement 4. Bounds for several strengths</h3><status kind="proved" by="between"></status>
+<div class="statement"><h3>Statement 4. Bounds for several strengths</h3><status kind="proved" by="StressExponent.between"></status>
 <p>Under the conditions of statement 2, let $n>k$ and $\beta_j\ge0$ for all $j$, so that an increase of a strength never increases the creep rate. Then</p>
 <eq id="e7">\min_{\beta_j>0}\theta_j\ \le\ \frac{Q-Q_D}{n-k}\ \le\ \max_{\beta_j>0}\theta_j</eq></div>
 <ol class="proof">
@@ -162,13 +162,13 @@ $\theta_j$ | temperature dependence of strength $j$ | kJ/mol
 </symbols>
 <figure data-figure="weighted-mean"></figure>
 <p><b>Consequence.</b> If the ratio is above $\theta_G$ for the true values of $Q_D$ and $k$, at least one strength decreases with temperature faster than the modulus. The Lean proof has the same content in another form: if all $\theta_j$ were on one side of the ratio, the sum $\sum_j\beta_j\,[\theta_j-(Q-Q_D)/(n-k)]$ could not be zero.</p>
-<lean file="stress-exponent/StressExponent.lean" name="between"></lean>
-<lean file="textbook/StressExponentNotes.lean" name="weightedMean"></lean>
+<lean name="StressExponent.between"></lean>
+<lean name="StressExponentNotes.weightedMean"></lean>
 
 <h2>Thermally activated bypass</h2>
 <p>An obstacle can also be passed with the aid of thermal activation. The creep rate then contains a factor $\exp(-\Delta G/(RT))$, in which the activation free energy $\Delta G$ decreases with stress. Statement 4 does not cover this case. In the form [[:e8]] below, the exponent of the factor is $-\hat s\,g/(RT/V_0)$. The thermal stress $RT/V_0$ is thus a further characteristic strength. For $\Delta G>0$ an increase of this strength at constant $\hat s$ increases the creep rate, whereas statement 4 requires $\beta_j\ge0$.</p>
 <p><status kind="assumed">Assumption on the form of the law: [[@frost-1982]], eqs 2.5 to 2.7</status></p>
-<div class="statement"><h3>Statement 5. Activation free energy of bypass</h3><status kind="proved" by="barrier"></status>
+<div class="statement"><h3>Statement 5. Activation free energy of bypass</h3><status kind="proved" by="StressExponent.barrier"></status>
 <p>Let</p>
 <eq id="e8">\begin{aligned}\rate &= A\,D(T)\,\sigma^{k}\exp\!\left(-\frac{\Delta G}{R\,T}\right),\\ \Delta G &= \hat s(T)\,V_0\;g\!\left(\frac{\sigma}{\hat s(T)}\right)\end{aligned}</eq>
 <p>where $A$ and $V_0$ are constants, $g$ is differentiable, $\theta$ belongs to the differentiable strength $\hat s>0$, $D>0$ is differentiable, and $RT+\theta>0$. Then, for every $g$,</p>
@@ -211,14 +211,14 @@ $g'$ | derivative of $g$ with respect to $z$. It is negative if $\Delta G$ decre
 <symbols>
 $\hat s_0$ | obstacle strength at 621 °C in the example | MPa
 </symbols>
-<lean file="stress-exponent/StressExponent.lean" name="barrier"></lean>
-<lean file="textbook/StressExponentNotes.lean" name="thermalStress"></lean>
-<lean file="textbook/StressExponentNotes.lean" name="bypassDifference"></lean>
-<lean file="textbook/StressExponentNotes.lean" name="linearBypass"></lean>
-<lean file="textbook/StressExponentNotes.lean" name="linearBypassCase"></lean>
+<lean name="StressExponent.barrier"></lean>
+<lean name="StressExponentNotes.thermalStress"></lean>
+<lean name="StressExponentNotes.bypassDifference"></lean>
+<lean name="StressExponentNotes.linearBypass"></lean>
+<lean name="StressExponentNotes.linearBypassCase"></lean>
 
 <h2>Stress of equal rates of two mechanisms</h2>
-<div class="statement"><h3>Statement 6. Temperature dependence of the stress of equal rates</h3><status kind="proved" by="crossing"></status>
+<div class="statement"><h3>Statement 6. Temperature dependence of the stress of equal rates</h3><status kind="proved" by="StressExponent.crossing"></status>
 <p>Let two creep laws a and b have equal rates at the stress $\sigma_\times(T)$ for all temperatures near $T$. At this stress and temperature let them have the exponents $n_a\ne n_b$ and the activation energies $Q_a$ and $Q_b$. Let both $\ln\rate$ be totally differentiable in $(\ln\sigma,T)$ there, and $\ln\sigma_\times$ differentiable in $T$. Then $\sigma_\times$ has, in the sense of [[:e2]],</p>
 <eq id="e10">\theta_\times = \frac{Q_b-Q_a}{n_b-n_a}</eq></div>
 <ol class="proof">
@@ -240,11 +240,11 @@ $Q_a,\ Q_b$ | their activation energies | kJ/mol
 $\rate_a,\ \rate_b$ | their creep rates | 1/h
 </symbols>
 <figure data-figure="equal-rates"></figure>
-<lean file="stress-exponent/StressExponent.lean" name="crossing"></lean>
+<lean name="StressExponent.crossing"></lean>
 
 <h2>Test with two stresses at one temperature</h2>
 <p>The relations above contain $Q_D$ and $k$, which are often not known with the necessary accuracy. Both cancel if $n$ and $Q$ are measured at two stresses $\sigma_1$ and $\sigma_2$ and the same temperature, and the differences are taken. In the following $\Delta Q=Q_2-Q_1$ and $\Delta n=n_2-n_1$.</p>
-<div class="statement"><h3>Statement 7. Differences between two stresses</h3><status kind="proved" by="twoStressesLine"></status>
+<div class="statement"><h3>Statement 7. Differences between two stresses</h3><status kind="proved" by="StressExponent.twoStressesLine"></status>
 <p>Let $n_1,Q_1$ belong to $\sigma_1$ and $n_2,Q_2$ to $\sigma_2$, at the same temperature $T$.</p>
 <ul>
 <li><b>(a) One strength.</b> Under the conditions of statement 3 at both stresses, with the same $F$: $\Delta Q=\theta\,\Delta n$.</li>
@@ -276,9 +276,9 @@ $\hat s$ | obstacle strength, with the temperature dependence $\theta$ | MPa
 $V_0$ | constant of the activation free energy in [[:e8]] | kJ/(mol MPa)
 $k$ | exponent without an influence of a strength | none
 </symbols>
-<lean file="textbook/StressExponentNotes.lean" name="bypassInverse"></lean>
-<lean file="textbook/StressExponentNotes.lean" name="bypassRatio"></lean>
-<lean file="textbook/StressExponentNotes.lean" name="bypassRatioCase"></lean>
+<lean name="StressExponentNotes.bypassInverse"></lean>
+<lean name="StressExponentNotes.bypassRatio"></lean>
+<lean name="StressExponentNotes.bypassRatioCase"></lean>
 <h3>Proof of (c)</h3>
 <ol class="proof">
 <li><h4>Exponent of a sum</h4>
@@ -297,15 +297,15 @@ $k$ | exponent without an influence of a strength | none
 $w,\ \Delta w$ | share of mechanism b in the creep rate, and its difference between the two stresses | none
 $\Delta\beta_j$ | change of the sensitivity $\beta_j$ from $\sigma_1$ to $\sigma_2$ | none
 </symbols>
-<lean file="stress-exponent/StressExponent.lean" name="twoStressesLine"></lean>
-<lean file="stress-exponent/StressExponent.lean" name="twoStressesBarrier"></lean>
-<lean file="stress-exponent/StressExponent.lean" name="sideBySide"></lean>
-<lean file="stress-exponent/StressExponent.lean" name="twoStressesParallel"></lean>
-<lean file="stress-exponent/StressExponent.lean" name="twoStressesSeveral"></lean>
+<lean name="StressExponent.twoStressesLine"></lean>
+<lean name="StressExponent.twoStressesBarrier"></lean>
+<lean name="StressExponent.sideBySide"></lean>
+<lean name="StressExponent.twoStressesParallel"></lean>
+<lean name="StressExponent.twoStressesSeveral"></lean>
 
 <h2>Strength that decreases with the duration of the test</h2>
 <p>If precipitates coarsen or subgrains grow during the test, a slow test ends with a weaker material. The duration is taken as inversely proportional to the creep rate, and the change of the microstructure as accelerated by diffusion with the activation energy $Q_c$.</p>
-<div class="statement"><h3>Statement 7 (e)</h3><status kind="proved" by="softening"></status>
+<div class="statement"><h3>Statement 7 (e)</h3><status kind="proved" by="StressExponent.softening"></status>
 <p>Let the creep rate be a differentiable solution of</p>
 <eq id="e11">\begin{aligned}\ln\rate ={}& \ln D(T)+k\ln\sigma\\ &+\Phi(\ln\sigma-\ln s),\\ \ln s ={}& \ln s_0(T)\\ &+H\!\left(\ln\rate+\frac{Q_c}{R\,T}\right)\end{aligned}</eq>
 <p>with differentiable $\Phi$, $H$, $\ln D$ and $\ln s_0$, and let $\theta$ belong to $s_0$. Let $\beta=\Phi'$ and $\eta=H'$ at the stress considered, $n_0=k+\beta$ and $Q_0=Q_D+\beta\,\theta$. Then</p>
@@ -341,10 +341,10 @@ $Q_D$ | activation energy of the rate-controlling process | kJ/mol
 <p>At the same temperature and with the same $\beta$ the fraction has the same value at both stresses. Subtraction gives [[:e13]].</p></li>
 </ol></details>
 <p>The draft states [[:e12]] for $\beta\ge0$ and $\eta\ge0$, which is the case of a strength that decreases with time. The proof does not need these signs. For a positive ratio [[:e13]] can be far above $\theta$. In the Lean example $\theta=6$ kJ/mol, $Q_D=488$, $Q_c=230$ kJ/mol, $k=3$ and $\beta=7$ give $n_0=10$, $Q_0=530$ kJ/mol and $\Delta Q/\Delta n=(530-230)/10=30$ kJ/mol. The draft states the second equation [[:e12]] as $(1+\beta\eta)\,Q=Q_0+\beta\eta\,Q_c$, and <code>durationForm</code> leads from it to [[:e12]].</p>
-<lean file="stress-exponent/StressExponent.lean" name="softening"></lean>
-<lean file="stress-exponent/StressExponent.lean" name="twoStressesSoftening"></lean>
-<lean file="textbook/StressExponentNotes.lean" name="durationForm"></lean>
-<lean file="textbook/StressExponentNotes.lean" name="durationCase"></lean>
+<lean name="StressExponent.softening"></lean>
+<lean name="StressExponent.twoStressesSoftening"></lean>
+<lean name="StressExponentNotes.durationForm"></lean>
+<lean name="StressExponentNotes.durationCase"></lean>
 
 <h2>Evaluation of a test</h2>
 <div class="scroll"><table class="stack"><thead><tr><th>Cause of the high exponent</th><th>Result for $\Delta Q/\Delta n$ if $\Delta n>0$</th><th>Meaning of a ratio above $\theta_G$</th></tr></thead><tbody>
@@ -365,14 +365,14 @@ $Q_D$ | activation energy of the rate-controlling process | kJ/mol
 <div class="box"><h3>Exercise 1</h3>
 <p>At 621 °C, where $RT=7.43$ kJ/mol, a steel has $n_1=5$, $Q_1=400$ kJ/mol and $n_2=12$, $Q_2=414$ kJ/mol, with negligible errors. Which of the classes (a) and (b) are compatible with obstacles whose strength is proportional to the modulus, $\theta_G=6$ kJ/mol?</p>
 <details class="more"><summary>Solution</summary><p>$\Delta Q/\Delta n=14/7=2$ kJ/mol. Class (a) requires a ratio equal to $\theta_G$ and is not compatible. Class (b) requires a ratio of at most 6 kJ/mol, which is met. The equation in the proof of (b) gives the change of the activation free energy: $\Delta G(\sigma_2)-\Delta G(\sigma_1)=(14-42)/(1+6/7.43)=-15.5$ kJ/mol.</p>
-<lean file="textbook/StressExponentNotes.lean" name="exerciseBypass"></lean>
+<lean name="StressExponentNotes.exerciseBypass"></lean>
 </details></div>
 <div class="box"><h3>Exercise 2</h3>
 <p>For the threshold law $\rate=D(T)\,(\sigma-s(T))^k$ with $\sigma>s$, calculate $Q$ directly and verify [[:e6]].</p>
 <details class="more"><summary>Solution</summary><p>$\ln\rate=\ln D+k\ln(\sigma-s)$. With $\dd s/\dd T=-\theta s/(RT^2)$,</p>
 <eq>\begin{aligned} Q &= Q_D+R\,T^2\,k\,\frac{\theta\,s}{R\,T^2(\sigma-s)}\\ &= Q_D+\theta\,\frac{k\,s}{\sigma-s}\end{aligned}</eq>
 <p>The exponent is $n=k\sigma/(\sigma-s)$, so that $n-k=ks/(\sigma-s)$, and $Q-Q_D=\theta(n-k)$.</p>
-<lean file="textbook/StressExponentNotes.lean" name="thresholdEnergy"></lean>
+<lean name="StressExponentNotes.thresholdEnergy"></lean>
 </details></div>
 
 <h2>References</h2>

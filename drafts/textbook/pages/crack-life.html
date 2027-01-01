@@ -16,7 +16,7 @@ $D$ | constant of the growth law. Not a coefficient of diffusion | m/h per (MJ/(
 $\Cstar$ | crack tip parameter for steady creep at one point of a crack front: rise of the creep power per new crack area | MJ/(m² h)
 $q$ | exponent of the growth law | none
 </symbols>
-<h3>Time of a single front</h3><status kind="proved" by="exact_time"></status>
+<h3>Time of a single front</h3><status kind="proved" by="CrackLifeNotes.exact_time"></status>
 <p>Let $D\gt0$. Let a single front of the constant length $S\gt0$ have the same $\Cstar$ at all its points, let $\Cstar$ be a continuous and positive function of the grown area $\alpha$, and let the front move exactly by [[:e1]]. Then $\dd\alpha/\dd t = S\,D\,(\Cstar)^q$. Separation of the variables gives the time to sweep the area $\alpha_k$:</p>
 <eq id="e2">T = \frac{1}{D\,S}\int_0^{\alpha_k}\frac{\dd\alpha}{\Cstar(\alpha)^{\,q}}</eq>
 <symbols>
@@ -27,7 +27,7 @@ $\alpha_k$ | grown area at the end | m²
 $t$ | time since the start | h
 </symbols>
 <p>In Lean <code>C</code> is $\Cstar$ as a function of the grown area, <code>a</code> the grown area as a function of time, <code>A</code> is $\alpha_k$, and $(\Cstar)^{-q}$ stands for $1/(\Cstar)^q$.</p>
-<lean file="textbook/CrackLifeNotes.lean" name="exact_time"></lean>
+<lean name="CrackLifeNotes.exact_time"></lean>
 <p>This needs $\Cstar$ for every state between the start and the end. For several cracks, $\Cstar$ of each front depends on the sizes and positions of all others, and it changes while they grow. Calculations for every possible growth are not practicable.</p>
 
 <h2>Creep power of the component</h2>

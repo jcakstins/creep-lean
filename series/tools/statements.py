@@ -85,13 +85,13 @@ class Declaration:
 
 
 class Record:
-    """Everything Lean says of a paper and of the earlier ones that it builds on. `axioms` are those
-    beyond Lean's own three that some theorem rests on."""
+    """Everything Lean says of some libraries and of those that they build on. `axioms` are those
+    beyond Lean's own three that some theorem rests on. What a test plants has no module."""
 
     def __init__(
-        self, paper: Paper, declarations: Iterable[Declaration], axioms: Iterable[str]
+        self, roots: Iterable[str], declarations: Iterable[Declaration], axioms: Iterable[str]
     ) -> None:
-        self.paper = paper
+        self.roots = {*roots, ""}
         self.declarations = {declaration.name: declaration for declaration in declarations}
         self.examples = self._applied()
         self.beyond = {axiom: self._resting_on(axiom) for axiom in axioms}
@@ -101,10 +101,6 @@ class Record:
     def axioms(self, theorem: Declaration) -> list[str]:
         """The axioms beyond Lean's own three that a theorem rests on. A proved one has none."""
         return [axiom for axiom, names in self.beyond.items() if theorem.name in names]
-
-    def proved(self) -> int:
-        """How many numbered statements are proved."""
-        return sum(not self.axioms(statement) for statement in self.numbered)
 
     def _resting_on(self, axiom: str) -> set[str]:
         """Every declaration that names an axiom, or names one that does, and so on."""
@@ -121,20 +117,14 @@ class Record:
 
     @property
     def theorems(self) -> list[Declaration]:
-        """The paper's own theorems, in the order of its files."""
+        """The theorems of these libraries, in the order of their files."""
         own = [
-            d
-            for d in self.declarations.values()
-            if d.kind == "theorem" and d.root in (self.paper.library, "")
+            d for d in self.declarations.values() if d.kind == "theorem" and d.root in self.roots
         ]
         return sorted(own, key=lambda d: (d.module, d.line))
 
-    @property
-    def numbered(self) -> list[Declaration]:
-        return [theorem for theorem in self.theorems if theorem.id]
-
     def _applied(self) -> dict[str, str]:
-        """Every declaration that an example of the paper uses, with the first such example."""
+        """Every declaration that an example uses, with the first such example."""
         found = {}
         for example in self.theorems:
             if not example.applies or example.conditions:
@@ -162,6 +152,22 @@ class Record:
                     found[name] = self.declarations[name]
                     ahead.append(found[name])
         return sorted(found.values(), key=lambda d: (d.module, d.line))
+
+
+class PaperRecord(Record):
+    """The record of one paper, and its statements.md."""
+
+    def __init__(self, paper: Paper, *said: Iterable) -> None:
+        super().__init__([paper.library], *said)
+        self.paper = paper
+
+    @property
+    def numbered(self) -> list[Declaration]:
+        return [theorem for theorem in self.theorems if theorem.id]
+
+    def proved(self) -> int:
+        """How many numbered statements are proved."""
+        return sum(not self.axioms(statement) for statement in self.numbered)
 
     def page(self) -> str:
         """The paper's statements.md."""
@@ -217,12 +223,18 @@ def _look_at(declaration: Declaration) -> list[str]:
     return [f"Look at: {', '.join(declaration.traps)}.", ""] if declaration.traps else []
 
 
-def read(paper: Paper, planted: str = "") -> Record:
-    """Ask Lean about a paper. `planted` is Lean code to add to it, for the tests of this script."""
+def read(paper: Paper, planted: str = "") -> PaperRecord:
+    """Ask Lean about a paper."""
+    return PaperRecord(paper, *ask([paper.library], planted))
+
+
+def ask(roots: Iterable[str], planted: str = "") -> tuple[list[Declaration], list[str]]:
+    """What Lean says of the declarations of some libraries, and the axioms beyond its own three.
+    `planted` is Lean code to add to them, for the tests of this script."""
+    imports = "\n".join(f"import {root}" for root in roots)
     names = ", ".join(f"`{module}" for module in lean_modules())
     modules = f"def Reader.modules : List Lean.Name := [{names}]"
-    reader = READER.read_text(encoding="utf-8")
-    source = f"import {paper.library}\n{planted}\n{modules}\n{reader}"
+    source = f"{imports}\n{planted}\n{modules}\n{READER.read_text(encoding='utf-8')}"
     with tempfile.NamedTemporaryFile("w", suffix=".lean", encoding="utf-8") as query:
         query.write(source)
         query.flush()
@@ -243,7 +255,7 @@ def read(paper: Paper, planted: str = "") -> Record:
             declarations.append(Declaration(**(fields | lists)))
     if axioms is None:
         sys.exit("Lean did not say which axioms the theorems rest on")
-    return Record(paper, declarations, axioms)
+    return declarations, axioms
 
 
 @dataclass(frozen=True)
@@ -255,7 +267,7 @@ class Report:
     outdated: bool
 
 
-def report(record: Record, write: bool) -> Report:
+def report(record: PaperRecord, write: bool) -> Report:
     """Print the status of one paper and say what is wrong with it."""
     theorems, numbered = record.theorems, record.numbered
     print(f"== {record.paper.folder.name}: {len(theorems)} theorems")

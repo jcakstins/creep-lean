@@ -42,41 +42,15 @@ function equationNames(source) {
   return names;
 }
 
-/** The Lean declarations of a file with their full names and lines. */
-function declarations(text) {
-  const open = [], found = [], lines = text.split("\n");
-  lines.forEach((line, i) => {
-    const start = line.match(/^(namespace|(?:noncomputable )?section)\b\s*([\w.']*)/);
-    if (start) return open.push(start[1] === "namespace" ? start[2] : null);
-    if (/^end\b/.test(line)) return open.pop();
-    const name = line.match(
-      /^\s*(?:@\[[^\]]*\]\s*)?(?:private |protected |noncomputable )*(?:theorem|lemma|def|structure|abbrev|class|instance)\s+([^\s({[:]+)/,
-    );
-    if (name) found.push({ name: [...open.filter(Boolean), name[1]].join("."), line: i });
-  });
-  return { lines, found };
-}
-
-/** One declaration: its comment and statement without the proof. */
-function statement({ lines, found }, name) {
-  const fit = found.filter((d) => d.name === name || d.name.endsWith("." + name));
-  const depth = (d) => d.name.split(".").length, least = Math.min(...fit.map(depth)), best = fit.filter((d) => depth(d) === least);
-  if (best.length !== 1) throw new Error(best.length ? `${name} is not unique` : `no ${name}`);
-  const at = best[0].line, isProof = /theorem|lemma/.test(lines[at]);
-  let from = at, to = at;
-  if (/-\/\s*$/.test(lines[at - 1] || "")) for (from = at - 1; from > 0 && !/^\s*\/--/.test(lines[from]); ) from--;
-  const ends = () => (isProof ? /:=\s*(by\b.*)?$|:= by\b/.test(lines[to]) : lines[to + 1].trim() === "");
-  while (to < lines.length - 1 && !ends()) to++;
-  const code = lines.slice(from, to + 1).join("\n");
-  return { code: isProof ? code.replace(/\s*:=\s*by\b[\s\S]*$|\s*:=\s*$/, "") : code, isProof, line: at + 1 };
-}
-
 const PROVED = /<status kind="proved"(?: by="([^"]*)")?\s*>([\s\S]*?)<\/status>/g;
 
-/** The labels "proved" of a page with the theorems that they name: by="first second". Those without a theorem on the page are missing.
+/** The Lean declarations that a page shows, by their full names. */
+const shownLean = (source) => new Set([...source.matchAll(/<lean name="([^"]+)"/g)].map((m) => m[1]));
+
+/** The labels "proved" of a page with the theorems that they name: by="first second". Those that the page does not show are missing.
  * In a table a row links to its statement instead. */
-function proofLabels(source, isProof = () => true) {
-  const shown = new Set([...source.matchAll(/<lean file="([^"]+)" name="([^"]+)"/g)].filter((m) => isProof(m[1], m[2])).map((m) => m[2]));
+function proofLabels(source) {
+  const shown = shownLean(source);
   const tables = [...source.matchAll(/<table\b[\s\S]*?<\/table>/g)].map((m) => [m.index, m.index + m[0].length]);
   return [...source.matchAll(PROVED)].filter((m) => !tables.some(([from, to]) => from < m.index && m.index < to)).map((m) => {
     const theorems = (m[1] || "").split(" ").filter(Boolean);
@@ -85,11 +59,12 @@ function proofLabels(source, isProof = () => true) {
   });
 }
 
-/** Opens the book in a folder with book.json, symbols.json, data/references.json, pages/ and graphs/. */
+/** Opens the book in a folder with book.json, symbols.json, data/references.json, data/lean.json, pages/ and graphs/. */
 function open(folder) {
   const read = (file) => fs.readFileSync(path.join(folder, file), "utf8");
   const list = (sub, end) => (fs.existsSync(path.join(folder, sub)) ? fs.readdirSync(path.join(folder, sub)).filter((f) => f.endsWith(end)) : []);
   const book = JSON.parse(read("book.json")), symbols = JSON.parse(read("symbols.json")), works = catalogue(JSON.parse(read("data/references.json")));
+  const lean = JSON.parse(read("data/lean.json"));
   const pages = arrange(book), bySlug = Object.fromEntries(pages.map((p) => [p.slug, p]));
   const source = (slug) => read(`pages/${slug}.html`), written = new Set(list("pages", ".html").map((f) => f.replace(/\.html$/, "")));
   const equations = Object.fromEntries(pages.filter((p) => written.has(p.slug)).map((p) => [p.slug, equationNames(source(p.slug))]));
@@ -138,7 +113,12 @@ function open(folder) {
     for (const { text, page } of graphParts(file))
       for (const key of cited(text)) page ? citedOn[page].add(key) : faults.push(`graphs/${file}: ${key} is cited outside of the graphs that a page shows`);
   faults.push(...listFaults(works, citedOn, source));
-  return { book, symbols, works, pages, bySlug, written, equations, figures, citedOn, faults, read, list, source, linkReferences, plainReferences, graphText };
+  /** What Lean says of a declaration. series/tools/book.py writes it down. */
+  function declaration(name) {
+    if (!lean[name]) throw new Error(`no ${name} in data/lean.json: run python3 tools/book.py --write in series/`);
+    return { name, ...lean[name] };
+  }
+  return { book, symbols, works, declaration, pages, bySlug, written, equations, figures, citedOn, faults, read, list, source, linkReferences, plainReferences, graphText };
 }
 
-module.exports = { KINDS, REFERENCE, arrange, equationNames, declarations, statement, proofLabels, open };
+module.exports = { KINDS, REFERENCE, arrange, equationNames, shownLean, proofLabels, open };

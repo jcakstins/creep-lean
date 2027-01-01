@@ -31,6 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PAPERS = ROOT / "papers"
 TEMPLATE = ROOT / "template"
 REPOSITORY = ROOT.parent
+DRAFTS = REPOSITORY / "drafts"
 README = REPOSITORY / "README.md"  # the page a visitor sees first
 BUILD = ROOT / "build"
 LAKEFILE = ROOT / "lakefile.toml"
@@ -57,10 +58,13 @@ class Paper:
         return f"Part{self.number}"
 
 
-def lean_modules() -> list[str]:
-    """The root modules of every Lean library of the project, the drafts among them."""
-    libraries = tomllib.loads(LAKEFILE.read_text(encoding="utf-8"))["lean_lib"]
-    return [root for library in libraries for root in library.get("roots", [library["name"]])]
+def lean_modules() -> dict[str, Path]:
+    """The root modules of every Lean library of the project, each with the folder of its files."""
+    return {
+        root: (ROOT / library["srcDir"]).resolve()
+        for library in tomllib.loads(LAKEFILE.read_text(encoding="utf-8"))["lean_lib"]
+        for root in library.get("roots", [library["name"]])
+    }
 
 
 def papers() -> list[Paper]:

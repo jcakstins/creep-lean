@@ -1,7 +1,7 @@
 """Have two other programs check the proofs that Lean has compiled.
 
-    python3 tools/kernels.py        # every paper
-    python3 tools/kernels.py 7 8    # these parts only
+    python3 tools/kernels.py                   # every library, those of the drafts as well
+    python3 tools/kernels.py Part7 CrackLife   # these only
 
 Lean's own kernel checks each proof while it compiles. A fault in that kernel, or a program that
 tampers with the compiled files, would go unseen. So this script hands the compiled files to two
@@ -24,7 +24,7 @@ from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from papers import ROOT, Paper, papers
+from papers import ROOT, lean_modules
 
 CHECKERS = ("con-leche", "con-ron")
 AT_ONCE = 2  # each needs up to 1.5 GB
@@ -40,12 +40,11 @@ def only_imports(source: str) -> bool:
     return all(IMPORT.fullmatch(line) for line in lines if line)
 
 
-def modules(paper: Paper) -> Iterator[str]:
-    """The modules of a paper that hold declarations. A checker has to accept some in each."""
-    lean = paper.folder / "lean"
-    for path in sorted(lean.rglob("*.lean")):
+def modules(root: str, folder: Path) -> Iterator[str]:
+    """The modules of a library that hold declarations. A checker has to accept some in each."""
+    for path in sorted([folder / f"{root}.lean", *(folder / root).rglob("*.lean")]):
         if not only_imports(path.read_text(encoding="utf-8")):
-            yield ".".join(path.relative_to(lean).with_suffix("").parts)
+            yield ".".join(path.relative_to(folder).with_suffix("").parts)
 
 
 def _lake(*command: str) -> str:
@@ -67,12 +66,20 @@ def accepted(checker: Path, module: str, search_path: str) -> tuple[int, str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("numbers", nargs="*", type=int, help="the parts to check; default all")
+    parser.add_argument("roots", nargs="*", help="root modules of libraries; default all")
     options = parser.parse_args()
     search_path = _lake("env", "printenv", "LEAN_PATH")
     programs = Path(_lake("env", "lean", "--print-prefix")) / "bin"
-    chosen = [p for p in papers() if not options.numbers or p.number in options.numbers]
-    work = [(checker, module) for p in chosen for module in modules(p) for checker in CHECKERS]
+    # the library Checks proves nothing. It is what `lake test` runs
+    libraries = {root: folder for root, folder in lean_modules().items() if root != "Checks"}
+    if unknown := set(options.roots) - set(libraries):
+        sys.exit(f"no such library: {unknown}. There are {', '.join(libraries)}")
+    work = [
+        (checker, module)
+        for root in options.roots or libraries
+        for module in modules(root, libraries[root])
+        for checker in CHECKERS
+    ]
     refused = []
     totals = dict.fromkeys(CHECKERS, 0)
     with ThreadPoolExecutor(min(AT_ONCE, os.cpu_count() or 1)) as pool:

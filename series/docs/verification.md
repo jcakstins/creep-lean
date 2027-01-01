@@ -24,11 +24,13 @@ reworded at any time, and a reader checks what it says.
 
 | Check | What it finds | What it cannot find |
 |---|---|---|
-| `lake build` | An invalid proof | A valid proof of the wrong statement |
+| `lake build --wfail` | An invalid proof, and every warning of Lean and of the style rules of Mathlib. A letter that nobody declared is an error (`autoImplicit = false`) | A valid proof of the wrong statement |
+| `lake test` | A theorem of any library, also a private one, that rests on more than the three axioms of Lean. What the linters of Batteries see: a condition that no proof uses, an equation whose two sides are the same, a definition that should be a theorem | The same |
 | `statements.py --all-proved` | A missing proof (`sorry`), an added axiom, trust in the compiler | The same |
 | `kernels.py` | A fault in Lean's kernel, or a tampered file: two other programs check every proof again | A fault that all three share. Mathlib's own proofs are taken as published |
 | `statements.py --all-applied` | An empty theorem: a statement whose conditions speak of all values of something, or name a definition of the series, has to be used on a written-out case. The others only have ranges of numbers as conditions | A case that is possible and that nobody meets in practice |
 | `statements.md` | A hidden condition or definition: it shows every statement as Lean reads it | Nothing by itself. It is what a referee reads |
+| `book.py` | In the textbook: a label "proved" on something that is no theorem, or without a case with numbers. A page that shows an old statement | The same as `statements.py` |
 | `reviews.py` | A statement that was not reviewed, or changed since. A result that no test tries to break | A careless review |
 | `claims.py`, an aid that stops nothing | In a part with a `claims.toml`: a sentence that repeats a result without one of its Lean conditions | A claim with all the conditions and the wrong conclusion. A slip anywhere else |
 | `readings.py`, an aid that stops nothing | A reader who misses faults that are known to be there, a repaired fault that comes back | What every reader misses |
@@ -48,13 +50,31 @@ The gate passes a paper `in progress` with open problems and counts them in a li
 
 Who runs them: git at every commit (`hooks/pre-commit`, the quick gate), GitHub at every push (the
 full gate), and Claude Code while an agent works (`.claude/settings.json`). There a change to the
-checks themselves (`series/tools`, `.github`, `.claude`) is put to the person. Some cloud sessions of
+checks themselves (`series/tools`, `series/checks`, the Lake files, `.github`, `.claude`) is put to
+the person. Some cloud sessions of
 Claude Code do not run the hooks of a repository, and say so when they start. There the agent sets
 `git config core.hooksPath series/tools/hooks` and runs `python3 tools/gate.py` itself.
 
 Three things remain that no check here can do. A **person** has to read the main statements and
 agree that they are the intended ones. A person who knows the field has to judge whether the
 **assumptions** describe the metal. And the programs in `numerics/` are **tested**, not proved.
+
+## The drafts and the textbook
+
+New research starts in a folder of `drafts/`, and the textbook in `drafts/textbook` explains it. Their
+Lean files are libraries of the same Lake project as the papers, with the same options, linters, tests
+and forbidden words. A statement of the textbook has the label "proved" only if it names its theorems.
+The pages show these as Lean reads them, from `textbook/data/lean.json`, which `book.py` writes. Each
+label is reviewed and sealed like a numbered result of a paper, in `textbook/reviews.toml`
+(`reviews.py book`). A case with numbers is a theorem in a namespace `Example`. Lean forgets what is
+written as `example`, so that no program could see what it applies.
+
+A new definition has
+
+- a case with numbers;
+- a limit, a symmetry or a known formula that it has to give;
+- if it is a property, one object that has it and one that does not;
+- its domain in the description, with the value that Lean takes outside of it.
 
 ## Add or change a result
 

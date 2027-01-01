@@ -29,7 +29,7 @@ tr
 </ul>
 
 <h2>Factor on time: equal exponents at equal stress</h2>
-<div class="statement"><h3>Theorem 1</h3><status kind="proved" by="timeFactor"></status>
+<div class="statement"><h3>Theorem 1</h3><status kind="proved" by="HeatFactors.timeFactor"></status>
 <p>Let $f$ and $g$ be differentiable on an interval of $x$. The exponents of the two heats are equal at every equal stress of the interval, $g'(x) = f'(x)$, if and only if there is a constant $K$ with $g(x) = f(x) + \ln K$ on the interval.</p></div>
 <ol class="proof">
 <li><h4>From the factor to the exponents</h4><p>The derivative of the constant $\ln K$ is zero.</p><eq>g'(x) = \frac{\dd}{\dd x}\bigl(f(x) + \ln K\bigr) = f'(x)</eq></li>
@@ -44,7 +44,7 @@ $K$ | factor on time | none
 $f, g$ | logarithms of the creep rates of heats A and B | none
 </symbols>
 <p>The interval matters. If the tests leave a gap in stress, each part can have its own constant.</p>
-<lean file="exponent-statistics/HeatFactors.lean" name="timeFactor"></lean>
+<lean name="HeatFactors.timeFactor"></lean>
 
 <h2>Factor on strength: equal exponents at equal creep rate</h2>
 <p>For this comparison each curve is read in the other direction. Let $X(y)$ be the logarithm of the stress at which heat A creeps with the rate $e^{y}$, and $Y(y)$ the same for heat B.</p>
@@ -55,7 +55,7 @@ $Y(y)$ | the same for heat B, $g(Y(y)) = y$ | none
 $e$ | base of the natural logarithm, 2.718 | none
 $n_A(y), n_B(y)$ | exponents of heats A and B at the rate $e^y$: $n_A = f'(X(y))$, $n_B = g'(Y(y))$ | none
 </symbols>
-<div class="statement"><h3>Theorem 2</h3><status kind="proved" by="strengthFactor"></status>
+<div class="statement"><h3>Theorem 2</h3><status kind="proved" by="HeatFactors.strengthFactor"></status>
 <p>Let $X$ and $Y$ be continuous on an interval of $y$ that both heats reach, and let the exponents $n_A(y)$ and $n_B(y)$ exist and differ from zero there. The exponents are equal at every equal creep rate of the interval if and only if there is a constant $S$ with $Y(y) = X(y) + \ln S$ on the interval.</p></div>
 <ol class="proof">
 <li><h4>Slope of the inverse function</h4><p>Differentiate $f(X(y)) = y$ by the chain rule. The derivative of $X$ exists, because $X$ is continuous and $n_A$ is not zero.</p>
@@ -64,7 +64,7 @@ $n_A(y), n_B(y)$ | exponents of heats A and B at the rate $e^y$: $n_A = f'(X(y))
 <li><h4>Equality of the slopes</h4><p>Since both exponents differ from zero,</p><eq>\begin{aligned}&n_B(y) = n_A(y)\\ &\iff \frac1{n_B(y)} = \frac1{n_A(y)}\\ &\iff Y'(y) = X'(y)\end{aligned}</eq></li>
 <li><h4>Application of Theorem 1</h4><p>Theorem 1 holds for any two differentiable functions, thus also for $X$ and $Y$ as functions of $y$: their derivatives are equal on the interval if and only if they differ by a constant. This constant is $\ln S$.</p></li>
 </ol>
-<lean file="exponent-statistics/HeatFactors.lean" name="strengthFactor"></lean>
+<lean name="HeatFactors.strengthFactor"></lean>
 
 <h2>Both factors at once</h2>
 <p>Can both descriptions hold for the same heats? For the Norton law $\minrate = \rate_0\,(\sigma/\sigma_0)^n$ they can. Since $(ab)^n = a^n b^n$ for positive $a$ and $b$, a factor on strength $S$ is the same as a factor on time $S^{-n}$:</p>
@@ -78,9 +78,9 @@ minrate
 n
 sigma
 </symbols>
-<lean file="textbook/HeatsNotes.lean" name="nortonBoth"></lean>
+<lean name="HeatsNotes.nortonBoth"></lean>
 <p>A third theorem shows that a constant exponent is the only case, as long as the exponent does not decrease with stress.</p>
-<div class="statement"><h3>Theorem 3</h3><status kind="proved" by="bothOnlyIfConstant"></status>
+<div class="statement"><h3>Theorem 3</h3><status kind="proved" by="HeatFactors.bothOnlyIfConstant"></status>
 <p>Let $n(x)$ not decrease on the interval from $a$ to $b$, and let $m = \ln S \gt 0$ with $a + m \le b$. If $n(x - m) = n(x)$ for all $x$ from $a + m$ to $b$, then $n(x) = n(a)$ on the whole interval.</p></div>
 <symbols>
 $a, b$ | ends of the interval of the logarithm of stress | none
@@ -93,11 +93,11 @@ n
 <li><h4>End</h4><p>After a finite number of steps of the length $m$ the point $b$ is reached.</p></li>
 </ol>
 <p>The condition of a non-decreasing exponent is necessary. The exponent $n(x) = 2 + \cos x$ is unchanged by a displacement of $2\pi$ and is not constant.</p>
-<lean file="exponent-statistics/HeatFactors.lean" name="bothOnlyIfConstant"></lean>
-<lean file="exponent-statistics/HeatFactors.lean" name="periodicExponent"></lean>
+<lean name="HeatFactors.bothOnlyIfConstant"></lean>
+<lean name="HeatFactors.periodicExponent"></lean>
 
 <h2>Exponent of the stronger heat</h2>
-<div class="statement"><h3>Theorem 4</h3><status kind="proved" by="strongerNotLarger"></status>
+<div class="statement"><h3>Theorem 4</h3><status kind="proved" by="HeatFactors.strongerNotLarger"></status>
 <p>Let heat B differ from heat A on the interval $a \lt x \lt b$ by a factor on strength only, $g(x) = f(x-m)$ with $m = \ln S \ge 0$. If the exponent of A does not decrease between $a - m$ and $b$, then the exponent of B at equal stress is not larger than that of A.</p></div>
 <ol class="proof">
 <li><h4>Exponent of heat B</h4><p>By the chain rule, heat B at $x$ has the exponent that heat A has at the lower stress $x - m$.</p><eq>\begin{aligned}n_B(x) &= \frac{\dd}{\dd x} f(x-m)\\ &= f'(x-m) = n_A(x-m)\end{aligned}</eq></li>
@@ -108,7 +108,7 @@ $n_A(x), n_B(x)$ | exponents of heats A and B at the same stress $\sigma = e^x$ 
 $m$ | logarithm of the factor on strength $S$ | none
 $a, b$ | ends of the interval | none
 </symbols>
-<lean file="exponent-statistics/HeatFactors.lean" name="strongerNotLarger"></lean>
+<lean name="HeatFactors.strongerNotLarger"></lean>
 
 <h2>Use as a test</h2>
 <div class="scroll"><table class="stack"><thead><tr><th>Observation</th><th>Conclusion</th></tr></thead><tbody>
@@ -119,8 +119,8 @@ $a, b$ | ends of the interval | none
 
 <div class="box"><h3>Exercise</h3><p>Heat A follows $\minrate = B\exp(\sigma/s_A)$ and heat B follows the same law with $s_B = 1.25\,s_A$. Which factor describes the difference? Compare the exponents at $\sigma = 5 s_A$.</p>
 <details class="more"><summary>Solution</summary><p>The stress enters only through $\sigma/s$. Heat B has the rate of heat A at the stress $\sigma/1.25$, which is a factor on strength $S = 1.25$. The exponent is $\dd\ln\minrate/\dd\ln\sigma = \sigma/s$: 5 for heat A and $5/1.25 = 4$ for heat B at equal stress. At equal creep rate, $\sigma/s$ is equal, and so are the exponents.</p>
-<lean file="textbook/HeatsNotes.lean" name="exponentialExponent"></lean>
-<lean file="textbook/HeatsNotes.lean" name="exponentialStrength"></lean></details></div>
+<lean name="HeatsNotes.exponentialExponent"></lean>
+<lean name="HeatsNotes.exponentialStrength"></lean></details></div>
 <symbols>
 $B$ | constant of the exponential law, equal in both heats, $B > 0$. B is also the name of the second heat | 1/h
 $s_A, s_B$ | characteristic strengths of heats A and B | MPa

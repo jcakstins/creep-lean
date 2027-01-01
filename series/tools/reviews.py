@@ -5,6 +5,7 @@
     python3 tools/reviews.py 8 --sheet tube   # what a referee compares: the printed text, and Lean
     python3 tools/reviews.py 8 --blind tube   # only the printed text, for the first pass
     python3 tools/reviews.py 8 --seal tube    # after a review: seal its entry in reviews.toml
+    python3 tools/reviews.py book             # the labels "proved" of the textbook, in the same way
 
 Lean checks that a statement is proved. Whether it says what the paper says is a question that no
 program settles, so a referee answers it, as `docs/verification.md` describes. This script keeps
@@ -31,20 +32,28 @@ A paper may say that its author has reviewed it only when every review has a `pe
 
 A paper whose status is "in progress" may have problems. A finished paper may not.
 
+In the textbook of `drafts/textbook` a result is a label "proved". Its key is the page and the
+heading above the label, the printed text is what the label stands for, and the Lean statements are
+those that it names, from `data/lean.json`. It needs no random test.
+
 Standard library only, so it runs with any Python from 3.11.
 """
 
 import argparse
 import ast
 import hashlib
+import json
 import re
 import sys
 import tomllib
+from abc import ABC, abstractmethod
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
+from pathlib import Path
 
+import book
 from links import called, equations, tree
-from papers import PAPERS, Paper, papers
+from papers import REPOSITORY, Paper, papers
 
 VERDICTS = ("holds", "error", "gap", "omission", "incomplete")
 NEEDED = ("result", "verdict", "tried", "compared", "by", "date", "seal")
@@ -73,6 +82,14 @@ class Printed:
     def texts(self) -> list[str]:
         proof = self.proof or ["(The paper prints no proof or derivation.)"]
         return [*self.head, *self.statement, *proof, *self.equations]
+
+
+class Labelled(Printed):
+    """What a label of the textbook stands for. Its proof stands on the page, in steps."""
+
+    @property
+    def texts(self) -> list[str]:
+        return self.statement
 
 
 def _text(node: ast.expr) -> str:
@@ -201,57 +218,41 @@ def lean_record(paper: Paper) -> tuple[dict[str, str], list[str]]:
     return entries, shared
 
 
-class Reviews:
-    """The reviews of one paper, and what each of them is about."""
+class Reviews(ABC):
+    """The reviews in one folder, and what each of them is about. `printed` has the results by their
+    keys."""
 
-    def __init__(self, paper: Paper) -> None:
-        self.paper = paper
-        self.path = paper.folder / "reviews.toml"
+    finished = False  # a finished work may have no problems
+    printed: dict[str, Printed]
+
+    def __init__(self, folder: Path) -> None:
+        self.folder = folder
+        self.path = folder / "reviews.toml"
         self.entries = (
             tomllib.loads(self.path.read_text(encoding="utf-8")).get("review", [])
             if self.path.exists()
             else []
         )
-        self.printed = printed(paper)
-        self.lean, self.shared = lean_record(paper)
-        tests = paper.folder / "numerics" / "tests" / "test_statements.py"
-        self.tests = (
-            {n.name for n in ast.walk(tree(tests)) if isinstance(n, ast.FunctionDef)}
-            if tests.exists()
-            else set()
-        )
 
+    @abstractmethod
     def compared(self, key: str) -> str:
         """The Lean statements of a result, and every definition that they rest on."""
-        statements = [
-            self.lean.get(i, f"{i} is not in statements.md") for i in self.printed[key].lean
-        ]
-        named = {
-            name
-            for statement in statements
-            for line in RESTS_ON.findall(statement)
-            for name in re.findall(r"`([^`]+)`", line)
-        }
-        return "\n\n".join([*statements, *(self.lean[name] for name in sorted(named))])
+
+    def untested(self, key: str) -> Iterator[str]:
+        """What is wrong with the random test of a result."""
+        return iter(())
 
     def seal(self, key: str) -> str:
         everything = "\n".join([*self.printed[key].texts, self.compared(key)])
         return hashlib.sha256(everything.encode()).hexdigest()[:16]
 
     def problems(self) -> Iterator[str]:
-        yield from (f"two Lean statements have the ID {name}" for name in self.shared)
         reviewed = [entry.get("result") for entry in self.entries]
         for key in self.printed:
             if reviewed.count(key) != 1:
                 yield f"{key!r} has {reviewed.count(key)} reviews instead of one"
-            if self.printed[key].stated != 1:
-                yield f"{key!r} is stated {self.printed[key].stated} times in the text, not once"
         for entry in self.entries:
             yield from (f"{entry.get('result')!r}: {problem}" for problem in self._wrong(entry))
-        if not (self.entries and all(entry.get("person") for entry in self.entries)):
-            for path in sorted((self.paper.folder / "paper").rglob("*.py")):
-                if READ_BY_AUTHOR.search(JOINT.sub(" ", path.read_text(encoding="utf-8"))):
-                    yield f"{path.name} says that the author has reviewed it, and no review does"
 
     def _wrong(self, entry: dict) -> Iterator[str]:
         key = entry.get("result")
@@ -268,12 +269,8 @@ class Reviews:
             yield f"the referee's verdict is {entry['verdict']!r}: {entry.get('compared')}"
         if entry.get("seal") != self.seal(key):
             yield "the text, the Lean statement or a definition has changed since the review"
-        if self.test(key) not in self.tests and not entry.get("untried"):
-            yield f"no {self.test(key)} in numerics/tests/test_statements.py tries to break it"
-
-    @staticmethod
-    def test(key: str) -> str:
-        return "test_" + key.replace("-", "_")
+        if not entry.get("untried"):
+            yield from self.untested(key)
 
     def write_seal(self, key: str) -> None:
         """Put the seal into the review of one result."""
@@ -298,21 +295,91 @@ class Reviews:
         return f"# As printed\n\n{self.blind(key)}\n\n# As Lean has it\n\n{self.compared(key)}"
 
 
+class PaperReviews(Reviews):
+    """The reviews of the numbered results of a paper."""
+
+    def __init__(self, paper: Paper) -> None:
+        super().__init__(paper.folder)
+        self.finished = paper.status == "finished"
+        self.printed = printed(paper)
+        self.lean, self.shared = lean_record(paper)
+        tests = paper.folder / "numerics" / "tests" / "test_statements.py"
+        self.tests = (
+            {n.name for n in ast.walk(tree(tests)) if isinstance(n, ast.FunctionDef)}
+            if tests.exists()
+            else set()
+        )
+
+    def compared(self, key: str) -> str:
+        statements = [
+            self.lean.get(i, f"{i} is not in statements.md") for i in self.printed[key].lean
+        ]
+        named = {
+            name
+            for statement in statements
+            for line in RESTS_ON.findall(statement)
+            for name in re.findall(r"`([^`]+)`", line)
+        }
+        return "\n\n".join([*statements, *(self.lean[name] for name in sorted(named))])
+
+    def problems(self) -> Iterator[str]:
+        yield from (f"two Lean statements have the ID {name}" for name in self.shared)
+        for key, result in self.printed.items():
+            if result.stated != 1:
+                yield f"{key!r} is stated {result.stated} times in the text, not once"
+        yield from super().problems()
+        if not (self.entries and all(entry.get("person") for entry in self.entries)):
+            for path in sorted((self.folder / "paper").rglob("*.py")):
+                if READ_BY_AUTHOR.search(JOINT.sub(" ", path.read_text(encoding="utf-8"))):
+                    yield f"{path.name} says that the author has reviewed it, and no review does"
+
+    def untested(self, key: str) -> Iterator[str]:
+        if self.test(key) not in self.tests:
+            yield f"no {self.test(key)} in numerics/tests/test_statements.py tries to break it"
+
+    @staticmethod
+    def test(key: str) -> str:
+        return "test_" + key.replace("-", "_")
+
+
+class BookReviews(Reviews):
+    """The reviews of the labels "proved" of the textbook."""
+
+    def __init__(self) -> None:
+        super().__init__(book.BOOK)
+        labels, _ = book.claims()
+        self.printed = {
+            label.key: Labelled(label.theorems, [], [label.text], stated=1) for label in labels
+        }
+        self.lean = json.loads(book.STORE.read_text(encoding="utf-8"))
+
+    def compared(self, key: str) -> str:
+        theorems = [self.lean[name] for name in self.printed[key].lean]
+        below = sorted({name for theorem in theorems for name in theorem["rests"]})
+        return "\n\n".join(
+            f"{said['doc']}\n{said['statement']}"
+            for said in (*theorems, *(self.lean[name] for name in below))
+        )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("numbers", nargs="*", type=int)
+    parser.add_argument("works", nargs="*", help="numbers of papers, or book; default all")
     parser.add_argument("--sheet", metavar="KEY", help="print the text and the Lean statements")
     parser.add_argument("--blind", metavar="KEY", help="print only the text")
     parser.add_argument(
         "--seal", metavar="KEY", nargs="+", help="seal the reviews of these results"
     )
     options = parser.parse_args()
-    chosen = [p for p in papers() if not options.numbers or p.number in options.numbers]
+    works = {str(p.number): lambda p=p: PaperReviews(p) for p in papers()} | {"book": BookReviews}
+    if unknown := set(options.works) - set(works):
+        sys.exit(f"no such work: {unknown}. There are {', '.join(works)}")
+    chosen = [works[name] for name in options.works or works]
     keys = [*(options.seal or []), *filter(None, [options.sheet, options.blind])]
     if keys:
         if len(chosen) != 1:
-            sys.exit("name the one paper that has this result")
-        reviews = Reviews(chosen[0])
+            sys.exit("name the one work that has this result")
+        reviews = chosen[0]()
         if unknown := set(keys) - set(reviews.printed):
             sys.exit(f"no such result: {unknown}. There are {', '.join(reviews.printed)}")
         if options.sheet:
@@ -324,13 +391,13 @@ def main() -> None:
                 reviews.write_seal(key)
         return
     failed = False
-    for paper in chosen:
-        reviews = Reviews(paper)
+    for work in chosen:
+        reviews = work()
         problems = list(reviews.problems())
-        failed |= bool(problems) and paper.status == "finished"
+        failed |= bool(problems) and reviews.finished
         by_person = sum(bool(entry.get("person")) for entry in reviews.entries)
         print(
-            f"{paper.folder.relative_to(PAPERS)}: {len(reviews.printed)} results, "
+            f"{reviews.folder.relative_to(REPOSITORY)}: {len(reviews.printed)} results, "
             f"{len(reviews.entries)} reviewed, {by_person} of them read by a person; "
             f"{len(problems)} problems"
         )

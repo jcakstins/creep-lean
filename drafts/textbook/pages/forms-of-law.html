@@ -27,15 +27,15 @@ $S$ | factor by which a region creeps slower below its strength | none
 <p><status kind="assumed">Assumption: threshold law after [[@sandstrom-2024]], eq. 7.1, hyperbolic sine after [[@frost-1982]], eq. 2.25</status></p>
 <p>Frost and Ashby use a power of the hyperbolic sine, and here it stands with the factor $\sigma^k$ and the power 1. The two distributions of strengths are models of this chapter. They have not been measured in a steel.</p>
 <figure data-figure="form-curves"></figure>
-<lean file="textbook/StressExponentNotes.lean" name="strengthForm"></lean>
-<lean file="textbook/StressExponentNotes.lean" name="thresholdLimit"></lean>
-<lean file="textbook/StressExponentNotes.lean" name="cothBounds"></lean>
-<lean file="textbook/StressExponentNotes.lean" name="sinhLimits"></lean>
-<lean file="textbook/StressExponentNotes.lean" name="twoPowers"></lean>
+<lean name="StressExponentNotes.strengthForm"></lean>
+<lean name="StressExponentNotes.thresholdLimit"></lean>
+<lean name="StressExponentNotes.cothBounds"></lean>
+<lean name="StressExponentNotes.sinhLimits"></lean>
+<lean name="StressExponentNotes.twoPowers"></lean>
 
 <h2>Mean exponent between two stresses</h2>
 <p>Tests often give the creep rate at two stresses only. Let $P=\rate/\sigma^k$ be the creep rate divided by the power of stress that is expected without a strength.</p>
-<div class="statement"><h3>Statement 1. Mean exponent</h3><status kind="proved" by="passage"></status>
+<div class="statement"><h3>Statement 1. Mean exponent</h3><status kind="proved" by="StressExponent.passage"></status>
 <p>Let $0\lt\sigma_1\lt\sigma_2$, let $P$ have the positive values $P_1$ at $\sigma_1$ and $P_2$ at $\sigma_2$, and let $\ln\rate$ be differentiable in $\ln\sigma$ from $\sigma_1$ to $\sigma_2$, the ends included. Then at a stress between them</p>
 <eq id="e1">n = k+\frac{\ln(P_2/P_1)}{\ln(\sigma_2/\sigma_1)}</eq></div>
 <ol class="proof">
@@ -52,19 +52,19 @@ $P_1,\ P_2$ | its values at the two stresses | 1/(h MPa$^k$)
 $\sigma_1,\ \sigma_2$ | the two stresses | MPa
 $k$ | exponent without an influence of a strength | none
 </symbols>
-<p>If $n$ is continuous, the right side is also the mean of $n$ over $\ln\sigma$, because $\ln\rate$ is an integral of $n$ over $\ln\sigma$. <status kind="proved" by="meanExponent"></status></p>
-<lean file="textbook/StressExponentNotes.lean" name="meanExponent"></lean>
+<p>If $n$ is continuous, the right side is also the mean of $n$ over $\ln\sigma$, because $\ln\rate$ is an integral of $n$ over $\ln\sigma$. <status kind="proved" by="StressExponentNotes.meanExponent"></status></p>
+<lean name="StressExponentNotes.meanExponent"></lean>
 <figure data-figure="mean-exponent"></figure>
 <symbols>
 $S$ | factor between the values of $P$ below and above the transition in the example | none
 </symbols>
 <p><b>What the mean exponent does not show.</b> Let $k=3$. A single power law with $n=10$ from 69 to 241 MPa lets $P$ increase by the factor $(241/69)^{10-3}$, which is above 6,000, although its exponent is the same everywhere. A large increase of $P$ is therefore no evidence of a transition between two regimes. Evidence of a transition requires a change of $n$ with stress.</p>
-<lean file="textbook/StressExponentNotes.lean" name="growthCase"></lean>
-<lean file="stress-exponent/StressExponent.lean" name="passage"></lean>
+<lean name="StressExponentNotes.growthCase"></lean>
+<lean name="StressExponent.passage"></lean>
 
 <h2>Unbounded distribution of strengths</h2>
 <p>A steel is not equally strong everywhere. Suppose that a region of the strength $s$ creeps at the rate $\sigma^k\varphi(s/\sigma)$ with any function $\varphi$, and that the creep rates of all regions add up at uniform stress.</p>
-<div class="statement"><h3>Statement 2. Power law from a power distribution</h3><status kind="proved" by="spread"></status>
+<div class="statement"><h3>Statement 2. Power law from a power distribution</h3><status kind="proved" by="StressExponent.spread"></status>
 <p>Let the density of the regions be proportional to $s^{\beta-1}$ for all $s>0$, and let $\int_0^\infty y^{\beta-1}\varphi(y)\,\dd y$ be finite and positive. Then the sum of the rates is proportional to $\sigma^{k+\beta}$:</p>
 <eq id="e2">\begin{aligned}&\int_0^\infty s^{\beta-1}\,\sigma^k\,\varphi\!\left(\frac s\sigma\right)\dd s\\ &\quad= \sigma^{k+\beta}\int_0^\infty y^{\beta-1}\,\varphi(y)\,\dd y\end{aligned}</eq></div>
 <ol class="proof">
@@ -81,15 +81,15 @@ $y$ | ratio $s/\sigma$, variable of the integral | none
 $\beta$ | the density of the regions is proportional to $s^{\beta-1}$ | none
 </symbols>
 <p>The exponent $k+\beta$ is the same at all stresses, although the exponent of a single region can change with stress. Example: $\varphi(y)=e^{-y}$, $k=3$ and $\beta=7$ give $720\,\sigma^{10}$, since $\int_0^\infty y^6e^{-y}\dd y=6!=720$. A region of the strength $s$ creeps there at the rate $\sigma^3e^{-s/\sigma}$ and has the exponent $3+s/\sigma$. It is 10 only at the stress $\sigma=s/7$.</p>
-<lean file="textbook/StressExponentNotes.lean" name="factorial"></lean>
-<lean file="textbook/StressExponentNotes.lean" name="regionExponent"></lean>
+<lean name="StressExponentNotes.factorial"></lean>
+<lean name="StressExponentNotes.regionExponent"></lean>
 <p><b>Role of the condition.</b> If weaker regions creep as $\sigma^k$ and stronger ones slower by a constant factor $S$, then $\varphi(y)$ has the constant value of $1/S$ times that of the weak regions for $y>1$, and the integral does not exist for $\beta>0$. The statement does not apply to this case. In Lean both sides are then zero by definition, and the equation has no content. A real distribution also has a highest strength. Statement 4 treats this case.</p>
-<lean file="stress-exponent/StressExponent.lean" name="spread"></lean>
-<lean file="textbook/StressExponentNotes.lean" name="notIntegrable"></lean>
+<lean name="StressExponent.spread"></lean>
+<lean name="StressExponentNotes.notIntegrable"></lean>
 
 <h2>Parallel mechanisms</h2>
 <p>If several mechanisms contribute strain independently of each other, their rates add up.</p>
-<div class="statement"><h3>Statement 3. Mean and variance of the exponents</h3><status kind="proved" by="parallel"></status>
+<div class="statement"><h3>Statement 3. Mean and variance of the exponents</h3><status kind="proved" by="StressExponent.parallel"></status>
 <p>Let $\rate=\sum_i\rate_i$ with finitely many positive rates whose logarithms are twice differentiable in $\ln\sigma$. Let $n_i$ be the exponent of mechanism $i$ and $w_i=\rate_i/\rate$ its share. Then</p>
 <eq id="e3">n = \sum_i w_i\,n_i</eq>
 <eq id="e4">\begin{aligned}\frac{\dd n}{\dd\ln\sigma} ={}& \sum_i w_i\,\frac{\dd n_i}{\dd\ln\sigma}\\ &+\sum_i w_i\,(n_i-n)^2\end{aligned}</eq></div>
@@ -123,20 +123,20 @@ $w_1,\ w_2,\ w_3$ | shares of the three mechanisms | none
 </symbols>
 <div class="box"><h3>Example with numbers</h3>
 <p>Two power laws with $n_1=3$ and $n_2=13$ have equal rates at a certain stress. There $w_1=w_2=1/2$, $n=8$ and $\dd n/\dd\ln\sigma=\tfrac12\cdot25+\tfrac12\cdot25=25$. At a stress that is higher by 4 % the exponent is 8.97.</p>
-<lean file="textbook/StressExponentNotes.lean" name="equalRatesCase"></lean>
+<lean name="StressExponentNotes.equalRatesCase"></lean>
 </div>
 <symbols>
 $n_1,\ n_2$ | exponents of the two mechanisms of the example | none
 </symbols>
-<lean file="stress-exponent/StressExponent.lean" name="parallel"></lean>
-<lean file="textbook/StressExponentNotes.lean" name="variancePositive"></lean>
+<lean name="StressExponent.parallel"></lean>
+<lean name="StressExponentNotes.variancePositive"></lean>
 
 <h2>Bounded distribution of strengths</h2>
 <p>Let $s_{\mathrm m}$ be the highest strength that occurs, and let the density of the volume over the strength $s$ be $\beta\,s^{\beta-1}/s_{\mathrm m}^\beta$ for $0\lt s\lt s_{\mathrm m}$. Its integral over all strengths is 1. At the stress $\sigma\lt s_{\mathrm m}$ the regions with a strength below $\sigma$ have the volume fraction</p>
 <eq>f = \int_0^\sigma\frac{\beta\,s^{\beta-1}}{s_{\mathrm m}^{\beta}}\,\dd s = \left(\frac{\sigma}{s_{\mathrm m}}\right)^{\beta}</eq>
 <p>They creep at the rate $\sigma^k$, apart from a constant. The remainder creeps slower by the factor $S$. The sum over all regions at uniform stress is then $\sigma^k\,[f+(1-f)/S]$.</p>
-<lean file="textbook/StressExponentNotes.lean" name="boundedRate"></lean>
-<div class="statement"><h3>Statement 4. Exponent of a bounded distribution</h3><status kind="proved" by="spreadPassage"></status>
+<lean name="StressExponentNotes.boundedRate"></lean>
+<div class="statement"><h3>Statement 4. Exponent of a bounded distribution</h3><status kind="proved" by="StressExponent.spreadPassage"></status>
 <p>Let $0\lt\sigma\lt s_{\mathrm m}$, $\beta>0$, $S>1$, $f=(\sigma/s_{\mathrm m})^\beta$, and let all regions have the same stress, so that</p>
 <eq id="e5">\rate = B\,\sigma^k\left[f+\frac{1-f}{S}\right]</eq>
 <p>Then</p>
@@ -167,7 +167,7 @@ $\beta$ | exponent of the distribution | none
 $w$ | weight of the regions with a strength below the stress in the change of the exponent | none
 $k$ | exponent without an influence of a strength | none
 </symbols>
-<div class="statement"><h3>Bounded distribution and two power laws</h3><status kind="proved" by="boundedIncrease"></status>
+<div class="statement"><h3>Bounded distribution and two power laws</h3><status kind="proved" by="StressExponentNotes.boundedIncrease"></status>
 <p>Under the conditions of statement 4 the exponent increases with stress:</p>
 <eq>\frac{\dd n}{\dd\ln\sigma} = \beta^2\,w\,(1-w) > 0</eq>
 <p>The creep rate [[:e5]] is the sum of two power laws with the exponents $k$ and $k+\beta$:</p>
@@ -178,13 +178,13 @@ $k$ | exponent without an influence of a strength | none
 $A_1,\ A_2$ | constants of the two power laws | 1/(h MPa$^k$), 1/(h MPa$^{k+\beta}$)
 $B$ | constant of the creep rate [[:e5]] | 1/(h MPa$^k$)
 </symbols>
-<lean file="textbook/StressExponentNotes.lean" name="boundedIncrease"></lean>
-<lean file="textbook/StressExponentNotes.lean" name="boundedTwo"></lean>
-<lean file="textbook/StressExponentNotes.lean" name="twoBounded"></lean>
+<lean name="StressExponentNotes.boundedIncrease"></lean>
+<lean name="StressExponentNotes.boundedTwo"></lean>
+<lean name="StressExponentNotes.twoBounded"></lean>
 <div class="box"><h3>Example with numbers</h3>
 <p>Let $k=3$, $\beta=7$, $S=129$ and $s_{\mathrm m}=200$ MPa. The limit of step 5 is $200\cdot128^{-1/7}=100$ MPa. At 100 MPa the exponent is $3+7/2=6.5$, and from there to $s_{\mathrm m}$ it lies between 6.5 and 10. The table gives the exponents for other factors $S$.</p>
-<lean file="textbook/StressExponentNotes.lean" name="halfRange"></lean>
-<lean file="textbook/StressExponentNotes.lean" name="halfCase"></lean>
+<lean name="StressExponentNotes.halfRange"></lean>
+<lean name="StressExponentNotes.halfCase"></lean>
 </div>
 <div class="scroll"><table><thead><tr><th>$\sigma/s_{\mathrm m}$</th><th class="n">$S=100$</th><th class="n">$S=10^3$</th><th class="n">$S=10^4$</th></tr></thead><tbody>
 <tr><td>0.1</td><td class="n">3.0</td><td class="n">3.0</td><td class="n">3.0</td></tr>
@@ -195,10 +195,10 @@ $B$ | constant of the creep rate [[:e5]] | 1/(h MPa$^k$)
 <tr><td>0.7</td><td class="n">9.2</td><td class="n">9.9</td><td class="n">10.0</td></tr>
 <tr><td>1</td><td class="n">9.9</td><td class="n">10.0</td><td class="n">10.0</td></tr></tbody></table></div>
 <p>Exponent $n$ for $k=3$ and $\beta=7$. The values are those of Table 9 of the draft stress-exponent. <status kind="computed"></status> The uniform stress is a simplification. A transfer of stress from weak to strong regions is not in the model.</p>
-<lean file="stress-exponent/StressExponent.lean" name="spreadPassage"></lean>
+<lean name="StressExponent.spreadPassage"></lean>
 
 <h2>Threshold stress and thermal activation</h2>
-<div class="statement"><h3>Statement 5. Trend of two known forms</h3><status kind="proved" by="threshold"></status>
+<div class="statement"><h3>Statement 5. Trend of two known forms</h3><status kind="proved" by="StressExponent.threshold"></status>
 <p><b>Threshold.</b> Let $\rate=B(\sigma-s)^k$ with $k>0$ and $0\lt s\lt\sigma$. Then</p>
 <eq id="e7">\begin{aligned} n &= \frac{k\,\sigma}{\sigma-s},\\ \frac{\dd n}{\dd\ln\sigma} &= -\,\frac{n\,(n-k)}{k}\lt 0\end{aligned}</eq>
 <p><b>Thermal activation.</b> Let $\rate=B\,\sigma^k\sinh y$ with $y=\sigma/s$ and $s>0$. Then</p>
@@ -233,10 +233,10 @@ T
 </ol>
 <div class="box"><h3>Example with numbers</h3>
 <p>A threshold of 100 MPa with $k=3$ gives $n=9$ at 150 MPa, $n=6$ at 200 MPa and $n=4$ at 400 MPa. Thermal activation with $s=20$ MPa and $k=3$ gives $y=7$ and $n=10.0$ at 140 MPa, and $n=13$ at 200 MPa. The two laws differ in the sign of the change with stress.</p>
-<lean file="textbook/StressExponentNotes.lean" name="formCases"></lean>
+<lean name="StressExponentNotes.formCases"></lean>
 </div>
-<lean file="stress-exponent/StressExponent.lean" name="threshold"></lean>
-<lean file="stress-exponent/StressExponent.lean" name="heat"></lean>
+<lean name="StressExponent.threshold"></lean>
+<lean name="StressExponent.heat"></lean>
 
 <h2>Comparison with tests</h2>
 <p>The sign of $\dd n/\dd\ln\sigma$ at constant temperature would separate a single threshold from the forms of the table whose exponent increases. In the austenitic steels of the draft the sign is not determined: it is positive in 12 of 23 groups of tests at one temperature. In Type 304 steel at 593 °C the exponent is $3.9\pm2.1$ from 69 to 117 MPa (four casts) and $12.0\pm0.9$ from 207 to 241 MPa (33 combinations of cast and condition). In the four casts of the low range alone, the difference between the two ranges is not significant ($p=0.13$), so that an increase is indicated and not established. These data do not discriminate between a single strength and a distribution. <status kind="data"></status> <a href="exponent-data.html">[[^exponent-data]]</a> gives the evaluation.</p>
@@ -251,20 +251,20 @@ n
 <li>The statements are elementary calculus. They show which trend belongs to which form. They do not show which form applies to a steel.</li>
 <li>More than one form can apply at once, and the trend is then not that of a single form. Example: for $\rate\propto(\sigma/s-1)^3+10^{-9}(\sigma/s)^{10}$ the exponent is 6.0 at $\sigma=2s$, 3.4 at $10s$ and 9.7 at $30s$.</li>
 <li>An exponent at one stress does not identify the form. For $k=3$ every form of the table has the exponent 10 at a given stress with suitable constants. Examples are a threshold of $0.7\,\sigma$, two power laws with the exponents 3 and 17 and equal rates, a bounded distribution with $\beta=14$, $S=3$ and $f=1/2$, and an unbounded distribution with $\beta=7$.</li></ul>
-<lean file="textbook/StressExponentNotes.lean" name="mixed"></lean>
-<lean file="textbook/StressExponentNotes.lean" name="mixedCases"></lean>
-<lean file="textbook/StressExponentNotes.lean" name="cothSeven"></lean>
-<lean file="textbook/StressExponentNotes.lean" name="everyForm"></lean>
+<lean name="StressExponentNotes.mixed"></lean>
+<lean name="StressExponentNotes.mixedCases"></lean>
+<lean name="StressExponentNotes.cothSeven"></lean>
+<lean name="StressExponentNotes.everyForm"></lean>
 
 <div class="box"><h3>Exercise 1</h3>
 <p>Two tests at 100 and 200 MPa give creep rates with the ratio 512. Calculate the mean exponent. Determine the threshold stress for $k=3$ that describes both tests, and the exponents at both stresses.</p>
 <details class="more"><summary>Solution</summary><p>The mean exponent is $\ln512/\ln2=9$. The threshold law requires $\left(\frac{200-s}{100-s}\right)^3=512$, that is $(200-s)=8\,(100-s)$ and $s=600/7=85.7$ MPa. The exponents are $n=3\cdot100/14.3=21$ at 100 MPa and $n=3\cdot200/114.3=5.25$ at 200 MPa. The mean value 9 lies between them, as statement 1 requires.</p>
-<lean file="textbook/StressExponentNotes.lean" name="exerciseThreshold"></lean>
+<lean name="StressExponentNotes.exerciseThreshold"></lean>
 </details></div>
 <div class="box"><h3>Exercise 2</h3>
 <p>Show that the exponent of the sum of two power laws with $n_a\lt n_b$ increases at most by $(n_b-n_a)^2/4$ per unit of $\ln\sigma$.</p>
 <details class="more"><summary>Solution</summary><p>With the share $w$ of mechanism b, the variance in [[:e4]] is $w(1-w)(n_b-n_a)^2$. The product $w(1-w)=\tfrac14-(w-\tfrac12)^2$ has its largest value $1/4$ at $w=1/2$, and only there.</p>
-<lean file="textbook/StressExponentNotes.lean" name="largestIncrease"></lean>
+<lean name="StressExponentNotes.largestIncrease"></lean>
 </details></div>
 
 <h2>References</h2>

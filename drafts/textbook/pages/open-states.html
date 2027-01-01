@@ -7,7 +7,7 @@
 <li><b>Proved.</b> If the creep rate is a monotonic function of one state variable, it cannot decrease first and increase later at constant true stress and temperature ([[state-equation]]). A minimum in such a test needs a second variable, or a creep rate that is not monotonic in the first.</li>
 <li><b>Proved.</b> Let one variable describe the microstructure, and let different states have different creep rates at a given stress and temperature. Two tests that reach the same stress with the same creep rate at this temperature are then in the same state ([[equal-state]]).</li>
 <li><b>Measured.</b> The relaxation data of P92 and Grade 91 have been evaluated under the condition of one variable. One pair of curves of Grade 91 at 550 °C has different slopes at equal stress and creep rate in all evaluations. A second pair shows this only if the first hour of the tests is used. One variable is excluded for this steel if the specimens had the same material functions and the recorded stresses did not drift. Neither was verified ([[relaxation-data]]).</li></ul>
-<lean file="strength-evolution/StrengthEvolution.lean" name="noMinimum"></lean>
+<lean name="StrengthEvolution.noMinimum"></lean>
 <h2>Not known</h2>
 <p>Whether one variable is sufficient between the start of a test and the minimum, and which second variable controls the later stage: subgrain size, particle size, solutes or cavities.</p>
 <h2>Significance</h2>
@@ -24,8 +24,8 @@ $\rate_1,\ \rate_2$ | creep rates of the two specimens at the same stress and te
 t
 sigma
 </symbols>
-<status kind="proved" by="oneVariable">Proved: implication [[:e1]], for one variable</status>
-<lean file="textbook/OpenNotes.lean" name="oneVariable"></lean>
+<status kind="proved" by="OpenNotes.oneVariable">Proved: implication [[:e1]], for one variable</status>
+<lean name="OpenNotes.oneVariable"></lean>
 <ul>
 <li><b>Proposal.</b> Creep one specimen at the stress $\sigma$. Let a second one relax from a higher stress to $\sigma$ and continue it at constant $\sigma$. Shift the time until both have the same creep rate, and compare the following curves.</li>
 <li><b>More than one variable</b> if the curves separate by more than the scatter between equal specimens.</li>

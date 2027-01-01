@@ -71,10 +71,11 @@ def order() -> list[str]:
 
 def proofs() -> str:
     """The Lean files with their titles and the pages that show their statements."""
-    rows = []
+    said, rows = json.loads((BOOK / "data/lean.json").read_text()), []
     for lean in DRAFTS.glob("*/*.lean"):
         name = str(lean.relative_to(DRAFTS))
-        shown = [s for s in order() if f'<lean file="{name}"' in PAGES.get(s, "")]
+        own = {f'<lean name="{n}"' for n, entry in said.items() if entry["file"] == name}
+        shown = [s for s in order() if any(tag in PAGES.get(s, "") for tag in own)]
         title = re.search(r"^/-!\s*# (.+)$", lean.read_text(), re.M)
         assert shown, f"no page shows {name}"
         assert title, f"no title in {name}"
@@ -107,10 +108,10 @@ def main() -> None:
     """Replaces the text between `<!-- name -->` and `<!-- /name -->`."""
     page = PAGE.read_text()
     for part in (tests, proofs, programs):
-        name = part.__name__
-        pattern = rf"(<!-- {name} -->\n).*?(\n<!-- /{name} -->)"
-        assert len(re.findall(pattern, page, re.S)) == 1, name
-        page = re.sub(pattern, lambda m, t=part(): m[1] + t + m[2], page, flags=re.S)
+        mark, end = f"<!-- {part.__name__} -->\n", f"\n<!-- /{part.__name__} -->"
+        assert page.count(mark) == page.count(end) == 1, part.__name__
+        before, rest = page.split(mark)
+        page = before + mark + part() + end + rest.split(end)[1]
     PAGE.write_text(page)
 
 

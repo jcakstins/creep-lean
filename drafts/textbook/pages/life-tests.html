@@ -91,7 +91,7 @@ $i$ | number of the file, 0 for the first | none
 
 <h3>Creep power from both sides</h3>
 <p>Theorem 2 needs an upper value of $\Omega$ later and a lower one at the start. The displacement rate of a finite element calculation is only an estimate. In the cases tried it was too low, by a sixth with ten elements across the plate. The time would then be too long. The program therefore computes two bounds.</p>
-<div class="statement"><h3>Two bounds of the creep power</h3><status kind="proved" by="velocity_bound"></status>
+<div class="statement"><h3>Two bounds of the creep power</h3><status kind="proved" by="CrackLifeNotes.velocity_bound"></status>
 <p>Let $\boldsymbol\sigma$ be any stress field in equilibrium with the load $P$ and with a finite creep power. Let $\boldsymbol u$ be any motion that the supports and cracks allow and that keeps the volume at every point, with a finite integral of $\psi$. In steady Norton creep with $A\gt0$ and $n\gt0$</p>
 <eq id="e2">\begin{aligned}\Omega&\ge P\,V(\boldsymbol u)-\int_{\mathcal V}\psi(\dot{\boldsymbol\varepsilon}(\boldsymbol u))\,\dd\mathcal V\\\Omega&\le\int_{\mathcal V}w(\boldsymbol\sigma)\,\dd\mathcal V\end{aligned}</eq>
 <eq id="e3">\begin{aligned}w(\boldsymbol\sigma)&=\frac{A\,\sigma_{\mathrm{eq}}^{\,n+1}}{n+1},\\\psi(\dot{\boldsymbol\varepsilon})&=\frac{n}{n+1}\,A^{-1/n}\,\dot\varepsilon_{\mathrm{eq}}^{\,(n+1)/n}\end{aligned}</eq></div>
@@ -119,9 +119,9 @@ $\psi$ | creep power per volume as a function of the strain rate | MJ/(m³ h)
 <p>The left side does not depend on $\boldsymbol\sigma$. So it is also a lower bound of the least value of the right side over all fields in equilibrium. This is $\Omega$.</p></li>
 </ol>
 <p>In Lean <code>dissipation</code> is $\psi$, <code>norton</code> is $w$, and the load of a motion is the power $P\,V(\boldsymbol u)$. The lower bound is <code>velocity_bound</code>, and inequality [[:e4]] is <code>power_le</code>. The upper bound is <code>creepPower_le</code>.</p>
-<lean file="textbook/CrackLifeNotes.lean" name="power_le"></lean>
-<lean file="textbook/CrackLifeNotes.lean" name="velocity_bound"></lean>
-<lean file="crack-life-bound/CrackLife.lean" name="creepPower_le"></lean>
+<lean name="CrackLifeNotes.power_le"></lean>
+<lean name="CrackLifeNotes.velocity_bound"></lean>
+<lean name="CrackLife.creepPower_le"></lean>
 <h3>The two values of the program</h3>
 <p>The program divides the body into triangles and computes one stress field and one velocity field.</p>
 <ul>
@@ -129,7 +129,7 @@ $\psi$ | creep power per volume as a function of the strain rate | MJ/(m³ h)
 <li><b>Velocity field.</b> The velocity is continuous and quadratic in each triangle. It is one that the supports and the cracks allow, and it keeps the volume. In plane stress the strain rate across the plane is the one that keeps the volume.</li>
 </ul>
 <p>The integrals in [[:e2]] are replaced by sums over the corners of the triangles. Such a sum is not the exact integral. The following statement shows that each sum is nevertheless on its side of $\Omega$.</p>
-<div class="statement"><h3>The two sums enclose the creep power</h3><status kind="proved" by="Mesh.two_sides_plane"></status>
+<div class="statement"><h3>The two sums enclose the creep power</h3><status kind="proved" by="CrackLifeNotes.Mesh.two_sides_plane"></status>
 <p>Let a body of the thickness 1 in plane strain or plane stress creep by the Norton law with $A\gt0$ and $n\gt0$. Let it be divided into $N$ triangles of any size and shape. Let $\boldsymbol\sigma$ and $\boldsymbol u$ be any two fields with the properties above, not only the best ones. Then</p>
 <eq id="e5">\begin{aligned}\Omega&\ge P\,V(\boldsymbol u)-\sum_{j=1}^{N}\frac{F_j}{3}\sum_{c=1}^{3}\psi(\dot{\boldsymbol\varepsilon}_{jc})\\\Omega&\le\sum_{j=1}^{N}\frac{F_j}{3}\sum_{c=1}^{3}w(\boldsymbol\sigma_{jc})\end{aligned}</eq></div>
 <symbols>
@@ -158,16 +158,16 @@ $\lambda_c$ | linear function on a triangle, 1 at the corner $c$ and 0 at the ot
 $\dd F$ | element of area | m²
 </symbols>
 <p>$\Omega$ is here the least creep power over all stress fields that are in equilibrium for a set of motions. This set contains $\boldsymbol u$. Its motions are continuous, agree on shared sides, obey the supports, and have derivatives in the triangles that can be integrated. The derivatives may be unbounded at a crack tip. In Lean <code>Mesh</code> is the division into triangles, and <code>Mesh.Balanced</code> contains the properties of the stress field. Step 1 is <code>Mesh.balances</code>, and steps 2 and 3 are <code>corner_rule</code>. There <code>det</code> is twice the area of a triangle, so that $F_j/3$ is <code>det/6</code>.</p>
-<lean file="textbook/CrackLifeNotes.lean" name="Mesh.two_sides_plane"></lean>
-<lean file="textbook/CrackLifeNotes.lean" name="Mesh.Balanced"></lean>
-<lean file="textbook/CrackLifeNotes.lean" name="Mesh.balances"></lean>
-<lean file="textbook/CrackLifeNotes.lean" name="corner_rule"></lean>
-<lean file="textbook/CrackLifeNotes.lean" name="quadratic_rates"></lean>
+<lean name="CrackLifeNotes.Mesh.two_sides_plane"></lean>
+<lean name="CrackLifeNotes.Mesh.Balanced"></lean>
+<lean name="CrackLifeNotes.Mesh.balances"></lean>
+<lean name="CrackLifeNotes.corner_rule"></lean>
+<lean name="CrackLifeNotes.quadratic_rates"></lean>
 <p><b>Small triangles.</b> For both sums the program cuts each triangle into 64 equal ones. The fields are linear or quadratic in the small triangles too, and they have the same properties there. The small triangles are then the triangles of the statement.</p>
 <p><b>With numbers.</b> A square with the side 1 in plane stress is cut into two triangles and pulled by the traction 1, with $A=1$ and $n=3$. A uniform stress field and a uniform extension give the value $\tfrac14$ for both sums. So $\Omega=\tfrac14$ exactly.</p>
-<lean file="textbook/CrackLifeNotes.lean" name="square_power"></lean>
+<lean name="CrackLifeNotes.square_power"></lean>
 
-<div class="statement"><h3>The two sums for a body of revolution</h3><status kind="proved" by="Mesh.two_sides_ring"></status>
+<div class="statement"><h3>The two sums for a body of revolution</h3><status kind="proved" by="CrackLifeNotes.Mesh.two_sides_ring"></status>
 <p>Let a body of revolution have a hole, so that the radius $r$ is above 0 in every triangle of its section. Let the stress times $r$ be linear in each triangle and have the properties of the stress field above, with the radial equation of equilibrium as the one that gives the hoop stress. Let the velocity be one that the supports and the cracks allow, and let it keep the volume. Let its strain rates in triangle $j$ be $r^{-2}\sum_{a,b}\lambda_a\lambda_b\,\boldsymbol c_{jab}$. In the program the velocity times $r$ is quadratic, and the strain rates have this form (<code>quadratic_rates</code>). Then with $A\gt0$ and $n\gt0$</p>
 <eq id="e6">\begin{aligned}\Omega&\ge P\,V(\boldsymbol u)\\&\quad-4\pi\sum_{j=1}^{N}F_j\sum_{a,b,c=1}^{3}\frac{J_{abc}\,\psi(\boldsymbol c_{jab})}{r_{jc}^{\,(n+2)/n}}\\\Omega&\le2\pi\sum_{j=1}^{N}\frac{F_j}{3}\sum_{c=1}^{3}r_{jc}\,w(\boldsymbol\sigma_{jc})\end{aligned}</eq>
 <p>Here $J_{abc}=\tfrac{6}{120}$ if $a,b,c$ are equal, $\tfrac{2}{120}$ if two of them are equal, and $\tfrac1{120}$ if all are different.</p></div>
@@ -190,13 +190,13 @@ $\dd\mathcal V$ | element of volume, $2\pi r\,\dd F$ | m³
 <p>The product of the two estimates is integrated. This gives the numbers $J_{abc}$. The factor $4\pi F_j$ is the circumference $2\pi$ for the radius 1 times twice the area.</p></li>
 </ol>
 <p>In Lean the rule of steps 2 to 4 is <code>ring_rule</code>, and the values of $J_{abc}$ are <code>integral_shares</code>.</p>
-<lean file="textbook/CrackLifeNotes.lean" name="Mesh.two_sides_ring"></lean>
-<lean file="textbook/CrackLifeNotes.lean" name="ring_rule"></lean>
-<lean file="textbook/CrackLifeNotes.lean" name="integral_shares"></lean>
+<lean name="CrackLifeNotes.Mesh.two_sides_ring"></lean>
+<lean name="CrackLifeNotes.ring_rule"></lean>
+<lean name="CrackLifeNotes.integral_shares"></lean>
 <p><b>With numbers.</b> A ring with the radii 3 and 4 and the height 1 is pulled along its axis by the traction 1, with $A=n=1$. Its section is cut into two triangles. A uniform stress field and a uniform extension give $3\pi\le\Omega\le\tfrac72\pi$ by [[:e6]].</p>
-<lean file="textbook/CrackLifeNotes.lean" name="hoop_power"></lean>
+<lean name="CrackLifeNotes.hoop_power"></lean>
 
-<h4>Best multiple of the velocity</h4><status kind="proved" by="best_multiple best_multiple_greatest"></status>
+<h4>Best multiple of the velocity</h4><status kind="proved" by="CrackLifeNotes.best_multiple CrackLifeNotes.best_multiple_greatest"></status>
 <p>Every multiple of a motion is a motion. Let $G\ge0$ be the power $P\,V(\boldsymbol u)$ and $B\gt0$ the sum for $\psi$ in [[:e5]] or [[:e6]]. The multiple $\kappa\boldsymbol u$ has the power $\kappa G$ and the sum $\kappa^{(n+1)/n}B$. The program takes the following $\kappa$ and obtains the lower value on the right:</p>
 <eq id="e7">\begin{aligned}\kappa&=\left(\frac{n\,G}{(n+1)\,B}\right)^{n}\\\kappa\,G-\kappa^{(n+1)/n}B&=\frac{\kappa\,G}{n+1}\end{aligned}</eq>
 <symbols>
@@ -209,8 +209,8 @@ $\kappa$ | factor on the velocity, in Lean <code>c</code> | none
 <symbols>
 $\kappa'$ | any factor on the velocity, in Lean <code>k</code> | none
 </symbols>
-<lean file="textbook/CrackLifeNotes.lean" name="best_multiple"></lean>
-<lean file="textbook/CrackLifeNotes.lean" name="best_multiple_greatest"></lean>
+<lean name="CrackLifeNotes.best_multiple"></lean>
+<lean name="CrackLifeNotes.best_multiple_greatest"></lean>
 <p>The program halves the triangles where the two fields differ most, until the two values are 1 % apart. By the statements above each value is on its side of $\Omega$ wherever this stops. The statements are about exact numbers. The rounding in the computer and the code of the program are tested and not proved.</p>
 
 <h3>Closeness of the least time</h3><status kind="computed"></status>
@@ -285,4 +285,4 @@ $\alpha$ | grown area: area that the crack front has swept since the start | m²
 $T_{\mathrm g}$ | guaranteed time by Theorem 1 | h
 $\Delta\Omega_{\mathrm r}$ | part of the creep power that the front releases | MJ/h
 </symbols>
-<lean file="textbook/CrackLifeNotes.lean" name="balance_ratio"></lean></details></div>
+<lean name="CrackLifeNotes.balance_ratio"></lean></details></div>

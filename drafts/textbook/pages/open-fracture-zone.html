@@ -29,10 +29,10 @@ $r_0$ | radius of the fracture zone | m
 $r_1$ | reference radius inside the field | m
 $\varPhi(r_1)$ | energy flux at the reference radius | MJ/m²
 </symbols>
-<status kind="proved" by="fluxScaling smallestZone oneSpeed">Proved: equations [[:e1]] to [[:e3]], for the assumed field and $n\gt3$</status>
-<lean file="textbook/OpenNotes.lean" name="fluxScaling"></lean>
-<lean file="textbook/OpenNotes.lean" name="smallestZone"></lean>
-<lean file="textbook/OpenNotes.lean" name="oneSpeed"></lean>
+<status kind="proved" by="OpenNotes.fluxScaling OpenNotes.smallestZone OpenNotes.oneSpeed">Proved: equations [[:e1]] to [[:e3]], for the assumed field and $n\gt3$</status>
+<lean name="OpenNotes.fluxScaling"></lean>
+<lean name="OpenNotes.smallestZone"></lean>
+<lean name="OpenNotes.oneSpeed"></lean>
 <figure data-figure="zone-energy"></figure>
 <h2>Not known</h2>
 <p>Equation [[:e3]] contains no load. A crack would have one speed, whereas measured speeds are described by $v=D\,(\Cstar)^q$ ([[crack-life]]). At least one of the assumptions therefore does not hold in such tests. The zone can be larger than the assumed field, $\varGamma$ or $r_0$ can depend on the speed, or the growth is not steady. It is not known which.</p>
@@ -61,8 +61,8 @@ $\delta_{\mathrm c}$ | opening at rupture | m
 $x$ | distance ahead of the tip | m
 $X$ | distance from which the opening is collected, $X\gt0$ | m
 </symbols>
-<status kind="proved" by="stripOpening">Proved: condition [[:e5]], for the traction $x^{-1/(n+1)}$ and $n\gt0$</status>
-<lean file="textbook/OpenNotes.lean" name="stripOpening"></lean>
+<status kind="proved" by="OpenNotes.stripOpening">Proved: condition [[:e5]], for the traction $x^{-1/(n+1)}$ and $n\gt0$</status>
+<lean name="OpenNotes.stripOpening"></lean>
 
 <h2>Investigation and decision</h2>
 <h3>Theory</h3>
@@ -78,9 +78,9 @@ $k$ | factor of the creep rate in the field of a stationary crack, a function of
 $L$ | distance at which the observation starts | m
 $s$ | distance from the tip, variable of integration | m
 </symbols>
-<status kind="proved" by="growingRate stationaryStrain">Proved: equations [[:e6]] and [[:e7]], for the assumed fields</status>
-<lean file="textbook/OpenNotes.lean" name="growingRate"></lean>
-<lean file="textbook/OpenNotes.lean" name="stationaryStrain"></lean>
+<status kind="proved" by="OpenNotes.growingRate OpenNotes.stationaryStrain">Proved: equations [[:e6]] and [[:e7]], for the assumed fields</status>
+<lean name="OpenNotes.growingRate"></lean>
+<lean name="OpenNotes.stationaryStrain"></lean>
 <ul>
 <li><b>Test.</b> Map the creep strain within a few grains of the tip of a growing crack in a 9 % Cr steel at two times, and calculate the creep rate from the difference at the same material point. Plot it against the distance from the tip. In steady growth the strain in coordinates that move with the tip does not change, so that a difference in these coordinates gives no rate. Repeat this at two loads.</li>
 <li><b>Decision.</b> For $n=10$ the two powers of the rate are $-1.11$ and $-0.91$ and are difficult to distinguish. The size differs more: by [[:e6]] the rate at a given distance depends on the speed alone, and in the field of a stationary crack on $\Cstar$. If [[:e6]] is found at distances above one grain, separation is controlled inside the field of the growing crack, and a law of the zone with a rate is necessary. If the field of $\Cstar$ extends to the grain at the tip, the field of the growing crack lies inside the fracture zone and does not control the growth in this steel.</li></ul>

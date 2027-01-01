@@ -24,7 +24,7 @@ $g$ | function that gives the rate of change of the state | unit of $X$ per h
 T
 </symbols>
 
-<div class="statement"><h3>Theorem 8. Equal state</h3><status kind="proved" by="equalState"></status>
+<div class="statement"><h3>Theorem 8. Equal state</h3><status kind="proved" by="StrengthEvolution.equalState"></status>
 <p>Conditions:</p>
 <ol>
 <li>The state is one number, and both tests obey equations [[:e1]] with the same functions $f$ and $g$.</li>
@@ -62,8 +62,8 @@ rate
 <symbols>
 $Y$ | state of the creep test at $t_{\mathrm{c}}$ | as $X$
 </symbols>
-<lean file="strength-evolution/StrengthEvolution.lean" name="equalState"></lean>
-<lean file="strength-evolution/StrengthEvolution.lean" name="stationary"></lean>
+<lean name="StrengthEvolution.equalState"></lean>
+<lean name="StrengthEvolution.stationary"></lean>
 
 <div class="box"><h3>Example: P92 pipe at 650 °C</h3>
 <p>The relaxation test EFU-1 passes 80 MPa after 14 h with the creep rate $8.0\cdot10^{-6}$ 1/h and the slope $n_{\mathrm{r}}=10.9$. The creep test at 80 MPa has this rate after 101 h, and its slope there is $-619$ or $-610$, depending on the evaluation. The stiffness of the relaxation test is $E/Z=68{,}700$ MPa. With the mean slope of $-615$,</p>
@@ -78,7 +78,7 @@ $Z$ | elastic follow-up: creep strain divided by the decrease of elastic strain.
 
 <h2>Test of one state variable</h2>
 <p>Two relaxation tests on the same material can show that one variable is not sufficient, because they have to agree in more than one quantity.</p>
-<div class="statement"><h3>Theorem 9. Two relaxation tests</h3><status kind="proved" by="sameExponent"></status>
+<div class="statement"><h3>Theorem 9. Two relaxation tests</h3><status kind="proved" by="StrengthEvolution.sameExponent"></status>
 <p>Conditions:</p>
 <ol>
 <li>The state is one number, and both tests obey equations [[:e1]] with the same functions $f$ and $g$.</li>
@@ -107,7 +107,7 @@ $t_1,\ t_2$ | times at which the tests reach the common point | h
 <symbols>
 $X(t_1),\ Y(t_2)$ | states of the first and the second test at the common point | as $X$
 </symbols>
-<lean file="strength-evolution/StrengthEvolution.lean" name="sameExponent"></lean>
+<lean name="StrengthEvolution.sameExponent"></lean>
 <figure data-figure="crossing-model"></figure>
 <symbols>
 $\sigma_0$ | initial stress of the first test | MPa
@@ -119,7 +119,7 @@ sigma
 
 <h3>Measured curves that cross</h3>
 <p>Measured curves have points at different stresses. A common point follows from continuity.</p>
-<div class="statement"><h3>Common point</h3><status kind="proved" by="commonPoint"></status>
+<div class="statement"><h3>Common point</h3><status kind="proved" by="StrengthNotes.commonPoint"></status>
 <p>Let $L_1(x)$ and $L_2(x)$ be the logarithms of the creep rates in two relaxation tests against $x=\ln\sigma$, both continuous from $x_{\mathrm{a}}$ to $x_{\mathrm{b}}$. If $L_1\le L_2$ at $x_{\mathrm{a}}$ and $L_1\ge L_2$ at $x_{\mathrm{b}}$, there is a stress from one end to the other, ends included, at which both creep rates are equal.</p></div>
 <symbols>
 $L_1(x),\ L_2(x)$ | logarithms of the creep rates of the two tests | none
@@ -127,12 +127,12 @@ $x$ | logarithm of the stress | none
 $x_{\mathrm{a}},\ x_{\mathrm{b}}$ | ends of the range of stress | none
 </symbols>
 <p>The proof is the intermediate value theorem for the difference $L_1-L_2$, which is not positive at one end and not negative at the other.</p>
-<lean file="textbook/StrengthNotes.lean" name="commonPoint"></lean>
+<lean name="StrengthNotes.commonPoint"></lean>
 <p>If two curves cross and their slopes differ there, at least one condition of Theorem 9 is not met. One variable is excluded only if all other conditions hold: different states have different creep rates, the same functions $f$ and $g$ in both specimens, the same temperature and stiffness, and a measured stress without drift. Specimens from different heats can have different functions.</p>
 
 <h3>Curves that do not meet</h3>
 <p>If the creep rates at equal stress differ, Theorem 9 makes no statement. A comparison is still possible if the exponent does not decrease with the stress.</p>
-<div class="statement"><h3>Unequal creep rates</h3><status kind="proved" by="unequalRates"></status>
+<div class="statement"><h3>Unequal creep rates</h3><status kind="proved" by="StrengthNotes.unequalRates"></status>
 <p>Let the creep rate be $D\,\sigma^kF(\sigma/s)$ with the strength $s$ as the only state variable. Let $F$ increase with the ratio, and let $\ln F$ have a derivative with respect to $\ln(\sigma/s)$ that does not decrease with the ratio, so that the exponent at constant strength does not decrease with the stress. Two relaxation tests have the same stress, temperature and $E$ at the moments considered, and their slopes follow Theorem 2. If $\rate_1\le\rate_2$, then</p>
 <eq id="e4">n_{\mathrm{r},1}-n_{\mathrm{r},2}\le\frac{\sigma}{E}\,(b_2-b_1)</eq></div>
 <symbols>
@@ -159,12 +159,12 @@ sigma
 $s_1,\ s_2$ | strengths in the two tests | MPa
 $n_{\mathrm{i},1},\ n_{\mathrm{i},2}$ | exponents at constant state in the two tests | none
 </symbols>
-<lean file="textbook/StrengthNotes.lean" name="unequalRates"></lean>
+<lean name="StrengthNotes.unequalRates"></lean>
 <p>Under these conditions, if the slower test has the steeper curve, one strength is possible only if creep in the state of the faster test hardens less than in that of the slower one, by at least the amount in [[:e4]].</p>
 
 <h2>Two temperatures</h2>
 <p>Relaxation tests at two temperatures are used to determine an activation energy without many creep tests. The comparison is meaningful only if the microstructure is the same at equal stress.</p>
-<div class="statement"><h3>Theorem 10. Two temperatures</h3><status kind="proved" by="twoTemperatures"></status>
+<div class="statement"><h3>Theorem 10. Two temperatures</h3><status kind="proved" by="StrengthEvolution.twoTemperatures"></status>
 <p>Let $u$ be the creep strain since the moment at which each of two relaxation tests, at the temperatures $T_1$ and $T_2$, passed a common stress. The state may have any number of variables. Conditions:</p>
 <ol>
 <li>At $u=0$ both tests are in the same state.</li>
@@ -195,11 +195,11 @@ $K$ | Lipschitz constant: bound for the difference of the changes divided by the
 $X_1(u),\ X_2(u)$ | states of the two tests | as $X$
 $h(u,X)$ | change of the state per unit of creep strain at the stress $\sigma(u)$ | unit of $X$
 </symbols>
-<lean file="strength-evolution/StrengthEvolution.lean" name="twoTemperatures"></lean>
+<lean name="StrengthEvolution.twoTemperatures"></lean>
 <h3>Meaning of the activation energy from two tests</h3>
 <p>The activation energy that is calculated from the two creep rates at equal stress is</p>
 <eq id="e6">Q_{\mathrm{r}} = R\,\frac{\ln(\rate_2/\rate_1)}{1/T_1-1/T_2}</eq>
-<div class="statement"><h3>Mean value</h3><status kind="proved" by="meanEnergy"></status>
+<div class="statement"><h3>Mean value</h3><status kind="proved" by="StrengthNotes.meanEnergy"></status>
 <p>Let both creep rates belong to the same stress and state, as in Theorem 10, and let $0\lt T_1\lt T_2$. Let $f$ be differentiable in $T$ from $T_1$ to $T_2$ at this stress and state, with an activation energy $Q_{\mathrm{i}}(T)$ that is continuous. Then $Q_{\mathrm{r}}$ is the mean value of $Q_{\mathrm{i}}$ over $1/T$ between the two temperatures:</p>
 <eq id="e7">Q_{\mathrm{r}} = \frac{\displaystyle\int_{1/T_2}^{1/T_1}Q_{\mathrm{i}}\;\dd\!\left(\frac1T\right)}{1/T_1-1/T_2}</eq></div>
 <ol class="proof">
@@ -209,7 +209,7 @@ $h(u,X)$ | change of the state per unit of creep strain at the stress $\sigma(u)
 <li><h4>Divide by the length of the interval</h4>
 <p>The interval of $1/T$ has the length $1/T_1-1/T_2$. Equation [[:e6]] is the integral divided by this length, which is the mean value [[:e7]].</p></li>
 </ol>
-<lean file="textbook/StrengthNotes.lean" name="meanEnergy"></lean>
+<lean name="StrengthNotes.meanEnergy"></lean>
 <symbols>
 $Q_{\mathrm{r}}$ | activation energy from two relaxation tests at equal stress | kJ/mol
 $Q_{\mathrm{i}}$ | activation energy at constant state and stress, which can depend on temperature | kJ/mol
@@ -225,7 +225,7 @@ sigma
 rate
 </symbols>
 <p>Condition 1 requires two specimens with the same strength. The next statement gives the effect of a difference.</p>
-<div class="statement"><h3>Different strength of two specimens</h3><status kind="proved" by="strengthError"></status>
+<div class="statement"><h3>Different strength of two specimens</h3><status kind="proved" by="StrengthNotes.strengthError"></status>
 <p>Let the logarithm of the creep rate be $c(T)+n_{\mathrm{i}}\,(\ln\sigma-\ln s)$ with a constant exponent $n_{\mathrm{i}}$. Two specimens have the strengths $s_1$ at $T_1$ and $s_2$ at $T_2$. At equal stress, the activation energy [[:e6]] then differs from its value for specimens of equal strength by</p>
 <eq id="e8">\Delta Q_{\mathrm{r}} = \frac{R\,n_{\mathrm{i}}\,\ln(s_1/s_2)}{1/T_1-1/T_2}</eq></div>
 <symbols>
@@ -235,7 +235,7 @@ $\Delta Q_{\mathrm{r}}$ | error of the activation energy | kJ/mol
 R.gas
 </symbols>
 <p>The proof inserts both creep rates in [[:e6]]. $\ln s_1$ and $\ln s_2$ enter with the factor $n_{\mathrm{i}}$, and all other terms are those for equal strength.</p>
-<lean file="textbook/StrengthNotes.lean" name="strengthError"></lean>
+<lean name="StrengthNotes.strengthError"></lean>
 <p>For $n_{\mathrm{i}}=10$, $\ln(s_1/s_2)=0.05$ and the temperatures 500 and 550 °C,</p>
 <eq>\begin{aligned}\Delta Q_{\mathrm{r}} &= \frac{0.008314\cdot10\cdot0.05}{7.86\cdot10^{-5}}\\ &= 53\ \mathrm{kJ/mol}\end{aligned}</eq>
 <p>Condition 3 is also met only approximately, because Young's modulus decreases with temperature. <status kind="assumed">Assumption: [[@frost-1982()]], Table 8.1</status> The shear modulus of ferrite decreases by 4 % between 500 and 550 °C, and Young's modulus is taken to decrease in the same ratio.</p>

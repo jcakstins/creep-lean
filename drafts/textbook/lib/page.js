@@ -1,6 +1,6 @@
 // Turns the source of a page (lib/guide.md) into HTML. No file is written here.
 const fs = require("fs"), path = require("path"), katex = require("katex");
-const { KINDS, declarations, statement, proofLabels } = require("./model"), { LIST, ALL, find, notes } = require("./references");
+const { KINDS, shownLean, proofLabels } = require("./model"), { LIST, ALL, find, notes } = require("./references");
 
 const MACROS = {
   "\\rate": "\\dot{\\varepsilon}^{\\mathrm{c}}",
@@ -24,16 +24,17 @@ function formula(tex, displayMode) {
   }
 }
 
-const files = {};
-function leanStatement(drafts, file, name) {
-  files[file] ??= declarations(fs.readFileSync(path.join(drafts, file), "utf8"));
-  return statement(files[file], name);
-}
-
-function leanBlock(drafts, repository, file, name) {
-  const { code, isProof, line } = leanStatement(drafts, file, name);
-  const [what, where] = isProof ? ["Statement", "The full proof"] : ["Definition", "The definition"];
-  return `<details class="more" id="lean-${escape(name)}"><summary>${what} in Lean: <code>${escape(name)}</code></summary><pre>${escape(code)}</pre><p class="note">${where} is in <a href="${repository}${file}#L${line}">${escape(file)}, line ${line}</a>.</p></details>`;
+/** A declaration as Lean reads it, with every condition, and links to its definitions, its case with numbers and its proof. */
+function leanBlock(model, name, shown) {
+  const { kind, file, line, doc, statement, rests, example } = model.declaration(name), isProof = kind === "theorem";
+  const source = ({ file, line }) => `${model.book.repository}${file}#L${line}`;
+  const link = (other) => `<a href="${shown.has(other) ? `#lean-${other}` : source(model.declaration(other))}"><code>${escape(other)}</code></a>`;
+  const notes = [
+    rests.length && `It rests on the definitions ${rests.map(link).join(", ")}.`,
+    isProof && example && `A case with numbers is ${link(example)}.`,
+    `${isProof ? "The full proof" : "The definition"} is in <a href="${source({ file, line })}">${escape(file)}, line ${line}</a>.`,
+  ];
+  return `<details class="more" id="lean-${escape(name)}"><summary>${isProof ? "Statement" : "Definition"} in Lean: <code>${escape(name)}</code></summary><pre>${escape(`${doc && `/-- ${doc} -/\n`}${statement}`)}</pre><p class="note">${notes.filter(Boolean).join(" ")}</p></details>`;
 }
 
 function symbolList(text, symbols) {
@@ -107,10 +108,12 @@ function referenceList(model, slug) {
 const bibliography = (model) =>
   workList(model, Object.keys(model.works), (key) => `Cited in ${model.pages.filter((p) => model.citedOn[p.slug]?.has(key)).map((p) => `[[#${p.slug}]]`).join(", ")}.`);
 
-/** The label "proved" is a link to the first theorem. Several theorems are also named. */
-function proofLink({ title, words, theorems, missing }) {
-  if (!theorems.length || missing.length) throw new Error(`no theorem ${missing.join(" ")} for the label below ${title}`);
-  const names = theorems.length > 1 ? ` <span class="by">${theorems.map((t) => `<a href="#lean-${t}"><code>${t}</code></a>`).join(" ")}</span>` : "";
+/** The label "proved" is a link to the first theorem. Several theorems are also named, without their namespace. */
+function proofLink(model, { title, words, theorems, missing }) {
+  const wrong = [...missing, ...theorems.filter((t) => model.declaration(t).kind !== "theorem")];
+  if (!theorems.length || wrong.length) throw new Error(`no theorem ${wrong.join(" ")} for the label below ${title}`);
+  const short = (name) => name.split(".").at(-1);
+  const names = theorems.length > 1 ? ` <span class="by">${theorems.map((t) => `<a href="#lean-${t}"><code>${short(t)}</code></a>`).join(" ")}</span>` : "";
   return `<a class="status proved" href="#lean-${theorems[0]}">${words || KINDS.proved}</a>${names}`;
 }
 
@@ -124,8 +127,9 @@ function render(model, slug, drafts) {
   s = s.replace(/<datatable file="([^"]+)" name="([^"]+)"\s*>\s*<\/datatable>/g, (_, file, name) => dataTable(model, file, name));
   s = s.replace(LIST, () => referenceList(model, slug)).replace(ALL, () => bibliography(model));
   s = model.linkReferences(s, slug);
-  for (const label of proofLabels(s, (file, name) => leanStatement(drafts, file, name).isProof).reverse()) s = s.slice(0, label.at) + proofLink(label) + s.slice(label.at + label.length);
-  s = s.replace(/<lean file="([^"]+)" name="([^"]+)"\s*>\s*<\/lean>/g, (_, file, name) => keep(leanBlock(drafts, book.repository, file, name)));
+  for (const label of proofLabels(s).reverse()) s = s.slice(0, label.at) + proofLink(model, label) + s.slice(label.at + label.length);
+  const shown = shownLean(s);
+  s = s.replace(/<lean name="([^"]+)"\s*>\s*<\/lean>/g, (_, name) => keep(leanBlock(model, name, shown)));
   s = s.replace(/<file path="([^"]+)"\s*>([\s\S]*?)<\/file>/g, (_, file, words) => {
     if (!fs.existsSync(path.join(drafts, file))) throw new Error(`no file ${file}`);
     return `<a href="${book.repository}${file}">${words || path.basename(file)}</a>`;

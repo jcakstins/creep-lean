@@ -15,7 +15,7 @@
 
 <h3>Stress in a pipe</h3>
 <p>A pipe is cut in thought along a diameter. The pressure on the inner surface pushes the upper half upwards. The wall holds it with the stress $\sigma_{\mathrm{h}}$, a mean over the wall, on two cut surfaces of the width $w$.</p>
-<div class="statement"><h3>Hoop stress</h3><status kind="proved" by="hoopStress"></status>
+<div class="statement"><h3>Hoop stress</h3><status kind="proved" by="Foundations.hoopStress"></status>
 <p>If the forces on the upper half are in equilibrium, then</p>
 <eq id="e1">\sigma_{\mathrm{h}} = \frac{p\,d_{\mathrm{i}}}{2\,w}</eq></div>
 <p><b>Proof.</b> On a unit of length of the pipe, an element $\tfrac12 d_{\mathrm{i}}\,\dd\theta$ of the inner surface carries the force $p\,\tfrac12 d_{\mathrm{i}}\,\dd\theta$, of which the part $\sin\theta$ points upwards. The sum over the half circle balances the force in the two cut surfaces:</p>
@@ -27,9 +27,9 @@ $d_{\mathrm{i}}$ | inner diameter | mm
 $w$ | thickness of the wall, $w>0$ | mm
 $\theta$ | angle from the cut along the inner surface | rad
 </symbols>
-<lean file="textbook/Foundations.lean" name="hoopStress"></lean>
+<lean name="Foundations.hoopStress"></lean>
 <figure data-figure="steam-pipe"></figure>
-<div class="statement"><h3>Thinner wall</h3><status kind="proved" by="thinnerWall"></status>
+<div class="statement"><h3>Thinner wall</h3><status kind="proved" by="Foundations.thinnerWall"></status>
 <p>If the creep rate is $A\,\sigma_{\mathrm{h}}^{\,n}$ with $A>0$, a wall of the thickness $w'$ in the place of $w$ changes it at the same positive pressure and the same inner diameter by the factor $(w/w')^n$.</p></div>
 <p><b>Proof.</b> By equation [[:e1]] the ratio of the two stresses is $w/w'$. The constant $A$ cancels in the ratio of the creep rates.</p>
 <p>A pipe with the inner diameter $d_{\mathrm{i}}=300$ mm is loaded by the pressure $p=17$ MPa. If its wall is 10 % thinner, 36 mm instead of 40 mm, the stress increases from 63.8 to 70.8 MPa. With $n=10$ the creep rate increases by the factor $(40/36)^{10}=2.9$. Because of the high power, a small error of the stress is a large error of the life.</p>
@@ -41,7 +41,7 @@ $w'$ | thickness of the thinner wall, $w'>0$ | mm
 A.norton
 n
 </symbols>
-<lean file="textbook/Foundations.lean" name="thinnerWall"></lean>
+<lean name="Foundations.thinnerWall"></lean>
 
 <h2>Order of the chapters</h2>
 <p>The book has two lines. One starts from the fields at a crack tip, the other from the creep law. They meet in [[crack-tip-exponent]], because the field at a crack tip depends on the exponent of the creep law.</p>

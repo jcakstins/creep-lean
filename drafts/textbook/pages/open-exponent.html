@@ -26,10 +26,10 @@ $e$ | base of the natural logarithm | none
 </symbols>
 <p>Law (b) results from a wide distribution of local strengths ([[forms-of-law]]). The laws differ in the change of the exponent with stress:</p>
 <eq id="e2">\frac{\dd n_{\mathrm i}}{\dd\ln\sigma} = \begin{cases}-\,n_{\mathrm i}\,(n_{\mathrm i}-k)/k & \text{(a)}\\ 0 & \text{(b)}\\ n_{\mathrm i}-k & \text{(c)}\end{cases}</eq>
-<status kind="proved" by="threshold spread bypass">Proved: equation [[:e2]], for the three laws</status>
-<lean file="stress-exponent/StressExponent.lean" name="threshold"></lean>
-<lean file="stress-exponent/StressExponent.lean" name="spread"></lean>
-<lean file="textbook/OpenNotes.lean" name="bypass"></lean>
+<status kind="proved" by="StressExponent.threshold StressExponent.spread OpenNotes.bypass">Proved: equation [[:e2]], for the three laws</status>
+<lean name="StressExponent.threshold"></lean>
+<lean name="StressExponent.spread"></lean>
+<lean name="OpenNotes.bypass"></lean>
 <figure data-figure="constant-state"></figure>
 <h2>Significance</h2>
 <p>This exponent governs every rapid change: stress relaxation, load changes, and the material that approaches a crack tip. Its origin decides how it extrapolates to low stress. In law (a) creep stops at the threshold stress. In law (c) the exponent falls to $k$.</p>
@@ -40,12 +40,12 @@ $e$ | base of the natural logarithm | none
 <tr><td>(a) threshold stress</td><td class="n">0.21 to 0.22</td></tr>
 <tr><td>(b) constant exponent</td><td class="n">1</td></tr>
 <tr><td>(c) bypass of one strength</td><td class="n">1.19 to 1.20</td></tr></tbody></table></div>
-<status kind="proved" by="exponentError thresholdPair thresholdNumber thresholdFour bypassPair">Proved: the factor 1.20 and the table, for $k=3$ and the exponent 11</status>
-<lean file="textbook/OpenNotes.lean" name="exponentError"></lean>
-<lean file="textbook/OpenNotes.lean" name="thresholdPair"></lean>
-<lean file="textbook/OpenNotes.lean" name="thresholdNumber"></lean>
-<lean file="textbook/OpenNotes.lean" name="thresholdFour"></lean>
-<lean file="textbook/OpenNotes.lean" name="bypassPair"></lean>
+<status kind="proved" by="OpenNotes.exponentError OpenNotes.thresholdPair OpenNotes.thresholdNumber OpenNotes.thresholdFour OpenNotes.bypassPair">Proved: the factor 1.20 and the table, for $k=3$ and the exponent 11</status>
+<lean name="OpenNotes.exponentError"></lean>
+<lean name="OpenNotes.thresholdPair"></lean>
+<lean name="OpenNotes.thresholdNumber"></lean>
+<lean name="OpenNotes.thresholdFour"></lean>
+<lean name="OpenNotes.bypassPair"></lean>
 <symbols>
 $\sigma_0$ | stress before the reduction | MPa
 </symbols>

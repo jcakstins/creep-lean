@@ -44,7 +44,7 @@ $\gamma_{xz}$ | component of the strain that belongs to the direction of growth,
 <p>If the crack faces carry no traction, this is all the energy that enters the disc. The theorem uses [[:e4]] as the definition of $\Phi$ and does not use that a displacement exists.</p>
 
 <h2>Statement</h2>
-<div class="statement" id="statement"><h3>T1. No energy at the tip</h3><status kind="proved" by="energyFlux_tendsto_zero fluxDensity_integrable"></status>
+<div class="statement" id="statement"><h3>T1. No energy at the tip</h3><status kind="proved" by="GrowingCrack.energyFlux_tendsto_zero GrowingCrack.fluxDensity_integrable"></status>
 <p>Let $G\gt0$, $v\gt0$, $A\ge0$, $R\gt0$, and let $\tau$ and $\gamma^{\mathrm c}$ be measurable functions of the point. Suppose that in the disc $r\le R$, off the line $y=0$:</p>
 <ol>
 <li><b>Steady power-law creep.</b> Equation [[:e3]] holds at every point.</li>
@@ -52,8 +52,8 @@ $\gamma_{xz}$ | component of the strain that belongs to the direction of growth,
 <li><b>Envelope of finite dissipation.</b> There is a function $T$ with $|\tau|\le T(r)$ at every point, $T$ does not increase with $r$, and $\int_0^R T(r)^{n+1}\,r\,\dd r$ is finite.</li>
 </ol>
 <p>If $n\ge3$, then $\Phi(r)\to0$ for $r\to0$. For all sufficiently small $r$ the integral [[:e4]] exists.</p></div>
-<lean file="crack-tip-energy/CrackTipEnergy.lean" name="energyFlux_tendsto_zero"></lean>
-<lean file="crack-tip-energy/CrackTipEnergy.lean" name="fluxDensity_integrable"></lean>
+<lean name="GrowingCrack.energyFlux_tendsto_zero"></lean>
+<lean name="GrowingCrack.fluxDensity_integrable"></lean>
 <symbols>
 $c_0$ | bound of the creep strain with which the material enters the disc | none
 $T(r)$ | envelope, upper bound of the stress at the distance $r$. Not a temperature | MPa
@@ -155,7 +155,7 @@ $f$ | ratio of the stress singularity to its limit, $f=s/p$ | none
 <eq id="e12">\begin{aligned}\tau &= k\,r^{-s}\Big(-\sin\frac\theta2,\;\cos\frac\theta2\Big)\\ |\tau| &= k\,r^{-s}\end{aligned}</eq>
 <p>The material arrives with the creep strain that it would have if the same field extended ahead of the disc without an end:</p>
 <eq id="e13">\begin{aligned}\gamma^{\mathrm c}(x,y)&=\frac Av\int_x^{\infty}|\tau|^{n-1}\,\tau\;\dd x'\\&=\frac Av\,k^n\,r^{1-ns}\,g(\theta)\\ g(\theta)&=\int_{\cos\theta}^{\infty}\frac{\big(-\sin\frac\varphi2,\;\cos\frac\varphi2\big)}{(u^2+\sin^2\theta)^{ns/2}}\;\dd u\end{aligned}</eq>
-<div class="statement"><h3>Flux of the field [[:e12]]</h3><status kind="proved" by="power_flux"></status>
+<div class="statement"><h3>Flux of the field [[:e12]]</h3><status kind="proved" by="CrackTipNotes.power_flux"></status>
 <p>Let $G\gt0$, $k\gt0$ and $1\lt ns\lt2$. For the field [[:e12]] with the creep strain [[:e13]], on every circle,</p>
 <eq id="e14">\begin{aligned}\Phi(r)=\;&\frac{\pi k^2}{G}\,r^{\,1-2s}\\&+\frac Av\,k^{n+1}\,C(ns)\,r^{\,2-(n+1)s}\end{aligned}</eq>
 <eq id="e15">\begin{aligned}C(q)&=\int_{-\pi}^{\pi}\sin\frac\theta2\;S(\theta)\,\dd\theta\\ S(\theta)&=\int_{\cos\theta}^{\infty}\frac{\sin\frac\varphi2}{(u^2+\sin^2\theta)^{q/2}}\;\dd u\end{aligned}</eq>
@@ -170,13 +170,13 @@ $\varphi$ | angle of the point $(u,\sin\theta)$ around the tip, from $-\pi$ to $
 $C(q)$ | constant of the creep part, a function of $q=ns$ | none
 $S(\theta)$ | inner integral of [[:e15]] | none
 </symbols>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="power_flux"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="creepConstant"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="creepConstant_pos"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="creep_scaling"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="frontCreep_steady"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="dissipation_iff"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="powerField_envelope"></lean>
+<lean name="CrackTipNotes.power_flux"></lean>
+<lean name="CrackTipNotes.creepConstant"></lean>
+<lean name="CrackTipNotes.creepConstant_pos"></lean>
+<lean name="CrackTipNotes.creep_scaling"></lean>
+<lean name="CrackTipNotes.frontCreep_steady"></lean>
+<lean name="CrackTipNotes.dissipation_iff"></lean>
+<lean name="CrackTipNotes.powerField_envelope"></lean>
 <details class="more"><summary>Proof of [[:e13]] and [[:e14]]</summary>
 <p><b>Elastic part.</b> The traction is $\tau_{\mathrm n}=k r^{-s}\big(-\sin\frac\theta2\cos\theta+\cos\frac\theta2\sin\theta\big)=k r^{-s}\sin\frac\theta2$. With $\cos\theta=1-2\sin^2\frac\theta2$ the integrand does not depend on the angle:</p>
 <eq>\begin{aligned}\frac{|\tau|^2}{2G}\cos\theta-\frac{\tau_{\mathrm n}\tau_{xz}}{G}&=\frac{k^2r^{-2s}}{2G}\Big(\cos\theta+2\sin^2\frac\theta2\Big)\\&=\frac{k^2r^{-2s}}{2G}\end{aligned}</eq>
@@ -193,7 +193,7 @@ $S(\theta)$ | inner integral of [[:e15]] | none
 <figure data-figure="family-flux"></figure>
 <p><b>Numbers.</b> Take $n=5$, $s=\frac14$ and $G=v=A=k=R=1$. The stress is infinite at the tip. The limit is $p=\frac13$, so that $s\lt p$ and condition 3 holds, with $\int_0^1r^{-6/4}\,r\,\dd r=2$. Both powers in [[:e14]] are $\frac12$, and $ns=1.25$:</p>
 <eq>\begin{aligned}\Phi(r)&=\big(\pi+C(1.25)\big)\,r^{1/2}\\&=10.50\,r^{1/2}\end{aligned}</eq>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="worked_example"></lean>
+<lean name="CrackTipNotes.worked_example"></lean>
 <div class="scroll"><table><thead><tr><th class="n">$r$</th><th class="n">$T(r)\,r^{p}=r^{1/12}$</th><th class="n">$\Phi(r)$</th></tr></thead><tbody>
 <tr><td class="n">$10^{-2}$</td><td class="n">0.68</td><td class="n">1.05</td></tr>
 <tr><td class="n">$10^{-4}$</td><td class="n">0.46</td><td class="n">0.105</td></tr>
@@ -203,22 +203,22 @@ $S(\theta)$ | inner integral of [[:e15]] | none
 
 <h2>Statement in Lean</h2>
 <p>In Lean the plane is the set of complex numbers, $\tau$ and $\gamma^{\mathrm c}$ (there <code>c</code>) are complex-valued functions, and $G$ is called <code>μ</code>. The theorem needs no measurability. The existence of the integral for measurable fields is a theorem of its own.</p>
-<lean file="crack-tip-energy/CrackTipEnergy.lean" name="IsEnvelope"></lean>
-<lean file="crack-tip-energy/CrackTipEnergy.lean" name="IsSteadyCreep"></lean>
-<lean file="crack-tip-energy/CrackTipEnergy.lean" name="fluxDensity"></lean>
-<lean file="crack-tip-energy/CrackTipEnergy.lean" name="energyFlux"></lean>
-<lean file="crack-tip-energy/CrackTipEnergy.lean" name="IsEnvelope.small"></lean>
-<lean file="crack-tip-energy/CrackTipEnergy.lean" name="line_bound"></lean>
-<lean file="crack-tip-energy/CrackTipEnergy.lean" name="creep_part"></lean>
+<lean name="GrowingCrack.IsEnvelope"></lean>
+<lean name="GrowingCrack.IsSteadyCreep"></lean>
+<lean name="GrowingCrack.fluxDensity"></lean>
+<lean name="GrowingCrack.energyFlux"></lean>
+<lean name="GrowingCrack.IsEnvelope.small"></lean>
+<lean name="GrowingCrack.line_bound"></lean>
+<lean name="GrowingCrack.creep_part"></lean>
 <p>The steps of this page, with their constants, are theorems of their own. Step 1 is <code>stress_le</code>. Step 3 is <code>line_integral</code> and <code>line_strain</code>. Step 4 is <code>sine_integral_le</code>. Steps 5 and 6 are <code>flux_le</code> and <code>flux_le_of_three_le</code>. The powers [[:e5]] are in <code>powers</code>.</p>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="stress_le"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="line_integral"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="rate_le"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="line_strain"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="sine_integral_le"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="flux_le"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="flux_le_of_three_le"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="powers"></lean>
+<lean name="CrackTipNotes.stress_le"></lean>
+<lean name="CrackTipNotes.line_integral"></lean>
+<lean name="CrackTipNotes.rate_le"></lean>
+<lean name="CrackTipNotes.line_strain"></lean>
+<lean name="CrackTipNotes.sine_integral_le"></lean>
+<lean name="CrackTipNotes.flux_le"></lean>
+<lean name="CrackTipNotes.flux_le_of_three_le"></lean>
+<lean name="CrackTipNotes.powers"></lean>
 <p><b>Differences between this page and the Lean proof of T1.</b> The order is the same. The proof of T1 itself bounds $|\sin\theta|^{p-1}$ by a sum of three powers, one for each of the angles $-\pi$, $0$ and $\pi$, in place of [[:e9]], and compares the strain with a growing bound in place of the integral of step 3. The theorems above prove the estimates in the form printed here. In them $\epsilon_2=\epsilon_3=\epsilon$.</p>
 
 <h2>Limits</h2>
@@ -241,7 +241,7 @@ $S(\theta)$ | inner integral of [[:e15]] | none
 <symbols>
 $t$ | in Exercise 1: bound of the stress on the circle | MPa
 </symbols>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="strain_ratio"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="ratio_power"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="unitCreep_pos"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="strain_ratio_at_limit"></lean>
+<lean name="CrackTipNotes.strain_ratio"></lean>
+<lean name="CrackTipNotes.ratio_power"></lean>
+<lean name="CrackTipNotes.unitCreep_pos"></lean>
+<lean name="CrackTipNotes.strain_ratio_at_limit"></lean>

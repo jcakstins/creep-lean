@@ -21,8 +21,8 @@ $\dot{\boldsymbol\varepsilon}$ | creep rate tensor, in Lean <code>flow</code> | 
 </symbols>
 <status kind="assumed"></status>
 <p>This is the extension of the Norton law to multiaxial stress with the flow rule of von Mises ([[@webster-1994]], eqs 2.35 to 2.37, p. 32). In uniaxial tension with $\sigma\ge0$ and $n\gt0$ it gives the rate $A\sigma^n$ along the axis and $-A\sigma^n/2$ across it (<code>flow_tension</code>).</p>
-<lean file="textbook/CrackLifeNotes.lean" name="flow"></lean>
-<lean file="textbook/CrackLifeNotes.lean" name="flow_tension"></lean>
+<lean name="CrackLifeNotes.flow"></lean>
+<lean name="CrackLifeNotes.flow_tension"></lean>
 
 <h3>Equilibrium</h3>
 <p>A <em>motion</em> is a velocity field that the supports and the cracks of the body allow. The faces of a crack may part. A stress field is in equilibrium with the load $P$ if its power is that of the load in every such motion:</p>
@@ -37,7 +37,7 @@ $V(\boldsymbol u)$ | rate at which the points of application of the load part in
 <p>This is the principle of virtual power. It contains the local equations of equilibrium and the condition that the crack faces are free of load.</p>
 
 <h2>Minimum principle</h2>
-<div class="statement"><h3>Theorem 3, part 1</h3><status kind="proved" by="creepPower_le"></status>
+<div class="statement"><h3>Theorem 3, part 1</h3><status kind="proved" by="CrackLife.creepPower_le"></status>
 <p>Let $A\ge0$ and $n\gt0$. Let $\Omega$ be the least creep power of all stress fields in equilibrium with the load, that is, of all fields that fulfil [[:e2]] and have a finite creep power:</p>
 <eq id="e3">\Omega=\inf_{\boldsymbol\sigma\text{ in equilibrium}}\;\int_{\mathcal V}w(\boldsymbol\sigma)\,\dd\mathcal V</eq>
 <p>Then every stress field that fulfils [[:e2]] and has a finite creep power gives an upper bound of $\Omega$. Let further $\boldsymbol\sigma$ be the real stress field of steady creep: it fulfils [[:e2]], its creep power is finite, and its creep rate is at every point the strain rate of a motion that the body can make. Then the creep power of $\boldsymbol\sigma$ is $\Omega$, and $P\,V=(n+1)\,\Omega$.</p></div>
@@ -69,13 +69,13 @@ $\boldsymbol\sigma^{\circ\prime}$ | its deviator | MPa
 $\sigma_{\mathrm{eq}}^{\circ}$ | its equivalent stress | MPa
 </symbols>
 <p>In Lean a motion has a strain rate and the power of the load, <code>load</code>, which is $P\,V(\boldsymbol u)$. The set <code>K</code> contains the motions that the body can make, and <code>Balances</code> is [[:e2]]. The upper bound is <code>creepPower_le</code>. The statements about the real field are <code>real_least</code>. Steps 1 and 2 are <code>inner_flow</code> and <code>norton_tangent</code>.</p>
-<lean file="crack-life-bound/CrackLife.lean" name="creepPower"></lean>
-<lean file="crack-life-bound/CrackLife.lean" name="creepPower_le"></lean>
-<lean file="textbook/CrackLifeNotes.lean" name="inner_flow"></lean>
-<lean file="textbook/CrackLifeNotes.lean" name="norton_tangent"></lean>
-<lean file="textbook/CrackLifeNotes.lean" name="real_least"></lean>
+<lean name="CrackLife.creepPower"></lean>
+<lean name="CrackLife.creepPower_le"></lean>
+<lean name="CrackLifeNotes.inner_flow"></lean>
+<lean name="CrackLifeNotes.norton_tangent"></lean>
+<lean name="CrackLifeNotes.real_least"></lean>
 
-<h3>Two parallel bars</h3><status kind="proved" by="two_bars_power two_bars"></status>
+<h3>Two parallel bars</h3><status kind="proved" by="CrackLifeNotes.two_bars_power CrackLifeNotes.two_bars"></status>
 <p>The simplest case has one free number. Two bars of equal length carry the load $P\gt0$ together, and their ends move together. Bar 1 has the section $F_1$ and carries the load $P_1=\beta P$. Bar 2 has the section $F_2=F-F_1$ and carries the rest. Each bar is in uniaxial tension. Every $\beta$ from 0 to 1 is in equilibrium. Let $\Omega_{\mathrm{intact}}$ be the creep power of the intact pair with equal stresses. Relative to it, the creep power is</p>
 <eq>\begin{aligned}\omega(\beta)&=f\left(\frac{\beta}{f}\right)^{n+1}\\&\quad+(1-f)\left(\frac{1-\beta}{1-f}\right)^{n+1}\end{aligned}</eq>
 <p>with $f=F_1/F$ and $0\lt f\lt1$. For every $n\gt0$ it is at least 1, and it is 1 for $\beta=f$, when the stresses are equal. If bar 2 is cut, only $\beta=1$ is in equilibrium, and $\omega(1)=f^{-n}$. In Lean <code>two_bars_power</code> proves the equilibrium and that the integral of $w$ over the two bars is $\omega(\beta)\,\Omega_{\mathrm{intact}}$, and <code>two_bars</code> proves the least value.</p>
@@ -88,12 +88,12 @@ $f$ | share of bar 1 in the section | none
 $\Omega_{\mathrm{intact}}$ | creep power of the intact pair with the stress $P/F$ in both bars | MJ/h
 $\omega(\beta)$ | creep power of the stress field divided by $\Omega_{\mathrm{intact}}$ | none
 </symbols>
-<lean file="textbook/CrackLifeNotes.lean" name="two_bars_power"></lean>
-<lean file="textbook/CrackLifeNotes.lean" name="two_bars"></lean>
+<lean name="CrackLifeNotes.two_bars_power"></lean>
+<lean name="CrackLifeNotes.two_bars"></lean>
 <figure data-figure="two-bars"></figure>
 
 <h2>Effect of a crack</h2>
-<div class="statement"><h3>Theorem 3, part 2</h3><status kind="proved" by="creepPower_mono"></status>
+<div class="statement"><h3>Theorem 3, part 2</h3><status kind="proved" by="CrackLife.creepPower_mono"></status>
 <p>A new crack, a longer crack and cracks that join never lower $\Omega$, if the faces of the cracks carry no load and the body with the new cracks can still carry the load $P$.</p></div>
 <ol class="proof">
 <li><h4>More motions</h4>
@@ -103,12 +103,12 @@ $\omega(\beta)$ | creep power of the stress field divided by $\Omega_{\mathrm{in
 <li><h4>Least value over fewer fields</h4>
 <p>The least value over a part of a set is at least the least value over the whole set. The part must not be empty. This is the condition that the body can still carry the load.</p></li>
 </ol>
-<lean file="crack-life-bound/CrackLife.lean" name="creepPower_mono"></lean>
+<lean name="CrackLife.creepPower_mono"></lean>
 
 <h2>Upper bound for a bar</h2>
 <p>A simple stress field for a bar with cracks uses only the part of the section that is not cracked. It carries the load in strips along the whole bar.</p>
 <figure data-figure="ligament-field"></figure>
-<div class="statement"><h3>Theorem 3, part 3</h3><status kind="proved" by="creepPower_bar_le"></status>
+<div class="statement"><h3>Theorem 3, part 3</h3><status kind="proved" by="CrackLife.creepPower_bar_le"></status>
 <p>A bar of the length $L$ and the section $F$ carries the tensile load $P\ge0$. Its ends stay plane and parallel. It creeps by [[:e1]]. All cracks lie in one cross-section, their faces carry no load, and the area $F_{\mathrm u}\gt0$ is left uncracked. Then, for any number, shape and place of the cracks in this section,</p>
 <eq id="e6">\begin{aligned}\Omega&\le U(F_{\mathrm u}),\\U(F_{\mathrm u})&=\frac{A\,L\,F_{\mathrm u}}{n+1}\left(\frac{P}{F_{\mathrm u}}\right)^{n+1}\\&=\frac{A\,L\,P^{\,n+1}}{(n+1)\,F_{\mathrm u}^{\,n}}\end{aligned}</eq></div>
 <symbols>
@@ -137,11 +137,11 @@ $u_z$ | velocity along the bar | m/h
 $y$ | second coordinate in the cross-section, used as an index | m
 </symbols>
 <p>Lean defines $F_{\mathrm u}$ as the area of the lines that meet no crack. So the proof also covers cracks at different heights, if $F_{\mathrm u}$ is counted in this way.</p>
-<lean file="crack-life-bound/CrackLife.lean" name="creepPower_bar_le"></lean>
-<lean file="crack-life-bound/CrackLife.lean" name="IsAxial"></lean>
+<lean name="CrackLife.creepPower_bar_le"></lean>
+<lean name="CrackLife.IsAxial"></lean>
 
 <h2>Lower bound at the start</h2>
-<div class="statement"><h3>Theorem 3, part 4</h3><status kind="proved" by="le_creepPower_bar"></status>
+<div class="statement"><h3>Theorem 3, part 4</h3><status kind="proved" by="CrackLife.le_creepPower_bar"></status>
 <p>Let the bar be as in part 3, with $A\gt0$ and $n\gt0$, and let <b>nothing hinder its lateral contraction</b>. Then the creep power, with or without cracks, is at least that of the bar without cracks under uniform stress:</p>
 <eq id="e7">\Omega\;\ge\;U(F)=\frac{A\,L\,F}{n+1}\left(\frac{P}{F}\right)^{n+1}</eq>
 <p>The condition means that the uniform extension of step 1 is a motion that the supports allow. It excludes plane strain and clamped ends.</p></div>
@@ -174,11 +174,11 @@ $\dot\varepsilon_{xx},\dot\varepsilon_{yy},\dot\varepsilon_{zz}$ | strain rates 
 $\sigma'_{xx},\sigma'_{yy},\sigma'_{zz}$ | normal components of the deviator | MPa
 </symbols>
 <p>Lean obtains step 3 from the inequality of Cauchy and Schwarz and step 4 from the weighted inequality of the means, multiplied by $A$. Both are the same inequalities in another form.</p>
-<lean file="crack-life-bound/CrackLife.lean" name="le_creepPower_bar"></lean>
-<lean file="crack-life-bound/CrackLife.lean" name="norton_young"></lean>
+<lean name="CrackLife.le_creepPower_bar"></lean>
+<lean name="CrackLife.norton_young"></lean>
 
 <div id="plane-strain"></div>
-<div class="statement"><h3>Plane strain: a smaller value at the start</h3><status kind="proved" by="plane_strain"></status>
+<div class="statement"><h3>Plane strain: a smaller value at the start</h3><status kind="proved" by="CrackLifeNotes.plane_strain"></status>
 <p>Let a bar without cracks creep by [[:e1]] with $A\gt0$ and $n\gt0$ under the load $P\gt0$, with ends that stay plane and parallel. Let walls prevent every strain in the direction $y$, and let the uniform extension with $\dot\varepsilon_{xx}=-\dot\varepsilon_{zz}$ be a motion that the supports allow. Then</p>
 <eq>\Omega=\left(\frac{\sqrt3}{2}\right)^{n+1}U(F)\;\lt\;U(F)</eq></div>
 <ol class="proof">
@@ -190,12 +190,12 @@ $\sigma'_{xx},\sigma'_{yy},\sigma'_{zz}$ | normal components of the deviator | M
 <p>The creep rate of this stress is a uniform extension with $\dot\varepsilon_{yy}=0$ and $\dot\varepsilon_{xx}=-\dot\varepsilon_{zz}$. This is a motion of the bar. By part 1 the field is the real one, and its creep power is $\Omega$.</p></li>
 </ol>
 <p>The factor is 0.56 for $n=3$ and 0.21 for $n=10$. So $U(F)$ is not a lower estimate of the creep power at the start, which Theorem 2 needs. For this reason part 4 and Theorem 4 contain the condition of free lateral contraction.</p>
-<lean file="textbook/CrackLifeNotes.lean" name="plane_strain"></lean>
-<lean file="textbook/CrackLifeNotes.lean" name="plane_strain_lower"></lean>
+<lean name="CrackLifeNotes.plane_strain"></lean>
+<lean name="CrackLifeNotes.plane_strain_lower"></lean>
 
-<h3>Bundle of separate wires</h3><status kind="proved" by="creepPower_bundle"></status>
+<h3>Bundle of separate wires</h3><status kind="proved" by="CrackLife.creepPower_bundle"></status>
 <p>For a bundle of separate wires, of which the cracks cut some, [[:e6]] is not only a bound but the creep power itself. The uncut wires have the total section $F_{\mathrm u}$. The same five steps, applied to the uniform extension of the uncut wires alone, give the lower bound $U(F_{\mathrm u})$. So [[:e6]] cannot be improved without further information about the body.</p>
-<lean file="crack-life-bound/CrackLife.lean" name="creepPower_bundle"></lean>
+<lean name="CrackLife.creepPower_bundle"></lean>
 
 <h2>Comparison with calculations</h2><status kind="computed"></status>
 <figure data-figure="plate-bounds"></figure>
@@ -206,7 +206,7 @@ $W$ | width of the plate | m
 <p>The bound of part 3 lets the whole length of the bar creep at the stress $P/F_{\mathrm u}$. In a real plate the stress is raised only near the crack. So the bound is far too high for a long plate. In the cases computed, the least time was between 0.21 and 0.35 of the computed time for a plate as long as wide, and between 0.05 and 0.10 for a plate four times as long (README.md, second table). A stress field that differs from the uniform one only near the crack gave between 0.32 and 0.56 in these cases, with little effect of the length.</p>
 
 <h2 id="theorem-4">Guaranteed life of a bar</h2>
-<div class="statement"><h3>Theorem 4</h3><status kind="proved" by="bar_life"></status>
+<div class="statement"><h3>Theorem 4</h3><status kind="proved" by="CrackLife.bar_life"></status>
 <p>Let a bar fulfil the conditions of Theorem 3, parts 3 and 4: Norton creep with $A\gt0$ and $n\gt0$, constant tensile load $P\ge0$, plane and parallel ends, all cracks in one cross-section, no load on their faces, and nothing that hinders the lateral contraction. Let conditions 1 to 4 of <a href="one-step-bound.html">Theorem 1</a> hold, with $S\gt0$. Let further</p>
 <ul>
 <li>the cracks cover at most the area $F_{\mathrm c}$ at the start, and let all further cracked area be swept by growing fronts. Area that is cut when cracks join has to be counted in $F_{\mathrm c}$;</li>
@@ -240,28 +240,28 @@ $S$ | upper limit of the total length of all crack fronts | m
 <li><h4>Theorem 2</h4>
 <p>The conditions of Theorem 2 are fulfilled with these estimates. It gives [[:e10]].</p></li>
 </ol>
-<lean file="crack-life-bound/CrackLife.lean" name="bar_life"></lean>
-<lean file="crack-life-bound/CrackLife.lean" name="barPower_anti"></lean>
-<lean file="textbook/CrackLifeNotes.lean" name="least_time"></lean>
+<lean name="CrackLife.bar_life"></lean>
+<lean name="CrackLife.barPower_anti"></lean>
+<lean name="CrackLifeNotes.least_time"></lean>
 
-<h3>Condition on the slopes</h3><status kind="proved" by="slopes_rise slope_deriv"></status>
+<h3>Condition on the slopes</h3><status kind="proved" by="CrackLifeNotes.slopes_rise CrackLifeNotes.slope_deriv"></status>
 <p>For $n,P,A,L\gt0$ and $F_{\mathrm c}+\alpha_k\lt F$ the slopes after the first are positive and never fall: $p_1\le p_2\le\dots\le p_{k-1}$. The derivative of $U(F-F_{\mathrm c}-\alpha)$ with respect to $\alpha$ is</p>
 <eq id="e11">\frac{\dd U}{\dd\alpha}=\frac{n}{n+1}\,\frac{A\,L\,P^{\,n+1}}{(F-F_{\mathrm c}-\alpha)^{n+1}}</eq>
 <p>It is positive and rises with $\alpha$. A slope $p_i$ is the mean value of [[:e11]] over step $i$. It is at most the value of [[:e11]] at the end of the step, and the next slope is at least this value.</p>
 <p>Only $p_0\le p_1$ has to be examined. The first step contains the whole rise from $U(F)$ to $U(F-F_{\mathrm c}-\alpha_1)$, that is also the effect of the cracks at the start. For $F_{\mathrm c}=0$ the condition is fulfilled, since $U_0=U(F-F_{\mathrm c})$ then. For $F_{\mathrm c}\gt0$ and a small $\alpha_1$ it can fail. An example is $F=1$, $F_{\mathrm c}=0.1$, $n=3$, $\alpha_1=0.01$ and $\alpha_2=0.02$ with $A=L=P=1$, where $p_0=10.5$ and $p_1=1.2$. Then $\alpha_1$ has to be chosen larger. The graph leaves out such points.</p>
-<lean file="textbook/CrackLifeNotes.lean" name="slopes_rise"></lean>
-<lean file="textbook/CrackLifeNotes.lean" name="slope_deriv"></lean>
-<lean file="textbook/CrackLifeNotes.lean" name="first_slope_example"></lean>
+<lean name="CrackLifeNotes.slopes_rise"></lean>
+<lean name="CrackLifeNotes.slope_deriv"></lean>
+<lean name="CrackLifeNotes.first_slope_example"></lean>
 <figure data-figure="bar-guarantee"></figure>
 
-<h3 id="one-direction">Contraction hindered in one direction</h3><status kind="proved" by="walled_life_free"></status>
+<h3 id="one-direction">Contraction hindered in one direction</h3><status kind="proved" by="CrackLife.walled_life_free"></status>
 <p>Let a bar fulfil all conditions of Theorem 4 except that of free lateral contraction. Let $y$ be one transverse direction, and $x$ the other. Let the uniform extension with $\dot\varepsilon_{yy}=0$ and $\dot\varepsilon_{xx}=-\dot\varepsilon_{zz}$ be a motion that the supports allow at the start, so that the bar can contract freely along $x$.</p>
 <ul>
 <li>If at no time a motion of the bar has a strain along $y$, as in plane strain, [[:e10]] holds with the factor $(\sqrt3/2)^{n+1}$ on $U_0$ and on all $U_i$. It also holds without this factor. Then all slopes are higher, and the least time is shorter by the factor $(\sqrt3/2)^{(n+1)q}$.</li>
 <li>If motions with a strain along $y$ are possible too, $U_0=U(F)$ can be too high. Then [[:e10]] holds with $U_0=(\sqrt3/2)^{n+1}\,U(F)$ and the values $U_i$ of Theorem 4 for $i\ge1$, if the slopes with this $U_0$ are positive and do not fall.</li>
 </ul>
 <p>The constants $D$ and $q$ are those of the growth law for the state of strain in the bar. The proof and the statements with the factor are in [[open-life]]. Here Lean states the first case for the estimates without the factor.</p>
-<lean file="crack-life-bound/CrackLife.lean" name="walled_life_free"></lean>
+<lean name="CrackLife.walled_life_free"></lean>
 
 <h2>Example</h2>
 <status kind="computed"></status>
@@ -304,9 +304,9 @@ $p(\alpha)$ | slope of the bound at the grown area $\alpha$, in Lean <code>slope
 $m$ | abbreviation $(n+1)q+1$ | none
 $Z$ | factor that does not depend on the grown area | h/m$^{2m}$
 </symbols>
-<lean file="textbook/CrackLifeNotes.lean" name="slope_closed"></lean>
-<lean file="textbook/CrackLifeNotes.lean" name="bar_sums"></lean>
-<lean file="textbook/CrackLifeNotes.lean" name="bar_limit"></lean></details></div>
+<lean name="CrackLifeNotes.slope_closed"></lean>
+<lean name="CrackLifeNotes.bar_sums"></lean>
+<lean name="CrackLifeNotes.bar_limit"></lean></details></div>
 <div class="box"><h3>Exercise 2</h3>
 <p>A flat bar of 100 mm × 40 mm and the length 160 mm carries $P=360$ kN, a mean stress of 90 MPa. The bar is made up. The creep law has $n=10.18$ and $A=6.391\cdot10^{-31}$ 1/(h MPa$^{10.18}$), and the growth law for plane stress has $D=0.3252$ mm/h per (N/(mm h))$^{0.85}$ and $q=0.85$. Two straight fronts run through the thickness, so that $S=80$ mm. At the start 10 % of the section is cracked. How long does growth by 20 % of the section take at least in steady creep? Use two steps.</p>
 <status kind="assumed"></status>
@@ -316,5 +316,5 @@ $\varepsilon_{\mathrm f}$ | creep ductility: creep strain at fracture in a uniax
 </symbols>
 <details class="more"><summary>Solution</summary><p>In N, mm and h: $F=4000$, $F_{\mathrm c}=400$, $\alpha_1=400$, $\alpha_2=800$. Equation [[:e6]] gives $U_0=U(4000)=2.581\cdot10^{-4}$, $U_1=U(3200)=2.502\cdot10^{-3}$ and $U_2=U(2800)=9.742\cdot10^{-3}$ N mm/h. The slopes are $p_0=5.610\cdot10^{-6}$ and $p_1=1.810\cdot10^{-5}$ N/(mm h), and they rise. With $D\,S=26.02$ the two steps take $446\,900$ h and $165\,100$ h. Together the time is at least $612\,000$ h. The ends must allow the lateral contraction, and early creep is not included. Lean proves the value $612\,000$ h for these numbers (<code>flat_bar</code>).</p>
 <p>The doubling of $A$ is on the safe side. By [[:e6]] a factor on $A$ is a factor on every $U_i$ and so on every slope. The least time changes by this factor to the power $-q$ (<code>margin</code>). With the constant of the steel itself it would be $2^{0.85}=1.80$ times as long.</p>
-<lean file="textbook/CrackLifeNotes.lean" name="flat_bar"></lean>
-<lean file="textbook/CrackLifeNotes.lean" name="margin"></lean></details></div>
+<lean name="CrackLifeNotes.flat_bar"></lean>
+<lean name="CrackLifeNotes.margin"></lean></details></div>

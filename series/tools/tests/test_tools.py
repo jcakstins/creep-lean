@@ -13,9 +13,11 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import book
 import claims
 import gate
 import kernels
@@ -118,7 +120,7 @@ class PaperCase(unittest.TestCase):
         self.write("numerics/tests/test_statements.py", "def test_rate():\n    pass\n")
         self.write("links.toml", LINKS)
         self.write("reviews.toml", REVIEW)
-        reviews.Reviews(self.paper).write_seal("rate")
+        reviews.PaperReviews(self.paper).write_seal("rate")
 
     def write(self, name: str, text: str) -> None:
         path = self.paper.folder / name
@@ -133,7 +135,7 @@ class PaperCase(unittest.TestCase):
 
 class Reviews(PaperCase):
     def problems(self) -> list[str]:
-        return list(reviews.Reviews(self.paper).problems())
+        return list(reviews.PaperReviews(self.paper).problems())
 
     def test_a_sealed_review_passes(self):
         self.assertEqual(self.problems(), [])
@@ -188,15 +190,15 @@ class Reviews(PaperCase):
                 self.write("paper/front.py", said)
                 self.assertRegex(" ".join(self.problems()), "says that the author has reviewed it")
         self.write("reviews.toml", REVIEW + "person = 2026-12-27\n")
-        reviews.Reviews(self.paper).write_seal("rate")
+        reviews.PaperReviews(self.paper).write_seal("rate")
         self.assertEqual(self.problems(), [])
         self.write("reviews.toml", REVIEW)
-        reviews.Reviews(self.paper).write_seal("rate")
+        reviews.PaperReviews(self.paper).write_seal("rate")
         self.write("paper/front.py", 'tb.note("The author has not yet reviewed this draft.")')
         self.assertEqual(self.problems(), [])
 
     def test_the_first_pass_does_not_show_lean(self):
-        sheet = reviews.Reviews(self.paper)
+        sheet = reviews.PaperReviews(self.paper)
         self.assertNotIn("hx", sheet.blind("rate"))
         self.assertIn("y = 1 / x", sheet.blind("rate"))
         self.assertIn("(hx : 0 < x)", sheet.sheet("rate"))
@@ -235,7 +237,7 @@ def appendix(paper):
         for call in reviews.PRINTED:
             with self.subTest(call=call):
                 self.write("paper/section.py", self.FRAMED.format(call=call))
-                sheet = reviews.Reviews(self.paper).blind("rate")
+                sheet = reviews.PaperReviews(self.paper).blind("rate")
                 for part in (
                     "Let $x > 0$.",
                     "Divide by $x$.",
@@ -250,14 +252,81 @@ def appendix(paper):
 
     def test_a_result_without_a_printed_proof(self):
         self.replace("paper/section.py", "proof(", "remark(")
-        self.assertIn("prints no proof", reviews.Reviews(self.paper).blind("rate"))
+        self.assertIn("prints no proof", reviews.PaperReviews(self.paper).blind("rate"))
 
     def test_a_statement_that_is_not_found_cannot_be_sealed(self):
         self.replace("paper/section.py", "n.statement(", "n.announce(")
-        sheet = reviews.Reviews(self.paper)
+        sheet = reviews.PaperReviews(self.paper)
         self.assertIn("is stated 0 times", " ".join(sheet.problems()))
         with self.assertRaisesRegex(SystemExit, "nothing to seal"):
             sheet.write_seal("rate")
+
+
+class TextbookLabels(unittest.TestCase):
+    """A label "proved" of the textbook needs a theorem, a case with numbers and a review."""
+
+    LABEL = book.Label("page: Theorem 1", "Let $x > 0$. Then $y = 1/x$.", ("N.rate",))
+
+    @staticmethod
+    def record(*others: statements.Declaration, rests: str = "1 / x") -> statements.Record:
+        """A theorem with a condition that could contradict another one, on a definition."""
+        rate = statements.Declaration(
+            "N.rate", "M", True, ("N.y",), "theorem", 2, "", "theorem N.rate", mentions=("N.y",)
+        )
+        y = statements.Declaration("N.y", "M", False, (), "def", 1, "", f"def N.y := {rests}")
+        return statements.Record(["M"], [rate, y, *others], ["sorryAx"][: bool(others[1:])])
+
+    def problems(self, *others: statements.Declaration, names: str = "N.rate") -> str:
+        label = book.Label("page: Theorem 1", "", (names,))
+        return "\n".join(book.problems(self.record(*others), [label]))
+
+    def test_a_theorem_without_a_case(self):
+        case = statements.Declaration("N.Example.one", "M", False, ("N.rate",), "theorem")
+        self.assertIn("no example applies N.rate", self.problems())
+        self.assertEqual(self.problems(case), "")
+
+    def test_a_case_that_has_conditions_itself(self):
+        case = statements.Declaration("N.Example.one", "M", True, ("N.rate",), "theorem")
+        self.assertIn("no example applies N.rate", self.problems(case))
+
+    def test_a_label_on_a_definition(self):
+        self.assertIn("proves nothing", self.problems(names="N.y"))
+
+    def test_a_theorem_that_rests_on_a_missing_proof(self):
+        case = statements.Declaration("N.Example.one", "M", False, ("N.rate",), "theorem")
+        hole = statements.Declaration("N.hole", "M", False, ("sorryAx",), "theorem")
+        self.assertIn("N.hole rests on sorryAx", self.problems(case, hole, names="N.hole"))
+
+    def test_what_breaks_the_seal_of_a_label(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(book, "BOOK", Path(folder)):
+            (Path(folder) / "reviews.toml").write_text(
+                REVIEW.replace('"rate"', '"page: Theorem 1"'), encoding="utf-8"
+            )
+
+            def read(label: book.Label = self.LABEL, rests: str = "1 / x") -> reviews.BookReviews:
+                # lean.json as book.py writes it, without the address of a file
+                with mock.patch.object(book, "entry", self.entry):
+                    store = Path(folder) / "lean.json"
+                    store.write_text(book.store(self.record(rests=rests), ["N.rate"]))
+                with (
+                    mock.patch.object(book, "claims", lambda: ([label], [])),
+                    mock.patch.object(book, "STORE", store),
+                ):
+                    return reviews.BookReviews()
+
+            read().write_seal("page: Theorem 1")
+            self.assertEqual(list(read().problems()), [])
+            weaker = book.Label(self.LABEL.key, "Then $y = 1/x$.", self.LABEL.theorems)
+            for changed in (read(weaker), read(rests="2 / x")):
+                self.assertIn("has changed since the review", " ".join(changed.problems()))
+
+    @staticmethod
+    def entry(record: statements.Record, declaration: statements.Declaration) -> dict:
+        return {
+            "doc": declaration.doc,
+            "statement": declaration.statement,
+            "rests": [d.name for d in record.definitions(declaration)],
+        }
 
 
 class Links(PaperCase):
@@ -730,9 +799,13 @@ class Kernels(PaperCase):
     def test_a_file_with_only_imports_is_left_out(self):
         self.write("lean/Part1.lean", "module\n\npublic import Part1.File\n\n/-! # Part I -/\n")
         self.write("lean/Part1/Example.lean", "import Part1.File -- the cases\n")
-        self.assertEqual(list(kernels.modules(self.paper)), ["Part1.File"])
+        self.assertEqual(list(self.modules()), ["Part1.File"])
+
+    def modules(self) -> list[str]:
+        return list(kernels.modules("Part1", self.paper.folder / "lean"))
 
     def test_no_declaration_is_left_out(self):
+        self.write("lean/Part1.lean", "module\npublic import Part1.File\n")
         for text in (
             "import Part1.File\naxiom assumed : 1 = 4\n",
             "import Part1.File axiom assumed : 1 = 4\n",
@@ -742,7 +815,7 @@ class Kernels(PaperCase):
         ):
             with self.subTest(text=text):
                 self.write("lean/Part1/Example.lean", text)
-                self.assertIn("Part1.Example", kernels.modules(self.paper))
+                self.assertIn("Part1.Example", self.modules())
 
 
 @unittest.skipUnless(HAS_LEAN, "Lean is not installed")

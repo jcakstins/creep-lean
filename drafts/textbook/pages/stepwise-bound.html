@@ -23,7 +23,7 @@ $\sigma_{\mathrm{eq}}$ | equivalent stress of von Mises | MPa
 <p>The second graph explains the sum. For one front of the length $S$ with the same $\Cstar$ at all points, the time per grown area is $1/(D\,S\,(\Cstar)^q)$, and the area below the line of $1/(\Cstar)^q$ is in proportion to the time. The steps replace $\Cstar$ by the slopes $p_i$. A slope can be lower than $\Cstar$ at the end of its step. The sum is nevertheless a lower bound.</p>
 
 <h2>Statement</h2>
-<div class="statement"><h3>Theorem 2</h3><status kind="proved" by="Growth.life"></status>
+<div class="statement"><h3>Theorem 2</h3><status kind="proved" by="CrackLife.Growth.life"></status>
 <p>Let conditions 1 to 4 of <a href="one-step-bound.html">Theorem 1</a> hold: constant loads and steady creep, the speed $0\le v\le D(\Cstar)^q$ with $D\gt0$ and $q\gt0$, the energy balance, and fronts that are together at no time longer than $S\gt0$. Let further</p>
 <ul>
 <li>$0=\alpha_0\lt\alpha_1\lt\dots\lt\alpha_k$ be grown areas, and let the cracks have grown by at least $\alpha_k$ in the time $T$;</li>
@@ -90,14 +90,14 @@ $\eta_i$ | error of the estimate: $U_i-\Omega_i$ | MJ/h
 $w_i$ | abbreviation for $p_i^{-(1+q)}$ | (MJ/(m² h))$^{-(1+q)}$
 </symbols>
 <p>Lean proves the statement for given times first (<code>Growth.steps</code>) and adds the times of the steps in <code>Growth.life</code>. It obtains steps 6 and 7 together by induction over the number of steps, as one inequality. The identity [[:e5]] is proved separately (<code>abel</code>, with the errors <code>η</code>, the factors <code>w</code> and $k-1$ in place of <code>m</code>). In Lean, $\alpha_i$ is a strictly increasing sequence for all $i$, of which only the members up to $k$ matter, and the conclusion is the inequality before the division by $D\,S$.</p>
-<lean file="crack-life-bound/CrackLife.lean" name="Growth.life"></lean>
-<lean file="textbook/CrackLifeNotes.lean" name="abel"></lean>
-<lean file="textbook/CrackLifeNotes.lean" name="least_time"></lean>
+<lean name="CrackLife.Growth.life"></lean>
+<lean name="CrackLifeNotes.abel"></lean>
+<lean name="CrackLifeNotes.least_time"></lean>
 
 <h2>Slopes that fall</h2>
 <p>If an upper estimate in the middle is too high, the slope before it is high and the slope after it is low. The sum in [[:e1]] can then be longer than the true time.</p>
 <figure data-figure="falling-slopes"></figure>
-<div class="statement"><h3>Theorem 2 needs the condition on the slopes</h3><status kind="proved" by="falling_slopes"></status>
+<div class="statement"><h3>Theorem 2 needs the condition on the slopes</h3><status kind="proved" by="CrackLifeNotes.falling_slopes"></status>
 <p>Let one front of the constant length $S$ have the constant $\Cstar=c\gt0$ and obey the growth law exactly, with $D,q,S,T\gt0.$ Let the creep power rise exactly by $c$ per grown area. The front grows by $\alpha_2=S\,D\,c^q\,T$. Take two equal steps, $\alpha_1=\alpha_2/2$, and for $0\lt e\lt\tfrac12$ the estimates</p>
 <eq>\begin{aligned}U_0&=\Omega(0)\\U_1&=\Omega(0)+c\,\alpha_2\left(\tfrac12+e\right)\\U_2&=\Omega(0)+c\,\alpha_2\end{aligned}</eq>
 <p>All conditions of Theorem 2 hold, except that the slopes fall. The sum in [[:e1]] is longer than the true time $T$.</p></div>
@@ -119,11 +119,11 @@ $c$ | constant value of $\Cstar$ in this case | MJ/(m² h)
 $e$ | error of the middle estimate $U_1$, relative to $c\,\alpha_2$. In the first graph of this page $e$ is the relative margin of all estimates | none
 $y$ | any positive number | none
 </symbols>
-<lean file="textbook/CrackLifeNotes.lean" name="falling_slopes"></lean>
+<lean name="CrackLifeNotes.falling_slopes"></lean>
 <p><b>Estimates with falling slopes.</b> An estimate after which the slope falls is left out. Theorem 2 is then applied to the remaining estimates with fewer steps, once their slopes do not fall. The program of the draft keeps those points that form the lower convex boundary of all points $(\alpha_i, U_i)$.</p>
 
 <h2>Small steps</h2>
-<div class="statement"><h3>Limit of many steps</h3><status kind="proved" by="partition_error"></status>
+<div class="statement"><h3>Limit of many steps</h3><status kind="proved" by="CrackLifeNotes.partition_error"></status>
 <p>Let a front of the constant length $S$ obey the growth law exactly, with $D,q,S\gt0$ and the same $\Cstar$ at all its points. Let $\Cstar$ be a continuous function of the grown area that is positive at the start and does not fall. Let the creep power rise exactly by $\Cstar$ per grown area, and let the estimates be exact: $U_i=\Omega$ at the grown area $\alpha_i$. If no step is longer than $\delta_\alpha$, the sum in [[:e1]] is at most the true time $T$, and</p>
 <eq id="e6">\begin{aligned}0&\le T-\frac{1}{D\,S}\sum_{i=0}^{k-1}\frac{\Delta\alpha_i}{p_i^{\,q}}\\&\le\frac{\delta_\alpha}{D\,S}\left[\frac{1}{\Cstar(0)^{q}}-\frac{1}{\Cstar(\alpha_k)^{q}}\right]\end{aligned}</eq>
 <p>Here $T$ is the time in which the grown area reaches $\alpha_k$.</p></div>
@@ -143,9 +143,9 @@ $\Cstar(\alpha)$ | $\Cstar$ when the grown area is $\alpha$ | MJ/(m² h)
 <p>In the sum over the steps the brackets cancel in pairs. The first and the last value remain. Division by $D\,S$ gives [[:e6]].</p></li>
 </ol>
 <p>So the sum tends to the true time if the steps become small. In Lean <code>A</code> is $\alpha_k$, <code>C</code> is $\Cstar$ and <code>mean</code> is the condition on the slopes $p_i$. The main theorem is <code>partition_error</code>, the right inequality before the division by $D\,S$. The left inequality is <code>sum_le_integral</code>. It holds also if $\Cstar$ falls in places, as long as it is positive. That the integral is $D\,S\,T$ is <code>exact_time</code>.</p>
-<lean file="textbook/CrackLifeNotes.lean" name="sum_le_integral"></lean>
-<lean file="textbook/CrackLifeNotes.lean" name="partition_error"></lean>
-<lean file="textbook/CrackLifeNotes.lean" name="exact_time"></lean>
+<lean name="CrackLifeNotes.sum_le_integral"></lean>
+<lean name="CrackLifeNotes.partition_error"></lean>
+<lean name="CrackLifeNotes.exact_time"></lean>
 
 <h2 id="example">Example</h2><status kind="computed"></status>
 <p>The draft computes a pipe under internal pressure with a ring crack that grows from the outside, from 4 to 16 mm deep in a wall of 40 mm (README.md, table of the pipe). The pipe and its loads are made up. The creep law is $\rate=A\sigma^n$ with $n=10.18$ for Type 316H steel at 550 °C and with twice the constant $A$ of this steel, as a margin for scatter (sources in <a href="early-creep.html#pipe">[[^early-creep]]</a>). The growth law has $D=16.26$ mm/h per (N/(mm h))$^{0.85}$ and $q=0.85$. The greatest front length is $S=1168.7$ mm, so that $D\,S=19\,003$. The program gives a lower value of the creep power for 4 mm and upper values for the later depths. The units are N, mm and h.</p>
@@ -177,4 +177,4 @@ $T_0$ | time of the same growth at the constant value $\Cstar(0)$ | h
 <details class="more"><summary>Solution</summary><p>Insert $\delta_\alpha=\alpha_k/k$ and $\Cstar(\alpha_k)=10\,\Cstar(0)$ in [[:e6]]. The difference is at most</p>
 <eq>\frac{T_0}{k}\left(1-10^{-0.85}\right)=0.86\,\frac{T_0}{k}</eq>
 <p>With ten steps it is at most 8.6 % of $T_0$. In Lean <code>c</code> is $\Cstar(0)$.</p>
-<lean file="textbook/CrackLifeNotes.lean" name="step_error"></lean></details></div>
+<lean name="CrackLifeNotes.step_error"></lean></details></div>

@@ -1,18 +1,19 @@
 // Tests of the build: node --test test.js
 const test = require("node:test"), assert = require("node:assert"), fs = require("fs"), os = require("os"), path = require("path");
-const { arrange, declarations, statement, proofLabels, open } = require("./lib/model"), { render, navigation } = require("./lib/page"), rules = require("./lib/rules"), { catalogue } = require("./lib/references");
+const { arrange, proofLabels, open } = require("./lib/model"), { render, navigation } = require("./lib/page"), rules = require("./lib/rules"), { catalogue } = require("./lib/references");
 
 const chapter = (slug, ...pages) => ({ slug, title: slug, short: slug, about: "about", pages: pages.map((p) => ({ slug: p, title: p, short: p, about: "about" })) });
 const part = (title, ...chapters) => ({ title, about: "about", chapters });
 const BOOK = { title: "Book", about: "about", repository: "https://example.org/", front: { slug: "index", title: "Overview", short: "Overview" } };
 
 /** A small book in a temporary folder. */
-function small(parts, pages, graphs = {}, works = []) {
+function small(parts, pages, graphs = {}, works = [], lean = {}) {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), "book-"));
   for (const sub of ["pages", "graphs", "data"]) fs.mkdirSync(path.join(folder, sub));
   fs.writeFileSync(path.join(folder, "book.json"), JSON.stringify({ ...BOOK, parts }));
   fs.writeFileSync(path.join(folder, "symbols.json"), JSON.stringify({ sigma: ["\\sigma", "applied stress", "MPa"] }));
   fs.writeFileSync(path.join(folder, "data/references.json"), JSON.stringify(works));
+  fs.writeFileSync(path.join(folder, "data/lean.json"), JSON.stringify(lean));
   for (const [slug, text] of Object.entries(pages)) fs.writeFileSync(path.join(folder, "pages", `${slug}.html`), text);
   for (const [name, text] of Object.entries(graphs)) fs.writeFileSync(path.join(folder, "graphs", name), text);
   return { model: open(folder), folder };
@@ -128,22 +129,28 @@ test("rules: a work is not cited by hand", () => {
 });
 
 test("every label of a proved statement names its theorems", () => {
-  const box = (by, id = "") => `<div class="statement"${id}><h3>S</h3><status kind="proved"${by}></status></div>`, lean = (n) => `<lean file="f" name="${n}"></lean>`;
+  const box = (by, id = "") => `<div class="statement"${id}><h3>S</h3><status kind="proved"${by}></status></div>`, lean = (n) => `<lean name="${n}"></lean>`;
   const names = (source) => proofLabels(source).map((l) => [l.title, l.theorems, l.missing]);
   assert.deepEqual(names(box(' by="two one"') + lean("one") + lean("two")), [["S", ["two", "one"], []]]);
   assert.deepEqual(names("<h2>A</h2>" + box(' by="two"', ' id="s"') + '<h4>B</h4><status kind="proved" by="one">Proved: x</status>' + lean("one")), [["S", ["two"], ["two"]], ["B", ["one"], []]]);
-  assert.deepEqual(proofLabels(box(' by="one"') + lean("one"), () => false)[0].missing, ["one"]);
   assert.deepEqual(names('<table><tr><td><status kind="proved"></status></td></tr></table>'), []);
   assert.deepEqual(rules.statementsAreLabelled(box(' by="one"') + box(' by="one"') + lean("one")), []);
   assert.deepEqual(rules.statementsAreLabelled(box("", ' id="s"') + lean("one")), ['label below "S" names no theorem: <status kind="proved" by="…">']);
   assert.deepEqual(rules.statementsAreLabelled('<div class="statement" id="s"><h3>S</h3><p>x</p></div>'), ['statement "S" has no status']);
 });
 
-test("a Lean statement is shown with its comment and without its proof", () => {
-  const file = declarations("namespace N\n/-- Comment. -/\ntheorem t (h : 1 = 1) :\n    2 = 2 := by\n  rfl\nend N\ntheorem t.u : True := trivial\ndef d : Nat := 3\n");
-  assert.deepEqual(statement(file, "N.t"), { code: "/-- Comment. -/\ntheorem t (h : 1 = 1) :\n    2 = 2", isProof: true, line: 3 });
-  assert.equal(statement(file, "d").code, "def d : Nat := 3");
-  assert.throws(() => statement(file, "missing"), /no missing/);
+test("a Lean statement is shown as Lean reads it, with links to its definitions, its case and its file", () => {
+  const said = (kind, line, statement, rests = [], example = "") => ({ kind, file: "f/F.lean", line, doc: "Comment.", statement, rests, example });
+  const lean = { "N.t": said("theorem", 3, "theorem N.t (h : a < d) : True", ["N.d", "N.e"], "N.Example.t"), "N.d": said("def", 1, "def N.d : Nat := 3"), "N.e": said("def", 2, "def N.e : Nat := 4"), "N.Example.t": said("theorem", 9, "theorem N.Example.t : True") };
+  const show = (source) => {
+    const { model, folder } = small([part("One", chapter("a"))], { a: source }, {}, [], lean);
+    return render(model, "a", folder);
+  };
+  const html = show('<h2>T</h2><status kind="proved" by="N.t"></status><lean name="N.t"></lean><lean name="N.d"></lean>');
+  for (const text of ["<pre>/-- Comment. -/\ntheorem N.t (h : a &lt; d) : True</pre>", '<a href="#lean-N.d"><code>N.d</code></a>', '<a href="https://example.org/f/F.lean#L2"><code>N.e</code></a>', 'A case with numbers is <a href="https://example.org/f/F.lean#L9">', '<a class="status proved" href="#lean-N.t">'])
+    assert.ok(html.includes(text), text);
+  assert.throws(() => show('<lean name="N.missing"></lean>'), /no N.missing in data/);
+  assert.throws(() => show('<h2>T</h2><status kind="proved" by="N.d"></status><lean name="N.d"></lean>'), /no theorem N.d/);
 });
 
 test("rules: undefined symbols and typed numbers", () => {

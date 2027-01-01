@@ -23,11 +23,11 @@ R.gas
 T
 </symbols>
 <p>The equality holds if $k+\beta$ and $Q_D+\beta\,\theta$, the exponent and the activation energy at constant microstructure, are the same at both stresses.</p>
-<status kind="proved" by="twoStressesSoftening coarsening">Proved: equation [[:e1]], for the class of laws named</status>
-<lean file="stress-exponent/StressExponent.lean" name="twoStressesSoftening"></lean>
-<lean file="textbook/OpenNotes.lean" name="coarsening"></lean>
+<status kind="proved" by="StressExponent.twoStressesSoftening OpenNotes.coarsening">Proved: equation [[:e1]], for the class of laws named</status>
+<lean name="StressExponent.twoStressesSoftening"></lean>
+<lean name="OpenNotes.coarsening"></lean>
 <p>A ratio above $\theta$ thus needs a softening with a lower activation energy than the process that controls the creep rate. For $k=3$, $\beta=8$, $\theta=6$ kJ/mol and the measured ratio of 47 kJ/mol the difference $Q_D-Q_{\mathrm c}$ is 469 kJ/mol. Self-diffusion in ferrite has 251 kJ/mol ([[@frost-1982]], Table 8.1). Softening explains the ratio only with a rate-controlling process of a much higher activation energy.</p>
-<lean file="textbook/OpenNotes.lean" name="softeningNumber"></lean>
+<lean name="OpenNotes.softeningNumber"></lean>
 <h2>Significance</h2>
 <p>A strength from first principles would replace the fit of each heat by a calculation from composition and heat treatment. It would also give the extrapolation to times that cannot be tested.</p>
 <h2>Proposal: particles that dissolve with increasing temperature</h2>
@@ -40,10 +40,10 @@ $f_0$ | volume fraction if nothing is dissolved | none
 $w(T)$ | dissolved part of this fraction | none
 $H$ | heat of solution | kJ/mol
 </symbols>
-<status kind="proved" by="dissolution">Proved: equation [[:e2]], for the strength law named</status>
-<lean file="textbook/OpenNotes.lean" name="dissolution"></lean>
+<status kind="proved" by="OpenNotes.dissolution">Proved: equation [[:e2]], for the strength law named</status>
+<lean name="OpenNotes.dissolution"></lean>
 <p>With $\theta_G=6$ kJ/mol and half of the particles dissolved, $\theta=45$ kJ/mol needs $H=78$ kJ/mol. The strength law is a proposal. Its dependence on the volume fraction follows the usual form for particles that are bypassed, and has to be checked for each kind of particle.</p>
-<lean file="textbook/OpenNotes.lean" name="dissolutionNumber"></lean>
+<lean name="OpenNotes.dissolutionNumber"></lean>
 <h2>Investigation and decision</h2>
 <ul>
 <li><b>Calculation.</b> Equilibrium fractions of carbides, nitrides and Laves phase of Grade 91 between 550 and 675 °C give $w(T)$, $H$ and, by [[:e2]], $\theta$ for each kind of particle. No creep test enters.</li>

@@ -10,8 +10,8 @@ A.norton
 sigma
 n
 </symbols>
-<lean file="textbook/StressExponentNotes.lean" name="multiple"></lean>
-<lean file="textbook/StressExponentNotes.lean" name="multipleCase"></lean>
+<lean name="StressExponentNotes.multiple"></lean>
+<lean name="StressExponentNotes.multipleCase"></lean>
 
 <h2>Classical result</h2>
 <p><a href="dislocation-creep.html">[[^dislocation-creep]]</a> derives $\rate=\dfrac{M}{\alpha^2G^2}\,\sigma^3$ for dislocations that move through a viscous medium and whose density adjusts to the stress. In this model the stress is compared only with the shear modulus. No other length or strength of the material appears. From $\sigma=\alpha Gb\sqrt\rho$ follows the mean distance $1/\sqrt\rho=\alpha Gb/\sigma$ of the dislocations, so that all distances in the model change in proportion to $1/\sigma$. [[^scaling-law]] shows that this property fixes the exponent under conditions that do not contain the special form of the model.</p>
@@ -24,7 +24,7 @@ b
 sigma
 rho
 </symbols>
-<lean file="textbook/StressExponentNotes.lean" name="spacing"></lean>
+<lean name="StressExponentNotes.spacing"></lean>
 
 <h2>Definitions</h2>
 <div class="box"><h3>Characteristic strength</h3>
@@ -53,7 +53,7 @@ $V$ | activation volume: change of the activation energy of a dislocation step p
 rho
 </symbols>
 <p><status kind="assumed">Assumption: obstacles after [[@frost-1982]], <work>Chapter 2</work>, solute atmospheres after [[@sandstrom-2024]], <work>Section 6.3</work>, atomic lengths after [[@zaiser-2014]], <work>Section 4</work></status></p>
-<lean file="textbook/StressExponentNotes.lean" name="lengthAsStrength"></lean>
+<lean name="StressExponentNotes.lengthAsStrength"></lean>
 
 <h2>Line of argument</h2>
 <figure data-figure="exponent-argument"></figure>
@@ -86,10 +86,10 @@ $D(T)$ | factor of the creep rate that depends on temperature only | 1/(h MPa$^k
 $F$ | function of the ratio $\sigma/s$, form of the creep law | none
 </symbols>
 
-<div class="statement"><h3>Necessary condition for an exponent other than 3</h3><status kind="proved" by="necessary"></status>
+<div class="statement"><h3>Necessary condition for an exponent other than 3</h3><status kind="proved" by="StressExponentNotes.necessary"></status>
 <p>Let straight, parallel dislocations move with velocities proportional to the force on them, in the sense of condition 1 of <a href="scaling-law.html">[[^scaling-law]]</a> with $m=1$. Let steady creep with a positive rate exist for all positive values of the stress and of the listed lengths and strengths. If the exponent at some stress is $n\ne3$, then the creep rate depends on at least one characteristic length or strength of the list, besides the shear modulus and the Burgers vector: at some stress it has another value for other lengths and strengths.</p></div>
 <p>This is the natural exponent, read in the other direction. By <a href="scaling-law.html#eq-e6">equation [[scaling-law:e6]] of [[^scaling-law]]</a>, $c$ times the stress is equivalent to $c$ times the lengths and $1/c$ times the strengths, apart from the factor $c^3$. If the creep rate depended on no length and no strength, it would be proportional to $\sigma^3$ at all stresses, and the exponent would be 3. The theorem below contains this equation as its hypothesis <code>a</code>, for a general power $m$. It is proved from condition 1 and steady creep in [[^scaling-law]]. The condition is necessary and not sufficient. It does not say how large the exponent is.</p>
-<lean file="textbook/StressExponentNotes.lean" name="necessary"></lean>
+<lean name="StressExponentNotes.necessary"></lean>
 
 <h2>One strength in a simulation</h2>
 <p>In a simulation of edge dislocations a single strength gives a high exponent in the cases computed. The mobility of the dislocations is smaller by a factor $S$ as long as the magnitude of the force on them does not exceed $b\,s$. Without the strength the quotient $\rate/\sigma^3$ is constant. With it the quotient increases steeply where the stress approaches the strength. The exponent is 3 plus the slope of $\ln(\rate/\sigma^3)$ against $\ln\sigma$. <status kind="computed"></status></p>
@@ -101,7 +101,7 @@ nu
 s
 rate
 </symbols>
-<lean file="textbook/StressExponentNotes.lean" name="excess"></lean>
+<lean name="StressExponentNotes.excess"></lean>
 <p>The simulation has limits. The reduced mobility is prescribed and not derived from a mechanism. All lengths are prescribed in proportion to $1/\sigma$, so that $n=3$ without the strength is an input. The largest exponents, 15 to 18 for $S=100$ and 24 to 31 for $S=1{,}000$, depend on the size of the cell. The mean exponent from $\sigma/s=0.3$ to 1 is 6.7 for $S=100$ and 8.6 for $S=1{,}000$ in all cells. The simulation does not show that this mechanism operates in steel.</p>
 
 <h2>Results of tests</h2>

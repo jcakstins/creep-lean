@@ -18,10 +18,12 @@ citation, the list of each page and the full list with the citing pages are comp
 | `graphs/` | the graphs, one file for a chapter |
 | `data/` | the values of the graphs, and the programs that extract them from the drafts |
 | `data/references.json` | authors, year, title and address of each cited work |
+| `data/lean.json` | every theorem and definition that a page shows, as Lean reads it. `series/tools/book.py` writes it |
 | `*.lean` | proofs of relations that only the book uses. The main theorems stand in the folders of the drafts |
 | `symbols.json` | symbols that several pages use |
 | `lib/model.js` | the description of the book: order, numbers, references, labels, Lean statements |
 | `lib/references.js` | citations and lists of works |
+| `lib/claims.js` | prints the labels "proved" and the Lean names of all pages, for the programs in `series/tools` |
 | `lib/page.js`, `lib/style.css`, `lib/book.js` | form of a page, style, graphs |
 | `lib/rules.js` | rules for the text that need no browser |
 | `lib/guide.md` | rules and forms for authors |
@@ -30,12 +32,13 @@ citation, the list of each page and the full list with the citing pages are comp
 
 | | |
 |---|---|
-| `npm install` | once |
+| `npm ci` | once |
 | `npm test` | tests of the programs |
 | `node build.js [slug ...]` | builds the pages in `site/` |
 | `node check.js [slug ...]` | checks symbols, labels, references, links, graphs and layout at two widths |
 | `python3 data/sources.py` | fills the tables of tests, proofs and programs of the page on sources from the drafts |
-| `python3 axioms.py [file.lean ...]` | checks that the proofs use only the standard axioms of Lean |
+| in `series/`: `lake build --wfail`, `lake test` | checks the proofs, and that they use only the standard axioms of Lean |
+| in `series/`: `python3 tools/book.py --write` | writes `data/lean.json`, and checks that every label "proved" has a theorem, and a case with numbers where its conditions could contradict each other |
 | `node picture.js slug 1280 file.png open` | picture of a page |
 
 ## Addition of a chapter
@@ -45,7 +48,7 @@ citation, the list of each page and the full list with the citing pages are comp
 2. Add the chapter and its sections to a part in `book.json`. Later chapters are renumbered by the next build.
 3. Write `pages/<slug>.html` after `lib/guide.md`, and the graphs in `graphs/<chapter>.js`. Add new works to
    `data/references.json`.
-4. Run `python3 data/sources.py`, `node build.js` and `node check.js`.
+4. Run `python3 tools/book.py --write` in `series/`, and here `python3 data/sources.py`, `node build.js` and `node check.js`.
 5. Have the pages reviewed by a reader who did not write them, and correct them.
 
 A new part is one more entry in `parts`. The pages of other chapters do not change.

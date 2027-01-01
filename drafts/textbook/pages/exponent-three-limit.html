@@ -29,10 +29,10 @@ $s$ | position on the line, variable of integration. The stress is taken at the 
 <p>It is not claimed that a displacement of a body belongs to this creep strain. T1 does not ask for one, so the field is admitted there.</p>
 
 <h2>Statement</h2>
-<div class="statement" id="statement"><h3>T2. A positive flux for 1 &lt; n &lt; 3</h3><status kind="proved" by="energyFlux_tendsto_K"></status>
+<div class="statement" id="statement"><h3>T2. A positive flux for 1 &lt; n &lt; 3</h3><status kind="proved" by="GrowingCrack.energyFlux_tendsto_K"></status>
 <p>Let $G\gt0$, $v\gt0$, $R\gt0$, $A\ge0$, let $K$ be any real number and $1\lt n\lt3$. Then the field [[:e1]] with the creep strain [[:e3]] satisfies conditions 1, 2 and 3 of T1, with the envelope $T(r)=|K|/\sqrt{2\pi r}$, and</p>
 <eq>\Phi(r)\;\to\;\frac{K^2}{2G}\qquad\text{for } r\to0</eq></div>
-<lean file="crack-tip-energy/CrackTipEnergy.lean" name="energyFlux_tendsto_K"></lean>
+<lean name="GrowingCrack.energyFlux_tendsto_K"></lean>
 <symbols>
 $\Phi(r)$ | energy flux: energy that passes through the circle of radius $r$ towards the tip, per unit area of new crack | J/m²
 G
@@ -69,33 +69,33 @@ $\Phi_{\mathrm e},\ \Phi_{\mathrm c}$ | elastic part of the flux, and part with 
 </symbols>
 <figure data-figure="k-integrand"></figure>
 
-<lean file="textbook/CrackTipEnergyNotes.lean" name="dissipation_crack_iff"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="traction"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="elastic_density"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="crack_flux"></lean>
+<lean name="CrackTipNotes.dissipation_crack_iff"></lean>
+<lean name="CrackTipNotes.traction"></lean>
+<lean name="CrackTipNotes.elastic_density"></lean>
+<lean name="CrackTipNotes.crack_flux"></lean>
 
 <h2>Flux at a finite distance</h2>
 <p>The creep part of the flux can be given in closed form up to one number. The material then has to arrive with the creep strain that it would have if the same field extended ahead of the disc without an end, <a href="antiplane-proof.html#eq-e13">equation [[antiplane-proof:e13]] of [[^antiplane-proof]]</a>, in place of [[:e3]]. Equation [[antiplane-proof:e14]] of that section with $k=K/\sqrt{2\pi}$ and the power $\frac12$ of the stress gives the following.</p>
-<div class="statement"><h3>Flux of the elastic field with its creep strain</h3><status kind="proved" by="crack_flux_creep"></status>
+<div class="statement"><h3>Flux of the elastic field with its creep strain</h3><status kind="proved" by="CrackTipNotes.crack_flux_creep"></status>
 <p>Let $K\gt0$, $G\gt0$, $v\gt0$, $A\gt0$ and $2\lt n\lt4$, $n\ne3$. Then on every circle</p>
 <eq id="e9">\frac{\Phi(r)}{K^2/(2G)}=1+\frac{C(n/2)}{\pi}\Big(\frac r\ell\Big)^{(3-n)/2}</eq>
 <eq id="e10">\ell=\Big(\frac{v}{A\,G\,k^{n-1}}\Big)^{2/(3-n)}</eq>
 <p>For $n=3$ the flux is the same on every circle, $\frac{K^2}{2G}\big(1+\frac{C(3/2)}\pi\,\frac{AG}{v}\,k^2\big)$. For $r\to0$ the flux tends to $K^2/(2G)$ if $2\lt n\lt3$, and it grows without bound if $3\lt n\lt4$.</p>
-<p class="note">Theorems: <a href="#lean-crack_flux_creep"><code>crack_flux_creep</code></a> and <a href="#lean-creep_length"><code>creep_length</code></a> for [[:e9]] and [[:e10]], <a href="#lean-crack_flux_cases"><code>crack_flux_cases</code></a> for the three cases.</p></div>
+<p class="note">Theorems: <a href="#lean-CrackTipNotes.crack_flux_creep"><code>crack_flux_creep</code></a> and <a href="#lean-CrackTipNotes.creep_length"><code>creep_length</code></a> for [[:e9]] and [[:e10]], <a href="#lean-CrackTipNotes.crack_flux_cases"><code>crack_flux_cases</code></a> for the three cases.</p></div>
 <symbols>
 $k$ | strength of the field, $k=K/\sqrt{2\pi}$ | MPa$\,\sqrt{\mathrm{m}}$
 $\ell$ | unit of length of the creep part, for $n\ne3$ | m
 $C(n/2)$ | positive number, <a href="antiplane-proof.html#eq-e15">equation [[antiplane-proof:e15]] of [[^antiplane-proof]]</a>. Computed: $C(1.25)=7.361$ for $n=2.5$, $C(1.5)=9.870$ for $n=3$ | none
 </symbols>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="crack_flux_creep"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="creep_length"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="crack_flux_cases"></lean>
+<lean name="CrackTipNotes.crack_flux_creep"></lean>
+<lean name="CrackTipNotes.creep_length"></lean>
+<lean name="CrackTipNotes.crack_flux_cases"></lean>
 <figure data-figure="k-flux"></figure>
 <p>The growth of the flux for $3\lt n\lt4$ does not contradict T1, because the field then violates condition 3: the integral [[:e4]] is infinite. The exponent 3 separates two kinds of behaviour.</p>
 
 <h2>Creep strain and elastic strain</h2>
 <p>The same field shows which strain dominates at the tip. Near the tip the stress is high, and the material creeps fast. It also passes the tip in a shorter time. The ratio of the two strains combines both effects.</p>
-<div class="statement"><h3>Ratio of the strains in the elastic field of a crack</h3><status kind="proved" by="strain_ratio"></status>
+<div class="statement"><h3>Ratio of the strains in the elastic field of a crack</h3><status kind="proved" by="CrackTipNotes.strain_ratio"></status>
 <p>Let $k$, $G$, $v$, $A\gt0$ and $n\gt2$. At a point at the distance $r$ in a fixed direction $\theta$ with $\sin\theta\ne0$,</p>
 <eq id="e11">\frac{|\gamma^{\mathrm c}|}{|\tau|/G}=\frac{AG}{v}\,k^{n-1}\,|g(\theta)|\;r^{(3-n)/2}</eq>
 <p>with $|g(\theta)|\gt0$.</p>
@@ -104,20 +104,20 @@ $C(n/2)$ | positive number, <a href="antiplane-proof.html#eq-e15">equation [[ant
 <li>For $n=3$ the ratio is the same at every distance.</li>
 <li>For $n\gt3$ the ratio grows without bound. The creep strain dominates at the tip.</li>
 </ul>
-<p class="note">Theorems: <a href="#lean-strain_ratio"><code>strain_ratio</code></a> and <a href="#lean-ratio_power"><code>ratio_power</code></a> for [[:e11]], <a href="#lean-unitCreep_pos"><code>unitCreep_pos</code></a> for $|g(\theta)|\gt0$, <a href="#lean-strain_ratio_cases"><code>strain_ratio_cases</code></a> for the three cases.</p></div>
+<p class="note">Theorems: <a href="#lean-CrackTipNotes.strain_ratio"><code>strain_ratio</code></a> and <a href="#lean-CrackTipNotes.ratio_power"><code>ratio_power</code></a> for [[:e11]], <a href="#lean-CrackTipNotes.unitCreep_pos"><code>unitCreep_pos</code></a> for $|g(\theta)|\gt0$, <a href="#lean-CrackTipNotes.strain_ratio_cases"><code>strain_ratio_cases</code></a> for the three cases.</p></div>
 <symbols>
 $g(\theta)$ | creep strain at the distance 1 for $(A/v)k^n=1$, equation [[antiplane-proof:e13]] of [[^antiplane-proof]] | none
 </symbols>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="strain_ratio"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="ratio_power"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="unitCreep_pos"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="strain_ratio_cases"></lean>
+<lean name="CrackTipNotes.strain_ratio"></lean>
+<lean name="CrackTipNotes.ratio_power"></lean>
+<lean name="CrackTipNotes.unitCreep_pos"></lean>
+<lean name="CrackTipNotes.strain_ratio_cases"></lean>
 <p>T1 includes the exponent 3, because an envelope of finite dissipation excludes the stress $r^{-1/2}$ also for $n=3$.</p>
 <p><b>Numbers.</b> For assumed values $K=20$ MPa$\,\sqrt{\mathrm{m}}$ and $G=65\,000$ MPa the elastic flux is $K^2/(2G)=400/130\,000=0.0031$ MPa m $=3.1$ kJ/m². The values serve only to show the units.</p>
 
 <h2 id="weak">Finite dissipation without an envelope</h2>
 <p>Condition 3 of T1 speaks of an envelope: one function of the distance that lies above the stress at every angle and does not increase with the distance. A weaker condition would be that the dissipation of the field itself is finite. This is not enough, as long as equilibrium and compatibility are not used.</p>
-<div class="statement"><h3>A field with finite dissipation and an unbounded flux</h3><status kind="proved" by="finite_dissipation_not_enough"></status>
+<div class="statement"><h3>A field with finite dissipation and an unbounded flux</h3><status kind="proved" by="CrackTipNotes.finite_dissipation_not_enough"></status>
 <p>Let $n\gt1$, $G=v=A=R=1$, and let the powers $a$ and $b$ satisfy</p>
 <eq id="e12">\begin{aligned}&\frac1n\lt a\lt\frac2{n+1},\qquad b\lt\frac1{n+1}\\ &a+n\,b\gt1\end{aligned}</eq>
 <p>The stress is $\tau_{yz}=0$ and</p>
@@ -135,12 +135,12 @@ $a,\ b$ | powers of the stress behind the tip and in the strip | none
 $\beta(x)$ | profile of the strip: a triangle of height 1 on $\frac14\lt x\lt\frac34$ ahead of the tip, zero elsewhere | none
 $\dd S$ | element of area | m²
 </symbols>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="finite_dissipation_not_enough"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="exists_strip"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="stripField"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="tent"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="behind"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="strip"></lean>
+<lean name="CrackTipNotes.finite_dissipation_not_enough"></lean>
+<lean name="CrackTipNotes.exists_strip"></lean>
+<lean name="CrackTipNotes.stripField"></lean>
+<lean name="CrackTipNotes.tent"></lean>
+<lean name="CrackTipNotes.behind"></lean>
+<lean name="CrackTipNotes.strip"></lean>
 <figure data-figure="strip-diagram"></figure>
 <ol class="proof">
 <li><h4>Finite dissipation</h4>
@@ -164,23 +164,23 @@ $\dd S$ | element of area | m²
 $w$ | variable of integration | none
 $m$ | angular function of the stress behind the tip, $m=\max(-\cos\theta,0)$ | none
 </symbols>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="strip_flux_ge"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="tent_integral"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="strip_passed"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="strip_density"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="strip_dissipation"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="strip_no_envelope"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="strip_steady"></lean>
+<lean name="CrackTipNotes.strip_flux_ge"></lean>
+<lean name="CrackTipNotes.tent_integral"></lean>
+<lean name="CrackTipNotes.strip_passed"></lean>
+<lean name="CrackTipNotes.strip_density"></lean>
+<lean name="CrackTipNotes.strip_dissipation"></lean>
+<lean name="CrackTipNotes.strip_no_envelope"></lean>
+<lean name="CrackTipNotes.strip_steady"></lean>
 <figure data-figure="wake-flux"></figure>
 <p>The field is artificial. It is not in equilibrium: with $\tau_{yz}=0$ the stress $\tau_{xz}$ would have to be constant along $x$. Its purpose is to show what the proof needs: high stress ahead of the tip, in a narrow strip on the crack plane, leaves creep strain in exactly that material which later passes close to the tip. Whether equilibrium and compatibility exclude such fields is not known.</p>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="strip_gradient"></lean>
+<lean name="CrackTipNotes.strip_gradient"></lean>
 
 <h2>Statement in Lean</h2>
 <p>In the file of the draft, $G$ is <code>μ</code>, the field [[:e1]] is <code>fieldK</code> and the creep strain [[:e3]] is <code>creepOf</code>. The theorem has three parts: the envelope, the creep law with the bounded strain at the entry, and the limit of the flux.</p>
-<lean file="crack-tip-energy/CrackTipEnergy.lean" name="fieldK"></lean>
-<lean file="crack-tip-energy/CrackTipEnergy.lean" name="creepOf"></lean>
-<lean file="crack-tip-energy/CrackTipEnergy.lean" name="fieldK_envelope"></lean>
-<lean file="crack-tip-energy/CrackTipEnergy.lean" name="creepOf_steady"></lean>
+<lean name="GrowingCrack.fieldK"></lean>
+<lean name="GrowingCrack.creepOf"></lean>
+<lean name="GrowingCrack.fieldK_envelope"></lean>
+<lean name="GrowingCrack.creepOf_steady"></lean>
 <p>The proof of T2 on this page follows the order of Lean. The theorems of the sections after the proof are in a second file, <code>CrackTipEnergyNotes.lean</code>, and stand with their statements above.</p>
 
 <h2>Limits</h2>
@@ -199,4 +199,4 @@ $m$ | angular function of the stress behind the tip, $m=\max(-\cos\theta,0)$ | n
 $s$ | in Exercise 1: power of the stress singularity, $\lvert \tau\rvert=k\,r^{-s}$ | none
 $t$ | number below 1, chosen in Exercise 2 | none
 </symbols>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="unbounded_flux"></lean>
+<lean name="CrackTipNotes.unbounded_flux"></lean>

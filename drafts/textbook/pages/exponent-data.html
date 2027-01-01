@@ -21,13 +21,13 @@ $k$ | exponent of the creep law without the strength. A velocity of the dislocat
 $n_1,\ n_2$ | stress exponents at two stresses and the same temperature | none
 $Q_1,\ Q_2$ | activation energies at the same two stresses and the same temperature | kJ/mol
 </symbols>
-<lean file="stress-exponent/StressExponent.lean" name="line"></lean>
-<lean file="stress-exponent/StressExponent.lean" name="twoStressesLine"></lean>
+<lean name="StressExponent.line"></lean>
+<lean name="StressExponent.twoStressesLine"></lean>
 <p>Relation [[:e2]] needs the activation energy of diffusion and the value of $k$. Relation [[:e3]] needs neither. It compares two stresses at one temperature.</p>
 <p>The shear modulus also decreases with temperature. Its value $\theta_G$ serves as the reference. Strengths such as the stress to bow a dislocation between particles are proportional to $G$ and have $\theta = \theta_G$.</p>
 <p><status kind="assumed">Assumption: [[@frost-1982()]], Table 8.1</status> The shear modulus of ferrite decreases linearly with the temperature, with $c=1.09$ and $T_{\mathrm{M}}=1810$ K:</p>
 <eq id="e4">G = G_{300}\left[1 - c\,\frac{T-300\ \mathrm{K}}{T_{\mathrm{M}}}\right]</eq>
-<div class="statement"><h3>Temperature dependence of a modulus</h3><status kind="proved" by="modulus"></status>
+<div class="statement"><h3>Temperature dependence of a modulus</h3><status kind="proved" by="StrengthNotes.modulus"></status>
 <p>If $G$ follows [[:e4]] with $G_{300}>0$, and the bracket is positive at the temperature $T\neq0$, then $\ln G$ has the derivative $-\theta_G/(RT^2)$ with</p>
 <eq id="e5">\theta_G = \frac{R\,T^2\,c/T_{\mathrm{M}}}{1-c\,(T-300\ \mathrm{K})/T_{\mathrm{M}}}</eq></div>
 <symbols>
@@ -43,7 +43,7 @@ T
 <p>$\ln G=\ln G_{300}+\ln[1-c\,(T-300\ \mathrm{K})/T_{\mathrm{M}}]$. The first term is constant. The chain rule gives</p>
 <eq>\frac{\dd\ln G}{\dd T} = \frac{-c/T_{\mathrm{M}}}{1-c\,(T-300\ \mathrm{K})/T_{\mathrm{M}}}</eq></li>
 <li><h4>Insert in the definition</h4><p>Multiplication by $-R\,T^2$, as in [[:e1]], gives [[:e5]].</p></li></ol>
-<lean file="textbook/StrengthNotes.lean" name="modulus"></lean>
+<lean name="StrengthNotes.modulus"></lean>
 <div class="box"><h3>Example: ferrite at 600 °C</h3>
 <eq>\begin{aligned}\theta_G &= \frac{0.008314\cdot 873^2\cdot 6.02\cdot10^{-4}}{1-0.345}\\ &= 5.8\ \mathrm{kJ/mol}\end{aligned}</eq></div>
 
@@ -107,7 +107,7 @@ T
 sigma
 s
 </symbols>
-<div class="statement"><h3>One curve for all temperatures</h3><status kind="proved" by="oneCurve"></status>
+<div class="statement"><h3>One curve for all temperatures</h3><status kind="proved" by="StrengthNotes.oneCurve"></status>
 <p>Let the creep rate be</p>
 <eq id="e7">\rate = D(T)\,\sigma^k F\!\left(\frac{\sigma}{s(T)}\right)</eq>
 <p>Between two temperatures $T_{\mathrm{a}}>0$ and $T_{\mathrm{b}}$, let $D$ have a constant activation energy $Q_D$ and $s$ a constant $\theta$. Then a function $\Phi$ exists such that, for every temperature in this range and every stress,</p>
@@ -140,9 +140,9 @@ s
 $c_s,\ c_D$ | constants of integration | none
 $u$ | logarithm of the ratio of stress and strength | none
 </symbols>
-<lean file="textbook/StrengthNotes.lean" name="oneCurve"></lean>
-<lean file="textbook/StrengthNotes.lean" name="strengthIntegral"></lean>
-<div class="statement"><h3>Two parallel power laws on one curve</h3><status kind="proved" by="twoPowerLaws"></status>
+<lean name="StrengthNotes.oneCurve"></lean>
+<lean name="StrengthNotes.strengthIntegral"></lean>
+<div class="statement"><h3>Two parallel power laws on one curve</h3><status kind="proved" by="StrengthNotes.twoPowerLaws"></status>
 <p>Two power laws with the exponents $m_1\neq m_2$ and the constant activation energies $Q_{\mathrm{f}}$ and $Q_{\mathrm{g}}$ act in parallel: $\rate=\mathrm{e}^{A_1-Q_{\mathrm{f}}/(RT)}\sigma^{m_1}+\mathrm{e}^{A_2-Q_{\mathrm{g}}/(RT)}\sigma^{m_2}$. Then equation [[:e6]] holds with</p>
 <eq id="e9">\begin{aligned}\theta &= \frac{Q_{\mathrm{g}}-Q_{\mathrm{f}}}{m_2-m_1}\\ Q' &= Q_{\mathrm{f}}-m_1\,\theta\end{aligned}</eq>
 <p>The strength $s(T)$ is the stress at which both rates are equal.</p></div>
@@ -161,7 +161,7 @@ $A_1,\ A_2$ | logarithms of the constant factors | none
 <li><h4>Logarithm</h4>
 <p>$m_1\ln s$ contributes $m_1\theta/(RT)$ and a constant. The sum of the terms with $1/(RT)$ is $-(Q_{\mathrm{f}}-m_1\theta)/(RT)$. All others depend on $u$ only.</p></li>
 </ol>
-<lean file="textbook/StrengthNotes.lean" name="twoPowerLaws"></lean>
+<lean name="StrengthNotes.twoPowerLaws"></lean>
 <p>The fit therefore does not distinguish one strength from two parallel mechanisms.</p>
 <h3>Comparison of descriptions</h3>
 <p>The descriptions have different numbers of free constants. They are compared with the corrected Akaike criterion (AICc), which adds a penalty for each constant to the logarithm of the sum of squares. The lowest value is the best. A difference above 10 is taken as clear. The 95 % range of $\theta$ follows from the increase of the sum of squares (F test).</p>
@@ -218,7 +218,7 @@ $Q_{\mathrm{c}}$ | activation energy of the change of the microstructure | kJ/mo
 $\beta$ | sensitivity of the creep rate to the ratio of stress and strength | none
 $Q_1,\ Q_2,\ n_1,\ n_2$ | activation energies and exponents of the minimum creep rate at two stresses | kJ/mol, none
 </symbols>
-<lean file="stress-exponent/StressExponent.lean" name="twoStressesSoftening"></lean>
+<lean name="StressExponent.twoStressesSoftening"></lean>
 <p>In Lean, $n_0$ is $k+\beta$ and $Q_0$ is $Q_D+\beta\theta$, with the sensitivity $\beta$ of <a href="rapid-changes.html">[[rapid-changes]]</a>. The fits give 22, 47 and 41 kJ/mol for pipe, tubes and plates. The values of $\theta$ of description (iii) are 20.5, 47.2 and 41.8 kJ/mol, which is nearly the same. The minimum creep rates of tubes and plates therefore do not separate the two descriptions. <a href="rapid-changes.html">[[^rapid-changes]]</a> uses other tests for this purpose.</p>
 
 <h3>Activation energy</h3>

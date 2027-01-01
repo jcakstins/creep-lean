@@ -39,7 +39,7 @@ $q$ | logarithm of the strength ratio, $q=\ln S\ge0$ | none
 $f(z),\ g(z)$ | logarithm of the creep rate of heat A and of heat B | none
 $n_{\mathrm{A}},\ n_{\mathrm{B}}$ | stress exponents of the two heats at the same stress, $f'(z)$ and $g'(z)$ | none
 </symbols>
-<div class="statement"><h3>The stronger heat does not have the larger exponent</h3><status kind="proved" by="strongerNotLarger"></status>
+<div class="statement"><h3>The stronger heat does not have the larger exponent</h3><status kind="proved" by="HeatFactors.strongerNotLarger"></status>
 <p>Let $u\lt w$ be two values of $z$. If</p>
 <ul>
 <li>$q\ge0$,</li>
@@ -77,7 +77,7 @@ $s$ | characteristic strength of heat A in the exponential law | MPa
 <p>The exponent of the exponential law is proved in <a href="creep-curve.html">[[^creep-curve]]</a>.</p>
 <h3>Necessity of the third condition</h3>
 <p>The second law in the graph has a threshold stress $\sigma_0 = 2s$, below which heat A does not creep: $\rate = c\,(\sigma-\sigma_0)^3$. The exponent decreases with stress, and the third condition fails.</p>
-<div class="statement"><h3>Heat with a threshold stress</h3><status kind="proved" by="thresholdReversed"></status>
+<div class="statement"><h3>Heat with a threshold stress</h3><status kind="proved" by="Foundations.thresholdReversed"></status>
 <p>For $c>0$, $\sigma_0\ge0$ and $\sigma>\sigma_0$ the law $\rate=c\,(\sigma-\sigma_0)^k$ has the stress exponent $k\,\sigma/(\sigma-\sigma_0)$. If $k>0$, $\sigma_0>0$ and $S>1$, then at every stress $\sigma>S\,\sigma_0$ the stronger heat B has the larger exponent:</p>
 <eq id="e2">\begin{aligned} n_{\mathrm{B}} &= \frac{k\,\sigma/S}{\sigma/S-\sigma_0} \\ &>\; \frac{k\,\sigma}{\sigma-\sigma_0} = n_{\mathrm{A}} \end{aligned}</eq></div>
 <p><b>Proof.</b> The exponent is $\sigma$ times the derivative of $\ln\rate$ with respect to $\sigma$, which is $k/(\sigma-\sigma_0)$. It can be written as $k/(1-\sigma_0/\sigma)$. Heat B has at the stress $\sigma$ the exponent of heat A at $\sigma/S$. In the formula $\sigma_0/\sigma$ is then replaced by the larger number $S\,\sigma_0/\sigma\lt1$. The denominator is smaller and the exponent larger.</p>
@@ -88,9 +88,9 @@ $c$ | constant factor of the threshold law | 1/(MPa$^k$ h)
 $k$ | power of the threshold law, 3 in the graph | none
 </symbols>
 <p>The theorem <code>threshold</code> is the exponent of the law, <code>strongerExponent</code> the relation between the two heats and <code>thresholdReversed</code> equation [[:e2]].</p>
-<lean file="textbook/Foundations.lean" name="threshold"></lean>
-<lean file="textbook/Foundations.lean" name="strongerExponent"></lean>
-<lean file="textbook/Foundations.lean" name="thresholdReversed"></lean>
+<lean name="Foundations.threshold"></lean>
+<lean name="Foundations.strongerExponent"></lean>
+<lean name="Foundations.thresholdReversed"></lean>
 
 <h3>The same theorem in Lean</h3>
 <p>The letters differ. Lean writes <code>x</code> for $z$, <code>m</code> for $q$, <code>a</code> and <code>b</code> for $u$ and $w$, and <code>deriv f x</code> for $f'(x)$.</p>
@@ -101,7 +101,7 @@ $k$ | power of the threshold law, 3 in the graph | none
     Filter.eventuallyEq_of_mem (isOpen_Ioo.mem_nhds hx) shift
   rw [near.deriv_eq, deriv_comp_sub_const]
   exact mono ⟨by linarith [hx.1], by linarith [hx.2]⟩ ⟨by linarith [hx.1], hx.2⟩ (by linarith)</pre>
-<lean file="exponent-statistics/HeatFactors.lean" name="strongerNotLarger"></lean>
+<lean name="HeatFactors.strongerNotLarger"></lean>
 
 <h2>Reading a statement in Lean</h2>
 <p>A theorem has four parts: its name, the objects and conditions in brackets, a colon followed by the conclusion, and <code>:=</code> followed by the proof. To know what is proved, only the parts before <code>:=</code> and the definitions of the words in them have to be read.</p>
@@ -146,7 +146,7 @@ $a,\ b,\ m,\ x$ | in the Lean text: the numbers that are called $u$, $w$, $q$ an
 $e$ | base of the natural logarithm | none
 $\xi$ | any real number | none
 </symbols>
-<lean file="textbook/Foundations.lean" name="contradiction"></lean>
+<lean name="Foundations.contradiction"></lean>
 <p>A review that finds nothing is not a proof that nothing is wrong. The comparison of a sentence with a statement in Lean is made by a reader, and a reader can miss a difference. The statements in Lean are printed next to the text for this reason.</p>
 
 <h2>Proved results that do not apply</h2>
@@ -162,8 +162,8 @@ $\xi$ | any real number | none
 <p>Replace the third condition by the condition that the exponent $f'$ of heat A exists and does not increase with stress between $u-q$ and $w$. What follows? Which step of the proof changes?</p>
 <details class="more"><summary>Solution</summary>
 <p>Steps 1 and 2 remain. In step 3 the value at the left point is now not smaller than the value at the right point, $f'(z-q)\ge f'(z)$. Hence $n_{\mathrm{B}}\ge n_{\mathrm{A}}$: the stronger heat does not have the smaller exponent. The threshold stress in the graph is an example.</p>
-<p><status kind="proved" by="strongerNotSmaller"></status></p>
-<lean file="textbook/Foundations.lean" name="strongerNotSmaller"></lean></details></div>
+<p><status kind="proved" by="Foundations.strongerNotSmaller"></status></p>
+<lean name="Foundations.strongerNotSmaller"></lean></details></div>
 <div class="box"><h3>Exercise 2</h3>
 <p>A paper states: "The stronger heat always has the smaller exponent." Name the conditions that are missing, and one case in which the sentence is false although all three conditions hold.</p>
 <details class="more"><summary>Solution</summary>

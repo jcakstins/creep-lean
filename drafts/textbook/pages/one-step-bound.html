@@ -19,7 +19,7 @@ $t'$ | time as variable of integration | h
 </symbols>
 
 <h2>Statement</h2>
-<div class="statement"><h3>Theorem 1</h3><status kind="proved" by="one_step"></status>
+<div class="statement"><h3>Theorem 1</h3><status kind="proved" by="CrackLife.Growth.one_step"></status>
 <p>Let the following conditions hold for $0\le t\le T$.</p>
 <ol>
 <li>The loads are constant and creep is steady. This gives $\Cstar$ and $\Omega$ their meaning.</li>
@@ -51,7 +51,7 @@ $\sigma_{\mathrm{eq}}$ | equivalent stress of von Mises | MPa
 <p>A fast front needs a high $\Cstar$, and then it raises the creep power. For each point of a front, an inequality expresses this exchange with a free number $p$. The inequality is added up over all points and times. At the end the best $p$ is chosen.</p>
 
 <h2>The basic inequality</h2>
-<div class="statement"><h3>Lemma</h3><status kind="proved" by="core_eq_iff"></status>
+<div class="statement"><h3>Lemma</h3><status kind="proved" by="CrackLifeNotes.core_eq_iff"></status>
 <p>For every $q\gt0$ and every $x\ge0$</p>
 <eq id="e4">\varphi(x) = (1+q)\,x^{q}-q\,x^{1+q}\;\le\;1</eq>
 <p>Equality holds only at $x=1$.</p></div>
@@ -106,8 +106,8 @@ $y$ | any positive number | none
 $y$ | number in the inequality of Bernoulli | none
 $r$ | exponent in the inequality of Bernoulli | none
 </symbols>
-<lean file="crack-life-bound/CrackLife.lean" name="young_core"></lean>
-<lean file="textbook/CrackLifeNotes.lean" name="core_eq_iff"></lean>
+<lean name="CrackLife.young_core"></lean>
+<lean name="CrackLifeNotes.core_eq_iff"></lean>
 
 <h2>Proof of Theorem 1</h2>
 <ol class="proof">
@@ -142,15 +142,15 @@ $E$ | expression for one point of a front. Not Young's modulus | m/h per (MJ/(m�
 $f(p)$ | left side of [[:e7]] for the whole interval, as a function of $p$ | m² per (MJ/(m² h))$^q$
 </symbols>
 <p>Lean follows the same steps. For Theorem 1 it does not maximise over $p$, but inserts $p=\Delta\Omega/\alpha$ at once. That this $p$ is the best one is a separate statement (<code>best_p</code>, where <code>E</code> is $\Delta\Omega$). In Lean the measure of time and front length replaces the double integral, so that the fronts need no smooth shape.</p>
-<lean file="crack-life-bound/CrackLife.lean" name="point_bound"></lean>
-<lean file="crack-life-bound/CrackLife.lean" name="Growth"></lean>
-<lean file="crack-life-bound/CrackLife.lean" name="Growth.interval"></lean>
-<lean file="crack-life-bound/CrackLife.lean" name="one_step"></lean>
-<lean file="textbook/CrackLifeNotes.lean" name="best_p"></lean>
-<lean file="textbook/CrackLifeNotes.lean" name="least_time"></lean>
+<lean name="CrackLife.point_bound"></lean>
+<lean name="CrackLife.Growth"></lean>
+<lean name="CrackLife.Growth.interval"></lean>
+<lean name="CrackLife.Growth.one_step"></lean>
+<lean name="CrackLifeNotes.best_p"></lean>
+<lean name="CrackLifeNotes.least_time"></lean>
 
 <h2>Equality</h2>
-<div class="statement"><h3>Theorem 1 cannot be improved</h3><status kind="proved" by="steady_sharp"></status>
+<div class="statement"><h3>Theorem 1 cannot be improved</h3><status kind="proved" by="CrackLife.steady_sharp"></status>
 <p>A front of the constant length $S$ with one constant $\Cstar=c\gt0$ and the speed $v=D c^q$, whose growth raises the creep power exactly by $c$ per area, gives equality in [[:e2]].</p></div>
 <ol class="proof">
 <li><h4>Grown area and rise of the creep power</h4>
@@ -162,11 +162,11 @@ $f(p)$ | left side of [[:e7]] for the whole interval, as a function of $p$ | m²
 $c$ | constant value of $\Cstar$ | MJ/(m² h)
 </symbols>
 <p>In this case $x=\Cstar/p=1$ at every point and time, the only point of equality of [[:e4]].</p>
-<lean file="crack-life-bound/CrackLife.lean" name="steady_sharp"></lean>
+<lean name="CrackLife.steady_sharp"></lean>
 
 <figure data-figure="one-step-window"></figure>
 
-<h3>One front: the mean of a convex function</h3><status kind="proved" by="one_front"></status>
+<h3>One front: the mean of a convex function</h3><status kind="proved" by="CrackLifeNotes.one_front"></status>
 <p>For a single front Theorem 1 can be proved in another way. Let a front of the constant length $S\gt0$ obey the growth law exactly, with $D,q\gt0$ and the same $\Cstar$ at all its points. Let $\Cstar$ be a continuous and positive function of the grown area, and let $\Omega$ rise exactly by $\Cstar$ per area. The time is [[:e2]] of the <a href="crack-life.html#eq-e2">chapter page</a>, and</p>
 <eq id="e8">\begin{aligned}T&=\frac{1}{D\,S}\int_0^{\alpha}\frac{\dd\alpha'}{\Cstar(\alpha')^{q}}\\&\ge\frac{\alpha^{1+q}}{D\,S\,\Delta\Omega^{\,q}}\end{aligned}</eq>
 <symbols>
@@ -187,7 +187,7 @@ $\bar C$ | mean value of $\Cstar$ over the grown area, $\Delta\Omega/\alpha$ | M
 <p>Division by $D\,S$ gives [[:e8]].</p></li>
 </ol>
 <p>This is the inequality of Jensen for the convex function $x^{-q}$. For given $\alpha$ and $\Delta\Omega$ the time is shortest if $\Cstar$ is constant. Theorem 1 says more: it holds for many fronts with different $\Cstar$.</p>
-<lean file="textbook/CrackLifeNotes.lean" name="one_front"></lean>
+<lean name="CrackLifeNotes.one_front"></lean>
 
 <h2>Example</h2><status kind="computed"></status>
 <p>The draft computes a pipe under internal pressure with a ring crack that grows from the outside, from 4 to 16 mm deep in a wall of 40 mm (README.md, table of the pipe). The pipe and its loads are made up. The creep law is $\rate=A\sigma^n$ with $n=10.18$ for Type 316H steel at 550 °C and with twice the constant $A$ of this steel, as a margin for scatter. The growth law follows from the least ductility of the steel. The sources of both are in <a href="early-creep.html#pipe">[[^early-creep]]</a>. In the units N, mm and h:</p>
@@ -223,7 +223,7 @@ $\bar C$ | mean value of $\Cstar$ over the grown area, $\Delta\Omega/\alpha$ | M
 $T_{\mathrm g}$ | guaranteed time, the right side of [[:e3]] | h
 $\lambda$ | factor, in Lean <code>r</code> | none
 </symbols>
-<lean file="textbook/CrackLifeNotes.lean" name="least_scaling"></lean></details></div>
+<lean name="CrackLifeNotes.least_scaling"></lean></details></div>
 <div class="box"><h3>Exercise 2</h3>
 <p>Two separate fronts of the constant lengths $S_1$ and $S_2$ have the constant values $c_1\neq c_2$ of $\Cstar$, both positive. Both obey the growth law exactly, and each raises the creep power exactly by its $\Cstar$ per grown area. Show that [[:e2]] holds with $S=S_1+S_2$, and that it is not an equality.</p>
 <symbols>
@@ -231,4 +231,4 @@ $S_1,\,S_2$ | lengths of the two fronts | m
 $c_1,\,c_2$ | constant values of $\Cstar$ at the two fronts | MJ/(m² h)
 </symbols>
 <details class="more"><summary>Solution</summary><p>All four conditions hold, so that [[:e2]] holds. For equality, the inequality $E\le D$ would have to be an equality at every point, with one common $p$. By the Lemma this needs $c_1/p=1$ and $c_2/p=1$, which is impossible for $c_1\ne c_2$. Since both fronts have a positive length, the sum is strictly smaller. In Lean the grown area $D\,T\,(S_1c_1^{\,q}+S_2c_2^{\,q})$ and the rise $D\,T\,(S_1c_1^{\,1+q}+S_2c_2^{\,1+q})$ are inserted.</p>
-<lean file="textbook/CrackLifeNotes.lean" name="two_fronts"></lean></details></div>
+<lean name="CrackLifeNotes.two_fronts"></lean></details></div>

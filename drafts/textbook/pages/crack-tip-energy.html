@@ -15,13 +15,13 @@ G
 
 <h2>Energy balance of a growing crack</h2>
 <p>The crack grows at the steady speed $v$. The coordinates $x$, $y$ move with the tip, and the picture that they show does not change with time. Let $\Phi(r)$ be the energy that passes through the circle of radius $r$ towards the tip, per unit area of new crack. Energy enters the circle in two ways: the material carries elastic energy with it when it passes through the circle, and the material outside does work on the material inside. Between two circles creep consumes energy.</p>
-<div class="statement"><h3>Energy balance between two circles</h3><status kind="proved" by="antiplane_balance"></status>
+<div class="statement"><h3>Energy balance between two circles</h3><status kind="proved" by="CrackTipNotes.antiplane_balance"></status>
 <p>Let $v\gt0$, $A\ge0$ and $n\ge1$. Under the conditions listed below for the two kinds of loading, every two radii $0\lt r_1\le r_2\lt R$ satisfy</p>
 <eq id="e1">\begin{aligned}&\Phi(r_2)-\Phi(r_1)=\frac1v\int_{r_1\lt\rho\lt r_2}D\;\dd S\;\ge\;0\\ &D=A\,|\tau|^{n+1}\quad\text{(anti-plane shear)}\\ &D=A\,\sigma_{\mathrm e}^{\,n+1}\quad\text{(in the plane)}\end{aligned}</eq>
 <p>The flux does not increase towards the tip. Without creep, $A=0$, it is the same on every circle.</p>
 <p><b>Conditions in anti-plane shear</b>, with $G\gt0$, in the disc $\rho\lt R$ off the line $y=0$: stresses and creep strains are differentiable, the stresses are in equilibrium, the strains are compatible, and the creep law holds in the field that moves with the tip. Outside every circle around the tip $\tau_{xz}$, $\tau_{yz}$ and $\gamma^{\mathrm c}_{xz}$ are bounded. Along every circle $\tau_{yz}$ tends to zero at both crack faces, and $\tau_{yz}$ and $\gamma_{xz}$ do not jump ahead of the tip.</p>
 <p><b>Conditions in the plane</b>, with $E\gt0$, in the same region: the stresses are differentiable and in equilibrium in both directions. The strains belong to a displacement with continuous second derivatives and are the sum of the elastic and the creep strain. The creep law holds for all components. Either $\sigma_{zz}=0$ or $\varepsilon_{zz}$ is constant. Outside every circle around the tip the stresses, $\pd u_x/\pd x$ and $\pd u_y/\pd x$ are bounded. Along every circle $\sigma_{yy}$ and $\sigma_{xy}$ tend to zero at both crack faces, and $\sigma_{yy}$, $\sigma_{xy}$, $\pd u_x/\pd x$ and $\pd u_y/\pd x$ do not jump ahead of the tip.</p>
-<p class="note">Theorems: <a href="#lean-antiplane_balance"><code>antiplane_balance</code></a> for anti-plane shear and <a href="#lean-plane_balance"><code>plane_balance</code></a> for loading in the plane. Each contains the equation and the inequality.</p></div>
+<p class="note">Theorems: <a href="#lean-CrackTipNotes.antiplane_balance"><code>antiplane_balance</code></a> for anti-plane shear and <a href="#lean-CrackTipNotes.plane_balance"><code>plane_balance</code></a> for loading in the plane. Each contains the equation and the inequality.</p></div>
 <symbols>
 $\Phi(r)$ | energy flux: energy that passes through the circle of radius $r$ towards the tip, per unit area of new crack | J/m²
 $r,\ r_1,\ r_2$ | radii of circles around the tip | m
@@ -65,11 +65,11 @@ $\varepsilon_{ij},\ \varepsilon^{\mathrm e}_{ij},\ \varepsilon^{\mathrm c}_{ij}$
 $h$ | small angle at the crack faces and at the line ahead of the tip | rad
 </symbols>
 </details>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="antiplane_balance"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="IsAntiplaneCrack"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="plane_balance"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="IsBalancedCrack"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="plane_divergence"></lean>
+<lean name="CrackTipNotes.antiplane_balance"></lean>
+<lean name="CrackTipNotes.IsAntiplaneCrack"></lean>
+<lean name="CrackTipNotes.plane_balance"></lean>
+<lean name="CrackTipNotes.IsBalancedCrack"></lean>
+<lean name="CrackTipNotes.plane_divergence"></lean>
 
 <figure data-figure="tip-balance"></figure>
 <status kind="computed"></status>
@@ -81,7 +81,7 @@ $h$ | small angle at the crack faces and at the line ahead of the tip | rad
 
 <h2>Results</h2>
 <h3>Anti-plane shear</h3>
-<div class="statement"><h3>T1. No energy at the tip</h3><status kind="proved" by="energyFlux_tendsto_zero"></status>
+<div class="statement"><h3>T1. No energy at the tip</h3><status kind="proved" by="GrowingCrack.energyFlux_tendsto_zero"></status>
 <p>A crack grows at the steady speed $v\gt0$ in an elastic solid with the shear modulus $G\gt0$. Inertia is neglected, strains are small, and stress and strain are measurable functions. In a disc of radius $R$ around the tip, off the line $y=0$, let</p>
 <ol>
 <li>the creep law be $\dot\gamma^{\mathrm c}=A|\tau|^{n-1}\tau$ with $A\ge0$, in a field that moves with the tip,</li>
@@ -89,10 +89,10 @@ $h$ | small angle at the crack faces and at the line ahead of the tip | rad
 <li>the stress be at most $T(r)$ at the distance $r$, where $T$ does not increase with $r$ and $\int_0^R T^{n+1}r\,\dd r$ is finite.</li>
 </ol>
 <p>If $n\ge3$, then $\Phi(r)\to0$ for $r\to0$.</p></div>
-<lean file="crack-tip-energy/CrackTipEnergy.lean" name="energyFlux_tendsto_zero"></lean>
-<div class="statement"><h3>T2. The condition on the exponent is needed in T1</h3><status kind="proved" by="energyFlux_tendsto_K"></status>
+<lean name="GrowingCrack.energyFlux_tendsto_zero"></lean>
+<div class="statement"><h3>T2. The condition on the exponent is needed in T1</h3><status kind="proved" by="GrowingCrack.energyFlux_tendsto_K"></status>
 <p>For $1\lt n\lt3$, every $K$, and all $G$, $v$, $R\gt0$, $A\ge0$, there is a field that satisfies conditions 1 to 3 of T1 and has $\Phi(r)\to K^2/(2G)$ for $r\to0$.</p></div>
-<lean file="crack-tip-energy/CrackTipEnergy.lean" name="energyFlux_tendsto_K"></lean>
+<lean name="GrowingCrack.energyFlux_tendsto_K"></lean>
 <symbols>
 $\tau$ | vector of the two shear stresses, $(\tau_{xz},\tau_{yz})$, with the size $\lvert \tau\rvert$ | MPa
 $\gamma^{\mathrm c}$ | vector of the two creep shear strains, $(\gamma^{\mathrm c}_{xz},\gamma^{\mathrm c}_{yz})$. The dot denotes the rate for a material point, in 1/h | none
@@ -108,7 +108,7 @@ $K$ | stress intensity factor of the anti-plane shear mode | MPa$\,\sqrt{\mathrm
 <p>T1 does not use equilibrium or compatibility. It therefore also holds for fields that satisfy them. The field of T2 need not be compatible, so that T2 says nothing about a real crack with $n\lt3$.</p>
 
 <h3>Loading in the plane</h3>
-<div class="statement"><h3>T3. Mean flux, limit and monotone flux</h3><status kind="proved" by="meanFlux_tendsto_zero"></status>
+<div class="statement"><h3>T3. Mean flux, limit and monotone flux</h3><status kind="proved" by="GrowingCrack.meanFlux_tendsto_zero"></status>
 <p>A crack grows at the steady speed $v\gt0$. In a disc of radius $R$ around the tip, off the line $y=0$, let</p>
 <ol>
 <li>the strain belong to the displacement and be the sum of the elastic strain of an isotropic solid with $E\gt0$ and the creep strain of power-law creep with the von Mises stress and $A\ge0$, in a field that moves with the tip,</li>
@@ -124,42 +124,42 @@ $K$ | stress intensity factor of the anti-plane shear mode | MPa$\,\sqrt{\mathrm
 <li><b>(b)</b> $\Phi(r)$ has no limit for $r\to0$ other than zero, neither another number nor $+\infty$ or $-\infty$,</li>
 <li><b>(c)</b> if $\Phi$ does not increase towards the tip, then $\Phi(r)\to0$.</li>
 </ul>
-<p class="note">Theorems: <a href="#lean-meanFlux_tendsto_zero"><code>meanFlux_tendsto_zero</code></a> for (a). <a href="#lean-planeFlux_limit_eq_zero"><code>planeFlux_limit_eq_zero</code></a> for a finite limit in (b). <a href="#lean-no_infinite_limit"><code>no_infinite_limit</code></a> shows that (a) excludes an infinite limit. <a href="#lean-planeFlux_tendsto_zero"><code>planeFlux_tendsto_zero</code></a> for (c).</p></div>
-<lean file="crack-tip-energy/CrackTipEnergy.lean" name="meanFlux_tendsto_zero"></lean>
-<lean file="crack-tip-energy/CrackTipEnergy.lean" name="planeFlux_limit_eq_zero"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="no_infinite_limit"></lean>
-<lean file="crack-tip-energy/CrackTipEnergy.lean" name="planeFlux_tendsto_zero"></lean>
+<p class="note">Theorems: <a href="#lean-GrowingCrack.meanFlux_tendsto_zero"><code>meanFlux_tendsto_zero</code></a> for (a). <a href="#lean-GrowingCrack.planeFlux_limit_eq_zero"><code>planeFlux_limit_eq_zero</code></a> for a finite limit in (b). <a href="#lean-CrackTipNotes.no_infinite_limit"><code>no_infinite_limit</code></a> shows that (a) excludes an infinite limit. <a href="#lean-GrowingCrack.planeFlux_tendsto_zero"><code>planeFlux_tendsto_zero</code></a> for (c).</p></div>
+<lean name="GrowingCrack.meanFlux_tendsto_zero"></lean>
+<lean name="GrowingCrack.planeFlux_limit_eq_zero"></lean>
+<lean name="CrackTipNotes.no_infinite_limit"></lean>
+<lean name="GrowingCrack.planeFlux_tendsto_zero"></lean>
 <symbols>
 $\sigma_{xx},\ \sigma_{yy},\ \sigma_{xy},\ \sigma_{zz}$ | stresses, with $x$ in the direction of growth, $y$ across the crack and $z$ along the crack front | MPa
 $u_y$ | displacement across the crack | m
 E
 </symbols>
 <p>T3 is weaker than T1. T1 bounds the flux on every small circle. T3 (a) bounds a mean, and a mean can vanish although the function has no limit (<a href="opening-mode-proof.html#swing">[[^opening-mode-proof]]</a>). The energy balance supplies the condition of (c): if $n\ge3$ and a crack satisfies conditions 1 to 6 and also the conditions of [[:e1]] in the plane, its flux vanishes at the tip.</p>
-<p class="note">This statement joins two theorems. <a href="#lean-plane_flux_monotone"><code>plane_flux_monotone</code></a> shows that the flux does not increase towards the tip, and <a href="#lean-planeFlux_tendsto_zero"><code>planeFlux_tendsto_zero</code></a> is statement (c).</p>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="plane_flux_monotone"></lean>
-<div class="statement"><h3>The condition on the exponent is needed in T3</h3><status kind="proved" by="opening_limit"></status>
+<p class="note">This statement joins two theorems. <a href="#lean-CrackTipNotes.plane_flux_monotone"><code>plane_flux_monotone</code></a> shows that the flux does not increase towards the tip, and <a href="#lean-GrowingCrack.planeFlux_tendsto_zero"><code>planeFlux_tendsto_zero</code></a> is statement (c).</p>
+<lean name="CrackTipNotes.plane_flux_monotone"></lean>
+<div class="statement"><h3>The condition on the exponent is needed in T3</h3><status kind="proved" by="CrackTipNotes.opening_limit"></status>
 <p>Let $1\lt n\lt3$, $E\gt0$, $R\gt0$, $K_{\mathrm I}\gt0$ and any $\nu$. The elastic field of a crack in the opening mode in plane strain satisfies conditions 1 to 6 of T3 with $A=0$, and $\Phi(r)=(1-\nu^2)K_{\mathrm I}^2/E$ on every circle.</p></div>
 <symbols>
 $K_{\mathrm I}$ | stress intensity factor of the opening mode | MPa$\,\sqrt{\mathrm{m}}$
 nu
 </symbols>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="opening_limit"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="opening_flux"></lean>
+<lean name="CrackTipNotes.opening_limit"></lean>
+<lean name="CrackTipNotes.opening_flux"></lean>
 <p>For $A\gt0$ the need for $n\ge3$ in T3 is not proved. In the computed cases with $n=2$ and $n=2.5$ the flux levels off at a positive value over the computed distances (<a href="flux-numbers.html">[[^flux-numbers]]</a>).</p>
 
 <h3>Status of the statements</h3>
 <table class="stack"><thead><tr><th>Statement</th><th>Loading</th><th>Status</th></tr></thead><tbody>
-<tr><td>T1: the flux vanishes, for $n\ge3$ and conditions 1 to 3</td><td>anti-plane shear</td><td><status kind="proved"></status><br><a href="#lean-energyFlux_tendsto_zero"><code>energyFlux_tendsto_zero</code></a></td></tr>
-<tr><td>T2: conditions 1 to 3 admit a field with a positive flux, for $1\lt n\lt3$</td><td>anti-plane shear</td><td><status kind="proved"></status><br><a href="#lean-energyFlux_tendsto_K"><code>energyFlux_tendsto_K</code></a></td></tr>
-<tr><td>T3 (a), (b), (c), for $n\ge3$ and conditions 1 to 6</td><td>in the plane</td><td><status kind="proved"></status><br><a href="#lean-meanFlux_tendsto_zero"><code>meanFlux_tendsto_zero</code></a>, <a href="#lean-planeFlux_limit_eq_zero"><code>planeFlux_limit_eq_zero</code></a>, <a href="#lean-no_infinite_limit"><code>no_infinite_limit</code></a>, <a href="#lean-planeFlux_tendsto_zero"><code>planeFlux_tendsto_zero</code></a></td></tr>
-<tr><td>Energy balance [[:e1]], under the conditions listed with it</td><td>both</td><td><status kind="proved"></status><br><a href="#lean-antiplane_balance"><code>antiplane_balance</code></a>, <a href="#lean-plane_balance"><code>plane_balance</code></a></td></tr>
-<tr><td>Condition 3 of T1 cannot be replaced by a finite dissipation of the field itself, if equilibrium and compatibility are not required, for any $n\gt1$</td><td>anti-plane shear</td><td><status kind="proved"></status><br><a href="#lean-finite_dissipation_not_enough"><code>finite_dissipation_not_enough</code></a>, <a href="#lean-exists_strip"><code>exists_strip</code></a></td></tr>
-<tr><td>The condition $n\ge3$ cannot be left out of T3, shown with $A=0$</td><td>opening mode, plane strain</td><td><status kind="proved"></status><br><a href="#lean-opening_limit"><code>opening_limit</code></a></td></tr>
+<tr><td>T1: the flux vanishes, for $n\ge3$ and conditions 1 to 3</td><td>anti-plane shear</td><td><status kind="proved"></status><br><a href="#lean-GrowingCrack.energyFlux_tendsto_zero"><code>energyFlux_tendsto_zero</code></a></td></tr>
+<tr><td>T2: conditions 1 to 3 admit a field with a positive flux, for $1\lt n\lt3$</td><td>anti-plane shear</td><td><status kind="proved"></status><br><a href="#lean-GrowingCrack.energyFlux_tendsto_K"><code>energyFlux_tendsto_K</code></a></td></tr>
+<tr><td>T3 (a), (b), (c), for $n\ge3$ and conditions 1 to 6</td><td>in the plane</td><td><status kind="proved"></status><br><a href="#lean-GrowingCrack.meanFlux_tendsto_zero"><code>meanFlux_tendsto_zero</code></a>, <a href="#lean-GrowingCrack.planeFlux_limit_eq_zero"><code>planeFlux_limit_eq_zero</code></a>, <a href="#lean-CrackTipNotes.no_infinite_limit"><code>no_infinite_limit</code></a>, <a href="#lean-GrowingCrack.planeFlux_tendsto_zero"><code>planeFlux_tendsto_zero</code></a></td></tr>
+<tr><td>Energy balance [[:e1]], under the conditions listed with it</td><td>both</td><td><status kind="proved"></status><br><a href="#lean-CrackTipNotes.antiplane_balance"><code>antiplane_balance</code></a>, <a href="#lean-CrackTipNotes.plane_balance"><code>plane_balance</code></a></td></tr>
+<tr><td>Condition 3 of T1 cannot be replaced by a finite dissipation of the field itself, if equilibrium and compatibility are not required, for any $n\gt1$</td><td>anti-plane shear</td><td><status kind="proved"></status><br><a href="#lean-CrackTipNotes.finite_dissipation_not_enough"><code>finite_dissipation_not_enough</code></a>, <a href="#lean-CrackTipNotes.exists_strip"><code>exists_strip</code></a></td></tr>
+<tr><td>The condition $n\ge3$ cannot be left out of T3, shown with $A=0$</td><td>opening mode, plane strain</td><td><status kind="proved"></status><br><a href="#lean-CrackTipNotes.opening_limit"><code>opening_limit</code></a></td></tr>
 <tr><td>Flux at a given distance in cracks with equilibrium and compatibility</td><td>both</td><td><status kind="computed"></status></td></tr>
 </tbody></table>
 <p>The field of the fifth row is given in <a href="exponent-three-limit.html#weak">[[^exponent-three-limit]]</a>.</p>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="finite_dissipation_not_enough"></lean>
-<lean file="textbook/CrackTipEnergyNotes.lean" name="exists_strip"></lean>
+<lean name="CrackTipNotes.finite_dissipation_not_enough"></lean>
+<lean name="CrackTipNotes.exists_strip"></lean>
 
 <h2>Computed fluxes</h2>
 <figure data-figure="tip-main"></figure>

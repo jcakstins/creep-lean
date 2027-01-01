@@ -36,9 +36,9 @@ $n_P(u)$ | exponent of the common curve at the reduced stress $u$ | none
 $c$ | constant $k + q\,z$ of the heat at the temperature considered | none
 $P,\ u,\ x,\ m,\ d$ | as in equation [[:e1]] | none
 </symbols>
-<lean file="exponent-statistics/StatisticalInference.lean" name="exponentOfHeat"></lean>
+<lean name="StatisticalInference.exponentOfHeat"></lean>
 
-<div class="statement"><h3>Exponents at equal life</h3><status kind="proved" by="equalLife"></status>
+<div class="statement"><h3>Exponents at equal life</h3><status kind="proved" by="StatisticalInference.equalLife"></status>
 <p>Let $P$ decrease strictly on a set that contains the reduced stresses $u_A$ and $u_B$ of two tests, and let both heats have the same constant $c$. Then the heats have the same life if and only if $u_A = u_B$. At equal life their exponents satisfy</p>
 <eq id="e3">(1+d_A)\,n_B = (1+d_B)\,n_A</eq>
 <p>Against the average heat ($d_A = 0$), $d_B$ is the relative difference of the exponent at equal life.</p></div>
@@ -53,10 +53,10 @@ $n_A, n_B$ | exponents of the two heats at equal life | none
 $n_P,\ P,\ c$ | as above | none
 </symbols>
 <p>The condition on $c$ matters. With different $q$ the statement holds at the reference temperature only, where $z = 0$.</p>
-<lean file="exponent-statistics/StatisticalInference.lean" name="equalLife"></lean>
+<lean name="StatisticalInference.equalLife"></lean>
 
 <h2>Strength of a heat and its dependence on life</h2>
-<div class="statement"><h3>Strength at a given life</h3><status kind="proved" by="strengthAtLife"></status>
+<div class="statement"><h3>Strength at a given life</h3><status kind="proved" by="StatisticalInference.strengthAtLife"></status>
 <p>Let $c = 0$ and $1+d \gt 0$, and let $P$ decrease strictly on a set that contains the reduced stresses considered. Let $x$ and $y$ be the logarithms of the stresses at which the heat and the average heat have the same life. Then</p>
 <eq id="e4">\ln S = x - y = m - \frac{d}{1+d}\,y</eq>
 <p>On an interval of $y$, the strength $S$ of the heat is the same at every life if and only if $d = 0$.</p></div>
@@ -71,11 +71,11 @@ $y$ | logarithm of the stress of the average heat divided by $\sigma_0$. It stan
 $x,\ m,\ d$ | as in equation [[:e1]] | none
 </symbols>
 <p>The constant $m$ is therefore the logarithm of the strength at one life, that of the average heat at the reference stress ($y = 0$). A test of $d = 0$ is a test of one strength for all lives.</p>
-<lean file="exponent-statistics/StatisticalInference.lean" name="strengthAtLife"></lean>
-<lean file="exponent-statistics/StatisticalInference.lean" name="oneStrengthIff"></lean>
+<lean name="StatisticalInference.strengthAtLife"></lean>
+<lean name="StatisticalInference.oneStrengthIff"></lean>
 
 <h2>Exponent at equal stress</h2>
-<div class="statement"><h3>Relative difference at equal stress</h3><status kind="proved" by="equalStressSlope"></status>
+<div class="statement"><h3>Relative difference at equal stress</h3><status kind="proved" by="StatisticalInference.equalStressSlope"></status>
 <p>Let $m = 0$. At the reference stress the exponent of the heat is $(1+d)$ times that of the average heat. At another stress, where $n_P$ is not zero and has the derivative $n_P'$, a small $d$ changes the exponent by the relative amount</p>
 <eq id="e5">\frac{1}{n_P(x)}\,\frac{\pd n}{\pd d}\bigg|_{d=0} = 1 + \frac{x\,n_P'(x)}{n_P(x)}</eq></div>
 <ol class="proof">
@@ -93,11 +93,11 @@ $d$ | constant of the heat | none
 $\mathrm e$ | base of the natural logarithm, 2.718 | none
 $P,\ u,\ x,\ d$ | as above | none
 </symbols>
-<lean file="exponent-statistics/StatisticalInference.lean" name="equalStressSlope"></lean>
-<lean file="exponent-statistics/StatisticalInference.lean" name="equalStressSign"></lean>
+<lean name="StatisticalInference.equalStressSlope"></lean>
+<lean name="StatisticalInference.equalStressSign"></lean>
 
 <h2>Dependence of the sign on the basis of comparison</h2>
-<div class="statement"><h3>Lower at equal stress, higher at equal life</h3><status kind="proved" by="signDependsOnBasis"></status>
+<div class="statement"><h3>Lower at equal stress, higher at equal life</h3><status kind="proved" by="StatisticalInference.signDependsOnBasis"></status>
 <p>There is a common curve whose exponent increases with stress, and a stronger heat ($m \gt 0$, $d \gt 0$), such that the exponent of the heat is lower than that of the average heat at the reference stress, and higher at equal life, for every life.</p></div>
 <div class="box"><h3>Example that proves the statement</h3><p>Let $P(u) = -\mathrm e^{u}$, so that $n_P(u) = \mathrm e^{u}$, with $m = 0.5$ and $d = 0.15$. At equal stress $x = 0$ the reduced stress is $1.15\cdot(-0.5) = -0.575$, and</p>
 <eq>n = 1.15\;\mathrm e^{-0.575} = 0.65 \;\lt\; 1 = n_P(0)</eq>
@@ -107,7 +107,7 @@ $n$ | exponent of the heat | none
 $n_P,\ P,\ u,\ m,\ d$ | as above | none
 </symbols>
 <p>A statement such as "vanadium lowers the exponent" has no meaning without the quantity that is held equal.</p>
-<lean file="exponent-statistics/StatisticalInference.lean" name="signDependsOnBasis"></lean>
+<lean name="StatisticalInference.signDependsOnBasis"></lean>
 
 <h2>Limits of the description</h2>
 <ul>
@@ -119,12 +119,12 @@ $a$ | value of the common curve at $u = 0$ | none
 $n_0$ | constant exponent of the common curve | none
 $k,\ m,\ d,\ u,\ z,\ P$ | as in equation [[:e1]] | none
 </symbols>
-<lean file="exponent-statistics/StatisticalInference.lean" name="constantExponent"></lean>
-<lean file="exponent-statistics/StatisticalInference.lean" name="strengthWithTemperature"></lean>
+<lean name="StatisticalInference.constantExponent"></lean>
+<lean name="StatisticalInference.strengthWithTemperature"></lean>
 
 <h2>Probability of a rank</h2>
 <p>All tests of a hypothesis on this page use the same argument: if an observed number is one of several equivalent numbers, it is the largest with a small probability.</p>
-<div class="statement"><h3>Rank among exchangeable numbers</h3><status kind="proved" by="rankTest"></status>
+<div class="statement"><h3>Rank among exchangeable numbers</h3><status kind="proved" by="StatisticalInference.rankTest"></status>
 <p>Let $t_0, t_1, \dots, t_B$ be random numbers whose joint distribution does not change if their order is changed. Let</p>
 <eq id="e6">p = \frac{1 + N_\ge}{B+1}</eq>
 <p>where $N_\ge$ is the number of the values $t_1,\dots,t_B$ that are not smaller than $t_0$.</p>
@@ -144,11 +144,11 @@ $\alpha$ | level of the test, for example 0.05 | none
 $c$ | $\alpha\,(B+1)$ in this proof | none
 $w$ | probability that a given index is high | none
 </symbols>
-<lean file="exponent-statistics/StatisticalInference.lean" name="rankTest"></lean>
+<lean name="StatisticalInference.rankTest"></lean>
 
 <h2>Test of one strength for each heat</h2>
 <p>The largest likelihood of equation [[:e1]] is computed without and with $d$. Twice the logarithm of their quotient is the likelihood ratio. Then data are simulated from the model without $d$, and the ratio is computed for each simulated set.</p>
-<div class="statement"><h3>Limit from simulations</h3><status kind="proved" by="simulatedLimit"></status>
+<div class="statement"><h3>Limit from simulations</h3><status kind="proved" by="StatisticalInference.simulatedLimit"></status>
 <p>Assume that $d = 0$ for all heats, that the common curve is correct, that the strengths and activation energies of the heats and the scatter of the tests have the distributions from which the simulated sets are drawn, and that all sets are independent. Let the ratio be one and the same function of the data for all sets. If at least $j$ of the $B$ simulated ratios do not exceed the limit, the observed ratio exceeds it with a probability of at most</p>
 <eq id="e7">\frac{B-j+1}{B+1}</eq></div>
 <ol class="proof">
@@ -162,8 +162,8 @@ $j$ | number of simulated ratios that do not exceed the limit | none
 $c,\ w$ | as in the previous proof | none
 $d$ | constant of a heat in equation [[:e1]] | none
 </symbols>
-<lean file="exponent-statistics/StatisticalInference.lean" name="simulatedLimit"></lean>
-<lean file="exponent-statistics/StatisticalInference.lean" name="oneStrength"></lean>
+<lean name="StatisticalInference.simulatedLimit"></lean>
+<lean name="StatisticalInference.oneStrength"></lean>
 <figure data-figure="likelihood-ratios"></figure>
 <symbols>
 $d$ | constant of a heat in equation [[:e1]]. Without $d$: one strength for all lives | none
@@ -172,7 +172,7 @@ $d$ | constant of a heat in equation [[:e1]]. Without $d$: one strength for all 
 
 <h2>Permutation test of a parameter</h2>
 <p>Does a parameter of composition or heat treatment have a relation with the strength or the exponent? The values are exchanged at random between compositions, and the test quantity is computed again after each exchange.</p>
-<div class="statement"><h3>Random permutations</h3><status kind="proved" by="permutationTest"></status>
+<div class="statement"><h3>Random permutations</h3><status kind="proved" by="StatisticalInference.permutationTest"></status>
 <p>Let a group of permutations act on the data, and let none of them change the distribution of the data. Let $B$ permutations be drawn from the group at random, independently of the data and with equal probability. Then the p value [[:e6]] of any test quantity is at most $\alpha$ with a probability of at most $\alpha$.</p></div>
 <ol class="proof">
 <li><h4>A further random permutation</h4><p>Let $X$ be the data and $g_1,\dots,g_B$ the drawn permutations. Let $g_0$ be one more, drawn in the same way. By the condition, $g_0X$ has the same distribution as $X$. The p value computed from $g_0X$ thus has the same distribution as that from $X$.</p></li>
@@ -185,7 +185,7 @@ $g_0, g_1, \dots, g_B$ | random permutations | none
 $B$ | number of drawn permutations, 5,000 in the program | none
 $\alpha$ | level of the test | none
 </symbols>
-<lean file="exponent-statistics/StatisticalInference.lean" name="permutationTest"></lean>
+<lean name="StatisticalInference.permutationTest"></lean>
 <figure data-figure="permutations"></figure>
 <symbols>
 $t$ | t value: slope of the regression on the parameter divided by its standard error | none
@@ -204,12 +204,12 @@ $|t|$ | size of the t value of a parameter | none
 $F$ | number of separate tests | none
 $\alpha$ | level of each test | none
 </symbols>
-<lean file="exponent-statistics/StatisticalInference.lean" name="familyError"></lean>
-<lean file="exponent-statistics/StatisticalInference.lean" name="everyVariant"></lean>
-<lean file="exponent-statistics/StatisticalInference.lean" name="severalFamilies"></lean>
+<lean name="StatisticalInference.familyError"></lean>
+<lean name="StatisticalInference.everyVariant"></lean>
+<lean name="StatisticalInference.severalFamilies"></lean>
 
 <h2>Effect of an omitted parameter</h2>
-<div class="statement"><h3>Slope of one parameter alone</h3><status kind="proved" by="singleParameter"></status>
+<div class="statement"><h3>Slope of one parameter alone</h3><status kind="proved" by="StatisticalInference.singleParameter"></status>
 <p>Let the values depend on two parameters, $v_h = a + b_1 x_h + b_2 y_h + e_h$, and let $x_h$ not be the same for all compositions. The regression on $x$ alone has the slope</p>
 <eq id="e8">\hat b = b_1 + b_2\,\frac{C_{xy}}{C_{xx}} + \frac{C_{xe}}{C_{xx}}</eq></div>
 <ol class="proof">
@@ -227,7 +227,7 @@ $\hat b$ | slope of the regression on $x$ alone | 1/(% by mass)
 $C_{xx}, C_{xy}, C_{xe}, C_{xv}$ | weighted covariances between the compositions | product of the units
 </symbols>
 <p>A parameter without any effect of its own ($b_1 = 0$) has a slope if it is correlated with one that has an effect. A slope is an association and no proof of a cause. In heats of steel, many contents are changed together.</p>
-<lean file="exponent-statistics/StatisticalInference.lean" name="singleParameter"></lean>
+<lean name="StatisticalInference.singleParameter"></lean>
 
 <h2>Prediction for compositions left out</h2>
 <p>Each composition is left out of the regression on composition in turn and predicted from the others. The predicted fraction is</p>
@@ -253,9 +253,9 @@ $\Phi,\ v_h,\ \bar v_h$ | as in equation [[:e9]] | none
 <details class="more"><summary>Proof of the second and third statement</summary><p>With equal weights, $\bar v_h = (N\bar v - v_h)/(N-1)$. Hence</p>
 <eq>\begin{aligned}v_h - \bar v_h &= \frac{(N-1)\,v_h - N\bar v + v_h}{N-1}\\ &= \frac{N}{N-1}\,(v_h - \bar v)\end{aligned}</eq>
 <p>The sum in the denominator of [[:e9]] is thus $(N/(N-1))^2$ times the sum of $(v_h-\bar v)^2$. For the third statement, exchange composition $h$ with the last one. The joint distribution does not change, so that the expected squared error is the same for each $h$. The expected mean is then equal to the expected error of the last composition, which is predicted from the $N-1$ others.</p></details>
-<lean file="exponent-statistics/StatisticalInference.lean" name="shareIff"></lean>
-<lean file="exponent-statistics/StatisticalInference.lean" name="shareOfVariance"></lean>
-<lean file="exponent-statistics/StatisticalInference.lean" name="newComposition"></lean>
+<lean name="StatisticalInference.shareIff"></lean>
+<lean name="StatisticalInference.shareOfVariance"></lean>
+<lean name="StatisticalInference.newComposition"></lean>
 
 <h2>Assumptions and conclusions</h2>
 <div class="scroll"><table class="stack"><thead><tr><th>Assumption</th><th>Conclusion that needs it</th><th>Evidence</th></tr></thead><tbody>

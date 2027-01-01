@@ -41,7 +41,7 @@ $Q-Q_{\mathrm t}$ | difference of the activation energies at constant $\sigma/G$
 $n-n_{\mathrm t}$ | difference of the stress exponents of the minimum creep rate and of the reciprocal time to rupture | none
 </symbols>
 <p>Types 304 and 316 have the modulus that the source gives for these steels. Grade 91 and 2.25Cr-1Mo have that of a 1 % Cr-Mo-V steel, because the source contains no closer steel. The coefficients are those of ordinary least squares. The errors are one standard error, for independent scatter of equal size.</p>
-<div class="statement"><h3>Meaning of the coefficient</h3><status kind="proved" by="coefficient"></status>
+<div class="statement"><h3>Meaning of the coefficient</h3><status kind="proved" by="RuptureNotes.coefficient"></status>
 <p>Let the values $y_i$ of the tests $i$ lie on a plane $c+a\,x_i+b\,z_i$, apart from a curvature $g_i$ and the scatter $e_i$. Let weights $w_i$ satisfy $\sum w_i=0$, $\sum w_i x_i=0$ and $\sum w_i z_i=1$. Then</p>
 <eq id="e2">\sum_i w_i\,y_i = b+\sum_i w_i\,g_i+\sum_i w_i\,e_i</eq></div>
 <symbols>
@@ -54,8 +54,8 @@ $e_i$ | scatter of the test $i$ | none
 $w_i$ | weights, which depend on $x_i$ and $z_i$ only | kJ/mol
 </symbols>
 <p>The coefficient of $z$ in ordinary least squares is such a sum, if the tests do not all lie on one line in $x$ and $z$. Its error therefore has two parts. The second sum contains the scatter and is described by the standard error, if the scatter of the tests is independent and of equal size. The first contains the curvature of the true dependence on stress. It is not described by the standard error. It is zero if the dependence is a plane, and also if the curvature contributes equally at all temperatures, as for the same stresses $\sigma/G$ at each temperature. In general it is not zero. For this reason the regression is repeated below with a quadratic term.</p>
-<lean file="textbook/RuptureNotes.lean" name="coefficient"></lean>
-<lean file="textbook/RuptureNotes.lean" name="leastSquares"></lean>
+<lean name="RuptureNotes.coefficient"></lean>
+<lean name="RuptureNotes.leastSquares"></lean>
 
 <h2>Results for the heats</h2>
 <p>The table also contains $n$, $Q$, $n_{\mathrm t}$ and $Q_{\mathrm t}$ from separate regressions of $\ln\minrate$ and $\ln(1/\tr)$. The last column is explained in the section on strengths below.</p>
@@ -105,15 +105,15 @@ $p$ | probability of a difference at least as large as the one found, if both pr
 $F$ | ratio of variances in the test of Fisher | none
 </symbols>
 <p>This weakens a count of heats that rests on the standard errors. A conclusion that does not use them is possible from the signs alone.</p>
-<div class="statement"><h3>Signs of several results</h3><status kind="proved" by="allPositive"></status>
+<div class="statement"><h3>Signs of several results</h3><status kind="proved" by="RuptureNotes.allPositive"></status>
 <p>Let the results of $k$ heats be independent, and let none of them be positive with a probability above one half. Then all $k$ results are positive with a probability of at most</p>
 <eq id="e3">\left(\tfrac12\right)^k</eq></div>
 <symbols>
 $k$ | number of the heats | none
 </symbols>
 <p>For independent events the probability of all is the product of the single ones, and each factor is at most one half. For $k=10$ the limit is below 0.1 %. If the difference were zero or negative in every one of the 10 heats not known before, and if the errors of the heats were independent and equally probable in both directions, all 10 positive results would be this improbable. The size and the law of the errors do not enter. This comparison was added after the evaluation and is not part of the criterion. It does not exclude an error that acts in the same direction in all heats, such as curvature or a wrong modulus.</p>
-<lean file="textbook/RuptureNotes.lean" name="allPositive"></lean>
-<lean file="textbook/RuptureNotes.lean" name="tenHeats"></lean>
+<lean name="RuptureNotes.allPositive"></lean>
+<lean name="RuptureNotes.tenHeats"></lean>
 
 <h2>Stability</h2>
 <p>The table shows $Q-Q_{\mathrm t}$ for three changes of the evaluation: without the tests of one temperature, with an additional term in the square of $\ln(\sigma/G)$, and with the tests that have doubtful creep rates.</p>
@@ -155,7 +155,7 @@ $\theta$ | temperature dependence of the strength. 124 kJ/mol means a decrease o
 $p$ | probability of a sum of squared deviations at least as large as the one found, in the $\chi^2$ distribution with 3 degrees of freedom | none
 $\chi^2$ | sum of the squared deviations, each divided by its standard error | none
 </symbols>
-<lean file="textbook/RuptureNotes.lean" name="perKelvin"></lean>
+<lean name="RuptureNotes.perKelvin"></lean>
 
 <h2>Comparison with the Monkman-Grant relation</h2>
 <p>One relation $(\minrate)^m\,\tr=C$ for all stresses and temperatures needs equal ratios $n_{\mathrm t}/n$ and $Q_2/Q_1$ (statement D of [[common-factor]]). For heat 796 at constant $\sigma/G$ the regressions give $n_{\mathrm t}/n=0.83$ and $Q_{\mathrm t}/Q=0.70$. The two ratios differ, which is the same observation in another form.</p>
@@ -183,7 +183,7 @@ $Q_1,\ Q_2$ | activation energies of the factor of the creep rate and of the fac
 <div class="box"><h3>Exercise</h3>
 <p>Six sets of tests all give a positive difference. Which limit does [[:e3]] give, and which condition is doubtful if three of the sets are products of one heat?</p>
 <details class="more"><summary>Solution</summary><p>With $k=6$ the limit is $1/64$, or 1.6 %. The condition of independence is doubtful. Products of one heat can share a cause of the difference, and then count as less than three results. If they count as one, $k=4$ and the limit is $1/16$.</p>
-<lean file="textbook/RuptureNotes.lean" name="sixSets"></lean></details></div>
+<lean name="RuptureNotes.sixSets"></lean></details></div>
 
 <h2>References</h2>
 <references></references>

@@ -39,17 +39,17 @@ n
 <h3>Definition of the stress exponent</h3>
 <p>The stress exponent of any creep law is defined as the slope of the creep rate against the stress in logarithmic axes. For a creep rate that has a derivative and is not zero, the chain rule gives a second form:</p>
 <eq id="e3">n = \frac{\dd\ln\minrate}{\dd\ln\sigma} = \frac{\sigma}{\minrate}\,\frac{\dd\minrate}{\dd\sigma}</eq>
-<div class="statement"><h3>Exponent of the Norton law</h3><status kind="proved" by="norton"></status>
+<div class="statement"><h3>Exponent of the Norton law</h3><status kind="proved" by="Foundations.norton"></status>
 <p>For $A>0$ the law [[:e2]] has the stress exponent $n$ at every stress $\sigma>0$.</p></div>
 <p><b>Proof.</b> The derivative of $A\sigma^n$ is $A\,n\,\sigma^{n-1}$. With equation [[:e3]] the exponent is $\sigma\cdot A\,n\,\sigma^{n-1}/(A\sigma^n) = n$.</p>
 <p>In Lean <code>exponent</code> is the definition, <code>exponent_eq</code> the second form in equation [[:e3]] and <code>norton</code> the statement.</p>
-<lean file="textbook/Foundations.lean" name="exponent"></lean>
-<lean file="textbook/Foundations.lean" name="exponent_eq"></lean>
-<lean file="textbook/Foundations.lean" name="norton"></lean>
+<lean name="Foundations.exponent"></lean>
+<lean name="Foundations.exponent_eq"></lean>
+<lean name="Foundations.norton"></lean>
 <p>In logarithmic axes the Norton law is a straight line, $\ln\minrate = \ln A + n\ln\sigma$. Where the measured line is curved, $n$ depends on the stress. The symbol $\rate$ without the index is used in later chapters for the minimum creep rate where no other rate occurs.</p>
 
 <h2 id="two-tests">Stress exponent from two tests</h2>
-<div class="statement"><h3>Exponent from two tests</h3><status kind="proved" by="twoTests"></status>
+<div class="statement"><h3>Exponent from two tests</h3><status kind="proved" by="Foundations.twoTests"></status>
 <p>One material is tested at one temperature at the stresses $\sigma_1>0$ and $\sigma_2>0$, which are not equal. The minimum creep rates are $\minrate{}_{,1}$ and $\minrate{}_{,2}$. If the Norton law holds with the same $A>0$ and the same $n$ for both tests, then</p>
 <eq id="e4">n = \frac{\ln\big(\minrate{}_{,2}/\minrate{}_{,1}\big)}{\ln\big(\sigma_2/\sigma_1\big)}</eq></div>
 <ol class="proof">
@@ -68,14 +68,14 @@ $\sigma_1,\ \sigma_2$ | stresses of the two tests | MPa
 A.norton
 n
 </symbols>
-<lean file="textbook/Foundations.lean" name="twoTests"></lean>
+<lean name="Foundations.twoTests"></lean>
 
 <h3>Curved line</h3>
-<div class="statement"><h3>Mean exponent</h3><status kind="proved" by="meanExponent"></status>
+<div class="statement"><h3>Mean exponent</h3><status kind="proved" by="Foundations.meanExponent"></status>
 <p>Let the creep rate be any function of the stress that is positive at $\sigma_1>0$ and $\sigma_2>0$, and let these two stresses not be equal. If its logarithm has a derivative with respect to $\ln\sigma$ at and between the two stresses, which is the exponent $n(\sigma)$, and if this exponent is continuous there, then equation [[:e4]] gives the mean value of $n$ over $\ln\sigma$:</p>
 <eq>\begin{aligned} &\frac{\ln(\minrate{}_{,2}/\minrate{}_{,1})}{\ln(\sigma_2/\sigma_1)} \\ &\quad= \frac{1}{\ln\sigma_2-\ln\sigma_1}\int_{\ln\sigma_1}^{\ln\sigma_2} n\;\dd\ln\sigma \end{aligned}</eq></div>
 <p><b>Proof.</b> By definition [[:e3]] $n$ is the derivative of $\ln\minrate$ with respect to $\ln\sigma$. Its integral is the difference of the end values, $\ln\minrate{}_{,2}-\ln\minrate{}_{,1}$. Division by $\ln\sigma_2-\ln\sigma_1$ gives the statement. It says nothing about the exponent at a stress outside this range.</p>
-<lean file="textbook/Foundations.lean" name="meanExponent"></lean>
+<lean name="Foundations.meanExponent"></lean>
 
 <div class="box"><h3>Example</h3>
 <p>Heat 796 of Type 304 steel at 593 °C. The geometric mean of the minimum creep rate is $8.63\cdot10^{-5}$ per hour in 15 tests at 172 MPa and $5.90\cdot10^{-4}$ per hour in 17 tests at 207 MPa.</p>
@@ -84,7 +84,7 @@ n
 
 <h3>Error of the exponent</h3>
 <p>Tests of one heat under equal conditions scatter.</p>
-<div class="statement"><h3>Error of the exponent from two tests</h3><status kind="proved" by="errorOfExponent"></status>
+<div class="statement"><h3>Error of the exponent from two tests</h3><status kind="proved" by="Foundations.errorOfExponent"></status>
 <p>If the logarithms of the two creep rates are independent random variables with the same finite standard deviation $s_{\mathrm{r}}$, the exponent of equation [[:e4]] has the standard deviation</p>
 <eq id="e5">\Delta n = \frac{\sqrt{2}\;s_{\mathrm{r}}}{|\ln(\sigma_2/\sigma_1)|}</eq></div>
 <p><b>Proof.</b> The variance of the difference of two independent variables is the sum of their variances, $2s_{\mathrm{r}}^2$. A division by the fixed number $\ln(\sigma_2/\sigma_1)$ divides the variance by its square. The square root gives equation [[:e5]].</p>
@@ -92,13 +92,13 @@ n
 $\Delta n$ | standard error of the exponent from two single tests | none
 $s_{\mathrm{r}}$ | standard deviation of $\ln\minrate$ in repeated tests | none
 </symbols>
-<lean file="textbook/Foundations.lean" name="errorOfExponent"></lean>
+<lean name="Foundations.errorOfExponent"></lean>
 <p>The 49 tests at 593 °C scatter about the line with $s_{\mathrm{r}} = 0.33$. With this value, two single tests at 172 and 207 MPa give $n$ with a standard error of 2.5. If the stresses differ by a factor of 2.5, it is 0.5. An exponent needs a wide range of stress or many tests.</p>
 
 <h3>Line through many tests</h3>
 <p>The lines on this page are lines of least squares. Let $k_{\mathrm{t}}$ tests give the points $(x_i, y_i)$, here $x_i=\ln\sigma_i$ and $y_i=\ln\minrate{}_{,i}$, and let the $x_i$ not all be equal. The slope $\hat n$ of the line and the residuals $\eta_i$ are defined by</p>
 <eq>\begin{aligned} \hat n &= \frac{1}{S_x}\sum_{i=1}^{k_{\mathrm{t}}}(x_i-\bar x)\,y_i \\ S_x &= \sum_{i=1}^{k_{\mathrm{t}}}(x_i-\bar x)^2 \\ \eta_i &= y_i-\bar y-\hat n\,(x_i-\bar x) \end{aligned}</eq>
-<div class="statement"><h3>Least squares and the error of the slope</h3><status kind="proved" by="slopeError"></status>
+<div class="statement"><h3>Least squares and the error of the slope</h3><status kind="proved" by="Foundations.slopeError"></status>
 <ul>
 <li>No straight line has a smaller sum of the squares of the distances $y_i-(c_0+c_1x_i)$ than the line with the slope $\hat n$ through the point $(\bar x,\bar y)$.</li>
 <li>Let $y_i = c_0+n\,x_i+e_i$, with fixed $x_i$ and with independent random errors $e_i$ that have the mean zero and the same finite standard deviation $s_{\mathrm{r}}$. Then $\hat n$ has the mean $n$ and the standard deviation $s_{\mathrm{r}}/\sqrt{S_x}$.</li>
@@ -132,15 +132,15 @@ $s_{\mathrm{r}}$ | standard deviation of the errors | none
 n
 </symbols>
 <details class="more"><summary>Definitions in Lean</summary>
-<lean file="textbook/Foundations.lean" name="mean"></lean>
-<lean file="textbook/Foundations.lean" name="squares"></lean>
-<lean file="textbook/Foundations.lean" name="slope"></lean>
-<lean file="textbook/Foundations.lean" name="residual"></lean>
+<lean name="Foundations.mean"></lean>
+<lean name="Foundations.squares"></lean>
+<lean name="Foundations.slope"></lean>
+<lean name="Foundations.residual"></lean>
 </details>
 <p>The three parts of the statement are the theorems <code>leastSquares</code>, <code>slopeError</code> and <code>residualVariance</code>.</p>
-<lean file="textbook/Foundations.lean" name="leastSquares"></lean>
-<lean file="textbook/Foundations.lean" name="slopeError"></lean>
-<lean file="textbook/Foundations.lean" name="residualVariance"></lean>
+<lean name="Foundations.leastSquares"></lean>
+<lean name="Foundations.slopeError"></lean>
+<lean name="Foundations.residualVariance"></lean>
 <p>The errors after the sign ± on this page are $s_{\mathrm{r}}/\sqrt{S_x}$ with $s_{\mathrm{r}}^2=\frac{1}{k_{\mathrm{t}}-2}\sum\eta_i^2$. They assume a straight line and independent errors of equal standard deviation. Whether the tests meet these conditions was not examined.</p>
 
 <h3>Measured exponents</h3>
@@ -166,16 +166,16 @@ T
 <symbols>
 $A'$ | constant of the Norton law without its dependence on temperature | 1/(h MPa$^n$)
 </symbols>
-<div class="statement"><h3>Activation energy of the law [[:e6]]</h3><status kind="proved" by="arrhenius"></status>
+<div class="statement"><h3>Activation energy of the law [[:e6]]</h3><status kind="proved" by="Foundations.arrhenius"></status>
 <p>At every temperature $T>0$ at which $\ln\minrate$ has a derivative with respect to $T$, the two forms in equation [[:e7]] are equal. For the law [[:e6]] with $B>0$ the definition gives the constant $Q$ of this law at every temperature $T>0$.</p></div>
 <p><b>Proof.</b> The two forms are equal by the chain rule, because $\dd(1/T) = -\dd T/T^2$. For the law [[:e6]] $\ln\minrate = \ln B - (Q/R)\cdot(1/T)$ is a straight line against $1/T$.</p>
 <p>In Lean <code>energy</code> is the definition, <code>energy_eq</code> the second form and <code>arrhenius</code> the result for the law [[:e6]].</p>
-<lean file="textbook/Foundations.lean" name="energy"></lean>
-<lean file="textbook/Foundations.lean" name="energy_eq"></lean>
-<lean file="textbook/Foundations.lean" name="arrhenius"></lean>
+<lean name="Foundations.energy"></lean>
+<lean name="Foundations.energy_eq"></lean>
+<lean name="Foundations.arrhenius"></lean>
 <p>The value is called apparent, because it contains every effect of the temperature on the creep rate, also that of a strength that decreases with temperature.</p>
 
-<div class="statement"><h3>Activation energy from two temperatures</h3><status kind="proved" by="twoTemperatures"></status>
+<div class="statement"><h3>Activation energy from two temperatures</h3><status kind="proved" by="Foundations.twoTemperatures"></status>
 <p>One material is tested at one stress at the absolute temperatures $T_1>0$ and $T_2>0$, which are not equal. If equation [[:e6]] holds with the same $B>0$ and the same $Q$ for both tests, then</p>
 <eq id="e8">Q = \frac{R\,\ln\big(\minrate{}_{,2}/\minrate{}_{,1}\big)}{1/T_1 - 1/T_2}</eq></div>
 <ol class="proof">
@@ -191,7 +191,7 @@ $A'$ | constant of the Norton law without its dependence on temperature | 1/(h M
 $T_1,\ T_2$ | absolute temperatures of the two tests | K
 $\minrate{}_{,1},\ \minrate{}_{,2}$ | minimum creep rates at $T_1$ and $T_2$ | 1/h
 </symbols>
-<lean file="textbook/Foundations.lean" name="twoTemperatures"></lean>
+<lean name="Foundations.twoTemperatures"></lean>
 <div class="box"><h3>Example</h3>
 <p>The same heat at 172 MPa: $8.63\cdot10^{-5}$ per hour at 593 °C (866.15 K) and $5.34\cdot10^{-3}$ per hour at 649 °C (922.15 K), as geometric means of 15 and 5 tests.</p>
 <eq>Q = \frac{8.314\cdot 4.124}{7.011\cdot10^{-5}}\ \frac{\mathrm{J}}{\mathrm{mol}} = 489\ \frac{\mathrm{kJ}}{\mathrm{mol}}</eq></div>
@@ -210,19 +210,19 @@ $m$ | exponent of the Monkman-Grant relation | none
 <p><status kind="assumed">Assumption: relation of [[@monkman-1956]], in the form of [[@evans-2025]], eq. 1a, p. 1</status></p>
 <p>Equation (2.17) of [[@webster-1994(p. 24)]] is the case $m=1$. For the materials of Monkman and Grant, [[@evans-2025(p. 2)]] states exponents $m$ between 0.77 and 0.93.</p>
 <p>The product $\minrate\,\tr$ is the strain that creep at the minimum rate would produce up to rupture.</p>
-<div class="statement"><h3>Product of creep rate and life</h3><status kind="proved" by="strainProduct"></status>
+<div class="statement"><h3>Product of creep rate and life</h3><status kind="proved" by="Foundations.strainProduct"></status>
 <p>If equation [[:e9]] holds and $\minrate>0$, then</p>
 <eq>\minrate\,\tr = C\,\big(\minrate\big)^{1-m}</eq>
 <p>For $m=1$ the product is the constant $C$. For $m\lt1$ and $C>0$ it increases with the creep rate.</p></div>
 <p><b>Proof.</b> Multiply equation [[:e9]] by $\minrate$ and add the powers. For $m\lt1$ the power $1-m$ is positive. The theorem <code>strainProduct</code> is the equation and <code>strainProductIncreases</code> the last sentence.</p>
-<lean file="textbook/Foundations.lean" name="strainProduct"></lean>
-<lean file="textbook/Foundations.lean" name="strainProductIncreases"></lean>
+<lean name="Foundations.strainProduct"></lean>
+<lean name="Foundations.strainProductIncreases"></lean>
 
 <figure data-figure="monkman-grant"></figure>
 <p>In this heat the fit gives $m = 0.73\pm0.02$, and the product $\minrate\,\tr$ lies between 0.25 and 34 %. A constant product does not describe these tests. The fit treats the creep rate as exact, as the $x_i$ in the statement on least squares. <a href="rupture-time-scale.html">[[^rupture-time-scale]]</a> asks what an exponent different from 1 means.</p>
 
 <h2 id="life">Error of the stress and error of the life</h2>
-<div class="statement"><h3>Exponent of the life</h3><status kind="proved" by="lifeRatio"></status>
+<div class="statement"><h3>Exponent of the life</h3><status kind="proved" by="Foundations.lifeRatio"></status>
 <p>If the Norton law [[:e2]] and the relation [[:e9]] hold at one temperature with the same constants $A>0$, $n$, $C>0$ and $m$ at the assumed stress $\sigma>0$ and at the true stress, then $\tr$ is proportional to $\sigma^{-N}$ with $N = n\,m$. If the true stress is $(1+\delta)$ times the assumed stress, with $\delta>-1$, the true life is</p>
 <eq id="e10">\begin{aligned} &\frac{\tr(\sigma(1+\delta))}{\tr(\sigma)} = (1+\delta)^{-N} \\ &N = n\,m \end{aligned}</eq></div>
 <ol class="proof">
@@ -232,7 +232,7 @@ $m$ | exponent of the Monkman-Grant relation | none
 <p>The factor $CA^{-m}$ is the same and cancels.</p>
 <eq>\begin{aligned} \frac{\tr(\sigma(1+\delta))}{\tr(\sigma)} &= \frac{\big(\sigma(1+\delta)\big)^{-nm}}{\sigma^{-nm}} \\ &= (1+\delta)^{-nm} \end{aligned}</eq></li>
 </ol>
-<div class="statement"><h3>Small errors of the stress</h3><status kind="proved" by="lifeBound"></status>
+<div class="statement"><h3>Small errors of the stress</h3><status kind="proved" by="Foundations.lifeBound"></status>
 <p>The derivative of the ratio [[:e10]] with respect to $\delta$ at $\delta=0$ is $-N$. For small $\delta$ the relative error of the life is therefore approximately $-N$ times that of the stress. For $N\ge0$ and every $\delta>-1$ this linear rule does not overestimate the life:</p>
 <eq>(1+\delta)^{-N} \;\ge\; 1 - N\,\delta</eq></div>
 <p><b>Proof of the inequality.</b> The logarithm satisfies $\ln(1+\delta)\le\delta$, and the exponential function satisfies $e^{z}\ge 1+z$ for every number $z$. With $z = -N\ln(1+\delta)$</p>
@@ -247,10 +247,10 @@ A.norton
 $z$ | any real number | none
 </symbols>
 <p>The theorem <code>life</code> is step 1, <code>lifeRatio</code> is equation [[:e10]], <code>lifeSlope</code> is the derivative at $\delta=0$ and <code>lifeBound</code> the inequality.</p>
-<lean file="textbook/Foundations.lean" name="life"></lean>
-<lean file="textbook/Foundations.lean" name="lifeRatio"></lean>
-<lean file="textbook/Foundations.lean" name="lifeSlope"></lean>
-<lean file="textbook/Foundations.lean" name="lifeBound"></lean>
+<lean name="Foundations.life"></lean>
+<lean name="Foundations.lifeRatio"></lean>
+<lean name="Foundations.lifeSlope"></lean>
+<lean name="Foundations.lifeBound"></lean>
 <figure data-figure="life-error"></figure>
 <p>For this heat at 593 °C the product is $N = 11.27\cdot0.725 = 8.2$. A direct fit of $\ln\tr$ against $\ln\sigma$ gives $8.4\pm0.3$ for 47 tests, in agreement. By equation [[:e10]] with $N=8.2$, a stress that is 10 % higher reduces the life to 46 %. With $N=3$ it would be 75 %.</p>
 
@@ -265,7 +265,7 @@ $k$ | power of the hyperbolic-sine law. Webster and Ainsworth write $n$ | none
 </symbols>
 <p><status kind="assumed">Assumption: [[@webster-1994]], eqs 2.2 and 2.3, p. 15</status></p>
 <p>Both are written at constant temperature. The factor $\exp(-Q/(RT))$ is left out.</p>
-<div class="statement"><h3>Local exponents of the two laws</h3><status kind="proved" by="hyperbolicSine"></status>
+<div class="statement"><h3>Local exponents of the two laws</h3><status kind="proved" by="Foundations.hyperbolicSine"></status>
 <p>At every stress $\sigma>0$ and with a positive constant factor, the exponential law [[:e11]] has the stress exponent $n=\beta\sigma$. For $\alpha>0$ the law [[:e12]] has the stress exponent</p>
 <eq id="e13">n = k\,\alpha\sigma\,\coth(\alpha\sigma)</eq>
 <p>For $\alpha\sigma\to0$ it tends to $k$, the exponent of a power law. For $\alpha\sigma\to\infty$ its difference from $\beta\sigma$ with $\beta = k\,\alpha$ tends to zero, and the ratio of $(\sinh\alpha\sigma)^k$ to the exponential law $2^{-k}e^{\beta\sigma}$ tends to one.</p></div>
@@ -284,21 +284,21 @@ $k$ | power of the hyperbolic-sine law. Webster and Ainsworth write $n$ | none
 <p>The last factor tends to one. The rest is the law [[:e11]] with $\beta = k\,\alpha$.</p></li>
 </ol>
 <p>The theorem <code>exponential</code> is the exponent of the law [[:e11]] and <code>hyperbolicSine</code> that of the law [[:e12]], equation [[:e13]]. The limits for low and high stress are <code>lowStress</code>, <code>highStress</code> and <code>highStressRate</code>.</p>
-<lean file="textbook/Foundations.lean" name="exponential"></lean>
-<lean file="textbook/Foundations.lean" name="hyperbolicSine"></lean>
-<lean file="textbook/Foundations.lean" name="lowStress"></lean>
-<lean file="textbook/Foundations.lean" name="highStress"></lean>
-<lean file="textbook/Foundations.lean" name="highStressRate"></lean>
+<lean name="Foundations.exponential"></lean>
+<lean name="Foundations.hyperbolicSine"></lean>
+<lean name="Foundations.lowStress"></lean>
+<lean name="Foundations.highStress"></lean>
+<lean name="Foundations.highStressRate"></lean>
 <figure data-figure="local-exponent"></figure>
 <p>As a rule, equation [[:e12]] is a power law for $\alpha\sigma\lt0.8$ and an exponential law for $\alpha\sigma>1.2$ ([[@webster-1994]], p. 16). Webster and Ainsworth state that no satisfactory physical model produces expressions of the form [[:e11]] or [[:e12]]. The exponent of the exponential law increases in proportion to the stress and has no single value.</p>
 
-<div class="statement"><h3>Exponents at the limits of this rule</h3><status kind="proved" by="simplerLaws"></status>
+<div class="statement"><h3>Exponents at the limits of this rule</h3><status kind="proved" by="Foundations.simplerLaws"></status>
 <p>Let $\alpha$, $k$ and the constant factor be positive. At the stress with $\alpha\sigma=0.8$ the exponent [[:e13]] is between 1.19 and 1.21 times $k$, the exponent of the power law. At $\alpha\sigma=1.2$ it is between 1.19 and 1.21 times $\beta\sigma$ with $\beta=k\,\alpha$, the exponent of the exponential law.</p></div>
 <p><b>Proof.</b> With $Y=e^{2\alpha\sigma}$ the hyperbolic cotangent is $\coth\alpha\sigma=(Y+1)/(Y-1)$, which decreases if $Y$ increases. For $\alpha\sigma=0.8$ the fifth power of $Y$ is $e^{8}$, which gives $4.91\lt Y\lt5.1$ and $1.19\lt0.8\,\coth0.8\lt1.21$. For $\alpha\sigma=1.2$ the fifth power is $e^{12}$, which gives $10.6\lt Y\lt11.5$ and $1.19\lt\coth1.2\lt1.21$.</p>
 <symbols>
 $Y$ | number $e^{2\alpha\sigma}$ | none
 </symbols>
-<lean file="textbook/Foundations.lean" name="simplerLaws"></lean>
+<lean name="Foundations.simplerLaws"></lean>
 
 <h2>Limits</h2>
 <ul>
@@ -318,9 +318,9 @@ $Y$ | number $e^{2\alpha\sigma}$ | none
 <details class="more"><summary>Solution</summary>
 <p>For $B$, $Q$, $T_1$ and $T_2$ positive, equation [[:e6]] at $T_1$ and at $T_2 = T_1+\Delta T$ gives $\ln F = \frac{Q}{R}\big(\frac{1}{T_1}-\frac{1}{T_2}\big)$. Multiply by $R\,T_1/Q$:</p>
 <eq>\begin{aligned} q &= \frac{R\,T_1}{Q}\,\ln F = 1-\frac{T_1}{T_2} \\ T_2 &= \frac{T_1}{1-q}, \quad \Delta T = \frac{T_1\,q}{1-q} \end{aligned}</eq>
-<p><status kind="proved" by="temperatureForFactor"></status></p>
+<p><status kind="proved" by="Foundations.temperatureForFactor"></status></p>
 <p>With numbers $q = 8.314\cdot866.15\cdot0.693/481\,000 = 0.0104$ and $\Delta T = 9.1$ K.</p>
-<lean file="textbook/Foundations.lean" name="temperatureForFactor"></lean></details></div>
+<lean name="Foundations.temperatureForFactor"></lean></details></div>
 <symbols>
 $\Delta T$ | increase of the temperature | K
 $F$ | factor on the creep rate | none
