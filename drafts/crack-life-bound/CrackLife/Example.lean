@@ -120,6 +120,17 @@ theorem area_eq {t : ℝ} (h0 : 0 ≤ t) : growth.area t = t / 2 := by
   simp [h0]
   ring
 
+/-- Theorem 1 for this front. In the time 4/5 it grows by the area 2/5, and the creep power rises
+from 250/729 to 2. The left side is 0.18 and the right side 1.23. -/
+theorem Example.one_step_applied :
+    (2 / 5 : ℝ) ^ (1 + 17 / 20 : ℝ) ≤ 4 / 5 * (2 - 250 / 729) ^ (17 / 20 : ℝ) := by
+  have h := growth.one_step one_pos (by norm_num) zero_le_one (by norm_num)
+  have rise : growth.Ω (4 / 5) - growth.Ω 0 = 2 - 250 / 729 := by
+    change 1 / (4 * rest (4 / 5) ^ 3) - 1 / (4 * rest 0 ^ 3) = _
+    norm_num [rest]
+  rwa [area_eq (by norm_num), rise, one_mul, one_mul,
+    show (4 / 5 : ℝ) / 2 = 2 / 5 by norm_num] at h
+
 /-- The section: a line of length 1. -/
 abbrev F : Measure ℝ := volume.restrict (Ioc 0 1)
 
