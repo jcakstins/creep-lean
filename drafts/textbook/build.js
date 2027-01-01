@@ -7,7 +7,7 @@ const read = f => fs.readFileSync(path.join(HERE, f), "utf8"), book = JSON.parse
 const macros = { "\\rate": "\\dot{\\varepsilon}^{\\mathrm{c}}", "\\minrate": "\\dot{\\varepsilon}^{\\mathrm{c}}_{\\min}", "\\strain": "\\varepsilon^{\\mathrm{c}}", "\\tr": "t_{\\mathrm{r}}", "\\Cstar": "C^{*}", "\\dd": "\\mathrm{d}", "\\pd": "\\partial" };
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"), plain = s => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 const order = book.chapters.flatMap(c => [{ ...c, chapter: c }, ...(c.pages || []).map(p => ({ ...p, chapter: c }))]);
-const KINDS = { proved: "Proved in Lean 4", computed: "Computed", data: "Supported by data", assumed: "Assumption", open: "Open question", withdrawn: "Withdrawn", derived: "Derived by hand, not checked in Lean" };
+const KINDS = { proved: "Proved in Lean 4", computed: "Computed", data: "Supported by data", assumed: "Assumption, with source", open: "Open question" };
 
 function math(tex, block, where) {
   try { return katex.renderToString(plain(tex).trim(), { displayMode: block, macros: { ...macros }, strict: "error", throwOnError: true }); }

@@ -1,6 +1,8 @@
 <!-- known: d -->
 <p class="lead">Steam pipes, turbine rotors and boiler tubes of steel creep at 500 to 650 °C: they deform slowly under constant stress, can develop cracks, and finally rupture. This book examines three questions of the theory. What supplies the energy for a growing crack? How long do cracks need at least to grow? Why does the creep rate of steel depend so strongly on stress?</p>
 
+<p>Every mathematical statement in the book is proved in Lean 4, a program that checks each step of a proof. What is taken from the literature on steel is named as an assumption with its source. What rests on measurements names the steel.</p>
+
 <p>Each chapter states the question and the classical theory, gives the results with their conditions, and opens into pages with the proofs step by step, graphs and data. Every symbol is defined where it is used. Every result carries a label that says how well it is founded.</p>
 
 <figure data-figure="book-map"></figure>
@@ -14,12 +16,10 @@ tr
 <h2>Labels</h2>
 <div class="scroll"><table class="stack"><thead><tr><th>Label</th><th>Meaning</th></tr></thead><tbody>
 <tr><td><status kind="proved"></status></td><td>A computer program has checked every step from the stated conditions to the conclusion. Whether a steel meets the conditions is a separate question</td></tr>
-<tr><td><status kind="derived"></status></td><td>The derivation is printed in full. It can contain an error that a program would have found</td></tr>
 <tr><td><status kind="computed"></status></td><td>Result of a numerical calculation for the cases named</td></tr>
 <tr><td><status kind="data"></status></td><td>Agrees with measurements of the materials named, within their scatter</td></tr>
-<tr><td><status kind="assumed"></status></td><td>Taken as given and not examined</td></tr>
-<tr><td><status kind="open"></status></td><td>Not known</td></tr>
-<tr><td><status kind="withdrawn"></status></td><td>Stated earlier in this project and found to be wrong or not supported</td></tr></tbody></table></div>
+<tr><td><status kind="assumed"></status></td><td>A law or a property of steel that is taken from the literature. The source is named</td></tr>
+<tr><td><status kind="open"></status></td><td>Not known</td></tr></tbody></table></div>
 
 <h2>Main results</h2>
 <!-- RESULTS -->
@@ -32,6 +32,6 @@ tr
 <li>A reader new to creep starts with <a href="foundations.html">chapter 1</a>.</li>
 <li>Chapters 2 and 3 treat cracks. Chapters 4 to 6 treat the stress exponent. The two parts can be read independently after chapter 1.</li>
 <li>The proofs need calculus and, in chapter 2, integrals in the plane. The statements in Lean are given below each proof and can be skipped.</li>
-<li><a href="open-questions.html">Chapter 8</a> lists what could be examined next, and <a href="corrections.html">chapter 9</a> what was wrong.</li>
+<li><a href="open-questions.html">Chapter 8</a> lists what is not known and how it could be examined.</li>
 </ul>
-<p class="note">The work has not been published in a journal and has not been reviewed by independent specialists in creep. It was reviewed by separate computer agents, whose findings are listed in chapter 9. No result is a basis for the assessment of a component.</p>
+<p class="note">The work has not been published in a journal and has not been reviewed by independent specialists in creep. It was reviewed by separate computer agents. No result is a basis for the assessment of a component.</p>

@@ -147,8 +147,8 @@
     },
     {
      "slug": "relaxation-data",
-     "title": "Relaxation data of 9 % Cr steels and withdrawn conclusions",
-     "short": "5.3 Data and corrections"
+     "title": "Relaxation data of 9 % Cr steels",
+     "short": "5.3 Relaxation data"
     }
    ]
   },
@@ -202,14 +202,9 @@
    "short": "8 Open questions"
   },
   {
-   "slug": "corrections",
-   "title": "Errors found and claims withdrawn",
-   "short": "9 Errors and corrections"
-  },
-  {
    "slug": "sources",
    "title": "Data, programs and references",
-   "short": "10 Sources"
+   "short": "9 Sources"
   }
  ]
 }

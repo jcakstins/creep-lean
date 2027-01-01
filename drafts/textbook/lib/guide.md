@@ -26,9 +26,10 @@ README of the draft are the sources. Where the order differs from Lean, say so.
 
 1. `AGENTS.md` of the repository binds you. Above all: no claim larger than its proof, and every condition
    without which a statement is false stands beside it, also in leads, captions and summaries.
-2. Every result carries a status: `proved` (Lean), `derived` (by hand here, not in Lean), `computed`, `data`,
-   `assumed`, `open`, `withdrawn`. Do not call something proved because a related statement is proved. Compare the
-   printed statement with the Lean statement, condition by condition.
+2. **Every mathematical statement is proved in Lean or is not in the book.** This is the rule of the person who commissioned the book: "if we can prove something and something is within our control, then let us eliminate any ambiguity". It covers every formula that the text derives, also simple ones, exercises and worked relations. If the drafts have no theorem for it, prove it in `drafts/textbook/<Chapter>.lean` (own namespace, comments in words, an `example` with numbers) and show it with `<lean file="textbook/<Chapter>.lean" name="…">`. If it cannot be proved, leave it out.
+   Every result carries one status: `proved` (Lean), `computed` (numerical calculation by a program, cases named), `data` (measurements, material named), `assumed` (a law or property of steel taken from the literature, **always with its source**), `open` (not known, only in chapter 7, chapter 8 and in lists of what is not known). There is no status for hand derivations or withdrawn claims. Errors of the past are not told in the book. They stand in the correction files of the drafts. A limit of a result is still stated.
+   Do not call something proved because a related statement is proved. Compare the printed statement with the Lean statement, condition by condition.
+   Definitions are marked as definitions in the text. They need no proof.
 3. Every symbol is defined in a `<symbols>` block next to the equation or graph in which it stands, with its unit. Repetition
    is wanted. A page defines every symbol it uses, also those of its graphs. `check.js` looks for letters without a definition.
 4. Notation: creep rate `\rate`, minimum creep rate `\minrate`, creep strain `\strain`, time to rupture `\tr`, stress `\sigma`,
@@ -51,7 +52,7 @@ A page is `pages/<slug>.html`, only the contents below the title. The list of pa
 | `$…$` | formula in the text, LaTeX (KaTeX). Write `\lt`, `\gt` or `&lt;` for < and > |
 | `<eq n="3">…</eq>` | displayed formula, with a number if `n` is given (then the id is `eq-3`). Break long ones with `\begin{aligned}…\end{aligned}` so that they fit a phone |
 | `<symbols>` lines `</symbols>` | one line for each symbol: a key of `symbols.json`, or `$\tau$ \| meaning \| unit` (unit `none` without dimension). Use own lines where a symbol means something else in your chapter |
-| `<status kind="proved"></status>` | status, with the standard text or your own |
+| `<status kind="proved"></status>` | status (`proved`, `computed`, `data`, `assumed`, `open`), with the standard text or your own |
 | `<lean file="crack-life-bound/CrackLife.lean" name="one_step"></lean>` | statement in Lean, taken from the file, with a link. The name must exist |
 | `<figure data-figure="name"></figure>` | graph from `graphs/<chapter>.js` |
 | `<div class="box"><h3>…</h3>…</div>` | example, exercise, remark |
@@ -77,3 +78,5 @@ Width is about 820 px on a screen and 358 px on a phone: place labels so that th
 `SITE=<your scratch folder>/site node build.js slug1 slug2 …` builds only these pages. `SITE=… node check.js slug1 …` checks them.
 `node /tmp/claude-0/s/675531410919/scratchpad/tb/shot.js $SITE slug 1280 out.png open` makes a picture with all details open (also 390 wide). Look at the pictures with the
 Read tool, cut into pieces of at most 2,000 px, and correct what collides, overflows or reads badly.
+
+Check Lean only with `/tmp/claude-0/s/675531410919/scratchpad/tb/lean.sh file.lean`, which lets two processes run at a time (no output means no error). No `sorry`, no added axiom, no `native_decide`.
