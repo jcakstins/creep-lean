@@ -222,7 +222,7 @@ Applied in `Part4.Example.stepped_integral`.
 
 Look at: real power, division.
 
-Rests on: `Part1.vonMises`, `Part4.ringShare`, `Part4.flowRate`, `Part4.wallStrength`.
+Rests on: `Part4.ringShare`, `Part4.wallStrength`.
 
 Conditions: `0 < n`; `0 < x 0`; `∀ j < N, x j < x (j + 1)`; `∀ j < N, ∀ r ∈ Set.Ioo (x j) (x (j + 1)), κ r = k j`.
 

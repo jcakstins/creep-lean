@@ -69,7 +69,7 @@ compared = "Linear creep with its transient is E2 and the steady state of any po
 unchecked = "That the stresses tend to the steady state for n other than 1 was computed and is not proved; the statement does not claim it. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "8ab17b77f11f4902"
+seal = "a174895a6ac57511"
 
 [[review]]
 result = "one-run"
@@ -139,7 +139,7 @@ compared = "Finite energy is the space L2 of N2 and N3, the creep rate in the me
 unchecked = "Bodies of other shapes by numbers. That a load spread over a small region has a stress of finite energy is known elasticity and is not in Lean. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "306877d7511a872c"
+seal = "b64454bd33bbacae"
 
 [[review]]
 result = "weak-damage"
@@ -149,7 +149,7 @@ compared = "The bound is N4 and the last sentence is N6. The load of the trial s
 unchecked = "The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "a1aee88e758316bf"
+seal = "73b41f092da16724"
 
 [[review]]
 result = "yield"
@@ -159,7 +159,7 @@ compared = "The bounds are P4 and P6 to P9: a known, bounded and steady H, R bet
 unchecked = "Plane stress and shells that yield, which the limitations exclude. A yield value that decreases at once, which is excluded because the plastic strain would jump. The heated wall was not computed again. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "8cd247dd1c17c68f"
+seal = "2329ea694e3e9f58"
 
 [[review]]
 result = "steady"
@@ -169,7 +169,7 @@ compared = "Q5 for the model with any harm and Q6 for the body with damage. A st
 unchecked = "A continuous body was not computed. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "0320802de2a4facd"
+seal = "d67c132d0d395471"
 
 [[review]]
 result = "locked-in"
@@ -179,7 +179,7 @@ compared = "(a) is Q2 and Q7, for any creep strain. (b) is Q3 and Q8, with creep
 unchecked = "The bound of (b) is far from reached in every case tried, so a smaller one may exist. A continuous body was not computed. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "ec66d3589ff75a30"
+seal = "9d9f5be1822a61c3"
 
 [[review]]
 result = "faster"
@@ -199,7 +199,7 @@ compared = "H1 to H7: no change of volume, one modulus, no axial and no thermal 
 unchecked = "The tables of the NASA reports were not compared with their scans. The assumption that the elastic strain keeps the volume was not tried for a real tube beyond what the paper computes. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "69040d437b0a77a3"
+seal = "167eaea236629b9d"
 
 [[review]]
 result = "life"

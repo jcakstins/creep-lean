@@ -29,7 +29,7 @@ compared = "Stress and rate are C5a, existence is C5b, the weights and the sum a
 unchecked = "The sources named for the corresponding solutions. Strengths with infinitely many jumps. The Lean proofs were not read, only the statements and definitions."
 by = "a referee agent with a fresh context"
 date = 2026-12-28
-seal = "39f6202475f63422"
+seal = "feffce4ba6f8a9f5"
 
 [[review]]
 result = "uniform"

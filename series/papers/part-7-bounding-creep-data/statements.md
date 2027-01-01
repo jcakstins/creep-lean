@@ -644,7 +644,7 @@ Applied in `Part7.Example.damage_of_yielding_body`.
 
 Look at: integral, division.
 
-Rests on: `Part7.HarmGapLE`, `Part7.Body`, `Part7.Body.compliance`, `Part7.Body.Balances`, `Part7.Body.IsRun`, `Part7.Body.IsResidual`, `Part7.Body.energy`.
+Rests on: `Part7.HarmGapLE`, `Part7.Body`, `Part7.Body.Balances`, `Part7.Body.IsRun`, `Part7.Body.IsResidual`, `Part7.Body.energy`.
 
 Conditions: `0 ≤ T`; `0 < k`; `A.IsRun Q m T u σ c fun t => r t + a t`; `ContinuousOn α (Set.Icc 0 T)`; `∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt α (b t) (Set.Ioi t) t`; `A.IsRun Q m T u' σ' c' fun t => r' t + a' t`; `ContinuousOn α' (Set.Icc 0 T)`; `∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt α' (b' t) (Set.Ioi t) t`; `∀ t ∈ Set.Ioo 0 T, ∀ᵐ (x : X) ∂μ, (↑↑(σ t) x, ↑↑(r t) x) ∈ M x t`; `∀ t ∈ Set.Ioo 0 T, ∀ᵐ (x : X) ∂μ, inner ℝ (↑↑(σ' t - σ t) x) (↑↑(a t) x) - inner ℝ (↑↑(α' t - α t) x) (↑↑(b t) x) ≤ 0`; `∀ t ∈ Set.Ioo 0 T, ∀ᵐ (x : X) ∂μ, inner ℝ (↑↑(σ t - σ' t) x) (↑↑(a' t) x) - inner ℝ (↑↑(α t - α' t) x) (↑↑(b' t) x) ≤ z t x`; `A.IsResidual ρ (c' 0 - c 0)`; `∀ t ∈ Set.Ioo 0 T, ∀ᵐ (x : X) ∂μ, Part7.HarmGapLE (M x t) (fun x' y => k * g x t x' y) (↑↑(σ' t) x) (↑↑(r' t) x) (Φ t x)`; `∀ t ∈ Set.Ioo 0 T, MeasureTheory.Integrable (Φ t) μ`; `∀ t ∈ Set.Ioo 0 T, MeasureTheory.Integrable (z t) μ`; `MeasureTheory.IntegrableOn (fun t => ∫ (x : X), Φ t x ∂μ + ∫ (x : X), z t x ∂μ) (Set.Icc 0 T) MeasureTheory.volume`; `∀ t ∈ Set.Ioo 0 T, MeasureTheory.Integrable (fun x => g x t (↑↑(σ t) x) (↑↑(r t) x)) μ`; `MeasureTheory.IntegrableOn (fun t => ∫ (x : X), g x t (↑↑(σ t) x) (↑↑(r t) x) ∂μ) (Set.Icc 0 T) MeasureTheory.volume`.
 
@@ -1291,7 +1291,7 @@ Applied in `Part7.Example.displacement_of_yielding_body`.
 
 Look at: integral, division.
 
-Rests on: `Part7.FlowsAt`, `Part7.TrialFlowsAt`, `Part7.flowCost`, `Part7.IsModulus`, `Part7.Body.IsMetalRun`, `Part7.Body.IsTrialRun`, `Part7.GapLE`, `Part7.Body`, `Part7.Body.compliance`, `Part7.Body.Balances`, `Part7.Body.IsRun`, `Part7.Body.IsResidual`, `Part7.Body.energy`.
+Rests on: `Part7.FlowsAt`, `Part7.TrialFlowsAt`, `Part7.flowCost`, `Part7.IsModulus`, `Part7.Body.IsMetalRun`, `Part7.Body.IsTrialRun`, `Part7.GapLE`, `Part7.Body`, `Part7.Body.Balances`, `Part7.Body.IsRun`, `Part7.Body.IsResidual`, `Part7.Body.energy`.
 
 Conditions: `0 ≤ T`; `0 < k`; `A.Balances σP P`; `∀ᵐ (x : X) ∂μ, (A.S x) (↑↑σP x) = ↑↑(A.strain uP) x`; `Part7.IsModulus μ H Hmax`; `∀ t ∈ Set.Ioo 0 T, ∀ᵐ (x : X) ∂μ, R x t ∈ Set.Icc (Rmin x t) (Rmax x t)`; `A.IsMetalRun D H R Q m T u σ c q p a`; `∀ t ∈ Set.Ioo 0 T, ∀ᵐ (x : X) ∂μ, (↑↑(σ t) x, ↑↑(q t) x) ∈ M x t`; `A.IsTrialRun D H Rmin (fun t => Q t + k • P) m T u' σ' c' q' p' a'`; `A.IsResidual ρ (c' 0 - c 0)`; `∀ t ∈ Set.Ioo 0 T, ∀ᵐ (x : X) ∂μ, Part7.GapLE (M x t) (↑↑(σ' t) x) (↑↑(q' t) x) (Φ t x)`; `∀ t ∈ Set.Ioo 0 T, MeasureTheory.Integrable (Φ t) μ`; `∀ t ∈ Set.Ioo 0 T, MeasureTheory.Integrable (fun x => Part7.flowCost (H x) (Rmax x t) (↑↑(σ' t) x) (↑↑(p' t) x) (↑↑(a' t) x)) μ`; `MeasureTheory.IntegrableOn (fun t => ∫ (x : X), Φ t x ∂μ + ∫ (x : X), Part7.flowCost (H x) (Rmax x t) (↑↑(σ' t) x) (↑↑(p' t) x) (↑↑(a' t) x) ∂μ) (Set.Icc 0 T) MeasureTheory.volume`.
 
@@ -1346,7 +1346,7 @@ Applied in `Part7.Example.damage_of_yielding_body`.
 
 Look at: integral, division.
 
-Rests on: `Part7.FlowsAt`, `Part7.TrialFlowsAt`, `Part7.flowCost`, `Part7.IsModulus`, `Part7.Body.IsMetalRun`, `Part7.Body.IsTrialRun`, `Part7.HarmGapLE`, `Part7.Body`, `Part7.Body.compliance`, `Part7.Body.Balances`, `Part7.Body.IsRun`, `Part7.Body.IsResidual`, `Part7.Body.energy`.
+Rests on: `Part7.FlowsAt`, `Part7.TrialFlowsAt`, `Part7.flowCost`, `Part7.IsModulus`, `Part7.Body.IsMetalRun`, `Part7.Body.IsTrialRun`, `Part7.HarmGapLE`, `Part7.Body`, `Part7.Body.Balances`, `Part7.Body.IsRun`, `Part7.Body.IsResidual`, `Part7.Body.energy`.
 
 Conditions: `MeasureTheory.SFinite μ`; `0 ≤ T`; `0 < k`; `0 ≤ s`; `∀ (x : X), 0 ≤ w x`; `∀ (x : X), 0 < δmin x`; `∀ (x : X), ∀ t ∈ Set.Ioo 0 T, δmin x ≤ δ x t`; `Part7.IsModulus μ H Hmax`; `∀ t ∈ Set.Ioo 0 T, ∀ᵐ (x : X) ∂μ, R x t ∈ Set.Icc (Rmin x t) (Rmax x t)`; `A.IsMetalRun D H R Q m T u σ c q p a`; `∀ t ∈ Set.Ioo 0 T, ∀ᵐ (x : X) ∂μ, (↑↑(σ t) x, ↑↑(q t) x) ∈ M x t`; `A.IsTrialRun D H Rmin Q m T u' σ' c' q' p' a'`; `A.IsResidual ρ (c' 0 - c 0)`; `∀ t ∈ Set.Ioo 0 T, ∀ᵐ (x : X) ∂μ, Part7.HarmGapLE (M x t) (fun x_1 y => k * (w x * (s * ‖y‖ / δmin x))) (↑↑(σ' t) x) (↑↑(q' t) x) (Φ t x)`; `∀ t ∈ Set.Ioo 0 T, MeasureTheory.Integrable (Φ t) μ`; `∀ t ∈ Set.Ioo 0 T, MeasureTheory.Integrable (fun x => Part7.flowCost (H x) (Rmax x t) (↑↑(σ' t) x) (↑↑(p' t) x) (↑↑(a' t) x)) μ`; `MeasureTheory.IntegrableOn (fun t => ∫ (x : X), Φ t x ∂μ + ∫ (x : X), Part7.flowCost (H x) (Rmax x t) (↑↑(σ' t) x) (↑↑(p' t) x) (↑↑(a' t) x) ∂μ) (Set.Icc 0 T) MeasureTheory.volume`; `∀ t ∈ Set.Ioo 0 T, MeasureTheory.Integrable (fun x => w x * (s * ‖↑↑(q t) x‖ / δ x t)) μ`; `MeasureTheory.Integrable (Function.uncurry fun t x => w x * (s * ‖↑↑(q t) x‖ / δ x t)) ((MeasureTheory.volume.restrict (Set.Ioc 0 T)).prod μ)`.
 
@@ -1406,7 +1406,7 @@ Applied in `Part7.Example.damage_of_steady_body`.
 
 Look at: integral, division.
 
-Rests on: `Part7.FlowsAt`, `Part7.IsModulus`, `Part7.Body.IsMetalRun`, `Part7.HarmGapLE`, `Part7.Body`, `Part7.Body.compliance`, `Part7.Body.Balances`, `Part7.Body.IsRun`, `Part7.Body.energy`.
+Rests on: `Part7.FlowsAt`, `Part7.IsModulus`, `Part7.Body.IsMetalRun`, `Part7.HarmGapLE`, `Part7.Body`, `Part7.Body.Balances`, `Part7.Body.IsRun`, `Part7.Body.energy`.
 
 Conditions: `MeasureTheory.SFinite μ`; `0 < T`; `0 < k`; `Part7.IsModulus μ H Hmax`; `A.IsMetalRun D H R (fun x => P) (fun x => e) T u σ c q p a`; `A.Balances σ₀ P`; `∀ t ∈ Set.Ioo 0 T, ∀ᵐ (x : X) ∂μ, ‖D (↑↑σ₀ x)‖ ≤ R x t`; `∀ t ∈ Set.Ioo 0 T, ∀ᵐ (x : X) ∂μ, (↑↑(σ t) x, ↑↑(q t) x) ∈ N x`; `∀ᵐ (x : X) ∂μ, Part7.HarmGapLE (N x) (fun x_1 y => k * (w x * (s * ‖y‖ / δmin x))) (↑↑σ₀ x) 0 (Γ x)`; `MeasureTheory.Integrable Γ μ`; `∀ t ∈ Set.Ioo 0 T, MeasureTheory.Integrable (fun x => w x * (s * ‖↑↑(q t) x‖ / δmin x)) μ`; `MeasureTheory.Integrable (Function.uncurry fun t x => w x * (s * ‖↑↑(q t) x‖ / δmin x)) ((MeasureTheory.volume.restrict (Set.Ioc 0 T)).prod μ)`.
 
@@ -1443,7 +1443,7 @@ Applied in `Part7.Example.creepWork_of_locked_body`.
 
 Look at: integral, division.
 
-Rests on: `Part7.FlowsAt`, `Part7.IsModulus`, `Part7.Body.IsMetalRun`, `Part7.Body`, `Part7.Body.compliance`, `Part7.Body.Balances`, `Part7.Body.IsRun`, `Part7.Body.energy`.
+Rests on: `Part7.FlowsAt`, `Part7.IsModulus`, `Part7.Body.IsMetalRun`, `Part7.Body`, `Part7.Body.Balances`, `Part7.Body.IsRun`, `Part7.Body.energy`.
 
 Conditions: `0 < T`; `Part7.IsModulus μ H Hmax`; `A.IsMetalRun D H R (fun x => 0) (fun x => e) T u σ c q p a`; `MeasureTheory.IntegrableOn (fun t => ∫ (x : X), inner ℝ (↑↑(σ t) x) (↑↑(q t) x) ∂μ) (Set.Icc 0 T) MeasureTheory.volume`.
 
@@ -1474,7 +1474,7 @@ Applied in `Part7.Example.creepStrain_of_locked_body`.
 
 Look at: integral, division.
 
-Rests on: `Part7.FlowsAt`, `Part7.IsModulus`, `Part7.Body.IsMetalRun`, `Part7.Body`, `Part7.Body.compliance`, `Part7.Body.Balances`, `Part7.Body.IsRun`, `Part7.Body.energy`.
+Rests on: `Part7.FlowsAt`, `Part7.IsModulus`, `Part7.Body.IsMetalRun`, `Part7.Body`, `Part7.Body.Balances`, `Part7.Body.IsRun`, `Part7.Body.energy`.
 
 Conditions: `MeasureTheory.SFinite μ`; `0 < T`; `0 < s`; `0 < S`; `MonotoneOn f (Set.Ici 0)`; `0 ≤ f S`; `Part7.IsModulus μ H Hmax`; `0 < μ.real Z`; `μ Z ≠ ⊤`; `A.IsMetalRun D H R (fun x => 0) (fun x => e) T u σ c q p a`; `∀ t ∈ Set.Ioo 0 T, ∀ᵐ (x : X) ∂μ, inner ℝ (↑↑(σ t) x) (↑↑(q t) x) = ‖D (↑↑(σ t) x)‖ * ‖↑↑(q t) x‖ ∧ s * ‖↑↑(q t) x‖ ≤ f (‖D (↑↑(σ t) x)‖ / s)`; `∀ t ∈ Set.Ioo 0 T, MeasureTheory.Integrable (fun x => s * ‖↑↑(q t) x‖) (μ.restrict Z)`; `MeasureTheory.Integrable (Function.uncurry fun t x => s * ‖↑↑(q t) x‖) ((MeasureTheory.volume.restrict (Set.Ioc 0 T)).prod (μ.restrict Z))`; `MeasureTheory.IntegrableOn (fun t => ∫ (x : X), inner ℝ (↑↑(σ t) x) (↑↑(q t) x) ∂μ) (Set.Icc 0 T) MeasureTheory.volume`.
 
@@ -1909,7 +1909,7 @@ rate `σ`. Its stress tends to `6 / (5 + k)`: 9 % more creep for `k = 1/2`, 20 %
 
 Look at: division.
 
-Rests on: `Part7.stress`, `Part7.IsHistory`, `Part7.couplingOf`, `Part7.sectionMatrix`, `Part7.extra`, `Part7.extraStrain`, `Part7.threeFibres`.
+Rests on: `Part7.stress`, `Part7.IsHistory`, `Part7.couplingOf`, `Part7.sectionMatrix`, `Part7.extraStrain`, `Part7.threeFibres`.
 
 Conditions: `0 ≤ k`; `k < 1`.
 
@@ -1935,7 +1935,7 @@ section stays plane and the stresses do not change. In this steady state the fir
 
 Look at: real power, division.
 
-Rests on: `Part7.extra`, `Part7.extraStrain`, `Part7.threeFibres`, `Part7.steadyExtra`.
+Rests on: `Part7.steadyExtra`.
 
 Conditions: `0 ≤ k`; `k < 1`; `0 < n`.
 
@@ -2393,7 +2393,7 @@ of tubes are reduced.
 
 Look at: integral, square root, real power, division.
 
-Rests on: `Part7.vonMises`, `Part7.steadyTube`.
+Rests on: `Part7.steadyTube`.
 
 Conditions: `0 < a`; `a < b`; `0 < p`; `0 < n`; `r ∈ Set.Icc a b`.
 
@@ -2526,7 +2526,7 @@ Applied in `Part7.Example.displacement_of_body`.
 
 Look at: integral, division.
 
-Rests on: `Part7.GapLE`, `Part7.Body`, `Part7.Body.compliance`, `Part7.Body.Balances`, `Part7.Body.IsRun`, `Part7.Body.IsHistory`, `Part7.Body.IsResidual`, `Part7.Body.energy`.
+Rests on: `Part7.GapLE`, `Part7.Body`, `Part7.Body.Balances`, `Part7.Body.IsRun`, `Part7.Body.IsHistory`, `Part7.Body.IsResidual`, `Part7.Body.energy`.
 
 Conditions: `0 ≤ T`; `0 < k`; `B.Balances σP P`; `∀ᵐ (x : X) ∂μ, (B.S x) (↑↑σP x) = ↑↑(B.strain uP) x`; `B.IsHistory Q m T u σ c r`; `∀ t ∈ Set.Ioo 0 T, ∀ᵐ (x : X) ∂μ, (↑↑(σ t) x, ↑↑(r t) x) ∈ M x t`; `B.IsRun (fun t => Q t + k • P) m T u' σ' c' r'`; `B.IsResidual ρ (c' 0)`; `∀ t ∈ Set.Ioo 0 T, ∀ᵐ (x : X) ∂μ, Part7.GapLE (M x t) (↑↑(σ' t) x) (↑↑(r' t) x) (Φ t x)`; `∀ t ∈ Set.Ioo 0 T, MeasureTheory.Integrable (Φ t) μ`; `MeasureTheory.IntegrableOn (fun t => ∫ (x : X), Φ t x ∂μ) (Set.Icc 0 T) MeasureTheory.volume`.
 
@@ -2560,7 +2560,7 @@ Applied in `Part7.Example.damage_of_body`.
 
 Look at: integral, division.
 
-Rests on: `Part7.HarmGapLE`, `Part7.Body`, `Part7.Body.compliance`, `Part7.Body.Balances`, `Part7.Body.IsRun`, `Part7.Body.IsHistory`, `Part7.Body.IsResidual`, `Part7.Body.energy`.
+Rests on: `Part7.HarmGapLE`, `Part7.Body`, `Part7.Body.Balances`, `Part7.Body.IsRun`, `Part7.Body.IsHistory`, `Part7.Body.IsResidual`, `Part7.Body.energy`.
 
 Conditions: `0 ≤ T`; `0 < k`; `B.IsHistory Q m T u σ c r`; `∀ t ∈ Set.Ioo 0 T, ∀ᵐ (x : X) ∂μ, (↑↑(σ t) x, ↑↑(r t) x) ∈ M x t`; `B.IsRun Q m T u' σ' c' r'`; `B.IsResidual ρ (c' 0)`; `∀ t ∈ Set.Ioo 0 T, ∀ᵐ (x : X) ∂μ, Part7.HarmGapLE (M x t) (fun a b => k * g x t a b) (↑↑(σ' t) x) (↑↑(r' t) x) (Φ t x)`; `∀ t ∈ Set.Ioo 0 T, MeasureTheory.Integrable (Φ t) μ`; `MeasureTheory.IntegrableOn (fun t => ∫ (x : X), Φ t x ∂μ) (Set.Icc 0 T) MeasureTheory.volume`; `∀ t ∈ Set.Ioo 0 T, MeasureTheory.Integrable (fun x => g x t (↑↑(σ t) x) (↑↑(r t) x)) μ`; `MeasureTheory.IntegrableOn (fun t => ∫ (x : X), g x t (↑↑(σ t) x) (↑↑(r t) x) ∂μ) (Set.Icc 0 T) MeasureTheory.volume`.
 
@@ -2600,7 +2600,7 @@ Applied in `Part7.Example.displacement_as_harm_of_body`.
 
 Look at: integral.
 
-Rests on: `Part7.Body`, `Part7.Body.compliance`, `Part7.Body.Balances`, `Part7.Body.IsRun`, `Part7.Body.IsHistory`.
+Rests on: `Part7.Body`, `Part7.Body.Balances`, `Part7.Body.IsRun`, `Part7.Body.IsHistory`.
 
 Conditions: `0 ≤ T`; `B.Balances σP P`; `∀ᵐ (x : X) ∂μ, (B.S x) (↑↑σP x) = ↑↑(B.strain uP) x`; `B.IsHistory Q m T u σ c r`; `MeasureTheory.IntegrableOn (fun t => ∫ (x : X), inner ℝ (↑↑σP x) (↑↑(r t) x) ∂μ) (Set.Icc 0 T) MeasureTheory.volume`.
 
@@ -2630,7 +2630,7 @@ Applied in `Part7.Example.damage_of_body`.
 
 Look at: integral, division.
 
-Rests on: `Part7.HarmGapLE`, `Part7.Body`, `Part7.Body.compliance`, `Part7.Body.Balances`, `Part7.Body.IsRun`, `Part7.Body.IsHistory`, `Part7.Body.IsResidual`, `Part7.Body.energy`.
+Rests on: `Part7.HarmGapLE`, `Part7.Body`, `Part7.Body.Balances`, `Part7.Body.IsRun`, `Part7.Body.IsHistory`, `Part7.Body.IsResidual`, `Part7.Body.energy`.
 
 Conditions: `MeasureTheory.SFinite μ`; `0 ≤ T`; `0 < k`; `0 ≤ s`; `∀ (x : X), 0 ≤ w x`; `∀ (x : X), 0 < δmin x`; `∀ (x : X), ∀ t ∈ Set.Ioo 0 T, δmin x ≤ δ x t`; `B.IsHistory Q m T u σ c r`; `∀ t ∈ Set.Ioo 0 T, ∀ᵐ (x : X) ∂μ, (↑↑(σ t) x, ↑↑(r t) x) ∈ M x t`; `B.IsRun Q m T u' σ' c' r'`; `B.IsResidual ρ (c' 0)`; `∀ t ∈ Set.Ioo 0 T, ∀ᵐ (x : X) ∂μ, Part7.HarmGapLE (M x t) (fun x_1 y => k * (w x * (s * ‖y‖ / δmin x))) (↑↑(σ' t) x) (↑↑(r' t) x) (Φ t x)`; `∀ t ∈ Set.Ioo 0 T, MeasureTheory.Integrable (Φ t) μ`; `MeasureTheory.IntegrableOn (fun t => ∫ (x : X), Φ t x ∂μ) (Set.Icc 0 T) MeasureTheory.volume`; `∀ t ∈ Set.Ioo 0 T, MeasureTheory.Integrable (fun x => w x * (s * ‖↑↑(r t) x‖ / δ x t)) μ`; `MeasureTheory.Integrable (Function.uncurry fun t x => w x * (s * ‖↑↑(r t) x‖ / δ x t)) ((MeasureTheory.volume.restrict (Set.Ioc 0 T)).prod μ)`.
 
@@ -3098,17 +3098,6 @@ Part7.sectionMatrix.{u_1} {ι : Type u_1} [Fintype ι] (W y : ι → ℝ) (i j :
   W j * (1 / ∑ k, W k + y i * y j / ∑ k, W k * y k ^ 2)
 ```
 
-### `Part7.extra`
-
-How much more than the applied stress the outer fibres carry, in the example `E2`.
-
-Look at: division.
-
-```lean
-Part7.extra (k t : ℝ) : ℝ :=
-  (1 - k) / (5 + k) * (1 - Real.exp (-((5 + k) / 6) * t))
-```
-
 ### `Part7.extraStrain`
 
 The integral of `extra` over time.
@@ -3360,18 +3349,6 @@ Part7.Body.{u_4, u_5, u_6} (X : Type u_4) (U : Type u_5) (V : Type u_6) [Measura
   bounded : ∀ᵐ (x : X) ∂μ, ‖S x‖ ≤ C
   symm : ∀ᵐ (x : X) ∂μ, ∀ (a b : V), inner ℝ ((S x) a) b = inner ℝ a ((S x) b)
   coercive : ∀ᵐ (x : X) ∂μ, ∀ (a : V), s * ‖a‖ ^ 2 ≤ inner ℝ ((S x) a) a
-```
-
-### `Part7.Body.compliance`
-
-The elastic strain of a field of stress.
-
-```lean
-Part7.Body.compliance.{u_1, u_2, u_3} {X : Type u_1} {U : Type u_2} {V : Type u_3}
-  [MeasurableSpace X] {μ : MeasureTheory.Measure X} [AddCommGroup U] [_root_.Module ℝ U]
-  [NormedAddCommGroup V] [InnerProductSpace ℝ V] (B : Part7.Body X U V μ) :
-  ↥(MeasureTheory.Lp V 2 μ) →ₗ[ℝ] ↥(MeasureTheory.Lp V 2 μ) :=
-  { toFun := fun f => MeasureTheory.MemLp.toLp (fun x => (B.S x) (↑↑f x)) ⋯, map_add' := ⋯, map_smul' := ⋯ }
 ```
 
 ### `Part7.Body.Balances`
