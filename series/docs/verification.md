@@ -35,7 +35,7 @@ reworded at any time, and a reader checks what it says.
 | `claims.py`, an aid that stops nothing | In a part with a `claims.toml`: a sentence that repeats a result without one of its Lean conditions | A claim with all the conditions and the wrong conclusion. A slip anywhere else |
 | `readings.py`, an aid that stops nothing | A reader who misses faults that are known to be there, a repaired fault that comes back | What every reader misses |
 | `papers.py text --check` | A `printed.md` that is not what the paper prints | |
-| `links.py` | An equation, claim or formula that names no source, and a derivation that nothing uses | A source that does not support the claim |
+| `links.py` | An equation, claim or formula that names no source, something "known" without a citation, and a derivation that nothing uses | A source that does not support the claim |
 | `wording.py` | Two words that run together in print, a statement or a list that is cut in the middle of a sentence, and code that is printed as text. A heading that is a question or a clause, a paper that speaks of the series, "we", and contractions ([`style.md`](style.md)) | Every other slip in a sentence, and every other fault of style |
 | `symbolic/` | A slip in the algebra: SymPy derives each formula again, apart from Lean | A wrong equation at the start |
 | `tests/`, `checks/` | A solver that disagrees with a closed form, a bound or another program | An error that both sides share |

@@ -49,6 +49,7 @@ from papers import PAPERS, Paper, papers
 KINDS = ("result", "equation", "claim", "code")
 SOURCES = ("lean", "algebra", "test", "study", "given")
 GIVEN = ("definition", "assumption", "data", "known")
+CITATION = re.compile(r"\[@[\w-]+|arXiv:\d|https://")
 STEPS = ("step", "check")
 LEAN_NAME = re.compile(
     r"^(?:noncomputable )?(?:theorem|def|structure|abbrev) (?P<name>[^\s:({\[]+)", re.M
@@ -223,6 +224,8 @@ class Links:
         given = entry.get("given", "")
         if given and given.split(":")[0] not in GIVEN:
             yield f"`given` begins with one of {', '.join(GIVEN)} and a colon"
+        if given.startswith("known") and not CITATION.search(given):
+            yield "something known names its citation: [@key], an arXiv number or an address"
         if kind == "result":
             if entry.get("id") not in self.results:
                 yield "there is no such numbered result"

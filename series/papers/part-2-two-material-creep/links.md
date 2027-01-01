@@ -50,7 +50,7 @@ confirms them apart from Lean, and what stands behind everything else.
 |  | After elastic loading with rho = E_2 / E_1 the stresses are those of the steady state throughout (Appendix A) | Lean: `twoBar_norton_matched`; test: `test_two_bar.py: test_matching_moduli_leave_nothing_to_redistribute` |
 |  | Monotonic redistribution does not extend to three or more bars: one computed example (Sections 3 and 4) | study: `graded_loading` |
 |  | The single-point equation is nearly exact for the case of the figure (Section 4) | study: `history` |
-|  | The energy bound on the deflection of Boyle and Spence, their Result 2 (Section 3) | known: Boyle and Spence (1983), Sections 8.1 to 8.3; quoted and not proved here |
+|  | The energy bound on the deflection of Boyle and Spence, their Result 2 (Section 3) | known: [@boylespence1983, Sections 8.1 to 8.3], quoted and not proved here |
 |  | After elastic loading U(s*) - U(s(0)) is P S (Section 3, Appendix A) | Lean: `elastic_energy_difference`; computer algebra: `bars.py: elastic start: U(s*) - U(s(0)) = sum phi_i E_i q_i^2 / 2` |
 |  | Which of the two bounds on the total strain is the smaller for a thin layer (Section 3) | Lean: `spread_lt_energy_iff`, `energy_over_spread`, `energy_over_spread_thin`; computer algebra: `bars.py: two bars: S = phi_2 E_2 Z q_2^2 / (2 P)`, `bars.py: two bars: (n + 2) S + q_1 has the sign of q_2 ((n + 2) (phi_1 E_1 + phi_2 E_2) q_2 - 2 P)` |
 |  | A layer sheds stress if its strength relative to the bulk is higher in tension than in creep (Section 4) | Lean: `layer_allowance_pos_iff`; computer algebra: `two_bar.py: allowance = Z P phi1 (tau - rho) / (E2 (phi1 + phi2 tau) (phi1 + phi2 rho))` |

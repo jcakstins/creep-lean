@@ -361,7 +361,7 @@ study = ["one property at a time"]
 
 [[claim]]
 what = "Taking the load off and bringing it back without creep brings back the stress that was there"
-given = "known: the elastic answer is linear in the load"
+given = "assumption: linear elasticity, so that the elastic answer is linear in the load"
 study = ["dwells"]
 
 [[claim]]
@@ -384,7 +384,7 @@ lean = [
 
 [[claim]]
 what = "A swelling of 0.01 % changes the stress of a thin layer that is held in one direction by the modulus times it"
-given = "known: Hooke's law for a bar whose strain is held"
+given = "assumption: Hooke's law, for a bar whose strain is held"
 
 [[claim]]
 what = "The creep law, the moduli, the yield stresses and the ductilities of Type 316H steel"

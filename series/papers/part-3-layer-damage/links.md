@@ -37,7 +37,7 @@ confirms them apart from Lean, and what stands behind everything else.
 |  | A slice that hardens later than the face leads the section until it hardens (Section 6) | Lean: `bars_creepStrain_eq`; test: `test_damage.py: test_a_slice_that_hardens_later_leads_until_then` |
 |  | Once both layers are steady, the layer that was hard before loading has crept more by (sigma_S(0) - P) / E (Section 3) | computer algebra: `damage.py: with both layers at the final steady state, c_S - c_L = (sigma_S(0) - P) / E` |
 |  | The stress of a layer that was hard before loading and starts above its steady-state stress falls and tends to it (Section 3) | Lean: `twoBar_bounds`, `twoBar_tendsto`; test: `test_damage.py: test_a_layer_hard_before_loading_leads_the_specimen` |
-|  | The start over-strains and the start stresses of layers carburised before loading (Section 3) | known: Part II, its cases, from published tensile data; read from its results.json |
+|  | The start over-strains and the start stresses of layers carburised before loading (Section 3) | data: the cases of Part II, from published tensile data; read from its results.json |
 |  | The size of the lag at 240 and 100 MPa for the two published layers of the High Mn cast (Section 3) | study: `carburised_in_service` |
 |  | Creep strength is proportional to hardness (Section 4) | assumption: no direct support; stated with the claim that rests on it |
 |  | The stress exponent of the ductility (Section 4) | data: Spindler (2006), fitted to another cast |

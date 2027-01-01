@@ -73,10 +73,10 @@ confirms them apart from Lean, and what stands behind everything else.
 |  | In the end both thin layers have the stress P s_c^(1/n), and their creep strains differ by P (1 / E_B - 1 / E_L) | computer algebra: `layer.py: y^n / S = 1 at y = S^(1/n)`, `layer.py: the two creep strains then differ by P / E_B - P / E_L`; test: `test_thin.py: test_in_the_end_the_two_layers_differ_by_the_difference_of_two_elastic_strains`; study: `thin layer` |
 |  | No fibre of a section in tension goes into compression | Lean: `no_compression`; test: `test_tension.py: test_the_face_of_a_layer_that_grows_inwards_creeps_least` |
 |  | The modulus does nothing if it grows after the load | Lean: `IsLayered.gain`; study: `one property at a time` |
-|  | Taking the load off and bringing it back without creep brings back the stress that was there | known: the elastic answer is linear in the load; study: `dwells` |
+|  | Taking the load off and bringing it back without creep brings back the stress that was there | assumption: linear elasticity, so that the elastic answer is linear in the load; study: `dwells` |
 |  | A bar above the yield stress: the layer that was there before starts at its own yield stress and creeps far more | test: `test_bars.py: test_plastic_flow_can_take_the_layer_past_the_bound_for_a_metal_that_only_creeps`; study: `bars above yield` |
 |  | Each theorem with conditions is applied to a case that is written out | Lean: `Example.lag_applies`, `Example.yield_applies`, `Example.slowest_fibre_applies`, `Example.ductility_applies`, `Example.displacement_of_yield_applies`, `Example.steady_yield_applies` |
-|  | A swelling of 0.01 % changes the stress of a thin layer that is held in one direction by the modulus times it | known: Hooke's law for a bar whose strain is held |
+|  | A swelling of 0.01 % changes the stress of a thin layer that is held in one direction by the modulus times it | assumption: Hooke's law, for a bar whose strain is held |
 |  | The creep law, the moduli, the yield stresses and the ductilities of Type 316H steel | data: the author's thesis [@cakstins2020] |
 
 ## Code

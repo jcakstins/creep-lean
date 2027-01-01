@@ -274,7 +274,7 @@ study = ["history"]
 
 [[claim]]
 what = "The energy bound on the deflection of Boyle and Spence, their Result 2 (Section 3)"
-given = "known: Boyle and Spence (1983), Sections 8.1 to 8.3; quoted and not proved here"
+given = "known: [@boylespence1983, Sections 8.1 to 8.3], quoted and not proved here"
 
 [[claim]]
 what = "After elastic loading U(s*) - U(s(0)) is P S (Section 3, Appendix A)"

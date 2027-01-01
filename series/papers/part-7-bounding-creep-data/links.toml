@@ -334,7 +334,7 @@ algebra = ["one_displacement.py: ds_i / dc_j = E_i b_i phi_j b_j E_j / K, less E
 
 [[claim]]
 what = "The strain at a point is no good question in a solid: its unit load is concentrated by every finer mesh, and its bound can grow"
-given = "known: the displacement under a point load on a solid in three dimensions has no limit as the mesh is refined"
+given = "known: the displacement in a solid in three dimensions grows as 1/r towards a point load (Favata, On the Kelvin problem, arXiv:1202.1719, Eq. 8), so that it has no limit as the mesh is refined"
 
 [[claim]]
 what = "A history also exists for loads that jump, for rates that depend on the past and for metal that yields"
@@ -550,7 +550,7 @@ algebra = ["weak_form.py: div (sigma v) = sigma : epsilon(v) + v . div sigma"]
 
 [[claim]]
 what = "The divergence theorem gives the weak form for bodies of other shapes"
-given = "known: the divergence theorem for bodies with a boundary that is smooth in parts"
+given = "known: the divergence theorem for bodies with a boundary that is smooth in parts (Encyclopedia of Mathematics, Divergence theorem, Remark 2, https://encyclopediaofmath.org/wiki/Divergence_theorem)"
 
 [[claim]]
 what = "Two fields of damage with the same weight in every region are the same at almost every point"
@@ -697,7 +697,6 @@ algebra = [
     "one_run.py: Lame: the strains fit together",
     "one_run.py: Lame: the mean hoop strain of the wall",
 ]
-given = "known: Lamé's solution"
 
 [[claim]]
 what = "A slice of another modulus is a slice of the modulus 1 in other variables, with the same work"
@@ -814,7 +813,7 @@ lean = ["ductilityExhaustion_le_of_yielding"]
 
 [[claim]]
 what = "Every statement with conditions on functions or for all times is applied to a case that is written out"
-given = "known: `statements.py --all-applied` finds the example of each in lean/Part7/Example.lean"
+given = "data: statements.md names the example of each statement, and `statements.py --all-applied` checks it"
 
 # The code
 

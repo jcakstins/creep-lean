@@ -163,7 +163,7 @@ test = ["test_damage.py: test_a_layer_hard_before_loading_leads_the_specimen"]
 
 [[claim]]
 what = "The start over-strains and the start stresses of layers carburised before loading (Section 3)"
-given = "known: Part II, its cases, from published tensile data; read from its results.json"
+given = "data: the cases of Part II, from published tensile data; read from its results.json"
 
 [[claim]]
 what = "The size of the lag at 240 and 100 MPa for the two published layers of the High Mn cast (Section 3)"

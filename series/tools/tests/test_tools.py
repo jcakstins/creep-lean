@@ -382,6 +382,12 @@ class Links(PaperCase):
         self.replace("links.toml", 'algebra = ["rate.py: y x = 1"]\n', "")
         self.assertIn("nothing but Lean confirms it", self.problems())
 
+    def test_something_known_without_a_citation(self):
+        self.replace("links.toml", '"definition: of y"', '"known: the rate of a bar"')
+        self.assertIn("something known names its citation", self.problems())
+        self.replace("links.toml", "of a bar", "of a bar [@boyle1983]")
+        self.assertEqual(self.problems(), "")
+
 
 CLAIMS = """
 [conditions."no primary load"]
