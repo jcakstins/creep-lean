@@ -1,4 +1,4 @@
-<p class="lead">In a hold at high temperature a thermal stress relaxes, and the crack that it drives slows down. The creep rate that causes the relaxation also causes the growth. This page treats a dwell without a primary stress and with a constant follow-up factor. It proves a bound on the growth load that holds for every creep law, adds the transient at the crack tip after loading, and finds the creep rate that is most severe if creep follows the Norton law.</p>
+<p class="lead">In a hold at high temperature a thermal stress relaxes, and the crack that it drives slows down. The creep rate that causes the relaxation also causes the growth. This page treats a dwell without a primary stress, with a constant follow-up factor and a stress that is at no time compressive. It proves a bound on the growth load that holds for every creep law, and adds the transient at the crack tip after loading. Without this transient it finds the creep rate that is most severe if creep follows the Norton law.</p>
 
 <h2>Creep work of a dwell</h2>
 <p>The wall has the stress $\startstress$ at the place of the crack when the hold begins. It is caused by a difference in temperature or by a residual strain, and no external load maintains it. Creep strain replaces elastic strain, and the surrounding structure adds elastic follow-up ([[elastic-follow-up]]):</p>
@@ -61,7 +61,7 @@ $\bar\pointpower$ | mean of the creep power per volume over the dwell | MJ/(m³ 
 <ol>
 <li>The elastic energy at the start is $300^2/(2\times184\,600)=0.244$ MJ/m³.</li>
 <li>The bound is $0.244^{0.85}\times1000^{0.15}=0.301\times2.82=0.85$ h (MJ/(m³ h))$^{0.85}$.</li>
-<li>With the mean Norton creep law of Type 316H steel at 550 °C ([[@coules-2020]]) the growth load is 0.53, and the stress relaxes to 0.58 of its initial value.</li>
+<li>With Norton creep by the secondary part of a published mean law for Type 316H steel at 550 °C ([[@coules-2020]]) the growth load is 0.53, and the stress relaxes to 0.58 of its initial value.</li>
 </ol>
 <figure data-figure="dwell-growth"></figure>
 <p>The creep rate can be changed in the graph by a factor of ten thousand. The growth load stays below the bound, for Norton creep and for primary creep. The table gives the growth load as a part of the bound for a published law with primary and secondary creep, for dwells from 300 MPa.</p>
@@ -72,7 +72,7 @@ relaxationratio
 <p>In these cases the bound is too high by a factor of about two to three. It increases with the length of the dwell only as $\dwelltime^{\,1-\growthexponent}$, by a factor of 1.4 for a dwell ten times as long.</p>
 
 <h2>Dwell with a primary stress</h2><status kind="computed"></status>
-<p>The bound does not hold if a part $\primarystress$ of the stress balances an external load. This part does not relax, and the external load supplies work as long as the hold lasts. The table compares dwells of 10 000 h from 300 MPa with $\followup=1$ and Norton creep with $n=8.2$. The growth loads are in h (MJ/(m³ h))$^{0.85}$.</p>
+<p>The bound does not hold if a part $\primarystress$ of the stress balances an external load. This part does not relax, and the external load supplies work as long as the hold lasts. The stress follows equation [[elastic-follow-up:e7]] of [[elastic-follow-up]] in place of [[:e1]]. The table compares dwells of 10 000 h from 300 MPa with $\followup=1$ and Norton creep with $n=8.2$. The growth loads are in h (MJ/(m³ h))$^{0.85}$.</p>
 <symbols>
 primarystress
 n
@@ -128,7 +128,7 @@ $z$ | $y-1$ | none
 <h3>Example: one crack and one dwell</h3><status kind="computed"></status>
 <p>A single crack of 0.25 mm in bulk material with the ductility 21 % is exposed to the dwell of the example above. The driving lengths are $10.4\,\cracklength$ in creep with $n=8.2$ and $3.95\,\cracklength$ for the elastic crack. The constant is $\ductilegrowth=3$ mm/h at $\Cstar=1$ MJ/(m² h), for plane stress.</p>
 <ol>
-<li>The relaxation contributes at most 0.077 mm for every creep law.</li>
+<li>With this driving length the relaxation contributes at most 0.077 mm, whatever the creep rate is as a function of time. The driving length itself depends on the creep law: for $n=12$ it is $12.4\,\cracklength$, and the limit is 0.090 mm.</li>
 <li>The transient contributes at most 0.062 mm. It is not negligible after an elastic start.</li>
 <li>The sum is 0.14 mm, which is more than half of the depth. The driving lengths are then not constant. If both increase in proportion to the depth, the growth is at most 0.18 mm.</li>
 </ol>
@@ -173,7 +173,9 @@ worstratio
 <lean name="Part1.masterCurve"></lean>
 </details>
 <figure data-figure="growth-relaxation"></figure>
-<p>A small creep rate leaves the stress high but causes little creep. A large creep rate consumes the energy early and leaves the rest of the dwell without creep power. Between them lies the maximum. The table gives its place for $\growthexponent=0.85$ and its height as a part of the bound for every creep law.</p>
+<p>A small creep rate leaves the stress high but causes little creep. A large creep rate consumes the energy early and leaves the rest of the dwell without creep power. Between them lies the maximum.</p>
+<h3>Place and height of the maximum</h3><status kind="computed"></status>
+<p>The table gives the place of the maximum for $\growthexponent=0.85$ and its height as a part of the bound for every creep law.</p>
 <div class="scroll"><datatable file="load-history" name="worst"></datatable></div>
 <p>For $n=8.2$, $\startstress=300$ MPa, $\followup=1$ and the modulus of the example, the greatest growth load is 0.55 in a dwell of 1000 h and 0.78 in one of 10 000 h. The creep coefficient that gives it is 3.9 times the mean for 1000 h and 0.39 times the mean for 10 000 h. The highest creep rate of a scatter band is therefore not in every case the most severe one for the growth in a dwell without a primary stress.</p>
 
@@ -187,7 +189,7 @@ worstratio
 </ul>
 
 <h2>Exercises</h2>
-<p><b>1.</b> A crack of 0.5 mm in bulk material with 21 % ductility is exposed to a dwell of 500 h from 250 MPa with $\followup=3$. Use the constants of the examples and omit the transient. How much does the crack grow at most?</p>
+<p><b>1.</b> A crack of 0.5 mm in bulk material with 21 % ductility is exposed to a dwell of 500 h from 250 MPa without a primary stress and with $\followup=3$. Use the constants of the examples and omit the transient. How much does the crack grow at most?</p>
 <details class="more"><summary>Solution</summary>
 <p>The work is at most $3\times250^2/(2\times184\,600)=0.508$ MJ/m³. By [[:e5]] $\growthload\le0.508^{0.85}\times500^{0.15}=0.562\times2.54=1.43$. With $\drivinglength=10.4\times0.5\times10^{-3}=5.2\times10^{-3}$ m the growth is $3/0.21\times(5.2\times10^{-3})^{0.85}\times1.43=0.23$ mm for a constant driving length. This is not small compared with the depth. With $\drivinglength$ proportional to the depth, $\cracklength^{0.15}$ increases in proportion to the growth load, and the result is 0.29 mm.</p>
 </details>

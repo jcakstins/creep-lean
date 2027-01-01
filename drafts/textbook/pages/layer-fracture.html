@@ -1,4 +1,4 @@
-<p class="lead">A surface layer can be stronger and more brittle than the steel behind it. A crack that has passed the layer is still opened by the high stress of the layer. Under a condition on the geometry of the crack, this page bounds this effect on the stress intensity factor by an additional depth. An assessment with the properties of the bulk and this depth is then conservative. The page also states when a crack that becomes unstable in the layer stops in the bulk.</p>
+<p class="lead">A surface layer can be stronger and more brittle than the steel behind it. A crack that has passed the layer is still opened by the high stress of the layer. For a bulk stress that is uniform over the depth of the crack and an additional stress of the layer that does not increase with depth, this page bounds the effect on the stress intensity factor by an additional depth, under a condition on the geometry of the crack. In a wall that cannot rotate at the crack, an assessment with the properties of the bulk, this depth and the geometry factor of the actual depth is then conservative. The page also states when a crack that becomes unstable in the layer stops at the edge of the layer at the latest.</p>
 
 <h2>Stress of a strong layer</h2>
 <p>A layer of the depth $\layerdepth$ is bonded to the bulk. Both have the same strain. After creep or yielding the stronger layer therefore carries a higher stress, $\layerratio$ times that of the bulk. At the place of the crack, without the crack, the stress at the depth $x$ is $\sigma+\extrastress(x)$. The bulk stress $\sigma$ is uniform over the depth of the crack. The additional stress $\extrastress$ of the layer does not increase with depth. It may end at a sharp edge or decrease gradually.</p>
@@ -29,7 +29,7 @@ plasticityfactor
 <p>For a layer with a sharp edge that the crack has passed, $\cracklength\ge\layerdepth$, the additional length is $\extralength=\plasticityfactor\,(\layerratio-1)\,\layerdepth$.</p></div>
 <symbols>
 extralength
-equivalentdepth | The factor $\geometryfactor$ remains that of the actual depth
+equivalentdepth
 $\bar h$ | mean of the weight over the crack | 1/$\sqrt{\mathrm{m}}$
 $c$ | depth at which the weight passes its mean | m
 </symbols>
@@ -63,15 +63,15 @@ $c$ | depth at which the weight passes its mean | m
 <p>The effect of the layer remains after the crack has passed it, and decreases about in proportion to $\layerdepth/\cracklength$.</p>
 
 <h3>Cracks that violate the condition</h3><status kind="computed"></status>
-<p>The weight of the handbook formula is nearly constant over the first fifth of the crack and then increases to the tip. It crosses its mean once. In other geometries the weight can be higher at the surface than in the middle of the crack. Two cases are known in which the bound on the effect of the layer is exceeded slightly.</p>
+<p>The weight of the handbook formula is nearly constant over the first fifth of the crack and then increases to the tip. It crosses its mean once. In other geometries the weight can be higher at the surface than in the middle of the crack. Two cases are known in which the bound on the effect of the layer is exceeded.</p>
 <ul>
-<li>In a tube with a crack ten times as long as deep, the tabulated factors of [[@zerbst-2007(Table 5.1)]] give up to 1.02 of the bound for a crack of 0.8 of the wall, and at most 0.93 for cracks up to half of the wall.</li>
-<li>If the wall can rotate at the crack, as at an axial crack along the whole tube, estimates from handbook factors give up to 1.09 of the bound at 0.6 of the wall.</li>
+<li>In a tube with an inner radius of ten times the wall and a crack ten times as long as deep, the tabulated factors of [[@zerbst-2007(Table 5.1)]] give, for three stresses that decrease to zero at the tip, up to 1.02 of the bound for a crack of 0.8 of the wall, and at most 0.93 for cracks up to half of the wall.</li>
+<li>If the wall can rotate at the crack, the excess is larger and increases with the depth. For an axial crack along this whole tube, estimates from handbook factors give 1.03 of the bound at half of the wall and 1.09 at 0.6 of it. For a wall that is free to rotate they give 1.06 and 1.12. Deeper cracks were not calculated.</li>
 </ul>
-<p>In both comparisons the additional stress decreases over the whole depth of the crack. For such cracks the weight has to be examined before the bound is used.</p>
+<p>In both comparisons the additional stress decreases over the whole depth of the crack. A thin layer with a sharp edge was not calculated for these geometries. For such cracks the weight has to be examined before the bound is used.</p>
 
 <h2>Assessment with the properties of the bulk</h2>
-<p>A wall fails by fracture or by yielding of the section that remains, the ligament. The assessment diagram combines both ([[load-history]]). A state is acceptable while</p>
+<p>A wall fails by fracture or by yielding of the section that remains, the ligament. The assessment diagram combines both ([[load-history]]). If hardening is not taken into account, the assessment curve ends at $\loadratio=1$. A state is acceptable while</p>
 <eq id="e3">\toughnessratio\le\assessmentcurve(\loadratio),\qquad \toughnessratio=\frac{K}{\toughness},\qquad \loadratio=\frac{\load}{\limitload}</eq>
 <symbols>
 toughnessratio
@@ -80,7 +80,7 @@ loadratio
 load | Here per width of the wall, along the crack | MN/m
 limitload | Here per width of the wall | MN/m
 assessmentcurve
-wall
+wall | Here in m | m
 proofstress
 $\sigma_{\mathrm{y}}(x)$ | proof stress at the depth $x$ | MPa
 $\layerratio_{\mathrm{y}}$ | proof stress of the layer divided by that of the bulk | none
@@ -93,17 +93,19 @@ $\layerratio_{\mathrm{y}}$ | proof stress of the layer divided by that of the bu
 <p>The strength of the layer contributes only until the crack has passed it. Its stress then still opens the crack, but it no longer carries load in the ligament.</p>
 
 <div class="statement" id="assessment"><h3>Theorem: conservative assessment with the bulk</h3><status kind="proved" by="Part6.bulk_assessment_safe"></status>
-<p>Let the conditions of [[:e2]] hold for a crack with $\cracklength\lt\wall$. Let $\load\ge0$ and $\toughness\gt0$, let the proof stress in the ligament be nowhere below the constant $\proofstress\gt0$, and let the assessment curve not increase for $\loadratio\ge0$. If</p>
+<p>Let the conditions of [[:e2]] hold for a crack with its tip in the bulk and $\cracklength\lt\wall$, in a wall that cannot rotate at the crack. Let $\load\ge0$ and $\toughness\gt0$, let the proof stress in the ligament be nowhere below the constant $\proofstress\gt0$, and let the assessment curve not increase for $\loadratio\ge0$. If</p>
 <eq id="e5">\frac{\geometryfactor\,\sigma\sqrt{\pi\,\equivalentdepth}}{\toughness}\le\assessmentcurve\!\left(\frac{\load}{\proofstress\,(\wall-\cracklength)}\right)</eq>
-<p>then the state with the layer is acceptable by [[:e3]], with the actual $K$ of [[:e1]] and the actual limit load of the ligament.</p></div>
+<p>then the state with the layer is acceptable by [[:e3]], with the actual $K$ of [[:e1]] and the actual limit load, which is the proof stress integrated over the ligament.</p></div>
 <ol class="proof">
 <li><h4>Toughness ratio</h4><p>By [[:e2]] the actual $K$ is not greater than the one in [[:e5]]. The actual $\toughnessratio$ is at most the left side.</p></li>
-<li><h4>Load ratio</h4><p>The limit load with the layer is the integral of $\sigma_{\mathrm{y}}(x)\ge\proofstress$ over the ligament. It is at least $\proofstress\,(\wall-\cracklength)$, so the actual $\loadratio$ is at most that in [[:e5]].</p></li>
+<li><h4>Load ratio</h4><p>The wall cannot rotate at the crack, so the limit load with the layer is the integral of $\sigma_{\mathrm{y}}(x)\ge\proofstress$ over the ligament. It is at least $\proofstress\,(\wall-\cracklength)$, so the actual $\loadratio$ is at most that in [[:e5]].</p></li>
 <li><h4>Assessment curve</h4><p>The curve does not increase. At the smaller load ratio it is at least as high as at the larger one, and [[:e3]] follows.</p></li>
 </ol>
 <lean name="Part6.bulk_assessment_safe"></lean>
+<p>Lean contains the limit load as the integral of the proof stress over the ligament. That this is the limit load of the wall is a condition on the wall. If the wall can rotate at the crack, the ligament is bent as well and yields at a lower load. The assessment [[:e5]] is then not conservative in general.</p>
+<h3>Example: critical depth in the wall of a tube</h3><status kind="computed"></status>
 <figure data-figure="assessment-diagram"></figure>
-<p>In the graph the crack grows from 0.2 mm, the edge of the layer, and both ratios increase. At the values of the start the layer changes the critical depth only from 17.8 to 17.7 mm, because the critical crack is much deeper than the layer. At a high stress and a low toughness the critical depth is small and the layer matters more: for 170 MPa and 30 MPa√m it decreases from 3.1 to 2.5 mm.</p>
+<p>In the graph the crack grows from 0.2 mm, the edge of the layer, and the load ratio increases. Without the layer the toughness ratio increases as well. With the equivalent depth it first decreases, at the values of the start down to a crack of about $\extralength=0.34$ mm. At these values the layer changes the critical depth only from 17.8 to 17.7 mm, because the critical crack is much deeper than the layer. At a high stress and a low toughness the critical depth is small and the layer matters more: for 170 MPa and 30 MPa√m it decreases from 3.1 to 2.6 mm.</p>
 
 <h2>Arrest behind the layer</h2>
 <p>The toughness of a carburised layer is rarely known. A crack may become unstable in the layer at any depth and run towards the bulk. In the procedure such a crack stops at the first depth at which</p>
@@ -131,9 +133,9 @@ $y$ | square root of the relative depth $\cracklength/\layerdepth$ | none
 <lean name="Part6.run_stops_by_edge"></lean>
 <lean name="Part6.intensity_after_edge"></lean>
 <figure data-figure="arrest"></figure>
-<p>As long as the whole crack lies in the layer, all of it is opened by the stress $\layerratio\sigma$. Beyond the edge each further increment of the crack is opened only by $\sigma$, and $K$ first falls. By the second statement it does not exceed its value at the edge before the depth $(\layerratio-1)^2\layerdepth$.</p>
+<p>As long as the whole crack lies in the layer, all of it is opened by the stress $\layerratio\sigma$. Beyond the edge each further increment of the crack is opened only by $\sigma$. For $\layerratio\gt2$, $\plasticityfactor=1$ and a constant factor $\geometryfactor$ the bound [[:e2]] first falls. By the second statement it does not exceed the value at the edge before the depth $(\layerratio-1)^2\layerdepth$, and neither does $K$ if the conditions of [[:e2]] are met. In a geometry whose factor $\geometryfactor$ increases with the depth, as in the tube above, this range is shorter.</p>
 <h3>Example: arrest toughness that is sufficient</h3><status kind="computed"></status>
-<p>A layer of 0.2 mm carries its proof stress of 516 MPa. For a long shallow crack $\geometryfactor=1.12$, and at the edge $K=1.12\times516\times\sqrt{\pi\times0.2\times10^{-3}}=14.5$ MPa√m. With $\dynamicfactor=1.5$ an arrest toughness of 22 MPa√m is sufficient. For $\layerratio=2.7$ the second statement reaches to 2.9 times the depth of the layer, here 0.58 mm.</p>
+<p>A layer of 0.2 mm carries its proof stress of 516 MPa. For a long shallow crack $\geometryfactor=1.12$, and at the edge $K=1.12\times516\times\sqrt{\pi\times0.2\times10^{-3}}=14.5$ MPa√m. With $\dynamicfactor=1.5$ an arrest toughness of 22 MPa√m is sufficient. For $\layerratio=2.7$ the second statement reaches to 2.89 times the depth of the layer, here to 0.57 mm.</p>
 <p>If the bulk can arrest the crack, the toughness of the layer is not required. A crack in the layer is then taken to be as deep as the layer, and the bulk is assessed. After the arrest the crack can grow on by creep ([[^growth-load]]).</p>
 
 <h2>Limits</h2>
@@ -141,7 +143,9 @@ $y$ | square root of the relative depth $\cracklength/\layerdepth$ | none
 <li>The proof is for elastic stress. The effect of plasticity on the additional stress enters only through the factor $\plasticityfactor$.</li>
 <li>The stress of the bulk is uniform over the depth of the crack. A bulk stress that decreases with depth is not covered by the statements as they stand.</li>
 <li>The elastic properties of layer and bulk are equal. A stiffer layer carries more stress, which can be included in $\layerratio$.</li>
-<li>Stable tearing and residual stresses from other causes are not included.</li>
+<li>Stable tearing is not included.</li>
+<li>$K$ contains the stress of the bulk and the additional stress of the layer only. A tensile residual stress from another cause or a tensile thermal stress increases it.</li>
+<li>The limit load is that of a wall that cannot rotate at the crack.</li>
 <li>No published arrest toughness was found for Type 316H steel with a carburised surface or with creep damage. The fracture toughness is not the arrest toughness.</li>
 </ul>
 
