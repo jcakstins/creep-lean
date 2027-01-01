@@ -21,3 +21,10 @@ test("the envelope does not increase, is nowhere below the stress and touches it
     if (h === 0) top.forEach(([r, v]) => near(v, f(r), 1e-12, "no peaks"));
   }
 });
+
+test("the integral of the assumed power over the disc is finite below the printed exponent only", () => {
+  const ring = (n, k) => { const q = 2 - (n + 1) * model.POWER; return q === 0 ? Math.LN10 : (10 ** (-k * q) - 10 ** (-(k + 1) * q)) / q; }; // from 10^-(k+1) to 10^-k
+  for (const n of [3, 4, 4.9]) assert.ok(ring(n, 50) < ring(n, 0), `finite for ${n}`);
+  for (const n of [5, 5.1, 8]) assert.ok(ring(n, 50) >= ring(n, 0), `not finite for ${n}`);
+  near(model.HIGHEST, 5, 1e-12, "highest exponent");
+});
