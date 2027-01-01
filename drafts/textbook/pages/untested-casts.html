@@ -1,5 +1,5 @@
 <!-- known: d i j -->
-<p class="lead">A component is usually made of a cast on which no creep test was made. This page shows what tests on other casts state about it without an assumed distribution. The tested casts give a limit for all components of the new cast, and the number of tested casts alone determines the probability that the limit is exceeded.</p>
+<p class="lead">A component is usually made of a cast on which no creep test was made. This page shows what tests on other casts state about it without an assumed distribution. If the new cast is exchangeable with the tested ones, their scores give a limit for all components made of it. The number of tested casts then determines an upper bound on the probability that the limit is exceeded. The conditions on the components are stated in the two theorems.</p>
 
 <h2>Scores and exchangeable casts</h2>
 <p>A <em>score</em> is a number that is assigned to each cast by a rule that is fixed before the tests. A higher score is less favourable. An example is the scatter factor of [[damage-of-a-cast]], which follows from the life ratio and the ductility ratio of a creep test:</p>
@@ -108,7 +108,7 @@ liferatio
 ductilityratio
 </symbols>
 <h3>Example</h3><status kind="computed"></status>
-<p>Groups of 20 casts were drawn from a lognormal distribution of $\liferatio$ and $\ductilityratio$ with the means, the variances and the correlation of 83 creep tests on Type 304 steel at 593 °C ([[@sikka-1975]], [[@lee-2026]]). The first 19 casts of each group were treated as tested. In 3.6 % of 20,000 groups the damage of the last cast exceeded [[:bound]] with $j=1$ in at least one of the four components of [[damage-of-a-cast]] after 1000 hours. The proved limit is 5 %. For the single components the share is 3.5 % in the bar under constant stress, 0.66 % in the tube, 0.86 % in the plate and 0.11 % in the bar at constant length.</p>
+<p>Groups of 20 casts were drawn from a lognormal distribution of $\liferatio$ and $\ductilityratio$ with the means, the variances and the correlation of 83 creep tests on Type 304 steel at 593 °C ([[@sikka-1975]], [[@lee-2026]]). Casts that creep more than 100 times as fast as the reference material were excluded from the draws. The first 19 casts of each group were treated as tested. In 3.6 % of 20,000 groups the damage of the last cast exceeded [[:bound]] with $j=1$ in at least one of the four components of [[damage-of-a-cast]] after 1000 hours. The proved limit is 5 %. For the single components the share is 3.5 % in the bar under constant stress, 0.66 % in the tube, 0.86 % in the plate and 0.11 % in the bar at constant length.</p>
 
 <h2>Casts without constant ratios</h2>
 <p>Theorem 1 needs constant ratios and steady loads. If the creep laws of the casts differ in form, or if the loads vary, the bound of a trial solution ([[trial-solution]]) takes the place of the factor. The band now contains triples of stress, creep rate and damage rate. A <em>band of width</em> $z$ states for every point and time which triples are admitted. A component <em>stays in the band</em> if its stress, creep rate and damage rate at every point and time are such a triple. The creep damage of a region is</p>
@@ -156,14 +156,14 @@ $\Omega_c(z)$ | bound of the trial solution for the component $c$ and the width 
 <ul>
 <li>A band of triples can tie the damage rate to the creep rate. A cast that creeps fast and has a high ductility is then not combined with the low ductility of another cast.</li>
 <li>The components of the third part may contain several casts, for example the two sides of a weld or all pipes of a plant.</li>
-<li>The bands of all widths must be fixed before the tests. The envelope of the creep laws of the tested casts is not such a band. If the creep laws cross, a new cast can lie outside the envelope at one of several stresses with a probability above $1/(m+1)$.</li>
+<li>The bands of all widths must be fixed before the tests. The envelope of the creep laws of the tested casts is not such a band. If the creep laws cross, a new cast can lie outside the envelope at one of several stresses with a probability above $1/(m+1)$. As an example, the creep rate of each cast at one stress is that of the reference material times a factor of the cast, and at another stress divided by the same factor. Of 20 exchangeable casts with different factors, the last one creeps faster than the other 19 at one of the two stresses if its factor is the highest or the lowest. The probability of this is 2/20 and not 1/20.</li>
 </ul>
 
 <h2>Comparison with tests</h2><status kind="data"></status>
 <p>The tests are creep tests on 20 casts of Type 304 steel at 593 °C, as received and reannealed, at 207 and 241 MPa ([[@sikka-1975]], [[@lee-2026]]), and tests on ten tubes of one cast under internal pressure, with and without an axial force ([[@corum-1979]]).</p>
 <ul>
-<li><b>Bars.</b> Each cast in turn was treated as untested. Its scatter factor at 207 MPa was compared with the factors of the other casts at 241 MPa. For no rank did the number of casts above it exceed the 95 % limit of a binomial distribution with the proved probability.</li>
-<li><b>Tubes.</b> Two of ten tubes, with the factors 4.52 and 4.61, exceed the highest factor of 78 bars of the other casts, 4.34. Bars of the same cast have factors of only 0.80 to 1.67. If the tubes were exchangeable with the 78 bars, [[:several]] would allow an exceedance with a probability of 11.4 %. The comparison therefore indicates a difference between tubes and bars, but does not prove it. The product form and the stress state are possible reasons.</li>
+<li><b>Bars.</b> Each cast in turn was treated as untested. Its scatter factor at 207 MPa was compared with the factors of the other casts at 241 MPa. This was done separately for the two conditions of the material. For no rank did the number of casts above it exceed the 95 % limit of a binomial distribution with the proved probability. The level of 95 % is nominal, because the counts share the factors at 241 MPa and are not independent.</li>
+<li><b>Tubes.</b> Two of ten tubes, with the factors 4.52 and 4.61, exceed the highest factor of 78 bars of the other casts, 4.34. Bars of the same cast have factors of only 0.80 to 1.67. If the tubes were exchangeable with the 78 bars, at least one of them would exceed all bars with a probability of at most 11.4 % by [[:several]]. The comparison therefore indicates a difference between tubes and bars, but does not prove it. The product form and the stress state are possible reasons.</li>
 </ul>
 
 <h2>Limits</h2>
