@@ -527,7 +527,7 @@ the range and every stress, exactly when
 
     T ≤ (f(1)·Kmat/(m·σy))²/π.
 
-For a constant factor `m = 2·Y/(3·√3)`, at a third of the wall, which gives `F9`.
+For a constant factor and all depths `m = 2·Y/(3·√3)`, at a third of the wall, which gives `F9`.
 
 Applied in `Part6.Example.tube_walls`.
 

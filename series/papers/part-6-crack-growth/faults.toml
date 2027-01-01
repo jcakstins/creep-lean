@@ -247,3 +247,19 @@ why = "No source for 144 GPa was found. The proof stress beside it is from a sou
 verdict = "repaired"
 severity = "minor"
 now = "| Young's modulus and Poisson's ratio, for fracture only | 146 GPa, 0.3 | Modulus of the as-received steel [@eatonmckay2022]; Poisson's ratio assumed |"
+
+[[fault]]
+found = "2027-01-01 by a referee of the result wall"
+was = "A homogeneous tube with a wall of a few millimetres then collapses before it fractures if the crack is ten times as long as deep and no deeper than 0.8 of the wall thickness."
+why = "The limit of 14 mm is for a wall without residual or thermal stress. An added uniform 189 MPa lowers it to 1.7 mm. The inner radius of the tabulated tube was left out as well."
+verdict = "repaired"
+severity = "minor"
+now = "A homogeneous tube with a wall of a few millimetres and without residual or thermal stress then collapses before it fractures if its inner radius is ten times the wall thickness and the crack is ten times as long as deep and no deeper than 0.8 of the wall thickness."
+
+[[fault]]
+found = "2027-01-01 by a referee of the result wall"
+was = "Before yield $f$ is no lower than $f(1)$. For a constant $Y$ the most severe depth is a third of the wall"
+why = "The step also needs that K is no greater before yield, which is where the condition on Y is used. And a third of the wall is the most severe depth only if it is among the depths considered: to 0.2 of the wall it is 0.2."
+verdict = "repaired"
+severity = "minor"
+now = "Before yield $K$ is no greater, since $Y (x) >= 0$, and $f$ is no lower than $f(1)$. For a constant $Y$, and if all depths are considered, the most severe depth is a third of the wall"

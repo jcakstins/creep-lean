@@ -490,7 +490,7 @@ def test_wall_for_collapse_is_exact() -> None:
         k = fracture.toughness_from_j(j, modulus)
         wall = fracture.wall_for_collapse(k, modulus, proof)
         assert fracture.toughness_for_collapse(wall, modulus, proof) == pytest.approx(k, rel=1e-6)
-        assert wall / j == pytest.approx(1.884, rel=1e-3)
+        assert wall / j == pytest.approx(1.9106, rel=1e-4)
 
 
 @pytest.mark.parametrize("radius", [4.5, 10.5])

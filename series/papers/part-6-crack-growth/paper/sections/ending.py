@@ -103,7 +103,8 @@ def section(paper: Context) -> list:
             "Substitution of the stress at yield of the ligament into $K$ gives $K = Y (x) (1 - x)",
             "sqrt(x) sigma_y sqrt(pi T_w) <= m sigma_y sqrt(pi T_w)$, with equality at the most",
             "severe depth. It is at most $f(1) K_(m a t)$ exactly when $T_w <= T^*$. Before yield",
-            "$f$ is no lower than $f(1)$. For a constant $Y$ the most severe depth is a third of",
+            "$K$ is no greater, since $Y (x) >= 0$, and $f$ is no lower than $f(1)$. For a",
+            "constant $Y$, and if all depths are considered, the most severe depth is a third of",
             "the wall and $m = 2 Y \\/ (3 sqrt(3))$.",
         ),
         text(
@@ -192,9 +193,10 @@ def section(paper: Context) -> list:
             f"{end['hardened']['factor']:g} times the proof stress of new steel, half of the",
             f"lowest toughness gives {no_less(end['hardened']['wall'])} and",
             f"{no_less(end['hardened']['wall_along'])} mm. A homogeneous tube with a wall of a",
-            "few millimetres then collapses before it fractures if the crack is ten times as",
-            "long as deep and no deeper than 0.8 of the wall thickness. With an axial crack",
-            "along the whole tube fracture may occur first.",
+            "few millimetres and without residual or thermal stress then collapses before it",
+            "fractures if its inner radius is ten times the wall thickness and the crack is ten",
+            "times as long as deep and no deeper than 0.8 of the wall thickness. With an axial",
+            "crack along the whole tube fracture may occur first.",
         ),
         tables.toughness(f),
         text(

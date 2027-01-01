@@ -433,7 +433,7 @@ the range and every stress, exactly when
 
     T ≤ (f(1)·Kmat/(m·σy))²/π.
 
-For a constant factor `m = 2·Y/(3·√3)`, at a third of the wall, which gives `F9`. -/
+For a constant factor and all depths `m = 2·Y/(3·√3)`, at a third of the wall, which gives `F9`. -/
 theorem collapse_first_iff_factor {Y f : ℝ → ℝ} {S : Set ℝ} {m σy Kmat T : ℝ}
     (hS : ∀ x ∈ S, 0 ≤ x ∧ x < 1) (hm0 : 0 < m)
     (hm : IsGreatest ((fun x => Y x * ((1 - x) * √x)) '' S) m) (hY : ∀ x ∈ S, 0 ≤ Y x)
