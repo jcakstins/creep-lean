@@ -2,7 +2,7 @@
 <p class="lead">A material point ahead of a growing crack is loaded and creeps at the same time. This page sets up the equation for its creep rate and proves four theorems on the path to the tip: limits between two exponents, a limit for small and one for large creep strain, and the creep strain per increase of the stress ahead of a moving crack. They hold for any number of state variables.</p>
 
 <h2>Equation along the path</h2>
-<status kind="proved" by="CrackTipExponentNotes.excess">Proved in [[state-equation]]</status>
+<status kind="proved" by="StrengthEvolution.chain">Proved in [[state-equation]]</status>
 <p>Let $t$ be a parameter along the path of the material point, for example the time. The two variables are logarithms:</p>
 <eq>x(t) = \ln\frac{\sigma}{\sigma_0},\qquad y(t) = \ln\frac{\rate}{\rate_{*}}</eq>
 <p>The creep rate changes for two reasons: because the stress changes at constant state, and because creep changes the state at constant stress. The equation of state of [[state-equation]] gives at constant temperature</p>
@@ -19,7 +19,8 @@ $x',\ y'$ | derivatives with respect to $t$ | 1/h
 $n_{\mathrm i}(t)$ | exponent at constant state in the state reached at $t$ | none
 $c(t)$ | rate of change of $y$ in a creep test at constant stress in the same state. Negative if creep hardens the material, positive if creep softens it | 1/h
 </symbols>
-<p>Equation [[:e1]] holds for any number of state variables. The theorems of this page that contain $n_{\mathrm i}$ and $c$ have it as a condition.</p>
+<p>Equation [[:e1]] holds for any number of state variables under four conditions. The creep rate and the rate of change of the state depend on stress, temperature and state only. The logarithm of the creep rate is a differentiable function of them. The function $x(t)$ is differentiable. The creep test at constant stress passes through the same state. The theorems of this page that contain $n_{\mathrm i}$ and $c$ have the equation as a condition.</p>
+<lean name="StrengthEvolution.chain"></lean>
 
 <h3>Adapted rate and excess</h3>
 <p>The <b>adapted rate</b> $\rate_{\mathrm a}(\sigma)$ is the creep rate at which creep at the constant stress $\sigma$ neither hardens nor softens the material. Its exponent is that of the minimum creep rate. Let $S$ be its logarithm. The <b>excess</b> $L$ measures how far the material is from the adapted state:</p>
@@ -31,8 +32,9 @@ $S'(x)$ | exponent of the adapted rate at the stress that belongs to $x$ | none
 $L$ | excess: logarithm of the creep rate divided by the adapted rate at the same stress. $L=0$ is the adapted state | none
 $\sigma$ | equivalent stress at the material point | MPa
 </symbols>
-<p>With the chain rule and [[:e1]], the excess changes along the path by</p>
-<eq id="e3">L' = \left(n_{\mathrm i} - S'(x)\right)x' + c</eq>
+<div class="statement"><h3>Change of the excess</h3><status kind="proved" by="CrackTipExponentNotes.excess"></status>
+<p>Let $x$ and $y$ be differentiable at $t$, let $S$ be differentiable at $x(t)$, and let [[:e1]] hold. Then</p>
+<eq id="e3">L' = \left(n_{\mathrm i} - S'(x)\right)x' + c</eq></div>
 <p>The first term raises the excess while the stress rises. The second term removes it while the material creeps.</p>
 <lean name="CrackTipExponentNotes.excess"></lean>
 
@@ -52,7 +54,7 @@ $t,\ u$ | end of the interval, and a value in the interval | h
 $u_1$ | last point of the interval at which $F$ is not negative | h
 </symbols>
 <lean name="CrackTipExponent.stays"></lean>
-<p>Each theorem applies the lemma to one function $F$. The work lies in the choice of this function.</p>
+<p>Theorems A to C apply the lemma to suitable functions $F$. Theorem A uses two, one for each limit. The work lies in the choice of these functions.</p>
 
 <h2>Limits between the two exponents</h2>
 <div class="statement"><h3>Theorem A</h3><status kind="proved" by="CrackTipExponent.bounds CrackTipExponentNotes.inRates"></status>

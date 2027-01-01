@@ -30,7 +30,7 @@ $R$ | radius of the disc in which the conditions hold. Not the gas constant | m
 $x,\ y$ | coordinates from the tip, in the direction of growth and across the crack | m
 $v$ | speed of the crack tip | m/h
 $D$ | dissipation: energy that creep consumes per volume and time | MPa/h
-$A$ | constant of the creep law | 1/(h MPa$^n$)
+$A$ | constant of the creep law: of $\dot\gamma^{\mathrm c}=A\,\lvert\tau\rvert^{n-1}\,\tau$ in anti-plane shear, and of the creep rate $A\,\sigma^n$ in uniaxial tension for loading in the plane. For one material the first constant is $3^{(n+1)/2}$ times the second | 1/(h MPa$^n$)
 n
 $\dd S$ | element of area of the drawing plane | m²
 $\tau_{xz},\ \tau_{yz}$ | the two shear stresses in anti-plane shear. $\lvert \tau\rvert=\sqrt{\tau_{xz}^2+\tau_{yz}^2}$ | MPa
@@ -96,7 +96,7 @@ $h$ | small angle at the crack faces and at the line ahead of the tip | rad
 <symbols>
 $\tau$ | vector of the two shear stresses, $(\tau_{xz},\tau_{yz})$, with the size $\lvert \tau\rvert$ | MPa
 $\gamma^{\mathrm c}$ | vector of the two creep shear strains, $(\gamma^{\mathrm c}_{xz},\gamma^{\mathrm c}_{yz})$. The dot denotes the rate for a material point, in 1/h | none
-$A$ | constant of the creep law | 1/(h MPa$^n$)
+$A$ | constant of the creep law in condition 1 | 1/(h MPa$^n$)
 n
 $T(r)$ | envelope: upper bound of the stress at the distance $r$ from the tip. Not a temperature | MPa
 $R$ | radius of the disc in which the conditions hold. Not the gas constant | m
@@ -161,7 +161,7 @@ nu
 <tr><td>The condition $n\ge3$ cannot be left out of T3, shown with $A=0$</td><td>opening mode, plane strain</td><td><status kind="proved"></status><br><a href="#lean-CrackTipNotes.opening_limit"><code>opening_limit</code></a></td></tr>
 <tr><td>Flux at a given distance in cracks with equilibrium and compatibility</td><td>both</td><td><status kind="computed"></status></td></tr>
 </tbody></table>
-<p>The field of the fifth row is given in <a href="exponent-three-limit.html#weak">[[^exponent-three-limit]]</a>.</p>
+<p>The field of the sixth row is given in <a href="exponent-three-limit.html#weak">[[^exponent-three-limit]]</a>.</p>
 <lean name="CrackTipNotes.finite_dissipation_not_enough"></lean>
 <lean name="CrackTipNotes.exists_strip"></lean>
 
