@@ -265,7 +265,7 @@ if __name__ == "__main__":
         crack_case, [(n, R, 1e-6, c) for n in N[::-1] for R, c in ((100, 72), (1, 72), (1, 50))], 1
     )
     t = [
-        "**Table 1. Fields within conditions 1 to 3.** Largest energy flux of 8 "
+        "**Table 1. Fields within conditions 1 to 3.** Largest size of the energy flux among 8 "
         "smooth random fields, stress $r^{-s} f(\\theta)$, $R = 1$.",
         "",
         "| n | s | r = 0.1 | r = 1e-4 | r = 1e-7 | r = 1e-10 |",

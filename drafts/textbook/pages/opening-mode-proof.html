@@ -1,5 +1,5 @@
 <!-- known: i j z -->
-<p class="lead">This page proves theorem T3 for loading in the plane, which includes the opening mode. The energy flux then contains the rotation of the material, and the strains at a point do not bound the rotation there. A force function and an average over circles remove it. What remains is an estimate as in anti-plane shear. The result is a statement on the mean of the flux, and on every limit that the flux can have.</p>
+<p class="lead">This page proves theorem T3 for loading in the plane, which includes the opening mode. The energy flux then contains the rotation of the material, and the strains at a point do not bound the rotation there. A force function and an average over circles remove it. What remains is an estimate as in anti-plane shear. The result is a statement on the mean of the flux, and on every limit that the flux can have, finite or infinite.</p>
 
 <h2>Situation</h2>
 <p>A crack grows at the steady speed $v$ on the line $y=0$, $x\lt0$ towards positive $x$. The coordinates move with the tip. The displacements lie in the plane. The stresses are $\sigma_{xx}$, $\sigma_{yy}$, $\sigma_{xy}$ and the stress $\sigma_{zz}$ along the crack front. Plane strain and plane stress are both covered, because the theorem requires of $\sigma_{zz}$ no more than a bound of its size.</p>
@@ -90,11 +90,13 @@ $\omega$ | rotation of the material element in the plane | rad
 <p>If $n\ge3$, then:</p>
 <ul>
 <li><b>(a)</b> for every admissible weight, $\langle\Phi\rangle_r$ exists for small $r$ and $\langle\Phi\rangle_r\to0$ for $r\to0$;</li>
-<li><b>(b)</b> if $\Phi(r)$ has a limit for $r\to0$, the limit is zero;</li>
+<li><b>(b)</b> $\Phi(r)$ has no limit for $r\to0$ other than zero, neither another number nor $+\infty$ or $-\infty$;</li>
 <li><b>(c)</b> if $\Phi(r_1)\le\Phi(r_2)$ for all $0\lt r_1\lt r_2\lt R$, then $\Phi(r)\to0$ for $r\to0$.</li>
-</ul></div>
+</ul>
+<p class="note">Theorems: <a href="#lean-meanFlux_tendsto_zero"><code>meanFlux_tendsto_zero</code></a> for (a). <a href="#lean-planeFlux_limit_eq_zero"><code>planeFlux_limit_eq_zero</code></a> for a finite limit in (b). <a href="#lean-no_infinite_limit"><code>no_infinite_limit</code></a> shows that (a) excludes an infinite limit. <a href="#lean-planeFlux_tendsto_zero"><code>planeFlux_tendsto_zero</code></a> for (c).</p></div>
 <lean file="crack-tip-energy/CrackTipEnergy.lean" name="meanFlux_tendsto_zero"></lean>
 <lean file="crack-tip-energy/CrackTipEnergy.lean" name="planeFlux_limit_eq_zero"></lean>
+<lean file="textbook/CrackTipEnergyNotes.lean" name="no_infinite_limit"></lean>
 <lean file="crack-tip-energy/CrackTipEnergy.lean" name="planeFlux_tendsto_zero"></lean>
 <lean file="crack-tip-energy/CrackTipEnergy.lean" name="IsPlaneCrack"></lean>
 <lean file="crack-tip-energy/CrackTipEnergy.lean" name="IsPlaneEnvelope"></lean>
@@ -110,17 +112,18 @@ $r_1,\ r_2$ | radii of two circles | m
 <p>Vertical equilibrium gives a force function $\psi$ with $\pd_x\psi=\sigma_{yy}$ and $\pd_y\psi=-\sigma_{xy}$. With it, all terms with the rotation in the weighted flux form the divergence of a vector field. This field is zero on the edge of the ring and on the crack faces, and does not jump ahead of the tip. Its divergence therefore has the integral zero. The rest contains strains only and is estimated as in T1.</p>
 
 <h2>Proof of (a)</h2>
-<p>All quantities are numbers in fixed units. As in Section 2.1, $p=2/(n+1)$, so that $0\lt p\lt1$ for $n\gt1$.</p>
+<p>All quantities are numbers in fixed units. As in [[^antiplane-proof]], $p=2/(n+1)$, so that $0\lt p\lt1$ for $n\gt1$.</p>
 <ol class="proof">
 <li><h4>Bounds of stress and creep strain</h4>
-<p>Step 1 of <a href="antiplane-proof.html#eq-6">Section 2.1</a> uses only the properties of $T$. For every $\epsilon\gt0$ there is a radius below which</p>
+<p>Step 1 of <a href="antiplane-proof.html#eq-6">[[^antiplane-proof]]</a> uses only the properties of $T$. For every $\epsilon\gt0$ there is a radius below which</p>
 <eq n="7">T(\rho)\le\epsilon\,\rho^{-p}</eq>
 <p>Step 3 of that section uses only that the strain changes along a line at most at the rate of a constant times $T^n$. Here the constant is $3^nA/v$. Hence there is a number $M$ with</p>
 <eq n="8">\begin{aligned}|\varepsilon^{\mathrm c}_{xx}|,\ |\varepsilon^{\mathrm c}_{yy}|,\ |\varepsilon^{\mathrm c}_{xy}|\\ \le\;M+|y|^{\,p-1}\end{aligned}</eq>
 <details class="more"><summary>The constant $3^nA/v$</summary>
 <p>All four stresses are at most $T$ in size. Each difference in $\sigma_{\mathrm e}^2$ is at most $2T$, so that $\sigma_{\mathrm e}^2\le\frac12\cdot3\cdot4T^2+3T^2=9T^2$ and $\sigma_{\mathrm e}\le3T$. A deviatoric normal stress such as $s_{xx}=\frac13(2\sigma_{xx}-\sigma_{yy}-\sigma_{zz})$ is at most $\frac43T$, and $|s_{xy}|=|\sigma_{xy}|\le T$. Both are at most $2T$. Then</p>
 <eq>\begin{aligned}|\pd_x\varepsilon^{\mathrm c}_{ij}|&\le\frac{3A}{2v}\,(3T)^{n-1}\,2T\\&=\frac{3^nA}{v}\,T^n\end{aligned}</eq>
-<p>The proof of Section 2.1, step 3, with $3^nA/v$ in place of $A/v$ and with the small number 1 in front of $|y|^{p-1}$ gives (8) for each component. $M$ is the sum of the three numbers obtained.</p></details></li>
+<p>The proof of [[^antiplane-proof]], step 3, with $3^nA/v$ in place of $A/v$ and with the small number 1 in front of $|y|^{p-1}$ gives (8) for each component. $M$ is the sum of the three numbers obtained.</p></details>
+<p class="note">In Lean: <a href="#lean-IsEnvelope.small"><code>IsEnvelope.small</code></a>, applied to the plane by <a href="#lean-IsPlaneEnvelope.scalar"><code>IsPlaneEnvelope.scalar</code></a>, for (7), <a href="#lean-mises_bounds"><code>mises_bounds</code></a> for the bounds of $\sigma_{\mathrm e}$ and $s_{ij}$, <a href="#lean-plane_creep_bound"><code>plane_creep_bound</code></a> for (8)</p></li>
 
 <li><h4>Force function</h4>
 <p><b>Claim.</b> In the disc off the line $y=0$ there is a function $\psi$ with</p>
@@ -143,14 +146,16 @@ $\psi_0$ | force function before the constant is fixed | MPa m
 $\psi_{\mathrm f}$ | limit of $\psi_0$ on the crack face | MPa m
 $s'$ | position along the $x$ direction, variable of integration | m
 $h$ | position on the line ahead, close to the tip | m
-</symbols></details></li>
+</symbols></details>
+<p class="note">In Lean: <a href="#lean-exists_force"><code>exists_force</code></a> for (9), (10), the faces and the line ahead</p></li>
 
 <li><h4>Mean flux as an integral over the area</h4>
 <p>With $\dd S=\rho\,\dd\rho\,\dd\theta$, $x=\rho\cos\theta$ and $y=\rho\sin\theta$, equation (5) becomes an integral over the plane:</p>
 <eq n="11">\begin{aligned}\langle\Phi\rangle_r&=\int\big(w_xV_x+w_yV_y\big)\,\dd S\\ w_x&=\frac{2x}{r^2}\,\kappa\Big(\frac{\rho^2}{r^2}\Big)\\ w_y&=\frac{2y}{r^2}\,\kappa\Big(\frac{\rho^2}{r^2}\Big)\end{aligned}</eq>
 <p>The functions $w_x$, $w_y$ are zero outside the ring $r/2\lt\rho\lt r$. They form a gradient, because $w_x$ and $w_y$ are the derivatives of one function of $\rho^2/r^2$ whose derivative is $\kappa$. Their own derivatives are</p>
 <eq n="12">\begin{aligned}w_{xx}&=\frac{2}{r^2}\kappa+\frac{4x^2}{r^4}\kappa'\\ w_{xy}&=\frac{4xy}{r^4}\kappa'\\ w_{yy}&=\frac{2}{r^2}\kappa+\frac{4y^2}{r^4}\kappa'\end{aligned}</eq>
-<p>with $w_{xy}=\pd_yw_x=\pd_xw_y$. The step from (5) to (11) exchanges the order of integration. This is allowed because the integrand of (11) is integrable, which step 5 shows.</p></li>
+<p>with $w_{xy}=\pd_yw_x=\pd_xw_y$. The step from (5) to (11) exchanges the order of integration. This is allowed because the integrand of (11) is integrable, which step 5 shows.</p>
+<p class="note">In Lean: <a href="#lean-polar_link"><code>polar_link</code></a> for (11), <a href="#lean-cutoff_zero"><code>cutoff_zero</code></a> for the zero outside the ring, <a href="#lean-cutoff_deriv"><code>cutoff_deriv</code></a> for (12)</p></li>
 
 <li><h4>Separation of the rotation</h4>
 <p>Define two expressions. $\mathcal D$ contains all terms with the rotation, and $\mathcal S$ contains strains only:</p>
@@ -171,7 +176,8 @@ $h$ | position on the line ahead, close to the tip | m
 <eq>\begin{aligned}&\pd_x(w_{yy}\psi-w_y\sigma_{xy})\\&-\pd_y(w_{xy}\psi+w_y\sigma_{yy})\\&=(\pd_xw_{yy}-\pd_yw_{xy})\,\psi\\&\quad+w_{yy}\sigma_{yy}-w_{xy}\sigma_{xy}-w_y\,\pd_x\sigma_{xy}\\&\quad+w_{xy}\sigma_{xy}-w_{yy}\sigma_{yy}-w_y\,\pd_y\sigma_{yy}\\&=-w_y\,(\pd_x\sigma_{xy}+\pd_y\sigma_{yy})=0\end{aligned}</eq>
 <p>Here (9) was used for the derivatives of $\psi$, and $\pd_xw_{yy}=\pd_yw_{xy}$, because both are third derivatives of one function. This needs the second derivative of $\kappa$. The last line is vertical equilibrium, condition 4. The terms with $u_y$ have the factor</p>
 <eq>\begin{aligned}&-\pd_x(w_{xy}\psi-w_x\sigma_{xy})\\&+\pd_y(w_{xx}\psi+w_x\sigma_{yy})\\&=(\pd_yw_{xx}-\pd_xw_{xy})\,\psi\\&\quad-w_{xy}\sigma_{yy}+w_{xx}\sigma_{xy}+w_x\,\pd_x\sigma_{xy}\\&\quad-w_{xx}\sigma_{xy}+w_{xy}\sigma_{yy}+w_x\,\pd_y\sigma_{yy}\\&=w_x\,(\pd_x\sigma_{xy}+\pd_y\sigma_{yy})=0\end{aligned}</eq>
-</details></li>
+</details>
+<p class="note">In Lean: <a href="#lean-rotPart"><code>rotPart</code></a> is (13), <a href="#lean-strainPart"><code>strainPart</code></a> is (14), <a href="#lean-flux_split"><code>flux_split</code></a> for (15), <a href="#lean-hasFDerivAt_jacobian"><code>hasFDerivAt_jacobian</code></a> for (16)</p></li>
 
 <li><h4>Integral of the divergence</h4>
 <p><b>Claim.</b> $\displaystyle\int\mathcal D\,\dd S=0$.</p>
@@ -190,7 +196,8 @@ $h$ | position on the line ahead, close to the tip | m
 <symbols>
 $b$ | bound of the displacements outside the circle of radius $r/2$ | m
 $[g]$ | difference of a quantity $g$ between the points $(x,y)$ and $(x,-y)$ | unit of $g$
-</symbols></details></li>
+</symbols></details>
+<p class="note">In Lean: <a href="#lean-integral_rotPart"><code>integral_rotPart</code></a> for the claim, <a href="#lean-potential_face"><code>potential_face</code></a> and <a href="#lean-potential_ahead"><code>potential_ahead</code></a> for the two bounds of $P_y$, <a href="#lean-mean_flux_le"><code>mean_flux_le</code></a> for the existence of the integrals</p></li>
 
 <li><h4>Bound of the remaining integrand</h4>
 <p>Let $r\lt R/2$ and $\hat T=T(r/4)$. In the ring the four stresses are at most $\hat T$. The half width $a$ of step 2 lies between $r/4$ and $r$, so that $|\psi|\le4r\hat T$. By (2) and (8) the strains $|\varepsilon_{xx}|$, $|\varepsilon_{yy}|$, $|\varepsilon_{xy}|$ are at most $C_r+|y|^{p-1}$ with $C_r=c_E\hat T+M$ and $c_E=(1+2|\nu|)/E$. The energy $U$ is at most $\frac52\hat T\,C_r$. Then</p>
@@ -209,7 +216,8 @@ $[g]$ | difference of a quantity $g$ between the points $(x,y)$ and $(x,-y)$ | u
 <tr><td>Sum</td><td class="n">$113$</td></tr></tbody></table></div>
 <symbols>
 $e$ | bound of the strains in the ring, $e=C_r+\lvert y\rvert^{p-1}$ | none
-</symbols></details></li>
+</symbols></details>
+<p class="note">In Lean: <a href="#lean-exists_ringData"><code>exists_ringData</code></a> for the bounds in the ring, <a href="#lean-cutoff_bound"><code>cutoff_bound</code></a> for the weights, <a href="#lean-hooke_bounds"><code>hooke_bounds</code></a> for the elastic strains and $U$, <a href="#lean-force_terms"><code>force_terms</code></a> for the brackets, <a href="#lean-strainPart_bound"><code>strainPart_bound</code></a> for (18)</p></li>
 
 <li><h4>Integration and limit</h4>
 <p>The ring lies in the square $|x|,|y|\le r$. There $\int|y|^{p-1}\dd S=2r\cdot2r^p/p$ and $\int C_r\,\dd S=4r^2C_r$. With steps 3 to 6,</p>
@@ -218,7 +226,8 @@ $e$ | bound of the strains in the ring, $e=C_r+\lvert y\rvert^{p-1}$ | none
 <eq n="20">\begin{aligned}r\,\hat T^2&\le16\,\epsilon^2\,r^{1-2p}\le16\,\epsilon\\ r\,\hat T&\le4\,\epsilon\,r^{1-p}\le4\,\epsilon\\ r^p\,\hat T&\le4\,\epsilon\end{aligned}</eq>
 <p><b>The condition $n\ge3$ is used in the first line only:</b> $1-2p=(n-3)/(n+1)\ge0$. The other two lines hold for every $n\gt1$. Hence</p>
 <eq>\begin{aligned}|\langle\Phi\rangle_r|\le452\,H\Big(&16\,c_E+4M\\&+\frac4p\Big)\,\epsilon\end{aligned}</eq>
-<p>The bracket does not depend on $\epsilon$ or $r$. As $\epsilon$ is as small as desired, $\langle\Phi\rangle_r\to0$. This is (a).</p></li>
+<p>The bracket does not depend on $\epsilon$ or $r$. As $\epsilon$ is as small as desired, $\langle\Phi\rangle_r\to0$. This is (a).</p>
+<p class="note">In Lean: <a href="#lean-mean_flux_le"><code>mean_flux_le</code></a> for (19), <a href="#lean-mean_flux_small"><code>mean_flux_small</code></a> for (20) and the limit</p></li>
 </ol>
 <symbols>
 $p$ | power of the largest stress singularity that condition 3 allows, $p=2/(n+1)$ | none
@@ -240,11 +249,14 @@ $c_E$ | elastic compliance, $c_E=(1+2\lvert \nu\rvert)/E$ | 1/MPa
 <p>Choose an admissible weight that is nowhere negative and has the total 1, for example the one of the graph above. Then (5) is a true mean: if $\Phi$ lies between two numbers on all circles of the ring, $\langle\Phi\rangle_r$ lies between them too.</p>
 <ol class="proof">
 <li><h4>Limit of the flux, statement (b)</h4>
-<p>Let $\Phi(r)\to\Phi_0$. For every $\eta\gt0$ the flux lies between $\Phi_0-\eta$ and $\Phi_0+\eta$ on all sufficiently small circles, and so does the mean. Hence $\langle\Phi\rangle_r\to\Phi_0$. By (a) the same mean tends to zero. Therefore $\Phi_0=0$.</p></li>
+<p><b>Finite limit.</b> Let $\Phi(r)\to\Phi_0$. For every $\eta\gt0$ the flux lies between $\Phi_0-\eta$ and $\Phi_0+\eta$ on all sufficiently small circles, and so does the mean. Hence $\langle\Phi\rangle_r\to\Phi_0$. By (a) the same mean tends to zero. Therefore $\Phi_0=0$.</p>
+<p><b>Infinite limit.</b> Let $\Phi(r)\to+\infty$. Then $\Phi\ge1$ on all sufficiently small circles, in the unit of the flux, and the mean is at least 1 as well. This contradicts (a). For $\Phi(r)\to-\infty$ the same argument holds for $-\Phi$.</p>
+<p class="note">In Lean: <a href="#lean-meanFlux_between"><code>meanFlux_between</code></a> and <a href="#lean-planeFlux_limit_eq_zero"><code>planeFlux_limit_eq_zero</code></a> for a finite limit, <a href="#lean-ringMean_ge"><code>ringMean_ge</code></a> and <a href="#lean-no_infinite_limit"><code>no_infinite_limit</code></a> for an infinite one</p></li>
 <li><h4>Flux that does not increase towards the tip, statement (c)</h4>
 <p>On the ring between $r/2$ and $r$ the flux then lies between $\Phi(r/2)$ and $\Phi(r)$:</p>
 <eq n="21">\Phi(r/2)\le\langle\Phi\rangle_r\le\Phi(r)</eq>
-<p>The right half gives $\langle\Phi\rangle_r\le\Phi(r)$. The left half, with $2r$ in place of $r$, gives $\Phi(r)\le\langle\Phi\rangle_{2r}$. So $\Phi(r)$ is enclosed between two quantities that tend to zero.</p></li>
+<p>The right half gives $\langle\Phi\rangle_r\le\Phi(r)$. The left half, with $2r$ in place of $r$, gives $\Phi(r)\le\langle\Phi\rangle_{2r}$. So $\Phi(r)$ is enclosed between two quantities that tend to zero.</p>
+<p class="note">In Lean: <a href="#lean-meanFlux_between"><code>meanFlux_between</code></a> for (21), <a href="#lean-planeFlux_tendsto_zero"><code>planeFlux_tendsto_zero</code></a> for (c)</p></li>
 </ol>
 <symbols>
 $\Phi_0$ | assumed limit of the flux at the tip | J/m²
@@ -270,7 +282,8 @@ $\eta$ | arbitrary positive number | J/m²
 <ul>
 <li>For every admissible weight, the mean (5) of $\sin(\ell/\rho)$ is at most $5H\,r/\ell$ in size. It tends to zero for $r\to0$. The function itself takes the values $1$ and $-1$ at radii as small as desired and has no limit.</li>
 <li>Let a function $\varphi(\rho)$ repeat itself when $\rho$ is multiplied by a fixed factor between 0 and 1. Then its mean repeats itself with the same factor. It tends to zero only if it is zero at every radius.</li>
-</ul></div>
+</ul>
+<p class="note">Theorems: <a href="#lean-ringMean_swing_length"><code>ringMean_swing_length</code></a> for the first statement, <a href="#lean-ringMean_periodic"><code>ringMean_periodic</code></a> for the second.</p></div>
 <symbols>
 $\varphi(\rho)$ | function in the graph, an example of analysis and not the flux of a crack | none
 $\ell$ | unit of length | m
@@ -290,6 +303,7 @@ $\ell$ | unit of length | m
 <lean file="textbook/CrackTipEnergyNotes.lean" name="stretched_flux"></lean>
 <lean file="textbook/CrackTipEnergyNotes.lean" name="stretched_force"></lean>
 <p>The energy balance of the <a href="crack-tip-energy.html#eq-1">chapter page</a> supplies the condition of (c). It needs equilibrium in both directions, faces on which $\sigma_{yy}$ and $\sigma_{xy}$ vanish, no jump of $\sigma_{yy}$, $\sigma_{xy}$, $\pd_xu_x$ and $\pd_xu_y$ ahead of the tip, and the further conditions listed there. If $n\ge3$ and a crack satisfies these conditions and those of T3, the flux does not increase towards the tip, and by (c) the flux itself vanishes there.</p>
+<p class="note">This statement joins two theorems. <a href="#lean-plane_flux_monotone"><code>plane_flux_monotone</code></a> shows that the flux does not increase towards the tip, and <a href="#lean-planeFlux_tendsto_zero"><code>planeFlux_tendsto_zero</code></a> is statement (c).</p>
 <lean file="textbook/CrackTipEnergyNotes.lean" name="plane_flux_monotone"></lean>
 <lean file="textbook/CrackTipEnergyNotes.lean" name="IsBalancedCrack"></lean>
 
@@ -303,7 +317,8 @@ $\ell$ | unit of length | m
 <lean file="textbook/CrackTipEnergyNotes.lean" name="parallel_flux"></lean>
 <lean file="textbook/CrackTipEnergyNotes.lean" name="parallel_balanced"></lean>
 <lean file="textbook/CrackTipEnergyNotes.lean" name="cubic_mean"></lean>
-<p>The example shows that the conditions of T3 do not contradict each other. Its stress is bounded. The next section gives a field with an infinite stress at the tip for $A=0$.</p>
+<p>The example shows that the conditions of T3 do not contradict each other. Its stress is bounded. The elastic crack of the next section has an infinite stress at the tip, but it satisfies condition 3 for $n\lt3$ only and is therefore no example of T3. By calculation, the second field without creep in <a href="flux-numbers.html">[[^flux-numbers]]</a> is one: its stress is infinite at the tip, and it satisfies the conditions for $3\le n\lt5.67$.</p>
+<status kind="computed">Computed: conditions and flux of the second field without creep, [[^flux-numbers]]</status>
 
 <h2 id="exponent">Need for the condition on the exponent</h2>
 <p>The conditions of T3 allow $A=0$, a crack without creep. The elastic field of a crack in the opening mode then decides whether the condition $n\ge3$ can be left out.</p>
@@ -311,7 +326,8 @@ $\ell$ | unit of length | m
 <p>Let $1\lt n\lt3$, $E\gt0$, $R\gt0$, $K_{\mathrm I}\gt0$ and any $\nu$. The elastic crack-tip field in plane strain,</p>
 <eq n="24">\begin{aligned}\sigma_{xx}&=\frac{K_{\mathrm I}}{\sqrt{2\pi r}}\cos\frac\theta2\Big(1-\sin\frac\theta2\sin\frac{3\theta}2\Big)\\ \sigma_{yy}&=\frac{K_{\mathrm I}}{\sqrt{2\pi r}}\cos\frac\theta2\Big(1+\sin\frac\theta2\sin\frac{3\theta}2\Big)\\ \sigma_{xy}&=\frac{K_{\mathrm I}}{\sqrt{2\pi r}}\sin\frac\theta2\cos\frac\theta2\cos\frac{3\theta}2\\ \sigma_{zz}&=\nu\,(\sigma_{xx}+\sigma_{yy})\end{aligned}</eq>
 <p>satisfies conditions 1 to 6 with $A=0$ and the envelope $T(r)=2(1+|\nu|)\,K_{\mathrm I}/\sqrt{2\pi r}$. Its flux is the same on every circle:</p>
-<eq n="25">\Phi(r)=\frac{(1-\nu^2)\,K_{\mathrm I}^2}{E}</eq></div>
+<eq n="25">\Phi(r)=\frac{(1-\nu^2)\,K_{\mathrm I}^2}{E}</eq>
+<p class="note">Theorems: <a href="#lean-opening_limit"><code>opening_limit</code></a> for the conditions and the envelope, <a href="#lean-opening_stress"><code>opening_stress</code></a> for (24), <a href="#lean-opening_flux"><code>opening_flux</code></a> for (25).</p></div>
 <symbols>
 $K_{\mathrm I}$ | stress intensity factor of the opening mode | MPa$\,\sqrt{\mathrm{m}}$
 </symbols>
@@ -335,14 +351,37 @@ $c,\ d$ | $\sqrt r\cos\frac\theta2$ and $\sqrt r\sin\frac\theta2$ | $\sqrt{\math
 <p>For $n\lt3$ the limit of the flux is therefore not always zero, and $n\ge3$ cannot be left out of T3. Whether it is needed when $A\gt0$ is not known.</p>
 
 <h2>Steps in Lean</h2>
-<lean file="crack-tip-energy/CrackTipEnergy.lean" name="planeDensity_integrable"></lean>
+<p>The note at the end of each step of the proof names its theorems. Their statements follow in the order of the steps.</p>
+<details class="more" id="steps"><summary>Theorems of the steps of the proof of T3</summary>
 <lean file="crack-tip-energy/CrackTipEnergy.lean" name="IsWeight"></lean>
 <lean file="crack-tip-energy/CrackTipEnergy.lean" name="meanFlux"></lean>
+<lean file="crack-tip-energy/CrackTipEnergy.lean" name="IsEnvelope.small"></lean>
+<lean file="crack-tip-energy/CrackTipEnergy.lean" name="IsPlaneEnvelope.scalar"></lean>
+<lean file="crack-tip-energy/CrackTipEnergy.lean" name="mises_bounds"></lean>
+<lean file="crack-tip-energy/CrackTipEnergy.lean" name="plane_creep_bound"></lean>
 <lean file="crack-tip-energy/CrackTipEnergy.lean" name="exists_force"></lean>
+<lean file="crack-tip-energy/CrackTipEnergy.lean" name="polar_link"></lean>
+<lean file="crack-tip-energy/CrackTipEnergy.lean" name="cutoff_zero"></lean>
+<lean file="crack-tip-energy/CrackTipEnergy.lean" name="cutoff_deriv"></lean>
+<lean file="crack-tip-energy/CrackTipEnergy.lean" name="rotPart"></lean>
+<lean file="crack-tip-energy/CrackTipEnergy.lean" name="strainPart"></lean>
+<lean file="crack-tip-energy/CrackTipEnergy.lean" name="flux_split"></lean>
 <lean file="crack-tip-energy/CrackTipEnergy.lean" name="hasFDerivAt_jacobian"></lean>
 <lean file="crack-tip-energy/CrackTipEnergy.lean" name="integral_rotPart"></lean>
+<lean file="crack-tip-energy/CrackTipEnergy.lean" name="potential_face"></lean>
+<lean file="crack-tip-energy/CrackTipEnergy.lean" name="potential_ahead"></lean>
+<lean file="crack-tip-energy/CrackTipEnergy.lean" name="RingData"></lean>
+<lean file="crack-tip-energy/CrackTipEnergy.lean" name="exists_ringData"></lean>
+<lean file="crack-tip-energy/CrackTipEnergy.lean" name="cutoff_bound"></lean>
+<lean file="crack-tip-energy/CrackTipEnergy.lean" name="hooke_bounds"></lean>
+<lean file="crack-tip-energy/CrackTipEnergy.lean" name="force_terms"></lean>
 <lean file="crack-tip-energy/CrackTipEnergy.lean" name="strainPart_bound"></lean>
 <lean file="crack-tip-energy/CrackTipEnergy.lean" name="mean_flux_le"></lean>
+<lean file="crack-tip-energy/CrackTipEnergy.lean" name="mean_flux_small"></lean>
+<lean file="crack-tip-energy/CrackTipEnergy.lean" name="meanFlux_between"></lean>
+<lean file="textbook/CrackTipEnergyNotes.lean" name="ringMean_ge"></lean>
+<lean file="crack-tip-energy/CrackTipEnergy.lean" name="planeDensity_integrable"></lean>
+</details>
 <p><b>Differences between this page and Lean.</b> Lean states the weight with its two derivatives and the bound $H$ as conditions. On this page $H$ follows from the properties of the weight. Lean proves the formula (11) after the estimate and not before it. $\mathcal D$ is <code>rotPart</code>, $\mathcal S$ is <code>strainPart</code> and $P_y$ is <code>potential</code>. In place of the explicit weight of the graph, Lean takes a smooth bump from its library. The theorem <code>planeDensity_integrable</code> adds that the integral (4) exists on almost every small circle. The theorems of the sections after the proof are in a second file, <code>CrackTipEnergyNotes.lean</code>, and stand with their statements above.</p>
 
 <h2>Limits</h2>

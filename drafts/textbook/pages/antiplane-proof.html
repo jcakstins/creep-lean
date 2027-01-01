@@ -58,7 +58,7 @@ $\gamma_{xz}$ | component of the strain that belongs to the direction of growth,
 $c_0$ | bound of the creep strain with which the material enters the disc | none
 $T(r)$ | envelope, upper bound of the stress at the distance $r$. Not a temperature | MPa
 </symbols>
-<p>Condition 3 is a condition on the dissipation. The creep dissipation per volume is $\tau\cdot\dot\gamma^{\mathrm c}=A|\tau|^{n+1}$. For $A\gt0$, $2\pi A\int_0^R T^{n+1}r\,\dd r$ is the dissipation that belongs to a stress equal to the envelope on every circle. Condition 3 requires more than a finite dissipation of the field itself. <a href="exponent-three-limit.html#weak">Section 2.2</a> shows that this difference matters.</p>
+<p>Condition 3 is a condition on the dissipation. The creep dissipation per volume is $\tau\cdot\dot\gamma^{\mathrm c}=A|\tau|^{n+1}$. For $A\gt0$, $2\pi A\int_0^R T^{n+1}r\,\dd r$ is the dissipation that belongs to a stress equal to the envelope on every circle. Condition 3 requires more than a finite dissipation of the field itself. <a href="exponent-three-limit.html#weak">[[^exponent-three-limit]]</a> shows that this difference matters.</p>
 
 <h2>Idea of the proof</h2>
 <p>A finite dissipation limits the singularity of the stress: near the tip it is smaller than every multiple of $r^{-p}$ with $p=2/(n+1)$. The creep law then limits the creep strain on each material line. In the flux, the part with the creep strain vanishes for every $n\gt1$. The elastic part contains the stress squared times $r$. It vanishes if $1-2p\ge0$, and this is $n\ge3$.</p>
@@ -226,7 +226,7 @@ $S(\theta)$ | inner integral of (15) | none
 <li>The theorem gives a limit and no rate. How close to the tip the flux becomes small depends on the field.</li>
 <li>Condition 3 is assumed. It is not derived from the equations of a crack.</li>
 <li>Growth is steady, strains are small, and the creep law holds up to the tip.</li>
-<li>The loading is anti-plane shear. <a href="opening-mode-proof.html">Section 2.3</a> treats the loading in the plane.</li>
+<li>The loading is anti-plane shear. <a href="opening-mode-proof.html">[[^opening-mode-proof]]</a> treats the loading in the plane.</li>
 </ul>
 
 <div class="box"><h3>Exercises</h3>
@@ -234,12 +234,14 @@ $S(\theta)$ | inner integral of (15) | none
 <eq>\begin{aligned}|\Phi(r)|\le\;&\epsilon\,\big(2\pi M+\pi(n+1)\big)\\&+\frac{3\pi}{G}\,r\,t^2\end{aligned}</eq>
 <p>Which term decides whether the flux vanishes for $n\lt3$?</p>
 <details class="more"><summary>Solution</summary><p>The creep part is step 5 with $\epsilon_2=\epsilon$ and $J\le\pi(n+1)$. The elastic part is the first inequality of (11) with $t$ in place of $T(r)$. Neither uses $n\ge3$. The second term decides: $t\le\epsilon\,r^{-p}$ only gives $r\,t^2\le\epsilon^2r^{1-2p}$, and this bound grows towards the tip for $n\lt3$. For the elastic field of a crack $r\,t^2$ is constant. The inequality is the theorem <code>flux_le</code> above.</p></details>
-<p><b>2.</b> Compare the elastic strain and the creep strain of the field (12), (13) for $ns\gt1$. Show that their ratio in a fixed direction changes with the distance like $r^{1-(n-1)s}$, and give the power for $s=p$.</p>
+<p><b>2.</b> Compare the elastic strain and the creep strain of the field (12), (13) for $ns\gt1$. Let $A\gt0$ and $n\gt1$. Show that their ratio in a fixed direction $\theta$ with $\sin\theta\ne0$ changes with the distance like $r^{1-(n-1)s}$. Give the power and the limit of the ratio for $s=p$.</p>
 <details class="more"><summary>Solution</summary><p>The elastic strain has the size $k\,r^{-s}/G$. With (13) the ratio is</p>
 <eq>\frac{|\gamma^{\mathrm c}|}{|\tau|/G}=\frac{AG}{v}\,k^{n-1}\,|g(\theta)|\;r^{\,1-(n-1)s}</eq>
-<p>At $s=p$ the power is $1-\frac{2(n-1)}{n+1}=\frac{3-n}{n+1}$. For $n\gt3$ it is negative, and the ratio grows without bound towards the tip. For $n\lt3$ it is positive, and the ratio vanishes there. For $n=3$ the ratio is the same at every distance.</p></details></div>
+<p>The factor $|g(\theta)|$ is positive off the line $y=0$. At $s=p$ the condition $ns\gt1$ holds for every $n\gt1$, and the power is $1-\frac{2(n-1)}{n+1}=\frac{3-n}{n+1}$. For $n\gt3$ it is negative, and the ratio grows without bound towards the tip. For $1\lt n\lt3$ it is positive, and the ratio vanishes there. For $n=3$ the ratio is the same at every distance. For $A=0$ there is no creep strain, and the ratio is zero.</p></details></div>
 <symbols>
 $t$ | in Exercise 1: bound of the stress on the circle | MPa
 </symbols>
 <lean file="textbook/CrackTipEnergyNotes.lean" name="strain_ratio"></lean>
 <lean file="textbook/CrackTipEnergyNotes.lean" name="ratio_power"></lean>
+<lean file="textbook/CrackTipEnergyNotes.lean" name="unitCreep_pos"></lean>
+<lean file="textbook/CrackTipEnergyNotes.lean" name="strain_ratio_at_limit"></lean>

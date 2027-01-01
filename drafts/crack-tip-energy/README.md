@@ -3,7 +3,9 @@
 **Draft.** Not a paper of the series and not sealed. The theorems are proved in Lean and the numbers come
 from a program. Two reviewers who started from nothing, one for T1 and T2 and one for T3, could not break the
 theorems. They found seven and eight faults in the text and the numbers around them, which are corrected and listed at the
-end. The second reviewer agreed with the first corrections. Nobody has reviewed the second ones.
+end. The second reviewer agreed with the first corrections. A third reviewer read the chapter of the textbook that is made from
+this draft and could not break the theorems either. Four of the faults that this reviewer found in the text stood here as well. They are
+corrected and listed at the end.
 
 A crack grows at a steady speed $v$ in an elastic solid that creeps. The load supplies energy. Part of it
 is lost by creep around the tip. Does anything arrive at the tip itself, where the surfaces separate? With
@@ -81,8 +83,11 @@ $$\Phi(r) = \int_{-\pi}^{\pi} \Big( U\cos\theta - t\cdot\frac{\partial u}{\parti
 
 - **(a)** the weighted mean of $\Phi$ over the circles between $r/2$ and $r$ tends to zero with $r$:
   $\int_0^r \frac{2\rho}{r^2}\,\kappa(\rho^2/r^2)\,\Phi(\rho)\,d\rho \to 0$ for every twice differentiable weight $\kappa(s)$ that is zero outside $\tfrac14 < s < 1$;
-- **(b)** if $\Phi(r)$ has a limit as $r \to 0$, the limit is zero;
+- **(b)** if $\Phi(r)$ has a finite limit as $r \to 0$, the limit is zero;
 - **(c)** if $\Phi$ does not increase towards the tip, that is $\Phi(r_1) \le \Phi(r_2)$ for $r_1 < r_2 < R$, then $\Phi(r) \to 0$.
+
+An infinite limit is excluded as well. `no_infinite_limit` in [`CrackTipEnergyNotes.lean`](../textbook/CrackTipEnergyNotes.lean) shows
+that a function whose means tend to zero as in (a) tends neither to $+\infty$ nor to $-\infty$.
 
 The extra condition of (c) does not follow from the six conditions. A balance of energy would give it, because creep only takes energy
 away, but the balance also needs horizontal equilibrium, faces without any traction, and no jump of $\sigma_{xy}$ and $u_x$ ahead of the
@@ -146,7 +151,7 @@ condition 3. Table 3 is a crack with power-law creep, equilibrium, compatibility
 square of half width $R$ it has the displacement of the elastic field with $K = 1$.
 
 <!-- numbers -->
-**Table 1. Fields within conditions 1 to 3.** Largest energy flux of 8 smooth random fields, stress $r^{-s} f(\theta)$, $R = 1$.
+**Table 1. Fields within conditions 1 to 3.** Largest size of the energy flux among 8 smooth random fields, stress $r^{-s} f(\theta)$, $R = 1$.
 
 | n | s | r = 0.1 | r = 1e-4 | r = 1e-7 | r = 1e-10 |
 |---|---|---|---|---|---|
@@ -243,7 +248,9 @@ The flux through the square of half width R/2 is 0.55 to 0.90. The elastic field
 <!-- end of opening mode -->
 
 
-- **Table 1.** The stress is close to the largest that condition 3 allows, so the fall for $n \ge 3$ is slow.
+- **Table 1.** The stress is close to the largest that condition 3 allows, so the fall of the largest size for $n \ge 3$ is slow. In a single
+  field the size can rise over these distances: for $n = 4$ one of the eight goes from 0.117 at $r = 0.1$ to 0.176 at $r = 10^{-4}$. T1 concerns
+  the limit only.
 - **Table 3, $n > 3$.** The exponent of $r$ lies near $(n-3)/(n-1)$, the value that follows from the known stress $r^{-1/(n-1)}$ at
   the tip of a growing crack [1]. For $n = 4$, 6 and 9.82 the flux at $r = 10^{-5}$ is nearly the same for both values of $R$.
 - **Table 3, $n = 3$.** The flux falls like one over a logarithm and is still far from zero at $r = 10^{-5}$. T1 gives the limit
@@ -272,10 +279,11 @@ The flux through the square of half width R/2 is 0.55 to 0.90. The elastic field
 - **Condition 3 is an assumption.** Whether every crack with equilibrium, compatibility and finite dissipation meets it is not
   known here.
 - **T3 for the flux itself.** That $\Phi(r) \to 0$ without the extra condition of (c) is not proved.
-- **T3 for $n < 3$ with creep.** For $A = 0$ the condition $n \ge 3$ is needed. For $A > 0$ this is only seen in the computed cases of Table 4.
+- **T3 for $n < 3$ with creep.** For $A = 0$ the condition $n \ge 3$ is needed. For $A > 0$ this is not proved. In the computed
+  cases of Table 4 with $n = 2$ and $2.5$ the flux levels off at a positive value, over the computed distances.
 - **A singular field for T3 with creep.** The example in Lean is a bounded field, a tension parallel to the crack. It shows that the
   conditions of (a), (b) and (c) do not contradict each other. Fields with infinite stress at the tip meet the six conditions for $A = 0$
-  (Table 5). For $A > 0$ this is supported by Table 4 only.
+  (Table 5). Only the second one does so for an $n \ge 3$, where T3 applies. For $A > 0$ this is supported by Table 4 only.
 - **Conditions 4 and 5 of T3 may not be needed.** The second reviewer sketched another proof, with Korn's inequality for the strains in place of
   the force function. It uses neither condition and would give more, that the mean of $|\Phi|$ vanishes. It is a sketch by hand. It is
   not worked out here and not proved in Lean.
@@ -288,7 +296,8 @@ The flux through the square of half width R/2 is 0.55 to 0.90. The elastic field
   any energy flow to the tip". This is a remark on fields of an assumed form. T1 and T3 assume no form, and they include $n = 3$. Three
   searches found no earlier proof, but many papers were read as abstracts and excerpts only. McCartney [3] discusses the same question and
   was not read in full.
-- **The energy balance** (supply = flux at the tip + dissipation) was checked with numbers and is not proved in Lean.
+- **The energy balance** (supply = flux at the tip + dissipation) is not in `CrackTipEnergy.lean`. It is proved in
+  `textbook/CrackTipEnergyNotes.lean` as `antiplane_balance` and `plane_balance`, and was checked with numbers.
 
 ## Corrections after the first review
 
@@ -314,6 +323,23 @@ The flux through the square of half width R/2 is 0.55 to 0.90. The elastic field
 | Step 5 of the proof did not say that the weight is nowhere negative | Stated |
 | Condition 1 did not say that the strain belongs to the displacement | Stated |
 | The conditions of (b) and (c) were not met by an example in Lean | Both are applied to the example, whose flux is $\pi r^2$ |
+
+## Corrections after the review of the textbook chapter
+
+| Fault in the text | Now |
+|---|---|
+| T3 (b) spoke of "a limit". The theorem takes a finite one | "A finite limit", and a theorem of its own for an infinite one |
+| Table 1 was called "largest energy flux". Many of the fluxes are negative | "Largest size of the energy flux" |
+| The fall in Table 1 was not said to be that of the largest size among eight fields. In a single field the size can rise | Stated, with a case |
+| That $n \ge 3$ is needed for $A > 0$ was "seen in the computed cases". A calculation that ends at a finite distance cannot show it | Called not proved, and the computed cases described |
+
+Four faults stood in the textbook only:
+
+- The growth of the largest size for $n = 2.5$ was given from $r = 0.1$. It begins at $r = 10^{-4}$.
+- "For any exponent" stood in place of $n > 1$, and without the words that equilibrium and compatibility are not required.
+- The elastic crack was named as an example of T3, although it meets condition 3 for $n < 3$ only.
+- The creep part of the flux in a graph was up to 0.4 % too low, because of an inaccurate quadrature. The program now compares it with
+  a second formula and stops at a relative difference of $10^{-6}$.
 
 ## Commands
 

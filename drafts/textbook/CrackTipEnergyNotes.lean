@@ -906,6 +906,51 @@ theorem strain_ratio_cases {k θ : ℝ} (hk : 0 < k) (hG : 0 < G) (hA : 0 < A) (
     have c : 0 < A * G / v * k ^ (n - 1) := by positivity
     exact (t.const_mul_atTop c).atTop_mul_const (unitCreep_pos (by linarith) hs)
 
+/-- **Limits of the ratio of the strains** for the stress `k·r^(-s)` with `n·s > 1`, in a fixed direction off the line
+`y = 0`. The ratio vanishes at the tip for `(n-1)s < 1`, is the same at every distance for `(n-1)s = 1`, and grows without
+bound for `(n-1)s > 1`. -/
+theorem strain_ratio_limits {k s θ : ℝ} (hk : 0 < k) (hG : 0 < G) (hA : 0 < A) (hv : 0 < v) (hs : sin θ ≠ 0)
+    (hns : 1 < n * s) :
+    ((n - 1) * s < 1 → Tendsto (fun r => ‖frontCreep A v n (powerField k s) (point r θ)‖
+      / (‖powerField k s (point r θ)‖ / G)) (𝓝[>] 0) (𝓝 0)) ∧
+    ((n - 1) * s = 1 → ∀ r, 0 < r → ‖frontCreep A v n (powerField k s) (point r θ)‖ / (‖powerField k s (point r θ)‖ / G)
+      = A * G / v * k ^ (n - 1) * ‖unitCreep (n * s) θ‖) ∧
+    (1 < (n - 1) * s → Tendsto (fun r => ‖frontCreep A v n (powerField k s) (point r θ)‖
+      / (‖powerField k s (point r θ)‖ / G)) (𝓝[>] 0) atTop) := by
+  have key : (fun r => A * G / v * k ^ (n - 1) * r ^ (1 - (n - 1) * s) * ‖unitCreep (n * s) θ‖) =ᶠ[𝓝[>] 0]
+      fun r => ‖frontCreep A v n (powerField k s) (point r θ)‖ / (‖powerField k s (point r θ)‖ / G) := by
+    filter_upwards [self_mem_nhdsWithin] with r hr
+    rw [strain_ratio hk hG hA.le hv hr hs]
+  refine ⟨fun h => Tendsto.congr' key ?_, fun h r hr => ?_, fun h => Tendsto.congr' key ?_⟩
+  · have t : Tendsto (fun r : ℝ => r ^ (1 - (n - 1) * s)) (𝓝[>] 0) (𝓝 0) := by
+      have := (continuousAt_rpow_const 0 (1 - (n - 1) * s) (Or.inr (by linarith))).tendsto
+      rw [zero_rpow (by linarith)] at this
+      exact this.mono_left nhdsWithin_le_nhds
+    simpa using (t.const_mul (A * G / v * k ^ (n - 1))).mul_const ‖unitCreep (n * s) θ‖
+  · rw [strain_ratio hk hG hA.le hv hr hs, h, sub_self, rpow_zero, mul_one]
+  · have t : Tendsto (fun r : ℝ => r ^ (1 - (n - 1) * s)) (𝓝[>] 0) atTop :=
+      tendsto_rpow_neg_nhdsGT_zero (show 1 - (n - 1) * s < 0 by linarith)
+    have c : 0 < A * G / v * k ^ (n - 1) := by positivity
+    exact (t.const_mul_atTop c).atTop_mul_const (unitCreep_pos hns hs)
+
+/-- **The same at the limit of condition 3**, `s = 2/(n+1)`: the ratio vanishes at the tip for `1 < n < 3`, is the same at
+every distance for `n = 3`, and grows without bound for `n > 3`. -/
+theorem strain_ratio_at_limit {k θ : ℝ} (hk : 0 < k) (hG : 0 < G) (hA : 0 < A) (hv : 0 < v) (hs : sin θ ≠ 0) :
+    (∀ n, 1 < n → n < 3 → Tendsto (fun r => ‖frontCreep A v n (powerField k (2 / (n + 1))) (point r θ)‖
+      / (‖powerField k (2 / (n + 1)) (point r θ)‖ / G)) (𝓝[>] 0) (𝓝 0)) ∧
+    (∀ r, 0 < r → ‖frontCreep A v 3 (powerField k (2 / (3 + 1))) (point r θ)‖
+      / (‖powerField k (2 / (3 + 1)) (point r θ)‖ / G) = A * G / v * k ^ 2 * ‖unitCreep (3 / 2) θ‖) ∧
+    (∀ n, 3 < n → Tendsto (fun r => ‖frontCreep A v n (powerField k (2 / (n + 1))) (point r θ)‖
+      / (‖powerField k (2 / (n + 1)) (point r θ)‖ / G)) (𝓝[>] 0) atTop) := by
+  have hp : ∀ n : ℝ, 1 < n → 1 < n * (2 / (n + 1)) := fun n h => by
+    rw [← mul_div_assoc, one_lt_div (by linarith)]; linarith
+  refine ⟨fun n h1 h3 => (strain_ratio_limits hk hG hA hv hs (hp n h1)).1 ?_, fun r hr => ?_,
+    fun n h3 => (strain_ratio_limits hk hG hA hv hs (hp n (by linarith))).2.2 ?_⟩
+  · rw [← mul_div_assoc, div_lt_one (by linarith)]; linarith
+  · rw [(strain_ratio_limits hk hG hA hv hs (hp 3 (by norm_num))).2.1 (by norm_num) r hr,
+      show (3 : ℝ) - 1 = (2 : ℕ) by norm_num, rpow_natCast, show (3 : ℝ) * (2 / (3 + 1)) = 3 / 2 by norm_num]
+  · rw [← mul_div_assoc, one_lt_div (by linarith)]; linarith
+
 /-! ## Finite dissipation alone is not enough: a field with a strip of high stress ahead of the tip -/
 
 /-- the profile of the strip along `x`: a triangle on `1/4 < x < 3/4` with the height 1 -/
@@ -2731,6 +2776,85 @@ theorem cubic_mean {r : ℝ} (hr : 0 < r) : ringMean cubic (fun ρ => π * ρ ^ 
   rw [e, h, div_self (by positivity), zero_pow two_ne_zero, zero_div, intervalIntegral.integral_const_mul,
     ← intervalIntegral.integral_add_adjacent_intervals (i 0 (1 / 4)) (i (1 / 4) 1), z, cubic_moments.2]
   ring
+
+/-- The total of the weight `cubic` between 0 and 1 is 1. -/
+theorem cubic_total : ∫ s in (0 : ℝ)..1, cubic s = 1 := by
+  have hc : Continuous cubic := by unfold cubic; fun_prop
+  have z : ∫ s in (0 : ℝ)..(1 / 4), cubic s = 0 := by
+    rw [intervalIntegral.integral_congr (g := fun _ => (0 : ℝ))]
+    · simp
+    · intro s hs
+      rw [uIcc_of_le (by norm_num)] at hs
+      exact (cubic_weight.1.zero s fun h => absurd h.1 (not_lt.2 hs.2)).1
+  rw [← intervalIntegral.integral_add_adjacent_intervals (hc.intervalIntegrable 0 (1 / 4)) (hc.intervalIntegrable (1 / 4) 1),
+    z, cubic_moments.1, zero_add]
+
+/-- For a weight that is nowhere negative and has the total 1, a lower bound of the function on the ring is a lower bound
+of its mean. -/
+theorem ringMean_ge (hκ : IsWeight κ κ₁ κ₂ H) (h0 : ∀ s, 0 ≤ κ s) (h1 : ∫ s in (0 : ℝ)..1, κ s = 1) {Φ : ℝ → ℝ} {r a : ℝ}
+    (hr : 0 < r) (hi : IntervalIntegrable (fun ρ => 2 * ρ / r ^ 2 * κ (ρ ^ 2 / r ^ 2) * Φ ρ) volume 0 r)
+    (ha : ∀ ρ ∈ Ioo (r / 2) r, a ≤ Φ ρ) : a ≤ ringMean κ Φ r := by
+  have cκ : Continuous κ := continuous_iff_continuousAt.2 fun s => (hκ.d₁ s).continuousAt
+  have cw : Continuous fun ρ : ℝ => 2 * ρ / r ^ 2 * κ (ρ ^ 2 / r ^ 2) := by fun_prop
+  have total : ∫ ρ in (0 : ℝ)..r, 2 * ρ / r ^ 2 * κ (ρ ^ 2 / r ^ 2) = 1 := by
+    have := intervalIntegral.integral_comp_mul_deriv (a := 0) (b := r) (f := fun ρ : ℝ => ρ ^ 2 / r ^ 2)
+      (f' := fun ρ => 2 * ρ / r ^ 2) (g := κ) (fun ρ _ => by
+        simpa using ((hasDerivAt_id' ρ).pow 2).div_const (r ^ 2)) (by fun_prop) cκ
+    simp only [Function.comp] at this
+    rw [show (0 : ℝ) ^ 2 / r ^ 2 = 0 by simp, div_self (by positivity), h1] at this
+    rw [← this]; congr 1; ext ρ; ring
+  have e : ∫ ρ in (0 : ℝ)..r, 2 * ρ / r ^ 2 * κ (ρ ^ 2 / r ^ 2) * a = a := by
+    rw [intervalIntegral.integral_mul_const, total, one_mul]
+  rw [← e, ringMean]
+  refine intervalIntegral.integral_mono_on_of_le_Ioo hr.le ((cw.mul_const a).intervalIntegrable _ _) hi fun ρ hρ => ?_
+  by_cases h2 : r / 2 < ρ
+  · exact mul_le_mul_of_nonneg_left (ha ρ ⟨h2, hρ.2⟩) (mul_nonneg (by have := hρ.1; positivity) (h0 _))
+  · rw [weight_zero hκ hr ⟨hρ.1.le, not_lt.1 h2⟩, mul_zero, zero_mul, zero_mul]
+
+/-- **A mean that tends to zero excludes an infinite limit.** Suppose that for every admissible weight the mean of `Φ` exists
+on small circles and tends to zero. This is statement (a) of T3 for the energy flux. Then `Φ` tends neither to `+∞` nor to
+`-∞` at the tip. -/
+theorem no_infinite_limit {Φ : ℝ → ℝ}
+    (h : ∀ (κ κ₁ κ₂ : ℝ → ℝ) (H : ℝ), IsWeight κ κ₁ κ₂ H →
+      (∀ᶠ r in 𝓝[>] 0, IntervalIntegrable (fun ρ => 2 * ρ / r ^ 2 * κ (ρ ^ 2 / r ^ 2) * Φ ρ) volume 0 r) ∧
+        Tendsto (ringMean κ Φ) (𝓝[>] 0) (𝓝 0)) :
+    ¬ Tendsto Φ (𝓝[>] 0) atTop ∧ ¬ Tendsto Φ (𝓝[>] 0) atBot := by
+  obtain ⟨m1, m2⟩ := h _ _ _ _ cubic_weight.1
+  constructor <;> intro hG
+  · obtain ⟨δ, hδ, hs⟩ := mem_nhdsGT_iff_exists_Ioo_subset.1 (hG (Ici_mem_atTop (1 : ℝ)))
+    obtain ⟨r, ⟨a1, a2⟩, a3⟩ :=
+      (((m2.eventually (Iio_mem_nhds (zero_lt_one' ℝ))).and (Ioo_mem_nhdsGT hδ)).and m1).exists
+    exact absurd a1 (not_lt.2 (ringMean_ge cubic_weight.1 cubic_weight.2 cubic_total a2.1 a3 fun ρ hρ =>
+      hs (⟨by linarith [hρ.1, a2.1], hρ.2.trans a2.2⟩ : ρ ∈ Ioo 0 δ)))
+  · obtain ⟨δ, hδ, hs⟩ := mem_nhdsGT_iff_exists_Ioo_subset.1 (hG (Iic_mem_atBot (-1 : ℝ)))
+    obtain ⟨r, ⟨a1, a2⟩, a3⟩ :=
+      (((m2.eventually (Ioi_mem_nhds (neg_one_lt_zero (R := ℝ)))).and (Ioo_mem_nhdsGT hδ)).and m1).exists
+    have e : ringMean cubic (fun ρ => -Φ ρ) r = -ringMean cubic Φ r := by
+      simp only [ringMean, mul_neg, intervalIntegral.integral_neg]
+    have b := ringMean_ge (Φ := fun ρ => -Φ ρ) (a := 1) cubic_weight.1 cubic_weight.2 cubic_total a2.1
+      (by simp only [mul_neg]; exact a3.neg) fun ρ hρ => by
+        have : Φ ρ ≤ -1 := hs (⟨by linarith [hρ.1, a2.1], hρ.2.trans a2.2⟩ : ρ ∈ Ioo 0 δ)
+        linarith
+    rw [e] at b
+    have : (-1 : ℝ) < ringMean cubic Φ r := a1
+    linarith
+
+/-- The conditions of `no_infinite_limit` hold for `sin(1/ρ)`, a function without a limit. -/
+example : ¬ Tendsto (fun ρ : ℝ => sin (1 / ρ)) (𝓝[>] 0) atTop ∧ ¬ Tendsto (fun ρ : ℝ => sin (1 / ρ)) (𝓝[>] 0) atBot := by
+  refine no_infinite_limit fun κ κ₁ κ₂ H hκ => ⟨?_, ?_⟩
+  · filter_upwards [self_mem_nhdsWithin] with r hr
+    have cκ : Continuous κ := continuous_iff_continuousAt.2 fun s => (hκ.d₁ s).continuousAt
+    have cw : Continuous fun ρ : ℝ => 2 * ρ / r ^ 2 * κ (ρ ^ 2 / r ^ 2) := by fun_prop
+    refine (cw.intervalIntegrable 0 r).mono_fun
+      (cw.measurable.mul (measurable_sin.comp (measurable_const.div measurable_id))).aestronglyMeasurable
+      (Eventually.of_forall fun ρ => ?_)
+    exact (norm_mul _ _).trans_le (mul_le_of_le_one_right (norm_nonneg _) (by rw [norm_eq_abs]; exact abs_sin_le_one _))
+  · rw [tendsto_zero_iff_abs_tendsto_zero]
+    have t : Tendsto (fun r : ℝ => 5 * H * r) (𝓝[>] 0) (𝓝 0) := by
+      have := (continuous_const_mul (5 * H)).tendsto 0
+      rw [mul_zero] at this; exact this.mono_left nhdsWithin_le_nhds
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds t (Eventually.of_forall fun r => abs_nonneg _) ?_
+    filter_upwards [self_mem_nhdsWithin] with r hr using ringMean_swing hκ hr
 
 /-! ## The elastic crack in the opening mode: the exponent in T3 -/
 

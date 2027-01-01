@@ -45,7 +45,7 @@
       g.text(L, 368, `${Book.num(100 * part, part < 0.1 ? 1 : 0)} % pass through the circle`); g.text(L + W, 392, `${Book.num(100 * (1 - part), part < 0.1 ? 1 : 0)} % lost by creep outside it`, { at: "end" });
     },
     legend: () => [["arrow", "blue", "energy flux *Φ*(*r*) through the circle towards the tip"], ["area", "gold", "energy lost by creep between the circle and the edge of the body"], ["dot", "red", "crack tip"]],
-    caption: ({ n }) => `Schematic with computed shares: crack in anti-plane shear, *n* = ${n}, finite element solution of Table 2 in Section 2.4 with *G* = *v* = *A* = *K* = 1 and a body of half width *R* = 1. The flux belongs to a square of half width *r*. The drawn radius is on a logarithmic scale.`
+    caption: ({ n }) => `Schematic with computed shares: crack in anti-plane shear, *n* = ${n}, finite element solution of Table 2 in [[^flux-numbers]] with *G* = *v* = *A* = *K* = 1 and a body of half width *R* = 1. The flux belongs to a square of half width *r*. The drawn radius is on a logarithmic scale.`
   });
 
   const shape = { anti: { name: "anti-plane shear", unit: "*K*^{2}/*G*", ones: "*G* = *v* = *A* = *K* = 1" }, open: { name: "opening mode", unit: "*K*^{2}/*E*", ones: "*E* = *v* = *A* = *K* = 1" } };
@@ -56,7 +56,7 @@
     for (const n of [4, 6, 9.82]) { const c = curves[`${mode}-${R}-${n}`], i = c.r.findIndex(r => r > (n === 6 ? 4.5e-6 : 2.3e-5)); a.label(c.r[i], c.flux[i], `*n* = ${n}`, { dx: n === 6 ? 2 : 9, dy: n === 6 ? 19 : 17 }); }
     return a;
   }
-  const fluxKeys = mode => [...NS.map(n => [n < 3 ? "dash" : "line", TINT[n], `*n* = ${n}${n < 3 ? ": T1 and T3 do not apply" : ""}`]), ["dot", "ink", `values of Table ${mode === "anti" ? 2 : 3} in Section 2.4`]];
+  const fluxKeys = mode => [...NS.map(n => [n < 3 ? "dash" : "line", TINT[n], `*n* = ${n}${n < 3 ? ": T1 and T3 do not apply" : ""}`]), ["dot", "ink", `values of Table ${mode === "anti" ? 2 : 3} in [[^flux-numbers]]`]];
   const fluxNote = (mode, R) => `Calculation: finite elements, ${shape[mode].name}${mode === "open" ? ", plane strain, Poisson's ratio 0.3" : ""}, ${shape[mode].ones}, edge of the body at *R* = ${R}. Flux through a square of half width *r*. Both axes are logarithmic.`;
   const modes = { label: "Loading", options: [["anti", "anti-plane shear"], ["open", "opening mode"]] }, sizes = { label: "Size of the body", options: [["1", "*R* = 1"], ["100", "*R* = 100"]] };
   Book.figure("tip-main", {
@@ -230,14 +230,14 @@
 
   // --- 2.4 numbers
   Book.figure("random-fields", {
-    alt: "Largest energy flux of eight random fields for six stress exponents against the radius", height: 400,
+    alt: "Largest size of the energy flux among eight random fields for six stress exponents against the radius", height: 400,
     draw(v, g) {
       const a = g.axes({ x: { from: 1e-11, to: 1, log: true, ticks: Book.decades(-10, 0, 2), label: "distance from the tip *r* / *R*" }, y: { from: 0.2, to: 1500, log: true, ticks: Book.decades(0, 3), label: "largest |*Φ*(*r*)| of 8 fields" } });
       for (const t of tables.random) { const p = [1e-1, 1e-4, 1e-7, 1e-10].map((r, i) => [r, t.flux[i]]); a.line(p, { colour: TINT[t.n], dash: t.n < 3 }); p.forEach(q => a.point(...q, { colour: TINT[t.n], size: 5 })); }
-      a.label(1e-10, 680, "*n* = 2", { dx: 10, dy: 4 }); a.label(1e-10, 8.2, "*n* = 2.5", { dx: 4, dy: -12 });
+      a.label(1e-10, 680, "*n* = 2", { dx: 4, dy: -12 }); a.label(1e-10, 8.2, "*n* = 2.5", { dx: 4, dy: -12 });
     },
     legend: () => NS.map(n => [n < 3 ? "dash" : "line", TINT[n], `*n* = ${n}${n < 3 ? ": T1 does not apply" : ""}`]),
-    caption: () => "Calculation, Table 1: smooth random fields within conditions 1 to 3, stress *r*^{−s} *f*(*θ*) with *s* = 0.97 · 2/(*n* + 1), *G* = *v* = *A* = *R* = 1. Both axes are logarithmic. The lines only connect the points."
+    caption: () => "Calculation, Table 1: largest size of the flux among eight smooth random fields within conditions 1 to 3, stress *r*^{−s} *f*(*θ*) with *s* = 0.97 · 2/(*n* + 1), *G* = *v* = *A* = *R* = 1. Both axes are logarithmic. The lines only connect the points."
   });
 
   const fine = m => tables.cracks.filter(c => c.mode === m && [10368, 16200].includes(c.cells));
