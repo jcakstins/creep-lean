@@ -543,3 +543,11 @@ why = "The computed values are 2.1801 and 1.0433. A limit has to be rounded outw
 verdict = "repaired"
 severity = "minor"
 now = "up to 2.19 times the steady-state rate if the test ends after 0.1 of a time constant, and up to 1.05 times after one time constant."
+
+[[fault]]
+found = "2027-01-01 by the author of the textbook chapter on carburised layers, while the finding of a referee was repaired"
+was = "the initial state of the dwell is assumed to be determined by plasticity. At"
+why = "The equations have no plastic flow in the dwell, and the text did not say so. In the case at 240 MPa the stress of the bulk increases by 15 MPa. With a hardening modulus of 5 000 MPa this adds 0.3 % plastic strain, and the creep strain of the layer deviates from the steady state by 0.39 % instead of at most 0.105 %. The abstract, the contributions and the limitations did not name the condition either."
+verdict = "repaired"
+severity = "substantial"
+now = "It is further assumed that neither material yields again during the dwell."

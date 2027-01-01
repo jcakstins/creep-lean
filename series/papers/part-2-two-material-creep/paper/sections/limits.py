@@ -19,6 +19,10 @@ def section(paper: Context) -> list:
             "to a cycle with plasticity. Bars under cyclic loading have been analysed for "
             "shakedown and ratchetting [@messner2018; @skamniotis2022], and those analyses are "
             "not extended here.",
+            "**Plastic flow during the dwell.** A material that has been loaded plastically and "
+            "whose stress increases by redistribution can yield again. The model excludes this. "
+            "The additional plastic strain can be larger than the redistribution allowance "
+            "(@sec:tests).",
             "**Laboratory carburisation.** The specimens were carburised in the laboratory before "
             "loading. Carburisation in service varies widely and differs from that of the "
             "pre-conditioned material that is tested [@hughes2019].",

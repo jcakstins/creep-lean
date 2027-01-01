@@ -3,6 +3,8 @@ layer inferred from the published creep rates, with its limitations."""
 
 from __future__ import annotations
 
+import math
+
 import tabard as tb
 from paperkit import (
     Context,
@@ -56,6 +58,8 @@ def section(paper: Context) -> list:
     single = results["cases"]["single_specimens"]
     cracking = results["cases"]["cracking_strain"]
     history = results["history"]
+    rise = history["steady_stresses"][0] - history["stress"][0][0]  # of the bulk, MPa
+    hardening = math.floor(rise / history["allowance"] / 1000) * 1000  # rounded down: a limit
     loading = results["graded_loading"]
     _, graded = loading["rows"]
     assert min(over) < 0 < max(over), "the text says the transient can have either sign"
@@ -100,7 +104,8 @@ def section(paper: Context) -> list:
         text(
             "All test stresses exceed the proof stress of the as-received material,",
             f"{proof:.0f} MPa, and the initial state of the dwell is assumed to be determined by",
-            f"plasticity. At {lowest:.0f} MPa the bulk below the deeper layer then carries",
+            "plasticity. It is further assumed that neither material yields again during the",
+            f"dwell. At {lowest:.0f} MPa the bulk below the deeper layer then carries",
             f"{min(unyielded):.0f} to {max(unyielded):.0f} MPa, which is less than this proof",
             "stress. One parameter of the tensile curve of the",
             "layer enters the model, the *tensile ratio* $tau$, defined as the stress of the",
@@ -177,6 +182,13 @@ def section(paper: Context) -> list:
             f"{sig(history['largest_gap_to_single_point'], 2)} MPa. With the steady-state stress",
             "of the layer in the two-bar structure as its primary stress, the single-point",
             "equation is nearly exact in this computed case.",
+        ),
+        text(
+            f"The stress of the bulk increases by {sig(rise, 2)} MPa during this redistribution.",
+            "A material that has been loaded plastically can yield again when its stress",
+            "increases. With a hardening modulus, the increase of stress per unit of plastic",
+            f"strain, below {hours(hardening)} MPa the additional plastic strain of the bulk alone",
+            "would exceed the allowance. The computed ranges do not apply in that case.",
         ),
         text(
             f"For {n.name('many-bars')} the deeper layer was divided into {loading['slices']}",

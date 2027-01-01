@@ -9,7 +9,7 @@ Beside each condition stands what it is in Lean. A referee compares the two.
 
 ### `abstract`
 
-> For any number of bars in parallel under a constant load that have a steady state, with creep rates that depend on stress alone and do not decrease with it, the creep strain of each bar deviates from that of the steady state by at most the spread of the elastic over-strains at the start of the dwell, which are the differences between the initial and the steady-state stresses divided by the moduli. For two such bars, the stress and the creep strain of each bar lie between those of the steady state and those of the single-point relaxation equation with the steady-state stress of the bar as primary stress and its own elastic follow-up factor, and so does its creep damage if the damage rate depends on stress alone and does not decrease with it. For a bar in tension throughout the dwell, the single-point equation is conservative and the steady state non-conservative if the bar sheds stress, and the converse holds if it gains stress.
+> For any number of bars in parallel under a constant load that have a steady state, with creep rates that depend on stress alone and do not decrease with it and no plastic flow during the dwell, the creep strain of each bar deviates from that of the steady state by at most the spread of the elastic over-strains at the start of the dwell, which are the differences between the initial and the steady-state stresses divided by the moduli. For two such bars, the stress and the creep strain of each bar lie between those of the steady state and those of the single-point relaxation equation with the steady-state stress of the bar as primary stress and its own elastic follow-up factor, and so does its creep damage if the damage rate depends on stress alone and does not decrease with it. For a bar in tension throughout the dwell, the single-point equation is conservative and the steady state non-conservative if the bar sheds stress, and the converse holds if it gains stress.
 
 Lean: M1, S1, S3, S4, S4a, S7, S8, S9, S9a.
 
@@ -20,6 +20,7 @@ Lean: M1, S1, S3, S4, S4a, S7, S8, S9, S9a.
 | a steady state exists | "that have a steady state" | `∑ i, φ i * s i = P`, `∀ (i : ι), f i (s i) = r`, `Part2.redistLaw φ₁ φ₂ f₁ f₂ P sstar = 0` |
 | bars in parallel under a constant load | "bars in parallel under a constant load" | `Part2.IsBars E φ f P m T ε σ c`, `Part2.IsBars`, `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`, `Part2.IsTwoBar` |
 | creep rates that depend on stress alone | "creep rates that depend on stress alone" | `Part2.IsBars E φ f P m T ε σ c`, `Part2.IsBars`, `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`, `Part2.IsTwoBar` |
+| creep is the only inelastic strain of the dwell | "no plastic flow during the dwell" | `Part2.IsBars E φ f P m T ε σ c`, `Part2.IsBars`, `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`, `Part2.IsTwoBar` |
 | over-strains at the start of the dwell | "over-strains at the start of the dwell" | `Part2.overStrain` |
 | the bar sheds stress | "if the bar sheds stress" | `sstar ≤ Part2.startStress E₁ E₂ φ₁ φ₂ P m` |
 | two bars | "two such bars" | `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`, `Part2.IsTwoBar`, `Part2.partnerStress` |
@@ -30,7 +31,7 @@ Lean: M1, S1, S3, S4, S4a, S7, S8, S9, S9a.
 
 ### `bars`
 
-> For any number of bars in parallel under a constant load that have a steady state, with creep rates that depend on stress alone and do not decrease with it, the creep strain of each bar deviates from that of the steady state at every instant by at most the spread of the elastic over-strains at the start of the dwell. The elastic over-strain of a bar is the difference between its initial and its steady-state stress, divided by its modulus. The increase of the total strain deviates from that of the steady state by at most the same spread, and each stress from its steady-state value by at most the product of this spread and the modulus of the bar.
+> For any number of bars in parallel under a constant load that have a steady state, with creep rates that depend on stress alone and do not decrease with it and no plastic flow during the dwell, the creep strain of each bar deviates from that of the steady state at every instant by at most the spread of the elastic over-strains at the start of the dwell. The elastic over-strain of a bar is the difference between its initial and its steady-state stress, divided by its modulus. The increase of the total strain deviates from that of the steady state by at most the same spread, and each stress from its steady-state value by at most the product of this spread and the modulus of the bar.
 
 Lean: M1, M2, M3.
 
@@ -40,11 +41,12 @@ Lean: M1, M2, M3.
 | a steady state exists | "that have a steady state" | `∑ i, φ i * s i = P`, `∀ (i : ι), f i (s i) = r` |
 | bars in parallel under a constant load | "bars in parallel under a constant load" | `Part2.IsBars E φ f P m T ε σ c`, `Part2.IsBars` |
 | creep rates that depend on stress alone | "creep rates that depend on stress alone" | `Part2.IsBars E φ f P m T ε σ c`, `Part2.IsBars` |
+| creep is the only inelastic strain of the dwell | "no plastic flow during the dwell" | `Part2.IsBars E φ f P m T ε σ c`, `Part2.IsBars` |
 | over-strains at the start of the dwell | "over-strains at the start of the dwell" | `Part2.overStrain` |
 
 ### `single-point`
 
-> For two bars in parallel under a constant load that have a steady state, with creep rates that depend on stress alone and do not decrease with it, the stress and the creep strain of each bar lie between those of the steady state and those of the single-point relaxation equation with the steady-state stress of the bar as primary stress and its own elastic follow-up factor. The same holds for its creep damage if the damage rate depends on stress alone and does not decrease with it. For a bar in tension throughout the dwell, the single-point equation is conservative and the steady state non-conservative if the bar sheds stress, and the converse holds if it gains stress.
+> For two bars in parallel under a constant load that have a steady state, with creep rates that depend on stress alone and do not decrease with it and no plastic flow during the dwell, the stress and the creep strain of each bar lie between those of the steady state and those of the single-point relaxation equation with the steady-state stress of the bar as primary stress and its own elastic follow-up factor. The same holds for its creep damage if the damage rate depends on stress alone and does not decrease with it. For a bar in tension throughout the dwell, the single-point equation is conservative and the steady state non-conservative if the bar sheds stress, and the converse holds if it gains stress.
 
 Lean: S1, S3, S4, S4a, S7, S8, S9, S9a.
 
@@ -57,6 +59,7 @@ Lean: S1, S3, S4, S4a, S7, S8, S9, S9a.
 | bars in parallel under a constant load | "bars in parallel under a constant load" | `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`, `Part2.IsTwoBar` |
 | two bars | "two bars" | `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`, `Part2.IsTwoBar`, `Part2.partnerStress` |
 | creep rates that depend on stress alone | "creep rates that depend on stress alone" | `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`, `Part2.IsTwoBar` |
+| creep is the only inelastic strain of the dwell | "no plastic flow during the dwell" | `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`, `Part2.IsTwoBar` |
 | steady-state stress of the bar as primary stress | "with the steady-state stress of the bar as primary stress" | `Part1.IsFloorDwell E₂ (Part2.followUp E₁ E₂ φ₁ φ₂) f₂ sstar (Part2.startStress E₁ E₂ φ₁ φ₂ P m) T σR`, `Part1.IsFloorDwell` |
 | elastic follow-up factor of the bar | "its own elastic follow-up factor" | `Part2.followUp` |
 | damage rate that depends on stress alone and does not decrease with it | "the damage rate depends on stress alone and does not decrease with it" | `MonotoneOn g (Set.Icc sstar (Part2.startStress E₁ E₂ φ₁ φ₂ P m))`, `MonotoneOn g (Set.Icc (Part2.startStress E₁ E₂ φ₁ φ₂ P m) sstar)` |
@@ -77,12 +80,13 @@ Lean: M6, M7.
 | elastic follow-up factor of the bar | "its own elastic follow-up factor" | `Part2.followUp` |
 | bars in parallel under a constant load | "bars in parallel under a constant load" | `Part2.IsBars E φ f P m T ε σ c`, `Part2.IsBars` |
 | creep rates that depend on stress alone | None: the claim compares the stresses at the start and in the steady state | `Part2.IsBars E φ f P m T ε σ c`, `Part2.IsBars` |
+| creep is the only inelastic strain of the dwell | None: the claim compares the stresses at the start and in the steady state | `Part2.IsBars E φ f P m T ε σ c`, `Part2.IsBars` |
 | a steady state exists | "that have a steady state" | `∑ i, φ i * s i = P` |
 | over-strains at the start of the dwell | "over-strains at the start of the dwell" | `Part2.overStrain` |
 
 ### `follow-up`
 
-> For two bars in parallel under a constant load, with creep rates that depend on stress alone, the stress of each bar follows a relaxation equation with the follow-up factor of a bar adjacent to an elastic one, $1 + phi_2 E_2 \/ (phi_1 E_1)$ for bar 2 and $1 + phi_1 E_1 \/ (phi_2 E_2)$ for bar 1, although the adjacent bar creeps.
+> For two bars in parallel under a constant load, with creep rates that depend on stress alone and no plastic flow during the dwell, the stress of each bar follows a relaxation equation with the follow-up factor of a bar adjacent to an elastic one, $1 + phi_2 E_2 \/ (phi_1 E_1)$ for bar 2 and $1 + phi_1 E_1 \/ (phi_2 E_2)$ for bar 1, although the adjacent bar creeps.
 
 Lean: R2, S7.
 
@@ -91,11 +95,12 @@ Lean: R2, S7.
 | bars in parallel under a constant load | "bars in parallel under a constant load" | `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`, `Part2.IsTwoBar` |
 | two bars | "two bars" | `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`, `Part2.IsTwoBar` |
 | creep rates that depend on stress alone | "creep rates that depend on stress alone" | `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`, `Part2.IsTwoBar` |
+| creep is the only inelastic strain of the dwell | "no plastic flow during the dwell" | `Part2.IsTwoBar E₁ E₂ φ₁ φ₂ f₁ f₂ P m T σ₁ σ₂ c₁ c₂`, `Part2.IsTwoBar` |
 | elastic follow-up factor of the bar | "the follow-up factor of a bar adjacent to an elastic one" | `Part2.followUp` |
 
 ### `time-constant`
 
-> For Norton creep with a common exponent, the stresses of two bars in parallel under a constant tensile load approach the steady state exponentially in a dwell of unlimited duration, from any initial state other than the steady state, with a time constant that is obtained in closed form.
+> For Norton creep with a common exponent and no plastic flow during the dwell, the stresses of two bars in parallel under a constant tensile load approach the steady state exponentially in a dwell of unlimited duration, from any initial state other than the steady state, with a time constant that is obtained in closed form.
 
 Lean: N8a.
 
@@ -107,6 +112,7 @@ Lean: N8a.
 | bars in parallel under a constant load | "bars in parallel under a constant tensile load" | `∀ (T : ℝ), Part2.IsTwoBar E₁ E₂ φ₁ φ₂ (Part1.norton A₁ n) (Part1.norton A₂ n) P m T σ₁ σ₂ c₁ c₂`, `Part2.IsTwoBar` |
 | two bars | "two bars" | `∀ (T : ℝ), Part2.IsTwoBar E₁ E₂ φ₁ φ₂ (Part1.norton A₁ n) (Part1.norton A₂ n) P m T σ₁ σ₂ c₁ c₂`, `Part2.IsTwoBar`, `Part2.partnerStress` |
 | creep rates that depend on stress alone | "Norton creep" | `∀ (T : ℝ), Part2.IsTwoBar E₁ E₂ φ₁ φ₂ (Part1.norton A₁ n) (Part1.norton A₂ n) P m T σ₁ σ₂ c₁ c₂`, `Part2.IsTwoBar` |
+| creep is the only inelastic strain of the dwell | "no plastic flow during the dwell" | `∀ (T : ℝ), Part2.IsTwoBar E₁ E₂ φ₁ φ₂ (Part1.norton A₁ n) (Part1.norton A₂ n) P m T σ₁ σ₂ c₁ c₂`, `Part2.IsTwoBar` |
 | dwell of unlimited duration | "dwell of unlimited duration" | `∀ (T : ℝ), Part2.IsTwoBar E₁ E₂ φ₁ φ₂ (Part1.norton A₁ n) (Part1.norton A₂ n) P m T σ₁ σ₂ c₁ c₂` |
 
 ## What the claims leave to the model
