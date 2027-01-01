@@ -32,6 +32,8 @@ $S'(\logstress)$ | exponent of the adapted rate at the stress that belongs to $\
 excess
 sigma | Here the equivalent stress at the material point
 </symbols>
+<p>The figure divides a path into steps. In each step the stress first increases at constant state, and creep at constant stress then changes the state. The two parts are the two terms of [[:e1]].</p>
+<figure data-figure="path-steps"></figure>
 <div class="statement"><h3>Change of the excess</h3><status kind="proved" by="CrackTipExponentNotes.excess"></status>
 <p>Let $\logstress$ and $\lograte$ be differentiable at $t$, let $S$ be differentiable at $\logstress(t)$, and let [[:e1]] hold. Then</p>
 <eq id="e3">\excess' = \left(\rapidexponent - S'(\logstress)\right)\logstress' + \creepchange</eq></div>
@@ -39,6 +41,8 @@ sigma | Here the equivalent stress at the material point
 <lean name="CrackTipExponentNotes.excess"></lean>
 
 <h2>Lemma on a function that cannot become negative</h2>
+<p>The lemma concerns a function whose slope is known only where the function is negative.</p>
+<figure data-figure="lemma-sign"></figure>
 <div class="statement"><h3>Lemma</h3><status kind="proved" by="CrackTipExponent.stays"></status>
 <p>Let $F$ be differentiable on $[0,t]$ and $F(0)\ge 0$. At every $u$ in $[0,t]$ with $F(u)\lt 0$ let $F'(u)\ge 0$. Then $F(t)\ge 0$.</p></div>
 <symbols>
@@ -58,6 +62,8 @@ $u_1$ | last point of the interval at which $F$ is not negative | h
 <p>Theorems A to C apply the lemma to suitable functions $F$. Theorem A uses two, one for each limit. The work lies in the choice of these functions.</p>
 
 <h2>Limits between the two exponents</h2>
+<p>Theorem A encloses the creep rate between the adapted rate and the rate that the highest exponent at constant state gives.</p>
+<figure data-figure="theorem-a-range"></figure>
 <div class="statement"><h3>Theorem A</h3><status kind="proved" by="CrackTipExponent.bounds CrackTipExponentNotes.inRates"></status>
 <p>Let equation [[:e1]] hold on $[0,t]$ with $t\ge 0$, and let $\logstress$, $\lograte$ and $S$ be differentiable. At every point of the path let the following hold:</p>
 <ul>
@@ -88,6 +94,8 @@ excess
 <p>The theorem gives a range and no value. The next two theorems say when the creep rate lies near one end of it: Theorem B for the upper end, if the exponent at constant state hardly changes along the path, and Theorem C for the lower end.</p>
 
 <h2>Constant state after small creep strain</h2>
+<p>Theorem B compares the path with the same increase of the stress at constant state. It gives a lower limit, which contains a factor that depends on the creep strain.</p>
+<figure data-figure="theorem-b-loss"></figure>
 <div class="statement"><h3>Theorem B</h3><status kind="proved" by="CrackTipExponent.smallStrain"></status>
 <p>Let equation [[:e1]] hold on $[0,t]$ with $t\ge 0$, and let $\logstress$, $\lograte$ and the creep strain $\strain$ be differentiable. At every point of the path let $\logstress'\ge 0$, let the exponent at constant state be at least $n_1$, and let creep at constant stress decrease $\lograte$ by at most $\hardening$ per unit of creep strain: $\creepchange\ge -\hardening\,(\strain)'$. Then</p>
 <eq id="e5">\begin{aligned}\rate \;\ge\;{}& \rate(0)\left(\frac{\sigma}{\sigma_0}\right)^{n_1}\\ &\times\exp\!\left[-\hardening\left(\strain-\strain(0)\right)\right]\end{aligned}</eq></div>
@@ -106,6 +114,8 @@ hardening
 <p>If $\hardening(\strain-\strain(0))$ is much smaller than 1, the last factor is close to 1, and the creep rate is not much lower than after the same increase of the stress at constant state with the exponent $n_1$. The theorem is a lower limit. An upper limit follows from Theorem A under its own conditions. Theorem B does not use the adapted rate.</p>
 
 <h2>Adapted state after large creep strain</h2>
+<p>The stress increases the excess, and creep reduces it. The increase has an upper limit, and the decrease is at least in proportion to the excess.</p>
+<figure data-figure="excess-balance"></figure>
 <div class="statement"><h3>Theorem C</h3><status kind="proved" by="CrackTipExponent.largeStrain"></status>
 <p>Let equation [[:e1]] hold on $[0,t]$ with $t\ge 0$, and let $\logstress$, $\lograte$, $S$ and $\strain$ be differentiable. At every point of the path let the following hold, with $\adaptation\gt 0$ and $\exponentgap\ge 0$:</p>
 <ul>
@@ -131,6 +141,7 @@ excess
 </ol>
 <lean name="CrackTipExponent.largeStrain"></lean>
 <p>Theorem C keeps an excess below $\excesslimit$ that is below $\excesslimit$ at the start. It does not say what happens to a larger one. This is the subject of the next statement.</p>
+<figure data-figure="excess-decay"></figure>
 <div class="statement"><h3>Theorem C, larger excess at the start</h3><status kind="proved" by="CrackTipExponent.decay"></status>
 <p>Let all conditions of Theorem C on the path hold, and let $\excesslimit\ge0$ with $\exponentgap\,\stressgain/\adaptation\le \excesslimit$. Let the excess at the start be at most $\excesslimit+a$ with $a\ge0$. Then, at the end of the path,</p>
 <eq id="e7">\excess \;\le\; \excesslimit + a\,\exp\!\left[-\adaptation\left(\strain-\strain(0)\right)\right]</eq></div>
@@ -172,6 +183,11 @@ euler
 </symbols>
 
 <h2>Creep strain ahead of a moving crack</h2>
+<p>The theorems above contain the increase of $\ln\sigma$ per unit of creep strain. Theorem D gives it for a material point in the path of a crack.</p>
+<figure data-figure="equal-stress-steps"></figure>
+<symbols>
+n | Here of the creep law and of the field at the crack tip
+</symbols>
 <div class="statement"><h3>Theorem D</h3><status kind="proved" by="CrackTipExponent.perStress"></status>
 <p>Let the stress field move with the crack tip at the speed $\speed\gt 0$, and let the stress on the line ahead of the tip be $\sigma = \fieldconstant\,r^{-\fieldpower}$ with constants $\fieldconstant\gt 0$ and $\fieldpower\gt 0$. A material point has the distance $r = r_0 - \speed\,t\gt 0$ from the tip. Then</p>
 <eq id="e8">\frac{\dd\ln\sigma}{\dd t} = \frac{\fieldpower\,\speed}{r},\quad \frac{\rate}{\dd\ln\sigma/\dd t} = \frac{\rate\,r}{\fieldpower\,\speed}</eq></div>

@@ -12,6 +12,7 @@
 <h2>Flux at the tip for a finite dissipation</h2>
 <p>With the energy balance of [[crack-tip-energy]] the flux through two circles differs by the dissipation between them, divided by the speed of the crack:</p>
 <eq id="e1">\flux(r_2)-\flux(r_1)=\frac1\speed\int_{r_1\lt\pointdistance\lt r_2}\dissipation\,\areaelement\;\ge0</eq>
+<figure data-figure="flux-limit"></figure>
 <div class="statement"><h3>Limit of the flux</h3><status kind="proved" by="OpenNotes.fluxLimit"></status>
 <p>Let $\flux(r)$ for $0\lt r\lt \disc$ not increase towards the tip, and let the difference between any two of its values be at most $M$. Then $\flux(r)$ has a limit $\flux_0$ for $r\to0$.</p></div>
 <lean name="OpenNotes.fluxLimit"></lean>
@@ -40,6 +41,7 @@ across
 <h2>Conjectures</h2>
 <p>Both conjectures concern a crack in anti-plane shear with $n\ge3$, $\speed\gt0$ and $\norton\ge0$. In the disc of radius $\disc$ it fulfils the conditions of the energy balance of [[crack-tip-energy]]. The creep strain with which the material enters the disc is bounded. The dissipation is finite:</p>
 <eq id="e2">\int_{\pointdistance\lt \disc}|\shear|^{\,n+1}\,\areaelement\;\lt\;\infty</eq>
+<figure data-figure="envelope-of-stress"></figure>
 <div class="statement"><h3>Conjecture on the envelope</h3><status kind="open">Conjecture, not proved</status>
 <p>There is a function $\envelope(\pointdistance)$ that does not increase with $\pointdistance$, with $|\shear|\le \envelope(\pointdistance)$ at every point of the disc off the line $\across=0$, and</p>
 <eq id="e3">\int_0^\disc \envelope(\pointdistance)^{\,n+1}\,\pointdistance\,\dd\pointdistance\;\lt\;\infty</eq></div>
