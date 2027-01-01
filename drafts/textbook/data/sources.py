@@ -70,8 +70,8 @@ def order() -> list[str]:
 
 
 def proofs() -> str:
-    """The libraries of Lean with their titles and the pages that show their statements. A library is
-    a root file and the files of the folder with its name."""
+    """The libraries of Lean with their titles and the pages that show their statements. A library
+    is a root file and the files of the folder with its name."""
     said, rows = json.loads((BOOK / "data/lean.json").read_text()), []
     for lean in DRAFTS.glob("*/*.lean"):
         name = str(lean.relative_to(DRAFTS.parent))

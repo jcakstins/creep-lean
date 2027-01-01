@@ -37,6 +37,13 @@ test("references are words with the number, and links outside links and headings
     assert.ok(html.includes(text), text);
 });
 
+test("a library of Lean is its file and the files of its folder", () => {
+  const { model, folder } = small([part("One", chapter("a"))], { a: "" });
+  fs.mkdirSync(path.join(folder, "Notes"));
+  for (const file of ["Notes.lean", "Notes/Steps.lean", "Notes/readme.txt"]) fs.writeFileSync(path.join(folder, file), "");
+  assert.deepEqual(model.libraries(), ["Notes.lean", "Notes/Steps.lean"]);
+});
+
 test("a list of symbols has symbol, meaning and unit, and a bar inside a formula separates nothing", () => {
   const { model, folder } = small([part("One", chapter("a"))], { a: "<symbols>\nsigma\n$x$ | size of $|y|$ here | MPa\n$|z|$ | number | none\n</symbols>" });
   const html = render(model, "a", folder);

@@ -63,6 +63,8 @@ function proofLabels(source) {
 function open(folder) {
   const read = (file) => fs.readFileSync(path.join(folder, file), "utf8");
   const list = (sub, end) => (fs.existsSync(path.join(folder, sub)) ? fs.readdirSync(path.join(folder, sub)).filter((f) => f.endsWith(end)) : []);
+  // A library of Lean is a file and the files of the folder with its name.
+  const libraries = () => list(".", ".lean").flatMap((file) => [file, ...list(file.slice(0, -5), ".lean").map((part) => `${file.slice(0, -5)}/${part}`)]);
   const book = JSON.parse(read("book.json")), symbols = JSON.parse(read("symbols.json")), works = catalogue(JSON.parse(read("data/references.json")));
   const lean = JSON.parse(read("data/lean.json"));
   const pages = arrange(book), bySlug = Object.fromEntries(pages.map((p) => [p.slug, p]));
@@ -118,7 +120,7 @@ function open(folder) {
     if (!lean[name]) throw new Error(`no ${name} in data/lean.json: run python3 tools/book.py --write in series/`);
     return { name, ...lean[name] };
   }
-  return { book, symbols, works, declaration, pages, bySlug, written, equations, figures, citedOn, faults, read, list, source, linkReferences, plainReferences, graphText };
+  return { book, symbols, works, declaration, pages, bySlug, written, equations, figures, citedOn, faults, read, list, libraries, source, linkReferences, plainReferences, graphText };
 }
 
 module.exports = { KINDS, REFERENCE, arrange, equationNames, shownLean, proofLabels, open };
