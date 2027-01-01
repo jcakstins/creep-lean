@@ -80,7 +80,12 @@ $\omega$ | rotation of the material element in the plane | rad
 <p><status kind="proved" by="CrackTipNotes.rigid_rotation">Proved: no strain, and the rotation $\omega$, for the displacement $(-\omega \across,\,\omega \ahead)$</status></p>
 <lean name="CrackTipNotes.rigid_rotation"></lean>
 
+<h3>Shear strain and rotation of an element</h3>
+<figure data-figure="strain-and-rotation"></figure>
+
 <h2>Statement</h2>
+<p>The theorem has six conditions. Each concerns a place in the disc around the tip.</p>
+<figure data-figure="plane-conditions"></figure>
 <div class="statement" id="statement"><h3>T3. Mean flux, limit and monotone flux</h3><status kind="proved" by="GrowingCrack.meanFlux_tendsto_zero GrowingCrack.planeFlux_limit_eq_zero CrackTipNotes.no_infinite_limit GrowingCrack.planeFlux_tendsto_zero"></status>
 <p>Let $E\gt0$, any $\nu$, $\speed\gt0$, $\norton\ge0$, $\disc\gt0$. Suppose that in the disc of radius $\disc$ around the tip, off the line $\across=0$:</p>
 <ol>
@@ -117,6 +122,7 @@ r | $r_1$ and $r_2$ are the radii of two circles around the tip
 
 <h2>Proof of (a)</h2>
 <p>All quantities are numbers in fixed units. As in [[^antiplane-proof]], $\limitpower=2/(n+1)$, so that $0\lt \limitpower\lt1$ for $n\gt1$.</p>
+<figure data-figure="proof-map"></figure>
 <ol class="proof">
 <li><h4>Bounds of stress and creep strain</h4>
 <p>Step 1 of <a href="antiplane-proof.html#eq-e6">[[^antiplane-proof]]</a> uses only the properties of $\envelope$. For every $\epsilon\gt0$ there is a radius below which</p>
@@ -188,6 +194,7 @@ $h$ | position on the line ahead, close to the tip | m
 <p>Cut the plane along $\across=0$ and apply the divergence theorem to the square $|\ahead|\le r$, $|\across|\le r$ without the strip $|\across|\lt h$. On the edge of the square $w_x$, $w_y$ and their derivatives are zero, and so is $P$. Only the two sides of the strip remain:</p>
 <eq id="e17">\begin{aligned}&\int_{|\across|\gt h}\mathcal D\,\areaelement\\&=-\int_{-r}^{r}\big[P_y(\ahead,h)-P_y(\ahead,-h)\big]\,\dd \ahead\end{aligned}</eq>
 <p>For $h\to0$ the bracket tends to zero at every $\ahead\ne0$. On the faces this holds because $\psi\to0$ and $\sigma_{yy}\to0$ while the displacements are bounded. Ahead of the tip $\psi$, $\sigma_{yy}$ and $\displacement_y$ do not jump, and the factors of $\displacement_x$ vanish on the line. The bracket is bounded, so that the integral on the right tends to zero. The left side tends to the integral over the whole ring.</p>
+<figure data-figure="cut-ring"></figure>
 <details class="more"><summary>Bounds for the limit, and existence of the integrals</summary>
 <p>Let $b$ be the bound of $|\displacement_x|$ and $|\displacement_y|$ outside the circle of radius $r/2$ (condition 6), and $\hat \envelope=\envelope(r/4)$. By step 6 below, $|w_x|,|w_y|\le2H/r$ and $|w_{xx}|,|w_{xy}|,|w_{yy}|\le6H/r^2$.</p>
 <p><b>Faces.</b> For $\ahead\lt0$</p>
@@ -331,8 +338,12 @@ $\ell$ | unit of length | m
 <p>The example shows that the conditions of T3 do not contradict each other. Its stress is bounded. The elastic crack of the next section has an infinite stress at the tip, but it satisfies condition 3 for $n\lt3$ only and is therefore no example of T3. By calculation, the second field without creep in <a href="flux-numbers.html">[[^flux-numbers]]</a> is one: its stress is infinite at the tip, and it satisfies the conditions for $3\le n\lt17/3$.</p>
 <status kind="computed">Computed: conditions and flux of the second field without creep, [[^flux-numbers]]</status>
 
+<h3>Graph of the example</h3>
+<figure data-figure="parallel-tension"></figure>
+
 <h2 id="exponent">Need for the condition on the exponent</h2>
 <p>The conditions of T3 allow $\norton=0$, a crack without creep. The elastic field of a crack in the opening mode then decides whether the condition $n\ge3$ can be left out.</p>
+<figure data-figure="opening-inflow"></figure>
 <div class="statement"><h3>Elastic crack in the opening mode</h3><status kind="proved" by="CrackTipNotes.opening_limit CrackTipNotes.opening_stress CrackTipNotes.opening_flux CrackTipNotes.opening_density"></status>
 <p>Let $1\lt n\lt3$, $E\gt0$, $\disc\gt0$, $\KI\gt0$ and any $\nu$. The elastic crack-tip field in plane strain,</p>
 <eq id="e24">\begin{aligned}\sigma_{xx}&=\frac{\KI}{\sqrt{2\pi r}}\cos\frac\azimuth2\Big(1-\sin\frac\azimuth2\sin\frac{3\azimuth}2\Big)\\ \sigma_{yy}&=\frac{\KI}{\sqrt{2\pi r}}\cos\frac\azimuth2\Big(1+\sin\frac\azimuth2\sin\frac{3\azimuth}2\Big)\\ \sigma_{xy}&=\frac{\KI}{\sqrt{2\pi r}}\sin\frac\azimuth2\cos\frac\azimuth2\cos\frac{3\azimuth}2\\ \sigma_{zz}&=\nu\,(\sigma_{xx}+\sigma_{yy})\end{aligned}</eq>
