@@ -126,6 +126,9 @@ lean = ["t ≤ a"]
 words = ["layer of higher strength"]
 lean = ["∀ x ∈ Set.Icc 0 a, 0 ≤ s x"]
 
+[conditions."uniform over the depth of the crack"]
+words = ["uniform over the depth of the crack"]
+
 [conditions."tensile stress"]
 words = ["the bulk stress is tensile", "under a uniform tensile stress", "a steady tensile stress"]
 lean = ["0 < σ"]
@@ -406,7 +409,7 @@ numbers.hard_along = "fracture.hardened.wall_along:2-"
 key = "bulk-assessment"
 advice = true
 rests = ["F2a", "F3", "F4", "F12"]
-also = ["restrained against rotation"]
+also = ["restrained against rotation", "uniform over the depth of the crack"]
 text = '''Once a crack has penetrated a layer of higher strength in a wall that is restrained against rotation, the layer no longer contributes to the limit
 load, and a fracture assessment with bulk properties is conservative if $K$ is evaluated with the depth
 $a_e = (a + delta)^2 \/ a$ and with the geometry factor of the actual depth $a$. For a sharp layer of the depth

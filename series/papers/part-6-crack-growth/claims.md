@@ -124,6 +124,7 @@ Lean: F2a, F3, F4, F12.
 | Condition | Its words in the claim | In Lean |
 |---|---|---|
 | restrained against rotation | "restrained against rotation" | None |
+| uniform over the depth of the crack | "uniform over the depth of the crack" | None |
 | tensile stress | "the bulk stress is tensile" | `0 < σ` |
 | penetrated layer | "Once a crack has penetrated a layer" | `t ≤ a` |
 | additional stress that does not increase with depth | "additional stress of the layer does not increase with depth" | `AntitoneOn s (Set.Icc 0 a)` |

@@ -397,7 +397,7 @@ $$ K <= Y sigma sqrt(pi a_e), quad a_e = (a + delta)^2 / a, quad delta = V / sig
 
 In the figure: Relative depth of the crack, $a/t_L$; $K / (Y \sigma \sqrt{\pi a})$; blue: $M = 2.7$, at yield; grey: $M = 1.37$, in creep; solid: bound, $1 + \delta/a$; dotted: exact, elastic edge crack; filled circle: finite element analysis.
 
-**Limit load.** The limit load is the force that the ligament carries at yield. Let the proof stress of the layer be $M_y$ times that of the bulk. Relative to bulk material the limit load is then
+**Limit load.** The limit load is the force that the ligament carries at yield. Let the proof stress of the layer be $M_y$ times that of the bulk. In a wall that is restrained against rotation at the crack, the limit load relative to that of bulk material is then
 
 $$ (P_L) / (P_L^"bulk") = 1 + (M_y - 1) (max(t_L - a, 0)) / (T_w - a) $$ {#eq:lr}
 
@@ -407,7 +407,7 @@ The strength of the layer contributes only until the crack has penetrated it.
 
 *Proof.* By Proposition 16 the actual $K_r$ is no larger. In a wall that is restrained against rotation the limit load is the proof stress integrated over the ligament, so it is no smaller than that of the bulk, and the actual $L_r$ is no larger. There the curve is no lower. $square$
 
-A wall that can rotate at the crack has a lower limit load than the proof stress integrated over the ligament, and the theorem does not cover it.
+A wall that can rotate at the crack can have a lower limit load than the proof stress integrated over the ligament, and the theorem does not cover it.
 
 **Toughness of the layer.** The layer is brittle, and no measured toughness was available. Unstable growth of a crack within the layer may start at any time. According to the procedure the crack arrests where $f_d K < K_a$, with the arrest toughness $K_a$ and a dynamic factor $f_d = 1.5$ [@zerbst2007, Section 6.9.3].
 

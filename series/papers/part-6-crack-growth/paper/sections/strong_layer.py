@@ -99,8 +99,9 @@ def section(paper: Context) -> list:
         ),
         text(
             "**Limit load.** The limit load is the force that the ligament carries at yield. Let",
-            "the proof stress of the layer be $M_y$ times that of the bulk. Relative to bulk",
-            "material the limit load is then",
+            "the proof stress of the layer be $M_y$ times that of the bulk. In a wall that is",
+            "restrained against rotation at the crack, the limit load relative to that of bulk",
+            "material is then",
         ),
         tb.equation(
             '(P_L) / (P_L^"bulk") = 1 + (M_y - 1) (max(t_L - a, 0)) / (T_w - a)', label="eq:lr"
@@ -124,7 +125,7 @@ def section(paper: Context) -> list:
             "curve is no lower.",
         ),
         text(
-            "A wall that can rotate at the crack has a lower limit load than the proof stress",
+            "A wall that can rotate at the crack can have a lower limit load than the proof stress",
             "integrated over the ligament, and the theorem does not cover it.",
         ),
         text(
