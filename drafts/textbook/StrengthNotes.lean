@@ -1,9 +1,9 @@
 import Mathlib
 
 /-!
-# Steps that the textbook derives in sections 4.5, 4.6 and 5.1 to 5.3
+# Relations for the evaluation of creep and relaxation tests
 
-These statements are not in the drafts `stress-exponent` and `strength-evolution`. `x` is the logarithm of the stress,
+These are steps that the textbook derives. They are not in the drafts `stress-exponent` and `strength-evolution`. `x` is the logarithm of the stress,
 `T` the temperature, `Rg` the gas constant, `E` Young's modulus. `θ` is the temperature dependence of a strength:
 its logarithm has the derivative `-θ/(Rg T²)`.
 -/
@@ -275,11 +275,11 @@ example : (5.8 : ℝ) < 0.008314 * 873 ^ 2 * (1.09 / 1810) / (1 - 1.09 * (873 - 
     (0.008314 : ℝ) * 873 ^ 2 * (1.09 / 1810) / (1 - 1.09 * (873 - 300) / 1810) < 5.9 := by
   constructor <;> norm_num
 
-/-- Exercise of section 4.5: `θ = 5` and `QD = 405`. -/
+/-- Exercise on the evaluation of creep rates: `θ = 5` and `QD = 405`. -/
 example {θ QD : ℝ} (h₁ : 450 - 420 = θ * (12 - 6)) (h₂ : 420 - QD = θ * (6 - 3)) : θ = 5 ∧ QD = 405 := by
   constructor <;> linarith
 
-/-- Exercise of section 4.6: the exponents 6 and 12 give `β η = 1` in one law, and `β = 9`, `γ = 2/3` in the other. -/
+/-- Exercise on rapid changes of stress: the exponents 6 and 12 give `β η = 1` in one law, and `β = 9`, `γ = 2/3` in the other. -/
 example {β η b γ : ℝ} (h₁ : (1 + β * η) * 6 = 12) (h₂ : 6 = 3 + b * (1 - γ)) (h₃ : 12 = 3 + b) :
     β * η = 1 ∧ b = 9 ∧ γ = 2 / 3 := by
   have : b = 9 := by linarith
@@ -311,7 +311,7 @@ example : HasDerivAt (fun t : ℝ => 150 - 800 * t) (-(160000 / 2) * 0.01) 0 :=
   (followUp (ε := fun t => 0.01 * t) (c := 300 / 160000) (by norm_num) (by norm_num) (by norm_num)
     (Eventually.of_forall fun u => by ring) (by simpa using (hasDerivAt_id' (0 : ℝ)).const_mul 0.01)).1
 
-/-- Theorem 2 with numbers: the example and the first exercise of section 5.1, and the example and the exercise of section 5.3. -/
+/-- Theorem 2 with numbers: the examples and exercises on the equation of state and on relaxation. -/
 example : (10.69 : ℝ) < 10 - 80 / 68700 * (-600) ∧ (10 : ℝ) - 80 / 68700 * (-600) < 10.7 ∧
     (10 : ℝ) - 160 / 160000 * 2000 = 8 ∧ (10.18 : ℝ) < 10.9 + 80 / 68700 * (-615) ∧ (10.9 : ℝ) + 80 / 68700 * (-615) < 10.19 ∧
     (12 : ℝ) + 150 / 150000 * (-2000) = 10 := by

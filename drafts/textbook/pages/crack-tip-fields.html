@@ -147,7 +147,7 @@ $\tau$ | fraction of the final strain rate | none
 <p>The normal components of $s_{ij}$ add up to zero, and so do those of the creep rate. The mean normal stress therefore contributes nothing to the product, and $\sigma_{ij}$ can be replaced by $s_{ij}$. With $s_{ij}s_{ij}=\tfrac23\sigma_{\mathrm{e}}^2$</p>
 <eq>\sigma_{ij}\,\rate_{ij} = \tfrac32A\,\sigma_{\mathrm{e}}^{\,n-1}\,s_{ij}s_{ij} = A\,\sigma_{\mathrm{e}}^{\,n+1}</eq></li>
 <li><h4>Change of the creep rate</h4>
-<p>The derivative of $s_{ij}s_{ij}=\tfrac23\sigma_{\mathrm{e}}^2$ is $s_{ij}\,\dd s_{ij}=\tfrac23\sigma_{\mathrm{e}}\,\dd\sigma_{\mathrm{e}}$. The product rule for equation (2) gives</p>
+<p>Half of the derivative of $s_{ij}s_{ij}=\tfrac23\sigma_{\mathrm{e}}^2$ is $s_{ij}\,\dd s_{ij}=\tfrac23\sigma_{\mathrm{e}}\,\dd\sigma_{\mathrm{e}}$. The product rule for equation (2) gives</p>
 <eq>\begin{aligned} \sigma_{ij}\,\dd\rate_{ij} &= \tfrac32A\,\sigma_{\mathrm{e}}^{\,n-1}\,s_{ij}\,\dd s_{ij} \\ &\quad + \tfrac32A\,(n-1)\,\sigma_{\mathrm{e}}^{\,n-2}\,\dd\sigma_{\mathrm{e}}\;s_{ij}s_{ij} \\ &= A\,\sigma_{\mathrm{e}}^{\,n}\,\dd\sigma_{\mathrm{e}}\,(1+n-1) \end{aligned}</eq></li>
 <li><h4>Integrate</h4>
 <eq>n\,A\,\sigma_{\mathrm{e}}^{\,n}\,\dd\sigma_{\mathrm{e}} = \dd\left(\frac{n}{n+1}\,A\,\sigma_{\mathrm{e}}^{\,n+1}\right)</eq>
@@ -199,7 +199,7 @@ $\sigma_{xz},\ \sigma_{yz}$ | shear stresses that act along the crack front | MP
 <p><b>Proof.</b> On the circle $x=r\cos\theta$ and $y=r\sin\theta$. Then $\dd y=r\cos\theta\,\dd\theta$ and $\dd\ell=\sqrt{\dd x^2+\dd y^2}=r\,\dd\theta$. The factor $r$ is the same at every angle.</p>
 <lean file="textbook/Foundations.lean" name="circle"></lean>
 <div class="statement"><h3>Order of the integral</h3><status kind="proved" by="orderOfField"></status>
-<p>Let the creep law (2) hold with the density $W^{*}=\frac{n}{n+1}\,\sigma_{ij}\,\rate_{ij}$. Let the stress components be $r^{-p}h_{ij}(\theta)$ and the velocities $r^{1-np}\,\hat u_i(\theta)$, which means that they are multiplied by $\lambda^{-p}$ and by $\lambda^{1-np}$ when both coordinates are multiplied by any $\lambda>0$. Then for every $r>0$</p>
+<p>Let the creep law (2) hold with the density $W^{*}=\frac{n}{n+1}\,\sigma_{ij}\,\rate_{ij}$. Let the stress components be $r^{-p}h_{ij}(\theta)$ and the velocities $r^{1-np}\,\hat u_i(\theta)$, which means that they are multiplied by $\lambda^{-p}$ and by $\lambda^{1-np}$ when both coordinates are multiplied by any $\lambda>0$. Let the velocities have derivatives with respect to $x$ on the circles, and let the integral $F(r)$ exist. Then for every $r>0$</p>
 <eq>F(r) = I\,r^{-(n+1)p}</eq>
 <p>with a number $I$ that does not depend on $r$.</p></div>
 <p>The velocities have the power $1-np$, because their derivatives are strain rates and the creep law (2) gives strain rates of the power $-np$.</p>
@@ -214,7 +214,7 @@ $\sigma_{xz},\ \sigma_{yz}$ | shear stresses that act along the crack front | MP
 <lean file="textbook/Foundations.lean" name="integrand"></lean>
 <lean file="textbook/Foundations.lean" name="orderOfField"></lean>
 <div class="statement"><h3>Exponent of the field at a stationary tip</h3><status kind="proved"></status>
-<p>Let stress and velocities near the tip be the powers of the previous statement, with $n>0$. If $\Cstar = r\,F(r)$ has the same value on all sufficiently small circles and is not zero, then</p>
+<p>Let stress and velocities near the tip be the powers of the previous statement with its conditions, and let $n>0$. If $\Cstar = r\,F(r)$ has the same value on all sufficiently small circles and is not zero, then</p>
 <eq n="9">p = \frac{1}{n+1}</eq></div>
 <p><b>Idea.</b> The parameter $\Cstar$ is the same through every circle. A small circle has a short path. The density on it has to be higher in the same proportion, as $1/r$. The density is stress times strain rate, and this is a known power of the stress.</p>
 <ol class="proof">

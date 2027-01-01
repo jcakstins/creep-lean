@@ -1,9 +1,9 @@
 import Mathlib
 
 /-!
-# Steps that the textbook derives in chapter 4, sections 4.1 to 4.4
+# Relations behind the origin of the high stress exponent
 
-These statements are not in the drafts `creep-exponent` and `stress-exponent`. The names are those of the textbook: `σ` stress,
+These are steps that the textbook derives. They are not in the drafts `creep-exponent` and `stress-exponent`. The names are those of the textbook: `σ` stress,
 `G` shear modulus, `b` Burgers vector, `l` length, `s` strength, `T` temperature, `Rg` gas constant, `n` stress exponent, `Q`
 apparent activation energy, `θ` temperature dependence of a strength. `x` is the logarithm of the stress. A slope against the
 logarithm of a quantity is the derivative with respect to its logarithm.
@@ -16,7 +16,7 @@ noncomputable section
 
 namespace StressExponentNotes
 
-/-! ## Chapter page -/
+/-! ## Exponent and activation energy of the classical model -/
 
 /-- **Power law at a multiple of the stress.** `c` times the stress makes the rate `A σ^n` `c^n` times as high. -/
 theorem multiple {A σ c n : ℝ} (hc : 0 < c) (hσ : 0 < σ) : A * (c * σ) ^ n = c ^ n * (A * σ ^ n) := by
@@ -105,7 +105,7 @@ theorem thermalStress {S v g Rg T T' : ℝ} (hv : v ≠ 0) (hG : 0 < S * v * g) 
   refine ⟨by field_simp, exp_lt_exp.2 (neg_lt_neg ?_)⟩
   exact div_lt_div_of_pos_left hG (by positivity) (mul_lt_mul_of_pos_left h hR)
 
-/-! ## Section 4.1 -/
+/-! ## Scaling of stress, length and strength -/
 
 /-- **Density of the scaled copy.** `N` dislocations in a cell with sides `c` times as short. -/
 theorem density (N L c : ℝ) : N / (L / c) ^ 2 = c ^ 2 * (N / L ^ 2) := by
@@ -246,7 +246,7 @@ theorem squareField {h r c : ℝ} (hc : c ≠ 0) :
   · rw [div_pow, div_div_eq_mul_div]; ring
   · rw [div_pow, div_div_eq_mul_div]; field_simp
 
-/-! ## Section 4.2 -/
+/-! ## Sum rule for the exponent -/
 
 /-- **Law with one strength**, `B σ^k (σ/s)^β`. The sensitivities are `k + β` for the stress and `-β` for the strength. `c` times the
 stress changes the rate by `c^(k+β)`, `c` times the strength by `c^(-β)`, and both together by `c^k`. -/
@@ -528,7 +528,7 @@ theorem frequency {I K : Type*} [Fintype I] [Fintype K] [DecidableEq I] [Decidab
     exact i.const_add _
   exact ⟨one, by rw [one] at r; linarith⟩
 
-/-! ## Section 4.3 -/
+/-! ## Temperature dependence of a strength -/
 
 /-- **Arrhenius factor.** `exp(-Q₀/(Rg T))` has the apparent activation energy `Q₀`. -/
 theorem arrhenius (Q₀ : ℝ) {Rg T : ℝ} (hR : Rg ≠ 0) (hT : T ≠ 0) :
@@ -774,7 +774,7 @@ theorem thresholdEnergy {d S : ℝ → ℝ} {k Rg QD θ σ T : ℝ} (h : S T < �
     field_simp
   · field_simp; ring
 
-/-! ## Section 4.4 -/
+/-! ## Threshold stress, parallel mechanisms and distributed strengths -/
 
 /-- **Threshold, high stress.** The exponent `k σ/(σ - s)` tends to `k`. -/
 theorem thresholdLimit (k s : ℝ) : Tendsto (fun σ => k * σ / (σ - s)) atTop (𝓝 k) := by

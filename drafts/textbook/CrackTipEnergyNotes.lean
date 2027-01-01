@@ -1,10 +1,10 @@
 import Mathlib
 
 /-!
-# Chapter 2 of the textbook: statements that the text derives beside the theorems T1, T2 and T3
+# Energy balance at a growing crack tip: single steps and explicit fields
 
-The theorems T1, T2 and T3 are in `crack-tip-energy/CrackTipEnergy.lean`. This file proves what the pages of the chapter
-derive besides: the energy balance between two circles in anti-plane shear and in the plane, the single steps of the
+The theorems T1, T2 and T3 are in `crack-tip-energy/CrackTipEnergy.lean`. This file proves what the
+textbook derives besides: the energy balance between two circles in anti-plane shear and in the plane, the single steps of the
 proof of T1 with their constants, the crack-type field with its exact flux, the fields that show which conditions
 the theorems need (a strip of high stress for T1, the elastic crack in the opening mode for T3), and the weighted mean of T3. The definitions of the fields are those of `CrackTipEnergy.lean`, written again here.
 

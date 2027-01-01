@@ -3,7 +3,7 @@ import Mathlib
 /-!
 # Foundations
 
-Statements of chapter 1 of the textbook: evaluation of creep tests, dislocation creep, and the fields at
+Statements on the foundations in the textbook: evaluation of creep tests, dislocation creep, and the fields at
 a crack tip. Laws of the material are conditions of the theorems. Their sources stand in the text.
 Powers with a real exponent are those of Mathlib. A derivative that does not exist has the value 0, and
 so has a division by zero. The conditions exclude these cases where the text speaks of a derivative or
