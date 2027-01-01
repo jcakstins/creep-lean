@@ -16,6 +16,15 @@ growthfactor
 Cstar | At one point of a crack front
 growthexponent
 </symbols>
+<p>The speed gives the time that a front needs for a new area. The graph shows it for a front with the same $\Cstar$ at all its points.</p>
+<figure data-figure="front-time"></figure>
+<symbols>
+frontlength | For a single front its length
+grownarea
+t
+platewidth
+computedtime | From 0.1 to 0.6 of the width
+</symbols>
 <h3>Time of a single front</h3><status kind="proved" by="CrackLifeNotes.exact_time"></status>
 <p>Let $\growthfactor\gt0$. Let a single front of the constant length $\frontlength\gt0$ have the same $\Cstar$ at all its points, let $\Cstar$ be a continuous and positive function of the grown area $\grownarea$, and let the front move exactly by [[:e1]]. Then $\dd\grownarea/\dd t = \frontlength\,\growthfactor\,(\Cstar)^\growthexponent$. Separation of the variables gives the time to sweep the area $\grownarea_\steps$:</p>
 <eq id="e2">\growthtime = \frac{1}{\growthfactor\,\frontlength}\int_0^{\grownarea_\steps}\frac{\dd\grownarea}{\Cstar(\grownarea)^{\,\growthexponent}}</eq>
@@ -55,6 +64,13 @@ arc
 <status kind="assumed"></status>
 <p>Inequality [[:e4]] is an assumption. Its source is the definition of $\Cstar$ as the rise of the creep power per new crack area at constant load ([[@webster-1994]], eq. 4.55, p. 103, and <a href="crack-tip-fields.html">[[^crack-tip-fields]]</a>). By this definition the two sides are equal for one crack that grows smoothly. The sign $\ge$ leaves room for an additional rise of $\creeppower$ when cracks join or a crack appears.</p>
 
+<figure data-figure="power-balance"></figure>
+<symbols>
+grownarea
+platewidth
+n
+growthexponent
+</symbols>
 <h2>Idea of the bound</h2>
 <ol>
 <li>A front is fast only where $\Cstar$ is high, by the growth law [[:e1]].</li>
