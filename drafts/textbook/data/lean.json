@@ -6417,6 +6417,190 @@
   ],
   "example": ""
  },
+ "CreepBandNotes.Example.exact_bar_applies": {
+  "kind": "theorem",
+  "file": "drafts/textbook/CreepBandNotes.lean",
+  "line": 170,
+  "doc": "Scatter factor 2, stress 1, `A = 1`. The choice `k = 1/2` is allowed, and the least gap is 1/2.",
+  "statement": "CreepBandNotes.Example.exact_bar_applies :\n  IsLeast\n    {Φ |\n      Part7.GapLE {p | 0 ≤ p.1 ∧ 1 * p.1 / 2 ≤ p.2 ∧ p.2 ≤ 1 * 2 * p.1} (1 + 1 / 2)\n        (1 * 2 * (1 - 1 / 2)) Φ}\n    (1 / 2)",
+  "rests": [
+   "Part7.GapLE"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "CreepBandNotes.Example.rate_form_applies": {
+  "kind": "theorem",
+  "file": "drafts/textbook/CreepBandNotes.lean",
+  "line": 228,
+  "doc": "The modulus doubles at the strain 1. The work put in is one quarter.",
+  "statement": "CreepBandNotes.Example.rate_form_applies :\n  (∫ (y : ℝ) in 0..1, 1 * y) + ∫ (y : ℝ) in 1..1 - 1 * 1 / 2, 1 * 1 + 2 * (y - 1) = 1 / 4",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": ""
+ },
+ "CreepBandNotes.Example.short_region_applies": {
+  "kind": "theorem",
+  "file": "drafts/textbook/CreepBandNotes.lean",
+  "line": 217,
+  "doc": "A region of the length 1 and a rest of the length 2 with twice the area. The follow-up is 2.",
+  "statement": "CreepBandNotes.Example.short_region_applies : 1 / 2 = (1 + 1 * 2 / (2 * 1)) * (1 - 3 / 4) / 1",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "CreepBandNotes.Example.steady_damage_applies": {
+  "kind": "theorem",
+  "file": "drafts/textbook/CreepBandNotes.lean",
+  "line": 182,
+  "doc": "The two bars creep at a rate equal to the stress, and start with the stresses 3/2 and 1/2. All\nconditions of `steady_damage` hold. With the ductility 1/2 the mean damage in the time 1 is at most\n`2 + 1/4`.",
+  "statement": "CreepBandNotes.Example.steady_damage_applies :\n  ∫ (t : ℝ) in 0..1,\n      ∑ i,\n        Part7.Example.bars.φ i *\n          (‖1 + CreepBandNotes.Example.excess i * Real.exp (-t)‖ / (1 / 2)) ≤\n    2 + 1 / 4",
+  "rests": [
+   "CreepBandNotes.Example.excess",
+   "Part7.Example.bars",
+   "Part7.Solid"
+  ],
+  "needs": [],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": ""
+ },
+ "CreepBandNotes.exact_bar": {
+  "kind": "theorem",
+  "file": "drafts/textbook/CreepBandNotes.lean",
+  "line": 22,
+  "doc": "**A bar for which the bound is exact.** The bar has the steady stress `q`. At the stress `x ≥ 0`\nit creeps at a rate between `A x / F` and `A F x`. The trial has the stress `q + k` and creeps at the\nrate `A F (q - k)`, with `q (F - 1) / (F + 1) ≤ k ≤ q`. Then its least gap is `A F k²`. The bound on\nthe strain at the time `T`, which is the strain of the trial less `k / E` plus the gap times `T / k`,\nis the strain of the bar that creeps fastest.",
+  "statement": "CreepBandNotes.exact_bar {E A F q k T : ℝ} (hA : 0 ≤ A) (hF : 1 ≤ F) (hk : 0 < k)\n  (hk1 : q * (F - 1) / (F + 1) ≤ k) (hk2 : k ≤ q) :\n  IsLeast\n      {Φ |\n        Part7.GapLE {p | 0 ≤ p.1 ∧ A * p.1 / F ≤ p.2 ∧ p.2 ≤ A * F * p.1} (q + k)\n          (A * F * (q - k)) Φ}\n      (A * F * k ^ 2) ∧\n    (q + k) / E + A * F * (q - k) * T - k / E + T * (A * F * k ^ 2) / k = q / E + A * F * q * T",
+  "rests": [
+   "Part7.GapLE"
+  ],
+  "needs": [
+   "0 ≤ A",
+   "1 ≤ F",
+   "0 < k",
+   "q * (F - 1) / (F + 1) ≤ k",
+   "k ≤ q"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "CreepBandNotes.Example.exact_bar_applies"
+ },
+ "CreepBandNotes.rate_form": {
+  "kind": "theorem",
+  "file": "drafts/textbook/CreepBandNotes.lean",
+  "line": 144,
+  "doc": "**New stiffness that forms without stress.** A bar is strained to `x` with the modulus `E`. Its\nmodulus then grows to `E'`, without a change of stress. The bar is unloaded with the modulus `E'` until\nits stress is zero. The work put in over the cycle is not negative.",
+  "statement": "CreepBandNotes.rate_form {E E' x : ℝ} (hE : 0 < E) (hE' : E ≤ E') :\n  (∫ (y : ℝ) in 0..x, E * y) + ∫ (y : ℝ) in x..x - E * x / E', E * x + E' * (y - x) =\n      E * x ^ 2 / 2 * (1 - E / E') ∧\n    0 ≤ E * x ^ 2 / 2 * (1 - E / E')",
+  "rests": [],
+  "needs": [
+   "0 < E",
+   "E ≤ E'"
+  ],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": "CreepBandNotes.Example.rate_form_applies"
+ },
+ "CreepBandNotes.relaxing": {
+  "kind": "def",
+  "file": "drafts/textbook/CreepBandNotes.lean",
+  "line": 105,
+  "doc": "The creep strain at the time `t` of a region with the follow-up `Z`, the initial stress `s₀` and\nthe Norton law `A s^n`.",
+  "statement": "CreepBandNotes.relaxing (E A n Z s₀ t : ℝ) : ℝ :=\n  Z * s₀ / E * (1 - (1 + (n - 1) / Z * (A * E * s₀ ^ (n - 1) * t)) ^ (-(1 / (n - 1))))",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "CreepBandNotes.Example.relaxing_applies"
+ },
+ "CreepBandNotes.relaxing_rate": {
+  "kind": "theorem",
+  "file": "drafts/textbook/CreepBandNotes.lean",
+  "line": 110,
+  "doc": "**Creep strain of a stress that relaxes.** With the follow-up `Z` the stress is `s₀ - E c / Z` at\nthe creep strain `c`. The creep strain `relaxing` starts from zero and grows at the rate of the Norton\nlaw at this stress.",
+  "statement": "CreepBandNotes.relaxing_rate {E A n Z s₀ t : ℝ} (hE : 0 < E) (hA : 0 ≤ A) (hn : 1 < n)\n  (hZ : 0 < Z) (hs : 0 < s₀) (ht : 0 ≤ t) :\n  CreepBandNotes.relaxing E A n Z s₀ 0 = 0 ∧\n    HasDerivAt (CreepBandNotes.relaxing E A n Z s₀)\n      (A * (s₀ - E * CreepBandNotes.relaxing E A n Z s₀ t / Z) ^ n) t",
+  "rests": [
+   "CreepBandNotes.relaxing"
+  ],
+  "needs": [
+   "0 < E",
+   "0 ≤ A",
+   "1 < n",
+   "0 < Z",
+   "0 < s₀",
+   "0 ≤ t"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": ""
+ },
+ "CreepBandNotes.short_region": {
+  "kind": "theorem",
+  "file": "drafts/textbook/CreepBandNotes.lean",
+  "line": 89,
+  "doc": "**A held bar with a short region that creeps.** The region has the length `l` and the area `a`,\nthe rest of the bar the length `L` and the area `b`, and both the modulus `E`. The region has the\nstress `s` and the creep strain `c`, and the rest, which does not creep, the stress `a s / b`. The ends\nof the bar are fixed, and the region had the stress `s₀` before it crept. Then with the follow-up\n`Z = 1 + a L / (b l)` the creep strain is `Z (s₀ - s) / E`, and the elastic energy of the bar is\n`Z s² / (2 E)` times the volume of the region.",
+  "statement": "CreepBandNotes.short_region {E a b l L s s₀ c : ℝ} (hE : E ≠ 0) (hb : b ≠ 0) (hl : l ≠ 0)\n  (held : l * (s / E + c) + L * (a * s / b / E) = l * (s₀ / E) + L * (a * s₀ / b / E)) :\n  c = (1 + a * L / (b * l)) * (s₀ - s) / E ∧\n    (a * l * (s ^ 2 / E) + b * L * ((a * s / b) ^ 2 / E)) / 2 =\n      a * l * ((1 + a * L / (b * l)) * s ^ 2 / (2 * E))",
+  "rests": [],
+  "needs": [
+   "E ≠ 0",
+   "b ≠ 0",
+   "l ≠ 0",
+   "l * (s / E + c) + L * (a * s / b / E) = l * (s₀ / E) + L * (a * s₀ / b / E)"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "CreepBandNotes.Example.short_region_applies"
+ },
+ "CreepBandNotes.steady_damage": {
+  "kind": "theorem",
+  "file": "drafts/textbook/CreepBandNotes.lean",
+  "line": 59,
+  "doc": "**Mean damage of bars under a steady load.** A structure of bars has points with one stress each,\nwhose shares of the volume add up to 1. Load and thermal strains are steady. The uniform stress `P` is\nin equilibrium with the load. At every point the creep rate `r` has the direction of the stress and is\nat most `A |σ|^n` with `n ≥ 1`. The ductility is at least `δ`. Then the mean damage in the time `T` is\nat most that of the uniform stress, plus `n / (P δ)` times the elastic energy of the difference\nbetween the initial stress and the uniform one.",
+  "statement": "CreepBandNotes.steady_damage.{u_1, u_2} {ι : Type u_1} {U : Type u_2} [Fintype ι] [AddCommGroup U]\n  [_root_.Module ℝ U] {B : Part7.Solid ι U ℝ} {Q : U →ₗ[ℝ] ℝ} {m : ι → ℝ} {T A P n δ : ℝ}\n  {u : ℝ → U} {σ c r : ι → ℝ → ℝ} (hT : 0 < T) (hA : 0 ≤ A) (hP : 0 < P) (hn : 1 ≤ n) (hδ : 0 < δ)\n  (hφ : ∑ i, B.φ i = 1) (h : B.IsRun (fun x => Q) (fun i x => m i) T u σ c r)\n  (hPQ : B.Balances (fun x => P) Q)\n  (hr : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, 0 ≤ σ i t * r i t ∧ |r i t| ≤ A * |σ i t| ^ n)\n  (hg :\n    MeasureTheory.IntegrableOn (fun t => ∑ i, B.φ i * (‖r i t‖ / δ)) (Set.Icc 0 T)\n      MeasureTheory.volume) :\n  ∫ (t : ℝ) in 0..T, ∑ i, B.φ i * (‖r i t‖ / δ) ≤\n    T * (A * P ^ n / δ) + n / (P * δ) * B.energy fun i => σ i 0 - P",
+  "rests": [
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.IsRun",
+   "Part7.Solid.energy"
+  ],
+  "needs": [
+   "0 < T",
+   "0 ≤ A",
+   "0 < P",
+   "1 ≤ n",
+   "0 < δ",
+   "∑ i, B.φ i = 1",
+   "B.IsRun (fun x => Q) (fun i x => m i) T u σ c r",
+   "B.Balances (fun x => P) Q",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, 0 ≤ σ i t * r i t ∧ |r i t| ≤ A * |σ i t| ^ n",
+   "MeasureTheory.IntegrableOn (fun t => ∑ i, B.φ i * (‖r i t‖ / δ)) (Set.Icc 0 T) MeasureTheory.volume"
+  ],
+  "traps": [
+   "integral",
+   "real power",
+   "division"
+  ],
+  "example": "CreepBandNotes.Example.steady_damage_applies"
+ },
  "CreepExponent.BulkRate": {
   "kind": "def",
   "file": "drafts/creep-exponent/CreepExponent/History.lean",
@@ -17583,6 +17767,1469 @@
   ],
   "example": "Part6.Example.cubic_below_worst"
  },
+ "Part7.Body": {
+  "kind": "structure",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/WeakForm.lean",
+  "line": 186,
+  "doc": "**A body.** Its points `x` have the volume `μ`. A displacement `u` has a field of strain with a\nfinite energy. The compliance `S x` may differ from point to point, as in a layer or a weld: it is\nsymmetric, no larger than `C` and no smaller than `s > 0`.",
+  "statement": "Part7.Body.{u_4, u_5, u_6} (X : Type u_4) (U : Type u_5) (V : Type u_6) [MeasurableSpace X]\n  (μ : MeasureTheory.Measure X) [AddCommGroup U] [_root_.Module ℝ U] [NormedAddCommGroup V]\n  [InnerProductSpace ℝ V] : Type (max (max u_4 u_5) u_6) where\n  S : X → V →L[ℝ] V\n  strain : U →ₗ[ℝ] ↥(MeasureTheory.Lp V 2 μ)\n  s : ℝ\n  C : ℝ\n  s_pos : 0 < s\n  meas : MeasureTheory.AEStronglyMeasurable S μ\n  bounded : ∀ᵐ (x : X) ∂μ, ‖S x‖ ≤ C\n  symm : ∀ᵐ (x : X) ∂μ, ∀ (a b : V), inner ℝ ((S x) a) b = inner ℝ a ((S x) b)\n  coercive : ∀ᵐ (x : X) ∂μ, ∀ (a : V), s * ‖a‖ ^ 2 ≤ inner ℝ ((S x) a) a",
+  "rests": [],
+  "needs": [],
+  "traps": [],
+  "example": "Part7.Example.block_S"
+ },
+ "Part7.Body.Balances": {
+  "kind": "def",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/WeakForm.lean",
+  "line": 248,
+  "doc": "The stress `σ` balances the load `Q` in the weak form: it does the work of the load on every\ndisplacement.",
+  "statement": "Part7.Body.Balances.{u_1, u_2, u_3} {X : Type u_1} {U : Type u_2} {V : Type u_3}\n  [MeasurableSpace X] {μ : MeasureTheory.Measure X} [AddCommGroup U] [_root_.Module ℝ U]\n  [NormedAddCommGroup V] [InnerProductSpace ℝ V] (B : Part7.Body X U V μ)\n  (σ : ↥(MeasureTheory.Lp V 2 μ)) (Q : U →ₗ[ℝ] ℝ) : Prop :=\n  ∀ (v : U), ∫ (x : X), inner ℝ (↑↑σ x) (↑↑(B.strain v) x) ∂μ = Q v",
+  "rests": [
+   "Part7.Body"
+  ],
+  "needs": [],
+  "traps": [
+   "integral"
+  ],
+  "example": "Part7.Example.block_history"
+ },
+ "Part7.Body.IsHistory": {
+  "kind": "structure",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/WeakForm.lean",
+  "line": 263,
+  "doc": "**A creep history** of the body: a run from no creep strain at time 0.",
+  "statement": "Part7.Body.IsHistory.{u_1, u_2, u_3} {X : Type u_1} {U : Type u_2} {V : Type u_3}\n  [MeasurableSpace X] {μ : MeasureTheory.Measure X} [AddCommGroup U] [_root_.Module ℝ U]\n  [NormedAddCommGroup V] [InnerProductSpace ℝ V] (B : Part7.Body X U V μ) (Q : ℝ → U →ₗ[ℝ] ℝ)\n  (m : ℝ → ↥(MeasureTheory.Lp V 2 μ)) (T : ℝ) (u : ℝ → U)\n  (σ c r : ℝ → ↥(MeasureTheory.Lp V 2 μ)) : Prop where\n  toIsRun : B.IsRun Q m T u σ c r\n  start : c 0 = 0",
+  "rests": [
+   "Part7.Body",
+   "Part7.Body.Balances",
+   "Part7.Body.IsRun"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": "Part7.Example.block_history"
+ },
+ "Part7.Body.IsMetalRun": {
+  "kind": "structure",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Metal.lean",
+  "line": 350,
+  "doc": "**A run of a body whose metal creeps at the rate `q` and flows plastically at the rate `a`.**\nThe conditions on the flow hold at almost every point.",
+  "statement": "Part7.Body.IsMetalRun.{u_1, u_2, u_3} {X : Type u_1} {U : Type u_2} {V : Type u_3}\n  [MeasurableSpace X] {μ : MeasureTheory.Measure X} [AddCommGroup U] [_root_.Module ℝ U]\n  [NormedAddCommGroup V] [InnerProductSpace ℝ V] (A : Part7.Body X U V μ) (D : V → V) (H : X → ℝ)\n  (R : X → ℝ → ℝ) (Q : ℝ → U →ₗ[ℝ] ℝ) (m : ℝ → ↥(MeasureTheory.Lp V 2 μ)) (T : ℝ) (u : ℝ → U)\n  (σ c q p a : ℝ → ↥(MeasureTheory.Lp V 2 μ)) : Prop where\n  toIsRun : A.IsRun Q m T u σ c fun t => q t + a t\n  contp : ContinuousOn p (Set.Icc 0 T)\n  ratep : ∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt p (a t) (Set.Ioi t) t\n  flows : ∀ t ∈ Set.Ioo 0 T, ∀ᵐ (x : X) ∂μ, Part7.FlowsAt D (H x) (R x t) (↑↑(σ t) x) (↑↑(p t) x) (↑↑(a t) x)",
+  "rests": [
+   "Part7.FlowsAt",
+   "Part7.Body",
+   "Part7.Body.Balances",
+   "Part7.Body.IsRun"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": "Part7.Example.block_metal"
+ },
+ "Part7.Body.IsResidual": {
+  "kind": "def",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/WeakForm.lean",
+  "line": 268,
+  "doc": "`ρ` is the residual stress that the creep strain `e` leaves in the body without load.",
+  "statement": "Part7.Body.IsResidual.{u_1, u_2, u_3} {X : Type u_1} {U : Type u_2} {V : Type u_3}\n  [MeasurableSpace X] {μ : MeasureTheory.Measure X} [AddCommGroup U] [_root_.Module ℝ U]\n  [NormedAddCommGroup V] [InnerProductSpace ℝ V] (B : Part7.Body X U V μ)\n  (ρ e : ↥(MeasureTheory.Lp V 2 μ)) : Prop :=\n  B.Balances ρ 0 ∧ ∃ w, ∀ᵐ (x : X) ∂μ, (B.S x) (↑↑ρ x) + ↑↑e x = ↑↑(B.strain w) x",
+  "rests": [
+   "Part7.Body",
+   "Part7.Body.Balances"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": "Part7.Example.displacement_of_body"
+ },
+ "Part7.Body.IsRun": {
+  "kind": "structure",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/WeakForm.lean",
+  "line": 253,
+  "doc": "**A run** of the body under the load `Q` and the mismatch strain `m`. The strain is the sum of\nthe elastic strain, the creep strain `c` and `m` at almost every point. The field `c` is continuous\nin time and has the rate `r` from the right.",
+  "statement": "Part7.Body.IsRun.{u_1, u_2, u_3} {X : Type u_1} {U : Type u_2} {V : Type u_3} [MeasurableSpace X]\n  {μ : MeasureTheory.Measure X} [AddCommGroup U] [_root_.Module ℝ U] [NormedAddCommGroup V]\n  [InnerProductSpace ℝ V] (B : Part7.Body X U V μ) (Q : ℝ → U →ₗ[ℝ] ℝ)\n  (m : ℝ → ↥(MeasureTheory.Lp V 2 μ)) (T : ℝ) (u : ℝ → U)\n  (σ c r : ℝ → ↥(MeasureTheory.Lp V 2 μ)) : Prop where\n  equil : ∀ t ∈ Set.Icc 0 T, B.Balances (σ t) (Q t)\n  compat : ∀ t ∈ Set.Icc 0 T, ∀ᵐ (x : X) ∂μ, (B.S x) (↑↑(σ t) x) + ↑↑(c t) x + ↑↑(m t) x = ↑↑(B.strain (u t)) x\n  cont : ContinuousOn c (Set.Icc 0 T)\n  rate : ∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt c (r t) (Set.Ioi t) t",
+  "rests": [
+   "Part7.Body",
+   "Part7.Body.Balances"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": "Part7.Example.block_history"
+ },
+ "Part7.Body.creepStrain_le_of_lockedIn": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Metal.lean",
+  "line": 592,
+  "doc": "**Q8 (the creep strain that a locked-in stress can do, in a body).** As in `Q7`. The creep rate\nhas the direction of the part `D` of the stress. Its size is at most `f` of the size of that part,\nwhere `f` does not decrease. The sizes `s ‖q‖` and `‖D σ‖ / s` are those of von Mises if `s` is\n`√(2/3)`, and those of a bar if `s` is 1. Then for every stress `S > 0` the mean creep strain of a\nregion `Z` is at most the energy at the start over `S` and the volume of the region, plus the creep\nin the time `T` at the stress `S`.",
+  "statement": "Part7.Body.creepStrain_le_of_lockedIn.{u_1, u_2, u_3} {X : Type u_1} {U : Type u_2} {V : Type u_3}\n  [MeasurableSpace X] {μ : MeasureTheory.Measure X} [AddCommGroup U] [_root_.Module ℝ U]\n  [NormedAddCommGroup V] [InnerProductSpace ℝ V] {A : Part7.Body X U V μ} {D : V → V} {H : X → ℝ}\n  {Hmax : ℝ} {R : X → ℝ → ℝ} {T : ℝ} {u : ℝ → U} {σ c q p a : ℝ → ↥(MeasureTheory.Lp V 2 μ)}\n  [MeasureTheory.SFinite μ] {e : ↥(MeasureTheory.Lp V 2 μ)} {f : ℝ → ℝ} {s S : ℝ} {Z : Set X}\n  (hT : 0 < T) (hs : 0 < s) (hS : 0 < S) (hf : MonotoneOn f (Set.Ici 0)) (hf0 : 0 ≤ f S)\n  (hH : Part7.IsModulus μ H Hmax) (hZ0 : 0 < μ.real Z) (hZ1 : μ Z ≠ ⊤)\n  (h : A.IsMetalRun D H R (fun x => 0) (fun x => e) T u σ c q p a)\n  (hq :\n    ∀ t ∈ Set.Ioo 0 T,\n      ∀ᵐ (x : X) ∂μ,\n        inner ℝ (↑↑(σ t) x) (↑↑(q t) x) = ‖D (↑↑(σ t) x)‖ * ‖↑↑(q t) x‖ ∧\n          s * ‖↑↑(q t) x‖ ≤ f (‖D (↑↑(σ t) x)‖ / s))\n  (hg : ∀ t ∈ Set.Ioo 0 T, MeasureTheory.Integrable (fun x => s * ‖↑↑(q t) x‖) (μ.restrict Z))\n  (hg' :\n    MeasureTheory.Integrable (Function.uncurry fun t x => s * ‖↑↑(q t) x‖)\n      ((MeasureTheory.volume.restrict (Set.Ioc 0 T)).prod (μ.restrict Z)))\n  (hw :\n    MeasureTheory.IntegrableOn (fun t => ∫ (x : X), inner ℝ (↑↑(σ t) x) (↑↑(q t) x) ∂μ)\n      (Set.Icc 0 T) MeasureTheory.volume) :\n  (∫ (x : X) in Z, ∫ (t : ℝ) in 0..T, s * ‖↑↑(q t) x‖ ∂μ) / μ.real Z ≤\n    (A.energy (σ 0) + (∫ (x : X), H x * ‖↑↑(p 0) x‖ ^ 2 ∂μ) / 2) / (S * μ.real Z) + T * f S",
+  "rests": [
+   "Part7.FlowsAt",
+   "Part7.IsModulus",
+   "Part7.Body.IsMetalRun",
+   "Part7.Body",
+   "Part7.Body.Balances",
+   "Part7.Body.IsRun",
+   "Part7.Body.energy"
+  ],
+  "needs": [
+   "MeasureTheory.SFinite μ",
+   "0 < T",
+   "0 < s",
+   "0 < S",
+   "MonotoneOn f (Set.Ici 0)",
+   "0 ≤ f S",
+   "Part7.IsModulus μ H Hmax",
+   "0 < μ.real Z",
+   "μ Z ≠ ⊤",
+   "A.IsMetalRun D H R (fun x => 0) (fun x => e) T u σ c q p a",
+   "∀ t ∈ Set.Ioo 0 T, ∀ᵐ (x : X) ∂μ, inner ℝ (↑↑(σ t) x) (↑↑(q t) x) = ‖D (↑↑(σ t) x)‖ * ‖↑↑(q t) x‖ ∧ s * ‖↑↑(q t) x‖ ≤ f (‖D (↑↑(σ t) x)‖ / s)",
+   "∀ t ∈ Set.Ioo 0 T, MeasureTheory.Integrable (fun x => s * ‖↑↑(q t) x‖) (μ.restrict Z)",
+   "MeasureTheory.Integrable (Function.uncurry fun t x => s * ‖↑↑(q t) x‖) ((MeasureTheory.volume.restrict (Set.Ioc 0 T)).prod (μ.restrict Z))",
+   "MeasureTheory.IntegrableOn (fun t => ∫ (x : X), inner ℝ (↑↑(σ t) x) (↑↑(q t) x) ∂μ) (Set.Icc 0 T) MeasureTheory.volume"
+  ],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": "Part7.Example.creepStrain_of_locked_body"
+ },
+ "Part7.Body.creepWork_le_of_lockedIn": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Metal.lean",
+  "line": 571,
+  "doc": "**Q7 (a locked-in stress does no more creep work than it stores, in a body).** No load acts and\nthe temperatures are steady. Whatever the creep law is, from point to point and in time, the work\nof the stress on the creep is at most the elastic energy at the start and that of the hardening.",
+  "statement": "Part7.Body.creepWork_le_of_lockedIn.{u_1, u_2, u_3} {X : Type u_1} {U : Type u_2} {V : Type u_3}\n  [MeasurableSpace X] {μ : MeasureTheory.Measure X} [AddCommGroup U] [_root_.Module ℝ U]\n  [NormedAddCommGroup V] [InnerProductSpace ℝ V] {A : Part7.Body X U V μ} {D : V → V} {H : X → ℝ}\n  {Hmax : ℝ} {R : X → ℝ → ℝ} {T : ℝ} {u : ℝ → U} {σ c q p a : ℝ → ↥(MeasureTheory.Lp V 2 μ)}\n  {e : ↥(MeasureTheory.Lp V 2 μ)} (hT : 0 < T) (hH : Part7.IsModulus μ H Hmax)\n  (h : A.IsMetalRun D H R (fun x => 0) (fun x => e) T u σ c q p a)\n  (hg' :\n    MeasureTheory.IntegrableOn (fun t => ∫ (x : X), inner ℝ (↑↑(σ t) x) (↑↑(q t) x) ∂μ)\n      (Set.Icc 0 T) MeasureTheory.volume) :\n  ∫ (t : ℝ) in 0..T, ∫ (x : X), inner ℝ (↑↑(σ t) x) (↑↑(q t) x) ∂μ ≤\n    A.energy (σ 0) + (∫ (x : X), H x * ‖↑↑(p 0) x‖ ^ 2 ∂μ) / 2",
+  "rests": [
+   "Part7.FlowsAt",
+   "Part7.IsModulus",
+   "Part7.Body.IsMetalRun",
+   "Part7.Body",
+   "Part7.Body.Balances",
+   "Part7.Body.IsRun",
+   "Part7.Body.energy"
+  ],
+  "needs": [
+   "0 < T",
+   "Part7.IsModulus μ H Hmax",
+   "A.IsMetalRun D H R (fun x => 0) (fun x => e) T u σ c q p a",
+   "MeasureTheory.IntegrableOn (fun t => ∫ (x : X), inner ℝ (↑↑(σ t) x) (↑↑(q t) x) ∂μ) (Set.Icc 0 T) MeasureTheory.volume"
+  ],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": "Part7.Example.creepWork_of_locked_body"
+ },
+ "Part7.Body.energy": {
+  "kind": "def",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/WeakForm.lean",
+  "line": 272,
+  "doc": "The elastic energy of a field of stress.",
+  "statement": "Part7.Body.energy.{u_1, u_2, u_3} {X : Type u_1} {U : Type u_2} {V : Type u_3} [MeasurableSpace X]\n  {μ : MeasureTheory.Measure X} [AddCommGroup U] [_root_.Module ℝ U] [NormedAddCommGroup V]\n  [InnerProductSpace ℝ V] (B : Part7.Body X U V μ) (σ : ↥(MeasureTheory.Lp V 2 μ)) : ℝ :=\n  (∫ (x : X), inner ℝ ((B.S x) (↑↑σ x)) (↑↑σ x) ∂μ) / 2",
+  "rests": [
+   "Part7.Body"
+  ],
+  "needs": [],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": "Part7.Example.block_energy"
+ },
+ "Part7.Body.oneRun_bounds": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/WeakForm.lean",
+  "line": 327,
+  "doc": "**N2 (one run bounds the displacements of a body).** The statement of `J1` without a mesh. The\ngap `Φ` of the trial is a field, and its integral over the body takes the place of the sum.",
+  "statement": "Part7.Body.oneRun_bounds.{u_1, u_2, u_3} {X : Type u_1} {U : Type u_2} {V : Type u_3}\n  [MeasurableSpace X] {μ : MeasureTheory.Measure X} [AddCommGroup U] [_root_.Module ℝ U]\n  [NormedAddCommGroup V] [InnerProductSpace ℝ V] {B : Part7.Body X U V μ} {P : U →ₗ[ℝ] ℝ}\n  {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ℝ → ↥(MeasureTheory.Lp V 2 μ)} {T k : ℝ} {u u' : ℝ → U}\n  {σ c r σ' c' r' : ℝ → ↥(MeasureTheory.Lp V 2 μ)} {M : X → ℝ → Set (V × V)} {Φ : ℝ → X → ℝ}\n  {σP ρ : ↥(MeasureTheory.Lp V 2 μ)} {uP : U} (hT : 0 ≤ T) (hk : 0 < k) (hP : B.Balances σP P)\n  (hPc : ∀ᵐ (x : X) ∂μ, (B.S x) (↑↑σP x) = ↑↑(B.strain uP) x) (h : B.IsHistory Q m T u σ c r)\n  (hM : ∀ t ∈ Set.Ioo 0 T, ∀ᵐ (x : X) ∂μ, (↑↑(σ t) x, ↑↑(r t) x) ∈ M x t)\n  (h' : B.IsRun (fun t => Q t + k • P) m T u' σ' c' r') (hρ : B.IsResidual ρ (c' 0))\n  (hΦ : ∀ t ∈ Set.Ioo 0 T, ∀ᵐ (x : X) ∂μ, Part7.GapLE (M x t) (↑↑(σ' t) x) (↑↑(r' t) x) (Φ t x))\n  (hint : ∀ t ∈ Set.Ioo 0 T, MeasureTheory.Integrable (Φ t) μ)\n  (hint' :\n    MeasureTheory.IntegrableOn (fun t => ∫ (x : X), Φ t x ∂μ) (Set.Icc 0 T)\n      MeasureTheory.volume) :\n  P (u T) ≤\n    P (u' T) - k * P uP + (∫ (t : ℝ) in 0..T, ∫ (x : X), Φ t x ∂μ) / k +\n      (B.energy ρ / k - ∫ (x : X), inner ℝ (↑↑σP x) (↑↑(c' 0) x) ∂μ)",
+  "rests": [
+   "Part7.GapLE",
+   "Part7.Body",
+   "Part7.Body.Balances",
+   "Part7.Body.IsRun",
+   "Part7.Body.IsHistory",
+   "Part7.Body.IsResidual",
+   "Part7.Body.energy"
+  ],
+  "needs": [
+   "0 ≤ T",
+   "0 < k",
+   "B.Balances σP P",
+   "∀ᵐ (x : X) ∂μ, (B.S x) (↑↑σP x) = ↑↑(B.strain uP) x",
+   "B.IsHistory Q m T u σ c r",
+   "∀ t ∈ Set.Ioo 0 T, ∀ᵐ (x : X) ∂μ, (↑↑(σ t) x, ↑↑(r t) x) ∈ M x t",
+   "B.IsRun (fun t => Q t + k • P) m T u' σ' c' r'",
+   "B.IsResidual ρ (c' 0)",
+   "∀ t ∈ Set.Ioo 0 T, ∀ᵐ (x : X) ∂μ, Part7.GapLE (M x t) (↑↑(σ' t) x) (↑↑(r' t) x) (Φ t x)",
+   "∀ t ∈ Set.Ioo 0 T, MeasureTheory.Integrable (Φ t) μ",
+   "MeasureTheory.IntegrableOn (fun t => ∫ (x : X), Φ t x ∂μ) (Set.Icc 0 T) MeasureTheory.volume"
+  ],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": "Part7.Example.displacement_of_body"
+ },
+ "Part7.Example.creepStrain_of_locked_body": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Example/Body.lean",
+  "line": 503,
+  "doc": "The conditions of `Q8` hold, with the sizes of von Mises. The region is the first half. Its\ncreep strain is at most `3 / (2 S) + 2 S T / 3` for every stress `S`.",
+  "statement": "Part7.Example.creepStrain_of_locked_body {T S : ℝ} (hT : 0 < T) (hS : 0 < S) :\n  √(2 / 3) * (3 / 2 * (1 - Part7.Example.fading T)) ≤ 3 / (2 * S) + T * (2 / 3 * S)",
+  "rests": [
+   "Part7.Example.fading"
+  ],
+  "needs": [
+   "0 < T",
+   "0 < S"
+  ],
+  "traps": [
+   "square root",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part7.Example.creepWork_of_locked_body": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Example/Body.lean",
+  "line": 482,
+  "doc": "The conditions of `Q7` hold. The locked-in stress does the creep work `(1 - fading T ^ 2) / 2`\nof the energy 3/4 that is stored at the start.",
+  "statement": "Part7.Example.creepWork_of_locked_body {T : ℝ} (hT : 0 < T) :\n  (1 - Part7.Example.fading T ^ 2) / 2 ≤ 3 / 4",
+  "rests": [
+   "Part7.Example.fading"
+  ],
+  "needs": [
+   "0 < T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part7.Example.cube_no_gap": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Example/Mesh.lean",
+  "line": 411,
+  "doc": "The conditions of `J6` and `K8` hold for the creep rate `x ^ 3`, in a bar and in shear: a trial\nat the stress 2 that creeps at the rate 8 has no gap.",
+  "statement": "Part7.Example.cube_no_gap {x : ℝ} (hx : 0 ≤ x) :\n  (x ^ 3 - 8) * (2 - x) ≤ 0 ∧\n    inner ℝ (2 • Part7.Example.shear - x • Part7.Example.shear)\n        (x ^ 3 • Part7.Example.shear - 8 • Part7.Example.shear) ≤\n      0",
+  "rests": [
+   "Part7.Example.shear",
+   "Part7.Tensor"
+  ],
+  "needs": [
+   "0 ≤ x"
+  ],
+  "traps": [],
+  "example": ""
+ },
+ "Part7.Example.damage_of_mesh": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Example/Mesh.lean",
+  "line": 332,
+  "doc": "The conditions of `M1` hold. The ductility is 2 and its lower limit 1. The trial starts with a\nresidual stress of 1/2 one way and the other, which stores the energy 1/8.",
+  "statement": "Part7.Example.damage_of_mesh {T : ℝ} (hT : 0 ≤ T) :\n  (T / 2 + 1 / 4 * (1 - Part7.Example.fading T)) / 2 ≤ 11 * T / 4 + 1 / 8",
+  "rests": [
+   "Part7.Example.fading"
+  ],
+  "needs": [
+   "0 ≤ T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part7.Example.damage_of_yielding": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Example/Metal.lean",
+  "line": 280,
+  "doc": "The conditions of `P4` hold in the mesh, and with them those of `P3` and `P3a`. The creep damage\nwith the ductility 2, whose lower limit is 1, is half of the creep strain.",
+  "statement": "Part7.Example.damage_of_yielding {T : ℝ} (hT : 0 ≤ T) (hT1 : T ≤ 1) :\n  (T / 2 + T ^ 2 / 4) / 2 ≤ 77 * T / 16 + 1 / 32",
+  "rests": [],
+  "needs": [
+   "0 ≤ T",
+   "T ≤ 1"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part7.Example.damage_two_runs": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Example/TwoBars.lean",
+  "line": 207,
+  "doc": "The conditions of `B6` hold, and with them those of `B4` and `B5`. The ductility is 1/5 and its\nlower limit 1/10. The damage of the first bar is at most that of the fast run, `10 T`.",
+  "statement": "Part7.Example.damage_two_runs {T : ℝ} (hT : 0 ≤ T) :\n  5 * (T / 2 + 3 / 4 * (1 - Part7.Example.fading T)) ≤ 10 * T",
+  "rests": [
+   "Part7.Example.fading"
+  ],
+  "needs": [
+   "0 ≤ T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part7.Example.displacement_of_body": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Example/Body.lean",
+  "line": 148,
+  "doc": "The conditions of `N2` hold. The body has the bound of the mesh.",
+  "statement": "Part7.Example.displacement_of_body {T : ℝ} (hT : 0 ≤ T) :\n  5 / 4 + T / 2 - Part7.Example.fading T / 4 ≤ 1 + 11 * T / 4",
+  "rests": [
+   "Part7.Example.fading"
+  ],
+  "needs": [
+   "0 ≤ T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part7.Example.displacement_two_runs": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Example/TwoBars.lean",
+  "line": 180,
+  "doc": "The conditions of `B2` hold: the strain of the bars is at most that of the fast run.",
+  "statement": "Part7.Example.displacement_two_runs {T : ℝ} (hT : 0 ≤ T) :\n  5 / 4 + T / 2 - Part7.Example.fading T / 4 ≤ 1 + 1 * T",
+  "rests": [
+   "Part7.Example.fading"
+  ],
+  "needs": [
+   "0 ≤ T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part7.Example.faster_bars": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Example/Metal.lean",
+  "line": 495,
+  "doc": "The conditions of `Q9` hold, and with them those of `Q4`: the locked-in history, read at the\ntime `3 t`, is a history of bars that creep three times as fast. The stress of the first bar at the\ntime 1 is that of the slower bars at the time 3.",
+  "statement": "Part7.Example.faster_bars :\n  ∃ u σ c p a,\n    Part7.Example.bars.IsMetalRun id (fun x => 1 / 2) (fun x x_1 => 3 / 2)\n        (fun x => Part7.Example.load 0) (fun x x_1 => 0) 1 u σ c (fun i t => ![3, 1] i * σ i t) p\n        a ∧\n      σ 0 1 = Real.exp (-2)",
+  "rests": [
+   "Part7.Example.load",
+   "Part7.Example.bars",
+   "Part7.FlowsAt",
+   "Part7.Solid.IsMetalRun",
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.IsRun"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part7.Example.fibres_do_not_split": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Example/Shapes.lean",
+  "line": 85,
+  "doc": "The conditions of `E1` and `D4` hold, and with them those of `D1` to `D3` and `C1`. Three equal\nfibres at the depths -1, 0 and 1 cannot be split into structures with one displacement each.",
+  "statement": "Part7.Example.fibres_do_not_split :\n  ¬∃ g b,\n      ∀ (i j : Fin 3),\n        (g i = g j → Part7.sectionMatrix (fun x => 1) ![-1, 0, 1] i j = b i * (1 * b j)) ∧\n          (g i ≠ g j → Part7.sectionMatrix (fun x => 1) ![-1, 0, 1] i j = 0)",
+  "rests": [
+   "Part7.sectionMatrix"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": ""
+ },
+ "Part7.Example.harm_of_steady_load": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Example/Metal.lean",
+  "line": 409,
+  "doc": "The conditions of `Q5` hold in two bars, and with them those of `Q1`. The metal has the plastic\nstrains 1/2 and -1/2 from the past. The balanced stress 1 needs no creep run. It gives the bound\n`T + 1/4` for the creep strain.",
+  "statement": "Part7.Example.harm_of_steady_load {T : ℝ} (hT : 0 < T) :\n  T / 2 + 1 / 2 * (1 - Part7.Example.fading T) ≤ T + 1 / 4",
+  "rests": [
+   "Part7.Example.fading"
+  ],
+  "needs": [
+   "0 < T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part7.Example.harm_of_yielding": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Example/Metal.lean",
+  "line": 226,
+  "doc": "The conditions of `P6` hold in two bars, and with them those of `P1`. The harm is the creep\nstrain. The trial starts with the plastic strain 1/4 in both bars, which stores the energy 1/32.",
+  "statement": "Part7.Example.harm_of_yielding {T : ℝ} (hT : 0 ≤ T) (hT1 : T ≤ 1) :\n  T / 2 + T ^ 2 / 4 ≤ 77 * T / 16 + 1 / 32",
+  "rests": [],
+  "needs": [
+   "0 ≤ T",
+   "T ≤ 1"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part7.Example.stress_two_runs": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Example/TwoBars.lean",
+  "line": 190,
+  "doc": "The conditions of `B3` hold: the stress of the second bar lies in limits that open with the\ndifference `2 T / 3` of the two runs.",
+  "statement": "Part7.Example.stress_two_runs {T : ℝ} (hT : 0 ≤ T) :\n  3 / 2 - Part7.Example.fading T / 2 ∈ Set.Icc (1 - 2 * T / 3) (1 + 2 * T / 3)",
+  "rests": [
+   "Part7.Example.fading"
+  ],
+  "needs": [
+   "0 ≤ T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part7.Example.two_runs": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Example/TwoBars.lean",
+  "line": 158,
+  "doc": "The conditions of `B1` hold, and with them those of `A1` and `A2`. The band is a factor of 3\nwide. The slow run has the creep strain `t / 3` in both bars and the fast run `t`.",
+  "statement": "Part7.Example.two_runs {T : ℝ} (t : ℝ) :\n  t ∈ Set.Icc 0 T →\n    t / 2 + 3 / 4 * (1 - Part7.Example.fading t) ∈ Set.Icc (t / 3) t ∧\n      t / 2 - 1 / 4 * (1 - Part7.Example.fading t) ∈ Set.Icc (t / 3) t",
+  "rests": [
+   "Part7.Example.fading"
+  ],
+  "needs": [
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part7.Example.creep₂_mem"
+ },
+ "Part7.Example.two_runs_of_model": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Example/Shapes.lean",
+  "line": 73,
+  "doc": "The conditions of `I2` hold: two runs bound every material in the two bars.",
+  "statement": "Part7.Example.two_runs_of_model :\n  Part7.TwoRunsBound (Part7.couplingOf (fun x => 1) fun x x_1 => 1 / 2) fun x => 1",
+  "rests": [
+   "Part7.stress",
+   "Part7.IsHistory",
+   "Part7.TwoRunsBound",
+   "Part7.couplingOf"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part7.Example.two_steps": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Example/Mesh.lean",
+  "line": 433,
+  "doc": "The conditions of `J7` hold for the creep rate `y = x` with the creep rate as harm. The stress\nof the trial rises from 1 to 3 in two steps of the time 1, with the creep rates 1 and 2. The\ntrapezoidal sum is 17/4, and there is a bound of the gap at every instant whose integral it is.",
+  "statement": "Part7.Example.two_steps :\n  ∃ Φ,\n    (∀ t ∈ Set.Ico 0 1, ∀ (x : ℝ), (1 + t - x) * (x - 1) + x ≤ Φ t) ∧\n      (∀ t ∈ Set.Ico 1 2, ∀ (x : ℝ), (1 + t - x) * (x - 2) + x ≤ Φ t) ∧\n        ∫ (t : ℝ) in 0..2, Φ t = 17 / 4",
+  "rests": [],
+  "needs": [
+   "t ∈ Set.Ico 0 1",
+   "t ∈ Set.Ico 1 2"
+  ],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part7.FlowsAt": {
+  "kind": "structure",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Metal.lean",
+  "line": 36,
+  "doc": "**Plastic flow at one point and instant**, under the stress `x` with the plastic strain `p` and\nthe plastic rate `a`. `D` is the part of a stress that works on plastic flow. The size of that part\nof the stress less the back stress `H • p` never passes `R`. The flow is along it, and is not zero\nonly where that size is `R`.",
+  "statement": "Part7.FlowsAt.{u_1} {V : Type u_1} [NormedAddCommGroup V] [InnerProductSpace ℝ V] (D : V → V)\n  (H R : ℝ) (x p a : V) : Prop where\n  works : ∀ (y : V), inner ℝ (D y) a = inner ℝ y a\n  below : ‖D (x - H • p)‖ ≤ R\n  along : ‖a‖ • D (x - H • p) = ‖D (x - H • p)‖ • a\n  yields : a = 0 ∨ R ≤ ‖D (x - H • p)‖",
+  "rests": [],
+  "needs": [],
+  "traps": [],
+  "example": "Part7.Example.block_metal"
+ },
+ "Part7.GapLE": {
+  "kind": "def",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/OneRun.lean",
+  "line": 76,
+  "doc": "`Φ` bounds the gap between the band `M` and the stress `σ` with the creep rate `r`: the most\nthat `⟪σ - x, y - r⟫` can be for a stress `x` and a rate `y` that the band allows together.",
+  "statement": "Part7.GapLE.{u_3} {V : Type u_3} [NormedAddCommGroup V] [InnerProductSpace ℝ V] (M : Set (V × V))\n  (σ r : V) (Φ : ℝ) : Prop :=\n  ∀ p ∈ M, inner ℝ (σ - p.1) (p.2 - r) ≤ Φ",
+  "rests": [],
+  "needs": [],
+  "traps": [],
+  "example": "CreepBandNotes.Example.exact_bar_applies"
+ },
+ "Part7.HarmGapLE": {
+  "kind": "def",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/OneRun.lean",
+  "line": 81,
+  "doc": "`Φ` bounds the gap when harm `g x y` counts too: the most that `⟪σ - x, y - r⟫ + g x y` can be\nfor a stress `x` and a rate `y` that the band allows together.",
+  "statement": "Part7.HarmGapLE.{u_3} {V : Type u_3} [NormedAddCommGroup V] [InnerProductSpace ℝ V]\n  (M : Set (V × V)) (g : V → V → ℝ) (σ r : V) (Φ : ℝ) : Prop :=\n  ∀ p ∈ M, inner ℝ (σ - p.1) (p.2 - r) + g p.1 p.2 ≤ Φ",
+  "rests": [],
+  "needs": [],
+  "traps": [],
+  "example": "CreepBandNotes.Example.steady_damage_applies"
+ },
+ "Part7.HarmGapLE.trapezoid": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/OneRun.lean",
+  "line": 481,
+  "doc": "**J7 (the trapezoidal rule is an upper bound).** The time is cut into steps at the instants `τ`.\nIn step `k` the band `M k` and the harm `g k` do not change, the trial keeps the creep rate `r k`,\nand its stress goes on a straight line from `σ k` to `σ (k + 1)`. Let `Φ₀ k` and `Φ₁ k` bound the\ngap at the two ends of the step. Then there is a bound of the gap for all time, as `J1` and `J4`\nneed it, whose integral is the trapezoidal sum.",
+  "statement": "Part7.HarmGapLE.trapezoid.{u_3} {V : Type u_3} [NormedAddCommGroup V] [InnerProductSpace ℝ V]\n  {N : ℕ} {τ : ℕ → ℝ} (hτ : StrictMono τ) {M : ℕ → Set (V × V)} {g : ℕ → V → V → ℝ} {σ r : ℕ → V}\n  {Φ₀ Φ₁ : ℕ → ℝ} (h₀ : ∀ k < N, Part7.HarmGapLE (M k) (g k) (σ k) (r k) (Φ₀ k))\n  (h₁ : ∀ k < N, Part7.HarmGapLE (M k) (g k) (σ (k + 1)) (r k) (Φ₁ k)) :\n  ∃ Φ,\n    (∀ k < N,\n        ∀ t ∈ Set.Ico (τ k) (τ (k + 1)),\n          Part7.HarmGapLE (M k) (g k)\n            ((1 - (t - τ k) / (τ (k + 1) - τ k)) • σ k +\n              ((t - τ k) / (τ (k + 1) - τ k)) • σ (k + 1))\n            (r k) (Φ t)) ∧\n      IntervalIntegrable Φ MeasureTheory.volume (τ 0) (τ N) ∧\n        ∫ (t : ℝ) in τ 0..τ N, Φ t = ∑ k ∈ Finset.range N, (τ (k + 1) - τ k) * ((Φ₀ k + Φ₁ k) / 2)",
+  "rests": [
+   "Part7.HarmGapLE"
+  ],
+  "needs": [
+   "StrictMono τ",
+   "∀ k < N, Part7.HarmGapLE (M k) (g k) (σ k) (r k) (Φ₀ k)",
+   "∀ k < N, Part7.HarmGapLE (M k) (g k) (σ (k + 1)) (r k) (Φ₁ k)",
+   "k < N",
+   "t ∈ Set.Ico (τ k) (τ (k + 1))"
+  ],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": "Part7.Example.two_steps"
+ },
+ "Part7.IsHistory": {
+  "kind": "structure",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Comparison.lean",
+  "line": 119,
+  "doc": "**A creep history** on `[0, T]`: continuous creep strains `c` with creep rates `r`. The rates\nmay jump, so the derivative is taken from the right.",
+  "statement": "Part7.IsHistory.{u_1} {ι : Type u_1} (T : ℝ) (c r : ι → ℝ → ℝ) : Prop where\n  cont : ∀ (i : ι), ContinuousOn (c i) (Set.Icc 0 T)\n  rate : ∀ (i : ι), ∀ t ∈ Set.Ico 0 T, HasDerivWithinAt (c i) (r i t) (Set.Ici t) t",
+  "rests": [],
+  "needs": [],
+  "traps": [],
+  "example": "Part7.Example.two_runs_of_model"
+ },
+ "Part7.IsModulus": {
+  "kind": "structure",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Metal.lean",
+  "line": 317,
+  "doc": "A field of hardening moduli: it can be measured, and no modulus is negative or above `Hmax`.",
+  "statement": "Part7.IsModulus.{u_1} {X : Type u_1} [MeasurableSpace X] (μ : MeasureTheory.Measure X) (H : X → ℝ)\n  (Hmax : ℝ) : Prop where\n  meas : MeasureTheory.AEStronglyMeasurable H μ\n  nonneg : ∀ᵐ (x : X) ∂μ, 0 ≤ H x\n  le : ∀ᵐ (x : X) ∂μ, H x ≤ Hmax",
+  "rests": [],
+  "needs": [],
+  "traps": [],
+  "example": "Part7.Example.block_modulus"
+ },
+ "Part7.IsOneParameter": {
+  "kind": "structure",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/OneParameter.lean",
+  "line": 95,
+  "doc": "**A structure with one displacement `w`.** Point `i` has modulus `E i`, weight `φ i` (its share\nof the area or volume) and strain `b i * w`. `Q` is the load that does work on `w`, and `m i` is a\nmismatch strain such as thermal expansion. Both may vary with time. `σ i` and `c i` are the stress\nand the creep strain. The positive direction of stress and strain at each point is chosen so that\n`b i` is not negative.",
+  "statement": "Part7.IsOneParameter.{u_1} {ι : Type u_1} [Fintype ι] (E φ b : ι → ℝ) (Q : ℝ → ℝ) (m : ι → ℝ → ℝ)\n  (T : ℝ) (w : ℝ → ℝ) (σ c : ι → ℝ → ℝ) : Prop where\n  equil : ∀ t ∈ Set.Icc 0 T, ∑ i, φ i * b i * σ i t = Q t\n  compat : ∀ (i : ι), ∀ t ∈ Set.Icc 0 T, σ i t / E i + c i t + m i t = b i * w t",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": "Part7.Example.bars₂"
+ },
+ "Part7.IsRedistribution": {
+  "kind": "structure",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Splitting.lean",
+  "line": 28,
+  "doc": "**A redistribution matrix**: a projection that is symmetric for the elastic energy. `W i` is\nthe stiffness of point `i`, its modulus times its share of the volume.",
+  "statement": "Part7.IsRedistribution.{u_1} {ι : Type u_1} [Fintype ι] (W : ι → ℝ) (R : ι → ι → ℝ) : Prop where\n  pos : ∀ (i : ι), 0 < W i\n  symm : ∀ (i j : ι), W i * R i j = W j * R j i\n  idem : ∀ (i j : ι), ∑ k, R i k * R k j = R i j",
+  "rests": [],
+  "needs": [],
+  "traps": [],
+  "example": "Part7.Example.stress_of_model"
+ },
+ "Part7.Solid": {
+  "kind": "structure",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/OneRun.lean",
+  "line": 35,
+  "doc": "**An elastic structure of points.** Point `i` has the share `φ i` of the volume, the elastic\ncompliance `S i` and the strain `Y i u` under the displacements `u`. The compliance is symmetric and\nno smaller than `s i > 0`.",
+  "statement": "Part7.Solid.{u_4, u_5, u_6} (ι : Type u_4) (U : Type u_5) (V : Type u_6) [AddCommGroup U]\n  [_root_.Module ℝ U] [NormedAddCommGroup V] [InnerProductSpace ℝ V] :\n  Type (max (max u_4 u_5) u_6) where\n  φ : ι → ℝ\n  S : ι → V →ₗ[ℝ] V\n  Y : ι → U →ₗ[ℝ] V\n  s : ι → ℝ\n  φ_pos : ∀ (i : ι), 0 < φ i\n  s_pos : ∀ (i : ι), 0 < s i\n  symm : ∀ (i : ι) (x y : V), inner ℝ ((S i) x) y = inner ℝ x ((S i) y)\n  coercive : ∀ (i : ι) (x : V), s i * ‖x‖ ^ 2 ≤ inner ℝ ((S i) x) x",
+  "rests": [],
+  "needs": [],
+  "traps": [],
+  "example": "CreepBandNotes.Example.steady_damage_applies"
+ },
+ "Part7.Solid.Balances": {
+  "kind": "def",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/OneRun.lean",
+  "line": 53,
+  "doc": "The stresses `σ` balance the load `Q`: the principle of virtual work.",
+  "statement": "Part7.Solid.Balances.{u_1, u_2, u_3} {ι : Type u_1} {U : Type u_2} {V : Type u_3} [Fintype ι]\n  [AddCommGroup U] [_root_.Module ℝ U] [NormedAddCommGroup V] [InnerProductSpace ℝ V]\n  (B : Part7.Solid ι U V) (σ : ι → V) (Q : U →ₗ[ℝ] ℝ) : Prop :=\n  ∀ (v : U), ∑ i, B.φ i * inner ℝ (σ i) ((B.Y i) v) = Q v",
+  "rests": [
+   "Part7.Solid"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": "CreepBandNotes.Example.steady_damage_applies"
+ },
+ "Part7.Solid.IsHistory": {
+  "kind": "structure",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/OneRun.lean",
+  "line": 67,
+  "doc": "**A creep history**: a run from no creep strain at time 0.",
+  "statement": "Part7.Solid.IsHistory.{u_1, u_2, u_3} {ι : Type u_1} {U : Type u_2} {V : Type u_3} [Fintype ι]\n  [AddCommGroup U] [_root_.Module ℝ U] [NormedAddCommGroup V] [InnerProductSpace ℝ V]\n  (B : Part7.Solid ι U V) (Q : ℝ → U →ₗ[ℝ] ℝ) (m : ι → ℝ → V) (T : ℝ) (u : ℝ → U)\n  (σ c r : ι → ℝ → V) : Prop where\n  toIsRun : B.IsRun Q m T u σ c r\n  start : ∀ (i : ι), c i 0 = 0",
+  "rests": [
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.IsRun"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": "CreepBandNotes.Example.steady_damage_applies"
+ },
+ "Part7.Solid.IsMetalRun": {
+  "kind": "structure",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Metal.lean",
+  "line": 149,
+  "doc": "**A run of a metal that creeps at the rate `q` and flows plastically at the rate `a`.** The\ninelastic strain `c` holds both, and `p` is the plastic part.",
+  "statement": "Part7.Solid.IsMetalRun.{u_1, u_2, u_3} {ι : Type u_1} {U : Type u_2} {V : Type u_3} [Fintype ι]\n  [AddCommGroup U] [_root_.Module ℝ U] [NormedAddCommGroup V] [InnerProductSpace ℝ V]\n  (B : Part7.Solid ι U V) (D : V → V) (H : ι → ℝ) (R : ι → ℝ → ℝ) (Q : ℝ → U →ₗ[ℝ] ℝ)\n  (m : ι → ℝ → V) (T : ℝ) (u : ℝ → U) (σ c q p a : ι → ℝ → V) : Prop where\n  toIsRun : B.IsRun Q m T u σ c fun i t => q i t + a i t\n  contp : ∀ (i : ι), ContinuousOn (p i) (Set.Icc 0 T)\n  ratep : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt (p i) (a i t) (Set.Ioi t) t\n  flows : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, Part7.FlowsAt D (H i) (R i t) (σ i t) (p i t) (a i t)",
+  "rests": [
+   "Part7.FlowsAt",
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.IsRun"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": "Part7.Example.harm_of_yielding"
+ },
+ "Part7.Solid.IsMetalRun.faster": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Metal.lean",
+  "line": 250,
+  "doc": "**Q9 (a metal that creeps faster).** Under a steady load and steady temperatures, the history of\na metal that creeps and yields, read at the time `l t`, is a history of the metal that creeps `l`\ntimes as fast at every stress and yields in the same way.",
+  "statement": "Part7.Solid.IsMetalRun.faster.{u_1, u_2, u_3} {ι : Type u_1} {U : Type u_2} {V : Type u_3}\n  [Fintype ι] [AddCommGroup U] [_root_.Module ℝ U] [NormedAddCommGroup V] [InnerProductSpace ℝ V]\n  {B : Part7.Solid ι U V} {D : V → V} {H : ι → ℝ} {T : ℝ} {u : ℝ → U} {σ c q p a : ι → ℝ → V}\n  {P : U →ₗ[ℝ] ℝ} {e : ι → V} {r₀ : ι → ℝ} {l : ℝ} (hl : 0 < l)\n  (h : B.IsMetalRun D H (fun i x => r₀ i) (fun x => P) (fun i x => e i) (l * T) u σ c q p a) :\n  B.IsMetalRun D H (fun i x => r₀ i) (fun x => P) (fun i x => e i) T (fun t => u (l * t))\n    (fun i t => σ i (l * t)) (fun i t => c i (l * t)) (fun i t => l • q i (l * t))\n    (fun i t => p i (l * t)) fun i t => l • a i (l * t)",
+  "rests": [
+   "Part7.FlowsAt",
+   "Part7.Solid.IsMetalRun",
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.IsRun"
+  ],
+  "needs": [
+   "0 < l",
+   "B.IsMetalRun D H (fun i x => r₀ i) (fun x => P) (fun i x => e i) (l * T) u σ c q p a"
+  ],
+  "traps": [],
+  "example": "Part7.Example.faster_bars"
+ },
+ "Part7.Solid.IsMetalRun.harm_le_of_balanced": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Metal.lean",
+  "line": 226,
+  "doc": "**Q5 (any balanced stress bounds the harm of a metal that creeps and yields).** The load `P` and\nthe temperatures are steady. The metal creeps in the band `N`, which does not change with time, and\nyields and hardens. `σ₀` is any stress that balances the load and stays within the yield surface of\nthe metal before it hardened. `Γ` bounds its gap at the creep rate zero, with the harm. Then the\nharm is at most `T` times the sum of `Γ`, plus the energy of the stress `σ 0 - σ₀` and that of the\nhardening at the start, over `k`.",
+  "statement": "Part7.Solid.IsMetalRun.harm_le_of_balanced.{u_1, u_2, u_3} {ι : Type u_1} {U : Type u_2}\n  {V : Type u_3} [Fintype ι] [AddCommGroup U] [_root_.Module ℝ U] [NormedAddCommGroup V]\n  [InnerProductSpace ℝ V] {B : Part7.Solid ι U V} {D : V → V} {H : ι → ℝ} {R : ι → ℝ → ℝ}\n  {T k : ℝ} {u : ℝ → U} {σ c q p a : ι → ℝ → V} {P : U →ₗ[ℝ] ℝ} {e σ₀ : ι → V}\n  {N : ι → Set (V × V)} {g : ι → V → V → ℝ} {Γ : ι → ℝ} (hT : 0 < T) (hk : 0 < k)\n  (hH : ∀ (i : ι), 0 ≤ H i) (h : B.IsMetalRun D H R (fun x => P) (fun i x => e i) T u σ c q p a)\n  (hσ₀ : B.Balances σ₀ P) (hbelow : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, ‖D (σ₀ i)‖ ≤ R i t)\n  (hM : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, (σ i t, q i t) ∈ N i)\n  (hΦ : ∀ (i : ι), Part7.HarmGapLE (N i) (fun x y => k * g i x y) (σ₀ i) 0 (Γ i))\n  (hg :\n    MeasureTheory.IntegrableOn (fun t => ∑ i, B.φ i * g i (σ i t) (q i t)) (Set.Icc 0 T)\n      MeasureTheory.volume) :\n  ∫ (t : ℝ) in 0..T, ∑ i, B.φ i * g i (σ i t) (q i t) ≤\n    (T * ∑ i, B.φ i * Γ i +\n        ((B.energy fun i => σ i 0 - σ₀ i) + ∑ i, B.φ i * (H i * ‖p i 0‖ ^ 2) / 2)) /\n      k",
+  "rests": [
+   "Part7.FlowsAt",
+   "Part7.Solid.IsMetalRun",
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.IsRun",
+   "Part7.HarmGapLE",
+   "Part7.Solid.energy"
+  ],
+  "needs": [
+   "0 < T",
+   "0 < k",
+   "∀ (i : ι), 0 ≤ H i",
+   "B.IsMetalRun D H R (fun x => P) (fun i x => e i) T u σ c q p a",
+   "B.Balances σ₀ P",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, ‖D (σ₀ i)‖ ≤ R i t",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, (σ i t, q i t) ∈ N i",
+   "∀ (i : ι), Part7.HarmGapLE (N i) (fun x y => k * g i x y) (σ₀ i) 0 (Γ i)",
+   "MeasureTheory.IntegrableOn (fun t => ∑ i, B.φ i * g i (σ i t) (q i t)) (Set.Icc 0 T) MeasureTheory.volume"
+  ],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": "Part7.Example.harm_of_steady_load"
+ },
+ "Part7.Solid.IsResidual": {
+  "kind": "def",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/OneRun.lean",
+  "line": 72,
+  "doc": "`ρ` is the residual stress that the creep strain `e` leaves in the structure without load.",
+  "statement": "Part7.Solid.IsResidual.{u_1, u_2, u_3} {ι : Type u_1} {U : Type u_2} {V : Type u_3} [Fintype ι]\n  [AddCommGroup U] [_root_.Module ℝ U] [NormedAddCommGroup V] [InnerProductSpace ℝ V]\n  (B : Part7.Solid ι U V) (ρ e : ι → V) : Prop :=\n  B.Balances ρ 0 ∧ ∃ w, ∀ (i : ι), (B.S i) (ρ i) + e i = (B.Y i) w",
+  "rests": [
+   "Part7.Solid",
+   "Part7.Solid.Balances"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": "CreepBandNotes.Example.steady_damage_applies"
+ },
+ "Part7.Solid.IsRun": {
+  "kind": "structure",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/OneRun.lean",
+  "line": 57,
+  "doc": "**A run** of the structure under the load `Q` and the mismatch strain `m`. The creep strain `c`\nis continuous and has the rate `r` from the right, so the rate may jump. Nothing is said about\nwhere the rate comes from, nor about the creep strain at time 0.",
+  "statement": "Part7.Solid.IsRun.{u_1, u_2, u_3} {ι : Type u_1} {U : Type u_2} {V : Type u_3} [Fintype ι]\n  [AddCommGroup U] [_root_.Module ℝ U] [NormedAddCommGroup V] [InnerProductSpace ℝ V]\n  (B : Part7.Solid ι U V) (Q : ℝ → U →ₗ[ℝ] ℝ) (m : ι → ℝ → V) (T : ℝ) (u : ℝ → U)\n  (σ c r : ι → ℝ → V) : Prop where\n  equil : ∀ t ∈ Set.Icc 0 T, B.Balances (fun i => σ i t) (Q t)\n  compat : ∀ (i : ι), ∀ t ∈ Set.Icc 0 T, (B.S i) (σ i t) + c i t + m i t = (B.Y i) (u t)\n  cont : ∀ (i : ι), ContinuousOn (c i) (Set.Icc 0 T)\n  rate : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt (c i) (r i t) (Set.Ioi t) t",
+  "rests": [
+   "Part7.Solid",
+   "Part7.Solid.Balances"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": "CreepBandNotes.Example.steady_damage_applies"
+ },
+ "Part7.Solid.IsTrialRun": {
+  "kind": "structure",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Metal.lean",
+  "line": 158,
+  "doc": "**A trial run** with creep at any rate `q` and plastic flow at any rate `a` that keeps the\nstress less the back stress within `R`.",
+  "statement": "Part7.Solid.IsTrialRun.{u_1, u_2, u_3} {ι : Type u_1} {U : Type u_2} {V : Type u_3} [Fintype ι]\n  [AddCommGroup U] [_root_.Module ℝ U] [NormedAddCommGroup V] [InnerProductSpace ℝ V]\n  (B : Part7.Solid ι U V) (D : V → V) (H : ι → ℝ) (R : ι → ℝ → ℝ) (Q : ℝ → U →ₗ[ℝ] ℝ)\n  (m : ι → ℝ → V) (T : ℝ) (u : ℝ → U) (σ c q p a : ι → ℝ → V) : Prop where\n  toIsRun : B.IsRun Q m T u σ c fun i t => q i t + a i t\n  contp : ∀ (i : ι), ContinuousOn (p i) (Set.Icc 0 T)\n  ratep : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt (p i) (a i t) (Set.Ioi t) t\n  flows : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, Part7.TrialFlowsAt D (H i) (R i t) (σ i t) (p i t) (a i t)",
+  "rests": [
+   "Part7.TrialFlowsAt",
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.IsRun"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": "Part7.Example.block_metal_trial"
+ },
+ "Part7.Solid.energy": {
+  "kind": "def",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/OneRun.lean",
+  "line": 86,
+  "doc": "The elastic energy of the stresses `x`.",
+  "statement": "Part7.Solid.energy.{u_1, u_2, u_3} {ι : Type u_1} {U : Type u_2} {V : Type u_3} [Fintype ι]\n  [AddCommGroup U] [_root_.Module ℝ U] [NormedAddCommGroup V] [InnerProductSpace ℝ V]\n  (B : Part7.Solid ι U V) (x : ι → V) : ℝ :=\n  (∑ i, B.φ i * inner ℝ ((B.S i) (x i)) (x i)) / 2",
+  "rests": [
+   "Part7.Solid"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": "CreepBandNotes.Example.steady_damage_applies"
+ },
+ "Part7.Tensor": {
+  "kind": "def",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Tensor.lean",
+  "line": 29,
+  "doc": "A second-order tensor in `d` dimensions. Its inner product is the double contraction\n`∑ i j, a (i, j) * b (i, j)`, the power of a stress on a strain rate.",
+  "statement": "Part7.Tensor (d : ℕ) : Type :=\n  EuclideanSpace ℝ (Fin d × Fin d)",
+  "rests": [],
+  "needs": [],
+  "traps": [],
+  "example": "Part7.Example.field_apply"
+ },
+ "Part7.Tensor.IsPlasticFlow": {
+  "kind": "structure",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Hardening.lean",
+  "line": 235,
+  "doc": "**Von Mises yield with linear kinematic hardening.** The plastic strain `p` moves the yield\nsurface by the back stress `H • p`. The deviator of the stress less the back stress never passes the\nsize `R`, which may change with time, as it does with the temperature. The plastic rate `a` is along\nthat deviator, and is not zero only at the size `R`. `R` is `√(2/3)` times the yield stress. With\n`H = 0` the metal does not harden.",
+  "statement": "Part7.Tensor.IsPlasticFlow (H : ℝ) (R : ℝ → ℝ) (T : ℝ) (σ p a : ℝ → Part7.Tensor 3) : Prop where\n  cont : ContinuousOn p (Set.Icc 0 T)\n  rate : ∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt p (a t) (Set.Ioi t) t\n  volume : ∀ t ∈ Set.Ioo 0 T, Part7.Tensor.trace (a t) = 0\n  below : ∀ t ∈ Set.Ioo 0 T, ‖(σ t - H • p t).dev‖ ≤ R t\n  along : ∀ t ∈ Set.Ioo 0 T, ‖a t‖ • (σ t - H • p t).dev = ‖(σ t - H • p t).dev‖ • a t\n  yields : ∀ t ∈ Set.Ioo 0 T, a t = 0 ∨ R t ≤ ‖(σ t - H • p t).dev‖",
+  "rests": [
+   "Part7.Tensor",
+   "Part7.Tensor.one",
+   "Part7.Tensor.trace",
+   "Part7.Tensor.dev"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": "Part7.Example.damage_of_yielding"
+ },
+ "Part7.Tensor.dev": {
+  "kind": "def",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Tensor.lean",
+  "line": 96,
+  "doc": "The deviator of a stress in three dimensions: the part that makes metals creep.",
+  "statement": "Part7.Tensor.dev (a : Part7.Tensor 3) : Part7.Tensor 3 :=\n  a - (Part7.Tensor.trace a / 3) • Part7.Tensor.one",
+  "rests": [
+   "Part7.Tensor",
+   "Part7.Tensor.one",
+   "Part7.Tensor.trace"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": "Part7.Example.displacement_of_body"
+ },
+ "Part7.Tensor.gapLE_mises": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Tensor.lean",
+  "line": 157,
+  "doc": "**K3 (the gap of von Mises creep needs two numbers).** For a trial with the stress `σ` and a\ncreep rate `r` without change of volume, the gap over all tensors is found by trying only the size\n`p` of a deviator and the size `y` of a creep rate.",
+  "statement": "Part7.Tensor.gapLE_mises {lo hi : ℝ → ℝ} {σ r : Part7.Tensor 3} (hr : Part7.Tensor.trace r = 0)\n  {Φ : ℝ}\n  (h :\n    ∀ (p : ℝ),\n      0 ≤ p →\n        ∀ (y : ℝ),\n          0 ≤ y → y ∈ Set.Icc (lo p) (hi p) → ‖y • σ.dev + p • r‖ - p * y - inner ℝ σ r ≤ Φ) :\n  Part7.GapLE (Part7.Tensor.misesBand lo hi) σ r Φ",
+  "rests": [
+   "Part7.GapLE",
+   "Part7.Tensor",
+   "Part7.Tensor.one",
+   "Part7.Tensor.trace",
+   "Part7.Tensor.dev",
+   "Part7.Tensor.misesBand"
+  ],
+  "needs": [
+   "Part7.Tensor.trace r = 0",
+   "∀ (p : ℝ), 0 ≤ p → ∀ (y : ℝ), 0 ≤ y → y ∈ Set.Icc (lo p) (hi p) → ‖y • σ.dev + p • r‖ - p * y - inner ℝ σ r ≤ Φ"
+  ],
+  "traps": [],
+  "example": "Part7.Example.displacement_of_body"
+ },
+ "Part7.Tensor.hooke": {
+  "kind": "def",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Tensor.lean",
+  "line": 60,
+  "doc": "**Hooke's law** for an isotropic material with the modulus `E` and Poisson's ratio `ν`: the\nelastic strain `((1 + ν) σ - ν tr(σ) 1) / E`. With `d = 1` it is a bar, with `d = 2` plane stress\nand with `d = 3` a solid. Plane strain and axial symmetry are solids whose meshes have fewer\ndisplacements.",
+  "statement": "Part7.Tensor.hooke {d : ℕ} (E ν : ℝ) : Part7.Tensor d →ₗ[ℝ] Part7.Tensor d :=\n  ((1 + ν) / E) • LinearMap.id - (ν / E) • Part7.Tensor.trace.smulRight Part7.Tensor.one",
+  "rests": [
+   "Part7.Tensor",
+   "Part7.Tensor.one",
+   "Part7.Tensor.trace"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": "Part7.Example.block_S"
+ },
+ "Part7.Tensor.inner_plastic_le": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Hardening.lean",
+  "line": 218,
+  "doc": "**P3a (what plastic flow of the trial costs).** The trial flows plastically at any rate `a'`\nwithout change of volume, under the stress `x'`. The stress `x` of the true metal is no higher than\nits yield value `R`. It does more work on this flow than `x'` does by at most `R ‖a'‖ - ⟪x', a'⟫`.\nThis is zero for a trial that yields at `R` as a metal does. With hardening `x` and `x'` are the\nstresses less the back stresses.",
+  "statement": "Part7.Tensor.inner_plastic_le {x x' a' : Part7.Tensor 3} {R : ℝ} (ha : Part7.Tensor.trace a' = 0)\n  (hx : ‖x.dev‖ ≤ R) : inner ℝ (x - x') a' ≤ R * ‖a'‖ - inner ℝ x' a'",
+  "rests": [
+   "Part7.Tensor",
+   "Part7.Tensor.one",
+   "Part7.Tensor.trace",
+   "Part7.Tensor.dev"
+  ],
+  "needs": [
+   "Part7.Tensor.trace a' = 0",
+   "‖x.dev‖ ≤ R"
+  ],
+  "traps": [],
+  "example": "Part7.Example.damage_of_yielding"
+ },
+ "Part7.Tensor.inner_plastic_nonpos": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Hardening.lean",
+  "line": 204,
+  "doc": "**P3 (plastic flow only helps).** Let the metal at `x` flow plastically at the rate `a`, without\na change of volume and in the direction of the deviator of `x`, and only if the size of that\ndeviator has reached the yield value `R`. A stress `σ` below yield does no more work on this flow\nthan `x` does. `R` is `√(2/3)` times the yield stress.",
+  "statement": "Part7.Tensor.inner_plastic_nonpos {σ x a : Part7.Tensor 3} {R : ℝ} (ha : Part7.Tensor.trace a = 0)\n  (hdir : ‖a‖ • x.dev = ‖x.dev‖ • a) (hyield : a = 0 ∨ R ≤ ‖x.dev‖) (hσ : ‖σ.dev‖ ≤ R) :\n  inner ℝ (σ - x) a ≤ 0",
+  "rests": [
+   "Part7.Tensor",
+   "Part7.Tensor.one",
+   "Part7.Tensor.trace",
+   "Part7.Tensor.dev"
+  ],
+  "needs": [
+   "Part7.Tensor.trace a = 0",
+   "‖a‖ • x.dev = ‖x.dev‖ • a",
+   "a = 0 ∨ R ≤ ‖x.dev‖",
+   "‖σ.dev‖ ≤ R"
+  ],
+  "traps": [],
+  "example": "Part7.Example.damage_of_yielding"
+ },
+ "Part7.Tensor.misesBand": {
+  "kind": "def",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Tensor.lean",
+  "line": 125,
+  "doc": "**A band of von Mises materials.** The creep rate `q` changes no volume, has the direction of\nthe deviator of the stress `x`, and has a size that the material may choose between `lo` and `hi`\nof the size of the deviator. `‖dev x‖` is `√(2/3)` times the von Mises stress, and `‖q‖` is\n`√(3/2)` times the equivalent creep rate.",
+  "statement": "Part7.Tensor.misesBand (lo hi : ℝ → ℝ) : Set (Part7.Tensor 3 × Part7.Tensor 3) :=\n  {p | Part7.Tensor.trace p.2 = 0 ∧ ‖p.2‖ ∈ Set.Icc (lo ‖p.1.dev‖) (hi ‖p.1.dev‖) ∧ ‖p.2‖ • p.1.dev = ‖p.1.dev‖ • p.2}",
+  "rests": [
+   "Part7.Tensor",
+   "Part7.Tensor.one",
+   "Part7.Tensor.trace",
+   "Part7.Tensor.dev"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": "Part7.Example.displacement_of_body"
+ },
+ "Part7.Tensor.one": {
+  "kind": "def",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Tensor.lean",
+  "line": 33,
+  "doc": "The unit tensor.",
+  "statement": "Part7.Tensor.one {d : ℕ} : Part7.Tensor d :=\n  WithLp.toLp 2 fun p => if p.1 = p.2 then 1 else 0",
+  "rests": [
+   "Part7.Tensor"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": "Part7.Example.block_S"
+ },
+ "Part7.Tensor.trace": {
+  "kind": "def",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Tensor.lean",
+  "line": 36,
+  "doc": "The trace: three times the mean stress in three dimensions.",
+  "statement": "Part7.Tensor.trace {d : ℕ} : Part7.Tensor d →ₗ[ℝ] ℝ :=\n  { toFun := fun a => ∑ i, a.ofLp (i, i), map_add' := ⋯, map_smul' := ⋯ }",
+  "rests": [
+   "Part7.Tensor"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": "Part7.Example.block_S"
+ },
+ "Part7.TrialFlowsAt": {
+  "kind": "structure",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Metal.lean",
+  "line": 46,
+  "doc": "**Plastic flow of a trial at one point and instant.** It may have any rate and any direction in\nwhich `D` works, but the stress less the back stress stays within `R`.",
+  "statement": "Part7.TrialFlowsAt.{u_1} {V : Type u_1} [NormedAddCommGroup V] [InnerProductSpace ℝ V] (D : V → V)\n  (H R : ℝ) (x p a : V) : Prop where\n  works : ∀ (y : V), inner ℝ (D y) a = inner ℝ y a\n  below : ‖D (x - H • p)‖ ≤ R",
+  "rests": [],
+  "needs": [],
+  "traps": [],
+  "example": "Part7.Example.block_metal_trial"
+ },
+ "Part7.TwoRunsBound": {
+  "kind": "def",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Failure.lean",
+  "line": 217,
+  "doc": "**Two runs bound every material** in a structure with the coupling `G`, the positive\ndirection at each point being `s i = ±1`. For every load history `a`, every slow curve `lo` and\nfast curve `hi` that do not decrease with stress, and every material whose creep rate lies\nbetween them at its own stress, the creep strain lies between those of the slow and the fast run.\nBetween means in the direction `s i`.",
+  "statement": "Part7.TwoRunsBound.{u_1} {ι : Type u_1} [Fintype ι] (G : ι → ι → ℝ) (s : ι → ℝ) : Prop :=\n  ∀ (T : ℝ) (a c cLo cHi r rLo rHi : ι → ℝ → ℝ) (lo hi : ι → ℝ → ℝ → ℝ),\n  (∀ (i : ι), ∀ t ∈ Set.Ico 0 T, Monotone (lo i t)) →\n    (∀ (i : ι), ∀ t ∈ Set.Ico 0 T, Monotone (hi i t)) →\n      Part7.IsHistory T c r →\n        Part7.IsHistory T cLo rLo →\n          Part7.IsHistory T cHi rHi →\n            (∀ (i : ι), c i 0 = 0) →\n              (∀ (i : ι), cLo i 0 = 0) →\n                (∀ (i : ι), cHi i 0 = 0) →\n                  (∀ (i : ι),\n                      ∀ t ∈ Set.Ico 0 T,\n                        s i * r i t ∈\n                          Set.Icc (s i * lo i t (Part7.stress G a c i t)) (s i * hi i t (Part7.stress G a c i t))) →\n                    (∀ (i : ι), ∀ t ∈ Set.Ico 0 T, rLo i t = lo i t (Part7.stress G a cLo i t)) →\n                      (∀ (i : ι), ∀ t ∈ Set.Ico 0 T, rHi i t = hi i t (Part7.stress G a cHi i t)) →\n                        ∀ (i : ι), ∀ t ∈ Set.Icc 0 T, s i * c i t ∈ Set.Icc (s i * cLo i t) (s i * cHi i t)",
+  "rests": [
+   "Part7.stress",
+   "Part7.IsHistory"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": "Part7.Example.two_runs_of_model"
+ },
+ "Part7.couplingOf": {
+  "kind": "def",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Failure.lean",
+  "line": 233,
+  "doc": "The coupling of a structure with moduli `E` and redistribution matrix `R`: the stress is the\nmodulus times what the redistributed strain exceeds the creep strain by.",
+  "statement": "Part7.couplingOf.{u_1} {ι : Type u_1} [DecidableEq ι] (E : ι → ℝ) (R : ι → ι → ℝ) (i j : ι) : ℝ :=\n  E i * (R i j - if i = j then 1 else 0)",
+  "rests": [],
+  "needs": [],
+  "traps": [],
+  "example": "Part7.Example.stress_of_model"
+ },
+ "Part7.ductilityExhaustion_le": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Damage.lean",
+  "line": 28,
+  "doc": "**M1 (one run bounds the damage by ductility exhaustion).** At point `i` the ductility `δ i t`\nis at least `δmin i > 0`, and the damage grows at the rate `s * ‖r i t‖ / δ i t`: the equivalent\ncreep rate over the ductility, `s` being `√(2/3)` for tensors. The weights `w i ≥ 0` pick the region\nand make the sum its mean damage. If the gap `Φ` of one trial run counts `k` times that harm with\nthe least ductility, the mean damage of the region is at most the total gap plus the energy of the\nresidual stress at the start of the trial, over `k`, in every material of the band.",
+  "statement": "Part7.ductilityExhaustion_le.{u_1, u_2, u_3} {ι : Type u_1} {U : Type u_2} {V : Type u_3}\n  [Fintype ι] [AddCommGroup U] [_root_.Module ℝ U] [NormedAddCommGroup V] [InnerProductSpace ℝ V]\n  {B : Part7.Solid ι U V} {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ → V} {T k s : ℝ} {u u' : ℝ → U}\n  {σ c r σ' c' r' : ι → ℝ → V} {M : ι → ℝ → Set (V × V)} {δ : ι → ℝ → ℝ} {δmin w : ι → ℝ}\n  {Φ : ι → ℝ → ℝ} {ρ : ι → V} (hT : 0 ≤ T) (hk : 0 < k) (hs : 0 ≤ s) (hw : ∀ (i : ι), 0 ≤ w i)\n  (hδ : ∀ (i : ι), 0 < δmin i) (hmin : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, δmin i ≤ δ i t)\n  (h : B.IsHistory Q m T u σ c r) (hM : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, (σ i t, r i t) ∈ M i t)\n  (h' : B.IsRun Q m T u' σ' c' r') (hρ : B.IsResidual ρ fun i => c' i 0)\n  (hΦ :\n    ∀ (i : ι),\n      ∀ t ∈ Set.Ioo 0 T,\n        Part7.HarmGapLE (M i t) (fun x y => k * (w i * (s * ‖y‖ / δmin i))) (σ' i t) (r' i t)\n          (Φ i t))\n  (hint :\n    MeasureTheory.IntegrableOn (fun t => ∑ i, B.φ i * Φ i t) (Set.Icc 0 T) MeasureTheory.volume)\n  (hg :\n    MeasureTheory.IntegrableOn (fun t => ∑ i, B.φ i * (w i * (s * ‖r i t‖ / δ i t))) (Set.Icc 0 T)\n      MeasureTheory.volume) :\n  ∫ (t : ℝ) in 0..T, ∑ i, B.φ i * (w i * (s * ‖r i t‖ / δ i t)) ≤\n    ((∫ (t : ℝ) in 0..T, ∑ i, B.φ i * Φ i t) + B.energy ρ) / k",
+  "rests": [
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.IsRun",
+   "Part7.Solid.IsHistory",
+   "Part7.Solid.IsResidual",
+   "Part7.HarmGapLE",
+   "Part7.Solid.energy"
+  ],
+  "needs": [
+   "0 ≤ T",
+   "0 < k",
+   "0 ≤ s",
+   "∀ (i : ι), 0 ≤ w i",
+   "∀ (i : ι), 0 < δmin i",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, δmin i ≤ δ i t",
+   "B.IsHistory Q m T u σ c r",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, (σ i t, r i t) ∈ M i t",
+   "B.IsRun Q m T u' σ' c' r'",
+   "B.IsResidual ρ fun i => c' i 0",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, Part7.HarmGapLE (M i t) (fun x y => k * (w i * (s * ‖y‖ / δmin i))) (σ' i t) (r' i t) (Φ i t)",
+   "MeasureTheory.IntegrableOn (fun t => ∑ i, B.φ i * Φ i t) (Set.Icc 0 T) MeasureTheory.volume",
+   "MeasureTheory.IntegrableOn (fun t => ∑ i, B.φ i * (w i * (s * ‖r i t‖ / δ i t))) (Set.Icc 0 T) MeasureTheory.volume"
+  ],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": "Part7.Example.damage_of_mesh"
+ },
+ "Part7.ductilityExhaustion_le_of_yielding": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Hardening.lean",
+  "line": 248,
+  "doc": "**P4 (one run bounds the creep damage under any loads, with yield and hardening).** The metal\ncreeps in the band `M` and yields at a stress between `Rmin` and `Rmax`, with the hardening modulus\n`H`. The trial has a plastic strain of its own, of any rate, that keeps its stress less its back\nstress within `Rmin`. The loads and the thermal strains may cycle, and the metal may start with any\ncreep strain, plastic strain and residual stress. The creep damage is at most the gap of the creep,\nplus the cost of the plastic flow (`P3a`), plus the energy between the two starts, over `k`.",
+  "statement": "Part7.ductilityExhaustion_le_of_yielding.{u_1, u_2} {ι : Type u_1} {U : Type u_2} [Fintype ι]\n  [AddCommGroup U] [_root_.Module ℝ U] {B : Part7.Solid ι U (Part7.Tensor 3)} {Q : ℝ → U →ₗ[ℝ] ℝ}\n  {m : ι → ℝ → Part7.Tensor 3} {T k s : ℝ} {u u' : ℝ → U}\n  {σ c q p a σ' c' q' p' a' : ι → ℝ → Part7.Tensor 3}\n  {M : ι → ℝ → Set (Part7.Tensor 3 × Part7.Tensor 3)} {H : ι → ℝ} {R Rmin Rmax δ : ι → ℝ → ℝ}\n  {δmin w : ι → ℝ} {Φ : ι → ℝ → ℝ} {ρ : ι → Part7.Tensor 3} (hT : 0 ≤ T) (hk : 0 < k) (hs : 0 ≤ s)\n  (hw : ∀ (i : ι), 0 ≤ w i) (hδ : ∀ (i : ι), 0 < δmin i)\n  (hmin : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, δmin i ≤ δ i t) (hH : ∀ (i : ι), 0 ≤ H i)\n  (hR : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, R i t ∈ Set.Icc (Rmin i t) (Rmax i t))\n  (h : B.IsRun Q m T u σ c fun i t => q i t + a i t)\n  (hp : ∀ (i : ι), Part7.Tensor.IsPlasticFlow (H i) (R i) T (σ i) (p i) (a i))\n  (hM : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, (σ i t, q i t) ∈ M i t)\n  (h' : B.IsRun Q m T u' σ' c' fun i t => q' i t + a' i t)\n  (hcont' : ∀ (i : ι), ContinuousOn (p' i) (Set.Icc 0 T))\n  (hrate' : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt (p' i) (a' i t) (Set.Ioi t) t)\n  (hvolume' : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, Part7.Tensor.trace (a' i t) = 0)\n  (hbelow' : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, ‖(σ' i t - H i • p' i t).dev‖ ≤ Rmin i t)\n  (hρ : B.IsResidual ρ fun i => c' i 0 - c i 0)\n  (hΦ :\n    ∀ (i : ι),\n      ∀ t ∈ Set.Ioo 0 T,\n        Part7.HarmGapLE (M i t) (fun x y => k * (w i * (s * ‖y‖ / δmin i))) (σ' i t) (q' i t)\n          (Φ i t))\n  (hint :\n    MeasureTheory.IntegrableOn\n      (fun t =>\n        ∑ i, B.φ i * (Φ i t + (Rmax i t * ‖a' i t‖ - inner ℝ (σ' i t - H i • p' i t) (a' i t))))\n      (Set.Icc 0 T) MeasureTheory.volume)\n  (hg :\n    MeasureTheory.IntegrableOn (fun t => ∑ i, B.φ i * (w i * (s * ‖q i t‖ / δ i t))) (Set.Icc 0 T)\n      MeasureTheory.volume) :\n  ∫ (t : ℝ) in 0..T, ∑ i, B.φ i * (w i * (s * ‖q i t‖ / δ i t)) ≤\n    ((∫ (t : ℝ) in 0..T,\n          ∑ i,\n            B.φ i * (Φ i t + (Rmax i t * ‖a' i t‖ - inner ℝ (σ' i t - H i • p' i t) (a' i t)))) +\n        (B.energy ρ + ∑ i, B.φ i * (H i * ‖p' i 0 - p i 0‖ ^ 2) / 2)) /\n      k",
+  "rests": [
+   "Part7.Tensor.IsPlasticFlow",
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.IsRun",
+   "Part7.Solid.IsResidual",
+   "Part7.HarmGapLE",
+   "Part7.Solid.energy",
+   "Part7.Tensor",
+   "Part7.Tensor.one",
+   "Part7.Tensor.trace",
+   "Part7.Tensor.dev"
+  ],
+  "needs": [
+   "0 ≤ T",
+   "0 < k",
+   "0 ≤ s",
+   "∀ (i : ι), 0 ≤ w i",
+   "∀ (i : ι), 0 < δmin i",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, δmin i ≤ δ i t",
+   "∀ (i : ι), 0 ≤ H i",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, R i t ∈ Set.Icc (Rmin i t) (Rmax i t)",
+   "B.IsRun Q m T u σ c fun i t => q i t + a i t",
+   "∀ (i : ι), Part7.Tensor.IsPlasticFlow (H i) (R i) T (σ i) (p i) (a i)",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, (σ i t, q i t) ∈ M i t",
+   "B.IsRun Q m T u' σ' c' fun i t => q' i t + a' i t",
+   "∀ (i : ι), ContinuousOn (p' i) (Set.Icc 0 T)",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt (p' i) (a' i t) (Set.Ioi t) t",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, Part7.Tensor.trace (a' i t) = 0",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, ‖(σ' i t - H i • p' i t).dev‖ ≤ Rmin i t",
+   "B.IsResidual ρ fun i => c' i 0 - c i 0",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, Part7.HarmGapLE (M i t) (fun x y => k * (w i * (s * ‖y‖ / δmin i))) (σ' i t) (q' i t) (Φ i t)",
+   "MeasureTheory.IntegrableOn (fun t => ∑ i, B.φ i * (Φ i t + (Rmax i t * ‖a' i t‖ - inner ℝ (σ' i t - H i • p' i t) (a' i t)))) (Set.Icc 0 T) MeasureTheory.volume",
+   "MeasureTheory.IntegrableOn (fun t => ∑ i, B.φ i * (w i * (s * ‖q i t‖ / δ i t))) (Set.Icc 0 T) MeasureTheory.volume"
+  ],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": "Part7.Example.damage_of_yielding"
+ },
+ "Part7.exists_twoRunsBound_iff_splits": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Failure.lean",
+  "line": 358,
+  "doc": "**D4 (two runs suffice only for structures with one displacement).** Positive directions can\nbe chosen so that two runs bound every material, whatever the load, exactly when the structure is\na set of independent structures with one displacement each.",
+  "statement": "Part7.exists_twoRunsBound_iff_splits.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι]\n  {E W : ι → ℝ} {R : ι → ι → ℝ} (hE : ∀ (i : ι), 0 < E i) (hR : Part7.IsRedistribution W R) :\n  (∃ s, (∀ (i : ι), s i = 1 ∨ s i = -1) ∧ Part7.TwoRunsBound (Part7.couplingOf E R) s) ↔\n    ∃ g b, ∀ (i j : ι), (g i = g j → R i j = b i * (W j * b j)) ∧ (g i ≠ g j → R i j = 0)",
+  "rests": [
+   "Part7.stress",
+   "Part7.IsHistory",
+   "Part7.TwoRunsBound",
+   "Part7.couplingOf",
+   "Part7.IsRedistribution"
+  ],
+  "needs": [
+   "∀ (i : ι), 0 < E i",
+   "Part7.IsRedistribution W R"
+  ],
+  "traps": [],
+  "example": "Part7.Example.fibres_do_not_split"
+ },
+ "Part7.extraStrain": {
+  "kind": "def",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Section.lean",
+  "line": 108,
+  "doc": "The integral of `extra` over time.",
+  "statement": "Part7.extraStrain (k t : ℝ) : ℝ :=\n  (1 - k) / (5 + k) * (t - (1 - Real.exp (-((5 + k) / 6) * t)) / ((5 + k) / 6))",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part7.flowCost": {
+  "kind": "def",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Metal.lean",
+  "line": 100,
+  "doc": "What the plastic flow of the trial costs at one point: nothing if the trial yields as the metal\ndoes, and the scatter of the yield stress times the plastic rate if it yields at `Rmin`.",
+  "statement": "Part7.flowCost.{u_1} {V : Type u_1} [NormedAddCommGroup V] [InnerProductSpace ℝ V] (H Rmax : ℝ)\n  (x p a : V) : ℝ :=\n  Rmax * ‖a‖ - inner ℝ (x - H • p) a",
+  "rests": [],
+  "needs": [],
+  "traps": [],
+  "example": "Part7.Example.block_cost"
+ },
+ "Part7.gapLE_zero_of_monotone": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/OneRun.lean",
+  "line": 432,
+  "doc": "**J2 (no gap on the law itself).** If the band is a single law that never creeps against an\nincrease of stress, a trial that follows the law has no gap. The bound of `J1` then tends to the\nexact displacement as the extra load shrinks: only the width of the band costs anything.",
+  "statement": "Part7.gapLE_zero_of_monotone.{u_3} {V : Type u_3} [NormedAddCommGroup V] [InnerProductSpace ℝ V]\n  {M : Set (V × V)} (hM : ∀ p ∈ M, ∀ q ∈ M, 0 ≤ inner ℝ (p.1 - q.1) (p.2 - q.2)) {σ r : V}\n  (h : (σ, r) ∈ M) : Part7.GapLE M σ r 0",
+  "rests": [
+   "Part7.GapLE"
+  ],
+  "needs": [
+   "∀ p ∈ M, ∀ q ∈ M, 0 ≤ inner ℝ (p.1 - q.1) (p.2 - q.2)",
+   "(σ, r) ∈ M"
+  ],
+  "traps": [],
+  "example": "Part7.Example.cube_no_gap"
+ },
+ "Part7.oneParameter_creepStrain": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/OneParameter.lean",
+  "line": 167,
+  "doc": "**B1 (bars, shafts and beams with a fixed axis).** In a structure with one displacement, let\nthe creep rate at each point lie between a slow curve `lo` and a fast curve `hi`, neither of which\ndecreases with stress. The load and the mismatch strains may vary with time. Then the creep strain\nat every point and instant lies between those of the slow run and the fast run.",
+  "statement": "Part7.oneParameter_creepStrain.{u_1} {ι : Type u_1} [Fintype ι] {E φ b : ι → ℝ} {Q w : ℝ → ℝ}\n  {m σ c r : ι → ℝ → ℝ} {T : ℝ} {lo hi : ι → ℝ → ℝ → ℝ} {wLo wHi : ℝ → ℝ}\n  {σLo σHi cLo cHi rLo rHi : ι → ℝ → ℝ} (hE : ∀ (i : ι), 0 < E i) (hφ : ∀ (i : ι), 0 < φ i)\n  (hb : ∀ (i : ι), 0 ≤ b i) (hb' : ∃ i, b i ≠ 0)\n  (hlo : ∀ (i : ι), ∀ t ∈ Set.Ico 0 T, Monotone (lo i t))\n  (hhi : ∀ (i : ι), ∀ t ∈ Set.Ico 0 T, Monotone (hi i t))\n  (s : Part7.IsOneParameter E φ b Q m T w σ c) (sL : Part7.IsOneParameter E φ b Q m T wLo σLo cLo)\n  (sH : Part7.IsOneParameter E φ b Q m T wHi σHi cHi) (h : Part7.IsHistory T c r)\n  (hL : Part7.IsHistory T cLo rLo) (hH : Part7.IsHistory T cHi rHi)\n  (hband : ∀ (i : ι), ∀ t ∈ Set.Ico 0 T, r i t ∈ Set.Icc (lo i t (σ i t)) (hi i t (σ i t)))\n  (hrL : ∀ (i : ι), ∀ t ∈ Set.Ico 0 T, rLo i t = lo i t (σLo i t))\n  (hrH : ∀ (i : ι), ∀ t ∈ Set.Ico 0 T, rHi i t = hi i t (σHi i t))\n  (h0L : ∀ (i : ι), cLo i 0 = c i 0) (h0H : ∀ (i : ι), cHi i 0 = c i 0) (i : ι) (t : ℝ) :\n  t ∈ Set.Icc 0 T → c i t ∈ Set.Icc (cLo i t) (cHi i t)",
+  "rests": [
+   "Part7.IsHistory",
+   "Part7.IsOneParameter"
+  ],
+  "needs": [
+   "∀ (i : ι), 0 < E i",
+   "∀ (i : ι), 0 < φ i",
+   "∀ (i : ι), 0 ≤ b i",
+   "∃ i, b i ≠ 0",
+   "∀ (i : ι), ∀ t ∈ Set.Ico 0 T, Monotone (lo i t)",
+   "∀ (i : ι), ∀ t ∈ Set.Ico 0 T, Monotone (hi i t)",
+   "Part7.IsOneParameter E φ b Q m T w σ c",
+   "Part7.IsOneParameter E φ b Q m T wLo σLo cLo",
+   "Part7.IsOneParameter E φ b Q m T wHi σHi cHi",
+   "Part7.IsHistory T c r",
+   "Part7.IsHistory T cLo rLo",
+   "Part7.IsHistory T cHi rHi",
+   "∀ (i : ι), ∀ t ∈ Set.Ico 0 T, r i t ∈ Set.Icc (lo i t (σ i t)) (hi i t (σ i t))",
+   "∀ (i : ι), ∀ t ∈ Set.Ico 0 T, rLo i t = lo i t (σLo i t)",
+   "∀ (i : ι), ∀ t ∈ Set.Ico 0 T, rHi i t = hi i t (σHi i t)",
+   "∀ (i : ι), cLo i 0 = c i 0",
+   "∀ (i : ι), cHi i 0 = c i 0",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [],
+  "example": "Part7.Example.two_runs"
+ },
+ "Part7.oneParameter_damage": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/OneParameter.lean",
+  "line": 379,
+  "doc": "**B6 (under a steady load in tension everything fast is the worst case for the damage).** Take\nthe structure of `B1` under a steady load and steady mismatch strains, with no compression at the\nstart. The two curves of the band are zero at zero stress. Then at every point the damage of every\nmaterial in the band, whose ductility is nowhere below `δmin`, is at most that of the fast run with\nthat ductility.",
+  "statement": "Part7.oneParameter_damage.{u_1} {ι : Type u_1} [Fintype ι] {E φ b : ι → ℝ} {w : ℝ → ℝ}\n  {σ c r : ι → ℝ → ℝ} {T P : ℝ} {e : ι → ℝ} {lo hi : ι → ℝ → ℝ → ℝ} {wHi : ℝ → ℝ}\n  {σHi cHi rHi δ : ι → ℝ → ℝ} {δmin : ι → ℝ} (hT : 0 ≤ T) (hE : ∀ (i : ι), 0 < E i)\n  (hφ : ∀ (i : ι), 0 < φ i) (hb : ∀ (i : ι), 0 ≤ b i) (hb' : ∃ i, b i ≠ 0)\n  (hlo : ∀ (i : ι), ∀ t ∈ Set.Ico 0 T, Monotone (lo i t))\n  (hhi : ∀ (i : ι), ∀ t ∈ Set.Ico 0 T, Monotone (hi i t))\n  (hlo0 : ∀ (i : ι), ∀ t ∈ Set.Ico 0 T, lo i t 0 = 0)\n  (hhi0 : ∀ (i : ι), ∀ t ∈ Set.Ico 0 T, hi i t 0 = 0)\n  (s : Part7.IsOneParameter E φ b (fun x => P) (fun i x => e i) T w σ c)\n  (sH : Part7.IsOneParameter E φ b (fun x => P) (fun i x => e i) T wHi σHi cHi)\n  (h : Part7.IsHistory T c r) (hH : Part7.IsHistory T cHi rHi)\n  (hband : ∀ (i : ι), ∀ t ∈ Set.Ico 0 T, r i t ∈ Set.Icc (lo i t (σ i t)) (hi i t (σ i t)))\n  (hrH : ∀ (i : ι), ∀ t ∈ Set.Ico 0 T, rHi i t = hi i t (σHi i t))\n  (h0H : ∀ (i : ι), cHi i 0 = c i 0) (hstart : ∀ (i : ι), 0 ≤ σ i 0) (hδ : ∀ (i : ι), 0 < δmin i)\n  (hmin : ∀ (i : ι), ∀ t ∈ Set.Ico 0 T, δmin i ≤ δ i t)\n  (hint : ∀ (i : ι), IntervalIntegrable (fun t => |r i t| / δ i t) MeasureTheory.volume 0 T)\n  (i : ι) : ∫ (t : ℝ) in 0..T, |r i t| / δ i t ≤ ∫ (t : ℝ) in 0..T, |rHi i t| / δmin i",
+  "rests": [
+   "Part7.IsHistory",
+   "Part7.IsOneParameter"
+  ],
+  "needs": [
+   "0 ≤ T",
+   "∀ (i : ι), 0 < E i",
+   "∀ (i : ι), 0 < φ i",
+   "∀ (i : ι), 0 ≤ b i",
+   "∃ i, b i ≠ 0",
+   "∀ (i : ι), ∀ t ∈ Set.Ico 0 T, Monotone (lo i t)",
+   "∀ (i : ι), ∀ t ∈ Set.Ico 0 T, Monotone (hi i t)",
+   "∀ (i : ι), ∀ t ∈ Set.Ico 0 T, lo i t 0 = 0",
+   "∀ (i : ι), ∀ t ∈ Set.Ico 0 T, hi i t 0 = 0",
+   "Part7.IsOneParameter E φ b (fun x => P) (fun i x => e i) T w σ c",
+   "Part7.IsOneParameter E φ b (fun x => P) (fun i x => e i) T wHi σHi cHi",
+   "Part7.IsHistory T c r",
+   "Part7.IsHistory T cHi rHi",
+   "∀ (i : ι), ∀ t ∈ Set.Ico 0 T, r i t ∈ Set.Icc (lo i t (σ i t)) (hi i t (σ i t))",
+   "∀ (i : ι), ∀ t ∈ Set.Ico 0 T, rHi i t = hi i t (σHi i t)",
+   "∀ (i : ι), cHi i 0 = c i 0",
+   "∀ (i : ι), 0 ≤ σ i 0",
+   "∀ (i : ι), 0 < δmin i",
+   "∀ (i : ι), ∀ t ∈ Set.Ico 0 T, δmin i ≤ δ i t",
+   "∀ (i : ι), IntervalIntegrable (fun t => |r i t| / δ i t) MeasureTheory.volume 0 T"
+  ],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": "Part7.Example.damage_two_runs"
+ },
+ "Part7.oneParameter_displacement_le": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/OneParameter.lean",
+  "line": 230,
+  "doc": "**B2 (the displacement follows the creep strain).** In two histories of the same structure\nunder the same load and mismatch, if the first has no more creep strain than the second at any\npoint, it has no more displacement. With `B1`: the displacement of every material in the band lies\nbetween those of the two runs.",
+  "statement": "Part7.oneParameter_displacement_le.{u_1} {ι : Type u_1} [Fintype ι] {E φ b : ι → ℝ} {Q w : ℝ → ℝ}\n  {m σ c : ι → ℝ → ℝ} {T : ℝ} {w' : ℝ → ℝ} {σ' c' : ι → ℝ → ℝ} {t : ℝ} (hE : ∀ (i : ι), 0 < E i)\n  (hφ : ∀ (i : ι), 0 < φ i) (hb : ∀ (i : ι), 0 ≤ b i) (hb' : ∃ i, b i ≠ 0)\n  (s : Part7.IsOneParameter E φ b Q m T w σ c) (s' : Part7.IsOneParameter E φ b Q m T w' σ' c')\n  (ht : t ∈ Set.Icc 0 T) (hc : ∀ (i : ι), c i t ≤ c' i t) : w t ≤ w' t",
+  "rests": [
+   "Part7.IsOneParameter"
+  ],
+  "needs": [
+   "∀ (i : ι), 0 < E i",
+   "∀ (i : ι), 0 < φ i",
+   "∀ (i : ι), 0 ≤ b i",
+   "∃ i, b i ≠ 0",
+   "Part7.IsOneParameter E φ b Q m T w σ c",
+   "Part7.IsOneParameter E φ b Q m T w' σ' c'",
+   "t ∈ Set.Icc 0 T",
+   "∀ (i : ι), c i t ≤ c' i t"
+  ],
+  "traps": [],
+  "example": "Part7.Example.displacement_two_runs"
+ },
+ "Part7.oneParameter_stress_mem": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/OneParameter.lean",
+  "line": 248,
+  "doc": "**B3 (what the two runs say about stress).** Where the creep strain and the displacement of a\nhistory lie between those of two others, as `B1` and `B2` give, its stress lies between the stresses\nof those two, widened by the elastic stress of the difference between their creep strains. That\ndifference can be large, and then this limit is wide.",
+  "statement": "Part7.oneParameter_stress_mem.{u_1} {ι : Type u_1} [Fintype ι] {E φ b : ι → ℝ} {Q w : ℝ → ℝ}\n  {m σ c : ι → ℝ → ℝ} {T : ℝ} {wLo wHi : ℝ → ℝ} {σLo σHi cLo cHi : ι → ℝ → ℝ} {t : ℝ}\n  (hE : ∀ (i : ι), 0 < E i) (hb : ∀ (i : ι), 0 ≤ b i) (s : Part7.IsOneParameter E φ b Q m T w σ c)\n  (sL : Part7.IsOneParameter E φ b Q m T wLo σLo cLo)\n  (sH : Part7.IsOneParameter E φ b Q m T wHi σHi cHi) (ht : t ∈ Set.Icc 0 T)\n  (hc : ∀ (i : ι), c i t ∈ Set.Icc (cLo i t) (cHi i t)) (hw : w t ∈ Set.Icc (wLo t) (wHi t))\n  (i : ι) :\n  σ i t ∈ Set.Icc (σLo i t - E i * (cHi i t - cLo i t)) (σHi i t + E i * (cHi i t - cLo i t))",
+  "rests": [
+   "Part7.IsOneParameter"
+  ],
+  "needs": [
+   "∀ (i : ι), 0 < E i",
+   "∀ (i : ι), 0 ≤ b i",
+   "Part7.IsOneParameter E φ b Q m T w σ c",
+   "Part7.IsOneParameter E φ b Q m T wLo σLo cLo",
+   "Part7.IsOneParameter E φ b Q m T wHi σHi cHi",
+   "t ∈ Set.Icc 0 T",
+   "∀ (i : ι), c i t ∈ Set.Icc (cLo i t) (cHi i t)",
+   "w t ∈ Set.Icc (wLo t) (wHi t)"
+  ],
+  "traps": [],
+  "example": "Part7.Example.stress_two_runs"
+ },
+ "Part7.oneParameter_tension": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/OneParameter.lean",
+  "line": 272,
+  "doc": "**B5 (under a steady load no tension turns into compression).** In a structure with one\ndisplacement let the load `P` and the mismatch strains `e` be steady, and let every point creep in\nthe direction of its stress, at any rate. If no stress is negative at the start, none ever is.",
+  "statement": "Part7.oneParameter_tension.{u_1} {ι : Type u_1} [Fintype ι] {E φ b : ι → ℝ} {w : ℝ → ℝ}\n  {σ c r : ι → ℝ → ℝ} {T P : ℝ} {e : ι → ℝ} (hE : ∀ (i : ι), 0 < E i) (hφ : ∀ (i : ι), 0 < φ i)\n  (hb : ∀ (i : ι), 0 ≤ b i) (hb' : ∃ i, b i ≠ 0)\n  (s : Part7.IsOneParameter E φ b (fun x => P) (fun i x => e i) T w σ c)\n  (h : Part7.IsHistory T c r)\n  (hsign : ∀ (i : ι), ∀ t ∈ Set.Ico 0 T, (0 ≤ σ i t → 0 ≤ r i t) ∧ (σ i t ≤ 0 → r i t ≤ 0))\n  (h0 : ∀ (i : ι), 0 ≤ σ i 0) (i : ι) (t : ℝ) : t ∈ Set.Icc 0 T → 0 ≤ σ i t",
+  "rests": [
+   "Part7.IsHistory",
+   "Part7.IsOneParameter"
+  ],
+  "needs": [
+   "∀ (i : ι), 0 < E i",
+   "∀ (i : ι), 0 < φ i",
+   "∀ (i : ι), 0 ≤ b i",
+   "∃ i, b i ≠ 0",
+   "Part7.IsOneParameter E φ b (fun x => P) (fun i x => e i) T w σ c",
+   "Part7.IsHistory T c r",
+   "∀ (i : ι), ∀ t ∈ Set.Ico 0 T, (0 ≤ σ i t → 0 ≤ r i t) ∧ (σ i t ≤ 0 → r i t ≤ 0)",
+   "∀ (i : ι), 0 ≤ σ i 0",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [],
+  "example": "Part7.Example.damage_two_runs"
+ },
+ "Part7.oneRun_bounds": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/OneRun.lean",
+  "line": 364,
+  "doc": "**J1 (one run bounds every material).** Take any structure, any load history `Q` and any band\n`M`, the pairs of stress and creep rate that the material may show at each point and instant. Run\n**one** trial of any material under the load `Q + k • P`, from any creep strain `c' 0`, and bound\nat each point and instant the gap `Φ` between its stress, its creep rate and the band. Then for\nevery history of every material in the band, with a creep law or without one, the displacement `P`\nat the end is at most that of the trial, less the elastic part `k * P uP` of the extra load, plus\nthe total gap over `k`, plus what the start of the trial costs: the energy of its residual stress\nover `k`, less the work of the stress `σP` on `c' 0`. A run with `-P` gives the lower bound.",
+  "statement": "Part7.oneRun_bounds.{u_1, u_2, u_3} {ι : Type u_1} {U : Type u_2} {V : Type u_3} [Fintype ι]\n  [AddCommGroup U] [_root_.Module ℝ U] [NormedAddCommGroup V] [InnerProductSpace ℝ V]\n  {B : Part7.Solid ι U V} {P : U →ₗ[ℝ] ℝ} {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ → V} {T k : ℝ}\n  {u u' : ℝ → U} {σ c r σ' c' r' : ι → ℝ → V} {M : ι → ℝ → Set (V × V)} {Φ : ι → ℝ → ℝ}\n  {σP ρ : ι → V} {uP : U} (hT : 0 ≤ T) (hk : 0 < k) (hP : B.Balances σP P)\n  (hPc : ∀ (i : ι), (B.S i) (σP i) = (B.Y i) uP) (h : B.IsHistory Q m T u σ c r)\n  (hM : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, (σ i t, r i t) ∈ M i t)\n  (h' : B.IsRun (fun t => Q t + k • P) m T u' σ' c' r') (hρ : B.IsResidual ρ fun i => c' i 0)\n  (hΦ : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, Part7.GapLE (M i t) (σ' i t) (r' i t) (Φ i t))\n  (hint :\n    MeasureTheory.IntegrableOn (fun t => ∑ i, B.φ i * Φ i t) (Set.Icc 0 T) MeasureTheory.volume) :\n  P (u T) ≤\n    P (u' T) - k * P uP + (∫ (t : ℝ) in 0..T, ∑ i, B.φ i * Φ i t) / k +\n      (B.energy ρ / k - ∑ i, B.φ i * inner ℝ (σP i) (c' i 0))",
+  "rests": [
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.IsRun",
+   "Part7.Solid.IsHistory",
+   "Part7.Solid.IsResidual",
+   "Part7.GapLE",
+   "Part7.Solid.energy"
+  ],
+  "needs": [
+   "0 ≤ T",
+   "0 < k",
+   "B.Balances σP P",
+   "∀ (i : ι), (B.S i) (σP i) = (B.Y i) uP",
+   "B.IsHistory Q m T u σ c r",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, (σ i t, r i t) ∈ M i t",
+   "B.IsRun (fun t => Q t + k • P) m T u' σ' c' r'",
+   "B.IsResidual ρ fun i => c' i 0",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, Part7.GapLE (M i t) (σ' i t) (r' i t) (Φ i t)",
+   "MeasureTheory.IntegrableOn (fun t => ∑ i, B.φ i * Φ i t) (Set.Icc 0 T) MeasureTheory.volume"
+  ],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": "Part7.Example.displacement_of_body"
+ },
+ "Part7.oneRun_damage": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/OneRun.lean",
+  "line": 534,
+  "doc": "**J4 (one run bounds the creep damage of every material).** Let `g` be any measure of harm that\ngrows at a rate set by the stress and the creep rate at each point and instant, for example the\ncreep rate over the ductility. Run **one** trial of any material under the load itself, and bound at\neach point and instant the gap `Φ` that counts `k` times the harm too. Then for every history of\nevery material in the band, the harm that is summed over the body and the time is at most the total\ngap plus the energy of the residual stress that the trial starts with, over `k`. No extra load is\nneeded, and `g` need not be linear.",
+  "statement": "Part7.oneRun_damage.{u_1, u_2, u_3} {ι : Type u_1} {U : Type u_2} {V : Type u_3} [Fintype ι]\n  [AddCommGroup U] [_root_.Module ℝ U] [NormedAddCommGroup V] [InnerProductSpace ℝ V]\n  {B : Part7.Solid ι U V} {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ → V} {T k : ℝ} {u u' : ℝ → U}\n  {σ c r σ' c' r' : ι → ℝ → V} {M : ι → ℝ → Set (V × V)} {g : ι → ℝ → V → V → ℝ} {Φ : ι → ℝ → ℝ}\n  {ρ : ι → V} (hT : 0 ≤ T) (hk : 0 < k) (h : B.IsHistory Q m T u σ c r)\n  (hM : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, (σ i t, r i t) ∈ M i t) (h' : B.IsRun Q m T u' σ' c' r')\n  (hρ : B.IsResidual ρ fun i => c' i 0)\n  (hΦ :\n    ∀ (i : ι),\n      ∀ t ∈ Set.Ioo 0 T,\n        Part7.HarmGapLE (M i t) (fun x y => k * g i t x y) (σ' i t) (r' i t) (Φ i t))\n  (hint :\n    MeasureTheory.IntegrableOn (fun t => ∑ i, B.φ i * Φ i t) (Set.Icc 0 T) MeasureTheory.volume)\n  (hg :\n    MeasureTheory.IntegrableOn (fun t => ∑ i, B.φ i * g i t (σ i t) (r i t)) (Set.Icc 0 T)\n      MeasureTheory.volume) :\n  ∫ (t : ℝ) in 0..T, ∑ i, B.φ i * g i t (σ i t) (r i t) ≤\n    ((∫ (t : ℝ) in 0..T, ∑ i, B.φ i * Φ i t) + B.energy ρ) / k",
+  "rests": [
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.IsRun",
+   "Part7.Solid.IsHistory",
+   "Part7.Solid.IsResidual",
+   "Part7.HarmGapLE",
+   "Part7.Solid.energy"
+  ],
+  "needs": [
+   "0 ≤ T",
+   "0 < k",
+   "B.IsHistory Q m T u σ c r",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, (σ i t, r i t) ∈ M i t",
+   "B.IsRun Q m T u' σ' c' r'",
+   "B.IsResidual ρ fun i => c' i 0",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, Part7.HarmGapLE (M i t) (fun x y => k * g i t x y) (σ' i t) (r' i t) (Φ i t)",
+   "MeasureTheory.IntegrableOn (fun t => ∑ i, B.φ i * Φ i t) (Set.Icc 0 T) MeasureTheory.volume",
+   "MeasureTheory.IntegrableOn (fun t => ∑ i, B.φ i * g i t (σ i t) (r i t)) (Set.Icc 0 T) MeasureTheory.volume"
+  ],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": "CreepBandNotes.Example.steady_damage_applies"
+ },
+ "Part7.oneRun_damage_of_yielding": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Metal.lean",
+  "line": 170,
+  "doc": "**P6 (one run bounds the harm of a metal that creeps and yields, in any model).** The metal\ncreeps in the band `M` and yields at a value `R` between `Rmin` and `Rmax`, with the hardening\nmoduli `H`. Loads and thermal strains may change in any way, and the metal may start with any\nstrains and any residual stress. The trial keeps its stress less its back stress within `Rmin`.\nThen the harm is at most the gap of the creep, plus what the plastic flow of the trial costs, plus\nthe energy between the two starts, over `k`.",
+  "statement": "Part7.oneRun_damage_of_yielding.{u_1, u_2, u_3} {ι : Type u_1} {U : Type u_2} {V : Type u_3}\n  [Fintype ι] [AddCommGroup U] [_root_.Module ℝ U] [NormedAddCommGroup V] [InnerProductSpace ℝ V]\n  {B : Part7.Solid ι U V} {D : V → V} {H : ι → ℝ} {R Rmin Rmax : ι → ℝ → ℝ} {Q : ℝ → U →ₗ[ℝ] ℝ}\n  {m : ι → ℝ → V} {T k : ℝ} {u u' : ℝ → U} {σ c q p a σ' c' q' p' a' : ι → ℝ → V}\n  {M : ι → ℝ → Set (V × V)} {Φ : ι → ℝ → ℝ} {ρ : ι → V} {g : ι → ℝ → V → V → ℝ} (hT : 0 ≤ T)\n  (hk : 0 < k) (hH : ∀ (i : ι), 0 ≤ H i)\n  (hR : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, R i t ∈ Set.Icc (Rmin i t) (Rmax i t))\n  (h : B.IsMetalRun D H R Q m T u σ c q p a)\n  (hM : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, (σ i t, q i t) ∈ M i t)\n  (h' : B.IsTrialRun D H Rmin Q m T u' σ' c' q' p' a')\n  (hρ : B.IsResidual ρ fun i => c' i 0 - c i 0)\n  (hΦ :\n    ∀ (i : ι),\n      ∀ t ∈ Set.Ioo 0 T,\n        Part7.HarmGapLE (M i t) (fun x y => k * g i t x y) (σ' i t) (q' i t) (Φ i t))\n  (hint :\n    MeasureTheory.IntegrableOn\n      (fun t => ∑ i, B.φ i * (Φ i t + Part7.flowCost (H i) (Rmax i t) (σ' i t) (p' i t) (a' i t)))\n      (Set.Icc 0 T) MeasureTheory.volume)\n  (hg :\n    MeasureTheory.IntegrableOn (fun t => ∑ i, B.φ i * g i t (σ i t) (q i t)) (Set.Icc 0 T)\n      MeasureTheory.volume) :\n  ∫ (t : ℝ) in 0..T, ∑ i, B.φ i * g i t (σ i t) (q i t) ≤\n    ((∫ (t : ℝ) in 0..T,\n          ∑ i, B.φ i * (Φ i t + Part7.flowCost (H i) (Rmax i t) (σ' i t) (p' i t) (a' i t))) +\n        (B.energy ρ + ∑ i, B.φ i * (H i * ‖p' i 0 - p i 0‖ ^ 2) / 2)) /\n      k",
+  "rests": [
+   "Part7.FlowsAt",
+   "Part7.TrialFlowsAt",
+   "Part7.flowCost",
+   "Part7.Solid.IsMetalRun",
+   "Part7.Solid.IsTrialRun",
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.IsRun",
+   "Part7.Solid.IsResidual",
+   "Part7.HarmGapLE",
+   "Part7.Solid.energy"
+  ],
+  "needs": [
+   "0 ≤ T",
+   "0 < k",
+   "∀ (i : ι), 0 ≤ H i",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, R i t ∈ Set.Icc (Rmin i t) (Rmax i t)",
+   "B.IsMetalRun D H R Q m T u σ c q p a",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, (σ i t, q i t) ∈ M i t",
+   "B.IsTrialRun D H Rmin Q m T u' σ' c' q' p' a'",
+   "B.IsResidual ρ fun i => c' i 0 - c i 0",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, Part7.HarmGapLE (M i t) (fun x y => k * g i t x y) (σ' i t) (q' i t) (Φ i t)",
+   "MeasureTheory.IntegrableOn (fun t => ∑ i, B.φ i * (Φ i t + Part7.flowCost (H i) (Rmax i t) (σ' i t) (p' i t) (a' i t))) (Set.Icc 0 T) MeasureTheory.volume",
+   "MeasureTheory.IntegrableOn (fun t => ∑ i, B.φ i * g i t (σ i t) (q i t)) (Set.Icc 0 T) MeasureTheory.volume"
+  ],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": "Part7.Example.harm_of_yielding"
+ },
+ "Part7.sectionMatrix": {
+  "kind": "def",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Section.lean",
+  "line": 27,
+  "doc": "The redistribution matrix of a section that can stretch and bend. Fibre `i` has stiffness\n`W i` and lies at depth `y i`, measured from the centroid of the stiffness.",
+  "statement": "Part7.sectionMatrix.{u_1} {ι : Type u_1} [Fintype ι] (W y : ι → ℝ) (i j : ι) : ℝ :=\n  W j * (1 / ∑ k, W k + y i * y j / ∑ k, W k * y k ^ 2)",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": "Part7.Example.fibres_do_not_split"
+ },
+ "Part7.section_not_twoRunsBound": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Section.lean",
+  "line": 53,
+  "doc": "**E1 (stretch and bending together).** Take a section of a beam that can stretch and bend,\nwith fibres at three or more depths. However the positive directions are chosen, two runs do not\nbound every material.",
+  "statement": "Part7.section_not_twoRunsBound.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] {E W y s : ι → ℝ}\n  (hE : ∀ (i : ι), 0 < E i) (hW : ∀ (i : ι), 0 < W i) (hy : ∑ i, W i * y i = 0)\n  (hs : ∀ (i : ι), s i = 1 ∨ s i = -1) {i j k : ι} (hij : y i ≠ y j) (hik : y i ≠ y k)\n  (hjk : y j ≠ y k) : ¬Part7.TwoRunsBound (Part7.couplingOf E (Part7.sectionMatrix W y)) s",
+  "rests": [
+   "Part7.stress",
+   "Part7.IsHistory",
+   "Part7.TwoRunsBound",
+   "Part7.couplingOf",
+   "Part7.sectionMatrix"
+  ],
+  "needs": [
+   "∀ (i : ι), 0 < E i",
+   "∀ (i : ι), 0 < W i",
+   "∑ i, W i * y i = 0",
+   "∀ (i : ι), s i = 1 ∨ s i = -1",
+   "y i ≠ y j",
+   "y i ≠ y k",
+   "y j ≠ y k"
+  ],
+  "traps": [],
+  "example": "Part7.Example.fibres_do_not_split"
+ },
+ "Part7.steadyExtra": {
+  "kind": "def",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Section.lean",
+  "line": 215,
+  "doc": "The extra stress of the outer fibres in the steady state of `E3`, as a share of the applied\nstress, for the creep exponent `n`.",
+  "statement": "Part7.steadyExtra (k n : ℝ) : ℝ :=\n  ((2 / (1 + k)) ^ (1 / n) - 1) / (1 + 2 * (2 / (1 + k)) ^ (1 / n))",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part7.stress": {
+  "kind": "def",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Comparison.lean",
+  "line": 113,
+  "doc": "The stress at point `i` when the creep strains are `c`: the stress `a i t` that the structure\nwould have without creep, plus what the creep strain at every point `j` adds through the\ncoupling `G i j`.",
+  "statement": "Part7.stress.{u_1} {ι : Type u_1} [Fintype ι] (G : ι → ι → ℝ) (a c : ι → ℝ → ℝ) (i : ι) (t : ℝ) :\n  ℝ :=\n  a i t + ∑ j, G i j * c j t",
+  "rests": [],
+  "needs": [],
+  "traps": [],
+  "example": "Part7.Example.stress_of_model"
+ },
+ "Part7.threeFibres": {
+  "kind": "def",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Section.lean",
+  "line": 112,
+  "doc": "The creep strains of the three fibres of `E2`: outer, middle, and the outer fibre that creeps\n`k` times as fast.",
+  "statement": "Part7.threeFibres (k : ℝ) : Fin 3 → ℝ → ℝ :=\n  ![fun t => t + Part7.extraStrain k t, fun t => t - 2 * Part7.extraStrain k t, fun t => k * (t + Part7.extraStrain k t)]",
+  "rests": [
+   "Part7.extraStrain"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": ""
+ },
+ "Part7.three_fibres": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Section.lean",
+  "line": 118,
+  "doc": "**E2 (three equal fibres, by hand).** Three equal fibres at depths `-1, 0, 1` carry a unit\nstress in tension and are free to bend. They creep in proportion to stress, the first two at rate\n`σ` and the third at the slower rate `k * σ`, `0 ≤ k < 1`. The first fibre then has the creep\nstrain `t + extraStrain k t`, which exceeds the strain `t` that it has when all three creep at\nrate `σ`. Its stress tends to `6 / (5 + k)`: 9 % more creep for `k = 1/2`, 20 % for `k = 0`.",
+  "statement": "Part7.three_fibres {k : ℝ} (hk : 0 ≤ k) (hk1 : k < 1) (T : ℝ) :\n  have G := Part7.couplingOf (fun x => 1) (Part7.sectionMatrix (fun x => 1) ![-1, 0, 1]);\n  (Part7.IsHistory T (Part7.threeFibres k) fun i t =>\n      ![1, 1, k] i * Part7.stress G (fun x x_1 => 1) (Part7.threeFibres k) i t) ∧\n    (Part7.IsHistory T (fun x t => t) fun i t =>\n        Part7.stress G (fun x x_1 => 1) (fun x t => t) i t) ∧\n      (∀ t > 0, t < Part7.threeFibres k 0 t) ∧\n        Filter.Tendsto (fun t => Part7.stress G (fun x x_1 => 1) (Part7.threeFibres k) 0 t)\n          Filter.atTop (nhds (6 / (5 + k)))",
+  "rests": [
+   "Part7.stress",
+   "Part7.IsHistory",
+   "Part7.couplingOf",
+   "Part7.sectionMatrix",
+   "Part7.extraStrain",
+   "Part7.threeFibres"
+  ],
+  "needs": [
+   "0 ≤ k",
+   "k < 1"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part7.three_fibres_steady": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Section.lean",
+  "line": 220,
+  "doc": "**E3 (three equal fibres, any power law).** The fibres of `E2` with the creep rates `σ ^ n`,\n`σ ^ n` and `k * σ ^ n`. Take the stresses `1 + x`, `1 - 2 x`, `1 + x` with `x = steadyExtra k n`.\nThey balance the unit tension without a moment, and the three creep rates lie on a line, so the\nsection stays plane and the stresses do not change. In this steady state the first fibre creeps\n`(1 + x) ^ n > 1` times as fast as when all three creep at the rate `σ ^ n`.",
+  "statement": "Part7.three_fibres_steady {k n : ℝ} (hk : 0 ≤ k) (hk1 : k < 1) (hn : 0 < n) :\n  have x := Part7.steadyExtra k n;\n  (0 < x ∧ x < 1 / 2) ∧\n    1 + x + (1 - 2 * x) + (1 + x) = 3 ∧\n      -1 * (1 + x) + 0 * (1 - 2 * x) + 1 * (1 + x) = 0 ∧\n        (1 + x) ^ n + k * (1 + x) ^ n = 2 * (1 - 2 * x) ^ n ∧ 1 < (1 + x) ^ n",
+  "rests": [
+   "Part7.steadyExtra"
+  ],
+  "needs": [
+   "0 ≤ k",
+   "k < 1",
+   "0 < n"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part7.twoRunsBound_iff": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Failure.lean",
+  "line": 249,
+  "doc": "**D3 (the test).** Two runs bound every material exactly when, in the chosen directions, creep\nat one point never unloads another. Only the elastic stiffness enters the test.",
+  "statement": "Part7.twoRunsBound_iff.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] {E W s : ι → ℝ}\n  {R : ι → ι → ℝ} (hE : ∀ (i : ι), 0 < E i) (hR : Part7.IsRedistribution W R)\n  (hs : ∀ (i : ι), s i = 1 ∨ s i = -1) :\n  Part7.TwoRunsBound (Part7.couplingOf E R) s ↔ ∀ (i j : ι), i ≠ j → 0 ≤ s i * s j * R i j",
+  "rests": [
+   "Part7.stress",
+   "Part7.IsHistory",
+   "Part7.TwoRunsBound",
+   "Part7.couplingOf",
+   "Part7.IsRedistribution"
+  ],
+  "needs": [
+   "∀ (i : ι), 0 < E i",
+   "Part7.IsRedistribution W R",
+   "∀ (i : ι), s i = 1 ∨ s i = -1"
+  ],
+  "traps": [],
+  "example": "Part7.Example.two_runs_of_model"
+ },
  "Part8.Example.creep_le_plain_applies": {
   "kind": "theorem",
   "file": "series/papers/part-8-growing-layer/lean/Part8/Example.lean",
@@ -17616,6 +19263,61 @@
   "traps": [
    "division"
   ],
+  "example": ""
+ },
+ "Part8.Example.ductility_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/Example.lean",
+  "line": 575,
+  "doc": "The conditions of `W5` hold, and with them those of `W4`. The trial holds a locked-in stress\nand another back stress than the body. The ductility of the body is 1 and its lower limit 1/2, and\nits yield stress is 1, between the limits 1 and 2.",
+  "statement": "Part8.Example.ductility_applies {T : ℝ} (hT : 0 ≤ T) :\n  ∫ (t : ℝ) in 0..T,\n      ∑ i, Part8.Example.stiffening.φ i * (1 * (1 * ‖Part8.Example.stress 0 0 t‖ / 1)) ≤\n    ((∫ (t : ℝ) in 0..T,\n          ∑ i,\n            Part8.Example.stiffening.φ i *\n              (2 * ‖Part8.Example.stress 0 1 t‖ + 2 ^ 2 / 4 +\n                (2 * ‖Part8.Example.falling t • Part8.Example.shear‖ -\n                  inner ℝ (Part8.Example.stress 0 1 t - (1 + t) • Part8.Example.shear)\n                    (Part8.Example.falling t • Part8.Example.shear)))) +\n        (((Part8.Example.stiffening.now 0).energy fun x =>\n            Part8.Example.stress 0 1 0 - Part8.Example.stress 0 0 0) +\n          ∑ i,\n            Part8.Example.stiffening.φ i *\n                (‖(1 + 0) • Part8.Example.shear - 0 • Part8.Example.shear‖ ^ 2 / Real.exp 0) /\n              2)) /\n      1",
+  "rests": [
+   "Part7.Solid",
+   "Part7.Solid.energy",
+   "Part7.Tensor",
+   "Part8.Example.shear",
+   "Part8.Example.shear'",
+   "Part8.Example.body",
+   "Part8.Example.falling",
+   "Part8.Example.relaxing",
+   "Part8.Example.stress",
+   "Part8.Example.stiffening",
+   "Part8.GrowingSolid",
+   "Part8.GrowingSolid.now"
+  ],
+  "needs": [
+   "0 ≤ T"
+  ],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": ""
+ },
+ "Part8.Example.energy_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/Example.lean",
+  "line": 550,
+  "doc": "The conditions of `W3` hold: the body with a locked-in stress at the start and the one without\nfollow one creep law and flow at one rate.",
+  "statement": "Part8.Example.energy_applies {T : ℝ} (hT : 0 ≤ T) :\n  ((Part8.Example.stiffening.now T).energy fun x =>\n      Part8.Example.stress 0 1 T - Part8.Example.stress 0 0 T) ≤\n    (Part8.Example.stiffening.now 0).energy fun x =>\n      Part8.Example.stress 0 1 0 - Part8.Example.stress 0 0 0",
+  "rests": [
+   "Part7.Solid",
+   "Part7.Solid.energy",
+   "Part7.Tensor",
+   "Part8.Example.shear",
+   "Part8.Example.shear'",
+   "Part8.Example.body",
+   "Part8.Example.falling",
+   "Part8.Example.relaxing",
+   "Part8.Example.stress",
+   "Part8.Example.stiffening",
+   "Part8.GrowingSolid",
+   "Part8.GrowingSolid.now"
+  ],
+  "needs": [
+   "0 ≤ T"
+  ],
+  "traps": [],
   "example": ""
  },
  "Part8.Example.excess_applies": {
@@ -17669,6 +19371,24 @@
   ],
   "example": ""
  },
+ "Part8.Example.hooke_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/Example.lean",
+  "line": 910,
+  "doc": "The conditions of `W22` hold for the metal of that plate: its elastic energy falls from the time\n0 to the time 1.",
+  "statement": "Part8.Example.hooke_applies (a : Part7.Tensor 2) :\n  inner ℝ ((Part7.Tensor.hooke (Real.exp 1) (3 / 10)) a) a ≤\n    inner ℝ ((Part7.Tensor.hooke (Real.exp 0) (3 / 10)) a) a",
+  "rests": [
+   "Part7.Tensor",
+   "Part7.Tensor.one",
+   "Part7.Tensor.trace",
+   "Part7.Tensor.hooke"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
  "Part8.Example.lag_applies": {
   "kind": "theorem",
   "file": "series/papers/part-8-growing-layer/lean/Part8/Example.lean",
@@ -17705,6 +19425,35 @@
    "t ∈ Set.Icc 0 T"
   ],
   "traps": [],
+  "example": ""
+ },
+ "Part8.Example.steady_yield_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/Example.lean",
+  "line": 881,
+  "doc": "The conditions of `W21` hold for the steady stress `shear` and the ductility 1, with its lower\nlimit 1/2.",
+  "statement": "Part8.Example.steady_yield_applies {T : ℝ} (hT : 0 ≤ T) :\n  ∫ (t : ℝ) in 0..T,\n      ∑ i, Part8.Example.stiffening.φ i * (1 * (1 * ‖Part8.Example.softStressOf 1 t‖ / 1)) ≤\n    (T * ∑ i, Part8.Example.stiffening.φ i * (2 * ‖Part8.Example.shear‖ + 2 ^ 2 / 4) +\n        (((Part8.Example.stiffening.now 0).energy fun x =>\n            Part8.Example.shear - Part8.Example.softStressOf 1 0) +\n          ∑ i, Part8.Example.stiffening.φ i * (‖0‖ ^ 2 / 0) / 2)) /\n      1",
+  "rests": [
+   "Part7.Solid",
+   "Part7.Solid.energy",
+   "Part7.Tensor",
+   "Part8.Example.shear",
+   "Part8.Example.shear'",
+   "Part8.Example.body",
+   "Part8.Example.falling",
+   "Part8.Example.stiffening",
+   "Part8.Example.halving",
+   "Part8.Example.softStressOf",
+   "Part8.GrowingSolid",
+   "Part8.GrowingSolid.now"
+  ],
+  "needs": [
+   "0 ≤ T"
+  ],
+  "traps": [
+   "integral",
+   "division"
+  ],
   "example": ""
  },
  "Part8.Example.stress_applies": {
@@ -17764,6 +19513,128 @@
    "division"
   ],
   "example": ""
+ },
+ "Part8.GrowingSolid": {
+  "kind": "structure",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/GrowingSolid.lean",
+  "line": 31,
+  "doc": "**A structure whose stiffness grows.** Point `i` has the share `φ i` of the volume, the strain\n`Y i u` under the displacements `u`, and at the time `t` the elastic compliance `S i t`. The energy\nthat a given stress stores never increases with time. Nothing else is asked of the course: it may\ndiffer from point to point, and it may jump.",
+  "statement": "Part8.GrowingSolid.{u_5, u_6, u_7} (ι : Type u_5) (U : Type u_6) (V : Type u_7) [AddCommGroup U]\n  [_root_.Module ℝ U] [NormedAddCommGroup V] [InnerProductSpace ℝ V] :\n  Type (max (max u_5 u_6) u_7) where\n  φ : ι → ℝ\n  S : ι → ℝ → V →ₗ[ℝ] V\n  Y : ι → U →ₗ[ℝ] V\n  s : ι → ℝ → ℝ\n  φ_pos : ∀ (i : ι), 0 < φ i\n  s_pos : ∀ (i : ι) (t : ℝ), 0 < s i t\n  symm : ∀ (i : ι) (t : ℝ) (x y : V), inner ℝ ((S i t) x) y = inner ℝ x ((S i t) y)\n  coercive : ∀ (i : ι) (t : ℝ) (x : V), s i t * ‖x‖ ^ 2 ≤ inner ℝ ((S i t) x) x\n  stiffens : ∀ (i : ι) (x : V), Antitone fun t => inner ℝ ((S i t) x) x",
+  "rests": [],
+  "needs": [],
+  "traps": [],
+  "example": "Part8.Example.flowing"
+ },
+ "Part8.GrowingSolid.IsRun": {
+  "kind": "structure",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/GrowingSolid.lean",
+  "line": 118,
+  "doc": "**A run** of the structure under the load `Q` and the mismatch strain `m`. At each instant `t`\nthe strain that is not elastic with the present stiffness has the rate `r i t`, the creep rate. So\nnew stiffness changes neither the stress nor the strain when it forms. The loads may jump: a jump of\nload goes with an elastic jump of strain.",
+  "statement": "Part8.GrowingSolid.IsRun.{u_1, u_2, u_3} {ι : Type u_1} {U : Type u_2} {V : Type u_3} [Fintype ι]\n  [AddCommGroup U] [_root_.Module ℝ U] [NormedAddCommGroup V] [InnerProductSpace ℝ V]\n  (A : Part8.GrowingSolid ι U V) (Q : ℝ → U →ₗ[ℝ] ℝ) (m : ι → ℝ → V) (T : ℝ) (u : ℝ → U)\n  (σ r : ι → ℝ → V) : Prop where\n  equil : ∀ t ∈ Set.Icc 0 T, (A.now t).Balances (fun i => σ i t) (Q t)\n  cont : ∀ (i : ι), ∀ t ∈ Set.Icc 0 T, ContinuousWithinAt (A.rest m u σ t i) (Set.Icc 0 T) t\n  rate : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt (A.rest m u σ t i) (r i t) (Set.Ioi t) t",
+  "rests": [
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part8.GrowingSolid",
+   "Part8.GrowingSolid.now",
+   "Part8.GrowingSolid.rest"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": "Part8.Example.flowing"
+ },
+ "Part8.GrowingSolid.IsRun.energy_le": {
+  "kind": "theorem",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/GrowingSolid.lean",
+  "line": 222,
+  "doc": "**W3 (the energy between two histories never grows).** Two runs of one body under the same loads\nfollow the same creep law, in which more stress never means less creep. They start from any two\nstates, for example a body that was carburised before it was loaded and one that was carburised\nunder load. From the time when their properties are the same, the elastic energy of the difference\nof their stresses never grows.",
+  "statement": "Part8.GrowingSolid.IsRun.energy_le.{u_1, u_2, u_3} {ι : Type u_1} {U : Type u_2} {V : Type u_3}\n  [Fintype ι] [AddCommGroup U] [_root_.Module ℝ U] [NormedAddCommGroup V] [InnerProductSpace ℝ V]\n  {A : Part8.GrowingSolid ι U V} {Q : ℝ → U →ₗ[ℝ] ℝ} {m : ι → ℝ → V} {T : ℝ} {u u' : ℝ → U}\n  {σ r σ' r' : ι → ℝ → V} (hT : 0 ≤ T) (h : A.IsRun Q m T u σ r) (h' : A.IsRun Q m T u' σ' r')\n  (hlaw : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, 0 ≤ inner ℝ (σ' i t - σ i t) (r' i t - r i t)) :\n  ((A.now T).energy fun i => σ' i T - σ i T) ≤ (A.now 0).energy fun i => σ' i 0 - σ i 0",
+  "rests": [
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.energy",
+   "Part8.GrowingSolid",
+   "Part8.GrowingSolid.now",
+   "Part8.GrowingSolid.rest",
+   "Part8.GrowingSolid.IsRun"
+  ],
+  "needs": [
+   "0 ≤ T",
+   "A.IsRun Q m T u σ r",
+   "A.IsRun Q m T u' σ' r'",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, 0 ≤ inner ℝ (σ' i t - σ i t) (r' i t - r i t)"
+  ],
+  "traps": [],
+  "example": "Part8.Example.energy_applies"
+ },
+ "Part8.GrowingSolid.energy_growth_le": {
+  "kind": "theorem",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/GrowingSolid.lean",
+  "line": 147,
+  "doc": "**W2 (growth adds nothing to the difference of two runs).** Two runs of one body whose stiffness\ngrows differ by the stresses `x`, which balance `k` times the load `P`, the displacements `v` and\nthe creep rates `d`. The elastic energy of the difference, with the stiffness of the instant, less\nthe work of the extra load, grows by no more than the difference in creep puts in. The growth of the\nstiffness itself can only lower it.",
+  "statement": "Part8.GrowingSolid.energy_growth_le.{u_1, u_2, u_3} {ι : Type u_1} {U : Type u_2} {V : Type u_3}\n  [Fintype ι] [AddCommGroup U] [_root_.Module ℝ U] [NormedAddCommGroup V] [InnerProductSpace ℝ V]\n  {A : Part8.GrowingSolid ι U V} {P : U →ₗ[ℝ] ℝ} {x d : ι → ℝ → V} {v : ℝ → U} {k T : ℝ}\n  {G : ℝ → ℝ} (hT : 0 ≤ T) (hx : ∀ t ∈ Set.Icc 0 T, (A.now t).Balances (fun i => x i t) (k • P))\n  (hc : ∀ (i : ι), ∀ t ∈ Set.Icc 0 T, ContinuousWithinAt (A.rest 0 v x t i) (Set.Icc 0 T) t)\n  (hd : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt (A.rest 0 v x t i) (d i t) (Set.Ioi t) t)\n  (hG : ∀ t ∈ Set.Ioo 0 T, ∑ i, A.φ i * inner ℝ (x i t) (-d i t) ≤ G t)\n  (hint : MeasureTheory.IntegrableOn G (Set.Icc 0 T) MeasureTheory.volume) :\n  ((A.now T).energy fun i => x i T) - k * P (v T) -\n      (((A.now 0).energy fun i => x i 0) - k * P (v 0)) ≤\n    ∫ (t : ℝ) in 0..T, G t",
+  "rests": [
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.energy",
+   "Part8.GrowingSolid",
+   "Part8.GrowingSolid.now",
+   "Part8.GrowingSolid.rest"
+  ],
+  "needs": [
+   "0 ≤ T",
+   "∀ t ∈ Set.Icc 0 T, (A.now t).Balances (fun i => x i t) (k • P)",
+   "∀ (i : ι), ∀ t ∈ Set.Icc 0 T, ContinuousWithinAt (A.rest 0 v x t i) (Set.Icc 0 T) t",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt (A.rest 0 v x t i) (d i t) (Set.Ioi t) t",
+   "∀ t ∈ Set.Ioo 0 T, ∑ i, A.φ i * inner ℝ (x i t) (-d i t) ≤ G t",
+   "MeasureTheory.IntegrableOn G (Set.Icc 0 T) MeasureTheory.volume"
+  ],
+  "traps": [
+   "integral"
+  ],
+  "example": "Part8.Example.energy_applies"
+ },
+ "Part8.GrowingSolid.now": {
+  "kind": "def",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/GrowingSolid.lean",
+  "line": 51,
+  "doc": "The structure of Part VII that has the stiffness of the instant `t` for all time.",
+  "statement": "Part8.GrowingSolid.now.{u_1, u_2, u_3} {ι : Type u_1} {U : Type u_2} {V : Type u_3}\n  [AddCommGroup U] [_root_.Module ℝ U] [NormedAddCommGroup V] [InnerProductSpace ℝ V]\n  (A : Part8.GrowingSolid ι U V) (t : ℝ) : Part7.Solid ι U V :=\n  { φ := A.φ, S := fun i => A.S i t, Y := A.Y, s := fun i => A.s i t, φ_pos := ⋯, s_pos := ⋯, symm := ⋯, coercive := ⋯ }",
+  "rests": [
+   "Part7.Solid",
+   "Part8.GrowingSolid"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": "Part8.Example.flowing"
+ },
+ "Part8.GrowingSolid.rest": {
+  "kind": "def",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/GrowingSolid.lean",
+  "line": 113,
+  "doc": "The strain at the time `z` that is not the elastic strain of the stiffness at `t`. The strain\nthat is seen is `Y i (u z)`, and the mismatch strain `m` is the thermal one, for example.",
+  "statement": "Part8.GrowingSolid.rest.{u_1, u_2, u_3} {ι : Type u_1} {U : Type u_2} {V : Type u_3}\n  [AddCommGroup U] [_root_.Module ℝ U] [NormedAddCommGroup V] [InnerProductSpace ℝ V]\n  (A : Part8.GrowingSolid ι U V) (m : ι → ℝ → V) (u : ℝ → U) (σ : ι → ℝ → V) (t : ℝ) (i : ι)\n  (z : ℝ) : V :=\n  (A.Y i) (u z) - m i z - (A.S i t) (σ i z)",
+  "rests": [
+   "Part8.GrowingSolid"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": "Part8.Example.flowing"
+ },
+ "Part8.IsGrowingFlow": {
+  "kind": "structure",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/GrowingMetal.lean",
+  "line": 334,
+  "doc": "**Von Mises yield with kinematic hardening that may grow.** The back stress `X` follows the\nplastic rate `a` with the modulus `H t` of the instant. The deviator of the stress less the back\nstress never passes the size `R t`, which may change with time. The plastic rate is along that\ndeviator, and is not zero only at the size `R t`, which is `√(2/3)` times the yield stress. The\nmodulus `H` is positive, or the metal does not harden and has no back stress. With a constant `H`\nthis is the metal of `P4`.",
+  "statement": "Part8.IsGrowingFlow (H R : ℝ → ℝ) (T : ℝ) (σ X a : ℝ → Part7.Tensor 3) : Prop where\n  hardens : (∀ (t : ℝ), 0 < H t) ∨ X = 0\n  cont : ContinuousOn X (Set.Icc 0 T)\n  rate : ∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt X (H t • a t) (Set.Ioi t) t\n  volume : ∀ t ∈ Set.Ioo 0 T, Part7.Tensor.trace (a t) = 0\n  below : ∀ t ∈ Set.Ioo 0 T, ‖(σ t - X t).dev‖ ≤ R t\n  along : ∀ t ∈ Set.Ioo 0 T, ‖a t‖ • (σ t - X t).dev = ‖(σ t - X t).dev‖ • a t\n  yields : ∀ t ∈ Set.Ioo 0 T, a t = 0 ∨ R t ≤ ‖(σ t - X t).dev‖",
+  "rests": [
+   "Part7.Tensor",
+   "Part7.Tensor.one",
+   "Part7.Tensor.trace",
+   "Part7.Tensor.dev"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": "Part8.Example.yielding"
  },
  "Part8.IsLayered": {
   "kind": "structure",
@@ -18029,6 +19900,119 @@
    "division"
   ],
   "example": "Part8.Example.yield_applies"
+ },
+ "Part8.ductilityExhaustion_le": {
+  "kind": "theorem",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/GrowingMetal.lean",
+  "line": 402,
+  "doc": "**W5 (one run bounds the creep damage of a metal that changes under load).** The modulus of\nelasticity and of hardening grow on any course, the yield stress stays between `Rmin` and `Rmax`,\nthe creep rate stays in the band `M` and the ductility does not fall below `δmin`. All of these may\nchange with place and time. Some points may not harden at all. The trial flows plastically at any\nrate that keeps its volume, and its stress less its back stress stays within `Rmin`. The loads and\nthe thermal strains may cycle. The creep damage by ductility exhaustion, weighted by `w`, is at most\nthe gap of the creep, plus the cost of the plastic flow, plus the energy between the two starts,\nover `k`.",
+  "statement": "Part8.ductilityExhaustion_le.{u_1, u_2} {ι : Type u_1} {U : Type u_2} [Fintype ι] [AddCommGroup U]\n  [_root_.Module ℝ U] {A : Part8.GrowingSolid ι U (Part7.Tensor 3)} {Q : ℝ → U →ₗ[ℝ] ℝ}\n  {m : ι → ℝ → Part7.Tensor 3} {T k s : ℝ} {u u' : ℝ → U}\n  {σ q X a σ' q' X' a' : ι → ℝ → Part7.Tensor 3}\n  {M : ι → ℝ → Set (Part7.Tensor 3 × Part7.Tensor 3)} {H R Rmin Rmax δ δmin : ι → ℝ → ℝ}\n  {w : ι → ℝ} {Φ : ι → ℝ → ℝ} (hT : 0 ≤ T) (hk : 0 < k) (hs : 0 ≤ s) (hw : ∀ (i : ι), 0 ≤ w i)\n  (hδ : ∀ (i : ι) (t : ℝ), 0 < δmin i t) (hmin : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, δmin i t ≤ δ i t)\n  (hmono : ∀ (i : ι), Monotone (H i))\n  (hR : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, R i t ∈ Set.Icc (Rmin i t) (Rmax i t))\n  (hrun : A.IsRun Q m T u σ fun i t => q i t + a i t)\n  (hp : ∀ (i : ι), Part8.IsGrowingFlow (H i) (R i) T (σ i) (X i) (a i))\n  (hM : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, (σ i t, q i t) ∈ M i t)\n  (hrun' : A.IsRun Q m T u' σ' fun i t => q' i t + a' i t)\n  (hhard' : ∀ (i : ι), (∀ (t : ℝ), 0 < H i t) ∨ X' i = 0)\n  (hcont' : ∀ (i : ι), ContinuousOn (X' i) (Set.Icc 0 T))\n  (hrate' : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt (X' i) (H i t • a' i t) (Set.Ioi t) t)\n  (hvolume' : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, Part7.Tensor.trace (a' i t) = 0)\n  (hbelow' : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, ‖(σ' i t - X' i t).dev‖ ≤ Rmin i t)\n  (hΦ :\n    ∀ (i : ι),\n      ∀ t ∈ Set.Ioo 0 T,\n        Part7.HarmGapLE (M i t) (fun x y => k * (w i * (s * ‖y‖ / δmin i t))) (σ' i t) (q' i t)\n          (Φ i t))\n  (hint :\n    MeasureTheory.IntegrableOn\n      (fun t => ∑ i, A.φ i * (Φ i t + (Rmax i t * ‖a' i t‖ - inner ℝ (σ' i t - X' i t) (a' i t))))\n      (Set.Icc 0 T) MeasureTheory.volume)\n  (hg :\n    MeasureTheory.IntegrableOn (fun t => ∑ i, A.φ i * (w i * (s * ‖q i t‖ / δ i t))) (Set.Icc 0 T)\n      MeasureTheory.volume) :\n  ∫ (t : ℝ) in 0..T, ∑ i, A.φ i * (w i * (s * ‖q i t‖ / δ i t)) ≤\n    ((∫ (t : ℝ) in 0..T,\n          ∑ i, A.φ i * (Φ i t + (Rmax i t * ‖a' i t‖ - inner ℝ (σ' i t - X' i t) (a' i t)))) +\n        (((A.now 0).energy fun i => σ' i 0 - σ i 0) +\n          ∑ i, A.φ i * (‖X' i 0 - X i 0‖ ^ 2 / H i 0) / 2)) /\n      k",
+  "rests": [
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.HarmGapLE",
+   "Part7.Solid.energy",
+   "Part7.Tensor",
+   "Part7.Tensor.one",
+   "Part7.Tensor.trace",
+   "Part7.Tensor.dev",
+   "Part8.IsGrowingFlow",
+   "Part8.GrowingSolid",
+   "Part8.GrowingSolid.now",
+   "Part8.GrowingSolid.rest",
+   "Part8.GrowingSolid.IsRun"
+  ],
+  "needs": [
+   "0 ≤ T",
+   "0 < k",
+   "0 ≤ s",
+   "∀ (i : ι), 0 ≤ w i",
+   "∀ (i : ι) (t : ℝ), 0 < δmin i t",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, δmin i t ≤ δ i t",
+   "∀ (i : ι), Monotone (H i)",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, R i t ∈ Set.Icc (Rmin i t) (Rmax i t)",
+   "A.IsRun Q m T u σ fun i t => q i t + a i t",
+   "∀ (i : ι), Part8.IsGrowingFlow (H i) (R i) T (σ i) (X i) (a i)",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, (σ i t, q i t) ∈ M i t",
+   "A.IsRun Q m T u' σ' fun i t => q' i t + a' i t",
+   "∀ (i : ι), (∀ (t : ℝ), 0 < H i t) ∨ X' i = 0",
+   "∀ (i : ι), ContinuousOn (X' i) (Set.Icc 0 T)",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt (X' i) (H i t • a' i t) (Set.Ioi t) t",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, Part7.Tensor.trace (a' i t) = 0",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, ‖(σ' i t - X' i t).dev‖ ≤ Rmin i t",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, Part7.HarmGapLE (M i t) (fun x y => k * (w i * (s * ‖y‖ / δmin i t))) (σ' i t) (q' i t) (Φ i t)",
+   "MeasureTheory.IntegrableOn (fun t => ∑ i, A.φ i * (Φ i t + (Rmax i t * ‖a' i t‖ - inner ℝ (σ' i t - X' i t) (a' i t)))) (Set.Icc 0 T) MeasureTheory.volume",
+   "MeasureTheory.IntegrableOn (fun t => ∑ i, A.φ i * (w i * (s * ‖q i t‖ / δ i t))) (Set.Icc 0 T) MeasureTheory.volume"
+  ],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": "Part8.Example.ductility_applies"
+ },
+ "Part8.ductilityExhaustion_le_of_steady": {
+  "kind": "theorem",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/GrowingMetal.lean",
+  "line": 525,
+  "doc": "**W21 (one steady state bounds the creep damage for every course of the change).** The metal is\nthat of `W5`, the load is steady and the thermal strains do not change. `σ'` is any stress that\nbalances the load and stays within the yield surface before the metal hardens, and `v` any rate of\nthe displacements. The band `M` of each point holds all the states that it may reach at any time.\nThe creep damage in the time `T` is at most `T` times the gap, plus the energy of `σ' - σ 0` and\nthat of the hardening at the start, over `k`.",
+  "statement": "Part8.ductilityExhaustion_le_of_steady.{u_1, u_2} {ι : Type u_1} {U : Type u_2} [Fintype ι]\n  [AddCommGroup U] [_root_.Module ℝ U] {A : Part8.GrowingSolid ι U (Part7.Tensor 3)} {T k s : ℝ}\n  {u : ℝ → U} {σ q X a : ι → ℝ → Part7.Tensor 3} {H R δ : ι → ℝ → ℝ} {w : ι → ℝ} {Q : U →ₗ[ℝ] ℝ}\n  {m σ' : ι → Part7.Tensor 3} {v : U} {M : ι → Set (Part7.Tensor 3 × Part7.Tensor 3)}\n  {δmin Φ : ι → ℝ} (hT : 0 ≤ T) (hk : 0 < k) (hs : 0 ≤ s) (hw : ∀ (i : ι), 0 ≤ w i)\n  (hδ : ∀ (i : ι), 0 < δmin i) (hmin : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, δmin i ≤ δ i t)\n  (hmono : ∀ (i : ι), Monotone (H i))\n  (hrun : A.IsRun (fun x => Q) (fun i x => m i) T u σ fun i t => q i t + a i t)\n  (hp : ∀ (i : ι), Part8.IsGrowingFlow (H i) (R i) T (σ i) (X i) (a i))\n  (hM : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, (σ i t, q i t) ∈ M i)\n  (hσ' : ∀ (v : U), ∑ i, A.φ i * inner ℝ (σ' i) ((A.Y i) v) = Q v)\n  (hbelow' : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, ‖(σ' i).dev‖ ≤ R i t)\n  (hΦ :\n    ∀ (i : ι),\n      Part7.HarmGapLE (M i) (fun x y => k * (w i * (s * ‖y‖ / δmin i))) (σ' i) ((A.Y i) v) (Φ i))\n  (hg :\n    MeasureTheory.IntegrableOn (fun t => ∑ i, A.φ i * (w i * (s * ‖q i t‖ / δ i t))) (Set.Icc 0 T)\n      MeasureTheory.volume) :\n  ∫ (t : ℝ) in 0..T, ∑ i, A.φ i * (w i * (s * ‖q i t‖ / δ i t)) ≤\n    (T * ∑ i, A.φ i * Φ i +\n        (((A.now 0).energy fun i => σ' i - σ i 0) + ∑ i, A.φ i * (‖X i 0‖ ^ 2 / H i 0) / 2)) /\n      k",
+  "rests": [
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.HarmGapLE",
+   "Part7.Solid.energy",
+   "Part7.Tensor",
+   "Part7.Tensor.one",
+   "Part7.Tensor.trace",
+   "Part7.Tensor.dev",
+   "Part8.IsGrowingFlow",
+   "Part8.GrowingSolid",
+   "Part8.GrowingSolid.now",
+   "Part8.GrowingSolid.rest",
+   "Part8.GrowingSolid.IsRun"
+  ],
+  "needs": [
+   "0 ≤ T",
+   "0 < k",
+   "0 ≤ s",
+   "∀ (i : ι), 0 ≤ w i",
+   "∀ (i : ι), 0 < δmin i",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, δmin i ≤ δ i t",
+   "∀ (i : ι), Monotone (H i)",
+   "A.IsRun (fun x => Q) (fun i x => m i) T u σ fun i t => q i t + a i t",
+   "∀ (i : ι), Part8.IsGrowingFlow (H i) (R i) T (σ i) (X i) (a i)",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, (σ i t, q i t) ∈ M i",
+   "∀ (v : U), ∑ i, A.φ i * inner ℝ (σ' i) ((A.Y i) v) = Q v",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, ‖(σ' i).dev‖ ≤ R i t",
+   "∀ (i : ι), Part7.HarmGapLE (M i) (fun x y => k * (w i * (s * ‖y‖ / δmin i))) (σ' i) ((A.Y i) v) (Φ i)",
+   "MeasureTheory.IntegrableOn (fun t => ∑ i, A.φ i * (w i * (s * ‖q i t‖ / δ i t))) (Set.Icc 0 T) MeasureTheory.volume"
+  ],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": "Part8.Example.steady_yield_applies"
+ },
+ "Part8.hooke_antitone": {
+  "kind": "theorem",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/GrowingSolid.lean",
+  "line": 74,
+  "doc": "**W22 (Hooke's law with a modulus that grows).** The modulus of elasticity grows with time and\nPoisson's ratio stays the same. Then the elastic energy of a given stress never increases, in a bar,\nin plane stress and in a solid.",
+  "statement": "Part8.hooke_antitone {d : ℕ} {E : ℝ → ℝ} {ν : ℝ} (hE : ∀ (t : ℝ), 0 < E t) (hmono : Monotone E)\n  (hν : -1 < ν) (hd : (↑d - 1) * ν < 1) (a : Part7.Tensor d) :\n  Antitone fun t => inner ℝ ((Part7.Tensor.hooke (E t) ν) a) a",
+  "rests": [
+   "Part7.Tensor",
+   "Part7.Tensor.one",
+   "Part7.Tensor.trace",
+   "Part7.Tensor.hooke"
+  ],
+  "needs": [
+   "∀ (t : ℝ), 0 < E t",
+   "Monotone E",
+   "-1 < ν",
+   "(↑d - 1) * ν < 1"
+  ],
+  "traps": [],
+  "example": "Part8.Example.hooke_applies"
  },
  "Part8.slowest_fibre": {
   "kind": "theorem",

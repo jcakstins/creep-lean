@@ -1,0 +1,250 @@
+<!-- known: d i -->
+<p class="lead">This page extends the bound on the damage to a material that also yields, and then treats two cases without a calculation in time. Under a steady load, any stress field that is in equilibrium and lies within the yield surface before hardening gives a bound. Under a stress that is in equilibrium without a load, such as a thermal or a residual stress, the energy stored at the start limits the creep.</p>
+
+<h2>Model</h2>
+<p>The structure is that of [[trial-solution]]. Each point $i$ has a positive share $\share_i$ of the volume. The compliance is symmetric, and the elastic energy of every stress that is not zero is positive. The inelastic strain is now the sum of the creep strain $\pointstrain$ and the plastic strain $\plasticstrain$. For every displacement $v$ that the supports admit:</p>
+<eq id="balance">\sum_i\share_i\,\sigma_i:\varepsilon_i(v)=\bandload(t)(v)</eq>
+<eq id="fit">\compliance_i\,\sigma_i+\pointstrain_i+\plasticstrain_i+\prescribed_i(t)=\varepsilon_i(\displacement)</eq>
+<symbols>
+share | $\share_i$ belongs to the point $i$
+sigma | $\sigma_i$ is the stress at the point $i$, in a solid a tensor
+$v$ | any displacement that the supports admit | m
+varepsilon | $\varepsilon_i(v)$ is the total strain at the point $i$ that follows from the displacement $v$
+bandload
+compliance | $\compliance_i$ belongs to the point $i$
+E
+pointstrain
+pointrate
+plasticstrain
+prescribed
+displacement
+t
+</symbols>
+<p>The material yields by the criterion of von Mises with the kinematic hardening of Prager. Plastic flow moves the yield surface by the back stress $\backmodulus\plasticstrain$, and the effective stress is $\effectivestress=\sigma-\backmodulus\plasticstrain$. Let $\operatorname{dev}$ denote the deviator of a tensor and $\|\cdot\|$ its magnitude. At every point and time:</p>
+<eq id="flow">\begin{aligned}&\|\operatorname{dev}\effectivestress\|\le\yieldsize,\\&\|\dot{\plasticstrain}\|\,\operatorname{dev}\effectivestress=\|\operatorname{dev}\effectivestress\|\,\dot{\plasticstrain},\\&\dot{\plasticstrain}=0\ \text{ unless }\ \|\operatorname{dev}\effectivestress\|=\yieldsize\end{aligned}</eq>
+<p>The plastic flow does not change the volume. The second line states that it has the direction of the deviator of the effective stress.</p>
+<symbols>
+effectivestress
+backmodulus | Not negative and constant in time
+yieldsize | It may vary with time
+$\dot{\plasticstrain}$ | rate of the plastic strain | 1/h
+</symbols>
+<p>Plastic strains are continuous in time. A change of load that causes plastic flow is therefore applied over a finite time, however short. The creep rate lies in the band of [[trial-solution]].</p>
+
+<h2>Work of other stresses on the plastic flow</h2>
+<div class="statement">
+<h3>Theorem 1. Plastic work</h3>
+<status kind="proved" by="Part7.Tensor.inner_plastic_nonpos Part7.Tensor.inner_plastic_le"></status>
+<p>Let $a$ be a rate of plastic strain without change of volume.</p>
+<ol>
+<li>If the material with the effective stress $\effectivestress$ flows at the rate $a$ by [[:flow]], and $\|\operatorname{dev}x\|\le\yieldsize$ for a stress $x$, then $(x-\effectivestress):a\le0$.</li>
+<li>If $a$ is any rate without change of volume, and $\|\operatorname{dev}\effectivestress\|\le\yieldsize$, then $(\effectivestress-x):a\le\yieldsize\,\|a\|-x:a$ for every stress $x$.</li>
+</ol>
+</div>
+<symbols>
+$a$ | a rate of plastic strain | 1/h
+$x$ | a stress other than that of the material, for example that of a trial solution | MPa
+</symbols>
+<ol class="proof">
+<li><h4>First part</h4>
+<p>If $a=0$ there is nothing to prove. Otherwise the magnitude of $\operatorname{dev}\effectivestress$ is $\yieldsize$ and $a$ has its direction, so that $\effectivestress:a=\yieldsize\|a\|$. Because $a$ has no change of volume, $x:a=\operatorname{dev}x:a\le\|\operatorname{dev}x\|\,\|a\|\le\yieldsize\|a\|$.</p></li>
+<li><h4>Second part</h4>
+<p>In the same way $\effectivestress:a\le\|\operatorname{dev}\effectivestress\|\,\|a\|\le\yieldsize\|a\|$. Subtraction of $x:a$ gives the statement.</p></li>
+</ol>
+<p>The first part is the principle of maximum plastic work of Hill ([[@hill-1948]]). Of all stresses within the yield surface, the one that causes the flow does the most work on it.</p>
+<figure data-figure="band-flow"></figure>
+<lean name="Part7.Tensor.inner_plastic_nonpos"></lean>
+<lean name="Part7.Tensor.inner_plastic_le"></lean>
+
+<h2>Damage of a material that yields</h2>
+<p>The yield stress is known within limits. The trial solution has a creep rate $\trialrate$ and a plastic strain $\hat p$ that may be chosen freely, as long as its effective stress $\hat\eta=\trialstress-\backmodulus\hat p$ remains within the smallest yield surface. Its plastic flow costs</p>
+<eq id="cost">\flowcost_i(t)=\yieldmax_i\,\|\dot{\hat p}_i\|-\hat\eta_i:\dot{\hat p}_i\;\ge0</eq>
+<symbols>
+trialstress | $\trialstress_i$ belongs to the point $i$
+trialrate | $\trialrate_i$ belongs to the point $i$
+$\hat p_i$ | plastic strain of the trial solution at the point $i$, with the rate $\dot{\hat p}_i$ | none
+$\hat\eta_i$ | effective stress of the trial solution: $\trialstress_i-\backmodulus_i\hat p_i$ | MPa
+yieldmin | $\yieldmin_i$ belongs to the point $i$
+yieldmax | $\yieldmax_i$ belongs to the point $i$
+flowcost | $\flowcost_i$ belongs to the point $i$
+</symbols>
+<div class="statement">
+<h3>Theorem 2. Damage with yielding and variable load</h3>
+<status kind="proved" by="Part7.ductilityExhaustion_le_of_yielding Part7.oneRun_damage_of_yielding"></status>
+<p>Let $\trialfactor\gt0$. Let the material creep in the band and yield by [[:flow]], with a known modulus $\backmodulus_i\ge0$ and with $\yieldmin_i\le\yieldsize_i\le \yieldmax_i$ at all times. Weights $\regionweight_i\ge0$ and the lower limit $\minductility\gt0$ of the ductility are as in Theorem 2 of [[trial-solution]]. The trial solution has the same load and the same prescribed strains. Its plastic strain is continuous, has a rate from the right and no change of volume, and $\|\operatorname{dev}\hat\eta_i\|\le \yieldmin_i$. The integrals exist. With the gap $\gap_i$ that includes the damage,</p>
+<eq id="e2">\begin{aligned}&\sum_i\share_i\regionweight_i\damage_i\\&\;\le\frac1\trialfactor\Bigl(\int_0^{\finaltime}\sum_i\share_i\,(\gap_i+\flowcost_i)\,\dd t+\storedenergy(\hat\rho)\\&\quad+\frac12\sum_i\share_i\,\backmodulus_i\,\|\hat p_i(0)-\plasticstrain_i(0)\|^2\Bigr)\end{aligned}</eq>
+<p>Both may start with any creep strains, plastic strains and residual stress. $\hat\rho$ is the residual stress caused by the difference of their inelastic strains at the start. At points with a single stress the same holds with the stress in place of its deviator and without the condition on the volume.</p>
+</div>
+<symbols>
+trialfactor
+gap | $\gap_i$ belongs to the point $i$
+regionweight | $\regionweight_i$ belongs to the point $i$
+damage | $\damage_i$ belongs to the point $i$ and the time $\finaltime$
+ductility
+minductility | At the point $i$
+finaltime
+storedenergy | $\storedenergy(x)=\frac12\sum_i\share_i\,x_i:\compliance_i\,x_i$ for a stress field $x$
+$\hat\rho$ | residual stress caused in the structure without load by the inelastic strain of the trial solution less that of the material at the time 0 | MPa
+</symbols>
+<ol class="proof">
+<li><h4>Rate of the energy</h4>
+<p>Let $x_i=\trialstress_i-\sigma_i$. As in the proof without yielding,</p>
+<eq>\begin{aligned}\frac{\dd}{\dd t}\storedenergy(x)={}&\sum_i\share_i\,(\trialstress_i-\sigma_i):(\pointrate_i-\trialrate_i)\\&+\sum_i\share_i\,(\trialstress_i-\sigma_i):(\dot{\plasticstrain}_i-\dot{\hat p}_i)\end{aligned}</eq>
+<p>The first sum is at most $\sum_i\share_i\gap_i$ less $\trialfactor$ times the rate of the damage.</p></li>
+<li><h4>Hardening</h4>
+<p>Since $\trialstress-\sigma=(\hat\eta-\effectivestress)+\backmodulus(\hat p-\plasticstrain)$, the second sum has two parts. The part with $\backmodulus$ is the negative rate of an energy of the hardening:</p>
+<eq>\backmodulus\,(\hat p-\plasticstrain):(\dot{\plasticstrain}-\dot{\hat p})=-\frac{\dd}{\dd t}\,\tfrac12\backmodulus\,\|\hat p-\plasticstrain\|^2</eq>
+<p>Here the modulus must be constant in time and equal in both solutions.</p></li>
+<li><h4>Plastic flow</h4>
+<p>The remaining part is $(\hat\eta-\effectivestress):\dot{\plasticstrain}+(\effectivestress-\hat\eta):\dot{\hat p}$. The first term is not positive by Theorem 1 (1), because $\|\operatorname{dev}\hat\eta\|\le \yieldmin\le\yieldsize$. The second is at most $\flowcost$ by Theorem 1 (2), because $\|\operatorname{dev}\effectivestress\|\le\yieldsize\le \yieldmax$.</p></li>
+<li><h4>Integration</h4>
+<p>The sum of both energies is $\storedenergy(\hat\rho)+\frac12\sum\share_i\backmodulus_i\|\hat p_i(0)-\plasticstrain_i(0)\|^2$ at the start and not negative at the end. Integration over the time and division by $\trialfactor$ give [[:e2]].</p></li>
+</ol>
+<p>Plastic flow of the material itself does not increase the bound. What costs is the lack of knowledge of the yield stress: if $\yieldmin=\yieldmax$ and the trial solution flows by [[:flow]] as well, $\flowcost=0$. The sources of this type of argument treat a single known creep law: Leckie and Ponter bounded bodies that creep and yield ([[@leckie-1970]], [[@ponter-1972]]), and Halphen and Nguyen showed that two histories of one such material approach each other in energy ([[@halphen-1975]]).</p>
+<p>In Lean <code>q</code> and <code>a</code> are the rates of creep and of plastic flow, <code>c</code> is the sum of both strains, and <code>H • p</code> is the back stress. In the second theorem <code>D</code> is the deviator for a solid and the identity for a single stress, and <code>g</code> is the rate of the damage.</p>
+<lean name="Part7.ductilityExhaustion_le_of_yielding"></lean>
+<lean name="Part7.oneRun_damage_of_yielding"></lean>
+<h3>Example: a wall heated in cycles</h3><status kind="computed"></status>
+<p>A wall of a single material is divided into six slices. It is free to extend and not to bend. One side is heated and cooled three times. The thermal stress is 1.6 times the lowest yield stress, so that the faces yield at each start-up, and they creep in each dwell with $n=5$. The table gives the creep strain of the cold face, which is in tension, divided by that for the middle creep rate and the lowest yield stress. The most adverse material was sought at the lowest and at the highest yield stress only. The bound is that after the numerical optimisation of the trial solution ([[trial-solution]], step 4). The value without it was not recorded.</p>
+<datatable file="creep-band" name="yielding"></datatable>
+<symbols>
+bandfactor
+n | Here the constant power of the stress in the creep law
+</symbols>
+<p>With a known yield stress the bound is close. A scatter of the yield stress by 10 % increases the excess from 13 % to 71 % for $\bandfactor=1.5$, because the trial solution flows plastically in every cycle and $\flowcost$ is added each time.</p>
+
+<h2>Steady load</h2>
+<p>If load and temperatures are constant, the trial solution may be a stress field that does not change with time and does not creep. It needs no calculation in time.</p>
+<div class="statement">
+<h3>Theorem 3. Bound from a stress field in equilibrium</h3>
+<status kind="proved" by="Part7.Solid.IsMetalRun.harm_le_of_balanced"></status>
+<p>Let $\trialfactor\gt0$ and $\finaltime\gt0$. Let the load $\bandload$, the prescribed strains and the band be constant in time, and let the material creep in the band and yield by [[:flow]] with $\backmodulus_i\ge0$. Let $\balancedstress$ be any stress field that is in equilibrium with the load and satisfies $\|\operatorname{dev}\balancedstress_i\|\le\yieldsize_i$ at all times. Let the gap be that for the stress $\balancedstress_i$ and the creep rate zero, with the damage for the ductility $\minductility$:</p>
+<eq id="steadygap">\gap_i=\max_{(x,y)\in\band_i}\Bigl[(\balancedstress_i-x):y+\trialfactor\,\frac{\regionweight_i\,\bar y}{\minductility}\Bigr]</eq>
+<p>Then the damage calculated with this ductility satisfies, if its integral exists,</p>
+<eq id="e3">\begin{aligned}&\sum_i\share_i\regionweight_i\damage_i\\&\;\le\frac1\trialfactor\Bigl(\finaltime\sum_i\share_i\gap_i+\storedenergy\bigl(\sigma(0)-\balancedstress\bigr)\\&\quad+\frac12\sum_i\share_i\,\backmodulus_i\,\|\plasticstrain_i(0)\|^2\Bigr)\end{aligned}</eq>
+</div>
+<symbols>
+balancedstress | $\balancedstress_i$ belongs to the point $i$
+band | $\band_i$ is that of the point $i$
+$x,\ y$ | any stress and creep rate that the band contains as a pair, in [[:steadygap]] | MPa, 1/h
+$\bar y$ | any creep rate $y$ as an equivalent value: $\sqrt{2/3}$ times its magnitude for a tensor, and $|y|$ for a single stress | 1/h
+</symbols>
+<ol class="proof">
+<li><h4>Rate of the energy</h4>
+<p>Both $\balancedstress$ and $\sigma$ balance the constant load, so that their difference does no work on $\varepsilon(\dot\displacement)$. The derivative of [[:fit]] gives $\compliance\dot\sigma=\varepsilon(\dot\displacement)-\pointrate-\dot{\plasticstrain}$, because the prescribed strains are constant. Hence</p>
+<eq>\frac{\dd}{\dd t}\storedenergy(\sigma-\balancedstress)=\sum_i\share_i\,(\balancedstress_i-\sigma_i):(\pointrate_i+\dot{\plasticstrain}_i)</eq></li>
+<li><h4>Creep and plastic flow</h4>
+<p>By [[:steadygap]] the creep part is at most $\gap_i$ less $\trialfactor$ times the rate of the damage. The plastic part is $(\balancedstress-\effectivestress):\dot{\plasticstrain}-\backmodulus\plasticstrain:\dot{\plasticstrain}$. Its first term is not positive by Theorem 1 (1), and the second is the negative rate of $\tfrac12\backmodulus\|\plasticstrain\|^2$.</p></li>
+<li><h4>Integration</h4>
+<p>$\gap_i$ is constant, so that its integral is $\finaltime\,\gap_i$. The energies are not negative at the end.</p></li>
+</ol>
+<p>The bound consists of a part in proportion to the time and a part that is fixed by the initial state. The first belongs to the load and the second to the initial deviation from $\balancedstress$, for example a residual stress. In Lean <code>D</code> is the deviator for a solid and the identity for a bar, and <code>g</code> is the rate of any quantity that stress and creep rate determine.</p>
+<lean name="Part7.Solid.IsMetalRun.harm_le_of_balanced"></lean>
+
+<h3>Structures of bars</h3><status kind="proved" by="CreepBandNotes.steady_damage"></status>
+<p>Let each point carry one stress, let the ductility be at least $\minductility$ at all points, let the shares add up to 1, and let the uniform stress $\sigma_{\mathrm m}\gt0$ be in equilibrium with the steady load. The prescribed strains are constant, and the material does not yield. Let the creep rate have the sign of the stress and the magnitude $\bandfactor\,\norton\,|\sigma|^n$ at most, with $n\ge1$. With $\trialfactor=\sigma_{\mathrm m}\minductility/n$ and $\balancedstress=\sigma_{\mathrm m}$ the gap is $\bandfactor\norton\sigma_{\mathrm m}^{\,n}\,\trialfactor/\minductility$, and the mean damage is at most</p>
+<eq id="steadyuniform">\finaltime\,\frac{\bandfactor\,\norton\,\sigma_{\mathrm m}^{\,n}}{\minductility}+\frac{n}{\sigma_{\mathrm m}\,\minductility}\,\storedenergy\bigl(\sigma(0)-\sigma_{\mathrm m}\bigr)</eq>
+<symbols>
+$\sigma_{\mathrm m}$ | uniform stress in equilibrium with the load: the mean stress | MPa
+norton | For the middle of the band
+rate
+</symbols>
+<p>Without an initial deviation this is the damage of the uniform stress at the highest creep rate, and parallel bars that start with the uniform stress and have the highest creep rate reach it. In the bound, a thermal or residual stress causes the second term only, and this term does not increase with the duration of the service. The bound is one for the whole damage. The damage that one material accumulates in addition because of a residual stress can exceed the second term.</p>
+<figure data-figure="band-steady"></figure>
+<symbols>
+tred | Here at the mean stress, for the middle creep rate
+</symbols>
+<p>The gap follows from the inequality of the arithmetic and the geometric mean: for a stress $x$ of the magnitude $z\,\sigma_{\mathrm m}$ and the highest creep rate, the bracket in [[:steadygap]] is $\bandfactor\norton\sigma_{\mathrm m}^{\,n}\,\tfrac{\trialfactor}{\minductility}\,z^n\,(n+1-nz)$ at most, and $z^n(n+1-nz)$ has its maximum 1 at $z=1$.</p>
+<symbols>
+$z$ | magnitude of the stress divided by $\sigma_{\mathrm m}$ | none
+</symbols>
+<lean name="CreepBandNotes.steady_damage"></lean>
+
+<h2>Self-equilibrated stress</h2>
+<p>Thermal stresses at steady temperatures and residual stresses of welds are in equilibrium without a load. Creep relaxes them. The stress and the creep rate in this process depend on the material. The energy stored at the start does not.</p>
+<div class="statement">
+<h3>Theorem 4. Creep without a load</h3>
+<status kind="proved" by="Part7.Body.creepWork_le_of_lockedIn Part7.Body.creepStrain_le_of_lockedIn"></status>
+<p>Let no load act on the body, and let its prescribed strains be constant in time. Let it yield by [[:flow]], with a modulus $\backmodulus$ that is not negative and bounded, or not yield at all. The creep law may be any, may differ from point to point and may change with time. The integrals exist.</p>
+<p>(a) The work of the stress on the creep strain in any time $\finaltime\gt0$ is at most the energy $U_0$ that is stored at the start:</p>
+<eq id="e4">\begin{aligned}\int_0^{\finaltime}&\sum_i\share_i\,\sigma_i:\pointrate_i\,\dd t\le U_0,\\ U_0&=\storedenergy(\sigma(0))+\frac12\sum_i\share_i\,\backmodulus_i\,\|\plasticstrain_i(0)\|^2\end{aligned}</eq>
+<p>(b) Let the creep rate have the direction of the stress deviator, and let its equivalent value be at most $\uppercurve(\mises)$, where $\uppercurve$ does not decrease. Then for every stress $\sigma_*\gt0$ with $\uppercurve(\sigma_*)\ge0$ the mean equivalent creep strain of a region with the share $\share_{\mathrm r}\gt0$ of the volume is at most</p>
+<eq id="e5">\frac{U_0}{\sigma_*\,\share_{\mathrm r}}+\finaltime\,\uppercurve(\sigma_*)</eq>
+</div>
+<symbols>
+$U_0$ | energy stored at the start per volume of the body: elastic energy and that of the hardening | MPa = MJ/m³
+mises | At a point
+uppercurve | For equivalent stress and equivalent creep rate
+$\sigma_*$ | stress that is chosen freely | MPa
+$\share_{\mathrm r}$ | share of the region in the volume of the body | none
+</symbols>
+<ol class="proof">
+<li><h4>Rate of the energy</h4>
+<p>The stress is in equilibrium with zero load and does no work on $\varepsilon(\dot\displacement)$. So $\frac{\dd}{\dd t}\storedenergy(\sigma)=-\sum_i\share_i\,\sigma_i:(\pointrate_i+\dot{\plasticstrain}_i)$.</p></li>
+<li><h4>Plastic flow</h4>
+<p>The flow has the direction of $\operatorname{dev}\effectivestress$, so that $\effectivestress:\dot{\plasticstrain}\ge0$ and $\sigma:\dot{\plasticstrain}\ge\backmodulus\plasticstrain:\dot{\plasticstrain}$. The right side is the rate of $\tfrac12\backmodulus\|\plasticstrain\|^2$. Hence</p>
+<eq>\begin{aligned}&\frac{\dd}{\dd t}\Bigl(\storedenergy(\sigma)+\frac12\sum_i\share_i\,\backmodulus_i\,\|\plasticstrain_i\|^2\Bigr)\\&\quad\le-\sum_i\share_i\,\sigma_i:\pointrate_i\end{aligned}</eq>
+<p>Integration gives (a), since the energy at the end is not negative.</p></li>
+<li><h4>Creep strain</h4>
+<p>In (b) the work rate is $\sigma:\pointrate=\mises\,\equivalentrate$. Where $\mises\ge \sigma_*$, $\sigma_*\,\equivalentrate\le\sigma:\pointrate$. Where $\mises\lt \sigma_*$, $\sigma_*\,\equivalentrate\le \sigma_*\,\uppercurve(\sigma_*)$. In both cases</p>
+<eq>\sigma_*\,\equivalentrate\le\sigma:\pointrate+\sigma_*\,\uppercurve(\sigma_*)</eq>
+<p>This is integrated over the time and summed over the region. The work outside the region is not negative, so that the work in the region is at most $U_0$. Division by $\sigma_*\,\share_{\mathrm r}$ gives [[:e5]].</p></li>
+</ol>
+<symbols>
+equivalentrate
+</symbols>
+<p>The mean creep strain divided by the lower limit of the ductility bounds the mean damage of the region. In Lean the statement is that for a continuous body, with integrals over the volume in place of the sums. A structure of points is the case in which the volume is concentrated in points.</p>
+<lean name="Part7.Body.creepWork_le_of_lockedIn"></lean>
+<lean name="Part7.Body.creepStrain_le_of_lockedIn"></lean>
+
+<h3>Example: a held bar with a short region that creeps</h3><status kind="proved" by="CreepBandNotes.short_region CreepBandNotes.relaxing_rate"></status>
+<p>A bar is held at its ends. A short region of the length $l_1$ and the area $A_1$ creeps, and the remainder, with the length $l_2$, the area $A_2$ and the same Young's modulus, does not. The stress in the region falls from $\sigma_0$ to $\sigma$ while its creep strain grows to $\pointstrain$. Equal forces and the fixed total length give</p>
+<eq id="followupstress">\pointstrain=\frac{\followup\,(\sigma_0-\sigma)}{E},\qquad \followup=1+\frac{A_1\,l_2}{A_2\,l_1}</eq>
+<p>and the elastic energy of the whole bar is $\followup\,\sigma^2/(2E)$ times the volume of the region. The remainder of the bar shortens as the stress falls and strains the region further. For $\pointrate=\norton\sigma^n$ with $n\gt1$ the creep strain</p>
+<eq id="followupstrain">\begin{aligned}&\frac{\pointstrain(t)}{\followup\,\sigma_0/E}=1-\left(1+\frac{n-1}{\followup}\,\frac{t}{\tred}\right)^{-1/(n-1)}\\&\tred=\frac{1}{E\,\norton\,\sigma_0^{\,n-1}}\end{aligned}</eq>
+<p>starts from zero and has the rate $\norton\,(\sigma_0-E\pointstrain/\followup)^n$, as [[:followupstress]] requires. Theorem 4 (b) gives, with $U_0/\share_{\mathrm r}=\followup\sigma_0^2/(2E)$ and the highest creep rate of the band, for every $\sigma_*\gt0$</p>
+<eq id="energybound">\pointstrain(t)\le\frac{\followup\,\sigma_0^2}{2\,E\,\sigma_*}+t\,\bandfactor\,\norton\,\sigma_*^n</eq>
+<symbols>
+followup | Of the region
+$\sigma_0$ | stress in the region at the start | MPa
+$l_1,\ l_2$ | length of the region and of the remainder of the bar | m
+$A_1,\ A_2$ | area of the region and of the remainder of the bar | m²
+tred | At the initial stress $\sigma_0$ of the region
+</symbols>
+<figure data-figure="band-residual"></figure>
+<p>Under a dead load the scatter of the creep rate by $\bandfactor^2$ between the lowest and the highest rate appears in full in the creep strain. A stress that relaxes gives at most the creep strain $\followup\sigma_0/E$ with any creep rate. The influence of the scatter decreases as the stress relaxes. For $n=6$ and $\bandfactor=2$ the creep strain with the highest creep rate is 4 times that with the lowest at the start. The ratio is 2.1 when the stress at the middle creep rate has fallen by 20 %, 1.3 at 50 % and 1.1 at 70 %. For a small exponent the decrease is slower: for $n=2$ the ratio at 50 % is 2.0.</p>
+<lean name="CreepBandNotes.short_region"></lean>
+<lean name="CreepBandNotes.relaxing_rate"></lean>
+
+<h3>Factor on the creep rate</h3><status kind="proved" by="Part7.Solid.IsMetalRun.faster"></status>
+<p>Under a steady load and steady temperatures, and with a yield stress that is constant in time, let one material creep $\lambda\gt0$ times as fast as another at every stress. Both yield in the same way. Then the history of the slower material, read at the time $\lambda t$, is a history of the faster one at the time $t$. One calculation up to the time $\lambda\finaltime$ therefore gives the results up to the time $\finaltime$ for the factor $\lambda$, if this factor is common to all points. In the graph the curves for the two limits of the band are the same curve, displaced along the logarithmic axis of time.</p>
+<symbols>
+$\lambda$ | factor between the creep rates of two materials at equal stress | none
+</symbols>
+<lean name="Part7.Solid.IsMetalRun.faster"></lean>
+
+<h2>Limits</h2>
+<ul>
+<li>Theorem 2 needs a modulus $\backmodulus$ that is known, and hardening in proportion to the plastic strain. A yield surface that grows is covered only as far as it remains between the two limits.</li>
+<li>In Theorem 3 the stress field has to lie within the yield surface before hardening. Load and temperatures are constant.</li>
+<li>In Theorem 4 the temperatures are steady. A new start-up with yielding restores thermal stress and stores new energy.</li>
+<li>The elastic energy is that of the whole body. If the region is a small part of it, $U_0/\share_{\mathrm r}$ is large and the bound is wide.</li>
+<li>Elastic constants that change in service are treated in [[changing-properties]].</li>
+</ul>
+
+<h2>Exercises</h2>
+<div class="box"><h3>Exercise 1</h3>
+<p>Two equal bars carry a steady load with the mean stress $\sigma_{\mathrm m}$. Residual stress adds $\tfrac12\sigma_{\mathrm m}$ to one bar and subtracts it from the other. The exponent is $n=6$. After which time does the second term of [[:steadyuniform]] no longer exceed the first?</p>
+<details class="more"><summary>Solution</summary>
+<p>The energy is $\storedenergy=\tfrac12\cdot\tfrac14\sigma_{\mathrm m}^2/E$ per volume. The second term is $\frac{6}{\sigma_{\mathrm m}\minductility}\cdot\frac{\sigma_{\mathrm m}^2}{8E}=\frac{3}{4}\,\frac{\sigma_{\mathrm m}}{E\,\minductility}$. The first is $\frac{\finaltime}{\tred}\,\bandfactor\,\frac{\sigma_{\mathrm m}}{E\,\minductility}$ with the redistribution time at $\sigma_{\mathrm m}$ for the middle creep rate. They are equal at $\finaltime=\tfrac34\,\tred/\bandfactor$. For a longer service the part of the load dominates.</p></details></div>
+<div class="box"><h3>Exercise 2</h3>
+<p>A residual stress of 200 MPa acts in a region with $\followup=3$ and $E=160$ GPa. What is the largest creep strain that it can cause? Compare it with the first term of [[:energybound]] for $\sigma_*=\sigma_0/2$ and for $\sigma_*=\sigma_0$.</p>
+<details class="more"><summary>Solution</summary>
+<p>By [[:followupstress]] the creep strain is at most $\followup\sigma_0/E=3\cdot200/160\,000=0.375$ %, when the stress has relaxed to zero. In [[:energybound]] the first term for $\sigma_*=\sigma_0/2$ is $\followup\sigma_0/E$ as well. The second term is then $t\,\bandfactor\norton(\sigma_0/2)^n$ and is added to it. For $\sigma_*=\sigma_0$ the first term is half this value, but the second is larger by the factor $2^n$.</p></details></div>
+
+<h2>References</h2>
+<references>
+leckie-1970 | Only the abstract or later descriptions were read.
+ponter-1972
+halphen-1975
+</references>
