@@ -165,16 +165,16 @@ $\boldsymbol n$ | direction of the stress deviator and of the creep rate, a tens
 <li>A solution is calculated with a creep rate in the middle of the band.</li>
 <li>The sensitivity $a_i(t)$ of the quantity to a small increment of creep strain at the point $i$ and the time $t$ is calculated from a linear problem that is solved backwards in time:
 <eq id="adjoint">\begin{aligned}&-\dot b_i=H_i(t)\,a_i,\qquad b_i(\finaltime)=0\\&a=\sigma_P+\rho(b)\end{aligned}</eq>
-A material with the highest creep rate where $a_i:\pointrate_i\gt0$ and with the lowest elsewhere is an adverse material in the band. Its solution gives new slopes and sensitivities, and the step is repeated two or three times. The result is the <em>most adverse material found</em>.</li>
-<li>The trial solution is the creep strain of this material plus $\trialfactor b_i$, and $\trialfactor$ is varied until the bound is least. This requires no further solution.</li>
+A material with the highest creep rate where $a_i:\pointrate_i\gt0$ and with the lowest elsewhere is an adverse material in the band. Its solution gives new slopes and sensitivities, and the step is repeated two or three times. The result is the <em>most adverse material found</em>. It serves to assess how close the bound is.</li>
+<li>The trial solution is the creep strain of the solution of step 1 plus $\trialfactor b_i$ with the $b_i$ of the same solution, and $\trialfactor$ is varied until the bound is least. This requires no further solution.</li>
 <li>For a wide band the creep rates of the trial solution at all points and times are then varied by numerical optimisation, so that the bound decreases further. The optimisation may be stopped at any time, because every trial solution gives a bound.</li>
 </ol>
 <p>Equation [[:adjoint]] is that for a displacement. For the damage, $\sigma_P$ is replaced by $\regionweight_iN_i/\minductility$.</p>
 <symbols>
 $a_i$ | sensitivity of the quantity to creep strain at the point $i$ | none
 $b_i$ | creep strain of the linear problem at the point $i$, per unit of $\trialfactor$ | 1/MPa
-$H_i$ | slope of the creep rate with the stress in the solution of step 1 | 1/(MPa h)
-$N_i$ | slope of the equivalent creep rate with the creep rate in the solution of step 1: for a single stress the sign of the creep rate, for a tensor $\sqrt{2/3}$ times its direction | none
+$H_i$ | slope of the creep rate with the stress in the solution of step 1, and in step 2 in the solution of the material concerned | 1/(MPa h)
+$N_i$ | slope of the equivalent creep rate with the creep rate, in the same solution as $H_i$: for a single stress the sign of the creep rate, for a tensor $\sqrt{2/3}$ times its direction | none
 $\rho(b)$ | residual stress that the creep strain $b$ leaves in the structure without load, per unit of $\trialfactor$ | none
 </symbols>
 <p>In the graph the trial solution is simpler. It creeps at the rate of a material at a stress that is reduced in proportion to $\trialfactor$, as the exact choice for the bar does. For a small $\trialfactor$ the gap is divided by a small number, and for a large one the additional load distorts the solution.</p>

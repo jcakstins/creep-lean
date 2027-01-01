@@ -2,7 +2,7 @@
 <p class="lead">The creep rate of a material lies between a lower and an upper curve. A component is calculated twice: with the lower curve at every point, and with the upper curve at every point. This page proves for which structures the creep strain of every material between the curves lies between the two solutions. It also shows a section of three fibres for which it does not.</p>
 
 <h2>Model</h2>
-<p>The structure consists of points that carry one stress each, such as bars, fibres of a beam or rings of a shaft. All strains follow from a single displacement $\displacement$. At each point the direction in which the strain grows with $\displacement$ is called positive. Examples are bars in parallel, which all have the same strain, a shaft in torsion, in which the strain is proportional to the radius, and a beam that bends about a fixed axis. Equilibrium, compatibility and the band of creep rates are</p>
+<p>The structure consists of points that carry one stress each, such as bars, fibres of a beam or rings of a shaft. All strains follow from a single displacement $\displacement$. At each point the direction in which the strain grows with $\displacement$ is called positive. Examples are bars in parallel, which all have the same strain, a shaft in torsion, in which the strain is proportional to the radius, and a beam that bends about a fixed axis. In a shaft the shear stress, the shear strain and the shear modulus take the places of $\sigma_i$, the strain and $E_i$. Equilibrium, compatibility and the band of creep rates are</p>
 <eq id="balance">\sum_i \share_i\,b_i\,\sigma_i = \bandload(t)</eq>
 <eq id="fit">\frac{\sigma_i}{E_i} + \pointstrain_i + \prescribed_i(t) = b_i\,\displacement</eq>
 <eq id="curves">\lowercurve_i(\sigma_i,t) \le \pointrate_i \le \uppercurve_i(\sigma_i,t)</eq>
@@ -74,7 +74,7 @@ $\pointrate_i^{-},\ \pointrate_i^{+}$ | creep rate at the point $i$ in the slow 
 <h3>Range of the stress</h3><status kind="proved" by="Part7.oneParameter_stress_mem"></status>
 <p>The stresses of the two solutions do not enclose the stress of the material. By [[:fit]] and [[:e1]], under the conditions of Theorem 1,</p>
 <eq id="range">\begin{aligned}\sigma_i&\le\sigma_i^{+}+E_i\,(\pointstrain_i^{+}-\pointstrain_i^{-})\\ \sigma_i&\ge\sigma_i^{-}-E_i\,(\pointstrain_i^{+}-\pointstrain_i^{-})\end{aligned}</eq>
-<p>For the upper limit, $\sigma_i=E_i(b_i\displacement-\pointstrain_i-\prescribed_i)$ is at most $E_i(b_i\displacement^{+}-\pointstrain_i^{-}-\prescribed_i)$, and this is the right side. The range is wide if the two solutions differ by a large creep strain. In the graph the stress of the selected material leaves the range between the two stresses, and its creep strain remains between the two creep strains.</p>
+<p>For the upper limit, $\sigma_i=E_i(b_i\displacement-\pointstrain_i-\prescribed_i)$ is at most $E_i(b_i\displacement^{+}-\pointstrain_i^{-}-\prescribed_i)$, and this is the right side. The range is wide if the two solutions differ by a large creep strain. In the graph the stress of bar 1 leaves the range between the two stresses if the bars differ in their position in the band. Its creep strain remains between the two creep strains.</p>
 <figure data-figure="band-bars"></figure>
 <symbols>
 bandfactor
@@ -119,7 +119,7 @@ $C$ | set of the points that are in compression or are entering it | none
 $a$ | part of the sum $\sum W_ib_i\pointrate_i$ from the points of $C$ | MPa/h
 $W_C$ | part of the stiffness $W$ from the points of $C$ | MPa
 </symbols>
-<p>The condition on the initial stress is needed. Let two bars carry no load, and let a prescribed strain place the first in tension and the second in compression. Both stresses relax. If the second bar creeps slowly, the first bar has to remove the whole difference of their lengths, and its damage is larger than with the highest creep rate in both bars. Thermal stress and residual stress are treated in [[yielding-and-residual-stress]].</p>
+<p>The condition on the initial stress is needed. Let two equal bars carry no load, and let a prescribed strain place the first in tension and the second in compression. Both stresses relax. In compression the upper curve gives the creep rate of the smallest magnitude, so that the fast solution underestimates the damage of the second bar. Let the creep rate be proportional to the stress and known within a factor of 2 to both sides. In the fast solution the magnitude of the creep strain of the second bar after complete relaxation is 0.4 times its elastic strain at the start. If both bars creep at the rate of the largest magnitude, it is equal to this elastic strain. The rate of the largest magnitude in both bars is not the most adverse case for the first bar: it gives 1.0 times the elastic strain at the start, against 1.6 times in the fast solution. Thermal stress and residual stress are treated in [[yielding-and-residual-stress]].</p>
 <p>In Lean <code>P</code> is the constant load, <code>e</code> are the prescribed strains and <code>δ</code>, <code>δmin</code> the ductility and its lower limit. That the integral of the damage exists is a condition there.</p>
 <lean name="Part7.oneParameter_tension"></lean>
 <lean name="Part7.oneParameter_damage"></lean>
@@ -137,7 +137,7 @@ $R_{ij}$ | redistribution matrix: total strain at the point $i$ for a unit creep
 <div class="statement">
 <h3>Theorem 3. Necessary and sufficient condition</h3>
 <status kind="proved" by="Part7.twoRunsBound_iff Part7.exists_twoRunsBound_iff_splits"></status>
-<p>Let all $E_i$ and $W_i$ be positive, and let $R$ be a projection that is symmetric in the elastic energy. Let a positive direction $s_i=\pm1$ be chosen at each point.</p>
+<p>Let all $E_i$ and $W_i$ be positive, and let $R$ be a projection that is symmetric in the elastic energy. Let a positive direction $s_i=\pm1$ be chosen at each point. Stress, creep strain and creep rate at the point $i$ are counted in this direction, and the lower and the upper curve are those of the creep rate counted in this way.</p>
 <ol>
 <li>In these directions the slow and the fast solution bound the creep strain of every material in the band, for every stress history $\sigma^{\mathrm{el}}_i$ and every pair of curves that do not decrease with the stress, if and only if $s_is_jR_{ij}\ge0$ for all $i\ne j$.</li>
 <li>Directions with this property exist if and only if the points fall into groups, with $R_{ij}=b_iW_jb_j$ within a group for some numbers $b_i$, and $R_{ij}=0$ between groups. Each group then behaves as a structure with one displacement, independent of the others.</li>
@@ -155,7 +155,7 @@ $s_i$ | chosen positive direction at the point $i$: 1 or $-1$ | none
 <li><h4>Groups</h4>
 <p>Let the directions be chosen so that no $R_{ij}$ is negative. Two points belong to one group if $R_{ij}\gt0$. This relation is symmetric by the symmetry of $R$, and it is transitive because $R_{ik}=\sum_eR_{ie}R_{ek}\ge R_{ij}R_{jk}$.</p></li>
 <li><h4>One displacement in each group</h4>
-<p>Every column $x$ of $R$ satisfies $Rx=x$. Let $x$ and $y$ be two columns of one group. They are positive within the group and zero outside. Let $\lambda$ be the smallest ratio $x_k/y_k$ in the group. Then $z=x-\lambda y$ is not negative, and it is zero at one point $k$ of the group. From $0=z_k=\sum_eR_{ke}z_e$ and $R_{ke}\gt0$ it follows that $z=0$ in the whole group. So all columns of a group are multiples of one column $b$, and with the symmetry $R_{ij}=b_iW_jb_j$ up to a constant that is included in $b$. This is a known property of projections without negative entries ([[@flor-1969]]). Conversely, a matrix of this form satisfies the condition with $s_i$ equal to the sign of $b_i$.</p></li>
+<p>Every column $x$ of $R$ satisfies $Rx=x$. Let $x$ and $y$ be two columns of one group. They are positive within the group and zero outside. Let $\lambda$ be the smallest ratio $x_k/y_k$ in the group. Then $z=x-\lambda y$ is not negative, and it is zero at one point $k$ of the group. From $0=z_k=\sum_eR_{ke}z_e$ and $R_{ke}\gt0$ it follows that $z=0$ in the whole group. So all columns of a group are multiples of one column $b$. A point with $R_{ii}=0$ has a column of zeros and forms a group of its own, with $b_i=0$. With the symmetry, $R_{ij}=b_iW_jb_j$ up to a constant that is included in $b$. This is a known property of projections without negative entries ([[@flor-1969]]). Conversely, a matrix of this form satisfies the condition with $s_i$ equal to the sign of $b_i$.</p></li>
 </ol>
 <symbols>
 $x,\ y$ | two columns of $R$ in one group, with the entries $x_k$ and $y_k$ | none
@@ -163,7 +163,7 @@ $\lambda$ | smallest ratio $x_k/y_k$ in the group | none
 $z$ | $x-\lambda y$ | none
 $e$ | index of a point | none
 </symbols>
-<p>The condition contains the elastic stiffness only, so that it can be tested before any creep calculation. A section of fibres at three or more depths that is free to extend and to bend does not satisfy it for any choice of directions (<code>Part7.section_not_twoRunsBound</code>). In a solid with several stress components at each point there is no such test. In Lean <code>TwoRunsBound</code> is the property in part 1, and <code>couplingOf</code> is the matrix $E_i(R_{ij}-\delta_{ij})$ of [[:coupling]], where $\delta_{ij}$ is 1 for $i=j$ and 0 otherwise.</p>
+<p>The condition contains the elastic stiffness only, so that it can be tested before any creep calculation. A section of fibres at three or more depths that is free to extend and to bend does not satisfy it for any choice of directions (<code>Part7.section_not_twoRunsBound</code>). For a solid with several stress components at each point no such test is available. In Lean <code>TwoRunsBound</code> is the property in part 1, and <code>couplingOf</code> is the matrix $E_i(R_{ij}-\delta_{ij})$ of [[:coupling]], where $\delta_{ij}$ is 1 for $i=j$ and 0 otherwise.</p>
 <symbols>
 $\delta_{ij}$ | 1 for $i=j$ and 0 otherwise | none
 </symbols>
@@ -195,7 +195,7 @@ $\gamma$ | $(2/(1+q))^{1/n}$ | none
 <li><h4>Time before the steady state for $n=1$</h4>
 <p>With the redistribution matrix of three equal fibres</p>
 <eq>R=\frac16\begin{pmatrix}5&2&-1\\2&2&2\\-1&2&5\end{pmatrix}</eq>
-<p>equation [[:coupling]] gives one equation for $x$, which starts from zero. In the unit $\tred$ of time it is $6\,\dot x=(1-q)-(5+q)\,x$. Hence $x$ increases from 0 to $(1-q)/(5+q)$, and $1+x$ tends to $6/(5+q)$. The creep strain of fibre 1 is the integral of $1+x$, which is larger than that of 1.</p></li>
+<p>equation [[:coupling]] gives one equation for $x$, which starts from zero. In the unit $1/(E\norton)$ of time, in which a fibre with the creep rate $\norton\sigma$ creeps by its elastic strain, it is $6\,\dot x=(1-q)-(5+q)\,x$. Hence $x$ increases from 0 to $(1-q)/(5+q)$, and $1+x$ tends to $6/(5+q)$. The creep strain of fibre 1 is the integral of $1+x$, which is larger than that of 1.</p></li>
 </ol>
 <p>The entry $-\tfrac16$ of $R$ is the cause. Creep of fibre 3 unloads fibre 1, because the section rotates. A slow fibre 3 therefore restrains its side, and fibre 1 creeps faster.</p>
 <figure data-figure="band-fibres"></figure>
@@ -205,7 +205,7 @@ $\gamma$ | $(2/(1+q))^{1/n}$ | none
 
 <h2>Limits</h2>
 <ul>
-<li>Theorems 1 and 2 need one stress at each point and one displacement. A thick tube under internal pressure is of this kind if its material is incompressible and the tube is long.</li>
+<li>Theorems 1 and 2 need one stress at each point and one displacement. A thick tube under internal pressure is of this kind if it is long and does not extend, and if its material is incompressible in elastic strain and in creep.</li>
 <li>Both curves must not decrease with the stress.</li>
 <li>Theorem 1 bounds the creep strain, not the magnitude of the creep rate at each moment.</li>
 <li>Theorem 2 is not valid for loads that vary or for points in compression at the start.</li>

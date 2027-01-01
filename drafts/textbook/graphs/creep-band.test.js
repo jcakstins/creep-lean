@@ -49,7 +49,11 @@ test("the two solutions bound the creep strain of every material of the page", (
   const times = range(0, 24).map((i) => 2 * (i / 24) ** 2);
   for (const { F, n } of settings(M.figures["band-bars"])) {
     const lo = M.barRun(F, n, (f) => 1 / f, times), hi = M.barRun(F, n, (f) => f, times);
-    for (const f of Object.values(M.MATERIAL)) M.barRun(F, n, f, times).forEach((c, j) => c.forEach((x, i) => assert.ok(x >= lo[j][i] - 1e-5 && x <= hi[j][i] + 1e-5, `F ${F} n ${n}`)));
+    for (const f of Object.values(M.MATERIAL)) M.barRun(F, n, f, times).forEach((c, j) => {
+      c.forEach((x, i) => assert.ok(x >= lo[j][i] - 1e-5 && x <= hi[j][i] + 1e-5, `F ${F} n ${n}`));
+      const s = M.THREE.stress(M.BARS, c)[0];
+      assert.ok(s >= 0 && s <= 3, `the stress ${s} lies within the axis`);
+    });
   }
 });
 
@@ -59,6 +63,15 @@ test("the mean creep strain under a steady load lies below the bound from the un
     const el = [1 + s, 1 - s], path = solve((t, y) => { const r = M.PAIR.stress(el, y).map((x, i) => f[i] * M.power(x, n)); return [...r, ...r.map(Math.abs)]; }, [0, 0, 0, 0], times, { small: 1e-4 });
     path.forEach((y, i) => assert.ok((y[2] + y[3]) / 2 <= F * times[i] + (n * s * s) / 2 + 1e-5, `s ${s} n ${n} F ${F}`));
   }
+});
+
+test("the numbers of the text on the influence of the scatter", () => {
+  // creep strain over the largest one, at the time x in units of Z tred: the stress has fallen by this share
+  const share = (x, n) => M.relaxing(x, n, 1), ratio = (fallen, n) => { const x = ((1 - fallen) ** (1 - n) - 1) / (n - 1); near(share(x, n), fallen, 1e-9); return share(2 * x, n) / share(x / 2, n); };
+  for (const [n, fallen, printed] of [[6, 1e-6, 4], [6, 0.2, 2.1], [6, 0.5, 1.3], [6, 0.7, 1.1], [2, 0.5, 2.0]]) assert.ok(Math.abs(ratio(fallen, n) - printed) < 0.05, `n ${n}, ${fallen}: ${ratio(fallen, n)}`);
+  // two bars without a load: after complete relaxation the creep strains remove the misfit 2 in proportion to the creep rates
+  const ends = (k1, k2) => M.creep(M.PAIR, [1, -1], (i, s) => (i ? k2 : k1) * s, [0, 60])[1];
+  for (const [k1, k2, c1, c2] of [[2, 0.5, 1.6, -0.4], [2, 2, 1, -1]]) { const c = ends(k1, k2); close(c[0], c1, 1e-4); close(c[1], c2, 1e-4); }
 });
 
 test("the energy between two histories falls if the creep rate depends on the stress only", () => {

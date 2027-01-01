@@ -141,7 +141,7 @@
       const P = k => times.map((t, i) => [t, k[i][0]]), stress = k => times.map((t, i) => [t, THREE.stress(BARS, k[i])[0]]);
       a.area([...P(lo), ...P(hi).reverse()], { colour: "blue" });
       a.line(P(lo), { colour: "gold" }); a.line(P(hi), { colour: "red" }); a.line(P(c), { colour: "ink", dash: true });
-      const b = g.axes({ x: { from: 0, to: 2, ticks: ticks(0, 0.5, 1, 1.5, 2), label: "time, [[$t]]/[[$tred]]" }, y: { from: 0, to: 2, ticks: ticks(0, 0.5, 1, 1.5, 2), label: "(b) stress of bar 1" }, box: box(g, 1) });
+      const b = g.axes({ x: { from: 0, to: 2, ticks: ticks(0, 0.5, 1, 1.5, 2), label: "time, [[$t]]/[[$tred]]" }, y: { from: 0, to: 3, ticks: ticks(0, 1, 2, 3), label: "(b) stress of bar 1" }, box: box(g, 1) });
       b.line(stress(lo), { colour: "gold" }); b.line(stress(hi), { colour: "red" }); b.line(stress(c), { colour: "ink", dash: true });
     },
     legend: () => [["line", "gold", "slow solution: lowest creep rate in all bars"], ["line", "red", "fast solution: highest creep rate in all bars"], ["dash", "ink", "selected material in the band"], ["area", "blue", "range of Theorem 1"]],
@@ -266,7 +266,7 @@
     },
     legend: () => [["line", "blue", "bound of [[:steadyuniform]]"], ["line", "red", "highest creep rate in both bars"], ["line", "gold", "highest rate in bar 1, lowest in bar 2"], ["line", "ink", "middle creep rate"], ["dash", "soft", "highest creep rate without the residual stress"]],
     values: ({ s, n, F }) => [[num(F * 3, 2), "contribution of the load at the time 3 [[$tred]]"], [num(n * s * s / 2, 2), "contribution of the initial state, at all times"]],
-    caption: () => "Calculated on this page. Two equal bars in parallel carry a steady load. A residual stress is added in bar 1 and subtracted in bar 2. The creep rate has the direction of the stress and is at most [[$bandfactor]] [[$norton]] |[[$sigma]]|^{[[$n]]}. The bound uses the uniform stress of the load as the field in equilibrium. Creep strains are divided by the elastic strain at the mean stress. The mean creep strain divided by the ductility is the mean damage."
+    caption: () => "Calculated on this page. Two equal bars in parallel carry a steady load. A residual stress is added in bar 1 and subtracted in bar 2. The creep rate has the direction of the stress and is at most [[$bandfactor]] [[$norton]] |[[$sigma]]|^{[[$n]]}. The bound uses the uniform stress of the load as the field in equilibrium. Creep strain is here the accumulated magnitude, also in a bar that is in compression at first. It is divided by the elastic strain at the mean stress. Its mean divided by the ductility is the mean damage."
   });
 
   Book.figure("band-residual", {

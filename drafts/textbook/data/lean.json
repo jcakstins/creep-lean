@@ -12864,6 +12864,22 @@
   ],
   "example": ""
  },
+ "Part7.Example.harm_of_yielding": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Example/Metal.lean",
+  "line": 226,
+  "doc": "The conditions of `P6` hold in two bars, and with them those of `P1`. The harm is the creep\nstrain. The trial starts with the plastic strain 1/4 in both bars, which stores the energy 1/32.",
+  "statement": "Part7.Example.harm_of_yielding {T : ℝ} (hT : 0 ≤ T) (hT1 : T ≤ 1) :\n  T / 2 + T ^ 2 / 4 ≤ 77 * T / 16 + 1 / 32",
+  "rests": [],
+  "needs": [
+   "0 ≤ T",
+   "T ≤ 1"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
  "Part7.Example.stress_two_runs": {
   "kind": "theorem",
   "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Example/TwoBars.lean",
@@ -13169,6 +13185,22 @@
   "traps": [],
   "example": "CreepBandNotes.Example.steady_damage_applies"
  },
+ "Part7.Solid.IsTrialRun": {
+  "kind": "structure",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Metal.lean",
+  "line": 158,
+  "doc": "**A trial run** with creep at any rate `q` and plastic flow at any rate `a` that keeps the\nstress less the back stress within `R`.",
+  "statement": "Part7.Solid.IsTrialRun.{u_1, u_2, u_3} {ι : Type u_1} {U : Type u_2} {V : Type u_3} [Fintype ι]\n  [AddCommGroup U] [_root_.Module ℝ U] [NormedAddCommGroup V] [InnerProductSpace ℝ V]\n  (B : Part7.Solid ι U V) (D : V → V) (H : ι → ℝ) (R : ι → ℝ → ℝ) (Q : ℝ → U →ₗ[ℝ] ℝ)\n  (m : ι → ℝ → V) (T : ℝ) (u : ℝ → U) (σ c q p a : ι → ℝ → V) : Prop where\n  toIsRun : B.IsRun Q m T u σ c fun i t => q i t + a i t\n  contp : ∀ (i : ι), ContinuousOn (p i) (Set.Icc 0 T)\n  ratep : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, HasDerivWithinAt (p i) (a i t) (Set.Ioi t) t\n  flows : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, Part7.TrialFlowsAt D (H i) (R i t) (σ i t) (p i t) (a i t)",
+  "rests": [
+   "Part7.TrialFlowsAt",
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.IsRun"
+  ],
+  "needs": [],
+  "traps": [],
+  "example": "Part7.Example.block_metal_trial"
+ },
  "Part7.Solid.energy": {
   "kind": "def",
   "file": "series/papers/part-7-bounding-creep-data/lean/Part7/OneRun.lean",
@@ -13348,6 +13380,17 @@
   "traps": [],
   "example": "Part7.Example.block_S"
  },
+ "Part7.TrialFlowsAt": {
+  "kind": "structure",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Metal.lean",
+  "line": 46,
+  "doc": "**Plastic flow of a trial at one point and instant.** It may have any rate and any direction in\nwhich `D` works, but the stress less the back stress stays within `R`.",
+  "statement": "Part7.TrialFlowsAt.{u_1} {V : Type u_1} [NormedAddCommGroup V] [InnerProductSpace ℝ V] (D : V → V)\n  (H R : ℝ) (x p a : V) : Prop where\n  works : ∀ (y : V), inner ℝ (D y) a = inner ℝ y a\n  below : ‖D (x - H • p)‖ ≤ R",
+  "rests": [],
+  "needs": [],
+  "traps": [],
+  "example": "Part7.Example.block_metal_trial"
+ },
  "Part7.TwoRunsBound": {
   "kind": "def",
   "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Failure.lean",
@@ -13488,6 +13531,17 @@
    "division"
   ],
   "example": ""
+ },
+ "Part7.flowCost": {
+  "kind": "def",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Metal.lean",
+  "line": 100,
+  "doc": "What the plastic flow of the trial costs at one point: nothing if the trial yields as the metal\ndoes, and the scatter of the yield stress times the plastic rate if it yields at `Rmin`.",
+  "statement": "Part7.flowCost.{u_1} {V : Type u_1} [NormedAddCommGroup V] [InnerProductSpace ℝ V] (H Rmax : ℝ)\n  (x p a : V) : ℝ :=\n  Rmax * ‖a‖ - inner ℝ (x - H • p) a",
+  "rests": [],
+  "needs": [],
+  "traps": [],
+  "example": "Part7.Example.block_cost"
  },
  "Part7.gapLE_zero_of_monotone": {
   "kind": "theorem",
@@ -13708,6 +13762,44 @@
    "division"
   ],
   "example": "CreepBandNotes.Example.steady_damage_applies"
+ },
+ "Part7.oneRun_damage_of_yielding": {
+  "kind": "theorem",
+  "file": "series/papers/part-7-bounding-creep-data/lean/Part7/Metal.lean",
+  "line": 170,
+  "doc": "**P6 (one run bounds the harm of a metal that creeps and yields, in any model).** The metal\ncreeps in the band `M` and yields at a value `R` between `Rmin` and `Rmax`, with the hardening\nmoduli `H`. Loads and thermal strains may change in any way, and the metal may start with any\nstrains and any residual stress. The trial keeps its stress less its back stress within `Rmin`.\nThen the harm is at most the gap of the creep, plus what the plastic flow of the trial costs, plus\nthe energy between the two starts, over `k`.",
+  "statement": "Part7.oneRun_damage_of_yielding.{u_1, u_2, u_3} {ι : Type u_1} {U : Type u_2} {V : Type u_3}\n  [Fintype ι] [AddCommGroup U] [_root_.Module ℝ U] [NormedAddCommGroup V] [InnerProductSpace ℝ V]\n  {B : Part7.Solid ι U V} {D : V → V} {H : ι → ℝ} {R Rmin Rmax : ι → ℝ → ℝ} {Q : ℝ → U →ₗ[ℝ] ℝ}\n  {m : ι → ℝ → V} {T k : ℝ} {u u' : ℝ → U} {σ c q p a σ' c' q' p' a' : ι → ℝ → V}\n  {M : ι → ℝ → Set (V × V)} {Φ : ι → ℝ → ℝ} {ρ : ι → V} {g : ι → ℝ → V → V → ℝ} (hT : 0 ≤ T)\n  (hk : 0 < k) (hH : ∀ (i : ι), 0 ≤ H i)\n  (hR : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, R i t ∈ Set.Icc (Rmin i t) (Rmax i t))\n  (h : B.IsMetalRun D H R Q m T u σ c q p a)\n  (hM : ∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, (σ i t, q i t) ∈ M i t)\n  (h' : B.IsTrialRun D H Rmin Q m T u' σ' c' q' p' a')\n  (hρ : B.IsResidual ρ fun i => c' i 0 - c i 0)\n  (hΦ :\n    ∀ (i : ι),\n      ∀ t ∈ Set.Ioo 0 T,\n        Part7.HarmGapLE (M i t) (fun x y => k * g i t x y) (σ' i t) (q' i t) (Φ i t))\n  (hint :\n    MeasureTheory.IntegrableOn\n      (fun t => ∑ i, B.φ i * (Φ i t + Part7.flowCost (H i) (Rmax i t) (σ' i t) (p' i t) (a' i t)))\n      (Set.Icc 0 T) MeasureTheory.volume)\n  (hg :\n    MeasureTheory.IntegrableOn (fun t => ∑ i, B.φ i * g i t (σ i t) (q i t)) (Set.Icc 0 T)\n      MeasureTheory.volume) :\n  ∫ (t : ℝ) in 0..T, ∑ i, B.φ i * g i t (σ i t) (q i t) ≤\n    ((∫ (t : ℝ) in 0..T,\n          ∑ i, B.φ i * (Φ i t + Part7.flowCost (H i) (Rmax i t) (σ' i t) (p' i t) (a' i t))) +\n        (B.energy ρ + ∑ i, B.φ i * (H i * ‖p' i 0 - p i 0‖ ^ 2) / 2)) /\n      k",
+  "rests": [
+   "Part7.FlowsAt",
+   "Part7.TrialFlowsAt",
+   "Part7.flowCost",
+   "Part7.Solid.IsMetalRun",
+   "Part7.Solid.IsTrialRun",
+   "Part7.Solid",
+   "Part7.Solid.Balances",
+   "Part7.Solid.IsRun",
+   "Part7.Solid.IsResidual",
+   "Part7.HarmGapLE",
+   "Part7.Solid.energy"
+  ],
+  "needs": [
+   "0 ≤ T",
+   "0 < k",
+   "∀ (i : ι), 0 ≤ H i",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, R i t ∈ Set.Icc (Rmin i t) (Rmax i t)",
+   "B.IsMetalRun D H R Q m T u σ c q p a",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, (σ i t, q i t) ∈ M i t",
+   "B.IsTrialRun D H Rmin Q m T u' σ' c' q' p' a'",
+   "B.IsResidual ρ fun i => c' i 0 - c i 0",
+   "∀ (i : ι), ∀ t ∈ Set.Ioo 0 T, Part7.HarmGapLE (M i t) (fun x y => k * g i t x y) (σ' i t) (q' i t) (Φ i t)",
+   "MeasureTheory.IntegrableOn (fun t => ∑ i, B.φ i * (Φ i t + Part7.flowCost (H i) (Rmax i t) (σ' i t) (p' i t) (a' i t))) (Set.Icc 0 T) MeasureTheory.volume",
+   "MeasureTheory.IntegrableOn (fun t => ∑ i, B.φ i * g i t (σ i t) (q i t)) (Set.Icc 0 T) MeasureTheory.volume"
+  ],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": "Part7.Example.harm_of_yielding"
  },
  "Part7.sectionMatrix": {
   "kind": "def",

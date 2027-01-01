@@ -33,7 +33,7 @@ $y$ | strain during loading and unloading | none
 <lean name="CreepBandNotes.rate_form"></lean>
 
 <h2>Model</h2>
-<p>The structure consists of points with the shares $\share_i$ of the volume, as in [[trial-solution]]. The compliance $\compliance_i(t)$ may change with time. In the rate form the strain changes at the rate</p>
+<p>The structure consists of points with positive shares $\share_i$ of the volume, as in [[trial-solution]]. The compliance $\compliance_i(t)$ may change with time. In the rate form the strain changes at the rate</p>
 <eq id="rateform">\varepsilon_i(\dot\displacement)=\compliance_i(t)\,\dot\sigma_i+\pointrate_i+\dot{\prescribed}_i</eq>
 <symbols>
 share | $\share_i$ belongs to the point $i$
@@ -125,7 +125,7 @@ plasticstrain | $\dot{\plasticstrain}$ is its rate
 <div class="statement">
 <h3>Theorem 3. Damage for changing properties</h3>
 <status kind="proved" by="Part8.ductilityExhaustion_le"></status>
-<p>Let $\trialfactor\gt0$, and let the stiffness of every point increase in the sense above, in the same way in the material and in the trial solution. Let the compliance and the shares be as in Theorem 2, and $\finaltime\ge0$. Let the following hold at every point.</p>
+<p>Let $\trialfactor\gt0$, and let the stiffness of every point increase in the sense above, in the same way in the material and in the trial solution. Let the compliance be as in Theorem 2, and $\finaltime\ge0$. Let the following hold at every point.</p>
 <ul>
 <li>The material yields by equation [[yielding-and-residual-stress:flow]] of [[yielding-and-residual-stress]], with the effective stress $\sigma-X$ and the back stress $X$ of [[:back]]. Either $\backmodulus$ is positive and does not decrease with time, equal in both solutions, or there is no hardening and no back stress.</li>
 <li>The size $\yieldsize$ of the yield surface lies between $\yieldmin$ and $\yieldmax$, the pair of stress and creep rate lies in the band $\band(t)$, and the ductility is at least $\minductility\gt0$.</li>
