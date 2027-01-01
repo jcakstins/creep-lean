@@ -156,6 +156,61 @@ words = "cf72df53f77acd64"
 lean = "046b8b747367a7f5"
 
 [[review]]
+result = "changing-properties: Theorem 1. Energy from the total form"
+verdict = "holds"
+tried = "Both integrals of the cycle were calculated numerically for three cases: 150 to 195 GPa at 0.1 %, a compressive strain with an increase of the modulus by 1e-9, and an increase by a factor of 1e6. All agree with the printed expressions. The algebra of both steps and Exercise 1 were repeated by hand."
+compared = "total_form_gains has E < E' and x not zero. It does not need E > 0, which the page prints. rate_form has E > 0 and E <= E', wider than the printed E < E', and ends at the strain x - E x/E' as printed. The remaining strain is a step of the proof and no conclusion in Lean."
+unchecked = "The Lean proof. The sources on concrete and resins."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "11e06fe6560510c9"
+lean = "b2865d3269843b1b"
+
+[[review]]
+result = "changing-properties: Hooke's law"
+verdict = "holds"
+tried = "The numerator was calculated for 20,000 random tensors, a part of them close to hydrostatic, with Poisson's ratio from -1 to 1/2. The least value was positive. The formula was derived again from Hooke's law."
+compared = "hE, hmono and hν are the printed conditions. hd is (d - 1)ν < 1, which is ν < 1/2 for d = 3. Lean asks for the modulus at all times and not only up to T, which is harmless. The printed formula is the definition of hooke multiplied out and not a conclusion of the theorem."
+unchecked = "The Lean proof."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "c20f535ff4f2d45b"
+lean = "4c3bf4874c922a65"
+
+[[review]]
+result = "changing-properties: Theorem 2. Energy of the difference"
+verdict = "holds"
+tried = "25 random structures of three points with three-dimensional stress, one creep law, two starts, and jumps of load and modulus: the energy did not rise in any step. The case with a plastic strain that jumps is excluded by the text, and with the load applied over a finite time it violates the condition on the rates. With the weights 1, 1 and -0.5 and creep at point 3 only, the energy rises from -0.5 to 0.05, which the positive shares of the text now exclude."
+compared = "Text of commit ea819db. Equal load, prescribed strains and compliance are the one A, Q and m. Symmetry, positive energy, the increase of the stiffness, T >= 0 and the continuity of the inelastic strains (cont of IsRun) are printed. hlaw is the condition on the rates, on the open interval. Positive shares (phi_pos) are printed in the section Model. energy_growth_le has the additional load k P, constant in time, as the text says."
+unchecked = "The Lean proof."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "daea107ba94fa26b"
+lean = "82e8fb25e658d2d7"
+
+[[review]]
+result = "changing-properties: Theorem 3. Damage for changing properties"
+verdict = "holds"
+tried = "24 random cases with two points, three-dimensional stress, moduli that grow and jump, with and without hardening, a changing yield size, cyclic or steady load: no violation, largest ratio of damage to bound 0.48. Two bars whose trial solution flows while the prescribed strains grow over 0.1, 0.01 and 0.001: damage 0.89, bound 1.78, and 0.58 without the cost of the plastic flow."
+compared = "Text of commit ea819db. k, T, the weights, the ductility, the limits of R, the band, equal load and equal moduli, no change of volume, the limit of the deviator, the flow rule, the continuity of inelastic strains and back stresses and the integrals are hypotheses as printed. Symmetry and positive energy come by reference to Theorem 2. Positive shares (phi_pos) are printed in the section Model. The factor s is free in Lean and sqrt(2/3) on the page."
+unchecked = "The Lean proof."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "702e1137140011c1"
+lean = "a091e796a0399a9b"
+
+[[review]]
+result = "changing-properties: Unknown course of the change"
+verdict = "holds"
+tried = "11 of the random cases of Theorem 3 with a steady load, in which the elastic stress field stays within the least yield size: no violation, largest ratio of damage to bound 0.50. No case was found in which a jump of the plastic strain makes this statement false, because the trial solution does not flow."
+compared = "Text of commit ea819db. Load and prescribed strains are constants in Lean, M and the least ductility do not depend on time, and the stress field balances the load and keeps its deviator within R at all times, as printed. The rate of the trial solution is the strain rate of v, here zero. The continuity is taken from Theorem 3 by name. Positive shares are printed in the section Model. The numbers k and w are positive and not negative by their entries in the list of symbols."
+unchecked = "The Lean proof."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "37fc2b09a6d6b49d"
+lean = "c78a30a03959e5ab"
+
+[[review]]
 result = "common-factor: Model"
 verdict = "holds"
 tried = "500 random smooth laws with three state variables: near a random state the differences of the law stay below the bound from its derivative."
@@ -265,6 +320,83 @@ by = "a referee agent with a fresh context"
 date = 2027-01-01
 words = "d55e3f4464b41c6f"
 lean = "99480dfd25cee6dd"
+
+[[review]]
+result = "conservative-law: Theorem: derivative with respect to the creep coefficient"
+verdict = "holds"
+tried = "Equation e2 was compared with a central difference of the damage in 400 random cases with n from 1.05 to 14, the rate exponent from -2 to 3 and the stress exponent from -4 to 6. The largest relative deviation was 1.3e-9. The closed form used for this agreed with an integration in time to 1.2e-8 in 60 cases. The three steps of the proof were repeated by hand."
+compared = "n > 1, the five positive quantities and T >= 0 are the seven hypotheses. Neither Lean nor the page has a condition on the two exponents. No shelves, no primary stress and Norton creep are in nortonSmdeDamage. Lean has the equation divided by A. The Idea now has its condition of a positive rate exponent, and the text on short dwells has the range of both exponents."
+unchecked = "The proof in Lean. The caption of the graph says of three lines in two graphs that they coincide (fault P4 of the third reading)."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "4fb0d36d49439b95"
+lean = "c69770575c476bb3"
+
+[[review]]
+result = "conservative-law: Long dwells"
+verdict = "holds"
+tried = "Gain and loss were calculated for dwells of 10 to 1e12 h with five pairs of exponents in the printed range. In each of them the loss was larger from some length on. For the rate exponent 1.5 and the stress exponent 1 the damage rate at the end of 1e8 h is 469 times that at the start, and the gain is 0.954 of the loss."
+compared = "The eight printed conditions are the hypotheses, and the length after which the derivative is negative is T0. That it depends on the creep coefficient is the order of the quantities in Lean. A negative derivative in Lean exists, since Lean gives 0 to one that does not. The explanation, a damage rate at the end below the rate exponent times its mean value, is the same statement by equation e2, also where the damage rate increases during the dwell."
+unchecked = "The proof in Lean."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "95c8c8b26d6b5704"
+lean = "dbac5ba9df408be6"
+
+[[review]]
+result = "conservative-law: Theorem: conservative end of a scatter band"
+verdict = "holds"
+tried = "Cases 1 and 2 held in 3,000 random cases, with the exponents 0 and 1 and a zero stress exponent of the damage rate among them. Case 3 held in 3,000 random bands with 300 coefficients each, with both ends on one side and on different sides of the maximum."
+compared = "Case 1 is nortonSmdeDamage_mono_A and case 2 is nortonSmdeDamage_anti_A, condition by condition. Case 3 is band_worst_iff with T > 0, 0 < n1 < 1, m1 >= 0 and the root as the relaxation ratio of the greatest damage. That the greatest damage is otherwise inside the band follows from nortonSmdeDamage_unimodal_A, which the label now names, and from the continuity of the damage."
+unchecked = "The proofs in Lean."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "d4ed83d4c0d9b635"
+lean = "7755b7d9361a6e01"
+
+[[review]]
+result = "conservative-law: General creep laws"
+verdict = "holds"
+tried = "The first statement held in 1,500 random cases with creep laws that jump, ductilities that rise and fall with the stress, and a primary stress in half of them. The second held in 1,500 random pairs of laws. With a primary stress the second statement is false (15 against 6.8 in a case calculated by hand), and with a follow-up factor that varies with time the first one is. The text excludes both."
+compared = "The printed conditions of both statements are those of the three theorems: a constant Z, a law that does not decrease, and f(0) = 0 or a creep rate of the primary stress that is not negative. The equation with a primary stress is that of IsFloorDwell, and the damage has the full creep rate. Lean asks for the second law to be the slower one before the end of the dwell only, and for the dwells to exist, which is harmless."
+unchecked = "The proofs in Lean. The advice on the chapter page, which repeats the first statement, was read again and now has the constant follow-up factor."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "77e5afd954c6747f"
+lean = "365394a794a5760f"
+
+[[review]]
+result = "conservative-law: Theorem: equal damage from different models of the ductility"
+verdict = "holds"
+tried = "500 random pairs of ductilities that satisfy e4, with exponents of both signs, gave the same damage to 2e-14. The two steps were repeated by hand. The three models of the graph satisfy e4."
+compared = "The first line of e4 is hq without the 1 on both sides, the second is hCA. Both factors positive, n > 1 and T >= 0 are in the conditions of the derivative. 'For every start stress, factor and length' are the free variables of the theorem. It also holds for every modulus, which is not printed."
+unchecked = "The proof in Lean. The text below and the new graph one-cast were compared with the equation at three creep coefficients. The caption of the graph does not say that the ductility has no shelves (fault P3 of the third reading)."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "b3aad84403c776c2"
+lean = "e734b3da920c8eb5"
+
+[[review]]
+result = "conservative-law: Mean stress that does not relax"
+verdict = "holds"
+tried = "The identity was tested with 500 random deviatoric directions, constants of both signs and held parts from 0 to 200 MPa. The exponents agreed to 5e-12. The factor is 1 in uniaxial tension."
+compared = "Fixed directions and ratios of the deviatoric stress are the vector d with the sum 0 and the equivalent stress 1. The mean stress is g times the equivalent stress plus the held part. Lean needs a positive equivalent stress, which the page needs to divide by it, and no sign of the held part. c in Lean is the held ratio times the stress at the start, and the constant that joins the factor is written out in Lean."
+unchecked = "That the cited work has this form of the factor. Part I says so."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "39be14ccad5e17ca"
+lean = "65bafaf5879613f4"
+
+[[review]]
+result = "conservative-law: Theorem: dwell with a held mean stress"
+verdict = "holds"
+tried = "Statement 1 held in 1,500 random cases, with negative rate exponents and with the held ratio at its limit. Statement 2 was followed to 1e20 times the coefficient for the rate exponents 1 and 0.28 and a held ratio of 0.05. For statement 3 the smallest value of g increased with the held ratio, was negative at 0 and not negative at the upper limit in 300 random sets of exponents. 0.198 was found again. e7 and its derivative were checked by computer algebra."
+compared = "Statements 1, 2 and 3 are the three theorems with c equal to the held ratio times the stress at the start. T > 0 is printed. The order 'a critical value exists, then for all other quantities' is that of Lean. 'Increases' is strict in Lean, 'never decreases' is not."
+unchecked = "The proofs in Lean. The repeats on the other two pages, the limit of the exponential factor and the exponents of the cast were read again after their repair."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "a1ce05e6d5dd3619"
+lean = "f5e9ef133e65e051"
 
 [[review]]
 result = "crack-life: Time of a single front"
@@ -865,6 +997,60 @@ words = "305505f299dd1c95"
 lean = "1f522dddb44119f5"
 
 [[review]]
+result = "damage-maximum: Theorem: damage as an integral over the stress"
+verdict = "holds"
+tried = "For Norton creep the integral over the stress agreed with an integration in time to 1.2e-8 in 60 random cases with exponents of both signs. The three steps were repeated by hand, with T = 0 and a start at zero stress."
+compared = "Each printed condition is a hypothesis: E, Z > 0, a start stress and a length that are not negative, a continuous law that does not decrease and is zero at zero, and the continuous reciprocal ductility between the two stresses. No primary stress is contained in the equation for the stress above the theorem and in IsDwell. Lean takes the derivative to the right, which the linked page says."
+unchecked = "Equation 28 of Hales was not opened. The text now describes it as Part I does. Creep laws other than Norton creep were checked by the proof only."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "d00e1030f99c2b32"
+lean = "50a43531661dd231"
+
+[[review]]
+result = "damage-maximum: Theorem: master curve"
+verdict = "holds"
+tried = "Reference damage times master curve agreed with an integration in time to 1.5e-8 in 60 random cases with rate exponents from -1 to 2. The three steps and both closed forms of the integral were repeated by hand."
+compared = "n > 1 and the seven positive quantities are the hypotheses, with T > 0. e4 is dwellRefDamage, e6 is masterCurve with the exponent m1 - n n1 of the integrand, which is mu - 1. No condition on the two exponents is printed and none is in Lean. No primary stress and no shelves are printed."
+unchecked = "The proof in Lean. The new graph one-curve was recalculated at three lengths. Its caption does not name the creep law and the absence of a primary stress (fault P1 of the third reading)."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "b8bfacf0f131d923"
+lean = "d75fc01dd83db302"
+
+[[review]]
+result = "damage-maximum: Constant ductility"
+verdict = "holds"
+tried = "With both exponents zero the first factor has the power 0 and the integral is 1 - x. That a higher coefficient gives more damage follows by hand, because the relaxation ratio decreases strictly with it and the reference damage does not contain it."
+compared = "The label now stands for the formula 1 - x alone, with n > 1 and 0 < x < 1. The theorem has it for all numbers n and x. That every higher creep coefficient gives more damage stands below the Lean statement and is derived there from the master curve and the solution for Norton creep."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "304717fc77c82371"
+lean = "2fa8704f3452182f"
+
+[[review]]
+result = "damage-maximum: Theorem: greatest damage of a dwell"
+verdict = "holds"
+tried = "In 600 random sets of exponents with n from 1.01 to 20, rate exponents from 0.001 to 0.999 and stress exponents up to 8 the curve first increased and changed its direction at most once on a grid of 2,000 points. Nine roots and maxima of the table and all numbers of the example were found again. The seven steps were repeated by hand, and the derivative in step 3 by computer algebra."
+compared = "0 < n1 < 1 and m1 >= 0 are printed. Statement 1 is nortonSmdeDamage_unimodal_A, strict on both sides. One root, no other, the bound for all other quantities and the equality are nortonSmdeDamage_le_worst in this order. worst_case_relaxation_ratio gives the same ratio. The power of z in e7 is mu - 1, as in Lean."
+unchecked = "The proofs in Lean. The lead and the rule below the graph were read again and now have their conditions."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "81d5180591a8c6d2"
+lean = "6065142d23bde663"
+
+[[review]]
+result = "damage-maximum: Theorem: bound with shelves"
+verdict = "holds"
+tried = "The damage with shelves was calculated in 6,000 random cases, many at the worst relaxation ratio and with the reference ductility from far below the lower shelf to far above it. It reached 0.998 of the smaller value and never exceeded it. e11 agreed with the order of the two values in every case. 0.517, 0.71, 0.157, 0.212 and 4,800 h were found again."
+compared = "The root in the hypotheses of nortonSmdeShelvedDamage_le_bound exists by the theorem before it. Lean has no order of the shelves in statement 1, as printed, and the lower below the upper in statement 2, as printed. smdeShelved is the power law between the shelves and the nearer shelf otherwise for shelves in this order. In the other order Lean takes the lower shelf."
+unchecked = "The proofs in Lean. The advice on the chapter page now has the range of the exponents and the constant follow-up factor."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "26d154fde7f16897"
+lean = "a9f9be5709293aea"
+
+[[review]]
 result = "dislocation-creep: Natural creep law"
 verdict = "holds"
 tried = "The four steps were derived again. With a negative product alpha G relation e2 cannot hold at a positive stress. Units: M = 1e-10 m²/(N s), G = 60,000 MPa, sigma = 100 MPa and alpha = 1 give 2.8e-8 1/s by e4 and by e1 to e3."
@@ -904,6 +1090,28 @@ by = "a referee agent with a fresh context"
 date = 2027-01-01
 words = "b238e6b625aa3058"
 lean = "012885714c868a9b"
+
+[[review]]
+result = "dwell-damage: Lower-shelf estimate"
+verdict = "holds"
+tried = "The estimate was not exceeded in the 6,000 random dwells with shelves, nor with a held mean stress in six computed cases. It follows by hand from a creep strain of at most Z times the start stress divided by E."
+compared = "Every printed condition is a hypothesis. T >= 0 is in Lean and not printed, which is harmless for a length. Lean asks for the lower shelf at every time of the dwell with both ends, as the page does."
+unchecked = "Equation 39 of Ainsworth. Part I cites it in the same way. Creep laws other than Norton creep were checked by hand only."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "1a76c7522c5df91e"
+lean = "a2cd189161719bf5"
+
+[[review]]
+result = "dwell-damage: Further results"
+verdict = "holds"
+tried = "Without the condition on the sign of the stress at the start, row 6 is false (0.926 against 0.773), and with a slope in MPa row 11 is (0.365 and 0.392 for 300 and 200 MPa). With a factor that grows with time row 7 is false. The text now excludes all three. The derivative with shelves agreed with a finite difference in two cases, and the curve of the logarithmic record with an integration in time in two cases. The other rows were checked by hand."
+compared = "The twelve theorems stand in the order of the eleven rows, two of them for the first. The conditions of each row are those of its theorem. The factor is constant where no Z(t) is written, as in Lean. Rows 7 to 10 take n > 1 and the positive quantities from the definition of 'Norton creep without a primary stress' in the section Results. B of row 11 is the slope divided by the stress at the start. Rows 2 to 6 assume in Lean that the dwells exist."
+unchecked = "The proofs in Lean. That the form of row 8 is the one that the cited notes quote."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "f7a8ed6913c48e8c"
+lean = "cb2b6915075519d6"
 
 [[review]]
 result = "early-creep: Theorem 5"
@@ -1019,6 +1227,68 @@ by = "a referee agent with a fresh context"
 date = 2027-01-01
 words = "d9039860fc650ada"
 lean = "7c7e8d1a423aa6f0"
+
+[[review]]
+result = "elastic-follow-up: Theorem: follow-up factor of two bars"
+verdict = "holds"
+tried = "Equation e1 was solved for the creep strain in 20,000 random cases, with negative stresses, a stress that rises, and negative values of F1 and L2, for which no sign is asked. e2 and e3 held to rounding. The three steps of the derivation were repeated by hand, and exercise 1 was recomputed."
+compared = "L1, F2, E and E2 positive are the four conditions in Lean, and e1 is the hypothesis fixed, term by term. e2 is the conclusion of series_follow_up. total_strain needs only e2, which is printed just before e3. F1 and L2 have no sign in Lean and none on the page."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "63412f99f1f9ab32"
+lean = "225e8445db81888a"
+
+[[review]]
+result = "elastic-follow-up: Theorem: properties of a dwell"
+verdict = "holds"
+tried = "25 random creep laws that do not decrease, half of them with jumps, and factors that jump in time were integrated with an implicit method: no stress below 0, above the start or increasing. The creep strain was compared with the stress in 1,200 further dwells, about half of them without a primary stress. The comparison of two functions and the four steps were followed by hand."
+compared = "E and Z positive, and a creep law that does not decrease, are the conditions of all three theorems. f(0) = 0 and a start that is not negative are printed in the second statement, constant Z and a continuous law in the third, as in Lean. Lean needs no monotone law for the third. The equation is asked for before the end of the dwell, as in Lean."
+unchecked = "The proof in Lean, and the book of Walter that is cited for the comparison."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "d6a503c6e9b13082"
+lean = "74990d4ef6674208"
+
+[[review]]
+result = "elastic-follow-up: Variable follow-up factor"
+verdict = "holds"
+tried = "The order of the stresses held in 25 random cases with a factor that jumps. In 595 further dwells with a factor that varies between two values, the stress and the integral of a damage rate that does not decrease lay between the values for the constant factors. The example in which the damage is not enclosed was repeated: 0.0339 and 0.0247 for 3 and 20, 0.0415 for 6 + 2 sin(t/100 h)."
+compared = "E positive, a law that does not decrease, f(0) = 0, a start that is not negative and two positive limits are printed and are the conditions of both theorems. The first statement is stress_sandwich, the second integral_sandwich, with a quantity that does not decrease between 0 and sigma_0. The sentence on the damage has this condition. It was missing in the first reading."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "2f430336cf2c709d"
+lean = "a8ca0e3de6eb9b81"
+
+[[review]]
+result = "elastic-follow-up: Theorem: relaxation with Norton creep"
+verdict = "holds"
+tried = "e5 was compared with a numerical integration in 300 random cases, n from 1.01 to 15 and t/t0 from 0.01 to 1000, and e6 with e5: largest relative difference 4e-9. All numbers of the example (62.5 h, 294, 263 and 192 MPa, factor 39, 1.76e-3, 9100 h) and exercise 2 were recomputed."
+compared = "n > 1 and E, A, sigma_0, Z positive are the conditions in Lean. The right side of e5 is nortonRelax after division by sigma_0, and e6 is relax_iff with t0 inserted, with x > 0 and t >= 0 printed. That the dwell is the only one is dwell_unique, which the label now names. It asks for a creep law that does not decrease on all stresses, and the page now gives the odd power for a negative stress, as Part1.norton does."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "14aa271ba53fdeec"
+lean = "3a762ae54bd5fa3a"
+
+[[review]]
+result = "elastic-follow-up: Theorem: relaxation to the primary stress"
+verdict = "holds"
+tried = "25 random laws with jumps and about 300 piecewise linear ones, with primary stresses from -1 to the start: the stress never left the two limits and never increased, and e8 held to 1e-5. With the values of the page and a primary stress of 100 MPa the stress is 111 MPa after 1e5 h and 100 MPa after 1e7 h."
+compared = "E and Z positive and Z constant hold for all three. Statement 1 has the law that does not decrease and the primary stress not above the start, statement 2 a strictly increasing law and a dwell for every length, which is printed as a dwell without an end, statement 3 a continuous law only. e8 is floor_creepStrain_eq. f(0) = 0 is not needed and not printed."
+unchecked = "Equations 8 to 10 of Hughes 2019."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "a0482b72e4854a05"
+lean = "b7a65befd8a250b2"
+
+[[review]]
+result = "elastic-follow-up: Existence"
+verdict = "holds"
+tried = "The ends of the ranges were read one by one: A = 0, n = 1, a start of zero, a dwell of length zero, and a negative primary stress. For the last one the power needs a meaning for a negative stress, which is now printed."
+compared = "A >= 0, n >= 1, a positive modulus, a positive continuous Z(t), a start >= 0, and with a primary stress a constant Z > 0 and a primary stress not above the start, are those of norton_exists_dwell. Lean takes Z on the whole time axis, which is no restriction. The odd power for a negative stress is that of Part1.norton."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "d23eec67de36b127"
+lean = "a9c245c03bf230cc"
 
 [[review]]
 result = "equal-state: Theorem 8. Equal state"
@@ -1220,6 +1490,79 @@ by = "a referee agent with a fresh context"
 date = 2027-01-01
 words = "1c5c6dffac7193db"
 lean = "0c4a30b86b8d5963"
+
+[[review]]
+result = "follow-up-factor: Theorem: order of two dwells"
+verdict = "holds"
+tried = "600 random pairs of dwells, half with a primary stress that could be negative, with piecewise linear creep laws and damage rates that do not decrease and could be negative: no case with less stress, less creep strain without a primary stress, or less damage for the larger factor. The three steps of the proof were followed."
+compared = "The two alternatives of the page are the conditions of the two groups of theorems: f(0) = 0 and a start >= 0, or a primary stress not above the start. The range on which the damage rate must not decrease is [0, sigma_0] or [sigma_p, sigma_0] in Lean and in print. Same start, length and modulus, and constant factors, stand in the text before the box. The creep strain is ordered in Lean at the end of a dwell, which for every shorter dwell gives every time."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "cf4efdd27dc6a283"
+lean = "e759e511bc03df29"
+
+[[review]]
+result = "follow-up-factor: Theorem: direction of the effect"
+verdict = "holds"
+tried = "1,500 random Norton dwells with n from 1.05 to 12, the rate exponent from -0.5 to 2.5 and the stress exponent from -2 to 5: the damage never decreased with Z for a damage exponent >= 0 and never increased for a negative one. 889 cases with shelves, in any order, with n from 0.1 and a primary stress: no decrease. e2 and exercise 1 were derived again."
+compared = "Statement 1 needs only A and the ductility factor positive. Statement 2 has n > 1 and a positive start and length, and its 'exactly if' is the equivalence in Lean. Statement 3 has n > 0, a damage exponent >= 0, a primary stress between 0 and the start, a length >= 0 and a positive lower shelf. The upper shelf has no condition in Lean and none in print."
+unchecked = "The plot from which the values 0.28 and 0 were read."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "702dd9bb0d5e1468"
+lean = "b49e243a58a52ee3"
+
+[[review]]
+result = "follow-up-factor: Theorem: increase at most in proportion"
+verdict = "holds"
+tried = "1,500 Norton dwells with a power law of the ductility of any exponent, and about 300 dwells with random creep laws and a continuous reciprocal ductility of any shape: d/Z never increased. The integral over the stress was derived again."
+compared = "All conditions of dwellDamage_div_Z_antitone are printed: E, Z1, the order of the factors, a continuous law that does not decrease and is zero at zero, start and length >= 0, no primary stress, and 1/ductility continuous and not negative from the end stress of dwell 1 to the start."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "3b79541c8a3aceb7"
+lean = "9791f29ad5369127"
+
+[[review]]
+result = "follow-up-factor: Range of the error"
+verdict = "holds"
+tried = "595 random dwells with continuous creep laws and damage rates that do not decrease, lambda from 1 to 20: the ratio of the two damages was never below 1 or above lambda, and came close to both ends. The example was recomputed: 0.0333 and 0.0133, printed outwards as 0.034 and 0.013."
+compared = "The conditions are those of dwellDamage_div_Z_antitone, by reference to the theorem above, and a damage rate that does not decrease on [0, sigma_0], which is hg of dwellDamage_mono_Z. The remaining conditions of the second theorem are among those of the first. With Z1 = Z and Z2 = lambda Z, which asks for lambda >= 1, the two conclusions are the two inequalities."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "dfa68493dca9f743"
+lean = "57b2506effa2c0b6"
+
+[[review]]
+result = "follow-up-factor: Theorem: larger factor with strain hardening"
+verdict = "holds"
+tried = "800 random pairs of dwells for each case, about half with the creep strain 0 at the start, integrated over the creep strain: no smaller damage, strain or stress for the larger factor in case 1, and no smaller damage in case 2. The constant pair that broke the first wording (F = 0 at the creep strain of the start) is excluded by the condition that is now printed. The six steps of the proof were followed."
+compared = "The equations between the start and the end, and a creep strain above its start value after the start, are the fields deriv and pos of IsSHDwell and IsSHFloorDwell. The ranges of case 1 are those of sh_twoStage_damage_mono_Z. Case 2 has the four fields of FloorLaw, continuity in stress and strain together, and the conditions on g. Positive from the primary stress on is the same as positive at it, since the rate does not decrease. The last sentence is twoStageRate_floorLaw. The text says that the existence of these dwells is assumed."
+unchecked = "The proof in Lean. Step 6 of the printed proof does not use that the excess of the creep rate does not increase with the creep strain. Whether Lean needs this condition was not examined."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "0147f6fc59d9b013"
+lean = "089c1a05f13f7916"
+
+[[review]]
+result = "follow-up-factor: Case in which the rule is false"
+verdict = "holds"
+tried = "The example was integrated over the creep strain with a program of its own: damage 20.03 for Z = 1 and 10.54 for Z = 10. Every number of the three steps was recomputed: u >= 20, 243.02 at u = 9.8, the stress 0.037 above 1 at u = 0.2, the total 14.02. The integral of sigma - 1 is 0.46, and the printed limit of 10 is enough."
+compared = "Modulus 100, start 201, primary stress 1, length 240, creep strain 0 at the start, creep rate sigma^2 over the creep strain, and the ductility equal to the creep rate between 1 and 100 are the numbers in Lean. Lean shows that two such dwells exist. That no other ones exist is not in the theorem, but the printed proof holds for every one."
+unchecked = "The 324, 432 and 72 computed cases for a steel, and the 36 cases behind the 16 %, were compared with the stored results and not calculated again."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "57b915e30eeca26d"
+lean = "cd9eeaf300592d4c"
+
+[[review]]
+result = "follow-up-factor: Case without a primary stress in which the rule is false"
+verdict = "holds"
+tried = "The dwell was calculated by steps in time: 0.400, 0.300 and 0.250 for Z = 1, Z = 2 and without relaxation. The four steps were repeated by hand, with the end of creep at 4/5, 3/5 and 1/2. The stress stays at or above 1/2, so that the value at zero stress is not used."
+compared = "E, start and length 1, creep strain 0 at the start, the ductility max(1, 2 rate) and the three damages are those of sh_damage_not_mono_Z, which also proves that the rate does not decrease with the stress, is zero at zero stress and does not increase with the creep strain. Without relaxation is E = 0 in Lean. steppedRate is 1/2 at the stress 4/5 itself, and since commit 6d44a79 the page says so (fault 13 is repaired)."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "58f32d390aa122bc"
+lean = "536774ee1c8319f6"
 
 [[review]]
 result = "forms-of-law: Forms and their trends"
@@ -2624,3 +2967,212 @@ by = "a referee agent with a fresh context"
 date = 2027-01-01
 words = "46570a3084066551"
 lean = "23ea4f8dac9adb4d"
+
+[[review]]
+result = "trial-solution: Zero gap"
+verdict = "holds"
+tried = "By hand: for two pairs of the law the product is the negative of the printed one, and the pair of the trial solution itself gives zero, so that the maximum is zero and is attained. An equal stress and an equal rate were considered."
+compared = "hM is the printed condition for any two pairs, and the trial solution is a pair of the band. Lean proves that zero is an upper limit. That the gap is zero follows from the pair of the trial solution."
+unchecked = "The Lean proof."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "c41eb7b26c28d310"
+lean = "ecc90fae3921c7fc"
+
+[[review]]
+result = "trial-solution: Theorem 1. Displacement"
+verdict = "holds"
+tried = "40 random structures with two or three points and three-dimensional stress, a load that jumps and reverses, cyclic prescribed strains, a material that switches between the limits of the band, and trial solutions with and without creep strain at the start: no violation, least margin 0.009. A creep strain that jumps gives a violation and is excluded by the text. All five steps of the proof were repeated by hand."
+compared = "Text of commit ea819db. Every term of the bound, its signs and the start of the trial solution agree with Lean. The unit load enters by hP and hPc, the residual stress by IsResidual. Symmetry, positive energy and positive shares are fields of Solid and are printed. The continuity of the creep strains (cont of IsRun) is part of the definitions of the material and of the trial solution on the page."
+unchecked = "The Lean proof."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "205619e66a724d10"
+lean = "a1062cf8c9547c2f"
+
+[[review]]
+result = "trial-solution: Continuous body"
+verdict = "holds"
+tried = "A beam section with 64 Gauss points, a compliance that varies over the depth, a load that jumps and reverses, prescribed strains, a material that varies within the band over depth and time, and a trial solution with creep strain at the start: no violation in 20 random cases, least margin 0.30. 128 points change one case by less than 0.001. Without equilibrium for every admitted displacement the bound fails: a mesh without bending gives 1.0 and not 1.2 at a face already without creep."
+compared = "Text of commit ea819db. Square-integrable fields are Lp 2, and the continuity and the rate of the creep strains are meant in this norm, as printed. Symmetry, the upper limit and the lower limit of the compliance are fields of Body. hP and hPc are the elastic stress of the unit load with finite energy, and hint and hint' are the two integrals of the gap. Balances asks for every displacement. The residual stress is a hypothesis in Lean and follows from the two solutions at the time 0. The band and the gap hold at almost every point, which the page does not say and which makes its statement narrower."
+unchecked = "The Lean proof."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "c54538489f264685"
+lean = "0ae7523d640f6eb0"
+
+[[review]]
+result = "trial-solution: Example: a bar"
+verdict = "holds"
+tried = "The gap was searched on a grid of stresses in 3,000 random cases with F from 1 to 10 and k over its range, including both ends and A = 0. It was A F k^2 in all. Below the left limit it is larger, for example 1.02 and not 0.61 for F = 3 and k at 0.9 of the limit. The derivation was repeated, and the left inequality is exactly the condition for stresses above the trial stress."
+compared = "A >= 0, F >= 1, k > 0 and both limits of k are the hypotheses. The band contains stresses x >= 0 only, as printed. IsLeast is the statement that the gap has this value. Lean does not need E > 0. That the right side is the strain at the highest creep rate is read from the formula."
+unchecked = "The Lean proof."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "440899010532dfd0"
+lean = "1e6d1d293884d77e"
+
+[[review]]
+result = "trial-solution: Theorem 2. Damage by ductility exhaustion"
+verdict = "holds"
+tried = "The 40 random cases of Theorem 1 with random weights and ductilities and the load itself on the trial solution: no violation, largest ratio of damage to bound 0.52. The three steps of the proof were repeated by hand."
+compared = "Text of commit ea819db. k, T, the weights and the least ductility are hypotheses as printed, and the integrals of gap and damage are hint and hg. Compliance and shares come from Theorem 1, which prints their conditions. The continuity of the creep strains is part of the definitions above. The factor s is free in Lean. oneRun_damage has any rate g that may depend on point, time, stress and creep rate, as the last sentence says, and needs its integral."
+unchecked = "The Lean proof."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "d529e5d3cf9378dd"
+lean = "e2c52901d665cda8"
+
+[[review]]
+result = "trial-solution: Von Mises creep"
+verdict = "holds"
+tried = "For 300 random trial solutions with n of 1, 2 or 4 and F up to 3 the form with two numbers was compared with 300 random pairs of tensors each. No pair exceeded it, and the largest reached 97 % of it. The derivation was repeated. A deviator of zero with a creep rate in any direction is covered."
+compared = "Text of commit ea819db. No change of volume of the trial solution is hr, and the band is misesBand with the direction, the volume and the limits as printed. The hypothesis holds for all p and q in the ranges, as the page now says. Lean proves the upper limit, and the page claims no more. That it is attained follows from the direction of the sum."
+unchecked = "The Lean proof. The form with the damage has no label on the page."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "0f08f6fcd813e6fc"
+lean = "e4f110dcccd34779"
+
+[[review]]
+result = "trial-solution: Integration over time"
+verdict = "holds"
+tried = "By hand: for a fixed pair the bracket is linear in the stress of the trial solution, and a maximum of linear functions is convex. For the law y = x, a trial rate of zero and a stress from -1 to 1 in one step the rule gives 0.25 and the integral of the gap is 0.083, so that a long step enlarges the bound, as the page now says."
+compared = "Text of commit ea819db. The band M k and the damage term g k are fixed within each step in Lean. The page prints this for the band and for the lower limit of the ductility. Constant trial rate and linear stress in each step are printed. The stress at the end of a step is that at the start of the next in Lean. A jump between two steps follows by application to each step alone."
+unchecked = "The Lean proof."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "1e9a5ed612f619a8"
+lean = "18461c253bcd92d4"
+
+[[review]]
+result = "two-solutions: Theorem 1. Creep strain between two solutions"
+verdict = "holds"
+tried = "127 random structures of 2 to 5 points, some with b = 0, with loads and prescribed strains that jump and change sign, curves shifted so that they are not zero at zero stress, and materials whose place in the band changes 40 times. No creep strain or displacement left the range. The algebra of the six steps was repeated."
+compared = "E, share and b as printed (hE, hφ, hb, hb'); curves that do not decrease (hlo, hhi); equal load and prescribed strains (one Q and m in the three IsOneParameter); equal creep strains at the start (h0L, h0H); band and the two solutions (hband, hrL, hrH). Continuous creep strains with a rate from the right are printed in the model. The displacement follows from the second theorem with the result of the first. In Lean E is any positive modulus, and the model now says that the shear modulus takes its place in a shaft."
+unchecked = "The Lean proof was not read and Lean was not built."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "3a0d60c818378a56"
+lean = "9b7610695ac43b6f"
+
+[[review]]
+result = "two-solutions: Range of the stress"
+verdict = "holds"
+tried = "The two inequalities were checked in the 127 cases of Theorem 1, and the derivation was repeated. The sentence on the graph was checked with the program of the graph at all 480 settings with F above 1 and bar 1 at one limit of the band and the others at the other: the stress of bar 1 leaves the range of the two stresses by 0.016 at least, and its creep strain never leaves that of the two creep strains."
+compared = "The inequalities are those of Lean. Lean takes the result of Theorem 1 (hc, hw) as a condition, and the page takes the conditions of Theorem 1, which give it. The sentence on the graph is now limited to bar 1 at one limit of the band and the other bars at the other limit."
+unchecked = "The Lean proof was not read and Lean was not built."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "a5b1f6dd5e69f6ba"
+lean = "7df0bf3d87da177d"
+
+[[review]]
+result = "two-solutions: Theorem 2. Damage under a steady load in tension"
+verdict = "holds"
+tried = "89 random cases with a steady load and no negative stress at the start: no stress became negative and no damage exceeded that of the fast solution. Steps 1 to 4 were repeated. The two bars of the paragraph after the proof were calculated: creep strains 1.6 and 0.4 in the fast solution, 1.0 and 1.0 with the largest magnitude in both, as printed."
+compared = "The statement agrees with Lean: steady load and prescribed strains (P, e), curves zero at zero stress (hlo0, hhi0), stresses not negative at the start (hstart), ductility (hδ, hmin). That the integral exists (hint) is said after the proof. The example for the condition on the initial stress now uses the bar in compression, where the upper curve gives the smallest magnitude. For a shaft both sides change by the same factor if the strains are made equivalent."
+unchecked = "The Lean proof was not read and Lean was not built."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "84458f34b12b0455"
+lean = "32257629bed22eeb"
+
+[[review]]
+result = "two-solutions: Theorem 3. Necessary and sufficient condition"
+verdict = "holds"
+tried = "3000 random projections of 2 to 5 points with one, two or more displacements: directions with the property exist exactly where the points fall into groups of the printed form. In 60 sections with a negative entry the slower material was ahead at the point i shortly after loading by a constant load. 2000 sections with fibres at three or more depths: no directions. Two fibres with b = (1, -1) were calculated for the meaning of the slow solution."
+compared = "Positive E and W, projection, symmetry (IsRedistribution), s = 1 or -1, start without creep strain, any stress history a: as printed. The statement now says that stress, creep strain and creep rate are counted in the chosen direction and that the two curves are those of the creep rate counted in this way, which is TwoRunsBound in Lean. R and the condition on its sign are in the original directions in both. The printed proof now treats the point with R_ii = 0."
+unchecked = "The Lean proof was not read and Lean was not built. The source for projections without negative entries was not opened."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "c964d4d4e3210e8a"
+lean = "26ab15e27f7b61f9"
+
+[[review]]
+result = "two-solutions: Theorem 4. Creep rate above the fast solution"
+verdict = "holds"
+tried = "Integration in time for 12 pairs of n from 0.5 to 10 and q from 0 to 0.95: the stresses tend to the printed ones. For n = 1 and q = 0, 0.5, 0.9, 0.999 the creep strain of fibre 1 is above that of equal fibres, and the stress tends to 6/(5+q). The equation for x and the limits of x were derived again."
+compared = "k is q, mean stress and A are 1 in Lean. Range of x, sum of the stresses, moment, straight line and (1+x)^n > 1 are in the first theorem; the two histories, the larger creep strain for every t > 0 and the limit are in the second, for equal moduli and equal stresses at the start, as printed. That three equal fibres creep at the rate 1 is used in words. Step 3 now names the unit of time 1/(E A), in which the printed equation for x is right."
+unchecked = "The Lean proof was not read and Lean was not built."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "b018499583f8fa1a"
+lean = "4c8cfd6bca0092cb"
+
+[[review]]
+result = "yielding-and-residual-stress: Theorem 1. Plastic work"
+verdict = "holds"
+tried = "100,000 random tensors for each part, with pressures of any sign, yield sizes over four decades and the second stress up to the yield surface: no positive excess. The cases a = 0 and a yield size of zero were looked at by hand."
+compared = "No change of volume (ha), direction (hdir), flow only at the yield size (hyield) and the limit of the other stress (hσ) are in the printed flow law and the conditions. In part 2 only the limit of the effective stress (hx) and ha are needed, as printed. Lean has tensors in three dimensions only; for a single stress the statement is elementary."
+unchecked = "The Lean proof was not read and Lean was not built."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "5a7b87b2d09d87fe"
+lean = "ad591107bd76929c"
+
+[[review]]
+result = "yielding-and-residual-stress: Theorem 2. Damage with yielding and variable load"
+verdict = "holds"
+tried = "78 random structures of 1 to 3 bars with yielding, hardening, varying load, prescribed strain and yield stress, and different starts: the damage was below the bound in all. These are single stresses, the case that the statement names beside the solid. The example after the theorem, which has no label of this list, was calculated again with the program of the paper."
+compared = "The statement agrees with Lean: k, weights, ductility (hw, hδ, hmin), known modulus (hH), limits of the yield size (hR), flow law (hp), band (hM), equal load and prescribed strains (h, h'), plastic strain of the trial solution continuous, with a rate, without change of volume and within the smallest yield surface (hcont', hrate', hvolume', hbelow'), start (hρ), gap with damage (hΦ), integrals (hint, hg). The sentence on single stresses is Part7.oneRun_damage_of_yielding with D the identity and g the rate of the damage. The row 'Yielding' on the first page now names the terms for the plastic flow and for the difference of the initial states, and the condition on the trial solution."
+unchecked = "Tried with single stresses, not with tensors. The Lean proof was not read and Lean was not built."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "450a1af2fedf1a8a"
+lean = "f3620b52077059bf"
+
+[[review]]
+result = "yielding-and-residual-stress: Theorem 3. Bound from a stress field in equilibrium"
+verdict = "holds"
+tried = "89 random structures of bars under a steady load, with yielding, hardening, a plastic strain at the start and a random field in equilibrium within the yield surface: the damage was below the bound in all, the closest at 98 % of it. For a field outside the yield surface a counterexample was calculated: damage 12.7, 'bound' 2.9."
+compared = "The statement agrees with Lean: T and k positive, modulus (hH), steady load, prescribed strains and band (P, e, N), field in equilibrium (hσ₀) and within the yield surface before hardening (hbelow), gap at the creep rate zero (hΦ), integral (hg). Lean allows any quantity g; the page takes the damage with the smallest ductility. The lead of the page and the row 'Steady load' on the first page now have the condition on the yield surface."
+unchecked = "Tried with single stresses, not with tensors. Lean was not built."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "3be378cec0ab6826"
+lean = "6f2125de52102a0b"
+
+[[review]]
+result = "yielding-and-residual-stress: Structures of bars"
+verdict = "holds"
+tried = "60 random structures of 2 to 5 bars with one or two displacements, n from 1 to 6, initial stresses of both signs and creep rates anywhere below the highest: no mean damage above the bound, and equality where it is expected. The gap was derived again and its maximum checked for n = 1, 1.5, 3, 8. Two bars with different creep rates were calculated with and without a residual stress."
+compared = "Shares that add up to 1 (hφ), uniform stress in equilibrium (hPQ), sign and magnitude of the creep rate (hr), n at least 1, no yielding, one lower limit of the ductility for all points (δ): as printed. That the integral exists (hg) is a condition of Theorem 3 and is not repeated here. The page now says that the second term belongs to the bound of the whole damage, and that the additional damage of one material can exceed it. In the two bars that were calculated it is 0.047 against 0.015."
+unchecked = "The Lean proof was read only as far as the use of the general theorem. Lean was not built."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "eb3e82ad3c4b9103"
+lean = "2283a994c49dec3b"
+
+[[review]]
+result = "yielding-and-residual-stress: Theorem 4. Creep without a load"
+verdict = "holds"
+tried = "92 random structures of bars for part (a) and 69 for part (b), with yielding, hardening, a plastic strain at the start and creep rates that change in time: no excess except 1e-33 in a case without stress. The steps of the proof were repeated, also for stresses on both sides of the chosen stress."
+compared = "No load and constant prescribed strains (0 and e in IsMetalRun), modulus not negative and bounded (IsModulus), T positive, integrals (hg, hg', hw): as printed. 'Not yield at all' is the case of a large yield size. In (b) direction and size of the creep rate (hq), a curve that does not decrease (hf) and is not negative at the chosen stress (hf0), one curve for the whole body. The mean is that of the accumulated equivalent creep strain in Lean; the page says 'mean equivalent creep strain', which is at most as large. Lean is for a continuous body, and the page says so."
+unchecked = "Tried with points and single stresses, not with tensors or a continuous body. The Lean proof was not read and Lean was not built."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "c097c40a6cf7172e"
+lean = "0e9c337ad0971236"
+
+[[review]]
+result = "yielding-and-residual-stress: Example: a held bar with a short region that creeps"
+verdict = "holds"
+tried = "Lengths, force and energy were calculated for one bar with numbers. The closed form was compared with an integration in time at 36 points (n 2 to 10, Z 1 to 6, times up to 10,000), and the energy bound with 300 random materials whose creep rate changes ten times within the band. The ratio of the creep strains for the highest and the lowest rate was calculated against the relaxed share of the stress."
+compared = "Equations followupstress and followupstrain and the energy agree with Lean, for n above 1 and one modulus for both parts, which the page now says. The bound energybound follows from Theorem 4 (b), whose theorem the label does not name and the text does. The sentence on the influence of the scatter is not in Lean. Its numbers 4, 2.1, 1.3, 1.1 and 2.0 agree with the closed form (4, 2.11, 1.31, 1.13 and 2.00), and the repeat on the first page agrees with them."
+unchecked = "The Lean proof was not read and Lean was not built."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "9dfd9eacb490154f"
+lean = "5353de3dd6deb483"
+
+[[review]]
+result = "yielding-and-residual-stress: Factor on the creep rate"
+verdict = "holds"
+tried = "Two parallel bars that creep and yield, one of them with hardening, for the factors 0.25, 3 and 10: the stresses, creep strains and plastic strains of the two histories were the same. The shift of the curves in the graph was checked from the closed form."
+compared = "Steady load, prescribed strains and yield size (P, e, r₀) and a positive factor (hl): as printed. Lean keeps the flow law, the hardening and the initial state, as 'yield in the same way' and 'is a history of' say. The history of the first material must extend to the time lambda T, which the page now says, with the factor common to all points."
+unchecked = "The Lean proof was not read and Lean was not built."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "1aa0d3607922a4f6"
+lean = "71258d40917ccb2c"
