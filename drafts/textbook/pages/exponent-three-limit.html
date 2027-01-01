@@ -30,9 +30,11 @@ norton | Here of the law in shear, $\dot\creepshear=\norton\lvert\shear\rvert^{n
 entrance
 $\xi$ | position on the line, variable of integration. The stress is taken at the point $(\xi,\across)$ | m
 </symbols>
+<figure data-figure="crack-field-map"></figure>
 <p>It is not claimed that a displacement of a body belongs to this creep strain. T1 does not ask for one, so the field is admitted there.</p>
 
 <h2>Statement</h2>
+<figure data-figure="two-exponents"></figure>
 <div class="statement" id="statement"><h3>T2. A positive flux for 1 &lt; n &lt; 3</h3><status kind="proved" by="GrowingCrack.energyFlux_tendsto_K"></status>
 <p>Let $G\gt0$, $\speed\gt0$, $\disc\gt0$, $\norton\ge0$, let $K$ be any real number and $1\lt n\lt3$. Then the field [[:e1]] with the creep strain [[:e3]] satisfies conditions 1, 2 and 3 of T1, with the envelope $\envelope(r)=|K|/\sqrt{2\pi r}$, and</p>
 <eq>\flux(r)\;\to\;\frac{K^2}{2G}\qquad\text{for } r\to0</eq></div>
@@ -99,6 +101,7 @@ $C(n/2)$ | positive number, <a href="antiplane-proof.html#eq-e15">equation [[ant
 
 <h2>Creep strain and elastic strain</h2>
 <p>The same field shows which strain dominates at the tip. Near the tip the stress is high, and the material creeps fast. It also passes the tip in a shorter time. The ratio of the two strains combines both effects.</p>
+<figure data-figure="strains-at-tip"></figure>
 <div class="statement"><h3>Ratio of the strains in the elastic field of a crack</h3><status kind="proved" by="CrackTipNotes.strain_ratio CrackTipNotes.ratio_power CrackTipNotes.unitCreep_pos CrackTipNotes.strain_ratio_cases"></status>
 <p>Let $\fieldstrength$, $G$, $\speed$, $\norton\gt0$ and $n\gt2$. At a point at the distance $r$ in a fixed direction $\azimuth$ with $\sin\azimuth\ne0$,</p>
 <eq id="e11">\frac{|\creepshear|}{|\shear|/G}=\frac{\norton G}{\speed}\,\fieldstrength^{n-1}\,|\strainangle(\azimuth)|\;r^{(3-n)/2}</eq>

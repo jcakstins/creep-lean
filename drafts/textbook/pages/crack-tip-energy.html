@@ -15,6 +15,7 @@ G
 
 <h2>Energy balance of a growing crack</h2>
 <p>The crack grows at the steady speed $\speed$. The coordinates $\ahead$, $\across$ move with the tip, and the picture that they show does not change with time. Let $\flux(r)$ be the energy that passes through the circle of radius $r$ towards the tip, per unit area of new crack. Energy enters the circle in two ways: the material carries elastic energy with it when it passes through the circle, and the material outside does work on the material inside. Between two circles creep consumes energy.</p>
+<figure data-figure="energy-between-circles"></figure>
 <div class="statement"><h3>Energy balance between two circles</h3><status kind="proved" by="CrackTipNotes.antiplane_balance CrackTipNotes.plane_balance CrackTipNotes.plane_divergence"></status>
 <p>Let $\speed\gt0$, $\norton\ge0$ and $n\ge1$. Under the conditions listed below for the two kinds of loading, every two radii $0\lt r_1\le r_2\lt \disc$ satisfy</p>
 <eq id="e1">\begin{aligned}&\flux(r_2)-\flux(r_1)=\frac1\speed\int_{r_1\lt\pointdistance\lt r_2}\dissipation\;\areaelement\;\ge\;0\\ &\dissipation=\norton\,|\shear|^{n+1}\quad\text{(anti-plane shear)}\\ &\dissipation=\norton\,\mises^{\,n+1}\quad\text{(in the plane)}\end{aligned}</eq>
@@ -86,6 +87,10 @@ $h$ | small angle at the crack faces and at the line ahead of the tip | rad
 
 <h2>Results</h2>
 <h3>Anti-plane shear</h3>
+<figure data-figure="admitted-stress"></figure>
+<symbols>
+singularity
+</symbols>
 <div class="statement"><h3>T1. No energy at the tip</h3><status kind="proved" by="GrowingCrack.energyFlux_tendsto_zero"></status>
 <p>A crack grows at the steady speed $\speed\gt0$ in an elastic solid with the shear modulus $G\gt0$. Inertia is neglected, strains are small, and stress and strain are measurable functions. In a disc of radius $\disc$ around the tip, off the line $\across=0$, let</p>
 <ol>
@@ -113,6 +118,7 @@ K | Here of the anti-plane shear mode
 <p>T1 does not use equilibrium or compatibility. It therefore also holds for fields that satisfy them. The field of T2 need not be compatible, so that T2 says nothing about a real crack with $n\lt3$.</p>
 
 <h3>Loading in the plane</h3>
+<figure data-figure="flux-outcomes"></figure>
 <div class="statement"><h3>T3. Mean flux, limit and monotone flux</h3><status kind="proved" by="GrowingCrack.meanFlux_tendsto_zero GrowingCrack.planeFlux_limit_eq_zero CrackTipNotes.no_infinite_limit GrowingCrack.planeFlux_tendsto_zero"></status>
 <p>A crack grows at the steady speed $\speed\gt0$. In a disc of radius $\disc$ around the tip, off the line $\across=0$, let</p>
 <ol>

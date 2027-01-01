@@ -540,6 +540,11 @@ def main():
     keys = ("name", "steel", "known", "tests", "difference", "thetas", "verdict")
     data = {
         "heats": [{k: f[k] for k in keys} for f in found],
+        "cavities": [
+            {"name": h.name, "q": f["q"], "qt": f["qt"], "growth": cavity_growth(h)}
+            for h, f in zip(heats, found, strict=True)
+            if h.kind == "austenite"
+        ],
         "products": products["sets"][1::2],
         "slope": slope,
     }
