@@ -3,12 +3,12 @@
 
 <h2>Equation along the path</h2>
 <status kind="proved" by="StrengthEvolution.chain">Proved in [[state-equation]]</status>
-<p>Let $t$ be a parameter along the path of the material point, for example the time. The two variables are logarithms:</p>
+<p>Let $t$ be the time on the path of the material point. The two variables are logarithms:</p>
 <eq>x(t) = \ln\frac{\sigma}{\sigma_0},\qquad y(t) = \ln\frac{\rate}{\rate_{*}}</eq>
 <p>The creep rate changes for two reasons: because the stress changes at constant state, and because creep changes the state at constant stress. The equation of state of [[state-equation]] gives at constant temperature</p>
 <eq id="e1">y' = n_{\mathrm i}(t)\,x' + c(t)</eq>
 <symbols>
-$t$ | parameter along the path, for example the time | h
+$t$ | time | h
 $\sigma$ | equivalent stress at the material point | MPa
 $\sigma_0$ | stress at the start of the path | MPa
 rate
@@ -17,9 +17,9 @@ $y$ | logarithm of the creep rate relative to a constant reference rate | none
 $\rate_{*}$ | reference rate, for example 1/h | 1/h
 $x',\ y'$ | derivatives with respect to $t$ | 1/h
 $n_{\mathrm i}(t)$ | exponent at constant state in the state reached at $t$ | none
-$c(t)$ | rate of change of $y$ in a creep test at constant stress in the same state. Negative if creep hardens the material, positive if creep softens it | 1/h
+$c(t)$ | rate of change of $y$ in a creep test at the constant stress $\sigma(t)$ in the same state. Negative if creep hardens the material, positive if creep softens it | 1/h
 </symbols>
-<p>Equation [[:e1]] holds for any number of state variables under four conditions. The creep rate and the rate of change of the state depend on stress, temperature and state only. The logarithm of the creep rate is a differentiable function of them. The function $x(t)$ is differentiable. The creep test at constant stress passes through the same state. The theorems of this page that contain $n_{\mathrm i}$ and $c$ have the equation as a condition.</p>
+<p>Equation [[:e1]] holds for any number of state variables under five conditions. The creep rate and the rate of change of the state depend on stress, temperature and state only. The logarithm of the creep rate is a differentiable function of them. The temperature is constant. The function $x(t)$ is differentiable. The creep test has the constant stress $\sigma(t)$ and the temperature of the material point, and it passes through the same state. The theorems of this page that contain $n_{\mathrm i}$ and $c$ have the equation as a condition.</p>
 <lean name="StrengthEvolution.chain"></lean>
 
 <h3>Adapted rate and excess</h3>
@@ -35,7 +35,7 @@ $\sigma$ | equivalent stress at the material point | MPa
 <div class="statement"><h3>Change of the excess</h3><status kind="proved" by="CrackTipExponentNotes.excess"></status>
 <p>Let $x$ and $y$ be differentiable at $t$, let $S$ be differentiable at $x(t)$, and let [[:e1]] hold. Then</p>
 <eq id="e3">L' = \left(n_{\mathrm i} - S'(x)\right)x' + c</eq></div>
-<p>The first term raises the excess while the stress rises. The second term removes it while the material creeps.</p>
+<p>If $n_{\mathrm i}\gt S'(x)$, the first term raises the excess while the stress increases. If creep at constant stress reduces the creep rate, $c\lt0$, the second term reduces the excess.</p>
 <lean name="CrackTipExponentNotes.excess"></lean>
 
 <h2>Lemma on a function that cannot become negative</h2>
