@@ -218,5 +218,53 @@
     caption: ({ f }) => `Calculation with equation [[:e8]] and [[$fieldpower]] = 1/([[$n]] ${f === "grow" ? "−" : "+"} 1), for a creep rate that is assumed to be proportional to [[$sigma]]^{[[$n]]} with one exponent [[$n]]. The choice of the field sets the power [[$fieldpower]] only, and the tip moves in both cases. Above: body, in a frame that moves with the tip. Below: the same distances with a logarithmic axis. Equal widths are equal increases of ln [[$sigma]]. The time of a step halves each time. The creep rate increases, so that the creep strain of a step changes much less.`
   });
 
-  if (typeof module !== "undefined") module.exports = { excess, FIELDS, staircase, STEPS, sample, sampleSlope, lastZero, CASE_A, pathA, unloadA, CASE_B, groupB, pathB, lowB, pathC, limitC, PATHS_C, perStress };
+  // --- [[adaptation-group]] ---------------------------------------------------------------------------------------
+  /** The group at the distance r from the tip, relative to r = 1: by [[adaptation-group:e6]] in proportion to 1/stress, by [[adaptation-group:e7]] to the stress. */
+  const groupAt = { still: n => r => r ** FIELDS.still(n), grow: n => r => r ** -FIELDS.grow(n) }, LOW = 0.1, HIGH = d => 10 * d;
+  Book.figure("group-in-fields", {
+    alt: "Group against the distance from the tip in the field of a stationary crack and in the zone at the tip of a growing crack", height: 430,
+    controls: { P: { label: "Group [[$group]] at the reference distance [[$r]]_{0}", min: -1.5, max: 2.5, step: 0.1, value: 0, show: v => ratio(10 ** v) }, n: { label: "Stress exponent [[$n]] of the field", min: 4, max: 12, step: 1, value: 5 } },
+    draw({ P, n }, g) {
+      const a = g.axes({ x: { from: 1e-4, to: 1, log: true, ticks: Book.decades(-4, 0), label: "distance from the tip [[$r]] / [[$r]]_{0}" }, y: { from: 1e-3, to: 1e4, log: true, ticks: Book.decades(-3, 4), label: "group [[$group]]" } }), k = 10 ** P;
+      const band = (low, high, colour) => a.area([[1e-4, low], [1e-4, high], [1, high], [1, low]], { colour, fade: 0.12 }); band(1e-3, LOW, "red"); band(HIGH(5), 1e4, "blue");
+      a.curve(r => k * groupAt.still(n)(r), { colour: "ink" }); a.curve(r => k * groupAt.grow(n)(r), { colour: "violet" }); a.point(1, k, { colour: "ink" });
+      a.label(0.8, 3000, "criterion: [[$minexponent]]", { at: "end" }); a.label(0.8, 0.0022, "criterion: [[$rapidexponent]]", { at: "end" }); a.label(0.8, P > 0.6 && P < 2.3 ? 0.3 : 20, "no exponent", { at: "end" });
+    },
+    legend: ({ n }) => [["line", "ink", `field of a stationary crack, equation [[:e6]]: [[$group]] ∝ [[$r]]^{1/${n + 1}}`], ["line", "violet", `zone at the tip of a growing crack, equation [[:e7]]: [[$group]] ∝ [[$sigma]] ∝ [[$r]]^{−1/${n - 1}}`], ["area", "blue", `[[$group]] above 10 ([[$rapidexponent]] − [[$minexponent]]) = ${HIGH(5)}`], ["area", "red", "[[$group]] below 0.1"], ["dot", "ink", "value at the reference distance"]],
+    values: ({ P, n }) => [[ratio(10 ** P * groupAt.still(n)(1e-3)), "[[$group]] at [[$r]] = [[$r]]_{0}/1,000, stationary crack"], [ratio(10 ** P * groupAt.grow(n)(1e-3)), "[[$group]] at [[$r]] = [[$r]]_{0}/1,000, growing crack"]],
+    caption: () => "Calculation with constant [[$adaptation]], [[$Cstar]], [[$speed]] and [[$rateratio]], a power law with one exponent [[$n]], and the assumed difference [[$rapidexponent]] − [[$minexponent]] = 5. Each line is a field of its own. Both are given the same value at [[$r]]_{0} for comparison. The shaded ranges are those of the criterion below. A row of the criterion applies only if the whole path lies in its range."
+  });
+
+  // --- [[open-tip-exponent]] ---------------------------------------------------------------------------------------
+  /** Adaptation that gives the group P at a stress in the zone of equal strain rates, [[adaptation-group:e7]]. Stresses in MPa. */
+  const MODULUS = 150000, needed = (P, w) => stress => P * MODULUS / (w * stress), power = v => { const [m, e] = v.toExponential(1).split("e"); return `${m}·10^{${e.replace("+", "").replace("-", "−")}}`; };
+  Book.figure("needed-adaptation", {
+    alt: "Adaptation against stress with the ranges in which the criterion supports one or the other exponent", height: 430,
+    controls: { d: { label: "Difference [[$rapidexponent]] − [[$minexponent]]", min: 1, max: 7, step: 0.5, value: 5 }, w: { label: "Ratio of creep rate and elastic strain rate [[$rateratio]]", min: 0.3, max: 3, step: 0.1, value: 1 } },
+    draw({ d, w }, g) {
+      const a = g.axes({ x: { from: 50, to: 1000, log: true, ticks: [...Book.ticks(50, 100, 200, 500), [1000, "1,000"]], label: "stress [[$sigma]] in MPa" }, y: { from: 1, to: 1e7, log: true, ticks: Book.decades(0, 7), label: "adaptation [[$adaptation]] per unit of creep strain" } }), high = needed(HIGH(d), w), low = needed(LOW, w);
+      a.area([[50, high(50)], [50, 1e7], [1000, 1e7], [1000, high(1000)]], { colour: "blue", fade: 0.12 }); a.area([[50, 1], [50, low(50)], [1000, low(1000)], [1000, 1]], { colour: "red", fade: 0.12 });
+      a.curve(high, { colour: "blue" }); a.curve(low, { colour: "red" }); a.point(150, high(150), { colour: "blue" });
+      a.label(58, 2.2e6, "criterion: [[$minexponent]]"); a.label(58, 2.6, "criterion: [[$rapidexponent]]"); a.label(58, 2000, "no exponent");
+    },
+    legend: ({ d }) => [["line", "blue", `limit of equation [[:e1]]: [[$group]] = 10 ([[$rapidexponent]] − [[$minexponent]]) = ${HIGH(d)}`], ["line", "red", "[[$group]] = 0.1"], ["area", "blue", "range of the criterion for [[$minexponent]]"], ["area", "red", "range of the criterion for [[$rapidexponent]]"], ["dot", "blue", "limit at 150 MPa"]],
+    values: ({ d, w }) => [[power(needed(HIGH(d), w)(150)), "limit of [[$adaptation]] for [[$minexponent]] at 150 MPa"], [power(1 / needed(HIGH(d), w)(150)), "creep strain 1/[[$adaptation]] that belongs to it"], [Book.num(needed(LOW, w)(150), 0), "limit of [[$adaptation]] for [[$rapidexponent]] at 150 MPa"]],
+    caption: () => "Calculation with [[$group]] = [[$rateratio]] [[$adaptation]] [[$sigma]]/[[$E]] and the assumed modulus [[$E]] = 150,000 MPa, for linear adaptation. The criterion and its further conditions are those of [[adaptation-group]]. It needs the range at every stress of the path. The value of [[$adaptation]] for a steel at these stresses is not known and not shown."
+  });
+  /** Two power laws that meet at the distance x = 1/q, with the stress 1 at x = 1000. */
+  const conjecture = (q, ni, nm) => x => { const edge = 1 / q, outer = r => (r / 1000) ** (-1 / (ni - 1)); return x > edge ? outer(x) : outer(edge) * (x / edge) ** (-1 / (nm - 1)); };
+  Book.figure("conjectured-field", {
+    alt: "Sketch of the conjecture: stress against distance with the power of the minimum exponent close to the tip and that of the exponent at constant state farther away", height: 420,
+    controls: { q: { label: "Size of a grain divided by the radius of the inner field", min: -2, max: 2, step: 0.1, value: -1, show: v => ratio(10 ** v) } },
+    draw({ q }, g) {
+      const a = g.axes({ x: { from: 1e-3, to: 1e3, log: true, ticks: Book.decades(-3, 3), label: "distance [[$r]] / size of a grain" }, y: { from: 0.8, to: 60, log: true, ticks: Book.ticks(1, 2, 5, 10, 20, 50), label: "stress [[$sigma]], relative to that at the right end" } }), f = conjecture(10 ** q, 10, 5), edge = 10 ** -q;
+      a.area([[1e-3, 0.8], [1e-3, 60], [1, 60], [1, 0.8]], { colour: "soft", fade: 0.14 }); a.area([[edge / 3, 0.8], [edge / 3, 60], [edge * 3, 60], [edge * 3, 0.8]].map(([x, y]) => [Math.min(1e3, Math.max(1e-3, x)), y]), { colour: "gold", fade: 0.16 });
+      a.curve(f, { from: 1e-3, to: edge, colour: "blue", width: 3 }); a.curve(f, { from: edge, to: 1e3, colour: "red", width: 3 }); a.label(1.4e-3, 1, "smaller than a grain");
+    },
+    legend: () => [["line", "blue", "inner field, power 1/([[$minexponent]] − 1): the material is adapted"], ["line", "red", "outer field, power 1/([[$rapidexponent]] − 1): constant microstructure"], ["area", "gold", "transition, whose form and place are not known"], ["area", "soft", "distances smaller than a grain, at which the theory of a uniform material does not apply"]],
+    values: ({ q }) => [[q >= 0 ? "no" : "yes", "inner field at distances larger than a grain"]],
+    caption: () => "Sketch of the conjecture, which is not proved. The field has not been calculated. Assumed: [[$rapidexponent]] = 10, [[$minexponent]] = 5. Each line has the power that belongs to its exponent, and the two are joined at the radius of the inner field. This radius is not known. The control shows the two cases that the text distinguishes."
+  });
+
+  if (typeof module !== "undefined") module.exports = { excess, FIELDS, staircase, STEPS, sample, sampleSlope, lastZero, CASE_A, pathA, unloadA, CASE_B, groupB, pathB, lowB, pathC, limitC, PATHS_C, perStress, groupAt, needed, HIGH, LOW, conjecture };
 }

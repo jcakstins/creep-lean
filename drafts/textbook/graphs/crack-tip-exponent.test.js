@@ -67,3 +67,23 @@ test("Theorem D: creep strain per ln of the stress for a power law", () => {
   const step = (r, n, p) => { let sum = 0; for (let i = 0; i < 2000; i++) sum += (r * (1 - (i + 0.5) / 4000)) ** (-n * p) * (r / 4000); return sum; };
   for (const f of ["grow", "still"]) near(step(1 / 16, 7, model.FIELDS[f](7)) / step(1, 7, model.FIELDS[f](7)), model.perStress(7, f)(1 / 16), 1e-6, f);
 });
+
+test("the group in the two fields follows from its definition with the creep rate of the field", () => {
+  for (const n of [4, 5, 12])
+    for (const f of ["still", "grow"]) {
+      const p = model.FIELDS[f](n), direct = (r) => (r ** (-n * p) * r) / p; // rate times r over p, at constant adaptation and speed
+      near(model.groupAt[f](n)(1e-3), direct(1e-3) / direct(1), 1e-9, `${f} for n = ${n}`);
+    }
+});
+
+test("the adaptation that the criterion needs, against the theorem with numbers", () => {
+  near(model.needed(model.HIGH(5), 1)(150), 50000, 1e-12, "example of the page");
+  for (const { d, w } of settings(figures["needed-adaptation"])) assert.ok(model.needed(model.HIGH(d), w)(300) > model.needed(model.LOW, w)(300), "order of the limits");
+});
+
+test("the sketch of the conjecture has the two powers and no jump", () => {
+  for (const { q } of settings(figures["conjectured-field"])) {
+    const f = model.conjecture(10 ** q, 10, 5), edge = 10 ** -q, slope = (x) => Math.log(f(x * 1.001) / f(x)) / Math.log(1.001);
+    near(slope(edge * 2), -1 / 9, 1e-6, "outside"); near(slope(edge / 2), -1 / 4, 1e-6, "inside"); near(f(edge * 1.000001), f(edge), 1e-5, "joined");
+  }
+});
