@@ -1,0 +1,110 @@
+# Dependence of the creep exponent on composition, heat treatment, grain size and strength: plan
+
+This plan was written and committed before any exponent of the data was computed. Only the number of
+tests, stresses, temperatures and heats was known.
+
+## Quantities
+
+- **Creep-rate exponent** n = ∂ ln R / ∂ ln σ, with the minimum creep rate R, at constant temperature.
+- **Life exponent** n_t = − ∂ ln t_r / ∂ ln σ, with the time to rupture t_r, at constant temperature.
+- **Strength factor** s_h of heat h: the factor by which the stress is divided before it enters the
+  creep equation of the steel. It has no dimension and is defined relative to the mean of the heats.
+- **Time factor** K_h of heat h: the factor by which the creep rate at a given stress is multiplied.
+
+## Statements to be proved
+
+Let R_h(σ) be the minimum creep rate of heat h at one temperature, positive, differentiable and
+strictly increasing in σ.
+
+1. **Factor on time.** R_h(σ) = K_h F(σ) with one function F for all heats if and only if all heats
+   have the same exponent at equal stress.
+2. **Factor on strength.** R_h(σ) = F(σ/s_h) with one function F for all heats if and only if the
+   exponent is one function of the creep rate for all heats, that is, all heats have the same exponent
+   at equal creep rate. (Condition for the second direction: the exponent is positive and continuous
+   as a function of the rate, and the ranges of creep rate overlap.)
+3. **Both at once** only if the exponent does not depend on stress: then the two factors cannot be
+   told apart.
+
+The same holds for the life with 1/t_r in the place of R.
+
+Consequence for the evaluation: the exponent of two heats at equal stress can differ although the
+heats differ in nothing but their strength. A regression of exponents at equal stress on composition
+then finds effects of composition on strength and takes them for effects on the exponent. The two are
+separated by comparing heats at equal life or equal creep rate.
+
+## Model
+
+For test i of heat h at temperature T, with x = ln σ and z = 1/T − 1/T_0:
+
+ln t_i = P(u, z) + k_h + q_h z + error,  u = (1 + d_h)(x − m_h)
+
+P is one polynomial for all heats of a group. m_h is the logarithm of the strength factor, k_h that of
+the time factor, q_h a departure of the activation energy. d_h is the relative departure of the
+exponent that remains at equal reduced stress. It is the part of the exponent that neither factor
+describes. The degree of P is chosen by AICc with m_h alone in the model. For the creep rate, ln t is
+replaced by − ln R.
+
+## Data and selection
+
+| Group | Quantity | Source |
+|---|---|---|
+| 2.25Cr, 9Cr (8 to 10.5 %) and 12Cr (above 10.5 %) | life | `map-creeprupt` |
+| 304 at 593 °C | creep rate | `ornl-5285`, `sikka-1975` |
+| 2.25Cr-1Mo | creep rate | `ornl-tm-12429` (not aged), `conf-740606-9` |
+| Modified 9Cr-1Mo | creep rate | `doe-id14712-5`, `ornl-tm-10504` |
+
+Rupture tests: a heat is one composition with one heat treatment. Included are heats with at least
+eight tests at five or more stresses. Heats in which a third or more of the lives are round decades
+(100, 300, 500, 1,000, 3,000, 10,000, 30,000, 100,000 or 200,000 h) are left out, because such values
+are interpolated or extrapolated strengths and not tests. Creep rates: heats with at least four tests
+at two or more stresses, without the values excluded in `doubtful.csv`.
+
+No value is predicted outside the range of stress, temperature and life of the heat it belongs to.
+
+## Measured parameters
+
+- Ferritic steels: C, Si, Mn, P, S, Cr, Mo, W, Ni, Cu, V, Nb, N, Al, B, Co; normalising temperature;
+  tempering parameter T (20 + log10 t). A parameter with fewer than five different values in a group is
+  left out.
+- Derived for the ferritic steels: Mo + W/2 (solid solution and Laves phase); the mole fraction of
+  nitrogen that V and Nb can bind, min((V/50.9 + Nb/92.9), N/14.0); C + N; Ni + Co + Cu + Mn/2.
+- Type 304: C, N, C + N, Si, Mn, P, S, Ni, Cr, Mo, Nb, Ti, B, Cu, V, grain size, tensile strength at
+  593 °C.
+
+## Criteria
+
+**P19, factor on time or factor on strength.** For each group, the models with k_h alone, m_h alone,
+and both are compared by AICc. A factor is called the better single description if its AICc is lower
+by more than 10. Otherwise the two are called not distinguished.
+
+**P20, exponent not described by the factors.** The standard deviation of d_h between heats, without
+the error of the estimates, is determined by maximum likelihood. The hypothesis d_h = 0 for all heats
+is rejected if the likelihood ratio exceeds that of 99 % of 200 simulated data sets without d_h.
+
+**P21, effect of a parameter.** The parameters are tested against m_h and against d_h, weighted with
+the errors of the estimates. An effect is called established if (a) its t value exceeds the 95 %
+quantile of the largest t value of all parameters when the parameters are permuted between
+compositions, and (b) a prediction of heats of a composition left out of the fit has an error at least
+5 % smaller with the parameter than without it. An effect that meets only (a) or is found only after
+the data were seen is reported as such.
+
+**P22, prediction.** The fraction of the variance of m_h and d_h between heats that composition and
+treatment predict for compositions left out of the fit is determined with a linear model (ridge
+regression) and a nonlinear one (Gaussian process). Zero or less means no predictive value.
+
+**P23, independent data.** An effect established for the life is looked for in the creep rates of the
+other sources. Agreement means the same sign with a t value above 2.
+
+**Detectable effect.** For every group the effect on d_h is given that the evaluation would find with
+a probability of 80 %. An effect that is not found is not called absent below this size.
+
+**Sensitivity.** All criteria are evaluated again without lives below 100 h, with a polynomial of one
+degree more, and with heats of at least twelve tests only.
+
+## Logistic regression
+
+Logistic regression describes the probability of an outcome that is yes or no. The exponent is a
+continuous quantity, so that the models above are linear or nonlinear regressions. Logistic regression
+is applied to one question with two outcomes: does the life exponent of a heat decrease towards long
+life by more than the polynomial of its group, that is, does the strength of the heat break down
+earlier than that of the group?
