@@ -58,14 +58,14 @@ words = "988172ea8b37f564"
 lean = "d7cdbca39ab19c89"
 
 [[review]]
-result = "adaptation-group: Example with invented values"
+result = "adaptation-group: Example with assumed values"
 verdict = "holds"
 tried = "The group 0.2, the exact mean exponent 9.669 and the lower limit 9.653 were recomputed. The limits of the criterion are 0.1 and 50."
 compared = "The theorem has the exponents 10 and 5, the group 0.2 and twice the stress. Constant group and start in the adapted state are printed. The text says that the group is not constant in this zone."
 unchecked = "The proof in Lean."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "d57419e49db49341"
+words = "cd059d46598f0309"
 lean = "4fed4aa0b0bec78a"
 
 [[review]]

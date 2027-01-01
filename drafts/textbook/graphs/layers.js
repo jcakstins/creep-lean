@@ -104,7 +104,7 @@
       const r = ahead({ peak, n }, 10 ** k), a = g.axes({ x: { from: 0, to: 1.25, ticks: Book.ticks(0, 0.5, 1), label: "depth over the depth of the layer" }, y: { from: -3, to: 2, ticks: Book.ticks(-3, -2, -1, 0, 1, 2), label: "creep strain − specimen strain, over [[$meanstress]]/[[$E]]" } });
       const at = i => i ? [(i - 1) / 8, i / 8] : [1, 1.25], fit = v => Math.max(-3, Math.min(2, v)); a.across(0, { colour: "soft", dash: false });
       for (let i = 0; i < 9; i++) { const [p, q] = at(i), c = i ? "red" : "blue"; a.area([[p, fit(r.over[i] - r.allowance)], [p, fit(r.over[i] + r.allowance)], [q, fit(r.over[i] + r.allowance)], [q, fit(r.over[i] - r.allowance)]], { colour: c }); a.line([[p, r.over[i]], [q, r.over[i]]], { colour: c, dash: true, width: 1.5 }); a.line([[p, r.lead[i]], [q, r.lead[i]]], { colour: c, width: 4 }); }
-      a.label(1.125, 2, "bulk", { at: "middle", dy: -8 }); a.label(0.5, 2, "layer", { at: "middle", dy: -8 });
+      a.label(1.125, 2, "bulk", { at: "middle", dy: 16 }); a.label(0.5, 2, "layer", { at: "middle", dy: 16 });
     },
     legend: () => [["line", "red", "slices of the layer"], ["line", "blue", "bulk"], ["dash", "ink", "over-strain [[$overstrain]]_{i} at the start, in the same colours"], ["area", "ink", "limits of Theorem 3: [[$overstrain]]_{i} − [[$allowance]] to [[$overstrain]]_{i} + [[$allowance]]"]],
     values: v => { const r = ahead(v, 10 ** v.k); return [[up(r.allowance), "allowance [[$allowance]] over [[$meanstress]]/[[$E]]"], [num(Math.max(...r.lead.map(Math.abs))), "largest difference between slice and specimen at this time"]]; },

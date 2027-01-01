@@ -315,7 +315,7 @@
         const cx = small ? w / 2 : w * (k + 0.5), cy = (small ? 250 * k : 0) + 142, R = 74, hex = range(0, 5).map(i => [cx + R * Math.cos(Math.PI * i / 3), cy + R * 0.95 * Math.sin(Math.PI * i / 3)]), title = ["Diffusion", "Dislocations, constant density", "Primary creep"][k];
         g.text(cx, cy - 122, title, { at: "middle", bold: true });
         if (kind === "primary") {
-          const a = g.axes({ x: { from: 0, to: 10, ticks: [], label: "time [[$t]]" }, y: { from: 0, to: 1, ticks: [], label: "creep rate [[$rate]]" }, box: [cx - 84, cy - 66, cx + 90, cy + 66] });
+          const a = g.axes({ x: { from: 0, to: 10, ticks: [], label: "time [[$t]]" }, y: { from: 0, to: 1, ticks: [], label: "creep rate [[$rate]]" }, box: [cx - 84, cy - 66, cx + 90, cy + 58] });
           a.curve(t => 0.9 * (1 + 4 * t) ** (-2 / 3), { colour: "blue", width: 3 }); a.point(7.5, 0.9 * 31 ** (-2 / 3), { colour: "red" }); a.label(7.5, 0.9 * 31 ** (-2 / 3), "end of the test", { at: "middle", dy: -14 }); return;
         }
         g.raw(`<path d="M${hex.map(p => p.map(v => v.toFixed(1)).join(" ")).join("L")}Z" fill="var(--wash)" stroke="var(--ink)" stroke-width="2"/>`);

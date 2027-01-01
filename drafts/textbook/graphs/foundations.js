@@ -74,7 +74,7 @@
     },
     legend: () => [["arrow", "blue", "internal pressure *p*"], ["arrow", "red", "mean hoop stress [[$sigma]]_{h} in the wall"], ["line", "red", "axial crack at the inner surface"]],
     values: ({ p, w }) => { const s = p * 300 / (2 * w); return [[`${Book.num(s, 1)} MPa`, "mean hoop stress [[$sigma]]_{h} = *p* *d*_{i}/(2[[$wall]])"], [Book.num((s / 63.75) ** 10, (s / 63.75) ** 10 < 10 ? 2 : 0), "creep rate relative to *p* = 17 MPa and [[$wall]] = 40 mm, if [[$rate]] = [[$norton]] [[$sigma]]^{10}"]]; },
-    caption: () => "Upper half of a pipe, cut at the diameter. Calculation for an inner diameter *d*_{i} of 300 mm. The dimensions at the start are those of an invented example in the draft on crack life (example.py)."
+    caption: () => "Upper half of a pipe, cut at the diameter. Calculation for an inner diameter *d*_{i} of 300 mm. The dimensions at the start are those of an assumed example in the draft on crack life (example.py)."
   });
 
   // 1.1 Creep curve, Norton law, temperature, life
@@ -327,9 +327,9 @@
   // --- [[dislocation-creep]]: the three relations and their exponents ------------------------------------------------
   const tee = (x, y, colour = "blue", k = 1) => `<path d="M${(x - 7 * k).toFixed(1)} ${(y + 5 * k).toFixed(1)}h${14 * k}m${-7 * k} 0v${-13 * k}" fill="none" stroke="var(--${colour})" stroke-width="2.5"/>`;
   Book.figure("three-relations", {
-    alt: "Three sketches: a dislocation that shifts a part of a crystal by the Burgers vector, an array of dislocations at a mean distance, and a dislocation line with the force and the velocity", height: w => w < 600 ? 630 : 224,
+    alt: "Three sketches: a dislocation that shifts a part of a crystal by the Burgers vector, an array of dislocations at a mean distance, and a dislocation line with the force and the velocity", height: w => w < 760 ? 630 : 224,
     draw(v, g) {
-      const small = g.width < 600, pw = small ? g.width : g.width / 3, at = i => small ? [(pw - 250) / 2, 210 * i] : [i * pw + (pw - 250) / 2, 0], title = (i, t) => g.text(at(i)[0], at(i)[1] + 18, t, { bold: true });
+      const small = g.width < 760, pw = small ? g.width : g.width / 3, at = i => small ? [(pw - 250) / 2, 210 * i] : [i * pw + (pw - 250) / 2, 0], title = (i, t) => g.text(at(i)[0], at(i)[1] + 18, t, { bold: true });
       // (1) lattice planes above the slip plane are displaced by b where the dislocation has passed
       { const [l, t] = at(0), b = 17, N = 13, x0 = l + 6, y = t + 118, d = x0 + 6.6 * b, up = i => x0 + i * b + b * (0.5 - Math.atan((i * b + x0 + b / 2 - d) / 9) / Math.PI);
         title(0, "Equation [[:e1]]"); let planes = ""; for (let i = 0; i <= N; i++) planes += `M${(x0 + i * b).toFixed(1)} ${y}V${y + 62}M${up(i).toFixed(1)} ${y}V${y - 62}`;

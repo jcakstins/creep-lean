@@ -332,12 +332,13 @@
   });
 
   // ---------- creep power ----------
+  const BESIDE = 776; // the graph and both sketches need this width beside each other
   Book.figure("power-and-motion", {
     alt: "Creep rate against stress with the creep power per volume as the area below the line, a motion of a cracked bar and a stress field in equilibrium",
-    height: (w) => (w < 640 ? 800 : 400),
+    height: (w) => (w < BESIDE ? 800 : 400),
     controls: { n: { label: "Stress exponent [[$n]]", min: 1, max: 10, step: 1, value: 3 } },
     draw({ n }, g) {
-      const narrow = small(g), box = narrow ? [54, 40, g.width - 14, 290] : [54, 40, 330, 330];
+      const narrow = g.width < BESIDE, box = narrow ? [54, 40, g.width - 14, 290] : [54, 40, 330, 330];
       const a = g.axes({ x: { from: 0, to: 1.25, ticks: [[0, "0"], [1, "1"]], label: "stress, relative to [[$sigma]]" }, y: { from: 0, to: 1.25, ticks: [[0, "0"], [1, "1"]], label: "creep rate, relative to [[$norton]][[$sigma]]^{[[$n]]}" }, box });
       const law = (x) => x ** n;
       a.area([...grid(0, 1, 60).map((x) => [x, law(x)]), [1, 0]], { colour: "blue", fade: 0.3 }).area([[0, 0], ...grid(0, 1, 60).map((x) => [x, law(x)]), [0, 1]], { colour: "gold", fade: 0.14 });
