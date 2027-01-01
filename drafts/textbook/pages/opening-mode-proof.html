@@ -62,7 +62,7 @@ $H$ | bound of $\lvert \kappa\rvert$ and $\lvert \kappa'\rvert$ | none
 $c_\kappa$ | constant, $c_\kappa=140\,(4/3)^7=1048.8$, which makes the total weight 1 | none
 $s$ | square of the relative radius, $s=\rho^2/r^2$ | none
 </symbols>
-<p>It is admissible with $H=c_\kappa$, nowhere negative, has the total 1, and the mean value of $s$ is $\int_0^1s\,\kappa\,\dd s=\frac58$.</p>
+<p>It is admissible with $H=c_\kappa$, nowhere negative, has the total 1, and the mean value of $s$ is $\int_0^1s\,\kappa\,\dd s=\frac58$. <status kind="proved" by="CrackTipNotes.cubic_weight CrackTipNotes.cubic_moments">Proved: these properties of the weight</status></p>
 <lean name="CrackTipNotes.cubic_weight"></lean>
 <lean name="CrackTipNotes.cubic_moments"></lean>
 
@@ -73,7 +73,7 @@ $s$ | square of the relative radius, $s=\rho^2/r^2$ | none
 $\omega$ | rotation of the material element in the plane | rad
 </symbols>
 <p>The stress and the creep law give bounds for the strains. They give none for the rotation at the same point: a rigid rotation $u=(-\omega y,\,\omega x)$ has no strain, whatever the number $\omega$ is. In anti-plane shear this obstacle is absent, because the flux there contains a strain only. The proof below does not estimate $\omega$. It shows that the rotation contributes nothing to the mean.</p>
-
+<p><status kind="proved" by="CrackTipNotes.rigid_rotation">Proved: no strain, and the rotation $\omega$, for the displacement $(-\omega y,\,\omega x)$</status></p>
 <lean name="CrackTipNotes.rigid_rotation"></lean>
 
 <h2>Statement</h2>
@@ -298,6 +298,7 @@ $\ell$ | unit of length | m
 <p>The condition of (c) does not follow from conditions 1 to 6. Take $n=3$, $E=v=R=1$, $\nu=A=0$ and the elastic field</p>
 <eq id="e22">\begin{aligned}&u_x=x+\tfrac{x^2}2,\qquad u_y=0\\ &\sigma_{xx}=1+x\\ &\sigma_{yy}=\sigma_{xy}=\sigma_{zz}=0\end{aligned}</eq>
 <p>It satisfies conditions 1 to 6 with the envelope $T=2$. With $U=\frac12(1+x)^2$ the flux vector is $V_x=-\frac12(1+x)^2$, $V_y=0$, and the flux is $\Phi(r)=-\pi r^2$. It increases towards the tip, from $-\pi R^2$ at the edge to zero. The field violates horizontal equilibrium: $\pd_x\sigma_{xx}+\pd_y\sigma_{xy}=1$ per unit of length.</p>
+<p><status kind="proved" by="CrackTipNotes.stretched_crack CrackTipNotes.stretched_envelope CrackTipNotes.stretched_flux CrackTipNotes.stretched_force">Proved: conditions 1 to 6, the flux and the missing equilibrium of the field [[:e22]]</status></p>
 <lean name="CrackTipNotes.stretched_crack"></lean>
 <lean name="CrackTipNotes.stretched_envelope"></lean>
 <lean name="CrackTipNotes.stretched_flux"></lean>
@@ -317,6 +318,7 @@ $\ell$ | unit of length | m
 <p><b>Flux.</b> With $U=\frac12$, $V_x=\frac12-(1-x)=x-\frac12$ and $V_y=0$:</p>
 <eq>\begin{aligned}\Phi(r)&=\int_{-\pi}^{\pi}\big(r\cos\theta-\tfrac12\big)\cos\theta\;r\,\dd\theta\\&=\pi r^2\end{aligned}</eq>
 <p>The flux falls to zero, as (b) and (c) state. The energy balance can be read off: the dissipation per volume is $A\sigma_{\mathrm e}^{n+1}=1$, and its integral over the ring between two circles is the area of the ring, $\pi(r_2^2-r_1^2)$. For the weight of the graph the mean is $\langle\Phi\rangle_r=\pi r^2\int_{1/4}^1s\,\kappa\,\dd s=\frac58\pi r^2$. It lies between $\Phi(r/2)=\frac14\pi r^2$ and $\Phi(r)$.</p>
+<p><status kind="proved" by="GrowingCrack.parallel_flux CrackTipNotes.parallel_balanced CrackTipNotes.cubic_mean">Proved: the conditions of T3 and of the energy balance, the flux and its mean for the field [[:e23]]</status></p>
 <lean name="GrowingCrack.parallel_flux"></lean>
 <lean name="CrackTipNotes.parallel_balanced"></lean>
 <lean name="CrackTipNotes.cubic_mean"></lean>

@@ -40,6 +40,7 @@ $c$ | factor on the stress, the strength or both | none
 $\sigma_0,\ s_0$ | reference values of stress and strength | MPa
 </symbols>
 <p>In the example of the graph $n=3+\beta$ and $q=-\beta$. The factor $c$ on the stress alone multiplies the creep rate by $c^{3+\beta}$, on the strength alone by $c^{-\beta}$, and on both by $c^3$ for every $\beta$.</p>
+<p><status kind="proved" by="StressExponentNotes.oneStrength">Proved: the sensitivities and the three factors, for $\rate=B\,\sigma^3(\sigma/s)^\beta$ with $B>0$</status></p>
 <lean name="StressExponentNotes.oneStrength"></lean>
 
 <h2>Proof</h2>
@@ -99,6 +100,7 @@ $a_1,\ a_2$ | 1 for a length and $-1$ for a strength | none
 <p>Let particles with the spacing $l$ influence creep through the ratio of $l$ to the dislocation spacing, which is of the order of $Gb/\sigma$:</p>
 <eq>\rate = B\,\sigma^3\left(\frac{\sigma\,l}{G\,b}\right)^{p}</eq>
 <p>The stress has the exponent $n=3+p$, and the length the sensitivity $p$. With $m=1$ the rule gives $n-p=3$. For $n=10$ the spacing would have to enter with the power 7: twice the spacing would make creep $2^7=128$ times as fast at the same stress.</p>
+<p><status kind="proved" by="StressExponentNotes.particles">Proved: both sensitivities, for $B>0$ and $Gb>0$</status></p>
 <lean name="StressExponentNotes.particles"></lean>
 </div>
 <div class="box"><h3>Threshold stress</h3>
@@ -106,6 +108,7 @@ $a_1,\ a_2$ | 1 for a length and $-1$ for a strength | none
 <eq>\begin{aligned} n &= \frac{\sigma}{\rate}\frac{\pd\rate}{\pd\sigma} = \frac{3\,\sigma}{\sigma-s},\\ q &= \frac{s}{\rate}\frac{\pd\rate}{\pd s} = \frac{-3\,s}{\sigma-s}\end{aligned}</eq>
 <eq>n+q = \frac{3(\sigma-s)}{\sigma-s} = 3</eq>
 <p>At $\sigma=150$ MPa and $s=100$ MPa, $n=9$ and $q=-6$. A threshold that is higher by 1 % reduces the creep rate at this stress by the part $1-0.98^3$, that is by 5.9 %.</p>
+<p><status kind="proved" by="StressExponent.threshold StressExponentNotes.thresholdStrength StressExponentNotes.thresholdCase">Proved: $n$, $q$ and their sum, for $B>0$ and $\sigma>s>0$, and the numbers</status></p>
 <lean name="StressExponent.threshold"></lean>
 <lean name="StressExponentNotes.thresholdStrength"></lean>
 <lean name="StressExponentNotes.thresholdCase"></lean>
@@ -113,6 +116,7 @@ $a_1,\ a_2$ | 1 for a length and $-1$ for a strength | none
 <div class="box"><h3>Fixed density of sources</h3>
 <p>[[@nabarro-2004(eq. 5 and 6)]] discusses a creep law of Weertman with $\rate\propto\sigma^{4.5}\,N^{-1/2}$ for a fixed number $N$ of dislocation sources per volume. The length that belongs to $N$ is the distance of the sources, $l=N^{-1/3}$. Then $N=l^{-3}$ and $N^{-1/2}=l^{\,3/2}$, so that $p=1.5$. The balance is $4.5-1.5=3$. If $N$ is proportional to $\sigma^3$, the length follows the stress and is no longer on the list, and the law gives $\sigma^{4.5-1.5}=\sigma^3$.</p>
 <p><status kind="assumed">Assumption: creep law of Weertman, [[@nabarro-2004]], eqs 5 and 6</status></p>
+<p><status kind="proved" by="StressExponentNotes.sources">Proved: $N^{-1/2}=l^{\,3/2}$, and the cubic law for $N$ proportional to $\sigma^3$</status></p>
 <lean name="StressExponentNotes.sources"></lean>
 </div>
 <symbols>
@@ -143,6 +147,7 @@ $p,\ q$ | sensitivity to the single length or to the single strength | none
 $s$ | in the fourth column: threshold stress | MPa
 sigma
 </symbols>
+<p><status kind="proved" by="StressExponentNotes.thresholdRatio StressExponentNotes.thresholdTable StressExponentNotes.thresholdHalved">Proved: the ratio $s/\sigma$ for $0\lt s\lt\sigma$, the last two columns, and the numbers for half the threshold</status></p>
 <lean name="StressExponentNotes.thresholdRatio"></lean>
 <lean name="StressExponentNotes.thresholdTable"></lean>
 <p>The factor $2^{\,n-3}$ assumes that $n$ is the exponent between $\sigma$ and $2\sigma$, see <a href="scaling-law.html#eq-e8">equation [[scaling-law:e8]] of [[^scaling-law]]</a>. A threshold law does not meet this assumption with the $n$ of the first column, because its exponent decreases with stress. For $s/\sigma=0.70$ the exponent is 10 at $\sigma$, but 6.3 on average between $\sigma$ and $2\sigma$. Half the threshold then makes creep 10.2 times as fast, and not 128 times.</p>
@@ -193,6 +198,7 @@ $v_0$ | fixed velocity in the law of thermally activated glide | m/s
 <details class="more"><summary>Solution</summary><p>With $y=\sigma/s$, $\ln\rate=\ln B+3\ln\sigma+\ln\sinh y$. Since $\pd y/\pd\ln\sigma=y$ and $\pd y/\pd\ln s=-y$,</p>
 <eq>\begin{aligned} n &= 3+y\,\frac{\cosh y}{\sinh y}, & q &= -\,y\,\frac{\cosh y}{\sinh y}\end{aligned}</eq>
 <p>The sum is $n+q=3$.</p>
+<p><status kind="proved" by="StressExponent.heat StressExponentNotes.sinhStrength">Proved: $n$ and $q$, for positive $B$, $\sigma$ and $s$</status></p>
 <lean name="StressExponent.heat"></lean>
 <lean name="StressExponentNotes.sinhStrength"></lean>
 </details></div>
@@ -201,6 +207,7 @@ $v_0$ | fixed velocity in the law of thermally activated glide | m/s
 <details class="more"><summary>Solution</summary><p>The scaling law for $c$ near 1 is now $\rate(c\sigma;\,l_i/c,\,cs_j,\,c^{m+1}\omega)=c^{m+2}\,\rate(\sigma;\,l_i,\,s_j,\,\omega)$. In the logarithms $\ln\omega$ increases by $(m+1)u$. With the sensitivity $a=\pd\ln\rate/\pd\ln\omega$ the chain rule gives, if $\ln\rate$ is totally differentiable,</p>
 <eq>\begin{aligned} n+\sum_j q_j&-\sum_i p_i\\ &+(m+1)\,a = m+2\end{aligned}</eq>
 <p>If the whole creep rate is proportional to $\omega$, then $a=1$, and the remaining terms sum to 1.</p>
+<p><status kind="proved" by="StressExponentNotes.frequency"></status></p>
 <lean name="StressExponentNotes.frequency"></lean>
 </details></div>
 <symbols>

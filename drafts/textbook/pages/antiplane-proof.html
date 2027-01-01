@@ -229,15 +229,16 @@ $S(\theta)$ | inner integral of [[:e15]] | none
 <li>The loading is anti-plane shear. <a href="opening-mode-proof.html">[[^opening-mode-proof]]</a> treats the loading in the plane.</li>
 </ul>
 
-<div class="box"><h3>Exercises</h3>
-<p><b>1.</b> Let $n\gt1$, $r\le1$, $\epsilon\ge0$ and $M\ge0$. On the circle of radius $r$, off the line $y=0$, let $|\tau|\le t\le\epsilon\,r^{-p}$ and $|\gamma^{\mathrm c}|\le M+|y|^{p-1}$. Show that</p>
+<div class="box"><h3>Exercise 1</h3>
+<p>Let $n\gt1$, $r\le1$, $\epsilon\ge0$ and $M\ge0$. On the circle of radius $r$, off the line $y=0$, let $|\tau|\le t\le\epsilon\,r^{-p}$ and $|\gamma^{\mathrm c}|\le M+|y|^{p-1}$. Show that</p>
 <eq>\begin{aligned}|\Phi(r)|\le\;&\epsilon\,\big(2\pi M+\pi(n+1)\big)\\&+\frac{3\pi}{G}\,r\,t^2\end{aligned}</eq>
 <p>Which term decides whether the flux vanishes for $n\lt3$?</p>
-<details class="more"><summary>Solution</summary><p>The creep part is step 5 with $\epsilon_2=\epsilon$ and $J\le\pi(n+1)$. The elastic part is the first inequality of [[:e11]] with $t$ in place of $T(r)$. Neither uses $n\ge3$. The second term decides: $t\le\epsilon\,r^{-p}$ only gives $r\,t^2\le\epsilon^2r^{1-2p}$, and this bound grows towards the tip for $n\lt3$. For the elastic field of a crack $r\,t^2$ is constant. The inequality is the theorem <code>flux_le</code> above.</p></details>
-<p><b>2.</b> Compare the elastic strain and the creep strain of the field [[:e12]], [[:e13]] for $ns\gt1$. Let $A\gt0$ and $n\gt1$. Show that their ratio in a fixed direction $\theta$ with $\sin\theta\ne0$ changes with the distance like $r^{1-(n-1)s}$. Give the power and the limit of the ratio for $s=p$.</p>
+<details class="more"><summary>Solution</summary><p>The creep part is step 5 with $\epsilon_2=\epsilon$ and $J\le\pi(n+1)$. The elastic part is the first inequality of [[:e11]] with $t$ in place of $T(r)$. Neither uses $n\ge3$. The second term decides: $t\le\epsilon\,r^{-p}$ only gives $r\,t^2\le\epsilon^2r^{1-2p}$, and this bound grows towards the tip for $n\lt3$. For the elastic field of a crack $r\,t^2$ is constant. The inequality is the theorem <code>flux_le</code> above. <status kind="proved" by="CrackTipNotes.flux_le">Proved: the inequality</status></p></details></div>
+<div class="box"><h3>Exercise 2</h3>
+<p>Compare the elastic strain and the creep strain of the field [[:e12]], [[:e13]] for $ns\gt1$. Let $A\gt0$ and $n\gt1$. Show that their ratio in a fixed direction $\theta$ with $\sin\theta\ne0$ changes with the distance like $r^{1-(n-1)s}$. Give the power and the limit of the ratio for $s=p$.</p>
 <details class="more"><summary>Solution</summary><p>The elastic strain has the size $k\,r^{-s}/G$. With [[:e13]] the ratio is</p>
 <eq>\frac{|\gamma^{\mathrm c}|}{|\tau|/G}=\frac{AG}{v}\,k^{n-1}\,|g(\theta)|\;r^{\,1-(n-1)s}</eq>
-<p>The factor $|g(\theta)|$ is positive off the line $y=0$. At $s=p$ the condition $ns\gt1$ holds for every $n\gt1$, and the power is $1-\frac{2(n-1)}{n+1}=\frac{3-n}{n+1}$. For $n\gt3$ it is negative, and the ratio grows without bound towards the tip. For $1\lt n\lt3$ it is positive, and the ratio vanishes there. For $n=3$ the ratio is the same at every distance. For $A=0$ there is no creep strain, and the ratio is zero.</p></details></div>
+<p>The factor $|g(\theta)|$ is positive off the line $y=0$. At $s=p$ the condition $ns\gt1$ holds for every $n\gt1$, and the power is $1-\frac{2(n-1)}{n+1}=\frac{3-n}{n+1}$. For $n\gt3$ it is negative, and the ratio grows without bound towards the tip. For $1\lt n\lt3$ it is positive, and the ratio vanishes there. For $n=3$ the ratio is the same at every distance. For $A=0$ there is no creep strain, and the ratio is zero. <status kind="proved" by="CrackTipNotes.strain_ratio CrackTipNotes.ratio_power CrackTipNotes.unitCreep_pos CrackTipNotes.strain_ratio_at_limit">Proved: the ratio, the sign of $|g(\theta)|$, and the three cases at $s=p$</status></p></details></div>
 <symbols>
 $t$ | in Exercise 1: bound of the stress on the circle | MPa
 </symbols>

@@ -79,6 +79,38 @@ theorem loadBlocks {k : ℕ} {a l τ : ℕ → ℝ} {g : ℝ → ℝ} {s j μ : 
   exact mul_le_mul_of_nonneg_left (blockTime hμ (hτ i) (by linarith [order i hi]))
     (rpow_pos_of_pos (hl i) j).le
 
+/-- **Traction without a stress intensity factor.** On the rim `0 ≤ θ ≤ π` of the half disc both
+parts of the traction `2 sin (3θ/2) + 3/2 sin (5θ/2)` are orthogonal to `sin (θ/2)`. -/
+theorem noSingularStress : ∫ θ in (0 : ℝ)..π, sin (3 * θ / 2) * sin (θ / 2) = 0 ∧
+    ∫ θ in (0 : ℝ)..π, sin (5 * θ / 2) * sin (θ / 2) = 0 := by
+  have d (k : ℝ) (hk : k ≠ 0) (θ : ℝ) : HasDerivAt (fun θ => sin (k * θ) / k) (cos (k * θ)) θ := by
+    have := (((hasDerivAt_id' θ).const_mul k).sin).div_const k
+    exact this.congr_deriv (by field_simp)
+  have part (m : ℕ) (hm : 0 < m) :
+      ∫ θ in (0 : ℝ)..π, sin ((2 * m + 1) * θ / 2) * sin (θ / 2) = 0 := by
+    have hm : (0 : ℝ) < m := by exact_mod_cast hm
+    have e (θ : ℝ) : sin ((2 * m + 1) * θ / 2) * sin (θ / 2) =
+        cos (m * θ) / 2 - cos ((m + 1) * θ) / 2 := by
+      have a := cos_sub ((2 * m + 1) * θ / 2) (θ / 2)
+      have b := cos_add ((2 * m + 1) * θ / 2) (θ / 2)
+      rw [show (2 * m + 1) * θ / 2 - θ / 2 = m * θ by ring] at a
+      rw [show (2 * m + 1) * θ / 2 + θ / 2 = (m + 1) * θ by ring] at b
+      rw [a, b]; ring
+    simp only [e]
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun θ : ℝ =>
+      sin (m * θ) / m / 2 - sin ((m + 1) * θ) / (m + 1) / 2)
+      (fun θ _ => ((d m hm.ne' θ).div_const 2).sub ((d (m + 1) (by positivity) θ).div_const 2))
+      (Continuous.intervalIntegrable (by fun_prop) _ _)]
+    have a := sin_nat_mul_pi m
+    have b := sin_nat_mul_pi (m + 1)
+    push_cast at b
+    simp [a, b]
+  constructor
+  · have h := part 1 one_pos
+    rwa [show (2 * (1 : ℕ) + 1 : ℝ) = 3 by norm_num] at h
+  · have h := part 2 two_pos
+    rwa [show (2 * (2 : ℕ) + 1 : ℝ) = 5 by norm_num] at h
+
 /-- **Hindered contraction.** Under the tension `σ` with no strain in one transverse direction, the
 stress in this direction is `σ/2` at constant volume, and the equivalent stress is `√3/2 σ`. -/
 theorem hindered {σ : ℝ} (hσ : 0 ≤ σ) : σ / 2 - (σ + σ / 2 + 0) / 3 = 0 ∧

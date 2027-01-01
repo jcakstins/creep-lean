@@ -83,7 +83,7 @@ $i$ | number of the file, 0 for the first | none
 
 <h3>Creep power from both sides</h3>
 <p>Theorem 2 needs an upper value of $\Omega$ later and a lower one at the start. The displacement rate of a finite element calculation is only an estimate. In the cases tried it was too low, by a sixth with ten elements across the plate. The time would then be too long. The program therefore computes two bounds.</p>
-<div class="statement"><h3>Two bounds of the creep power</h3><status kind="proved" by="CrackLifeNotes.velocity_bound"></status>
+<div class="statement"><h3>Two bounds of the creep power</h3><status kind="proved" by="CrackLifeNotes.velocity_bound CrackLife.creepPower_le"></status>
 <p>Let $\boldsymbol\sigma$ be any stress field in equilibrium with the load $P$ and with a finite creep power. Let $\boldsymbol u$ be any motion that the supports and cracks allow and that keeps the volume at every point, with a finite integral of $\psi$. In steady Norton creep with $A\gt0$ and $n\gt0$</p>
 <eq id="e2">\begin{aligned}\Omega&\ge P\,V(\boldsymbol u)-\int_{\mathcal V}\psi(\dot{\boldsymbol\varepsilon}(\boldsymbol u))\,\dd\mathcal V\\\Omega&\le\int_{\mathcal V}w(\boldsymbol\sigma)\,\dd\mathcal V\end{aligned}</eq>
 <eq id="e3">\begin{aligned}w(\boldsymbol\sigma)&=\frac{A\,\sigma_{\mathrm{eq}}^{\,n+1}}{n+1},\\\psi(\dot{\boldsymbol\varepsilon})&=\frac{n}{n+1}\,A^{-1/n}\,\dot\varepsilon_{\mathrm{eq}}^{\,(n+1)/n}\end{aligned}</eq></div>
@@ -270,4 +270,5 @@ $\alpha$ | grown area: area that the crack front has swept since the start | m²
 $T_{\mathrm g}$ | guaranteed time by Theorem 1 | h
 $\Delta\Omega_{\mathrm r}$ | part of the creep power that the front releases | MJ/h
 </symbols>
+<p><status kind="proved" by="CrackLifeNotes.balance_ratio">Proved: the inequality, and $b\ge(T_{\mathrm g}/T)^{1/q}$</status></p>
 <lean name="CrackLifeNotes.balance_ratio"></lean></details></div>

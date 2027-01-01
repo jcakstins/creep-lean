@@ -348,6 +348,20 @@ theorem Example.no_infinite_limit_applied :
       (Eventually.of_forall fun r => abs_nonneg _) ?_
     filter_upwards [self_mem_nhdsWithin] with r hr using ringMean_swing hκ hr
 
+/-! ### the bound of the flux -/
+
+/-- `n = 3` and a unit stress without creep strain on the circle `r = 1/4`, so that `ε = 1/2` and
+`M = 0`: the size of the flux is at most `2π + 3π/4`. -/
+theorem Example.flux_le_applied :
+    |energyFlux 1 (fun _ => 1) (fun _ => 0) (1 / 4)| ≤
+      1 / 2 * (2 * π * 0 + π * (3 + 1)) + 3 * π / 1 * (1 / 4 * 1 ^ 2) := by
+  refine flux_le one_pos (by norm_num) (by norm_num) (by norm_num) (by norm_num) le_rfl ?_
+    (fun _ _ _ => by simp) fun _ _ _ => by simpa using by positivity
+  have e : (1 / 4 : ℝ) = 2 ^ (-2 : ℝ) := by
+    rw [show (-2 : ℝ) = ((-2 : ℤ) : ℝ) by norm_num, rpow_intCast]; norm_num
+  rw [e, ← rpow_mul two_pos.le]
+  norm_num
+
 /-! ### the crack in the opening mode -/
 
 /-- `n = 2`, `ν = 0.3`, `E = K = R = 1`: the limit is 0.91. -/

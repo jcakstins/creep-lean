@@ -22,7 +22,7 @@ $s(T)$ | characteristic strength: the stress enters all rates only through the r
 <li><b>Minimum creep rate.</b> $\minrate$ is the smallest creep rate before rupture, and it is reached.</li>
 <li><b>One factor.</b> $D_1 = D_2 = D$.</li>
 <li><b>Regular law.</b> Each state of $S$ has a neighbourhood in $S$ in which $|\boldsymbol f(y,\boldsymbol z)-\boldsymbol f(y,\boldsymbol z')|\le K\,|\boldsymbol z-\boldsymbol z'|$ with some number $K$.</li></ul>
-<p>If $S$ is open and $\boldsymbol f(y,\cdot)$ is continuously differentiable on $S$, the law is regular.</p>
+<p>If $S$ is open and $\boldsymbol f(y,\cdot)$ is continuously differentiable on $S$, the law is regular. <status kind="proved" by="RuptureTimeScale.regular">Proved: this sentence</status></p>
 <lean name="RuptureTimeScale.regular"></lean>
 <symbols>
 $y$ | reduced stress $\sigma/s(T)$ | none
@@ -66,7 +66,7 @@ $t_{\mathrm r1},\ t_{\mathrm r2}$ | times to rupture of the two tests | h
 <lean name="RuptureTimeScale.oneFactor"></lean>
 <p>The number of state variables and the forms of $\boldsymbol f$ and $g$ do not enter. The unknown factor $D(T)$ drops out of the product $\minrate\,\tr$.</p>
 <h3>Need for a regular law</h3>
-<p>Without the condition on the law the statement is false. For $\dd z/\dd t = 2\sqrt z$ with $z(0)=0$ and rupture at $z=1$, both $z=t^2$ and the function that is zero until $t=1$ and $(t-1)^2$ afterwards satisfy the equation. They reach rupture at $t=1$ and at $t=2$ under the same stress and temperature.</p>
+<p>Without the condition on the law the statement is false. For $\dd z/\dd t = 2\sqrt z$ with $z(0)=0$ and rupture at $z=1$, both $z=t^2$ and the function that is zero until $t=1$ and $(t-1)^2$ afterwards satisfy the equation. They reach rupture at $t=1$ and at $t=2$ under the same stress and temperature. <status kind="proved" by="RuptureTimeScale.uniquenessNeeded"></status></p>
 <lean name="RuptureTimeScale.uniquenessNeeded"></lean>
 
 <h2>Difference of the activation energies</h2>
@@ -130,10 +130,11 @@ $q$ | ratio of the factor $D$ at the two temperatures | none
 </symbols>
 <lean name="RuptureTimeScale.shift"></lean>
 <lean name="RuptureTimeScale.excluded"></lean>
-<p>A factor $D_0\,e^{-Q_D/(RT)}$ with $D_0\ne0$ and $Q_D\ne0$ has different values at different temperatures.</p>
+<h3>Thermally activated factor</h3>
+<p>A factor $D_0\,e^{-Q_D/(RT)}$ with $D_0\ne0$ and $Q_D\ne0$ has different values at different temperatures, as statement C requires. <status kind="proved" by="RuptureTimeScale.activated"></status></p>
 <lean name="RuptureTimeScale.activated"></lean>
 <h3>Need for equal reduced stress</h3>
-<p>A relation with $m\ne1$ that holds for all tests does not exclude one factor if the tests at the higher temperature have other values of $\sigma/s$ than those at the lower temperature. In the tests of [[rupture-data]] the stresses are on average lower at the higher temperature. The ranges of $\sigma/G$ at neighbouring temperatures overlap in heat 796 of Type 304, and do not overlap in heat F4 of Grade 91. Statement C applies only to tests with the same $\sigma/s$. The Lean file contains a steel with one factor for which [[:e6]] holds with $m=\tfrac12$ and $C=1$ at $1\le\sigma/s\le2$ with $D=4$ and at $3\le\sigma/s\le4$ with $D=1$.</p>
+<p>A relation with $m\ne1$ that holds for all tests does not exclude one factor if the tests at the higher temperature have other values of $\sigma/s$ than those at the lower temperature. In the tests of [[rupture-data]] the stresses are on average lower at the higher temperature. The ranges of $\sigma/G$ at neighbouring temperatures overlap in heat 796 of Type 304, and do not overlap in heat F4 of Grade 91. Statement C applies only to tests with the same $\sigma/s$. The Lean file contains a steel with one factor for which [[:e6]] holds with $m=\tfrac12$ and $C=1$ at $1\le\sigma/s\le2$ with $D=4$ and at $3\le\sigma/s\le4$ with $D=1$. <status kind="proved" by="RuptureTimeScale.overlapNeeded"></status></p>
 <lean name="RuptureTimeScale.overlapNeeded"></lean>
 
 <h2>Two factors</h2>
@@ -189,17 +190,19 @@ $m$ | exponent of the Monkman-Grant relation | none
 <li>With more than one strength, for example one for the creep rate and another for damage, statement A is not proved.</li>
 <li>Necking shortens the life without a change of the material. It acts at a strain, so that [[:e8]] need not hold when rupture is controlled by necking.</li></ul>
 
-<div class="box"><h3>Exercises</h3>
-<p><b>1.</b> A material has one factor with the activation energy 300 kJ/mol, $n=6$, $n_{\mathrm t}=5$ and a strength with $\theta=5$ kJ/mol. Which $Q$ and $Q_{\mathrm t}$ are measured at constant stress?</p>
+<div class="box"><h3>Exercise 1</h3>
+<p>A material has one factor with the activation energy 300 kJ/mol, $n=6$, $n_{\mathrm t}=5$ and a strength with $\theta=5$ kJ/mol. Which $Q$ and $Q_{\mathrm t}$ are measured at constant stress?</p>
 <details class="more"><summary>Solution</summary><p>Steps 3 and 4 of the proof of statement B give $Q = 300 + 5\cdot6 = 330$ and $Q_{\mathrm t} = 300 + 5\cdot5 = 325$ kJ/mol. Their difference, 5 kJ/mol, is $\theta\,(n-n_{\mathrm t})$, as [[:e5]] states.</p>
 <lean name="RuptureTimeScale.twoEnergies"></lean>
 <lean name="RuptureNotes.exerciseEnergies"></lean>
-</details>
-<p><b>2.</b> A life is converted from 650 °C to 550 °C at constant $\sigma/s$. By which factor do the results differ if 408 kJ/mol, the energy of the creep rate of product 796P of Type 304 steel, is used in place of 305 kJ/mol, that of its rupture?</p>
+</details></div>
+<div class="box"><h3>Exercise 2</h3>
+<p>A life is converted from 650 °C to 550 °C at constant $\sigma/s$. By which factor do the results differ if 408 kJ/mol, the energy of the creep rate of product 796P of Type 304 steel, is used in place of 305 kJ/mol, that of its rupture?</p>
 <details class="more"><summary>Solution</summary><p>With an activation energy $Q_a$ the life at the temperature $T_1$ is the life at $T_2$ multiplied by</p><eq>\exp\!\left[\frac{Q_a}{R}\left(\frac1{T_1}-\frac1{T_2}\right)\right]</eq><symbols>
 $Q_a$ | activation energy used for the conversion, constant between the two temperatures | kJ/mol
 $T_1,\ T_2$ | 823.15 K and 923.15 K | K
 </symbols><p>The quotient of the two results contains the difference of the energies, $408-305=103$ kJ/mol. With $R=0.008314$ kJ/(mol K) it lies between 5.0 and 5.2. The activation energy of the creep rate overestimates the life by this factor if rupture has the energy of 305 kJ/mol.</p>
+<p><status kind="proved" by="RuptureNotes.conversion RuptureNotes.exerciseConversion">Proved: the factor, for a life that is proportional to $\exp[Q_a/(RT)]$ at constant $\sigma/s$, and the range of the quotient</status></p>
 <lean name="RuptureNotes.conversion"></lean>
 <lean name="RuptureNotes.exerciseConversion"></lean>
 </details></div>

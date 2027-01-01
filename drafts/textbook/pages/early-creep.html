@@ -66,7 +66,7 @@ $t'$ | time as variable of integration | h
 $m$ | exponent of the formula. According to [[@messner-2020()]] R5 takes $1/(1-q)$. Webster and Ainsworth take $n+1$ | none
 $n$ | stress exponent of secondary creep | none
 </symbols>
-<p>For $m\gt0$ the factor exceeds every limit when $\xi$ tends to 0. For large $\xi$ it tends to 1, so that without primary creep the formula gives $C(t)\to\Cstar$. For $m=1$ it is $1+1/\xi$. These properties of the function [[:e4]] are proved in Lean, where <code>tip</code> is $R_m$ and <code>r</code> is $\xi$.</p>
+<p>For $m\gt0$ the factor exceeds every limit when $\xi$ tends to 0. For large $\xi$ it tends to 1, so that without primary creep the formula gives $C(t)\to\Cstar$. For $m=1$ it is $1+1/\xi$. <status kind="proved" by="CrackLifeNotes.tip_limit CrackLifeNotes.tip_one">Proved: these properties of the function [[:e4]]</status> In Lean <code>tip</code> is $R_m$ and <code>r</code> is $\xi$.</p>
 <lean name="CrackLife.tip"></lean>
 <lean name="CrackLifeNotes.tip_limit"></lean>
 <lean name="CrackLifeNotes.tip_one"></lean>
@@ -115,9 +115,10 @@ $\tau_{\mathrm p}$ | time at which the whole creep strain is equal to the elasti
 $\Delta$ | difference $\tau-\tau_{\mathrm p}$ | h
 $\mu$ | abbreviation $1/(1-q)$ | none
 </symbols>
-<p>The bound with $\tau_{\mathrm p}$ can be false. Let one front at a constant $\Cstar$ grow by the formula with $q=\tfrac34$, a constant $h=2$ and $T_{\mathrm s}=\tau$. Then $\tau_{\mathrm p}=\tau/2$. The growth ends at $H(T)=(3^{1/4}-1)\,\tau=0.32\,\tau$ by [[:e10]] below. The first bound with $\tau_{\mathrm p}$ would be $0.52\,\tau$ (<code>shorter_fails</code>, with $\tau=1$). In Lean <code>least</code> is the first bound of [[:e7]].</p>
 <lean name="CrackLifeNotes.shorter_time"></lean>
 <lean name="CrackLifeNotes.least_anti"></lean>
+<h4>Failure of the first bound with the shorter time</h4>
+<p>The bound with $\tau_{\mathrm p}$ can be false. Let one front at a constant $\Cstar$ grow by the formula with $q=\tfrac34$, a constant $h=2$ and $T_{\mathrm s}=\tau$. Then $\tau_{\mathrm p}=\tau/2$. The growth ends at $H(T)=(3^{1/4}-1)\,\tau=0.32\,\tau$ by [[:e10]] below. The first bound with $\tau_{\mathrm p}$ would be $0.52\,\tau$ (<code>shorter_fails</code>, with $\tau=1$). In Lean <code>least</code> is the first bound of [[:e7]]. <status kind="proved" by="CrackLifeNotes.shorter_fails"></status></p>
 <lean name="CrackLifeNotes.shorter_fails"></lean>
 
 <h2 id="theorem-6">Statement with the formula</h2>
@@ -190,6 +191,7 @@ $z_{\mathrm e}$ | value of $z$ at the end | h$^\mu$
 <li><b>Steady life equal to the redistribution time.</b> For $T_{\mathrm s}=\tau$ and $0\lt q\lt1$ the second bound is 0. Without primary creep the first gives $T\ge(2^{1-q}-1)\,T_{\mathrm s}$ (<code>least_self</code>). This is 62 % of $T_{\mathrm s}$ for $q=0.3$, 41 % for $q=0.5$, 23 % for $q=0.7$ and 11 % for $q=0.85$.</li>
 <li><b>Numbers of the Lean example.</b> $q=\tfrac12$ gives $\mu=2$. With $\tau=3$ and $T_{\mathrm s}=4$ the first bound is $\sqrt{9+16}-3=2$. The second is 1.</li>
 </ol>
+<p><status kind="proved" by="CrackLifeNotes.least_self">Proved: the first bound for $T_{\mathrm s}=\tau$</status></p>
 <lean name="CrackLifeNotes.least_self"></lean>
 
 <h2>Warnings</h2>
@@ -212,7 +214,7 @@ $z_{\mathrm e}$ | value of $z$ at the end | h$^\mu$
 <p>The theorem also assumes one factor $h(t)$ for the whole body. This is time hardening. According to [[@messner-2020()]], R5 uses strain hardening. The factor then depends on the history of the stress and differs from place to place. This case is not covered.</p>
 
 <h3>Exponent of the formula</h3>
-<p>[[@webster-1994(eq. 4.82, p. 113)]] take $m=n+1$. For $n\gt0$ and $q\lt1$ the condition $n+1\ge1/(1-q)$ of Theorem 6 is the same as $q\le n/(n+1)$. For $n=3$ and $q=0.85$ it is not fulfilled.</p>
+<p>[[@webster-1994(eq. 4.82, p. 113)]] take $m=n+1$. For $n\gt0$ and $q\lt1$ the condition $n+1\ge1/(1-q)$ of Theorem 6 is the same as $q\le n/(n+1)$. For $n=3$ and $q=0.85$ it is not fulfilled. <status kind="proved" by="CrackLifeNotes.covered">Proved: the equivalence of both conditions</status></p>
 <lean name="CrackLifeNotes.covered"></lean>
 
 <h3>The formula as an upper value</h3><status kind="assumed"></status>
@@ -277,4 +279,5 @@ cakstins-2020 | Equation 5.1 and <work>section 3.5</work>.
 <div class="box"><h3>Exercise 2</h3>
 <p>A simple rule, which R5 also contains as reported by [[@messner-2020()]], doubles the speed of growth until the redistribution time: $g=2$ for $t\le\tau$ and $g=1$ afterwards. Derive the least time from Theorem 5.</p>
 <details class="more"><summary>Solution</summary><p>The factor is positive, bounded and the same for all fronts, so that Theorem 5 applies. For $T\ge\tau$ the integral is $\int_0^Tg\,\dd t=2\tau+(T-\tau)=T+\tau$. Then [[:e2]] gives $T\ge T_{\mathrm s}-\tau$. For $T\lt\tau$ the integral is $2T$, and $T\ge T_{\mathrm s}/2$. If $T_{\mathrm s}\ge2\tau,$ the second case is impossible, and $T\ge T_{\mathrm s}-\tau$ as in Theorem 6. If $T_{\mathrm s}\lt2\tau$, both cases give $T\ge T_{\mathrm s}/2$, since $T\ge\tau\gt T_{\mathrm s}/2$ in the first one.</p>
+<p><status kind="proved" by="CrackLifeNotes.double_rate"></status></p>
 <lean name="CrackLifeNotes.double_rate"></lean></details></div>

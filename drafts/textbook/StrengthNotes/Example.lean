@@ -3,6 +3,7 @@ module
 public import StrengthNotes.RapidChange
 public import StrengthNotes.Relaxation
 public import StrengthNotes.Temperature
+public import StrengthEvolution.EqualState
 
 /-!
 # Cases with numbers
@@ -137,5 +138,18 @@ theorem Example.meanEnergy_applied :
 theorem Example.energyPerShift_value : (52 : ℝ) < 0.008314 * 10 * 0.05 / (1 / 773.15 - 1 / 823.15) ∧
     (0.008314 : ℝ) * 10 * 0.05 / (1 / 773.15 - 1 / 823.15) < 54 := by
   constructor <;> norm_num
+
+/-- Stationary creep: `ln ε' = 10 ln σ + ln ρ` with a state that does not change. Relaxation has the
+exponent 10, and so has the creep law at constant state. -/
+theorem Example.stationary_applied : (10 : ℝ) = 10 := by
+  have hx : HasDerivAt (fun u : ℝ => -u) (-1) 0 := hasDerivAt_neg 0
+  refine StrengthEvolution.stationary (f := fun p => 10 * p.1 + p.2.2) (g := fun _ => 0)
+    (x := fun u => -u) (X := fun _ => 0) (Y := fun _ => 0) (T := 900) (E := 1) (t := 0) (s := 0)
+    (q := 0) one_ne_zero (fun a b h => by simpa using h) rfl (by fun_prop)
+    (hx.congr_deriv (by norm_num)) (hasDerivAt_const _ _) (hasDerivAt_const _ _)
+    (hasDerivAt_const _ _) ?_ ?_ ?_
+  · simpa using ((hasDerivAt_id' (-0 : ℝ)).const_mul 10).add_const 0
+  · simpa using hasDerivAt_const (900 : ℝ) (0 : ℝ)
+  · exact ((hx.const_mul 10).add_const 0).congr_deriv (by norm_num)
 
 end StrengthNotes

@@ -391,4 +391,45 @@ theorem exerciseThreshold : log 512 / log (200 / 100) = 9 ∧
       pow_left_inj₀ (div_nonneg (by linarith) p.le) (by norm_num) (by norm_num), div_eq_iff p.ne']
     constructor <;> intro h <;> linarith
 
+/-- Friction, reduced mobility and thermal activation with all constants one: the exponent of the
+velocity is 1, 1 and 0. With a mobility of climb that is not on the list, the exponent is not 0. -/
+theorem Example.velocities_applied :
+    (CreepExponent.friction 1 1 1 : CreepExponent.Speed ℝ Unit Unit Unit).Power 1 ∧
+    (reduced 1 1 1 10 : CreepExponent.Speed ℝ Unit Unit Unit).Power 1 ∧
+    (CreepExponent.thermal 1 1 : CreepExponent.Speed ℝ Unit Unit (Fin 2)).Power 0 ∧
+    ¬ CreepExponent.Speed.Power (F := ℝ) (Ω := Unit) (ι := Unit) (κ := Unit)
+      (fun S _ _ f => ((1 * sinh (f.1 / (1 * S.strength ())), 1 * f.2), 0)) 0 :=
+  ⟨CreepExponent.friction_power 1 1 1, reduced_power 1 1 1 10, CreepExponent.thermal_power 1 1,
+    fun h => one_ne_zero (CreepExponent.thermal_climb h)⟩
+
+/-- A strength that decreases like `exp (3/T)`, with the value 1 at `T = 1`. -/
+lemma Example.decreasing :
+    HasDerivAt (fun T : ℝ => exp (3 / (1 * T) - 3)) (-3 * 1 / (1 * 1 ^ 2)) 1 := by
+  have h := ((StressExponent.inverse (-3) (c := 1) one_ne_zero one_ne_zero).sub_const 3).exp
+  simp only [neg_neg] at h
+  exact h.congr_deriv (by norm_num)
+
+/-- Bypass with an activation free energy equal to `Rg T` at this stress: `k = 3`, `QD = 2`, `θ = 3`
+and `Rg = T = 1`. The exponent is 4 and the apparent activation energy `2 + (1 + 6) = 9`. -/
+theorem Example.bypassInverse_applied :
+    HasDerivAt (fun x => -2 / (1 * 1) + 3 * x - 1 * 1 * (1 / exp x) / (1 * 1)) 4 0 ∧
+    HasDerivAt (fun T => -2 / (1 * T) + 3 * 0 -
+      exp (3 / (1 * T) - 3) * 1 * (exp (3 / (1 * T) - 3) / exp 0) / (1 * T)) 9 1 := by
+  have h := bypassInverse (S := fun T => exp (3 / (1 * T) - 3)) (k := 3) (v := 1) (θ := 3) (x := 0)
+    one_pos one_pos (StressExponent.inverse 2 one_ne_zero one_ne_zero)
+    (Example.decreasing.congr_deriv (by norm_num))
+  norm_num at h ⊢
+  exact h
+
+/-- Threshold law at twice the threshold: `k = 3`, `QD = 2`, `θ = 3` and `Rg = T = 1`. The apparent
+activation energy is `2 + 3 · 3 = 11`, and `n - k = 6 - 3`. -/
+theorem Example.thresholdEnergy_applied :
+    HasDerivAt (fun T => -2 / (1 * T) + 3 * log (2 - exp (3 / (1 * T) - 3))) 11 1 ∧
+    (3 : ℝ) * 2 / (2 - 1) - 3 = 3 * 1 / (2 - 1) := by
+  have h := thresholdEnergy (S := fun T => exp (3 / (1 * T) - 3)) (k := 3) (θ := 3) (σ := 2)
+    (by norm_num) (StressExponent.inverse 2 one_ne_zero one_ne_zero)
+    (Example.decreasing.congr_deriv (by norm_num))
+  norm_num at h ⊢
+  exact h
+
 end StressExponentNotes

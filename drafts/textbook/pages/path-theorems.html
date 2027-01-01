@@ -148,13 +148,17 @@ $\strain(0)$ | creep strain at the start of the path | none
 $q$ | part of the limit that decreases with the creep strain | none
 </symbols>
 <lean name="CrackTipExponent.decay"></lean>
-<p>For $a\gt0$ and a small number $\delta\gt0$, the second term is at most $\delta$ once the creep strain satisfies</p>
+<h3>Strain that removes the excess</h3>
+<status kind="proved" by="CrackTipExponent.removed"></status>
+<p>For $h\gt0$, $a\gt0$ and a small number $\delta\gt0$, the second term of [[:e7]] is at most $\delta$ once the creep strain satisfies</p>
 <eq>\strain-\strain(0) \;\ge\; \frac1h\,\ln\frac a\delta</eq>
 <p>A start at 20 above $B$, for instance, needs the strain $3/h$ to come down to 1 above $B$.</p>
 <symbols>
 $\delta$ | permitted excess over $B$ | none
 </symbols>
 <lean name="CrackTipExponent.removed"></lean>
+<h3>Limits of the creep rate</h3>
+<status kind="proved" by="CrackTipExponentNotes.rates"></status>
 <p>For a value of $d\,\kappa/h$ much smaller than 1 the creep rate is then close to the adapted rate or below it.</p>
 <p>Theorem A gives $L\ge 0$ under its own conditions. If the conditions of both theorems hold, the creep rate lies between $\rate_{\mathrm a}(\sigma)$ and $e^{B}\,\rate_{\mathrm a}(\sigma)$.</p>
 <lean name="CrackTipExponentNotes.rates"></lean>
@@ -199,6 +203,7 @@ $r_0$ | distance of the material point from the tip at $t=0$ | m
 <div class="box"><h3>Exercise</h3>
 <p>Let the stress decrease along the path, $x'\le 0$. Which steps of the proof of Theorem A fail?</p>
 <details class="more"><summary>Solution</summary><p>Steps 2 and 5. In step 2 the term $(n_{\mathrm i}-S'(x))\,x'$ is not positive, so that the sign of $F'$ is not known, and the lower limit is not proved. In step 5 the term $(N-n_{\mathrm i})\,x'$ is not positive either, and the upper limit is not proved.</p>
+<p><status kind="proved" by="CrackTipExponentNotes.unloading CrackTipExponentNotes.unloadingCase">Proved: the signs of both terms, and a case with numbers in which both limits fail</status></p>
 <lean name="CrackTipExponentNotes.unloading"></lean>
 <p>Both limits can be violated. At constant state with $n_{\mathrm i}=10$, an exponent of the adapted rate of 5 and $N=11$, let a rate start at the adapted rate and let $\ln\sigma$ decrease by 1. Then $y$ changes by $-10$, $S$ by $-5$ and $N\,x$ by $-11$. The rate is below the adapted rate and above the upper limit. Theorem A makes no statement on material that is unloaded, for example behind the tip.</p>
 <lean name="CrackTipExponentNotes.unloadingCase"></lean></details></div>

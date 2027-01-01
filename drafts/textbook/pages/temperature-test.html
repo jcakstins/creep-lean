@@ -25,13 +25,14 @@ G
 b
 l
 </symbols>
+<p><status kind="proved" by="StressExponentNotes.arrhenius StressExponentNotes.decreaseCase StressExponentNotes.spacingTheta">Proved: $Q=Q_0$ in the example, the decrease of 0.47 % per kelvin, and $\theta=\theta_G$ for the strength $Gb/l$ with constant $b$ and $l$</status></p>
 <lean name="StressExponentNotes.arrhenius"></lean>
 <lean name="StressExponentNotes.decreaseCase"></lean>
 <lean name="StressExponentNotes.spacingTheta"></lean>
 
 <h2>General form of the creep rate</h2>
 <p>The scaling of <a href="scaling-law.html">[[^scaling-law]]</a> is now combined with a second one, in which the lengths keep their values and the modulus changes with the stress.</p>
-<div class="statement"><h3>Statement 1. General form</h3><status kind="proved" by="StressExponentNotes.formPositive"></status>
+<div class="statement"><h3>Statement 1. General form</h3><status kind="proved" by="StressExponentNotes.formPositive StressExponentNotes.formConstant"></status>
 <p>Let the creep rate be a function of $\sigma>0$, $G>0$, positive lengths $l_i$ and positive strengths $s_j$, let $b>0$ be constant, and let $m$ be a real number. Suppose that for every $c>0$</p>
 <ul>
 <li>(a) multiplication of $\sigma$ and all $s_j$ by $c$ and of all $l_i$ by $1/c$, at constant $G$, multiplies $\rate$ by $c^{m+2}$;</li>
@@ -161,12 +162,14 @@ $\beta_j$ | sensitivity to the ratio $\sigma/s_j$ | none
 $\theta_j$ | temperature dependence of strength $j$ | kJ/mol
 </symbols>
 <figure data-figure="weighted-mean"></figure>
-<p><b>Consequence.</b> If the ratio is above $\theta_G$ for the true values of $Q_D$ and $k$, at least one strength decreases with temperature faster than the modulus. The Lean proof has the same content in another form: if all $\theta_j$ were on one side of the ratio, the sum $\sum_j\beta_j\,[\theta_j-(Q-Q_D)/(n-k)]$ could not be zero.</p>
+<p><b>Consequence.</b> If, under the conditions of statement 4, the ratio is above $\theta_G$ for the true values of $Q_D$ and $k$, at least one strength decreases with temperature faster than the modulus. The Lean proof has the same content in another form: if all $\theta_j$ were on one side of the ratio, the sum $\sum_j\beta_j\,[\theta_j-(Q-Q_D)/(n-k)]$ could not be zero.</p>
 <lean name="StressExponent.between"></lean>
 <lean name="StressExponentNotes.weightedMean"></lean>
 
 <h2>Thermally activated bypass</h2>
 <p>An obstacle can also be passed with the aid of thermal activation. The creep rate then contains a factor $\exp(-\Delta G/(RT))$, in which the activation free energy $\Delta G$ decreases with stress. Statement 4 does not cover this case. In the form [[:e8]] below, the exponent of the factor is $-\hat s\,g/(RT/V_0)$. The thermal stress $RT/V_0$ is thus a further characteristic strength. For $\Delta G>0$ an increase of this strength at constant $\hat s$ increases the creep rate, whereas statement 4 requires $\beta_j\ge0$.</p>
+<p><status kind="proved" by="StressExponentNotes.thermalStress">Proved: the two forms of the exponent, and for $\Delta G>0$ the increase of the factor with $RT/V_0$ at constant $\hat s$, $V_0$ and $g$</status></p>
+<lean name="StressExponentNotes.thermalStress"></lean>
 <p><status kind="assumed">Assumption on the form of the law: [[@frost-1982]], eqs 2.5 to 2.7</status></p>
 <div class="statement"><h3>Statement 5. Activation free energy of bypass</h3><status kind="proved" by="StressExponent.barrier"></status>
 <p>Let</p>
@@ -207,12 +210,12 @@ $x$ | logarithm of the stress | none
 $z$ | logarithm of the ratio $\sigma/\hat s$ | none
 $g'$ | derivative of $g$ with respect to $z$. It is negative if $\Delta G$ decreases with stress | none
 </symbols>
-<p>By step 5 the activation energy lies above the line [[:e6]] by $\Delta G\,(1+\theta/(RT))$, which is positive for $\Delta G>0$ and $RT+\theta>0$. Bypass of an obstacle can therefore give a high $Q$ although its strength has a small $\theta$. Example: $\Delta G=155$ kJ/mol $\cdot\,(\hat s/\hat s_0)(1-\sigma/\hat s)$ with $\hat s$ proportional to the modulus and $\hat s=\hat s_0=850$ MPa at 621 °C and $\theta=4.33$ kJ/mol gives $n=10.4$ and $Q=471$ kJ/mol at 300 MPa for $k=3$ and $Q_D=280$ kJ/mol. The ratio $(Q-Q_D)/(n-k)$ is 26 kJ/mol and thus far above $\theta$. In this example $Q$ decreases with stress.</p>
+<lean name="StressExponent.barrier"></lean>
+<h3>Distance from the line of one strength</h3>
+<p>Under the conditions of statement 5 the activation energy lies above the line [[:e6]] by $\Delta G\,(1+\theta/(RT))$, which is positive for $\Delta G>0$ and $RT+\theta>0$. Bypass of an obstacle can therefore give a high $Q$ although its strength has a small $\theta$. Example: $\Delta G=155$ kJ/mol $\cdot\,(\hat s/\hat s_0)(1-\sigma/\hat s)$ with $\hat s$ proportional to the modulus and $\hat s=\hat s_0=850$ MPa at 621 °C and $\theta=4.33$ kJ/mol gives $n=10.4$ and $Q=471$ kJ/mol at 300 MPa for $k=3$ and $Q_D=280$ kJ/mol. The ratio $(Q-Q_D)/(n-k)$ is 26 kJ/mol and thus far above $\theta$. In this example $Q$ decreases with stress. <status kind="proved" by="StressExponentNotes.bypassDifference StressExponentNotes.linearBypass StressExponentNotes.linearBypassCase"></status></p>
 <symbols>
 $\hat s_0$ | obstacle strength at 621 °C in the example | MPa
 </symbols>
-<lean name="StressExponent.barrier"></lean>
-<lean name="StressExponentNotes.thermalStress"></lean>
 <lean name="StressExponentNotes.bypassDifference"></lean>
 <lean name="StressExponentNotes.linearBypass"></lean>
 <lean name="StressExponentNotes.linearBypassCase"></lean>
@@ -267,7 +270,8 @@ $\beta_j$ | sensitivity to the ratio $\sigma/s_j$ at the stress considered | non
 <p>Step 5 of statement 5 at both stresses gives</p>
 <eq>\begin{aligned}\Delta Q ={}& \theta\,\Delta n+\left(1+\frac{\theta}{R\,T}\right)\\ &\times\big[\Delta G(\sigma_2)-\Delta G(\sigma_1)\big]\end{aligned}</eq>
 <p>The round bracket is positive, since $RT+\theta>0$, and the square bracket is not positive by assumption. The equation itself is the second part of the theorem <code>bypassDifference</code> above. For obstacles proportional to the modulus $Q$ increases by $\theta_G\,\Delta n$ at most.</p>
-<p>For $\Delta n>0$ division gives $\Delta Q/\Delta n\le\theta$. For $\Delta n\lt 0$ the same inequality gives $\Delta Q/\Delta n\ge\theta$, and the ratio is then no lower bound of $\theta$. Example: $g(y)=1/y$. The activation free energy $\Delta G=\hat s\,V_0\,\hat s/\sigma$ decreases with stress, and statement 5 with $n-k=\Delta G/(RT)$ gives</p>
+<h3>Bypass with an exponent that decreases with stress</h3>
+<p>In (b), for $\Delta n>0$ division gives $\Delta Q/\Delta n\le\theta$. For $\Delta n\lt 0$ the same inequality gives $\Delta Q/\Delta n\ge\theta$, and the ratio is then no lower bound of $\theta$. Example: $g(y)=1/y$. The activation free energy $\Delta G=\hat s\,V_0\,\hat s/\sigma$ decreases with stress, and statement 5 with $n-k=\Delta G/(RT)$ gives</p>
 <eq>\begin{aligned} Q-Q_D &= (n-k)\,(R\,T+2\,\theta)\\ \Rightarrow\quad \frac{\Delta Q}{\Delta n} &= R\,T+2\,\theta > \theta\end{aligned}</eq>
 <p>for $\theta>0$. At 850 K with $\theta=5$ kJ/mol, $k=3$ and $\Delta G/(RT)=2$ at $\sigma_1$, twice the stress reduces the exponent from 5 to 4, and the ratio is 17 kJ/mol. The test with two stresses therefore uses (b) only if $n$ increases with stress.</p>
 <symbols>
@@ -276,6 +280,7 @@ $\hat s$ | obstacle strength, with the temperature dependence $\theta$ | MPa
 $V_0$ | constant of the activation free energy in [[:e8]] | kJ/(mol MPa)
 $k$ | exponent without an influence of a strength | none
 </symbols>
+<p><status kind="proved" by="StressExponentNotes.bypassInverse StressExponentNotes.bypassRatio StressExponentNotes.bypassRatioCase">Proved: the example, for positive $\hat s$, $V_0$ and $\theta$</status></p>
 <lean name="StressExponentNotes.bypassInverse"></lean>
 <lean name="StressExponentNotes.bypassRatio"></lean>
 <lean name="StressExponentNotes.bypassRatioCase"></lean>
@@ -371,7 +376,7 @@ $Q_D$ | activation energy of the rate-controlling process | kJ/mol
 <p>For the threshold law $\rate=D(T)\,(\sigma-s(T))^k$ with $\sigma>s$, calculate $Q$ directly and verify [[:e6]].</p>
 <details class="more"><summary>Solution</summary><p>$\ln\rate=\ln D+k\ln(\sigma-s)$. With $\dd s/\dd T=-\theta s/(RT^2)$,</p>
 <eq>\begin{aligned} Q &= Q_D+R\,T^2\,k\,\frac{\theta\,s}{R\,T^2(\sigma-s)}\\ &= Q_D+\theta\,\frac{k\,s}{\sigma-s}\end{aligned}</eq>
-<p>The exponent is $n=k\sigma/(\sigma-s)$, so that $n-k=ks/(\sigma-s)$, and $Q-Q_D=\theta(n-k)$.</p>
+<p>The exponent is $n=k\sigma/(\sigma-s)$, so that $n-k=ks/(\sigma-s)$, and $Q-Q_D=\theta(n-k)$. <status kind="proved" by="StressExponentNotes.thresholdEnergy"></status></p>
 <lean name="StressExponentNotes.thresholdEnergy"></lean>
 </details></div>
 

@@ -172,6 +172,8 @@ $m$ | angular function of the stress behind the tip, $m=\max(-\cos\theta,0)$ | n
 <lean name="CrackTipNotes.strip_no_envelope"></lean>
 <lean name="CrackTipNotes.strip_steady"></lean>
 <figure data-figure="wake-flux"></figure>
+<h3>Equilibrium of the field</h3>
+<status kind="proved" by="CrackTipNotes.strip_gradient"></status>
 <p>The field is artificial. It is not in equilibrium: with $\tau_{yz}=0$ the stress $\tau_{xz}$ would have to be constant along $x$. Its purpose is to show what the proof needs: high stress ahead of the tip, in a narrow strip on the crack plane, leaves creep strain in exactly that material which later passes close to the tip. Whether equilibrium and compatibility exclude such fields is not known.</p>
 <lean name="CrackTipNotes.strip_gradient"></lean>
 
@@ -190,10 +192,11 @@ $m$ | angular function of the stress behind the tip, $m=\max(-\cos\theta,0)$ | n
 <li>T2 does not say that the flux of every field with $n\lt3$ has a finite limit. Exercise 1 gives a field whose flux grows without bound.</li>
 </ul>
 
-<div class="box"><h3>Exercises</h3>
-<p><b>1.</b> Let $n=2$ and $|\tau|=k\,r^{-0.6}$ with $k\gt0$ and the angular form of [[:e1]]. Show that conditions 1 to 3 of T1 hold, and that the flux grows without bound.</p>
-<details class="more"><summary>Solution</summary><p>The limit of condition 3 is $2/(n+1)=0.667$, and $0.6$ lies below it. Conditions 1 and 2 hold with the creep strain of equation [[antiplane-proof:e13]] of [[^antiplane-proof]], because $ns=1.2\gt1$. Equation [[antiplane-proof:e14]] of that section gives the elastic part $(\pi k^2/G)\,r^{1-1.2}=(\pi k^2/G)\,r^{-0.2}$. It grows without bound. The creep part is positive for $A\gt0$ and has the power $2-3\cdot0.6=0.2$. In this field the energy flux has no finite limit at the tip. The same holds for every $n$ between 1 and 3 and every $s$ with $\frac12\lt s$ and $\frac1n\lt s\lt\frac2{n+1}$. In the eight random fields of <a href="flux-numbers.html">[[^flux-numbers]]</a> the largest size of the flux also grows over the computed distances, for $n=2$ from $r=0.1$ and for $n=2.5$ from $r=10^{-4}$ inwards.</p></details>
-<p><b>2.</b> Show that powers $a$ and $b$ with [[:e12]] exist for every $n\gt1$. Which power of $r$ in [[:e16]] is approached at the limits of [[:e12]]?</p>
+<div class="box"><h3>Exercise 1</h3>
+<p>Let $n=2$ and $|\tau|=k\,r^{-0.6}$ with $k\gt0$ and the angular form of [[:e1]]. Show that conditions 1 to 3 of T1 hold, and that the flux grows without bound.</p>
+<details class="more"><summary>Solution</summary><p>The limit of condition 3 is $2/(n+1)=0.667$, and $0.6$ lies below it. Conditions 1 and 2 hold with the creep strain of equation [[antiplane-proof:e13]] of [[^antiplane-proof]], because $ns=1.2\gt1$. Equation [[antiplane-proof:e14]] of that section gives the elastic part $(\pi k^2/G)\,r^{1-1.2}=(\pi k^2/G)\,r^{-0.2}$. It grows without bound. The creep part is positive for $A\gt0$ and has the power $2-3\cdot0.6=0.2$. In this field the energy flux has no finite limit at the tip. The same holds for every $n$ between 1 and 3 and every $s$ with $\frac12\lt s$ and $\frac1n\lt s\lt\frac2{n+1}$. <status kind="proved" by="CrackTipNotes.unbounded_flux">Proved: conditions 1 to 3 of T1 and the unbounded flux, for these $n$ and $s$</status> In the eight random fields of <a href="flux-numbers.html">[[^flux-numbers]]</a> the largest size of the flux also grows over the computed distances, for $n=2$ from $r=0.1$ and for $n=2.5$ from $r=10^{-4}$ inwards.</p></details></div>
+<div class="box"><h3>Exercise 2</h3>
+<p>Show that powers $a$ and $b$ with [[:e12]] exist for every $n\gt1$. Which power of $r$ in [[:e16]] is approached at the limits of [[:e12]]?</p>
 <details class="more"><summary>Solution</summary><p>Choose $a=\frac{2t}{n+1}$ and $b=\frac{t}{n+1}$ with a number $t$ just below 1. The upper limits hold. The lower limit $na\gt1$ is $t\gt\frac{n+1}{2n}$, and $a+nb\gt1$ is $t\gt\frac{n+1}{n+2}$. Both fractions are below 1 for $n\gt1$. For $t\to1$ the power $1-a-nb$ tends to $1-\frac{n+2}{n+1}=-\frac1{n+1}$. Condition 3 of T1 can therefore not be replaced by a finite dissipation of the field for any $n\gt1$, as long as equilibrium and compatibility are not required.</p></details></div>
 <symbols>
 $s$ | in Exercise 1: power of the stress singularity, $\lvert \tau\rvert=k\,r^{-s}$ | none

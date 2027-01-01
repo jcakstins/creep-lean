@@ -123,7 +123,7 @@ $y$ | any positive number | none
 <p><b>Estimates with falling slopes.</b> An estimate after which the slope falls is left out. Theorem 2 is then applied to the remaining estimates with fewer steps, once their slopes do not fall. The program of the draft keeps those points that form the lower convex boundary of all points $(\alpha_i, U_i)$.</p>
 
 <h2>Small steps</h2>
-<div class="statement"><h3>Limit of many steps</h3><status kind="proved" by="CrackLifeNotes.partition_error"></status>
+<div class="statement"><h3>Limit of many steps</h3><status kind="proved" by="CrackLifeNotes.partition_error CrackLifeNotes.sum_le_integral CrackLifeNotes.exact_time"></status>
 <p>Let a front of the constant length $S$ obey the growth law exactly, with $D,q,S\gt0$ and the same $\Cstar$ at all its points. Let $\Cstar$ be a continuous function of the grown area that is positive at the start and does not fall. Let the creep power rise exactly by $\Cstar$ per grown area, and let the estimates be exact: $U_i=\Omega$ at the grown area $\alpha_i$. If no step is longer than $\delta_\alpha$, the sum in [[:e1]] is at most the true time $T$, and</p>
 <eq id="e6">\begin{aligned}0&\le T-\frac{1}{D\,S}\sum_{i=0}^{k-1}\frac{\Delta\alpha_i}{p_i^{\,q}}\\&\le\frac{\delta_\alpha}{D\,S}\left[\frac{1}{\Cstar(0)^{q}}-\frac{1}{\Cstar(\alpha_k)^{q}}\right]\end{aligned}</eq>
 <p>Here $T$ is the time in which the grown area reaches $\alpha_k$.</p></div>
@@ -173,4 +173,5 @@ $T_0$ | time of the same growth at the constant value $\Cstar(0)$ | h
 <details class="more"><summary>Solution</summary><p>Insert $\delta_\alpha=\alpha_k/k$ and $\Cstar(\alpha_k)=10\,\Cstar(0)$ in [[:e6]]. The difference is at most</p>
 <eq>\frac{T_0}{k}\left(1-10^{-0.85}\right)=0.86\,\frac{T_0}{k}</eq>
 <p>With ten steps it is at most 8.6 % of $T_0$. In Lean <code>c</code> is $\Cstar(0)$.</p>
+<p><status kind="proved" by="CrackLifeNotes.step_error"></status></p>
 <lean name="CrackLifeNotes.step_error"></lean></details></div>

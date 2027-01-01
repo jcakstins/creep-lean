@@ -96,6 +96,7 @@ $\sigma_{xx},\sigma_{yy},\sigma_{zz}$ | normal stresses in the three directions 
 <eq>\frac{0.2\cdot1.347^{-0.85}+0.2\cdot3.575^{-0.85}}{1.631}=0.137</eq>
 <p>It is the same as with free contraction, as [[:e8]] requires, and the front needs the time 0.8. With $D=1$ the same slopes give 0.223.</p>
 <p>The creep power of this bundle is exactly $c\,U(F_{\mathrm u})$ for the uncracked area $F_{\mathrm u}$. The estimates $U_1$ and $U_2$ are therefore its creep power at the grown areas 0.2 and 0.4. The estimate at the start takes the whole section as uncracked. It is 0.141, and the creep power at the start is 0.193.</p>
+<p><status kind="proved" by="CrackLife.creepPower_walled_bundle">Proved: the creep power of the bundle</status></p>
 <lean name="CrackLife.creepPower_walled_bundle"></lean>
 
 <h2>Varying load with steady creep at each moment</h2>
@@ -143,7 +144,8 @@ $\tau_i$ | redistribution time of the chapter on early creep after the change to
 <p>Whether a crack follows the assumed law after a change of the load is not known. The stress before the change is not zero, as it is at the first loading. After a reduction the stress at the tip can be compressive.</p>
 <p>It is not true for every body that an increase of the load acts at most like a first loading. A calculation shows this for anti-plane shear. A half disc of the radius $R$ has a crack along one half of its diameter. The material is elastic with the shear modulus $G$ and creeps with the rate $B\,\tau^3$. Two distributions of the shear traction on the rim are used, each with $\Cstar\gt0$:</p>
 <eq id="e12">\begin{aligned}K=0:\quad&\frac{\tau_r(\theta)}{\tau_0}=2\sin\frac{3\theta}2+\frac32\sin\frac{5\theta}2\\ K\gt0:\quad&\frac{\tau_r(\theta)}{\tau_0}=\sin\frac\theta2\end{aligned}</eq>
-<p>The first has no stress intensity factor, because both functions are orthogonal to $\sin(\theta/2)$ on the rim. In the first history the whole load is applied at the time zero. In the second the body creeps for the time $2\,t_0$ under 0.9 times the load, which is then increased to the whole load. The table compares $C(t)$ at equal times after the last change.</p>
+<p>The first has no stress intensity factor, because both functions are orthogonal to $\sin(\theta/2)$ on the rim $0\le\theta\le\pi$. <status kind="proved" by="OpenNotes.noSingularStress">Proved: the two integrals over the rim are zero</status> In the first history the whole load is applied at the time zero. In the second the body creeps for the time $2\,t_0$ under 0.9 times the load, which is then increased to the whole load. The table compares $C(t)$ at equal times after the last change.</p>
+<lean name="OpenNotes.noSingularStress"></lean>
 <status kind="computed"></status>
 <div class="scroll"><table><thead><tr><th class="n" rowspan="2">$t/t_0$</th><th class="n" colspan="2">$C(t)/C_0$ for $K=0$</th><th class="n" colspan="2">$C(t)/C_0$ for $K\gt0$</th></tr><tr><th class="n">first loading</th><th class="n">increase</th><th class="n">first loading</th><th class="n">increase</th></tr></thead><tbody>
 <!-- load increase -->

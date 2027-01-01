@@ -55,6 +55,26 @@ theorem Example.allPositive_applied :
     have e := h.measure_preimage (MeasurableSet.singleton true).nullMeasurableSet
     exact (e.trans (by simp)).le
 
+/-- Three tests at 100, 200 and 100 MPa with the shear moduli 80, 80 and 70 GPa and `ν = 0.3`. Their
+values lie on the plane with the slopes 2 in `ln (σ/G)` and 3 in `z`. With Young's modulus no plane
+fits better than the one with the same slopes. -/
+theorem Example.sameModulus_applied (c' a' b' : ℝ) :
+    let σ : Fin 3 → ℝ := ![100, 200, 100]
+    let G : Fin 3 → ℝ := ![80000, 80000, 70000]
+    let z : Fin 3 → ℝ := ![0, 0, 1]
+    let y : Fin 3 → ℝ := fun i => 1 + 2 * log (σ i / G i) + 3 * z i
+    ∑ i, (y i - (1 + 2 * log (2 * (1 + 0.3)) + 2 * log (σ i / (2 * (1 + 0.3) * G i)) +
+        3 * z i)) ^ 2 ≤
+      ∑ i, (y i - (c' + a' * log (σ i / (2 * (1 + 0.3) * G i)) + b' * z i)) ^ 2 := by
+  intro σ G z y
+  refine (sameModulus (σ := σ) (G := G) (E := fun i => 2 * (1 + 0.3) * G i) (ν := 0.3)
+    (fun i => ?_) (fun i => ?_) (by norm_num) (fun _ => rfl) fun c' a' b' => ?_).2.1 c' a' b'
+  · fin_cases i <;> simp [σ]
+  · fin_cases i <;> simp [G]
+  · simp only [y, sub_self, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
+      Finset.sum_const_zero]
+    positivity
+
 /-- For ten heats the probability is below 0.1 %. -/
 theorem tenHeats : ((1 : ℝ) / 2) ^ 10 < 0.001 := by norm_num
 

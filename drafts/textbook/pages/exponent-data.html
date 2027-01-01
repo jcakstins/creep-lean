@@ -21,6 +21,7 @@ $k$ | exponent of the creep law without the strength. For a velocity of the disl
 $n_1,\ n_2$ | stress exponents at two stresses and the same temperature | none
 $Q_1,\ Q_2$ | activation energies at the same two stresses and the same temperature | kJ/mol
 </symbols>
+<p><status kind="proved" by="StressExponent.line StressExponent.twoStressesLine">Proved in [[temperature-test]]: relations [[:e2]] and [[:e3]], under the conditions given there</status></p>
 <lean name="StressExponent.line"></lean>
 <lean name="StressExponent.twoStressesLine"></lean>
 <p>Relation [[:e2]] needs the activation energy of diffusion and the value of $k$. Relation [[:e3]] needs neither. It compares two stresses at one temperature.</p>
@@ -209,6 +210,7 @@ $Q_{\mathrm{c}}$ | activation energy of the change of the microstructure | kJ/mo
 $\beta$ | sensitivity of the creep rate to the ratio of stress and strength | none
 $Q_1,\ Q_2,\ n_1,\ n_2$ | activation energies and exponents of the minimum creep rate at two stresses | kJ/mol, none
 </symbols>
+<p><status kind="proved" by="StressExponent.twoStressesSoftening">Proved: relation [[:e10]], for the laws of statement 7 (e) of [[temperature-test]]</status></p>
 <lean name="StressExponent.twoStressesSoftening"></lean>
 <p>In Lean, $n_0$ is $k+\beta$ and $Q_0$ is $Q_D+\beta\theta$, with the sensitivity $\beta$ of <a href="rapid-changes.html">[[rapid-changes]]</a>. The fits give 22, 47 and 41 kJ/mol for pipe, tubes and plates. The values of $\theta$ of description (iii) are 20.5, 47.2 and 41.8 kJ/mol, which is nearly the same. The minimum creep rates of tubes and plates therefore do not separate the two descriptions. <a href="rapid-changes.html">[[^rapid-changes]]</a> uses other tests for this purpose.</p>
 

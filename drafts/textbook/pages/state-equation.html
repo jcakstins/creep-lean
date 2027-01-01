@@ -333,7 +333,7 @@ $\beta$ | derivative of $\ln F$ with respect to $\ln(\sigma/s_0)$ | none
 <p><b>1.</b> A relaxation test with $Z=1$ and $E=160{,}000$ MPa gives $n_{\mathrm{r}}=8$ at 160 MPa. A creep test in the same state softens with $(\dd\ln\rate/\dd\strain)_{\mathrm{c}}=+2{,}000$. Which exponent at constant state follows?</p>
 <details class="more"><summary>Solution</summary><p>Equation [[:e6]] gives $n_{\mathrm{i}}=8+(160/160{,}000)\cdot2{,}000=10$. During softening the relaxation curve is less steep than the line of constant state.</p></details>
 <p><b>2.</b> The law $\dd X/\dd t=\sin t$ has the solution $X=1-\cos t$, which rises and falls. Why does this not contradict Theorem 4?</p>
-<details class="more"><summary>Solution</summary><p>The right side depends on the time $t$ and not on $X$ alone. Equation [[:e8]] is not satisfied for any function $h$: $X=1$ is passed at $t=\pi/2$ upwards and at $t=3\pi/2$ downwards. The Lean statement below contains this. With $t$ as a second state variable the law has two variables.</p></details>
+<details class="more"><summary>Solution</summary><p>The right side depends on the time $t$ and not on $X$ alone. Equation [[:e8]] is not satisfied for any function $h$: $X=1$ is passed at $t=\pi/2$ upwards and at $t=3\pi/2$ downwards. <status kind="proved" by="StrengthNotes.clock">Proved: no law [[:e8]] has this solution for $0\le t\le2\pi$</status> With $t$ as a second state variable the law has two variables.</p></details>
 <lean name="StrengthNotes.clock"></lean></div>
 
 <h2>References</h2>

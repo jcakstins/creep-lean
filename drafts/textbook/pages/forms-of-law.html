@@ -27,6 +27,7 @@ $S$ | factor by which a region creeps slower below its strength | none
 <p><status kind="assumed">Assumption: threshold law after [[@sandstrom-2024]], eq. 7.1, hyperbolic sine after [[@frost-1982]], eq. 2.25</status></p>
 <p>Frost and Ashby use a power of the hyperbolic sine, and here it stands with the factor $\sigma^k$ and the power 1. The two distributions of strengths are models of this chapter. They have not been measured in a steel.</p>
 <figure data-figure="form-curves"></figure>
+<p><status kind="proved" by="StressExponentNotes.strengthForm StressExponent.threshold StressExponentNotes.thresholdLimit StressExponent.heat StressExponentNotes.cothBounds StressExponentNotes.sinhLimits StressExponentNotes.twoPowers">Proved: the factor $\sigma^{m+2}$ for a creep rate without a length, and the exponents and trends of the first three rows, for positive strengths and $k>0$ in the first row. The last two rows follow from statements 2 and 4</status></p>
 <lean name="StressExponentNotes.strengthForm"></lean>
 <lean name="StressExponentNotes.thresholdLimit"></lean>
 <lean name="StressExponentNotes.cothBounds"></lean>
@@ -80,10 +81,12 @@ $s$ | strength of a region | MPa
 $y$ | ratio $s/\sigma$, variable of the integral | none
 $\beta$ | the density of the regions is proportional to $s^{\beta-1}$ | none
 </symbols>
-<p>The exponent $k+\beta$ is the same at all stresses, although the exponent of a single region can change with stress. Example: $\varphi(y)=e^{-y}$, $k=3$ and $\beta=7$ give $720\,\sigma^{10}$, since $\int_0^\infty y^6e^{-y}\dd y=6!=720$. A region of the strength $s$ creeps there at the rate $\sigma^3e^{-s/\sigma}$ and has the exponent $3+s/\sigma$. It is 10 only at the stress $\sigma=s/7$.</p>
+<h3>Exponent of a single region</h3>
+<p>The exponent $k+\beta$ is the same at all stresses, although the exponent of a single region can change with stress. Example: $\varphi(y)=e^{-y}$, $k=3$ and $\beta=7$ give $720\,\sigma^{10}$, since $\int_0^\infty y^6e^{-y}\dd y=6!=720$. A region of the strength $s$ creeps there at the rate $\sigma^3e^{-s/\sigma}$ and has the exponent $3+s/\sigma$. It is 10 only at the stress $\sigma=s/7$. <status kind="proved" by="StressExponent.factorial StressExponentNotes.regionExponent">Proved: the example</status></p>
 <lean name="StressExponent.factorial"></lean>
 <lean name="StressExponentNotes.regionExponent"></lean>
-<p><b>Role of the condition.</b> If weaker regions creep as $\sigma^k$ and stronger ones slower by a constant factor $S$, then $\varphi(y)$ has the constant value of $1/S$ times that of the weak regions for $y>1$, and the integral does not exist for $\beta>0$. The statement does not apply to this case. In Lean both sides are then zero by definition, and the equation has no content. A real distribution also has a highest strength. Statement 4 treats this case.</p>
+<h3>Role of the condition</h3>
+<p>If weaker regions creep as $\sigma^k$ and stronger ones slower by a constant factor $S$, then $\varphi(y)$ has the constant value of $1/S$ times that of the weak regions for $y>1$, and the integral does not exist for $\beta>0$. The statement does not apply to this case. In Lean both sides are then zero by definition, and the equation has no content. A real distribution also has a highest strength. Statement 4 treats this case. <status kind="proved" by="StressExponent.spread StressExponentNotes.notIntegrable">Proved: the integral does not exist in this case</status></p>
 <lean name="StressExponent.spread"></lean>
 <lean name="StressExponentNotes.notIntegrable"></lean>
 
@@ -115,7 +118,10 @@ $n_i$ | stress exponent of mechanism $i$ | none
 $w_i$ | share of mechanism $i$ in the creep rate. The shares sum to 1 | none
 n
 </symbols>
-<p>For power laws the $n_i$ are constant, and the first sum in [[:e4]] is zero. The second sum is the variance of the exponents, weighted by the shares. It is positive if at least two of the exponents differ, since every share is positive. The exponent of a sum of power laws therefore increases with stress. For two power laws the increase is largest where both contribute equally (exercise 2). In Lean [[:e4]] follows from the quotient rule for [[:e3]]. The steps above lead to the same expression.</p>
+<h3>Sum of power laws</h3>
+<p>For power laws the $n_i$ are constant, and the first sum in [[:e4]] is zero. The second sum is the variance of the exponents, weighted by the shares. It is positive if at least two of the exponents differ, since every share is positive. The exponent of a sum of power laws of which at least two have different exponents therefore increases with stress. For two power laws the increase is largest where both contribute equally (exercise 2). In Lean [[:e4]] follows from the quotient rule for [[:e3]]. The steps above lead to the same expression. <status kind="proved" by="StressExponent.parallel StressExponentNotes.variancePositive StressExponentNotes.largestIncrease"></status></p>
+<lean name="StressExponent.parallel"></lean>
+<lean name="StressExponentNotes.variancePositive"></lean>
 <figure data-figure="parallel-rates"></figure>
 <symbols>
 $\sigma_0$ | reference stress at which the three rates are equal | MPa
@@ -128,13 +134,12 @@ $w_1,\ w_2,\ w_3$ | shares of the three mechanisms | none
 <symbols>
 $n_1,\ n_2$ | exponents of the two mechanisms of the example | none
 </symbols>
-<lean name="StressExponent.parallel"></lean>
-<lean name="StressExponentNotes.variancePositive"></lean>
 
 <h2>Bounded distribution of strengths</h2>
 <p>Let $s_{\mathrm m}$ be the highest strength that occurs, and let the density of the volume over the strength $s$ be $\beta\,s^{\beta-1}/s_{\mathrm m}^\beta$ for $0\lt s\lt s_{\mathrm m}$. Its integral over all strengths is 1. At the stress $\sigma\lt s_{\mathrm m}$ the regions with a strength below $\sigma$ have the volume fraction</p>
 <eq>f = \int_0^\sigma\frac{\beta\,s^{\beta-1}}{s_{\mathrm m}^{\beta}}\,\dd s = \left(\frac{\sigma}{s_{\mathrm m}}\right)^{\beta}</eq>
 <p>They creep at the rate $\sigma^k$, apart from a constant. The remainder creeps slower by the factor $S$. The sum over all regions at uniform stress is then $\sigma^k\,[f+(1-f)/S]$.</p>
+<p><status kind="proved" by="StressExponentNotes.boundedRate">Proved: the integral of the density, the volume fraction and the sum, for $\beta>0$ and $0\lt\sigma\lt s_{\mathrm m}$</status></p>
 <lean name="StressExponentNotes.boundedRate"></lean>
 <div class="statement"><h3>Statement 4. Exponent of a bounded distribution</h3><status kind="proved" by="StressExponent.spreadPassage StressExponentNotes.halfRange"></status>
 <p>Let $0\lt\sigma\lt s_{\mathrm m}$, $\beta>0$, $S>1$, $f=(\sigma/s_{\mathrm m})^\beta$, and let all regions have the same stress, so that</p>
@@ -244,6 +249,7 @@ n
 <li>The statements are elementary calculus. They show which trend belongs to which form. They do not show which form applies to a steel.</li>
 <li>More than one form can apply at once, and the trend is then not that of a single form. Example: for $\rate\propto(\sigma/s-1)^3+10^{-9}(\sigma/s)^{10}$ the exponent is 6.0 at $\sigma=2s$, 3.4 at $10s$ and 9.7 at $30s$.</li>
 <li>An exponent at one stress does not identify the form. For $k=3$ every form of the table has the exponent 10 at a given stress with suitable constants. Examples are a threshold of $0.7\,\sigma$, two power laws with the exponents 3 and 17 and equal rates, a bounded distribution with $\beta=14$, $S=3$ and $f=1/2$, and an unbounded distribution with $\beta=7$.</li></ul>
+<p><status kind="proved" by="StressExponentNotes.mixed StressExponentNotes.mixedCases StressExponentNotes.cothSeven StressExponentNotes.everyForm">Proved: the exponents of the example, and the exponent 10 in every form of the table</status></p>
 <lean name="StressExponentNotes.mixed"></lean>
 <lean name="StressExponentNotes.mixedCases"></lean>
 <lean name="StressExponentNotes.cothSeven"></lean>
@@ -256,7 +262,7 @@ n
 </details></div>
 <div class="box"><h3>Exercise 2</h3>
 <p>Show that the exponent of the sum of two power laws with $n_a\lt n_b$ increases at most by $(n_b-n_a)^2/4$ per unit of $\ln\sigma$.</p>
-<details class="more"><summary>Solution</summary><p>With the share $w$ of mechanism b, the variance in [[:e4]] is $w(1-w)(n_b-n_a)^2$. The product $w(1-w)=\tfrac14-(w-\tfrac12)^2$ has its largest value $1/4$ at $w=1/2$, and only there.</p>
+<details class="more"><summary>Solution</summary><p>With the share $w$ of mechanism b, the variance in [[:e4]] is $w(1-w)(n_b-n_a)^2$. The product $w(1-w)=\tfrac14-(w-\tfrac12)^2$ has its largest value $1/4$ at $w=1/2$, and only there. <status kind="proved" by="StressExponentNotes.largestIncrease"></status></p>
 <lean name="StressExponentNotes.largestIncrease"></lean>
 </details></div>
 

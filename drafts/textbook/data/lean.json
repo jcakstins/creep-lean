@@ -1595,6 +1595,19 @@
   ],
   "example": "CrackLife.Wires.Example.one_step_applied"
  },
+ "CrackLifeNotes.Example.bar_limit_applied": {
+  "kind": "theorem",
+  "file": "drafts/textbook/CrackLifeNotes/Example.lean",
+  "line": 314,
+  "doc": "All constants one, `q = 1`, and a bar with the area 2 up to the grown area 1. Every sum is at\nmost 7/3 and so at most 3. By `bar_limit` the integral, which is 7/3, is at most 3.",
+  "statement": "CrackLifeNotes.Example.bar_limit_applied : 1 * ((2 ^ 3 - 1 ^ 3) / 3) ≤ 3",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
  "CrackLifeNotes.Example.best_multiple_applied": {
   "kind": "theorem",
   "file": "drafts/textbook/CrackLifeNotes/Example.lean",
@@ -1650,6 +1663,21 @@
   "traps": [
    "real power",
    "division"
+  ],
+  "example": ""
+ },
+ "CrackLifeNotes.Example.margin_applied": {
+  "kind": "theorem",
+  "file": "drafts/textbook/CrackLifeNotes/Example.lean",
+  "line": 330,
+  "doc": "Twice the constant `A` and `q = 1`: the creep power of the bar is doubled, and the least time\nfor two steps of the sizes 1 with the slopes 1 and 2 is halved.",
+  "statement": "CrackLifeNotes.Example.margin_applied :\n  CrackLife.barPower 1 1 (2 * 1) 3 1 = 2 * CrackLife.barPower 1 1 1 3 1 ∧\n    ∑ i ∈ Finset.range 2, 1 * (2 * (↑i + 1)) ^ (-1) =\n      2 ^ (-1) * ∑ i ∈ Finset.range 2, 1 * (↑i + 1) ^ (-1)",
+  "rests": [
+   "CrackLife.barPower"
+  ],
+  "needs": [],
+  "traps": [
+   "real power"
   ],
   "example": ""
  },
@@ -1832,6 +1860,21 @@
   "line": 68,
   "doc": "With numbers: `C` rises from 1 to 10 along a straight line, one step.",
   "statement": "CrackLifeNotes.Example.step_error_applied :\n  (∫ (x : ℝ) in 0..1, (1 + 9 * x) ^ (-0.85)) / (1 * 1) -\n      (∑ i ∈ Finset.range 1, 1 / ↑1 * (fun x => 11 / 2) i ^ (-0.85)) / (1 * 1) ≤\n    0.86 * (1 / (1 * 1 * 1 ^ 0.85)) / ↑1",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "integral",
+   "real power",
+   "division"
+  ],
+  "example": ""
+ },
+ "CrackLifeNotes.Example.sum_le_integral_applied": {
+  "kind": "theorem",
+  "file": "drafts/textbook/CrackLifeNotes/Example.lean",
+  "line": 301,
+  "doc": "`C* = 1 + x` up to the grown area 1 with `q = 1`, in one step: the sum is `1/1.5`, and the\nintegral of `1/C*` is not smaller.",
+  "statement": "CrackLifeNotes.Example.sum_le_integral_applied :\n  1 * (3 / 2) ^ (-1) ≤ ∫ (x : ℝ) in 0..1, (1 + x) ^ (-1)",
   "rests": [],
   "needs": [],
   "traps": [
@@ -2595,7 +2638,7 @@
    "real power",
    "division"
   ],
-  "example": ""
+  "example": "CrackLifeNotes.Example.bar_limit_applied"
  },
  "CrackLifeNotes.bar_sums": {
   "kind": "theorem",
@@ -2620,7 +2663,7 @@
    "real power",
    "division"
   ],
-  "example": ""
+  "example": "CrackLifeNotes.Example.bar_limit_applied"
  },
  "CrackLifeNotes.bars": {
   "kind": "def",
@@ -3188,7 +3231,7 @@
   "traps": [
    "real power"
   ],
-  "example": ""
+  "example": "CrackLifeNotes.Example.margin_applied"
  },
  "CrackLifeNotes.norton_tangent": {
   "kind": "theorem",
@@ -3544,7 +3587,7 @@
    "real power",
    "division"
   ],
-  "example": ""
+  "example": "CrackLifeNotes.Example.bar_limit_applied"
  },
  "CrackLifeNotes.slope_closed": {
   "kind": "theorem",
@@ -3569,7 +3612,7 @@
    "real power",
    "division"
   ],
-  "example": ""
+  "example": "CrackLifeNotes.Example.bar_limit_applied"
  },
  "CrackLifeNotes.slope_deriv": {
   "kind": "theorem",
@@ -3587,7 +3630,7 @@
    "x < B"
   ],
   "traps": [],
-  "example": ""
+  "example": "CrackLifeNotes.Example.bar_limit_applied"
  },
  "CrackLifeNotes.slopes_rise": {
   "kind": "theorem",
@@ -3720,7 +3763,7 @@
    "integral",
    "real power"
   ],
-  "example": ""
+  "example": "CrackLifeNotes.Example.sum_le_integral_applied"
  },
  "CrackLifeNotes.tip_limit": {
   "kind": "theorem",
@@ -4520,6 +4563,23 @@
   "traps": [],
   "example": ""
  },
+ "CrackTipNotes.Example.flux_le_applied": {
+  "kind": "theorem",
+  "file": "drafts/textbook/CrackTipEnergyNotes/Example.lean",
+  "line": 353,
+  "doc": "`n = 3` and a unit stress without creep strain on the circle `r = 1/4`, so that `ε = 1/2` and\n`M = 0`: the size of the flux is at most `2π + 3π/4`.",
+  "statement": "CrackTipNotes.Example.flux_le_applied :\n  |GrowingCrack.energyFlux 1 (fun x => 1) (fun x => 0) (1 / 4)| ≤\n    1 / 2 * (2 * Real.pi * 0 + Real.pi * (3 + 1)) + 3 * Real.pi / 1 * (1 / 4 * 1 ^ 2)",
+  "rests": [
+   "GrowingCrack.point",
+   "GrowingCrack.fluxDensity",
+   "GrowingCrack.energyFlux"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
  "CrackTipNotes.Example.no_infinite_limit_applied": {
   "kind": "theorem",
   "file": "drafts/textbook/CrackTipEnergyNotes/Example.lean",
@@ -4536,7 +4596,7 @@
  "CrackTipNotes.Example.opening_limit_applied": {
   "kind": "theorem",
   "file": "drafts/textbook/CrackTipEnergyNotes/Example.lean",
-  "line": 353,
+  "line": 367,
   "doc": "`n = 2`, `ν = 0.3`, `E = K = R = 1`: the limit is 0.91.",
   "statement": "CrackTipNotes.Example.opening_limit_applied :\n  Filter.Tendsto\n    (GrowingCrack.planeFlux 1 0.3 (CrackTipNotes.openingField 1 0.3 (1 / √(2 * Real.pi))))\n    (nhdsWithin 0 (Set.Ioi 0)) (nhds 0.91)",
   "rests": [
@@ -5142,7 +5202,7 @@
    "real power",
    "division"
   ],
-  "example": ""
+  "example": "CrackTipNotes.Example.flux_le_applied"
  },
  "CrackTipNotes.flux_le_of_three_le": {
   "kind": "theorem",
@@ -6915,7 +6975,7 @@
   "traps": [
    "division"
   ],
-  "example": ""
+  "example": "StressExponentNotes.Example.velocities_applied"
  },
  "CreepExponent.friction_power": {
   "kind": "theorem",
@@ -6934,7 +6994,7 @@
   ],
   "needs": [],
   "traps": [],
-  "example": ""
+  "example": "StressExponentNotes.Example.velocities_applied"
  },
  "CreepExponent.logRate": {
   "kind": "def",
@@ -7189,7 +7249,7 @@
   "traps": [
    "division"
   ],
-  "example": ""
+  "example": "StressExponentNotes.Example.velocities_applied"
  },
  "CreepExponent.thermal_climb": {
   "kind": "theorem",
@@ -7211,7 +7271,7 @@
   "traps": [
    "division"
   ],
-  "example": ""
+  "example": "StressExponentNotes.Example.velocities_applied"
  },
  "CreepExponent.thermal_power": {
   "kind": "theorem",
@@ -7230,7 +7290,7 @@
   ],
   "needs": [],
   "traps": [],
-  "example": ""
+  "example": "StressExponentNotes.Example.velocities_applied"
  },
  "CreepExponent.trade": {
   "kind": "theorem",
@@ -7316,7 +7376,7 @@
  "Foundations.Example.energy_eq_applied": {
   "kind": "theorem",
   "file": "drafts/textbook/Foundations/Example.lean",
-  "line": 488,
+  "line": 511,
   "doc": "A creep rate proportional to the square of the temperature, at 1000 K: the apparent activation\nenergy is `2 R T`, here 16.628 kJ/mol.",
   "statement": "Foundations.Example.energy_eq_applied : Foundations.energy 8.314 (fun T => T ^ 2) 1000 = 16628",
   "rests": [
@@ -7411,6 +7471,24 @@
   "rests": [],
   "needs": [],
   "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Foundations.Example.growingPowers_applied": {
+  "kind": "theorem",
+  "file": "drafts/textbook/Foundations/Example.lean",
+  "line": 488,
+  "doc": "The tension `x / (x² + y²)` along `x` falls with the first power of the distance. From the point\n(1, 2) to (2, 4) the rate of the elastic strain along `x` for `E = 1` and `v = 1` falls to a\nquarter, and the creep rate for `A = 1` and `n = 3` to an eighth.",
+  "statement": "Foundations.Example.growingPowers_applied :\n  -1 * deriv (fun x => x / (x ^ 2 + 4 ^ 2)) 2 =\n      1 / 4 * (-1 * deriv (fun x => x / (x ^ 2 + 2 ^ 2)) 1) ∧\n    Foundations.creepRate 1 3 !![2 / (2 ^ 2 + 4 ^ 2), 0, 0; 0, 0, 0; 0, 0, 0] 0 0 =\n      1 / 8 * Foundations.creepRate 1 3 !![1 / (1 ^ 2 + 2 ^ 2), 0, 0; 0, 0, 0; 0, 0, 0] 0 0",
+  "rests": [
+   "Foundations.deviator",
+   "Foundations.mises",
+   "Foundations.creepRate"
+  ],
+  "needs": [],
+  "traps": [
+   "deriv",
    "division"
   ],
   "example": ""
@@ -8046,7 +8124,7 @@
  "Foundations.equalStress": {
   "kind": "theorem",
   "file": "drafts/textbook/Foundations/GrowingCrack.lean",
-  "line": 121,
+  "line": 146,
   "doc": "**Distance at which two fields have equal stress.** The first stress is\n`(C / (A r)) ^ (1 / (n + 1))`, the second `k (v / (E A r)) ^ (1 / (n - 1))` with a numerical factor\n`k`. They are equal at `r = k ^ ((n² - 1) / 2) (1 / A) (v / E) ^ ((n + 1) / 2) C ^ (-(n - 1) /\n2)`.",
   "statement": "Foundations.equalStress {A C E k n r v : ℝ} (hA : 0 < A) (hC : 0 < C) (hE : 0 < E) (hk : 0 < k)\n  (hn : 1 < n) (hr : 0 < r) (hv : 0 < v)\n  (equal : (C / (A * r)) ^ (1 / (n + 1)) = k * (v / (E * A * r)) ^ (1 / (n - 1))) :\n  r = k ^ ((n ^ 2 - 1) / 2) * (1 / A * (v / E) ^ ((n + 1) / 2) * C ^ (-((n - 1) / 2)))",
   "rests": [],
@@ -8199,7 +8277,7 @@
  "Foundations.fixedPoint": {
   "kind": "theorem",
   "file": "drafts/textbook/Foundations/GrowingCrack.lean",
-  "line": 18,
+  "line": 19,
   "doc": "**Rate of change at a fixed point.** The field moves with the tip at the speed `v`. At a\npoint with the fixed position `X` the stress `σ (X - v t)` changes at the rate `-v` times the\nslope of the field.",
   "statement": "Foundations.fixedPoint {σ : ℝ → ℝ} {d t v X : ℝ} (field : HasDerivAt σ d (X - v * t)) :\n  HasDerivAt (fun t => σ (X - v * t)) (-v * d) t",
   "rests": [],
@@ -8212,7 +8290,7 @@
  "Foundations.growingEnergy": {
   "kind": "theorem",
   "file": "drafts/textbook/Foundations/GrowingCrack.lean",
-  "line": 100,
+  "line": 125,
   "doc": "**Energy near the growing tip.** For `n > 3` and the stress `h r ^ (-1 / (n - 1))` the\nproduct of the square of the stress and the distance is `h² r ^ ((n - 3) / (n - 1))` and tends\nto zero.",
   "statement": "Foundations.growingEnergy {h n : ℝ} (hn : 3 < n) :\n  (∀ r > 0, (h * r ^ (-(1 / (n - 1)))) ^ 2 * r = h ^ 2 * r ^ ((n - 3) / (n - 1))) ∧\n    Filter.Tendsto (fun r => (h * r ^ (-(1 / (n - 1)))) ^ 2 * r) (nhdsWithin 0 (Set.Ioi 0))\n      (nhds 0)",
   "rests": [],
@@ -8229,7 +8307,7 @@
  "Foundations.growingExponent": {
   "kind": "theorem",
   "file": "drafts/textbook/Foundations/GrowingCrack.lean",
-  "line": 39,
+  "line": 64,
   "doc": "**Exponent of the field at a growing tip.** Near the tip the elastic strain rate is\n`e r ^ (-p - 1)`, the creep rate `c r ^ (-n p)` and the elastic energy `w (r ^ (-p))² r`, with\npositive numbers `e`, `c`, `w`. If the elastic energy stays bounded, if `p = 1 / 2` where the creep\nrate becomes negligible at the tip, and if `p = 1 / (n + 1)` where the elastic strain rate becomes\nnegligible, then `p = 1 / (n - 1)` for `n > 3` and `p = 1 / 2` for `n < 3`.",
   "statement": "Foundations.growingExponent {c e n p w : ℝ} (hc : 0 < c) (he : 0 < e) (hw : 0 < w) (hn : 1 < n)\n  (elastic :\n    Filter.Tendsto (fun r => c * r ^ (-(n * p)) / (e * r ^ (-p - 1))) (nhdsWithin 0 (Set.Ioi 0))\n        (nhds 0) →\n      p = 1 / 2)\n  (creep :\n    Filter.Tendsto (fun r => c * r ^ (-(n * p)) / (e * r ^ (-p - 1))) (nhdsWithin 0 (Set.Ioi 0))\n        Filter.atTop →\n      p = 1 / (n + 1))\n  (energy : ∃ M, ∀ᶠ (r : ℝ) in nhdsWithin 0 (Set.Ioi 0), w * (r ^ (-p)) ^ 2 * r ≤ M) :\n  (3 < n → p = 1 / (n - 1)) ∧ (n < 3 → p = 1 / 2)",
   "rests": [],
@@ -8250,10 +8328,32 @@
   ],
   "example": "Foundations.Example.growingExponent_applied"
  },
+ "Foundations.growingPowers": {
+  "kind": "theorem",
+  "file": "drafts/textbook/Foundations/GrowingCrack.lean",
+  "line": 40,
+  "doc": "**Powers of the distance near a growing tip.** Every stress component is multiplied by\n`r ^ (-p)` when both coordinates are multiplied by `r > 0`. The elastic strain is a sum of the\nstress components with constant coefficients `b`, and by `fixedPoint` its rate is `-v` times its\nslope. At the point `(r x, r y)` this rate is `r ^ (-p - 1)` times its value at `(x, y)`, the creep\nrate is `r ^ (-n p)` times its value there, and the square of the equivalent stress, divided by `E`\nand multiplied by `r`, is `r ^ (1 - 2 p)` times `σ² / E` there.",
+  "statement": "Foundations.growingPowers {σ : ℝ → ℝ → Matrix (Fin 3) (Fin 3) ℝ} {r p : ℝ} (hr : 0 < r)\n  (field : ∀ (x y : ℝ), σ (r * x) (r * y) = r ^ (-p) • σ x y) (b : Matrix (Fin 3) (Fin 3) ℝ)\n  (A E n v x y : ℝ) :\n  -v * deriv (fun x => ∑ i, ∑ j, b i j * σ x (r * y) i j) (r * x) =\n      r ^ (-p - 1) * (-v * deriv (fun x => ∑ i, ∑ j, b i j * σ x y i j) x) ∧\n    Foundations.creepRate A n (σ (r * x) (r * y)) =\n        r ^ (-(n * p)) • Foundations.creepRate A n (σ x y) ∧\n      Foundations.mises (σ (r * x) (r * y)) ^ 2 / E * r =\n        r ^ (1 - 2 * p) * (Foundations.mises (σ x y) ^ 2 / E)",
+  "rests": [
+   "Foundations.deviator",
+   "Foundations.mises",
+   "Foundations.creepRate"
+  ],
+  "needs": [
+   "0 < r",
+   "∀ (x y : ℝ), σ (r * x) (r * y) = r ^ (-p) • σ x y"
+  ],
+  "traps": [
+   "deriv",
+   "real power",
+   "division"
+  ],
+  "example": "Foundations.Example.growingPowers_applied"
+ },
  "Foundations.growingStress": {
   "kind": "theorem",
   "file": "drafts/textbook/Foundations/GrowingCrack.lean",
-  "line": 89,
+  "line": 114,
   "doc": "**Stress near the growing tip.** If the elastic strain rate `v s / (E r)` and the creep rate\n`A s ^ n` are equal, the stress is `(v / (E A r)) ^ (1 / (n - 1))`.",
   "statement": "Foundations.growingStress {A E n r s v : ℝ} (hA : 0 < A) (hE : 0 < E) (hn : 1 < n) (hr : 0 < r)\n  (hs : 0 < s) (balance : v / E * (s / r) = A * s ^ n) : s = (v / (E * A * r)) ^ (1 / (n - 1))",
   "rests": [],
@@ -8853,7 +8953,7 @@
  "Foundations.slopeOfField": {
   "kind": "theorem",
   "file": "drafts/textbook/Foundations/GrowingCrack.lean",
-  "line": 26,
+  "line": 27,
   "doc": "**Slope of a power of the distance.** If a stress component `σ (x, y)` is multiplied by\n`c ^ (-p)` when both coordinates are multiplied by `c > 0`, its derivative with respect to `x` is\nmultiplied by `c ^ (-p - 1)`.",
   "statement": "Foundations.slopeOfField {σ : ℝ → ℝ → ℝ} {c p : ℝ} (hc : 0 < c)\n  (field : ∀ (x y : ℝ), σ (c * x) (c * y) = c ^ (-p) * σ x y) (x y : ℝ) :\n  deriv (fun x => σ x (c * y)) (c * x) = c ^ (-p - 1) * deriv (fun x => σ x y) x",
   "rests": [],
@@ -11816,7 +11916,7 @@
  "OpenNotes.hindered": {
   "kind": "theorem",
   "file": "drafts/textbook/OpenNotes/VaryingLoad.lean",
-  "line": 82,
+  "line": 114,
   "doc": "**Hindered contraction.** Under the tension `σ` with no strain in one transverse direction, the\nstress in this direction is `σ/2` at constant volume, and the equivalent stress is `√3/2 σ`.",
   "statement": "OpenNotes.hindered {σ : ℝ} (hσ : 0 ≤ σ) :\n  σ / 2 - (σ + σ / 2 + 0) / 3 = 0 ∧\n    √(((σ - σ / 2) ^ 2 + (σ / 2 - 0) ^ 2 + (0 - σ) ^ 2) / 2) = √3 / 2 * σ",
   "rests": [],
@@ -11931,6 +12031,20 @@
    "n = 1"
   ],
   "traps": [],
+  "example": ""
+ },
+ "OpenNotes.noSingularStress": {
+  "kind": "theorem",
+  "file": "drafts/textbook/OpenNotes/VaryingLoad.lean",
+  "line": 82,
+  "doc": "**Traction without a stress intensity factor.** On the rim `0 ≤ θ ≤ π` of the half disc both\nparts of the traction `2 sin (3θ/2) + 3/2 sin (5θ/2)` are orthogonal to `sin (θ/2)`.",
+  "statement": "OpenNotes.noSingularStress :\n  ∫ (θ : ℝ) in 0..Real.pi, Real.sin (3 * θ / 2) * Real.sin (θ / 2) = 0 ∧\n    ∫ (θ : ℝ) in 0..Real.pi, Real.sin (5 * θ / 2) * Real.sin (θ / 2) = 0",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "integral",
+   "division"
+  ],
   "example": ""
  },
  "OpenNotes.oneSpeed": {
@@ -12142,10 +12256,24 @@
   "traps": [],
   "example": ""
  },
+ "RuptureNotes.Example.sameModulus_applied": {
+  "kind": "theorem",
+  "file": "drafts/textbook/RuptureNotes/Example.lean",
+  "line": 58,
+  "doc": "Three tests at 100, 200 and 100 MPa with the shear moduli 80, 80 and 70 GPa and `ν = 0.3`. Their\nvalues lie on the plane with the slopes 2 in `ln (σ/G)` and 3 in `z`. With Young's modulus no plane\nfits better than the one with the same slopes.",
+  "statement": "RuptureNotes.Example.sameModulus_applied (c' a' b' : ℝ) :\n  have σ := ![100, 200, 100];\n  have G := ![80000, 80000, 70000];\n  have z := ![0, 0, 1];\n  have y := fun i => 1 + 2 * Real.log (σ i / G i) + 3 * z i;\n  ∑ i,\n      (y i -\n          (1 + 2 * Real.log (2 * (1 + 0.3)) + 2 * Real.log (σ i / (2 * (1 + 0.3) * G i)) +\n            3 * z i)) ^\n        2 ≤\n    ∑ i, (y i - (c' + a' * Real.log (σ i / (2 * (1 + 0.3) * G i)) + b' * z i)) ^ 2",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "logarithm",
+   "division"
+  ],
+  "example": ""
+ },
  "RuptureNotes.allPositive": {
   "kind": "theorem",
   "file": "drafts/textbook/RuptureNotes/Evaluation.lean",
-  "line": 90,
+  "line": 116,
   "doc": "**Signs of several results.** `E i` is the event that the result of the heat `i` is positive. If\nthe results are independent and none is positive with a probability above one half, all `k` are\npositive with a probability of at most `(1/2)^k`. Nothing is assumed on the size or the law of the\nerrors.",
   "statement": "RuptureNotes.allPositive.{u_1} {Ω : Type u_1} [MeasurableSpace Ω] {P : MeasureTheory.Measure Ω}\n  {k : ℕ} {E : Fin k → Set Ω} (independent : ProbabilityTheory.iIndepSet E P)\n  (half : ∀ (i : Fin k), P (E i) ≤ 1 / 2) : P (⋂ i, E i) ≤ (1 / 2) ^ k",
   "rests": [],
@@ -12177,7 +12305,7 @@
  "RuptureNotes.conversion": {
   "kind": "theorem",
   "file": "drafts/textbook/RuptureNotes/Evaluation.lean",
-  "line": 101,
+  "line": 127,
   "doc": "**Conversion of a life.** At constant `σ/s` the life is `exp (Q/(Rg T))` times a constant `c`.\nThe quotient of the lives at `T₁` and `T₂` is `exp (Q/Rg (1/T₁ - 1/T₂))`.",
   "statement": "RuptureNotes.conversion {c Q Rg T₁ T₂ : ℝ} (hc : c ≠ 0) :\n  c * Real.exp (Q / (Rg * T₁)) / (c * Real.exp (Q / (Rg * T₂))) =\n    Real.exp (Q / Rg * (1 / T₁ - 1 / T₂))",
   "rests": [],
@@ -12192,7 +12320,7 @@
  "RuptureNotes.exerciseConversion": {
   "kind": "theorem",
   "file": "drafts/textbook/RuptureNotes/Example.lean",
-  "line": 78,
+  "line": 98,
   "doc": "**Exercise 2.** The quotient of two conversions from 923.15 K to 823.15 K with energies that\ndiffer by 103 kJ/mol.",
   "statement": "RuptureNotes.exerciseConversion (Q : ℝ) :\n  have f := fun Q => Real.exp (Q / 8314e-6 * (1 / 823.15 - 1 / 923.15));\n  5 < f (Q + 103) / f Q ∧ f (Q + 103) / f Q < 5.2",
   "rests": [],
@@ -12205,7 +12333,7 @@
  "RuptureNotes.exerciseEnergies": {
   "kind": "theorem",
   "file": "drafts/textbook/RuptureNotes/Example.lean",
-  "line": 73,
+  "line": 93,
   "doc": "**Exercise 1.** The factor has 300 kJ/mol, the exponents are 6 and 5, and `θ = 5` kJ/mol.",
   "statement": "RuptureNotes.exerciseEnergies {Q Qt : ℝ} (h : Q = 300 + 5 * 6) (ht : Qt = 300 + 5 * 5) :\n  Q = 330 ∧ Qt = 325 ∧ Q - Qt = 5 * (6 - 5)",
   "rests": [],
@@ -12233,7 +12361,7 @@
  "RuptureNotes.perKelvin": {
   "kind": "theorem",
   "file": "drafts/textbook/RuptureNotes/Example.lean",
-  "line": 67,
+  "line": 87,
   "doc": "**Decrease of a strength per kelvin.** With `θ = 30` kJ/mol it is 0.47 % at 873.15 K, and with\n124 kJ/mol 1.8 % at 919 K, to the digits given.",
   "statement": "RuptureNotes.perKelvin :\n  |30 / (8314e-6 * 873.15 ^ 2) - 47e-4| < 5e-5 ∧ |124 / (8314e-6 * 919 ^ 2) - 18e-3| < 5e-4",
   "rests": [],
@@ -12243,10 +12371,31 @@
   ],
   "example": ""
  },
+ "RuptureNotes.sameModulus": {
+  "kind": "theorem",
+  "file": "drafts/textbook/RuptureNotes/Evaluation.lean",
+  "line": 90,
+  "doc": "**Regression with Young's modulus in place of the shear modulus.** In all tests `i` the moduli\nhave the same ratio `E = 2 (1 + ν) G`. If the plane `c + a ln (σ/G) + b z` has the least sum of\nsquares, so has the plane `c + a ln (2 (1 + ν)) + a ln (σ/E) + b z`: both slopes are the same. By\nthe first part both planes have the same value, and so the same residual, for every test. Weights\n`w` with the sum 0 give the same sum for `ln (σ/E)` as for `ln (σ/G)`, so that the weights of\n`coefficient` are also the same.",
+  "statement": "RuptureNotes.sameModulus.{u_1} {ι : Type u_1} [Fintype ι] {σ E G y z : ι → ℝ} {ν c a b : ℝ}\n  (hσ : ∀ (i : ι), 0 < σ i) (hG : ∀ (i : ι), 0 < G i) (hν : 0 < 1 + ν)\n  (ratio : ∀ (i : ι), E i = 2 * (1 + ν) * G i)\n  (least :\n    ∀ (c' a' b' : ℝ),\n      ∑ i, (y i - (c + a * Real.log (σ i / G i) + b * z i)) ^ 2 ≤\n        ∑ i, (y i - (c' + a' * Real.log (σ i / G i) + b' * z i)) ^ 2) :\n  (∀ (i : ι),\n      c + a * Real.log (2 * (1 + ν)) + a * Real.log (σ i / E i) + b * z i =\n        c + a * Real.log (σ i / G i) + b * z i) ∧\n    (∀ (c' a' b' : ℝ),\n        ∑ i, (y i - (c + a * Real.log (2 * (1 + ν)) + a * Real.log (σ i / E i) + b * z i)) ^ 2 ≤\n          ∑ i, (y i - (c' + a' * Real.log (σ i / E i) + b' * z i)) ^ 2) ∧\n      ∀ (w : ι → ℝ),\n        ∑ i, w i = 0 → ∑ i, w i * Real.log (σ i / E i) = ∑ i, w i * Real.log (σ i / G i)",
+  "rests": [],
+  "needs": [
+   "∀ (i : ι), 0 < σ i",
+   "∀ (i : ι), 0 < G i",
+   "0 < 1 + ν",
+   "∀ (i : ι), E i = 2 * (1 + ν) * G i",
+   "∀ (c' a' b' : ℝ), ∑ i, (y i - (c + a * Real.log (σ i / G i) + b * z i)) ^ 2 ≤ ∑ i, (y i - (c' + a' * Real.log (σ i / G i) + b' * z i)) ^ 2",
+   "∑ i, w i = 0"
+  ],
+  "traps": [
+   "logarithm",
+   "division"
+  ],
+  "example": "RuptureNotes.Example.sameModulus_applied"
+ },
  "RuptureNotes.sixSets": {
   "kind": "theorem",
   "file": "drafts/textbook/RuptureNotes/Example.lean",
-  "line": 61,
+  "line": 81,
   "doc": "For six sets the limit is 1/64, which is 1.6 %, and for four it is 1/16.",
   "statement": "RuptureNotes.sixSets : (1 / 2) ^ 6 = 1 / 64 ∧ |1 / 64 - 16e-3| < 5e-4 ∧ (1 / 2) ^ 4 = 1 / 16",
   "rests": [],
@@ -12259,7 +12408,7 @@
  "RuptureNotes.tenHeats": {
   "kind": "theorem",
   "file": "drafts/textbook/RuptureNotes/Example.lean",
-  "line": 58,
+  "line": 78,
   "doc": "For ten heats the probability is below 0.1 %.",
   "statement": "RuptureNotes.tenHeats : (1 / 2) ^ 10 < 1e-3",
   "rests": [],
@@ -14415,7 +14564,7 @@
   "traps": [
    "division"
   ],
-  "example": ""
+  "example": "StrengthNotes.Example.stationary_applied"
  },
  "StrengthEvolution.twoTemperatures": {
   "kind": "theorem",
@@ -14437,7 +14586,7 @@
  "StrengthNotes.Example.commonPoint_applied": {
   "kind": "theorem",
   "file": "drafts/textbook/StrengthNotes/Example.lean",
-  "line": 113,
+  "line": 114,
   "doc": "Common point of the curves `2 x` and `x` between -1 and 1.",
   "statement": "StrengthNotes.Example.commonPoint_applied : ∃ x ∈ Set.Icc (-1) 1, 2 * x = x",
   "rests": [],
@@ -14448,7 +14597,7 @@
  "StrengthNotes.Example.internalStress_applied": {
   "kind": "theorem",
   "file": "drafts/textbook/StrengthNotes/Example.lean",
-  "line": 67,
+  "line": 68,
   "doc": "Internal stress: the creep rate `σ²` at the stress 3 has the exponent 2 and the internal stress\n3/2.",
   "statement": "StrengthNotes.Example.internalStress_applied : 2 = 1 / (1 - (3 - 3 ^ 2 / 6) / 3)",
   "rests": [],
@@ -14461,7 +14610,7 @@
  "StrengthNotes.Example.meanEnergy_applied": {
   "kind": "theorem",
   "file": "drafts/textbook/StrengthNotes/Example.lean",
-  "line": 126,
+  "line": 127,
   "doc": "Mean activation energy: a constant activation energy of 500 between 773 and 823 K.",
   "statement": "StrengthNotes.Example.meanEnergy_applied :\n  8314e-6 * (-500 / (8314e-6 * 823) - -500 / (8314e-6 * 773)) / (1 / 773 - 1 / 823) =\n    (∫ (_v : ℝ) in 1 / 823..1 / 773, 500) / (1 / 773 - 1 / 823)",
   "rests": [],
@@ -14475,7 +14624,7 @@
  "StrengthNotes.Example.oneCurve_applied": {
   "kind": "theorem",
   "file": "drafts/textbook/StrengthNotes/Example.lean",
-  "line": 20,
+  "line": 21,
   "doc": "One curve: `QD = 375`, `θ = 47`, `k = 3` and seven powers of the ratio. The activation energy at\nconstant ratio is 234.",
   "statement": "StrengthNotes.Example.oneCurve_applied :\n  ∃ Φ,\n    ∀ T ∈ Set.Icc 850 950,\n      ∀ (x : ℝ),\n        -375 / (8314e-6 * T) + 3 * x + (fun u => 7 * u) (x - 47 / (8314e-6 * T)) =\n          -(375 - 3 * 47) / (8314e-6 * T) + Φ (x - 47 / (8314e-6 * T))",
   "rests": [],
@@ -14490,9 +14639,20 @@
  "StrengthNotes.Example.sameMicrostructure_applied": {
   "kind": "theorem",
   "file": "drafts/textbook/StrengthNotes/Example.lean",
-  "line": 76,
+  "line": 77,
   "doc": "Same microstructure: the logarithm of the creep rate is `3 y - z`, and the microstructure\n`z = max 1 (y - 2)` changes only above `y = 3`. At `y = 2` the minimum creep rate has one exponent,\nand it is the 3 of the constant microstructure.",
   "statement": "StrengthNotes.Example.sameMicrostructure_applied :\n  ∃! m, HasDerivAt (fun y => 3 * y - max 1 (y - 2)) m 2",
+  "rests": [],
+  "needs": [],
+  "traps": [],
+  "example": ""
+ },
+ "StrengthNotes.Example.stationary_applied": {
+  "kind": "theorem",
+  "file": "drafts/textbook/StrengthNotes/Example.lean",
+  "line": 142,
+  "doc": "Stationary creep: `ln ε' = 10 ln σ + ln ρ` with a state that does not change. Relaxation has the\nexponent 10, and so has the creep law at constant state.",
+  "statement": "StrengthNotes.Example.stationary_applied : 10 = 10",
   "rests": [],
   "needs": [],
   "traps": [],
@@ -14501,7 +14661,7 @@
  "StrengthNotes.Example.stressRate_applied": {
   "kind": "theorem",
   "file": "drafts/textbook/StrengthNotes/Example.lean",
-  "line": 92,
+  "line": 93,
   "doc": "Stress rate: `σ = 150 - 1600 t` and `ε = 0.01 t` with `E = 160000`.",
   "statement": "StrengthNotes.Example.stressRate_applied : HasDerivAt (fun t => 150 - 1600 * t) (-160000 * 1e-2) 0",
   "rests": [],
@@ -14512,7 +14672,7 @@
  "StrengthNotes.Example.twoPowerLaws_applied": {
   "kind": "theorem",
   "file": "drafts/textbook/StrengthNotes/Example.lean",
-  "line": 31,
+  "line": 32,
   "doc": "Two parallel power laws with the exponents 1 and 6 and the activation energies 140 and 540:\n`θ = 80`.",
   "statement": "StrengthNotes.Example.twoPowerLaws_applied :\n  ∃ c Φ,\n    ∀ (T x : ℝ),\n      Real.log\n          (Real.exp (0 - 140 / (8314e-6 * T) + 1 * x) +\n            Real.exp (0 - 540 / (8314e-6 * T) + 6 * x)) =\n        -(140 - 1 * 80) / (8314e-6 * T) + Φ (x - (c + 80 / (8314e-6 * T)))",
   "rests": [],
@@ -14526,7 +14686,7 @@
  "StrengthNotes.Example.unequalRates_applied": {
   "kind": "theorem",
   "file": "drafts/textbook/StrengthNotes/Example.lean",
-  "line": 117,
+  "line": 118,
   "doc": "Unequal creep rates: `k = 3`, `ln F = 7 u`, and strengths with the logarithms 1 and 0.",
   "statement": "StrengthNotes.Example.unequalRates_applied : 10 - 1 * 2 - (10 - 1 * 2) ≤ 1 * (2 - 2)",
   "rests": [],
@@ -14537,7 +14697,7 @@
  "StrengthNotes.Example.velocityOnly_applied": {
   "kind": "theorem",
   "file": "drafts/textbook/StrengthNotes/Example.lean",
-  "line": 43,
+  "line": 44,
   "doc": "Constant density and strength: `ln F = 7 u` gives the exponent 8.",
   "statement": "StrengthNotes.Example.velocityOnly_applied :\n  HasDerivAt (fun y => 0 + 2 * 1 + y + (fun u => 7 * u) (y - 0)) (1 + 7) 1",
   "rests": [],
@@ -15651,6 +15811,19 @@
   ],
   "example": ""
  },
+ "StressExponentNotes.Example.bypassInverse_applied": {
+  "kind": "theorem",
+  "file": "drafts/textbook/StressExponentNotes/Example.lean",
+  "line": 412,
+  "doc": "Bypass with an activation free energy equal to `Rg T` at this stress: `k = 3`, `QD = 2`, `θ = 3`\nand `Rg = T = 1`. The exponent is 4 and the apparent activation energy `2 + (1 + 6) = 9`.",
+  "statement": "StressExponentNotes.Example.bypassInverse_applied :\n  HasDerivAt (fun x => -2 / (1 * 1) + 3 * x - 1 * 1 * (1 / Real.exp x) / (1 * 1)) 4 0 ∧\n    HasDerivAt\n      (fun T =>\n        -2 / (1 * T) + 3 * 0 -\n          Real.exp (3 / (1 * T) - 3) * 1 * (Real.exp (3 / (1 * T) - 3) / Real.exp 0) / (1 * T))\n      9 1",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
  "StressExponentNotes.Example.commonFactor_applied": {
   "kind": "theorem",
   "file": "drafts/textbook/StressExponentNotes/Example.lean",
@@ -15885,6 +16058,20 @@
   ],
   "example": ""
  },
+ "StressExponentNotes.Example.thresholdEnergy_applied": {
+  "kind": "theorem",
+  "file": "drafts/textbook/StressExponentNotes/Example.lean",
+  "line": 424,
+  "doc": "Threshold law at twice the threshold: `k = 3`, `QD = 2`, `θ = 3` and `Rg = T = 1`. The apparent\nactivation energy is `2 + 3 · 3 = 11`, and `n - k = 6 - 3`.",
+  "statement": "StressExponentNotes.Example.thresholdEnergy_applied :\n  HasDerivAt (fun T => -2 / (1 * T) + 3 * Real.log (2 - Real.exp (3 / (1 * T) - 3))) 11 1 ∧\n    3 * 2 / (2 - 1) - 3 = 3 * 1 / (2 - 1)",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "logarithm",
+   "division"
+  ],
+  "example": ""
+ },
  "StressExponentNotes.Example.twoPowers_applied": {
   "kind": "theorem",
   "file": "drafts/textbook/StressExponentNotes/Example.lean",
@@ -15906,6 +16093,29 @@
   "doc": "`variancePositive` for the exponents 3 and 13 with the shares 1/2.",
   "statement": "StressExponentNotes.Example.variancePositive_applied :\n  0 < ∑ i, (fun x => 1 / 2) i * (![3, 13] i - 8) ^ 2",
   "rests": [],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "StressExponentNotes.Example.velocities_applied": {
+  "kind": "theorem",
+  "file": "drafts/textbook/StressExponentNotes/Example.lean",
+  "line": 394,
+  "doc": "Friction, reduced mobility and thermal activation with all constants one: the exponent of the\nvelocity is 1, 1 and 0. With a mobility of climb that is not on the list, the exponent is not 0.",
+  "statement": "StressExponentNotes.Example.velocities_applied :\n  (CreepExponent.friction 1 1 1).Power 1 ∧\n    (StressExponentNotes.reduced 1 1 1 10).Power 1 ∧\n      (CreepExponent.thermal 1 1).Power 0 ∧\n        ¬CreepExponent.Speed.Power\n            (fun S x x_1 f => ((1 * Real.sinh (f.1 / (1 * S.strength ())), 1 * f.2), 0)) 0",
+  "rests": [
+   "CreepExponent.Speed",
+   "CreepExponent.Speed.Power",
+   "CreepExponent.friction",
+   "CreepExponent.thermal",
+   "CreepExponent.Setting",
+   "CreepExponent.Setting.zoom",
+   "CreepExponent.State",
+   "CreepExponent.shrink",
+   "StressExponentNotes.reduced"
+  ],
   "needs": [],
   "traps": [
    "division"
@@ -16028,7 +16238,7 @@
   "traps": [
    "division"
   ],
-  "example": ""
+  "example": "StressExponentNotes.Example.bypassInverse_applied"
  },
  "StressExponentNotes.bypassRatio": {
   "kind": "theorem",
@@ -16727,7 +16937,7 @@
    "square root",
    "division"
   ],
-  "example": ""
+  "example": "StressExponentNotes.Example.velocities_applied"
  },
  "StressExponentNotes.reduced_power": {
   "kind": "theorem",
@@ -16746,7 +16956,7 @@
   ],
   "needs": [],
   "traps": [],
-  "example": ""
+  "example": "StressExponentNotes.Example.velocities_applied"
  },
  "StressExponentNotes.regionExponent": {
   "kind": "theorem",
@@ -17018,7 +17228,7 @@
    "logarithm",
    "division"
   ],
-  "example": ""
+  "example": "StressExponentNotes.Example.thresholdEnergy_applied"
  },
  "StressExponentNotes.thresholdHalved": {
   "kind": "theorem",

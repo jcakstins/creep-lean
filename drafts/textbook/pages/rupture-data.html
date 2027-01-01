@@ -20,8 +20,10 @@ $G$ | shear modulus of the steel at the test temperature | MPa
 Q
 $Q_{\mathrm t}$ | apparent activation energy of the reciprocal time to rupture | kJ/mol
 $E,\ G$ | Young's modulus and shear modulus | MPa
+$\nu$ | Poisson's ratio, with $1+\nu\gt0$ | none
 </symbols>
-<p>The criterion names Young's modulus $E$. The evaluation uses the shear modulus $G$, because the source gives its dependence on temperature. For a Poisson's ratio that does not depend on temperature, $E$ and $G$ are proportional and the result is the same.</p>
+<p>The criterion names Young's modulus $E$. The evaluation uses the shear modulus $G$, because the source gives its dependence on temperature. For a Poisson's ratio $\nu$ that does not depend on temperature, $E=2(1+\nu)\,G$ has the same ratio to $G$ in all tests. The regression [[:e1]] with $\sigma/E$ in place of $\sigma/G$ then has the same coefficients $n-n_{\mathrm t}$ and $Q-Q_{\mathrm t}$. Its residuals and the weights of [[:e2]] are also the same, and with them the standard errors. <status kind="proved" by="RuptureNotes.sameModulus">Proved: equal slopes, equal residuals and equal weights in ordinary least squares</status></p>
+<lean name="RuptureNotes.sameModulus"></lean>
 <p>The result for Type 316, heat HEDL-2990, and those for the four Grade 91 heats were known in an earlier form when the criterion was written. They are no test of it. The other 10 heats are.</p>
 
 <h2>Data</h2>

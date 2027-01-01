@@ -84,9 +84,10 @@ $y$ | logarithm of the stress after the change | none
 $T'$ | temperature after the change | K
 $M$ | logarithm of the creep rate after the change at constant microstructure | none
 </symbols>
-<p>The signs of $\beta$ and $\eta$ are not used in the proof. They decide the order of the exponents. For $\beta\eta>0$ and $n_{\mathrm{m}}>0$, equation [[:e4]] gives $n_{\mathrm{i}}-n_{\mathrm{m}}=\beta\eta\,n_{\mathrm{m}}>0$.</p>
 <lean name="StressExponent.rapidChange"></lean>
 <lean name="StressExponent.softening"></lean>
+<h3>Order of the two exponents</h3>
+<p>The signs of $\beta$ and $\eta$ are not used in the proof. They decide the order of the exponents. For $\beta\eta>0$ and $n_{\mathrm{m}}>0$, equation [[:e4]] gives $n_{\mathrm{i}}-n_{\mathrm{m}}=\beta\eta\,n_{\mathrm{m}}>0$. <status kind="proved" by="StrengthNotes.largerAfterChange"></status></p>
 <lean name="StrengthNotes.largerAfterChange"></lean>
 <div class="box"><h3>Example</h3>
 <p>Let $k=3$, $\beta=7$, $\theta=6$, $Q_D=488$ and $Q_{\mathrm{c}}=230$ kJ/mol, and let $\eta=1/7$ at the state considered, so that $\beta\eta=1$. Steps 1 and 2 give the values of the minimum creep rate:</p>
@@ -134,7 +135,8 @@ T
 <lean name="StressExponent.substructure"></lean>
 <div class="box"><h3>Example</h3>
 <p>Let $k=3$, $\beta=7$ and $\gamma=1/2$: half of a change of the stress is followed by the strength. Then $n_{\mathrm{m}}=3+7/2=6.5$ and $n_{\mathrm{i}}=10$. With $\theta=30$ and $Q_D=280$ kJ/mol, $Q_{\mathrm{m}}=280+30\cdot3.5=385$ kJ/mol.</p></div>
-<p>The law [[:e5]] has one reference strength that depends on temperature only. As a law of the minimum creep rate it therefore obeys $\Delta Q=\theta\,\Delta n$, as in <a href="exponent-data.html#eq-e3">[[exponent-data]]</a>, and still gives $n_{\mathrm{i}}-n_{\mathrm{m}}=\beta\gamma>0$ for $\beta\gamma>0$. The second part of the Lean statement <code>largerAfterChange</code> above contains this.</p>
+<h3>Order of the exponents for a strength that follows the stress</h3>
+<p>The law [[:e5]] has one reference strength that depends on temperature only. As a law of the minimum creep rate it therefore obeys $\Delta Q=\theta\,\Delta n$, as in <a href="exponent-data.html#eq-e3">[[exponent-data]]</a>, and still gives $n_{\mathrm{i}}-n_{\mathrm{m}}=\beta\gamma>0$ for $\beta\gamma>0$. <status kind="proved" by="StrengthNotes.largerAfterChange">Proved: $n_{\mathrm{i}}>n_{\mathrm{m}}$ for $\beta\gamma>0$, second part of <code>largerAfterChange</code></status></p>
 <symbols>
 $\Delta Q,\ \Delta n$ | differences of $Q_{\mathrm{m}}$ and $n_{\mathrm{m}}$ between two stresses at one temperature | kJ/mol, none
 </symbols>

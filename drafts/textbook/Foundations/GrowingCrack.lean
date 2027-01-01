@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+public import Foundations.StressState
 
 /-!
 # Field at a growing crack
@@ -35,6 +36,30 @@ theorem slopeOfField {σ : ℝ → ℝ → ℝ} {c p : ℝ} (hc : 0 < c)
     simp_rw [field]; exact deriv_const_mul_field _
   rw [rpow_sub_one hc.ne']
   field_simp; linarith
+
+/-- **Powers of the distance near a growing tip.** Every stress component is multiplied by
+`r ^ (-p)` when both coordinates are multiplied by `r > 0`. The elastic strain is a sum of the
+stress components with constant coefficients `b`, and by `fixedPoint` its rate is `-v` times its
+slope. At the point `(r x, r y)` this rate is `r ^ (-p - 1)` times its value at `(x, y)`, the creep
+rate is `r ^ (-n p)` times its value there, and the square of the equivalent stress, divided by `E`
+and multiplied by `r`, is `r ^ (1 - 2 p)` times `σ² / E` there. -/
+theorem growingPowers {σ : ℝ → ℝ → Matrix (Fin 3) (Fin 3) ℝ} {r p : ℝ} (hr : 0 < r)
+    (field : ∀ x y, σ (r * x) (r * y) = r ^ (-p) • σ x y) (b : Matrix (Fin 3) (Fin 3) ℝ)
+    (A E n v x y : ℝ) :
+    -v * deriv (fun x => ∑ i, ∑ j, b i j * σ x (r * y) i j) (r * x) =
+      r ^ (-p - 1) * (-v * deriv (fun x => ∑ i, ∑ j, b i j * σ x y i j) x) ∧
+    creepRate A n (σ (r * x) (r * y)) = r ^ (-(n * p)) • creepRate A n (σ x y) ∧
+    mises (σ (r * x) (r * y)) ^ 2 / E * r = r ^ (1 - 2 * p) * (mises (σ x y) ^ 2 / E) := by
+  have h : 0 < r ^ (-p) := rpow_pos_of_pos hr _
+  refine ⟨?_, ?_, ?_⟩
+  · rw [slopeOfField (σ := fun x y => ∑ i, ∑ j, b i j * σ x y i j) hr (fun x y => ?_) x y]
+    · ring
+    · simp only [field, Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
+      exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+  · rw [field, creepRate_smul A n h, ← rpow_mul hr.le]; congr 2; ring
+  · have e : r ^ (1 - 2 * p) = (r ^ (-p)) ^ 2 * r := by
+      rw [← rpow_natCast, ← rpow_mul hr.le, ← rpow_add_one hr.ne']; congr 1; push_cast; ring
+    rw [field, mises_smul h.le, e]; ring
 
 /-- **Exponent of the field at a growing tip.** Near the tip the elastic strain rate is
 `e r ^ (-p - 1)`, the creep rate `c r ^ (-n p)` and the elastic energy `w (r ^ (-p))² r`, with

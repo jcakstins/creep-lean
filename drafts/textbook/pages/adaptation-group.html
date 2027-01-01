@@ -17,6 +17,7 @@ $v$ | speed of the crack tip | m/h
 </symbols>
 <lean name="CrackTipExponentNotes.group"></lean>
 <h2>Linear adaptation</h2>
+<status kind="proved" by="CrackTipExponentNotes.linearLaw CrackTipExponentNotes.adaptation CrackTipExponentNotes.solution CrackTipExponentNotes.approach CrackTipExponentNotes.meanExponent"></status>
 <p>A simple law shows what happens between the limits. The excess $L$ is the logarithm of the creep rate divided by the adapted rate at the same stress. The law has constant exponents $n_{\mathrm i}$ and $n_{\mathrm m}$, and creep at constant stress changes the excess at the rate $c=-h\,L\,\rate$, in proportion to the excess. For $h\ge0$ and $\rate\ge 0$ it satisfies the conditions on $c$ in Theorems A and C. This law is a definition and not a measured property of steel. Equation [[path-theorems:e3]] of [[path-theorems]], divided by $x' = p\,v/r$, gives</p>
 <eq id="e2">\frac{\dd L}{\dd x} = (n_{\mathrm i}-n_{\mathrm m}) - \varPi \,L</eq>
 <p>Let $\varPi\,$ be constant and different from zero on the path. Then the only solution with the excess $L_0$ at the start is</p>
@@ -50,6 +51,7 @@ $e$ | base of the natural logarithm | none
 <lean name="CrackTipExponentNotes.approach"></lean>
 <lean name="CrackTipExponentNotes.meanExponent"></lean>
 <h3>Limits of the mean exponent</h3>
+<status kind="proved" by="CrackTipExponentNotes.meanLimits"></status>
 <p>For $n_{\mathrm i}\ge n_{\mathrm m}$, $\varPi \gt0$ and $X\gt 0$ the mean exponent [[:e4]], here called $\bar n$, satisfies</p>
 <eq id="e5">\begin{aligned} \bar n &\ge n_{\mathrm i} - (n_{\mathrm i}-n_{\mathrm m})\,\frac{\varPi X}{2}\\[6pt] \bar n &\le n_{\mathrm i},\qquad \bar n \le n_{\mathrm m} + \frac{n_{\mathrm i}-n_{\mathrm m}}{\varPi X}\end{aligned}</eq>
 <symbols>
@@ -69,6 +71,7 @@ $w$ | product $\varPi X$ | none
 <eq>\sigma = \left(\frac{\Cstar}{A\,I_n\,r}\right)^{1/(n+1)}\tilde\sigma,\qquad p=\frac1{n+1}</eq>
 <p>Raising it to the power $n+1$ gives $A\,\sigma^{n}\,r = \Cstar\,\tilde\sigma^{\,n+1}/(I_n\,\sigma)$. With $\rate = A\,\sigma^n$, equation [[:e1]] becomes</p>
 <eq id="e6">\varPi = \frac{h\,(n+1)\,\Cstar\,\tilde\sigma^{\,n+1}}{I_n\,\sigma\,v}</eq>
+<p><status kind="proved" by="CrackTipExponentNotes.groupHRR">Proved: equation [[:e6]] from the HRR field, for positive $n$, $A$, $\Cstar$, $I_n$, $r$, $\tilde\sigma$ and $v$</status></p>
 <p>The group rises in proportion to $\Cstar/v$ and falls in proportion to $1/\sigma$, so that it decreases slowly towards the tip.</p>
 <symbols>
 Cstar
@@ -88,11 +91,13 @@ $\dot\sigma$ | rate of change of the stress at the material point | MPa/h
 E
 $\omega$ | ratio of the creep rate to the elastic strain rate, of the order of 1 in this zone | none
 </symbols>
+<p><status kind="proved" by="CrackTipExponentNotes.stressRate CrackTipExponentNotes.groupElastic">Proved: the rate $\dot\sigma$ ahead of the tip, and [[:e7]] for positive $r$, $p$, $v$ and $E$</status></p>
 <lean name="CrackTipExponentNotes.stressRate"></lean>
 <lean name="CrackTipExponentNotes.groupElastic"></lean>
 <p>At a given stress the group then depends neither on the speed of the crack nor on the distance. The elastic strain $\sigma/E$ is small, so that a large value of $h$ is necessary for an adapted state.</p>
 <div class="box"><h3>Example with invented values</h3>
 <p>Let $\sigma = 300$ MPa, $E = 150{,}000$ MPa, $\omega = 1$ and $h=100$, so that a creep strain of 1 % reduces the excess by the factor e. Then $\varPi = 100\cdot 300/150{,}000 = 0.2$. For a constant $\varPi=0.2$, $n_{\mathrm i}=10$, $n_{\mathrm m}=5$ and a start in the adapted state, the limits [[:e5]] give a mean exponent between 9.65 and 10 for a doubling of the stress. By the criterion below neither exponent is supported, because 0.2 lies between 0.1 and 50. In this zone $\varPi\,$ is also not constant. It increases in proportion to the stress. Whether a steel has such values has not been examined.</p>
+<p><status kind="proved" by="CrackTipExponentNotes.exampleMean">Proved: the two limits for the mean exponent</status></p>
 <lean name="CrackTipExponentNotes.exampleMean"></lean></div>
 
 <h2>Criterion for the evaluation with data</h2>
@@ -102,6 +107,7 @@ $\omega$ | ratio of the creep rate to the elastic strain rate, of the order of 1
 <tr><td>$\varPi \gt 10\,(n_{\mathrm i}-n_{\mathrm m})$</td><td>That of the minimum creep rate</td><td>Theorems A and C of [[path-theorems]] with $B=0.1$, for linear adaptation: if the excess is between 0 and 0.1 at the start, it stays between 0 and 0.1. The rate is then at least the adapted rate and exceeds it by at most 11 %</td></tr>
 <tr><td>$\varPi \lt 0.1$</td><td>That at constant state</td><td>For linear adaptation and a start in the adapted state: the mean exponent is at most $n_{\mathrm i}$, and it is smaller by at most 5 % of $n_{\mathrm i}-n_{\mathrm m}$ while $\ln\sigma$ rises by 1 at most. The group may vary along the path</td></tr>
 <tr><td>Between</td><td>Neither</td><td>No single exponent is supported by the theorems</td></tr></tbody></table></div>
+<p><status kind="proved" by="CrackTipExponentNotes.criterionHigh CrackTipExponentNotes.criterionLow CrackTipExponent.variableGroup CrackTipExponentNotes.hardening">Proved: the numbers of the first two rows, for linear adaptation</status> The choice of the limits is a convention.</p>
 <lean name="CrackTipExponentNotes.criterionHigh"></lean>
 <lean name="CrackTipExponentNotes.criterionLow"></lean>
 <p>For the second row let the group lie between 0 and $\varPi_{\max}$ at every point of the path, and let $L_0=0$. Then [[:e2]] gives $L\ge0$, hence $L\le (n_{\mathrm i}-n_{\mathrm m})\,x$, and with this</p>
@@ -130,7 +136,7 @@ $k$ | rate at which $z$ follows $L$, per unit of $\ln\sigma$ | none
 $d$ | difference $n_{\mathrm i}-n_{\mathrm m}$ | none
 </symbols>
 <figure data-figure="exponent-overshoot"></figure>
-<p>In the calculated case $z$ is still above $d/\varPi\,$ when $L$ reaches zero. Creep then hardens the material further although its rate is already at the adapted rate, and $L$ becomes negative. That it does so whenever $z\gt d/\varPi\,$ at $L=0$ is proved.</p>
+<p>In the calculated case $z$ is still above $d/\varPi\,$ when $L$ reaches zero. Creep then hardens the material further although its rate is already at the adapted rate, and $L$ becomes negative. <status kind="proved" by="CrackTipExponentNotes.delay">Proved: $L\lt0$ immediately after a point at which $L=0$ and $\varPi\,z\gt d$</status></p>
 <lean name="CrackTipExponentNotes.delay"></lean>
 <p>Whether steels behave like this is not known. A test in which the stress is reduced and the creep rate passes through a minimum below the final rate would show it.</p>
 
@@ -145,6 +151,7 @@ $d$ | difference $n_{\mathrm i}-n_{\mathrm m}$ | none
 <div class="box"><h3>Exercise</h3>
 <p>Let $n_{\mathrm i}=10$, $n_{\mathrm m}=5$ and linear adaptation from an adapted state with constant $\varPi$. Which value of $\varPi\,$ is sufficient for a mean exponent of at most 5.5 when the stress is doubled?</p>
 <details class="more"><summary>Solution</summary><p>By [[:e5]], $\bar n\le 5+5/(\varPi \ln2)$. The right side is at most 5.5 if $\varPi \ge 10/\ln 2$. This is the case for $\varPi \ge 14.5$.</p>
+<p><status kind="proved" by="CrackTipExponentNotes.exerciseMean"></status></p>
 <lean name="CrackTipExponentNotes.exerciseMean"></lean></details></div>
 
 <h2>References</h2>

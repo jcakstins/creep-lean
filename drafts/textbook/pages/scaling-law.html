@@ -77,6 +77,7 @@ t
 <symbols>
 rho
 </symbols>
+<p><status kind="proved" by="StressExponentNotes.fixedScale">Proved: a positive waiting time agrees with the scaled history only for $c=1$ or $m=-1$</status></p>
 <lean name="StressExponentNotes.fixedScale"></lean>
 
 <h2>Scaled history</h2>
@@ -176,17 +177,19 @@ $\sigma_0$ | reference stress. In Lean it is the unit of stress | MPa
 n
 $m$ | power of the force in the law of the velocity | none
 </symbols>
-<p>The relation $\sigma=\alpha Gb\sqrt\rho$ between stress and density, which <a href="dislocation-creep.html">[[^dislocation-creep]]</a> assumes, is not used. The density adjusts in the model. In the scaled copy it is $c^2$ times as high, because the area is $c^2$ times as small.</p>
+<lean name="CreepExponent.natural"></lean>
+<lean name="StressExponentNotes.powerSlope"></lean>
+<p><b>Consequence.</b> If condition 1 holds with $m=1$, if the creep rate exists and is positive for all positive values, and if an exponent other than 3 is measured under these conditions, then the creep rate depends on at least one length or strength of the list. The statement does not say on which. The <a href="stress-exponent.html">chapter page</a> shows the theorem.</p>
+<h3>Density of the dislocations</h3>
+<p>The relation $\sigma=\alpha Gb\sqrt\rho$ between stress and density, which <a href="dislocation-creep.html">[[^dislocation-creep]]</a> assumes, is not used. The density adjusts in the model. In the scaled copy it is $c^2$ times as high, because the area is $c^2$ times as small. <status kind="proved" by="StressExponentNotes.density"></status></p>
 <symbols>
 alpha
 G
 b
 rho
+$c$ | scale factor, a positive number | none
 </symbols>
-<lean name="CreepExponent.natural"></lean>
-<lean name="StressExponentNotes.powerSlope"></lean>
 <lean name="StressExponentNotes.density"></lean>
-<p><b>Consequence.</b> If condition 1 holds with $m=1$, if the creep rate exists and is positive for all positive values, and if an exponent other than 3 is measured under these conditions, then the creep rate depends on at least one length or strength of the list. The statement does not say on which. The <a href="stress-exponent.html">chapter page</a> shows the theorem.</p>
 
 <h2>Influence of the structure at a higher exponent</h2>
 <div class="statement"><h3>Statement 3. Lengths and strengths at a given exponent</h3><status kind="proved" by="CreepExponent.structure_pays"></status>
@@ -239,6 +242,7 @@ T
 $V$ | activation volume | m³
 </symbols>
 <p>For the first three laws and the elastic forces [[:e1]] the condition on the velocities is proved. The condition on the slipped length is proved for an event in which the whole number of cell sides in $d_{\mathrm{ev}}$ is the same in the scaled copy. The conditions on the events and on the starts have to be examined for each model. They are hypotheses of the theorem <code>edges_covariant</code>, as is the whole number of cell sides (<code>ht</code>). Its hypothesis <code>hV</code> on the velocity law is the property <code>Speed.Power</code>, which is proved for each of the three laws.</p>
+<p><status kind="proved" by="CreepExponent.edges_covariant CreepExponent.friction_power StressExponentNotes.reduced_power CreepExponent.thermal_power CreepExponent.thermal_climb">Proved: the powers $m$ of the table, and condition 1 for the first three laws under the hypotheses on events and starts</status></p>
 <lean name="CreepExponent.edges_covariant"></lean>
 <lean name="CreepExponent.friction_power"></lean>
 <lean name="StressExponentNotes.reduced"></lean>
@@ -259,6 +263,7 @@ $B$ | constant of the cubic law | 1/(h MPa³)
 n
 $l_1$ | annihilation distance | m
 </symbols>
+<p><status kind="proved" by="StressExponentNotes.fixedRate StressExponentNotes.fixedScale">Proved: the first two rows</status></p>
 <lean name="StressExponentNotes.fixedRate"></lean>
 
 <h2>Structure of the proof in Lean</h2>
@@ -280,6 +285,7 @@ $l_1$ | annihilation distance | m
 <li><b>Number of copies.</b> The proof has a finite number of copies of the cell. An infinite sum is not treated.</li>
 <li><b>Steel.</b> Whether a steel meets the conditions is not known.</li>
 <li><b>Known part.</b> The scaling of a history and the exponent $m+2$ are published by [[@zaiser-2014(eq. 17)]], with the remark that the core and the annihilation distance do not scale. For dislocations whose velocity is proportional to the force, [[@weertman-1957()]] derived an exponent of about 3. [[@nabarro-2004(eq. 6)]] calls the third power the natural law.</li></ul>
+<p><status kind="proved" by="CreepExponent.Wall.covariant CreepExponent.Wall.bulkRate">Proved: condition 1 with $m=1$ and the steady creep rate, for the wall of dislocations</status></p>
 <lean name="CreepExponent.Wall.law"></lean>
 <lean name="CreepExponent.Wall.covariant"></lean>
 <lean name="CreepExponent.Wall.bulkRate"></lean>
@@ -287,6 +293,7 @@ $l_1$ | annihilation distance | m
 <div class="box"><h3>Exercise 1</h3>
 <p>Screw dislocations exert the force $Gb^2/(2\pi r)$ per unit length on each other, along the line that connects them ([[@hull-2011]], <work>Chapter 4</work>). Show that the velocities $v=Mf$ satisfy the first part of condition 1 with $m=1$.</p>
 <details class="more"><summary>Solution</summary><p>At the distance $r/c$ the force is $Gb^2c/(2\pi r)$, which is $c$ times the force at $r$. Its direction does not change. The force of the applied stress, $b\sigma$, becomes $c\,b\sigma$. The total force and with it the velocity are multiplied by $c$, so that $m=1$. The other parts of condition 1, on events and starts, are required as before.</p>
+<p><status kind="proved" by="StressExponentNotes.screwScaled"></status></p>
 <lean name="StressExponentNotes.screw"></lean>
 <lean name="StressExponentNotes.screwForce"></lean>
 <lean name="StressExponentNotes.screwScaled"></lean>
@@ -294,6 +301,7 @@ $l_1$ | annihilation distance | m
 <div class="box"><h3>Exercise 2</h3>
 <p>Suppose that the field of a defect falls as $1/r^2$. Which step fails?</p>
 <details class="more"><summary>Solution</summary><p>Step 1. At the distance $r/c$ the field is $c^2$ times as high, whereas the applied stress is $c$ times as high. The two parts of the force no longer change by the same factor. Write the field as $Gb\,h/r^2$ with a fixed width $h$ of the defect. Then $h$ is a length of the material and belongs to the list. With $h/c$ the field is again $c$ times as high, and step 1 holds.</p>
+<p><status kind="proved" by="StressExponentNotes.squareField"></status></p>
 <lean name="StressExponentNotes.squareField"></lean>
 </details></div>
 <symbols>

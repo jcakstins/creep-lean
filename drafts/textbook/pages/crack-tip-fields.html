@@ -344,7 +344,8 @@ $\dot\sigma_{ij}$ | rate of change of the stress at the material point | MPa/h
 <lean name="Foundations.fixedPoint"></lean>
 <lean name="Foundations.slopeOfField"></lean>
 <h3>Exponent of the stress</h3>
-<p>The elastic strain is a linear function of the stress components with constant coefficients. The elastic strain rate is the same linear function of $\dot\sigma_{ij}$ and is also multiplied by $\lambda^{-p-1}$. For $\sigma_{ij}=r^{-p}h_{ij}(\theta)$ it is therefore $r^{-p-1}$ times a function of the angle, and by the creep law [[:e2]] the creep rate is of the order $r^{-np}$. The elastic energy per volume is of the order $\sigma^2/E$, and $(\sigma^2/E)\,r$ is used as a measure of the energy per new area that the field carries through a circle of the radius $r$.</p>
+<p>The elastic strain is a linear function of the stress components with constant coefficients. The elastic strain rate is the same linear function of $\dot\sigma_{ij}$ and is also multiplied by $\lambda^{-p-1}$. For $\sigma_{ij}=r^{-p}h_{ij}(\theta)$ it is therefore $r^{-p-1}$ times a function of the angle, and by the creep law [[:e2]] the creep rate is $r^{-np}$ times such a function. The elastic energy per volume is of the order $\sigma^2/E$, and $(\sigma^2/E)\,r$ is used as a measure of the energy per new area that the field carries through a circle of the radius $r$. With the equivalent stress for $\sigma$ it is $r^{1-2p}$ times a function of the angle. <status kind="proved" by="Foundations.growingPowers">Proved: these three powers of $r$, for a stress that has a derivative with respect to $x$</status></p>
+<lean name="Foundations.growingPowers"></lean>
 <div class="statement"><h3>Exponent of the field at a growing tip</h3><status kind="proved" by="Foundations.growingExponent"></status>
 <p>Let the following conditions hold with $n>1$ in a direction in which neither strain rate is zero.</p>
 <ul>

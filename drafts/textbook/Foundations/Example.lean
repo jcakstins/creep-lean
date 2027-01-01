@@ -485,6 +485,29 @@ theorem Example.slopeOfField_applied :
   rw [d.deriv, show (-1 - 1 : ℝ) = ((-2 : ℤ) : ℝ) by norm_num, rpow_intCast] at h
   norm_num at h ⊢
 
+/-- The tension `x / (x² + y²)` along `x` falls with the first power of the distance. From the point
+(1, 2) to (2, 4) the rate of the elastic strain along `x` for `E = 1` and `v = 1` falls to a
+quarter, and the creep rate for `A = 1` and `n = 3` to an eighth. -/
+theorem Example.growingPowers_applied :
+    -1 * deriv (fun x : ℝ => x / (x ^ 2 + 4 ^ 2)) 2 =
+      1 / 4 * (-1 * deriv (fun x : ℝ => x / (x ^ 2 + 2 ^ 2)) 1) ∧
+    creepRate 1 3 !![2 / (2 ^ 2 + 4 ^ 2), 0, 0; 0, 0, 0; 0, 0, 0] 0 0 =
+      1 / 8 * creepRate 1 3 !![1 / (1 ^ 2 + 2 ^ 2), 0, 0; 0, 0, 0; 0, 0, 0] 0 0 := by
+  obtain ⟨h, c, -⟩ := growingPowers
+    (σ := fun x y => !![x / (x ^ 2 + y ^ 2), 0, 0; 0, 0, 0; 0, 0, 0]) (r := 2) (p := 1) two_pos
+    (fun x y => by
+      rw [rpow_neg_one, show (2 * x) ^ 2 + (2 * y) ^ 2 = 4 * (x ^ 2 + y ^ 2) by ring,
+        mul_div_mul_comm]
+      ext i j; fin_cases i <;> fin_cases j <;> simp; norm_num)
+    !![1, 0, 0; 0, 0, 0; 0, 0, 0] 1 1 3 1 1 2
+  constructor
+  · rw [show (-1 - 1 : ℝ) = ((-2 : ℤ) : ℝ) by norm_num, rpow_intCast] at h
+    norm_num [Fin.sum_univ_three] at h ⊢
+  · have c := congrFun (congrFun c 0) 0
+    rw [Matrix.smul_apply, smul_eq_mul] at c
+    norm_num at c ⊢
+    exact c
+
 /-- A creep rate proportional to the square of the temperature, at 1000 K: the apparent activation
 energy is `2 R T`, here 16.628 kJ/mol. -/
 theorem Example.energy_eq_applied : energy 8.314 (fun T => T ^ 2) 1000 = 16628 := by

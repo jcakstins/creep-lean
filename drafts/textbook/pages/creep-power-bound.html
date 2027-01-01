@@ -20,7 +20,7 @@ $n$ | stress exponent, $n\gt0$ | none
 $\dot{\boldsymbol\varepsilon}$ | creep rate tensor, in Lean <code>flow</code> | 1/h
 </symbols>
 <status kind="assumed"></status>
-<p>This is the extension of the Norton law to multiaxial stress with the flow rule of von Mises ([[@webster-1994]], eqs 2.35 to 2.37, p. 32). In uniaxial tension with $\sigma\ge0$ and $n\gt0$ it gives the rate $A\sigma^n$ along the axis and $-A\sigma^n/2$ across it (<code>flow_tension</code>).</p>
+<p>This is the extension of the Norton law to multiaxial stress with the flow rule of von Mises ([[@webster-1994]], eqs 2.35 to 2.37, p. 32). In uniaxial tension with $\sigma\ge0$ and $n\gt0$ it gives the rate $A\sigma^n$ along the axis and $-A\sigma^n/2$ across it. <status kind="proved" by="CrackLifeNotes.flow_tension">Proved: the rates in uniaxial tension</status></p>
 <lean name="CrackLifeNotes.flow"></lean>
 <lean name="CrackLifeNotes.flow_tension"></lean>
 
@@ -37,7 +37,7 @@ $V(\boldsymbol u)$ | rate at which the points of application of the load part in
 <p>This is the principle of virtual power. It contains the local equations of equilibrium and the condition that the crack faces are free of load.</p>
 
 <h2>Minimum principle</h2>
-<div class="statement"><h3>Theorem 3, part 1</h3><status kind="proved" by="CrackLife.creepPower_le"></status>
+<div class="statement"><h3>Theorem 3, part 1</h3><status kind="proved" by="CrackLife.creepPower_le CrackLifeNotes.real_least"></status>
 <p>Let $A\ge0$ and $n\gt0$. Let $\Omega$ be the least creep power of all stress fields in equilibrium with the load, that is, of all fields that fulfil [[:e2]] and have a finite creep power:</p>
 <eq id="e3">\Omega=\inf_{\boldsymbol\sigma\text{ in equilibrium}}\;\int_{\mathcal V}w(\boldsymbol\sigma)\,\dd\mathcal V</eq>
 <p>Then every stress field that fulfils [[:e2]] and has a finite creep power gives an upper bound of $\Omega$. Let further $\boldsymbol\sigma$ be the real stress field of steady creep: it fulfils [[:e2]], its creep power is finite, and its creep rate is at every point the strain rate of a motion that the body can make. Then the creep power of $\boldsymbol\sigma$ is $\Omega$, and $P\,V=(n+1)\,\Omega$.</p></div>
@@ -304,6 +304,7 @@ $p(\alpha)$ | slope of the bound at the grown area $\alpha$, in Lean <code>slope
 $m$ | abbreviation $(n+1)q+1$ | none
 $Z$ | factor that does not depend on the grown area | h/m$^{2m}$
 </symbols>
+<p><status kind="proved" by="CrackLifeNotes.slope_closed CrackLifeNotes.bar_sums CrackLifeNotes.bar_limit">Proved: the closed form, and that it is the limit of the sums and never below them</status></p>
 <lean name="CrackLifeNotes.slope_closed"></lean>
 <lean name="CrackLifeNotes.bar_sums"></lean>
 <lean name="CrackLifeNotes.bar_limit"></lean></details></div>
@@ -316,5 +317,6 @@ $\varepsilon_{\mathrm f}$ | creep ductility: creep strain at fracture in a uniax
 </symbols>
 <details class="more"><summary>Solution</summary><p>In N, mm and h: $F=4000$, $F_{\mathrm c}=400$, $\alpha_1=400$, $\alpha_2=800$. Equation [[:e6]] gives $U_0=U(4000)=2.581\cdot10^{-4}$, $U_1=U(3200)=2.502\cdot10^{-3}$ and $U_2=U(2800)=9.742\cdot10^{-3}$ N mm/h. The slopes are $p_0=5.610\cdot10^{-6}$ and $p_1=1.810\cdot10^{-5}$ N/(mm h), and they rise. With $D\,S=26.02$ the two steps take $446\,900$ h and $165\,100$ h. Together the time is at least $612\,000$ h. The ends must allow the lateral contraction, and early creep is not included. Lean proves the value $612\,000$ h for these numbers (<code>flat_bar</code>).</p>
 <p>The doubling of $A$ is on the safe side. By [[:e6]] a factor on $A$ is a factor on every $U_i$ and so on every slope. The least time changes by this factor to the power $-q$ (<code>margin</code>). With the constant of the steel itself it would be $2^{0.85}=1.80$ times as long.</p>
+<p><status kind="proved" by="CrackLifeNotes.flat_bar CrackLifeNotes.margin">Proved: the sum gives at least $612\,000$ h, and the effect of a factor on $A$</status></p>
 <lean name="CrackLifeNotes.flat_bar"></lean>
 <lean name="CrackLifeNotes.margin"></lean></details></div>

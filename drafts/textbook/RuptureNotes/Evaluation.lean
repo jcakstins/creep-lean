@@ -87,6 +87,32 @@ theorem leastSquares {ι : Type*} [Fintype ι] {x z : ι → ℝ}
   rw [inv_mul_eq_iff_eq_mul₀ pos.ne']
   linarith
 
+/-- **Regression with Young's modulus in place of the shear modulus.** In all tests `i` the moduli
+have the same ratio `E = 2 (1 + ν) G`. If the plane `c + a ln (σ/G) + b z` has the least sum of
+squares, so has the plane `c + a ln (2 (1 + ν)) + a ln (σ/E) + b z`: both slopes are the same. By
+the first part both planes have the same value, and so the same residual, for every test. Weights
+`w` with the sum 0 give the same sum for `ln (σ/E)` as for `ln (σ/G)`, so that the weights of
+`coefficient` are also the same. -/
+theorem sameModulus {ι : Type*} [Fintype ι] {σ E G y z : ι → ℝ} {ν c a b : ℝ} (hσ : ∀ i, 0 < σ i)
+    (hG : ∀ i, 0 < G i) (hν : 0 < 1 + ν) (ratio : ∀ i, E i = 2 * (1 + ν) * G i)
+    (least : ∀ c' a' b' : ℝ, ∑ i, (y i - (c + a * log (σ i / G i) + b * z i)) ^ 2 ≤
+      ∑ i, (y i - (c' + a' * log (σ i / G i) + b' * z i)) ^ 2) :
+    (∀ i, c + a * log (2 * (1 + ν)) + a * log (σ i / E i) + b * z i =
+      c + a * log (σ i / G i) + b * z i) ∧
+    (∀ c' a' b' : ℝ,
+      ∑ i, (y i - (c + a * log (2 * (1 + ν)) + a * log (σ i / E i) + b * z i)) ^ 2 ≤
+        ∑ i, (y i - (c' + a' * log (σ i / E i) + b' * z i)) ^ 2) ∧
+    ∀ w : ι → ℝ, ∑ i, w i = 0 →
+      ∑ i, w i * log (σ i / E i) = ∑ i, w i * log (σ i / G i) := by
+  have h (i : ι) : log (σ i / E i) = log (σ i / G i) - log (2 * (1 + ν)) := by
+    rw [ratio i, mul_comm (2 * (1 + ν)), ← div_div,
+      log_div (div_pos (hσ i) (hG i)).ne' (by positivity)]
+  refine ⟨fun i => by rw [h i]; ring, fun c' a' b' => ?_, fun w hw => ?_⟩
+  · convert least (c' - a' * log (2 * (1 + ν))) a' b' using 4 with i _ i _
+    · rw [h i]; ring
+    · rw [h i]; ring
+  · simp only [h, mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hw, zero_mul, sub_zero]
+
 /-- **Signs of several results.** `E i` is the event that the result of the heat `i` is positive. If
 the results are independent and none is positive with a probability above one half, all `k` are
 positive with a probability of at most `(1/2)^k`. Nothing is assumed on the size or the law of the

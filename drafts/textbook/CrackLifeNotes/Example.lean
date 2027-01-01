@@ -296,4 +296,43 @@ theorem early_exercise : 30695 ≤ least (1 / (1 - 0.7)) 20000 50000 := by
     (by positivity : 0 ≤ ((3 : ℕ) : ℝ) / ((10 : ℕ) : ℝ)))
   linarith
 
+/-! ## Limits of many steps and the factor on the creep rate -/
+
+/-- `C* = 1 + x` up to the grown area 1 with `q = 1`, in one step: the sum is `1/1.5`, and the
+integral of `1/C*` is not smaller. -/
+theorem Example.sum_le_integral_applied :
+    (1 : ℝ) * (3 / 2) ^ (-(1 : ℝ)) ≤ ∫ x in (0 : ℝ)..1, (1 + x) ^ (-(1 : ℝ)) := by
+  have mean : ∫ x in (0 : ℝ)..1, (1 + x) = 3 / 2 := by
+    rw [intervalIntegral.integral_add (by simp) (by simp)]; norm_num
+  have h := sum_le_integral (q := 1) (A := 1) (C := fun x => 1 + x) one_pos (by fun_prop)
+    (fun x hx => by linarith [hx.1]) 1 (fun i => i) (fun _ => 3 / 2) (by simp) Nat.strictMono_cast
+    (by simp) fun i hi => by
+      obtain rfl : i = 0 := by omega
+      simpa using mean.symm
+  simpa using h
+
+/-- All constants one, `q = 1`, and a bar with the area 2 up to the grown area 1. Every sum is at
+most 7/3 and so at most 3. By `bar_limit` the integral, which is 7/3, is at most 3. -/
+theorem Example.bar_limit_applied : (1 : ℝ) * ((2 ^ 3 - 1 ^ 3) / 3) ≤ 3 := by
+  have e : ((1 : ℝ) / (1 + 1) * (2 * 1 * 1 * 1 ^ ((1 : ℝ) + 1))) ^ (-(1 : ℝ)) *
+      ((2 ^ (((1 : ℝ) + 1) * 1 + 1) - (2 - 1) ^ (((1 : ℝ) + 1) * 1 + 1)) /
+        (((1 : ℝ) + 1) * 1 + 1)) = 1 * ((2 ^ 3 - 1 ^ 3) / 3) := by
+    rw [show ((1 : ℝ) + 1) * 1 + 1 = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast,
+      Real.rpow_natCast]
+    norm_num
+  rw [← e]
+  refine bar_limit (H := 1) (P := 1) (A := 1) (n := 1) one_pos one_pos one_pos one_pos one_pos
+    one_pos one_lt_two fun k hk => ?_
+  refine (bar_sums (H := 1) (P := 1) (A := 1) (n := 1) (q := 1) (a := 1) (B := 2) one_pos one_pos
+    one_pos one_pos one_pos one_pos one_lt_two k hk).trans ?_
+  rw [e]; norm_num
+
+/-- Twice the constant `A` and `q = 1`: the creep power of the bar is doubled, and the least time
+for two steps of the sizes 1 with the slopes 1 and 2 is halved. -/
+theorem Example.margin_applied :
+    barPower 1 1 (2 * 1) 3 1 = 2 * barPower 1 1 1 3 1 ∧
+    ∑ i ∈ Finset.range 2, 1 * (2 * ((i : ℝ) + 1)) ^ (-(1 : ℝ)) =
+      2 ^ (-(1 : ℝ)) * ∑ i ∈ Finset.range 2, 1 * ((i : ℝ) + 1) ^ (-(1 : ℝ)) :=
+  margin two_pos 2 (fun _ => 1) (fun i => (i : ℝ) + 1) fun _ _ => by positivity
+
 end CrackLifeNotes
