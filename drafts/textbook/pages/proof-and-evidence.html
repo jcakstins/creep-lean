@@ -14,11 +14,11 @@
 <div class="scroll"><table class="stack">
 <thead><tr><th>Label</th><th>Meaning</th><th>Example</th></tr></thead>
 <tbody>
-<tr><td><status kind="proved">Proved in Lean 4</status></td><td>The conclusion follows from the printed conditions. The proof is checked down to the axioms of mathematics.</td><td>For a crack that grows steadily in anti-plane shear with $n\ge3$, no energy arrives at the tip, under three conditions on the field (<a href="antiplane-proof.html">2.1</a>)</td></tr>
-<tr><td><status kind="computed">Computed</status></td><td>A program gives the result for certain cases. It holds for these cases, within the error of the calculation.</td><td>The exponent of the stress at a growing crack for six values of $n$ (<a href="crack-tip-fields.html#growing">1.3</a>, last graph of the section)</td></tr>
-<tr><td><status kind="data">Supported by data</status></td><td>Measurements agree with the statement. It holds for the materials and ranges that were tested.</td><td>In one heat of Grade 91 steel, 5,000 h at 649 °C without stress increased the minimum creep rate at 593 °C and 159 MPa by a factor of 8.9 (<a href="rapid-changes.html">4.6</a>)</td></tr>
-<tr><td><status kind="assumed">Assumption</status></td><td>The statement is a law from the literature. It is used as a condition and given with its source. Results that depend on it do not apply if it is false.</td><td>The Norton law: the secondary creep rate is a power of the stress (<a href="creep-curve.html">1.1</a>)</td></tr>
-<tr><td><status kind="open">Open question</status></td><td>It is not known, or not known here.</td><td>Whether $n\ge3$ is needed for the result in the opening mode if the material creeps (<a href="opening-mode-proof.html">2.3</a>)</td></tr>
+<tr><td><status kind="proved">Proved in Lean 4</status></td><td>The conclusion follows from the printed conditions. The proof is checked down to the axioms of mathematics.</td><td>For a crack that grows steadily in anti-plane shear with $n\ge3$, no energy arrives at the tip, under three conditions on the field ([[#antiplane-proof]])</td></tr>
+<tr><td><status kind="computed">Computed</status></td><td>A program gives the result for certain cases. It holds for these cases, within the error of the calculation.</td><td>The exponent of the stress at a growing crack for six values of $n$ (<a href="crack-tip-fields.html#growing">[[#crack-tip-fields]]</a>, last graph of the section)</td></tr>
+<tr><td><status kind="data">Supported by data</status></td><td>Measurements agree with the statement. It holds for the materials and ranges that were tested.</td><td>In one heat of Grade 91 steel, 5,000 h at 649 °C without stress increased the minimum creep rate at 593 °C and 159 MPa by a factor of 8.9 ([[#rapid-changes]])</td></tr>
+<tr><td><status kind="assumed">Assumption</status></td><td>The statement is a law from the literature. It is used as a condition and given with its source. Results that depend on it do not apply if it is false.</td><td>The Norton law: the secondary creep rate is a power of the stress ([[#creep-curve]])</td></tr>
+<tr><td><status kind="open">Open question</status></td><td>It is not known, or not known here.</td><td>Whether $n\ge3$ is needed for the result in the opening mode if the material creeps ([[#opening-mode-proof]])</td></tr>
 </tbody></table></div>
 <symbols>
 n
@@ -32,7 +32,7 @@ Cstar
 <h3>Statement in symbols</h3>
 <p>The logarithms are used, because the exponent is a slope in logarithmic axes. Let $z$ be the logarithm of the stress, $f(z)$ the logarithm of the creep rate of heat A and $g(z)$ that of heat B. Dividing the stress by $S$ means subtracting $q = \ln S$ from $z$. The exponents are the derivatives $n_{\mathrm{A}} = f'$ and $n_{\mathrm{B}} = g'$.</p>
 <symbols>
-$\sigma$ | applied stress, here divided by a unit of stress so that the logarithm is defined | none
+$\sigma$ | applied stress. In $\ln\sigma$ it is divided by a unit of stress | MPa
 $S$ | strength ratio of heat B to heat A, $S\ge1$ | none
 $z$ | logarithm of the stress, $z=\ln\sigma$ | none
 $q$ | logarithm of the strength ratio, $q=\ln S\ge0$ | none
@@ -77,7 +77,7 @@ $s$ | characteristic strength of heat A in the exponential law | MPa
 <p>The exponent of the exponential law is proved in <a href="creep-curve.html">[[^creep-curve]]</a>.</p>
 <h3>Necessity of the third condition</h3>
 <p>The second law in the graph has a threshold stress $\sigma_0 = 2s$, below which heat A does not creep: $\rate = c\,(\sigma-\sigma_0)^3$. The exponent decreases with stress, and the third condition fails.</p>
-<div class="statement"><h3>Heat with a threshold stress</h3><status kind="proved" by="Foundations.thresholdReversed"></status>
+<div class="statement"><h3>Heat with a threshold stress</h3><status kind="proved" by="Foundations.thresholdReversed Foundations.threshold Foundations.strongerExponent"></status>
 <p>For $c>0$, $\sigma_0\ge0$ and $\sigma>\sigma_0$ the law $\rate=c\,(\sigma-\sigma_0)^k$ has the stress exponent $k\,\sigma/(\sigma-\sigma_0)$. If $k>0$, $\sigma_0>0$ and $S>1$, then at every stress $\sigma>S\,\sigma_0$ the stronger heat B has the larger exponent:</p>
 <eq id="e2">\begin{aligned} n_{\mathrm{B}} &= \frac{k\,\sigma/S}{\sigma/S-\sigma_0} \\ &>\; \frac{k\,\sigma}{\sigma-\sigma_0} = n_{\mathrm{A}} \end{aligned}</eq></div>
 <p><b>Proof.</b> The exponent is $\sigma$ times the derivative of $\ln\rate$ with respect to $\sigma$, which is $k/(\sigma-\sigma_0)$. It can be written as $k/(1-\sigma_0/\sigma)$. Heat B has at the stress $\sigma$ the exponent of heat A at $\sigma/S$. In the formula $\sigma_0/\sigma$ is then replaced by the larger number $S\,\sigma_0/\sigma\lt1$. The denominator is smaller and the exponent larger.</p>
