@@ -1,0 +1,18 @@
+{
+  "title": "Grade 91 with the tests at one temperature left out, or with a single further test",
+  "program": "drafts/stress-exponent/compare.py",
+  "command": "uv run stress-exponent/compare.py --write",
+  "columns": {"product": "", "set": "", "tests": "none", "AICc of (ii) minus (iii)": "none", "strength temperature dependence θ in (iii)": "kJ/mol", "lowest θ, 95 %": "kJ/mol", "highest θ, 95 %": "kJ/mol"},
+  "rows": [
+    ["pipe", "without 550 °C", 26, 9.439961437063616, 20.75, 12.75, 28.0],
+    ["pipe", "without 575 °C", 28, 7.416759410904902, 20.5, 11.75, 27.25],
+    ["pipe", "without 600 °C", 26, -1.7282012831394553, 13.25, 1.0, 21.75],
+    ["pipe", "without 625 °C", 26, 4.446633883443987, 20.5, 9.5, 28.0],
+    ["pipe", "without 650 °C", 26, 8.363446266283034, 26.0, 17.0, 32.5],
+    ["pipe", "with the single test at 700 °C", 34, 4.634866375198982, 17.0, 8.75, 23.5],
+    ["tube", "without 575 °C", 47, 6.993970653400595, 48.75, 30.5, 66.0],
+    ["tube", "without 625 °C", 35, 4.705075288447333, 44.5, 25.0, 52.5],
+    ["tube", "without 675 °C", 72, 43.01899695881539, 51.25, 43.0, 59.25],
+    ["tube", "with the single test at 725 °C", 78, 43.25016895553837, 41.0, 34.0, 48.75]
+  ]
+}

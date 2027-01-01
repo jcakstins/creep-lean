@@ -19,8 +19,8 @@ mathematics, to see diagrams and graphs, and to know what is not known.
   supports and what it does not show.
 
 The steps of a proof must be complete enough to be checked with pencil and paper. Long algebra goes into
-`<details class="more"><summary>…</summary>…</details>` in full, not into "it can be shown". The Lean proof and the
-README of the draft are the sources. Where the order differs from Lean, say so.
+`<details class="more"><summary>…</summary>…</details>` in full, not into "it can be shown". The Lean proof is
+the source. `record.md` of the draft explains it in words. Where the order differs from Lean, say so.
 
 ## Rules
 
@@ -32,10 +32,11 @@ README of the draft are the sources. Where the order differs from Lean, say so.
    Definitions are marked as definitions in the text. They need no proof. The steps of a printed proof belong to the label above them. The numbers of an example or an exercise are calculated with a relation that has a label. They need a theorem of their own only if they are claimed as a result.
 3. Every symbol is defined in a `<symbols>` block next to the equation or graph in which it stands, with its unit. Repetition
    is wanted. A page defines every symbol it uses, also those of its graphs. `check.js` looks for letters without a definition.
-4. Notation: creep rate `\rate`, minimum creep rate `\minrate`, creep strain `\strain`, time to rupture `\tr`, stress `\sigma`,
+4. Notation: creep rate `\rate`, minimum creep rate `\minrate`, creep strain `\strain`, time to rupture `\tr`, redistribution time `\tred` (`\tredp` with primary creep), stress `\sigma`,
    stress exponent `n`, shear modulus `G`, gas constant `R`. Never `R` for a creep rate, although the drafts do so. Translate the drafts.
-5. Numbers come from the READMEs, result files and programs of the drafts, never from memory. Statements about the literature need a
-   source with page or equation number where you have it. If you have no source, leave the statement out.
+5. Numbers come from the result files (`drafts/<draft>/results/`) and the programs of the drafts, never from a README, a `record.md` or memory. A
+   table in a page is a `<datatable>` that `data/tables.py` makes from a result file. A caption or note names the program or the result file. Nothing
+   in the book depends on a README. Statements about the literature need a source with page or equation number where you have it. If you have no source, leave the statement out.
 6. Language: formal, impersonal and dry, as in an engineering journal, but explanatory. Short sentences. Headings are noun phrases. No slogans, no
    metaphors, no rhetorical questions in headings. Established terms (bulk, conservative, heat, minimum creep rate). British spelling. No em dashes.
 7. Graphs: each axis has a name, a symbol and a unit. Each line and point has an entry in the legend that says what it is, with symbols. The caption says
@@ -83,7 +84,7 @@ A work in `data/references.json` has a `key` (first author and year, with a lett
 exists. Take the data from the record of the DOI. Do not type the names with the year or the DOI of a work into a page or a graph: `check.js`
 reports it. The build reports an unknown key, a work that no page cites and a page that cites works without a list.
 
-Macros: `\rate \minrate \strain \tr \Cstar \dd` (upright d) `\pd` (partial).
+Macros: `\rate \minrate \strain \tr \tred \tredp \Cstar \dd` (upright d) `\pd` (partial).
 
 ## Graphs
 

@@ -1,6 +1,6 @@
 # Plan: change of the strength of steel during creep
 
-**State of knowledge.** Written before the literature was searched for stress relaxation tests on tempered martensitic steels with 9 to 12 % Cr, and before such a test was read. Known are the results of the draft [`stress-exponent`](../stress-exponent/README.md): in a T91 tube the exponent after small increments of stress is 11.8 ± 0.8 at 640 and 665 °C (58 to 98 MPa), and the exponent of the lowest creep rate is 7.5 ± 0.8 at 665 °C. It is known in general that relaxation tests of steels give a power law over a limited range of stress.
+**State of knowledge.** Written before the literature was searched for stress relaxation tests on tempered martensitic steels with 9 to 12 % Cr, and before such a test was read. Known are the results of the draft [`stress-exponent`](../stress-exponent/record.md): in a T91 tube the exponent after small increments of stress is 11.8 ± 0.8 at 640 and 665 °C (58 to 98 MPa), and the exponent of the lowest creep rate is 7.5 ± 0.8 at 665 °C. It is known in general that relaxation tests of steels give a power law over a limited range of stress.
 
 ## Definitions
 

@@ -1,0 +1,11 @@
+{
+  "title": "Least time in which the ring crack in the pipe of example.py grows from 4 to 16 mm",
+  "program": "drafts/crack-life-bound/early_creep.py",
+  "command": "uv run crack-life-bound/early_creep.py --write",
+  "columns": {"growth law": "", "D": "mm/h per (N/(mm h))^q", "q": "none", "redistribution time": "h", "least time in steady creep": "h", "least time with early creep": "h", "least time with twice the redistribution time": "h"},
+  "rows": [
+    ["3 (C*)^0.85 / ductility, times 50 for plane strain", 16.2599015265257, 0.85, 2852146.7955525448, 75732.6588023312, 1.3345617287489035e-05, 2.627253772588919e-07],
+    ["3 (C*)^0.85 / ductility, plane stress", 0.325198030530514, 0.85, 2852146.7955525448, 3786632.94011656, 1015296.6669036238, 54231.917815237444],
+    ["upper line of the long tests of Mehmanparast et al. (2016)", 0.10633925152200777, 0.73, 2852146.7955525448, 2155054.5524811377, 243300.6141723978, 41455.79119235377]
+  ]
+}

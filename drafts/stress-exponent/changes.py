@@ -1,16 +1,18 @@
 # ruff: noqa: E501
-"""Tests with rapid changes of stress and with previous exposure: P10 and P11 of plan.md, and Tables 11 to 14.
-Run: python3 changes.py [--write]"""
+"""Tests with rapid changes of stress and with previous exposure: P10 and P11 of plan.md, and Tables 11 to 14 of record.md.
+
+`uv run changes.py` prints the tables and compares the one that the textbook shows with results/, in half a
+minute. `--write` writes it."""
 
 import math
-import re
 import sys
 from collections import defaultdict
 
 import numpy as np
 from common.constants import GAS, KELVIN, modulus
+from common.results import Table, keep
 from common.tables import read
-from compare import DATA, HERE, grade91
+from compare import DATA, grade91
 from scipy.optimize import least_squares
 
 HOURS = (
@@ -131,7 +133,7 @@ def changes(scatter: float) -> tuple[str, list]:
 
 
 CHOICES = {  # increments of a specimen that enter n_i; `at` is the number of the one at the lowest creep rate
-    "all strains (Table 11)": lambda strain, at: strain > 0,
+    "all strains": lambda strain, at: strain > 0,
     "lowest creep rate only": lambda strain, at: np.arange(len(strain)) == at,
     "lowest creep rate and the strains next to it": lambda strain, at: (
         np.abs(np.arange(len(strain)) - at) < 2
@@ -141,17 +143,13 @@ CHOICES = {  # increments of a specimen that enter n_i; `at` is the number of th
 }
 
 
-def choices(scatter: float) -> tuple[str, list]:
+def choices(scatter: float) -> tuple[Table, str]:
     """n_i against n_m, if other strains of the specimens are used for n_i. The standard error of one value of
     ln n_i is the standard deviation within the specimens, from all seven."""
     found = specimens()
     rest = [r["values"] - r["values"].mean() for r in found.values()]
     single = math.sqrt(sum(np.sum(v**2) for v in rest) / sum(len(v) - 1 for v in rest))
     temperatures = [t for t, *_ in changes(scatter)[1]]
-    lines = [
-        f"| Strains used for n_i | {' | '.join(f'n_i, {t:.0f} °C | Difference' for t in temperatures)} | Both temperatures |",
-        "|---|---|---|---|---|---|",
-    ]
     rows = []
     for name, choose in CHOICES.items():
         cells = []
@@ -163,17 +161,25 @@ def choices(scatter: float) -> tuple[str, list]:
             held_error = held * single * math.hypot(*(len(v) ** -0.5 for v in used)) / len(used)
             creep = slope(x, np.log([r["rate"] for _, r in group]))
             creep_error = scatter / math.sqrt(np.sum((x - x.mean()) ** 2))
-            cells.append((held, held_error, (held - creep) / math.hypot(held_error, creep_error)))
-        both = sum(c[2] for c in cells) / math.sqrt(len(cells))
-        rows.append((name, *cells, both))
-        words = " | ".join(f"{c[0]:.1f} ± {c[1]:.1f} | {c[2]:.1f}" for c in cells)
-        lines.append(f"| {name} | {words} | {both:.1f} |")
-    apart = [c[2] for r in rows for c in r[1:3]]
+            cells += [held, held_error, (held - creep) / math.hypot(held_error, creep_error)]
+        rows.append([name, *cells, sum(cells[2::3]) / math.sqrt(len(temperatures))])
+    apart = differences(rows)
     text = (
         f"The differences are given in standard errors. One value of ln n_i has the standard deviation {single:.2f} within the specimens. "
-        f"Over the {len(rows)} choices the difference lies between {min(apart):.1f} and {max(apart):.1f} standard errors at one temperature, and is at least {min(r[3] for r in rows):.1f} for both temperatures together (sum of the two values divided by √2, independent specimens)."
+        f"Over the {len(rows)} choices the difference lies between {min(apart):.1f} and {max(apart):.1f} standard errors at one temperature, and is at least {min(r[-1] for r in rows):.1f} for both temperatures together (sum of the two values divided by √2, independent specimens)."
     )
-    return "\n".join(lines) + "\n\n" + text, rows
+    columns = {"strains used": ""}
+    for t in temperatures:
+        columns[f"n_i at {t:.0f} °C"] = columns[f"standard error at {t:.0f} °C"] = "none"
+        columns[f"n_i minus n_m at {t:.0f} °C"] = "standard errors"
+    title = "Exponent n_i after increments of stress in one T91 tube, if other strains are used for it, and its "
+    title += "difference from the exponent n_m of the lowest creep rate"
+    return Table(title, {**columns, "n_i minus n_m, both": "standard errors"}, rows), text
+
+
+def differences(rows: list) -> list[float]:
+    """n_i - n_m in standard errors, for every choice of the strains and every temperature."""
+    return [v for row in rows for v in row[3:-1:3]]
 
 
 def series() -> dict[tuple, list]:
@@ -451,7 +457,7 @@ def criteria(fits: dict, pairs: list, cases: list, rows: list, own: float) -> st
     _, mean, error = prediction(tube)
     apart = " and ".join(f"{p[3]:.1f} standard errors at {p[0]:.0f} °C" for p in pairs)
     groups = {p[0]: p[2] for p in pairs}
-    other_choices = [c[2] for r in rows for c in r[1:3]]
+    other_choices = differences(rows)
     factors = [r["n"] / groups[t] for (t, _), r in specimens().items() if t in groups]
 
     def ratio(heat, aged, hours, stress, reference=0):
@@ -477,13 +483,14 @@ def criteria(fits: dict, pairs: list, cases: list, rows: list, own: float) -> st
     )
 
 
-def main() -> None:
+def tables() -> tuple[dict[str, str], dict[str, Table]]:
+    """The tables and sentences of record.md, and the table that the textbook shows."""
     fits = {p: Softening(*v) for p, v in grade91().items()}
     table, pairs = changes(fits["tube"].scatter)
     factors, cases = exposures(fits)
-    other, rows = choices(fits["tube"].scatter)
+    strains, other = choices(fits["tube"].scatter)
     alone, own = flexible()
-    found = {
+    texts = {
         "changes": table,
         "strains": other,
         "check": check(),
@@ -495,19 +502,16 @@ def main() -> None:
         "exposed": exposed(fits["tube"].scatter),
         "bounded": bounded(fits["tube"].scatter),
         "interrupted": interrupted(fits),
-        "criteria": criteria(fits, pairs, cases, rows, own[1]),
+        "criteria": criteria(fits, pairs, cases, strains.rows, own[1]),
     }
-    print("\n\n".join(f"{k}\n{v}" for k, v in found.items()))
-    if "--write" in sys.argv:
-        page = (HERE / "README.md").read_text(encoding="utf-8")
-        for key, text in found.items():
-            pattern = rf"(<!-- {key} -->\n).*?(<!-- end of {key} -->)"
-            page, count = re.subn(
-                pattern, lambda m, t=text: f"{m[1]}{t}\n{m[2]}", page, flags=re.DOTALL
-            )
-            if count != 1:
-                raise SystemExit(f"README.md has no place for the table {key}")
-        (HERE / "README.md").write_text(page, encoding="utf-8")
+    return texts, {"strain-choices": strains}
+
+
+def main() -> None:
+    texts, results = tables()
+    for name, text in texts.items():
+        print(f"{name}\n{text}\n")
+    keep(__file__, results, "--write" in sys.argv)
 
 
 if __name__ == "__main__":

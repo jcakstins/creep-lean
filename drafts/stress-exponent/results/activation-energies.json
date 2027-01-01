@@ -1,0 +1,11 @@
+{
+  "title": "Grade 91: activation energies that one strength (iii) and a strength that decreases with the duration of the test (v) require",
+  "program": "drafts/stress-exponent/compare.py",
+  "command": "uv run stress-exponent/compare.py --write",
+  "columns": {"product": "", "Q_D of (iii) for k = 3": "kJ/mol", "lowest Q_D of (iii), 95 %": "kJ/mol", "highest Q_D of (iii), 95 %": "kJ/mol", "AICc of (v) minus (iii)": "none", "n₀ in (v)": "none", "Q₀ in (v)": "kJ/mol", "Q_c in (v)": "kJ/mol", "(Q₀ − Q_c)/n₀": "kJ/mol", "Q_D of (v) for k = 3": "kJ/mol"},
+  "rows": [
+    ["pipe", 490.0, 440.0, 560.0, -10.900003345108857, 16.642947888045104, 779.4599456424831, 416.9654805527503, 21.780664551026952, 699.5424077189608],
+    ["tube", 375.0, 335.0, 410.0, -0.08274119148993009, 12.460999608723899, 819.3892693472967, 227.95768223554856, 47.46261180344546, 762.6672495530389],
+    ["plate", 340.0, 275.0, 415.0, 4.014300132172124, 10.915077108338824, 668.6272101306772, 219.88761535741824, 41.11190331678317, 622.1028333132243]
+  ]
+}

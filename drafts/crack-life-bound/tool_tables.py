@@ -1,14 +1,13 @@
-"""The two tables of README.md on calculix_life.py.
+"""Least times from calculix_life.py for a plate and for a pipe.
 
-    python tool_tables.py            print them, in about two minutes
-    python tool_tables.py --write    put them into README.md
+    uv run tool_tables.py            compare them with results/, in about two minutes on 4 cores
+    uv run tool_tables.py --write    write them
 
 First the plate with one crack in the middle that crack_life.py also has: how close is the least
 time to the life? Then the pipe of example.py."""
 
 from __future__ import annotations
 
-import subprocess
 import sys
 import tempfile
 from multiprocessing import Pool
@@ -16,12 +15,12 @@ from pathlib import Path
 
 import crack_life
 import numpy as np
-from calculix_life import Model, down
-from early_creep import pipe_time, write
-from example import deck
+from calculix_life import Model, early, same_component
+from common.results import Table, keep
+from early_creep import pipe_time
+from example import DEPTHS, LAW, deck, grown, write
 from scipy.interpolate import CubicSpline
 
-HERE = Path(__file__).parent
 LENGTHS = np.arange(2, 13) / 20  # of the crack, the plate being 1 wide
 
 
@@ -49,12 +48,8 @@ def c_star(case: tuple[float, float]) -> float:
     return plate.release(middle + half, 1, 0, ring) * force ** -(n + 1)
 
 
-def plate_table(pool) -> str:
-    rows = [
-        "| n | Crack lengths | Least time | Life, C\\* from the slope of Ω | Ratio "
-        "| Life, C\\* of crack_life.py | Ratio |",
-        "|---|---|---|---|---|---|---|",
-    ]
+def plate_table(pool) -> Table:
+    rows = []
     fine = np.linspace(LENGTHS[0], LENGTHS[-1], 4001)
     for n in (3.0, 10.0):
         cases = [(n, length) for length in LENGTHS]
@@ -67,25 +62,81 @@ def plate_table(pool) -> str:
         for step in (10, 2, 1):
             power = np.array([lower[0], *upper[step::step]])
             least = crack_life.in_steps(LENGTHS[::step], power, 2)
-            parts = [f"{life:.4f} | {least / life:.2f}" for life in lives]
-            rows.append(f"| {n:g} | {len(power)} | {down(least)} | {' | '.join(parts)} |")
-    return "\n".join(rows)
+            rows.append(
+                [n, len(power), least, *(x for life in lives for x in (life, least / life))]
+            )
+    return Table(
+        "Plate of width and length 1 in plane stress with one crack in the middle that grows from "
+        f"0.1 to 0.6, q = {crack_life.Q}: least time from the creep powers at some crack lengths",
+        {
+            "n": "none",
+            "crack lengths": "none",
+            "least time": "none",
+            "life, C* from the slope of the creep power": "none",
+            "least time over this life": "none",
+            "life, C* of crack_life.py": "none",
+            "least time over that life": "none",
+        },
+        rows,
+    )
 
 
-def pipe_table() -> str:
+def enclosed(model: Model) -> tuple[float, float]:
+    return model.bounds()[:2]
+
+
+def pipe_table(pool, late: float) -> Table:
+    """The steps of calculix_life.py with the files of example.py."""
     with tempfile.TemporaryDirectory() as folder:
-        run = [sys.executable, "-B", str(HERE / "example.py"), "."]
-        command = subprocess.run(run, cwd=folder, check=True, capture_output=True, text=True).stdout
-        command = f"{command.strip()} --redistribution {pipe_time():.3g}"
-        run = [sys.executable, "-B", str(HERE / "calculix_life.py"), *command.split()[2:]]
-        printed = subprocess.run(run, cwd=folder, check=True, capture_output=True, text=True).stdout
-    return f"```text\n$ {command}\n{printed.strip()}\n```"
+        models = [Model.read(path) for path in write(Path(folder))]
+    area = np.array([grown(depth) for depth in DEPTHS])
+    same_component(models, area, LAW["copies"])  # refuses files that differ not only by the crack
+    lower, upper = LAW["copies"] * np.array(pool.map(enclosed, models, chunksize=1)).T
+    power, q = np.array([lower[0], *upper[1:]]), LAW["exponent"]
+    times = [[None, None]]
+    for k in range(2, len(area) + 1):
+        least = crack_life.in_steps(area[:k], power[:k], LAW["front"], q) / LAW["growth"]
+        times.append([least, early(least, late, q)])
+    return Table(
+        "Pipe of example.py with a ring crack that grows from the outside: creep power of the "
+        "component from both sides, and least time to each depth of the crack",
+        {
+            "depth": "mm",
+            "added area": "mm2",
+            "creep power, lower value": "N mm/h",
+            "creep power, upper value": "N mm/h",
+            "least time in steady creep": "h",
+            "least time with early creep": "h",
+        },
+        [[*row, *pair] for *row, pair in zip(DEPTHS, area, lower, upper, times, strict=True)],
+    )
+
+
+def pipe_law(late: float) -> Table:
+    return Table(
+        "Pipe of example.py: law of crack growth, length of a front and number of its copies, and "
+        "redistribution time",
+        {
+            "D": "mm/h per (N/(mm h))^q",
+            "q": "none",
+            "longest front": "mm",
+            "copies": "none",
+            "redistribution time": "h",
+        },
+        [[*LAW.values(), late]],
+    )
+
+
+def main() -> None:
+    late = pipe_time()
+    with Pool(4) as pool:
+        found = {
+            "least-time-plate": plate_table(pool),
+            "least-time-pipe": pipe_table(pool, late),
+            "least-time-pipe-law": pipe_law(late),
+        }
+    keep(__file__, found, "--write" in sys.argv)
 
 
 if __name__ == "__main__":
-    with Pool(4) as workers:
-        found = {"plate": plate_table(workers)}
-    found["pipe"] = pipe_table()
-    print("\n\n".join(found.values()))
-    if "--write" in sys.argv:
-        write(found)
+    main()

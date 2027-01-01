@@ -1,4 +1,4 @@
-"""Numbers for README.md: does the guaranteed life hold, and how close is it to the computed one?
+"""Calculations with growing cracks: does the guaranteed life hold, and how close is it?
 
 The body is a plate of width 1 in plane stress and in steady power-law creep, under a constant
 load, with ends that stay straight. The nominal stress is 1 and the creep rate at that stress is 1.
@@ -7,16 +7,18 @@ Every crack tip moves at `v = C*^q`. C* of a tip is a domain integral. The creep
 the rate at which the ends part. When a tip is part of the way through an element, the creep power
 of that part is C* times its length. All other creep powers are computed without C*.
 
-    python crack_life.py            print the tables
-    python crack_life.py --write    put them into README.md
+    uv run crack_life.py            compare the tables with results/, in ten minutes on 4 cores
+    uv run crack_life.py --write    write them
+
+On another type of processor three numbers of cracks on parallel planes with n = 10 change by more
+than the comparison allows, the largest by 0.0001. The comparison then fails.
 """
 
-import re
 import sys
 from multiprocessing import Pool
-from pathlib import Path
 
 import numpy as np
+from common.results import Table, keep, load, rounded
 from scipy import sparse
 from scipy.interpolate import CubicSpline
 from scipy.sparse.linalg import splu
@@ -274,19 +276,18 @@ def many(job):
     rise = power[1:] - power[0]
     balance = r[1:, 4] / (rise - r[1:, 6])
     single = one_step(area[1:], rise, tips) / time[1:]
-    keep = np.append(np.diff(area) > 1e-12, True)  # after a join: the higher power
-    keep[0] = True
-    steps = in_steps(area[keep], power[keep], tips) / time[-1]
-    limit = "–"
+    used = np.append(np.diff(area) > 1e-12, True)  # after a join: the higher power
+    used[0] = True
+    steps = in_steps(area[used], power[used], tips) / time[-1]
+    limit = None
     if not CASES[name][1]:
         start = r[0, 5] + r[-1, 7]  # length cut by joining counts as cracked from the start
         fine = np.linspace(0, area[-1], 2001)
         upper = strips(n, height, start + fine)
         upper[0] = strips(n, height, 0)
-        limit = f"{in_steps(fine, upper, tips) / time[-1]:.2f}"
+        limit = in_steps(fine, upper, tips) / time[-1]
         assert (power <= strips(n, height, start + area) * (1 + 1e-9)).all()
-    start = f"| {name} | {tips} | {n:g} | {nx} | {balance.min():.2f} | {balance.max():.2f} "
-    return start + f"| {single.max():.2f} | {single[-1]:.2f} | {steps:.2f} | {limit} |"
+    return [name, tips, n, nx, balance.min(), balance.max(), single.max(), single[-1], steps, limit]
 
 
 CUTS = np.array([0.10, 0.14, 0.18, 0.22, 0.26, 0.32, 0.38, 0.44, 0.50, 0.56, 0.60])
@@ -317,47 +318,102 @@ def shapes(job):
     life = np.trapezoid(c_star**-Q, fine) / 2
     near = np.array([local(n, height, c, edges) for c in fine])
     assert (near >= 0.999 * exact).all()
-    cells = [one_step(fine[-1] - fine[0], exact[-1] - exact[0], 2), in_steps(fine, exact, 2)]
+    least = [one_step(fine[-1] - fine[0], exact[-1] - exact[0], 2), in_steps(fine, exact, 2)]
     for upper in (near, strips(n, height, fine)):
         upper[0] = zero
-        cells.append(in_steps(fine, upper, 2))
+        least.append(in_steps(fine, upper, 2))
     name = "two at the edges" if edges else "one in the middle"
-    ratios = " | ".join(f"{c / life:.2f}" for c in cells)
-    return f"| {name} | {n:g} | {2 * height:g} | {ratios} |"
+    return [name, n, 2 * height, *(time / life for time in least)]
+
+
+LENGTHS = np.linspace(CUTS[0], CUTS[-1], 101)  # of the crack in the middle, for the graphs
+
+
+def curves(values):
+    """Creep power and C* of a tip on LENGTHS, from those on CUTS."""
+    return np.exp(CubicSpline(CUTS, np.log(values))(LENGTHS)).T
+
+
+def shares(power, c_star):
+    """The computed time, and the least time over it for 1 to 10 equal steps of the length."""
+    life = np.trapezoid(c_star**-Q, LENGTHS) / 2
+    steps = [np.linspace(0, 100, k + 1).round().astype(int) for k in range(1, 11)]
+    return [[k, life, in_steps(LENGTHS[s], power[s], 2) / life] for k, s in enumerate(steps, 1)]
+
+
+def growing_crack():
+    """The results on one crack in the middle as the graphs use them, for each exponent n."""
+    found = {}
+    for n in (3, 10):
+        rows = [r[1:] for r in load("crack-life-bound/growing-crack").rows if r[0] == n]
+        steps = [r[1:] for r in load("crack-life-bound/growing-crack-steps").rows if r[0] == n]
+        found[str(n)] = {
+            "omega": [rounded(power, ".5g") for _, power, _ in rows],
+            "c_star": [rounded(c_star, ".5g") for *_, c_star in rows],
+            "life": rounded(steps[0][1], ".5g"),
+            "shares": [rounded(share, ".4g") for *_, share in steps],
+        }
+    return {"q": Q, "a": [round(length, 4) for length, *_ in rows]} | found
 
 
 def tables(pool):
     jobs = [(c, n, 0.5, 100) for n in (3.0, 10.0) for c in CASES]
     jobs += [(c, n, 0.5, 200) for n in (3.0, 10.0) for c in list(CASES)[1:3]]
     kinds = [(e, n, h) for e in (False, True) for n in (3.0, 5.0, 10.0) for h in (0.5, 2.0)]
-    m = len(CUTS)
     first = pool.map_async(many, jobs, chunksize=1)
     values = pool.map(symmetric, [(*k, c) for k in kinds for c in CUTS], chunksize=1)
-    second = pool.map(shapes, [(k, values[m * i : m * i + m]) for i, k in enumerate(kinds)])
-    one = (
-        "| Cracks | Tips | n | Elements | Energy balance, lowest | Highest | One step, highest "
-        "| One step, end | Steps, end | Steps, limit load, end |\n"
-        "|---|---|---|---|---|---|---|---|---|---|\n"
-    )
-    two = (
-        "| Cracks | n | Length / width | One step | Steps | Steps, local stress field "
-        "| Steps, limit load |\n|---|---|---|---|---|---|---|\n"
-    )
-    return {"many": one + "\n".join(first.get()), "symmetric": two + "\n".join(second)}
+    values = {k: values[len(CUTS) * i :][: len(CUTS)] for i, k in enumerate(kinds)}
+    second = pool.map(shapes, values.items())
+    middle = {n: curves(values[False, n, 0.5]) for n in (3.0, 10.0)}
+    least, plate = "least time over computed time", f"plate of width 1 in plane stress, q = {Q}"
+    return {
+        "several-cracks": Table(
+            f"Cracks that grow by v = C*^q until they take 0.6 of a plane: {plate}, length 1",
+            {
+                "cracks": "",
+                "tips": "none",
+                "n": "none",
+                "elements across": "none",
+                "energy balance, lowest": "none",
+                "energy balance, highest": "none",
+                f"{least}, one step, highest": "none",
+                f"{least}, one step, end": "none",
+                f"{least}, steps, end": "none",
+                f"{least}, steps with the limit load, end": "none",
+            },
+            first.get(),
+        ),
+        "two-equal-tips": Table(
+            f"Two tips that grow alike from 0.1 to 0.6 of the width: {plate}",
+            {
+                "cracks": "",
+                "n": "none",
+                "length of the plate": "width",
+                f"{least}, one step": "none",
+                f"{least}, steps": "none",
+                f"{least}, steps with the local stress field": "none",
+                f"{least}, steps with the limit load": "none",
+            },
+            second,
+        ),
+        "growing-crack": Table(
+            f"One crack in the middle: {plate}, length 1, nominal stress and its creep rate 1",
+            {"n": "none", "crack length": "width", "creep power": "none", "C* of a tip": "none"},
+            [[n, *row] for n, (w, c) in middle.items() for row in zip(LENGTHS, w, c, strict=True)],
+        ),
+        "growing-crack-steps": Table(
+            f"One crack in the middle that grows from 0.1 to 0.6 of the width: {plate}, length 1",
+            {"n": "none", "equal steps": "none", "computed time": "none", least: "none"},
+            [[n, *row] for n, curve in middle.items() for row in shares(*curve)],
+        ),
+    }
+
+
+def main():
+    with Pool(4) as pool:
+        found = tables(pool)
+    keep(__file__, found, "--write" in sys.argv)
 
 
 if __name__ == "__main__":
-    with Pool(4) as workers:
-        found = tables(workers)
-    page = Path(__file__).with_name("README.md")
-    text = page.read_text() if "--write" in sys.argv else ""
-    for key, table in found.items():
-        print(table, "\n")
-        text = re.sub(
-            rf"(<!-- {key} -->\n).*?(<!-- end of {key} -->)",
-            lambda m, t=table: f"{m[1]}{t}\n{m[2]}",
-            text,
-            flags=re.S,
-        )
-    if "--write" in sys.argv:
-        page.write_text(text)
+    main()

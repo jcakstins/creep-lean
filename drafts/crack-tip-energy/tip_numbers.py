@@ -7,22 +7,30 @@ Units: mu = v = A = 1.
 2. wake_case: a field with finite dissipation but without an envelope of finite dissipation.
 3. solve: a crack with equilibrium, compatibility and the flow rule, by finite elements.
 
-`python tip_numbers.py --write` puts the tables into README.md. It needs numpy and scipy
-and less than a minute on 4 cores.
+`uv run tip_numbers.py --write` writes the tables into results/. Without --write it compares the
+numbers with these files. It needs less than a minute on 4 cores.
+
+The iteration in solve stops at a residual of 1e-6. In the bodies of size 100 this leaves an error
+in the last printed digits that depends on the type of the processor. The comparison then fails.
 """
 
 import os
-import re
 import sys
 
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 from itertools import pairwise
 from multiprocessing import Pool
-from pathlib import Path
 
 import numpy as np
 import scipy.sparse as sp
 import scipy.sparse.linalg as sla
+from common.results import Table, keep
+
+EXPONENTS = (2, 2.5, 3, 4, 6, 9.82)
+FIELDS = (1, 4, 7, 10)  # the radii of random_case are 10^-k
+WAKE = (3, 6, 9, 12, 15)  # those of wake_case
+CRACK = (1, 2, 3, 4, 5)  # those of the crack
+BODIES = ((100, 72), (1, 72), (1, 50))  # size of the body, and cells along the radius
 
 
 # --- 1. random fields: tau = r^-s f(theta) with a smooth |f| < 1.
@@ -86,7 +94,7 @@ def random_case(n):
     for _ in range(8):
         tau = field(s, rng)
         c0 = rng.normal(size=2) * 3
-        out.append([sum(flux(tau, n, 10.0**-k, c0)) for k in (1, 4, 7, 10)])
+        out.append([sum(flux(tau, n, 10.0**-k, c0)) for k in FIELDS])
     return n, s, np.abs(np.array(out)).max(0)
 
 
@@ -107,7 +115,7 @@ def wake_case(_=None):
             ]
         )
 
-    return [flux(tau, 4, 10.0**-k, np.zeros(2)) for k in (3, 6, 9, 12, 15)]
+    return [flux(tau, 4, 10.0**-k, np.zeros(2)) for k in WAKE]
 
 
 # --- 3. the crack: finite elements on a grid graded towards the tip.
@@ -250,78 +258,81 @@ def crack_case(a):
     def slope(k):
         return np.log(at(1e-3, k) / at(1e-5, k)) / np.log(100)
 
-    G = [at(r, 1) for r in (1e-1, 1e-2, 1e-3, 1e-4, 1e-5)]
+    G = [at(r, 1) for r in (10.0**-k for k in CRACK)]
     supply = o[-1, 1]
     lost = o[-1, 2] - at(1e-5, 2)
     return a, G, slope(1), -slope(3), supply, (G[4] + lost) / supply - 1
 
 
-if __name__ == "__main__":
-    P = Pool(4)
-    N = (2, 2.5, 3, 4, 6, 9.82)
-    f = P.map_async(random_case, N, 1)
-    w = P.apply_async(wake_case)
-    m = P.map_async(
-        crack_case, [(n, R, 1e-6, c) for n in N[::-1] for R, c in ((100, 72), (1, 72), (1, 50))], 1
+def radii(powers):
+    """The columns of the energy flux at the radii 10^-k."""
+    return {f"flux at r = 1e-{k}": "none" for k in powers}
+
+
+def crack_columns():
+    """The columns of a table of crack_case, here and in opening_mode.py."""
+    return {
+        "n": "none",
+        "R": "none",
+        "cells": "none",
+        **radii(CRACK),
+        "exponent of r in the flux, 1e-5 to 1e-3": "none",
+        "stress exponent, 1e-5 to 1e-3": "none",
+        "error of the energy balance": "none",
+    }
+
+
+def tables(fields, wake, cracks):
+    return {
+        "random-fields": Table(
+            "Largest size of the energy flux among 8 smooth random fields within conditions 1 to "
+            "3, stress r^-s f(θ), R = 1",
+            {"n": "none", "s": "none", **radii(FIELDS)},
+            [[n, s, *flux] for n, s, flux in fields],
+        ),
+        "wake-field": Table(
+            "Energy flux of a field with finite dissipation but without an envelope of finite "
+            "dissipation, n = 4, R = 1",
+            {"part of the flux": "", **radii(WAKE)},
+            [
+                [name, *part]
+                for name, part in zip(("elastic", "creep"), zip(*wake, strict=True), strict=True)
+            ],
+        ),
+        "antiplane-crack": Table(
+            "Crack in anti-plane shear with equilibrium and compatibility: energy flux through a "
+            "square of half width r around the tip",
+            crack_columns(),
+            [
+                [n, size, 2 * across**2, *flux, slope, stress, gap]
+                for (n, size, _, across), flux, slope, stress, _, gap in cracks
+            ],
+        ),
+    }
+
+
+def remarks(cracks):
+    """What the record of the work says about the crack beside the table."""
+    near = next(flux for (n, size, *_), flux, *_ in cracks if (n, size) == (3, 100))
+    rise = ", ".join(f"{1 / y - 1 / x:.2f}" for x, y in pairwise(near))
+    supply = [case[4] for case in cracks]
+    return (
+        f"At n = 3 and R = 100 the inverse of the flux grows by {rise} in the four decades from "
+        "r = 0.1 to r = 1e-5.\nThe energy supplied through the outermost contour is "
+        f"{min(supply):.2f} to {max(supply):.2f}. The elastic field alone supplies 0.5."
     )
-    t = [
-        "**Table 1. Fields within conditions 1 to 3.** Largest size of the energy flux among 8 "
-        "smooth random fields, stress $r^{-s} f(\\theta)$, $R = 1$.",
-        "",
-        "| n | s | r = 0.1 | r = 1e-4 | r = 1e-7 | r = 1e-10 |",
-        "|---|---|---|---|---|---|",
-    ]
-    t += [f"| {n:g} | {s:.3f} | " + " | ".join(f"{x:.2g}" for x in v) + " |" for n, s, v in f.get()]
-    t += [
-        "",
-        "**Table 2. Finite dissipation without an envelope of finite dissipation**, "
-        "$n = 4$, $R = 1$. The two parts of the energy flux.",
-        "",
-        "| r | 1e-3 | 1e-6 | 1e-9 | 1e-12 | 1e-15 |",
-        "|---|---|---|---|---|---|",
-    ]
-    t += [
-        f"| {name} | " + " | ".join(f"{x[k]:.2g}" for x in w.get()) + " |"
-        for k, name in enumerate(("elastic part", "creep part"))
-    ]
-    t += [
-        "",
-        "**Table 3. Crack with equilibrium and compatibility.** Energy flux through "
-        "a square of half width r around the tip.",
-        "",
-        "| n | R | cells | r = 0.1 | r = 0.01 | r = 1e-3 | r = 1e-4 | r = 1e-5 "
-        "| exponent of r, 1e-5 to 1e-3 | (n-3)/(n-1) | stress exponent "
-        "| limit 2/(n+1) | error of the energy balance |",
-        "|" + "---|" * 13,
-    ]
-    for (n, R, _, c), G, sl, st, _, gap in sorted(m.get()):
-        t.append(
-            f"| {n:g} | {R:g} | {2 * c * c} | "
-            + " | ".join(f"{x:.3g}" for x in G)
-            + f" | {sl:.2f} | {f'{(n - 3) / (n - 1):.2f}' if n >= 3 else 'none'}"
-            + f" | {st:.3f} | {2 / (n + 1):.3f} | {100 * gap:+.1f} % |"
-        )
-    g = next(G for a, G, *_ in m.get() if a[0] == 3 and a[1] == 100)
-    t += [
-        "",
-        "At n = 3 and R = 100 the inverse of the flux grows by "
-        + ", ".join(f"{1 / y - 1 / x:.2f}" for x, y in pairwise(g))
-        + " in the four decades from r = 0.1 to r = 1e-5.",
-        "",
-        "The energy supplied through the outermost contour is "
-        + f"{min(x[4] for x in m.get()):.2f} to {max(x[4] for x in m.get()):.2f}."
-        + " The elastic field alone supplies 0.5.",
-    ]
-    t = "\n".join(t)
-    print(t)
-    if "--write" in sys.argv:
-        p = Path(__file__).with_name("README.md")
-        q = p.read_text()
-        new, k = re.subn(
-            r"(<!-- numbers -->\n).*?(<!-- end of numbers -->)",
-            lambda x: x[1] + t + "\n" + x[2],
-            q,
-            flags=re.S,
-        )
-        assert k == 1
-        p.write_text(new)
+
+
+def main():
+    cases = [(n, size, 1e-6, across) for n in EXPONENTS[::-1] for size, across in BODIES]
+    with Pool(4) as pool:
+        fields = pool.map_async(random_case, EXPONENTS, 1)
+        wake = pool.apply_async(wake_case)
+        cracks = sorted(pool.map(crack_case, cases, 1))
+        found = tables(fields.get(), wake.get(), cracks)
+    print(remarks(cracks), "\n")
+    keep(__file__, found, "--write" in sys.argv)
+
+
+if __name__ == "__main__":
+    main()

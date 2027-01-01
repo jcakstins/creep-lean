@@ -1,0 +1,12 @@
+{
+  "title": "Pipe of example.py with a ring crack that grows from the outside: creep power of the component from both sides, and least time to each depth of the crack",
+  "program": "drafts/crack-life-bound/tool_tables.py",
+  "command": "uv run crack-life-bound/tool_tables.py --write",
+  "columns": {"depth": "mm", "added area": "mm2", "creep power, lower value": "N mm/h", "creep power, upper value": "N mm/h", "least time in steady creep": "h", "least time with early creep": "h"},
+  "rows": [
+    [4, 0.0, 0.0023933387227006563, 0.00240152127032455, null, null],
+    [8, 4624.424386084175, 0.004616877986057363, 0.0046560213478526275, 56249.14088009734, 1.837482716708773e-06],
+    [12, 9148.317807253477, 0.014624314738595445, 0.014678676423955057, 71491.48577175236, 9.088233104076802e-06],
+    [16, 13571.680263507906, 0.05720912276925079, 0.05766671216920954, 75732.6588023312, 1.3345617287489035e-05]
+  ]
+}

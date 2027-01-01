@@ -1,0 +1,9 @@
+{
+  "title": "Pipe of example.py: law of crack growth, length of a front and number of its copies, and redistribution time",
+  "program": "drafts/crack-life-bound/tool_tables.py",
+  "command": "uv run crack-life-bound/tool_tables.py --write",
+  "columns": {"D": "mm/h per (N/(mm h))^q", "q": "none", "longest front": "mm", "copies": "none", "redistribution time": "h"},
+  "rows": [
+    [16.2599015265257, 0.85, 1168.672467135403, 2, 2852146.7955525448]
+  ]
+}

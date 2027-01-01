@@ -1,10 +1,11 @@
-"""The data of README.md against the theorems of StressExponent.lean.
+"""Creep data of steels against the theorems of StressExponent.lean.
 
-    python compare.py                        print the tables, in seconds
-    python compare.py --write                put them into README.md
-    python compare.py --cut Creep_Data.csv   make data/database.csv from the published data set
+    uv run compare.py                        print the tables, and compare those that the textbook shows
+                                             with results/, in seconds
+    uv run compare.py --write                write these files
+    uv run compare.py --cut Creep_Data.csv   make data/database.csv from the published data set
 
-The rules are in plan.md, with the time at which each was written. The sources are in README.md."""
+The rules are in plan.md, with the time at which each was written. The sources are in record.md."""
 
 # ruff: noqa: E501  (rows of tables)
 from __future__ import annotations
@@ -19,6 +20,7 @@ from pathlib import Path
 
 import numpy as np
 from common.constants import GAS, KELVIN, modulus, theta_modulus
+from common.results import Table, keep
 from common.tables import read
 from scipy.optimize import least_squares, nnls
 from scipy.stats import binomtest, chi2
@@ -65,7 +67,7 @@ VALUES = {
     "rate": "Minimum Creep Rate (%/h)",
 }
 OTHER_TESTS = {"17", "19", "23", "25"}  # references with small punch tests and the like
-PER_SECOND = {"35", "39", "48"}  # see README.md: their rates can only be in 1/s
+PER_SECOND = {"35", "39", "48"}  # see record.md: their rates can only be in 1/s
 
 
 def cut(path: Path) -> None:
@@ -426,20 +428,33 @@ def tensile() -> list[float]:
 # --- Theorem 12 -----------------------------------------------------------------------------------
 
 
-def spread_table() -> str:
-    """Theorem 12 with k = 3 and β = 7: n at some stresses, and its mean from 0.29 s_m to s_m."""
-    ratios = (0.1, 0.2, 0.3, 0.4, 0.5, 0.7, 1.0)
-    lines = [
-        f"| | {' | '.join(f'σ = {r:g} s_m' for r in ratios)} | mean of n from s_m/3.5 to s_m |",
-        "|---|" + "---|" * (len(ratios) + 1),
-    ]
-    for slow in (100, 1000, 10000):
-        p = np.array(ratios) ** 7 * (1 - 1 / slow)
-        n = 3 + 7 * p / (p + 1 / slow)
-        low = 3.5**-7 * (1 - 1 / slow) + 1 / slow
-        mean = 3 + math.log(1 / low) / math.log(3.5)
-        lines.append(f"| S = {slow} | {' | '.join(f'{v:.1f}' for v in n)} | {mean:.1f} |")
-    return "\n".join(lines)
+SLOWER = (100, 1000, 10000)  # the factor S of Theorem 12
+
+
+def two_strengths() -> Table:
+    """Theorem 12 with k = 3 and β = 7: n at some stresses."""
+    rows = []
+    for ratio in (0.1, 0.2, 0.3, 0.4, 0.5, 0.7, 1.0):
+        powers = [ratio**7 * (1 - 1 / slow) for slow in SLOWER]
+        rows.append(
+            [ratio, *(3 + 7 * p / (p + 1 / s) for p, s in zip(powers, SLOWER, strict=True))]
+        )
+    return Table(
+        "Stress exponent n for a distribution of strengths up to s_m (Theorem 12 with k = 3 and β = 7): the volume "
+        "fraction (σ/s_m)^7 creeps at the rate σ^3, the remainder slower by a factor S",
+        {
+            "σ/s_m": "none",
+            **{f"n for S = {s}": "none" for s in SLOWER},
+        },
+        rows,
+    )
+
+
+def spread_means() -> str:
+    """The mean of n from 0.29 s_m to s_m."""
+    means = [3 + math.log(1 / (3.5**-7 * (1 - 1 / s) + 1 / s)) / math.log(3.5) for s in SLOWER]
+    words = ", ".join(f"{n:.1f} for S = {s}" for n, s in zip(means, SLOWER, strict=True))
+    return f"Mean of n from s_m/3.5 to s_m: {words}."
 
 
 # --- four descriptions of all tests of one heat or product ----------------------------------------
@@ -599,30 +614,46 @@ def steels() -> list[tuple]:
     return [(label, t, len(y), describe(t, s, y, steel)) for label, t, s, y, steel in found]
 
 
-def curves() -> str:
-    lines = [
-        "| Heat or product | T, °C | Tests | (i) | (ii) | (iii) | (iv) | θ in (iii) | 95 % range of θ | θ_μ |",
-        "|---|---|---|---|---|---|---|---|---|---|",
+DESCRIBED = {
+    "strength temperature dependence θ in (iii)": "kJ/mol",
+    "lowest θ, 95 %": "kJ/mol",
+    "highest θ, 95 %": "kJ/mol",
+}
+
+
+def descriptions() -> Table:
+    """AICc of four descriptions above the lowest one. θ has no range if it is not limited."""
+    rows = [
+        [
+            label,
+            round(t.min() - KELVIN, 6),
+            round(t.max() - KELVIN, 6),
+            count,
+            *r["scores"],
+            r["theta"],
+            *(r["range"] or (None, None)),
+            r["modulus"],
+        ]
+        for label, t, count, r in steels()
     ]
-    for label, t, count, r in steels():
-        cells = " | ".join(f"{v:.0f}" for v in r["scores"])
-        theta = (
-            f"{r['theta']:.0f} | {r['range'][0]:.0f} to {r['range'][1]:.0f}"
-            if r["range"]
-            else "- | not bounded"
-        )
-        lines.append(
-            f"| {label} | {t.min() - KELVIN:.0f} to {t.max() - KELVIN:.0f} | {count} | {cells} | {theta} | {r['modulus']:.1f} |"
-        )
-    return "\n".join(lines)
+    return Table(
+        "Minimum creep rates of one heat or product against descriptions (i) to (iv): AICc above the lowest one",
+        {
+            "heat or product": "",
+            "lowest temperature": "°C",
+            "highest temperature": "°C",
+            "tests": "none",
+            **{f"AICc of ({k})": "none" for k in ("i", "ii", "iii", "iv")},
+            **DESCRIBED,
+            "θ of the shear modulus": "kJ/mol",
+        },
+        rows,
+    )
 
 
-def subsets() -> str:
+def subsets() -> Table:
     """Grade 91: theta if the tests at one temperature are left out, and with the single test at a higher one."""
-    lines = [
-        "| Product | Tests | Number | AICc of (ii) minus (iii) | θ | 95 % range of θ |",
-        "|---|---|---|---|---|---|",
-    ]
+    rows = []
     for product, (t, s, y) in grade91(single=True).items():
         celsius = np.round(t - KELVIN).astype(int)
         usual = celsius < 700
@@ -633,27 +664,52 @@ def subsets() -> str:
             sets[f"with the single test at {celsius.max()} °C"] = np.full(len(y), True)
         for text, k in sets.items():
             r = describe(t[k], s[k], y[k], "ferrite")
-            low, high = r["range"]
-            lines.append(
-                f"| {product} | {text} | {k.sum()} | {r['scores'][1] - r['scores'][2]:+.0f} | {r['theta']:.0f} | {low:.0f} to {high:.0f} |"
-            )
-    return "\n".join(lines)
+            apart = r["scores"][1] - r["scores"][2]
+            rows.append([product, text, k.sum(), apart, r["theta"], *r["range"]])
+    return Table(
+        "Grade 91 with the tests at one temperature left out, or with a single further test",
+        {
+            "product": "",
+            "set": "",
+            "tests": "none",
+            "AICc of (ii) minus (iii)": "none",
+            **DESCRIBED,
+        },
+        rows,
+    )
 
 
-def remaining() -> str:
+def activation_energies() -> Table:
     """Grade 91: what one strength and a softening strength require."""
-    lines = [
-        "| Product | Q_D of (iii) for k = 3, with 95 % range | AICc of (v) minus (iii) | n₀ in (v) | Q₀ in (v) | Q_c in (v) | (Q₀ − Q_c)/n₀ | Q_D of (v) for k = 3 |",
-        "|---|---|---|---|---|---|---|---|",
-    ]
+    rows = []
     for product, (t, s, y) in grade91().items():
         r = describe(t, s, y, "ferrite")
-        q, low, high = own_energy(t, s, y, r["degree"])
         value, n, q0, qc = softened(t, s, y)
-        lines.append(
-            f"| {product} | {q:.0f} ({low:.0f} to {high:.0f}) | {round(value - r['single']):+d} | {n:.0f} | {q0:.0f} | {qc:.0f} | {(q0 - qc) / n:.0f} | {q0 - r['modulus'] * (n - 3):.0f} |"
+        rows.append(
+            [
+                product,
+                *own_energy(t, s, y, r["degree"]),
+                value - r["single"],
+                *(n, q0, qc, (q0 - qc) / n, q0 - r["modulus"] * (n - 3)),
+            ]
         )
-    return "\n".join(lines)
+    return Table(
+        "Grade 91: activation energies that one strength (iii) and a strength that decreases with the duration of "
+        "the test (v) require",
+        {
+            "product": "",
+            "Q_D of (iii) for k = 3": "kJ/mol",
+            "lowest Q_D of (iii), 95 %": "kJ/mol",
+            "highest Q_D of (iii), 95 %": "kJ/mol",
+            "AICc of (v) minus (iii)": "none",
+            "n₀ in (v)": "none",
+            "Q₀ in (v)": "kJ/mol",
+            "Q_c in (v)": "kJ/mol",
+            "(Q₀ − Q_c)/n₀": "kJ/mol",
+            "Q_D of (v) for k = 3": "kJ/mol",
+        },
+        rows,
+    )
 
 
 def heats() -> str:
@@ -826,36 +882,39 @@ def verdict(literature: dict, factors: list) -> str:
     return "\n".join([*lines, *(f"| **{a}** | {b} | {c} | {d} |" for a, b, c, d in rows)])
 
 
-def main() -> None:
-    if "--cut" in sys.argv:
-        cut(Path(sys.argv[sys.argv.index("--cut") + 1]))
-        return
+def results() -> dict[str, Table]:
+    """The tables that the textbook shows."""
+    return {
+        "descriptions": descriptions(),
+        "subsets": subsets(),
+        "activation-energies": activation_energies(),
+        "two-strengths": two_strengths(),
+    }
+
+
+def tables() -> dict[str, str]:
+    """The other tables and sentences of record.md."""
     table, literature = ranges_table()
-    found = {
+    return {
         "low": low_table(),
         "intervals": intervals_table(),
         "pairs": pairs_table(),
         "activated": activated(),
         "choices": choices(),
-        "spread": spread_table(),
-        "curves": curves(),
-        "subsets": subsets(),
-        "remaining": remaining(),
+        "spread": spread_means(),
         "heats": heats(),
         "ranges": table,
         "verdict": verdict(literature, tensile()),
     }
-    print("\n\n".join(f"{k}\n{v}" for k, v in found.items()))
-    if "--write" in sys.argv:
-        page = (HERE / "README.md").read_text(encoding="utf-8")
-        for key, text in found.items():
-            pattern = rf"(<!-- {key} -->\n).*?(<!-- end of {key} -->)"
-            page, count = re.subn(
-                pattern, lambda m, t=text: f"{m[1]}{t}\n{m[2]}", page, flags=re.DOTALL
-            )
-            if count != 1:
-                raise SystemExit(f"README.md has no place for the table {key}")
-        (HERE / "README.md").write_text(page, encoding="utf-8")
+
+
+def main() -> None:
+    if "--cut" in sys.argv:
+        cut(Path(sys.argv[sys.argv.index("--cut") + 1]))
+        return
+    for name, text in tables().items():
+        print(f"{name}\n{text}\n")
+    keep(__file__, results(), "--write" in sys.argv)
 
 
 if __name__ == "__main__":

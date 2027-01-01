@@ -46,19 +46,19 @@ def citations() -> dict[str, str]:
 
 
 def tests() -> str:
-    """The reports of creep-data with the number of their tests, from the counts in its README."""
+    """The reports of creep-data with the steels, the number and the temperatures of their tests."""
     with (DRAFTS / "creep-data/references.csv").open() as f:
         address = {r["key"]: r["doi"] or r["url"] for r in csv.DictReader(f)}
-    counts = (DRAFTS / "creep-data/README.md").read_text().split("<!-- counts -->")[1]
+    with (DRAFTS / "creep-data/creep-tests.csv").open(encoding="utf-8") as f:
+        found = {}
+        for test in csv.DictReader(f):
+            found.setdefault(test["source"], []).append(test)
     cite, rows = citations(), []
-    for line in counts.split("<!-- /counts -->")[0].splitlines():
-        if not line.startswith("| `"):
-            continue
-        cells = [c.strip() for c in line.split("|")[1:-1]]
-        steel = cells[1]
-        for printed, name in STEELS.items():
-            steel = steel.replace(printed, name)
-        rows.append([cite[address[cells[0].strip("`")]], steel, cells[2], cells[6]])
+    for source, own in found.items():
+        steels = dict.fromkeys(STEELS.get(test["steel"], test["steel"]) for test in own)
+        celsius = [round(float(test["celsius"])) for test in own]
+        between = f"{min(celsius)} to {max(celsius)}"
+        rows.append([cite[address[source]], ", ".join(steels), str(len(own)), between])
     return table(["Report", "Steel", "Tests", "Temperature, °C"], rows)
 
 

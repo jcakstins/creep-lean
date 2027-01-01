@@ -109,13 +109,13 @@ The minimum creep rates of one heat of Grade 91 pipe (NIMS heat MGQ) were read f
 - P9 passes if the lower limit of the 95 % range of θ is above θ_μ in both product forms. It fails if θ_μ is inside the range in both. Otherwise it is undecided.
 - The products consist of several heats that the figure does not distinguish. Their scatter is part of the error.
 
-**Correction of the state of knowledge, added after the evaluation.** The statement above that the tests of tubes and plates had not been evaluated is incomplete. The individual tests had not been read. Values of θ of 43 and 39 kJ/mol had been calculated before from the fits of the source to the same tests and stood in Table 7 of README.md at that time. P9 is therefore not a blind test.
+**Correction of the state of knowledge, added after the evaluation.** The statement above that the tests of tubes and plates had not been evaluated is incomplete. The individual tests had not been read. Values of θ of 43 and 39 kJ/mol had been calculated before from the fits of the source to the same tests and stood in Table 7 of record.md at that time. P9 is therefore not a blind test.
 
-The bypass and the strength that decreases with the duration of the test, descriptions (iv) and (v) of README.md, were formulated after the data had been seen.
+The bypass and the strength that decreases with the duration of the test, descriptions (iv) and (v) of record.md, were formulated after the data had been seen.
 
 ## Sixth amendment: P10, changes of stress and temperature during a test of Grade 91
 
-**State of knowledge.** Written before the literature was searched for such tests. No rate after a change of stress or temperature had been read. Known were Tables 1 to 3 of README.md: in description (v), n₀ is 17, 12 and 11 and Q₀ is 779, 819 and 669 kJ/mol for pipe, tubes and plates. It was also known in general that in pure metals the exponent after a rapid change of stress is often higher than that of the minimum creep rate.
+**State of knowledge.** Written before the literature was searched for such tests. No rate after a change of stress or temperature had been read. Known were Tables 1 to 3 of record.md: in description (v), n₀ is 17, 12 and 11 and Q₀ is 779, 819 and 669 kJ/mol for pipe, tubes and plates. It was also known in general that in pure metals the exponent after a rapid change of stress is often higher than that of the minimum creep rate.
 
 **Theory.** In the classes (a) to (d) of Theorem 7 the strengths depend on temperature only, so that R is a function of σ and T alone. The creep rate after a change is then that of a test carried out at the new stress and temperature from the start. Let n_i be the exponent and Q_i the activation energy from the rates immediately before and after a small rapid change, and n_m and Q_m those of the minimum creep rate at the same stress and temperature.
 

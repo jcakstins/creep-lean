@@ -1,0 +1,19 @@
+{
+  "title": "Pairs of relaxation tests on Grade 91 (JAEA) that have the same stress and rate at a common point. A pair with two groups of common points has two rows, and its slopes are not given",
+  "program": "drafts/strength-evolution/evaluate.py",
+  "command": "uv run strength-evolution/evaluate.py --write",
+  "columns": {"temperature": "°C", "total strain, first test": "%", "total strain, second test": "%", "points used after": "h", "widths with a common point": "none", "widths tried": "none", "lowest stress of the common point": "MPa", "highest stress of the common point": "MPa", "lowest n_r, first test": "none", "highest n_r, first test": "none", "lowest n_r, second test": "none", "highest n_r, second test": "none", "lowest difference of the two": "standard errors", "highest difference of the two": "standard errors"},
+  "rows": [
+    [550, 0.1, 0.2, 0.3, 5, 5, 70.93820988258683, 71.37691429144137, 15.670598347933554, 17.203172371690954, 4.756117807358605, 6.800646015991567, 7.321314443872134, 35.56209807891992],
+    [550, 0.1, 0.2, 1, 5, 5, 70.93820988258683, 71.37691429144137, 15.670598347933554, 17.203172371690954, 4.756117807358605, 6.800646015991567, 7.321314443872134, 35.56209807891992],
+    [550, 0.1, 0.2, 10, 5, 5, 70.93820988258683, 71.42016806007267, 15.987301250275262, 17.203172371690954, 4.756117800021797, 6.800646015991567, 7.321314443872134, 32.51744369868853],
+    [550, 0.2, 0.4535, 0.3, 2, 5, 112.838, 112.838, null, null, null, null, null, null],
+    [550, 0.2, 0.4535, 0.3, 2, 5, 117.744, 119.04130949857779, null, null, null, null, null, null],
+    [550, 0.2, 0.4535, 1, 2, 5, 112.838, 112.838, null, null, null, null, null, null],
+    [550, 0.2, 0.4535, 1, 2, 5, 117.744, 119.04130949857779, null, null, null, null, null, null],
+    [550, 0.2, 0.4535, 10, 5, 5, 110.45792924092686, 111.81736376476275, 5.254550605982106, 6.420050709556003, 12.091250555705873, 12.881371781750422, -8.380698278640985, -3.202191771522499],
+    [550, 0.3, 0.4535, 0.3, 5, 5, 164.42997437598612, 167.07040461818468, 15.491662618104497, 21.01702195237023, 10.108261845695887, 10.35215927334611, 3.9530826361750226, 11.614231434369934],
+    [550, 0.3, 0.4535, 1, 0, 5, null, null, null, null, null, null, null, null],
+    [550, 0.3, 0.4535, 10, 0, 5, null, null, null, null, null, null, null, null]
+  ]
+}

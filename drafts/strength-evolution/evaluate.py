@@ -1,8 +1,8 @@
 # ruff: noqa: E501
 """Exponent and activation energy of stress relaxation in 9 to 12 % Cr steels, criteria P12 to P15.
 
-`python3 evaluate.py` prints the tables, `--write` puts them into README.md between their marks.
-`--page` puts the data of the figures into theory.html. The present theory.html has the text before the
+`uv run evaluate.py` prints the tables and compares those that the textbook shows with results/. `--write`
+writes them. `--page` puts the data of the figures into theory.html. The present theory.html has the text before the
 corrections and needs the former keys `local`, `energies` and `limit`, so that it has to be rewritten first.
 """
 
@@ -18,6 +18,7 @@ from pathlib import Path
 import numpy as np
 import timescales
 from common.constants import GAS, KELVIN, modulus
+from common.results import Table, keep
 from scipy.optimize import least_squares
 
 HERE = Path(__file__).parent
@@ -191,9 +192,8 @@ def exponents(pipe: Pipe) -> str:
     return "\n".join(lines)
 
 
-def other_products() -> list[list[str]]:
-    """Exponents of the minimum creep rate of P92 at 650 °C up to 125 MPa from other authors:
-    reference in [1], number of tests, range of stress in MPa, exponent."""
+def other_products() -> Table:
+    """Exponents of the minimum creep rate of P92 at 650 °C up to 125 MPa from other authors."""
     groups = defaultdict(list)
     for row in read("p92-minimum.csv"):
         groups[row["reference"]].append([float(row["stress"]), float(row["rate"])])
@@ -202,26 +202,34 @@ def other_products() -> list[list[str]]:
         x, y = np.log(np.array(sorted(groups[k]))).T
         n, c = np.polyfit(x, y, 1)
         error = math.sqrt(np.sum((y - n * x - c) ** 2) / (len(x) - 2) / np.sum((x - x.mean()) ** 2))
-        stresses = f"{min(groups[k])[0]:.0f} to {max(groups[k])[0]:.0f}"
-        found.append([k, str(len(x)), stresses, f"{n:.1f} ± {error:.1f}".replace("-", "−")])
-    return found
+        found.append([k, len(x), min(groups[k])[0], max(groups[k])[0], n, error])
+    return Table(
+        "Exponent of the minimum creep rate of other P92 products at 650 °C up to 125 MPa, from the tests "
+        "that are plotted in Fig. 7 of Khayatzadeh et al. (2017)",
+        {
+            "reference in the source": "",
+            "tests": "none",
+            "lowest stress": "MPa",
+            "highest stress": "MPa",
+            "exponent": "none",
+            "standard error": "none",
+        },
+        found,
+    )
 
 
 def published() -> str:
     words = [
-        f"{n} (Ref. {k} of [1], {tests} tests, {stresses} MPa)"
-        for k, tests, stresses, n in other_products()
+        f"{n:.1f} ± {error:.1f} (Ref. {k} of [1], {tests} tests, {low:.0f} to {high:.0f} MPa)"
+        for k, tests, low, high, n, error in other_products().rows
     ]
+    words = [w.replace("-", "−") for w in words]
     return f"Minimum creep rates of other authors on other P92 products at 650 °C, plotted in Fig. 7 of [1], give the exponents {', '.join(words)}. The errors contain the scatter of these few tests. The fits of [1] to all sources have exponents of 3.3 from 40 to 85 MPa, 5.8 from 85 to 140 MPa and 22 above."
 
 
-def states(pipe: Pipe) -> tuple[str, list]:
-    """Method of equal state."""
-    lines = [
-        "| Stress, MPa | Relaxation test | n_r | Creep rate, 1/h | Relative to the minimum | Time in the relaxation test and in the creep test, h | d ln R/dε of the creep curve | n_i | Used |",
-        "|---|---|---|---|---|---|---|---|---|",
-    ]
-    found = []
+def states(pipe: Pipe) -> tuple[list[list], list]:
+    """Method of equal state: the rows of the table, and the points with their local values."""
+    rows, found = [], []
     for stress, creep in sorted(pipe.creep.items(), reverse=True):
         for test, curve in pipe.relaxation.items():
             here = local(relaxing(curve), stress)
@@ -230,11 +238,10 @@ def states(pipe: Pipe) -> tuple[str, list]:
             stiff = pipe.stiffness[test]
             rate = here["rate"] / stiff
             when = creep.when(rate)
-            row = f"| {stress} | {test} | {here['n']:.1f} ± {here['error']:.1f} | {power(rate)} | {two(rate / pipe.minimum[stress])} |"
+            start = [stress, test, here["n"], here["error"], rate, rate / pipe.minimum[stress]]
+            start += [here["hours"], when]
             if when is None:
-                lines.append(
-                    f"{row} {two(here['hours'])}, - | - | - | no, rate outside the creep curve |"
-                )
+                rows.append([*start, *[None] * 4, "no, rate outside the creep curve"])
                 found.append((stress, test, here, rate, None, None, None, False))
                 continue
             slopes = [creep.slope(when), creep.second(when)]
@@ -245,11 +252,36 @@ def states(pipe: Pipe) -> tuple[str, list]:
             why = "yes" if good else "no, not determined"
             if sides < ENOUGH:
                 why = f"no, {sides} point of the creep curve at shorter times"
-            lines.append(
-                f"{row} {two(here['hours'])}, {two(when)} | {slopes[0]:.0f} or {slopes[1]:.0f} | {np.mean(values):.1f} ± {error:.1f} | {why} |"
-            )
+            rows.append([*start, *slopes, np.mean(values), error, why])
             found.append((stress, test, here, rate, when, np.mean(values), error, good))
-    return "\n".join(lines), found
+    return rows, found
+
+
+def equal_state(rows: list[list], spread: dict) -> Table:
+    """The table of `states`, with the lowest and the highest n_i of `ranges`."""
+    limits = {k: [min(v), max(v)] for k, v in spread["n_i"].items()}
+    return Table(
+        "Method of equal state for the P92 pipe at 650 °C: exponent n_r along the relaxation curve, and n_i "
+        "at constant state from a relaxation test and a creep test with the same stress and creep rate",
+        {
+            "stress": "MPa",
+            "relaxation test": "",
+            "n_r": "none",
+            "standard error of n_r": "none",
+            "creep rate": "1/h",
+            "creep rate over the minimum creep rate": "none",
+            "time in the relaxation test": "h",
+            "time in the creep test": "h",
+            "d ln R/dε of the creep curve, from the fit": "none",
+            "d ln R/dε of the creep curve, from the points nearby": "none",
+            "n_i": "none",
+            "standard error of n_i": "none",
+            "used": "",
+            "lowest n_i, other ranges and rates": "none",
+            "highest n_i, other ranges and rates": "none",
+        },
+        [[*row, *limits.get((row[0], row[1]), [None, None])] for row in rows],
+    )
 
 
 WIDTHS = (1.1, 1.15, 1.2, 1.3, 1.4, 1.5)
@@ -279,32 +311,37 @@ def ranges(pipe: Pipe, found: list) -> tuple[str, dict]:
     )
 
 
-def laws(pipe: Pipe) -> tuple[str, list]:
+def laws(pipe: Pipe) -> Table:
     """Creep rate of the relaxation tests, relative to that of a creep test at the same stress."""
-    lines = [
-        "| Stress, MPa | Relaxation test | Time, h | Creep strain, % | at the same strain | at the same time | at the minimum creep rate |",
-        "|---|---|---|---|---|---|---|",
-    ]
-    ratios = []
+    rows = []
     for stress, creep in sorted(pipe.creep.items(), reverse=True):
         for test, curve in pipe.relaxation.items():
             here = local(relaxing(curve), stress)
             if here is None:
                 continue
-            rate = here["rate"] / pipe.stiffness[test]
+            rate, t = here["rate"] / pipe.stiffness[test], here["hours"]
             strain = (curve[0, 1] - stress) / pipe.stiffness[test]
             same = creep.at_strain(strain)
-            t = here["hours"]
-            cells = [
-                f"{rate / creep.rate(same):.2f}" if same else "-",
-                f"{rate / creep.rate(t):.2f}" if creep.t[0] < t < creep.t[-1] else "-",
-                two(rate / pipe.minimum[stress]),
+            ratios = [
+                rate / creep.rate(same) if same else None,
+                rate / creep.rate(t) if creep.t[0] < t < creep.t[-1] else None,
+                rate / pipe.minimum[stress],
             ]
-            lines.append(
-                f"| {stress} | {test} | {two(t)} | {100 * strain:.3f} | {' | '.join(cells)} |"
-            )
-            ratios += [float(c) for c in cells[:2] if c != "-"]
-    return "\n".join(lines), ratios
+            rows.append([stress, test, t, 100 * strain, *ratios])
+    return Table(
+        "Creep rate in the relaxation tests on the P92 pipe at 650 °C, relative to that of the creep test at the "
+        "same stress",
+        {
+            "stress": "MPa",
+            "relaxation test": "",
+            "time": "h",
+            "creep strain": "%",
+            "ratio at the same creep strain": "none",
+            "ratio at the same time": "none",
+            "ratio to the minimum creep rate": "none",
+        },
+        rows,
+    )
 
 
 def others() -> dict[str, np.ndarray]:
@@ -462,14 +499,11 @@ def groups(stresses: list[float]) -> list[list[float]]:
     return found
 
 
-def meetings() -> tuple[str, dict]:
-    """All pairs of relaxation tests of [2] at one temperature, with other first times and widths of the fit."""
+def meetings() -> tuple[Table, str]:
+    """All pairs of relaxation tests of [2] at one temperature, with other first times and widths of the fit:
+    the pairs with a common point, and what is said about the others."""
     about = {r["test"]: r for r in read("relaxation.csv") if r["source"] == "[2]"}
-    lines = [
-        "| T, °C | Total strain, % | Points after, h | Common point found | Stress, MPa | n_r, first test | n_r, second test | Difference in standard errors |",
-        "|---|---|---|---|---|---|---|---|",
-    ]
-    names, found, never, vague, sides, whole, fits = list(about), {}, [], [], [], others(), {}
+    names, lines, never, vague, sides, whole, fits = list(about), [], [], [], [], others(), {}
     for i, first in enumerate(names):
         for second in names[i + 1 :]:
             if about[first]["celsius"] != about[second]["celsius"]:
@@ -482,8 +516,6 @@ def meetings() -> tuple[str, dict]:
             sets = [every(t) for t in STARTS]
             strain = " and ".join(about[k]["strain_percent"] for k in (first, second))
             celsius = about[first]["celsius"]
-            for start, rows in zip(STARTS, sets, strict=True):
-                found[first, second, start] = rows
             if not any(r["points"] for rows in sets for r in rows):
                 values = [v for rows in sets for r in rows for v in r["ratio"]]
                 never.append((celsius, strain, values))
@@ -498,21 +530,13 @@ def meetings() -> tuple[str, dict]:
             for start, rows in zip(STARTS, sets, strict=True):
                 met = [r for r in rows if r["points"]]
                 points = [p for r in met for p in r["points"]]
-                places = groups([p[0] for p in points])
-                cells = " and ".join(span(g, 0) for g in places) or "-"
-                if len(places) == 1:
-                    one, other = ([p[1][j]["n"] for p in points] for j in (0, 1))
-                    cells += (
-                        f" | {span(one)} | {span(other)} | {span([apart(p[1]) for p in points])}"
-                    )
-                else:
-                    cells += " | not determined" * 3 if places else " | - | - | -"
                 if len(met) == len(WIDTHS[1:]):
                     low, high = (min(r["sides"][j] for r in met) for j in (0, 1))
                     sides.append(f"{low:.1f} and {high:.1f} ({strain} %, points after {start} h)")
-                lines.append(
-                    f"| {celsius} | {strain} | {start} | {len(met)} of {len(WIDTHS[1:])} widths | {cells} |"
-                )
+                known = int(celsius), *(float(about[k]["strain_percent"]) for k in (first, second))
+                lines += [
+                    [*known, start, len(met), len(WIDTHS[1:]), *place] for place in places(points)
+                ]
     words = "; ".join(
         f"{strain} % at {celsius} °C ({span(values, 2) if values else 'no common range of stress'})"
         for celsius, strain, values in never
@@ -522,7 +546,42 @@ def meetings() -> tuple[str, dict]:
     text = f"No common point was found for the other pairs. In brackets, the ratio of the rates, second to first test: {words}."
     if vague:
         text += f" This result depends on the limit of {KNOWN}. Without it, the order of the rates changes for the pair {'; '.join(vague)}. The rates are not known well enough there for a conclusion."
-    return "\n\n".join(["\n".join(lines), rule, reach, text]), found
+    limits = {
+        f"{end} {quantity}": unit
+        for quantity, unit in (
+            *(("stress of the common point", "MPa"), ("n_r, first test", "none")),
+            *(("n_r, second test", "none"), ("difference of the two", "standard errors")),
+        )
+        for end in ("lowest", "highest")
+    }
+    table = Table(
+        "Pairs of relaxation tests on Grade 91 (JAEA) that have the same stress and rate at a common point. A pair "
+        "with two groups of common points has two rows, and its slopes are not given",
+        {
+            "temperature": "°C",
+            "total strain, first test": "%",
+            "total strain, second test": "%",
+            "points used after": "h",
+            "widths with a common point": "none",
+            "widths tried": "none",
+            **limits,
+        },
+        lines,
+    )
+    return table, "\n\n".join([rule, reach, text])
+
+
+def places(points: list) -> list[list]:
+    """The groups of common points: lowest and highest stress, slopes and difference. The slopes belong to one
+    group only."""
+    stresses = groups([p[0] for p in points])
+    if not stresses:
+        return [[None] * 8]
+    if len(stresses) > 1:
+        return [[min(g), max(g), *[None] * 6] for g in stresses]
+    one, other = ([p[1][j]["n"] for p in points] for j in (0, 1))
+    values = stresses[0], one, other, [apart(p[1]) for p in points]
+    return [[f(v) for v in values for f in (min, max)]]
 
 
 def drift() -> tuple[float, float]:
@@ -661,20 +720,29 @@ def prediction() -> str:
     return "\n".join(lines).replace("-", "−").replace("−−−", "---").replace("EFU−", "EFU-")
 
 
-def tables() -> dict[str, str]:
-    pipe = Pipe()
-    state, found = states(pipe)
+def results(pipe: Pipe) -> dict[str, Table]:
+    """The tables that the textbook shows."""
+    rows, found = states(pipe)
+    return {
+        "equal-state": equal_state(rows, ranges(pipe, found)[1]),
+        "creep-rate-ratios": laws(pipe),
+        "common-points": meetings()[0],
+        "other-products": other_products(),
+    }
+
+
+def tables(pipe: Pipe) -> dict[str, str]:
+    """The other tables and sentences of record.md."""
+    _, found = states(pipe)
     energy, pairs = energies()
     words, spread = ranges(pipe, found)
     return {
         "minimum": exponents(pipe),
         "published": published(),
-        "states": state,
         "ranges": words,
-        "laws": laws(pipe)[0],
         "prediction": prediction(),
         "grade 91": grade91(),
-        "meetings": meetings()[0],
+        "meetings": meetings()[1],
         "steady": steady(),
         "energies": energy,
         "heats": timescales.heat_table()[0],
@@ -702,7 +770,7 @@ def figures() -> dict:
     pipe = Pipe()
     _, found = states(pipe)
     _, spread = ranges(pipe, found)
-    _, ratios = laws(pipe)
+    ratios = [v for row in laws(pipe).rows for v in row[4:6] if v]
     everything = [n for v in spread["n_i"].values() for n in v]
     lower = [1 / v for v in ratios if v < 1]
     _, crossed = crossing()
@@ -769,32 +837,27 @@ def brief(x):
     return float(f"{x:.4g}") if isinstance(x, float) else x
 
 
+def page() -> None:
+    """Puts the numbers of the graphs into theory.html."""
+    path = HERE / "theory.html"
+    block = f"/* data */\n{json.dumps(brief(figures()), ensure_ascii=False)}\n/* end of data */"
+    text = path.read_text(encoding="utf-8")
+    text, count = re.subn(
+        r"/\* data \*/\n.*?/\* end of data \*/", lambda m: block, text, flags=re.S
+    )
+    if count != 1:
+        raise SystemExit("theory.html: no place for the data")
+    path.write_text(text, encoding="utf-8")
+
+
 def main() -> None:
-    parts = tables()
-    if not {"--write", "--page"} & set(sys.argv):
-        for name, text in parts.items():
-            print(f"{name}\n{text}\n")
-        return
-    page = HERE / "README.md"
-    text = page.read_text(encoding="utf-8")
-    for name, part in parts.items():
-        pattern = rf"(<!-- {re.escape(name)} -->\n).*?(<!-- end of {re.escape(name)} -->)"
-        text, count = re.subn(
-            pattern, lambda m, part=part: f"{m[1]}{part}\n{m[2]}", text, flags=re.S
-        )
-        if count != 1:
-            raise SystemExit(f"README.md: {count} places for {name}")
-    page.write_text(text, encoding="utf-8")
-    page = HERE / "theory.html"
     if "--page" in sys.argv:
-        block = f"/* data */\n{json.dumps(brief(figures()), ensure_ascii=False)}\n/* end of data */"
-        text = page.read_text(encoding="utf-8")
-        text, count = re.subn(
-            r"/\* data \*/\n.*?/\* end of data \*/", lambda m: block, text, flags=re.S
-        )
-        if count != 1:
-            raise SystemExit("theory.html: no place for the data")
-        page.write_text(text, encoding="utf-8")
+        page()
+        return
+    pipe = Pipe()
+    for name, text in tables(pipe).items():
+        print(f"{name}\n{text}\n")
+    keep(__file__, results(pipe), "--write" in sys.argv)
 
 
 if __name__ == "__main__":
