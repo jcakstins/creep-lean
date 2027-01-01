@@ -1,6 +1,6 @@
 """Puts the numbers into theory.html. They come from compare.py, data and README.md.
 
-Run `compare.py --write` and `two_speeds.py --write` first.
+Run `compare.py --write`, `changes.py --write` and `two_speeds.py --write` first.
 
     python theory.py --write
 """
@@ -15,7 +15,9 @@ import re
 import sys
 from pathlib import Path
 
+import changes
 import compare
+import numpy as np
 
 HERE = Path(__file__).parent
 
@@ -66,13 +68,40 @@ def data() -> dict:
         ]
         for r in compare.ranges()
     ]
-    return {"products": products, "speeds": speeds, "pairs": pairs, "ranges": ranges}
+    return {"products": products, "speeds": speeds, "pairs": pairs, "ranges": ranges} | history()
+
+
+def history() -> dict:
+    """Tests with increments of stress, and ratios after a previous exposure of heat 30394."""
+    steps: dict[str, list] = {}
+    for (t, s), r in changes.specimens().items():
+        if t > 650:
+            steps.setdefault(f"{t:.0f}", []).append([round(s), digits(r["rate"]), digits(r["n"])])
+    fits = {p: changes.Softening(*v) for p, v in compare.grade91().items()}
+    tube = fits["tube"]
+    groups: dict[tuple, list] = {}
+    for heat, aged, hours, celsius, stress, ratio, _ in changes.exposures(fits)[1]:
+        if heat == "30394" and aged == celsius:
+            groups.setdefault((aged, hours), []).append([round(stress), digits(ratio)])
+    aged = []
+    for (t, h), points in groups.items():
+        k, stresses = t + compare.KELVIN, [s for s, _ in points]
+        curve = [
+            [round(s, 1), digits(tube.factor(k, s, (k, h), changes.HOURS[1]))]
+            for s in np.geomspace(min(stresses), max(stresses), 9)
+        ]
+        aged.append({"name": f"{h:,} h at {t} °C", "points": points, "curve": curve})
+    return {"steps": steps, "aged": aged, "error": digits(math.sqrt(2) * tube.scatter)}
 
 
 def verdicts() -> str:
-    """Table 9 of README.md in HTML, without the label of each criterion."""
-    page = (HERE / "README.md").read_text(encoding="utf-8")
-    lines = re.search(r"<!-- verdict -->\n(.*?)\n<!--", page, re.DOTALL)[1].splitlines()
+    """Tables 10 and 14 of README.md in HTML, without the label of each criterion."""
+    page = (HERE / "README.md").read_text(encoding="utf-8").replace("[9]", "Hayakawa et al.")
+    first, second = (
+        re.search(rf"<!-- {key} -->\n(.*?)\n<!--", page, re.DOTALL)[1].splitlines()
+        for key in ("verdict", "criteria")
+    )
+    lines = first + second[2:]
     rows = [
         [
             html.escape(c.strip().replace("**", "")).replace("θ_μ", "θ<sub>μ</sub>")

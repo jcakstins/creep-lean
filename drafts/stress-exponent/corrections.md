@@ -43,3 +43,8 @@ The table numbers are those of the present [README.md](README.md).
 26. missing conditions of Theorem 7 (e), a test of the tubes at 725 °C that had been left out without notice, and the title.
 
 The corrections 20 to 26 have not been reviewed again. The simulation with several sizes of the cell was calculated after the reviews. For S = 100 and cells with L = 22 and 30 its values agree with the independent runs of the second review.
+
+**Tests with changes of stress and with previous exposure** (Theorems 13 and 14, Tables 11 to 14, added after the fourth review):
+
+27. the conclusion that a strength depending on temperature only, and two parallel power laws, remain compatible with Grade 91. This holds for the minimum creep rates, but tests with increments of stress exclude both for the T91 tube examined. Description (iii) is now interpreted by Theorem 14, in which the strength follows the stress;
+28. the statement that Theorem 7 (a) predicts ΔQ₀/Δn₀ = θ_μ as the distinguishing test for class (e). The exponent after increments of stress shows no trend with stress, so that the ratio is not determined. The test is now Q_i = Q₀.

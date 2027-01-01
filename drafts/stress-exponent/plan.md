@@ -157,3 +157,14 @@ All constants except C are those of the fits of Table 1. C = 0.65 % is the produ
 - Classes (a) to (d) are excluded if R_a/R exceeds 1.5 at every stress from 120 MPa.
 - Description (v) with the constants of a product is excluded for that product if R_a/R from 120 MPa is below the value for C = 2.3 %.
 - For another exposure, the values are calculated with the same program before the rates are compared.
+
+## Eighth amendment: evaluation after the data had been read
+
+**Correction of the seventh amendment.** Criterion P10a was committed before Hayakawa et al. (2003) was found and opened. It is therefore a criterion written in advance. Chosen after the values had been read were the geometric mean of n_i over all strains of a specimen, the use of the lowest recovered creep rate for n_m, and the error of n_m from the scatter of description (v) for tubes.
+
+**Additions that were not written in advance.**
+
+- The limit C = 2.3 % of P11 is too low for the heats of ORNL-6303, where the product of the minimum creep rate and the time to rupture is 3.0 to 6.4 %. Description (v) is therefore also evaluated with C as a free constant.
+- P11 considers stresses from 120 MPa only. The ratios at 649 °C and 76 to 103 MPa are evaluated in addition.
+- The bound of Theorem 13 (c) was derived after the rates had been read.
+- For 193 MPa no rate without exposure is available. The reference is the specimen exposed at 482 °C, because this exposure had no effect at 159 MPa.

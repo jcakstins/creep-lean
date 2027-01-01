@@ -394,6 +394,79 @@ theorem twoStressesSoftening {k QD Qc θ β η₁ η₂ n₁ n₂ Q₁ Q₂ : �
       _ = _ := by rw [a]
   linarith [one h₁, one h₂]
 
+/-! ## Rapid change of stress or temperature, and previous exposure -/
+
+/-- **Theorem 13 (a).** Rate after a rapid change, in the class of Theorem 7 (e). The strength keeps the value that it
+had before the change, `H` at `L x T + Qc/(Rg T)`. The exponent from the rates before and after the change is
+`(1 + β η) n` and the activation energy `(1 + β η) Q - β η Qc`, where `n` and `Q` belong to the minimum creep rate. -/
+theorem rapidChange {k : ℝ} {d s F H : ℝ → ℝ} {L : ℝ → ℝ → ℝ} {x T Rg QD Qc θ β η n Q : ℝ} (hR : Rg ≠ 0)
+    (hT : T ≠ 0)
+    (hx : ∀ᶠ y in 𝓝 x, L y T = d T + k * y + F (y - s T - H (L y T + Qc / (Rg * T))))
+    (ht : ∀ᶠ t in 𝓝 T, L x t = d t + k * x + F (x - s t - H (L x t + Qc / (Rg * t))))
+    (hF : HasDerivAt F β (x - s T - H (L x T + Qc / (Rg * T))))
+    (hH : HasDerivAt H η (L x T + Qc / (Rg * T)))
+    (hd : HasDerivAt d (QD / (Rg * T ^ 2)) T) (hs : HasDerivAt s (-θ / (Rg * T ^ 2)) T)
+    (h : Apparent L Rg x T n Q) :
+    Apparent (fun y t => d t + k * y + F (y - s t - H (L x T + Qc / (Rg * T)))) Rg x T
+      ((1 + β * η) * n) ((1 + β * η) * Q - β * η * Qc) := by
+  obtain ⟨e₁, e₂⟩ := softening hR hT hx ht hF hH hd hs h
+  set z := H (L x T + Qc / (Rg * T))
+  rw [e₁, e₂]
+  constructor
+  · have a := (((hasDerivAt_id' x).const_mul k).const_add (d T)).add
+      (HasDerivAt.comp (h := fun y => y - s T - z) x hF (((hasDerivAt_id' x).sub_const (s T)).sub_const z))
+    exact a.congr_deriv (by ring)
+  · have a := (hd.add_const (k * x)).add
+      (HasDerivAt.comp (h := fun t => x - s t - z) T hF ((hs.const_sub x).sub_const z))
+    exact a.congr_deriv (by ring)
+
+/-- **Theorem 13 (b).** Previous exposure. At one stress and temperature, let the logarithm `g w` of the rate not
+decrease with the exposure `w`, and let the duration `τ` of a test not increase with its rate. A previous exposure
+`t ≥ 0` does not decrease the rate. -/
+theorem exposure {g τ : ℝ → ℝ} {t L₀ L : ℝ} (hg : MonotoneOn g (Ioi 0)) (hτ : Antitone τ) (pos : ∀ y, 0 < τ y)
+    (ht : 0 ≤ t) (h₀ : L₀ = g (τ L₀)) (h : L = g (t + τ L)) : L₀ ≤ L := by
+  by_contra! lt
+  have a : τ L₀ ≤ t + τ L := (hτ lt.le).trans (by linarith)
+  have b := hg (pos L₀) (lt_of_lt_of_le (pos L₀) a) a
+  rw [← h₀, ← h] at b
+  exact absurd b (not_le.2 lt)
+
+/-- **Theorem 13 (c).** Bound from tests with previous exposure, without a fit. `G x w` is the logarithm of the rate at
+the stress `exp x` and the exposure `w`, and does not decrease with `w`. If the exposure at the higher stress is not
+shorter than that at the lower stress, the exponent at the constant exposure `w₁` is, at a stress between them, at most
+the exponent from the two rates. -/
+theorem bound {G : ℝ → ℝ → ℝ} {x₁ x₂ w₁ w₂ L₁ L₂ : ℝ} (hx : x₁ < x₂) (hw : w₁ ≤ w₂) (hG : MonotoneOn (G x₂) (Icc w₁ w₂))
+    (hd : ∀ x ∈ Icc x₁ x₂, DifferentiableAt ℝ (fun x => G x w₁) x) (h₁ : L₁ = G x₁ w₁) (h₂ : L₂ = G x₂ w₂) :
+    ∃ x ∈ Ioo x₁ x₂, deriv (fun x => G x w₁) x ≤ (L₂ - L₁) / (x₂ - x₁) := by
+  obtain ⟨x, m, e⟩ := exists_deriv_eq_slope (fun x => G x w₁) hx
+    (fun x hx => (hd x hx).continuousAt.continuousWithinAt)
+    (fun x hx => (hd x (Ioo_subset_Icc_self hx)).differentiableWithinAt)
+  refine ⟨x, m, ?_⟩
+  rw [e, h₁, h₂]
+  have := hG (left_mem_Icc.2 hw) (right_mem_Icc.2 hw) hw
+  exact div_le_div_of_nonneg_right (by linarith) (sub_pos.2 hx).le
+
+/-- **Theorem 14.** Strength determined by the ratio of the stress and a strength `s(T)`, for example through the
+dislocation substructure: its logarithm is `s + g (x - s)`. The exponent of the minimum creep rate is `k + β (1 - γ)`, that
+after a rapid change of stress is `k + β`, and the activation energy and the exponent of the minimum creep rate satisfy
+Theorem 3 with the `θ` of `s`. -/
+theorem substructure {k : ℝ} {d s F g : ℝ → ℝ} {x T Rg QD θ β γ n Q : ℝ} (hR : Rg ≠ 0) (hT : T ≠ 0)
+    (hF : HasDerivAt F β (x - s T - g (x - s T))) (hg : HasDerivAt g γ (x - s T))
+    (hd : HasDerivAt d (QD / (Rg * T ^ 2)) T) (hs : HasDerivAt s (-θ / (Rg * T ^ 2)) T)
+    (h : Apparent (fun x T => d T + k * x + F (x - s T - g (x - s T))) Rg x T n Q) :
+    n = k + β * (1 - γ) ∧ HasDerivAt (fun y => d T + k * y + F (y - s T - g (x - s T))) (k + β) x ∧
+      Q - QD = θ * (n - k) := by
+  have a : HasDerivAt (fun u => F (u - g u)) (β * (1 - γ)) (x - s T) :=
+    HasDerivAt.comp (h := fun u => u - g u) (x - s T) hF ((hasDerivAt_id' _).sub hg)
+  refine ⟨?_, ?_, line (F := fun u => F (u - g u)) hR hT a.differentiableAt hd hs h⟩
+  · have b := (((hasDerivAt_id' x).const_mul k).const_add (d T)).add
+      (HasDerivAt.comp (h := fun y => y - s T) x a ((hasDerivAt_id' x).sub_const (s T)))
+    have := h.stress.unique b
+    linarith
+  · have b := (((hasDerivAt_id' x).const_mul k).const_add (d T)).add (HasDerivAt.comp
+      (h := fun y => y - s T - g (x - s T)) x hF (((hasDerivAt_id' x).sub_const (s T)).sub_const _))
+    exact b.congr_deriv (by ring)
+
 /-! ## Dependence on stress at constant temperature -/
 
 /-- **Theorem 8.** Mean exponent of a transition. `f` is the logarithm of the rate as a function of the logarithm of
@@ -886,6 +959,73 @@ example {x₁ x₂ z₁ z₂ : ℝ}
       exact softLaw_deriv (exp_pos z).ne')
     (arrhenius 488 (by norm_num)) (by simpa using arrhenius (-6) (T := 850) (by norm_num)) (softApparent h)
   exact twoStressesSoftening (by norm_num) (one h₁) (one h₂)
+
+/-- Theorem 13 (a). The steel of the example of Theorem 7 (e): after a rapid change the exponent is 10 and the
+activation energy 530 kJ/mol at every stress. -/
+example {x z : ℝ} (h : -488 / (0.008314 * 850) + 10 * x - 7 * (6 / (0.008314 * 850)) + 230 / (0.008314 * 850) = z) :
+    Apparent (fun y t => -488 / (0.008314 * t) + 3 * y
+      + (fun u => 7 * u) (y - 6 / (0.008314 * t) - softLaw (softRate x 850 + 230 / (0.008314 * 850))))
+      0.008314 x 850 10 530 := by
+  have a := rapidChange (k := 3) (d := fun T => -488 / (0.008314 * T)) (s := fun T => 6 / (0.008314 * T))
+    (F := fun u => 7 * u) (H := softLaw) (L := softRate) (Qc := 230) (QD := 488) (θ := 6) (β := 7)
+    (η := ((exp z)⁻¹ - 1) / 7) (Rg := 0.008314) (T := 850) (x := x)
+    (by norm_num) (by norm_num) (Eventually.of_forall fun y => softRate_eq y 850)
+    (Eventually.of_forall fun t => softRate_eq x t) (by simpa using (hasDerivAt_id' (𝕜 := ℝ) _).const_mul 7)
+    (by
+      have e : softRate x 850 + 230 / (0.008314 * 850) = exp z := by
+        simp only [softRate, h]; ring
+      rw [e]
+      exact softLaw_deriv (exp_pos z).ne')
+    (arrhenius 488 (by norm_num)) (by simpa using arrhenius (-6) (T := 850) (by norm_num)) (softApparent h)
+  have p := (exp_pos z).ne'
+  have e₁ : (1 + 7 * (((exp z)⁻¹ - 1) / 7)) * (10 * exp z) = 10 := by field_simp; ring
+  have e₂ : (1 + 7 * (((exp z)⁻¹ - 1) / 7)) * (230 + 300 * exp z) - 7 * (((exp z)⁻¹ - 1) / 7) * 230 = 530 := by
+    field_simp; ring
+  exact ⟨a.stress.congr_deriv e₁, a.heat.congr_deriv (by rw [e₂])⟩
+
+/-- Theorem 13 (b). The rate is proportional to the exposure. A previous exposure of 1.5 times the duration of the
+test without exposure doubles the rate. -/
+example : (0 : ℝ) ≤ log 2 := by
+  refine exposure (g := log) (τ := fun y => exp (-y)) (t := 3 / 2)
+    (fun a ha b _ h => log_le_log ha h) (fun a b h => exp_le_exp.2 (neg_le_neg h)) (fun y => exp_pos _)
+    (by norm_num) (by simp) ?_
+  rw [exp_neg, exp_log (by norm_num : (0 : ℝ) < 2)]
+  norm_num
+
+/-- Theorem 13 (c). The exponent at constant exposure is 10. The bound from the two rates is `10 + log 2`. -/
+example : ∃ x ∈ Ioo (0 : ℝ) 1, deriv (fun x => 10 * x + log 1) x ≤ (10 + log 2 - 0) / (1 - 0) :=
+  bound (G := fun x w => 10 * x + log w) one_pos (by norm_num : (1 : ℝ) ≤ 2)
+    (fun a ha b _ h => by simpa using log_le_log (lt_of_lt_of_le one_pos ha.1) h) (fun x _ => by fun_prop)
+    (by simp) (by simp)
+
+/-- Theorem 14. Half of a change of the stress is followed by the strength. The exponent is 6.5 for the minimum creep
+rate and 10 after a rapid change, and the activation energy is `280 + 30 (6.5 - 3)`. -/
+theorem followCase : Apparent (fun x T => -280 / (0.008314 * T) + 3 * x
+    + (fun u => 7 * u) (x - 30 / (0.008314 * T) - (fun u => u / 2) (x - 30 / (0.008314 * T))))
+    0.008314 5 850 (13 / 2) 385 where
+  stress := by
+    have u := (hasDerivAt_id (5 : ℝ)).sub_const (30 / (0.008314 * 850))
+    have h := (((hasDerivAt_id (5 : ℝ)).const_mul 3).const_add (-280 / (0.008314 * 850))).add
+      ((u.sub (u.div_const 2)).const_mul 7)
+    rw [show (13 / 2 : ℝ) = 3 * 1 + 7 * (1 - 1 / 2) by norm_num]
+    exact h
+  heat := by
+    have u := (falling (T := 850) (by norm_num)).const_sub 5
+    have h := ((arrhenius 280 (T := 850) (by norm_num)).add_const (3 * 5)).add
+      ((u.sub (u.div_const 2)).const_mul 7)
+    rw [show (385 : ℝ) / (0.008314 * 850 ^ 2) = 280 / (0.008314 * 850 ^ 2)
+      + 7 * (-(-30 / (0.008314 * 850 ^ 2)) - -(-30 / (0.008314 * 850 ^ 2)) / 2) by norm_num]
+    exact h
+
+example : (13 / 2 : ℝ) = 3 + 7 * (1 - 1 / 2) ∧
+    HasDerivAt (fun y : ℝ => -280 / (0.008314 * 850) + 3 * y
+      + (fun u => 7 * u) (y - 30 / (0.008314 * 850) - (fun u => u / 2) (5 - 30 / (0.008314 * 850)))) (3 + 7) 5 ∧
+    (385 : ℝ) - 280 = 30 * (13 / 2 - 3) :=
+  substructure (k := 3) (d := fun T => -280 / (0.008314 * T)) (s := fun T => 30 / (0.008314 * T))
+    (F := fun u => 7 * u) (g := fun u => u / 2) (x := 5) (T := 850) (Rg := 0.008314) (QD := 280) (θ := 30) (β := 7)
+    (γ := 1 / 2) (n := 13 / 2) (Q := 385) (by norm_num) (by norm_num)
+    (((hasDerivAt_id' _).const_mul 7).congr_deriv (by norm_num)) ((hasDerivAt_id' _).div_const 2)
+    (arrhenius 280 (by norm_num)) (falling (by norm_num)) followCase
 
 /-- A power law of creep with the exponent `n` and the activation energy `Q`. -/
 theorem powerApparent (n Q x : ℝ) :
