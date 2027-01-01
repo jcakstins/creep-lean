@@ -133,13 +133,13 @@
     draw({ b, g: c, w }, g) {
       const ni = 3 + b, n = w === "14" ? 3 + b * (1 - c) : (3 + b) / (1 + b * c), q = 1.25, a = g.axes({ x: { from: 0.75, to: 1.5, log: true, ticks: ticks(0.8, 1, 1.25, 1.5), label: "stress [[$sigma]] / [[$sigma]]_{0}" }, y: { from: 0.05, to: 50, log: true, ticks: decades(-1, 1), label: "creep rate [[$rate]] / [[$rate]]([[$sigma]]_{0})" } });
       a.curve(x => x ** n, { colour: "red", width: 3 }).curve(x => x ** ni, { colour: "blue", width: 3 });
-      if (ni - n > 0.6) g.arrow(a.X(q), a.Y(q ** ni) + 9, a.X(q), a.Y(q ** n) - 8, { colour: "ink" });
+      if (w === "14" && ni - n > 0.6) g.arrow(a.X(q), a.Y(q ** ni) + 9, a.X(q), a.Y(q ** n) - 8, { colour: "ink" });
       a.point(1, 1, { colour: "ink" }).point(q, q ** ni, { colour: "blue" }).point(q, q ** n, { colour: "red" });
       a.label(1, 1, g.width < 560 ? "before" : "state before the change", { dx: -8, dy: -14, at: "end" }); a.label(q, q ** ni, "B", { dx: -12, dy: -8, at: "end", bold: true }); a.label(q, q ** n, "C", { dx: 11, dy: 16, bold: true });
     },
-    legend: () => [["line", "blue", "constant microstructure, slope [[$rapidexponent]]"], ["line", "red", "minimum creep rate, slope [[$minexponent]]"], ["dot", "blue", "B: after the change, the microstructure is still that of [[$sigma]]_{0}"], ["dot", "red", "C: the microstructure has adapted to the new stress"]],
+    legend: ({ b, g: c, w }) => [["line", "blue", "constant microstructure, slope [[$rapidexponent]]"], ["line", "red", "minimum creep rate, slope [[$minexponent]]"], ["dot", "blue", "B: after the change, the microstructure is still that of [[$sigma]]_{0}"], ["dot", "red", w === "14" ? "C: the microstructure has adapted to the new stress" : "C: minimum creep rate of a separate test at the higher stress"], ...(w === "14" && b * c > 0.6 ? [["arrow", "ink", "further creep: the strength adapts to the new stress"]] : [])],
     values: ({ b, g: c, w }) => { const ni = 3 + b, n = w === "14" ? 3 + b * (1 - c) : (3 + b) / (1 + b * c); return [[num(ni, 1), "[[$rapidexponent]] = [[$baseexponent]] + β, at constant microstructure"], [num(n, 1), w === "14" ? "[[$minexponent]] = [[$baseexponent]] + β(1 − γ)" : "[[$minexponent]] = ([[$baseexponent]] + β)/(1 + βη)"], [num(1.25 ** (ni - n), 1), "ratio of the creep rates at B and C"]]; },
-    caption: () => "Calculated with [[$baseexponent]] = 3 from Theorem 13 or 14. The stress is increased from [[$sigma]]_{0} to 1.25 [[$sigma]]_{0}. The index i denotes constant microstructure, m the minimum creep rate. For γ = 0 or η = 0 the microstructure does not change and both lines coincide. The figure extends the local slopes to finite changes."
+    caption: ({ g: c, w }) => "Calculated with [[$baseexponent]] = 3 from Theorem 13 or 14. The stress is increased from [[$sigma]]_{0} to 1.25 [[$sigma]]_{0}. The index i denotes constant microstructure, m the minimum creep rate. For γ = 0 or η = 0 the microstructure does not change and both lines coincide. The figure extends the local slopes to finite changes." + (w === "14" || !c ? "" : " In this law the strength only decreases with time. The specimen at B is already weaker than a second specimen at the minimum creep rate C, and further creep does not bring it to C.")
   });
 
   Book.figure("increment-slopes", {
