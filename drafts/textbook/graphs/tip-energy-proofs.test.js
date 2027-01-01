@@ -72,6 +72,13 @@ test("the energy of growth follows from those of creep and of rupture", () => {
   for (const h of cavities) for (const [k, p] of Object.entries(POWERS)) { near(growth(h, k)[0], h.qt[0] - (h.q[0] - h.qt[0]) / p, 1e-3, `${h.name}, ${k}`); near((h.q[0] + p * growth(h, k)[0]) / (1 + p), h.qt[0], 1e-3, "mean"); }
 });
 
+test("the page on two rates says how far the energies of growth lie from the values for diffusion", () => {
+  const { DIFFUSION, MEASURED: { Ni, Cr, Fe } } = load("open-rates.js"), far = (i, x) => { const [q, e] = data("open-energies").cavities[i].growth[0]; return (q - x) / e; }; // p = 2/3, heats 796, 697, 813 and HEDL-2990
+  assert.ok(Math.abs(far(1, DIFFUSION)) < 1 && Math.abs(far(3, DIFFUSION)) < 1 && far(2, DIFFUSION) > 2 && far(0, DIFFUSION) < -2);
+  assert.ok(Math.abs(far(0, Ni[0])) < 2 && Math.abs(far(2, Fe[0])) < 2 && Math.abs(far(0, Cr[0])) > 2 && Math.abs(far(2, Cr[0])) > 2);
+  for (let x = 0; x < 400; x += 0.5) assert.ok(Math.max(Math.abs(far(0, x)), Math.abs(far(2, x))) > 2, `${x} is within two standard errors of both heats`);
+});
+
 test("the flux through the inner circle and the energy consumed between the circles give the flux through the outer one", () => {
   const c = data("crack-tip-energy-curves")["anti-1-4"], at = (r, q) => q[c.r.indexOf(r)]; near(at(1e-1, c.flux) - at(1e-3, c.flux), at(1e-1, c.inside) - at(1e-3, c.inside), 0.03, "balance");
 });
@@ -97,7 +104,7 @@ const uses = (name, word) => new RegExp(`(?<![\\w.])${word.replaceAll(".", "\\."
 const pair = ([from, to]) => `${from} → ${to}`;
 
 test("the arrows of the map are the uses in the Lean proof", () => {
-  // Not drawn, and named in the caption: the weight and the two parts in the later steps, and in step 5 the bound of the weight and the existence of the integral from step 6
+  // Not drawn, and named in the caption: the weight and the two parts in the later steps, in step 5 the bounds of the weight and the existence of its integral from step 6, and in step 3 the existence of the integral from step 5
   // mean_flux_small calls plane_creep_bound only to hand its bound hM on to step 6
   const silent = [["mean", "zero"], ["mean", "rest"], ["mean", "limit"], ["mean", "result"], ["split", "limit"], ["rest", "zero"], ["strain", "limit"]], found = new Set(); assert.deepEqual(proof("mean_flux_small").match(/.*\bhM\b.*/g).map(l => /:= (\w+)/.exec(l)[1]), ["plane_creep_bound", "exists_ringData"]);
   for (const [from, { lemmas, words }] of Object.entries(PROOF)) for (const [to, step] of Object.entries(PROOF)) if (from !== to && step.lemmas.some(name => [...lemmas, ...words].some(word => uses(name, word)))) found.add(pair([from, to]));
@@ -105,8 +112,12 @@ test("the arrows of the map are the uses in the Lean proof", () => {
   assert.match(proof("line_bound"), /h\.small/); assert.match(proof("integral_rotPart"), /\(hi : IntegrableOn \(rotPart/); assert.match(proof("polar_link"), /\(hi : Integrable/);
 });
 
+test("the list of the six conditions keeps a space between its texts at each width", () => {
+  for (let w = 300; w <= 840; w += 4) { const { lines, step } = m.places(w); assert.equal(lines.length, 6); lines.forEach((l, i) => assert.ok(step[i] >= 19 * l.length + 9, `text ${i + 1} at ${w}`)); }
+});
+
 test("the map draws every arrow between its boxes and through no other box, at each width", () => {
-  for (const w of [308, 358, 700, 836]) {
+  for (const w of [308, 358, 480, 600, 644, 700, 760, 836]) {
     const { boxes, arrows } = m.layout(w); assert.equal(arrows.length, m.ARROWS.length);
     for (const { from, to, path: [x1, y1, x2, y2] } of arrows) {
       const a = boxes[from], b = boxes[to], on = (q, x) => x > q.x + 2 && x < q.x + q.w - 2, what = `${from} → ${to} at ${w}`;
