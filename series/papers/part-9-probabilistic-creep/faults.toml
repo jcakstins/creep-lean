@@ -727,3 +727,27 @@ why = "The largest difference is 0.01431 %. A limit has to be rounded outwards, 
 verdict = "repaired"
 severity = "minor"
 now = "to within 0.015 % in the four components."
+
+[[fault]]
+found = "2027-01-01 by a referee of the textbook, chapter on casts"
+was = "which has the shortest lives in the creep tests, shorter than those of cast 796 by a factor of 3.1."
+why = "Cast 187 has shorter lives than cast 807 at 207 MPa. Cast 807 has the shortest lives among the five casts that were tested in strain cycles with a hold."
+verdict = "repaired"
+severity = "minor"
+now = "which has the shortest lives in the creep tests of the casts compared, shorter than those of cast 796 by a factor of 3.1."
+
+[[fault]]
+found = "2027-01-01 by a referee of the textbook, chapter on casts"
+was = "*failure* means that the equivalent creep strain at the position considered reaches $delta$."
+why = "The section on an unknown dependence has its own definitions of the ductility and of failure, and did not say which assumptions of the formulation it retains. The statement on the creep strain needs equal elastic constants, an equal creep strain at time 0, no yielding and a unique solution."
+verdict = "repaired"
+severity = "minor"
+now = "The assumptions of steady operation, of no yielding and of a unique solution (@sec:model) apply."
+
+[[fault]]
+found = "2027-01-01 by a referee of the textbook, chapter on casts"
+was = "was varied with the scatter of repeated fatigue tests, for 20 000 drawn values."
+why = "Two upper ends of the intervals depended on the drawn numbers. For cast 807 and a hold of 60 minutes the stored end was 490. Other draws gave 285 to 898 or no upper end, and integration gives 1240. The text and the figure do not show these ends."
+verdict = "repaired"
+severity = "minor"
+now = "The distribution of the ratio of two damages follows by numerical integration."
