@@ -4156,7 +4156,7 @@
   "file": "drafts/textbook/CrackTipExponentNotes/Example.lean",
   "line": 54,
   "doc": "`criterionHigh` applied to numbers: the constant excess 0.1 satisfies `L' = 5 - 50 L`, with the\nexponent 5 of the adapted rate and the stress that rises by `ln σ = 2`.",
-  "statement": "CrackTipExponentNotes.Example.criterionHigh_applied :\n  (∀ x ∈ Set.Icc 0 2, 0 ≤ 0.1 ∧ Real.exp 0.1 ≤ 1.11) ∧ |(5 * 2 + (0.1 - 0.1)) / 2 - 5| ≤ 0.1 / 2",
+  "statement": "CrackTipExponentNotes.Example.criterionHigh_applied :\n  (∀ x ∈ Set.Icc 0 2, 0 ≤ 0.1 ∧ 0.1 ≤ 0.1 ∧ Real.exp 0.1 ≤ 1.11) ∧\n    |(5 * 2 + (0.1 - 0.1)) / 2 - 5| ≤ 0.1 / 2",
   "rests": [],
   "needs": [
    "x ∈ Set.Icc 0 2"
@@ -4249,7 +4249,7 @@
   "file": "drafts/textbook/CrackTipExponentNotes/Adaptation.lean",
   "line": 100,
   "doc": "**First line of the criterion.** Per unit of `x = ln (σ/σ₀)` the excess changes by `d - P L`,\nwith a group `P` of at least ten times the difference `d` of the exponents on the whole path. If the\nexcess lies between 0 and 0.1 at the start, it does so on the whole path. The rate is then at most\n11 % above the adapted rate, and the mean exponent over an increase of `ln σ` by `X` differs from\nthat of the adapted rate, `m`, by at most `0.1/X`.",
-  "statement": "CrackTipExponentNotes.criterionHigh {L P : ℝ → ℝ} {m d X : ℝ} (hX : 0 < X) (hd : 0 ≤ d)\n  (hL : ∀ x ∈ Set.Icc 0 X, HasDerivAt L (d - P x * L x) x) (start : 0 ≤ L 0) (start' : L 0 ≤ 0.1)\n  (high : ∀ x ∈ Set.Icc 0 X, 10 * d ≤ P x) :\n  (∀ x ∈ Set.Icc 0 X, 0 ≤ L x ∧ Real.exp (L x) ≤ 1.11) ∧ |(m * X + (L X - L 0)) / X - m| ≤ 0.1 / X",
+  "statement": "CrackTipExponentNotes.criterionHigh {L P : ℝ → ℝ} {m d X : ℝ} (hX : 0 < X) (hd : 0 ≤ d)\n  (hL : ∀ x ∈ Set.Icc 0 X, HasDerivAt L (d - P x * L x) x) (start : 0 ≤ L 0) (start' : L 0 ≤ 0.1)\n  (high : ∀ x ∈ Set.Icc 0 X, 10 * d ≤ P x) :\n  (∀ x ∈ Set.Icc 0 X, 0 ≤ L x ∧ L x ≤ 0.1 ∧ Real.exp (L x) ≤ 1.11) ∧\n    |(m * X + (L X - L 0)) / X - m| ≤ 0.1 / X",
   "rests": [],
   "needs": [
    "0 < X",

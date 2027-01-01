@@ -6,7 +6,7 @@ public import RuptureTimeScale.ApparentValues
 # Slopes in the Monkman-Grant diagram
 
 The slopes of the curves of tests in the diagram of `ln tr` against `ln r`, along temperature and
-along stress, and what one relation for all tests says about the factors (Theorems D3 to D6).
+along stress, and what one relation for all tests says about the factors.
 -/
 
 open Real Set Filter
@@ -26,7 +26,7 @@ theorem secant {F G : ℝ → ℝ} {F' G' a : ℝ} (hF : HasDerivAt F F' a) (hG 
   rw [Pi.div_apply, slope_def_field, slope_def_field]
   field_simp
 
-/-- **Theorem D3 (slope along temperature).** With two factors, tests at different temperatures with
+/-- **Slope along temperature.** With two factors, tests at different temperatures with
 the same `σ/s(T)` lie in the diagram of `ln tr` against `ln r` on a curve with the slope `-Q₂/Q₁`.
 The slope is the limit of that of the line through the tests at `1/(R v)` and `1/(R w)`. -/
 theorem slopeTemperature {D₁ D₂ s Φ Θ : ℝ → ℝ} {r tr : ℝ → ℝ → ℝ} {σ v Q₁ Q₂ : ℝ}
@@ -42,7 +42,7 @@ theorem slopeTemperature {D₁ D₂ s Φ Θ : ℝ → ℝ} {r tr : ℝ → ℝ �
   simp only [div_mul_cancel₀ _ creep.strength.self_of_nhds.ne', div_neg] at c
   exact c
 
-/-- **Theorem D4 (slope along stress).** Tests at one temperature lie in the same diagram on a curve
+/-- **Slope along stress.** Tests at one temperature lie in the same diagram on a curve
 with the slope `-nt/n`, where `n` and `nt` are the exponents of the creep rate and of `1/tr` at this
 temperature. No activation energy is used. -/
 theorem slopeStress {r tr : ℝ → ℝ → ℝ} {σ v n nt : ℝ} (hσ : 0 < σ)
@@ -56,8 +56,9 @@ theorem slopeStress {r tr : ℝ → ℝ → ℝ} {σ v n nt : ℝ} (hσ : 0 < σ
   simp only [exp_log hσ, neg_div] at d
   exact d
 
-/-- Theorem D4, constant stress. Tests at one stress and different temperatures lie on a curve with
-the slope `-Qt/Q`, where `Q` and `Qt` are the apparent activation energies at constant stress. -/
+/-- `slopeStress`, constant stress. Tests at one stress and different temperatures lie on a curve
+with the slope `-Qt/Q`, where `Q` and `Qt` are the apparent activation energies at constant stress.
+-/
 theorem slopeConstantStress {r tr : ℝ → ℝ → ℝ} {σ v n Q nt Qt : ℝ} (a : Apparent r σ v n Q)
     (b : Apparent (fun σ v => 1 / tr σ v) σ v nt Qt) (hQ : Q ≠ 0) :
     Tendsto (fun w => (log (tr σ w) - log (tr σ v)) / (log (r σ w) - log (r σ v))) (𝓝[≠] v)
@@ -80,7 +81,7 @@ theorem alongCurve {F G : ℝ → ℝ} {m C F' G' a : ℝ} (hF : HasDerivAt (fun
   have z := ((hF.const_mul m).sub hG).unique ((hasDerivAt_const a (log C)).congr_of_eventuallyEq e)
   linarith
 
-/-- **Theorem D5 (one relation with one exponent).** With two factors, let `r^m tr = C` hold for the
+/-- **One relation with one exponent.** With two factors, let `r^m tr = C` hold for the
 tests near one stress and temperature that have the same `σ/s(T)`, and for those that have the same
 temperature. Let `n` and `nt` be the exponents at constant temperature. Then `Q₂ = m Q₁` and
 `nt = m n`. If `Q₁` and `n` are not zero, `Q₂/Q₁ = nt/n = m`. Apparent activation energies at
@@ -117,8 +118,8 @@ theorem oneExponent {D₁ D₂ s Φ Θ : ℝ → ℝ} {r tr : ℝ → ℝ → �
   exact ⟨e₃, e₂, fun q z =>
     ⟨by rw [e₃, mul_div_cancel_right₀ _ q], by rw [e₂, mul_div_cancel_right₀ _ z]⟩⟩
 
-/-- **Theorem D6 (one relation and one factor).** If the creep rate and `1/tr` have the same factor
-with the activation energy `Q_D ≠ 0`, the relation of Theorem D5 has the exponent `m = 1`, and the
+/-- **One relation and one factor.** If the creep rate and `1/tr` have the same factor with the
+activation energy `Q_D ≠ 0`, the relation of `oneExponent` has the exponent `m = 1`, and the
 exponents `n` and `nt` are equal. -/
 theorem oneFactorExponent {D s Φ Θ : ℝ → ℝ} {r tr : ℝ → ℝ → ℝ} {σ v QD n nt m C : ℝ}
     (creep : Scaled D s Φ r σ v) (life : Scaled D s Θ (fun σ v => 1 / tr σ v) σ v)

@@ -30,8 +30,7 @@ found in the sources read, and may already be known.
 | [Part IX](series/papers/part-9-probabilistic-creep) | [Scatter of creep damage between casts](series/papers/part-9-probabilistic-creep/part-9-probabilistic-creep.pdf) | Analytical model for the scatter of creep damage between casts, distribution-free bounds for untested casts, and comparison with tests on Type 304 stainless steel | VII | In progress |
 <!-- end of index -->
 
-Each paper is a folder with its proofs, its numerical study and its text. The README in the
-folder gives the key results: the main equations, what supports them and their limits.
+Each paper is a folder with its proofs, its numerical study and its text.
 [`series/`](series/README.md) says how they are organised and how to rerun everything.
 
 `papers/topic1-elastic-follow-up/` holds the PDF of Part I at its earlier address, so that old

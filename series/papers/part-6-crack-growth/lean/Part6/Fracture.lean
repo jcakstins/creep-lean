@@ -433,7 +433,7 @@ the range and every stress, exactly when
 
     T ≤ (f(1)·Kmat/(m·σy))²/π.
 
-For a constant factor `m = 2·Y/(3·√3)`, at a third of the wall, which gives `F9`. -/
+For a constant factor and all depths `m = 2·Y/(3·√3)`, at a third of the wall, which gives `F9`. -/
 theorem collapse_first_iff_factor {Y f : ℝ → ℝ} {S : Set ℝ} {m σy Kmat T : ℝ}
     (hS : ∀ x ∈ S, 0 ≤ x ∧ x < 1) (hm0 : 0 < m)
     (hm : IsGreatest ((fun x => Y x * ((1 - x) * √x)) '' S) m) (hY : ∀ x ∈ S, 0 ≤ Y x)
@@ -538,13 +538,13 @@ theorem tubeFactor_greatest :
 
 /-- **F11 (the limit for tubes of Type 316H, as a number).** Take a surface crack in a tube with the
 geometry factor of `tubeFactor`, up to 0.8 of the wall, and the curve `optionCurve`. For Type 316H
-at 550 °C the modulus is 144 GPa, Poisson's ratio 0.3, the proof stress 189 MPa and so the
-constant of the curve 0.6. Then there is one number `k` between 1.88 and 1.89 with this property: in
+at 550 °C the modulus is 146 GPa, Poisson's ratio 0.3, the proof stress 189 MPa and so the
+constant of the curve 0.6. Then there is one number `k` between 1.90 and 1.92 with this property: in
 a wall of `T` mm of a steel with toughness `J` in kJ/m², the ligament yields before the crack
 fractures, for every depth and every stress, exactly when `T ≤ k·J`. -/
-theorem tube_wall_limit : ∃ k : ℝ, 1.88 < k ∧ k < 1.89 ∧ ∀ J T : ℝ, 0 < J → 0 < T →
+theorem tube_wall_limit : ∃ k : ℝ, 1.90 < k ∧ k < 1.92 ∧ ∀ J T : ℝ, 0 < J → 0 < T →
     ((∀ x ∈ Icc (0 : ℝ) 0.8, ∀ σ, 0 ≤ σ → σ ≤ 189 * (1 - x) →
-      tubeFactor x * σ * √(Real.pi * (x * (T / 1000))) / √(144000 * (J / 1000) / (1 - 0.3 ^ 2))
+      tubeFactor x * σ * √(Real.pi * (x * (T / 1000))) / √(146000 * (J / 1000) / (1 - 0.3 ^ 2))
         ≤ optionCurve 0.6 (σ / (189 * (1 - x)))) ↔ T ≤ k * J) := by
   obtain ⟨m, hm, m1, m2⟩ := tubeFactor_greatest
   have hπ := Real.pi_pos
@@ -573,7 +573,7 @@ theorem tube_wall_limit : ∃ k : ℝ, 1.88 < k ∧ k < 1.89 ∧ ∀ J T : ℝ, 
     mul_lt_mul Real.pi_gt_d4 hmsq1.le (by norm_num) hπ.le
   have p2 : Real.pi * m ^ 2 < (3.1416 * 0.4834 ^ 2 : ℝ) :=
     mul_lt_mul Real.pi_lt_d4 hmsq2.le (by positivity) (by norm_num)
-  refine ⟨144000 * c ^ 2 / (0.91 * 189 ^ 2 * Real.pi * m ^ 2 * (3 / 2)), ?_, ?_,
+  refine ⟨146000 * c ^ 2 / (0.91 * 189 ^ 2 * Real.pi * m ^ 2 * (3 / 2)), ?_, ?_,
     fun J T hJ hT => ?_⟩
   · rw [lt_div_iff₀ hden]
     nlinarith
@@ -586,7 +586,7 @@ theorem tube_wall_limit : ∃ k : ℝ, 1.88 < k ∧ k < 1.89 ∧ ∀ J T : ℝ, 
       split_ifs with h1 h2 <;> nlinarith
     have hS : ∀ x ∈ Icc (0 : ℝ) 0.8, 0 ≤ x ∧ x < 1 := fun x hx =>
       ⟨hx.1, lt_of_le_of_lt hx.2 (by norm_num)⟩
-    have hKm : 0 < √(144000 * (J / 1000) / (1 - 0.3 ^ 2)) :=
+    have hKm : 0 < √(146000 * (J / 1000) / (1 - 0.3 ^ 2)) :=
       Real.sqrt_pos.2 (div_pos (by positivity) (by norm_num))
     rw [collapse_first_iff_factor (f := optionCurve 0.6) hS hm0 hm hY (by norm_num) hKm
       (by positivity) hf0 fun x hx => optionCurve_antitoneOn (by norm_num) hx.1 zero_le_one hx.2]

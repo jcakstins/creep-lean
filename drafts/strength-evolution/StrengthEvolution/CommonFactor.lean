@@ -5,8 +5,8 @@ public import Mathlib
 /-!
 # Common factor of all rates, and strength of the initial state
 
-Two tests whose rates differ by one factor (Theorem 6), one factor together with one scale of
-strength (Theorem 11), and the effect of the strength of the initial state (Theorem 7).
+Two tests whose rates differ by one factor (`commonFactor`), one factor together with one scale of
+strength (`oneScale`), and the effect of the strength of the initial state (`initial`).
 -/
 
 open Real Set Filter
@@ -24,7 +24,7 @@ theorem scaled {G : V → V} {X : ℝ → V} {ρ : V → ℝ} {D : ℝ} (hX : �
       ∀ t, D * ρ (X (D * t)) * t = ρ (X (D * t)) * (D * t) :=
   ⟨fun t => (hX (D * t)).scomp t (by simpa using (hasDerivAt_id t).const_mul D), fun _ => by ring⟩
 
-/-- **Theorem 6 (common factor).** `X` and `Y` are the states of two creep tests, creep strain
+/-- **Common factor.** `X` and `Y` are the states of two creep tests, creep strain
 included, with the same stress and the same initial state. All rates of change are proportional to
 one factor, which is 1 for `X` and `D` for `Y`, and the law `G` is Lipschitz continuous. Then
 `Y` has at the time `t` the state that `X` has at the time `D t`, and the product of any rate `D ρ`
@@ -42,7 +42,7 @@ theorem commonFactor {G : V → V} {X Y : ℝ → V} {ρ : V → ℝ} {D U : ℝ
     (by simpa using start)
   exact fun t ht => ⟨e ht, by rw [e ht]; ring⟩
 
-/-- **Theorem 11 (one factor and one scale of strength).** `x = ln σ` and `v = -1/(R_g T)`, so that
+/-- **One factor and one scale of strength.** `x = ln σ` and `v = -1/(R_g T)`, so that
 derivatives in `v` are activation energies. The logarithm of the creep rate is
 `a v + k x + φ (x - s v)`, where `a` belongs to the factor and `s` is the logarithm of the strength.
 That of the product of creep rate and time to rupture is `ψ (x - s v)`. `n` and `q` are the exponent
@@ -67,7 +67,7 @@ theorem oneScale {a s φ ψ : ℝ → ℝ} {k x v n q m p Q θ : ℝ} (ha : HasD
   rw [e₅, mul_div_cancel_right₀ _ steep, e₁, e₂]
   ring
 
-/-- Theorem 11 at two stresses `x₁` and `x₂` and one temperature. The ratio `p/m` is the same. -/
+/-- `oneScale` at two stresses `x₁` and `x₂` and one temperature. The ratio `p/m` is the same. -/
 theorem sameRatio {s ψ : ℝ → ℝ} {x₁ x₂ v m₁ m₂ p₁ p₂ θ : ℝ} (hs : HasDerivAt s (-θ) v)
     (h₁ : DifferentiableAt ℝ ψ (x₁ - s v)) (h₂ : DifferentiableAt ℝ ψ (x₂ - s v))
     (hm₁ : HasDerivAt (fun x => ψ (x - s v)) m₁ x₁) (hm₂ : HasDerivAt (fun x => ψ (x - s v)) m₂ x₂)
@@ -82,7 +82,7 @@ theorem sameRatio {s ψ : ℝ → ℝ} {x₁ x₂ v m₁ m₂ p₁ p₂ θ : ℝ
     rw [div_eq_iff nz, e₁, e₂]; ring
   rw [one h₁ hm₁ hp₁ n₁, one h₂ hm₂ hp₂ n₂]
 
-/-- **Theorem 7 (strength of the initial state).** If the creep rate depends on the stress `σ` and
+/-- **Strength of the initial state.** If the creep rate depends on the stress `σ` and
 the strength `S₀` through `σ^k F(σ/S₀)`, its exponent is `n` in `σ` and `-(n - k)` in `S₀`. -/
 theorem initial {d k n x y : ℝ} {F : ℝ → ℝ} (hF : DifferentiableAt ℝ F (x - y))
     (hn : HasDerivAt (fun x => d + k * x + F (x - y)) n x) :

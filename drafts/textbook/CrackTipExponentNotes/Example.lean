@@ -7,7 +7,7 @@ public import CrackTipExponentNotes.Excess
 # Cases with numbers
 
 The mean exponent of the example and of the exercise, a decrease of the stress for which both limits
-of Theorem A fail, and one case for each relation that is applied to a function.
+of `bounds` fail, and one case for each relation that is applied to a function.
 -/
 
 @[expose] public section
@@ -18,7 +18,7 @@ namespace CrackTipExponentNotes
 
 /-- **Unloading, a case with numbers.** At constant state with the exponent 10 a rate starts at the
 adapted rate, whose exponent is 5. After a decrease of `ln σ` by 1 it is below the adapted rate, and
-with `N = 11` above the upper limit of Theorem A. -/
+with `N = 11` above the upper limit of `bounds`. -/
 theorem unloadingCase : (10 : ℝ) * (-1) < 5 * (-1) ∧ (11 : ℝ) * (-1) < 10 * (-1) := by norm_num
 
 /-- **Example with invented values.** `Π = 0.2`, the exponents 10 and 5, and twice the stress give a
@@ -54,7 +54,7 @@ theorem Example.solution_applied : (1 : ℝ) = 1 * exp (-(5 * 2)) + 5 / 5 * (1 -
 /-- `criterionHigh` applied to numbers: the constant excess 0.1 satisfies `L' = 5 - 50 L`, with the
 exponent 5 of the adapted rate and the stress that rises by `ln σ = 2`. -/
 theorem Example.criterionHigh_applied :
-    (∀ x ∈ Icc (0 : ℝ) 2, (0 : ℝ) ≤ 0.1 ∧ exp 0.1 ≤ 1.11) ∧
+    (∀ x ∈ Icc (0 : ℝ) 2, (0 : ℝ) ≤ 0.1 ∧ (0.1 : ℝ) ≤ 0.1 ∧ exp 0.1 ≤ 1.11) ∧
       |((5 : ℝ) * 2 + (0.1 - 0.1)) / 2 - 5| ≤ 0.1 / 2 :=
   criterionHigh (L := fun _ => 0.1) (P := fun _ => 50) (d := 5) two_pos (by norm_num)
     (fun x _ => (hasDerivAt_const x _).congr_deriv (by norm_num)) (by norm_num) le_rfl

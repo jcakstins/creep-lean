@@ -12,6 +12,8 @@ from scipy.optimize import brentq
 from part1 import type_316h
 from part1.dwell import simulate_dwell
 from part1.materials import CreepLaw
+from part2.precarburised_tests import MODULUS_AS_RECEIVED as MODULUS
+from part2.precarburised_tests import PROOF_STRESS_AS_RECEIVED as PROOF_STRESS
 from part6 import comparison, dwell, fracture
 from part6.crack_fe import Crack, solve
 from part6.growth import (
@@ -419,7 +421,7 @@ def test_life_lost_by_fracture() -> None:
 def test_an_assessment_with_bulk_properties_is_safe() -> None:
     """Statement F4 for an elastic edge crack in a wall of 10 mm that has crossed a layer of
     0.2 mm. The true K comes from the integral equation, the true limit load from the ligament."""
-    modulus, proof, wall, layer = 144e3, 189.0, 10.0, 0.2
+    modulus, proof, wall, layer = MODULUS, PROOF_STRESS, 10.0, 0.2
     passed = failed = 0
     for depth in (0.21, 0.4, 1.0, 3.0):
         share = fracture.layer_share(layer / depth)
@@ -467,14 +469,14 @@ def test_arrest_at_the_edge_of_the_layer() -> None:
 @pytest.mark.parametrize("wall", [2.0, 10.0, 40.0])
 def test_toughness_for_collapse_is_below_the_closed_bound(wall: float) -> None:
     """Statement F8, with the largest factor of the table."""
-    modulus, proof = 144e3, 189.0
+    modulus, proof = MODULUS, PROOF_STRESS
     needed = fracture.toughness_for_collapse(wall, modulus, proof)
     bound = 2 / (3 * math.sqrt(3)) * 1.783 * proof * math.sqrt(math.pi * wall * 1e-3)
     assert needed < bound / fracture.assessment_curve(1.0, modulus, proof)
 
 
 def test_assessment_curve_starts_at_one_and_falls() -> None:
-    values = [fracture.assessment_curve(x, 144e3, 189.0) for x in np.linspace(0, 1, 50)]
+    values = [fracture.assessment_curve(x, MODULUS, PROOF_STRESS) for x in np.linspace(0, 1, 50)]
     assert values[0] == 1.0
     assert values[-1] == pytest.approx(0.5586, abs=1e-4)  # by hand, with the exponent 0.6
     assert all(b < a for a, b in pairwise(values))
@@ -483,12 +485,12 @@ def test_assessment_curve_starts_at_one_and_falls() -> None:
 def test_wall_for_collapse_is_exact() -> None:
     """Statement F9 with the factors of the table: at the limit wall the worst crack lies on the
     curve, and the wall is in proportion to J."""
-    modulus, proof = 144e3, 189.0
+    modulus, proof = MODULUS, PROOF_STRESS
     for j in (15.0, 30.0, 395.0):
         k = fracture.toughness_from_j(j, modulus)
         wall = fracture.wall_for_collapse(k, modulus, proof)
         assert fracture.toughness_for_collapse(wall, modulus, proof) == pytest.approx(k, rel=1e-6)
-        assert wall / j == pytest.approx(1.884, rel=1e-3)
+        assert wall / j == pytest.approx(1.9106, rel=1e-4)
 
 
 @pytest.mark.parametrize("radius", [4.5, 10.5])
@@ -589,7 +591,7 @@ def test_a_wall_that_can_turn_breaks_the_condition_on_the_weight() -> None:
 def test_longer_cracks_need_a_thinner_wall() -> None:
     """Statement F10: the limit wall is (f(1)·K/(m·proof stress))²/π for each factor, and m rises
     with the length of the crack and with the radius of the tube."""
-    modulus, proof = 144e3, 189.0
+    modulus, proof = MODULUS, PROOF_STRESS
     k = fracture.toughness_from_j(15.0, modulus)
     curve = fracture.assessment_curve(1.0, modulus, proof)
     peaks = []
@@ -607,7 +609,7 @@ def test_longer_cracks_need_a_thinner_wall() -> None:
 
 
 def test_fracture_never_comes_first_in_a_thinner_wall() -> None:
-    modulus, proof, wall = 144e3, 189.0, 30.0
+    modulus, proof, wall = MODULUS, PROOF_STRESS, 30.0
     k = fracture.toughness_for_collapse(wall, modulus, proof)
     for ratio in np.linspace(0.2, 0.9, 15):
         stress = float(ratio) * proof
@@ -619,7 +621,7 @@ def test_fracture_never_comes_first_in_a_thinner_wall() -> None:
 
 
 def test_layer_lowers_the_limit_wall_by_a_few_extra_depths() -> None:
-    modulus, proof, extra = 144e3, 189.0, fracture.layer_delta(2.73, 0.2)
+    modulus, proof, extra = MODULUS, PROOF_STRESS, fracture.layer_delta(2.73, 0.2)
     for j in (15.0, 30.0, 395.0):
         k = fracture.toughness_from_j(j, modulus)
         bare = fracture.wall_for_collapse(k, modulus, proof)

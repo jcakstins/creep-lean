@@ -9,8 +9,7 @@ message names a folder. It holds
 
 - `printed.md`: the paper as it is printed, with formulas in Typst notation, tables, captions and the
   words in the figures;
-- `README.md`: the page that summarises it, and `claims.md`, if there is one: its claims, each with
-  its conditions beside their Lean form;
+- `claims.md`, if there is one: its claims, each with its conditions beside their Lean form;
 - `statements.md`: what Lean has proved, with every condition and every definition;
 - `results.json`: the numbers that the paper's program computed.
 
@@ -20,7 +19,7 @@ kind, and the paper profits from the second.
 
 ## How to read
 
-1. Read `printed.md` in full, in pieces of about 300 lines, then `README.md` and `claims.md`. Do not
+1. Read `printed.md` in full, in pieces of about 300 lines, then `claims.md`. Do not
    skim the appendices, the captions and the tables.
 2. Go through it sentence by sentence. For each sentence that states a result, uses one or advises
    from one, find the Lean statement. The line `*[Lean: F9, F10]*` below a numbered result names it,
@@ -39,7 +38,7 @@ kind, and the paper profits from the second.
 
 A formula can be tried in Python, and a short calculation settles more than an argument. The words
 "the present section assumes ..." cover the section they stand in and nothing outside it: not the
-abstract, the introduction, the implications or the README.
+abstract, the introduction or the implications.
 
 ## What to write
 

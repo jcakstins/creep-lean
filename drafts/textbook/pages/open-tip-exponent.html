@@ -7,7 +7,7 @@
 <li><b>Proved.</b> Theorems A to C of [[path-theorems]] bound the creep rate along the path of a material point, and Theorem D gives the creep strain per increase of $\ln\sigma$. For linear adaptation with $\rapidexponent\ge \minexponent$ and a start in the adapted state, a group $\group=\adaptation\,\rate\,r/(\fieldpower\,\speed)$ between 0 and 0.1 on the whole path supports the exponent at constant microstructure while $\ln\sigma$ increases by at most 1. Under the same conditions on the adaptation and the start, a group above $10\,(\rapidexponent-\minexponent)$ on the whole path keeps the creep rate within 11 % of the adapted rate, whose exponent is that of the minimum creep rate ([[adaptation-group]]).</li>
 <li><b>Measured.</b> In one T91 tube the exponent after small increments of stress is 12.4 and that of the lowest creep rates 7.5 at 665 °C. At 700 °C they are 10.8 and 5.6. The difference is 1.7 to 5.1 standard errors, depending on the strains over which the exponent is averaged. It is not established ([[rapid-changes]]).</li></ul>
 <h2>Not known</h2>
-<p>The adaptation $\adaptation$ at the stresses near a tip, and so the value of $\group$ for any crack in a steel. In the zone where elastic and creep strain rates have the same size, $\group=\rateratio\,\adaptation\,\sigma/E$. The criterion for the exponent of the minimum creep rate, $\group\gt10\,(\rapidexponent-\minexponent)$, then requires</p>
+<p>The adaptation $\adaptation$ at the stresses near a tip, and so the value of $\group$ for any crack in a steel. In the zone where elastic and creep strain rates have the same size, $\group=\rateratio\,\adaptation\,\sigma/E$. The criterion for the exponent of the minimum creep rate, $\group\gt10\,(\rapidexponent-\minexponent)$ at every point of the path, then requires at every stress of the path</p>
 <eq id="e1">\adaptation\gt\frac{10\,(\rapidexponent-\minexponent)\,E}{\rateratio\,\sigma}</eq>
 <symbols>
 group
@@ -22,7 +22,7 @@ n
 rapidexponent
 minexponent
 E
-sigma
+sigma | Here the equivalent stress at the material point near the tip
 </symbols>
 <status kind="proved" by="OpenNotes.adaptedZone OpenNotes.adaptedZoneNumber">Proved: equation [[:e1]], for linear adaptation</status>
 <lean name="OpenNotes.adaptedZone"></lean>
@@ -32,7 +32,7 @@ sigma
 <p>The exponent determines the stress field at the tip, the exponent $n/(n+1)$ of the growth law in models with a critical strain, and whether the condition $n\ge3$ of [[crack-tip-energy]] refers to one exponent or the other.</p>
 <h2>Investigation and decision</h2>
 <ul>
-<li><b>Evaluation without new tests.</b> Take $\adaptation$ from the primary stage of published creep curves of Grade 91 or P92, and $\rate$, $r$ and $\speed$ from published crack growth tests. Plot $\group$ against $r$. For linear adaptation and a start in the adapted state, the criterion of [[adaptation-group]] decides the question if $\group$ is above $10\,(\rapidexponent-\minexponent)$ on the whole path, or between 0 and 0.1 on the whole path while $\ln\sigma$ increases by at most 1. In the first case the mean exponent is known to $0.1/\stressrise$ for an increase of $\ln\sigma$ by $\stressrise$.</li>
+<li><b>Evaluation without new tests.</b> Take $\adaptation$ from the primary stage of published creep curves of Grade 91 or P92, and $\rate$, $r$ and $\speed$ from published crack growth tests. Plot $\group$ against $r$. For linear adaptation with $\rapidexponent\ge \minexponent$ and a start in the adapted state, the criterion of [[adaptation-group]] decides the question if $\group$ is above $10\,(\rapidexponent-\minexponent)$ on the whole path, or between 0 and 0.1 on the whole path while $\ln\sigma$ increases by at most 1. In the first case the mean exponent is known to $0.1/\stressrise$ for an increase of $\ln\sigma$ by $\stressrise$. It is then nearer to $\minexponent$ than to $\rapidexponent$ if $0.1/\stressrise$ is less than half their difference.</li>
 <li><b>Test.</b> Reduce the load of a growing crack rapidly by 10 % and measure the speed afterwards. The speed directly after the reduction does not give $\rapidexponent$ by itself, because it also contains the elastic change of the stress and the law of fracture. The speed has to be calculated for both exponents with one law of fracture, which is fitted to the speed before the reduction. The test decides between the exponents if the two calculated changes of the speed differ by more than the error of the measurement.</li></ul>
 <div class="statement"><h3>Conjecture on the field at the tip</h3><status kind="open">Conjecture, not proved</status>
 <p>Let the creep rate follow the law of linear adaptation with constant exponents $\rapidexponent\gt \minexponent\gt3$ and a constant $\adaptation\gt0$. Then the stress field of a steadily growing crack has, close to the tip, the power $1/(\minexponent-1)$ and not $1/(\rapidexponent-1)$.</p></div>

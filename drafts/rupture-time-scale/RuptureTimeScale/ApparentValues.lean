@@ -6,7 +6,7 @@ public import RuptureTimeScale.TwoFactors
 # Apparent exponents and activation energies
 
 The exponents and the activation energies of the creep rate and of the inverse time to rupture, from
-the factors and the strength (Theorems A5, B1 to B4 and D2). `w` and `v` are values of `1/(R T)`,
+the factors and the strength. `w` and `v` are values of `1/(R T)`,
 and the factors and the strength are functions of it.
 -/
 
@@ -60,7 +60,7 @@ structure Scaled (D s Φ : ℝ → ℝ) (r : ℝ → ℝ → ℝ) (σ v : ℝ) :
   /-- The rate has the form `D Φ(σ/s)` near the stress and the temperature. -/
   law : ∀ᶠ p : ℝ × ℝ in 𝓝 (σ, v), r p.1 p.2 = D p.2 * Φ (p.1 / s p.2)
 
-/-- **Theorem A5 (from the tests to the rates).** All pairs `(stress, v)` near `(σ, v)` are creep
+/-- **From the tests to the rates.** All pairs `(stress, v)` near `(σ, v)` are creep
 tests on one steel. Either one factor multiplies the creep rate and the change of the state, or the
 criterion of rupture does not contain the creep strain. Then the minimum creep rate has the factor
 `Dc` and the inverse of the time to rupture the factor `Ds`, both with the strength `s`. -/
@@ -126,7 +126,7 @@ theorem strengthDeriv {s : ℝ → ℝ} {v θ : ℝ} (pos : ∀ᶠ w in 𝓝 v, 
   have e : (fun w => exp (log (s w))) =ᶠ[𝓝 v] s := pos.mono fun w hw => exp_log hw
   simpa [exp_log pos.self_of_nhds] using h.exp.congr_of_eventuallyEq e.symm
 
-/-- **Theorem B1 (apparent values).** The rate is `r = D(T) Φ(σ/s(T))`. `Q_D = -d ln D/dv` is the
+/-- **Apparent values.** The rate is `r = D(T) Φ(σ/s(T))`. `Q_D = -d ln D/dv` is the
 activation energy of the factor and `θ = d ln s/dv` that of the strength, which is positive if the
 strength decreases with temperature. Then the apparent exponent is `n = y Φ'(y)/Φ(y)` at
 `y = σ/s(T)`, and the apparent activation energy at constant stress is `Q = Q_D + θ n`. -/
@@ -171,7 +171,7 @@ theorem Apparent.unique {r : ℝ → ℝ → ℝ} {σ v n Q n' Q' : ℝ} (a : Ap
     (b : Apparent r σ v n' Q') : n = n' ∧ Q = Q' :=
   ⟨a.stress.unique b.stress, neg_inj.1 (a.heat.unique b.heat)⟩
 
-/-- **Theorem D2 (two factors, equal stress).** The creep rate has the factor `D₁` with the
+/-- **Two factors, equal stress.** The creep rate has the factor `D₁` with the
 activation energy `Q₁`, the inverse of the time to rupture the factor `D₂` with `Q₂`, both with the
 strength `s`. At one stress and temperature, with the apparent values `n`, `Q` of the creep rate and
 `nt`, `Qt` of `1/tr`, `Q = Q₁ + θ n` and `Qt = Q₂ + θ nt`. -/
@@ -188,7 +188,7 @@ theorem twoEnergies {D₁ D₂ s Φ Θ : ℝ → ℝ} {r tr : ℝ → ℝ → �
   rw [← f₁] at f₂
   exact ⟨e₂, f₂, by rw [e₂, f₂]; ring⟩
 
-/-- **Theorem B2 (one factor, equal stress).** The creep rate and the inverse of the time to rupture
+/-- **One factor, equal stress.** The creep rate and the inverse of the time to rupture
 have the same factor `D` and the same strength `s`. At one stress and temperature
 `Q - Qt = θ (n - nt)` with `θ = d ln s/dv`. If `θ ≠ 0`, the activation energies are equal exactly
 where the exponents are equal. -/
@@ -205,7 +205,7 @@ theorem difference {D s Φ Θ : ℝ → ℝ} {r tr : ℝ → ℝ → ℝ} {σ v 
   · rw [m, sub_self, mul_zero] at e
     exact sub_eq_zero.1 e
 
-/-- **Theorem B3 (two stresses).** At two stresses and one temperature, `(Q - Qt)/(n - nt)` has the
+/-- **Two stresses.** At two stresses and one temperature, `(Q - Qt)/(n - nt)` has the
 same value `θ` if the exponents of the creep rate and of `1/tr` differ at both. -/
 theorem sameRatio {D s Φ Θ : ℝ → ℝ} {r tr : ℝ → ℝ → ℝ}
     {σ₁ σ₂ v QD θ n₁ Q₁ nt₁ Qt₁ n₂ Q₂ nt₂ Qt₂ : ℝ} (c₁ : Scaled D s Φ r σ₁ v)
@@ -227,7 +227,7 @@ theorem alongRatio {s : ℝ → ℝ} {σ v : ℝ} {p : ℝ → ℝ → Prop} (sv
   refine c.eventually (p := fun q : ℝ × ℝ => p q.1 q.2) ?_
   simpa only [div_mul_cancel₀ _ sv.ne'] using h
 
-/-- **Theorem B4 (constant ratio).** If the stress changes with temperature in proportion to the
+/-- **Constant ratio.** If the stress changes with temperature in proportion to the
 strength, so that `σ/s(T)` is constant, the activation energy of the rate `r = D(T) Φ(σ/s(T))` is
 that of the factor `D`, whatever the exponent is. With the same factor the creep rate and `1/tr`
 have the same activation energy. `Φ` need not be differentiable. -/
@@ -239,7 +239,8 @@ theorem constantRatio {D s Φ : ℝ → ℝ} {r : ℝ → ℝ → ℝ} {σ v QD 
     h.law, h.factor, h.strength] with w l d p
   rw [l, mul_div_cancel_right₀ _ p.ne', log_mul d.ne' h.shape.self_of_nhds.ne']
 
-/-- Theorem B4 for a strength that is proportional to the elastic modulus `E`, at constant `σ/E`. -/
+/-- `constantRatio` for a strength that is proportional to the elastic modulus `E`, at constant
+`σ/E`. -/
 theorem constantModulusRatio {D s E Φ : ℝ → ℝ} {r : ℝ → ℝ → ℝ} {σ v QD c : ℝ}
     (h : Scaled D s Φ r σ v) (hc : ∀ᶠ w in 𝓝 v, s w = c * E w) (hE : ContinuousAt E v)
     (hD : HasDerivAt (fun w => log (D w)) (-QD) v) :

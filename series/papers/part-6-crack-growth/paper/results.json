@@ -465,12 +465,12 @@
     "used_ductility_at_edge": [
       {
         "spacing": 0.4166666666666667,
-        "least": 0.003947421074224857,
-        "most": 0.06089686636030971
+        "least": 0.003947421074224855,
+        "most": 0.060896866360309734
       },
       {
         "spacing": 0.8333333333333334,
-        "least": 0.003946581693209661,
+        "least": 0.003946581693209652,
         "most": 0.04013614754966431
       }
     ],
@@ -1755,7 +1755,7 @@
     "proof_bulk": 189.0,
     "proof_layer": 516.0,
     "strength_ratio": 2.7301587301587302,
-    "modulus": 144000.0,
+    "modulus_gpa": 146.0,
     "layer_mm": 0.2,
     "extra_mm": 0.3460317460317461,
     "curve_at_yield": 0.5586209513892045,
@@ -1877,47 +1877,47 @@
         "test_temperature": 482,
         "j": 549,
         "source": "huang1995",
-        "toughness": 294.74518702554803,
-        "wall_with_layer": 1033.014876380306,
-        "wall": 1034.5270430723094,
-        "wall_round": 559.8152039700675,
-        "wall_along": 204.1171028822804
+        "toughness": 296.7849704437856,
+        "wall_with_layer": 1047.3833533544416,
+        "wall": 1048.8954742260912,
+        "wall_round": 567.5904151363184,
+        "wall_along": 206.95206264453432
       },
       {
         "material": "Type 316 pipe",
-        "state": "aged 100 000 h",
+        "state": "aged 100\u00a0000 h",
         "test_temperature": 482,
         "j": 395,
         "source": "huang1995",
-        "toughness": 250.0109887694829,
-        "wall_with_layer": 742.8186886567272,
-        "wall": 744.3318433762515,
-        "wall_round": 402.78143090742554,
-        "wall_along": 146.8602106347919
+        "toughness": 251.74118926712484,
+        "wall_with_layer": 753.1566690142984,
+        "wall": 754.669785645366,
+        "wall_round": 408.37561744780635,
+        "wall_along": 148.89993578249732
       },
       {
         "material": "16-8-2 weld",
-        "state": "aged 100 000 h",
+        "state": "aged 100\u00a0000 h",
         "test_temperature": 482,
         "j": 114,
         "source": "huang1995",
-        "toughness": 134.31143078517346,
-        "wall_with_layer": 213.30331150800762,
-        "wall": 214.819823151627,
-        "wall_round": 116.24578005935824,
-        "wall_along": 42.384972183205775
+        "toughness": 135.24093274637633,
+        "wall_with_layer": 216.2869980223532,
+        "wall": 217.80343180651067,
+        "wall_round": 117.86030478240488,
+        "wall_along": 42.973652352416934
       },
       {
         "material": "Type 308 weld",
-        "state": "aged 100 000 h",
+        "state": "aged 100\u00a0000 h",
         "test_temperature": 427,
         "j": 103,
         "source": "huang1995",
-        "toughness": 127.66714964665381,
-        "wall_with_layer": 192.57441884279066,
-        "wall": 194.0915946019086,
-        "wall_round": 105.02908198345526,
-        "wall_along": 38.29519416552802
+        "toughness": 128.55066987485802,
+        "wall_with_layer": 195.27022529309198,
+        "wall": 196.78731119360185,
+        "wall_round": 106.48781923322548,
+        "wall_along": 38.82707186227147
       },
       {
         "material": "Type 316H header",
@@ -1925,11 +1925,11 @@
         "test_temperature": 20,
         "j": 250,
         "source": "mehmanparast2018",
-        "toughness": 198.89806323953877,
-        "wall_with_layer": 469.5817728953185,
-        "wall": 471.0961034026909,
-        "wall_round": 254.9249562705225,
-        "wall_along": 92.94950040176704
+        "toughness": 200.27453684852227,
+        "wall_with_layer": 476.1248085061306,
+        "wall": 477.6391048388393,
+        "wall_round": 258.46558066316857,
+        "wall_along": 94.24046568512489
       },
       {
         "material": "Type 316H header",
@@ -1937,11 +1937,11 @@
         "test_temperature": 20,
         "j": 160,
         "source": "mehmanparast2018",
-        "toughness": 159.118450591631,
-        "wall_with_layer": 299.9860345126204,
-        "wall": 301.5015061777221,
-        "wall_round": 163.15197201313435,
-        "wall_along": 59.487680257130876
+        "toughness": 160.21962947881784,
+        "wall_with_layer": 304.17359287645235,
+        "wall": 305.6890270968572,
+        "wall_round": 165.41797162442793,
+        "wall_along": 60.31389803847995
       },
       {
         "material": "Type 316H header",
@@ -1949,26 +1949,26 @@
         "test_temperature": 20,
         "j": 30,
         "source": "mehmanparast2018",
-        "toughness": 68.90031021158575,
-        "wall_with_layer": 55.001121614034375,
-        "wall": 56.5315324083229,
-        "wall_round": 30.5909947524627,
-        "wall_along": 11.153940048212046
+        "toughness": 69.37713465679317,
+        "wall_with_layer": 55.786541305639254,
+        "wall": 57.31669258066071,
+        "wall_round": 31.015869679580234,
+        "wall_along": 11.308855882214985
       }
     ],
     "cautious": {
       "j": 15.0,
-      "toughness": 48.71987657646901,
-      "wall_with_layer": 26.71555822271741,
-      "wall": 28.26576620416145,
-      "wall_round": 15.295497376231353,
-      "wall_along": 5.576970024106023
+      "toughness": 49.0570423751107,
+      "wall_with_layer": 27.108696992785887,
+      "wall": 28.658346290330364,
+      "wall_round": 15.507934839790117,
+      "wall_along": 5.654427941107495
     },
     "hardened": {
       "factor": 1.5,
-      "wall": 13.959898707294256,
-      "wall_round": 7.554141377509821,
-      "wall_along": 2.7543543687372014
+      "wall": 14.037802943221768,
+      "wall_round": 7.596297816065915,
+      "wall_along": 2.769725244777867
     },
     "worst": {
       "wall": {

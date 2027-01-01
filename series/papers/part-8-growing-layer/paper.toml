@@ -1,4 +1,9 @@
 number = 8
 title = "Creep damage in a layer carburised in service"
 subject = "Creep damage of a layer that forms while the component is under load, and bounds for evolving material properties"
+about = '''
+Type 316H stainless steel boiler components of the UK's advanced gas-cooled reactors are carburised by the
+coolant while they carry service loads. Laboratory specimens are carburised before loading. This paper determines the
+effect of that sequence on creep damage, and which bounds remain valid while the elastic modulus, yield stress, creep
+rate and ductility change during creep.'''
 status = "in progress"

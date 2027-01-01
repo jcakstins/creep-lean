@@ -5,14 +5,14 @@ public import CrackLife.Growth
 /-!
 # Growth of cracks in one step
 
-Theorem 1 follows from one inequality for powers. This file shows when the inequality is an
-equality, and how far the least time of Theorem 1 lies below the time that a front needs.
+`Growth.one_step` follows from one inequality for powers. This file shows when the inequality is an
+equality, and how far the least time of `Growth.one_step` lies below the time that a front needs.
 
 * `core_lt`, `core_eq_iff`, `tangent`: the inequality and its case of equality.
 * `best_p`: the best choice of the free number in the inequality for an interval.
 * `exact_time`, `mean_le`, `one_front`: the time of one front whose `C*` depends on the grown area.
-* `least_time`, `least_scaling`: Theorems 1 and 2 as least times.
-* `two_fronts`: two fronts with different `C*`, for which Theorem 1 is strict.
+* `least_time`, `least_scaling`: `Growth.one_step` and `Growth.life` as least times.
+* `two_fronts`: two fronts with different `C*`, for which `Growth.one_step` is strict.
 -/
 
 open MeasureTheory Set
@@ -168,7 +168,7 @@ theorem mean_le {q a b : ℝ} {C : ℝ → ℝ} (hq : 0 < q) (hab : a < b) (hC :
   ring
 
 /-- **One front.** For a crack tip parameter `C` that depends on the grown area, the integral of
-`C^(-q)`, which is `D S` times the time, is at least the value of Theorem 1. -/
+`C^(-q)`, which is `D S` times the time, is at least the value of `Growth.one_step`. -/
 theorem one_front {q A : ℝ} {C : ℝ → ℝ} (hq : 0 < q) (hA : 0 < A) (hC : ContinuousOn C (Icc 0 A))
     (pos : ∀ x ∈ Icc 0 A, 0 < C x) :
     A ^ (1 + q) / (∫ x in (0 : ℝ)..A, C x) ^ q ≤ ∫ x in (0 : ℝ)..A, C x ^ (-q) := by
@@ -179,7 +179,7 @@ theorem one_front {q A : ℝ} {C : ℝ → ℝ} (hq : 0 < q) (hA : 0 < A) (hC : 
   have h := mean_le hq hA hC pos
   rwa [sub_zero, mean_form hA E0] at h
 
-/-- Theorems 1 and 2 as least times: both are inequalities for `D S T`. -/
+/-- `Growth.one_step` and `Growth.life` as least times: both are inequalities for `D S T`. -/
 theorem least_time {α E D S T M q : ℝ} (hD : 0 < D) (hS : 0 < S) (hE : 0 < E) :
     (α ^ (1 + q) ≤ D * S * T * E ^ q → α ^ (1 + q) / (D * S * E ^ q) ≤ T) ∧
       (M ≤ D * S * T → 1 / (D * S) * M ≤ T) := by
@@ -190,8 +190,8 @@ theorem least_time {α E D S T M q : ℝ} (hD : 0 < D) (hS : 0 < S) (hE : 0 < E)
   · rw [one_div_mul_eq_div, div_le_iff₀ h]
     linarith
 
-/-- The least time of Theorem 1 for a rise of the creep power or a front length that is `r` times
-as large. -/
+/-- The least time of `Growth.one_step` for a rise of the creep power or a front length that is `r`
+times as large. -/
 theorem least_scaling {q α E D S r : ℝ} (hr : 0 < r) (hE : 0 < E) :
     α ^ (1 + q) / (D * S * (r * E) ^ q) = r ^ (-q) * (α ^ (1 + q) / (D * S * E ^ q)) ∧
       α ^ (1 + q) / (D * (r * S) * E ^ q) = r⁻¹ * (α ^ (1 + q) / (D * S * E ^ q)) := by
@@ -204,7 +204,7 @@ theorem least_scaling {q α E D S r : ℝ} (hr : 0 < r) (hE : 0 < E) :
     ring
 
 /-- **Two fronts with different constant values of `C*`** that obey the growth law exactly: the
-inequality of Theorem 1 is strict. `D T (S₁ c₁^q + S₂ c₂^q)` is the grown area, and
+inequality of `Growth.one_step` is strict. `D T (S₁ c₁^q + S₂ c₂^q)` is the grown area, and
 `D T (S₁ c₁^(1+q) + S₂ c₂^(1+q))` the rise of the creep power. -/
 theorem two_fronts {q D T S₁ S₂ c₁ c₂ : ℝ} (hq : 0 < q) (hD : 0 < D) (hT : 0 < T) (h₁ : 0 < S₁)
     (h₂ : 0 < S₂) (k₁ : 0 < c₁) (k₂ : 0 < c₂) (ne : c₁ ≠ c₂) :

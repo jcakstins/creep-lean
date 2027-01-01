@@ -11,7 +11,7 @@ depends on the time only, the same cracks grow by the law of steady creep in the
 * `clock`, `change`, `clock_int`: the changed time `∫ g`, and integrals over it.
 * `Cracks`, `Early`: cracks without a growth law, and with the factor `g` on the growth law.
 * `Early.slow`, `Early.slow_area`: the same cracks in the changed time.
-* `Early.life`: Theorem 5, which is Theorem 2 with `∫ g` in place of the time.
+* `Early.life`: `Growth.life` with `∫ g` in place of the time.
 -/
 
 open MeasureTheory Set
@@ -335,7 +335,7 @@ theorem slow_area (hS : 0 ≤ S) {t : ℝ} (ht : t ≤ T) :
 
 end Slow
 
-/-- **Theorem 5 (early creep).** Theorem 2 with `∫ g` in place of the time. -/
+/-- **Early creep.** `Growth.life` with `∫ g` in place of the time. -/
 theorem life (e : Early X D q S T g) (hD : 0 < D) (hq : 0 < q) (hS : 0 ≤ S) (hT : 0 ≤ T)
     (gm : Measurable g) (gi : IntegrableOn g (Ioc 0 T)) (gp : ∀ t ∈ Ioc 0 T, 0 < g t)
     (k : ℕ) (α U p : ℕ → ℝ) (α0 : α 0 = 0) (αm : StrictMono α) (reached : α k ≤ e.area T)

@@ -18,7 +18,6 @@ def section(paper: Context) -> list:
     lowest = min(end["measured"], key=lambda row: row["j"])
     cautious = end["cautious"]
     double, fourfold = end["lost"]["examples"]
-    assert end["modulus"] == 144e3, "the claim `wall-size` names the modulus"
     return [
         "### Fracture and plastic collapse {#sec:fracture}",
         text(
@@ -104,7 +103,8 @@ def section(paper: Context) -> list:
             "Substitution of the stress at yield of the ligament into $K$ gives $K = Y (x) (1 - x)",
             "sqrt(x) sigma_y sqrt(pi T_w) <= m sigma_y sqrt(pi T_w)$, with equality at the most",
             "severe depth. It is at most $f(1) K_(m a t)$ exactly when $T_w <= T^*$. Before yield",
-            "$f$ is no lower than $f(1)$. For a constant $Y$ the most severe depth is a third of",
+            "$K$ is no greater, since $Y (x) >= 0$, and $f$ is no lower than $f(1)$. For a",
+            "constant $Y$, and if all depths are considered, the most severe depth is a third of",
             "the wall and $m = 2 Y \\/ (3 sqrt(3))$.",
         ),
         text(
@@ -117,7 +117,7 @@ def section(paper: Context) -> list:
             "ten times as long as deep, in a tube with an inner radius of ten times the wall",
             f"thickness. It gives $m = {sig(end['worst']['wall']['value'], 2)}$. For Type 316H",
             "steel at 550 °C with the modulus and the proof stress of @tbl:inputs the limit is",
-            f"then {sig(cautious['wall'] / cautious['j'], 2)} mm per kJ/m².",
+            f"then {no_less(cautious['wall'] / cautious['j'])} mm per kJ/m².",
         ),
         text(
             "**Long cracks.** The opening of a crack increases with its length. The limiting cases",
@@ -168,8 +168,9 @@ def section(paper: Context) -> list:
             "strip in tension and in bending [@tada2000]. For the same tube and the same depths",
             f"they give $m = {sig(end['worst']['wall_round']['value'], 2)}$ for the",
             f"circumferential crack and {sig(end['worst']['wall_along']['value'], 2)} for the",
-            f"axial crack. The limit decreases to {sig(cautious['wall_round'] / cautious['j'], 2)}",
-            f"and {sig(cautious['wall_along'] / cautious['j'], 2)} mm per kJ/m². A tube of smaller",
+            "axial crack. The limit decreases to",
+            f"{no_less(cautious['wall_round'] / cautious['j'])} and",
+            f"{no_less(cautious['wall_along'] / cautious['j'])} mm per kJ/m². A tube of smaller",
             "radius provides more restraint against rotation, and its limit is higher.",
         ),
         text(
@@ -180,21 +181,22 @@ def section(paper: Context) -> list:
             "first grown by creep, so that creep damage was present at its tip. This is the state",
             "of a crack at the end of creep growth. Slow tests on Types 304 and 316, in which the",
             "crack grows by creep, also gave a much lower toughness [@mills1986]. With the lowest",
-            f"value $T^*$ is {sig(lowest['wall'], 2)} mm for the tabulated crack and",
-            f"{sig(lowest['wall_along'], 2)} mm for an axial crack along the tube.",
+            f"value $T^*$ is {no_less(lowest['wall'])} mm for the tabulated crack and",
+            f"{no_less(lowest['wall_along'])} mm for an axial crack along the tube.",
         ),
         text(
             "**Estimate with reduced toughness.** The lowest value was measured at room",
             "temperature. Its reduction up to 550 °C was not found in the sources consulted.",
-            f"Half of the value gives {sig(cautious['wall'], 2)} and",
-            f"{sig(cautious['wall_along'], 2)} mm. The limit is also approximately inversely",
+            f"Half of the value gives {no_less(cautious['wall'])} and",
+            f"{no_less(cautious['wall_along'])} mm. The limit is also approximately inversely",
             "proportional to the square of the proof stress. If the bulk hardens in service to",
             f"{end['hardened']['factor']:g} times the proof stress of new steel, half of the",
-            f"lowest toughness gives {sig(end['hardened']['wall'], 2)} and",
-            f"{sig(end['hardened']['wall_along'], 2)} mm. A homogeneous tube with a wall of a",
-            "few millimetres then collapses before it fractures if the crack is ten times as",
-            "long as deep and no deeper than 0.8 of the wall thickness. With an axial crack",
-            "along the whole tube fracture may occur first.",
+            f"lowest toughness gives {no_less(end['hardened']['wall'])} and",
+            f"{no_less(end['hardened']['wall_along'])} mm. A homogeneous tube with a wall of a",
+            "few millimetres and without residual or thermal stress then collapses before it",
+            "fractures if its inner radius is ten times the wall thickness and the crack is ten",
+            "times as long as deep and no deeper than 0.8 of the wall thickness. With an axial",
+            "crack along the whole tube fracture may occur first.",
         ),
         tables.toughness(f),
         text(

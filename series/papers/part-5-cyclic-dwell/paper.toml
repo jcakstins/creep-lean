@@ -1,4 +1,9 @@
 number = 5
 title = "A carburised layer under cyclic loading with dwells"
 subject = "Partition of creep strain between a carburised layer and the bulk under cyclic loading with dwells"
+about = '''
+Type 316H stainless steel boiler components of the UK's advanced gas-cooled reactors are
+carburised by the coolant and are subjected to cyclic loading with dwells. This paper determines the
+partition of creep strain between a fully formed carburised layer and the bulk, in one dwell and from cycle
+to cycle, and the influence of elastic follow-up on it.'''
 status = "in progress"

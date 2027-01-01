@@ -23,7 +23,7 @@ namespace StressExponent
 def caseRate (σ μ : ℝ) (l τ : Unit → ℝ) : ℝ :=
   σ ^ (1 + 2 : ℝ) / μ ^ 2 * (σ * l () / μ * (σ / τ ()) ^ 2)
 
-/-- Theorem 1 for it. -/
+/-- `form` for it. -/
 theorem Example.form_applied :
     caseRate 200 60000 (fun _ => 50) (fun _ => 300) = 200 ^ (1 + 2 : ℝ) / 60000 ^ 2 * caseRate 1 1
       (fun _ => 200 * 50 / 60000) (fun _ => 300 / 200) :=
@@ -48,7 +48,7 @@ theorem falling {T : ℝ} (hT : T ≠ 0) :
     HasDerivAt (fun T => 30 / (0.008314 * T)) (-30 / (0.008314 * T ^ 2)) T := by
   simpa using arrhenius (-30) hT
 
-/-- Theorem 3. Self-diffusion with 280 kJ/mol and seven powers of the ratio of stress and strength.
+/-- `line`. Self-diffusion with 280 kJ/mol and seven powers of the ratio of stress and strength.
 The exponent is 10 and the activation energy 490 kJ/mol. -/
 theorem lineCase : Apparent (fun x T => -280 / (0.008314 * T) + 3 * x
     + (fun u => 7 * u) (x - 30 / (0.008314 * T))) 0.008314 5 850 10 490 where
@@ -64,7 +64,7 @@ theorem lineCase : Apparent (fun x T => -280 / (0.008314 * T) + 3 * x
       + 7 * -(-30 / (0.008314 * 850 ^ 2)) by norm_num]
     exact h
 
-/-- Theorem 3 for it: the excess of the activation energy is 30 times that of the exponent. -/
+/-- `line` for it: the excess of the activation energy is 30 times that of the exponent. -/
 theorem Example.line_applied : (490 : ℝ) - 280 = 30 * (10 - 3) :=
   line (by norm_num) (by norm_num) (by fun_prop) (arrhenius 280 (by norm_num))
     (falling (by norm_num)) lineCase
@@ -92,7 +92,7 @@ theorem twoShares (y : Fin 2 → ℝ) : Shares (fun y => 5 * y 0 + 2 * y 1) ![5,
   rw [e]
   exact h
 
-/-- Theorems 2 and 4 for it: the ratio is 158/7, between 4 and 30. -/
+/-- `exponent`, `energy` and `between` for it: the ratio is 158/7, between 4 and 30. -/
 theorem Example.between_applied :
     (∃ j : Fin 2, 0 < (![5, 2] : Fin 2 → ℝ) j ∧ ((438 : ℝ) - 280) / (10 - 3) ≤ ![30, 4] j) ∧
     ∃ j : Fin 2, 0 < (![5, 2] : Fin 2 → ℝ) j ∧ ![30, 4] j ≤ ((438 : ℝ) - 280) / (10 - 3) :=
@@ -112,7 +112,7 @@ theorem Example.between_applied :
         exact h }
     (by norm_num)
 
-/-- Theorem 5 at 850 K. The strength `exp (5/(Rg T))` has `θ = 5` kJ/mol. The barrier is
+/-- `barrier` at 850 K. The strength `exp (5/(Rg T))` has `θ = 5` kJ/mol. The barrier is
 proportional to it and to strength over stress, and it is 14 kJ/mol high at this stress. -/
 theorem Example.arrhenius_applied : (14 : ℝ) / (0.008314 * 850)
     = ((280 + 14 * (1 + 10 / (0.008314 * 850))) - 280 - 5 * ((3 + 14 / (0.008314 * 850)) - 3))
@@ -181,7 +181,7 @@ theorem squareCase (y : ℝ) : Apparent (fun x T => -280 / (0.008314 * T) + 3 * 
     simp only [add_sub_cancel_left]
     ring
 
-/-- Theorem 7 (a) for it: the exponent rises from 5 to 7 and the activation energy from 340 to
+/-- `twoStressesLine` for it: the exponent rises from 5 to 7 and the activation energy from 340 to
 400 kJ/mol. -/
 theorem Example.twoStressesLine_applied :
     ((280 : ℝ) + 60 * 2) - (280 + 60 * 1) = 30 * ((3 + 2 * 2) - (3 + 2 * 1)) :=
@@ -221,7 +221,7 @@ theorem linearBarrier (x : ℝ) : Apparent (fun x T => 0 + (-280 / (0.008314 * T
     convert h using 1
     ring
 
-/-- Theorem 7 (b) for it, at the stresses `1` and `exp 1`. -/
+/-- `twoStressesBarrier` for it, at the stresses `1` and `exp 1`. -/
 theorem Example.arrhenius_applied_2 :
     (280 + 2 * exp (5 / (0.008314 * 850)) * (1 + 5 / (0.008314 * 850)) - 2 * exp 1)
       - (280 + 2 * exp (5 / (0.008314 * 850)) * (1 + 5 / (0.008314 * 850)) - 2 * exp 0)
@@ -240,16 +240,16 @@ theorem Example.arrhenius_applied_2 :
       exp_le_exp.2 (by linarith)
     linarith
 
-/-- Theorem 7 (e). The rate `exp Z - 230/(Rg T)` with `Z = 10 x + …` has a strength with the `θ` of
+/-- `softening`. The rate `exp Z - 230/(Rg T)` with `Z = 10 x + …` has a strength with the `θ` of
 a modulus, 6 kJ/mol, that decreases in slow tests. -/
 def softRate (x T : ℝ) : ℝ :=
   exp (-488 / (0.008314 * T) + 10 * x - 7 * (6 / (0.008314 * T)) + 230 / (0.008314 * T))
     - 230 / (0.008314 * T)
 
-/-- Its strength law, the function `H` of Theorem 7 (e). -/
+/-- Its strength law, the function `H` of `softening`. -/
 def softLaw (y : ℝ) : ℝ := (log y - y) / 7
 
-/-- The rate is the solution of the equation of Theorem 7 (e). -/
+/-- The rate is the solution of the equation of `softening`. -/
 theorem softRate_eq (x T : ℝ) :
     softRate x T = -488 / (0.008314 * T) + 3 * x + (fun u => 7 * u)
       (x - 6 / (0.008314 * T) - softLaw (softRate x T + 230 / (0.008314 * T))) := by
@@ -290,7 +290,7 @@ theorem softApparent {z : ℝ} {x : ℝ}
     rw [v]
     ring
 
-/-- Theorem 7 (e) at two stresses. The ratio is 30 kJ/mol, although the strength has the `θ` of
+/-- `softening` at two stresses. The ratio is 30 kJ/mol, although the strength has the `θ` of
 6 kJ/mol. -/
 theorem Example.softening_applied {x₁ x₂ z₁ z₂ : ℝ}
     (h₁ : -488 / (0.008314 * 850) + 10 * x₁ - 7 * (6 / (0.008314 * 850)) + 230 / (0.008314 * 850)
@@ -315,7 +315,7 @@ theorem Example.softening_applied {x₁ x₂ z₁ z₂ : ℝ}
     (softApparent h)
   exact twoStressesSoftening (by norm_num) (one h₁) (one h₂)
 
-/-- Theorem 13 (a). The steel of the example of Theorem 7 (e): after a rapid change the exponent is
+/-- `rapidChange`. The steel of the example of `softening`: after a rapid change the exponent is
 10 and the activation energy 530 kJ/mol at every stress. -/
 theorem Example.rapidChange_applied {x z : ℝ}
     (h : -488 / (0.008314 * 850) + 10 * x - 7 * (6 / (0.008314 * 850)) + 230 / (0.008314 * 850)
@@ -343,7 +343,7 @@ theorem Example.rapidChange_applied {x z : ℝ}
     field_simp; ring
   exact ⟨a.stress.congr_deriv e₁, a.heat.congr_deriv (by rw [e₂])⟩
 
-/-- Theorem 13 (b). The rate is proportional to the exposure. A previous exposure of 1.5 times the
+/-- `exposure`. The rate is proportional to the exposure. A previous exposure of 1.5 times the
 duration of the test without exposure doubles the rate. -/
 theorem Example.exposure_applied : (0 : ℝ) ≤ log 2 := by
   refine exposure (g := log) (τ := fun y => exp (-y)) (t := 3 / 2)
@@ -352,7 +352,7 @@ theorem Example.exposure_applied : (0 : ℝ) ≤ log 2 := by
   rw [exp_neg, exp_log (by norm_num : (0 : ℝ) < 2)]
   norm_num
 
-/-- Theorem 13 (c). The exponent at constant exposure is 10. The bound from the two rates is
+/-- `bound`. The exponent at constant exposure is 10. The bound from the two rates is
 `10 + log 2`. -/
 theorem Example.bound_applied :
     ∃ x ∈ Ioo (0 : ℝ) 1, deriv (fun x => 10 * x + log 1) x ≤ (10 + log 2 - 0) / (1 - 0) :=
@@ -360,8 +360,8 @@ theorem Example.bound_applied :
     (fun a ha b _ h => by simpa using log_le_log (lt_of_lt_of_le one_pos ha.1) h)
     (fun x _ => by fun_prop) (by simp) (by simp)
 
-/-- Theorem 14. Half of a change of the stress is followed by the strength. The exponent is 6.5 for
-the minimum creep rate and 10 after a rapid change, and the activation energy is
+/-- `substructure`. Half of a change of the stress is followed by the strength. The exponent is 6.5
+for the minimum creep rate and 10 after a rapid change, and the activation energy is
 `280 + 30 (6.5 - 3)`. -/
 theorem followCase : Apparent (fun x T => -280 / (0.008314 * T) + 3 * x
     + (fun u => 7 * u) (x - 30 / (0.008314 * T) - (fun u => u / 2) (x - 30 / (0.008314 * T))))
@@ -380,7 +380,7 @@ theorem followCase : Apparent (fun x T => -280 / (0.008314 * T) + 3 * x
       + 7 * (-(-30 / (0.008314 * 850 ^ 2)) - -(-30 / (0.008314 * 850 ^ 2)) / 2) by norm_num]
     exact h
 
-/-- Theorem 14 for it. -/
+/-- `substructure` for it. -/
 theorem Example.substructure_applied :
     (13 / 2 : ℝ) = 3 + 7 * (1 - 1 / 2) ∧
     HasDerivAt (fun y : ℝ => -280 / (0.008314 * 850) + 3 * y + (fun u => 7 * u)
@@ -398,8 +398,8 @@ theorem powerApparent (n Q x : ℝ) :
   stress := by simpa using ((hasDerivAt_id x).const_mul n).add_const (-Q / (0.008314 * 850))
   heat := (arrhenius Q (by norm_num)).const_add (n * x)
 
-/-- Theorem 7 (c). Two power laws with the exponents 3 and 10 and 280 and 490 kJ/mol: at any two
-stresses the activation energy changes by 30 kJ/mol for one unit of the exponent. -/
+/-- `twoStressesParallel`. Two power laws with the exponents 3 and 10 and 280 and 490 kJ/mol: at any
+two stresses the activation energy changes by 30 kJ/mol for one unit of the exponent. -/
 theorem Example.sideBySide_applied (x₁ x₂ : ℝ) : ∃ n₁ n₂ Q₁ Q₂ : ℝ,
     Apparent (fun x T => log (exp (3 * x + -280 / (0.008314 * T))
       + exp (10 * x + -490 / (0.008314 * T)))) 0.008314 x₁ 850 n₁ Q₁ ∧
@@ -423,7 +423,7 @@ theorem mixedShares (y : Fin 2 → ℝ) : Shares (fun y => y 0 ^ 2 + 2 * y 1) ![
   convert h using 1
   simp [Fin.sum_univ_two]
 
-/-- Theorem 7 (d) for it. The exponent rises by 2 and the activation energy by 60 kJ/mol. -/
+/-- `twoStressesSeveral` for it. The exponent rises by 2 and the activation energy by 60 kJ/mol. -/
 theorem Example.arrhenius_applied_3 :
     ∃ j : Fin 2, (![2 * 1, 2] : Fin 2 → ℝ) j < (![2 * 2, 2] : Fin 2 → ℝ) j ∧
     ((280 + ∑ j, (![2 * 2, 2] : Fin 2 → ℝ) j * (![30, 4] : Fin 2 → ℝ) j)
@@ -441,7 +441,7 @@ theorem Example.arrhenius_applied_3 :
     fin_cases j <;> norm_num
   · simp [Fin.sum_univ_two]
 
-/-- Theorem 6. Exponents 3 and 10 with 280 and 490 kJ/mol. The stress of equal rates has `θ = 30`
+/-- `crossing`. Exponents 3 and 10 with 280 and 490 kJ/mol. The stress of equal rates has `θ = 30`
 kJ/mol. -/
 theorem Example.crossing_applied : HasDerivAt (fun T : ℝ => 30 / (0.008314 * T))
     (-((490 - 280) / (10 - 3)) / (0.008314 * 850 ^ 2)) 850 := by
@@ -463,7 +463,7 @@ theorem Example.noScale_applied : ∃ A : ℝ, ∀ σ > 0, ∀ μ > 0, ∀ _ _ :
     rw [mul_rpow hc.le hσ.le, rpow_add hc, rpow_one, rpow_two]
     field_simp
 
-/-- Theorem 8 for the power law `R = σ¹⁰` from 69 to 241 MPa. The rate over `σ³` rises by the factor
+/-- `passage` for the power law `R = σ¹⁰` from 69 to 241 MPa. The rate over `σ³` rises by the factor
 `(241/69)⁷`, which is above 6000, although the exponent is the same everywhere. -/
 theorem Example.passage_applied : (∃ x ∈ Set.Ioo (log 69) (log 241), deriv (fun x : ℝ => 10 * x) x
       = 3 + log ((241 : ℝ) ^ (7 : ℝ) / 69 ^ (7 : ℝ)) / log (241 / 69)) ∧
@@ -489,7 +489,7 @@ theorem factorial : ∫ y in Ioi (0 : ℝ), y ^ ((7 : ℝ) - 1) * exp (-y) = 720
   rw [← g, h]
   exact setIntegral_congr_fun measurableSet_Ioi fun y _ => mul_comm _ _
 
-/-- Theorem 9 with `β = 7`: regions of strength `s` creep at the rate `σ³ exp(-s/σ)`, and their
+/-- `spread` with `β = 7`: regions of strength `s` creep at the rate `σ³ exp(-s/σ)`, and their
 density is proportional to `s⁶`. The sum is finite, `720 σ¹⁰`. -/
 theorem Example.spread_applied {σ : ℝ} (hσ : 0 < σ) :
     ∫ s in Ioi (0 : ℝ), s ^ ((7 : ℝ) - 1) * (σ ^ (3 : ℝ) * exp (-(s / σ)))
@@ -499,8 +499,8 @@ theorem Example.spread_applied {σ : ℝ} (hσ : 0 < σ) :
   norm_num
   ring
 
-/-- Theorem 12. `β = 7`, a reduction factor of 129 and a highest strength of 200 MPa. At 100 MPa the
-exponent is at least 6.5 and below 10. -/
+/-- `spreadPassage`. `β = 7`, a reduction factor of 129 and a highest strength of 200 MPa. At 100
+MPa the exponent is at least 6.5 and below 10. -/
 theorem Example.spreadPassage_applied :
     ∃ n : ℝ, HasDerivAt
       (fun x => 3 * x + log (exp (7 * (x - log 200)) + (1 - exp (7 * (x - log 200))) / 129)) n
@@ -515,7 +515,7 @@ theorem Example.spreadPassage_applied :
     linarith
   linarith [h2 this]
 
-/-- Theorem 11 at 150 MPa. A threshold of 100 MPa with `k = 3` gives `n = 9`. -/
+/-- `threshold` at 150 MPa. A threshold of 100 MPa with `k = 3` gives `n = 9`. -/
 theorem Example.threshold_applied : HasDerivAt (fun x => 3 * log (exp x - 100)) 9 (log 150) := by
   have h := (threshold (k := 3) (s := 100) (x := log 150) (by norm_num) (by norm_num)
     (by rw [exp_log] <;> norm_num)).1
@@ -523,7 +523,7 @@ theorem Example.threshold_applied : HasDerivAt (fun x => 3 * log (exp x - 100)) 
   convert h using 1
   norm_num
 
-/-- Theorem 10. Two parallel mechanisms with the exponents 3 and 13 at equal rates: the exponent is
+/-- `parallel`. Two parallel mechanisms with the exponents 3 and 13 at equal rates: the exponent is
 8. -/
 theorem Example.parallel_applied : HasDerivAt (fun x => log (exp (3 * x) + exp (13 * x))) 8 0 := by
   have h := (parallel (f := fun (i : Fin 2) x => (![3, 13] : Fin 2 → ℝ) i * x)
@@ -534,7 +534,7 @@ theorem Example.parallel_applied : HasDerivAt (fun x => log (exp (3 * x) + exp (
   convert h using 1
   norm_num
 
-/-- Theorem 10, the second statement, for the same mechanisms: the derivative of the exponent is 25,
+/-- `parallel`, the second statement, for the same mechanisms: the derivative of the exponent is 25,
 the variance of 3 and 13. -/
 theorem Example.parallel_applied_2 :
     HasDerivAt (fun x => ∑ i : Fin 2, exp ((![3, 13] : Fin 2 → ℝ) i * x)
@@ -547,7 +547,7 @@ theorem Example.parallel_applied_2 :
   simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
   norm_num
 
-/-- Theorem 11 at 140 MPa. Thermal activation with a strength of 20 MPa and `k = 3`: `n` is above
+/-- `heat` at 140 MPa. Thermal activation with a strength of 20 MPa and `k = 3`: `n` is above
 10. -/
 theorem Example.heat_applied :
     ∃ n : ℝ, HasDerivAt (fun x => 3 * x + log (sinh (exp x / 20))) n (log 140) ∧ 10 < n := by

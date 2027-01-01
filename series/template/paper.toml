@@ -1,4 +1,5 @@
 number = __N__
 title = "__TITLE__"
 subject = ""         # a noun phrase, for the index in the main README
+about = ""           # the component, the material and the question, without a result, for its README
 status = "in progress"  # or "finished"

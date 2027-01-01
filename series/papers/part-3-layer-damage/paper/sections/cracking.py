@@ -1,4 +1,4 @@
-"""Section 5: the published crack depths, and an interpretation of them that is withdrawn."""
+"""Section 5: what the published crack depths show, and a ductility profile they do not support."""
 
 from __future__ import annotations
 
@@ -18,10 +18,10 @@ def section(paper: Context) -> list:
         "## Interpretation of published crack depths {#sec:cracking}",
         text(
             "Eaton-Mckay and co-authors performed creep tests on pre-carburised Type 316H steel",
-            "at 550 °C, interrupted the tests and sectioned the specimens [@eatonmckay2022]. An",
-            f"earlier draft of the present work drew two inferences from the {f.tests} tests",
-            "with crack depths (Appendix A). The first is retained and is not new. The second is",
-            "withdrawn.",
+            "at 550 °C, interrupted the tests and sectioned the specimens [@eatonmckay2022].",
+            f"Two inferences from the {f.tests} tests with crack depths (Appendix A) are examined.",
+            "The data are consistent with the first, which is not new, and do not support the",
+            "second.",
         ),
         "### Dependence on creep strain and creep rate",
         text(
@@ -36,16 +36,15 @@ def section(paper: Context) -> list:
         ),
         "### Ductility profile through the layer",
         text(
-            "In the inference that is withdrawn, the mean crack depth at a given creep strain was",
-            "taken as the depth at which the ductility equals that strain. This gave an effective",
-            "ductility that increased from about zero at the surface to",
+            "If the mean crack depth at a given creep strain is taken as the depth at which the",
+            "ductility equals that strain, the tests give an effective",
+            "ductility that increases from about zero at the surface to",
             f"{span([row['strain_at_carburised_depth'] for row in f.full], 3)} % at the",
             f"carburised depth in the {count(len(f.full))} treatments with six or more tests. The",
-            "published depths do not support this profile as a result, for",
-            "the following reasons.",
+            "published depths do not support this profile, for the following reasons.",
         ),
         bullets(
-            "**Mean and maximum crack depth.** The profile was derived from mean crack depths, "
+            "**Mean and maximum crack depth.** The profile is derived from mean crack depths, "
             "whereas an assessment is concerned with the deepest crack. The internal analysis on "
             "which the assessment advice is based uses the maximum crack depth, finds cracks of "
             "about 200 µm by 0.75 % creep strain, and advises 0.75 % as a bounding creep ductility "

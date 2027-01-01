@@ -88,7 +88,8 @@ theorem Example.slopeError_applied :
     (by rw [Example.three_squares]; norm_num) m z v ind).2
   rw [r, Example.three_squares]
 
-/-- The residuals of the same tests: the sum of their squares, divided by `3 - 2`, has the mean 1. -/
+/-- The residuals of the same tests: the sum of their squares, divided by `3 - 2`, has the mean 1.
+-/
 theorem Example.residualVariance_applied :
     ∫ ω, (∑ i, residual ![0, 1, 2] (fun i => 3 + 5 * ![0, 1, 2] i + ω i) i ^ 2) /
       (Fintype.card (Fin 3) - 2) ∂Example.errors = 1 := by
@@ -97,8 +98,8 @@ theorem Example.residualVariance_applied :
     (by rw [Example.three_squares]; norm_num) m z v ind
   rw [r, one_pow]
 
-/-- The points (0, 0), (1, 1) and (2, 3). The line of least squares has the slope 3/2, and the sum of
-the squares of the distances is 1/6. No other line has a smaller one. -/
+/-- The points (0, 0), (1, 1) and (2, 3). The line of least squares has the slope 3/2, and the sum
+of the squares of the distances is 1/6. No other line has a smaller one. -/
 theorem Example.leastSquares_applied (a b : ℝ) :
     1 / 6 ≤ (0 - a) ^ 2 + (1 - (a + b)) ^ 2 + (3 - (a + b * 2)) ^ 2 := by
   have h := leastSquares (![0, 1, 2] : Fin 3 → ℝ) ![0, 1, 3]

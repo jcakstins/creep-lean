@@ -1,4 +1,9 @@
 number = 6
 title = "Creep crack growth under varying load"
 subject = "Creep crack growth and fracture under varying load, graded material and interacting cracks"
+about = '''
+Type 316H stainless steel boiler components of the UK's advanced gas-cooled reactors are
+carburised by the coolant. Creep cracks in them can grow under relaxing stresses, through material whose
+ductility varies with depth, and in the vicinity of other cracks. This paper derives a general model of creep
+crack growth up to fracture and applies it to a carburised layer.'''
 status = "in progress"

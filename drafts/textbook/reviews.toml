@@ -16,12 +16,12 @@ lean = "68259ac5d17863aa"
 [[review]]
 result = "adaptation-group: Linear adaptation"
 verdict = "holds"
-tried = "Equation e3 was compared with the numerical solution of e2 for 200 random cases with positive and negative groups and starts (relative difference below 1e-9), and e4 with the definition of the mean exponent. The signs of c were checked for an excess above and below zero."
-compared = "The quotient with x' = p v/r needs r, p, v > 0, as in the theorem. Uniqueness is the theorem solution, for a group different from zero, which is printed. e4 has L0 = 0, which is printed, and X different from zero. The theorem linearLaw gives the conditions on c of Theorem A. Those of Theorem C hold with equality by the definition of the law. That no smaller limit than d κ/h holds on every path follows from a start at this value."
-unchecked = "The proof in Lean. That e3 is a solution, which no theorem states, was checked by differentiation only."
+tried = "Equations e2 to e4 were derived again by computer algebra, and e3 was compared with a numerical integration in 2,000 random cases with both signs of the group. The conditions on c held in 100,000 cases. For a positive group the distance of the excess from (n_i - n_m)/Π fell by the printed factor in 200,000 cases. For a negative group it grows, and the page now makes the statement for a positive group only."
+compared = "adaptation is equation e2 for positive r, p and v. solution has the printed condition that the group is not zero and shows that e3 is the only solution. meanExponent is e4 for a path on which the stress changes. linearLaw has h >= 0, a creep rate that is not negative and the two conditions of Theorem A. The condition of Theorem C on c is the law itself, with equality. approach is the printed factor, as an equation for every sign of the group. That the distance decreases and the excess approaches the value follows from it for a positive group, which is printed."
+unchecked = "That the exponent of the adapted rate is that of the minimum creep rate is taken from the page on the theorems. That no smaller limit than that of Theorem C holds follows from approach and is no theorem of its own."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "bc1235e8f36feafa"
+words = "d4731aa8ba094f05"
 lean = "d59acecc2ac5c32d"
 
 [[review]]
@@ -67,6 +67,27 @@ by = "a referee agent with a fresh context"
 date = 2027-01-01
 words = "d57419e49db49341"
 lean = "4fed4aa0b0bec78a"
+
+[[review]]
+result = "adaptation-group: Criterion for the evaluation with data"
+verdict = "holds"
+tried = "200,000 random paths for each of the first two rows and 100,000 for the third, with a group that changed up to seven times on the path, equal exponents and the limits of every range. No path contradicted the table. The largest distance from n_i in the second row was 4.8 % of the difference. The printed proof was followed step by step."
+compared = "criterionHigh and criterionLow have the printed start, increase of ln σ, order of the exponents and limits of the group on the whole path. Every result of the first two rows is in their conclusions, also that the excess stays at most 0.1. They include the limits 10 (n_i - n_m) and 0.1 of the group, which the table excludes. The mean exponent in Lean is the left side of e4, written with the exponent of the adapted rate and the excess. The third row names the conditions of e5, which has its own label. That the exponents differ by less than 0.01 if both rows apply follows from the two limits."
+unchecked = "Whether a steel follows the linear law, and whether data on crack growth had been searched before the limits were written down. The plan of the draft contains the two limits and none of the further conditions."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "e0be1ba54f5427d1"
+lean = "bd43d3d26d40b4e1"
+
+[[review]]
+result = "adaptation-group: Hardening in Theorem B"
+verdict = "holds"
+tried = "200,000 random cases with h from 0 to 100,000, positive and negative excess, and creep rates over 14 decades. The condition of Theorem B held in all of them, with equality at the largest excess."
+compared = "hardening has h >= 0 and the largest excess as printed. It also needs a creep rate that is not negative. The label does not print this, but the excess is the logarithm of a creep rate and exists for a positive rate only."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "a9c863ab97fa543a"
+lean = "4afe2a498f1047ca"
 
 [[review]]
 result = "adaptation-group: Case in which a condition fails"
@@ -1669,12 +1690,12 @@ lean = "c8fe18cd61adbaa2"
 [[review]]
 result = "open-tip-exponent: Not known"
 verdict = "holds"
-tried = "The inequality for h was derived again from the criterion and Π = ωhσ/E, and the number 50,000 was recomputed."
-compared = "ω, σ and E are positive in Lean and by their definition on the page. The inequality is an equivalence in Lean. Linear adaptation is printed."
-unchecked = "The measured values of the page."
+tried = "200,000 random cases with positive E, σ and ω and both signs of the difference of the exponents: the group exceeds its limit exactly if h exceeds equation e1. The number 50,000 and the strain 1/50,000 = 0.00002 were calculated again."
+compared = "adaptedZone is the printed inequality at one stress, for positive ω, σ and E. The page asks for it at every stress of the path, as the criterion does. The stress is now defined as the equivalent stress at the material point near the tip, which is that of the group in this zone. adaptedZoneNumber is the printed number."
+unchecked = "Whether the two strain rates have the same size near the tip of a crack in a steel. This is assumed."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "23c72fe8bb8b155a"
+words = "affe51988ecce4bf"
 lean = "617a117338386e95"
 
 [[review]]
@@ -1746,12 +1767,12 @@ lean = "d4e444e3835fd968"
 [[review]]
 result = "opening-mode-proof: Worked example"
 verdict = "holds"
-tried = "The creep law, the strains and the displacements of the field were verified by computer algebra. The flux was integrated at three radii and gave the area of the circle, and its weighted mean gave 5/8 of it."
-compared = "parallel_crack and parallel_envelope have the printed constants and the envelope 1. parallel_balanced proves the conditions of the energy balance in a disc of radius 2, which contains the printed one of radius 1, with the creep strain x/2 along the front. cubic_mean uses the weight of the graph."
-unchecked = "The second field without creep, which has the label computed."
+tried = "Creep law, strains, equilibrium, the jump ahead of the tip, flux, dissipation and mean were derived again by computer algebra from equations e1 to e5. All agreed: flux π r², total weight 1, mean 5/8 π r²."
+compared = "parallel_crack and parallel_envelope have the printed constants, the radius 1 and the envelope 1. parallel_balanced has the radius 2, which contains the printed disc, and the printed creep strain x/2 along the front. parallel_flux holds for every radius, and cubic_mean applies to the function π ρ² and the weight of the graph. The comparison with Φ(r/2) and Φ(r) and the area of the ring are arithmetic."
+unchecked = "The program behind the second field without creep, which has the label computed. Its compatibility, the normal stress on the faces and the power -0.3 of its stress were derived again."
 by = "a referee agent with a fresh context"
 date = 2027-01-01
-words = "e78208d87d204a00"
+words = "6a7beb246bc77a64"
 lean = "766b8fd695d511d5"
 
 [[review]]
@@ -1845,6 +1866,17 @@ by = "a referee agent with a fresh context"
 date = 2027-01-01
 words = "56d59b40d73cee08"
 lean = "7941a7fecca684af"
+
+[[review]]
+result = "path-theorems: Limits of the creep rate"
+verdict = "holds"
+tried = "60,000 random paths with the conditions of Theorems A and C and a start between 0 and B: the excess stayed between 0 and B and reached both limits. 60,000 paths with a larger start or a start below the adapted rate: none exceeded the limit of equation e7, and none was above B + δ after the strain ln(a/δ)/h."
+compared = "decay with B = dκ/h and removed give the first paragraph. bounds gives the lower limit and largeStrain the upper one, and rates turns both into limits of the creep rate. The start between 0 and B, which Theorems A and C need, is printed. That B is not negative follows from the conditions on the path whenever the creep strain increases."
+unchecked = "\"Close to the adapted rate\" has no number. The factor is at most exp(B + δ)."
+by = "a referee agent with a fresh context"
+date = 2027-01-01
+words = "79ccef9f7b392495"
+lean = "c82a807bb5330180"
 
 [[review]]
 result = "path-theorems: Theorem D"

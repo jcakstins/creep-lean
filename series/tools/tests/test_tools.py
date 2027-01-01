@@ -120,7 +120,7 @@ class PaperCase(unittest.TestCase):
     def setUp(self) -> None:
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        self.paper = Paper(Path(folder.name), 1, "A paper", "Why?", "finished")
+        self.paper = Paper(Path(folder.name), 1, "A paper", "Why?", "It asks why.", "finished")
         self.write("paper/numbered.py", NUMBERED)
         self.write("paper/section.py", SECTION)
         self.write("statements.md", STATEMENTS)
@@ -446,11 +446,6 @@ The estimate is conservative.
 
 An upper bound follows at every instant.
 """
-README = """# A paper
-
-<!-- claim: bound -->
-<!-- end of claim -->
-"""
 
 
 class ClaimsCase(PaperCase):
@@ -462,7 +457,6 @@ class ClaimsCase(PaperCase):
         self.write("paper/results.json", '{"curve": {"peak": 0.4870209}}')
         self.write("claims.toml", CLAIMS)
         self.write("printed.md", PRINTED)
-        self.write("README.md", README)
         claims.Claims(self.paper).write()
 
     def problems(self) -> str:
@@ -472,10 +466,25 @@ class ClaimsCase(PaperCase):
 class ClaimsOfAPaper(ClaimsCase):
     """In all eight papers, sentences that repeated a result left out conditions that Lean has."""
 
+    def test_a_limit_is_rounded_to_the_side_on_which_it_stays_true(self):
+        """Part VI printed a limit of 2.75 mm for the wall as 2.8 mm."""
+        paper = claims.Claims(self.paper)
+        paper.results = {"walls": [2.754, 28.66, 0.5, 9.96, 146000.0]}
+        for source, printed in {
+            "walls.0:2": "2.8",
+            "walls.0:2-": "2.7",
+            "walls.1:2-": "28",
+            "walls.1:2+": "29",
+            "walls.2:2": "0.50",
+            "walls.2:2+": "0.50",
+            "walls.3:2": "10",
+            "walls.4:3": "146000",
+        }.items():
+            with self.subTest(source):
+                self.assertEqual(paper.number(source), printed)
+
     def test_a_claim_with_every_condition_passes(self):
         self.assertEqual(self.problems(), "")
-        readme = (self.paper.folder / "README.md").read_text(encoding="utf-8")
-        self.assertIn("bounded by 0.49 if $n_1 \\le 1$.", " ".join(readme.split()))
 
     def test_a_claim_that_leaves_out_a_condition(self):
         """Part I said that its bound holds "for Norton creep". With a primary load it is exceeded:
@@ -528,11 +537,7 @@ class ClaimsOfAPaper(ClaimsCase):
         self.assertEqual(self.problems(), "")
 
     def test_a_claim_that_was_reworded_in_one_place(self):
-        self.replace("README.md", "bounded by 0.49", "limited to 0.49")
-        self.assertIn("the claims in the README are old", self.problems())
         self.replace("printed.md", "is bounded by 0.49", "is limited to 0.49")
-        claims.Claims(self.paper).write()
-        self.write("README.md", "# A paper\n")
         self.assertIn("stands nowhere in the paper", self.problems())
 
     def test_a_number_that_changed(self):

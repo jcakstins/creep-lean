@@ -117,7 +117,7 @@ theorem weightedMean {K : Type*} [Fintype K] {k n Q QD : ℝ} {β θ : K → ℝ
   exact Finset.sum_congr rfl fun j _ => by ring
 
 /-- **Bypass, distance from the line of one strength.** `g₁` and `g₂` are the activation free
-energies at two stresses, with the relation of Theorem 5 of `stress-exponent` at both. -/
+energies at two stresses, with the relation of `StressExponent.barrier` at both. -/
 theorem bypassDifference {Rg T θ k QD n₁ n₂ Q₁ Q₂ g₁ g₂ : ℝ} (hR : 0 < Rg * T) (hθ : 0 < Rg * T + θ)
     (h₁ : g₁ / (Rg * T) = (Q₁ - QD - θ * (n₁ - k)) / (Rg * T + θ))
     (h₂ : g₂ / (Rg * T) = (Q₂ - QD - θ * (n₂ - k)) / (Rg * T + θ)) :
@@ -156,7 +156,7 @@ theorem linearBypass {d S : ℝ → ℝ} {k g₀ S₀ Rg QD θ x T : ℝ} (hR : 
     · field_simp; ring
 
 /-- **Bypass with a decreasing exponent.** The activation free energy `G = S v · (S/σ)` has the form
-of Theorem 5 of `stress-exponent` with `g(y) = 1/y`. It decreases with stress. Here
+of `StressExponent.barrier` with `g(y) = 1/y`. It decreases with stress. Here
 `n - k = G/(Rg T)` and `Q - QD = (n - k)(Rg T + 2 θ)`. -/
 theorem bypassInverse {d S : ℝ → ℝ} {k v Rg QD θ x T : ℝ} (hR : 0 < Rg) (hT : 0 < T)
     (hd : HasDerivAt d (QD / (Rg * T ^ 2)) T) (hs : HasDerivAt S (-θ * S T / (Rg * T ^ 2)) T) :
@@ -195,7 +195,7 @@ theorem bypassRatio {S v k Rg T QD θ σ₁ σ₂ : ℝ} (hS : 0 < S) (hv : 0 < 
   rw [div_eq_iff (sub_neg.2 l).ne]; simp only [n, Q]; ring
 
 /-- **Strength that decreases with the duration, other form.** From the two equations of
-Theorem 7 (e) of `stress-exponent`, with `Q₀ = QD + β θ`. -/
+`StressExponent.softening`, with `Q₀ = QD + β θ`. -/
 theorem durationForm {β η Q Qc Q₀ : ℝ} (h : (1 + β * η) * Q = Q₀ + β * η * Qc) :
     (1 + β * η) * (Q - Qc) = Q₀ - Qc := by
   linear_combination h

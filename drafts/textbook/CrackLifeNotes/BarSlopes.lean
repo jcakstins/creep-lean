@@ -4,10 +4,10 @@ public import CrackLife.Bar
 public import CrackLifeNotes.Steps
 
 /-!
-# Slopes of the bound in Theorem 4
+# Slopes of the bound in `bar_life`
 
-Theorem 4 uses the slopes of `barPower` against the grown area. They rise by themselves, and the sum
-over the steps tends to an integral with a closed form.
+`bar_life` uses the slopes of `barPower` against the grown area. They rise by themselves, and the
+sum over the steps tends to an integral with a closed form.
 
 * `barPower_eq`, `slope`, `slope_deriv`, `slope_integral`: the bound and its derivative.
 * `slopes_rise`: the slopes of equal or unequal steps do not fall.
@@ -161,7 +161,7 @@ theorem slope_mean (hn : 0 < n) (hP : 0 < P) {a B : ℝ} (a0 : 0 < a) (hB : a < 
   rw [slope_integral hn hP (by positivity) (by push_cast; linarith)
     ((step_le a0.le hi).trans_lt hB), step_width, div_mul_cancel₀ _ w0.ne']
 
-/-- **Limit of many steps.** `M` is `D S T`. If the sum of Theorem 4 with `F_c = 0` is at most `M`
+/-- **Limit of many steps.** `M` is `D S T`. If the sum of `bar_life` with `F_c = 0` is at most `M`
 for every number of equal steps up to the grown area `a < B`, then the integral over the grown area
 is at most `M` too, and it is equal to the closed form on the left. -/
 theorem bar_limit {q a B M : ℝ} (hq : 0 < q) (hn : 0 < n) (hP : 0 < P) (hH : 0 < H) (hA : 0 < A)

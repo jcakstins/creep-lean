@@ -70,11 +70,11 @@ SPACED = {
 LAYERED = {x: Crack(N, 40, 40, 1 / x, STRESS_RATIO) for x in LAYER_DEPTHS + BULK_DEPTHS}
 UNEQUAL = {(h, b): Crack(N, h, 30, neighbour=b) for h in (2.0, 4.0) for b in NEIGHBOURS}
 
-# A layer as strong as measured at 550 °C, and the modulus of the same steel
+# A layer as strong as measured at 550 °C
 YIELD_RATIO = precarburised_tests.PROOF_STRESS_LAYER / precarburised_tests.PROOF_STRESS_AS_RECEIVED
 STRONG_DEPTHS = (1.05, 1.25, 1.5, 2.5, 4.0)
 STRONG = {x: Crack(N, 40, 40, 1 / x, YIELD_RATIO) for x in STRONG_DEPTHS}
-MODULUS, LAYER_MM = 144e3, 0.2
+MODULUS, LAYER_MM = precarburised_tests.MODULUS_AS_RECEIVED, 0.2
 STRESSES = (1 / 3, 1 / 2, 2 / 3)  # over the proof stress
 WALLS = np.geomspace(0.5, 20, 60)  # over the greatest wall for collapse
 WALL_EXAMPLES = (2.0, 4.0)
@@ -376,7 +376,7 @@ def fracture_results(solved: dict[Crack, Solution]) -> dict:
         "proof_bulk": bulk,
         "proof_layer": hard,
         "strength_ratio": strength,
-        "modulus": MODULUS,
+        "modulus_gpa": MODULUS / 1000,
         "layer_mm": LAYER_MM,
         "extra_mm": extra,
         "curve_at_yield": fracture.assessment_curve(1.0, MODULUS, bulk),

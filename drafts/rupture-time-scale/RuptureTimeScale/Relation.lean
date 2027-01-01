@@ -6,7 +6,7 @@ public import RuptureTimeScale.Steel
 # One Monkman-Grant relation and one factor
 
 One relation `r^m tr = C` with `m ≠ 1` excludes one factor of all rates if tests at two temperatures
-have the same `σ/s(T)` (Statement C).
+have the same `σ/s(T)`.
 -/
 
 open Real Set Filter
@@ -18,8 +18,8 @@ namespace RuptureTimeScale
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
-/-- **Theorem C1 (shift).** Two tests at different temperatures have equal `r/D` and equal `D tr`,
-which Theorem A3 gives at equal `σ/s(T)`. The ratio of their values of `r^m tr` is
+/-- **Shift.** Two tests at different temperatures have equal `r/D` and equal `D tr`,
+which `oneFactor` gives at equal `σ/s(T)`. The ratio of their values of `r^m tr` is
 `(D₁/D₂)^(m-1)`. -/
 theorem shift {D₁ D₂ r₁ r₂ t₁ t₂ : ℝ} (m : ℝ) (h₁ : 0 < D₁) (h₂ : 0 < D₂) (hr : 0 < r₁)
     (ht : 0 < t₁) (rates : r₁ / D₁ = r₂ / D₂) (times : D₁ * t₁ = D₂ * t₂) :
@@ -33,7 +33,7 @@ theorem shift {D₁ D₂ r₁ r₂ t₁ t₂ : ℝ} (m : ℝ) (h₁ : 0 < D₁) 
   rw [e₁, e₂, mul_rpow d.le r₂0.le, rpow_sub d, rpow_one]
   field_simp
 
-/-- **Theorem C2 (equal factors).** If one relation `r^m tr = C` with `m ≠ 1` contains both tests,
+/-- **Equal factors.** If one relation `r^m tr = C` with `m ≠ 1` contains both tests,
 the factors are equal. -/
 theorem equalFactors {D₁ D₂ r₁ r₂ t₁ t₂ m C : ℝ} (h₁ : 0 < D₁) (h₂ : 0 < D₂) (hr : 0 < r₁)
     (ht : 0 < t₁) (rates : r₁ / D₁ = r₂ / D₂) (times : D₁ * t₁ = D₂ * t₂) (hm : m ≠ 1)
@@ -47,7 +47,7 @@ theorem equalFactors {D₁ D₂ r₁ r₂ t₁ t₂ m C : ℝ} (h₁ : 0 < D₁)
   have := eq_one_of_pos_of_log_eq_zero (div_pos h₁ h₂) z
   exact (div_eq_one_iff_eq h₂.ne').1 this
 
-/-- **Theorem C3 (one factor is excluded).** Two creep tests on one steel have the same `σ/s(T)` at
+/-- **One factor is excluded.** Two creep tests on one steel have the same `σ/s(T)` at
 two temperatures with different factors `D₁` and `D₂`, each common to the creep rate and the change
 of the state. Then no relation `r^m tr = C` with `m ≠ 1` contains both tests. -/
 theorem excluded {L : Steel V} {D₁ D₂ y t₁ t₂ r₁ r₂ m : ℝ} {x₁ x₂ : ℝ → V} {e₁ e₂ : ℝ → ℝ}
@@ -73,7 +73,7 @@ theorem activated {D₀ Q R T₁ T₂ : ℝ} (hD : D₀ ≠ 0) (hQ : Q ≠ 0) (h
   have : Q * R * (T₁ - T₂) = 0 := by linarith
   exact (mul_ne_zero (mul_ne_zero hQ hR) (sub_ne_zero.2 differ)) this
 
-/-- Two positive, continuous and increasing functions of `y = σ/s(T)` for Theorem C4: `D Φ` and
+/-- Two positive, continuous and increasing functions of `y = σ/s(T)` for `overlapNeeded`: `D Φ` and
 `1/(D Θ)` obey `r^(1/2) tr = 1` for the factor 4 if `1 ≤ y ≤ 2` and for the factor 1 if
 `3 ≤ y ≤ 4`. -/
 theorem overlapFunctions :
@@ -104,10 +104,10 @@ theorem overlapFunctions :
     rw [k, show 1 * y ^ 4 = (y ^ 2) ^ 2 by ring, root _ (by positivity)]
     field_simp
 
-/-- **Theorem C4 (equal `σ/s(T)` is needed).** There is a steel with one factor, regular in the
-sense of Theorem A2, that has a test with `r^(1/2) tr = 1` for the factor 4 at each `σ/s` from 1 to
-2 and for the factor 1 at each `σ/s` from 3 to 4. So a relation with `m ≠ 1` need not exclude one
-factor if no value of `σ/s(T)` is reached at both temperatures. -/
+/-- **Equal `σ/s(T)` is needed.** There is a steel with one factor, regular in the sense of
+`commonFactor`, that has a test with `r^(1/2) tr = 1` for the factor 4 at each `σ/s` from 1 to 2 and
+for the factor 1 at each `σ/s` from 3 to 4. So a relation with `m ≠ 1` need not exclude one factor
+if no value of `σ/s(T)` is reached at both temperatures. -/
 theorem overlapNeeded :
     ∃ L : Steel ℝ, (∀ y, LocallyLipschitzOn L.region (L.change y)) ∧
     (∀ y ∈ Icc (1 : ℝ) 2, ∃ x e tr r, Test L 4 4 y x e tr ∧ MinRate L 4 y x tr r ∧

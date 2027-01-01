@@ -32,7 +32,8 @@ def section(paper: Context) -> list:
         tables.conditions(results),
         text(
             "One further comparison is recorded but is not claimed as a result, because it rests",
-            "on the withdrawn inference and on a creep strength proportional to hardness.",
+            "on the ductility profile that @sec:cracking does not support, and on a creep",
+            "strength proportional to hardness.",
             "Spindler's stress-modified ductility for another cast [@spindler2006], evaluated",
             "without fitted parameters at the local stress at the mean crack depth, gave the",
             "creep strain at interruption to within a median factor of",

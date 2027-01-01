@@ -2,13 +2,13 @@
 
     python3 tools/claims.py              # every paper: list the claims that leave out a condition
     python3 tools/claims.py 8            # Part VIII only
-    python3 tools/claims.py 8 --write    # also rewrite claims.md and the claims in the README
+    python3 tools/claims.py 8 --write    # also rewrite claims.md
     python3 tools/claims.py 8 --outside  # what the summaries say beside the claims
 
 A numbered statement is compared with Lean by a referee. What went wrong most often is the
-sentence that repeats it: in the abstract, the contributions, the conclusions, the advice to an
-assessor or the README. Each of them was worded anew, and conditions were lost on the way. So such a
-sentence is worded once, in the paper's `claims.toml`, and every other place takes it from there.
+sentence that repeats it: in the abstract, the contributions, the conclusions or the advice to an
+assessor. Each of them was worded anew, and conditions were lost on the way. So such a sentence is
+worded once, in the paper's `claims.toml`, and every other place takes it from there.
 
     [conditions."no primary load"]
     words = ["no primary load", "without a primary load"]    # any of these states it
@@ -26,7 +26,7 @@ sentence is worded once, in the paper's `claims.toml`, and every other place tak
     rests = ["F13"]                      # its Lean statements
     advice = true                        # it tells an assessor what is conservative
     text = "For Norton creep without a primary load ... at most {kappa} times ..."
-    numbers.kappa = "master_curve.peak:2"           # from results.json, to two digits
+    numbers.kappa = "master_curve.peak:2+"          # from results.json, to two digits, up
     without."constant shelves" = "the claim is about the case without them"
 
 What Lean asks for in a statement is every condition listed in `statements.md`, and every definition
@@ -36,11 +36,10 @@ the model with a reason. A claim has the words of each condition of its statemen
 under `without`. A claim that rests on computed cases or on tests, and not on Lean, says so: it has
 a `source`, and under `also` the conditions that it has to name.
 
-The sections take a claim with `paper.claim("bound")`. In the README it stands between two
-comments, and `--write` fills it in. In the summaries of a paper (abstract, contributions,
-conclusions, what it means for an assessment, README) a sentence outside the claims may not say what
-is conservative, what bounds what or what always holds, unless it cites a source or stands under
-`plain` with the reason why it claims nothing.
+The sections take a claim with `paper.claim("bound")`. In the summaries of a paper (abstract,
+contributions, conclusions, what it means for an assessment) a sentence outside the claims may not
+say what is conservative, what bounds what or what always holds, unless it cites a source or stands
+under `plain` with the reason why it claims nothing.
 
 `claims.md` is generated. It shows each claim with its conditions beside their Lean form. A program
 finds a condition without words. Whether the words say what Lean says, a referee has to judge.
@@ -58,15 +57,13 @@ import textwrap
 import tomllib
 from collections.abc import Iterator
 from dataclasses import dataclass, field
+from decimal import ROUND_CEILING, ROUND_FLOOR, ROUND_HALF_EVEN, Context, Decimal
 
 from papers import PAPERS, Paper, papers
 
 SERIES_NAME = re.compile(r"\bPart\d+\.[\w.'₀-₉]+")
 ANYTHING = "…"  # in a `lean` pattern: any text
-MARKED = re.compile(r"(<!-- claim: ([\w-]+) -->\n).*?(<!-- end of claim -->)", re.S)
-SUMMARY = re.compile(
-    r"abstract|contributions|conclusion|implications|assessment|^README(?! / In this folder)", re.I
-)
+SUMMARY = re.compile(r"abstract|contributions|conclusion|implications|assessment", re.I)
 SAYS_A_RESULT = re.compile(
     r"\b(?:non-)?conservative(?:ly)?\b|\bbound(?:s|ed)\b|\b(?:upper|lower) bound\b"
     r"|\bdoes not exceed\b|\bfor (?:every|any|all)\b|\b(?:always|never|cannot)\b",
@@ -77,10 +74,6 @@ LEAD_IN = re.compile(r"^(?:- |\d+\. )?(?:\*\*[^*]+\*\*)?\s*")  # an item's mark 
 SENTENCE = re.compile(r"(?<=[.!?:])\s+(?=[*$\[(]*[A-Z0-9])")
 SEE = r"(?: \([^()]*(?:\([^()]*\)[^()]*)*\))?\."  # the end of a claim: " (Theorem 2(i))."
 FIELDS = {"key", "text", "rests", "advice", "numbers", "without", "source", "also"}
-GREEK = (
-    r"alpha|beta|gamma|delta|epsilon|zeta|eta|theta|kappa|lambda|mu|nu|xi|rho|sigma|tau|phi|chi|psi"
-    r"|omega|Gamma|Delta|Theta|Lambda|Sigma|Phi|Psi|Omega"
-)
 
 
 @dataclass(frozen=True)
@@ -119,7 +112,7 @@ def statements(paper: Paper) -> dict[str, Statement]:
     return found
 
 
-def passages(text: str, page: str = "") -> dict[str, str]:
+def passages(text: str) -> dict[str, str]:
     """The passages of a page in Markdown by their headings: "Introduction / Background". The
     abstract is one as well, although it stands under no heading."""
     found: dict[str, list[str]] = {}
@@ -136,23 +129,8 @@ def passages(text: str, page: str = "") -> dict[str, str]:
             path = ["Abstract"]
         elif line.startswith("**Keywords:**"):
             path = ["Keywords"]
-        found.setdefault(" / ".join([*([page] if page else []), *(path or ["Title"])]), []).append(
-            line
-        )
+        found.setdefault(" / ".join(path or ["Title"]), []).append(line)
     return {name: "\n".join(lines).strip() for name, lines in found.items() if "".join(lines)}
-
-
-def latex(text: str) -> str:
-    """The formulas of a claim as GitHub reads them. The papers write `$n_1 <= 1$`, `$x^*$`."""
-
-    def formula(found: re.Match) -> str:
-        said = found[1]
-        said = re.sub(rf"(?<![\w\\])({GREEK})(?![a-z])", r"\\\1", said)
-        said = re.sub(r"([_^])\(([^()]*)\)", r"\1{\2}", said)
-        said = said.replace("<=", r"\le").replace(">=", r"\ge").replace("!=", r"\ne")
-        return "$" + said.replace("\\/", "/").replace("^*", r"^\ast") + "$"
-
-    return re.sub(r"\$([^$]+)\$", formula, text)
 
 
 def _flat(text: str) -> str:
@@ -177,6 +155,8 @@ class Claims:
             for entry in entries
         ]
         self.lean = statements(paper)
+        printed = paper.folder / "printed.md"
+        self.printed = printed.read_text(encoding="utf-8") if printed.exists() else ""
         results = paper.folder / "paper" / "results.json"
         self.results = json.loads(results.read_text(encoding="utf-8")) if results.exists() else {}
 
@@ -222,14 +202,16 @@ class Claims:
         return said
 
     def number(self, source: str) -> str:
-        """`"master_curve.peak:2"` is that entry of results.json to two significant digits."""
+        """`"master_curve.peak:2"` is that entry of results.json to two significant digits. A limit
+        is rounded to the side on which it stays true: `:2+` rounds up and `:2-` rounds down."""
         path, _, digits = source.partition(":")
         value = self.results
         for name in path.split("."):
             value = value[int(name) if isinstance(value, list) else name]
-        rounded = float(f"{float(value):.{int(digits) - 1}e}")
-        decimals = max(int(digits) - 1 - int(f"{rounded:e}".partition("e")[2]), 0)
-        return f"{rounded:.{decimals}f}"
+        rounding = {"+": ROUND_CEILING, "-": ROUND_FLOOR}.get(digits[-1], ROUND_HALF_EVEN)
+        count = int(digits.rstrip("+-"))
+        rounded = Context(count, rounding).create_decimal(str(float(value)))
+        return f"{rounded.quantize(Decimal(1).scaleb(rounded.adjusted() + 1 - count)):f}"
 
     # --------------------------------------------------------------------------- what is wrong
 
@@ -288,23 +270,15 @@ class Claims:
         page = self.paper.folder / "claims.md"
         if not page.exists() or page.read_text(encoding="utf-8") != self.page():
             yield "claims.md is old: run tools/claims.py --write"
-        readme = self.paper.folder / "README.md"
-        if readme.read_text(encoding="utf-8") != self.readme():
-            yield "the claims in the README are old: run tools/claims.py --write"
 
     def summaries(self) -> dict[str, str]:
-        """The passages that repeat results: of printed.md, and the whole README."""
-        found = {}
-        for name, page in (("printed.md", ""), ("README.md", "README")):
-            path = self.paper.folder / name
-            if path.exists():
-                found |= passages(path.read_text(encoding="utf-8"), page)
+        """The passages of printed.md that repeat results."""
+        found = passages(self.printed)
         return {name: text for name, text in found.items() if SUMMARY.search(name)}
 
     def outside(self) -> Iterator[tuple[str, str]]:
         """Each sentence of the summaries that is not a claim, with the passage it stands in."""
-        texts = [self.text(claim) for claim in self.claims]
-        ours = sorted({*texts, *map(latex, texts)}, key=len, reverse=True)
+        ours = sorted({self.text(claim) for claim in self.claims}, key=len, reverse=True)
         for name, passage in self.summaries().items():
             for part in PART.split(re.sub(r"```.*?```|<!--.*?-->", "\n\n", passage, flags=re.S)):
                 rest = LEAD_IN.sub("", _flat(part))
@@ -317,12 +291,9 @@ class Claims:
             allowed = "[@" in sentence or any(start in sentence for start in self.plain)
             if (said := SAYS_A_RESULT.search(sentence)) and not allowed:
                 yield f"{name}: {said[0]!r} outside a claim: {textwrap.shorten(sentence, 110)}"
-        shown = " ".join(_flat(text) for text in self.summaries().values())
-        whole = self.paper.folder / "printed.md"
-        shown += _flat(whole.read_text(encoding="utf-8")) if whole.exists() else ""
+        shown = _flat(self.printed)
         for claim in self.claims:
-            text = self.text(claim).removesuffix(".")
-            if text not in shown and latex(text) not in shown:
+            if self.text(claim).removesuffix(".") not in shown:
                 yield f"claim {claim.key!r} stands nowhere in the paper"
 
     # ----------------------------------------------------------------------- what is generated
@@ -334,8 +305,8 @@ class Claims:
             "",
             "Generated by `python3 tools/claims.py --write` from `claims.toml` and",
             "`statements.md`. Do not edit. Every place that repeats a result takes it from here:",
-            "the abstract, the contributions, the conclusions, the advice to an assessor and the",
-            "README. Beside each condition stands what it is in Lean. A referee compares the two.",
+            "the abstract, the contributions, the conclusions and the advice to an assessor.",
+            "Beside each condition stands what it is in Lean. A referee compares the two.",
             "",
         ]
         for title, chosen in (
@@ -374,21 +345,8 @@ class Claims:
                 yield f"| {name} | {words} | {in_lean} |"
             yield ""
 
-    def readme(self) -> str:
-        """The README with each claim as it is worded now."""
-        texts = {claim.key: latex(self.text(claim)) for claim in self.claims}
-
-        def fill(found: re.Match) -> str:
-            text = texts.get(found[2], f"There is no claim {found[2]}.")
-            whole = re.sub(r"\$[^$]+\$", lambda m: m[0].replace(" ", "\0"), text)  # no break in it
-            lines = textwrap.fill(whole, 110, break_on_hyphens=False).replace("\0", " ")
-            return f"{found[1]}{lines}\n{found[3]}"
-
-        return MARKED.sub(fill, (self.paper.folder / "README.md").read_text(encoding="utf-8"))
-
     def write(self) -> None:
         (self.paper.folder / "claims.md").write_text(self.page(), encoding="utf-8")
-        (self.paper.folder / "README.md").write_text(self.readme(), encoding="utf-8")
 
 
 def _fits(pattern: str, need: str) -> bool:
@@ -403,7 +361,7 @@ def _cell(text: str) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("numbers", nargs="*", type=int)
-    parser.add_argument("--write", action="store_true", help="rewrite claims.md and the README")
+    parser.add_argument("--write", action="store_true", help="rewrite claims.md")
     parser.add_argument("--outside", action="store_true", help="list what the summaries say beside")
     options = parser.parse_args()
     for paper in papers():

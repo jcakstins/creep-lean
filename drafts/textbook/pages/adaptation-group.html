@@ -18,7 +18,7 @@ speed
 <lean name="CrackTipExponentNotes.group"></lean>
 <h2>Linear adaptation</h2>
 <status kind="proved" by="CrackTipExponentNotes.linearLaw CrackTipExponentNotes.adaptation CrackTipExponentNotes.solution CrackTipExponentNotes.approach CrackTipExponentNotes.meanExponent"></status>
-<p>A simple law shows what happens between the limits. The excess $\excess$ is the logarithm of the creep rate divided by the adapted rate at the same stress. The law has constant exponents $\rapidexponent$ and $\minexponent$, and creep at constant stress changes the excess at the rate $\creepchange=-\adaptation\,\excess\,\rate$, in proportion to the excess. For $\adaptation\ge0$ and $\rate\ge 0$ it satisfies the conditions on $\creepchange$ in Theorems A and C. This law is a definition and not a measured property of steel. Equation [[path-theorems:e3]] of [[path-theorems]], divided by $\logstress' = \fieldpower\,\speed/r$, gives</p>
+<p>A simple law shows what happens between the limits. The adapted rate is the creep rate at which creep at constant stress neither hardens nor softens the material ([[path-theorems]]). The excess $\excess$ is the logarithm of the creep rate divided by the adapted rate at the same stress, and $\excess=0$ in the adapted state. The law has a constant exponent $\rapidexponent$ at constant state and a constant exponent $\minexponent$ of the adapted rate, and creep at constant stress changes the excess at the rate $\creepchange=-\adaptation\,\excess\,\rate$, in proportion to the excess. For $\adaptation\ge0$ and $\rate\ge 0$ it satisfies the conditions on $\creepchange$ in Theorems A and C. This law is a definition and not a measured property of steel. Equation [[path-theorems:e3]] of [[path-theorems]], divided by $\logstress' = \fieldpower\,\speed/r$, gives</p>
 <eq id="e2">\frac{\dd \excess}{\dd \logstress} = (\rapidexponent-\minexponent) - \group \,\excess</eq>
 <p>Let $\group\,$ be constant and different from zero on the path. Then the only solution with the excess $\excess_0$ at the start is</p>
 <eq id="e3">\excess = \excess_0\,\euler^{-\group \logstress} + \frac{\rapidexponent-\minexponent}{\group }\left(1-\euler^{-\group \logstress}\right)</eq>
@@ -34,8 +34,8 @@ rapidexponent
 minexponent
 logstress | Here $\ln(\sigma/\sigma_0)$
 stressrise | It is the value of $\logstress$ at the end, $\ln(\sigma_1/\sigma_0)$
+$\sigma_0,\ \rate_0$ | stress and creep rate at the start of the path | MPa, 1/h
 $\sigma_1,\ \rate_1$ | stress and creep rate at the end of the path | MPa, 1/h
-$\rate_0$ | creep rate at the start of the path | 1/h
 euler
 </symbols>
 <details class="more"><summary>Solution of [[:e2]] and derivation of [[:e4]]</summary>
@@ -44,7 +44,7 @@ euler
 <p>Integration from 0 to $\logstress$ gives</p>
 <eq>\excess\,\euler^{\group \logstress} - \excess_0 = \frac{\rapidexponent-\minexponent}{\group }\left(\euler^{\group \logstress}-1\right)</eq>
 <p>and division by $\euler^{\group \logstress}$ gives [[:e3]]. With $\excess_0=0$ and $y(\stressrise)-y(0) = \minexponent \stressrise + \excess(\stressrise)$, division by $\stressrise$ gives [[:e4]].</p>
-<p>The distance of $\excess$ from $(\rapidexponent-\minexponent)/\group\,$ decreases by the factor $\euler^{-\group \logstress}$. On a long path the excess approaches this value, which is the number $\exponentgap\,\stressgain/\adaptation$ of Theorem C. No smaller limit than that of Theorem C holds on every path under the same conditions.</p>
+<p>For $\group\gt0$ the distance of $\excess$ from $(\rapidexponent-\minexponent)/\group\,$ decreases by the factor $\euler^{-\group \logstress}$. On a long path the excess then approaches this value, which is the number $\exponentgap\,\stressgain/\adaptation$ of Theorem C. No smaller limit than that of Theorem C holds on every path under the same conditions.</p>
 </details>
 <lean name="CrackTipExponentNotes.linearLaw"></lean>
 <lean name="CrackTipExponentNotes.adaptation"></lean>
@@ -103,15 +103,15 @@ rateratio | Of the order of 1 in this zone
 
 <h2>Criterion for the evaluation with data</h2>
 <status kind="open">Not evaluated</status>
-<p>The criterion was written down before data on crack growth were searched. It is for linear adaptation, equation [[:e2]], with $\rapidexponent\ge \minexponent$, and for a path on which $\ln\sigma$ increases by $\stressrise\gt0$. The group may vary along the path. A row applies if its condition on the group holds at every point of the path and if the conditions in its second column are met.</p>
+<p>The limits 10 and 0.1 were written down before data on crack growth were searched. The further conditions were added with the proofs. The criterion is for linear adaptation, equation [[:e2]], with $\rapidexponent\ge \minexponent$, and for a path on which $\ln\sigma$ increases by $\stressrise\gt0$. The group may vary along the path. The mean exponent is the left side of [[:e4]]. A row applies if its condition on the group holds at every point of the path and if the conditions in its second column are met.</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Group</th><th>Further conditions</th><th>Exponent of the criterion</th><th>Result</th></tr></thead><tbody>
 <tr><td>$\group \gt 10\,(\rapidexponent-\minexponent)$</td><td>Excess between 0 and 0.1 at the start</td><td>That of the minimum creep rate, $\minexponent$</td><td>The excess stays between 0 and 0.1. The creep rate is at least the adapted rate and exceeds it by at most 11 %. The mean exponent differs from $\minexponent$ by at most $0.1/\stressrise$</td></tr>
 <tr><td>$0\le\group \lt 0.1$</td><td>Start in the adapted state, $\stressrise\le1$</td><td>That at constant state, $\rapidexponent$</td><td>The mean exponent is at most $\rapidexponent$, and it is smaller by at most 5 % of $\rapidexponent-\minexponent$</td></tr>
-<tr><td>Any other path</td><td>None</td><td>None</td><td>The criterion names no exponent. For a constant positive group and a start in the adapted state the limits [[:e5]] remain valid</td></tr></tbody></table></div>
-<p><status kind="proved" by="CrackTipExponentNotes.criterionHigh CrackTipExponentNotes.criterionLow CrackTipExponent.variableGroup">Proved: the results of the first two rows</status> The choice of the limits 10, 0.1 and 1 is a convention.</p>
+<tr><td>Any other path</td><td>No further condition</td><td>No exponent</td><td>For a constant positive group and a start in the adapted state the limits [[:e5]] remain valid</td></tr></tbody></table></div>
+<p><status kind="proved" by="CrackTipExponentNotes.criterionHigh CrackTipExponentNotes.criterionLow CrackTipExponent.variableGroup">Proved: the results of the first two rows</status> The choice of the limits 10, 0.1 and 1 is a convention. If both rows apply, the two exponents differ by less than 0.01.</p>
 <lean name="CrackTipExponentNotes.criterionHigh"></lean>
 <lean name="CrackTipExponentNotes.criterionLow"></lean>
-<p>For the first row let $0\le \excess\le0.1$ at the start. If $\excess$ were to leave this range upwards, [[:e2]] would give at $\excess=0.1$ a change of at most $(\rapidexponent-\minexponent)-10\,(\rapidexponent-\minexponent)\cdot0.1=0$. At $\excess=0$ the change is $\rapidexponent-\minexponent\ge0$. So $\excess$ stays in the range. With $\euler^{0.1}\lt1.11$ this limits the creep rate. The logarithm of the creep rate increases by $\minexponent \stressrise+\excess(\stressrise)-\excess_0$, and $\lvert \excess(\stressrise)-\excess_0\rvert\le0.1$. Division by $\stressrise$ gives the limit of the mean exponent. On a short path this limit is wide: for an increase of the stress by 10 % it is 1.05.</p>
+<p>For the first row let $0\le \excess\le0.1$ at the start. Where $\excess\gt0.1$, [[:e2]] gives a change of at most $(\rapidexponent-\minexponent)-10\,(\rapidexponent-\minexponent)\cdot0.1=0$. Where $\excess\lt0$, the change is at least $\rapidexponent-\minexponent\ge0$, because the group is positive. By the lemma of [[path-theorems]], applied to $\excess$ and to $0.1-\excess$, $\excess$ stays in the range. With $\euler^{0.1}\lt1.11$ this limits the creep rate. The logarithm of the creep rate increases by $\minexponent \stressrise+\excess(\stressrise)-\excess_0$, and $\lvert \excess(\stressrise)-\excess_0\rvert\le0.1$. Division by $\stressrise$ gives the limit of the mean exponent. On a short path this limit is wide: for an increase of the stress by 10 % it is 1.05.</p>
 <p>For the second row let the group lie between 0 and $\group_{\max}$ at every point of the path, and let $\excess_0=0$. Then [[:e2]] gives $\excess\ge0$, hence $\excess\le (\rapidexponent-\minexponent)\,\logstress$, and with this</p>
 <eq>\begin{aligned}\frac{\dd \excess}{\dd \logstress} &\ge (\rapidexponent-\minexponent)\,(1-\group_{\max}\,\logstress)\\[4pt] \bar n &\ge \rapidexponent-(\rapidexponent-\minexponent)\,\frac{\group_{\max}\stressrise}{2}\end{aligned}</eq>
 <p>For $\group_{\max}=0.1$ and $\stressrise\le1$ the last term is at most 5 % of the difference.</p>
@@ -120,7 +120,7 @@ $\group_{\max}$ | largest value of the group on the path | none
 </symbols>
 <lean name="CrackTipExponent.variableGroup"></lean>
 <h3>Hardening in Theorem B</h3>
-<p>Both rows of the criterion rest on the law [[:e2]]. Theorem B of [[path-theorems]], which holds for other laws, contains the hardening $\hardening$ and not $\adaptation$.</p>
+<p>The first two rows of the criterion rest on the law [[:e2]]. Theorem B of [[path-theorems]], which holds for other laws, contains the hardening $\hardening$ and not $\adaptation$.</p>
 <p><status kind="proved" by="CrackTipExponentNotes.hardening">Proved: for linear adaptation with $\adaptation\ge0$ and an excess of at most $\excess_{\max}$, $\hardening = \adaptation\,\excess_{\max}$ satisfies the condition of Theorem B on creep at constant stress</status></p>
 <lean name="CrackTipExponentNotes.hardening"></lean>
 <symbols>

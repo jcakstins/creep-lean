@@ -7,17 +7,17 @@ public import CrackLife.Growth
 # A bar with cracks in one cross-section
 
 A bar of any cross-section under a constant load, with cracks of any number and shape in one
-cross-section. The uncracked area alone then bounds the creep power, and with Theorem 2 also the
+cross-section. The uncracked area alone then bounds the creep power, and with `Growth.life` also the
 time in which the cracks can grow.
 
 * `bar`, `IsAxial`: the bar and its motions.
-* `strips`, `creepPower_bar_le`: Theorem 3a, the upper bound by a stress that is uniform over the
+* `strips`, `creepPower_bar_le`: the upper bound by a stress that is uniform over the
   uncracked area.
-* `uniform_axial`, `le_creepPower_uniform`, `le_creepPower_bar`: Theorem 3b, the lower bound by a
+* `uniform_axial`, `le_creepPower_uniform`, `le_creepPower_bar`: the lower bound by a
   uniform stretching.
-* `creepPower_bundle`: Theorem 3c, a bundle of wires, for which the upper bound is the creep power.
+* `creepPower_bundle`: a bundle of wires, for which the upper bound is the creep power.
 * `barPower`: the upper bound as a function of the uncracked area.
-* `life_of_estimates`, `bar_life`: Theorem 4, the least time of growth.
+* `life_of_estimates`, `bar_life`: the least time of growth.
 -/
 
 open MeasureTheory Set
@@ -121,7 +121,7 @@ theorem uniform_power (A : ℝ) {n : ℝ} (hn : 0 ≤ n) (hH : 0 ≤ H) {Z : Set
 
 /-! ## Estimates of the creep power -/
 
-/-- **Theorem 3a.** Whatever the number, the shapes and the places of the cracks in the section, the
+/-- Whatever the number, the shapes and the places of the cracks in the section, the
 creep power is at most that of a stress that is uniform over the uncracked area. -/
 theorem creepPower_bar_le {A n : ℝ} (hA : 0 ≤ A) (hn : 0 ≤ n) (hH : 0 < H) (hP : 0 ≤ P) {Z : Set Y}
     (hZ : MeasurableSet Z) (hF : 0 < F.real Zᶜ) {K : Set (Motion (Y × ℝ) Tensor)}
@@ -196,7 +196,7 @@ theorem load_sub_dissipation {A n a c : ℝ} (hn : 0 < n) (hP : 0 ≤ P) (ha : 0
   field_simp
   ring
 
-/-- **Theorem 3b.** The creep power is at least that of the bar without cracks, if the bar can
+/-- The creep power is at least that of the bar without cracks, if the bar can
 stretch uniformly. -/
 theorem le_creepPower_bar {A n : ℝ} (hA : 0 < A) (hn : 0 < n) (hH : 0 < H) (hP : 0 ≤ P)
     (hF : 0 < F.real univ) {K : Set (Motion (Y × ℝ) Tensor)}
@@ -218,8 +218,8 @@ end Bar
 section Bar
 variable {Y : Type*} [MeasurableSpace Y] {F : Measure Y} [IsFiniteMeasure F] {H P A n : ℝ}
 
-/-- The bound of Theorem 3a as a function of the uncracked area `a`. It is 0 at `a = 0`, where no
-stress carries the load. -/
+/-- The bound of `creepPower_bar_le` as a function of the uncracked area `a`. It is 0 at `a = 0`,
+where no stress carries the load. -/
 def barPower (H P A n a : ℝ) : ℝ := 2 * H * a * (A * (P / a) ^ (n + 1) / (n + 1))
 
 /-- A factor on the constant `A` of the creep law is a factor on the bound. -/
@@ -245,8 +245,8 @@ theorem powers_bar_nonempty (hH : 0 < H) (hn : 0 ≤ n) {Z : Set Y}
   ⟨_, strips F P Z, strips_balances hH hZ hF hK,
     (uniform_power A hn hH.le hZ _ (strips_eq F P Z)).1, rfl⟩
 
-/-- **Theorem 3c.** For a bundle of wires that are free to contract, of which the cracks cut some,
-the bound of Theorem 3a is the creep power itself. All axial motions are admitted. -/
+/-- For a bundle of wires that are free to contract, of which the cracks cut some,
+the bound of `creepPower_bar_le` is the creep power itself. All axial motions are admitted. -/
 theorem creepPower_bundle (hA : 0 < A) (hn : 0 < n) (hH : 0 < H) (hP : 0 ≤ P) {Z : Set Y}
     (hZ : MeasurableSet Z) (hF : 0 < F.real Zᶜ) :
     creepPower (bar F H) (norton A n) {m | IsAxial F H P Z m} = barPower H P A n (F.real Zᶜ) := by
@@ -261,8 +261,8 @@ theorem creepPower_bundle (hA : 0 < A) (hn : 0 < n) (hH : 0 < H) (hP : 0 ≤ P) 
 
 /-! ## The least time of growth -/
 
-/-- Theorem 2 for a bar whose creep power is estimated with the constant `A₀` at the start and with
-`A₁` later. -/
+/-- `Growth.life` for a bar whose creep power is estimated with the constant `A₀` at the start and
+with `A₁` later. -/
 theorem life_of_estimates {X : Type*} [MeasurableSpace X] {D q S T a₀ A₀ A₁ : ℝ}
     (g : Growth X D q S T)
     (hD : 0 < D) (hq : 0 < q) (hS : 0 ≤ S) (hT : 0 ≤ T) (hA : 0 ≤ A₁) (hn : 0 ≤ n) (hH : 0 < H)
@@ -302,7 +302,7 @@ theorem life_of_estimates {X : Type*} [MeasurableSpace X] {D q S T a₀ A₀ A�
     · simpa using first hi
     · simpa using slope i hi
 
-/-- **Theorem 4.** A bar of section `F univ` under the constant load `P`, with any number of cracks
+/-- A bar of section `F univ` under the constant load `P`, with any number of cracks
 of any shape in one cross-section. Their area is at most `a₀` at the start, and all of its increase
 is growth of the fronts. If the cracks grow by `α k` in the time `T`, then
 `T ≥ Σ (α (i+1) - α i) / (D S (p i)^q)`, where the `p i` follow from the load, the size of the bar

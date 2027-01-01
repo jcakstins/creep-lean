@@ -40,7 +40,7 @@ theorem stays {D D' : ℝ → ℝ} {t : ℝ} (ht : 0 ≤ t) (hD : ∀ u ∈ Icc 
 
 variable {x x' y n c e e' S S' : ℝ → ℝ} {t N : ℝ}
 
-/-- **Theorem A (bounds).** The stress does not decrease along the path. The exponent at constant
+/-- **Bounds.** The stress does not decrease along the path. The exponent at constant
 state is at least that of the adapted rate and at most `N`. Creep at constant stress does not
 increase the rate above the adapted rate and does not decrease it below. If the rate is at least the
 adapted rate at the start, it stays there, and it increases at most with the exponent `N`. -/
@@ -71,7 +71,7 @@ theorem bounds (ht : 0 ≤ t) (hx : ∀ u ∈ Icc 0 t, HasDerivAt x (x' u) u)
     linarith
   linarith
 
-/-- **Theorem B (small strain).** The stress does not decrease, the exponent at constant state is at
+/-- **Small strain.** The stress does not decrease, the exponent at constant state is at
 least `m`, and creep at constant stress decreases `ln R` by at most `H` per unit of creep strain.
 The rate is then at least that at constant state with the exponent `m`, times `exp (-H e)`. -/
 theorem smallStrain {m H : ℝ} (ht : 0 ≤ t) (hx : ∀ u ∈ Icc 0 t, HasDerivAt x (x' u) u)
@@ -91,8 +91,8 @@ theorem smallStrain {m H : ℝ} (ht : 0 ≤ t) (hx : ∀ u ∈ Icc 0 t, HasDeriv
   rw [← exp_mul, ← exp_add, ← exp_add, exp_le_exp]
   linarith
 
-/-- **The step that both parts of Theorem C share.** The excess `L = y - S` stays below a bound `B`
-that is nowhere negative, if `B` lies above the excess at the start and falls no faster than the
+/-- **The step that `largeStrain` and `decay` share.** The excess `L = y - S` stays below a bound
+`B` that is nowhere negative, if `B` lies above the excess at the start and falls no faster than the
 excess does where it equals `B`. -/
 theorem excess_le {d κ h : ℝ} {B B' : ℝ → ℝ} (ht : 0 ≤ t) (hh : 0 ≤ h) (hd : 0 ≤ d)
     (hx : ∀ u ∈ Icc 0 t, HasDerivAt x (x' u) u)
@@ -116,7 +116,7 @@ theorem excess_le {d κ h : ℝ} {B B' : ℝ → ℝ} (ht : 0 ≤ t) (hh : 0 ≤
     linarith [falls u hu]
   linarith
 
-/-- **Theorem C (large strain).** The stress does not decrease, `ln σ` increases by at most `κ` per
+/-- **Large strain.** The stress does not decrease, `ln σ` increases by at most `κ` per
 unit of creep strain, the exponent at constant state exceeds that of the adapted rate by at most
 `d`, and at constant stress the excess `L = y - S` decreases by at least `h L` per unit of creep
 strain. An excess that is at most `b ≥ d κ / h` at the start stays at most `b`. -/
@@ -132,7 +132,7 @@ theorem largeStrain {d κ h b : ℝ} (ht : 0 ≤ t) (hh : 0 < h) (hd : 0 ≤ d)
   exact excess_le ht hh.le hd hx hy hS load slow creep most adapt (fun u _ => hasDerivAt_const u b)
     (fun _ _ => pos) (fun u hu => mul_nonpos_of_nonpos_of_nonneg (by linarith) (creep u hu)) start
 
-/-- **Theorem C, excess at the start.** Under the conditions of Theorem C on the path, let
+/-- **Excess at the start.** Under the conditions of `largeStrain` on the path, let
 `b ≥ d κ / h` and `b ≥ 0`, and let the excess at the start be at most `b + a` with `a ≥ 0`. The part
 `a` decreases at least by the factor `exp (-h (e - e₀))` with the creep strain `e - e₀` of the
 path. -/

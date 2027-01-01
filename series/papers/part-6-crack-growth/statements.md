@@ -527,7 +527,7 @@ the range and every stress, exactly when
 
     T ≤ (f(1)·Kmat/(m·σy))²/π.
 
-For a constant factor `m = 2·Y/(3·√3)`, at a third of the wall, which gives `F9`.
+For a constant factor and all depths `m = 2·Y/(3·√3)`, at a third of the wall, which gives `F9`.
 
 Applied in `Part6.Example.tube_walls`.
 
@@ -552,8 +552,8 @@ Part6.collapse_first_iff_factor {Y f : ℝ → ℝ} {S : Set ℝ} {m σy Kmat T 
 
 **F11 (the limit for tubes of Type 316H, as a number).** Take a surface crack in a tube with the
 geometry factor of `tubeFactor`, up to 0.8 of the wall, and the curve `optionCurve`. For Type 316H
-at 550 °C the modulus is 144 GPa, Poisson's ratio 0.3, the proof stress 189 MPa and so the
-constant of the curve 0.6. Then there is one number `k` between 1.88 and 1.89 with this property: in
+at 550 °C the modulus is 146 GPa, Poisson's ratio 0.3, the proof stress 189 MPa and so the
+constant of the curve 0.6. Then there is one number `k` between 1.90 and 1.92 with this property: in
 a wall of `T` mm of a steel with toughness `J` in kJ/m², the ligament yields before the crack
 fractures, for every depth and every stress, exactly when `T ≤ k·J`.
 
@@ -568,8 +568,8 @@ Conditions: `0 < J`; `0 < T`.
 ```lean
 Part6.tube_wall_limit :
   ∃ k,
-    1.88 < k ∧
-      k < 1.89 ∧
+    1.90 < k ∧
+      k < 1.92 ∧
         ∀ (J T : ℝ),
           0 < J →
             0 < T →
@@ -578,7 +578,7 @@ Part6.tube_wall_limit :
                     0 ≤ σ →
                       σ ≤ 189 * (1 - x) →
                         Part6.tubeFactor x * σ * √(Real.pi * (x * (T / 1000))) /
-                            √(144000 * (J / 1000) / (1 - 0.3 ^ 2)) ≤
+                            √(146000 * (J / 1000) / (1 - 0.3 ^ 2)) ≤
                           Part6.optionCurve 0.6 (σ / (189 * (1 - x)))) ↔
                 T ≤ k * J)
 ```

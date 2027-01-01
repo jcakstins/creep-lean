@@ -204,8 +204,9 @@ theorem best_multiple_greatest {n L D k : ℝ} (hn : 0 < n) (hL : 0 ≤ L) (hD :
 /-! ## A test of the energy balance -/
 
 /-- **Test of the energy balance.** `α` is the grown area, `R` the released part of the creep power
-and `E` the rise that a calculation reports. The guaranteed time of Theorem 1 with `E` is at most
-`(R/E)^q` times the true time `T`. If it is `r` times as long, then `R/E` is at least `r^(1/q)`. -/
+and `E` the rise that a calculation reports. The guaranteed time of `Growth.one_step` with `E` is at
+most `(R/E)^q` times the true time `T`. If it is `r` times as long, then `R/E` is at least
+`r^(1/q)`. -/
 theorem balance_ratio {α D S T R E q r : ℝ} (hD : 0 < D) (hS : 0 < S) (hT : 0 < T) (hR : 0 < R)
     (hE : 0 < E) (hq : 0 < q) (h : α ^ (1 + q) ≤ D * S * T * R ^ q) :
     α ^ (1 + q) / (D * S * E ^ q) ≤ T * (R / E) ^ q ∧

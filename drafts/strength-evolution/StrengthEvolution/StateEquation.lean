@@ -7,7 +7,7 @@ public import Mathlib
 
 The equation of state: the change of the creep rate in a test with changing stress and temperature,
 from the exponent and the activation energy at constant state and the creep test through the same
-state (Theorem 1). Its cases relaxation (Theorem 2) and constant creep rate (Theorem 3).
+state (`chain`). Its cases relaxation (`relaxation`) and constant creep rate (`constantRate`).
 -/
 
 open Real Set Filter
@@ -19,7 +19,7 @@ namespace StrengthEvolution
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
-/-- **Theorem 1 (equation of state).** `f` is the logarithm of the creep rate as a function of
+/-- **Equation of state.** `f` is the logarithm of the creep rate as a function of
 `ln σ`, `T` and the state, and `g` the rate of change of the state. A test with changing stress and
 temperature passes at the time `t` through the state that a creep test `Y` has at the time `s`. `n`
 and `q` are the derivatives of `f` in `ln σ` and `T` at constant state, and `c` is the rate of
@@ -49,7 +49,7 @@ theorem chain {f : ℝ × ℝ × V → ℝ} {g : ℝ × ℝ × V → V} {x τ : 
   rw [split, map_add, map_add, map_smul, map_smul, ← e₁, ← e₂, ← e₃, smul_eq_mul, smul_eq_mul]
   ring
 
-/-- **Theorem 2 (relaxation).** At constant total strain and temperature the stress decreases at the
+/-- **Relaxation.** At constant total strain and temperature the stress decreases at the
 rate `E R`. `e` is the strain in the creep test, and `b` the slope of its curve of `ln R` against
 strain. The exponent along the relaxation curve is `n - (σ/E) b`. -/
 theorem relaxation {f : ℝ × ℝ × V → ℝ} {g : ℝ × ℝ × V → V} {x : ℝ → ℝ} {X Y : ℝ → V}
@@ -68,7 +68,7 @@ theorem relaxation {f : ℝ × ℝ × V → ℝ} {g : ℝ × ℝ × V → V} {x 
   field_simp
   ring
 
-/-- **Theorem 3 (constant creep rate).** In a test at constant creep rate and temperature, the slope
+/-- **Constant creep rate.** In a test at constant creep rate and temperature, the slope
 of `ln σ` against strain, times `n`, is the negative slope of the creep curve of `ln R` against
 strain at the same stress and state. -/
 theorem constantRate {f : ℝ × ℝ × V → ℝ} {g : ℝ × ℝ × V → V} {x : ℝ → ℝ} {X Y : ℝ → V}

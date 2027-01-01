@@ -1,4 +1,9 @@
 number = 1
 title = "Elastic follow-up and creep damage in a dwell"
 subject = "Creep damage of a stress relaxation dwell with elastic follow-up, and the conservative choice of creep law and follow-up factor"
+about = '''
+This paper determines the creep damage of one stress relaxation dwell in a region that
+relaxes with elastic follow-up, and the choice of the creep law within a scatter band and of
+the follow-up factor. How each modelling choice was checked against public descriptions of R5 is in
+[`modelling-review.md`](modelling-review.md).'''
 status = "in progress"

@@ -6,7 +6,7 @@ public import Mathlib
 # General form of the creep rate
 
 The form that the creep rate has if it scales with the stress, the lengths and the strengths
-(Theorem 1), and the velocity law of the simulation, which scales in this way.
+(`form`), and the velocity law of the simulation, which scales in this way.
 -/
 
 open Real Set Filter MeasureTheory
@@ -16,7 +16,7 @@ open scoped Topology BigOperators
 
 namespace StressExponent
 
-/-- **Theorem 1.** General form of the creep rate. `a`: the applied stress and all strengths are
+/-- General form of the creep rate. `a`: the applied stress and all strengths are
 multiplied by `c` and all lengths by `1/c`, at constant modulus. `b`: the applied stress, the
 modulus and all strengths are multiplied by `c`, at constant lengths. -/
 theorem form {K L : Type*} {R : ℝ → ℝ → (L → ℝ) → (K → ℝ) → ℝ} {m : ℝ}
@@ -40,7 +40,7 @@ theorem form {K L : Type*} {R : ℝ → ℝ → (L → ℝ) → (K → ℝ) → 
     field_simp
   rw [h1, h2, ← mul_assoc, e4]
 
-/-- Theorem 1 without a material strength or length: the exponent is `m + 2`. -/
+/-- `form` without a material strength or length: the exponent is `m + 2`. -/
 theorem noScale {R : ℝ → ℝ → (Empty → ℝ) → (Empty → ℝ) → ℝ} {m : ℝ}
     (a : ∀ c > 0, ∀ σ > 0, ∀ μ > 0, ∀ l τ, R (c * σ) μ (fun i => l i / c) (fun j => c * τ j)
       = c ^ (m + 2) * R σ μ l τ)

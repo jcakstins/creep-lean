@@ -1,5 +1,10 @@
 number = 2
 title = "Stress redistribution in two-material creep"
 subject = "Bounds on the transient creep strain during stress redistribution between materials in parallel"
+about = '''
+Type 316H stainless steel boiler components of the UK's advanced gas-cooled reactors acquire a carburised
+layer whose creep rate is lower than that of the bulk material. Under load, creep redistributes stress between the two
+until a steady state is approached. This paper is about the creep strain and the stress of each material during this
+redistribution, and for two materials also the creep damage, in comparison with their steady-state values.'''
 status = "in progress"
 

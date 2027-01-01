@@ -6,9 +6,9 @@ public import Mathlib
 # Stress exponent and activation energy
 
 The stress exponent and the apparent activation energy of a rate that depends on stress over
-strength (Theorem 2), the relation between them for one strength and for several (Theorems 3 and 4)
-and for the bypass of obstacles by thermal activation (Theorem 5), and the temperature dependence of
-the stress of equal rates of two creep laws (Theorem 6).
+strength (`exponent`, `energy`), the relation between them for one strength and for several (`line`,
+`between`) and for the bypass of obstacles by thermal activation (`barrier`), and the temperature
+dependence of the stress of equal rates of two creep laws (`crossing`).
 -/
 
 open Real Set Filter MeasureTheory
@@ -39,7 +39,7 @@ point `y`. -/
 def Shares (G : (K → ℝ) → ℝ) (β : K → ℝ) (y : K → ℝ) : Prop :=
   HasFDerivAt G (∑ j, β j • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : K => ℝ) j) y
 
-/-- **Theorem 2.** Stress exponent: `k` plus the sum of the sensitivities. -/
+/-- Stress exponent: `k` plus the sum of the sensitivities. -/
 theorem exponent {k : ℝ} {d : ℝ → ℝ} {s : K → ℝ → ℝ} {G : (K → ℝ) → ℝ} {β : K → ℝ} {x T : ℝ}
     (h : Shares G β fun j => x - s j T) :
     HasDerivAt (fun x => lnRate k d s G x T) (k + ∑ j, β j) x := by
@@ -52,7 +52,7 @@ theorem exponent {k : ℝ} {d : ℝ → ℝ} {s : K → ℝ → ℝ} {G : (K →
   rw [e, mul_one] at h3
   exact h3
 
-/-- **Theorem 2.** Apparent activation energy: that of `D` plus the sum of the sensitivities, each
+/-- Apparent activation energy: that of `D` plus the sum of the sensitivities, each
 multiplied by the `θ` of its strength, `θ = - Rg T² d(ln s)/dT`. -/
 theorem energy {k : ℝ} {d : ℝ → ℝ} {s : K → ℝ → ℝ} {G : (K → ℝ) → ℝ} {β θ : K → ℝ}
     {x T Rg QD : ℝ} (h : Shares G β fun j => x - s j T)
@@ -80,7 +80,7 @@ structure Apparent (f : ℝ → ℝ → ℝ) (Rg x T n Q : ℝ) : Prop where
   /-- The activation energy `Q` is `Rg T²` times the derivative in the temperature. -/
   heat : HasDerivAt (fun T => f x T) (Q / (Rg * T ^ 2)) T
 
-/-- **Theorem 3.** One strength: the excess of the activation energy is `θ` times the excess of the
+/-- One strength: the excess of the activation energy is `θ` times the excess of the
 exponent, for every `F`. -/
 theorem line {k : ℝ} {d s F : ℝ → ℝ} {x T Rg QD θ n Q : ℝ} (hR : Rg ≠ 0) (hT : T ≠ 0)
     (hF : DifferentiableAt ℝ F (x - s T)) (hd : HasDerivAt d (QD / (Rg * T ^ 2)) T)
@@ -105,7 +105,7 @@ theorem line {k : ℝ} {d s F : ℝ → ℝ} {x T Rg QD θ n Q : ℝ} (hR : Rg �
   rw [e1]
   linarith
 
-/-- **Theorem 4.** Several strengths, none of which increases the rate when it increases. The ratio
+/-- Several strengths, none of which increases the rate when it increases. The ratio
 `(Q - QD)/(n - k)` lies between the smallest and the largest `θ` of the strengths with a positive
 sensitivity. -/
 theorem between {k : ℝ} {d : ℝ → ℝ} {s : K → ℝ → ℝ} {G : (K → ℝ) → ℝ} {β θ : K → ℝ}
@@ -147,7 +147,7 @@ theorem between {k : ℝ} {d : ℝ → ℝ} {s : K → ℝ → ℝ} {G : (K → 
       · exact (mul_pos h (by linarith [hc j h])).le
     · exact mul_pos hi (by linarith [hc i hi])
 
-/-- **Theorem 5.** Thermally activated bypass with the activation free energy `ŝ(T) v g(σ/ŝ(T))` and
+/-- Thermally activated bypass with the activation free energy `ŝ(T) v g(σ/ŝ(T))` and
 the prefactor `exp a · exp (d T) σ^k`. The activation free energy divided by `Rg T` is determined by
 the exponent and the apparent activation energy, for every `g`. -/
 theorem barrier {k a v : ℝ} {d S g : ℝ → ℝ} {x T Rg Q₀ θ n Q : ℝ} (hR : 0 < Rg) (hT : 0 < T)
@@ -187,7 +187,7 @@ def Has (f : ℝ × ℝ → ℝ) (Rg n Q : ℝ) (p : ℝ × ℝ) : Prop :=
   HasFDerivAt f (n • ContinuousLinearMap.fst ℝ ℝ ℝ
     + (Q / (Rg * p.2 ^ 2)) • ContinuousLinearMap.snd ℝ ℝ ℝ) p
 
-/-- **Theorem 6.** Two creep laws with equal rates at the stress `exp (X T)`, for every temperature
+/-- Two creep laws with equal rates at the stress `exp (X T)`, for every temperature
 near `T`. This stress has `θ = (Q₂ - Q₁)/(n₂ - n₁)`. -/
 theorem crossing {f g : ℝ × ℝ → ℝ} {X : ℝ → ℝ} {T Rg n₁ n₂ Q₁ Q₂ : ℝ}
     (hf : Has f Rg n₁ Q₁ (X T, T)) (hg : Has g Rg n₂ Q₂ (X T, T)) (hn : n₁ ≠ n₂)

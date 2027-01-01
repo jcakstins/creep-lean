@@ -6,16 +6,17 @@ public import CrackLife.Transient
 /-!
 # Cases with numbers
 
-The conditions of Theorems 1 and 4 to 6 speak of all motions, all times and all points of the
+The conditions of the theorems on the life speak of all motions, all times and all points of the
 fronts. Here are cases that meet them.
 
 * `Wires`: a bundle of wires with the cross-section area 1 and the length 1, for `n = 3`, `A = 1`
-  and `P = 1`. One front cuts more and more of them. Theorem 4 (`Wires.Example.bar_life_applied`),
-  Theorem 4 with hindered contraction (`Wires.Example.walled_life_applied`,
+  and `P = 1`. One front cuts more and more of them. `bar_life` (`Wires.Example.bar_life_applied`),
+  `bar_life` with hindered contraction (`Wires.Example.walled_life_applied`,
   `walled_life_free_applied`, `partly_walled_life_applied`) and the comparison of two sets of cracks
   (`Wires.Example.creepPower_mono_applied`).
 * `Example.front`: a front at `C* = 1` with primary creep whose rate has no bound at the start.
-  Theorem 5 (`Early.Example.life_applied`) and Theorem 6 (`Transient.Example.life_applied`).
+  `Early.life` (`Early.Example.life_applied`) and `Transient.life`
+  (`Transient.Example.life_applied`).
 -/
 
 open MeasureTheory Set
@@ -24,7 +25,7 @@ open MeasureTheory Set
 
 namespace CrackLife
 
-/-! ## Theorem 4: a bundle of wires -/
+/-! ## `bar_life`: a bundle of wires -/
 
 namespace Wires
 
@@ -120,8 +121,8 @@ theorem area_eq {t : ℝ} (h0 : 0 ≤ t) : growth.area t = t / 2 := by
   simp [h0]
   ring
 
-/-- Theorem 1 for this front. In the time 4/5 it grows by the area 2/5, and the creep power rises
-from 250/729 to 2. The left side is 0.18 and the right side 1.23. -/
+/-- `Growth.one_step` for this front. In the time 4/5 it grows by the area 2/5, and the creep power
+rises from 250/729 to 2. The left side is 0.18 and the right side 1.23. -/
 theorem Example.one_step_applied :
     (2 / 5 : ℝ) ^ (1 + 17 / 20 : ℝ) ≤ 4 / 5 * (2 - 250 / 729) ^ (17 / 20 : ℝ) := by
   have h := growth.one_step one_pos (by norm_num) zero_le_one (by norm_num)
@@ -179,7 +180,7 @@ theorem room : ∀ i ≤ 2, 0 < F.real univ - 1 / 10 - ((i : ℕ) : ℝ) / 5 := 
 theorem area_cut : ∀ t ∈ Icc (0 : ℝ) (4 / 5), F.real (cut t) ≤ 1 / 10 + growth.area t :=
   fun t ht => by rw [F_cut ht.1 ht.2, area_eq ht.1]
 
-/-- Theorem 4 applied: two steps of 1/5, from a cut share of 1/10 to 1/2. -/
+/-- `bar_life` applied: two steps of 1/5, from a cut share of 1/10 to 1/2. -/
 theorem Example.bar_life_applied : ∑ i ∈ Finset.range 2, ((i + 1 : ℕ) / 5 - (i : ℕ) / 5 : ℝ)
     * (if i = 0 then 5 * (1 / (4 * (7 / 10) ^ 3) - 1 / 4) else
         5 * (1 / (4 * (1 / 2) ^ 3) - 1 / (4 * (7 / 10) ^ 3)) : ℝ) ^ (-(17 / 20 : ℝ))
@@ -222,7 +223,7 @@ theorem Example.creepPower_mono_applied :
   · rw [power_cut (by norm_num) le_rfl, rest]
     norm_num
 
-/-! ## Theorem 4 with hindered contraction: the same wires -/
+/-! ## `bar_life` with hindered contraction: the same wires -/
 
 /-- The uniform stretching without strain along the second axis, for any cut wires. -/
 theorem wall_axial (Z : Set ℝ) : IsAxial F (1 / 2) 1 Z (wallMotion F (1 / 2) 1 1 3 ∅) :=
@@ -328,7 +329,7 @@ theorem Example.partly_walled_life_applied :
 
 end Wires
 
-/-! ## Theorems 5 and 6: primary creep whose rate has no bound at the start -/
+/-! ## `Early.life` and `Transient.life`: primary creep whose rate has no bound at the start -/
 
 /-- With numbers: `q = 1/2`, a redistribution time of 3 and a least time of 4 in steady creep leave
 a least time of 2. The simpler bound is 4 - 3 = 1. -/

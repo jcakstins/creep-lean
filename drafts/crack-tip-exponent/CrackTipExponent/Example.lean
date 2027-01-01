@@ -26,7 +26,7 @@ private lemma path (u : ℝ) : HasDerivAt (fun u : ℝ => 5 * u + 1) (10 * 1 + -
 private lemma adapted (u : ℝ) : HasDerivAt (fun x : ℝ => 5 * x) 5 u := by
   simpa using grows 5 0 u
 
-/-- Theorem A. -/
+/-- `bounds`. -/
 theorem Example.bounds_applied :
     (5 : ℝ) * 2 ≤ 5 * 2 + 1 ∧ (5 : ℝ) * 2 + 1 ≤ 5 * 0 + 1 + 10 * (2 - 0) :=
   bounds (x := fun u => u) (x' := fun _ => 1) (y := fun u => 5 * u + 1) (n := fun _ => 10)
@@ -42,7 +42,7 @@ theorem Example.bounds_applied :
     (below := fun u _ h => by norm_num at h)
     (start := by norm_num)
 
-/-- Theorem B with the strain 0.1. -/
+/-- `smallStrain` with the strain 0.1. -/
 theorem Example.smallStrain_applied :
     exp (5 * 0 + 1) * exp (0.1 - 0) ^ (10 : ℝ) * exp (-(5 * (0.1 - 0))) ≤ exp (5 * 0.1 + 1) :=
   smallStrain (x := fun u => u) (x' := fun _ => 1) (y := fun u => 5 * u + 1) (n := fun _ => 10)
@@ -55,7 +55,7 @@ theorem Example.smallStrain_applied :
     (least := fun _ _ => le_rfl)
     (hard := fun _ _ => by norm_num)
 
-/-- Theorem C. The excess stays at most 1. -/
+/-- `largeStrain`. The excess stays at most 1. -/
 theorem Example.largeStrain_applied : (5 : ℝ) * 2 + 1 - 5 * 2 ≤ 1 :=
   largeStrain (x := fun u => u) (x' := fun _ => 1) (y := fun u => 5 * u + 1) (n := fun _ => 10)
     (c := fun _ => -5) (S := fun x => 5 * x) (S' := fun _ => 5) (e' := fun _ => 1)
@@ -75,8 +75,8 @@ theorem Example.largeStrain_applied : (5 : ℝ) * 2 + 1 - 5 * 2 ≤ 1 :=
     (pos := by norm_num)
     (start := by norm_num)
 
-/-- Theorem C, excess at the start. With the constant excess 1 and `b = 1`, `a = 0`, the limit is
-reached. -/
+/-- `largeStrain`, excess at the start. With the constant excess 1 and `b = 1`, `a = 0`, the limit
+is reached. -/
 theorem Example.decay_applied : (5 : ℝ) * 2 + 1 - 5 * 2 ≤ 1 + 0 * exp (-(5 * (2 - 0))) :=
   decay (x := fun u => u) (x' := fun _ => 1) (y := fun u => 5 * u + 1) (n := fun _ => 10)
     (c := fun _ => -5) (S := fun x => 5 * x) (S' := fun _ => 5) (e := fun u => u)

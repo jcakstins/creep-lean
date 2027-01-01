@@ -387,7 +387,7 @@ advice = true
 rests = ["F11"]
 source = "for the axial crack computed, `fracture` in `paper/results.json`"
 also = ["homogeneous wall", "no residual stress", "depths considered"]
-text = '''For a tube of Type 316H steel at 550 °C with a Young's modulus of 144 GPa, a proof stress of {proof}
+text = '''For a tube of Type 316H steel at 550 °C with a Young's modulus of {modulus} GPa, a proof stress of {proof}
 MPa, a homogeneous wall without residual or thermal stress, an inner radius of ten times the wall thickness,
 cracks up to 0.8 of the wall thickness, the standard assessment curve and half of the lowest toughness found
 for crept Type 316H steel, the limit $T^*$ is {wall} mm for a crack ten times as long as deep and {along} mm
@@ -395,11 +395,12 @@ for an axial crack along the whole tube. If the proof stress has increased by ha
 two limits are {hard} and {hard_along} mm. The toughness was measured
 at room temperature, and the limit load of the axial crack is taken as that of a wall that is restrained
 against rotation.'''
+numbers.modulus = "fracture.modulus_gpa:3"
 numbers.proof = "fracture.proof_bulk:3"
-numbers.wall = "fracture.cautious.wall:2"
-numbers.along = "fracture.cautious.wall_along:2"
-numbers.hard = "fracture.hardened.wall:2"
-numbers.hard_along = "fracture.hardened.wall_along:2"
+numbers.wall = "fracture.cautious.wall:2-"
+numbers.along = "fracture.cautious.wall_along:2-"
+numbers.hard = "fracture.hardened.wall:2-"
+numbers.hard_along = "fracture.hardened.wall_along:2-"
 
 [[claim]]
 key = "bulk-assessment"
