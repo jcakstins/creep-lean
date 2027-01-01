@@ -1,0 +1,131 @@
+<!-- known: i j -->
+<p class="lead">The steel tubes of gas-cooled reactors take up carbon at the surface that is in contact with the hot gas. A thin layer forms that is harder than the steel below it, creeps more slowly at equal stress and is less ductile. This chapter asks how much creep strain and creep damage such a layer accumulates: under a constant load, if it forms during service, in cycles with dwells, and at the surface of a tube under pressure.</p>
+
+<h2>Component and service</h2>
+<p>The boilers of the advanced gas-cooled reactors in the United Kingdom have tubes of Type 316H austenitic stainless steel, which operate at about 550 °C. The coolant that heats them from outside is mainly carbon dioxide ([[@cakstins-2020]], [[@eaton-mckay-2021]]). The components that carburise are tubes and headers under internal pressure ([[@hughes-2019]]).</p>
+<p>Each period of service has three stages. At the start the component is heated and loaded, and some places yield. During the hold, the dwell, it creeps. At the shut-down it is unloaded and cooled, and it can yield in compression. The load of the pressure stays during the hold. Stress that comes from hindered thermal expansion relaxes, because creep strain takes the place of elastic strain. The next start raises it again. The damage in such dwells is the subject of [[dwell-damage]].</p>
+<figure data-figure="service-wall"></figure>
+<symbols>
+n | Of the Norton law in the calculation of the graph
+sigma
+rate
+</symbols>
+
+<h2>Carburisation</h2>
+<p>Carbon dioxide oxidises the steel, and carbon diffuses from the gas into the metal below the oxide. In boiler tubes a hardened layer with a depth of about 0.25 mm was found at the outer surface ([[@cakstins-2020()]], [[@eaton-mckay-2021()]]). For plant, depths of 0.25 to 1 mm are quoted, measured to the position at which the hardness is 10 % above that of the bulk, and the severity varies widely ([[@hughes-2019()]]). The hardness below the oxide was reported to depend on the stress that acts during carburisation ([[@rafferty-2023]], of which only the abstract was read).</p>
+<p>In laboratory layers the highest hardness was 1.9 to 2.3 times that of the bulk ([[@eaton-mckay-2022]]). The hardness falls gradually over the depth. The properties of a layer are hard to measure by themselves, because a specimen of the layer alone cannot easily be made. One set of values was derived in [[@cakstins-2020()]]. This chapter uses it for its examples.</p>
+<h3>Type 316H steel at 550 °C before and after carburisation</h3><status kind="data">Data: values of one source, [[@cakstins-2020()]]. The creep rate of the layer stems from one creep test</status>
+<datatable file="layers" name="steel"></datatable>
+<p>The creep rate of the bulk is given there by the Norton law $\rate=\norton\,\sigma^n$ with $n=10.18$ and $\norton=3.195\cdot10^{-31}$ per hour for $\sigma$ in MPa (<a href="creep-curve.html">[[^creep-curve]]</a>). A creep rate that is 22 times lower appears large. But because the exponent is high, a layer needs only $22^{1/n}$ times the stress of the bulk to creep as fast as the bulk. This number is the strength ratio:</p>
+<eq id="ratio">\strengthratio=\Bigl(\frac{\rate_{\mathrm B}}{\rate_{\mathrm L}}\Bigr)^{1/n}\quad\text{at equal stress}</eq>
+<p>It is 1.35 for $n=10.18$ and 1.37 for the exponent 9.8 of another cast. The ratio of the hardnesses is higher. It is not known which of the two better describes the creep strength of a layer, and the examples say which one they use.</p>
+<symbols>
+norton
+rate | $\rate_{\mathrm B}$ is that of the bulk, $\rate_{\mathrm L}$ that of the layer
+sigma
+n
+strengthratio
+creepstrength
+</symbols>
+
+<h2>Significance for an assessment</h2>
+<p>The assessment procedure R5 evaluates creep damage by the exhaustion of ductility: the creep strain is compared with the creep strain at which the steel fails ([[@ainsworth-2006]]). R5 is not public and was not read. The statements on it follow the publications cited here. The layer changes both sides of the comparison.</p>
+<ul>
+<li><b>Ductility.</b> The layer is less ductile than the bulk, and cracks start in it ([[@hughes-2019()]]). Specimens that were carburised before the test cracked at small strains ([[@nasser-2016]], [[@eaton-mckay-2022()]]) and failed earlier than specimens without a layer ([[@nasser-2016()]], of which only the abstract was read).</li>
+<li><b>Creep strain.</b> The layer carries a higher stress than the bulk, and at equal stress it creeps more slowly. Its creep strain can therefore be lower or higher than that of a component without a layer ([[@hughes-2019()]]).</li>
+<li><b>Cycles.</b> The main concern is the combination of creep and fatigue. Calculation as a homogeneous component is expected to be conservative at low strain ranges, and not at high ones ([[@hughes-2019()]]).</li>
+</ul>
+<p>Two simplifications are in use. The layer is treated as uniform over its depth, which is “known to be a simplification”, and the properties come from specimens that were carburised without load, with “considerable uncertainty” in the transfer to components ([[@hughes-2019()]]). They are examined in [[graded-layer]] and [[layer-under-load]].</p>
+<p>The ductility of the layer itself is not a result of this chapter. Interrupted tests show cracks that become deeper with the creep strain. They do not establish how the ductility varies through the layer ([[graded-layer]]).</p>
+<symbols>
+ductility
+damage
+strain
+</symbols>
+
+<h2>Principle of equal strain</h2>
+<p>A thin layer on a wall cannot strain by itself. Away from edges it stretches with the bulk. Write equation [[graded-layer:gained]] of [[graded-layer]] for the layer and for the bulk and subtract. The strain of the section cancels:</p>
+<eq id="equal">\begin{aligned}\strain_{\mathrm L}-\strain_{\mathrm B}={}&\frac{\sigma_{\mathrm L}(0)-\sigma_{\mathrm L}(t)}{E_{\mathrm L}}\\&-\frac{\sigma_{\mathrm B}(0)-\sigma_{\mathrm B}(t)}{E_{\mathrm B}}\end{aligned}</eq>
+<symbols>
+$\strain_{\mathrm L},\,\strain_{\mathrm B}$ | creep strains of layer and bulk since the start of the hold | none
+$\sigma_{\mathrm L},\,\sigma_{\mathrm B}$ | stresses of layer and bulk | MPa
+$E_{\mathrm L},\,E_{\mathrm B}$ | Young's moduli of layer and bulk | MPa
+t
+</symbols>
+<p><b>Meaning.</b> The creep strains of layer and bulk differ only by elastic strains, as long as neither yields. A change of the stress by 100 MPa corresponds to an elastic strain of about 0.06 %. This has two consequences.</p>
+<ul>
+<li>Under a <b>constant load</b> the creep strain grows with time, while the difference stays within a fixed limit (conditions in [[parallel-bars]]). In the long term the layer has nearly the creep strain of the section, whatever its strength. A strong layer is then not protected by its slow creep, and its ductility decides.</li>
+<li>In a <b>dwell at constant strain</b> the whole creep strain is of the order of an elastic strain. The difference can then be as large as the creep strain itself, and the stresses at the start decide whether layer or bulk creeps more.</li>
+</ul>
+<figure data-figure="layer-summary"></figure>
+<symbols>
+share | Here of the layer
+strengthratio
+meanstress
+</symbols>
+
+<h2>Results</h2>
+<p>The table names the main conditions. The full statements are on the pages. In all of them bulk and layer stretch together, and the sections have any number of parts unless two are named.</p>
+<div class="scroll"><table class="stack">
+<tr><th>Result</th><th>Main conditions</th><th>Status</th></tr>
+<tr><td><a href="parallel-bars.html#theorem-1">Steady state.</a> In steady creep the stress of each part is in proportion to its creep strength.</td><td>Norton law with one exponent in all parts, constant load.</td><td><status kind="proved"></status></td></tr>
+<tr><td><a href="parallel-bars.html#theorem-3">Redistribution.</a> The creep strain of each part differs at every time from that of steady creep by at most the allowance $\allowance$, an elastic strain that depends only on the stresses at the start and in steady creep.</td><td>Constant load. Creep rates that depend on the stress alone and do not fall when it rises. A steady state exists.</td><td><status kind="proved"></status></td></tr>
+<tr><td><a href="graded-layer.html#theorem-2">Uniform instead of graded layer.</a> The uniform layer with the mean creep strength gives the section the same creep rate. It gives the slice with the highest creep strength too low a damage rate, or an equal one.</td><td>Steady creep, Norton law with one exponent, one ductility law at every depth that falls with the stress or does not depend on it.</td><td><status kind="proved"></status></td></tr>
+<tr><td><a href="graded-layer.html#theorem-4">Order of cracking.</a> If one part has reached its ductility, every part whose ductility is lower by at least $2\allowance$ has reached its own.</td><td>As for the redistribution. Constant ductilities.</td><td><status kind="proved"></status></td></tr>
+<tr><td><a href="layer-under-load.html#theorem-3">Layer formed under load.</a> Its creep strain is at no time higher than that of the same section without a layer.</td><td>Two parts under constant load, layer with the stress of the bulk after loading. The properties change over the whole depth at once. The moduli never fall. Limits for the creep rate of the layer as stated there.</td><td><status kind="proved"></status></td></tr>
+<tr><td><a href="layer-under-load.html#theorem-4">Comparison with a layer formed before the load.</a> The layer formed under load has at no time the higher stress, and its creep strain is lower by no more than elastic strains.</td><td>As above, same load, area fraction and bulk. The finished layer starts at the mean stress or above.</td><td><status kind="proved"></status></td></tr>
+<tr><td><a href="layer-dwell.html#theorem-2">One dwell.</a> The slice has at least the creep strain of the bulk in every dwell if it starts with at least the creep rate and at least the elastic strain of the bulk. It has at most that of the bulk if it starts with at most both.</td><td>Constant strain, Norton law with one exponent, no start in compression.</td><td><status kind="proved"></status></td></tr>
+<tr><td><a href="layer-dwell.html#theorem-4">Stress at the start of the dwells.</a> It tends to the smaller of yield stress and elastic stress range less yield stress, or to zero if this is negative.</td><td>Elastic and perfectly plastic slice, one constant strain range, equal dwells at constant strain, first start between zero and yield. Creep rate that depends on the stress alone, is positive in tension and does not fall when the stress rises.</td><td><status kind="proved"></status></td></tr>
+<tr><td><a href="layer-dwell.html#theorem-5">Two strain ranges.</a> Up to the first, a hard slice has at most the creep strain of the bulk per cycle. From the second on it has at least that of the bulk.</td><td>As in the two rows above, in the steady cycle. Yield stress of the slice above limits stated there.</td><td><status kind="proved"></status></td></tr>
+<tr><td><a href="layer-tube.html#theorem-2">Free surface of a tube.</a> The triaxiality at the outer surface is $1/\sqrt3$ with and without a layer.</td><td>Steady creep without axial creep, closed tube with pressure inside only, Norton law with one exponent, any creep strength through the wall.</td><td><status kind="proved"></status></td></tr>
+<tr><td><a href="layer-tube.html#theorem-4">Damage at the surface of a tube.</a> The layer changes the time to a given damage by two factors only: the creep rate of the whole wall and the ratio of the ductilities.</td><td>As above. Multiaxial factor that depends on the stress ratios alone.</td><td><status kind="proved"></status></td></tr>
+</table></div>
+<symbols>
+allowance
+triaxiality | It is $1/3$ in a tensile test
+</symbols>
+
+<h2>Use in an assessment</h2>
+<ul>
+<li><b>Constant load.</b> The creep strain of a section without a layer is an upper limit for a layer that forms under load, under the conditions of the theorem. It has to be compared with the ductility of the layer and not with that of the bulk.</li>
+<li><b>Layer present before the load.</b> After loading above the yield stress of the bulk, a hard layer can start at a high stress. Up to the allowance is then added to the creep strain of steady creep. Data from specimens that were carburised first include this strain.</li>
+<li><b>Cycles.</b> The strain range and the yield stress of the slice decide whether the calculation as homogeneous steel gives the layer too little creep strain. In the example of [[layer-dwell]] the two strain ranges are about three times the yield strain of the bulk.</li>
+</ul>
+<p>None of these uses was tried on a real component.</p>
+
+<h2>Foundations in other chapters</h2>
+<ul>
+<li>The Norton law and the stages of creep: <a href="creep-curve.html">[[^creep-curve]]</a>.</li>
+<li>Casts of one steel with different creep rates, for which the same ratios are used: <a href="heats.html">[[^heats]]</a>.</li>
+<li>Creep damage and elastic follow-up in a dwell of a homogeneous steel: <a href="dwell-damage.html">[[^dwell-damage]]</a>.</li>
+<li>Growth of a crack after it has started: <a href="crack-tip-fields.html">[[^crack-tip-fields]]</a> and <a href="crack-life.html">[[^crack-life]]</a>.</li>
+</ul>
+<p>The redistribution of stress between two materials in creep is a classical subject ([[@hyde-1996]], [[@boyle-1983]], <work>Sections 3.2 and 7.1</work>).</p>
+
+<h2>Open points</h2><status kind="open"></status>
+<ul>
+<li><b>Creep strength of the layer.</b> Its ratio to that of the bulk follows from one creep test, and from the hardness a higher ratio would follow. How it varies over the depth was not measured.</li>
+<li><b>Ductility of the layer.</b> The depths of cracks do not resolve it. No test was identified on how it depends on the stress state.</li>
+<li><b>Layers of plant.</b> They form in years under load, and the measured ones in thousands of hours without load. Whether the two have the same properties is not known.</li>
+<li><b>Dwell at constant strain.</b> No test on carburised specimens was identified. In tests with dwells at constant load, the specimens are reported to have tolerated more creep strain than the simplified assessment predicts ([[@energy-2024]]).</li>
+<li><b>Cracked layer.</b> A crack in the layer raises the stress ahead of it. None of the models here contains a crack.</li>
+<li><b>Multiaxial cycles.</b> The results on cycles are for a uniaxial stress, and those on tubes for a constant pressure.</li>
+</ul>
+<p>Questions on creep in general are collected in <a href="open-questions.html">[[^open-questions]]</a>.</p>
+
+<h2>Sections</h2>
+<sections></sections>
+<p>The proofs are in <file path="series/papers/part-2-two-material-creep">the folder on bars in parallel</file>, <file path="series/papers/part-3-layer-damage">on the graded layer</file>, <file path="series/papers/part-8-growing-layer">on the layer under load</file>, <file path="series/papers/part-5-cyclic-dwell">on cycles with dwells</file> and <file path="series/papers/part-4-cylinder-damage">on the tube</file>.</p>
+
+<references>
+cakstins-2020
+eaton-mckay-2021
+hughes-2019
+rafferty-2023
+eaton-mckay-2022
+ainsworth-2006
+nasser-2016
+hyde-1996
+boyle-1983
+energy-2024
+</references>

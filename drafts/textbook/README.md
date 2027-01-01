@@ -26,6 +26,7 @@ citation, the list of each page and the full list with the citing pages are comp
 | `lib/symbols.js` | the quantities in formulas, lists and graphs |
 | `lib/claims.js` | prints the labels "proved" and the Lean names of all pages, for the programs in `series/tools` |
 | `lib/page.js`, `lib/style.css`, `lib/book.js` | form of a page, style, graphs |
+| `lib/solve.js` | solves the equations of a small model in the page |
 | `lib/rules.js` | rules for the text that need no browser |
 | `lib/guide.md` | rules and forms for authors |
 | `reviews.toml` | the review of each statement with the label "proved", sealed to its words and its Lean statements |
