@@ -65,6 +65,12 @@ $S$ | factor between the values of $P$ below and above the transition in the exa
 
 <h2>Unbounded distribution of strengths</h2>
 <p>A steel is not equally strong everywhere. Suppose that a region of the strength $s$ creeps at the rate $\sigma^\baseexponent\varphi(s/\sigma)$ with any function $\varphi$, and that the creep rates of all regions add up at uniform stress.</p>
+<figure data-figure="spread-integral"></figure>
+<symbols>
+$\sigma_1,\ \sigma_2$ | the two stresses in the graph | MPa
+baseexponent
+spread
+</symbols>
 <div class="statement"><h3>Statement 2. Power law from a power distribution</h3><status kind="proved" by="StressExponent.spread"></status>
 <p>Let the density of the regions be proportional to $s^{\spread-1}$ for all $s>0$, and let $\int_0^\infty y^{\spread-1}\varphi(y)\,\dd y$ be finite and positive. Then the sum of the rates is proportional to $\sigma^{\baseexponent+\spread}$:</p>
 <eq id="e2">\begin{aligned}&\int_0^\infty s^{\spread-1}\,\sigma^\baseexponent\,\varphi\!\left(\frac s\sigma\right)\dd s\\ &\quad= \sigma^{\baseexponent+\spread}\int_0^\infty y^{\spread-1}\,\varphi(y)\,\dd y\end{aligned}</eq></div>
@@ -196,6 +202,14 @@ $B$ | constant of the creep rate [[:e5]] | 1/(h MPa$^\baseexponent$)
 <lean name="StressExponent.spreadPassage"></lean>
 
 <h2>Threshold stress and thermal activation</h2>
+<figure data-figure="form-tangents"></figure>
+<symbols>
+rate
+n
+sigma
+$\sigma_1,\ \sigma_2$ | the two stresses in the graph, $\sigma_2=2\,\sigma_1$ | MPa
+baseexponent
+</symbols>
 <div class="statement"><h3>Statement 5. Trend of two known forms</h3><status kind="proved" by="StressExponent.threshold StressExponent.heat"></status>
 <p><b>Threshold.</b> Let $\rate=B(\sigma-s)^\baseexponent$ with $\baseexponent>0$ and $0\lt s\lt\sigma$. Then</p>
 <eq id="e7">\begin{aligned} n &= \frac{\baseexponent\,\sigma}{\sigma-s},\\ \frac{\dd n}{\dd\ln\sigma} &= -\,\frac{n\,(n-\baseexponent)}{\baseexponent}\lt 0\end{aligned}</eq>

@@ -32,6 +32,10 @@ $\boldsymbol k$ | pair of integers that numbers the copies of the cell | none
 $\boldsymbol g,\ g_x,\ g_y$ | dependence of the elastic force between two edge dislocations of the same sign on their distance, with the components along the glide plane and in the direction of climb | 1/m
 $x, y$ | components of the distance of two dislocations | m
 </symbols>
+<figure data-figure="scaling-force"></figure>
+<symbols>
+separation | Here the distance from the dislocation in the right picture
+</symbols>
 <p>With the stress and the shear modulus in pascals (1 MPa = $10^6$ N/m²) and the Burgers vector in metres, the force results in N/m.</p>
 <p><status kind="assumed">Assumption: field of straight edge dislocations in an isotropic, linear elastic body, [[@hull-2011]], <work>Chapter 4</work></status></p>
 <p>A dislocation does not act on itself, $\boldsymbol g(0,0)=0$. The sum contains a finite number of copies of the cell.</p>
@@ -53,6 +57,7 @@ rate
 l | $l_1, l_2, \dots$ are those of the material, without the Burgers vector. An annihilation distance or a particle spacing is one of them
 strength | $\strength_1, \strength_2, \dots$ are those of the material, without the shear modulus. A friction stress is one of them
 </symbols>
+<figure data-figure="scaling-strain"></figure>
 
 <h2>Conditions</h2>
 <p>A <b>history</b> is a motion from the time zero on in which each dislocation has the velocity of the law between the events. Up to each time the number of events is finite. None occurs at the time zero, and each is one that the law permits. Between them no event is necessary. The strain rate has an integral up to each time.</p>
@@ -131,6 +136,15 @@ $t_1$ | time of the marked point | h
 </symbols>
 
 <h2>Stress, lengths and strengths</h2>
+<figure data-figure="scaling-exchange"></figure>
+<symbols>
+rate
+sigma
+scale
+velocitypower
+strength | Here the only strength of the example
+$y$ | ratio of stress and strength, $y=\sigma/\strength$ | none
+</symbols>
 <div class="statement"><h3>Statement 1. Exchange of stress against lengths and strengths</h3><status kind="proved" by="CreepExponent.trade"></status>
 <p>Let condition 1 hold with the power $\velocitypower$, and let condition 2 hold for the two creep rates in the equation. Then, for every $\scale>0$,</p>
 <eq id="e6">\begin{aligned}&\rate(\scale\,\sigma;\ l_i,\ \strength_j)\\ &\quad= \scale^{\,\velocitypower+2}\;\rate\!\left(\sigma;\ \scale\,l_i,\ \frac{\strength_j}{\scale}\right)\end{aligned}</eq></div>
@@ -158,6 +172,15 @@ strength | $\strength_j$ are those of the material
 <lean name="CreepExponent.trade"></lean>
 
 <h2>Exponent without lengths and strengths</h2>
+<figure data-figure="scaling-density"></figure>
+<symbols>
+sigma
+cell
+scale | Here 2
+velocitypower | Here 1
+n
+$v_i$ | velocity of dislocation $i$ | m/s
+</symbols>
 <div class="statement"><h3>Statement 2. Natural exponent</h3><status kind="proved" by="CreepExponent.natural StressExponentNotes.powerSlope"></status>
 <p>Let condition 1 hold with the power $\velocitypower$. Let the creep rate [[:e4]] exist for all positive values of the stress, the lengths and the strengths, and let it not depend on the lengths and strengths, or let there be none. Then</p>
 <eq id="e7">\rate(\sigma) = B\,\sigma^{\,\velocitypower+2}</eq>
