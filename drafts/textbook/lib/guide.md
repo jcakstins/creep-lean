@@ -53,6 +53,7 @@ A page is `pages/<slug>.html`, only the contents below the title. The list of pa
 | `<eq n="3">…</eq>` | displayed formula, with a number if `n` is given (then the id is `eq-3`). Break long ones with `\begin{aligned}…\end{aligned}` so that they fit a phone |
 | `<symbols>` lines `</symbols>` | one line for each symbol: a key of `symbols.json`, or `$\tau$ \| meaning \| unit` (unit `none` without dimension). Use own lines where a symbol means something else in your chapter |
 | `<status kind="proved"></status>` | status (`proved`, `computed`, `data`, `assumed`, `open`), with the standard text or your own |
+| `<status kind="proved" by="name">` | in a `div.statement` the label is a link to the theorem. Without `by` it is the first `<lean>` after the statement |
 | `<lean file="crack-life-bound/CrackLife.lean" name="one_step"></lean>` | statement in Lean, taken from the file, with a link. The name must exist |
 | `<figure data-figure="name"></figure>` | graph from `graphs/<chapter>.js` |
 | `<div class="box"><h3>…</h3>…</div>` | example, exercise, remark |

@@ -34,7 +34,7 @@ function lean(file, name, where) {
   const isProof = /theorem|lemma/.test(lines[at]); let to = at;
   while (to < lines.length - 1 && !(isProof ? /:=\s*(by\b.*)?$|:= by\b/.test(lines[to]) : lines[to + 1].trim() === "")) to++;
   const code = lines.slice(from, to + 1).join("\n").replace(/\s*:=\s*by\b[\s\S]*$|\s*:=\s*$/, isProof ? "" : "$&");
-  return `<details class="more"><summary>${isProof ? "Statement" : "Definition"} in Lean: <code>${esc(name)}</code></summary><pre>${esc(code)}</pre><p class="note">${isProof ? "The full proof" : "The definition"} is in <a href="${SOURCE}${file}#L${at + 1}">${esc(file)}, line ${at + 1}</a>.</p></details>`;
+  return `<details class="more" id="lean-${esc(name)}"><summary>${isProof ? "Statement" : "Definition"} in Lean: <code>${esc(name)}</code></summary><pre>${esc(code)}</pre><p class="note">${isProof ? "The full proof" : "The definition"} is in <a href="${SOURCE}${file}#L${at + 1}">${esc(file)}, line ${at + 1}</a>.</p></details>`;
 }
 function symbolList(body, where) {
   const rows = body.trim().split("\n").map(l => l.trim()).filter(Boolean).map(l => {
@@ -47,6 +47,11 @@ function body(slug) {
   let s = read(`pages/${slug}.html`); const where = `pages/${slug}.html`, kept = [];
   const keep = x => `\u0001${kept.push(x) - 1}\u0002`;
   s = s.replace(/<!--[\s\S]*?-->/g, "");
+  const shown = [...s.matchAll(/<lean file="[^"]+" name="([^"]+)"/g)].map(m => m[1]);
+  s = s.split(/(?=<div class="statement">)/).map((part, i) => {                          // the label of a proved statement leads to its theorem
+    if (!part.startsWith('<div class="statement">')) return part;
+    return part.replace(/<status kind="proved"(?: by="([^"]+)")?\s*>([\s\S]*?)<\/status>/, (_, by, t) => { const n = by || part.match(/<lean file="[^"]+" name="([^"]+)"/)?.[1]; if (!n || !shown.includes(n)) throw new Error(`${where}: no theorem for the statement ${part.match(/<h3>(.*?)<\/h3>/)?.[1]}`); return `<a class="status proved" href="#lean-${n}">${t.trim() || KINDS.proved}</a>`; });
+  }).join("");
   s = s.replace(/<lean file="([^"]+)" name="([^"]+)"\s*>\s*<\/lean>/g, (_, f, n) => keep(lean(f, n, where)));
   s = s.replace(/<(pre|code)\b[\s\S]*?<\/\1>/g, keep);
   s = s.replace(/<symbols>([\s\S]*?)<\/symbols>/g, (_, b) => symbolList(b, where));
@@ -54,6 +59,7 @@ function body(slug) {
   s = s.replace(/<eq(?: n="([^"]+)")?>([\s\S]*?)<\/eq>/g, (_, n, t) => `<div class="eq"${n ? ` id="eq-${n}"` : ""}>${keep(math(t, true, where))}${n ? `<span class="no">(${n})</span>` : ""}</div>`);
   s = s.replace(/([(\[]?)\$([^$]+)\$([.,;:)\]]*)/g, (_, a, t, z) => { const m = keep(math(t, false, where)); return (a || z) && t.length < 28 ? `<span class="whole">${a}${m}${z}</span>` : a + m + z; });
   if (s.includes("$")) throw new Error(`${where}: single $`);
+  s = s.replace(/(\d) (%|MPa|GPa|h\b|K\b|°C|kJ|mm\b|m\b|nm\b|years?\b)/g, "$1\u00a0$2");                     // number and unit on one line
   for (let i = 0; i < 3; i++) s = s.replace(/\u0001(\d+)\u0002/g, (_, n) => kept[n]);
   return s;
 }
@@ -85,7 +91,7 @@ ${inner}
 <div class="turn">${before ? `<a href="${before.slug}.html"><small>Previous</small>${before.title}</a>` : ""}${after ? `<a href="${after.slug}.html"><small>Next</small>${after.title}</a>` : ""}</div>
 </main></div>
 ${data.map(n => `<script type="application/json" id="data-${n}">${read(`data/${n}.json`).replace(/</g, "\\u003c")}</script>`).join("\n")}
-<script>{const c=document.getElementById("contents");if(innerWidth>900)c.open=true}</script>
+<script>{const c=document.getElementById("contents");if(innerWidth>900)c.open=true;const show=()=>{const t=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1)));for(let d=t;d;d=d.parentElement)if(d.tagName==="DETAILS")d.open=true;if(t)t.scrollIntoView()};addEventListener("hashchange",show);show()}</script>
 ${figures.length ? `<script src="book.js"></script>\n${scripts.map(f => `<script src="graphs/${f}"></script>`).join("\n")}\n<script>Book.start()</script>` : ""}
 </body></html>`;
 }

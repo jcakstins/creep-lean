@@ -12,7 +12,7 @@ $K$ | factor on time: creep rate of heat B divided by that of heat A at the same
 
 <h2>Definitions</h2>
 <p>All statements hold at one temperature. With logarithms, both factors become displacements of a curve, and the exponent becomes a slope. Let</p>
-<eq n="1">x = \ln\sigma,\qquad f(x) = \ln\minrate,\qquad n(x) = f'(x)</eq>
+<eq n="1">\begin{aligned}x &= \ln\sigma\\ f(x) &= \ln\minrate\\ n(x) &= f'(x)\end{aligned}</eq>
 <symbols>
 $x$ | logarithm of the stress in MPa | none
 $f$ | logarithm of the minimum creep rate of heat A as a function of $x$. For tests with a measured life, $f = -\ln\tr$ | none
@@ -59,9 +59,9 @@ $n_A(y), n_B(y)$ | exponents of heats A and B at the rate $e^y$: $n_A = f'(X(y))
 <p>Let $X$ and $Y$ be continuous on an interval of $y$ that both heats reach, and let the exponents $n_A(y)$ and $n_B(y)$ exist and differ from zero there. The exponents are equal at every equal creep rate of the interval if and only if there is a constant $S$ with $Y(y) = X(y) + \ln S$ on the interval.</p></div>
 <ol class="proof">
 <li><h4>Slope of the inverse function</h4><p>Differentiate $f(X(y)) = y$ by the chain rule. The derivative of $X$ exists, because $X$ is continuous and $n_A$ is not zero.</p>
-<eq n="2">f'(X(y))\;X'(y) = 1 \quad\Rightarrow\quad X'(y) = \frac{1}{n_A(y)}</eq>
+<eq n="2">\begin{aligned}f'(X(y))\;X'(y) &= 1\\ X'(y) &= \frac{1}{n_A(y)}\end{aligned}</eq>
 <p>In the same way $Y'(y) = 1/n_B(y)$.</p></li>
-<li><h4>Equality of the slopes</h4><p>Since both exponents differ from zero,</p><eq>n_B(y) = n_A(y) \iff \frac1{n_B(y)} = \frac1{n_A(y)} \iff Y'(y) = X'(y)</eq></li>
+<li><h4>Equality of the slopes</h4><p>Since both exponents differ from zero,</p><eq>\begin{aligned}&n_B(y) = n_A(y)\\ &\iff \frac1{n_B(y)} = \frac1{n_A(y)}\\ &\iff Y'(y) = X'(y)\end{aligned}</eq></li>
 <li><h4>Application of Theorem 1</h4><p>Theorem 1 holds for any two differentiable functions, thus also for $X$ and $Y$ as functions of $y$: their derivatives are equal on the interval if and only if they differ by a constant. This constant is $\ln S$.</p></li>
 </ol>
 <lean file="exponent-statistics/HeatFactors.lean" name="strengthFactor"></lean>
@@ -100,7 +100,7 @@ n
 <div class="statement"><h3>Theorem 4</h3><status kind="proved"></status>
 <p>Let heat B differ from heat A on the interval $a \lt x \lt b$ by a factor on strength only, $g(x) = f(x-m)$ with $m = \ln S \ge 0$. If the exponent of A does not decrease between $a - m$ and $b$, then the exponent of B at equal stress is not larger than that of A.</p></div>
 <ol class="proof">
-<li><h4>Exponent of heat B</h4><p>By the chain rule, heat B at $x$ has the exponent that heat A has at the lower stress $x - m$.</p><eq>n_B(x) = \frac{\dd}{\dd x} f(x-m) = f'(x-m) = n_A(x-m)</eq></li>
+<li><h4>Exponent of heat B</h4><p>By the chain rule, heat B at $x$ has the exponent that heat A has at the lower stress $x - m$.</p><eq>\begin{aligned}n_B(x) &= \frac{\dd}{\dd x} f(x-m)\\ &= f'(x-m) = n_A(x-m)\end{aligned}</eq></li>
 <li><h4>Comparison</h4><p>The point $x - m$ lies between $a-m$ and $b$ and is not above $x$. Since $n_A$ does not decrease there,</p><eq>n_B(x) = n_A(x-m) \le n_A(x)</eq></li>
 </ol>
 <symbols>

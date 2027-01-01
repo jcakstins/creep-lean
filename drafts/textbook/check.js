@@ -4,14 +4,16 @@ const HERE = __dirname, SITE = process.env.SITE || path.join(HERE, "site"), book
 const all = book.chapters.flatMap(c => [c.slug, ...(c.pages || []).map(p => p.slug)]), asked = process.argv.slice(2), slugs = (asked.length ? asked : all).filter(s => fs.existsSync(path.join(SITE, s + ".html"))), faults = [];
 const GREEK = "alpha|beta|gamma|delta|epsilon|varepsilon|zeta|eta|theta|vartheta|kappa|lambda|mu|nu|xi|rho|sigma|tau|phi|varphi|chi|psi|omega|Gamma|Delta|Theta|Lambda|Sigma|Phi|Psi|Omega|ell|rate|minrate|strain|tr|Cstar";
 function letters(tex) { // base letters of the symbols in a formula
-  const s = tex.replace(/\\(text|mathrm|operatorname\*?|begin|end|tag|hspace|mathsf|textit|mbox)\{[^}]*\}/g, " ").replace(/\\(min|max|ln|log|exp|sinh|cosh|tanh|coth|sin|cos|tan|inf|sup|lim|arcsin|arctan|int|sum|prod|frac|dfrac|tfrac|sqrt|left|right|big|Big|bigg|Bigg|quad|qquad|dd|pd|partial|infty)(?![A-Za-z])/g, " ");
+  const s = tex.replace(/\\\\\[[^\]]*\]/g, " ").replace(/\\(text|mathrm|operatorname\*?|begin|end|tag|hspace|mathsf|textit|mbox)\{[^}]*\}/g, " ").replace(/\\(min|max|ln|log|exp|sinh|cosh|tanh|coth|sin|cos|tan|inf|sup|lim|arcsin|arctan|int|sum|prod|frac|dfrac|tfrac|sqrt|left|right|big|Big|bigg|Bigg|quad|qquad|dd|pd|partial|infty)(?![A-Za-z])/g, " ");
   const out = new Set(); for (const m of s.matchAll(new RegExp(`\\\\(${GREEK})(?![A-Za-z])|\\\\[A-Za-z]+|([A-Za-z])`, "g"))) if (m[1]) out.add(m[1]); else if (m[2]) out.add(m[2]); return out;
 }
+const drawn = {}; for (const f of fs.readdirSync(path.join(HERE, "graphs"))) for (const m of fs.readFileSync(path.join(HERE, "graphs", f), "utf8").matchAll(/Book\.figure\("([^"]+)"/g)) { if (drawn[m[1]]) faults.push(`figure ${m[1]} is declared in ${drawn[m[1]]} and ${f}`); drawn[m[1]] = f; }
 for (const n of slugs) { // every letter of a formula is defined on the page
-  const src = fs.readFileSync(path.join(HERE, "pages", n + ".html"), "utf8"), known = new Set((src.match(/<!-- known: (.*?) -->/)?.[1] || "").split(/[ ,]+/)), used = new Set();
+  const src = fs.readFileSync(path.join(HERE, "pages", n + ".html"), "utf8"), known = new Set([...src.matchAll(/<!-- known: (.*?) -->/g)].flatMap(m => m[1].split(/[ ,]+/))), used = new Set();
   for (const m of src.matchAll(/<symbols>([\s\S]*?)<\/symbols>/g)) for (const l of m[1].split("\n").map(x => x.trim()).filter(Boolean)) for (const x of letters(l.startsWith("$") ? l.match(/^\$(.+?)\$/)[1] : symbols[l][0])) known.add(x);
   const text = src.replace(/<!--[\s\S]*?-->|<symbols>[\s\S]*?<\/symbols>|<(pre|code)\b[\s\S]*?<\/\1>/g, "");
   for (const m of text.matchAll(/<eq[^>]*>([\s\S]*?)<\/eq>|\$([^$]+)\$/g)) for (const x of letters((m[1] || m[2]).replace(/&lt;/g, "<"))) used.add(x);
+  src.split('<div class="statement">').slice(1).forEach(s => { if (!/<status kind=/.test(s.slice(0, s.indexOf("</div>")))) faults.push(`${n}: statement "${s.match(/<h3>([\s\S]*?)<\/h3>/)?.[1]}" has no status`); });
   const open = [...used].filter(x => !known.has(x)); if (open.length) faults.push(`${n}: symbols without a definition on this page: ${open.join(" ")}`);
 }
 (async () => {
@@ -21,9 +23,10 @@ for (const n of slugs) { // every letter of a formula is defined on the page
   let now = ""; const note = t => t.includes("Failed to load resource") || faults.push(`${now}: ${t}`); tab.on("pageerror", e => note(e.message)); tab.on("console", m => m.type() === "error" && note(m.text()));
   for (now of slugs) {
     for (const w of [1200, 390]) {
-      await tab.setViewportSize({ width: w, height: 900 }); await tab.goto(`file://${SITE}/${now}.html`); await tab.waitForTimeout(250);
+      await tab.setViewportSize({ width: w, height: 900 }); await tab.goto(`file://${SITE}/${now}.html`); await tab.waitForTimeout(250); await tab.evaluate(() => document.querySelectorAll("main details").forEach(d => { d.open = true; }));
       faults.push(...(await tab.evaluate(() => {
         const out = [], W = document.documentElement.clientWidth; if (document.documentElement.scrollWidth > W) out.push("wider than the screen");
+        for (const m of document.querySelectorAll("main .eq > .katex-display")) if (m.offsetParent && m.scrollWidth > m.clientWidth + 1) out.push("formula wider than its box: " + (m.closest(".eq").id || m.querySelector("annotation")?.textContent.slice(0, 60)));
         for (const t of document.querySelectorAll("figure svg text")) { const r = t.getBoundingClientRect(); if (r.right > W + 1 || r.left < -1) out.push("graph label outside the screen: " + t.textContent); }
         for (const f of document.querySelectorAll("[data-figure]")) {
           const bad = s => { if (/NaN|undefined|Infinity/.test(f.innerHTML)) out.push(f.dataset.figure + ": NaN or undefined " + s); };

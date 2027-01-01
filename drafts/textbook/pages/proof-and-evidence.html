@@ -1,0 +1,169 @@
+<!-- known: d -->
+<p class="lead">The results of this book are of different kinds. Some are proved and checked by a computer, some are calculated, some rest on tests of steel, and some are assumptions. This page explains the kinds, shows one proof in full in symbolic mathematics and in Lean, and explains why a result can be proved and still not hold for a steel.</p>
+
+<h2>Two questions</h2>
+<p>A mathematical result on creep has the form: if these conditions hold, then this follows. Two questions arise, and they have different answers.</p>
+<ol>
+<li><b>Does the conclusion follow from the conditions?</b> This is a question of logic. Lean answers it. Lean is a programming language in which statements and proofs are written so that a small program, the kernel, checks every step.</li>
+<li><b>Does the statement say what the text says, and do the conditions describe the steel?</b> No program answers this. A reader has to compare the sentence with the statement, and tests have to show whether the steel meets the conditions.</li>
+</ol>
+<p>The rule of this book is that every mathematical statement is proved in Lean. The physical laws among the conditions are assumptions, and each is given with its source.</p>
+<figure data-figure="evidence-chain"></figure>
+
+<h2>Kinds of results</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Label</th><th>Meaning</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td><status kind="proved">Proved in Lean 4</status></td><td>The conclusion follows from the printed conditions. The proof is checked down to the axioms of mathematics.</td><td>For a crack that grows steadily in anti-plane shear with $n\ge3$, no energy arrives at the tip, under three conditions on the field (<a href="antiplane-proof.html">2.1</a>)</td></tr>
+<tr><td><status kind="computed">Computed</status></td><td>A program gives the result for certain cases. It holds for these cases, within the error of the calculation.</td><td>The exponent of the stress at a growing crack for six values of $n$ (<a href="crack-tip-fields.html#growing">1.3</a>, last graph of the section)</td></tr>
+<tr><td><status kind="data">Supported by data</status></td><td>Measurements agree with the statement. It holds for the materials and ranges that were tested.</td><td>In one heat of Grade 91 steel, 5,000 h at 649 °C without stress increased the minimum creep rate at 593 °C and 159 MPa by a factor of 8.9 (<a href="rapid-changes.html">4.6</a>)</td></tr>
+<tr><td><status kind="assumed">Assumption</status></td><td>The statement is a law from the literature. It is used as a condition and given with its source. Results that depend on it do not apply if it is false.</td><td>The Norton law: the secondary creep rate is a power of the stress (<a href="creep-curve.html">1.1</a>)</td></tr>
+<tr><td><status kind="open">Open question</status></td><td>It is not known, or not known here.</td><td>Whether $n\ge3$ is needed for the result in the opening mode if the material creeps (<a href="opening-mode-proof.html">2.3</a>)</td></tr>
+</tbody></table></div>
+<symbols>
+n
+Cstar
+</symbols>
+<p>A label belongs to one statement with its conditions. If a condition is changed, the label no longer applies.</p>
+
+<h2>A complete example</h2>
+<p>The example is a theorem of <a href="heats.html">Chapter 6</a>. Two heats of one steel creep at the same temperature. Heat B is stronger than heat A by a factor $S$: it has at the stress $\sigma$ the creep rate that heat A has at the lower stress $\sigma/S$. Which heat has the higher stress exponent if both are tested at the same stress?</p>
+
+<h3>Statement in symbols</h3>
+<p>The logarithms are used, because the exponent is a slope in logarithmic axes. Let $z$ be the logarithm of the stress, $f(z)$ the logarithm of the creep rate of heat A and $g(z)$ that of heat B. Dividing the stress by $S$ means subtracting $q = \ln S$ from $z$. The exponents are the derivatives $n_{\mathrm{A}} = f'$ and $n_{\mathrm{B}} = g'$.</p>
+<symbols>
+$\sigma$ | applied stress, here divided by a unit of stress so that the logarithm is defined | none
+$S$ | strength ratio of heat B to heat A, $S\ge1$ | none
+$z$ | logarithm of the stress, $z=\ln\sigma$ | none
+$q$ | logarithm of the strength ratio, $q=\ln S\ge0$ | none
+$f(z),\ g(z)$ | logarithm of the creep rate of heat A and of heat B | none
+$n_{\mathrm{A}},\ n_{\mathrm{B}}$ | stress exponents of the two heats at the same stress, $f'(z)$ and $g'(z)$ | none
+</symbols>
+<div class="statement"><h3>The stronger heat does not have the larger exponent</h3><status kind="proved" by="strongerNotLarger"></status>
+<p>Let $u\lt w$ be two values of $z$. If</p>
+<ul>
+<li>$q\ge0$,</li>
+<li>$g(z) = f(z-q)$ for all $z$ between $u$ and $w$, and</li>
+<li>the exponent $f'$ of heat A exists and does not decrease with stress between $u-q$ and $w$,</li>
+</ul>
+<p>then, for all $z$ between $u$ and $w$,</p>
+<eq n="1">\begin{aligned} &g'(z)\;\le\;f'(z) \\ &\text{that is}\quad n_{\mathrm{B}}\le n_{\mathrm{A}} \end{aligned}</eq></div>
+<symbols>
+$u,\ w$ | lower and upper end of the range of $z$ that is considered | none
+</symbols>
+
+<h3>Proof in symbols</h3>
+<p><b>Idea.</b> The exponent of heat B at one stress is the exponent of heat A at a lower stress. It is not larger, because the exponent of heat A does not decrease with stress.</p>
+<ol class="proof">
+<li><h4>Derivative of the shifted curve</h4>
+<p>The equation $g(z)=f(z-q)$ holds on an open interval around $z$, so that both sides have the same derivative at $z$. By the chain rule, and because $z-q$ has the derivative 1,</p>
+<eq>g'(z) = f'(z-q)</eq></li>
+<li><h4>Position of the two points</h4>
+<p>As $q\ge0$, the point $z-q$ is not to the right of $z$. As $u\lt z\lt w$, both points lie between $u-q$ and $w$:</p>
+<eq>u-q \;\lt\; z-q \;\le\; z \;\lt\; w</eq></li>
+<li><h4>Use of the condition on the exponent</h4>
+<p>On this range $f'$ does not decrease. The value at the left point is therefore not larger than the value at the right point:</p>
+<eq>g'(z) = f'(z-q) \;\le\; f'(z)</eq></li>
+</ol>
+<p>The condition $q\ge0$ is used in step 2, the relation between the heats in step 1, and the condition on the exponent in step 3. No condition is left over.</p>
+
+<div class="box"><h3>Example with numbers</h3>
+<p>Heat A follows the exponential law with the strength $s$, so that $\ln\rate = \sigma/s$ apart from a constant. Its exponent $n_{\mathrm{A}} = \sigma/s$ increases with stress. Heat B has the strength $1.3\,s$. At $\sigma = 7s$ the exponents are $n_{\mathrm{A}} = 7$ and $n_{\mathrm{B}} = 7/1.3 = 5.4$.</p></div>
+<symbols>
+rate
+$s$ | characteristic strength of heat A in the exponential law | MPa
+</symbols>
+<figure data-figure="stronger-heat"></figure>
+<p>The exponent of the exponential law is proved in <a href="creep-curve.html">Section 1.1</a>.</p>
+<h3>Necessity of the third condition</h3>
+<p>The second law in the graph has a threshold stress $\sigma_0 = 2s$, below which heat A does not creep: $\rate = c\,(\sigma-\sigma_0)^3$. The exponent decreases with stress, and the third condition fails.</p>
+<div class="statement"><h3>Heat with a threshold stress</h3><status kind="proved"></status>
+<p>For $c>0$, $\sigma_0\ge0$ and $\sigma>\sigma_0$ the law $\rate=c\,(\sigma-\sigma_0)^k$ has the stress exponent $k\,\sigma/(\sigma-\sigma_0)$. If $k>0$, $\sigma_0>0$ and $S>1$, then at every stress $\sigma>S\,\sigma_0$ the stronger heat B has the larger exponent:</p>
+<eq n="2">\begin{aligned} n_{\mathrm{B}} &= \frac{k\,\sigma/S}{\sigma/S-\sigma_0} \\ &>\; \frac{k\,\sigma}{\sigma-\sigma_0} = n_{\mathrm{A}} \end{aligned}</eq></div>
+<p><b>Proof.</b> The exponent is $\sigma$ times the derivative of $\ln\rate$ with respect to $\sigma$, which is $k/(\sigma-\sigma_0)$. It can be written as $k/(1-\sigma_0/\sigma)$. Heat B has at the stress $\sigma$ the exponent of heat A at $\sigma/S$. In the formula $\sigma_0/\sigma$ is then replaced by the larger number $S\,\sigma_0/\sigma\lt1$. The denominator is smaller and the exponent larger.</p>
+<p>The conclusion of the theorem is false for these heats. The third condition cannot be left out.</p>
+<symbols>
+$\sigma_0$ | threshold stress of heat A | MPa
+$c$ | constant factor of the threshold law | 1/(MPa$^k$ h)
+$k$ | power of the threshold law, 3 in the graph | none
+</symbols>
+<lean file="textbook/Foundations.lean" name="threshold"></lean>
+<lean file="textbook/Foundations.lean" name="strongerExponent"></lean>
+<lean file="textbook/Foundations.lean" name="thresholdReversed"></lean>
+
+<h3>The same theorem in Lean</h3>
+<p>The letters differ. Lean writes <code>x</code> for $z$, <code>m</code> for $q$, <code>a</code> and <code>b</code> for $u$ and $w$, and <code>deriv f x</code> for $f'(x)$.</p>
+<pre>theorem strongerNotLarger {f g : ℝ → ℝ} {a b m x : ℝ} (hm : 0 ≤ m)
+    (shift : ∀ y ∈ Ioo a b, g y = f (y - m)) (mono : MonotoneOn (deriv f) (Ioo (a - m) b))
+    (hx : x ∈ Ioo a b) : deriv g x ≤ deriv f x := by
+  have near : g =ᶠ[nhds x] fun y =&gt; f (y - m) :=
+    Filter.eventuallyEq_of_mem (isOpen_Ioo.mem_nhds hx) shift
+  rw [near.deriv_eq, deriv_comp_sub_const]
+  exact mono ⟨by linarith [hx.1], by linarith [hx.2]⟩ ⟨by linarith [hx.1], hx.2⟩ (by linarith)</pre>
+<lean file="exponent-statistics/HeatFactors.lean" name="strongerNotLarger"></lean>
+
+<h2>Reading a statement in Lean</h2>
+<p>A theorem has four parts: its name, the objects and conditions in brackets, a colon followed by the conclusion, and <code>:=</code> followed by the proof. To know what is proved, only the parts before <code>:=</code> and the definitions of the words in them have to be read.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Lean</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>{f g : ℝ → ℝ}</code></td><td>$f$ and $g$ are functions that give a real number for every real number.</td></tr>
+<tr><td><code>{a b m x : ℝ}</code></td><td>$a$, $b$, $m$ and $x$ are real numbers.</td></tr>
+<tr><td><code>(hm : 0 ≤ m)</code></td><td>First condition, with the name <code>hm</code>. The name is used in the proof.</td></tr>
+<tr><td><code>(shift : ∀ y ∈ Ioo a b, g y = f (y - m))</code></td><td>Second condition. <code>∀</code> means for all. <code>Ioo a b</code> is the open interval between $a$ and $b$ without its ends.</td></tr>
+<tr><td><code>(mono : MonotoneOn (deriv f) (Ioo (a - m) b))</code></td><td>Third condition: the derivative of $f$ does not decrease on the interval from $a-m$ to $b$.</td></tr>
+<tr><td><code>(hx : x ∈ Ioo a b)</code></td><td>$x$ lies in the interval. With this the theorem speaks of every such $x$.</td></tr>
+<tr><td><code>: deriv g x ≤ deriv f x</code></td><td>Conclusion.</td></tr>
+</tbody></table></div>
+<symbols>
+$a,\ b,\ m,\ x$ | in the Lean text: the numbers that are called $u$, $w$, $q$ and $z$ above | none
+</symbols>
+<p>The proof has the same three steps.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Lean</th><th>Step of the proof in symbols</th></tr></thead>
+<tbody>
+<tr><td><code>have near : …</code></td><td>Step 1, first half. The two functions are equal in a neighbourhood of $x$, because the interval is open.</td></tr>
+<tr><td><code>rw [near.deriv_eq, deriv_comp_sub_const]</code></td><td>Step 1, second half. In the conclusion the derivative of $g$ at $x$ is replaced by the derivative of $f$ at $x-m$. Both facts are theorems of the library Mathlib.</td></tr>
+<tr><td><code>exact mono … (by linarith)</code></td><td>Steps 2 and 3. The third condition is applied to the points $x-m$ and $x$. The command <code>linarith</code> proves the inequalities of step 2.</td></tr>
+</tbody></table></div>
+
+<h3>A difference between the text and Lean</h3>
+<p>The printed statement demands that the exponent of heat A exists. Lean does not. In Lean every function has a derivative at every point. Where the usual derivative does not exist, <code>deriv</code> has the value 0. In the same way 1/0 is 0. The theorem in Lean is therefore true for more functions, but for these it says nothing about an exponent. The text has to demand that the exponent exists. Such values are one of the places where a correct proof and a wrong sentence can stand side by side.</p>
+
+<h2>Checks besides the proof</h2>
+<p>A proof leaves the second question of this page open. The standard of the repository (<code>series/docs/verification.md</code>) therefore asks for further checks. Not every check was made for every result of this book.</p>
+<ul>
+<li><b>Axioms.</b> A proof in Lean may contain the word <code>sorry</code> for a missing step, or an added axiom. Both are searched for. The theorems of this book use the standard axioms of Lean only.</li>
+<li><b>Application to a case.</b> Conditions can contradict each other. A theorem with such conditions is true and says nothing: for a number $\xi$ with $\xi>1$ and $\xi\lt0$ every conclusion can be proved. Theorems whose conditions could do so unseen are therefore applied to a case with numbers. For the theorem above the file contains the exponential law with the strength ratio $e = 2.718$.</li>
+<li><b>Attempts to refute.</b> A program draws cases that meet the printed conditions and tests the conclusion. A counterexample shows a fault of the statement earlier than a failed proof.</li>
+<li><b>Second derivation.</b> Important formulas are derived again by computer algebra, from the equations of the model and not from the result.</li>
+<li><b>Comparison of programs.</b> A program that solves the equations is compared with exact solutions and with other programs, and its error has to decrease as the mesh becomes finer.</li>
+<li><b>Review.</b> A reviewer who has not seen how the result came about receives the statement and the proof, looks for a counterexample, and compares every condition in the text with every condition in Lean.</li>
+<li><b>Criteria before data.</b> Where a prediction is compared with tests, the criterion for success and failure is written down and stored with its date before the data are evaluated.</li>
+</ul>
+<symbols>
+$e$ | base of the natural logarithm | none
+$\xi$ | any real number | none
+</symbols>
+<lean file="textbook/Foundations.lean" name="contradiction"></lean>
+<p>A review that finds nothing is not a proof that nothing is wrong. The comparison of a sentence with a statement in Lean is made by a reader, and a reader can miss a difference. The statements in Lean are printed next to the text for this reason.</p>
+
+<h2>Proved results that do not apply</h2>
+<p>A theorem is a statement about equations. It can fail to help an engineer in three ways.</p>
+<ol>
+<li><b>The steel does not meet a condition.</b> The theorem of this page needs an exponent that does not decrease with stress. For a steel with a threshold stress it says nothing, as the graph shows. Only tests over a range of stress can decide this.</li>
+<li><b>The equations leave out something that matters.</b> The theorems of Chapter 2 use power-law creep up to the crack tip, where the stress has no limit. In steel, damage, a cohesive zone or another creep law at high stress may act there. The theorem then shows that one of its conditions must fail if energy is to arrive at the tip. It does not show which.</li>
+<li><b>The quantity is not the one that was measured.</b> The exponent at constant microstructure and the exponent of the minimum creep rate are different quantities (<a href="strength-evolution.html">Chapter 5</a>). A theorem on the first must not be tested with values of the second.</li>
+</ol>
+<p>A proof still has a use in all three cases. It names every condition. A test can then be directed at the condition that is in doubt.</p>
+
+<div class="box"><h3>Exercise 1</h3>
+<p>Replace the third condition by the condition that the exponent $f'$ of heat A exists and does not increase with stress between $u-q$ and $w$. What follows? Which step of the proof changes?</p>
+<details class="more"><summary>Solution</summary>
+<p>Steps 1 and 2 remain. In step 3 the value at the left point is now not smaller than the value at the right point, $f'(z-q)\ge f'(z)$. Hence $n_{\mathrm{B}}\ge n_{\mathrm{A}}$: the stronger heat does not have the smaller exponent. The threshold stress in the graph is an example.</p>
+<p><status kind="proved"></status></p>
+<lean file="textbook/Foundations.lean" name="strongerNotSmaller"></lean></details></div>
+<div class="box"><h3>Exercise 2</h3>
+<p>A paper states: "The stronger heat always has the smaller exponent." Name the conditions that are missing, and one case in which the sentence is false although all three conditions hold.</p>
+<details class="more"><summary>Solution</summary>
+<p>Missing are the comparison at equal stress, the condition that the heats differ only by a factor on strength, and the condition that the exponent of the weaker heat does not decrease with stress. If all hold, "smaller" is still wrong: for the Norton law the exponent is the same at every stress, and both heats have the same exponent. The correct words are "not larger".</p></details></div>

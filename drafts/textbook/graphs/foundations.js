@@ -26,8 +26,245 @@
       const a = g.axes({ x: { from: 0.5, to: 2, log: true, ticks: Book.ticks(0.5, 0.7, 1, 1.4, 2), label: "stress *σ* / *σ*_{0}" }, y: { from: 1e-4, to: 1e4, log: true, ticks: Book.decades(-4, 4, 2), label: "creep rate @^{c} / @^{c}(*σ*_{0})" } });
       a.curve(x => x ** 3, { colour: "ink", dash: true }); a.curve(x => x ** 5, { colour: "gold" }); a.curve(x => x ** n, { colour: "blue", width: 3 }); a.point(1, 1, { colour: "ink" });
     },
-    legend: ({ n }) => [["line", "blue", `selected exponent, *n* = ${n}`], ["line", "gold", "*n* = 5, upper value of common models"], ["dash", "ink", "*n* = 3, natural creep law"], ["dot", "ink", "reference stress *σ*_{0}"]],
+    legend: ({ n }) => [["line", "blue", `selected exponent, *n* = ${n}`], ["line", "gold", "*n* = 5, upper value that models of glide and climb typically predict"], ["dash", "ink", "*n* = 3, model on this page"], ["dot", "ink", "reference stress *σ*_{0}"]],
     values: ({ n }) => [[n < 14 ? Book.num(1.1 ** n, 1) : Book.num(1.1 ** n, 0), "factor on the creep rate for a stress that is higher by 10 %"]],
     caption: () => "Norton law @^{c} = *A* *σ*^{n} with logarithmic axes. The exponent *n* is the slope."
+  });
+
+  // 1 Foundations: the chapters as a diagram, and a pipe under internal pressure
+  Book.figure("chapter-map", {
+    alt: "Diagram of the chapters: crack tip fields lead to chapters 3, 2 and 7.1, creep law and dislocation creep lead to chapters 6, 4, 5 and 7.2", height: w => w < 600 ? 560 : 540,
+    draw(v, g) {
+      const w = g.width, small = w < 600, m = small ? 16 : 34, gap = small ? 22 : 60, bw = (w - 2 * m - gap) / 2, bh = small ? 66 : 62, step = small ? 106 : 102, top = 26;
+      const X = [m, m + bw + gap], Y = k => top + k * step;
+      const box = (c, k, slug, title, note, colour) => {
+        g.raw(`<a href="${slug}.html"><rect x="${X[c]}" y="${Y(k)}" width="${bw}" height="${bh}" rx="3" fill="var(--wash)" stroke="var(--${colour})" stroke-width="2"/>`);
+        const rows = small ? title : [title.join(" "), note];
+        rows.forEach((t, i) => g.text(X[c] + (small ? 9 : 14), Y(k) + (small ? 25 : 26) + i * 21 + (small && rows.length === 1 ? 10 : 0), t, { bold: small || i === 0, halo: false, soft: !small && i > 0 }));
+        g.raw("</a>");
+      };
+      const down = (c, k, s) => { const x = X[c] + bw / 2; g.arrow(x, Y(k) + bh + 3, x, Y(k + 1) - 3, { colour: "soft" }); g.text(x + 9, Y(k) + bh + (step - bh) / 2 + 5, s); };
+      g.text(X[0], 15, "Cracks", { soft: true }); g.text(X[1], 15, "Creep law", { soft: true });
+      box(0, 0, "crack-tip-fields", ["1.3 Fields at a", "crack tip"], "elastic field, creep zone, *C*^{∗}", "ink"); box(1, 0, "creep-curve", ["1.1, 1.2 Creep law,", "dislocation creep"], "measured *n* and *Q*, model with *n* = 3", "ink");
+      box(0, 1, "crack-life", ["3 Guaranteed life", "with cracks"], "lower bound of the time for crack growth", "blue"); box(0, 2, "crack-tip-energy", ["2 Energy at a", "growing crack tip"], "energy that arrives at the tip for *n* ≥ 3", "blue");
+      box(0, 3, "crack-tip-exponent", ["7.1 Exponent in the", "fracture zone"], "which *n* applies at a crack tip", "violet"); box(1, 1, "heats", ["6 Heats and", "composition"], "strength and exponent of single heats", "blue");
+      box(1, 2, "stress-exponent", ["4 Origin of the", "high exponent"], "why *n* is larger than 3", "blue"); box(1, 3, "strength-evolution", ["5 Change of", "strength"], "microstructure that depends on stress", "blue");
+      box(1, 4, "rupture-time-scale", ["7.2 Creep rate and", "rupture"], "temperature dependence of both", "violet"); box(0, 4, "open-questions", ["8 Open questions", "9 Sources"], "for all chapters", "ink");
+      down(0, 0, "*C*^{∗}"); down(0, 2, "field for *n* > 3"); down(1, 0, "*n*, *t*_{r}"); down(1, 2, small ? "strength *s*" : "strength *s* not constant"); down(1, 3, "*Q*, *t*_{r}");
+      const side = (c, s, at) => { const x = c ? X[1] + bw : X[0], d = c ? 1 : -1, e = x + d * (m - 5); g.raw(`<path d="M${x} ${Y(0) + bh / 2}H${e}V${Y(2) + bh / 2}H${x + d * 3}" fill="none" stroke="var(--soft)" stroke-width="2"/>`); g.arrow(e, Y(2) + bh / 2, x + d * 3, Y(2) + bh / 2, { colour: "soft", head: 7 }); g.text(e - d * 7, Y(1) + bh + (step - bh) / 2 + 5, s, { at }); };
+      side(0, "*K*, *σ*(*r*)", "start"); side(1, "*n* = 3", "end"); g.arrow(X[1] - 3, Y(3) + bh / 2, X[0] + bw + 3, Y(3) + bh / 2, { colour: "soft" });
+    },
+    legend: () => [["area", "ink", "foundations and lists"], ["area", "blue", "chapters with results"], ["area", "violet", "work in progress"], ["arrow", "soft", "quantity or result that is used in the next chapter"]],
+    caption: () => "Diagram of the chapters. Each box opens the chapter. *C*^{∗}: crack tip parameter of steady creep. *K*: stress intensity factor. *σ*(*r*): stress at the distance *r* from the crack tip. *n*: stress exponent. *Q*: apparent activation energy. *t*_{r}: time to rupture."
+  });
+  Book.figure("steam-pipe", {
+    alt: "Upper half of a pipe under internal pressure with the hoop stress in the wall", height: 330,
+    controls: { p: { label: "Internal pressure *p* in MPa", min: 5, max: 30, step: 1, value: 17 }, w: { label: "Wall thickness *w* in mm", min: 20, max: 60, step: 1, value: 40 } },
+    draw({ p, w }, g) {
+      const k = Math.min((g.width - 40) / 440, 0.95), cx = g.width / 2, cy = 232, ri = 150 * k, ro = (150 + w) * k, s = p * 300 / (2 * w), len = 14 + Math.min(s, 220) * 0.32;
+      g.raw(`<path d="M${cx - ro} ${cy}A${ro} ${ro} 0 0 1 ${cx + ro} ${cy}H${cx + ri}A${ri} ${ri} 0 0 0 ${cx - ri} ${cy}Z" fill="var(--wash)" stroke="var(--ink)" stroke-width="1.5"/>`);
+      for (const q of [20, 50, 80, 110, 140, 160]) if (q < 180) { const a = q * Math.PI / 180, c = Math.cos(a), n = -Math.sin(a), l = 10 + p; g.arrow(cx + c * (ri - l - 3), cy + n * (ri - l - 3), cx + c * (ri - 3), cy + n * (ri - 3), { colour: "blue", width: 1.8, head: 6 }); }
+      for (const d of [-1, 1]) for (const f of [0.25, 0.75]) g.arrow(cx + d * (ri + f * (ro - ri)), cy + 2, cx + d * (ri + f * (ro - ri)), cy + 2 + len, { colour: "red", width: 2.5 });
+      g.text(cx, cy - ri * 0.42, "*p*", { at: "middle" });
+      g.arrow(cx - 20, cy - 12, cx - ri + 2, cy - 12, { colour: "soft", width: 1.2, head: 6 }); g.arrow(cx + 20, cy - 12, cx + ri - 2, cy - 12, { colour: "soft", width: 1.2, head: 6 }); g.text(cx, cy - 7, "*d*_{i}", { at: "middle" });
+      g.text(cx - ri + 8, cy + 42, "*σ*_{h}"); g.text(cx + ri - 8, cy + 42, "*σ*_{h}", { at: "end" });
+      const a = 128 * Math.PI / 180, c = Math.cos(a), n = -Math.sin(a); g.raw(`<path d="M${cx + c * ri} ${cy + n * ri}L${cx + c * (ri + 0.35 * (ro - ri))} ${cy + n * (ri + 0.35 * (ro - ri))}" stroke="var(--red)" stroke-width="4"/>`); g.text(cx + c * ri + 12, cy + n * ri + 26, "crack");
+      g.text(cx + Math.cos(0.9) * ro + 4, cy - Math.sin(0.9) * ro - 6, `*w* = ${w} mm`);
+    },
+    legend: () => [["arrow", "blue", "internal pressure *p*"], ["arrow", "red", "mean hoop stress *σ*_{h} in the wall"], ["line", "red", "axial crack at the inner surface"]],
+    values: ({ p, w }) => { const s = p * 300 / (2 * w); return [[`${Book.num(s, 1)} MPa`, "mean hoop stress *σ*_{h} = *p* *d*_{i}/(2*w*)"], [Book.num((s / 63.75) ** 10, (s / 63.75) ** 10 < 10 ? 2 : 0), "creep rate relative to *p* = 17 MPa and *w* = 40 mm, if @^{c} = *A* *σ*^{10}"]]; },
+    caption: () => "Upper half of a pipe, cut at the diameter. Calculation for an inner diameter *d*_{i} of 300 mm. The dimensions at the start are those of an invented example in the draft on crack life (example.py)."
+  });
+
+  // 1.1 Creep curve, Norton law, temperature, life
+  const unit = q => 0.01 * (1 - Math.exp(-q / 0.06)) + 0.03 * q + 0.06 * (Math.exp(6 * (q - 1)) - Math.exp(-6)), slope = q => 0.01 / 0.06 * Math.exp(-q / 0.06) + 0.03 + 0.36 * Math.exp(6 * (q - 1));
+  const low = (Math.log(0.01 / 0.0036 / 2.16) + 6) / (1 / 0.06 + 6), least = slope(low), edge = (from, to) => { let [a, b] = [from, to]; for (let i = 0; i < 50; i++) { const c = (a + b) / 2; (slope(c) > 1.1 * least) === (slope(a) > 1.1 * least) ? a = c : b = c; } return (a + b) / 2; }, one = edge(0, low), two = edge(1, low);
+  Book.figure("creep-curve", {
+    alt: "Creep strain and creep rate against time with the three stages of creep", height: 560,
+    controls: { s: { label: "Stress relative to the reference stress, *σ*/*σ*_{0}", min: 0.95, max: 1.2, step: 0.01, value: 1 }, n: { label: "Stress exponent *n*", min: 3, max: 12, step: 1, value: 8 } },
+    draw({ s, n }, g) {
+      const L = s ** -n, w = g.width, x = { from: 0, to: 2, ticks: Book.ticks(0, 0.5, 1, 1.5, 2), label: "time *t* / *t*_{r,0}" };
+      const a = g.axes({ x, y: { from: 0, to: 12, ticks: Book.ticks(0, 4, 8, 12), label: "creep strain *ε*^{c} in %" }, box: [54, 34, w - 14, 262] });
+      const b = g.axes({ x, y: { from: 0.3, to: 300, log: true, ticks: Book.decades(0, 2), label: "creep rate @^{c} / @^{c}_{min,0}" }, box: [54, 350, w - 14, 510] });
+      for (const [u, v, colour] of [[0, one, "gold"], [one, two, "blue"], [two, 1, "red"]]) { const p = Book.range(0, 40).map(i => u + (v - u) * i / 40); a.area([[u * L, 0], ...p.map(q => [q * L, 100 * unit(q)]), [v * L, 0]], { colour, fade: 0.3 }); b.area([[u * L, 0.3], ...p.map(q => [q * L, slope(q) / least / L]), [v * L, 0.3]], { colour, fade: 0.3 }); }
+      if (s !== 1) { a.curve(t => 100 * unit(t), { to: 1, dash: true, colour: "soft", width: 2 }); b.curve(t => slope(t) / least, { to: 1, dash: true, colour: "soft", width: 2 }); }
+      a.line([[0, 100 * (unit(low) - low * least)], [L, 100 * (unit(low) + (1 - low) * least)]], { colour: "ink", width: 1.5 });
+      a.curve(t => 100 * unit(t / L), { to: L, colour: "blue", width: 3 }); b.curve(t => slope(t / L) / least / L, { to: L, colour: "blue", width: 3 });
+      a.point(low * L, 100 * unit(low), { colour: "ink" }); b.point(low * L, 1 / L, { colour: "ink" }); a.point(L, 100 * unit(1), { colour: "red", size: 7 }); b.point(L, slope(1) / least / L, { colour: "red", size: 7 });
+      a.label(L, 100 * unit(1), "rupture, *t*_{r}", L > 1.6 ? { dx: -12, dy: -4, at: "end" } : { dx: 12, dy: 5 });
+    },
+    legend: ({ s }) => [["line", "blue", "creep at the stress *σ*"], ...(s === 1 ? [] : [["dash", "soft", "creep at the reference stress *σ*_{0}"]]), ["area", "gold", "primary creep: the rate decreases"], ["area", "blue", "secondary creep: the rate is within 10 % of its minimum"], ["area", "red", "tertiary creep: the rate increases"], ["line", "ink", "slope of the curve at the minimum creep rate"], ["dot", "ink", "minimum creep rate @^{c}_{min}"], ["dot", "red", "rupture at the time *t*_{r}"]],
+    values: ({ s, n }) => [[Book.num(s ** n, 2), "minimum creep rate @^{c}_{min} / @^{c}_{min,0} = (*σ*/*σ*_{0})^{n}"], [Book.num(s ** -n, 2), "time to rupture *t*_{r} / *t*_{r,0} = (*σ*/*σ*_{0})^{−n}"]],
+    caption: () => "Schematic. The index 0 denotes the values at the reference stress *σ*_{0}. The curves at two stresses have the same strain at rupture and differ only in the scale of time, which is the Monkman-Grant relation with the exponent *m* = 1."
+  });
+  Book.figure("measured-creep-curve", {
+    alt: "Measured creep strain against time of a 2.25Cr-1Mo steel", height: 340, choices: { part: { label: "Range of time", options: [["all", "Whole test"], ["start", "First 1,200 h"]], value: "all" } },
+    draw({ part }, g) {
+      const d = Book.data("foundations").curve, all = part === "all", a = g.axes({ x: { from: 0, to: all ? 3000 : 1200, ticks: all ? [[0, "0"], [1000, "1,000"], [2000, "2,000"], [3000, "3,000"]] : Book.ticks(0, 200, 400, 600, 800, 1000, 1200), label: "time *t* in h" }, y: { from: 0, to: all ? 45 : 9, ticks: all ? Book.ticks(0, 10, 20, 30, 40) : Book.ticks(0, 2, 4, 6, 8), label: "creep strain *ε*^{c} in %" } });
+      const k = d.rate_percent_per_h, f = t => 2 + k * (t - d.t2_h); a.curve(f, { from: 0, to: all ? 2655 : 1200, colour: "ink", width: 1.5 }); a.up(d.tertiary_h, { colour: "red" });
+      a.label(d.tertiary_h, all ? 24 : 1, "start of tertiary creep", all ? { dx: 8 } : { dx: -8, at: "end" });
+      for (const [t, e] of [[d.t1_h, 1], [d.t2_h, 2], [d.t5_h, 5]]) a.point(t, e, { colour: "blue" }); a.point(d.rupture_h, d.rupture_strain_percent, { colour: "red", size: 7 });
+      if (all) a.label(d.rupture_h, d.rupture_strain_percent, "rupture", { dx: -12, dy: 5, at: "end" });
+    },
+    legend: () => [["dot", "blue", "measured times to 1, 2 and 5 % creep strain"], ["dot", "red", "rupture after 2,655 h with 38.9 % strain"], ["line", "ink", "line through the point at 2 % with the reported minimum creep rate @^{c}_{min} = 0.0067 % per hour"], ["dash", "red", "reported start of tertiary creep, 1,050 h"]],
+    caption: () => "Measurement on annealed 2.25Cr-1Mo steel, heat X6216, in helium at 538 °C and 138 MPa (McCoy 1993, ORNL/TM-12429, Table 4). The source gives single times and not the whole curve."
+  });
+  const colours = { 482: "soft", 538: "gold", 593: "blue", 649: "red", 704: "violet", 760: "ink" }, heat = "Measurements on Type 304 steel, heat 796 (Sikka, Booker and Brinkman 1977, ORNL-5285, Table A.5).";
+  Book.figure("norton-data", {
+    alt: "Measured minimum creep rate against stress of Type 304 steel at five temperatures with logarithmic axes", height: 430,
+    choices: { t: { label: "Temperature", options: [["all", "All"], ["538", "538 °C"], ["593", "593 °C"], ["649", "649 °C"], ["704", "704 °C"], ["760", "760 °C"]], value: "all" } },
+    draw({ t }, g) {
+      const d = Book.data("foundations"), a = g.axes({ x: { from: 45, to: 400, log: true, ticks: Book.ticks(50, 100, 200, 400), label: "stress *σ* in MPa" }, y: { from: 1e-7, to: 1, log: true, ticks: Book.decades(-7, 0), label: "minimum creep rate @^{c}_{min} in 1/h" } });
+      const show = c => t === "all" || t === String(c), grey = "var(--line)";
+      for (const pass of [false, true]) for (const [c, s, e] of d.tests) if (d.norton[c] && show(c) === pass) a.point(s, e, { colour: pass ? colours[c] : grey, size: 5 });
+      for (const [c, f] of Object.entries(d.norton)) if (show(c)) a.curve(s => Math.exp(f.intercept) * s ** f.slope, { from: f.from, to: f.to, colour: colours[c] });
+    },
+    legend: ({ t }) => Object.entries(Book.data("foundations").norton).filter(([c]) => t === "all" || t === c).map(([c, f]) => ["dot", colours[c], `${c} °C, ${f.tests} tests`]).concat([["line", t === "all" ? "ink" : colours[t], "fitted Norton law @^{c}_{min} = *A* *σ*^{n}"]]),
+    values: ({ t }) => Object.entries(Book.data("foundations").norton).filter(([c]) => t === "all" || t === c).map(([c, f]) => [`${Book.num(f.slope, 1)} ± ${Book.num(f.error, 1)}`, `exponent *n* at ${c} °C, ${f.from} to ${f.to} MPa`]),
+    caption: () => `${heat} Each line is a least-squares fit of ln @^{c}_{min} against ln *σ* and ends at the lowest and the highest stress of the tests. ± is one standard error. Three tests at 482 °C are not shown.`
+  });
+  Book.figure("arrhenius", {
+    alt: "Measured minimum creep rate at 172 MPa against the reciprocal temperature", height: 400,
+    controls: { q: { label: "Apparent activation energy *Q* of the line in kJ/mol", min: 200, max: 700, step: 10, value: 480 } },
+    draw({ q }, g) {
+      const d = Book.data("foundations"), p = d.tests.filter(t => t[1] === d.stress).map(t => [1000 / (t[0] + 273.15), t[2], t[0]]), a = g.axes({ x: { from: 1, to: 1.26, ticks: [[1, "1.00"], [1.05, "1.05"], [1.1, "1.10"], [1.15, "1.15"], [1.2, "1.20"], [1.25, "1.25"]], label: "reciprocal temperature 1000/*T* in 1/K" }, y: { from: 1e-7, to: 1, log: true, ticks: Book.decades(-7, 0), label: "minimum creep rate @^{c}_{min} in 1/h" } });
+      const mx = p.reduce((s, t) => s + t[0], 0) / p.length, my = p.reduce((s, t) => s + Math.log(t[1]), 0) / p.length;
+      a.curve(x => Math.exp(my - q / 8.314462618 * (x - mx)), { colour: "red" }); for (const [x, e, c] of p) a.point(x, e, { colour: colours[c] });
+      for (const [c, [e]] of Object.entries(d.means)) a.label(1000 / (+c + 273.15), e, `${c} °C`, { dx: 12, dy: -10 });
+    },
+    legend: () => [["dot", "gold", "538 °C, 1 test"], ["dot", "blue", "593 °C, 15 tests"], ["dot", "red", "649 °C, 5 tests"], ["dot", "violet", "704 °C, 1 test"], ["line", "red", "line with the slope −*Q*/*R* through the mean of the points"]],
+    values: ({ q }) => { const d = Book.data("foundations"), p = d.tests.filter(t => t[1] === d.stress).map(t => [1000 / (t[0] + 273.15), Math.log(t[2])]), mx = p.reduce((s, t) => s + t[0], 0) / p.length, my = p.reduce((s, t) => s + t[1], 0) / p.length, r = Math.sqrt(p.reduce((s, t) => s + (t[1] - my + q / 8.314462618 * (t[0] - mx)) ** 2, 0) / p.length); return [[`factor ${Book.num(Math.exp(r), 2)}`, "typical distance of the points from the line"], [`${Book.num(d.arrhenius.Q, 0)} ± ${Book.num(d.arrhenius.Q_error, 0)}`, "*Q* in kJ/mol with the smallest distance (least squares, ± one standard error)"]]; },
+    caption: () => `${heat} All 22 tests at the stress *σ* = 172 MPa that report a creep rate. *T*: absolute temperature. *R*: gas constant.`
+  });
+  Book.figure("monkman-grant", {
+    alt: "Measured time to rupture against the minimum creep rate of Type 304 steel", height: 410,
+    draw(v, g) {
+      const d = Book.data("foundations"), p = d.tests.filter(t => t[3]), f = d.monkman, a = g.axes({ x: { from: 1e-7, to: 1, log: true, ticks: Book.decades(-7, 0), label: "minimum creep rate @^{c}_{min} in 1/h" }, y: { from: 1, to: 1e5, log: true, ticks: Book.decades(0, 5), label: "time to rupture *t*_{r} in h" } });
+      const mx = p.reduce((s, t) => s + Math.log(t[2]), 0) / p.length, my = f.intercept + f.slope * mx;
+      for (const [c, , e, t] of p) a.point(e, t, { colour: colours[c], size: 5 });
+      a.curve(e => Math.exp(my - Math.log(e) + mx), { dash: true, colour: "soft", width: 2 }); a.curve(e => Math.exp(f.intercept) * e ** f.slope, { from: 2e-7, to: 0.4, colour: "ink" });
+    },
+    legend: () => [...Object.entries(colours).map(([c, k]) => ["dot", k, `${c} °C`]), ["line", "ink", "fit *t*_{r} = *C* (@^{c}_{min})^{−m} with *m* = 0.73 ± 0.02"], ["dash", "soft", "*m* = 1: constant product @^{c}_{min} *t*_{r}"]],
+    caption: () => `${heat} All 104 tests with a creep rate and a time to rupture, at 482 to 760 °C. *C* and *m*: constants of the relation, fitted to all temperatures together.`
+  });
+  Book.figure("local-exponent", {
+    alt: "Local stress exponent of the hyperbolic-sine law against the product of alpha and stress", height: 360,
+    controls: { k: { label: "Power *k* of the hyperbolic-sine law", min: 2, max: 8, step: 1, value: 5 } },
+    draw({ k }, g) {
+      const a = g.axes({ x: { from: 0, to: 4, ticks: Book.ticks(0, 1, 2, 3, 4), label: "product *ασ*" }, y: { from: 0, to: 32, ticks: Book.ticks(0, 10, 20, 30), label: "local stress exponent *n*" } });
+      a.area([[0.8, 0], [0.8, 32], [1.2, 32], [1.2, 0]], { colour: "gold" }); a.across(k, { colour: "ink" }); a.curve(x => k * x, { colour: "gold", dash: true, width: 2 }); a.curve(x => x < 1e-9 ? k : k * x / Math.tanh(x), { colour: "blue", width: 3 });
+    },
+    legend: ({ k }) => [["line", "blue", "hyperbolic-sine law, *n* = *k* *ασ* coth(*ασ*)"], ["dash", "ink", `power law, *n* = *k* = ${k}`], ["dash", "gold", "exponential law, *n* = *βσ* with *β* = *kα*"], ["area", "gold", "transition, *ασ* = 0.8 to 1.2"]],
+    values: ({ k }) => [[Book.num(k * 0.8 / Math.tanh(0.8), 1), "*n* at *ασ* = 0.8"], [Book.num(k * 1.2 / Math.tanh(1.2), 1), "*n* at *ασ* = 1.2"]],
+    caption: () => "Calculation. *σ*: stress. *α*, *k*: constants of the hyperbolic-sine law. *β*: constant of the exponential law."
+  });
+  Book.figure("life-error", {
+    alt: "Error of the predicted life against the error of the stress", height: 370,
+    controls: { q: { label: "Exponent *N* of the life", min: 2, max: 20, step: 0.1, value: 8.2 }, e: { label: "Error of the stress, *δ* in %", min: -20, max: 20, step: 1, value: 5 } },
+    draw({ q, e }, g) {
+      const a = g.axes({ x: { from: -20, to: 20, ticks: Book.ticks(-20, -10, 0, 10, 20), label: "error of the stress *δ* in %" }, y: { from: 0.02, to: 100, log: true, ticks: [[0.1, "0.1"], [1, "1"], [10, "10"], [100, "100"]], label: "life *t*_{r}(*σ*(1 + *δ*)) / *t*_{r}(*σ*)" } });
+      const f = k => x => (1 + x / 100) ** -k; a.across(1, { colour: "soft" }); a.curve(f(3), { dash: true, colour: "ink", width: 2 }); a.curve(f(q), { colour: "blue", width: 3 }); a.point(e, f(q)(e), { colour: "red", size: 7 });
+    },
+    legend: ({ q }) => [["line", "blue", `selected exponent of the life, *N* = ${Book.num(q, 1)}`], ["dash", "ink", "*N* = 3"], ["dot", "red", "selected error of the stress"]],
+    values: ({ q, e }) => { const r = (1 + e / 100) ** -q; return [[Book.num(r, 2), `life relative to the life without error, for *δ* = ${String(e).replace("-", "−")} %`]]; },
+    caption: () => "Calculation with *t*_{r} proportional to *σ*^{−N}. *N* is the product of the stress exponent *n* and the Monkman-Grant exponent *m*. The value at the start, 8.2, is the product for Type 304 steel, heat 796, at 593 °C."
+  });
+
+  // 1.3 Crack tip
+  const wedge = (g, x, y, left, open, colour = "ink") => g.raw(`<path d="M${left} ${y - open}L${x} ${y}L${left} ${y + open}" fill="var(--bg)" stroke="var(--${colour})" stroke-width="2"/>`);
+  Book.figure("crack-tip-coordinates", {
+    alt: "Crack tip with the coordinates r, theta, x and y, a stressed element, the creep zone and a path around the tip", height: 380,
+    controls: { q: { label: "Angle *θ* in degrees", min: 0, max: 175, step: 5, value: 50 } },
+    draw({ q }, g) {
+      const w = g.width, x0 = w * (w < 600 ? 0.44 : 0.42), y0 = 200, r = w < 600 ? 104 : 128, a = q * Math.PI / 180, px = x0 + r * Math.cos(a), py = y0 - r * Math.sin(a), h = a / 2, f = Math.cos(h) * (1 + Math.sin(h) * Math.sin(3 * h));
+      g.raw(`<circle cx="${x0}" cy="${y0}" r="${r}" fill="none" stroke="var(--violet)" stroke-width="2" stroke-dasharray="6 4"/><circle cx="${x0}" cy="${y0}" r="${r * 0.5}" fill="var(--blue)" fill-opacity=".14" stroke="var(--blue)"/>`);
+      wedge(g, x0, y0, 8, 9); g.arrow(x0, y0, w - 14, y0, { width: 1.3 }); g.arrow(x0, y0, x0, 22, { width: 1.3 }); g.text(w - 16, y0 + 20, "*x*", { at: "end" }); g.text(x0 + 9, 28, "*y*"); g.text(12, y0 + 30, "crack");
+      g.arrow(x0, y0, px, py, { colour: "red", width: 2 }); const k = 30; if (q > 4) g.raw(`<path d="M${x0 + k} ${y0}A${k} ${k} 0 0 0 ${x0 + k * Math.cos(a)} ${y0 - k * Math.sin(a)}" fill="none" stroke="var(--red)" stroke-width="2"/>`);
+      g.text(x0 + 42 * Math.cos(h), y0 - 42 * Math.sin(h) + (q < 20 ? 24 : 5), "*θ*", { at: "middle" }); g.text(x0 + r * 0.72 * Math.cos(a) - 12 * Math.sin(a), y0 - r * 0.72 * Math.sin(a) - 12 * Math.cos(a), "*r*", { at: "middle" });
+      g.raw(`<rect x="${px - 9}" y="${py - 9}" width="18" height="18" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/>`); const l = 30 * f; if (l > 3) { g.arrow(px, py - 9, px, py - 11 - l, { colour: "ink", width: 2, head: 6 }); g.arrow(px, py + 9, px, py + 11 + l, { colour: "ink", width: 2, head: 6 }); } g.text(px + 13, py - 14 - l / 2, "*σ*_{yy}");
+      g.text(x0 - r * 0.72, y0 + r + 24, "path *Γ*"); g.text(x0, y0 + r * 0.33 + 6, "creep zone", { at: "middle" });
+    },
+    legend: () => [["arrow", "red", "distance *r* from the tip and angle *θ*"], ["dash", "violet", "path *Γ* around the tip, here a circle"], ["area", "blue", "creep zone: the creep strain is larger than the elastic strain"], ["arrow", "ink", "stress *σ*_{yy} across the crack plane, from the elastic field"]],
+    values: ({ q }) => { const h = q * Math.PI / 360, c = Math.cos(h), s = Math.sin(h), t = Math.sin(3 * h); return [[Book.num(c * (1 + s * t), 2), "*σ*_{yy} √(2π*r*) / *K*"], [Book.num(c * (1 - s * t), 2), "*σ*_{xx} √(2π*r*) / *K*"], [Book.num(c * s * Math.cos(3 * h), 2), "*σ*_{xy} √(2π*r*) / *K*"]]; },
+    caption: () => "Schematic of the crack tip. The values are those of the elastic field of equation (1) at the angle *θ*. *K*: stress intensity factor. *σ*_{xx}, *σ*_{yy}, *σ*_{xy}: stress components."
+  });
+  Book.figure("creep-power-area", {
+    alt: "Load against creep displacement rate for two crack lengths, with the area between the curves", height: 360,
+    controls: { n: { label: "Stress exponent *n*", min: 1, max: 10, step: 1, value: 5 } },
+    draw({ n }, g) {
+      const a = g.axes({ x: { from: 0, to: 1.5, ticks: Book.ticks(0, 0.5, 1, 1.5), label: "creep displacement rate *u̇* / *u̇*_{1}" }, y: { from: 0, to: 1.15, ticks: Book.ticks(0, 0.5, 1), label: "load *P* / *P*_{1}" } }), p = Book.range(0, 60).map(i => i / 60);
+      a.area([[0, 0], ...p.map(q => [q ** n, q]), [0, 1]], { colour: "blue", fade: 0.14 }); a.area([...p.map(q => [q ** n, q]), ...p.map(q => [1.3 * q ** n, q]).reverse()], { colour: "red", fade: 0.35 });
+      a.line(p.map(q => [q ** n, q]), { colour: "blue" }); a.line(p.map(q => [1.3 * q ** n, q]), { colour: "red" }); a.across(1, { colour: "soft" }); a.point(1, 1, { colour: "blue" }); a.point(1.3, 1, { colour: "red" }); a.label(0.06, 1, "constant load *P*_{1}", { dy: -9 });
+    },
+    legend: () => [["line", "blue", "steady creep with the crack length *a*"], ["line", "red", "steady creep with the crack length *a* + d*a*"], ["area", "blue", "creep power *Ω* at the crack length *a*"], ["area", "red", "increase d*Ω* = *C*^{∗} *B* d*a*"]],
+    values: ({ n }) => [[Book.num(1 / (n + 1), 2), "*Ω* / (*P*_{1} *u̇*_{1}) = 1/(*n* + 1)"]],
+    caption: () => "Calculation for *u̇* proportional to *P*^{n}. The increase of the displacement rate by 30 % for the longer crack is assumed. *B*: thickness. *u̇*_{1}: displacement rate at the load *P*_{1} and the crack length *a*."
+  });
+  Book.figure("singularity-exponents", {
+    alt: "Exponent p of the stress near the crack tip against the stress exponent n", height: 400,
+    draw(v, g) {
+      const a = g.axes({ x: { from: 1, to: 11, ticks: Book.ticks(1, 3, 5, 7, 9, 11), label: "stress exponent *n*" }, y: { from: 0, to: 0.7, ticks: Book.ticks(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7), label: "exponent *p* in *σ* ∝ *r*^{−p}" } });
+      a.up(3, { colour: "soft" }); a.curve(() => 0.5, { to: 3, colour: "ink" }); a.curve(() => 0.5, { from: 3, colour: "ink", dash: true, width: 1.5 }); a.curve(n => 1 / (n + 1), { colour: "blue" }); a.curve(n => 1 / (n - 1), { from: 3, colour: "red" });
+      for (const [mode, n, , , p] of Book.data("foundations").tip) a.point(n, p, { colour: mode === "shear" ? "violet" : "gold", open: mode === "shear", size: 5 }); a.label(3, 0.66, "*n* = 3", { dx: 8 });
+    },
+    legend: () => [["line", "ink", "elastic field, *p* = 1/2. Dashed: not the field at a growing tip"], ["line", "blue", "HRR field of a stationary crack, *p* = 1/(*n* + 1)"], ["line", "red", "Hui-Riedel field of a growing crack, *p* = 1/(*n* − 1), for *n* > 3"], ["open", "violet", "computed for a growing crack in anti-plane shear"], ["dot", "gold", "computed for a growing crack in the opening mode, plane strain"]],
+    caption: () => "The lines are the exponents of the field laws on this page. That of the elastic field is an assumption, the other two are proved under the conditions of the text. The points are numerical solutions of chapter 2 (Tables 3 and 4 of the draft on crack tip energy): mean exponent of the largest stress between the distances 10⁻⁵ and 10⁻³ from the tip, in units in which *K*, the modulus, *A* and the speed are 1. At *n* = 3 and 4 the exponent still changes with the distance."
+  });
+  Book.figure("moving-tip", {
+    alt: "Crack tip that passes below a material point, and the stress at the point against the position of the tip", height: 480,
+    controls: { s: { label: "Position of the tip relative to the point, (*a* − *x*_{P})/*h*", min: -4, max: 3, step: 0.1, value: -2 } },
+    draw({ s }, g) {
+      const w = g.width, k = (w - 68) / 8, X = u => 54 + (u + 4.5) * k, y0 = 168, h = Math.min(k * 1.25, 84), px = X(0), tx = X(s), py = y0 - h;
+      g.raw(`<path d="M${X(-4.5)} ${y0}H${w - 14}" stroke="var(--line)"/>`); wedge(g, tx, y0, X(-4.5), 7); g.arrow(tx + 6, y0 + 26, tx + 50, y0 + 26, { colour: "blue" }); g.text(tx + 2, y0 + 48, "speed *v*");
+      g.raw(`<path d="M${tx} ${y0}L${px} ${py}" stroke="var(--red)" stroke-width="2"/><path d="M${px} ${py}V${y0}" stroke="var(--soft)" stroke-dasharray="4 3"/>`); g.dot(px, py, { colour: "red", size: 7 }); g.text(px + 12, py - 8, "point *P*"); g.text(px + 7, y0 - h / 2 + 5, "*h*");
+      if (Math.abs(s) > 0.7) g.text((tx + px) / 2 + (s < 0 ? -8 : 8), (y0 + py) / 2 - 6, "*r*", { at: s < 0 ? "end" : "start" });
+      const a = g.axes({ x: { from: -4.5, to: 3.5, ticks: Book.ticks(-4, -2, 0, 2), label: "position of the tip (*a* − *x*_{P})/*h*" }, y: { from: 0.5, to: 1.05, ticks: Book.ticks(0.6, 0.8, 1), label: "stress at *P*, *σ*/*σ*(*r* = *h*)" }, box: [54, 292, w - 14, 430] }), f = u => (u * u + 1) ** -0.125;
+      a.curve(f, { colour: "red" }); a.point(s, f(s), { colour: "red", size: 7 });
+    },
+    legend: () => [["dot", "red", "material point *P*, which does not move"], ["line", "red", "distance *r* from the tip (above) and stress at *P* (below)"], ["arrow", "blue", "growth of the crack with the speed *v*"]],
+    values: ({ s }) => [[Book.num(Math.sqrt(s * s + 1), 2), "distance *r*/*h*"], [Book.num((s * s + 1) ** -0.125, 2), "stress *σ*/*σ*(*r* = *h*)"]],
+    caption: () => "Schematic for *σ* ∝ *r*^{−p} with *p* = 1/4, which is the Hui-Riedel exponent for *n* = 5. The dependence on the angle is left out. *a*: crack length. *x*_{P}, *h*: coordinates of the point *P* along and across the crack plane."
+  });
+  Book.figure("three-fields", {
+    alt: "Stress against distance from the crack tip for the elastic field, the HRR field and the Hui-Riedel field", height: 430,
+    controls: { n: { label: "Stress exponent *n*", min: 4, max: 12, step: 1, value: 6 }, v: { label: "Crack speed *v*/*v*_{0}", min: 0.3, max: 3, step: 0.1, value: 1 } },
+    draw({ n, v }, g) {
+      const r2 = 0.01 * v ** ((n + 1) / 2), B = r2 ** (1 / (n - 1) - 1 / (n + 1)), K = x => x ** -0.5, H = x => x ** (-1 / (n + 1)), R = x => B * x ** (-1 / (n - 1));
+      const a = g.axes({ x: { from: 1e-6, to: 1e2, log: true, ticks: Book.decades(-6, 2, 2), label: "distance from the tip *r* / *r*_{1}" }, y: { from: 0.05, to: 1000, log: true, ticks: [[0.1, "0.1"], [1, "1"], [10, "10"], [100, "100"], [1000, "1000"]], label: "stress *σ* / *σ*(*r*_{1})" } });
+      a.curve(x => Math.min(K(x), Math.max(H(x), R(x))), { colour: "ink", width: 11, fade: 0.2 }); a.curve(K, { colour: "ink", width: 2 }); a.curve(H, { colour: "blue" }); a.curve(R, { colour: "red" });
+      a.up(1, { colour: "soft" }); a.label(1, 560, "*r*_{1}", { dx: 7 }); if (r2 < 1) { if (r2 > 1e-6) { a.up(r2, { colour: "soft" }); a.label(r2, 560, "*r*_{2}", { dx: -7, at: "end" }); a.point(r2, H(r2), { colour: "red", size: 5 }); } a.point(1, 1, { colour: "blue", size: 5 }); }
+    },
+    legend: ({ n }) => [["line", "ink", "elastic field, *σ* ∝ *r*^{−1/2}"], ["line", "blue", `HRR field, *σ* ∝ *r*^{−1/(n + 1)} = *r*^{−1/${n + 1}}`], ["line", "red", `Hui-Riedel field, *σ* ∝ *r*^{−1/(n − 1)} = *r*^{−1/${n - 1}}`], ["thick", "soft", "field that applies at each distance"]],
+    values: ({ n, v }) => { const r2 = v ** ((n + 1) / 2); return [[r2 < 0.1 ? r2.toPrecision(2) : r2 < 100 ? Book.num(r2, 1) : Book.num(r2, 0), "distance *r*_{2} relative to its value at *v*_{0}, (*v*/*v*_{0})^{(n + 1)/2}"], [0.01 * r2 < 1 ? "yes" : "no", "HRR field between *r*_{2} and *r*_{1}"]]; },
+    caption: () => "Calculation with the exponents only. The angular functions are left out, and at the speed *v*_{0} the distance *r*_{2} is assumed to be *r*_{1}/100. *r*_{1}: boundary of the creep zone, where the elastic and the HRR field have equal stress. *r*_{2}: distance at which the HRR field and the Hui-Riedel field have equal stress."
+  });
+
+  // 1.4 Proof and evidence
+  Book.figure("evidence-chain", {
+    alt: "Chain from the steel to a number for a component and back, with the check that belongs to each step", height: 500,
+    choices: { k: { label: "Kind of check", options: [["lean", "Lean"], ["review", "Review"], ["numbers", "Calculation"], ["data", "Measurement"]], value: "lean" } },
+    draw({ k }, g) {
+      const w = g.width, small = w < 600, x = 14, bw = Math.min(w - 52, 620), bh = 42, step = 110, boxes = ["Steel in a component", "Assumptions: equations and conditions", "Statement in Lean", "Statement in the text", "Number for a component or a test"];
+      const links = [["data", "Do the equations describe the steel?"], ["lean", "Does the conclusion follow?"], ["review", small ? "Does the text say the same?" : "Does the text say the same, with every condition?"], ["numbers", "Is the number right for this case?"]];
+      boxes.forEach((t, i) => { g.raw(`<rect x="${x}" y="${10 + i * step}" width="${bw}" height="${bh}" rx="3" fill="var(--wash)" stroke="var(--ink)" stroke-width="1.5"/>`); g.text(x + 14, 36 + i * step, t, { bold: true, halo: false }); });
+      links.forEach(([c, t], i) => { const on = c === k, y = 10 + i * step + bh; g.arrow(x + 30, y + 4, x + 30, y + step - bh - 4, { colour: on ? "blue" : "soft", width: on ? 5 : 1.8, head: on ? 13 : 8 }); g.text(x + 52, y + (step - bh) / 2 + 5, t, { bold: on, soft: !on }); });
+      const on = k === "data", e = x + bw + 20; g.raw(`<path d="M${x + bw} ${31 + 4 * step}H${e}V31H${x + bw + 4}" fill="none" stroke="var(--${on ? "blue" : "soft"})" stroke-width="${on ? 5 : 1.8}"/>`); g.arrow(e, 31, x + bw + 3, 31, { colour: on ? "blue" : "soft", width: on ? 5 : 1.8, head: on ? 13 : 8 });
+      g.text(x + bw + 10, 10 + 3 * step + bh + 46, small ? "" : "Does a test agree?", { at: "end", bold: on, soft: !on });
+    },
+    legend: ({ k }) => [["thick", "blue", { lean: "checked by Lean: the conclusion follows from the assumptions", review: "checked by a reviewer who has not seen how the result was obtained", numbers: "checked by programs that are compared with exact solutions", data: "checked by measurements, with a criterion that was fixed before" }[k]], ["arrow", "soft", "not checked by it"], ["line", "soft", "return to the steel: does a test agree with the number?"]],
+    caption: () => "Diagram of the steps between a steel and a number that an engineer uses. Each kind of check covers one step or two."
+  });
+  Book.figure("stronger-heat", {
+    alt: "Stress exponent of two heats against stress, for an exponent that increases and one that decreases with stress", height: 390,
+    choices: { law: { label: "Creep law", options: [["up", "Exponent increases with stress"], ["down", "Exponent decreases with stress"]], value: "up" } },
+    controls: { S: { label: "Strength ratio *S* of heat B to heat A", min: 1, max: 1.6, step: 0.05, value: 1.3 } },
+    draw({ law, S }, g) {
+      const up = law === "up", a = g.axes({ x: { from: 0, to: 10, ticks: Book.ticks(0, 2, 4, 6, 8, 10), label: "stress *σ*/*s*" }, y: { from: 0, to: 16, ticks: Book.ticks(0, 5, 10, 15), label: "stress exponent *n*" } });
+      const f = up ? x => x : x => x > 2 ? 3 * x / (x - 2) : 99, h = x => f(x / S), q = 7; a.curve(f, { colour: "blue", width: 3, points: 400 }); a.curve(h, { colour: "red", width: 3, points: 400 }); a.up(q, { colour: "soft" }); a.point(q, f(q), { colour: "blue", size: 7 }); a.point(q, h(q), { colour: "red", size: 7 });
+      a.label(q, f(q), "A", up ? { dx: -11, dy: -6, at: "end" } : { dx: 11, dy: 18 }); a.label(q, h(q), "B", { dx: 11, dy: up ? 20 : -6 });
+    },
+    legend: ({ law }) => [["line", "blue", law === "up" ? "heat A, exponential law: *n* = *σ*/*s*" : "heat A, threshold law: *n* = 3*σ*/(*σ* − 2*s*)"], ["line", "red", "heat B with the strength *S s*: the curve of heat A at the stress *σ*/*S*"], ["dash", "soft", "equal stress *σ* = 7*s*"]],
+    values: ({ law, S }) => { const f = law === "up" ? x => x : x => 3 * x / (x - 2), a = f(7), b = f(7 / S); return [[Book.num(a, 1), "exponent of heat A at *σ* = 7*s*"], [Book.num(b, 1), "exponent of heat B at *σ* = 7*s*"], [b <= a + 1e-9 ? "holds" : "fails", "conclusion: the stronger heat B has the smaller or the same exponent"]]; },
+    caption: () => "Calculation. *s*: characteristic strength of heat A. In the first law the exponent increases with stress and the theorem applies. In the second law creep starts at the threshold stress 2*s*, the exponent decreases with stress, the condition of the theorem fails, and so does its conclusion for *S* > 1."
   });
 }

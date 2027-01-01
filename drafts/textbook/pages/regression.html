@@ -29,7 +29,7 @@ $\sigma_0$ | reference stress | MPa
 
 <h2>Exponent of a heat</h2>
 <p>The exponent of the average heat is $n_P(u) = -P'(u)$. For a heat with the constants $m$ and $d$, the chain rule gives</p>
-<eq n="2">n(x) = -\frac{\dd}{\dd x}\Bigl[P\bigl((1+d)(x-m)\bigr) + c\Bigr] = (1+d)\;n_P(u)</eq>
+<eq n="2">\begin{aligned}n(x) &= -\frac{\dd}{\dd x}\Bigl[P\bigl((1+d)(x-m)\bigr) + c\Bigr]\\ &= (1+d)\;n_P(u)\end{aligned}</eq>
 <symbols>
 $n(x)$ | exponent of the heat at the stress with the logarithm $x$ | none
 $n_P(u)$ | exponent of the common curve at the reduced stress $u$ | none
@@ -62,7 +62,7 @@ $n_P,\ P,\ c$ | as above | none
 <p>On an interval of $y$, the strength $S$ of the heat is the same at every life if and only if $d = 0$.</p></div>
 <ol class="proof">
 <li><h4>Equal life</h4><p>As above, equal life means equal reduced stress. The average heat has the reduced stress $y$, so that $(1+d)(x-m) = y$.</p></li>
-<li><h4>Solution for the stress</h4><p>Since $1+d \ne 0$,</p><eq>x = m + \frac{y}{1+d},\qquad x - y = m + \left(\frac1{1+d}-1\right)y = m - \frac{d}{1+d}\,y</eq></li>
+<li><h4>Solution for the stress</h4><p>Since $1+d \ne 0$,</p><eq>\begin{aligned}x &= m + \frac{y}{1+d}\\ x - y &= m + \left(\frac1{1+d}-1\right)y\\ &= m - \frac{d}{1+d}\,y\end{aligned}</eq></li>
 <li><h4>Dependence on life</h4><p>The right side is a straight line in $y$ with the slope $-d/(1+d)$. It is constant on an interval if and only if the slope is zero, which means $d = 0$.</p></li>
 </ol>
 <symbols>
@@ -126,7 +126,8 @@ $k,\ m,\ d,\ u,\ z,\ P$ | as in equation (1) | none
 <p>All tests of a hypothesis on this page use the same argument: if an observed number is one of several equivalent numbers, it is the largest with a small probability.</p>
 <div class="statement"><h3>Rank among exchangeable numbers</h3><status kind="proved"></status>
 <p>Let $t_0, t_1, \dots, t_B$ be random numbers whose joint distribution does not change if their order is changed. Let</p>
-<eq n="6">p = \frac{1 + \text{number of } t_1,\dots,t_B \text{ that are } \ge t_0}{B+1}</eq>
+<eq n="6">p = \frac{1 + N_\ge}{B+1}</eq>
+<p>where $N_\ge$ is the number of the values $t_1,\dots,t_B$ that are not smaller than $t_0$.</p>
 <p>Then the probability of $p \le \alpha$ is at most $\alpha$, for every $\alpha \ge 0$ and every $B$.</p></div>
 <ol class="proof">
 <li><h4>Translation</h4><p>The numerator of (6) is the number of all $t_0,\dots,t_B$ that are not smaller than $t_0$, with $t_0$ itself. Hence $p \le \alpha$ means that at most $c = \alpha(B+1)$ of the numbers are not smaller than $t_0$.</p></li>
@@ -138,6 +139,7 @@ $t_0$ | observed value of the test quantity | none
 $t_1, \dots, t_B$ | drawn or simulated values | none
 $B$ | number of draws | none
 $p$ | p value as the program computes it | none
+$N_\ge$ | number of drawn values that are not smaller than the observed one | none
 $\alpha$ | level of the test, for example 0.05 | none
 $c$ | $\alpha\,(B+1)$ in this proof | none
 $w$ | probability that a given index is high | none
@@ -249,7 +251,7 @@ $\bar v$ | mean of all compositions | none
 $\Phi,\ v_h,\ \bar v_h$ | as in equation (9) | none
 </symbols>
 <details class="more"><summary>Proof of the second and third statement</summary><p>With equal weights, $\bar v_h = (N\bar v - v_h)/(N-1)$. Hence</p>
-<eq>v_h - \bar v_h = \frac{(N-1)\,v_h - N\bar v + v_h}{N-1} = \frac{N}{N-1}\,(v_h - \bar v)</eq>
+<eq>\begin{aligned}v_h - \bar v_h &= \frac{(N-1)\,v_h - N\bar v + v_h}{N-1}\\ &= \frac{N}{N-1}\,(v_h - \bar v)\end{aligned}</eq>
 <p>The sum in the denominator of (9) is thus $(N/(N-1))^2$ times the sum of $(v_h-\bar v)^2$. For the third statement, exchange composition $h$ with the last one. The joint distribution does not change, so that the expected squared error is the same for each $h$. The expected mean is then equal to the expected error of the last composition, which is predicted from the $N-1$ others.</p></details>
 <lean file="exponent-statistics/StatisticalInference.lean" name="shareIff"></lean>
 <lean file="exponent-statistics/StatisticalInference.lean" name="shareOfVariance"></lean>

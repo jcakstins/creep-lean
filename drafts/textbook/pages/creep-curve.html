@@ -1,0 +1,319 @@
+<!-- known: d e -->
+<p class="lead">A creep test gives a curve of strain against time. This page shows which numbers are read from it, how they depend on stress and temperature, and how an error of the stress acts on the predicted life. Every relation is compared with tests on one heat of Type 304 steel.</p>
+
+<h2>Creep test</h2>
+<p>A bar is heated to the temperature $T$ and loaded in tension with the stress $\sigma$. Its elongation is measured until it breaks at the time $\tr$. The creep strain $\strain$ is the elongation that is added after loading, divided by the initial length. The creep rate $\rate$ is its increase per unit of time, which is the slope of the curve.</p>
+<eq n="1">\rate = \frac{\dd\strain}{\dd t}, \qquad \minrate = \min_{0\lt t\lt \tr} \rate(t)</eq>
+<symbols>
+strain
+rate
+minrate
+t
+tr
+sigma
+T
+</symbols>
+<figure data-figure="creep-curve"></figure>
+<p>The stages have the following causes (Webster and Ainsworth 1994, pp. 10 and 11).</p>
+<ul>
+<li><b>Primary creep.</b> The rate decreases, because work hardening inhibits the motion of dislocations.</li>
+<li><b>Secondary creep.</b> Work hardening and recovery are in balance. The rate is close to its minimum $\minrate$.</li>
+<li><b>Tertiary creep.</b> The rate increases up to rupture. Causes are the increase of the stress as the section decreases, the formation of a neck, cavities and cracks, and changes of the microstructure.</li>
+</ul>
+<p>Not every material shows all stages in every test (Webster and Ainsworth 1994, p. 10). Most tests are made at constant load. The stress stated for the test is then the load divided by the initial area.</p>
+
+<h3>Measured creep curve</h3>
+<figure data-figure="measured-creep-curve"></figure>
+<p>Between 2 and 5 % strain the mean rate is $3\,\%/(674-225)\ \mathrm{h} = 0.0067\,\%$ per hour. This is the minimum creep rate that the source reports. Most of the strain at rupture is produced in the tertiary stage.</p>
+
+<h2>Norton law</h2>
+<p>At a given temperature it is often possible to express the secondary creep rate as a power of the stress. This is the Norton law:</p>
+<eq n="2">\minrate = A\,\sigma^{n}</eq>
+<p><status kind="assumed">Assumption: Webster and Ainsworth 1994, eq. 2.1, p. 15</status></p>
+<symbols>
+minrate
+A.norton
+sigma
+n
+</symbols>
+<h3>Definition of the stress exponent</h3>
+<p>The stress exponent of any creep law is defined as the slope of the creep rate against the stress in logarithmic axes. For a creep rate that has a derivative and is not zero, the chain rule gives a second form:</p>
+<eq n="3">n = \frac{\dd\ln\minrate}{\dd\ln\sigma} = \frac{\sigma}{\minrate}\,\frac{\dd\minrate}{\dd\sigma}</eq>
+<div class="statement"><h3>Exponent of the Norton law</h3><status kind="proved"></status>
+<p>For $A>0$ the law (2) has the stress exponent $n$ at every stress $\sigma>0$.</p></div>
+<p><b>Proof.</b> The derivative of $A\sigma^n$ is $A\,n\,\sigma^{n-1}$. With equation (3) the exponent is $\sigma\cdot A\,n\,\sigma^{n-1}/(A\sigma^n) = n$.</p>
+<lean file="textbook/Foundations.lean" name="exponent"></lean>
+<lean file="textbook/Foundations.lean" name="exponent_eq"></lean>
+<lean file="textbook/Foundations.lean" name="norton"></lean>
+<p>In logarithmic axes the Norton law is a straight line, $\ln\minrate = \ln A + n\ln\sigma$. Where the measured line is curved, $n$ depends on the stress. The symbol $\rate$ without the index is used in later chapters for the minimum creep rate where no other rate occurs.</p>
+
+<h2 id="two-tests">Stress exponent from two tests</h2>
+<div class="statement"><h3>Exponent from two tests</h3><status kind="proved"></status>
+<p>One material is tested at one temperature at the stresses $\sigma_1>0$ and $\sigma_2>0$, which are not equal. The minimum creep rates are $\minrate{}_{,1}$ and $\minrate{}_{,2}$. If the Norton law holds with the same $A>0$ and the same $n$ for both tests, then</p>
+<eq n="4">n = \frac{\ln\big(\minrate{}_{,2}/\minrate{}_{,1}\big)}{\ln\big(\sigma_2/\sigma_1\big)}</eq></div>
+<ol class="proof">
+<li><h4>Write the law for each test</h4>
+<eq>\minrate{}_{,1} = A\,\sigma_1^{\,n}, \qquad \minrate{}_{,2} = A\,\sigma_2^{\,n}</eq></li>
+<li><h4>Divide the second by the first</h4>
+<p>The constant $A$ cancels, because it is the same in both tests. Here the same material and the same temperature are used.</p>
+<eq>\frac{\minrate{}_{,2}}{\minrate{}_{,1}} = \left(\frac{\sigma_2}{\sigma_1}\right)^{\!n}</eq></li>
+<li><h4>Take the logarithm</h4>
+<eq>\ln\frac{\minrate{}_{,2}}{\minrate{}_{,1}} = n\,\ln\frac{\sigma_2}{\sigma_1}</eq>
+<p>The stresses differ, so that $\ln(\sigma_2/\sigma_1)\ne 0$, and the equation can be solved for $n$.</p></li>
+</ol>
+<symbols>
+$\minrate{}_{,1},\ \minrate{}_{,2}$ | minimum creep rates of the first and the second test | 1/h
+$\sigma_1,\ \sigma_2$ | stresses of the two tests | MPa
+A.norton
+n
+</symbols>
+<lean file="textbook/Foundations.lean" name="twoTests"></lean>
+
+<h3>Curved line</h3>
+<div class="statement"><h3>Mean exponent</h3><status kind="proved"></status>
+<p>Let the creep rate be any function of the stress that is positive at $\sigma_1>0$ and $\sigma_2>0$. If its logarithm has a derivative with respect to $\ln\sigma$ at and between the two stresses, which is the exponent $n(\sigma)$, and if this exponent is continuous there, then equation (4) gives the mean value of $n$ over $\ln\sigma$:</p>
+<eq>\begin{aligned} &\frac{\ln(\minrate{}_{,2}/\minrate{}_{,1})}{\ln(\sigma_2/\sigma_1)} \\ &\quad= \frac{1}{\ln\sigma_2-\ln\sigma_1}\int_{\ln\sigma_1}^{\ln\sigma_2} n\;\dd\ln\sigma \end{aligned}</eq></div>
+<p><b>Proof.</b> By definition (3) $n$ is the derivative of $\ln\minrate$ with respect to $\ln\sigma$. Its integral is the difference of the end values, $\ln\minrate{}_{,2}-\ln\minrate{}_{,1}$. Division by $\ln\sigma_2-\ln\sigma_1$ gives the statement. It says nothing about the exponent at a stress outside this range.</p>
+<lean file="textbook/Foundations.lean" name="meanExponent"></lean>
+
+<div class="box"><h3>Example</h3>
+<p>Heat 796 of Type 304 steel at 593 °C. The geometric mean of the minimum creep rate is $8.63\cdot10^{-5}$ per hour in 15 tests at 172 MPa and $5.90\cdot10^{-4}$ per hour in 17 tests at 207 MPa.</p>
+<eq>\begin{aligned} n &= \frac{\ln(5.90\cdot10^{-4}/8.63\cdot10^{-5})}{\ln(207/172)} \\ &= \frac{1.922}{0.185} = 10.4 \end{aligned}</eq>
+<p>A line through all 49 tests between 110 and 276 MPa has the slope $11.3 \pm 0.2$.</p></div>
+
+<h3>Error of the exponent</h3>
+<p>Tests of one heat under equal conditions scatter.</p>
+<div class="statement"><h3>Error of the exponent from two tests</h3><status kind="proved"></status>
+<p>If the logarithms of the two creep rates are independent random variables with the same finite standard deviation $s_{\mathrm{r}}$, the exponent of equation (4) has the standard deviation</p>
+<eq n="5">\Delta n = \frac{\sqrt{2}\;s_{\mathrm{r}}}{|\ln(\sigma_2/\sigma_1)|}</eq></div>
+<p><b>Proof.</b> The variance of the difference of two independent variables is the sum of their variances, $2s_{\mathrm{r}}^2$. A division by the fixed number $\ln(\sigma_2/\sigma_1)$ divides the variance by its square. The square root gives equation (5).</p>
+<symbols>
+$\Delta n$ | standard error of the exponent from two single tests | none
+$s_{\mathrm{r}}$ | standard deviation of $\ln\minrate$ in repeated tests | none
+</symbols>
+<lean file="textbook/Foundations.lean" name="errorOfExponent"></lean>
+<p>The 49 tests at 593 °C scatter about the line with $s_{\mathrm{r}} = 0.33$. With this value, two single tests at 172 and 207 MPa give $n$ with a standard error of 2.5. If the stresses differ by a factor of 2.5, it is 0.5. An exponent needs a wide range of stress or many tests.</p>
+
+<h3>Line through many tests</h3>
+<p>The lines on this page are lines of least squares. Let $k_{\mathrm{t}}$ tests give the points $(x_i, y_i)$, here $x_i=\ln\sigma_i$ and $y_i=\ln\minrate{}_{,i}$, and let the $x_i$ not all be equal. The slope $\hat n$ of the line and the residuals $\eta_i$ are defined by</p>
+<eq>\begin{aligned} \hat n &= \frac{1}{S_x}\sum_{i=1}^{k_{\mathrm{t}}}(x_i-\bar x)\,y_i \\ S_x &= \sum_{i=1}^{k_{\mathrm{t}}}(x_i-\bar x)^2 \\ \eta_i &= y_i-\bar y-\hat n\,(x_i-\bar x) \end{aligned}</eq>
+<div class="statement"><h3>Least squares and the error of the slope</h3><status kind="proved"></status>
+<ul>
+<li>No straight line has a smaller sum of the squares of the distances $y_i-(c_0+c_1x_i)$ than the line with the slope $\hat n$ through the point $(\bar x,\bar y)$.</li>
+<li>Let $y_i = c_0+n\,x_i+e_i$, with fixed $x_i$ and with independent random errors $e_i$ that have the mean zero and the same finite standard deviation $s_{\mathrm{r}}$. Then $\hat n$ has the mean $n$ and the standard deviation $s_{\mathrm{r}}/\sqrt{S_x}$.</li>
+<li>Under the same conditions and with $k_{\mathrm{t}}>2$ the quantity $\frac{1}{k_{\mathrm{t}}-2}\sum\eta_i^2$ has the mean $s_{\mathrm{r}}^2$.</li>
+</ul></div>
+<ol class="proof">
+<li><h4>Sum of the squares</h4>
+<p>As $\sum(x_i-\bar x)=0$ and $\sum(y_i-\bar y)=0$, the sum for the line with the slope $c_1$ and the value $c_{\mathrm{m}}$ at $\bar x$ is</p>
+<eq>\begin{aligned} &\sum(y_i-\bar y)^2 - S_x\,\hat n^2 \\ &\quad + k_{\mathrm{t}}\,(\bar y-c_{\mathrm{m}})^2 + S_x\,(c_1-\hat n)^2 \end{aligned}</eq>
+<p>The last two terms are not negative. They vanish for $c_{\mathrm{m}}=\bar y$ and $c_1=\hat n$.</p></li>
+<li><h4>Error of the slope</h4>
+<p>Insert $y_i=c_0+n\,x_i+e_i$ in the definition. The constant $c_0$ cancels, and</p>
+<eq>\hat n = n+\sum_{i=1}^{k_{\mathrm{t}}}\frac{x_i-\bar x}{S_x}\,e_i</eq>
+<p>The mean of the sum is zero. The errors are independent, so that their variances add up to $s_{\mathrm{r}}^2\sum(x_i-\bar x)^2/S_x^2 = s_{\mathrm{r}}^2/S_x$.</p></li>
+<li><h4>Residuals</h4>
+<p>Step 1 with $c_1=n$ and $c_{\mathrm{m}}=c_0+n\,\bar x$ gives</p>
+<eq>\sum\eta_i^2 = \sum e_i^2 - k_{\mathrm{t}}\,\bar e^{\,2} - S_x\,(\hat n-n)^2</eq>
+<p>The means of the three terms are $k_{\mathrm{t}}\,s_{\mathrm{r}}^2$, $s_{\mathrm{r}}^2$ and $s_{\mathrm{r}}^2$. The difference is $(k_{\mathrm{t}}-2)\,s_{\mathrm{r}}^2$.</p></li>
+</ol>
+<symbols>
+$k_{\mathrm{t}}$ | number of tests | none
+$x_i,\ y_i$ | logarithm of the stress and of the minimum creep rate of the test $i$ | none
+$\bar x,\ \bar y,\ \bar e$ | means of the $x_i$, $y_i$ and $e_i$ | none
+$S_x$ | sum of the squares of $x_i-\bar x$ | none
+$\hat n$ | slope of the line of least squares | none
+$\eta_i$ | residual: distance of the point $i$ from the line | none
+$c_0,\ c_1$ | value at $x=0$ and slope of a straight line | none
+$c_{\mathrm{m}}$ | value of a straight line at $\bar x$ | none
+$e_i$ | random error of $y_i$ | none
+$s_{\mathrm{r}}$ | standard deviation of the errors | none
+n
+</symbols>
+<details class="more"><summary>Definitions in Lean</summary>
+<lean file="textbook/Foundations.lean" name="mean"></lean>
+<lean file="textbook/Foundations.lean" name="squares"></lean>
+<lean file="textbook/Foundations.lean" name="slope"></lean>
+<lean file="textbook/Foundations.lean" name="residual"></lean>
+</details>
+<lean file="textbook/Foundations.lean" name="leastSquares"></lean>
+<lean file="textbook/Foundations.lean" name="slopeError"></lean>
+<lean file="textbook/Foundations.lean" name="residualVariance"></lean>
+<p>The errors after the sign ± on this page are $s_{\mathrm{r}}/\sqrt{S_x}$ with $s_{\mathrm{r}}^2=\frac{1}{k_{\mathrm{t}}-2}\sum\eta_i^2$. They assume a straight line and independent errors of equal standard deviation. Whether the tests meet these conditions was not examined.</p>
+
+<h3>Measured exponents</h3>
+<figure data-figure="norton-data"></figure>
+<p>The exponent of this heat is 10.9 and 11.3 at the two lower temperatures and 6.8 to 7.9 at the three higher ones. The tests at the higher temperatures were made at lower stresses. The data alone do not show whether the temperature or the stress causes the change. <a href="temperature-test.html">Section 4.3</a> treats this question.</p>
+
+<h2 id="activation">Temperature and activation energy</h2>
+<p>The dependence of the secondary creep rate on temperature at constant stress is often expressed as</p>
+<eq n="6">\minrate = B(\sigma)\,\exp\!\left(-\frac{Q}{R\,T}\right)</eq>
+<p><status kind="assumed">Assumption: Webster and Ainsworth 1994, eq. 2.1, p. 15</status></p>
+<symbols>
+minrate
+$B(\sigma)$ | factor that depends on the stress and not on the temperature | 1/h
+Q
+R.gas
+T
+</symbols>
+<p>With $B = A'\sigma^n$ this is equation (2.1) of Webster and Ainsworth (1994, p. 15). There $n$ and $Q$ depend on the process that controls creep.</p>
+<h3>Definition of the apparent activation energy</h3>
+<p>For any dependence on temperature, $Q$ is defined by the slope of $\ln\minrate$ against $1/T$ at constant stress. If $\ln\minrate$ has a derivative with respect to $T$, a second form follows:</p>
+<eq n="7">\begin{aligned} Q &= -R\,\left(\frac{\pd \ln\minrate}{\pd (1/T)}\right)_{\sigma} \\ &= R\,T^2\left(\frac{\pd\ln\minrate}{\pd T}\right)_{\sigma} \end{aligned}</eq>
+<symbols>
+$A'$ | constant of the Norton law without its dependence on temperature | 1/(h MPa$^n$)
+</symbols>
+<p><status kind="proved"></status></p>
+<p>The two forms are equal by the chain rule, because $\dd(1/T) = -\dd T/T^2$. For the law (6) with $B>0$ the definition gives the constant $Q$ of this law at every temperature, because $\ln\minrate = \ln B - (Q/R)\cdot(1/T)$ is a straight line against $1/T$.</p>
+<lean file="textbook/Foundations.lean" name="energy"></lean>
+<lean file="textbook/Foundations.lean" name="energy_eq"></lean>
+<lean file="textbook/Foundations.lean" name="arrhenius"></lean>
+<p>The value is called apparent, because it contains every effect of the temperature on the creep rate, also that of a strength that decreases with temperature.</p>
+
+<div class="statement"><h3>Activation energy from two temperatures</h3><status kind="proved"></status>
+<p>One material is tested at one stress at the absolute temperatures $T_1>0$ and $T_2>0$, which are not equal. If equation (6) holds with the same $B>0$ and the same $Q$ for both tests, then</p>
+<eq n="8">Q = \frac{R\,\ln\big(\minrate{}_{,2}/\minrate{}_{,1}\big)}{1/T_1 - 1/T_2}</eq></div>
+<ol class="proof">
+<li><h4>Write the law for each temperature and divide</h4>
+<p>The factor $B(\sigma)$ cancels, because the stress is the same.</p>
+<eq>\frac{\minrate{}_{,2}}{\minrate{}_{,1}} = \exp\!\left(-\frac{Q}{R\,T_2} + \frac{Q}{R\,T_1}\right)</eq></li>
+<li><h4>Take the logarithm</h4>
+<eq>\ln\frac{\minrate{}_{,2}}{\minrate{}_{,1}} = \frac{Q}{R}\left(\frac{1}{T_1}-\frac{1}{T_2}\right)</eq></li>
+<li><h4>Solve for the energy</h4>
+<p>The bracket is not zero, because the temperatures differ. This gives equation (8). The temperatures have to be inserted in kelvin.</p></li>
+</ol>
+<symbols>
+$T_1,\ T_2$ | absolute temperatures of the two tests | K
+$\minrate{}_{,1},\ \minrate{}_{,2}$ | minimum creep rates at $T_1$ and $T_2$ | 1/h
+</symbols>
+<lean file="textbook/Foundations.lean" name="twoTemperatures"></lean>
+<div class="box"><h3>Example</h3>
+<p>The same heat at 172 MPa: $8.63\cdot10^{-5}$ per hour at 593 °C (866.15 K) and $5.34\cdot10^{-3}$ per hour at 649 °C (922.15 K), as geometric means of 15 and 5 tests.</p>
+<eq>Q = \frac{8.314\cdot 4.124}{7.011\cdot10^{-5}}\ \frac{\mathrm{J}}{\mathrm{mol}} = 489\ \frac{\mathrm{kJ}}{\mathrm{mol}}</eq></div>
+<figure data-figure="arrhenius"></figure>
+<p>By equation (6) with $Q = 481$ kJ/mol, an increase of the temperature from 593 °C by 10 K increases the creep rate by the factor 2.1.</p>
+
+<h2>Time to rupture</h2>
+<p>Monkman and Grant (1956) found that the time to rupture and the minimum creep rate of many materials are related by</p>
+<eq n="9">\tr = C\,\big(\minrate\big)^{-m}</eq>
+<symbols>
+tr
+minrate
+$C$ | constant of the Monkman-Grant relation. For $m=1$ it is a strain | h$^{1-m}$
+$m$ | exponent of the Monkman-Grant relation | none
+</symbols>
+<p><status kind="assumed">Assumption: Monkman and Grant 1956, in Webster and Ainsworth 1994, eq. 2.17, p. 24</status></p>
+<p>The product $\minrate\,\tr$ is the strain that creep at the minimum rate would produce up to rupture. Equation (9) multiplied by $\minrate>0$ gives</p>
+<eq>\minrate\,\tr = C\,\big(\minrate\big)^{1-m}</eq>
+<p><status kind="proved"></status></p>
+<p>For $m=1$ the product is the constant $C$. For $m\lt1$ and $C>0$ it increases with the creep rate.</p>
+<lean file="textbook/Foundations.lean" name="strainProduct"></lean>
+<lean file="textbook/Foundations.lean" name="strainProductIncreases"></lean>
+
+<figure data-figure="monkman-grant"></figure>
+<p>In this heat the fit gives $m = 0.73\pm0.02$, and the product $\minrate\,\tr$ lies between 0.25 and 34 %. A constant product does not describe these tests. The fit treats the creep rate as exact, as the $x_i$ in the statement on least squares. <a href="rupture-time-scale.html">Section 7.2</a> asks what an exponent different from 1 means.</p>
+
+<h2 id="life">Error of the stress and error of the life</h2>
+<div class="statement"><h3>Exponent of the life</h3><status kind="proved" by="life"></status>
+<p>If the Norton law (2) and the relation (9) hold at one temperature with the same constants $A>0$, $n$, $C>0$ and $m$ at the assumed stress $\sigma>0$ and at the true stress, then $\tr$ is proportional to $\sigma^{-N}$ with $N = n\,m$. If the true stress is $(1+\delta)$ times the assumed stress, with $\delta>-1$, the true life is</p>
+<eq n="10">\begin{aligned} &\frac{\tr(\sigma(1+\delta))}{\tr(\sigma)} = (1+\delta)^{-N} \\ &N = n\,m \end{aligned}</eq></div>
+<ol class="proof">
+<li><h4>Insert the Norton law in the relation for the life</h4>
+<eq>\tr = C\,\big(A\,\sigma^{n}\big)^{-m} = C A^{-m}\,\sigma^{-n m}</eq></li>
+<li><h4>Form the ratio for two stresses</h4>
+<p>The factor $CA^{-m}$ is the same and cancels.</p>
+<eq>\begin{aligned} \frac{\tr(\sigma(1+\delta))}{\tr(\sigma)} &= \frac{\big(\sigma(1+\delta)\big)^{-nm}}{\sigma^{-nm}} \\ &= (1+\delta)^{-nm} \end{aligned}</eq></li>
+</ol>
+<div class="statement"><h3>Small errors of the stress</h3><status kind="proved"></status>
+<p>The derivative of the ratio (10) with respect to $\delta$ at $\delta=0$ is $-N$. For small $\delta$ the relative error of the life is therefore approximately $-N$ times that of the stress. For $N\ge0$ and every $\delta>-1$ this linear rule does not overestimate the life:</p>
+<eq>(1+\delta)^{-N} \;\ge\; 1 - N\,\delta</eq></div>
+<p><b>Proof of the inequality.</b> The logarithm satisfies $\ln(1+\delta)\le\delta$, and the exponential function satisfies $e^{z}\ge 1+z$ for every number $z$. With $z = -N\ln(1+\delta)$</p>
+<eq>\begin{aligned} (1+\delta)^{-N} &= e^{-N\ln(1+\delta)} \\ &\ge 1 - N\ln(1+\delta) \ge 1-N\,\delta \end{aligned}</eq>
+<symbols>
+$N$ | exponent of the life: $\tr\propto\sigma^{-N}$ | none
+$\delta$ | relative error of the stress | none
+n
+$m$ | exponent of the Monkman-Grant relation | none
+$C$ | constant of the Monkman-Grant relation | h$^{1-m}$
+A.norton
+$z$ | any real number | none
+</symbols>
+<lean file="textbook/Foundations.lean" name="life"></lean>
+<lean file="textbook/Foundations.lean" name="lifeRatio"></lean>
+<lean file="textbook/Foundations.lean" name="lifeSlope"></lean>
+<lean file="textbook/Foundations.lean" name="lifeBound"></lean>
+<figure data-figure="life-error"></figure>
+<p>For this heat at 593 °C the product is $N = 11.27\cdot0.725 = 8.2$. A direct fit of $\ln\tr$ against $\ln\sigma$ gives $8.4\pm0.3$ for 47 tests, in agreement. By equation (10) with $N=8.2$, a stress that is 10 % higher reduces the life to 46 %. With $N=3$ it would be 75 %.</p>
+
+<h2>Other creep laws</h2>
+<p>A power law is not always satisfactory. At high stress an exponential law is often more suitable, and the hyperbolic-sine law of Garofalo contains both:</p>
+<eq n="11">\minrate \propto \exp(\beta\,\sigma)</eq>
+<eq n="12">\minrate \propto \big(\sinh \alpha\sigma\big)^{k}</eq>
+<symbols>
+$\beta$ | constant of the exponential law | 1/MPa
+$\alpha$ | constant of the hyperbolic-sine law, not the constant of Section 1.2 | 1/MPa
+$k$ | power of the hyperbolic-sine law. Webster and Ainsworth write $n$ | none
+</symbols>
+<p><status kind="assumed">Assumption: Webster and Ainsworth 1994, eqs 2.2 and 2.3, p. 15</status></p>
+<p>Both are written at constant temperature. The factor $\exp(-Q/(RT))$ is left out.</p>
+<div class="statement"><h3>Local exponents of the two laws</h3><status kind="proved"></status>
+<p>At every stress $\sigma>0$ and with a positive constant factor, the exponential law (11) has the stress exponent $n=\beta\sigma$. For $\alpha>0$ the law (12) has the stress exponent</p>
+<eq n="13">n = k\,\alpha\sigma\,\coth(\alpha\sigma)</eq>
+<p>For $\alpha\sigma\to0$ it tends to $k$, the exponent of a power law. For $\alpha\sigma\to\infty$ its difference from $\beta\sigma$ with $\beta = k\,\alpha$ tends to zero, and the ratio of $(\sinh\alpha\sigma)^k$ to the exponential law $2^{-k}e^{\beta\sigma}$ tends to one.</p></div>
+<ol class="proof">
+<li><h4>Differentiate the logarithm</h4>
+<p>By equation (3) the exponent is $n = \sigma\,\dd\ln\minrate/\dd\sigma$. The constant factor has the derivative zero. For the law (11) this gives $\sigma\,\dd(\beta\sigma)/\dd\sigma = \beta\sigma$, and for the law (12)</p>
+<eq>\begin{aligned} n &= \sigma\,\frac{\dd}{\dd\sigma}\,k\ln\sinh\alpha\sigma \\ &= \sigma\,k\,\frac{\alpha\cosh\alpha\sigma}{\sinh\alpha\sigma} = k\,\alpha\sigma\coth\alpha\sigma \end{aligned}</eq></li>
+<li><h4>Low stress</h4>
+<p>For $\alpha\sigma\to0$ the ratio $\sinh(\alpha\sigma)/(\alpha\sigma)$ tends to 1, because it is the slope of the hyperbolic sine at zero, and $\cosh\alpha\sigma$ tends to 1. Then $\alpha\sigma\coth\alpha\sigma$ tends to 1 and $n$ to $k$.</p></li>
+<li><h4>High stress, exponent</h4>
+<p>With $\cosh\alpha\sigma-\sinh\alpha\sigma = e^{-\alpha\sigma}$ the difference of the exponents is</p>
+<eq>k\,\alpha\sigma\,(\coth\alpha\sigma-1) = k\;\frac{\alpha\sigma\,e^{-\alpha\sigma}}{\sinh\alpha\sigma}</eq>
+<p>For $\alpha\sigma\ge1$ the denominator is at least 1. The numerator tends to zero, and so does the difference.</p></li>
+<li><h4>High stress, creep rate</h4>
+<eq>\begin{aligned} (\sinh\alpha\sigma)^k &= \left(\frac{e^{\alpha\sigma}-e^{-\alpha\sigma}}{2}\right)^{\!k} \\ &= 2^{-k}\,e^{k\alpha\sigma}\,\big(1-e^{-2\alpha\sigma}\big)^{k} \end{aligned}</eq>
+<p>The last factor tends to one. The rest is the law (11) with $\beta = k\,\alpha$.</p></li>
+</ol>
+<lean file="textbook/Foundations.lean" name="exponential"></lean>
+<lean file="textbook/Foundations.lean" name="hyperbolicSine"></lean>
+<lean file="textbook/Foundations.lean" name="lowStress"></lean>
+<lean file="textbook/Foundations.lean" name="highStress"></lean>
+<lean file="textbook/Foundations.lean" name="highStressRate"></lean>
+<figure data-figure="local-exponent"></figure>
+<p>As a rule, equation (12) is a power law for $\alpha\sigma\lt0.8$ and an exponential law for $\alpha\sigma>1.2$ (Webster and Ainsworth 1994, p. 16). By equation (13), $n$ is about 20 % higher at both limits than that of the simpler law. Webster and Ainsworth state that no satisfactory physical model produces expressions of the form (11) or (12). The exponent of the exponential law increases in proportion to the stress and has no single value.</p>
+
+<h2>Limits</h2>
+<ul>
+<li>The measured values are those of one heat. Other heats of Type 304 steel have other rates and exponents (<a href="heats.html">Chapter 6</a>).</li>
+<li>The source prints the heat with the marks 796P, 796A, K796 and R796. All are evaluated together here. Differences between the products are part of the scatter.</li>
+<li>In tests that were stopped before rupture the reported rate may be higher than the minimum that a longer test would have reached.</li>
+<li>A Norton law that is fitted to short tests at high stress is an extrapolation at the stress of a component. Nothing on this page shows that its exponent remains the same there.</li>
+</ul>
+
+<div class="box"><h3>Exercise 1</h3>
+<p>At 649 °C two tests on this heat gave minimum creep rates of 0.00324 % per hour at 83 MPa and 0.087 % per hour at 138 MPa. Calculate $n$ and its standard error for $s_{\mathrm{r}} = 0.35$, and compare it with the fit to 28 tests.</p>
+<details class="more"><summary>Solution</summary>
+<eq>\begin{aligned} n &= \frac{\ln(0.087/0.00324)}{\ln(138/83)} \\ &= \frac{3.290}{0.508} = 6.5 \\ \Delta n &= \frac{\sqrt2\cdot0.35}{0.508} = 1.0 \end{aligned}</eq>
+<p>The unit of the rate cancels. The fit gives $7.9\pm0.2$. The difference is 1.4 standard errors of the value from two tests.</p></details></div>
+<div class="box"><h3>Exercise 2</h3>
+<p>By how much may the temperature increase before the creep rate is doubled? Derive the increase $\Delta T$ from equation (6) for a factor $F$ on the creep rate, and insert $F=2$, 593 °C and $Q = 481$ kJ/mol.</p>
+<details class="more"><summary>Solution</summary>
+<p>For $B$, $Q$, $T_1$ and $T_2$ positive, equation (6) at $T_1$ and at $T_2 = T_1+\Delta T$ gives $\ln F = \frac{Q}{R}\big(\frac{1}{T_1}-\frac{1}{T_2}\big)$. Multiply by $R\,T_1/Q$:</p>
+<eq>\begin{aligned} q &= \frac{R\,T_1}{Q}\,\ln F = 1-\frac{T_1}{T_2} \\ T_2 &= \frac{T_1}{1-q}, \quad \Delta T = \frac{T_1\,q}{1-q} \end{aligned}</eq>
+<p><status kind="proved"></status></p>
+<p>With numbers $q = 8.314\cdot866.15\cdot0.693/481\,000 = 0.0104$ and $\Delta T = 9.1$ K.</p>
+<lean file="textbook/Foundations.lean" name="temperatureForFactor"></lean></details></div>
+<symbols>
+$\Delta T$ | increase of the temperature | K
+$F$ | factor on the creep rate | none
+$q$ | number $R\,T_1\ln F/Q$ | none
+$e$ | base of the natural logarithm | none
+</symbols>
+
+<h2>References</h2>
+<ul>
+<li>G. A. Webster and R. A. Ainsworth, <i>High Temperature Component Life Assessment</i>, Chapman &amp; Hall, London, 1994, <a href="https://doi.org/10.1007/978-94-017-1771-7">doi:10.1007/978-94-017-1771-7</a>. Equations 2.1 to 2.4 and 2.17, pp. 10 to 26.</li>
+<li>F. C. Monkman and N. J. Grant, An empirical relationship between rupture life and minimum creep rate in creep-rupture tests, <i>Proceedings of the American Society for Testing Materials</i> 56, 593–620, 1956. Cited from Webster and Ainsworth.</li>
+<li>V. K. Sikka, M. K. Booker and C. R. Brinkman, <i>Use of Ultimate Tensile Strength to Correlate and Estimate Creep and Creep-Rupture Behavior of Types 304 and 316 Stainless Steel</i>, ORNL-5285, 1977, <a href="https://doi.org/10.2172/7087796">doi:10.2172/7087796</a>. Table A.5.</li>
+<li>H. E. McCoy, <i>Final Analysis of ORNL Creep-Rupture and Tensile Data on 2.25Cr-1Mo Steel in Support of HTGR Development</i>, ORNL/TM-12429, 1993, <a href="https://doi.org/10.2172/10199692">doi:10.2172/10199692</a>. Table 4.</li>
+</ul>

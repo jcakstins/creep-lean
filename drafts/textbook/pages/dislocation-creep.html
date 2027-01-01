@@ -1,5 +1,5 @@
 <!-- known: d -->
-<p class="lead">Steel creeps because dislocations, which are line defects of the crystal, move through it. The simplest model of this motion gives a creep rate in proportion to the third power of the stress. This page derives it, and states what it assumes.</p>
+<p class="lead">Steel creeps because dislocations, which are line defects of the crystal, move through it. The simplest model of this motion gives a creep rate in proportion to the third power of the stress. This page proves this result and states what it assumes.</p>
 
 <figure data-figure="dislocation-box"></figure>
 
@@ -13,11 +13,14 @@ rho
 b
 v.disl
 </symbols>
-<p>This is the Orowan relation, here without the factor for the orientation of the slip planes (Webster and Ainsworth 1994, eq. 2.4).</p>
+<p><status kind="assumed">Assumption: relation of Orowan, Frost and Ashby 1982, eq. 2.2, and Webster and Ainsworth 1994, eq. 2.4, p. 17</status></p>
+<p>The factor for the orientation of the slip planes is left out here. With $b$ in metres and $v$ in metres per second the rate results in 1/s. Multiplied by 3,600 it is in 1/h.</p>
 
 <h3>Density from stress</h3>
-<p>Each dislocation has an elastic stress field. At the distance $L$ it has the size $Gb/L$, apart from a constant. Dislocations accumulate until the fields of neighbours balance the applied stress. The mean distance of lines with the density $\rho$ is $L = 1/\sqrt{\rho}$. Hence</p>
+<p>Each dislocation has an elastic stress field. At the distance $L$ it is of the order $Gb/L$, and the mean distance of lines with the density $\rho$ is of the order $L = 1/\sqrt{\rho}$. If the fields of neighbours balance the applied stress in the steady state,</p>
 <eq n="2">\sigma = \alpha\, G\, b\,\sqrt{\rho}</eq>
+<p><status kind="assumed">Assumption: Frost and Ashby 1982, eq. 2.3, for the density of the moving dislocations</status></p>
+<p>Frost and Ashby call it the simplest function of the stress that is consistent with theory and experiment. It is used here for the same density as in equation (1), that of the moving dislocations.</p>
 <symbols>
 sigma
 alpha
@@ -28,8 +31,10 @@ $L$ | mean distance between dislocations | nm
 </symbols>
 
 <h3>Velocity from stress</h3>
-<p>The stress exerts the force $\sigma b$ on each unit of length of the line. If the line moves through a viscous medium, for example with a cloud of solute atoms that has to diffuse along, the velocity is proportional to this force:</p>
+<p>The stress exerts the force $\sigma b$ on each unit of length of the line. The velocity is the mobility times this force:</p>
 <eq n="3">v = M\, b\,\sigma</eq>
+<p><status kind="assumed">Assumption: Frost and Ashby 1982, eq. 2.4, with a mobility that does not depend on stress</status></p>
+<p>The velocity of climb that is controlled by lattice diffusion is also proportional to the stress (Frost and Ashby 1982, eq. 2.17).</p>
 <symbols>
 v.disl
 M.mob
@@ -38,11 +43,12 @@ sigma
 </symbols>
 
 <h2>Derivation of the exponent</h2>
-<div class="statement"><h3>Natural creep law</h3><status kind="derived"></status>
-<p>If relations (1) to (3) hold and $M$, $G$, $\alpha$ and $b$ do not depend on stress, then $\rate = \dfrac{M}{\alpha^2 G^2}\,\sigma^3$, and the stress exponent is $n = 3$.</p></div>
+<div class="statement"><h3>Natural creep law</h3><status kind="proved"></status>
+<p>If relations (1) to (3) hold at every stress $\sigma>0$ with positive $M$, $G$, $\alpha$ and $b$ that do not depend on stress, and with a density $\rho\ge0$, then at every stress $\sigma>0$</p>
+<eq n="4">\rate = \frac{M}{\alpha^2 G^2}\,\sigma^3, \qquad n = 3</eq></div>
 <ol class="proof">
 <li><h4>Solve (2) for the density</h4>
-<p>Divide by $\alpha G b$ and square. Both sides are positive, so that nothing is lost.</p>
+<p>Square both sides and divide by $\alpha^2G^2b^2$. As $\rho\ge0$, the square of its root is $\rho$.</p>
 <eq>\rho = \frac{\sigma^2}{\alpha^2 G^2 b^2}</eq></li>
 <li><h4>Insert density and velocity in (1)</h4>
 <eq>\rate = \underbrace{\frac{\sigma^2}{\alpha^2 G^2 b^2}}_{\rho}\; b\; \underbrace{M b\,\sigma}_{v}</eq></li>
@@ -50,8 +56,8 @@ sigma
 <p>The Burgers vector cancels: $b\cdot b/b^2 = 1$. The density contributes $\sigma^2$ and the velocity $\sigma^1$.</p>
 <eq>\rate = \frac{M}{\alpha^2 G^2}\,\sigma^{3}</eq></li>
 <li><h4>Read the exponent</h4>
-<p>Take the logarithm and the derivative with respect to $\ln\sigma$. The first term does not depend on stress.</p>
-<eq>\ln\rate = \ln\frac{M}{\alpha^2G^2} + 3\ln\sigma \quad\Rightarrow\quad n = \frac{\dd\ln\rate}{\dd\ln\sigma} = 3</eq></li>
+<p>The stress exponent is the derivative of $\ln\rate$ with respect to $\ln\sigma$ (<a href="creep-curve.html">Section 1.1</a>). The first term does not depend on stress.</p>
+<eq>\begin{aligned} &\ln\rate = \ln\frac{M}{\alpha^2G^2} + 3\ln\sigma \\ &\Rightarrow\quad n = \frac{\dd\ln\rate}{\dd\ln\sigma} = 3 \end{aligned}</eq></li>
 </ol>
 <symbols>
 rate
@@ -64,19 +70,41 @@ alpha
 G
 n
 </symbols>
-<p>A more general statement is proved in Lean: for every arrangement and motion of straight dislocations, if the velocity is proportional to $\sigma^m$ and no further length or strength enters, the exponent is $m+2$. The theorem does not use the relations (1) and (2). <a href="scaling-law.html">Section 4.1</a> gives its conditions and its proof.</p>
+<lean file="textbook/Foundations.lean" name="cubic"></lean>
+<h3>More general statement</h3>
+<p><status kind="proved"></status></p>
+<p>The exponent also follows without the relations (1) and (2). Straight dislocations move, appear and vanish by rules. If all stresses are multiplied by $c$ and all lengths are divided by $c$, every velocity is multiplied by $c^m$, and the same events happen in the smaller picture. If a steady creep rate exists in large volumes at every stress, and if it does not depend on a further length or strength, the exponent is $m+2$. The velocity (3) has $m=1$. <a href="scaling-law.html">Section 4.1</a> gives the full conditions and the proof.</p>
 <symbols>
-$m$ | power of the stress in the law of the velocity, $v \propto \sigma^m$ | none
+$m$ | power by which the velocity increases with the stress under this change of scale | none
+$c$ | factor of the change of scale, positive | none
 </symbols>
 <lean file="creep-exponent/CreepExponent.lean" name="natural"></lean>
 
 <h2>Measured exponents</h2>
 <figure data-figure="norton-slopes"></figure>
-<p>Tests on steels usually give more than 3. Models in which dislocations climb before they annihilate predict up to about 5 (Webster and Ainsworth 1994, p. 15). <a href="stress-exponent.html">Chapter 4</a> shows what has to be added to the model for a higher exponent.</p>
+<p>Frost and Ashby (1982, eqs 2.18 and 2.19) state that some materials creep with the power 3, and that experiments give exponents from 3 to about 10. Models of creep by glide and climb of dislocations typically predict an exponent of 3 to 5, and much larger values are often measured (Webster and Ainsworth 1994, p. 15). The Type 304 steel of <a href="creep-curve.html">Section 1.1</a> has exponents of 6.8 to 11.3. <a href="stress-exponent.html">Chapter 4</a> shows what has to be added to the model for a higher exponent.</p>
 
 <div class="box"><h3>Exercise</h3>
-<p>Let the velocity increase with the square of the stress, $v = M' b\,\sigma^2$. Which exponent follows?</p>
-<details class="more"><summary>Solution</summary><p>The density still contributes $\sigma^2$. The product is proportional to $\sigma^4$, so that $n = 4$. In general $v\propto\sigma^m$ gives $n = m+2$.</p></details></div>
+<p>Let relations (1) and (2) hold, and let the velocity increase with the square of the stress, $v = M' b\,\sigma^2$ with $M'>0$. Which exponent follows? Which exponent follows from $v = M' b\,\sigma^m$?</p>
+<details class="more"><summary>Solution</summary><p>The density still contributes $\sigma^2$. The creep rate is $\frac{M'}{\alpha^2G^2}\,\sigma^4$, so that $n = 4$. In the same way the velocity $M' b\,\sigma^m$ gives $\frac{M'}{\alpha^2G^2}\,\sigma^{m+2}$ and $n = m+2$.</p>
+<p><status kind="proved"></status></p>
+<lean file="textbook/Foundations.lean" name="quartic"></lean>
+<lean file="textbook/Foundations.lean" name="dislocations"></lean>
+<lean file="textbook/Foundations.lean" name="dislocationExponent"></lean>
+</details></div>
 <symbols>
-$M'$ | constant of the quadratic law of the velocity | 1/(MPa² s)
+$M'$ | constant of the law of the velocity | 1/(MPa$^m$ s)
+$m$ | power of the stress in the law of the velocity | none
 </symbols>
+
+<h2>Limits</h2>
+<ul>
+<li>The three relations are assumptions on the material. The proof shows that the exponent of 3 follows from them. It does not show that they hold in a steel.</li>
+<li>Particles, solute atoms with a limited speed, subgrains and a change of the microstructure with stress are not in the model.</li>
+</ul>
+
+<h2>References</h2>
+<ul>
+<li>H. J. Frost and M. F. Ashby, <i>Deformation-Mechanism Maps</i>, 1982, Chapter 2, <a href="https://defmech.engineering.dartmouth.edu/chapter_2.htm">defmech.engineering.dartmouth.edu</a>.</li>
+<li>G. A. Webster and R. A. Ainsworth, <i>High Temperature Component Life Assessment</i>, Chapman &amp; Hall, London, 1994, <a href="https://doi.org/10.1007/978-94-017-1771-7">doi:10.1007/978-94-017-1771-7</a>.</li>
+</ul>
