@@ -12,6 +12,8 @@ azimuth | From $-\pi$ to $\pi$
 disc
 entrance
 n
+rate
+sigma
 </symbols>
 
 <h2>Definitions</h2>
@@ -118,12 +120,12 @@ $\epsilon,\ \epsilon_1,\ \epsilon_2,\ \epsilon_3$ | positive numbers that can be
 $\delta$ | radius below which the bound [[:e6]] holds. It depends on the chosen $\epsilon$ | m
 $F(r)$ | integral of $\envelope^{n+1}\xi$ from the tip to the distance $r$, a measure of the dissipation in the disc of radius $r$ | MPa$^{n+1}$ m²
 $\xi,\ w$ | variables of integration: distance, or position on a line | m
-pointdistance | Here of a point of the line, $\pointdistance=\sqrt{s^2+\across^2}$
+pointdistance | Here of a point of the line, $\pointdistance=\sqrt{\xi^2+\across^2}$
 boundedstrain
 $\varphi$ | variable of integration, angle from 0 to $\pi/2$ | rad
 $J$ | integral of $\lvert \sin\azimuth\rvert^{\limitpower-1}$ over the circle | none
-$\flux_{\mathrm e},\ \flux_{\mathrm c}$ | part of the flux without the creep strain, and part with it | J/m²
-$\eta$ | arbitrary positive number | J/m²
+$\flux_{\mathrm e},\ \flux_{\mathrm c}$ | part of the flux without the creep strain, and part with it | MJ/m²
+$\eta$ | arbitrary positive number | MJ/m²
 </symbols>
 
 <figure data-figure="line-strain"></figure>
@@ -230,17 +232,17 @@ $S(\azimuth)$ | inner integral of [[:e15]] | none
 </ul>
 
 <div class="box"><h3>Exercise 1</h3>
-<p>Let $n\gt1$, $r\le1$, $\epsilon\ge0$ and $\boundedstrain\ge0$. On the circle of radius $r$, off the line $\across=0$, let $|\shear|\le \envelope_1\le\epsilon\,r^{-\limitpower}$ and $|\creepshear|\le \boundedstrain+|\across|^{\limitpower-1}$. Show that</p>
-<eq>\begin{aligned}|\flux(r)|\le\;&\epsilon\,\big(2\pi \boundedstrain+\pi(n+1)\big)\\&+\frac{3\pi}{G}\,r\,\envelope_1^2\end{aligned}</eq>
+<p>Let $G\gt0$, $n\gt1$, $r\le1$, $\epsilon\ge0$ and $\boundedstrain\ge0$. On the circle of radius $r$, off the line $\across=0$, let $|\shear|\le \hat\envelope\le\epsilon\,r^{-\limitpower}$ and $|\creepshear|\le \boundedstrain+|\across|^{\limitpower-1}$. Show that</p>
+<eq>\begin{aligned}|\flux(r)|\le\;&\epsilon\,\big(2\pi \boundedstrain+\pi(n+1)\big)\\&+\frac{3\pi}{G}\,r\,\hat\envelope^2\end{aligned}</eq>
 <p>Which term decides whether the flux vanishes for $n\lt3$?</p>
-<details class="more"><summary>Solution</summary><p>The creep part is step 5 with $\epsilon_2=\epsilon$ and $J\le\pi(n+1)$. The elastic part is the first inequality of [[:e11]] with $\envelope_1$ in place of $\envelope(r)$. Neither uses $n\ge3$. The second term decides: $\envelope_1\le\epsilon\,r^{-\limitpower}$ only gives $r\,\envelope_1^2\le\epsilon^2r^{1-2\limitpower}$, and this bound grows towards the tip for $n\lt3$. For the elastic field of a crack $r\,\envelope_1^2$ is constant. The inequality is the theorem <code>flux_le</code> above. <status kind="proved" by="CrackTipNotes.flux_le">Proved: the inequality</status></p></details></div>
+<details class="more"><summary>Solution</summary><p>The creep part is step 5 with $\epsilon_2=\epsilon$ and $J\le\pi(n+1)$. The elastic part is the first inequality of [[:e11]] with $\hat\envelope$ in place of $\envelope(r)$. Neither uses $n\ge3$. The second term decides: $\hat\envelope\le\epsilon\,r^{-\limitpower}$ only gives $r\,\hat\envelope^2\le\epsilon^2r^{1-2\limitpower}$, and this bound grows towards the tip for $n\lt3$. For the elastic field of a crack $r\,\hat\envelope^2$ is constant. The inequality is the theorem <code>flux_le</code> above. <status kind="proved" by="CrackTipNotes.flux_le">Proved: the inequality</status></p></details></div>
 <div class="box"><h3>Exercise 2</h3>
 <p>Compare the elastic strain and the creep strain of the field [[:e12]], [[:e13]] for $n\singularity\gt1$. Let $\norton\gt0$ and $n\gt1$. Show that their ratio in a fixed direction $\azimuth$ with $\sin\azimuth\ne0$ changes with the distance like $r^{1-(n-1)\singularity}$. Give the power and the limit of the ratio for $\singularity=\limitpower$.</p>
 <details class="more"><summary>Solution</summary><p>The elastic strain has the size $\fieldstrength\,r^{-\singularity}/G$. With [[:e13]] the ratio is</p>
 <eq>\frac{|\creepshear|}{|\shear|/G}=\frac{\norton G}{\speed}\,\fieldstrength^{n-1}\,|\strainangle(\azimuth)|\;r^{\,1-(n-1)\singularity}</eq>
 <p>The factor $|\strainangle(\azimuth)|$ is positive off the line $\across=0$. At $\singularity=\limitpower$ the condition $n\singularity\gt1$ holds for every $n\gt1$, and the power is $1-\frac{2(n-1)}{n+1}=\frac{3-n}{n+1}$. For $n\gt3$ it is negative, and the ratio grows without bound towards the tip. For $1\lt n\lt3$ it is positive, and the ratio vanishes there. For $n=3$ the ratio is the same at every distance. For $\norton=0$ there is no creep strain, and the ratio is zero. <status kind="proved" by="CrackTipNotes.strain_ratio CrackTipNotes.ratio_power CrackTipNotes.unitCreep_pos CrackTipNotes.strain_ratio_at_limit">Proved: the ratio, the sign of $|\strainangle(\azimuth)|$, and the three cases at $\singularity=\limitpower$</status></p></details></div>
 <symbols>
-$\envelope_1$ | in Exercise 1: bound of the stress on the circle | MPa
+$\hat\envelope$ | in Exercise 1: bound of the stress on the circle | MPa
 </symbols>
 <lean name="CrackTipNotes.strain_ratio"></lean>
 <lean name="CrackTipNotes.ratio_power"></lean>

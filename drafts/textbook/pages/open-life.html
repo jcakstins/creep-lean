@@ -9,7 +9,7 @@
 <li><b>Proved.</b> If walls prevent every strain in one transverse direction, if the bar contracts freely in the other, and if its ends stay plane and parallel, the creep power of the bar without cracks is $(\sqrt3/2)^{n+1}$ times that with free contraction ([[creep-power-bound]]). The estimate for free contraction at the start is then too high. The least time that it gives is nevertheless a lower bound, because all its estimates are too high by the same factor (<code>walled_life_free</code>).</li></ul>
 
 <h2>Contraction hindered in one direction</h2>
-<p>Let $z$ be the axis of the bar, $y$ the transverse direction in which the strain is prevented, and $x$ the other transverse direction. Under the tension $\sigma$ without strain along $y$, the stress along $y$ is $\sigma/2$ at constant volume. The equivalent stress is smaller than the tension:</p>
+<p>Let $z$ be the axis of the bar, $y$ the transverse direction in which the strain is prevented, and $x$ the other transverse direction. Under the tension $\sigma$ without strain along $y$, the stress along $y$ is $\sigma/2$ at constant volume. For $\sigma\gt0$ the equivalent stress is smaller than the tension:</p>
 <eq id="e1">\mises = \frac{\sqrt3}{2}\,\sigma</eq>
 <symbols>
 mises
@@ -39,7 +39,7 @@ initialarea
 norton | $\norton\gt0$
 rate | In uniaxial tension
 n | $n\gt0$
-barlength | In Lean it is $2H$
+barlength | The Lean statement has its half, <code>H</code>
 load | Constant, tensile, $\load\ge0$
 $\alpha_i$ | chosen grown areas, $0=\alpha_0\lt\dots\lt\alpha_\steps$, with $\section-\initialarea-\alpha_\steps\gt0$ | m²
 slope
@@ -51,6 +51,7 @@ growthfactor | $\growthfactor\gt0$
 speed
 Cstar
 strainrate | $\strainrate_{xx},\strainrate_{yy},\strainrate_{zz}$ are those in the three directions
+grownarea
 </symbols>
 <p>Case (a) is that of plane strain: no point moves along $y$, and the cracks pass through the whole thickness. Case (b) holds also for a bar between two walls with cracks of any shape, next to which the material can strain along $y$.</p>
 <ol class="proof">
@@ -163,7 +164,7 @@ $t_{\mathrm{red},i}$ | redistribution time of the chapter on early creep after t
 K
 Ct | See [[early-creep]]. Here the integral of Goldman and Hutchinson over circles near the tip
 t | Here after the last change of the load
-disc | Here a half disc
+disc | Here the radius of the body, which is a half disc
 $\tau_r(\azimuth)$ | shear traction on the rim at the angle $\azimuth$ from the line ahead of the crack | MPa
 azimuth | $0$ ahead of the crack and $\pi$ on its face
 $\tau_0$ | stress that sets the size of the load | MPa

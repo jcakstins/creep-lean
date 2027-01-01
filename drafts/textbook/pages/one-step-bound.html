@@ -138,7 +138,7 @@ $m$ | exponent in the inequality of Bernoulli | none
 <p>If $\grownarea=0$, the left side of [[:e2]] is 0, and [[:e2]] holds because $\powerrise\ge0$ by condition 3. The case $\grownarea\gt0$ with $\powerrise=0$ cannot occur: [[:e7]] would give $(1+\growthexponent)\,p^{-\growthexponent}\grownarea\le \growthfactor\,\frontlength\,\growthtime$ for every $p\gt0$, but the left side grows without limit for $p\to0$.</p></li>
 </ol>
 <symbols>
-$\psi$ | expression for one point of a front. Not Young's modulus | m/h per (MJ/(m² h))$^\growthexponent$
+$\psi$ | expression for one point of a front | m/h per (MJ/(m² h))$^\growthexponent$
 $f(p)$ | left side of [[:e7]] for the whole interval, as a function of $p$ | m² per (MJ/(m² h))$^\growthexponent$
 </symbols>
 <p>Lean follows the same steps. For Theorem 1 it does not maximise over $p$, but inserts $p=\powerrise/\grownarea$ at once. That this $p$ is the best one is a separate statement (<code>best_p</code>, where <code>E</code> is $\powerrise$). In Lean the measure of time and front length replaces the double integral, so that the fronts need no smooth shape.</p>

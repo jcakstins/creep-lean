@@ -112,7 +112,7 @@ $\omega(\beta)$ | creep power of the stress field divided by $\creeppower_{\math
 <p>A bar of the length $\barlength$ and the section $\section$ carries the tensile load $\load\ge0$. Its ends stay plane and parallel. It creeps by [[:e1]]. All cracks lie in one cross-section, their faces carry no load, and the area $\uncracked\gt0$ is left uncracked. Then, for any number, shape and place of the cracks in this section,</p>
 <eq id="e6">\begin{aligned}\creeppower&\le \estimate(\uncracked),\\\estimate(\uncracked)&=\frac{\norton\,\barlength\,\uncracked}{n+1}\left(\frac{\load}{\uncracked}\right)^{n+1}\\&=\frac{\norton\,\barlength\,\load^{\,n+1}}{(n+1)\,\uncracked^{\,n}}\end{aligned}</eq></div>
 <symbols>
-barlength | In Lean it is $2H$
+barlength | The Lean statement has its half, <code>H</code>
 section
 uncracked
 estimate | $\estimate(\uncracked)$ is an upper bound, which falls with $\uncracked$
@@ -217,7 +217,7 @@ platewidth
 <p>Then</p>
 <eq id="e10">\growthtime\;\ge\;\frac{1}{\growthfactor\,\frontlength}\sum_{i=0}^{\steps-1}\frac{\grownarea_{i+1}-\grownarea_i}{\slope_i^{\,\growthexponent}}</eq></div>
 <symbols>
-initialarea | In the draft $a_0$
+initialarea
 grownarea
 $\grownarea_i$ | chosen grown areas | m²
 estimate | $\estimate_i$ belongs to the grown area $\grownarea_i$
