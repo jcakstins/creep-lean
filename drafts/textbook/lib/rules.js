@@ -1,29 +1,77 @@
 // Rules for the sources of the pages that need no browser. Each rule returns sentences about what is wrong.
-const { visible, proofLabels } = require("./model"), { surname } = require("./references");
+const { visible, proofLabels } = require("./model"), { surname } = require("./references"), { GREEK, PIECE, written, printed, markup, listed } = require("./symbols");
 
-const LETTERS =
-  "alpha|beta|gamma|delta|epsilon|varepsilon|zeta|eta|theta|vartheta|kappa|lambda|mu|nu|xi|rho|sigma|tau|phi|varphi|chi|psi|omega|Gamma|Delta|Theta|Lambda|Sigma|Phi|Psi|Omega|ell|rate|minrate|strain|tr|tred|tredp|Cstar";
-const WORDS = /\\(text|mathrm|operatorname\*?|begin|end|tag|hspace|mathsf|textit|mbox)\{[^}]*\}/g;
-const OPERATORS =
-  /\\(min|max|ln|log|exp|sinh|cosh|tanh|coth|sin|cos|tan|inf|sup|lim|arcsin|arctan|int|sum|prod|frac|dfrac|tfrac|sqrt|left|right|big|Big|bigg|Bigg|quad|qquad|dd|pd|partial|infty)(?![A-Za-z])/g;
+/** The letters in a formula, and the names of the quantities in it. */
+const letters = (tex, symbols) =>
+  new Set([...tex.matchAll(PIECE)].map(([piece]) => piece.replace("\\", "")).filter((x) => /^[A-Za-z]$/.test(x) || GREEK[x] || Object.hasOwn(symbols, x)));
 
-/** Base letters of the symbols in a formula. */
-function letters(tex) {
-  const plain = tex.replace(/\\\\\[[^\]]*\]/g, " ").replace(WORDS, " ").replace(OPERATORS, " ");
-  const found = plain.matchAll(new RegExp(`\\\\(${LETTERS})(?![A-Za-z])|\\\\[A-Za-z]+|([A-Za-z])`, "g"));
-  return new Set([...found].map((m) => m[1] || m[2]).filter(Boolean));
+/** The formulas of a page, without those in comments, code and lists of symbols. */
+function formulas(source) {
+  const text = source.replace(/<!--[\s\S]*?-->|<symbols>[\s\S]*?<\/symbols>|<(pre|code)\b[\s\S]*?<\/\1>/g, "");
+  return [...text.matchAll(/<eq[^>]*>([\s\S]*?)<\/eq>|\$([^$]+)\$/g)].map((m) => (m[1] || m[2]).replace(/&lt;/g, "<"));
 }
 
-/** Every letter of a formula is defined on the page, in a list of symbols or in a comment `known: a b`. */
+/** Every letter of a formula is defined on the page, in a list of symbols or in a comment `known: a b`. A letter in an index is a label.
+ * It is defined too if it is the symbol of a quantity of the list: \sigma_{xy} beside \ahead and \across, whose symbols are x and y. */
 function symbolsAreDefined(source, symbols) {
+  const printedHere = new Set(listed(source, symbols).flatMap((r) => [...letters(printed(r.symbol, symbols), symbols)]));
+  const withoutLabels = (tex) => tex.replace(/_\s*(?:\{[A-Za-z0-9,\s]*\}|[A-Za-z])/g, (index) => ([...index.matchAll(/[A-Za-z]/g)].every(([x]) => printedHere.has(x)) ? " " : index));
   const known = new Set([...source.matchAll(/<!-- known: (.*?) -->/g)].flatMap((m) => m[1].split(/[ ,]+/)));
-  for (const [, list] of source.matchAll(/<symbols>([\s\S]*?)<\/symbols>/g))
-    for (const line of list.split("\n").map((l) => l.trim()).filter(Boolean))
-      for (const x of letters(line.startsWith("$") ? line.match(/^\$(.+?)\$/)[1] : symbols[line]?.[0] || "")) known.add(x);
-  const text = source.replace(/<!--[\s\S]*?-->|<symbols>[\s\S]*?<\/symbols>|<(pre|code)\b[\s\S]*?<\/\1>/g, "");
-  const used = [...text.matchAll(/<eq[^>]*>([\s\S]*?)<\/eq>|\$([^$]+)\$/g)].flatMap((m) => [...letters((m[1] || m[2]).replace(/&lt;/g, "<"))]);
-  const missing = [...new Set(used)].filter((x) => !known.has(x));
+  for (const { symbol } of listed(source, symbols)) for (const x of letters(symbol, symbols)) known.add(x);
+  const missing = [...new Set(formulas(source).flatMap((tex) => [...letters(withoutLabels(tex), symbols)]))].filter((x) => !known.has(x));
   return missing.length ? [`symbols without a definition on this page: ${missing.join(" ")}`] : [];
+}
+
+/** A formula in one spelling: _D and _{D}, \mathrm i and \mathrm{i}, \dot x and \dot{x} are equal. */
+const spelling = (tex) =>
+  tex.replace(/\\mathrm\s*(\w)/g, "\\mathrm{$1}").replace(/(\\(?:dot|bar|hat|tilde))\s*\{\s*(\\[A-Za-z]+|\w)\s*\}/g, "$1 $2").replace(/([_^])\s*(\\[A-Za-z]+(?:\{[^{}]*\})?|[\w*])/g, "$1{$2}").replace(/(\\[A-Za-z]+)\s*|\s+/g, (_, command) => (command ? `${command} ` : "")).trim();
+
+/** The symbols that a line defines: `$a,\ b$` are two. */
+const own = (row) => row.symbol.split(/,(?:\\,|\\ |\s)*/);
+const isVariable = (row) => /^(any|arbitrary|number of (a|the))\b|variable of integration/.test(row.meaning);
+const isLetter = (symbol) => /^\\?[A-Za-z]+$/.test(symbol);
+
+/** A quantity of symbols.json is not typed: n_{\mathrm{i}} is \rapidexponent. A typed letter is not found here but by `symbolsAreDefined`,
+ * because the list of the page has the name and not the letter. */
+function quantitiesAreNamed(source, symbols) {
+  const typed = listed(source, symbols).filter((r) => !r.name).flatMap(own), ofThisPage = typed.map(spelling).filter((symbol) => !isLetter(symbol));
+  const texts = [...formulas(source), ...typed].map((tex) => ofThisPage.reduce((rest, symbol) => rest.replaceAll(symbol, " "), spelling(tex)));
+  const isTyped = (symbol) => {
+    const withoutNames = symbol.replace(/\\(?=[A-Za-z](?![A-Za-z]))/g, ""); // \n_{\mathrm{i}} of symbols.json is n_{\mathrm{i}} on a page
+    return [withoutNames, printed(symbol, symbols)].map(spelling).some((form) => texts.some((tex) => tex.includes(form)));
+  };
+  return [
+    ...[...source.matchAll(/<i>\p{L}<\/i>/gu)].map(([sign]) => `typed symbol ${sign}: write a formula`),
+    ...Object.entries(symbols).filter(([, { symbol }]) => !isLetter(symbol) && isTyped(symbol)).map(([name, { symbol }]) => `typed symbol ${spelling(symbol)}: write ${written(name)}`),
+    ...typed.filter((symbol) => Object.keys(symbols).some((name) => written(name) === symbol)).map((symbol) => `${symbol} is the name of a quantity of symbols.json: write its line, or give the other quantity a name`),
+  ];
+}
+
+/** A symbol stands for one quantity on a page. Where it has to stand for two of symbols.json, each of the two lines says in further words
+ * where it holds. */
+function symbolsAreUnique(source, symbols) {
+  const rows = listed(source, symbols), seen = (tex) => spelling(printed(tex, symbols)), name = (r) => r.name || `"${r.meaning}"`;
+  const named = new Map(rows.filter((r) => r.name).map((r) => [r.name, r])), owners = Map.groupBy(named.values(), (r) => seen(r.symbol));
+  return [
+    ...[...owners].filter(([, all]) => all.length > 1 && !all.every((r) => r.further)).map(([symbol, all]) => `${symbol} stands for ${all.map(name).join(" and ")} on this page`),
+    ...rows.filter((r) => !r.name && !isVariable(r)).flatMap((r) => own(r).filter((symbol) => owners.has(seen(symbol))).map((symbol) => `${symbol} stands for ${name(owners.get(seen(symbol))[0])} and for ${name(r)} on this page`)),
+  ];
+}
+
+/** A graph names the quantities that its page names. */
+function graphsNameQuantities(text, source, symbols) {
+  const plain = text.replace(/\/\/.*|\[\[[^\]]*\]\]/g, " "), names = new Set(listed(source, symbols).map((r) => r.name).filter(Boolean));
+  return [...names].filter((name) => plain.includes(markup(name, symbols))).map((name) => `typed symbol ${markup(name, symbols)}: write [[$${name}]]`);
+}
+
+/** Over all pages: a quantity of two pages stands in symbols.json, and every quantity there is used. */
+function sharedQuantities(sources, symbols) {
+  const all = Object.entries(sources).flatMap(([slug, source]) => listed(source, symbols).map((r) => ({ ...r, slug }))), used = new Set(all.map((r) => r.name));
+  const same = Map.groupBy(all.filter((r) => !r.name && !isVariable(r)), (r) => `${spelling(r.symbol)} | ${r.meaning}`);
+  return [
+    ...[...same].map(([line, rows]) => [line, [...new Set(rows.map((r) => r.slug))]]).filter(([, slugs]) => slugs.length > 1).map(([line, slugs]) => `"${line}" is defined on ${slugs.join(" and ")}: give it a name in symbols.json`),
+    ...Object.keys(symbols).filter((name) => !used.has(name)).map((name) => `symbols.json: no page uses ${name}`),
+  ];
 }
 
 /** Every statement has a label, and every label "proved" names its theorems, which the page shows. A theorem that stands beside a label
@@ -61,4 +109,4 @@ function citationsAreNotTyped(source, works) {
   });
 }
 
-module.exports = { letters, symbolsAreDefined, statementsAreLabelled, numbersAreNotTyped, citationsAreNotTyped };
+module.exports = { symbolsAreDefined, quantitiesAreNamed, symbolsAreUnique, graphsNameQuantities, sharedQuantities, statementsAreLabelled, numbersAreNotTyped, citationsAreNotTyped };

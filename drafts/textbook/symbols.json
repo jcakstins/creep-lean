@@ -1,152 +1,169 @@
 {
- "rate": [
-  "\\rate",
-  "creep rate: increase of the creep strain per unit of time",
-  "1/h"
- ],
- "minrate": [
-  "\\minrate",
-  "minimum creep rate: smallest slope of the creep curve",
-  "1/h"
- ],
- "strain": [
-  "\\strain",
-  "creep strain: permanent elongation divided by the initial length",
-  "none"
- ],
- "sigma": [
-  "\\sigma",
-  "applied stress",
-  "MPa"
- ],
- "n": [
-  "n",
-  "stress exponent: slope of $\\ln\\rate$ against $\\ln\\sigma$ at constant temperature",
-  "none"
- ],
- "A.norton": [
-  "A",
-  "constant of the Norton law $\\rate=A\\sigma^n$ at a given temperature",
-  "1/(h MPa$^n$)"
- ],
- "t": [
-  "t",
-  "time under load",
-  "h"
- ],
- "tr": [
-  "\\tr",
-  "time to rupture",
-  "h"
- ],
- "T": [
-  "T",
-  "absolute temperature",
-  "K"
- ],
- "R.gas": [
-  "R",
-  "gas constant, 8.314",
-  "J/(mol K)"
- ],
- "Q": [
-  "Q",
-  "apparent activation energy of creep: dependence of the creep rate on temperature at constant stress",
-  "kJ/mol"
- ],
- "QD": [
-  "Q_D",
-  "activation energy of diffusion in the steel",
-  "kJ/mol"
- ],
- "D.diff": [
-  "D",
-  "coefficient of diffusion, which depends on temperature only",
-  "m²/s"
- ],
- "G": [
-  "G",
-  "shear modulus",
-  "MPa"
- ],
- "E": [
-  "E",
-  "Young's modulus",
-  "MPa"
- ],
- "nu": [
-  "\\nu",
-  "Poisson's ratio",
-  "none"
- ],
- "b": [
-  "b",
-  "Burgers vector: displacement produced by one dislocation, about 0.25 nm in steel",
-  "nm"
- ],
- "rho": [
-  "\\rho",
-  "dislocation density: length of moving dislocations per volume",
-  "1/m²"
- ],
- "v.disl": [
-  "v",
-  "mean velocity of the moving dislocations",
-  "m/s"
- ],
- "M.mob": [
-  "M",
-  "mobility of a dislocation: velocity per driving force",
-  "m²/(N s)"
- ],
- "alpha": [
-  "\\alpha",
-  "constant of the order of 1 in the relation between stress and dislocation density",
-  "none"
- ],
- "s": [
-  "s",
-  "characteristic strength: property of the material that enters the creep rate only through the ratio $\\sigma/s$. Not the yield strength or the tensile strength",
-  "MPa"
- ],
- "l": [
-  "l",
-  "characteristic length: dimension of the microstructure that the stress does not determine, such as the spacing of particles",
-  "nm"
- ],
- "K.sif": [
-  "K",
-  "stress intensity factor: strength of the elastic field at a crack tip",
-  "MPa$\\,\\sqrt{\\mathrm{m}}$"
- ],
- "Cstar": [
-  "\\Cstar",
-  "crack tip parameter for steady creep: increase of the creep power per new crack area at constant load",
-  "W/m²"
- ],
- "a.crack": [
-  "a",
-  "crack length",
-  "m"
- ],
- "r": [
-  "r",
-  "distance from the crack tip",
-  "m"
- ],
- "theta.angle": [
-  "\\theta",
-  "angle around the crack tip, measured from the line ahead of the crack",
-  "rad"
- ],
- "x": [
-  "x",
-  "coordinate along the direction of crack growth",
-  "m"
- ],
- "y": [
-  "y",
-  "coordinate across the crack plane",
-  "m"
- ]
+  "rate": {"symbol": "\\dot{\\varepsilon}^{\\mathrm{c}}", "meaning": "creep rate: increase of the creep strain per unit of time", "unit": "1/h"},
+  "minrate": {"symbol": "\\rate_{\\min}", "meaning": "minimum creep rate: smallest slope of the creep curve", "unit": "1/h"},
+  "varepsilon": {"symbol": "\\varepsilon", "meaning": "strain, the sum of elastic and creep strain", "unit": "none"},
+  "strain": {"symbol": "\\varepsilon^{\\mathrm{c}}", "meaning": "creep strain: permanent elongation divided by the initial length", "unit": "none"},
+  "strainrate": {"symbol": "\\dot\\varepsilon", "meaning": "strain rate of a motion", "unit": "1/h"},
+  "elasticstrain": {"symbol": "\\varepsilon^{\\mathrm{e}}", "meaning": "elastic strain", "unit": "none"},
+  "ductility": {"symbol": "\\varepsilon_{\\mathrm{f}}", "meaning": "creep ductility: creep strain at rupture in a uniaxial test", "unit": "none"},
+  "sigma": {"symbol": "\\sigma", "meaning": "stress, in a test the applied stress", "unit": "MPa"},
+  "mises": {"symbol": "\\bar\\sigma", "meaning": "equivalent stress of von Mises", "unit": "MPa"},
+  "refstress": {"symbol": "\\sigma_{\\mathrm{ref}}", "meaning": "reference stress: load divided by the plastic limit load of the cracked body, times the yield stress", "unit": "MPa"},
+  "t": {"symbol": "t", "meaning": "time from the start considered, in a test the time under load", "unit": "h"},
+  "tr": {"symbol": "\\t_{\\mathrm{r}}", "meaning": "time to rupture", "unit": "h"},
+  "T": {"symbol": "T", "meaning": "absolute temperature", "unit": "K"},
+  "R": {"symbol": "R", "meaning": "gas constant, 8.314", "unit": "J/(mol K)"},
+  "G": {"symbol": "G", "meaning": "shear modulus", "unit": "MPa"},
+  "E": {"symbol": "E", "meaning": "Young's modulus", "unit": "MPa"},
+  "nu": {"symbol": "\\nu", "meaning": "Poisson's ratio", "unit": "none"},
+  "euler": {"symbol": "e", "meaning": "base of the natural logarithm, 2.718", "unit": "none"},
+  "n": {"symbol": "n", "meaning": "stress exponent: slope of $\\ln\\rate$ against $\\ln\\sigma$ at constant temperature", "unit": "none"},
+  "minexponent": {"symbol": "\\n_{\\mathrm{m}}", "meaning": "stress exponent of the minimum creep rate: $\\dd\\ln\\minrate/\\dd\\ln\\sigma$ at constant temperature", "unit": "none"},
+  "rapidexponent": {"symbol": "\\n_{\\mathrm{i}}", "meaning": "stress exponent at constant state: that of a change of stress during which the microstructure does not change", "unit": "none"},
+  "relaxexponent": {"symbol": "\\n_{\\mathrm{r}}", "meaning": "slope of $\\ln\\rate$ against $\\ln\\sigma$ along a relaxation curve", "unit": "none"},
+  "ruptureexponent": {"symbol": "\\n_{\\mathrm{t}}", "meaning": "stress exponent of the reciprocal time to rupture", "unit": "none"},
+  "norton": {"symbol": "A", "meaning": "constant of the Norton law $\\rate=\\norton\\sigma^n$ at a given temperature", "unit": "1/(h MPa$^n$)"},
+  "mgconstant": {"symbol": "C", "meaning": "constant of the Monkman-Grant relation", "unit": "h$^{1-\\mgexponent}$"},
+  "mgexponent": {"symbol": "m", "meaning": "exponent of the Monkman-Grant relation", "unit": "none"},
+  "logstress": {"symbol": "x", "meaning": "logarithm of the stress, divided by a unit or by a reference stress", "unit": "none"},
+  "lograte": {"symbol": "y", "meaning": "logarithm of the creep rate, divided by a unit or by a reference rate", "unit": "none"},
+  "chisquare": {"symbol": "\\chi^2", "meaning": "sum of the squared deviations, each divided by its standard error", "unit": "none"},
+  "scatter": {"symbol": "\\epsilon", "meaning": "scatter: part of a measured value that the law does not describe", "unit": "none"},
+  "tvalue": {"symbol": "t", "meaning": "t value: slope of the regression on a parameter divided by its standard error", "unit": "none"},
+  "Q": {"symbol": "Q", "meaning": "apparent activation energy of creep: dependence of the creep rate on temperature at constant stress", "unit": "kJ/mol"},
+  "QD": {"symbol": "\\Q_D", "meaning": "activation energy of the process that controls the creep rate, for instance of diffusion", "unit": "kJ/mol"},
+  "rapidenergy": {"symbol": "\\Q_{\\mathrm{i}}", "meaning": "activation energy of the creep rate at constant state and stress", "unit": "kJ/mol"},
+  "minenergy": {"symbol": "\\Q_{\\mathrm{m}}", "meaning": "activation energy of the minimum creep rate", "unit": "kJ/mol"},
+  "relaxenergy": {"symbol": "\\Q_{\\mathrm{r}}", "meaning": "activation energy from two relaxation tests at equal stress", "unit": "kJ/mol"},
+  "ruptureenergy": {"symbol": "\\Q_{\\mathrm{t}}", "meaning": "apparent activation energy of the reciprocal time to rupture", "unit": "kJ/mol"},
+  "changeenergy": {"symbol": "\\Q_{\\mathrm{c}}", "meaning": "activation energy of the change of the microstructure", "unit": "kJ/mol"},
+  "strength": {"symbol": "s", "meaning": "characteristic strength: property of the material that enters the creep rate only through the ratio $\\sigma/\\strength$. Not the yield strength or the tensile strength", "unit": "MPa"},
+  "initialstrength": {"symbol": "\\strength_0", "meaning": "characteristic strength of the initial state", "unit": "MPa"},
+  "strengthdrop": {"symbol": "\\theta", "meaning": "decrease of the strength with temperature, expressed as an energy: $-R\\,T^2\\,\\dd\\ln \\strength/\\dd T$", "unit": "kJ/mol"},
+  "modulusdrop": {"symbol": "\\strengthdrop_\\G", "meaning": "decrease of the shear modulus with temperature, expressed as an energy: $-R\\,T^2\\,\\dd\\ln G/\\dd T$", "unit": "kJ/mol"},
+  "spread": {"symbol": "\\beta", "meaning": "exponent of the distribution of strengths: the share of regions with a strength between $\\strength$ and $\\strength+\\dd \\strength$ is proportional to $\\strength^{\\spread-1}$", "unit": "none"},
+  "logratio": {"symbol": "u", "meaning": "logarithm of the ratio of stress and strength", "unit": "none"},
+  "form": {"symbol": "F", "meaning": "form of the creep law: positive function of the ratio of stress and strength", "unit": "none"},
+  "ratioeffect": {"symbol": "\\beta", "meaning": "sensitivity of the creep rate to the ratio of stress and strength: relative change of the rate per relative change of this ratio", "unit": "none"},
+  "baseexponent": {"symbol": "k", "meaning": "exponent of the creep law without the influence of a strength", "unit": "none"},
+  "ratefactor": {"symbol": "D", "meaning": "factor of the creep rate that depends on temperature only", "unit": "1/(h MPa$^\\baseexponent$)"},
+  "commonfactor": {"symbol": "D", "meaning": "common factor of all rates", "unit": "none"},
+  "state": {"symbol": "X", "meaning": "state of the microstructure: one number or several", "unit": "depends on the quantity"},
+  "ratelaw": {"symbol": "f", "meaning": "function that gives the logarithm of the creep rate from stress, temperature and state", "unit": "none"},
+  "statelaw": {"symbol": "g", "meaning": "function that gives the rate of change of the state from stress, temperature and state", "unit": "unit of $\\state$ per h"},
+  "statechange": {"symbol": "G", "meaning": "rate of change of the state without the common factor of all rates", "unit": "unit of $\\state$ per h"},
+  "durationlaw": {"symbol": "H", "meaning": "change of the logarithm of the strength with the duration of the test", "unit": "none"},
+  "durationeffect": {"symbol": "\\eta", "meaning": "derivative of $\\durationlaw$: increase of the logarithm of the strength with the logarithm of the creep rate", "unit": "none"},
+  "followup": {"symbol": "Z", "meaning": "elastic follow-up: creep strain divided by the decrease of the elastic strain", "unit": "none"},
+  "lipschitz": {"symbol": "K", "meaning": "Lipschitz constant: bound for the difference of two changes of the state divided by the difference of the states", "unit": "1/h"},
+  "burgers": {"symbol": "b", "meaning": "Burgers vector: displacement produced by one dislocation, about 0.25 nm in steel", "unit": "nm"},
+  "position": {"symbol": "\\boldsymbol{r}", "meaning": "position of a dislocation", "unit": "m"},
+  "velocity": {"symbol": "\\boldsymbol{v}", "meaning": "velocity of a dislocation", "unit": "m/s"},
+  "force": {"symbol": "\\boldsymbol{f}", "meaning": "force per unit length on a dislocation", "unit": "N/m"},
+  "cell": {"symbol": "L", "meaning": "side of the periodic cell", "unit": "m"},
+  "separation": {"symbol": "r", "meaning": "distance of two dislocations or defects", "unit": "m"},
+  "density": {"symbol": "\\rho", "meaning": "dislocation density: length of moving dislocations per volume", "unit": "1/m²"},
+  "glide": {"symbol": "v", "meaning": "mean velocity of the moving dislocations", "unit": "m/s"},
+  "fixedglide": {"symbol": "\\glide_0", "meaning": "fixed velocity in the law of thermally activated glide", "unit": "m/s"},
+  "mobility": {"symbol": "M", "meaning": "mobility of a dislocation: velocity per driving force", "unit": "m²/(N s)"},
+  "velocitypower": {"symbol": "m", "meaning": "power of the force in the law of the velocity of a dislocation. A velocity proportional to the force has $\\velocitypower=1$", "unit": "none"},
+  "taylor": {"symbol": "\\alpha", "meaning": "constant of the order of 1 in the relation between stress and dislocation density", "unit": "none"},
+  "activationvolume": {"symbol": "V", "meaning": "activation volume: change of the activation energy of a dislocation step per unit of stress", "unit": "m³"},
+  "boltzmann": {"symbol": "k_{\\mathrm{B}}", "meaning": "Boltzmann constant", "unit": "J/K"},
+  "slowdown": {"symbol": "S", "meaning": "factor by which the mobility is reduced below the strength, larger than 1", "unit": "none"},
+  "l": {"symbol": "l", "meaning": "characteristic length: dimension of the microstructure that the stress does not determine, such as the spacing of particles", "unit": "nm"},
+  "scale": {"symbol": "c", "meaning": "scale factor, a positive number", "unit": "none"},
+  "lengtheffect": {"symbol": "p", "meaning": "sensitivity of the creep rate to a characteristic length: $\\pd\\ln\\rate/\\pd\\ln l$", "unit": "none"},
+  "strengtheffect": {"symbol": "q", "meaning": "sensitivity of the creep rate to a characteristic strength: $\\pd\\ln\\rate/\\pd\\ln \\strength$", "unit": "none"},
+  "timefactor": {"symbol": "K", "meaning": "factor on time: creep rate of heat B divided by that of heat A at the same stress", "unit": "none"},
+  "strengthfactor": {"symbol": "S", "meaning": "factor on strength: stress on heat B divided by the stress on heat A for the same creep rate or life", "unit": "none"},
+  "heatstrength": {"symbol": "S", "meaning": "strength of a heat: stress at a given life divided by the stress at which the average heat of the group has this life", "unit": "none"},
+  "heatexponent": {"symbol": "d", "meaning": "relative difference of the exponent of a heat from that of the average heat", "unit": "none"},
+  "cracklength": {"symbol": "a", "meaning": "crack length", "unit": "m"},
+  "speed": {"symbol": "v", "meaning": "speed of the crack tip or, at a point of a crack front, of this front", "unit": "m/h"},
+  "growthfactor": {"symbol": "D", "meaning": "constant of the growth law", "unit": "m/h per (MJ/(m² h))$^\\growthexponent$"},
+  "growthexponent": {"symbol": "q", "meaning": "exponent of the growth law", "unit": "none"},
+  "load": {"symbol": "P", "meaning": "load", "unit": "MN"},
+  "extensionrate": {"symbol": "V", "meaning": "rate at which the points of application of the load part", "unit": "m/h"},
+  "wall": {"symbol": "w", "meaning": "thickness of the wall", "unit": "mm"},
+  "radius": {"symbol": "r", "meaning": "radius: distance from the axis", "unit": "m"},
+  "platewidth": {"symbol": "W", "meaning": "width of the plate", "unit": "m"},
+  "barlength": {"symbol": "L", "meaning": "length of the bar", "unit": "m"},
+  "section": {"symbol": "F", "meaning": "cross-section of the bar without cracks", "unit": "m²"},
+  "volume": {"symbol": "\\mathcal V", "meaning": "volume of the component", "unit": "m³"},
+  "creeppower": {"symbol": "\\Omega", "meaning": "creep power of the component with its present cracks: integral of $\\norton\\mises^{n+1}/(n+1)$ over its volume in steady Norton creep", "unit": "MJ/h"},
+  "powerrise": {"symbol": "\\Delta\\creeppower", "meaning": "rise of the creep power during the growth considered", "unit": "MJ/h"},
+  "Cstar": {"symbol": "C^{*}", "meaning": "crack tip parameter for steady creep: increase of the creep power per new crack area at constant load", "unit": "MJ/(m² h)"},
+  "Ct": {"symbol": "C(\\t)", "meaning": "crack tip parameter before steady creep", "unit": "MJ/(m² h)"},
+  "grownarea": {"symbol": "\\alpha", "meaning": "grown area: area that all crack fronts together have swept since the start, without the cracked area at the start", "unit": "m²"},
+  "initialarea": {"symbol": "F_{\\mathrm{c}}", "meaning": "upper limit of the cracked area at the start, with all area that is cut later when cracks join", "unit": "m²"},
+  "uncracked": {"symbol": "F_{\\mathrm{u}}", "meaning": "uncracked area in the plane of the cracks", "unit": "m²"},
+  "fronts": {"symbol": "\\Gamma", "meaning": "all crack fronts together", "unit": "none"},
+  "frontlength": {"symbol": "S", "meaning": "upper limit of the total length of all crack fronts", "unit": "m"},
+  "arc": {"symbol": "s", "meaning": "length along the crack fronts", "unit": "m"},
+  "estimate": {"symbol": "U", "meaning": "estimate of the creep power", "unit": "MJ/h"},
+  "slope": {"symbol": "p", "meaning": "slope of the estimates of the creep power. In step $i$ it is $\\slope_i=(\\estimate_{i+1}-\\estimate_i)/(\\grownarea_{i+1}-\\grownarea_i)$", "unit": "MJ/(m² h)"},
+  "steps": {"symbol": "k", "meaning": "number of steps", "unit": "none"},
+  "growthtime": {"symbol": "T", "meaning": "time from the start to the end of the growth considered", "unit": "h"},
+  "leasttime": {"symbol": "\\growthtime_{\\mathrm{s}}", "meaning": "least time of Theorem 2, for steady creep from the start", "unit": "h"},
+  "guaranteed": {"symbol": "\\growthtime_{\\mathrm{g}}", "meaning": "guaranteed time by Theorem 1", "unit": "h"},
+  "computedtime": {"symbol": "\\growthtime_{\\mathrm{c}}", "meaning": "computed time of the growth in the plate", "unit": "h"},
+  "speedfactor": {"symbol": "g", "meaning": "factor on the speed of growth before steady creep", "unit": "none"},
+  "primary": {"symbol": "h", "meaning": "factor of primary creep: creep rate divided by the rate of secondary creep at the same stress. Without primary creep it is 1", "unit": "none"},
+  "primarytime": {"symbol": "H", "meaning": "integral of the factor of primary creep over the time. Without primary creep it is the time itself", "unit": "h"},
+  "earlyexponent": {"symbol": "m", "meaning": "exponent in the formula of R5 for early creep", "unit": "none"},
+  "earlyfactor": {"symbol": "R", "meaning": "factor of early creep in the formula of R5", "unit": "none"},
+  "tred": {"symbol": "\\t_{\\mathrm{red}}", "meaning": "redistribution time: time in which secondary creep gives as much strain as the elastic strain, at the reference stress", "unit": "h"},
+  "tredp": {"symbol": "\\t_{\\mathrm{red,p}}", "meaning": "redistribution time with primary creep: time at which the whole creep strain is equal to the elastic strain", "unit": "h"},
+  "stresstensor": {"symbol": "\\boldsymbol\\sigma", "meaning": "stress tensor at a point", "unit": "MPa"},
+  "deviator": {"symbol": "\\stresstensor'", "meaning": "deviator: stress tensor without its mean normal stress", "unit": "MPa"},
+  "motion": {"symbol": "\\boldsymbol u", "meaning": "velocity field of a motion", "unit": "m/h"},
+  "ratetensor": {"symbol": "\\dot{\\boldsymbol\\varepsilon}", "meaning": "strain rate tensor", "unit": "1/h"},
+  "powerdensity": {"symbol": "w", "meaning": "complementary creep power per volume", "unit": "MJ/(m³ h)"},
+  "loadpower": {"symbol": "G", "meaning": "power of the loads", "unit": "MJ/h"},
+  "releaserate": {"symbol": "G", "meaning": "elastic energy release rate per new crack area", "unit": "MJ/m²"},
+  "r": {"symbol": "r", "meaning": "distance from the crack tip", "unit": "m"},
+  "azimuth": {"symbol": "\\theta", "meaning": "angle around the crack tip, measured from the line ahead of the crack", "unit": "rad"},
+  "ahead": {"symbol": "x", "meaning": "coordinate from the crack tip in the direction of crack growth", "unit": "m"},
+  "across": {"symbol": "y", "meaning": "coordinate across the crack plane", "unit": "m"},
+  "pointdistance": {"symbol": "\\rho", "meaning": "distance of a point from the crack tip", "unit": "m"},
+  "disc": {"symbol": "R", "meaning": "radius of the disc around the crack tip in which the conditions hold", "unit": "m"},
+  "K": {"symbol": "K", "meaning": "stress intensity factor: strength of the elastic field at a crack tip", "unit": "MPa$\\,\\sqrt{\\mathrm{m}}$"},
+  "KI": {"symbol": "\\K_{\\mathrm{I}}", "meaning": "stress intensity factor of the opening mode", "unit": "MPa$\\,\\sqrt{\\mathrm{m}}$"},
+  "hrr": {"symbol": "I_\\n", "meaning": "number of the HRR field that depends on $n$ and on plane stress or plane strain", "unit": "none"},
+  "fieldpower": {"symbol": "p", "meaning": "power of the stress field at the crack tip: $\\sigma\\propto r^{-\\fieldpower}$", "unit": "none"},
+  "fieldconstant": {"symbol": "s_r", "meaning": "stress at the distance of 1 m from the crack tip in the field $\\sigma\\propto r^{-\\fieldpower}$", "unit": "MPa m$^\\fieldpower$"},
+  "limitpower": {"symbol": "p", "meaning": "power of the largest stress singularity that condition 3 allows: $\\limitpower=2/(n+1)$", "unit": "none"},
+  "fieldstrength": {"symbol": "k", "meaning": "strength of the stress field at the crack tip: $\\lvert\\shear\\rvert=\\fieldstrength\\,r^{-\\singularity}$", "unit": "MPa m$^\\singularity$"},
+  "singularity": {"symbol": "s", "meaning": "power of the stress singularity: $\\lvert\\shear\\rvert\\propto r^{-\\singularity}$", "unit": "none"},
+  "envelope": {"symbol": "T", "meaning": "envelope: upper bound of the stress at a given distance from the crack tip", "unit": "MPa"},
+  "shear": {"symbol": "\\tau", "meaning": "vector of the shear stresses $(\\shear_{xz},\\shear_{yz})$ in anti-plane shear, with the size $\\lvert \\shear\\rvert$", "unit": "MPa"},
+  "traction": {"symbol": "\\shear_{\\mathrm{n}}", "meaning": "traction on the circle, in the direction of the crack front", "unit": "MPa"},
+  "pathtraction": {"symbol": "t_i", "meaning": "traction: force per area on a path around the crack tip", "unit": "MPa"},
+  "shearstrain": {"symbol": "\\gamma", "meaning": "vector of the shear strains $(\\shearstrain_{xz},\\shearstrain_{yz})$ in anti-plane shear, elastic plus creep strain", "unit": "none"},
+  "growthshear": {"symbol": "\\shearstrain_{xz}", "meaning": "shear strain that belongs to the direction of growth, elastic plus creep strain", "unit": "none"},
+  "creepshear": {"symbol": "\\shearstrain^{\\mathrm{c}}", "meaning": "vector of the creep shear strains $(\\creepshear_{xz},\\creepshear_{yz})$. A dot denotes the rate for a material point, in 1/h", "unit": "none"},
+  "displacement": {"symbol": "u", "meaning": "displacement", "unit": "m"},
+  "devstress": {"symbol": "s_{ij}", "meaning": "deviatoric stress: stress without its mean normal part", "unit": "MPa"},
+  "kronecker": {"symbol": "\\delta", "meaning": "Kronecker symbol: $\\kronecker_{ij}$ is 1 for $i=j$ and 0 otherwise", "unit": "none"},
+  "normal": {"symbol": "n_j", "meaning": "component $j$ of the outward unit normal", "unit": "none"},
+  "areaelement": {"symbol": "\\dd S", "meaning": "element of area of the plane perpendicular to the crack front", "unit": "m²"},
+  "flux": {"symbol": "\\Phi", "meaning": "energy flux: energy that passes through a circle around the crack tip towards the tip, per unit area of new crack. $\\flux(r)$ is that of the radius $r$", "unit": "J/m²"},
+  "fluxvector": {"symbol": "V", "meaning": "energy flux vector per unit of crack growth", "unit": "MPa"},
+  "energydensity": {"symbol": "U", "meaning": "elastic energy per volume", "unit": "MPa = MJ/m³"},
+  "dissipation": {"symbol": "D", "meaning": "dissipation: energy that creep consumes per volume and time", "unit": "MPa/h"},
+  "strainangle": {"symbol": "g", "meaning": "creep strain at the distance 1 from the crack tip for $(\\norton/\\speed)\\fieldstrength^n=1$, a function of the angle", "unit": "none"},
+  "entrance": {"symbol": "X", "meaning": "position at which a material line enters the disc: $\\entrance=\\sqrt{\\disc^2-\\across^2}$", "unit": "m"},
+  "entrystrain": {"symbol": "c_0", "meaning": "bound of the creep strain with which the material enters the disc", "unit": "none"},
+  "boundedstrain": {"symbol": "M", "meaning": "bounded part of the creep strain near the crack tip", "unit": "none"},
+  "adaptation": {"symbol": "h", "meaning": "adaptation per unit of creep strain: decrease of $\\ln\\rate$ per creep strain at constant stress, divided by the excess of $\\ln\\rate$ over its adapted value", "unit": "none"},
+  "group": {"symbol": "\\varPi", "meaning": "adaptation of the microstructure while $\\ln\\sigma$ increases by 1", "unit": "none"},
+  "excess": {"symbol": "L", "meaning": "excess: logarithm of the creep rate divided by the adapted rate at the same stress", "unit": "none"},
+  "excesslimit": {"symbol": "B", "meaning": "upper limit of the excess", "unit": "none"},
+  "stressgain": {"symbol": "\\kappa", "meaning": "increase of $\\ln\\sigma$ per unit of creep strain", "unit": "none"},
+  "stressrise": {"symbol": "X", "meaning": "increase of $\\ln\\sigma$ on the path", "unit": "none"},
+  "hardening": {"symbol": "H", "meaning": "largest decrease of $\\ln\\rate$ per unit of creep strain in creep at constant stress", "unit": "none"},
+  "exponentgap": {"symbol": "d", "meaning": "upper limit of the difference between the exponent at constant state and that of the adapted rate", "unit": "none"},
+  "creepchange": {"symbol": "c", "meaning": "rate of change of the logarithm of the creep rate by creep at constant stress", "unit": "1/h"},
+  "rateratio": {"symbol": "\\omega", "meaning": "ratio of the creep rate to the elastic strain rate", "unit": "none"}
 }

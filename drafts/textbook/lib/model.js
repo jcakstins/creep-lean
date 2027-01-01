@@ -1,7 +1,7 @@
 // The one description of the book: pages and their order, numbers, references, works, symbols, labels, Lean statements.
 // build.js writes the pages from it and check.js compares the pages with it. Nothing here draws or writes a file.
 const fs = require("fs"), path = require("path");
-const { CITATION, catalogue, cite, cited, listFaults } = require("./references");
+const { CITATION, catalogue, cite, cited, listFaults } = require("./references"), { quantities, inGraph } = require("./symbols");
 
 const KINDS = {
   proved: "Proved in Lean 4",
@@ -70,7 +70,7 @@ function open(folder) {
   const list = (sub, end) => (fs.existsSync(path.join(folder, sub)) ? fs.readdirSync(path.join(folder, sub)).filter((f) => f.endsWith(end)) : []);
   // A library of Lean is a file and the files of the folder with its name.
   const libraries = () => list(".", ".lean").flatMap((file) => [file, ...list(file.slice(0, -5), ".lean").map((part) => `${file.slice(0, -5)}/${part}`)]);
-  const book = JSON.parse(read("book.json")), symbols = JSON.parse(read("symbols.json")), works = catalogue(JSON.parse(read("data/references.json")));
+  const book = JSON.parse(read("book.json")), symbols = quantities(JSON.parse(read("symbols.json"))), works = catalogue(JSON.parse(read("data/references.json")));
   const lean = JSON.parse(read("data/lean.json"));
   const pages = arrange(book), bySlug = Object.fromEntries(pages.map((p) => [p.slug, p]));
   const source = (slug) => read(`pages/${slug}.html`), written = new Set(list("pages", ".html").map((f) => f.replace(/\.html$/, "")));
@@ -111,8 +111,8 @@ function open(folder) {
   }
   /** The declarations of the graphs in a file, each with the page that shows it. What stands between two belongs to the first. */
   const graphParts = (file) => read(`graphs/${file}`).split(/(?=Book\.figure\(")/).map((text) => ({ text, page: figures[text.match(/^Book\.figure\("([^"]+)"/)?.[1]]?.page }));
-  /** References in the captions of the graphs, as plain text. */
-  const graphText = (file) => graphParts(file).map(({ text, page }) => plainReferences(text, page)).join("");
+  /** The graphs of a file with the words of their references and the symbols of their quantities. */
+  const graphText = (file) => inGraph(graphParts(file).map(({ text, page }) => plainReferences(text, page)).join(""), symbols);
 
   // The works that each page cites, in its text and in its graphs
   const citedOn = Object.fromEntries(pages.filter((p) => written.has(p.slug)).map((p) => [p.slug, new Set(cited(source(p.slug)))]));
@@ -125,7 +125,7 @@ function open(folder) {
     if (!lean[name]) throw new Error(`no ${name} in data/lean.json: run python3 tools/book.py --write in series/`);
     return { name, ...lean[name] };
   }
-  return { book, symbols, works, declaration, pages, bySlug, written, equations, figures, citedOn, faults, read, list, libraries, source, linkReferences, plainReferences, graphText };
+  return { book, symbols, works, declaration, pages, bySlug, written, equations, figures, citedOn, faults, read, list, libraries, source, linkReferences, plainReferences, graphParts, graphText };
 }
 
 module.exports = { KINDS, REFERENCE, arrange, equationNames, visible, shownLean, proofLabels, open };

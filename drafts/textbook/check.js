@@ -1,6 +1,6 @@
 // Checks the sources and the built pages: node check.js [slug ...]. The folder is site/, or $SITE.
 const fs = require("fs"), path = require("path");
-const { open } = require("./lib/model"), rules = require("./lib/rules"), { onEachPage, errorsDuring } = require("./lib/browser");
+const { open } = require("./lib/model"), rules = require("./lib/rules"), { withTables } = require("./lib/page"), { onEachPage, errorsDuring } = require("./lib/browser");
 
 const SITE = process.env.SITE || path.join(__dirname, "site"), WIDTHS = [1200, 390];
 const address = (slug) => `file://${SITE}/${slug}.html`;
@@ -55,7 +55,7 @@ function brokenLinks(links, slug, model, places) {
 
 /** All faults of one page. */
 async function checkPage(tab, slug, model, places) {
-  const source = model.source(slug), faults = [...rules.symbolsAreDefined(source, model.symbols), ...rules.statementsAreLabelled(source, (name) => model.declaration(name).kind === "theorem"), ...rules.numbersAreNotTyped(source), ...rules.citationsAreNotTyped(source, model.works)];
+  const source = withTables(model, model.source(slug)), faults = [...rules.symbolsAreDefined(source, model.symbols), ...rules.quantitiesAreNamed(source, model.symbols), ...rules.symbolsAreUnique(source, model.symbols), ...rules.statementsAreLabelled(source, (name) => model.declaration(name).kind === "theorem"), ...rules.numbersAreNotTyped(source), ...rules.citationsAreNotTyped(source, model.works)];
   const errors = await errorsDuring(tab, async () => {
     for (const width of WIDTHS) {
       await tab.setViewportSize({ width, height: 900 });
@@ -77,6 +77,8 @@ async function main(asked) {
   const others = [...model.list("graphs", ".js").map((f) => `graphs/${f}`), ...model.libraries()];
   for (const file of others) faults.push(...rules.numbersAreNotTyped(model.read(file)).map((t) => `${file}: ${t}`));
   for (const file of model.list("graphs", ".js")) faults.push(...rules.citationsAreNotTyped(model.read(`graphs/${file}`), model.works).map((t) => `graphs/${file}: ${t}`));
+  for (const file of model.list("graphs", ".js")) for (const { text, page } of model.graphParts(file)) if (page) faults.push(...rules.graphsNameQuantities(text, model.source(page), model.symbols).map((t) => `graphs/${file}, ${page}: ${t}`));
+  faults.push(...rules.sharedQuantities(Object.fromEntries([...model.written].map((s) => [s, model.source(s)])), model.symbols));
   faults.push(...slugs.filter((s) => !text[s]).map((s) => `${s}: the page is not built`));
 
   const built = slugs.filter((s) => text[s]);
