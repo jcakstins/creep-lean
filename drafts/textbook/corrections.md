@@ -72,3 +72,13 @@ The case of Theorem 8 for stationary creep had the statement 10 = 10. `lake test
 | About 20 pages | A meaning contained a symbol that the page did not define | The page has a line for it |
 
 **What the checks did not see.** The meanings that come from the list were not searched for symbols, σ counted as defined where only σ₀ was, and words that a program prints by mistake were not looked for. `check.js` reports all three now.
+
+**Pictures of the chapters on the change of strength and on creep and rupture.** A referee calculated the 17 new pictures again. The calculations were right. Three captions said more than the picture shows, or something else. Sixteen smaller faults were words, entries of a legend and marks that were hidden.
+
+| Picture | It said | It says now |
+|---|---|---|
+| `rupture-data`, curved-plane | One shift of the stresses between the temperatures, which gives a false Q − Q_t of 33 kJ/mol | The stresses at the three temperatures were not moved in equal steps, and no word said so. Equal steps give −16 kJ/mol. The reader now sets the stresses at the middle temperature, and the picture shows that the sign depends on them |
+| `rupture-data`, rupture-plane and two-products | The effect of the temperature alone is left in the points | The residual is left too, and the effect of the stress comes from the same tests. Stress and temperature have correlations of −0.77 to −0.95. The pictures are named partial residual plots, and they show the correlation and lines at two standard errors of the regression |
+| `open-states`, equal-rate-test | Both state variables increase with the creep strain | In the specimen from the relaxation the fast one decreases after the time zero. This is why its creep rate increases at constant stress |
+
+**What the checks did not see.** `lib/book.js` leaves out a point outside of the axes without a word. `graphs/strength-ideas.test.js` now looks in these 17 pictures for such points, for heads of arrows under a point and for marks without an entry in the legend.
