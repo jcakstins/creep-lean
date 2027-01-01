@@ -177,5 +177,6 @@
   "strengthratio": {"symbol": "\\rho", "meaning": "strength ratio: creep strength of the layer divided by that of the bulk, at one stress exponent. It is the ratio of the two stresses at equal creep rate", "unit": "none"},
   "modulusratio": {"symbol": "\\mu", "meaning": "Young's modulus of the layer divided by that of the bulk", "unit": "none"},
   "creepdamage": {"symbol": "D", "meaning": "creep damage: integral over the time of the creep rate divided by the ductility", "unit": "none"},
-  "triaxiality": {"symbol": "h", "meaning": "triaxiality: mean normal stress divided by the equivalent stress", "unit": "none"}
+  "triaxiality": {"symbol": "h", "meaning": "triaxiality: mean normal stress divided by the equivalent stress", "unit": "none"},
+  "finaltime": {"symbol": "\\T_{\\mathrm{h}}", "meaning": "end of the time considered, for instance of a hold", "unit": "h"}
 }

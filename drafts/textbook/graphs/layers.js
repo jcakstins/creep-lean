@@ -23,7 +23,7 @@
     choices: { state: { label: "State", options: [["start", "Start, after elastic loading"], ["steady", "Steady creep"]], value: "start" } },
     controls: { phi: { label: "Area fraction of the layer [[$share]]_{L}", min: 0.05, max: 0.5, step: 0.01, value: 0.2 }, rho: { label: "Strength ratio [[$strengthratio]]", min: 1, max: 3, step: 0.05, value: 2 } },
     draw({ state, phi, rho }, g) {
-      const w = g.width, narrow = w < 640, x0 = narrow ? (w - 220) / 2 : 60, top = 70, tall = 150, wide = 220, cut = x0 + wide * (1 - phi), now = state === "start" ? 1.31 : rho, b = 1 / (1 - phi + phi * now), y = [b, now * b];
+      const w = g.width, narrow = w < 640, x0 = narrow ? (w - 220) / 2 - 24 : 60, top = 70, tall = 150, wide = 220, cut = x0 + wide * (1 - phi), now = state === "start" ? 1.31 : rho, b = 1 / (1 - phi + phi * now), y = [b, now * b];
       box(g, x0 - 12, top - 12, wide + 24, 12, "soft", 0.5); box(g, x0 - 12, top + tall, wide + 24, 12, "soft", 0.5); box(g, x0, top, wide * (1 - phi), tall, "blue", 0.25); box(g, cut, top, wide * phi, tall, "red", 0.3);
       const c = x0 + wide / 2; g.arrow(c, top - 16, c, top - 46, { width: 3 }); g.arrow(c, top + tall + 16, c, top + tall + 46, { width: 3 }); g.text(c + 10, top - 34, "mean stress [[$meanstress]]"); g.text(c + 10, top + tall + 42, "mean stress [[$meanstress]]");
       g.text(x0 + wide * (1 - phi) / 2, top + tall / 2, "bulk", { at: "middle" }); g.text(x0 + wide * (1 - phi) / 2, top + tall / 2 + 20, "[[$share]]_{B}, [[$E]]_{B}, [[$creeplaw]]_{B}", { at: "middle" }); g.text(x0 + wide + 18, top + tall / 2, "layer"); g.text(x0 + wide + 18, top + tall / 2 + 20, "[[$share]]_{L}, [[$E]]_{L}, [[$creeplaw]]_{L}"); line(g, x0 + wide + 14, top + tall / 2 - 4, cut + wide * phi / 2, top + tall / 2 - 14, "soft");
@@ -57,18 +57,153 @@
     caption: v => "Calculation: numerical solution of [[:balance]] to [[:law]] for two bars with [[$E]]_{L}/[[$E]]_{B} = 1.31 and the Norton law with one exponent. Time and creep strain are measured by the elastic strain of the bulk under the mean stress." + (v.law === "stress" ? " The lines stay in the areas of their colours." : " The creep rate is here 10 times the Norton rate at the start and falls with the creep strain of the bar. It no longer depends on stress alone, and Theorem 2 does not apply: the lines can leave their areas.")
   });
 
-  const three = (middle, t) => bars({ share: [0.6, 0.2, 0.2], E: [1, 1, 1], kappa: [1, middle, 3], n: 10, start: [1, 1, 1] }, t);
+  const slow = Book.range(0, 160).map(i => 1e-3 * 4e3 ** (i / 160)), three = (middle, t) => bars({ share: [0.6, 0.2, 0.2], E: [1, 1, 1], kappa: [1, middle, 3], n: 10, start: [1, 1, 1] }, t);
   Book.figure("three-bars", {
     alt: "Stresses of three bars against time. The stress of the middle bar rises and falls again within its limits", height: 400,
     controls: { k: { label: "Creep strength of bar 2 relative to bar 1, [[$creepstrength]]_{2}/[[$creepstrength]]_{1}", min: 1, max: 3, step: 0.05, value: 1.5 } },
     draw({ k }, g) {
-      const t = early(4), r = three(k, t), a = g.axes({ x: { from: 0, to: 4, ticks: Book.ticks(0, 1, 2, 3, 4), label: "time [[$steadyrate]] [[$t]] [[$E]]/[[$meanstress]]" }, y: { from: 0, to: 3, ticks: Book.ticks(0, 1, 2, 3), label: "stress relative to [[$meanstress]]" } }), s = r.steady[1], [lo, hi] = [Math.max(0, s - r.allowance), s + r.allowance];
-      a.area([[0, lo], [0, hi], [4, hi], [4, lo]], { colour: "gold" }); ["blue", "gold", "red"].forEach((c, i) => { a.across(r.steady[i], { colour: c }); a.line(r.states.map((y, j) => [t[j], y[i]]), { colour: c, width: 3 }); });
+      const r = three(k, [0, ...slow]), a = g.axes({ x: { from: 1e-3, to: 4, log: true, ticks: [[0.001, "0.001"], [0.01, "0.01"], [0.1, "0.1"], [1, "1"]], label: "time [[$steadyrate]] [[$t]] [[$E]]/[[$meanstress]]" }, y: { from: 0, to: 3, ticks: Book.ticks(0, 1, 2, 3), label: "stress relative to [[$meanstress]]" } }), s = r.steady[1], [lo, hi] = [Math.max(0, s - r.allowance), Math.min(3, s + r.allowance)];
+      a.area([[1e-3, lo], [1e-3, hi], [4, hi], [4, lo]], { colour: "gold" }); ["blue", "gold", "red"].forEach((c, i) => { a.across(r.steady[i], { colour: c }); a.line(r.states.slice(1).map((y, j) => [slow[j], y[i]]), { colour: c, width: 3 }); });
     },
     legend: () => [["line", "blue", "stress [[$sigma]]_{1}, lowest creep strength"], ["line", "gold", "stress [[$sigma]]_{2}"], ["line", "red", "stress [[$sigma]]_{3}, highest creep strength"], ["dash", "ink", "steady stresses in the same colours"], ["area", "gold", "limits of Theorem 3 for [[$sigma]]_{2}"]],
-    values: ({ k }) => { const r = three(k, early(4)), y = r.states.map(s => s[1]), far = Math.max(...y.map(v => Math.abs(v - r.steady[1]))); return [[num(Math.max(...y)), "largest stress [[$sigma]]_{2} over [[$meanstress]]"], [num(r.steady[1]), "steady stress [[$steadystress]]_{2} over [[$meanstress]]"], [num(far), "largest distance of [[$sigma]]_{2} from [[$steadystress]]_{2}"], [up(r.allowance), "its limit by Theorem 3, [[$E]][[$allowance]]/[[$meanstress]]"]]; },
-    caption: () => "Calculation for three bars with the area fractions 0.6, 0.2 and 0.2, one modulus [[$E]], the Norton law with [[$n]] = 10 and [[$creepstrength]]_{3} = 3[[$creepstrength]]_{1}, loaded elastically. For the creep strength 1.5 of bar 2 its stress is equal to the mean stress at the start and in steady creep, and about 1.2 times as high in between."
+    values: ({ k }) => { const r = three(k, [0, ...slow]), y = r.states.map(s => s[1]), far = Math.max(...y.map(v => Math.abs(v - r.steady[1]))); return [[num(Math.max(...y)), "largest stress [[$sigma]]_{2} over [[$meanstress]]"], [num(r.steady[1]), "steady stress [[$steadystress]]_{2} over [[$meanstress]]"], [num(far), "largest distance of [[$sigma]]_{2} from [[$steadystress]]_{2}"], [up(r.allowance), "its limit by Theorem 3, [[$E]][[$allowance]]/[[$meanstress]]"]]; },
+    caption: () => "Calculation for three bars with the area fractions 0.6, 0.2 and 0.2, one modulus [[$E]], the Norton law with [[$n]] = 10 and [[$creepstrength]]_{3} = 3[[$creepstrength]]_{1}, loaded elastically. The axis of time is logarithmic. For the creep strength 1.5 of bar 2 its stress is equal to the mean stress at the start and in steady creep, and about 1.2 times as high in between."
   });
 
-  if (typeof module !== "undefined") module.exports = { bars, pair, three, early };
+  // ---------- layer with a gradient of hardness ----------
+  const erfc = z => { const t = 1 / (1 + 0.3275911 * z); return t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429)))) * Math.exp(-z * z); };
+  const root = (f, lo, hi) => { for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; f(m) > 0 === f(lo) > 0 ? lo = m : hi = m; } return (lo + hi) / 2; };
+  /** Hardness over that of the bulk at the depth x, relative to the depth of the layer, where the hardness is 1.2 times that of the bulk. */
+  const profile = (shape, peak) => { const rest = 0.2 / (peak - 1), z = shape === "erfc" ? root(v => erfc(v) - rest, 0, 6) : 0; return x => 1 + (peak - 1) * (shape === "linear" ? 1 - (1 - rest) * x : shape === "exponential" ? rest ** x : erfc(z * x)); };
+  const meanOf = f => { let s = 0; for (let i = 0; i < 200; i++) s += f((i + 0.5) / 200); return s / 200; };
+  const shapes = { label: "Shape of the profile", options: [["linear", "Linear"], ["erfc", "Error function"], ["exponential", "Exponential"]], value: "erfc" };
+  Book.figure("graded-profile", {
+    alt: "Stress and damage rate through the depth of a graded layer, relative to the uniform layer with the mean creep strength", height: w => w < 640 ? 690 : 360,
+    choices: { shape: shapes },
+    controls: { peak: { label: "Creep strength at the surface over that of the bulk", min: 1.3, max: 2.5, step: 0.05, value: 2.3 }, m: { label: "Exponent *m*_{1} of the stress in the ductility", min: 0, max: 6, step: 0.1, value: 4.3 } },
+    draw({ shape, peak, m }, g) {
+      const w = g.width, narrow = w < 640, f = profile(shape, peak), mean = meanOf(f), x = { from: 0, to: 1, ticks: Book.ticks(0, 0.5, 1), label: "depth over the depth of the layer" };
+      const a = g.axes({ x, y: { from: 0, to: 1.8, ticks: Book.ticks(0, 0.5, 1, 1.5), label: "stress over that of the uniform layer" }, box: narrow ? [54, 34, w - 14, 290] : [54, 34, w / 2 - 20, 305] });
+      a.across(1, { colour: "gold", dash: false, width: 3 }); a.curve(v => f(v) / mean, { colour: "red", width: 3 }); a.point(0, f(0) / mean, { colour: "red" });
+      const top = Math.max(2, Math.ceil((f(0) / mean) ** m)), b = g.axes({ x, y: { from: 0, to: top, ticks: Book.range(0, top, top > 6 ? 2 : 1).map(v => [v, String(v)]), label: "damage rate over that of the uniform layer" }, box: narrow ? [54, 384, w - 14, 640] : [w / 2 + 48, 34, w - 14, 305] });
+      b.across(1, { colour: "gold", dash: false, width: 3 }); b.curve(v => (f(v) / mean) ** m, { colour: "red", width: 3 }); b.point(0, (f(0) / mean) ** m, { colour: "red" });
+    },
+    legend: () => [["line", "red", "graded layer"], ["line", "gold", "uniform layer with the mean creep strength"], ["dot", "red", "surface"]],
+    values: ({ shape, peak, m }) => { const f = profile(shape, peak), r = f(0) / meanOf(f); return [[num(r), "stress at the surface, graded over uniform layer"], [num(r ** m, 1), "damage rate at the surface, graded over uniform layer"]]; },
+    caption: () => "Calculation with [[:ratio]] for a flat wall in steady creep. The creep strength is assumed in proportion to the hardness. It falls to 1.2 times that of the bulk at the depth of the layer, along the selected shape. One ductility law holds at every depth."
+  });
+
+  /** A bulk and a layer of eight slices, loaded elastically with one modulus. */
+  const slices = ({ peak, n }, times) => { const f = profile("erfc", peak), N = 8, share = [0.92, ...Array(N).fill(0.08 / N)]; return bars({ share, E: Array(N + 1).fill(1), kappa: [1, ...Book.range(0, N - 1).map(i => f((i + 0.5) / N))], n, start: Array(N + 1).fill(1) }, times); };
+  /** Creep strain of each part less the strain gained by the section, after the time `x`: by the equal strains it is the elastic strain that the part has shed. */
+  const ahead = (v, x) => { const r = slices(v, [0, x]), N = r.steady.length; return { ...r, lead: r.steady.map((_, i) => 1 - r.states[1][i]), end: r.states[1], N }; };
+  Book.figure("slice-strain", {
+    alt: "Creep strain of each slice relative to the strain of the specimen, with the limits of Theorem 3", height: 400,
+    controls: { k: { label: "Time [[$steadyrate]] [[$t]] [[$E]]/[[$meanstress]]", min: -4, max: 1, step: 0.1, value: -1, show: k => num(10 ** k, k < -3 ? 5 : k < -2 ? 4 : k < -1 ? 3 : 2) }, peak: { label: "Creep strength at the surface over that of the bulk", min: 1.3, max: 2.5, step: 0.05, value: 2.3 }, n: { label: "Stress exponent [[$n]]", min: 3, max: 12, step: 0.5, value: 10 } },
+    draw({ k, peak, n }, g) {
+      const r = ahead({ peak, n }, 10 ** k), a = g.axes({ x: { from: 0, to: 1.25, ticks: Book.ticks(0, 0.5, 1), label: "depth over the depth of the layer" }, y: { from: -3, to: 2, ticks: Book.ticks(-3, -2, -1, 0, 1, 2), label: "creep strain − specimen strain, over [[$meanstress]]/[[$E]]" } });
+      const at = i => i ? [(i - 1) / 8, i / 8] : [1, 1.25], fit = v => Math.max(-3, Math.min(2, v)); a.across(0, { colour: "soft", dash: false });
+      for (let i = 0; i < 9; i++) { const [p, q] = at(i), c = i ? "red" : "blue"; a.area([[p, fit(r.over[i] - r.allowance)], [p, fit(r.over[i] + r.allowance)], [q, fit(r.over[i] + r.allowance)], [q, fit(r.over[i] - r.allowance)]], { colour: c }); a.line([[p, r.over[i]], [q, r.over[i]]], { colour: c, dash: true, width: 1.5 }); a.line([[p, r.lead[i]], [q, r.lead[i]]], { colour: c, width: 4 }); }
+      a.label(1.125, 2, "bulk", { at: "middle", dy: -8 }); a.label(0.5, 2, "layer", { at: "middle", dy: -8 });
+    },
+    legend: () => [["line", "red", "slices of the layer"], ["line", "blue", "bulk"], ["dash", "ink", "over-strain [[$overstrain]]_{i} at the start, in the same colours"], ["area", "ink", "limits of Theorem 3: [[$overstrain]]_{i} − [[$allowance]] to [[$overstrain]]_{i} + [[$allowance]]"]],
+    values: v => { const r = ahead(v, 10 ** v.k); return [[up(r.allowance), "allowance [[$allowance]] over [[$meanstress]]/[[$E]]"], [num(Math.max(...r.lead.map(Math.abs))), "largest difference between slice and specimen"]]; },
+    caption: () => "Calculation: numerical solution of the equations of the bars for a bulk with the area fraction 0.92 and a layer of eight equal slices, one modulus [[$E]], the Norton law with one exponent, loaded elastically. The creep strength is in proportion to a hardness that follows the error function. A positive value means that the slice has crept more than the specimen has stretched since loading."
+  });
+
+  const cracks = Book.data("layers-cracks"), byStress = { 200: "soft", 220: "blue", 240: "gold", 260: "red" };
+  Book.figure("crack-depths", {
+    alt: "Measured depths of cracks against creep strain in sectioned specimens with a carburised layer", height: 430,
+    choices: { k: { label: "Cast and treatment", options: cracks.map((c, i) => [String(i), c.name]), value: "1" } },
+    draw({ k }, g) {
+      const c = cracks[+k], a = g.axes({ x: { from: 0, to: 1.7, ticks: Book.ticks(0, 0.5, 1, 1.5), label: "creep strain at the interruption in %" }, y: { from: 0, to: 420, ticks: Book.ticks(0, 100, 200, 300, 400), label: "depth of the cracks in µm" } });
+      a.across(c.depth, { colour: "ink" });
+      for (const [e, mean, spread, deepest, s, h] of c.tests) { const o = { colour: byStress[s], title: `${s} MPa, ${h} h` }; a.error(e, mean, spread, o); a.point(e, mean, o); a.point(e, deepest, { ...o, open: true, size: 5 }); }
+    },
+    legend: ({ k }) => [["dot", "ink", "mean depth, with the standard deviation in the specimen"], ["open", "ink", "deepest crack of the specimen"], ["dash", "ink", "depth of the layer"], ...[...new Set(cracks[+k].tests.map(t => t[4]))].sort().map(s => ["full", byStress[s], `${s} MPa`])],
+    values: ({ k }) => { const c = cracks[+k]; return [[String(c.depth), "depth of the layer in µm, to 1.2 times the hardness of the bulk"], [String(c.tests.length), "tests"]]; },
+    caption: () => "Measurements on Type 316H steel at 550 °C ([[@eaton-mckay-2022]]). Specimens of 7 mm diameter were carburised without load, crept, unloaded at the strain on the axis, and sectioned. The title of each point gives its stress and duration."
+  });
+
+  // ---------- layer that forms under load ----------
+  const stairs = list => list.flatMap(([a, b, y]) => [[a, y], [b, y]]), fit = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const shared = (phi, r) => r / (1 - phi + phi * r);   // stress of the layer over the mean stress, if it is r times that of the bulk
+  Book.figure("load-sequences", {
+    alt: "Two sequences. Left: carburisation, then load. Right: load, then carburisation. Below each the stress over the section after loading and in steady creep", height: w => w < 640 ? 900 : 470,
+    draw(_, g) {
+      const w = g.width, narrow = w < 640, phi = 0.2, one = (x0, y0, x1, before) => {
+        const t = g.axes({ x: { from: 0, to: 10, ticks: [], label: "time" }, y: { from: 0, to: 1.3, ticks: [], label: before ? "carburised, then loaded" : "loaded, then carburised" }, box: [x0, y0 + 36, x1, y0 + 130] }), on = before ? 6 : 0.6, grown = before ? 0.6 : 1.6, span = before ? 4 : 7;
+        t.line([[0, 0], [on, 0], [on, 1], [10, 1]], { colour: "ink", width: 2.5 }); t.line([[0, 0], [grown, 0], ...grid(0, 1, 30).map(v => [grown + span * v * v, 0.75 * v]), [10, 0.75]], { colour: "red", width: 2.5 });
+        const start = before ? shared(phi, 1.31) : 1, end = shared(phi, 1.37), bulk = v => (1 - phi * v) / (1 - phi);
+        const a = g.axes({ x: { from: 0, to: 1, ticks: [], label: "section, from the bulk to the surface" }, y: { from: 0.8, to: 1.5, ticks: Book.ticks(0.8, 1, 1.2, 1.4), label: "stress over [[$meanstress]]" }, box: [x0, y0 + 190, x1, y0 + 405] });
+        a.area([[1 - phi, 0.8], [1 - phi, 1.5], [1, 1.5], [1, 0.8]], { colour: "red" }); a.label(1 - phi / 2, 1.5, "layer", { at: "middle", dy: 16 }); a.label((1 - phi) / 2, 1.5, "bulk", { at: "middle", dy: 16 });
+        a.line(stairs([[0, 1 - phi, bulk(end)], [1 - phi, 1, end]]), { colour: "gold", width: 3 }); a.line(stairs([[0, 1 - phi, bulk(start)], [1 - phi, 1, start]]), { colour: "blue", width: 3, dash: true });
+      };
+      if (narrow) { one(54, 0, w - 14, true); one(54, 450, w - 14, false); } else { one(54, 0, w / 2 - 20, true); one(w / 2 + 48, 0, w - 14, false); }
+    },
+    legend: () => [["line", "ink", "load"], ["line", "red", "depth of the layer"], ["dash", "blue", "stress at the start of creep"], ["line", "gold", "stress in steady creep"]],
+    caption: () => "Calculation of the stresses for a section that stays straight, with the area fraction 0.2 of the layer, larger than in practice, elastic loading, [[$E]]_{L}/[[$E]]_{B} = 1.31 and the strength ratio 1.37. The histories above are schematic. In both sequences the steady stress is the same. Only the stress at the start is different."
+  });
+
+  Book.figure("elastic-forms", {
+    alt: "Stress against strain of an elastic bar whose modulus grows at constant strain, for two forms of the elastic law", height: 400,
+    choices: { form: { label: "Elastic law", options: [["total", "Total form"], ["rate", "Rate form"]], value: "total" } },
+    controls: { mu: { label: "Modulus after the growth over that before, [[$E]]′/[[$E]]", min: 1, max: 2, step: 0.05, value: 1.6 } },
+    draw({ form, mu }, g) {
+      const a = g.axes({ x: { from: 0, to: 1.25, ticks: Book.ticks(0, 0.5, 1), label: "strain over the largest strain *x*" }, y: { from: 0, to: 2.1, ticks: Book.ticks(0, 0.5, 1, 1.5, 2), label: "stress over [[$E]]*x*" } }), rest = 1 - 1 / mu, high = form === "total" ? mu : 1, back = form === "total" ? 0 : rest;
+      a.area(form === "total" ? [[0, 0], [1, 1], [1, mu]] : [[0, 0], [1, 1], [rest, 0]], { colour: form === "total" ? "red" : "blue" });
+      a.line([[0, 0], [1, 1]], { colour: "ink", width: 3 }); if (high > 1) a.line([[1, 1], [1, high]], { colour: "gold", width: 3 }); a.line([[1, high], [back, 0]], { colour: "blue", width: 3 }); a.point(1, 1, { colour: "gold" });
+    },
+    legend: ({ form }) => [["line", "ink", "loading with the modulus [[$E]]"], form === "total" ? ["line", "gold", "growth of the modulus at constant strain: the stress rises"] : ["dot", "gold", "growth of the modulus at constant strain: the stress stays"], ["line", "blue", "unloading with the modulus [[$E]]′"], form === "total" ? ["full", "red", "work that the bar gives out beyond the work put in"] : ["full", "blue", "work that stays in the bar"]],
+    values: ({ form, mu }) => [[num(form === "total" ? -(mu - 1) / 2 : (1 - 1 / mu) / 2).replace("-", "−"), "net work put in, over [[$E]]*x*²"]],
+    caption: ({ form }) => form === "total" ? "Calculation. In the total form the stress is the present modulus times the whole elastic strain. The cycle gives out work that no load has supplied (Theorem 1)." : "Calculation. In the rate form the new stiffness resists only later strain. The stress does not change when the modulus grows, and the net work of the cycle is not negative."
+  });
+
+  /** A layer that forms under load within the time `form`, and the same layer formed before the load. Mean stress 1, moduli relative to the bulk.
+   * Time is the creep strain of the section without a layer. States: stress, creep strain and gained strain of the section, for the first and for the second. */
+  const reduced = (rho, n, p) => rho ** (-n * p);
+  function sequence({ phi, mu, rho, n, form }, times) {
+    const flow = (y, p) => { const m = 1 + (mu - 1) * p, b = (1 - phi * y) / (1 - phi), r = reduced(rho, n, p) * y ** n, v = (b ** n - r) / (1 / m + phi / (1 - phi)); return [v, r, v / m + r]; };
+    const begin = shared(phi, mu);
+    return { begin, limit: shared(phi, rho), modulus: t => 1 + (mu - 1) * (form ? Math.min(1, t / form) : 1), states: Book.solve((t, y) => [...flow(y[0], form ? Math.min(1, t / form) : 1), ...flow(y[3], 1)], [1, 0, 0, begin, 0, 0], times) };
+  }
+  Book.figure("layer-sequence", {
+    alt: "Stress and creep strain of a layer that forms under load and of a layer formed before the load, against time", height: 430,
+    choices: { view: { label: "View", options: [["stress", "Stress of the layer"], ["strain", "Creep strain of the layer"]], value: "stress" }, end: { label: "End of the time axis", options: [["0.3", "Time up to 0.3"], ["3", "Time up to 3"]], value: "3" } },
+    controls: { form: { label: "Time in which the layer forms, [[$creeplaw]]_{B}([[$meanstress]]) [[$t]] [[$E]]_{B}/[[$meanstress]]", min: 0, max: 3, step: 0.05, value: 0.5 }, rho: { label: "Strength ratio [[$strengthratio]] of the finished layer", min: 0.8, max: 2.5, step: 0.05, value: 1.35 }, mu: { label: "Ratio of the moduli [[$modulusratio]] of the finished layer", min: 1, max: 1.6, step: 0.05, value: 1.3 }, phi: { label: "Area fraction of the layer [[$share]]", min: 0.02, max: 0.5, step: 0.01, value: 0.08 }, n: { label: "Stress exponent [[$n]]", min: 3, max: 12, step: 0.5, value: 10 } },
+    draw(v, g) {
+      const end = +v.end, t = early(end), r = sequence(v, t), stress = v.view === "stress", top = stress ? Math.max(r.limit, r.begin) > 1.7 ? 2.5 : 1.75 : (v.rho < 1 ? 1.5 : 1.2) * end, lo = stress ? 0.5 : 0, holds = v.rho >= 1;
+      const a = g.axes({ x: { from: 0, to: end, ticks: end < 1 ? Book.ticks(0, 0.1, 0.2, 0.3) : Book.ticks(0, 1, 2, 3), label: "time [[$creeplaw]]_{B}([[$meanstress]]) [[$t]] [[$E]]_{B}/[[$meanstress]]" }, y: stress ? { from: lo, to: top, ticks: Book.ticks(0.5, 1, 1.5, ...(top > 2 ? [2, 2.5] : [])), label: "stress of the layer over [[$meanstress]]" } : { from: 0, to: top, ticks: end < 1 ? Book.ticks(0, 0.1, 0.2, 0.3) : Book.ticks(0, 1, 2, 3), label: "creep strain over [[$meanstress]]/[[$E]]_{B}" } });
+      const path = i => r.states.map((s, k) => [t[k], fit(s[i], lo, top)]);
+      if (stress) { if (holds) a.area([[0, 1], [0, r.limit], [end, r.limit], [end, 1]], { colour: "red" }); a.across(1, { colour: "ink" }); }
+      else { const more = r.limit * (1 - 1 / v.mu); if (holds) a.area([...path(1), ...r.states.map((s, k) => [t[k], fit(s[1] + more, 0, top)]).reverse()], { colour: "gold" }); a.line([[0, 0], [end, end]], { dash: true, width: 2 }); }
+      a.line(path(stress ? 3 : 4), { colour: "gold", width: 3 }); a.line(path(stress ? 0 : 1), { colour: "red", width: 3 });
+    },
+    legend: v => [["line", "red", "layer that forms under load"], ["line", "gold", "layer formed before the load"], ["dash", "ink", v.view === "stress" ? "mean stress [[$meanstress]]" : "creep strain of the section without a layer"], ...(v.rho < 1 ? [] : [v.view === "stress" ? ["area", "red", "limits of Theorem 2 for the layer that forms under load"] : ["area", "gold", "limit of Theorem 4 for the layer formed before the load"]])],
+    values: v => { const r = sequence(v, [0, +v.end]), e = last(r.states), less = e[2] - e[1]; return [[num(e[1], 3), "creep strain of the layer that forms under load, at the end, over [[$meanstress]]/[[$E]]_{B}"], [num(e[4], 3), "creep strain of the layer formed before the load"], [num(less, 3), "lag of the first behind the strain of the section"], ...(v.rho < 1 ? [] : [[up(r.limit * (1 - 1 / v.mu), 3), "limit of Theorem 4 for the difference of the two creep strains"]])]; },
+    caption: v => "Calculation: numerical solution of [[:rate]] for a section that stays straight, with the Norton law and one exponent. Modulus and creep rate of the first layer change from those of the bulk to those of the finished layer in the given time. Time is measured by the creep strain of the section without a layer." + (v.rho < 1 ? " With [[$strengthratio]] < 1 the finished layer creeps faster than the bulk at equal stress. The conditions of Theorems 2 to 4 are broken: the stress of the layer falls below the mean stress, and the layer creeps more than the section without a layer." : shared(v.phi, v.mu) > shared(v.phi, v.rho) + 1e-9 ? " The layer formed before the load starts here above the steady stress. It can creep more than the section without a layer." : "")
+  });
+
+  /** A wall with a layer that grows from the surface: twelve fibres of a tenth of the depth of the layer, and the core. One modulus. Time as in `sequence`.
+   * States: stress of each fibre from the surface to the core. By the equal strains the creep strain of a fibre is the gained strain + 1 - its stress. */
+  const fibres = 12, thin = 0.25 / 3 / 10, areas = [...Array(fibres).fill(thin), 1 - fibres * thin], sumOf = f => areas.reduce((s, p, i) => s + p * f(i), 0);
+  const progress = (i, t, form) => i === fibres ? 0 : fit((Math.sqrt(Math.min(1, form ? t / form : 1)) * 1.2 - (i + 0.5) / 10) / 0.2, 0, 1);
+  function front({ rho, form, n = 10 }, times) {
+    const rates = (t, y) => { const r = areas.map((_, i) => reduced(rho, n, progress(i, t, form)) * y[i] ** n), e = sumOf(i => r[i]); return [...r.map(v => e - v), e]; };
+    return Book.solve(rates, [...areas.map(() => 1), 0], times);
+  }
+  Book.figure("layer-front", {
+    alt: "Stress over the depth of a wall while a layer grows from the surface into the bulk", height: 400,
+    controls: { t: { label: "Time [[$creeplaw]]_{c}([[$meanstress]]) [[$t]] [[$E]]/[[$meanstress]]", min: 0, max: 3, step: 0.05, value: 0.5 }, form: { label: "Time in which the layer reaches its depth", min: 0.1, max: 3, step: 0.1, value: 1 }, rho: { label: "Strength ratio [[$strengthratio]] of the finished layer", min: 1, max: 2.5, step: 0.05, value: 1.35 } },
+    draw({ t, form, rho }, g) {
+      const y = last(front({ rho, form }, [0, Math.max(t, 1e-9)])), top = rho > 1.7 ? 2.5 : 1.75, a = g.axes({ x: { from: 0, to: 1.5, ticks: Book.ticks(0, 0.5, 1), label: "depth over the final depth of the layer" }, y: { from: 0.5, to: top, ticks: Book.ticks(0.5, 1, 1.5, ...(top > 2 ? [2, 2.5] : [])), label: "stress over [[$meanstress]]" } });
+      for (let i = 0; i < fibres; i++) { const p = progress(i, t, form); if (p > 0) a.area([[i / 10, 0.5], [i / 10, 0.5 + 0.3 * p], [(i + 1) / 10, 0.5 + 0.3 * p], [(i + 1) / 10, 0.5]], { colour: "gold" }); }
+      a.across(1, { colour: "ink" }); a.line(stairs(areas.map((_, i) => [i / 10, i === fibres ? 1.5 : (i + 1) / 10, y[i]])), { colour: "red", width: 3 });
+    },
+    legend: () => [["line", "red", "stress of the fibres"], ["dash", "ink", "mean stress [[$meanstress]]"], ["area", "gold", "progress of carburisation, from none to complete at the height 0.8"]],
+    values: ({ t, form, rho }) => { const y = last(front({ rho, form }, [0, Math.max(t, 1e-9)])), gained = y[fibres + 1]; return [[num(y[0]), "stress at the surface over [[$meanstress]]"], [num(gained - (y[0] - 1), 3), "creep strain at the surface over [[$meanstress]]/[[$E]]"], [num(gained, 3), "strain gained by the section"], [num(t, 3), "creep strain of the section without a layer"]]; },
+    caption: () => "Calculation for a wall of 3 mm that stays straight, with a layer of 0.25 mm that grows with the square root of time. Norton law with [[$n]] = 10 for every fibre, one modulus. Within a front the creep rate changes from that of the bulk to that of the finished layer. Twelve fibres and the core, which extends beyond the graph."
+  });
+
+  if (typeof module !== "undefined") module.exports = { bars, pair, run, three, early, profile, meanOf, slices, ahead, sequence, front, areas };
 }

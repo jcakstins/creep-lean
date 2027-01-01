@@ -12320,6 +12320,19 @@
   "traps": [],
   "example": "Part1.Example.exists_applies"
  },
+ "Part1.damageRate": {
+  "kind": "def",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Defs.lean",
+  "line": 165,
+  "doc": "**Damage rate** at stress `σ` for ductility exhaustion: `ε̇ / ε_f(ε̇, σ)` with `ε̇ = f(σ)`.\n`εf` is any ductility law taking (strain rate, stress). The theorems use it only where the\nductility is positive.",
+  "statement": "Part1.damageRate (εf : ℝ → ℝ → ℝ) (f : ℝ → ℝ) (σ : ℝ) : ℝ :=\n  f σ / εf (f σ) σ",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": "Part1.Example.damage_applies"
+ },
  "Part1.norton": {
   "kind": "def",
   "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Defs.lean",
@@ -12333,6 +12346,19 @@
   ],
   "example": "Part1.Example.norton_two"
  },
+ "Part1.smde": {
+  "kind": "def",
+  "file": "series/papers/part-1-elastic-follow-up/lean/Part1/Defs.lean",
+  "line": 142,
+  "doc": "**SMDE ductility** (stress-modified ductility exhaustion) in its transition regime, without\nshelves: `ε_f = C · ε̇^n₁ · σ^(−m₁)`. `C` lumps the temperature term at a fixed temperature.\nTypically `n₁ > 0` (ductility rises with strain rate) and `m₁ ≥ 0` (ductility falls with\nstress). `m₁ = 0` gives a purely rate-based ductility curve.",
+  "statement": "Part1.smde (C n₁ m₁ rate σ : ℝ) : ℝ :=\n  C * rate ^ n₁ * σ ^ (-m₁)",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "real power"
+  ],
+  "example": "Part1.Example.damage_applies"
+ },
  "Part2.Example.bounds_apply": {
   "kind": "theorem",
   "file": "series/papers/part-2-two-material-creep/lean/Part2/Example.lean",
@@ -12345,6 +12371,20 @@
    "t ∈ Set.Icc 0 T"
   ],
   "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part2.Example.coefficient_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-2-two-material-creep/lean/Part2/Example.lean",
+  "line": 712,
+  "doc": "`G3`: the mean coefficient is 5/8, and the strength that belongs to it is below 3/2.",
+  "statement": "Part2.Example.coefficient_applies : (5 / 8) ^ (-(1 / 2)) ≤ 3 / 2 ∧ 4 / 9 ≤ 5 / 8",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "real power",
    "division"
   ],
   "example": ""
@@ -12509,6 +12549,35 @@
   ],
   "needs": [],
   "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part2.Example.slice_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-2-two-material-creep/lean/Part2/Example.lean",
+  "line": 704,
+  "doc": "`G2`: the slice of the strength 2 carries 4/3 times the stress of the uniform layer.",
+  "statement": "Part2.Example.slice_applies : 4 / 5 * 2 = 2 / (3 / 2) * (4 / 5 * (3 / 2))",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part2.Example.slices": {
+  "kind": "theorem",
+  "file": "series/papers/part-2-two-material-creep/lean/Part2/Example.lean",
+  "line": 682,
+  "doc": "`G1`, `M4` and `G5`: slices of the strengths 1 and 2 beside a bulk of the strength 1, under the\nmean stress 1. The slices carry 4/5 and 8/5, the uniform layer 6/5, and the bulk 4/5 in both. Every\nbar creeps at the rate `(4/5)²`.",
+  "statement": "Part2.Example.slices :\n  (1 / 4 * (4 / 5 * 1) + 1 / 4 * (4 / 5 * 2) + 1 / 2 * (4 / 5) = 1 ∧\n      Part1.norton (1 / 4) 2 (4 / 5 * 2) = (4 / 5) ^ 2) ∧\n    ((1 / 4 + 1 / 4) * (4 / 5 * (3 / 2)) + 1 / 2 * (4 / 5) = 1 ∧\n        Part1.norton (4 / 9) 2 (4 / 5 * (3 / 2)) = (4 / 5) ^ 2) ∧\n      Part1.norton 1 2 (4 / 5) = (4 / 5) ^ 2",
+  "rests": [
+   "Part1.norton"
+  ],
+  "needs": [],
+  "traps": [
+   "real power",
    "division"
   ],
   "example": ""
@@ -12816,6 +12885,21 @@
   ],
   "example": ""
  },
+ "Part2.equivalentCoefficient": {
+  "kind": "def",
+  "file": "series/papers/part-2-two-material-creep/lean/Part2/Graded.lean",
+  "line": 47,
+  "doc": "The creep coefficient of the uniform layer whose strength is the mean strength.",
+  "statement": "Part2.equivalentCoefficient.{u_1} {ι : Type u_1} [Fintype ι] (φ A : ι → ℝ) (n : ℝ) : ℝ :=\n  Part2.meanStrength φ A n ^ (-n)",
+  "rests": [
+   "Part2.meanStrength"
+  ],
+  "needs": [],
+  "traps": [
+   "real power"
+  ],
+  "example": "Part2.Example.mean_coefficient"
+ },
  "Part2.followUp": {
   "kind": "def",
   "file": "series/papers/part-2-two-material-creep/lean/Part2/TwoBar.lean",
@@ -12852,6 +12936,42 @@
    "division"
   ],
   "example": ""
+ },
+ "Part2.meanStrength": {
+  "kind": "def",
+  "file": "series/papers/part-2-two-material-creep/lean/Part2/Graded.lean",
+  "line": 43,
+  "doc": "The area mean of the creep strengths `Aᵢ^(−1/n)` of the slices of a layer.",
+  "statement": "Part2.meanStrength.{u_1} {ι : Type u_1} [Fintype ι] (φ A : ι → ℝ) (n : ℝ) : ℝ :=\n  (∑ i, φ i * A i ^ (-(1 / n))) / ∑ i, φ i",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part2.Example.mean_strength"
+ },
+ "Part2.mean_coefficient_understates": {
+  "kind": "theorem",
+  "file": "series/papers/part-2-two-material-creep/lean/Part2/Graded.lean",
+  "line": 158,
+  "doc": "**G3 (averaging the creep coefficient makes the layer look weaker).** The uniform layer\nwhose coefficient is the area mean of the coefficients `Aᵢ` is never stronger than the\nequivalent uniform layer, for any grading: its strength is at most the mean strength, and the\nequivalent coefficient is at most the mean coefficient.",
+  "statement": "Part2.mean_coefficient_understates.{u_1} {ι : Type u_1} [Fintype ι] [Nonempty ι] {φ A : ι → ℝ}\n  {n : ℝ} (hφ : ∀ (i : ι), 0 < φ i) (hA : ∀ (i : ι), 0 < A i) (hn : 0 < n) :\n  ((∑ i, φ i * A i) / ∑ i, φ i) ^ (-(1 / n)) ≤ Part2.meanStrength φ A n ∧\n    Part2.equivalentCoefficient φ A n ≤ (∑ i, φ i * A i) / ∑ i, φ i",
+  "rests": [
+   "Part2.meanStrength",
+   "Part2.equivalentCoefficient"
+  ],
+  "needs": [
+   "Nonempty ι",
+   "∀ (i : ι), 0 < φ i",
+   "∀ (i : ι), 0 < A i",
+   "0 < n"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part2.Example.coefficient_applies"
  },
  "Part2.nortonBars_steady": {
   "kind": "theorem",
@@ -12949,6 +13069,28 @@
   "needs": [],
   "traps": [],
   "example": "Part2.Example.steady"
+ },
+ "Part2.slice_stress_over_uniform": {
+  "kind": "theorem",
+  "file": "series/papers/part-2-two-material-creep/lean/Part2/Graded.lean",
+  "line": 132,
+  "doc": "**G2 (what the uniform layer cannot give: the stress within the layer).** In the steady\nstate the stress of slice `i` is the stress of the equivalent uniform layer times\n`κᵢ / mean κ`. Some slice is at or above the uniform stress: the strongest one is above it by\nthe ratio of the peak strength to the mean strength.",
+  "statement": "Part2.slice_stress_over_uniform.{u_1} {ι : Type u_1} [Fintype ι] [Nonempty ι] {φ A : ι → ℝ}\n  {n : ℝ} (hφ : ∀ (i : ι), 0 < φ i) (hA : ∀ (i : ι), 0 < A i) (hn : 0 < n) :\n  (∀ (i : ι) (r : ℝ),\n      r * A i ^ (-(1 / n)) =\n        A i ^ (-(1 / n)) / Part2.meanStrength φ A n *\n          (r * Part2.equivalentCoefficient φ A n ^ (-(1 / n)))) ∧\n    ∃ i, Part2.meanStrength φ A n ≤ A i ^ (-(1 / n))",
+  "rests": [
+   "Part2.meanStrength",
+   "Part2.equivalentCoefficient"
+  ],
+  "needs": [
+   "Nonempty ι",
+   "∀ (i : ι), 0 < φ i",
+   "∀ (i : ι), 0 < A i",
+   "0 < n"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part2.Example.slice_applies"
  },
  "Part2.startStress": {
   "kind": "def",
@@ -13214,6 +13356,802 @@
    "division"
   ],
   "example": "Part2.Example.time_gaining_applies"
+ },
+ "Part2.uniform_layer_in_section": {
+  "kind": "theorem",
+  "file": "series/papers/part-2-two-material-creep/lean/Part2/Graded.lean",
+  "line": 222,
+  "doc": "**G5 (the uniform layer in the whole section).** Let a section consist of a graded layer\n(slices with shares `φᵢ`, coefficients `Aᵢ`) and any number of other bars (`ψₖ`, `Bₖ`), under the\ntensile load `P`. With `r = P/(Σ φᵢ·κᵢ + Σ ψₖ·κₖ)`, the stresses `r·κ` carry the load and every bar\ncreeps at the rate `rⁿ`: they are the steady state (`M4`, `M4a`). Put the uniform layer of `G1` in\nthe place of the slices. The stresses `r·κ`, with the same `r`, are the steady state again. So the\ncreep rate, the stress `r·κₖ` of every other bar and the load of the layer are unchanged.",
+  "statement": "Part2.uniform_layer_in_section.{u_2, u_3} {ι : Type u_2} {κ : Type u_3} [Fintype ι] [Nonempty ι]\n  [Fintype κ] {φ A : ι → ℝ} {ψ B : κ → ℝ} {n P : ℝ} (hφ : ∀ (i : ι), 0 < φ i)\n  (hA : ∀ (i : ι), 0 < A i) (hψ : ∀ (k : κ), 0 < ψ k) (hB : ∀ (k : κ), 0 < B k) (hn : 0 < n)\n  (hP : 0 ≤ P) :\n  have r := P / (∑ i, φ i * A i ^ (-(1 / n)) + ∑ k, ψ k * B k ^ (-(1 / n)));\n  (∑ i, φ i * (r * A i ^ (-(1 / n))) + ∑ k, ψ k * (r * B k ^ (-(1 / n))) = P ∧\n      ∀ (i : ι), Part1.norton (A i) n (r * A i ^ (-(1 / n))) = r ^ n) ∧\n    ((∑ i, φ i) * (r * Part2.equivalentCoefficient φ A n ^ (-(1 / n))) +\n            ∑ k, ψ k * (r * B k ^ (-(1 / n))) =\n          P ∧\n        Part1.norton (Part2.equivalentCoefficient φ A n) n\n            (r * Part2.equivalentCoefficient φ A n ^ (-(1 / n))) =\n          r ^ n) ∧\n      ∀ (k : κ), Part1.norton (B k) n (r * B k ^ (-(1 / n))) = r ^ n",
+  "rests": [
+   "Part1.norton",
+   "Part2.meanStrength",
+   "Part2.equivalentCoefficient"
+  ],
+  "needs": [
+   "Nonempty ι",
+   "∀ (i : ι), 0 < φ i",
+   "∀ (i : ι), 0 < A i",
+   "∀ (k : κ), 0 < ψ k",
+   "∀ (k : κ), 0 < B k",
+   "0 < n",
+   "0 ≤ P"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part2.Example.slices"
+ },
+ "Part3.Example.creepStrain_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-3-layer-damage/lean/Part3/Example.lean",
+  "line": 33,
+  "doc": "`D1` for the layer: the strain gained by the bars, and the elastic strain the layer has shed.",
+  "statement": "Part3.Example.creepStrain_applies {t : ℝ} (ht : 0 ≤ t) :\n  t / 2 + 1 / 4 * (1 - Real.exp (-(2 / 3 * t))) =\n    t / 2 - 1 / 4 * (1 - Real.exp (-(2 / 3 * t))) - (1 / 2 * Real.exp (-(2 / 3 * t)) - 1 / 2)",
+  "rests": [],
+  "needs": [
+   "0 ≤ t"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part3.Example.damage_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-3-layer-damage/lean/Part3/Example.lean",
+  "line": 193,
+  "doc": "`D4`: the slice of the strength 2 carries 8/5 and creeps at the rate 16/25.",
+  "statement": "Part3.Example.damage_applies :\n  Part1.damageRate (Part1.smde 1 0 2) (Part1.norton (1 / 4) 2) (8 / 5) = 1024 / 625",
+  "rests": [
+   "Part1.norton",
+   "Part1.smde",
+   "Part1.damageRate"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part3.Example.layered_bar_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-3-layer-damage/lean/Part3/Example.lean",
+  "line": 271,
+  "doc": "`T1`, `T2` and `T5`: the bar has one steady state, and it is uniaxial.",
+  "statement": "Part3.Example.layered_bar_applies :\n  (Part3.Example.IsLayeredBar 0 0 (fun r => if r < 1 / 2 then 1 else 2) 0 fun r => -(r / 2)) ∧\n    ∀ (σr σt σz dσr u : ℝ → ℝ),\n      Part3.Example.IsLayeredBar σr σt σz dσr u →\n        ∀ r ∈ Set.Ioc 0 1 \\ {1 / 2}, σr r = 0 ∧ σt r = 0 ∧ σz r = if r < 1 / 2 then 1 else 2",
+  "rests": [
+   "Part3.Example.IsLayeredBar"
+  ],
+  "needs": [
+   "Part3.Example.IsLayeredBar σr σt σz dσr u",
+   "r ∈ Set.Ioc 0 1 \\ {1 / 2}"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part3.Example.measured_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-3-layer-damage/lean/Part3/Example.lean",
+  "line": 43,
+  "doc": "`D2` for the layer: its creep strain is ahead of the strain gained by 1/2, to within 1.",
+  "statement": "Part3.Example.measured_applies {t : ℝ} (ht : 0 ≤ t) :\n  |1 / 2 * (1 - Real.exp (-(2 / 3 * t))) - 1 / 2| ≤ 1",
+  "rests": [],
+  "needs": [
+   "0 ≤ t"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part3.Example.order_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-3-layer-damage/lean/Part3/Example.lean",
+  "line": 53,
+  "doc": "`D3`: the bulk has the ductility 1 and the layer 3. When the creep strain of the layer has\nreached 3, that of the bulk has reached 1, although the layer is three times as strong.",
+  "statement": "Part3.Example.order_applies {t : ℝ} (ht : 0 ≤ t)\n  (h : 3 ≤ t / 2 + 1 / 4 * (1 - Real.exp (-(2 / 3 * t)))) :\n  1 ≤ t / 2 - 3 / 4 * (1 - Real.exp (-(2 / 3 * t)))",
+  "rests": [],
+  "needs": [
+   "0 ≤ t",
+   "3 ≤ t / 2 + 1 / 4 * (1 - Real.exp (-(2 / 3 * t)))"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part3.Example.rates": {
+  "kind": "theorem",
+  "file": "series/papers/part-3-layer-damage/lean/Part3/Example.lean",
+  "line": 202,
+  "doc": "`D5` and `D6`: beside a bulk of the strength 1 and the share 1/2, under the mean stress 1, that\nslice is damaged 16/9 times as fast as the uniform layer of the same mean strength, which carries\n6/5.",
+  "statement": "Part3.Example.rates :\n  Part1.damageRate (Part1.smde 1 0 2) (Part1.norton (1 / 4) 2) (8 / 5) =\n    16 / 9 * Part1.damageRate (Part1.smde 1 0 2) (Part1.norton (4 / 9) 2) (6 / 5)",
+  "rests": [
+   "Part1.norton",
+   "Part1.smde",
+   "Part1.damageRate"
+  ],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part3.bar_steady_uniaxial_full": {
+  "kind": "theorem",
+  "file": "series/papers/part-3-layer-damage/lean/Part3/RoundBar.lean",
+  "line": 198,
+  "doc": "**T5 (the steady state of a round bar is uniaxial, from the full equations).** A solid bar of\nradius `b` creeps steadily at the axial rate `e`. At the radius `r` the creep rates follow the\nLevy-Mises rule with the factor `lam r > 0`, that is `lam·(σ − σm)` for each principal stress\nwith the mean stress `σm = (σr + σt + σz)/3`. The radial and hoop rates come from the radial\nvelocity `u`, as `u'` and `u/r`, and the axial rate is `e` at every radius. With equilibrium and\nan unloaded surface the radial and hoop stresses are zero. The creep law may jump at countably many\nradii `J`, as at the edge of a layer: there only the velocity and the radial stress have to be\ncontinuous. The equality of the radial and hoop rates that `T2` assumes is a consequence.",
+  "statement": "Part3.bar_steady_uniaxial_full {b e : ℝ} {σr σt σz dσr lam u : ℝ → ℝ} {J : Set ℝ}\n  (hJ : J.Countable) (hcont : ContinuousOn σr (Set.Ioc 0 b))\n  (hσ : ∀ r ∈ Set.Ioo 0 b \\ J, HasDerivAt σr (dσr r) r)\n  (heq : ∀ r ∈ Set.Ioo 0 b \\ J, r * dσr r = σt r - σr r) (hfree : σr b = 0)\n  (hlam : ∀ r ∈ Set.Ioc 0 b \\ J, 0 < lam r) (hu : ContinuousOn u (Set.Icc 0 b))\n  (hradial : ∀ r ∈ Set.Ioo 0 b \\ J, HasDerivAt u (lam r * (σr r - (σr r + σt r + σz r) / 3)) r)\n  (hhoop : ∀ r ∈ Set.Ioc 0 b \\ J, u r / r = lam r * (σt r - (σr r + σt r + σz r) / 3))\n  (haxial : ∀ r ∈ Set.Ioc 0 b \\ J, e = lam r * (σz r - (σr r + σt r + σz r) / 3)) :\n  (∀ r ∈ Set.Ioc 0 b, σr r = 0) ∧ ∀ r ∈ Set.Ioc 0 b \\ J, σt r = 0",
+  "rests": [],
+  "needs": [
+   "J.Countable",
+   "ContinuousOn σr (Set.Ioc 0 b)",
+   "∀ r ∈ Set.Ioo 0 b \\ J, HasDerivAt σr (dσr r) r",
+   "∀ r ∈ Set.Ioo 0 b \\ J, r * dσr r = σt r - σr r",
+   "σr b = 0",
+   "∀ r ∈ Set.Ioc 0 b \\ J, 0 < lam r",
+   "ContinuousOn u (Set.Icc 0 b)",
+   "∀ r ∈ Set.Ioo 0 b \\ J, HasDerivAt u (lam r * (σr r - (σr r + σt r + σz r) / 3)) r",
+   "∀ r ∈ Set.Ioc 0 b \\ J, u r / r = lam r * (σt r - (σr r + σt r + σz r) / 3)",
+   "∀ r ∈ Set.Ioc 0 b \\ J, e = lam r * (σz r - (σr r + σt r + σz r) / 3)",
+   "r ∈ Set.Ioc 0 b",
+   "r ∈ Set.Ioc 0 b \\ J"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part3.Example.layered_bar_applies"
+ },
+ "Part3.bars_creepStrain_eq": {
+  "kind": "theorem",
+  "file": "series/papers/part-3-layer-damage/lean/Part3/Damage.lean",
+  "line": 47,
+  "doc": "**D1 (the creep strain of a slice, from the strain of the specimen).** The creep strain of\nbar `i` is the total strain gained since the start of the dwell, which is what a creep test on\nthe whole section records, plus the elastic strain the bar has shed:\n\n    cᵢ(t) = ε(t) − ε(0) − (σᵢ(t) − σᵢ(0))/Eᵢ.",
+  "statement": "Part3.bars_creepStrain_eq.{u_1} {ι : Type u_1} [Fintype ι] {E φ m : ι → ℝ} {f : ι → ℝ → ℝ}\n  {P T : ℝ} {ε : ℝ → ℝ} {σ c : ι → ℝ → ℝ} (h : Part2.IsBars E φ f P m T ε σ c) (i : ι) {t : ℝ}\n  (ht : t ∈ Set.Icc 0 T) : c i t = ε t - ε 0 - (σ i t - σ i 0) / E i",
+  "rests": [
+   "Part2.IsBars"
+  ],
+  "needs": [
+   "Part2.IsBars E φ f P m T ε σ c",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part3.Example.creepStrain_applies"
+ },
+ "Part3.bars_creepStrain_near_measured": {
+  "kind": "theorem",
+  "file": "series/papers/part-3-layer-damage/lean/Part3/Damage.lean",
+  "line": 62,
+  "doc": "**D2 (the specimen records the creep strain of every slice, to within the allowance).**\nUnder the conditions of `M1`, at every instant the creep strain of bar `i` differs from the\nstrain the specimen has gained since loading by the bar's start over-strain, to within\n`hi − lo`:\n\n    |cᵢ(t) − (ε(t) − ε(0)) − (σᵢ(0) − sᵢ)/Eᵢ| ≤ hi − lo.",
+  "statement": "Part3.bars_creepStrain_near_measured.{u_1} {ι : Type u_1} [Fintype ι] {E φ s m : ι → ℝ}\n  {f : ι → ℝ → ℝ} {P T r lo hi : ℝ} {ε : ℝ → ℝ} {σ c : ι → ℝ → ℝ} [Nonempty ι]\n  (hE : ∀ (i : ι), 0 < E i) (hφ : ∀ (i : ι), 0 < φ i) (hf : ∀ (i : ι), Monotone (f i))\n  (hs : ∑ i, φ i * s i = P) (hr : ∀ (i : ι), f i (s i) = r)\n  (hlo : ∀ (j : ι), lo ≤ Part2.overStrain E s σ j)\n  (hhi : ∀ (j : ι), Part2.overStrain E s σ j ≤ hi) (h : Part2.IsBars E φ f P m T ε σ c) (i : ι)\n  (t : ℝ) : t ∈ Set.Icc 0 T → |c i t - (ε t - ε 0) - Part2.overStrain E s σ i| ≤ hi - lo",
+  "rests": [
+   "Part2.IsBars",
+   "Part2.overStrain"
+  ],
+  "needs": [
+   "Nonempty ι",
+   "∀ (i : ι), 0 < E i",
+   "∀ (i : ι), 0 < φ i",
+   "∀ (i : ι), Monotone (f i)",
+   "∑ i, φ i * s i = P",
+   "∀ (i : ι), f i (s i) = r",
+   "∀ (j : ι), lo ≤ Part2.overStrain E s σ j",
+   "∀ (j : ι), Part2.overStrain E s σ j ≤ hi",
+   "Part2.IsBars E φ f P m T ε σ c",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [],
+  "example": "Part3.Example.measured_applies"
+ },
+ "Part3.bars_damage_order": {
+  "kind": "theorem",
+  "file": "series/papers/part-3-layer-damage/lean/Part3/Damage.lean",
+  "line": 82,
+  "doc": "**D3 (when slices crack in the order of their ductilities).** Under the conditions of `M1`, let\neach bar have a creep ductility `d i` that does not depend on stress or rate, so that its\ndamage is `cᵢ/dᵢ`. If the ductility of bar `i` is below that of bar `j` by at least twice the\nallowance `hi − lo`, then bar `i` has reached unit damage by the time bar `j` does:\n\n    dᵢ + 2·(hi − lo) ≤ dⱼ  and  dⱼ ≤ cⱼ(t)   imply   dᵢ ≤ cᵢ(t).\n\nThe creep strengths of the bars enter only through the allowance.",
+  "statement": "Part3.bars_damage_order.{u_1} {ι : Type u_1} [Fintype ι] {E φ s m d : ι → ℝ} {f : ι → ℝ → ℝ}\n  {P T r lo hi : ℝ} {ε : ℝ → ℝ} {σ c : ι → ℝ → ℝ} [Nonempty ι] (hE : ∀ (i : ι), 0 < E i)\n  (hφ : ∀ (i : ι), 0 < φ i) (hf : ∀ (i : ι), Monotone (f i)) (hs : ∑ i, φ i * s i = P)\n  (hr : ∀ (i : ι), f i (s i) = r) (hlo : ∀ (j : ι), lo ≤ Part2.overStrain E s σ j)\n  (hhi : ∀ (j : ι), Part2.overStrain E s σ j ≤ hi) (h : Part2.IsBars E φ f P m T ε σ c) {i j : ι}\n  (hd : d i + 2 * (hi - lo) ≤ d j) (t : ℝ) : t ∈ Set.Icc 0 T → d j ≤ c j t → d i ≤ c i t",
+  "rests": [
+   "Part2.IsBars",
+   "Part2.overStrain"
+  ],
+  "needs": [
+   "Nonempty ι",
+   "∀ (i : ι), 0 < E i",
+   "∀ (i : ι), 0 < φ i",
+   "∀ (i : ι), Monotone (f i)",
+   "∑ i, φ i * s i = P",
+   "∀ (i : ι), f i (s i) = r",
+   "∀ (j : ι), lo ≤ Part2.overStrain E s σ j",
+   "∀ (j : ι), Part2.overStrain E s σ j ≤ hi",
+   "Part2.IsBars E φ f P m T ε σ c",
+   "d i + 2 * (hi - lo) ≤ d j",
+   "t ∈ Set.Icc 0 T",
+   "d j ≤ c j t"
+  ],
+  "traps": [],
+  "example": "Part3.Example.order_applies"
+ },
+ "Part3.graded_section_against_uniform": {
+  "kind": "theorem",
+  "file": "series/papers/part-3-layer-damage/lean/Part3/Damage.lean",
+  "line": 174,
+  "doc": "**D6 (a graded layer and the uniform layer that replaces it, in one section).** A bulk of share\n`φB` and creep strength `κB = AB^(−1/n)` carries a layer cut into slices, and the section creeps\nsteadily under the mean stress `P`. With `κᵢ` the strengths of the slices and `κ̄` their area\nmean:\n\n* with the slices, the bulk at `R·κB` and slice `i` at `R·κᵢ` carry `P` and creep at one rate `Rⁿ`,\n  where `R = P/(φB·κB + Σ φᵢ·κᵢ)`;\n* with the uniform layer of strength `κ̄` and the same share, the bulk at the same `R·κB` and the\n  layer at `R·κ̄` carry `P` and creep at the same rate;\n* the stress of slice `i` is `κᵢ/κ̄` times that of the uniform layer, and with one\n  stress-modified ductility in the layer its damage rate is `(κᵢ/κ̄)^m₁` times that of the\n  uniform layer.",
+  "statement": "Part3.graded_section_against_uniform.{u_1} {ι : Type u_1} [Fintype ι] [Nonempty ι] {φ A : ι → ℝ}\n  {φB AB C n n₁ m₁ P R : ℝ} (hφ : ∀ (i : ι), 0 < φ i) (hA : ∀ (i : ι), 0 < A i) (hφB : 0 < φB)\n  (hAB : 0 < AB) (hC : 0 < C) (hn : 0 < n) (hP : 0 < P) (hm₁ : 0 ≤ m₁)\n  (hR : R = P / (φB * AB ^ (-(1 / n)) + ∑ i, φ i * A i ^ (-(1 / n)))) :\n  (φB * (R * AB ^ (-(1 / n))) + ∑ i, φ i * (R * A i ^ (-(1 / n))) = P ∧\n      Part1.norton AB n (R * AB ^ (-(1 / n))) = R ^ n ∧\n        ∀ (i : ι), Part1.norton (A i) n (R * A i ^ (-(1 / n))) = R ^ n) ∧\n    (φB * (R * AB ^ (-(1 / n))) + (∑ i, φ i) * (R * Part2.meanStrength φ A n) = P ∧\n        Part1.norton (Part2.equivalentCoefficient φ A n) n (R * Part2.meanStrength φ A n) =\n          R ^ n) ∧\n      ∀ (i : ι),\n        R * A i ^ (-(1 / n)) / (R * Part2.meanStrength φ A n) =\n            A i ^ (-(1 / n)) / Part2.meanStrength φ A n ∧\n          Part1.damageRate (Part1.smde C n₁ m₁) (Part1.norton (A i) n) (R * A i ^ (-(1 / n))) =\n            (A i ^ (-(1 / n)) / Part2.meanStrength φ A n) ^ m₁ *\n              Part1.damageRate (Part1.smde C n₁ m₁)\n                (Part1.norton (Part2.equivalentCoefficient φ A n) n)\n                (R * Part2.meanStrength φ A n)",
+  "rests": [
+   "Part1.norton",
+   "Part1.smde",
+   "Part1.damageRate",
+   "Part2.meanStrength",
+   "Part2.equivalentCoefficient"
+  ],
+  "needs": [
+   "Nonempty ι",
+   "∀ (i : ι), 0 < φ i",
+   "∀ (i : ι), 0 < A i",
+   "0 < φB",
+   "0 < AB",
+   "0 < C",
+   "0 < n",
+   "0 < P",
+   "0 ≤ m₁",
+   "R = P / (φB * AB ^ (-(1 / n)) + ∑ i, φ i * A i ^ (-(1 / n)))"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part3.Example.rates"
+ },
+ "Part3.norton_smde_steady_damageRate": {
+  "kind": "theorem",
+  "file": "series/papers/part-3-layer-damage/lean/Part3/Damage.lean",
+  "line": 127,
+  "doc": "**D4 (stress-modified ductility: damage rate in the steady state).** With Norton creep\n`Aᵢ·σⁿ` and the stress-modified ductility `Cᵢ·ε̇^n₁·σ^(−m₁)` in every bar, in the steady state\nof `M4` (stress `r·κᵢ`, with `κᵢ = Aᵢ^(−1/n)` and `r` the reference stress) the damage rate of\nbar `i` is\n\n    (rⁿ)^(1−n₁) · r^m₁ · κᵢ^m₁ / Cᵢ.\n\nOnly `κᵢ^m₁ / Cᵢ` differs between bars. With one ductility constant in every bar the damage\nrates stand in the ratio of the creep strengths to the power `m₁`.",
+  "statement": "Part3.norton_smde_steady_damageRate.{u_1} {ι : Type u_1} {A C : ι → ℝ} {n n₁ m₁ r : ℝ}\n  (hA : ∀ (i : ι), 0 < A i) (hC : ∀ (i : ι), 0 < C i) (hn : 0 < n) (hr : 0 < r) (i : ι) :\n  Part1.damageRate (Part1.smde (C i) n₁ m₁) (Part1.norton (A i) n) (r * A i ^ (-(1 / n))) =\n    (r ^ n) ^ (1 - n₁) * r ^ m₁ * ((A i ^ (-(1 / n))) ^ m₁ / C i)",
+  "rests": [
+   "Part1.norton",
+   "Part1.smde",
+   "Part1.damageRate"
+  ],
+  "needs": [
+   "∀ (i : ι), 0 < A i",
+   "∀ (i : ι), 0 < C i",
+   "0 < n",
+   "0 < r"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part3.Example.damage_applies"
+ },
+ "Part3.uniform_layer_damage_understates": {
+  "kind": "theorem",
+  "file": "series/papers/part-3-layer-damage/lean/Part3/Damage.lean",
+  "line": 145,
+  "doc": "**D5 (the uniform layer understates the damage rate where the layer is strongest).** Under\nthe conditions of `G1`, with one ductility constant `C` in the layer, the steady-state damage\nrate of slice `i` is the damage rate of the equivalent uniform layer times `(κᵢ / mean κ)^m₁`.\nFor `m₁ ≥ 0` the factor is at least one in the strongest slice: it is damaged at least as fast as\nthe uniform layer says.",
+  "statement": "Part3.uniform_layer_damage_understates.{u_1} {ι : Type u_1} [Fintype ι] [Nonempty ι] {φ A : ι → ℝ}\n  {C n n₁ m₁ r : ℝ} (hφ : ∀ (i : ι), 0 < φ i) (hA : ∀ (i : ι), 0 < A i) (hC : 0 < C) (hn : 0 < n)\n  (hr : 0 < r) (hm₁ : 0 ≤ m₁) :\n  (∀ (i : ι),\n      Part1.damageRate (Part1.smde C n₁ m₁) (Part1.norton (A i) n) (r * A i ^ (-(1 / n))) =\n        (A i ^ (-(1 / n)) / Part2.meanStrength φ A n) ^ m₁ *\n          Part1.damageRate (Part1.smde C n₁ m₁)\n            (Part1.norton (Part2.equivalentCoefficient φ A n) n)\n            (r * Part2.equivalentCoefficient φ A n ^ (-(1 / n)))) ∧\n    ∀ (i : ι),\n      (∀ (j : ι), A j ^ (-(1 / n)) ≤ A i ^ (-(1 / n))) →\n        1 ≤ (A i ^ (-(1 / n)) / Part2.meanStrength φ A n) ^ m₁",
+  "rests": [
+   "Part1.norton",
+   "Part1.smde",
+   "Part1.damageRate",
+   "Part2.meanStrength",
+   "Part2.equivalentCoefficient"
+  ],
+  "needs": [
+   "Nonempty ι",
+   "∀ (i : ι), 0 < φ i",
+   "∀ (i : ι), 0 < A i",
+   "0 < C",
+   "0 < n",
+   "0 < r",
+   "0 ≤ m₁",
+   "∀ (j : ι), A j ^ (-(1 / n)) ≤ A i ^ (-(1 / n))"
+  ],
+  "traps": [
+   "real power",
+   "division"
+  ],
+  "example": "Part3.Example.rates"
+ },
+ "Part8.Example.creep_le_plain_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/Example.lean",
+  "line": 154,
+  "doc": "The conditions of `W12` hold for the layer that forms.",
+  "statement": "Part8.Example.creep_le_plain_applies (T t : ℝ) :\n  t ∈ Set.Icc 0 T →\n    Part8.Example.formingCreep t - Part8.Example.formingCreep 0 ≤\n        Part8.Example.formingStrain t - Part8.Example.formingStrain 0 ∧\n      Part8.Example.formingStrain t - Part8.Example.formingStrain 0 ≤ t * 1",
+  "rests": [
+   "Part8.Example.formingCreep",
+   "Part8.Example.formingStrain"
+  ],
+  "needs": [
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [],
+  "example": ""
+ },
+ "Part8.Example.damage_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/Example.lean",
+  "line": 161,
+  "doc": "The conditions of `W13` hold for the layer that forms, with the ductility `δ`.",
+  "statement": "Part8.Example.damage_applies {T δ : ℝ} (hT : 0 ≤ T) (hδ : 0 < δ) :\n  Part8.Example.formingCreep T / δ - Part8.Example.formingCreep 0 / δ ≤\n      (Part8.Example.formingStrain T - Part8.Example.formingStrain 0) / δ ∧\n    Part8.Example.formingCreep T / δ - Part8.Example.formingCreep 0 / δ ≤ T * 1 / δ",
+  "rests": [
+   "Part8.Example.formingCreep",
+   "Part8.Example.formingStrain"
+  ],
+  "needs": [
+   "0 ≤ T",
+   "0 < δ"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part8.Example.excess_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/Example.lean",
+  "line": 182,
+  "doc": "The conditions of `W14` hold for `formed` and `finished`.",
+  "statement": "Part8.Example.excess_applies (T t : ℝ) :\n  t ∈ Set.Icc 0 T →\n    Part8.Example.layerStress 1 t ≤ 3 / 2 ∧\n      Part8.Example.formedCreep t - Part8.Example.formedCreep 0 ≤ t / 2 - 0 / 2 ∧\n        t / 2 - 0 / 2 - (Part8.Example.formedCreep t - Part8.Example.formedCreep 0) ≤\n          (1 / 3 + 1 * (1 / 2) / (1 - 1 / 2)) * (3 / 2 - Part8.Example.layerStress 1 0)",
+  "rests": [
+   "Part8.Example.layerStress",
+   "Part8.Example.formedCreep"
+  ],
+  "needs": [
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part8.Example.fastest_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/Example.lean",
+  "line": 331,
+  "doc": "The conditions of `W24` hold for `soft`: no metal creeps faster than twice its stress.",
+  "statement": "Part8.Example.fastest_applies (T t : ℝ) :\n  t ∈ Set.Icc 0 T → Part8.Example.softCreep t - Part8.Example.softCreep 0 ≤ t * (2 * 1)",
+  "rests": [
+   "Part8.Example.softCreep"
+  ],
+  "needs": [
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [],
+  "example": ""
+ },
+ "Part8.Example.finished_creep_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/Example.lean",
+  "line": 218,
+  "doc": "The conditions of `W26` hold for `formed`: its layer starts below its steady stress.",
+  "statement": "Part8.Example.finished_creep_applies (T t : ℝ) :\n  t ∈ Set.Icc 0 T →\n    Part8.Example.layerStress 1 0 ≤ Part8.Example.layerStress 1 t ∧\n      Part8.Example.formedCreep t - Part8.Example.formedCreep 0 ≤ t / 2 - 0 / 2 ∧\n        t / 2 - 0 / 2 ≤ t * 1",
+  "rests": [
+   "Part8.Example.layerStress",
+   "Part8.Example.formedCreep"
+  ],
+  "needs": [
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part8.Example.lag_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/Example.lean",
+  "line": 146,
+  "doc": "The conditions of `W11` hold for the layer that forms.",
+  "statement": "Part8.Example.lag_applies (T t : ℝ) :\n  t ∈ Set.Icc 0 T →\n    Part8.Example.formingStrain t - Part8.Example.formingStrain 0 -\n        (Part8.Example.formingCreep t - Part8.Example.formingCreep 0) ∈\n      Set.Icc (Part8.Example.compliance t * (Part8.Example.layerStress (1 / 2) t - 1))\n        (Part8.Example.compliance 0 * (3 / 2 - 1) -\n          Part8.Example.compliance t * (3 / 2 - Part8.Example.layerStress (1 / 2) t))",
+  "rests": [
+   "Part8.Example.compliance",
+   "Part8.Example.layerStress",
+   "Part8.Example.formingCreep",
+   "Part8.Example.formingStrain"
+  ],
+  "needs": [
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part8.Example.slowest_fibre_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/Example.lean",
+  "line": 363,
+  "doc": "The conditions of `W16` hold for two fibres that follow different Norton laws.",
+  "statement": "Part8.Example.slowest_fibre_applies (T t : ℝ) :\n  t ∈ Set.Icc 0 T →\n    (∀ (j : Fin 2),\n        0 ≤ Part8.Example.fibreStress j t ∧\n          Part8.Example.fibreStress j t ≤ Part8.Example.fibreStress 0 t) ∧\n      1 ≤ Part8.Example.fibreStress 0 t ∧\n        Part8.Example.fibreStress 1 t ≤ 1 ∧\n          Part8.Example.fibreCreep 0 t ≤\n              Part8.Example.fibreStrain t - Part8.Example.fibreStrain 0 ∧\n            Part8.Example.fibreStrain t - Part8.Example.fibreStrain 0 ≤ t * 1",
+  "rests": [
+   "Part8.Example.layerStress",
+   "Part8.Example.fibreStress",
+   "Part8.Example.fibreCreep",
+   "Part8.Example.fibreStrain"
+  ],
+  "needs": [
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [],
+  "example": ""
+ },
+ "Part8.Example.stress_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/Example.lean",
+  "line": 136,
+  "doc": "The conditions of `W10` hold for the layer that forms.",
+  "statement": "Part8.Example.stress_applies (T t : ℝ) :\n  t ∈ Set.Icc 0 T → Part8.Example.layerStress (1 / 2) t ∈ Set.Icc 1 (3 / 2)",
+  "rests": [
+   "Part8.Example.layerStress"
+  ],
+  "needs": [
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part8.Example.lag_applies"
+ },
+ "Part8.Example.whole_life_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/Example.lean",
+  "line": 195,
+  "doc": "The conditions of `W15` hold for `forming` and `finished`.",
+  "statement": "Part8.Example.whole_life_applies (T t : ℝ) :\n  t ∈ Set.Icc 0 T →\n    Part8.Example.layerStress (1 / 2) t ≤ 3 / 2 ∧\n      t / 2 - 0 / 2 - (Part8.Example.formingCreep t - Part8.Example.formingCreep 0) ≤\n        (1 / 3 + 1 * (1 / 2) / (1 - 1 / 2)) * (3 / 2 - 1) +\n          (Part8.Example.compliance 0 - 1 / 3) * (3 / 2 - 1)",
+  "rests": [
+   "Part8.Example.compliance",
+   "Part8.Example.layerStress",
+   "Part8.Example.formingCreep"
+  ],
+  "needs": [
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part8.Example.yield_applies": {
+  "kind": "theorem",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/Example.lean",
+  "line": 272,
+  "doc": "The conditions of `W25` hold for `forming` and `flowing_again`. The load alone would flow the\nmetal by 1/2, and none of that had come before the layer relaxed.",
+  "statement": "Part8.Example.yield_applies (T t : ℝ) :\n  t ∈ Set.Icc 0 T →\n    Part8.Example.layerStress (1 / 2) t ≤ Part8.Example.fallingStress t ∧\n      Part8.Example.fallingCreep t - Part8.Example.fallingCreep 0 -\n          (Part8.Example.formingCreep t - Part8.Example.formingCreep 0) ≤\n        (1 / 3 + 1 * (1 / 2) / (1 - 1 / 2)) * (Part8.Example.fallingStress 0 - 1) +\n            (Part8.Example.compliance 0 - 1 / 3) * (3 / 2 - 1) +\n          (1 / 2 - Part8.Example.secondFlow 0)",
+  "rests": [
+   "Part8.Example.compliance",
+   "Part8.Example.layerStress",
+   "Part8.Example.formingCreep",
+   "Part8.Example.fallingStress",
+   "Part8.Example.fallingCreep",
+   "Part8.Example.secondFlow"
+  ],
+  "needs": [
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": ""
+ },
+ "Part8.IsLayered": {
+  "kind": "structure",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/Layer.lean",
+  "line": 22,
+  "doc": "**A section in tension with a layer that changes under load.** The metal has the share `1 - φ`\nof the area and the layer the share `φ`. Both have the strain `ε` of the section and together carry\nthe mean stress `P`. `κB t` and `κL t` are one over the moduli at the time `t`, `rB` and `rL` the\nrates of the strain that is not elastic, creep and plastic strain together, `v` the stress rate of\nthe layer and `e` the strain rate of the section. New stiffness forms free of stress, so the elastic\nstrain rate is `κL t * v t`. If the layer forms after the load, both are the same metal when it is\napplied, and `σL 0 = P`.",
+  "statement": "Part8.IsLayered (φ P T : ℝ) (κB κL ε e σB σL v rB rL : ℝ → ℝ) : Prop where\n  share : φ ∈ Set.Ioo 0 1\n  posB : ∀ (t : ℝ), 0 < κB t\n  posL : ∀ (t : ℝ), 0 < κL t\n  equil : ∀ t ∈ Set.Icc 0 T, (1 - φ) * σB t + φ * σL t = P\n  contε : ContinuousOn ε (Set.Icc 0 T)\n  contσ : ContinuousOn σL (Set.Icc 0 T)\n  rateε : ∀ t ∈ Set.Ico 0 T, HasDerivWithinAt ε (e t) (Set.Ici t) t\n  rateσ : ∀ t ∈ Set.Ico 0 T, HasDerivWithinAt σL (v t) (Set.Ici t) t\n  layer : ∀ t ∈ Set.Ico 0 T, κL t * v t + rL t = e t\n  metal : ∀ t ∈ Set.Ico 0 T, κB t * (-φ * v t / (1 - φ)) + rB t = e t",
+  "rests": [],
+  "needs": [],
+  "traps": [
+   "division"
+  ],
+  "example": "Part8.Example.forming"
+ },
+ "Part8.IsLayered.creep_le_fastest": {
+  "kind": "theorem",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/Layer.lean",
+  "line": 248,
+  "doc": "**W24 (the usual assessment with the fastest metal).** The layer forms under load. Of the creep\nrates it is only known that neither metal strains faster than `F` at its stress. So the layer may\neven creep faster than the metal beside it. The creep strain of the layer is still at most that of\nthe fastest metal under the mean stress `P`.",
+  "statement": "Part8.IsLayered.creep_le_fastest {φ P T : ℝ} {κB κL ε e σB σL v rB rL F C : ℝ → ℝ}\n  (h : Part8.IsLayered φ P T κB κL ε e σB σL v rB rL) (h₀ : σL 0 = P) (hF : Monotone F)\n  (hB : ∀ t ∈ Set.Ico 0 T, rB t ≤ F (σB t)) (hL : ∀ t ∈ Set.Ico 0 T, rL t ≤ F (σL t))\n  (hκB : Antitone κB) (hκ : Antitone κL) (hC : ContinuousOn C (Set.Icc 0 T))\n  (hC' : ∀ t ∈ Set.Ico 0 T, HasDerivWithinAt C (rL t) (Set.Ici t) t) (t : ℝ) :\n  t ∈ Set.Icc 0 T → C t - C 0 ≤ t * F P",
+  "rests": [
+   "Part8.IsLayered"
+  ],
+  "needs": [
+   "Part8.IsLayered φ P T κB κL ε e σB σL v rB rL",
+   "σL 0 = P",
+   "Monotone F",
+   "∀ t ∈ Set.Ico 0 T, rB t ≤ F (σB t)",
+   "∀ t ∈ Set.Ico 0 T, rL t ≤ F (σL t)",
+   "Antitone κB",
+   "Antitone κL",
+   "ContinuousOn C (Set.Icc 0 T)",
+   "∀ t ∈ Set.Ico 0 T, HasDerivWithinAt C (rL t) (Set.Ici t) t",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [],
+  "example": "Part8.Example.fastest_applies"
+ },
+ "Part8.IsLayered.creep_le_plain": {
+  "kind": "theorem",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/Layer.lean",
+  "line": 145,
+  "doc": "**W12 (a layer that forms under load never creeps more than the plain metal would).** The same\nsection without a layer creeps at the rate `fB P` all the time. The creep strain of the layer is\nnever more than that, nor is the strain that the section gains.",
+  "statement": "Part8.IsLayered.creep_le_plain {φ P T s : ℝ} {κB κL ε e σB σL v rB rL fB C : ℝ → ℝ}\n  (h : Part8.IsLayered φ P T κB κL ε e σB σL v rB rL) (h₀ : σL 0 = P) (hfB : Monotone fB)\n  (hB : ∀ t ∈ Set.Ico 0 T, rB t = fB (σB t)) (hσ : ∀ t ∈ Set.Icc 0 T, σL t ∈ Set.Icc P s)\n  (hκB : Antitone κB) (hκ : Antitone κL) (hC : ContinuousOn C (Set.Icc 0 T))\n  (hC' : ∀ t ∈ Set.Ico 0 T, HasDerivWithinAt C (rL t) (Set.Ici t) t) (t : ℝ) :\n  t ∈ Set.Icc 0 T → C t - C 0 ≤ ε t - ε 0 ∧ ε t - ε 0 ≤ t * fB P",
+  "rests": [
+   "Part8.IsLayered"
+  ],
+  "needs": [
+   "Part8.IsLayered φ P T κB κL ε e σB σL v rB rL",
+   "σL 0 = P",
+   "Monotone fB",
+   "∀ t ∈ Set.Ico 0 T, rB t = fB (σB t)",
+   "∀ t ∈ Set.Icc 0 T, σL t ∈ Set.Icc P s",
+   "Antitone κB",
+   "Antitone κL",
+   "ContinuousOn C (Set.Icc 0 T)",
+   "∀ t ∈ Set.Ico 0 T, HasDerivWithinAt C (rL t) (Set.Ici t) t",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [],
+  "example": "Part8.Example.creep_le_plain_applies"
+ },
+ "Part8.IsLayered.damage": {
+  "kind": "theorem",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/Layer.lean",
+  "line": 196,
+  "doc": "**W13 (the damage of a layer that forms under load).** The creep rate `q` of the layer is at\nmost the rate `rL`, as plastic strain in tension only adds to it. The damage `D` rises at most at\nthe rate `q/δ`. That is so if `q` is not negative and the ductility of the layer, which may change\nwith time, stays at least `δ`. Then the creep damage of the layer is at most the strain\nthat the section has gained, over `δ`, and at most the creep strain of the same section without a\nlayer, over `δ`. So the usual assessment, that of the plain metal with the least ductility of the\nlayer, is safe for a layer that forms under load.",
+  "statement": "Part8.IsLayered.damage {φ P T s : ℝ} {κB κL ε e σB σL v rB rL fB C q D : ℝ → ℝ} {δ : ℝ}\n  (h : Part8.IsLayered φ P T κB κL ε e σB σL v rB rL) (h₀ : σL 0 = P) (hT : 0 ≤ T)\n  (hfB : Monotone fB) (hB : ∀ t ∈ Set.Ico 0 T, rB t = fB (σB t))\n  (hσ : ∀ t ∈ Set.Icc 0 T, σL t ∈ Set.Icc P s) (hκB : Antitone κB) (hκ : Antitone κL)\n  (hC : ContinuousOn C (Set.Icc 0 T))\n  (hC' : ∀ t ∈ Set.Ico 0 T, HasDerivWithinAt C (rL t) (Set.Ici t) t)\n  (hq : ∀ t ∈ Set.Ico 0 T, q t ≤ rL t) (hδ : 0 < δ) (hD : ContinuousOn D (Set.Icc 0 T))\n  (hD' : ∀ t ∈ Set.Ico 0 T, ∃ y ≤ q t / δ, HasDerivWithinAt D y (Set.Ici t) t) :\n  D T - D 0 ≤ (ε T - ε 0) / δ ∧ D T - D 0 ≤ T * fB P / δ",
+  "rests": [
+   "Part8.IsLayered"
+  ],
+  "needs": [
+   "Part8.IsLayered φ P T κB κL ε e σB σL v rB rL",
+   "σL 0 = P",
+   "0 ≤ T",
+   "Monotone fB",
+   "∀ t ∈ Set.Ico 0 T, rB t = fB (σB t)",
+   "∀ t ∈ Set.Icc 0 T, σL t ∈ Set.Icc P s",
+   "Antitone κB",
+   "Antitone κL",
+   "ContinuousOn C (Set.Icc 0 T)",
+   "∀ t ∈ Set.Ico 0 T, HasDerivWithinAt C (rL t) (Set.Ici t) t",
+   "∀ t ∈ Set.Ico 0 T, q t ≤ rL t",
+   "0 < δ",
+   "ContinuousOn D (Set.Icc 0 T)",
+   "∀ t ∈ Set.Ico 0 T, ∃ y ≤ q t / δ, HasDerivWithinAt D y (Set.Ici t) t"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part8.Example.damage_applies"
+ },
+ "Part8.IsLayered.excess": {
+  "kind": "theorem",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/Layer.lean",
+  "line": 291,
+  "doc": "**W14 (what it costs to assume that the layer was there before the load).** From a time `0` on\ntwo sections have the same metals and the same load, but the stress of the layer starts higher in\nthe second, or is the same, as in a section that was carburised before it was loaded. Then the\nstress of its layer is never lower and its layer never creeps less. The extra creep strain is never\nmore than the elastic strain that goes with the extra stress at the start, however long the\nservice.",
+  "statement": "Part8.IsLayered.excess {φ P T : ℝ} {ε e σB σL v rB rL fB : ℝ → ℝ} {kB kL : ℝ}\n  {ε' e' σB' σL' v' rB' rL' C C' : ℝ → ℝ} {fL : ℝ → ℝ → ℝ}\n  (h : Part8.IsLayered φ P T (fun x => kB) (fun x => kL) ε e σB σL v rB rL)\n  (h' : Part8.IsLayered φ P T (fun x => kB) (fun x => kL) ε' e' σB' σL' v' rB' rL')\n  (hfB : Monotone fB) (hB : ∀ t ∈ Set.Ico 0 T, rB t = fB (σB t))\n  (hB' : ∀ t ∈ Set.Ico 0 T, rB' t = fB (σB' t)) (hfL : ∀ t ∈ Set.Ico 0 T, Monotone (fL t))\n  (hL : ∀ t ∈ Set.Ico 0 T, rL t = fL t (σL t)) (hL' : ∀ t ∈ Set.Ico 0 T, rL' t = fL t (σL' t))\n  (h₀ : σL 0 ≤ σL' 0) (hC : ContinuousOn C (Set.Icc 0 T)) (hC' : ContinuousOn C' (Set.Icc 0 T))\n  (hd : ∀ t ∈ Set.Ico 0 T, HasDerivWithinAt C (rL t) (Set.Ici t) t)\n  (hd' : ∀ t ∈ Set.Ico 0 T, HasDerivWithinAt C' (rL' t) (Set.Ici t) t) (t : ℝ) :\n  t ∈ Set.Icc 0 T →\n    σL t ≤ σL' t ∧\n      C t - C 0 ≤ C' t - C' 0 ∧\n        C' t - C' 0 - (C t - C 0) ≤ (kL + kB * φ / (1 - φ)) * (σL' 0 - σL 0)",
+  "rests": [
+   "Part8.IsLayered"
+  ],
+  "needs": [
+   "Part8.IsLayered φ P T (fun x => kB) (fun x => kL) ε e σB σL v rB rL",
+   "Part8.IsLayered φ P T (fun x => kB) (fun x => kL) ε' e' σB' σL' v' rB' rL'",
+   "Monotone fB",
+   "∀ t ∈ Set.Ico 0 T, rB t = fB (σB t)",
+   "∀ t ∈ Set.Ico 0 T, rB' t = fB (σB' t)",
+   "∀ t ∈ Set.Ico 0 T, Monotone (fL t)",
+   "∀ t ∈ Set.Ico 0 T, rL t = fL t (σL t)",
+   "∀ t ∈ Set.Ico 0 T, rL' t = fL t (σL' t)",
+   "σL 0 ≤ σL' 0",
+   "ContinuousOn C (Set.Icc 0 T)",
+   "ContinuousOn C' (Set.Icc 0 T)",
+   "∀ t ∈ Set.Ico 0 T, HasDerivWithinAt C (rL t) (Set.Ici t) t",
+   "∀ t ∈ Set.Ico 0 T, HasDerivWithinAt C' (rL' t) (Set.Ici t) t",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part8.Example.excess_applies"
+ },
+ "Part8.IsLayered.finished_creep_le_plain": {
+  "kind": "theorem",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/Layer.lean",
+  "line": 476,
+  "doc": "**W26 (the usual assessment covers the layer that was there before, too).** The finished layer\nis there before the load, which stays elastic or at least gives it no more than the stress `s`. It\ncreeps no faster than the metal beside it as long as its stress is at most `s`. Then its stress\nnever falls below the first one, and its creep strain is at most the strain that the section gains\nand at most that of the same section without a layer.",
+  "statement": "Part8.IsLayered.finished_creep_le_plain {φ P T s : ℝ} {ε e σB σL v rB rL fB : ℝ → ℝ} {kB kL : ℝ}\n  {C : ℝ → ℝ} (h : Part8.IsLayered φ P T (fun x => kB) (fun x => kL) ε e σB σL v rB rL)\n  (h₀ : σL 0 ∈ Set.Icc P s) (hfB : Monotone fB) (hB : ∀ t ∈ Set.Ico 0 T, rB t = fB (σB t))\n  (hslow : ∀ t ∈ Set.Ico 0 T, σL t ≤ s → rL t ≤ rB t) (hC : ContinuousOn C (Set.Icc 0 T))\n  (hC' : ∀ t ∈ Set.Ico 0 T, HasDerivWithinAt C (rL t) (Set.Ici t) t) (t : ℝ) :\n  t ∈ Set.Icc 0 T → σL 0 ≤ σL t ∧ C t - C 0 ≤ ε t - ε 0 ∧ ε t - ε 0 ≤ t * fB P",
+  "rests": [
+   "Part8.IsLayered"
+  ],
+  "needs": [
+   "Part8.IsLayered φ P T (fun x => kB) (fun x => kL) ε e σB σL v rB rL",
+   "σL 0 ∈ Set.Icc P s",
+   "Monotone fB",
+   "∀ t ∈ Set.Ico 0 T, rB t = fB (σB t)",
+   "∀ t ∈ Set.Ico 0 T, σL t ≤ s → rL t ≤ rB t",
+   "ContinuousOn C (Set.Icc 0 T)",
+   "∀ t ∈ Set.Ico 0 T, HasDerivWithinAt C (rL t) (Set.Ici t) t",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [],
+  "example": "Part8.Example.finished_creep_applies"
+ },
+ "Part8.IsLayered.lag": {
+  "kind": "theorem",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/Layer.lean",
+  "line": 100,
+  "doc": "**W11 (a layer that forms under load never leads the section).** The stress of the layer is\nbetween `P` and `s`, as in `W10`, and its modulus grows on any course, jumps included. `C` is the\nstrain of the layer that is not elastic. It lags the strain that the section has gained since it was\nloaded, by at least the elastic strain `κL t * (σL t - P)` and at most\n`κL 0 * (s - P) - κL t * (s - σL t)`, which is no more than `κL 0 * (s - P)`.",
+  "statement": "Part8.IsLayered.lag {φ P T s : ℝ} {κB κL ε e σB σL v rB rL C : ℝ → ℝ}\n  (h : Part8.IsLayered φ P T κB κL ε e σB σL v rB rL) (h₀ : σL 0 = P)\n  (hσ : ∀ t ∈ Set.Icc 0 T, σL t ∈ Set.Icc P s) (hκ : Antitone κL)\n  (hC : ContinuousOn C (Set.Icc 0 T))\n  (hC' : ∀ t ∈ Set.Ico 0 T, HasDerivWithinAt C (rL t) (Set.Ici t) t) (t : ℝ) :\n  t ∈ Set.Icc 0 T →\n    ε t - ε 0 - (C t - C 0) ∈ Set.Icc (κL t * (σL t - P)) (κL 0 * (s - P) - κL t * (s - σL t))",
+  "rests": [
+   "Part8.IsLayered"
+  ],
+  "needs": [
+   "Part8.IsLayered φ P T κB κL ε e σB σL v rB rL",
+   "σL 0 = P",
+   "∀ t ∈ Set.Icc 0 T, σL t ∈ Set.Icc P s",
+   "Antitone κL",
+   "ContinuousOn C (Set.Icc 0 T)",
+   "∀ t ∈ Set.Ico 0 T, HasDerivWithinAt C (rL t) (Set.Ici t) t",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [],
+  "example": "Part8.Example.lag_applies"
+ },
+ "Part8.IsLayered.stress": {
+  "kind": "theorem",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/Layer.lean",
+  "line": 55,
+  "doc": "**W10 (the stress of a layer that forms under load).** The rate of the metal, `fB`, does not\nfall with stress. Below the mean stress `P` the layer strains no faster than the metal does at `P`.\nAbove the stress `s` it strains no slower than the metal does beside a layer at `s`: `s` is the\nsteady stress of the finished layer (`steady_stress`), or its yield stress if that is lower. Then\nthe stress of the layer stays between `P` and `s`, whatever the course of its modulus, of its yield\nstress and of its creep rate.",
+  "statement": "Part8.IsLayered.stress {φ P T s : ℝ} {κB κL ε e σB σL v rB rL fB : ℝ → ℝ}\n  (h : Part8.IsLayered φ P T κB κL ε e σB σL v rB rL) (h₀ : σL 0 = P) (hfB : Monotone fB)\n  (hB : ∀ t ∈ Set.Ico 0 T, rB t = fB (σB t)) (hPs : P ≤ s)\n  (hslow : ∀ t ∈ Set.Ico 0 T, σL t < P → rL t ≤ fB P)\n  (hfast : ∀ t ∈ Set.Ico 0 T, s < σL t → fB ((P - φ * s) / (1 - φ)) ≤ rL t) (t : ℝ) :\n  t ∈ Set.Icc 0 T → σL t ∈ Set.Icc P s",
+  "rests": [
+   "Part8.IsLayered"
+  ],
+  "needs": [
+   "Part8.IsLayered φ P T κB κL ε e σB σL v rB rL",
+   "σL 0 = P",
+   "Monotone fB",
+   "∀ t ∈ Set.Ico 0 T, rB t = fB (σB t)",
+   "P ≤ s",
+   "∀ t ∈ Set.Ico 0 T, σL t < P → rL t ≤ fB P",
+   "∀ t ∈ Set.Ico 0 T, s < σL t → fB ((P - φ * s) / (1 - φ)) ≤ rL t",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part8.Example.stress_applies"
+ },
+ "Part8.IsLayered.whole_life": {
+  "kind": "theorem",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/Layer.lean",
+  "line": 413,
+  "doc": "**W15 (the same over the whole life).** The first layer forms under load: it starts at the mean\nstress `P`, its modulus grows on any course, and it always strains at least as fast as the finished\nlayer would. The second one was finished before the load. The finished layer creeps no faster than\nthe metal beside it up to the stress `s`, which the first never passes (`W10`). After the load has\ncome, both metals follow the creep law `fB`. Then the first layer never has more stress than the\nsecond, from the first hour on, and the second never creeps more than the first by more than a fixed\nstrain, however long the first takes to form.",
+  "statement": "Part8.IsLayered.whole_life {φ P T s : ℝ} {κL ε e σB σL v rB rL fB : ℝ → ℝ} {kB kL : ℝ}\n  {ε' e' σB' σL' v' rB' rL' C C' : ℝ → ℝ} {fL : ℝ → ℝ → ℝ}\n  (h : Part8.IsLayered φ P T (fun x => kB) κL ε e σB σL v rB rL)\n  (h' : Part8.IsLayered φ P T (fun x => kB) (fun x => kL) ε' e' σB' σL' v' rB' rL')\n  (h₀ : σL 0 = P) (h₀' : P ≤ σL' 0) (hσ : ∀ t ∈ Set.Icc 0 T, σL t ∈ Set.Icc P s)\n  (hκ : Antitone κL) (hk : ∀ (t : ℝ), kL ≤ κL t) (hfB : Monotone fB)\n  (hB : ∀ t ∈ Set.Ico 0 T, rB t = fB (σB t)) (hB' : ∀ t ∈ Set.Ico 0 T, rB' t = fB (σB' t))\n  (hfL : ∀ t ∈ Set.Ico 0 T, Monotone (fL t)) (hL : ∀ t ∈ Set.Ico 0 T, fL t (σL t) ≤ rL t)\n  (hL' : ∀ t ∈ Set.Ico 0 T, rL' t = fL t (σL' t))\n  (hs : ∀ t ∈ Set.Ico 0 T, ∀ x ≤ s, fL t x ≤ fB ((P - φ * x) / (1 - φ)))\n  (hC : ContinuousOn C (Set.Icc 0 T)) (hC' : ContinuousOn C' (Set.Icc 0 T))\n  (hd : ∀ t ∈ Set.Ico 0 T, HasDerivWithinAt C (rL t) (Set.Ici t) t)\n  (hd' : ∀ t ∈ Set.Ico 0 T, HasDerivWithinAt C' (rL' t) (Set.Ici t) t) (t : ℝ) :\n  t ∈ Set.Icc 0 T →\n    σL t ≤ σL' t ∧\n      C' t - C' 0 - (C t - C 0) ≤ (kL + kB * φ / (1 - φ)) * (σL' 0 - P) + (κL 0 - kL) * (s - P)",
+  "rests": [
+   "Part8.IsLayered"
+  ],
+  "needs": [
+   "Part8.IsLayered φ P T (fun x => kB) κL ε e σB σL v rB rL",
+   "Part8.IsLayered φ P T (fun x => kB) (fun x => kL) ε' e' σB' σL' v' rB' rL'",
+   "σL 0 = P",
+   "P ≤ σL' 0",
+   "∀ t ∈ Set.Icc 0 T, σL t ∈ Set.Icc P s",
+   "Antitone κL",
+   "∀ (t : ℝ), kL ≤ κL t",
+   "Monotone fB",
+   "∀ t ∈ Set.Ico 0 T, rB t = fB (σB t)",
+   "∀ t ∈ Set.Ico 0 T, rB' t = fB (σB' t)",
+   "∀ t ∈ Set.Ico 0 T, Monotone (fL t)",
+   "∀ t ∈ Set.Ico 0 T, fL t (σL t) ≤ rL t",
+   "∀ t ∈ Set.Ico 0 T, rL' t = fL t (σL' t)",
+   "∀ t ∈ Set.Ico 0 T, ∀ x ≤ s, fL t x ≤ fB ((P - φ * x) / (1 - φ))",
+   "ContinuousOn C (Set.Icc 0 T)",
+   "ContinuousOn C' (Set.Icc 0 T)",
+   "∀ t ∈ Set.Ico 0 T, HasDerivWithinAt C (rL t) (Set.Ici t) t",
+   "∀ t ∈ Set.Ico 0 T, HasDerivWithinAt C' (rL' t) (Set.Ici t) t",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part8.Example.whole_life_applies"
+ },
+ "Part8.IsLayered.whole_life_of_yield": {
+  "kind": "theorem",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/Layer.lean",
+  "line": 438,
+  "doc": "**W25 (the same for a bar loaded above the yield stress of the metal).** The metal flows when\nthe load comes. After that the metal beside the first layer unloads and only creeps. The metal\nbeside the second carries less at first and more as its layer relaxes, so it may flow again, at the\nrate `a`. Its yield stress is `Y p` after the plastic strain `p`, and `q` is the plastic strain that\nthe load `P` does in the metal alone. Then the second layer creeps more than the first by at most\nthe strain of `W15` and the plastic strain `q - p 0` that its metal had still to do when the load\nhad come.",
+  "statement": "Part8.IsLayered.whole_life_of_yield {φ P T s : ℝ} {κL ε e σB σL v rB rL fB : ℝ → ℝ} {kB kL q : ℝ}\n  {ε' e' σB' σL' v' rB' rL' C C' a p Y : ℝ → ℝ} {fL : ℝ → ℝ → ℝ}\n  (h : Part8.IsLayered φ P T (fun x => kB) κL ε e σB σL v rB rL)\n  (h' : Part8.IsLayered φ P T (fun x => kB) (fun x => kL) ε' e' σB' σL' v' rB' rL')\n  (h₀ : σL 0 = P) (h₀' : P ≤ σL' 0) (hσ : ∀ t ∈ Set.Icc 0 T, σL t ∈ Set.Icc P s)\n  (hκ : Antitone κL) (hk : ∀ (t : ℝ), kL ≤ κL t) (hfB : Monotone fB)\n  (hB : ∀ t ∈ Set.Ico 0 T, rB t = fB (σB t)) (hB' : ∀ t ∈ Set.Ico 0 T, rB' t = fB (σB' t) + a t)\n  (ha : ∀ t ∈ Set.Ico 0 T, 0 ≤ a t) (hfL : ∀ t ∈ Set.Ico 0 T, Monotone (fL t))\n  (hL : ∀ t ∈ Set.Ico 0 T, fL t (σL t) ≤ rL t) (hL' : ∀ t ∈ Set.Ico 0 T, rL' t = fL t (σL' t))\n  (hs : ∀ t ∈ Set.Ico 0 T, ∀ x ≤ s, fL t x ≤ fB ((P - φ * x) / (1 - φ)))\n  (hC : ContinuousOn C (Set.Icc 0 T)) (hC' : ContinuousOn C' (Set.Icc 0 T))\n  (hd : ∀ t ∈ Set.Ico 0 T, HasDerivWithinAt C (rL t) (Set.Ici t) t)\n  (hd' : ∀ t ∈ Set.Ico 0 T, HasDerivWithinAt C' (rL' t) (Set.Ici t) t)\n  (hp : ContinuousOn p (Set.Icc 0 T))\n  (hp' : ∀ t ∈ Set.Ico 0 T, HasDerivWithinAt p (a t) (Set.Ici t) t) (hY : StrictMono Y)\n  (hyield : ∀ t ∈ Set.Ico 0 T, a t = 0 ∨ Y (p t) ≤ σB' t) (hq : Y q = P) (hp₀ : p 0 ≤ q) (t : ℝ) :\n  t ∈ Set.Icc 0 T →\n    σL t ≤ σL' t ∧\n      C' t - C' 0 - (C t - C 0) ≤\n        (kL + kB * φ / (1 - φ)) * (σL' 0 - P) + (κL 0 - kL) * (s - P) + (q - p 0)",
+  "rests": [
+   "Part8.IsLayered"
+  ],
+  "needs": [
+   "Part8.IsLayered φ P T (fun x => kB) κL ε e σB σL v rB rL",
+   "Part8.IsLayered φ P T (fun x => kB) (fun x => kL) ε' e' σB' σL' v' rB' rL'",
+   "σL 0 = P",
+   "P ≤ σL' 0",
+   "∀ t ∈ Set.Icc 0 T, σL t ∈ Set.Icc P s",
+   "Antitone κL",
+   "∀ (t : ℝ), kL ≤ κL t",
+   "Monotone fB",
+   "∀ t ∈ Set.Ico 0 T, rB t = fB (σB t)",
+   "∀ t ∈ Set.Ico 0 T, rB' t = fB (σB' t) + a t",
+   "∀ t ∈ Set.Ico 0 T, 0 ≤ a t",
+   "∀ t ∈ Set.Ico 0 T, Monotone (fL t)",
+   "∀ t ∈ Set.Ico 0 T, fL t (σL t) ≤ rL t",
+   "∀ t ∈ Set.Ico 0 T, rL' t = fL t (σL' t)",
+   "∀ t ∈ Set.Ico 0 T, ∀ x ≤ s, fL t x ≤ fB ((P - φ * x) / (1 - φ))",
+   "ContinuousOn C (Set.Icc 0 T)",
+   "ContinuousOn C' (Set.Icc 0 T)",
+   "∀ t ∈ Set.Ico 0 T, HasDerivWithinAt C (rL t) (Set.Ici t) t",
+   "∀ t ∈ Set.Ico 0 T, HasDerivWithinAt C' (rL' t) (Set.Ici t) t",
+   "ContinuousOn p (Set.Icc 0 T)",
+   "∀ t ∈ Set.Ico 0 T, HasDerivWithinAt p (a t) (Set.Ici t) t",
+   "StrictMono Y",
+   "∀ t ∈ Set.Ico 0 T, a t = 0 ∨ Y (p t) ≤ σB' t",
+   "Y q = P",
+   "p 0 ≤ q",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [
+   "division"
+  ],
+  "example": "Part8.Example.yield_applies"
+ },
+ "Part8.slowest_fibre": {
+  "kind": "theorem",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/Layer.lean",
+  "line": 618,
+  "doc": "**W16 (a layer that grows inwards).** The section consists of fibres `j` with the shares `φ j`\nof the area and one modulus that stays constant. The mean stress is `P ≥ 0`. Each fibre creeps along\nits stress and follows a law `f j` of its own that changes with time. So a layer may grow inwards at\nany speed, with any profile of hardening. At every instant and every stress in tension the fibre `i`\ncreeps no faster than any other, as the face of the layer does, and the fibre `k` no slower, as the\nplain metal at the core does with its constant law `f₀`. The laws of these two do not fall with\nstress. Then no fibre is ever in compression, the face always carries at least the mean stress and\nthe core at most, no fibre carries more than the face, and the creep strain of the face never\nexceeds the strain that the section gains, nor the creep strain of the same section without a\nlayer.",
+  "statement": "Part8.slowest_fibre.{u_1} {ι : Type u_1} [Fintype ι] {φ : ι → ℝ} {κ P T : ℝ} {ε : ℝ → ℝ}\n  {σ c : ι → ℝ → ℝ} {f : ι → ℝ → ℝ → ℝ} {f₀ : ℝ → ℝ} {i k : ι} (hφ : ∀ (j : ι), 0 < φ j)\n  (hsum : ∑ j, φ j = 1) (hκ : 0 < κ) (hP : 0 ≤ P)\n  (hequil : ∀ t ∈ Set.Icc 0 T, ∑ j, φ j * σ j t = P)\n  (hcompat : ∀ (j : ι), ∀ t ∈ Set.Icc 0 T, κ * σ j t + c j t = ε t) (hc₀ : ∀ (j : ι), c j 0 = 0)\n  (hc : ∀ (j : ι), ContinuousOn (c j) (Set.Icc 0 T))\n  (hrate : ∀ (j : ι), ∀ t ∈ Set.Ico 0 T, HasDerivWithinAt (c j) (f j t (σ j t)) (Set.Ici t) t)\n  (htens : ∀ (j : ι), ∀ t ∈ Set.Ico 0 T, ∀ (x : ℝ), 0 ≤ x → 0 ≤ f j t x)\n  (hcomp : ∀ (j : ι), ∀ t ∈ Set.Ico 0 T, ∀ x ≤ 0, f j t x ≤ 0)\n  (hmono : ∀ t ∈ Set.Ico 0 T, Monotone (f i t)) (hf₀ : Monotone f₀)\n  (hcore : ∀ t ∈ Set.Ico 0 T, f k t = f₀)\n  (hslow : ∀ (j : ι), ∀ t ∈ Set.Ico 0 T, ∀ (x : ℝ), 0 ≤ x → f i t x ≤ f j t x)\n  (hfast : ∀ (j : ι), ∀ t ∈ Set.Ico 0 T, ∀ (x : ℝ), 0 ≤ x → f j t x ≤ f₀ x) (t : ℝ) :\n  t ∈ Set.Icc 0 T →\n    (∀ (j : ι), 0 ≤ σ j t ∧ σ j t ≤ σ i t) ∧\n      P ≤ σ i t ∧ σ k t ≤ P ∧ c i t ≤ ε t - ε 0 ∧ ε t - ε 0 ≤ t * f₀ P",
+  "rests": [],
+  "needs": [
+   "∀ (j : ι), 0 < φ j",
+   "∑ j, φ j = 1",
+   "0 < κ",
+   "0 ≤ P",
+   "∀ t ∈ Set.Icc 0 T, ∑ j, φ j * σ j t = P",
+   "∀ (j : ι), ∀ t ∈ Set.Icc 0 T, κ * σ j t + c j t = ε t",
+   "∀ (j : ι), c j 0 = 0",
+   "∀ (j : ι), ContinuousOn (c j) (Set.Icc 0 T)",
+   "∀ (j : ι), ∀ t ∈ Set.Ico 0 T, HasDerivWithinAt (c j) (f j t (σ j t)) (Set.Ici t) t",
+   "∀ (j : ι), ∀ t ∈ Set.Ico 0 T, ∀ (x : ℝ), 0 ≤ x → 0 ≤ f j t x",
+   "∀ (j : ι), ∀ t ∈ Set.Ico 0 T, ∀ x ≤ 0, f j t x ≤ 0",
+   "∀ t ∈ Set.Ico 0 T, Monotone (f i t)",
+   "Monotone f₀",
+   "∀ t ∈ Set.Ico 0 T, f k t = f₀",
+   "∀ (j : ι), ∀ t ∈ Set.Ico 0 T, ∀ (x : ℝ), 0 ≤ x → f i t x ≤ f j t x",
+   "∀ (j : ι), ∀ t ∈ Set.Ico 0 T, ∀ (x : ℝ), 0 ≤ x → f j t x ≤ f₀ x",
+   "t ∈ Set.Icc 0 T"
+  ],
+  "traps": [],
+  "example": "Part8.Example.slowest_fibre_applies"
+ },
+ "Part8.total_form_gains": {
+  "kind": "theorem",
+  "file": "series/papers/part-8-growing-layer/lean/Part8/Layer.lean",
+  "line": 684,
+  "doc": "**W17 (why new stiffness must form without stress).** Suppose instead that the stress were the\nmodulus of the instant times the whole elastic strain. Strain a bar to `x` with the modulus `E`, let\nthe modulus grow to `E'`, and let the bar go. The work put in is negative: the bar has given out the\nenergy `(E' - E) x² / 2`, which no load has supplied.",
+  "statement": "Part8.total_form_gains {E E' x : ℝ} (hE : E < E') (hx : x ≠ 0) :\n  (∫ (y : ℝ) in 0..x, E * y) + ∫ (y : ℝ) in x..0, E' * y = -((E' - E) * x ^ 2 / 2) ∧\n    (∫ (y : ℝ) in 0..x, E * y) + ∫ (y : ℝ) in x..0, E' * y < 0",
+  "rests": [],
+  "needs": [
+   "E < E'",
+   "x ≠ 0"
+  ],
+  "traps": [
+   "integral",
+   "division"
+  ],
+  "example": ""
  },
  "RuptureNotes.Example.allPositive_applied": {
   "kind": "theorem",

@@ -19,7 +19,7 @@ sigma | $\sigma_i$ is the stress of part $i$ along the axis
 E | $E_i$ is that of part $i$, positive
 strain | $\strain_i$ is that of part $i$, a continuous function of time
 $m_i$ | mismatch strain of part $i$: strain that is neither elastic strain nor creep strain of the hold, for instance plastic strain of the loading or a difference of thermal expansion | none
-varepsilon | Equal in all parts
+varepsilon | Here with the mismatch strain. Equal in all parts
 creeplaw | $\creeplaw_i$ is that of part $i$
 t | Counted from the start of the hold
 </symbols>
@@ -44,17 +44,17 @@ creepstrength | $\creepstrength_i$ is that of part $i$
 <ol class="proof">
 <li><h4>Stress at a given rate</h4>
 <p>In steady creep all parts have the rate $\steadyrate\ge0$. The Norton law of part $i$ is solved for the stress:</p>
-<eq>\norton_i(\steadystress_i)^n=\steadyrate\quad\Rightarrow\quad\steadystress_i=\norton_i^{-1/n}(\steadyrate)^{1/n}=\creepstrength_i\,(\steadyrate)^{1/n}</eq>
+<eq>\begin{aligned}\norton_i(\steadystress_i)^n&=\steadyrate\\ \steadystress_i&=\norton_i^{-1/n}(\steadyrate)^{1/n}=\creepstrength_i\,(\steadyrate)^{1/n}\end{aligned}</eq>
 <p>The stresses are in the ratio of the creep strengths.</p></li>
 <li><h4>Load</h4>
 <p>Insertion in [[:balance]] gives the rate:</p>
-<eq>\meanstress=\sum_i\share_i\,\creepstrength_i\,(\steadyrate)^{1/n}\quad\Rightarrow\quad(\steadyrate)^{1/n}=\frac{\meanstress}{\sum_j\share_j\,\creepstrength_j}</eq>
+<eq>\begin{aligned}\meanstress&=\sum_i\share_i\,\creepstrength_i\,(\steadyrate)^{1/n}\\ (\steadyrate)^{1/n}&=\frac{\meanstress}{\sum_j\share_j\,\creepstrength_j}\end{aligned}</eq>
 <p>The denominator is positive because all $\share_j$ and $\creepstrength_j$ are. This is [[:steadyrate]], and with step 1 it is [[:steady]].</p></li>
 <li><h4>No second steady state</h4>
-<p>Assume two steady states with the rates $r\le r'$. Each creep law rises strictly, so that a lower rate means a lower stress: $\steadystress_i\le\sigma_i'$ for every part. Both sets carry the same load, $\sum_i\share_i(\sigma_i'-\steadystress_i)=0$. A sum of terms that are not negative is zero only if every term is zero. So the two sets of stresses are equal.</p></li>
+<p>Assume two steady states with the rates $\rate_1\le\rate_2$. Each creep law rises strictly, so that a lower rate means a lower stress: $\steadystress_i\le\sigma_i'$ for every part. Both sets carry the same load, $\sum_i\share_i(\sigma_i'-\steadystress_i)=0$. A sum of terms that are not negative is zero only if every term is zero. So the two sets of stresses are equal.</p></li>
 </ol>
 <symbols>
-$r,\,r'$ | common creep rates of two steady states that are assumed for the proof | 1/h
+$\rate_1,\,\rate_2$ | common creep rates of two steady states that are assumed for the proof | 1/h
 $\sigma_i'$ | stresses of the second of them | MPa
 </symbols>
 <lean name="Part2.nortonBars_steady"></lean>
@@ -74,17 +74,17 @@ strengthratio
 <h2>Comparison of two functions</h2>
 <p>The next theorem rests on a lemma about functions of time. It says that a function cannot overtake another one, if it is not the faster one while it is ahead.</p>
 <div class="statement"><h3>Lemma</h3><status kind="proved" by="Part2.comparison_principle"></status>
-<p>Let $u$ and $v$ be continuous for $0\le t\le T_{\mathrm h}$, with right derivatives for $0\le t\lt T_{\mathrm h}$. Let $u(0)\le v(0)$, and let $u'(t)\le v'(t)$ at every time at which $u(t)\gt v(t)$. Then $u(t)\le v(t)$ for $0\le t\le T_{\mathrm h}$.</p></div>
+<p>Let $u$ and $v$ be continuous for $0\le t\le \finaltime$, with right derivatives for $0\le t\lt \finaltime$. Let $u(0)\le v(0)$, and let $u'(t)\le v'(t)$ at every time at which $u(t)\gt v(t)$. Then $u(t)\le v(t)$ for $0\le t\le \finaltime$.</p></div>
 <symbols>
 $u(t),\,v(t)$ | two functions of time, compared with each other | any
 $u',\,v'$ | their right derivatives | unit of $u$ per h
-$T_{\mathrm h}$ | end of the time considered, here of the hold | h
+finaltime
 </symbols>
 <ol class="proof">
 <li><h4>A function slightly above $v$</h4>
 <p>For any $\eta\gt0$ let $v_\eta(t)=v(t)+\eta\,(1+t)$. Then $u(0)\lt v_\eta(0)$ and $v_\eta'=v'+\eta$.</p></li>
 <li><h4>First time of a crossing</h4>
-<p>Assume that $u\gt v_\eta$ at some time. Let $s$ be the greatest lower bound of such times. Since both functions are continuous and $u(0)\lt v_\eta(0)$, it follows that $s\gt0$ and $u(s)=v_\eta(s)\gt v(s)$. So $s$ is not itself such a time, and $s\lt T_{\mathrm h}$.</p></li>
+<p>Assume that $u\gt v_\eta$ at some time. Let $s$ be the greatest lower bound of such times. Since both functions are continuous and $u(0)\lt v_\eta(0)$, it follows that $s\gt0$ and $u(s)=v_\eta(s)\gt v(s)$. So $s$ is not itself such a time, and $s\lt \finaltime$.</p></li>
 <li><h4>Contradiction</h4>
 <p>At the time $s$ the condition of the lemma holds, because $u(s)\gt v(s)$:</p>
 <eq>u'(s)\le v'(s)\lt v'(s)+\eta=v_\eta'(s)</eq>
@@ -100,7 +100,7 @@ $s$ | first time at which $u$ could overtake $v_\eta$ | h
 
 <h2>Two bars</h2>
 <div class="statement"><h3>Theorem 2</h3><status kind="proved" by="Part2.twoBar_bounds Part2.twoBar_creepStrain_bounds Part2.twoBar_spread_eq_allowance"></status>
-<p>Let bulk and layer satisfy [[:balance]] to [[:law]] for $0\le t\le T_{\mathrm h}$, with positive moduli and area fractions. Let the following conditions hold.</p>
+<p>Let bulk and layer satisfy [[:balance]] to [[:law]] for $0\le t\le \finaltime$, with positive moduli and area fractions. Let the following conditions hold.</p>
 <ol>
 <li>The creep rate of each part depends on its stress alone and does not fall when the stress rises.</li>
 <li>The section has a steady state with the stresses $\steadystress_{\mathrm B}$ and $\steadystress_{\mathrm L}$ and the rate $\steadyrate$.</li>
@@ -109,7 +109,7 @@ $s$ | first time at which $u$ could overtake $v_\eta$ | h
 <p>Then $\sigma_{\mathrm L}$ does not rise and does not fall below $\steadystress_{\mathrm L}$, while $\sigma_{\mathrm B}$ does not fall and does not rise above $\steadystress_{\mathrm B}$. The creep strains satisfy at every time</p>
 <eq id="bounds">\begin{aligned}\steadyrate\,t&\;\le\;\strain_{\mathrm L}(t)\;\le\;\steadyrate\,t+\allowance\\ \steadyrate\,t-\allowance&\;\le\;\strain_{\mathrm B}(t)\;\le\;\steadyrate\,t\end{aligned}</eq>
 <p>with the allowance</p>
-<eq id="allowance">\allowance=\overstrain_{\mathrm L}-\overstrain_{\mathrm B}=\followup\,\frac{\sigma_{\mathrm L}(0)-\steadystress_{\mathrm L}}{E_{\mathrm L}},\qquad \followup=1+\frac{\share_{\mathrm L}E_{\mathrm L}}{\share_{\mathrm B}E_{\mathrm B}}</eq>
+<eq id="allowance">\begin{aligned}\allowance&=\overstrain_{\mathrm L}-\overstrain_{\mathrm B}=\followup\,\frac{\sigma_{\mathrm L}(0)-\steadystress_{\mathrm L}}{E_{\mathrm L}},\\ \followup&=1+\frac{\share_{\mathrm L}E_{\mathrm L}}{\share_{\mathrm B}E_{\mathrm B}}\end{aligned}</eq>
 <p>If the layer starts below its steady stress, the bulk starts above its own. The theorem then holds with the two names exchanged.</p></div>
 <symbols>
 allowance
@@ -124,7 +124,7 @@ followup | Here that of the layer beside a bulk that does not creep
 <ol class="proof">
 <li><h4>One equation for the stress of the layer</h4>
 <p>By [[:balance]] the stress of the bulk is $\sigma_{\mathrm B}=(\meanstress-\share_{\mathrm L}\sigma_{\mathrm L})/\share_{\mathrm B}$. Equation [[:compat]] for the layer minus that for the bulk, at the time $t$ and at the start:</p>
-<eq>\begin{aligned}0&=\frac{\sigma_{\mathrm L}(t)-\sigma_{\mathrm L}(0)}{E_{\mathrm L}}-\frac{\sigma_{\mathrm B}(t)-\sigma_{\mathrm B}(0)}{E_{\mathrm B}}+\strain_{\mathrm L}(t)-\strain_{\mathrm B}(t)\\&=\Bigl(\frac1{E_{\mathrm L}}+\frac{\share_{\mathrm L}}{\share_{\mathrm B}E_{\mathrm B}}\Bigr)\bigl(\sigma_{\mathrm L}(t)-\sigma_{\mathrm L}(0)\bigr)+\strain_{\mathrm L}(t)-\strain_{\mathrm B}(t)\end{aligned}</eq>
+<eq>\begin{aligned}0&=\frac{\sigma_{\mathrm L}(t)-\sigma_{\mathrm L}(0)}{E_{\mathrm L}}-\frac{\sigma_{\mathrm B}(t)-\sigma_{\mathrm B}(0)}{E_{\mathrm B}}\\&\quad+\strain_{\mathrm L}(t)-\strain_{\mathrm B}(t)\\&=\Bigl(\frac1{E_{\mathrm L}}+\frac{\share_{\mathrm L}}{\share_{\mathrm B}E_{\mathrm B}}\Bigr)\bigl(\sigma_{\mathrm L}(t)-\sigma_{\mathrm L}(0)\bigr)\\&\quad+\strain_{\mathrm L}(t)-\strain_{\mathrm B}(t)\end{aligned}</eq>
 <p>The bracket is $\followup/E_{\mathrm L}$. So the creep strains differ exactly by the follow-up strain of the stress that the layer has shed:</p>
 <eq id="difference">\strain_{\mathrm L}(t)-\strain_{\mathrm B}(t)=\followup\,\frac{\sigma_{\mathrm L}(0)-\sigma_{\mathrm L}(t)}{E_{\mathrm L}}</eq></li>
 <li><h4>Rate of change</h4>
@@ -190,7 +190,7 @@ $\overstrain_{\max},\,\overstrain_{\min}$ | largest and smallest over-strain of 
 $w_i(t)$ | over-strain at the start minus the creep strain in excess of steady creep, for part $i$ | none
 $k$ | part with the largest or smallest over-strain at the time considered | none
 </symbols>
-<p>The condition on the creep laws is used in step 2, and the steady state in steps 1 and 2. The Lean statements take any two numbers <code>lo</code> and <code>hi</code> with $\mathtt{lo}\le\overstrain_i\le\mathtt{hi}$, of which $\overstrain_{\min}$ and $\overstrain_{\max}$ are the best choice. For two bars $\allowance$ is that of Theorem 2.</p>
+<p>The condition on the creep laws is used in step 2, and the steady state in steps 1 and 2. The Lean statements take any two numbers <code>lo</code> and <code>hi</code> between which all over-strains at the start lie, of which $\overstrain_{\min}$ and $\overstrain_{\max}$ are the best choice. For two bars $\allowance$ is that of Theorem 2.</p>
 <figure data-figure="three-bars"></figure>
 <lean name="Part2.IsBars"></lean>
 <lean name="Part2.bars_creepStrain_bounds"></lean>
@@ -220,18 +220,18 @@ $B$ | measured reduction: creep rate of the bulk steel alone divided by that of 
 <datatable file="layers" name="implied"></datatable>
 <p>For the layer of 138 µm the tests give strength ratios of 1.8 to 2.3. For the layer of 34 µm one test gives 6.8, and with it a stress of the layer of about 1500 MPa. Such a stress is not credible. The assumptions of [[:implied]] are not fulfilled there, for instance because the treatment changed the bulk as well, or because the scatter of the creep rate is large compared with the effect of a thin layer. In [[:implied]] the small area fraction stands in the denominator, so that an error of the measured rate is enlarged.</p>
 
-<h2>Further results</h2>
+<h2>Further results</h2><status kind="proved" by="Part2.twoBar_tendsto Part2.twoBar_norton_timeConstant_abs Part2.twoBar_time_to_strain Part2.twoBar_time_to_strain_gaining Part2.elastic_start_ge_steady_iff Part2.twoBar_le_floorDwell Part2.IsBars.slices Part2.bars_energy_antitone">Proved in Lean 4: every row, with its conditions</status>
 <p>The table lists further proved results for the same model. Conditions common to all rows: constant load, positive moduli and area fractions, creep rates that depend on stress alone and do not fall when it rises.</p>
 <div class="scroll"><table class="stack">
-<tr><th>Result</th><th>Further conditions</th><th>Status</th></tr>
-<tr><td>The stress of each of two bars tends to its steady value.</td><td>Steady state exists. The bar that sheds stress has a creep law that rises strictly. No end of the hold.</td><td><status kind="proved" by="Part2.twoBar_tendsto">Proved</status></td></tr>
-<tr><td>The distance to the steady state decays as $e^{-t/\tau}$, in the sense $-\ln\lvert\sigma_{\mathrm L}-\steadystress_{\mathrm L}\rvert/t\to1/\tau$, with $\steadyrate\,\tau=(\share_{\mathrm B}/E_{\mathrm L}+\share_{\mathrm L}/E_{\mathrm B})\,\steadystress_{\mathrm B}\steadystress_{\mathrm L}/(n\meanstress)$.</td><td>Two bars, Norton law with one exponent, $\meanstress\gt0$, start not in the steady state.</td><td><status kind="proved" by="Part2.twoBar_norton_timeConstant_abs">Proved</status></td></tr>
-<tr><td>A bar that sheds stress reaches the creep strain $e_1$ after $1-\allowance/e_1$ to 1 times the time $e_1/\steadyrate$.</td><td>Two bars, steady state exists with $\steadyrate\gt0$, and $e_1\gt0$ is reached during the hold.</td><td><status kind="proved" by="Part2.twoBar_time_to_strain">Proved</status></td></tr>
-<tr><td>A bar that gains stress reaches it after 1 to $1+\allowance/e_1$ times this time.</td><td>As above.</td><td><status kind="proved" by="Part2.twoBar_time_to_strain_gaining">Proved</status></td></tr>
-<tr><td>After elastic loading the layer starts at or above its steady stress exactly if $\strengthratio\le\modulusratio$.</td><td>Two bars, Norton law with one exponent, $\meanstress\gt0$.</td><td><status kind="proved" by="Part2.elastic_start_ge_steady_iff">Proved</status></td></tr>
-<tr><td>The stress of the bar that sheds stress is never above that of a single bar with the same follow-up $\followup$ whose excess over the steady stress relaxes.</td><td>Two bars, steady state exists.</td><td><status kind="proved" by="Part2.twoBar_le_floorDwell">Proved</status></td></tr>
-<tr><td>Division of a part into slices of its own material and state changes neither $\overstrain_{\max}$ nor $\overstrain_{\min}$.</td><td>The slices of a part have together its area fraction.</td><td><status kind="proved" by="Part2.IsBars.slices">Proved</status></td></tr>
-<tr><td>The elastic energy of the difference to the steady state does not increase.</td><td>Any number of bars, steady state exists. Known for bodies in general ([[@boyle-1983]], <work>Sections 8.1 to 8.3</work>).</td><td><status kind="proved" by="Part2.bars_energy_antitone">Proved</status></td></tr>
+<tr><th>Result</th><th>Further conditions</th><th>In Lean</th></tr>
+<tr><td>The stress of each of two bars tends to its steady value.</td><td>Steady state exists. The bar that sheds stress has a creep law that rises strictly. No end of the hold.</td><td><a href="#lean-Part2.twoBar_tendsto"><code>twoBar_tendsto</code></a></td></tr>
+<tr><td>The distance to the steady state decays as $e^{-t/\tau}$, in the sense $-\ln\lvert\sigma_{\mathrm L}-\steadystress_{\mathrm L}\rvert/t\to1/\tau$, with $\steadyrate\,\tau=(\share_{\mathrm B}/E_{\mathrm L}+\share_{\mathrm L}/E_{\mathrm B})\,\steadystress_{\mathrm B}\steadystress_{\mathrm L}/(n\meanstress)$.</td><td>Two bars, Norton law with one exponent, $\meanstress\gt0$, start not in the steady state.</td><td><a href="#lean-Part2.twoBar_norton_timeConstant_abs"><code>twoBar_norton_timeConstant_abs</code></a></td></tr>
+<tr><td>A bar that sheds stress reaches the creep strain $e_1$ after $1-\allowance/e_1$ to 1 times the time $e_1/\steadyrate$.</td><td>Two bars, steady state exists with $\steadyrate\gt0$, and $e_1\gt0$ is reached during the hold.</td><td><a href="#lean-Part2.twoBar_time_to_strain"><code>twoBar_time_to_strain</code></a></td></tr>
+<tr><td>A bar that gains stress reaches it after 1 to $1+\allowance/e_1$ times this time.</td><td>As above.</td><td><a href="#lean-Part2.twoBar_time_to_strain_gaining"><code>twoBar_time_to_strain_gaining</code></a></td></tr>
+<tr><td>After elastic loading the layer starts at or above its steady stress exactly if $\strengthratio\le\modulusratio$.</td><td>Two bars, Norton law with one exponent, $\meanstress\gt0$.</td><td><a href="#lean-Part2.elastic_start_ge_steady_iff"><code>elastic_start_ge_steady_iff</code></a></td></tr>
+<tr><td>The stress of the bar that sheds stress is never above that of a single bar with the same follow-up $\followup$ whose excess over the steady stress relaxes.</td><td>Two bars, steady state exists.</td><td><a href="#lean-Part2.twoBar_le_floorDwell"><code>twoBar_le_floorDwell</code></a></td></tr>
+<tr><td>Division of a part into slices of its own material and state changes neither $\overstrain_{\max}$ nor $\overstrain_{\min}$.</td><td>The slices of a part have together its area fraction.</td><td><a href="#lean-Part2.IsBars.slices"><code>slices</code></a></td></tr>
+<tr><td>The elastic energy of the difference to the steady state does not increase.</td><td>Any number of bars, steady state exists. Known for bodies in general ([[@boyle-1983]], <work>Sections 8.1 to 8.3</work>).</td><td><a href="#lean-Part2.bars_energy_antitone"><code>bars_energy_antitone</code></a></td></tr>
 </table></div>
 <symbols>
 $\tau$ | time constant of the redistribution | h

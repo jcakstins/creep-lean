@@ -1390,5 +1390,102 @@
   "volume": "558",
   "pages": "153329",
   "doi": "10.1016/j.jnucmat.2021.153329"
+ },
+ {
+  "key": "ainsworth-2006",
+  "authors": [
+   "R. A. Ainsworth"
+  ],
+  "year": 2006,
+  "title": "R5 procedures for assessing structural integrity of components under creep and creep–fatigue conditions",
+  "journal": "International Materials Reviews",
+  "volume": "51",
+  "pages": "107–126",
+  "doi": "10.1179/174328006X79463"
+ },
+ {
+  "key": "spindler-2006",
+  "authors": [
+   "M. W. Spindler"
+  ],
+  "year": 2006,
+  "title": "An improved method to calculate the creep-fatigue endurance of Type 316H stainless steel",
+  "journal": "Materials for Advanced Power Engineering 2006: Proceedings of the 8th Liège Conference, Part III",
+  "volume": "53",
+  "pages": "1673–1682",
+  "publisher": "Forschungszentrum Jülich",
+  "url": "https://www.osti.gov/etdeweb/biblio/20910531"
+ },
+ {
+  "key": "mehmanparast-2013",
+  "authors": [
+   "A. Mehmanparast",
+   "C. M. Davies",
+   "D. W. Dean",
+   "K. M. Nikbin"
+  ],
+  "year": 2013,
+  "title": "The Influence of Inelastic Damage on Tensile Deformation and Creep Crack Growth Behaviour of Type 316H Stainless Steel",
+  "journal": "Proceedings of the ASME 2013 Pressure Vessels and Piping Conference"
+ },
+ {
+  "key": "hales-1994",
+  "authors": [
+   "R. Hales"
+  ],
+  "year": 1994,
+  "title": "The role of cavity growth mechanisms in determining creep-rupture under multiaxial stresses",
+  "journal": "Fatigue & Fracture of Engineering Materials & Structures",
+  "volume": "17",
+  "pages": "579–591"
+ },
+ {
+  "key": "he-2016",
+  "authors": [
+   "J. He",
+   "R. Sandström"
+  ],
+  "year": 2016,
+  "title": "Formation of creep cavities in austenitic stainless steels",
+  "journal": "Journal of Materials Science",
+  "volume": "51",
+  "pages": "6674–6685",
+  "doi": "10.1007/s10853-016-9954-z"
+ },
+ {
+  "key": "nikbin-2017",
+  "authors": [
+   "K. Nikbin"
+  ],
+  "year": 2017,
+  "title": "A unified multiscale ductility exhaustion based approach to predict uniaxial, multiaxial creep rupture and crack growth",
+  "journal": "Engineering Fracture Mechanics",
+  "volume": "179",
+  "pages": "240–259",
+  "doi": "10.1016/j.engfracmech.2017.04.046"
+ },
+ {
+  "key": "hughes-2019",
+  "authors": [
+   "D. G. J. Hughes",
+   "M. Chevalier",
+   "D. W. Dean"
+  ],
+  "year": 2019,
+  "title": "Recent developments in the R5 procedures for assessing the high temperature response of structures",
+  "journal": "Proceedings of the ASME 2019 Pressure Vessels & Piping Conference"
+ },
+ {
+  "key": "bazant-1979",
+  "authors": [
+   "Z. P. Bažant"
+  ],
+  "year": 1979,
+  "title": "Thermodynamics of Solidifying or Melting Viscoelastic Material",
+  "journal": "Journal of the Engineering Mechanics Division",
+  "volume": "105",
+  "number": "6",
+  "pages": "933–952",
+  "doi": "10.1061/JMCEA3.0002555"
  }
 ]
