@@ -4,7 +4,6 @@ name = "Series"
 version = "0.1.0"
 keywords = ["math"]
 defaultTargets = ["Part1", "Part2", "Part3", "Part4", "Part5", "Part6", "Part7", "Part8", "Part9", "CrackLife", "CrackTipEnergy", "CrackTipExponent", "CreepExponent", "ExponentStatistics", "RuptureTimeScale", "StrengthEvolution", "StressExponent", "Textbook"]
-lintDriver = "batteries/runLinter"
 testDriver = "Checks"
 
 [leanOptions]

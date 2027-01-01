@@ -39,7 +39,7 @@ depends = ["setup:lean", "setup:python", "setup:gate"]
 
 [tasks.proofs]
 description = "Have Lean check every proof"
-run = "lake build"
+run = ["lake build --wfail", "lake test"]
 
 [tasks.statements]
 description = "Fail unless every statement is proved, applied to an example and written down as it is"

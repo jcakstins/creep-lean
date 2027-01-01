@@ -46,12 +46,38 @@ jobs:
       - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
         with:
           lake-package-directory: series
+          # a warning of Lean or of Lake is a failure. `lake test` runs as well, because
+          # lakefile.toml names a test driver
+          build-args: --wfail
       - name: Every numbered statement is proved, applied to an example and written down as it is
         run: python3 tools/statements.py --all-proved --all-applied --current
+      - name: Every label of the textbook has a theorem and a case, and its pages show what Lean says
+        run: python3 tools/book.py
       - name: Two other programs check every proof again
         run: python3 tools/kernels.py
       - name: Every check finds the defects that are planted for it, those in Lean as well
         run: python3 -m unittest discover tools/tests
+
+  textbook:
+    name: Pages of the textbook
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: drafts/textbook
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "22.24"
+          cache: npm
+          cache-dependency-path: drafts/textbook/package-lock.json
+      - run: npm ci
+      - name: Tests of the programs that build the pages
+        run: npm test
+      - name: Every page can be built
+        run: npm run build
+      - name: Symbols, labels, references, links, graphs and layout of every page
+        run: npx playwright install --with-deps chromium && npm run check
 
   list:
     name: List the papers
@@ -100,7 +126,8 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          checks=$(git diff --name-only "$BASE"...HEAD -- tools ../.github ../.claude ../AGENTS.md)
+          checks=$(git diff --name-only "$BASE"...HEAD -- tools checks lakefile.toml lake-manifest.json \
+            lean-toolchain ../.github ../.claude ../AGENTS.md)
           { echo "## Changes to the checks"; echo "${checks:-None}"; } | tee -a "$GITHUB_STEP_SUMMARY"
           if [ -n "$checks" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
 

@@ -7,6 +7,7 @@ here first, then the check that finds it is written.
 """
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -26,7 +27,7 @@ import readings
 import reviews
 import statements
 import wording
-from papers import ROOT, Paper, raw_formula
+from papers import DRAFTS, ROOT, Paper, lean_modules, raw_formula
 
 HAS_LEAN = shutil.which("lake") is not None
 NUMBERED = """
@@ -746,18 +747,26 @@ class Hooks(unittest.TestCase):
         for name in gate.GENERATED:
             self.assertEqual(self.edit("PreToolUse", folder / name), 2)
         self.assertEqual(self.edit("PreToolUse", folder / "README.md"), 0)
+        self.assertEqual(self.edit("PreToolUse", DRAFTS / "textbook" / "data" / "lean.json"), 2)
 
     def test_the_checks_are_changed_with_a_persons_yes(self):
-        for name in ("series/tools/gate.py", ".github/workflows/ci.yml", ".claude/settings.json"):
+        for name in (
+            "series/tools/gate.py",
+            "series/checks/Checks.lean",
+            "series/lakefile.toml",
+            ".github/workflows/ci.yml",
+            ".claude/settings.json",
+        ):
             with self.subTest(name=name):
                 self.assertEqual(self.edit("PreToolUse", ROOT.parent / name), "ask")
 
     def test_an_edited_file_is_read(self):
         lean = ROOT / "papers" / "part-1-elastic-follow-up" / "lean" / "Part1"
-        with tempfile.NamedTemporaryFile("w", dir=lean, suffix=".lean") as planted:
-            planted.write("theorem wrong : 1 = 2 := by\n  sorry\n")
-            planted.flush()
-            self.assertEqual(self.edit("PostToolUse", Path(planted.name)), 2)
+        for folder in (lean, DRAFTS / "textbook"):
+            with tempfile.NamedTemporaryFile("w", dir=folder, suffix=".lean") as planted:
+                planted.write("theorem wrong : 1 = 2 := by\n  sorry\n")
+                planted.flush()
+                self.assertEqual(self.edit("PostToolUse", Path(planted.name)), 2)
         self.assertEqual(self.edit("PostToolUse", lean / "Relaxation.lean"), 0)
         self.assertEqual(self.edit("PostToolUse", Path("/somewhere/else.lean")), 0)
 
@@ -903,6 +912,17 @@ run_meta Lean.addDecl <| .thmDecl {{
                             Path(prefix) / "bin" / checker, "Planted", path
                         )
                         self.assertEqual(count > 0, accepted, said)
+
+
+class EveryProofIsInTheProject(unittest.TestCase):
+    """A Lean file that no library of lakefile.toml holds would be built and tested by nobody."""
+
+    def test_drafts_and_libraries(self) -> None:
+        roots = {folder / f"{root}.lean" for root, folder in lean_modules().items()}
+        self.assertEqual({*DRAFTS.glob("*/*.lean")} - roots, set())
+        checks = (ROOT / "checks" / "Checks.lean").read_text(encoding="utf-8")
+        imported = set(re.findall(r"^import (\w+)$", checks, re.M)) - {"Lean"}
+        self.assertEqual({path.stem for path in roots} - {"Checks"}, imported)
 
 
 if __name__ == "__main__":

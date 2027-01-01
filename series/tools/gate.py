@@ -27,7 +27,7 @@ import sys
 from collections.abc import Iterator
 from pathlib import Path
 
-from papers import ROOT
+from papers import DRAFTS, PAPERS, ROOT
 
 RUFF = ("uvx", "--quiet", "ruff@0.17.8")
 HOOKS = "series/tools/hooks"
@@ -37,8 +37,11 @@ GENERATED = {
     "claims.md": "tools/claims.py --write",
     "printed.md": "tools/papers.py text",
     "readings.toml": "tools/readings.py",
+    "lean.json": "tools/book.py --write",
 }
-CHECKS = ("series/tools", ".github", ".claude")  # a change here needs a person's yes
+# a change in these folders, or of these files, needs a person's yes
+CHECKS = ("series/tools", "series/checks", ".github", ".claude")
+SETTINGS = ("series/lakefile.toml", "series/lake-manifest.json", "series/lean-toolchain")
 OPEN = re.compile(r"^\S.*\b[1-9]\d* (?:problems|things open)\b.*$", re.M)
 LONGEST = 6000  # characters of what a failing command said
 
@@ -94,8 +97,10 @@ QUICK = (
 )
 FULL = (
     (sys.executable, "-m", "unittest", "discover", "tools/tests"),
-    ("lake", "build"),
+    ("lake", "build", "--wfail"),
+    ("lake", "test"),
     (sys.executable, "tools/statements.py", "--all-proved", "--all-applied", "--current"),
+    (sys.executable, "tools/book.py"),
     (sys.executable, "tools/kernels.py"),
     (sys.executable, "tools/papers.py", "text", "--check"),
     (sys.executable, "tools/papers.py", "verify"),
@@ -121,18 +126,23 @@ def _code(text: str) -> str:
 
 
 def forbidden(path: Path, text: str) -> Iterator[str]:
-    """Every word in a Lean file of a paper that a proof may not contain."""
+    """Every word in a Lean file of a paper or a draft that a proof may not contain."""
     for number, line in enumerate(_code(text).splitlines(), 1):
         for word in WORD.findall(line):
             yield f"{path}:{number}: `{word}` is not allowed: {FORBIDDEN[word]}"
 
 
 def lean_problems() -> list[str]:
-    files = sorted((*ROOT.glob("papers/*/lean/**/*.lean"), *ROOT.glob("headline/**/*.lean")))
+    places = (
+        (PAPERS, "*/lean/**/*.lean"),
+        (ROOT, "headline/**/*.lean"),
+        (DRAFTS, "**/*.lean"),
+    )
+    files = sorted(path for folder, pattern in places for path in folder.glob(pattern))
     return [
         problem
         for path in files
-        for problem in forbidden(path.relative_to(ROOT), path.read_text(encoding="utf-8"))
+        for problem in forbidden(path.relative_to(ROOT.parent), path.read_text(encoding="utf-8"))
     ]
 
 
@@ -179,18 +189,18 @@ def _edit(event: dict) -> str:
     """What is wrong with a file that is about to be written, or has just been written."""
     path = Path(event["tool_input"].get("file_path", ""))
     before = event["hook_event_name"] == "PreToolUse"
-    if before and any(ROOT.parent / folder in path.parents for folder in CHECKS):
+    if before and (
+        any(ROOT.parent / folder in path.parents for folder in CHECKS)
+        or any(ROOT.parent / file == path for file in SETTINGS)
+    ):
         return Ask(f"{path.name} is part of the checks that every paper has to pass.")
-    if ROOT not in path.parents:
-        return ""
+    research = PAPERS in path.parents or DRAFTS in path.parents
     if before:
-        command = GENERATED.get(path.name)
-        if command and "papers" in path.relative_to(ROOT).parts:
-            return f"{path.name} is generated. Change its sources and run {command}."
-        return ""
-    if path.suffix == ".lean" and "papers" in path.relative_to(ROOT).parts:
+        command = GENERATED.get(path.name) if research else None
+        return f"{path.name} is generated. Change its sources and run {command}." if command else ""
+    if path.suffix == ".lean" and research:
         return "\n".join(forbidden(path, path.read_text(encoding="utf-8")))
-    if path.suffix == ".py":
+    if path.suffix == ".py" and (research or ROOT in path.parents):
         return "\n".join(run_quietly((*RUFF, "check", str(path))))
     return ""
 
@@ -219,7 +229,10 @@ def _stop(event: dict) -> str:
     if event.get("stop_hook_active"):
         return ""
     changed = subprocess.run(
-        ["git", "status", "--porcelain", "--", "."], cwd=ROOT, capture_output=True, text=True
+        ["git", "status", "--porcelain", "--", ".", str(DRAFTS)],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
     )
     if not changed.stdout.strip():
         return ""
