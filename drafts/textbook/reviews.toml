@@ -2582,7 +2582,7 @@ words = "db7078d0d74f08ae"
 lean = "9af37a3df4d200e5"
 
 [[review]]
-result = "opening-mode-proof: Mean and limit of a function of the distance"
+result = "opening-mode-conditions: Mean and limit of a function of the distance"
 verdict = "holds"
 tried = "300 random admissible weights with ℓ/r from 1e-2 to 1e3: the mean of sin(ℓ/ρ) is at most 0.33 H r/ℓ, where 5 H r/ℓ is printed. The weight of the page has the total 1 and the mean 5/8 by quadrature. The second part was repeated by hand."
 compared = "ℓ > 0, the admissible weight with its bound H, and the factor between 0 and 1 are the hypotheses. Lean asks the repetition for all real arguments and the page for distances; negative arguments do not enter the mean. Integrability is not asked: a mean that does not exist is 0 in Lean and remains 0 after the change of scale."
@@ -2615,7 +2615,7 @@ words = "01ad2953df69c798"
 lean = "d4e444e3835fd968"
 
 [[review]]
-result = "opening-mode-proof: Worked example"
+result = "opening-mode-conditions: Worked example"
 verdict = "holds"
 tried = "Strains, creep rates, equilibrium, the faces and the line ahead of the tip were worked out again by hand from [[:e23]]. The flux was integrated numerically at three radii: πr². The weight has the total 1 and the mean 5/8. The balance gives the area of the ring."
 compared = "parallel_crack, parallel_envelope and parallel_flux have the printed constants with R = 1 and the envelope 1. parallel_balanced has R = 2, which contains the printed disc. cubic_mean is the printed mean with the weight of the graph. The comparison with the flux at r/2 and r is arithmetic. All values are numbers without units."
