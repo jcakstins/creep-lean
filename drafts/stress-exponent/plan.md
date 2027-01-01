@@ -130,3 +130,30 @@ The bypass and the strength that decreases with the duration of the test, descri
 - P10b: if Q_i is available at two stresses, class (e) with a strength proportional to the modulus requires ΔQ_i/Δn_i = θ_μ within two standard errors.
 - P10c: if rates after a previous exposure at the same temperature are available, class (e) requires a higher rate after a longer exposure at the same stress and temperature.
 - Each data set that is found is listed, also if it is not used, with the reason.
+
+## Seventh amendment: P11, creep rate after a previous exposure
+
+**State of knowledge.** Written before the creep rate of an aged tempered martensitic steel was read. By then the following had been read: the curves of creep rate against time of the cyclic tests of Sawada et al. (2025) at 600 °C, and Figs. 3 and 5 to 9 of Hayakawa et al. (2003), with an internal stress ratio of 0.83 to 0.96 from small increments of stress. The result of P10a for Hayakawa et al. is therefore not a blind test. It was known in general that long exposure reduces the strength of these steels.
+
+**Theory.** In description (v) the strength depends on the exposure. The duration of a test is C/R, where C is the product of the minimum creep rate and the time to the minimum. A previous exposure of duration t_a at T_a without stress adds to it, so that the rate R_a of the exposed steel satisfies
+
+ln R_a = ln R₀(σ, T) + b ln[1 + K exp(−Q_c/(R_g T))/R_a + (K t_a/C) exp(−Q_c/(R_g T_a))].
+
+All constants except C are those of the fits of Table 1. C = 0.65 % is the product for the test of heat MGQ at 600 °C and 120 MPa (Sawada et al., Fig. 5). The range considered is half of this value to 2.3 %, the product with the time to rupture of the same test.
+
+**Predicted ratio R_a/R, test at 600 °C, exposure of 10,000 h at 650 °C** (C = 0.65 %; in brackets C = 2.3 %):
+
+| σ, MPa | pipe | tubes | plates |
+|---|---|---|---|
+| 80 | 7.7 (1.9) | 2.6 (1.3) | 2.2 (1.2) |
+| 100 | 63 (9.4) | 8.8 (2.0) | 4.7 (1.5) |
+| 120 | 280 (41) | 21 (3.6) | 7.4 (1.9) |
+| 160 | 660 (96) | 33 (5.2) | 8.7 (2.2) |
+
+- Classes (a) to (d): R_a/R = 1 at all stresses.
+- Description (v): R_a/R increases with the stress towards a constant, and the exponent of the exposed steel is close to n₀.
+
+**P11.** Only minimum creep rates of the same heat with and without exposure are used, with the test temperature and the stress inside the ranges of the fits.
+- Classes (a) to (d) are excluded if R_a/R exceeds 1.5 at every stress from 120 MPa.
+- Description (v) with the constants of a product is excluded for that product if R_a/R from 120 MPa is below the value for C = 2.3 %.
+- For another exposure, the values are calculated with the same program before the rates are compared.
