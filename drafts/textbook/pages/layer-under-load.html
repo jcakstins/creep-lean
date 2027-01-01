@@ -1,5 +1,5 @@
 <!-- known: d i j -->
-<p class="lead">A component in service is loaded from the first day, and its carburised layer forms in the following years. Specimens for creep tests are usually carburised first and then loaded. This page proves limits for the stress and the creep strain of a layer that forms under a steady load. It compares such a layer with one that was formed before the load, and shows which of the two sequences stresses the layer more.</p>
+<p class="lead">A component in service is loaded from the first day, and its carburised layer forms in the following years. The specimens of the creep tests that were identified were carburised first and then loaded. This page proves limits for the stress and the creep strain of a layer that forms under a steady tensile load. In the theorems the section stays straight, the creep rate of the bulk depends on its stress alone, and the layer creeps no faster than the bulk at equal stress. Such a layer is compared with one that was formed before the load. Under the further conditions of that theorem it has at no time the higher stress. Its creep strain can be lower or higher.</p>
 
 <h2>Situation</h2>
 <p>A flat wall or a bar under a steady tensile load stays straight. At the time of loading it consists of the bulk steel only. During service carbon enters one part of the section. This part becomes the layer: its modulus rises and its creep rate at a given stress falls. All parts stretch equally, as in the model of [[parallel-bars]].</p>
@@ -8,7 +8,7 @@
 <h2 id="theorem-1">Elastic law of a material that stiffens</h2>
 <p>At the time $t$ carbides precipitate in a steel that is already strained. The elastic law has to state what this does to the stress. Two forms are in use.</p>
 <ul>
-<li><b>Total form.</b> The stress is the present modulus times the whole elastic strain. The stress rises with the modulus, also at constant strain. This is the usual form in finite element programs if the modulus depends on a field variable.</li>
+<li><b>Total form.</b> The stress is the present modulus times the whole elastic strain. The stress rises with the modulus, also at constant strain. Finite element programs can have this form if the modulus depends on a field variable. The program CalculiX 2.21 showed it in a calculation with one element (<file path="series/papers/part-8-growing-layer">folder on the layer under load</file>), and the manual of Abaqus defines the stress in this way ([[@abaqus-2016]]).</li>
 <li><b>Rate form.</b> New stiffness forms without stress and resists only the strain that comes later:</li>
 </ul>
 <eq id="form">\frac{1}{E(t)}\,\frac{\dd\sigma}{\dd t}+\rate=\frac{\dd\varepsilon}{\dd t}</eq>
@@ -42,7 +42,7 @@ $E'$ | modulus after the growth. On this page a prime marks the second of two mo
 <eq id="section">\begin{aligned}(1-\areafraction)\,\sigma_{\mathrm B}+\areafraction\,\sigma_{\mathrm L}&=\meanstress\\ \frac{1}{E_{\mathrm B}}\frac{\dd\sigma_{\mathrm B}}{\dd t}+\rate_{\mathrm B}&=\frac{\dd\varepsilon}{\dd t}\\ \frac{1}{E_{\mathrm L}}\frac{\dd\sigma_{\mathrm L}}{\dd t}+\rate_{\mathrm L}&=\frac{\dd\varepsilon}{\dd t}\end{aligned}</eq>
 <p>The first line gives $(1-\areafraction)\,\dd\sigma_{\mathrm B}/\dd t=-\areafraction\,\dd\sigma_{\mathrm L}/\dd t$. The difference of the other two is then</p>
 <eq id="rate">\frac{\dd\sigma_{\mathrm L}}{\dd t}=\frac{\rate_{\mathrm B}-\rate_{\mathrm L}}{k},\qquad k=\frac{1}{E_{\mathrm L}}+\frac{\areafraction}{(1-\areafraction)\,E_{\mathrm B}}</eq>
-<p>The stress of the layer rises when the layer creeps more slowly than the bulk, and only then. The speed at which the modulus grows does not appear.</p>
+<p>The stress of the layer rises when the layer at its present stress creeps more slowly than the bulk at its own, and only then. The speed at which the modulus grows does not appear.</p>
 <symbols>
 areafraction | On this page that of the layer, between 0 and 1. The bulk has $1-\areafraction$
 $\sigma_{\mathrm B},\,\sigma_{\mathrm L}$ | stresses of bulk and layer along the axis, continuous in time | MPa
@@ -125,7 +125,7 @@ minductility | Here the least ductility of the layer during its formation and af
 <li><h4>Damage</h4>
 <p>The damage rate is the creep rate over the ductility, and so at most $\rate_{\mathrm L}/\minductility$. Integration and [[:plain]] give [[:damage]].</p></li>
 </ol>
-<p>The right side of [[:damage]] is the assessment of a homogeneous component with a reduced ductility: the creep strain of the section without a layer, divided by the least ductility of the layer. Under the conditions of the theorem it is conservative. It needs two facts about the layer: its least ductility, and that it does not creep faster than the bulk at equal stress.</p>
+<p>The right side of [[:damage]] is the assessment of a homogeneous component with a reduced ductility: the creep strain of the section without a layer, divided by the least ductility of the layer. Under the conditions of the theorem it is conservative for the creep damage. Of the properties of the layer it needs the least ductility, and that the layer does not creep faster than the bulk at equal stress. The other conditions concern the load, the bulk and the moduli.</p>
 <lean name="Part8.IsLayered.lag"></lean>
 <lean name="Part8.IsLayered.creep_le_plain"></lean>
 <lean name="Part8.IsLayered.damage"></lean>
@@ -180,7 +180,7 @@ $h$ | part of the compliance that belongs to the bulk | 1/MPa
 </symbols>
 <p>The limit is a fixed strain. It does not grow with the time in service and does not depend on how fast the first layer forms.</p>
 <figure data-figure="layer-sequence"></figure>
-<p>The theorem does not say that the layer formed under load creeps less at all times. Before its properties change it creeps at the rate of the bulk. If it takes most of the life to form, its creep strain can exceed that of the layer formed before the load. The graph shows this for a long time of formation and a high strength ratio.</p>
+<p>The theorem orders the stresses. It does not say that the layer formed under load creeps less. Before its properties change this layer creeps at the rate of the bulk, and its creep strain can then exceed that of the layer formed before the load. In the graph this is so at first for the values with which it opens, and up to the end for a long time of formation and a high strength ratio. With the strength ratio 2.5, the time of formation 3 and the other values unchanged, the layer formed under load has 2.5 times the creep strain of the other at the time 3.</p>
 <lean name="Part8.IsLayered.whole_life"></lean>
 
 <h2 id="theorem-5">Layer that grows from the surface into the bulk</h2>
@@ -220,27 +220,27 @@ $\strain_i,\,\strain_{\mathrm s},\,\strain_{\mathrm c}$ | creep strains since lo
 $C,\,P_C$ | set of the fibres in compression, and the sum of their area fractions | none
 </symbols>
 <figure data-figure="layer-front"></figure>
-<p>The layer may grow at any speed and with any profile for which the creep rate is lowest at the surface and highest in the core. The modulus, however, is the same everywhere and at every time.</p>
+<p>The layer may grow at any speed and with any profile for which the creep rate at equal stress is lowest at the surface and highest in the core. The modulus, however, is the same everywhere and at every time.</p>
 <lean name="Part8.slowest_fibre"></lean>
 
 <h2>Example: a wall for 250 000 hours</h2><status kind="computed"></status>
 <p>A wall of 3 mm with a layer of 0.25 mm on one face is loaded at 550 °C for 250 000 h. The properties are those of Type 316H steel in [[@cakstins-2020()]] (table in [[layers]]). The layer grows inwards with the square root of time and reaches its depth after 20 000 h. Modulus, yield stress, creep rate and ductility change together, and the elastic law has the rate form. The wall either stays straight or is free to bend. In the calculation it is divided into 30 slices, ten of them in the layer. Twice as many change the damage of the straight wall at 120 MPa by 0.006 %.</p>
 <datatable file="layers" name="walls"></datatable>
-<p>In these cases the layer formed under load has 3.5 to 11 times less damage than the layer formed before the load. The stress is too low for creep to equalise the two stresses in this time: the creep strain of the wall without a layer is only 0.0037 to 0.15 times its elastic strain. The creep strain of the wall without a layer, divided by the least ductility of the layer, gives a higher damage than both.</p>
-<p>The cases with a growing modulus and with bending lie outside the theorems. Theorem 4 covers the wall that stays straight if the properties change over the whole depth at once. For 120 MPa and the area fraction 1/12, [[:steadylimit]] with the strength ratio 1.35 gives $\sigma_{\lim}=158$ MPa, and [[:elastic]] with the moduli 157 and 205 GPa gives a difference of the creep strains of at most 0.024 %. The ductility of the layer is 0.75 %.</p>
+<p>In these cases the damage of the layer formed under load is lower than that of the layer formed before the load by factors of about 3.5 to 11. The stress is too low for creep to equalise the two stresses in this time: the creep strain of the wall without a layer is only 0.0037 to 0.15 times its elastic strain. The creep strain of the wall without a layer, divided by the least ductility of the layer, gives a higher damage than both.</p>
+<p>The cases with a growing modulus and with bending lie outside the theorems. Theorem 4 covers the wall that stays straight if the properties change over the whole depth at once. For 120 MPa and the area fraction 1/12, [[:steadylimit]] with the strength ratio $22^{1/10.18}=1.355$ gives $\sigma_{\lim}=158$ MPa, and [[:elastic]] with the moduli 157 and 205 GPa gives a difference of the creep strains of at most 0.024 %. The ductility of the layer is 0.75 %.</p>
 
 <h2>Consequences for tests and assessments</h2>
 <ul>
-<li>Under the conditions of Theorem 4 a specimen that was carburised before loading has at no time the lower stress in the layer. It is a severe test for a layer that forms in the same section under the same steady tension. The properties of the layer have to change over its depth at once, and the bulk must not show primary creep.</li>
-<li>A load above the yield stress of the bulk can increase the difference, because the bulk flows plastically again while the layer of the second section relaxes (table of further results).</li>
-<li>The layer is not harmless in service. If a component is later loaded above its earlier load, the additional load meets the finished layer. Without yielding of the bulk the stress of the layer then rises by $E_{\mathrm L}'/[\areafraction E_{\mathrm L}'+(1-\areafraction)E_{\mathrm B}]$ times the increase of the mean stress, 1.27 times in the wall of the example.</li>
+<li>Under the conditions of Theorem 4 a specimen that was carburised before loading has at no time the lower stress in the layer. With respect to the stress of the layer it is therefore at least as severe a case as a layer that forms in the same section under the same steady tension. With respect to creep strain and damage this is not proved. If the layer forms over most of the time considered, its creep strain can exceed that in the specimen. The properties of the layer have to change over its depth at once, and the bulk must not show primary creep.</li>
+<li>A load above the yield stress of the bulk can increase the limit for the excess creep strain of the layer formed before the load, because the bulk flows plastically again while the layer of the second section relaxes (table of further results).</li>
+<li>The layer is not harmless in service. If a component is later loaded above its earlier load, the additional load meets the finished layer. If neither bulk nor layer yields, the stress of the layer then rises by $E_{\mathrm L}'/[\areafraction E_{\mathrm L}'+(1-\areafraction)E_{\mathrm B}]$ times the increase of the mean stress, 1.27 times in the wall of the example.</li>
 </ul>
 
 <h2>Further results</h2><status kind="proved" by="Part8.IsLayered.creep_le_fastest Part8.IsLayered.finished_creep_le_plain Part8.IsLayered.excess Part8.IsLayered.whole_life_of_yield">Proved in Lean 4: every row, with its conditions</status>
 <div class="scroll"><table class="stack">
 <tr><th>Result</th><th>Conditions</th><th>In Lean</th></tr>
 <tr><td>If it is not known which of the two creeps faster, the faster law may be used for both: the creep strain of the layer is at most $F(\meanstress)\,t$.</td><td>[[:section]] with $\sigma_{\mathrm L}(0)=\meanstress$. Neither part strains faster than $F$ at its own stress. $F$ does not fall when the stress rises. The moduli never fall.</td><td><a href="#lean-Part8.IsLayered.creep_le_fastest"><code>creep_le_fastest</code></a></td></tr>
-<tr><td>The limit [[:plain]] also holds for a layer that was formed before the load, and its stress never falls below the first one.</td><td>Constant moduli. $\meanstress\le\sigma_{\mathrm L}(0)\le\sigma_{\lim}$. The layer strains no faster than the bulk beside it while its stress is at most $\sigma_{\lim}$. The bulk creeps at the rate $\creeplaw_{\mathrm B}$ of its stress alone, which does not fall when the stress rises.</td><td><a href="#lean-Part8.IsLayered.finished_creep_le_plain"><code>finished_creep_le_plain</code></a></td></tr>
+<tr><td>The limit [[:plain]] also holds for a layer that was formed before the load, and its stress never falls below that at the start.</td><td>Constant moduli. $\meanstress\le\sigma_{\mathrm L}(0)\le\sigma_{\lim}$. The layer strains no faster than the bulk beside it while its stress is at most $\sigma_{\lim}$. The bulk creeps at the rate $\creeplaw_{\mathrm B}$ of its stress alone, which does not fall when the stress rises.</td><td><a href="#lean-Part8.IsLayered.finished_creep_le_plain"><code>finished_creep_le_plain</code></a></td></tr>
 <tr><td>From the time at which both layers of Theorem 4 are finished, the second creeps no less than the first, and more by at most $k'$ times the difference of the two stresses at that time.</td><td>Equal and constant moduli, equal laws of bulk and of layer, equal load. No law falls when the stress rises. The stress of the second layer is not the lower one at that time.</td><td><a href="#lean-Part8.IsLayered.excess"><code>excess</code></a></td></tr>
 <tr><td>If the bulk of the second section yields again, the right side of [[:excess]] increases by $p_{\meanstress}-p_0$.</td><td>Conditions of Theorem 4, but the bulk of the second section also flows plastically in tension after loading, whenever its stress has reached a yield stress that rises with its plastic strain. $p_0\le p_{\meanstress}$.</td><td><a href="#lean-Part8.IsLayered.whole_life_of_yield"><code>whole_life_of_yield</code></a></td></tr>
 </table></div>
@@ -257,7 +257,7 @@ $p_0$ | plastic strain of the bulk in the second section just after loading | no
 
 <h2>Limits</h2>
 <ul>
-<li>All theorems hold for a section that stays straight under a constant mean stress. They do not cover bending, pressure or cycles of load.</li>
+<li>Theorems 2 to 5 hold for a section that stays straight under a constant mean stress. They do not cover bending, pressure or cycles of load.</li>
 <li>The theorems hold for every solution of the equations. That a solution exists is assumed. In Lean it is shown for examples with numbers only.</li>
 <li>The creep rate of the bulk depends on its stress alone. Primary creep of the bulk is excluded.</li>
 <li>In Theorems 2 to 4 the properties change over the whole depth of the layer at once. Theorem 5 covers the growth inwards, but only with one constant modulus.</li>
@@ -271,9 +271,10 @@ $p_0$ | plastic strain of the bulk in the second section just after loading | no
 <div class="box"><h3>Exercise 2</h3>
 <p>Which condition of Theorem 2 fails if the carburised steel creeps faster than the bulk at equal stress? What does the graph show for the strength ratio 0.8?</p>
 <details class="more"><summary>Solution</summary>
-<p>The steady stress of the finished layer is then below $\meanstress$, so that no $\sigma_{\lim}\ge\meanstress$ follows from it. The third condition fails as well: below $\meanstress$ the layer can strain faster than the bulk under $\meanstress$. The stress of the layer falls below the mean stress, and the layer creeps more than the section without a layer. The first row of the table of further results still gives a limit, with the law of the layer as $F$.</p></details></div>
+<p>The third condition fails: below $\meanstress$ the layer can strain faster than the bulk under $\meanstress$. The fourth is satisfied with $\sigma_{\lim}=\meanstress$, because above $\meanstress$ the layer strains at least as fast as the bulk under $\meanstress$. The steady stress of the finished layer is below $\meanstress$. In the graph the stress of the layer falls below the mean stress, and the layer creeps more than the section without a layer. The first row of the table of further results still gives a limit, with the law of the layer as $F$.</p></details></div>
 
 <references>
 bazant-1979
+abaqus-2016
 cakstins-2020
 </references>

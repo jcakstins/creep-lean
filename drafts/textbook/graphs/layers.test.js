@@ -225,3 +225,20 @@ test("three bars: the largest stress of the middle bar lies within the time show
     assert.ok([0, 1].includes(top) || long[top - 1] < 4 || y[top] - r.steady[1] < 1e-3, `${k}: ${long[top - 1]}`);
   }
 });
+
+test("layer formed under load: it can creep more than the layer formed before the load, as the page says", () => {
+  const first = { phi: 0.08, mu: 1.3, n: 10 }, creep = (v, t) => { const [, s] = models.sequence({ ...first, ...v }, [0, t]).states; assert.ok(s[0] <= s[3] + 1e-6, "order of the stresses"); return s[1] / s[4]; };
+  near(creep({ rho: 2.5, form: 3 }, 3), 2.5, 0.05, "long time of formation");
+  assert.ok(creep({ rho: 1.35, form: 0.5 }, 0.1) > 1 && creep({ rho: 1.35, form: 0.5 }, 3) < 1, "the values with which the graph opens");
+});
+
+test("dwell with follow-up: the largest lead over the mean does not depend on the points at which it is read", () => {
+  const lead = (v, k) => Math.max(...models.dwell(v, models.early(10, k)).map((x) => x.layer - x.mean));
+  for (const v of settings(models.figures["follow-up-slices"])) near(lead(v, 400), lead(v, 4000), 5e-3, JSON.stringify(v));
+});
+
+test("tube: below the surface the stress ratio depends on the strength of a graded layer and not on that of a uniform one", () => {
+  const at = (shape, rho) => { const on = models.tube({ b: 1.25, depth: 0.5, rho, n: 10, shape }), s = on.at(on.m + 1e-9); return s.radial / s.mises; };
+  near(at("uniform", 1), at("uniform", 2), 1e-6, "uniform layer");
+  assert.ok(at("graded", 2) < at("graded", 1) - 0.05, "graded layer");
+});

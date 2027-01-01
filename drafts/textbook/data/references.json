@@ -1562,5 +1562,14 @@
   "title": "The Influence of AGR Gas Carburisation on the Creep and Fracture Properties of Type 316H Stainless Steel",
   "journal": "Proceedings of the ASME 2016 Pressure Vessels and Piping Conference, Volume 5",
   "doi": "10.1115/PVP2016-63076"
+ },
+ {
+  "key": "abaqus-2016",
+  "authors": [
+   "Dassault Systèmes"
+  ],
+  "year": 2016,
+  "title": "Abaqus 2016 Analysis User's Guide, Section 22.2.1: Linear elastic behavior",
+  "url": "https://ceae-server.colorado.edu/v2016/books/usb/pt05ch22s02abm02.html"
  }
 ]

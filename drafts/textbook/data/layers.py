@@ -54,7 +54,7 @@ def bars(two):
     cases = [
         [
             f"{r['load']:.0f}",
-            sig(r["strength_ratio"]),
+            sig(r["strength_ratio"], 4),
             f"{r['start_stresses'][1]:.0f}",
             f"{r['steady_stresses'][1]:.0f}",
             sig(100 * r["allowance"], 2, math.ceil),
@@ -312,6 +312,10 @@ def main():
         )
         == (12, 146),
         "ratio of the moduli 1.31": math.isclose(two["cases"]["modulus_ratio"], LAYER_MODULUS),
+        "the same as 1.306 and the strength ratio 1.753": [
+            f"{x:.3f}" for x in (two["cases"]["modulus_ratio"], two["history"]["strength_ratio"])
+        ]
+        == ["1.306", "1.753"],
         "exponent 9.82": f"{two['published_tests']['fitted_exponent']:.2f}" == "9.82",
         "graded surface stress 1.23 to 1.45": span(
             [
@@ -348,6 +352,24 @@ def main():
         "22 as a strength ratio, 1.35 to 1.37": span([22 ** (1 / n) for n in (10.18, 9.8)], 3)
         == "1.35 to 1.37",
         "ductility 3.5 times lower": f"{2.6 / 0.75:.1f}" == "3.5",
+        "damage 2.1 times at 0.60 times the creep strain": [
+            sig(r["last_creep_over_bulk"] * 2.6 / 0.75)
+            for r in five["transient"]["rows"]
+            if r["strain_range"] == 3
+        ]
+        == ["2.1"],
+        "unrounded ratios 2.730, 1.306 and 1.370": [
+            f"{five[key]:.3f}" for key in ("surface_yield", "stiffness_ratio", "strength_ratio")
+        ]
+        == ["2.730", "1.306", "1.370"],
+        "very long dwell 2.1": sig(five["surface_yield"] / five["stiffness_ratio"]) == "2.1",
+        "a layer slows the section 1.3 and 6.2 times": [
+            sig((1 - share + share * ratio) ** 10) for share, ratio in ((0.08, 1.35), (0.2, 2))
+        ]
+        == ["1.3", "6.2"],
+        "steady limit 158 MPa at 120 MPa with 1.355": f"{120 * 1.355 / (11 / 12 + 1.355 / 12):.0f}"
+        == f"{120 * 22 ** (1 / 10.18) / (11 / 12 + 22 ** (1 / 10.18) / 12):.0f}"
+        == "158",
         "tensile strains 1.36 to 1.44 %": span(
             [r["uniaxial_strain"] for r in four["cracking_in_a_tube"]["rows"]], 3
         )

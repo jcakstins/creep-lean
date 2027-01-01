@@ -214,7 +214,7 @@
      "slug": "layers",
      "title": "Steel with a carburised layer",
      "short": "Carburised layer",
-     "about": "How much creep strain and damage has a surface layer that creeps more slowly than the bulk?",
+     "about": "How much creep strain and damage has a surface layer that creeps more slowly than the bulk at equal stress?",
      "pages": [
       {
        "slug": "parallel-bars",

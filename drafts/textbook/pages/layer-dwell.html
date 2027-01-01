@@ -1,5 +1,5 @@
 <!-- known: d i j k -->
-<p class="lead">Plant is started, held at temperature and shut down many times. In each hold, the dwell, the stress relaxes by creep, and the next start raises it again. A carburised layer has a higher yield stress than the bulk, so that loading can raise its stress higher, and it creeps more slowly at equal stress. This page proves which of these two effects prevails: in one dwell, from cycle to cycle, and as a function of the strain range.</p>
+<p class="lead">Plant is started, held at temperature and shut down many times. In each hold, the dwell, the stress relaxes by creep, and the next start raises it again. A carburised layer has a higher yield stress than the bulk, so that loading can raise its stress higher, and it creeps more slowly at equal stress. For dwells at constant strain and the Norton law with one exponent this page proves conditions under which one or the other effect prevails: in one dwell and, for perfectly plastic slices, in the steady cycle as a function of the strain range. The effects are compared by the creep strain, not by the damage.</p>
 
 <h2>Situation</h2>
 <p>A section of slices is strained together with the surrounding structure. At the start of operation the strain of the section rises by the strain range $\Delta\varepsilon$. It is then held for the time $\dwelltime$. At shut-down the strain falls by the same range. All slices have the same strain at all times, as in [[parallel-bars]]. Creep outside the dwell is neglected. The layer is fully formed before the first cycle.</p>
@@ -49,7 +49,7 @@ $\bar\varepsilon^{\mathrm c}$ | mean creep strain of the section, weighted by ar
 <li><h4>Limit</h4>
 <p>No slice is in compression and no creep rate is negative in tension, so that every $\strain_i\ge0$ and $\bar\varepsilon^{\mathrm c}\ge0$. By [[:mean]] with $\followup\gt0$ the mean stress has not risen, and the last fraction is not negative. With $\sigma_i(t)\ge0$ this leaves [[:lead]].</p></li>
 </ol>
-<p>A layer that is loaded to twice the stress of the bulk does not take up twice the creep strain of the follow-up. It takes up the same share as every other slice and, in addition, at most its own elastic strain at the start. This is the exact form, for this model, of the usual estimate that a redistribution of stress adds about one elastic strain ([[@webster-1994]], <work>Section 3.4.2</work>).</p>
+<p>A layer that is loaded to twice the stress of the bulk does not take up twice the strain of the follow-up. It takes up the same strain from it as every other slice and, as long as it is not in compression, in addition at most its own elastic strain at the start. This is the exact form, for this model, of the usual estimate that a redistribution of stress adds about one elastic strain ([[@webster-1994]], <work>Section 3.4.2</work>).</p>
 <figure data-figure="follow-up-slices"></figure>
 <lean name="Part5.followUpBars_creepStrain_eq"></lean>
 <lean name="Part5.followUpBars_mean_creepStrain"></lean>
@@ -138,7 +138,7 @@ $t_{\mathrm r}$ | time of the dwell from which on the slice creeps at least as f
 <p>Before $t_{\mathrm r}$ the slice has the lower creep rate. Its creep strain is the integral of this rate and is still lower at $t_{\mathrm r}$. In a long dwell the creep strains tend to the elastic strains at the start, $\sigma_{0,\mathrm L}/(\modulusratio E_{\mathrm B})$ and $\sigma_{0,\mathrm B}/E_{\mathrm B}$.</p></li>
 </ol>
 <figure data-figure="rates-in-dwell"></figure>
-<p>So equal creep rates do not mean equal creep strains. The slice overtakes the bulk later than $t_{\mathrm r}$, or not within the dwell.</p>
+<p>So equal creep rates do not mean equal creep strains. If $t_{\mathrm r}$ is positive, the slice overtakes the bulk later than $t_{\mathrm r}$, or not within the dwell.</p>
 <lean name="Part5.slice_crossover"></lean>
 <lean name="Part5.crossoverTime_pos_iff"></lean>
 <lean name="Part5.slice_ahead_in_long_dwell"></lean>
@@ -146,7 +146,7 @@ $t_{\mathrm r}$ | time of the dwell from which on the slice creeps at least as f
 <h3>Carburised Type 316H steel</h3><status kind="computed"></status>
 <p>A creep rate lower by a factor of 22 at equal stress and a ratio of the moduli of 1.31 were determined for carburised Type 316H steel in [[@cakstins-2020]]. With the exponent 9.8 of a cast tested at 550 °C ([[@eaton-mckay-2022]]), the factor of 22 corresponds to a strength ratio of only 1.37. The proof stress of the layer of that cast is 2.73 times that of the bulk. The table gives the creep strain of the slice relative to that of the bulk in one dwell at constant strain. The length of the dwell is given by the stress to which the bulk has relaxed, as a fraction of its stress at the start.</p>
 <datatable file="layers" name="onedwell"></datatable>
-<p>The two limits of Theorem 2, 1.31 and 1.37, lie close together. If both parts start at yield, the slice is far above them and takes up several times the creep strain of the bulk. The result thus depends on the stress at which the slice starts its dwells.</p>
+<p>The two limits of Theorem 2, 1.31 and 1.37, lie close together. If both parts start at yield, the slice is far above them and takes up several times the creep strain of the bulk in the dwells of the table. In very long dwells the factor falls to $2.73/1.31=2.1$, the ratio of the elastic strains at the start. The result thus depends on the stress at which the slice starts its dwells, and on their length.</p>
 
 <h2 id="theorem-4">Stress at the start of the dwells over many cycles</h2>
 <p>Now the strain is cycled and the stress at the start of each dwell follows from the cycle before. Each slice is elastic and perfectly plastic: its stress is continuous, changes by the modulus times the change of its elastic strain and stays between $-\sigma_{\mathrm y}$ and $\sigma_{\mathrm y}$. Its plastic strain grows only at $\sigma_{\mathrm y}$ and falls only at $-\sigma_{\mathrm y}$.</p>
@@ -190,7 +190,7 @@ $w_k$ | decrease of the stress in dwell $k$ | MPa
 $w$ | decrease of the stress in a dwell that starts at $s_\infty$ | MPa
 </symbols>
 <figure data-figure="start-stress"></figure>
-<p>A higher yield stress therefore does not mean a higher stress in later cycles. Of slices with one modulus, the one whose yield stress is half the elastic stress range keeps the highest stress. Harder slices lose it. A slice with $\sigma_{\mathrm y}\ge\sigma_\Delta$ never yields in compression, and its stress tends to zero. For a single material the two values $\sigma_{\mathrm y}$ and $\sigma_\Delta-\sigma_{\mathrm y}$ are the simple estimates of the assessment procedure R5 for cycles outside and inside shakedown. R5 is not public and was not read. The statement follows public lecture notes ([[@bradford-2015c]]).</p>
+<p>A higher yield stress therefore does not mean a higher stress at the start of later dwells. Of slices with one modulus, the one whose yield stress is half the elastic stress range has the highest limit. The limit of harder slices is lower. A slice with $\sigma_{\mathrm y}\ge\sigma_\Delta$ never yields in compression, and its stress tends to zero. For a single material the two values $\sigma_{\mathrm y}$ and $\sigma_\Delta-\sigma_{\mathrm y}$ are the simple estimates of the assessment procedure R5 for cycles outside and inside shakedown. R5 is not public and was not read. The statement follows public lecture notes ([[@bradford-2015c]]).</p>
 <lean name="Part5.IsPlasticStep.stress_eq"></lean>
 <lean name="Part5.nextStart_of_plasticSteps"></lean>
 <lean name="Part5.nextStart_reset"></lean>
@@ -236,10 +236,11 @@ $c,\,C$ | smaller and larger of $\modulusratio$ and $\strengthratio$ | none
 <lean name="Part5.steadyCycle_between"></lean>
 
 <h3>Example: surface of a layer of Type 316H steel</h3><status kind="computed"></status>
-<p>The table applies [[:ranges]] to the surface of the layer, with 2.73 times the proof stress of the bulk and the strength ratio 1.37. The ratio of the moduli 1.31 is that of [[@cakstins-2020()]]. The ratios 1.12 and 1.52 are the ends of the range given there. The strains in per cent belong to the cast of [[@eaton-mckay-2022()]], whose bulk yields at 0.129 %.</p>
+<p>The table applies [[:ranges]] to the surface of the layer, with 2.73 times the proof stress of the bulk and the strength ratio 1.37. The ratio of the moduli 1.31 is that of [[@cakstins-2020()]]. The ratios 1.12 and 1.52 are the ends of the range given there. The strains in per cent belong to the cast of [[@eaton-mckay-2022()]], whose bulk yields at 0.129 %. The ranges are calculated with the unrounded ratios, which are 2.730, 1.306 and 1.370 in the third row. The first range is rounded down and the second up.</p>
 <datatable file="layers" name="ranges"></datatable>
 <p>At a strain range of 3 yield strains of the bulk, and for a dwell in which the bulk relaxes to 0.7 of its yield stress, the surface has 4.5 times the creep strain of the bulk in the first dwell, if the first loading takes it from zero stress through the whole range. In the steady cycle it has 0.60 times. At a strain range of 6 yield strains it has 4.5 times in every dwell of this length.</p>
-<p>These numbers belong to the model and have not been compared with a test. They agree in tendency with the expectation in [[@hughes-2019]]: the treatment of the component as homogeneous is conservative at low strain ranges and not at high ones.</p>
+<p>These are ratios of creep strains and not of damage. With constant ductilities of 2.6 % for the bulk and 0.75 % for the layer ([[@cakstins-2020()]], table in [[layers]]), the ratio of the creep damages is $2.6/0.75=3.5$ times the ratio of the creep strains. In the steady cycle at 3 yield strains the surface then has less creep strain than the bulk, but 2.1 times its creep damage.</p>
+<p>The numbers belong to the model and have not been compared with a test. They agree in tendency with the expectation in [[@hughes-2019]]: the treatment of the component as homogeneous is conservative at low strain ranges and not at high ones. In the model this holds for the creep strain. If the creep strain of the homogeneous component is divided by the ductility of the bulk, the creep damage of the surface in the steady cycle is underestimated at 3 yield strains as well.</p>
 
 <h2>Further results</h2><status kind="proved" by="Part5.followUp_of_series Part5.total_drop_le Part5.steadyCycle_plastic Part5.nextStart_of_followUp Part5.steadyStart_of_repeat Part5.scaledSlice_spec">Proved in Lean 4: every row, with its conditions</status>
 <div class="scroll"><table class="stack">
@@ -252,8 +253,8 @@ $c,\,C$ | smaller and larger of $\modulusratio$ and $\strengthratio$ | none
 <tr><td>If a slice has $h_{\mathrm s}\ge1$ times the yield stress and the creep strength of the bulk and both start at yield, its creep strain is between 1 and $h_{\mathrm s}$ times that of the bulk.</td><td>Equal moduli, constant strain. The creep rate of the slice at $\sigma$ is that of the bulk at $\sigma/h_{\mathrm s}$. This law is zero at zero stress and does not fall when the stress rises.</td><td><a href="#lean-Part5.scaledSlice_spec"><code>scaledSlice_spec</code></a></td></tr>
 </table></div>
 <symbols>
-$L_{\mathrm s},\,F_{\mathrm s}$ | length and area of the section | m and m²
-$C_{\mathrm s}$ | compliance of the structure: its extension per unit of force | m/N
+$L_{\mathrm s},\,F_{\mathrm s}$ | length and area of the section | mm and mm²
+$C_{\mathrm s}$ | compliance of the structure: its extension per unit of force | mm/N
 $h_{\mathrm s}$ | common factor of yield stress and creep strength of the slice | none
 </symbols>
 <details class="more"><summary>Lean statements of the table</summary>
@@ -267,7 +268,7 @@ $h_{\mathrm s}$ | common factor of yield stress and creep strength of the slice 
 <h2>Limits</h2>
 <ul>
 <li>Theorem 1 holds for every solution of its equations. That one exists is assumed, as it is for the relaxation with a general creep law in Theorem 4. For the Norton law with $n\gt1$ the solution is given in the proof of Theorem 3.</li>
-<li>Theorems 2 to 5 hold for dwells at constant strain. With elastic follow-up only Theorem 1 and the two rows of the table apply.</li>
+<li>Theorems 2 to 5 hold for dwells at constant strain. With elastic follow-up only Theorem 1 and those rows of the table that name it apply.</li>
 <li>Bulk and slice are perfectly plastic in Theorems 4 and 5. The bulk of Type 316H steel hardens. In calculations with a hardening law whose constants were assumed, the strain range at which the surface creeps as much as the bulk was lower, 2.6 to 2.8 instead of 3.1 yield strains of the bulk.</li>
 <li>The Norton law has no primary creep. After each reversal of plastic strain a real steel can creep faster for some time.</li>
 <li>The theorems compare creep strains. The damage also depends on the ductility of the layer, which is lower than that of the bulk, and on fatigue.</li>
