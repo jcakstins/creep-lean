@@ -1,7 +1,7 @@
 """Data of the graphs on two cracks in a plate and on an increase of the load, from crack_life.py of
 drafts/crack-life-bound and open-load-increase.py of this folder.
 
-    uv run data/life-ideas-extract.py             writes life-ideas.json, in about half an hour
+    uv run data/life-ideas-extract.py             writes life-ideas.json, in about an hour
     uv run data/life-ideas-extract.py growth      calculates only one of its three parts anew:
                                                   growth, arrangements or increase
 
@@ -71,10 +71,11 @@ def growth(nx=200, states=40):
     }
 
 
-def moved():
-    """The cracks after each growth of the four tips, with the growth, in hundredths."""
+def moved(least):
+    """The cracks after each growth of the four tips, with the growth, in hundredths. `least` is the
+    smallest ligament between two cracks or between a crack and the edge."""
     (a, b), (c, d) = START
-    room, least = c - b, crack_life.LEAST
+    room = c - b
     for p, q, r, s in product(range(0, MOST + 1, UNIT), repeat=4):
         together = q + r == room
         if p + q + r + s > MOST or (q + r > room - least and not together) or (together and q):
@@ -85,11 +86,11 @@ def moved():
         yield p + q + r + s, cracks
 
 
-def arrangements(nx=100):
-    """Creep powers of all arrangements by their grown area, and the two arrangements of each area
-    with the lowest and the highest one."""
+def arrangements(nx=200):
+    """All arrangements by their grown area, each with its creep power and the places of its tips
+    in hundredths. With 200 elements the smallest ligament has as many as the program needs."""
     found, plate, start = {}, crack_life.Plate(N, HEIGHT, nx), None
-    for area, cracks in moved():
+    for area, cracks in moved(100 * crack_life.LEAST / nx):
         whole = np.ones(nx + 1, bool)
         for a, b in cracks:
             whole[a * nx // 100 + (a > 0) : b * nx // 100] = False
@@ -97,14 +98,9 @@ def arrangements(nx=100):
         power = 2 * HEIGHT * plate.load(whole, np.ones(nx + 1, bool)) ** -N / (N + 1)
         start = plate.u if start is None else start
         assert power <= crack_life.strips(N, HEIGHT, sum(b - a for a, b in cracks) / 100)
-        found.setdefault(area, []).append((power, cracks))
+        found.setdefault(area, []).append((power, [x for c in cracks for x in c]))
     return [
-        {
-            "area": area / 100,
-            "powers": short(sorted(p for p, _ in all_)),
-            "lowest": [[a / 100, b / 100] for a, b in min(all_)[1]],
-            "highest": [[a / 100, b / 100] for a, b in max(all_)[1]],
-        }
+        {"area": area / 100, "states": [[*short([p]), *tips] for p, tips in sorted(all_)]}
         for area, all_ in sorted(found.items())
     ]
 

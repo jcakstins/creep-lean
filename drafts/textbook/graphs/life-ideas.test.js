@@ -22,8 +22,10 @@ test("two fronts: the mean never exceeds the bound of Theorem 1", () => {
 
 test("terms of the energy balance of the steps: none negative, and the sum below the true time", () => {
   for (const { m } of figure("step-balance")) {
-    const { terms, rest, slope } = life.balance(m / 100);
+    const { terms, rest, slope, change } = life.balance(m / 100);
     assert.ok(terms.every((t) => t >= -1e-12) && rest >= 0 && slope[1] >= slope[0] - 1e-12, `${m} %`);
+    // the rest has two causes, and the change of C* within the steps is less than the whole
+    assert.ok(change > 0 && rest > change, `${m} %: rest ${rest}, of it ${change} from the change of C*`);
   }
   near(life.balance(0.15).slope[0], life.balance(0.15).slope[1], 1e-12, "slopes at 15 %");
 });
@@ -43,20 +45,41 @@ test("three bars: least creep powers, and the lines of equal creep power", () =>
       near(least, (3 / (3 - i)) ** n, 1e-12, `state ${i}`);
       for (const d of [-0.1, 0.05, 0.2]) if (free.length > 1) assert.ok(life.threeBars(best.map((b, k) => b + (k === free[0] ? d : k === free[1] ? -d : 0)), n) > least);
     });
+    assert.ok(life.threeBars([0.6, 0.5, -0.1].map(Math.abs), n) >= life.threeBars(life.STATES[0].best, n), "compression in a bar is in equilibrium too and has more creep power");
     for (const t of [0.3, 2, 4]) { const share = life.onContour(t, 1.05, n); near(sum(share), 1, 1e-9, "sum of the shares"); near(life.threeBars(share.map(Math.abs), n), 1.05, 1e-6, "creep power on the line"); }
   }
 });
 
-test("arrangements: below the bound of Theorem 3 and above the plate without cracks", () => {
-  for (const { area, powers } of DATA.arrangements) {
-    assert.ok(powers.at(-1) <= LAW.intact / (1 - LAW.plate - area) ** 3 && powers[0] > LAW.intact, `area ${area}`);
-    assert.ok(powers.every((p, i) => !i || p >= powers[i - 1]));
+test("arrangements: every combination of the four tips is there once, and the marked ones are the lowest and the highest", () => {
+  // the cracks 20 to 26 and 34 to 50 grow by p, q, r and s hundredths at their four tips. Joined cracks are one crack, however the tips shared the ligament
+  const known = new Map(), step = [...Array(16).keys()].map((i) => 2 * i);
+  for (const p of step) for (const q of step) for (const r of step) for (const s of step) {
+    const area = p + q + r + s;
+    if (area > 30 || p > 20 || q + r > 8 || s > 50) continue;
+    if (!known.has(area)) known.set(area, new Set());
+    known.get(area).add(String(q + r === 8 ? [20 - p, 50 + s] : [20 - p, 26 + q, 34 - r, 50 + s]));
   }
-  const first = DATA.arrangements[0].powers[0];
-  for (const { k } of figure("arrangements")) {
-    const u = life.estimates(k);
-    assert.ok(u[0][1] < 1);
-    for (const { area, powers } of DATA.arrangements) { const i = u.findIndex(([x]) => x >= area - 1e-9); if (i > 0) assert.ok(u[i][1] * first >= powers.at(-1), `k = ${k}, area ${area}`); }
+  assert.equal(DATA.arrangements.length, known.size);
+  for (const { area, states } of DATA.arrangements) {
+    const found = states.map(([, ...tips]) => String(tips)), all = known.get(Math.round(100 * area));
+    assert.equal(found.length, all.size, `number of arrangements at ${area}`);
+    assert.ok(found.every((tips) => all.has(tips)) && new Set(found).size === all.size, `arrangements at ${area}`);
+    const powers = states.map(([power]) => power), way = life.wayAt(area), tips = (cracks) => String(cracks.flat().map((v) => Math.round(100 * v)));
+    for (const [name, power] of [["highest", Math.max(...powers)], ["lowest", Math.min(...powers)]]) assert.ok(states.some(([p, ...t]) => p === power && String(t) === tips(way[name])), `${name} at ${area}`);
+    assert.ok(powers.every((p) => p <= way.powers.at(-1) && p >= way.powers[0]));
+    assert.ok(Math.max(...powers) <= LAW.intact / (1 - LAW.plate - area) ** 3 && Math.min(...powers) > LAW.intact, `bounds at ${area}`);
+  }
+});
+
+test("estimates of Theorem 2: its conditions hold at every setting of the control", () => {
+  const first = life.wayAt(0).powers[0], { min, max } = life.figures.arrangements.controls.k;
+  for (let k = min; k <= max; k++) {
+    const u = life.estimates(k), slope = u.slice(1).map(([x, y], i) => (y - u[i][1]) / (x - u[i][0]));
+    assert.equal(slope.length, k);
+    assert.ok(u[0][0] === 0 && u[0][1] < 1 && slope[0] > 0, "lower estimate at the start");
+    slope.forEach((p, i) => assert.ok(!i || p >= slope[i - 1], `k = ${k}: slopes ${slope}`));
+    near(u.at(-1)[0], 0.3, 1e-12, "end");
+    for (const { area, powers } of life.WAYS) { const i = u.findIndex(([x]) => x >= area - 1e-9); if (i > 0) assert.ok(u[i][1] * first >= powers.at(-1), `k = ${k}, area ${area}`); }
   }
 });
 
@@ -99,6 +122,11 @@ test("blocks with redistribution: the formula is at most one redistribution time
     const { bound, without, end } = life.blocksWithRedistribution(v);
     assert.ok(bound.end <= end + 1e-9 && end <= without.end + 1e-9, JSON.stringify(v));
   }
+});
+
+test("increase of the load with K = 0: the higher values last at least to 0.5 t_0 and end before t_0", () => {
+  const { time } = DATA.increase;
+  for (const t of time) assert.ok(t <= 0.5 ? life.HIGHER(t) > 1.03 : life.HIGHER(t) < 1.01, `${t}: ${life.HIGHER(t)}`);
 });
 
 test("loads of the half disc: the first one has K = 0", () => {
