@@ -1,7 +1,8 @@
 // The lists of symbols below equations, graphs and proofs. Their content follows from what stands above them, so that no list has a symbol
 // too many or too few. A page says only where a list stands, and what symbols.json does not say of a quantity:
 //   <symbols></symbols>      the quantities of the equations, the graphs and the text since the list before, or since the heading of the section
-//   name | further words     in a list: words that hold for a quantity from here to the end of the section, and the unit if it is another one
+//   name | further words     in a list: words that hold for a quantity in this section, and the unit if it is another one. Those of the
+//                            first section hold on the whole page
 //   $x$ | meaning | unit     in a list: a quantity of this page only, from here on. If it is used above, the line holds there as well
 // A graph has a list of its own, and the end of a section has one for what no list of the section contains.
 const { LIST, PIECE, GREEK, rows, written, markupOf } = require("./symbols"), { formulas, spelling } = require("./formulas");
@@ -40,13 +41,17 @@ function reader(source, symbols, graph) {
   const long = [...new Set(typed.flatMap((l) => l.keys).filter((key) => !isLetter(key)))].sort((a, b) => b.length - a.length);
   const nameOf = (key) => [key.replace("\\", "")].find((name) => Object.hasOwn(symbols, name) && written(name) === key);
 
-  const sections = [0, ...[...source.matchAll(/<h2\b/g)].map((m) => m.index)], sectionOf = (at) => sections.findLast((i) => i <= at);
-  /** The last line above a place, otherwise the first one below it. Further words of a quantity of symbols.json hold in their section only. */
+  const sections = [0, ...[...source.matchAll(/<h2\b/g)].map((m) => m.index)], sectionOf = (at) => sections.findLast((i) => i <= at), opening = lines.length ? sectionOf(lines[0].at) : 0;
+  /** The last line above a place, otherwise the first one below it. Further words of a quantity of symbols.json hold in their section, and
+   * on the whole page if they stand in the first section with such words, which defines the quantities of the page. */
   function line(key, at) {
-    const own = lines.filter((l) => l.keys.includes(key)), near = own.filter((l) => sectionOf(l.at) === sectionOf(at)), name = nameOf(key);
+    const own = lines.filter((l) => l.keys.includes(key)), within = (section) => own.filter((l) => sectionOf(l.at) === section), name = nameOf(key);
     const last = (all) => all.findLast((l) => l.at <= at) ?? all[0];
-    return name ? (last(near) ?? { ...symbols[name], name, symbol: key }) : (own.findLast((l) => l.at <= at) ?? last(near) ?? own[0]);
+    if (!name) return own.findLast((l) => l.at <= at) ?? last(within(sectionOf(at))) ?? own[0];
+    return last(within(sectionOf(at))) ?? last(within(opening)) ?? { ...symbols[name], name, symbol: key };
   }
+  /** A letter in an index is a label, such as B for heat B, unless it is a quantity of this section or of one above, such as i. */
+  const isIntroduced = (letter, at) => typed.some((l) => l.keys.includes(letter) && (l.at <= at || sectionOf(l.at) === sectionOf(at)));
   /** The line for a letter that has none of its own: that of S_i for S_1, or that of a longer symbol with the letter. */
   function relative(letter, at) {
     const near = typed.filter((l) => l.keys.some((key) => base(key) === letter)), generic = near.filter((l) => l.keys.some(isGeneric));
@@ -69,7 +74,7 @@ function reader(source, symbols, graph) {
       }
     const indices = indicesOf(rest);
     for (const { 0: piece, index } of rest.matchAll(PIECE)) {
-      const isLabel = indices.some(([from, to]) => from < index && index < to), isCounted = piece.length > 1 ? GREEK[piece.slice(1)] || nameOf(piece) || isTyped(piece) : isTyped(piece) || (!isLabel && !known.has(piece));
+      const isLabel = indices.some(([from, to]) => from < index && index < to), isCounted = piece.length > 1 ? GREEK[piece.slice(1)] || nameOf(piece) || isTyped(piece) : isLabel ? isIntroduced(piece, at) : isTyped(piece) || !known.has(piece);
       if (!isCounted) continue;
       const own = find(piece, at, /^ ?_\{[a-z\d+-]+\}/.test(rest.slice(index + piece.length)));
       found.push([index, own]);

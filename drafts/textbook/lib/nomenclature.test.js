@@ -46,10 +46,16 @@ test("the end of a section explains what its lists leave out", () => {
   assert.deepEqual(read("$x$").missing, ["x"], "a formula outside every block counts too");
 });
 
-test("words on a quantity hold in the lists of their section", () => {
-  const meanings = (source) => read(source).lists.flatMap((l) => l.groups.flatMap((g) => g.lines.map((x) => x.meaning)));
-  const source = `<eq>T</eq>${PLACE}<h2>B</h2><eq>T</eq><symbols>\nT | Constant\n</symbols><h2>C</h2><eq>T</eq>${PLACE}`;
-  assert.deepEqual(meanings(source), ["temperature", "temperature. Constant", "temperature"]);
+test("words on a quantity hold in their section, and those of the first section on the page", () => {
+  const meanings = (source) => read(source).lists.flatMap((l) => l.groups.flatMap((g) => g.lines.map((x) => `${x.meaning} ${x.unit}`)));
+  const section = (words) => `<h2>A</h2><eq>T</eq><symbols>${words}</symbols>`;
+  assert.deepEqual(meanings([`<eq>\\sigma</eq><symbols>\nsigma | Constant | Pa\n</symbols>`, section("\nT | At the start\n"), section(""), "<h2>B</h2><eq>\\sigma</eq>", PLACE].join("")), ["stress. Constant Pa", "temperature. At the start K", "temperature K", "stress. Constant Pa"]);
+});
+
+test("a letter in an index is a label until it is a quantity", () => {
+  const symbols = (source) => read(source).lists.map((l) => l.groups.flatMap((g) => g.lines.map((x) => x.symbol)));
+  const source = `<eq>\\sigma_B</eq>${PLACE}<h2>A</h2><eq>\\sigma_B</eq><symbols>\n$B$ | number | none\n</symbols>`;
+  assert.deepEqual(symbols(source), [["\\sigma"], ["\\sigma", "B"]]);
 });
 
 test("the words for a review have the meanings of their own section", () => {
